@@ -10,11 +10,11 @@ typedef struct { u8 pad0[0xF4]; u8 *p; } O_A;
  */
 extern void func_L39_006A5F28(void *, s32, s32);
 extern void func_L39_00687268(void *, s32);
-s32 func_L39_006873F0(u8 *manager, s32 a1, s32 a2, s32 val) {
+s32 func_L39_006873F0(u8 *manager, s32 a1, s32 a2, s32 flag) {
     u8 *screen = *(u8 **)(manager + 0xA8);
     if (screen != 0) {
         func_L39_006A5F28(screen, a1, a2);
-        screen[0x2B0] = val;
+        screen[0x2B0] = flag;
         func_L39_00687268(manager, 0x11);
         return 1;
     }
@@ -31,25 +31,25 @@ s32 func_L39_006873F0(u8 *manager, s32 a1, s32 a2, s32 val) {
  * Returns the buffer, or 0 when the keyboard screen does not exist. The port feeds its host
  * keyboard into this screen.
  */
-typedef struct { u8 pad[0x394]; int f394; } S_Inner;
-typedef struct { u8 pad[0xB0]; S_Inner *fB0; } S_Outer;
+typedef struct { u8 pad[0x394]; int max_length; } S_Inner;
+typedef struct { u8 pad[0xB0]; S_Inner *keyboard; } S_Outer;
 extern void func_L39_006AB6D0(S_Inner *, int);
 extern void func_L39_006AB700(S_Inner *, int);
 extern void func_L39_006AB778(S_Inner *, int);
 extern void func_L39_006AB6F8(S_Inner *, int);
 extern void func_L39_00687268(void *, s32);
-int func_L39_00687450(S_Outer *manager, int a1, int a2, int a3, int a4, int a5, int a6)
+int func_L39_00687450(S_Outer *manager, int title, int buffer, int a3, int size, int layout, int watch_card)
 {
-    S_Inner *keyboard = manager->fB0;
-    int t;
+    S_Inner *keyboard = manager->keyboard;
+    int max_length;
     if (keyboard != 0) {
-        func_L39_006AB6D0(keyboard, a1);
-        func_L39_006AB700(keyboard, a2);
-        func_L39_006AB778(keyboard, a5);
-        t = a4 - 1; keyboard->f394 = (t < 200) ? t : 199;
-        func_L39_006AB6F8(keyboard, a6);
+        func_L39_006AB6D0(keyboard, title);
+        func_L39_006AB700(keyboard, buffer);
+        func_L39_006AB778(keyboard, layout);
+        max_length = size - 1; keyboard->max_length = (max_length < 200) ? max_length : 199;
+        func_L39_006AB6F8(keyboard, watch_card);
         func_L39_00687268(manager, 0x13);
-        return a2;
+        return buffer;
     }
     return 0;
 }

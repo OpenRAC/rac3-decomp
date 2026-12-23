@@ -49,15 +49,17 @@ extern s32 D_L20_001D66B0;
 __asm__(".extern D_L20_001D66B0, 16");
 extern void func_L01_00404808(void (*)(void *), void *);
 
-void func_L20_003CFB08(u8 *p) {
-    f32 len = func_0038CF38((f32 *)(p + 0x10), D_L20_001E2E80);
-    if (len <= 2.0f && 1.0f < len) {
+/* Eases the distortion quad's size by the camera's horizontal distance (2.0 when far, 0.5
+   between 1 and 2 units, 0 within 1) and draws it at the moby. */
+void func_L20_003CFB08(u8 *moby) {
+    f32 distance = func_0038CF38((f32 *)(moby + 0x10), D_L20_001E2E80);
+    if (distance <= 2.0f && 1.0f < distance) {
         func_003C4138(&D_L20_001DEB80, 0.5f, 0.2f);
-    } else if (len <= 1.0f) {
+    } else if (distance <= 1.0f) {
         func_003C4138(&D_L20_001DEB80, 0.0f, 0.2f);
     } else {
         func_003C4138(&D_L20_001DEB80, 2.0f, 0.1f);
     }
-    func_L20_003CE2D0(p, D_L20_001DEB80);
+    func_L20_003CE2D0(moby, D_L20_001DEB80);
 }
 /* localdecomp:end func_L20_003CFB08 */

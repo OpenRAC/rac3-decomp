@@ -7,14 +7,14 @@ typedef struct V_0035C1C0 {
     s32 hour;
     s32 sec;
     s32 min;
-    s32 timer;
-    struct M_0035C1C0 *minHand;
-    struct M_0035C1C0 *hourHand;
-    s32 sound;
+    s32 chime_timer;
+    struct M_0035C1C0 *minute_hand;
+    struct M_0035C1C0 *hour_hand;
+    s32 sound_slot;
     s32 pad1C;
-    s32 chimes;
-    s32 i24;
-    s32 i28;
+    s32 chimes_left;
+    s32 three_oclock_moby;
+    s32 even_hour_moby;
 } V_0035C1C0;
 
 typedef struct C_0035C1C0 {
@@ -69,93 +69,95 @@ extern s32 func_L01_004AA710(void *, s32);
 extern s32 func_L01_004AADE8(s32, s32, void *, s32);
 extern void func_L01_004AA7E8(void *, s32);
 
-void func_L16_0035C1C0(M_0035C1C0 *m) {
-    V_0035C1C0 *p = m->p68;
-    u8 clock[8];
-    M_0035C1C0 *o;
-    f32 hf;
-    s32 h;
+/* Update of a clock: reads the console's time once, then ticks every 50 frames, turns the three
+   hands, shows or hides a moby on even hours, sets a flag at three and chimes the hour. */
+void func_L16_0035C1C0(M_0035C1C0 *moby) {
+    V_0035C1C0 *pvars = moby->p68;
+    u8 time_bcd[8];
+    M_0035C1C0 *clock_face_part;
+    f32 hour12;
+    s32 hour24;
     s32 sec;
     s32 min;
-    s32 hr;
+    s32 hour;
     s32 k;
-    f32 hh;
+    f32 hour_angle;
 
-    if (m->b20 == 0) {
-        m->h96 = 0;
-        m->b20 = 1;
-        m->b30 = 0xFF;
-        m->h32 = 0x320;
-        p->timer = 0;
-        p->chimes = 0;
-        func_12BE28(clock);
-        func_13AD58(clock);
-        p->minHand = func_003C24B0(0xE9F, 0x80);
-        if (p->minHand != 0) {
-            p->minHand->b30 = 0xFF;
-            p->minHand->h32 = 0x320;
-            p->minHand->b31 = 1;
-            p->minHand->b20 = 0;
-            p->minHand->d38 = m->d38;
-            p->minHand->q10 = m->q10;
-            p->minHand->rF0.q = m->rF0.q;
-            func_0038D308(&p->minHand->qC0, &p->minHand->rF0);
+    if (moby->b20 == 0) {
+        moby->h96 = 0;
+        moby->b20 = 1;
+        moby->b30 = 0xFF;
+        moby->h32 = 0x320;
+        pvars->chime_timer = 0;
+        pvars->chimes_left = 0;
+        func_12BE28(time_bcd);
+        func_13AD58(time_bcd);
+        pvars->minute_hand = func_003C24B0(0xE9F, 0x80);
+        if (pvars->minute_hand != 0) {
+            pvars->minute_hand->b30 = 0xFF;
+            pvars->minute_hand->h32 = 0x320;
+            pvars->minute_hand->b31 = 1;
+            pvars->minute_hand->b20 = 0;
+            pvars->minute_hand->d38 = moby->d38;
+            pvars->minute_hand->q10 = moby->q10;
+            pvars->minute_hand->rF0.q = moby->rF0.q;
+            func_0038D308(&pvars->minute_hand->qC0, &pvars->minute_hand->rF0);
         }
-        p->hourHand = func_003C24B0(0xEA0, 0x80);
-        if (p->hourHand != 0) {
-            p->hourHand->b30 = 0xFF;
-            p->hourHand->h32 = 0x320;
-            p->hourHand->b31 = 1;
-            p->hourHand->b20 = 0;
-            p->hourHand->d38 = m->d38;
-            p->hourHand->q10 = m->q10;
-            p->hourHand->rF0.q = m->rF0.q;
-            func_0038D308(&p->hourHand->qC0, &p->hourHand->rF0);
+        pvars->hour_hand = func_003C24B0(0xEA0, 0x80);
+        if (pvars->hour_hand != 0) {
+            pvars->hour_hand->b30 = 0xFF;
+            pvars->hour_hand->h32 = 0x320;
+            pvars->hour_hand->b31 = 1;
+            pvars->hour_hand->b20 = 0;
+            pvars->hour_hand->d38 = moby->d38;
+            pvars->hour_hand->q10 = moby->q10;
+            pvars->hour_hand->rF0.q = moby->rF0.q;
+            func_0038D308(&pvars->hour_hand->qC0, &pvars->hour_hand->rF0);
         }
-        o = func_003C24B0(0xEA1, 0x80);
-        if (o != 0) {
-            o->b30 = 0xFF;
-            o->h32 = 0x320;
-            o->b31 = 1;
-            o->b20 = 0;
-            o->d38 = m->d38;
-            o->q10 = m->q10;
-            o->rF0.q = m->rF0.q;
-            func_0038D308(&o->qC0, &p->hourHand->rF0);
+        clock_face_part = func_003C24B0(0xEA1, 0x80);
+        if (clock_face_part != 0) {
+            clock_face_part->b30 = 0xFF;
+            clock_face_part->h32 = 0x320;
+            clock_face_part->b31 = 1;
+            clock_face_part->b20 = 0;
+            clock_face_part->d38 = moby->d38;
+            clock_face_part->q10 = moby->q10;
+            clock_face_part->rF0.q = moby->rF0.q;
+            func_0038D308(&clock_face_part->qC0, &pvars->hour_hand->rF0);
         }
-        p->hour = clock[3];
-        p->min = clock[2];
-        p->sec = clock[1];
-        sec = p->sec / 16 * 10 + (s32)func_L01_0040F518((f32)p->sec, 16.0f);
-        min = p->min / 16 * 10 + (s32)func_L01_0040F518((f32)p->min, 16.0f);
-        hr = p->hour / 16 * 10 + (s32)func_L01_0040F518((f32)p->hour, 16.0f);
-        p->min = min;
-        p->sec = sec;
-        p->hour = hr;
+        pvars->hour = time_bcd[3];
+        pvars->min = time_bcd[2];
+        pvars->sec = time_bcd[1];
+        sec = pvars->sec / 16 * 10 + (s32)func_L01_0040F518((f32)pvars->sec, 16.0f);
+        min = pvars->min / 16 * 10 + (s32)func_L01_0040F518((f32)pvars->min, 16.0f);
+        hour = pvars->hour / 16 * 10 + (s32)func_L01_0040F518((f32)pvars->hour, 16.0f);
+        pvars->min = min;
+        pvars->sec = sec;
+        pvars->hour = hour;
     }
 
-    if (m->b20 == 1 && m->h96 == 50) {
-        p->sec++;
-        if (p->sec >= 60) {
-            p->sec = 0;
-            p->min++;
+    if (moby->b20 == 1 && moby->h96 == 50) {
+        pvars->sec++;
+        if (pvars->sec >= 60) {
+            pvars->sec = 0;
+            pvars->min++;
         }
-        if (p->min >= 60) {
-            p->min = 0;
-            p->hour++;
+        if (pvars->min >= 60) {
+            pvars->min = 0;
+            pvars->hour++;
         }
-        if (p->hour >= 24) {
-            p->hour = 0;
+        if (pvars->hour >= 24) {
+            pvars->hour = 0;
         }
-        hf = (f32)p->hour;
-        h = (s32)hf;
-        if (hf > 12.0f) {
-            hf -= 12.0f;
+        hour12 = (f32)pvars->hour;
+        hour24 = (s32)hour12;
+        if (hour12 > 12.0f) {
+            hour12 -= 12.0f;
         }
-        k = (s32)hf;
+        k = (s32)hour12;
         if (k == 0 || k == 2 || k == 4 || k == 6 || k == 8 || k == 10 || k == 12) {
-            if (p->i28 != -1) {
-                u8 *b = D_L16_001E015C + (p->i28 << 8);
+            if (pvars->even_hour_moby != -1) {
+                u8 *b = D_L16_001E015C + (pvars->even_hour_moby << 8);
                 M_0035C1C0 *e = (M_0035C1C0 *)b;
                 e->h34 &= 0xFFBE;
                 e->h34 |= e->p24->h44 & 0x1000;
@@ -163,59 +165,59 @@ void func_L16_0035C1C0(M_0035C1C0 *m) {
                 e->h34 &= ~2;
             }
         } else {
-            if (p->i28 != -1) {
-                M_0035C1C0 *e = (M_0035C1C0 *)(D_L16_001E015C + (p->i28 << 8));
+            if (pvars->even_hour_moby != -1) {
+                M_0035C1C0 *e = (M_0035C1C0 *)(D_L16_001E015C + (pvars->even_hour_moby << 8));
                 e->i98 = 0;
                 e->h34 = (e->h34 | 0x41) & 0xEFFF;
                 func_L01_004AA7E8(e, 1);
                 e->h34 |= 2;
             }
         }
-        if (h == 3) {
-            if (p->i24 != -1) {
-                Q_0035C1C0 *q = ((M_0035C1C0 *)(D_L16_001E015C + (p->i24 << 8)))->p68;
+        if (hour24 == 3) {
+            if (pvars->three_oclock_moby != -1) {
+                Q_0035C1C0 *q = ((M_0035C1C0 *)(D_L16_001E015C + (pvars->three_oclock_moby << 8)))->p68;
                 if (q->i38 == 0) {
                     q->i38 = 1;
                 }
             }
         } else {
-            if (p->i24 != -1) {
-                Q_0035C1C0 *q = ((M_0035C1C0 *)(D_L16_001E015C + (p->i24 << 8)))->p68;
+            if (pvars->three_oclock_moby != -1) {
+                Q_0035C1C0 *q = ((M_0035C1C0 *)(D_L16_001E015C + (pvars->three_oclock_moby << 8)))->p68;
                 if (q->i38 != 0) {
                     q->i38 = 0;
                 }
             }
         }
-        if (p->sec == 0 && p->min == 0) {
-            p->sound = func_L01_004AADE8(0x10, 0x21, m, 0);
-            p->chimes = (s32)hf;
-            p->timer = 8;
+        if (pvars->sec == 0 && pvars->min == 0) {
+            pvars->sound_slot = func_L01_004AADE8(0x10, 0x21, moby, 0);
+            pvars->chimes_left = (s32)hour12;
+            pvars->chime_timer = 8;
         }
-        m->h96 = 0;
+        moby->h96 = 0;
     }
 
-    m->rF0.f[0] = func_0038DAB8(0.0f, (f32)(p->sec * 6) * 0.017453292f);
-    func_0038D308(&m->qC0, &m->rF0);
-    p->minHand->rF0.f[0] = func_0038DAB8(0.0f, ((f32)p->min * 6.0f + (f32)p->sec * 0.1f) * 0.017453292f);
-    func_0038D308(&p->minHand->qC0, &p->minHand->rF0);
-    func_003C7C38(p->minHand);
-    hh = (f32)p->hour;
-    if (hh > 12.0f) {
-        hh -= 12.0f;
+    moby->rF0.f[0] = func_0038DAB8(0.0f, (f32)(pvars->sec * 6) * 0.017453292f);
+    func_0038D308(&moby->qC0, &moby->rF0);
+    pvars->minute_hand->rF0.f[0] = func_0038DAB8(0.0f, ((f32)pvars->min * 6.0f + (f32)pvars->sec * 0.1f) * 0.017453292f);
+    func_0038D308(&pvars->minute_hand->qC0, &pvars->minute_hand->rF0);
+    func_003C7C38(pvars->minute_hand);
+    hour_angle = (f32)pvars->hour;
+    if (hour_angle > 12.0f) {
+        hour_angle -= 12.0f;
     }
-    hh *= 30.0f;
-    hh += (f32)p->min * 0.5f;
-    p->hourHand->rF0.f[0] = func_0038DAB8(0.0f, hh * 0.017453292f);
-    func_0038D308(&p->hourHand->qC0, &p->hourHand->rF0);
-    func_003C7C38(p->hourHand);
-    if (m->h96 < 0xFFFF) {
-        m->h96++;
+    hour_angle *= 30.0f;
+    hour_angle += (f32)pvars->min * 0.5f;
+    pvars->hour_hand->rF0.f[0] = func_0038DAB8(0.0f, hour_angle * 0.017453292f);
+    func_0038D308(&pvars->hour_hand->qC0, &pvars->hour_hand->rF0);
+    func_003C7C38(pvars->hour_hand);
+    if (moby->h96 < 0xFFFF) {
+        moby->h96++;
     }
-    if (func_0038CAD0(&p->timer) && p->chimes != 0 && !func_L01_004AA710(m, p->sound)) {
-        p->sound = -1;
-        func_L01_004AADE8(0x11, 0x21, m, 0);
-        p->timer = 100;
-        p->chimes--;
+    if (func_0038CAD0(&pvars->chime_timer) && pvars->chimes_left != 0 && !func_L01_004AA710(moby, pvars->sound_slot)) {
+        pvars->sound_slot = -1;
+        func_L01_004AADE8(0x11, 0x21, moby, 0);
+        pvars->chime_timer = 100;
+        pvars->chimes_left--;
     }
 }
 /* localdecomp:end func_L16_0035C1C0 */

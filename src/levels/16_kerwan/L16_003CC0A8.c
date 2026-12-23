@@ -21,34 +21,38 @@ __asm__(".extern D_L16_001E015C, 16");
 extern s32 D_L16_001DFC40;
 extern u8 D_001A4C60[];
 
-void func_L16_003CC0A8(u8 *self) {
-    V_003CC0A8 *s = *(V_003CC0A8 **)(self + 0x68);
-    vu0_v4 tmp;
-    u8 *obj;
+/* Picks the anchor moby in the hero's slot and stores, relative to that moby, the hero's offset
+   with its height replaced by 1.618, together with the current frame number. */
+void func_L16_003CC0A8(u8 *moby) {
+    V_003CC0A8 *pvars = *(V_003CC0A8 **)(moby + 0x68);
+    vu0_v4 offset;
+    u8 *node_moby;
 
-    if (s->h214 != 0) {
-        obj = D_L16_001E015C + (s->a1FC[s->h216] << 8);
+    if (pvars->h214 != 0) {
+        node_moby = D_L16_001E015C + (pvars->a1FC[pvars->h216] << 8);
     } else {
-        obj = D_L16_001E015C + (s->a1F0[s->h216] << 8);
+        node_moby = D_L16_001E015C + (pvars->a1F0[pvars->h216] << 8);
     }
-    s->w22C = obj;
-    vec_sub_ba(&tmp, D_001A4C60, obj + 0x10);
-    tmp.z = 1.618f;
-    func_003C5060(s->w22C, s->x230, &tmp, 0);
-    s->w228 = D_L16_001DFC40;
+    pvars->w22C = node_moby;
+    vec_sub_ba(&offset, D_001A4C60, node_moby + 0x10);
+    offset.z = 1.618f;
+    func_003C5060(pvars->w22C, pvars->x230, &offset, 0);
+    pvars->w228 = D_L16_001DFC40;
 }
 /* localdecomp:end func_L16_003CC0A8 */
 
 /* localdecomp:start func_L16_003CC150 */
 extern void func_0038D000(float *, float *, float *);
 
-void func_L16_003CC150(void *arg0, void *arg1) {
-    void *temp_s0;
+/* Writes the world position of the saved aim point: the stored offset turned by the anchor
+   moby's matrix and added to its position. */
+void func_L16_003CC150(void *moby, void *out_pos) {
+    void *pvars;
 
-    temp_s0 = *(void **)((u8 *)arg0 + 0x68);
-    func_0038D000(arg1, (float *)((u8 *)temp_s0 + 0x230),
-                  (float *)((u8 *)*(void **)((u8 *)temp_s0 + 0x22C) + 0xC0));
-    vec_add_ab(arg1, arg1, (u8 *)*(void **)((u8 *)temp_s0 + 0x22C) + 0x10);
+    pvars = *(void **)((u8 *)moby + 0x68);
+    func_0038D000(out_pos, (float *)((u8 *)pvars + 0x230),
+                  (float *)((u8 *)*(void **)((u8 *)pvars + 0x22C) + 0xC0));
+    vec_add_ab(out_pos, out_pos, (u8 *)*(void **)((u8 *)pvars + 0x22C) + 0x10);
 }
 /* localdecomp:end func_L16_003CC150 */
 
@@ -107,24 +111,26 @@ static __inline__ void polar_003CC1A8(V4_003CC1A8 *v, f32 ang, f32 r) {
     v->z = 0.0f;
 }
 
-void func_L16_003CC1A8(u8 *m) {
-    u8 *s = *(u8 **)(m + 0x68);
-    V4_003CC1A8 pos;
-    V4_003CC1A8 top;
-    V4_003CC1A8 a;
-    V4_003CC1A8 b;
-    V4_003CC1A8 c;
-    s32 i, j, n, k;
+/* While the boss hovers (movement mode 2), emits jet particles from two of its joints and,
+   scaled by how close each joint is to the ground, a ring of dust on the ground below. */
+void func_L16_003CC1A8(u8 *moby) {
+    u8 *pvars = *(u8 **)(moby + 0x68);
+    V4_003CC1A8 jet_pos;
+    V4_003CC1A8 ground_pos;
+    V4_003CC1A8 particle_pos;
+    V4_003CC1A8 start_velocity;
+    V4_003CC1A8 end_velocity;
+    s32 i, j, dust_count, k;
     V4_003CC1A8 *pp;
-    f32 f;
+    f32 closeness;
 
-    if (*(s32 *)(s + 0x1BC) != 2)
+    if (*(s32 *)(pvars + 0x1BC) != 2)
         return;
     for (i = 0; i < 2; i++) {
-        func_003C2F58(m, i, &pos);
-        top = pos;
-        pp = &pos;
-        top.z = func_003C3D30(pp, 0, 0, 0.5f);
+        func_003C2F58(moby, i, &jet_pos);
+        ground_pos = jet_pos;
+        pp = &jet_pos;
+        ground_pos.z = func_003C3D30(pp, 0, 0, 0.5f);
         for (j = 0; j < D_001DE974; j++) {
             s32 k1, k2, k3, col, fl;
             f32 ang, r;
@@ -134,44 +140,44 @@ void func_L16_003CC1A8(u8 *m) {
             k3 = (func_00382498(D_001DE9A8[2], D_001DE9B8[2]) * 5 + 2) / 6;
             ang = func_00382538();
             r = func_003824E0(0.0f, D_001DE978);
-            polar_003CC1A8(&a, ang, r);
-            vec_add_ba(&a, &a, &pos);
+            polar_003CC1A8(&particle_pos, ang, r);
+            vec_add_ba(&particle_pos, &particle_pos, &jet_pos);
             ang = func_00382538();
             r = func_003824E0(0.0f, D_001DE97C);
-            polar_003CC1A8(&b, ang, r);
-            b.z = -func_003824E0(D_001DE980, D_001DE984);
-            b.w = D_001DE98C + func_003824E0(0.0f, D_001DE994);
-            vec_add_ab(&b, &b, s + 0x240);
-            func_0038CE20(&c, &b, D_001DE988);
-            c.w = D_001DE990 + func_003824E0(0.0f, D_001DE994);
-            vec_add_ab(&c, &c, s + 0x240);
+            polar_003CC1A8(&start_velocity, ang, r);
+            start_velocity.z = -func_003824E0(D_001DE980, D_001DE984);
+            start_velocity.w = D_001DE98C + func_003824E0(0.0f, D_001DE994);
+            vec_add_ab(&start_velocity, &start_velocity, pvars + 0x240);
+            func_0038CE20(&end_velocity, &start_velocity, D_001DE988);
+            end_velocity.w = D_001DE990 + func_003824E0(0.0f, D_001DE994);
+            vec_add_ab(&end_velocity, &end_velocity, pvars + 0x240);
             col = func_0038DBD8(D_001DE998, D_001DE99C, func_003824E0(0.0f, 1.0f));
             if (func_00382468(D_001DE9C8))
                 fl = D_001DE9C4;
             else
                 fl = D_001DE9C4 | 0x10000;
-            func_L01_00463378(&a, &b, &c, col, D_001DE9A0, k1, k2, k3, fl);
+            func_L01_00463378(&particle_pos, &start_velocity, &end_velocity, col, D_001DE9A0, k1, k2, k3, fl);
         }
-        f = 1.0f - fabs_asm(pos.z - top.z) / D_001DE9D0;
-        n = func_L01_00448070(0, D_001DE9CC, f);
-        for (k = 0; k < n; k++) {
+        closeness = 1.0f - fabs_asm(jet_pos.z - ground_pos.z) / D_001DE9D0;
+        dust_count = func_L01_00448070(0, D_001DE9CC, closeness);
+        for (k = 0; k < dust_count; k++) {
             s32 k1, k2, k3;
             f32 ang, r;
 
             k1 = (func_00382498(D_001DE9F8[0], D_001DEA08[0]) * 5 + 2) / 6;
-            k2 = (s32)((func_003824E0((f32)D_001DE9F8[1], (f32)D_001DEA08[1]) * 5.0f + 2.0f) / 6.0f * f) + 1;
+            k2 = (s32)((func_003824E0((f32)D_001DE9F8[1], (f32)D_001DEA08[1]) * 5.0f + 2.0f) / 6.0f * closeness) + 1;
             k3 = (func_00382498(D_001DE9F8[2], D_001DEA08[2]) * 5 + 2) / 6;
-            a = top;
+            particle_pos = ground_pos;
             ang = func_00382538();
-            r = func_003C4088(D_001DE9D4, D_001DE9D8, f + func_003824E0(-0.1f, 0.1f));
-            polar_003CC1A8(&b, ang, r);
-            b.w = func_003C4088(0.0f, D_001DE9E4, f) + func_003824E0(0.0f, D_001DE9EC);
-            vec_add_ba(&b, &b, s + 0x240);
-            func_0038CE20(&c, &b, D_001DE9DC);
-            c.z += D_001DE9E0 * (f32)(k1 + k2 + k3);
-            c.w = func_003C4088(0.0f, D_001DE9E8, f) + func_003824E0(0.0f, D_001DE9EC);
-            vec_add_ba(&c, &c, s + 0x240);
-            func_L01_00463378(&a, &b, &c, D_001DE9F0, D_001DE9F4, k1, k2, k3, D_001DEA14);
+            r = func_003C4088(D_001DE9D4, D_001DE9D8, closeness + func_003824E0(-0.1f, 0.1f));
+            polar_003CC1A8(&start_velocity, ang, r);
+            start_velocity.w = func_003C4088(0.0f, D_001DE9E4, closeness) + func_003824E0(0.0f, D_001DE9EC);
+            vec_add_ba(&start_velocity, &start_velocity, pvars + 0x240);
+            func_0038CE20(&end_velocity, &start_velocity, D_001DE9DC);
+            end_velocity.z += D_001DE9E0 * (f32)(k1 + k2 + k3);
+            end_velocity.w = func_003C4088(0.0f, D_001DE9E8, closeness) + func_003824E0(0.0f, D_001DE9EC);
+            vec_add_ba(&end_velocity, &end_velocity, pvars + 0x240);
+            func_L01_00463378(&particle_pos, &start_velocity, &end_velocity, D_001DE9F0, D_001DE9F4, k1, k2, k3, D_001DEA14);
         }
     }
 }

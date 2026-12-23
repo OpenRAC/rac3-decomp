@@ -6,10 +6,12 @@ extern s32 D_L39_002412DC;
 __asm__(".extern D_L39_002412DC, 16");
 extern s32 func_L39_005C0EF0(s32 a0);
 
+/* Returns 1 if the current level id is 0x1A0A, -1 or 0x27, or class 0x106A is in the level's
+   list; otherwise 0. The answer is computed once and cached. */
 s32 func_L39_00577818(void) {
     if (D_L39_0024D740 == 0) {
-        s32 v = D_L39_002412DC;
-        D_L39_0024D740 = (v != 0x1A0A && v != -1 && v != 0x27 && !func_L39_005C0EF0(0x106A)) ? -1 : 1;
+        s32 level_id = D_L39_002412DC;
+        D_L39_0024D740 = (level_id != 0x1A0A && level_id != -1 && level_id != 0x27 && !func_L39_005C0EF0(0x106A)) ? -1 : 1;
     }
     return D_L39_0024D740 == 1;
 }

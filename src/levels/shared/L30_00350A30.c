@@ -9,12 +9,12 @@ extern void func_L30_003509A8(O_3501B0 *);
 /* localdecomp:start func_L30_00350A30 */
 #include "vu0.h"
 typedef struct {
-    f32 x0;
+    f32 angle;
     s32 x4;
-    f32 x8;
-    f32 xC;
+    f32 first_accumulator;
+    f32 second_accumulator;
     u8 p10[0x20];
-    u8 x30[0x10];
+    u8 velocity[0x10];
 } V_00350A30;
 typedef struct {
     u8 p0[0x10];
@@ -99,14 +99,16 @@ extern f32 func_0038D098(f32);
 extern f32 func_0038CEA8(void *);
 extern f32 func_0038D0B0(f32);
 
-void func_L30_00350A30(O_3501B0 *arg) {
-    O_00350A30 *o = (O_00350A30 *)arg;
-    V_00350A30 *v = o->x68;
+/* Spins the flying shot and emits its trail: two particle streams, each fed by its own
+   accumulator so that the rate can be fractional. */
+void func_L30_00350A30(O_3501B0 *moby) {
+    O_00350A30 *self = (O_00350A30 *)moby;
+    V_00350A30 *vars = self->x68;
 
-    o->xF4 = -v->x0;
-    o->xF0 = func_0038DAB8(o->xF0, D_L30_001DD74C);
-    v->x8 += D_L30_001DD784;
-    if (v->x8 > 1.0f) {
+    self->xF4 = -vars->angle;
+    self->xF0 = func_0038DAB8(self->xF0, D_L30_001DD74C);
+    vars->first_accumulator += D_L30_001DD784;
+    if (vars->first_accumulator > 1.0f) {
         do {
             f32 a[4] __attribute__((aligned(16)));
             f32 b[4] __attribute__((aligned(16)));
@@ -117,10 +119,10 @@ void func_L30_00350A30(O_3501B0 *arg) {
             f32 t;
             u8 *r;
 
-            v->x8 -= 1.0f;
-            func_0038CF68(a, v->x30, func_003824E0(D_L30_001DD794, D_L30_001DD790));
-            vec_add_ab(a, a, o->x10);
-            func_0038CE20(b, v->x30, D_L30_001DD78C);
+            vars->first_accumulator -= 1.0f;
+            func_0038CF68(a, vars->velocity, func_003824E0(D_L30_001DD794, D_L30_001DD790));
+            vec_add_ab(a, a, self->x10);
+            func_0038CE20(b, vars->velocity, D_L30_001DD78C);
             c0 = func_00382498(D_L30_001DD770, D_L30_001DD76C);
             c1 = func_00382498(-D_L30_001DD774, D_L30_001DD774);
             t = func_003824E0(0.0f, 1.0f);
@@ -132,10 +134,10 @@ void func_L30_00350A30(O_3501B0 *arg) {
                 r[2] = D_L30_0021F098[117][D_L30_001DD788];
                 r[3] = 0x48;
             }
-        } while (v->x8 > 1.0f);
+        } while (vars->first_accumulator > 1.0f);
     }
-    v->xC += D_L30_001DD7C4;
-    if (v->xC > 1.0f) {
+    vars->second_accumulator += D_L30_001DD7C4;
+    if (vars->second_accumulator > 1.0f) {
         do {
             f32 a[4] __attribute__((aligned(16)));
             f32 b[4] __attribute__((aligned(16)));
@@ -146,12 +148,12 @@ void func_L30_00350A30(O_3501B0 *arg) {
             f32 scale;
             u8 *r;
 
-            v->xC -= 1.0f;
-            ang = func_0038DAB8(v->x0, func_003824E0(-D_L30_001DD798, D_L30_001DD798));
-            func_0038CF68(a, v->x30, D_L30_001DD7D0);
-            vec_add_ab(a, a, o->x10);
-            b[0] = func_0038D098(ang) * func_0038CEA8(v->x30) * D_L30_001DD7CC;
-            b[2] = func_0038D0B0(ang) * func_0038CEA8(v->x30) * D_L30_001DD7CC;
+            vars->second_accumulator -= 1.0f;
+            ang = func_0038DAB8(vars->angle, func_003824E0(-D_L30_001DD798, D_L30_001DD798));
+            func_0038CF68(a, vars->velocity, D_L30_001DD7D0);
+            vec_add_ab(a, a, self->x10);
+            b[0] = func_0038D098(ang) * func_0038CEA8(vars->velocity) * D_L30_001DD7CC;
+            b[2] = func_0038D0B0(ang) * func_0038CEA8(vars->velocity) * D_L30_001DD7CC;
             b[1] = 0.0f;
             c0 = func_00382498(D_L30_001DD7B0, D_L30_001DD7AC);
             c1 = func_00382498(-D_L30_001DD7B4, D_L30_001DD7B4);
@@ -162,7 +164,7 @@ void func_L30_00350A30(O_3501B0 *arg) {
                 r[2] = D_L30_0021F098[117][D_L30_001DD7C8];
                 r[3] = D_L30_001DD7A8;
             }
-        } while (v->xC > 1.0f);
+        } while (vars->second_accumulator > 1.0f);
     }
 }
 /* localdecomp:end func_L30_00350A30 */
@@ -194,38 +196,42 @@ extern void func_L03_0034B218(void *, s32, s32, f32, s32, void *);
 extern s32 func_L30_0034DB30(void *);
 extern void func_L01_004450F0(void *, s32, s32);
 
-void *func_L30_00350DB0(u8 *moby, f32 f) {
-    u8 *n;
+/* Spawns a vid-comic exploding shot at the given position, traveling at angle f in the x/z
+   plane, and returns it (0 if no moby slot is free). If something lies between it and the hero's
+   x it starts at the hit point and explodes at once; the first call also sets up the blast's
+   particle emitter. */
+void *func_L30_00350DB0(u8 *position, f32 angle) {
+    u8 *shot;
     u8 *vars;
-    f32 t;
-    s32 flag;
-    n = func_003C24B0(0x1679, 0x80);
-    if (n == 0) {
+    f32 velocity_z;
+    s32 emitter_ready;
+    shot = func_003C24B0(0x1679, 0x80);
+    if (shot == 0) {
         return 0;
     }
-    *(q_00350DB0 *)(n + 0x10) = *(q_00350DB0 *)moby;
-    n[0x30] = 0xFF;
-    *(u16 *)(n + 0x32) = 0x40;
-    *(f32 *)(n + 0x2C) = D_L30_001DD748 * *(f32 *)(*(u8 **)(n + 0x24) + 0x24);
-    vars = *(u8 **)(n + 0x68);
-    *(f32 *)vars = f;
+    *(q_00350DB0 *)(shot + 0x10) = *(q_00350DB0 *)position;
+    shot[0x30] = 0xFF;
+    *(u16 *)(shot + 0x32) = 0x40;
+    *(f32 *)(shot + 0x2C) = D_L30_001DD748 * *(f32 *)(*(u8 **)(shot + 0x24) + 0x24);
+    vars = *(u8 **)(shot + 0x68);
+    *(f32 *)vars = angle;
     *(s32 *)(vars + 0x10) = -1;
-    *(f32 *)(vars + 0x30) = func_0038D098(f) * D_L30_001DD750;
-    t = func_0038D0B0(*(f32 *)vars) * D_L30_001DD750;
-    flag = D_L30_001DD744;
+    *(f32 *)(vars + 0x30) = func_0038D098(angle) * D_L30_001DD750;
+    velocity_z = func_0038D0B0(*(f32 *)vars) * D_L30_001DD750;
+    emitter_ready = D_L30_001DD744;
     *(s32 *)(vars + 0x34) = 0;
-    *(f32 *)(vars + 0x38) = t;
-    if (flag == 0) {
+    *(f32 *)(vars + 0x38) = velocity_z;
+    if (emitter_ready == 0) {
         D_L30_001DD744 = 1;
         func_L03_0034B218(D_L30_001E1340, D_L30_001DD820, D_L30_001DD824, D_L30_001DD848, D_L30_001DD84C, func_L30_003502D0);
         D_L30_001E1350 = 0x44;
     }
-    if (func_L30_0034DB30(n)) {
-        *(q_00350DB0 *)(n + 0x10) = *(q_00350DB0 *)D_L30_001E9020;
-        func_L01_004450F0(n, 1, -1);
+    if (func_L30_0034DB30(shot)) {
+        *(q_00350DB0 *)(shot + 0x10) = *(q_00350DB0 *)D_L30_001E9020;
+        func_L01_004450F0(shot, 1, -1);
     } else {
-        func_L01_004450F0(n, 0, -1);
+        func_L01_004450F0(shot, 0, -1);
     }
-    return n;
+    return shot;
 }
 /* localdecomp:end func_L30_00350DB0 */

@@ -75,23 +75,25 @@ extern f32 D_001DBF90_sda[] __attribute__((section(".sdata")));
 __asm__(".extern D_001DBF80_sda, 8");
 __asm__(".extern D_001DBF90_sda, 8");
 
+/* Returns 1 while the vid-comic hero's melee attack (state 0x9D, or the object at hero +0x1AC0
+   in mode 0x21) is inside the hit window of its attack row, else 0. */
 s32 func_L30_004E5370(void) {
-    s32 flag = 0;
-    f32 f;
+    s32 holding_item = 0;
+    f32 anim_frame;
 
     if (((S_004E5370 *)&D_001A4BE0)->p1AC0 != 0) {
-        flag = ((S_004E5370 *)&D_001A4BE0)->p1AC0[0x23] == 0x21;
+        holding_item = ((S_004E5370 *)&D_001A4BE0)->p1AC0[0x23] == 0x21;
     }
-    if (((S_004E5370 *)&D_001A4BE0)->w25C4 != 0x9D && !flag) {
+    if (((S_004E5370 *)&D_001A4BE0)->w25C4 != 0x9D && !holding_item) {
         return 0;
     }
-    f = ((S_004E5370 *)&D_001A4BE0)->fC18;
-    if (flag) {
-        f = ((S_004E5370 *)&D_001A4BE0)->f1ACC;
+    anim_frame = ((S_004E5370 *)&D_001A4BE0)->fC18;
+    if (holding_item) {
+        anim_frame = ((S_004E5370 *)&D_001A4BE0)->f1ACC;
     }
     if (((S_004E5370 *)&D_001A4BE0)->wC0C == 0) {
-        s32 i = ((S_004E5370 *)&D_001A4BE0)->hBDC;
-        if (D_001DBF80_sda[i] <= f && f <= D_001DBF90_sda[i]) {
+        s32 attack_row = ((S_004E5370 *)&D_001A4BE0)->hBDC;
+        if (D_001DBF80_sda[attack_row] <= anim_frame && anim_frame <= D_001DBF90_sda[attack_row]) {
             return 1;
         }
     }
@@ -127,11 +129,14 @@ extern u8 *D_001D52FC;
 extern f32 func_0038D160(f32, f32);
 extern f32 func_L30_0041FE40(s32, f32);
 
+/* Chooses the vid-comic hero's aiming animation from the stick direction (eight-way, sequences
+   0x11 to 0x1D). With a small stick and the 0x20 button not held, or no weapon moby, it plays
+   sequence 0x10 instead. */
 void func_L30_004E5410(void) {
-    f32 v[2];
-    s32 anim;
-    s32 cur;
-    s32 blend = -4;
+    f32 stick[2];
+    s32 sequence;
+    s32 current_sequence;
+    s32 blend_ticks = -4;
 
     if ((((S_004E5410 *)&D_001A4BE0)->f2838 < 0.2f && !(*(s32 *)(D_001D52FC + 0x1A0) & 0x20))
         || ((S_004E5410 *)&D_001A4BE0)->p1B24 == 0) {
@@ -140,31 +145,31 @@ void func_L30_004E5410(void) {
         }
         return;
     }
-    anim = 0x17;
-    v[0] = fabs_asm(((S_004E5410 *)&D_001A4BE0)->f2260);
-    v[1] = ((S_004E5410 *)&D_001A4BE0)->f2264;
-    switch ((s32)func_L30_0041FE40(0, func_0038D160(v[0], v[1]) / 0.7853982f)) {
+    sequence = 0x17;
+    stick[0] = fabs_asm(((S_004E5410 *)&D_001A4BE0)->f2260);
+    stick[1] = ((S_004E5410 *)&D_001A4BE0)->f2264;
+    switch ((s32)func_L30_0041FE40(0, func_0038D160(stick[0], stick[1]) / 0.7853982f)) {
     case -1:
-        anim = 0x1A;
+        sequence = 0x1A;
         break;
     case 1:
-        anim = 0x14;
+        sequence = 0x14;
         break;
     case 2:
-        anim = 0x11;
+        sequence = 0x11;
         break;
     case -2:
-        anim = 0x1D;
+        sequence = 0x1D;
         break;
     }
-    cur = ((S_004E5410 *)&D_001A4BE0)->p25C0->b43;
-    if (cur == anim) {
+    current_sequence = ((S_004E5410 *)&D_001A4BE0)->p25C0->b43;
+    if (current_sequence == sequence) {
         return;
     }
-    if (!(((S_004E5410 *)&D_001A4BE0)->wC08 & 2) && (u32)(cur - 0x11) < 0xF) {
+    if (!(((S_004E5410 *)&D_001A4BE0)->wC08 & 2) && (u32)(current_sequence - 0x11) < 0xF) {
         return;
     }
-    func_L01_0050FB40(anim, 0, blend);
+    func_L01_0050FB40(sequence, 0, blend_ticks);
 }
 /* localdecomp:end func_L30_004E5410 */
 
@@ -189,41 +194,43 @@ typedef struct {
 extern void func_L01_004F40A8(void *, void *);
 extern void func_L01_004EF178(f32);
 
+/* While the vid-comic hero is in state 0x9D, drives him forward in the direction he faces for
+   the first 6 frames of the state (speed 0.22 x 1.7), then stops him. */
 void func_L30_004E5598(void) {
-    f32 g;
-    f32 dir;
-    s32 n;
-    f32 buf[4];
+    f32 step;
+    f32 facing;
+    s32 lunge_frames;
+    f32 ground_pos[4];
 
     if (((S_004E5598 *)&D_001A4BE0)->w25C4 != 0x9D) {
         return;
     }
-    dir = 1.0f;
+    facing = 1.0f;
     if (*(u16 *)(((S_004E5598 *)&D_001A4BE0)->p25C0 + 0x34) & 0x8000) {
-        dir = -1.0f;
+        facing = -1.0f;
     }
-    g = 0.0f;
-    n = 0;
+    step = 0.0f;
+    lunge_frames = 0;
     switch (((S_004E5598 *)&D_001A4BE0)->hBDC) {
     case 0:
-        g = 0.22000001f;
-        n = 6;
+        step = 0.22000001f;
+        lunge_frames = 6;
         break;
     case 1:
-        g = 0.22000001f;
-        n = 6;
+        step = 0.22000001f;
+        lunge_frames = 6;
         break;
     case 2:
-        g = 0.22000001f;
-        n = 6;
+        step = 0.22000001f;
+        lunge_frames = 6;
         break;
     }
-    dir *= 1.7f;
-    func_L01_004F40A8((u8 *)&D_001A4BE0 + 0x2C0, buf);
-    ((S_004E5598 *)&D_001A4BE0)->f344 = buf[1];
-    if (((S_004E5598 *)&D_001A4BE0)->w1B8 < n) {
-        ((S_004E5598 *)&D_001A4BE0)->f1B4 = fabs_asm(g * dir);
-        if (dir > 0.0f) {
+    facing *= 1.7f;
+    func_L01_004F40A8((u8 *)&D_001A4BE0 + 0x2C0, ground_pos);
+    ((S_004E5598 *)&D_001A4BE0)->f344 = ground_pos[1];
+    if (((S_004E5598 *)&D_001A4BE0)->w1B8 < lunge_frames) {
+        ((S_004E5598 *)&D_001A4BE0)->f1B4 = fabs_asm(step * facing);
+        if (facing > 0.0f) {
             func_L01_004EF178(0.0f);
         } else {
             func_L01_004EF178(3.1415927f);
@@ -235,32 +242,34 @@ void func_L30_004E5598(void) {
 /* localdecomp:end func_L30_004E5598 */
 
 /* localdecomp:start func_L30_004E56D0 */
+/* Spawns the moby for the vid-comic hero's current weapon type (+0x1B04) and stores it at hero
+   +0x1B24, copying the hero moby's lighting word. */
 void func_L30_004E56D0(void) {
-    u8 *obj = 0;
+    u8 *weapon = 0;
 
     switch (((S_004E56D0 *)&D_001A4BE0)->x1B04) {
     case 1:
-        obj = func_003C24B0(0x15D5, 0x80);
+        weapon = func_003C24B0(0x15D5, 0x80);
         break;
     case 2:
-        obj = func_003C24B0(0x1C7D, 0x80);
+        weapon = func_003C24B0(0x1C7D, 0x80);
         break;
     case 4:
-        obj = func_003C24B0(0x1C7E, 0x80);
+        weapon = func_003C24B0(0x1C7E, 0x80);
         break;
     case 3:
     case 5:
-        obj = func_003C24B0(0x1C7C, 0x80);
+        weapon = func_003C24B0(0x1C7C, 0x80);
         break;
     default:
         break;
     }
 
-    if (obj != 0) {
-        ((S_004E56D0 *)&D_001A4BE0)->x1B24 = obj;
-        *(s16 *)(obj + 0x32) = 0xFF;
-        obj[0x31] = 1;
-        *(long *)(obj + 0x38) = *(long *)(((S_004E56D0 *)&D_001A4BE0)->x25C0 + 0x38);
+    if (weapon != 0) {
+        ((S_004E56D0 *)&D_001A4BE0)->x1B24 = weapon;
+        *(s16 *)(weapon + 0x32) = 0xFF;
+        weapon[0x31] = 1;
+        *(long *)(weapon + 0x38) = *(long *)(((S_004E56D0 *)&D_001A4BE0)->x25C0 + 0x38);
     }
 }
 /* localdecomp:end func_L30_004E56D0 */
@@ -285,46 +294,49 @@ extern s32 D_001DBFA0_sda[] __attribute__((section(".sdata")));
 __asm__(".extern D_001DBFA0_sda, 8");
 extern void func_L30_004E71F0(s32);
 
+/* Records each newly pressed pad button in a 16-entry ring and, when the latest presses match
+   the button sequence in D_L30_001DBFA0, toggles a flag and swaps the hero's costume moby to
+   match. Always returns 0. */
 s32 func_L30_004E5788(void) {
-    s32 v = *(s32 *)(D_001D52FC + 0x1A4);
+    s32 pressed = *(s32 *)(D_001D52FC + 0x1A4);
     s32 i;
     s32 j;
-    s32 k;
-    s32 n;
-    s32 t;
+    s32 ring_pos;
+    s32 code_length;
+    s32 enabled;
 
-    if (v == 0) {
+    if (pressed == 0) {
         return 0;
     }
-    ((S_004E5788 *)&D_001A4BE0)->ring[((S_004E5788 *)&D_001A4BE0)->idx] = v;
+    ((S_004E5788 *)&D_001A4BE0)->ring[((S_004E5788 *)&D_001A4BE0)->idx] = pressed;
     ((S_004E5788 *)&D_001A4BE0)->idx++;
     for (i = 0; i < 1; i++) {
-        n = 0;
-        while (D_001DBFA0_sda[n] != 0) {
-            n++;
+        code_length = 0;
+        while (D_001DBFA0_sda[code_length] != 0) {
+            code_length++;
         }
-        if (n == 0) {
+        if (code_length == 0) {
             continue;
         }
-        k = ((S_004E5788 *)&D_001A4BE0)->idx - n;
-        if (k < 0) {
-            k += 16;
+        ring_pos = ((S_004E5788 *)&D_001A4BE0)->idx - code_length;
+        if (ring_pos < 0) {
+            ring_pos += 16;
         }
-        for (j = 0; j < n; j++) {
-            if (((S_004E5788 *)&D_001A4BE0)->ring[k] != D_001DBFA0_sda[j]) {
+        for (j = 0; j < code_length; j++) {
+            if (((S_004E5788 *)&D_001A4BE0)->ring[ring_pos] != D_001DBFA0_sda[j]) {
                 j = -1;
                 break;
             }
-            k++;
-            if (k >= 16) {
-                k -= 16;
+            ring_pos++;
+            if (ring_pos >= 16) {
+                ring_pos -= 16;
             }
         }
-        if (j == n) {
+        if (j == code_length) {
             D_001D5498_004E5788.b7 = 1;
-            t = !D_001D5468_004E5788.b7;
-            D_001D5468_004E5788.b7 = t;
-            func_L30_004E71F0(t);
+            enabled = !D_001D5468_004E5788.b7;
+            D_001D5468_004E5788.b7 = enabled;
+            func_L30_004E71F0(enabled);
             break;
         }
     }
@@ -374,9 +386,12 @@ extern void func_L30_003514D8(s32);
 extern void func_L30_004E56D0(void);
 extern void func_L30_004E6AD0(s32);
 
+/* Per-frame update of the vid-comic hero's weapon: creates or removes the held moby, caps the
+   ammo by weapon type, fires when the 0x20 button was pressed recently and the cooldown has
+   passed (sound 0xD when out of ammo), and drains ammo for the continuous type 4 effect. */
 void func_L30_004E58F8(void) {
-    u8 *obj;
-    s32 v;
+    u8 *weapon;
+    s32 max_ammo;
 
     if (((S_004E58F8 *)&D_001A4BE0)->x1B04 != 0 && ((S_004E58F8 *)&D_001A4BE0)->x1B08 != 0 && ((S_004E58F8 *)&D_001A4BE0)->x1B24 == 0) {
         func_L30_004E56D0();
@@ -387,11 +402,11 @@ void func_L30_004E58F8(void) {
         }
         ((S_004E58F8 *)&D_001A4BE0)->x1B24 = 0;
     }
-    obj = ((S_004E58F8 *)&D_001A4BE0)->x1B24;
-    if (obj != 0) {
-        if (!((*(u8 **)(obj + 0x24))[0xC] < 2) && obj[0x43] != 0) {
-            if (obj[0x60] & 2) {
-                func_003C3A10(obj, 0, 0, 4);
+    weapon = ((S_004E58F8 *)&D_001A4BE0)->x1B24;
+    if (weapon != 0) {
+        if (!((*(u8 **)(weapon + 0x24))[0xC] < 2) && weapon[0x43] != 0) {
+            if (weapon[0x60] & 2) {
+                func_003C3A10(weapon, 0, 0, 4);
             }
         }
         if (((S_004E58F8 *)&D_001A4BE0)->x1B24 != 0) {
@@ -399,12 +414,12 @@ void func_L30_004E58F8(void) {
         }
     }
     if (((S_004E58F8 *)&D_001A4BE0)->x1B04 != 0) {
-        v = D_L30_001DBE38[((S_004E58F8 *)&D_001A4BE0)->x1B04];
+        max_ammo = D_L30_001DBE38[((S_004E58F8 *)&D_001A4BE0)->x1B04];
         if (D_001D545C == 0x22) {
-            v = 0x32;
+            max_ammo = 0x32;
         }
-        if (v < ((S_004E58F8 *)&D_001A4BE0)->x1B08) {
-            ((S_004E58F8 *)&D_001A4BE0)->x1B08 = v;
+        if (max_ammo < ((S_004E58F8 *)&D_001A4BE0)->x1B08) {
+            ((S_004E58F8 *)&D_001A4BE0)->x1B08 = max_ammo;
         }
     }
     if (((S_004E58F8 *)&D_001A4BE0)->x25CC != 0x14 && ((S_004E58F8 *)&D_001A4BE0)->x25CC != 6 && ((S_004E58F8 *)&D_001A4BE0)->x25CC != 9 && ((S_004E58F8 *)&D_001A4BE0)->x25CC != 0x24 && ((S_004E58F8 *)&D_001A4BE0)->x25CC != 3) {
@@ -452,42 +467,45 @@ extern Slot_4E5BF0 D_L30_002F2BF0[];
 __asm__(".extern D_L30_002F2BF0, 16");
 extern f32 func_003824E0(f32, f32);
 
+/* Picks a random event from the four slots of D_L30_002F2BF0: each idle slot with a non-zero
+   rate has a chance of one in (rate x 50) per call. Writes the chosen index to out and returns
+   1, or returns 0 (also while the hero's fidget gap runs or he holds 0x20 with ammo). */
 s32 func_L30_004E5BF0(s32 *out) {
-    s32 idx[20];
-    Slot_4E5BF0 *s;
+    s32 ready[20];
+    Slot_4E5BF0 *slot;
     s32 count = 0;
     s32 i;
-    f32 total;
-    f32 r;
-    Hero_4E5BF0 *h = (Hero_4E5BF0 *)&D_1A4BE0;
+    f32 total_chance;
+    f32 roll;
+    Hero_4E5BF0 *vidcomic_hero = (Hero_4E5BF0 *)&D_1A4BE0;
 
-    if (h->h208 != 0) {
+    if (vidcomic_hero->h208 != 0) {
         return 0;
     }
-    if ((*(s32 *)(D_001D52FC + 0x1A0) & 0x20) && h->w1B08 != 0) {
+    if ((*(s32 *)(D_001D52FC + 0x1A0) & 0x20) && vidcomic_hero->w1B08 != 0) {
         return 0;
     }
     for (i = 0; i < 4; i++) {
-        s = &D_L30_002F2BF0[i];
-        if (s->busy == 0 && s->rate != 0.0f) {
-            idx[count++] = i;
+        slot = &D_L30_002F2BF0[i];
+        if (slot->busy == 0 && slot->rate != 0.0f) {
+            ready[count++] = i;
         }
     }
     if (count == 0) {
         return 0;
     }
-    total = 0.0f;
+    total_chance = 0.0f;
     for (i = 0; i < count; i++) {
-        Slot_4E5BF0 *q = &D_L30_002F2BF0[idx[i]];
-        total += 1.0f / (f32)(s32)(q->rate * 5e+01f);
+        Slot_4E5BF0 *q = &D_L30_002F2BF0[ready[i]];
+        total_chance += 1.0f / (f32)(s32)(q->rate * 5e+01f);
     }
-    r = func_003824E0(0.0f, 1.0f);
-    if (r < total) {
+    roll = func_003824E0(0.0f, 1.0f);
+    if (roll < total_chance) {
         for (i = 0; i < count; i++) {
-            *out = idx[i];
-            s = &D_L30_002F2BF0[idx[i]];
-            total -= 1.0f / (f32)(s32)(s->rate * 5e+01f);
-            if (total < r) {
+            *out = ready[i];
+            slot = &D_L30_002F2BF0[ready[i]];
+            total_chance -= 1.0f / (f32)(s32)(slot->rate * 5e+01f);
+            if (total_chance < roll) {
                 break;
             }
         }
@@ -519,27 +537,30 @@ extern s32 func_L01_00500240(s32, s32);
 extern f32 func_0038D160(f32, f32);
 extern f32 func_0038DBA0(f32, f32);
 
+/* Returns 1 when the vid-comic hero is at least 0.5 above the ground and has a wall close ahead
+   that faces him (probably the test for a wall jump); the probe reaches farther just after state
+   0xA7 or 0xA9. */
 s32 func_L30_004E5DD8(void) {
-    f32 buf[4];
-    f32 s;
+    f32 distance[4];
+    f32 reach;
 
     if (((S_004E5DD8 *)&D_001A4BE0)->f33C < 0.5f) {
         return 0;
     }
-    if (!func_L01_004E63F0(buf, 0.3f, 2.0f)) {
+    if (!func_L01_004E63F0(distance, 0.3f, 2.0f)) {
         return 0;
     }
-    s = 4.0f;
+    reach = 4.0f;
     if (((S_004E5DD8 *)&D_001A4BE0)->w25C4 == 0xA7 || func_L01_00500240(0xA7, 0x4B)) {
-        s = 2.0f;
+        reach = 2.0f;
     }
     if (func_L01_00500240(0xA9, 8)) {
-        s = 2.0f;
+        reach = 2.0f;
     }
-    if (!func_L01_004E63F0(buf, s, 2.0f)) {
+    if (!func_L01_004E63F0(distance, reach, 2.0f)) {
         return 0;
     }
-    if (0.1f < buf[0]) {
+    if (0.1f < distance[0]) {
         return 0;
     }
     if (func_0038DBA0(func_0038D160(D_L30_001E9000.f40, D_L30_001E9000.f44), ((S_004E5DD8 *)&D_001A4BE0)->f98) < 1.5707964f) {
@@ -552,8 +573,9 @@ s32 func_L30_004E5DD8(void) {
 /* localdecomp:start func_L30_004E5F28 */
 extern void func_L01_005110E8(s32, f32, f32, f32, s32);
 
-void func_L30_004E5F28(s32 a) {
-    func_L01_005110E8(a, 0.0f, 0.0f, 2.3f, 1);
+/* Writes to the given vector the point 2.3 units above the hero, in his own frame. */
+void func_L30_004E5F28(s32 out) {
+    func_L01_005110E8(out, 0.0f, 0.0f, 2.3f, 1);
 }
 /* localdecomp:end func_L30_004E5F28 */
 
@@ -580,29 +602,32 @@ typedef struct S_004E5F58 {
 
 extern s32 func_L01_004E8BC8(V_004E5F58 *, s32 *, V_004E5F58 *, s32 *, f32 *, s32 *, s32, s32, s32);
 
+/* While the hero is falling or jumping and the zip line timer is clear, looks for a rail near
+   the point above his head and, if it is within about 1 unit in height, records it as the found
+   zip line. */
 void func_L30_004E5F58(void) {
-    V_004E5F58 a;
-    V_004E5F58 b;
-    s32 c;
-    s32 d;
-    f32 e;
-    s32 g;
-    f32 dz;
+    V_004E5F58 head_pos;
+    V_004E5F58 rail_pos;
+    s32 rail_index;
+    s32 rail_segment;
+    f32 rail_param;
+    s32 rail_flags;
+    f32 height_gap;
 
     ((S_004E5F58 *)&D_001A4BE0)->x69C = 0;
     if (((S_004E5F58 *)&D_001A4BE0)->x204 != 0) {
         return;
     }
-    func_L01_005110E8((s32)&a, 0.0f, 0.0f, 2.3f, 1);
+    func_L01_005110E8((s32)&head_pos, 0.0f, 0.0f, 2.3f, 1);
     if (((S_004E5F58 *)&D_001A4BE0)->x25CC == 4 || ((S_004E5F58 *)&D_001A4BE0)->x25CC == 2) {
-        if (func_L01_004E8BC8(&a, &c, &b, &d, &e, &g, 0, 0, 1) != 0) {
-            dz = a.z - b.z;
-            if (-1.1f < dz && dz < 1.0f) {
-                ((S_004E5F58 *)&D_001A4BE0)->x670 = b;
-                ((S_004E5F58 *)&D_001A4BE0)->x690 = c;
-                ((S_004E5F58 *)&D_001A4BE0)->x694 = d;
-                ((S_004E5F58 *)&D_001A4BE0)->x698 = e;
-                ((S_004E5F58 *)&D_001A4BE0)->x6AC = g;
+        if (func_L01_004E8BC8(&head_pos, &rail_index, &rail_pos, &rail_segment, &rail_param, &rail_flags, 0, 0, 1) != 0) {
+            height_gap = head_pos.z - rail_pos.z;
+            if (-1.1f < height_gap && height_gap < 1.0f) {
+                ((S_004E5F58 *)&D_001A4BE0)->x670 = rail_pos;
+                ((S_004E5F58 *)&D_001A4BE0)->x690 = rail_index;
+                ((S_004E5F58 *)&D_001A4BE0)->x694 = rail_segment;
+                ((S_004E5F58 *)&D_001A4BE0)->x698 = rail_param;
+                ((S_004E5F58 *)&D_001A4BE0)->x6AC = rail_flags;
                 ((S_004E5F58 *)&D_001A4BE0)->x69C = 1;
             }
         }
@@ -644,24 +669,27 @@ extern s32 D_L30_001DF414;
 extern Ent_004E6068 *D_L30_001DF410;
 extern f32 func_0038DBA0(f32, f32);
 
+/* In states 0x9A to 0x9C and 0xA2, returns the upright path (first and last point at the same x)
+   that the hero stands against: x within 0.8, height between its ends, and his yaw within 30
+   degrees of pi/2. Returns 0 otherwise. */
 Path_004E6068 *func_L30_004E6068(void) {
     s32 i;
-    s32 k;
-    Path_004E6068 *p;
-    Pt_004E6068 *e;
+    s32 last;
+    Path_004E6068 *path;
+    Pt_004E6068 *last_base;
 
     if (((S_004E6068 *)&D_001A4BE0)->h1E0 != 0) return 0;
     if ((u32)(((S_004E6068 *)&D_001A4BE0)->w25C4 - 0x9A) >= 2 && ((S_004E6068 *)&D_001A4BE0)->w25C4 != 0xA2 && ((S_004E6068 *)&D_001A4BE0)->w25C4 != 0x9C) return 0;
     for (i = 0; i < D_L30_001DF414; i++) {
-        p = D_L30_001DF410[i].path;
-        if (p->n == 0) continue;
-        k = p->n - 1;
-        e = (Pt_004E6068 *)p + k;
-        if (1.0f < fabs_asm(p->pts[0].x - e[1].x)) continue;
-        if (!(fabs_asm(p->pts[0].x - ((S_004E6068 *)&D_001A4BE0)->f80) < 0.8f)) continue;
-        if (!(((S_004E6068 *)&D_001A4BE0)->f88 < e[1].z - 0.5f)) continue;
-        if (!(p->pts[0].z - 0.5f < ((S_004E6068 *)&D_001A4BE0)->f88)) continue;
-        if (func_0038DBA0(((S_004E6068 *)&D_001A4BE0)->f2840, 1.5707964f) < 0.5235988f) return p;
+        path = D_L30_001DF410[i].path;
+        if (path->n == 0) continue;
+        last = path->n - 1;
+        last_base = (Pt_004E6068 *)path + last;
+        if (1.0f < fabs_asm(path->pts[0].x - last_base[1].x)) continue;
+        if (!(fabs_asm(path->pts[0].x - ((S_004E6068 *)&D_001A4BE0)->f80) < 0.8f)) continue;
+        if (!(((S_004E6068 *)&D_001A4BE0)->f88 < last_base[1].z - 0.5f)) continue;
+        if (!(path->pts[0].z - 0.5f < ((S_004E6068 *)&D_001A4BE0)->f88)) continue;
+        if (func_0038DBA0(((S_004E6068 *)&D_001A4BE0)->f2840, 1.5707964f) < 0.5235988f) return path;
     }
     return 0;
 }

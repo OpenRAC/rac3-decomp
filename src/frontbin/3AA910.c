@@ -12,8 +12,10 @@ extern void (*D_00226A00[])(s32);
 /* localdecomp:start func_003AA910 */
 extern s32 func_003F2380();
 extern u8 D_001D8190[];
-void func_003AA910(u8 *p, s32 f) {
-    *(void **)(p + 4) = D_001D8190;
-    if (f & 1) func_003F2380(p);
+/* Base destructor of a GUI behavior: restores the base vtable and frees the object when bit 0 of
+   `flags` is set. */
+void func_003AA910(u8 *behavior, s32 flags) {
+    *(void **)(behavior + 4) = D_001D8190;
+    if (flags & 1) func_003F2380(behavior);
 }
 /* localdecomp:end func_003AA910 */

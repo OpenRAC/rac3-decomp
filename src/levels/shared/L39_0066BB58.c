@@ -11,15 +11,17 @@ struct N_0066BB58 {
 };
 extern N_0066BB58 *D_L39_0024CF64;
 extern void *func_L39_0066C3C8(N_0066BB58 *, N_0066BB58 **);
-void func_L39_0066BB58(s32 id) {
-    N_0066BB58 *p = D_L39_0024CF64;
-    while (p != 0) {
-        s32 *q = &p->f8;
-        if (*q == 0 && q[1] == id) {
-            func_L39_0066C3C8(p, &D_L39_0024CF64);
+/* Drops the pending create message (type 0) for the given UID from the received list, if there
+   is one. */
+void func_L39_0066BB58(s32 uid) {
+    N_0066BB58 *msg = D_L39_0024CF64;
+    while (msg != 0) {
+        s32 *q = &msg->f8;
+        if (*q == 0 && q[1] == uid) {
+            func_L39_0066C3C8(msg, &D_L39_0024CF64);
             return;
         }
-        p = p->f84;
+        msg = msg->f84;
     }
 }
 /* localdecomp:end func_L39_0066BB58 */
@@ -45,33 +47,36 @@ extern struct N_0066BB58 *D_L39_0024CF64;
 extern void *func_L39_0066C3C8(struct N_0066BB58 *, struct N_0066BB58 **);
 extern s32 func_L39_0066C428(s32);
 extern s32 func_L39_0066C038(void);
+/* Processes the received messages that are due: a create message (type 0) goes to its class's
+   create callback and a type-3 message fills a unit group with its list of UIDs; handled
+   messages are freed. */
 void func_L39_0066BBB8(void) {
-    N_0066BBB8 *p;
+    N_0066BBB8 *msg;
     s32 *q;
     s32 *src;
     s32 i;
     s32 j;
-    s32 idx;
-    for (p = (N_0066BBB8 *)D_L39_0024CF64; p != 0; ) {
-        q = &p->type;
-        switch (p->type) {
+    s32 class_row;
+    for (msg = (N_0066BBB8 *)D_L39_0024CF64; msg != 0; ) {
+        q = &msg->type;
+        switch (msg->type) {
         default:
-            p = p->next;
+            msg = msg->next;
             continue;
         case 0:
             if (q[2] > D_001A5CD0.w128) {
-                p = p->next;
+                msg = msg->next;
                 continue;
             }
-            idx = func_L39_0066C428(q[3]);
-            if (idx < 0) {
+            class_row = func_L39_0066C428(q[3]);
+            if (class_row < 0) {
                 continue;
             }
-            (*D_L39_0033B8F0[idx].fn)(q[1], q[3], p);
+            (*D_L39_0033B8F0[class_row].fn)(q[1], q[3], msg);
             break;
         case 3:
             if (q[2] > D_001A5CD0.w128) {
-                p = p->next;
+                msg = msg->next;
                 continue;
             }
             for (i = 0; i < 40; i++) {
@@ -93,7 +98,7 @@ void func_L39_0066BBB8(void) {
             }
             break;
         }
-        p = ((N_0066BBB8 *(*)(N_0066BBB8 *, void *))func_L39_0066C3C8)(p, &D_L39_0024CF64);
+        msg = ((N_0066BBB8 *(*)(N_0066BBB8 *, void *))func_L39_0066C3C8)(msg, &D_L39_0024CF64);
     }
 }
 /* localdecomp:end func_L39_0066BBB8 */
@@ -106,27 +111,29 @@ extern s32 func_14AD08();
 extern s32 func_L39_0066C110(s32, s32, s32, s32 *);
 extern s32 *func_L39_0066C310(s32 *);
 
-void func_L39_0066BD80(s32 n) {
-    u8 *b;
-    s32 *q;
+/* Sends up to n queued outgoing messages to the other consoles, handles each locally as well,
+   and frees it. */
+void func_L39_0066BD80(s32 max_count) {
+    u8 *net_state;
+    s32 *msg;
     s32 i;
 
-    q = D_L39_0024CF6C;
+    msg = D_L39_0024CF6C;
     i = 0;
-    if (q != 0) {
-        b = D_1A5CD0;
+    if (msg != 0) {
+        net_state = D_1A5CD0;
         do {
-            if (*(s32 *)(b + 0x170) == 0) {
-                func_14AD08(b[0x7D4] | 0x50, *(s32 *)(b + 4), -1, *(s32 *)0x2405C4, q[0], q);
+            if (*(s32 *)(net_state + 0x170) == 0) {
+                func_14AD08(net_state[0x7D4] | 0x50, *(s32 *)(net_state + 4), -1, *(s32 *)0x2405C4, msg[0], msg);
             }
-            func_L39_0066C110(0, 0, 0, q);
+            func_L39_0066C110(0, 0, 0, msg);
             i++;
-            q = func_L39_0066C310(q);
-            if (i >= n) {
-                D_L39_0024CF6C_b = q;
+            msg = func_L39_0066C310(msg);
+            if (i >= max_count) {
+                D_L39_0024CF6C_b = msg;
                 break;
             }
-        } while (q != 0);
+        } while (msg != 0);
     }
 }
 /* localdecomp:end func_L39_0066BD80 */
@@ -166,9 +173,12 @@ extern void func_L39_0066C470(s32);
 extern void func_003C6FE0(void *);
 extern void func_003C7C38(O_0066BE40 *);
 
+/* Per-frame update of the units: processes received messages, flushes up to five outgoing ones
+   every 15 frames, runs each active unit's think (when owned) and update callbacks, and sends
+   destroy for units outside 2 to 1021 on any axis. */
 void func_L39_0066BE40(void) {
     s32 i;
-    O_0066BE40 *o;
+    O_0066BE40 *moby;
 
     func_L39_0066C420_0066BE40();
     D_L39_0024CF70 = 0;
@@ -178,15 +188,15 @@ void func_L39_0066BE40(void) {
         func_L39_0066BD80(5);
     }
     for (i = 0; i < 50; i++) {
-        if (D_L39_0033ABA0[i].b31 == 1 && (o = D_L39_0033ABA0[i].obj) != 0 && o->w90 != 0 && o->w68 != 0) {
+        if (D_L39_0033ABA0[i].b31 == 1 && (moby = D_L39_0033ABA0[i].obj) != 0 && moby->w90 != 0 && moby->w68 != 0) {
             if (D_L39_0033ABA0[i].b30 != 0 && D_L39_0033ABA0[i].f2C != 0) {
                 D_L39_0033ABA0[i].f2C();
             }
             if (D_L39_0033ABA0[i].f28 != 0) {
                 D_L39_0033ABA0[i].f28(D_L39_0033ABA0[i].obj);
             }
-            if ((o = D_L39_0033ABA0[i].obj) != 0 && o->hAA == 0x109D) {
-                func_003C6FE0(o);
+            if ((moby = D_L39_0033ABA0[i].obj) != 0 && moby->hAA == 0x109D) {
+                func_003C6FE0(moby);
                 func_003C7C38(D_L39_0033ABA0[i].obj);
             }
             if (D_L39_0033ABA0[i].obj->f10 < 2.0f || D_L39_0033ABA0[i].obj->f10 > 1021.0f || D_L39_0033ABA0[i].obj->f14 < 2.0f ||

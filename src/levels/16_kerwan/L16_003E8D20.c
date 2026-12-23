@@ -8,17 +8,19 @@ extern f32 func_0038D0B0(f32);
 extern f32 func_003824E0(f32, f32);
 extern void func_0038CE20(void *, void *, f32);
 
-void func_L16_003E8D20(void *out, void *base, f32 lo, f32 hi)
+/* Writes a random point on the horizontal plane around a base point, at a distance between the
+   two bounds in a random direction. */
+void func_L16_003E8D20(void *out_point, void *center, f32 min_dist, f32 max_dist)
 {
-    vu0_v4 v;
-    f32 ang;
+    vu0_v4 offset;
+    f32 yaw;
 
-    qzero(&v);
-    ang = func_00382538();
-    v.x = func_0038D098(ang);
-    v.y = func_0038D0B0(ang);
-    func_0038CE20(&v, &v, func_003824E0(lo, hi));
-    vec_add_ba(out, &v, base);
+    qzero(&offset);
+    yaw = func_00382538();
+    offset.x = func_0038D098(yaw);
+    offset.y = func_0038D0B0(yaw);
+    func_0038CE20(&offset, &offset, func_003824E0(min_dist, max_dist));
+    vec_add_ba(out_point, &offset, center);
 }
 /* localdecomp:end func_L16_003E8D20 */
 
@@ -42,55 +44,58 @@ typedef struct {
     u8 *sub;
 } L16Obj;
 
-void *func_L16_003E8DC0(void *pos, u8 *q, f32 *r, u8 tag, s32 val, f32 f0, f32 fu, f32 f1)
+/* Spawns a burst of light beams (class 0x1D2C): stores the axis, tint, size, texture and beam
+   length, then places four points, the first ones fixed near the position and the rest
+   scattered, each with its own width and texture offset. Returns the moby or 0. */
+void *func_L16_003E8DC0(void *position, u8 *offset, f32 *axis, u8 texture, s32 tint, f32 radius, f32 fu, f32 length)
 {
-    L16Obj *o;
-    u8 *p;
+    L16Obj *burst;
+    u8 *pvars;
     s32 i;
-    s32 flag;
+    s32 first_scattered;
 
-    o = func_003C24B0(0x1D2C, 0x90);
-    if (o == 0) return 0;
-    p = o->sub;
-    o->b = 0xFF;
-    o->a = 0xFF;
-    flag = 1;
-    vec_add_ba(&o->pos, pos, q);
-    *(vu0_q *)(p + 0x40) = *(vu0_q *)r;
-    p[0x6E] = 4;
-    *(s32 *)(p + 0x68) = val;
-    *(f32 *)(p + 0x64) = f1;
-    p[0x6F] = tag;
-    *(f32 *)(p + 0x60) = f0;
+    burst = func_003C24B0(0x1D2C, 0x90);
+    if (burst == 0) return 0;
+    pvars = burst->sub;
+    burst->b = 0xFF;
+    burst->a = 0xFF;
+    first_scattered = 1;
+    vec_add_ba(&burst->pos, position, offset);
+    *(vu0_q *)(pvars + 0x40) = *(vu0_q *)axis;
+    pvars[0x6E] = 4;
+    *(s32 *)(pvars + 0x68) = tint;
+    *(f32 *)(pvars + 0x64) = length;
+    pvars[0x6F] = texture;
+    *(f32 *)(pvars + 0x60) = radius;
     i = 0;
-    q = p;
-    r = (f32 *)(p + 0x50);
-    for (; i < 4 && i < p[0x6E]; i++, r++, q += 16) {
-        if (i < (s32)(p[0x6E] * 0.5f)) {
+    offset = pvars;
+    axis = (f32 *)(pvars + 0x50);
+    for (; i < 4 && i < pvars[0x6E]; i++, axis++, offset += 16) {
+        if (i < (s32)(pvars[0x6E] * 0.5f)) {
             if (i == 0) {
-                *(vu0_q *)p = *(vu0_q *)&o->pos;
+                *(vu0_q *)pvars = *(vu0_q *)&burst->pos;
             } else {
-                func_L16_003E8D20(q, pos, 1.5f, f0 * 0.8f);
+                func_L16_003E8D20(offset, position, 1.5f, radius * 0.8f);
             }
-            ((f32 *)q)[3] = D_L16_001DF638 + func_003824E0(-0.5f, 3.0f);
-            *r = func_003824E0(-5.0f, 5.0f);
+            ((f32 *)offset)[3] = D_L16_001DF638 + func_003824E0(-0.5f, 3.0f);
+            *axis = func_003824E0(-5.0f, 5.0f);
         } else {
-            if (flag) {
-                flag = 0;
-                vec_sub_ab(p + 0x80, p + 0x10, p);
-                func_0038CE20(p + 0x80, p + 0x80, 0.5f);
-                vec_add_ab(p + 0x80, p + 0x80, p);
-                func_L16_003E8D20(q, p + 0x80, 0.2f, f0 * 0.3f);
+            if (first_scattered) {
+                first_scattered = 0;
+                vec_sub_ab(pvars + 0x80, pvars + 0x10, pvars);
+                func_0038CE20(pvars + 0x80, pvars + 0x80, 0.5f);
+                vec_add_ab(pvars + 0x80, pvars + 0x80, pvars);
+                func_L16_003E8D20(offset, pvars + 0x80, 0.2f, radius * 0.3f);
             } else {
-                func_L16_003E8D20(q, p + 0x70, 0.25f, 0.75f);
+                func_L16_003E8D20(offset, pvars + 0x70, 0.25f, 0.75f);
             }
-            *(vu0_q *)(p + 0x70) = *(vu0_q *)q;
-            ((f32 *)q)[3] = D_L16_001DF63C + func_003824E0(0.0f, 0.3f);
-            *r = *(f32 *)(p + 0x64) * func_003824E0(0.75f, 0.95f);
+            *(vu0_q *)(pvars + 0x70) = *(vu0_q *)offset;
+            ((f32 *)offset)[3] = D_L16_001DF63C + func_003824E0(0.0f, 0.3f);
+            *axis = *(f32 *)(pvars + 0x64) * func_003824E0(0.75f, 0.95f);
         }
     }
-    func_L01_004450F0(o, 0, -1);
-    return o;
+    func_L01_004450F0(burst, 0, -1);
+    return burst;
 }
 /* localdecomp:end func_L16_003E8DC0 */
 
@@ -99,24 +104,27 @@ extern vu0_v4 D_001E2B00;
 extern void func_0038CF68(void *, void *, f32);
 extern void func_L01_0040A8C0(void *, void *, s32, s32, u32, u32, u32, u32, f32, f32, f32);
 
-void func_L16_003E9068(void *pos, void *dir, f32 len, f32 f1, f32 f2, f32 width, f32 f4,
-                       s32 a2, s32 a3, u8 alpha0, u8 alpha1, s32 tex)
+/* Draws one beam of the given length centered on a point along an axis, after moving the point
+   towards the camera by a given distance. Each of the two colors has its alpha byte added into
+   the top byte, twice over. */
+void func_L16_003E9068(void *point, void *axis, f32 toward_camera, f32 beam_width, f32 f2, f32 length, f32 tex_offset,
+                       s32 color0, s32 color1, u8 alpha0, u8 alpha1, s32 texture)
 {
-    vu0_v4 d;
-    vu0_v4 s;
-    vu0_v4 b;
-    vu0_v4 a;
+    vu0_v4 end_a;
+    vu0_v4 end_b;
+    vu0_v4 half;
+    vu0_v4 center;
 
-    vec_sub_ab(&a, &D_001E2B00, pos);
-    func_0038CF68(&a, &a, len);
-    vec_add_ba(&a, &a, pos);
-    func_0038CE20(&b, dir, width * 0.5f);
-    vec_add_ab(&s, &a, &b);
-    a2 += alpha0 << 24;
-    a3 += alpha1 << 24;
-    a2 += alpha0 << 24;
-    a3 += alpha1 << 24;
-    vec_sub_ab(&d, &a, &b);
-    func_L01_0040A8C0(&d, &s, tex, 1, a2, a2, a3, a3, f1, f2, f4);
+    vec_sub_ab(&center, &D_001E2B00, point);
+    func_0038CF68(&center, &center, toward_camera);
+    vec_add_ba(&center, &center, point);
+    func_0038CE20(&half, axis, length * 0.5f);
+    vec_add_ab(&end_b, &center, &half);
+    color0 += alpha0 << 24;
+    color1 += alpha1 << 24;
+    color0 += alpha0 << 24;
+    color1 += alpha1 << 24;
+    vec_sub_ab(&end_a, &center, &half);
+    func_L01_0040A8C0(&end_a, &end_b, texture, 1, color0, color0, color1, color1, beam_width, f2, tex_offset);
 }
 /* localdecomp:end func_L16_003E9068 */

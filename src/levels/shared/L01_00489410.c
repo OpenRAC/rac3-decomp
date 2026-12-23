@@ -100,21 +100,23 @@ extern int func_L01_00487F78_00489410(int, int, int);
 extern void func_L01_00516AA0_00489410(int, int, int);
 extern void func_L01_004784C0_00489410(s32, s32, f32, f32);
 
+/* Updates the progress bar under every cell of the quick select weapon grid, hiding it for
+   weapons not owned. */
 void func_L01_00489410(void) {
-    int i;
-    int j;
-    int a;
-    int b;
+    int row;
+    int column;
+    int item;
+    int bar_id;
 
-    for (i = 0; i < 4; i++) {
-        for (j = 0; j < 5; j++) {
-            b = ((int (*)(int, int, int))func_L01_004881F0_00489410)(0x19004D, j, i);
-            a = func_L01_00487F78_00489410(0, j, i);
-            if (D_00142CA0[a] != 0) {
-                func_L01_00516AA0_00489410(b, 1, 1);
-                func_L01_004784C0_00489410(a, b, D_L01_001D88C8_00489410, D_L01_001D88CC_00489410);
+    for (row = 0; row < 4; row++) {
+        for (column = 0; column < 5; column++) {
+            bar_id = ((int (*)(int, int, int))func_L01_004881F0_00489410)(0x19004D, column, row);
+            item = func_L01_00487F78_00489410(0, column, row);
+            if (D_00142CA0[item] != 0) {
+                func_L01_00516AA0_00489410(bar_id, 1, 1);
+                func_L01_004784C0_00489410(item, bar_id, D_L01_001D88C8_00489410, D_L01_001D88CC_00489410);
             } else {
-                func_L01_00516AA0_00489410(b, 1, 0);
+                func_L01_00516AA0_00489410(bar_id, 1, 0);
             }
         }
     }
@@ -131,33 +133,36 @@ extern s32 D_L01_001D87C0[2];
 extern s32 D_L01_001D8844;
 extern u8 D_00142CA0[];
 extern s32 func_L01_00487F78(s32, s32, s32);
+/* Puts the item under the grid cursor into the current slot of the ring being edited, removing
+   any other copy of it from that ring, and advances the ring cursor. Does nothing for an empty
+   or unowned cell. */
 void func_L01_004894F8(void) {
-    s32 r;
-    s32 i;
-    r = func_L01_00487F78(D_L01_001D8848, D_L01_001D8838, D_L01_001D883C);
+    s32 item;
+    s32 slot;
+    item = func_L01_00487F78(D_L01_001D8848, D_L01_001D8838, D_L01_001D883C);
     switch (D_L01_001D8790) {
     case 0:
-        if (r == 0 || D_00142CA0[r] == 0) {
+        if (item == 0 || D_00142CA0[item] == 0) {
             break;
         }
-        for (i = 0; i < 8; i++) {
-            if (D_L01_001D87A0[i] == r) {
-                D_L01_001D87A0[i] = 0;
+        for (slot = 0; slot < 8; slot++) {
+            if (D_L01_001D87A0[slot] == item) {
+                D_L01_001D87A0[slot] = 0;
             }
         }
-        D_L01_001D87A0[D_L01_001D8844] = r;
+        D_L01_001D87A0[D_L01_001D8844] = item;
         D_L01_001D8844++;
         break;
     case 1:
-        if (r == 0 || D_00142CA0[r] == 0) {
+        if (item == 0 || D_00142CA0[item] == 0) {
             break;
         }
-        for (i = 0; i < 8; i++) {
-            if (D_L01_001D87C0[i] == r) {
-                D_L01_001D87C0[i] = 0;
+        for (slot = 0; slot < 8; slot++) {
+            if (D_L01_001D87C0[slot] == item) {
+                D_L01_001D87C0[slot] = 0;
             }
         }
-        D_L01_001D87C0[D_L01_001D8844] = r;
+        D_L01_001D87C0[D_L01_001D8844] = item;
         D_L01_001D8844++;
         break;
     }
@@ -180,40 +185,43 @@ extern void func_L01_00517748_004895E8(s32);
 extern void func_L01_00516090_004895E8(void *);
 extern s32 func_L01_005169C8_004895E8(s32, f32);
 
+/* Handles the quick select page's ring buttons: L1 and R1 move the ring cursor, cross assigns,
+   square switches ring and L2 or R2 change page. Then wraps the cursor to 0..7 and turns the
+   ring pointer to it. */
 void func_L01_004895E8(void) {
-    s32 v;
-    s32 b;
-    b = *(s32 *)(D_001D52FC + 0x1C4);
-    if (b & 4) {
+    s32 slot;
+    s32 pressed;
+    pressed = *(s32 *)(D_001D52FC + 0x1C4);
+    if (pressed & 4) {
         func_003A5348(3, 0, 0);
         D_L01_001D8844_004895E8 = D_L01_001D8844_004895E8 - 1;
-    } else if (b & 8) {
+    } else if (pressed & 8) {
         func_003A5348(3, 0, 0);
         D_L01_001D8844_004895E8 = D_L01_001D8844_004895E8 + 1;
-    } else if (b & 0x40) {
+    } else if (pressed & 0x40) {
         func_003A5348(4, 0, 0);
         func_L01_004894F8_004895E8();
-    } else if (b & 0x80) {
+    } else if (pressed & 0x80) {
         func_003A5348(4, 0, 0);
         if (D_L01_001D8790_004895E8 == 0) {
             D_L01_001D8790_004895E8 = 1;
         } else {
             D_L01_001D8790_004895E8 = 0;
         }
-    } else if (b & 1) {
+    } else if (pressed & 1) {
         func_003A5348(4, 0, 0);
         func_L01_00517748_004895E8(func_L01_00487EB0_004895E8());
         func_L01_00516090_004895E8((void *)func_L01_00489FD0_004895E8());
-    } else if (b & 2) {
+    } else if (pressed & 2) {
         func_003A5348(4, 0, 0);
         func_L01_00517748_004895E8(func_L01_0048D8D8_004895E8());
         func_L01_00516090_004895E8((void *)func_L01_00489FD0_004895E8());
     }
-    v = D_L01_001D8844_004895E8;
-    if (v > -1) { } else { v = 7; }
-    v = (v > 7) ? 0 : v;
-    D_L01_001D8844_004895E8 = v;
-    func_L01_005169C8_004895E8(0x190001, (f32)v);
+    slot = D_L01_001D8844_004895E8;
+    if (slot > -1) { } else { slot = 7; }
+    slot = (slot > 7) ? 0 : slot;
+    D_L01_001D8844_004895E8 = slot;
+    func_L01_005169C8_004895E8(0x190001, (f32)slot);
 }
 /* localdecomp:end func_L01_004895E8 */
 
@@ -227,24 +235,26 @@ extern u8 D_001425C0[];
 extern int func_L01_00487F78(int, int, int);
 extern void func_L01_00516AA0(int, int, int);
 
+/* Sets the sprite of each weapon cell on the quick select page and shows it only if the weapon
+   is owned. */
 void func_L01_00489758(void)
 {
-    int i;
-    int j;
-    int a;
-    int b;
-    S_002C5640 *p;
+    int row;
+    int column;
+    int item;
+    int icon_id;
+    S_002C5640 *entry;
 
-    for (i = 0; i < 4; i++) {
-        for (j = 0; j < 5; j++) {
-            a = func_L01_00487F78(0, j, i);
-            b = ((int (*)(int, int, int))func_L01_004881F0)(0x190039, j, i);
-            if (a != 0) {
-                func_L01_00516AA0(b, 1, D_00142CA0[a]);
-                p = &((S_002C5640 *)&D_L01_002C5600)[D_001425C0[a]];
-                ((void (*)(int, int))func_L01_00517190)(b, p->unk38);
+    for (row = 0; row < 4; row++) {
+        for (column = 0; column < 5; column++) {
+            item = func_L01_00487F78(0, column, row);
+            icon_id = ((int (*)(int, int, int))func_L01_004881F0)(0x190039, column, row);
+            if (item != 0) {
+                func_L01_00516AA0(icon_id, 1, D_00142CA0[item]);
+                entry = &((S_002C5640 *)&D_L01_002C5600)[D_001425C0[item]];
+                ((void (*)(int, int))func_L01_00517190)(icon_id, entry->unk38);
             } else {
-                func_L01_00516AA0(b, 1, 0);
+                func_L01_00516AA0(icon_id, 1, 0);
             }
         }
     }
@@ -262,25 +272,27 @@ extern s32 func_L01_00487F78(s32, s32, s32);
 extern void func_L01_00516AA0(s32, s32, s32);
 extern s32 func_L01_00516D60(s32, s32);
 
+/* Sets the sprite of each gadget cell on the quick select page and shows it only if the item is
+   owned; item 20 uses a fixed sprite. */
 void func_L01_00489870(void) {
-    s32 i;
-    s32 j;
-    s32 x;
-    s32 y;
+    s32 column;
+    s32 row;
+    s32 item;
+    s32 icon_id;
 
-    for (j = 0; j < 2; j++) {
-        for (i = 0; i < 4; i++) {
-            x = func_L01_00487F78(1, i, j);
-            y = ((s32 (*)(s32, s32, s32))func_L01_00488220)(0x190069, i, j);
-            if (x != 0) {
-                if (x == 20) {
-                    ((void (*)(s32, s32))func_L01_00517190)(y, 0xEAC9);
+    for (row = 0; row < 2; row++) {
+        for (column = 0; column < 4; column++) {
+            item = func_L01_00487F78(1, column, row);
+            icon_id = ((s32 (*)(s32, s32, s32))func_L01_00488220)(0x190069, column, row);
+            if (item != 0) {
+                if (item == 20) {
+                    ((void (*)(s32, s32))func_L01_00517190)(icon_id, 0xEAC9);
                 } else {
-                    ((void (*)(s32, s32))func_L01_00517190)(y, ((Entry_00485FF8 *)(D_001425C0[x] * 240 + (s32)((Entry_00485FF8 *)&D_L01_002C5600)))->f56);
+                    ((void (*)(s32, s32))func_L01_00517190)(icon_id, ((Entry_00485FF8 *)(D_001425C0[item] * 240 + (s32)((Entry_00485FF8 *)&D_L01_002C5600)))->f56);
                 }
-                func_L01_00516D60(y, D_00142CA0[x] != 0);
+                func_L01_00516D60(icon_id, D_00142CA0[item] != 0);
             } else {
-                func_L01_00516AA0(y, 1, 0);
+                func_L01_00516AA0(icon_id, 1, 0);
             }
         }
     }
@@ -296,10 +308,12 @@ extern s32 D_L01_001D8848;
 extern s32 func_003A5348(s32, s32, s32);
 extern s32 func_L01_005170B8(s32, u32);
 
+/* Moves the cursor in the quick select weapon grid from the d-pad: up and down wrap, and going
+   past the left or right edge in the lower two rows moves to the gadget grid. */
 void func_L01_004899B0(void) {
-    s32 b = *(s32 *)(D_001D52FC + 0x1C4);
+    s32 pressed = *(s32 *)(D_001D52FC + 0x1C4);
 
-    if (b & 0x1000) {
+    if (pressed & 0x1000) {
         func_003A5348(3, 0, 0);
         D_L01_001D883C--;
         if (D_L01_001D883C < 0) {
@@ -307,7 +321,7 @@ void func_L01_004899B0(void) {
         }
         func_L01_005170B8(0x19000E, 0x402299DE);
         func_L01_005170B8(0x19000F, 0x402299DE);
-    } else if (b & 0x4000) {
+    } else if (pressed & 0x4000) {
         func_003A5348(3, 0, 0);
         D_L01_001D883C++;
         if (D_L01_001D883C >= 4) {
@@ -315,7 +329,7 @@ void func_L01_004899B0(void) {
         }
         func_L01_005170B8(0x19000E, 0x402299DE);
         func_L01_005170B8(0x19000F, 0x402299DE);
-    } else if (b & 0x8000) {
+    } else if (pressed & 0x8000) {
         func_003A5348(3, 0, 0);
         D_L01_001D8838--;
         if (D_L01_001D8838 < 0) {
@@ -329,7 +343,7 @@ void func_L01_004899B0(void) {
         }
         func_L01_005170B8(0x19000E, 0x402299DE);
         func_L01_005170B8(0x19000F, 0x402299DE);
-    } else if (b & 0x2000) {
+    } else if (pressed & 0x2000) {
         func_003A5348(3, 0, 0);
         D_L01_001D8838++;
         if (D_L01_001D8838 >= 5) {
@@ -354,24 +368,26 @@ extern s32 D_L01_001D8848;
 extern s32 func_003A5348(s32, s32, s32);
 extern s32 func_L01_005170B8(s32, u32);
 
+/* Moves the cursor in the quick select gadget grid from the d-pad: up and down wrap, and going
+   past the left or right edge returns to the weapon grid, two rows lower. */
 void func_L01_00489B30(void) {
-    s32 b = *(s32 *)(D_001D52FC + 0x1C4);
+    s32 pressed = *(s32 *)(D_001D52FC + 0x1C4);
 
-    if (b & 0x1000) {
+    if (pressed & 0x1000) {
         func_003A5348(3, 0, 0);
         D_L01_001D883C--;
         if (D_L01_001D883C < 0) {
             D_L01_001D883C = 1;
         }
         func_L01_005170B8(0x19000E, 0x402299DE);
-    } else if (b & 0x4000) {
+    } else if (pressed & 0x4000) {
         func_003A5348(3, 0, 0);
         D_L01_001D883C++;
         if (D_L01_001D883C > 1) {
             D_L01_001D883C = 0;
         }
         func_L01_005170B8(0x19000E, 0x402299DE);
-    } else if (b & 0x8000) {
+    } else if (pressed & 0x8000) {
         func_003A5348(3, 0, 0);
         D_L01_001D8838--;
         if (D_L01_001D8838 < 0) {
@@ -380,7 +396,7 @@ void func_L01_00489B30(void) {
             D_L01_001D883C += 2;
         }
         func_L01_005170B8(0x19000E, 0x402299DE);
-    } else if (b & 0x2000) {
+    } else if (pressed & 0x2000) {
         func_003A5348(3, 0, 0);
         D_L01_001D8838++;
         if (D_L01_001D8838 > 3) {
@@ -398,6 +414,7 @@ extern s32 D_L01_001D8848;
 extern void func_L01_004899B0(void);
 extern void func_L01_00489B30(void);
 
+/* Runs the cursor movement for whichever quick select grid is selected. */
 void func_L01_00489C68(void) {
     switch (D_L01_001D8848) {
     case 0:
@@ -414,13 +431,15 @@ void func_L01_00489C68(void) {
 extern void func_L01_005170B8_00489CB0(s32 a0, u32 a1);
 extern u8 *func_L01_00488220(u8 *a0, s32 a1, s32 a2);
 extern u8 *func_L01_004881F0(u8 *a0, s32 a1, s32 a2);
-void func_L01_00489CB0(s32 a0, s32 a1, s32 a2, s32 a3) {
-    switch (a0) {
+/* Sets the color of one cell's icon on the quick select page. The column and row reach the id
+   function in the argument registers they arrived in. */
+void func_L01_00489CB0(s32 grid, s32 column, s32 row, s32 color) {
+    switch (grid) {
     case 0:
-        ((void (*)(void *, s32))func_L01_005170B8_00489CB0)(((void * (*)(s32))func_L01_004881F0)(0x190039), a3);
+        ((void (*)(void *, s32))func_L01_005170B8_00489CB0)(((void * (*)(s32))func_L01_004881F0)(0x190039), color);
         break;
     case 1:
-        ((void (*)(void *, s32))func_L01_005170B8_00489CB0)(((void * (*)(s32))func_L01_00488220)(0x190069), a3);
+        ((void (*)(void *, s32))func_L01_005170B8_00489CB0)(((void * (*)(s32))func_L01_00488220)(0x190069), color);
         break;
     }
 }
@@ -460,8 +479,10 @@ extern void func_L01_00488108_00489D20(void);
 extern s32 func_L01_0047DAB0_00489D20(void);
 extern void func_L01_0047DAC8_00489D20(void);
 
-void func_L01_00489D20(s32 a0) {
-    s32 t;
+/* Per-frame update of the quick select page: highlights the selected cell, redraws the grids,
+   ring and description, and handles leaving the page. */
+void func_L01_00489D20(s32 screen) {
+    s32 pressed;
 
     func_L01_00517190_00489D20(0x190002, 1);
     func_L01_00516D60_00489D20(0x190002, 1);
@@ -481,14 +502,14 @@ void func_L01_00489D20(s32 a0) {
     func_003BB590(0x19000F);
     func_003BB590(0x190001);
     func_L01_00489160_00489D20();
-    t = *(s32 *)(D_001D52FC + 0x1C4);
-    if (t & 0x900) {
+    pressed = *(s32 *)(D_001D52FC + 0x1C4);
+    if (pressed & 0x900) {
         func_L01_00517748_00489D20(func_L01_0047EBE0_00489D20());
-        func_L01_00516090_00489D20(a0);
-    } else if (t & 0x10) {
+        func_L01_00516090_00489D20(screen);
+    } else if (pressed & 0x10) {
         func_003A5348(4, 0, 0);
         func_L01_00517748_00489D20(func_L01_0047FE28_00489D20());
-        func_L01_00516090_00489D20(a0);
+        func_L01_00516090_00489D20(screen);
     }
     func_L01_004895E8_00489D20();
     func_L01_00489C68_00489D20();
@@ -499,7 +520,7 @@ void func_L01_00489D20(s32 a0) {
     func_L01_00488108_00489D20();
     if (func_L01_0047DAB0_00489D20()) {
         func_L01_0047DAC8_00489D20();
-        func_L01_00516090_00489D20(a0);
+        func_L01_00516090_00489D20(screen);
         if (D_L01_001D672C_00489D20 == 0) {
             func_L01_00517748_00489D20(func_L01_0047EBE0_00489D20());
         }
@@ -521,12 +542,14 @@ extern void func_003BB468(s32);
 extern void func_L01_00517918_00489F00(s32);
 extern void func_003A2750(s32);
 
+/* Exit handler of the quick select page: frees its image buffers and GUI slots and writes the
+   edited rings back to the player's quick select rings. */
 void func_L01_00489F00(void) {
-    Obj *o;
+    Obj *loader;
     func_003BB468(D_L01_001D88D8_00489F00);
     func_003BB468(D_L01_001D88DC_00489F00);
-    o = func_003B42F8(0);
-    o->vt->fn(o);
+    loader = func_003B42F8(0);
+    loader->vt->fn(loader);
     func_003A2750(1);
     func_L01_00517918_00489F00(16);
     func_L01_00517918_00489F00(17);
@@ -539,6 +562,7 @@ void func_L01_00489F00(void) {
 /* localdecomp:start func_L01_00489F90 */
 extern void func_L01_0047E4B8_00489F90();
 
+/* Quick select screen callback that forwards to the shared handler func_L01_0047E4B8. */
 void func_L01_00489F90(void) {
     func_L01_0047E4B8_00489F90();
 }
@@ -547,6 +571,7 @@ void func_L01_00489F90(void) {
 /* localdecomp:start func_L01_00489FB0 */
 extern void func_L01_0047E520_00489FB0();
 
+/* Quick select screen callback that forwards to the shared handler func_L01_0047E520. */
 void func_L01_00489FB0(void) {
     func_L01_0047E520_00489FB0();
 }
@@ -563,6 +588,7 @@ extern void func_L01_00489F00();
 extern void func_L01_00489D20();
 extern void func_L01_00489F90_00489FD0(void);
 extern void func_L01_00489FB0_00489FD0();
+/* Returns the quick select page's screen record, registering its callbacks the first time. */
 s32 func_L01_00489FD0(void) {
     if (D_L01_001E0868 == 0) {
         func_003E6FA0(D_L01_001E0850, (s32)func_L01_00488248, (s32)func_L01_00489F00, (s32)func_L01_00489D20, (s32)func_L01_00489F90_00489FD0, (s32)func_L01_00489FB0_00489FD0);
@@ -583,6 +609,7 @@ extern void func_L01_0048A9F0();
 extern void func_L01_0048A8F8();
 extern void func_L01_0048AA30_0048A028(void);
 extern void func_L01_0048AA50_0048A028();
+/* Returns the planet map page's screen record, registering its callbacks the first time. */
 s32 func_L01_0048A028(void) {
     if (D_L01_001E0888 == 0) {
         func_003E6FA0(D_L01_001E0870, (s32)func_L01_0048A0A0, (s32)func_L01_0048A9F0, (s32)func_L01_0048A8F8, (s32)func_L01_0048AA30_0048A028, (s32)func_L01_0048AA50_0048A028);
@@ -595,12 +622,13 @@ s32 func_L01_0048A028(void) {
 /* localdecomp:start func_L01_0048A080 */
 extern s32 D_L01_001D8A68;
 
-s32 func_L01_0048A080(s32 a0) {
-    s32 ret = 0;
+/* Stores the value in D_L01_001D8A68 if that is still zero and returns 1, otherwise returns 0. */
+s32 func_L01_0048A080(s32 value) {
+    s32 stored = 0;
     if (D_L01_001D8A68 == 0) {
-        D_L01_001D8A68 = a0;
-        ret = 1;
+        D_L01_001D8A68 = value;
+        stored = 1;
     }
-    return ret;
+    return stored;
 }
 /* localdecomp:end func_L01_0048A080 */

@@ -284,19 +284,22 @@ extern s32 func_12BE28();
 extern void func_13AD58();
 extern void func_0039FE68();
 extern void func_0039E9C0();
-void func_0039C2D0(s32 a, s32 b) {
-    S_00397100 *p = D_00142430_0039C2D0;
+/* Packs the current game into save_buffer and queues a full save of it (request 0x13) to the
+   selected save file. The level shown for that file is level, or the current level when level is
+   -1. Also refreshes D_001D4BE0, probably the clock time of the save. */
+void func_0039C2D0(s32 save_buffer, s32 level) {
+    S_00397100 *card_state = D_00142430_0039C2D0;
     func_12BE28(&D_001D4BE0_0039C2D0);
     func_13AD58(&D_001D4BE0_0039C2D0);
     func_0039FE68(D_001A9318_0039C2D0 + (D_001D545C_0039C2D0 << 11));
-    func_0039E9C0(a);
-    p->f174 = a;
-    p->h18 = D_001D6308;
-    p->f148 = 0;
-    if (b == -1) {
-        *(s32 *)((u8 *)p + *(s32 *)&D_001D6308 * 0x1C + 0x30) = D_001D545C_0039C2D0;
+    func_0039E9C0(save_buffer);
+    card_state->f174 = save_buffer;
+    card_state->h18 = D_001D6308;
+    card_state->f148 = 0;
+    if (level == -1) {
+        *(s32 *)((u8 *)card_state + *(s32 *)&D_001D6308 * 0x1C + 0x30) = D_001D545C_0039C2D0;
     } else {
-        *(s32 *)((u8 *)p + *(s32 *)&D_001D6308 * 0x1C + 0x30) = b;
+        *(s32 *)((u8 *)card_state + *(s32 *)&D_001D6308 * 0x1C + 0x30) = level;
     }
     if (D_00142430_0039C2D0->f164 < 0) {
         D_00142430_0039C2D0->f168 = 0;

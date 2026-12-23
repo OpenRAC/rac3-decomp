@@ -89,25 +89,27 @@ extern void func_0038D068();
 extern void func_11F0A0(s32);
 /* localdecomp:start func_00391A58 */
 extern void func_00391778(void);
-void func_00391A58(s32 w, s32 h, s32 a2, s32 a3, s32 a4, s32 a5) {
-    unsigned long *b;
-    s32 r0 = D_001A1ED0_00391A58[0] >> 13;
-    D_001CFEC0_00391A58->h150 = w;
-    D_001CFEC0_00391A58->h152 = h;
+/* Sets up the frame, display and depth buffers for the given frame size and display rectangle,
+   then builds the fixed GIF packets used for clearing, copying and fading the screen. */
+void func_00391A58(s32 frame_width, s32 frame_height, s32 display_width, s32 display_height, s32 display_x, s32 display_y) {
+    unsigned long *packet;
+    s32 first_page = D_001A1ED0_00391A58[0] >> 13;
+    D_001CFEC0_00391A58->h150 = frame_width;
+    D_001CFEC0_00391A58->h152 = frame_height;
     D_001CFEC0_00391A58->h15C = 1;
     D_001CFEC0_00391A58->h16C = 0x31;
-    D_001CFEC0_00391A58->h15E = r0;
+    D_001CFEC0_00391A58->h15E = first_page;
     D_001CFEC0_00391A58->h156 = D_001A1ED0_00391A58[1] >> 13;
     D_001CFEC0_00391A58->h16E = D_001A1ED0_00391A58[2] >> 13;
     D_001D4CF8_00391A58 = D_001CFEC0_00391A58;
     D_001CFEC0_00391A58->w170 = 0;
-    D_001CFEC0_00391A58->h158 = a2;
-    D_001CFEC0_00391A58->h15A = a3;
-    D_001CFEC0_00391A58->h168 = a4;
-    D_001CFEC0_00391A58->h16A = a5;
+    D_001CFEC0_00391A58->h158 = display_width;
+    D_001CFEC0_00391A58->h15A = display_height;
+    D_001CFEC0_00391A58->h168 = display_x;
+    D_001CFEC0_00391A58->h16A = display_y;
     D_001CFEC0_00391A58->h154 = 0;
     D_001CFEC0_00391A58->h164 = 0;
-    func_0012C138(D_001CFEC0_00391A58, 1, a2, a3, a4, a5);
+    func_0012C138(D_001CFEC0_00391A58, 1, display_width, display_height, display_x, display_y);
     D_001D4CF8_00391A58->q10.v = D_001CFEC0_00391A58->h15E;
     if (D_001D5520 != 0) {
         *(unsigned long *)&D_001D4CF8_00391A58->q18 = 0x1BF4FF00834140UL;
@@ -154,122 +156,122 @@ void func_00391A58(s32 w, s32 h, s32 a2, s32 a3, s32 a4, s32 a5) {
         p->tC0.nreg = 1;
         p->tC0.regs0 = 0xE;
     }
-    b = D_001D02D0_00391A58;
-    b[0] = (((0x8156UL << 16) | 0x8000) << 31) | 1;
-    b[1] = 0xEEEE;
-    b[2] = 0x30000;
-    b[3] = 0x47;
-    b[4] = 5;
-    b[5] = 8;
-    b[6] = (0x8000UL << 17) | 0x261;
-    b[7] = 0x14;
-    b[8] = ((long)D_001D4CF8_00391A58->h156 << 5) | ((long)(((u16)D_001D4CF8_00391A58->h150 >> 6) & 0x3F) << 14) | ((long)D_001D4CF8_00391A58->h154 << 20) | (0xEA80UL << 20);
-    b[9] = 6;
-    b[10] = (0x8800UL << 47) | 0x8010;
-    b[11] = 0x5353;
+    packet = D_001D02D0_00391A58;
+    packet[0] = (((0x8156UL << 16) | 0x8000) << 31) | 1;
+    packet[1] = 0xEEEE;
+    packet[2] = 0x30000;
+    packet[3] = 0x47;
+    packet[4] = 5;
+    packet[5] = 8;
+    packet[6] = (0x8000UL << 17) | 0x261;
+    packet[7] = 0x14;
+    packet[8] = ((long)D_001D4CF8_00391A58->h156 << 5) | ((long)(((u16)D_001D4CF8_00391A58->h150 >> 6) & 0x3F) << 14) | ((long)D_001D4CF8_00391A58->h154 << 20) | (0xEA80UL << 20);
+    packet[9] = 6;
+    packet[10] = (0x8800UL << 47) | 0x8010;
+    packet[11] = 0x5353;
     if (D_001D5520 != 0) {
         s32 n = 12;
         s32 i;
         for (i = 0; i < 16; i++) {
             s32 xa = i * 0x280 + 0x7FF8;
             s32 xb = (i + 1) * 0x280 + 0x7FF8;
-            b[n++] = i * D_001D4CF8_00391A58->h150;
-            b[n++] = (xa - (D_001D4CF8_00391A58->h158 << 3)) | ((long)(0x7FF8 - (D_001D4CF8_00391A58->h15A << 3)) << 16);
-            b[n++] = ((i + 1) * D_001D4CF8_00391A58->h150) | ((long)D_001D4CF8_00391A58->h152 << 20);
-            b[n++] = (xb - (D_001D4CF8_00391A58->h158 << 3)) | ((long)((D_001D4CF8_00391A58->h15A << 3) + 0x7FF8) << 16);
+            packet[n++] = i * D_001D4CF8_00391A58->h150;
+            packet[n++] = (xa - (D_001D4CF8_00391A58->h158 << 3)) | ((long)(0x7FF8 - (D_001D4CF8_00391A58->h15A << 3)) << 16);
+            packet[n++] = ((i + 1) * D_001D4CF8_00391A58->h150) | ((long)D_001D4CF8_00391A58->h152 << 20);
+            packet[n++] = (xb - (D_001D4CF8_00391A58->h158 << 3)) | ((long)((D_001D4CF8_00391A58->h15A << 3) + 0x7FF8) << 16);
         }
     } else {
         s32 n = 12;
         s32 i;
         for (i = 0; i < 16; i++) {
-            b[n++] = i * D_001D4CF8_00391A58->h150;
+            packet[n++] = i * D_001D4CF8_00391A58->h150;
             {
-                s32 w = D_001D4CF8_00391A58->h158;
-                s32 t = i * w + 0x7FF8;
-                b[n++] = (t - (w << 3)) | ((long)(0x7FF8 - (D_001D4CF8_00391A58->h15A << 3)) << 16);
+                s32 frame_width = D_001D4CF8_00391A58->h158;
+                s32 t = i * frame_width + 0x7FF8;
+                packet[n++] = (t - (frame_width << 3)) | ((long)(0x7FF8 - (D_001D4CF8_00391A58->h15A << 3)) << 16);
             }
-            b[n++] = ((i + 1) * D_001D4CF8_00391A58->h150) | ((long)D_001D4CF8_00391A58->h152 << 20);
+            packet[n++] = ((i + 1) * D_001D4CF8_00391A58->h150) | ((long)D_001D4CF8_00391A58->h152 << 20);
             {
-                s32 w = D_001D4CF8_00391A58->h158;
-                s32 t = (i + 1) * w + 0x7FF8;
-                b[n++] = (t - (w << 3)) | ((long)((D_001D4CF8_00391A58->h15A << 3) + 0x7FF8) << 16);
+                s32 frame_width = D_001D4CF8_00391A58->h158;
+                s32 t = (i + 1) * frame_width + 0x7FF8;
+                packet[n++] = (t - (frame_width << 3)) | ((long)((D_001D4CF8_00391A58->h15A << 3) + 0x7FF8) << 16);
             }
         }
     }
-    b[0x4C] = (0x8800UL << 47) | 0x8001;
-    b[0x4D] = 0x4410;
-    b[0x4E] = 0x181;
-    b[0x4F] = 0x8000UL << 16;
-    b[0x50] = (0x7FF8 - (D_001D4CF8_00391A58->h158 << 3)) | ((long)(0x7FF8 - (D_001D4CF8_00391A58->h15A << 3)) << 16);
-    b[0x51] = (0x7FF8 - (D_001D4CF8_00391A58->h158 << 3)) | ((long)((D_001D4CF8_00391A58->h15A << 3) + 0x7FF8) << 16);
+    packet[0x4C] = (0x8800UL << 47) | 0x8001;
+    packet[0x4D] = 0x4410;
+    packet[0x4E] = 0x181;
+    packet[0x4F] = 0x8000UL << 16;
+    packet[0x50] = (0x7FF8 - (D_001D4CF8_00391A58->h158 << 3)) | ((long)(0x7FF8 - (D_001D4CF8_00391A58->h15A << 3)) << 16);
+    packet[0x51] = (0x7FF8 - (D_001D4CF8_00391A58->h158 << 3)) | ((long)((D_001D4CF8_00391A58->h15A << 3) + 0x7FF8) << 16);
     func_00391880(0, 0);
-    b = D_001D0070_00391A58;
-    b[0] = (((0x8116UL << 16) | 0x8000) << 31) | 1;
-    b[1] = 0xEEEE;
-    b[2] = 0x31001;
-    b[3] = 0x47;
-    b[4] = 5;
-    b[5] = 8;
-    b[6] = (0x8000UL << 17) | 0x261;
-    b[7] = 0x14;
-    b[8] = ((long)D_001D4CF8_00391A58->h156 << 5) | ((long)(((u16)D_001D4CF8_00391A58->h150 >> 6) & 0x3F) << 14) | ((long)D_001D4CF8_00391A58->h154 << 20) | (0xEA80UL << 20);
-    b[9] = 6;
-    b[10] = (0x8800UL << 47) | 0x8010;
-    b[11] = 0x5353;
+    packet = D_001D0070_00391A58;
+    packet[0] = (((0x8116UL << 16) | 0x8000) << 31) | 1;
+    packet[1] = 0xEEEE;
+    packet[2] = 0x31001;
+    packet[3] = 0x47;
+    packet[4] = 5;
+    packet[5] = 8;
+    packet[6] = (0x8000UL << 17) | 0x261;
+    packet[7] = 0x14;
+    packet[8] = ((long)D_001D4CF8_00391A58->h156 << 5) | ((long)(((u16)D_001D4CF8_00391A58->h150 >> 6) & 0x3F) << 14) | ((long)D_001D4CF8_00391A58->h154 << 20) | (0xEA80UL << 20);
+    packet[9] = 6;
+    packet[10] = (0x8800UL << 47) | 0x8010;
+    packet[11] = 0x5353;
     {
         s32 n = 12;
         s32 i;
         for (i = 0; i < 16; i++) {
-            b[n++] = i << 9;
-            b[n++] = (0x6FFC + i * 0x200) | ((long)(0x7FFC - (D_001D4CF8_00391A58->h152 << 3)) << 16);
-            b[n++] = (0x200 + i * 0x200) | ((long)D_001D4CF8_00391A58->h152 << 20);
-            b[n++] = (0x71FC + i * 0x200) | ((long)((D_001D4CF8_00391A58->h152 << 3) + 0x7FFC) << 16);
+            packet[n++] = i << 9;
+            packet[n++] = (0x6FFC + i * 0x200) | ((long)(0x7FFC - (D_001D4CF8_00391A58->h152 << 3)) << 16);
+            packet[n++] = (0x200 + i * 0x200) | ((long)D_001D4CF8_00391A58->h152 << 20);
+            packet[n++] = (0x71FC + i * 0x200) | ((long)((D_001D4CF8_00391A58->h152 << 3) + 0x7FFC) << 16);
         }
     }
-    b = D_001D07B0_00391A58;
-    b[0] = (0x8000UL << 45) | 1;
-    b[1] = 0xE;
-    b[2] = 0x30000;
-    b[3] = 0x47;
-    b[4] = (0x9000UL << 46) | 0x8001;
-    b[5] = 0x10;
-    b[6] = 0x106;
-    b[7] = 0x8000UL << 16;
-    b[8] = (0x9000UL << 46) | 0x8010;
-    b[9] = 0x44;
+    packet = D_001D07B0_00391A58;
+    packet[0] = (0x8000UL << 45) | 1;
+    packet[1] = 0xE;
+    packet[2] = 0x30000;
+    packet[3] = 0x47;
+    packet[4] = (0x9000UL << 46) | 0x8001;
+    packet[5] = 0x10;
+    packet[6] = 0x106;
+    packet[7] = 0x8000UL << 16;
+    packet[8] = (0x9000UL << 46) | 0x8010;
+    packet[9] = 0x44;
     {
         s32 n = 10;
         s32 i;
         for (i = 0; i < 16; i++) {
-            b[n++] = (0x6FF8 + i * 0x200) | ((long)(0x7FF8 - (D_001D4CF8_00391A58->h152 << 3)) << 16);
-            b[n++] = (0x71F8 + i * 0x200) | ((long)((D_001D4CF8_00391A58->h152 << 3) + 0x7FF8) << 16);
+            packet[n++] = (0x6FF8 + i * 0x200) | ((long)(0x7FF8 - (D_001D4CF8_00391A58->h152 << 3)) << 16);
+            packet[n++] = (0x71F8 + i * 0x200) | ((long)((D_001D4CF8_00391A58->h152 << 3) + 0x7FF8) << 16);
         }
     }
     func_0038D068(D_001D0900_00391A58, D_001D07B0_00391A58, 0x150);
-    b = D_00141850_00391A58;
+    packet = D_00141850_00391A58;
     {
         s32 n = 8;
         s32 i;
         for (i = 0; i < 16; i++) {
-            b[n++] = (0x6FF8 + i * 0x200) | ((long)(0x7FF8 - (D_001D4CF8_00391A58->h152 << 3)) << 16);
-            b[n++] = (0x71F8 + i * 0x200) | ((long)((D_001D4CF8_00391A58->h152 << 3) + 0x7FF8) << 16);
+            packet[n++] = (0x6FF8 + i * 0x200) | ((long)(0x7FF8 - (D_001D4CF8_00391A58->h152 << 3)) << 16);
+            packet[n++] = (0x71F8 + i * 0x200) | ((long)((D_001D4CF8_00391A58->h152 << 3) + 0x7FF8) << 16);
         }
     }
-    b = D_00141990_00391A58;
+    packet = D_00141990_00391A58;
     {
         s32 n = 8;
         s32 i;
         for (i = 0; i < 16; i++) {
             if (D_001D5520 != 0) {
-                b[n++] = (i * 0x280 + 0x6BF8) | ((long)(0x7FF8 - (D_001D4CF8_00391A58->h15A << 3)) << 16);
-                b[n++] = ((i + 1) * 0x280 + 0x6BF8) | ((long)((D_001D4CF8_00391A58->h15A << 3) + 0x7FF8) << 16);
+                packet[n++] = (i * 0x280 + 0x6BF8) | ((long)(0x7FF8 - (D_001D4CF8_00391A58->h15A << 3)) << 16);
+                packet[n++] = ((i + 1) * 0x280 + 0x6BF8) | ((long)((D_001D4CF8_00391A58->h15A << 3) + 0x7FF8) << 16);
             } else {
-                b[n++] = ((i << 9) + 0x6FF8) | ((long)(0x7FF8 - (D_001D4CF8_00391A58->h15A << 3)) << 16);
-                b[n++] = (((i + 1) << 9) + 0x6FF8) | ((long)((D_001D4CF8_00391A58->h15A << 3) + 0x7FF8) << 16);
+                packet[n++] = ((i << 9) + 0x6FF8) | ((long)(0x7FF8 - (D_001D4CF8_00391A58->h15A << 3)) << 16);
+                packet[n++] = (((i + 1) << 9) + 0x6FF8) | ((long)((D_001D4CF8_00391A58->h15A << 3) + 0x7FF8) << 16);
             }
         }
     }
-    b = D_00141AD0_00391A58;
+    packet = D_00141AD0_00391A58;
     {
         s32 n = 0x18;
         s32 i;
@@ -277,15 +279,15 @@ void func_00391A58(s32 w, s32 h, s32 a2, s32 a3, s32 a4, s32 a5) {
         v = 0;
         u = 0;
         for (i = 0; i < 16; i++) {
-            b[n++] = u;
-            b[n++] = v;
+            packet[n++] = u;
+            packet[n++] = v;
             u += 0x200;
-            b[n++] = u | ((long)D_001D4CF8_00391A58->h152 << 20);
+            packet[n++] = u | ((long)D_001D4CF8_00391A58->h152 << 20);
             v += 0x100;
-            b[n++] = v | 0x10000000;
+            packet[n++] = v | 0x10000000;
         }
     }
-    b = D_00141DC0_00391A58;
+    packet = D_00141DC0_00391A58;
     {
         s32 n = 0x18;
         s32 i;
@@ -293,12 +295,12 @@ void func_00391A58(s32 w, s32 h, s32 a2, s32 a3, s32 a4, s32 a5) {
         v = 0;
         u = 0;
         for (i = 0; i < 16; i++) {
-            b[n++] = u;
-            b[n++] = v;
+            packet[n++] = u;
+            packet[n++] = v;
             u += 0x200;
-            b[n++] = u | ((long)D_001D4CF8_00391A58->h152 << 20);
+            packet[n++] = u | ((long)D_001D4CF8_00391A58->h152 << 20);
             v += 0x40;
-            b[n++] = v | 0x4000000;
+            packet[n++] = v | 0x4000000;
         }
     }
     {

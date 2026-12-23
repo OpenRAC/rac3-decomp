@@ -134,7 +134,10 @@ extern f32 func_L01_004566F8_00456C98(M_453408 *a, M_453408 *b, f32 scale, s32 c
 extern M_453408 *func_L01_00456910_00456C98(f32 scale, M_453408 *source, s32 index, s32 *out, s32 team, s32 c, s32 d, s32 check, s32 g);
 extern int func_L01_00456B40(u8 *p, u8 *q, f32 f12, f32 f13);
 
-s32 func_L01_00456C98(u8 *obj, s32 id, void *position, s32 force, s32 mode, s32 same, s32 team, s32 option, f32 radius, f32 height, f32 scale, u8 ray, u8 extra) {
+/* Chooses a seeker's target, a zone's or else the best of the hero, roster enemies and class
+   0xCB and 7107 mobys in range, and writes it with its aim point to the record at pvars +0xC.
+   Returns 1 when a target was found; the default is the hero's position. */
+s32 func_L01_00456C98(u8 *seeker, s32 zone, void *position, s32 ignore_hero_state, s32 exclude_hero, s32 skip_same_class, s32 team, s32 zone_check_line, f32 radius, f32 height, f32 scale, u8 check_line, u8 no_hero_bonus) {
     Q_00456C98 origin[1];
     s32 kind;
     Target_00456C98 *out;
@@ -146,24 +149,24 @@ s32 func_L01_00456C98(u8 *obj, s32 id, void *position, s32 force, s32 mode, s32 
     V_453408 *vars;
     H_00456C98 *hb;
 
-    if (!(*(u16 *)(obj + 0x34) & 0x20)) return 0;
-    out = *(Target_00456C98 **)(*(u8 **)(obj + 0x68) + 0xC);
+    if (!(*(u16 *)(seeker + 0x34) & 0x20)) return 0;
+    out = *(Target_00456C98 **)(*(u8 **)(seeker + 0x68) + 0xC);
     if (position) origin[0] = *(Q_00456C98 *)position;
-    else origin[0] = *(Q_00456C98 *)(obj + 0x10);
+    else origin[0] = *(Q_00456C98 *)(seeker + 0x10);
     out->target = ((H_00456C98 *)&D_001A4BE0)->moby;
     out->pos = ((H_00456C98 *)&D_001A4BE0)->pos;
     out->kind = 0;
     out->valid = 0;
-    if (!force) {
+    if (!ignore_hero_state) {
         if (D_L01_001D6694) return 0;
         if (((H_00456C98 *)&D_001A4BE0)->state == 116) return 0;
     }
-    if (id != -1) {
-        item = (u8 *)func_L01_00456910_00456C98(scale, (M_453408 *)obj, id, &kind, team, mode, option, ray, extra);
+    if (zone != -1) {
+        item = (u8 *)func_L01_00456910_00456C98(scale, (M_453408 *)seeker, zone, &kind, team, exclude_hero, zone_check_line, check_line, no_hero_bonus);
         if (item) {
-            if (mode) {
+            if (exclude_hero) {
                 if (item != ((H_00456C98 *)&D_001A4BE0)->moby
-                    && !(same && *(s16 *)(item + 0xAA) == *(s16 *)(obj + 0xAA))) {
+                    && !(skip_same_class && *(s16 *)(item + 0xAA) == *(s16 *)(seeker + 0xAA))) {
                     /* do-while(0): flow1 weights these refs by loop depth, so global-alloc's allocno priority of
                        `out` stays above the else-path loop counter ($s1/$s2); rac2 src/pal/game/0034F068-menu-g8.c */
                     do {
@@ -185,7 +188,7 @@ s32 func_L01_00456C98(u8 *obj, s32 id, void *position, s32 force, s32 mode, s32 
                     }
                 }
             } else {
-                if (!(same && *(s16 *)(item + 0xAA) == *(s16 *)(obj + 0xAA))) {
+                if (!(skip_same_class && *(s16 *)(item + 0xAA) == *(s16 *)(seeker + 0xAA))) {
                     {
                         /* FAKEMATCH: `1` pinned in $v1 (retail's valid reg); kept live up to the volatile asm below,
                            so reload's round-robin gives the rematerialized lui of D_001A4BE0 $v0, not $v1 */
@@ -223,21 +226,21 @@ s32 func_L01_00456C98(u8 *obj, s32 id, void *position, s32 force, s32 mode, s32 
         distance = 9999999.0f;
         best = 0;
         best_kind = 0;
-        if (!mode) {
+        if (!exclude_hero) {
             item = ((H_00456C98 *)&D_001A4BE0)->moby;
             if (func_L01_00456B40(item, (u8 *)origin, radius, height)) {
-                score = func_L01_004566F8_00456C98((M_453408 *)obj, (M_453408 *)item, scale, 0, 0, ray, extra);
+                score = func_L01_004566F8_00456C98((M_453408 *)seeker, (M_453408 *)item, scale, 0, 0, check_line, no_hero_bonus);
                 if (score < distance) { best = item; best_kind = 1; distance = score; }
             }
         }
-        if (!mode) {
+        if (!exclude_hero) {
             for (i = 1; i <= D_L01_001E0180_00456270[0]; i++) {
                 item = D_L01_001E001C + (D_L01_001E0180_00456270[i] << 8);
                 if (item && *(s16 *)(item + 0xAA) == 203 && item[0x20] != 254 && item[0x20] != 253 && item[0x20] == 3) {
                     if (func_L01_00456B40(item, (u8 *)origin, radius, height)) {
                         /* do-while(0): rac2 src/pal/game/0034F068-menu-g8.c precedent; fixes f21/f22 */
                         do {
-                            score = func_L01_004566F8_00456C98((M_453408 *)obj, (M_453408 *)item, scale, mode, 0, ray, extra);
+                            score = func_L01_004566F8_00456C98((M_453408 *)seeker, (M_453408 *)item, scale, exclude_hero, 0, check_line, no_hero_bonus);
                             if (score < distance) { best = item; best_kind = 2; distance = score; }
                         } while (0);
                     }
@@ -246,9 +249,9 @@ s32 func_L01_00456C98(u8 *obj, s32 id, void *position, s32 force, s32 mode, s32 
         }
         for (i = 0; i < D_L01_001D6774; i++) {
             item = D_L01_001EFFE8[i];
-            if (same && *(s16 *)(item + 0xAA) == *(s16 *)(obj + 0xAA)) continue;
-            if (func_L01_00456B40(item, (u8 *)origin, radius, height) && item && item[0x20] != 254 && item[0x20] != 253 && item != obj) {
-                score = func_L01_004566F8_00456C98((M_453408 *)obj, (M_453408 *)item, scale, mode, 0, ray, extra);
+            if (skip_same_class && *(s16 *)(item + 0xAA) == *(s16 *)(seeker + 0xAA)) continue;
+            if (func_L01_00456B40(item, (u8 *)origin, radius, height) && item && item[0x20] != 254 && item[0x20] != 253 && item != seeker) {
+                score = func_L01_004566F8_00456C98((M_453408 *)seeker, (M_453408 *)item, scale, exclude_hero, 0, check_line, no_hero_bonus);
                 if (score < distance) {
                     if (team) {
                         if (D_L01_001F01E8[i] != team) continue;
@@ -257,12 +260,12 @@ s32 func_L01_00456C98(u8 *obj, s32 id, void *position, s32 force, s32 mode, s32 
                 }
             }
         }
-        if (!mode) {
+        if (!exclude_hero) {
             for (i = 1; i <= D_L01_001E01C0[0]; i++) {
                 item = D_L01_001E001C + (D_L01_001E01C0[i] << 8);
                 if (item && *(s16 *)(item + 0xAA) == 7107 && item[0x20] != 254 && item[0x20] != 253) {
                     if (func_L01_00456B40(item, (u8 *)origin, radius, height)) {
-                        score = func_L01_004566F8_00456C98((M_453408 *)obj, (M_453408 *)item, scale, mode, 0, ray, extra);
+                        score = func_L01_004566F8_00456C98((M_453408 *)seeker, (M_453408 *)item, scale, exclude_hero, 0, check_line, no_hero_bonus);
                         if (score < distance) { best = item; best_kind = 4; distance = score; }
                     }
                 }

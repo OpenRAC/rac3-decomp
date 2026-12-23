@@ -6,8 +6,9 @@ extern s32 D_L39_002461F8;
 extern E_665D48 D_L39_00337700[];
 
 /* localdecomp:start func_L39_0066B6F8 */
-s32 func_L39_0066B6F8(void *arg0) {
-    return (*(s32 *)((u8 *)arg0 + 0x2D0));
+/* Returns the word at +0x2D0 of the object, which for a vehicle is its moby. */
+s32 func_L39_0066B6F8(void *vehicle) {
+    return (*(s32 *)((u8 *)vehicle + 0x2D0));
 }
 /* localdecomp:end func_L39_0066B6F8 */
 
@@ -26,6 +27,8 @@ extern s32 D_L39_0024CF64;
 extern s32 D_L39_0024CF6C;
 extern void func_L39_0066C420_0066B700(void);
 
+/* Links the two pools of 100 network message nodes into free lists (received and outgoing) and
+   empties both pending lists. */
 void func_L39_0066B700(void) {
     s32 i;
     for (i = 0; i < 100; i++) {
@@ -60,18 +63,20 @@ extern s32 *D_L39_0024CE20[8] __attribute__((section(".sdata")));
 extern S_0066B7C8 *func_003C24B0(s32, s32);
 extern void func_L39_0066C420_0066B7C8(void);
 
+/* For each of the 8 players present, spawns a class 0x173D moby with 0x150 bytes of pvars that
+   records the player and his UID. */
 void func_L39_0066B7C8(void) {
     s32 i;
     for (i = 0; i < 8; i++) {
-        s32 *p = D_L39_0024CE20[i];
-        S_0066B7C8b *q;
-        if (p != 0) {
+        s32 *player = D_L39_0024CE20[i];
+        S_0066B7C8b *pvars;
+        if (player != 0) {
             D_L39_0024CF40[i] = func_003C24B0(0x173D, 0x150);
             D_L39_0024CF40[i]->b30 = 0xFF;
-            q = D_L39_0024CF40[i]->w68;
-            q->w4 = *p;
-            q->w8 = (s32)p;
-            q->w0 = 0;
+            pvars = D_L39_0024CF40[i]->w68;
+            pvars->w4 = *player;
+            pvars->w8 = (s32)player;
+            pvars->w0 = 0;
         }
     }
     func_L39_0066C420_0066B7C8();
@@ -82,10 +87,11 @@ void func_L39_0066B7C8(void) {
 typedef struct { s32 id; u8 pad[44]; } S_00668F68;
 extern S_00668F68 D_L39_0033B990[];
 
-s32 func_L39_0066B870(s32 id) {
+/* Returns the index of the unit group with the given ID among the 40 entries, or -1. */
+s32 func_L39_0066B870(s32 group_id) {
     s32 i;
     for (i = 0; i < 40; i++) {
-        if (D_L39_0033B990[i].id == id) {
+        if (D_L39_0033B990[i].id == group_id) {
             return i;
         }
     }
@@ -97,18 +103,20 @@ s32 func_L39_0066B870(s32 id) {
 extern S_00668F68 D_L39_0033B990[];
 extern u8 *func_L39_0066C1F0(s32);
 
-u8 *func_L39_0066B8A8(u8 *ia, s32 *p) {
-    s32 i = (s32)ia;
+/* Walks a unit group's member UIDs from *cursor and returns the next one that is still an active
+   unit, advancing *cursor past dead entries; 0 at the end. ia is the group index. */
+u8 *func_L39_0066B8A8(u8 *group_index, s32 *cursor) {
+    s32 i = (s32)group_index;
     u8 *b = (u8 *)D_L39_0033B990;
     u8 *b4 = b + 4;
-    while (*p < *(s32 *)(b4 + i * 48)) {
-        s32 off = *p * 4 + i * 48;
+    while (*cursor < *(s32 *)(b4 + i * 48)) {
+        s32 off = *cursor * 4 + i * 48;
         u8 *b8 = (u8 *)&D_L39_0033B990[0].pad[4];
-        u8 *r = func_L39_0066C1F0(*(s32 *)(off + b8));
-        if (r != 0) {
-            return r;
+        u8 *unit = func_L39_0066C1F0(*(s32 *)(off + b8));
+        if (unit != 0) {
+            return unit;
         }
-        (*p)++;
+        (*cursor)++;
     }
     return 0;
 }
@@ -118,6 +126,7 @@ u8 *func_L39_0066B8A8(u8 *ia, s32 *p) {
 typedef struct { s32 a, b, c; } S_0066B958;
 extern s32 D_001DAB38_sda;
 extern S_0066B958 D_L39_00343190[];
+/* On first use, fills all three words of the 30 entries of D_L39_00343190 with -1. */
 void func_L39_0066B958(void) {
     s32 i;
     if (D_001DAB38_sda == 0) {
@@ -134,6 +143,8 @@ void func_L39_0066B958(void) {
 /* localdecomp:start func_L39_0066B9A0 */
 extern void func_L39_0066B958(void);
 
+/* Unless an entry of D_L39_00343190 already has b as its third word, stores a in the first word
+   and b in the third word of the first entry whose first two words are both -1. */
 void func_L39_0066B9A0(s32 a, s32 b) {
     s32 i;
     func_L39_0066B958();
@@ -155,6 +166,8 @@ void func_L39_0066B9A0(s32 a, s32 b) {
 /* localdecomp:start func_L39_0066BA78 */
 extern void func_L39_0066B958(void);
 
+/* Unless an entry of D_L39_00343190 already has a as its second word, stores a in the second
+   word and b in the third word of the first entry whose first two words are both -1. */
 void func_L39_0066BA78(s32 a, s32 b) {
     s32 i;
     func_L39_0066B958();

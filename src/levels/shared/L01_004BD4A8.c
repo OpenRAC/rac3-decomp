@@ -66,10 +66,13 @@ extern void func_L01_004BCFB0_004BD4A8(u8 *, u8 *);
 extern s32 *func_003B9BD0(s32);
 extern void func_003BA4F8(void *, s32);
 
+/* Carries on a purchase once a row has been accepted, calling the buy step for the current mode.
+   On the weapons screen's last special row it only checks both controllers and, if either has a
+   button held, sets a menu state. */
 void func_L01_004BD4A8(void) {
     s32 mode;
-    s32 a;
-    s32 b;
+    s32 pad0_held;
+    s32 pad1_held;
 
     if (((Menu_4BD4A8_004BD4A8 *)D_L01_002446C0_004BD4A8)->pending == 0) {
         return;
@@ -80,15 +83,15 @@ void func_L01_004BD4A8(void) {
             func_L01_004BC0F8_004BD4A8(&D_L01_001E0F30_004BD4A8, &D_L01_001E0F31_004BD4A8);
             return;
         }
-        a = 0;
+        pad0_held = 0;
         if (D_00142430.f15C < 3 && D_00142430.f164 < 0 && D_00142430.pads[0].state == 2) {
-            a = D_00142430.pads[0].held != 0;
+            pad0_held = D_00142430.pads[0].held != 0;
         }
-        b = 0;
+        pad1_held = 0;
         if (D_00142430.f15C < 3 && D_00142430.f164 < 0 && D_00142430.pads[1].state == 2) {
-            b = D_00142430.pads[1].held != 0;
+            pad1_held = D_00142430.pads[1].held != 0;
         }
-        if (a | b) {
+        if (pad0_held | pad1_held) {
             ((Menu_4BD4A8_004BD4A8 *)D_L01_002446C0_004BD4A8)->f38 = 4;
         }
         ((Menu_4BD4A8_004BD4A8 *)D_L01_002446C0_004BD4A8)->pending = 0;

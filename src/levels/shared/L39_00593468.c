@@ -2,20 +2,20 @@
 
 /* localdecomp:start func_L39_00593468 */
 typedef struct {
-    s16 top;    /* 0x00 */
-    s16 bottom; /* 0x02 */
-    s16 left;   /* 0x04 */
-    s16 right;  /* 0x06 */
-    s16 x;      /* 0x08 */
-    s16 y;      /* 0x0A */
-    s16 maxw;   /* 0x0C */
-    s16 height; /* 0x0E */
-    s16 lineh;  /* 0x10 */
-    u16 flags;  /* 0x12 */
-    s16 dx;     /* 0x14 */
-    s16 dy;     /* 0x16 */
-    s16 f18;    /* 0x18 */
-    s16 f1A;    /* 0x1A */
+    s16 top;         /* 0x00 */
+    s16 bottom;      /* 0x02 */
+    s16 left;        /* 0x04 */
+    s16 right;       /* 0x06 */
+    s16 x;           /* 0x08 */
+    s16 y;           /* 0x0A */
+    s16 widest_line; /* 0x0C */
+    s16 height;      /* 0x0E */
+    s16 line_height; /* 0x10 */
+    u16 flags;       /* 0x12 */
+    s16 dx;          /* 0x14 */
+    s16 dy;          /* 0x16 */
+    s16 shadow_dx;   /* 0x18 */
+    s16 shadow_dy;   /* 0x1A */
 } S_00593468;
 typedef struct { u32 w0; u32 w4; } G_00593468;
 typedef struct { s16 ch; s8 adj; u8 end; } K_00593468;
@@ -57,79 +57,83 @@ __asm__(".extern D_001D7140_sda, 4");
 extern u8 D_001D7144_sda;
 __asm__(".extern D_001D7144_sda, 1");
 
-void func_L39_00593468(void *arg, f32 sx, f32 sy, long color, char *text, s32 len, unsigned long arg6) {
-    S_00593468 *s = (S_00593468 *)arg;
+/* Prints word-wrapped text in a window: up to len characters, with per-line color codes,
+   optional centering and shadow. It narrows the wrap width once to even out a short last line,
+   and records the widest line and total height in the window. D_001D7140 selects caching the
+   layout (1) or reusing it (2). */
+void func_L39_00593468(void *window, f32 sx, f32 sy, long color, char *text, s32 len, unsigned long shadow_color) {
+    S_00593468 *window_data = (S_00593468 *)window;
     u8 *str = (u8 *)text;
-    s16 starts[504];
-    s16 ends[504];
-    s16 colors[504];
-    s32 idx;
-    s32 idx2;
-    f32 q;
+    s16 line_starts[504];
+    s16 line_ends[504];
+    s16 line_colors[504];
+    s32 glyph;
+    s32 next_glyph;
+    f32 quarter_scale;
     f32 kern;
-    s32 width;
-    s32 fitted;
-    s32 tried;
-    s32 width0;
-    s32 nlines;
-    s32 col;
-    f32 lastx;
-    s32 done;
+    s32 wrap_width;
+    s32 balance_done;
+    s32 lines_before_balance;
+    s32 full_width;
+    s32 line_count;
+    s32 color_index;
+    f32 last_line_width;
+    s32 rewrap;
     s32 first = 1;
     s32 k;
     s32 j;
     s32 m;
     s32 y;
 
-    q = sx * 0.25f;
+    quarter_scale = sx * 0.25f;
     kern = 0.0f;
-    idx = 0;
-    if (D_L39_00241128 != 1 && !(s->flags & 0x10)) {
+    glyph = 0;
+    if (D_L39_00241128 != 1 && !(window_data->flags & 0x10)) {
         s32 a = (s32)((f32)D_L39_00240308 - (f32)D_L39_00240300 * 0.5f);
         s32 b = (s32)((f32)D_L39_0024030C - (f32)D_L39_00240304 * 0.5f);
-        func_003A9500(s->left + a, s->right - 1 + a, s->top + b, s->bottom - 1 + b);
+        func_003A9500(window_data->left + a, window_data->right - 1 + a, window_data->top + b, window_data->bottom - 1 + b);
     }
     D_001D7119_sda = 1;
-    if ((u8)(s->flags ^ 1) & 1) {
-        width = s->right - s->x;
+    if ((u8)(window_data->flags ^ 1) & 1) {
+        wrap_width = window_data->right - window_data->x;
     } else {
-        s32 r = s->right - s->x;
-        s32 l = s->x - s->left;
+        s32 r = window_data->right - window_data->x;
+        s32 l = window_data->x - window_data->left;
         if (r < l) l = r;
-        width = l * 2;
+        wrap_width = l * 2;
     }
-    fitted = D_001D7144_sda;
-    tried = 0;
-    width0 = width;
-    nlines = 0;
-    col = 0;
-    lastx = 0.0f;
+    balance_done = D_001D7144_sda;
+    lines_before_balance = 0;
+    full_width = wrap_width;
+    line_count = 0;
+    color_index = 0;
+    last_line_width = 0.0f;
     while (D_001D7140_sda != 2) {
         s32 ok;
         s32 i;
-        nlines = 0;
+        line_count = 0;
         ok = 1;
         first = 1;
         for (i = 0; ok && i != len; i++) {
             if (str[i] == 0) {
                 ok = 0;
-            } else if (nlines >= 499) {
+            } else if (line_count >= 499) {
                 ok = 0;
             } else {
                 f32 x;
                 s32 brk;
                 s32 cont;
                 s32 next;
-                starts[nlines] = i;
-                next = nlines + 1;
-                colors[nlines] = col;
+                line_starts[line_count] = i;
+                next = line_count + 1;
+                line_colors[line_count] = color_index;
                 x = 0.0f;
                 brk = i;
                 cont = 1;
-                while (x < (f32)width) {
+                while (x < (f32)wrap_width) {
                     u8 c;
                     if (str[i] == ' ' || str[i] < 0x10) brk = i;
-                    if (D_001D711A_sda != 0 && (u8)(str[i] - 8) < 8) col = str[i] - 8;
+                    if (D_001D711A_sda != 0 && (u8)(str[i] - 8) < 8) color_index = str[i] - 8;
                     c = str[i];
                     if (c == 0) {
                         ok = 0;
@@ -141,11 +145,11 @@ void func_L39_00593468(void *arg, f32 sx, f32 sy, long color, char *text, s32 le
                     } else {
                         G_00593468 *e;
                         s32 nx;
-                        i += func_0038E0A8(str, i, &idx);
-                        e = (G_00593468 *)(idx * 8 + D_L39_0024144C);
+                        i += func_0038E0A8(str, i, &glyph);
+                        e = (G_00593468 *)(glyph * 8 + D_L39_0024144C);
                         if (e->w4 & 0x1F800000) {
-                            f32 b = (f32)(s32)(((e->w0 >> 25) + 2) & 0xFC) * q;
-                            f32 adv = (kern + (f32)(((e->w4 >> 29) + 2) & 0xFC)) * q + (f32)((e->w4 >> 23) & 0x3F) * sx;
+                            f32 b = (f32)(s32)(((e->w0 >> 25) + 2) & 0xFC) * quarter_scale;
+                            f32 adv = (kern + (f32)(((e->w4 >> 29) + 2) & 0xFC)) * quarter_scale + (f32)((e->w4 >> 23) & 0x3F) * sx;
                             f32 w = (f32)((e->w4 >> 23) & 0x3F) * sx;
                             if (first) {
                                 first = 0;
@@ -153,8 +157,8 @@ void func_L39_00593468(void *arg, f32 sx, f32 sy, long color, char *text, s32 le
                                 x -= b;
                             }
                             if (i != len) {
-                                func_0038E0A8(str, i + 1, &idx2);
-                                nx = idx2;
+                                func_0038E0A8(str, i + 1, &next_glyph);
+                                nx = next_glyph;
                                 if (nx != 0) {
                                     x += adv + kern;
                                     if (e->w0 & 0xFFF0) {
@@ -172,7 +176,7 @@ void func_L39_00593468(void *arg, f32 sx, f32 sy, long color, char *text, s32 le
                                         r = 0;
                                     found:
                                         kern = (f32)r;
-                                        kern = kern * q;
+                                        kern = kern * quarter_scale;
                                     } else {
                                         kern = 0.0f;
                                     }
@@ -187,75 +191,75 @@ void func_L39_00593468(void *arg, f32 sx, f32 sy, long color, char *text, s32 le
                     i++;
                     if (!cont) break;
                 }
-                if (D_001D711A_sda != 0 && (f32)width <= x) {
-                    if (idx >= 8) {
-                        if (idx <= 15) col = idx - 8;
+                if (D_001D711A_sda != 0 && (f32)wrap_width <= x) {
+                    if (glyph >= 8) {
+                        if (glyph <= 15) color_index = glyph - 8;
                     }
                 }
-                ends[nlines] = brk;
-                if (ends[nlines] == starts[nlines]) {
-                    if (x < (f32)width) {
-                        ends[nlines] = i;
-                    } else if (ends[nlines] + 1 < i) {
-                        ends[nlines] = i - 2;
-                    } else if (ends[nlines] < i) {
-                        ends[nlines] = i - 1;
+                line_ends[line_count] = brk;
+                if (line_ends[line_count] == line_starts[line_count]) {
+                    if (x < (f32)wrap_width) {
+                        line_ends[line_count] = i;
+                    } else if (line_ends[line_count] + 1 < i) {
+                        line_ends[line_count] = i - 2;
+                    } else if (line_ends[line_count] < i) {
+                        line_ends[line_count] = i - 1;
                     } else {
-                        ends[nlines] = i;
+                        line_ends[line_count] = i;
                     }
                 }
-                i = ends[nlines];
-                if (str[i] == ' ' || str[i] < 0x10) ends[nlines]--;
-                nlines = next;
-                lastx = x;
+                i = line_ends[line_count];
+                if (str[i] == ' ' || str[i] < 0x10) line_ends[line_count]--;
+                line_count = next;
+                last_line_width = x;
             }
         }
-        done = 0;
-        if (fitted == 0 && nlines >= 2) {
-            if (tried == 0) {
-                if (lastx < (f32)(width >> 2)) {
-                    tried = nlines;
-                    done = 1;
-                    width -= (width - (s32)lastx) / (nlines + 1);
+        rewrap = 0;
+        if (balance_done == 0 && line_count >= 2) {
+            if (lines_before_balance == 0) {
+                if (last_line_width < (f32)(wrap_width >> 2)) {
+                    lines_before_balance = line_count;
+                    rewrap = 1;
+                    wrap_width -= (wrap_width - (s32)last_line_width) / (line_count + 1);
                 }
-            } else if (tried < nlines) {
-                done = 1;
-                width = width0;
-                fitted = 1;
+            } else if (lines_before_balance < line_count) {
+                rewrap = 1;
+                wrap_width = full_width;
+                balance_done = 1;
             }
         }
-        if (!done) break;
+        if (!rewrap) break;
     }
     if (D_001D7140_sda != 0) {
         if (D_001D7140_sda == 1) {
-            D_L39_0024BAA0 = nlines;
-            for (j = 0; j < nlines && j < 12; j++) {
-                D_L39_0024BAA8[j] = starts[j];
-                D_L39_0024BAC0[j] = ends[j];
-                D_L39_0024BAD8[j] = colors[j];
+            D_L39_0024BAA0 = line_count;
+            for (j = 0; j < line_count && j < 12; j++) {
+                D_L39_0024BAA8[j] = line_starts[j];
+                D_L39_0024BAC0[j] = line_ends[j];
+                D_L39_0024BAD8[j] = line_colors[j];
             }
         } else {
-            nlines = D_L39_0024BAA0;
-            for (m = 0; m < nlines && m < 12; m++) {
-                starts[m] = D_L39_0024BAA8[m];
-                ends[m] = D_L39_0024BAC0[m];
-                colors[m] = D_L39_0024BAD8[m];
+            line_count = D_L39_0024BAA0;
+            for (m = 0; m < line_count && m < 12; m++) {
+                line_starts[m] = D_L39_0024BAA8[m];
+                line_ends[m] = D_L39_0024BAC0[m];
+                line_colors[m] = D_L39_0024BAD8[m];
             }
         }
     }
-    s->maxw = 0;
-    s->height = nlines * s->lineh;
-    y = s->y;
-    if (s->flags & 2) y -= s->height >> 1;
-    for (k = 0; k < nlines; k++, y += s->lineh) {
+    window_data->widest_line = 0;
+    window_data->height = line_count * window_data->line_height;
+    y = window_data->y;
+    if (window_data->flags & 2) y -= window_data->height >> 1;
+    for (k = 0; k < line_count; k++, y += window_data->line_height) {
         s32 n;
         s32 w;
-        if (y + s->lineh < s->top) continue;
-        if (s->bottom < y) break;
-        n = ends[k] - starts[k] + 1;
+        if (y + window_data->line_height < window_data->top) continue;
+        if (window_data->bottom < y) break;
+        n = line_ends[k] - line_starts[k] + 1;
         if (len > 0 && len < n) n = len;
         w = 0;
-        if (D_001D7140_sda != 2) w = func_0038E548(str + starts[k], n, sx);
+        if (D_001D7140_sda != 2) w = func_0038E548(str + line_starts[k], n, sx);
         if (D_001D7140_sda != 0) {
             if (D_001D7140_sda == 1) {
                 D_L39_0024BAF0[k] = w;
@@ -263,25 +267,25 @@ void func_L39_00593468(void *arg, f32 sx, f32 sy, long color, char *text, s32 le
                 w = D_L39_0024BAF0[k];
             }
         }
-        if (s->maxw < w) s->maxw = w;
-        if (!(s->flags & 4)) {
+        if (window_data->widest_line < w) window_data->widest_line = w;
+        if (!(window_data->flags & 4)) {
             f32 fx;
             f32 fy;
             u16 fl;
             u8 saved;
             D_001D7120_sda[0] = color;
             fy = (f32)y;
-            fl = s->flags;
-            fx = (f32)s->x;
+            fl = window_data->flags;
+            fx = (f32)window_data->x;
             if (fl & 1) fx -= (f32)(w >> 1);
             saved = D_001D7118_sda;
             if (fl & 8) {
-                fx += (f32)s->dx * 0.0625f;
-                fy += (f32)s->dy * 0.0625f;
+                fx += (f32)window_data->dx * 0.0625f;
+                fy += (f32)window_data->dy * 0.0625f;
                 D_001D7118_sda = 0;
             }
-            func_0038E7E8(fx, fy, D_001D7120_sda[colors[k]], (s32)(str + starts[k]), n, sx, sy, 0, (s->flags >> 5) & 1,
-                          (f32)s->f18, (f32)s->f1A, arg6);
+            func_0038E7E8(fx, fy, D_001D7120_sda[line_colors[k]], (s32)(str + line_starts[k]), n, sx, sy, 0, (window_data->flags >> 5) & 1,
+                          (f32)window_data->shadow_dx, (f32)window_data->shadow_dy, shadow_color);
             D_001D7118_sda = saved;
         }
         if (len > 0) {
@@ -290,7 +294,7 @@ void func_L39_00593468(void *arg, f32 sx, f32 sy, long color, char *text, s32 le
         }
     }
     D_001D7119_sda = 0;
-    if (D_L39_00241128 != 1 && !(s->flags & 0x10)) {
+    if (D_L39_00241128 != 1 && !(window_data->flags & 0x10)) {
         func_003A9500(0, D_L39_00240300 - 1, 0, D_L39_00240304 - 1);
     }
     D_001D7140_sda = 0;
@@ -305,143 +309,146 @@ extern s32 D_L39_00242844;
 __asm__(".extern D_L39_00242844, 16");
 __asm__(".extern D_001D7120_sda, 8");
 __asm__(".extern D_001D7119_sda, 1");
-void func_L39_00593E40(B_00593E40 *b, f32 scale, long ca, u8 **strs, s32 n, s16 sel, long cb, s32 *outx, s32 *outy) {
-    s16 starts[500];
-    s16 ends[500];
-    s16 colors[500];
+/* Prints a list of strings, each word-wrapped, one below the other in a window, with entry
+   number selected in highlight color 5. Returns the position of that line through selected_x and
+   selected_y. */
+void func_L39_00593E40(B_00593E40 *window, f32 scale, long color, u8 **items, s32 item_count, s16 selected, long cb, s32 *selected_x, s32 *selected_y) {
+    s16 line_starts[500];
+    s16 line_ends[500];
+    s16 line_colors[500];
     u8 *lines[500];
-    s32 c1, c2;
-    s32 lim;
+    s32 glyph, next_glyph;
+    s32 char_limit;
     s32 first;
-    s32 nlines;
+    s32 line_count;
     s32 j;
-    f32 quarter, width;
+    f32 quarter, wrap_width;
 
-    if (D_L39_00241128 != 1 && !(b->h12 & 0x10)) {
-        func_003A9500(b->h4, b->h6 - 1, b->h0, b->h2 - 1);
+    if (D_L39_00241128 != 1 && !(window->h12 & 0x10)) {
+        func_003A9500(window->h4, window->h6 - 1, window->h0, window->h2 - 1);
     }
     first = 1;
     D_001D7119_sda = 1;
-    lim = -1;
+    char_limit = -1;
     quarter = scale * 0.25f;
-    if ((*(u8 *)&b->h12 ^ 1) & 1) {
-        width = (f32)(b->h6 - b->h8);
+    if ((*(u8 *)&window->h12 ^ 1) & 1) {
+        wrap_width = (f32)(window->h6 - window->h8);
     } else {
-        s32 r = b->h6 - b->h8;
-        s32 l = b->h8 - b->h4;
+        s32 r = window->h6 - window->h8;
+        s32 l = window->h8 - window->h4;
         if (r < l) l = r;
-        width = (f32)l;
-        width *= 2.0f;
+        wrap_width = (f32)l;
+        wrap_width *= 2.0f;
     }
     j = 0;
     do {
-        nlines = 0;
-        for (; j < n; j++) {
-            u8 *s = strs[j];
+        line_count = 0;
+        for (; j < item_count; j++) {
+            u8 *s = items[j];
             s32 pos = 0;
-            while (s[pos] != 0 && nlines < 0x1F3) {
-                s32 k = nlines;
+            while (s[pos] != 0 && line_count < 0x1F3) {
+                s32 k = line_count;
                 s32 brk;
                 f32 w;
                 lines[k] = s;
-                starts[k] = pos;
+                line_starts[k] = pos;
                 {
-                    s16 *cp = colors + k;
-                    if (sel < 0) *cp = 0;
-                    else if (sel != j) *cp = 0;
+                    s16 *cp = line_colors + k;
+                    if (selected < 0) *cp = 0;
+                    else if (selected != j) *cp = 0;
                     else *cp = 5;
                 }
                 w = 0.0f;
                 brk = pos;
-                while (w < width) {
+                while (w < wrap_width) {
                     u8 c = s[pos];
                     if (c == 0x20 || c < 0x10 || c == 0x2F) brk = pos;
                     if (s[pos] < 2) break;
-                    pos += func_0038E0A8(s, pos, &c1);
+                    pos += func_0038E0A8(s, pos, &glyph);
                     {
-                        if (((G_00593E40 *)D_L39_0024144C)[c1].w1 & 0x1F800000) {
-                            f32 f = (f32)(s32)(((((G_00593E40 *)D_L39_0024144C)[c1].w0 >> 25) + 2) & 0xFC) * quarter;
+                        if (((G_00593E40 *)D_L39_0024144C)[glyph].w1 & 0x1F800000) {
+                            f32 f = (f32)(s32)(((((G_00593E40 *)D_L39_0024144C)[glyph].w0 >> 25) + 2) & 0xFC) * quarter;
                             if (first) first = 0;
                             else w -= f;
-                            w += (f32)((((G_00593E40 *)D_L39_0024144C)[c1].w1 >> 23) & 0x3F) * scale;
-                            func_0038E0A8(s, pos + 1, &c2);
-                            if (c2 >= 0x10) {
-                                w += (f32)(((((G_00593E40 *)D_L39_0024144C)[c1].w1 >> 29) + 2) & 0xFC) * 0.25f * scale;
+                            w += (f32)((((G_00593E40 *)D_L39_0024144C)[glyph].w1 >> 23) & 0x3F) * scale;
+                            func_0038E0A8(s, pos + 1, &next_glyph);
+                            if (next_glyph >= 0x10) {
+                                w += (f32)(((((G_00593E40 *)D_L39_0024144C)[glyph].w1 >> 29) + 2) & 0xFC) * 0.25f * scale;
                             }
                         }
                     }
                     pos++;
                 }
-                ends[k] = brk;
-                if ((s16)brk == starts[k]) ends[k] = pos;
-                pos = ends[k];
-                if (s[pos] == 0x20 || s[pos] < 0x10) ends[k]--;
-                nlines++;
+                line_ends[k] = brk;
+                if ((s16)brk == line_starts[k]) line_ends[k] = pos;
+                pos = line_ends[k];
+                if (s[pos] == 0x20 || s[pos] < 0x10) line_ends[k]--;
+                line_count++;
                 if (s[pos] == 0) break;
                 pos++;
-                if (pos == lim) break;
+                if (pos == char_limit) break;
             }
         }
     } while (0);
     {
         s32 y, i;
         {
-            s32 t = nlines * b->h10;
-            b->hC = 0;
-            b->hE = t;
-            y = b->hA;
-            if (b->h12 & 2) y -= t >> 1;
+            s32 t = line_count * window->h10;
+            window->hC = 0;
+            window->hE = t;
+            y = window->hA;
+            if (window->h12 & 2) y -= t >> 1;
         }
-        for (i = 0; i < nlines; i++) {
-            if (y + b->h10 >= b->h0 && b->h2 >= y) {
-                s32 len = ends[i] - starts[i] + 1;
+        for (i = 0; i < line_count; i++) {
+            if (y + window->h10 >= window->h0 && window->h2 >= y) {
+                s32 len = line_ends[i] - line_starts[i] + 1;
                 s32 wpx;
-                if (lim > 0 && lim < len) len = lim;
-                wpx = func_0038E548(lines[i] + starts[i], len, 1.0f);
-                if (b->hC < wpx) b->hC = wpx;
-                if (!(b->h12 & 4)) {
+                if (char_limit > 0 && char_limit < len) len = char_limit;
+                wpx = func_0038E548(lines[i] + line_starts[i], len, 1.0f);
+                if (window->hC < wpx) window->hC = wpx;
+                if (!(window->h12 & 4)) {
                     u16 fl;
                     D_L39_00242844 = cb;
-                    D_001D7120_sda[0] = ca;
-                    fl = b->h12;
+                    D_001D7120_sda[0] = color;
+                    fl = window->h12;
                     if (fl & 8) {
                         f32 x, yy;
                         u16 hx;
                         if (fl & 1) {
-                            x = (f32)(b->h8 - (wpx >> 1)) + (f32)b->h14 * 0.0625f;
-                            hx = b->h8;
+                            x = (f32)(window->h8 - (wpx >> 1)) + (f32)window->h14 * 0.0625f;
+                            hx = window->h8;
                         } else {
-                            x = (f32)b->h8 + (f32)b->h14 * 0.0625f;
-                            hx = b->h8;
+                            x = (f32)window->h8 + (f32)window->h14 * 0.0625f;
+                            hx = window->h8;
                         }
-                        yy = (f32)y + (f32)b->h16 * 0.0625f;
-                        if (colors[i] == 5) {
-                            *outx = (s16)hx;
-                            *outy = (s32)yy + (s32)((f32)b->h10 * 0.5f - 0.5f);
+                        yy = (f32)y + (f32)window->h16 * 0.0625f;
+                        if (line_colors[i] == 5) {
+                            *selected_x = (s16)hx;
+                            *selected_y = (s32)yy + (s32)((f32)window->h10 * 0.5f - 0.5f);
                         }
-                        ((void (*)(f32, f32, s32, u8 *, s32, f32, f32, s32, s32, unsigned long, f32, f32))func_0038E7E8)(x, yy, D_001D7120_sda[colors[i]], lines[i] + starts[i], len, scale, scale, 0, 0, 0x80000000UL, 0.0f, 0.0f);
+                        ((void (*)(f32, f32, s32, u8 *, s32, f32, f32, s32, s32, unsigned long, f32, f32))func_0038E7E8)(x, yy, D_001D7120_sda[line_colors[i]], lines[i] + line_starts[i], len, scale, scale, 0, 0, 0x80000000UL, 0.0f, 0.0f);
                     } else {
                         if (fl & 1) {
-                            ((void (*)(f32, f32, s32, u8 *, s32, f32, f32, s32, s32, unsigned long, f32, f32))func_0038E7E8)((f32)(b->h8 - (wpx >> 1)), (f32)y, D_001D7120_sda[colors[i]], lines[i] + starts[i], len, scale, scale, 0, 0, 0x80000000UL, 0.0f, 0.0f);
+                            ((void (*)(f32, f32, s32, u8 *, s32, f32, f32, s32, s32, unsigned long, f32, f32))func_0038E7E8)((f32)(window->h8 - (wpx >> 1)), (f32)y, D_001D7120_sda[line_colors[i]], lines[i] + line_starts[i], len, scale, scale, 0, 0, 0x80000000UL, 0.0f, 0.0f);
                         } else {
-                            ((void (*)(f32, f32, s32, u8 *, s32, f32, f32, s32, s32, unsigned long, f32, f32))func_0038E7E8)((f32)b->h8, (f32)y, D_001D7120_sda[colors[i]], lines[i] + starts[i], len, scale, scale, 0, 0, 0x80000000UL, 0.0f, 0.0f);
+                            ((void (*)(f32, f32, s32, u8 *, s32, f32, f32, s32, s32, unsigned long, f32, f32))func_0038E7E8)((f32)window->h8, (f32)y, D_001D7120_sda[line_colors[i]], lines[i] + line_starts[i], len, scale, scale, 0, 0, 0x80000000UL, 0.0f, 0.0f);
                         }
-                        if (colors[i] == 5) {
-                            *outx = b->h8;
-                            *outy = y + (s32)((f32)b->h10 * 0.5f - 0.5f);
+                        if (line_colors[i] == 5) {
+                            *selected_x = window->h8;
+                            *selected_y = y + (s32)((f32)window->h10 * 0.5f - 0.5f);
                         }
                     }
                 }
-                if (lim > 0) {
-                    lim -= len;
-                    if (lim <= 0) break;
+                if (char_limit > 0) {
+                    char_limit -= len;
+                    if (char_limit <= 0) break;
                 }
             }
-            y += b->h10;
+            y += window->h10;
         }
     }
     D_001D7119_sda = 0;
-    if (D_L39_00241128 != 1 && !(b->h12 & 0x10)) {
+    if (D_L39_00241128 != 1 && !(window->h12 & 0x10)) {
         func_003A9500(0, D_L39_00240300 - 1, 0, D_L39_00240304 - 1);
     }
 }

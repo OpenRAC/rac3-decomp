@@ -61,26 +61,28 @@ extern s32 D_L31_001DD2A8[8] __attribute__((section(".sdata")));
 extern Slot_0034ACA8 D_L31_001F01C0[];
 extern void func_L01_00424D88(s32);
 
-void func_L31_0034ACA8(Moby_0034ACA8 *m) {
-    Obj_0034ACA8 **list = *(Obj_0034ACA8 ***)(m->vars->w158 + 0x68);
+/* Keeps each of up to 8 piece lights on its moby, and removes the light when the moby is gone or
+   hidden. */
+void func_L31_0034ACA8(Moby_0034ACA8 *moby) {
+    Obj_0034ACA8 **pieces = *(Obj_0034ACA8 ***)(moby->vars->w158 + 0x68);
     s32 i;
 
-    for (i = 0; list != 0 && i < 8; i++) {
+    for (i = 0; pieces != 0 && i < 8; i++) {
         if (D_L31_001DD2C8[i] >= 0) {
-            s32 h = D_L31_001DD2A8[D_L31_001DD2C8[i]];
-            Obj_0034ACA8 *o = list[i];
-            if (o == 0 || o->state == 0xFE || o->state == 0xFD || (o->flags34 & 2) || o->vars == 0) {
-                if (h != -1) {
-                    func_L01_00424D88(h);
+            s32 light = D_L31_001DD2A8[D_L31_001DD2C8[i]];
+            Obj_0034ACA8 *piece = pieces[i];
+            if (piece == 0 || piece->state == 0xFE || piece->state == 0xFD || (piece->flags34 & 2) || piece->vars == 0) {
+                if (light != -1) {
+                    func_L01_00424D88(light);
                     D_L31_001DD2A8[D_L31_001DD2C8[i]] = -1;
                 }
             } else {
-                V4_0034ACA8 pos = o->pos;
-                if (h >= 0) {
-                    Slot_0034ACA8 *s = &D_L31_001F01C0[h];
-                    s->x = pos.x;
-                    s->y = pos.y;
-                    s->z = pos.z;
+                V4_0034ACA8 pos = piece->pos;
+                if (light >= 0) {
+                    Slot_0034ACA8 *slot = &D_L31_001F01C0[light];
+                    slot->x = pos.x;
+                    slot->y = pos.y;
+                    slot->z = pos.z;
                 }
             }
         }
@@ -125,39 +127,41 @@ extern f32 func_003824E0(f32, f32);
 extern void *func_L01_003F79D8(void *, s32, s32, s32, void *, void *, void *, s32, f32, f32, s32, s32, s32);
 extern void func_L31_0034ABB8(Moby_0034ADF0 *, s32);
 
-void func_L31_0034ADF0(Moby_0034ADF0 *m, V4_0034ADF0 *base, s32 idx) {
-    Vars_0034ADF0 *v = m->vars;
-    void **slots = v->owner->vars;
-    V4_0034ADF0 vel;
-    V4_0034ADF0 off;
-    V4_0034ADF0 pos;
+/* Throws piece idx (a class 0x165E drop) from base with a random velocity, offset along the
+   moby's facing, and gives even-numbered pieces a light. */
+void func_L31_0034ADF0(Moby_0034ADF0 *moby, V4_0034ADF0 *base, s32 index) {
+    Vars_0034ADF0 *vars = moby->vars;
+    void **pieces = vars->owner->vars;
+    V4_0034ADF0 velocity;
+    V4_0034ADF0 backward;
+    V4_0034ADF0 offset;
     s32 type;
-    void *r;
+    void *piece;
 
-    func_00382580(&vel, D_L31_001DD308 * 0.6f * 0.0200000014f, D_L31_001DD308 * 0.0200000014f);
-    func_0038CE20(&off, &m->xC0, -(D_L31_001DD30C * 0.0200000014f));
-    vec_add_ab(&vel, &vel, &off);
-    vel.z += func_003824E0(D_L31_001DD310 * 0.5f, D_L31_001DD310) * 0.0200000014f;
-    vel.y = func_003824E0(-1.0f, 1.0f) * 0.0200000014f;
-    qzero(&pos);
+    func_00382580(&velocity, D_L31_001DD308 * 0.6f * 0.0200000014f, D_L31_001DD308 * 0.0200000014f);
+    func_0038CE20(&backward, &moby->xC0, -(D_L31_001DD30C * 0.0200000014f));
+    vec_add_ab(&velocity, &velocity, &backward);
+    velocity.z += func_003824E0(D_L31_001DD310 * 0.5f, D_L31_001DD310) * 0.0200000014f;
+    velocity.y = func_003824E0(-1.0f, 1.0f) * 0.0200000014f;
+    qzero(&offset);
     type = 1;
-    if (idx == 0) {
+    if (index == 0) {
         type = 13;
-        pos.x = m->xC0 * 12.0f;
-    } else if (idx == 13) {
+        offset.x = moby->xC0 * 12.0f;
+    } else if (index == 13) {
         type = 0;
     } else {
-        pos.x = m->xC0 * 2.0f;
+        offset.x = moby->xC0 * 2.0f;
     }
-    vec_add_ba(&pos, &pos, base);
-    r = func_L01_003F79D8(m, 2, 0x165E, type, &pos, D_L31_001D66B0, &vel, 0xFF, 30.0f, 15.0f, 0xB4, 0, 0x80);
-    D_L31_001E12D0[idx] = r;
-    if (!(idx & 1)) {
-        if (D_L31_001DD2A8[v->x15C] == -1) {
-            void **e = slots + idx;
+    vec_add_ba(&offset, &offset, base);
+    piece = func_L01_003F79D8(moby, 2, 0x165E, type, &offset, D_L31_001D66B0, &velocity, 0xFF, 30.0f, 15.0f, 0xB4, 0, 0x80);
+    D_L31_001E12D0[index] = piece;
+    if (!(index & 1)) {
+        if (D_L31_001DD2A8[vars->x15C] == -1) {
+            void **e = pieces + index;
 
-            *e = r;
-            func_L31_0034ABB8(m, idx);
+            *e = piece;
+            func_L31_0034ABB8(moby, index);
         }
     }
 }
@@ -263,118 +267,121 @@ extern void func_L01_0045F1E8(s32, s32);
 extern void func_L31_0034BF90(Moby_0034AFD8 *);
 extern void func_L31_0034CA18(Moby_0034AFD8 *);
 
-void func_L31_0034AFD8(Moby_0034AFD8 *m) {
-    Vars_0034AFD8 *v = m->vars;
-    Col_0034AFD8 c;
-    u8 *list[14];
+/* State machine of a vid-comic boss: waits for the hero to enter its cuboid, plays the entrance,
+   attacks at intervals that shorten as health drops, then breaks apart on defeat and sets a
+   flag. */
+void func_L31_0034AFD8(Moby_0034AFD8 *moby) {
+    Vars_0034AFD8 *vars = moby->vars;
+    Col_0034AFD8 colour;
+    u8 *pieces[14];
     s32 i;
     s32 j;
     u8 *p;
     u8 *e;
 
-    switch (m->state) {
+    switch (moby->state) {
     case 1:
-        func_L31_0034D088(m);
+        func_L31_0034D088(moby);
         break;
     case 2:
-        if (func_L01_004561B8((u8 *)m)) {
-            v->timer = v->w118 = D_L31_001E12B4 / func_003C4088(D_L31_001DD25C, D_L31_001DD260, 1.0f - v->f30 / v->s34);
+        if (func_L01_004561B8((u8 *)moby)) {
+            vars->timer = vars->w118 = D_L31_001E12B4 / func_003C4088(D_L31_001DD25C, D_L31_001DD260, 1.0f - vars->f30 / vars->s34);
         }
-        if (v->timer > v->w118) {
-            v->timer = v->w118;
+        if (vars->timer > vars->w118) {
+            vars->timer = vars->w118;
         }
-        func_L31_0034C5A0(m, (f32)(v->w118 - v->timer) / v->w118);
-        if (func_0038CAD0(&v->timer)) {
-            if (v->w154 == 0) {
-                func_L31_0034B580(m);
+        func_L31_0034C5A0(moby, (f32)(vars->w118 - vars->timer) / vars->w118);
+        if (func_0038CAD0(&vars->timer)) {
+            if (vars->w154 == 0) {
+                func_L31_0034B580(moby);
             } else {
-                func_L31_0034CC30(m);
+                func_L31_0034CC30(moby);
             }
         }
         break;
     case 3:
-        if (func_L01_004561B8((u8 *)m)) {
-            v->timer = v->w118 = D_L31_001E12B4 / func_003C4088(D_L31_001DD25C, D_L31_001DD260, 1.0f - v->f30 / v->s34);
+        if (func_L01_004561B8((u8 *)moby)) {
+            vars->timer = vars->w118 = D_L31_001E12B4 / func_003C4088(D_L31_001DD25C, D_L31_001DD260, 1.0f - vars->f30 / vars->s34);
         }
-        if (v->timer > v->w118) {
-            v->timer = v->w118;
+        if (vars->timer > vars->w118) {
+            vars->timer = vars->w118;
         }
-        func_L31_0034C5A0(m, (f32)(v->w118 - v->timer) / v->w118);
-        if (func_0038CAD0(&v->timer)) {
-            func_L01_004450F0(m, 1, -1);
+        func_L31_0034C5A0(moby, (f32)(vars->w118 - vars->timer) / vars->w118);
+        if (func_0038CAD0(&vars->timer)) {
+            func_L01_004450F0(moby, 1, -1);
         }
         break;
     case 66:
-        if (func_L01_004561B8((u8 *)m)) {
+        if (func_L01_004561B8((u8 *)moby)) {
             func_L01_004AAC98(0, 0, D_001A71A0[0], 0x165E);
         }
-        if (func_0038CAD0(&v->timer)) {
-            u8 *q = *(u8 **)(v->w158 + 0x68);
+        if (func_0038CAD0(&vars->timer)) {
+            u8 *q = *(u8 **)(vars->w158 + 0x68);
             if (q != 0) {
                 q[0x4B] = 1;
             }
-            if (v->w154 == 0) {
+            if (vars->w154 == 0) {
                 D_00142732 = 1;
             }
-            func_L31_0034CC30(m);
+            func_L31_0034CC30(moby);
         }
         break;
     case 4:
-        if (func_L01_004561B8((u8 *)m)) {
-            v->timer = D_L31_001DD250;
+        if (func_L01_004561B8((u8 *)moby)) {
+            vars->timer = D_L31_001DD250;
             func_L01_004AAC98(3, 0, D_001A71A0[0], 0x165E);
-            if (v->sound == -1 || *(Moby_0034AFD8 **)((e = D_001A30B0 + (v->sound << 7)) + 0xDC) != m ||
+            if (vars->sound == -1 || *(Moby_0034AFD8 **)((e = D_001A30B0 + (vars->sound << 7)) + 0xDC) != moby ||
                 e[0xD0] == 0) {
-                v->sound = func_003A52A0(5, 4, m);
+                vars->sound = func_003A52A0(5, 4, moby);
             }
-            c = v->c70;
-            func_L01_0043B9E8((u8 *)m, c.b[4], c.b[5], c.b[6]);
+            colour = vars->c70;
+            func_L01_0043B9E8((u8 *)moby, colour.b[4], colour.b[5], colour.b[6]);
             for (j = 13; j >= 0; j--) {
-                list[j] = 0;
+                pieces[j] = 0;
             }
-            list[0] = (u8 *)m;
-            v->w158 = func_L31_003B3D38(14, list, 100, 1.0f, 7, 5, 280.0f);
+            pieces[0] = (u8 *)moby;
+            vars->w158 = func_L31_003B3D38(14, pieces, 100, 1.0f, 7, 5, 280.0f);
         }
-        if (func_0038CAD0(&v->timer)) {
-            v->timer = D_L31_001DD254;
-            if (v->sound != -1 && *(Moby_0034AFD8 **)((e = D_001A30B0 + (v->sound << 7)) + 0xDC) == m &&
+        if (func_0038CAD0(&vars->timer)) {
+            vars->timer = D_L31_001DD254;
+            if (vars->sound != -1 && *(Moby_0034AFD8 **)((e = D_001A30B0 + (vars->sound << 7)) + 0xDC) == moby &&
                 e[0xD0] != 0) {
-                func_003A4F28(v->sound);
+                func_003A4F28(vars->sound);
             }
-            v->sound = -1;
-            func_L01_004450F0(m, 0x42, -1);
+            vars->sound = -1;
+            func_L01_004450F0(moby, 0x42, -1);
         } else {
-            func_L31_0034BCA8(m);
-            func_L31_0034ACA8((Moby_0034ACA8 *)m);
+            func_L31_0034BCA8(moby);
+            func_L31_0034ACA8((Moby_0034ACA8 *)moby);
         }
         break;
     case 0:
-        func_L31_0034CB80(m);
+        func_L31_0034CB80(moby);
         if (D_001426D7 & 0x10) {
-            func_L01_004450F0(m, 0x42, -1);
+            func_L01_004450F0(moby, 0x42, -1);
         } else {
-            func_L01_004450F0(m, 5, -1);
+            func_L01_004450F0(moby, 5, -1);
         }
         break;
     case 5:
-        if (func_00382380(D_001A4C60, v->wF0, 0)) {
+        if (func_00382380(D_001A4C60, vars->wF0, 0)) {
             p = D_L31_00284110;
             for (i = 0; i < 31; i++) {
                 if (p[1] != 0) {
-                    func_003C2C98(m, p);
+                    func_003C2C98(moby, p);
                 }
-                func_L01_0043A430((u8 *)m, i, p);
+                func_L01_0043A430((u8 *)moby, i, p);
                 p += 0x40;
             }
-            if (v->w154 == 0) {
-                func_L01_004450F0(m, 6, -1);
+            if (vars->w154 == 0) {
+                func_L01_004450F0(moby, 6, -1);
             } else if ((D_001A6718 ^ 1) & 1) {
-                func_L31_0034B580(m);
+                func_L31_0034B580(moby);
             }
         }
         break;
     case 6:
-        if (func_L01_004561B8((u8 *)m)) {
+        if (func_L01_004561B8((u8 *)moby)) {
             func_L30_004CF4B0(0x74, 1);
             qzero(&D_001A4CD0.q0);
             qzero(&D_001A4CD0.q20);
@@ -382,24 +389,24 @@ void func_L31_0034AFD8(Moby_0034AFD8 *m) {
             qzero(&D_001A4CD0.q40);
             qzero(&D_001A4CD0.q70);
             D_001A4CD0.w90 = 0;
-            func_L31_0034D390(m, 1);
-            func_L01_00456230(D_L31_001DF79C + (v->wE8 << 8), 1);
-            func_L01_00456230(D_L31_001DF79C + (v->wEC << 8), 1);
-            v->timer = D_L31_001DD240;
-            func_L01_0045F1E8(v->w160, -1);
+            func_L31_0034D390(moby, 1);
+            func_L01_00456230(D_L31_001DF79C + (vars->wE8 << 8), 1);
+            func_L01_00456230(D_L31_001DF79C + (vars->wEC << 8), 1);
+            vars->timer = D_L31_001DD240;
+            func_L01_0045F1E8(vars->w160, -1);
         }
-        if (func_0038CAD0(&v->timer)) {
+        if (func_0038CAD0(&vars->timer)) {
             func_L30_004CF4B0(0x9A, 1);
-            func_L31_0034B580(m);
+            func_L31_0034B580(moby);
         }
         break;
     }
     if (D_L31_001DD2A0 != 0) {
-        v->timer++;
+        vars->timer++;
     }
-    if (m->state != 0xFD && m->state != 0xFE && m->state != 0xFF) {
-        func_L31_0034BF90(m);
-        func_L31_0034CA18(m);
+    if (moby->state != 0xFD && moby->state != 0xFE && moby->state != 0xFF) {
+        func_L31_0034BF90(moby);
+        func_L31_0034CA18(moby);
     }
 }
 /* localdecomp:end func_L31_0034AFD8 */

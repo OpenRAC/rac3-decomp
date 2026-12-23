@@ -423,36 +423,39 @@ extern s32 D_0013DC94_00123840[];
 extern s32 D_155840_00123840[];
 extern char D_00150B38[];
 
+/* Reads up to size bytes from descriptor fd into buf through the file server. If the file was
+   opened with flag 0x8000 it returns 0 without waiting; otherwise it returns the server's
+   result. Returns -9 if the descriptor is not open and -11 if the request fails. */
 s32 func_00123840(s32 fd, void *buf, s32 size) {
-    F_1236C0 *f;
-    Q_123840 q;
-    s32 res;
-    s32 s;
-    s32 r;
+    F_1236C0 *file;
+    Q_123840 sema_param;
+    s32 reply;
+    s32 sema;
+    s32 accepted;
     s32 flags;
     s32 async;
     s32 i;
-    s32 t;
+    s32 sema_id;
     s32 *slot;
-    P_123840 *p = &D_154C00_00123840;
+    P_123840 *request = &D_154C00_00123840;
 
-    f = func_00122C58(fd);
+    file = func_00122C58(fd);
     func_001230D8_00123840(2);
-    if (D_0013DC84[0] == 0 || f == 0 || (flags = f->x4) == 0) {
+    if (D_0013DC84[0] == 0 || file == 0 || (flags = file->x4) == 0) {
         func_00123108();
         return -9;
     }
-    p->xC = f->x0;
-    p->x1C = f - D_156100_001236C0;
-    q.max = 1;
-    q.option = D_00150B38;
-    p->x10 = buf;
-    p->x14 = size;
-    q.init = 0;
-    s = func_0011EE20_00123840(&q);
-    p->x4 = &res;
-    p->x8 = 4;
-    p->x0 = s;
+    request->xC = file->x0;
+    request->x1C = file - D_156100_001236C0;
+    sema_param.max = 1;
+    sema_param.option = D_00150B38;
+    request->x10 = buf;
+    request->x14 = size;
+    sema_param.init = 0;
+    sema = func_0011EE20_00123840(&sema_param);
+    request->x4 = &reply;
+    request->x8 = 4;
+    request->x0 = sema;
     if (flags & 0x8000) {
         func_0011EE60(D_0013DC94_00123840[0]);
         /* Dead initialisation: slot is set again in the loop and flow deletes this store. Until then its
@@ -474,9 +477,9 @@ s32 func_00123840(s32 fd, void *buf, s32 size) {
         for (; i < 0x20; i++) {
             if (D_0013DC00_00123840[i] == -1) {
                 slot = &D_0013DC00_00123840[i];
-                t = p->x0;
-                *slot = t;
-                p->x0 = -t;
+                sema_id = request->x0;
+                *slot = sema_id;
+                request->x0 = -sema_id;
                 break;
             }
         }
@@ -493,25 +496,25 @@ s32 func_00123840(s32 fd, void *buf, s32 size) {
     if (!(flags & 0x20000000)) {
         func_00121F38(buf, size);
     }
-    func_00121F38(p, 0x20);
+    func_00121F38(request, 0x20);
     if (func_00122B68(D_156300, 2, 0, &D_154C00_00123840, 0x20, D_155840_00123840, 4, 0, 0, async) < 0) {
-        func_0011EE30(s);
+        func_0011EE30(sema);
         func_00123108();
         return -11;
     }
-    r = *(s32 *)((u32)D_155840_00123840 | 0x20000000);
+    accepted = *(s32 *)((u32)D_155840_00123840 | 0x20000000);
     func_00123108();
-    if (r == 0) {
-        func_0011EE30(s);
+    if (accepted == 0) {
+        func_0011EE30(sema);
         return -11;
     }
     if (async) {
-        func_0011EE30(s);
+        func_0011EE30(sema);
         return 0;
     }
-    func_0011EE60(s);
-    func_0011EE30(s);
-    return res;
+    func_0011EE60(sema);
+    func_0011EE30(sema);
+    return reply;
 }
 /* localdecomp:end func_00123840 */
 
@@ -523,6 +526,8 @@ LINKER_REMNANT("asm/boot_elf/remnants", func_00123B08);
 typedef struct { u8 pad[0x24]; s32 f24; } Q_123B10;
 extern Q_123B10 D_156400;
 extern s32 D_0013DC9C;
+/* Binds to the IOP heap server (RPC id 0x80000003), retrying until the server appears, and marks
+   it bound. Returns 0, or -1 if binding fails. */
 s32 func_00123B10(void) {
     extern s32 func_00122630(Q_123B10 *, s32, s32);
     s32 i;

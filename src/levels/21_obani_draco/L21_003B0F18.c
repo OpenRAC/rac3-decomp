@@ -13,29 +13,34 @@ extern int func_003D3CB0(void *,void *,int,void *,void *);
 extern u8 *D_L21_001E8458[];
 extern void func_L21_003B1280(u8 *arg0);
 extern void func_L01_003303B8(void *,int,int,int,int,int,int,int,int,int,int,int,int,int,int,int,int,int,int,int,int,int,int,int,int,int,float,float,float,float);
-void func_L21_003B0F18(u8 *obj) {
-    vu0_v4 old; u8 loc[0x30];
+/* Update of a straight-flying shot: moves it along its forward axis, ends it after 250 frames,
+   and on hitting something bursts in an explosion (a Holo Shield hit also makes the shield
+   react). Otherwise leaves a sprite trail. */
+void func_L21_003B0F18(u8 *moby) {
+    vu0_v4 start_pos; u8 loc[0x30];
     vu0_v4 *op;
-    u8 *v=*(u8 **)(obj+0x68);
+    u8 *pvars=*(u8 **)(moby+0x68);
     int hit;
-    u8 *owner;
-    if (++*(int *)(v+0x2c)>250) {func_003C2880(obj);return;}
-    op=&old; old=*(vu0_v4 *)(obj+0x10);
-    *(vu0_v4 *)(v+0x10)=*(vu0_v4 *)(obj+0xc0);
-    func_0038CE20(v+0x10,v+0x10,*(float *)(v+0x28));
-    vec_add_ba(obj+0x10,v+0x10,obj+0x10);
-    func_L01_00446748(&loc,obj,0x10001,*(float *)(v+0x24));
-    owner=*(u8 **)(obj+0xb8);
+    u8 *shooter;
+    if (++*(int *)(pvars+0x2c)>250) {func_003C2880(moby);return;}
+    op=&start_pos; start_pos=*(vu0_v4 *)(moby+0x10);
+    *(vu0_v4 *)(pvars+0x10)=*(vu0_v4 *)(moby+0xc0);
+    func_0038CE20(pvars+0x10,pvars+0x10,*(float *)(pvars+0x28));
+    vec_add_ba(moby+0x10,pvars+0x10,moby+0x10);
+    func_L01_00446748(&loc,moby,0x10001,*(float *)(pvars+0x24));
+    shooter=*(u8 **)(moby+0xb8);
     func_L01_004CB320();
-    hit=func_003D3CB0(op,obj+0x10,16,owner,&loc);
+    hit=func_003D3CB0(op,moby+0x10,16,shooter,&loc);
+    /* Class 0x186D is the Holo Shield; state 4 is its hit reaction, 2 and 5 are unfolding and
+       folding. */
     if(hit && D_L21_001E8458[0] && *(short *)(D_L21_001E8458[0]+0xaa)==0x186d &&
        D_L21_001E8458[0][0x20]!=2 && D_L21_001E8458[0][0x20]!=5)
         D_L21_001E8458[0][0x20]=4;
     func_L01_004CB358();
     if(hit) {
-        func_L01_003303B8(obj+0x10,0,0,5,0,5,5,0,0,0,0,0,0,0,0,0,0xffde5ced,0xffe01fc8,0x407fff,0x20ff,0x8fff,0x3064ff,0x7f60a0ff,0x280000ff,0x3064ff,0,0.75f,0.0f,0.0f,0.0f);
-        func_003C2880(obj);
-    } else func_L21_003B1280(obj);
+        func_L01_003303B8(moby+0x10,0,0,5,0,5,5,0,0,0,0,0,0,0,0,0,0xffde5ced,0xffe01fc8,0x407fff,0x20ff,0x8fff,0x3064ff,0x7f60a0ff,0x280000ff,0x3064ff,0,0.75f,0.0f,0.0f,0.0f);
+        func_003C2880(moby);
+    } else func_L21_003B1280(moby);
 }
 /* localdecomp:end func_L21_003B0F18 */
 
@@ -52,44 +57,46 @@ typedef unsigned long u_long_003B1118;
 typedef struct {
     vu0_v4 pos;
     vu0_v4 dir;
-    s32 h20;
-    f32 h24;
-    f32 h28;
-    s32 h2C;
+    s32 target;
+    f32 damage;
+    f32 speed;
+    s32 age;
 } S_003B1118;
 
-u8 *func_L21_003B1118(u8 *arg0, s32 arg1, vu0_v4 pos, vu0_v4 dir, f32 unused, f32 b) {
-    u8 *m;
-    S_003B1118 *s;
+/* Spawns a straight shot (class 0x1C6B) for owner at pos flying along dir, with the given target
+   and damage, and returns it (0 if no slot is free). */
+u8 *func_L21_003B1118(u8 *owner, s32 target, vu0_v4 pos, vu0_v4 dir, f32 unused, f32 damage) {
+    u8 *moby;
+    S_003B1118 *pvars;
 
-    m = func_003C24B0(0x1C6B, 0x30);
-    if (m != 0) {
-        m[0x30] = 0xFF;
-        *(s16 *)(m + 0x32) = 0xFF;
-        m[0x31] = 1;
-        *(u8 **)(m + 0xB8) = arg0;
-        s = *(S_003B1118 **)(m + 0x68);
-        *(u_long_003B1118 *)(m + 0x38) = *(u_long_003B1118 *)(arg0 + 0x38);
-        *(vu0_v4 *)(m + 0x10) = pos;
-        s->pos = pos;
-        s->dir = dir;
-        s->dir.z = 0.0f;
-        s->h28 = func_0038CEA8(&s->dir);
-        s->h20 = arg1;
-        s->h24 = b;
-        s->h2C = 0;
+    moby = func_003C24B0(0x1C6B, 0x30);
+    if (moby != 0) {
+        moby[0x30] = 0xFF;
+        *(s16 *)(moby + 0x32) = 0xFF;
+        moby[0x31] = 1;
+        *(u8 **)(moby + 0xB8) = owner;
+        pvars = *(S_003B1118 **)(moby + 0x68);
+        *(u_long_003B1118 *)(moby + 0x38) = *(u_long_003B1118 *)(owner + 0x38);
+        *(vu0_v4 *)(moby + 0x10) = pos;
+        pvars->pos = pos;
+        pvars->dir = dir;
+        pvars->dir.z = 0.0f;
+        pvars->speed = func_0038CEA8(&pvars->dir);
+        pvars->target = target;
+        pvars->damage = damage;
+        pvars->age = 0;
         {
             vu0_v4 t;
             func_0038CF68(&t, &dir, 1.0f);
-            *(vu0_v4 *)(m + 0xC0) = t;
+            *(vu0_v4 *)(moby + 0xC0) = t;
         }
-        func_0038CE90(m + 0xD0, m + 0xC0, &D_001D9BA0);
-        func_0038CF68(m + 0xD0, m + 0xD0, 1.0f);
-        func_0038CE90(m + 0xE0, m + 0xD0, m + 0xC0);
-        *(f32 *)(m + 0xCC) = *(f32 *)(m + 0xDC) = *(f32 *)(m + 0xEC) = 0.0f;
-        func_003C48A8(m + 0xC0, m + 0xF0);
+        func_0038CE90(moby + 0xD0, moby + 0xC0, &D_001D9BA0);
+        func_0038CF68(moby + 0xD0, moby + 0xD0, 1.0f);
+        func_0038CE90(moby + 0xE0, moby + 0xD0, moby + 0xC0);
+        *(f32 *)(moby + 0xCC) = *(f32 *)(moby + 0xDC) = *(f32 *)(moby + 0xEC) = 0.0f;
+        func_003C48A8(moby + 0xC0, moby + 0xF0);
     }
-    return m;
+    return moby;
 }
 /* localdecomp:end func_L21_003B1118 */
 
@@ -99,16 +106,17 @@ extern u8 *func_L01_004713C8(void *, void *, s32, u32, s32, s32, s32, f32, f32, 
 extern u8 D_001D66B0;
 extern u8 *D_0021E644[];
 
-void func_L21_003B1280(u8 *arg0) {
+/* Emits one trail sprite at the shot's position, living 20 to 30 frames with a random spin. */
+void func_L21_003B1280(u8 *moby) {
     u8 *pos;
-    s32 life;
-    u8 *r;
+    s32 lifetime;
+    u8 *particle;
 
-    pos = arg0 + 0x10;
-    life = func_00382498(0x14, 0x1E);
-    r = func_L01_004713C8(pos, &D_001D66B0, life, 0x7FFFFFFF, func_00382498(-5, 5), 0x4F, 0, 210000.0f, 0.0f, -0.00040000002f, 0);
-    if (r != 0) {
-        r[2] = D_0021E644[0][3];
+    pos = moby + 0x10;
+    lifetime = func_00382498(0x14, 0x1E);
+    particle = func_L01_004713C8(pos, &D_001D66B0, lifetime, 0x7FFFFFFF, func_00382498(-5, 5), 0x4F, 0, 210000.0f, 0.0f, -0.00040000002f, 0);
+    if (particle != 0) {
+        particle[2] = D_0021E644[0][3];
     }
 }
 /* localdecomp:end func_L21_003B1280 */
@@ -132,54 +140,56 @@ extern f32 D_L21_001DE270; __asm__(".extern D_L21_001DE270, 4");
 
 typedef struct {
     u8 pad0[0x10];
-    vu0_v4 vel;
+    vu0_v4 velocity;
     u8 *target;
     u8 pad24[4];
-    f32 f28;
-    f32 f2C;
+    f32 damage;
+    f32 speed;
     s32 timer;
 } S_003B1328;
 
-void func_L21_003B1328(u8 *self) {
-    S_003B1328 *p;
-    vu0_v4 start;
-    vu0_v4 low;
-    vu0_v4 d;
-    u8 buf[0x30];
-    f32 f;
+/* Update of a homing shot: turns its heading slightly toward the target while the target is
+   ahead, moves it, sweeps for hits and queues its draw. Removes it after 250 frames. */
+void func_L21_003B1328(u8 *moby) {
+    S_003B1328 *pvars;
+    vu0_v4 start_pos;
+    vu0_v4 ground_probe_pos;
+    vu0_v4 to_target;
+    u8 damage_info[0x30];
+    f32 turn;
 
-    p = *(S_003B1328 **)(self + 0x68);
-    if (func_L01_004561B8(self)) {
-        func_003A52A0(0, 4, self);
+    pvars = *(S_003B1328 **)(moby + 0x68);
+    if (func_L01_004561B8(moby)) {
+        func_003A52A0(0, 4, moby);
     }
-    p->timer++;
-    if (p->timer > 0xFA) {
-        func_L01_004AA760(0, self);
-        func_003C2880(self);
+    pvars->timer++;
+    if (pvars->timer > 0xFA) {
+        func_L01_004AA760(0, moby);
+        func_003C2880(moby);
         return;
     }
-    start = *(vu0_v4 *)(self + 0x10);
-    vec_sub_ba(&d, p->target + 0x10, self + 0x10);
-    if (func_0038CE68(self + 0xC0, &d) > 0.0f) {
-        f = func_0038DB00(func_0038D160(*(f32 *)(p->target + 0x10) - *(f32 *)(self + 0x10),
-                                        *(f32 *)(p->target + 0x14) - *(f32 *)(self + 0x14)),
-                          *(f32 *)(self + 0xF8));
-        if (f > 0.0052359881f) {
-            f = 0.0052359881f;
-        } else if (f < -0.0052359881f) {
-            f = -0.0052359881f;
+    start_pos = *(vu0_v4 *)(moby + 0x10);
+    vec_sub_ba(&to_target, pvars->target + 0x10, moby + 0x10);
+    if (func_0038CE68(moby + 0xC0, &to_target) > 0.0f) {
+        turn = func_0038DB00(func_0038D160(*(f32 *)(pvars->target + 0x10) - *(f32 *)(moby + 0x10),
+                                        *(f32 *)(pvars->target + 0x14) - *(f32 *)(moby + 0x14)),
+                          *(f32 *)(moby + 0xF8));
+        if (turn > 0.0052359881f) {
+            turn = 0.0052359881f;
+        } else if (turn < -0.0052359881f) {
+            turn = -0.0052359881f;
         }
-        *(f32 *)(self + 0xF8) = func_0038DAB8(*(f32 *)(self + 0xF8), f);
+        *(f32 *)(moby + 0xF8) = func_0038DAB8(*(f32 *)(moby + 0xF8), turn);
     }
-    p->vel = *(vu0_v4 *)(self + 0xC0);
-    func_0038CE20(&p->vel, &p->vel, p->f2C);
-    vec_add_ba(self + 0x10, &p->vel, self + 0x10);
-    func_L01_00446748(buf, self, 0x10001, p->f28);
-    func_003D3CB0(&start, self + 0x10, 0x10, *(void **)(self + 0xB8), buf);
-    low = *(vu0_v4 *)(self + 0x10);
-    low.z -= D_L21_001DE270;
-    func_003D4D00(&low, 0, *(void **)(self + 0xB8), buf, 0.5f);
-    func_L01_00404A10(func_L21_003B1690, self);
+    pvars->velocity = *(vu0_v4 *)(moby + 0xC0);
+    func_0038CE20(&pvars->velocity, &pvars->velocity, pvars->speed);
+    vec_add_ba(moby + 0x10, &pvars->velocity, moby + 0x10);
+    func_L01_00446748(damage_info, moby, 0x10001, pvars->damage);
+    func_003D3CB0(&start_pos, moby + 0x10, 0x10, *(void **)(moby + 0xB8), damage_info);
+    ground_probe_pos = *(vu0_v4 *)(moby + 0x10);
+    ground_probe_pos.z -= D_L21_001DE270;
+    func_003D4D00(&ground_probe_pos, 0, *(void **)(moby + 0xB8), damage_info, 0.5f);
+    func_L01_00404A10(func_L21_003B1690, moby);
 }
 /* localdecomp:end func_L21_003B1328 */
 
@@ -196,46 +206,48 @@ typedef unsigned long u_long_003B1518;
 typedef struct {
     vu0_v4 pos;
     vu0_v4 dir;
-    s32 h20;
-    f32 h24;
-    f32 h28;
-    f32 h2C;
-    s32 h30;
+    s32 target;
+    f32 spin_angle;
+    f32 damage;
+    f32 speed;
+    s32 age;
 } S_003B1518;
 
-u8 *func_L21_003B1518(u8 *arg0, s32 arg1, vu0_v4 pos, vu0_v4 dir, f32 a, f32 b) {
-    u8 *m;
-    S_003B1518 *s;
+/* Spawns a homing shot (class 0x1C6C) for owner at pos flying along dir toward target, and
+   returns it (0 if no slot is free). a is the initial spin angle and b the damage. */
+u8 *func_L21_003B1518(u8 *owner, s32 target, vu0_v4 pos, vu0_v4 dir, f32 spin_angle, f32 damage) {
+    u8 *moby;
+    S_003B1518 *pvars;
 
-    m = func_003C24B0(0x1C6C, 0x90);
-    if (m != 0) {
-        m[0x30] = 0xFF;
-        *(s16 *)(m + 0x32) = 0xFF;
-        m[0x31] = 1;
-        *(u8 **)(m + 0xB8) = arg0;
-        s = *(S_003B1518 **)(m + 0x68);
-        *(u_long_003B1518 *)(m + 0x38) = *(u_long_003B1518 *)(arg0 + 0x38);
-        *(vu0_v4 *)(m + 0x10) = pos;
-        s->pos = pos;
-        s->dir = dir;
-        s->dir.z = 0.0f;
-        s->h2C = func_0038CEA8(&s->dir);
-        s->h20 = arg1;
-        s->h24 = a;
-        s->h28 = b;
-        s->h30 = 0;
+    moby = func_003C24B0(0x1C6C, 0x90);
+    if (moby != 0) {
+        moby[0x30] = 0xFF;
+        *(s16 *)(moby + 0x32) = 0xFF;
+        moby[0x31] = 1;
+        *(u8 **)(moby + 0xB8) = owner;
+        pvars = *(S_003B1518 **)(moby + 0x68);
+        *(u_long_003B1518 *)(moby + 0x38) = *(u_long_003B1518 *)(owner + 0x38);
+        *(vu0_v4 *)(moby + 0x10) = pos;
+        pvars->pos = pos;
+        pvars->dir = dir;
+        pvars->dir.z = 0.0f;
+        pvars->speed = func_0038CEA8(&pvars->dir);
+        pvars->target = target;
+        pvars->spin_angle = spin_angle;
+        pvars->damage = damage;
+        pvars->age = 0;
         {
             vu0_v4 t;
             func_0038CF68(&t, &dir, 1.0f);
-            *(vu0_v4 *)(m + 0xC0) = t;
+            *(vu0_v4 *)(moby + 0xC0) = t;
         }
-        func_0038CE90(m + 0xD0, m + 0xC0, &D_001D9BA0);
-        func_0038CF68(m + 0xD0, m + 0xD0, 1.0f);
-        func_0038CE90(m + 0xE0, m + 0xD0, m + 0xC0);
-        *(f32 *)(m + 0xCC) = *(f32 *)(m + 0xDC) = *(f32 *)(m + 0xEC) = 0.0f;
-        func_003C48A8(m + 0xC0, m + 0xF0);
+        func_0038CE90(moby + 0xD0, moby + 0xC0, &D_001D9BA0);
+        func_0038CF68(moby + 0xD0, moby + 0xD0, 1.0f);
+        func_0038CE90(moby + 0xE0, moby + 0xD0, moby + 0xC0);
+        *(f32 *)(moby + 0xCC) = *(f32 *)(moby + 0xDC) = *(f32 *)(moby + 0xEC) = 0.0f;
+        func_003C48A8(moby + 0xC0, moby + 0xF0);
     }
-    return m;
+    return moby;
 }
 /* localdecomp:end func_L21_003B1518 */
 
@@ -244,10 +256,10 @@ typedef struct {
     u8 pad0[0x24];
     f32 angle;
     u8 pad28[0xC];
-    s32 count;
+    s32 trail_count;
     u8 pad38[0x8];
-    vu0_q pos[4];
-    f32 size[4];
+    vu0_q trail_pos[4];
+    f32 trail_angle[4];
 } S_003B1690;
 
 static __inline__ void copy_003B1690(vu0_q *d, vu0_q *src) {
@@ -257,28 +269,30 @@ static __inline__ void copy_003B1690(vu0_q *d, vu0_q *src) {
 extern f32 func_0038DAB8(f32, f32);
 void func_L21_003B17D8(void *pos, s32 alpha, f32 ang);
 
-void func_L21_003B1690(u8 *arg0) {
-    S_003B1690 *s;
+/* Draw callback of the homing shot: spins it, draws it with up to three fading copies at its
+   earlier positions, then shifts the position history. */
+void func_L21_003B1690(u8 *moby) {
+    S_003B1690 *pvars;
     s32 i;
     s32 j;
 
-    s = *(S_003B1690 **)(arg0 + 0x68);
-    s->angle = func_0038DAB8(s->angle, -0.62831855f);
-    func_L21_003B17D8(arg0 + 0x10, 0xFF, s->angle);
-    for (i = 0; i < s->count; i++) {
-        func_L21_003B17D8(&s->pos[i], 0xFF - i * 0x10, s->size[i]);
+    pvars = *(S_003B1690 **)(moby + 0x68);
+    pvars->angle = func_0038DAB8(pvars->angle, -0.62831855f);
+    func_L21_003B17D8(moby + 0x10, 0xFF, pvars->angle);
+    for (i = 0; i < pvars->trail_count; i++) {
+        func_L21_003B17D8(&pvars->trail_pos[i], 0xFF - i * 0x10, pvars->trail_angle[i]);
     }
-    s->count++;
-    if (s->count >= 4) {
-        s->count = 3;
+    pvars->trail_count++;
+    if (pvars->trail_count >= 4) {
+        pvars->trail_count = 3;
     }
-    for (j = s->count; j >= 0; j--) {
+    for (j = pvars->trail_count; j >= 0; j--) {
         if (j == 0) {
-            copy_003B1690(&s->pos[0], (vu0_q *)(arg0 + 0x10));
-            s->size[0] = s->angle;
+            copy_003B1690(&pvars->trail_pos[0], (vu0_q *)(moby + 0x10));
+            pvars->trail_angle[0] = pvars->angle;
         } else {
-            copy_003B1690(&s->pos[j], &s->pos[j - 1]);
-            s->size[j] = s->size[j - 1];
+            copy_003B1690(&pvars->trail_pos[j], &pvars->trail_pos[j - 1]);
+            pvars->trail_angle[j] = pvars->trail_angle[j - 1];
         }
     }
 }
@@ -297,42 +311,44 @@ extern f32 func_0038D098(f32);
 extern f32 func_0038D0B0(f32);
 extern void func_003D2DA0(void *, void *, s32);
 
-void func_L21_003B17D8(void *pos, s32 alpha, f32 ang) {
-    S_003B17D8 s;
-    vu0_v4 p[4];
-    vu0_v4 t;
+/* Draws one horizontal square (texture 0x65, pink, half-diagonal 2) at pos, turned by ang, with
+   the given alpha. */
+void func_L21_003B17D8(void *pos, s32 alpha, f32 angle) {
+    S_003B17D8 quad;
+    vu0_v4 corners[4];
+    vu0_v4 offset;
     f32 a;
-    s32 c;
+    s32 color;
     s32 i;
 
-    s.x78 = func_00389598(0x65);
-    s.x80 = 0xFF9000000260L;
-    s.x88 = ((long)alpha << 32) | 0x48;
-    c = (alpha << 24) + 0xFF20AF;
-    s.x70 = 0;
-    s.c4C = c;
-    s.c48 = c;
-    s.c44 = c;
-    s.c40 = c;
-    s.x50 = 0.0f;
-    s.x54 = 0.0f;
-    s.x58 = 1.0f;
-    s.x5C = 0.0f;
-    s.x60 = 0.0f;
-    s.x64 = 1.0f;
-    s.x68 = 1.0f;
-    s.x6C = 1.0f;
+    quad.x78 = func_00389598(0x65);
+    quad.x80 = 0xFF9000000260L;
+    quad.x88 = ((long)alpha << 32) | 0x48;
+    color = (alpha << 24) + 0xFF20AF;
+    quad.x70 = 0;
+    quad.c4C = color;
+    quad.c48 = color;
+    quad.c44 = color;
+    quad.c40 = color;
+    quad.x50 = 0.0f;
+    quad.x54 = 0.0f;
+    quad.x58 = 1.0f;
+    quad.x5C = 0.0f;
+    quad.x60 = 0.0f;
+    quad.x64 = 1.0f;
+    quad.x68 = 1.0f;
+    quad.x6C = 1.0f;
     for (i = 0; i < 4; i++) {
         a = (f32)(i * 90) * 0.017453292f;
-        t.x = func_0038D098(func_0038DAB8(ang, a)) * 2.0f;
-        t.y = func_0038D0B0(func_0038DAB8(ang, a)) * 2.0f;
-        t.z = 0.0f;
-        vec_add_ab(&p[i], pos, &t);
+        offset.x = func_0038D098(func_0038DAB8(angle, a)) * 2.0f;
+        offset.y = func_0038D0B0(func_0038DAB8(angle, a)) * 2.0f;
+        offset.z = 0.0f;
+        vec_add_ab(&corners[i], pos, &offset);
     }
-    s.m[0] = p[0];
-    s.m[2] = p[1];
-    s.m[3] = p[2];
-    s.m[1] = p[3];
-    func_003D2DA0(&s, 0, 0);
+    quad.m[0] = corners[0];
+    quad.m[2] = corners[1];
+    quad.m[3] = corners[2];
+    quad.m[1] = corners[3];
+    func_003D2DA0(&quad, 0, 0);
 }
 /* localdecomp:end func_L21_003B17D8 */

@@ -22,30 +22,33 @@ extern s32 D_001D8AA4;
 extern s32 D_001D8AA8;
 extern u8 D_001D5BDC[];
 extern u8 D_001D5BDC_003B69F8[];
+/* Takes the save screen's work buffers from the buffer pool and aligns each to 16 bytes. The
+   save and backup buffers are only set up when D_001D5BDC is clear (probably: the screen was not
+   opened from the pause menu). */
 void func_003B69F8(void) {
-    s32 temp_2;
-    s32 temp_2_2;
-    s32 temp_2_3;
-    s32 temp_3;
-    s32 temp_3_2;
+    s32 save_block;
+    s32 extra_block;
+    s32 backup_block;
+    s32 extra_buffer;
+    s32 backup_buffer;
 
     if (D_001D5BDC[0] != 0) {
         func_003BB1F0(0);
     }
-    temp_2 = func_003BB3A8(1);
-    D_001D8AA0 = temp_2;
-    D_001D8A9C = (s32) ((temp_2 + 0xF) & 0xFFFFFFF0);
+    save_block = func_003BB3A8(1);
+    D_001D8AA0 = save_block;
+    D_001D8A9C = (s32) ((save_block + 0xF) & 0xFFFFFFF0);
     if (D_001D5BDC_003B69F8[0] == 0) {
-        temp_2_2 = func_003BB3A8(1);
-        D_001D8AAC = temp_2_2;
-        temp_3 = (temp_2_2 + 0xF) & 0xFFFFFFF0;
-        D_001D8AB0 = temp_3;
-        func_00392F60(temp_3);
-        temp_2_3 = func_003BB3A8(1);
-        D_001D8AA4 = temp_2_3;
-        temp_3_2 = (temp_2_3 + 0xF) & 0xFFFFFFF0;
-        D_001D8AA8 = temp_3_2;
-        func_0039E5E0(temp_3_2);
+        extra_block = func_003BB3A8(1);
+        D_001D8AAC = extra_block;
+        extra_buffer = (extra_block + 0xF) & 0xFFFFFFF0;
+        D_001D8AB0 = extra_buffer;
+        func_00392F60(extra_buffer);
+        backup_block = func_003BB3A8(1);
+        D_001D8AA4 = backup_block;
+        backup_buffer = (backup_block + 0xF) & 0xFFFFFFF0;
+        D_001D8AA8 = backup_buffer;
+        func_0039E5E0(backup_buffer);
     }
 }
 /* localdecomp:end func_003B69F8 */
@@ -53,6 +56,7 @@ void func_003B69F8(void) {
 /* localdecomp:start func_003B6A98 */
 extern s32 func_003A5348(s32, s32, s32);
  
+/* Slot action for an empty slot in load mode: plays menu sound 5. */
 void func_003B6A98(void) {
     func_003A5348(5, 0, 0);
 }

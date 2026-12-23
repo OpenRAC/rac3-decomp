@@ -248,22 +248,25 @@ extern s32 func_0038CEB0(void *);
 /* localdecomp:start func_003A8708 */
 #include "vu0.h"
 __asm__(".extern D_001D6EEC,4");
-void func_003A8708(s32 a0,s32 a1) {
+/* Updates every particle that belongs to owner: fades its alpha with remaining life, shifts its
+   color toward fade_color, spins it, grows it if flagged, moves it with a 1% drag per frame and
+   frees it when its life runs out. */
+void func_003A8708(s32 owner,s32 fade_color) {
     s32 i,off;
     if(D_001D6EEC) {
         off=0;
         for(i=0x1FF;i>=0;i--) {
-            E_3A2EE0 *e=(E_3A2EE0*)(off+(s32)D_001D6EEC);
-            if(e->f48==a0) {
-                f32 t=(f32)e->f40/(f32)e->f44;
-                e->f30=e->f2C;
-                e->f38=(s32)((f32)e->f34*t);
-                e->f30=func_0038DFB8(a1,e->f2C,(t*t)*t);
-                e->f24=func_0038DE98(e->f24,e->f20);
-                if(e->f3C) e->f28+=func_003828C0(0.001f,0.003f);
-                vec_add_ab(&e->v0,&e->v0,&e->v10);
-                func_0038D200(&e->v10.x,&e->v10,0.99f);
-                if(func_0038CEB0(&e->f40))e->f48=0;
+            E_3A2EE0 *particle=(E_3A2EE0*)(off+(s32)D_001D6EEC);
+            if(particle->f48==owner) {
+                f32 life_left=(f32)particle->f40/(f32)particle->f44;
+                particle->f30=particle->f2C;
+                particle->f38=(s32)((f32)particle->f34*life_left);
+                particle->f30=func_0038DFB8(fade_color,particle->f2C,(life_left*life_left)*life_left);
+                particle->f24=func_0038DE98(particle->f24,particle->f20);
+                if(particle->f3C) particle->f28+=func_003828C0(0.001f,0.003f);
+                vec_add_ab(&particle->v0,&particle->v0,&particle->v10);
+                func_0038D200(&particle->v10.x,&particle->v10,0.99f);
+                if(func_0038CEB0(&particle->f40))particle->f48=0;
             }
             off+=0x50;
         }
@@ -282,18 +285,20 @@ typedef struct { u8 pad0[0x24]; f32 f24; f32 f28; u8 pad2C[4]; s32 f30; u8 pad34
 extern E_3A3028 *D_001D6EEC_003A8850;
 extern f32 D_001D6EF0;
 extern void func_003D98C0(E_3A3028 *, s32, s32, s32, f32, f32, f32);
+/* Draws every live particle in the pool as a sprite, with its alpha multiplied by the global
+   particle alpha scale. */
 void func_003A8850(void) {
     s32 i;
     s32 off;
     if (D_001D6EEC_003A8850) {
         off = 0;
         for (i = 0x1FF; i >= 0; i--) {
-            E_3A3028 *e = (E_3A3028 *)((u8 *)D_001D6EEC_003A8850 + off);
-            if (e->f48) {
-                s32 s = e->f3C >> 1;
-                s32 flag = 1;
-                if (s) { s = s ^ 1; flag = s != 0; }
-                func_003D98C0(e, e->f4C, e->f30 | ((s32)((f32)e->f38 * D_001D6EF0) << 24), flag, e->f28, 0.001f, e->f24);
+            E_3A3028 *particle = (E_3A3028 *)((u8 *)D_001D6EEC_003A8850 + off);
+            if (particle->f48) {
+                s32 blend_bits = particle->f3C >> 1;
+                s32 blend = 1;
+                if (blend_bits) { blend_bits = blend_bits ^ 1; blend = blend_bits != 0; }
+                func_003D98C0(particle, particle->f4C, particle->f30 | ((s32)((f32)particle->f38 * D_001D6EF0) << 24), blend, particle->f28, 0.001f, particle->f24);
             }
             off += 0x50;
         }
@@ -311,41 +316,47 @@ extern s32 D_001D4B30;
 extern s32 D_001D4B34;
 extern E_3A3128 D_0022DF20_3A88E8[];
 extern s32 func_11F1E0();
-s32 func_003A8A30(s32 a0, s32 a1, s32 a2, s32 a3) {
-    s32 cur = D_001D4B30;
-    s32 v[4];
-    s32 r;
-    if (D_001D4B04 - (cur - D_001D4B00) < a2 * 16) return -1;
+/* Queues a transfer of qwords quadwords from src to the next free space of a destination buffer
+   (probably on the IOP) and records it. Returns the record's index, -1 if reserve_qwords do not
+   fit, or -2 if all 64 records are used. */
+s32 func_003A8A30(s32 src, s32 qwords, s32 reserve_qwords, s32 tag) {
+    s32 dest = D_001D4B30;
+    s32 transfer[4];
+    s32 index;
+    if (D_001D4B04 - (dest - D_001D4B00) < reserve_qwords * 16) return -1;
     if (D_001D4B34 == 0x40) return -2;
-    v[0] = a0;
-    v[1] = cur;
-    v[2] = a1 << 4;
-    v[3] = 0;
-    func_11F1E0(v, 1);
-    r = D_001D4B34++;
-    ((E_3A3128 *)((u8 *)D_0022DF20_3A88E8 + r * 16))->f0 = D_001D4B30;
-    D_0022DF20_3A88E8[r].f4 = a2;
-    D_0022DF20_3A88E8[r].f8 = a3;
-    *(volatile s32 *)&D_001D4B30 = D_001D4B30 + a2 * 16;
-    return r;
+    transfer[0] = src;
+    transfer[1] = dest;
+    transfer[2] = qwords << 4;
+    transfer[3] = 0;
+    func_11F1E0(transfer, 1);
+    index = D_001D4B34++;
+    ((E_3A3128 *)((u8 *)D_0022DF20_3A88E8 + index * 16))->f0 = D_001D4B30;
+    D_0022DF20_3A88E8[index].f4 = reserve_qwords;
+    D_0022DF20_3A88E8[index].f8 = tag;
+    *(volatile s32 *)&D_001D4B30 = D_001D4B30 + reserve_qwords * 16;
+    return index;
 }
 /* localdecomp:end func_003A8A30 */
 
 /* localdecomp:start func_003A8B28 */
 extern u8 D_001D7FC0;
 __asm__(".extern D_001D7FC0, 8");
-s32 func_003A8B28(s32 arg0) {
+/* Maps a movie id of 100 or more to its index in the disc's movie table by subtracting the
+   highest-indexed nonzero base in the byte table D_001D7FC0 that does not exceed it. Smaller ids
+   are returned unchanged. */
+s32 func_003A8B28(s32 movie_id) {
     s32 i;
-    s32 v;
-    if (arg0 >= 100) {
+    s32 base;
+    if (movie_id >= 100) {
         for (i = 0x3B; i >= 0; i--) {
-            v = *(&D_001D7FC0 + i);
-            if (arg0 >= v && v != 0) {
-                arg0 -= v;
+            base = *(&D_001D7FC0 + i);
+            if (movie_id >= base && base != 0) {
+                movie_id -= base;
                 break;
             }
         }
     }
-    return arg0;
+    return movie_id;
 }
 /* localdecomp:end func_003A8B28 */

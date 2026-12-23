@@ -41,8 +41,8 @@ extern void func_003C29B0(M_444F38 *);
 /* moby_anim_blend_flags: moby_anim_blend with a flags argument (1: bit 8 of the pose slot, 2: bit 9,
  * 4: force a new pose slot, 8: skip func_003C6EA0, 0x10: set b7E bit 4). */
 void func_L01_00444F38(M_444F38 *moby, s32 sequence, s32 key, s32 ticks, s32 flags) {
-    s32 r;
-    s32 slot;
+    s32 pose_slot;
+    s32 slot_flags;
 
     if (ticks <= 0) {
         func_003C3938(moby);
@@ -52,22 +52,22 @@ void func_L01_00444F38(M_444F38 *moby, s32 sequence, s32 key, s32 ticks, s32 fla
         func_003C6EA0(moby, sequence, (u16)(key - 1));
     }
     if (moby->blend_t > 0.025f || moby->w50 != 0 || moby->w54 != 0 || (flags & 4) != 0) {
-        r = func_003C2D30(moby);
-        if (r >= 0) {
-            slot = r;
+        pose_slot = func_003C2D30(moby);
+        if (pose_slot >= 0) {
+            slot_flags = pose_slot;
             if (flags & 1) {
-                slot = r | 0x100;
+                slot_flags = pose_slot | 0x100;
             }
             if (flags & 2) {
-                slot |= 0x200;
+                slot_flags |= 0x200;
             }
-            func_003C8B18(moby, slot);
-            D_L01_001FCB40[r] = *(Vec4_444F38 *)moby->pose;
+            func_003C8B18(moby, slot_flags);
+            D_L01_001FCB40[pose_slot] = *(Vec4_444F38 *)moby->pose;
             if (moby->anim_prev != 0xFF) {
                 moby->bA9 = moby->anim_prev;
             }
             moby->anim_prev = 0xFF;
-            moby->anim_cur = r;
+            moby->anim_cur = pose_slot;
         }
     }
     moby->key = key;
@@ -88,49 +88,54 @@ void func_L01_00444F38(M_444F38 *moby, s32 sequence, s32 key, s32 ticks, s32 fla
 
 /* localdecomp:start func_L01_004450F0 */
 /* from rac2-decomp's func_002A7750, renamed */
-void func_L01_004450F0(u8 *a0,s32 a1,s32 a2) {
- u8 old=a0[0x20];a0[0x20]=(u8)a1;a0[0x94]=old;*(short *)(a0+0x96)=0;
- a0[0xbe]&=~1;
- if(a2!=-1){a0[0x95]=(u8)a2;a0[0xbe]&=~2;}
+void func_L01_004450F0(u8 *moby,s32 state,s32 substate) {
+ u8 previous=moby[0x20];moby[0x20]=(u8)state;moby[0x94]=previous;*(short *)(moby+0x96)=0;
+ moby[0xbe]&=~1;
+ if(substate!=-1){moby[0x95]=(u8)substate;moby[0xbe]&=~2;}
 }
 /* localdecomp:end func_L01_004450F0 */
 
 /* localdecomp:start func_L01_00445130 */
-void func_L01_00445130(u8 *obj, s32 state, s32 arg) {
-    if (obj[0x20] != state) {
-        obj[0x94] = obj[0x20];
-        obj[0x20] = state;
-        *(s16 *)(obj + 0x96) = 0;
-        obj[0xBE] &= 0xFE;
-        if (arg != -1) {
-            obj[0x95] = arg;
-            obj[0xBE] &= 0xFD;
+/* Like moby_set_state, but does nothing if the moby is already in that state. */
+void func_L01_00445130(u8 *moby, s32 state, s32 substate) {
+    if (moby[0x20] != state) {
+        moby[0x94] = moby[0x20];
+        moby[0x20] = state;
+        *(s16 *)(moby + 0x96) = 0;
+        moby[0xBE] &= 0xFE;
+        if (substate != -1) {
+            moby[0x95] = substate;
+            moby[0xBE] &= 0xFD;
         }
     }
 }
 /* localdecomp:end func_L01_00445130 */
 
 /* localdecomp:start func_L01_00445170 */
-void func_L01_00445170(u8 *a, u8 v) {
-    a[149] = v;
-    a[190] &= ~2;
+/* Sets the moby's sub-state byte and clears the bit that marks it as entered. */
+void func_L01_00445170(u8 *moby, u8 substate) {
+    moby[149] = substate;
+    moby[190] &= ~2;
 }
 /* localdecomp:end func_L01_00445170 */
 
 /* localdecomp:start func_L01_00445188 */
-void func_L01_00445188(u8 *a, u8 v) {
-    a[188] = v;
-    a[190] &= ~0x20;
+/* Sets the moby's phase byte and clears the bit that marks it as entered. */
+void func_L01_00445188(u8 *moby, u8 phase) {
+    moby[188] = phase;
+    moby[190] &= ~0x20;
 }
 /* localdecomp:end func_L01_00445188 */
 
 /* localdecomp:start func_L01_004451A0 */
+/* Returns x squared. */
 float func_L01_004451A0(float x) {
     return x * x;
 }
 /* localdecomp:end func_L01_004451A0 */
 
 /* localdecomp:start func_L01_004451A8 */
+/* Quadratic ease-out: 1 - (1 - t)^2. */
 f32 func_L01_004451A8(f32 t) {
     t = 1.0f - t;
     return 1.0f - t * t;
@@ -140,6 +145,8 @@ f32 func_L01_004451A8(f32 t) {
 LINKER_REMNANT("asm/levels", func_L01_004451C8);
 
 /* localdecomp:start func_L01_004451D0 */
+/* Returns the value at `t` of a cubic through four control values, running from p1 at t 0 to p2
+   at t 1. */
 f32 func_L01_004451D0(f32 p0, f32 p1, f32 p2, f32 p3, f32 t) {
     f32 t2 = t * t;
     f32 a = (p3 - p2) - (p0 - p1);

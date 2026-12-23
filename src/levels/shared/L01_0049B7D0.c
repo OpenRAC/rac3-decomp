@@ -41,18 +41,20 @@ extern void func_L01_0049C1D8(void);
 extern void func_L01_0049C160(void *a0);
 extern void func_L01_00516090_0049B7D0(void *);
 
-void func_L01_0049B7D0(void *a) {
-    s32 w = D_001D52FC[0]->w1C4;
+/* Per-frame update of the unlockable-entries menu: updates the list (without up and down while
+   any entry is locked), the details and the buttons, and leaves when a close has been requested. */
+void func_L01_0049B7D0(void *screen) {
+    s32 pressed = D_001D52FC[0]->w1C4;
 
     if (D_L01_001D9400 != 0) {
-        w &= ~0x5000;
+        pressed &= ~0x5000;
     }
-    func_L01_004990A8(func_L01_00498610(0), w);
+    func_L01_004990A8(func_L01_00498610(0), pressed);
     func_L01_0049C1D8();
-    func_L01_0049C160(a);
+    func_L01_0049C160(screen);
     if (func_L01_0047DAB0() != 0) {
         func_L01_0047DAC8();
-        func_L01_00516090_0049B7D0(a);
+        func_L01_00516090_0049B7D0(screen);
         if (D_L01_001D672C[0] == 0) {
             func_L01_00517748(func_L01_0047EBE0());
         }
@@ -65,6 +67,8 @@ extern void func_L01_00517918(s32);
 extern void func_L01_0049C120_0049B878(void);
 extern void func_003A2750(s32);
 
+/* Stop callback of the unlockable-entries menu: releases GUI slots 16, 17 and 20 and the image
+   loader buffers and waits for the disc. */
 void func_L01_0049B878(void) {
     func_L01_00517918(16);
     func_L01_00517918(17);
@@ -77,6 +81,7 @@ void func_L01_0049B878(void) {
 /* localdecomp:start func_L01_0049B8B8 */
 extern void func_L01_0047E4B8_0049B8B8();
  
+/* Pre-draw callback of the unlockable-entries menu; the routine it calls is empty. */
 void func_L01_0049B8B8(void) {
     func_L01_0047E4B8_0049B8B8();
 }
@@ -85,6 +90,7 @@ void func_L01_0049B8B8(void) {
 /* localdecomp:start func_L01_0049B8D8 */
 extern void func_L01_0047E520_0049B8D8();
  
+/* Post-draw callback of the unlockable-entries menu: runs the pause menu's shared post-draw. */
 void func_L01_0049B8D8(void) {
     func_L01_0047E520_0049B8D8();
 }

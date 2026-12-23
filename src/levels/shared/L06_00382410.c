@@ -27,9 +27,9 @@ typedef struct {
     u8 pad28[0x68 - 0x28];
     void *x68;
     u8 pad6C[0x98 - 0x6C];
-    void *x98;
+    void *collision;
     u8 pad9C[0xAA - 0x9C];
-    s16 xAA;
+    s16 class_id;
     u8 padAC[0xC0 - 0xAC];
     vu0_v4 xC0;
     vu0_v4 xD0;
@@ -61,86 +61,89 @@ extern f32 func_0038CEA8(void *);
 extern f32 func_0038D0C8(f32);
 extern void func_00382760(void *, f32, f32, f32);
 
+/* Auto-aim target search: looks for the best enemy to aim at from the point from, within a
+   maximum distance and angle and with a clear line of sight. Returns the target or 0, and on
+   success writes its direction to *yaw and *pitch. */
 S_372D20m *func_L06_00382410(S_372D20m *self, vu0_v4 *from, f32 *yaw, f32 *pitch) {
     vu0_v4 pos;
-    vu0_v4 off;
+    vu0_v4 half_height;
     vu0_v4 to;
-    S_372D20m *list[0x80];
-    vu0_v4 mpos;
+    S_372D20m *skipped[0x80];
+    vu0_v4 moby_pos;
     vu0_v4 v240;
     vu0_v4 v250;
     vu0_v4 v260;
-    f32 best;
+    f32 best_distance;
     void *x68;
-    S_372D20m *found;
-    S_372D20m *m;
-    S_372D20m *o;
-    S_372D20r *r;
-    s32 n;
+    S_372D20m *target;
+    S_372D20m *moby;
+    S_372D20m *blocker;
+    S_372D20r *damage_record;
+    s32 skipped_count;
     s32 i;
     s32 j;
     s32 k;
-    s32 flag;
-    f32 ay;
-    f32 ap;
-    f32 dy;
+    s32 usable;
+    f32 target_yaw;
+    f32 target_pitch;
+    f32 yaw_diff;
     f32 dist;
     f32 d;
     f32 len;
-    f32 a;
+    f32 aim_error;
     f32 w;
     f32 c;
-    vu0_v4 *pp;
+    vu0_v4 *origin;
     u8 *h1;
     u8 *h2;
     u8 *h3;
     u8 *h4;
     u8 *h5;
 
-    pp = &pos;
+    origin = &pos;
     h1 = D_001A4BE0;
-    *pp = *from;
-    best = D_L06_001DD944;
+    *origin = *from;
+    best_distance = D_L06_001DD944;
     x68 = self->x68;
-    found = 0;
-    func_0038CE20(&off, &(*(S_372D20m **)(h1 + 0x25C0))->xE0, 0.5f);
-    vec_add_ba(&to, &(*(S_372D20m **)(h1 + 0x25C0))->pos, &off);
-    if (func_003D3CB0(&to, pp, 6, *(S_372D20m **)(h1 + 0x25C0), 0) != 0) {
-        *pp = D_L06_001E8460[0];
+    target = 0;
+    func_0038CE20(&half_height, &(*(S_372D20m **)(h1 + 0x25C0))->xE0, 0.5f);
+    vec_add_ba(&to, &(*(S_372D20m **)(h1 + 0x25C0))->pos, &half_height);
+    if (func_003D3CB0(&to, origin, 6, *(S_372D20m **)(h1 + 0x25C0), 0) != 0) {
+        *origin = D_L06_001E8460[0];
         return 0;
     }
-    n = 0;
-    for (i = 0; (m = D_L06_0021BCA0[i]) != 0; i++) {
+    skipped_count = 0;
+    for (i = 0; (moby = D_L06_0021BCA0[i]) != 0; i++) {
         vu0_v4 *hit = D_L06_001E8460;
 
-        if (m->x20 == 0xFE) {
+        if (moby->x20 == 0xFE) {
             continue;
         }
-        if (m->x20 == 0xFD) {
+        if (moby->x20 == 0xFD) {
             continue;
         }
-        if (m->xAA == 0x1BC3 || m->xAA == 0x189B || m->xAA == 0x1D3E || m->xAA == 0x1A90) {
+        if (moby->class_id == 0x1BC3 || moby->class_id == 0x189B || moby->class_id == 0x1D3E || moby->class_id == 0x1A90) {
             continue;
         }
-        mpos = m->pos;
-        r = func_00382348(m);
-        if (r == 0 || r->xE == 3) {
+        moby_pos = moby->pos;
+        damage_record = func_00382348(moby);
+        if (damage_record == 0 || damage_record->xE == 3) {
             continue;
         }
-        func_0038CE20(&v240, &m->xE0, r->x10);
-        vec_add_ab(&mpos, &mpos, &v240);
-        if (m == 0 || m->x24 == 0 || m->x24->x46 != 5) {
+        func_0038CE20(&v240, &moby->xE0, damage_record->x10);
+        vec_add_ab(&moby_pos, &moby_pos, &v240);
+        if (moby == 0 || moby->x24 == 0 || moby->x24->x46 != 5) {
             continue;
         }
-        flag = 0;
-        ay = func_0038D160(mpos.x - pp->x, mpos.y - pp->y);
-        ap = func_0038D160(func_0038CF38(pp, &mpos), mpos.z - pp->z);
-        dy = func_0038DBA0(*yaw, ay);
-        dist = func_0038CF00(pp, &mpos);
+        usable = 0;
+        target_yaw = func_0038D160(moby_pos.x - origin->x, moby_pos.y - origin->y);
+        target_pitch = func_0038D160(func_0038CF38(origin, &moby_pos), moby_pos.z - origin->z);
+        yaw_diff = func_0038DBA0(*yaw, target_yaw);
+        dist = func_0038CF00(origin, &moby_pos);
         if (D_L06_001D673C != 0 || (h2 = D_001A4BE0, *(s16 *)(h2 + 0x368) != 0) || D_L06_001D6740 != 0) {
             if (dist < 2.5f) {
                 h3 = D_001A4BE0;
-                vec_sub_ab(&v250, &m->pos, &(*(S_372D20m **)(h3 + 0x25C0))->pos);
+                vec_sub_ab(&v250, &moby->pos, &(*(S_372D20m **)(h3 + 0x25C0))->pos);
                 d = func_0038CE68(&v250, &(*(S_372D20m **)(h3 + 0x25C0))->xE0);
                 if (__builtin_fabsf(d) < 2.0f) {
                     func_0038CE20(&v260, &(*(S_372D20m **)(h3 + 0x25C0))->xE0, d);
@@ -149,7 +152,7 @@ S_372D20m *func_L06_00382410(S_372D20m *self, vu0_v4 *from, f32 *yaw, f32 *pitch
                     len = func_0038CEA8(&v250);
                     if (len != 0.0f) {
                         if (1.5707964f - func_0038D0C8(w / len) < 1.0471976f) {
-                            flag = 1;
+                            usable = 1;
                         }
                     }
                 }
@@ -157,21 +160,21 @@ S_372D20m *func_L06_00382410(S_372D20m *self, vu0_v4 *from, f32 *yaw, f32 *pitch
         } else {
             if (dist < 2.5f) {
                 if (func_0038DBA0((*(S_372D20m **)(h2 + 0x25C0))->xF8,
-                                  func_0038D160(m->pos.x - *(f32 *)(h2 + 0x80),
-                                                m->pos.y - *(f32 *)(h2 + 0x84))) < 1.0471976f) {
-                    if (__builtin_fabsf(pp->z - mpos.z) < 2.0f) {
-                        flag = 1;
+                                  func_0038D160(moby->pos.x - *(f32 *)(h2 + 0x80),
+                                                moby->pos.y - *(f32 *)(h2 + 0x84))) < 1.0471976f) {
+                    if (__builtin_fabsf(origin->z - moby_pos.z) < 2.0f) {
+                        usable = 1;
                     }
                 }
             }
         }
-        if (flag != 0 && (h4 = D_001A4BE0, func_003D3CB0(pp, &mpos, 6, *(S_372D20m **)(h4 + 0x25C0), 0) == 0)) {
-            *pitch = -ap;
-            found = m;
-            *yaw = ay;
+        if (usable != 0 && (h4 = D_001A4BE0, func_003D3CB0(origin, &moby_pos, 6, *(S_372D20m **)(h4 + 0x25C0), 0) == 0)) {
+            *pitch = -target_pitch;
+            target = moby;
+            *yaw = target_yaw;
             break;
         }
-        if (best < dist && m != ((S_372D20m **)x68)[4]) {
+        if (best_distance < dist && moby != ((S_372D20m **)x68)[4]) {
             continue;
         }
         if (D_L06_001DD944 < dist) {
@@ -179,63 +182,63 @@ S_372D20m *func_L06_00382410(S_372D20m *self, vu0_v4 *from, f32 *yaw, f32 *pitch
         }
         h5 = D_001A4BE0;
         func_00382760(&v240, dist, *yaw, *pitch + *(f32 *)(h5 + 0x344) * 0.5f);
-        vec_add_ab(&v240, &v240, pp);
-        a = func_0038D0C8(func_0038CF00(&v240, &mpos) / (dist + dist));
-        a = a + a;
-        if (D_L06_001DD940 * 0.017453292f < a) {
-            r = func_00382348(m);
-            if (r != 0) {
-                w = r->xA;
+        vec_add_ab(&v240, &v240, origin);
+        aim_error = func_0038D0C8(func_0038CF00(&v240, &moby_pos) / (dist + dist));
+        aim_error = aim_error + aim_error;
+        if (D_L06_001DD940 * 0.017453292f < aim_error) {
+            damage_record = func_00382348(moby);
+            if (damage_record != 0) {
+                w = damage_record->xA;
                 w *= 0.125f;
                 c = func_0038D0C8(w / dist);
                 if (w < dist) {
-                    a -= c;
-                    if (a < 0.0f) {
-                        a = 0.0f;
+                    aim_error -= c;
+                    if (aim_error < 0.0f) {
+                        aim_error = 0.0f;
                     }
                 }
             }
         }
-        if (!(a < D_L06_001DD940 * 0.017453292f)) {
+        if (!(aim_error < D_L06_001DD940 * 0.017453292f)) {
             continue;
         }
-        flag = 1;
-        v250 = *pp;
+        usable = 1;
+        v250 = *origin;
         j = 0;
-        while (func_003D3CB0(&v250, &mpos, 6, self, 0) != 0 && ++j < 7) {
-            o = D_L06_001E8458[0];
-            if (o != 0) {
-                if (o->xAA == 0x1BC3 || o->xAA == 0x189B || o->xAA == 0x1D3E) {
-                    list[n++] = o;
-                    o->x98 = 0;
-                    if (n >= 0x80) {
+        while (func_003D3CB0(&v250, &moby_pos, 6, self, 0) != 0 && ++j < 7) {
+            blocker = D_L06_001E8458[0];
+            if (blocker != 0) {
+                if (blocker->class_id == 0x1BC3 || blocker->class_id == 0x189B || blocker->class_id == 0x1D3E) {
+                    skipped[skipped_count++] = blocker;
+                    blocker->collision = 0;
+                    if (skipped_count >= 0x80) {
                         break;
                     }
                     v250 = *hit;
                     continue;
                 }
-                if (o == m) {
+                if (blocker == moby) {
                     break;
                 }
             }
-            flag = 0;
+            usable = 0;
             break;
         }
-        if (flag != 0) {
-            *pitch = -ap;
-            best = dist;
-            if (dy < 0.17453292f) {
-                *yaw = ay;
+        if (usable != 0) {
+            *pitch = -target_pitch;
+            best_distance = dist;
+            if (yaw_diff < 0.17453292f) {
+                *yaw = target_yaw;
             }
-            found = m;
-            if (m == ((S_372D20m **)x68)[4]) {
-                return found;
+            target = moby;
+            if (moby == ((S_372D20m **)x68)[4]) {
+                return target;
             }
         }
     }
-    for (k = 0; k < n; k++) {
-        list[k]->x98 = list[k]->x24->x10;
+    for (k = 0; k < skipped_count; k++) {
+        skipped[k]->collision = skipped[k]->x24->x10;
     }
-    return found;
+    return target;
 }
 /* localdecomp:end func_L06_00382410 */

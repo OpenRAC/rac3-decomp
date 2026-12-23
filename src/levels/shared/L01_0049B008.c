@@ -34,13 +34,15 @@ extern s32 D_L01_001DFB94;
 extern s32 D_L01_001D937C;
 extern void func_003A2750(s32 a0);
 extern void func_003BB468(s32 a0);
+/* Stop callback of the model viewer: releases GUI slots 16 and 17 and the image loader, waits
+   for the disc and returns the pooled buffer. */
 void func_L01_0049B008(void) {
-    u8 *p;
+    u8 *loader;
     ((s32 (*)(s32 a0))func_L01_00517918)(16);
     ((s32 (*)(s32 a0))func_L01_00517918)(17);
     D_L01_001DFB94 = 2;
-    p = ((u8 * (*)(s32 a0))func_003B42F8)(0);
-    (*(void (**)(u8 *))(*(u8 **)(p + 4) + 12))(p);
+    loader = ((u8 * (*)(s32 a0))func_003B42F8)(0);
+    (*(void (**)(u8 *))(*(u8 **)(loader + 4) + 12))(loader);
     func_003A2750(1);
     func_003BB468(D_L01_001D937C);
     func_003A2750(1);
@@ -50,6 +52,7 @@ void func_L01_0049B008(void) {
 /* localdecomp:start func_L01_0049B068 */
 extern void func_L01_0047E4B8_0049B068();
  
+/* Pre-draw callback of the model viewer; the routine it calls is empty. */
 void func_L01_0049B068(void) {
     func_L01_0047E4B8_0049B068();
 }

@@ -13,7 +13,8 @@ extern s32 func_00382498(s32, s32);
 /* localdecomp:start func_L07_003CDC48 */
 extern int func_00382498(int, int);
 extern void func_L07_003CD2E8(void *, int);
-void func_L07_003CDC48(void *arg0) {
-    func_L07_003CD2E8(arg0, func_00382498(0, 1) + 0x15);
+/* Starts one of states 21 or 22 at random, probably a taunt after a hit. */
+void func_L07_003CDC48(void *moby) {
+    func_L07_003CD2E8(moby, func_00382498(0, 1) + 0x15);
 }
 /* localdecomp:end func_L07_003CDC48 */

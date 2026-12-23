@@ -80,15 +80,17 @@ extern void func_L01_004227D8(void);
 extern void func_L01_0044CCC8(s32);
 extern void func_0039EF28(void);
 
+/* Resets engine state at level start: sound, graphics and memory systems, clears a set of
+   tables, gives the starting items and, outside level 0, loads the per-level setup. */
 void func_L01_00422548(void) {
-    s32 v;
-    s32 t;
+    s32 value;
+    s32 level;
     func_003A1330();
     func_003A9050();
     func_00397EA8();
-    v = D_001A1EDC[0];
-    D_001D4BB0 = v;
-    D_001D4BB4 = v;
+    value = D_001A1EDC[0];
+    D_001D4BB0 = value;
+    D_001D4BB4 = value;
     func_0038CB78(D_L01_001DFBC0, 0x87654321, 16);
     func_0038CB78(D_L01_001FDBD0, -1, 8192);
     func_0038CB78(D_L01_00200DF0, -1, 3840);
@@ -107,9 +109,9 @@ void func_L01_00422548(void) {
     func_003A9A40();
     func_L01_0043B5C8();
     func_L01_004227D8();
-    t = D_001D545C;
-    if (t != 0) {
-        func_L01_0044CCC8(t % 60);
+    level = D_001D545C;
+    if (level != 0) {
+        func_L01_0044CCC8(level % 60);
         func_0039EF28();
     }
     D_L01_001D76D8 = 0;
@@ -120,36 +122,38 @@ void func_L01_00422548(void) {
 extern u16 D_001D54D8[] __attribute__((section(".sdata")));
 extern s32 func_L01_00419CC0(s32 a0);
 
+/* Cleans the vendor's stock list: empties entries for unlisted items or item 0, then closes the
+   gaps. Returns 0 if something was removed and no filled entry was moved afterwards, else 1. */
 s32 func_L01_004226C8(void) {
-    s32 r = 1;
+    s32 result = 1;
     s32 i;
     s32 k;
     s32 id;
     s32 empty;
 
     for (i = 0; i < 32; i++) {
-        u16 v = D_001D54D8[i];
-        if (v != 0xFFFF) {
-            id = v & 0x3FFF;
+        u16 entry = D_001D54D8[i];
+        if (entry != 0xFFFF) {
+            id = entry & 0x3FFF;
             if (func_L01_00419CC0(id) == 0 || id == 0) {
                 D_001D54D8[i] = 0xFFFF;
-                r = 0;
+                result = 0;
             }
         }
     }
     for (i = 0, empty = 0xFFFF; i < 32; i++) {
         if (D_001D54D8[i] == empty) {
             for (k = i + 1; k < 32; k++) {
-                u16 w = D_001D54D8[k];
-                if (w != 0xFFFF) {
-                    r = 1;
+                u16 next_entry = D_001D54D8[k];
+                if (next_entry != 0xFFFF) {
+                    result = 1;
                 }
-                D_001D54D8[k - 1] = w;
+                D_001D54D8[k - 1] = next_entry;
             }
             D_001D54D8[31] = 0xFFFF;
         }
     }
-    return r;
+    return result;
 }
 /* localdecomp:end func_L01_004226C8 */
 
@@ -163,6 +167,8 @@ extern void func_0039EF28(void);
 extern s32 func_L01_004226C8(void);
 extern void func_L01_004228B0(s32 a0);
 
+/* Gives the items every save has (items 23, 6, 36 to 38 and 3, making 23 the equipped suit),
+   then cleans and restocks the vendor list for the current level. */
 void func_L01_004227D8(void) {
     if (D_00142CA0[23] == 0) {
         func_L01_00419188(23);
@@ -196,12 +202,13 @@ void func_L01_004227D8(void) {
 extern s32 func_L01_00419C18(s32 i, s32 a);
 extern void func_L01_00419248(s32 i);
 
-void func_L01_004228B0(s32 a0)
+/* Adds to the vendor's stock every item from 1 to 155 that is on offer on the given level. */
+void func_L01_004228B0(s32 level)
 {
     s32 i;
 
     for (i = 0; i < 156; i++) {
-        if (func_L01_00419C18(i, a0) && i != 0) {
+        if (func_L01_00419C18(i, level) && i != 0) {
             func_L01_00419248(i);
         }
     }

@@ -1,17 +1,19 @@
 #include "common.h"
 
 /* localdecomp:start func_L01_004CCE00 */
-void func_L01_004CCE00(u8 *a0, s32 a1, s32 a2) {
-    u32 *p = *(u32 **)(a0 + 12);
-    p[0] = (p[0] & 0xFFFFFF) | (a1 << 24);
-    (*(u32 **)(a0 + 12))[1] = ((*(u32 **)(a0 + 12))[1] & 0xFFFFFF) | (a2 << 24);
+/* Sets the alpha byte of the first two of a widget's four colors (the array at +0xC). */
+void func_L01_004CCE00(u8 *widget, s32 alpha_0, s32 alpha_1) {
+    u32 *colors = *(u32 **)(widget + 12);
+    colors[0] = (colors[0] & 0xFFFFFF) | (alpha_0 << 24);
+    (*(u32 **)(widget + 12))[1] = ((*(u32 **)(widget + 12))[1] & 0xFFFFFF) | (alpha_1 << 24);
 }
 /* localdecomp:end func_L01_004CCE00 */
 
 /* localdecomp:start func_L01_004CCE40 */
-void func_L01_004CCE40(u8 *a0, s32 a1, s32 a2) {
-    u32 *p = *(u32 **)(a0 + 12);
-    p[2] = (p[2] & 0xFFFFFF) | (a1 << 24);
-    (*(u32 **)(a0 + 12))[3] = ((*(u32 **)(a0 + 12))[3] & 0xFFFFFF) | (a2 << 24);
+/* Sets the alpha byte of the third and fourth of a widget's four colors (the array at +0xC). */
+void func_L01_004CCE40(u8 *widget, s32 alpha_2, s32 alpha_3) {
+    u32 *colors = *(u32 **)(widget + 12);
+    colors[2] = (colors[2] & 0xFFFFFF) | (alpha_2 << 24);
+    (*(u32 **)(widget + 12))[3] = ((*(u32 **)(widget + 12))[3] & 0xFFFFFF) | (alpha_3 << 24);
 }
 /* localdecomp:end func_L01_004CCE40 */

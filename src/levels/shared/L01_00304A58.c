@@ -9,11 +9,12 @@ typedef int s128 __attribute__((mode(TI)));
 
 
 /* localdecomp:start func_L01_00304A58 */
-s32 func_L01_00304A58(s32 x) {
+/* Returns x rounded up to a multiple of 16. */
+s32 func_L01_00304A58(s32 size) {
     s32 d = 16;
-    if (x % d) {
-        x = ((s32)((f32)x / (f32)d) + 1) << 4;
+    if (size % d) {
+        size = ((s32)((f32)size / (f32)d) + 1) << 4;
     }
-    return x;
+    return size;
 }
 /* localdecomp:end func_L01_00304A58 */

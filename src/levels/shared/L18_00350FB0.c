@@ -69,21 +69,23 @@ extern G_00350FB0 D_001A4BE0_00350FB0;
 extern s32 D_001D545C;
 __asm__(".extern D_001D545C, 16");
 
-void func_L18_00350FB0(Obj_00350FB0 *self) {
-    Quad_00350FB0 *p = &D_001A4BE0_00350FB0.q110;
-    Quad_00350FB0 *q;
+/* Keeps the hero riding the vehicle: places the hero on joint 8 with the vehicle's rotation and
+   velocity and updates the point the hero structure tracks just above the vehicle. */
+void func_L18_00350FB0(Obj_00350FB0 *vehicle) {
+    Quad_00350FB0 *hero_velocity = &D_001A4BE0_00350FB0.q110;
+    Quad_00350FB0 *hero_pos;
 
-    *p = *(Quad_00350FB0 *)(self->vars + 0x290);
-    func_003C2F58(self, 8, (u8 *)D_001A4BE0_00350FB0.x25C0 + 0x10);
-    q = &D_001A4BE0_00350FB0.q80;
-    *q = D_001A4BE0_00350FB0.x25C0->q10;
-    *(Quad_00350FB0 *)((u8 *)D_001A4BE0_00350FB0.x25C0 + 0xF0) = self->qF0;
+    *hero_velocity = *(Quad_00350FB0 *)(vehicle->vars + 0x290);
+    func_003C2F58(vehicle, 8, (u8 *)D_001A4BE0_00350FB0.x25C0 + 0x10);
+    hero_pos = &D_001A4BE0_00350FB0.q80;
+    *hero_pos = D_001A4BE0_00350FB0.x25C0->q10;
+    *(Quad_00350FB0 *)((u8 *)D_001A4BE0_00350FB0.x25C0 + 0xF0) = vehicle->qF0;
     D_001A4BE0_00350FB0.q90 = D_001A4BE0_00350FB0.x25C0->qF0;
     D_001A4BE0_00350FB0.b25E5 = 1;
-    D_001A4BE0_00350FB0.qD0.q = self->q10;
+    D_001A4BE0_00350FB0.qD0.q = vehicle->q10;
     D_001A4BE0_00350FB0.qD0.f[2] += 0.5f;
     if (D_001D545C == 0x1A) {
-        func_L01_00430118(q);
+        func_L01_00430118(hero_pos);
     }
 }
 /* localdecomp:end func_L18_00350FB0 */

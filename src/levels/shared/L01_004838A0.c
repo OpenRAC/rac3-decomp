@@ -73,6 +73,7 @@ struct VObj_487AC0 {
 extern void *func_L01_0047EBE0_004838A0(void);
 extern s32 func_L01_00517748(s32);
 
+/* Menu action: queues the exit screen, leaving the pause menu. */
 void func_L01_004838A0(void) {
     func_L01_00517748(func_L01_0047EBE0_004838A0());
 }
@@ -83,6 +84,7 @@ extern u8 D_00142732[];
 extern void *func_L01_0047EBE0(void);
 extern s32 func_L01_00517748(s32);
 
+/* Menu action: sets the byte at D_00142732 to 2 and leaves the pause menu. */
 void func_L01_004838C8(void) {
     D_00142732[0] = 2;
     func_L01_00517748(func_L01_0047EBE0());
@@ -94,6 +96,7 @@ extern u8 D_00142732[];
 extern void *func_L01_0047EBE0(void);
 extern s32 func_L01_00517748(s32);
 
+/* Menu action: sets the byte at D_00142732 to 3 and leaves the pause menu. */
 void func_L01_004838F8(void) {
     D_00142732[0] = 3;
     func_L01_00517748(func_L01_0047EBE0());

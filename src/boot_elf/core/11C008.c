@@ -366,16 +366,18 @@ extern void *D_0013D770[];
 extern long func_0011BDA0(void *, s32, s32, s32);
 
 /* localdecomp:start func_0011C008 */
-s32 func_0011C008(F_118E78 *a, Uio_118E78 *p) {
-    s32 r;
-    if (p->resid == 0) {
-        p->iovcnt = 0;
+/* Writes out the pieces gathered in uio to the stream and empties the list. Returns 0 at once
+   when there is nothing to write, otherwise the writer's result. */
+s32 func_0011C008(F_118E78 *fp, Uio_118E78 *uio) {
+    s32 result;
+    if (uio->resid == 0) {
+        uio->iovcnt = 0;
         return 0;
     }
-    r = func_00118E78(a, p);
-    p->resid = 0;
-    p->iovcnt = 0;
-    return r;
+    result = func_00118E78(fp, uio);
+    uio->resid = 0;
+    uio->iovcnt = 0;
+    return result;
 }
 /* localdecomp:end func_0011C008 */
 
@@ -409,36 +411,41 @@ typedef struct File_0011C050 {
     Reent_00118720 *_data;
 } File_0011C050;
 
-s32 func_0011C050(F_118838 *fp0, const char *fmt, va_list_11AF48 ap)
+/* Formats into an unbuffered stream through a temporary 1024-byte buffer: builds a buffered copy
+   of the stream on the stack, prints into it and flushes it. Returns the character count, or -1
+   if flushing fails, and copies the error flag back. */
+s32 func_0011C050(F_118838 *stream, const char *format, va_list_11AF48 args)
 {
-    File_0011C050 *fp = (File_0011C050 *)fp0;
-    s32 ret;
-    File_0011C050 fake;
+    File_0011C050 *fp = (File_0011C050 *)stream;
+    s32 result;
+    File_0011C050 buffered;
     u8 buf[1024];
 
-    fake._data = fp->_data;
-    fake._flags = fp->_flags & ~2;
-    fake._file = fp->_file;
-    fake._cookie = fp->_cookie;
-    fake._write = fp->_write;
-    fake._bf._base = fake._p = buf;
-    fake._bf._size = fake._w = sizeof(buf);
-    fake._lbfsize = 0;
-    ret = func_0011C108((F_118838 *)&fake, fmt, ap);
-    if (ret >= 0 && func_00118720((File_00118720 *)&fake)) {
-        ret = -1;
+    buffered._data = fp->_data;
+    buffered._flags = fp->_flags & ~2;
+    buffered._file = fp->_file;
+    buffered._cookie = fp->_cookie;
+    buffered._write = fp->_write;
+    buffered._bf._base = buffered._p = buf;
+    buffered._bf._size = buffered._w = sizeof(buf);
+    buffered._lbfsize = 0;
+    result = func_0011C108((F_118838 *)&buffered, format, args);
+    if (result >= 0 && func_00118720((File_00118720 *)&buffered)) {
+        result = -1;
     }
-    if (fake._flags & 0x40) {
+    if (buffered._flags & 0x40) {
         fp->_flags |= 0x40;
     }
-    return ret;
+    return result;
 }
 /* localdecomp:end func_0011C050 */
 
 /* localdecomp:start func_0011C108 */
 extern s32 func_0011C180(void *, F_118838 *, const char *, va_list_11AF48);
 
-s32 func_0011C108(F_118838 *fp, const char *fmt, va_list_11AF48 ap)
+/* Formatted print to a stream without floating-point conversions: makes sure the stream has its
+   library state set up, then runs the formatter. Returns the formatter's result. */
+s32 func_0011C108(F_118838 *fp, const char *format, va_list_11AF48 args)
 {
     do {
         if (fp->data == 0) {
@@ -448,7 +455,7 @@ s32 func_0011C108(F_118838 *fp, const char *fmt, va_list_11AF48 ap)
             func_001188C0(fp->data);
         }
     } while (0);
-    return func_0011C180(fp->data, fp, fmt, ap);
+    return func_0011C180(fp->data, fp, format, args);
 }
 /* localdecomp:end func_0011C108 */
 
@@ -464,11 +471,15 @@ extern char D_001503E8[];
 extern s32 func_0011C050();
 extern s32 func_0011B868();
 
-s32 func_0011C180(void *unused, F_118838 *fp, const char *fmt0, va_list_11AF48 ap)
+/* The printf formatter without floating-point support. Parses format, converts each argument and
+   writes literal runs, padding, sign or prefix and digits to the stream in gathered pieces.
+   Returns the number of characters written, or -1 on a stream error; the first argument is not
+   used. */
+s32 func_0011C180(void *unused, F_118838 *fp, const char *format, va_list_11AF48 args)
 {
     extern u64 func_00128580();
     extern u64 func_00127FB0();
-    char *fmt;
+    char *cursor;
     s32 ch;
     s32 n;
     s32 m;
@@ -479,7 +490,7 @@ s32 func_0011C180(void *unused, F_118838 *fp, const char *fmt0, va_list_11AF48 a
     s32 width;
     s32 prec;
     char sign;
-    s32 wc;
+    s32 wide_char;
     s32 state;
     u64 uquad;
     enum { OCT, DEC, HEX } base;
@@ -490,7 +501,7 @@ s32 func_0011C180(void *unused, F_118838 *fp, const char *fmt0, va_list_11AF48 a
     Uio_118E78 uio;
     Iov_118E78 iov[8];
     char buf[40];
-    char ox[2];
+    char prefix[2];
 
     state = 0;
     if (!(fp->flags & 8) || fp->base == 0) {
@@ -499,23 +510,23 @@ s32 func_0011C180(void *unused, F_118838 *fp, const char *fmt0, va_list_11AF48 a
         }
     }
     if ((fp->flags & 0x1A) == 0xA && fp->file >= 0) {
-        return func_0011C050(fp, fmt0, ap);
+        return func_0011C050(fp, format, args);
     }
-    fmt = (char *)fmt0;
+    cursor = (char *)format;
     uio.iov = iovp = iov;
     uio.resid = 0;
     uio.iovcnt = 0;
     ret = 0;
     for (;;) {
-        cp = fmt;
-        while ((n = func_00119F08(D_0013D770[0], &wc, fmt, D_0013D774[0], &state)) > 0) {
-            fmt += n;
-            if (wc == '%') {
-                fmt--;
+        cp = cursor;
+        while ((n = func_00119F08(D_0013D770[0], &wide_char, cursor, D_0013D774[0], &state)) > 0) {
+            cursor += n;
+            if (wide_char == '%') {
+                cursor--;
                 break;
             }
         }
-        if ((m = fmt - cp) != 0) {
+        if ((m = cursor - cp) != 0) {
             {
                 iovp->base = (u8 *)(cp);
                 iovp->len = (m);
@@ -533,14 +544,14 @@ s32 func_0011C180(void *unused, F_118838 *fp, const char *fmt0, va_list_11AF48 a
         if (n <= 0) {
             goto done;
         }
-        fmt++;
+        cursor++;
         flags = 0;
         dprec = 0;
         width = 0;
         prec = -1;
         sign = '\0';
 rflag:
-        ch = *fmt++;
+        ch = *cursor++;
 reswitch:
         switch (ch) {
         case ' ':
@@ -552,7 +563,7 @@ reswitch:
             flags |= 1;
             goto rflag;
         case '*':
-            width = __builtin_va_arg(ap, s32);
+            width = __builtin_va_arg(args, s32);
             if (width >= 0) {
                 goto rflag;
             }
@@ -564,15 +575,15 @@ reswitch:
             sign = '+';
             goto rflag;
         case '.':
-            if ((ch = *fmt++) == '*') {
-                n = __builtin_va_arg(ap, s32);
+            if ((ch = *cursor++) == '*') {
+                n = __builtin_va_arg(args, s32);
                 prec = n < 0 ? -1 : n;
                 goto rflag;
             }
             n = 0;
             while ((u32)(ch - '0') <= 9) {
                 n = 10 * n + (ch - '0');
-                ch = *fmt++;
+                ch = *cursor++;
             }
             prec = n < 0 ? -1 : n;
             goto reswitch;
@@ -591,7 +602,7 @@ reswitch:
             n = 0;
             do {
                 n = 10 * n + (ch - '0');
-                ch = *fmt++;
+                ch = *cursor++;
             } while ((u32)(ch - '0') <= 9);
             width = n;
             goto reswitch;
@@ -599,8 +610,8 @@ reswitch:
             flags |= 0x40;
             goto rflag;
         case 'l':
-            if (*fmt == 'l') {
-                fmt++;
+            if (*cursor == 'l') {
+                cursor++;
                 flags |= 0x20;
             } else {
                 flags |= 0x10;
@@ -611,7 +622,7 @@ reswitch:
             goto rflag;
         case 'c':
             cp = buf;
-            *cp = __builtin_va_arg(ap, s32);
+            *cp = __builtin_va_arg(args, s32);
             size = 1;
             sign = '\0';
             break;
@@ -620,11 +631,11 @@ reswitch:
         case 'd':
         case 'i':
             if (flags & 0x10) {
-                uquad = __builtin_va_arg(ap, long);
+                uquad = __builtin_va_arg(args, long);
             } else if (flags & 0x40) {
-                uquad = (short)__builtin_va_arg(ap, s32);
+                uquad = (short)__builtin_va_arg(args, s32);
             } else {
-                uquad = __builtin_va_arg(ap, s32);
+                uquad = __builtin_va_arg(args, s32);
             }
             if ((long)uquad < 0) {
                 uquad = -uquad;
@@ -634,34 +645,34 @@ reswitch:
             goto number;
         case 'n':
             if (flags & 0x10) {
-                *__builtin_va_arg(ap, long *) = ret;
+                *__builtin_va_arg(args, long *) = ret;
             } else if (flags & 0x40) {
-                *__builtin_va_arg(ap, short *) = ret;
+                *__builtin_va_arg(args, short *) = ret;
             } else {
-                *__builtin_va_arg(ap, s32 *) = ret;
+                *__builtin_va_arg(args, s32 *) = ret;
             }
             continue;
         case 'O':
             flags |= 0x10;
         case 'o':
             if (flags & 0x10) {
-                uquad = __builtin_va_arg(ap, u64);
+                uquad = __builtin_va_arg(args, u64);
             } else if (flags & 0x40) {
-                uquad = (u16)__builtin_va_arg(ap, s32);
+                uquad = (u16)__builtin_va_arg(args, s32);
             } else {
-                uquad = __builtin_va_arg(ap, u32);
+                uquad = __builtin_va_arg(args, u32);
             }
             base = OCT;
             goto nosign;
         case 'p':
-            uquad = (u64)(long)__builtin_va_arg(ap, void *);
+            uquad = (u64)(long)__builtin_va_arg(args, void *);
             base = HEX;
             xdigs = D_001503B0;
             flags |= 2;
             ch = 'x';
             goto nosign;
         case 's':
-            if ((cp = __builtin_va_arg(ap, char *)) == 0) {
+            if ((cp = __builtin_va_arg(args, char *)) == 0) {
                 cp = D_001503C8;
             }
             if (prec >= 0) {
@@ -683,11 +694,11 @@ reswitch:
             flags |= 0x10;
         case 'u':
             if (flags & 0x10) {
-                uquad = __builtin_va_arg(ap, u64);
+                uquad = __builtin_va_arg(args, u64);
             } else if (flags & 0x40) {
-                uquad = (u16)__builtin_va_arg(ap, s32);
+                uquad = (u16)__builtin_va_arg(args, s32);
             } else {
-                uquad = __builtin_va_arg(ap, u32);
+                uquad = __builtin_va_arg(args, u32);
             }
             base = DEC;
             goto nosign;
@@ -698,11 +709,11 @@ reswitch:
             xdigs = D_001503B0;
 hex:
             if (flags & 0x10) {
-                uquad = __builtin_va_arg(ap, u64);
+                uquad = __builtin_va_arg(args, u64);
             } else if (flags & 0x40) {
-                uquad = (u16)__builtin_va_arg(ap, s32);
+                uquad = (u16)__builtin_va_arg(args, s32);
             } else {
-                uquad = __builtin_va_arg(ap, u32);
+                uquad = __builtin_va_arg(args, u32);
             }
             base = HEX;
             if (flags & 1 && uquad != 0) {
@@ -809,10 +820,10 @@ skipsize:
                 }
             }
         } else if (flags & 2) {
-            ox[0] = '0';
-            ox[1] = ch;
+            prefix[0] = '0';
+            prefix[1] = ch;
             {
-                iovp->base = (u8 *)(ox);
+                iovp->base = (u8 *)(prefix);
                 iovp->len = (2);
                 uio.resid += (2);
                 iovp++;

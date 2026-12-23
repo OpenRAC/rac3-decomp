@@ -404,19 +404,21 @@ typedef struct {
     void *data;
 } F_11E800;
 
-s32 func_0011E800(u8 *str, s32 fmt, s32 ap)
+/* Formats into a caller's string with no length limit, using a temporary string stream, and
+   appends the terminating zero. Returns the formatter's result. */
+s32 func_0011E800(u8 *dest, s32 format, s32 args)
 {
     extern s32 func_0011CE78();
-    F_11E800 f;
-    s32 r;
+    F_11E800 stream;
+    s32 result;
 
-    f.flags = 0x208;
-    f.base = f.p = str;
-    f.size = f.w = 0x7FFFFFFF;
-    f.data = D_0013D770[0];
-    r = func_0011CE78(&f, fmt, ap);
-    *f.p = 0;
-    return r;
+    stream.flags = 0x208;
+    stream.base = stream.p = dest;
+    stream.size = stream.w = 0x7FFFFFFF;
+    stream.data = D_0013D770[0];
+    result = func_0011CE78(&stream, format, args);
+    *stream.p = 0;
+    return result;
 }
 /* localdecomp:end func_0011E800 */
 

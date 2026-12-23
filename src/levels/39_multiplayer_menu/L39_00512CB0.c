@@ -11,47 +11,48 @@ extern s32 func_L39_00510EF0(Big_00512CB0 *, Big_00512CB0 *);
 extern s32 func_L39_00514CF8(s32, Big_00512CB0 *);
 extern void func_L39_005128F8(Big_00512CB0 *);
 
-/* bigint_to_montgomery: Converts a number into Montgomery form: it shifts a left by the word count of the modulus and reduces it, so that out = a * R mod b. A value not below the modulus gives 0x108.
- * Parameters: a the value, b the modulus, out the result. */
-s32 func_L39_00512CB0(Big_00512CB0 *a, Big_00512CB0 *b, Big_00512CB0 *out) {
-    Big_00512CB0 tmp;
-    Big_00512CB0 *t;
-    s32 n = b->count;
+/* Converts a number into Montgomery form, value * R mod modulus: it shifts a copy left by the
+   word count of the modulus and reduces it. A value not below the modulus gives 0x108.
+   Parameters: value the number, modulus the modulus, result receives the converted number. */
+s32 func_L39_00512CB0(Big_00512CB0 *value, Big_00512CB0 *modulus, Big_00512CB0 *result) {
+    Big_00512CB0 shifted_buf;
+    Big_00512CB0 *shifted;
+    s32 modulus_words = modulus->count;
     s32 i;
-    s32 ret;
-    s32 m;
+    s32 err;
+    s32 capacity;
 
-    if (n < a->count) {
+    if (modulus_words < value->count) {
         return 0x108;
     }
-    if (n == a->count) {
-        for (i = n - 1; i >= 0; i--) {
-            if (b->words[i] != a->words[i]) {
+    if (modulus_words == value->count) {
+        for (i = modulus_words - 1; i >= 0; i--) {
+            if (modulus->words[i] != value->words[i]) {
                 break;
             }
         }
         if (i < 0) {
             return 0x108;
         }
-        if (b->words[i] < a->words[i]) {
+        if (modulus->words[i] < value->words[i]) {
             return 0x108;
         }
     }
-    do { m = n * 2; } while (0);
-    t = &tmp;
-    m += 1;
-    func_L39_005128E8((s32 *)t);
-    ret = func_L39_00512A40(m, t);
-    if (ret == 0) {
-        ret = func_L39_00510EF0(a, t);
-        if (ret == 0) {
-            ret = func_L39_00514CF8(n, t);
-            if (ret == 0) {
-                ret = func_L39_00513808(t, b, out);
+    do { capacity = modulus_words * 2; } while (0);
+    shifted = &shifted_buf;
+    capacity += 1;
+    func_L39_005128E8((s32 *)shifted);
+    err = func_L39_00512A40(capacity, shifted);
+    if (err == 0) {
+        err = func_L39_00510EF0(value, shifted);
+        if (err == 0) {
+            err = func_L39_00514CF8(modulus_words, shifted);
+            if (err == 0) {
+                err = func_L39_00513808(shifted, modulus, result);
             }
         }
     }
-    func_L39_005128F8(t);
-    return ret;
+    func_L39_005128F8(shifted);
+    return err;
 }
 /* localdecomp:end func_L39_00512CB0 */

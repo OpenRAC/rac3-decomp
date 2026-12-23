@@ -400,16 +400,16 @@ LINKER_REMNANT("asm/levels", func_L39_00684858);
  */
 typedef struct {
     u8 pad0[0x60];
-    void *vt;
+    void *vtable;
     u8 pad64[0x130 - 0x64];
-    s32 s130, s134, s138, s13C, s140;
+    s32 label_id, label_shadow_id, before_id, cursor_id, after_id;
     u8 pad144[4];
     u8 f148;
     u8 pad149[0x164 - 0x149];
-    u8 f164;
+    u8 editing;
     u8 pad165[0x230 - 0x165];
-    s32 f230, f234, f238, f23C, f240, f244;
-    u8 f248;
+    s32 len, cursor, blink, offset_set, font_mode, f244;
+    u8 shrink_to_fit;
 } S_00684860;
 extern S_00683550 *func_L39_0067EE40(void *, void *);
 extern u8 D_L39_0047C028[];
@@ -424,22 +424,22 @@ void *func_L39_00684860(void *self, void *item_raw) {
     u8 *widget = self;
     u8 *item = item_raw;
     u8 *chars;
-    u8 *p;
+    u8 *next_char;
     s32 max_len;
 
     func_L39_0067EE40(self, item_raw);
-    fields->vt = D_L39_0047C028;
-    fields->f164 = 0;
-    fields->f230 = 0;
-    fields->f234 = 0;
-    fields->f238 = 0;
-    fields->s130 = -1;
-    fields->s134 = -1;
-    fields->s138 = -1;
-    fields->s13C = -1;
-    fields->s140 = -1;
-    fields->f23C = 0;
-    fields->f240 = 0;
+    fields->vtable = D_L39_0047C028;
+    fields->editing = 0;
+    fields->len = 0;
+    fields->cursor = 0;
+    fields->blink = 0;
+    fields->label_id = -1;
+    fields->label_shadow_id = -1;
+    fields->before_id = -1;
+    fields->cursor_id = -1;
+    fields->after_id = -1;
+    fields->offset_set = 0;
+    fields->font_mode = 0;
     if (item + 0x48 == 0) {
         *(u8 *)(widget + 0x64) = 0;
     } else {
@@ -455,39 +455,39 @@ void *func_L39_00684860(void *self, void *item_raw) {
     }
     chars = D_001DC0A4_sda;
     if (chars != 0 && *chars != 0) {
-        p = chars;
+        next_char = chars;
         do {
-            (*(void (**)(u8 *, s32))(*(u8 **)(widget + 0x60) + 0xC8))(widget, *p);
-            p++;
-        } while (chars != 0 && *p != 0);
+            (*(void (**)(u8 *, s32))(*(u8 **)(widget + 0x60) + 0xC8))(widget, *next_char);
+            next_char++;
+        } while (chars != 0 && *next_char != 0);
     }
     chars = D_001DC0C4_sda;
     if (chars != 0 && *chars != 0) {
-        p = chars;
+        next_char = chars;
         do {
-            (*(void (**)(u8 *, s32))(*(u8 **)(widget + 0x60) + 0xC8))(widget, *p);
-            p++;
-        } while (chars != 0 && *p != 0);
+            (*(void (**)(u8 *, s32))(*(u8 **)(widget + 0x60) + 0xC8))(widget, *next_char);
+            next_char++;
+        } while (chars != 0 && *next_char != 0);
     }
     chars = D_001DC0D4_sda;
     if (chars != 0 && *chars != 0) {
-        p = chars;
+        next_char = chars;
         do {
-            (*(void (**)(u8 *, s32))(*(u8 **)(widget + 0x60) + 0xC8))(widget, *p);
-            p++;
-        } while (chars != 0 && *p != 0);
+            (*(void (**)(u8 *, s32))(*(u8 **)(widget + 0x60) + 0xC8))(widget, *next_char);
+            next_char++;
+        } while (chars != 0 && *next_char != 0);
     }
     chars = D_001DC0EC_sda;
     if (chars != 0 && *chars != 0) {
-        p = chars;
+        next_char = chars;
         do {
-            (*(void (**)(u8 *, s32))(*(u8 **)(widget + 0x60) + 0xC8))(widget, *p);
-            p++;
-        } while (chars != 0 && *p != 0);
+            (*(void (**)(u8 *, s32))(*(u8 **)(widget + 0x60) + 0xC8))(widget, *next_char);
+            next_char++;
+        } while (chars != 0 && *next_char != 0);
     }
     fields->f148 |= 1;
     fields->f244 = 0;
-    fields->f248 = 0;
+    fields->shrink_to_fit = 0;
     *(u8 *)(widget + 0x4A5) = *(u8 *)(item + 0x116);
     return widget;
 }
@@ -548,8 +548,8 @@ s32 func_L39_00684A90(void *self, f32 width, f32 height) {
  * name string at +0x64 edited in place with the pad, five text elements at +0x130 to +0x140):
  * stores a flag byte (+0x248). Always returns 1.
  */
-s32 func_L39_00684B58(void *self, s8 flag) {
-    *(s8 *)((u8 *)self + 0x248) = flag;
+s32 func_L39_00684B58(void *self, s8 shrink_to_fit) {
+    *(s8 *)((u8 *)self + 0x248) = shrink_to_fit;
     return 1;
 }
 /* localdecomp:end func_L39_00684B58 */
@@ -651,10 +651,10 @@ s32 func_L39_00684C60(void *self, s32 style, s32 arg2) {
 typedef struct {
     u8 pad0[0x64];
     u8 name[0xC8];
-    s32 max;
+    s32 max_len;
     u8 pad12C[0x144 - 0x130];
-    u8 bits[0x20];
-    u8 active;
+    u8 allowed_chars[0x20];
+    u8 editing;
     u8 text[0xCB];
     s32 len;
     s32 cursor;
@@ -687,14 +687,14 @@ s32 func_L39_00684D28(S_00684D28 *self, s32 event) {
     if (event == 7) {
         func_L39_00688340(4, 0, 0);
         func_001206F4(saved_name, self->name);
-        func_L39_00687450(D_L39_00247914, D_L39_00247848, self->name, 0, self->max, self->f4A4, self->f4A5);
+        func_L39_00687450(D_L39_00247914, D_L39_00247848, self->name, 0, self->max_len, self->f4A4, self->f4A5);
         used = 1;
     } else if (event == 5) {
-        if (self->active == 1) {
-            self->active = 0;
+        if (self->editing == 1) {
+            self->editing = 0;
             used = 1;
         }
-    } else if (self->active != 0) {
+    } else if (self->editing != 0) {
         if (event == 11) {
             if (self->cursor > 0) {
                 self->cursor = self->cursor - 1;
@@ -702,19 +702,19 @@ s32 func_L39_00684D28(S_00684D28 *self, s32 event) {
         } else if (event == 14) {
             if (self->cursor < self->len - 1) {
                 self->cursor = self->cursor + 1;
-            } else if (self->cursor < self->max - 1) {
+            } else if (self->cursor < self->max_len - 1) {
                 self->len = self->len + 1;
                 self->cursor = self->cursor + 1;
                 self->text[self->cursor] = ' ';
             }
         }
         if (event == 4) {
-            if (self->cursor < self->max - 1) {
-                if (self->cursor < self->max - 2) {
-                    for (j = self->max - 1; self->cursor < j; j--) {
+            if (self->cursor < self->max_len - 1) {
+                if (self->cursor < self->max_len - 2) {
+                    for (j = self->max_len - 1; self->cursor < j; j--) {
                         self->text[j] = self->text[j - 1];
                     }
-                    if (self->len < self->max) {
+                    if (self->len < self->max_len) {
                         self->len = self->len + 1;
                     }
                 }
@@ -736,11 +736,11 @@ s32 func_L39_00684D28(S_00684D28 *self, s32 event) {
             }
             if (delete_at < self->len - 1) {
                 if (delete_at > 0) {
-                    func_0011D380((u8 *)(delete_at + (s32)self + 0x164), (u8 *)(delete_at + (s32)self + 0x165), self->max - delete_at);
+                    func_0011D380((u8 *)(delete_at + (s32)self + 0x164), (u8 *)(delete_at + (s32)self + 0x165), self->max_len - delete_at);
                     self->cursor = self->cursor - 1;
                     self->len = self->len - 1;
                 } else {
-                    func_0011D380(&self->text[0], &self->text[1], self->max - 1);
+                    func_0011D380(&self->text[0], &self->text[1], self->max_len - 1);
                     self->len = self->len - 1;
                 }
             } else {
@@ -759,7 +759,7 @@ s32 func_L39_00684D28(S_00684D28 *self, s32 event) {
                     } else {
                         ch = 0;
                     }
-                    if ((self->bits[ch >> 3] >> (ch & 7)) & 1) {
+                    if ((self->allowed_chars[ch >> 3] >> (ch & 7)) & 1) {
                         break;
                     }
                 } while (ch != first_up);
@@ -773,7 +773,7 @@ s32 func_L39_00684D28(S_00684D28 *self, s32 event) {
                     } else {
                         ch = 0xFF;
                     }
-                    if ((self->bits[ch >> 3] >> (ch & 7)) & 1) {
+                    if ((self->allowed_chars[ch >> 3] >> (ch & 7)) & 1) {
                         break;
                     }
                 } while (ch != first_down);

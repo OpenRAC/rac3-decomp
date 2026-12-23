@@ -29,39 +29,41 @@ extern s32 func_00382498(s32, s32);
 extern s32 func_00382468(s32);
 extern u8 *func_L01_00475C60(void *, void *, s32, s32, s32, s32, f32, f32, f32, s32);
 
-void func_L35_003A29A8(u8 *pos, u8 *vel, s32 count, s32 a3, f32 speed, f32 scale) {
-    V_003A29A8 a;
-    V_003A29A8 b;
-    u8 *p;
+/* Sprays count yellow spark sprites from around a point, thrown roughly along the given
+   direction with random spread. */
+void func_L35_003A29A8(u8 *position, u8 *direction, s32 count, s32 lifetime, f32 speed, f32 scale) {
+    V_003A29A8 start;
+    V_003A29A8 velocity;
+    u8 *particle;
     s32 i;
-    s32 c;
-    s32 idx;
-    s32 r;
-    f32 s;
+    s32 color;
+    s32 texture_set;
+    s32 texture;
+    f32 size;
 
     for (i = 0; i < count; i++) {
-        s = scale;
-        idx = 0x75;
-        b = *(V_003A29A8 *)vel;
-        b.x *= func_003824E0(speed * 0.3f, speed) * 0.016666668f;
-        b.y = func_003824E0(-D_L35_001DE9D0, D_L35_001DE9D0) * 0.016666668f;
-        b.z = func_003824E0(0.0f, D_L35_001DE9D4) * 0.016666668f;
-        func_00382580(&a, 0.0f, D_L35_001DE9DC);
-        vec_add_ab(&a, &a, pos);
-        c = func_00382468(3) ? 0xFFF2B3 : 0xFFE361;
+        size = scale;
+        texture_set = 0x75;
+        velocity = *(V_003A29A8 *)direction;
+        velocity.x *= func_003824E0(speed * 0.3f, speed) * 0.016666668f;
+        velocity.y = func_003824E0(-D_L35_001DE9D0, D_L35_001DE9D0) * 0.016666668f;
+        velocity.z = func_003824E0(0.0f, D_L35_001DE9D4) * 0.016666668f;
+        func_00382580(&start, 0.0f, D_L35_001DE9DC);
+        vec_add_ab(&start, &start, position);
+        color = func_00382468(3) ? 0xFFF2B3 : 0xFFE361;
         if (func_00382468(2)) {
-            r = func_00382498(2, 3);
-            s *= func_003824E0(0.5f, 0.7f);
+            texture = func_00382498(2, 3);
+            size *= func_003824E0(0.5f, 0.7f);
         } else {
-            r = func_00382498(1, 3);
-            idx = 0x7F;
-            s *= func_003824E0(0.25f, 0.35f);
+            texture = func_00382498(1, 3);
+            texture_set = 0x7F;
+            size *= func_003824E0(0.25f, 0.35f);
         }
-        p = func_L01_00475C60(&a, &b, a3, func_00382498(-8, 8), c | 0x7F000000, c & 0xFFFFFF,
-                              s * 210000.0f, 42000.0f, func_003824E0(D_L35_001DE9D8 * 0.5f, D_L35_001DE9D8), 0);
-        if (p != 0) {
-            p[2] = D_L35_0021F258[idx][r];
-            p[3] = func_00382468(2) ? 0x44 : 0x48;
+        particle = func_L01_00475C60(&start, &velocity, lifetime, func_00382498(-8, 8), color | 0x7F000000, color & 0xFFFFFF,
+                              size * 210000.0f, 42000.0f, func_003824E0(D_L35_001DE9D8 * 0.5f, D_L35_001DE9D8), 0);
+        if (particle != 0) {
+            particle[2] = D_L35_0021F258[texture_set][texture];
+            particle[3] = func_00382468(2) ? 0x44 : 0x48;
         }
     }
 }

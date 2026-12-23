@@ -66,121 +66,125 @@ typedef struct {
     u128_t unk30;
 } V_003E6D40;
 
-/* a random offset vector: length random in [0, size), random yaw and pitch (func_00382760) */
-static __inline__ void dir_003E6D40(vu0_v4 *p, V_003E6D40 *v) {
-    f32 r1 = func_00382538();
-    f32 r2 = func_00382538();
-    func_00382760(p, func_003824E0(0.0f, v->unk18 * v->unk0 * D_L16_001DF5E4), r1, r2);
+/* A random offset from the ball's center: random yaw and pitch, with a length up to a fraction
+   of its size. */
+static __inline__ void dir_003E6D40(vu0_v4 *out, V_003E6D40 *pvars) {
+    f32 yaw = func_00382538();
+    f32 pitch = func_00382538();
+    func_00382760(out, func_003824E0(0.0f, pvars->unk18 * pvars->unk0 * D_L16_001DF5E4), yaw, pitch);
 }
 
-void func_L16_003E6D40(u8 *m) {
-    V_003E6D40 *v;
-    u8 *p;
-    u8 *h;
-    vu0_v4 old;
+/* Update of the boss's energy ball: held (state 0), flying until it strikes something or reaches
+   the floor height (state 1, with trailing particles and a shrinking size), then an expanding
+   shockwave that damages the hero once and fades out (state 2). */
+void func_L16_003E6D40(u8 *ball) {
+    V_003E6D40 *pvars;
+    u8 *ball_pos;
+    u8 *hero;
+    vu0_v4 old_pos;
     vu0_v4 pos;
     vu0_v4 a;
     vu0_v4 b;
     vu0_v4 *pp;
     f32 r1;
     f32 r2;
-    f32 lim;
-    f32 d;
-    f32 t;
+    f32 floor_z;
+    f32 dist;
+    f32 max_radius;
     s32 i;
-    s32 n;
+    s32 hit_count;
     s32 j;
-    f32 f;
+    f32 fade;
 
-    p = m + 0x10;
-    old = *(vu0_v4 *)(m + 0x10);
-    v = *(V_003E6D40 **)(m + 0x68);
-    switch (m[0x20]) {
+    ball_pos = ball + 0x10;
+    old_pos = *(vu0_v4 *)(ball + 0x10);
+    pvars = *(V_003E6D40 **)(ball + 0x68);
+    switch (ball[0x20]) {
     case 0:
-        vec_add_ba(m + 0x10, m + 0x10, &v->unk20);
+        vec_add_ba(ball + 0x10, ball + 0x10, &pvars->unk20);
         break;
     case 1:
-        vec_add_ab(m + 0x10, m + 0x10, &v->unk20);
-        if (func_L01_003FB640(p, 0, m, v->unk18) != 0 && D_L16_001E98D8 == D_001A71A0[0]) {
-            *(f32 *)(m + 0x18) = *(f32 *)(v->unk10 + 0x18) + 1.618f + D_L16_001DF4E4;
-            func_L01_004450F0(m, 2, -1);
+        vec_add_ab(ball + 0x10, ball + 0x10, &pvars->unk20);
+        if (func_L01_003FB640(ball_pos, 0, ball, pvars->unk18) != 0 && D_L16_001E98D8 == D_001A71A0[0]) {
+            *(f32 *)(ball + 0x18) = *(f32 *)(pvars->unk10 + 0x18) + 1.618f + D_L16_001DF4E4;
+            func_L01_004450F0(ball, 2, -1);
         }
-        lim = *(f32 *)(v->unk10 + 0x18) + 1.618f + D_L16_001DF4E4;
-        if (*(f32 *)(m + 0x18) <= lim) {
-            *(f32 *)(m + 0x18) = lim;
-            func_L01_004450F0(m, 2, -1);
+        floor_z = *(f32 *)(pvars->unk10 + 0x18) + 1.618f + D_L16_001DF4E4;
+        if (*(f32 *)(ball + 0x18) <= floor_z) {
+            *(f32 *)(ball + 0x18) = floor_z;
+            func_L01_004450F0(ball, 2, -1);
         }
         for (i = 0; i < D_L16_001DF5E0; i++) {
-            dir_003E6D40(&pos, v);
-            vec_add_ba(&pos, m + 0x10, &pos);
+            dir_003E6D40(&pos, pvars);
+            vec_add_ba(&pos, ball + 0x10, &pos);
             pp = &pos;
             qzero(&a);
             a.w = D_L16_001DF5E8;
-            vec_add_ab(&a, &a, &v->unk30);
+            vec_add_ab(&a, &a, &pvars->unk30);
             qzero(&b);
-            vec_add_ab(&b, &b, &v->unk30);
+            vec_add_ab(&b, &b, &pvars->unk30);
             func_L01_00463378(pp, &a, &b, D_L16_001DF5F0, D_L16_001DF5F0, 1, 0x19,
                               (func_00382498(10, 20) * 5 + 2) / 6, D_L16_001DF5EC);
         }
-        if (D_L16_001DFC40 >= v->unk8) {
-            func_003C4138((f32 *)v, 0.0f, 0.0099667767f);
+        if (D_L16_001DFC40 >= pvars->unk8) {
+            func_003C4138((f32 *)pvars, 0.0f, 0.0099667767f);
         }
-        if (v->unk0 <= 0.0f) {
-            func_003C2880(m);
+        if (pvars->unk0 <= 0.0f) {
+            func_003C2880(ball);
             return;
         }
         break;
     case 2:
-        if (func_L01_004561B8(m) != 0) {
-            qzero(&v->unk20);
-            v->unk0 = v->unk18;
-            *(f32 *)(m + 0x18) = *(f32 *)(v->unk10 + 0x18) + 1.618f + D_L16_001DF4E4;
-            m[0x23] = 0x80;
-            func_L01_004AAC98(0xB, 0, m, 0x1A0A);
-            func_L16_003E7350(m, &v->unk30, 1);
+        if (func_L01_004561B8(ball) != 0) {
+            qzero(&pvars->unk20);
+            pvars->unk0 = pvars->unk18;
+            *(f32 *)(ball + 0x18) = *(f32 *)(pvars->unk10 + 0x18) + 1.618f + D_L16_001DF4E4;
+            ball[0x23] = 0x80;
+            func_L01_004AAC98(0xB, 0, ball, 0x1A0A);
+            func_L16_003E7350(ball, &pvars->unk30, 1);
         }
-        t = v->unk0 * D_L16_001DF4E8;
-        func_003C4138(&v->unk18, t, D_L16_001DF4EC);
-        if (v->unk10 != 0) {
-            v->unk30 = *(u128_t *)(func_003C4D58(v->unk10) + 0x10);
+        max_radius = pvars->unk0 * D_L16_001DF4E8;
+        func_003C4138(&pvars->unk18, max_radius, D_L16_001DF4EC);
+        if (pvars->unk10 != 0) {
+            pvars->unk30 = *(u128_t *)(func_003C4D58(pvars->unk10) + 0x10);
         }
-        vec_add_ab(m + 0x10, m + 0x10, &v->unk30);
-        if (0.0f < v->unk14) {
-            d = func_0038CF38(p, D_001A4C60);
-            if (d < v->unk18 && v->unk18 - D_L16_001DF4E0 < d) {
-                h = D_001A4C60 - 0x80;
-                if (*(f32 *)(h + 0x88) < *(f32 *)(m + 0x18)) {
+        vec_add_ab(ball + 0x10, ball + 0x10, &pvars->unk30);
+        if (0.0f < pvars->unk14) {
+            dist = func_0038CF38(ball_pos, D_001A4C60);
+            if (dist < pvars->unk18 && pvars->unk18 - D_L16_001DF4E0 < dist) {
+                hero = D_001A4C60 - 0x80;
+                if (*(f32 *)(hero + 0x88) < *(f32 *)(ball + 0x18)) {
                     qzero(&pos);
                     qzero(&a);
-                    func_L01_00446A70(*(s32 *)(h + 0x25C0), v->unk4, D_L16_001DF4DC, &pos, &a, v->unk14);
-                    v->unk14 = 0.0f;
+                    func_L01_00446A70(*(s32 *)(hero + 0x25C0), pvars->unk4, D_L16_001DF4DC, &pos, &a, pvars->unk14);
+                    pvars->unk14 = 0.0f;
                 }
             }
         }
-        n = func_003D4D00(m + 0x10, 1, D_001A71A0[0], 0, v->unk18 + 1.5f);
-        for (j = 0; j < n; j++) {
+        hit_count = func_003D4D00(ball + 0x10, 1, D_001A71A0[0], 0, pvars->unk18 + 1.5f);
+        for (j = 0; j < hit_count; j++) {
             u8 *e = D_L16_001ED940[j];
             if (e != 0 && *(s16 *)(e + 0xAA) == 0x1ADA) {
                 func_L01_003C39A8(e);
             }
         }
-        if (t * 0.9f < v->unk18) {
-            f = (t - v->unk18) / (t * 0.1f);
-            if (1.0f < f) {
-                f = 1.0f;
-            } else if (f < 0.0f) {
-                f = 0.0f;
+        if (max_radius * 0.9f < pvars->unk18) {
+            fade = (max_radius - pvars->unk18) / (max_radius * 0.1f);
+            if (1.0f < fade) {
+                fade = 1.0f;
+            } else if (fade < 0.0f) {
+                fade = 0.0f;
             }
-            m[0x23] = f * 128.0f;
+            ball[0x23] = fade * 128.0f;
         }
-        if (m[0x23] == 0) {
-            func_003C2880(m);
+        if (ball[0x23] == 0) {
+            func_003C2880(ball);
             return;
         }
         break;
     }
-    vec_sub_ba(&pos, m + 0x10, &old);
-    func_L16_003E7350(m, &pos, 0);
-    func_L01_00404808(func_L16_003E7C00, m);
+    vec_sub_ba(&pos, ball + 0x10, &old_pos);
+    func_L16_003E7350(ball, &pos, 0);
+    func_L01_00404808(func_L16_003E7C00, ball);
 }
 /* localdecomp:end func_L16_003E6D40 */

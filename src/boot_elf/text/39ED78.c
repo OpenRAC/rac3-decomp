@@ -371,57 +371,65 @@ extern R_399948 D_00142430_0039ECC0[];
 extern s32 func_0039EB68();
 
 /* localdecomp:start func_0039ED78 */
-typedef struct { u8 *f0; s32 f4, f8, fC; } E_399A00;
+typedef struct { u8 *dest; s32 size, id, status; } E_399A00;
 extern s32 D_001D6310;
 extern s32 func_0039EB68();
 extern s32 func_0039EA88();
 extern s32 func_0011A01C();
 extern void func_0038D068();
-s32 func_0039ED78(u8 *p, u8 *end, s32 idx, E_399A00 *tab) {
-    s32 fail, total, i, n;
-    u8 *dst, *data;
+/* Unpacks a saved data block into the destinations listed in table (ended by a null
+   destination): each chunk is matched to a row by its id and copied to the row's buffer plus
+   index times the row size. Returns 1 if the checksum is bad, otherwise the number of problems
+   found (unknown ids, size mismatch of the whole block, rows not properly filled), which is also
+   added to the memory card record's error count. */
+s32 func_0039ED78(u8 *cursor, u8 *end, s32 index, E_399A00 *table) {
+    s32 errors, consumed_size, i, copy_size;
+    u8 *dest, *payload;
 
-    if (func_0039EB68(p) == 0) return 1;
-    p += 8;
-    fail = 0;
-    total = 8;
-    for (i = 0; tab[i].f0 != 0; i++) tab[i].fC = 0;
-    while (p < end && *(s32 *)p != -1) {
-        for (i = 0; tab[i].f0 != 0; i++) {
-            if (tab[i].f8 == *(s32 *)p) break;
+    if (func_0039EB68(cursor) == 0) return 1;
+    cursor += 8;
+    errors = 0;
+    consumed_size = 8;
+    /* Row status: 1 exact size, -1 chunk shorter than the row, -2 longer (truncated), 0 not
+       seen. */
+    for (i = 0; table[i].dest != 0; i++) table[i].status = 0;
+    while (cursor < end && *(s32 *)cursor != -1) {
+        for (i = 0; table[i].dest != 0; i++) {
+            if (table[i].id == *(s32 *)cursor) break;
         }
-        if (tab[i].f0 != 0) {
-            dst = tab[i].f0 + idx * tab[i].f4;
-            if (((s32 *)p)[1] == tab[i].f4) {
-                tab[i].fC = 1;
-                n = tab[i].f4;
-            } else if (((s32 *)p)[1] < tab[i].f4) {
-                n = ((s32 *)p)[1];
-                tab[i].fC = -1;
+        if (table[i].dest != 0) {
+            dest = table[i].dest + index * table[i].size;
+            if (((s32 *)cursor)[1] == table[i].size) {
+                table[i].status = 1;
+                copy_size = table[i].size;
+            } else if (((s32 *)cursor)[1] < table[i].size) {
+                copy_size = ((s32 *)cursor)[1];
+                table[i].status = -1;
             } else {
-                tab[i].fC = -2;
-                n = tab[i].f4;
+                table[i].status = -2;
+                copy_size = table[i].size;
             }
-            data = p + 8;
-            if (func_0011A01C(dst, data, n)) D_001D6310++;
-            if (tab[i].f8 != 0x1770) {
-                func_0038D068(dst, data, n);
-                total += 8 + ((n + 3) & ~3);
+            payload = cursor + 8;
+            if (func_0011A01C(dest, payload, copy_size)) D_001D6310++;
+            /* Chunk 0x1770 is counted but not copied back. */
+            if (table[i].id != 0x1770) {
+                func_0038D068(dest, payload, copy_size);
+                consumed_size += 8 + ((copy_size + 3) & ~3);
             } else {
-                total += 8 + ((((s32 *)p)[1] + 3) & ~3);
+                consumed_size += 8 + ((((s32 *)cursor)[1] + 3) & ~3);
             }
         } else {
-            fail++;
+            errors++;
         }
-        p += 8 + ((((s32 *)p)[1] + 3) & ~3);
+        cursor += 8 + ((((s32 *)cursor)[1] + 3) & ~3);
     }
-    total += 8;
-    if (total != func_0039EA88(tab)) fail++;
-    p += 8;
-    for (i = 0; tab[i].f0 != 0 && tab[i].f8 != *(s32 *)p; i++) {
-        if (tab[i].fC <= 0) fail++;
+    consumed_size += 8;
+    if (consumed_size != func_0039EA88(table)) errors++;
+    cursor += 8;
+    for (i = 0; table[i].dest != 0 && table[i].id != *(s32 *)cursor; i++) {
+        if (table[i].status <= 0) errors++;
     }
-    D_142430_0039C7F0.c[D_142430_0039C7F0.f14C].f24 += fail;
-    return fail;
+    D_142430_0039C7F0.c[D_142430_0039C7F0.f14C].f24 += errors;
+    return errors;
 }
 /* localdecomp:end func_0039ED78 */

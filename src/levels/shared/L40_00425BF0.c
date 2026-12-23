@@ -232,26 +232,26 @@ __asm__(".extern D_L40_002477C8, 4");
  * @param turret the turret moby */
 void func_L40_00425BF0(M_00425BF0 *turret) {
     V_00425BF0 *vars = turret->vars;
-    s32 s;
+    s32 team;
     P_00425BF0 *o;
-    O_00425BF0 *p;
-    E_00425BF0 *e;
+    O_00425BF0 *guber;
+    E_00425BF0 *sound_slot;
     s32 i;
-    Vec4_00425BF0 pos;
+    Vec4_00425BF0 muzzle;
     Ray_00425BF0 ray;
-    Info_00425BF0 info;
-    Vec4_00425BF0 tmp;
-    Vec4_00425BF0 at;
+    Info_00425BF0 barrel;
+    Vec4_00425BF0 beam_start;
+    Vec4_00425BF0 flash_pos;
 
     if (turret->f96 < 0xFFFF) {
         turret->f96++;
     }
-    s = func_L40_00424B20(vars);
+    team = func_L40_00424B20(vars);
     if (turret->state != 0) {
-        if (s != vars->f27C) {
-            p = func_L39_0061D7B0(turret);
-            vars->f27C = s;
-            p->f28 = s;
+        if (team != vars->f27C) {
+            guber = func_L39_0061D7B0(turret);
+            vars->f27C = team;
+            guber->f28 = team;
         }
         func_L40_00424C68(turret);
         if (turret->state != 0 && turret->state != 5) {
@@ -294,21 +294,21 @@ void func_L40_00425BF0(M_00425BF0 *turret) {
             func_003C2880(turret);
             return;
         } else {
-            O_00425BF0 *a = func_L39_0066C828(turret, -1, 1);
-            p = func_L39_0061D7B0(turret);
-            vars->f27C = s;
-            a->f28 = s;
+            O_00425BF0 *new_guber = func_L39_0066C828(turret, -1, 1);
+            guber = func_L39_0061D7B0(turret);
+            vars->f27C = team;
+            new_guber->f28 = team;
             vars->f2A0 = 0;
-            if (p->vt->check(p, 0)) {
+            if (guber->vt->check(guber, 0)) {
                 turret->fBE = (turret->fBE | 0x10) & ~0x8;
-            } else if (p->vt->check(p, 1)) {
+            } else if (guber->vt->check(guber, 1)) {
                 turret->fBE = (turret->fBE | 0x8) & ~0x10;
             } else {
                 turret->fBE &= ~0x18;
             }
             turret->f34 &= ~0x1000;
             func_L39_0061C1E0(turret, -1);
-            func_0038D2D0(&pos, 1.0f);
+            func_0038D2D0(&muzzle, 1.0f);
             {
                 S220_00425BF0 *q = &vars->f220;
                 q->a = 0xFFFFFFFF;
@@ -364,13 +364,13 @@ void func_L40_00425BF0(M_00425BF0 *turret) {
             }
             turret->f34 &= ~0x1000;
         }
-        if (vars->f29C == -1 || (e = (E_00425BF0 *)(D_001FE020 + vars->f29C * 128))->owner != turret || e->active == 0) {
+        if (vars->f29C == -1 || (sound_slot = (E_00425BF0 *)(D_001FE020 + vars->f29C * 128))->owner != turret || sound_slot->active == 0) {
             vars->f29C = func_L39_005F33E0(2, 4, turret);
         }
         if (turret->f60 & 2) {
             func_003C3938(turret, 1, 0);
         }
-        if (vars->f280 != -1 && (e = (E_00425BF0 *)(D_001FE020 + vars->f280 * 128))->owner == turret && e->active != 0) {
+        if (vars->f280 != -1 && (sound_slot = (E_00425BF0 *)(D_001FE020 + vars->f280 * 128))->owner == turret && sound_slot->active != 0) {
             func_L39_005F3088(vars->f280);
         }
         vars->f280 = -1;
@@ -384,7 +384,7 @@ void func_L40_00425BF0(M_00425BF0 *turret) {
             if (turret->f43 != 2) {
                 func_003C3A10(turret, 2, 0, 10);
             }
-            if (vars->f280 == -1 || (e = (E_00425BF0 *)(D_001FE020 + vars->f280 * 128))->owner != turret || e->active == 0) {
+            if (vars->f280 == -1 || (sound_slot = (E_00425BF0 *)(D_001FE020 + vars->f280 * 128))->owner != turret || sound_slot->active == 0) {
                 vars->f280 = func_L39_005F33E0(0, 4, turret);
             }
             turret->f34 |= 0x1000;
@@ -411,7 +411,7 @@ void func_L40_00425BF0(M_00425BF0 *turret) {
             vars->f1E4 = t;
         }
         func_L01_0044E850(turret, vars->f180, 2, 0.0432000011f, 0.432000041f);
-        if (vars->f29C != -1 && (e = (E_00425BF0 *)(D_001FE020 + vars->f29C * 128))->owner == turret && e->active != 0) {
+        if (vars->f29C != -1 && (sound_slot = (E_00425BF0 *)(D_001FE020 + vars->f29C * 128))->owner == turret && sound_slot->active != 0) {
             func_L39_005F3088(vars->f29C);
         }
         vars->f29C = -1;
@@ -422,7 +422,7 @@ void func_L40_00425BF0(M_00425BF0 *turret) {
                 func_003C3A10(turret, 2, 0, 10);
             }
             turret->f48 = -1.0f;
-            if (vars->f29C == -1 || (e = (E_00425BF0 *)(D_001FE020 + vars->f29C * 128))->owner != turret || e->active == 0) {
+            if (vars->f29C == -1 || (sound_slot = (E_00425BF0 *)(D_001FE020 + vars->f29C * 128))->owner != turret || sound_slot->active == 0) {
                 vars->f29C = func_L39_005F33E0(2, 4, turret);
             }
             turret->f34 &= ~0x1000;
@@ -449,7 +449,7 @@ void func_L40_00425BF0(M_00425BF0 *turret) {
             vars->f1E4 = t;
         }
         func_L01_0044E850(turret, vars->f180, 2, 0.0432000011f, 0.432000041f);
-        if (vars->f280 != -1 && (e = (E_00425BF0 *)(D_001FE020 + vars->f280 * 128))->owner == turret && e->active != 0) {
+        if (vars->f280 != -1 && (sound_slot = (E_00425BF0 *)(D_001FE020 + vars->f280 * 128))->owner == turret && sound_slot->active != 0) {
             func_L39_005F3088(vars->f280);
         }
         vars->f280 = -1;
@@ -461,7 +461,7 @@ void func_L40_00425BF0(M_00425BF0 *turret) {
         if (turret->f60 & 2) {
             func_003C3938(turret, 3, 0);
         }
-        if (vars->f29C != -1 && (e = (E_00425BF0 *)(D_001FE020 + vars->f29C * 128))->owner == turret && e->active != 0) {
+        if (vars->f29C != -1 && (sound_slot = (E_00425BF0 *)(D_001FE020 + vars->f29C * 128))->owner == turret && sound_slot->active != 0) {
             func_L39_005F3088(vars->f29C);
         }
         vars->f29C = -1;
@@ -477,7 +477,7 @@ void func_L40_00425BF0(M_00425BF0 *turret) {
         if (vars->f270 > 0) {
             func_L01_00404A10(func_L40_00427920, turret);
         }
-        func_003C2F58(turret, 3, &pos);
+        func_003C2F58(turret, 3, &muzzle);
         for (i = 0; i < D_L40_002477A4; i++) {
             ray.start.q = 0;
             ray.start.f[0] = func_L39_005B4410(D_L40_002477AC, D_L40_002477B0);
@@ -485,7 +485,7 @@ void func_L40_00425BF0(M_00425BF0 *turret) {
             ray.start.f[2] = func_L39_005B4410(D_L40_002477B4, D_L40_002477B8);
             ray.dir = ray.start;
             func_0038CF68(&ray.dir, &ray.dir, D_L40_002477A0 * 0.0200000014f);
-            func_L39_005C5FC8(&pos, &ray.dir,
+            func_L39_005C5FC8(&muzzle, &ray.dir,
                               (D_L40_00247790 << 24) | (D_L40_0024778C << 16) | (D_L40_00247788 << 8) | D_L40_00247784,
                               (D_L40_0024778C << 16) | (D_L40_00247788 << 8) | D_L40_00247784,
                               D_L40_00247794, D_L40_00247798, D_L40_0024779C, D_L40_002477A8);
@@ -493,37 +493,37 @@ void func_L40_00425BF0(M_00425BF0 *turret) {
         if ((D_L40_00247750 * 5 + 2) / 6 < turret->f96) {
             vars->f270 = 5;
             turret->f96 = 0;
-            func_003C2EC0(turret, 3, &info);
-            ray.dir = info.dir;
-            ray.start = info.pos;
+            func_003C2EC0(turret, 3, &barrel);
+            ray.dir = barrel.dir;
+            ray.start = barrel.pos;
             func_0038CF68(&ray.dir, &ray.dir, D_L40_002477BC * 0.0200000014f);
-            tmp = info.pos;
-            at = info.pos;
-            vec_add_ab(&ray.end, &tmp, &ray.dir);
-            func_L07_003CAE10(&tmp, &ray, turret, 4, vars->f260, -1, 0xFFFFFFFF, D_L40_002477C0,
+            beam_start = barrel.pos;
+            flash_pos = barrel.pos;
+            vec_add_ab(&ray.end, &beam_start, &ray.dir);
+            func_L07_003CAE10(&beam_start, &ray, turret, 4, vars->f260, -1, 0xFFFFFFFF, D_L40_002477C0,
                               vars->f25C + D_L40_00357260.f1F8[vars->f27C] * 2.5f);
-            func_L01_0046B458(&at, 7, D_L40_002477C4 * 7.0f, 0.1f, 0xBF204080, 2, 1, D_L40_00242930, 0.0f, 1);
-            func_L01_0046B458(&at, 7, D_L40_002477C4 * 5.0f, 0.1f, 0xBF2040A0, 2, -1, D_L40_00242930, 0.0f, 1);
-            func_L01_0046B458(&at, 7, D_L40_002477C4 * 3.5f, 0.1f, 0xC0FFFFFF, 2, 1, D_L40_00242930, 0.0f, 1);
-            func_L01_0046B458(&at, 7, D_L40_002477C4 * 2.5f, 0.1f, 0xB0FFFFFF, 2, -1, D_L40_00242930, 0.0f, 1);
-            func_L01_00470C78(&at, 6, 1.08000004f, 0.840000033f, 0x46787878, 2, 2, D_L40_00242930, 0, 2, 6, 1);
-            func_L01_00470C78(&at, 8, 2.0400002f, 0.840000033f, 0x46787878, 2, -1, D_L40_00242930, 1, 2, 6, 1);
-            func_L01_00470C78(&at, 8, 2.4000001f, 1.80000007f, 0x2D787878, 2, 1, D_L40_00242930, 1, 2, 6, 1);
+            func_L01_0046B458(&flash_pos, 7, D_L40_002477C4 * 7.0f, 0.1f, 0xBF204080, 2, 1, D_L40_00242930, 0.0f, 1);
+            func_L01_0046B458(&flash_pos, 7, D_L40_002477C4 * 5.0f, 0.1f, 0xBF2040A0, 2, -1, D_L40_00242930, 0.0f, 1);
+            func_L01_0046B458(&flash_pos, 7, D_L40_002477C4 * 3.5f, 0.1f, 0xC0FFFFFF, 2, 1, D_L40_00242930, 0.0f, 1);
+            func_L01_0046B458(&flash_pos, 7, D_L40_002477C4 * 2.5f, 0.1f, 0xB0FFFFFF, 2, -1, D_L40_00242930, 0.0f, 1);
+            func_L01_00470C78(&flash_pos, 6, 1.08000004f, 0.840000033f, 0x46787878, 2, 2, D_L40_00242930, 0, 2, 6, 1);
+            func_L01_00470C78(&flash_pos, 8, 2.0400002f, 0.840000033f, 0x46787878, 2, -1, D_L40_00242930, 1, 2, 6, 1);
+            func_L01_00470C78(&flash_pos, 8, 2.4000001f, 1.80000007f, 0x2D787878, 2, 1, D_L40_00242930, 1, 2, 6, 1);
         }
         if ((D_L40_0024112C & 0xF) == (((s32)turret >> 8) & 0xF)) {
             f32 r = D_L40_002477C8 * D_L40_002477C8;
-            if (func_L01_0040E548(&pos, vars->f230 + 0x10) < r) {
+            if (func_L01_0040E548(&muzzle, vars->f230 + 0x10) < r) {
                 func_L01_00446780(turret, vars->f230 + 0x10, 0x10001, 1, 1, 0, 0.5f,
                                   vars->f25C + D_L40_00357260.f1F8[vars->f27C] * 2.5f, 1.0f);
             }
         }
         break;
     case 5:
-        if (vars->f280 != -1 && (e = (E_00425BF0 *)(D_001FE020 + vars->f280 * 128))->owner == turret && e->active != 0) {
+        if (vars->f280 != -1 && (sound_slot = (E_00425BF0 *)(D_001FE020 + vars->f280 * 128))->owner == turret && sound_slot->active != 0) {
             func_L39_005F3088(vars->f280);
         }
         vars->f280 = -1;
-        if (vars->f29C != -1 && (e = (E_00425BF0 *)(D_001FE020 + vars->f29C * 128))->owner == turret && e->active != 0) {
+        if (vars->f29C != -1 && (sound_slot = (E_00425BF0 *)(D_001FE020 + vars->f29C * 128))->owner == turret && sound_slot->active != 0) {
             func_L39_005F3088(vars->f29C);
         }
         vars->f29C = -1;
@@ -537,8 +537,8 @@ void func_L40_00425BF0(M_00425BF0 *turret) {
 
     if (vars->f238 >= 0) {
         if (func_L40_00424B10(D_L40_0024845C + vars->f238)) {
-            s32 *state = (D_L40_0024845C + vars->f238)->f68;
-            int *q = D_L40_0035746C[0] + state[7];
+            s32 *light_pvar = (D_L40_0024845C + vars->f238)->f68;
+            int *q = D_L40_0035746C[0] + light_pvar[7];
             s32 c = q[0x22];
             if (c >= 0) {
                 s32 o = c * 3;

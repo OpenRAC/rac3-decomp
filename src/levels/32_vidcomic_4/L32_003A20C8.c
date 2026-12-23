@@ -10,33 +10,35 @@ extern void func_003C2880(void *);
 extern void func_L32_003A2468(void *, s32);
 extern u8 *D_L32_001DFE1C;
 
-void func_L32_003A20C8(void *arg0) {
-    u8 *v = *(u8 **)((u8 *)arg0 + 0x68);
+/* Ring boss death: on entry it triggers the orbiters that are on screen and removes the others,
+   restores the camera weights, clears the two linked mobys' trigger flags and removes the boss. */
+void func_L32_003A20C8(void *moby) {
+    u8 *pvars = *(u8 **)((u8 *)moby + 0x68);
     s32 i;
-    s32 *p;
-    u8 **q;
+    s32 *links;
+    u8 **orbiter;
 
-    if (func_L01_004561B8(arg0) != 0) {
+    if (func_L01_004561B8(moby) != 0) {
         for (i = 0; i < 6; i++) {
-            q = &((u8 **)(v + 0x200))[i];
-            if (*q != 0 && func_L30_0034D8D8(*q + 0x10, 1.5f) != 0) {
-                func_L01_00456230(*q, 1);
-                func_L01_0043B9E8(*q, v[0x44], v[0x45], v[0x46]);
-                (*q)[0xA8] = 0xFF;
+            orbiter = &((u8 **)(pvars + 0x200))[i];
+            if (*orbiter != 0 && func_L30_0034D8D8(*orbiter + 0x10, 1.5f) != 0) {
+                func_L01_00456230(*orbiter, 1);
+                func_L01_0043B9E8(*orbiter, pvars[0x44], pvars[0x45], pvars[0x46]);
+                (*orbiter)[0xA8] = 0xFF;
             } else {
-                func_003C2880(*q);
+                func_003C2880(*orbiter);
             }
-            *q = 0;
+            *orbiter = 0;
         }
-        func_L32_003A2468(arg0, 0);
-        p = (s32 *)(v + 0xE0);
+        func_L32_003A2468(moby, 0);
+        links = (s32 *)(pvars + 0xE0);
         for (i = 0; i < 2; i++) {
-            if (*p != -1) {
-                func_L01_00456230(D_L32_001DFE1C + (*p << 8), 0);
+            if (*links != -1) {
+                func_L01_00456230(D_L32_001DFE1C + (*links << 8), 0);
             }
-            p++;
+            links++;
         }
-        func_003C2880(arg0);
+        func_003C2880(moby);
     }
 }
 /* localdecomp:end func_L32_003A20C8 */
@@ -53,31 +55,34 @@ f32 func_003C4088(f32, f32, f32);
 void func_L32_003A1BF0(void *, void *, f32, f32);
 void func_L32_003A1670(void *, s32);
 
-void func_L32_003A21E0(void *arg0) {
-    u8 *p = *(u8 **)((u8 *)arg0 + 0x68);
-    f32 f20;
-    f32 r;
-    s32 v;
-    u8 b;
+/* Ring boss moby state 1: brakes from full speed to zero over D_L32_001DE6F8 frames while
+   heading for its movement point, and changes to moby state 2 once the ring is at rest (pvars
+   +0x229). */
+void func_L32_003A21E0(void *moby) {
+    u8 *pvars = *(u8 **)((u8 *)moby + 0x68);
+    f32 progress;
+    f32 speed;
+    s32 frames;
+    u8 ring_at_rest;
 
-    if (func_L01_004561B8(arg0) != 0) {
-        *(s32 *)(p + 0x78) = 0;
+    if (func_L01_004561B8(moby) != 0) {
+        *(s32 *)(pvars + 0x78) = 0;
     }
-    v = *(s32 *)(p + 0x78);
-    f20 = (f32) (v + 1) / (f32) D_L32_001DE6F8;
-    *(s32 *)(p + 0x78) = v + 1;
-    if (f20 > 1.0f) {
-        f20 = 1.0f;
+    frames = *(s32 *)(pvars + 0x78);
+    progress = (f32) (frames + 1) / (f32) D_L32_001DE6F8;
+    *(s32 *)(pvars + 0x78) = frames + 1;
+    if (progress > 1.0f) {
+        progress = 1.0f;
     }
-    r = func_003C4088(D_L32_001DE614, 0.0f, f20);
-    if (*(s16 *)(p + 0x22A) != -1) {
-        func_L32_003A1BF0(arg0, D_L32_001DFF00 + ((*(s32 *)(p + (*(s16 *)(p + 0x22A) << 2) + 0x90)) << 7) + 0x30, r, 1.0f - f20);
+    speed = func_003C4088(D_L32_001DE614, 0.0f, progress);
+    if (*(s16 *)(pvars + 0x22A) != -1) {
+        func_L32_003A1BF0(moby, D_L32_001DFF00 + ((*(s32 *)(pvars + (*(s16 *)(pvars + 0x22A) << 2) + 0x90)) << 7) + 0x30, speed, 1.0f - progress);
     } else {
-        func_L32_003A1BF0(arg0, (u8 *)arg0 + 0x10, r, 1.0f);
+        func_L32_003A1BF0(moby, (u8 *)moby + 0x10, speed, 1.0f);
     }
-    b = *(u8 *)(p + 0x229);
-    if (b != 0) {
-        func_L32_003A1670(arg0, 2);
+    ring_at_rest = *(u8 *)(pvars + 0x229);
+    if (ring_at_rest != 0) {
+        func_L32_003A1670(moby, 2);
     }
 }
 /* localdecomp:end func_L32_003A21E0 */
@@ -88,23 +93,26 @@ __asm__(".extern D_L32_001DFF00, 16");
 f32 func_0038CF00(void *, void *);
 void func_L32_003A1D30(void *);
 
-static __inline__ u8 *target_pos_003A22E0(u8 *p) {
-    u8 *tbl = p + 0x90;
+/* Returns the position of the cuboid that is the ring boss's current movement point. */
+static __inline__ u8 *target_pos_003A22E0(u8 *pvars) {
+    u8 *points = pvars + 0x90;
 
-    return D_L32_001DFF00 + (*(s32 *)(tbl + (*(s16 *)(p + 0x22A) << 2)) << 7) + 0x30;
+    return D_L32_001DFF00 + (*(s32 *)(points + (*(s16 *)(pvars + 0x22A) << 2)) << 7) + 0x30;
 }
 
-void func_L32_003A22E0(void *arg0) {
-    u8 *p = *(u8 **)((u8 *)arg0 + 0x68);
+/* Ring boss moby state 2: flies to its movement point. On arrival (or with none) it picks the
+   next one and requests an attack; when the ring leaves rest it goes back to moby state 1. */
+void func_L32_003A22E0(void *moby) {
+    u8 *pvars = *(u8 **)((u8 *)moby + 0x68);
 
-    if (*(s16 *)(p + 0x22A) == -1 ||
-        func_0038CF00((u8 *)arg0 + 0x10, target_pos_003A22E0(p)) < D_L32_001DE6A4) {
-        func_L32_003A1D30(arg0);
-        *(u8 *)(p + 0x228) = 1;
+    if (*(s16 *)(pvars + 0x22A) == -1 ||
+        func_0038CF00((u8 *)moby + 0x10, target_pos_003A22E0(pvars)) < D_L32_001DE6A4) {
+        func_L32_003A1D30(moby);
+        *(u8 *)(pvars + 0x228) = 1;
     }
-    func_L32_003A1BF0(arg0, target_pos_003A22E0(p), D_L32_001DE614, 1.0f);
-    if (*(u8 *)(p + 0x229) == 0) {
-        func_L32_003A1670(arg0, 1);
+    func_L32_003A1BF0(moby, target_pos_003A22E0(pvars), D_L32_001DE614, 1.0f);
+    if (*(u8 *)(pvars + 0x229) == 0) {
+        func_L32_003A1670(moby, 1);
     }
 }
 /* localdecomp:end func_L32_003A22E0 */
@@ -117,25 +125,27 @@ extern void func_L32_003A2468(void *, s32);
 extern u8 D_1A4C60[];
 extern u8 *D_L32_001DFE1C;
 
-void func_L32_003A23C8(void *arg0) {
-    u8 *v = *(u8 **)((u8 *)arg0 + 0x68);
+/* Ring boss waiting state: once the hero enters the cuboid at pvars +0xEC it sets the camera
+   weights, triggers the two linked mobys and starts flying. */
+void func_L32_003A23C8(void *moby) {
+    u8 *pvars = *(u8 **)((u8 *)moby + 0x68);
     s32 i;
     s32 none;
-    s32 *p;
+    s32 *links;
     u8 *base;
 
-    if (func_00382380(D_1A4C60, *(s32 *)(v + 0xEC), 0)) {
-        func_L32_003A2468(arg0, 1);
-        p = (s32 *)(v + 0xE0);
+    if (func_00382380(D_1A4C60, *(s32 *)(pvars + 0xEC), 0)) {
+        func_L32_003A2468(moby, 1);
+        links = (s32 *)(pvars + 0xE0);
         none = -1;
         for (i = 1; i >= 0; i--) {
             base = D_L32_001DFE1C;
-            if (*p != none) {
-                func_L01_00456230(base + (*p << 8), 1);
+            if (*links != none) {
+                func_L01_00456230(base + (*links << 8), 1);
             }
-            p++;
+            links++;
         }
-        func_L32_003A1670(arg0, 2);
+        func_L32_003A1670(moby, 2);
     }
 }
 /* localdecomp:end func_L32_003A23C8 */
@@ -144,46 +154,50 @@ void func_L32_003A23C8(void *arg0) {
 extern s32 D_L32_001DEC54;
 __asm__(".extern D_L32_001DEC54, 16");
 
-static __inline__ f32 *elem_003A2468(u8 **list, s32 n) {
-    return (f32 *)(*list + (n << 5));
+/* Returns entry n of a table of 0x20-byte records as a float pointer. */
+static __inline__ f32 *elem_003A2468(u8 **table, s32 index) {
+    return (f32 *)(*table + (index << 5));
 }
 
-void func_L32_003A2468(void *arg0, s32 arg1) {
-    u8 *p = *(u8 **)((u8 *)arg0 + 0x68);
-    u8 *q;
-    u8 *r;
+/* Switches the float weights in the pvars of the moby at pvars +0x218 (probably the camera's):
+   with a nonzero flag the entry whose index is at +0xE8 is 1 and the entries named by the four
+   indices at +0x80 are 0, and with zero the reverse. */
+void func_L32_003A2468(void *moby, s32 fight) {
+    u8 *pvars = *(u8 **)((u8 *)moby + 0x68);
+    u8 *camera;
+    u8 *camera_pvars;
     u8 *base;
     s32 i;
-    f32 *x;
+    f32 *weight;
 
-    if (p == 0) {
+    if (pvars == 0) {
         return;
     }
-    q = *(u8 **)(p + 0x218);
-    if (q == 0) {
+    camera = *(u8 **)(pvars + 0x218);
+    if (camera == 0) {
         return;
     }
-    r = *(u8 **)(q + 0x68);
-    if (r == 0) {
+    camera_pvars = *(u8 **)(camera + 0x68);
+    if (camera_pvars == 0) {
         return;
     }
-    base = r + 0x4C;
+    base = camera_pvars + 0x4C;
     for (i = 0; i < 4; i++) {
-        if (((s32 *)(p + 0x80))[i] != -1) {
-            x = elem_003A2468(&base, ((s32 *)(p + 0x80))[i]);
-            if (arg1 != 0) {
-                *x = 0.0f;
+        if (((s32 *)(pvars + 0x80))[i] != -1) {
+            weight = elem_003A2468(&base, ((s32 *)(pvars + 0x80))[i]);
+            if (fight != 0) {
+                *weight = 0.0f;
             } else {
-                *x = 1.0f;
+                *weight = 1.0f;
             }
         }
     }
-    x = elem_003A2468(&base, *(s32 *)(p + 0xE8));
-    if (arg1 != 0) {
-        *x = 1.0f;
+    weight = elem_003A2468(&base, *(s32 *)(pvars + 0xE8));
+    if (fight != 0) {
+        *weight = 1.0f;
     } else {
-        *x = 0.0f;
+        *weight = 0.0f;
     }
-    D_L32_001DEC54 = arg1 ^ 1;
+    D_L32_001DEC54 = fight ^ 1;
 }
 /* localdecomp:end func_L32_003A2468 */

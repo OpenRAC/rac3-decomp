@@ -4,52 +4,53 @@
 typedef struct { s32 cap; s32 n; unsigned long *d; } S_005115B8;
 extern s32 func_L39_00512A40(s32, void *);
 
-/* bigint_from_bytes: Loads a big number from a big endian byte string: the bytes are packed into 64 bit words from the end and leading zero words are removed. An empty string gives 0x102.
- * Parameters: buf the bytes, len their count, rv the result (grown when needed). Returns 0 or an error. */
+/* Loads a big number from a big endian byte string: the bytes are packed into 64 bit words from
+   the end and leading zero words are removed. An empty string gives 0x102. Parameters: buf the
+   bytes, len their count, result the number (grown when needed). Returns 0 or an error. */
 s32 func_L39_005115B8(u8 *buf, s32 len, void *result) {
-    S_005115B8 *r = result;
-    s32 words;
-    s32 full;
+    S_005115B8 *num = result;
+    s32 word_count;
+    s32 full_words;
     s32 j;
-    s32 e;
+    s32 err;
     s32 i;
-    s32 m;
-    u8 *p;
-    unsigned long *d;
+    s32 tail_len;
+    u8 *src;
+    unsigned long *dst;
 
     if (len == 0) {
         return 0x102;
     }
     i = (len + 7) / sizeof(unsigned long);
-    words = i ? i : 1;
-    full = len / sizeof(unsigned long);
-    if (r->cap < words) {
-        e = func_L39_00512A40(words + 1, r);
-        if (e != 0) {
-            return e;
+    word_count = i ? i : 1;
+    full_words = len / sizeof(unsigned long);
+    if (num->cap < word_count) {
+        err = func_L39_00512A40(word_count + 1, num);
+        if (err != 0) {
+            return err;
         }
     }
-    r->n = words;
-    p = buf + len - 1;
-    d = r->d;
-    for (i = 0; i < full; i++) {
-        *d = *p;
+    num->n = word_count;
+    src = buf + len - 1;
+    dst = num->d;
+    for (i = 0; i < full_words; i++) {
+        *dst = *src;
         for (j = 1; j < 8; j++) {
-            *d |= (unsigned long) p[-j] << (j * 8);
+            *dst |= (unsigned long) src[-j] << (j * 8);
         }
-        p -= 8;
-        d++;
+        src -= 8;
+        dst++;
     }
-    m = full * 8;
-    if (m < len) {
-        m = len - m;
-        *d = *p;
-        for (j = 1; j < m; j++) {
-            *d |= (unsigned long) p[-j] << (j * 8);
+    tail_len = full_words * 8;
+    if (tail_len < len) {
+        tail_len = len - tail_len;
+        *dst = *src;
+        for (j = 1; j < tail_len; j++) {
+            *dst |= (unsigned long) src[-j] << (j * 8);
         }
     }
-    while (r->d[r->n - 1] == 0 && r->n > 1) {
-        r->n--;
+    while (num->d[num->n - 1] == 0 && num->n > 1) {
+        num->n--;
     }
     return 0;
 }

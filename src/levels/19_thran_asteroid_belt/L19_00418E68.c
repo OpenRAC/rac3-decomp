@@ -21,38 +21,40 @@ __asm__(".extern D_L19_001D6BB0, 4");
 extern s32 D_L19_001D6BB0;
 extern void func_L01_00423068(void *, s32, void *, s32, s32, s32, s32);
 
+/* Sets up this level's in-scene screen effect. In scene 1 of level 19 the screen is drawn
+   through func_L01_00423068, with noise while the scene frame is inside one of six windows. */
 void func_L19_00418E68(void) {
-    S_418E68a *t = &D_L19_002E9320;
-    void *p = 0;
-    void *a2 = 0;
-    s32 a3 = 0;
+    S_418E68a *effect = &D_L19_002E9320;
+    void *picture = 0;
+    void *noise = 0;
+    s32 show_noise = 0;
     s32 i;
-    s32 v5 = 0;
-    s32 *pa;
-    s32 *pb;
+    s32 frame = 0;
+    s32 *window_start;
+    s32 *window_end;
     D_L19_001D6B84 = 1.0f;
-    t->f20 = &D_L19_001D6AF0;
+    effect->f20 = &D_L19_001D6AF0;
     D_L19_001D6AE5 = 0;
-    t->f30 = 1;
+    effect->f30 = 1;
     if (D_001D545C == 0x13 && D_L19_001E6440.f30 == 1) {
-        t->f30 = 0;
-        a3 = 1;
-        v5 = D_L19_001E6440.f34;
+        effect->f30 = 0;
+        show_noise = 1;
+        frame = D_L19_001E6440.f34;
         D_L19_001D6B84 = -1.0f;
-        pa = &D_L19_001D6BC8;
-        pb = &D_L19_001D6BE0;
+        window_start = &D_L19_001D6BC8;
+        window_end = &D_L19_001D6BE0;
         for (i = 0; i < 6 && D_L19_001D6AE5 == 0; i++) {
-            if (v5 >= (pa[i] * 5 + 2) / 6) {
-                if (v5 <= (pb[i] * 5 + 2) / 6) {
+            if (frame >= (window_start[i] * 5 + 2) / 6) {
+                if (frame <= (window_end[i] * 5 + 2) / 6) {
                     D_L19_001D6AE5 = 1;
                 }
             }
         }
-        a2 = &D_L19_001D6BB0;
-        p = D_L19_002E9370;
+        noise = &D_L19_001D6BB0;
+        picture = D_L19_002E9370;
     }
-    if (p) {
-        func_L01_00423068(p, 0, a2, a3, 0, 1, 0);
+    if (picture) {
+        func_L01_00423068(picture, 0, noise, show_noise, 0, 1, 0);
     }
 }
 /* localdecomp:end func_L19_00418E68 */

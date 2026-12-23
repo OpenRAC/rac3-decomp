@@ -26,38 +26,40 @@ extern void func_0012C9A0(void *, s16, s16, s16, s32, s32, s16, s16);
 extern void func_0011F0A0(s32);
 extern void func_0012CCC8(void *, void *);
 extern s32 func_0012A9F0(s32, s32);
-void func_003824D0(Img_003824D0 *img, unsigned long *out, s32 tbp, s32 cbp) {
-    Tex_003824D0 t;
-    u8 buf[0x60];
-    s32 w, h, lz, lz2, c;
-    func_0038CF58(&t, 0, sizeof(t));
-    t.f0 = (u8 *)img + 0x20;
-    if (img->f14 == 0) t.f14 = 0x400; else t.f14 = 0x200;
-    w = *(s32 *)((u8 *)img + 8);
-    h = *(s32 *)((u8 *)img + 0xC);
-    lz = plzcw_asm(w);
-    t.f4C = 30 - lz;
-    lz2 = plzcw_asm(h);
-    t.f50 = 30 - lz2;
-    t.f4 = (u8 *)img + (t.f14 + 0x20);
-    t.f18 = w * h;
-    c = cbp >> 8;
-    func_0012C9A0(buf, c, 1, img->f14, 0, 0, 0x10, 0x10);
+/* Uploads a paletted image (palette at +0x20, pixels after it) to GS memory at the given texture
+   and palette addresses and writes the texture register values for it to out. */
+void func_003824D0(Img_003824D0 *img, unsigned long *tex_regs, s32 texture_addr, s32 palette_addr) {
+    Tex_003824D0 tex;
+    u8 packet[0x60];
+    s32 width, height, width_zeros, height_zeros, palette_block;
+    func_0038CF58(&tex, 0, sizeof(tex));
+    tex.f0 = (u8 *)img + 0x20;
+    if (img->f14 == 0) tex.f14 = 0x400; else tex.f14 = 0x200;
+    width = *(s32 *)((u8 *)img + 8);
+    height = *(s32 *)((u8 *)img + 0xC);
+    width_zeros = plzcw_asm(width);
+    tex.f4C = 30 - width_zeros;
+    height_zeros = plzcw_asm(height);
+    tex.f50 = 30 - height_zeros;
+    tex.f4 = (u8 *)img + (tex.f14 + 0x20);
+    tex.f18 = width * height;
+    palette_block = palette_addr >> 8;
+    func_0012C9A0(packet, palette_block, 1, img->f14, 0, 0, 0x10, 0x10);
     func_0011F0A0(0);
-    func_0012CCC8(buf, t.f0);
+    func_0012CCC8(packet, tex.f0);
     func_0012A9F0(0, 0);
-    t.f3C = *(s32 *)((u8 *)img + 8) >> 6;
-    if (t.f3C <= 0) t.f3C = 1;
-    t.f2C = tbp >> 8;
-    func_0012C9A0(buf, t.f2C, t.f3C, 0x1B, 0, 0, img->h8, img->hC);
+    tex.f3C = *(s32 *)((u8 *)img + 8) >> 6;
+    if (tex.f3C <= 0) tex.f3C = 1;
+    tex.f2C = texture_addr >> 8;
+    func_0012C9A0(packet, tex.f2C, tex.f3C, 0x1B, 0, 0, img->h8, img->hC);
     func_0011F0A0(0);
-    func_0012CCC8(buf, t.f4);
+    func_0012CCC8(packet, tex.f4);
     func_0012A9F0(0, 0);
-    out[0] = ((unsigned long)t.f2C << 0) | ((unsigned long)t.f3C << 14) | ((unsigned long)0x1B << 20)
-        | ((unsigned long)t.f4C << 26) | ((unsigned long)t.f50 << 30) | ((unsigned long)1 << 34)
-        | ((unsigned long)0 << 35) | ((unsigned long)c << 37) | ((unsigned long)img->f14 << 51)
+    tex_regs[0] = ((unsigned long)tex.f2C << 0) | ((unsigned long)tex.f3C << 14) | ((unsigned long)0x1B << 20)
+        | ((unsigned long)tex.f4C << 26) | ((unsigned long)tex.f50 << 30) | ((unsigned long)1 << 34)
+        | ((unsigned long)0 << 35) | ((unsigned long)palette_block << 37) | ((unsigned long)img->f14 << 51)
         | ((unsigned long)0 << 55) | ((unsigned long)0 << 56) | ((unsigned long)4 << 61);
-    out[1] = 1;
-    out[2] = 0;
+    tex_regs[1] = 1;
+    tex_regs[2] = 0;
 }
 /* localdecomp:end func_003824D0 */

@@ -17,9 +17,10 @@ extern s32 D_001D9E9C;
 /* localdecomp:start func_00393290 */
 extern s32 D_001D9E98_00393290[2];
 __asm__(".extern D_001D9E98_00393290, 16");
+/* Initializes the HUD heap: a 0x64000-byte arena starting at the address in D_00227600. */
 void func_00393290(void) {
-    s32 a = D_00227600[0];
-    D_001D9E98_00393290[0] = a;
-    D_001D9E98_00393290[1] = a + 0x64000;
+    s32 start = D_00227600[0];
+    D_001D9E98_00393290[0] = start;
+    D_001D9E98_00393290[1] = start + 0x64000;
 }
 /* localdecomp:end func_00393290 */

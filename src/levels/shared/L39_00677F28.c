@@ -18,12 +18,14 @@ extern s32 D_L39_00240300;
 extern s32 D_L39_00240304;
 extern u8 D_001A58C7[];
 
+/* Draws the caption in the menu language at the middle of the screen, pulsing its alpha between
+   32 and 128. */
 void func_L39_00677F28(void) {
-    s32 col = (D_L39_00246618 << 24) | 0x66CCFF;
-    s32 half = D_L39_00240300 >> 1;
+    s32 color = (D_L39_00246618 << 24) | 0x66CCFF;
+    s32 center_x = D_L39_00240300 >> 1;
     D_L39_00246618 += D_L39_0024661C * 2;
     if (D_L39_00246618 < 32) { D_L39_0024661C = 1; } else if (D_L39_00246618 > 128) { D_L39_0024661C = -1; }
-    func_L39_00594BA0(half, (s32)(D_L39_00246620 * (f32)D_L39_00240304), col, D_L39_00246600[D_001A58C7[0]], -1, 1.2f);
+    func_L39_00594BA0(center_x, (s32)(D_L39_00246620 * (f32)D_L39_00240304), color, D_L39_00246600[D_001A58C7[0]], -1, 1.2f);
 }
 /* localdecomp:end func_L39_00677F28 */
 
@@ -134,37 +136,39 @@ extern void func_L39_006787B0(void);
 extern s32 func_L39_00679DA0(void);
 extern s32 func_L39_0067A748();
 
+/* Builds the match loading screen from the match settings: the map and rule texts in the
+   player's language, which rows to hide, a tip and the enabled weapons. Returns 1. */
 s32 func_L39_00677FD8(void) {
-    G_00677FD8 *g;
+    G_00677FD8 *screen;
     func_L39_0060AE30(0, 0);
-    g = &D_L39_00352CE0;
-    g->f24 = 0.0f;
-    g->f10 = 0xC;
-    g->f20 = -4.0f;
-    g->f38 = g->f24;
-    g->f34 = g->f24;
-    g->f30 = g->f24;
-    g->f28 = 0;
-    g->f14 = 0;
-    g->f6A8 = 0;
-    g->f0C = D_001D5F30_sda->f17C % 10;
-    func_001206F4(g->s40, func_00381FF0(0xBB1));
-    func_001206F4(g->s60, func_00381FF0(0xBB2));
-    func_001206F4(g->s80, func_00381FF0(0xDA));
-    func_001206F4(g->sA0, func_00381FF0(0xBB4));
-    func_001206F4(g->sC0, func_00381FF0(0xD8));
-    func_001206F4(g->sE0, func_00381FF0(0xD4));
-    func_001206F4(g->s100, func_00381FF0(0x18C4));
-    func_001206F4(g->s120, func_00381FF0(0x18C5));
-    func_001206F4(g->s140, func_00381FF0(0x18C6));
-    func_001206F4(g->s160, func_00381FF0(0x18C7));
-    func_001206F4(g->s2C1, func_00381FF0(0x116D));
-    func_001206F4(g->s2E1, func_00381FF0(0xFE9));
-    func_001206F4(g->s301, func_00381FF0(0xFEA));
+    screen = &D_L39_00352CE0;
+    screen->f24 = 0.0f;
+    screen->f10 = 0xC;
+    screen->f20 = -4.0f;
+    screen->f38 = screen->f24;
+    screen->f34 = screen->f24;
+    screen->f30 = screen->f24;
+    screen->f28 = 0;
+    screen->f14 = 0;
+    screen->f6A8 = 0;
+    screen->f0C = D_001D5F30_sda->f17C % 10;
+    func_001206F4(screen->s40, func_00381FF0(0xBB1));
+    func_001206F4(screen->s60, func_00381FF0(0xBB2));
+    func_001206F4(screen->s80, func_00381FF0(0xDA));
+    func_001206F4(screen->sA0, func_00381FF0(0xBB4));
+    func_001206F4(screen->sC0, func_00381FF0(0xD8));
+    func_001206F4(screen->sE0, func_00381FF0(0xD4));
+    func_001206F4(screen->s100, func_00381FF0(0x18C4));
+    func_001206F4(screen->s120, func_00381FF0(0x18C5));
+    func_001206F4(screen->s140, func_00381FF0(0x18C6));
+    func_001206F4(screen->s160, func_00381FF0(0x18C7));
+    func_001206F4(screen->s2C1, func_00381FF0(0x116D));
+    func_001206F4(screen->s2E1, func_00381FF0(0xFE9));
+    func_001206F4(screen->s301, func_00381FF0(0xFEA));
     if (D_001D5F30_sda->f180 == 1) {
-        func_001206F4(g->s321, func_00381FF0(0x1656));
+        func_001206F4(screen->s321, func_00381FF0(0x1656));
     } else {
-        func_001206F4(g->s321, func_00381FF0(0xF52));
+        func_001206F4(screen->s321, func_00381FF0(0xF52));
     }
     func_001206F4(D_L39_00352CE0.s341, func_00381FF0(0x10E7));
     func_001206F4(D_L39_00352CE0.s361, func_00381FF0(0x1642));
@@ -284,55 +288,57 @@ typedef struct {
 extern O_006787B0 *D_L39_00241640_006787B0;
 __asm__(".extern D_L39_00241640_006787B0, 16");
 
+/* Marks which of the 11 rows of the match preview are hidden (1 = hidden), depending on the
+   match mode and on rules left at their defaults. */
 void func_L39_006787B0(void) {
-    O_006787B0 *o = D_L39_00241640_006787B0;
-    switch (o->f180) {
+    O_006787B0 *settings = D_L39_00241640_006787B0;
+    switch (settings->f180) {
     case 0: {
-        T_006787B0 *t;
+        T_006787B0 *screen;
         *(u8 *)&D_L39_00352CE0 = 0;
-        t = (T_006787B0 *)&D_L39_00352CE0;
-        t->b1 = 0;
-        t->b2 = 1;
-        t->b3 = t->f6A8 == 0;
-        t->b4 = o->u19F != 0;
-        t->b5 = o->s188 != 0;
-        t->b6 = o->s18F != 0;
-        t->b7 = o->s194 != 0;
-        t->b8 = o->s19B == 0;
-        t->b9 = o->s19A == 0;
-        t->bA = o->s19C == 0;
+        screen = (T_006787B0 *)&D_L39_00352CE0;
+        screen->b1 = 0;
+        screen->b2 = 1;
+        screen->b3 = screen->f6A8 == 0;
+        screen->b4 = settings->u19F != 0;
+        screen->b5 = settings->s188 != 0;
+        screen->b6 = settings->s18F != 0;
+        screen->b7 = settings->s194 != 0;
+        screen->b8 = settings->s19B == 0;
+        screen->b9 = settings->s19A == 0;
+        screen->bA = settings->s19C == 0;
         break;
     }
     case 1: {
-        T_006787B0 *t;
+        T_006787B0 *screen;
         *(u8 *)&D_L39_00352CE0 = 0;
-        t = (T_006787B0 *)&D_L39_00352CE0;
-        t->b1 = 0;
-        t->b2 = 0;
-        t->b3 = t->f6A8 == 0;
-        t->b4 = o->u19F != 0;
-        t->b5 = o->s188 != 0;
-        t->b6 = o->s18F != 0;
-        t->b7 = o->s194 == 0;
-        t->b8 = o->s19B == 0;
-        t->b9 = o->s19A == 0;
-        t->bA = o->s19C == 0;
+        screen = (T_006787B0 *)&D_L39_00352CE0;
+        screen->b1 = 0;
+        screen->b2 = 0;
+        screen->b3 = screen->f6A8 == 0;
+        screen->b4 = settings->u19F != 0;
+        screen->b5 = settings->s188 != 0;
+        screen->b6 = settings->s18F != 0;
+        screen->b7 = settings->s194 == 0;
+        screen->b8 = settings->s19B == 0;
+        screen->b9 = settings->s19A == 0;
+        screen->bA = settings->s19C == 0;
         break;
     }
     case 2: {
-        T_006787B0 *t;
+        T_006787B0 *screen;
         *(u8 *)&D_L39_00352CE0 = 0;
-        t = (T_006787B0 *)&D_L39_00352CE0;
-        t->b1 = 0;
-        t->b2 = 0;
-        t->b3 = t->f6A8 == 0;
-        t->b4 = o->u19F != 0;
-        t->b5 = o->s188 != 0;
-        t->b6 = o->s18F == 0;
-        t->b7 = o->s194 == 0;
-        t->b8 = o->s19B == 0;
-        t->b9 = o->s19A == 0;
-        t->bA = o->s19C == 0;
+        screen = (T_006787B0 *)&D_L39_00352CE0;
+        screen->b1 = 0;
+        screen->b2 = 0;
+        screen->b3 = screen->f6A8 == 0;
+        screen->b4 = settings->u19F != 0;
+        screen->b5 = settings->s188 != 0;
+        screen->b6 = settings->s18F == 0;
+        screen->b7 = settings->s194 == 0;
+        screen->b8 = settings->s19B == 0;
+        screen->b9 = settings->s19A == 0;
+        screen->bA = settings->s19C == 0;
         break;
     }
     }
@@ -349,41 +355,44 @@ extern s32 func_0038CAD0(void *);
 extern void func_003BE008(f32);
 extern S_006788F8 D_L39_00352CE0_006788F8;
 
-s32 func_L39_006788F8(s32 a0) {
-    S_006788F8 *d = &D_L39_00352CE0_006788F8;
-    s32 r = 0;
-    switch (d->f14) {
+/* Per-frame update of the match loading screen: a first delay, a 25-frame fade in, a 250-frame
+   hold, then a 25-frame fade out once the argument says loading is ready. Returns 1 when
+   finished. */
+s32 func_L39_006788F8(s32 ready) {
+    S_006788F8 *screen = &D_L39_00352CE0_006788F8;
+    s32 done = 0;
+    switch (screen->f14) {
     case 0:
-        if (func_0038CAD0(&d->f10)) {
-            d->f14 = 1;
-            d->f10 = 25;
+        if (func_0038CAD0(&screen->f10)) {
+            screen->f14 = 1;
+            screen->f10 = 25;
         }
         func_003BE008(1.0f);
         break;
     case 1:
-        if (func_0038CAD0(&d->f10)) {
-            d->f14 = 2;
-            d->f10 = 250;
+        if (func_0038CAD0(&screen->f10)) {
+            screen->f14 = 2;
+            screen->f10 = 250;
         }
-        func_003BE008((f32)d->f10 / 25.0f);
+        func_003BE008((f32)screen->f10 / 25.0f);
         break;
     case 2:
-        if (func_0038CAD0(&d->f10)) {
-            d->f14 = 3;
-            d->f10 = 25;
+        if (func_0038CAD0(&screen->f10)) {
+            screen->f14 = 3;
+            screen->f10 = 25;
         }
         func_003BE008(0.0f);
         break;
     case 3:
-        if (a0 != 0) {
-            if (func_0038CAD0(&d->f10)) {
-                r = 1;
+        if (ready != 0) {
+            if (func_0038CAD0(&screen->f10)) {
+                done = 1;
             }
         }
-        func_003BE008(1.0f - (f32)d->f10 / 25.0f);
+        func_003BE008(1.0f - (f32)screen->f10 / 25.0f);
         break;
     }
-    return r;
+    return done;
 }
 /* localdecomp:end func_L39_006788F8 */
 
@@ -408,6 +417,8 @@ __asm__(".extern D_L39_00246660_00678A50, 4");
 extern unsigned long func_L39_00589890_00678A50(s32);
 extern void func_L39_0058B9F8_00678A50(f32, f32, f32, f32, s32, s32, s32, s32, long, unsigned long);
 
+/* Draws the eight weapon icons of the match preview in two columns of four, tinted when the
+   weapon is enabled and grey when it is not. */
 void func_L39_00678A50(void) {
     if (D_L39_00352CE0_00678A50.f6AC) {
         func_L39_0058B9F8_00678A50(D_L39_00246658_00678A50 * (f32)D_L39_00240300_00678A50, D_L39_00246650_00678A50 * (f32)D_L39_00240304_00678A50,
@@ -500,15 +511,16 @@ extern s32 D_L39_00240304;
 extern u8 D_L39_00242854;
 extern char D_L39_00353281[];
 
+/* Draws the chosen tip in a box sized relative to the screen. */
 void func_L39_006792F8(void) {
-    f32 w = (f32)D_L39_00240300;
-    f32 h = (f32)D_L39_00240304;
-    s32 x = (s32)(D_L39_00246664 * w);
-    s32 y = (s32)(D_L39_00246668 * h);
-    s32 ww = (s32)(D_L39_0024666C * w);
-    s32 hh = (s32)(D_L39_00246670 * h);
+    f32 screen_width = (f32)D_L39_00240300;
+    f32 screen_height = (f32)D_L39_00240304;
+    s32 x = (s32)(D_L39_00246664 * screen_width);
+    s32 y = (s32)(D_L39_00246668 * screen_height);
+    s32 width = (s32)(D_L39_0024666C * screen_width);
+    s32 height = (s32)(D_L39_00246670 * screen_height);
     D_L39_00242854 = 1;
-    func_L39_005948D0(x, y, ww, hh, 0x8066CCFF, D_L39_00353281, func_00120884(D_L39_00353281));
+    func_L39_005948D0(x, y, width, height, 0x8066CCFF, D_L39_00353281, func_00120884(D_L39_00353281));
     D_L39_00242854 = 0;
 }
 /* localdecomp:end func_L39_006792F8 */
@@ -543,10 +555,12 @@ __asm__(".extern D_L39_00246678, 4");
 extern unsigned long func_L39_00589890(s32);
 extern void func_L39_0058B9F8(f32, f32, f32, f32, s32, s32, s32, s32, long, unsigned long);
 
-void func_L39_006793D8(s32 a) {
+/* Scrolls two copies of the given map texture across the screen; a negative texture number draws
+   nothing. */
+void func_L39_006793D8(s32 texture) {
     double d;
 
-    if (a < 0) {
+    if (texture < 0) {
         return;
     }
     if (D_L39_0024CFEC == 0) {
@@ -577,8 +591,8 @@ void func_L39_006793D8(s32 a) {
     d = D_L39_0024D000;
     if (d < 0.0) d = -d;
     if (d > D_L39_0024CFE8) D_L39_0024D000 = D_L39_00246674 + D_L39_0024CFE8;
-    func_L39_0058B9F8(D_L39_00246674, 0.0f, D_L39_0024CFE8, (f32)D_L39_00240304, 0, 0, 0x100, 0x100, 0x69696969, func_L39_00589890(a));
-    func_L39_0058B9F8(D_L39_0024D000, 0.0f, D_L39_0024CFE8, (f32)D_L39_00240304, 0, 0, 0x100, 0x100, 0x69696969, func_L39_00589890(a));
+    func_L39_0058B9F8(D_L39_00246674, 0.0f, D_L39_0024CFE8, (f32)D_L39_00240304, 0, 0, 0x100, 0x100, 0x69696969, func_L39_00589890(texture));
+    func_L39_0058B9F8(D_L39_0024D000, 0.0f, D_L39_0024CFE8, (f32)D_L39_00240304, 0, 0, 0x100, 0x100, 0x69696969, func_L39_00589890(texture));
 }
 /* localdecomp:end func_L39_006793D8 */
 
@@ -615,36 +629,38 @@ extern void func_L39_0058B9F8(f32, f32, f32, f32, s32, s32, s32, s32, long, unsi
 extern void func_L39_0058B1B8(s32, s32, s32, s32);
 extern void func_00397638(f32, f32, f32, f32, f32, s32, s32, unsigned long);
 
+/* Draws the splash backdrop: a scrolling four-tile panorama, darkened by the splash fade, then
+   the logo and a spinner that turns once every 120 frames. */
 void func_L39_00679630(void) {
-    f32 w = (f32)D_L39_00240300;
-    f32 h = (f32)D_L39_00240304 * 0.5f;
-    f32 w2 = w + w;
+    f32 screen_width = (f32)D_L39_00240300;
+    f32 half_height = (f32)D_L39_00240304 * 0.5f;
+    f32 wrap_width = screen_width + screen_width;
     double d;
-    f32 ang;
+    f32 angle;
     f32 x, y, ww, hh;
     if (D_L39_0024D014 == 0) {
-        D_L39_0024D010 = w2;
+        D_L39_0024D010 = wrap_width;
         D_L39_0024D014 = 1;
     }
     D_L39_0024667C += D_L39_00246680;
     D_L39_0024D010 += D_L39_00246680;
     d = D_L39_0024667C;
     if (d < 0.0) d = -d;
-    if (d > w2) D_L39_0024667C = D_L39_0024D010 + w2;
+    if (d > wrap_width) D_L39_0024667C = D_L39_0024D010 + wrap_width;
     d = D_L39_0024D010;
     if (d < 0.0) d = -d;
-    if (d > w2) D_L39_0024D010 = D_L39_0024667C + w2;
+    if (d > wrap_width) D_L39_0024D010 = D_L39_0024667C + wrap_width;
     func_003A9440(8, 5);
     func_003A9440(0x42, 0x8000000044UL);
     func_003A9440(0x47, 0x3004B);
-    func_L39_0058B9F8(D_L39_0024667C, 0.0f, w, h, 0, 0, 0x100, 0x100, 0x69696969, func_L39_00589890(0x2D));
-    func_L39_0058B9F8(D_L39_0024667C + w, 0.0f, w, h, 0, 0, 0x100, 0x100, 0x69696969, func_L39_00589890(0x2C));
-    func_L39_0058B9F8(D_L39_0024667C, h, w, h, 0, 0, 0x100, 0x100, 0x69696969, func_L39_00589890(0x2F));
-    func_L39_0058B9F8(D_L39_0024667C + w, h, w, h, 0, 0, 0x100, 0x100, 0x69696969, func_L39_00589890(0x2E));
-    func_L39_0058B9F8(D_L39_0024D010, 0.0f, w, h, 0, 0, 0x100, 0x100, 0x69696969, func_L39_00589890(0x2D));
-    func_L39_0058B9F8(D_L39_0024D010 + w, 0.0f, w, h, 0, 0, 0x100, 0x100, 0x69696969, func_L39_00589890(0x2C));
-    func_L39_0058B9F8(D_L39_0024D010, h, w, h, 0, 0, 0x100, 0x100, 0x69696969, func_L39_00589890(0x2F));
-    func_L39_0058B9F8(D_L39_0024D010 + w, h, w, h, 0, 0, 0x100, 0x100, 0x69696969, func_L39_00589890(0x2E));
+    func_L39_0058B9F8(D_L39_0024667C, 0.0f, screen_width, half_height, 0, 0, 0x100, 0x100, 0x69696969, func_L39_00589890(0x2D));
+    func_L39_0058B9F8(D_L39_0024667C + screen_width, 0.0f, screen_width, half_height, 0, 0, 0x100, 0x100, 0x69696969, func_L39_00589890(0x2C));
+    func_L39_0058B9F8(D_L39_0024667C, half_height, screen_width, half_height, 0, 0, 0x100, 0x100, 0x69696969, func_L39_00589890(0x2F));
+    func_L39_0058B9F8(D_L39_0024667C + screen_width, half_height, screen_width, half_height, 0, 0, 0x100, 0x100, 0x69696969, func_L39_00589890(0x2E));
+    func_L39_0058B9F8(D_L39_0024D010, 0.0f, screen_width, half_height, 0, 0, 0x100, 0x100, 0x69696969, func_L39_00589890(0x2D));
+    func_L39_0058B9F8(D_L39_0024D010 + screen_width, 0.0f, screen_width, half_height, 0, 0, 0x100, 0x100, 0x69696969, func_L39_00589890(0x2C));
+    func_L39_0058B9F8(D_L39_0024D010, half_height, screen_width, half_height, 0, 0, 0x100, 0x100, 0x69696969, func_L39_00589890(0x2F));
+    func_L39_0058B9F8(D_L39_0024D010 + screen_width, half_height, screen_width, half_height, 0, 0, 0x100, 0x100, 0x69696969, func_L39_00589890(0x2E));
     func_L39_0058B1B8(0, 0, 0, (s32)((D_L39_0024D03C * 0.5f + 0.5f) * 128.0f));
     x = D_L39_00246684 * (f32)D_L39_00240300;
     y = D_L39_00246688 * (f32)D_L39_00240304;
@@ -654,8 +670,8 @@ void func_L39_00679630(void) {
     x = D_L39_00246694 * (f32)D_L39_00240300 * 16.0f;
     y = D_L39_00246698 * (f32)D_L39_00240304 * 16.0f;
     ww = D_L39_0024669C * (f32)D_L39_00240300 * 16.0f;
-    ang = (f32)(D_L39_0024B9C8 % 120) * -6.2831855f / 120.0f;
-    func_00397638(x, y, ww, ww, ang, 0x80, 0x80, func_L39_00589890(0x31));
+    angle = (f32)(D_L39_0024B9C8 % 120) * -6.2831855f / 120.0f;
+    func_00397638(x, y, ww, ww, angle, 0x80, 0x80, func_L39_00589890(0x31));
 }
 /* localdecomp:end func_L39_00679630 */
 
@@ -672,11 +688,13 @@ __asm__(".extern D_L39_002466A4, 4");
 extern f32 D_L39_002466A8;
 __asm__(".extern D_L39_002466A8, 4");
 
-void func_L39_00679AE0(s32 *p) {
-    s32 col = (D_L39_002466A0 << 24) | 0x66CCFF;
+/* Draws the pulsing loading caption of the match loading screen, centered on the x that the
+   first argument points to. */
+void func_L39_00679AE0(s32 *center_x) {
+    s32 color = (D_L39_002466A0 << 24) | 0x66CCFF;
     D_L39_002466A0 += D_L39_002466A4 * 2;
     if (D_L39_002466A0 < 32) { D_L39_002466A4 = 1; } else if (D_L39_002466A0 > 128) { D_L39_002466A4 = -1; }
-    func_L39_00594BA0(*p, (s32)(D_L39_002466A8 * (f32)D_L39_00240304), col, D_L39_00246600[D_001A58C7[0]], -1, 1.2f);
+    func_L39_00594BA0(*center_x, (s32)(D_L39_002466A8 * (f32)D_L39_00240304), color, D_L39_00246600[D_001A58C7[0]], -1, 1.2f);
 }
 /* localdecomp:end func_L39_00679AE0 */
 
@@ -708,13 +726,15 @@ __asm__(".extern D_L39_002466DC, 4");
 extern s32 D_L39_00240300;
 extern s32 D_L39_00240304;
 
-void func_L39_00679B88(s32 n) {
+/* Draws the lines of the match preview panel: the given number of row dividers, a vertical rule
+   with four horizontal ones, and the heading. */
+void func_L39_00679B88(s32 divider_count) {
     s32 i;
     s32 j;
     s32 x;
     s32 w;
     s32 y;
-    for (i = 0; i < n; i++) {
+    for (i = 0; i < divider_count; i++) {
         x = (s32)(D_L39_002466BC * (f32)D_L39_00240300);
         w = (s32)(D_L39_002466C0 * (f32)D_L39_00240300);
         y = (s32)((D_L39_002466B4 + (f32)i * D_L39_002466B8) * (f32)D_L39_00240304);
@@ -749,15 +769,17 @@ extern u8 *D_L39_00241640;
 __asm__(".extern D_L39_00241640, 16");
 extern S_00679DA0 D_001FC6B0;
 
+/* Returns the text id of the tip to show: the one for this match mode and variant the first
+   time, marking it seen in the profile, and afterwards a random one of 36 general tips. */
 s32 func_L39_00679DA0(void) {
     u8 buf[8];
-    u8 *p;
+    u8 *settings;
     func_00139328(buf);
     func_0019D500((buf[1] << 24 | buf[2] << 16 | buf[3] << 8 | buf[5]) ^ *(volatile s32 *)0x10000800 /* T0_COUNT */);
-    p = D_L39_00241640;
-    switch (*(s32 *)(p + 0x180)) {
+    settings = D_L39_00241640;
+    switch (*(s32 *)(settings + 0x180)) {
     case 0:
-        if (*(s8 *)(p + 0x196) == 0) {
+        if (*(s8 *)(settings + 0x196) == 0) {
             if (D_001FC6B0.f174 == 0) {
                 D_001FC6B0.f174 = 1;
                 return 0x18DE;
@@ -770,7 +792,7 @@ s32 func_L39_00679DA0(void) {
         }
         break;
     case 1:
-        if (*(s8 *)(p + 0x196) == 0) {
+        if (*(s8 *)(settings + 0x196) == 0) {
             if (D_001FC6B0.f17C == 0) {
                 D_001FC6B0.f17C = 1;
                 return 0x18E0;
@@ -783,7 +805,7 @@ s32 func_L39_00679DA0(void) {
         }
         break;
     case 2:
-        if (*(s8 *)(p + 0x197) != 0) {
+        if (*(s8 *)(settings + 0x197) != 0) {
             if (D_001FC6B0.f184 == 0) {
                 D_001FC6B0.f184 = 1;
                 return 0x18E2;
@@ -813,73 +835,75 @@ extern f32 D_L39_002466E0;
 __asm__(".extern D_L39_002466E0, 4");
 extern s32 D_L39_00240300;
 extern s32 D_L39_00240304;
+/* Draws the rows of the match preview that are not hidden. The first four have a label and a
+   right-hand value; the rest are single lines. */
 void func_L39_00679F08(void) {
     extern void func_L01_00412BC0(unsigned long, char *, s32, f32, f32, f32);
     extern void func_L39_00594C00(s32, s32, unsigned long, s32, s32);
-    s32 x = (s32)(D_L39_002466BC * (f32)D_L39_00240300);
-    s32 w = (s32)((D_L39_002466BC + D_L39_002466B0) * (f32)D_L39_00240300);
+    s32 label_x = (s32)(D_L39_002466BC * (f32)D_L39_00240300);
+    s32 value_x = (s32)((D_L39_002466BC + D_L39_002466B0) * (f32)D_L39_00240300);
     f32 top = D_L39_002466AC;
-    f32 h = (f32)D_L39_00240304;
+    f32 screen_height = (f32)D_L39_00240304;
     s32 y;
     s32 i;
     i = 0;
     if (D_L39_00352CE0.pad0[0] == 0) {
-        y = (s32)((top + D_L39_002466B8 * (f32)i) * h);
-        func_L01_00412BC0(0x8066CCFFUL, D_L39_00352CE0.s2E1, -1, (f32)x, (f32)y, D_L39_002466E0);
-        func_L39_00594C00(w, y, 0x8066CCFFUL, (s32)(D_L39_00352CE0.s40 + (D_L39_00352CE0.f0C << 5)), -1);
+        y = (s32)((top + D_L39_002466B8 * (f32)i) * screen_height);
+        func_L01_00412BC0(0x8066CCFFUL, D_L39_00352CE0.s2E1, -1, (f32)label_x, (f32)y, D_L39_002466E0);
+        func_L39_00594C00(value_x, y, 0x8066CCFFUL, (s32)(D_L39_00352CE0.s40 + (D_L39_00352CE0.f0C << 5)), -1);
     }
     i = 1;
     if (D_L39_00352CE0.pad0[1] == 0) {
         y = (s32)((D_L39_002466AC + D_L39_002466B8 * (f32)i) * (f32)D_L39_00240304);
-        func_L01_00412BC0(0x8066CCFFUL, D_L39_00352CE0.s301, -1, (f32)x, (f32)y, D_L39_002466E0);
-        func_L39_00594C00(w, y, 0x8066CCFFUL, (s32)D_L39_00352CE0.s180, -1);
+        func_L01_00412BC0(0x8066CCFFUL, D_L39_00352CE0.s301, -1, (f32)label_x, (f32)y, D_L39_002466E0);
+        func_L39_00594C00(value_x, y, 0x8066CCFFUL, (s32)D_L39_00352CE0.s180, -1);
     }
     i = 2;
     if (D_L39_00352CE0.pad0[2] == 0) {
         y = (s32)((D_L39_002466AC + D_L39_002466B8 * (f32)i) * (f32)D_L39_00240304);
-        func_L01_00412BC0(0x8066CCFFUL, D_L39_00352CE0.s321, -1, (f32)x, (f32)y, D_L39_002466E0);
-        func_L39_00594C00(w, y, 0x8066CCFFUL, (s32)D_L39_00352CE0.s1C0, -1);
+        func_L01_00412BC0(0x8066CCFFUL, D_L39_00352CE0.s321, -1, (f32)label_x, (f32)y, D_L39_002466E0);
+        func_L39_00594C00(value_x, y, 0x8066CCFFUL, (s32)D_L39_00352CE0.s1C0, -1);
     }
     i = 3;
     if (D_L39_00352CE0.pad0[3] == 0) {
         y = (s32)((D_L39_002466AC + D_L39_002466B8 * (f32)i) * (f32)D_L39_00240304);
-        func_L01_00412BC0(0x8066CCFFUL, D_L39_00352CE0.s341, -1, (f32)x, (f32)y, D_L39_002466E0);
-        func_L39_00594C00(w, y, 0x8066CCFFUL, (s32)D_L39_00352CE0.s1A0, -1);
+        func_L01_00412BC0(0x8066CCFFUL, D_L39_00352CE0.s341, -1, (f32)label_x, (f32)y, D_L39_002466E0);
+        func_L39_00594C00(value_x, y, 0x8066CCFFUL, (s32)D_L39_00352CE0.s1A0, -1);
     }
     i = 4;
     if (D_L39_00352CE0.pad0[4] == 0) {
         y = (s32)((D_L39_002466AC + D_L39_002466B8 * (f32)i) * (f32)D_L39_00240304);
-        func_L01_00412BC0(0x8066CCFFUL, D_L39_00352CE0.s1E0, -1, (f32)x, (f32)y, D_L39_002466E0);
+        func_L01_00412BC0(0x8066CCFFUL, D_L39_00352CE0.s1E0, -1, (f32)label_x, (f32)y, D_L39_002466E0);
     }
     i = 5;
     if (D_L39_00352CE0.pad0[5] == 0) {
         y = (s32)((D_L39_002466AC + D_L39_002466B8 * (f32)i) * (f32)D_L39_00240304);
-        func_L01_00412BC0(0x8066CCFFUL, D_L39_00352CE0.s200, -1, (f32)x, (f32)y, D_L39_002466E0);
+        func_L01_00412BC0(0x8066CCFFUL, D_L39_00352CE0.s200, -1, (f32)label_x, (f32)y, D_L39_002466E0);
     }
     i = 6;
     if (D_L39_00352CE0.pad0[6] == 0) {
         y = (s32)((D_L39_002466AC + D_L39_002466B8 * (f32)i) * (f32)D_L39_00240304);
-        func_L01_00412BC0(0x8066CCFFUL, D_L39_00352CE0.s220, -1, (f32)x, (f32)y, D_L39_002466E0);
+        func_L01_00412BC0(0x8066CCFFUL, D_L39_00352CE0.s220, -1, (f32)label_x, (f32)y, D_L39_002466E0);
     }
     i = 7;
     if (D_L39_00352CE0.pad0[7] == 0) {
         y = (s32)((D_L39_002466AC + D_L39_002466B8 * (f32)i) * (f32)D_L39_00240304);
-        func_L01_00412BC0(0x8066CCFFUL, D_L39_00352CE0.s240, -1, (f32)x, (f32)y, D_L39_002466E0);
+        func_L01_00412BC0(0x8066CCFFUL, D_L39_00352CE0.s240, -1, (f32)label_x, (f32)y, D_L39_002466E0);
     }
     i = 8;
     if (D_L39_00352CE0.pad0[8] == 0) {
         y = (s32)((D_L39_002466AC + D_L39_002466B8 * (f32)i) * (f32)D_L39_00240304);
-        func_L01_00412BC0(0x8066CCFFUL, D_L39_00352CE0.s261, -1, (f32)x, (f32)y, D_L39_002466E0);
+        func_L01_00412BC0(0x8066CCFFUL, D_L39_00352CE0.s261, -1, (f32)label_x, (f32)y, D_L39_002466E0);
     }
     i = 9;
     if (D_L39_00352CE0.pad0[9] == 0) {
         y = (s32)((D_L39_002466AC + D_L39_002466B8 * (f32)i) * (f32)D_L39_00240304);
-        func_L01_00412BC0(0x8066CCFFUL, D_L39_00352CE0.s281, -1, (f32)x, (f32)y, D_L39_002466E0);
+        func_L01_00412BC0(0x8066CCFFUL, D_L39_00352CE0.s281, -1, (f32)label_x, (f32)y, D_L39_002466E0);
     }
     i = 10;
     if (D_L39_00352CE0.pad0[10] == 0) {
         y = (s32)((D_L39_002466AC + D_L39_002466B8 * (f32)i) * (f32)D_L39_00240304);
-        func_L01_00412BC0(0x8066CCFFUL, D_L39_00352CE0.s2A1, -1, (f32)x, (f32)y, D_L39_002466E0);
+        func_L01_00412BC0(0x8066CCFFUL, D_L39_00352CE0.s2A1, -1, (f32)label_x, (f32)y, D_L39_002466E0);
     }
 }
 /* localdecomp:end func_L39_00679F08 */

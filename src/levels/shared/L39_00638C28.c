@@ -45,9 +45,13 @@ extern s32 func_L39_005C42E8(s32, s32);
 extern s32 func_L01_00460778(s32, s32, s32, s32, void *);
 extern s32 func_L01_004606E8(s32, s32, void *, void *);
 
-s32 func_L39_00638C28(Self_00638C28 *s) {
-    s32 a;
-    s32 b;
+/* Checks for a jump out of the current state and starts it: state 0xB when R1 is held and jump
+   and the second button mask are pressed close together, otherwise state 7 for a recent jump
+   press once the state is 6 frames old. Returns 1 if a jump started or +0x320 is set, 0
+   otherwise or in state 14. */
+s32 func_L39_00638C28(Self_00638C28 *hero) {
+    s32 side;
+    s32 flip_window;
     u8 *q;
     Buf_00638C28 buf;
     u32 r;
@@ -59,10 +63,10 @@ s32 func_L39_00638C28(Self_00638C28 *s) {
     s32 i;
     u8 *d;
 
-    if (s->h320 != 0) {
+    if (hero->h320 != 0) {
         return 1;
     }
-    q = &s->b19E4;
+    q = &hero->b19E4;
     if (*q == 0) {
         r = 0;
     } else {
@@ -82,21 +86,21 @@ s32 func_L39_00638C28(Self_00638C28 *s) {
     if ((r ^ 14) == 0) {
         return 0;
     }
-    a = func_L39_00629DE0(s);
-    b = func_L01_004FF5D8(s);
-    if ((s->p2534->w1A0 & func_L39_005C42E8(8, s->s2544)) != 0) {
-        if (b > 0) {
-            if (D_001A5810.bA4[s->s2544] != 2 || (u32)(a - 2) >= 2) {
-                if (func_L01_00460778(func_L39_005C42E8(0x40, s->s2544), 0x1F000, b + 4, b, s->p2534) != 0) {
-                    s->vt->f34(s, 0xB, 1, 0, 1);
+    side = func_L39_00629DE0(hero);
+    flip_window = func_L01_004FF5D8(hero);
+    if ((hero->p2534->w1A0 & func_L39_005C42E8(8, hero->s2544)) != 0) {
+        if (flip_window > 0) {
+            if (D_001A5810.bA4[hero->s2544] != 2 || (u32)(side - 2) >= 2) {
+                if (func_L01_00460778(func_L39_005C42E8(0x40, hero->s2544), 0x1F000, flip_window + 4, flip_window, hero->p2534) != 0) {
+                    hero->vt->f34(hero, 0xB, 1, 0, 1);
                     return 1;
                 }
             }
         }
     }
-    if (s->s2F0 >= 6) {
-        if (func_L01_004606E8(func_L39_005C42E8(0x40, s->s2544), 7, 0, s->p2534) != 0) {
-            s->vt->f34(s, 7, 1, 0, 1);
+    if (hero->s2F0 >= 6) {
+        if (func_L01_004606E8(func_L39_005C42E8(0x40, hero->s2544), 7, 0, hero->p2534) != 0) {
+            hero->vt->f34(hero, 7, 1, 0, 1);
             return 1;
         }
     }

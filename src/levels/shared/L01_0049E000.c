@@ -78,7 +78,10 @@ extern s32 func_L01_0049C630(void);
 extern void func_L01_00517748(s32);
 extern void func_L01_00516090_0049E000(void *);
 
-void func_L01_0049E000(void *a0) {
+/* Activates the selected row of the menu titled with text 0x1C4, if it is unlocked: queues and
+   starts its one entry (type 0) or list of entries (type 1); the row with label 0x1C2 opens the
+   menu titled with text 0x1C3 instead. */
+void func_L01_0049E000(void *screen) {
     s32 i;
 
     if (!D_L01_002EC758_0049E000[D_L01_001D94C8].x14) {
@@ -105,7 +108,7 @@ void func_L01_0049E000(void *a0) {
         }
         if (D_L01_002EC758_0049E000[D_L01_001D94C8].x0 == 0x1C2) {
             func_L01_00517748(func_L01_0049C630());
-            func_L01_00516090_0049E000(a0);
+            func_L01_00516090_0049E000(screen);
         }
         return;
     }
@@ -119,6 +122,7 @@ extern void *D_L01_001D94E0;
 extern void *func_003BB3A8(s32);
 extern void *func_003B42F8(s32);
 extern s32 func_003B4528(void *, s32, s32, s32, s32);
+/* Takes two pooled buffers and gives them, with the level's disc table, to image loader 0. */
 void func_L01_0049E190(void) {
     D_L01_001D94DC = func_003BB3A8(1);
     D_L01_001D94E0 = func_003BB3A8(1);
@@ -131,9 +135,10 @@ extern void *func_003B42F8(s32);
 extern void *D_L01_001D94DC;
 extern void *D_L01_001D94E0;
 extern void func_003BB468(s32);
+/* Shuts down image loader 0 and returns its two buffers to the pool. */
 void func_L01_0049E1E8(void) {
-    O_49A988 *o = ((O_49A988 * (*)(s32))func_003B42F8)(0);
-    o->vt->fn(o);
+    O_49A988 *loader = ((O_49A988 * (*)(s32))func_003B42F8)(0);
+    loader->vt->fn(loader);
     func_003BB468((*(s32 *)&D_L01_001D94DC));
     func_003BB468((*(s32 *)&D_L01_001D94E0));
 }

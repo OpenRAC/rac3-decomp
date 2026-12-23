@@ -20,7 +20,7 @@ extern u8 D_L39_00476190[];
 /* asn1_object_to_text: Format the object name or dotted identifier in dst within capacity.
  * Return the text length. */
 s32 func_L39_004D9CA0(u8 *dst, s32 capacity, Asn1ObjectToTextView_004D9CA0 *object) {
-    u8 buf[0x30];
+    u8 arc_text[0x30];
     s32 nid;
     s32 total;
     s32 i;
@@ -54,15 +54,16 @@ s32 func_L39_004D9CA0(u8 *dst, s32 capacity, Asn1ObjectToTextView_004D9CA0 *obje
                 } while (cursor[i] & 0x80);
             }
         }
+        /* The first encoded value holds two arcs of the identifier, as 40 * first + second. */
         nid = func_00130760(component, 0x28);
         i++;
         if (nid > 2) {
             nid = 2;
         }
-        func_00120048(buf, D_L39_00476188, nid, component - nid * 0x28);
+        func_00120048(arc_text, D_L39_00476188, nid, component - nid * 0x28);
         component = 0;
-        nid = func_00120884(buf);
-        func_00120D28(dst, buf, capacity);
+        nid = func_00120884(arc_text);
+        func_00120D28(dst, arc_text, capacity);
         capacity -= nid;
         dst += nid;
         total = nid;
@@ -70,10 +71,10 @@ s32 func_L39_004D9CA0(u8 *dst, s32 capacity, Asn1ObjectToTextView_004D9CA0 *obje
             do {
                 component |= cursor[i] & 0x7F;
                 if ((cursor[i] & 0x80) == 0) {
-                    func_00120048(buf, D_L39_00476190, component);
-                    nid = func_00120884(buf);
+                    func_00120048(arc_text, D_L39_00476190, component);
+                    nid = func_00120884(arc_text);
                     if (capacity > 0) {
-                        func_00120D28(dst, buf, capacity);
+                        func_00120D28(dst, arc_text, capacity);
                     }
                     capacity -= nid;
                     dst += nid;
@@ -85,12 +86,12 @@ s32 func_L39_004D9CA0(u8 *dst, s32 capacity, Asn1ObjectToTextView_004D9CA0 *obje
             } while (i < len);
         }
     } else {
-        u8 *s = func_L39_004E0BC8(nid);
-        if (s == 0) {
-            s = func_L39_004E0B10(nid);
+        u8 *name = func_L39_004E0BC8(nid);
+        if (name == 0) {
+            name = func_L39_004E0B10(nid);
         }
-        func_00120D28(dst, s, capacity);
-        total = func_00120884(s);
+        func_00120D28(dst, name, capacity);
+        total = func_00120884(name);
     }
     dst[capacity - 1] = 0;
     return total;
@@ -430,17 +431,18 @@ long func_L39_004DA368(BufferCtrlView2_004DA368 *bio, s32 cmd, long num, void *p
     void *dbio;
     BufferCtrlView_004DA368 *ctx;
     long ret = 1;
-    char *p1;
-    char *p2;
-    s32 r;
+    char *input_buf;
+    char *output_buf;
+    s32 written;
     s32 i;
-    s32 *ip;
-    s32 ibs;
-    s32 obs;
+    s32 *which_buffer;
+    s32 input_size;
+    s32 output_size;
 
     ctx = bio->ptr;
 
     switch (cmd) {
+    /* Reset. */
     case 1:
         ctx->ibuf_off = 0;
         ctx->ibuf_len = 0;
@@ -451,11 +453,12 @@ long func_L39_004DA368(BufferCtrlView2_004DA368 *bio, s32 cmd, long num, void *p
     case 3:
         ret = ctx->obuf_len;
         break;
+    /* Count the lines waiting in the input buffer. */
     case 0x74:
         ret = 0;
-        p1 = ctx->ibuf;
+        input_buf = ctx->ibuf;
         for (i = ctx->ibuf_off; i < ctx->ibuf_len; i++) {
-            if (p1[i] == '\n') {
+            if (input_buf[i] == '\n') {
                 ret++;
             }
         }
@@ -472,66 +475,68 @@ long func_L39_004DA368(BufferCtrlView2_004DA368 *bio, s32 cmd, long num, void *p
             ret = func_L39_004DAE48(bio->next_bio, cmd, num, ptr);
         }
         break;
+    /* Load the input buffer with num bytes from ptr. */
     case 0x7A:
         if (num > ctx->ibuf_size) {
-            p1 = func_L39_004BEED8((s32)num);
-            if (p1 == 0) {
+            input_buf = func_L39_004BEED8((s32)num);
+            if (input_buf == 0) {
                 goto malloc_error;
             }
             if (ctx->ibuf != 0) {
                 func_L39_004BEF28(ctx->ibuf);
             }
-            ctx->ibuf = p1;
+            ctx->ibuf = input_buf;
         }
         ctx->ibuf_off = 0;
         ctx->ibuf_len = (s32)num;
         func_0011D380(ctx->ibuf, ptr, (s32)num);
         ret = 1;
         break;
+    /* Resize the buffers: ptr picks input (0) or output, and a null ptr means both. */
     case 0x75:
         if (ptr != 0) {
-            ip = (s32 *)ptr;
-            if (*ip == 0) {
-                ibs = (s32)num;
-                obs = ctx->obuf_size;
+            which_buffer = (s32 *)ptr;
+            if (*which_buffer == 0) {
+                input_size = (s32)num;
+                output_size = ctx->obuf_size;
             } else {
-                ibs = ctx->ibuf_size;
-                obs = (s32)num;
+                input_size = ctx->ibuf_size;
+                output_size = (s32)num;
             }
         } else {
-            ibs = (s32)num;
-            obs = (s32)num;
+            input_size = (s32)num;
+            output_size = (s32)num;
         }
-        p1 = ctx->ibuf;
-        p2 = ctx->obuf;
-        if (ibs > 0x400 && ibs != ctx->ibuf_size) {
-            p1 = func_L39_004BEED8((s32)num);
-            if (p1 == 0) {
+        input_buf = ctx->ibuf;
+        output_buf = ctx->obuf;
+        if (input_size > 0x400 && input_size != ctx->ibuf_size) {
+            input_buf = func_L39_004BEED8((s32)num);
+            if (input_buf == 0) {
                 goto malloc_error;
             }
         }
-        if (obs > 0x400 && obs != ctx->obuf_size) {
-            p2 = func_L39_004BEED8((s32)num);
-            if (p2 == 0) {
-                if (p1 != ctx->ibuf) {
-                    func_L39_004BEF28(p1);
+        if (output_size > 0x400 && output_size != ctx->obuf_size) {
+            output_buf = func_L39_004BEED8((s32)num);
+            if (output_buf == 0) {
+                if (input_buf != ctx->ibuf) {
+                    func_L39_004BEF28(input_buf);
                 }
                 goto malloc_error;
             }
         }
-        if (ctx->ibuf != p1) {
+        if (ctx->ibuf != input_buf) {
             func_L39_004BEF28(ctx->ibuf);
-            ctx->ibuf = p1;
+            ctx->ibuf = input_buf;
             ctx->ibuf_off = 0;
             ctx->ibuf_len = 0;
-            ctx->ibuf_size = ibs;
+            ctx->ibuf_size = input_size;
         }
-        if (ctx->obuf != p2) {
+        if (ctx->obuf != output_buf) {
             func_L39_004BEF28(ctx->obuf);
-            ctx->obuf = p2;
+            ctx->obuf = output_buf;
             ctx->obuf_off = 0;
             ctx->obuf_len = 0;
-            ctx->obuf_size = obs;
+            ctx->obuf_size = output_size;
         }
         break;
     case 0x65:
@@ -539,17 +544,18 @@ long func_L39_004DA368(BufferCtrlView2_004DA368 *bio, s32 cmd, long num, void *p
         ret = func_L39_004DAE48(bio->next_bio, cmd, num, ptr);
         func_L39_004DB090(bio);
         break;
+    /* Flush the buffered output to the next BIO. */
     case 11:
         if (ctx->obuf_len > 0) {
             for (;;) {
                 func_L39_004BB428(bio);
                 if (ctx->obuf_len > ctx->obuf_off) {
-                    r = func_L39_004DACB0(bio->next_bio, &ctx->obuf[ctx->obuf_off], ctx->obuf_len - ctx->obuf_off);
+                    written = func_L39_004DACB0(bio->next_bio, &ctx->obuf[ctx->obuf_off], ctx->obuf_len - ctx->obuf_off);
                     func_L39_004DB090(bio);
-                    if (r <= 0) {
-                        return r;
+                    if (written <= 0) {
+                        return written;
                     }
-                    ctx->obuf_off += r;
+                    ctx->obuf_off += written;
                 } else {
                     ctx->obuf_len = 0;
                     ctx->obuf_off = 0;
@@ -560,6 +566,7 @@ long func_L39_004DA368(BufferCtrlView2_004DA368 *bio, s32 cmd, long num, void *p
         }
         ret = func_L39_004DAE48(bio->next_bio, cmd, num, ptr);
         break;
+    /* Give the duplicate BIO the same buffer sizes. */
     case 12:
         dbio = ptr;
         if (!func_L39_004DAE28(dbio, 0x75, ctx->ibuf_size, 0) ||
@@ -603,30 +610,30 @@ extern void func_L39_004DB090(); /* declared in func_L39_004DA008 with its struc
 s32 func_L39_004DA7B0(BufferGetsView2_004DA7B0 *filter, char *out, s32 size) {
     BufferGetsView_004DA7B0 *bio = filter->b;
     s32 total = 0;
-    s32 rem = size - 1;
+    s32 space_left = size - 1;
     s32 found;
     s32 i;
 
-    char *p;
+    char *line_start;
 
     func_L39_004BB428(filter);
     for (;;) {
         if (bio->len > 0) {
-            p = &bio->buf[bio->off];
+            line_start = &bio->buf[bio->off];
             found = 0;
-            for (i = 0; i < bio->len && i < rem; i++) {
-                *(out++) = p[i];
-                if (p[i] == '\n') {
+            for (i = 0; i < bio->len && i < space_left; i++) {
+                *(out++) = line_start[i];
+                if (line_start[i] == '\n') {
                     found = 1;
                     i++;
                     break;
                 }
             }
             total += i;
-            rem -= i;
+            space_left -= i;
             bio->len -= i;
             bio->off += i;
-            if (found || i == rem) {
+            if (found || i == space_left) {
                 *out = 0;
                 return total;
             }

@@ -28,9 +28,9 @@ extern void func_L30_003A2808_003A1AF8(void *);
 typedef struct { f32 x, y, z, w; } __attribute__((aligned(16))) Q_3A1AF8;
 typedef struct {
     Q_3A1AF8 x0;
-    u8 p10[0x20 - 0x10]; Q_3A1AF8 x20; Q_3A1AF8 x30;
+    u8 p10[0x20 - 0x10]; Q_3A1AF8 x20; Q_3A1AF8 centre;
     u8 p40[0x54 - 0x40]; s32 x54;
-    u8 p58[0x6C - 0x58]; f32 x6C;
+    u8 p58[0x6C - 0x58]; f32 radius;
 } V_3A1AF8;
 typedef struct {
     u8 p0[0x10]; Q_3A1AF8 x10; u8 x20; u8 p21[0x60 - 0x21]; u8 x60;
@@ -38,76 +38,79 @@ typedef struct {
     u8 pAC[0xF4 - 0xAC]; f32 xF4;
 } O_3A1AF8;
 
-void func_L30_003A1AF8(O_3A1AF8 *self) {
-    V_3A1AF8 *v = *(V_3A1AF8 **)((u8 *)self + 0x68);
-    Q_3A1AF8 t;
-    Q_3A1AF8 d;
+/* Update of a vid-comic enemy (classes 0x1946 and 0x1C1A): places the moby one radius from its
+   collision center along its tilt, runs the handler for its state, then handles hits and the
+   hero. State 0x42 is death, with the explosion or debris for its class. */
+void func_L30_003A1AF8(O_3A1AF8 *moby) {
+    V_3A1AF8 *pvars = *(V_3A1AF8 **)((u8 *)moby + 0x68);
+    Q_3A1AF8 offset;
+    Q_3A1AF8 drag;
 
-    t.x = func_0038D098(func_0038DAB8(-self->xF4, -1.5707964f)) * v->x6C;
-    t.z = func_0038D0B0(func_0038DAB8(-self->xF4, -1.5707964f)) * v->x6C;
-    t.y = 0.0f;
-    vec_add_ba(&self->x10, &t, &v->x30);
-    switch (self->x20) {
+    offset.x = func_0038D098(func_0038DAB8(-moby->xF4, -1.5707964f)) * pvars->radius;
+    offset.z = func_0038D0B0(func_0038DAB8(-moby->xF4, -1.5707964f)) * pvars->radius;
+    offset.y = 0.0f;
+    vec_add_ba(&moby->x10, &offset, &pvars->centre);
+    switch (moby->x20) {
     case 1:
-        func_L30_003A1D08_003A1AF8(self);
+        func_L30_003A1D08_003A1AF8(moby);
         break;
     case 0x42:
-        if (func_L01_004561B8(self) != 0) {
-            if (v->x54 & 1) {
+        if (func_L01_004561B8(moby) != 0) {
+            if (pvars->x54 & 1) {
                 D_L30_001DE8FC--;
             }
-            func_003A52A0(1, 0, self);
-            func_003A52A0(3, 0, self);
+            func_003A52A0(1, 0, moby);
+            func_003A52A0(3, 0, moby);
         }
-        if (self != 0) {
-            if (self->xAA == 0x1946) {
-                func_L30_003A14F8(self);
+        if (moby != 0) {
+            if (moby->xAA == 0x1946) {
+                func_L30_003A14F8(moby);
             }
-            if (self->xAA == 0x1C1A) {
-                func_L30_003A1A68(self);
+            if (moby->xAA == 0x1C1A) {
+                func_L30_003A1A68(moby);
             }
         }
-        func_003C2880(self);
+        func_003C2880(moby);
         return;
     case 2:
-        func_L30_003A22F0_003A1AF8(self);
+        func_L30_003A22F0_003A1AF8(moby);
         break;
     case 3:
-        func_L30_003A2608_003A1AF8(self);
+        func_L30_003A2608_003A1AF8(moby);
         break;
     case 0:
     case 4:
-        func_L30_003A3070(self);
+        func_L30_003A3070(moby);
         break;
     case 5:
-        if (self->x60 & 2) {
-            func_L30_003A2C68(self, 1);
+        if (moby->x60 & 2) {
+            func_L30_003A2C68(moby, 1);
         }
         break;
     case 6:
-        func_L30_003A2FA8(self);
+        func_L30_003A2FA8(moby);
         break;
     case 7:
-        if (func_L01_004561B8(self) != 0) {
-            func_0038CF68(&d, &v->x20, -D_L30_001DE994);
-            vec_add_ab(&v->x0, &v->x0, &d);
+        if (func_L01_004561B8(moby) != 0) {
+            func_0038CF68(&drag, &pvars->x20, -D_L30_001DE994);
+            vec_add_ab(&pvars->x0, &pvars->x0, &drag);
         }
-        if (self->x60 & 2) {
-            func_L30_003A2C68(self, 2);
+        if (moby->x60 & 2) {
+            func_L30_003A2C68(moby, 2);
         }
         break;
     }
-    func_L30_003A2808_003A1AF8(self);
+    func_L30_003A2808_003A1AF8(moby);
 }
 /* localdecomp:end func_L30_003A1AF8 */
 
 /* localdecomp:start func_L30_003A1D08 */
 #include "vu0.h"
 typedef struct {
-    Vec4 x00;
-    Vec4 x10;
+    Vec4 velocity;
+    Vec4 target;
     Vec4 x20;
-    Vec4 x30;
+    Vec4 centre;
     f32 x40;
     f32 x44;
     u8 pad48[0x4C - 0x48];
@@ -118,12 +121,12 @@ typedef struct {
     u8 pad60[0x64 - 0x60];
     s32 x64;
     u8 pad68[0x6C - 0x68];
-    f32 x6C;
+    f32 radius;
     u8 pad70[0x74 - 0x70];
     f32 x74;
     u8 pad78[0x80 - 0x78];
-    f32 x80[32];
-    f32 x100[32];
+    f32 path_x[32];
+    f32 path_z[32];
 } V_003A1D08;
 typedef struct {
     u8 pad[0x48];
@@ -176,81 +179,85 @@ extern f32 func_L30_0034C9F8_003A1D08(void *);
 extern f32 func_0038DAB8(f32, f32);
 extern f32 func_L01_00448890_003A1D08(void *, f32, void *, f32, f32, f32, s32);
 extern void func_0038CE90(void *, void *, void *);
-void func_L30_003A1D08(O_003A1D08 *a0) {
-    V_003A1D08 *v = a0->x68;
-    s32 flag = 0;
-    s32 idx;
-    f32 dist = 9999.0f;
-    s32 i;
-    s32 j;
-    s32 r;
+/* State 1 of the vid-comic enemy: every few frames picks the path point ahead of it as the
+   target, accelerates across its surface normal towards it, moves as a colliding sphere, bounces
+   off walls and tilts to follow its motion. */
+void func_L30_003A1D08(O_003A1D08 *moby) {
+    V_003A1D08 *pvars = moby->x68;
+    s32 entered = 0;
+    s32 point_index;
+    f32 point_distance = 9999.0f;
+    s32 target_point;
+    s32 ahead;
+    s32 collided;
     f32 f;
-    Vec4 t;
-    Vec4 n;
-    Vec4 c;
-    Vec4 s;
-    Vec4 u;
-    Vec4 w;
-    Vec4 m;
+    Vec4 to_target;
+    Vec4 along;
+    Vec4 across;
+    Vec4 step;
+    Vec4 push;
+    Vec4 gravity;
+    Vec4 cross;
 
-    if (func_L01_004561B8_003A1D08(a0)) {
-        qzero(v);
-        flag = 1;
-        v->x50 = v->x64;
+    if (func_L01_004561B8_003A1D08(moby)) {
+        qzero(pvars);
+        entered = 1;
+        pvars->x50 = pvars->x64;
     }
-    if ((D_L30_001DF2C0_003A1D08 & D_L30_001DE93C_003A1D08) == (((s32)a0 >> 8) & D_L30_001DE93C_003A1D08) || flag) {
-        func_L30_003A20D0_003A1D08(a0, &idx, &dist, 1, 1);
-        if (idx != -1 && v->x4C <= idx) {
-            v->x4C = idx;
+    /* Spread the path search over frames: each moby takes its turn by address. */
+    if ((D_L30_001DF2C0_003A1D08 & D_L30_001DE93C_003A1D08) == (((s32)moby >> 8) & D_L30_001DE93C_003A1D08) || entered) {
+        func_L30_003A20D0_003A1D08(moby, &point_index, &point_distance, 1, 1);
+        if (point_index != -1 && pvars->x4C <= point_index) {
+            pvars->x4C = point_index;
         }
-        j = v->x4C + D_L30_001DE8EC_003A1D08;
-        i = 31;
-        if (j <= 31) {
-            i = j;
+        ahead = pvars->x4C + D_L30_001DE8EC_003A1D08;
+        target_point = 31;
+        if (ahead <= 31) {
+            target_point = ahead;
         }
-        v->x10.f[0] = v->x80[i];
-        v->x10.f[1] = *(f32 *)(D_001A4BE0 + 0x84);
-        v->x10.f[2] = v->x100[i];
+        pvars->target.f[0] = pvars->path_x[target_point];
+        pvars->target.f[1] = *(f32 *)(D_001A4BE0 + 0x84);
+        pvars->target.f[2] = pvars->path_z[target_point];
     }
-    vec_sub_ab(&t, &v->x10, &v->x30);
-    func_L02_003BA9F8_003A1D08(&t, &v->x20, &n, &c);
-    func_0038CF68(&s, &c, v->x5C);
-    vec_add_ab(&v->x00, &v->x00, &s);
-    func_0038CF68(&w, &v->x20, D_L30_001DE8F0_003A1D08);
-    r = func_L30_0034D1E8_003A1D08(a0, &v->x30, v, &w, v->x6C, 0.0f, 0.0f, v->x74, D_L30_001DE930_003A1D08, 0.0f, 1, 1, 1, 0);
+    vec_sub_ab(&to_target, &pvars->target, &pvars->centre);
+    func_L02_003BA9F8_003A1D08(&to_target, &pvars->x20, &along, &across);
+    func_0038CF68(&step, &across, pvars->x5C);
+    vec_add_ab(&pvars->velocity, &pvars->velocity, &step);
+    func_0038CF68(&gravity, &pvars->x20, D_L30_001DE8F0_003A1D08);
+    collided = func_L30_0034D1E8_003A1D08(moby, &pvars->centre, pvars, &gravity, pvars->radius, 0.0f, 0.0f, pvars->x74, D_L30_001DE930_003A1D08, 0.0f, 1, 1, 1, 0);
     if (D_L30_001E1221_003A1D08 != 0) {
-        vec_sub_ba(&v->x20, &D_L30_001E1200_003A1D08, &v->x30);
-        func_0038CF68(&u, &v->x20, -v->x6C);
-        vec_add_ab(&v->x30, &D_L30_001E1200_003A1D08, &u);
-        func_0038CF68(&v->x20, &v->x20, 1.0f);
-        qzero(v);
-    } else if (r == 0) {
-        if (func_L01_003FB640_003A1D08(&v->x30, 2, 0, v->x6C + func_0038CEA8(v) + D_L30_001DE8BC_003A1D08)) {
-            vec_sub_ba(&v->x20, &D_L30_001E9020_003A1D08, &v->x30);
-            func_0038CF68(&u, &v->x20, -v->x6C);
-            vec_add_ab(&v->x30, &D_L30_001E9020_003A1D08, &u);
-            func_0038CF68(&v->x20, &v->x20, 1.0f);
-            func_L02_003BA9F8_003A1D08(v, &v->x20, &n, &c);
-            v->x00.q = c.q;
+        vec_sub_ba(&pvars->x20, &D_L30_001E1200_003A1D08, &pvars->centre);
+        func_0038CF68(&push, &pvars->x20, -pvars->radius);
+        vec_add_ab(&pvars->centre, &D_L30_001E1200_003A1D08, &push);
+        func_0038CF68(&pvars->x20, &pvars->x20, 1.0f);
+        qzero(pvars);
+    } else if (collided == 0) {
+        if (func_L01_003FB640_003A1D08(&pvars->centre, 2, 0, pvars->radius + func_0038CEA8(pvars) + D_L30_001DE8BC_003A1D08)) {
+            vec_sub_ba(&pvars->x20, &D_L30_001E9020_003A1D08, &pvars->centre);
+            func_0038CF68(&push, &pvars->x20, -pvars->radius);
+            vec_add_ab(&pvars->centre, &D_L30_001E9020_003A1D08, &push);
+            func_0038CF68(&pvars->x20, &pvars->x20, 1.0f);
+            func_L02_003BA9F8_003A1D08(pvars, &pvars->x20, &along, &across);
+            pvars->velocity.q = across.q;
         } else {
-            func_L30_003A2C68_003A1D08(a0, 2);
+            func_L30_003A2C68_003A1D08(moby, 2);
         }
     }
-    a0->x48 = D_L30_001DE8B0_003A1D08 * func_0038CEA8(v) / D_L30_001DE988_003A1D08;
-    if (func_0038CAD0(&v->x50)) {
-        func_L30_003A2C68_003A1D08(a0, 7);
+    moby->x48 = D_L30_001DE8B0_003A1D08 * func_0038CEA8(pvars) / D_L30_001DE988_003A1D08;
+    if (func_0038CAD0(&pvars->x50)) {
+        func_L30_003A2C68_003A1D08(moby, 7);
     }
-    if (func_0038CEA8(&v->x20) > 0.0f) {
-        f = func_L30_0034C9F8_003A1D08(&v->x20);
+    if (func_0038CEA8(&pvars->x20) > 0.0f) {
+        f = func_L30_0034C9F8_003A1D08(&pvars->x20);
         f = func_0038DAB8(f, 1.5707964f);
-        func_L01_00448890_003A1D08(&a0->xF4, f, &v->x40, D_L30_001DE958_003A1D08, D_L30_001DE95C_003A1D08, D_L30_001DE964_003A1D08, 0);
-        func_0038CE90(&m, v, &v->x20);
-        if (m.f[1] < 0.0f) {
+        func_L01_00448890_003A1D08(&moby->xF4, f, &pvars->x40, D_L30_001DE958_003A1D08, D_L30_001DE95C_003A1D08, D_L30_001DE964_003A1D08, 0);
+        func_0038CE90(&cross, pvars, &pvars->x20);
+        if (cross.f[1] < 0.0f) {
             f = D_L30_001DE8A8_003A1D08;
         } else {
             f = D_L30_001DE8A4_003A1D08;
         }
-        func_L01_00448890_003A1D08(&a0->xF8, f, &v->x44, D_L30_001DE958_003A1D08, D_L30_001DE95C_003A1D08, D_L30_001DE964_003A1D08, 0);
+        func_L01_00448890_003A1D08(&moby->xF8, f, &pvars->x44, D_L30_001DE958_003A1D08, D_L30_001DE95C_003A1D08, D_L30_001DE964_003A1D08, 0);
     }
 }
 /* localdecomp:end func_L30_003A1D08 */
@@ -265,13 +272,13 @@ void func_L30_003A1D08(O_003A1D08 *a0) {
 typedef struct {
     u8 pad[0x20];
     Vec4 x20;
-    Vec4 x30;
+    Vec4 centre;
     u8 pad40[0x4C - 0x40];
-    s32 x4C;
+    s32 point_index;
     u8 pad50[0x80 - 0x50];
-    f32 x80[32];
-    f32 x100[32];
-    s32 x180;
+    f32 path_x[32];
+    f32 path_z[32];
+    s32 same_point_frames;
 } V_003A20D0;
 typedef struct {
     u8 pad[0x68];
@@ -284,20 +291,24 @@ __asm__(".extern D_L30_001DE8EC, 4");
 extern void func_L02_003BA9F8(void *, void *, void *, void *);
 extern f32 func_0038CE68(void *, void *);
 extern f32 func_0038CEA8(void *);
-void func_L30_003A20D0(void *a0, s32 *idx, f32 *dist, s32 all, s32 mode) {
-    V_003A20D0 *v = ((O_003A20D0 *)a0)->x68;
+/* Finds the point of the moby's 32-point path (x and z) nearest to it, searching all points or a
+   window from the last one; with mode non-zero it only considers points ahead of its heading and
+   compares the sideways distance. Writes the index (-1 if none) and distance, and counts how
+   long the result has stayed the same. */
+void func_L30_003A20D0(void *moby, s32 *out_index, f32 *out_distance, s32 search_all, s32 mode) {
+    V_003A20D0 *pvars = ((O_003A20D0 *)moby)->x68;
     s32 i;
     s32 start;
     s32 end;
 
-    *idx = -1;
-    *dist = 9999.0f;
-    if (all) {
+    *out_index = -1;
+    *out_distance = 9999.0f;
+    if (search_all) {
         start = 0;
         end = 32;
     } else {
-        start = v->x4C;
-        if (v->x180 > D_L30_001DE9F4) {
+        start = pvars->point_index;
+        if (pvars->same_point_frames > D_L30_001DE9F4) {
             start++;
         }
         end = start + D_L30_001DE8EC;
@@ -310,36 +321,36 @@ void func_L30_003A20D0(void *a0, s32 *idx, f32 *dist, s32 all, s32 mode) {
     }
     if (mode == 0) {
         for (i = start; i <= end; i++) {
-            f32 dx = v->x30.f[0] - v->x80[i];
-            f32 dz = v->x30.f[2] - v->x100[i];
+            f32 dx = pvars->centre.f[0] - pvars->path_x[i];
+            f32 dz = pvars->centre.f[2] - pvars->path_z[i];
             f32 d = dx * dx + dz * dz;
-            if (d < *dist) {
-                *idx = i;
-                *dist = d;
+            if (d < *out_distance) {
+                *out_index = i;
+                *out_distance = d;
             }
         }
     } else {
         for (i = start; i <= end; i++) {
-            Vec4 p __attribute__((aligned(16)));
-            Vec4 n;
-            Vec4 c;
-            qzero(&p);
-            p.f[0] = v->x80[i];
-            p.f[2] = v->x100[i];
-            vec_sub_ab(&p, &p, &v->x30);
-            func_L02_003BA9F8(&p, &v->x20, &n, &c);
-            if (func_0038CE68(&v->x20, &n) < 0.0f) {
-                if (func_0038CEA8(&c) < *dist) {
-                    *dist = func_0038CEA8(&c);
-                    *idx = i;
+            Vec4 to_point __attribute__((aligned(16)));
+            Vec4 along;
+            Vec4 across;
+            qzero(&to_point);
+            to_point.f[0] = pvars->path_x[i];
+            to_point.f[2] = pvars->path_z[i];
+            vec_sub_ab(&to_point, &to_point, &pvars->centre);
+            func_L02_003BA9F8(&to_point, &pvars->x20, &along, &across);
+            if (func_0038CE68(&pvars->x20, &along) < 0.0f) {
+                if (func_0038CEA8(&across) < *out_distance) {
+                    *out_distance = func_0038CEA8(&across);
+                    *out_index = i;
                 }
             }
         }
     }
-    if (v->x4C == *idx) {
-        v->x180++;
+    if (pvars->point_index == *out_index) {
+        pvars->same_point_frames++;
     } else {
-        v->x180 = 0;
+        pvars->same_point_frames = 0;
     }
 }
 /* localdecomp:end func_L30_003A20D0 */
@@ -353,25 +364,25 @@ void func_L30_003A20D0(void *a0, s32 *idx, f32 *dist, s32 all, s32 mode) {
  * 4. v->x50 > v->x68 (load order): MATCH
  */
 typedef struct {
-    Vec4 x00;
-    Vec4 x10;
+    Vec4 velocity;
+    Vec4 target;
     Vec4 x20;
-    Vec4 x30;
+    Vec4 centre;
     f32 x40;
     f32 x44;
     s32 x48;
-    s32 x4C;
+    s32 point_index;
     s32 x50;
     u8 pad54[0x60 - 0x54];
-    f32 x60;
+    f32 acceleration;
     u8 pad64[0x68 - 0x64];
     s32 x68;
-    f32 x6C;
+    f32 radius;
     u8 pad70[0x78 - 0x70];
     f32 x78;
     u8 pad7C[0x80 - 0x7C];
-    f32 x80[32];
-    f32 x100[32];
+    f32 path_x[32];
+    f32 path_z[32];
 } V_003A22F0;
 typedef struct {
     u8 pad[0x48];
@@ -427,61 +438,64 @@ extern f32 func_L01_00448890(void *, f32, void *, f32, f32, f32, s32);
 extern s32 func_L01_003FB640(void *, s32, u8 *, f32);
 extern void func_L30_003A2C68(void *, s32);
 extern f32 func_0038CEA8(void *);
-void func_L30_003A22F0(O_003A22F0 *a0) {
-    V_003A22F0 *v = a0->x68;
-    s32 flag = 0;
-    s32 idx;
-    f32 dist;
-    s32 i;
-    s32 n;
-    s32 j;
-    f32 f;
-    Vec4 t __attribute__((aligned(16)));
+/* State 2 of the vid-comic enemy: flies towards a path point ahead with a speed that pulses over
+   D_L30_001DE998 frames, and after a delay, if it touches the world, turns to state 3 heading
+   for the contact point. */
+void func_L30_003A22F0(O_003A22F0 *moby) {
+    V_003A22F0 *pvars = moby->x68;
+    s32 entered = 0;
+    s32 point_index;
+    f32 point_distance;
+    s32 target_point;
+    s32 frame;
+    s32 ahead;
+    f32 pulse;
+    Vec4 to_target __attribute__((aligned(16)));
 
     if (D_L30_001DE910) {
-        func_L30_003A2DE8(a0);
+        func_L30_003A2DE8(moby);
     }
-    if (func_L01_004561B8(a0)) {
-        qzero(&v->x20);
-        v->x50 = 0;
-        flag = 1;
-        v->x20.f[2] = -1.0f;
-        v->x44 = 0;
+    if (func_L01_004561B8(moby)) {
+        qzero(&pvars->x20);
+        pvars->x50 = 0;
+        entered = 1;
+        pvars->x20.f[2] = -1.0f;
+        pvars->x44 = 0;
     }
-    if ((D_L30_001DF2C0 & D_L30_001DE93C) == (((s32)a0 >> 8) & D_L30_001DE93C) || flag) {
-        func_L30_003A20D0(a0, &idx, &dist, flag, 0);
-        if (idx != -1) {
-            v->x4C = idx;
+    if ((D_L30_001DF2C0 & D_L30_001DE93C) == (((s32)moby >> 8) & D_L30_001DE93C) || entered) {
+        func_L30_003A20D0(moby, &point_index, &point_distance, entered, 0);
+        if (point_index != -1) {
+            pvars->point_index = point_index;
         }
-        j = v->x4C + D_L30_001DE8EC;
-        i = 31;
-        if (j <= 31) {
-            i = j;
+        ahead = pvars->point_index + D_L30_001DE8EC;
+        target_point = 31;
+        if (ahead <= 31) {
+            target_point = ahead;
         }
-        v->x10.f[0] = v->x80[i];
-        v->x10.f[1] = *(f32 *)(D_001A4BE0 + 0x84);
-        v->x10.f[2] = v->x100[i];
+        pvars->target.f[0] = pvars->path_x[target_point];
+        pvars->target.f[1] = *(f32 *)(D_001A4BE0 + 0x84);
+        pvars->target.f[2] = pvars->path_z[target_point];
     }
-    n = v->x50 + 1;
-    v->x50 = n;
-    f = func_0038DB48((f32)(n % D_L30_001DE998) / (f32)D_L30_001DE998 * 3.1415927f);
-    vec_sub_ba(&t, &v->x10, &v->x30);
-    f = func_0038D0B0(f);
-    func_0038CF68(&t, &t, v->x60 * (D_L30_001DE99C * f + 1.0f));
-    vec_add_ba(&v->x00, &v->x00, &t);
-    func_L30_0034D1E8(a0, &v->x30, v, D_L30_001D66B0, v->x6C, 0.0f, v->x78, v->x78, D_L30_001DE930, 0.0f, 1, 0, 0, 1);
-    func_L01_00448890(&a0->xF4, 0.0f, &v->x40, D_L30_001DE958, D_L30_001DE95C, D_L30_001DE964, 0);
-    func_L01_00448890(&a0->xF8, v->x00.f[0] > 0.0f ? D_L30_001DE8A8 : D_L30_001DE8A4, &v->x44, D_L30_001DE958, D_L30_001DE95C, D_L30_001DE964, 0);
-    if (a0->xAA != 0x1C1A && v->x50 > v->x68
-        && (D_L30_001DF2C0 & D_L30_001DE93C) == (((s32)a0 >> 8) & D_L30_001DE93C)
-        && func_L01_003FB640(&v->x30, 2, 0, D_L30_001DE904)) {
-        v->x10.q = D_L30_001E9020.q;
-        vec_sub_ab(&v->x20, &v->x10, &v->x30);
-        func_0038CF68(&v->x20, &v->x20, 1.0f);
-        func_L30_003A2C68(a0, 3);
+    frame = pvars->x50 + 1;
+    pvars->x50 = frame;
+    pulse = func_0038DB48((f32)(frame % D_L30_001DE998) / (f32)D_L30_001DE998 * 3.1415927f);
+    vec_sub_ba(&to_target, &pvars->target, &pvars->centre);
+    pulse = func_0038D0B0(pulse);
+    func_0038CF68(&to_target, &to_target, pvars->acceleration * (D_L30_001DE99C * pulse + 1.0f));
+    vec_add_ba(&pvars->velocity, &pvars->velocity, &to_target);
+    func_L30_0034D1E8(moby, &pvars->centre, pvars, D_L30_001D66B0, pvars->radius, 0.0f, pvars->x78, pvars->x78, D_L30_001DE930, 0.0f, 1, 0, 0, 1);
+    func_L01_00448890(&moby->xF4, 0.0f, &pvars->x40, D_L30_001DE958, D_L30_001DE95C, D_L30_001DE964, 0);
+    func_L01_00448890(&moby->xF8, pvars->velocity.f[0] > 0.0f ? D_L30_001DE8A8 : D_L30_001DE8A4, &pvars->x44, D_L30_001DE958, D_L30_001DE95C, D_L30_001DE964, 0);
+    if (moby->xAA != 0x1C1A && pvars->x50 > pvars->x68
+        && (D_L30_001DF2C0 & D_L30_001DE93C) == (((s32)moby >> 8) & D_L30_001DE93C)
+        && func_L01_003FB640(&pvars->centre, 2, 0, D_L30_001DE904)) {
+        pvars->target.q = D_L30_001E9020.q;
+        vec_sub_ab(&pvars->x20, &pvars->target, &pvars->centre);
+        func_0038CF68(&pvars->x20, &pvars->x20, 1.0f);
+        func_L30_003A2C68(moby, 3);
         return;
     }
-    a0->x48 = D_L30_001DE8D8 * func_0038CEA8(v) / D_L30_001DE990;
+    moby->x48 = D_L30_001DE8D8 * func_0038CEA8(pvars) / D_L30_001DE990;
 }
 /* localdecomp:end func_L30_003A22F0 */
 
@@ -496,16 +510,16 @@ void func_L30_003A22F0(O_003A22F0 *a0) {
  * 6. func_L30_0034D1E8 returns s32 (retail: lw $v0, 0xBC($sp) at its exit): MATCH
  */
 typedef struct {
-    Vec4 x00;
-    Vec4 x10;
+    Vec4 velocity;
+    Vec4 target;
     Vec4 x20;
-    Vec4 x30;
+    Vec4 centre;
     f32 x40;
     f32 x44;
     u8 pad48[0x60 - 0x48];
-    f32 x60;
+    f32 acceleration;
     u8 pad64[0x6C - 0x64];
-    f32 x6C;
+    f32 radius;
     u8 pad70[0x78 - 0x70];
     f32 x78;
 } V_003A2608;
@@ -548,41 +562,43 @@ extern f32 func_0038DAB8(f32, f32);
 extern f32 func_L01_00448890(void *, f32, void *, f32, f32, f32, s32);
 extern void func_0038CE90(void *, void *, void *);
 extern void func_L30_003A2C68(void *, s32);
-void func_L30_003A2608(O_003A2608 *a0) {
-    V_003A2608 *v = a0->x68;
-    Vec4 t;
-    Vec4 u;
-    Vec4 w;
+/* State 3 of the vid-comic enemy: accelerates to its target point, and on hitting the world
+   snaps to the surface and switches to state 5. Tilts to follow its motion. */
+void func_L30_003A2608(O_003A2608 *moby) {
+    V_003A2608 *pvars = moby->x68;
+    Vec4 to_target;
+    Vec4 push;
+    Vec4 to_target_new;
 
     if (D_L30_001DE910) {
-        func_L30_003A2DE8(a0);
+        func_L30_003A2DE8(moby);
     }
-    vec_sub_ba(&t, &v->x10, &v->x30);
-    func_0038CF68(&t, &t, v->x60);
-    vec_add_ab(&v->x00, &v->x00, &t);
-    func_L30_0034D1E8(a0, &v->x30, v, D_L30_001D66B0, v->x6C, 0.0f, v->x78, v->x78, D_L30_001DE930, 0.0f, 1, 0, 0, 1);
+    vec_sub_ba(&to_target, &pvars->target, &pvars->centre);
+    func_0038CF68(&to_target, &to_target, pvars->acceleration);
+    vec_add_ab(&pvars->velocity, &pvars->velocity, &to_target);
+    func_L30_0034D1E8(moby, &pvars->centre, pvars, D_L30_001D66B0, pvars->radius, 0.0f, pvars->x78, pvars->x78, D_L30_001DE930, 0.0f, 1, 0, 0, 1);
     if (D_L30_001E1220 != 0) {
-        vec_sub_ba(&v->x20, &D_L30_001E11F0, &v->x30);
-        func_0038CF68(&u, &v->x20, -v->x6C);
-        vec_add_ab(&v->x30, &D_L30_001E11F0, &u);
-        func_0038CF68(&v->x20, &v->x20, 1.0f);
-        func_L30_003A2C68(a0, 5);
+        vec_sub_ba(&pvars->x20, &D_L30_001E11F0, &pvars->centre);
+        func_0038CF68(&push, &pvars->x20, -pvars->radius);
+        vec_add_ab(&pvars->centre, &D_L30_001E11F0, &push);
+        func_0038CF68(&pvars->x20, &pvars->x20, 1.0f);
+        func_L30_003A2C68(moby, 5);
     }
-    if (func_0038CEA8(v) > 0.0f) {
-        f32 f = func_L30_0034C9F8(&v->x20);
-        f = func_0038DAB8(f, 1.5707964f);
-        func_L01_00448890(&a0->xF4, f, &v->x40, D_L30_001DE958, D_L30_001DE95C, D_L30_001DE964, 0);
-        vec_sub_ab(&w, &v->x10, &v->x30);
-        func_0038CE90(&u, v, &w);
-        if (u.f[1] < 0.0f) {
-            f = D_L30_001DE8A8;
+    if (func_0038CEA8(pvars) > 0.0f) {
+        f32 angle = func_L30_0034C9F8(&pvars->x20);
+        angle = func_0038DAB8(angle, 1.5707964f);
+        func_L01_00448890(&moby->xF4, angle, &pvars->x40, D_L30_001DE958, D_L30_001DE95C, D_L30_001DE964, 0);
+        vec_sub_ab(&to_target_new, &pvars->target, &pvars->centre);
+        func_0038CE90(&push, pvars, &to_target_new);
+        if (push.f[1] < 0.0f) {
+            angle = D_L30_001DE8A8;
         } else {
-            f = D_L30_001DE8A4;
+            angle = D_L30_001DE8A4;
         }
-        func_L01_00448890(&a0->xF8, f, &v->x44,
+        func_L01_00448890(&moby->xF8, angle, &pvars->x44,
                           D_L30_001DE958, D_L30_001DE95C, D_L30_001DE964, 0);
     }
-    a0->x48 = D_L30_001DE8D8 * func_0038CEA8(v) / D_L30_001DE990;
+    moby->x48 = D_L30_001DE8D8 * func_0038CEA8(pvars) / D_L30_001DE990;
 }
 /* localdecomp:end func_L30_003A2608 */
 
@@ -607,14 +623,14 @@ typedef struct M_003A2808 {
     s16 xAA;
 } M_003A2808;
 typedef struct V_003A2808 {
-    Vec4 x00;
+    Vec4 velocity;
     u8 pad10[0x30 - 0x10];
-    Vec4 x30;
+    Vec4 centre;
     u8 pad40[0x54 - 0x40];
-    s32 x54;
+    s32 flags;
     s32 x58;
     u8 pad5C[0x7C - 0x5C];
-    s32 x7C;
+    s32 fuse_timer;
     u8 pad80[0xFC - 0x80];
     f32 xFC;
     u8 pad100[0x17C - 0x100];
@@ -657,75 +673,79 @@ extern void func_L30_0034CB68(void *, void *, s32, s32, s32, s32, f32, f32);
 extern s32 func_003A52A0(s32, s32, void *);
 extern s32 func_0038CAD0(void *);
 extern f32 func_0038CF00(void *, void *);
-void func_L30_003A2808(M_003A2808 *a0) {
-    V_003A2808 *v = a0->x68;
-    u8 *h;
-    P_003A2808 *p;
-    M_003A2808 *q;
-    s16 c;
-    Vec4 d __attribute__((aligned(16)));
-    f32 t[3];
-    Vec4 s __attribute__((aligned(16)));
+/* Runs after the enemy's state handler. A queued hit knocks it flying (state 6) or kills it
+   (state 0x42) and sets off nearby explosives; it also keeps the moby in the hero's depth plane,
+   damages the hero on contact, counts down the chain-blast fuse and kills it when it falls low
+   enough. */
+void func_L30_003A2808(M_003A2808 *moby) {
+    V_003A2808 *pvars = moby->x68;
+    u8 *hero_data;
+    P_003A2808 *hit;
+    M_003A2808 *attacker;
+    s16 attacker_class;
+    Vec4 to_hero __attribute__((aligned(16)));
+    f32 floor_point[3];
+    Vec4 push __attribute__((aligned(16)));
 
-    p = func_L01_00447490(a0, 0x10000, 0);
-    if (p != 0) {
-        a0->xA8 = 0xFF;
-        if (a0->x20 != 4) {
-            if (a0->xAA != 0x1C1A || v->x7C + D_L30_001DE954 < D_L30_001DF2C0) {
-                if (p->x2C > 0.0f) {
-                    q = p->x20;
-                    if (q != 0) {
-                        c = q->xAA;
-                        if (c != 0x1946 && c != 0x1C1A) {
-                            h = D_001A4BE0;
-                            if (c == (*(M_003A2808 **)(h + 0x25C0))->xAA) {
-                                s.q = p->x10.q;
-                                func_0038CF68(&s, &s, 1.0f);
-                                func_0038CF68(v, h + 0x110, D_L30_001DE9F8);
-                                vec_add_ba(&v->x00, &v->x00, &s);
-                                func_0038CF68(v, v, func_003824E0(D_L30_001DE980, D_L30_001DE97C));
-                                func_L30_003A2C68(a0, 6);
-                            } else if (c == 0x1678) {
-                                vec_sub_ba(&v->x00, &v->x30, &q->x10);
-                                func_0038CF68(v, v, func_003824E0(D_L30_001DE980, D_L30_001DE97C));
-                                func_L30_003A2C68(a0, 6);
+    hit = func_L01_00447490(moby, 0x10000, 0);
+    if (hit != 0) {
+        moby->xA8 = 0xFF;
+        if (moby->x20 != 4) {
+            if (moby->xAA != 0x1C1A || pvars->fuse_timer + D_L30_001DE954 < D_L30_001DF2C0) {
+                if (hit->x2C > 0.0f) {
+                    attacker = hit->x20;
+                    if (attacker != 0) {
+                        attacker_class = attacker->xAA;
+                        if (attacker_class != 0x1946 && attacker_class != 0x1C1A) {
+                            hero_data = D_001A4BE0;
+                            if (attacker_class == (*(M_003A2808 **)(hero_data + 0x25C0))->xAA) {
+                                push.q = hit->x10.q;
+                                func_0038CF68(&push, &push, 1.0f);
+                                func_0038CF68(pvars, hero_data + 0x110, D_L30_001DE9F8);
+                                vec_add_ba(&pvars->velocity, &pvars->velocity, &push);
+                                func_0038CF68(pvars, pvars, func_003824E0(D_L30_001DE980, D_L30_001DE97C));
+                                func_L30_003A2C68(moby, 6);
+                            } else if (attacker_class == 0x1678) {
+                                vec_sub_ba(&pvars->velocity, &pvars->centre, &attacker->x10);
+                                func_0038CF68(pvars, pvars, func_003824E0(D_L30_001DE980, D_L30_001DE97C));
+                                func_L30_003A2C68(moby, 6);
                             } else {
-                                func_L30_003A2C68(a0, 0x42);
+                                func_L30_003A2C68(moby, 0x42);
                             }
-                            func_L30_003A2AF8(a0);
+                            func_L30_003A2AF8(moby);
                         }
                     }
                 }
             }
         }
     }
-    if (a0->x20 == 6) {
-        func_L30_003A2AF8(a0);
+    if (moby->x20 == 6) {
+        func_L30_003A2AF8(moby);
     }
-    h = D_001A4BE0;
-    a0->x10.f[1] = *(f32 *)(h + 0x84);
-    if ((D_L30_001DF2C0 & D_L30_001DE8C0) == (((s32)a0 >> 8) & D_L30_001DE8C0)) {
-        if (a0->x20 != 4) {
-            vec_sub_ba(&d, h + 0x80, &a0->x10);
-            func_0038CF68(&d, &d, 1.0f);
-            func_L30_0034CB68(a0, &d, 1, -1, 0, 0, D_L30_001DE8AC, D_L30_001DE92C);
-            if (D_L30_001E9018[0] != 0 && D_L30_001E9018[0] == *(s32 *)(h + 0x25C0) && v->x58 == 0) {
-                func_003A52A0(0, 0, a0);
-                v->x58 = D_L30_001DE940;
+    hero_data = D_001A4BE0;
+    moby->x10.f[1] = *(f32 *)(hero_data + 0x84);
+    if ((D_L30_001DF2C0 & D_L30_001DE8C0) == (((s32)moby >> 8) & D_L30_001DE8C0)) {
+        if (moby->x20 != 4) {
+            vec_sub_ba(&to_hero, hero_data + 0x80, &moby->x10);
+            func_0038CF68(&to_hero, &to_hero, 1.0f);
+            func_L30_0034CB68(moby, &to_hero, 1, -1, 0, 0, D_L30_001DE8AC, D_L30_001DE92C);
+            if (D_L30_001E9018[0] != 0 && D_L30_001E9018[0] == *(s32 *)(hero_data + 0x25C0) && pvars->x58 == 0) {
+                func_003A52A0(0, 0, moby);
+                pvars->x58 = D_L30_001DE940;
             }
         }
     }
-    if ((v->x54 & 4) && func_0038CAD0(&v->x7C)) {
-        func_L30_003A2AF8(a0);
-        func_L30_003A2C68(a0, 0x42);
+    if ((pvars->flags & 4) && func_0038CAD0(&pvars->fuse_timer)) {
+        func_L30_003A2AF8(moby);
+        func_L30_003A2C68(moby, 0x42);
     }
-    if (a0->x20 != 4) {
-        u8 *hh = D_001A4BE0;
-        t[0] = v->xFC;
-        t[1] = *(f32 *)(hh + 0x84);
-        t[2] = v->x17C;
-        if (func_0038CF00(&v->x30, t) <= D_L30_001DE8D4 && a0->x20 != 0x42) {
-            func_L30_003A2C68(a0, 0x42);
+    if (moby->x20 != 4) {
+        u8 *hero_data2 = D_001A4BE0;
+        floor_point[0] = pvars->xFC;
+        floor_point[1] = *(f32 *)(hero_data2 + 0x84);
+        floor_point[2] = pvars->x17C;
+        if (func_0038CF00(&pvars->centre, floor_point) <= D_L30_001DE8D4 && moby->x20 != 0x42) {
+            func_L30_003A2C68(moby, 0x42);
         }
     }
 }
@@ -739,7 +759,7 @@ typedef struct {
     u8 pad10[0x54 - 0x10];
     s32 flags;
     u8 pad58[0x7C - 0x58];
-    s32 w7C;
+    s32 fuse_timer;
 } V_003A2AF8;
 
 typedef struct {
@@ -770,32 +790,34 @@ extern f32 func_0038CF00(void *, void *);
 extern f32 func_0038CEA8(void *);
 extern void func_0038CE20(void *, void *, f32);
 
-void func_L30_003A2AF8(void *arg0)
+/* Sets off every unfused explosive moby (class 0x1946) within D_L30_001DE8F8 of this one: flags
+   it, gives it a fuse that is longer the farther it is, and pushes it away. */
+void func_L30_003A2AF8(void *moby_ptr)
 {
-    M_003A2AF8 *m = arg0;
-    void *w = m->vars;
-    s32 n;
+    M_003A2AF8 *moby = moby_ptr;
+    void *pvars = moby->vars;
+    s32 count;
     s32 i;
-    O_003A2AF8 *o;
-    V_003A2AF8 *v;
-    Vec4 d;
+    O_003A2AF8 *other;
+    V_003A2AF8 *other_pvars;
+    Vec4 away;
 
-    n = func_003D4D00(&m->pos, 1, m, 0, D_L30_001DE8F8);
-    for (i = 0; i < n; i++) {
-        o = D_L30_001ED080[i];
-        if (o == 0 || o->xAA != 0x1946) {
+    count = func_003D4D00(&moby->pos, 1, moby, 0, D_L30_001DE8F8);
+    for (i = 0; i < count; i++) {
+        other = D_L30_001ED080[i];
+        if (other == 0 || other->xAA != 0x1946) {
             continue;
         }
-        v = o->vars;
-        if (v == 0 || (v->flags & 4)) {
+        other_pvars = other->vars;
+        if (other_pvars == 0 || (other_pvars->flags & 4)) {
             continue;
         }
-        v->flags |= 4;
-        v->w7C = (s32)((f32)D_L30_001DE8E8 * 0.5f
-                       * (func_0038CF00(&m->pos, &o->pos) / D_L30_001DE8F8 + 1.0f));
-        vec_sub_ba(&d, &o->pos, &m->pos);
-        func_0038CE20(&d, &d, func_0038CEA8(w) * D_L30_001DE9FC);
-        vec_add_ab(&v->vel, &v->vel, &d);
+        other_pvars->flags |= 4;
+        other_pvars->fuse_timer = (s32)((f32)D_L30_001DE8E8 * 0.5f
+                       * (func_0038CF00(&moby->pos, &other->pos) / D_L30_001DE8F8 + 1.0f));
+        vec_sub_ba(&away, &other->pos, &moby->pos);
+        func_0038CE20(&away, &away, func_0038CEA8(pvars) * D_L30_001DE9FC);
+        vec_add_ab(&other_pvars->vel, &other_pvars->vel, &away);
     }
 }
 /* localdecomp:end func_L30_003A2AF8 */

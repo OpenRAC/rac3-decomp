@@ -46,42 +46,44 @@ extern f32 D_L31_001DD158;
 extern void func_L01_004450F0(void *, s32, s32);
 extern void func_003C3A10(void *, s32, s32, s32);
 
-void func_L31_0034AA20(M_0034AA20 *m, s32 arg) {
-    func_L01_004450F0(m, arg, -1);
-    switch (m->state) {
+/* Puts the throwing enemy into state arg and starts the matching animation and playback speed;
+   hurt and dying states also push the animation on by one step. */
+void func_L31_0034AA20(M_0034AA20 *moby, s32 state) {
+    func_L01_004450F0(moby, state, -1);
+    switch (moby->state) {
     case 0:
         break;
     case 0x42:
-        m->f48 = 0.0f;
+        moby->f48 = 0.0f;
         break;
     case 1:
-        if (m->anim != 6) {
-            func_003C3A10(m, 6, D_L31_001DD158, D_L31_001DD154);
+        if (moby->anim != 6) {
+            func_003C3A10(moby, 6, D_L31_001DD158, D_L31_001DD154);
         }
-        m->f48 = D_L31_001DD130;
-        m->f44 += m->f4C;
+        moby->f48 = D_L31_001DD130;
+        moby->f44 += moby->f4C;
         break;
     case 2:
-        if (m->anim != 4) {
-            func_003C3A10(m, 4, 0, (D_L31_001DD13C * 5 + 2) / 6);
+        if (moby->anim != 4) {
+            func_003C3A10(moby, 4, 0, (D_L31_001DD13C * 5 + 2) / 6);
         }
-        m->f48 = D_L31_001DD138;
+        moby->f48 = D_L31_001DD138;
         break;
     case 3:
-        if (m->anim != 1) {
-            func_003C3A10(m, 1, 0, (D_L31_001DD13C * 5 + 2) / 6);
+        if (moby->anim != 1) {
+            func_003C3A10(moby, 1, 0, (D_L31_001DD13C * 5 + 2) / 6);
         }
-        m->f48 = D_L31_001DD134;
+        moby->f48 = D_L31_001DD134;
         break;
     case 4:
-        func_003C3A10(m, 5, D_L31_001DD148, D_L31_001DD14C);
-        m->f44 += m->f4C;
+        func_003C3A10(moby, 5, D_L31_001DD148, D_L31_001DD14C);
+        moby->f44 += moby->f4C;
         break;
     case 5:
-        if (m->anim != 1) {
-            func_003C3A10(m, 1, 0, (D_L31_001DD13C * 5 + 2) / 6);
+        if (moby->anim != 1) {
+            func_003C3A10(moby, 1, 0, (D_L31_001DD13C * 5 + 2) / 6);
         }
-        m->f48 = D_L31_001DD120;
+        moby->f48 = D_L31_001DD120;
         break;
     }
 }
@@ -115,22 +117,24 @@ extern s32 D_L31_001DD304;
 __asm__(".extern D_L31_001DD304, 4");
 extern Light_0034ABB8 D_L31_001F01C0[];
 
-void func_L31_0034ABB8(Moby_0034ABB8 *m, s32 idx) {
-    Vars_0034ABB8 *v;
-    s32 h;
-    s32 c;
-    Light_0034ABB8 *l;
+/* Adds a blue point light at the moby, tints it, records it in the light table and remembers
+   which slot belongs to piece idx. */
+void func_L31_0034ABB8(Moby_0034ABB8 *moby, s32 idx) {
+    Vars_0034ABB8 *vars;
+    s32 light;
+    s32 colour;
+    Light_0034ABB8 *entry;
     f32 r, g, b;
 
-    v = m->vars;
-    h = func_L01_00424B88(m->pos, 0x4080FF, 10.5f, 0.0f);
-    c = D_L31_001DD304;
-    l = &D_L31_001F01C0[h];
-    D_L31_001DD2A8[v->n] = h;
-    l->r = (c & 0xFF) * 0.0078125f;
-    l->g = ((c >> 8) & 0xFF) * 0.0078125f;
-    l->b = ((c >> 16) & 0xFF) * 0.0078125f;
-    D_L31_001DD2C8[idx] = v->n;
-    v->n++;
+    vars = moby->vars;
+    light = func_L01_00424B88(moby->pos, 0x4080FF, 10.5f, 0.0f);
+    colour = D_L31_001DD304;
+    entry = &D_L31_001F01C0[light];
+    D_L31_001DD2A8[vars->n] = light;
+    entry->r = (colour & 0xFF) * 0.0078125f;
+    entry->g = ((colour >> 8) & 0xFF) * 0.0078125f;
+    entry->b = ((colour >> 16) & 0xFF) * 0.0078125f;
+    D_L31_001DD2C8[idx] = vars->n;
+    vars->n++;
 }
 /* localdecomp:end func_L31_0034ABB8 */

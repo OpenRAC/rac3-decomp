@@ -3,53 +3,57 @@
 /* localdecomp:start func_L01_0044ABD0 */
 extern s32 func_0038CB00(u8 *);
 extern void func_L01_0043B9E8(void *, s32, s32, s32);
-void func_L01_0044ABD0(void *owner, u8 *obj) {
+/* Steps a moby's color pulse: fades from the first color to the second, then back, then stops
+   with the first color. A second-color channel of 0 leaves that channel unchanged. */
+void func_L01_0044ABD0(void *moby, u8 *pulse) {
     s32 r, g, b;
-    f32 limit, f;
-    if (*(s16 *)obj == 0) return;
-    if (func_0038CB00(obj) != 0) {
-        if (*(s16 *)(obj + 2) != 0) {
-            func_L01_0043B9E8(owner, obj[4], obj[5], obj[6]);
+    f32 duration, progress;
+    if (*(s16 *)pulse == 0) return;
+    if (func_0038CB00(pulse) != 0) {
+        if (*(s16 *)(pulse + 2) != 0) {
+            func_L01_0043B9E8(moby, pulse[4], pulse[5], pulse[6]);
             return;
         }
-        *(s16 *)(obj + 2) = 1;
-        *(s16 *)obj = (*(s16 *)(obj + 0xE) * 5 + 2) / 6;
+        *(s16 *)(pulse + 2) = 1;
+        *(s16 *)pulse = (*(s16 *)(pulse + 0xE) * 5 + 2) / 6;
     }
-    if (*(s16 *)(obj + 2) == 0) {
-        limit = (f32)((*(s16 *)(obj + 0xC) * 5 + 2) / 6);
-        f = (limit - (f32)*(s16 *)obj) / limit;
-        r = obj[7] ? (s32)((f32)obj[4] + (f32)(obj[7] - obj[4]) * f) : obj[4];
-        g = obj[8] ? (s32)((f32)obj[5] + (f32)(obj[8] - obj[5]) * f) : obj[5];
-        b = obj[9] ? (s32)((f32)obj[6] + (f32)(obj[9] - obj[6]) * f) : obj[6];
+    if (*(s16 *)(pulse + 2) == 0) {
+        duration = (f32)((*(s16 *)(pulse + 0xC) * 5 + 2) / 6);
+        progress = (duration - (f32)*(s16 *)pulse) / duration;
+        r = pulse[7] ? (s32)((f32)pulse[4] + (f32)(pulse[7] - pulse[4]) * progress) : pulse[4];
+        g = pulse[8] ? (s32)((f32)pulse[5] + (f32)(pulse[8] - pulse[5]) * progress) : pulse[5];
+        b = pulse[9] ? (s32)((f32)pulse[6] + (f32)(pulse[9] - pulse[6]) * progress) : pulse[6];
     } else {
-        limit = (f32)((*(s16 *)(obj + 0xE) * 5 + 2) / 6);
-        f = (limit - (f32)*(s16 *)obj) / limit;
-        r = obj[7] ? (s32)((f32)obj[7] + (f32)(obj[4] - obj[7]) * f) : obj[4];
-        g = obj[8] ? (s32)((f32)obj[8] + (f32)(obj[5] - obj[8]) * f) : obj[5];
-        b = obj[9] ? (s32)((f32)obj[9] + (f32)(obj[6] - obj[9]) * f) : obj[6];
+        duration = (f32)((*(s16 *)(pulse + 0xE) * 5 + 2) / 6);
+        progress = (duration - (f32)*(s16 *)pulse) / duration;
+        r = pulse[7] ? (s32)((f32)pulse[7] + (f32)(pulse[4] - pulse[7]) * progress) : pulse[4];
+        g = pulse[8] ? (s32)((f32)pulse[8] + (f32)(pulse[5] - pulse[8]) * progress) : pulse[5];
+        b = pulse[9] ? (s32)((f32)pulse[9] + (f32)(pulse[6] - pulse[9]) * progress) : pulse[6];
     }
-    func_L01_0043B9E8(owner, r, g, b);
+    func_L01_0043B9E8(moby, r, g, b);
 }
 /* localdecomp:end func_L01_0044ABD0 */
 
 /* localdecomp:start func_L01_0044AE78 */
 #include "vu0.h"
-/* wraps an angle into [-pi, pi) */
-f32 func_L01_0044AE78(f32 x) {
-    f32 w;
-    x = (x + 3.1415927f) / 6.2831855f;
-    w = cvtsw_asm(cvtws_asm(x));
-    w = x - w;
-    x = w * 6.2831855f;
-    return x - 3.1415927f;
+/* Wraps an angle into [-pi, pi). The whole turns are removed by truncating towards zero, so an
+   angle below -pi stays below it. */
+f32 func_L01_0044AE78(f32 angle) {
+    f32 whole;
+    angle = (angle + 3.1415927f) / 6.2831855f;
+    whole = cvtsw_asm(cvtws_asm(angle));
+    whole = angle - whole;
+    angle = whole * 6.2831855f;
+    return angle - 3.1415927f;
 }
 /* localdecomp:end func_L01_0044AE78 */
 
 /* localdecomp:start func_L01_0044AEB8 */
 extern s32 func_003C4B50(u8 *a0);
-s32 func_L01_0044AEB8(u8 *a0) {
-    if (a0 == 0) return 0;
-    if (func_003C4B50(a0) != 0) return *(s16 *)(a0 + 0xAA) == 0x1F6;
+/* Returns 0 for no moby and 1 if func_003C4B50 rejects it; otherwise whether its class is 0x1F6. */
+s32 func_L01_0044AEB8(u8 *moby) {
+    if (moby == 0) return 0;
+    if (func_003C4B50(moby) != 0) return *(s16 *)(moby + 0xAA) == 0x1F6;
     return 1;
 }
 /* localdecomp:end func_L01_0044AEB8 */

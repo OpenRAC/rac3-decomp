@@ -30,39 +30,42 @@ extern vu0_v4 D_00222400_003A8440[];
 extern void func_0038D3E0(void *, void *, void *);
 extern void func_0038D348(void *, void *, f32);
 
+/* Updates the cutscene's extra effect (slot 0, frames 150 to 1800): places its four points on
+   the ship actor, each pulled 2% toward the camera, and attaches it to actor 3. After the last
+   frame the effect is removed. */
 void func_003A8440(void) {
-    O_003A8440 *m;
-    vu0_v4 local;
-    s32 lo = -1, hi = 9999, index = 0;
+    O_003A8440 *ship;
+    vu0_v4 to_camera;
+    s32 first_frame = -1, last_frame = 9999, actor_index = 0;
     s32 i;
     s32 j;
 
     if (D_00225700_003A8440.f30 == 0) {
-        lo = 150;
-        hi = 1800;
-        index = 3;
+        first_frame = 150;
+        last_frame = 1800;
+        actor_index = 3;
     }
-    if (D_00225700_003A8440.f34 > hi) {
+    if (D_00225700_003A8440.f34 > last_frame) {
         D_00225700_003A8440.state = 0;
     }
-    if (D_00225700_003A8440.f34 >= lo && D_00225700_003A8440.f34 <= hi) {
-        for (m = 0, i = 0; i < D_00225700_003A8440.count; i++) {
-            O_003A8440 *o = D_00225700_003A8440.objects[i];
-            if (o->hAA == 0xD54) {
-                m = o;
+    if (D_00225700_003A8440.f34 >= first_frame && D_00225700_003A8440.f34 <= last_frame) {
+        for (ship = 0, i = 0; i < D_00225700_003A8440.count; i++) {
+            O_003A8440 *actor = D_00225700_003A8440.objects[i];
+            if (actor->hAA == 0xD54) {
+                ship = actor;
                 break;
             }
         }
-        if (m) {
+        if (ship) {
             for (j = 0; j < 4; j++) {
-                func_0038D3E0(D_00225700_003A8440.state->p20 + j, (vu0_v4 *)D_001D7080 + j, (u8 *)m + 0xC0);
-                vec_add_ba(D_00225700_003A8440.state->p20 + j, D_00225700_003A8440.state->p20 + j, (u8 *)m + 0x10);
-                vec_sub_ab(&local, D_00222400_003A8440, D_00225700_003A8440.state->p20 + j);
-                func_0038D348(&local, &local, 0.02f);
-                vec_add_ba(D_00225700_003A8440.state->p20 + j, D_00225700_003A8440.state->p20 + j, &local);
+                func_0038D3E0(D_00225700_003A8440.state->p20 + j, (vu0_v4 *)D_001D7080 + j, (u8 *)ship + 0xC0);
+                vec_add_ba(D_00225700_003A8440.state->p20 + j, D_00225700_003A8440.state->p20 + j, (u8 *)ship + 0x10);
+                vec_sub_ab(&to_camera, D_00222400_003A8440, D_00225700_003A8440.state->p20 + j);
+                func_0038D348(&to_camera, &to_camera, 0.02f);
+                vec_add_ba(D_00225700_003A8440.state->p20 + j, D_00225700_003A8440.state->p20 + j, &to_camera);
             }
         }
-        D_00225700_003A8440.state->p40 = D_00225700_003A8440.objects[index];
+        D_00225700_003A8440.state->p40 = D_00225700_003A8440.objects[actor_index];
     }
 }
 /* localdecomp:end func_003A8440 */
@@ -86,12 +89,15 @@ extern s32 D_001DA010[2];
 __asm__(".extern D_001D6EEC, 4");
 __asm__(".extern D_001D6EF0, 4");
 extern u8 D_1DA010[];
-void func_003A8620(E_3A2DF8 *a0) {
+/* Initializes the 512-entry particle pool at pool: marks every entry free, clears the 16 bytes
+   at D_1DA010 (the velocity new flame particles start with) and sets the global particle alpha
+   scale to 1. */
+void func_003A8620(E_3A2DF8 *pool) {
     s32 i;
     f32 one;
-    D_001D6EEC = (u8 *)a0;
+    D_001D6EEC = (u8 *)pool;
     for (i = 0x1FF; i >= 0; i--) {
-        a0[i].f48 = 0;
+        pool[i].f48 = 0;
     }
     do { one = 1.0f; } while (0);
     QZERO(D_1DA010);
@@ -101,32 +107,34 @@ void func_003A8620(E_3A2DF8 *a0) {
 
 /* localdecomp:start func_003A8668 */
 extern u8 *D_001D6EEC;
-void func_003A8668(s32 a0, u8 *src) {
-    u8 *p;
+/* Copies the particle template src into the first free entry of the pool and tags it with its
+   owner. Does nothing if there is no pool or it is full. */
+void func_003A8668(s32 owner, u8 *particle_template) {
+    u8 *particle;
     s32 i;
     if (D_001D6EEC == 0) return;
-    p = D_001D6EEC;
+    particle = D_001D6EEC;
     i = 0;
     do {
         i++;
-        if (*(s32 *)(p + 0x48) == 0) {
-            *(s32 *)(p + 0x38) = *(s32 *)(src + 0x38);
-            *(s32 *)(p + 0x3C) = *(s32 *)(src + 0x3C);
-            *(s32 *)(p + 0x30) = *(s32 *)(src + 0x30);
-            *(s32 *)(p + 0x44) = *(s32 *)(src + 0x44);
-            *(f32 *)(p + 0x24) = *(f32 *)(src + 0x24);
-            *(f32 *)(p + 0x20) = *(f32 *)(src + 0x20);
-            *(f32 *)(p + 0x28) = *(f32 *)(src + 0x28);
-            *(s32 *)(p + 0x34) = *(s32 *)(src + 0x34);
-            *(s32 *)(p + 0x2C) = *(s32 *)(src + 0x2C);
-            *(s32 *)(p + 0x40) = *(s32 *)(src + 0x40);
-            *(s32 *)(p + 0x4C) = *(s32 *)(src + 0x4C);
-            *(u128_t *)(p + 0) = *(u128_t *)(src + 0);
-            *(u128_t *)(p + 0x10) = *(u128_t *)(src + 0x10);
-            *(s32 *)(p + 0x48) = a0;
+        if (*(s32 *)(particle + 0x48) == 0) {
+            *(s32 *)(particle + 0x38) = *(s32 *)(particle_template + 0x38);
+            *(s32 *)(particle + 0x3C) = *(s32 *)(particle_template + 0x3C);
+            *(s32 *)(particle + 0x30) = *(s32 *)(particle_template + 0x30);
+            *(s32 *)(particle + 0x44) = *(s32 *)(particle_template + 0x44);
+            *(f32 *)(particle + 0x24) = *(f32 *)(particle_template + 0x24);
+            *(f32 *)(particle + 0x20) = *(f32 *)(particle_template + 0x20);
+            *(f32 *)(particle + 0x28) = *(f32 *)(particle_template + 0x28);
+            *(s32 *)(particle + 0x34) = *(s32 *)(particle_template + 0x34);
+            *(s32 *)(particle + 0x2C) = *(s32 *)(particle_template + 0x2C);
+            *(s32 *)(particle + 0x40) = *(s32 *)(particle_template + 0x40);
+            *(s32 *)(particle + 0x4C) = *(s32 *)(particle_template + 0x4C);
+            *(u128_t *)(particle + 0) = *(u128_t *)(particle_template + 0);
+            *(u128_t *)(particle + 0x10) = *(u128_t *)(particle_template + 0x10);
+            *(s32 *)(particle + 0x48) = owner;
             return;
         }
-        p += 0x50;
+        particle += 0x50;
     } while (i < 0x200);
 }
 /* localdecomp:end func_003A8668 */

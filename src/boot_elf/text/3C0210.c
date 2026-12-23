@@ -273,11 +273,12 @@ extern u8 *func_003BFE80(u8 *, s32, s32, s32, s32, s32, s32, s32, s32, s32, f32,
 /* localdecomp:start func_003C0210 */
 extern s32 D_001DA31C[];
 extern void func_003CD608(s32);
+/* Frees the six engine glow particles and clears their slots. */
 void func_003C0210(void) {
-    s32 *p = D_001DA31C;
+    s32 *glow = D_001DA31C;
     s32 i;
-    for (i = 5; i >= 0; i--, p++) {
-        if (*p) { func_003CD608(*p); *p = 0; }
+    for (i = 5; i >= 0; i--, glow++) {
+        if (*glow) { func_003CD608(*glow); *glow = 0; }
     }
 }
 /* localdecomp:end func_003C0210 */

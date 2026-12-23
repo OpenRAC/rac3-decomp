@@ -7,45 +7,48 @@ extern s32 func_L06_004591F8(void *, void *, u8);
 extern f32 func_0038CE68(void *, void *);
 extern void func_L01_00476920(void *, void *, void *, void *, f32);
 
+/* Finds the place on the path nearest to pos: takes the nearest path point, then projects onto
+   the segment before or after it. Writes the place to out and returns the index of the point
+   that starts that segment (the last index if pos is past the end). */
 s32 func_L06_0045AFF8(void *out, s32 *path, void *pos) {
-    vu0_v4 d;
+    vu0_v4 direction;
     vu0_v4 tmp;
-    Path_0045AFF8 *pp;
+    Path_0045AFF8 *points;
     s32 i;
-    s32 n;
-    f32 t;
+    s32 count;
+    f32 pos_along;
 
-    pp = (Path_0045AFF8 *)path;
+    points = (Path_0045AFF8 *)path;
     tmp = *(vu0_v4 *)pos;
-    i = func_L06_004591F8(&tmp, pp, 1);
-    n = pp->n;
-    if (i == n - 1) {
-        vec_sub_ba(&d, &pp->p[i], &pp->p[i - 1]);
-        t = func_0038CE68(pos, &d);
-        if (func_0038CE68(&pp->p[i], &d) < t) {
-            *(vu0_v4 *)out = pp->p[i];
+    i = func_L06_004591F8(&tmp, points, 1);
+    count = points->n;
+    if (i == count - 1) {
+        vec_sub_ba(&direction, &points->p[i], &points->p[i - 1]);
+        pos_along = func_0038CE68(pos, &direction);
+        if (func_0038CE68(&points->p[i], &direction) < pos_along) {
+            *(vu0_v4 *)out = points->p[i];
             return i;
         }
-        func_L01_00476920(out, pos, &pp->p[i - 1], &pp->p[i], 0.0f);
-        return n - 2;
+        func_L01_00476920(out, pos, &points->p[i - 1], &points->p[i], 0.0f);
+        return count - 2;
     }
     if (i == 0) {
-        vec_sub_ba(&d, &pp->p[1], &pp->p[0]);
-        t = func_0038CE68(pos, &d);
-        if (t < func_0038CE68(&pp->p[0], &d)) {
-            *(vu0_v4 *)out = pp->p[0];
+        vec_sub_ba(&direction, &points->p[1], &points->p[0]);
+        pos_along = func_0038CE68(pos, &direction);
+        if (pos_along < func_0038CE68(&points->p[0], &direction)) {
+            *(vu0_v4 *)out = points->p[0];
             return 0;
         }
-        func_L01_00476920(out, pos, &pp->p[0], &pp->p[1], 0.0f);
+        func_L01_00476920(out, pos, &points->p[0], &points->p[1], 0.0f);
         return 0;
     }
-    vec_sub_ba(&d, &pp->p[i + 1], &pp->p[i - 1]);
-    t = func_0038CE68(pos, &d);
-    if (func_0038CE68(&pp->p[i], &d) < t) {
-        func_L01_00476920(out, pos, &pp->p[i], &pp->p[i + 1], 0.0f);
+    vec_sub_ba(&direction, &points->p[i + 1], &points->p[i - 1]);
+    pos_along = func_0038CE68(pos, &direction);
+    if (func_0038CE68(&points->p[i], &direction) < pos_along) {
+        func_L01_00476920(out, pos, &points->p[i], &points->p[i + 1], 0.0f);
         return i;
     }
-    func_L01_00476920(out, pos, &pp->p[i - 1], &pp->p[i], 0.0f);
+    func_L01_00476920(out, pos, &points->p[i - 1], &points->p[i], 0.0f);
     return i - 1;
 }
 /* localdecomp:end func_L06_0045AFF8 */
@@ -56,18 +59,20 @@ s32 func_L06_0045AFF8(void *out, s32 *path, void *pos) {
 extern s32 func_L06_0045AFF8(void *out, s32 *path, void *pos);
 extern f32 func_0038CEA8(void *v);
 
-void func_L06_0045B1F8(s32 *path, void *pos, s32 *idx, f32 *dist) {
-    vu0_v4 near;
-    vu0_v4 d;
-    s32 i;
+/* Locates pos on the path: writes the segment index to *idx and the distance from that segment's
+   start point to *dist (0 at the last point). */
+void func_L06_0045B1F8(s32 *path, void *pos, s32 *segment, f32 *offset) {
+    vu0_v4 nearest;
+    vu0_v4 delta;
+    s32 index;
 
-    i = func_L06_0045AFF8(&near, path, pos);
-    *idx = i;
-    if (i == *path - 1) {
-        *dist = 0.0f;
+    index = func_L06_0045AFF8(&nearest, path, pos);
+    *segment = index;
+    if (index == *path - 1) {
+        *offset = 0.0f;
         return;
     }
-    vec_sub_ab(&d, &near, (u8 *)path + i * 16 + 0x10);
-    *dist = func_0038CEA8(&d);
+    vec_sub_ab(&delta, &nearest, (u8 *)path + index * 16 + 0x10);
+    *offset = func_0038CEA8(&delta);
 }
 /* localdecomp:end func_L06_0045B1F8 */

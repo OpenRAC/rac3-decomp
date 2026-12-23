@@ -14,12 +14,14 @@ extern u8 *D_001DA0B4[];
 /* localdecomp:start func_003B2A00 */
 extern u8 *D_001DA0B4[];
 extern s32 func_003B2590(u8 *, S_3AD0A0 *);
-void func_003B2A00(u8 *p, unsigned long a, unsigned long b, s32 c, s32 d) {
-    S_3AD0A0 s;
-    s.a = a;
-    s.b = b;
-    s.c = c - *(s32 *)(p + 0x48);
-    s.d = d;
-    func_003B2590(D_001DA0B4[0] + 0x48, &s);
+/* Records the timestamps of `length` bytes just written at `write_ptr` in the video input buffer
+   of the global decoder (D_001DA0B4). */
+void func_003B2A00(u8 *dec, unsigned long pts, unsigned long dts, s32 write_ptr, s32 length) {
+    S_3AD0A0 stamp;
+    stamp.a = pts;
+    stamp.b = dts;
+    stamp.c = write_ptr - *(s32 *)(dec + 0x48);
+    stamp.d = length;
+    func_003B2590(D_001DA0B4[0] + 0x48, &stamp);
 }
 /* localdecomp:end func_003B2A00 */

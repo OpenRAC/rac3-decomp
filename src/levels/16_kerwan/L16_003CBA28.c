@@ -14,8 +14,8 @@ extern void func_L01_004450F0(void *, s32, s32);
 
 typedef struct {
     u8 pad0[0x40];
-    f32 f40;
-    s16 h44;
+    f32 health;
+    s16 max_health;
     u8 pad46[2];
     u8 b48;
     u8 b49;
@@ -69,66 +69,68 @@ typedef struct {
     s32 w224;
 } S_003CBA28;
 
-void func_L16_003CBA28(u8 *a0)
+/* Sets up the Kerwan boss's private data on its first frame: health (lowered after four or more
+   attempts at the fight), timers, node indices, color and initial state. */
+void func_L16_003CBA28(u8 *moby)
 {
-    S_003CBA28 *q = *(S_003CBA28 **)(a0 + 0x68);
-    s32 n;
+    S_003CBA28 *pvars = *(S_003CBA28 **)(moby + 0x68);
+    s32 attempts;
 
-    q->b68 = 0x14;
-    q->b6A = 0x28;
-    if (q->h44 == 0) {
-        q->h44 = 1000;
+    pvars->b68 = 0x14;
+    pvars->b6A = 0x28;
+    if (pvars->max_health == 0) {
+        pvars->max_health = 1000;
     }
-    n = D_001DE96C;
+    attempts = D_001DE96C;
     D_001DE970 = 0;
-    if (n >= 7) {
-        q->h44 = q->h44 / 2;
-    } else if (n == 6) {
-        q->h44 = q->h44 * 65 / 100;
-    } else if (n == 5) {
-        q->h44 = q->h44 * 80 / 100;
-    } else if (n == 4) {
-        q->h44 = q->h44 * 90 / 100;
+    if (attempts >= 7) {
+        pvars->max_health = pvars->max_health / 2;
+    } else if (attempts == 6) {
+        pvars->max_health = pvars->max_health * 65 / 100;
+    } else if (attempts == 5) {
+        pvars->max_health = pvars->max_health * 80 / 100;
+    } else if (attempts == 4) {
+        pvars->max_health = pvars->max_health * 90 / 100;
     }
-    q->f40 = q->h44;
-    q->b4E = q->b48 = 3;
-    q->b49 = 0;
-    q->b6E = 0;
-    q->b6F = 0;
-    q->b4F = 0;
-    q->b73 = 0;
-    q->b74 = 0;
-    q->f50 = 3.0f;
-    q->f84 = q->f80 = D_001DE918;
-    q->w1B4 = -1;
-    q->h218 = -1;
-    q->h21A = -1;
-    q->h212 = -1;
-    q->h210 = -1;
-    q->h214 = -1;
-    q->h216 = -1;
-    q->w1BC = 0;
-    q->w190 = 0;
-    q->w1B8 = 0;
-    q->w1D4 = 0;
-    q->w1D8 = 0;
-    q->w1AC = 0;
-    q->w1A8 = 0;
-    q->w1E0 = 0;
-    q->w1E4 = 0;
-    q->w1E8 = 0;
-    q->w1B0 = 0;
-    q->w224 = 0;
-    q->w1D0 = 0;
-    q->w208 = -1;
-    q->w1C0 = 0;
-    q->w1C4 = 0;
-    q->w1C8 = 0;
-    q->w1CC = 0;
-    *(f32 *)(a0 + 0x2C) = *(f32 *)(a0 + 0x2C) * D_001DE910;
-    func_L01_00456230(a0, 0);
-    q->w20C = func_L01_0044E7D8(a0);
-    func_L01_004450F0(a0, 2, 0);
+    pvars->health = pvars->max_health;
+    pvars->b4E = pvars->b48 = 3;
+    pvars->b49 = 0;
+    pvars->b6E = 0;
+    pvars->b6F = 0;
+    pvars->b4F = 0;
+    pvars->b73 = 0;
+    pvars->b74 = 0;
+    pvars->f50 = 3.0f;
+    pvars->f84 = pvars->f80 = D_001DE918;
+    pvars->w1B4 = -1;
+    pvars->h218 = -1;
+    pvars->h21A = -1;
+    pvars->h212 = -1;
+    pvars->h210 = -1;
+    pvars->h214 = -1;
+    pvars->h216 = -1;
+    pvars->w1BC = 0;
+    pvars->w190 = 0;
+    pvars->w1B8 = 0;
+    pvars->w1D4 = 0;
+    pvars->w1D8 = 0;
+    pvars->w1AC = 0;
+    pvars->w1A8 = 0;
+    pvars->w1E0 = 0;
+    pvars->w1E4 = 0;
+    pvars->w1E8 = 0;
+    pvars->w1B0 = 0;
+    pvars->w224 = 0;
+    pvars->w1D0 = 0;
+    pvars->w208 = -1;
+    pvars->w1C0 = 0;
+    pvars->w1C4 = 0;
+    pvars->w1C8 = 0;
+    pvars->w1CC = 0;
+    *(f32 *)(moby + 0x2C) = *(f32 *)(moby + 0x2C) * D_001DE910;
+    func_L01_00456230(moby, 0);
+    pvars->w20C = func_L01_0044E7D8(moby);
+    func_L01_004450F0(moby, 2, 0);
 }
 /* localdecomp:end func_L16_003CBA28 */
 
@@ -140,19 +142,21 @@ __asm__(".extern D_001DE964, 4");
 extern f32 D_001DE968;
 __asm__(".extern D_001DE968, 4");
 
-void func_L16_003CBBF0(u8 *a0)
+/* Per-frame upkeep of the Kerwan boss: advances a saturating frame counter at +0x96, runs down
+   its timers and drives the two joint layers in its private data. */
+void func_L16_003CBBF0(u8 *self_moby)
 {
-    u8 *p = a0;
-    u8 *q = *(u8 **)(p + 0x68);
+    u8 *moby = self_moby;
+    u8 *pvars = *(u8 **)(moby + 0x68);
 
-    if (*(u16 *)(p + 0x96) <= 0xFFFE) {
-        *(u16 *)(p + 0x96) = *(u16 *)(p + 0x96) + 1;
+    if (*(u16 *)(moby + 0x96) <= 0xFFFE) {
+        *(u16 *)(moby + 0x96) = *(u16 *)(moby + 0x96) + 1;
     }
-    func_0038CAD0(q + 0x1D4);
-    func_0038CAD0(q + 0x1D8);
-    *(u32 *)(q + 0x1AC) += 1;
-    func_0038CAD0(q + 0x1E4);
-    func_L01_0044E850(p, q + 0x270, D_001DE964, D_001DE968, 6);
-    func_L01_0044E850(p, q + 0x2F0, D_001DE964, D_001DE968, 7);
+    func_0038CAD0(pvars + 0x1D4);
+    func_0038CAD0(pvars + 0x1D8);
+    *(u32 *)(pvars + 0x1AC) += 1;
+    func_0038CAD0(pvars + 0x1E4);
+    func_L01_0044E850(moby, pvars + 0x270, D_001DE964, D_001DE968, 6);
+    func_L01_0044E850(moby, pvars + 0x2F0, D_001DE964, D_001DE968, 7);
 }
 /* localdecomp:end func_L16_003CBBF0 */

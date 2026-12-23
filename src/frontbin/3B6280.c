@@ -97,12 +97,14 @@ extern s32 func_003E7C90_003B6280_003B6280();
 extern void func_003BAF50_003B6280();
 extern s32 func_003E81F0_003B6280_003B6280(s32, f32, f32);
 extern s32 func_003E7760_003B6280_003B6280(s32, f32);
+/* Loads the text for the current language: unpacks its text bank, turns the entry offsets into
+   pointers and updates the screen's title, footer texts and frame to match. */
 void func_003B6280(void)
 {
-  u8 *base;
-  s32 off;
-  s32 *q;
-  s32 *p;
+  u8 *banks;
+  s32 source;
+  s32 *table;
+  s32 *entry;
   s32 i;
   f32 v[2];
   int new_var2;
@@ -110,44 +112,44 @@ void func_003B6280(void)
   f32 new_var;
   f32 new_var3;
   f32 w;
-  off = 0;
-  base = D_00227580_003B6280.f18 + 0x400000;
+  source = 0;
+  banks = D_00227580_003B6280.f18 + 0x400000;
   switch (D_00143A07_003B6280[0])
   {
     case 0:
 
     case 1:
-      off = ((s32) base) + (*((s32 *) (base + 0)));
+      source = ((s32) banks) + (*((s32 *) (banks + 0)));
       break;
 
     case 2:
-      off = ((s32) base) + (*((s32 *) (base + 8)));
+      source = ((s32) banks) + (*((s32 *) (banks + 8)));
       break;
 
     case 3:
-      off = ((s32) base) + (*((s32 *) (base + 0x10)));
+      source = ((s32) banks) + (*((s32 *) (banks + 0x10)));
       break;
 
     case 4:
-      off = ((s32) base) + (*((s32 *) (base + 0x18)));
+      source = ((s32) banks) + (*((s32 *) (banks + 0x18)));
       break;
 
     case 5:
-      off = ((s32) base) + (*((s32 *) (base + 0x20)));
+      source = ((s32) banks) + (*((s32 *) (banks + 0x20)));
       break;
 
   }
 
-  func_003A0760_003B6280(off, D_00227580_003B6280.f18);
-  q = (s32 *) D_00227580_003B6280.f18;
-  D_0031CC80_003B6280.f2C = ((u32) q[0]) >> 4;
-  D_001D99A0_003B6280 = q;
-  p = q;
+  func_003A0760_003B6280(source, D_00227580_003B6280.f18);
+  table = (s32 *) D_00227580_003B6280.f18;
+  D_0031CC80_003B6280.f2C = ((u32) table[0]) >> 4;
+  D_001D99A0_003B6280 = table;
+  entry = table;
   new_var2 = 0;
   for (i = 0; i < D_0031CC80_003B6280.f2C; i++)
   {
-    p[new_var2] = p[new_var2] + ((s32) q);
-    p += 4;
+    entry[new_var2] = entry[new_var2] + ((s32) table);
+    entry += 4;
   }
 
   w = 1.2f;

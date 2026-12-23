@@ -103,23 +103,25 @@ typedef struct {
     u8 f40; u8 f41; u8 f42; u8 f43; s32 f44; f32 f48; f32 f4C; u8 p50[8]; f32 *f58; u8 p5c[4]; u8 f60; u8 p61[0xB]; u8 f6C;
 } S_3BE418;
 extern void func_003C2D68();
-void func_003C3CF0(S_3BE418 *p, s32 idx, s32 lim) {
-    s32 v;
-    s32 n;
-    v = lim;
-    if (!(lim < p->f24->e[idx]->n)) v = p->f24->e[idx]->n - 1;
-    p->f42 = idx;
-    p->f40 = v;
-    p->f41 = v + 1;
-    n = p->f24->e[idx]->n - 1;
-    if (n < p->f41) p->f41 = n;
-    p->f43 = idx;
-    p->f44 = 0;
-    if (!(p->f41 < p->f24->e[idx]->n)) p->f41 = 0;
-    func_003C2D68(p);
-    p->f4C = *p->f58;
-    p->f60 &= 0xFD;
-    p->f6C = p->f24->e[idx]->f11;
+/* Cuts the moby straight to keyframe key of sequence seq, without blending. The key is clamped
+   to the sequence's last one, and the following key wraps to 0. */
+void func_003C3CF0(S_3BE418 *moby, s32 seq, s32 key) {
+    s32 clamped_key;
+    s32 last_key;
+    clamped_key = key;
+    if (!(key < moby->f24->e[seq]->n)) clamped_key = moby->f24->e[seq]->n - 1;
+    moby->f42 = seq;
+    moby->f40 = clamped_key;
+    moby->f41 = clamped_key + 1;
+    last_key = moby->f24->e[seq]->n - 1;
+    if (last_key < moby->f41) moby->f41 = last_key;
+    moby->f43 = seq;
+    moby->f44 = 0;
+    if (!(moby->f41 < moby->f24->e[seq]->n)) moby->f41 = 0;
+    func_003C2D68(moby);
+    moby->f4C = *moby->f58;
+    moby->f60 &= 0xFD;
+    moby->f6C = moby->f24->e[seq]->f11;
 }
 /* localdecomp:end func_003C3CF0 */
 
@@ -134,35 +136,38 @@ extern u128_t D_002DA100[];
 extern void func_003C7258_003C3DC8(void *, s32, u16);
 extern s32 func_003C30E8();
 extern void func_003C8ED0();
-void func_003C3DC8(S_003C3DC8 *p, s32 idx, s32 lim, s32 frames) {
-    s32 r;
-    if (lim >= p->f24->e[idx]->n) lim = p->f24->e[idx]->n - 1;
-    if (frames <= 0) {
-        func_003C3CF0((S_3BE418 *)p, idx, lim);
+/* Blends the moby from its current pose to keyframe key of sequence seq over the given ticks,
+   saving the current pose in a slot if a blend or joint layer is in progress. With no ticks it
+   cuts straight there. */
+void func_003C3DC8(S_003C3DC8 *moby, s32 seq, s32 key, s32 ticks) {
+    s32 pose_slot;
+    if (key >= moby->f24->e[seq]->n) key = moby->f24->e[seq]->n - 1;
+    if (ticks <= 0) {
+        func_003C3CF0((S_3BE418 *)moby, seq, key);
         return;
     }
-    if (p->f42 == p->f43) {
-        if (p->f60 & 2) p->f44 = 0.0f;
+    if (moby->f42 == moby->f43) {
+        if (moby->f60 & 2) moby->f44 = 0.0f;
     }
-    if (lim >= 1 && lim <= 11) func_003C7258_003C3DC8(p, idx, lim);
-    if (p->f44 > 0.025f || p->f50 != 0 || p->f54 != 0) {
-        r = func_003C30E8(p);
-        if (r >= 0) {
-            func_003C8ED0(p, r | 0x300);
-            D_002DA100[r] = p->f80;
-            if (p->f42 != 0xFF) p->fA9 = p->f42;
-            p->f42 = 0xFF;
-            p->f40 = r;
+    if (key >= 1 && key <= 11) func_003C7258_003C3DC8(moby, seq, key);
+    if (moby->f44 > 0.025f || moby->f50 != 0 || moby->f54 != 0) {
+        pose_slot = func_003C30E8(moby);
+        if (pose_slot >= 0) {
+            func_003C8ED0(moby, pose_slot | 0x300);
+            D_002DA100[pose_slot] = moby->f80;
+            if (moby->f42 != 0xFF) moby->fA9 = moby->f42;
+            moby->f42 = 0xFF;
+            moby->f40 = pose_slot;
         }
     }
-    p->f41 = lim;
-    p->f43 = idx;
-    func_003C2D68(p);
-    p->f48 = 1.0f;
-    p->f44 = 0.0f;
-    p->f4C = 1.0f / (f32)frames;
-    p->f60 &= 0xFD;
-    p->f6C = p->f24->e[idx]->f11;
+    moby->f41 = key;
+    moby->f43 = seq;
+    func_003C2D68(moby);
+    moby->f48 = 1.0f;
+    moby->f44 = 0.0f;
+    moby->f4C = 1.0f / (f32)ticks;
+    moby->f60 &= 0xFD;
+    moby->f6C = moby->f24->e[seq]->f11;
 }
 /* localdecomp:end func_003C3DC8 */
 TEXT_PADDING(4);
@@ -183,15 +188,17 @@ extern f32 func_0038D478(f32);
 /* localdecomp:start func_003C3FA0 */
 extern f32 func_0038D478 (f32);
 
+/* Interpolates from a to b by t along a half cosine wave, easing in and out. Returns the exact
+   end values when t is 0 or 1. */
 f32 func_003C3FA0 (f32 a, f32 b, f32 t)
 {
-  f32 u;
+  f32 weight;
   if (t == 0.0f)
     return a;
   if (t == 1.0f)
     return b;
-  u = (1.0f - func_0038D478 (t * 3.1415927f)) * 0.5f;
-  return a + (b - a) * u;
+  weight = (1.0f - func_0038D478 (t * 3.1415927f)) * 0.5f;
+  return a + (b - a) * weight;
 }
 /* localdecomp:end func_003C3FA0 */
 
@@ -202,12 +209,14 @@ extern V_3BE7F0 D_00227660;
 s32 func_003D4068(V_3BE7F0 *, V_3BE7F0 *, s32, s32, s32);
 /* localdecomp:start func_003C40E8 */
 s32 func_003D4068(V_3BE7F0 *, V_3BE7F0 *, s32, s32, s32);
-f32 func_003C40E8(V_3BE7F0 *p, s32 flags, s32 c, f32 dz) {
-    V_3BE7F0 a = *p;
-    V_3BE7F0 b = *p;
-    a.z = 0.01f;
-    b.z += dz;
-    if (func_003D4068(&b, &a, flags | 2, c, 0)) return D_00227660.z;
+/* Casts a ray straight down from dz above pos to height 0.01 and returns the height of the hit,
+   or 0 when nothing is hit. */
+f32 func_003C40E8(V_3BE7F0 *pos, s32 flags, s32 ignore, f32 dz) {
+    V_3BE7F0 bottom = *pos;
+    V_3BE7F0 top = *pos;
+    bottom.z = 0.01f;
+    top.z += dz;
+    if (func_003D4068(&top, &bottom, flags | 2, ignore, 0)) return D_00227660.z;
     return 0.0f;
 }
 /* localdecomp:end func_003C40E8 */
@@ -216,22 +225,24 @@ f32 func_003C40E8(V_3BE7F0 *p, s32 flags, s32 c, f32 dz) {
 typedef int Q_3BE860 __attribute__((mode(TI)));
 extern V_3BE7F0 D_001A4C90;
 extern void func_003C5538_003C4158();
-s32 func_003C4158(V_3BE7F0 *out, void *obj, s32 flags, s32 c, f32 scale) {
-    V_3BE7F0 a, b, d;
+/* Casts a ray from scale units above pos, along the local up direction, towards the point in
+   D_001A4C90. Writes the hit point to out and returns 1, or writes that point and returns 0. */
+s32 func_003C4158(V_3BE7F0 *out, void *pos, s32 flags, s32 ignore, f32 scale) {
+    V_3BE7F0 center, start, up;
     Q_3BE860 x, y;
-    func_003C5538_003C4158(obj, &d, 1);
-    a = D_001A4C90;
-    func_0038D200((f32 *)&b, &d, scale);
+    func_003C5538_003C4158(pos, &up, 1);
+    center = D_001A4C90;
+    func_0038D200((f32 *)&start, &up, scale);
 
-    __asm__("lqc2 %0, %1" : "=j"(y) : "m"(*(V_3BE7F0 *)obj));
-    __asm__("lqc2 %0, %1" : "=j"(x) : "m"(b));
+    __asm__("lqc2 %0, %1" : "=j"(y) : "m"(*(V_3BE7F0 *)pos));
+    __asm__("lqc2 %0, %1" : "=j"(x) : "m"(start));
     __asm__("vadd.xyz %0, %1, %2" : "=j"(x) : "j"(x), "j"(y));
-    __asm__("sqc2 %1, %0" : "=m"(b) : "j"(x));
-    if (func_003D4068(&b, &a, flags | 2, c, 0)) {
+    __asm__("sqc2 %1, %0" : "=m"(start) : "j"(x));
+    if (func_003D4068(&start, &center, flags | 2, ignore, 0)) {
         *out = D_00227660;
         return 1;
     }
-    *out = a;
+    *out = center;
     return 0;
 }
 /* localdecomp:end func_003C4158 */

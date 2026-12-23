@@ -31,54 +31,58 @@ extern Cfg_00597FF8 D_00228580;
 extern void func_0038CBA0(void *, s32);
 extern void func_00139B38(void *, s32, s32, s32, s32, s32);
 
-void func_L39_00597FF8(s32 a, s32 b, s32 c, s32 flag) {
-    s32 x;
-    unsigned long *d;
-    unsigned long *r;
+/* Redirects drawing to an off-screen buffer of 2^width_log2 by 2^height_log2 pixels at
+   vram_address, records its size and a TEX0 value for it, and clears it with a black sprite. A
+   nonzero own_depth_buffer puts the depth buffer just below the target instead of using the
+   usual one. */
+void func_L39_00597FF8(s32 width_log2, s32 height_log2, s32 vram_address, s32 own_depth_buffer) {
+    s32 width_in_64s_log2;
+    unsigned long *draw_env;
+    unsigned long *regs;
     unsigned long z;
 
-    x = a - 6;
-    if (x <= 0) {
-        x = 1;
+    width_in_64s_log2 = width_log2 - 6;
+    if (width_in_64s_log2 <= 0) {
+        width_in_64s_log2 = 1;
     }
-    D_00228580.fbp = c >> 13;
-    D_00228580.w = 1 << a;
-    D_00228580.h = 1 << b;
-    D_001D4C70_sda = (unsigned long)(c >> 8) | ((unsigned long)(1 << x) << 14) | ((unsigned long)a << 26) | ((unsigned long)b << 30) | ((unsigned long)1 << 34);
+    D_00228580.fbp = vram_address >> 13;
+    D_00228580.w = 1 << width_log2;
+    D_00228580.h = 1 << height_log2;
+    D_001D4C70_sda = (unsigned long)(vram_address >> 8) | ((unsigned long)(1 << width_in_64s_log2) << 14) | ((unsigned long)width_log2 << 26) | ((unsigned long)height_log2 << 30) | ((unsigned long)1 << 34);
     func_0038CBA0(D_L39_0024CAD0, 0xF0);
     D_L39_0024CAD0[0] = 0x1000000E;
     D_L39_0024CAD0[1] = 0;
     D_L39_0024CAD0[2] = 0;
     D_L39_0024CAD0[3] = 0x5000000E;
     D_L39_0024CAD0 += 4;
-    r = (unsigned long *)D_L39_0024CAD0;
-    r[0] = 0x1000000000000008L;
-    r[1] = 0xE;
+    regs = (unsigned long *)D_L39_0024CAD0;
+    regs[0] = 0x1000000000000008L;
+    regs[1] = 0xE;
     D_L39_0024CAD0_b = D_L39_0024CAD0 + 4;
-    d = (unsigned long *)D_L39_0024CAD0_b;
-    func_00139B38(d, D_00228580.psm, D_00228580.w, D_00228580.h, 3, 0);
-    ((GsFrame_00597FF8 *)d)->FBP = D_00228580.fbp;
-    if (flag == 0) {
-        d[2] = (unsigned long)D_00228580.zbp | ((unsigned long)(D_00228580.zpsm & 0xF) << 24);
+    draw_env = (unsigned long *)D_L39_0024CAD0_b;
+    func_00139B38(draw_env, D_00228580.psm, D_00228580.w, D_00228580.h, 3, 0);
+    ((GsFrame_00597FF8 *)draw_env)->FBP = D_00228580.fbp;
+    if (own_depth_buffer == 0) {
+        draw_env[2] = (unsigned long)D_00228580.zbp | ((unsigned long)(D_00228580.zpsm & 0xF) << 24);
     } else {
-        s32 t = a + b;
+        s32 t = width_log2 + height_log2;
         if (t > 16) {
             t = 16;
         }
-        d[2] = (unsigned long)((c - (4 << t)) >> 13) | ((unsigned long)(D_00228580.zpsm & 0xF) << 24);
+        draw_env[2] = (unsigned long)((vram_address - (4 << t)) >> 13) | ((unsigned long)(D_00228580.zpsm & 0xF) << 24);
     }
     D_L39_0024CAD0 += 0x20;
-    r = (unsigned long *)D_L39_0024CAD0;
-    r[0] = 0x1000000000000001L;
-    r[1] = 0xE;
-    r[2] = 0x30003;
-    r[3] = 0x47;
-    r[4] = 0x4400000000008001L;
-    r[5] = 0x4410;
-    r[6] = 0x106;
-    r[7] = 0;
-    r[8] = (unsigned long)(0x8000 - D_00228580.w * 8) | ((unsigned long)(0x8000 - D_00228580.h * 8) << 16);
-    r[9] = (unsigned long)(D_00228580.w * 8 + 0x8000) | ((unsigned long)(D_00228580.h * 8 + 0x7FF0) << 16);
+    regs = (unsigned long *)D_L39_0024CAD0;
+    regs[0] = 0x1000000000000001L;
+    regs[1] = 0xE;
+    regs[2] = 0x30003;
+    regs[3] = 0x47;
+    regs[4] = 0x4400000000008001L;
+    regs[5] = 0x4410;
+    regs[6] = 0x106;
+    regs[7] = 0;
+    regs[8] = (unsigned long)(0x8000 - D_00228580.w * 8) | ((unsigned long)(0x8000 - D_00228580.h * 8) << 16);
+    regs[9] = (unsigned long)(D_00228580.w * 8 + 0x8000) | ((unsigned long)(D_00228580.h * 8 + 0x7FF0) << 16);
     D_L39_0024CAD0 += 0x14;
 }
 /* localdecomp:end func_L39_00597FF8 */

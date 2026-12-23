@@ -18,9 +18,9 @@ extern vu0_v4 D_L40_0025B9B0;
  * @param moby the droid */
 void func_L40_003F52E0(u8 *moby) {
     u8 *vars = *(u8 **)(moby + 0x68);
-    vu0_v4 tmp;
+    vu0_v4 probe;
     f32 speed;
-    f32 dz;
+    f32 vertical_step;
 
     speed = func_0038CEA8(vars + 0x2B0) - 0.0024f;
     if (speed > 0.160000011f) {
@@ -31,28 +31,28 @@ void func_L40_003F52E0(u8 *moby) {
     func_0038CF68(vars + 0x2B0, vars + 0x2B0, speed);
     vec_add_ba(moby + 0x10, moby + 0x10, vars + 0x2B0);
     *(f32 *)(vars + 0x234) = func_0038DAB8(*(f32 *)(vars + 0x234), *(f32 *)(vars + 0x23C));
-    dz = *(f32 *)(vars + 0x1F8) + *(f32 *)(vars + 0x238) * func_0038D0B0(*(f32 *)(vars + 0x234));
+    vertical_step = *(f32 *)(vars + 0x1F8) + *(f32 *)(vars + 0x238) * func_0038D0B0(*(f32 *)(vars + 0x234));
     if (*(s16 *)(vars + 0x246) != 0) {
-        dz += *(f32 *)(vars + 0x230);
+        vertical_step += *(f32 *)(vars + 0x230);
     }
-    dz -= *(f32 *)(moby + 0x18);
-    if (dz > 0.0600000024f) {
-        dz = 0.0600000024f;
-    } else if (dz < -0.0600000024f) {
-        dz = -0.0600000024f;
+    vertical_step -= *(f32 *)(moby + 0x18);
+    if (vertical_step > 0.0600000024f) {
+        vertical_step = 0.0600000024f;
+    } else if (vertical_step < -0.0600000024f) {
+        vertical_step = -0.0600000024f;
     }
-    *(f32 *)(vars + 0x2B8) = dz;
-    tmp = *(vu0_v4 *)(moby + 0x10);
-    tmp.z += 0.8f;
-    if (func_L01_003FB640(&tmp, 0, moby, 0.8f) != 0) {
-        vec_sub_ba(&tmp, &D_L40_0025B9B0, moby + 0x10);
-        if (func_L40_003F5248(&tmp.x) != 0) {
-            if (tmp.z > 0.0600000024f) {
-                tmp.z = 0.0600000024f;
-            } else if (tmp.z < -0.0600000024f) {
-                tmp.z = -0.0600000024f;
+    *(f32 *)(vars + 0x2B8) = vertical_step;
+    probe = *(vu0_v4 *)(moby + 0x10);
+    probe.z += 0.8f;
+    if (func_L01_003FB640(&probe, 0, moby, 0.8f) != 0) {
+        vec_sub_ba(&probe, &D_L40_0025B9B0, moby + 0x10);
+        if (func_L40_003F5248(&probe.x) != 0) {
+            if (probe.z > 0.0600000024f) {
+                probe.z = 0.0600000024f;
+            } else if (probe.z < -0.0600000024f) {
+                probe.z = -0.0600000024f;
             }
-            vec_add_ab(moby + 0x10, moby + 0x10, &tmp);
+            vec_add_ab(moby + 0x10, moby + 0x10, &probe);
         }
     }
 }
@@ -89,18 +89,18 @@ int func_L40_003F54B8(u8 *moby,u8 *params,void *uid,int unused,int any_hit) {
  if(any_hit) hit=func_L01_00447490(moby,1,0); else hit=func_L01_00447490(moby,65536,0);
  if(!func_0038CB00(health+6)) hit=0;
  if(hit) {
-  u8 *o=*(u8 **)(hit+0x20);
-  if(o && guber) {
-   u8 *r=o, *obj;
-   while(*(u8 **)(r+0xb8)) r=*(u8 **)(r+0xb8);
-   obj=((u8 *(*)(void *))*(void **)(func_L39_005C1018(r)+4))(r);
-   if(obj && ((int (*)(void *,int))*(void **)(*(u8 **)(obj+0x14)+0x1c))(obj,*(int *)(guber+0x18))) {hit=0; moby[0xa8]=255;}
+  u8 *attacker=*(u8 **)(hit+0x20);
+  if(attacker && guber) {
+   u8 *root=attacker, *attacker_guber;
+   while(*(u8 **)(root+0xb8)) root=*(u8 **)(root+0xb8);
+   attacker_guber=((u8 *(*)(void *))*(void **)(func_L39_005C1018(root)+4))(root);
+   if(attacker_guber && ((int (*)(void *,int))*(void **)(*(u8 **)(attacker_guber+0x14)+0x1c))(attacker_guber,*(int *)(guber+0x18))) {hit=0; moby[0xa8]=255;}
   }
   if(hit) {
    vars[0x137]=128; func_003C4A40(moby,vars+0x130);
-   { float f=*(float *)(hit+0x2c);
+   { float hit_damage=*(float *)(hit+0x2c);
    if(*(float *)(params+0xa8)!=0.0f) {
-    if(*(u8 **)(hit+0x20) && *(short *)(moby+0xaa)==*(short *)(*(u8 **)(hit+0x20)+0xaa)) *(float *)(hit+0x2c)=f**(float *)(params+0xa8);
+    if(*(u8 **)(hit+0x20) && *(short *)(moby+0xaa)==*(short *)(*(u8 **)(hit+0x20)+0xaa)) *(float *)(hit+0x2c)=hit_damage**(float *)(params+0xa8);
    }
    }
   }
@@ -118,12 +118,12 @@ int func_L40_003F54B8(u8 *moby,u8 *params,void *uid,int unused,int any_hit) {
   return 0;
  }
  {
-  int n;
+  int timeout;
   *(short *)(params+0x70)=-1;
   if(hit && *(u8 **)(hit+0x20)) *(short *)(params+0x70)=(*(u8 **)(hit+0x20)-D_L40_0024845C)>>8;
-  n=300;
-  if(*(short *)(health+4)**(float *)(params+0x58)<=0.0f) n=90;
-  if(params[0x77] || abs_asm(D_L40_0024112C-*(int *)(params+0x44))>(n*5+2)/6) return 0;
+  timeout=300;
+  if(*(short *)(health+4)**(float *)(params+0x58)<=0.0f) timeout=90;
+  if(params[0x77] || abs_asm(D_L40_0024112C-*(int *)(params+0x44))>(timeout*5+2)/6) return 0;
  }
  return 0;
 }
@@ -158,11 +158,11 @@ extern void func_003D2DA0(void *, void *, s32);
 void func_L40_003F5880(u8 *moby) {
     S_003F5880 quad;
     vu0_v4 up;
-    vu0_v4 mat[4];
-    vu0_v4 t;
+    vu0_v4 basis[4];
+    vu0_v4 toward_camera;
     u8 *vars;
     s32 i;
-    s32 c;
+    s32 color;
 
     *(vu0_q *)&up = 0;
     vars = *(u8 **)(moby + 0x68);
@@ -180,22 +180,22 @@ void func_L40_003F5880(u8 *moby) {
     quad.uv[2][1] = 0.0f;
     quad.uv[3][0] = 1.0f;
     quad.uv[3][1] = 1.0f;
-    mat[3] = *(vu0_v4 *)(vars + 0x250);
-    vec_sub_ba(&mat[0], D_L40_00249FC0 + D_L40_00241118 * 0x460, &mat[3]);
-    func_0038CF68(&mat[0], &mat[0], 1.0f);
-    func_0038CE90(&mat[1], &mat[0], &up);
-    func_0038CF68(&mat[1], &mat[1], 1.0f);
-    func_0038CE90(&mat[2], &mat[1], &mat[0]);
-    func_0038CE20(&t, &mat[0], D_L40_00246F14);
-    c = (*(u32 *)(moby + 0x78) & 0xFFFFFF) | 0x40000000;
-    vec_add_ab(&mat[3], &mat[3], &t);
-    quad.c4C = c;
-    quad.c48 = c;
-    quad.c44 = c;
-    quad.c40 = c;
+    basis[3] = *(vu0_v4 *)(vars + 0x250);
+    vec_sub_ba(&basis[0], D_L40_00249FC0 + D_L40_00241118 * 0x460, &basis[3]);
+    func_0038CF68(&basis[0], &basis[0], 1.0f);
+    func_0038CE90(&basis[1], &basis[0], &up);
+    func_0038CF68(&basis[1], &basis[1], 1.0f);
+    func_0038CE90(&basis[2], &basis[1], &basis[0]);
+    func_0038CE20(&toward_camera, &basis[0], D_L40_00246F14);
+    color = (*(u32 *)(moby + 0x78) & 0xFFFFFF) | 0x40000000;
+    vec_add_ab(&basis[3], &basis[3], &toward_camera);
+    quad.c4C = color;
+    quad.c48 = color;
+    quad.c44 = color;
+    quad.c40 = color;
     for (i = 0; i < 4; i++) {
         func_0038CE20(&quad.m[i], &D_L40_00246F20[i], D_L40_00246F18);
-        func_0038D028(&quad.m[i], &quad.m[i], mat);
+        func_0038D028(&quad.m[i], &quad.m[i], basis);
     }
     func_003D2DA0(&quad, 0, 0);
 }

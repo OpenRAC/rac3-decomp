@@ -36,52 +36,55 @@ extern void func_00393168();
 extern void func_11F0A0();
 extern void func_00392FD0();
 extern u32 func_00393138();
+/* Probably loads the HUD: copies the header block out of the HUD archive, sets the pointers to
+   its tables, then loads the five banks, decompressing the first two and copying the others to
+   IOP memory. */
 void func_00398E50(void) {
-    B_94060 *b;
-    s32 *h;
-    s32 *q;
-    s32 i;
-    s32 r, x, t;
-    b = D_001D4B50_00398E50;
-    for (i = 0; i < 5; i++) {
-        D_001D9EC8[i] = (b->e[i].size + 0x3F) & 0xFFFFFFC0;
+    B_94060 *archive;
+    s32 *hud;
+    s32 *memory_slots;
+    s32 bank;
+    s32 header_size, scratch, bank_buffer;
+    archive = D_001D4B50_00398E50;
+    for (bank = 0; bank < 5; bank++) {
+        D_001D9EC8[bank] = (archive->e[bank].size + 0x3F) & 0xFFFFFFC0;
     }
-    r = (b->f1C + 0x3F) & 0xFFFFFFC0;
-    q = (s32 *)D_00227580;
-    h = (s32 *)func_003932C0(r, 0, D_001D5F50, 0x39E);
-    func_0038CD28(h, (void *)(b->f18 + (s32)b), r);
-    x = q[4] + 0x30000;
-    D_001D9EA0_00398E50 = (G_94060 *)h;
-    D_001D9EA4 = (s32)h + h[1];
-    D_001D9EA8 = (s32)h + h[2];
-    D_001D9EB0 = (s32)h + h[3];
-    D_001D9EAC = (s32)h + h[4];
-    if (h[0x15]) {
-        u32 s = (u32)((b->e[0].size + 0x3F) & 0xFFFFFFC0) >> 4;
-        func_003990F0(0, x);
-        D_001D9EA0_00398E50->f94 = func_003A8678((void *)(b->e[0].off + (s32)b), s, s, D_001D5F60);
-        func_00393168(0, x, 1);
+    header_size = (archive->f1C + 0x3F) & 0xFFFFFFC0;
+    memory_slots = (s32 *)D_00227580;
+    hud = (s32 *)func_003932C0(header_size, 0, D_001D5F50, 0x39E);
+    func_0038CD28(hud, (void *)(archive->f18 + (s32)archive), header_size);
+    scratch = memory_slots[4] + 0x30000;
+    D_001D9EA0_00398E50 = (G_94060 *)hud;
+    D_001D9EA4 = (s32)hud + hud[1];
+    D_001D9EA8 = (s32)hud + hud[2];
+    D_001D9EB0 = (s32)hud + hud[3];
+    D_001D9EAC = (s32)hud + hud[4];
+    if (hud[0x15]) {
+        u32 quadwords = (u32)((archive->e[0].size + 0x3F) & 0xFFFFFFC0) >> 4;
+        func_003990F0(0, scratch);
+        D_001D9EA0_00398E50->f94 = func_003A8678((void *)(archive->e[0].off + (s32)archive), quadwords, quadwords, D_001D5F60);
+        func_00393168(0, scratch, 1);
     }
     if (D_001D9EA0_00398E50->f58) {
-        t = func_003932C0(D_001D9EA0_00398E50->f58, 0, D_001D5F50, 0x3CE);
-        func_003990F0(1, t);
+        bank_buffer = func_003932C0(D_001D9EA0_00398E50->f58, 0, D_001D5F50, 0x3CE);
+        func_003990F0(1, bank_buffer);
         func_11F0A0(0);
-        func_00392FD0(1, t);
+        func_00392FD0(1, bank_buffer);
     }
     if (D_001D9EA0_00398E50->f5C) {
-        s32 s = ((b->e[2].size + 0x3F) & 0xFFFFFFC0);
-        s = (u32)s >> 4;
-        D_001D9EA0_00398E50->f9C = func_003A8678((void *)(b->e[2].off + (s32)b), s, s, D_001D5F70);
+        s32 quadwords = ((archive->e[2].size + 0x3F) & 0xFFFFFFC0);
+        quadwords = (u32)quadwords >> 4;
+        D_001D9EA0_00398E50->f9C = func_003A8678((void *)(archive->e[2].off + (s32)archive), quadwords, quadwords, D_001D5F70);
     }
     if (D_001D9EA0_00398E50->f60) {
-        s32 s = ((b->e[3].size + 0x3F) & 0xFFFFFFC0);
-        s = (u32)s >> 4;
-        D_001D9EA0_00398E50->fA0 = func_003A8678((void *)(b->e[3].off + (s32)b), s, s, D_001D5F80);
+        s32 quadwords = ((archive->e[3].size + 0x3F) & 0xFFFFFFC0);
+        quadwords = (u32)quadwords >> 4;
+        D_001D9EA0_00398E50->fA0 = func_003A8678((void *)(archive->e[3].off + (s32)archive), quadwords, quadwords, D_001D5F80);
     }
     if (D_001D9EA0_00398E50->f64) {
-        s32 s = ((b->e[4].size + 0x3F) & 0xFFFFFFC0);
-        s = (u32)s >> 4;
-        D_001D9EA0_00398E50->fA4 = func_003A8678((void *)(b->e[4].off + (s32)b), s, s, D_001D5F90);
+        s32 quadwords = ((archive->e[4].size + 0x3F) & 0xFFFFFFC0);
+        quadwords = (u32)quadwords >> 4;
+        D_001D9EA0_00398E50->fA4 = func_003A8678((void *)(archive->e[4].off + (s32)archive), quadwords, quadwords, D_001D5F90);
     }
     func_00393138();
 }

@@ -63,124 +63,128 @@ extern void func_003C4098(void *, void *, void *, f32);
 extern s32 func_0038DBD8(s32, s32, f32);
 extern u8 *func_L01_00463378(void *, void *, void *, s32, s32, s32, s32, s32, s32);
 
-static __inline__ void polar_003E7350(vu0_v4 *v, f32 ang, f32 r) {
-    v->x = func_0038D098(ang) * r;
-    v->y = func_0038D0B0(ang) * r;
-    v->z = 0.0f;
+/* Sets a horizontal vector from a yaw and a radius, with z cleared. */
+static __inline__ void polar_003E7350(vu0_v4 *out, f32 yaw, f32 radius) {
+    out->x = func_0038D098(yaw) * radius;
+    out->y = func_0038D0B0(yaw) * radius;
+    out->z = 0.0f;
 }
 
-void func_L16_003E7350(u8 *self, void *vec, s32 init) {
-    St_003E7C00 *st = *(St_003E7C00 **)(self + 0x68);
-    vu0_v4 v;
-    vu0_v4 w;
-    vu0_v4 p;
-    vu0_v4 c;
-    s32 i, n, j, k, m, z, flag, fl;
+/* Updates the energy ball's 32 lightning arcs. In the shockwave state they form a ring of the
+   ball's radius; otherwise they move with the ball and, when they expire or stretch too far,
+   restrike from its surface, sometimes hitting nearby geometry with sparks. */
+void func_L16_003E7350(u8 *ball, void *delta, s32 init) {
+    St_003E7C00 *pvars = *(St_003E7C00 **)(ball + 0x68);
+    vu0_v4 from;
+    vu0_v4 to;
+    vu0_v4 spark_velocity;
+    vu0_v4 spark_end;
+    s32 i, n, j, k, m, try_surface, respawn, fl;
     vu0_v4 *pp;
     vu0_v4 *src;
-    f32 a, b, lim, dz;
+    f32 angle_a, angle_b, max_len_sq, dz;
 
-    if (self[0x20] == 2) {
+    if (ball[0x20] == 2) {
         if (init) {
             for (i = 0; i < 32; i = n) {
                 n = i + 1;
-                func_L01_0040C7A0(&D_002A3830[st->first + i], &D_L16_001DF560);
-                D_002A3830[st->first + i].f0C = func_0038DB48((f32)i * 3.1415927f * 2.0f * 0.03125f);
-                D_002A3830[st->first + i].pos.w = func_0038DB48((f32)n * 3.1415927f * 2.0f * 0.03125f);
+                func_L01_0040C7A0(&D_002A3830[pvars->first + i], &D_L16_001DF560);
+                D_002A3830[pvars->first + i].f0C = func_0038DB48((f32)i * 3.1415927f * 2.0f * 0.03125f);
+                D_002A3830[pvars->first + i].pos.w = func_0038DB48((f32)n * 3.1415927f * 2.0f * 0.03125f);
             }
         }
         for (j = 0; j < 32; j++) {
-            a = D_002A3830[st->first + j].f0C;
-            b = D_002A3830[st->first + j].pos.w;
-            v.x = func_0038D098(a) * st->size;
-            v.y = func_0038D0B0(a) * st->size;
-            v.z = 0.0f;
-            vec_add_ab(&D_002A3830[st->first + j], self + 0x10, &v);
-            v.x = func_0038D098(b) * st->size;
-            v.y = func_0038D0B0(b) * st->size;
-            v.z = 0.0f;
-            vec_add_ab(&D_002A3830[st->first + j].pos, self + 0x10, &v);
-            D_002A3830[st->first + j].f0C = a;
-            D_002A3830[st->first + j].pos.w = b;
+            angle_a = D_002A3830[pvars->first + j].f0C;
+            angle_b = D_002A3830[pvars->first + j].pos.w;
+            from.x = func_0038D098(angle_a) * pvars->size;
+            from.y = func_0038D0B0(angle_a) * pvars->size;
+            from.z = 0.0f;
+            vec_add_ab(&D_002A3830[pvars->first + j], ball + 0x10, &from);
+            from.x = func_0038D098(angle_b) * pvars->size;
+            from.y = func_0038D0B0(angle_b) * pvars->size;
+            from.z = 0.0f;
+            vec_add_ab(&D_002A3830[pvars->first + j].pos, ball + 0x10, &from);
+            D_002A3830[pvars->first + j].f0C = angle_a;
+            D_002A3830[pvars->first + j].pos.w = angle_b;
         }
     } else {
-        lim = D_L16_001DF4F4 * st->size;
-        lim = lim * lim;
+        max_len_sq = D_L16_001DF4F4 * pvars->size;
+        max_len_sq = max_len_sq * max_len_sq;
         for (i = 0; i < 32; i++) {
-            flag = 0;
-            if (D_002A3830[st->first + i].f0C <= 0.0f) {
-                vec_add_ab(&D_002A3830[st->first + i], &D_002A3830[st->first + i], vec);
-                vec_add_ba(&D_002A3830[st->first + i].pos, &D_002A3830[st->first + i].pos, (u8 *)st + 0x30);
-                if (lim < func_L01_0040E570(&D_002A3830[st->first + i], &D_002A3830[st->first + i].pos))
-                    flag = 1;
+            respawn = 0;
+            if (D_002A3830[pvars->first + i].f0C <= 0.0f) {
+                vec_add_ab(&D_002A3830[pvars->first + i], &D_002A3830[pvars->first + i], delta);
+                vec_add_ba(&D_002A3830[pvars->first + i].pos, &D_002A3830[pvars->first + i].pos, (u8 *)pvars + 0x30);
+                if (max_len_sq < func_L01_0040E570(&D_002A3830[pvars->first + i], &D_002A3830[pvars->first + i].pos))
+                    respawn = 1;
             } else {
-                vec_add_ab(&D_002A3830[st->first + i], &D_002A3830[st->first + i], vec);
-                vec_add_ba(&D_002A3830[st->first + i].pos, &D_002A3830[st->first + i].pos, vec);
-                D_002A3830[st->first + i].f0C -= 1.0f;
-                if (D_002A3830[st->first + i].f0C <= 0.0f)
-                    flag = 1;
+                vec_add_ab(&D_002A3830[pvars->first + i], &D_002A3830[pvars->first + i], delta);
+                vec_add_ba(&D_002A3830[pvars->first + i].pos, &D_002A3830[pvars->first + i].pos, delta);
+                D_002A3830[pvars->first + i].f0C -= 1.0f;
+                if (D_002A3830[pvars->first + i].f0C <= 0.0f)
+                    respawn = 1;
             }
-            if (init || flag) {
-                b = func_00382538();
-                a = func_00382538();
-                func_00382760(&v, st->size * 0.5f * st->f0, b, a);
-                vec_add_ab(&v, &v, self + 0x10);
-                func_00382760(&w, D_L16_001DF4F4 * st->size * st->f0, b, a);
-                vec_add_ab(&w, &w, &v);
-                z = func_00382468(D_L16_001DF508) == 0;
-                if (z && func_003D3CB0(&v, &w, 0, 0, 0)) {
-                    *(vu0_v4 *)&D_002A3830[st->first + i] = v;
+            if (init || respawn) {
+                angle_b = func_00382538();
+                angle_a = func_00382538();
+                func_00382760(&from, pvars->size * 0.5f * pvars->f0, angle_b, angle_a);
+                vec_add_ab(&from, &from, ball + 0x10);
+                func_00382760(&to, D_L16_001DF4F4 * pvars->size * pvars->f0, angle_b, angle_a);
+                vec_add_ab(&to, &to, &from);
+                try_surface = func_00382468(D_L16_001DF508) == 0;
+                if (try_surface && func_003D3CB0(&from, &to, 0, 0, 0)) {
+                    *(vu0_v4 *)&D_002A3830[pvars->first + i] = from;
                     src = &D_001E98E0;
-                    pp = &D_002A3830[st->first + i].pos;
+                    pp = &D_002A3830[pvars->first + i].pos;
                     *pp = *src;
-                    D_002A3830[st->first + i].f0C = 0.0f;
-                    func_L01_0040C7A0(&D_002A3830[st->first + i], &D_L16_001DF560);
+                    D_002A3830[pvars->first + i].f0C = 0.0f;
+                    func_L01_0040C7A0(&D_002A3830[pvars->first + i], &D_L16_001DF560);
                     for (k = 0; k < D_L16_001DF524; k++) {
 
-                        a = func_00382538();
-                        b = func_003824E0(D_L16_001DF528, D_L16_001DF52C);
-                        polar_003E7350(&p, a, b);
-                        p.z = func_003824E0(D_L16_001DF530, D_L16_001DF534);
-                        p.w = D_L16_001DF538;
+                        angle_a = func_00382538();
+                        angle_b = func_003824E0(D_L16_001DF528, D_L16_001DF52C);
+                        polar_003E7350(&spark_velocity, angle_a, angle_b);
+                        spark_velocity.z = func_003824E0(D_L16_001DF530, D_L16_001DF534);
+                        spark_velocity.w = D_L16_001DF538;
                         dz = 0.086f;
-                        c = p;
-                        c.z -= dz;
-                        func_L01_00463378(&D_002A3830[st->first + i].pos, &p, &c,
+                        spark_end = spark_velocity;
+                        spark_end.z -= dz;
+                        func_L01_00463378(&D_002A3830[pvars->first + i].pos, &spark_velocity, &spark_end,
                                           func_0038DBD8(0x80081620, 0x80102540, func_003824E0(0.0f, 1.0f)),
                                           func_0038DBD8(0x60081620, 0x60102540, func_003824E0(0.0f, 1.0f)),
                                           8, 0x1d, 6, 0x1003c);
                     }
                 } else {
-                    *(vu0_v4 *)&D_002A3830[st->first + i] = v;
-                    func_003C4098(&D_002A3830[st->first + i].pos, &v, &w, func_003824E0(D_L16_001DF510, D_L16_001DF514) + (z ? D_L16_001DF518 : 0.0f));
-                    D_002A3830[st->first + i].f0C = func_003824E0(D_L16_001DF51C, D_L16_001DF520);
-                    func_L01_0040C7A0(&D_002A3830[st->first + i], &D_L16_001DF5A0);
+                    *(vu0_v4 *)&D_002A3830[pvars->first + i] = from;
+                    func_003C4098(&D_002A3830[pvars->first + i].pos, &from, &to, func_003824E0(D_L16_001DF510, D_L16_001DF514) + (try_surface ? D_L16_001DF518 : 0.0f));
+                    D_002A3830[pvars->first + i].f0C = func_003824E0(D_L16_001DF51C, D_L16_001DF520);
+                    func_L01_0040C7A0(&D_002A3830[pvars->first + i], &D_L16_001DF5A0);
                 }
                 for (m = 0; m < 32; m++) {
-                    if (st->size < 0.5f) {
-                        D_002A3830[st->first + i].c20 = D_L16_001DF500;
-                        D_002A3830[st->first + i].c24 = D_L16_001DF500;
-                        D_002A3830[st->first + i].c24 &= 0xFFFFFF;
-                        D_002A3830[st->first + i].c28 = D_L16_001DF504;
-                        D_002A3830[st->first + i].c2C = D_L16_001DF504;
-                        D_002A3830[st->first + i].c2C &= 0xFFFFFF;
+                    if (pvars->size < 0.5f) {
+                        D_002A3830[pvars->first + i].c20 = D_L16_001DF500;
+                        D_002A3830[pvars->first + i].c24 = D_L16_001DF500;
+                        D_002A3830[pvars->first + i].c24 &= 0xFFFFFF;
+                        D_002A3830[pvars->first + i].c28 = D_L16_001DF504;
+                        D_002A3830[pvars->first + i].c2C = D_L16_001DF504;
+                        D_002A3830[pvars->first + i].c2C &= 0xFFFFFF;
                     } else {
-                        D_002A3830[st->first + i].c20 = D_L16_001DF4F8;
-                        D_002A3830[st->first + i].c24 = D_L16_001DF4F8;
-                        D_002A3830[st->first + i].c24 &= 0xFFFFFF;
-                        D_002A3830[st->first + i].c28 = D_L16_001DF4FC;
-                        D_002A3830[st->first + i].c2C = D_L16_001DF4FC;
-                        D_002A3830[st->first + i].c2C &= 0xFFFFFF;
+                        D_002A3830[pvars->first + i].c20 = D_L16_001DF4F8;
+                        D_002A3830[pvars->first + i].c24 = D_L16_001DF4F8;
+                        D_002A3830[pvars->first + i].c24 &= 0xFFFFFF;
+                        D_002A3830[pvars->first + i].c28 = D_L16_001DF4FC;
+                        D_002A3830[pvars->first + i].c2C = D_L16_001DF4FC;
+                        D_002A3830[pvars->first + i].c2C &= 0xFFFFFF;
                     }
                 }
             }
         }
     }
     for (j = 0; j < 32; j++) {
-        if (self[0x20] == 2 || D_002A3830[st->first + j].f0C <= 0.0f)
-            func_L01_0040C8A0(&D_002A3830[st->first + j], &D_L16_001DF560);
+        if (ball[0x20] == 2 || D_002A3830[pvars->first + j].f0C <= 0.0f)
+            func_L01_0040C8A0(&D_002A3830[pvars->first + j], &D_L16_001DF560);
         else
-            func_L01_0040C8A0(&D_002A3830[st->first + j], &D_L16_001DF5A0);
+            func_L01_0040C8A0(&D_002A3830[pvars->first + j], &D_L16_001DF5A0);
     }
 }
 /* localdecomp:end func_L16_003E7350 */
@@ -231,87 +235,89 @@ typedef struct {
 
 
 
-void func_L16_003E7C00(u8 *self)
+/* Draw callback of the energy ball: the arcs and, in the shockwave state, three rotating quads;
+   otherwise glows at the arc ends and a central glow. */
+void func_L16_003E7C00(u8 *ball)
 {
-    St_003E7C00 *st;
-    S_003E7C00 s;
-    vu0_v4 mat[4];
-    vu0_v4 rot;
-    E_003E7C00 *q;
+    St_003E7C00 *pvars;
+    S_003E7C00 quad;
+    vu0_v4 matrix[4];
+    vu0_v4 angles;
+    E_003E7C00 *arc;
     s32 i;
     s32 j;
     s32 c;
     f32 f;
 
-    st = *(St_003E7C00 **)(self + 0x68);
-    if (st == 0)
+    pvars = *(St_003E7C00 **)(ball + 0x68);
+    if (pvars == 0)
         return;
-    if (self[0x20] == 2) {
+    if (ball[0x20] == 2) {
         for (i = 0; i < 32; i++)
-            func_L01_0040C948(&D_002A3830[st->first + i], &D_L16_001DF560);
-        s.x78 = func_00389598(D_L16_001DF5F8);
+            func_L01_0040C948(&D_002A3830[pvars->first + i], &D_L16_001DF560);
+        quad.x78 = func_00389598(D_L16_001DF5F8);
         c = D_L16_001DF5F4;
-        c = (c & 0xFFFFFF) | (self[0x23] << 24);
-        s.x80 = 0xFF9000000260L;
-        s.x70 = 4;
-        s.x88 = ((long)0x80 << 32) | 0x48;
-        s.x50 = 0.0f;
-        s.x54 = 0.0f;
-        s.x58 = 0.0f;
-        s.x5C = 1.0f;
-        s.x60 = 1.0f;
-        s.x64 = 0.0f;
-        s.x68 = 1.0f;
-        s.x6C = 1.0f;
-        s.c4C = c;
-        s.c48 = c;
-        s.c44 = c;
-        s.c40 = c;
-        qzero(&s.m[0]);
-        s.m[0].x = -st->size;
-        s.m[0].y = -st->size;
-        s.m[0].w = 1.0f;
-        qzero(&s.m[1]);
-        s.m[1].x = st->size;
-        s.m[1].y = -st->size;
-        s.m[1].w = 1.0f;
-        qzero(&s.m[2]);
-        s.m[2].x = -st->size;
-        s.m[2].y = st->size;
-        s.m[2].w = 1.0f;
-        qzero(&s.m[3]);
-        s.m[3].x = st->size;
-        s.m[3].y = st->size;
-        s.m[3].w = 1.0f;
+        c = (c & 0xFFFFFF) | (ball[0x23] << 24);
+        quad.x80 = 0xFF9000000260L;
+        quad.x70 = 4;
+        quad.x88 = ((long)0x80 << 32) | 0x48;
+        quad.x50 = 0.0f;
+        quad.x54 = 0.0f;
+        quad.x58 = 0.0f;
+        quad.x5C = 1.0f;
+        quad.x60 = 1.0f;
+        quad.x64 = 0.0f;
+        quad.x68 = 1.0f;
+        quad.x6C = 1.0f;
+        quad.c4C = c;
+        quad.c48 = c;
+        quad.c44 = c;
+        quad.c40 = c;
+        qzero(&quad.m[0]);
+        quad.m[0].x = -pvars->size;
+        quad.m[0].y = -pvars->size;
+        quad.m[0].w = 1.0f;
+        qzero(&quad.m[1]);
+        quad.m[1].x = pvars->size;
+        quad.m[1].y = -pvars->size;
+        quad.m[1].w = 1.0f;
+        qzero(&quad.m[2]);
+        quad.m[2].x = -pvars->size;
+        quad.m[2].y = pvars->size;
+        quad.m[2].w = 1.0f;
+        qzero(&quad.m[3]);
+        quad.m[3].x = pvars->size;
+        quad.m[3].y = pvars->size;
+        quad.m[3].w = 1.0f;
 
-        qzero(&rot);
-        rot.z = (f32)(D_L16_001DFC40 % 240) / 120.0f * 3.1415927f - 3.1415927f;
-        func_0038D328(mat, &rot);
-        *(vu0_q *)&mat[3] = *(vu0_q *)(self + 0x10);
-        func_003D2DA0(&s, mat, 1);
+        qzero(&angles);
+        angles.z = (f32)(D_L16_001DFC40 % 240) / 120.0f * 3.1415927f - 3.1415927f;
+        func_0038D328(matrix, &angles);
+        *(vu0_q *)&matrix[3] = *(vu0_q *)(ball + 0x10);
+        func_003D2DA0(&quad, matrix, 1);
 
-        qzero(&rot);
-        rot.z = -((f32)(D_L16_001DFC40 % 240) / 120.0f * 3.1415927f - 3.1415927f);
-        func_0038D328(mat, &rot);
-        *(vu0_q *)&mat[3] = *(vu0_q *)(self + 0x10);
-        func_003D2DA0(&s, mat, 1);
+        qzero(&angles);
+        angles.z = -((f32)(D_L16_001DFC40 % 240) / 120.0f * 3.1415927f - 3.1415927f);
+        func_0038D328(matrix, &angles);
+        *(vu0_q *)&matrix[3] = *(vu0_q *)(ball + 0x10);
+        func_003D2DA0(&quad, matrix, 1);
 
-        func_0038D2A0(mat);
-        *(vu0_q *)&mat[3] = *(vu0_q *)(self + 0x10);
-        func_003D2DA0(&s, mat, 1);
+        func_0038D2A0(matrix);
+        *(vu0_q *)&matrix[3] = *(vu0_q *)(ball + 0x10);
+        func_003D2DA0(&quad, matrix, 1);
     } else {
         for (j = 0; j < 32; j++) {
-            q = &D_002A3830[st->first + j];
-            if (0.0f < q->f0C) {
-                func_L01_0040C948(q, &D_L16_001DF5A0);
+            arc = &D_002A3830[pvars->first + j];
+            if (0.0f < arc->f0C) {
+                func_L01_0040C948(arc, &D_L16_001DF5A0);
             } else {
-                func_L01_0040C948(q, &D_L16_001DF560);
-                func_003D9508(&D_002A3830[st->first + j].pos, D_L16_001DF54C, func_0038DBD8(D_002A3830[st->first + j].c20, D_002A3830[st->first + j].c28, func_003824E0(0.0f, 1.0f)) | 0x60000000, 1, D_L16_001DF550 * func_003824E0(0.75f, 1.25f), D_L16_001DF554, func_003824E0(-3.1415927f, 3.1415927f));
+                func_L01_0040C948(arc, &D_L16_001DF560);
+                func_003D9508(&D_002A3830[pvars->first + j].pos, D_L16_001DF54C, func_0038DBD8(D_002A3830[pvars->first + j].c20, D_002A3830[pvars->first + j].c28, func_003824E0(0.0f, 1.0f)) | 0x60000000, 1, D_L16_001DF550 * func_003824E0(0.75f, 1.25f), D_L16_001DF554, func_003824E0(-3.1415927f, 3.1415927f));
             }
-            func_003D9508(&D_002A3830[st->first + j], D_L16_001DF54C, func_0038DBD8(D_002A3830[st->first + j].c20, D_002A3830[st->first + j].c28, func_003824E0(0.0f, 1.0f)) | 0x60000000, 1, D_L16_001DF550 * func_003824E0(0.75f, 1.25f), D_L16_001DF554, func_003824E0(-3.1415927f, 3.1415927f));
+            func_003D9508(&D_002A3830[pvars->first + j], D_L16_001DF54C, func_0038DBD8(D_002A3830[pvars->first + j].c20, D_002A3830[pvars->first + j].c28, func_003824E0(0.0f, 1.0f)) | 0x60000000, 1, D_L16_001DF550 * func_003824E0(0.75f, 1.25f), D_L16_001DF554, func_003824E0(-3.1415927f, 3.1415927f));
         }
         f = func_003824E0(D_L16_001DF544, D_L16_001DF548);
-        func_003D9508(self + 0x10, D_L16_001DF53C, D_L16_001DF540, 1, st->size * st->f0 + f, 0.0f, 0.0f);
+        func_003D9508(ball + 0x10, D_L16_001DF53C, D_L16_001DF540, 1, pvars->size * pvars->f0 + f, 0.0f, 0.0f);
     }
 }
 /* localdecomp:end func_L16_003E7C00 */

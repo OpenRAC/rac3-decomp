@@ -40,35 +40,37 @@ extern void (*D_001D9A40[2])(s32);
 #include "vu0.h"
 extern void func_0038DE98(f32, f32);
 extern f32 func_0038DEE0(f32, f32);
-void func_00383038(f32 *arg0, f32 fparg0, f32 fparg1, f32 fparg2, f32 fparg3, f32 fparg4) {
-    f32 temp_f0;
-    f32 temp_f1;
-    f32 temp_f1_2;
-    f32 temp_f1_3;
-    f32 var_f0;
-    f32 var_f16;
+/* The angle version of the damped spring step: the difference and the sum wrap around, and the
+   new angle is the result of the closing func_0038DE98 call. */
+void func_00383038(f32 *velocity, f32 angle, f32 target, f32 accel, f32 damping, f32 max_speed) {
+    f32 difference;
+    f32 old_velocity;
+    f32 new_velocity;
+    f32 clamped_velocity;
+    f32 distance_limit;
+    f32 speed_limit;
 
-    var_f16 = fparg4;
-    temp_f0 = func_0038DEE0(fparg1, fparg0);
-    temp_f1 = *arg0;
-    temp_f1_2 = temp_f1 + ((fparg2 * temp_f0) - (fparg3 * temp_f1));
-    *arg0 = temp_f1_2;
-    if (var_f16 != 0.0f) {
-        if (var_f16 < temp_f1_2) {
-            *arg0 = var_f16;
+    speed_limit = max_speed;
+    difference = func_0038DEE0(target, angle);
+    old_velocity = *velocity;
+    new_velocity = old_velocity + ((accel * difference) - (damping * old_velocity));
+    *velocity = new_velocity;
+    if (speed_limit != 0.0f) {
+        if (speed_limit < new_velocity) {
+            *velocity = speed_limit;
         } else {
-            f32 n = -var_f16;
-            if (temp_f1_2 < n) {
-                *arg0 = n;
+            f32 n = -speed_limit;
+            if (new_velocity < n) {
+                *velocity = n;
             }
         }
     }
-    temp_f1_3 = *arg0;
-    var_f0 = fabs_asm(temp_f0);
-    if ((var_f0 < temp_f1_3) || (var_f0 = -var_f0, (temp_f1_3 < var_f0))) {
-        *arg0 = var_f0;
+    clamped_velocity = *velocity;
+    distance_limit = fabs_asm(difference);
+    if ((distance_limit < clamped_velocity) || (distance_limit = -distance_limit, (clamped_velocity < distance_limit))) {
+        *velocity = distance_limit;
     }
-    func_0038DE98(fparg0, *arg0);
+    func_0038DE98(angle, *velocity);
 }
 /* localdecomp:end func_00383038 */
 
@@ -79,22 +81,24 @@ s32 func_00381C88(void *, s32, s32, s32);           /* extern */
 extern void func_003C2C38(s32 p);
 extern u8 D_002224E0[];
 
-void func_00383128(s32 arg0, void *arg1) {
-    s32 temp_a0;
-    s32 temp_a2;
-    void *temp_s0;
+/* Keeps a per-view handle in step with the camera's halfword at +0x86: when it is zero and no
+   handle exists one is requested, otherwise an existing handle is released. */
+void func_00383128(s32 view_index, void *camera) {
+    s32 handle;
+    s32 view_offset;
+    void *view;
 
-    temp_a2 = arg0 * 0x460;
-    temp_s0 = temp_a2 + D_002224E0;
-    if ((*(s16 *)((u8 *)(arg1) + 0x86)) == 0) {
-        if ((*(s32 *)((u8 *)(temp_s0) + 0xC4)) == 0) {
-            (*(s32 *)((u8 *)(temp_s0) + 0xC4)) = func_00381C88(temp_a2 + (D_002224E0 - 0x60), arg0, temp_a2, arg0);
+    view_offset = view_index * 0x460;
+    view = view_offset + D_002224E0;
+    if ((*(s16 *)((u8 *)(camera) + 0x86)) == 0) {
+        if ((*(s32 *)((u8 *)(view) + 0xC4)) == 0) {
+            (*(s32 *)((u8 *)(view) + 0xC4)) = func_00381C88(view_offset + (D_002224E0 - 0x60), view_index, view_offset, view_index);
         }
     } else {
-        temp_a0 = (*(s32 *)((u8 *)(temp_s0) + 0xC4));
-        if (temp_a0 != 0) {
-            func_003C2C38(temp_a0);
-            (*(s32 *)((u8 *)(temp_s0) + 0xC4)) = 0;
+        handle = (*(s32 *)((u8 *)(view) + 0xC4));
+        if (handle != 0) {
+            func_003C2C38(handle);
+            (*(s32 *)((u8 *)(view) + 0xC4)) = 0;
         }
     }
 }
@@ -104,10 +108,11 @@ TEXT_PADDING(2);
 /* localdecomp:start func_003831A8 */
 typedef struct { s32 a, b, c, d, e; } S_37D000;
 extern S_37D000 D_00380F80[];
-void func_003831A8(u8 *p) {
-    void (*f)(u8 *) = (void (*)(u8 *))D_00380F80[*(s16 *)(p + 0x8C)].c;
-    if (f != 0) {
-        f(p);
+/* Calls the entry handler of the camera's type, if it has one. */
+void func_003831A8(u8 *camera) {
+    void (*handler)(u8 *) = (void (*)(u8 *))D_00380F80[*(s16 *)(camera + 0x8C)].c;
+    if (handler != 0) {
+        handler(camera);
     }
 }
 /* localdecomp:end func_003831A8 */

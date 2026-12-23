@@ -1,10 +1,10 @@
 #include "common.h"
 
 typedef struct {
-    s16 h0;
-    s16 h2;
-    f32 f4;
-    f32 f8;
+    s16 max_life;
+    s16 min_life;
+    f32 rate;
+    f32 accumulator;
     int wC;
 } S_0034C8A8;
 
@@ -12,14 +12,16 @@ typedef struct {
 extern int func_00382498(int, int);
 extern void func_L03_00461E88(void *, S_0034C8A8 *, int, int);
 
-void func_L30_0034C8A8(S_0034C8A8 *s, void *a1) {
-    if (s == 0) {
+/* Adds the emitter's rate to its accumulator and spawns one particle, owned by the given object,
+   for each whole unit, with a random life between its limits. */
+void func_L30_0034C8A8(S_0034C8A8 *emitter, void *owner) {
+    if (emitter == 0) {
         return;
     }
-    s->f8 += s->f4;
-    while (s->f8 > 1.0f) {
-        s->f8 -= 1.0f;
-        func_L03_00461E88(a1, s, func_00382498(s->h2, s->h0), s->wC);
+    emitter->accumulator += emitter->rate;
+    while (emitter->accumulator > 1.0f) {
+        emitter->accumulator -= 1.0f;
+        func_L03_00461E88(owner, emitter, func_00382498(emitter->min_life, emitter->max_life), emitter->wC);
     }
 }
 /* localdecomp:end func_L30_0034C8A8 */

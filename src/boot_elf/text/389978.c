@@ -428,10 +428,10 @@ extern void func_003A06E8();
 extern s32 func_003A99D0_00389750();
 
 /* localdecomp:start func_00389978 */
-typedef struct { unsigned long v; u16 h8; u16 hA; u8 bC; u8 bD; s16 hE; } T_384EC0;
-typedef struct { s32 w0; s16 h4; s16 h6; s32 w8; u8 bC; u8 bD; s16 hE; } C_384EC0;
-extern T_384EC0 D_00226000[];
-extern C_384EC0 D_00225C00[];
+typedef struct { unsigned long tex0; u16 pixel_offset; u16 palette_offset; u8 width_log2; u8 height_log2; s16 psm; } TextureEntry;
+typedef struct { s32 palette_src; s16 h4; s16 palette_block; s32 pixel_src; u8 width_log2; u8 height_log2; s16 pixel_block; } TextureUpload;
+extern TextureEntry D_00226000[];
+extern TextureUpload D_00225C00[];
 extern s32 D_001A1ED0[];
 extern s32 D_001D4BB0;
 extern s32 D_001D9BFC;
@@ -446,30 +446,34 @@ extern s32 D_001D58F0;
 extern u32 *D_001DA050_00389978[1];
 extern u8 D_141AD0[];
 extern u8 D_141DC0[];
-long func_00389978(s32 i) {
-    if (i < 0) {
-        if (i == -5) {
+/* Returns the GS TEX0 value for texture texture_id, allocating video memory and queuing the
+   pixel and palette upload on first use. Negative ids are screen buffers: -5 to -8 sample the
+   frame or depth buffers directly, while -1/-2 (256x256) and -3/-4 (64x64) are reduced copies of
+   the screen that are rendered once and then cached. */
+long func_00389978(s32 texture_id) {
+    if (texture_id < 0) {
+        if (texture_id == -5) {
             return ((unsigned long)(D_001A1ED0[2] >> 8) | ((unsigned long)(8) << 14) | ((unsigned long)(0x30) << 20) | ((unsigned long)(9) << 26) |
                 ((unsigned long)(9) << 30) | ((unsigned long)(1) << 34) | ((unsigned long)(0) << 35) | ((unsigned long)(0) << 37) |
                 ((unsigned long)(0) << 51) | ((unsigned long)(0) << 55) | ((unsigned long)(0) << 56) | ((unsigned long)(0) << 61));
-        } else if (i == -8) {
+        } else if (texture_id == -8) {
             return ((unsigned long)(D_001A1ED0[1] >> 8) | ((unsigned long)(8) << 14) | ((unsigned long)(0x1B) << 20) | ((unsigned long)(9) << 26) |
                 ((unsigned long)(9) << 30) | ((unsigned long)(1) << 34) | ((unsigned long)(0) << 35) | ((unsigned long)(D_001D58F0) << 37) |
                 ((unsigned long)(0) << 51) | ((unsigned long)(0) << 55) | ((unsigned long)(0) << 56) | ((unsigned long)(1) << 61));
-        } else if (i == -7) {
+        } else if (texture_id == -7) {
             return ((unsigned long)(D_001A1ED0[0] >> 8) | ((unsigned long)(8) << 14) | ((unsigned long)(0) << 20) | ((unsigned long)(9) << 26) |
                 ((unsigned long)(9) << 30) | ((unsigned long)(1) << 34) | ((unsigned long)(0) << 35) | ((unsigned long)(0) << 37) |
                 ((unsigned long)(0) << 51) | ((unsigned long)(0) << 55) | ((unsigned long)(0) << 56) | ((unsigned long)(0) << 61));
-        } else if (i == -6) {
+        } else if (texture_id == -6) {
             return ((unsigned long)(D_001A1ED0[1] >> 8) | ((unsigned long)(8) << 14) | ((unsigned long)(0) << 20) | ((unsigned long)(9) << 26) |
                 ((unsigned long)(9) << 30) | ((unsigned long)(1) << 34) | ((unsigned long)(0) << 35) | ((unsigned long)(0) << 37) |
                 ((unsigned long)(0) << 51) | ((unsigned long)(0) << 55) | ((unsigned long)(0) << 56) | ((unsigned long)(0) << 61));
-        } else if (i == -2 || i == -1) {
-            s32 a;
-            unsigned long t;
+        } else if (texture_id == -2 || texture_id == -1) {
+            s32 buffer_addr;
+            unsigned long value;
             if (D_001D58E0 != 0) return D_001D58E0;
-            a = (D_001D4BB0 + 0x1FFF) & ~0x1FFF;
-            D_001D4BB0 = a + 0x20000;
+            buffer_addr = (D_001D4BB0 + 0x1FFF) & ~0x1FFF;
+            D_001D4BB0 = buffer_addr + 0x20000;
             D_001DA050_00389978[0][0] = 0x10000003;
             D_001DA050_00389978[0][1] = 0;
             D_001DA050_00389978[0][2] = 0;
@@ -478,7 +482,7 @@ long func_00389978(s32 i) {
             D_001DA050_00389978[0][5] = 0x20000000;
             D_001DA050_00389978[0][6] = 0xEE;
             D_001DA050_00389978[0][7] = 0;
-            *(unsigned long *)&D_001DA050_00389978[0][8] = (long)(a >> 13) | 0x2040000;
+            *(unsigned long *)&D_001DA050_00389978[0][8] = (long)(buffer_addr >> 13) | 0x2040000;
             D_001DA050_00389978[0][10] = 0x4D;
             D_001DA050_00389978[0][11] = 0;
             *(unsigned long *)&D_001DA050_00389978[0][12] = ((unsigned long)(D_001A1ED0[1] >> 8) | ((unsigned long)(8) << 14) | ((unsigned long)(0) << 20) | ((unsigned long)(9) << 26) |
@@ -490,18 +494,18 @@ long func_00389978(s32 i) {
             D_001DA050_00389978[0][17] = (u32)D_141AD0;
             D_001DA050_00389978[0][18] = 0;
             D_001DA050_00389978[0][19] = 0x5000002F;
-            t = ((unsigned long)(a >> 8) | ((unsigned long)(4) << 14) | ((unsigned long)(2) << 20) | ((unsigned long)(8) << 26) |
+            value = ((unsigned long)(buffer_addr >> 8) | ((unsigned long)(4) << 14) | ((unsigned long)(2) << 20) | ((unsigned long)(8) << 26) |
                 ((unsigned long)(8) << 30) | ((unsigned long)(1) << 34) | ((unsigned long)(0) << 35) | ((unsigned long)(0) << 37) |
                 ((unsigned long)(0) << 51) | ((unsigned long)(0) << 55) | ((unsigned long)(0) << 56) | ((unsigned long)(0) << 61));
-            D_001D58E0 = t;
+            D_001D58E0 = value;
             D_001DA050_00389978[0] += 0x14;
-            return t;
-        } else if (i == -4 || i == -3) {
-            s32 a;
-            unsigned long t;
+            return value;
+        } else if (texture_id == -4 || texture_id == -3) {
+            s32 buffer_addr;
+            unsigned long value;
             if (D_001D58E8 != 0) return D_001D58E8;
-            a = (D_001D4BB0 + 0x1FFF) & ~0x1FFF;
-            D_001D4BB0 = a + 0x2000;
+            buffer_addr = (D_001D4BB0 + 0x1FFF) & ~0x1FFF;
+            D_001D4BB0 = buffer_addr + 0x2000;
             D_001DA050_00389978[0][0] = 0x10000003;
             D_001DA050_00389978[0][1] = 0;
             D_001DA050_00389978[0][2] = 0;
@@ -510,7 +514,7 @@ long func_00389978(s32 i) {
             D_001DA050_00389978[0][5] = 0x10000000;
             D_001DA050_00389978[0][6] = 0xEE;
             D_001DA050_00389978[0][7] = 0;
-            *(unsigned long *)&D_001DA050_00389978[0][8] = (long)(a >> 13) | 0x2010000;
+            *(unsigned long *)&D_001DA050_00389978[0][8] = (long)(buffer_addr >> 13) | 0x2010000;
             D_001DA050_00389978[0][10] = 0x4D;
             D_001DA050_00389978[0][11] = 0;
             *(unsigned long *)&D_001DA050_00389978[0][12] = ((unsigned long)(D_001A1ED0[1] >> 8) | ((unsigned long)(8) << 14) | ((unsigned long)(0) << 20) | ((unsigned long)(9) << 26) |
@@ -522,47 +526,48 @@ long func_00389978(s32 i) {
             D_001DA050_00389978[0][17] = (u32)D_141DC0;
             D_001DA050_00389978[0][18] = 0;
             D_001DA050_00389978[0][19] = 0x5000002F;
-            t = ((unsigned long)(a >> 8) | ((unsigned long)(1) << 14) | ((unsigned long)(2) << 20) | ((unsigned long)(6) << 26) |
+            value = ((unsigned long)(buffer_addr >> 8) | ((unsigned long)(1) << 14) | ((unsigned long)(2) << 20) | ((unsigned long)(6) << 26) |
                 ((unsigned long)(6) << 30) | ((unsigned long)(1) << 34) | ((unsigned long)(0) << 35) | ((unsigned long)(0) << 37) |
                 ((unsigned long)(0) << 51) | ((unsigned long)(0) << 55) | ((unsigned long)(0) << 56) | ((unsigned long)(0) << 61));
-            D_001D58E8 = t;
+            D_001D58E8 = value;
             D_001DA050_00389978[0] += 0x14;
-            return t;
+            return value;
         }
     } else {
-        T_384EC0 *e = &D_00226000[i];
-        if (e->v == 0) {
-            s32 base = D_001D4BB0;
-            s32 w;
-            s32 b0, b1, n;
-            unsigned long t;
-            w = e->bC;
-            w -= 6;
-            if (w < 0) w = 0;
-            b0 = base >> 8;
-            base += 0x400;
-            b1 = base >> 8;
-            t = ((unsigned long)(b1) | ((unsigned long)(1 << w) << 14) | ((unsigned long)(e->hE) << 20) | ((unsigned long)(e->bC) << 26) |
-                ((unsigned long)(e->bD) << 30) | ((unsigned long)(1) << 34) | ((unsigned long)(0) << 35) | ((unsigned long)(b0) << 37) |
+        TextureEntry *entry = &D_00226000[texture_id];
+        if (entry->tex0 == 0) {
+            s32 vram_addr = D_001D4BB0;
+            s32 buffer_width_log2;
+            s32 palette_block, pixel_block, upload_count;
+            unsigned long value;
+            buffer_width_log2 = entry->width_log2;
+            buffer_width_log2 -= 6;
+            if (buffer_width_log2 < 0) buffer_width_log2 = 0;
+            palette_block = vram_addr >> 8;
+            vram_addr += 0x400;
+            pixel_block = vram_addr >> 8;
+            value = ((unsigned long)(pixel_block) | ((unsigned long)(1 << buffer_width_log2) << 14) | ((unsigned long)(entry->psm) << 20) | ((unsigned long)(entry->width_log2) << 26) |
+                ((unsigned long)(entry->height_log2) << 30) | ((unsigned long)(1) << 34) | ((unsigned long)(0) << 35) | ((unsigned long)(palette_block) << 37) |
                 ((unsigned long)(0) << 51) | ((unsigned long)(0) << 55) | ((unsigned long)(0) << 56) | ((unsigned long)(4) << 61));
-            D_001D4BB0 = base + (1 << (e->bC + e->bD));
-            e->v = t;
-            if (0x3FF000 - D_001D934C < D_001D4BB0) return t;
-            n = D_001D9BFC;
-            if (n < 0x40) {
-                C_384EC0 *c = &D_00225C00[n];
-                c->w0 = D_001D9C04 + (e->hA << 6);
-                c->h4 = 0;
-                c->h6 = b0;
-                D_00225C00[n].w8 = D_001D9C04 + (e->h8 << 6);
-                c->bC = e->bC;
-                c->bD = e->bD;
-                c->hE = b1;
-                D_001D9BFC = n + 1;
+            D_001D4BB0 = vram_addr + (1 << (entry->width_log2 + entry->height_log2));
+            entry->tex0 = value;
+            /* No room left in video memory: the value is returned but no upload is queued. */
+            if (0x3FF000 - D_001D934C < D_001D4BB0) return value;
+            upload_count = D_001D9BFC;
+            if (upload_count < 0x40) {
+                TextureUpload *upload = &D_00225C00[upload_count];
+                upload->palette_src = D_001D9C04 + (entry->palette_offset << 6);
+                upload->h4 = 0;
+                upload->palette_block = palette_block;
+                D_00225C00[upload_count].pixel_src = D_001D9C04 + (entry->pixel_offset << 6);
+                upload->width_log2 = entry->width_log2;
+                upload->height_log2 = entry->height_log2;
+                upload->pixel_block = pixel_block;
+                D_001D9BFC = upload_count + 1;
             }
         }
     }
-    return D_00226000[i].v;
+    return D_00226000[texture_id].tex0;
 }
 /* localdecomp:end func_00389978 */
 
@@ -573,36 +578,39 @@ extern u8 D_003353C0[];
 extern u8 D_00335430[];
 extern void func_0038D068();
 extern void func_003A99D0();
-s32 func_00389EF0(s32 a, s32 p, s32 q, s32 type) {
-    s32 e = p - 6;
-    s32 v;
-    s32 h;
-    s32 r;
-    u8 *d;
-    if (e < 0) e = 0;
-    v = (1 << (p + q)) >> 4;
-    e = 1 << e;
-    if (type == 0x14) {
-        v = (1 << (p + q)) >> 5;
+/* Uploads a 2^width_log2 by 2^height_log2 texture from src to the next free video memory using a
+   prepared transfer packet (a separate one for 4-bit pixels, psm 0x14). Returns the destination
+   block number. */
+s32 func_00389EF0(s32 src, s32 width_log2, s32 height_log2, s32 psm) {
+    s32 buffer_width = width_log2 - 6;
+    s32 quadwords;
+    s32 vram_addr;
+    s32 block;
+    u8 *packet;
+    if (buffer_width < 0) buffer_width = 0;
+    quadwords = (1 << (width_log2 + height_log2)) >> 4;
+    buffer_width = 1 << buffer_width;
+    if (psm == 0x14) {
+        quadwords = (1 << (width_log2 + height_log2)) >> 5;
         func_0038D068(D_001DA050, D_003353C0, 0x70);
     } else {
         func_0038D068(D_001DA050, D_00335430, 0x70);
     }
-    h = D_001D4BB0;
-    r = h >> 8;
-    D_001D4BB0 = h + (v << 4);
-    d = (u8 *)D_001DA050;
-    *(u8 *)(d + 0x26) = e;
-    *(s32 *)(d + 0x64) = a;
-    *(s16 *)(d + 0x24) = r;
-    *(s32 *)(d + 0x30) = 1 << p;
-    *(s32 *)(d + 0x34) = 1 << q;
-    *(s32 *)(d + 0x50) = v | 0x8000;
-    *(s32 *)(d + 0x60) = v | 0x30000000;
-    *(s32 *)(d + 0x6C) = v | 0x50000000;
+    vram_addr = D_001D4BB0;
+    block = vram_addr >> 8;
+    D_001D4BB0 = vram_addr + (quadwords << 4);
+    packet = (u8 *)D_001DA050;
+    *(u8 *)(packet + 0x26) = buffer_width;
+    *(s32 *)(packet + 0x64) = src;
+    *(s16 *)(packet + 0x24) = block;
+    *(s32 *)(packet + 0x30) = 1 << width_log2;
+    *(s32 *)(packet + 0x34) = 1 << height_log2;
+    *(s32 *)(packet + 0x50) = quadwords | 0x8000;
+    *(s32 *)(packet + 0x60) = quadwords | 0x30000000;
+    *(s32 *)(packet + 0x6C) = quadwords | 0x50000000;
     D_001DA050 = D_001DA050 + 0x70;
     func_003A99D0();
-    return r;
+    return block;
 }
 /* localdecomp:end func_00389EF0 */
 
@@ -613,32 +621,36 @@ extern u8 D_003354A0[];
 extern u8 D_00335510[];
 extern void func_0038D068();
 extern void func_003A99D0();
-s32 func_0038A028(s32 a, s32 b) {
-    u8 *p;
-    s32 h = D_001D4BB0 >> 8;
-    if (b == 0x14) {
+/* Uploads a palette from src to the next free video memory: 0x100 bytes when psm is 0x14 (4-bit
+   pixels), otherwise 0x400. Returns the destination block number. */
+s32 func_0038A028(s32 src, s32 psm) {
+    u8 *packet;
+    s32 block = D_001D4BB0 >> 8;
+    if (psm == 0x14) {
         func_0038D068(D_001DA050, D_003354A0, 0x70);
         D_001D4BB0 = D_001D4BB0 + 0x100;
     } else {
         func_0038D068(D_001DA050, D_00335510, 0x70);
         D_001D4BB0 = D_001D4BB0 + 0x400;
     }
-    p = (u8 *)D_001DA050;
-    *(s32 *)(p + 0x64) = a;
-    *(s16 *)(p + 0x24) = h;
+    packet = (u8 *)D_001DA050;
+    *(s32 *)(packet + 0x64) = src;
+    *(s16 *)(packet + 0x24) = block;
     D_001DA050 = D_001DA050 + 0x70;
     func_003A99D0();
-    return h;
+    return block;
 }
 /* localdecomp:end func_0038A028 */
 
 /* localdecomp:start func_0038A0E0 */
-unsigned long func_0038A0E0(s32 a, s32 b, s32 c, s32 d, s32 e) {
-    s32 w = c - 6;
-    if (w < 0) w = 0;
-    w = 1 << w;
-    return ((unsigned long)(a) | ((unsigned long)(w) << 14) | ((unsigned long)(e) << 20) | ((unsigned long)(c) << 26) |
-        ((unsigned long)(d) << 30) | ((unsigned long)(1) << 34) | ((unsigned long)(0) << 35) | ((unsigned long)(b) << 37) |
+/* Builds a GS TEX0 register value from the texture block, palette block, log2 width and height
+   and pixel format, with the palette load control set to 4. */
+unsigned long func_0038A0E0(s32 texture_block, s32 palette_block, s32 width_log2, s32 height_log2, s32 psm) {
+    s32 buffer_width = width_log2 - 6;
+    if (buffer_width < 0) buffer_width = 0;
+    buffer_width = 1 << buffer_width;
+    return ((unsigned long)(texture_block) | ((unsigned long)(buffer_width) << 14) | ((unsigned long)(psm) << 20) | ((unsigned long)(width_log2) << 26) |
+        ((unsigned long)(height_log2) << 30) | ((unsigned long)(1) << 34) | ((unsigned long)(0) << 35) | ((unsigned long)(palette_block) << 37) |
         ((unsigned long)(0) << 51) | ((unsigned long)(0) << 55) | ((unsigned long)(0) << 56) | ((unsigned long)(4) << 61));
 }
 /* localdecomp:end func_0038A0E0 */
@@ -647,10 +659,11 @@ unsigned long func_0038A0E0(s32 a, s32 b, s32 c, s32 d, s32 e) {
 extern s32 D_001D9C08_0038A140;
 extern s32 D_00226800_0038A140[];
 extern s32 D_00226900[];
-void func_0038A140(s32 a, s32 b) {
+/* Appends a callback and its argument to the first per-frame callback list (at most 64 entries). */
+void func_0038A140(s32 callback_fn, s32 arg) {
     if (D_001D9C08_0038A140 < 64) {
-        D_00226800_0038A140[D_001D9C08_0038A140] = a;
-        D_00226900[D_001D9C08_0038A140] = b;
+        D_00226800_0038A140[D_001D9C08_0038A140] = callback_fn;
+        D_00226900[D_001D9C08_0038A140] = arg;
         D_001D9C08_0038A140++;
     }
 }
@@ -660,6 +673,7 @@ void func_0038A140(s32 a, s32 b) {
 extern s32 D_001D9C08_0038A190;
 extern void (*D_00226800[])(s32);
 extern s32 D_00226900[];
+/* Calls every entry of the first callback list with its argument. The list is not cleared here. */
 void func_0038A190(void) {
     s32 i;
     for (i = 0; i < D_001D9C08_0038A190; i++) D_00226800[i](D_00226900[i]);
@@ -670,6 +684,8 @@ void func_0038A190(void) {
 extern s32 D_001D9C10_0038A208;
 extern void (*D_00226C00[])(s32);
 extern s32 D_00226D00[];
+/* Calls every entry of the callback list at D_00226C00 with its argument. The list is not
+   cleared here. */
 void func_0038A208(void) {
     s32 i;
     for (i = 0; i < D_001D9C10_0038A208; i++) D_00226C00[i](D_00226D00[i]);
@@ -680,6 +696,8 @@ void func_0038A208(void) {
 extern s32 D_001D9C14_0038A280;
 extern void (*D_00226E00[])(s32);
 extern s32 D_00226F00[];
+/* Calls every entry of the callback list at D_00226E00 with its argument. The list is not
+   cleared here. */
 void func_0038A280(void) {
     s32 i;
     for (i = 0; i < D_001D9C14_0038A280; i++) D_00226E00[i](D_00226F00[i]);
@@ -690,12 +708,13 @@ void func_0038A280(void) {
 extern s32 D_001D9C0C_0038A2F8;
 extern s32 D_00226B00[];
 extern s32 D_00226A00_0038A2F8[];
-void func_0038A2F8(s32 a, s32 b) {
-    s32 n = D_001D9C0C_0038A2F8;
-    if (n < 0x40) {
-        D_00226A00_0038A2F8[n] = a;
-        D_00226B00[n] = b;
-        D_001D9C0C_0038A2F8 = n + 1;
+/* Appends a callback and its argument to the callback list at D_00226A00 (at most 64 entries). */
+void func_0038A2F8(s32 callback_fn, s32 arg) {
+    s32 count = D_001D9C0C_0038A2F8;
+    if (count < 0x40) {
+        D_00226A00_0038A2F8[count] = callback_fn;
+        D_00226B00[count] = arg;
+        D_001D9C0C_0038A2F8 = count + 1;
     }
 }
 /* localdecomp:end func_0038A2F8 */
@@ -704,6 +723,8 @@ void func_0038A2F8(s32 a, s32 b) {
 extern s32 D_001D9C0C_0038A348;
 extern void (*D_00226A00[])(s32);
 extern s32 D_00226B00[];
+/* Calls every entry of the callback list at D_00226A00 with its argument. The list is not
+   cleared here. */
 void func_0038A348(void) {
     s32 i;
     for (i = 0; i < D_001D9C0C_0038A348; i++) D_00226A00[i](D_00226B00[i]);
@@ -715,6 +736,8 @@ extern int D_001D9C38_0038A3C0;
 extern void (*D_001D9C18[])(int);
 extern int D_001D9C28[];
 
+/* Calls every entry of the callback list at D_001D9C18 with its argument. The list is not
+   cleared here. */
 void func_0038A3C0(void) {
     int index;
     register void (**callbacks)(int) __asm__("$17");
@@ -746,34 +769,37 @@ __asm__(".extern D_001D5900, 8");
 extern s32 D_001D5900[2];
 extern s32 D_001D9C40_0038A438;
 extern Q_385980 D_00227010[];
+/* Draws the queued flat decals (probably blob shadows) with texture 0: each entry of the table
+   at D_00227000 is a position with a size in w, followed by an axis, and becomes a quad lying in
+   the plane perpendicular to that axis. */
 void func_0038A438(void) {
-    S_385980 s;
-    Q_385980 t;
+    S_385980 quad;
+    Q_385980 axis;
     s32 i, j, k;
-    f32 dot, w;
+    f32 along_axis, size;
     if (D_001D9C40_0038A438 == 0) return;
-    s.f78 = func_00389978(0);
-    s.f80 = 0xFF9000000260UL;
-    s.f70 = 5;
-    s.f88 = 0x8000000044UL;
+    quad.f78 = func_00389978(0);
+    quad.f80 = 0xFF9000000260UL;
+    quad.f70 = 5;
+    quad.f88 = 0x8000000044UL;
     for (j = 0; j < 4; j++) {
-        s.uv[j][0] = ((T_385980 *)D_001D5900)[j].u;
-        s.uv[j][1] = ((T_385980 *)D_001D5900)[j].v;
-        s.col[j] = 0x40808080;
+        quad.uv[j][0] = ((T_385980 *)D_001D5900)[j].u;
+        quad.uv[j][1] = ((T_385980 *)D_001D5900)[j].v;
+        quad.col[j] = 0x40808080;
     }
     for (i = 0; i < D_001D9C40_0038A438; i++) {
-        t.q = D_00227010[i * 2].q;
-        func_0038D348((s32)&t, (s32)&t, 1.0f);
-        w = ((Q_385980 *)((u8 *)D_00227010 + i * 32 - 16))->v.w;
+        axis.q = D_00227010[i * 2].q;
+        func_0038D348((s32)&axis, (s32)&axis, 1.0f);
+        size = ((Q_385980 *)((u8 *)D_00227010 + i * 32 - 16))->v.w;
         for (k = 0; k < 4; k++) {
-            T_385980 *src = &((T_385980 *)D_001D5900)[k];
-            dot = src->x * t.v.x + src->y * t.v.y;
-            s.v[k].q = ((Q_385980 *)((u8 *)D_00227010 + i * 32 - 16))->q;
-            s.v[k].v.x += (src->x - t.v.x * dot) * w;
-            s.v[k].v.y += (src->y - t.v.y * dot) * w;
-            s.v[k].v.z -= t.v.z * dot * w;
+            T_385980 *corner = &((T_385980 *)D_001D5900)[k];
+            along_axis = corner->x * axis.v.x + corner->y * axis.v.y;
+            quad.v[k].q = ((Q_385980 *)((u8 *)D_00227010 + i * 32 - 16))->q;
+            quad.v[k].v.x += (corner->x - axis.v.x * along_axis) * size;
+            quad.v[k].v.y += (corner->y - axis.v.y * along_axis) * size;
+            quad.v[k].v.z -= axis.v.z * along_axis * size;
         }
-        func_003D3158(&s, 0, 0);
+        func_003D3158(&quad, 0, 0);
     }
 }
 /* localdecomp:end func_0038A438 */
@@ -795,11 +821,13 @@ extern void func_00392698(void);
 extern void func_00392730(s32);
 extern void func_003927B0(void);
 extern void func_003A97F8(s32, unsigned long);
-void func_0038A618(s32 arg0) {
+/* Fades the screen to black over the given number of frames, waiting for each one, then presents
+   one more frame. */
+void func_0038A618(s32 frames) {
     s32 i;
-    s32 t;
+    s32 keep_alpha;
     func_003A96A8(1);
-    i = arg0 - 1;
+    i = frames - 1;
     func_12C908(0);
     D_001D9BC8_g = D_001D9BC8_0038A618 + 1;
     func_003A94C0();
@@ -808,9 +836,9 @@ void func_0038A618(s32 arg0) {
         func_00392730(1);
         func_003927B0();
         func_003A97F8(0x42, 0x8000000044UL);
-        t = (i << 7) / (i + 1);
+        keep_alpha = (i << 7) / (i + 1);
         i--;
-        func_003A97F8(1, (long)(0x80 - t) << 24);
+        func_003A97F8(1, (long)(0x80 - keep_alpha) << 24);
         D_001DA050_0038A618[0] = 0x30000014;
         D_001DA050_0038A618[1] = (u32)D_00141990;
         D_001DA050_0038A618[2] = 0;
@@ -841,27 +869,29 @@ extern void func_0038DFB8(s32, s32, f32);
 extern void func_0038E530(s32);
 extern s32 func_003823D0(s32);
 extern void func_0038EBC8_0038A798(f32, f32, f32, unsigned long, s32, s32, f32, s32, s32, unsigned long, f32, f32);
+/* When D_001D4D40 is 1, draws text string 0x244 near the top of the screen, pulsing between two
+   colors over a 100-tick cycle. It sits higher in widescreen. */
 void func_0038A798(void) {
-    f32 f, y;
-    s32 old, n;
+    f32 pulse, text_y;
+    s32 saved_state, n;
     if (D_001D4D40_0038A798 == 1) {
         n = ((u8 *)D_00143950)[0xAD] ? 0x30 : 0x5A;
-        f = (f32)(D_00225734_0038A798[0] % 100) / 50.0f - 1.0f;
-        if (f < -1.0f) f = -1.0f;
-        if (1.0f < f) f = 1.0f;
-        y = n;
-        f = func_0038D478(f * 3.1415927f);
-        n = ((s32 (*)(s32, s32, f32))func_0038DFB8)(0x7FE0E0E0, 0x5F66CCFF, (f + 1.0f) * 0.5f);
-        old = D_001D55E8_0038A798;
+        pulse = (f32)(D_00225734_0038A798[0] % 100) / 50.0f - 1.0f;
+        if (pulse < -1.0f) pulse = -1.0f;
+        if (1.0f < pulse) pulse = 1.0f;
+        text_y = n;
+        pulse = func_0038D478(pulse * 3.1415927f);
+        n = ((s32 (*)(s32, s32, f32))func_0038DFB8)(0x7FE0E0E0, 0x5F66CCFF, (pulse + 1.0f) * 0.5f);
+        saved_state = D_001D55E8_0038A798;
         func_0038E530(0);
-        func_0038EBC8_0038A798(480.0f, y, 1.0f, n, func_003823D0(0x244), -1, 1.0f, 2, 1, 0x80000000, 1.0f, 1.0f);
-        func_0038E530(old);
+        func_0038EBC8_0038A798(480.0f, text_y, 1.0f, n, func_003823D0(0x244), -1, 1.0f, 2, 1, 0x80000000, 1.0f, 1.0f);
+        func_0038E530(saved_state);
     }
 }
 /* localdecomp:end func_0038A798 */
 
 /* localdecomp:start func_0038A8F8 */
-typedef struct { s16 start, end, text[7]; } R_0038A8F8;
+typedef struct { s16 start, end, text[7]; } SubtitleCue;
 typedef struct { u8 pad[0x34]; s32 time; u8 pad38[0x14]; u8 *subs; } S_0038A8F8;
 extern S_0038A8F8 D_00225700_0038A8F8;
 extern u8 D_00143950_0038A8F8[];
@@ -875,70 +905,77 @@ extern u32 func_0011B868_0038A8F8(u8 *);
 extern void func_0038C790_0038A8F8(s32, s32, s32, s32, s32, s32);
 
 /* from frontbin's func_0038A518 (src/frontbin/382380.c) */
+/* Draws the subtitle lines that are active at the current playback time, in the selected
+   language. Cue times are converted from 60 Hz to 50 Hz ticks. Lines starting with '*' show even
+   with subtitles off ('**' ones at the upper left); a normal line gets a fading backing box, and
+   only the first one active is drawn. */
 void func_0038A8F8(void) {
-    R_0038A8F8 *end;
-    R_0038A8F8 *p;
-    s32 idx;
-    s32 ty;
-    s32 t, s, e;
+    SubtitleCue *cues_end;
+    SubtitleCue *cue;
+    s32 language;
+    s32 line_y;
+    s32 now_ticks, show_from, show_until;
 
     if (!D_00225700_0038A8F8.subs) return;
-    idx = 0;
-    if (D_00143950_0038A8F8[0xB7] == 5) idx = D_00143950_0038A8F8[0xB7] - 2;
-    else if (D_00143950_0038A8F8[0xB7] == 4) idx = D_00143950_0038A8F8[0xB7];
-    else if (D_00143950_0038A8F8[0xB7] >= 2 && D_00143950_0038A8F8[0xB7] < 6) idx = D_00143950_0038A8F8[0xB7] - 1;
+    language = 0;
+    if (D_00143950_0038A8F8[0xB7] == 5) language = D_00143950_0038A8F8[0xB7] - 2;
+    else if (D_00143950_0038A8F8[0xB7] == 4) language = D_00143950_0038A8F8[0xB7];
+    else if (D_00143950_0038A8F8[0xB7] >= 2 && D_00143950_0038A8F8[0xB7] < 6) language = D_00143950_0038A8F8[0xB7] - 1;
 
-    end = (R_0038A8F8 *)(D_00225700_0038A8F8.subs + ((R_0038A8F8 *)D_00225700_0038A8F8.subs)->text[0]);
-    p = (R_0038A8F8 *)D_00225700_0038A8F8.subs;
-    ty = 0xD0;
-    for (; p < end; p++) {
-        t = D_00225700_0038A8F8.time;
-        s = (p->start * 5 + 2) / 6;
-        if (t < s) continue;
-        e = (p->end * 5 + 2) / 6;
-        if (e < t) continue;
-        if (!D_00143950_0038A8F8[6] && D_00225700_0038A8F8.subs[p->text[idx]] != '*') continue;
-        if (D_00225700_0038A8F8.subs[p->text[idx]] == '*') {
+    cues_end = (SubtitleCue *)(D_00225700_0038A8F8.subs + ((SubtitleCue *)D_00225700_0038A8F8.subs)->text[0]);
+    cue = (SubtitleCue *)D_00225700_0038A8F8.subs;
+    line_y = 0xD0;
+    for (; cue < cues_end; cue++) {
+        now_ticks = D_00225700_0038A8F8.time;
+        show_from = (cue->start * 5 + 2) / 6;
+        if (now_ticks < show_from) continue;
+        show_until = (cue->end * 5 + 2) / 6;
+        if (show_until < now_ticks) continue;
+        if (!D_00143950_0038A8F8[6] && D_00225700_0038A8F8.subs[cue->text[language]] != '*') continue;
+        if (D_00225700_0038A8F8.subs[cue->text[language]] == '*') {
             s32 y = 0x40;
             s32 alpha = 0xB0000000;
             s32 now;
-            if (D_00225700_0038A8F8.subs[p->text[idx] + 1] != '*') y = D_001D4BC0_0038A8F8.h - 0xC8;
+            if (D_00225700_0038A8F8.subs[cue->text[language] + 1] != '*') y = D_001D4BC0_0038A8F8.h - 0xC8;
             else if (D_00143950_0038A8F8[0xAD]) y = 0x18;
             now = D_00225700_0038A8F8.time;
-            if ((p->end * 5 + 2) / 6 - now < 0x12)
-                alpha = (s32)((p->end * 5 + 2) / 6 - (long)(now - 1)) << 27;
-            else if (now - (p->start * 5 + 2) / 6 < 0x12)
-                alpha = (s32)(now - (long)((p->start * 5 + 2) / 6 - 1)) << 27;
-            if ((D_00225700_0038A8F8.subs + p->text[idx])[1] != '*') {
-                func_00391240_0038A8F8(0x100, ty, alpha | 0xE0E0E0, (D_00225700_0038A8F8.subs + p->text[idx]) + 1, -1);
-                ty += 0x14;
+            if ((cue->end * 5 + 2) / 6 - now < 0x12)
+                alpha = (s32)((cue->end * 5 + 2) / 6 - (long)(now - 1)) << 27;
+            else if (now - (cue->start * 5 + 2) / 6 < 0x12)
+                alpha = (s32)(now - (long)((cue->start * 5 + 2) / 6 - 1)) << 27;
+            if ((D_00225700_0038A8F8.subs + cue->text[language])[1] != '*') {
+                func_00391240_0038A8F8(0x100, line_y, alpha | 0xE0E0E0, (D_00225700_0038A8F8.subs + cue->text[language]) + 1, -1);
+                line_y += 0x14;
             } else {
-                func_00391390_0038A8F8(0x20, y, alpha | 0xE0E0E0, (D_00225700_0038A8F8.subs + p->text[idx]) + 2, -1);
+                func_00391390_0038A8F8(0x20, y, alpha | 0xE0E0E0, (D_00225700_0038A8F8.subs + cue->text[language]) + 2, -1);
             }
         } else {
-            u16 win[16];
+            u16 window[16];
             s32 fade = 0x80;
-            s32 c, color, hh, hw, w, n;
-            s32 ext = D_001D4BC0_0038A8F8.h;
-            n = D_00143950_0038A8F8[0xAD] ? ext - 0x36 : ext - 0x64;
-            if (e - t < 8) fade = (s32)(e - (long)(t - 1)) << 4;
-            else if (t - s < 8) fade = (s32)(t - (long)(s - 1)) << 4;
-            func_003914A0_0038A8F8(win, 0xC8, 0x1A4, 0x28, 0x1D8, 0x100,
-                          n, 0x12, 7);
+            s32 c, color, half_height, half_box_width, half_width, window_y;
+            s32 screen_height = D_001D4BC0_0038A8F8.h;
+            window_y = D_00143950_0038A8F8[0xAD] ? screen_height - 0x36 : screen_height - 0x64;
+            if (show_until - now_ticks < 8) fade = (s32)(show_until - (long)(now_ticks - 1)) << 4;
+            else if (now_ticks - show_from < 8) fade = (s32)(now_ticks - (long)(show_from - 1)) << 4;
+            func_003914A0_0038A8F8(window, 0xC8, 0x1A4, 0x28, 0x1D8, 0x100,
+                          window_y, 0x12, 7);
             color = fade + (fade >> 1);
             color = color | (color << 8) | (color << 16) | (fade << 24);
-            func_00391510_0038A8F8(win, color, D_00225700_0038A8F8.subs + p->text[idx], -1);
-            win[5] -= 4;
-            hh = ((s16)win[7] >> 1) + 5;
-            w = (s16)win[6] >> 1;
-            hw = w + 10;
-            if ((s16)win[5] + hh > D_001D4BC0_0038A8F8.h - 0x14)
-                win[5] = D_001D4BC0_0038A8F8.h - (((s16)win[7] >> 1) + 0x19);
-            win[9] &= ~4;
-            if (func_0011B868_0038A8F8(D_00225700_0038A8F8.subs + p->text[idx]) < 0x96) {
-                func_0038C790_0038A8F8((s16)win[5] - hh, (s16)win[5] + hh, 0x100 - hw, 0x100 + hw,
+            func_00391510_0038A8F8(window, color, D_00225700_0038A8F8.subs + cue->text[language], -1);
+            window[5] -= 4;
+            half_height = ((s16)window[7] >> 1) + 5;
+            half_width = (s16)window[6] >> 1;
+            half_box_width = half_width + 10;
+            if ((s16)window[5] + half_height > D_001D4BC0_0038A8F8.h - 0x14)
+                window[5] = D_001D4BC0_0038A8F8.h - (((s16)window[7] >> 1) + 0x19);
+            /* The first draw call above only sizes the window (probably because of flag 4); the
+               text is drawn after the backing box. Strings of 150 characters or more are not
+               drawn. */
+            window[9] &= ~4;
+            if (func_0011B868_0038A8F8(D_00225700_0038A8F8.subs + cue->text[language]) < 0x96) {
+                func_0038C790_0038A8F8((s16)window[5] - half_height, (s16)window[5] + half_height, 0x100 - half_box_width, 0x100 + half_box_width,
                               (fade >> 1) + (fade >> 2), 0x40404);
-                func_00391510_0038A8F8(win, color, D_00225700_0038A8F8.subs + p->text[idx], -1);
+                func_00391510_0038A8F8(window, color, D_00225700_0038A8F8.subs + cue->text[language], -1);
             }
             return;
         }
@@ -956,93 +993,99 @@ extern s32 D_001D4BDC;
 extern u8 D_001439FD[];
 extern u8 D_001D76A0[];
 extern u8 D_001D76B0[];
+/* Slides the cinematic letterbox bars in while D_001D9BDC is set and out otherwise, one pixel
+   per call up to 52, and draws the black top and bottom bars. Nothing is drawn with the
+   widescreen option on. */
 void func_0038AD28(void) {
-    s32 n, t, n4;
-    u8 *r;
-    u8 *p;
-    u8 *q0;
-    u8 *s;
-    u8 *u;
-    u8 *q;
+    s32 bar_height, t, bar_height_fixed;
+    u8 *dma_tag;
+    u8 *prim_tag;
+    u8 *prim_data;
+    u8 *vertex_tag_slot;
+    u8 *vertex_tag;
+    u8 *vertices;
     if (D_001D9BDC_0038AD28 != 0) {
         if (D_001D9BE0_0038AD28 < 0x34) D_001D9BE0_0038AD28 = D_001D9BE0_0038AD28 + 1;
     } else {
         if (D_001D9BE0_0038AD28 == 0) return;
         D_001D9BE0_0038AD28 = D_001D9BE0_0038AD28 - 1;
     }
-    n = D_001D9BE0_0038AD28;
-    if (n == 0) return;
+    bar_height = D_001D9BE0_0038AD28;
+    if (bar_height == 0) return;
     if (D_001439FD[0] != 0) return;
     *(s32 *)(D_001DA050 + 0) = 0x10000007;
     *(s32 *)(D_001DA050 + 4) = 0;
     *(s32 *)(D_001DA050 + 8) = 0;
     *(s32 *)(D_001DA050 + 0xC) = 0x50000007;
-    r = (u8 *)D_001DA050;
-    D_001DA050 = (s32)r + 0x10;
-    *(u128_t *)(r + 0x10) = *(u128_t *)D_001D76A0;
+    dma_tag = (u8 *)D_001DA050;
+    D_001DA050 = (s32)dma_tag + 0x10;
+    *(u128_t *)(dma_tag + 0x10) = *(u128_t *)D_001D76A0;
     *(s16 *)D_001DA050 = -0x7FFF;
-    p = (u8 *)D_001DA050;
-    q0 = p + 0x10;
-    D_001DA050 = (s32)q0;
-    *(long *)(p + 0x10) = 0x104;
-    *(long *)(q0 + 8) = 0x80000000UL;
-    s = (u8 *)D_001DA050;
-    D_001DA050 = (s32)s + 0x10;
-    *(u128_t *)(s + 0x10) = *(u128_t *)D_001D76B0;
+    prim_tag = (u8 *)D_001DA050;
+    prim_data = prim_tag + 0x10;
+    D_001DA050 = (s32)prim_data;
+    *(long *)(prim_tag + 0x10) = 0x104;
+    *(long *)(prim_data + 8) = 0x80000000UL;
+    vertex_tag_slot = (u8 *)D_001DA050;
+    D_001DA050 = (s32)vertex_tag_slot + 0x10;
+    *(u128_t *)(vertex_tag_slot + 0x10) = *(u128_t *)D_001D76B0;
     *(s16 *)D_001DA050 = -0x7FF8;
-    n4 = n << 4;
-    u = (u8 *)D_001DA050;
-    q = u + 0x10;
-    D_001DA050 = (s32)q;
-    *(long *)(u + 0x10) = D_001D4BD0_0038AD28 | ((long)D_001D4BD4_0038AD28 << 16) | 0xFFFFF300000000UL;
-    *(long *)(q + 8) = D_001D4BD0_0038AD28 | ((long)(D_001D4BD4_0038AD28 + n4) << 16) | 0xFFFFF300000000UL;
-    *(long *)(q + 0x10) = D_001D4BD8 | ((long)D_001D4BD4_0038AD28 << 16) | 0xFFFFF300000000UL;
-    *(long *)(q + 0x18) = D_001D4BD8 | ((long)(D_001D4BD4_0038AD28 + n4) << 16) | 0xFFFFF300000000UL;
-    *(long *)(q + 0x20) = D_001D4BD8 | ((long)D_001D4BDC << 16) | 0xFFFFF300000000UL;
-    *(long *)(q + 0x28) = D_001D4BD8 | ((long)(D_001D4BDC - n4) << 16) | 0xFFFFF300000000UL;
-    *(long *)(q + 0x30) = D_001D4BD0_0038AD28 | ((long)D_001D4BDC << 16) | 0xFFFFF300000000UL;
-    *(long *)(q + 0x38) = D_001D4BD0_0038AD28 | ((long)(D_001D4BDC - n4) << 16) | 0xFFFFF300000000UL;
+    bar_height_fixed = bar_height << 4;
+    vertex_tag = (u8 *)D_001DA050;
+    vertices = vertex_tag + 0x10;
+    D_001DA050 = (s32)vertices;
+    *(long *)(vertex_tag + 0x10) = D_001D4BD0_0038AD28 | ((long)D_001D4BD4_0038AD28 << 16) | 0xFFFFF300000000UL;
+    *(long *)(vertices + 8) = D_001D4BD0_0038AD28 | ((long)(D_001D4BD4_0038AD28 + bar_height_fixed) << 16) | 0xFFFFF300000000UL;
+    *(long *)(vertices + 0x10) = D_001D4BD8 | ((long)D_001D4BD4_0038AD28 << 16) | 0xFFFFF300000000UL;
+    *(long *)(vertices + 0x18) = D_001D4BD8 | ((long)(D_001D4BD4_0038AD28 + bar_height_fixed) << 16) | 0xFFFFF300000000UL;
+    *(long *)(vertices + 0x20) = D_001D4BD8 | ((long)D_001D4BDC << 16) | 0xFFFFF300000000UL;
+    *(long *)(vertices + 0x28) = D_001D4BD8 | ((long)(D_001D4BDC - bar_height_fixed) << 16) | 0xFFFFF300000000UL;
+    *(long *)(vertices + 0x30) = D_001D4BD0_0038AD28 | ((long)D_001D4BDC << 16) | 0xFFFFF300000000UL;
+    *(long *)(vertices + 0x38) = D_001D4BD0_0038AD28 | ((long)(D_001D4BDC - bar_height_fixed) << 16) | 0xFFFFF300000000UL;
     D_001DA050 = D_001DA050 + 0x40;
 }
 /* localdecomp:end func_0038AD28 */
 
 /* localdecomp:start func_0038AFA0 */
-typedef struct { s32 f0; u32 f4; unsigned long f8; s32 f10; u32 f14; unsigned long f18; s32 f20; u32 f24; unsigned long f28; } P_00386488;
+typedef struct { s32 f0; u32 base_color; unsigned long base_blend; s32 first_height; u32 first_color; unsigned long first_blend; s32 second_height; u32 second_color; unsigned long second_blend; } BandedOverlay;
 __asm__(".extern D_001D58B8_0038AFA0, 4");
-extern P_00386488 *D_001D58B8_0038AFA0;
+extern BandedOverlay *D_001D58B8_0038AFA0;
 extern void func_003A97F8(s32, unsigned long);
 extern void func_0038B310(s32, s32, s32, s32, unsigned long);
 typedef struct { u8 p0[0x150]; s16 f150, f152; } C_00386488;
 extern C_00386488 D_001CFEC0_0038AFA0;
+/* Draws the full-screen overlay described by the record at D_001D58B8: a base fill, then two
+   kinds of horizontal band alternating down the screen, each with its own height, color and
+   blend mode. A color with zero alpha is skipped. */
 void func_0038AFA0(void) {
-    s32 i = 0;
-    s32 h = D_001CFEC0_0038AFA0.f152;
-    s32 y;
-    if (D_001D58B8_0038AFA0->f8) {
-        func_003A97F8(0x42, D_001D58B8_0038AFA0->f8 & 0xFF000000FFUL);
+    s32 band_y = 0;
+    s32 screen_height = D_001CFEC0_0038AFA0.f152;
+    s32 band_bottom;
+    if (D_001D58B8_0038AFA0->base_blend) {
+        func_003A97F8(0x42, D_001D58B8_0038AFA0->base_blend & 0xFF000000FFUL);
     }
-    if (D_001D58B8_0038AFA0->f4 & 0xFF000000) {
-        func_0038B310(0, h, 0, D_001CFEC0_0038AFA0.f150, D_001D58B8_0038AFA0->f4);
+    if (D_001D58B8_0038AFA0->base_color & 0xFF000000) {
+        func_0038B310(0, screen_height, 0, D_001CFEC0_0038AFA0.f150, D_001D58B8_0038AFA0->base_color);
     }
-    if (h > 0) {
+    if (screen_height > 0) {
         do {
-            if (D_001D58B8_0038AFA0->f18) {
-                func_003A97F8(0x42, D_001D58B8_0038AFA0->f18 & 0xFF000000FFUL);
+            if (D_001D58B8_0038AFA0->first_blend) {
+                func_003A97F8(0x42, D_001D58B8_0038AFA0->first_blend & 0xFF000000FFUL);
             }
-            if (D_001D58B8_0038AFA0->f14 & 0xFF000000) {
-                y = (i + D_001D58B8_0038AFA0->f10 >= h - 1) ? h - 1 : i + D_001D58B8_0038AFA0->f10;
-                func_0038B310(i, y, 0, D_001CFEC0_0038AFA0.f150, D_001D58B8_0038AFA0->f14);
+            if (D_001D58B8_0038AFA0->first_color & 0xFF000000) {
+                band_bottom = (band_y + D_001D58B8_0038AFA0->first_height >= screen_height - 1) ? screen_height - 1 : band_y + D_001D58B8_0038AFA0->first_height;
+                func_0038B310(band_y, band_bottom, 0, D_001CFEC0_0038AFA0.f150, D_001D58B8_0038AFA0->first_color);
             }
-            i += D_001D58B8_0038AFA0->f10;
-            if (D_001D58B8_0038AFA0->f28) {
-                func_003A97F8(0x42, D_001D58B8_0038AFA0->f28 & 0xFF000000FFUL);
+            band_y += D_001D58B8_0038AFA0->first_height;
+            if (D_001D58B8_0038AFA0->second_blend) {
+                func_003A97F8(0x42, D_001D58B8_0038AFA0->second_blend & 0xFF000000FFUL);
             }
-            if (D_001D58B8_0038AFA0->f24 & 0xFF000000) {
-                y = (i + D_001D58B8_0038AFA0->f20 >= h - 1) ? h - 1 : i + D_001D58B8_0038AFA0->f20;
-                func_0038B310(i, y, 0, D_001CFEC0_0038AFA0.f150, D_001D58B8_0038AFA0->f24);
+            if (D_001D58B8_0038AFA0->second_color & 0xFF000000) {
+                band_bottom = (band_y + D_001D58B8_0038AFA0->second_height >= screen_height - 1) ? screen_height - 1 : band_y + D_001D58B8_0038AFA0->second_height;
+                func_0038B310(band_y, band_bottom, 0, D_001CFEC0_0038AFA0.f150, D_001D58B8_0038AFA0->second_color);
             }
-            i += D_001D58B8_0038AFA0->f20;
-        } while (i < h);
+            band_y += D_001D58B8_0038AFA0->second_height;
+        } while (band_y < screen_height);
     }
 }
 /* localdecomp:end func_0038AFA0 */
@@ -1052,17 +1095,19 @@ extern void func_003A97F8(s32, unsigned long);
 extern void func_0038B310(s32, s32, s32, s32, unsigned long);
 extern s32 D_001A1ED0[];
 extern s16 D_001CFEC0[];
-typedef struct { s32 f0; u32 f4; unsigned long f8; } S;
-void func_0038B120(S *a) {
-    if (a->f8) {
-        func_003A97F8(0x42, a->f8 & 0xFF000000FFUL);
+typedef struct { s32 f0; u32 color; unsigned long blend; } ScreenFill;
+/* Fills the whole screen with the record's color, using its blend mode if it has one, with depth
+   writes off. Does nothing visible when the color's alpha is zero. */
+void func_0038B120(ScreenFill *fill) {
+    if (fill->blend) {
+        func_003A97F8(0x42, fill->blend & 0xFF000000FFUL);
     }
-    if (a->f4 & 0xFF000000) {
+    if (fill->color & 0xFF000000) {
         func_003A97F8(0x4E, ((D_001A1ED0[2] >> 13) | 0x1000000) | 0x100000000UL);
-        func_0038B310(0, D_001CFEC0[0xA9], 0, D_001CFEC0[0xA8], a->f4);
+        func_0038B310(0, D_001CFEC0[0xA9], 0, D_001CFEC0[0xA8], fill->color);
         func_003A97F8(0x4E, 0x1000000 | (D_001A1ED0[2] >> 13));
     }
-    if (a->f8) {
+    if (fill->blend) {
         func_003A97F8(0x42, 0x8000000044UL);
     }
 }
@@ -1071,9 +1116,11 @@ void func_0038B120(S *a) {
 /* localdecomp:start func_0038B200 */
 extern u32 *D_001DA050_0038B200;
 extern u8 D_00141850[];
-void func_0038B200(s32 a0, s32 a1, s32 a2, s32 a3) {
+/* Covers the screen with the color (r, g, b, a) by setting it and then sending the prepared
+   packet at D_00141850, with depth writes off. */
+void func_0038B200(s32 r, s32 g, s32 b, s32 a) {
     func_003A97F8(0x4E, ((D_001A1ED0[2] >> 13) | 0x31000000) | (0x8000UL << 17));
-    func_003A97F8(1, (long)a0 | ((long)a1 << 8) | ((long)a2 << 16) | ((long)a3 << 24));
+    func_003A97F8(1, (long)r | ((long)g << 8) | ((long)b << 16) | ((long)a << 24));
     D_001DA050_0038B200[0] = 0x30000014;
     D_001DA050_0038B200[1] = (u32)D_00141850;
     D_001DA050_0038B200[2] = 0;
@@ -1088,37 +1135,39 @@ extern s32 D_001D4BD0_0038B310;
 extern s32 D_001D4BD4_0038B310;
 extern u8 D_001D76A0[];
 extern u8 D_001D76B0[];
-void func_0038B310(s32 y0, s32 y1, s32 x0, s32 x1, unsigned long c) {
-    u8 *r;
-    u8 *p;
-    u8 *q;
-    u8 *s;
-    u8 *t;
-    u8 *q0;
+/* Draws a flat, untextured rectangle from (x0, y0) to (x1, y1) in screen pixels. Note that the y
+   pair comes first in the arguments. */
+void func_0038B310(s32 y0, s32 y1, s32 x0, s32 x1, unsigned long color) {
+    u8 *dma_tag;
+    u8 *prim_tag;
+    u8 *vertices;
+    u8 *vertex_tag_slot;
+    u8 *vertex_tag;
+    u8 *prim_data;
     *(s32 *)(D_001DA050 + 0) = 0x10000005;
     *(s32 *)(D_001DA050 + 4) = 0;
     *(s32 *)(D_001DA050 + 8) = 0;
     *(s32 *)(D_001DA050 + 0xC) = 0x50000005;
-    r = (u8 *)D_001DA050;
-    D_001DA050 = (s32)r + 0x10;
-    *(u128_t *)(r + 0x10) = *(u128_t *)D_001D76A0;
+    dma_tag = (u8 *)D_001DA050;
+    D_001DA050 = (s32)dma_tag + 0x10;
+    *(u128_t *)(dma_tag + 0x10) = *(u128_t *)D_001D76A0;
     *(s16 *)D_001DA050 = -0x7FFF;
-    p = (u8 *)D_001DA050;
-    q0 = p + 0x10;
-    D_001DA050 = (s32)q0;
-    *(long *)(p + 0x10) = 0x144;
-    *(unsigned long *)(q0 + 8) = c;
-    s = (u8 *)D_001DA050;
-    D_001DA050 = (s32)s + 0x10;
-    *(u128_t *)(s + 0x10) = *(u128_t *)D_001D76B0;
+    prim_tag = (u8 *)D_001DA050;
+    prim_data = prim_tag + 0x10;
+    D_001DA050 = (s32)prim_data;
+    *(long *)(prim_tag + 0x10) = 0x144;
+    *(unsigned long *)(prim_data + 8) = color;
+    vertex_tag_slot = (u8 *)D_001DA050;
+    D_001DA050 = (s32)vertex_tag_slot + 0x10;
+    *(u128_t *)(vertex_tag_slot + 0x10) = *(u128_t *)D_001D76B0;
     *(s16 *)D_001DA050 = -0x7FFC;
-    t = (u8 *)D_001DA050;
-    q = t + 0x10;
-    D_001DA050 = (s32)q;
-    *(long *)(t + 0x10) = ((x0 << 4) + D_001D4BD0_0038B310 - 8) | ((long)((y0 << 4) + D_001D4BD4_0038B310 - 8) << 16) | 0xFFFFF000000000UL;
-    *(long *)(q + 8) = ((x1 << 4) + D_001D4BD0_0038B310 - 8) | ((long)((y0 << 4) + D_001D4BD4_0038B310 - 8) << 16) | 0xFFFFF000000000UL;
-    *(long *)(q + 0x10) = ((x0 << 4) + D_001D4BD0_0038B310 - 8) | ((long)((y1 << 4) + D_001D4BD4_0038B310 - 8) << 16) | 0xFFFFF000000000UL;
-    *(long *)(q + 0x18) = ((x1 << 4) + D_001D4BD0_0038B310 - 8) | ((long)((y1 << 4) + D_001D4BD4_0038B310 - 8) << 16) | 0xFFFFF000000000UL;
+    vertex_tag = (u8 *)D_001DA050;
+    vertices = vertex_tag + 0x10;
+    D_001DA050 = (s32)vertices;
+    *(long *)(vertex_tag + 0x10) = ((x0 << 4) + D_001D4BD0_0038B310 - 8) | ((long)((y0 << 4) + D_001D4BD4_0038B310 - 8) << 16) | 0xFFFFF000000000UL;
+    *(long *)(vertices + 8) = ((x1 << 4) + D_001D4BD0_0038B310 - 8) | ((long)((y0 << 4) + D_001D4BD4_0038B310 - 8) << 16) | 0xFFFFF000000000UL;
+    *(long *)(vertices + 0x10) = ((x0 << 4) + D_001D4BD0_0038B310 - 8) | ((long)((y1 << 4) + D_001D4BD4_0038B310 - 8) << 16) | 0xFFFFF000000000UL;
+    *(long *)(vertices + 0x18) = ((x1 << 4) + D_001D4BD0_0038B310 - 8) | ((long)((y1 << 4) + D_001D4BD4_0038B310 - 8) << 16) | 0xFFFFF000000000UL;
     D_001DA050 = D_001DA050 + 0x20;
 }
 /* localdecomp:end func_0038B310 */

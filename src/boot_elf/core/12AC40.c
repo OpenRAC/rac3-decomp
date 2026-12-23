@@ -38,24 +38,26 @@ extern char D_00151320[];
 extern char D_00151330[];
 extern int func_0011EE20();
 
+/* Creates the four disc library semaphores unless the first three already exist, and clears the
+   busy flag. The one in D_0013F920, which signals the callback thread, starts at 0. */
 void func_0012AC40(void)
 {
-    SemaParam_12AC40 sp;
+    SemaParam_12AC40 params;
 
     if (D_0013F928 != -1 && D_0013F92C != -1 && D_0013F930 != -1) {
         return;
     }
-    sp.init_count = 1;
-    sp.max_count = 1;
-    sp.option = (u32)D_00151300;
-    D_0013F928 = func_0011EE20(&sp);
-    sp.option = (u32)D_00151310;
-    D_0013F92C = func_0011EE20(&sp);
-    sp.option = (u32)D_00151320;
-    D_0013F930 = func_0011EE20(&sp);
-    sp.option = (u32)D_00151330;
-    sp.init_count = 0;
-    D_0013F920 = func_0011EE20(&sp);
+    params.init_count = 1;
+    params.max_count = 1;
+    params.option = (u32)D_00151300;
+    D_0013F928 = func_0011EE20(&params);
+    params.option = (u32)D_00151310;
+    D_0013F92C = func_0011EE20(&params);
+    params.option = (u32)D_00151320;
+    D_0013F930 = func_0011EE20(&params);
+    params.option = (u32)D_00151330;
+    params.init_count = 0;
+    D_0013F920 = func_0011EE20(&params);
     D_0013F934 = 0;
 }
 /* localdecomp:end func_0012AC40 */

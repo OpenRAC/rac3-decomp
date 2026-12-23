@@ -14,38 +14,41 @@ typedef struct S_00504410 {
 /* localdecomp:start func_L39_005047E8 */
 extern u8 D_L39_0046EB18[];
 
-/* OpenSSL's EVP_DecodeBlock */
-/* EVP_DecodeBlock: Decodes a base64 string (whole groups of four characters) into bytes, after trimming leading and trailing spaces. The table D_L39_0046EB18 gives each character its 6-bit value or a class code (0xE0 space, 0xF0 newline, 0xF2 end, 0xFF bad).
- * Parameters: t the output, f the input, n its length. Returns the byte count, or -1 on bad input. */
-s32 func_L39_005047E8(u8 *t, u8 *f, s32 n) {
-    s32 i, ret = 0, a, b, c, d;
-    u64 l;
+/* EVP_DecodeBlock: decodes base64 text (whole groups of four characters) into bytes, after
+   skipping leading spaces and dropping trailing whitespace. The table D_L39_0046EB18 gives each
+   character its 6-bit value or a class code (0xE0 space, 0xF0 newline, 0xF2 end, 0xFF bad).
+   Parameters: output, input, length of the input. Returns the number of bytes written (three per
+   group), or -1 on bad input. */
+s32 func_L39_005047E8(u8 *output, u8 *input, s32 length) {
+    s32 i, written = 0, value0, value1, value2, value3;
+    u64 triple;
 
-    while ((D_L39_0046EB18[*f & 0x7F] == 0xE0) && (n > 0)) {
-        f++;
-        n--;
+    while ((D_L39_0046EB18[*input & 0x7F] == 0xE0) && (length > 0)) {
+        input++;
+        length--;
     }
-    while ((n > 3) && ((D_L39_0046EB18[f[n - 1] & 0x7F] | 0x13) == 0xF3)) {
-        n--;
+    /* OR-ing in 0x13 turns the space, newline and end codes all into 0xF3. */
+    while ((length > 3) && ((D_L39_0046EB18[input[length - 1] & 0x7F] | 0x13) == 0xF3)) {
+        length--;
     }
-    if (n % 4 != 0) {
+    if (length % 4 != 0) {
         return -1;
     }
-    for (i = 0; i < n; i += 4) {
-        a = D_L39_0046EB18[*(f++) & 0x7F];
-        b = D_L39_0046EB18[*(f++) & 0x7F];
-        c = D_L39_0046EB18[*(f++) & 0x7F];
-        d = D_L39_0046EB18[*(f++) & 0x7F];
-        if ((a & 0x80) || (b & 0x80) || (c & 0x80) || (d & 0x80)) {
+    for (i = 0; i < length; i += 4) {
+        value0 = D_L39_0046EB18[*(input++) & 0x7F];
+        value1 = D_L39_0046EB18[*(input++) & 0x7F];
+        value2 = D_L39_0046EB18[*(input++) & 0x7F];
+        value3 = D_L39_0046EB18[*(input++) & 0x7F];
+        if ((value0 & 0x80) || (value1 & 0x80) || (value2 & 0x80) || (value3 & 0x80)) {
             return -1;
         }
-        l = (((u64)a << 18) | ((u64)b << 12) | ((u64)c << 6) | ((u64)d));
-        *(t++) = (u8)(l >> 16) & 0xFF;
-        *(t++) = (u8)(l >> 8) & 0xFF;
-        *(t++) = (u8)(l) & 0xFF;
-        ret += 3;
+        triple = (((u64)value0 << 18) | ((u64)value1 << 12) | ((u64)value2 << 6) | ((u64)value3));
+        *(output++) = (u8)(triple >> 16) & 0xFF;
+        *(output++) = (u8)(triple >> 8) & 0xFF;
+        *(output++) = (u8)(triple) & 0xFF;
+        written += 3;
     }
-    return ret;
+    return written;
 }
 /* localdecomp:end func_L39_005047E8 */
 

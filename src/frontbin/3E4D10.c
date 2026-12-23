@@ -20,10 +20,12 @@ extern s32 D_001D9550;
 extern s32 func_003E7838(s32, s32, s32);
 extern s32 func_003E4F30(s32);
 extern void func_003E4EA8();
-void func_003E4D10(s32 a) {
+/* Shows the health HUD for a number of frames (0 hides it), unless it is not built or D_001D9566
+   is set. */
+void func_003E4D10(s32 frames) {
     if (D_001D9554 != 0 && D_001D9566 == 0) {
-        D_001D9550 = a;
-        func_003E7838(0x90000, 1, a != 0);
+        D_001D9550 = frames;
+        func_003E7838(0x90000, 1, frames != 0);
         func_003E4EA8(func_003E4F30(0));
     }
 }

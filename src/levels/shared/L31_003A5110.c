@@ -4,13 +4,15 @@
 /* localdecomp:start func_L31_003A5110 */
 typedef int u128_3A3890 __attribute__((mode(TI)));
 extern f32 func_0038CF00(void *, void *);
-void func_L31_003A5110(u8 *a0) {
-    u8 *s1 = *(u8 **)(a0 + 104);
-    f32 d = func_0038CF00(s1 + 384, s1 + 400);
-    if (d < func_0038CF00(s1 + 384, s1 + 416)) {
-        *(u128_3A3890 *)(s1 + 384) = *(u128_3A3890 *)(s1 + 416);
+/* Retargets the enemy to whichever of its two patrol end points is farther from its current
+   target. */
+void func_L31_003A5110(u8 *moby) {
+    u8 *vars = *(u8 **)(moby + 104);
+    f32 left_distance = func_0038CF00(vars + 384, vars + 400);
+    if (left_distance < func_0038CF00(vars + 384, vars + 416)) {
+        *(u128_3A3890 *)(vars + 384) = *(u128_3A3890 *)(vars + 416);
     } else {
-        *(u128_3A3890 *)(s1 + 384) = *(u128_3A3890 *)(s1 + 400);
+        *(u128_3A3890 *)(vars + 384) = *(u128_3A3890 *)(vars + 400);
     }
 }
 /* localdecomp:end func_L31_003A5110 */
@@ -22,11 +24,13 @@ extern f32 D_L31_001DE960;
 extern f32 func_L31_003A5B00(void *, f32 *);
 extern f32 func_0038DB00(f32, f32);
 
-int func_L31_003A5178(void *m, f32 *pos) {
-    f32 r = func_L31_003A5B00(m, pos);
-    f32 d = func_0038DB00(*(f32 *)((u8 *)m + 0xF8), r);
+/* Returns 1 if the moby's heading is within a tolerance of the side on which pos lies, that is,
+   it is facing that way. */
+int func_L31_003A5178(void *moby, f32 *pos) {
+    f32 heading = func_L31_003A5B00(moby, pos);
+    f32 error = func_0038DB00(*(f32 *)((u8 *)moby + 0xF8), heading);
 
-    if (fabs_asm(d) > D_L31_001DE960) {
+    if (fabs_asm(error) > D_L31_001DE960) {
         return 0;
     }
     return 1;

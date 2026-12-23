@@ -292,22 +292,25 @@ extern char D_001D5360[];
 extern char D_001D5378[], D_001D5390[], D_001D53A8[], D_001D53C8[], D_001D53E8[];
 extern char D_001D5418[], D_001D5438[];
 extern void func_0011BB58(char *, void *, s32);
-void func_0039C458(u8 *p) {
+/* Builds the memory card paths for this disc from the boot path at boot_info+8: the save
+   directory name takes its region letter and product number from the executable's file name, and
+   is then copied to the front of each file path inside it. */
+void func_0039C458(u8 *boot_info) {
     s32 i;
-    u8 c;
+    u8 region_char;
 
-    func_0011BB58(D_001D5360, p + 8, 0x15);
-    c = p[0x12];
-    if (c == 'E') {
+    func_0011BB58(D_001D5360, boot_info + 8, 0x15);
+    region_char = boot_info[0x12];
+    if (region_char == 'E') {
         D_001D5378[2] = 'E';
-    } else if (c == 'P') {
+    } else if (region_char == 'P') {
         D_001D5378[2] = 'I';
-    } else if (c == 'K') {
+    } else if (region_char == 'K') {
         D_001D5378[2] = 'K';
     }
-    for (i = 3; i < 7; i++) D_001D5378[i] = p[i + 0xD];
-    for (i = 8; i < 11; i++) D_001D5378[i] = p[i + 0xD];
-    for (i = 11; i < 13; i++) D_001D5378[i] = p[i + 0xE];
+    for (i = 3; i < 7; i++) D_001D5378[i] = boot_info[i + 0xD];
+    for (i = 8; i < 11; i++) D_001D5378[i] = boot_info[i + 0xD];
+    for (i = 11; i < 13; i++) D_001D5378[i] = boot_info[i + 0xE];
     func_0011BB58(D_001D5390, D_001D5378, 0xD);
     func_0011BB58(D_001D53A8, D_001D5378, 0xD);
     func_0011BB58(D_001D53C8, D_001D5378, 0xD);
@@ -326,21 +329,23 @@ extern u8 D_00332618[];
 extern s32 func_0039EA88();
 extern s32 func_0039ED78();
 extern void func_0039F2B8();
-void func_0039C600(u8 *arg) {
-    s32 a, b, t, i;
-    u8 *q;
-    a = func_0039EA88(D_00332388);
-    b = func_0039EA88(D_00332618);
-    t = *(s32 *)arg;
-    if (t == a) {
-        if (*(s32 *)(arg + 4) == b) {
-            arg += 8;
-            q = arg + t;
-            func_0039ED78(arg, q, 0, D_00332388);
-            arg = q;
-            for (i = 0; i < 0x25; i++) {
-                func_0039ED78(arg, arg + b, i, D_00332618);
-                arg += b;
+/* Unpacks a whole save image into the game: the global block followed by one block for each of
+   the 37 levels. Does nothing unless the two block sizes in its header match the current tables. */
+void func_0039C600(u8 *save_data) {
+    s32 global_size, level_size, stored_global_size, level;
+    u8 *block_end;
+    global_size = func_0039EA88(D_00332388);
+    level_size = func_0039EA88(D_00332618);
+    stored_global_size = *(s32 *)save_data;
+    if (stored_global_size == global_size) {
+        if (*(s32 *)(save_data + 4) == level_size) {
+            save_data += 8;
+            block_end = save_data + stored_global_size;
+            func_0039ED78(save_data, block_end, 0, D_00332388);
+            save_data = block_end;
+            for (level = 0; level < 0x25; level++) {
+                func_0039ED78(save_data, save_data + level_size, level, D_00332618);
+                save_data += level_size;
             }
             func_0039F2B8();
         }

@@ -245,92 +245,100 @@ extern void func_0039C6E0(void);
 extern s32 func_00381C90_003B8DF0(s32, s32);
 extern void func_0039E9C0(s32);
 
-void func_003B8DF0(s32 a0) {
-    s32 b0[0x9C];
-    s32 b1[0x9C];
-    s32 b2[0x9C];
-    s32 b3[0x20];
-    u8 b4[0x9C];
+/* Restarts the game while carrying progress over (probably Challenge Mode): copies the items,
+   XP, mods, ammo tables, skill points, shop stock and settings that are kept, reloads the
+   new-game data, then writes them back. A few item slots are not carried over, the quick-select
+   rings are cleared, and if save_slot is 0 or more the result is serialized for that slot. */
+void func_003B8DF0(s32 save_slot) {
+    s32 owned_items[0x9C];
+    s32 item_xp[0x9C];
+    s32 item_rows[0x9C];
+    s32 skill_points[0x20];
+    u8 item_flags[0x9C];
     u8 b5[5];
-    s32 b6[0x20];
+    s32 vendor_stock[0x20];
     u16 b7[6];
     u8 b8[6];
-    s32 b9[0x13];
-    s32 b10[0x13];
-    S80_003B8DF0 s80;
+    s32 saved_5468[0x13];
+    s32 saved_5498[0x13];
+    S80_003B8DF0 player_data;
     B8_003B8DF0 s8;
-    u8 buf[0x1E0];
+    u8 static_data[0x1E0];
     s32 n5 = 5;
     s32 n15 = 15;
-    s32 v54d0 = 0;
-    s32 tmp[n15];
+    s32 ship_config = 0;
+    s32 settings_b0[n15];
     u8 c3e = D_001426E0[0x3E];
     u8 c8 = D_001426E0[0xC8];
     u8 c1 = D_001426E0[0xC1];
-    u16 h120 = D_001A7E18.f120;
+    u16 help_count = D_001A7E18.f120;
     s32 v5528 = 0, v4c38 = 0;
     u8 c45 = 0;
     s32 i = 0;
     s32 j = 0;
-    s32 *p = 0;
-    s32 old = 0;
+    s32 *slot_flag = 0;
+    s32 old_flag = 0;
 
     D_00142660.f32++;
     D_00142660.f0 += 2;
     D_00142660.f5A = 0;
     D_00142660.f5B = 0;
-    s80 = D_00142660;
+    player_data = D_00142660;
     v5528 = D_001D5528;
     v4c38 = D_001D4C38;
     s8 = D_001D4BE0_003B8DF0;
-    for (i = 0; i < n15; i++) tmp[i] = D_001426E0[0xB0 + i];
+    for (i = 0; i < n15; i++) settings_b0[i] = D_001426E0[0xB0 + i];
     for (i = 0; i < 0x9C; i++) {
-        b0[i] = D_00142CA0[i];
-        b1[i] = D_00142DE0[i];
-        b2[i] = D_001425C0[i];
+        owned_items[i] = D_00142CA0[i];
+        item_xp[i] = D_00142DE0[i];
+        item_rows[i] = D_001425C0[i];
     }
-    v54d0 = D_001D54D0;
+    ship_config = D_001D54D0;
     for (i = 0; i < n5; i++) b5[i] = D_001426E0[0xC3 + i];
-    for (i = 0; i < 0x20; i++) b3[i] = D_001D54B0[i];
+    for (i = 0; i < 0x20; i++) skill_points[i] = D_001D54B0[i];
     for (i = 0; i < 0x13; i++) {
-        b9[i] = D_001D5468[i];
-        b10[i] = D_001D5498[i];
+        saved_5468[i] = D_001D5468[i];
+        saved_5498[i] = D_001D5498[i];
     }
     for (i = 0; i < 6; i++) {
         b7[i] = D_001D55A0[i];
         b8[i] = D_001D55B0[i];
     }
-    b0[27] = 0;
-    b0[14] = 0;
-    b0[11] = 0;
-    b0[24] = 0;
-    b0[30] = 0;
-    b0[15] = 0;
-    b0[2] = 0;
-    b0[3] = 0;
-    b0[4] = 0;
-    b0[13] = 0;
-    b0[8] = 0;
-    b0[31] = 0;
-    b0[18] = 0;
-    b0[33] = 0;
-    b0[34] = 0;
-    func_0038D068(buf, D_001BBB18, 0x128);
+    /* These item slots are reset to not owned, probably so the new playthrough can hand them out
+       again. */
+    owned_items[27] = 0;
+    owned_items[14] = 0;
+    owned_items[11] = 0;
+    owned_items[24] = 0;
+    owned_items[30] = 0;
+    owned_items[15] = 0;
+    owned_items[2] = 0;
+    owned_items[3] = 0;
+    owned_items[4] = 0;
+    owned_items[13] = 0;
+    owned_items[8] = 0;
+    owned_items[31] = 0;
+    owned_items[18] = 0;
+    owned_items[33] = 0;
+    owned_items[34] = 0;
+    func_0038D068(static_data, D_001BBB18, 0x128);
     c45 = D_001426E0[0x45];
-    for (i = 0; i < 0x9C; i++) b4[i] = D_00142A60[i];
-    for (j = 0; j < 0x20; j++) b6[j] = D_001D54D8[j];
+    for (i = 0; i < 0x9C; i++) item_flags[i] = D_00142A60[i];
+    for (j = 0; j < 0x20; j++) vendor_stock[j] = D_001D54D8[j];
     func_003C1080(func_003823D0(0xBB7));
+    /* Loads the new-game data over the current state; the values saved above are put back
+       afterwards. */
     func_0039C6E0();
-    for (j = 0; j < 0x20; j++) D_001D54D8[j] = b6[j];
+    for (j = 0; j < 0x20; j++) D_001D54D8[j] = vendor_stock[j];
     D_001426E0[0x3E] = c3e;
     D_001426E0[0xC8] = c8;
     D_001426E0[0xC1] = c1;
-    func_0038D068(D_001BBB18, buf, 0x128);
+    func_0038D068(D_001BBB18, static_data, 0x128);
     D_001426E0[0x45] = c45;
     for (i = 0; i < 6; i++) D_001D55A0[i] = b7[i];
-    for (i = 0; i < n15; i++) D_001426E0[0xB0 + i] = tmp[i];
+    for (i = 0; i < n15; i++) D_001426E0[0xB0 + i] = settings_b0[i];
     func_0038CF58(D_00142B00, 0, 0x9C);
-    for (i = 0; i < 0x9C; i++) D_00142A60[i] = b4[i];
+    for (i = 0; i < 0x9C; i++) D_00142A60[i] = item_flags[i];
     for (i = 0; i < 8; i++) {
         D_001D4C60[i] = 0;
         D_001D4C80[i] = 0;
@@ -338,38 +346,38 @@ void func_003B8DF0(s32 a0) {
     D_001D5528 = v5528;
     D_001D4C38 = v4c38;
     D_001D4BE0_003B8DF0 = s8;
-    D_00142660 = s80;
+    D_00142660 = player_data;
     D_00142660.f42 = 0;
     D_00142660.f44 = 0;
     D_00142660.f38 = 0;
     D_00142660.f3C = 0;
     D_00143950[4] = 0;
     D_00143950[5] = 0;
-    if (h120 != 0 && D_001A7E18.f120 == 0) D_001A7E18.f120 = 1;
+    if (help_count != 0 && D_001A7E18.f120 == 0) D_001A7E18.f120 = 1;
     for (i = 0; i < n5; i++) D_001426E0[0xC3 + i] = b5[i];
     for (i = 0; i < 0x9C; i++) {
-        D_00142CA0[i] = b0[i];
-        D_00142DE0[i] = b1[i];
-        D_001425C0[i] = b2[i];
+        D_00142CA0[i] = owned_items[i];
+        D_00142DE0[i] = item_xp[i];
+        D_001425C0[i] = item_rows[i];
         { SDAA40_003B8DF0 *e = &D_001DAA40_003B8DF0[D_001425C0[i]]; D_001427F0[i] = e->f8A; }
     }
-    for (i = 0; i < 0x20; i++) D_001D54B0[i] = b3[i];
+    for (i = 0; i < 0x20; i++) D_001D54B0[i] = skill_points[i];
     for (i = 0; i < 0x13; i++) {
-        D_001D5468[i] = b9[i];
-        D_001D5498[i] = b10[i];
+        D_001D5468[i] = saved_5468[i];
+        D_001D5498[i] = saved_5498[i];
     }
     D_00143950[5] = 0;
     D_00143950[4] = 0;
     func_00381C90_003B8DF0(9, 3);
     D_001A4BE0_003B8DF0.f2884 = 1;
-    D_001D54D0 = v54d0;
-    if (a0 >= 0) {
-        D_00142430_003B8DF0.f18 = a0;
-        p = &D_00142430_003B8DF0.e[a0].f0;
-        old = *p;
-        *p = 1;
+    D_001D54D0 = ship_config;
+    if (save_slot >= 0) {
+        D_00142430_003B8DF0.f18 = save_slot;
+        slot_flag = &D_00142430_003B8DF0.e[save_slot].f0;
+        old_flag = *slot_flag;
+        *slot_flag = 1;
         func_0039E9C0(D_001D8A9C);
-        *p = old;
+        *slot_flag = old_flag;
         D_00142430_003B8DF0.f174 = D_001D8A9C;
         D_00142430_003B8DF0.f148 = 0;
     }

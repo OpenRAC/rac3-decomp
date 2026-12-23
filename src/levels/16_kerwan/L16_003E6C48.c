@@ -12,7 +12,7 @@ extern vu0_v4 D_L16_001D66B0 __attribute__((section(".sdata")));
 
 typedef struct {
     s32 unk0;
-    u8 *parent;
+    u8 *owner;
     s32 unk8;
     u8 padC[4];
     s32 unk10;
@@ -22,30 +22,33 @@ typedef struct {
     u128_t unk20;
 } V_003E6C48;
 
-u8 *func_L16_003E6C48(u8 *a0, u128_t *a1, f32 a2, f32 a3) {
-    u8 *m;
-    V_003E6C48 *v;
-    s32 t;
+/* Spawns the Kerwan boss's energy ball (class 0x1D01) at a point with a full size and damage,
+   gives it the next of eight sets of lightning arcs and returns it, or 0 if no moby slot is
+   free. */
+u8 *func_L16_003E6C48(u8 *owner, u128_t *start, f32 size, f32 damage) {
+    u8 *ball;
+    V_003E6C48 *pvars;
+    s32 arc_set;
 
-    m = func_003C24B0(0x1D01, 0x80);
-    if (m != 0) {
-        m[0x30] = 0xFF;
-        v = *(V_003E6C48 **)(m + 0x68);
-        *(u16 *)(m + 0x32) = *(u16 *)(a0 + 0x32);
-        *(u128_t *)(m + 0x10) = *a1;
-        v->parent = a0;
-        v->unk14 = a3;
-        t = D_L16_001DF558;
-        v->unk18 = a2;
-        v->unk1C = t << 5;
-        v->unk0 = 0;
-        v->unk8 = -1;
-        v->unk10 = 0;
-        D_L16_001DF558 = (t + 1) % 8;
-        qzero(&v->unk20);
-        func_L16_003E7350(m, &D_L16_001D66B0, 1);
-        func_L01_004450F0(m, 0, -1);
+    ball = func_003C24B0(0x1D01, 0x80);
+    if (ball != 0) {
+        ball[0x30] = 0xFF;
+        pvars = *(V_003E6C48 **)(ball + 0x68);
+        *(u16 *)(ball + 0x32) = *(u16 *)(owner + 0x32);
+        *(u128_t *)(ball + 0x10) = *start;
+        pvars->owner = owner;
+        pvars->unk14 = damage;
+        arc_set = D_L16_001DF558;
+        pvars->unk18 = size;
+        pvars->unk1C = arc_set << 5;
+        pvars->unk0 = 0;
+        pvars->unk8 = -1;
+        pvars->unk10 = 0;
+        D_L16_001DF558 = (arc_set + 1) % 8;
+        qzero(&pvars->unk20);
+        func_L16_003E7350(ball, &D_L16_001D66B0, 1);
+        func_L01_004450F0(ball, 0, -1);
     }
-    return m;
+    return ball;
 }
 /* localdecomp:end func_L16_003E6C48 */

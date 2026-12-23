@@ -28,11 +28,13 @@ extern long func_00389978(s32);
 extern void func_0038D408();
 extern void func_003D3158();
 
-void func_003C5810(void *arg, s32 color, f32 scale, f32 distance) {
+/* Draws an additively blended square of texture 11 facing the camera, centered distance units
+   from pos toward it; color tints all four corners and scale sets the size. */
+void func_003C5810(void *pos_ptr, s32 color, f32 scale, f32 distance) {
     Packet_003C5810 packet;
-    V_003C5810 axis, delta, right, up, pos, offset;
-    V_003C5810 *source = D_001D9180;
-    V_003C5810 *dest;
+    V_003C5810 axis, to_camera, right, up, pos, offset;
+    V_003C5810 *corner = D_001D9180;
+    V_003C5810 *vertex;
     s32 i;
 
     *(Q_003C5810 *)&axis = 0;
@@ -42,7 +44,7 @@ void func_003C5810(void *arg, s32 color, f32 scale, f32 distance) {
     packet.regs[3] = 0x8000000048L;
     packet.regs[2] = 0xFF9000000260L;
     packet.regs[0] = 5;
-    *(Q_003C5810 *)&pos = *(Q_003C5810 *)arg;
+    *(Q_003C5810 *)&pos = *(Q_003C5810 *)pos_ptr;
     packet.uv[0] = 0;
     packet.uv[1] = 0;
     packet.uv[2] = 0;
@@ -51,20 +53,20 @@ void func_003C5810(void *arg, s32 color, f32 scale, f32 distance) {
     packet.uv[5] = 0;
     packet.uv[6] = 1.0f;
     packet.uv[7] = 1.0f;
-    vec_sub_ab(&delta, &D_00222400_003C5810, &pos);
-    func_0038D348((s32)&delta, (s32)&delta, 1.0f);
-    func_0038D270(&right.x, &delta.x, (s32)&axis);
+    vec_sub_ab(&to_camera, &D_00222400_003C5810, &pos);
+    func_0038D348((s32)&to_camera, (s32)&to_camera, 1.0f);
+    func_0038D270(&right.x, &to_camera.x, (s32)&axis);
     func_0038D348((s32)&right, (s32)&right, 1.0f);
-    func_0038D270(&up.x, &right.x, (s32)&delta);
-    func_0038D200(&offset.x, &delta, distance);
+    func_0038D270(&up.x, &right.x, (s32)&to_camera);
+    func_0038D200(&offset.x, &to_camera, distance);
     vec_add_ab(&pos, &pos, &offset);
     packet.color[0] = packet.color[1] = packet.color[2] = packet.color[3] = color;
-    dest = packet.corners;
+    vertex = packet.corners;
     for (i = 3; i >= 0; i--) {
-        func_0038D200(&dest->x, source, scale);
-        source++;
-        func_0038D408(dest, dest, &delta);
-        dest++;
+        func_0038D200(&vertex->x, corner, scale);
+        corner++;
+        func_0038D408(vertex, vertex, &to_camera);
+        vertex++;
     }
     func_003D3158(&packet, 0, 0);
 }

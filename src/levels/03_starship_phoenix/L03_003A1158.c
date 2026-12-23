@@ -13,94 +13,96 @@ void func_L03_0032D6B8(void *);
 s32 func_00382468();
 void func_L01_004450F0();
 
-void func_L03_003A1158(void *arg0, s32 arg1) {
-    S_003A1158 *s = arg0;
-    u8 *p;
-    p = (u8 *)s->p68;
-    switch (arg1) {
+/* Enters a lobber state: sets its animation and movement speeds (state 10 also starts a random
+   50-99 frame timer), then stores the state. */
+void func_L03_003A1158(void *moby_ptr, s32 state) {
+    S_003A1158 *moby = moby_ptr;
+    u8 *pvars;
+    pvars = (u8 *)moby->p68;
+    switch (state) {
     case 1:
     case 2:
-        if (s->b43 != 0) {
-            func_003C3A10(s, 0, 0, 0);
+        if (moby->b43 != 0) {
+            func_003C3A10(moby, 0, 0, 0);
         }
         break;
     case 3:
-        s->h34 |= 0x5000;
+        moby->h34 |= 0x5000;
         break;
     case 4:
         break;
     case 5:
-        func_L03_0032DA08(s);
-        *(s32 *)(p + 0x188) &= ~0x10;
-        if (s->b43 != 0) {
-            func_003C3A10(s, 0, 0, 2);
+        func_L03_0032DA08(moby);
+        *(s32 *)(pvars + 0x188) &= ~0x10;
+        if (moby->b43 != 0) {
+            func_003C3A10(moby, 0, 0, 2);
         }
         break;
     case 6:
-        { f32 *q = (f32 *)(p + 0x150);
+        { f32 *q = (f32 *)(pvars + 0x150);
         q[8] = 0.020000001f;
         q[10] = 0.20000002f;
         q[9] = 0.020000001f;
         }
-        if (s->b43 != 2) {
-            func_003C3A10(s, 2, 0, 2);
+        if (moby->b43 != 2) {
+            func_003C3A10(moby, 2, 0, 2);
         }
         break;
     case 7:
-        func_L03_0032D6B8(s);
-        if (s->b43 != 3) {
-            func_003C3A10(s, 3, 0, 2);
+        func_L03_0032D6B8(moby);
+        if (moby->b43 != 3) {
+            func_003C3A10(moby, 3, 0, 2);
         }
         break;
     case 8:
-        if (s->b43 != 4) {
-            func_003C3A10(s, 4, 0, 2);
+        if (moby->b43 != 4) {
+            func_003C3A10(moby, 4, 0, 2);
         }
         break;
     case 9:
-        { f32 *q = (f32 *)(p + 0x150);
+        { f32 *q = (f32 *)(pvars + 0x150);
         q[8] = 0.0012000001f;
         ((s32 *)q)[14] |= 0x10;
         q[10] = 0.060000002f;
         q[9] = 0.0012000001f;
         }
-        func_L03_0032D6B8(s);
-        if (s->b43 != 1) {
-            func_003C3A10(s, 1, 0, 7);
+        func_L03_0032D6B8(moby);
+        if (moby->b43 != 1) {
+            func_003C3A10(moby, 1, 0, 7);
         }
         break;
     case 10:
-        s->bBC = 0xFF;
-        *(s16 *)(p + 0x310) = func_00382468(0x32) + 0x32;
-        *(s32 *)(p + 0x304) = 0;
+        moby->bBC = 0xFF;
+        *(s16 *)(pvars + 0x310) = func_00382468(0x32) + 0x32;
+        *(s32 *)(pvars + 0x304) = 0;
         break;
     case 11:
-        if (s->b43 != 5) {
-            func_003C3A10(s, 5, 0, 2);
+        if (moby->b43 != 5) {
+            func_003C3A10(moby, 5, 0, 2);
         }
         break;
     case 12:
-        if (s->b43 != 0) {
-            func_003C3A10(s, 0, 0, 2);
+        if (moby->b43 != 0) {
+            func_003C3A10(moby, 0, 0, 2);
         }
         break;
     case 13:
-        if (s->b43 != 6) {
-            func_003C3A10(s, 6, 5, 2);
+        if (moby->b43 != 6) {
+            func_003C3A10(moby, 6, 5, 2);
         }
         break;
     case 14:
-        { f32 *q = (f32 *)(p + 0x150);
+        { f32 *q = (f32 *)(pvars + 0x150);
         q[8] = 0.00080000004f;
         ((s32 *)q)[14] |= 0x10;
         q[10] = 0.040000003f;
         q[9] = 0.00080000004f;
         }
-        if (s->b43 != 1) {
-            func_003C3A10(s, 1, 0, 2);
+        if (moby->b43 != 1) {
+            func_003C3A10(moby, 1, 0, 2);
         }
         break;
     }
-    func_L01_004450F0(s, arg1, -1);
+    func_L01_004450F0(moby, state, -1);
 }
 /* localdecomp:end func_L03_003A1158 */

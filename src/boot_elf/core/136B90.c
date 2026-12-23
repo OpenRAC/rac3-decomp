@@ -472,47 +472,50 @@ extern s32 func_0011EB40();
 extern void func_00137228();
 extern char D_001521E8[];
 
-void func_00136B90(Mp_00136B90 *mp, u32 addr, s32 size)
+/* Color-converts `mb_count` macroblocks with the IPU into the buffer at `out_addr`, in runs of
+   1023 macroblocks driven by the output DMA's interrupt handler, and runs callback 4 while it
+   waits. */
+void func_00136B90(Mp_00136B90 *mp, u32 out_addr, s32 mb_count)
 {
-    s32 cmd[8];
-    Ipu_00136B90 st;
-    s32 id;
-    s32 di;
+    s32 callback_data[8];
+    Ipu_00136B90 transfer;
+    s32 handler_id;
+    s32 interrupts_were_on;
 
-    st.n = size / 0x3FF + 1;
-    st.size = size;
-    st.addr = (addr + 0xFFC00) & 0xFFFFFFF;
-    st.err = 0;
-    st.done = 0;
+    transfer.n = mb_count / 0x3FF + 1;
+    transfer.size = mb_count;
+    transfer.addr = (out_addr + 0xFFC00) & 0xFFFFFFF;
+    transfer.err = 0;
+    transfer.done = 0;
     while (*(volatile s32 *)0x10002010 < 0) {
     }
-    id = func_0011EB40(3, func_00137228, 0, &st);
+    handler_id = func_0011EB40(3, func_00137228, 0, &transfer);
     *(volatile u32 *)0x1000E010 = 8;
     func_0011F9A8(3);
-    di = func_00124920();
+    interrupts_were_on = func_00124920();
     {
         volatile u32 *madr = (volatile u32 *)0x1000B010;
         volatile u32 *qwc = (volatile u32 *)0x1000B020;
         volatile u32 *chcr = (volatile u32 *)0x1000B000;
-        *madr = addr & 0xFFFFFFF;
+        *madr = out_addr & 0xFFFFFFF;
         *qwc = 0xFFC0;
         *chcr = 0x100;
     }
-    if (di) {
+    if (interrupts_were_on) {
         func_00124970();
     }
     *(volatile u32 *)0x10002000 = 0x700003FF;
-    cmd[0] = 4;
-    func_00135D50((s32)mp->f868, cmd);
-    while (st.done < st.n) {
+    callback_data[0] = 4;
+    func_00135D50((s32)mp->f868, callback_data);
+    while (transfer.done < transfer.n) {
     }
-    if (st.err) {
+    if (transfer.err) {
         func_0013A0F8(mp, D_001521E8);
     }
     while (*(volatile s32 *)0x10002010 < 0) {
     }
     func_0011F940(3);
-    func_0011EB50(3, id);
+    func_0011EB50(3, handler_id);
 }
 /* localdecomp:end func_00136B90 */
 
@@ -543,43 +546,50 @@ typedef struct {
     s32 f868;
 } Ctx_136D50;
 
-static inline void cmd_136D50(Ctx_136D50 *ctx, u32 c)
+/* Writes a command to the IPU and records its command code, noting for codes 2, 3 and 4 that the
+   flag at f828 is 0 and otherwise 1. */
+static inline void cmd_136D50(Ctx_136D50 *ctx, u32 command)
 {
-    u32 type;
+    u32 command_code;
 
-    *(volatile u32 *)0x10002000 = c;
-    type = c & 0xF0000000;
-    ctx->f82C = type;
-    if (type == 0x20000000 || type == 0x30000000 || type == 0x40000000) {
+    *(volatile u32 *)0x10002000 = command;
+    command_code = command & 0xF0000000;
+    ctx->f82C = command_code;
+    if (command_code == 0x20000000 || command_code == 0x30000000 || command_code == 0x40000000) {
         ctx->f828 = 0;
     } else {
         ctx->f828 = 1;
     }
 }
-static inline void csc_136D50(Ctx_136D50 *ctx, u32 out, s32 nmb)
+/* Color-converts fewer than 1024 macroblocks in one run: starts the output DMA, issues the IPU
+   conversion command and waits for both to finish, running callback 4 meanwhile. */
+static inline void csc_136D50(Ctx_136D50 *ctx, u32 out_addr, s32 mb_count)
 {
-    s32 di;
-    s32 event[8];
-    u32 qw = (u32)nmb << 6;
+    s32 interrupts_were_on;
+    s32 callback_data[8];
+    u32 qword_count = (u32)mb_count << 6;
 
     while ((s32)*(volatile u32 *)0x10002010 < 0) {
     }
-    di = func_00124920();
-    *(volatile u32 *)0x1000B010 = out & 0xFFFFFFF;
-    *(volatile u32 *)0x1000B020 = qw;
+    interrupts_were_on = func_00124920();
+    *(volatile u32 *)0x1000B010 = out_addr & 0xFFFFFFF;
+    *(volatile u32 *)0x1000B020 = qword_count;
     *(volatile u32 *)0x1000B000 = 0x100;
-    if (di) {
+    if (interrupts_were_on) {
         func_00124970();
     }
-    cmd_136D50(ctx, nmb | 0x70000000);
-    event[0] = 4;
-    func_00135D50(ctx->f868, event);
+    cmd_136D50(ctx, mb_count | 0x70000000);
+    callback_data[0] = 4;
+    func_00135D50(ctx->f868, callback_data);
     while ((*(volatile u32 *)0x1000B000 >> 8) & 1) {
     }
     while ((s32)*(volatile u32 *)0x10002010 < 0) {
     }
 }
 
+/* Converts a whole decoded picture to RGB with the IPU. Resets the IPU command state, feeds the
+   macroblocks in by DMA (with an interrupt handler when they need more than one transfer) and
+   runs callbacks 2 and 3 before and after. */
 void func_00136D50(Ctx_136D50 *ctx, Src_136D50 *src)
 {
     extern void func_0011F0A0(s32);
@@ -589,22 +599,22 @@ void func_00136D50(Ctx_136D50 *ctx, Src_136D50 *src)
     extern s32 func_0011EB50(s32, s32);
     extern void func_00136B90();
     extern void func_00137370();
-    Cb_136D50 cb;
-    Rec_136D50 rec;
-    s32 nmb;
-    s32 small;
-    s32 h;
-    s32 di;
+    Cb_136D50 callback_data;
+    Rec_136D50 input_dma;
+    s32 mb_count;
+    s32 single_run;
+    s32 handler_id;
+    s32 interrupts_were_on;
     u32 mask;
-    u32 lim;
+    u32 max_qwords;
 
-    cb.type = 2;
-    nmb = src->w * src->h;
-    func_00135D50(ctx->f868, (s32 *)&cb);
+    callback_data.type = 2;
+    mb_count = src->w * src->h;
+    func_00135D50(ctx->f868, (s32 *)&callback_data);
     if (*(volatile u32 *)0x10002010 & 0x4000) {
         *(volatile u32 *)0x10002010 = 0x40000000;
     }
-    small = nmb < 0x400;
+    single_run = mb_count < 0x400;
     while ((s32)*(volatile u32 *)0x10002010 < 0) {
     }
     *(volatile u32 *)0x10002000 = 0;
@@ -614,46 +624,46 @@ void func_00136D50(Ctx_136D50 *ctx, Src_136D50 *src)
     }
     func_0011F0A0(0);
     mask = 0xFFFFFFF;
-    rec.addr = src->addr & mask;
-    rec.size = nmb * 0x18;
-    lim = 0xFFFF;
-    if (lim < rec.size) {
-        h = func_0011EB40(4, func_00137370, 0, &rec);
+    input_dma.addr = src->addr & mask;
+    input_dma.size = mb_count * 0x18;
+    max_qwords = 0xFFFF;
+    if (max_qwords < input_dma.size) {
+        handler_id = func_0011EB40(4, func_00137370, 0, &input_dma);
         *(volatile u32 *)0x1000E010 = 0x10;
         func_0011F9A8(4);
-        di = func_00124920();
-        *(volatile u32 *)0x1000B410 = rec.addr;
-        *(volatile u32 *)0x1000B420 = lim;
+        interrupts_were_on = func_00124920();
+        *(volatile u32 *)0x1000B410 = input_dma.addr;
+        *(volatile u32 *)0x1000B420 = max_qwords;
         *(volatile u32 *)0x1000B400 = 0x101;
-        if (di) {
+        if (interrupts_were_on) {
             func_00124970();
         }
-        rec.addr = (rec.addr + 0xFFFF0) & mask;
-        rec.size = rec.size - lim;
-        if (small) {
-            csc_136D50(ctx, ctx->fEC, nmb);
+        input_dma.addr = (input_dma.addr + 0xFFFF0) & mask;
+        input_dma.size = input_dma.size - max_qwords;
+        if (single_run) {
+            csc_136D50(ctx, ctx->fEC, mb_count);
         } else {
-            func_00136B90(ctx, ctx->fEC, nmb);
+            func_00136B90(ctx, ctx->fEC, mb_count);
         }
         func_0011F940(4);
-        func_0011EB50(4, h);
+        func_0011EB50(4, handler_id);
     } else {
-        di = func_00124920();
+        interrupts_were_on = func_00124920();
         *(volatile u32 *)0x1000B410 = src->addr & mask;
-        *(volatile u32 *)0x1000B420 = rec.size;
+        *(volatile u32 *)0x1000B420 = input_dma.size;
         *(volatile u32 *)0x1000B400 = 0x101;
-        if (di) {
+        if (interrupts_were_on) {
             func_00124970();
         }
-        rec.size = 0;
-        if (small) {
-            csc_136D50(ctx, ctx->fEC, nmb);
+        input_dma.size = 0;
+        if (single_run) {
+            csc_136D50(ctx, ctx->fEC, mb_count);
         } else {
-            func_00136B90(ctx, ctx->fEC, nmb);
+            func_00136B90(ctx, ctx->fEC, mb_count);
         }
     }
-    cb.type = 3;
-    func_00135D50(ctx->f868, (s32 *)&cb);
+    callback_data.type = 3;
+    func_00135D50(ctx->f868, (s32 *)&callback_data);
 }
 /* localdecomp:end func_00136D50 */
 

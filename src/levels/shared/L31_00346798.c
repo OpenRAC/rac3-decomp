@@ -11,12 +11,14 @@ typedef struct {
 extern f32 D_001A4C60[];
 extern f32 func_0038DB00(f32 a, f32 b);
 
-s32 func_L31_00346798(S_345C88 *a0, f32 a, f32 b, f32 c) {
-    f32 x = a;
-    if (a0->f10 < D_001A4C60[0]) {
-        x = b;
+/* Returns 1 if the moby's yaw is within c of the direction towards the hero's side along x (b
+   when the hero is to its right, else a). */
+s32 func_L31_00346798(S_345C88 *moby, f32 yaw_left, f32 yaw_right, f32 tolerance) {
+    f32 yaw = yaw_left;
+    if (moby->f10 < D_001A4C60[0]) {
+        yaw = yaw_right;
     }
-    if (c < __builtin_fabsf(func_0038DB00(a0->fF8, x))) {
+    if (tolerance < __builtin_fabsf(func_0038DB00(moby->fF8, yaw))) {
         return 0;
     }
     return 1;
@@ -28,11 +30,13 @@ s32 func_L31_00346798(S_345C88 *a0, f32 a, f32 b, f32 c) {
 
 extern s32 func_L31_00346838(void *, void *, vu0_v4 *, s32, f32, f32);
 
-s32 func_L31_00346800(void *a0, void *a1, s32 a2, f32 f) {
-    vu0_v4 v;
+/* Casts straight down from height f above the position and snaps it onto the ground found;
+   returns 1 if the ray hit. */
+s32 func_L31_00346800(void *moby, void *pos, s32 force, f32 height) {
+    vu0_v4 down;
 
-    qzero(&v);
-    v.z = -1.0f;
-    return func_L31_00346838(a0, a1, &v, a2, f, f);
+    qzero(&down);
+    down.z = -1.0f;
+    return func_L31_00346838(moby, pos, &down, force, height, height);
 }
 /* localdecomp:end func_L31_00346800 */

@@ -439,9 +439,11 @@ extern void func_0011A0B0(void *, void *, s32);
 
 /* localdecomp:start func_001240E0 */
 extern s32 func_00123ED8(s32, s32, s32, s32 *);
-s32 func_001240E0(s32 a, s32 b, s32 c) {
-    s32 buf[4];
-    return func_00123ED8(a, b, c, buf);
+/* Loads and starts the module held in IOP memory at buffer with args_size bytes of arguments,
+   discarding the module's start result. Returns the loader's result. */
+s32 func_001240E0(s32 buffer, s32 args_size, s32 args) {
+    s32 module_result[4];
+    return func_00123ED8(buffer, args_size, args, module_result);
 }
 /* localdecomp:end func_001240E0 */
 

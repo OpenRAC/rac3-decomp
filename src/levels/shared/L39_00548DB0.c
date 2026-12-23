@@ -4,31 +4,34 @@
 extern void func_L39_0061C4D0(u8 *, u8 **);
 extern u32 func_L39_0061D780(s32);
 
-void func_L39_00548DB0(u8 *self, u8 *msg) {
-    u8 *v;
-    u8 *p;
-    f32 *src;
-    f32 *dst;
+/* Moby message handler: for message 8, writes the hero's vector at +0x3B0 (the aim) to msg+0x18
+   and the guber UID of the hero's target (+0x1078) to msg+8, or -1 without one. Probably fills
+   in the data of a shot sent to other players. */
+void func_L39_00548DB0(u8 *weapon, u8 *msg) {
+    u8 *pvars;
+    u8 *hero;
+    f32 *aim;
+    f32 *out_aim;
 
     if (msg[3] != 8) {
         return;
     }
-    v = *(u8 **)(self + 104);
-    p = *(u8 **)(v + 80);
-    if (p == 0) {
-        func_L39_0061C4D0(self, (u8 **)(v + 80));
-        p = *(u8 **)(*(u8 **)(self + 104) + 80);
-        if (p == 0) {
+    pvars = *(u8 **)(weapon + 104);
+    hero = *(u8 **)(pvars + 80);
+    if (hero == 0) {
+        func_L39_0061C4D0(weapon, (u8 **)(pvars + 80));
+        hero = *(u8 **)(*(u8 **)(weapon + 104) + 80);
+        if (hero == 0) {
             return;
         }
     }
-    src = (f32 *)(p + 944);
-    dst = (f32 *)(msg + 24);
-    dst[0] = src[0];
-    dst[1] = src[1];
-    dst[2] = src[2];
-    if (*(s32 *)(p + 4216) != 0) {
-        *(u32 *)(msg + 8) = func_L39_0061D780(*(s32 *)(p + 4216));
+    aim = (f32 *)(hero + 944);
+    out_aim = (f32 *)(msg + 24);
+    out_aim[0] = aim[0];
+    out_aim[1] = aim[1];
+    out_aim[2] = aim[2];
+    if (*(s32 *)(hero + 4216) != 0) {
+        *(u32 *)(msg + 8) = func_L39_0061D780(*(s32 *)(hero + 4216));
     } else {
         *(u32 *)(msg + 8) = 0xFFFFFFFF;
     }

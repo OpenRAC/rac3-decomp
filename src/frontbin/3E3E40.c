@@ -47,28 +47,32 @@ __asm__(".extern D_001D9550, 4");
 __asm__(".extern D_001D9558, 4");
 extern void func_003E5070(f32 *, f32);
 extern s32 func_003E3E30_003E3E40(s32);
+/* Updates the health HUD: sizes the health bar, sets the three digit sprites and the '/max' text
+   and lays them out; below 15% health the digits pulse dark red and the HUD stays up. In a mode
+   with its own health (moby class 0x1A17 or 0x107E) that moby's health is shown as a percentage;
+   Clank's maximum is 4. */
 void func_003E3E40(void) {
-    s32 current = D_1A4BE0[0].x2850;
+    s32 health_points = D_1A4BE0[0].x2850;
     s32 maximum;
     s32 initial;
-    s32 ones, tens, hundreds, showHundreds, digit, color;
+    s32 ones_key, tens_key, hundreds_key, show_hundreds, digit, digit_color;
     f32 bar0, bar1, x0, y, x1;
-    f32 start, left, pulse, health, capacity, first, center, fade;
+    f32 row_width, left, total_width, health, max_health, first, center, pulse_amount;
     if ((u8)(D_1A4BE0[0].x25E4 ^ 1) == 0) initial = 4;
     else initial = D_00142668[0];
     maximum = initial;
     if (D_1A4BE0[0].x25C4 == 0x31 && D_1A4BE0[0].x19E0 &&
         (D_1A4BE0[0].x19E0->xAA == 0x1A17 || D_1A4BE0[0].x19E0->xAA == 0x107E)) {
-        R_3DE8F0 *r = func_00382348(D_1A4BE0[0].x19E0);
-        if (r) {
-            current = (s32)(r->f0 * 100.0f / r->h4);
+        R_3DE8F0 *damage = func_00382348(D_1A4BE0[0].x19E0);
+        if (damage) {
+            health_points = (s32)(damage->f0 * 100.0f / damage->h4);
             maximum = 100;
         }
     }
-    health = current;
-    capacity = maximum;
+    health = health_points;
+    max_health = maximum;
     if (D_142CA0[0].x20 == 0) {
-        bar0 = health / capacity * 0.230333f;
+        bar0 = health / max_health * 0.230333f;
         func_003E5070(&bar0, 0.230333f);
         func_003E81F0(0x9000A, 0.230333f - bar0, 0.05f);
         func_003E73B8(0x9000A, 0.615581036f, 0.0739995018f);
@@ -76,7 +80,7 @@ void func_003E3E40(void) {
         func_003E73B8(0x9000B, 0.385248005f, 0.0739995018f);
         func_003E7A18(0x90008, 0);
     } else {
-        bar1 = health / capacity * 0.226833001f;
+        bar1 = health / max_health * 0.226833001f;
         func_003E5070(&bar1, 0.226833001f);
         func_003E81F0(0x9000A, 0.226833001f - bar1, 0.05f);
         func_003E73B8(0x9000A, 0.587747991f, 0.0739995018f);
@@ -85,28 +89,28 @@ void func_003E3E40(void) {
         func_003E7A18(0x90008, 1);
         func_003E73B8(0x90008, 0.598917007f, 0.074000001f);
     }
-    digit = current / 10;
-    ones = func_003E3E30_003E3E40(current % 10);
-    tens = func_003E3E30_003E3E40(digit % 10);
-    digit = (current / 100) % 10;
-    showHundreds = digit != 0;
-    hundreds = func_003E3E30_003E3E40(digit);
-    func_003E7E48(0x90003, ones);
-    func_003E7E48(0x90004, tens);
-    func_003E7E48(0x90005, hundreds);
-    func_003E7838(0x90005, 1, showHundreds);
-    start = 0.0900000036f;
-    if (showHundreds) start = 0.135000005f;
+    digit = health_points / 10;
+    ones_key = func_003E3E30_003E3E40(health_points % 10);
+    tens_key = func_003E3E30_003E3E40(digit % 10);
+    digit = (health_points / 100) % 10;
+    show_hundreds = digit != 0;
+    hundreds_key = func_003E3E30_003E3E40(digit);
+    func_003E7E48(0x90003, ones_key);
+    func_003E7E48(0x90004, tens_key);
+    func_003E7E48(0x90005, hundreds_key);
+    func_003E7838(0x90005, 1, show_hundreds);
+    row_width = 0.0900000036f;
+    if (show_hundreds) row_width = 0.135000005f;
     func_11B2E8(D_001DA7E8, D_001D9560, maximum);
     x0 = 0.0f;
     x1 = 0.0f;
     func_003E7B80_003E3E40(0x90006, &x0, &y, &x1, &y);
     first = x0;
-    pulse = start + (x1 - first);
+    total_width = row_width + (x1 - first);
     center = 0.5f;
     if (D_142CA0[0].x20) center = 0.475f;
-    left = center - pulse * 0.5f;
-    if (showHundreds) {
+    left = center - total_width * 0.5f;
+    if (show_hundreds) {
         func_003E73B8(0x90005, left, 0.074000001f);
         left += 0.045f;
     }
@@ -114,7 +118,7 @@ void func_003E3E40(void) {
     left += 0.045f;
     func_003E73B8(0x90003, left, 0.074000001f);
     func_003E73B8(0x90006, left + 0.045f, 0.0689999983f);
-    if (health < capacity * 0.15f) {
+    if (health < max_health * 0.15f) {
         D_001D9558 += 0.0600000024f;
         if (D_001D9558 >= 2.0f) D_001D9558 -= 2.0f;
         D_001D9550++;
@@ -122,13 +126,13 @@ void func_003E3E40(void) {
         if (D_001D9558 > 1.0f) D_001D9558 = 2.0f - D_001D9558;
         D_001D9558 *= 0.94f;
     }
-    if (D_001D9558 > 1.0f) fade = 2.0f - D_001D9558;
-    else fade = D_001D9558;
-    color = func_0038DBD8(0x8066CCFF, 0x60202080, (1.0f - func_0038D098(fade * 3.14159274f)) * 0.5f);
-    func_003E7D70(0x90003, color);
-    func_003E7D70(0x90004, color);
-    func_003E7D70(0x90005, color);
-    func_003E7D70(0x90006, color);
+    if (D_001D9558 > 1.0f) pulse_amount = 2.0f - D_001D9558;
+    else pulse_amount = D_001D9558;
+    digit_color = func_0038DBD8(0x8066CCFF, 0x60202080, (1.0f - func_0038D098(pulse_amount * 3.14159274f)) * 0.5f);
+    func_003E7D70(0x90003, digit_color);
+    func_003E7D70(0x90004, digit_color);
+    func_003E7D70(0x90005, digit_color);
+    func_003E7D70(0x90006, digit_color);
 }
 /* localdecomp:end func_003E3E40 */
 
@@ -138,23 +142,25 @@ extern s32 D_00142694[];
 extern void func_00381D30();
 extern s32 func_003E81F0(s32, f32, f32);
 /* localdecomp:start func_003E4440 */
+/* Sets the width of the HUD's experience bar from the hero's XP between the previous and next
+   health upgrade thresholds. */
 s32 func_003E4440(void) {
-    s32 l[3];
-    s32 pos;
-    f32 den;
-    f32 num;
-    f32 t;
-    pos = D_00142694[0] >> 5;
-    l[0] = D_001A4BE0.b;
-    l[1] = D_001A4BE0.a;
-    if (l[0] == 0) {
-        l[2] = 0;
-        func_00381D30(l, l + 1, l + 2);
+    s32 thresholds[3];
+    s32 xp;
+    f32 span;
+    f32 gained;
+    f32 fraction;
+    xp = D_00142694[0] >> 5;
+    thresholds[0] = D_001A4BE0.b;
+    thresholds[1] = D_001A4BE0.a;
+    if (thresholds[0] == 0) {
+        thresholds[2] = 0;
+        func_00381D30(thresholds, thresholds + 1, thresholds + 2);
     }
-    num = (f32)(pos - l[0]);
-    den = (f32)(l[1] - l[0]);
-    t = (den <= 0.0f) ? 0.0f : num / den;
-    return func_003E81F0(0x90007, t * 0.1285f, 0.009f);
+    gained = (f32)(xp - thresholds[0]);
+    span = (f32)(thresholds[1] - thresholds[0]);
+    fraction = (span <= 0.0f) ? 0.0f : gained / span;
+    return func_003E81F0(0x90007, fraction * 0.1285f, 0.009f);
 }
 /* localdecomp:end func_003E4440 */
 
@@ -165,12 +171,14 @@ extern s32 func_003E81F0(s32, f32, f32);
 extern u8 D_00142CC0_003E4508[];
 extern u8 D_001426E0_003E4508[];
 extern s32 func_003E81F0_003E4508(s32, f32, f32);
+/* When item 0x20 is owned, sets the width of HUD element 0x90008 to the fraction given by the
+   bytes at D_001426E0+0xD3 and +0xD4. */
 void func_003E4508(void) {
     if (D_00142CC0_003E4508[0]) {
-        u8 *s = D_001426E0_003E4508;
-        f32 r = 0.0f;
-        if (s[0xD4]) r = (f32)s[0xD3] / (f32)s[0xD4];
-        func_003E81F0_003E4508(0x90008, r * 0.0430830009f, 0.0504160002f);
+        u8 *counters = D_001426E0_003E4508;
+        f32 fraction = 0.0f;
+        if (counters[0xD4]) fraction = (f32)counters[0xD3] / (f32)counters[0xD4];
+        func_003E81F0_003E4508(0x90008, fraction * 0.0430830009f, 0.0504160002f);
     }
 }
 /* localdecomp:end func_003E4508 */
@@ -262,7 +270,10 @@ extern S_3DF038_003E4588 *func_003E6C08_003E4588_003E4588(S_3DF038_003E4588 *);
 extern s32 func_003E6DE8_003E4588_003E4588(S_3DF038_003E4588 *);
 extern W_3DF038_003E4588 *func_003E6378_003E4588(s32, s32);
 
-void func_003E4588(s32 arg0) {
+/* Builds the health HUD when its screen starts: creates the model, sprite and text elements,
+   places, sizes and colors them, adds them to container 0x90000, puts it in root slot 7 and
+   draws the first values. */
+void func_003E4588(s32 screen) {
     S_3DF038_003E4588 *p;
     S_3DF038_003E4588 *q;
     W_3DF038_003E4588 *t;
@@ -354,7 +365,7 @@ void func_003E4588(s32 arg0) {
     func_003E8630_003E4588(0x90000, 0x90005);
     func_003E8630_003E4588(0x90000, 0x9000C);
     func_003E8348_003E4588(7, 0x90000);
-    func_003E6FF0_003E4588_003E4588(arg0, 1);
+    func_003E6FF0_003E4588_003E4588(screen, 1);
     func_003E3E40_003E4588();
     func_003E73B0_003E4588_003E4588(0);
     D_001D955D_003E4588 = 0;

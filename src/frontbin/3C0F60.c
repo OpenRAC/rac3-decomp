@@ -25,46 +25,49 @@ extern void func_003A58C0();
 __asm__(".extern D_001DA49C, 16");
 __asm__(".extern D_001DA4A0, 16");
 __asm__(".extern D_001DA008, 16");
-s32 func_003C0F60(s32 a) {
-    u32 p;
-    s32 r;
-    f32 f;
+/* Per-frame update of the message screen: updates the mobys and advances the scene, and near the
+   end of the closing scene shrinks and fades the screen's mobys. Returns 1 once a leave request
+   has been taken and the scene has ended. */
+s32 func_003C0F60(s32 leave_requested) {
+    u32 moby;
+    s32 done;
+    f32 remaining;
     Q_3BBA50 **pp;
     Q_3BBA50 *q;
     s32 i;
     Q_3BBA50 *g;
-    r = 0;
-    for (p = D_001DA49C; p < D_001DA4A0; p += 0x100) {
-        func_003C7DD8(p);
+    done = 0;
+    for (moby = D_001DA49C; moby < D_001DA4A0; moby += 0x100) {
+        func_003C7DD8(moby);
     }
     D_002D2008_003C0F60[0x50] = func_003BDBF8();
     D_00225700_003C0F60->w54->b95 = 0xE8;
     D_00225700_003C0F60->w54->b62 = 0xFF;
     if (D_002D2008_003C0F60[0x51] != 0) {
         if (D_00225700_003C0F60->h40 - 0x50 < D_00225700_003C0F60->w34) {
-            f = (f32)(D_00225700_003C0F60->h40 - D_00225700_003C0F60->w34 - 4) * 0.013157895f;
-            if (f < 0.0f) f = 0.0f;
-            D_00225700_003C0F60->w54->f2C = D_00225700_003C0F60->w54->w24->f24 * f;
-            D_001D6EF0 = f;
+            remaining = (f32)(D_00225700_003C0F60->h40 - D_00225700_003C0F60->w34 - 4) * 0.013157895f;
+            if (remaining < 0.0f) remaining = 0.0f;
+            D_00225700_003C0F60->w54->f2C = D_00225700_003C0F60->w54->w24->f24 * remaining;
+            D_001D6EF0 = remaining;
             g = *(Q_3BBA50 * volatile *)&D_001DA008;
             if (g != 0) {
-                g->f2C = g->w24->f24 * f;
+                g->f2C = g->w24->f24 * remaining;
             }
-            D_00225700_003C0F60->w54->b95 = (s32)(f * 232.0f);
+            D_00225700_003C0F60->w54->b95 = (s32)(remaining * 232.0f);
             if (D_00225700_003C0F60->w54->hAA == 0xD54 && D_001DA008 == 0 && D_0022D8B0_003C0F60[0] != 0) {
                 i = 0;
                 do {
-                    D_0022D8B0_003C0F60[i]->f2C = D_0022D8B0_003C0F60[i]->w24->f24 * f;
+                    D_0022D8B0_003C0F60[i]->f2C = D_0022D8B0_003C0F60[i]->w24->f24 * remaining;
                     i++;
                 } while (D_0022D8B0_003C0F60[i] != 0);
             }
         }
     }
     if (D_002D2008_003C0F60[0x50] != 0) {
-        if (a != 0) r = D_002D2008_003C0F60[0x51] != 0;
+        if (leave_requested != 0) done = D_002D2008_003C0F60[0x51] != 0;
     }
     func_003A58C0(D_00225700_003C0F60->w54, 1);
-    return r;
+    return done;
 }
 /* localdecomp:end func_003C0F60 */
 
@@ -89,10 +92,13 @@ extern void func_003C0CA0();
 extern void func_003BDF60();
 extern void func_003C0F00();
 __asm__(".extern D_001D9030_003C1158, 4");
-void func_003C1158(s32 a0) {
-    s32 v4;
-    s32 v5;
-    u8 *g;
+/* Handles the end of a scene on the message screen: removes the mobys and starts a random next
+   scene, or the closing one if asked to leave. Then sets the fade, 6 frames at each end; while
+   leaving, the scene does not fade out early. */
+void func_003C1158(s32 leave_requested) {
+    s32 next_scene;
+    s32 length;
+    u8 *scene;
     if (D_002D2008_003C1158[0x50] != 0) {
         func_003BC768();
         if (func_003BDF10() == 1) {
@@ -102,24 +108,24 @@ void func_003C1158(s32 a0) {
             func_003BB968();
         }
         if (D_002D2008_003C1158[0x51] == 0) {
-            if (func_003BDF10() > 0 && a0 != 0) {
-                v4 = D_001D9030_003C1158;
+            if (func_003BDF10() > 0 && leave_requested != 0) {
+                next_scene = D_001D9030_003C1158;
                 D_002D2008_003C1158[0x51] = 1;
             } else {
-                v4 = func_003BDD38();
+                next_scene = func_003BDD38();
             }
-            func_003BDE60(v4);
+            func_003BDE60(next_scene);
             func_003BE308(func_003C0F00);
             func_003BDF40();
             func_003C0CA0();
         }
     }
-    g = D_00225700_003C1158;
-    v5 = *(s16 *)(g + 0x40);
+    scene = D_00225700_003C1158;
+    length = *(s16 *)(scene + 0x40);
     if (D_002D2008_003C1158[0x51] != 0) {
-        if (*(s32 *)(g + 0x34) >= 0x1F) v5 += 0x1E;
+        if (*(s32 *)(scene + 0x34) >= 0x1F) length += 0x1E;
     }
-    func_003BDF60(*(s32 *)(g + 0x34), v5, 6, 6);
+    func_003BDF60(*(s32 *)(scene + 0x34), length, 6, 6);
 }
 /* localdecomp:end func_003C1158 */
 
@@ -131,7 +137,8 @@ void func_003C1158(s32 a0) {
 extern void func_00389D60(void (*)(), s32);
 extern void func_003C12A8();
  
-void func_003C1280(s32 a0) {
-    func_00389D60(func_003C12A8, a0);
+/* Update function of the class 0x1E03 moby: queues func_003C12A8 as its draw callback. */
+void func_003C1280(s32 moby) {
+    func_00389D60(func_003C12A8, moby);
 }
 /* localdecomp:end func_003C1280 */

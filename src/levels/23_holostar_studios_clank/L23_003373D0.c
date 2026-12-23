@@ -12,26 +12,29 @@ extern u8 *func_003C24B0(s32, s32);
 extern void func_L01_00456160(void *, void *);
 extern void func_003C48A8(void *, void *);
 
-u8 *func_L23_003373D0(u8 *src, V4 *pos, s32 arg)
+/* Spawns a class 0x100 moby that follows src, copying its rotation (or a fixed matrix while the
+   hero state is 1) and placing it at pos at twice the computed scale, with a 125 timer. Returns
+   it or 0. */
+u8 *func_L23_003373D0(u8 *parent, V4 *pos, s32 target)
 {
-    u8 *m = func_003C24B0(0x100, 0x80);
-    u8 *v;
+    u8 *moby = func_003C24B0(0x100, 0x80);
+    u8 *vars;
 
-    if (m != 0) {
-        v = *(u8 **)(m + 0x68);
-        func_L01_00456160(m, src);
-        *(f32 *)(m + 0x2C) *= D_L23_001DCCE8 * D_L23_001DBCCC;
-        *(f32 *)(v + 0x2C) = 0.40000004f;
-        *(M3 *)(m + 0xC0) = *(M3 *)(src + 0xC0);
+    if (moby != 0) {
+        vars = *(u8 **)(moby + 0x68);
+        func_L01_00456160(moby, parent);
+        *(f32 *)(moby + 0x2C) *= D_L23_001DCCE8 * D_L23_001DBCCC;
+        *(f32 *)(vars + 0x2C) = 0.40000004f;
+        *(M3 *)(moby + 0xC0) = *(M3 *)(parent + 0xC0);
         if (D_001A71A4[0] == 1)
-            *(M3 *)(m + 0xC0) = D_L23_001E1DC0;
-        func_003C48A8(m + 0xC0, m + 0xF0);
-        *(u8 **)(v + 0x20) = src;
-        *(s32 *)(v + 0x28) = arg;
-        *(V4 *)(m + 0x10) = *pos;
-        *(s32 *)(v + 0x24) = 0x7D;
-        *(f32 *)(m + 0x2C) += *(f32 *)(m + 0x2C);
+            *(M3 *)(moby + 0xC0) = D_L23_001E1DC0;
+        func_003C48A8(moby + 0xC0, moby + 0xF0);
+        *(u8 **)(vars + 0x20) = parent;
+        *(s32 *)(vars + 0x28) = target;
+        *(V4 *)(moby + 0x10) = *pos;
+        *(s32 *)(vars + 0x24) = 0x7D;
+        *(f32 *)(moby + 0x2C) += *(f32 *)(moby + 0x2C);
     }
-    return m;
+    return moby;
 }
 /* localdecomp:end func_L23_003373D0 */

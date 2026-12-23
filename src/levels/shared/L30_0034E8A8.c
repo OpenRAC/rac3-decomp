@@ -42,57 +42,60 @@ extern f32 func_0038D098(f32);
 extern f32 func_0038D0B0(f32);
 extern f32 func_0038CF00(void *, void *);
 extern s32 func_0038DBD8(s32, s32, f32);
-void func_L30_0034E8A8(void *arg0, void *arg1) {
-    S_0034E8A8_A *a0 = arg0;
-    S_0034E8A8_B *a1 = arg1;
+/* Update for a pickup's streak particles: a line segment pointing out from the glow point at a
+   random angle, whose ends move outward with age and are colored by their distance from the
+   center. */
+void func_L30_0034E8A8(void *particle_arg, void *params_arg) {
+    S_0034E8A8_A *particle = particle_arg;
+    S_0034E8A8_B *params = params_arg;
     u8 *moby;
-    S_0034E710 *sys;
-    void *m68;
-    f32 pos[4] __attribute__((aligned(16)));
-    f32 v[4] __attribute__((aligned(16)));
-    f32 t, s, r, f, d0, d1;
-    s32 c;
+    S_0034E710 *system;
+    void *pvars;
+    f32 center[4] __attribute__((aligned(16)));
+    f32 offset[4] __attribute__((aligned(16)));
+    f32 age_fraction, phase, radius, f, dist0, dist1;
+    s32 color;
     f32 y;
-    if (a1 == 0) {
+    if (params == 0) {
         return;
     }
-    moby = a1->moby;
-    sys = &D_L30_001E1260;
-    m68 = *(void **)(moby + 0x68);
-    if (moby == 0 || m68 == 0 || sys == 0) {
+    moby = params->moby;
+    system = &D_L30_001E1260;
+    pvars = *(void **)(moby + 0x68);
+    if (moby == 0 || pvars == 0 || system == 0) {
         return;
     }
-    func_L30_0034E420(moby, pos);
-    if (a1->b9 & 1) {
+    func_L30_0034E420(moby, center);
+    if (params->b9 & 1) {
         if (moby[0x20] >= 0xFD) {
-            a0->hA = 0;
+            particle->hA = 0;
             return;
         }
-        a1->angle = func_0038DB48(func_003824E0(0.0f, 6.2831855f));
-        a0->alpha = D_L30_001DD55C;
+        params->angle = func_0038DB48(func_003824E0(0.0f, 6.2831855f));
+        particle->alpha = D_L30_001DD55C;
     }
-    t = func_L03_0034B440(0, 0, 0, (f32)a0->hA, (f32)(a1->b8 * 4), 1.0f);
-    s = func_003C4088(D_L30_001DD564, D_L30_001DD560, (f32)a1->bA * 0.00390625f);
-    f = (D_L30_001DD570 + s) * t;
-    r = (D_L30_001DD570 < f) ? D_L30_001DD570 : f;
-    v[0] = func_0038D098(a1->angle) * r;
-    v[2] = func_0038D0B0(a1->angle) * r;
-    v[1] = 0.0f;
-    vec_add_ab(a0->p0, pos, v);
-    f = D_L30_001DD570 * t - (1.0f - t) * s;
-    y = v[1];
-    r = (f < y) ? y : f;
-    v[0] = func_0038D098(a1->angle) * r;
-    v[2] = func_0038D0B0(a1->angle) * r;
-    v[1] = y;
-    vec_add_ab(a0->p1, pos, v);
-    d0 = func_0038CF00(pos, ((S_0034E8A8_A *)arg0)->p0) / D_L30_001DD570;
-    d1 = func_0038CF00(pos, a0->p1) / D_L30_001DD570;
-    a0->col0 = func_0038DBD8(func_L30_0034E4D0(moby, 1), func_L30_0034E4D0(moby, 0), d0);
-    c = func_0038DBD8(func_L30_0034E4D0(moby, 1), func_L30_0034E4D0(moby, 0), d1);
-    a0->col0 = (a0->col0 & 0xFFFFFF) | 0x80000000;
-    a0->col1 = (c & 0xFFFFFF) | 0x80000000;
-    a0->p0[3] = func_003C4088(D_L30_001DD57C, D_L30_001DD580, t);
-    a0->p1[3] = D_L30_001DD558;
+    age_fraction = func_L03_0034B440(0, 0, 0, (f32)particle->hA, (f32)(params->b8 * 4), 1.0f);
+    phase = func_003C4088(D_L30_001DD564, D_L30_001DD560, (f32)params->bA * 0.00390625f);
+    f = (D_L30_001DD570 + phase) * age_fraction;
+    radius = (D_L30_001DD570 < f) ? D_L30_001DD570 : f;
+    offset[0] = func_0038D098(params->angle) * radius;
+    offset[2] = func_0038D0B0(params->angle) * radius;
+    offset[1] = 0.0f;
+    vec_add_ab(particle->p0, center, offset);
+    f = D_L30_001DD570 * age_fraction - (1.0f - age_fraction) * phase;
+    y = offset[1];
+    radius = (f < y) ? y : f;
+    offset[0] = func_0038D098(params->angle) * radius;
+    offset[2] = func_0038D0B0(params->angle) * radius;
+    offset[1] = y;
+    vec_add_ab(particle->p1, center, offset);
+    dist0 = func_0038CF00(center, ((S_0034E8A8_A *)particle_arg)->p0) / D_L30_001DD570;
+    dist1 = func_0038CF00(center, particle->p1) / D_L30_001DD570;
+    particle->col0 = func_0038DBD8(func_L30_0034E4D0(moby, 1), func_L30_0034E4D0(moby, 0), dist0);
+    color = func_0038DBD8(func_L30_0034E4D0(moby, 1), func_L30_0034E4D0(moby, 0), dist1);
+    particle->col0 = (particle->col0 & 0xFFFFFF) | 0x80000000;
+    particle->col1 = (color & 0xFFFFFF) | 0x80000000;
+    particle->p0[3] = func_003C4088(D_L30_001DD57C, D_L30_001DD580, age_fraction);
+    particle->p1[3] = D_L30_001DD558;
 }
 /* localdecomp:end func_L30_0034E8A8 */

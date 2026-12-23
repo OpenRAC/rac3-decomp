@@ -10,13 +10,15 @@ typedef struct Obj_00559980 {
 /* localdecomp:start func_L39_005596B0 */
 typedef struct { u8 p0[0x14C]; u8 f14C; u8 p1; s16 f14E; } V_005596B0;
 typedef struct { u8 p0[0x68]; V_005596B0 *v; } M_005596B0;
-void func_L39_005596B0(M_005596B0 *m) {
-    V_005596B0 *v = m->v;
-    if (v->f14C == 1) {
-        v->f14E++;
-        if (v->f14E >= 0xFB) {
-            v->f14C = 0;
-            v->f14E = 0;
+/* While the squad's flag at pvars +0x14C is 1, counts frames at +0x14E and clears both after
+   251. */
+void func_L39_005596B0(M_005596B0 *controller) {
+    V_005596B0 *vars = controller->v;
+    if (vars->f14C == 1) {
+        vars->f14E++;
+        if (vars->f14E >= 0xFB) {
+            vars->f14C = 0;
+            vars->f14E = 0;
         }
     }
 }
@@ -26,14 +28,16 @@ void func_L39_005596B0(M_005596B0 *m) {
 typedef struct { s32 w0; u8 p0[0x74]; s32 w78; u8 p1[0xC4]; s32 w140; } V_558C78;
 typedef struct { u8 p0[0x68]; V_558C78 *v; } M_558C78;
 extern void func_L39_00559588(M_558C78 *);
-void func_L39_005596F0(M_558C78 *m) {
-    V_558C78 *v = m->v;
-    s32 s;
-    if (v->w78 != 0) {
-        s = v->w0;
-        if (s == 5 || v->w140 == 1) {
-            if (s != 0) {
-                func_L39_00559588(m);
+/* Reorders the squad when the formation-ready word is set and either it has five members or the
+   hero is in a tight spot (pvars +0x140 is 1). */
+void func_L39_005596F0(M_558C78 *controller) {
+    V_558C78 *squad = controller->v;
+    s32 count;
+    if (squad->w78 != 0) {
+        count = squad->w0;
+        if (count == 5 || squad->w140 == 1) {
+            if (count != 0) {
+                func_L39_00559588(controller);
             }
         }
     }

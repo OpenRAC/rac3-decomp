@@ -147,7 +147,11 @@ extern u32 D_L01_001DF64C, D_L01_001DF650;
 __asm__(".extern D_L01_001DF648, 4");
 __asm__(".extern D_L01_001DF64C, 4");
 __asm__(".extern D_L01_001DF650, 4");
-void func_L01_003E3938(u8 *m) {
+/* Update of a thrown moby that sticks where it lands. In flight it falls, spins and collides
+   (the hero excluded); hitting surface type 0, 1 or 11 (probably water) on the way down makes a
+   splash and removes it. Once stuck it follows the moby it hit and draws a beam, and it emits
+   sparkles throughout. */
+void func_L01_003E3938(u8 *moby) {
     extern s32 func_0038CAD0(void *);
     extern void func_003C3938(void *, s32, s32);
     extern void func_L01_004C8688(s32, void *, s32);
@@ -175,39 +179,39 @@ void func_L01_003E3938(u8 *m) {
     extern void func_003C3A10(void *, s32, s32, s32);
     extern void func_L01_00404A10_003E3938(void (*)(u8 *), void *);
     extern void func_L01_003E3F08(u8 *);
-    vu0_v4 temp, vector, a, b, c, normal;
-    Vars_003E3938 *v = *(Vars_003E3938 **)(m + 0x68);
-    u8 *hero, *p;
-    s32 state, i, j, life, angleStep, joint, next, size;
+    vu0_v4 point, vector, a, b, c, normal;
+    Vars_003E3938 *vars = *(Vars_003E3938 **)(moby + 0x68);
+    u8 *hero, *particle;
+    s32 material, i, j, life, spin, joint, next_joint, sparkle_life;
     f32 angle, speed;
-    if (m[0x20] == 0) {
-        if (func_0038CAD0(&v->timer)) {
+    if (moby[0x20] == 0) {
+        if (func_0038CAD0(&vars->timer)) {
             func_L01_003506B8();
             return;
         }
-        func_003C3938(m, 0, 0);
-        *(u128_t *)&temp = *(u128_t *)(m + 0x10);
-        func_L01_004C8688(v->x2C, v, 0);
-        func_L01_004C7D40(m + 0x10, v, 0.0044f);
+        func_003C3938(moby, 0, 0);
+        *(u128_t *)&point = *(u128_t *)(moby + 0x10);
+        func_L01_004C8688(vars->x2C, vars, 0);
+        func_L01_004C7D40(moby + 0x10, vars, 0.0044f);
         {
             vu0_q qa, qb;
-            __asm__("lqc2 %0, %1" : "=j"(qa) : "m"(*(vu0_v4 *)(m + 0x10)));
-            __asm__("lqc2 %0, %1" : "=j"(qb) : "m"(*(vu0_v4 *)(v)));
+            __asm__("lqc2 %0, %1" : "=j"(qa) : "m"(*(vu0_v4 *)(moby + 0x10)));
+            __asm__("lqc2 %0, %1" : "=j"(qb) : "m"(*(vu0_v4 *)(vars)));
             __asm__("vadd.xyz %0, %1, %2" : "=j"(qa) : "j"(qa), "j"(qb));
-            __asm__("sqc2 %1, %0" : "=m"(*(vu0_v4 *)(m + 0x10)) : "j"(qa));
+            __asm__("sqc2 %1, %0" : "=m"(*(vu0_v4 *)(moby + 0x10)) : "j"(qa));
         }
-        *(f32 *)(m + 0xF8) = func_0038DAB8(*(f32 *)(m + 0xF8), D_L01_001DF648 * 0.017453292f);
+        *(f32 *)(moby + 0xF8) = func_0038DAB8(*(f32 *)(moby + 0xF8), D_L01_001DF648 * 0.017453292f);
         *(s32 *)(D_001A4BE0.hero + 0x98) = 0;
 
-        if (func_L01_003FB640(m + 0x10, 0, m, 0.2f)) {
+        if (func_L01_003FB640(moby + 0x10, 0, moby, 0.2f)) {
             u8 *h = D_001A4BE0.hero;
             *(s32 *)(h + 0x98) = *(s32 *)(*(u8 **)(h + 0x24) + 0x10);
-            state = func_003D5630();
-            if (((u32)state < 2 || state == 11) && v->velocity.z < 0.0f) {
-                qzero(&v->velocity);
-                v->velocity.z = -0.030000001f;
-                vector.x = *(f32 *)(m + 0x10);
-                vector.y = *(f32 *)(m + 0x14);
+            material = func_003D5630();
+            if (((u32)material < 2 || material == 11) && vars->velocity.z < 0.0f) {
+                qzero(&vars->velocity);
+                vars->velocity.z = -0.030000001f;
+                vector.x = *(f32 *)(moby + 0x10);
+                vector.y = *(f32 *)(moby + 0x14);
                 vector.z = D_L01_001EAA00[0].position.z;
                 {
                     u8 *q = func_L01_003016B0(&vector, 3, 2.0f, 1.025f);
@@ -226,54 +230,54 @@ void func_L01_003E3938(u8 *m) {
                 return;
             }
             if (D_L01_001EAA00[0].hit != 0) {
-                v->owner = D_L01_001EAA00[0].hit;
-                *(u128_t *)&v->anchor = *(u128_t *)(v->owner + 0x10);
+                vars->owner = D_L01_001EAA00[0].hit;
+                *(u128_t *)&vars->anchor = *(u128_t *)(vars->owner + 0x10);
             }
             {
             f32 *pn = (f32 *)&normal;
             f32 *pb = (f32 *)&b;
-            *(u128_t *)(m + 0x10) = *(u128_t *)&D_L01_001EAA00[0].position;
+            *(u128_t *)(moby + 0x10) = *(u128_t *)&D_L01_001EAA00[0].position;
             func_0038CE20(pn, (f32 *)&D_L01_001EAA00[0].normal, 0.0009765625f);
             func_0038CF68(pn, pn, 1.0f);
-            func_0038CE90((f32 *)&c, (f32 *)(m + 0xC0), pn);
+            func_0038CE90((f32 *)&c, (f32 *)(moby + 0xC0), pn);
             func_0038CF68((f32 *)&c, (f32 *)&c, 1.0f);
             func_0038CE90(pb, pn, (f32 *)&c);
-            func_003C48A8(pb, m + 0xF0);
+            func_003C48A8(pb, moby + 0xF0);
             }
-            m[0x20] = 1;
+            moby[0x20] = 1;
         }
         hero = D_001A4BE0.hero;
         *(s32 *)(hero + 0x98) = *(s32 *)(*(u8 **)(hero + 0x24) + 0x10);
     }
     for (j = 0; j < 1; j++) {
-        angleStep = func_L01_00443A18(2.0f, 5.0f);
+        spin = func_L01_00443A18(2.0f, 5.0f);
         joint = func_00382498(1, 3);
-        next = joint + 1;
-        if (joint == 3) next = 1;
-        func_003C2F58(m, joint, &a);
-        func_003C2F58(m, next, &b);
-        func_0038CDF8(&temp, &a, &b, func_003824E0(0.0f, 1.0f));
-        *(u128_t *)&c = *(u128_t *)&temp;
+        next_joint = joint + 1;
+        if (joint == 3) next_joint = 1;
+        func_003C2F58(moby, joint, &a);
+        func_003C2F58(moby, next_joint, &b);
+        func_0038CDF8(&point, &a, &b, func_003824E0(0.0f, 1.0f));
+        *(u128_t *)&c = *(u128_t *)&point;
         c.z += 1.0f;
-        __asm__("lqc2 $vf1, %1\n\tlqc2 $vf2, %2\n\tvsub.xyz $vf1, $vf1, $vf2\n\tsqc2 $vf1, %0" : "=m"(*(vu0_v4 *)(&vector)) : "m"(*(vu0_v4 *)(&c)), "m"(*(vu0_v4 *)(&temp)) : "vf1", "vf2");
+        __asm__("lqc2 $vf1, %1\n\tlqc2 $vf2, %2\n\tvsub.xyz $vf1, $vf1, $vf2\n\tsqc2 $vf1, %0" : "=m"(*(vu0_v4 *)(&vector)) : "m"(*(vu0_v4 *)(&c)), "m"(*(vu0_v4 *)(&point)) : "vf1", "vf2");
         func_0038CF68((f32 *)&vector, (f32 *)&vector, func_003824E0(1.5f, 2.0f) * 0.020000001415610313f);
-        size = (func_00382498(10, 15) * 5 + 2) / 6;
-        func_L01_004713C8(&temp, &vector, size, D_L01_001DF64C, angleStep, 0x7F, 0x7F, 46200.0f, 4200.0f, -0.0012f, 1);
-        angleStep = -(angleStep * 2);
-        size = (func_00382498(10, 15) * 5 + 2) / 6;
-        p = func_L01_004713C8(&temp, &vector, size, D_L01_001DF650, angleStep, 0x30, 0x30, 184800.0f, 8400.0f, -0.0012f, 0);
-        if (p != 0) p[2] = D_L01_00221098[0].pD4[0];
+        sparkle_life = (func_00382498(10, 15) * 5 + 2) / 6;
+        func_L01_004713C8(&point, &vector, sparkle_life, D_L01_001DF64C, spin, 0x7F, 0x7F, 46200.0f, 4200.0f, -0.0012f, 1);
+        spin = -(spin * 2);
+        sparkle_life = (func_00382498(10, 15) * 5 + 2) / 6;
+        particle = func_L01_004713C8(&point, &vector, sparkle_life, D_L01_001DF650, spin, 0x30, 0x30, 184800.0f, 8400.0f, -0.0012f, 0);
+        if (particle != 0) particle[2] = D_L01_00221098[0].pD4[0];
     }
-    if (m[0x20] == 1) {
-        *(f32 *)(m + 0x2C) = *(f32 *)(*(u8 **)(m + 0x24) + 0x24) * 1.6f;
-        if (m[0x43] != 0) func_003C3A10(m, 0, 0, 8);
-        if (m[0x60] & 2) *(s32 *)(m + 0x48) = 0;
-        if (v->owner != 0) {
-            __asm__("lqc2 $vf1, %1\n\tlqc2 $vf2, %2\n\tvsub.xyz $vf1, $vf1, $vf2\n\tsqc2 $vf1, %0" : "=m"(*(vu0_v4 *)(&temp)) : "m"(*(vu0_v4 *)(v->owner + 0x10)), "m"(*(vu0_v4 *)(&v->anchor)) : "vf1", "vf2");
-            *(u128_t *)&v->anchor = *(u128_t *)(v->owner + 0x10);
-            __asm__("lqc2 $vf1, %1\n\tlqc2 $vf2, %2\n\tvadd.xyz $vf1, $vf1, $vf2\n\tsqc2 $vf1, %0" : "=m"(*(vu0_v4 *)(m + 0x10)) : "m"(*(vu0_v4 *)(m + 0x10)), "m"(*(vu0_v4 *)(&temp)) : "vf1", "vf2");
+    if (moby[0x20] == 1) {
+        *(f32 *)(moby + 0x2C) = *(f32 *)(*(u8 **)(moby + 0x24) + 0x24) * 1.6f;
+        if (moby[0x43] != 0) func_003C3A10(moby, 0, 0, 8);
+        if (moby[0x60] & 2) *(s32 *)(moby + 0x48) = 0;
+        if (vars->owner != 0) {
+            __asm__("lqc2 $vf1, %1\n\tlqc2 $vf2, %2\n\tvsub.xyz $vf1, $vf1, $vf2\n\tsqc2 $vf1, %0" : "=m"(*(vu0_v4 *)(&point)) : "m"(*(vu0_v4 *)(vars->owner + 0x10)), "m"(*(vu0_v4 *)(&vars->anchor)) : "vf1", "vf2");
+            *(u128_t *)&vars->anchor = *(u128_t *)(vars->owner + 0x10);
+            __asm__("lqc2 $vf1, %1\n\tlqc2 $vf2, %2\n\tvadd.xyz $vf1, $vf1, $vf2\n\tsqc2 $vf1, %0" : "=m"(*(vu0_v4 *)(moby + 0x10)) : "m"(*(vu0_v4 *)(moby + 0x10)), "m"(*(vu0_v4 *)(&point)) : "vf1", "vf2");
         }
-        func_L01_00404A10_003E3938(func_L01_003E3F08, m);
+        func_L01_00404A10_003E3938(func_L01_003E3F08, moby);
     }
 }
 /* localdecomp:end func_L01_003E3938 */
@@ -284,21 +288,22 @@ extern void func_L01_004C7D98(void *, void *);
 extern void func_0038CE20(void *, void *, f32);
 extern void func_L01_0040A8C0(void *, void *, s32, s32, s32, s32, s32, s32, f32, f32, f32);
 
-void func_L01_003E3F08(u8 *self) {
-    u8 *x = *(u8 **)(self + 0x68);
-    vu0_v4 off;
-    vu0_v4 from;
+/* Draw callback: draws a scrolling beam from the moby 1.9 units along the level's up. */
+void func_L01_003E3F08(u8 *moby) {
+    u8 *vars = *(u8 **)(moby + 0x68);
+    vu0_v4 beam_end;
+    vu0_v4 beam_start;
 
-    if (x != 0) {
-        *(f32 *)(x + 0x28) -= 0.021f;
-        if (*(f32 *)(x + 0x28) <= -8.0f) {
-            *(f32 *)(x + 0x28) += 8.0f;
+    if (vars != 0) {
+        *(f32 *)(vars + 0x28) -= 0.021f;
+        if (*(f32 *)(vars + 0x28) <= -8.0f) {
+            *(f32 *)(vars + 0x28) += 8.0f;
         }
-        func_L01_004C7D98(self + 0x10, &off);
-        func_0038CE20(&off, &off, 1.9f);
-        vec_add_ba(&off, self + 0x10, &off);
-        from = *(vu0_v4 *)(self + 0x10);
-        func_L01_0040A8C0(&from, &off, 0x1A, 1, 0x53FF7F40, 0x53FF7F40, 0xFF7F40, 0xFF7F40, 0.55f, 1.0f, *(f32 *)(x + 0x28));
+        func_L01_004C7D98(moby + 0x10, &beam_end);
+        func_0038CE20(&beam_end, &beam_end, 1.9f);
+        vec_add_ba(&beam_end, moby + 0x10, &beam_end);
+        beam_start = *(vu0_v4 *)(moby + 0x10);
+        func_L01_0040A8C0(&beam_start, &beam_end, 0x1A, 1, 0x53FF7F40, 0x53FF7F40, 0xFF7F40, 0xFF7F40, 0.55f, 1.0f, *(f32 *)(vars + 0x28));
     }
 }
 /* localdecomp:end func_L01_003E3F08 */
@@ -306,6 +311,7 @@ void func_L01_003E3F08(u8 *self) {
 /* localdecomp:start func_L01_003E4008 */
 extern void func_003C2880_003E4008();
  
+/* Removes a moby; the arguments are passed straight on to moby_remove. */
 void func_L01_003E4008(void) {
     func_003C2880_003E4008();
 }
@@ -314,8 +320,10 @@ void func_L01_003E4008(void) {
 /* localdecomp:start func_L01_003E4028 */
 extern Ent1120 D_L01_001E2BD0[];
 
-void func_L01_003E4028(u8 *obj, u128_t *out) {
-    *out = *(u128_t *)&D_L01_001E2BD0[*(s32 *)(obj + 148)];
+/* Copies the hero's position, from the camera record of the player whose index is at
+   camera+0x94, to out. */
+void func_L01_003E4028(u8 *camera, u128_t *out) {
+    *out = *(u128_t *)&D_L01_001E2BD0[*(s32 *)(camera + 148)];
 }
 /* localdecomp:end func_L01_003E4028 */
 
@@ -324,25 +332,28 @@ void func_L01_003E4028(u8 *obj, u128_t *out) {
 typedef vu0_v4 Vec_003E4050;
 extern u8 *D_L01_001E0124;
 extern Vec_003E4050 D_L01_001EAA30[];
-s32 func_L01_003E4050(q128 *position, f32 extra) {
+/* Looks for a camera collision shape holding the point (with the given margin). If there is one,
+   writes the contact on its bounding sphere to D_L01_001EAA30 - 1 and the point pushed out by
+   the margin to D_L01_001EAA30, and returns 1; else returns 0. */
+s32 func_L01_003E4050(q128 *position, f32 margin) {
     extern s32 func_L01_003F7350(q128 *, f32);
     extern f32 func_0038CEA8(f32 *);
     extern void func_0038CE20(void *, void *, f32);
     struct { q128 copy; Vec_003E4050 delta; } local;
-    u8 *hit;
-    u8 *entry;
+    u8 *collider;
+    u8 *shape;
     f32 radius, inverse;
     local.copy = *position;
-    hit = (u8 *)func_L01_003F7350(&local.copy, extra);
-    if (hit) {
-        entry = D_L01_001E0124 + (*(s32 *)(hit + 0x14) << 7);
-        vec_sub_ba(&local.delta, position, entry + 0x30);
-        radius = func_0038CEA8((f32 *)entry);
+    collider = (u8 *)func_L01_003F7350(&local.copy, margin);
+    if (collider) {
+        shape = D_L01_001E0124 + (*(s32 *)(collider + 0x14) << 7);
+        vec_sub_ba(&local.delta, position, shape + 0x30);
+        radius = func_0038CEA8((f32 *)shape);
         inverse = 1.0f / func_0038CEA8((f32 *)&local.delta);
-        func_0038CE20(D_L01_001EAA30, &local.delta, (radius + extra) * inverse);
+        func_0038CE20(D_L01_001EAA30, &local.delta, (radius + margin) * inverse);
         func_0038CE20(D_L01_001EAA30 - 1, &local.delta, radius * inverse);
-        vec_add_ba(D_L01_001EAA30, D_L01_001EAA30, entry + 0x30);
-        vec_add_ba(D_L01_001EAA30 - 1, D_L01_001EAA30 - 1, entry + 0x30);
+        vec_add_ba(D_L01_001EAA30, D_L01_001EAA30, shape + 0x30);
+        vec_add_ba(D_L01_001EAA30 - 1, D_L01_001EAA30 - 1, shape + 0x30);
         return 1;
     }
     return 0;
@@ -352,9 +363,10 @@ s32 func_L01_003E4050(q128 *position, f32 extra) {
 /* localdecomp:start func_L01_003E4168 */
 extern s32 func_L01_003F7350(q128 *, f32);
 
-s32 func_L01_003E4168(q128 *a0) {
-    q128 v = *a0;
-    return func_L01_003F7350(&v, 0.0f) != 0;
+/* Returns 1 if a camera collision shape holds the point, with no margin. */
+s32 func_L01_003E4168(q128 *point) {
+    q128 copy = *point;
+    return func_L01_003F7350(&copy, 0.0f) != 0;
 }
 /* localdecomp:end func_L01_003E4168 */
 
@@ -365,34 +377,38 @@ extern u128_t D_L01_001EAA20;
 extern void fe_func_0038CE20(void *, void *, f32);
 extern int fe_func_003D3CB0(void *, void *, int, int, int);
 
-s32 func_L01_003E4198(u8 *e, void *out_, s32 mode) {
-    u128_t *out = out_;
-    vu0_v4 t0;
-    vu0_v4 t1;
-    vu0_v4 t2;
-    vu0_v4 t3;
-    u8 *r = e + 0x150;
-    f32 f;
+/* Finds the ground under the hero. Writes his position when on the ground, or lowered by his
+   height above it; when that height is 30 or more, or mode is 0, casts a ray 30 units down
+   instead. Returns 1, or 0 when the ray hit (out is the hit point), or -1 when it missed (out is
+   his position). */
+s32 func_L01_003E4198(u8 *record, void *out_ptr, s32 mode) {
+    u128_t *out = out_ptr;
+    vu0_v4 position;
+    vu0_v4 ray_start;
+    vu0_v4 ray_end;
+    vu0_v4 offset;
+    u8 *hero_info = record + 0x150;
+    f32 height_above_ground;
 
-    if (*(s16 *)(r + 0x120) == 0) {
-        func_L01_003E4028(*(u8 **)(e + 0x50), out);
+    if (*(s16 *)(hero_info + 0x120) == 0) {
+        func_L01_003E4028(*(u8 **)(record + 0x50), out);
     } else {
-    func_L01_003E4028(*(u8 **)(e + 0x50), (u128_t *)&t0);
-    f = *(f32 *)(r + 0x114);
-    if (30.0f <= f || mode == 0) {
-        fe_func_0038CE20(&t3, e + 0x90, 0.2f);
-        vec_add_ab(&t1, &t0, &t3);
-        fe_func_0038CE20(&t3, e + 0x90, -30.0f);
-        vec_add_ab(&t2, &t0, &t3);
-        if (fe_func_003D3CB0(&t1, &t2, 0x12, *(s32 *)(r + 0xF0), 0)) {
+    func_L01_003E4028(*(u8 **)(record + 0x50), (u128_t *)&position);
+    height_above_ground = *(f32 *)(hero_info + 0x114);
+    if (30.0f <= height_above_ground || mode == 0) {
+        fe_func_0038CE20(&offset, record + 0x90, 0.2f);
+        vec_add_ab(&ray_start, &position, &offset);
+        fe_func_0038CE20(&offset, record + 0x90, -30.0f);
+        vec_add_ab(&ray_end, &position, &offset);
+        if (fe_func_003D3CB0(&ray_start, &ray_end, 0x12, *(s32 *)(hero_info + 0xF0), 0)) {
             *out = D_L01_001EAA20;
             return 0;
         }
-        *out = *(u128_t *)&t0;
+        *out = *(u128_t *)&position;
         return -1;
     }
-    fe_func_0038CE20(&t1, e + 0x90, -f);
-    vec_add_ab(out, &t0, &t1);
+    fe_func_0038CE20(&ray_start, record + 0x90, -height_above_ground);
+    vec_add_ab(out, &position, &ray_start);
     }
     return 1;
 }
@@ -401,25 +417,28 @@ s32 func_L01_003E4198(u8 *e, void *out_, s32 mode) {
 /* localdecomp:start func_L01_003E42E8 */
 #include "vu0.h"
 extern Entry_3E6C58 D_L01_001E2A40[];
-void func_L01_003E42E8(u8 *cam) {
+/* Resets the camera's follow data to the ground under the hero: splits that point into
+   horizontal and height parts, places the look points above it and clears the vertical mode,
+   blend and velocity values. */
+void func_L01_003E42E8(u8 *camera) {
     extern s32 func_L01_003E4198(u8 *, void *, s32);
     extern f32 func_0038CE68(void *, void *);
     extern void func_0038CE20(void *, void *, f32);
-    vu0_v4 at, projected, offset;
-    u8 *follow = *(u8 **)(cam + 0x70);
-    Entry_3E6C58 *entry = &D_L01_001E2A40[*(s32 *)(cam + 0x94)];
+    vu0_v4 ground, height_part, offset;
+    u8 *follow = *(u8 **)(camera + 0x70);
+    Entry_3E6C58 *record = &D_L01_001E2A40[*(s32 *)(camera + 0x94)];
     u8 *vertical = follow + 0x60;
-    u8 *springs = follow + 0x180;
+    u8 *look_data = follow + 0x180;
     vu0_v4 *up;
-    vu0_v4 *forward = (vu0_v4 *)((u8 *)entry + 0x80);
-    func_L01_003E4198((u8 *)entry, &at, 0);
-    up = (vu0_v4 *)((u8 *)entry + 0x90);
+    vu0_v4 *forward = (vu0_v4 *)((u8 *)record + 0x80);
+    func_L01_003E4198((u8 *)record, &ground, 0);
+    up = (vu0_v4 *)((u8 *)record + 0x90);
     {
-        f32 dot = func_0038CE68((f32 *)&at, (f32 *)up);
-        func_0038CE20(&projected, up, dot);
+        f32 dot = func_0038CE68((f32 *)&ground, (f32 *)up);
+        func_0038CE20(&height_part, up, dot);
     }
-    vec_sub_ba((vu0_v4 *)(follow + 0x60), &at, &projected);
-    *(vu0_q *)(follow + 0x70) = *(vu0_q *)&projected;
+    vec_sub_ba((vu0_v4 *)(follow + 0x60), &ground, &height_part);
+    *(vu0_q *)(follow + 0x70) = *(vu0_q *)&height_part;
     vec_add_ba((vu0_v4 *)(follow + 0x60), (vu0_v4 *)(follow + 0x60), (vu0_v4 *)(follow + 0x70));
     func_0038CE20(&offset, forward, *(f32 *)(vertical + 0xD0));
     vec_add_ba((vu0_v4 *)(follow + 0xA0), &offset, (vu0_v4 *)(follow + 0x60));
@@ -432,7 +451,7 @@ void func_L01_003E42E8(u8 *cam) {
     qzero(follow + 0xF0);
     qzero(follow + 0x100);
     *(vu0_q *)(follow + 0xC0) = *(vu0_q *)(follow + 0x60);
-    func_0038CE20(&offset, forward, *(f32 *)(springs + 0x30));
+    func_0038CE20(&offset, forward, *(f32 *)(look_data + 0x30));
     vec_add_ba((vu0_v4 *)(follow + 0xB0), &offset, (vu0_v4 *)(follow + 0x60));
 }
 /* localdecomp:end func_L01_003E42E8 */
@@ -479,35 +498,38 @@ extern f32 func_0038CE68(void *, void *);
 extern f32 func_0038CEA8(void *);
 extern f32 func_0038D0C8(f32);
 
-f32 func_L01_003E4428(u8 *self, f32 dist) {
-    vu0_v4 pos, off, d, e, c40, c50;
-    u8 *ent = (u8 *)&D_L01_001E2AA0[*(s32 *)(self + 0x94)];
-    f32 dot, len, r;
+/* Returns the signed angle, in radians, between the camera's view axis and the line to a point
+   look_height above the hero, measured in the camera's vertical plane; positive is toward the
+   camera's up. */
+f32 func_L01_003E4428(u8 *camera, f32 look_height) {
+    vu0_v4 pos, head, to_head, side_part, c40, c50;
+    u8 *track = (u8 *)&D_L01_001E2AA0[*(s32 *)(camera + 0x94)];
+    f32 dot, len, angle;
 
-    func_L01_003E4028(self, (u128_t *)&pos);
-    func_0038CE20(&off, ent + 0x20, dist);
+    func_L01_003E4028(camera, (u128_t *)&pos);
+    func_0038CE20(&head, track + 0x20, look_height);
     {
         vu0_q qp = vec_load_003E4428(&pos);
-        vu0_q qf = vec_load_003E4428(&off);
+        vu0_q qf = vec_load_003E4428(&head);
         vec_store_003E4428(&c50, qp);
-        vec_store_v_003E4428(&c40, vec_load_v_003E4428(self + 0x30));
+        vec_store_v_003E4428(&c40, vec_load_v_003E4428(camera + 0x30));
         qf = vec_add_lr_003E4428(qf, &c50);
-        vec_store_v_003E4428(&off, qf);
+        vec_store_v_003E4428(&head, qf);
     }
-    vec_sub_bs_003E4428(&d, &off, &c40);
-    dot = func_0038CE68(&d, self + 0x10);
-    func_0038CE20(&e, self + 0x10, dot);
-    vec_sub_n_003E4428(&d, &d, &e);
-    dot = func_0038CE68(&d, self);
-    len = func_0038CEA8(&d);
+    vec_sub_bs_003E4428(&to_head, &head, &c40);
+    dot = func_0038CE68(&to_head, camera + 0x10);
+    func_0038CE20(&side_part, camera + 0x10, dot);
+    vec_sub_n_003E4428(&to_head, &to_head, &side_part);
+    dot = func_0038CE68(&to_head, camera);
+    len = func_0038CEA8(&to_head);
     if (len == 0.0f) {
         return 0.0f;
     }
-    r = 1.5707964f - func_0038D0C8(dot / len);
-    if (func_0038CE68(&d, self + 0x20) < 0.0f) {
-        r = -r;
+    angle = 1.5707964f - func_0038D0C8(dot / len);
+    if (func_0038CE68(&to_head, camera + 0x20) < 0.0f) {
+        angle = -angle;
     }
-    return r;
+    return angle;
 }
 /* localdecomp:end func_L01_003E4428 */
 
@@ -519,66 +541,69 @@ typedef struct { u8 p0[0x30]; V_003E4580 pos; u8 p40[0x30]; u8 *follow; u8 p74[0
 
 extern Entry_3E6C58 D_L01_001E2A40[];
 extern s32 D_L01_001D673C;
-void func_L01_003E4580(O_003E4580 *o,V_003E4580 *movement) {
+/* Carries the camera and its follow points along with a move of the hero, such as a moving
+   platform's. While he stands on one, a rise of the ground is added to the move; in hero states
+   11 and 12 the horizontal part is replaced by his tracked horizontal movement. */
+void func_L01_003E4580(O_003E4580 *camera,V_003E4580 *move) {
     extern f32 func_0038CE68(void *, void *);
     extern void func_0038CE20(void *,void *,f32);
-    V_003E4580 delta,projection,adjusted,residual,old,duplicate;
-    u8 *d,*hero,*entry,*motion,*follow,*ground;
-    f32 dz, dot;
+    V_003E4580 delta,vertical_move,correction,horizontal_move,old_position,correction_copy;
+    u8 *vertical,*hero_info,*record,*track,*follow,*platform;
+    f32 platform_rise, dot;
     V_003E4580 *dv=&delta;
-    *dv=*movement;
-    entry=(u8 *)&D_L01_001E2A40[o->player];
-    follow=o->follow;
-    d=follow+0x60;
-    hero=entry+0x150;
-    motion=entry+0x60;
-    ground=*(u8 **)(hero+0xF8);
-    if(ground && !D_L01_001D673C) {
+    *dv=*move;
+    record=(u8 *)&D_L01_001E2A40[camera->player];
+    follow=camera->follow;
+    vertical=follow+0x60;
+    hero_info=record+0x150;
+    track=record+0x60;
+    platform=*(u8 **)(hero_info+0xF8);
+    if(platform && !D_L01_001D673C) {
         s16 busy;
-        do { busy=*(s16 *)(hero+0x124); } while(0);
+        do { busy=*(s16 *)(hero_info+0x124); } while(0);
         if(!busy) {
-            if(ground==*(u8 **)(d+0x118)) {
-                dz=*(f32 *)(ground+0x18)-*(f32 *)(d+0x11C);
-                if(0.0f<dz) {
-                    if(dv->f[2]<dz) dv->f[2]=dz;
+            if(platform==*(u8 **)(vertical+0x118)) {
+                platform_rise=*(f32 *)(platform+0x18)-*(f32 *)(vertical+0x11C);
+                if(0.0f<platform_rise) {
+                    if(dv->f[2]<platform_rise) dv->f[2]=platform_rise;
                 }
-            } else *(u8 **)(d+0x118)=ground;
-            *(f32 *)(d+0x11C)=*(f32 *)(*(u8 **)(hero+0xF8)+0x18);
-        } else *(s32 *)(d+0x118)=0;
-    } else *(s32 *)(d+0x118)=0;
+            } else *(u8 **)(vertical+0x118)=platform;
+            *(f32 *)(vertical+0x11C)=*(f32 *)(*(u8 **)(hero_info+0xF8)+0x18);
+        } else *(s32 *)(vertical+0x118)=0;
+    } else *(s32 *)(vertical+0x118)=0;
     {
         vu0_q a, b, c, t;
-        __asm__("lqc2 %0, %1" : "=j"(a) : "m"(o->pos));
+        __asm__("lqc2 %0, %1" : "=j"(a) : "m"(camera->pos));
         __asm__("lqc2 %0, %1" : "=j"(b) : "m"(*dv));
         __asm__("vadd.xyz %0, %1, %2" : "=j"(b) : "j"(b), "j"(a));
         __asm__("lqc2 %0, %1" : "=j"(c) : "m"(*dv));
-        __asm__("sqc2 %1, %0" : "=m"(o->pos) : "j"(b));
-        __asm__("lqc2 %0, %1" : "=j"(t) : "m"(*(V_003E4580 *)(d + 0x60)));
+        __asm__("sqc2 %1, %0" : "=m"(camera->pos) : "j"(b));
+        __asm__("lqc2 %0, %1" : "=j"(t) : "m"(*(V_003E4580 *)(vertical + 0x60)));
         __asm__("vadd.xyz %0, %1, %2" : "=j"(c) : "j"(c), "j"(t));
-        __asm__("sqc2 %1, %0" : "=m"(*(V_003E4580 *)(d + 0x60)) : "j"(c));
+        __asm__("sqc2 %1, %0" : "=m"(*(V_003E4580 *)(vertical + 0x60)) : "j"(c));
     }
-    __asm__("lqc2 $vf2,%0\n\tlqc2 $vf1,%1\n\tvadd.xyz $vf1,$vf1,$vf2\n\tsqc2 $vf1,%0" : "+m"(*(V_003E4580 *)(d)) : "m"(*dv) : "vf1","vf2");
-    __asm__("lqc2 $vf1,%0\n\tlqc2 $vf2,%1\n\tvadd.xyz $vf2,$vf2,$vf1\n\tsqc2 $vf2,%0" : "+m"(*(V_003E4580 *)(d+0xB0)) : "m"(*dv) : "vf1","vf2");
-    __asm__("lqc2 $vf2,%0\n\tlqc2 $vf1,%1\n\tvadd.xyz $vf1,$vf1,$vf2\n\tsqc2 $vf1,%0" : "+m"(*(V_003E4580 *)(d+0x30)) : "m"(*dv) : "vf1","vf2");
+    __asm__("lqc2 $vf2,%0\n\tlqc2 $vf1,%1\n\tvadd.xyz $vf1,$vf1,$vf2\n\tsqc2 $vf1,%0" : "+m"(*(V_003E4580 *)(vertical)) : "m"(*dv) : "vf1","vf2");
+    __asm__("lqc2 $vf1,%0\n\tlqc2 $vf2,%1\n\tvadd.xyz $vf2,$vf2,$vf1\n\tsqc2 $vf2,%0" : "+m"(*(V_003E4580 *)(vertical+0xB0)) : "m"(*dv) : "vf1","vf2");
+    __asm__("lqc2 $vf2,%0\n\tlqc2 $vf1,%1\n\tvadd.xyz $vf1,$vf1,$vf2\n\tsqc2 $vf1,%0" : "+m"(*(V_003E4580 *)(vertical+0x30)) : "m"(*dv) : "vf1","vf2");
     __asm__("lqc2 $vf1,%0\n\tlqc2 $vf2,%1\n\tvadd.xyz $vf2,$vf2,$vf1\n\tsqc2 $vf2,%0" : "+m"(*(V_003E4580 *)(follow)) : "m"(*dv) : "vf1","vf2");
-    dot=func_0038CE68(dv->f,(f32 *)(motion+0x30));
-    func_0038CE20(&projection,motion+0x30,dot);
-    __asm__("lqc2 $vf1,%0\n\tlqc2 $vf2,%1\n\tvadd.xyz $vf1,$vf1,$vf2\n\tsqc2 $vf1,%0" : "+m"(*(V_003E4580 *)(d+0x10)) : "m"(projection) : "vf1","vf2");
-    if(!*(s16 *)(hero+0x124) && (!*(u8 **)(hero+0xF8) || *(s16 *)(*(u8 **)(hero+0xF8)+0xAA)!=0x22D || *(s32 *)(entry+0x454)>=26))
-        *(f32 *)(o->follow+0x200)=dv->f[3];
-    if((u32)(*(s32 *)(hero+0x100)-11)<2) {
-        u8 *later=o->follow;
-        *(s16 *)(later+0x10)=0;
-        func_0038CE20(&adjusted,motion+0x80,*(f32 *)(motion+0xA4));
-        dot=func_0038CE68((f32 *)(motion+0x30),dv->f);
-        func_0038CE20(&residual,motion+0x30,dot);
-        __asm__("lqc2 $vf1,%0\n\tlqc2 $vf2,%2\n\tvsub.xyz $vf2,$vf2,$vf1\n\tlqc2 $vf1,%3\n\tsqc2 $vf1,%1\n\tsqc2 $vf2,%0" : "+m"(residual),"=m"(old) : "m"(*dv),"m"(o->pos) : "vf1","vf2");
-        __asm__("lqc2 $vf2,%1\n\tlqc2 $vf1,%0\n\tvsub.xyz $vf1,$vf1,$vf2\n\tsqc2 $vf1,%0" : "+m"(adjusted) : "m"(residual) : "vf1","vf2");
-        __asm__("lqc2 $vf1,%2\n\tlqc2 $vf2,%2\n\tsqc2 $vf1,%0\n\tlqc2 $vf1,%3\n\tvadd.xyz $vf2,$vf2,$vf1\n\tsqc2 $vf2,%1" : "=m"(duplicate),"=m"(o->pos) : "m"(adjusted),"m"(old) : "vf1","vf2");
-        __asm__("lqc2 $vf2,%1\n\tlqc2 $vf1,%0\n\tvadd.xyz $vf1,$vf2,$vf1\n\tsqc2 $vf1,%0" : "+m"(*(V_003E4580 *)(d+0x60)) : "m"(duplicate) : "vf1","vf2");
-        __asm__("lqc2 $vf2,%0\n\tlqc2 $vf1,%1\n\tvadd.xyz $vf1,$vf1,$vf2\n\tsqc2 $vf1,%0" : "+m"(*(V_003E4580 *)(d)) : "m"(adjusted) : "vf1","vf2");
-        __asm__("lqc2 $vf1,%0\n\tlqc2 $vf2,%1\n\tvadd.xyz $vf2,$vf2,$vf1\n\tsqc2 $vf2,%0" : "+m"(*(V_003E4580 *)(d+0xB0)) : "m"(adjusted) : "vf1","vf2");
-        __asm__("lqc2 $vf1,%1\n\tlqc2 $vf2,%0\n\tvadd.xyz $vf1,$vf1,$vf2\n\tsqc2 $vf1,%0" : "+m"(*(V_003E4580 *)(later)) : "m"(adjusted) : "vf1","vf2");
+    dot=func_0038CE68(dv->f,(f32 *)(track+0x30));
+    func_0038CE20(&vertical_move,track+0x30,dot);
+    __asm__("lqc2 $vf1,%0\n\tlqc2 $vf2,%1\n\tvadd.xyz $vf1,$vf1,$vf2\n\tsqc2 $vf1,%0" : "+m"(*(V_003E4580 *)(vertical+0x10)) : "m"(vertical_move) : "vf1","vf2");
+    if(!*(s16 *)(hero_info+0x124) && (!*(u8 **)(hero_info+0xF8) || *(s16 *)(*(u8 **)(hero_info+0xF8)+0xAA)!=0x22D || *(s32 *)(record+0x454)>=26))
+        *(f32 *)(camera->follow+0x200)=dv->f[3];
+    if((u32)(*(s32 *)(hero_info+0x100)-11)<2) {
+        u8 *follow_data=camera->follow;
+        *(s16 *)(follow_data+0x10)=0;
+        func_0038CE20(&correction,track+0x80,*(f32 *)(track+0xA4));
+        dot=func_0038CE68((f32 *)(track+0x30),dv->f);
+        func_0038CE20(&horizontal_move,track+0x30,dot);
+        __asm__("lqc2 $vf1,%0\n\tlqc2 $vf2,%2\n\tvsub.xyz $vf2,$vf2,$vf1\n\tlqc2 $vf1,%3\n\tsqc2 $vf1,%1\n\tsqc2 $vf2,%0" : "+m"(horizontal_move),"=m"(old_position) : "m"(*dv),"m"(camera->pos) : "vf1","vf2");
+        __asm__("lqc2 $vf2,%1\n\tlqc2 $vf1,%0\n\tvsub.xyz $vf1,$vf1,$vf2\n\tsqc2 $vf1,%0" : "+m"(correction) : "m"(horizontal_move) : "vf1","vf2");
+        __asm__("lqc2 $vf1,%2\n\tlqc2 $vf2,%2\n\tsqc2 $vf1,%0\n\tlqc2 $vf1,%3\n\tvadd.xyz $vf2,$vf2,$vf1\n\tsqc2 $vf2,%1" : "=m"(correction_copy),"=m"(camera->pos) : "m"(correction),"m"(old_position) : "vf1","vf2");
+        __asm__("lqc2 $vf2,%1\n\tlqc2 $vf1,%0\n\tvadd.xyz $vf1,$vf2,$vf1\n\tsqc2 $vf1,%0" : "+m"(*(V_003E4580 *)(vertical+0x60)) : "m"(correction_copy) : "vf1","vf2");
+        __asm__("lqc2 $vf2,%0\n\tlqc2 $vf1,%1\n\tvadd.xyz $vf1,$vf1,$vf2\n\tsqc2 $vf1,%0" : "+m"(*(V_003E4580 *)(vertical)) : "m"(correction) : "vf1","vf2");
+        __asm__("lqc2 $vf1,%0\n\tlqc2 $vf2,%1\n\tvadd.xyz $vf2,$vf2,$vf1\n\tsqc2 $vf2,%0" : "+m"(*(V_003E4580 *)(vertical+0xB0)) : "m"(correction) : "vf1","vf2");
+        __asm__("lqc2 $vf1,%1\n\tlqc2 $vf2,%0\n\tvadd.xyz $vf1,$vf1,$vf2\n\tsqc2 $vf1,%0" : "+m"(*(V_003E4580 *)(follow_data)) : "m"(correction) : "vf1","vf2");
     }
 }
 /* localdecomp:end func_L01_003E4580 */
@@ -589,18 +614,20 @@ extern void func_0038CE20(void *, void *, f32);
 extern f32 func_0038CE68(void *, void *);
 extern s32 func_L01_003E4198(u8 *, void *, s32);
 
-void func_L01_003E4828(Entry_3E6C58 *entry, q128 *target, f32 height, s32 from_ground) {
-    u8 *e = (u8 *)entry;
-    u8 *p = e + 0x60;
-    vu0_q v[2];
-    func_0038CE20(&v[0], e + 0x80, height);
+/* Computes the target of a timed camera rise: the height part, along the hero's up, of the point
+   height units above the ground under him (or above the hero himself when from_ground is 0). */
+void func_L01_003E4828(Entry_3E6C58 *record, q128 *target, f32 height, s32 from_ground) {
+    u8 *bytes = (u8 *)record;
+    u8 *track = bytes + 0x60;
+    vu0_q points[2];
+    func_0038CE20(&points[0], bytes + 0x80, height);
     if (from_ground != 0) {
-        func_L01_003E4198(e, &v[1], 1);
+        func_L01_003E4198(bytes, &points[1], 1);
     } else {
-        func_L01_003E4028(*(u8 **)(e + 0x50), &v[1]);
+        func_L01_003E4028(*(u8 **)(bytes + 0x50), &points[1]);
     }
-    vec_add_ab(&v[0], &v[0], &v[1]);
-    func_0038CE20(target, p + 0x30, func_0038CE68(p + 0x30, &v[0]));
+    vec_add_ab(&points[0], &points[0], &points[1]);
+    func_0038CE20(target, track + 0x30, func_0038CE68(track + 0x30, &points[0]));
 }
 /* localdecomp:end func_L01_003E4828 */
 
@@ -674,171 +701,171 @@ extern s32 func_0038CB00(u8 *);
    8 crouch flip (12), 9/10 jump attack (20); 3, 5, 6 and 7 are timed rises. */
 void func_L01_003E48D8(Cam_3E48D8 *cam) {
     Follow_3E48D8 *follow = cam->follow;
-    Vertical_3E48D8 *v = &follow->v;
-    Entry_3E6C58 *entry = &D_L01_001E2A40[cam->player];
-    Hero_3E48D8 *hero = (Hero_3E48D8 *)((u8 *)entry + 0x150);
+    Vertical_3E48D8 *vertical = &follow->v;
+    Entry_3E6C58 *record = &D_L01_001E2A40[cam->player];
+    Hero_3E48D8 *hero = (Hero_3E48D8 *)((u8 *)record + 0x150);
 
     if (D_L01_001DF67C != 0) { /* skip one frame */
         D_L01_001DF67C = 0;
         return;
     }
-    if (v->mode == 0) {
+    if (vertical->mode == 0) {
         if (hero->type == 2 || hero->type == 30) {
-            v->old_mode = v->mode;
-            v->mode = 1;
-            v->blend_frames = 10;
-            v->blend_rate = 1.0f / v->blend_frames;
+            vertical->old_mode = vertical->mode;
+            vertical->mode = 1;
+            vertical->blend_frames = 10;
+            vertical->blend_rate = 1.0f / vertical->blend_frames;
         } else if (hero->state == 15) {
-            v->old_mode = v->mode;
-            v->rise_tick = 0;
-            v->mode = 3;
-            v->rise_frames = 71;
-            v->rise_rate = 1.0f / v->rise_frames;
-            v->blend_frames = 30;
-            v->blend_rate = 1.0f / v->blend_frames;
-            v->rise_height = 3.0f;
-            func_L01_003E4828(entry, &follow->v.rise_target, 3.0f, 1);
+            vertical->old_mode = vertical->mode;
+            vertical->rise_tick = 0;
+            vertical->mode = 3;
+            vertical->rise_frames = 71;
+            vertical->rise_rate = 1.0f / vertical->rise_frames;
+            vertical->blend_frames = 30;
+            vertical->blend_rate = 1.0f / vertical->blend_frames;
+            vertical->rise_height = 3.0f;
+            func_L01_003E4828(record, &follow->v.rise_target, 3.0f, 1);
             follow->v.height_start = follow->v.height;
         } else if (hero->state == 12) {
-            v->old_mode = v->mode;
-            v->mode = 8;
-            v->blend_frames = 30;
-            v->blend_rate = 1.0f / v->blend_frames;
+            vertical->old_mode = vertical->mode;
+            vertical->mode = 8;
+            vertical->blend_frames = 30;
+            vertical->blend_rate = 1.0f / vertical->blend_frames;
         } else if (hero->state == 11) {
             /* not while strafing with the right stick's y above 0.3 */
             if (hero->strafing == 0 || hero->pad->right_y <= 0.3f) {
-                v->old_mode = v->mode;
-                v->rise_tick = 0;
-                v->mode = 6;
-                v->rise_frames = 29;
-                v->rise_rate = 1.0f / v->rise_frames;
-                v->blend_frames = 30;
-                v->blend_rate = 1.0f / v->blend_frames;
-                v->rise_height = 1.0f;
-                func_L01_003E4828(entry, &follow->v.rise_target, 1.0f, 0);
+                vertical->old_mode = vertical->mode;
+                vertical->rise_tick = 0;
+                vertical->mode = 6;
+                vertical->rise_frames = 29;
+                vertical->rise_rate = 1.0f / vertical->rise_frames;
+                vertical->blend_frames = 30;
+                vertical->blend_rate = 1.0f / vertical->blend_frames;
+                vertical->rise_height = 1.0f;
+                func_L01_003E4828(record, &follow->v.rise_target, 1.0f, 0);
                 follow->v.height_start = follow->v.height;
             }
         } else if (hero->state == 13 || hero->state == 14) {
-            v->old_mode = v->mode;
-            v->rise_tick = 0;
-            v->mode = 5;
-            v->rise_frames = 37;
-            v->rise_rate = 1.0f / v->rise_frames;
-            v->blend_frames = 30;
-            v->blend_rate = 1.0f / v->blend_frames;
-            v->rise_height = 3.5f;
-            func_L01_003E4828(entry, &follow->v.rise_target, 3.5f, 1);
+            vertical->old_mode = vertical->mode;
+            vertical->rise_tick = 0;
+            vertical->mode = 5;
+            vertical->rise_frames = 37;
+            vertical->rise_rate = 1.0f / vertical->rise_frames;
+            vertical->blend_frames = 30;
+            vertical->blend_rate = 1.0f / vertical->blend_frames;
+            vertical->rise_height = 3.5f;
+            func_L01_003E4828(record, &follow->v.rise_target, 3.5f, 1);
             follow->v.height_start = follow->v.height;
         } else if (hero->type == 4) {
-            v->old_mode = v->mode;
-            v->mode = 2;
-            v->blend_frames = 30;
-            v->blend_rate = 1.0f / v->blend_frames;
+            vertical->old_mode = vertical->mode;
+            vertical->mode = 2;
+            vertical->blend_frames = 30;
+            vertical->blend_rate = 1.0f / vertical->blend_frames;
         }
         return;
     }
-    if (v->mode == 2 && (hero->state == 134 || hero->state == 95)) {
-        v->old_mode = v->mode;
-        v->mode = 1;
-        v->blend_frames = 10;
-        v->blend_rate = 1.0f / v->blend_frames;
+    if (vertical->mode == 2 && (hero->state == 134 || hero->state == 95)) {
+        vertical->old_mode = vertical->mode;
+        vertical->mode = 1;
+        vertical->blend_frames = 10;
+        vertical->blend_rate = 1.0f / vertical->blend_frames;
         return;
     }
-    if (v->mode != 9 && v->mode != 1 && hero->state == 20) {
-        v->old_mode = v->mode;
-        v->mode = 9;
-        v->blend_frames = 0;
-        v->rise_tick = 0;
-        v->rise_frames = 25;
-        v->rise_rate = 1.0f / v->rise_frames;
-        v->blend_rate = 1.0f;
-        v->rise_height = 1.5f;
-        func_L01_003E4828(entry, &v->rise_target, 1.5f, 1);
-        v->height_start = v->height;
+    if (vertical->mode != 9 && vertical->mode != 1 && hero->state == 20) {
+        vertical->old_mode = vertical->mode;
+        vertical->mode = 9;
+        vertical->blend_frames = 0;
+        vertical->rise_tick = 0;
+        vertical->rise_frames = 25;
+        vertical->rise_rate = 1.0f / vertical->rise_frames;
+        vertical->blend_rate = 1.0f;
+        vertical->rise_height = 1.5f;
+        func_L01_003E4828(record, &vertical->rise_target, 1.5f, 1);
+        vertical->height_start = vertical->height;
         return;
     }
-    if ((v->mode == 1 || v->mode == 2) && hero->type != 4 && hero->type != 2 && hero->type != 30 &&
+    if ((vertical->mode == 1 || vertical->mode == 2) && hero->type != 4 && hero->type != 2 && hero->type != 30 &&
         hero->state != 134) {
-        v->mode = 0;
-        v->blend_frames = 0;
-        v->blend_rate = 1.0f;
+        vertical->mode = 0;
+        vertical->blend_frames = 0;
+        vertical->blend_rate = 1.0f;
         return;
     }
-    if (v->mode == 7) { /* a flip's way back down */
+    if (vertical->mode == 7) { /* a flip's way back down */
         if (hero->past_apex == 0) {
             goto flip;
         }
         if (hero->type == 2) {
-            v->old_mode = v->mode;
-            v->mode = 1;
-            v->blend_frames = 17;
-            v->blend_rate = 1.0f / v->blend_frames;
+            vertical->old_mode = vertical->mode;
+            vertical->mode = 1;
+            vertical->blend_frames = 17;
+            vertical->blend_rate = 1.0f / vertical->blend_frames;
             return;
         }
     }
-    if (v->mode == 4 && hero->type != 4) {
+    if (vertical->mode == 4 && hero->type != 4) {
         if (hero->type == 2) {
-            v->old_mode = 4;
-            v->mode = 1;
-            v->blend_frames = 17;
-            v->blend_rate = 1.0f / v->blend_frames;
+            vertical->old_mode = 4;
+            vertical->mode = 1;
+            vertical->blend_frames = 17;
+            vertical->blend_rate = 1.0f / vertical->blend_frames;
         } else {
-            v->old_mode = 4;
-            v->mode = 0;
-            v->blend_frames = 17;
-            v->blend_rate = 1.0f / v->blend_frames;
+            vertical->old_mode = 4;
+            vertical->mode = 0;
+            vertical->blend_frames = 17;
+            vertical->blend_rate = 1.0f / vertical->blend_frames;
         }
         return;
     }
-    if (v->mode == 3 && hero->state == 11) {
+    if (vertical->mode == 3 && hero->state == 11) {
     flip:
-        v->old_mode = v->mode;
-        v->rise_tick = 0;
-        v->mode = 6;
-        v->rise_frames = 29;
-        v->rise_rate = 1.0f / v->rise_frames;
-        v->blend_frames = 30;
-        v->blend_rate = 1.0f / v->blend_frames;
-        v->rise_height = 1.0f;
-        func_L01_003E4828(entry, &v->rise_target, 1.0f, 1);
-        v->height_start = v->height;
+        vertical->old_mode = vertical->mode;
+        vertical->rise_tick = 0;
+        vertical->mode = 6;
+        vertical->rise_frames = 29;
+        vertical->rise_rate = 1.0f / vertical->rise_frames;
+        vertical->blend_frames = 30;
+        vertical->blend_rate = 1.0f / vertical->blend_frames;
+        vertical->rise_height = 1.0f;
+        func_L01_003E4828(record, &vertical->rise_target, 1.0f, 1);
+        vertical->height_start = vertical->height;
         return;
     }
-    if (v->mode == 5 && hero->state == 12) {
-        v->old_mode = v->mode;
-        v->mode = 8;
-        v->blend_frames = 30;
-        v->blend_rate = 1.0f / v->blend_frames;
+    if (vertical->mode == 5 && hero->state == 12) {
+        vertical->old_mode = vertical->mode;
+        vertical->mode = 8;
+        vertical->blend_frames = 30;
+        vertical->blend_rate = 1.0f / vertical->blend_frames;
         return;
     }
-    if (v->mode == 8 && hero->state != 12) {
-        v->old_mode = v->mode;
-        v->mode = 0;
-        v->blend_frames = 17;
-        v->blend_rate = 1.0f / v->blend_frames;
+    if (vertical->mode == 8 && hero->state != 12) {
+        vertical->old_mode = vertical->mode;
+        vertical->mode = 0;
+        vertical->blend_frames = 17;
+        vertical->blend_rate = 1.0f / vertical->blend_frames;
         return;
     }
-    if (v->mode == 6 && hero->state != 11) {
-        v->old_mode = v->mode;
-        v->mode = 0;
-        v->blend_frames = 17;
-        v->blend_rate = 1.0f / v->blend_frames;
+    if (vertical->mode == 6 && hero->state != 11) {
+        vertical->old_mode = vertical->mode;
+        vertical->mode = 0;
+        vertical->blend_frames = 17;
+        vertical->blend_rate = 1.0f / vertical->blend_frames;
         return;
     }
-    if ((v->mode == 3 || v->mode == 5) && hero->type != 4) {
-        v->old_mode = v->mode;
-        v->mode = 0;
-        v->blend_frames = 17;
-        v->blend_rate = 1.0f / v->blend_frames;
+    if ((vertical->mode == 3 || vertical->mode == 5) && hero->type != 4) {
+        vertical->old_mode = vertical->mode;
+        vertical->mode = 0;
+        vertical->blend_frames = 17;
+        vertical->blend_rate = 1.0f / vertical->blend_frames;
         return;
     }
     /* a jump attack ends falling or after 46 frames off the ground */
-    if ((v->mode == 9 && (hero->type == 2 || hero->air_frames >= 46)) ||
-        (v->mode == 10 && (hero->type == 2 || hero->air_frames >= 46))) {
-        v->old_mode = v->mode;
-        v->mode = 1;
-        v->blend_frames = 17;
-        v->blend_rate = 1.0f / v->blend_frames;
+    if ((vertical->mode == 9 && (hero->type == 2 || hero->air_frames >= 46)) ||
+        (vertical->mode == 10 && (hero->type == 2 || hero->air_frames >= 46))) {
+        vertical->old_mode = vertical->mode;
+        vertical->mode = 1;
+        vertical->blend_frames = 17;
+        vertical->blend_rate = 1.0f / vertical->blend_frames;
         {
             Follow_3E48D8 *f = cam->follow;
             f->view_ease_frames = 75;
@@ -847,18 +874,18 @@ void func_L01_003E48D8(Cam_3E48D8 *cam) {
         cam->view_from = cam->position;
         return;
     }
-    if (v->mode == 9 && hero->state != 20) {
-        v->old_mode = v->mode;
-        v->mode = 10;
-        v->blend_frames = 30;
-        v->blend_rate = 1.0f / v->blend_frames;
+    if (vertical->mode == 9 && hero->state != 20) {
+        vertical->old_mode = vertical->mode;
+        vertical->mode = 10;
+        vertical->blend_frames = 30;
+        vertical->blend_rate = 1.0f / vertical->blend_frames;
         return;
     }
-    if (v->mode == 10 && func_0038CB00((u8 *)&v->rise_frames)) {
-        v->old_mode = v->mode;
-        v->mode = 0;
-        v->blend_frames = 17;
-        v->blend_rate = 1.0f / v->blend_frames;
+    if (vertical->mode == 10 && func_0038CB00((u8 *)&vertical->rise_frames)) {
+        vertical->old_mode = vertical->mode;
+        vertical->mode = 0;
+        vertical->blend_frames = 17;
+        vertical->blend_rate = 1.0f / vertical->blend_frames;
     }
 }
 /* localdecomp:end func_L01_003E48D8 */
@@ -876,7 +903,7 @@ extern s32 D_L01_001D673C;
 extern Entry_3E6C58 D_L01_001E2A40[];
 /* camera vertical follow step: per-frame update of the follow point's vertical motion
    (cam->follow + 0x60, mode byte +0xE4) from the hero's state; writes the follow point to *out */
-void func_L01_003E4F20(u8 *cam, u128_t *out) {
+void func_L01_003E4F20(u8 *camera, u128_t *follow_point) {
     extern s32 func_L01_003E4198(u8 *, void *, s32);
     extern void func_L01_003E4028(u8 *, u128_t *);
     extern f32 func_L01_003E4428(u8 *, f32);
@@ -885,184 +912,184 @@ void func_L01_003E4F20(u8 *cam, u128_t *out) {
     extern f32 func_0038CEA8(void *);
     extern void func_0038CDF8(void *, void *, void *, f32);
     extern s32 func_L01_003FB640(void *, s32, void *, f32);
-    vu0_v4 target, scratch;
-    u8 *entry = (u8 *)&D_L01_001E2A40[*(s32 *)(cam + 0x94)];
-    u8 *v = *(u8 **)(cam + 0x70) + 0x60;
-    u8 *hero = entry + 0x150;
-    u8 *motion = entry + 0x60;
-    u8 *axis;
+    vu0_v4 hero_position, scratch;
+    u8 *record = (u8 *)&D_L01_001E2A40[*(s32 *)(camera + 0x94)];
+    u8 *vertical = *(u8 **)(camera + 0x70) + 0x60;
+    u8 *hero_info = record + 0x150;
+    u8 *track = record + 0x60;
+    u8 *up;
     s32 mode, flag, lim, n;
     f32 dot, a, b, ang;
 
-    if (func_0038CE68(entry + 0x80, entry + 0x90) < 0.99900001f || D_L01_001D673C != 0) {
-        v[0x10E] = 1;
+    if (func_0038CE68(record + 0x80, record + 0x90) < 0.99900001f || D_L01_001D673C != 0) {
+        vertical[0x10E] = 1;
         if (D_L01_001D673C != 0) {
-            v[0x10F] = (D_L01_001DF660 * 5 + 2) / 6;
+            vertical[0x10F] = (D_L01_001DF660 * 5 + 2) / 6;
         } else {
-            n = v[0x10F];
-            if ((s8)v[0x10F] <= 0) {
-                v[0x10F] = (D_L01_001DF658 * 5 + 2) / 6;
+            n = vertical[0x10F];
+            if ((s8)vertical[0x10F] <= 0) {
+                vertical[0x10F] = (D_L01_001DF658 * 5 + 2) / 6;
             } else {
                 n += 2;
-                v[0x10F] = n;
+                vertical[0x10F] = n;
                 lim = (D_L01_001DF658 * 5 + 2) / 6;
-                if (lim < (s8)n) v[0x10F] = lim;
+                if (lim < (s8)n) vertical[0x10F] = lim;
             }
         }
     }
-    if (*(s16 *)(hero + 0x124) != 0 || D_L01_001D673C != 0 ||
-        (v[0x10E] != 0 && *(s16 *)(hero + 0x122) != 0)) {
-        dot = func_0038CE68(v, motion + 0x30);
-        func_0038CE20(v + 0x10, motion + 0x30, dot);
-        *(u128_t *)(v + 0x20) = *(u128_t *)(v + 0x10);
-        *out = *(u128_t *)(v + 0x10);
-        mode = v[0xE4];
+    if (*(s16 *)(hero_info + 0x124) != 0 || D_L01_001D673C != 0 ||
+        (vertical[0x10E] != 0 && *(s16 *)(hero_info + 0x122) != 0)) {
+        dot = func_0038CE68(vertical, track + 0x30);
+        func_0038CE20(vertical + 0x10, track + 0x30, dot);
+        *(u128_t *)(vertical + 0x20) = *(u128_t *)(vertical + 0x10);
+        *follow_point = *(u128_t *)(vertical + 0x10);
+        mode = vertical[0xE4];
         if ((u32)(mode - 5) < 3 || mode == 3)
-            func_L01_003E4828((Entry_3E6C58 *)entry, (void *)(v + 0x30), 1.5f, 1);
+            func_L01_003E4828((Entry_3E6C58 *)record, (void *)(vertical + 0x30), 1.5f, 1);
     }
-    axis = motion + 0x30;
-    func_L01_003E4028(cam, (u128_t *)&target);
+    up = track + 0x30;
+    func_L01_003E4028(camera, (u128_t *)&hero_position);
 
-    if (*(s32 *)(hero + 0x100) == 0x79) {
-        dot = func_0038CE68(v, axis);
-        func_0038CE20(out, axis, dot);
+    if (*(s32 *)(hero_info + 0x100) == 0x79) {
+        dot = func_0038CE68(vertical, up);
+        func_0038CE20(follow_point, up, dot);
         {
             vu0_q qa, qb;
-            __asm__("lqc2 %0, %1" : "=j"(qb) : "m"(*(vu0_v4 *)(out)));
-            __asm__("lqc2 %0, %1" : "=j"(qa) : "m"(*(vu0_v4 *)(v)));
-            vsubst_3E4F20(v, qa, qb);
+            __asm__("lqc2 %0, %1" : "=j"(qb) : "m"(*(vu0_v4 *)(follow_point)));
+            __asm__("lqc2 %0, %1" : "=j"(qa) : "m"(*(vu0_v4 *)(vertical)));
+            vsubst_3E4F20(vertical, qa, qb);
         }
-        dot = func_0038CE68(axis, v + 0x60);
-        func_0038CE20(out, axis, dot);
-        *(u128_t *)(v + 0x10) = *out;
-        if (v[0xE4] != 0xB) {
+        dot = func_0038CE68(up, vertical + 0x60);
+        func_0038CE20(follow_point, up, dot);
+        *(u128_t *)(vertical + 0x10) = *follow_point;
+        if (vertical[0xE4] != 0xB) {
             u8 *follow;
-            v[0xE4] = 0xB;
-            *(u128_t *)(cam + 0x40) = *(u128_t *)cam;
-            follow = *(u8 **)(cam + 0x70);
+            vertical[0xE4] = 0xB;
+            *(u128_t *)(camera + 0x40) = *(u128_t *)camera;
+            follow = *(u8 **)(camera + 0x70);
             *(s16 *)(follow + 0x20) = 0x4B;
             *(f32 *)(follow + 0x44) = 0.013333334f;
         }
         return;
     }
-    switch (v[0xE4]) {
+    switch (vertical[0xE4]) {
     case 2:
-        if (*(s32 *)(hero + 0x100) == 17 ||
-            (hero[0x12A] != 0 && 0.2f < *(f32 *)(hero + 0x114) &&
-             ((ang = func_L01_003E4428(cam, *(f32 *)(v + 0xD0))) < -0.01f || 1.57079637f < ang))) {
-            v[0xE4] = 1;
-            *(s16 *)(v + 0xE6) = 10;
-            *(f32 *)(v + 0xE8) = 0.1f;
+        if (*(s32 *)(hero_info + 0x100) == 17 ||
+            (hero_info[0x12A] != 0 && 0.2f < *(f32 *)(hero_info + 0x114) &&
+             ((ang = func_L01_003E4428(camera, *(f32 *)(vertical + 0xD0))) < -0.01f || 1.57079637f < ang))) {
+            vertical[0xE4] = 1;
+            *(s16 *)(vertical + 0xE6) = 10;
+            *(f32 *)(vertical + 0xE8) = 0.1f;
         }
         flag = 0;
-        if (*(s16 *)(hero + 0x120) != 0 && (hero[0x12A] == 0 || *(s16 *)(hero + 0x128) >= 16)) {
+        if (*(s16 *)(hero_info + 0x120) != 0 && (hero_info[0x12A] == 0 || *(s16 *)(hero_info + 0x128) >= 16)) {
             flag = 1;
         } else {
-            if (func_L01_003E4198(entry, &scratch, 1) != 1) {
+            if (func_L01_003E4198(record, &scratch, 1) != 1) {
                 flag = 1;
             } else {
-                a = func_0038CE68(&scratch, axis);
-                b = func_0038CEA8(v + 0x10);
+                a = func_0038CE68(&scratch, up);
+                b = func_0038CEA8(vertical + 0x10);
                 if (a < b) flag = 1;
             }
         }
         if (flag) {
-            *out = *(u128_t *)(v + 0x10);
-            dot = func_0038CE68(&target, axis);
-            func_0038CE20(&scratch, axis, dot);
+            *follow_point = *(u128_t *)(vertical + 0x10);
+            dot = func_0038CE68(&hero_position, up);
+            func_0038CE20(&scratch, up, dot);
             {
                 vu0_q qa, qb;
-                __asm__("lqc2 %0, %1" : "=j"(qa) : "m"(*(vu0_v4 *)(&target)));
+                __asm__("lqc2 %0, %1" : "=j"(qa) : "m"(*(vu0_v4 *)(&hero_position)));
                 __asm__("lqc2 %0, %1" : "=j"(qb) : "m"(*(vu0_v4 *)(&scratch)));
-                vsubst_3E4F20(v, qa, qb);
+                vsubst_3E4F20(vertical, qa, qb);
             }
         } else {
-            func_L01_003E4198(entry, &scratch, 1);
-            dot = func_0038CE68(&scratch, axis);
-            func_0038CE20(out, axis, dot);
+            func_L01_003E4198(record, &scratch, 1);
+            dot = func_0038CE68(&scratch, up);
+            func_0038CE20(follow_point, up, dot);
             {
                 vu0_q qa, qb;
-                __asm__("lqc2 %0, %1" : "=j"(qb) : "m"(*(vu0_v4 *)(out)));
+                __asm__("lqc2 %0, %1" : "=j"(qb) : "m"(*(vu0_v4 *)(follow_point)));
                 __asm__("lqc2 %0, %1" : "=j"(qa) : "m"(*(vu0_v4 *)(&scratch)));
-                vsubst_3E4F20(v, qa, qb);
+                vsubst_3E4F20(vertical, qa, qb);
             }
         }
         break;
     case 3: case 5: case 6: case 7:
-        func_0038CDF8(v + 0x10, v + 0x30, v + 0x20, (f32)*(s16 *)(v + 0xF4) * *(f32 *)(v + 0xEC));
-        if (v[0xF7] == 0) {
-            if (func_L01_003FB640(cam + 0x30, 18, 0, 0.2f)) {
-                v[0xF7] = 1;
-                *(u128_t *)(v + 0x30) = *(u128_t *)(v + 0x10);
+        func_0038CDF8(vertical + 0x10, vertical + 0x30, vertical + 0x20, (f32)*(s16 *)(vertical + 0xF4) * *(f32 *)(vertical + 0xEC));
+        if (vertical[0xF7] == 0) {
+            if (func_L01_003FB640(camera + 0x30, 18, 0, 0.2f)) {
+                vertical[0xF7] = 1;
+                *(u128_t *)(vertical + 0x30) = *(u128_t *)(vertical + 0x10);
             }
         }
-        *out = *(u128_t *)(v + 0x10);
-        dot = func_0038CE68(&target, axis);
-        func_0038CE20(&scratch, axis, dot);
+        *follow_point = *(u128_t *)(vertical + 0x10);
+        dot = func_0038CE68(&hero_position, up);
+        func_0038CE20(&scratch, up, dot);
         {
             vu0_q qa, qb;
-            __asm__("lqc2 %0, %1" : "=j"(qa) : "m"(*(vu0_v4 *)(&target)));
+            __asm__("lqc2 %0, %1" : "=j"(qa) : "m"(*(vu0_v4 *)(&hero_position)));
             __asm__("lqc2 %0, %1" : "=j"(qb) : "m"(*(vu0_v4 *)(&scratch)));
-            vsubst_3E4F20(v, qa, qb);
+            vsubst_3E4F20(vertical, qa, qb);
         }
-        if (func_0038CB00(v + 0xF4)) {
-            mode = v[0xE4];
+        if (func_0038CB00(vertical + 0xF4)) {
+            mode = vertical[0xE4];
             if (mode == 9) {
-                u128_t q = *(u128_t *)(v + 0x10);
-                v[0xE4] = 10;
-                *(s16 *)(v + 0xF4) = 0x19;
-                *(u128_t *)(v + 0x20) = q;
-                func_0038CE20(&scratch, axis, *(f32 *)(v + 0xF0));
+                u128_t q = *(u128_t *)(vertical + 0x10);
+                vertical[0xE4] = 10;
+                *(s16 *)(vertical + 0xF4) = 0x19;
+                *(u128_t *)(vertical + 0x20) = q;
+                func_0038CE20(&scratch, up, *(f32 *)(vertical + 0xF0));
                 {
                     vu0_q qa, qb;
-                    __asm__("lqc2 %0, %1" : "=j"(qa) : "m"(*(vu0_v4 *)(v + 0x20)));
+                    __asm__("lqc2 %0, %1" : "=j"(qa) : "m"(*(vu0_v4 *)(vertical + 0x20)));
                     __asm__("lqc2 %0, %1" : "=j"(qb) : "m"(*(vu0_v4 *)(&scratch)));
-                    vsubst_3E4F20(v + 0x30, qa, qb);
+                    vsubst_3E4F20(vertical + 0x30, qa, qb);
                 }
             } else if (mode == 6) {
-                u128_t old20 = *(u128_t *)(v + 0x20);
-                u128_t cur10 = *(u128_t *)(v + 0x10);
-                v[0xE4] = 7;
-                *(s16 *)(v + 0xF4) = 0x1D;
-                *(u128_t *)(v + 0x30) = old20;
-                *(u128_t *)(v + 0x20) = cur10;
+                u128_t old20 = *(u128_t *)(vertical + 0x20);
+                u128_t cur10 = *(u128_t *)(vertical + 0x10);
+                vertical[0xE4] = 7;
+                *(s16 *)(vertical + 0xF4) = 0x1D;
+                *(u128_t *)(vertical + 0x30) = old20;
+                *(u128_t *)(vertical + 0x20) = cur10;
             } else {
-                v[0xE4] = 4;
-                *(s16 *)(v + 0xE6) = 20;
-                *(f32 *)(v + 0xE8) = 0.05f;
+                vertical[0xE4] = 4;
+                *(s16 *)(vertical + 0xE6) = 20;
+                *(f32 *)(vertical + 0xE8) = 0.05f;
             }
         }
         break;
     case 8:
-        *out = *(u128_t *)(v + 0x10);
-        dot = func_0038CE68(&target, axis);
-        func_0038CE20(&scratch, axis, dot);
+        *follow_point = *(u128_t *)(vertical + 0x10);
+        dot = func_0038CE68(&hero_position, up);
+        func_0038CE20(&scratch, up, dot);
         {
             vu0_q qa, qb;
-            __asm__("lqc2 %0, %1" : "=j"(qa) : "m"(*(vu0_v4 *)(&target)));
+            __asm__("lqc2 %0, %1" : "=j"(qa) : "m"(*(vu0_v4 *)(&hero_position)));
             __asm__("lqc2 %0, %1" : "=j"(qb) : "m"(*(vu0_v4 *)(&scratch)));
-            vsubst_3E4F20(v, qa, qb);
+            vsubst_3E4F20(vertical, qa, qb);
         }
         break;
     case 9: case 10:
-        dot = func_0038CE68(&target, axis);
-        func_0038CE20(out, axis, dot);
+        dot = func_0038CE68(&hero_position, up);
+        func_0038CE20(follow_point, up, dot);
         {
             vu0_q qa, qb;
-            __asm__("lqc2 %0, %1" : "=j"(qa) : "m"(*(vu0_v4 *)(&target)));
-            __asm__("lqc2 %0, %1" : "=j"(qb) : "m"(*(vu0_v4 *)(out)));
-            vsubst_3E4F20(v, qa, qb);
+            __asm__("lqc2 %0, %1" : "=j"(qa) : "m"(*(vu0_v4 *)(&hero_position)));
+            __asm__("lqc2 %0, %1" : "=j"(qb) : "m"(*(vu0_v4 *)(follow_point)));
+            vsubst_3E4F20(vertical, qa, qb);
         }
-        func_0038CDF8(out, out, v + 0x20, 0.5f);
+        func_0038CDF8(follow_point, follow_point, vertical + 0x20, 0.5f);
         break;
     default:
-        dot = func_0038CE68(&target, axis);
-        func_0038CE20(out, axis, dot);
+        dot = func_0038CE68(&hero_position, up);
+        func_0038CE20(follow_point, up, dot);
         {
             vu0_q qa, qb;
-            __asm__("lqc2 %0, %1" : "=j"(qb) : "m"(*(vu0_v4 *)(out)));
-            __asm__("lqc2 %0, %1" : "=j"(qa) : "m"(*(vu0_v4 *)(&target)));
-            vsubst_3E4F20(v, qa, qb);
+            __asm__("lqc2 %0, %1" : "=j"(qb) : "m"(*(vu0_v4 *)(follow_point)));
+            __asm__("lqc2 %0, %1" : "=j"(qa) : "m"(*(vu0_v4 *)(&hero_position)));
+            vsubst_3E4F20(vertical, qa, qb);
         }
         break;
     }
@@ -1071,10 +1098,12 @@ void func_L01_003E4F20(u8 *cam, u128_t *out) {
 
 /* localdecomp:start func_L01_003E5578 */
 extern f32 func_00382BC8(f32 *, f32, f32, f32, f32, f32);
-void func_L01_003E5578(O_3E3730 *a0, f32 *a1, f32 *a2, f32 b, f32 c, f32 d) {
-    V_3E3730 *v = a0->x70;
-    a1[0] = func_00382BC8(&v->x120[0], a1[0], a2[0], b, c, d);
-    a1[1] = func_00382BC8(&v->x120[1], a1[1], a2[1], b, c, d);
-    a1[2] = func_00382BC8(&v->x120[2], a1[2], a2[2], b, c, d);
+/* Moves each of the three components of value toward target with the camera's damped spring,
+   keeping the per-axis speeds in the follow data at +0x120. */
+void func_L01_003E5578(O_3E3730 *camera, f32 *value, f32 *target, f32 stiffness, f32 damping, f32 max_speed) {
+    V_3E3730 *follow = camera->x70;
+    value[0] = func_00382BC8(&follow->x120[0], value[0], target[0], stiffness, damping, max_speed);
+    value[1] = func_00382BC8(&follow->x120[1], value[1], target[1], stiffness, damping, max_speed);
+    value[2] = func_00382BC8(&follow->x120[2], value[2], target[2], stiffness, damping, max_speed);
 }
 /* localdecomp:end func_L01_003E5578 */

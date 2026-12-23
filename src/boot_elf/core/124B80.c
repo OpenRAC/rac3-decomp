@@ -24,6 +24,8 @@ extern void func_00124CB8(void);
 extern int func_00125130(int);
 extern s32 func_00125290(void);
 extern void func_00125F38(void);
+/* Initializes the kernel-side libraries in order: semaphores, system call table address, alarms,
+   the timer system, threads, the ExecPS2 patch, the TLB calls and the callback table. */
 void func_00124B90(void) {
     func_00124988();
     func_00124A80();

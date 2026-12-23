@@ -34,6 +34,8 @@ extern s32 func_L01_00480AB8(void);
 extern s32 func_L01_00517748(s32);
 extern s32 func_L01_00492870(void);
 extern void func_L01_00516090_00493558(s32);
+/* Menu row action: plays a sound and switches to the screen of func_L01_00480AB8, closing this
+   menu. */
 void func_L01_00493558(void) {
     func_003A5348(4, 0, 0);
     func_L01_00517748(func_L01_00480AB8());
@@ -47,6 +49,8 @@ extern s32 func_L01_00494018(void);
 extern s32 func_L01_00517748(s32);
 extern s32 func_L01_00492870(void);
 extern void func_L01_00516090_004935A0(s32);
+/* Menu row action: plays a sound and switches to the screen of func_L01_00494018, closing this
+   menu. */
 void func_L01_004935A0(void) {
     func_003A5348(4, 0, 0);
     func_L01_00517748(func_L01_00494018());
@@ -61,6 +65,8 @@ extern s32 func_L01_00517748(s32 a0);
 extern s32 func_L01_00492870(void);
 extern void func_L01_00516090_004935E8(s32 a0);
 extern void func_003A5348(s32 a0, s32 a1, s32 a2);
+/* Menu row action: stores 5 through func_L01_0047DAD0, switches to the pause menu's exit screen,
+   closes this menu and plays a sound. */
 void func_L01_004935E8(void) {
     func_L01_0047DAD0(5);
     func_L01_00517748(func_L01_0047EBE0());
@@ -75,6 +81,8 @@ extern s32 func_L01_0049B550(void);
 extern s32 func_L01_00517748(s32);
 extern s32 func_L01_00492870(void);
 extern void func_L01_00516090_00493638(s32);
+/* Menu row action: plays a sound and switches to the screen of func_L01_0049B550, closing this
+   menu. */
 void func_L01_00493638(void) {
     func_003A5348(4, 0, 0);
     func_L01_00517748(func_L01_0049B550());

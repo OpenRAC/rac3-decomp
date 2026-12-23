@@ -18,15 +18,17 @@ extern u32 *func_00124A28(void);
 extern s32 func_001249F0(void);
 
 /* localdecomp:start func_00124C08 */
+/* Copies n bytes from src to dst a word at a time, ignoring any remainder below 4 bytes. Returns
+   0. */
 s32 func_00124C08(s32 *dst, s32 *src, u32 n) {
     u32 i = 0;
     n >>= 2;
     if (n != 0) {
         do {
-            s32 v = src[0];
+            s32 word = src[0];
             i++;
             src++;
-            dst[0] = v;
+            dst[0] = word;
             dst++;
         } while (i < n);
     }

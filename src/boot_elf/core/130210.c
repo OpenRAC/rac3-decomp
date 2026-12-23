@@ -6,14 +6,17 @@
 /* localdecomp:start func_00130210 */
 typedef struct {
     u8 pad0[0x184];
-    int f184;
-    int f188;
+    int picture_structure;
+    int top_field_first;
 } S_130210;
 
-void func_00130210(S_130210 *s, int *dmv, int *dmvector, int mvx, int mvy)
+/* Derives the two dual-prime motion vectors in dmv from the decoded vector (mvx, mvy) and the
+   small offsets in dmvector (MPEG-2 video). Frame pictures (picture structure 3) scale by field
+   order; field pictures fill only the first pair. */
+void func_00130210(S_130210 *dec, int *dmv, int *dmvector, int mvx, int mvy)
 {
-    if (s->f184 == 3) {
-        if (s->f188) {
+    if (dec->picture_structure == 3) {
+        if (dec->top_field_first) {
             dmv[0] = ((mvx + (mvx > 0)) >> 1) + dmvector[0];
             dmv[1] = ((mvy + (mvy > 0)) >> 1) + dmvector[1] - 1;
             dmv[2] = ((3 * mvx + (mvx > 0)) >> 1) + dmvector[0];
@@ -27,7 +30,7 @@ void func_00130210(S_130210 *s, int *dmv, int *dmvector, int mvx, int mvy)
     } else {
         dmv[0] = ((mvx + (mvx > 0)) >> 1) + dmvector[0];
         dmv[1] = ((mvy + (mvy > 0)) >> 1) + dmvector[1];
-        if (s->f184 == 1) {
+        if (dec->picture_structure == 1) {
             dmv[1]--;
         } else {
             dmv[1]++;

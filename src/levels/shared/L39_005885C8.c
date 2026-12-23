@@ -5,15 +5,15 @@ typedef int u128_005885C8 __attribute__((mode(TI)));
 typedef struct { f32 x, y, z, w; } __attribute__((aligned(16))) V_005885C8;
 typedef struct { u8 pad[0x34]; u16 flags; } O_005885C8;
 typedef struct {
-    u128_005885C8 q0;
+    u128_005885C8 camera_pos;
     f32 rx, ry, rz;
     u8 pad1C[4];
     u128_005885C8 *verts;
     f32 su, sv;
-    s32 count;
+    s32 quad_count;
     s32 x30;
     u8 pad34[0xC];
-    O_005885C8 *objs[4];
+    O_005885C8 *mobys[4];
 } S_005885C8;
 typedef struct { u8 pad[0x50]; S_005885C8 *s; } G_005885C8;
 typedef struct { u128_005885C8 q[4]; } M_005885C8;
@@ -69,111 +69,114 @@ extern void func_L01_004C5D68(void);
 extern void func_003D2DA0(void *, s32, s32);
 extern void func_00388258(S_005885C8 *, u128_005885C8 *, long);
 
+/* Draws a cutscene frame that has picture screens: the world with the screen's mobys hidden,
+   then those mobys again from the screen's own camera, then textured quads for the screen
+   surfaces. Probably an in-world monitor. Without screen data it takes the plain path. */
 void func_L39_005885C8(void) {
-    B_005885C8 bufs[4];
-    SV_005885C8 saved;
-    M_005885C8 m;
-    P_005885C8 prim;
-    S_005885C8 *s;
-    O_005885C8 *o;
-    B_005885C8 *dst;
-    f32 f;
-    s32 n;
+    B_005885C8 moby_copies[4];
+    SV_005885C8 saved_camera;
+    M_005885C8 rotation;
+    P_005885C8 quad;
+    S_005885C8 *screen;
+    O_005885C8 *moby;
+    B_005885C8 *copy;
+    f32 saved_fov;
+    s32 moby_count;
     s32 i;
     s32 k;
-    s32 j;
-    s32 r;
+    s32 first_vertex;
+    s32 quad_index;
     s32 q;
 
     func_L01_003EA9B8_005885C8();
-    s = D_L39_0025CEC0.s;
-    if (s != 0) {
-        n = 0;
+    screen = D_L39_0025CEC0.s;
+    if (screen != 0) {
+        moby_count = 0;
         func_003C36C0();
         func_003C3638();
         func_003C3660();
         for (i = 0; i < 4; i++) {
-            o = s->objs[i];
-            if (o != 0) {
-                func_003C6F90(o, 0x404040, 14, 0, 0);
-                n++;
-                o->flags |= 1;
+            moby = screen->mobys[i];
+            if (moby != 0) {
+                func_003C6F90(moby, 0x404040, 14, 0, 0);
+                moby_count++;
+                moby->flags |= 1;
             } else {
                 break;
             }
         }
         func_L39_005ABFE8(D_L39_0024BF5C, -1);
         for (i = 0; i < 4; i++) {
-            o = s->objs[i];
-            if (o != 0) {
-                o->flags &= ~1;
+            moby = screen->mobys[i];
+            if (moby != 0) {
+                moby->flags &= ~1;
             } else {
                 break;
             }
         }
-        func_0038CD28(&saved.m, &D_L39_0024DE00.m, 0x40);
-        saved.q = D_L39_0024DE00.q;
-        f = D_L39_0025D6C0.xB0;
+        func_0038CD28(&saved_camera.m, &D_L39_0024DE00.m, 0x40);
+        saved_camera.q = D_L39_0024DE00.q;
+        saved_fov = D_L39_0025D6C0.xB0;
         ((void (*)(s32, s32, f32))func_003881B0)(8, 8, 1.0f);
-        func_0013D5C0(&m);
-        func_0013D708(&m, &m, s->rx);
-        func_0013D7B0(&m, &m, s->ry);
-        func_0013D660(&m, &m, s->rz);
-        func_0038CD28(&D_L39_0024DE00.m, &m, 0x40);
-        D_L39_0024DE00.q = s->q0;
+        func_0013D5C0(&rotation);
+        func_0013D708(&rotation, &rotation, screen->rx);
+        func_0013D7B0(&rotation, &rotation, screen->ry);
+        func_0013D660(&rotation, &rotation, screen->rz);
+        func_0038CD28(&D_L39_0024DE00.m, &rotation, 0x40);
+        D_L39_0024DE00.q = screen->camera_pos;
         func_003861F0();
         D_L39_00266740.q[0] = D_001D6EB0_sda;
         D_L39_00266740.q[2] = D_001D6EC0_sda;
         D_L39_00266740.q[1] = D_001D6ED0_sda;
         D_L39_00266740.q[3] = D_001D6EE0_sda;
-        if (n == 1) {
-            func_L39_005ABFE8(s->objs[0], 1);
+        if (moby_count == 1) {
+            func_L39_005ABFE8(screen->mobys[0], 1);
         } else {
-            dst = bufs;
+            copy = moby_copies;
             for (i = 0; i < 4; i++) {
-                o = s->objs[i];
-                if (o != 0) {
-                    func_0038CD28(dst, o, 0x100);
-                    dst++;
+                moby = screen->mobys[i];
+                if (moby != 0) {
+                    func_0038CD28(copy, moby, 0x100);
+                    copy++;
                 }
             }
-            func_L39_005ABFE8(bufs, n);
+            func_L39_005ABFE8(moby_copies, moby_count);
         }
         func_L01_00423040_005885C8();
-        D_L39_0025D6C0.xB0 = f;
+        D_L39_0025D6C0.xB0 = saved_fov;
         func_L39_005872D8();
-        func_0038CD28(&D_L39_0024DE00.m, &saved.m, 0x40);
-        D_L39_0024DE00.q = saved.q;
+        func_0038CD28(&D_L39_0024DE00.m, &saved_camera.m, 0x40);
+        D_L39_0024DE00.q = saved_camera.q;
         func_003861F0();
         func_003A9440(0x42, 0x8000000044UL);
         func_003A9440(8, 5);
         func_L01_004C5D68();
         func_003C3690();
         func_003C3800();
-        r = 0;
-        j = 0;
-        if (D_L39_0025CEC0.s->count > 0) {
+        quad_index = 0;
+        first_vertex = 0;
+        if (D_L39_0025CEC0.s->quad_count > 0) {
             do {
-                prim.c = 0xFF9000000260UL;
-                prim.tex = D_L39_00240380_005885C8;
-                prim.a = 5;
-                prim.d = 0x8000000044UL;
-                prim.rgba[3] = D_001D6F00_sda;
-                prim.rgba[2] = D_001D6F00_sda;
-                prim.rgba[1] = D_001D6F00_sda;
-                prim.rgba[0] = D_001D6F00_sda;
+                quad.c = 0xFF9000000260UL;
+                quad.tex = D_L39_00240380_005885C8;
+                quad.a = 5;
+                quad.d = 0x8000000044UL;
+                quad.rgba[3] = D_001D6F00_sda;
+                quad.rgba[2] = D_001D6F00_sda;
+                quad.rgba[1] = D_001D6F00_sda;
+                quad.rgba[0] = D_001D6F00_sda;
                 for (k = 0, q = 0; k < 4; k++, q++) {
-                    prim.uv[k][0] = s->su * D_001D6E88_sda[k] + 0.5f;
-                    prim.uv[k][1] = s->sv * D_001D6E98_sda[k] + 0.5f;
-                    *(prim.pos + k) = s->verts[j + q];
+                    quad.uv[k][0] = screen->su * D_001D6E88_sda[k] + 0.5f;
+                    quad.uv[k][1] = screen->sv * D_001D6E98_sda[k] + 0.5f;
+                    *(quad.pos + k) = screen->verts[first_vertex + q];
                 }
-                func_003D2DA0(&prim, 0, 0);
-                if (s->x30 != 0) {
-                    func_00388258(s, &s->verts[j], D_L39_00240380_005885C8);
+                func_003D2DA0(&quad, 0, 0);
+                if (screen->x30 != 0) {
+                    func_00388258(screen, &screen->verts[first_vertex], D_L39_00240380_005885C8);
                 }
-                r++;
-                j += 4;
-            } while (r < D_L39_0025CEC0.s->count);
+                quad_index++;
+                first_vertex += 4;
+            } while (quad_index < D_L39_0025CEC0.s->quad_count);
         }
     } else {
         func_003C3860();

@@ -44,50 +44,55 @@ extern void func_L39_005510B0(u8 *, void *);
 extern void func_L39_005FFE78(void);
 extern void func_L39_005F33E0(s32, s32, void *);
 
-static __inline__ u8 *live_00550D48(void *id) {
-    u8 *m = func_L39_0061D7B0(id);
-    u8 *r = 0;
+/* Returns the guber of a moby only when its type nibble is 0, which marks a player; else 0. */
+static __inline__ u8 *live_00550D48(void *moby) {
+    u8 *guber = func_L39_0061D7B0(moby);
+    u8 *result = 0;
 
-    if (m != 0) {
-        r = (m[3] & 0xF) ? 0 : m;
+    if (guber != 0) {
+        result = (guber[3] & 0xF) ? 0 : guber;
     }
-    return r;
+    return result;
 }
 
-s32 func_L39_00550D48(u8 *a0, u8 *a1) {
-    u8 *st = *(u8 **)(a0 + 0x68);
-    A_00550D48 args;
+/* Collides the shot's step from its previous position to its current one. On a hit (or on
+   passing the end point) it moves the shot near the impact, reports the hit, queues damage for a
+   remote hero's untargeted shot, spawns the impact effects, plays sound 0 unless a player was
+   hit, and returns 1; otherwise returns 0. */
+s32 func_L39_00550D48(u8 *moby, u8 *previous_pos) {
+    u8 *shot = *(u8 **)(moby + 0x68);
+    A_00550D48 damage;
     vu0_v4 pos;
-    vu0_v4 d;
-    vu0_v4 out;
-    S_00550D48 *p;
+    vu0_v4 back_step;
+    vu0_v4 impact_pos;
+    S_00550D48 *weapon;
     s32 hit;
-    s32 alive;
+    s32 hit_player;
 
-    args.i14 = 0x10001;
-    args.p10 = a0;
-    if (func_L39_00648AE0(*(void **)(st + 0x3C), 3)) {
+    damage.i14 = 0x10001;
+    damage.p10 = moby;
+    if (func_L39_00648AE0(*(void **)(shot + 0x3C), 3)) {
         S_00550D48 *t = D_L39_0049C890_00550D48;
-        p = t + t[3].b21;
+        weapon = t + t[3].b21;
     } else {
-        p = D_L39_0049C890_00550D48;
-        p += 3;
+        weapon = D_L39_0049C890_00550D48;
+        weapon += 3;
     }
-    args.f1C = p->f30;
-    args.i20 = 1;
-    args.v0 = *(vu0_q *)st;
-    func_0038CF68(&args, &args, 1.0f);
-    args.b18 = 1;
-    args.b19 = 1;
-    args.h1A = *(u16 *)(a0 + 0xAA);
-    *(f32 *)((u8 *)&args + 0xC) = 5627.9248f;
-    *(vu0_q *)&pos = *(vu0_q *)(a0 + 0x10);
-    func_L39_005FFDF8(*(void **)(*(u8 **)(st + 0x3C) + 0x2548));
-    hit = func_003D3CB0(a1, &pos, 0, *(void **)(*(u8 **)(st + 0x3C) + 0x2524), st[0x39] ? &args : 0);
+    damage.f1C = weapon->f30;
+    damage.i20 = 1;
+    damage.v0 = *(vu0_q *)shot;
+    func_0038CF68(&damage, &damage, 1.0f);
+    damage.b18 = 1;
+    damage.b19 = 1;
+    damage.h1A = *(u16 *)(moby + 0xAA);
+    *(f32 *)((u8 *)&damage + 0xC) = 5627.9248f;
+    *(vu0_q *)&pos = *(vu0_q *)(moby + 0x10);
+    func_L39_005FFDF8(*(void **)(*(u8 **)(shot + 0x3C) + 0x2548));
+    hit = func_003D3CB0(previous_pos, &pos, 0, *(void **)(*(u8 **)(shot + 0x3C) + 0x2524), shot[0x39] ? &damage : 0);
     if (hit == 0) {
-        if (*(s16 *)(st + 0x40) != 0) {
-            if (*(f32 *)(st + 0x50) < func_L01_0040E548(st + 0x10, &pos)) {
-                *(vu0_q *)&D_L39_0025F740_00550D48.v20 = *(vu0_q *)(st + 0x20);
+        if (*(s16 *)(shot + 0x40) != 0) {
+            if (*(f32 *)(shot + 0x50) < func_L01_0040E548(shot + 0x10, &pos)) {
+                *(vu0_q *)&D_L39_0025F740_00550D48.v20 = *(vu0_q *)(shot + 0x20);
                 D_L39_0025F740_00550D48.f18 = 0;
                 hit = 1;
             }
@@ -96,44 +101,44 @@ s32 func_L39_00550D48(u8 *a0, u8 *a1) {
             goto fail;
         }
     }
-    if (D_L39_0025F740_00550D48.f18 != 0 && D_L39_0025F740_00550D48.f18 != *(u8 **)(st + 0x4C) &&
-        (*(u8 **)(st + 0x3C))[0x1A14] == 0 && func_L01_00446720((char *)D_L39_0025F740_00550D48.f18) == 0) {
-        if (*(u8 **)(st + 0x4C) != 0) {
+    if (D_L39_0025F740_00550D48.f18 != 0 && D_L39_0025F740_00550D48.f18 != *(u8 **)(shot + 0x4C) &&
+        (*(u8 **)(shot + 0x3C))[0x1A14] == 0 && func_L01_00446720((char *)D_L39_0025F740_00550D48.f18) == 0) {
+        if (*(u8 **)(shot + 0x4C) != 0) {
             goto fail;
         }
         if (live_00550D48(D_L39_0025F740_00550D48.f18) != 0) {
             goto fail;
         }
     }
-    vec_sub_ba(&d, a1, &pos);
-    func_0038CF68(&d, &d, 0.25f);
-    vec_add_ab(&out, &d, &D_L39_0025F740_00550D48.v20);
-    func_0038CF68(&d, &d, -0.5f);
-    vec_add_ba(a0 + 0x10, &d, &D_L39_0025F740_00550D48.v20);
-    alive = live_00550D48(D_L39_0025F740_00550D48.f18) != 0;
-    if (*(u8 **)(st + 0x3C) != 0 && (*(u8 **)(st + 0x3C))[0x1A14] != 0 && st[0x39] != 0 && st[0x3B] == 0) {
-        func_L39_005514A0(a0, D_L39_0025F740_00550D48.f18);
+    vec_sub_ba(&back_step, previous_pos, &pos);
+    func_0038CF68(&back_step, &back_step, 0.25f);
+    vec_add_ab(&impact_pos, &back_step, &D_L39_0025F740_00550D48.v20);
+    func_0038CF68(&back_step, &back_step, -0.5f);
+    vec_add_ba(moby + 0x10, &back_step, &D_L39_0025F740_00550D48.v20);
+    hit_player = live_00550D48(D_L39_0025F740_00550D48.f18) != 0;
+    if (*(u8 **)(shot + 0x3C) != 0 && (*(u8 **)(shot + 0x3C))[0x1A14] != 0 && shot[0x39] != 0 && shot[0x3B] == 0) {
+        func_L39_005514A0(moby, D_L39_0025F740_00550D48.f18);
     }
-    if (*(u8 **)(st + 0x4C) == 0 && (*(u8 **)(st + 0x3C))[0x1A14] == 0) {
-        G_00550D48 *g = &D_L39_0025F740_00550D48;
+    if (*(u8 **)(shot + 0x4C) == 0 && (*(u8 **)(shot + 0x3C))[0x1A14] == 0) {
+        G_00550D48 *collision = &D_L39_0025F740_00550D48;
 
-        if (g->f18 != 0) {
-            S_00550D48 *e;
+        if (collision->f18 != 0) {
+            S_00550D48 *entry;
 
-            if (func_L39_00648AE0(*(void **)(st + 0x3C), 3)) {
+            if (func_L39_00648AE0(*(void **)(shot + 0x3C), 3)) {
                 S_00550D48 *t = D_L39_0049C890_00550D48;
-                e = t + t[3].b21;
+                entry = t + t[3].b21;
             } else {
-                e = D_L39_0049C890_00550D48;
-                e += 3;
+                entry = D_L39_0049C890_00550D48;
+                entry += 3;
             }
-            func_L01_00446A70(g->f18, a0, 0x10001, &D_L39_0025F740_00550D48.v20, &args, e->f30);
+            func_L01_00446A70(collision->f18, moby, 0x10001, &D_L39_0025F740_00550D48.v20, &damage, entry->f30);
         }
     }
-    func_L39_005510B0(a0, &out);
+    func_L39_005510B0(moby, &impact_pos);
     func_L39_005FFE78();
-    if (!alive) {
-        func_L39_005F33E0(0, 0, a0);
+    if (!hit_player) {
+        func_L39_005F33E0(0, 0, moby);
     }
     return 1;
 fail:
@@ -187,15 +192,18 @@ extern void func_L01_00470668(void *, void *, s32, f32);
 extern s32 func_L39_00648AE0(void *, s32);
 extern s32 func_003D4D00(void *, s32, void *, void *, f32);
 
-static __inline__ void init_005510B0(L_005510B0 *s, vu0_v4 *pos, vu0_q *v) {
-    vu0_q *b = (vu0_q *)&s->b;
-    vu0_q t = *(vu0_q *)pos;
-    vu0_q u = *v;
+/* Fills the segment with the impact point as its first end and the shot's position as its
+   second. */
+static __inline__ void init_005510B0(L_005510B0 *segment, vu0_v4 *shot_pos, vu0_q *impact_pos) {
+    vu0_q *b = (vu0_q *)&segment->b;
+    vu0_q t = *(vu0_q *)shot_pos;
+    vu0_q u = *impact_pos;
     *b = t;
-    s->a = u;
+    segment->a = u;
 }
 
-static __inline__ s32 chk_005510B0(u8 *o, s32 sh) {
+/* Returns the weapon's bit of the hero's scrambled weapon-upgrade word at +0x1A41. */
+static __inline__ s32 chk_005510B0(u8 *hero, s32 weapon_id) {
     u32 buf[2];
     u8 *p;
     u8 *dst;
@@ -203,11 +211,11 @@ static __inline__ s32 chk_005510B0(u8 *o, s32 sh) {
     s32 i;
     u16 x;
 
-    p = o + 0x1A41;
-    if (o[0x1A41] == 0) {
+    p = hero + 0x1A41;
+    if (hero[0x1A41] == 0) {
         x = 0;
     } else {
-        n = o[0x1A41];
+        n = hero[0x1A41];
         m = n + 1;
         base = ((u32)p - n) & 7;
         dst = (u8 *)buf;
@@ -224,65 +232,68 @@ static __inline__ s32 chk_005510B0(u8 *o, s32 sh) {
         buf[1] = q;
         x = *(u16 *)(buf + 1);
     }
-    return ((s16)x >> sh) & 1;
+    return ((s16)x >> weapon_id) & 1;
 }
 
-void func_L39_005510B0(u8 *a0, void *a1) {
-    L_005510B0 seg;
-    u8 *st;
-    S_005510B0 *p;
+/* Impact of the shot: if the spot is in view (or the shot's mode is 1) it spawns an explosion
+   and two glare particles thrown towards the camera. It also does splash damage with radius 2
+   when the weapon is upgraded, or when the shot had a target other than what it hit. */
+void func_L39_005510B0(u8 *moby, void *impact_pos) {
+    L_005510B0 segment;
+    u8 *shot;
+    S_005510B0 *weapon;
     s32 i;
-    s32 vis;
+    s32 target;
 
-    init_005510B0(&seg, (vu0_v4 *)(a0 + 0x10), (vu0_q *)a1);
-    st = *(u8 **)(a0 + 0x68);
-    seg.b.w = 1.5f;
-    if (func_L39_005BE900(&seg.b, 0, 96.0f) >= 0 || st[0x38] == 1) {
-        vu0_v4 dir;
+    init_005510B0(&segment, (vu0_v4 *)(moby + 0x10), (vu0_q *)impact_pos);
+    shot = *(u8 **)(moby + 0x68);
+    segment.b.w = 1.5f;
+    if (func_L39_005BE900(&segment.b, 0, 96.0f) >= 0 || shot[0x38] == 1) {
+        vu0_v4 to_camera;
 
-        func_L01_003303B8(&seg, 0, 0xC, 4, 5, 5, 0, 0, 0.13f, 0.0f, 0.0f, 0.0f,
+        func_L01_003303B8(&segment, 0, 0xC, 4, 5, 5, 0, 0, 0.13f, 0.0f, 0.0f, 0.0f,
                           0, 1, 0, 0, 0, 0, 0x10000, 0, 0xF78E38, 0xF76300, 0xFF7F40, 0xFF20FF, 0xFF8F00,
                           0xFF6430, 0x7FFFA0FF, 0x28FF00FF, 0xFF6430, 0);
 
         {
             vu0_q qa, qb, qr;
-            __asm__("lqc2 %0, %1" : "=j"(qb) : "m"(*(vu0_v4 *)(a0 + 0x10)));
-            __asm__("lqc2 %0, %1" : "=j"(qa) : "m"(*(vu0_v4 *)(*(u8 **)(st + 0x3C) + 0x23A0)));
+            __asm__("lqc2 %0, %1" : "=j"(qb) : "m"(*(vu0_v4 *)(moby + 0x10)));
+            __asm__("lqc2 %0, %1" : "=j"(qa) : "m"(*(vu0_v4 *)(*(u8 **)(shot + 0x3C) + 0x23A0)));
             __asm__("vsub.xyz %0, %1, %2" : "=j"(qr) : "j"(qa), "j"(qb));
-            __asm__("sqc2 %1, %0" : "=m"(dir) : "j"(qr));
-            func_0038CF68(&dir, &dir, func_L39_005B4410(0.1f, 0.2f));
+            __asm__("sqc2 %1, %0" : "=m"(to_camera) : "j"(qr));
+            func_0038CF68(&to_camera, &to_camera, func_L39_005B4410(0.1f, 0.2f));
             for (i = 0; i < 2; i++) {
-                dir.x += func_L39_005B4410(-0.05f, 0.05f);
-                dir.y += func_L39_005B4410(-0.05f, 0.05f);
-                dir.z += func_L39_005B4410(-0.05f, 0.05f);
-                func_L01_00470668(&seg, &dir, (func_L39_005B43C8(0x19, 0x28) * 5 + 2) / 6, 0.00584f);
+                to_camera.x += func_L39_005B4410(-0.05f, 0.05f);
+                to_camera.y += func_L39_005B4410(-0.05f, 0.05f);
+                to_camera.z += func_L39_005B4410(-0.05f, 0.05f);
+                func_L01_00470668(&segment, &to_camera, (func_L39_005B43C8(0x19, 0x28) * 5 + 2) / 6, 0.00584f);
             }
         }
     }
-    vis = *(s32 *)(st + 0x4C);
-    if ((vis == 0 || vis == D_L39_0025F740.f18) && !chk_005510B0(*(u8 **)(st + 0x3C), 3)) {
+    target = *(s32 *)(shot + 0x4C);
+    if ((target == 0 || target == D_L39_0025F740.f18) && !chk_005510B0(*(u8 **)(shot + 0x3C), 3)) {
         return;
     }
     {
-    A_005510B0 args;
-    args.p10 = a0;
-    args.i14 = 0x1010001;
-    if (func_L39_00648AE0(*(void **)(st + 0x3C), 3)) {
-        S_005510B0 *tb = D_L39_0049C890;
-        p = tb + tb[3].b21;
+    A_005510B0 damage;
+    damage.p10 = moby;
+    damage.i14 = 0x1010001;
+    if (func_L39_00648AE0(*(void **)(shot + 0x3C), 3)) {
+        S_005510B0 *table = D_L39_0049C890;
+        weapon = table + table[3].b21;
     } else {
-        p = D_L39_0049C890;
-        p += 3;
+        weapon = D_L39_0049C890;
+        weapon += 3;
     }
-    args.f1C = p->f34;
-    args.i20 = 1;
-    args.v0 = *(vu0_q *)st;
-    func_0038CF68(&args, &args, 1.0f);
-    args.b18 = 3;
-    *(f32 *)((u8 *)&args + 0xC) = 5627.9248f;
-    args.b19 = 2;
-    args.h1A = *(u16 *)(a0 + 0xAA);
-    func_003D4D00(&seg, 1, *(void **)(*(u8 **)(st + 0x3C) + 0x2524), &args, 2.0f);
+    damage.f1C = weapon->f34;
+    damage.i20 = 1;
+    damage.v0 = *(vu0_q *)shot;
+    func_0038CF68(&damage, &damage, 1.0f);
+    damage.b18 = 3;
+    *(f32 *)((u8 *)&damage + 0xC) = 5627.9248f;
+    damage.b19 = 2;
+    damage.h1A = *(u16 *)(moby + 0xAA);
+    func_003D4D00(&segment, 1, *(void **)(*(u8 **)(shot + 0x3C) + 0x2524), &damage, 2.0f);
     }
 }
 /* localdecomp:end func_L39_005510B0 */
@@ -315,40 +326,44 @@ extern s32 D_L39_002405E0_005514A0;
 extern s32 func_L39_0061D780_005514A0(void *);
 extern void func_0014AD08(s32, s32, s32, s32, s32, void *);
 
-static __inline__ void v3copy_005514A0(V3_005514A0 *d, V3_005514A0 *s) {
-    d->x = s->x;
-    d->y = s->y;
-    d->z = s->z;
+/* Copies x, y and z from src to dst. */
+static __inline__ void v3copy_005514A0(V3_005514A0 *dst, V3_005514A0 *src) {
+    dst->x = src->x;
+    dst->y = src->y;
+    dst->z = src->z;
 }
 
-void func_L39_005514A0(u8 *self, u8 *other) {
-    Buf_005514A0 buf;
-    vu0_v4 d;
-    u8 *s2;
-    u8 *t;
-    u8 v;
+/* Sends the shot's result to the other consoles: the shooter's player index, the time, the UID
+   of the moby hit (or none) with the offset from it (else the shot position), and the start
+   point. Marks the shot as reported. */
+void func_L39_005514A0(u8 *moby, u8 *hit_moby) {
+    Buf_005514A0 msg;
+    vu0_v4 offset;
+    u8 *shot;
+    u8 *hero;
+    u8 header;
 
-    s2 = *(u8 **)(self + 0x68);
-    t = *(u8 **)(s2 + 0x3C);
-    buf.w4 = D_001A5CD0.f128;
-    buf.h0 = 3;
-    buf.b3 = 8;
-    v = t[0x2544] | 0x40;
-    buf.b2 = v;
-    if (s2[0x38] == 1) {
-        buf.b2 = v | 0x80;
+    shot = *(u8 **)(moby + 0x68);
+    hero = *(u8 **)(shot + 0x3C);
+    msg.w4 = D_001A5CD0.f128;
+    msg.h0 = 3;
+    msg.b3 = 8;
+    header = hero[0x2544] | 0x40;
+    msg.b2 = header;
+    if (shot[0x38] == 1) {
+        msg.b2 = header | 0x80;
     }
-    buf.w8 = func_L39_0061D780_005514A0(other);
-    if (buf.w8 != 0xFFFFFFFF && other != 0) {
-        vec_sub_ab(&d, self + 0x10, other + 0x10);
-        v3copy_005514A0(&buf.a, (V3_005514A0 *)&d);
+    msg.w8 = func_L39_0061D780_005514A0(hit_moby);
+    if (msg.w8 != 0xFFFFFFFF && hit_moby != 0) {
+        vec_sub_ab(&offset, moby + 0x10, hit_moby + 0x10);
+        v3copy_005514A0(&msg.a, (V3_005514A0 *)&offset);
     } else {
-        v3copy_005514A0(&buf.a, (V3_005514A0 *)(self + 0x10));
+        v3copy_005514A0(&msg.a, (V3_005514A0 *)(moby + 0x10));
     }
-    v3copy_005514A0(&buf.c, (V3_005514A0 *)(s2 + 0x10));
+    v3copy_005514A0(&msg.c, (V3_005514A0 *)(shot + 0x10));
     if (D_001A5CD0.f170 == 0) {
-        func_0014AD08(D_001A5CD0.b7D4 | 0x80, D_001A5CD0.f4, -1, D_L39_002405E0_005514A0, 0x24, &buf);
+        func_0014AD08(D_001A5CD0.b7D4 | 0x80, D_001A5CD0.f4, -1, D_L39_002405E0_005514A0, 0x24, &msg);
     }
-    s2[0x3B] = 1;
+    shot[0x3B] = 1;
 }
 /* localdecomp:end func_L39_005514A0 */

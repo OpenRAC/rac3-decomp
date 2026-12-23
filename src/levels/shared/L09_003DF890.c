@@ -43,6 +43,8 @@ extern u8 *func_003C24B0(s32, s32);
 extern void func_L01_004AA7E8(u8 *a0, s32 a1);
 extern f32 func_00382538(void);
 
+/* Spawns a vehicle bullet (class 0x1B4E) at pos with the given velocity, damage and damage flags
+   on behalf of owner, hidden from normal drawing. Returns it, or 0 if no moby is free. */
 u8 *func_L09_003DF890(s32 owner, s128 *pos, s128 *velocity, f32 damage, s32 flags)
 {
     u8 *bullet = func_003C24B0(0x1B4E, 0x80);
@@ -120,79 +122,82 @@ static __inline__ void copy_003DF968(vu0_v4 *d, vu0_v4 *s) {
     *(vu0_q *)d = *(vu0_q *)s;
 }
 
-void func_L09_003DF968(u8 *m) {
-    Moby_003DF968 *bullet = (Moby_003DF968 *)m;
-    vu0_v4 old;
+/* Update of the vehicle bullet: moves it, removes it outside the level, and on hitting something
+   damages the area, throws sparks and removes it, counting a kill for the owning vehicle so its
+   gunner can react. */
+void func_L09_003DF968(u8 *moby) {
+    Moby_003DF968 *bullet = (Moby_003DF968 *)moby;
+    vu0_v4 prev_pos;
     vu0_v4 pos;
     Hit_003DF968 hit;
     Vars_003DF968 *vars = bullet->vars;
-    u8 *obj;
+    u8 *victim;
     u8 *owner;
-    f32 *health;
+    f32 *record;
     switch (bullet->state) {
     case 0:
-        copy_003DF968(&old, &bullet->pos);
+        copy_003DF968(&prev_pos, &bullet->pos);
         vec_add_ba(&bullet->pos, &vars->velocity, &bullet->pos);
         if (bullet->pos.x < 2.0f || bullet->pos.x > 1021.0f ||
             bullet->pos.y < 2.0f || bullet->pos.y > 1021.0f ||
             bullet->pos.z < 2.0f || bullet->pos.z > 1021.0f) {
-            func_003C2880(m);
+            func_003C2880(moby);
             return;
         }
         vars->ticks += 1;
-        if (func_003D3CB0(&old, m+0x10, 0, m, 0)) {
+        if (func_003D3CB0(&prev_pos, moby+0x10, 0, moby, 0)) {
             copy_003DF968(&bullet->pos, (vu0_v4 *)(D_L09_001E98C0 + 0x20));
             bullet->state = 1;
             copy_003DF968(&pos, &vars->velocity);
             func_0038CE20(&pos, &pos, 0.5f);
             pos.w = 5627.925f;
-            func_L01_00446760(&hit, m, vars->flags, vars->damage, &pos);
+            func_L01_00446760(&hit, moby, vars->flags, vars->damage, &pos);
             hit.owner = (s32)vars->owner;
             hit.b19 = 1;
             hit.classid = bullet->classid;
             hit.b18 = 0;
-            obj = *(u8 **)(D_L09_001E98C0 + 0x18);
-            if (obj != 0) {
-                if (*(s16 *)(obj+0xAA) == 0x18BE || *(s16 *)(obj+0xAA) == 0x1ADE ||
-                    *(s16 *)(obj+0xAA) == 0 || obj == vars->owner) {
+            victim = *(u8 **)(D_L09_001E98C0 + 0x18);
+            if (victim != 0) {
+                if (*(s16 *)(victim+0xAA) == 0x18BE || *(s16 *)(victim+0xAA) == 0x1ADE ||
+                    *(s16 *)(victim+0xAA) == 0 || victim == vars->owner) {
                     vec_add_ab(&bullet->pos, &vars->velocity, &bullet->pos);
                     bullet->state = 0;
                     break;
                 }
             }
-            if (obj != 0) {
+            if (victim != 0) {
                 owner = vars->owner;
                 if (owner != 0 && *(s16 *)(owner+0xAA) == 0x1A17) {
-                    health = func_00382348(obj);
-                    if (health != 0 && health[0] <= vars->damage) {
-                        u8 *ov = *(u8 **)(vars->owner + 0x68);
-                        *(u16 *)(ov+0x78E) += 1;
+                    record = func_00382348(victim);
+                    if (record != 0 && record[0] <= vars->damage) {
+                        u8 *owner_vars = *(u8 **)(vars->owner + 0x68);
+                        *(u16 *)(owner_vars+0x78E) += 1;
                     }
                 }
-                func_003D4D00(D_L09_001E98C0 + 0x20, 0, m, &hit, 1.0f);
+                func_003D4D00(D_L09_001E98C0 + 0x20, 0, moby, &hit, 1.0f);
             } else {
-                func_003D4D00(D_L09_001E98C0 + 0x20, 0, m, &hit, 0.6f);
+                func_003D4D00(D_L09_001E98C0 + 0x20, 0, moby, &hit, 0.6f);
             }
-            func_L09_003E0140((f32 *)(m + 0x10));
-            func_003C2880(m);
+            func_L09_003E0140((f32 *)(moby + 0x10));
+            func_003C2880(moby);
             return;
         }
         break;
     case 1:
         func_0038CF68(vars, vars, -0.1f);
-        vec_add_ba(&pos, m+0x10, vars);
+        vec_add_ba(&pos, moby+0x10, vars);
         func_L01_003303B8(&pos, 0, 5, 2, 2, 2, 2, 0, 0.14f, 0.0f, 0.0f, 0.0f,
             0, 1, 0, 0, 1, 0, 0x01010000, 0, 0x399EF7, 0x93F7, 0x409FFF, 0x90FF,
             0x9FFF, 0x3094FF, 0x7F205F7F, 0x28005F7F, 0x30DFFF, 0);
-        func_003C2880(m);
+        func_003C2880(moby);
         return;
     }
     copy_003DF968(&pos, &bullet->pos);
     pos.w = 0.5f;
     if (func_0038DC20(&pos, 96.0f) > 0) {
-        func_L01_00404A10(func_L09_003DFF48, m);
+        func_L01_00404A10(func_L09_003DFF48, moby);
         copy_003DF968(&hit.dir, &bullet->pos);
-        func_L09_003E0360((M_003E0360 *)m, &hit.dir, &old);
+        func_L09_003E0360((M_003E0360 *)moby, &hit.dir, &prev_pos);
     }
 }
 /* localdecomp:end func_L09_003DF968 */
@@ -208,46 +213,48 @@ extern void func_0038CE90(void *, void *, void *);
 extern void func_003D93B0(void *, s32, s32, s32);
 extern void func_003D2DA0(void *, void *, s32);
 
-void func_L09_003DFD68(u8 *a0) {
-    vu0_v4 m[4];
-    Q_003DFD68 q;
-    vu0_v4 t;
-    u8 *s = *(u8 **)(a0 + 0x68);
-    f32 r1;
-    f32 r2;
+/* Draws the bullet's tracer: a textured quad stretched back along its velocity and turned toward
+   the camera, with a random width and length each frame. */
+void func_L09_003DFD68(u8 *bullet) {
+    vu0_v4 matrix[4];
+    Q_003DFD68 quad;
+    vu0_v4 back;
+    u8 *velocity = *(u8 **)(bullet + 0x68);
+    f32 half_width;
+    f32 length;
     s32 i;
 
-    r1 = func_003824E0(0.45f, 0.7f);
-    r2 = func_003824E0(4.0f, 4.5f);
-    func_0038CF68(&m[0], s, 1.0f);
-    vec_sub_ba(&m[1], &D_L09_001E2B00[0], a0 + 0x10);
-    func_0038CE90(&m[2], &m[1], &m[0]);
-    func_0038CF68(&m[2], &m[2], r1);
-    func_0038CF68(&m[0], &m[0], r2);
-    m[0].w = 0.0f;
-    m[1].w = 0.0f;
-    m[2].w = 0.0f;
-    func_003D93B0(&q, 0x3F, 0, 0x80);
-    q.uv[0].u = 0.0f;
-    q.uv[0].v = 0.0f;
-    q.uv[1].u = 0.0f;
-    q.uv[1].v = 1.0f;
-    q.uv[2].u = 1.0f;
-    q.uv[2].v = 0.0f;
-    q.uv[3].u = 1.0f;
-    q.uv[3].v = 1.0f;
+    half_width = func_003824E0(0.45f, 0.7f);
+    length = func_003824E0(4.0f, 4.5f);
+    func_0038CF68(&matrix[0], velocity, 1.0f);
+    vec_sub_ba(&matrix[1], &D_L09_001E2B00[0], bullet + 0x10);
+    func_0038CE90(&matrix[2], &matrix[1], &matrix[0]);
+    func_0038CF68(&matrix[2], &matrix[2], half_width);
+    func_0038CF68(&matrix[0], &matrix[0], length);
+    matrix[0].w = 0.0f;
+    matrix[1].w = 0.0f;
+    matrix[2].w = 0.0f;
+    func_003D93B0(&quad, 0x3F, 0, 0x80);
+    quad.uv[0].u = 0.0f;
+    quad.uv[0].v = 0.0f;
+    quad.uv[1].u = 0.0f;
+    quad.uv[1].v = 1.0f;
+    quad.uv[2].u = 1.0f;
+    quad.uv[2].v = 0.0f;
+    quad.uv[3].u = 1.0f;
+    quad.uv[3].v = 1.0f;
     for (i = 0; i < 4; i++) {
-        qzero(&q.p[i]);
-        q.p[i].x = i < 2 ? 0.0f : 1.0f;
-        q.p[i].y = 0.0f;
-        q.p[i].z = (i & 1) ? 1.0f : -1.0f;
-        q.p[i].w = 1.0f;
-        q.c[i] = 0x7FFFFFFF;
+        qzero(&quad.p[i]);
+        quad.p[i].x = i < 2 ? 0.0f : 1.0f;
+        quad.p[i].y = 0.0f;
+        quad.p[i].z = (i & 1) ? 1.0f : -1.0f;
+        quad.p[i].w = 1.0f;
+        quad.c[i] = 0x7FFFFFFF;
     }
-    func_0038CF68(&t, s, -3.7f);
-    vec_add_ba(&m[3], &t, a0 + 0x10);
-    m[3].w = 1.0f;
-    func_003D2DA0(&q, m, 0);
+    func_0038CF68(&back, velocity, -3.7f);
+    vec_add_ba(&matrix[3], &back, bullet + 0x10);
+    matrix[3].w = 1.0f;
+    func_003D2DA0(&quad, matrix, 0);
 }
 /* localdecomp:end func_L09_003DFD68 */
 
@@ -301,30 +308,31 @@ extern void func_00382760(void *, f32, f32, f32);
 extern u8 *func_L01_0046A610(void *, void *, s32, s32, s32, s32, f32, f32, f32, f32, f32);
 extern u8 D_L09_001E2B00[];
 
-void func_L09_003E0140(f32 *a0) {
-    f32 d[4] __attribute__((aligned(16)));
+/* Throws eight sparks from the point, fanned toward the camera's side. */
+void func_L09_003E0140(f32 *hit_pos) {
+    f32 to_camera[4] __attribute__((aligned(16)));
     f32 vel[4] __attribute__((aligned(16)));
     f32 pos[4] __attribute__((aligned(16)));
-    f32 angle;
+    f32 camera_yaw;
     f32 r;
-    f32 p;
-    f32 t;
+    f32 pitch;
+    f32 yaw;
     s32 n;
     s32 i;
     f32 size;
 
-    vec_sub_ab(d, D_L09_001E2B00, a0);
-    angle = func_0038D160(d[0], d[1]);
+    vec_sub_ab(to_camera, D_L09_001E2B00, hit_pos);
+    camera_yaw = func_0038D160(to_camera[0], to_camera[1]);
     for (i = 0; i < 8; i++) {
         r = func_003824E0(0.5f, 1.0f);
         n = func_L01_00443A18(1.0f, 2.0f);
         size = func_003824E0(0.05f, 0.2f) * 210000.0f;
-        p = func_003824E0(0.0f, 1.3962634f);
-        t = func_0038DAB8(angle, func_L01_00443A18(0.0f, 1.3962634f));
-        func_00382760(vel, 0.1f * 0.2f * r, t, p);
-        pos[0] = a0[0] + func_L01_00443A18(0.0f, 0.1f);
-        pos[1] = a0[1] + func_L01_00443A18(0.0f, 0.1f);
-        pos[2] = a0[2] + func_L01_00443A18(0.0f, 0.1f);
+        pitch = func_003824E0(0.0f, 1.3962634f);
+        yaw = func_0038DAB8(camera_yaw, func_L01_00443A18(0.0f, 1.3962634f));
+        func_00382760(vel, 0.1f * 0.2f * r, yaw, pitch);
+        pos[0] = hit_pos[0] + func_L01_00443A18(0.0f, 0.1f);
+        pos[1] = hit_pos[1] + func_L01_00443A18(0.0f, 0.1f);
+        pos[2] = hit_pos[2] + func_L01_00443A18(0.0f, 0.1f);
         func_L01_0046A610(pos, vel, 25, 127, 0x7F7F7F, n, func_003824E0(0.05f, 0.2f) * 210000.0f, 500.0f, 1.0f, 0.0f, 1.0f);
     }
 }
@@ -351,27 +359,29 @@ extern u8 *func_L01_004713C8(void *, void *, s32, s32, s32, s32, s32, f32, f32, 
 extern s32 func_00382468(s32);
 extern void func_003C4C18(f32 *, f32);
 extern u8 *func_L01_00465738(void *, void *, s32, s32, s32, s32, s32, s32, s32, f32);
-void func_L09_003E0360(M_003E0360 *m, vu0_v4 *pa, vu0_v4 *pb) {
+/* Leaves a trail behind the bullet: ten glowing sprites spaced along this frame's path, blue or
+   orange at random, and one fire puff. */
+void func_L09_003E0360(M_003E0360 *bullet, vu0_v4 *head, vu0_v4 *tail) {
     vu0_v4 a;
     vu0_v4 b;
-    vu0_v4 v30;
-    vu0_v4 c;
-    vu0_v4 d;
+    vu0_v4 drift;
+    vu0_v4 trail_pos;
+    vu0_v4 step;
     vu0_v4 v60;
     vu0_v4 *vel;
-    f32 len;
-    f32 sc;
+    f32 distance;
+    f32 spark_size;
     s32 n;
     s32 i;
-    sc = D_L09_001DF074 * 210000.0f;
-    a = *pa;
-    vel = m->vel;
-    b = *pb;
-    len = func_0038CEA8(vel);
-    n = (s32)(len / 0.1f);
-    c = b;
-    vec_sub_ab(&d, &a, &b);
-    func_0038CF68(&d, &d, len / (f32)n);
+    spark_size = D_L09_001DF074 * 210000.0f;
+    a = *head;
+    vel = bullet->vel;
+    b = *tail;
+    distance = func_0038CEA8(vel);
+    n = (s32)(distance / 0.1f);
+    trail_pos = b;
+    vec_sub_ab(&step, &a, &b);
+    func_0038CF68(&step, &step, distance / (f32)n);
     for (i = 0; i < 10; i++) {
         s32 life = (s32)func_L01_00443A18(1.0f, 3.0f);
         s32 r;
@@ -382,7 +392,7 @@ void func_L09_003E0360(M_003E0360 *m, vu0_v4 *pa, vu0_v4 *pb) {
         T_003E0360 *e;
         T_003E0360 *e2;
         f32 s = func_003824E0(0.1f, 0.3f) * 0.020000001f;
-        func_0038CE20(&v30, D_001A4EC0, -s);
+        func_0038CE20(&drift, D_001A4EC0, -s);
         r = func_00382498(6, 0xC);
         if (func_0013D3E0() & 2) {
             size = 0x40;
@@ -395,8 +405,8 @@ void func_L09_003E0360(M_003E0360 *m, vu0_v4 *pa, vu0_v4 *pb) {
             e2 = &D_L09_002C5E40[D_001425C0[0x2F]];
             if (e2->b1 == 0) color = 0x207F7F;
         }
-        p = func_L01_004713C8(&c, &v30, (r * 5 + 2) / 6, color, life, size, 0, sc, sc * 0.05f, 0.0f, 0);
-        vec_add_ab(&c, &c, &d);
+        p = func_L01_004713C8(&trail_pos, &drift, (r * 5 + 2) / 6, color, life, size, 0, spark_size, spark_size * 0.05f, 0.0f, 0);
+        vec_add_ab(&trail_pos, &trail_pos, &step);
         if (p != 0) {
             if (func_00382468(2))
                 p[2] = D_L09_00220018[0x184 / 4][4];
@@ -415,7 +425,7 @@ void func_L09_003E0360(M_003E0360 *m, vu0_v4 *pa, vu0_v4 *pb) {
         v60.z += 0.060000002f;
         if (func_00382468(2)) color = 0x7F407FFF;
         x = func_00382498(8, 0x11);
-        p = func_L01_00465738(&m->pos, &v60, color, 0xFF, x, 0, -1, -1, 0, 94500.0f);
+        p = func_L01_00465738(&bullet->pos, &v60, color, 0xFF, x, 0, -1, -1, 0, 94500.0f);
         if (p != 0) {
             *(f32 *)(p + 0x2C) = 0.0024f;
             p[2] = *D_L09_002200EC[0];

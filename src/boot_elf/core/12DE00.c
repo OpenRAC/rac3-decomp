@@ -301,7 +301,9 @@ extern s32 D_00141538[];
 /* localdecomp:start func_0012DE00 */
 extern void func_0012DC88();
 
-int func_0012DE00(int port)
+/* Starts an asynchronous close of a memory card file. Returns 0 if sent, -100 if the library is
+   not bound, -200 if another card command is pending, -91 if the RPC call fails. */
+int func_0012DE00(int fd)
 {
     if (D_15A400.serve == 0) {
         return -100;
@@ -309,7 +311,7 @@ int func_0012DE00(int port)
     if (func_0011EE70(D_0014153C) < 0) {
         return -200;
     }
-    *(int *)D_15A480 = port;
+    *(int *)D_15A480 = fd;
     if (func_00122810(&D_15A400, 3, 1, D_15A480, 0x30, D_15B9C0, 4, func_0012DC88, 0)) {
         func_0011EE40(D_0014153C);
         return -91;
@@ -321,10 +323,10 @@ int func_0012DE00(int port)
 
 /* localdecomp:start func_0012DEC0 */
 typedef struct {
-    s32 x0;
+    s32 fd;
     u8 pad4[0xC];
-    s32 x10;
-    s32 x14;
+    s32 offset;
+    s32 origin;
     u8 pad18[0x18];
 } McCmd_12DEC0;
 
@@ -335,16 +337,19 @@ extern u8 D_15B9C0[];
 extern void func_0012DC88(void);
 extern s32 func_00122810(void *, s32, s32, void *, s32, void *, s32, void *, void *);
 
-s32 func_0012DEC0(s32 a, s32 b, s32 c) {
+/* Starts an asynchronous seek in a memory card file; origin probably selects start, current
+   position or end. Returns 0 or the same negative errors as the other card requests (-100, -200,
+   -91). */
+s32 func_0012DEC0(s32 fd, s32 offset, s32 origin) {
     if (D_15A400_0012DEC0.serve == 0) {
         return -100;
     }
     if (func_0011EE70(D_0014153C) < 0) {
         return -200;
     }
-    D_15A480_0012DEC0.x0 = a;
-    D_15A480_0012DEC0.x10 = b;
-    D_15A480_0012DEC0.x14 = c;
+    D_15A480_0012DEC0.fd = fd;
+    D_15A480_0012DEC0.offset = offset;
+    D_15A480_0012DEC0.origin = origin;
     if (func_00122810(&D_15A400_0012DEC0, 4, 1, &D_15A480_0012DEC0, 0x30, D_15B9C0, 4, func_0012DC88, 0) != 0) {
         func_0011EE40(D_0014153C);
         return -91;

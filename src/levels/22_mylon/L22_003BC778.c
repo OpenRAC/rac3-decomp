@@ -13,38 +13,41 @@ extern s32 func_L01_003FB640(void *, s32, u8 *, f32);
 extern void func_L01_0043B510(s32);
 extern void func_L01_004A3610(u8 *, u8 *);
 extern u8 *func_L01_0045B958(u8 *);
-s32 func_L22_003BC778(u8 *self) {
-    u8 *st = *(u8 **)(self + 0x68);
-    u8 *h1; u8 *h2; S_3BC778 *g1; S_3BC778 *g2;
-    u8 *p;
-    s32 id;
-    if (*(s32 *)(st + 0x20) != 0) {
-        if (D_001BBC40[self[0xB0] + (D_001D545C << 4)] & 0x80) return 1;
+/* Returns 1 when the moby counts as activated: its progress flag or an item flag is set, the
+   hero is riding or touching it (which may set the flag and save a checkpoint), or one of
+   certain creatures stands on it. */
+s32 func_L22_003BC778(u8 *moby) {
+    u8 *pvars = *(u8 **)(moby + 0x68);
+    u8 *hero; u8 *hero_again; S_3BC778 *last_hit; S_3BC778 *last_hit_again;
+    u8 *walker;
+    s32 moby_class;
+    if (*(s32 *)(pvars + 0x20) != 0) {
+        if (D_001BBC40[moby[0xB0] + (D_001D545C << 4)] & 0x80) return 1;
     }
-    if (*(s32 *)(st + 0x30) != 0) {
-        if (D_001D5570[*(s32 *)(st + 0x30)] != 0) return 1;
+    if (*(s32 *)(pvars + 0x30) != 0) {
+        if (D_001D5570[*(s32 *)(pvars + 0x30)] != 0) return 1;
     }
-    h1 = D_001A4BE0;
-    if (*(u8 **)(h1 + 0x35C) == self) {
-        if (*(s32 *)(h1 + 0x360) >= 2) return 1;
+    hero = D_001A4BE0;
+    if (*(u8 **)(hero + 0x35C) == moby) {
+        if (*(s32 *)(hero + 0x360) >= 2) return 1;
     }
-    if (func_L01_003FB640(self + 0x10, 1, self, *(f32 *)(self + 0x2C) * 1.1f / *(f32 *)(*(u8 **)(self + 0x24) + 0x24)) != 0) {
-        g1 = &D_L22_001E9840;
-        if (g1->f18 != 0) {
-            h2 = D_001A4BE0;
-            if (g1->f18 == *(u8 **)(h2 + 0x25C0) && *(u8 **)(h2 + 0x35C) == self) {
-                if (*(s32 *)(st + 0x20) != 0) {
-                    func_L01_0043B510(self[0xB0]);
-                    func_L01_004A3610(h2 + 0x80, h2 + 0x90);
+    if (func_L01_003FB640(moby + 0x10, 1, moby, *(f32 *)(moby + 0x2C) * 1.1f / *(f32 *)(*(u8 **)(moby + 0x24) + 0x24)) != 0) {
+        last_hit = &D_L22_001E9840;
+        if (last_hit->f18 != 0) {
+            hero_again = D_001A4BE0;
+            if (last_hit->f18 == *(u8 **)(hero_again + 0x25C0) && *(u8 **)(hero_again + 0x35C) == moby) {
+                if (*(s32 *)(pvars + 0x20) != 0) {
+                    func_L01_0043B510(moby[0xB0]);
+                    func_L01_004A3610(hero_again + 0x80, hero_again + 0x90);
                 }
                 return 1;
             }
-            g2 = &D_L22_001E9840;
-            if (*(u16 *)(g2->f18 + 0x34) & 0x20) {
-                p = func_L01_0045B958(g2->f18);
-                if (p != 0 && (*(u8 **)(p + 0x88) == self || *(u8 **)(p + 0x84) == self)) {
-                    id = *(s16 *)(g2->f18 + 0xAA);
-                    if (id == 0x1A4E || id == 0x1AA0 || id == 0x1BD3 || id == 0x16BE || id == 0x1BA0) return 1;
+            last_hit_again = &D_L22_001E9840;
+            if (*(u16 *)(last_hit_again->f18 + 0x34) & 0x20) {
+                walker = func_L01_0045B958(last_hit_again->f18);
+                if (walker != 0 && (*(u8 **)(walker + 0x88) == moby || *(u8 **)(walker + 0x84) == moby)) {
+                    moby_class = *(s16 *)(last_hit_again->f18 + 0xAA);
+                    if (moby_class == 0x1A4E || moby_class == 0x1AA0 || moby_class == 0x1BD3 || moby_class == 0x16BE || moby_class == 0x1BA0) return 1;
                 }
             }
         }

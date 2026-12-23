@@ -43,9 +43,12 @@ extern unsigned long D_001D6E28_sda;
 extern u8 D_1A3A80[];
 extern u8 D_1A3D70[];
 
+/* Returns the GS TEX0 word for a texture. The first use of a table entry reserves VRAM for its
+   palette and image and queues the upload (at most 64). Negative indices give the screen
+   buffers; -1/-2 and -3/-4 also append a packet, once, that copies the frame into new VRAM. */
 unsigned long func_L39_00589890(int index)
 {
-    Entry_00589890 *e;
+    Entry_00589890 *entry;
 
     if (index < 0) {
         if (index == -5) {
@@ -118,31 +121,31 @@ unsigned long func_L39_00589890(int index)
             return r;
         }
     } else {
-        e = &D_L39_0025DDC0[index];
-        if (e->tex0 == 0) {
-            s32 pal, img, shift;
-            unsigned long pw;
-            shift = e->width - 6;
-            if (shift < 0)
-                shift = 0;
-            pal = D_L39_002402F0 >> 8;
+        entry = &D_L39_0025DDC0[index];
+        if (entry->tex0 == 0) {
+            s32 palette_address, image_address, width_shift;
+            unsigned long palette_bits;
+            width_shift = entry->width - 6;
+            if (width_shift < 0)
+                width_shift = 0;
+            palette_address = D_L39_002402F0 >> 8;
             D_L39_002402F0 += 0x400;
-            img = D_L39_002402F0 >> 8;
-            D_L39_002402F0 += 1 << (e->width + e->height);
-            pw = (unsigned long)pal << 37;
-            pw |= 0x8000UL << 19;
-            e->tex0 = (img | ((unsigned long)(1 << shift) << 14) | ((unsigned long)e->format << 20) | ((unsigned long)e->width << 26) | ((unsigned long)e->height << 30) | pw) | 0x8000000000000000UL;
+            image_address = D_L39_002402F0 >> 8;
+            D_L39_002402F0 += 1 << (entry->width + entry->height);
+            palette_bits = (unsigned long)palette_address << 37;
+            palette_bits |= 0x8000UL << 19;
+            entry->tex0 = (image_address | ((unsigned long)(1 << width_shift) << 14) | ((unsigned long)entry->format << 20) | ((unsigned long)entry->width << 26) | ((unsigned long)entry->height << 30) | palette_bits) | 0x8000000000000000UL;
             if (0x3FF000 - D_L39_00245BB4 < D_L39_002402F0)
-                return e->tex0;
+                return entry->tex0;
             if (D_L39_0024B9FC < 64) {
                 Upload_00589890 *slot = D_L39_0025D9C0 + D_L39_0024B9FC;
-                slot->palette = (u32)D_L39_0024BA04 + (e->palette << 6);
+                slot->palette = (u32)D_L39_0024BA04 + (entry->palette << 6);
                 slot->zero = 0;
-                slot->paletteAddress = pal;
-                ((u32 *)D_L39_0025D9C0)[D_L39_0024B9FC * 4 + 2] = (u32)D_L39_0024BA04 + (e->image << 6);
-                slot->width = e->width;
-                slot->height = e->height;
-                slot->imageAddress = img;
+                slot->paletteAddress = palette_address;
+                ((u32 *)D_L39_0025D9C0)[D_L39_0024B9FC * 4 + 2] = (u32)D_L39_0024BA04 + (entry->image << 6);
+                slot->width = entry->width;
+                slot->height = entry->height;
+                slot->imageAddress = image_address;
                 D_L39_0024B9FC++;
             }
         }

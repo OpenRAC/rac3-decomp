@@ -12,14 +12,16 @@ extern s32 func_L01_003FB640(f32 *, s32, u8 *, f32);
 __asm__(".extern D_L30_001DD730, 4");
 extern f32 D_L30_001DD730;
 extern s32 D_L30_001E9018 __attribute__((section(".data")));
-typedef struct { u8 pad0[0x1B24]; s32 x1B24; u8 pad1B28[0x25C0 - 0x1B28]; s32 x25C0; } D_1A4BE0_T;
+typedef struct { u8 pad0[0x1B24]; s32 held_gadget; u8 pad1B28[0x25C0 - 0x1B28]; s32 hero_moby; } D_1A4BE0_T;
 extern D_1A4BE0_T D_001A4BE0;
-void func_L30_003509A8(O_3501B0 *self) {
-    vec_add_ab(self->x10, self->x10, self->x68->x30);
-    if (func_L01_003FB640((f32 *)self->x10, 0x10, (u8 *)self, D_L30_001DD730) != 0) {
-        s32 v = D_L30_001E9018;
-        if (v == 0 || (v != D_001A4BE0.x25C0 && v != D_001A4BE0.x1B24)) {
-            func_L01_004450F0(self, 1, -1);
+/* Moves the shot by its velocity and checks it against the world with a sphere. A hit on
+   anything but the hero or the gadget he holds switches it to state 1 (explode). */
+void func_L30_003509A8(O_3501B0 *moby) {
+    vec_add_ab(moby->x10, moby->x10, moby->x68->x30);
+    if (func_L01_003FB640((f32 *)moby->x10, 0x10, (u8 *)moby, D_L30_001DD730) != 0) {
+        s32 hit_moby = D_L30_001E9018;
+        if (hit_moby == 0 || (hit_moby != D_001A4BE0.hero_moby && hit_moby != D_001A4BE0.held_gadget)) {
+            func_L01_004450F0(moby, 1, -1);
         }
     }
 }

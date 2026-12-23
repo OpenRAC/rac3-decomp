@@ -63,9 +63,9 @@ typedef struct {
 
 typedef struct {
     u8 pad_0[3];
-    u8 b3;
+    u8 blend;
     u32 rgba;
-    u8 alpha;
+    u8 rotation;
     u8 pad_9;
     s16 age;
     f32 size;
@@ -75,60 +75,63 @@ typedef struct {
     f32 w;
 } S_003B43F8;
 
-void func_L32_003B43F8(u8 *a0, u8 *a1) {
-    S_003B43F8 *s = (S_003B43F8 *)a0;
-    P_003B43F8 *p = (P_003B43F8 *)a1;
+/* Particle update for the projectile's trail. On the first frame it places the particle near the
+   trail's tail; after that it moves it forward along the arc and animates its size, rotation and
+   fade. */
+void func_L32_003B43F8(u8 *particle, u8 *info) {
+    S_003B43F8 *s = (S_003B43F8 *)particle;
+    P_003B43F8 *state = (P_003B43F8 *)info;
     u8 *moby;
-    u8 *vars;
-    u8 *sys;
-    f32 sz;
+    u8 *pvars;
+    u8 *emitter;
+    f32 size;
     f32 t;
-    f32 k0;
-    f32 k1;
-    f32 lo;
-    f32 hi;
-    u16 c;
-    vu0_v4 v0;
-    vu0_v4 v1;
-    vu0_v4 d;
+    f32 size_scale;
+    f32 speed_scale;
+    f32 start_rotation;
+    f32 end_rotation;
+    u16 spin;
+    vu0_v4 arc_pos;
+    vu0_v4 next_arc_pos;
+    vu0_v4 step;
 
-    if (p == 0)
+    if (state == 0)
         return;
-    moby = p->moby;
-    sys = D_L32_001E2440;
-    if (moby == 0 || sys == 0)
+    moby = state->moby;
+    emitter = D_L32_001E2440;
+    if (moby == 0 || emitter == 0)
         return;
-    vars = *(u8 **)(moby + 0x68);
-    if (vars == 0)
+    pvars = *(u8 **)(moby + 0x68);
+    if (pvars == 0)
         return;
-    if (p->flags & 1) {
-        p->t = (*(f32 *)(vars + 0x34) - *(f32 *)(vars + 0x3C) * 0.3f < 0.0f) ? 0.0f : *(f32 *)(vars + 0x34) - *(f32 *)(vars + 0x3C) * 0.3f;
-        func_L32_003B41E8_003B43F8(moby, &v0, &p->t, -1.0f, 0.01f);
+    if (state->flags & 1) {
+        state->t = (*(f32 *)(pvars + 0x34) - *(f32 *)(pvars + 0x3C) * 0.3f < 0.0f) ? 0.0f : *(f32 *)(pvars + 0x34) - *(f32 *)(pvars + 0x3C) * 0.3f;
+        func_L32_003B41E8_003B43F8(moby, &arc_pos, &state->t, -1.0f, 0.01f);
         func_00382580(&s->x, 0.0f, D_L32_001DED60);
-        vec_add_ab(&s->x, &s->x, &v0);
+        vec_add_ab(&s->x, &s->x, &arc_pos);
         s->y += D_L32_001DED74;
-        p->u = func_003824E0(0.0f, 1.0f);
-        s->rgba = func_0038DBD8(D_L32_001DED50, *(s32 *)(vars + 0x40) ? D_L32_001DED1C : D_L32_001DED20, func_003824E0(0.0f, 1.0f));
-        sz = func_003824E0(D_L32_001DED8C, D_L32_001DED88);
-        p->size = sz;
-        s->size = sz;
-        s->b3 = D_L32_001DED54;
+        state->u = func_003824E0(0.0f, 1.0f);
+        s->rgba = func_0038DBD8(D_L32_001DED50, *(s32 *)(pvars + 0x40) ? D_L32_001DED1C : D_L32_001DED20, func_003824E0(0.0f, 1.0f));
+        size = func_003824E0(D_L32_001DED8C, D_L32_001DED88);
+        state->size = size;
+        s->size = size;
+        s->blend = D_L32_001DED54;
     }
-    t = func_L03_0034B440(1, 0, 0, (f32)s->age, (f32)p->life, 1.0f);
-    k0 = (1.0f < (1.0f - t) / (1.0f - func_003C4088(D_L32_001DED7C, D_L32_001DED78, p->u)))
-        ? 1.0f : (1.0f - t) / (1.0f - func_003C4088(D_L32_001DED7C, D_L32_001DED78, p->u));
-    k1 = (1.0f < (1.0f - t) / (1.0f - func_003C4088(D_L32_001DED84, D_L32_001DED80, p->u)))
-        ? 1.0f : (1.0f - t) / (1.0f - func_003C4088(D_L32_001DED84, D_L32_001DED80, p->u));
-    func_L32_003B41E8_003B43F8(moby, &v0, &p->t, -1.0f, 0.01f);
-    p->t = (1.0f < p->t + D_L32_001DEDC8 * k1 * D_L32_001DECF0) ? 1.0f : p->t + D_L32_001DEDC8 * k1 * D_L32_001DECF0;
-    func_L32_003B41E8_003B43F8(moby, &v1, &p->t, -1.0f, 0.01f);
-    vec_sub_ba(&d, &v1, &v0);
-    vec_add_ab(&s->x, &s->x, &d);
-    c = p->color;
-    lo = (f32)(c & 0xFF);
-    hi = lo + (lo + D_L32_001DED70 * (f32)p->life * (f32)(c >> 8) * 0.00390625f);
-    s->alpha = func_003C4088(lo, hi, func_L03_0034B148(s->age, p->life, 0.0f));
-    s->size = p->size * k0;
-    s->rgba = (s->rgba & 0xFFFFFF) | ((s32)(D_L32_001DED6C * k0) << 24);
+    t = func_L03_0034B440(1, 0, 0, (f32)s->age, (f32)state->life, 1.0f);
+    size_scale = (1.0f < (1.0f - t) / (1.0f - func_003C4088(D_L32_001DED7C, D_L32_001DED78, state->u)))
+        ? 1.0f : (1.0f - t) / (1.0f - func_003C4088(D_L32_001DED7C, D_L32_001DED78, state->u));
+    speed_scale = (1.0f < (1.0f - t) / (1.0f - func_003C4088(D_L32_001DED84, D_L32_001DED80, state->u)))
+        ? 1.0f : (1.0f - t) / (1.0f - func_003C4088(D_L32_001DED84, D_L32_001DED80, state->u));
+    func_L32_003B41E8_003B43F8(moby, &arc_pos, &state->t, -1.0f, 0.01f);
+    state->t = (1.0f < state->t + D_L32_001DEDC8 * speed_scale * D_L32_001DECF0) ? 1.0f : state->t + D_L32_001DEDC8 * speed_scale * D_L32_001DECF0;
+    func_L32_003B41E8_003B43F8(moby, &next_arc_pos, &state->t, -1.0f, 0.01f);
+    vec_sub_ba(&step, &next_arc_pos, &arc_pos);
+    vec_add_ab(&s->x, &s->x, &step);
+    spin = state->color;
+    start_rotation = (f32)(spin & 0xFF);
+    end_rotation = start_rotation + (start_rotation + D_L32_001DED70 * (f32)state->life * (f32)(spin >> 8) * 0.00390625f);
+    s->rotation = func_003C4088(start_rotation, end_rotation, func_L03_0034B148(s->age, state->life, 0.0f));
+    s->size = state->size * size_scale;
+    s->rgba = (s->rgba & 0xFFFFFF) | ((s32)(D_L32_001DED6C * size_scale) << 24);
 }
 /* localdecomp:end func_L32_003B43F8 */

@@ -81,11 +81,13 @@ extern void func_11F0A0(s32);
 extern void func_003C3A48(void);
 extern void *func_003CB798(s32, void *, s32, s32);
 extern void func_003C3A18(void);
-void func_003C3B38(s32 a0, s32 a1) {
+/* Draws count mobys starting at the given one through func_003CB798, restoring the scratchpad
+   block before the call and saving it again afterwards. */
+void func_003C3B38(s32 mobys, s32 count) {
     func_003A97F8(0x47, 0x5360B);
     func_11F0A0(0);
     func_003C3A48();
-    D_001DA498_003C3B38 = func_003CB798(a0, D_001DA498_003C3B38, a1, 0);
+    D_001DA498_003C3B38 = func_003CB798(mobys, D_001DA498_003C3B38, count, 0);
     func_003C3A18();
     D_001DA498_003C3B38 = (u8 *)D_001DA498_003C3B38 - 0x10;
 }
@@ -99,16 +101,18 @@ extern s32 D_001DA4E4[];
 extern u8 *D_001DA530;
 extern u8 D_002FC1A0[];
 /* localdecomp:start func_003C3BB8 */
+/* Finishes a frame of moby drawing: links in the deferred DMA segments and, if any were queued,
+   the animated texture uploads. */
 void func_003C3BB8(void) {
-    s32 t;
+    s32 pending;
     func_003C3478();
     func_003C39A8();
-    t = D_001DA4E4[0];
-    if (t != 0) {
+    pending = D_001DA4E4[0];
+    if (pending != 0) {
         func_003C3640();
     }
-    t = D_001DA530 > D_002FC1A0;
-    if (t) {
+    pending = D_001DA530 > D_002FC1A0;
+    if (pending) {
         func_003C3780();
     }
 }
@@ -123,17 +127,19 @@ extern s32 D_001DA498;
 extern s32 D_001DA49C;
 extern s32 D_001DA4D4;
 
+/* Draws the whole moby table for this frame: sets up, passes every moby to func_003CB798 and
+   finishes. A request flag in D_001DA4D4 changes the draw mode from 1 to 3 for one frame. */
 void func_003C3C18(void) {
-    s32 var_a3;
+    s32 mode;
 
     func_003C3A78();
     func_003C39F0();
-    var_a3 = 1;
+    mode = 1;
     if (D_001DA4D4 != 0) {
         D_001DA4D4 = 0;
-        var_a3 = 3;
+        mode = 3;
     }
-    D_001DA498 = func_003CB798_003C3C18(D_001DA49C, D_001DA498, -1, var_a3);
+    D_001DA498 = func_003CB798_003C3C18(D_001DA49C, D_001DA498, -1, mode);
     func_003C3BB8();
 }
 /* localdecomp:end func_003C3C18 */
@@ -143,17 +149,20 @@ LINKER_REMNANT("asm/boot_elf/remnants", func_003C3C78);
 /* localdecomp:start func_003C3C98 */
 extern int D_001DA49C;
 extern int D_001DA4A4;
+/* Walks the moby table reading each moby's class pointer and has no other effect; probably what
+   is left of a debug report. Returns the last value read, or the table end address when the
+   table is empty. */
 int func_003C3C98(void) {
-    unsigned char *current = (unsigned char *)(*(volatile int *)&D_001DA49C);
+    unsigned char *moby = (unsigned char *)(*(volatile int *)&D_001DA49C);
     unsigned char *end = (unsigned char *)(*(volatile int *)&D_001DA4A4);
-    int result = (int)end;
+    int last_class = (int)end;
 
-    if (current != end) {
+    if (moby != end) {
         do {
-            result = *(int *)(current + 0x24);
-            current += 0x100;
-        } while (current != end);
+            last_class = *(int *)(moby + 0x24);
+            moby += 0x100;
+        } while (moby != end);
     }
-    return result;
+    return last_class;
 }
 /* localdecomp:end func_003C3C98 */

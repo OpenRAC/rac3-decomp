@@ -40,19 +40,21 @@ extern void func_003B6CC8();
 extern void func_003B6D28();
 extern void func_003B6D68();
 extern void func_003B6E50();
+/* Marks all four save slots selectable and gives each the action for the screen's mode; in load
+   mode an empty slot gets the sound-only action. */
 void func_003B6E78(s32 unused) {
-    s32 i;
-    s32 m = D_001D8A18_003B6E78;
-    for (i = 0; i < 4; i++) {
-        D_001D8A48_003B6E78[i].on = 1;
-        switch (m) {
-        case 0: D_001D8A4C[i].fn = func_003B6D28; break;
+    s32 slot;
+    s32 mode = D_001D8A18_003B6E78;
+    for (slot = 0; slot < 4; slot++) {
+        D_001D8A48_003B6E78[slot].on = 1;
+        switch (mode) {
+        case 0: D_001D8A4C[slot].fn = func_003B6D28; break;
         case 1:
-            D_001D8A4C[i].fn = func_003B6CC8;
-            if (D_142430[i].a[12] == -1) D_001D8A4C[i].fn = func_003B6E50;
+            D_001D8A4C[slot].fn = func_003B6CC8;
+            if (D_142430[slot].a[12] == -1) D_001D8A4C[slot].fn = func_003B6E50;
             break;
-        case 2: D_001D8A4C[i].fn = func_003B6C00; break;
-        case 3: D_001D8A4C[i].fn = func_003B6D68; break;
+        case 2: D_001D8A4C[slot].fn = func_003B6C00; break;
+        case 3: D_001D8A4C[slot].fn = func_003B6D68; break;
         }
     }
 }

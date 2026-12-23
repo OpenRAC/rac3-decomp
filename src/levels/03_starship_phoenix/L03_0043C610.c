@@ -15,45 +15,48 @@ extern E_0043C610 *D_L03_001E085C; __asm__(".extern D_L03_001E085C, 16");
 extern s32 D_001DF4C0_sda; __asm__(".extern D_001DF4C0_sda, 4");
 extern u8 *D_001E0854_sda; __asm__(".extern D_001E0854_sda, 4");
 
-void func_L03_0043C610(A_0043C610 *a, B_0043C610 *b, s32 c) {
-    s32 moved, diff, k, m;
-    E_0043C610 *e;
-    if (b->s20 == 0) {
-        k = func_L03_0043C438(a, c);
-        if (k != -1) {
-            b->s24 = k;
-            b->s20 = 1;
+/* Keeps a light attached to a moby: on the first call finds a light slot (giving up for good if
+   there is none), then moves the light when the moby moves or turns and recolors it when the
+   moby's color (+0x78) changes. The light's last position, rotation and color are kept in b. */
+void func_L03_0043C610(A_0043C610 *moby, B_0043C610 *light, s32 group) {
+    s32 has_moved, color_changed, slot, visible;
+    E_0043C610 *light_row;
+    if (light->s20 == 0) {
+        slot = func_L03_0043C438(moby, group);
+        if (slot != -1) {
+            light->s24 = slot;
+            light->s20 = 1;
         }
-        if (b->s20 != 0) {
-            a->fl34 |= 0x41;
-            b->h2c = 8;
-            b->h2e = func_00382498(0, 7);
+        if (light->s20 != 0) {
+            moby->fl34 |= 0x41;
+            light->h2c = 8;
+            light->h2e = func_00382498(0, 7);
         } else {
-            b->s20 = -1;
+            light->s20 = -1;
             return;
         }
     } else {
-        if (b->s20 == -1) return;
-        moved = func_0038CF00((u8 *)a + 0x10, b) > 0.0001f;
-        moved |= (a->f8 != b->f18 || a->f4 != b->f14);
-        diff = a->w78 != b->s28;
-        if (moved == 0) {
-            if (diff == 0) return;
+        if (light->s20 == -1) return;
+        has_moved = func_0038CF00((u8 *)moby + 0x10, light) > 0.0001f;
+        has_moved |= (moby->f8 != light->f18 || moby->f4 != light->f14);
+        color_changed = moby->w78 != light->s28;
+        if (has_moved == 0) {
+            if (color_changed == 0) return;
         } else {
-            e = D_L03_001E085C + b->s24;
-            e->x = a->x;
-            e->y = a->y;
-            e->z = a->z;
-            func_0038D308(e, (u8 *)a + 0xF0);
-            if (b->h2c == 0) m = 1; else m = (D_001DF4C0_sda % b->h2c) == b->h2e;
-            func_L01_004B3338(b->s24, m);
+            light_row = D_L03_001E085C + light->s24;
+            light_row->x = moby->x;
+            light_row->y = moby->y;
+            light_row->z = moby->z;
+            func_0038D308(light_row, (u8 *)moby + 0xF0);
+            if (light->h2c == 0) visible = 1; else visible = (D_001DF4C0_sda % light->h2c) == light->h2e;
+            func_L01_004B3338(light->s24, visible);
         }
-        if (diff) {
-            func_L01_004B7FE8(D_001E0854_sda + b->s24 * 32, ((u8 *)a)[0x78], ((u8 *)a)[0x79], ((u8 *)a)[0x7A]);
+        if (color_changed) {
+            func_L01_004B7FE8(D_001E0854_sda + light->s24 * 32, ((u8 *)moby)[0x78], ((u8 *)moby)[0x79], ((u8 *)moby)[0x7A]);
         }
     }
-    *(u128_t *)b = *(u128_t *)((u8 *)a + 0x10);
-    *(u128_t *)((u8 *)b + 0x10) = *(u128_t *)((u8 *)a + 0xF0);
-    b->s28 = a->w78;
+    *(u128_t *)light = *(u128_t *)((u8 *)moby + 0x10);
+    *(u128_t *)((u8 *)light + 0x10) = *(u128_t *)((u8 *)moby + 0xF0);
+    light->s28 = moby->w78;
 }
 /* localdecomp:end func_L03_0043C610 */

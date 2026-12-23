@@ -21,6 +21,8 @@ __asm__(".extern D_001DA0D8, 16");
 extern volatile s32 *D_001DA088;
 extern s32 func_003B1308(void);
 
+/* GIF DMA completion handler for movie playback: if D_001DA0D8 is set, releases the frame at the
+   head of the output queue and clears the flag. */
 s32 func_003B1308(void) {
     extern void func_003B3158(volatile s32 *);
 
@@ -39,8 +41,10 @@ extern s32 func_12C908(s32);
 extern s32 D_001D5520;
 extern volatile s32 D_001DA0D0_003B1348[];
 extern volatile s32 D_001DA0D4[];
-void func_003B1348(s32 a) {
-    while (func_12C908(0) == a && D_001D5520 == 0) {
+/* Waits until the field reported by func_12C908 differs from `field` (or D_001D5520 is set),
+   then turns on movie frame display. */
+void func_003B1348(s32 field) {
+    while (func_12C908(0) == field && D_001D5520 == 0) {
     }
     D_001DA0D0_003B1348[0] = 1;
     D_001DA0D4[0] = 0;
@@ -50,6 +54,7 @@ void func_003B1348(s32 a) {
 /* localdecomp:start func_003B1398 */
 extern s32 D_001DA0D0[];
 
+/* Turns movie frame display off by clearing D_001DA0D0. */
 void func_003B1398(void) {
     D_001DA0D0[0] = 0;
 }

@@ -95,25 +95,27 @@ extern void func_0039C1A0();
 extern void func_003B39C8();
 extern void func_003B39F8();
 extern s32 D_001D888C;
+/* Front-end task 3: starts the card prompt with func_003B39C8 and func_003B39F8 as its two
+   callbacks, requests screen 4, then finishes. */
 void func_003B3B08(void)
 {
-  s32 (*new_var)();
-  s32 *new_var2;
-  s32 temp_3;
-  temp_3 = D_001D888C;
-  new_var2 = &D_001D888C;
-  switch (*new_var2)
+  s32 (*accept_callback)();
+  s32 *step_ptr;
+  s32 step;
+  step = D_001D888C;
+  step_ptr = &D_001D888C;
+  switch (*step_ptr)
   {
     case 0:
-      new_var = &func_003B39C8;
-      func_0039C1A0(new_var, 0, &func_003B39F8);
+      accept_callback = &func_003B39C8;
+      func_0039C1A0(accept_callback, 0, &func_003B39F8);
 
     case 1:
       func_003A12C0(4, 1, 1, 0, 0);
  do { } while (0);
-      temp_3 = *new_var2;
-      temp_3 = (s32) (temp_3 + 1);
-      D_001D888C = temp_3;
+      step = *step_ptr;
+      step = (s32) (step + 1);
+      D_001D888C = step;
       return;
 
     case 2:
@@ -139,6 +141,8 @@ extern void func_003B3A80();
 extern void func_003B3D98(void);
 extern void func_003B4218(void);
 extern void func_003B3D90(void);
+/* Front-end task 8: starts the card prompt with func_003B39C8 and func_003B3A80 as callbacks,
+   draws the prompt, accepts input after 30 frames, then finishes. */
 void func_003B3BA0(void) {
     switch (D_001D888C) {
     case 0:
@@ -149,7 +153,7 @@ void func_003B3BA0(void) {
         break;
     case 1:
         func_003B3D98();
-        { s32 t = D_001D8898; if (t > 0) { t--; D_001D8898 = t; } D_001D8898 = t; if (t == 0) func_003B4218(); }
+        { s32 frames_left = D_001D8898; if (frames_left > 0) { frames_left--; D_001D8898 = frames_left; } D_001D8898 = frames_left; if (frames_left == 0) func_003B4218(); }
         break;
     case 2:
         func_003B3D90();
@@ -161,6 +165,7 @@ void func_003B3BA0(void) {
 /* localdecomp:start func_003B3C60 */
 extern s32 D_001D888C;
 extern void func_003B3D90(void);
+/* Front-end task 5: waits two frames and finishes. */
 void func_003B3C60(void) {
     switch (D_001D888C) {
     case 0: D_001D888C = 1; break;
@@ -182,6 +187,8 @@ extern void func_003B3C60(void);
 extern void func_003B3730(void);
 extern void func_003B3690(void);
 extern void func_003A1398(s32, s32);
+/* Runs one step of the current front-end task (D_001D8888, 1 to 8); with no task it asks to
+   leave the current screen. */
 void func_003B3CC8(void) {
     switch (D_001D8888) {
     case 1:
@@ -218,6 +225,7 @@ void func_003B3CC8(void) {
 
 /* localdecomp:start func_003B3D90 */
 extern s32 D_001D8888;
+/* Ends the current front-end task. */
 void func_003B3D90(void) {
     D_001D8888 = 0;
 }

@@ -24,17 +24,20 @@ typedef struct { s32 n; E_0038DE18 e[1]; } H_0038DE18;
 extern s32 D_001D55D0_0038DE18[2];
 extern E_0038DE18 *D_001D55D8_0038DE18[2];
 extern u8 *D_001D55E0_0038DE18[2];
-void func_0038DE18(s32 i, s32 a1, H_0038DE18 *p) {
-    s32 n = p->n;
+/* Registers font font_index: font is its header and glyph_table holds a count followed by
+   two-word entries, with the kerning lists after them. Glyphs whose kerning list is empty get
+   their kerning offset cleared. */
+void func_0038DE18(s32 font_index, s32 font, H_0038DE18 *glyph_table) {
+    s32 glyph_count = glyph_table->n;
     s32 j;
-    D_001D55D0_0038DE18[i] = a1;
-    D_001D55D8_0038DE18[i] = p->e;
-    D_001D55E0_0038DE18[i] = (u8 *)p + n * 8 + 4;
-    for (j = 0; j < n; j++) {
-        E_0038DE18 *e = &D_001D55D8_0038DE18[i][j];
-        u8 *q = D_001D55E0_0038DE18[i] + ((e->f0 >> 2) & 0x3FFC);
-        if (q != 0 && q[3] != 0) {
-            e->f0 &= 0xFFFF000F;
+    D_001D55D0_0038DE18[font_index] = font;
+    D_001D55D8_0038DE18[font_index] = glyph_table->e;
+    D_001D55E0_0038DE18[font_index] = (u8 *)glyph_table + glyph_count * 8 + 4;
+    for (j = 0; j < glyph_count; j++) {
+        E_0038DE18 *glyph = &D_001D55D8_0038DE18[font_index][j];
+        u8 *kerning = D_001D55E0_0038DE18[font_index] + ((glyph->f0 >> 2) & 0x3FFC);
+        if (kerning != 0 && kerning[3] != 0) {
+            glyph->f0 &= 0xFFFF000F;
         }
     }
 }

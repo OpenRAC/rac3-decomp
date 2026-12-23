@@ -73,15 +73,18 @@ extern E_49E5B8 D_L01_002ED850[];
 extern u32 D_00142BA0[];
 extern u8 D_00142693[];
 
+/* Recomputes which rows of the menu titled with text 0x106 are unlocked: by one flag bit (types
+   0 and 2), by all the bits in a list (type 1) or by a byte flag (type 3); other rows are always
+   unlocked. */
 void func_L01_004A1910(void) {
     s32 i = 0;
-    s32 n;
+    s32 next_row;
     while (D_L01_002ED850[i].x0 != 0) {
         switch (D_L01_002ED850[i].x10) {
         case 1: {
             s32 k;
             D_L01_002ED850[i].x14 = 1;
-            n = i + 1;
+            next_row = i + 1;
             for (k = 0; ((u32 *)D_L01_002ED850[i].xC)[k] != 0; k++) {
                 D_L01_002ED850[i].x14 = D_L01_002ED850[i].x14 && (D_00142BA0[((u32 *)D_L01_002ED850[i].xC)[k] >> 2] & (1 << (((u32 *)D_L01_002ED850[i].xC)[k] & 31))) != 0;
             }
@@ -89,26 +92,26 @@ void func_L01_004A1910(void) {
         }
         case 0:
         case 2: {
-            E_49E5B8 *e = &D_L01_002ED850[i];
-            n = i + 1;
-            e->x14 = (D_00142BA0[(u32)D_L01_002ED850[i].xC >> 2] & (1 << ((u32)D_L01_002ED850[i].xC & 31))) != 0;
+            E_49E5B8 *row = &D_L01_002ED850[i];
+            next_row = i + 1;
+            row->x14 = (D_00142BA0[(u32)D_L01_002ED850[i].xC >> 2] & (1 << ((u32)D_L01_002ED850[i].xC & 31))) != 0;
             break;
         }
         case 3: {
-            E_49E5B8 *e = &D_L01_002ED850[i];
-            n = i + 1;
-            e->x14 = D_00142693[0] != 0;
+            E_49E5B8 *row = &D_L01_002ED850[i];
+            next_row = i + 1;
+            row->x14 = D_00142693[0] != 0;
             break;
         }
         case 4:
         default: {
-            E_49E5B8 *e = &D_L01_002ED850[i];
-            n = i + 1;
-            e->x14 = 1;
+            E_49E5B8 *row = &D_L01_002ED850[i];
+            next_row = i + 1;
+            row->x14 = 1;
             break;
         }
         }
-        i = n;
+        i = next_row;
     }
 }
 /* localdecomp:end func_L01_004A1910 */
@@ -125,7 +128,10 @@ extern s32 func_L01_00517748(s32);
 extern void func_L01_00516090_004A1AC8(s32);
 extern s32 func_L01_00499C80(void);
 
-void func_L01_004A1AC8(s32 arg0) {
+/* Activates the selected row of the menu titled with text 0x106, if it is unlocked: types 0 and
+   1 queue one entry or a list of entries; type 4 rows open the help log (label 0x1CF), the
+   options menu (0x112) or the screen from func_L01_00499C80 (0x113). */
+void func_L01_004A1AC8(s32 screen) {
     s32 k;
     if (!D_L01_002ED850[D_L01_001D9660].x14) return;
     switch (D_L01_002ED850[D_L01_001D9660].x10) {
@@ -150,16 +156,16 @@ void func_L01_004A1AC8(s32 arg0) {
             switch (D_L01_002ED850[D_L01_001D9660].x0) {
             case 0x1CF:
                 func_L01_00517748(func_L01_004A2240());
-                func_L01_00516090_004A1AC8(arg0);
+                func_L01_00516090_004A1AC8(screen);
                 break;
             case 0x112:
                 func_L01_004A0A78_004A1AC8(1);
                 func_L01_00517748(func_L01_0049F168(0));
-                func_L01_00516090_004A1AC8(arg0);
+                func_L01_00516090_004A1AC8(screen);
                 break;
             case 0x113:
                 func_L01_00517748(func_L01_00499C80());
-                func_L01_00516090_004A1AC8(arg0);
+                func_L01_00516090_004A1AC8(screen);
                 break;
             }
         }
@@ -176,15 +182,17 @@ extern s32 D_L01_001D9664;
 extern s32 D_L01_001D9668;
 extern u8 D_L01_00160C40[];
 
+/* Takes two pooled buffers and gives them, with the level's disc table, to the image loader of
+   this menu. */
 void func_L01_004A1CA8(void) {
-    u8 *p;
-    s32 v;
+    u8 *disc_table;
+    s32 loader;
 
     D_L01_001D9664 = func_L01_0047EF58(0);
     D_L01_001D9668 = func_L01_0047EF58(0);
-    v = func_L01_00494160(0);
-    p = D_L01_00160C40;
-    func_L01_00494390(v, D_L01_001D9664, D_L01_001D9668, *(s32 *)(p + 0x4954), p + 0x7070);
+    loader = func_L01_00494160(0);
+    disc_table = D_L01_00160C40;
+    func_L01_00494390(loader, D_L01_001D9664, D_L01_001D9668, *(s32 *)(disc_table + 0x4954), disc_table + 0x7070);
 }
 /* localdecomp:end func_L01_004A1CA8 */
 
@@ -193,9 +201,10 @@ extern void *D_L01_001D9664_004A1D00;
 extern void *D_L01_001D9668_004A1D00;
 extern void *func_L01_00494160_004A1D00(s32);
 extern void func_L01_0047F018(s32);
+/* Shuts down this menu's image loader and returns its two buffers to the pool. */
 void func_L01_004A1D00(void) {
-    O_49A988 *o = ((O_49A988 * (*)(s32))func_L01_00494160_004A1D00)(0);
-    o->vt->fn(o);
+    O_49A988 *loader = ((O_49A988 * (*)(s32))func_L01_00494160_004A1D00)(0);
+    loader->vt->fn(loader);
     func_L01_0047F018((*(s32 *)&D_L01_001D9664_004A1D00));
     func_L01_0047F018((*(s32 *)&D_L01_001D9668_004A1D00));
 }

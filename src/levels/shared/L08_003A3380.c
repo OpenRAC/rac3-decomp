@@ -38,30 +38,35 @@ extern void func_L08_003A37A0(S_Moby3A1638 *);
 extern void func_L01_00456BD0(S_Moby3A1638 *, s32);
 extern void func_L01_00456C98(S_Moby3A1638 *, s32, s32, s32, s32, s32, s32, s32, s32, s32, f32, f32, f32);
 
-s32 func_L08_003A3380(S_Moby3A1638 *m) {
-    S_Vars3A1638 *v = m->vars;
+/* Per-frame update of an enemy moby: sets it up in state 0, handles hits and infection, runs the
+   death routine when its damage record says so, and picks its team and target. Returns 1 when
+   the moby was killed or is not wanted, else 0. */
+s32 func_L08_003A3380(S_Moby3A1638 *moby) {
+    S_Vars3A1638 *pvars = moby->vars;
 
-    if (m->state == 0) {
-        if (func_L08_003A34C8(m) != 0) {
+    if (moby->state == 0) {
+        if (func_L08_003A34C8(moby) != 0) {
             return 1;
         }
     }
-    if (v->b3E == 2) goto special;
-    if (func_L01_00452FB0(m, v->v160, 0, 0, 0) != 0) {
-        func_L02_003A5138_003A3380(m);
+    if (pvars->b3E == 2) goto special;
+    if (func_L01_00452FB0(moby, pvars->v160, 0, 0, 0) != 0) {
+        func_L02_003A5138_003A3380(moby);
     }
-    func_L01_00452860(m, v->v30, 0);
-    if (v->b5E != 0) {
+    func_L01_00452860(moby, pvars->v30, 0);
+    if (pvars->b5E != 0) {
 special:
-        func_L08_003A37A0(m);
+        func_L08_003A37A0(moby);
         return 1;
     }
-    if (v->b5F != 0) {
-        func_L01_00456BD0(m, 5);
-        func_L01_00456C98(m, v->i304, 0, 0, 0, 0, 3, 0, 0, 0, v->f308, 10.0f, 1.0f);
+    /* The byte at +0x5F is probably the infected flag: it moves the enemy to another team and
+       changes which teams it targets. */
+    if (pvars->b5F != 0) {
+        func_L01_00456BD0(moby, 5);
+        func_L01_00456C98(moby, pvars->i304, 0, 0, 0, 0, 3, 0, 0, 0, pvars->f308, 10.0f, 1.0f);
     } else {
-        func_L01_00456BD0(m, 3);
-        func_L01_00456C98(m, v->i304, 0, 0, 0, 0, 1, 0, 0, 0, v->f308, 10.0f, 1.0f);
+        func_L01_00456BD0(moby, 3);
+        func_L01_00456C98(moby, pvars->i304, 0, 0, 0, 0, 1, 0, 0, 0, pvars->f308, 10.0f, 1.0f);
     }
     return 0;
 }

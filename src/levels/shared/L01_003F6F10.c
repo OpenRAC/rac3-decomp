@@ -3,6 +3,7 @@
 /* localdecomp:start func_L01_003F6F10 */
 extern s32 D_L01_001E5500[];
 
+/* Empties the queue of screen markers. */
 void func_L01_003F6F10(void) {
     D_L01_001E5500[0] = 0;
 }

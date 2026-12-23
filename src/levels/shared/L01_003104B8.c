@@ -25,6 +25,8 @@ typedef struct {
 extern Ent_003104B8 *D_L01_001E172C;
 extern s32 func_0038CAD0(void *);
 
+/* Goes through the ten-entry table and, for each entry tagged with `key`, counts its timer down;
+   an entry whose timer has run out is cleared. */
 void func_L01_003104B8(s32 key) {
     s32 i;
 

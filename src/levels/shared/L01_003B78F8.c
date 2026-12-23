@@ -59,41 +59,43 @@ extern void func_L01_003B7290_003B78F8(u8 *a0, u8 *a1, s32 a2);
 extern void func_L01_003B7568(u8 *a0, u8 *a1, s32 a2);
 extern u8 *D_L01_001E001C_003B78F8[];
 
-void func_L01_003B78F8(u8 *a0, u8 *s, s32 a2, f32 t) {
-    Fn_003B52B0 *r;
-    if (*(s32 *)(s + 0x6C) != -1) {
-        if (*(s32 *)s == 0x194C) {
-            if (func_L01_003B71B0(a0, s) == 0) {
-                *(s32 *)(s + 0x24) = 1;
+/* Spawns a wave of count enemies the way the spawner is set up: through its carrier, as saucers,
+   as class 0x1AB4, or directly. first_set_share is the share for the first spawn point set. */
+void func_L01_003B78F8(u8 *self, u8 *spawner, s32 count, f32 first_set_share) {
+    Fn_003B52B0 *iface;
+    if (*(s32 *)(spawner + 0x6C) != -1) {
+        if (*(s32 *)spawner == 0x194C) {
+            if (func_L01_003B71B0(self, spawner) == 0) {
+                *(s32 *)(spawner + 0x24) = 1;
             } else {
-                *(s32 *)(s + 0x24) = *(s32 *)(s + 0x80);
+                *(s32 *)(spawner + 0x24) = *(s32 *)(spawner + 0x80);
             }
             return;
         }
-        if (t == 1.0f && *(s32 *)(s + 0x70) == 0) {
-            func_L01_003B6B68(a0, s, *(s32 *)s, a2, 1);
+        if (first_set_share == 1.0f && *(s32 *)(spawner + 0x70) == 0) {
+            func_L01_003B6B68(self, spawner, *(s32 *)spawner, count, 1);
             return;
         }
-        if (t == 0.0f && *(s32 *)(s + 0x74) == 0) {
-            func_L01_003B6B68(a0, s, *(s32 *)s, a2, 1);
+        if (first_set_share == 0.0f && *(s32 *)(spawner + 0x74) == 0) {
+            func_L01_003B6B68(self, spawner, *(s32 *)spawner, count, 1);
             return;
         }
-        r = func_L01_00326D98();
-        if (((s32 (*)(u8 *))r[2])(D_L01_001E001C_003B78F8[0] + (*(s32 *)(s + 0x6C) << 8)) == 0) {
-            *(s32 *)(s + 0x24) = 1;
+        iface = func_L01_00326D98();
+        if (((s32 (*)(u8 *))iface[2])(D_L01_001E001C_003B78F8[0] + (*(s32 *)(spawner + 0x6C) << 8)) == 0) {
+            *(s32 *)(spawner + 0x24) = 1;
             return;
         }
-        func_L01_003B6EB8(a0, s, a2);
-        func_L01_003B7140(a0, (s32 *)s);
-        *(s32 *)(s + 0x24) = *(s32 *)(s + 0x80);
-        a0[0xBC] = a0[0x20];
-        ((void (*)(u8 *, s32, s32))func_L01_004450F0)(a0, 4, -1);
-    } else if (*(s32 *)s == 0x18AD) {
-        func_L01_003B7290_003B78F8(a0, s, a2);
-    } else if (*(s32 *)s == 0x1AB4) {
-        func_L01_003B7568(a0, s, a2);
+        func_L01_003B6EB8(self, spawner, count);
+        func_L01_003B7140(self, (s32 *)spawner);
+        *(s32 *)(spawner + 0x24) = *(s32 *)(spawner + 0x80);
+        self[0xBC] = self[0x20];
+        ((void (*)(u8 *, s32, s32))func_L01_004450F0)(self, 4, -1);
+    } else if (*(s32 *)spawner == 0x18AD) {
+        func_L01_003B7290_003B78F8(self, spawner, count);
+    } else if (*(s32 *)spawner == 0x1AB4) {
+        func_L01_003B7568(self, spawner, count);
     } else {
-        func_L01_003B6B68(a0, s, *(s32 *)s, a2, 1);
+        func_L01_003B6B68(self, spawner, *(s32 *)spawner, count, 1);
     }
 }
 /* localdecomp:end func_L01_003B78F8 */

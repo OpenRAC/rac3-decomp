@@ -29,60 +29,63 @@ typedef struct {
     f32 fF8;
 } P_0034E8C0;
 
-void func_L33_0034E8C0(u8 *p) {
-    u8 *s = *(u8 **)(p + 0x68);
-    u8 *r;
-    f32 dmg;
+/* Handles hits on the vid-comic spitter (damage, flash, knockback, then the hit or dying state),
+   pushes the hero out of its body while it is not dying, and keeps it on the hero's depth plane.
+   Does nothing while it waits hidden in state 10. */
+void func_L33_0034E8C0(u8 *moby) {
+    u8 *pvars = *(u8 **)(moby + 0x68);
+    u8 *hit;
+    f32 damage;
 
-    if (p[0x20] == 10 && *(s32 *)(s + 0x9C) != 0) {
+    if (moby[0x20] == 10 && *(s32 *)(pvars + 0x9C) != 0) {
         return;
     }
-    func_0038CAD0(s + 0x74);
-    func_L01_0044ABD0(p, s);
-    r = func_L01_00447490(p, 0x10000, 0);
-    if (r != 0) {
-        p[0xA8] = 0xFF;
-        dmg = *(f32 *)(r + 0x2C);
-        if (0.0f < dmg) {
-            if (p[0x20] != 1 && *(s32 *)(s + 0x74) <= 0) {
-                *(f32 *)(s + 0x10) -= dmg;
-                if (*(u8 **)(r + 0x20) != 0 && *(s16 *)(*(u8 **)(r + 0x20) + 0xAA) == 0x173F) {
-                    *(s32 *)(s + 0x74) = D_L33_001DD774;
+    func_0038CAD0(pvars + 0x74);
+    func_L01_0044ABD0(moby, pvars);
+    hit = func_L01_00447490(moby, 0x10000, 0);
+    if (hit != 0) {
+        moby[0xA8] = 0xFF;
+        damage = *(f32 *)(hit + 0x2C);
+        if (0.0f < damage) {
+            if (moby[0x20] != 1 && *(s32 *)(pvars + 0x74) <= 0) {
+                *(f32 *)(pvars + 0x10) -= damage;
+                if (*(u8 **)(hit + 0x20) != 0 && *(s16 *)(*(u8 **)(hit + 0x20) + 0xAA) == 0x173F) {
+                    *(s32 *)(pvars + 0x74) = D_L33_001DD774;
                 } else {
-                    *(s32 *)(s + 0x74) = 0xC;
+                    *(s32 *)(pvars + 0x74) = 0xC;
                 }
-                s[9] = 0;
-                s[8] = 0;
-                s[7] = 0xFF;
-                func_003C4A40(p, s);
-                if (*(f32 *)(s + 0x10) <= 0.0f) {
-                    if (*(f32 *)(r + 0x10) < 0.0f) {
-                        ((S_0034E8C0 *)s)->f60 = -D_L33_001DD5BC;
-                        *(f32 *)(p + 0xF8) = D_L33_001DD584;
+                pvars[9] = 0;
+                pvars[8] = 0;
+                pvars[7] = 0xFF;
+                func_003C4A40(moby, pvars);
+                if (*(f32 *)(pvars + 0x10) <= 0.0f) {
+                    if (*(f32 *)(hit + 0x10) < 0.0f) {
+                        ((S_0034E8C0 *)pvars)->f60 = -D_L33_001DD5BC;
+                        *(f32 *)(moby + 0xF8) = D_L33_001DD584;
                     } else {
-                        ((S_0034E8C0 *)s)->f60 = D_L33_001DD5BC;
-                        *(f32 *)(p + 0xF8) = D_L33_001DD580;
+                        ((S_0034E8C0 *)pvars)->f60 = D_L33_001DD5BC;
+                        *(f32 *)(moby + 0xF8) = D_L33_001DD580;
                     }
-                    ((S_0034E8C0 *)s)->f68 = D_L33_001DD5C0;
-                    func_L33_0034EC28(p, 1);
+                    ((S_0034E8C0 *)pvars)->f68 = D_L33_001DD5C0;
+                    func_L33_0034EC28(moby, 1);
                 } else {
-                    if (*(f32 *)(r + 0x10) < 0.0f) {
-                        ((S_0034E8C0 *)s)->f60 = -D_L33_001DD604;
-                        *(f32 *)(p + 0xF8) = D_L33_001DD584;
+                    if (*(f32 *)(hit + 0x10) < 0.0f) {
+                        ((S_0034E8C0 *)pvars)->f60 = -D_L33_001DD604;
+                        *(f32 *)(moby + 0xF8) = D_L33_001DD584;
                     } else {
-                        ((S_0034E8C0 *)s)->f60 = D_L33_001DD604;
-                        *(f32 *)(p + 0xF8) = D_L33_001DD580;
+                        ((S_0034E8C0 *)pvars)->f60 = D_L33_001DD604;
+                        *(f32 *)(moby + 0xF8) = D_L33_001DD580;
                     }
-                    ((S_0034E8C0 *)s)->f68 = D_L33_001DD608;
-                    func_L33_0034EC28(p, 6);
+                    ((S_0034E8C0 *)pvars)->f68 = D_L33_001DD608;
+                    func_L33_0034EC28(moby, 6);
                 }
             }
         }
     }
-    if (p[0x20] != 1) {
-        func_L31_003473F0(p + 0x10, D_L33_001DD628, D_L33_001DD628);
+    if (moby[0x20] != 1) {
+        func_L31_003473F0(moby + 0x10, D_L33_001DD628, D_L33_001DD628);
     }
-    *(f32 *)(p + 0x14) = D_001A4C64[0];
+    *(f32 *)(moby + 0x14) = D_001A4C64[0];
 }
 /* localdecomp:end func_L33_0034E8C0 */
 
@@ -137,37 +140,39 @@ extern E_0034EA80 D_L33_001E17B0 __attribute__((section(".sdata")));
 extern E_0034EA80 D_L33_001E17D0 __attribute__((section(".sdata")));
 extern E_0034EA80 D_L33_001E17F0 __attribute__((section(".sdata")));
 
-void func_L33_0034EA80(u8 *p) {
-    u8 *s = *(u8 **)(p + 0x68);
-    f32 lim;
+/* Sets up the vid-comic spitter's pvars (3 health if none was set, motion record, default
+   activation ranges) and, the first time only, its three particle emitters. */
+void func_L33_0034EA80(u8 *moby) {
+    u8 *pvars = *(u8 **)(moby + 0x68);
+    f32 minimum;
 
-    if (*(s16 *)(s + 0x14) == 0) {
-        *(s16 *)(s + 0x14) = 3;
-        *(f32 *)(s + 0x10) = 3.0f;
+    if (*(s16 *)(pvars + 0x14) == 0) {
+        *(s16 *)(pvars + 0x14) = 3;
+        *(f32 *)(pvars + 0x10) = 3.0f;
     }
-    if (s[0x24] == 0) {
-        s[0x24] = 0x14;
+    if (pvars[0x24] == 0) {
+        pvars[0x24] = 0x14;
     }
-    *(f32 *)(s + 0x20) = 1.5f;
-    func_L31_00346998(p, s + 0x50);
-    *(s32 *)(s + 0xA0) = 0;
-    qzero(s + 0x80);
-    *(s32 *)(s + 0xA4) = 0;
-    *(s32 *)(s + 0xA8) = 0;
-    *(s32 *)(s + 0xAC) = 0;
-    *(s32 *)(s + 0xB0) = (*(s32 *)(s + 0xB0) * 5 + 2) / 6;
-    lim = *(f32 *)(s + 0xA0);
-    if (*(f32 *)(s + 0xB4) < lim) {
-        *(f32 *)(s + 0xB4) = D_L33_001DD638;
+    *(f32 *)(pvars + 0x20) = 1.5f;
+    func_L31_00346998(moby, pvars + 0x50);
+    *(s32 *)(pvars + 0xA0) = 0;
+    qzero(pvars + 0x80);
+    *(s32 *)(pvars + 0xA4) = 0;
+    *(s32 *)(pvars + 0xA8) = 0;
+    *(s32 *)(pvars + 0xAC) = 0;
+    *(s32 *)(pvars + 0xB0) = (*(s32 *)(pvars + 0xB0) * 5 + 2) / 6;
+    minimum = *(f32 *)(pvars + 0xA0);
+    if (*(f32 *)(pvars + 0xB4) < minimum) {
+        *(f32 *)(pvars + 0xB4) = D_L33_001DD638;
     }
-    if (*(f32 *)(s + 0xB8) < lim) {
-        *(f32 *)(s + 0xB8) = D_L33_001DD59C;
+    if (*(f32 *)(pvars + 0xB8) < minimum) {
+        *(f32 *)(pvars + 0xB8) = D_L33_001DD59C;
     }
-    if (*(f32 *)(s + 0xBC) < lim) {
-        *(f32 *)(s + 0xBC) = D_L33_001DD5A0;
+    if (*(f32 *)(pvars + 0xBC) < minimum) {
+        *(f32 *)(pvars + 0xBC) = D_L33_001DD5A0;
     }
-    ((S_0034EA80 *)s)->fC4 = -1;
-    ((S_0034EA80 *)s)->fC0 = 0;
+    ((S_0034EA80 *)pvars)->fC4 = -1;
+    ((S_0034EA80 *)pvars)->fC0 = 0;
     if (D_L33_001DD610 == 0) {
         D_L33_001DD610 = 1;
         func_L03_0034B218(D_L33_001E17D0.obj, D_L33_001DD6DC, D_L33_001DD6E0, D_L33_001DD6F4, D_L33_001DD6FC, (void *)func_L33_0034F250);
@@ -191,73 +196,76 @@ extern s32 D_L33_001DD58C;
 extern f32 D_L33_001DD5AC;
 extern f32 D_L33_001DD5F4;
 
-void func_L33_0034EC28(u8 *p, s32 state) {
-    func_L01_004450F0(p, state, -1);
-    switch (p[0x20]) {
+/* Sets the spitter's state and starts the matching animation; state 7 and state 10 pick one of
+   two idle animations at random. */
+void func_L33_0034EC28(u8 *moby, s32 state) {
+    func_L01_004450F0(moby, state, -1);
+    switch (moby[0x20]) {
     case 1:
-        if (p[0x43] != 8) {
-            func_003C3A10(p, 8, (s32)D_L33_001DD5AC, D_L33_001DD588);
+        if (moby[0x43] != 8) {
+            func_003C3A10(moby, 8, (s32)D_L33_001DD5AC, D_L33_001DD588);
         }
-        *(f32 *)(p + 0x48) = 1.0f;
-        *(f32 *)(p + 0x44) += *(f32 *)(p + 0x4C);
+        *(f32 *)(moby + 0x48) = 1.0f;
+        *(f32 *)(moby + 0x44) += *(f32 *)(moby + 0x4C);
         break;
     case 2:
         break;
     case 3:
-        if (p[0x43] != 1) {
-            func_003C3A10(p, 1, 0, D_L33_001DD588);
+        if (moby[0x43] != 1) {
+            func_003C3A10(moby, 1, 0, D_L33_001DD588);
         }
-        *(f32 *)(p + 0x48) = 1.0f;
+        *(f32 *)(moby + 0x48) = 1.0f;
         break;
     case 4:
-        if (p[0x43] != 5) {
-            func_003C3A10(p, 5, 0, D_L33_001DD588);
+        if (moby[0x43] != 5) {
+            func_003C3A10(moby, 5, 0, D_L33_001DD588);
         }
-        *(f32 *)(p + 0x48) = 1.0f;
+        *(f32 *)(moby + 0x48) = 1.0f;
         break;
     case 5:
-        if (p[0x43] != 4) {
-            func_003C3A10(p, 4, 0, D_L33_001DD588);
+        if (moby[0x43] != 4) {
+            func_003C3A10(moby, 4, 0, D_L33_001DD588);
         }
-        *(f32 *)(p + 0x48) = 1.0f;
+        *(f32 *)(moby + 0x48) = 1.0f;
         break;
     case 6:
-        func_003C3A10(p, 6, (s32)D_L33_001DD5F4, D_L33_001DD58C);
-        *(f32 *)(p + 0x48) = 1.0f;
-        *(f32 *)(p + 0x44) += *(f32 *)(p + 0x4C);
+        func_003C3A10(moby, 6, (s32)D_L33_001DD5F4, D_L33_001DD58C);
+        *(f32 *)(moby + 0x48) = 1.0f;
+        *(f32 *)(moby + 0x44) += *(f32 *)(moby + 0x4C);
         break;
     case 7:
         if (func_00382498(0, 1) == 0) {
-            if (p[0x43] != 2) {
-                func_003C3A10(p, 2, 0, D_L33_001DD588);
+            if (moby[0x43] != 2) {
+                func_003C3A10(moby, 2, 0, D_L33_001DD588);
             }
         } else {
-            if (p[0x43] != 3) {
-                func_003C3A10(p, 3, 0, D_L33_001DD588);
+            if (moby[0x43] != 3) {
+                func_003C3A10(moby, 3, 0, D_L33_001DD588);
             }
         }
-        *(f32 *)(p + 0x48) = 1.0f;
+        *(f32 *)(moby + 0x48) = 1.0f;
         break;
     case 8:
-        if (p[0x43] != 0) {
-            func_003C3A10(p, 0, 0, D_L33_001DD588);
+        if (moby[0x43] != 0) {
+            func_003C3A10(moby, 0, 0, D_L33_001DD588);
         }
+    /* State 8 falls through to here, with the same test. */
     case 9:
-        if (p[0x43] != 0) {
-            func_003C3A10(p, 0, 0, D_L33_001DD588);
+        if (moby[0x43] != 0) {
+            func_003C3A10(moby, 0, 0, D_L33_001DD588);
         }
         break;
     case 10:
         if (func_00382498(0, 1) == 0) {
-            if (p[0x43] != 2) {
-                func_003C3A10(p, 2, 0, D_L33_001DD588);
+            if (moby[0x43] != 2) {
+                func_003C3A10(moby, 2, 0, D_L33_001DD588);
             }
         } else {
-            if (p[0x43] != 3) {
-                func_003C3A10(p, 3, 0, D_L33_001DD588);
+            if (moby[0x43] != 3) {
+                func_003C3A10(moby, 3, 0, D_L33_001DD588);
             }
         }
-        *(f32 *)(p + 0x48) = 1.0f;
+        *(f32 *)(moby + 0x48) = 1.0f;
         break;
     }
 }

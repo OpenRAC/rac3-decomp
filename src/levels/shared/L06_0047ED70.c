@@ -20,6 +20,9 @@ extern unsigned char D_00142693[];
 __asm__(".extern D_00142693, 16");
 int func_L01_0041A4F0(void);
 
+/* Recomputes the flag of every entry in the table D_L06_002EA058 (ends at id 0). The entry's
+   kind picks the rule: a bit of D_142BA0, all bits of a zero-ended list, or func_L01_0041A4F0
+   (probably challenge mode), which also overrides most of them. */
 void func_L06_0047ED70(void) {
     int i;
     int j;

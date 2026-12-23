@@ -22,7 +22,9 @@ extern s32 func_00382498(s32, s32);
 extern s32 func_00382468(s32);
 extern s32 func_0038DBD8(f32, s32, s32);
 
-void func_L21_003A43E8(u8 *a0, u8 *a1) {
+/* Once per frame, updates three shared blinking colors, each with its own random timer, and
+   gives the moby the one chosen by pvars +0x50. */
+void func_L21_003A43E8(u8 *moby, u8 *pvars) {
     s32 i;
 
     if (D_L21_001DE0E4 != D_L21_001DE8C0) {
@@ -35,6 +37,6 @@ void func_L21_003A43E8(u8 *a0, u8 *a1) {
         }
         D_L21_001DE0E4 = D_L21_001DE8C0;
     }
-    *(s32 *)(a0 + 0x78) = D_L21_001E0FF0[*(s32 *)(a1 + 0x50)];
+    *(s32 *)(moby + 0x78) = D_L21_001E0FF0[*(s32 *)(pvars + 0x50)];
 }
 /* localdecomp:end func_L21_003A43E8 */

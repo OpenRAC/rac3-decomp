@@ -35,22 +35,24 @@ extern void func_003C7398();
 extern void func_003C7FF0();
 extern u8 D_001DA4AC[];
 extern N_3C7AE8 *D_001DA4A8;
+/* Runs one tick over the list of live mobys: steps each one's animation, calls its update
+   function and refreshes it with func_003C7FF0, each step skippable by a mode flag. */
 void func_003CD410(void) {
-    N_3C7AE8 *n;
-    n = D_001DA4A8 = func_003C7908(D_001DA4AC);
-    while (n != 0) {
-        if (n->f20 >= 0) {
-            if ((n->h34 & 0x40) == 0) {
-                func_003C7398(n);
+    N_3C7AE8 *moby;
+    moby = D_001DA4A8 = func_003C7908(D_001DA4AC);
+    while (moby != 0) {
+        if (moby->f20 >= 0) {
+            if ((moby->h34 & 0x40) == 0) {
+                func_003C7398(moby);
             }
-            if (n->f64 != 0 && (n->h34 & 2) == 0) {
-                n->f64(n);
+            if (moby->f64 != 0 && (moby->h34 & 2) == 0) {
+                moby->f64(moby);
             }
-            if ((n->h34 & 4) == 0) {
-                func_003C7FF0(n);
+            if ((moby->h34 & 4) == 0) {
+                func_003C7FF0(moby);
             }
         }
-        n = n->f28;
+        moby = moby->f28;
     }
 }
 /* localdecomp:end func_003CD410 */

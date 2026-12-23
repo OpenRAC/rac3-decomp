@@ -12,29 +12,32 @@ extern s32 *D_001D55C4[];
 
 /* localdecomp:start func_0038E3C0 */
 extern u8 D_001D5B42;
-void func_0038E3C0(s32 a) { D_001D5B42 = a; }
+/* Sets D_001D5B42, which enables the color control codes (bytes 8 to 15) in drawn strings. */
+void func_0038E3C0(s32 enabled) { D_001D5B42 = enabled; }
 /* localdecomp:end func_0038E3C0 */
 
 typedef struct { u32 w0; u32 w4; } E_389B98;
 /* localdecomp:start func_0038E3C8 */
+/* Returns the height in pixels of the first len characters of str at the given scale: the lowest
+   bottom edge of any glyph, counting its vertical offset. */
 s32 func_0038E3C8(u8 *str, s32 len, f32 scale) {
     s32 i = 0;
-    s32 ok = 1;
-    f32 max = 0.0f;
-    s32 idx = 0;
-    for (; ok && i != len; i++) {
+    s32 more = 1;
+    f32 max_bottom = 0.0f;
+    s32 code = 0;
+    for (; more && i != len; i++) {
         if (str[i] == 0) {
-            ok = 0;
+            more = 0;
         } else {
-            f32 w, h, v;
-            i += func_0038E0A8(str, i, &idx);
-            w = (f32)((((E_389B98 *)D_001D55C4[0])[idx].w4 >> 17) & 0x3F) * scale;
-            h = (f32)((((E_389B98 *)D_001D55C4[0])[idx].w4 >> 9) & 0xFF) * scale;
-            v = w + h * 0.25f;
-            if (max < v) max = v;
+            f32 glyph_height, y_offset, bottom;
+            i += func_0038E0A8(str, i, &code);
+            glyph_height = (f32)((((E_389B98 *)D_001D55C4[0])[code].w4 >> 17) & 0x3F) * scale;
+            y_offset = (f32)((((E_389B98 *)D_001D55C4[0])[code].w4 >> 9) & 0xFF) * scale;
+            bottom = glyph_height + y_offset * 0.25f;
+            if (max_bottom < bottom) max_bottom = bottom;
         }
     }
-    return (s32)max;
+    return (s32)max_bottom;
 }
 /* localdecomp:end func_0038E3C8 */
 
@@ -49,64 +52,66 @@ s32 func_0038E3C8(u8 *str, s32 len, f32 scale) {
 /* localdecomp:start func_0038E548 */
 typedef struct { u32 w0; u32 w4; } E_389D18;
 typedef struct { s16 ch; s8 adj; u8 end; } K_389D18;
+/* Returns the width in pixels of the first len characters of str in the current font at the
+   given scale, including kerning and spacing. */
 s32 func_0038E548(u8 *str, s32 len, f32 scale) {
-    s32 idx[2];
-    f32 q = scale * 0.25f;
+    s32 codes[2];
+    f32 quarter_scale = scale * 0.25f;
     s32 i;
-    s32 ok;
+    s32 more;
     f32 kern;
-    f32 x;
-    f32 first;
-    idx[0] = 0;
-    idx[1] = 0;
-    func_0038E0A8(str, 0, &idx[0]);
+    f32 width;
+    f32 left_edge;
+    codes[0] = 0;
+    codes[1] = 0;
+    func_0038E0A8(str, 0, &codes[0]);
     kern = 0.0f;
-    first = (f32)(-(s32)(((E_389D18 *)D_001D55C4[0])[idx[0]].w0 >> 25)) * q;
-    x = 0.0f;
-    ok = 1;
+    left_edge = (f32)(-(s32)(((E_389D18 *)D_001D55C4[0])[codes[0]].w0 >> 25)) * quarter_scale;
+    width = 0.0f;
+    more = 1;
     i = 0;
-    for (; ok && i != len; i++) {
+    for (; more && i != len; i++) {
         if (str[i] == 0) {
-            ok = 0;
+            more = 0;
         } else {
-            E_389D18 *e;
-            f32 w, b, c, adv;
-            i += func_0038E0A8(str, i, &idx[0]);
-            e = &((E_389D18 *)D_001D55C4[0])[idx[0]];
-            w = (f32)((e->w4 >> 23) & 0x3F) * scale;
-            b = (f32)(s32)(((e->w0 >> 25) + 2) & 0xFC) * q;
-            c = (f32)(((e->w4 >> 29) + 2) & 0xFC);
-            x += w - b;
-            adv = (kern + c) * q;
+            E_389D18 *glyph;
+            f32 w, bearing, spacing, advance;
+            i += func_0038E0A8(str, i, &codes[0]);
+            glyph = &((E_389D18 *)D_001D55C4[0])[codes[0]];
+            w = (f32)((glyph->w4 >> 23) & 0x3F) * scale;
+            bearing = (f32)(s32)(((glyph->w0 >> 25) + 2) & 0xFC) * quarter_scale;
+            spacing = (f32)(((glyph->w4 >> 29) + 2) & 0xFC);
+            width += w - bearing;
+            advance = (kern + spacing) * quarter_scale;
             if (i != len - 1) {
-                s32 nx;
-                func_0038E0A8(str, i + 1, &idx[1]);
-                nx = idx[1];
-                if (nx >= 0x10) {
+                s32 next_code;
+                func_0038E0A8(str, i + 1, &codes[1]);
+                next_code = codes[1];
+                if (next_code >= 0x10) {
                     f32 t;
-                    if (e->w0 & 0xFFF0) {
-                        K_389D18 *k = (K_389D18 *)((u8 *)D_001D55C4[1] + ((e->w0 >> 2) & 0x3FFC));
+                    if (glyph->w0 & 0xFFF0) {
+                        K_389D18 *pairs = (K_389D18 *)((u8 *)D_001D55C4[1] + ((glyph->w0 >> 2) & 0x3FFC));
                         s32 r;
-                        t = x + adv;
-                        if (k != 0) {
+                        t = width + advance;
+                        if (pairs != 0) {
                             s32 j;
-                            for (j = 0; k[j].end == 0; j++) {
-                                if (k[j].ch == nx) { r = k[j].adj; goto done; }
+                            for (j = 0; pairs[j].end == 0; j++) {
+                                if (pairs[j].ch == next_code) { r = pairs[j].adj; goto done; }
                             }
                         }
                         r = 0;
                     done:
                         kern = (f32)r;
-                        kern = kern * q;
+                        kern = kern * quarter_scale;
                     } else {
-                        t = x + adv;
+                        t = width + advance;
                         kern = 0.0f;
                     }
-                    x = t;
+                    width = t;
                 }
             }
         }
     }
-    return (s32)(x - first);
+    return (s32)(width - left_edge);
 }
 /* localdecomp:end func_0038E548 */

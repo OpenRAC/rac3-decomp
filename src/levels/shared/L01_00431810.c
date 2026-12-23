@@ -27,17 +27,20 @@ extern void func_L01_004316B0(f32 *a, f32 *b, s32 idx, s32 m, f32 x, f32 y);
 extern s32 func_00396968(s32, s32);
 extern void func_L01_004208E0(int idx, int x, int y, int w, int h, int a, unsigned int col);
 
+/* Draws a pulsing marker on the map for each live moby whose class is in the list at
+   D_L01_001D7278, inside the map rectangle. Classes 0x199F and 0x19C2 are checked for having
+   been collected already. */
 void func_L01_00431810(f32 x0, f32 x1, f32 y0, f32 y1, f32 scale) {
-    s32 *list = D_L01_001D7278;
-    f32 pos[2];
+    s32 *classes = D_L01_001D7278;
+    f32 map_pos[2];
     s32 i;
-    u8 *m;
-    s16 o;
-    u16 id;
-    s32 b;
+    u8 *moby;
+    s16 class_id;
+    u16 uid;
+    s32 kill_byte;
     f32 sz;
     f32 size;
-    s32 tex;
+    s32 sprite;
 
     D_L01_001D7294 = D_L01_001D72A0 ? D_L01_001D7294 + D_L01_001D7298 : D_L01_001D7294 - D_L01_001D729C;
     if (D_L01_001D7294 < 0x60 || D_L01_001D7294 > 0xF0) {
@@ -51,27 +54,29 @@ void func_L01_00431810(f32 x0, f32 x1, f32 y0, f32 y1, f32 scale) {
     }
 
     size = 96.0f;
-    for (i = 0; list[i] != 0 && i < 10; i++) {
-        for (m = D_L01_001E001C; m < D_L01_001E0020; m += 0x100) {
-            if (m == 0) continue;
-            o = *(s16 *)(m + 0xAA);
-            if (o != list[i]) continue;
-            if (m[0x20] == 0xFE) continue;
-            if (m[0x20] == 0xFD) continue;
-            if (((o == 0x199F || o == 0x19C2) &&
-                 !(id = *(u16 *)(m + 0xB2), D_L01_00237800.spent[(s16)id] ||
-                   (b = D_001BBE90[((s16)id >> 1) + (D_001D545C << 10)], (id & 1) ? (b >> 4) & 7 : b & 7))) ||
-                (list[i] != 0x199F && list[i] != 0x19C2)) {
-                ((void (*)(f32 *, f32 *, f32, f32, s32, s32))func_L01_004316B0)(&pos[0], &pos[1], *(f32 *)(m + 0x10), *(f32 *)(m + 0x14), D_001D545C, -1);
+    for (i = 0; classes[i] != 0 && i < 10; i++) {
+        for (moby = D_L01_001E001C; moby < D_L01_001E0020; moby += 0x100) {
+            if (moby == 0) continue;
+            class_id = *(s16 *)(moby + 0xAA);
+            if (class_id != classes[i]) continue;
+            if (moby[0x20] == 0xFE) continue;
+            if (moby[0x20] == 0xFD) continue;
+            if (((class_id == 0x199F || class_id == 0x19C2) &&
+                 !(uid = *(u16 *)(moby + 0xB2), D_L01_00237800.spent[(s16)uid] ||
+                   (kill_byte = D_001BBE90[((s16)uid >> 1) + (D_001D545C << 10)], (uid & 1) ? (kill_byte >> 4) & 7 : kill_byte & 7))) ||
+                (classes[i] != 0x199F && classes[i] != 0x19C2)) {
+                ((void (*)(f32 *, f32 *, f32, f32, s32, s32))func_L01_004316B0)(&map_pos[0], &map_pos[1], *(f32 *)(moby + 0x10), *(f32 *)(moby + 0x14), D_001D545C, -1);
             }
+            /* The collected test only skips the position update, so the marker is still drawn
+               here with the leftover position. */
             sz = scale * size;
-            pos[0] = x0 + pos[0] * (x1 - x0);
-            pos[1] = y0 + pos[1] * (y1 - y0);
-            pos[0] -= sz * 0.5f;
-            pos[1] -= sz * 0.5f;
-            tex = func_00396968(0xEAA2, 1);
-            func_L01_004208E0(tex, pos[0], pos[1], sz + 24.0f, sz + 24.0f, D_L01_001D7294, 0x80000000);
-            func_L01_004208E0(func_00396968(0xEAA2, 1), pos[0], pos[1], sz, sz, D_L01_001D7294, D_L01_001D728C);
+            map_pos[0] = x0 + map_pos[0] * (x1 - x0);
+            map_pos[1] = y0 + map_pos[1] * (y1 - y0);
+            map_pos[0] -= sz * 0.5f;
+            map_pos[1] -= sz * 0.5f;
+            sprite = func_00396968(0xEAA2, 1);
+            func_L01_004208E0(sprite, map_pos[0], map_pos[1], sz + 24.0f, sz + 24.0f, D_L01_001D7294, 0x80000000);
+            func_L01_004208E0(func_00396968(0xEAA2, 1), map_pos[0], map_pos[1], sz, sz, D_L01_001D7294, D_L01_001D728C);
         }
     }
 }
@@ -103,46 +108,49 @@ extern void func_L01_004316B0(f32 *a, f32 *b, s32 idx, s32 m, f32 x, f32 y);
 extern s32 func_00396968(s32, s32);
 extern void func_L01_004208E0(int idx, int x, int y, int w, int h, int a, unsigned int col);
 
+/* Draws an icon on the current level's map for every live moby of the classes listed at
+   D_L01_001D72A8, choosing the map chunk each one is in. Some classes show only once their spot
+   is explored or a flag is set, unless item 5 is owned. */
 void func_L01_00431B58(f32 x0, f32 x1, f32 y0, f32 y1, f32 scale) {
-    f32 pos[2];
+    f32 map_pos[2];
     s32 i;
     s32 j;
-    s32 r;
-    u8 *m;
+    s32 chunk;
+    u8 *moby;
     f32 sz;
-    s32 tex;
+    s32 sprite;
 
     i = 0;
     if (D_L01_001D72A8[0] != 0) do {
         if (D_001D545C == 3 && D_L01_001D72A8[i] == 11) {
             continue;
         }
-        for (m = D_L01_001E001C; m < D_L01_001E0020; m += 0x100) {
-            if (m == 0) continue;
-            if (*(s16 *)(m + 0xAA) != D_L01_001D72A8[i]) continue;
-            if (m[0x20] == 0xFE) continue;
-            if (m[0x20] == 0xFD) continue;
-            if (*(s16 *)(m + 0xAA) == 11) {
-                if (!func_L01_00430460(m + 0x10, 1) && !D_00142CA0[5]) continue;
-            } else if (*(s16 *)(m + 0xAA) == 0x1F28) {
+        for (moby = D_L01_001E001C; moby < D_L01_001E0020; moby += 0x100) {
+            if (moby == 0) continue;
+            if (*(s16 *)(moby + 0xAA) != D_L01_001D72A8[i]) continue;
+            if (moby[0x20] == 0xFE) continue;
+            if (moby[0x20] == 0xFD) continue;
+            if (*(s16 *)(moby + 0xAA) == 11) {
+                if (!func_L01_00430460(moby + 0x10, 1) && !D_00142CA0[5]) continue;
+            } else if (*(s16 *)(moby + 0xAA) == 0x1F28) {
                 if (!(D_00142BA0[0x25] & 0x200000) && !D_00142CA0[5]) continue;
             }
-            r = 0;
+            chunk = 0;
             for (j = D_L01_001F3F40.count - 1; j >= 0; j--) {
-                if (func_L01_0040F5B8(m + 0x10, D_L01_001F3F60[j], D_L01_001F3F60[j + 2])) {
-                    r = j + 1;
+                if (func_L01_0040F5B8(moby + 0x10, D_L01_001F3F60[j], D_L01_001F3F60[j + 2])) {
+                    chunk = j + 1;
                     break;
                 }
             }
-            func_L01_004316B0(&pos[0], &pos[1], D_001D545C, r, *(f32 *)(m + 0x10), *(f32 *)(m + 0x14));
-            pos[0] = x0 + pos[0] * (x1 - x0);
-            pos[1] = y0 + pos[1] * (y1 - y0);
-            pos[0] -= scale * 64.0f;
-            pos[1] -= scale * 64.0f;
-            tex = func_00396968(0xE99A, D_L01_001D72B8[i]);
+            func_L01_004316B0(&map_pos[0], &map_pos[1], D_001D545C, chunk, *(f32 *)(moby + 0x10), *(f32 *)(moby + 0x14));
+            map_pos[0] = x0 + map_pos[0] * (x1 - x0);
+            map_pos[1] = y0 + map_pos[1] * (y1 - y0);
+            map_pos[0] -= scale * 64.0f;
+            map_pos[1] -= scale * 64.0f;
+            sprite = func_00396968(0xE99A, D_L01_001D72B8[i]);
             sz = scale * 128.0f;
-            func_L01_004208E0(tex, pos[0], pos[1], sz + 24.0f, sz + 24.0f, 100, 0x80000000);
-            func_L01_004208E0(func_00396968(0xE99A, D_L01_001D72B8[i]), pos[0], pos[1], sz, sz, 100, D_L01_001D7290);
+            func_L01_004208E0(sprite, map_pos[0], map_pos[1], sz + 24.0f, sz + 24.0f, 100, 0x80000000);
+            func_L01_004208E0(func_00396968(0xE99A, D_L01_001D72B8[i]), map_pos[0], map_pos[1], sz, sz, 100, D_L01_001D7290);
         }
     } while (D_L01_001D72A8[++i] != 0 && i < 10);
 }

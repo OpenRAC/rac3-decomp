@@ -24,56 +24,59 @@ extern f32 func_L39_00633C78(void *, void *, s32);
 extern f32 func_0038DB00(f32, f32);
 extern f32 func_0038DBA0(f32, f32);
 
-s32 func_L39_00629DE0(Obj_00629DE0 *o) {
-    s32 ret = 2;
-    f32 ang;
-    if (o->h3E4 != 0 || (o->w1310 == 1 && func_L01_004606E8(0x28, 2, 0, *(s32 *)((u8 *)o + 0x2534)) != 0 && func_L39_006212E8(o) != 10)) {
-        u8 *p = &o->b19E4;
-        s32 x = 0;
-        long t = *p;
-        if (t != 0) {
+/* Returns which way the hero pushes the stick relative to where he faces: 0 and 1 the two sides
+   (probably left and right), 2 ahead, 3 behind. While strafing it uses the side already stored
+   at +0x3E7. */
+s32 func_L39_00629DE0(Obj_00629DE0 *hero) {
+    s32 direction = 2;
+    f32 relative_angle;
+    if (hero->h3E4 != 0 || (hero->w1310 == 1 && func_L01_004606E8(0x28, 2, 0, *(s32 *)((u8 *)hero + 0x2534)) != 0 && func_L39_006212E8(hero) != 10)) {
+        u8 *state_handle = &hero->b19E4;
+        s32 state = 0;
+        long handle_value = *state_handle;
+        if (handle_value != 0) {
             u32 buf[2];
-            u8 *b;
+            u8 *out;
             s32 i;
-            s32 m;
-            s32 k;
-            s32 n = *p;
-            m = n + 1;
-            k = ((s32)p - n) & 7;
-            b = (u8 *)buf;
+            s32 column;
+            s32 rotation;
+            s32 slot = *state_handle;
+            column = slot + 1;
+            rotation = ((s32)state_handle - slot) & 7;
+            out = (u8 *)buf;
             for (i = 0; i < 40; i += 5) {
-                *b++ = D_L39_004997E0[m + ((k + i) & 7) * 255];
+                *out++ = D_L39_004997E0[column + ((rotation + i) & 7) * 255];
             }
-            buf[0] ^= (u32)p;
+            buf[0] ^= (u32)state_handle;
             buf[1] ^= buf[0];
-            x = buf[1];
+            state = buf[1];
         }
-        if ((x ^ 0x10) != 0) {
-            u8 c = o->b3E7;
-            if (c == 0) {
-                ret = 0;
-            } else if (c == 3) {
-                ret = 3;
+        if ((state ^ 0x10) != 0) {
+            u8 side = hero->b3E7;
+            if (side == 0) {
+                direction = 0;
+            } else if (side == 3) {
+                direction = 3;
             } else {
-                ret = (c == 2) ? 2 : 1;
+                direction = (side == 2) ? 2 : 1;
             }
-            return ret;
+            return direction;
         }
     }
-    func_L39_00632D78(o, 0, 1.0f);
-    if (o->b1A06 != 0) {
-        ang = func_L39_00633C78(o, (u8 *)o + 0xFC0, 0);
+    func_L39_00632D78(hero, 0, 1.0f);
+    if (hero->b1A06 != 0) {
+        relative_angle = func_L39_00633C78(hero, (u8 *)hero + 0xFC0, 0);
     } else {
-        ang = func_0038DB00(*(f32 *)((u8 *)o + 0xFD0), o->fB8);
+        relative_angle = func_0038DB00(*(f32 *)((u8 *)hero + 0xFD0), hero->fB8);
     }
-    if (func_0038DBA0(ang, 3.1415927f) < 0.7853982f) {
-        ret = 3;
-    } else if (func_0038DBA0(ang, -1.5707964f) < 0.7853982f) {
-        ret = 1;
-    } else if (func_0038DBA0(ang, 1.5707964f) < 0.7853982f) {
-        ret = 0;
+    if (func_0038DBA0(relative_angle, 3.1415927f) < 0.7853982f) {
+        direction = 3;
+    } else if (func_0038DBA0(relative_angle, -1.5707964f) < 0.7853982f) {
+        direction = 1;
+    } else if (func_0038DBA0(relative_angle, 1.5707964f) < 0.7853982f) {
+        direction = 0;
     }
-    return ret;
+    return direction;
 }
 /* localdecomp:end func_L39_00629DE0 */
 
@@ -83,8 +86,8 @@ typedef struct {
 } __attribute__((aligned(16))) V_00629FE0;
 typedef struct {
     u8 pad0[0x1C];
-    s32 w1C;
-    f32 f20;
+    s32 cuboid;
+    f32 max_range;
 } P_00629FE0;
 typedef struct {
     u8 pad0[0x10];
@@ -102,47 +105,50 @@ extern s32 func_00382380(void *, s32, s32);
 extern s32 func_003D3CB0(void *, void *, s32, void *, s32);
 extern f32 func_L39_00639350(u8 *, void *, s32 *, f32, f32, f32, f32);
 
-void func_L39_00629FE0(u8 *o, s32 force) {
-    E_00629FE0 *e;
-    E_00629FE0 *best;
-    f32 bestd;
+/* Picks the hero's auto-aim target from the 32-entry target list: the best-scoring moby in
+   range, height and aiming cone that is inside its required area, then stores it at +0x15E0 and
+   sets +0x15EE when nothing blocks the line to it. */
+void func_L39_00629FE0(u8 *hero, s32 wide_cone) {
+    E_00629FE0 *target;
+    E_00629FE0 *best_target;
+    f32 best_score;
     s32 i;
 
-    o[0x15EE] = 0;
-    bestd = 1e8f;
-    best = 0;
-    for (i = 0; i < 32 && (e = D_L39_00264B68[i]) != 0; i++) {
-        P_00629FE0 *p;
-        f32 d;
-        f32 c, dd;
-        f32 r;
+    hero[0x15EE] = 0;
+    best_score = 1e8f;
+    best_target = 0;
+    for (i = 0; i < 32 && (target = D_L39_00264B68[i]) != 0; i++) {
+        P_00629FE0 *target_vars;
+        f32 distance;
+        f32 cone_a, cone_b;
+        f32 score;
         f32 range;
-        f32 t;
-        f32 y;
-        s32 out;
-        u32 x;
-        if (e->h34 & 1) {
+        f32 own_range;
+        f32 yaw;
+        s32 rejected;
+        u32 state;
+        if (target->h34 & 1) {
             continue;
         }
-        if (*(f32 *)(o + 0xA8) - e->pos.z > 3.0f) {
+        if (*(f32 *)(hero + 0xA8) - target->pos.z > 3.0f) {
             continue;
         }
-        p = e->p68;
-        d = func_0038CF00(o + 0xA0, &e->pos);
-        if (p->f20 != 0.0f && d > p->f20) {
+        target_vars = target->p68;
+        distance = func_0038CF00(hero + 0xA0, &target->pos);
+        if (target_vars->max_range != 0.0f && distance > target_vars->max_range) {
             continue;
         }
-        if (d > 16.0f) {
+        if (distance > 16.0f) {
             continue;
         }
-        c = 0.7853982f;
+        cone_a = 0.7853982f;
         {
-            u8 *q = o + 0x19E4;
+            u8 *q = hero + 0x19E4;
             u8 buf[16];
             s32 n, k, m, j;
             u8 *bp;
             if (*q == 0) {
-                x = 0;
+                state = 0;
             } else {
                 n = *q;
                 k = ((u32)q - n) & 7;
@@ -153,20 +159,20 @@ void func_L39_00629FE0(u8 *o, s32 force) {
                 }
                 ((u32 *)buf)[0] ^= (u32)q;
                 ((u32 *)buf)[1] ^= ((u32 *)buf)[0];
-                x = ((u32 *)buf)[1];
+                state = ((u32 *)buf)[1];
             }
         }
-        if ((x ^ 0x2C) == 0 || force != 0) {
-            c = 1.4835298f;
+        if ((state ^ 0x2C) == 0 || wide_cone != 0) {
+            cone_a = 1.4835298f;
         }
-        dd = 0.7853982f;
+        cone_b = 0.7853982f;
         {
-            u8 *q = o + 0x19E4;
+            u8 *q = hero + 0x19E4;
             u8 buf[16];
             s32 n, k, m, j;
             u8 *bp;
             if (*q == 0) {
-                x = 0;
+                state = 0;
             } else {
                 n = *q;
                 k = ((u32)q - n) & 7;
@@ -177,19 +183,19 @@ void func_L39_00629FE0(u8 *o, s32 force) {
                 }
                 ((u32 *)buf)[0] ^= (u32)q;
                 ((u32 *)buf)[1] ^= ((u32 *)buf)[0];
-                x = ((u32 *)buf)[1];
+                state = ((u32 *)buf)[1];
             }
         }
-        if ((x ^ 0x2C) == 0 || force != 0) {
-            dd = 1.4835298f;
+        if ((state ^ 0x2C) == 0 || wide_cone != 0) {
+            cone_b = 1.4835298f;
         }
         {
-            u8 *q = o + 0x19E4;
+            u8 *q = hero + 0x19E4;
             u8 buf[16];
             s32 n, k, m, j;
             u8 *bp;
             if (*q == 0) {
-                x = 0;
+                state = 0;
             } else {
                 n = *q;
                 k = ((u32)q - n) & 7;
@@ -200,20 +206,20 @@ void func_L39_00629FE0(u8 *o, s32 force) {
                 }
                 ((u32 *)buf)[0] ^= (u32)q;
                 ((u32 *)buf)[1] ^= ((u32 *)buf)[0];
-                x = ((u32 *)buf)[1];
+                state = ((u32 *)buf)[1];
             }
         }
-        if ((x ^ 1) == 0) {
-            dd = 0.08726646f;
-            c = dd;
+        if ((state ^ 1) == 0) {
+            cone_b = 0.08726646f;
+            cone_a = cone_b;
         } else {
         {
-            u8 *q = o + 0x19E4;
+            u8 *q = hero + 0x19E4;
             u8 buf[16];
             s32 n, k, m, j;
             u8 *bp;
             if (*q == 0) {
-                x = 0;
+                state = 0;
             } else {
                 n = *q;
                 k = ((u32)q - n) & 7;
@@ -224,51 +230,51 @@ void func_L39_00629FE0(u8 *o, s32 force) {
                 }
                 ((u32 *)buf)[0] ^= (u32)q;
                 ((u32 *)buf)[1] ^= ((u32 *)buf)[0];
-                x = ((u32 *)buf)[1];
+                state = ((u32 *)buf)[1];
             }
         }
-        if ((x ^ 0x1D) == 0 || o[0x24FE] != 0) {
-            dd = 0.08726646f;
-            c = dd;
+        if ((state ^ 0x1D) == 0 || hero[0x24FE] != 0) {
+            cone_b = 0.08726646f;
+            cone_a = cone_b;
         }
         }
-        t = p->f20;
-        y = *(f32 *)(o + 0xB8);
+        own_range = target_vars->max_range;
+        yaw = *(f32 *)(hero + 0xB8);
         range = 16.0f;
-        if (t != 0.0f) {
-            range = t;
+        if (own_range != 0.0f) {
+            range = own_range;
         }
-        r = func_L39_00639350(o, e, &out, y, range, c, dd);
-        if (out != 0) {
+        score = func_L39_00639350(hero, target, &rejected, yaw, range, cone_a, cone_b);
+        if (rejected != 0) {
             continue;
         }
-        if (e->b31 == 0) {
-            r += 10.0f;
+        if (target->b31 == 0) {
+            score += 10.0f;
         }
-        if (p->w1C >= 0 && func_00382380(o + 0xA0, p->w1C, 0) != 0) {
+        if (target_vars->cuboid >= 0 && func_00382380(hero + 0xA0, target_vars->cuboid, 0) != 0) {
             continue;
         }
-        if (r < bestd) {
-            bestd = r;
-            best = e;
+        if (score < best_score) {
+            best_score = score;
+            best_target = target;
         }
     }
-    *(E_00629FE0 **)(o + 0x15E0) = best;
-    if (best != 0) {
-        V_00629FE0 a;
-        V_00629FE0 b;
-        a = *(V_00629FE0 *)(o + 0xA0);
-        a.z += 0.5f;
-        b = best->pos;
-        if (func_003D3CB0(&a, &b, 2, best, 0) == 0) {
-            if (*(s32 *)(o + 0x2CC) != 0) {
-                b.z = a.z;
-                if (func_003D3CB0(&a, &b, 4, *(void **)(o + 0x2524), 0) != 0) {
+    *(E_00629FE0 **)(hero + 0x15E0) = best_target;
+    if (best_target != 0) {
+        V_00629FE0 from;
+        V_00629FE0 to;
+        from = *(V_00629FE0 *)(hero + 0xA0);
+        from.z += 0.5f;
+        to = best_target->pos;
+        if (func_003D3CB0(&from, &to, 2, best_target, 0) == 0) {
+            if (*(s32 *)(hero + 0x2CC) != 0) {
+                to.z = from.z;
+                if (func_003D3CB0(&from, &to, 4, *(void **)(hero + 0x2524), 0) != 0) {
                     return;
                 }
             }
-            *(f32 *)(o + 0x15E8) = bestd;
-            o[0x15EE] = 1;
+            *(f32 *)(hero + 0x15E8) = best_score;
+            hero[0x15EE] = 1;
         }
     }
 }

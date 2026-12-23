@@ -33,16 +33,18 @@ extern s32 func_0038A028(s32 a, s32 b);
 extern s32 func_00389EF0(s32, s32, s32, s32);
 
 /* localdecomp:start func_0038E488 */
-s32 func_0038E488(u8 *p, s32 off, s32 *out) {
-    u8 *q = p + off;
-    s32 r = 0;
-    s32 b = q[0];
-    *out = b;
-    if (b & 0x80) {
-        r = 1;
-        *out = (((b & 0x7F) << 8) | q[1]) + 0x7F;
+/* Reads the glyph code at text[pos] into *code. A byte with the top bit set starts a two-byte
+   code (offset by 0x7F); returns 1 in that case, else 0, so the caller can skip the extra byte. */
+s32 func_0038E488(u8 *text, s32 pos, s32 *code) {
+    u8 *bytes = text + pos;
+    s32 extra_bytes = 0;
+    s32 first_byte = bytes[0];
+    *code = first_byte;
+    if (first_byte & 0x80) {
+        extra_bytes = 1;
+        *code = (((first_byte & 0x7F) << 8) | bytes[1]) + 0x7F;
     }
-    return r;
+    return extra_bytes;
 }
 /* localdecomp:end func_0038E488 */
 
@@ -52,6 +54,7 @@ extern u8 D_0014A840[];
 extern u8 D_0014A240[];
 extern void func_0038E1F8(s32, void *, void *);
 /* localdecomp:start func_0038E4C8 */
+/* Registers both fonts and selects font 0. */
 void func_0038E4C8(void) {
     func_0038E1F8(0, D_00144440, D_00143E40);
     func_0038E1F8(1, D_0014A840, D_0014A240);

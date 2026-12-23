@@ -219,39 +219,42 @@ extern void func_0011F2B0();
 extern int func_00121760();
 extern char D_001516E0[];
 
-int func_0012CCC8(u64 *p1, u64 *p2)
+/* Uploads an image to GS memory: sends the 6-quadword setup packet over DMA channel 2, then the
+   pixel data, whose size comes from the packet. Returns 0 once the data transfer has started, or
+   -1 on timeout. */
+int func_0012CCC8(u64 *load_packet, u64 *image)
 {
-    u32 i;
+    u32 spins;
 
-    i = 0;
+    spins = 0;
     while (*(volatile u32 *)0x1000A000 & 0x100) {
-        if (i++ > 0x1000000) {
+        if (spins++ > 0x1000000) {
             goto timeout;
         }
     }
     *(volatile u32 *)0x1000A020 = 6;
-    if (((u32)p1 & 0x70000000) == 0x70000000) {
-        *(volatile u32 *)0x1000A010 = ((u32)p1 & 0x0FFFFFFF) | 0x80000000;
+    if (((u32)load_packet & 0x70000000) == 0x70000000) {
+        *(volatile u32 *)0x1000A010 = ((u32)load_packet & 0x0FFFFFFF) | 0x80000000;
     } else {
-        *(volatile u32 *)0x1000A010 = (u32)p1 & 0x0FFFFFFF;
+        *(volatile u32 *)0x1000A010 = (u32)load_packet & 0x0FFFFFFF;
     }
     *(volatile u32 *)0x1000A000 = 0x101;
     while (*(volatile u32 *)0x1000A000 & 0x100) {
-        if (i++ > 0x1000000) {
+        if (spins++ > 0x1000000) {
             goto timeout;
         }
     }
-    *(volatile u32 *)0x1000A020 = p1[10] & 0x7FFF;
-    if (((u32)p2 & 0x70000000) != 0x70000000) {
+    *(volatile u32 *)0x1000A020 = load_packet[10] & 0x7FFF;
+    if (((u32)image & 0x70000000) != 0x70000000) {
         goto other;
     }
-    *(volatile u32 *)0x1000A010 = ((u32)p2 & 0x0FFFFFFF) | 0x80000000;
+    *(volatile u32 *)0x1000A010 = ((u32)image & 0x0FFFFFFF) | 0x80000000;
     goto kick;
 timeout:
     func_00121760(D_001516E0);
     return -1;
 other:
-    *(volatile u32 *)0x1000A010 = (u32)p2 & 0x0FFFFFFF;
+    *(volatile u32 *)0x1000A010 = (u32)image & 0x0FFFFFFF;
 kick:
     *(volatile u32 *)0x1000A000 = 0x101;
     return 0;
@@ -304,54 +307,57 @@ extern char D_00151788[];
 extern char D_001517C8[];
 extern Q_12CE48 D_001414E0;
 
-int func_0012CE48(StoreImage_12CE48 *sp, Q_12CE48 *dstaddr) {
+/* Copies a rectangle of GS memory into dstaddr using a packet built by func_0012CB88. Most data
+   arrives by DMA, the last quadwords and bytes are read from the VIF1 FIFO, and padding rows are
+   drained. Returns 0, or -1 on timeout. */
+int func_0012CE48(StoreImage_12CE48 *store, Q_12CE48 *dstaddr) {
     extern int func_0011F140();
     extern void func_00121760_0012CE48();
     extern u64 func_0011F160_0012CE48();
-    unsigned int cnt = 0;
-    int nfull = 0, nrem = 0, nbyte = 0, nrest = 0;
+    unsigned int spins = 0;
+    int dma_qwords = 0, fifo_qwords = 0, tail_bytes = 0, drain_qwords = 0;
     int w, h, psm, bytes, i, n;
-    u64 old;
-    int h2;
+    u64 old_imr;
+    int padded_h;
     union {
         Q_12CE48 q;
         unsigned char c[16];
     } buf;
 
-    w = sp->trxreg.RRW;
-    h = sp->trxreg.RRH;
-    psm = sp->bitbltbuf.SPSM;
-    h2 = 0;
+    w = store->trxreg.RRW;
+    h = store->trxreg.RRH;
+    psm = store->bitbltbuf.SPSM;
+    padded_h = 0;
     switch (psm) {
         case 0x00:
         case 0x30:
             bytes = w * h * 4;
-            nbyte = bytes & 0xF;
-            nfull = (bytes >> 4) & ~7u;
-            nrem = (bytes >> 4) & 7;
-            if (!nbyte) {
-                h2 = h;
-                nrest = 0;
+            tail_bytes = bytes & 0xF;
+            dma_qwords = (bytes >> 4) & ~7u;
+            fifo_qwords = (bytes >> 4) & 7;
+            if (!tail_bytes) {
+                padded_h = h;
+                drain_qwords = 0;
             } else {
-                h2 = (h + 3) & ~3;
-                n = w * h2;
-                nrest = (n >> 2) - nfull - nrem - 1;
+                padded_h = (h + 3) & ~3;
+                n = w * padded_h;
+                drain_qwords = (n >> 2) - dma_qwords - fifo_qwords - 1;
             }
             break;
         case 0x01:
         case 0x31:
             bytes = w * h * 3;
-            nbyte = bytes & 0xF;
-            nfull = (bytes >> 4) & ~7u;
-            nrem = (bytes >> 4) & 7;
-            if (!nbyte) {
-                h2 = h;
-                nrest = 0;
+            tail_bytes = bytes & 0xF;
+            dma_qwords = (bytes >> 4) & ~7u;
+            fifo_qwords = (bytes >> 4) & 7;
+            if (!tail_bytes) {
+                padded_h = h;
+                drain_qwords = 0;
             } else {
-                h2 = (h + 15) & ~15;
-                n = w * h2;
-                n = ((n * 3) >> 4) - nfull;
-                nrest = n - nrem - 1;
+                padded_h = (h + 15) & ~15;
+                n = w * padded_h;
+                n = ((n * 3) >> 4) - dma_qwords;
+                drain_qwords = n - fifo_qwords - 1;
             }
             break;
         case 0x02:
@@ -359,80 +365,80 @@ int func_0012CE48(StoreImage_12CE48 *sp, Q_12CE48 *dstaddr) {
         case 0x32:
         case 0x3A:
             bytes = w * h * 2;
-            nbyte = bytes & 0xF;
-            nrem = (bytes >> 4) & 7;
-            nfull = (bytes >> 4) & ~7u;
-            if (!nbyte) {
-                h2 = h;
-                nrest = 0;
+            tail_bytes = bytes & 0xF;
+            fifo_qwords = (bytes >> 4) & 7;
+            dma_qwords = (bytes >> 4) & ~7u;
+            if (!tail_bytes) {
+                padded_h = h;
+                drain_qwords = 0;
             } else {
-                h2 = (h + 7) & ~7u;
-                n = w * h2;
-                nrest = (n >> 3) - nfull - nrem - 1;
+                padded_h = (h + 7) & ~7u;
+                n = w * padded_h;
+                drain_qwords = (n >> 3) - dma_qwords - fifo_qwords - 1;
             }
             break;
         case 0x13:
         case 0x1B:
             bytes = w * h;
-            nbyte = bytes & 0xF;
-            nrem = (bytes >> 4) & 7;
-            nfull = (bytes >> 4) & ~7u;
-            if (!nbyte) {
-                h2 = h;
-                nrest = 0;
+            tail_bytes = bytes & 0xF;
+            fifo_qwords = (bytes >> 4) & 7;
+            dma_qwords = (bytes >> 4) & ~7u;
+            if (!tail_bytes) {
+                padded_h = h;
+                drain_qwords = 0;
             } else {
-                h2 = (h + 7) & ~7u;
-                n = w * h2;
-                nrest = (n >> 4) - nfull - nrem - 1;
+                padded_h = (h + 7) & ~7u;
+                n = w * padded_h;
+                drain_qwords = (n >> 4) - dma_qwords - fifo_qwords - 1;
             }
             break;
         case 0x14:
         case 0x24:
         case 0x2C:
             bytes = (w * h) >> 1;
-            nbyte = bytes & 0xF;
-            nrem = (bytes >> 4) & 7;
-            nfull = (bytes >> 4) & ~7u;
-            if (!nbyte) {
-                h2 = h;
-                nrest = 0;
+            tail_bytes = bytes & 0xF;
+            fifo_qwords = (bytes >> 4) & 7;
+            dma_qwords = (bytes >> 4) & ~7u;
+            if (!tail_bytes) {
+                padded_h = h;
+                drain_qwords = 0;
             } else {
-                h2 = (h + 7) & ~7u;
-                n = w * h2;
-                nrest = (n >> 5) - nfull - nrem - 1;
+                padded_h = (h + 7) & ~7u;
+                n = w * padded_h;
+                drain_qwords = (n >> 5) - dma_qwords - fifo_qwords - 1;
             }
             break;
     }
 
-    if (nbyte) {
-        *(long *)((unsigned int)&sp->trxreg | 0x20000000) = (long)(int)sp->trxreg.RRW | ((long)h2 << 32);
+    if (tail_bytes) {
+        *(long *)((unsigned int)&store->trxreg | 0x20000000) = (long)(int)store->trxreg.RRW | ((long)padded_h << 32);
     }
 
     while (*(volatile int *)0x10009000 & 0x100) {
-        if (cnt++ > 0x1000000) {
+        if (spins++ > 0x1000000) {
             func_00121760_0012CE48(D_00151720);
             return -1;
         }
     }
 
-    old = func_0011F160_0012CE48(func_0011F140() | 0x200);
+    old_imr = func_0011F160_0012CE48(func_0011F140() | 0x200);
     *(volatile long *)0x12001000 = 2;
     *(volatile int *)0x10009020 = 7;
-    if (((unsigned int)sp & 0x70000000) == 0x70000000) {
-        *(volatile int *)0x10009010 = ((unsigned int)sp & 0x0FFFFFFF) | 0x80000000;
+    if (((unsigned int)store & 0x70000000) == 0x70000000) {
+        *(volatile int *)0x10009010 = ((unsigned int)store & 0x0FFFFFFF) | 0x80000000;
     } else {
-        *(volatile int *)0x10009010 = (unsigned int)sp & 0x0FFFFFFF;
+        *(volatile int *)0x10009010 = (unsigned int)store & 0x0FFFFFFF;
     }
     *(volatile int *)0x10009000 = 0x101;
     while (*(volatile int *)0x10009000 & 0x100) {
-        if (cnt++ > 0x1000000) {
+        if (spins++ > 0x1000000) {
             func_00121760_0012CE48(D_00151720);
             return -1;
         }
     }
 
     while (!(*(volatile long *)0x12001000 & 2)) {
-        if (cnt++ > 0x1000000) {
+        if (spins++ > 0x1000000) {
             func_00121760_0012CE48(D_00151758);
             *(volatile Q_12CE48 *)0x10005000 = D_001414E0;
             return -1;
@@ -442,8 +448,8 @@ int func_0012CE48(StoreImage_12CE48 *sp, Q_12CE48 *dstaddr) {
     *(volatile int *)0x10003C00 = 0x800000;
     *(volatile long *)0x12001040 = 1;
 
-    if (nfull) {
-        *(volatile int *)0x10009020 = nfull;
+    if (dma_qwords) {
+        *(volatile int *)0x10009020 = dma_qwords;
         if (((unsigned int)dstaddr & 0x70000000) == 0x70000000) {
             *(volatile int *)0x10009010 = ((unsigned int)dstaddr & 0x0FFFFFFF) | 0x80000000;
         } else {
@@ -451,7 +457,7 @@ int func_0012CE48(StoreImage_12CE48 *sp, Q_12CE48 *dstaddr) {
         }
         *(volatile int *)0x10009000 = 0x100;
         while (*(volatile int *)0x10009000 & 0x100) {
-            if (cnt++ > 0x1000000) {
+            if (spins++ > 0x1000000) {
                 func_00121760_0012CE48(D_00151788);
                 *(volatile long *)0x12001000 = 0x100;
                 *(volatile long *)0x12001040 = 0;
@@ -462,9 +468,9 @@ int func_0012CE48(StoreImage_12CE48 *sp, Q_12CE48 *dstaddr) {
         }
     }
 
-    for (i = 0; i < nrem; i++) {
+    for (i = 0; i < fifo_qwords; i++) {
         while (!(*(volatile int *)0x10003C00 & 0x1F000000)) {
-            if (cnt++ > 0x1000000) {
+            if (spins++ > 0x1000000) {
                 func_00121760_0012CE48(D_001517C8);
                 *(volatile long *)0x12001000 = 0x100;
                 *(volatile long *)0x12001040 = 0;
@@ -473,12 +479,12 @@ int func_0012CE48(StoreImage_12CE48 *sp, Q_12CE48 *dstaddr) {
                 return -1;
             }
         }
-        dstaddr[nfull + i] = *(volatile Q_12CE48 *)0x10005000;
+        dstaddr[dma_qwords + i] = *(volatile Q_12CE48 *)0x10005000;
     }
 
-    if (nbyte) {
+    if (tail_bytes) {
         while (!(*(volatile int *)0x10003C00 & 0x1F000000)) {
-            if (cnt++ > 0x1000000) {
+            if (spins++ > 0x1000000) {
                 func_00121760_0012CE48(D_001517C8);
                 *(volatile long *)0x12001000 = 0x100;
                 *(volatile long *)0x12001040 = 0;
@@ -488,12 +494,12 @@ int func_0012CE48(StoreImage_12CE48 *sp, Q_12CE48 *dstaddr) {
             }
         }
         buf.q = *(volatile Q_12CE48 *)0x10005000;
-        for (i = 0; i < nbyte; i++) {
-            ((unsigned char *)&dstaddr[nfull + nrem])[i] = buf.c[i];
+        for (i = 0; i < tail_bytes; i++) {
+            ((unsigned char *)&dstaddr[dma_qwords + fifo_qwords])[i] = buf.c[i];
         }
-        for (i = 0; i < nrest; i++) {
+        for (i = 0; i < drain_qwords; i++) {
             while (!(*(volatile int *)0x10003C00 & 0x1F000000)) {
-                if (cnt++ > 0x1000000) {
+                if (spins++ > 0x1000000) {
                     func_00121760_0012CE48(D_001517C8);
                     *(volatile long *)0x12001000 = 0x100;
                     *(volatile long *)0x12001040 = 0;
@@ -508,7 +514,7 @@ int func_0012CE48(StoreImage_12CE48 *sp, Q_12CE48 *dstaddr) {
 
     *(volatile int *)0x10003C00 = 0;
     *(volatile long *)0x12001040 = 0;
-    func_0011F160_0012CE48(old);
+    func_0011F160_0012CE48(old_imr);
     {
         Q_12CE48 t = D_001414E0;
         *(volatile long *)0x12001000 = 2;
@@ -526,25 +532,27 @@ extern void func_0011F870(int n);
 extern void func_0011EB20(int n, int id);
 extern s32 func_0011EB00();
 extern void func_0011F8D8();
-s32 func_0012D4D8(s32 a0) {
-    u8 *p;
-    s32 old;
-    p = func_0012C078();
-    old = *(s32 *)(p + 8);
-    if (a0 == 0) {
+/* Installs callback as the handler for the vertical blank start interrupt, or removes the
+   current one when callback is 0. Returns the previous callback. */
+s32 func_0012D4D8(s32 callback) {
+    u8 *gparam;
+    s32 old_callback;
+    gparam = func_0012C078();
+    old_callback = *(s32 *)(gparam + 8);
+    if (callback == 0) {
         func_0011F870(2);
-        func_0011EB20(2, *(s32 *)(p + 0xC));
-        *(s32 *)(p + 0xC) = 0;
-        *(s32 *)(p + 8) = 0;
+        func_0011EB20(2, *(s32 *)(gparam + 0xC));
+        *(s32 *)(gparam + 0xC) = 0;
+        *(s32 *)(gparam + 8) = 0;
     } else {
-        if (old != 0) {
+        if (old_callback != 0) {
             func_0011F870(2);
-            func_0011EB20(2, *(s32 *)(p + 0xC));
+            func_0011EB20(2, *(s32 *)(gparam + 0xC));
         }
-        *(s32 *)(p + 8) = a0;
-        *(s32 *)(p + 0xC) = func_0011EB00(2, a0, -1);
+        *(s32 *)(gparam + 8) = callback;
+        *(s32 *)(gparam + 0xC) = func_0011EB00(2, callback, -1);
         func_0011F8D8(2);
     }
-    return old;
+    return old_callback;
 }
 /* localdecomp:end func_0012D4D8 */

@@ -60,110 +60,112 @@ extern void func_L39_0062B718(void *);
 extern s32 func_L39_005F33E0(s32, s32, void *);
 extern void func_L39_005F3088(s32);
 
-/* from rac1-decomp's advance_hero_animation */
-void func_L39_00622450(St_00622450 *s) {
-    Act_00622450 *a = s->a2524;
-    u8 oldIdx;
-    f32 old;
-    s32 same;
-    f32 delta;
+/* Advances the hero's moby animation by one frame: steps the keyframe time at the hero's rate
+   (or a blend curve), moves to the next keyframes, loops or jumps as asked, plays the sequence's
+   sound events and updates the moby's voice sound and its frame position. */
+void func_L39_00622450(St_00622450 *hero) {
+    Act_00622450 *moby = hero->a2524;
+    u8 old_keyframe;
+    f32 old_time;
+    s32 not_blending;
+    f32 time_step;
     s32 i;
-    s32 pOld, pNew;
-    s32 ev;
-    f32 prev;
+    s32 old_position, new_position;
+    s32 event;
+    f32 old_frame;
 
-    s->w618 &= ~3;
-    oldIdx = a->b40;
-    old = a->f44;
-    same = (a->b42 == a->b43);
-    if (a->b42 == a->b43) {
-        a->f44 = old + s->f610 * (s->f614 * 1.2f);
-    } else if (s->w620 >= 0) {
-        a->f44 = D_L39_0047A718[s->w620][s->w624++];
+    hero->w618 &= ~3;
+    old_keyframe = moby->b40;
+    old_time = moby->f44;
+    not_blending = (moby->b42 == moby->b43);
+    if (moby->b42 == moby->b43) {
+        moby->f44 = old_time + hero->f610 * (hero->f614 * 1.2f);
+    } else if (hero->w620 >= 0) {
+        moby->f44 = D_L39_0047A718[hero->w620][hero->w624++];
     } else {
-        a->f44 = old + s->f614 * 1.2f;
+        moby->f44 = old_time + hero->f614 * 1.2f;
     }
-    if (a->f44 > 0.99f && a->f44 < 1.01f) {
-        a->f44 = 1.0f;
+    if (moby->f44 > 0.99f && moby->f44 < 1.01f) {
+        moby->f44 = 1.0f;
     }
-    if (a->f44 > -0.01f && a->f44 < 0.01f) {
-        a->f44 = 0.0f;
+    if (moby->f44 > -0.01f && moby->f44 < 0.01f) {
+        moby->f44 = 0.0f;
     }
-    delta = a->f44 - old;
-    while (a->f44 >= 1.0f) {
-        if (a->b42 != a->b43) {
-            a->b42 = a->b43;
-            a->b6E = a->p24->anim[a->b42]->b12;
+    time_step = moby->f44 - old_time;
+    while (moby->f44 >= 1.0f) {
+        if (moby->b42 != moby->b43) {
+            moby->b42 = moby->b43;
+            moby->b6E = moby->p24->anim[moby->b42]->b12;
         }
-        s->w620 = -1;
-        s->w618 |= 1;
-        a->b40 = a->b41;
-        a->p58 = a->p5C;
-        a->b41++;
-        if (s->w638 != 0) {
-            s->w638 = 0;
-            s->f614 = D_00246034;
-            a->f44 = s->w638;
-            a->b41 = s->w634;
-            a->p5C = a->p24->anim[a->b43]->f1C[a->b41];
-            func_L39_0062B718(s);
+        hero->w620 = -1;
+        hero->w618 |= 1;
+        moby->b40 = moby->b41;
+        moby->p58 = moby->p5C;
+        moby->b41++;
+        if (hero->w638 != 0) {
+            hero->w638 = 0;
+            hero->f614 = D_00246034;
+            moby->f44 = hero->w638;
+            moby->b41 = hero->w634;
+            moby->p5C = moby->p24->anim[moby->b43]->f1C[moby->b41];
+            func_L39_0062B718(hero);
         } else {
-            if (s->w630 != -1 && s->w634 < a->b41) {
-                s->f614 = 0.33333334f;
-                a->f44 = 0.0f;
-                a->b41 = s->w630;
-                a->p5C = a->p24->anim[a->b43]->f1C[a->b41];
+            if (hero->w630 != -1 && hero->w634 < moby->b41) {
+                hero->f614 = 0.33333334f;
+                moby->f44 = 0.0f;
+                moby->b41 = hero->w630;
+                moby->p5C = moby->p24->anim[moby->b43]->f1C[moby->b41];
             } else {
-                if (a->b41 >= a->p24->anim[a->b43]->b10) {
-                    a->b41 = 0;
-                    s->w618 |= 2;
+                if (moby->b41 >= moby->p24->anim[moby->b43]->b10) {
+                    moby->b41 = 0;
+                    hero->w618 |= 2;
                 }
-                a->p5C = a->p24->anim[a->b43]->f1C[a->b41];
-                a->f44 -= 1.0f;
-                a->f44 /= s->f614;
-                s->f614 = *a->p58;
-                a->f44 *= s->f614;
+                moby->p5C = moby->p24->anim[moby->b43]->f1C[moby->b41];
+                moby->f44 -= 1.0f;
+                moby->f44 /= hero->f614;
+                hero->f614 = *moby->p58;
+                moby->f44 *= hero->f614;
             }
         }
     }
-    if (same && a->b6E != 0) {
-        Anim_00622450 *q = a->p24->anim[a->b42];
-        s32 *ep = (s32 *)&q->f1C[q->b10];
-        pNew = (a->b40 << 4) + (s32)(a->f44 * 16.0f);
-        pOld = (oldIdx << 4) + (s32)(old * 16.0f);
-        for (i = 0; i < q->b12; i++, ep++) {
-            ev = *ep;
-            if (pOld < (ev >> 16) && !(pNew < (ev >> 16))) {
-                if (a->b42 != a->b43 || a->b42 != 0x28) {
-                    u16 id = ev;
-                    if (id - 0x25 < 3U && a->hAA != 0x171C) id = 0;
-                    func_L39_005F33E0(id, 0, a);
+    if (not_blending && moby->b6E != 0) {
+        Anim_00622450 *sequence = moby->p24->anim[moby->b42];
+        s32 *events = (s32 *)&sequence->f1C[sequence->b10];
+        new_position = (moby->b40 << 4) + (s32)(moby->f44 * 16.0f);
+        old_position = (old_keyframe << 4) + (s32)(old_time * 16.0f);
+        for (i = 0; i < sequence->b12; i++, events++) {
+            event = *events;
+            if (old_position < (event >> 16) && !(new_position < (event >> 16))) {
+                if (moby->b42 != moby->b43 || moby->b42 != 0x28) {
+                    u16 id = event;
+                    if (id - 0x25 < 3U && moby->hAA != 0x171C) id = 0;
+                    func_L39_005F33E0(id, 0, moby);
                 }
                 break;
             }
         }
     }
-    if (a->b6D != 0xFF) {
-        u8 *slot = D_001FE020 + (a->b6D << 7);
-        if (*(void **)(slot + 0xDC) != a) {
-            a->b6D = 0xFF;
-        } else if (*(s16 *)(slot + 0xCA) != a->b6C) {
-            func_L39_005F3088(a->b6D);
-            a->b6D = 0xFF;
+    if (moby->b6D != 0xFF) {
+        u8 *slot = D_001FE020 + (moby->b6D << 7);
+        if (*(void **)(slot + 0xDC) != moby) {
+            moby->b6D = 0xFF;
+        } else if (*(s16 *)(slot + 0xCA) != moby->b6C) {
+            func_L39_005F3088(moby->b6D);
+            moby->b6D = 0xFF;
         }
-    } else if (a->b6C != 0xFF) {
-        a->b6D = func_L39_005F33E0(a->b6C, 4, a);
+    } else if (moby->b6C != 0xFF) {
+        moby->b6D = func_L39_005F33E0(moby->b6C, 4, moby);
     }
-    prev = s->f628;
+    old_frame = hero->f628;
     {
-        f32 d = func_L01_004395E0(a);
-        s->f628 = d;
-        if (prev <= d) {
-            s->f62C = d - prev;
+        f32 d = func_L01_004395E0(moby);
+        hero->f628 = d;
+        if (old_frame <= d) {
+            hero->f62C = d - old_frame;
         } else {
-            s->f62C = delta;
+            hero->f62C = time_step;
         }
     }
-    s->w61C = (a->b42 != a->b43);
+    hero->w61C = (moby->b42 != moby->b43);
 }
 /* localdecomp:end func_L39_00622450 */

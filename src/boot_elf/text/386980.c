@@ -262,22 +262,25 @@ extern void func_003877A0();
 
 /* localdecomp:start func_00386980 */
 extern u8 *D_001D9D40[];
-s32 func_00386980(s32 a0, s32 a1, s32 a2) {
-    u8 *b = D_001D9D40[0];
-    u8 *res = b + *(s32 *)b;
-    u16 *p = (u16 *)(b + 4);
-    s32 y = a2 - p[0];
+/* Looks up cell (x, y, z) in the sparse three-level grid at D_001D9D40 (z first, then y, then
+   x). Returns the address of the cell's 0x80-byte record, or 0 when the cell is outside the grid
+   or empty. */
+s32 func_00386980(s32 cell_x, s32 cell_y, s32 cell_z) {
+    u8 *grid = D_001D9D40[0];
+    u8 *cells = grid + *(s32 *)grid;
+    u16 *node = (u16 *)(grid + 4);
+    s32 y = cell_z - node[0];
     s32 x, z;
-    if (y < 0 || y >= p[1]) return 0;
-    if ((*(volatile u16 *)&p[2 + y]) == 0) return 0;
-    p = (u16 *)(b + p[2 + y] * 4);
-    x = a1 - p[0];
-    if (x < 0 || x >= p[1]) return 0;
-    if ((*(volatile u16 *)&p[2 + x]) == 0) return 0;
-    p = (u16 *)(b + p[2 + x] * 4);
-    z = a0 - p[0];
-    if (z < 0 || z >= p[1]) return 0;
-    if (p[2 + z] == 0xFFFF) return 0;
-    return (s32)(res + (p[2 + z] << 7));
+    if (y < 0 || y >= node[1]) return 0;
+    if ((*(volatile u16 *)&node[2 + y]) == 0) return 0;
+    node = (u16 *)(grid + node[2 + y] * 4);
+    x = cell_y - node[0];
+    if (x < 0 || x >= node[1]) return 0;
+    if ((*(volatile u16 *)&node[2 + x]) == 0) return 0;
+    node = (u16 *)(grid + node[2 + x] * 4);
+    z = cell_x - node[0];
+    if (z < 0 || z >= node[1]) return 0;
+    if (node[2 + z] == 0xFFFF) return 0;
+    return (s32)(cells + (node[2 + z] << 7));
 }
 /* localdecomp:end func_00386980 */

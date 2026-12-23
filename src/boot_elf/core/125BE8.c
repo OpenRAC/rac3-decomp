@@ -115,6 +115,7 @@ typedef struct Alarm_125C68 {
     void *arg;
 } Alarm_125C68;
 
+/* Builds the free list of 64 alarm records. Returns 0. */
 s32 func_00125C68(void) {
     extern Alarm_125C68 D_159AC0[];
     extern Alarm_125C68 *D_159EC0;
@@ -137,17 +138,20 @@ typedef struct Alarm_00125CB8 {
 } Alarm_00125CB8;
 extern Alarm_00125CB8 *D_159EC0;
 
-s32 func_00125CB8(s32 a, s32 b, s32 c, Alarm_00125CB8 *p)
+/* Counter callback behind every alarm: calls the alarm's handler with the alarm id and its
+   argument. If the handler returns 0, frees the alarm record and returns -1; otherwise passes
+   the returned value back. */
+s32 func_00125CB8(s32 counter_id, s32 b, s32 c, Alarm_00125CB8 *alarm)
 {
-    s32 r;
+    s32 result;
 
-    r = p->handler(((s32)p << 4) | (a & 0xFE) | 1, b, c, p->arg);
-    if (r == 0) {
-        p->next = D_159EC0;
-        D_159EC0 = p;
-        p->id = 0;
+    result = alarm->handler(((s32)alarm << 4) | (counter_id & 0xFE) | 1, b, c, alarm->arg);
+    if (result == 0) {
+        alarm->next = D_159EC0;
+        D_159EC0 = alarm;
+        alarm->id = 0;
         return -1;
     }
-    return r;
+    return result;
 }
 /* localdecomp:end func_00125CB8 */

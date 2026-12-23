@@ -63,89 +63,92 @@ extern u8 *D_L01_001E001C_003B7568;
 extern s32 D_L01_001E0058_003B7568;
 extern u16 *D_L01_0021DE20[];
 
-static __inline__ u8 *moby_003B7568(s32 idx) {
-    return D_L01_001E001C_003B7568 + (idx << 8);
+/* Returns the moby at an index of the level's moby array. */
+static __inline__ u8 *moby_003B7568(s32 index) {
+    return D_L01_001E001C_003B7568 + (index << 8);
 }
 
-void func_L01_003B7568(u8 *a0, u8 *a1, s32 count, f32 f) {
-    s32 color;
+/* Spawns up to count class 0x1AB4 mobys, each with a two-eyed Tyhrranoid (0x16E4) when a point
+   is free and four one-eyed ones (0x16BD), and links them to it. */
+void func_L01_003B7568(u8 *self, u8 *spawner, s32 count, f32 f) {
+    s32 group;
     s32 i;
-    Fn_003B7568 *t1;
-    Fn_003B7568 *t2;
-    f32 v1;
-    f32 v2;
-    s32 idx;
-    s32 idx2;
-    u8 *tbl;
+    Fn_003B7568 *iface;
+    Fn_003B7568 *rider_iface;
+    f32 clearance;
+    f32 rider_clearance;
+    s32 set_index;
+    s32 rider_set_index;
+    u8 *group_slots;
 
-    t1 = func_L01_00326D78(0x1AB4);
-    if (t1[1] != 0) {
-        v1 = ((f32 (*)(void))t1[1])();
+    iface = func_L01_00326D78(0x1AB4);
+    if (iface[1] != 0) {
+        clearance = ((f32 (*)(void))iface[1])();
     } else {
-        v1 = 0.0f;
+        clearance = 0.0f;
     }
-    v2 = 0.0f;
-    t2 = func_L01_00326D78(0x16E4);
-    if (t2 != 0 && t2[1] != 0) {
-        v2 = ((f32 (*)(void))t2[1])();
+    rider_clearance = 0.0f;
+    rider_iface = func_L01_00326D78(0x16E4);
+    if (rider_iface != 0 && rider_iface[1] != 0) {
+        rider_clearance = ((f32 (*)(void))rider_iface[1])();
     }
-    color = 0xFF;
+    group = 0xFF;
     i = 0;
-    tbl = a1 + 0xF0;
+    group_slots = spawner + 0xF0;
     for (; i < count; i++) {
-        u8 *obj;
-        s32 k;
-        u8 *r;
-        u8 *r2;
-        s32 x;
+        u8 *point;
+        s32 slot;
+        u8 *moby;
+        u8 *rider;
+        s32 troop_group;
 
-        obj = func_L01_003B64F0(a1, f, v1, &idx);
-        if (obj == 0) {
-            *(s32 *)(a1 + 0x24) = 1;
+        point = func_L01_003B64F0(spawner, f, clearance, &set_index);
+        if (point == 0) {
+            *(s32 *)(spawner + 0x24) = 1;
             break;
         }
-        if (idx < 0) {
-            k = *(s32 *)(a1 + 0x124);
+        if (set_index < 0) {
+            slot = *(s32 *)(spawner + 0x124);
         } else {
-            k = *(s32 *)(tbl + (idx << 2));
+            slot = *(s32 *)(group_slots + (set_index << 2));
         }
-        r = func_L01_003B6AB0(a0, (s32 *)a1, (s32)obj, 0x1AB4, t1);
-        if (r == 0) {
+        moby = func_L01_003B6AB0(self, (s32 *)spawner, (s32)point, 0x1AB4, iface);
+        if (moby == 0) {
             return;
         }
-        *(s32 *)(a1 + 0x118) = (r - D_L01_001E001C_003B7568) >> 8;
-        if ((*(s32 *)(a1 + 0x28) != 0 && count >= 2) || k >= 0) {
-            color = func_L01_003B69E0((s32)a0, (s32)a1, (s32)r, color, k);
+        *(s32 *)(spawner + 0x118) = (moby - D_L01_001E001C_003B7568) >> 8;
+        if ((*(s32 *)(spawner + 0x28) != 0 && count >= 2) || slot >= 0) {
+            group = func_L01_003B69E0((s32)self, (s32)spawner, (s32)moby, group, slot);
         }
-        r2 = 0;
-        obj = func_L01_003B64F0(a1, 0.0f, v2, &idx2);
-        if (obj != 0) {
-            if (idx2 < 0) {
-                k = *(s32 *)(a1 + 0x124);
+        rider = 0;
+        point = func_L01_003B64F0(spawner, 0.0f, rider_clearance, &rider_set_index);
+        if (point != 0) {
+            if (rider_set_index < 0) {
+                slot = *(s32 *)(spawner + 0x124);
             } else {
-                k = *(s32 *)(tbl + (idx2 << 2));
+                slot = *(s32 *)(group_slots + (rider_set_index << 2));
             }
-            r2 = func_L01_003B6AB0(a0, (s32 *)a1, (s32)obj, 0x16E4, t2);
-            if (r2 != 0) {
-                if ((*(s32 *)(a1 + 0x28) != 0 && count >= 2) || k >= 0) {
-                    color = func_L01_003B69E0((s32)a0, (s32)a1, (s32)r2, color, k);
+            rider = func_L01_003B6AB0(self, (s32 *)spawner, (s32)point, 0x16E4, rider_iface);
+            if (rider != 0) {
+                if ((*(s32 *)(spawner + 0x28) != 0 && count >= 2) || slot >= 0) {
+                    group = func_L01_003B69E0((s32)self, (s32)spawner, (s32)rider, group, slot);
                 }
-                func_L01_003B69A0_003B7568(a0, a1, r2);
+                func_L01_003B69A0_003B7568(self, spawner, rider);
             }
         }
-        x = func_L01_003B6B68_003B7568(a0, a1, 0.0f, 0x16BD, 4, 0);
-        func_L01_003B69A0_003B7568(a0, a1, r);
-        ((void (*)(u8 *, u8 *, s32))t1[6])(r, r2, x);
-        if (*(s32 *)(a1 + 0x120) != 0) {
-            if (r2 != 0) {
-                ((void (*)(void *, u8 *, u8 *, s32, s32))func_L01_003B6A80)(a0, a1, r2, 0, 0);
+        troop_group = func_L01_003B6B68_003B7568(self, spawner, 0.0f, 0x16BD, 4, 0);
+        func_L01_003B69A0_003B7568(self, spawner, moby);
+        ((void (*)(u8 *, u8 *, s32))iface[6])(moby, rider, troop_group);
+        if (*(s32 *)(spawner + 0x120) != 0) {
+            if (rider != 0) {
+                ((void (*)(void *, u8 *, u8 *, s32, s32))func_L01_003B6A80)(self, spawner, rider, 0, 0);
             }
-            if (x != -1) {
-                u16 *q;
-                for (q = D_L01_0021DE20[x]; (x & 0xFF) != 0xFF && x <= D_L01_001E0058_003B7568 && q != 0 && ((s16)q[-1] >= 0 || q == D_L01_0021DE20[x]); q++) {
-                    r = moby_003B7568(*q & 0x7FFF);
-                    if (r == 0) break;
-                    ((void (*)(void *, u8 *, u8 *, s32, s32))func_L01_003B6A80)(a0, a1, r, 0, 0);
+            if (troop_group != -1) {
+                u16 *entry;
+                for (entry = D_L01_0021DE20[troop_group]; (troop_group & 0xFF) != 0xFF && troop_group <= D_L01_001E0058_003B7568 && entry != 0 && ((s16)entry[-1] >= 0 || entry == D_L01_0021DE20[troop_group]); entry++) {
+                    moby = moby_003B7568(*entry & 0x7FFF);
+                    if (moby == 0) break;
+                    ((void (*)(void *, u8 *, u8 *, s32, s32))func_L01_003B6A80)(self, spawner, moby, 0, 0);
                 }
             }
         }

@@ -13,11 +13,12 @@ typedef struct {
 extern S_4B8BB0 D_001A4BE0;
 extern void func_L01_0044EBA0(u8 *, f32 *, f32 *, f32, f32, f32);
 
+/* In hero states 0x81 and 0x50, wobbles the body moby from side to side (moby_wobble). */
 void func_L02_004B8BB0(void) {
-    S_4B8BB0 *s = &D_001A4BE0;
-    if (s->w25C4 != 0x81 && s->w25C4 != 0x50) {
+    S_4B8BB0 *hero = &D_001A4BE0;
+    if (hero->w25C4 != 0x81 && hero->w25C4 != 0x50) {
         return;
     }
-    func_L01_0044EBA0(s->p25C0, &s->f740, &s->f744, 0.1745329252f, 0.0314159265f, 0.0418879057f);
+    func_L01_0044EBA0(hero->p25C0, &hero->f740, &hero->f744, 0.1745329252f, 0.0314159265f, 0.0418879057f);
 }
 /* localdecomp:end func_L02_004B8BB0 */

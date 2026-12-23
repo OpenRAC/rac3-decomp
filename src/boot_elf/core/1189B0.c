@@ -98,69 +98,72 @@ extern void func_0011A328(void *);
 extern void func_0011A3A8(void *);
 extern s32 func_00118CA8(void *, u32);
 
+/* Frees the heap block at mem, merging it with free neighbors and filing the result in the
+   matching free list. When the top block grows past the trim threshold, memory is handed back to
+   the system. */
 void func_001189B0(void *reent, void *mem)
 {
-    Chunk_001189B0 *p;
-    u32 hd;
-    u32 sz;
+    Chunk_001189B0 *chunk;
+    u32 header;
+    u32 size;
     s32 idx;
     Chunk_001189B0 *next;
-    u32 nextsz;
-    u32 prevsz;
+    u32 next_size;
+    u32 prev_size;
     Chunk_001189B0 *bck;
     Chunk_001189B0 *fwd;
-    s32 islr;
+    s32 is_last_remainder;
 
     if (mem == 0) {
         return;
     }
     func_0011A328(reent);
-    p = (Chunk_001189B0 *)((char *)mem - 8);
-    hd = p->size;
-    sz = hd & ~1;
-    next = (Chunk_001189B0 *)((char *)p + sz);
-    nextsz = next->size & ~3;
+    chunk = (Chunk_001189B0 *)((char *)mem - 8);
+    header = chunk->size;
+    size = header & ~1;
+    next = (Chunk_001189B0 *)((char *)chunk + size);
+    next_size = next->size & ~3;
     if (next == D_0013D778[2]) {
-        sz += nextsz;
-        if (!(hd & 1)) {
-            prevsz = p->prev_size;
-            p = (Chunk_001189B0 *)((char *)p - prevsz);
-            sz += prevsz;
-            bck = p->bk;
-            fwd = p->fd;
+        size += next_size;
+        if (!(header & 1)) {
+            prev_size = chunk->prev_size;
+            chunk = (Chunk_001189B0 *)((char *)chunk - prev_size);
+            size += prev_size;
+            bck = chunk->bk;
+            fwd = chunk->fd;
             fwd->bk = bck;
             bck->fd = fwd;
         }
-        p->size = sz | 1;
-        D_0013D778[2] = p;
-        if ((unsigned long)sz >= D_0013DB80) {
+        chunk->size = size | 1;
+        D_0013D778[2] = chunk;
+        if ((unsigned long)size >= D_0013DB80) {
             func_00118CA8(reent, D_0013DB88);
         }
         func_0011A3A8(reent);
         return;
     }
-    next->size = nextsz;
-    islr = 0;
-    if (!(hd & 1)) {
-        prevsz = p->prev_size;
-        p = (Chunk_001189B0 *)((char *)p - prevsz);
-        sz += prevsz;
-        if (p->fd == (Chunk_001189B0 *)((char *)&D_0013D778[4] - 8)) {
-            islr = 1;
+    next->size = next_size;
+    is_last_remainder = 0;
+    if (!(header & 1)) {
+        prev_size = chunk->prev_size;
+        chunk = (Chunk_001189B0 *)((char *)chunk - prev_size);
+        size += prev_size;
+        if (chunk->fd == (Chunk_001189B0 *)((char *)&D_0013D778[4] - 8)) {
+            is_last_remainder = 1;
         } else {
-            bck = p->bk;
-            fwd = p->fd;
+            bck = chunk->bk;
+            fwd = chunk->fd;
             fwd->bk = bck;
             bck->fd = fwd;
         }
     }
-    if (!(((Chunk_001189B0 *)((char *)next + nextsz))->size & 1)) {
-        sz += nextsz;
-        if (!islr && next->fd == (Chunk_001189B0 *)((char *)&D_0013D778[4] - 8)) {
+    if (!(((Chunk_001189B0 *)((char *)next + next_size))->size & 1)) {
+        size += next_size;
+        if (!is_last_remainder && next->fd == (Chunk_001189B0 *)((char *)&D_0013D778[4] - 8)) {
             Chunk_001189B0 *lr = (Chunk_001189B0 *)((char *)&D_0013D778[4] - 8);
-            islr = 1;
-            lr->fd = lr->bk = p;
-            p->fd = p->bk = lr;
+            is_last_remainder = 1;
+            lr->fd = lr->bk = chunk;
+            chunk->fd = chunk->bk = lr;
         } else {
             bck = next->bk;
             fwd = next->fd;
@@ -168,40 +171,40 @@ void func_001189B0(void *reent, void *mem)
             bck->fd = fwd;
         }
     }
-    p->size = sz | 1;
-    ((Chunk_001189B0 *)((char *)p + sz))->prev_size = sz;
-    if (!islr) {
-        if (sz < 512) {
-            idx = (unsigned long)sz >> 3;
+    chunk->size = size | 1;
+    ((Chunk_001189B0 *)((char *)chunk + size))->prev_size = size;
+    if (!is_last_remainder) {
+        if (size < 512) {
+            idx = (unsigned long)size >> 3;
             ((Chunk_001189B0 *)D_0013D778)->size |= (unsigned long)1 << (idx / 4);
             bck = (Chunk_001189B0 *)((char *)&D_0013D778[2 * idx + 2] - 8);
             fwd = bck->fd;
-            p->bk = bck;
-            p->fd = fwd;
-            bck->fd = p;
-            fwd->bk = p;
+            chunk->bk = bck;
+            chunk->fd = fwd;
+            bck->fd = chunk;
+            fwd->bk = chunk;
         } else {
-            idx = ((unsigned long)sz >> 9) == 0 ? (unsigned long)sz >> 3
-                : ((unsigned long)sz >> 9) <= 4 ? 56 + ((unsigned long)sz >> 6)
-                : ((unsigned long)sz >> 9) <= 20 ? 91 + ((unsigned long)sz >> 9)
-                : ((unsigned long)sz >> 9) <= 84 ? 110 + ((unsigned long)sz >> 12)
-                : ((unsigned long)sz >> 9) <= 340 ? 119 + ((unsigned long)sz >> 15)
-                : ((unsigned long)sz >> 9) <= 1364 ? 124 + ((unsigned long)sz >> 18)
+            idx = ((unsigned long)size >> 9) == 0 ? (unsigned long)size >> 3
+                : ((unsigned long)size >> 9) <= 4 ? 56 + ((unsigned long)size >> 6)
+                : ((unsigned long)size >> 9) <= 20 ? 91 + ((unsigned long)size >> 9)
+                : ((unsigned long)size >> 9) <= 84 ? 110 + ((unsigned long)size >> 12)
+                : ((unsigned long)size >> 9) <= 340 ? 119 + ((unsigned long)size >> 15)
+                : ((unsigned long)size >> 9) <= 1364 ? 124 + ((unsigned long)size >> 18)
                 : 126;
             bck = (Chunk_001189B0 *)((char *)&D_0013D778[2 * idx + 2] - 8);
             fwd = bck->fd;
             if (fwd == bck) {
                 ((Chunk_001189B0 *)D_0013D778)->size |= (unsigned long)1 << (idx / 4);
             } else {
-                while (fwd != bck && sz < (fwd->size & ~3)) {
+                while (fwd != bck && size < (fwd->size & ~3)) {
                     fwd = fwd->fd;
                 }
                 bck = fwd->bk;
             }
-            p->bk = bck;
-            p->fd = fwd;
-            bck->fd = p;
-            fwd->bk = p;
+            chunk->bk = bck;
+            chunk->fd = fwd;
+            bck->fd = chunk;
+            fwd->bk = chunk;
         }
     }
     func_0011A3A8(reent);
@@ -210,7 +213,9 @@ void func_001189B0(void *reent, void *mem)
 
 /* localdecomp:start func_00118CA8 */
 
-s32 func_00118CA8(void *r, u32 pad)
+/* Returns whole 4 KB pages from the end of the heap to the system, keeping at least pad bytes
+   free in the top block. Returns 1 if memory was released, otherwise 0. */
+s32 func_00118CA8(void *reent, u32 pad)
 {
     extern char *D_0013DB90[];
     extern u32 D_0013DBA8[];
@@ -218,37 +223,37 @@ s32 func_00118CA8(void *r, u32 pad)
     extern void func_0011A3A8();
     extern s32 func_0011B0A0();
     long top_size;
-    long extra;
+    long release_size;
     char *current_brk;
     char *new_brk;
     unsigned long pagesz = 0x1000;
 
-    func_0011A328(r);
+    func_0011A328(reent);
     top_size = D_0013D778[2]->size & ~3;
-    extra = ((top_size - pad - 0x10 + (pagesz - 1)) / pagesz - 1) * pagesz;
-    if (extra < (long)pagesz) {
-        func_0011A3A8(r);
+    release_size = ((top_size - pad - 0x10 + (pagesz - 1)) / pagesz - 1) * pagesz;
+    if (release_size < (long)pagesz) {
+        func_0011A3A8(reent);
         return 0;
     } else {
-        current_brk = (char *)func_0011B0A0(r, 0);
+        current_brk = (char *)func_0011B0A0(reent, 0);
         if (current_brk != (char *)D_0013D778[2] + top_size) {
-            func_0011A3A8(r);
+            func_0011A3A8(reent);
             return 0;
         } else {
-            new_brk = (char *)func_0011B0A0(r, -(s32)extra);
+            new_brk = (char *)func_0011B0A0(reent, -(s32)release_size);
             if (new_brk == (char *)-1) {
-                current_brk = (char *)func_0011B0A0(r, 0);
+                current_brk = (char *)func_0011B0A0(reent, 0);
                 top_size = current_brk - (char *)D_0013D778[2];
                 if (top_size >= 0x10) {
                     D_0013DBA8[0] = current_brk - D_0013DB90[0];
                     D_0013D778[2]->size = top_size | 1;
                 }
-                func_0011A3A8(r);
+                func_0011A3A8(reent);
                 return 0;
             } else {
-                D_0013D778[2]->size = (top_size - extra) | 1;
-                D_0013DBA8[0] -= extra;
-                func_0011A3A8(r);
+                D_0013D778[2]->size = (top_size - release_size) | 1;
+                D_0013DBA8[0] -= release_size;
+                func_0011A3A8(reent);
                 return 1;
             }
         }

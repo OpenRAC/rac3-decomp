@@ -7,18 +7,21 @@ typedef struct { u8 pad[0xE0]; s16 ids[8]; } S_0061BED0;
 extern S_0061BED0 *D_L39_00241640;
 __asm__(".extern D_L39_00241640, 16");
 
-void *func_L39_0061BED0(s32 id, s32 n) {
-    s32 i;
+/* Returns the player record (D_L39_0024CE20) of the n-th of the eight slots whose entry in the
+   match settings' array at +0xE0 equals id, or 0 if there is none. The array probably holds each
+   slot's client id. */
+void *func_L39_0061BED0(s32 id, s32 nth) {
+    s32 slot;
 
     if (D_L39_00241640 == 0) {
         return 0;
     }
-    for (i = 0; i < 8; i++) {
-        if (D_L39_00241640->ids[i] == id) {
-            if (n == 0) {
-                return D_L39_0024CE20[i];
+    for (slot = 0; slot < 8; slot++) {
+        if (D_L39_00241640->ids[slot] == id) {
+            if (nth == 0) {
+                return D_L39_0024CE20[slot];
             }
-            n--;
+            nth--;
         }
     }
     return 0;
@@ -31,16 +34,18 @@ typedef struct {
 } D_002FB100_t;
 extern D_002FB100_t D_L39_002FB000[];
 
-D_002FB100_t *func_L39_0061BF38(s32 i) {
-    return &D_L39_002FB000[i];
+/* Returns local player i's hero block (0x4500 bytes each). */
+D_002FB100_t *func_L39_0061BF38(s32 player) {
+    return &D_L39_002FB000[player];
 }
 /* localdecomp:end func_L39_0061BF38 */
 
 /* localdecomp:start func_L39_0061BF50 */
 __asm__(".extern D_L39_0024CE20, 32");
 extern void *D_L39_0024CE20[1];
-void *func_L39_0061BF50(s32 i) {
-    return D_L39_0024CE20[i];
+/* Returns the player record in slot i of D_L39_0024CE20. */
+void *func_L39_0061BF50(s32 slot) {
+    return D_L39_0024CE20[slot];
 }
 /* localdecomp:end func_L39_0061BF50 */
 
@@ -49,13 +54,15 @@ __asm__(".extern D_L39_00241120, 16");
 extern s32 *D_L39_00241120;
 extern D_002FB100_t D_L39_002FB000[];
 
-s32 func_L39_0061BF68(D_002FB100_t *a) {
+/* Returns the byte at +0x24C9 of the local hero a, or -1 if a is not one of the local players'
+   hero blocks. */
+s32 func_L39_0061BF68(D_002FB100_t *hero) {
     s32 i;
 
     for (i = 0; i < *D_L39_00241120; i++) {
-        D_002FB100_t *p = &D_L39_002FB000[i];
-        if (a == p) {
-            return ((u8 *)p)[0x24C9];
+        D_002FB100_t *candidate = &D_L39_002FB000[i];
+        if (hero == candidate) {
+            return ((u8 *)candidate)[0x24C9];
         }
     }
     return -1;
@@ -66,13 +73,14 @@ s32 func_L39_0061BF68(D_002FB100_t *a) {
 __asm__(".extern D_L39_0024CE20, 32");
 typedef struct { s32 w0; } E_0061BFB0;
 
-u8 *func_L39_0061BFB0(u32 a) {
-    s32 i;
+/* Returns the player record among the eight whose first word equals a, or 0 if none does. */
+u8 *func_L39_0061BFB0(u32 id) {
+    s32 slot;
 
-    for (i = 0; i < 8; i++) {
-        E_0061BFB0 *p = D_L39_0024CE20[i];
-        if (p != 0 && p->w0 == a) {
-            return (u8 *)p;
+    for (slot = 0; slot < 8; slot++) {
+        E_0061BFB0 *player = D_L39_0024CE20[slot];
+        if (player != 0 && player->w0 == id) {
+            return (u8 *)player;
         }
     }
     return 0;
@@ -97,16 +105,19 @@ __asm__(".extern D_L39_00241120, 16");
 __asm__(".extern D_L39_002405F0, 16");
 extern s32 *D_L39_00241120;
 
+/* Initializes the multiplayer level's systems for a new round: resets the local players, clears
+   the eight bytes at D_001A5810+0xA4, gathers mobys, registers interface callbacks and installs
+   the rocket status message handler. */
 void func_L39_0061BFF8(void) {
-    s32 i;
-    s32 j;
+    s32 player;
+    s32 slot;
     func_L39_00620BE8();
     func_L39_0061D1B0(D_001A5CD0->f8, D_001A5CD0->f16C);
-    for (i = 0; i < *D_L39_00241120; i++) {
-        func_L39_00661A40(i);
+    for (player = 0; player < *D_L39_00241120; player++) {
+        func_L39_00661A40(player);
     }
-    for (j = 7; j >= 0; j--) {
-        D_001A5810[0xA4 + j] = 0;
+    for (slot = 7; slot >= 0; slot--) {
+        D_001A5810[0xA4 + slot] = 0;
     }
     func_L39_0066DEB0();
     func_L39_0061C2D0();
@@ -121,9 +132,11 @@ void func_L39_0061BFF8(void) {
 extern D_002FB100_t *func_L39_0061BF38(s32 i);
 extern void func_L01_0041A6E0(void);
 
-void func_L39_0061C0E0(int a0, int a1) {
-    ((char * (*)())func_L39_0061BF38)(a0)[9496] = a1;
-    if (a1) {
+/* Sets the byte at +0x2518 of local player a0's hero to a1, which makes the screen fade in while
+   set, and resets the help system when turning it on. */
+void func_L39_0061C0E0(int player, int enable) {
+    ((char * (*)())func_L39_0061BF38)(player)[9496] = enable;
+    if (enable) {
         func_L01_0041A6E0();
     }
 }
@@ -149,6 +162,8 @@ extern s8 D_001DA700_sda;
 extern u8 D_L39_00666518[];
 extern u8 D_L39_00666E48[];
 
+/* Initializes the level's multiplayer state: installs the network player attach and detach
+   callbacks and calls the init routines of the autoaim table, moby lists and other subsystems. */
 void func_L39_0061C118(void) {
     D_001A58C6[0] = 0;
     D_001D5A50_sda = 5;
@@ -173,6 +188,7 @@ void func_L39_0061C118(void) {
 extern s32 D_L39_00264D68[];
 
 /* from rac4-decomp's func_L00_006A9690, renamed */
+/* Clears the 256 entries of the autoaim target table D_L39_00264D68. */
 void func_L39_0061C1B0(void) {
     s32 i;
     for (i = 0xFF; i >= 0; i--) {
@@ -186,21 +202,23 @@ __asm__(".extern D_L39_0024BF60, 16");
 extern u32 D_L39_0024BF60;
 extern s32 D_L39_00264D68[];
 
-void func_L39_0061C1E0(u32 a, s32 idx) {
+/* Stores a in the autoaim target table: at slot idx, or with idx -1 in the highest slot that is
+   empty or already holds it. With idx -1 a value above D_L39_0024BF60 is ignored. */
+void func_L39_0061C1E0(u32 target, s32 slot) {
     s32 i;
 
-    if (D_L39_0024BF60 < a && idx == -1) {
+    if (D_L39_0024BF60 < target && slot == -1) {
         return;
     }
-    if (idx == -1) {
+    if (slot == -1) {
         for (i = 0xFF; i >= 0; i--) {
-            if (D_L39_00264D68[i] == 0 || D_L39_00264D68[i] == a) {
-                D_L39_00264D68[i] = a;
+            if (D_L39_00264D68[i] == 0 || D_L39_00264D68[i] == target) {
+                D_L39_00264D68[i] = target;
                 break;
             }
         }
     } else {
-        D_L39_00264D68[idx] = a;
+        D_L39_00264D68[slot] = target;
     }
 }
 /* localdecomp:end func_L39_0061C1E0 */
@@ -208,10 +226,11 @@ void func_L39_0061C1E0(u32 a, s32 idx) {
 /* localdecomp:start func_L39_0061C258 */
 extern s32 D_L39_00264D68[];
 
-void func_L39_0061C258(s32 a0) {
+/* Removes a0 from the autoaim target table, clearing its first matching slot. */
+void func_L39_0061C258(s32 target) {
     s32 i = 0;
 
-    if (D_L39_00264D68[0] == a0) {
+    if (D_L39_00264D68[0] == target) {
         D_L39_00264D68[0] = 0;
         return;
     }
@@ -219,7 +238,7 @@ loop:
     i++;
     if (i >= 0x100)
         return;
-    if (D_L39_00264D68[i] != a0)
+    if (D_L39_00264D68[i] != target)
         goto loop;
     D_L39_00264D68[i] = 0;
 }
@@ -227,17 +246,19 @@ loop:
 
 /* localdecomp:start func_L39_0061C2A8 */
 /* from rac4-decomp's func_L41_005CDA90, renamed */
+/* Counts down from 255 and does nothing else; an empty loop left over from a table that probably
+   used to be cleared here. */
 void func_L39_0061C2A8(void) {
-    s32 var_v0;
-    var_v0 = 255;
+    s32 i;
+    i = 255;
     do {
-        var_v0 -= 1;
-    } while (var_v0 >= 0);
+        i -= 1;
+    } while (i >= 0);
 }
 /* localdecomp:end func_L39_0061C2A8 */
 
 /* localdecomp:start func_L39_0061C2D0 */
-typedef struct { u8 pad0[0xAA]; s16 fAA; u8 pad1[0x100 - 0xAC]; } E_0061C2D0;
+typedef struct { u8 pad0[0xAA]; s16 class_id; u8 pad1[0x100 - 0xAC]; } E_0061C2D0;
 __asm__(".extern D_L39_0024BF5C, 16");
 __asm__(".extern D_L39_0024BF64, 16");
 extern E_0061C2D0 *D_L39_0024BF5C;
@@ -247,10 +268,12 @@ extern E_0061C2D0 *D_L39_00264BE8[32];
 extern E_0061C2D0 *D_L39_00264C68[32];
 extern E_0061C2D0 *D_L39_00264CE8[32];
 
+/* Clears four 32-entry moby lists, then puts every moby of class 0x19C4 in the moby table into
+   the first one. */
 void func_L39_0061C2D0(void) {
-    s32 i;
+    s32 slot;
     s32 j;
-    E_0061C2D0 *p;
+    E_0061C2D0 *moby;
     for (j = 31; j >= 0; j--) {
         D_L39_00264B68[j] = 0;
     }
@@ -263,11 +286,11 @@ void func_L39_0061C2D0(void) {
     for (j = 31; j >= 0; j--) {
         D_L39_00264CE8[j] = 0;
     }
-    for (p = D_L39_0024BF5C; p < D_L39_0024BF64; p++) {
-        if (p->fAA == 0x19C4) {
-            for (i = 0; i < 32; i++) {
-                if (D_L39_00264B68[i] == 0) {
-                    D_L39_00264B68[i] = p;
+    for (moby = D_L39_0024BF5C; moby < D_L39_0024BF64; moby++) {
+        if (moby->class_id == 0x19C4) {
+            for (slot = 0; slot < 32; slot++) {
+                if (D_L39_00264B68[slot] == 0) {
+                    D_L39_00264B68[slot] = moby;
                     break;
                 }
             }
@@ -287,18 +310,20 @@ extern Entry D_00225780[];
 extern void func_L39_006775B8(void);
 
 /* from rac4-decomp's func_L00_006A98C0, renamed */
+/* Removes the network player attach and detach callbacks, calls func_L39_006775B8 and zeroes the
+   two words at +0x56C of all eight controllers. */
 void func_L39_0061C400(void) {
-    Entry *p;
+    Entry *controller;
     s32 end;
     func_00199868(0);
     func_00199870(0);
     func_L39_006775B8();
-    p = D_00225780;
-    end = (s32)p + 0x2E00;
+    controller = D_00225780;
+    end = (s32)controller + 0x2E00;
     do {
-        p->f56C = 0;
-        p->f570 = 0;
-        p++;
-    } while ((s32)p < end);
+        controller->f56C = 0;
+        controller->f570 = 0;
+        controller++;
+    } while ((s32)controller < end);
 }
 /* localdecomp:end func_L39_0061C400 */

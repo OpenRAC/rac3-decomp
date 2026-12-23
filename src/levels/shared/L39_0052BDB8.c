@@ -51,7 +51,7 @@ typedef struct {
     u8 p19E7[0x2D];
     u8 b1A14;
     u8 p1A15[0xAB4];
-    u8 b24C9;
+    u8 player_index;
     u8 p24CA[0x66];
     Q_0052BDB8 *f2530;
     u8 p2534[0x10];
@@ -112,7 +112,7 @@ typedef struct {
     f32 f1E8;
     u8 p1EC[0x8];
     s32 f1F4;
-    G_0052BDB8 *f1F8;
+    G_0052BDB8 *vehicle;
     s32 f1FC;
     u8 b200[16];
     u8 p210[0x20];
@@ -140,7 +140,7 @@ typedef struct {
 typedef struct {
     u8 p0[0x10];
     vu0_v4 v10;
-    u8 b20;
+    u8 state;
     u8 p21[0x3];
     u8 *f24;
     u8 p28[0x8];
@@ -164,37 +164,42 @@ typedef struct {
 
 typedef union { u8 b[8]; u32 w[2]; vu0_v4 v; } Buf_0052BDB8;
 
-static __inline__ u32 Dec_0052BDB8(u8 *q, Buf_0052BDB8 *buf) {
-    u32 r;
+/* Decodes one of the hero's scrambled bytes-to-word fields: picks 8 key bytes from the table
+   D_L39_004997E0 using the byte at q and q's address, XORs them with that address and returns
+   the second word. Returns 0 when the byte at q is 0. */
+static __inline__ u32 Dec_0052BDB8(u8 *field, Buf_0052BDB8 *decode_buf) {
+    u32 value;
     s32 n;
     s32 m;
     s32 k;
     s32 i;
     u8 *d;
 
-    if (*q == 0) {
-        r = 0;
+    if (*field == 0) {
+        value = 0;
     } else {
-        n = *q;
+        n = *field;
         m = n + 1;
-        k = ((s32)q - n) & 7;
-        d = buf->b;
+        k = ((s32)field - n) & 7;
+        d = decode_buf->b;
         for (i = 0; i < 40; i += 5) {
             *d++ = D_L39_004997E0[m + ((k + i) & 7) * 255];
         }
-        buf->w[0] ^= (u32)q;
-        buf->w[1] ^= buf->w[0];
-        r = buf->w[1];
+        decode_buf->w[0] ^= (u32)field;
+        decode_buf->w[1] ^= decode_buf->w[0];
+        value = decode_buf->w[1];
     }
-    return r;
+    return value;
 }
 
-static __inline__ s32 IsState_0052BDB8(P_0052BDB8 *p, u32 st, Buf_0052BDB8 *buf) {
+/* Returns 1 when the object at the hero's 0x2530 has its byte 0x27B set and the scrambled field
+   at hero+0x19E4 decodes to the given value (probably the hero's state). */
+static __inline__ s32 IsState_0052BDB8(P_0052BDB8 *hero, u32 state, Buf_0052BDB8 *decode_buf) {
     u8 r;
 
-    if (p->f2530 != 0) {
+    if (hero->f2530 != 0) {
         r = 0;
-        if (p->f2530->b27B != 0 && (Dec_0052BDB8(&p->b19E4, buf) ^ st) == 0) {
+        if (hero->f2530->b27B != 0 && (Dec_0052BDB8(&hero->b19E4, decode_buf) ^ state) == 0) {
             r |= 1;
         }
     } else {
@@ -235,191 +240,197 @@ extern void func_L39_0052CA90(void *);
 extern void func_L39_00648258(void);
 extern u8 D_L39_001FE020[];
 
-void func_L39_0052BDB8(O_0052BDB8 *o) {
-    T_0052BDB8 *st = o->f68;
-    G_0052BDB8 *g = st->f1F8;
-    P_0052BDB8 *p;
-    vu0_v4 vc;
-    Buf_0052BDB8 tm;
-    vu0_v4 vb;
+/* Update of a multiplayer vehicle (guber type 2). Sets it up, waits for a driver, rises to its
+   riding height when a local driver boards, then drives it, follows the network state for a
+   remote driver, draws the lock-on markers and releases the driver when they leave. */
+void func_L39_0052BDB8(O_0052BDB8 *moby) {
+    T_0052BDB8 *pvars = moby->f68;
+    G_0052BDB8 *vehicle = pvars->vehicle;
+    P_0052BDB8 *driver;
+    vu0_v4 offset;
+    Buf_0052BDB8 scratch;
+    vu0_v4 target_pos;
 
-    if (st->bA2 == 1) {
-        func_003C2880(o);
+    if (pvars->bA2 == 1) {
+        func_003C2880(moby);
         return;
     }
-    p = 0;
-    if (g != 0) {
-        p = g->f2D8;
-        if (p != 0) {
-            st->fC0 = p;
+    driver = 0;
+    if (vehicle != 0) {
+        driver = vehicle->f2D8;
+        if (driver != 0) {
+            pvars->fC0 = driver;
         }
     }
     if (*D_L39_00241120 >= 2) {
-        o->b62 = 1;
+        moby->b62 = 1;
     }
-    switch (o->b20) {
+    switch (moby->state) {
     case 0: {
-        T_0052BDB8 *t = o->f68;
+        T_0052BDB8 *t = moby->f68;
         t->f0 = &t->f70;
-        o->u34 |= 0x5020;
+        moby->u34 |= 0x5020;
         t->s74 = 0x32;
         t->b7E = 3;
         t->f70 = 50.0f;
         t->f80 = 2.0f;
-        o->f24[0x46] = 5;
-        func_L01_004513A8(&o->v10, o, &o->v10);
-        o->bBE &= 0xE7;
-        func_L39_0061C1E0(o, -1);
+        moby->f24[0x46] = 5;
+        func_L01_004513A8(&moby->v10, moby, &moby->v10);
+        moby->bBE &= 0xE7;
+        func_L39_0061C1E0(moby, -1);
         func_L39_00668C90(2, func_L39_0052BD50, 0, 0, 0, 0, 0, 0);
-        g = func_L39_00666FB8(2.0f, 2, o, 0xFFFFFFFF, 0xBB8, 0x17100008);
-        t->f1F8 = g;
-        o->f90 = g;
-        o->s32 = 0x1FF;
-        o->b30 = 0xFF;
-        func_L39_0052BD50(o);
-        func_L01_004450F0(o, 1, -1);
+        vehicle = func_L39_00666FB8(2.0f, 2, moby, 0xFFFFFFFF, 0xBB8, 0x17100008);
+        t->vehicle = vehicle;
+        moby->f90 = vehicle;
+        moby->s32 = 0x1FF;
+        moby->b30 = 0xFF;
+        func_L39_0052BD50(moby);
+        func_L01_004450F0(moby, 1, -1);
         break;
     }
     case 1:
     case 5:
-        if (o->b20 == 1) {
-            if (func_L39_0061BF68(g->f2D8) >= 0) {
-                func_0038D000(&tm.v, &D_L39_0024AAF0, o->bC0);
-                vec_add_ab(&tm.v, &tm.v, &o->v10);
-                p->f14->f34(p, 0x8F, 1, 0, 1);
-                st->f1FC = p->b24C9;
-                func_L39_00570200(p->b24C9, p->f2530, &p->f2530->v10, 3, 0x3C, 0);
-                func_0038D000(&vb, D_L39_0024AAB0, o->bC0);
-                vec_add_ba(&vb, &vb, &o->v10);
-                func_L01_00412E70(st->b200, &vb, o, o->vF0.z, 0.0f);
-                st->s2E0 = 1;
-                if (D_001A5810.bA4[g->f2D8->f2544] == 0) {
-                    st->s2E0 = 9;
+        if (moby->state == 1) {
+            if (func_L39_0061BF68(vehicle->f2D8) >= 0) {
+                func_0038D000(&scratch.v, &D_L39_0024AAF0, moby->bC0);
+                vec_add_ab(&scratch.v, &scratch.v, &moby->v10);
+                driver->f14->f34(driver, 0x8F, 1, 0, 1);
+                pvars->f1FC = driver->player_index;
+                func_L39_00570200(driver->player_index, driver->f2530, &driver->f2530->v10, 3, 0x3C, 0);
+                func_0038D000(&target_pos, D_L39_0024AAB0, moby->bC0);
+                vec_add_ba(&target_pos, &target_pos, &moby->v10);
+                func_L01_00412E70(pvars->b200, &target_pos, moby, moby->vF0.z, 0.0f);
+                pvars->s2E0 = 1;
+                if (D_001A5810.bA4[vehicle->f2D8->f2544] == 0) {
+                    pvars->s2E0 = 9;
                 }
-                st->f2B4 = 1.0471976f;
-                st->f2B8 = -0.87266463f;
-                st->v2D0.y = D_L39_0024AAD0 * 0.017453292f;
-                st->f320 = 120.0f;
-                st->f324 = func_0038CEA8(D_L39_0024AAC0);
-                st->s2E2 = p->u1282;
-                st->f32C = p->b24C9;
-                st->f338 = p->f2544;
-                st->f2E4 = func_L39_00648258;
-                st->v2C0 = D_L39_0024AAC0[0];
-                st->v2D0 = D_L39_00242930;
-                func_L01_004450F0(o, 2, -1);
+                pvars->f2B4 = 1.0471976f;
+                pvars->f2B8 = -0.87266463f;
+                pvars->v2D0.y = D_L39_0024AAD0 * 0.017453292f;
+                pvars->f320 = 120.0f;
+                pvars->f324 = func_0038CEA8(D_L39_0024AAC0);
+                pvars->s2E2 = driver->u1282;
+                pvars->f32C = driver->player_index;
+                pvars->f338 = driver->f2544;
+                pvars->f2E4 = func_L39_00648258;
+                pvars->v2C0 = D_L39_0024AAC0[0];
+                pvars->v2D0 = D_L39_00242930;
+                func_L01_004450F0(moby, 2, -1);
                 break;
             } else {
-                if (g->f2D8 != 0) {
-                    *(vu0_q *)&g->v250 = *(vu0_q *)&o->v10;
-                    func_0038D000(&vc, &D_L39_0024AB00, o->bC0);
-                    vec_add_ab(&g->v250, &g->v250, &vc);
-                    *(vu0_q *)&g->v260 = *(vu0_q *)&o->vF0;
-                    g->f2D8->f14->f34(g->f2D8, 0x8F, 1, 0, 1);
-                    func_L01_004450F0(o, 3, -1);
+                if (vehicle->f2D8 != 0) {
+                    *(vu0_q *)&vehicle->v250 = *(vu0_q *)&moby->v10;
+                    func_0038D000(&offset, &D_L39_0024AB00, moby->bC0);
+                    vec_add_ab(&vehicle->v250, &vehicle->v250, &offset);
+                    *(vu0_q *)&vehicle->v260 = *(vu0_q *)&moby->vF0;
+                    vehicle->f2D8->f14->f34(vehicle->f2D8, 0x8F, 1, 0, 1);
+                    func_L01_004450F0(moby, 3, -1);
                 }
             }
         }
-        if (fabs_asm(o->v10.z - g->f298 + 1.0f) > 0.01f) {
-            func_003C41A0(&o->v10.z, &st->f1E8, g->f298 - 1.0f, 0.00080000004f, 0.00080000004f, 0.040000003f);
+        if (fabs_asm(moby->v10.z - vehicle->f298 + 1.0f) > 0.01f) {
+            func_003C41A0(&moby->v10.z, &pvars->f1E8, vehicle->f298 - 1.0f, 0.00080000004f, 0.00080000004f, 0.040000003f);
         }
         break;
     case 2:
-        if (func_L01_004561B8(o) != 0) {
-            func_L39_005F33E0(3, 0, o);
-            st->f1E0 = 0;
+        /* State 2: rise to the vehicle's height while the driver already has control; state 4
+           starts once it is there. */
+        if (func_L01_004561B8(moby) != 0) {
+            func_L39_005F33E0(3, 0, moby);
+            pvars->f1E0 = 0;
         }
-        func_003C41A0(&o->v10.z, &st->f1E8, g->f298, 0.0024f, 0.0024f, 0.120000005f);
-        if (g->f2D8 == 0 || (u8)IsState_0052BDB8(g->f2D8, 0x31, &tm)) {
-            if (g->f2D8 != 0 && (u8)IsState_0052BDB8(g->f2D8, 0x31, &tm) && g->f2D8->b1A14 != 0) {
-                func_L39_00667208(g, g->f2D8->f0, 4, -1);
+        func_003C41A0(&moby->v10.z, &pvars->f1E8, vehicle->f298, 0.0024f, 0.0024f, 0.120000005f);
+        if (vehicle->f2D8 == 0 || (u8)IsState_0052BDB8(vehicle->f2D8, 0x31, &scratch)) {
+            if (vehicle->f2D8 != 0 && (u8)IsState_0052BDB8(vehicle->f2D8, 0x31, &scratch) && vehicle->f2D8->b1A14 != 0) {
+                func_L39_00667208(vehicle, vehicle->f2D8->f0, 4, -1);
             }
-            func_L39_0052CB90(o);
-            func_L01_004450F0(o, 1, -1);
-            if (st->f1F4 != -1) {
-                u8 *e = D_L39_001FE020 + st->f1F4 * 128;
-                if (*(void **)(e + 0xDC) == o && e[0xD0] != 0) {
-                    func_L39_005F3088(st->f1F4);
+            func_L39_0052CB90(moby);
+            func_L01_004450F0(moby, 1, -1);
+            if (pvars->f1F4 != -1) {
+                u8 *sound_slot = D_L39_001FE020 + pvars->f1F4 * 128;
+                if (*(void **)(sound_slot + 0xDC) == moby && sound_slot[0xD0] != 0) {
+                    func_L39_005F3088(pvars->f1F4);
                 }
             }
-            st->f1F4 = -1;
+            pvars->f1F4 = -1;
         } else {
-            ((void (*)(void *, s32))func_L39_0052CD40)(o, 0);
-            func_L39_0052D1C0(o);
-            func_L39_0052CF70(o);
-            func_L39_0052CA90(o);
-            if (fabs_asm(o->v10.z - g->f298) <= st->f1E8) {
-                func_L01_004450F0(o, 4, -1);
+            ((void (*)(void *, s32))func_L39_0052CD40)(moby, 0);
+            func_L39_0052D1C0(moby);
+            func_L39_0052CF70(moby);
+            func_L39_0052CA90(moby);
+            if (fabs_asm(moby->v10.z - vehicle->f298) <= pvars->f1E8) {
+                func_L01_004450F0(moby, 4, -1);
             }
         }
         break;
     case 3:
-        func_L06_0042B660(&o->v10, &g->vB0, 0.040000003f);
-        func_L01_00448728(&o->vF0.z, g->b288, 0, g->f208, 0.036000002f, 0.21600002f, 0.06283186f);
-        if (g->f2D8 == 0) {
-            func_L01_004450F0(o, 1, -1);
+        /* State 3: a remote player drives, so ease towards the received position and yaw. */
+        func_L06_0042B660(&moby->v10, &vehicle->vB0, 0.040000003f);
+        func_L01_00448728(&moby->vF0.z, vehicle->b288, 0, vehicle->f208, 0.036000002f, 0.21600002f, 0.06283186f);
+        if (vehicle->f2D8 == 0) {
+            func_L01_004450F0(moby, 1, -1);
         } else {
-            func_0038D000(&tm.v, &D_L39_0024AAF0, o->bC0);
-            vec_add_ab(&tm.v, &tm.v, &o->v10);
-            *(vu0_q *)&g->v250 = *(vu0_q *)&tm.v;
-            *(vu0_q *)&g->f2D8->vA0 = *(vu0_q *)&tm.v;
-            *(vu0_q *)&g->v260 = *(vu0_q *)&o->vF0;
-            *(vu0_q *)&g->f2D8->vB0 = *(vu0_q *)&o->vF0;
+            func_0038D000(&scratch.v, &D_L39_0024AAF0, moby->bC0);
+            vec_add_ab(&scratch.v, &scratch.v, &moby->v10);
+            *(vu0_q *)&vehicle->v250 = *(vu0_q *)&scratch.v;
+            *(vu0_q *)&vehicle->f2D8->vA0 = *(vu0_q *)&scratch.v;
+            *(vu0_q *)&vehicle->v260 = *(vu0_q *)&moby->vF0;
+            *(vu0_q *)&vehicle->f2D8->vB0 = *(vu0_q *)&moby->vF0;
         }
-        st->f138 = g->f204;
-        st->f1B8 = g->f204;
-        func_L01_0044E850(o, st->bD0, 2, 0.014400001f, 0.15f);
-        func_L01_0044E850(o, st->b150, 3, 0.014400001f, 0.15f);
+        pvars->f138 = vehicle->f204;
+        pvars->f1B8 = vehicle->f204;
+        func_L01_0044E850(moby, pvars->bD0, 2, 0.014400001f, 0.15f);
+        func_L01_0044E850(moby, pvars->b150, 3, 0.014400001f, 0.15f);
         break;
     case 4:
-        if (g->f2D0->bBC == 10) break;
-        if (st->f2B0 >= 0.9f) {
+        if (vehicle->f2D0->bBC == 10) break;
+        if (pvars->f2B0 >= 0.9f) {
             f32 t;
-            f32 f;
-            u32 c;
-            func_L01_003F6F20(st->f1FC, o, 0x600F0FFF, 0, 0x21, 1.0f, 0.0f, -1, 4, 90.0f, 0.5f, 0.5f, 40.0f, 40.0f);
-            func_L39_005BE878(st->f28C, &tm.v, 0);
-            t = (st->f2B0 - 0.9f) / (1.0f - 0.9f);
+            f32 target_distance;
+            u32 marker_color;
+            func_L01_003F6F20(pvars->f1FC, moby, 0x600F0FFF, 0, 0x21, 1.0f, 0.0f, -1, 4, 90.0f, 0.5f, 0.5f, 40.0f, 40.0f);
+            func_L39_005BE878(pvars->f28C, &scratch.v, 0);
+            t = (pvars->f2B0 - 0.9f) / (1.0f - 0.9f);
             if (t > 1.0f) {
                 t = 1.0f;
             } else if (t < 0.0f) {
                 t = 0.0f;
             }
-            c = func_0038DBD8(0xFF0FFFFF, 0xFF0F0FFF, t);
-            f = func_0038CF00(st->b230, &tm.v);
-            func_L01_003F6F20(st->f1FC, o, c, &tm.v, 0x26, fabs_asm(0.9f - f / 150.0f * 0.65f), 0.0f, -1, 4, 90.0f, 0.5f, 0.5f, 40.0f, 40.0f);
+            marker_color = func_0038DBD8(0xFF0FFFFF, 0xFF0F0FFF, t);
+            target_distance = func_0038CF00(pvars->b230, &scratch.v);
+            func_L01_003F6F20(pvars->f1FC, moby, marker_color, &scratch.v, 0x26, fabs_asm(0.9f - target_distance / 150.0f * 0.65f), 0.0f, -1, 4, 90.0f, 0.5f, 0.5f, 40.0f, 40.0f);
         } else {
-            func_L01_003F6F20(st->f1FC, o, 0x600FFF0F, 0, 0x21, 1.0f, 0.0f, -1, 4, 90.0f, 0.5f, 0.5f, 40.0f, 40.0f);
+            func_L01_003F6F20(pvars->f1FC, moby, 0x600FFF0F, 0, 0x21, 1.0f, 0.0f, -1, 4, 90.0f, 0.5f, 0.5f, 40.0f, 40.0f);
         }
-        if (g->f2D8 == 0 || (u8)IsState_0052BDB8(g->f2D8, 0x31, &tm) || (Dec_0052BDB8(&g->f2D8->b19E6, &tm) ^ 0x14) == 0) {
-            if (g->f2D8 != 0 && g->f2D8->b1A14 != 0 &&
-                ((u8)IsState_0052BDB8(g->f2D8, 0x31, &tm) || (Dec_0052BDB8(&g->f2D8->b19E6, &tm) ^ 0x14) == 0)) {
-                func_L39_00667208(g, g->f2D8->f0, 4, -1);
+        if (vehicle->f2D8 == 0 || (u8)IsState_0052BDB8(vehicle->f2D8, 0x31, &scratch) || (Dec_0052BDB8(&vehicle->f2D8->b19E6, &scratch) ^ 0x14) == 0) {
+            if (vehicle->f2D8 != 0 && vehicle->f2D8->b1A14 != 0 &&
+                ((u8)IsState_0052BDB8(vehicle->f2D8, 0x31, &scratch) || (Dec_0052BDB8(&vehicle->f2D8->b19E6, &scratch) ^ 0x14) == 0)) {
+                func_L39_00667208(vehicle, vehicle->f2D8->f0, 4, -1);
             }
-            func_L39_0052CB90(o);
-            func_L01_004450F0(o, 1, -1);
-            if (st->f1F4 != -1) {
-                u8 *e = D_L39_001FE020 + st->f1F4 * 128;
-                if (*(void **)(e + 0xDC) == o && e[0xD0] != 0) {
-                    func_L39_005F3088(st->f1F4);
+            func_L39_0052CB90(moby);
+            func_L01_004450F0(moby, 1, -1);
+            if (pvars->f1F4 != -1) {
+                u8 *sound_slot = D_L39_001FE020 + pvars->f1F4 * 128;
+                if (*(void **)(sound_slot + 0xDC) == moby && sound_slot[0xD0] != 0) {
+                    func_L39_005F3088(pvars->f1F4);
                 }
             }
-            st->f1F4 = -1;
+            pvars->f1F4 = -1;
         } else {
-            ((void (*)(void *, s32))func_L39_0052CD40)(o, 1);
-            func_L39_0052D1C0(o);
-            func_L39_0052CF70(o);
-            func_L39_0052CA90(o);
-            *(vu0_q *)&g->v230 = *(vu0_q *)&o->v10;
-            g->f248 = o->vF0.z;
-            g->f244 = st->f1E0;
-            g->f2F8 |= 0x800;
+            ((void (*)(void *, s32))func_L39_0052CD40)(moby, 1);
+            func_L39_0052D1C0(moby);
+            func_L39_0052CF70(moby);
+            func_L39_0052CA90(moby);
+            *(vu0_q *)&vehicle->v230 = *(vu0_q *)&moby->v10;
+            vehicle->f248 = moby->vF0.z;
+            vehicle->f244 = pvars->f1E0;
+            vehicle->f2F8 |= 0x800;
         }
         break;
     case 6:
     case 7:
         break;
     }
-    func_L39_0066A8C8(g, o);
+    func_L39_0066A8C8(vehicle, moby);
 }
 /* localdecomp:end func_L39_0052BDB8 */

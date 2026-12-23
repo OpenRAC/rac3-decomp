@@ -7,17 +7,17 @@ typedef struct {
     s32 pad0C;
 } Entry_0059AA38;
 typedef struct {
-    s32 active;
+    s32 state;
     s32 timer;
-    s32 unk08;
-    s32 unk0C;
-    s32 unk10;
-    s32 unk14;
-    s32 unk18;
-    s32 unk1C;
-    s32 entryIndex;
+    s32 half_width;
+    s32 half_height;
+    s32 center_x;
+    s32 center_y;
+    s32 current_half_width;
+    s32 current_half_height;
+    s32 row;
     s32 pad24[9];
-    s32 unk48;
+    s32 display_time;
 } State_0059AA38;
 typedef struct {
     s32 index;
@@ -76,20 +76,23 @@ extern void func_003910C0(u16 *p, s32 a, s32 b, s32 c, s32 d, s32 e, s32 f, s32 
 extern void func_003911F0(u16 *p, long a, s32 b, s32 c, unsigned long d, s32 e, f32 f, unsigned long g);
 extern void func_0038E150(s32);
 
+/* Opens the help box for the current row: plays the help sound if enabled, measures the text to
+   size the box for the current screen layout, sets how long it stays up from the text length and
+   keeps it on screen. */
 void func_L39_0059AA38(void) {
-    u16 metrics[16];
-    s32 id;
-    s32 mode;
+    u16 box[16];
+    s32 text;
+    s32 players;
     s32 x, y, w, h, e, f, g;
-    s32 screenH;
+    s32 screen_height;
 
-    D_L39_004989E0.active = 1;
+    D_L39_004989E0.state = 1;
     D_L39_004989E0.timer = 0;
     if (D_001A5810.flag != 0) {
         func_L39_005F3548(0, 1, 0);
     }
-    id = D_L39_0024BCC0[D_L39_004989E0.entryIndex].unk00;
-    mode = **(s32 **)0x241120;
+    text = D_L39_0024BCC0[D_L39_004989E0.row].unk00;
+    players = **(s32 **)0x241120;
     x = 0xF0;
     y = 0x1E0;
     w = 0x2C;
@@ -97,7 +100,7 @@ void func_L39_0059AA38(void) {
     e = D_001D7360_sda + 0x100;
     f = 0x168;
     g = 0x10;
-    if (mode == 2) {
+    if (players == 2) {
         x = D_001D7368_sda;
         y = D_001D736C_sda;
         w = D_001D7370_sda;
@@ -105,7 +108,7 @@ void func_L39_0059AA38(void) {
         e = D_001D7378_sda;
         f = D_001D737C_sda;
         g = D_001D7380_sda;
-    } else if (mode == 4) {
+    } else if (players == 4) {
         x = D_001D7384_sda;
         y = D_001D7388_sda;
         w = D_001D738C_sda;
@@ -114,27 +117,27 @@ void func_L39_0059AA38(void) {
         f = D_001D7398_sda;
         g = D_001D739C_sda;
     }
-    func_003910C0(metrics, x, y, w, h, e, f, g, 7);
-    metrics[9] |= 0x20;
-    metrics[12] = 2;
-    metrics[13] = 2;
+    func_003910C0(box, x, y, w, h, e, f, g, 7);
+    box[9] |= 0x20;
+    box[12] = 2;
+    box[13] = 2;
     func_0038E150(1);
-    func_003911F0(metrics, 0x8066CCFFL, id, -1, func_L39_00589890(1), *(s32 *)0x24144C, 1.0f, 0x80000000UL);
-    D_L39_004989E0.unk08 = ((s16)metrics[6] >> 1) + 10;
-    D_L39_004989E0.unk0C = ((s16)metrics[7] >> 1) + 5;
-    D_L39_004989E0.unk10 = e;
-    D_L39_004989E0.unk14 = D_001D73A0_sda[D_001A5810.index];
-    D_L39_004989E0.unk18 = 8;
-    D_L39_004989E0.unk1C = 8;
-    D_L39_004989E0.unk48 = 0;
-    if (id != 0) {
-        D_L39_004989E0.unk48 = func_120884(id) * 7;
+    func_003911F0(box, 0x8066CCFFL, text, -1, func_L39_00589890(1), *(s32 *)0x24144C, 1.0f, 0x80000000UL);
+    D_L39_004989E0.half_width = ((s16)box[6] >> 1) + 10;
+    D_L39_004989E0.half_height = ((s16)box[7] >> 1) + 5;
+    D_L39_004989E0.center_x = e;
+    D_L39_004989E0.center_y = D_001D73A0_sda[D_001A5810.index];
+    D_L39_004989E0.current_half_width = 8;
+    D_L39_004989E0.current_half_height = 8;
+    D_L39_004989E0.display_time = 0;
+    if (text != 0) {
+        D_L39_004989E0.display_time = func_120884(text) * 7;
     }
-    screenH = *(s32 *)0x240304;
-    D_L39_004989E0.unk14 = screenH - 0x3C;
-    if (screenH - 0xC < D_L39_004989E0.unk14 + D_L39_004989E0.unk0C) {
-        s32 bottom = D_L39_004989E0.unk0C + 0xC;
-        D_L39_004989E0.unk14 = screenH - bottom;
+    screen_height = *(s32 *)0x240304;
+    D_L39_004989E0.center_y = screen_height - 0x3C;
+    if (screen_height - 0xC < D_L39_004989E0.center_y + D_L39_004989E0.half_height) {
+        s32 bottom = D_L39_004989E0.half_height + 0xC;
+        D_L39_004989E0.center_y = screen_height - bottom;
     }
 }
 /* localdecomp:end func_L39_0059AA38 */
@@ -144,9 +147,9 @@ typedef struct {
     s32 state;      /* 00 */
     s32 timer;      /* 04 */
     u8 pad08[0x18];
-    s32 sel;        /* 20 */
-    s32 pending;    /* 24 */
-    s32 player;     /* 28 */
+    s32 row;        /* 20 */
+    s32 pending_id; /* 24 */
+    s32 slot;       /* 28 */
     s32 pad2C;
     s32 ready;      /* 30 */
     s32 wait;       /* 34 */
@@ -155,7 +158,7 @@ typedef struct {
     u8 sub3C[0xC];
     s32 f48;
 } S_0059AC60;
-typedef struct { u16 h0; u16 pad2; u32 w4; u32 w8; } Rec_0059AC60;
+typedef struct { u16 times_shown; u16 pad2; u32 last_shown; u32 level_mask; } Rec_0059AC60;
 typedef struct { u8 pad0[0x1A0]; u32 f1A0; u32 f1A4; } Pad_0059AC60;
 typedef struct { s32 w0; s32 w4; s32 w8; s16 hC; s16 pad; } Ent_0059AC60;
 typedef struct { u8 pad0[0x70]; s16 h70; u8 pad72[4]; u16 u76; u8 pad78[0x20]; s16 h98; u8 pad9A[4]; s16 h9E; } Net_0059AC60;
@@ -176,8 +179,11 @@ extern s32 func_00381F80(s32);
 extern void func_L39_0059BC28(u16);
 extern void func_L39_005BD368(s32, s32, s32, s32, s32, s32, s32);
 
+/* Per-frame update of the help message state machine: starts a pending message, waits for its
+   voice line, opens, holds and closes the box, and records how often, when and on which levels
+   each message was shown. Triangle dismisses it early. */
 void func_L39_0059AC60(void) {
-    s32 *list;
+    s32 *voice_table;
     s32 v1, v2, v3, v4, v5, v6;
 
     if (D_L39_004989E0_0059AC60.ready == 0) {
@@ -199,18 +205,20 @@ void func_L39_0059AC60(void) {
         }
     }
     if ((D_L39_00241128 != 0 && D_L39_00241128 != 7) || D_L39_004989E0_0059AC60.ready == 0) {
-        D_L39_004989E0_0059AC60.pending = -1;
+        D_L39_004989E0_0059AC60.pending_id = -1;
         D_L39_004989E0_0059AC60.state = 0;
         D_L39_004989E0_0059AC60.timer = 0;
     } else {
         D_L39_004989E0_0059AC60.timer++;
-        list = func_L39_0059A7A8();
+        voice_table = func_L39_0059A7A8();
         switch (D_L39_004989E0_0059AC60.state) {
+        /* States: 0 idle, 1-2 waiting for the voice, 3-6 box on screen, 7 closing, 8 waiting to
+           show it again. */
         case 8:
             if (D_L39_004989E0_0059AC60.h38 != 0) {
                 return;
             }
-            if (D_L39_004989E0_0059AC60.sel >= 0) {
+            if (D_L39_004989E0_0059AC60.row >= 0) {
                 if (D_L39_004989E0_0059AC60.h3A == 0) {
                     if (func_0038CAD0(&D_L39_004989E0_0059AC60.sub3C) == 0) {
                         return;
@@ -219,30 +227,30 @@ void func_L39_0059AC60(void) {
                     D_L39_004989E0_0059AC60.h3A++;
                     break;
                 }
-                if (D_2004A8[D_L39_004989E0_0059AC60.player].h0 < 0xFFFF) {
-                    D_2004A8[D_L39_004989E0_0059AC60.player].h0++;
+                if (D_2004A8[D_L39_004989E0_0059AC60.slot].times_shown < 0xFFFF) {
+                    D_2004A8[D_L39_004989E0_0059AC60.slot].times_shown++;
                 }
             }
             v1 = (D_L39_00240388 * 5 + 2) / 6;
-            if (D_2004A8[D_L39_004989E0_0059AC60.player].w4 < v1) {
-                D_2004A8[D_L39_004989E0_0059AC60.player].w4 = v1;
+            if (D_2004A8[D_L39_004989E0_0059AC60.slot].last_shown < v1) {
+                D_2004A8[D_L39_004989E0_0059AC60.slot].last_shown = v1;
             }
-            D_L39_004989E0_0059AC60.sel = -1;
+            D_L39_004989E0_0059AC60.row = -1;
             D_L39_004989E0_0059AC60.state = 0;
             D_L39_004989E0_0059AC60.h3A = 0;
-            D_2004A8[D_L39_004989E0_0059AC60.player].w8 = D_2004A8[D_L39_004989E0_0059AC60.player].w8 | (1 << D_L39_002412DC) | 0x80000000;
+            D_2004A8[D_L39_004989E0_0059AC60.slot].level_mask = D_2004A8[D_L39_004989E0_0059AC60.slot].level_mask | (1 << D_L39_002412DC) | 0x80000000;
             break;
         case 0:
-            if (D_L39_004989E0_0059AC60.pending < 0) {
+            if (D_L39_004989E0_0059AC60.pending_id < 0) {
                 return;
             }
-            D_L39_004989E0_0059AC60.sel = func_00381F80(D_L39_004989E0_0059AC60.pending);
-            if (D_L39_0024BCC0_0059AC60[D_L39_004989E0_0059AC60.sel].hC >= 0 && D_2004A8[D_L39_004989E0_0059AC60.player].h0 != 0) {
-                D_L39_004989E0_0059AC60.sel = func_00381F80(D_L39_0024BCC0_0059AC60[D_L39_004989E0_0059AC60.sel].hC);
+            D_L39_004989E0_0059AC60.row = func_00381F80(D_L39_004989E0_0059AC60.pending_id);
+            if (D_L39_0024BCC0_0059AC60[D_L39_004989E0_0059AC60.row].hC >= 0 && D_2004A8[D_L39_004989E0_0059AC60.slot].times_shown != 0) {
+                D_L39_004989E0_0059AC60.row = func_00381F80(D_L39_0024BCC0_0059AC60[D_L39_004989E0_0059AC60.row].hC);
             }
-            ((void (*)(s32))func_L39_0059BC28)(D_L39_004989E0_0059AC60.pending);
-            D_L39_004989E0_0059AC60.pending = -1;
-            if (D_L39_004989E0_0059AC60.sel < 0) {
+            ((void (*)(s32))func_L39_0059BC28)(D_L39_004989E0_0059AC60.pending_id);
+            D_L39_004989E0_0059AC60.pending_id = -1;
+            if (D_L39_004989E0_0059AC60.row < 0) {
                 break;
             }
             func_L39_0059AA38();
@@ -256,8 +264,8 @@ void func_L39_0059AC60(void) {
                 break;
             }
             if (!(D_225660.h9E == 3 && D_225660.h98 >= 0x1B58)) {
-                v2 = D_L39_0024BCC0_0059AC60[D_L39_004989E0_0059AC60.sel].w8;
-                if (v2 != -1 && list[v2] != 0) {
+                v2 = D_L39_0024BCC0_0059AC60[D_L39_004989E0_0059AC60.row].w8;
+                if (v2 != -1 && voice_table[v2] != 0) {
                     if (v2 == D_225660.h98 - 0x1B58) {
                         return;
                     }
@@ -273,16 +281,16 @@ void func_L39_0059AC60(void) {
             func_L39_005BD368(0, 0x10, 0, 1, 0, 0, 0);
             if (D_L39_00241164->f1A4 & 0x10) {
             confirm:
-            if (D_2004A8[D_L39_004989E0_0059AC60.player].h0 < 0xFFFF) {
-                D_2004A8[D_L39_004989E0_0059AC60.player].h0++;
+            if (D_2004A8[D_L39_004989E0_0059AC60.slot].times_shown < 0xFFFF) {
+                D_2004A8[D_L39_004989E0_0059AC60.slot].times_shown++;
             }
             v3 = (D_L39_00240388 * 5 + 2) / 6;
-            if (D_2004A8[D_L39_004989E0_0059AC60.player].w4 < v3) {
-                D_2004A8[D_L39_004989E0_0059AC60.player].w4 = v3;
+            if (D_2004A8[D_L39_004989E0_0059AC60.slot].last_shown < v3) {
+                D_2004A8[D_L39_004989E0_0059AC60.slot].last_shown = v3;
             }
             D_L39_004989E0_0059AC60.state = 7;
             D_L39_004989E0_0059AC60.timer = 0;
-            D_2004A8[D_L39_004989E0_0059AC60.player].w8 = D_2004A8[D_L39_004989E0_0059AC60.player].w8 | (1 << D_L39_002412DC) | 0x80000000;
+            D_2004A8[D_L39_004989E0_0059AC60.slot].level_mask = D_2004A8[D_L39_004989E0_0059AC60.slot].level_mask | (1 << D_L39_002412DC) | 0x80000000;
                 break;
             }
             if (D_L39_004989E0_0059AC60.timer < 8) {
@@ -294,16 +302,16 @@ void func_L39_0059AC60(void) {
         case 4:
             func_L39_005BD368(0, 0x10, 0, 1, 0, 0, 0);
             if (D_L39_00241164->f1A4 & 0x10) {
-            if (D_2004A8[D_L39_004989E0_0059AC60.player].h0 < 0xFFFF) {
-                D_2004A8[D_L39_004989E0_0059AC60.player].h0++;
+            if (D_2004A8[D_L39_004989E0_0059AC60.slot].times_shown < 0xFFFF) {
+                D_2004A8[D_L39_004989E0_0059AC60.slot].times_shown++;
             }
             v4 = (D_L39_00240388 * 5 + 2) / 6;
-            if (D_2004A8[D_L39_004989E0_0059AC60.player].w4 < v4) {
-                D_2004A8[D_L39_004989E0_0059AC60.player].w4 = v4;
+            if (D_2004A8[D_L39_004989E0_0059AC60.slot].last_shown < v4) {
+                D_2004A8[D_L39_004989E0_0059AC60.slot].last_shown = v4;
             }
             D_L39_004989E0_0059AC60.state = 6;
             D_L39_004989E0_0059AC60.timer = 4 - D_L39_004989E0_0059AC60.timer;
-            D_2004A8[D_L39_004989E0_0059AC60.player].w8 = D_2004A8[D_L39_004989E0_0059AC60.player].w8 | (1 << D_L39_002412DC) | 0x80000000;
+            D_2004A8[D_L39_004989E0_0059AC60.slot].level_mask = D_2004A8[D_L39_004989E0_0059AC60.slot].level_mask | (1 << D_L39_002412DC) | 0x80000000;
                 break;
             }
             if (D_L39_004989E0_0059AC60.timer < 4) {
@@ -317,16 +325,16 @@ void func_L39_0059AC60(void) {
             if (D_L39_004989E0_0059AC60.timer < (D_L39_004989E0_0059AC60.f48 * 5 + 2) / 6 && !(D_L39_00241164->f1A4 & 0x10)) {
                 return;
             }
-            if (D_2004A8[D_L39_004989E0_0059AC60.player].h0 < 0xFFFF) {
-                D_2004A8[D_L39_004989E0_0059AC60.player].h0++;
+            if (D_2004A8[D_L39_004989E0_0059AC60.slot].times_shown < 0xFFFF) {
+                D_2004A8[D_L39_004989E0_0059AC60.slot].times_shown++;
             }
             v5 = (D_L39_00240388 * 5 + 2) / 6;
-            if (D_2004A8[D_L39_004989E0_0059AC60.player].w4 < v5) {
-                D_2004A8[D_L39_004989E0_0059AC60.player].w4 = v5;
+            if (D_2004A8[D_L39_004989E0_0059AC60.slot].last_shown < v5) {
+                D_2004A8[D_L39_004989E0_0059AC60.slot].last_shown = v5;
             }
             D_L39_004989E0_0059AC60.state = 6;
             D_L39_004989E0_0059AC60.timer = 0;
-            D_2004A8[D_L39_004989E0_0059AC60.player].w8 = D_2004A8[D_L39_004989E0_0059AC60.player].w8 | (1 << D_L39_002412DC) | 0x80000000;
+            D_2004A8[D_L39_004989E0_0059AC60.slot].level_mask = D_2004A8[D_L39_004989E0_0059AC60.slot].level_mask | (1 << D_L39_002412DC) | 0x80000000;
             break;
         case 6:
             if (D_001A5810.flag != 0 && D_L39_004989E0_0059AC60.timer < 4 && !(D_L39_00241164->f1A4 & 0x10)) {
@@ -337,7 +345,7 @@ void func_L39_0059AC60(void) {
             break;
         case 7:
             func_L39_005BD368(0, 0x10, 0, 1, 0, 0, 0);
-            v6 = D_L39_0024BCC0_0059AC60[D_L39_004989E0_0059AC60.sel].w8;
+            v6 = D_L39_0024BCC0_0059AC60[D_L39_004989E0_0059AC60.row].w8;
             if (v6 == D_225660.h98 - 0x1B58 || v6 == D_225660.h70 - 0x1B58) {
                 if ((u16)(D_225660.u76 - 6) >= 2) {
                     D_225660.u76 = 5;
@@ -353,7 +361,7 @@ void func_L39_0059AC60(void) {
                 D_L39_004989E0_0059AC60.state = 8;
             } else {
                 D_L39_004989E0_0059AC60.state = 0;
-                D_L39_004989E0_0059AC60.sel = -1;
+                D_L39_004989E0_0059AC60.row = -1;
             }
             D_L39_004989E0_0059AC60.timer = 0;
             break;

@@ -21,16 +21,19 @@ typedef struct { u8 pad[0x10]; s32 (*isA)(void *, s32); } VT_0051BA20;
 
 extern u8 D_L01_001E2453;
 extern void *func_L01_00519B10(HT_8 *, u32);
-s32 func_L01_0051B008(HT_8 *t, u32 key, void *val) {
-    s32 i;
-    if (t->n >= 8 || func_L01_00519B10(t, key) != 0) return 0;
-    for (i = 0; i < 8; i++) {
-        s32 h = ((key & 7) + ((key % 7) * i + i)) & 7;
-        void *v = t->e[h].val;
-        if (v == 0 || v == &D_L01_001E2453) {
-            t->e[h].val = val;
-            t->e[h].key = key;
-            t->n++;
+/* Adds a handler under a key to the 8-entry table that func_L01_00519B10 searches, in the first
+   empty or removed slot of the probe sequence. Returns 0 if the table is full or already has the
+   key. */
+s32 func_L01_0051B008(HT_8 *table, u32 key, void *handler) {
+    s32 probe;
+    if (table->n >= 8 || func_L01_00519B10(table, key) != 0) return 0;
+    for (probe = 0; probe < 8; probe++) {
+        s32 slot = ((key & 7) + ((key % 7) * probe + probe)) & 7;
+        void *occupant = table->e[slot].val;
+        if (occupant == 0 || occupant == &D_L01_001E2453) {
+            table->e[slot].val = handler;
+            table->e[slot].key = key;
+            table->n++;
             return 1;
         }
     }
@@ -43,9 +46,10 @@ extern s32 func_L01_0051B0D8(u8 *p, f32 a, f32 b);
 
 extern s32 D_L01_001DC210_0051B0D8[];
 extern void func_003EDB90(void *, f32, f32);
-s32 func_L01_0051B0D8(u8 *p, f32 a, f32 b) {
-    if ((*(VT_E **)(p + 8))->isA(p, D_L01_001DC210_0051B0D8[0])) {
-        func_003EDB90(p, a, b);
+/* Sets the element's width and height if it is a text block element. Returns 1 then, else 0. */
+s32 func_L01_0051B0D8(u8 *element, f32 width, f32 height) {
+    if ((*(VT_E **)(element + 8))->isA(element, D_L01_001DC210_0051B0D8[0])) {
+        func_003EDB90(element, width, height);
         return 1;
     }
     return 0;
@@ -56,9 +60,11 @@ s32 func_L01_0051B0D8(u8 *p, f32 a, f32 b) {
 extern void func_003F0980(void *, s32);
 extern s32 D_L01_001DC210_0051B148;
 
-s32 func_L01_0051B148(u8 *p, s32 k) {
-    if ((*(VT_E **)(p + 8))->isA(p, D_L01_001DC210_0051B148)) {
-        func_003F0980(p, k);
+/* Sets the element's color (+0x34 of its block) if it is a text block element. Returns 1 then,
+   else 0. */
+s32 func_L01_0051B148(u8 *element, s32 colour) {
+    if ((*(VT_E **)(element + 8))->isA(element, D_L01_001DC210_0051B148)) {
+        func_003F0980(element, colour);
         return 1;
     }
     return 0;
@@ -68,9 +74,11 @@ s32 func_L01_0051B148(u8 *p, s32 k) {
 /* localdecomp:start func_L01_0051B1A0 */
 extern s32 D_L01_001DC210_0051B1A0;
 extern void func_003EDAD0(void *, s32, s32);
-s32 func_L01_0051B1A0(u8 *p, s32 a, s32 b) {
-    if ((*(VT_E_0051B1A0 **)(p + 8))->isA(p, D_L01_001DC210_0051B1A0)) {
-        func_003EDAD0(p, a, b != 0);
+/* Sets or clears mask bits in the element's flags word (+0xC) if it is a text block element.
+   Returns 1 then, else 0. */
+s32 func_L01_0051B1A0(u8 *element, s32 mask, s32 set) {
+    if ((*(VT_E_0051B1A0 **)(element + 8))->isA(element, D_L01_001DC210_0051B1A0)) {
+        func_003EDAD0(element, mask, set != 0);
         return 1;
     }
     return 0;
@@ -82,9 +90,11 @@ extern s32 func_L01_0051B208(u8 *p, s32 a, u8 *out);
 extern s32 func_003EDAF8();
 extern s32 D_L01_001DC210_0051B208;
 
-s32 func_L01_0051B208(u8 *p, s32 a, u8 *out) {
-    if ((*(VT_E **)(p + 8))->isA(p, D_L01_001DC210_0051B208)) {
-        *out = func_003EDAF8(p, a);
+/* Writes to is_set whether any of the mask bits are set in the element's flags word (+0xC) if it
+   is a text block element. Returns 1 then, else 0. */
+s32 func_L01_0051B208(u8 *element, s32 mask, u8 *is_set) {
+    if ((*(VT_E **)(element + 8))->isA(element, D_L01_001DC210_0051B208)) {
+        *is_set = func_003EDAF8(element, mask);
         return 1;
     }
     return 0;
@@ -95,9 +105,11 @@ s32 func_L01_0051B208(u8 *p, s32 a, u8 *out) {
 extern void func_003EDB08(void *, s32, s32);
 extern s32 D_L01_001DC210;
 
-s32 func_L01_0051B270(u8 *p, s32 a, s32 b) {
-    if ((*(VT_E **)(p + 8))->isA(p, D_L01_001DC210)) {
-        func_003EDB08(p, a, b);
+/* Sets the element's horizontal and vertical alignment (two 2-bit fields of its flags) if it is
+   a text block element. Returns 1 then, else 0. */
+s32 func_L01_0051B270(u8 *element, s32 align_x, s32 align_y) {
+    if ((*(VT_E **)(element + 8))->isA(element, D_L01_001DC210)) {
+        func_003EDB08(element, align_x, align_y);
         return 1;
     }
     return 0;
@@ -109,9 +121,11 @@ extern s32 func_L01_0051B2D8(u8 *p, s32 a, s32 b);
 extern void func_003EDB40();
 extern s32 D_L01_001DC210_0051B2D8;
 
-s32 func_L01_0051B2D8(u8 *p, s32 a, s32 b) {
-    if ((*(VT_0051B2D8 **)(p + 8))->isA(p, D_L01_001DC210_0051B2D8)) {
-        func_003EDB40(p, a, b);
+/* Reads the element's horizontal and vertical alignment into the two outputs if it is a text
+   block element. Returns 1 then, else 0. */
+s32 func_L01_0051B2D8(u8 *element, s32 align_x_out, s32 align_y_out) {
+    if ((*(VT_0051B2D8 **)(element + 8))->isA(element, D_L01_001DC210_0051B2D8)) {
+        func_003EDB40(element, align_x_out, align_y_out);
         return 1;
     }
     return 0;
@@ -122,10 +136,12 @@ s32 func_L01_0051B2D8(u8 *p, s32 a, s32 b) {
 extern s32 func_L01_0051B340(u8 *p, f32 a, f32 b);
 extern s32 D_L01_001DC210_0051B340[];
 
-s32 func_L01_0051B340(u8 *p, f32 a, f32 b) {
-    if ((*(VT_E **)(p + 8))->isA(p, D_L01_001DC210_0051B340[0])) {
-        *(f32 *)(p + 0x20) = a;
-        *(f32 *)(p + 0x24) = b;
+/* Sets the element's drop shadow offset (+0x20, +0x24) if it is a text block element. Returns 1
+   then, else 0. */
+s32 func_L01_0051B340(u8 *element, f32 x, f32 y) {
+    if ((*(VT_E **)(element + 8))->isA(element, D_L01_001DC210_0051B340[0])) {
+        *(f32 *)(element + 0x20) = x;
+        *(f32 *)(element + 0x24) = y;
         return 1;
     }
     return 0;

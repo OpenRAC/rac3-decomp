@@ -2,16 +2,18 @@
 
 /* localdecomp:start func_L01_00518480 */
 extern s32 func_003E8630(s32, s32);
-static inline s32 chk(s32 a, s32 b) { return func_003E8630(a, b) != 0; }
-s32 func_L01_00518480(s32 a0, s32 a1, s32 a2, s32 a3, s32 a4, s32 a5, s32 a6, s32 a7, s32 a8) {
-    s32 r = chk(a0, a1);
-    r = r & chk(a0, a2);
-    r = r & chk(a0, a3);
-    r = r & chk(a0, a4);
-    r = r & chk(a0, a5);
-    r = r & chk(a0, a6);
-    r = r & chk(a0, a7);
-    r = r & chk(a0, a8);
-    return r;
+/* Adds one child to a container element; 1 if it was added. */
+static inline s32 chk(s32 container_id, s32 child_id) { return func_003E8630(container_id, child_id) != 0; }
+/* Adds eight elements to a container's child list. Returns 1 only when all eight were added. */
+s32 func_L01_00518480(s32 container_id, s32 child1, s32 child2, s32 child3, s32 child4, s32 child5, s32 child6, s32 child7, s32 child8) {
+    s32 all_added = chk(container_id, child1);
+    all_added = all_added & chk(container_id, child2);
+    all_added = all_added & chk(container_id, child3);
+    all_added = all_added & chk(container_id, child4);
+    all_added = all_added & chk(container_id, child5);
+    all_added = all_added & chk(container_id, child6);
+    all_added = all_added & chk(container_id, child7);
+    all_added = all_added & chk(container_id, child8);
+    return all_added;
 }
 /* localdecomp:end func_L01_00518480 */

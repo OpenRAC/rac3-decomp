@@ -10,6 +10,7 @@ extern char D_L39_00352B58[][0x30];
 extern s32 func_00120884(char *);
 extern void func_0038E7E8(f32, f32, unsigned long, char *, s32, f32, f32, s32, s32, unsigned long, f32, f32);
 
+/* Draws the queued status messages below the kill messages. Returns 0. */
 s32 func_L39_006702A0(void) {
     s32 i;
     if (D_L39_0024BD18 != 0) {
@@ -30,6 +31,7 @@ extern s32 D_L39_0024CF80[] __attribute__((section(".sdata")));
 extern s32 func_00381FF0(s32);
 extern s32 func_00120048(char *, char *, ...);
 
+/* Adds a status message, made from text 0x1877 and arg0, that stays for 1800 frames. */
 void func_L39_006703B0(s32 arg0) {
     func_00120048(D_L39_00352B58[D_L39_0024CFA0], (char *)func_00381FF0(0x1877), arg0);
     D_L39_0024CF80[D_L39_0024CFA0] = 0x708;
@@ -109,6 +111,9 @@ extern void func_L39_0066F948(s32);
 extern void func_L39_00670C50(s32);
 extern void func_L39_00672248(void);
 
+/* Per-frame match update: ages messages and kill entries, ends the match on the time limit, base
+   loss, capture limit or kill limit (the host decides), and leaves for the next screen 250
+   frames after the end. */
 void func_L39_00670438(void) {
     s32 i;
     if (D_L39_00352940_00670438.f1B8[2].f10 != 0) {
@@ -151,8 +156,8 @@ void func_L39_00670438(void) {
         func_L39_00670C50(1);
     }
     {
-        s32 d = D_001A5CD0.f128 - D_L39_00352940_00670438.f4;
-        if (D_001A5CD0.bBC == 0 && d > 0 && D_001A6A4C[0] * 1000.0f < (f32)d) {
+        s32 elapsed = D_001A5CD0.f128 - D_L39_00352940_00670438.f4;
+        if (D_001A5CD0.bBC == 0 && elapsed > 0 && D_001A6A4C[0] * 1000.0f < (f32)elapsed) {
             func_L39_00672248();
         }
     }
@@ -166,11 +171,11 @@ void func_L39_00670438(void) {
         case 1: {
             s32 n = D_L39_00241640_00670438->b198;
             if (n > 0) {
-                s32 *r = D_L39_00352940_00670438.f210;
-                if (r[2] >= n) {
+                s32 *scores = D_L39_00352940_00670438.f210;
+                if (scores[2] >= n) {
                     D_L39_00352940_00670438.f10 = 0;
                 } else {
-                    if (r[3] < n) {
+                    if (scores[3] < n) {
                         break;
                     }
                     D_L39_00352940_00670438.f10 = 1;
@@ -184,14 +189,14 @@ void func_L39_00670438(void) {
                 s32 i;
                 for (i = 0; i < 8; i++) {
                     if (D_L39_00241640_00670438->b19D != 0) {
-                        s32 sum = 0;
+                        s32 kills = 0;
                         s32 j;
                         for (j = 0; j < 8; j++) {
                             if (D_L39_00241640_00670438->hE0[j] != -1 && D_L39_00241640_00670438->hD0[j] == i) {
-                                sum += D_L39_00352940_00670438.f18[j].a - D_L39_00352940_00670438.f198[j];
+                                kills += D_L39_00352940_00670438.f18[j].a - D_L39_00352940_00670438.f198[j];
                             }
                         }
-                        if (sum >= D_L39_00241640_00670438->b197) {
+                        if (kills >= D_L39_00241640_00670438->b197) {
                             D_L39_00352940_00670438.f10 = i;
                             func_L39_00670C50(2);
                             break;
@@ -207,13 +212,13 @@ void func_L39_00670438(void) {
         }
     }
     if (D_L39_00352940_00670438.f1A8 != 0 && D_L39_00241640_00670438 != 0) {
-        s32 k;
+        s32 entry;
         func_L01_00404AD8(func_L39_0066FC08, 0);
-        for (k = 0; k < 3; k++) {
-            if (D_L39_00352940_00670438.f1B8[k].b != 0) {
-                D_L39_00352940_00670438.f1B8[k].b--;
-            } else if (D_L39_00352940_00670438.f1B8[k].a != 0) {
-                if (--D_L39_00352940_00670438.f1B8[k].a == 0) {
+        for (entry = 0; entry < 3; entry++) {
+            if (D_L39_00352940_00670438.f1B8[entry].b != 0) {
+                D_L39_00352940_00670438.f1B8[entry].b--;
+            } else if (D_L39_00352940_00670438.f1B8[entry].a != 0) {
+                if (--D_L39_00352940_00670438.f1B8[entry].a == 0) {
                     D_L39_00352940_00670438.f1A8--;
                 }
             }

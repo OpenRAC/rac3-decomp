@@ -63,22 +63,25 @@ extern void func_0038CE90(void *, void *, void *);
 extern f32 func_0038CEA8(void *);
 extern void func_003A9440(s32, unsigned long);
 
-void func_L01_00340670(void *pv, s32 a1, s32 a2, s32 n, f32 w0, f32 w1, f32 k) {
-    Q_00340670 q1;
-    Q_00340670 q2;
-    vu0_v4 perp;
-    vu0_v4 r;
-    vu0_v4 a;
-    vu0_v4 b;
+/* Draws a ribbon through a list of points as two camera-facing strips: a continuous core of
+   half-width w0 and, over it, one separate glow quad per segment of half-width w1, stretched
+   past both ends by the fraction k. a1 and a2 are their alphas; both fade out at the ends. */
+void func_L01_00340670(void *points, s32 core_alpha, s32 glow_alpha, s32 count, f32 core_half_width, f32 glow_half_width, f32 stretch) {
+    Q_00340670 core_quad;
+    Q_00340670 glow_quad;
+    vu0_v4 side;
+    vu0_v4 glow_side;
+    vu0_v4 from_camera;
+    vu0_v4 segment;
     vu0_v4 v;
     vu0_v4 w;
     vu0_v4 t;
     vu0_v4 u;
-    vu0_v4 c;
-    vu0_v4 s;
-    vu0_v4 *p = pv;
-    s32 col0;
-    s32 col1;
+    vu0_v4 to_camera;
+    vu0_v4 overlap;
+    vu0_v4 *p = points;
+    s32 core_color;
+    s32 glow_color;
     f32 len;
     f32 m0;
     f32 m1;
@@ -86,70 +89,70 @@ void func_L01_00340670(void *pv, s32 a1, s32 a2, s32 n, f32 w0, f32 w1, f32 k) {
     f32 l1;
     s32 i;
 
-    q1.x78 = func_00389598(D_L01_001DD160);
-    col0 = D_L01_001DD130 | (a1 << 24);
-    q1.x88 = 0x8000000048L;
-    q1.x80 = 0xFF9000000260L;
-    q1.x70 = 0;
-    q1.col[0] = q1.col[1] = q1.col[2] = q1.col[3] = col0;
-    q2.x78 = func_00389598(D_L01_001DD164);
-    q2.x88 = q1.x88;
-    q2.x80 = q1.x80;
-    q2.x70 = q1.x70;
-    col1 = D_L01_001DD134 | (a2 << 24);
-    q2.col[0] = q2.col[1] = q2.col[2] = q2.col[3] = col1;
-    q2.uv[0] = 0.0f;
-    q2.uv[1] = 0.0f;
-    q2.uv[2] = 0.0f;
-    q2.uv[3] = 1.0f;
-    q2.uv[4] = 1.0f;
-    q2.uv[5] = 0.0f;
-    q2.uv[6] = 1.0f;
-    q2.uv[7] = 1.0f;
-    q1.uv[0] = 0.0f;
-    q1.uv[1] = 0.0f;
-    q1.uv[2] = 0.0f;
-    q1.uv[3] = 1.0f;
-    q1.uv[4] = 1.0f;
-    q1.uv[5] = 0.0f;
-    q1.uv[6] = 1.0f;
-    q1.uv[7] = 1.0f;
+    core_quad.x78 = func_00389598(D_L01_001DD160);
+    core_color = D_L01_001DD130 | (core_alpha << 24);
+    core_quad.x88 = 0x8000000048L;
+    core_quad.x80 = 0xFF9000000260L;
+    core_quad.x70 = 0;
+    core_quad.col[0] = core_quad.col[1] = core_quad.col[2] = core_quad.col[3] = core_color;
+    glow_quad.x78 = func_00389598(D_L01_001DD164);
+    glow_quad.x88 = core_quad.x88;
+    glow_quad.x80 = core_quad.x80;
+    glow_quad.x70 = core_quad.x70;
+    glow_color = D_L01_001DD134 | (glow_alpha << 24);
+    glow_quad.col[0] = glow_quad.col[1] = glow_quad.col[2] = glow_quad.col[3] = glow_color;
+    glow_quad.uv[0] = 0.0f;
+    glow_quad.uv[1] = 0.0f;
+    glow_quad.uv[2] = 0.0f;
+    glow_quad.uv[3] = 1.0f;
+    glow_quad.uv[4] = 1.0f;
+    glow_quad.uv[5] = 0.0f;
+    glow_quad.uv[6] = 1.0f;
+    glow_quad.uv[7] = 1.0f;
+    core_quad.uv[0] = 0.0f;
+    core_quad.uv[1] = 0.0f;
+    core_quad.uv[2] = 0.0f;
+    core_quad.uv[3] = 1.0f;
+    core_quad.uv[4] = 1.0f;
+    core_quad.uv[5] = 0.0f;
+    core_quad.uv[6] = 1.0f;
+    core_quad.uv[7] = 1.0f;
 
-    vec_sub_ab(&a, &p[0], &D_L01_001E29C0);
-    vec_sub_ab(&b, &p[1], &p[0]);
-    func_0038CE90(&perp, &b, &a);
-    m0 = func_0038CEA8(&perp);
+    vec_sub_ab(&from_camera, &p[0], &D_L01_001E29C0);
+    vec_sub_ab(&segment, &p[1], &p[0]);
+    func_0038CE90(&side, &segment, &from_camera);
+    m0 = func_0038CEA8(&side);
     if (m0 != 0.0f) {
         m0 = 1.0f / m0;
     }
-    func_0038CE20(&perp, &perp, w0 * m0);
-    vec_add_ba(&q1.m[0], &p[0], &perp);
-    vec_sub_ab(&q1.m[1], &p[0], &perp);
+    func_0038CE20(&side, &side, core_half_width * m0);
+    vec_add_ba(&core_quad.m[0], &p[0], &side);
+    vec_sub_ab(&core_quad.m[1], &p[0], &side);
 
-    for (i = 1; i < n - 1; i++) {
-        vec_sub_ab(&a, &p[i], &D_L01_001E29C0);
-        vec_sub_ab(&b, &p[i + 1], &p[i]);
-        func_0038CE90(&perp, &b, &a);
-        m1 = func_0038CEA8(&perp);
+    for (i = 1; i < count - 1; i++) {
+        vec_sub_ab(&from_camera, &p[i], &D_L01_001E29C0);
+        vec_sub_ab(&segment, &p[i + 1], &p[i]);
+        func_0038CE90(&side, &segment, &from_camera);
+        m1 = func_0038CEA8(&side);
         if (m1 != 0.0f) {
             m1 = 1.0f / m1;
         }
-        func_0038CE20(&perp, &perp, w0 * m1);
-        vec_add_ba(&q1.m[2], &p[i], &perp);
-        vec_sub_ab(&q1.m[3], &p[i], &perp);
+        func_0038CE20(&side, &side, core_half_width * m1);
+        vec_add_ba(&core_quad.m[2], &p[i], &side);
+        vec_sub_ab(&core_quad.m[3], &p[i], &side);
         if (i == 1) {
-            q1.col[0] = q1.col[1] = D_L01_001DD130;
-        } else if (i == n - 2) {
-            q1.col[2] = q1.col[3] = D_L01_001DD130;
+            core_quad.col[0] = core_quad.col[1] = D_L01_001DD130;
+        } else if (i == count - 2) {
+            core_quad.col[2] = core_quad.col[3] = D_L01_001DD130;
         } else if (i == 2) {
-            q1.col[0] = q1.col[1] = col0;
+            core_quad.col[0] = core_quad.col[1] = core_color;
         }
-        func_003D2DA0(&q1, 0, 0);
-        q1.m[0] = q1.m[2];
-        q1.m[1] = q1.m[3];
+        func_003D2DA0(&core_quad, 0, 0);
+        core_quad.m[0] = core_quad.m[2];
+        core_quad.m[1] = core_quad.m[3];
     }
 
-    for (i = 0; i < n - 1; i++) {
+    for (i = 0; i < count - 1; i++) {
         vec_sub_ab(&t, &p[i], &D_L01_001E29C0);
         vec_sub_ab(&u, &p[i + 1], &D_L01_001E29C0);
         l0 = func_0038CEA8(&t);
@@ -169,29 +172,29 @@ void func_L01_00340670(void *pv, s32 a1, s32 a2, s32 n, f32 w0, f32 w1, f32 k) {
         }
         vec_add_ba(&v, &D_L01_001E29C0, &t);
         vec_add_ab(&w, &D_L01_001E29C0, &u);
-        vec_sub_ba(&b, &w, &v);
-        func_0038CE20(&s, &b, k);
-        vec_sub_ab(&v, &v, &s);
-        vec_add_ab(&w, &w, &s);
-        vec_sub_ab(&c, &D_L01_001E29C0, &v);
-        func_0038CE90(&perp, &c, &b);
-        len = func_0038CEA8(&perp);
+        vec_sub_ba(&segment, &w, &v);
+        func_0038CE20(&overlap, &segment, stretch);
+        vec_sub_ab(&v, &v, &overlap);
+        vec_add_ab(&w, &w, &overlap);
+        vec_sub_ab(&to_camera, &D_L01_001E29C0, &v);
+        func_0038CE90(&side, &to_camera, &segment);
+        len = func_0038CEA8(&side);
         if (len != 0.0f) {
             len = 1.0f / len;
         }
-        func_0038CE20(&r, &perp, w1 * len);
-        vec_add_ba(&q2.m[0], &v, &r);
-        vec_sub_ab(&q2.m[1], &v, &r);
-        vec_add_ba(&q2.m[2], &w, &r);
-        vec_sub_ab(&q2.m[3], &w, &r);
+        func_0038CE20(&glow_side, &side, glow_half_width * len);
+        vec_add_ba(&glow_quad.m[0], &v, &glow_side);
+        vec_sub_ab(&glow_quad.m[1], &v, &glow_side);
+        vec_add_ba(&glow_quad.m[2], &w, &glow_side);
+        vec_sub_ab(&glow_quad.m[3], &w, &glow_side);
         if (i == 0) {
-            q2.col[0] = q2.col[1] = D_L01_001DD134;
-        } else if (i == n - 2) {
-            q2.col[2] = q2.col[3] = D_L01_001DD134;
+            glow_quad.col[0] = glow_quad.col[1] = D_L01_001DD134;
+        } else if (i == count - 2) {
+            glow_quad.col[2] = glow_quad.col[3] = D_L01_001DD134;
         } else if (i == 1) {
-            q2.col[0] = q2.col[1] = col1;
+            glow_quad.col[0] = glow_quad.col[1] = glow_color;
         }
-        func_003D2DA0(&q2, 0, 0);
+        func_003D2DA0(&glow_quad, 0, 0);
     }
     func_003A9440(0x47, 0x5360B);
 }
@@ -200,9 +203,10 @@ void func_L01_00340670(void *pv, s32 a1, s32 a2, s32 n, f32 w0, f32 w1, f32 k) {
 /* localdecomp:start func_L01_00340C48 */
 extern u8 D_L01_001DD180[8];
 __asm__(".extern D_L01_001DD180, 8");
-u8 *func_L01_00340C48(void *a0, s32 a1, s32 *a2) {
+/* When a1 is 0, stores 4 in *a2 and returns the table at D_L01_001DD180; otherwise returns null. */
+u8 *func_L01_00340C48(void *a0, s32 a1, s32 *count_out) {
     if (a1 == 0) {
-        *a2 = 4;
+        *count_out = 4;
         return D_L01_001DD180;
     }
     return 0;
@@ -220,48 +224,51 @@ extern void func_L01_003411A8(char *);
 extern void func_L01_00404808(void (*)(void), char *);
 extern void func_L01_0044E820(char *, s32);
 
-void func_L01_00340C68(char *obj)
+/* Update of a materialize effect. A glow quad grows first; then a burst of particles is thrown
+   and the hidden mobys scale and fade into view. When done it restores their mode flags and
+   colors and removes itself. */
+void func_L01_00340C68(char *effect)
 {
-    char *sub = *(char **)(obj + 0x68);
-    char **list;
+    char *vars = *(char **)(effect + 0x68);
+    char **mobys;
     int count;
     float one;
-    switch (*(unsigned char *)(obj + 0x20)) {
+    switch (*(unsigned char *)(effect + 0x20)) {
     case 0:
-        func_L01_004450F0(obj, 1, -1);
+        func_L01_004450F0(effect, 1, -1);
         break;
     case 1:
         one = 1.0f;
-        if (*(float *)(sub + 8) < one) {
-            func_003C4138((float *)(sub + 8), one, D_L01_001DD178 * 0.020000001f);
+        if (*(float *)(vars + 8) < one) {
+            func_003C4138((float *)(vars + 8), one, D_L01_001DD178 * 0.020000001f);
         } else {
-            list = (char **)(sub + 0x10);
-            if (!(*(float *)(sub + 12) < one))
+            mobys = (char **)(vars + 0x10);
+            if (!(*(float *)(vars + 12) < one))
                 goto cleanup;
-            if (*(int *)(sub + 4) == 0) {
-                *(int *)(sub + 4) = 1;
-                func_L01_00340FB0(obj);
+            if (*(int *)(vars + 4) == 0) {
+                *(int *)(vars + 4) = 1;
+                func_L01_00340FB0(effect);
             }
-            func_L01_00340DC0(obj);
-            func_003C4138((float *)(sub + 12), one, D_L01_001DD17C * 0.020000001f);
+            func_L01_00340DC0(effect);
+            func_003C4138((float *)(vars + 12), one, D_L01_001DD17C * 0.020000001f);
         }
         goto update;
     cleanup:
         count = 3;
-        sub += 0x30;
+        vars += 0x30;
         do {
-            if (*list) {
-                *(unsigned short *)(*list + 0x34) = *(unsigned short *)(sub - 0x10);
-                func_L01_0044E820(*list, *(int *)sub);
+            if (*mobys) {
+                *(unsigned short *)(*mobys + 0x34) = *(unsigned short *)(vars - 0x10);
+                func_L01_0044E820(*mobys, *(int *)vars);
             }
-            sub += 4;
+            vars += 4;
             count--;
-            list++;
+            mobys++;
         } while (count >= 0);
-        func_003C2880((Obj *)obj);
+        func_003C2880((Obj *)effect);
         break;
     update:
-        func_L01_00404808(func_L01_003411A8, obj);
+        func_L01_00404808(func_L01_003411A8, effect);
         break;
     }
 }
@@ -344,13 +351,15 @@ extern f32 func_0038DAB8(f32, f32);
 extern s32 func_00382468(s32);
 extern void func_L01_0046C470(void *, void *, s32, s32, u8, s32, s32, s32, f32);
 extern void func_0038CE20(void *, void *, f32);
-void func_L01_00340FB0(char *obj) {
+/* Throws 32 pairs of drifting particles outward in a ring from half a unit above the moby, with
+   random speed, color and lifetime. */
+void func_L01_00340FB0(char *effect) {
     vu0_v4 pos;
     s32 i;
     s32 lifetime, color;
     f32 angle = 0.0f;
     f32 r;
-    pos = *(vu0_v4 *)(obj + 0x10);
+    pos = *(vu0_v4 *)(effect + 0x10);
     pos.z += 0.5f;
     {
     PairF_00340FB0 radius = { D_L01_001DD188.lo * 0.020000001f, D_L01_001DD188.hi * 0.020000001f };
@@ -453,8 +462,11 @@ void func_L01_003411A8_003411A8(u8 *obj)
 
 /* localdecomp:start func_L01_003413D0 */
 #include "vu0.h"
-typedef struct { u8 pad[0x10]; u8 *objects[4]; s32 flags[4]; s32 states[4]; } Vars_003413D0;
-s32 func_L01_003413D0(u8 *self, vu0_q *pos, vu0_q *rot, u8 **list, s32 count) {
+typedef struct { u8 pad[0x10]; u8 *mobys[4]; s32 flags[4]; s32 colors[4]; } Vars_003413D0;
+/* Spawns a materialize effect (class 0x9BB) for a moby and up to three attached ones: records
+   their mode flags, colors and offsets from the first, moves the first to the given position and
+   rotation and hides them all. Returns 1, or 0 if no moby slot was free. */
+s32 func_L01_003413D0(u8 *target, vu0_q *pos, vu0_q *rot, u8 **attachments, s32 count) {
     extern u8 *func_003C24B0(s32, s32);
     extern s32 func_L01_0044E7D8(void *);
     extern void func_0038D5B0(void *, void *);
@@ -467,41 +479,41 @@ s32 func_L01_003413D0(u8 *self, vu0_q *pos, vu0_q *rot, u8 **list, s32 count) {
     vu0_q delta[1];
     vu0_q transform[3];
     vu0_q angles;
-    u8 *object = func_003C24B0(0x9BB, 0x80);
+    u8 *effect = func_003C24B0(0x9BB, 0x80);
     Vars_003413D0 *vars;
     s32 i;
-    if (object) {
-    *(u8 **)(object + 0xB8) = self;
-    object[0x30] = 0xFF;
-    vars = *(Vars_003413D0 **)(object + 0x68);
-    *(vu0_q *)(object + 0x10) = *pos;
-    vars->objects[0] = self;
-    vars->flags[0] = *(u16 *)(self + 0x34);
-    vars->states[0] = func_L01_0044E7D8(self);
-    func_0038D5B0(matrix, self + 0xC0);
+    if (effect) {
+    *(u8 **)(effect + 0xB8) = target;
+    effect[0x30] = 0xFF;
+    vars = *(Vars_003413D0 **)(effect + 0x68);
+    *(vu0_q *)(effect + 0x10) = *pos;
+    vars->mobys[0] = target;
+    vars->flags[0] = *(u16 *)(target + 0x34);
+    vars->colors[0] = func_L01_0044E7D8(target);
+    func_0038D5B0(matrix, target + 0xC0);
     for (i = 0; i < count && i < 3; i++) {
-        if (list[i]) {
-            vars->objects[i + 1] = list[i];
-            vars->flags[i + 1] = *(u16 *)(list[i] + 0x34);
-            vars->states[i + 1] = func_L01_0044E7D8(list[i]);
-            vec_sub_ba(&delta, list[i] + 0x10, self + 0x10);
+        if (attachments[i]) {
+            vars->mobys[i + 1] = attachments[i];
+            vars->flags[i + 1] = *(u16 *)(attachments[i] + 0x34);
+            vars->colors[i + 1] = func_L01_0044E7D8(attachments[i]);
+            vec_sub_ba(&delta, attachments[i] + 0x10, target + 0x10);
             func_0038D000(&delta, &delta, matrix);
             func_003C4E80(&delta, (u8 *)vars + 0x40 + (i << 2));
-            func_0038D5F0(transform, matrix, list[i] + 0xC0);
+            func_0038D5F0(transform, matrix, attachments[i] + 0xC0);
             func_003C48A8(transform, &angles);
             func_003C4E80(&angles, (u8 *)vars + 0x4C + (i << 2));
-            *(u16 *)(list[i] + 0x34) |= 0x102;
-            *(u16 *)(list[i] + 0x34) |= 1;
-            list[i][0x31] = 0;
-            *(s32 *)(list[i] + 0x98) = 0;
+            *(u16 *)(attachments[i] + 0x34) |= 0x102;
+            *(u16 *)(attachments[i] + 0x34) |= 1;
+            attachments[i][0x31] = 0;
+            *(s32 *)(attachments[i] + 0x98) = 0;
         }
     }
-    *(vu0_q *)(self + 0x10) = *pos;
-    *(vu0_q *)(self + 0xF0) = *rot;
-    func_0038D308(self + 0xC0, self + 0xF0);
-    *(s32 *)(self + 0x98) = 0;
-    self[0x31] = 0;
-    *(u16 *)(self + 0x34) |= 0x103;
+    *(vu0_q *)(target + 0x10) = *pos;
+    *(vu0_q *)(target + 0xF0) = *rot;
+    func_0038D308(target + 0xC0, target + 0xF0);
+    *(s32 *)(target + 0x98) = 0;
+    target[0x31] = 0;
+    *(u16 *)(target + 0x34) |= 0x103;
     return 1;
     }
     return 0;
@@ -533,7 +545,10 @@ typedef struct {
     u8 pad36[0x32];
     u8 *vars;
 } Moby_003415F8;
-u8 *func_L01_003415F8(s32 kind) {
+/* Raises the shield: if none is up and a round of ammo can be taken, spawns the shield moby
+   (class 0x1192 from level 4, else 0xA5C), initializes its arcs, trails and points, and returns
+   it. With a shield already up, or no ammo, plays a refusal sound and returns 0. */
+u8 *func_L01_003415F8(s32 level) {
     extern s32 func_L01_005118D0(s32, s32);
     extern void func_003A4FF8(void *, s32, s32, void *, s32);
     extern u8 *func_003C24B0(s32, s32);
@@ -543,14 +558,14 @@ u8 *func_L01_003415F8(s32 kind) {
     extern void func_L01_004C93E0(s32);
     extern f32 func_L01_004C93D8_003415F8(void);
     extern void func_003A52A0(s32, s32, void *);
-    u8 *obj, *p;
+    u8 *shield, *vars;
     s32 i;
     s32 j, k, n, t;
     void *y, *z;
     vu0_v4 *vectors, *sum;
-    s16 *small;
+    s16 *short_timers;
     s32 *counts;
-    s32 class_id;
+    s32 shield_class;
     if (D_L01_001DD298) {
         func_003A4FF8(*(u8 **)((u8 *)D_L01_001FD180[D_L01_001FE62C[0]] + 0x28) + 0x80, 0, 0, &D_001A4C60, 0x400);
         return 0;
@@ -558,60 +573,60 @@ u8 *func_L01_003415F8(s32 kind) {
         func_003A4FF8(*(u8 **)((u8 *)D_L01_001FD180[D_L01_001FE62C[0]] + 0x28), 0, 0, &D_001A4C60, 0x400);
         return 0;
     }
-    class_id = (kind >= 4) ? 0x1192 : 0xA5C;
-    obj = func_003C24B0(class_id, 0x80);
-    if (obj) {
+    shield_class = (level >= 4) ? 0x1192 : 0xA5C;
+    shield = func_003C24B0(shield_class, 0x80);
+    if (shield) {
         vu0_v4 *dst = &D_L01_001E1900[1];
 
-        p = ((Moby_003415F8 *)obj)->vars;
-        D_L01_001DD298 = (s32)obj;
-        ((Moby_003415F8 *)obj)->flags |= 0x41;
-        ((Moby_003415F8 *)obj)->alpha = 0xFF;
-        ((Moby_003415F8 *)obj)->state = 1;
-        func_0038D308(obj + 0xC0, obj + 0xF0);
-        z = obj + 0xE0;
-        y = obj + 0xD0;
+        vars = ((Moby_003415F8 *)shield)->vars;
+        D_L01_001DD298 = (s32)shield;
+        ((Moby_003415F8 *)shield)->flags |= 0x41;
+        ((Moby_003415F8 *)shield)->alpha = 0xFF;
+        ((Moby_003415F8 *)shield)->state = 1;
+        func_0038D308(shield + 0xC0, shield + 0xF0);
+        z = shield + 0xE0;
+        y = shield + 0xD0;
         for (i = 3; i >= 0; i--) D_L01_001E1940[i] = 0;
         vectors = &D_L01_00278F80[0][0];
         sum = vectors + 60;
-        small = (s16 *)(p + 0x18);
-        func_0038CF68(vectors, obj + 0xC0, D_L01_001DD260);
-        counts = (s32 *)(p + 0x20);
-        *(vu0_q *)&D_L01_001E1900[0] = *(vu0_q *)(obj + 0xE0);
+        short_timers = (s16 *)(vars + 0x18);
+        func_0038CF68(vectors, shield + 0xC0, D_L01_001DD260);
+        counts = (s32 *)(vars + 0x20);
+        *(vu0_q *)&D_L01_001E1900[0] = *(vu0_q *)(shield + 0xE0);
         func_0038CF68(vectors + 20, y, D_L01_001DD260);
-        *(vu0_q *)dst = *(vu0_q *)(obj + 0xC0);
+        *(vu0_q *)dst = *(vu0_q *)(shield + 0xC0);
         func_0038CF68(vectors + 40, z, D_L01_001DD260);
-        *(vu0_q *)&D_L01_001E1900[2] = *(vu0_q *)(obj + 0xD0);
-        vec_add_ba(sum, obj + 0xC0, obj + 0xE0);
+        *(vu0_q *)&D_L01_001E1900[2] = *(vu0_q *)(shield + 0xD0);
+        vec_add_ba(sum, shield + 0xC0, shield + 0xE0);
         func_0038CF68(sum, sum, D_L01_001DD260);
         func_0038CE90(&D_L01_001E1900[3], sum, y);
         for (j=7; j>=0; j--) D_L01_001E1950[j] = 0;
         for (k=4; k>=0; k--) D_L01_001E1990[k] = 0;
         D_L01_001E19D4 = 1.0f;
-        func_L01_004C93E0(kind);
-        *(f32 *)p = func_L01_004C93D8_003415F8();
-        *(vu0_q *)(obj + 0x10) = D_001A4C60;
-        *(s32 *)(p + 0xC) = -1;
-        *(s32 *)(p + 0x10) = 0;
-        *(s32 *)(p + 0x14) = 0x19;
-        for (n=3; n>=0; n--) small[n] = 0;
+        func_L01_004C93E0(level);
+        *(f32 *)vars = func_L01_004C93D8_003415F8();
+        *(vu0_q *)(shield + 0x10) = D_001A4C60;
+        *(s32 *)(vars + 0xC) = -1;
+        *(s32 *)(vars + 0x10) = 0;
+        *(s32 *)(vars + 0x14) = 0x19;
+        for (n=3; n>=0; n--) short_timers[n] = 0;
         for (t=3; t>=0; t--) counts[t] = 0;
-        func_003A52A0(1, 0, obj);
+        func_003A52A0(1, 0, shield);
     }
-    return obj;
+    return shield;
 }
 /* localdecomp:end func_L01_003415F8 */
 
 /* localdecomp:start func_L01_00341910 */
 typedef struct {
-    f32 last;
-    s16 age;
+    f32 last_points;
+    s16 flash_frames;
     s16 pad6;
     s32 color;
-    s32 slot;
-    f32 f10;
-    s32 flag14;
-    s16 timers[4];
+    s32 sound_slot;
+    f32 zap_cooldown;
+    s32 bolt_cooldown;
+    s16 target_timers[4];
     u8 *targets[4];
 } Vars_00341910;
 typedef struct { s16 h0; u8 b2, b3; u8 *p4; u8 pad8[8]; f32 off[3]; } Q_00341910;
@@ -665,15 +680,21 @@ static __inline__ void vcopy_00341910(vu0_v4 *d, vu0_v4 *v)
     *d = *v;
 }
 void func_L01_003424B0(u8 *self);
-static __inline__ void stop_00341910(u8 *self, Vars_00341910 *v) {
+/* Stops the shield's looping sound if its slot still belongs to the shield and is in use, and
+   forgets the slot. */
+static __inline__ void stop_00341910(u8 *self, Vars_00341910 *vars) {
     extern void func_003A4F28(s32);
-    if (v->slot != -1) {
-        u8 *rec = D_001A30B0 + (v->slot << 7);
-        if (*(u8 **)(rec + 0xDC) == self && rec[0xD0] != 0)
-            func_003A4F28(v->slot);
+    if (vars->sound_slot != -1) {
+        u8 *slot_record = D_001A30B0 + (vars->sound_slot << 7);
+        if (*(u8 **)(slot_record + 0xDC) == self && slot_record[0xD0] != 0)
+            func_003A4F28(vars->sound_slot);
     }
-    v->slot = -1;
+    vars->sound_slot = -1;
 }
+/* Update of the shield: keeps it on the hero, runs its hum, turns lost shield points into weapon
+   XP and a color flash, and removes it when it runs out. It damages enemies that touch it below
+   level 4 and fires lightning bolts at nearby ones from level 4, and refreshes its sparkles and
+   arcs. */
 void func_L01_00341910(u8 *self) {
     extern s32 func_003A52A0(s32, s32, void *);
     extern void func_L01_004C93B0(void);
@@ -698,37 +719,37 @@ void func_L01_00341910(u8 *self) {
     extern void func_0038D890(void *, void *, void *, f32);
     extern u8 *D_L01_00221098[];
     vu0_v4 tmp, v10, p;
-    Vars_00341910 *v;
-    s32 level, j, last, col;
+    Vars_00341910 *vars;
+    s32 gun_level, j, free_timer, sparkle_color;
     f32 t;
-    u8 *base;
+    u8 *hero_base;
 
-    v = *(Vars_00341910 **)(self + 0x68);
+    vars = *(Vars_00341910 **)(self + 0x68);
     if (D_L01_001D6694 != 0) return;
     *(vu0_q *)(self + 0x10) = D_001A4C60;
     func_L01_004C93B0();
     if (D_L01_001D6694 == 0 && *(s32 *)((u8 *)&D_001A4C60 + 0x2544) != 0x74) {
-        if (func_L01_004AA710(self, v->slot) == 0)
-            v->slot = func_003A52A0(3, 4, self);
-    } else if (func_L01_004AA710(self, v->slot) != 0) {
-        stop_00341910(self, v);
+        if (func_L01_004AA710(self, vars->sound_slot) == 0)
+            vars->sound_slot = func_003A52A0(3, 4, self);
+    } else if (func_L01_004AA710(self, vars->sound_slot) != 0) {
+        stop_00341910(self, vars);
     }
-    level = (D_L01_002C5600 + D_001425C0[0x16])->b;
-    if (level >= 4 && *(s16 *)(self + 0xAA) == 0xA5C && func_L01_004C93D8() == 0.0f) {
-        s32 saved = D_L01_001DD298;
+    gun_level = (D_L01_002C5600 + D_001425C0[0x16])->b;
+    if (gun_level >= 4 && *(s16 *)(self + 0xAA) == 0xA5C && func_L01_004C93D8() == 0.0f) {
+        s32 saved_shield = D_L01_001DD298;
         D_L01_001DD298 = 0;
-        if (func_L01_003415F8(level)) {
-            stop_00341910(self, v);
+        if (func_L01_003415F8(gun_level)) {
+            stop_00341910(self, vars);
             func_003A52A0(2, 0, self);
             D_L01_001DD298 = 0;
             func_003C2880((Obj *)self);
             return;
         }
-        D_L01_001DD298 = saved;
+        D_L01_001DD298 = saved_shield;
     }
     t = func_L01_004C93D8();
     if (func_L01_00343850(t) == 0 || D_L01_001DD25C == 0x28) {
-        stop_00341910(self, v);
+        stop_00341910(self, vars);
         D_L01_001DD25C = 0;
         func_L01_004C94B0();
         func_003A52A0(2, 0, self);
@@ -736,37 +757,37 @@ void func_L01_00341910(u8 *self) {
         func_003C2880((Obj *)self);
         return;
     }
-    if (t != v->last) {
+    if (t != vars->last_points) {
         u8 *pd = D_00142DE0;
-        *(s32 *)(pd + 0x58) += (s32)fabs_asm(v->last - t) << 5;
-        v->last = t;
-        v->age = (D_L01_001DD294 * 5 + 2) / 6;
+        *(s32 *)(pd + 0x58) += (s32)fabs_asm(vars->last_points - t) << 5;
+        vars->last_points = t;
+        vars->flash_frames = (D_L01_001DD294 * 5 + 2) / 6;
     }
     {
-        f32 ratio = (f32)v->age / (f32)((D_L01_001DD294 * 5 + 2) / 6);
+        f32 ratio = (f32)vars->flash_frames / (f32)((D_L01_001DD294 * 5 + 2) / 6);
         /* one func_0038DBD8 call per arm, as rac2's ctx->colour = FastTweenColor(...) in each arm; cross-jumping
            merges them into retail's single call. */
-        if (level >= 4) {
-            v->color = func_0038DBD8(0xA06565, 0x3030A0, ratio);
-        } else if (level == 3) {
-            v->color = func_0038DBD8(0x905020, 0x2040A0, ratio);
-        } else if (level == 2) {
-            v->color = func_0038DBD8(0x205020, 0x3030A0, ratio);
-        } else if (level == 1) {
-            v->color = func_0038DBD8(0x204090, 0xA04020, ratio);
+        if (gun_level >= 4) {
+            vars->color = func_0038DBD8(0xA06565, 0x3030A0, ratio);
+        } else if (gun_level == 3) {
+            vars->color = func_0038DBD8(0x905020, 0x2040A0, ratio);
+        } else if (gun_level == 2) {
+            vars->color = func_0038DBD8(0x205020, 0x3030A0, ratio);
+        } else if (gun_level == 1) {
+            vars->color = func_0038DBD8(0x204090, 0xA04020, ratio);
         } else {
-            v->color = func_0038DBD8(0x202090, 0xA02020, ratio);
+            vars->color = func_0038DBD8(0x202090, 0xA02020, ratio);
         }
     }
-    func_0038CB00(&v->age);
-    col = 0x4080FF;
+    func_0038CB00(&vars->flash_frames);
+    sparkle_color = 0x4080FF;
     {
-        base = D_001A4BE0;
-        func_0038CE20(&tmp, *(u8 **)(base + 0x25C0) + 0xE0, 0.75f);
-        vec_add_ab(self + 0x10, base + 0x80, &tmp);
-        func_003C2F58(*(s32 *)(base + 0x25C0), 10, &v10);
+        hero_base = D_001A4BE0;
+        func_0038CE20(&tmp, *(u8 **)(hero_base + 0x25C0) + 0xE0, 0.75f);
+        vec_add_ab(self + 0x10, hero_base + 0x80, &tmp);
+        func_003C2F58(*(s32 *)(hero_base + 0x25C0), 10, &v10);
     }
-    if (level >= 2) col = 0xFF8040;
+    if (gun_level >= 2) sparkle_color = 0xFF8040;
     for (j = 0; j < 8; j++) {
         if (D_L01_001E1950[j] == 0) {
             s32 life;
@@ -776,23 +797,23 @@ void func_L01_00341910(u8 *self) {
             vec_add_ab(&p, &p, &v10);
             o = (Part_00341910 *)(D_L01_001E1950[j] = (s32)func_L01_0046CA28(&p, life, 2, 1));
             if (o) {
-                Q_00341910 *q = &o->q;
-                q->off[0] = o->pos[0] - *(f32 *)(self + 0x10);
-                q->off[1] = o->pos[1] - *(f32 *)(self + 0x14);
-                q->off[2] = o->pos[2] - *(f32 *)(self + 0x18);
-                q->p4 = self;
-                o->c4 = D_L01_001DD284 | col;
+                Q_00341910 *hit_pos = &o->q;
+                hit_pos->off[0] = o->pos[0] - *(f32 *)(self + 0x10);
+                hit_pos->off[1] = o->pos[1] - *(f32 *)(self + 0x14);
+                hit_pos->off[2] = o->pos[2] - *(f32 *)(self + 0x18);
+                hit_pos->p4 = self;
+                o->c4 = D_L01_001DD284 | sparkle_color;
                 o->fC = D_L01_001DD280 * 210000.0f;
                 o->b2 = D_L01_00221098[D_L01_001DD288][1];
                 D_L01_001E1970[j] = life;
             }
             o = func_L01_0046CA28(&p, life, 2, 1);
             if (o) {
-                Q_00341910 *q = &o->q;
-                q->off[0] = o->pos[0] - *(f32 *)(self + 0x10);
-                q->off[1] = o->pos[1] - *(f32 *)(self + 0x14);
-                q->off[2] = o->pos[2] - *(f32 *)(self + 0x18);
-                q->p4 = self;
+                Q_00341910 *hit_pos = &o->q;
+                hit_pos->off[0] = o->pos[0] - *(f32 *)(self + 0x10);
+                hit_pos->off[1] = o->pos[1] - *(f32 *)(self + 0x14);
+                hit_pos->off[2] = o->pos[2] - *(f32 *)(self + 0x18);
+                hit_pos->p4 = self;
                 o->c4 = 0x307F7F7F;
                 o->fC = D_L01_001DD280 * 210000.0f * 0.3f;
                 o->b2 = D_L01_00221098[D_L01_001DD288][1];
@@ -801,23 +822,23 @@ void func_L01_00341910(u8 *self) {
             D_L01_001E1950[j] = 0;
         }
     }
-    func_0038CAD0(&v->flag14);
-    last = 0;
+    func_0038CAD0(&vars->bolt_cooldown);
+    free_timer = 0;
     {
         s32 i;
         for (i = 0; i < 4; i++) {
-            if (func_0038CB00(&v->timers[i])) {
-                v->targets[i] = 0;
-                last = i;
+            if (func_0038CB00(&vars->target_timers[i])) {
+                vars->targets[i] = 0;
+                free_timer = i;
             }
         }
     }
-    if (func_L01_0040E050(&v->f10) && level < 4) {
+    if (func_L01_0040E050(&vars->zap_cooldown) && gun_level < 4) {
         Hit_00341910 dmg;
-        vu0_v4 tmp2, q;
+        vu0_v4 tmp2, hit_pos;
         s32 i, n;
-        u8 *obj;
-        f32 *r;
+        u8 *target;
+        f32 *damage_record;
         u8 *cam = D_001A4BE0;
         n = func_003D4D00(D_L01_001DD248 * 0.3f, self + 0x10, 1, *(void **)(cam + 0x25C0), 0);
         if (n) {
@@ -830,57 +851,57 @@ void func_L01_00341910(u8 *self) {
             dmg.id = *(u16 *)(self + 0xAA);
             dmg.source = self;
             for (i = 0; i < n; i++) {
-                obj = D_L01_001EEA80[i];
-                if (obj[0x31] == 0 || obj == 0 || obj[0x20] == 0xFE || obj[0x20] == 0xFD
-                    || *(u8 **)(obj + 0x24) == 0 || (*(u8 **)(obj + 0x24))[0x46] != 5)
+                target = D_L01_001EEA80[i];
+                if (target[0x31] == 0 || target == 0 || target[0x20] == 0xFE || target[0x20] == 0xFD
+                    || *(u8 **)(target + 0x24) == 0 || (*(u8 **)(target + 0x24))[0x46] != 5)
                     continue;
-                r = func_00382348(obj);
-                if (r != 0) {
-                    if (*r <= 0.0f) continue;
-                    func_0038CE20(&tmp2, self + 0xE0, r[4]);
-                    vec_add_ab(&p, obj + 0x10, &tmp2);
+                damage_record = func_00382348(target);
+                if (damage_record != 0) {
+                    if (*damage_record <= 0.0f) continue;
+                    func_0038CE20(&tmp2, self + 0xE0, damage_record[4]);
+                    vec_add_ab(&p, target + 0x10, &tmp2);
                 } else {
-                    *(vu0_q *)&p = *(vu0_q *)(obj + 0x10);
+                    *(vu0_q *)&p = *(vu0_q *)(target + 0x10);
                 }
                 vec_sub_ab(&dmg, &p, self + 0x10);
                 func_0038CF68(&dmg, &dmg, 1.0f);
-                func_L01_00446978(obj, &dmg);
+                func_L01_00446978(target, &dmg);
                 func_0038CE20(&tmp2, &dmg, D_L01_001DD248 * 0.3f);
-                vec_add_ba(&q, self + 0x10, &tmp2);
-                func_L01_00343658((vu0_q *)&q, v->color);
-                v->f10 = 0.5f;
+                vec_add_ba(&hit_pos, self + 0x10, &tmp2);
+                func_L01_00343658((vu0_q *)&hit_pos, vars->color);
+                vars->zap_cooldown = 0.5f;
             }
         }
     }
-    if (D_L01_001D6694 == 0 && level >= 4 && v->flag14 == 0) {
-      base = D_001A4BE0;
-      if (base[0x25ED] == 0 && *(s32 *)(base + 0x1220) >= 0x13) {
+    if (D_L01_001D6694 == 0 && gun_level >= 4 && vars->bolt_cooldown == 0) {
+      hero_base = D_001A4BE0;
+      if (hero_base[0x25ED] == 0 && *(s32 *)(hero_base + 0x1220) >= 0x13) {
         s32 i, n;
-        u8 *obj;
-        f32 *r;
-        n = func_003D4D00(D_L01_001DD258, self + 0x10, 1, *(void **)(base + 0x25C0), 0);
+        u8 *target;
+        f32 *damage_record;
+        n = func_003D4D00(D_L01_001DD258, self + 0x10, 1, *(void **)(hero_base + 0x25C0), 0);
         if (n)
         for (i = 0; i < n; i++) {
-            s32 idx;
+            s32 free_index;
             s32 k;
-            obj = D_L01_001EEA80[i];
-            if (obj[0x31] == 0 || obj == 0 || obj[0x20] == 0xFE || obj[0x20] == 0xFD
-                || *(u8 **)(obj + 0x24) == 0 || (*(u8 **)(obj + 0x24))[0x46] != 5)
+            target = D_L01_001EEA80[i];
+            if (target[0x31] == 0 || target == 0 || target[0x20] == 0xFE || target[0x20] == 0xFD
+                || *(u8 **)(target + 0x24) == 0 || (*(u8 **)(target + 0x24))[0x46] != 5)
                 continue;
-            r = func_00382348(obj);
-            if (r != 0 && *r <= 0.0f) continue;
-            idx = -1;
+            damage_record = func_00382348(target);
+            if (damage_record != 0 && *damage_record <= 0.0f) continue;
+            free_index = -1;
             /* v->targets[k] through the byte offset k << 2, as rac2's func_PAL_L00_003C7B10 (retail forms v + (k << 2) first). */
-            for (k = 0; k < 4 && D_L01_001EEA80[i] != ((u8 **)((char *)v + (k << 2)))[8]; k++) {
-                if (((u8 **)((char *)v + (k << 2)))[8] == 0) idx = k;
+            for (k = 0; k < 4 && D_L01_001EEA80[i] != ((u8 **)((char *)vars + (k << 2)))[8]; k++) {
+                if (((u8 **)((char *)vars + (k << 2)))[8] == 0) free_index = k;
             }
             if (k != 4) continue;
-            if (idx < 0) break;
-            v->targets[idx] = D_L01_001EEA80[i];
-            if (func_L01_0034E558(v->targets[idx], D_L01_001DD240, D_L01_001D66B0, 0, 0)) {
+            if (free_index < 0) break;
+            vars->targets[free_index] = D_L01_001EEA80[i];
+            if (func_L01_0034E558(vars->targets[free_index], D_L01_001DD240, D_L01_001D66B0, 0, 0)) {
                 D_L01_001DD25C++;
                 func_003A52A0(5, 0, self);
-                v->timers[last] = (func_00382498(0x14, 0x3C) * 5 + 2) / 6;
+                vars->target_timers[free_timer] = (func_00382498(0x14, 0x3C) * 5 + 2) / 6;
             }
             break;
         }
@@ -941,12 +962,12 @@ static __inline__ void vcopy_0033A4A8(vu0_v4 *d, vu0_v4 *v)
 }
 static __inline__ void stop_0033A4A8(u8 *self, Vars_00341910 *v) {
     extern void func_003A4F28(s32);
-    if (v->slot != -1) {
-        u8 *rec = D_001A30B0 + (v->slot << 7);
+    if (v->sound_slot != -1) {
+        u8 *rec = D_001A30B0 + (v->sound_slot << 7);
         if (*(u8 **)(rec + 0xDC) == self && rec[0xD0] != 0)
-            func_003A4F28(v->slot);
+            func_003A4F28(v->sound_slot);
     }
-    v->slot = -1;
+    v->sound_slot = -1;
 }
 void func_L13_0033A4A8(u8 *self) {
     extern s32 func_003A52A0(s32, s32, void *);
@@ -972,37 +993,37 @@ void func_L13_0033A4A8(u8 *self) {
     extern void func_0038D890(void *, void *, void *, f32);
     extern u8 *D_L01_00221098[];
     vu0_v4 tmp, v10, p;
-    Vars_00341910 *v;
-    s32 level, j, last, col;
+    Vars_00341910 *vars;
+    s32 gun_level, j, free_timer, sparkle_color;
     f32 t;
-    u8 *base;
+    u8 *hero_base;
 
-    v = *(Vars_00341910 **)(self + 0x68);
+    vars = *(Vars_00341910 **)(self + 0x68);
     if (D_L01_001D6694 != 0) return;
     *(vu0_q *)(self + 0x10) = D_001A4C60;
     func_L01_004C93B0();
     if (D_L01_001D6694 == 0 && *(s32 *)((u8 *)&D_001A4C60 + 0x2544) != 0x74) {
-        if (func_L01_004AA710(self, v->slot) == 0)
-            v->slot = func_003A52A0(3, 4, self);
-    } else if (func_L01_004AA710(self, v->slot) != 0) {
-        stop_0033A4A8(self, v);
+        if (func_L01_004AA710(self, vars->sound_slot) == 0)
+            vars->sound_slot = func_003A52A0(3, 4, self);
+    } else if (func_L01_004AA710(self, vars->sound_slot) != 0) {
+        stop_0033A4A8(self, vars);
     }
-    level = (D_L01_002C5600 + D_001425C0[0x16])->b;
-    if (level >= 4 && *(s16 *)(self + 0xAA) == 0xA5C && func_L13_004A9378() == 0.0f) {
-        s32 saved = D_L01_001DD298;
+    gun_level = (D_L01_002C5600 + D_001425C0[0x16])->b;
+    if (gun_level >= 4 && *(s16 *)(self + 0xAA) == 0xA5C && func_L13_004A9378() == 0.0f) {
+        s32 saved_shield = D_L01_001DD298;
         D_L01_001DD298 = 0;
-        if (func_L01_003415F8(level)) {
-            stop_0033A4A8(self, v);
+        if (func_L01_003415F8(gun_level)) {
+            stop_0033A4A8(self, vars);
             func_003A52A0(2, 0, self);
             D_L01_001DD298 = 0;
             func_003C2880((Obj *)self);
             return;
         }
-        D_L01_001DD298 = saved;
+        D_L01_001DD298 = saved_shield;
     }
     t = func_L13_004A9378();
     if (func_L01_00343850(t) == 0 || D_L01_001DD25C == 0x28) {
-        stop_0033A4A8(self, v);
+        stop_0033A4A8(self, vars);
         D_L01_001DD25C = 0;
         func_L01_004C94B0();
         func_003A52A0(2, 0, self);
@@ -1010,37 +1031,37 @@ void func_L13_0033A4A8(u8 *self) {
         func_003C2880((Obj *)self);
         return;
     }
-    if (t != v->last) {
+    if (t != vars->last_points) {
         u8 *pd = D_00142DE0;
-        *(s32 *)(pd + 0x58) += (s32)fabs_asm(v->last - t) << 5;
-        v->last = t;
-        v->age = (D_L01_001DD294 * 5 + 2) / 6;
+        *(s32 *)(pd + 0x58) += (s32)fabs_asm(vars->last_points - t) << 5;
+        vars->last_points = t;
+        vars->flash_frames = (D_L01_001DD294 * 5 + 2) / 6;
     }
     {
-        f32 ratio = (f32)v->age / (f32)((D_L01_001DD294 * 5 + 2) / 6);
+        f32 ratio = (f32)vars->flash_frames / (f32)((D_L01_001DD294 * 5 + 2) / 6);
         /* one func_0038DBD8 call per arm, as rac2's ctx->colour = FastTweenColor(...) in each arm; cross-jumping
            merges them into retail's single call. */
-        if (level >= 4) {
-            v->color = func_0038DBD8(0xA06565, 0x3030A0, ratio);
-        } else if (level == 3) {
-            v->color = func_0038DBD8(0x905020, 0x2040A0, ratio);
-        } else if (level == 2) {
-            v->color = func_0038DBD8(0x205020, 0x3030A0, ratio);
-        } else if (level == 1) {
-            v->color = func_0038DBD8(0x204090, 0xA04020, ratio);
+        if (gun_level >= 4) {
+            vars->color = func_0038DBD8(0xA06565, 0x3030A0, ratio);
+        } else if (gun_level == 3) {
+            vars->color = func_0038DBD8(0x905020, 0x2040A0, ratio);
+        } else if (gun_level == 2) {
+            vars->color = func_0038DBD8(0x205020, 0x3030A0, ratio);
+        } else if (gun_level == 1) {
+            vars->color = func_0038DBD8(0x204090, 0xA04020, ratio);
         } else {
-            v->color = func_0038DBD8(0x202090, 0xA02020, ratio);
+            vars->color = func_0038DBD8(0x202090, 0xA02020, ratio);
         }
     }
-    func_0038CB00(&v->age);
-    col = 0x4080FF;
+    func_0038CB00(&vars->flash_frames);
+    sparkle_color = 0x4080FF;
     {
-        base = D_001A4BE0;
-        func_0038CE20(&tmp, *(u8 **)(base + 0x25C0) + 0xE0, 0.75f);
-        vec_add_ab(self + 0x10, base + 0x80, &tmp);
-        func_003C2F58(*(s32 *)(base + 0x25C0), 10, &v10);
+        hero_base = D_001A4BE0;
+        func_0038CE20(&tmp, *(u8 **)(hero_base + 0x25C0) + 0xE0, 0.75f);
+        vec_add_ab(self + 0x10, hero_base + 0x80, &tmp);
+        func_003C2F58(*(s32 *)(hero_base + 0x25C0), 10, &v10);
     }
-    if (level >= 2) col = 0xFF8040;
+    if (gun_level >= 2) sparkle_color = 0xFF8040;
     for (j = 0; j < 8; j++) {
         if (D_L01_001E1950[j] == 0) {
             s32 life;
@@ -1050,23 +1071,23 @@ void func_L13_0033A4A8(u8 *self) {
             vec_add_ab(&p, &p, &v10);
             o = (Part_00341910 *)(D_L01_001E1950[j] = (s32)func_L01_0046CA28(&p, life, 2, 1));
             if (o) {
-                Q_00341910 *q = &o->q;
-                q->off[0] = o->pos[0] - *(f32 *)(self + 0x10);
-                q->off[1] = o->pos[1] - *(f32 *)(self + 0x14);
-                q->off[2] = o->pos[2] - *(f32 *)(self + 0x18);
-                q->p4 = self;
-                o->c4 = D_L01_001DD284 | col;
+                Q_00341910 *hit_pos = &o->q;
+                hit_pos->off[0] = o->pos[0] - *(f32 *)(self + 0x10);
+                hit_pos->off[1] = o->pos[1] - *(f32 *)(self + 0x14);
+                hit_pos->off[2] = o->pos[2] - *(f32 *)(self + 0x18);
+                hit_pos->p4 = self;
+                o->c4 = D_L01_001DD284 | sparkle_color;
                 o->fC = D_L01_001DD280 * 210000.0f;
                 o->b2 = D_L01_00221098[D_L01_001DD288][1];
                 D_L01_001E1970[j] = life;
             }
             o = func_L01_0046CA28(&p, life, 2, 1);
             if (o) {
-                Q_00341910 *q = &o->q;
-                q->off[0] = o->pos[0] - *(f32 *)(self + 0x10);
-                q->off[1] = o->pos[1] - *(f32 *)(self + 0x14);
-                q->off[2] = o->pos[2] - *(f32 *)(self + 0x18);
-                q->p4 = self;
+                Q_00341910 *hit_pos = &o->q;
+                hit_pos->off[0] = o->pos[0] - *(f32 *)(self + 0x10);
+                hit_pos->off[1] = o->pos[1] - *(f32 *)(self + 0x14);
+                hit_pos->off[2] = o->pos[2] - *(f32 *)(self + 0x18);
+                hit_pos->p4 = self;
                 o->c4 = 0x307F7F7F;
                 o->fC = D_L01_001DD280 * 210000.0f * 0.3f;
                 o->b2 = D_L01_00221098[D_L01_001DD288][1];
@@ -1075,23 +1096,23 @@ void func_L13_0033A4A8(u8 *self) {
             D_L01_001E1950[j] = 0;
         }
     }
-    func_0038CAD0(&v->flag14);
-    last = 0;
+    func_0038CAD0(&vars->bolt_cooldown);
+    free_timer = 0;
     {
         s32 i;
         for (i = 0; i < 4; i++) {
-            if (func_0038CB00(&v->timers[i])) {
-                v->targets[i] = 0;
-                last = i;
+            if (func_0038CB00(&vars->target_timers[i])) {
+                vars->targets[i] = 0;
+                free_timer = i;
             }
         }
     }
-    if (func_L01_0040E050(&v->f10) && level < 4) {
+    if (func_L01_0040E050(&vars->zap_cooldown) && gun_level < 4) {
         Hit_00341910 dmg;
-        vu0_v4 tmp2, q;
+        vu0_v4 tmp2, hit_pos;
         s32 i, n;
-        u8 *obj;
-        f32 *r;
+        u8 *target;
+        f32 *damage_record;
         u8 *cam = D_001A4BE0;
         n = func_003D4D00(D_L01_001DD248 * 0.3f, self + 0x10, 1, *(void **)(cam + 0x25C0), 0);
         if (n) {
@@ -1104,57 +1125,57 @@ void func_L13_0033A4A8(u8 *self) {
             dmg.id = *(u16 *)(self + 0xAA);
             dmg.source = self;
             for (i = 0; i < n; i++) {
-                obj = D_L01_001EEA80[i];
-                if (obj[0x31] == 0 || obj == 0 || obj[0x20] == 0xFE || obj[0x20] == 0xFD
-                    || *(u8 **)(obj + 0x24) == 0 || (*(u8 **)(obj + 0x24))[0x46] != 5)
+                target = D_L01_001EEA80[i];
+                if (target[0x31] == 0 || target == 0 || target[0x20] == 0xFE || target[0x20] == 0xFD
+                    || *(u8 **)(target + 0x24) == 0 || (*(u8 **)(target + 0x24))[0x46] != 5)
                     continue;
-                r = func_00382348(obj);
-                if (r != 0) {
-                    if (*r <= 0.0f) continue;
-                    func_0038CE20(&tmp2, self + 0xE0, r[4]);
-                    vec_add_ab(&p, obj + 0x10, &tmp2);
+                damage_record = func_00382348(target);
+                if (damage_record != 0) {
+                    if (*damage_record <= 0.0f) continue;
+                    func_0038CE20(&tmp2, self + 0xE0, damage_record[4]);
+                    vec_add_ab(&p, target + 0x10, &tmp2);
                 } else {
-                    *(vu0_q *)&p = *(vu0_q *)(obj + 0x10);
+                    *(vu0_q *)&p = *(vu0_q *)(target + 0x10);
                 }
                 vec_sub_ab(&dmg, &p, self + 0x10);
                 func_0038CF68(&dmg, &dmg, 1.0f);
-                func_L01_00446978(obj, &dmg);
+                func_L01_00446978(target, &dmg);
                 func_0038CE20(&tmp2, &dmg, D_L01_001DD248 * 0.3f);
-                vec_add_ba(&q, self + 0x10, &tmp2);
-                func_L01_00343658((vu0_q *)&q, v->color);
-                v->f10 = 0.5f;
+                vec_add_ba(&hit_pos, self + 0x10, &tmp2);
+                func_L01_00343658((vu0_q *)&hit_pos, vars->color);
+                vars->zap_cooldown = 0.5f;
             }
         }
     }
-    if (D_L01_001D6694 == 0 && level >= 4 && v->flag14 == 0) {
-      base = D_001A4BE0;
-      if (base[0x25ED] == 0 && *(s32 *)(base + 0x1220) >= 0x13) {
+    if (D_L01_001D6694 == 0 && gun_level >= 4 && vars->bolt_cooldown == 0) {
+      hero_base = D_001A4BE0;
+      if (hero_base[0x25ED] == 0 && *(s32 *)(hero_base + 0x1220) >= 0x13) {
         s32 i, n;
-        u8 *obj;
-        f32 *r;
-        n = func_003D4D00(D_L01_001DD258, self + 0x10, 1, *(void **)(base + 0x25C0), 0);
+        u8 *target;
+        f32 *damage_record;
+        n = func_003D4D00(D_L01_001DD258, self + 0x10, 1, *(void **)(hero_base + 0x25C0), 0);
         if (n)
         for (i = 0; i < n; i++) {
-            s32 idx;
+            s32 free_index;
             s32 k;
-            obj = D_L01_001EEA80[i];
-            if (obj[0x31] == 0 || obj == 0 || obj[0x20] == 0xFE || obj[0x20] == 0xFD
-                || *(u8 **)(obj + 0x24) == 0 || (*(u8 **)(obj + 0x24))[0x46] != 5)
+            target = D_L01_001EEA80[i];
+            if (target[0x31] == 0 || target == 0 || target[0x20] == 0xFE || target[0x20] == 0xFD
+                || *(u8 **)(target + 0x24) == 0 || (*(u8 **)(target + 0x24))[0x46] != 5)
                 continue;
-            r = func_00382348(obj);
-            if (r != 0 && *r <= 0.0f) continue;
-            idx = -1;
+            damage_record = func_00382348(target);
+            if (damage_record != 0 && *damage_record <= 0.0f) continue;
+            free_index = -1;
             /* v->targets[k] through the byte offset k << 2, as rac2's func_PAL_L00_003C7B10 (retail forms v + (k << 2) first). */
-            for (k = 0; k < 4 && D_L01_001EEA80[i] != ((u8 **)((char *)v + (k << 2)))[8]; k++) {
-                if (((u8 **)((char *)v + (k << 2)))[8] == 0) idx = k;
+            for (k = 0; k < 4 && D_L01_001EEA80[i] != ((u8 **)((char *)vars + (k << 2)))[8]; k++) {
+                if (((u8 **)((char *)vars + (k << 2)))[8] == 0) free_index = k;
             }
             if (k != 4) continue;
-            if (idx < 0) break;
-            v->targets[idx] = D_L01_001EEA80[i];
-            if (func_L01_0034E558(v->targets[idx], D_L01_001DD240, D_L01_001D66B0, 0, 0)) {
+            if (free_index < 0) break;
+            vars->targets[free_index] = D_L01_001EEA80[i];
+            if (func_L01_0034E558(vars->targets[free_index], D_L01_001DD240, D_L01_001D66B0, 0, 0)) {
                 D_L01_001DD25C++;
                 func_003A52A0(5, 0, self);
-                v->timers[last] = (func_00382498(0x14, 0x3C) * 5 + 2) / 6;
+                vars->target_timers[free_timer] = (func_00382498(0x14, 0x3C) * 5 + 2) / 6;
             }
             break;
         }
@@ -1212,43 +1233,45 @@ extern void func_0038CE90(void *out, void *a, void *b);
 extern void func_0038CF68(void *out, void *in, f32 s);
 extern void func_003D9740(void *v, s32 a, s32 b, s32 c, s32 d, f32 e);
 
+/* Draw callback of the shield: draws its arcs, shell and trails, and from level 2 a scrolling
+   ring fan around it. */
 void func_L01_003424B0(u8 *self) {
-    V_00341C10 arr[4];
-    V_00341C10 tmp;
-    u8 *v;
-    u8 *base;
-    f32 t;
+    V_00341C10 matrix[4];
+    V_00341C10 down;
+    u8 *vars;
+    u8 *hero_base;
+    f32 scroll;
 
     if (D_L01_001D6694 != 0) {
         return;
     }
-    v = *(u8 **)(self + 104);
+    vars = *(u8 **)(self + 104);
     if (func_L01_00343850(func_L01_004C93D8_003424B0()) == 0) {
         return;
     }
     if (D_L01_001DD25C == 40) {
         return;
     }
-    base = D_001A4BE0;
-    func_003C2F58(*(s32 *)(base + 9664), 10, v + 48);
+    hero_base = D_001A4BE0;
+    func_003C2F58(*(s32 *)(hero_base + 9664), 10, vars + 48);
     func_L01_00342640(self);
     func_L01_00342938(self);
     func_L01_00342D18(self);
     if ((D_001425D6[0] + D_L01_002C5600)->b < 2) {
         return;
     }
-    t = *(f32 *)(v + 64) + 0.1f;
-    *(f32 *)(v + 64) = t;
-    if (7.0f <= t) {
-        *(f32 *)(v + 64) = t - 7.0f;
+    scroll = *(f32 *)(vars + 64) + 0.1f;
+    *(f32 *)(vars + 64) = scroll;
+    if (7.0f <= scroll) {
+        *(f32 *)(vars + 64) = scroll - 7.0f;
     }
-    arr[3].q = *(s128_00341C10 *)(v + 48);
-    arr[3].f[3] = 1.0f;
-    arr[0].q = *(s128_00341C10 *)(*(u8 **)(base + 9664) + 192);
-    func_0038CE20(&tmp, base + 736, -1.0f);
-    func_0038CE90(&arr[1], &arr[0], &tmp);
-    func_0038CF68(&arr[1], &arr[1], 1.0f);
-    func_0038CE90(&arr[2], &arr[1], &arr[0]);
-    func_003D9740(arr, 23, *(s32 *)(v + 8) | 0x1F000000, 10, 1, *(f32 *)(v + 64));
+    matrix[3].q = *(s128_00341C10 *)(vars + 48);
+    matrix[3].f[3] = 1.0f;
+    matrix[0].q = *(s128_00341C10 *)(*(u8 **)(hero_base + 9664) + 192);
+    func_0038CE20(&down, hero_base + 736, -1.0f);
+    func_0038CE90(&matrix[1], &matrix[0], &down);
+    func_0038CF68(&matrix[1], &matrix[1], 1.0f);
+    func_0038CE90(&matrix[2], &matrix[1], &matrix[0]);
+    func_003D9740(matrix, 23, *(s32 *)(vars + 8) | 0x1F000000, 10, 1, *(f32 *)(vars + 64));
 }
 /* localdecomp:end func_L01_003424B0 */

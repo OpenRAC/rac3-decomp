@@ -7,13 +7,15 @@ extern u8 *D_L39_00241640[];
 extern u8 *D_L39_00241640[];
 extern s32 func_L39_00672118(void);
 
+/* Returns the bit of the match settings byte at +0x199 for the source code passed in the first
+   argument register; 1 when there are no settings. */
 s32 func_L39_00672208(void) {
-    u8 *p = D_L39_00241640[0];
-    s32 r = 1;
-    if (p != 0) {
-        s32 b = p[409];
-        r = (b >> func_L39_00672118()) & 1;
+    u8 *settings = D_L39_00241640[0];
+    s32 result = 1;
+    if (settings != 0) {
+        s32 mask = settings[409];
+        result = (mask >> func_L39_00672118()) & 1;
     }
-    return r;
+    return result;
 }
 /* localdecomp:end func_L39_00672208 */

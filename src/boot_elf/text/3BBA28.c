@@ -15,6 +15,7 @@ extern s32 func_13B620(void);
 LINKER_REMNANT("asm/boot_elf/remnants", func_003BBA28);
 
 /* localdecomp:start func_003BBA30 */
+/* Returns 0. */
 s32 func_003BBA30(void) {
     return 0;
 }
@@ -28,13 +29,15 @@ extern char D_001D8C40[];
 extern char D_001D8C48[];
 extern s32 func_003823D0();
 extern void func_11B2E8();
-char *func_003BBA38(char *buf, s32 n) {
-    s32 r;
-    s32 x;
-    s32 y;
+/* Writes level n's display name into buf and returns buf. Most levels get a common prefix string
+   (id 0xE2) before the name; levels 2, 5, 10 and 23 to 26 do not. */
+char *func_003BBA38(char *buf, s32 level) {
+    s32 has_prefix;
+    s32 prefix;
+    s32 level_name;
     char *fmt2;
     char *fmt;
-    switch (n) {
+    switch (level) {
     case 2:
     case 5:
     case 10:
@@ -42,21 +45,21 @@ char *func_003BBA38(char *buf, s32 n) {
     case 24:
     case 25:
     case 26:
-        r = 0;
+        has_prefix = 0;
         break;
     default:
-        r = 1;
+        has_prefix = 1;
         break;
     }
-    if (r != 0) {
+    if (has_prefix != 0) {
         fmt = D_001D8C40;
-        x = func_003823D0(0xE2);
-        y = func_003823D0(n > 0 ? D_0037FA58[n % 60].f4 : D_0037FA64[0]);
-        func_11B2E8(buf, fmt, x, y);
+        prefix = func_003823D0(0xE2);
+        level_name = func_003823D0(level > 0 ? D_0037FA58[level % 60].f4 : D_0037FA64[0]);
+        func_11B2E8(buf, fmt, prefix, level_name);
     } else {
         fmt2 = D_001D8C48;
-        y = func_003823D0(n > 0 ? D_0037FA58[n % 60].f4 : D_0037FA64[0]);
-        func_11B2E8(buf, fmt2, y);
+        level_name = func_003823D0(level > 0 ? D_0037FA58[level % 60].f4 : D_0037FA64[0]);
+        func_11B2E8(buf, fmt2, level_name);
     }
     return buf;
 }
@@ -64,13 +67,15 @@ char *func_003BBA38(char *buf, s32 n) {
 
 /* localdecomp:start func_003BBB68 */
 extern u8 D_001D8CB0;
-void func_003BBB68(s32 a) {
-    D_001D8CB0 = a;
+/* Sets the byte D_001D8CB0. */
+void func_003BBB68(s32 value) {
+    D_001D8CB0 = value;
 }
 /* localdecomp:end func_003BBB68 */
 
 /* localdecomp:start func_003BBB70 */
 extern s32 D_001D8CEC;
+/* Returns the level the current level transition goes to. */
 s32 func_003BBB70(void) {
     return D_001D8CEC;
 }
@@ -78,6 +83,7 @@ s32 func_003BBB70(void) {
 
 /* localdecomp:start func_003BBB78 */
 extern s32 D_001D8CE8;
+/* Returns the level the current level transition comes from. */
 s32 func_003BBB78(void) {
     return D_001D8CE8;
 }
@@ -87,22 +93,25 @@ s32 func_003BBB78(void) {
 extern void func_13BC30(s32, void *, unsigned long);
 extern void func_003A58F0();
 extern void func_11F0A0();
-void func_003BBB80(s32 a, s32 *p) {
-    s32 m;
-    *p = -1;
-    func_13BC30(a, func_003A58F0, (u32)p);
-    m = -1;
+/* Loads the sound bank at address a and waits, pumping the sound system, until its handle is
+   written to *p. */
+void func_003BBB80(s32 bank_data, s32 *handle_out) {
+    s32 pending;
+    *handle_out = -1;
+    func_13BC30(bank_data, func_003A58F0, (u32)handle_out);
+    pending = -1;
     do {
         func_11F0A0(0);
         func_12C908(0);
         ((s32 (*)(void))func_13B620)();
-    } while (*p == m);
+    } while (*handle_out == pending);
 }
 /* localdecomp:end func_003BBB80 */
 
 /* localdecomp:start func_003BBBF0 */
-void func_003BBBF0(s32 a0, long a1) {
-    *(s32 *)a1 = a0;
+/* Completion callback: stores a0 at the address given in a1. */
+void func_003BBBF0(s32 result, long out_address) {
+    *(s32 *)out_address = result;
 }
 /* localdecomp:end func_003BBBF0 */
 
@@ -118,16 +127,18 @@ extern void func_13C0B8(s32, s32, s32, s32, s32, s32, void *, long);
 __asm__(".extern D_001DA218_003BBC00, 16");
 __asm__(".extern D_001DA240_003BBC00, 16");
 __asm__(".extern D_001DA1F0_003BBC00, 16");
+/* Starts the transition's sound number index and records the playing sound's handle. Does
+   nothing if index is out of range. */
 void func_003BBC00(s32 index) {
     extern void func_003BBBF0(s32,long);
     s32 slot;
-    s32 *result;
+    s32 *handle_out;
     if(index>=0 && index<D_001D8CE0_003BBC00) {
         slot=D_001DA218_003BBC00[index];
-        result=&D_001DA240_003BBC00[slot];
-        *result=-1;
+        handle_out=&D_001DA240_003BBC00[slot];
+        *handle_out=-1;
         func_13CA20();
-        func_13C0B8(D_001DA1F0_003BBC00[slot],0,1024,0,0,0,func_003BBBF0,(long)result);
+        func_13C0B8(D_001DA1F0_003BBC00[slot],0,1024,0,0,0,func_003BBBF0,(long)handle_out);
         func_13CA28();
         func_13B620_003BBC00();
     }
@@ -140,11 +151,13 @@ extern int D_001DA218[];
 extern int D_001DA240[];
 extern void func_13C230(int, int, int);
 
+/* Sets the volume of the playing transition sound number index (1.0 is full), if it has a
+   handle. */
 void func_003BBCA8(float volume, int index) {
-    int sound;
+    int handle;
     register int offset __asm__("$3");
     register int *indices __asm__("$2");
-    register int *sounds __asm__("$4");
+    register int *handles __asm__("$4");
     register int invalid __asm__("$5");
 
     if (index >= 0 && index < D_001D8CE0_003BBCA8) {
@@ -153,12 +166,12 @@ void func_003BBCA8(float volume, int index) {
         indices = D_001DA218;
         offset += (int)indices;
         __asm__ volatile("" : "+r"(offset));
-        sounds = D_001DA240;
-        __asm__ volatile("" : "+r"(sounds));
-        sound = sounds[*(int *)offset];
+        handles = D_001DA240;
+        __asm__ volatile("" : "+r"(handles));
+        handle = handles[*(int *)offset];
         invalid = -1;
-        if (sound != invalid) {
-            func_13C230(sound, (int)(volume * 1024.0f), 0);
+        if (handle != invalid) {
+            func_13C230(handle, (int)(volume * 1024.0f), 0);
         }
     }
 }

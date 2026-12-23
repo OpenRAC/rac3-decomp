@@ -4,39 +4,42 @@
 extern u8 D_001A4C60[];
 extern s32 func_L01_00456500(void *, s32);
 
-s32 func_L35_003A5FD8(u8 *a0, f32 *a1, f32 *a2, s32 *a3) {
-    u8 *base;
-    u8 *s;
-    s32 s4 = 0;
-    s32 s5 = 0;
-    s32 key;
+/* Looks up which of the moby's four trigger areas contain the hero. Returns 1 if any does,
+   giving their average rise speed and the lag margin and flag of the last one; any output may be
+   null. */
+s32 func_L35_003A5FD8(u8 *moby, f32 *speed_out, f32 *margin_out, s32 *flag_out) {
+    u8 *pvars;
+    u8 *slot;
+    s32 count = 0;
+    s32 found = 0;
+    s32 area;
 
-    base = *(u8 **)(a0 + 0x68);
-    if (a1 != 0) {
-        *(s32 *)a1 = 0;
+    pvars = *(u8 **)(moby + 0x68);
+    if (speed_out != 0) {
+        *(s32 *)speed_out = 0;
     }
-    s = base;
+    slot = pvars;
     do {
-        key = *(s32 *)s;
-        if (key != -1 && func_L01_00456500(D_001A4C60, key) != 0) {
-            s5 = 1;
-            s4++;
-            if (a1 != 0) {
-                *a1 = *(f32 *)(s + 0x10);
+        area = *(s32 *)slot;
+        if (area != -1 && func_L01_00456500(D_001A4C60, area) != 0) {
+            found = 1;
+            count++;
+            if (speed_out != 0) {
+                *speed_out = *(f32 *)(slot + 0x10);
             }
-            if (a2 != 0) {
-                *a2 = *(f32 *)(s + 0x20);
+            if (margin_out != 0) {
+                *margin_out = *(f32 *)(slot + 0x20);
             }
-            if (a3 != 0) {
-                *a3 = *(s32 *)(s + 0x30);
+            if (flag_out != 0) {
+                *flag_out = *(s32 *)(slot + 0x30);
             }
         }
-        s += 4;
-    } while ((s32)s < (s32)(base + 0x10));
-    if (s5 != 0 && a1 != 0) {
-        *a1 = *a1 / (f32)s4;
+        slot += 4;
+    } while ((s32)slot < (s32)(pvars + 0x10));
+    if (found != 0 && speed_out != 0) {
+        *speed_out = *speed_out / (f32)count;
     }
-    return s5;
+    return found;
 }
 /* localdecomp:end func_L35_003A5FD8 */
 
@@ -60,38 +63,41 @@ static __inline__ s32 heroState_003A60F0(void) {
     return *(s32 *)(hero + 0x25C4);
 }
 
-void func_L35_003A60F0(void *a0) {
-    u8 *obj = *(u8 **)((u8 *)a0 + 0x68);
-    f32 a;
-    f32 b;
-    s32 c;
-    f32 v;
-    f32 t;
-    f32 w;
-    s32 st;
+/* Rising state of the hazard: eases the rise speed toward the area's value, raises the surface,
+   keeps it from lagging too far behind the camera (probably) and caps it at the maximum. Goes
+   back to waiting if the hero leaves or the trigger is off. */
+void func_L35_003A60F0(void *moby) {
+    u8 *pvars = *(u8 **)((u8 *)moby + 0x68);
+    f32 target_speed;
+    f32 margin;
+    s32 flag;
+    f32 speed;
+    f32 min_height;
+    f32 height;
+    s32 hero_state;
 
-    func_L01_004561B8(a0);
-    if (func_L35_003A5FD8(a0, &a, &b, &c) != 0 && func_L01_00456250(a0) != 0) {
-        func_003C4138(obj + 0x58, a, D_L35_001DEAAC);
-        v = *(f32 *)(obj + 0x58);
-        w = *(f32 *)(obj + 0x48) + v;
-        D_L35_001DD920 = v + 2.0f;
-        *(f32 *)(obj + 0x48) = w;
-        if ((*(u8 *)&c ^ 1) & 1 || (st = heroState_003A60F0(), st != 0xA2 && st != 0xA7 && st != 0x9C)) {
-            t = D_L35_001E2500[2] - b;
-            if (w < t) {
-                *(f32 *)(obj + 0x48) = t;
+    func_L01_004561B8(moby);
+    if (func_L35_003A5FD8(moby, &target_speed, &margin, &flag) != 0 && func_L01_00456250(moby) != 0) {
+        func_003C4138(pvars + 0x58, target_speed, D_L35_001DEAAC);
+        speed = *(f32 *)(pvars + 0x58);
+        height = *(f32 *)(pvars + 0x48) + speed;
+        D_L35_001DD920 = speed + 2.0f;
+        *(f32 *)(pvars + 0x48) = height;
+        if ((*(u8 *)&flag ^ 1) & 1 || (hero_state = heroState_003A60F0(), hero_state != 0xA2 && hero_state != 0xA7 && hero_state != 0x9C)) {
+            min_height = D_L35_001E2500[2] - margin;
+            if (height < min_height) {
+                *(f32 *)(pvars + 0x48) = min_height;
             }
         }
-        if (*(f32 *)(obj + 0x48) > *(f32 *)(obj + 0x50)) {
-            *(f32 *)(obj + 0x48) = *(f32 *)(obj + 0x50);
+        if (*(f32 *)(pvars + 0x48) > *(f32 *)(pvars + 0x50)) {
+            *(f32 *)(pvars + 0x48) = *(f32 *)(pvars + 0x50);
         }
     } else {
-        func_L01_004450F0(a0, 1, -1);
+        func_L01_004450F0(moby, 1, -1);
     }
-    st = heroState_003A60F0();
-    if (st != 0x74 && st != 0x9F && st != 0xA0) {
-        D_L35_001E1E3C = *(f32 *)(obj + 0x48) + D_L35_001DEAA0;
+    hero_state = heroState_003A60F0();
+    if (hero_state != 0x74 && hero_state != 0x9F && hero_state != 0xA0) {
+        D_L35_001E1E3C = *(f32 *)(pvars + 0x48) + D_L35_001DEAA0;
     }
 }
 /* localdecomp:end func_L35_003A60F0 */
@@ -105,16 +111,18 @@ extern f32 D_L35_001DEAA0;
 __asm__(".extern D_L35_001E1E3C, 16");
 extern f32 D_L35_001E1E3C;
 
-void func_L35_003A6240(u8 *a0) {
-    u8 *obj = *(u8 **)(a0 + 0x68);
-    f32 f;
+/* Waiting state of the hazard: starts rising once the hero is in one of its areas and the moby
+   has been triggered. */
+void func_L35_003A6240(u8 *moby) {
+    u8 *pvars = *(u8 **)(moby + 0x68);
+    f32 height;
 
-    if (func_L35_003A5FD8(a0, 0, 0, 0) != 0) {
-        if (func_L01_00456250(a0) != 0) {
-            func_L01_004450F0(a0, 2, -1);
+    if (func_L35_003A5FD8(moby, 0, 0, 0) != 0) {
+        if (func_L01_00456250(moby) != 0) {
+            func_L01_004450F0(moby, 2, -1);
         }
     }
-    f = *(f32 *)(obj + 0x48);
-    D_L35_001E1E3C = f + D_L35_001DEAA0;
+    height = *(f32 *)(pvars + 0x48);
+    D_L35_001E1E3C = height + D_L35_001DEAA0;
 }
 /* localdecomp:end func_L35_003A6240 */

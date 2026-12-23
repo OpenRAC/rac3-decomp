@@ -17,29 +17,32 @@ struct S_0061E1B8 {
 extern S_0061E1B8 *D_L39_0024CEA0_0061E1B8[8] __attribute__((section(".sdata")));
 extern S_0061E1B8 *D_L39_0024CEC0_0061E1B8[8] __attribute__((section(".sdata")));
 
-S_0061E1B8 *func_L39_0061E1B8(S_0061E1B8 *src, s32 a1) {
-    s32 type = (src->uid >> 24) & 0xF;
-    S_0061E1B8 **free = &D_L39_0024CEC0_0061E1B8[type];
-    S_0061E1B8 **used = &D_L39_0024CEA0_0061E1B8[type];
-    S_0061E1B8 *p = *free;
+/* Adds a guber to the owned records: takes a free record of its type, links it into the used
+   list, copies the UID and runs its init; with `flag` set also runs the vtable entry at +8.
+   Returns 0 when there is no free record. */
+S_0061E1B8 *func_L39_0061E1B8(S_0061E1B8 *guber, s32 flag) {
+    s32 type = (guber->uid >> 24) & 0xF;
+    S_0061E1B8 **free_head = &D_L39_0024CEC0_0061E1B8[type];
+    S_0061E1B8 **used_head = &D_L39_0024CEA0_0061E1B8[type];
+    S_0061E1B8 *record = *free_head;
     S_0061E1B8 *next;
 
-    if (p != 0) {
-        next = p->next;
-        *free = next;
+    if (record != 0) {
+        next = record->next;
+        *free_head = next;
         next->prev = 0;
-        p->prev = 0;
-        p->next = *used;
-        if (*used != 0) {
-            (*used)->prev = p;
+        record->prev = 0;
+        record->next = *used_head;
+        if (*used_head != 0) {
+            (*used_head)->prev = record;
         }
-        *used = p;
-        p->uid = src->uid;
-        p->vt->fC(p);
-        if (a1 != 0) {
-            p->vt->f8(p);
+        *used_head = record;
+        record->uid = guber->uid;
+        record->vt->fC(record);
+        if (flag != 0) {
+            record->vt->f8(record);
         }
-        return p;
+        return record;
     }
     return 0;
 }
@@ -57,36 +60,39 @@ extern S_0061E278 *D_L39_0024CEA0_0061E278[8] __attribute__((section(".sdata")))
 extern S_0061E278 *D_L39_0024CEC0_0061E278[8] __attribute__((section(".sdata")));
 extern S_0061E278 *func_L39_0061E118(u32);
 
-S_0061E278 *func_L39_0061E278(u32 *a0) {
-    u32 uid = *a0;
+/* Removes the owned record of the guber whose UID is at `uid_ptr`: moves it from the used list
+   to the free list and marks its UID as none. Returns the record that followed it, or 0 when the
+   guber had none. */
+S_0061E278 *func_L39_0061E278(u32 *uid_ptr) {
+    u32 uid = *uid_ptr;
     s32 type = (uid >> 24) & 0xF;
-    S_0061E278 *p = func_L39_0061E118(uid);
-    S_0061E278 **free;
-    S_0061E278 **used;
+    S_0061E278 *record = func_L39_0061E118(uid);
+    S_0061E278 **free_head;
+    S_0061E278 **used_head;
     S_0061E278 *next;
 
-    if (p == 0) {
+    if (record == 0) {
         return 0;
     }
-    free = &D_L39_0024CEC0_0061E278[type];
-    used = &D_L39_0024CEA0_0061E278[type];
-    next = p->next;
-    if (p->prev != 0) {
-        p->prev->next = next;
+    free_head = &D_L39_0024CEC0_0061E278[type];
+    used_head = &D_L39_0024CEA0_0061E278[type];
+    next = record->next;
+    if (record->prev != 0) {
+        record->prev->next = next;
     }
-    if (p->next != 0) {
-        p->next->prev = p->prev;
+    if (record->next != 0) {
+        record->next->prev = record->prev;
     }
-    if (*used == p) {
-        *used = p->next;
+    if (*used_head == record) {
+        *used_head = record->next;
     }
-    p->prev = 0;
-    p->next = *free;
-    p->uid = -1;
-    if (*free != 0) {
-        (*free)->prev = p;
+    record->prev = 0;
+    record->next = *free_head;
+    record->uid = -1;
+    if (*free_head != 0) {
+        (*free_head)->prev = record;
     }
-    *free = p;
+    *free_head = record;
     return next;
 }
 /* localdecomp:end func_L39_0061E278 */

@@ -26,39 +26,42 @@ extern void func_L01_00404A10(void *, void *);
 extern void func_003C2880(u8 *);
 extern s32 func_0038CAD0(void *);
 
-void func_L30_00340F68(u8 *obj) {
+/* Update function of a beam effect moby: follows the point in its pvars, builds and draws the
+   beam, and removes itself when it leaves the world bounds (2 to 1021) or its lifetime at
+   pvars+0x2C reaches 0 (-1 lasts for ever). */
+void func_L30_00340F68(u8 *moby) {
     u128_t loc[3];
-    u8 *pl = *(u8 **)(obj + 0x68);
-    u128_t *pos = (u128_t *)(obj + 0x10);
+    u8 *pvars = *(u8 **)(moby + 0x68);
+    u128_t *pos = (u128_t *)(moby + 0x10);
 
-    *pos = **(u128_t **)(pl + 0x24);
+    *pos = **(u128_t **)(pvars + 0x24);
     loc[0] = *pos;
     func_003C5180(pos, &loc[1], 1);
     loc[2] = *pos;
-    switch (obj[0x20]) {
+    switch (moby[0x20]) {
     case 0:
-        obj[0x20] = 1;
-        *(u16 *)(obj + 0x34) |= 0x41;
-        *(u16 *)(obj + 0x96) = func_00382468(0xFFFF);
+        moby[0x20] = 1;
+        *(u16 *)(moby + 0x34) |= 0x41;
+        *(u16 *)(moby + 0x96) = func_00382468(0xFFFF);
         break;
     case 1:
-        func_L30_00340BA8(obj);
-        func_L01_00404A10(func_L30_003410F0, obj);
+        func_L30_00340BA8(moby);
+        func_L01_00404A10(func_L30_003410F0, moby);
         break;
     }
-    if (*(float *)(obj + 0x10) < 2.0f || *(float *)(obj + 0x10) > 1021.0f
-        || *(float *)(obj + 0x14) < 2.0f || *(float *)(obj + 0x14) > 1021.0f
-        || *(float *)(obj + 0x18) < 2.0f || *(float *)(obj + 0x18) > 1021.0f
-        || *(s32 *)(pl + 0x2C) == 0) {
-        func_003C2880(obj);
+    if (*(float *)(moby + 0x10) < 2.0f || *(float *)(moby + 0x10) > 1021.0f
+        || *(float *)(moby + 0x14) < 2.0f || *(float *)(moby + 0x14) > 1021.0f
+        || *(float *)(moby + 0x18) < 2.0f || *(float *)(moby + 0x18) > 1021.0f
+        || *(s32 *)(pvars + 0x2C) == 0) {
+        func_003C2880(moby);
     } else {
-        u16 *cp = (u16 *)(obj + 0x96);
-        *cp = *cp + 1;
-        if (*cp > 0xFFFE) {
-            *cp = 0;
+        u16 *frame_count = (u16 *)(moby + 0x96);
+        *frame_count = *frame_count + 1;
+        if (*frame_count > 0xFFFE) {
+            *frame_count = 0;
         }
-        if (*(s32 *)(pl + 0x2C) != -1) {
-            func_0038CAD0(pl + 0x2C);
+        if (*(s32 *)(pvars + 0x2C) != -1) {
+            func_0038CAD0(pvars + 0x2C);
         }
     }
 }
@@ -66,18 +69,20 @@ void func_L30_00340F68(u8 *obj) {
 
 /* localdecomp:start func_L30_003410F0 */
 void func_L30_00341218(void *, int, int, float, float, float, int, int, int);
-void func_L30_003410F0(int *a) {
-    S *s = *(S **)((char *)a + 0x68);
-    if (s != 0) {
-        if (s->f2A == 0) {
-            func_L30_00341218(s->f30, s->f28, s->f29, s->f10, s->f14, s->f18, 5, s->f0, s->f4);
+/* Draw callback of the beam effect: draws its ribbon once, or twice with a wider, fainter second
+   pass when the double flag is set. */
+void func_L30_003410F0(int *moby) {
+    S *pvars = *(S **)((char *)moby + 0x68);
+    if (pvars != 0) {
+        if (pvars->f2A == 0) {
+            func_L30_00341218(pvars->f30, pvars->f28, pvars->f29, pvars->f10, pvars->f14, pvars->f18, 5, pvars->f0, pvars->f4);
         } else {
-            if (s->f2B != 0) {
-                func_L30_00341218(s->f30, s->f28, s->f29, s->f10, s->f14, s->f18, 5, 0xBFBFBF, 0xBFBFBF);
+            if (pvars->f2B != 0) {
+                func_L30_00341218(pvars->f30, pvars->f28, pvars->f29, pvars->f10, pvars->f14, pvars->f18, 5, 0xBFBFBF, 0xBFBFBF);
             } else {
-                func_L30_00341218(s->f30, s->f28, s->f29, s->f10, s->f14, s->f18, 5, s->f0, s->f4);
+                func_L30_00341218(pvars->f30, pvars->f28, pvars->f29, pvars->f10, pvars->f14, pvars->f18, 5, pvars->f0, pvars->f4);
             }
-            func_L30_00341218(s->f30, s->f28 << 1, s->f29 << 1, s->f10 * 0.0001f, s->f14 + s->f14, s->f18 * 1.15f, 5, s->f0, s->f4);
+            func_L30_00341218(pvars->f30, pvars->f28 << 1, pvars->f29 << 1, pvars->f10 * 0.0001f, pvars->f14 + pvars->f14, pvars->f18 * 1.15f, 5, pvars->f0, pvars->f4);
         }
     }
 }

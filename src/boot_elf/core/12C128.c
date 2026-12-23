@@ -186,28 +186,31 @@ typedef struct {
 } DispEnv_12C138;
 extern char D_00151550[];
 
+/* Fills disp with the default display registers for a w by h frame buffer of pixel format psm,
+   shifted by dx and dy, according to the current video mode (2 is NTSC, 3 is PAL, 0x50 is 480p).
+   Prints an error for any other mode. */
 void func_0012C138(DispEnv_12C138 *disp, s16 psm, s16 w, s16 h, s16 dx, s16 dy) {
     extern s32 func_0012C088(void);
     extern void func_0012C128(s32, s32 *, s32 *, s32 *, s32 *);
-    GParam_12BEE8 *gp;
-    int dx1, dy1, dx2, dy2;
+    GParam_12BEE8 *gparam;
+    int offset_x, offset_y, offset_x2, offset_y2;
     int mode;
     short omode;
-    unsigned short imode;
+    unsigned short interlace;
 
-    gp = func_0012C078_0012BEE8();
-    if (gp->omode != 2 && gp->omode != 3 && func_0012C088() != 0) {
-        func_0012C128(gp->omode, &dx1, &dy1, &dx2, &dy2);
+    gparam = func_0012C078_0012BEE8();
+    if (gparam->omode != 2 && gparam->omode != 3 && func_0012C088() != 0) {
+        func_0012C128(gparam->omode, &offset_x, &offset_y, &offset_x2, &offset_y2);
     } else {
-        dy2 = 0;
-        dx2 = 0;
-        dy1 = 0;
-        dx1 = 0;
+        offset_y2 = 0;
+        offset_x2 = 0;
+        offset_y = 0;
+        offset_x = 0;
     }
-    imode = gp->inter;
+    interlace = gparam->inter;
     disp->pmode = 0x66;
-    if (gp->inter != 0) {
-        if (gp->ffmode != 0) {
+    if (gparam->inter != 0) {
+        if (gparam->ffmode != 0) {
             disp->smode2 = 3;
         } else {
             disp->smode2 = 1;
@@ -216,48 +219,48 @@ void func_0012C138(DispEnv_12C138 *disp, s16 psm, s16 w, s16 h, s16 dx, s16 dy) 
         disp->smode2 = 2;
     }
     disp->dispfb = ((unsigned long)(psm & 0xF) << 15) | ((unsigned long)(((w + 63) >> 6) & 0x3F) << 9);
-    omode = gp->omode;
+    omode = gparam->omode;
     if (omode == 2) {
-        if ((short)imode == 1) {
-            int magh = (w + 2559) / w;
-            unsigned long dxo = (unsigned long)dx1 + 636;
+        if ((short)interlace == 1) {
+            int mag_h = (w + 2559) / w;
+            unsigned long display_x = (unsigned long)offset_x + 636;
             disp->display =
-                ((((unsigned long)(magh - 1) << 23) |
-                  (((dx * magh + dxo) & 0xFFF) | ((unsigned long)(gp->ffmode ? (h << 1) - 1 : h - 1) << 44))) |
-                 (((unsigned long)(dy + dy1 + 50) & 0xFFF) << 12)) |
-                ((unsigned long)(magh * w - 1) << 32);
+                ((((unsigned long)(mag_h - 1) << 23) |
+                  (((dx * mag_h + display_x) & 0xFFF) | ((unsigned long)(gparam->ffmode ? (h << 1) - 1 : h - 1) << 44))) |
+                 (((unsigned long)(dy + offset_y + 50) & 0xFFF) << 12)) |
+                ((unsigned long)(mag_h * w - 1) << 32);
         } else {
-            int magh = (w + 2559) / w;
-            unsigned long dxo = (unsigned long)dx1 + 636;
-            magh = (w + 2559) / w;
+            int mag_h = (w + 2559) / w;
+            unsigned long display_x = (unsigned long)offset_x + 636;
+            mag_h = (w + 2559) / w;
             disp->display = ((((unsigned long)((w + 2559) / w - 1) << 23) |
-                              (((dx * ((w + 2559) / w) + dxo) & 0xFFF) | ((unsigned long)(h - 1) << 44))) |
-                             (((unsigned long)(dy + dy1 + 25) & 0xFFF) << 12)) |
+                              (((dx * ((w + 2559) / w) + display_x) & 0xFFF) | ((unsigned long)(h - 1) << 44))) |
+                             (((unsigned long)(dy + offset_y + 25) & 0xFFF) << 12)) |
                             ((unsigned long)((w + 2559) / w * w - 1) << 32);
         }
     } else if (omode == 3) {
-        if ((short)imode == 1) {
-            int magh = (w + 2559) / w;
-            unsigned long dxo = (unsigned long)dx1 + 656;
+        if ((short)interlace == 1) {
+            int mag_h = (w + 2559) / w;
+            unsigned long display_x = (unsigned long)offset_x + 656;
             disp->display =
-                ((((unsigned long)(magh - 1) << 23) |
-                  (((dx * magh + dxo) & 0xFFF) | ((unsigned long)(gp->ffmode ? (h << 1) - 1 : h - 1) << 44))) |
-                 (((unsigned long)(dy + dy1 + 72) & 0xFFF) << 12)) |
-                ((unsigned long)(magh * w - 1) << 32);
+                ((((unsigned long)(mag_h - 1) << 23) |
+                  (((dx * mag_h + display_x) & 0xFFF) | ((unsigned long)(gparam->ffmode ? (h << 1) - 1 : h - 1) << 44))) |
+                 (((unsigned long)(dy + offset_y + 72) & 0xFFF) << 12)) |
+                ((unsigned long)(mag_h * w - 1) << 32);
         } else {
-            int magh = (w + 2559) / w;
-            unsigned long dxo = (unsigned long)dx1 + 656;
-            magh = (w + 2559) / w;
+            int mag_h = (w + 2559) / w;
+            unsigned long display_x = (unsigned long)offset_x + 656;
+            mag_h = (w + 2559) / w;
             disp->display = ((((unsigned long)((w + 2559) / w - 1) << 23) |
-                              (((dx * ((w + 2559) / w) + dxo) & 0xFFF) | ((unsigned long)(h - 1) << 44))) |
-                             (((unsigned long)(dy + dy1 + 36) & 0xFFF) << 12)) |
+                              (((dx * ((w + 2559) / w) + display_x) & 0xFFF) | ((unsigned long)(h - 1) << 44))) |
+                             (((unsigned long)(dy + offset_y + 36) & 0xFFF) << 12)) |
                             ((unsigned long)((w + 2559) / w * w - 1) << 32);
         }
     } else if (omode == 0x50) {
-        unsigned long dxo = (unsigned long)(dx * 2) + 232;
+        unsigned long display_x = (unsigned long)(dx * 2) + 232;
         disp->display =
-            ((((unsigned long)(h - 1) << 44) | ((((720 - w) / 2 * 2 + (unsigned long)dx1 + dxo) & 0xFFF) | 0x800000)) |
-             (((unsigned long)(dy + dy1 + 35) & 0xFFF) << 12)) |
+            ((((unsigned long)(h - 1) << 44) | ((((720 - w) / 2 * 2 + (unsigned long)offset_x + display_x) & 0xFFF) | 0x800000)) |
+             (((unsigned long)(dy + offset_y + 35) & 0xFFF) << 12)) |
             ((unsigned long)(w * 2 - 1) << 32);
     } else {
         func_00121760(D_00151550);

@@ -3,16 +3,18 @@
 /* localdecomp:start func_L39_00554D98 */
 extern s32 D_L39_002C2840[];
 
-void func_L39_00554D98(s32 arg0, s32 arg1) {
-    s32 *p;
+/* Puts a moby in the first free one of the player's four slots in D_L39_002C2840; does nothing
+   when all are taken. */
+void func_L39_00554D98(s32 moby, s32 player) {
+    s32 *slot;
     s32 i;
-    p = D_L39_002C2840 + arg1 * 4;
+    slot = D_L39_002C2840 + player * 4;
     for (i = 0; i < 4; i++) {
-        if (*p == 0) {
-            *p = arg0;
+        if (*slot == 0) {
+            *slot = moby;
             return;
         }
-        p++;
+        slot++;
     }
 }
 /* localdecomp:end func_L39_00554D98 */
@@ -20,15 +22,16 @@ void func_L39_00554D98(s32 arg0, s32 arg1) {
 /* localdecomp:start func_L39_00554DD8 */
 extern s32 D_L39_002C2840[];
 
-s32 func_L39_00554DD8(s32 arg0) {
-    s32 *p;
+/* Returns 1 when all four of the player's moby slots are taken, else 0. */
+s32 func_L39_00554DD8(s32 player) {
+    s32 *slot;
     s32 i;
-    p = D_L39_002C2840 + arg0 * 4;
+    slot = D_L39_002C2840 + player * 4;
     for (i = 0; i < 4; i++) {
-        if (*p == 0) {
+        if (*slot == 0) {
             return 0;
         }
-        p++;
+        slot++;
     }
     return 1;
 }
@@ -37,16 +40,17 @@ s32 func_L39_00554DD8(s32 arg0) {
 /* localdecomp:start func_L39_00554E18 */
 extern s32 D_L39_002C2840[];
 
-s32 func_L39_00554E18(s32 arg0, s32 arg1) {
-    s32 *p;
+/* Removes a moby from the player's four slots. Returns 1 if it was there, else 0. */
+s32 func_L39_00554E18(s32 moby, s32 player) {
+    s32 *slot;
     s32 i;
-    p = D_L39_002C2840 + arg1 * 4;
+    slot = D_L39_002C2840 + player * 4;
     for (i = 0; i < 4; i++) {
-        if (*p == arg0) {
-            *p = 0;
+        if (*slot == moby) {
+            *slot = 0;
             return 1;
         }
-        p++;
+        slot++;
     }
     return 0;
 }

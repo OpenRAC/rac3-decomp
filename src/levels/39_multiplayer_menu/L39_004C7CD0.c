@@ -54,21 +54,21 @@ extern void func_L39_004DE0C8(void);
 s32 func_L39_004C7CD0(SSL_004C7CD0 *ssl) {
     s32 ok;
     s32 ret;
-    unsigned long n, nc, l;
-    u32 llen, ctype_num, i;
-    void *xn;
-    u8 *p, *d, *q;
-    void *ca_sk;
+    unsigned long message_length, names_read, length;
+    u32 list_length, ctype_num, i;
+    void *ca_name;
+    u8 *cursor, *body, *name_cursor;
+    void *ca_stack;
 
     ret = 0;
-    ca_sk = 0;
-    l = 0x19000;
+    ca_stack = 0;
+    length = 0x19000;
     if (ssl->max_cert_list) {
-        l = ssl->max_cert_list;
+        length = ssl->max_cert_list;
     }
-    n = func_L39_004EB540(ssl, 0x1150, 0x1151, -1, l, &ok);
+    message_length = func_L39_004EB540(ssl, 0x1150, 0x1151, -1, length, &ok);
     if (!ok) {
-        return (s32)n;
+        return (s32)message_length;
     }
 
     ssl->s3->cert_req = 0;
@@ -85,43 +85,43 @@ s32 func_L39_004C7CD0(SSL_004C7CD0 *ssl) {
     }
 
     if (ssl->version > 0x300) {
-        l = ssl->s3->new_cipher->algorithms;
-        if (l & 0x100) {
+        length = ssl->s3->new_cipher->algorithms;
+        if (length & 0x100) {
             func_L39_004C9F50(ssl, 2, 10);
             func_L39_004BC6C8(20, 135, 232, 0, 0);
             goto err;
         }
     }
 
-    d = p = ssl->init_buf->data;
+    body = cursor = ssl->init_buf->data;
 
-    if ((ca_sk = func_L39_004CC228((s32)func_L39_004C8068)) == 0) {
+    if ((ca_stack = func_L39_004CC228((s32)func_L39_004C8068)) == 0) {
         func_L39_004BC6C8(20, 135, 33, 0, 0);
         goto err;
     }
 
-    ctype_num = *(p++);
+    ctype_num = *(cursor++);
     if (ctype_num > 7) {
         ctype_num = 7;
     }
     for (i = 0; i < ctype_num; i++) {
-        ssl->s3->ctype[i] = p[i];
+        ssl->s3->ctype[i] = cursor[i];
     }
-    p += ctype_num;
+    cursor += ctype_num;
 
-    llen = (p[0] << 8) | p[1];
-    p += 2;
+    list_length = (cursor[0] << 8) | cursor[1];
+    cursor += 2;
 
-    if ((llen + ctype_num + 2 + 1) != n) {
+    if ((list_length + ctype_num + 2 + 1) != message_length) {
         func_L39_004C9F50(ssl, 2, 50);
         func_L39_004BC6C8(20, 135, 159, 0, 0);
         goto err;
     }
 
-    for (nc = 0; nc < llen;) {
-        l = (((u32)p[0]) << 8) | ((u32)p[1]);
-        p += 2;
-        if ((l + nc + 2) > llen) {
+    for (names_read = 0; names_read < list_length;) {
+        length = (((u32)cursor[0]) << 8) | ((u32)cursor[1]);
+        cursor += 2;
+        if ((length + names_read + 2) > list_length) {
             if (ssl->options & 0x20000000) {
                 goto cont;
             }
@@ -130,9 +130,9 @@ s32 func_L39_004C7CD0(SSL_004C7CD0 *ssl) {
             goto err;
         }
 
-        q = p;
+        name_cursor = cursor;
 
-        if ((xn = func_L39_004BBEB8(0, &q, l)) == 0) {
+        if ((ca_name = func_L39_004BBEB8(0, &name_cursor, length)) == 0) {
             if (ssl->options & 0x20000000) {
                 goto cont;
             } else {
@@ -142,18 +142,18 @@ s32 func_L39_004C7CD0(SSL_004C7CD0 *ssl) {
             }
         }
 
-        if (q != (p + l)) {
+        if (name_cursor != (cursor + length)) {
             func_L39_004C9F50(ssl, 2, 50);
             func_L39_004BC6C8(20, 135, 131, 0, 0);
             goto err;
         }
-        if (!func_L39_004CC3E0(ca_sk, xn)) {
+        if (!func_L39_004CC3E0(ca_stack, ca_name)) {
             func_L39_004BC6C8(20, 135, 33, 0, 0);
             goto err;
         }
 
-        p += l;
-        nc += l + 2;
+        cursor += length;
+        names_read += length + 2;
     }
 
     if (0) {
@@ -166,13 +166,13 @@ cont:
     if (ssl->s3->ca_names != 0) {
         func_L39_004CC510(ssl->s3->ca_names, func_L39_004BBE28);
     }
-    ssl->s3->ca_names = ca_sk;
-    ca_sk = 0;
+    ssl->s3->ca_names = ca_stack;
+    ca_stack = 0;
 
     ret = 1;
 err:
-    if (ca_sk != 0) {
-        func_L39_004CC510(ca_sk, func_L39_004BBE28);
+    if (ca_stack != 0) {
+        func_L39_004CC510(ca_stack, func_L39_004BBE28);
     }
     return ret;
 }

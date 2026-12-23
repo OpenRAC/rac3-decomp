@@ -33,6 +33,8 @@ __asm__(".extern D_001D55E8, 4");
 extern s32 D_001D55D0_0038E530[2];
 extern s32 D_001D55D8_0038E530[2];
 extern s32 D_001D55E0_0038E530[2];
+/* Makes font `index` current: its texture header, glyph table, kerning lists and uploaded
+   texture and palette handles. */
 void func_0038E530(s32 index) {
     D_001D55E8 = index;
     D_001D55C0 = D_001D55D0_0038E530[index];

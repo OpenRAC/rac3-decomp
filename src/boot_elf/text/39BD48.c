@@ -17,6 +17,8 @@ extern s32 D_001D4CEC[];
 extern void (*D_001D6300)(void);
 extern s32 D_001D4CEC[];
 extern s32 D_001D4CE8[];
+/* Save screen state 22, load failed message: runs the after-load callback once and returns to
+   state 4 when the message is dismissed. */
 void func_0039BD48(void) {
     if (D_001D6300 != 0) {
         D_001D6300();

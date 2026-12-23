@@ -17,34 +17,39 @@ typedef struct O61A728 {
 
 extern V61A728 *func_L39_005C1018(O61A728 *);
 
-s32 func_L39_0061CEA0(O61A728 *o) {
-    s32 r = 0;
-    V61A728 *v;
+/* Returns the guber behind a moby: first whatever the +0x20 entry of its class interface gives,
+   otherwise the guber of its topmost parent (+0xB8). Returns 0 when neither has one; probably
+   used to find who is responsible for a hit. */
+s32 func_L39_0061CEA0(O61A728 *moby) {
+    s32 guber = 0;
+    V61A728 *interface;
 
-    if (func_L39_005C1018(o) != 0) {
-        r = func_L39_005C1018(o)->f32(o);
-        if (r != 0) {
-            return r;
+    if (func_L39_005C1018(moby) != 0) {
+        guber = func_L39_005C1018(moby)->f32(moby);
+        if (guber != 0) {
+            return guber;
         }
     }
-    while (o->parent != 0) {
-        o = o->parent;
+    while (moby->parent != 0) {
+        moby = moby->parent;
     }
-    v = func_L39_005C1018(o);
-    if (v != 0) {
-        r = v->f4(o);
+    interface = func_L39_005C1018(moby);
+    if (interface != 0) {
+        guber = interface->f4(moby);
     }
-    return r;
+    return guber;
 }
 /* localdecomp:end func_L39_0061CEA0 */
 
 /* localdecomp:start func_L39_0061CF40 */
 extern s32 func_L39_0061CEA0(O61A728 *o);
 
+/* Returns the guber behind the moby passed in (func_L39_0061CEA0, which receives the argument
+   unchanged) when it is a player guber (type 0), else 0. */
 u8 *func_L39_0061CF40(void) {
-    u8 *p = ((u8 * (*)())func_L39_0061CEA0)();
-    if (p != 0 && (p[3] & 0xF) == 0) {
-        return p;
+    u8 *guber = ((u8 * (*)())func_L39_0061CEA0)();
+    if (guber != 0 && (guber[3] & 0xF) == 0) {
+        return guber;
     }
     return 0;
 }
@@ -53,11 +58,13 @@ u8 *func_L39_0061CF40(void) {
 /* localdecomp:start func_L39_0061CF78 */
 extern S D_001A5CD0;
 
-int func_L39_0061CF78(int key)
+/* Returns 1 when the client index `client_index` is in the list of clients present (count at
+   +0x12C, list at +0x148 of the network state), else 0. */
+int func_L39_0061CF78(int client_index)
 {
     int i;
     for (i = 0; i < D_001A5CD0.count; i++) {
-        if (D_001A5CD0.list[i] == key)
+        if (D_001A5CD0.list[i] == client_index)
             return 1;
     }
     return 0;

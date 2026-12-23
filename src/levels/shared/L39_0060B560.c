@@ -37,8 +37,10 @@ __asm__(".extern D_L39_0024BA08, 16");
 __asm__(".extern D_L39_0024BA0C, 16");
 __asm__(".extern D_L39_0024BB58, 16");
 
+/* The default render callback: draws the transition scene's parts as its flags select (sky,
+   particles, extra passes), then the glow and depth blur effects when enabled. */
 void func_L39_0060B560(void) {
-    s32 v;
+    s32 draw_depth_blur;
     D_L39_00245BB0 = 0;
     func_L39_005872D8();
     func_003861F0();
@@ -71,11 +73,11 @@ void func_L39_0060B560(void) {
     if (D_L39_00245BB0 != 0) {
         func_003D85C0(0);
         func_003D8640();
-        v = D_L39_00245BCC;
+        draw_depth_blur = D_L39_00245BCC;
     } else {
-        v = D_001DA4BC_sda;
+        draw_depth_blur = D_001DA4BC_sda;
     }
-    if (v != 0) {
+    if (draw_depth_blur != 0) {
         func_003D9260(0);
         D_L39_00245BCC = 0;
     }
@@ -89,6 +91,7 @@ extern void func_003CE2C0(void);
 extern void func_003A9440(s32, unsigned long);
 extern s32 D_001FC458[];
 
+/* Draws the sky and then sets the GS test and depth-buffer registers. */
 void func_L39_0060B6F8(void)
 {
     func_003CE250();
@@ -151,6 +154,8 @@ __asm__(".extern D_L39_002403FC, 16");
 extern s32 D_001D4CEC_sda;
 extern s32 D_001D5BCC_sda;
 
+/* Shuts the current level down without a transition screen: stops sound and banks, waits for the
+   memory card and disc, fades to black and stops the display DMA. */
 void func_L39_0060B750(void) {
     s32 i;
     s32 *p;

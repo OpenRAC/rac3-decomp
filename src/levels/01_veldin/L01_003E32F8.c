@@ -28,33 +28,36 @@ extern s32 func_00443948(s32 a);
 extern s32 func_00443978(s32 a, s32 b);
 extern void func_L01_003298C8(V4 *a, V4 *b, s32 c, s32 d, s32 e, s32 f, W4 *g, s32 h, s32 i, s32 j, f32 k, f32 l);
 
-void func_L01_003E32F8(H *a0, V4 *a1) {
-    V4 v1;
-    V4 v2;
+/* Throws one chunk of debris from the given point with a random speed, pitch, color (one of two)
+   and lifetime, its yaw within 90 degrees either side of the direction from the moby to the
+   camera. */
+void func_L01_003E32F8(H *moby, V4 *point) {
+    V4 velocity;
+    V4 position;
     W4 v3;
-    f32 a, b, c, d;
-    s32 col, flag, n, t;
+    f32 camera_yaw, speed, pitch, yaw_spread;
+    s32 color, variant, lifetime, t;
 
-    E *e;
-    e = &D_001E2A40[D_001D52F0];
-    v2 = *a1;
-    a = func_0040E9C0(e->x - a0->x, e->y - a0->y);
-    b = func_004439C0(D_001DF5F8_sda * 0.300000011921f, D_001DF5F8_sda);
-    b = b * 0.0200000014156f;
-    c = func_00443A18(0.0f, 1.39626336098f);
-    d = func_00443A18(0.0f, 1.57079637051f);
-    func_00443E10(&v1, b, func_0040F3F8(a, d), c);
-    col = 0x7F3F81A3;
-    if (func_00443948(3)) col = 0x7F519DC5;
+    E *camera;
+    camera = &D_001E2A40[D_001D52F0];
+    position = *point;
+    camera_yaw = func_0040E9C0(camera->x - moby->x, camera->y - moby->y);
+    speed = func_004439C0(D_001DF5F8_sda * 0.300000011921f, D_001DF5F8_sda);
+    speed = speed * 0.0200000014156f;
+    pitch = func_00443A18(0.0f, 1.39626336098f);
+    yaw_spread = func_00443A18(0.0f, 1.57079637051f);
+    func_00443E10(&velocity, speed, func_0040F3F8(camera_yaw, yaw_spread), pitch);
+    color = 0x7F3F81A3;
+    if (func_00443948(3)) color = 0x7F519DC5;
     v3 = D_001DF608;
     if (D_001DFB50 < 0.800000011920929f && func_00443948(4) == 0) {
-        flag = 1;
+        variant = 1;
     } else {
-        flag = 0;
+        variant = 0;
     }
-    n = (func_00443978(100, 250) * 5 + 2) / 6;
+    lifetime = (func_00443978(100, 250) * 5 + 2) / 6;
     t = (s16)func_00443978(250, 300);
-    func_L01_003298C8(&v2, &v1, n, flag, 0, col, &v3, 0, t, 400, D_001DF600_sda, D_001DF5FC_sda);
+    func_L01_003298C8(&position, &velocity, lifetime, variant, 0, color, &v3, 0, t, 400, D_001DF600_sda, D_001DF5FC_sda);
 }
 /* localdecomp:end func_L01_003E32F8 */
 
@@ -84,48 +87,51 @@ extern s32 func_00443948(s32 a);
 extern f32 func_004439C0(f32 a, f32 b);
 extern u8 *func_L01_00475C60(void *a0, V4 *v, s32 d, s32 e, s32 f, s32 g, s32 h, f32 a, f32 b, f32 c);
 
-void func_L01_003E34F0(void *a0, f32 sc, s32 n, s32 x) {
-    V4 v;
+/* Spawns n spinning sprite particles at the position, each with a random velocity, spin,
+   gravity, color pair and one of two textures; sc scales their start and end sizes. The last
+   argument is unused. */
+void func_L01_003E34F0(void *position, f32 scale, s32 count, s32 unused) {
+    V4 velocity;
     s32 i;
-    s32 a;
-    s32 b;
-    s32 c;
-    s32 d;
-    s32 m;
-    f32 t;
-    f32 u;
-    f32 w;
-    u8 *p;
-    u8 *q;
+    s32 lifetime;
+    s32 spin;
+    s32 start_color;
+    s32 other_color;
+    s32 end_color;
+    f32 start_size;
+    f32 end_size;
+    f32 gravity;
+    u8 *particle;
+    u8 *textures;
 
-    func_00443C30(&v, D_001DF620_sda * 0.5f * 0.0200000014156f, D_001DF620_sda * 0.0200000014156f);
-    for (i = 0; i < n; i++) {
-        func_00443C30(&v, D_001DF628_sda * 0.5f * 0.0200000014156f, D_001DF628_sda * 0.0200000014156f);
-        a = (D_001DF630_sda * 5 + 2) / 6;
-        b = func_00443978(-1, 1);
+    func_00443C30(&velocity, D_001DF620_sda * 0.5f * 0.0200000014156f, D_001DF620_sda * 0.0200000014156f);
+    for (i = 0; i < count; i++) {
+        func_00443C30(&velocity, D_001DF628_sda * 0.5f * 0.0200000014156f, D_001DF628_sda * 0.0200000014156f);
+        lifetime = (D_001DF630_sda * 5 + 2) / 6;
+        spin = func_00443978(-1, 1);
         if (func_00443948(2) != 0) {
-            c = D_001DF638_sda;
-            d = D_001DF63C_sda;
+            start_color = D_001DF638_sda;
+            other_color = D_001DF63C_sda;
         } else {
-            c = D_001DF63C_sda;
-            d = c;
+            start_color = D_001DF63C_sda;
+            other_color = start_color;
         }
-        m = d & 0xFFFFFF;
-        t = D_001DF62C_sda * sc;
-        u = t * 0.34999999404f;
-        t = t * 210000.0f;
-        u = u * 210000.0f;
-        w = func_004439C0(D_001DF634_sda * 0.600000023842f, D_001DF634_sda);
-        p = func_L01_00475C60(a0, &v, a, b, c, m, 0, t, u, w);
-        if (p != 0) {
-            p[9] = 0xF2;
-            p[3] = 0x44;
+        end_color = other_color & 0xFFFFFF;
+        start_size = D_001DF62C_sda * scale;
+        end_size = start_size * 0.34999999404f;
+        start_size = start_size * 210000.0f;
+        end_size = end_size * 210000.0f;
+        gravity = func_004439C0(D_001DF634_sda * 0.600000023842f, D_001DF634_sda);
+        particle = func_L01_00475C60(position, &velocity, lifetime, spin, start_color, end_color, 0, start_size, end_size, gravity);
+        if (particle != 0) {
+            particle[9] = 0xF2;
+            particle[3] = 0x44;
             if (func_00443948(6) != 0) {
-                q = D_00221098.a;
-                p[2] = q[0];
+                textures = D_00221098.a;
+                particle[2] = textures[0];
             } else {
-                q = D_00221098.b;
-                p[2] = q[3];
+                textures = D_00221098.b;
+                particle[2] = textures[3];
             }
         }
     }
@@ -147,20 +153,22 @@ extern s32 func_L01_004561B8(void *);
 extern void func_0043A778(Obj *o, s32 i, void *out);
 extern void func_L01_003E34F0(void *a0, f32 sc, s32 n, s32 x);
 
+/* Sprays sprite particles from each of the moby's points (the count is the byte at pvars+0x5F);
+   on the first frame of a state it also throws several chunks of debris from each point. */
 void func_L01_003E36E8(void *arg) {
-    Obj *o = arg;
-    S68 *s = o->s;
-    u8 buf[s->cnt * 16];
-    s32 flag;
+    Obj *moby = arg;
+    S68 *pvars = moby->s;
+    u8 points[pvars->cnt * 16];
+    s32 first_frame;
     s32 i;
     s32 j;
 
-    flag = func_L01_004561B8(o) != 0;
-    for (i = 0; i < s->cnt; i++) {
-        func_0043A778(o, i, buf + i * 16);
-        func_L01_003E34F0(buf + i * 16, D_001DF61C_sda, D_001DF624_sda, 255);
-        for (j = 0; flag && j < D_001DF640_sda; j++) {
-            func_L01_003E32F8((H *)o, (V4 *)(buf + i * 16));
+    first_frame = func_L01_004561B8(moby) != 0;
+    for (i = 0; i < pvars->cnt; i++) {
+        func_0043A778(moby, i, points + i * 16);
+        func_L01_003E34F0(points + i * 16, D_001DF61C_sda, D_001DF624_sda, 255);
+        for (j = 0; first_frame && j < D_001DF640_sda; j++) {
+            func_L01_003E32F8((H *)moby, (V4 *)(points + i * 16));
         }
     }
 }
@@ -178,32 +186,35 @@ extern void func_L01_003E36E8(void *);
 extern void func_004450F0(void *, s32, s32);
 extern void func_00439300(void *);
 
-void func_L01_003E37F0(u8 *o) {
+/* Update of a moby that sheds particles from its points. In state 0 it takes its parent's alpha
+   and bursts until the timer at pvars+0x34 ends (or at random when D_001DFB50 is above 0.95),
+   then in state 1 fades its alpha by 2 a frame and calls func_00439300 (probably removal). */
+void func_L01_003E37F0(u8 *moby) {
     V4_3E37F0 v0;
-    V4_3E37F0 v10;
-    u8 *p = *(u8 **)(o + 0x68);
-    func_00450F00(o, &v0);
-    func_003F8550(o);
-    func_0040E800(&v10, p + 0x20, o + 0xC0);
-    vec_add_ab(&v10, &v10, o + 0x10);
-    switch (o[0x20]) {
+    V4_3E37F0 offset_position;
+    u8 *pvars = *(u8 **)(moby + 0x68);
+    func_00450F00(moby, &v0);
+    func_003F8550(moby);
+    func_0040E800(&offset_position, pvars + 0x20, moby + 0xC0);
+    vec_add_ab(&offset_position, &offset_position, moby + 0x10);
+    switch (moby[0x20]) {
     case 0:
-        if (*(u8 **)(o + 0xB8) != 0) {
-            o[0x23] = (*(u8 **)(o + 0xB8))[0x23];
+        if (*(u8 **)(moby + 0xB8) != 0) {
+            moby[0x23] = (*(u8 **)(moby + 0xB8))[0x23];
         }
-        if (*(s16 *)(*(u8 **)(o + 0xB8) + 0xAA) != 0x1A54 || func_00443948(4) == 0) {
-            func_L01_003E36E8(o);
+        if (*(s16 *)(*(u8 **)(moby + 0xB8) + 0xAA) != 0x1A54 || func_00443948(4) == 0) {
+            func_L01_003E36E8(moby);
         }
-        if (func_0040DFF0(p + 0x34) != 0 || (0.95f < D_001DFB50 && func_00443948(10) == 0)) {
-            func_004450F0(o, 1, -1);
-            *(u16 *)(o + 0x34) |= 0x2800;
+        if (func_0040DFF0(pvars + 0x34) != 0 || (0.95f < D_001DFB50 && func_00443948(10) == 0)) {
+            func_004450F0(moby, 1, -1);
+            *(u16 *)(moby + 0x34) |= 0x2800;
         }
         break;
     case 1:
-        if (o[0x23] < 2) {
-            func_00439300(o);
+        if (moby[0x23] < 2) {
+            func_00439300(moby);
         } else {
-            o[0x23] = o[0x23] - 2;
+            moby[0x23] = moby[0x23] - 2;
         }
         break;
     }

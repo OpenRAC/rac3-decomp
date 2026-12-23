@@ -78,6 +78,7 @@ extern s32 func_L01_00516FD8(s32, s32);
 extern void func_L01_00517190(s32, s32);
 extern void func_L01_00516D60(s32, s32);
 
+/* Shows the description and picture of the selected row. */
 void func_L01_0049E380(void)
 {
     if (D_L01_001D94C8 >= 0) {

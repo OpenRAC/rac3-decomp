@@ -21,34 +21,36 @@ extern f32 D_L21_001DCF44;
 
 typedef s32 (*Fn1_003381D8)(u8 *);
 
-void func_L21_003381D8(void *arg0) {
-    u8 *base;
-    u8 *r;
-    vu0_v4 pos;
-    vu0_v4 rot;
-    u8 *cam;
+/* Unless the boss is already occupied, moves it to a point 9 units from the arena center on the
+   side away from the hero, facing the center. */
+void func_L21_003381D8(void *moby) {
+    u8 *boss;
+    u8 *boss_funcs;
+    vu0_v4 position;
+    vu0_v4 facing;
+    u8 *hero_data;
 
-    base = D_L21_001DED9C_003381D8 + (*(s32 *)(*(u8 **)((u8 *)arg0 + 0x68) + 0x24) << 8);
-    r = (u8 *)func_L01_0043B568(0x1BC5, 0, 0x44);
-    if (r == 0) {
+    boss = D_L21_001DED9C_003381D8 + (*(s32 *)(*(u8 **)((u8 *)moby + 0x68) + 0x24) << 8);
+    boss_funcs = (u8 *)func_L01_0043B568(0x1BC5, 0, 0x44);
+    if (boss_funcs == 0) {
         return;
     }
-    if (((Fn1_003381D8)(*(void **)(r + 0x1C)))(base) != 0) {
+    if (((Fn1_003381D8)(*(void **)(boss_funcs + 0x1C)))(boss) != 0) {
         return;
     }
-    cam = D_001A4BE0;
-    pos.x = func_0038D098(func_0038DAB8(func_0038D160(*(f32 *)(cam + 0x80) - D_L21_001DCF40,
-                                                      *(f32 *)(cam + 0x84) - D_L21_001DCF44), 3.1415927f)) * 9.0f;
-    pos.y = func_0038D0B0(func_0038DAB8(func_0038D160(*(f32 *)(cam + 0x80) - D_L21_001DCF40,
-                                                      *(f32 *)(cam + 0x84) - D_L21_001DCF44), 3.1415927f)) * 9.0f;
-    pos.z = 0.0f;
-    vec_add_ab(&pos, &D_L21_001DCF40, &pos);
-    pos.z = func_003C3D30(&pos, 0, 0, 0.5f);
-    rot = D_L21_001D66B0;
-    rot.z = func_0038D160(D_L21_001DCF40 - pos.x, D_L21_001DCF44 - pos.y);
-    ((void (*)(u8 *, s32, void *, void *))(*(void **)(r + 0xC)))(base, 3, &pos, &rot);
-    ((void (*)(u8 *, s32))(*(void **)(r + 0x18)))(base, 3);
-    ((void (*)(u8 *, s32))(*(void **)(r + 0x10)))(base, 1);
-    func_L21_00337BF0(arg0);
+    hero_data = D_001A4BE0;
+    position.x = func_0038D098(func_0038DAB8(func_0038D160(*(f32 *)(hero_data + 0x80) - D_L21_001DCF40,
+                                                      *(f32 *)(hero_data + 0x84) - D_L21_001DCF44), 3.1415927f)) * 9.0f;
+    position.y = func_0038D0B0(func_0038DAB8(func_0038D160(*(f32 *)(hero_data + 0x80) - D_L21_001DCF40,
+                                                      *(f32 *)(hero_data + 0x84) - D_L21_001DCF44), 3.1415927f)) * 9.0f;
+    position.z = 0.0f;
+    vec_add_ab(&position, &D_L21_001DCF40, &position);
+    position.z = func_003C3D30(&position, 0, 0, 0.5f);
+    facing = D_L21_001D66B0;
+    facing.z = func_0038D160(D_L21_001DCF40 - position.x, D_L21_001DCF44 - position.y);
+    ((void (*)(u8 *, s32, void *, void *))(*(void **)(boss_funcs + 0xC)))(boss, 3, &position, &facing);
+    ((void (*)(u8 *, s32))(*(void **)(boss_funcs + 0x18)))(boss, 3);
+    ((void (*)(u8 *, s32))(*(void **)(boss_funcs + 0x10)))(boss, 1);
+    func_L21_00337BF0(moby);
 }
 /* localdecomp:end func_L21_003381D8 */

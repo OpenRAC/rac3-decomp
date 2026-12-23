@@ -47,42 +47,44 @@ extern void func_0038CE20(V4_0051E9A8 *, V4_0051E9A8 *, f32);
 extern void func_0038D810(V4_0051E9A8 *, f32 *);
 extern void func_0038D5F0(V4_0051E9A8 *, f32 *, V4_0051E9A8 *);
 
-O_0051E9A8 *func_L39_0051E9A8(V4_0051E9A8 *a0, V4_0051E9A8 *a1, s32 a2, S_0051E9A8_owner *a3, V4_0051E9A8 *a4) {
-    O_0051E9A8 *o = func_003C24B0(0x108F, 0x80);
-    P_0051E9A8 *p;
-    V4_0051E9A8 quat;
+/* Spawns a class 0x108F explosion moby at a0 for owner a3, storing a1, a2 and the surface normal
+   a4 in its pvars and turning it to face along that normal. Returns it, or 0 if none is free. */
+O_0051E9A8 *func_L39_0051E9A8(V4_0051E9A8 *pos, V4_0051E9A8 *velocity, s32 damage_value, S_0051E9A8_owner *owner, V4_0051E9A8 *normal) {
+    O_0051E9A8 *moby = func_003C24B0(0x108F, 0x80);
+    P_0051E9A8 *pvars;
+    V4_0051E9A8 rotation;
     V4_0051E9A8 axis;
     V4_0051E9A8 tmp;
     f32 mat[12];
-    f32 half;
+    f32 half_angle;
 
-    if (o != 0) {
-        o->b20 = 0;
-        o->s32 = 255;
-        o->b30 = 255;
-        o->flags |= 0x100;
-        p = o->p68;
-        o->v10 = *a0;
-        p->v = *a1;
-        p->v40 = *a4;
-        p->f2C = a2;
-        p->f30 = a3;
-        o->f90 = a3->f0;
-        if (a3 != 0) {
-            o->fB8 = a3->f2524;
-            func_0038D308(&o->vC0, a3->f2524 + 0xF0);
+    if (moby != 0) {
+        moby->b20 = 0;
+        moby->s32 = 255;
+        moby->b30 = 255;
+        moby->flags |= 0x100;
+        pvars = moby->p68;
+        moby->v10 = *pos;
+        pvars->v = *velocity;
+        pvars->v40 = *normal;
+        pvars->f2C = damage_value;
+        pvars->f30 = owner;
+        moby->f90 = owner->f0;
+        if (owner != 0) {
+            moby->fB8 = owner->f2524;
+            func_0038D308(&moby->vC0, owner->f2524 + 0xF0);
         } else {
-            o->fB8 = 0;
-            func_0038D278(&o->vC0);
+            moby->fB8 = 0;
+            func_0038D278(&moby->vC0);
         }
-        func_0038CF68(&tmp, a4, -1.0f);
-        func_0038CE90(&axis, &o->vE0, &tmp);
-        half = func_0038CE68(&o->vE0, &tmp) * 0.5f;
-        func_0038CE20(&quat, &axis, func_0038D0B0(half));
-        quat.w = func_0038D098(half);
-        func_0038D810(&quat, mat);
-        func_0038D5F0(&o->vC0, mat, &o->vC0);
+        func_0038CF68(&tmp, normal, -1.0f);
+        func_0038CE90(&axis, &moby->vE0, &tmp);
+        half_angle = func_0038CE68(&moby->vE0, &tmp) * 0.5f;
+        func_0038CE20(&rotation, &axis, func_0038D0B0(half_angle));
+        rotation.w = func_0038D098(half_angle);
+        func_0038D810(&rotation, mat);
+        func_0038D5F0(&moby->vC0, mat, &moby->vC0);
     }
-    return o;
+    return moby;
 }
 /* localdecomp:end func_L39_0051E9A8 */

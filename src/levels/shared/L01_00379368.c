@@ -18,12 +18,13 @@ extern S_3738B0 *D_L01_001E10E0;
 /* localdecomp:start func_L01_00379368 */
 extern void func_L01_004450F0(u8 *, s32, s32);
 
-void func_L01_00379368(u8 *a0) {
-    u8 *p = *(u8 **)(a0 + 104);
-    if (p != 0) {
-        *(s32 *)(p + 20) = 0;
+/* Makes a Holo Shield start folding away: resets its frame counter and puts it in state 5. */
+void func_L01_00379368(u8 *shield) {
+    u8 *pvars = *(u8 **)(shield + 104);
+    if (pvars != 0) {
+        *(s32 *)(pvars + 20) = 0;
     }
-    func_L01_004450F0(a0, 5, -1);
+    func_L01_004450F0(shield, 5, -1);
 }
 /* localdecomp:end func_L01_00379368 */
 
@@ -94,135 +95,135 @@ extern void func_003D9508(void *, s32, s32, s32, f32, f32, f32);
 extern void func_L01_0037BCF8(void *, void *, s32, u32, s32, f32, f32, f32);
 
 /* holo_wall_draw_v3: the standing shield's wall from V3 */
-void func_L01_00379398(M_379398 *obj) {
-    W_379398 *w = (W_379398 *)obj->state;
+void func_L01_00379398(M_379398 *shield) {
+    W_379398 *vars = (W_379398 *)shield->state;
     f32 dist;
     f32 t;
-    f32 fadeA;
-    f32 fadeB;
-    u32 ca, cb, cc, cd;
-    f32 *q2, *q3, *q4, *q5, *q6;
+    f32 fade_a;
+    f32 fade_b;
+    u32 rgba_a, rgba_b, rgba_c, rgba_d;
+    f32 *centre_a, *centre_b, *centre_c, *centre_d, *centre_e;
 
-    w->roll44 = func_0038DAB8(w->roll44, func_003824E0(-0.5f, -1.0f) * 0.017453292f);
-    w->roll34 = func_0038DAB8(w->roll34, func_003824E0(-1.0f, -2.0f) * 0.017453292f);
-    w->roll48 = func_0038DAB8(w->roll48, func_003824E0(-1.0f, -1.5f) * 0.017453292f);
-    w->roll38 = func_0038DAB8(w->roll38, func_003824E0(-1.5f, -2.5f) * 0.017453292f);
-    w->roll4c = func_0038DAB8(w->roll4c, func_003824E0(-0.5f, -1.5f) * 0.017453292f);
-    w->roll3c = func_0038DAB8(w->roll3c, func_003824E0(-0.5f, -1.5f) * 0.017453292f);
-    dist = func_L01_0040E570(obj->pos, D_L01_001E29C0);
+    vars->roll44 = func_0038DAB8(vars->roll44, func_003824E0(-0.5f, -1.0f) * 0.017453292f);
+    vars->roll34 = func_0038DAB8(vars->roll34, func_003824E0(-1.0f, -2.0f) * 0.017453292f);
+    vars->roll48 = func_0038DAB8(vars->roll48, func_003824E0(-1.0f, -1.5f) * 0.017453292f);
+    vars->roll38 = func_0038DAB8(vars->roll38, func_003824E0(-1.5f, -2.5f) * 0.017453292f);
+    vars->roll4c = func_0038DAB8(vars->roll4c, func_003824E0(-0.5f, -1.5f) * 0.017453292f);
+    vars->roll3c = func_0038DAB8(vars->roll3c, func_003824E0(-0.5f, -1.5f) * 0.017453292f);
+    dist = func_L01_0040E570(shield->pos, D_L01_001E29C0);
     if (dist < D_L01_001DDB18) {
         t = (dist - D_L01_001DDB14) / (D_L01_001DDB18 - D_L01_001DDB14);
     } else {
         t = 1.0f;
     }
-    fadeA = t < 0.0f ? 0.0f : t;
+    fade_a = t < 0.0f ? 0.0f : t;
     if (dist < D_L01_001DDB20) {
         t = (dist - D_L01_001DDB1C) / (D_L01_001DDB20 - D_L01_001DDB1C);
     } else {
         t = 1.0f;
     }
-    fadeB = t < 0.0f ? 0.0f : t;
-    if (0.25f < fadeB && D_L01_001DDB28 != 0) {
-        ca = 0x4FFF4020;
-        if (fadeB != 1.0f) {
-            s32 al = 0x7F;
-            u8 b = (s32)(fadeB * 79.0f);
-            unsigned long a = b;
-            if ((a >> 7) == 0) {
-                al = b;
+    fade_b = t < 0.0f ? 0.0f : t;
+    if (0.25f < fade_b && D_L01_001DDB28 != 0) {
+        rgba_a = 0x4FFF4020;
+        if (fade_b != 1.0f) {
+            s32 alpha = 0x7F;
+            u8 scaled = (s32)(fade_b * 79.0f);
+            unsigned long wide = scaled;
+            if ((wide >> 7) == 0) {
+                alpha = scaled;
             }
-            ca = (al << 24) | 0xFF4020;
+            rgba_a = (alpha << 24) | 0xFF4020;
         }
-        q2 = obj->pos;
-        func_003D9508(q2, 57, ca, 1, 0.2f, 0.0f, w->roll34);
-        func_003D9508(q2, 57, ca, 1, 0.2f, 0.0f, -w->roll3c);
+        centre_a = shield->pos;
+        func_003D9508(centre_a, 57, rgba_a, 1, 0.2f, 0.0f, vars->roll34);
+        func_003D9508(centre_a, 57, rgba_a, 1, 0.2f, 0.0f, -vars->roll3c);
     }
-    if (0.25f < fadeB && D_L01_001DDB2C != 0) {
-        cb = 0x3FFF2040;
-        if (fadeB != 1.0f) {
-            s32 al = 0x7F;
-            u8 b = (s32)(fadeB * 63.0f);
-            unsigned long a = b;
-            if ((a >> 7) == 0) {
-                al = b;
+    if (0.25f < fade_b && D_L01_001DDB2C != 0) {
+        rgba_b = 0x3FFF2040;
+        if (fade_b != 1.0f) {
+            s32 alpha = 0x7F;
+            u8 scaled = (s32)(fade_b * 63.0f);
+            unsigned long wide = scaled;
+            if ((wide >> 7) == 0) {
+                alpha = scaled;
             }
-            cb = (al << 24) | 0xFF2040;
+            rgba_b = (alpha << 24) | 0xFF2040;
         }
-        q3 = obj->pos;
-        func_L01_0037BCF8(obj, q3, 11, cb, 1, 0.22500001f, 0.01f, w->roll38);
-        cb = 0x157F1010;
-        if (fadeB != 1.0f) {
-            s32 al = 0x7F;
-            u8 b = (s32)(fadeB * 21.0f);
-            unsigned long a = b;
-            if ((a >> 7) == 0) {
-                al = b;
+        centre_b = shield->pos;
+        func_L01_0037BCF8(shield, centre_b, 11, rgba_b, 1, 0.22500001f, 0.01f, vars->roll38);
+        rgba_b = 0x157F1010;
+        if (fade_b != 1.0f) {
+            s32 alpha = 0x7F;
+            u8 scaled = (s32)(fade_b * 21.0f);
+            unsigned long wide = scaled;
+            if ((wide >> 7) == 0) {
+                alpha = scaled;
             }
-            cb = (al << 24) | 0x7F1010;
+            rgba_b = (alpha << 24) | 0x7F1010;
         }
-        func_L01_0037BCF8(obj, q3, 11, cb, 1, 1.0f, 0.01f, w->roll38);
+        func_L01_0037BCF8(shield, centre_b, 11, rgba_b, 1, 1.0f, 0.01f, vars->roll38);
     }
-    if (0.0f < fadeB && D_L01_001DDB30 != 0) {
-        cc = 0x4F204080;
-        if (fadeB != 1.0f) {
-            s32 al = 0x7F;
-            u8 b = (s32)(fadeB * 79.0f);
-            unsigned long a = b;
-            if ((a >> 7) == 0) {
-                al = b;
+    if (0.0f < fade_b && D_L01_001DDB30 != 0) {
+        rgba_c = 0x4F204080;
+        if (fade_b != 1.0f) {
+            s32 alpha = 0x7F;
+            u8 scaled = (s32)(fade_b * 79.0f);
+            unsigned long wide = scaled;
+            if ((wide >> 7) == 0) {
+                alpha = scaled;
             }
-            cc = (al << 24) | 0x204080;
+            rgba_c = (alpha << 24) | 0x204080;
         }
-        q4 = obj->pos;
-        func_L01_0037BCF8(obj, q4, 27, cc, 1, 1.15f, 0.0f, w->roll34);
-        func_L01_0037BCF8(obj, q4, 27, cc, 1, 1.15f, 0.0f, w->roll38);
-        cc = 0x1FFF1010;
-        if (fadeB != 1.0f) {
-            s32 al = 0x7F;
-            u8 b = (s32)(fadeB * 31.0f);
-            unsigned long a = b;
-            if ((a >> 7) == 0) {
-                al = b;
+        centre_c = shield->pos;
+        func_L01_0037BCF8(shield, centre_c, 27, rgba_c, 1, 1.15f, 0.0f, vars->roll34);
+        func_L01_0037BCF8(shield, centre_c, 27, rgba_c, 1, 1.15f, 0.0f, vars->roll38);
+        rgba_c = 0x1FFF1010;
+        if (fade_b != 1.0f) {
+            s32 alpha = 0x7F;
+            u8 scaled = (s32)(fade_b * 31.0f);
+            unsigned long wide = scaled;
+            if ((wide >> 7) == 0) {
+                alpha = scaled;
             }
-            cc = (al << 24) | 0xFF1010;
+            rgba_c = (alpha << 24) | 0xFF1010;
         }
-        func_L01_0037BCF8(obj, q4, 8, cc, 1, 1.1f, 0.01f, w->roll38);
+        func_L01_0037BCF8(shield, centre_c, 8, rgba_c, 1, 1.1f, 0.01f, vars->roll38);
     }
     if ((D_L01_002C5600 + D_001425C0[0x67])->level >= 4 && D_L01_001DDB34 != 0) {
-        func_L01_0037BCF8(obj, obj->pos, D_L01_001DDB24, 0x5F204080, 1, 1.15f, 0.0f, w->roll38);
+        func_L01_0037BCF8(shield, shield->pos, D_L01_001DDB24, 0x5F204080, 1, 1.15f, 0.0f, vars->roll38);
     }
     if (D_L01_001DDB40 != 0) {
-        func_L01_0037BE80(obj, obj->pos, 67, 67, 0x2F404040, 1.0f, 1.0f, 1.0f, w->roll44, w->roll34, 0.0f, 0);
+        func_L01_0037BE80(shield, shield->pos, 67, 67, 0x2F404040, 1.0f, 1.0f, 1.0f, vars->roll44, vars->roll34, 0.0f, 0);
     }
-    if (0.0f < fadeA && D_L01_001DDB38 != 0) {
-        cd = 0x2F604040;
-        if (fadeA != 1.0f) {
-            s32 al = 0x7F;
-            u8 b = (s32)(fadeA * 47.0f);
-            unsigned long a = b;
-            if ((a >> 7) == 0) {
-                al = b;
+    if (0.0f < fade_a && D_L01_001DDB38 != 0) {
+        rgba_d = 0x2F604040;
+        if (fade_a != 1.0f) {
+            s32 alpha = 0x7F;
+            u8 scaled = (s32)(fade_a * 47.0f);
+            unsigned long wide = scaled;
+            if ((wide >> 7) == 0) {
+                alpha = scaled;
             }
-            cd = (al << 24) | 0x604040;
+            rgba_d = (alpha << 24) | 0x604040;
         }
-        q5 = obj->pos;
-        func_L01_0037BE80(obj, q5, 67, 67, cd, 1.0f, 1.0f, 1.0f, w->roll48, w->roll38, 0.02f, 0);
-        func_L01_0037BE80(obj, q5, 67, 67, cd, 1.0f, 1.0f, 1.0f, w->roll48, w->roll38, -0.02f, 0);
+        centre_d = shield->pos;
+        func_L01_0037BE80(shield, centre_d, 67, 67, rgba_d, 1.0f, 1.0f, 1.0f, vars->roll48, vars->roll38, 0.02f, 0);
+        func_L01_0037BE80(shield, centre_d, 67, 67, rgba_d, 1.0f, 1.0f, 1.0f, vars->roll48, vars->roll38, -0.02f, 0);
     }
-    if (0.25f < fadeB && D_L01_001DDB3C != 0) {
-        cd = 0x2F80407F;
-        if (fadeB != 1.0f) {
-            s32 al = 0x7F;
-            u8 b = (s32)(fadeB * 47.0f);
-            unsigned long a = b;
-            if ((a >> 7) == 0) {
-                al = b;
+    if (0.25f < fade_b && D_L01_001DDB3C != 0) {
+        rgba_d = 0x2F80407F;
+        if (fade_b != 1.0f) {
+            s32 alpha = 0x7F;
+            u8 scaled = (s32)(fade_b * 47.0f);
+            unsigned long wide = scaled;
+            if ((wide >> 7) == 0) {
+                alpha = scaled;
             }
-            cd = (al << 24) | 0x80407F;
+            rgba_d = (alpha << 24) | 0x80407F;
         }
-        q6 = obj->pos;
-        func_L01_0037BE80(obj, q6, 67, 67, cd, 1.0f, 1.0f, 1.0f, w->roll4c, w->roll3c, 0.04f, 0);
-        func_L01_0037BE80(obj, q6, 67, 67, cd, 1.0f, 1.0f, 1.0f, w->roll4c, w->roll3c, -0.04f, 0);
+        centre_e = shield->pos;
+        func_L01_0037BE80(shield, centre_e, 67, 67, rgba_d, 1.0f, 1.0f, 1.0f, vars->roll4c, vars->roll3c, 0.04f, 0);
+        func_L01_0037BE80(shield, centre_e, 67, 67, rgba_d, 1.0f, 1.0f, 1.0f, vars->roll4c, vars->roll3c, -0.04f, 0);
     }
 }
 /* localdecomp:end func_L01_00379398 */
@@ -454,85 +455,85 @@ static inline u32 func_L01_0037A0F8_fade(u32 color, f32 fade, f32 scale) {
 }
 
 /* holo_hit_draw_v3: the wall as a hit shakes it, from V3 */
-void func_L01_0037A0F8(M_37A0F8 *obj) {
-    W_37A0F8 *w = (W_37A0F8 *)obj->state;
+void func_L01_0037A0F8(M_37A0F8 *shield) {
+    W_37A0F8 *vars = (W_37A0F8 *)shield->state;
     f32 dist;
     f32 t;
-    f32 fadeA;
-    f32 fadeB;
-    u32 ca, cb, cc, cd, ce;
-    unsigned long a;
-    u8 b;
-    s32 al;
+    f32 fade_a;
+    f32 fade_b;
+    u32 rgba_a, rgba_b, rgba_c, rgba_d, rgba_e;
+    unsigned long wide;
+    u8 scaled;
+    s32 alpha;
     u32 rgb;
-    f32 *q;
+    f32 *centre;
 
-    w->roll44 = func_0038DAB8(w->roll44, func_003824E0(-0.5f, -1.0f) * 0.017453292f);
-    w->roll34 = func_0038DAB8(w->roll34, func_003824E0(-1.0f, -2.0f) * 0.017453292f);
-    w->roll48 = func_0038DAB8(w->roll48, func_003824E0(-1.0f, -1.5f) * 0.017453292f);
-    w->roll38 = func_0038DAB8(w->roll38, func_003824E0(-1.5f, -2.5f) * 0.017453292f);
-    w->roll4c = func_0038DAB8(w->roll4c, func_003824E0(-0.5f, -1.5f) * 0.017453292f);
-    w->roll3c = func_0038DAB8(w->roll3c, func_003824E0(-0.5f, -1.5f) * 0.017453292f);
-    dist = func_L01_0040E570(obj->pos, D_L01_001E29C0);
+    vars->roll44 = func_0038DAB8(vars->roll44, func_003824E0(-0.5f, -1.0f) * 0.017453292f);
+    vars->roll34 = func_0038DAB8(vars->roll34, func_003824E0(-1.0f, -2.0f) * 0.017453292f);
+    vars->roll48 = func_0038DAB8(vars->roll48, func_003824E0(-1.0f, -1.5f) * 0.017453292f);
+    vars->roll38 = func_0038DAB8(vars->roll38, func_003824E0(-1.5f, -2.5f) * 0.017453292f);
+    vars->roll4c = func_0038DAB8(vars->roll4c, func_003824E0(-0.5f, -1.5f) * 0.017453292f);
+    vars->roll3c = func_0038DAB8(vars->roll3c, func_003824E0(-0.5f, -1.5f) * 0.017453292f);
+    dist = func_L01_0040E570(shield->pos, D_L01_001E29C0);
     if (dist < D_L01_001DDB18) {
         t = (dist - D_L01_001DDB14) / (D_L01_001DDB18 - D_L01_001DDB14);
     } else {
         t = 1.0f;
     }
-    fadeA = t < 0.0f ? 0.0f : t;
+    fade_a = t < 0.0f ? 0.0f : t;
     if (dist < D_L01_001DDB20) {
         t = (dist - D_L01_001DDB1C) / (D_L01_001DDB20 - D_L01_001DDB1C);
     } else {
         t = 1.0f;
     }
-    fadeB = t < 0.0f ? 0.0f : t;
-    q = obj->pos;
-    if (0.25f < fadeB && D_L01_001DDB28 != 0) {
+    fade_b = t < 0.0f ? 0.0f : t;
+    centre = shield->pos;
+    if (0.25f < fade_b && D_L01_001DDB28 != 0) {
         {
-            ca = 0x4FFF4020;
-            ca = func_L01_0037A0F8_fade(ca, fadeB, 79.0f);
-            func_003D9508(q, 57, ca, 1, 0.2f, 0.0f, w->roll34);
-            func_003D9508(q, 57, ca, 1, 0.2f, 0.0f, -w->roll3c);
+            rgba_a = 0x4FFF4020;
+            rgba_a = func_L01_0037A0F8_fade(rgba_a, fade_b, 79.0f);
+            func_003D9508(centre, 57, rgba_a, 1, 0.2f, 0.0f, vars->roll34);
+            func_003D9508(centre, 57, rgba_a, 1, 0.2f, 0.0f, -vars->roll3c);
         }
     }
-    if (0.25f < fadeB && D_L01_001DDB2C != 0) {
+    if (0.25f < fade_b && D_L01_001DDB2C != 0) {
         {
-            cb = 0x3FFF2040;
-        cb = func_L01_0037A0F8_fade(cb, fadeB, 63.0f);
-            func_L01_0037BCF8(obj, q, 11, cb, 1, 0.22500001f, 0.01f, w->roll38);
-            cb = 0x157F1010;
-        cb = func_L01_0037A0F8_fade(cb, fadeB, 21.0f);
-            func_L01_0037BCF8(obj, q, 11, cb, 1, 1.0f, 0.01f, w->roll38);
+            rgba_b = 0x3FFF2040;
+        rgba_b = func_L01_0037A0F8_fade(rgba_b, fade_b, 63.0f);
+            func_L01_0037BCF8(shield, centre, 11, rgba_b, 1, 0.22500001f, 0.01f, vars->roll38);
+            rgba_b = 0x157F1010;
+        rgba_b = func_L01_0037A0F8_fade(rgba_b, fade_b, 21.0f);
+            func_L01_0037BCF8(shield, centre, 11, rgba_b, 1, 1.0f, 0.01f, vars->roll38);
         }
     }
-    if (0.0f < fadeB && D_L01_001DDB30 != 0) {
-        cc = 0x4F204080;
-        cc = func_L01_0037A0F8_fade(cc, fadeB, 79.0f);
-        func_L01_0037BCF8(obj, q, 27, cc, 1, 1.15f, 0.0f, w->roll34);
-        func_L01_0037BCF8(obj, q, 27, cc, 1, 1.15f, 0.0f, w->roll38);
+    if (0.0f < fade_b && D_L01_001DDB30 != 0) {
+        rgba_c = 0x4F204080;
+        rgba_c = func_L01_0037A0F8_fade(rgba_c, fade_b, 79.0f);
+        func_L01_0037BCF8(shield, centre, 27, rgba_c, 1, 1.15f, 0.0f, vars->roll34);
+        func_L01_0037BCF8(shield, centre, 27, rgba_c, 1, 1.15f, 0.0f, vars->roll38);
     }
     if ((D_L01_002C5600 + D_001425C0[0x67])->level >= 4 && D_L01_001DDB34 != 0) {
-        func_L01_0037BCF8(obj, q, D_L01_001DDB24, 0x5F204080, 1, 1.15f, 0.0f, w->roll38);
+        func_L01_0037BCF8(shield, centre, D_L01_001DDB24, 0x5F204080, 1, 1.15f, 0.0f, vars->roll38);
     }
-    if (w->grow < 1.1f) {
-        w->grow += 0.05f;
-        func_L01_0037BCF8(obj, q, 8, 0x25204080, 1, w->grow, 0.01f, w->roll38);
+    if (vars->grow < 1.1f) {
+        vars->grow += 0.05f;
+        func_L01_0037BCF8(shield, centre, 8, 0x25204080, 1, vars->grow, 0.01f, vars->roll38);
     }
-    func_L01_0037BCF8(obj, q, 8, 0x4F204080, 1, 1.1f, 0.01f, w->roll38);
+    func_L01_0037BCF8(shield, centre, 8, 0x4F204080, 1, 1.1f, 0.01f, vars->roll38);
     if (D_L01_001DDB40 != 0) {
-        func_L01_0037BE80(obj, q, 67, 67, 0x2F404040, 1.0f, 1.0f, 1.0f, w->roll44, w->roll34, 0.0f, 0);
+        func_L01_0037BE80(shield, centre, 67, 67, 0x2F404040, 1.0f, 1.0f, 1.0f, vars->roll44, vars->roll34, 0.0f, 0);
     }
-    if (0.0f < fadeA && D_L01_001DDB38 != 0) {
-        cd = 0x2F604040;
-        cd = func_L01_0037A0F8_fade(cd, fadeA, 47.0f);
-        func_L01_0037BE80(obj, q, 67, 67, cd, 1.0f, 1.0f, 1.0f, w->roll48, w->roll38, 0.02f, 0);
-        func_L01_0037BE80(obj, q, 67, 67, cd, 1.0f, 1.0f, 1.0f, w->roll48, w->roll38, -0.02f, 0);
+    if (0.0f < fade_a && D_L01_001DDB38 != 0) {
+        rgba_d = 0x2F604040;
+        rgba_d = func_L01_0037A0F8_fade(rgba_d, fade_a, 47.0f);
+        func_L01_0037BE80(shield, centre, 67, 67, rgba_d, 1.0f, 1.0f, 1.0f, vars->roll48, vars->roll38, 0.02f, 0);
+        func_L01_0037BE80(shield, centre, 67, 67, rgba_d, 1.0f, 1.0f, 1.0f, vars->roll48, vars->roll38, -0.02f, 0);
     }
-    if (0.25f < fadeB && D_L01_001DDB3C != 0) {
-        ce = 0x2F80407F;
-        ce = func_L01_0037A0F8_fade(ce, fadeB, 47.0f);
-        func_L01_0037BE80(obj, q, 67, 67, ce, 1.0f, 1.0f, 1.0f, w->roll4c, w->roll3c, 0.04f, 0);
-        func_L01_0037BE80(obj, q, 67, 67, ce, 1.0f, 1.0f, 1.0f, w->roll4c, w->roll3c, -0.04f, 0);
+    if (0.25f < fade_b && D_L01_001DDB3C != 0) {
+        rgba_e = 0x2F80407F;
+        rgba_e = func_L01_0037A0F8_fade(rgba_e, fade_b, 47.0f);
+        func_L01_0037BE80(shield, centre, 67, 67, rgba_e, 1.0f, 1.0f, 1.0f, vars->roll4c, vars->roll3c, 0.04f, 0);
+        func_L01_0037BE80(shield, centre, 67, 67, rgba_e, 1.0f, 1.0f, 1.0f, vars->roll4c, vars->roll3c, -0.04f, 0);
     }
 }
 /* localdecomp:end func_L01_0037A0F8 */
@@ -575,49 +576,51 @@ static inline u32 fade_0037A880(u32 color, f32 fade) {
     return color;
 }
 
-void func_L01_0037A880(M_37A880 *obj) {
-    W_37A880 *w = (W_37A880 *)obj->state;
+/* Draws the Holo Shield wall while it reacts to a hit, for the V1 and V2 glove, in its own color
+   set; some layers fade out as the camera comes close. */
+void func_L01_0037A880(M_37A880 *shield) {
+    W_37A880 *vars = (W_37A880 *)shield->state;
     f32 dist;
     f32 t;
-    f32 fadeA;
-    f32 fadeB;
-    f32 *q;
+    f32 fade_a;
+    f32 fade_b;
+    f32 *centre;
 
-    w->roll44 = func_0038DAB8(w->roll44, func_003824E0(-0.5f, -1.0f) * 0.017453292f);
-    w->roll34 = func_0038DAB8(w->roll34, func_003824E0(-1.0f, -2.0f) * 0.017453292f);
-    w->roll48 = func_0038DAB8(w->roll48, func_003824E0(-1.0f, -1.5f) * 0.017453292f);
-    w->roll38 = func_0038DAB8(w->roll38, func_003824E0(1.5f, 2.5f) * 0.017453292f);
-    w->roll4c = func_0038DAB8(w->roll4c, func_003824E0(-0.5f, -1.5f) * 0.017453292f);
-    w->roll3c = func_0038DAB8(w->roll3c, func_003824E0(0.5f, 1.5f) * 0.017453292f);
-    dist = func_L01_0040E570(obj->pos, D_L01_001E29C0);
+    vars->roll44 = func_0038DAB8(vars->roll44, func_003824E0(-0.5f, -1.0f) * 0.017453292f);
+    vars->roll34 = func_0038DAB8(vars->roll34, func_003824E0(-1.0f, -2.0f) * 0.017453292f);
+    vars->roll48 = func_0038DAB8(vars->roll48, func_003824E0(-1.0f, -1.5f) * 0.017453292f);
+    vars->roll38 = func_0038DAB8(vars->roll38, func_003824E0(1.5f, 2.5f) * 0.017453292f);
+    vars->roll4c = func_0038DAB8(vars->roll4c, func_003824E0(-0.5f, -1.5f) * 0.017453292f);
+    vars->roll3c = func_0038DAB8(vars->roll3c, func_003824E0(0.5f, 1.5f) * 0.017453292f);
+    dist = func_L01_0040E570(shield->pos, D_L01_001E29C0);
     if (dist < D_L01_001DDB18) {
         t = (dist - D_L01_001DDB14) / (D_L01_001DDB18 - D_L01_001DDB14);
     } else {
         t = 1.0f;
     }
-    fadeA = t < 0.0f ? 0.0f : t;
+    fade_a = t < 0.0f ? 0.0f : t;
     if (dist < D_L01_001DDB20) {
         t = (dist - D_L01_001DDB1C) / (D_L01_001DDB20 - D_L01_001DDB1C);
     } else {
         t = 1.0f;
     }
-    fadeB = t < 0.0f ? 0.0f : t;
-    q = obj->pos;
+    fade_b = t < 0.0f ? 0.0f : t;
+    centre = shield->pos;
     if (D_L01_001DDB44 != 0) {
-        func_L01_0037BE80(obj, q, 71, 72, 0x8F800032, 1.0f, 1.0f, 1.7f, w->roll44, w->roll34, 0.0f, 0);
+        func_L01_0037BE80(shield, centre, 71, 72, 0x8F800032, 1.0f, 1.0f, 1.7f, vars->roll44, vars->roll34, 0.0f, 0);
     }
-    if (0.0f < fadeA && D_L01_001DDB50 != 0) {
-        func_L01_0037BE80(obj, q, 71, 72, fade_0037A880(0x8F204080, fadeA), 1.0f, 1.0f, 1.7f, w->roll48, w->roll38, 0.05f, 0);
-        func_L01_0037BE80(obj, q, 71, 72, fade_0037A880(0x8F7F2020, fadeA), 1.0f, 1.0f, 1.7f, w->roll4c, w->roll3c, 0.1f, 0);
+    if (0.0f < fade_a && D_L01_001DDB50 != 0) {
+        func_L01_0037BE80(shield, centre, 71, 72, fade_0037A880(0x8F204080, fade_a), 1.0f, 1.0f, 1.7f, vars->roll48, vars->roll38, 0.05f, 0);
+        func_L01_0037BE80(shield, centre, 71, 72, fade_0037A880(0x8F7F2020, fade_a), 1.0f, 1.0f, 1.7f, vars->roll4c, vars->roll3c, 0.1f, 0);
     }
-    func_L01_0037BCF8(obj, q, 27, 0x2F2040FF, 1, 1.15f, 0.0f, w->roll34);
-    func_L01_0037BCF8(obj, q, 27, 0x2F2040FF, 1, 1.15f, 0.0f, w->roll38);
-    if (0.0f < fadeB && D_L01_001DDB4C != 0) {
-        func_L01_0037BCF8(obj, q, 76, fade_0037A880(0x7F320080, fadeB), 1, 0.5f, 0.0f, -w->roll38);
-        func_L01_0037BCF8(obj, q, 76, fade_0037A880(0x7F050530, fadeB), 1, 0.2f, 0.0f, w->roll38);
+    func_L01_0037BCF8(shield, centre, 27, 0x2F2040FF, 1, 1.15f, 0.0f, vars->roll34);
+    func_L01_0037BCF8(shield, centre, 27, 0x2F2040FF, 1, 1.15f, 0.0f, vars->roll38);
+    if (0.0f < fade_b && D_L01_001DDB4C != 0) {
+        func_L01_0037BCF8(shield, centre, 76, fade_0037A880(0x7F320080, fade_b), 1, 0.5f, 0.0f, -vars->roll38);
+        func_L01_0037BCF8(shield, centre, 76, fade_0037A880(0x7F050530, fade_b), 1, 0.2f, 0.0f, vars->roll38);
     }
-    if (0.0f < fadeB && D_L01_001DDB54 != 0) {
-        func_L01_0037BCF8(obj, q, 75, fade_0037A880(0x7F204080, fadeB), 0, 0.6f, 0.0f, w->roll34);
+    if (0.0f < fade_b && D_L01_001DDB54 != 0) {
+        func_L01_0037BCF8(shield, centre, 75, fade_0037A880(0x7F204080, fade_b), 0, 0.6f, 0.0f, vars->roll34);
     }
 }
 /* localdecomp:end func_L01_0037A880 */

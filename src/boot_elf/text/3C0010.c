@@ -255,8 +255,8 @@ extern void func_0038D3E0(void *, void *, void *);
 typedef struct { f32 x, y, z, w; } __attribute__((aligned(16))) V_3BA748;
 typedef int Q_3BA748 __attribute__((mode(TI)));
 typedef struct { s8 p0[0x20]; s8 b20; } O_3BA748;
-typedef struct { O_3BA748 *obj; s32 f4; u8 p8[5]; u8 b0D; u8 pE[2]; V_3BA748 v10; } B_3BA748;
-typedef struct { u8 p0[4]; s32 f4; u8 b8; u8 p9; s16 h0A; f32 fC; V_3BA748 v10; B_3BA748 b; } P_3BA748;
+typedef struct { O_3BA748 *moby; s32 joint; u8 p8[5]; u8 spin_speed; u8 pE[2]; V_3BA748 v10; } B_3BA748;
+typedef struct { u8 p0[4]; s32 color; u8 b8; u8 p9; s16 lifetime; f32 size; V_3BA748 v10; B_3BA748 b; } P_3BA748;
 extern s32 func_0038CEE0();
 extern void func_003CD608(s32);
 extern void func_003C3278(u8 *, s32, u8 *);
@@ -265,30 +265,33 @@ extern void func_0038D3E0(void *, void *, void *);
 #include "vu0.h"
 typedef struct { u8 on; u8 pad[3]; f32 f; } S_003C0010;
 extern S_003C0010 D_001DA33C_003C0010;
-void func_003C0010(P_3BA748 *p) {
+/* Updates a glow particle: keeps it on its moby's joint (or at its stored position), scales its
+   size and turns it each frame. Frees it when its lifetime runs out or the moby is gone, and
+   applies the distance fade to its alpha when that is on. */
+void func_003C0010(P_3BA748 *particle) {
     Q_3BA748 matrix[4];
-    B_3BA748 *b = (B_3BA748 *)((u8 *)p + 0x20);
-    if (p->h0A >= 0 && func_0038CEE0(&p->h0A)) {
-        func_003CD608((s32)p);
+    B_3BA748 *attach = (B_3BA748 *)((u8 *)particle + 0x20);
+    if (particle->lifetime >= 0 && func_0038CEE0(&particle->lifetime)) {
+        func_003CD608((s32)particle);
         return;
     }
-    if (b->obj && b->obj->b20 < 0) {
-        func_003CD608((s32)p);
+    if (attach->moby && attach->moby->b20 < 0) {
+        func_003CD608((s32)particle);
         return;
     }
-    if (b->obj) {
-        func_003C3278((u8 *)b->obj, b->f4, (u8 *)matrix);
-        func_0038D3E0(&p->v10, &b->v10, matrix);
-        vec_add_ab(&p->v10, &p->v10, &matrix[3]);
-        p->v10.w = 0.0f;
+    if (attach->moby) {
+        func_003C3278((u8 *)attach->moby, attach->joint, (u8 *)matrix);
+        func_0038D3E0(&particle->v10, &attach->v10, matrix);
+        vec_add_ab(&particle->v10, &particle->v10, &matrix[3]);
+        particle->v10.w = 0.0f;
     } else {
-        *(Q_3BA748 *)&p->v10 = *(Q_3BA748 *)&b->v10;
+        *(Q_3BA748 *)&particle->v10 = *(Q_3BA748 *)&attach->v10;
     }
     if (D_001DA33C_003C0010.on) {
-        p->f4 = (p->f4 & 0xFFFFFF) | ((s32)(D_001DA33C_003C0010.f * 128.0f) << 24);
+        particle->color = (particle->color & 0xFFFFFF) | ((s32)(D_001DA33C_003C0010.f * 128.0f) << 24);
     }
-    p->fC *= *(f32 *)((u8 *)b + 0x1C);
-    p->b8 += b->b0D;
+    particle->size *= *(f32 *)((u8 *)attach + 0x1C);
+    particle->b8 += attach->spin_speed;
 }
 /* localdecomp:end func_003C0010 */
 
@@ -310,19 +313,21 @@ extern s32 D_001D8E68;
 extern f32 D_001D8E6C;
 extern f32 D_001D8E70;
 extern u8 *func_003BFE80(u8 *, s32, s32, s32, s32, s32, s32, s32, s32, s32, f32, f32, f32);
-void func_003C0118(S_3BA368 *a) {
+/* Creates any missing engine glow particles of a moby, one at each of the six nozzle offsets at
+   D_00380060, and sets the flame strength used by the flame drawing. */
+void func_003C0118(S_3BA368 *moby) {
     s32 i;
-    u8 **p = D_001DA31C_003C0118;
-    u8 *e = D_00380060;
-    u8 *r;
+    u8 **glow = D_001DA31C_003C0118;
+    u8 *nozzle = D_00380060;
+    u8 *particle;
     for (i = 5; i >= 0; i--) {
-        if (*p == 0) {
-            r = func_003BFE80(e, (s32)a, D_001D8E68, 0, 0, -1, 0, -1, 0, 0, D_001D8E6C * 210000.0f, D_001D8E70, 1.0f);
-            *p = r;
-            if (r != 0) r[3] = 0x44;
+        if (*glow == 0) {
+            particle = func_003BFE80(nozzle, (s32)moby, D_001D8E68, 0, 0, -1, 0, -1, 0, 0, D_001D8E6C * 210000.0f, D_001D8E70, 1.0f);
+            *glow = particle;
+            if (particle != 0) particle[3] = 0x44;
         }
-        e += 0x10;
-        p++;
+        nozzle += 0x10;
+        glow++;
     }
     { S_3BA850 *q = (S_3BA850 *)D_001DA318; q->f1C = D_001D8E64 * 0.020000002f; }
 }

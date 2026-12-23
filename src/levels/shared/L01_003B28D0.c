@@ -43,22 +43,25 @@ extern void func_L01_004450F0(s32, s32, s32);
 
 /* localdecomp:start func_L01_003B28D0 */
 extern void func_L01_004450F0(s32, s32, s32);
-void func_L01_003B28D0(s32 a0) {
-    func_L01_004450F0(a0, 10, -1);
+/* Puts the moby into state 10. */
+void func_L01_003B28D0(s32 moby) {
+    func_L01_004450F0(moby, 10, -1);
 }
 /* localdecomp:end func_L01_003B28D0 */
 
 /* localdecomp:start func_L01_003B28F0 */
-s32 func_L01_003B28F0(u8 *obj) {
-    return obj[32] == 10;
+/* Returns 1 if the moby is in state 10. */
+s32 func_L01_003B28F0(u8 *moby) {
+    return moby[32] == 10;
 }
 /* localdecomp:end func_L01_003B28F0 */
 
 /* localdecomp:start func_L01_003B2900 */
 extern void func_L01_004450F0(s32, s32, s32);
-void func_L01_003B2900(u8 *obj) {
-    *(s32 *)(*(u8 **)(obj + 104) + 96) = 0;
-    ((void (*)(u8 *, s32, s32))func_L01_004450F0)(obj, 1, -1);
+/* Resets a terminal: clears its challenge start frame and enters state 1. */
+void func_L01_003B2900(u8 *moby) {
+    *(s32 *)(*(u8 **)(moby + 104) + 96) = 0;
+    ((void (*)(u8 *, s32, s32))func_L01_004450F0)(moby, 1, -1);
 }
 /* localdecomp:end func_L01_003B2900 */
 
@@ -67,15 +70,17 @@ extern u8 *D_L01_001E001C;
 extern void func_L01_003B3368(u8 *a0);
 extern u8 *func_L01_003B3430(u8 *a0);
 
-void func_L01_003B2928(u8 *moby) {
-    s32 idx = *(s32 *)(*(u8 **)(moby + 104) + 24);
-    u8 *p;
+/* Walks the terminal's chain of rounds up to the class 0x19E4 end moby and runs
+   func_L01_003B3368 on each. */
+void func_L01_003B2928(u8 *terminal) {
+    s32 first_round = *(s32 *)(*(u8 **)(terminal + 104) + 24);
+    u8 *round;
 
-    if (idx != -1) {
-        p = D_L01_001E001C + idx * 256;
-        while (p != 0 && *(s16 *)(p + 170) != 6628) {
-            func_L01_003B3368(p);
-            p = func_L01_003B3430(p);
+    if (first_round != -1) {
+        round = D_L01_001E001C + first_round * 256;
+        while (round != 0 && *(s16 *)(round + 170) != 6628) {
+            func_L01_003B3368(round);
+            round = func_L01_003B3430(round);
         }
     }
 }
@@ -86,12 +91,14 @@ extern u8 *D_L01_001E0100[];
 extern void func_L01_004F50C8(u8 *, u8 *, s32, s32);
 extern void func_L01_003EE650(s32);
 
-void func_L01_003B29A8(u8 *a0) {
-    u8 *v = *(u8 **)(a0 + 104);
-    u8 *p = D_L01_001E0100[0] + (*(s32 *)(v + 16) << 7);
-    func_L01_004F50C8(p + 48, p + 112, 0, 1);
-    if (*(s32 *)(v + 20) != -1) {
-        func_L01_003EE650(*(s32 *)(v + 20));
+/* Teleports the hero to the cuboid named in the terminal's pvars and, if a second number is set,
+   passes it to func_L01_003EE650. */
+void func_L01_003B29A8(u8 *terminal) {
+    u8 *vars = *(u8 **)(terminal + 104);
+    u8 *cuboid = D_L01_001E0100[0] + (*(s32 *)(vars + 16) << 7);
+    func_L01_004F50C8(cuboid + 48, cuboid + 112, 0, 1);
+    if (*(s32 *)(vars + 20) != -1) {
+        func_L01_003EE650(*(s32 *)(vars + 20));
     }
 }
 /* localdecomp:end func_L01_003B29A8 */
@@ -101,14 +108,16 @@ extern u8 *D_L01_001E001C_003B2A08;
 __asm__(".extern D_L01_001E001C_003B2A08, 16");
 extern s32 func_L01_003B3548(u8 *);
 
-s32 func_L01_003B2A08(u8 *a0) {
-    s32 sum = 0;
-    u8 *p = D_L01_001E001C_003B2A08 + (*(s32 *)(*(u8 **)(a0 + 104) + 24) << 8);
-    while (p != 0 && *(s16 *)(p + 170) != 6628) {
-        s32 *v = *(s32 **)(p + 104);
-        sum += func_L01_003B3548(p);
-        p = D_L01_001E001C_003B2A08 + (*v << 8);
+/* Sums func_L01_003B3548 over every round in the terminal's chain, up to the class 0x19E4 end
+   moby. */
+s32 func_L01_003B2A08(u8 *terminal) {
+    s32 total = 0;
+    u8 *round = D_L01_001E001C_003B2A08 + (*(s32 *)(*(u8 **)(terminal + 104) + 24) << 8);
+    while (round != 0 && *(s16 *)(round + 170) != 6628) {
+        s32 *round_vars = *(s32 **)(round + 104);
+        total += func_L01_003B3548(round);
+        round = D_L01_001E001C_003B2A08 + (*round_vars << 8);
     }
-    return sum;
+    return total;
 }
 /* localdecomp:end func_L01_003B2A08 */

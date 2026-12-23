@@ -62,42 +62,47 @@ extern s32 func_L01_0047DAB0_00493BC8(void);
 extern void func_L01_0047DAC8_00493BC8(void);
 extern s32 func_L01_0047EBE0_00493BC8(void);
 
-void func_L01_00493BC8(s32 a0) {
-    s32 idx;
-    s32 v;
-    s32 t;
+/* Per-frame update of the skill points screen. Runs the list of 30 skill points and, for the
+   selected one, shows the earned total, probably its planet name, its description and picture (a
+   placeholder if not yet earned), and refreshes each row's label and state; triangle leaves the
+   screen. */
+void func_L01_00493BC8(s32 screen) {
+    s32 selected;
+    s32 place;
+    s32 place_text;
     u32 i;
 
     func_003BA4F8(func_003B9BD0(0), D_001D52FC_00493BC8[0]->w1C4);
     if (D_001D52FC_00493BC8[0]->w1C4 & 0x10) {
         func_L01_00517748_00493BC8(func_L01_00492870_00493BC8());
-        func_L01_00516090_00493BC8(a0);
+        func_L01_00516090_00493BC8(screen);
         func_003A5348(4, 0, 0);
     }
     func_0011B2E8(D_L01_001E0AC0_00493BC8, func_00381FF0(0x253), func_L01_00494088_00493BC8(), 0x1E);
-    idx = func_003B9C58(func_003B9BD0(0));
-    v = D_L01_002EB638_00493BC8[idx].w0;
-    if (v < 30) {
-        s32 r;
-        s32 k = v;
-        if (v == 1 || v == 2 || v == 4 || v == 8 || v == 27 || v == 28 || v == 9 || v == 29 ||
-            v == 5 || v == 13 || v == 23 || v == 10 || v == 18 || v == 14) {
-            r = k > 0 ? D_L01_002E9DC0_00493BC8[k % 60].w4 : D_L01_002E9DC0_00493BC8[1].w4;
+    selected = func_003B9C58(func_003B9BD0(0));
+    place = D_L01_002EB638_00493BC8[selected].w0;
+    /* Some places take the second text of the table instead of the first. */
+    if (place < 30) {
+        s32 picked_text;
+        s32 place_index = place;
+        if (place == 1 || place == 2 || place == 4 || place == 8 || place == 27 || place == 28 || place == 9 || place == 29 ||
+            place == 5 || place == 13 || place == 23 || place == 10 || place == 18 || place == 14) {
+            picked_text = place_index > 0 ? D_L01_002E9DC0_00493BC8[place_index % 60].w4 : D_L01_002E9DC0_00493BC8[1].w4;
         } else {
-            r = v > 0 ? D_L01_002E9DC0_00493BC8[v % 60].w0 : D_L01_002E9DC0_00493BC8[1].w0;
+            picked_text = place > 0 ? D_L01_002E9DC0_00493BC8[place % 60].w0 : D_L01_002E9DC0_00493BC8[1].w0;
         }
-        t = r;
+        place_text = picked_text;
     } else {
-        t = v > 0 ? D_L01_002E9DC0_00493BC8[v % 60].w4 : D_L01_002E9DC0_00493BC8[1].w4;
+        place_text = place > 0 ? D_L01_002E9DC0_00493BC8[place % 60].w4 : D_L01_002E9DC0_00493BC8[1].w4;
     }
     func_L01_00516D60_00493BC8(0x530005, 0);
-    if (t >= 0) {
+    if (place_text >= 0) {
         func_L01_00516D60_00493BC8(0x530005, 1);
-        func_L01_00516FD8_00493BC8(0x530005, func_00381FF0(t));
+        func_L01_00516FD8_00493BC8(0x530005, func_00381FF0(place_text));
     }
-    if (func_L01_00494070_00493BC8(D_L01_002EB638_00493BC8[idx].wC)) {
-        func_L01_00516FD8_00493BC8(0x530007, func_00381FF0(D_L01_002EB638_00493BC8[idx].w8));
-        func_L01_00517190_00493BC8(0x530003, D_L01_002EB638_00493BC8[idx].w10);
+    if (func_L01_00494070_00493BC8(D_L01_002EB638_00493BC8[selected].wC)) {
+        func_L01_00516FD8_00493BC8(0x530007, func_00381FF0(D_L01_002EB638_00493BC8[selected].w8));
+        func_L01_00517190_00493BC8(0x530003, D_L01_002EB638_00493BC8[selected].w10);
     } else {
         func_L01_00516FD8_00493BC8(0x530007, func_00381FF0(0x16CE));
         func_L01_00517190_00493BC8(0x530003, 0x1F);
@@ -113,7 +118,7 @@ void func_L01_00493BC8(s32 a0) {
     }
     if (func_L01_0047DAB0_00493BC8()) {
         func_L01_0047DAC8_00493BC8();
-        func_L01_00516090_00493BC8(a0);
+        func_L01_00516090_00493BC8(screen);
         if (D_L01_001D672C_00493BC8[0] == 0) {
             func_L01_00517748_00493BC8(func_L01_0047EBE0_00493BC8());
         }
@@ -131,14 +136,16 @@ extern void func_003A2750(s32);
 extern void func_003BB468(s32);
 extern s32 D_L01_001D8E90;
 
+/* Stop callback of the skill points screen: releases GUI slots 16, 17 and 20, the list widget
+   and the image loader, waits for the disc and returns the pooled image buffer. */
 void func_L01_00493F70(void) {
-    O_490778 *o;
+    O_490778 *loader;
     func_L01_00517918(16);
     func_L01_00517918(17);
     func_L01_00517918(20);
     func_003B9E90(func_003B9BD0(0));
-    o = ((O_490778 * (*)(s32))func_003B42F8)(0);
-    o->vt->fn(o);
+    loader = ((O_490778 * (*)(s32))func_003B42F8)(0);
+    loader->vt->fn(loader);
     func_003A2750(1);
     func_003BB468(D_L01_001D8E90);
 }
@@ -147,6 +154,7 @@ void func_L01_00493F70(void) {
 /* localdecomp:start func_L01_00493FD8 */
 extern void func_L01_0047E4B8_00493FD8();
 
+/* Pre-draw callback of the skill points screen; the routine it calls is empty. */
 void func_L01_00493FD8(void) {
     func_L01_0047E4B8_00493FD8();
 }
@@ -155,6 +163,8 @@ void func_L01_00493FD8(void) {
 /* localdecomp:start func_L01_00493FF8 */
 extern void func_L01_0047E520_00493FF8();
 
+/* Post-draw callback of the skill points screen: runs the pause menu's shared post-draw
+   (func_L01_0047E520). */
 void func_L01_00493FF8(void) {
     func_L01_0047E520_00493FF8();
 }
@@ -171,6 +181,7 @@ extern void func_L01_00493F70();
 extern void func_L01_00493BC8();
 extern void func_L01_00493FD8_00494018(void);
 extern void func_L01_00493FF8_00494018();
+/* Returns the skill points screen record, setting it up with its five callbacks on first use. */
 s32 func_L01_00494018(void) {
     if (D_L01_001E0AB8 == 0) {
         func_003E6FA0(D_L01_001E0AA0, (s32)func_L01_00493680, (s32)func_L01_00493F70, (s32)func_L01_00493BC8, (s32)func_L01_00493FD8_00494018, (s32)func_L01_00493FF8_00494018);
@@ -183,7 +194,8 @@ s32 func_L01_00494018(void) {
 /* localdecomp:start func_L01_00494070 */
 extern u8 D_001D54B0[];
 
-s32 func_L01_00494070(s32 i) {
-    return D_001D54B0[i] != 0;
+/* Returns 1 if skill point i has been earned, else 0. */
+s32 func_L01_00494070(s32 index) {
+    return D_001D54B0[index] != 0;
 }
 /* localdecomp:end func_L01_00494070 */

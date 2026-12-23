@@ -32,19 +32,22 @@ extern s32 func_003E8B98(s32, s32, s32, s32, s32, s32, s32);
 extern s32 func_003E8A08(s32, s32, s32);
 extern void func_L39_005E5CD8(void);
 
-static __inline__ f32 rowY_005E4648(s32 row) {
-    return D_001D8388_sda + D_001D8390_sda * row;
+/* Returns the vertical position of an option screen row. */
+static __inline__ f32 rowY_005E4648(s32 row_index) {
+    return D_001D8388_sda + D_001D8390_sda * row_index;
 }
 
+/* Start callback of the multiplayer options screen: creates the panel, the option list and two
+   slider rows with their bars and knobs. */
 void func_L39_005E4648(void) {
-    f32 a = 1.0f;
+    f32 scale = 1.0f;
     f32 b = 0.0f;
     D_001D837C_sda = -1;
     func_L01_004637C0_005E4648();
     func_L01_004903F0(D_L39_0049A258);
-    func_L01_00499B20(0xCBD, &a, &b);
+    func_L01_00499B20(0xCBD, &scale, &b);
     func_L39_005E7598(0x10, b, 0xD000B, 0xD0000, 0xD0001, 0xD0002, 0xD0003, 0xD0004, 0xD0005, 0xD0008, func_00381FF0(0xCBD), 0xD0006, 0xFF, 0xD0007, 0xCD5);
-    func_L01_00517538(0xD0005, a, a);
+    func_L01_00517538(0xD0005, scale, scale);
     func_003E8348(0x11, 0x1E0000);
     func_L39_005E5118();
     func_L01_00518D40(0x1E0006);
@@ -114,22 +117,25 @@ extern void func_L01_00353C80(void *);
 extern s32 func_00381CC0(void);
 extern void func_L01_00517748(s32);
 
-void func_L39_005E4A40(void *a0) {
-    s32 sel = 0;
-    s32 q = 0;
-    s32 r;
+/* Update callback of the multiplayer options screen: handles the video mode change with its
+   timed confirmation and the screen position adjustment, otherwise runs the option list and
+   sliders. */
+void func_L39_005E4A40(void *screen) {
+    s32 list_index = 0;
+    s32 buttons = 0;
+    s32 context;
     s32 u1;
     s32 u2;
-    s32 x;
-    s32 y;
+    s32 dir_x;
+    s32 dir_y;
     s32 m;
-    r = func_L01_00517688();
+    context = func_L01_00517688();
     *(s32 *)(*(s32 *)(func_L39_0061BF38(func_L01_00517688()) + 0x2534) + 0x1CC) = 2;
-    switch (r) {
-    case 0: sel = 0; break;
-    case 1: sel = 1; break;
-    case 2: sel = 2; break;
-    case 3: sel = 3; break;
+    switch (context) {
+    case 0: list_index = 0; break;
+    case 1: list_index = 1; break;
+    case 2: list_index = 2; break;
+    case 3: list_index = 3; break;
     default: break;
     }
     switch (D_001D83A4_sda) {
@@ -187,24 +193,24 @@ void func_L39_005E4A40(void *a0) {
         if (func_003B97B0() == 0) {
             D_001D83A4_sda = 0;
         } else {
-            if (D_001D5A54_sda->f1C4 & 0x8000) x = -1; else { m = D_001D5A54_sda->f1C4 & 0x2000; x = m != 0; }
-            if (D_001D5A54_sda->f1C4 & 0x1000) y = -1; else { m = D_001D5A54_sda->f1C4 & 0x4000; y = m != 0; }
-            func_00391408(x, y, 1);
+            if (D_001D5A54_sda->f1C4 & 0x8000) dir_x = -1; else { m = D_001D5A54_sda->f1C4 & 0x2000; dir_x = m != 0; }
+            if (D_001D5A54_sda->f1C4 & 0x1000) dir_y = -1; else { m = D_001D5A54_sda->f1C4 & 0x4000; dir_y = m != 0; }
+            func_00391408(dir_x, dir_y, 1);
         }
         break;
     case 0:
-        func_L39_005D6A78(r, 10);
-        q = func_L39_005E6118();
-        func_L39_005E8598(func_003B9BD0(sel), q);
-        D_001D8378_sda = func_003B9C58(func_003B9BD0(sel));
-        func_L39_005E5678(a0, q);
+        func_L39_005D6A78(context, 10);
+        buttons = func_L39_005E6118();
+        func_L39_005E8598(func_003B9BD0(list_index), buttons);
+        D_001D8378_sda = func_003B9C58(func_003B9BD0(list_index));
+        func_L39_005E5678(screen, buttons);
         func_L39_005E5768();
         func_L39_005E5CD8();
         break;
     }
     if (func_L01_00432F50() != 0) {
         func_L01_0041A508();
-        func_L01_00353C80(a0);
+        func_L01_00353C80(screen);
         if (D_002429AC == 0) {
             func_L01_00517748(func_00381CC0());
         }

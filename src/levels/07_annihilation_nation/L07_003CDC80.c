@@ -20,40 +20,42 @@ extern s32 func_L07_003CD9F8(void *, s32);
 extern void func_L07_003CE940(void *);
 extern s32 func_L07_003CDB30(void *);
 
-void func_L07_003CDC80(u8 *a0) {
-    u8 *q = a0 + 0xF8;
-    u8 *p = *(u8 **)(a0 + 0x68);
-    f32 ang;
-    f32 t;
-    s32 r;
+/* Keeps facing the target during an attack and, when the animation ends, chains another attack,
+   leaps away or returns to choosing. */
+void func_L07_003CDC80(u8 *moby) {
+    u8 *yaw = moby + 0xF8;
+    u8 *vars = *(u8 **)(moby + 0x68);
+    f32 heading;
+    f32 roll;
+    s32 attack;
 
-    ang = func_0038D160(*(f32 *)(p + 0x130) - *(f32 *)(a0 + 0x10),
-                        *(f32 *)(p + 0x134) - *(f32 *)(a0 + 0x14));
-    func_L01_00448890(q, p + 0x204, 0, ang,
-                      *(f32 *)(p + 0x164), *(f32 *)(p + 0x168),
-                      *(f32 *)(p + 0x16C));
-    if (a0[0x60] & 2) {
-        p[0x407] = 0;
-        if (a0[0x20] == 0x10) {
-            func_L07_003CD938(a0);
+    heading = func_0038D160(*(f32 *)(vars + 0x130) - *(f32 *)(moby + 0x10),
+                        *(f32 *)(vars + 0x134) - *(f32 *)(moby + 0x14));
+    func_L01_00448890(yaw, vars + 0x204, 0, heading,
+                      *(f32 *)(vars + 0x164), *(f32 *)(vars + 0x168),
+                      *(f32 *)(vars + 0x16C));
+    if (moby[0x60] & 2) {
+        vars[0x407] = 0;
+        if (moby[0x20] == 0x10) {
+            func_L07_003CD938(moby);
             return;
         }
-        r = -1;
-        p[0x405] = p[0x405] + 1;
-        if (p[0x406] == 0) {
-            t = func_003824E0(0.0f, 1.0f);
-            if (t < 0.7f) {
-                r = func_L07_003CD9F8(a0, 1);
+        attack = -1;
+        vars[0x405] = vars[0x405] + 1;
+        if (vars[0x406] == 0) {
+            roll = func_003824E0(0.0f, 1.0f);
+            if (roll < 0.7f) {
+                attack = func_L07_003CD9F8(moby, 1);
             }
         }
-        if (r == -1) {
-            func_L07_003CE940(a0);
-            if (func_L07_003CDB30(a0) == 0) {
-                func_L07_003CD2E8(a0, 6);
+        if (attack == -1) {
+            func_L07_003CE940(moby);
+            if (func_L07_003CDB30(moby) == 0) {
+                func_L07_003CD2E8(moby, 6);
             }
         } else {
-            p[0x404] = r;
-            func_L07_003CD2E8(a0, r + 0xC);
+            vars[0x404] = attack;
+            func_L07_003CD2E8(moby, attack + 0xC);
         }
     }
 }

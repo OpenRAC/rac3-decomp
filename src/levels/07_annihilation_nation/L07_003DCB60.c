@@ -21,6 +21,9 @@ extern void func_0038CE90(void *, void *, void *);
 extern void func_0038D028(void *, void *, void *);
 extern void func_003D2DA0(void *, s32, s32);
 
+/* Draws a camera-facing ribbon through pointCount points as two layered strips, one in each
+   color, fading out at the last segment. blend is the fixed alpha of the first strip; the
+   second, width_ratio times as wide, uses a third of it. */
 void func_L07_003DCB60(RibbonVector_3DCB60 *points, s32 pointCount, s32 blend, s32 primaryColor, s32 secondaryColor,
                        s32 unused, f32 width, f32 widthRatio)
 {
@@ -148,21 +151,25 @@ extern f32 D_L07_001DE950;
 extern f32 D_L07_001DE954;
 extern void func_003D93B0(void *, s32, s32, s32);
 
+/* Returns the vector a minus b. */
 static __inline__ V_3DCFF8 vsub_3DCFF8(V_3DCFF8 *a, V_3DCFF8 *b) {
-    V_3DCFF8 r;
-    vec_sub_ba(&r, a, b);
-    return r;
+    V_3DCFF8 result;
+    vec_sub_ba(&result, a, b);
+    return result;
 }
 
+/* Returns the sum of vectors a and b. */
 static __inline__ V_3DCFF8 vadd_3DCFF8(V_3DCFF8 *a, V_3DCFF8 *b) {
-    V_3DCFF8 r;
-    vec_add_ba(&r, a, b);
-    return r;
+    V_3DCFF8 result;
+    vec_add_ba(&result, a, b);
+    return result;
 }
 
-void func_L07_003DCFF8(void *obj, void *pa, void *pb) {
-    V_3DCFF8 a = *(V_3DCFF8 *)pa;
-    V_3DCFF8 b = *(V_3DCFF8 *)pb;
+/* Draws one glowing segment from pa to pb as two camera-facing quads, one over the other at half
+   the width, with the texture scrolled by the rope's pvars. */
+void func_L07_003DCFF8(void *rope, void *start, void *end) {
+    V_3DCFF8 a = *(V_3DCFF8 *)start;
+    V_3DCFF8 b = *(V_3DCFF8 *)end;
     Q_3DCFF8 q;
     char buf[32];
     V_3DCFF8 e;
@@ -170,7 +177,7 @@ void func_L07_003DCFF8(void *obj, void *pa, void *pb) {
     V_3DCFF8 d;
     V_3DCFF8 *ap = &a;
     V_3DCFF8 *bp = &b;
-    u8 *s = *(u8 **)((u8 *)obj + 0x68);
+    u8 *pvars = *(u8 **)((u8 *)rope + 0x68);
     s32 c;
     s32 i;
 
@@ -189,7 +196,7 @@ void func_L07_003DCFF8(void *obj, void *pa, void *pb) {
     q.uv[3].u = 1.0f;
     q.uv[3].v = 1.0f;
     for (i = 0; i < 4; i++) {
-        q.uv[i].u -= *(f32 *)(s + 0x120);
+        q.uv[i].u -= *(f32 *)(pvars + 0x120);
         if (q.uv[i].u <= 7.0f) {
             q.uv[i].u += 7.0f;
         }
@@ -231,7 +238,7 @@ void func_L07_003DCFF8(void *obj, void *pa, void *pb) {
     q.uv[3].u = 1.0f;
     q.uv[3].v = 1.0f;
     for (i = 0; i < 4; i++) {
-        q.uv[i].u -= *(f32 *)(s + 0x120);
+        q.uv[i].u -= *(f32 *)(pvars + 0x120);
         if (q.uv[i].u <= 7.0f) {
             q.uv[i].u += 7.0f;
         }
@@ -291,56 +298,58 @@ extern void func_L01_004450F0(void *, s32, s32);
 extern f32 func_003C3BE8(f32, f32, f32);
 extern void func_003C7C38(void *);
 
-void func_L07_003DD3C8(void *arg)
+/* Update for a spinning version of the flip-over floor trap. It flips between hidden and live as
+   the pvars byte at 8 requests, and while live turns its joint and damages a hero on it. */
+void func_L07_003DD3C8(void *moby_ptr)
 {
-    O_3DD3C8 *m = arg;
-    V_3DD3C8 *v;
-    f32 r;
+    O_3DD3C8 *moby = moby_ptr;
+    V_3DD3C8 *pvars;
+    f32 angle;
 
-    func_L07_003DD5D8(m);
-    v = m->vars;
-    switch (m->state) {
+    func_L07_003DD5D8(moby);
+    pvars = moby->vars;
+    switch (moby->state) {
     case 0:
         break;
     case 1:
-        if (v->state == 2) func_L01_004450F0(m, 4, -1);
+        if (pvars->state == 2) func_L01_004450F0(moby, 4, -1);
         break;
     case 2:
-        if (func_L01_004561B8(m)) func_003A52A0(1, 4, m);
-        func_0038D688(v->f20, v->f20, v->f50);
-        func_L07_003DD750(m);
-        if (v->state == 1) {
-            func_L01_004AA760(1, m);
-            func_L01_004450F0(m, 5, -1);
+        if (func_L01_004561B8(moby)) func_003A52A0(1, 4, moby);
+        func_0038D688(pvars->f20, pvars->f20, pvars->f50);
+        func_L07_003DD750(moby);
+        if (pvars->state == 1) {
+            func_L01_004AA760(1, moby);
+            func_L01_004450F0(moby, 5, -1);
         }
         break;
     case 3:
         break;
     case 4:
-        if (func_L01_004561B8(m)) func_003A52A0(0, 4, m);
-        v->progress += 0.012f;
-        if (v->progress >= 1.0f) {
-            v->progress = 1.0f;
-            func_L01_004AA760(0, m);
-            func_L01_004450F0(m, 2, -1);
+        if (func_L01_004561B8(moby)) func_003A52A0(0, 4, moby);
+        pvars->progress += 0.012f;
+        if (pvars->progress >= 1.0f) {
+            pvars->progress = 1.0f;
+            func_L01_004AA760(0, moby);
+            func_L01_004450F0(moby, 2, -1);
         }
-        r = func_003C3BE8(3.1415927f, 0.0f, v->progress);
-        m->rot = r;
-        v->child->rot = r;
-        func_003C7C38(v->child);
+        angle = func_003C3BE8(3.1415927f, 0.0f, pvars->progress);
+        moby->rot = angle;
+        pvars->child->rot = angle;
+        func_003C7C38(pvars->child);
         break;
     case 5:
-        if (func_L01_004561B8(m)) func_003A52A0(0, 4, m);
-        v->progress -= 0.012f;
-        if (v->progress <= 0.0f) {
-            v->progress = 0.0f;
-            func_L01_004AA760(0, m);
-            func_L01_004450F0(m, 1, -1);
+        if (func_L01_004561B8(moby)) func_003A52A0(0, 4, moby);
+        pvars->progress -= 0.012f;
+        if (pvars->progress <= 0.0f) {
+            pvars->progress = 0.0f;
+            func_L01_004AA760(0, moby);
+            func_L01_004450F0(moby, 1, -1);
         }
-        r = func_003C3BE8(3.1415927f, 0.0f, v->progress);
-        m->rot = r;
-        v->child->rot = r;
-        func_003C7C38(v->child);
+        angle = func_003C3BE8(3.1415927f, 0.0f, pvars->progress);
+        moby->rot = angle;
+        pvars->child->rot = angle;
+        func_003C7C38(pvars->child);
         break;
     }
 }
@@ -387,30 +396,32 @@ extern void func_0038CB78(void *, s32, s32);
 extern void func_L01_0043A430(void *, s32, void *);
 extern void func_L07_003DD6D8();
 
-void func_L07_003DD5D8(Obj_3DD5D8 *m)
+/* On the first frame spawns the trap's second half (class 0x1D2D), sets up the spinning joint
+   and resets the trap. */
+void func_L07_003DD5D8(Obj_3DD5D8 *moby)
 {
-    Vars_3DD5D8 *v;
-    Obj_3DD5D8 *o;
+    Vars_3DD5D8 *pvars;
+    Obj_3DD5D8 *child;
 
-    if (m->state != 0) return;
-    v = m->vars;
-    o = func_003C24B0(0x1D2D, 0x80);
-    if (o) {
-        o->b31 = 1;
-        o->h32 = m->h32;
-        o->b30 = m->b30;
-        o->flags38 = m->flags38;
-        o->scale = o->cls->scale * 1.1f;
-        o->pos = m->pos;
-        o->rot = m->rot;
-        func_003C7C38(o);
+    if (moby->state != 0) return;
+    pvars = moby->vars;
+    child = func_003C24B0(0x1D2D, 0x80);
+    if (child) {
+        child->b31 = 1;
+        child->h32 = moby->h32;
+        child->b30 = moby->b30;
+        child->flags38 = moby->flags38;
+        child->scale = child->cls->scale * 1.1f;
+        child->pos = moby->pos;
+        child->rot = moby->rot;
+        func_003C7C38(child);
     }
-    v->child = o;
-    func_0038D750(v->f50, 2, -0.1466076672f);
-    func_0038CB78(v->f10, 0, 0x40);
-    func_L01_0043A430(m, 0, v->f10);
-    v->cb = func_L07_003DD6D8;
-    func_L07_003DD6D8(m);
+    pvars->child = child;
+    func_0038D750(pvars->f50, 2, -0.1466076672f);
+    func_0038CB78(pvars->f10, 0, 0x40);
+    func_L01_0043A430(moby, 0, pvars->f10);
+    pvars->cb = func_L07_003DD6D8;
+    func_L07_003DD6D8(moby);
 }
 /* localdecomp:end func_L07_003DD5D8 */
 
@@ -439,18 +450,19 @@ extern f32 func_003C3BE8(f32, f32, f32);
 extern void func_003C7C38(void *);
 extern void func_L01_004450F0(void *, s32, s32);
 
-void func_L07_003DD6D8(S_3DD6D8 *arg0)
+/* Resets the trap: flip progress 0 (angle pi on both halves), requested stage 1 and state 1. */
+void func_L07_003DD6D8(S_3DD6D8 *moby)
 {
-    S_3DD6D8_OBJ *o = arg0->obj;
-    f32 v;
+    S_3DD6D8_OBJ *pvars = moby->obj;
+    f32 angle;
 
-    o->x64 = 0;
-    v = func_003C3BE8(3.1415927f, o->x64, o->x64);
-    arg0->xF0 = v;
-    ((S_3DD6D8_XF0 *)o->x60)->xF0 = v;
-    func_003C7C38(o->x60);
-    o->x8 = 1;
-    func_L01_004450F0(arg0, 1, -1);
+    pvars->x64 = 0;
+    angle = func_003C3BE8(3.1415927f, pvars->x64, pvars->x64);
+    moby->xF0 = angle;
+    ((S_3DD6D8_XF0 *)pvars->x60)->xF0 = angle;
+    func_003C7C38(pvars->x60);
+    pvars->x8 = 1;
+    func_L01_004450F0(moby, 1, -1);
 }
 /* localdecomp:end func_L07_003DD6D8 */
 
@@ -483,22 +495,24 @@ extern f32 func_L01_0040E570(void *a, void *b);
 extern s32 func_L01_0041A4F0(void);
 extern void func_L01_00446A70(void *a, void *b, s32 c, void *d, void *e, f32 f);
 
-void func_L07_003DD750(S_3DD750 *arg0)
+/* Damages the hero when within 2 units of the trap horizontally and less than 0.5 from its
+   height; in challenge mode the amount depends on the level. */
+void func_L07_003DD750(S_3DD750 *moby)
 {
-    S_3DD750_HERO *h = &D_001A4BE0;
+    S_3DD750_HERO *hero = &D_001A4BE0;
 
-    if (fabsf(arg0->v10.z - h->pos.z) < 0.5f) {
-        if (func_L01_0040E570(&arg0->v10, &h->pos) <= 4.0f) {
-            f32 v;
+    if (fabsf(moby->v10.z - hero->pos.z) < 0.5f) {
+        if (func_L01_0040E570(&moby->v10, &hero->pos) <= 4.0f) {
+            f32 damage;
             if (func_L01_0041A4F0()) {
-                s32 id = D_001D545C;
-                if (id == 7 && D_0014275B[0] != 0) v = D_001DA978;
-                else v = D_002F3630[id];
+                s32 level = D_001D545C;
+                if (level == 7 && D_0014275B[0] != 0) damage = D_001DA978;
+                else damage = D_002F3630[level];
             } else {
-                v = 1.0f;
+                damage = 1.0f;
             }
-            func_L01_00446A70(h->moby, arg0, 1, D_L07_001D66B0,
-                          D_L07_001D66B0, v);
+            func_L01_00446A70(hero->moby, moby, 1, D_L07_001D66B0,
+                          D_L07_001D66B0, damage);
         }
     }
 }
@@ -515,7 +529,9 @@ __asm__(".extern D_L07_001DE970, 4");
 __asm__(".extern D_001DE968_sda, 4");
 __asm__(".extern D_L07_001DE96C, 4");
 __asm__(".extern D_L07_001DF41C, 16");
-void func_L07_003DD838(u8 *obj) {
+/* Update for a selector wheel, probably part of a puzzle or game. Once triggered it spins to the
+   angle set for it, sets a flag on one of two linked mobys and then pulses its color. */
+void func_L07_003DD838(u8 *moby) {
     extern void func_L01_004450F0(void *, s32, s32);
     extern s32 func_L01_004561B8(void *);
     extern void func_L01_004AAC98(s32, s32, void *, s32);
@@ -523,44 +539,44 @@ void func_L07_003DD838(u8 *obj) {
     extern f32 func_003C3BE8(f32, f32, f32);
     extern f32 func_0038DB48(f32);
     extern void *func_0038DBD8(void *, s32, f32);
-    u8 *v = *(u8 **)(obj + 0x68);
-    if (obj[0x20] == 0) {
-        *(void **)(obj + 0x78) = D_001DE968_sda;
-        *(u16 *)(obj + 0x34) |= 0x10;
-        func_L01_004450F0(obj, 1, -1);
+    u8 *pvars = *(u8 **)(moby + 0x68);
+    if (moby[0x20] == 0) {
+        *(void **)(moby + 0x78) = D_001DE968_sda;
+        *(u16 *)(moby + 0x34) |= 0x10;
+        func_L01_004450F0(moby, 1, -1);
     }
-    switch (obj[0x20]) {
+    switch (moby[0x20]) {
     case 2:
-        if (obj[0xBE] & 4) func_L01_004450F0(obj, 3, -1);
+        if (moby[0xBE] & 4) func_L01_004450F0(moby, 3, -1);
         break;
     case 3:
-        if (func_L01_004561B8(obj)) func_L01_004AAC98(0, 0x114, obj, 0x1D6B);
-        *(f32 *)(v + 0x10) += D_L07_001DE960 * 1.2f;
-        if (*(f32 *)(v + 0x10) >= 1.0f) {
-            *(f32 *)(v + 0x10) = 1.0f;
-            func_L01_004AA760(0, obj);
-            func_L01_004450F0(obj, 4, -1);
+        if (func_L01_004561B8(moby)) func_L01_004AAC98(0, 0x114, moby, 0x1D6B);
+        *(f32 *)(pvars + 0x10) += D_L07_001DE960 * 1.2f;
+        if (*(f32 *)(pvars + 0x10) >= 1.0f) {
+            *(f32 *)(pvars + 0x10) = 1.0f;
+            func_L01_004AA760(0, moby);
+            func_L01_004450F0(moby, 4, -1);
         }
-        *(f32 *)(obj + 0xF0) = func_0038DB48(func_003C3BE8(0.0f, *(f32 *)(v + 0x18), *(f32 *)(v + 0x10)));
+        *(f32 *)(moby + 0xF0) = func_0038DB48(func_003C3BE8(0.0f, *(f32 *)(pvars + 0x18), *(f32 *)(pvars + 0x10)));
         break;
     case 4: {
-        s32 index;
-        u8 *m;
-        m = D_L07_001DF41C + ((*(u8 *)((s32)v + v[0x1C] + 8) == 1 ? *(s32 *)v : *(s32 *)(v + 4)) << 8);
-        m[0xBE] |= 4;
-        *(f32 *)(v + 0x14) = 0.0f;
-        func_L01_004450F0(obj, 5, -1);
+        s32 unused_index;
+        u8 *linked_moby;
+        linked_moby = D_L07_001DF41C + ((*(u8 *)((s32)pvars + pvars[0x1C] + 8) == 1 ? *(s32 *)pvars : *(s32 *)(pvars + 4)) << 8);
+        linked_moby[0xBE] |= 4;
+        *(f32 *)(pvars + 0x14) = 0.0f;
+        func_L01_004450F0(moby, 5, -1);
         break;
     }
     case 1:
         break;
     case 5: {
         f32 phase;
-        *(f32 *)(v + 0x14) += D_L07_001DE970 * 1.2f;
-        if (*(f32 *)(v + 0x14) >= 2.0f) *(f32 *)(v + 0x14) -= 2.0f;
-        if (*(f32 *)(v + 0x14) > 1.0f) phase = 2.0f - *(f32 *)(v + 0x14);
-        else phase = *(f32 *)(v + 0x14);
-        *(void **)(obj + 0x78) = func_0038DBD8(D_001DE968_sda, D_L07_001DE96C, phase);
+        *(f32 *)(pvars + 0x14) += D_L07_001DE970 * 1.2f;
+        if (*(f32 *)(pvars + 0x14) >= 2.0f) *(f32 *)(pvars + 0x14) -= 2.0f;
+        if (*(f32 *)(pvars + 0x14) > 1.0f) phase = 2.0f - *(f32 *)(pvars + 0x14);
+        else phase = *(f32 *)(pvars + 0x14);
+        *(void **)(moby + 0x78) = func_0038DBD8(D_001DE968_sda, D_L07_001DE96C, phase);
         break;
     }
     }
@@ -598,29 +614,32 @@ extern void func_L01_004AA760(s32, void *);
 extern void func_L07_003B2870(u8 *);
 extern void func_L01_004450F0(void *, s32, s32);
 
-void func_L07_003DDA38(void *arg0, u8 arg1)
+/* Restarts the selector wheel on entry arg1: clears both linked mobys and picks a target angle
+   of whole turns plus 240 degrees for value 1 or 120 for value 2. Values other than 1 and 2
+   leave it in state 1. */
+void func_L07_003DDA38(void *moby, u8 entry)
 {
-    S_3DDA38 *a = arg0;
-    T_3DDA38 *s = (T_3DDA38 *)a->obj;
-    s32 st;
+    S_3DDA38 *wheel = moby;
+    T_3DDA38 *pvars = (T_3DDA38 *)wheel->obj;
+    s32 value;
 
-    s->x1C = arg1;
-    s->x10 = 0;
-    a->x78 = D_001DE968_sda;
-    a->xF0 = 0;
-    func_L01_004AA760(0, arg0);
-    func_L07_003B2870(D_L07_001DF41C + (s->x0 << 8));
-    func_L07_003B2870(D_L07_001DF41C + (s->x4 << 8));
-    s->x18 = (f32)D_001DE964_sda * 3.1415927f * 2.0f;
-    st = s->x8[arg1];
-    if (st == 1) {
-        s->x18 = s->x18 + 4.1887903f;
-        func_L01_004450F0(arg0, 2, -1);
-    } else if (st == 2) {
-        s->x18 = s->x18 + 2.0943952f;
-        func_L01_004450F0(arg0, 2, -1);
+    pvars->x1C = entry;
+    pvars->x10 = 0;
+    wheel->x78 = D_001DE968_sda;
+    wheel->xF0 = 0;
+    func_L01_004AA760(0, moby);
+    func_L07_003B2870(D_L07_001DF41C + (pvars->x0 << 8));
+    func_L07_003B2870(D_L07_001DF41C + (pvars->x4 << 8));
+    pvars->x18 = (f32)D_001DE964_sda * 3.1415927f * 2.0f;
+    value = pvars->x8[entry];
+    if (value == 1) {
+        pvars->x18 = pvars->x18 + 4.1887903f;
+        func_L01_004450F0(moby, 2, -1);
+    } else if (value == 2) {
+        pvars->x18 = pvars->x18 + 2.0943952f;
+        func_L01_004450F0(moby, 2, -1);
     } else {
-        func_L01_004450F0(arg0, 1, -1);
+        func_L01_004450F0(moby, 1, -1);
     }
 }
 /* localdecomp:end func_L07_003DDA38 */

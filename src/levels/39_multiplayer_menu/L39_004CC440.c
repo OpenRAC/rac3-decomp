@@ -223,99 +223,99 @@ extern void func_L39_004BEF28(void *);
 /* X509_NAME_oneline: Render name as slash-separated attributes, escaping nonprinting bytes.
  * Return buf or allocated text if buf is null, or null on error. */
 char *func_L39_004CC810(NAME_004CC810 *name, char *buf, s32 len) {
-    NE_004CC810 *ne;
+    NE_004CC810 *entry;
     s32 i;
-    s32 n, lold, l, l1, l2, num, j, type;
-    char *s;
-    char *p;
-    u8 *q;
-    BUF_004CC810 *b = 0;
-    s32 gs_doit[4];
+    s32 n, offset, total_len, name_len, value_len, num, j, type;
+    char *attribute;
+    char *cursor;
+    u8 *bytes;
+    BUF_004CC810 *growable = 0;
+    s32 keep_byte[4];
     char tmp_buf[80];
 
     if (name == 0) {
         return D_L39_00475F40;
     }
     if (buf == 0) {
-        if ((b = func_L39_004DB110()) == 0) goto err;
-        if (!func_L39_004DB1C0(b, 200)) goto err;
-        b->data[0] = '\0';
+        if ((growable = func_L39_004DB110()) == 0) goto err;
+        if (!func_L39_004DB1C0(growable, 200)) goto err;
+        growable->data[0] = '\0';
         len = 200;
     }
 
     len--;
-    l = 0;
+    total_len = 0;
     for (i = 0; i < name->entries->num; i++) {
-        ne = name->entries->data[i];
-        n = func_L39_004E0C88(ne->object);
-        if ((n == 0) || ((s = func_L39_004E0B10(n)) == 0)) {
-            func_L39_004D9CA0(tmp_buf, sizeof(tmp_buf), ne->object);
-            s = tmp_buf;
+        entry = name->entries->data[i];
+        n = func_L39_004E0C88(entry->object);
+        if ((n == 0) || ((attribute = func_L39_004E0B10(n)) == 0)) {
+            func_L39_004D9CA0(tmp_buf, sizeof(tmp_buf), entry->object);
+            attribute = tmp_buf;
         }
-        l1 = func_00120884(s);
+        name_len = func_00120884(attribute);
 
-        type = ne->value->type;
-        num = ne->value->length;
-        q = ne->value->data;
+        type = entry->value->type;
+        num = entry->value->length;
+        bytes = entry->value->data;
 
         if ((type == 27) && ((num % 4) == 0)) {
-            gs_doit[0] = gs_doit[1] = gs_doit[2] = gs_doit[3] = 0;
+            keep_byte[0] = keep_byte[1] = keep_byte[2] = keep_byte[3] = 0;
             for (j = 0; j < num; j++)
-                if (q[j] != 0) gs_doit[j & 3] = 1;
+                if (bytes[j] != 0) keep_byte[j & 3] = 1;
 
-            if (gs_doit[0] | gs_doit[1] | gs_doit[2])
-                gs_doit[0] = gs_doit[1] = gs_doit[2] = gs_doit[3] = 1;
+            if (keep_byte[0] | keep_byte[1] | keep_byte[2])
+                keep_byte[0] = keep_byte[1] = keep_byte[2] = keep_byte[3] = 1;
             else {
-                gs_doit[0] = gs_doit[1] = gs_doit[2] = 0;
-                gs_doit[3] = 1;
+                keep_byte[0] = keep_byte[1] = keep_byte[2] = 0;
+                keep_byte[3] = 1;
             }
         } else
-            gs_doit[0] = gs_doit[1] = gs_doit[2] = gs_doit[3] = 1;
+            keep_byte[0] = keep_byte[1] = keep_byte[2] = keep_byte[3] = 1;
 
-        for (l2 = j = 0; j < num; j++) {
-            if (!gs_doit[j & 3]) continue;
-            l2++;
-            if ((q[j] < ' ') || (q[j] > '~')) l2 += 3;
+        for (value_len = j = 0; j < num; j++) {
+            if (!keep_byte[j & 3]) continue;
+            value_len++;
+            if ((bytes[j] < ' ') || (bytes[j] > '~')) value_len += 3;
         }
 
-        lold = l;
-        l += 1 + l1 + 1 + l2;
-        if (b != 0) {
-            if (!func_L39_004DB1C0(b, l + 1)) goto err;
-            p = &(b->data[lold]);
-        } else if (l > len) {
+        offset = total_len;
+        total_len += 1 + name_len + 1 + value_len;
+        if (growable != 0) {
+            if (!func_L39_004DB1C0(growable, total_len + 1)) goto err;
+            cursor = &(growable->data[offset]);
+        } else if (total_len > len) {
             break;
         } else
-            p = &(buf[lold]);
-        *(p++) = '/';
-        func_0011D380(p, s, (unsigned int)l1);
-        p += l1;
-        *(p++) = '=';
+            cursor = &(buf[offset]);
+        *(cursor++) = '/';
+        func_0011D380(cursor, attribute, (unsigned int)name_len);
+        cursor += name_len;
+        *(cursor++) = '=';
 
-        q = ne->value->data;
+        bytes = entry->value->data;
 
         for (j = 0; j < num; j++) {
-            if (!gs_doit[j & 3]) continue;
-            n = q[j];
+            if (!keep_byte[j & 3]) continue;
+            n = bytes[j];
             if ((n < ' ') || (n > '~')) {
-                *(p++) = '\\';
-                *(p++) = 'x';
-                *(p++) = D_L39_00465830[(n >> 4) & 0x0f];
-                *(p++) = D_L39_00465830[n & 0x0f];
+                *(cursor++) = '\\';
+                *(cursor++) = 'x';
+                *(cursor++) = D_L39_00465830[(n >> 4) & 0x0f];
+                *(cursor++) = D_L39_00465830[n & 0x0f];
             } else
-                *(p++) = n;
+                *(cursor++) = n;
         }
-        *p = '\0';
+        *cursor = '\0';
     }
-    if (b != 0) {
-        p = b->data;
-        func_L39_004BEF28(b);
+    if (growable != 0) {
+        cursor = growable->data;
+        func_L39_004BEF28(growable);
     } else
-        p = buf;
-    return p;
+        cursor = buf;
+    return cursor;
 err:
     func_L39_004BC6C8(11, 0xE6, 0x21, 0, 0);
-    if (b != 0) func_L39_004DB168(b);
+    if (growable != 0) func_L39_004DB168(growable);
     return 0;
 }
 /* localdecomp:end func_L39_004CC810 */

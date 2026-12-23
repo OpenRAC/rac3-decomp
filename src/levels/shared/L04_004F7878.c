@@ -12,23 +12,23 @@ extern s32 func_L04_0050CB28(s32, s32);
 /* from func_L19_004DC2E8 (rac3), func_L08_004C9B28 and func_L09_005012D8 */
 void func_L04_004F7878(void)
 {
-    u8 *p = D_001A4BE0;
-    s16 mode = *(s16 *)(p + 0x1470);
-    u8 keep = *(u8 *)(p + 0x147F);
-    s32 active;
-    func_0038CBA0(p + 0x1470, 16);
-    *(u8 *)(p + 0x147F) = keep;
-    *(s16 *)(p + 0x1470) = mode;
-    *(u8 *)(p + 0x25EA) = 0;
-    *(s16 *)(p + 0x368) = 0;
-    if (*(u8 *)(p + 0x25EE) != 0)
+    u8 *hero_data = D_001A4BE0;
+    s16 material = *(s16 *)(hero_data + 0x1470);
+    u8 kept_byte = *(u8 *)(hero_data + 0x147F);
+    s32 on_ground;
+    func_0038CBA0(hero_data + 0x1470, 16);
+    *(u8 *)(hero_data + 0x147F) = kept_byte;
+    *(s16 *)(hero_data + 0x1470) = material;
+    *(u8 *)(hero_data + 0x25EA) = 0;
+    *(s16 *)(hero_data + 0x368) = 0;
+    if (*(u8 *)(hero_data + 0x25EE) != 0)
         return;
-    active = 0;
-    if (*(s32 *)(p + 0x360) != 0 || (*(s32 *)(p + 0x25C4) == 0x80 && *(f32 *)(p + 0x33C) < 0.4f))
-        active = 1;
-    if (mode == -1)
+    on_ground = 0;
+    if (*(s32 *)(hero_data + 0x360) != 0 || (*(s32 *)(hero_data + 0x25C4) == 0x80 && *(f32 *)(hero_data + 0x33C) < 0.4f))
+        on_ground = 1;
+    if (material == -1)
         return;
-    if (mode == 2 || mode == 0x11 || mode == 0x12) {
+    if (material == 2 || material == 0x11 || material == 0x12) {
         u8 *m = D_001A4BE0;
         if (*(s16 *)(m + 0x1DE) == 0 && (*(s16 *)(m + 0x36C) == 0 || *(f32 *)(m + 0x33C) < 2.5f)) {
             *(u8 *)(m + 0x1479) = 1;
@@ -36,7 +36,7 @@ void func_L04_004F7878(void)
                 *(s16 *)(m + 0x368) = 1;
         }
     }
-    if (mode == 0x11) {
+    if (material == 0x11) {
         u8 *h = D_001A4BE0;
         if (*(s16 *)(h + 0x1DC) == 0 && *(s16 *)(h + 0x36C) == 0) {
             if (*(s32 *)(h + 0x25CC) != 7) {
@@ -46,13 +46,13 @@ void func_L04_004F7878(void)
             }
         }
     }
-    if (mode == 0xE) {
+    if (material == 0xE) {
         u8 *h = D_001A4BE0;
         *(u8 *)(h + 0x1476) = 1;
         *(f32 *)(h + 0x2848) = 0.2f;
         *(f32 *)(h + 0x350) = *(f32 *)(h + 0x338) + 0.2f;
     }
-    if (mode == 0) {
+    if (material == 0) {
         f32 d;
         u8 *h = D_001A4BE0;
         d = *(f32 *)(h + 0x350) - *(f32 *)(h + 0x338);
@@ -62,19 +62,19 @@ void func_L04_004F7878(void)
         h = D_001A4BE0;
         *(u8 *)(h + 0x1476) = 1;
     }
-    if (mode == 3) {
+    if (material == 3) {
         u8 *h = D_001A4BE0;
         *(u8 *)(h + 0x1478) = 1;
     }
-    if (mode == 0xB) {
+    if (material == 0xB) {
         u8 *h = D_001A4BE0;
         *(u8 *)(h + 0x147D) = 1;
     }
-    if (mode == 8 || mode == 0x12) {
+    if (material == 8 || material == 0x12) {
         u8 *h = D_001A4BE0;
         *(u8 *)(h + 0x147C) = 1;
     }
-    if (mode == 0xC) {
+    if (material == 0xC) {
         u8 *h = D_001A4BE0;
         *(u8 *)(h + 0x147C) = 1;
     }

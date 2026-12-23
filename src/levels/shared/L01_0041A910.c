@@ -3,6 +3,7 @@
 /* localdecomp:start func_L01_0041A910 */
 extern s32 func_00381FF0_0041A910(s32);
 extern s32 func_00382030_0041A910();
+/* Returns the level text (text_get) for the number that func_00382030 gives. */
 void func_L01_0041A910(void) {
     func_00381FF0_0041A910(func_00382030_0041A910());
 }
@@ -10,21 +11,23 @@ void func_L01_0041A910(void) {
 
 /* localdecomp:start func_L01_0041A938 */
 typedef struct {
-    s32 w0;
+    s32 state;
     u8 pad4[0x34];
-    s16 h38;
+    s16 hold;
     u8 pad3A[2];
     s32 w3C;
 } S_0041A938;
 extern S_0041A938 D_L01_002E5F30_0041A938;
 extern void func_L01_0041A528(void);
+/* Puts the help system on hold: dismisses the current message and, if none is up, moves to the
+   waiting state (8). Does nothing if already on hold. */
 void func_L01_0041A938(void) {
-    if (D_L01_002E5F30_0041A938.h38 == 0) {
-        D_L01_002E5F30_0041A938.h38 = 1;
+    if (D_L01_002E5F30_0041A938.hold == 0) {
+        D_L01_002E5F30_0041A938.hold = 1;
         D_L01_002E5F30_0041A938.w3C = 50;
         func_L01_0041A528();
-        if (D_L01_002E5F30_0041A938.w0 == 0) {
-            D_L01_002E5F30_0041A938.w0 = 8;
+        if (D_L01_002E5F30_0041A938.state == 0) {
+            D_L01_002E5F30_0041A938.state = 8;
         }
     }
 }
@@ -33,6 +36,7 @@ void func_L01_0041A938(void) {
 /* localdecomp:start func_L01_0041A990 */
 extern s16 D_L01_002E5F68[];
 
+/* Releases the help system's hold set by func_L01_0041A938. */
 void func_L01_0041A990(void) {
     D_L01_002E5F68[0] = 0;
 }
@@ -431,6 +435,7 @@ void func_L01_0041AB50(void)
 /* localdecomp:end func_L01_0041AB50 */
 
 /* localdecomp:start func_L01_0041B600 */
+/* Empty; help_draw calls it where the help box is not drawn. */
 void func_L01_0041B600(void) {
 
 }
@@ -482,6 +487,9 @@ extern void func_0038B4D0(s32, s32, s32, s32, s32, s32, s32, s32, long, long);
 extern void func_0038FA18(TextBox_0041A9A0 *, unsigned long, char *, s32, unsigned long, f32, f32);
 extern void func_L01_0041B600(void);
 
+/* Draws the help message box for the current state: it grows while opening, shows the wrapped
+   text (with an icon for a few texts) and shrinks while closing. Also counts down the box's
+   temporary vertical offset. */
 void func_L01_0041B608(void) {
     TextBox_0041A9A0 box;
 
@@ -550,9 +558,9 @@ void func_L01_0041B608(void) {
     case 5:
     case 6:
         if (((SettingsB_0041B608 *)D_00143950)->b5 != 0) {
-            s32 off = 0;
-            s32 flag = 0;
-            s32 icon_h = 0x3D;
+            s32 extra_height = 0;
+            s32 has_icon = 0;
+            s32 icon_height = 0x3D;
             char *text;
             switch (((HelpRow_0041B608 *)D_L01_001DFCC0)[D_L01_002E5F30.index].icon) {
             case 0x1DC:
@@ -560,27 +568,27 @@ void func_L01_0041B608(void) {
             case 0x150E:
             case 0x166A:
             case 0x1736:
-                flag = 1;
+                has_icon = 1;
                 break;
             }
-            if (flag != 0) {
+            if (has_icon != 0) {
                 s32 border = 2;
-                off = 0xA;
+                extra_height = 0xA;
                 if (D_L01_002E5F30.half_height + 0xA < border + 0x20) {
-                    off = (border + 0x20) - D_L01_002E5F30.half_height;
+                    extra_height = (border + 0x20) - D_L01_002E5F30.half_height;
                 }
                 D_L01_002E5F30.half_width = 0xD4;
             }
             D_L01_002E5F30.open_frames = D_L01_002E5F30.half_width;
             D_L01_002E5F30.close_frames = D_L01_002E5F30.half_height;
-            func_0038C3B0(D_L01_002E5F30.top - D_L01_002E5F30.half_height + ((Help_0041B608 *)&D_L01_002E5F30)->yoff - off,
-                          D_L01_002E5F30.top + D_L01_002E5F30.half_height + ((Help_0041B608 *)&D_L01_002E5F30)->yoff + off,
+            func_0038C3B0(D_L01_002E5F30.top - D_L01_002E5F30.half_height + ((Help_0041B608 *)&D_L01_002E5F30)->yoff - extra_height,
+                          D_L01_002E5F30.top + D_L01_002E5F30.half_height + ((Help_0041B608 *)&D_L01_002E5F30)->yoff + extra_height,
                           D_L01_002E5F30.x10 - D_L01_002E5F30.half_width,
                           D_L01_002E5F30.x10 + D_L01_002E5F30.half_width,
                           0x60, 0x600E5092);
             func_L01_00436020(0x33, 0x332299DE,
-                              (f32)(D_L01_002E5F30.top - D_L01_002E5F30.close_frames + ((Help_0041B608 *)&D_L01_002E5F30)->yoff - off),
-                              (f32)(D_L01_002E5F30.top + D_L01_002E5F30.close_frames + ((Help_0041B608 *)&D_L01_002E5F30)->yoff + off),
+                              (f32)(D_L01_002E5F30.top - D_L01_002E5F30.close_frames + ((Help_0041B608 *)&D_L01_002E5F30)->yoff - extra_height),
+                              (f32)(D_L01_002E5F30.top + D_L01_002E5F30.close_frames + ((Help_0041B608 *)&D_L01_002E5F30)->yoff + extra_height),
                               (f32)(D_L01_002E5F30.x10 - D_L01_002E5F30.open_frames),
                               (f32)(D_L01_002E5F30.x10 + D_L01_002E5F30.open_frames));
             /* In multiplayer (func_L39_0059B428) the player count adjusts the text box
@@ -612,24 +620,24 @@ void func_L01_0041B608(void) {
             if (((HelpRow_0041B608 *)D_L01_001DFCC0)[D_L01_002E5F30.index].icon > 0) {
                 switch (((HelpRow_0041B608 *)D_L01_001DFCC0)[D_L01_002E5F30.index].icon) {
                 case 0x1DC:
-                    func_0038B4D0(0x32, D_L01_002E5F30.top - (icon_h / 2) + ((Help_0041B608 *)&D_L01_002E5F30)->yoff,
-                                  0x38, icon_h, 0, 0, 0x40, 0x40, (long)(s32)0x80808080, func_00389598(0x5C));
+                    func_0038B4D0(0x32, D_L01_002E5F30.top - (icon_height / 2) + ((Help_0041B608 *)&D_L01_002E5F30)->yoff,
+                                  0x38, icon_height, 0, 0, 0x40, 0x40, (long)(s32)0x80808080, func_00389598(0x5C));
                     break;
                 case 0xB0E:
-                    func_0038B4D0(0x32, D_L01_002E5F30.top - (icon_h / 2) + ((Help_0041B608 *)&D_L01_002E5F30)->yoff,
-                                  0x38, icon_h, 0, 0, 0x40, 0x40, (long)(s32)0x80808080, func_00389598(0x61));
+                    func_0038B4D0(0x32, D_L01_002E5F30.top - (icon_height / 2) + ((Help_0041B608 *)&D_L01_002E5F30)->yoff,
+                                  0x38, icon_height, 0, 0, 0x40, 0x40, (long)(s32)0x80808080, func_00389598(0x61));
                     break;
                 case 0x150E:
-                    func_0038B4D0(0x32, D_L01_002E5F30.top - (icon_h / 2) + ((Help_0041B608 *)&D_L01_002E5F30)->yoff,
-                                  0x38, icon_h, 0, 0, 0x40, 0x40, (long)(s32)0x80808080, func_00389598(0x5D));
+                    func_0038B4D0(0x32, D_L01_002E5F30.top - (icon_height / 2) + ((Help_0041B608 *)&D_L01_002E5F30)->yoff,
+                                  0x38, icon_height, 0, 0, 0x40, 0x40, (long)(s32)0x80808080, func_00389598(0x5D));
                     break;
                 case 0x166A:
-                    func_0038B4D0(0x32, D_L01_002E5F30.top - (icon_h / 2) + ((Help_0041B608 *)&D_L01_002E5F30)->yoff,
-                                  0x38, icon_h, 0, 0, 0x40, 0x40, (long)(s32)0x80808080, func_00389598(0x62));
+                    func_0038B4D0(0x32, D_L01_002E5F30.top - (icon_height / 2) + ((Help_0041B608 *)&D_L01_002E5F30)->yoff,
+                                  0x38, icon_height, 0, 0, 0x40, 0x40, (long)(s32)0x80808080, func_00389598(0x62));
                     break;
                 case 0x1736:
-                    func_0038B4D0(0x32, D_L01_002E5F30.top - (icon_h / 2) + ((Help_0041B608 *)&D_L01_002E5F30)->yoff,
-                                  0x38, icon_h, 0, 0, 0x40, 0x40, (long)(s32)0x80808080, func_00389598(0x5E));
+                    func_0038B4D0(0x32, D_L01_002E5F30.top - (icon_height / 2) + ((Help_0041B608 *)&D_L01_002E5F30)->yoff,
+                                  0x38, icon_height, 0, 0, 0x40, 0x40, (long)(s32)0x80808080, func_00389598(0x5E));
                     break;
                 default:
                     func_003910C0(&box, ((Help_0041B608 *)&D_L01_002E5F30)->yoff + 0xF0, ((Help_0041B608 *)&D_L01_002E5F30)->yoff + 0x1E0,
@@ -686,10 +694,12 @@ LINKER_REMNANT("asm/levels", func_L01_0041BD40);
 extern s32 D_001D5598;
 extern u16 D_001A8EC8[];
 
-void func_L01_0041BD48(u16 id) {
+/* Moves a help text number to the end of the list of recent messages (D_001A8EC8), removing its
+   earlier entry if there is one. */
+void func_L01_0041BD48(u16 text) {
     s32 i;
 
-    for (i = 0; D_001A8EC8[i] != id && i < D_001D5598; i++) {
+    for (i = 0; D_001A8EC8[i] != text && i < D_001D5598; i++) {
     }
     if (i < D_001D5598) {
         for (; i < D_001D5598 - 1; i++) {
@@ -698,13 +708,14 @@ void func_L01_0041BD48(u16 id) {
         D_001A8EC8[i] = 0;
         D_001D5598--;
     }
-    D_001A8EC8[D_001D5598++] = id;
+    D_001A8EC8[D_001D5598++] = text;
 }
 /* localdecomp:end func_L01_0041BD48 */
 
 LINKER_REMNANT("asm/levels", func_L01_0041BE18);
 
 /* localdecomp:start func_L01_0041BE20 */
+/* Does nothing. */
 void func_L01_0041BE20(void) {
 
 }
@@ -715,15 +726,17 @@ extern u8 D_L01_001DFCF2;
 extern u8 D_L01_001DFCF3;
 extern s16 D_L01_001DFCC8;
 extern s16 D_L01_001DFCE0;
-void func_L01_0041BE28(s32 id,s32 value)
+/* Queues a help message (text and help slot) in a 9-entry ring to show later; ignored if the
+   ring is full or already holds the text. */
+void func_L01_0041BE28(s32 text,s32 slot)
 {
  s32 i;
  if(D_L01_001DFCF2<9){
   for(i=D_L01_001DFCF2-1;i>=0;i--){
-   if((&D_L01_001DFCC8)[(D_L01_001DFCF3+i)%9]==id)return;
+   if((&D_L01_001DFCC8)[(D_L01_001DFCF3+i)%9]==text)return;
   }
-  (&D_L01_001DFCC8)[(D_L01_001DFCF3+D_L01_001DFCF2)%9]=id;
-  (&D_L01_001DFCE0)[(D_L01_001DFCF3+D_L01_001DFCF2)%9]=value;
+  (&D_L01_001DFCC8)[(D_L01_001DFCF3+D_L01_001DFCF2)%9]=text;
+  (&D_L01_001DFCE0)[(D_L01_001DFCF3+D_L01_001DFCF2)%9]=slot;
   D_L01_001DFCF2++;
  }
 }
@@ -735,6 +748,8 @@ extern u8 D_L01_001DFCF3;
 extern s16 D_L01_001DFCE0;
 extern s16 D_L01_001DFCC8;
 extern s32 func_L01_0041A5B0(s32 a0, s32 a1);
+/* Tries to show the oldest queued help message and removes it from the ring once help_show
+   accepts it. */
 void func_L01_0041BF08(void) {
     if (D_L01_001DFCF2 != 0) {
         if (func_L01_0041A5B0((&D_L01_001DFCC8)[D_L01_001DFCF3], (&D_L01_001DFCE0)[D_L01_001DFCF3]) != 0) {

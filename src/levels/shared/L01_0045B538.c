@@ -25,47 +25,50 @@ extern void func_L01_00446BC8(u8 *, s32, s32, u8 *, f32);
 #define S32(p, o) (*(s32 *)((p) + (o)))
 #define F32(p, o) (*(f32 *)((p) + (o)))
 
-void func_L01_0045B538(u8 *a0, u8 *a1) {
-    s32 hit = 0;
-    u8 *p;
-    f32 y;
-    f32 lim;
+/* The shorter form of walker_check_ground used by walker_move_by: undoes a step onto flagged
+   ground, keeps the moby on the ground, updates the grounded and airborne counts and boundary
+   flags, and applies the water or death-zone kill. */
+void func_L01_0045B538(u8 *moby, u8 *walker) {
+    s32 blocked = 0;
+    u8 *zone;
+    f32 moby_z;
+    f32 ground_z;
 
-    func_L01_0045B6C8(a0, a1, 0.0f);
-    if (S32(a1, 216) != -1 && S16(a1, 192) != 0) {
-        p = func_L01_00448FF0(a0);
-        if (p != 0 && U8(p, 73) != 0 && U16(p, 74) != 0 &&
-            ((U16(p, 74) >> S32(a1, 216)) & 1)) {
-            hit = 1;
-            S32(a1, 148) |= 0x200;
+    func_L01_0045B6C8(moby, walker, 0.0f);
+    if (S32(walker, 216) != -1 && S16(walker, 192) != 0) {
+        zone = func_L01_00448FF0(moby);
+        if (zone != 0 && U8(zone, 73) != 0 && U16(zone, 74) != 0 &&
+            ((U16(zone, 74) >> S32(walker, 216)) & 1)) {
+            blocked = 1;
+            S32(walker, 148) |= 0x200;
         }
     }
-    if (hit) {
-        func_L01_0045B8F0(a0, a1);
-        func_L01_0045B6C8(a0, a1, 0.0f);
+    if (blocked) {
+        func_L01_0045B8F0(moby, walker);
+        func_L01_0045B6C8(moby, walker, 0.0f);
     }
-    y = F32(a0, 24);
-    lim = F32(a1, 144);
-    if (y <= lim) {
-        if (lim <= y - F32(a1, 168)) {
-            F32(a0, 24) = lim;
+    moby_z = F32(moby, 24);
+    ground_z = F32(walker, 144);
+    if (moby_z <= ground_z) {
+        if (ground_z <= moby_z - F32(walker, 168)) {
+            F32(moby, 24) = ground_z;
         }
-        U16(a1, 194) = 0;
-        U16(a1, 192)++;
+        U16(walker, 194) = 0;
+        U16(walker, 192)++;
     } else {
-        U16(a1, 192) = 0;
-        U16(a1, 194)++;
+        U16(walker, 192) = 0;
+        U16(walker, 194)++;
     }
-    if (S32(a1, 156) & 1) {
-        if (func_L01_0045D0B0(a0)) {
-            S32(a1, 156) &= ~1;
+    if (S32(walker, 156) & 1) {
+        if (func_L01_0045D0B0(moby)) {
+            S32(walker, 156) &= ~1;
         } else {
-            S32(a1, 148) |= 0x100;
+            S32(walker, 148) |= 0x100;
         }
     }
-    if (S32(a1, 56) & 0x200) {
-        if (func_L01_0045D158(a0, a1)) {
-            func_L01_00446BC8(a0, 0, 0x10000, a0 + 16, 255.0f);
+    if (S32(walker, 56) & 0x200) {
+        if (func_L01_0045D158(moby, walker)) {
+            func_L01_00446BC8(moby, 0, 0x10000, moby + 16, 255.0f);
         }
     }
 }

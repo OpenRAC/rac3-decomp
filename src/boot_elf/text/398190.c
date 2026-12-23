@@ -29,6 +29,7 @@ LINKER_REMNANT("asm/boot_elf/remnants", func_003981AC);
 extern void func_00123C90(void);
 extern void func_00123C20(void);
 
+/* Calls func_00123C90 and then func_00123C20. */
 void func_003981B0(void) {
     func_00123C90();
     func_00123C20();
@@ -40,22 +41,25 @@ extern s32 func_11F1E0();
 extern s32 func_11F1C0();
 extern s32 func_001240E0();
 extern void func_003981B0(void);
-s32 func_003981D8(s32 a, s32 b, s32 c, s32 d, s32 e) {
-    s32 s[4];
-    s32 h;
-    s32 r;
-    r = -1;
-    s[0] = a;
-    s[1] = c;
-    s[2] = b;
-    s[3] = 0;
-    h = func_11F1E0(s, 1);
-    if (h != 0) {
-        do {} while (func_11F1C0(h) >= 0);
-        r = func_001240E0(c, d, e);
+/* Copies size bytes from src to iop_address over SIF DMA, waits for the transfer, then calls
+   func_001240E0(iop_address, d, e), probably to load an IOP module from that buffer. Returns
+   that call's result, or -1 if the DMA could not be queued. */
+s32 func_003981D8(s32 src, s32 size, s32 iop_address, s32 d, s32 e) {
+    s32 transfer[4];
+    s32 dma_id;
+    s32 result;
+    result = -1;
+    transfer[0] = src;
+    transfer[1] = iop_address;
+    transfer[2] = size;
+    transfer[3] = 0;
+    dma_id = func_11F1E0(transfer, 1);
+    if (dma_id != 0) {
+        do {} while (func_11F1C0(dma_id) >= 0);
+        result = func_001240E0(iop_address, d, e);
     }
     func_003981B0();
-    return r;
+    return result;
 }
 /* localdecomp:end func_003981D8 */
 
@@ -81,32 +85,34 @@ extern u8 D_01FFC000_00398288[];
 extern u32 D_001DA058_00398288;
 __asm__(".extern D_001DA058_00398288, 16");
 extern s32 func_0011A264_00398288(s32, s32, s32);
+/* Fills the table of memory region addresses: the areas after the program image (two level-sized
+   buffers and a 1 MiB block) and the reservations counted down from the top of memory. */
 void func_00398288(void) {
-    u32 *s = (u32 *)D_00227580_00398288_00398288;
-    u32 c;
-    func_0011A264_00398288((s32)s, 0, 0xA0);
-    c = (u32)D_01FFC000_00398288;
-    s[0] = 0;
-    s[1] = 0x100000;
-    s[2] = (u32)D_003F3777 & 0xFFFFF000;
-    s[3] = s[2];
-    s[4] = s[3] + D_001DA058_00398288;
-    s[5] = s[4] + D_001DA058_00398288;
-    s[6] = s[5] + 0x100000;
-    s[0x22] = (u32)D_01FF8000_00398288;
-    s[0x21] = s[0x22] - 0x40000;
-    s[0x20] = s[0x21] - 0x64000;
-    s[0x1F] = s[0x20];
-    s[0x1E] = s[0x1F] - 0x2C000;
-    s[0x1D] = s[0x1E] - 0x8000;
-    s[0x1C] = s[0x1D] - 0x14000;
-    s[0x1A] = s[6];
-    s[0x23] = c;
-    s[0x1B] = s[0x1C];
-    s[0x24] = 0x7000000;
-    s[0x25] = 0x7100000;
-    s[0x26] = 0x7180000;
-    s[0x27] = 0x7200000;
+    u32 *slots = (u32 *)D_00227580_00398288_00398288;
+    u32 high_end;
+    func_0011A264_00398288((s32)slots, 0, 0xA0);
+    high_end = (u32)D_01FFC000_00398288;
+    slots[0] = 0;
+    slots[1] = 0x100000;
+    slots[2] = (u32)D_003F3777 & 0xFFFFF000;
+    slots[3] = slots[2];
+    slots[4] = slots[3] + D_001DA058_00398288;
+    slots[5] = slots[4] + D_001DA058_00398288;
+    slots[6] = slots[5] + 0x100000;
+    slots[0x22] = (u32)D_01FF8000_00398288;
+    slots[0x21] = slots[0x22] - 0x40000;
+    slots[0x20] = slots[0x21] - 0x64000;
+    slots[0x1F] = slots[0x20];
+    slots[0x1E] = slots[0x1F] - 0x2C000;
+    slots[0x1D] = slots[0x1E] - 0x8000;
+    slots[0x1C] = slots[0x1D] - 0x14000;
+    slots[0x1A] = slots[6];
+    slots[0x23] = high_end;
+    slots[0x1B] = slots[0x1C];
+    slots[0x24] = 0x7000000;
+    slots[0x25] = 0x7100000;
+    slots[0x26] = 0x7180000;
+    slots[0x27] = 0x7200000;
 }
 /* localdecomp:end func_00398288 */
 
@@ -187,15 +193,18 @@ extern s32 func_0012A9F0(s32, s32);
 extern void func_003826A8(void);
 extern s32 func_00398850(s32);
 extern void func_00392E18(void *);
+/* One-time startup: resets DMA and video, reboots the IOP and loads its modules, reads the disc
+   table of contents and the first data from disc, sets up memory and GS areas, and takes the
+   language and display aspect from the console settings. */
 void func_003983C8(void)
 {
     extern void func_0039C458(void *);
-    u32 work[512];
+    u32 work_buffer[512];
     u32 sentinel;
-    ImgHdr_003983C8 *image;
-    u8 *heap;
-    s32 result;
-    s32 savedHeap;
+    ImgHdr_003983C8 *image_header;
+    u8 *load_buffer;
+    s32 iop_address;
+    s32 armor_heap;
     func_0012A950();
     func_0012D678(1);
     if (!D_001D551D) { D_001D5520 = 0; D_00143950.mode = 0; }
@@ -210,26 +219,26 @@ void func_003983C8(void)
     while (!func_001242B8()) {}
     func_00121FE8(0); func_00124920(); func_00123B10(); func_00124970();
     func_00123EA0(); func_0012B300(0); func_0012B800(0); func_003983A8(); func_001233F8();
-    func_0013D290(1000, 1, &work);
+    func_0013D290(1000, 1, &work_buffer);
     func_0011F0A0(0);
     D_00143950.state = 1;
-    func_0039C458(&work);
+    func_0039C458(&work_buffer);
     func_003A9348((u32)D_0010F1A0);
     func_0013D2E0(D_01FEBEF8);
-    heap = D_01FF8000 - (D_00160C40.sectors << 11);
-    func_0013D290(D_00160C40.offset + D_00160C40.base, D_00160C40.sectors, heap);
+    load_buffer = D_01FF8000 - (D_00160C40.sectors << 11);
+    func_0013D290(D_00160C40.offset + D_00160C40.base, D_00160C40.sectors, load_buffer);
     func_0011F0A0(0);
-    image = (ImgHdr_003983C8 *)IMAGE_HEADER_ADDRESS;
-    func_003A0B60(heap, (u32)image);
-    result = func_00123B98(0, 0x78000, 0);
+    image_header = (ImgHdr_003983C8 *)IMAGE_HEADER_ADDRESS;
+    func_003A0B60(load_buffer, (u32)image_header);
+    iop_address = func_00123B98(0, 0x78000, 0);
     sentinel = 0x8012FC00;
-    func_003981D8(image->off + (s32)image, image->size, result, 0x51, (s32)&sentinel - 1);
+    func_003981D8(image_header->off + (s32)image_header, image_header->size, iop_address, 0x51, (s32)&sentinel - 1);
     func_003A8900(); func_0012B800(0); func_003A2FC0();
-    savedHeap = D_00227580.heap;
+    armor_heap = D_00227580.heap;
     D_001A1ED0.a = 0;
     D_001A1ED0.b = 0x60000; D_001A1ED0.c = 0x70000; D_001A1ED0.d = 0xB0000;
     D_001A1ED0.e = 0xF0000; D_001A1ED0.f = 0x160000; D_001A1ED0.g = 0x1D0000; D_001A1ED0.h = 0x1E0000;
-    D_001D4B64 = savedHeap;
+    D_001D4B64 = armor_heap;
     D_001D4B60 = -1; D_001D4B90 = -1; D_001D4BA0 = -1;
     D_0016C580.b = -1; D_0016C580.a = -1;
     func_0012B800(0); func_0039EA68(); func_00387648(); func_003877A0(); func_003A94C0();
@@ -251,9 +260,9 @@ void func_003983C8(void)
         }
     }
     func_0038CF58(D_002276C0, 0x80808080, 0x100);
-    func_0012C9A0(&work, 0x3FFB, 1, 0, 0, 0, 8, 8);
+    func_0012C9A0(&work_buffer, 0x3FFB, 1, 0, 0, 0, 8, 8);
     func_0011F0A0(0);
-    func_0012CCC8(&work, D_002276C0);
+    func_0012CCC8(&work_buffer, D_002276C0);
     func_0012A9F0(0, 0); func_003826A8(); func_00398850(0);
     *(volatile u32 *)0x10000810 = 0x82;
     *(volatile u32 *)0x10000800 = 0;
@@ -331,9 +340,10 @@ extern void func_00392E18(void *);
 
 /* localdecomp:start func_00398850 */
 extern void func_0038E4C8();
-s32 func_00398850(s32 p) {
-    func_0038E4C8(p);
-    return p;
+/* Calls func_0038E4C8 and returns p unchanged. */
+s32 func_00398850(s32 value) {
+    func_0038E4C8(value);
+    return value;
 }
 /* localdecomp:end func_00398850 */
 
@@ -345,28 +355,28 @@ extern s32 D_001DA5D4;
 extern void func_0038D068();
 /* localdecomp:start func_00398878 */
 /* MATCH */
-void func_00398878(s32 *hdr, s32 base, s32 *src, s32 n) {
-    s32 *list = hdr + 4;
-    s32 cnt = hdr[0];
-    s32 off = hdr[2];
-    s32 size = hdr[3];
+void func_00398878(s32 *header, s32 base, s32 *source, s32 count) {
+    s32 *offsets = header + 4;
+    s32 entry_count = header[0];
+    s32 data_offset = header[2];
+    s32 data_size = header[3];
     s32 i;
-    for (i = 0; i < cnt; i++, list++) {
-        s32 v = *list;
-        if (v == 0) D_002FCE98[i] = (s32)D_002FD0F0;
-        else D_002FCE98[i] = v - (off - (s32)D_002FD0F0);
+    for (i = 0; i < entry_count; i++, offsets++) {
+        s32 offset = *offsets;
+        if (offset == 0) D_002FCE98[i] = (s32)D_002FD0F0;
+        else D_002FCE98[i] = offset - (data_offset - (s32)D_002FD0F0);
     }
-    func_0038D068(D_002FD0F0, (u8 *)hdr + off, size);
-    for (D_001DA5D4 = 0; D_001DA5D4 < n; D_001DA5D4++) {
-        s32 a = *src++;
-        s32 b = *src++;
-        s32 c = *src++;
-        s32 d = *src++;
-        s32 e;
-        e = plzcw_asm(d);
-        e = 30 - e;
-        D_002FC840[D_001DA5D4].a = ((base + a) << 4) + b;
-        D_002FC840[D_001DA5D4].b = ((base + c) << 4) + e;
+    func_0038D068(D_002FD0F0, (u8 *)header + data_offset, data_size);
+    for (D_001DA5D4 = 0; D_001DA5D4 < count; D_001DA5D4++) {
+        s32 first_page = *source++;
+        s32 low_bits = *source++;
+        s32 second_page = *source++;
+        s32 extent = *source++;
+        s32 log_extent;
+        log_extent = plzcw_asm(extent);
+        log_extent = 30 - log_extent;
+        D_002FC840[D_001DA5D4].a = ((base + first_page) << 4) + low_bits;
+        D_002FC840[D_001DA5D4].b = ((base + second_page) << 4) + log_extent;
     }
 }
 /* localdecomp:end func_00398878 */

@@ -19,29 +19,31 @@ typedef struct { u8 pad0[0x68]; struct { u8 pad[0xD0]; s32 idx; } *p68; } Obj_32
 /* localdecomp:start func_L03_0032D598 */
 void *func_L03_0032F6A8();
 
-s32 func_L03_0032D598(void *arg0, u8 *arg1) {
-    S_0032D598 *tbl;
-    s32 idx;
+/* Gives an enemy an attack token from its group's count. Returns 1 if it holds one (or is in
+   token state 3), 0 if the controller is missing or none is left. */
+s32 func_L03_0032D598(void *controller, u8 *member) {
+    S_0032D598 *vars;
+    s32 group;
 
-    arg1 = func_L03_0032F6A8(arg1);
-    if (arg1[0x1C] == 1 || arg1[0x1C] == 3) {
+    member = func_L03_0032F6A8(member);
+    if (member[0x1C] == 1 || member[0x1C] == 3) {
         return 1;
     }
-    if (arg0 != 0) {
-        if (*(s16 *)((u8 *)arg0 + 0xAA) == 0x1936) {
-            tbl = *(S_0032D598 **)((u8 *)arg0 + 0x68);
-            idx = arg1[0x1D];
-            if (tbl->cnt[idx] > 0) {
+    if (controller != 0) {
+        if (*(s16 *)((u8 *)controller + 0xAA) == 0x1936) {
+            vars = *(S_0032D598 **)((u8 *)controller + 0x68);
+            group = member[0x1D];
+            if (vars->cnt[group] > 0) {
                 goto body;
             }
         }
     }
     return 0;
 body:
-    arg1[0x1C] = 1;
+    member[0x1C] = 1;
     {
-        s32 j = arg1[0x1D];
-        tbl->cnt[j] = tbl->cnt[j] - 1;
+        s32 group_id = member[0x1D];
+        vars->cnt[group_id] = vars->cnt[group_id] - 1;
     }
     return 1;
 }
@@ -55,17 +57,18 @@ typedef struct S_0032D640 {
 
 void *func_L03_0032F6A8();
 
-void func_L03_0032D640(void *arg0, void *arg1) {
-    u8 *p;
-    if (arg0 != 0) {
-        if (*(s16 *)((u8 *)arg0 + 0xAA) == 0x1936) {
-            p = func_L03_0032F6A8(arg1);
-            if (p[0x1C] != 1) {
-                p[0x1C] = 0;
+/* Clears an enemy's token state, returning its token to the group count if it held one. */
+void func_L03_0032D640(void *controller, void *member) {
+    u8 *block;
+    if (controller != 0) {
+        if (*(s16 *)((u8 *)controller + 0xAA) == 0x1936) {
+            block = func_L03_0032F6A8(member);
+            if (block[0x1C] != 1) {
+                block[0x1C] = 0;
             } else {
-                S_0032D640 *tbl = *(S_0032D640 **)((u8 *)arg0 + 0x68);
-                tbl->cnt[p[0x1D]]++;
-                p[0x1C] = 0;
+                S_0032D640 *vars = *(S_0032D640 **)((u8 *)controller + 0x68);
+                vars->cnt[block[0x1D]]++;
+                block[0x1C] = 0;
             }
         }
     }
@@ -100,42 +103,45 @@ f32 func_L03_0032FB70(f32 a);
 f32 func_0038D160(f32 a, f32 b);
 f32 func_0038DAB8(f32 a, f32 b);
 
-void func_L03_0032D6B8(S_0032D6B8b *a) {
-    S_0032D6B8 *p;
-    S_0032D6B8 *q;
-    S_0032D6B8b *buf;
-    short *cur;
-    f32 mn, mx, base, d, v, w;
-    p = func_L03_0032F6A8_func_L03_0032D6B8(a);
-    mn = 100.0f;
-    mx = mn;
-    if (p->tgt != 0) {
-        p->f10 = func_0038D160(a->f10 - p->tgt->f10, a->f14 - p->tgt->f14);
-        base = func_L03_0032FB70(p->f10);
-        if (a->idx == 0xFF) {
+/* Sets the angle an enemy should take around its target. If other group members of its class
+   share that target and token state, the angle moves to the middle of the gap between the
+   nearest neighbors; otherwise it stays at the current bearing. */
+void func_L03_0032D6B8(S_0032D6B8b *moby) {
+    S_0032D6B8 *block;
+    S_0032D6B8 *other_block;
+    S_0032D6B8b *other;
+    short *member;
+    f32 gap_one_way, gap_other_way, bearing, difference, turn_one_way, turn_other_way;
+    block = func_L03_0032F6A8_func_L03_0032D6B8(moby);
+    gap_one_way = 100.0f;
+    gap_other_way = gap_one_way;
+    if (block->tgt != 0) {
+        block->f10 = func_0038D160(moby->f10 - block->tgt->f10, moby->f14 - block->tgt->f14);
+        bearing = func_L03_0032FB70(block->f10);
+        if (moby->idx == 0xFF) {
             goto same;
         }
-        cur = (short *)D_L03_0021C620_0032D6B8[a->idx];
-        for (; a->idx != 0xFF && D_001DF9D8_sda >= a->idx && cur != 0 &&
-               (cur[-1] >= 0 || cur == (short *)D_L03_0021C620_0032D6B8[a->idx]); cur++) {
-            buf = (S_0032D6B8b *)(D_L03_001DF99C_0032D6B8 + ((*(unsigned short *)cur & 0x7FFF) << 8));
-            if (buf == 0) break;
-            if (buf == a) continue;
-            if (buf->hAA != a->hAA) continue;
-            q = func_L03_0032F6A8_func_L03_0032D6B8(buf);
-            if (p->tgt != q->tgt) continue;
-            if (p->t1C != q->t1C) continue;
-            d = base - func_L03_0032FB70(q->f10);
-            v = func_L03_0032FB70(d);
-            w = func_L03_0032FB70(-d);
-            if (v < mn) mn = v;
-            if (w < mx) mx = w;
+        member = (short *)D_L03_0021C620_0032D6B8[moby->idx];
+        for (; moby->idx != 0xFF && D_001DF9D8_sda >= moby->idx && member != 0 &&
+               (member[-1] >= 0 || member == (short *)D_L03_0021C620_0032D6B8[moby->idx]); member++) {
+            other = (S_0032D6B8b *)(D_L03_001DF99C_0032D6B8 + ((*(unsigned short *)member & 0x7FFF) << 8));
+            if (other == 0) break;
+            if (other == moby) continue;
+            if (other->hAA != moby->hAA) continue;
+            other_block = func_L03_0032F6A8_func_L03_0032D6B8(other);
+            if (block->tgt != other_block->tgt) continue;
+            if (block->t1C != other_block->t1C) continue;
+            difference = bearing - func_L03_0032FB70(other_block->f10);
+            turn_one_way = func_L03_0032FB70(difference);
+            turn_other_way = func_L03_0032FB70(-difference);
+            if (turn_one_way < gap_one_way) gap_one_way = turn_one_way;
+            if (turn_other_way < gap_other_way) gap_other_way = turn_other_way;
         }
-        if (10.0f < mn) goto same;
-        p->f14 = func_0038DAB8(p->f10, (mx - mn) * 0.5f);
+        if (10.0f < gap_one_way) goto same;
+        block->f14 = func_0038DAB8(block->f10, (gap_other_way - gap_one_way) * 0.5f);
         return;
 same:
-        p->f14 = p->f10;
+        block->f14 = block->f10;
     }
 }
 /* localdecomp:end func_L03_0032D6B8 */
@@ -146,30 +152,32 @@ extern u8 *D_L03_001DF99C;
 __asm__(".extern D_L03_001DF99C, 16");
 extern s32 D_L03_001DF9D8;
 
-s32 func_L03_0032D8C0(u8 *a0) {
-    s32 best;
-    u16 *p;
-    u8 *e;
-    u8 *r;
+/* Returns the enemy's place in the attack order: -1 in token states 2 and 3, its existing place
+   if it has one, else one more than the highest among its class's token holders in the group. */
+s32 func_L03_0032D8C0(u8 *moby) {
+    s32 highest;
+    u16 *member;
+    u8 *other;
+    u8 *block;
 
-    r = func_L03_0032F6A8(a0);
-    if ((u8)(r[0x1C] - 2) < 2) return -1;
-    if (*(s16 *)(r + 0x1A) != -1) return *(s16 *)(r + 0x1A);
-    best = -1;
-    p = D_L03_0021C620[a0[0x21]];
-    while (a0[0x21] != 0xFF && a0[0x21] <= D_L03_001DF9D8 && p != 0 &&
-           ((s16)p[-1] >= 0 || p == D_L03_0021C620[a0[0x21]])) {
-        e = D_L03_001DF99C + ((*p & 0x7FFF) << 8);
-        if (e == 0) break;
-        if (e != a0 && *(s16 *)(e + 0xAA) == *(s16 *)(a0 + 0xAA) && e[0x20] != 1) {
-            r = func_L03_0032F6A8(e);
-            if (r[0x1C] == 1) {
-                s16 v = *(s16 *)(r + 0x1A);
-                if (best < v) best = v;
+    block = func_L03_0032F6A8(moby);
+    if ((u8)(block[0x1C] - 2) < 2) return -1;
+    if (*(s16 *)(block + 0x1A) != -1) return *(s16 *)(block + 0x1A);
+    highest = -1;
+    member = D_L03_0021C620[moby[0x21]];
+    while (moby[0x21] != 0xFF && moby[0x21] <= D_L03_001DF9D8 && member != 0 &&
+           ((s16)member[-1] >= 0 || member == D_L03_0021C620[moby[0x21]])) {
+        other = D_L03_001DF99C + ((*member & 0x7FFF) << 8);
+        if (other == 0) break;
+        if (other != moby && *(s16 *)(other + 0xAA) == *(s16 *)(moby + 0xAA) && other[0x20] != 1) {
+            block = func_L03_0032F6A8(other);
+            if (block[0x1C] == 1) {
+                s16 order = *(s16 *)(block + 0x1A);
+                if (highest < order) highest = order;
             }
         }
-        p++;
+        member++;
     }
-    return best + 1;
+    return highest + 1;
 }
 /* localdecomp:end func_L03_0032D8C0 */

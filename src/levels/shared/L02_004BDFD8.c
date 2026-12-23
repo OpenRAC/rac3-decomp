@@ -5,14 +5,14 @@
 #include "vu0.h"
 
 typedef struct {
-    vu0_v4 v0;
-    vu0_v4 v10;
+    vu0_v4 hang_pos;
+    vu0_v4 edge_pos;
     u8 pad20[4];
-    f32 f24;
-    s32 f28;
+    f32 yaw;
+    s32 found;
     u8 pad2C[8];
-    s32 f34;
-    void *f38;
+    s32 flags;
+    void *ground_moby;
 } Out_004BDFD8;
 
 typedef struct {
@@ -92,14 +92,17 @@ static __inline__ void subi_ab_004BDFD8(void *a, void *b) {
     __asm__("sqc2 %1, %0" : "=m"(*(vu0_v4 *)a) : "j"(qa));
 }
 
+/* Looks for a ledge the hero can grab: probes ahead for walkable ground, checks its height and
+   the wall below it, then sweeps along for the edge. Returns 1 and fills out with the hang
+   position, edge point and facing. */
 s32 func_L02_004BDFD8(vu0_v4 *pos, void *arg1, Out_004BDFD8 *out) {
-    s32 flag;
+    s32 can_grab;
     s32 i;
     s32 j;
-    s32 hit;
+    s32 ground_found;
     s32 r;
     s32 ok;
-    void *obj;
+    void *ground_moby;
     u8 *m;
     u8 *c;
     f32 lo;
@@ -111,70 +114,70 @@ s32 func_L02_004BDFD8(vu0_v4 *pos, void *arg1, Out_004BDFD8 *out) {
     f32 lim;
 
     if (out != 0) {
-        out->f28 = 0;
+        out->found = 0;
     }
     if (D_001A4BE0.h1D0 != 0) {
         return 0;
     }
-    flag = 0;
+    can_grab = 0;
     if (D_001A4BE0.b25E4 == 0) {
         if ((D_001A4BE0.w25CC == 4 &&
              (D_001A4BE0.b46E != 0 || func_L01_005114B0(&D_001A4BE0.vF0) < 0.0700000077f)) ||
             D_001A4BE0.w25CC == 2 || D_001A4BE0.w25C4 == 8 || D_001A4BE0.w25C4 == 0x19 ||
             D_001A4BE0.w25C4 == 0x1A) {
-            flag = 1;
+            can_grab = 1;
         }
         if (D_001A4BE0.w25C4 == 0xE && D_001A4BE0.fC18 < 37.0f) {
-            flag = 0;
+            can_grab = 0;
         }
     }
     if (out != &D_001A4BE0.out500) {
-        flag = 1;
+        can_grab = 1;
     }
-    if (flag != 0) {
+    if (can_grab != 0) {
         lo = -0.7f;
         up = 1.5f;
         h = 1.15f;
         z = -1.43f;
         w = 1.8f;
         {
-            vu0_v4 v0;
-            vu0_v4 v10;
-            vu0_v4 v20;
-            vu0_v4 t30;
+            vu0_v4 probe_center;
+            vu0_v4 probe_top;
+            vu0_v4 probe_bottom;
+            vu0_v4 probe_step;
             vu0_v4 t40;
-            vu0_v4 d50;
-            vu0_v4 v60;
+            vu0_v4 to_ledge;
+            vu0_v4 ledge_point;
             vu0_v4 v70;
             vu0_v4 v80;
             vu0_v4 v90;
             vu0_v4 vA0;
 
-            vcopy_004BDFD8(&v0, pos);
+            vcopy_004BDFD8(&probe_center, pos);
             func_0038CF68(&t40, &D_001A4BE0.v0, D_001A4BE0.f284);
-            vec_add_ba(&v0, &v0, &t40);
+            vec_add_ba(&probe_center, &probe_center, &t40);
             func_0038CF68(&t40, &D_001A4BE0.v20, up + 0.15f);
-            vec_add_ba(&v10, &v0, &t40);
+            vec_add_ba(&probe_top, &probe_center, &t40);
             func_0038CF68(&t40, &D_001A4BE0.v20, -h);
-            vec_add_ab(&v20, &v0, &t40);
-            hit = 0;
-            func_0038CF68(&t30, &D_001A4BE0.v0, 0.075f);
+            vec_add_ab(&probe_bottom, &probe_center, &t40);
+            ground_found = 0;
+            func_0038CF68(&probe_step, &D_001A4BE0.v0, 0.075f);
             for (i = 0; i < 4; i++) {
-                addi_ab_004BDFD8(&v10, &t30);
-                addi_ab_004BDFD8(&v20, &t30);
-                if (func_003D3CB0(&v10, &v20, 4, D_001A4BE0.p25C0, 0) != 0) {
+                addi_ab_004BDFD8(&probe_top, &probe_step);
+                addi_ab_004BDFD8(&probe_bottom, &probe_step);
+                if (func_003D3CB0(&probe_top, &probe_bottom, 4, D_001A4BE0.p25C0, 0) != 0) {
                     r = func_003D5630();
                     if (r != 9 && r != 12 && r != 0 &&
                         func_L01_00511848(&D_L02_001E8040.v40) < 0.349065840f) {
-                        hit = 1;
+                        ground_found = 1;
                     }
                 }
-                if (hit) {
+                if (ground_found) {
                     break;
                 }
             }
-            obj = 0;
-            if (hit) {
+            ground_moby = 0;
+            if (ground_found) {
                 f32 d;
 
                 if (D_L02_001E8040.f18 != 0) {
@@ -189,34 +192,34 @@ s32 func_L02_004BDFD8(vu0_v4 *pos, void *arg1, Out_004BDFD8 *out) {
                     if (!ok) {
                         return 0;
                     }
-                    obj = D_L02_001E8040.f18;
+                    ground_moby = D_L02_001E8040.f18;
                 }
                 if (out != 0) {
-                    out->f38 = D_L02_001E8040.f18;
+                    out->ground_moby = D_L02_001E8040.f18;
                 }
-                vcopy_004BDFD8(&v60, &D_L02_001E8040.v20);
-                vec_sub_ba(&d50, &v60, pos);
-                if (up < func_L01_005114B0(&d50)) {
+                vcopy_004BDFD8(&ledge_point, &D_L02_001E8040.v20);
+                vec_sub_ba(&to_ledge, &ledge_point, pos);
+                if (up < func_L01_005114B0(&to_ledge)) {
                     return 0;
                 }
                 func_0038CF68(&v70, &D_001A4BE0.v20, 0.005f);
-                addi_ab_004BDFD8(&v70, &v60);
+                addi_ab_004BDFD8(&v70, &ledge_point);
                 func_0038CF68(&v80, &D_001A4BE0.v0, -1.0f);
                 addi_ab_004BDFD8(&v80, &v70);
                 if (func_003D3CB0(&v80, &v70, 2, D_001A4BE0.p25C0, 0) != 0 &&
-                    (D_L02_001E8040.f18 == 0 || D_L02_001E8040.f18 != obj)) {
+                    (D_L02_001E8040.f18 == 0 || D_L02_001E8040.f18 != ground_moby)) {
                     return 0;
                 }
                 if (out != 0) {
                     func_0038CF68(&v90, &D_001A4BE0.v20, 0.6f);
-                    addi_ab_004BDFD8(&v90, &v60);
+                    addi_ab_004BDFD8(&v90, &ledge_point);
                     if (func_L01_003FB640(&v90, 4, D_001A4BE0.p25C0, 0.45f) != 0) {
-                        out->f34 |= 1;
+                        out->flags |= 1;
                     } else {
-                        out->f34 &= ~1;
+                        out->flags &= ~1;
                     }
                 }
-                d = func_L01_005114B0(&d50);
+                d = func_L01_005114B0(&to_ledge);
                 if (d + D_001A4BE0.f33C < w) {
                     return 0;
                 }
@@ -225,7 +228,7 @@ s32 func_L02_004BDFD8(vu0_v4 *pos, void *arg1, Out_004BDFD8 *out) {
                 }
                 {
                     vu0_v4 vB0 = {1.0f, 0.0f, lo};
-                    vu0_v4 vC0;
+                    vu0_v4 wall_normal;
                     vu0_v4 vD0;
                     vu0_v4 vE0;
                     vu0_v4 vF0;
@@ -238,16 +241,16 @@ s32 func_L02_004BDFD8(vu0_v4 *pos, void *arg1, Out_004BDFD8 *out) {
 
                     func_0038D000(&vB0, &vB0, &D_001A4BE0.v0);
                     found = 0;
-                    vec_add_ba(&vB0, &vB0, &v60);
+                    vec_add_ba(&vB0, &vB0, &ledge_point);
                     vec_sub_ab(&v90, pos, &vB0);
                     func_L01_00511508(&v90, &v90, 0.0f);
                     addi_ab_004BDFD8(&v90, &vB0);
                     func_0038CF68(&vA0, &D_001A4BE0.v20, -lo / 5.0f);
                     for (j = 0; j < 5; j++) {
                         if (func_003D3CB0(&v90, &vB0, 2, 0, 0) != 0) {
-                            func_0038CF68(&vC0, &D_L02_001E8040.v40, 1.0f);
+                            func_0038CF68(&wall_normal, &D_L02_001E8040.v40, 1.0f);
                             found = 1;
-                            func_L01_00511508(&vC0, &vC0, 0.0f);
+                            func_L01_00511508(&wall_normal, &wall_normal, 0.0f);
                             break;
                         }
                         addi_ab_004BDFD8(&v90, &vA0);
@@ -256,13 +259,13 @@ s32 func_L02_004BDFD8(vu0_v4 *pos, void *arg1, Out_004BDFD8 *out) {
                     if (!found) {
                         return 0;
                     }
-                    if (!(func_0038CE68(&D_001A4BE0.v0, &vC0) < func_0038D098(1.13446403f))) {
+                    if (!(func_0038CE68(&D_001A4BE0.v0, &wall_normal) < func_0038D098(1.13446403f))) {
                         return 0;
                     }
-                    vcopy_004BDFD8(&v120, &v60);
+                    vcopy_004BDFD8(&v120, &ledge_point);
                     step = 0.03f;
                     func_0038CF68(&v110, &D_001A4BE0.v2E0, -0.05f);
-                    func_0038CF68(&v100, &vC0, step);
+                    func_0038CF68(&v100, &wall_normal, step);
                     lim = 2.4f;
                     t = 0.0f;
                     vec_add_ba(&vF0, &v100, &v110);
@@ -272,13 +275,13 @@ s32 func_L02_004BDFD8(vu0_v4 *pos, void *arg1, Out_004BDFD8 *out) {
                     do {
                         if (func_003D3CB0(&vE0, &vD0, 4, D_001A4BE0.p25C0, 0) == 0) {
                             if (out != 0) {
-                                vcopy_004BDFD8(&out->v10, &v120);
-                                func_0038CF68(&v130, &vC0, 0.5f);
-                                func_0038CF68(&out->v0, &D_001A4BE0.v2E0, -z);
-                                vec_add_ba(&out->v0, &v130, &out->v0);
-                                vec_add_ab(&out->v0, &out->v10, &out->v0);
-                                out->f24 = func_0038D160(vC0.x, vC0.y);
-                                out->f28 = 1;
+                                vcopy_004BDFD8(&out->edge_pos, &v120);
+                                func_0038CF68(&v130, &wall_normal, 0.5f);
+                                func_0038CF68(&out->hang_pos, &D_001A4BE0.v2E0, -z);
+                                vec_add_ba(&out->hang_pos, &v130, &out->hang_pos);
+                                vec_add_ab(&out->hang_pos, &out->edge_pos, &out->hang_pos);
+                                out->yaw = func_0038D160(wall_normal.x, wall_normal.y);
+                                out->found = 1;
                             }
                             return 1;
                         }

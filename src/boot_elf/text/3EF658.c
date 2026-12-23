@@ -35,9 +35,10 @@ extern s32 func_003F2738();
 
 /* localdecomp:start func_003EF658 */
 /* from frontbin's twin (already C) */
-void func_003EF658(u8 *p, f32 *a) {
-    *(f32 *)(p + 0x10) = a[0] + (a[2] - a[0]) * 0.5f;
-    *(f32 *)(p + 0x14) = a[1] + (a[3] - a[1]) * 0.5f;
+void func_003EF658(u8 *element, f32 *rect) {
+    /* The position becomes the center of the rectangle. */
+    *(f32 *)(element + 0x10) = rect[0] + (rect[2] - rect[0]) * 0.5f;
+    *(f32 *)(element + 0x14) = rect[1] + (rect[3] - rect[1]) * 0.5f;
 }
 /* localdecomp:end func_003EF658 */
 
@@ -45,41 +46,47 @@ void func_003EF658(u8 *p, f32 *a) {
 #include "structs/sprite.h"
 typedef struct {
     u8 pad0[0x20];
-    f32 ox, oy;
-    u32 bg;
-    f32 depth;
+    f32 shadow_dx, shadow_dy;
+    u32 shadow_color;
+    f32 rotation;
     u8 pad30[8];
     u32 c0, c1, c2, c3;
     u16 tex, frame;
 } Obj_3EF698;
 extern f32 D_001D9698;
 extern f32 D_001D969C;
-static __inline__ SpriteVertexColors fill_3EF698(u32 c) {
-    return (SpriteVertexColors){ c, c, c, c };
+/* Returns a sprite color set with all four corners equal to color. */
+static __inline__ SpriteVertexColors fill_3EF698(u32 color) {
+    return (SpriteVertexColors){ color, color, color, color };
 }
-static __inline__ void draw_3EF698(s32 tex, SpriteVertexColors c, f32 x0, f32 y0, f32 x1, f32 y1, f32 depth) {
+/* Draws the texture over a rectangle given in fractions of the screen, passing the routine its
+   center and half size in pixels, the corner colors and func_0038DF28 of the angle. */
+static __inline__ void draw_3EF698(s32 texture, SpriteVertexColors colors, f32 left, f32 top, f32 right, f32 bottom, f32 angle) {
     extern f32 func_0038DF28(f32);
     extern void func_00397680(s32, f32, f32, f32, f32, const SpriteVertexColors *, f32);
-    f32 hx = (x1 - x0) * 0.5f;
-    f32 hy = (y1 - y0) * 0.5f;
-    func_00397680(tex, (f32)(s32)((x0 + hx) * D_001D9698), (f32)(s32)((y0 + hy) * D_001D969C),
-                  (f32)(s32)(hx * D_001D9698), (f32)(s32)(hy * D_001D969C), &c, func_0038DF28(depth));
+    f32 half_width = (right - left) * 0.5f;
+    f32 half_height = (bottom - top) * 0.5f;
+    func_00397680(texture, (f32)(s32)((left + half_width) * D_001D9698), (f32)(s32)((top + half_height) * D_001D969C),
+                  (f32)(s32)(half_width * D_001D9698), (f32)(s32)(half_height * D_001D969C), &colors, func_0038DF28(angle));
 }
-static __inline__ void drawp_3EF698(s32 tex, SpriteVertexColors *c, f32 x0, f32 y0, f32 x1, f32 y1, f32 depth) {
-    draw_3EF698(tex, (SpriteVertexColors){ c->c0, c->c1, c->c2, c->c3 }, x0, y0, x1, y1, depth);
+/* Same as draw_3EF698, with the corner colors passed by pointer. */
+static __inline__ void drawp_3EF698(s32 texture, SpriteVertexColors *colors, f32 left, f32 top, f32 right, f32 bottom, f32 angle) {
+    draw_3EF698(texture, (SpriteVertexColors){ colors->c0, colors->c1, colors->c2, colors->c3 }, left, top, right, bottom, angle);
 }
-void func_003EF698(Obj_3EF698 *o, f32 *r) {
+/* Draws a sprite's image into rect with its four corner colors and rotation, first as a drop
+   shadow when flag 0x40 is set. */
+void func_003EF698(Obj_3EF698 *element, f32 *rect) {
     extern s32 func_00396D48(s32, s32);
     extern s32 func_003EDEB0(void *, s32);
-    s32 tex = func_00396D48(o->tex, o->frame);
-    SpriteVertexColors col = (SpriteVertexColors){ o->c0, o->c1, o->c2, o->c3 };
-    if (func_003EDEB0(o, 0x40)) {
-        SpriteVertexColors b = fill_3EF698(o->bg);
+    s32 tex = func_00396D48(element->tex, element->frame);
+    SpriteVertexColors colors = (SpriteVertexColors){ element->c0, element->c1, element->c2, element->c3 };
+    if (func_003EDEB0(element, 0x40)) {
+        SpriteVertexColors shadow_colors = fill_3EF698(element->shadow_color);
         {
-            drawp_3EF698(tex, &b, r[0] + o->ox, r[1] + o->oy, r[2] + o->ox, r[3] + o->oy, o->depth);
+            drawp_3EF698(tex, &shadow_colors, rect[0] + element->shadow_dx, rect[1] + element->shadow_dy, rect[2] + element->shadow_dx, rect[3] + element->shadow_dy, element->rotation);
         }
     }
-    drawp_3EF698(tex, &col, r[0], r[1], r[2], r[3], o->depth);
+    drawp_3EF698(tex, &colors, rect[0], rect[1], rect[2], rect[3], element->rotation);
 }
 /* localdecomp:end func_003EF698 */
 
@@ -93,47 +100,49 @@ extern unsigned long func_0039B088(s32);
 extern void func_0038B500(s32, s32, s32, s32, s32, s32, s32, s32, f32, unsigned long, unsigned long);
 /* localdecomp:start func_003EF998 */
 /* the same code as frontbin's func_003EF5E0 */
-s32 func_003EF998(O_3EA078 *o, f32 *r) {
-    OB_3EA078 *ob = o->f50;
-    s32 k38;
-    if ((ob->f0 ^ 2) == 0) {
-        k38 = o->f38;
-        if (func_003EDEB0(o, 0x40)) {
+s32 func_003EF998(O_3EA078 *element, f32 *rect) {
+    OB_3EA078 *loader = element->f50;
+    s32 color;
+    /* Draws the streamed picture only once its object is ready (state 2); the shadow goes first
+       when flag 0x40 is set. */
+    if ((loader->f0 ^ 2) == 0) {
+        color = element->f38;
+        if (func_003EDEB0(element, 0x40)) {
             f32 x1, y1, x0, y0, ox, oy, sc, w, h;
-            s32 a, b, k28;
+            s32 a, b, shadow_color;
             unsigned long res;
-            PP_3EA078 *pp;
-            ox = o->f20;
-            oy = o->f24;
-            k28 = o->f28;
-            pp = (PP_3EA078 *)((s32 (*)())*(s32 *)((u8 *)ob->vt4 + 0x18))(ob);
-            x0 = r[0] + ox;
-            y0 = r[1] + oy;
-            x1 = r[2] + ox;
-            y1 = r[3] + oy;
-            sc = o->f2C;
-            a = pp->f8;
-            b = pp->fC;
+            PP_3EA078 *picture;
+            ox = element->f20;
+            oy = element->f24;
+            shadow_color = element->f28;
+            picture = (PP_3EA078 *)((s32 (*)())*(s32 *)((u8 *)loader->vt4 + 0x18))(loader);
+            x0 = rect[0] + ox;
+            y0 = rect[1] + oy;
+            x1 = rect[2] + ox;
+            y1 = rect[3] + oy;
+            sc = element->f2C;
+            a = picture->f8;
+            b = picture->fC;
             w = x1 - x0;
             h = y1 - y0;
-            res = func_0039B088((s32)pp);
-            func_0038B500((s32)(x0 * D_001D9698), (s32)(y0 * D_001D969C), (s32)(w * D_001D9698), (s32)(h * D_001D969C), 0, 0, a, b, sc, (unsigned long)(u32)k28, res);
+            res = func_0039B088((s32)picture);
+            func_0038B500((s32)(x0 * D_001D9698), (s32)(y0 * D_001D969C), (s32)(w * D_001D9698), (s32)(h * D_001D969C), 0, 0, a, b, sc, (unsigned long)(u32)shadow_color, res);
         }
         {
             f32 x1, y1, x0, y0, sc;
             s32 a, b;
             unsigned long res;
-            PP_3EA078 *pp;
-            pp = (PP_3EA078 *)((s32 (*)())*(s32 *)((u8 *)ob->vt4 + 0x18))(ob);
-            x0 = r[0];
-            y0 = r[1];
-            x1 = r[2] - x0;
-            y1 = r[3] - y0;
-            sc = o->f2C;
-            a = pp->f8;
-            b = pp->fC;
-            res = func_0039B088((s32)pp);
-            func_0038B500((s32)(x0 * D_001D9698), (s32)(y0 * D_001D969C), (s32)(x1 * D_001D9698), (s32)(y1 * D_001D969C), 0, 0, a, b, sc, (unsigned long)(u32)k38, res);
+            PP_3EA078 *picture;
+            picture = (PP_3EA078 *)((s32 (*)())*(s32 *)((u8 *)loader->vt4 + 0x18))(loader);
+            x0 = rect[0];
+            y0 = rect[1];
+            x1 = rect[2] - x0;
+            y1 = rect[3] - y0;
+            sc = element->f2C;
+            a = picture->f8;
+            b = picture->fC;
+            res = func_0039B088((s32)picture);
+            func_0038B500((s32)(x0 * D_001D9698), (s32)(y0 * D_001D969C), (s32)(x1 * D_001D9698), (s32)(y1 * D_001D969C), 0, 0, a, b, sc, (unsigned long)(u32)color, res);
         }
     }
     return 0;
@@ -159,11 +168,11 @@ typedef struct {
     u32 background;
     u8 pad2C[0xC];
     u32 col0, col1, col2, col3;
-    u16 count;
+    u16 image;
     u8 pad4A[2];
-    u8 max, t, state;
+    u8 fade_frames, fade_step, fade_state;
     u8 pad4F;
-    Child_003EFBB0 *child;
+    Child_003EFBB0 *loader;
 } Obj_003EFBB0;
 extern f32 D_001D9698;
 extern f32 D_001D969C;
@@ -173,103 +182,110 @@ extern s32 func_003EF998();
 extern void func_003EF698();
 extern void func_0038C6F0(s32, s32, s32, s32, s32, Color_003EFBB0);
 
-static __inline__ Color_003EFBB0 colors_003EFBB0(u32 c) {
-    return (Color_003EFBB0){ c, c, c, c };
+/* Returns a color set with all four corners equal to color. */
+static __inline__ Color_003EFBB0 colors_003EFBB0(u32 color) {
+    return (Color_003EFBB0){ color, color, color, color };
 }
 
-static __inline__ void fill_003EFBB0(Color_003EFBB0 c, f32 x0, f32 y0, f32 x1, f32 y1) {
-    func_0038C6F0((s32)(x0 * D_001D9698), (s32)(y0 * D_001D969C),
-                  (s32)(x1 * D_001D9698), (s32)(y1 * D_001D969C), 0, c);
+/* Fills a rectangle given in fractions of the screen with the four corner colors. */
+static __inline__ void fill_003EFBB0(Color_003EFBB0 colors, f32 left, f32 top, f32 right, f32 bottom) {
+    func_0038C6F0((s32)(left * D_001D9698), (s32)(top * D_001D969C),
+                  (s32)(right * D_001D9698), (s32)(bottom * D_001D969C), 0, colors);
 }
 
-void func_003EFBB0(Obj_003EFBB0 *o, s32 a1)
+/* Draws a sprite element: runs the fade between images (fade out, load, wait, fade in) by
+   scaling the corner alphas, draws the picture, or plain colored quads when it has no image,
+   then restores the colors. */
+void func_003EFBB0(Obj_003EFBB0 *element, s32 parent_rect)
 {
-    f32 rect[4];
+    f32 bounds[4];
     s32 invisible = 0;
-    u32 c0 = o->col0, c1 = o->col1, c2 = o->col2, c3 = o->col3;
-    u32 al0, al1, al2, al3;
-    s32 diff;
+    u32 color0 = element->col0, color1 = element->col1, color2 = element->col2, color3 = element->col3;
+    u32 alpha0, alpha1, alpha2, alpha3;
+    s32 opacity;
 
-    if (o->child != 0) {
-        al0 = c0 >> 24;
-        al1 = c1 >> 24;
-        al2 = c2 >> 24;
-        al3 = c3 >> 24;
-        switch (o->state) {
+    if (element->loader != 0) {
+        alpha0 = color0 >> 24;
+        alpha1 = color1 >> 24;
+        alpha2 = color2 >> 24;
+        alpha3 = color3 >> 24;
+        /* Fade states: 0 idle, 4 fading the old image out, 2 asking for the new one, 3 waiting
+           until it is ready, 1 fading it in. */
+        switch (element->fade_state) {
         case 0:
-            o->t = 0;
+            element->fade_step = 0;
             break;
         case 4:
-            o->t = o->t + 1;
-            if (o->max < o->t) {
-                o->t = o->max;
-                o->state = 2;
+            element->fade_step = element->fade_step + 1;
+            if (element->fade_frames < element->fade_step) {
+                element->fade_step = element->fade_frames;
+                element->fade_state = 2;
             }
             goto fade;
         case 2:
-            o->child->vt4->fade(o->child, o->count - 1);
-            o->state = 3;
+            element->loader->vt4->fade(element->loader, element->image - 1);
+            element->fade_state = 3;
         case 3:
-            o->t = o->max;
-            if ((o->child->f0 ^ 2) == 0) {
-                o->state = 1;
+            element->fade_step = element->fade_frames;
+            if ((element->loader->f0 ^ 2) == 0) {
+                element->fade_state = 1;
             }
-            al3 = 0;
-            al2 = 0;
-            al1 = 0;
-            al0 = 0;
+            alpha3 = 0;
+            alpha2 = 0;
+            alpha1 = 0;
+            alpha0 = 0;
             break;
         case 1:
-            o->t = o->t - 1;
-            if (o->t == 0) {
-                o->state = 0;
-                o->t = 0;
+            element->fade_step = element->fade_step - 1;
+            if (element->fade_step == 0) {
+                element->fade_state = 0;
+                element->fade_step = 0;
             }
         fade:
-            diff = o->max - o->t;
-            al0 = (u8)((s32)(al0 * diff) / o->max);
-            al1 = (u8)((s32)(al1 * diff) / o->max);
-            al2 = (u8)((s32)(al2 * diff) / o->max);
-            al3 = (u8)((s32)(al3 * diff) / o->max);
+            opacity = element->fade_frames - element->fade_step;
+            alpha0 = (u8)((s32)(alpha0 * opacity) / element->fade_frames);
+            alpha1 = (u8)((s32)(alpha1 * opacity) / element->fade_frames);
+            alpha2 = (u8)((s32)(alpha2 * opacity) / element->fade_frames);
+            alpha3 = (u8)((s32)(alpha3 * opacity) / element->fade_frames);
             break;
         }
         {
-        s32 inv = al0 == 0 && al1 == 0 && al2 == 0 && al3 == 0;
-        o->col0 = (al0 << 24) | (c0 & 0xFFFFFF);
-        o->col1 = (al1 << 24) | (c1 & 0xFFFFFF);
-        o->col2 = (al2 << 24) | (c2 & 0xFFFFFF);
-        o->col3 = (al3 << 24) | (c3 & 0xFFFFFF);
+        s32 inv = alpha0 == 0 && alpha1 == 0 && alpha2 == 0 && alpha3 == 0;
+        element->col0 = (alpha0 << 24) | (color0 & 0xFFFFFF);
+        element->col1 = (alpha1 << 24) | (color1 & 0xFFFFFF);
+        element->col2 = (alpha2 << 24) | (color2 & 0xFFFFFF);
+        element->col3 = (alpha3 << 24) | (color3 & 0xFFFFFF);
         invisible = inv;
         }
     }
 
-    o->vt->fill(o, a1, rect, 1);
-    func_003EE0A8(o, rect);
+    element->vt->fill(element, parent_rect, bounds, 1);
+    func_003EE0A8(element, bounds);
     if (!invisible) {
         s32 more = 1;
 
-        if (o->count != 0) {
-            if (o->child != 0) {
-                more = func_003EF998(o, rect);
+        if (element->image != 0) {
+            if (element->loader != 0) {
+                more = func_003EF998(element, bounds);
             } else {
-                func_003EF698(o, rect);
+                func_003EF698(element, bounds);
                 more = 0;
             }
         }
         if (more != 0) {
-            if (func_003EDEB0(o, 0x40)) {
-                fill_003EFBB0(colors_003EFBB0(o->background), rect[0] + o->offx, rect[1] + o->offy,
-                              rect[2] + o->offx, rect[3] + o->offy);
+            if (func_003EDEB0(element, 0x40)) {
+                fill_003EFBB0(colors_003EFBB0(element->background), bounds[0] + element->offx, bounds[1] + element->offy,
+                              bounds[2] + element->offx, bounds[3] + element->offy);
             }
-            fill_003EFBB0((Color_003EFBB0){ o->col0, o->col1, o->col2, o->col3 },
-                          rect[0], rect[1], rect[2], rect[3]);
+            fill_003EFBB0((Color_003EFBB0){ element->col0, element->col1, element->col2, element->col3 },
+                          bounds[0], bounds[1], bounds[2], bounds[3]);
         }
     }
-    if (o->child != 0) {
-        o->col0 = c0;
-        o->col1 = c1;
-        o->col2 = c2;
-        o->col3 = c3;
+    if (element->loader != 0) {
+        element->col0 = color0;
+        element->col1 = color1;
+        element->col2 = color2;
+        element->col3 = color3;
     }
 }
 /* localdecomp:end func_003EFBB0 */
@@ -285,28 +301,31 @@ typedef struct { u8 b[16]; } B16_3E98B8_3EEE20_xr003EFF68;
 typedef struct { u8 pad[0x10]; f32 f10, f14, f18, f1C, f20, f24; } O_3E98B8_3EEE20_xr003EFF68;
 extern void func_003EDEF8(void *, s32 *, s32 *);
 
-void func_003EFF68(O_3E98B8_3EEE20_xr003EFF68 *o, f32 *p, f32 *out, s32 flag) {
+/* Works out a sprite's rectangle from its position (a fraction of the parent rectangle), size
+   and, when flag is set, alignment; with flag 0x40 the rectangle is widened to take in the drop
+   shadow. */
+void func_003EFF68(O_3E98B8_3EEE20_xr003EFF68 *element, f32 *parent_rect, f32 *bounds, s32 align) {
     f32 sy = 2.0f;
     f32 ay = 0.0f;
     f32 sx = 2.0f;
     f32 ax = 0.0f;
-    f32 t[4];
+    f32 shadow_bounds[4];
     f32 x0, y0, h, dx, dy;
-    s32 k1, k2;
-    if (flag) do {
-        k1 = 0;
-        k2 = 0;
-        func_003EDEF8(o, &k1, &k2);
-        if (k1 != 3) {
-            if (k1 == 1) {
+    s32 horizontal, vertical;
+    if (align) do {
+        horizontal = 0;
+        vertical = 0;
+        func_003EDEF8(element, &horizontal, &vertical);
+        if (horizontal != 3) {
+            if (horizontal == 1) {
                 ax = 1.0f;
             } else {
                 sx = 2.0f;
                 ax = -1.0f;
             }
         }
-        if (k2 != 3) {
-            if (k2 == 2) {
+        if (vertical != 3) {
+            if (vertical == 2) {
                 sy = 2.0f;
                 ay = -1.0f;
             } else {
@@ -315,57 +334,60 @@ void func_003EFF68(O_3E98B8_3EEE20_xr003EFF68 *o, f32 *p, f32 *out, s32 flag) {
             }
         }
     } while (0);
-    x0 = o->f10;
-    x0 = (p[2] - p[0]) * x0 + p[0];
-    y0 = o->f14;
-    y0 = (p[3] - p[1]) * y0 + p[1];
-    out[0] = (x0 - o->f18 / sx) + (ax * o->f18) / sx;
-    h = o->f1C;
-    out[1] = (y0 - h / sy) + (ay * h) / sy;
-    out[2] = out[0] + o->f18;
-    out[3] = out[1] + o->f1C;
-    if (func_003EDEB0(o, 0x40)) {
-        dx = o->f20;
-        dy = o->f24;
-        func_0011A264(t, 0, 0x10);
-        *(B16_3E98B8_3EEE20_xr003EFF68 *)t = *(B16_3E98B8_3EEE20_xr003EFF68 *)out;
-        t[0] += dx;
-        t[2] += dx;
-        t[1] += dy;
-        t[3] += dy;
-        out[0] = (t[0] < out[0]) ? t[0] : out[0];
-        out[2] = (out[2] < t[2]) ? t[2] : out[2];
-        out[3] = (out[3] < t[3]) ? t[3] : out[3];
-        out[1] = (t[1] < out[1]) ? t[1] : out[1];
+    x0 = element->f10;
+    x0 = (parent_rect[2] - parent_rect[0]) * x0 + parent_rect[0];
+    y0 = element->f14;
+    y0 = (parent_rect[3] - parent_rect[1]) * y0 + parent_rect[1];
+    bounds[0] = (x0 - element->f18 / sx) + (ax * element->f18) / sx;
+    h = element->f1C;
+    bounds[1] = (y0 - h / sy) + (ay * h) / sy;
+    bounds[2] = bounds[0] + element->f18;
+    bounds[3] = bounds[1] + element->f1C;
+    if (func_003EDEB0(element, 0x40)) {
+        dx = element->f20;
+        dy = element->f24;
+        func_0011A264(shadow_bounds, 0, 0x10);
+        *(B16_3E98B8_3EEE20_xr003EFF68 *)shadow_bounds = *(B16_3E98B8_3EEE20_xr003EFF68 *)bounds;
+        shadow_bounds[0] += dx;
+        shadow_bounds[2] += dx;
+        shadow_bounds[1] += dy;
+        shadow_bounds[3] += dy;
+        bounds[0] = (shadow_bounds[0] < bounds[0]) ? shadow_bounds[0] : bounds[0];
+        bounds[2] = (bounds[2] < shadow_bounds[2]) ? shadow_bounds[2] : bounds[2];
+        bounds[3] = (bounds[3] < shadow_bounds[3]) ? shadow_bounds[3] : bounds[3];
+        bounds[1] = (shadow_bounds[1] < bounds[1]) ? shadow_bounds[1] : bounds[1];
     }
 }
 /* localdecomp:end func_003EFF68 */
 
 /* localdecomp:start func_003F01C8 */
-s32 func_003F01C8(void *arg0, s32 arg1) {
-    s32 (*temp_v0)(s32);
-    s32 temp_v1;
-    void *temp_a0;
+/* If the sprite's image object is in state 1 or 8, asks it to load the current image; then calls
+   the callback at +0x34, if any, with arg. Returns 0. */
+s32 func_003F01C8(void *element, s32 arg) {
+    s32 (*callback_fn)(s32);
+    s32 loader_state;
+    void *loader;
 
-    if ((*(u16 *)((u8 *)(arg0) + 0x48)) != 0) {
-        temp_a0 = (*(void **)((u8 *)(arg0) + 0x50));
-        if ((temp_a0 != 0) && ((temp_v1 = (*(s32 *)((u8 *)(temp_a0) + 0)), ((temp_v1 ^ 1) == 0)) || ((temp_v1 ^ 8) == 0))) {
-            (*(s32 (**)(void *, s32))((u8 *)((*(void **)((u8 *)(temp_a0) + 4))) + 8))(temp_a0, (*(u16 *)((u8 *)(arg0) + 0x48)) - 1);
+    if ((*(u16 *)((u8 *)(element) + 0x48)) != 0) {
+        loader = (*(void **)((u8 *)(element) + 0x50));
+        if ((loader != 0) && ((loader_state = (*(s32 *)((u8 *)(loader) + 0)), ((loader_state ^ 1) == 0)) || ((loader_state ^ 8) == 0))) {
+            (*(s32 (**)(void *, s32))((u8 *)((*(void **)((u8 *)(loader) + 4))) + 8))(loader, (*(u16 *)((u8 *)(element) + 0x48)) - 1);
         }
     }
-    temp_v0 = (*(s32 (**)(s32))((u8 *)(arg0) + 0x34));
-    if (temp_v0 != 0) {
-        temp_v0(arg1);
+    callback_fn = (*(s32 (**)(s32))((u8 *)(element) + 0x34));
+    if (callback_fn != 0) {
+        callback_fn(arg);
     }
     return 0;
 }
 /* localdecomp:end func_003F01C8 */
 
 /* localdecomp:start func_003F0250 */
-void func_003F0250(void *p, s32 v) {
-    *((u8 *)p + 0x4C) = v;
-    if ((u8)v == 0) {
-        *((u8 *)p + 0x4C) = 1;
+/* Sets how many frames each half of a sprite's image fade lasts; 0 is stored as 1. */
+void func_003F0250(void *element, s32 frames) {
+    *((u8 *)element + 0x4C) = frames;
+    if ((u8)frames == 0) {
+        *((u8 *)element + 0x4C) = 1;
     }
 }
 /* localdecomp:end func_003F0250 */

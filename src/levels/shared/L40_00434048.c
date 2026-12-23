@@ -8,67 +8,66 @@ extern s32 func_L40_00449B20(s32);
 extern s32 func_L40_00449C10(void);
 extern s32 func_L40_0044A430(s32 a0);
 
-/* check_pick_request: Picks a random request for the consistency check: it draws a mode by weights (75 for the first kind if D_001A6A80 bit 0 is set, 75 more when bit 1 is set, 25 for the third if D_001A6A80[1] is set), then looks for a random place that is valid (up to 20 tries).
- * Consistency check between consoles (the consoles ask each other for the value at a random place in the game data and compare the answers; it reads like a tamper check).
- * @param a0 receives the request code.
- * @param a1 receives 1 for the second kind of request, else 0.
- * @return the lookup result id, or 0 when none was found.
- */
+/* check_pick_request: picks a request for the consistency check between consoles, which ask each
+   other for the value at a random place in the game data and compare the answers (it reads like
+   a tamper check). Draws one of three ways of choosing by weight (75 if bit 0 of D_001A6A80 is
+   set, 75 if bit 1 is set, 25 if D_001A6A80[1] is non-zero), then tries up to 20 more times
+   until a place is accepted. Returns the request id, or 0 when none was accepted; code_out
+   receives the request code and kind_out 1 for the second kind of request. */
 s32 func_L40_00434048(s32 *code_out, u8 *kind_out) {
-    s32 a;
-    s32 b;
-    s32 c;
-    s32 r;
+    s32 second_weight;
+    s32 first_weight;
+    s32 third_weight;
+    s32 roll;
     s32 i;
-    s32 result;
+    s32 request_id;
 
     *code_out = -1;
     *kind_out = 0;
-    a = 0;
-    b = 75;
-    c = 25;
-    if (D_001A6A80[0] & 2) a = b;
-    if (!(D_001A6A80[0] & 1)) b = 0;
-    if (D_001A6A80[1] == 0) c = 0;
-    r = func_L39_005B4398(b + a + c);
-    if (r <= b) {
+    second_weight = 0;
+    first_weight = 75;
+    third_weight = 25;
+    if (D_001A6A80[0] & 2) second_weight = first_weight;
+    if (!(D_001A6A80[0] & 1)) first_weight = 0;
+    if (D_001A6A80[1] == 0) third_weight = 0;
+    roll = func_L39_005B4398(first_weight + second_weight + third_weight);
+    if (roll <= first_weight) {
         *code_out = func_0019D510() & ~1;
-        result = func_L40_00449B20(*code_out);
-        for (i = 0; result == 0; i++) {
+        request_id = func_L40_00449B20(*code_out);
+        for (i = 0; request_id == 0; i++) {
             *code_out = func_0019D510() & ~1;
-            result = func_L40_00449B20(*code_out);
+            request_id = func_L40_00449B20(*code_out);
             if (i == 20) break;
         }
-    } else if (r - b <= c) {
+    } else if (roll - first_weight <= third_weight) {
         *code_out = func_0019D510() & ~1;
-        result = func_L40_0044A430(*code_out);
+        request_id = func_L40_0044A430(*code_out);
         *kind_out = 1;
-        for (i = 0; result == 0; i++) {
+        for (i = 0; request_id == 0; i++) {
             *code_out = func_0019D510() & ~1;
-            result = func_L40_0044A430(*code_out);
+            request_id = func_L40_0044A430(*code_out);
             if (i == 20) break;
         }
     } else {
         *code_out = func_L40_00449C10();
-        result = func_L40_0044A430(*code_out);
+        request_id = func_L40_0044A430(*code_out);
         *kind_out = 1;
-        for (i = 0; result == 0; i++) {
+        for (i = 0; request_id == 0; i++) {
             *code_out = func_L40_00449C10();
-            result = func_L40_00449B20(*code_out);
+            request_id = func_L40_00449B20(*code_out);
             if (i == 20) break;
         }
     }
-    return result;
+    return request_id;
 }
 /* localdecomp:end func_L40_00434048 */
 
 /* localdecomp:start func_L40_004341E8 */
 extern s32 func_L40_00449788(s32 a0, u8 *a1);
 extern s32 func_L40_0044A4C8(s32 a0, u8 *a1);
-/* check_entry_resolve: Tries to resolve a pending check entry (its word +4 set): looks the answer up in the cache for its kind; when found, the entry is cleared. Consistency check between consoles (the consoles ask each other for the value at a random place in the game data and compare the answers; it reads like a tamper check).
- * @param a0 the entry (+8 id, +0xA kind).
- * @return 1 when the entry is no longer pending.
- */
+/* check_entry_resolve: for an entry of the consistency check that is still pending (word +4
+   set), looks the answer up in the cache for its kind (+0xA) by its id (+8) and clears the
+   pending word when found. Returns 1 when the entry is no longer pending. */
 s32 func_L40_004341E8(u8 *entry) {
     s32 found;
     if (*(s32 *)(entry + 4) != 0) {
@@ -87,9 +86,8 @@ s32 func_L40_004341E8(u8 *entry) {
 
 /* localdecomp:start func_L40_00434248 */
 extern void *func_L39_0066DD30(s32, s32, s32);
-/* check_event0_pending: Tells whether a moby has an unsent kind-0 network event.
- * @param a0 the moby.
- */
+/* check_event0_pending: tells whether the check moby has an unsent kind 0 network event. Returns
+   1 or 0. */
 s32 func_L40_00434248(s32 moby) {
     return func_L39_0066DD30(moby, 0, 0) != 0;
 }
@@ -122,18 +120,18 @@ typedef struct {
     S_00434270 f58[8];
 } P_00434270;
 
-/* check_send_request: Starts a check round: clears the moby's record, picks a request (check_pick_request), sends it in a kind-0 network event (the code and the kind) and logs it in the entry of this console's client slot with the time.
- * If no request could be made the empty event is sent at once.
- * @param a0 the check moby.
- */
+/* check_send_request: starts a check round. Clears the moby's record, picks a request
+   (check_pick_request), sends the code and kind in a kind 0 network event and logs it with the
+   time in the entry of this console's client slot. When no request could be made the empty event
+   is handed to func_L39_006626E8. */
 void func_L40_00434270(u8 *moby) {
     u8 kind[16];
     u8 kind_byte[16];
     s32 code[2];
     P_00434270 *rec;
     u8 *event;
-    s32 result;
-    s32 i;
+    s32 request_id;
+    s32 client_slot;
 
     rec = *(P_00434270 **)(moby + 0x68);
     event = ((u8 * (*)(u8 *, s32, s32, s32))func_L39_0066DCC8)(moby, 0, 0, 0);
@@ -141,18 +139,18 @@ void func_L40_00434270(u8 *moby) {
     func_0011D534(rec->f20, 0, 0xC);
     func_0011D534(rec->f50, 0, 8);
     rec->f14 = 0;
-    result = func_L40_00434048(&code[0], kind);
-    if (result != 0) {
+    request_id = func_L40_00434048(&code[0], kind);
+    if (request_id != 0) {
         code[1] = code[0];
         func_L39_00662AA0(event, &code[1], 4);
         kind_byte[0] = kind[0];
         func_L39_00662AA0(event, kind_byte, 1);
-        i = D_001A5CD0[2];
-        func_0011D534(&rec->f58[i], 0, 0xC);
-        rec->f58[i].f8 = result;
-        rec->f58[i].f4 = 1;
-        rec->f58[i].f0 = 0;
-        rec->f58[i].fA = kind[0];
+        client_slot = D_001A5CD0[2];
+        func_0011D534(&rec->f58[client_slot], 0, 0xC);
+        rec->f58[client_slot].f8 = request_id;
+        rec->f58[client_slot].f4 = 1;
+        rec->f58[client_slot].f0 = 0;
+        rec->f58[client_slot].fA = kind[0];
         rec->f10 = 1;
         rec->f14 = D_001A5CD0[0x128 / 4];
     } else {
@@ -165,29 +163,24 @@ void func_L40_00434270(u8 *moby) {
 extern s32 func_L39_0066DCC8(int, int, int, int);
 extern void func_L39_00662AA0(u8 *a0, void *a1, s32 a2);
 
-/* check_send_answer: Queues a kind-1 network event with the answering client's index (as send priority) and the value found.
- * @param a0 the check moby.
- * @param a1 the client index.
- * @param a2 the value.
- */
+/* check_send_answer: queues a kind 1 network event carrying the value found, with the client
+   index stored at event +0x50 (probably the send priority). */
 void func_L40_00434398(s32 moby, s32 client, s32 value)
 {
-    s32 data;
+    s32 payload;
     s32 client_byte = client & 0xFF;
     u8 *event = ((u8 * (*)(s32, s32, s32, s32))func_L39_0066DCC8)(moby, 1, 0, 0);
 
     *(s32 *)(event + 0x50) = client_byte;
-    data = value;
-    func_L39_00662AA0(event, &data, 4);
+    payload = value;
+    func_L39_00662AA0(event, &payload, 4);
 }
 /* localdecomp:end func_L40_00434398 */
 
 /* localdecomp:start func_L40_004343F0 */
 extern s32 func_L39_0066DCC8(int, int, int, int);
 
-/* check_send_report: Queues a kind-2 network event: the report that the answers did not agree.
- * @param a0 the check moby.
- */
+/* check_send_report: queues a kind 2 network event, the report that the answers did not agree. */
 void func_L40_004343F0(int moby)
 {
     func_L39_0066DCC8(moby, 2, 0, 0);

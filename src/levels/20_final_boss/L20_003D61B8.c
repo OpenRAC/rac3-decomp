@@ -35,89 +35,92 @@ extern u8 D_L20_001DEBB0;
 extern u8 D_L20_001DEBB4;
 extern u8 D_L20_001DEBB8;
 
-s32 func_L20_003D61B8(u8 *obj) {
-    u8 *p = *(u8 **)(obj + 0x68);
-    u8 *o;
-    s32 saved;
+/* Per-frame upkeep for the final boss; returns 1 if setup asked for it to be removed. Advances
+   the fight phase as health drops, handles damage and its reaction, counts a hero death, picks a
+   flinch or idle animation, seeks a target and updates the health bar. */
+s32 func_L20_003D61B8(u8 *moby) {
+    u8 *pvars = *(u8 **)(moby + 0x68);
+    u8 *other;
+    s32 health_before_hit;
 
-    if (obj[0x20] == 0) {
-        if (func_L20_003D65D0(obj) != 0) {
+    if (moby[0x20] == 0) {
+        if (func_L20_003D65D0(moby) != 0) {
             return 1;
         }
     }
-    if (700.0f <= fabs_asm(*(f32 *)(p + 0x30) - (f32)*(s32 *)(p + 0x650))) {
-        for (o = D_L20_001E02A8; o != 0; o = *(u8 **)(o + 0x28)) {
-            if (*(s16 *)(o + 0xAA) == 0x1941) {
-                func_L02_003A02D8(o, 0);
+    if (700.0f <= fabs_asm(*(f32 *)(pvars + 0x30) - (f32)*(s32 *)(pvars + 0x650))) {
+        for (other = D_L20_001E02A8; other != 0; other = *(u8 **)(other + 0x28)) {
+            if (*(s16 *)(other + 0xAA) == 0x1941) {
+                func_L02_003A02D8(other, 0);
             }
         }
-        *(s32 *)(p + 0x650) = (s32)*(f32 *)(p + 0x30);
+        *(s32 *)(pvars + 0x650) = (s32)*(f32 *)(pvars + 0x30);
     }
-    if (*(f32 *)(p + 0x30) < (f32)*(s32 *)(p + 0x620)) {
-        if (*(s32 *)(p + 0x5CC) < 2) {
+    if (*(f32 *)(pvars + 0x30) < (f32)*(s32 *)(pvars + 0x620)) {
+        if (*(s32 *)(pvars + 0x5CC) < 2) {
             D_L20_001DEBEC = 1;
-            *(s32 *)(p + 0x638) = 1;
-            *(s32 *)(p + 0x5CC) = 2;
+            *(s32 *)(pvars + 0x638) = 1;
+            *(s32 *)(pvars + 0x5CC) = 2;
         }
     }
-    if (*(f32 *)(p + 0x30) < (f32)*(s32 *)(p + 0x624)) {
-        if (*(s32 *)(p + 0x5CC) != 3) {
-            *(s32 *)(p + 0x5CC) = 3;
+    if (*(f32 *)(pvars + 0x30) < (f32)*(s32 *)(pvars + 0x624)) {
+        if (*(s32 *)(pvars + 0x5CC) != 3) {
+            *(s32 *)(pvars + 0x5CC) = 3;
         }
     }
-    if (*(f32 *)(p + 0x30) < (f32)*(s32 *)(p + 0x628)) {
-        if (*(s32 *)(p + 0x5CC) != 4) {
-            *(s32 *)(p + 0x5CC) = 4;
+    if (*(f32 *)(pvars + 0x30) < (f32)*(s32 *)(pvars + 0x628)) {
+        if (*(s32 *)(pvars + 0x5CC) != 4) {
+            *(s32 *)(pvars + 0x5CC) = 4;
         }
     }
-    func_L20_003D5FF0(obj);
-    saved = (s32)*(f32 *)(p + 0x30);
-    if (func_L01_00452FB0(obj, p + 0x160, 0, 0, 0) != 0) {
-        if (*(s32 *)(p + 0x664) == 0) {
-            *(s32 *)(p + 0x664) = 100;
-            func_003A52A0(7, 0, obj);
+    func_L20_003D5FF0(moby);
+    health_before_hit = (s32)*(f32 *)(pvars + 0x30);
+    if (func_L01_00452FB0(moby, pvars + 0x160, 0, 0, 0) != 0) {
+        if (*(s32 *)(pvars + 0x664) == 0) {
+            *(s32 *)(pvars + 0x664) = 100;
+            func_003A52A0(7, 0, moby);
         }
-        func_L02_0034FD58(obj);
+        func_L02_0034FD58(moby);
     }
-    if (*(f32 *)(p + 0x30) < (f32)saved) {
-        p[0x167] = D_L20_001DEBB0;
-        p[0x168] = D_L20_001DEBB4;
-        p[0x169] = D_L20_001DEBB8;
-        func_003C4A40(obj, p + 0x160);
+    if (*(f32 *)(pvars + 0x30) < (f32)health_before_hit) {
+        pvars[0x167] = D_L20_001DEBB0;
+        pvars[0x168] = D_L20_001DEBB4;
+        pvars[0x169] = D_L20_001DEBB8;
+        func_003C4A40(moby, pvars + 0x160);
     }
     if (D_L20_001E2698 == D_L20_001D67A8 && D_1A4BE0.w2850 <= 0) {
         D_L20_001D67A8 = D_L20_001E2698 + 1;
     }
     if (D_1A4BE0.w2850 <= 0) {
-        if (obj[0x95] != 4 && obj[0x20] != 5 && obj[0x20] != 6) {
+        if (moby[0x95] != 4 && moby[0x20] != 5 && moby[0x20] != 6) {
             if (func_00382468(2) != 0) {
-                if (obj[0x43] != 3) {
-                    func_003C3A10(obj, 3, 0, 6);
+                if (moby[0x43] != 3) {
+                    func_003C3A10(moby, 3, 0, 6);
                 }
             } else {
-                if (obj[0x43] != 4) {
-                    func_003C3A10(obj, 4, 0, 6);
+                if (moby[0x43] != 4) {
+                    func_003C3A10(moby, 4, 0, 6);
                 }
             }
-            func_L01_004450F0(obj, 0x1F, 4);
+            func_L01_004450F0(moby, 0x1F, 4);
         }
     }
-    if (p[0x5F] != 0) {
-        func_L01_00456BD0(obj, 5);
-        if (obj[0x95] == 0) {
-            func_L01_00456C98(obj, *(s32 *)(p + 0x2C0), 0, 0, 0, 0, 3, 0, 0, 0, *(f32 *)(p + 0x2C4), 10.0f, 1.0f);
+    if (pvars[0x5F] != 0) {
+        func_L01_00456BD0(moby, 5);
+        if (moby[0x95] == 0) {
+            func_L01_00456C98(moby, *(s32 *)(pvars + 0x2C0), 0, 0, 0, 0, 3, 0, 0, 0, *(f32 *)(pvars + 0x2C4), 10.0f, 1.0f);
         } else {
-            func_L01_00456C98(obj, *(s32 *)(p + 0x2C8), 0, 0, 0, 0, 3, 0, 0, 0, *(f32 *)(p + 0x2CC), 10.0f, 1.0f);
+            func_L01_00456C98(moby, *(s32 *)(pvars + 0x2C8), 0, 0, 0, 0, 3, 0, 0, 0, *(f32 *)(pvars + 0x2CC), 10.0f, 1.0f);
         }
     } else {
-        func_L01_00456BD0(obj, 3);
-        if (obj[0x95] == 0) {
-            func_L01_00456C98(obj, *(s32 *)(p + 0x2C0), 0, 0, 0, 0, 1, 0, 0, 0, *(f32 *)(p + 0x2C4), 10.0f, 1.0f);
+        func_L01_00456BD0(moby, 3);
+        if (moby[0x95] == 0) {
+            func_L01_00456C98(moby, *(s32 *)(pvars + 0x2C0), 0, 0, 0, 0, 1, 0, 0, 0, *(f32 *)(pvars + 0x2C4), 10.0f, 1.0f);
         } else {
-            func_L01_00456C98(obj, *(s32 *)(p + 0x2C8), 0, 0, 0, 0, 1, 0, 0, 0, *(f32 *)(p + 0x2CC), 10.0f, 1.0f);
+            func_L01_00456C98(moby, *(s32 *)(pvars + 0x2C8), 0, 0, 0, 0, 1, 0, 0, 0, *(f32 *)(pvars + 0x2CC), 10.0f, 1.0f);
         }
     }
-    func_L02_003FB148(5, 0, *(f32 *)(p + 0x30) / (f32)*(s16 *)(p + 0x34));
+    func_L02_003FB148(5, 0, *(f32 *)(pvars + 0x30) / (f32)*(s16 *)(pvars + 0x34));
     return 0;
 }
 /* localdecomp:end func_L20_003D61B8 */

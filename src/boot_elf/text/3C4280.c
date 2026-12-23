@@ -18,23 +18,26 @@ extern s32 func_00381C60();
 extern f32 func_0038D318();
 /* localdecomp:start func_003C4280 */
 extern f32 D_001D99B8_003C4280 __attribute__((section(".data")));
-f32 func_003C4280(f32 *p, void *out) {
-    f32 t;
+/* Returns the surface height at pos: that of the flat circular surface around D_001D99B0
+   (probably water) when pos is within 0.5 of it, else pos's own height. Writes an upward normal
+   to out if given, except when func_00381C60 supplies the height. */
+f32 func_003C4280(f32 *pos, void *normal) {
+    f32 height;
     if (D_001D99C0 != 0) {
-        t = p[2];
-        if (((s32 (*)(f32 *, f32, f32, f32))func_00381C60)(&t, p[0], p[1], p[2]) != 0) return t;
+        height = pos[2];
+        if (((s32 (*)(f32 *, f32, f32, f32))func_00381C60)(&height, pos[0], pos[1], pos[2]) != 0) return height;
     }
     if (D_001D99A8 != 0) {
-        if (__builtin_fabsf(p[2] - D_001D99B8_003C4280) < 0.5f && func_0038D318(p, D_001D99B0) < D_001D99BC) {
-            if (out != 0) {
-                __asm__ __volatile__("vmr32.xyzw $vf1, $vf0\n\tsqc2 $vf1, 0(%0)" : : "r"(out) : "memory");
+        if (__builtin_fabsf(pos[2] - D_001D99B8_003C4280) < 0.5f && func_0038D318(pos, D_001D99B0) < D_001D99BC) {
+            if (normal != 0) {
+                __asm__ __volatile__("vmr32.xyzw $vf1, $vf0\n\tsqc2 $vf1, 0(%0)" : : "r"(normal) : "memory");
             }
             return D_001D99B8_003C4280;
         }
     }
-    if (out != 0) {
-        __asm__ __volatile__("vmr32.xyzw $vf1, $vf0\n\tsqc2 $vf1, 0(%0)" : : "r"(out) : "memory");
+    if (normal != 0) {
+        __asm__ __volatile__("vmr32.xyzw $vf1, $vf0\n\tsqc2 $vf1, 0(%0)" : : "r"(normal) : "memory");
     }
-    return p[2];
+    return pos[2];
 }
 /* localdecomp:end func_003C4280 */

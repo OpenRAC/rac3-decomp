@@ -543,64 +543,69 @@ extern void func_0012F2A0_0012F608(s32, s32, void *);
 /* localdecomp:start func_0012F728 */
 typedef struct {
     u8 pad[0x10];
-    s32 x10;
+    s32 open;
     u8 pad2[0x8];
 } Slot_12F728;
 
 typedef struct {
     u8 pad[0x50];
-    u16 act[0xA];
-    u8 x64;
-    u8 x65;
+    u16 mode_table[0xA];
+    u8 model;
+    u8 current_id;
     u8 pad66[2];
-    u8 x68;
-    u8 x69;
+    u8 mode_count;
+    u8 current_mode_offset;
     u8 pad6A[7];
-    u8 x71;
-    u8 x72;
+    u8 request_state;
+    u8 info_ready;
     u8 pad73[0xD];
 } Info_12F728;
 
-s32 func_0012F728(s32 port, s32 slot, s32 term, s32 offs) {
-    Info_12F728 info;
-    u8 b;
+/* Queries the controller modes of an open pad. Query 1 returns the current ID type, 2 the
+   current extended ID, 3 the current mode's table offset, and 4 the number of modes (index -1)
+   or the mode table entry at index. Returns 0 when not available. */
+s32 func_0012F728(s32 port, s32 slot, s32 query, s32 index) {
+    Info_12F728 data;
+    u8 current_id;
 
     if (D_15BB90_0012F608[port][slot].x10 == 0) {
         return 0;
     }
-    func_0012F2A0_0012F608(port, slot, &info);
-    if (info.x72 != 1) {
+    func_0012F2A0_0012F608(port, slot, &data);
+    if (data.info_ready != 1) {
         return 0;
     }
-    if (info.x71 == 2) {
+    if (data.request_state == 2) {
         return 0;
     }
-    switch (term) {
+    switch (query) {
     case 1:
-        b = info.x65;
-        if (b == 0xF3) {
+        current_id = data.current_id;
+        /* ID 0xF3 is probably the pad's configuration mode, which is not reported as a
+           controller type. */
+        if (current_id == 0xF3) {
             return 0;
         }
-        return b >> 4;
+        return current_id >> 4;
     case 2:
-        if (info.x64 == 1) {
+        if (data.model == 1) {
             return 0;
         }
-        return info.act[info.x69];
+        return data.mode_table[data.current_mode_offset];
     case 3:
-        if (info.x64 == 1) {
+        if (data.model == 1) {
             return 0;
         }
-        return info.x69;
+        return data.current_mode_offset;
     case 4:
-        if (info.x64 == 1) {
+        if (data.model == 1) {
             return 0;
         }
-        if (offs == -1) {
-            return info.x68;
+        if (index == -1) {
+            return data.mode_count;
         }
-        if (offs < info.x68) {
-            return info.act[offs];
+        if (index < data.mode_count) {
+            return data.mode_table[index];
         }
         return 0;
     }
@@ -610,65 +615,71 @@ s32 func_0012F728(s32 port, s32 slot, s32 term, s32 offs) {
 
 /* localdecomp:start func_0012F860 */
 typedef struct {
-    int f0;
-    int f4;
-    int f8;
-    int fC;
-    int f10;
-    int f14;
+    int command;
+    int port;
+    int slot;
+    int mode;
+    int lock;
+    int result;
     u8 pad18[0x80 - 0x18];
 } PadBuf_12F860;
 extern PadBuf_12F860 D_15BD80;
 extern u8 D_15BB40[];
 extern void func_0012F4F0_0012F860(int port, int slot, int n);
 
-int func_0012F860(int port, int slot, int a, int b)
+/* Sends pad RPC command 6, which sets the main mode (mode offset and lock setting) of a port and
+   slot. When the reply is 1 the request state is set to 2 (busy). Returns the reply, or 0 if the
+   call fails. */
+int func_0012F860(int port, int slot, int mode, int lock)
 {
-    PadBuf_12F860 *p;
-    int r;
+    PadBuf_12F860 *packet;
+    int result;
 
-    p = &D_15BD80;
-    p->fC = a;
-    p->f10 = b;
-    D_15BD80.f0 = 6;
-    p->f4 = port;
-    p->f8 = slot;
-    if (func_00122810(D_15BB40, 1, 0, p, 0x80, p, 0x80, 0, 0) < 0) {
+    packet = &D_15BD80;
+    packet->mode = mode;
+    packet->lock = lock;
+    D_15BD80.command = 6;
+    packet->port = port;
+    packet->slot = slot;
+    if (func_00122810(D_15BB40, 1, 0, packet, 0x80, packet, 0x80, 0, 0) < 0) {
         return 0;
     }
-    r = p->f14;
-    if (r == 1) {
+    result = packet->result;
+    if (result == 1) {
         func_0012F4F0_0012F860(port, slot, 2);
-        r = p->f14;
+        result = packet->result;
     }
-    return r;
+    return result;
 }
 /* localdecomp:end func_0012F860 */
 
 /* localdecomp:start func_0012F918 */
 /* libpad: set the actuator alignment (scePadSetActAlign-style); 2.9-ee-991111 */
-typedef struct { u8 pad0[4]; s32 x4; s32 x8; u8 act[6]; } B_12F918;
-typedef struct { u8 pad0[4]; B_12F918 *x4; u8 pad8[0x1C - 8]; } P_12F918;
+typedef struct { u8 pad0[4]; s32 x4; s32 length; u8 act[6]; } B_12F918;
+typedef struct { u8 pad0[4]; B_12F918 *send_buffer; u8 pad8[0x1C - 8]; } P_12F918;
 
 extern void func_0012F2A0_0012F918(s32, s32, u8 *);
 extern s32 func_0012EFA0(s32, s32);
 extern P_12F918 D_15BB90_0012F918[][4];
 
-s32 func_0012F918(s32 port, s32 slot, u8 *data) {
-    u8 info[0x80];
-    B_12F918 *buf;
+/* Sets the values of a pad's actuators (vibration motors): copies 6 bytes from data into the
+   slot's send buffer and DMAs it to the IOP. Returns 1 on success, 0 if the pad data is not
+   ready or the transfer fails. */
+s32 func_0012F918(s32 port, s32 slot, u8 *values) {
+    u8 data_block[0x80];
+    B_12F918 *send_buffer;
     s32 i;
 
-    func_0012F2A0_0012F918(port, slot, info);
-    if (info[0x72] != 1) {
+    func_0012F2A0_0012F918(port, slot, data_block);
+    if (data_block[0x72] != 1) {
         return 0;
     }
-    buf = D_15BB90_0012F918[port][slot].x4;
+    send_buffer = D_15BB90_0012F918[port][slot].send_buffer;
     for (i = 0; i < 6; i++) {
-        buf->act[i] = data[i];
+        send_buffer->act[i] = values[i];
     }
-    buf->x4 = 1;
-    buf->x8 = 6;
+    send_buffer->x4 = 1;
+    send_buffer->length = 6;
     if (func_0012EFA0(port, slot) != 1) {
         return 0;
     }
@@ -678,7 +689,7 @@ s32 func_0012F918(s32 port, s32 slot, u8 *data) {
 
 /* localdecomp:start func_0012F9E0 */
 typedef struct {
-    s32 cmd;
+    s32 command;
     s32 port;
     s32 slot;
     u8 data[8];
@@ -691,24 +702,26 @@ extern u8 D_15BB40[];
 extern s32 func_00122810();
 extern s32 func_0012F4F0_0012F9E0(s32, s32, s32);
 
-s32 func_0012F9E0(s32 port, s32 slot, u8 *data)
+/* Sends pad RPC command 8 with 6 bytes that map the send values to the actuators. When the reply
+   is 1 the request state is set to 2 (busy). Returns the reply, or 0 if the call fails. */
+s32 func_0012F9E0(s32 port, s32 slot, u8 *align)
 {
     s32 i;
-    Rb_12F9E0 *b = &D_15BD80_0012F9E0;
+    Rb_12F9E0 *packet = &D_15BD80_0012F9E0;
 
-    b->cmd = 8;
-    b->port = port;
-    b->slot = slot;
+    packet->command = 8;
+    packet->port = port;
+    packet->slot = slot;
     for (i = 0; i < 6; i++) {
-        b->data[i] = data[i];
+        packet->data[i] = align[i];
     }
-    if (func_00122810(D_15BB40, 1, 0, b, 0x80, b, 0x80, 0, 0) < 0) {
+    if (func_00122810(D_15BB40, 1, 0, packet, 0x80, packet, 0x80, 0, 0) < 0) {
         return 0;
     }
-    if (b->result == 1) {
+    if (packet->result == 1) {
         func_0012F4F0_0012F9E0(port, slot, 2);
     }
-    return b->result;
+    return packet->result;
 }
 /* localdecomp:end func_0012F9E0 */
 
@@ -722,48 +735,54 @@ typedef struct {
 extern St_12FAB8 D_15BB90_12FAB8[2][4];
 extern Pd_12F2A0 *func_0012F2A0(s32, s32, Pd_12F2A0 *);
 
+/* Returns the 32-bit button mask stored at bytes 0x79 to 0x7C of the newest pad block, probably
+   the buttons that support pressure sensing. Returns 0 if the port is closed or the pad does not
+   report it. */
 s32 func_0012FAB8(s32 port, s32 slot)
 {
-    u8 buf[0x80];
+    u8 data[0x80];
 
     if (D_15BB90_12FAB8[port][slot].open == 0) {
         return 0;
     }
-    func_0012F2A0(port, slot, (Pd_12F2A0 *)buf);
-    if (buf[0x72] != 1) {
+    func_0012F2A0(port, slot, (Pd_12F2A0 *)data);
+    if (data[0x72] != 1) {
         return 0;
     }
-    if (buf[0x64] < 2) {
+    if (data[0x64] < 2) {
         return 0;
     }
-    if (buf[0x66] < 2) {
+    if (data[0x66] < 2) {
         return 0;
     }
-    return (u64)buf[0x79] + ((u64)buf[0x7A] << 8) + ((u64)buf[0x7B] << 16) + ((u64)buf[0x7C] << 24);
+    return (u64)data[0x79] + ((u64)data[0x7A] << 8) + ((u64)data[0x7B] << 16) + ((u64)data[0x7C] << 24);
 }
 /* localdecomp:end func_0012FAB8 */
 
 /* localdecomp:start func_0012FB68 */
 /* libpad: pad RPC command 10 for a port/slot, then follow-up when it answers 1; 2.9-ee-991111 */
-typedef struct { s32 x0; s32 x4; s32 x8; s32 xC; s32 x10; } Q_12FB68;
+typedef struct { s32 command; s32 port; s32 slot; s32 button_mask; s32 result; } Q_12FB68;
 
 extern s32 func_00122810();
 extern void func_0012F4F0_0012FB68(s32, s32, s32);
 extern Q_12FB68 D_15BD80_0012FB68;
 extern u8 D_15BB40[];
 
-s32 func_0012FB68(s32 port, s32 slot, s32 arg) {
-    D_15BD80_0012FB68.x0 = 10;
-    D_15BD80_0012FB68.x4 = port;
-    D_15BD80_0012FB68.x8 = slot;
-    D_15BD80_0012FB68.xC = arg;
+/* Sends pad RPC command 10 with a button mask for a port and slot, probably choosing which
+   buttons report pressure. When the reply is 1 the request state is set to 2 (busy). Returns the
+   reply, or 0 if the call fails. */
+s32 func_0012FB68(s32 port, s32 slot, s32 button_mask) {
+    D_15BD80_0012FB68.command = 10;
+    D_15BD80_0012FB68.port = port;
+    D_15BD80_0012FB68.slot = slot;
+    D_15BD80_0012FB68.button_mask = button_mask;
     if (func_00122810(D_15BB40, 1, 0, &D_15BD80_0012FB68, 0x80, &D_15BD80_0012FB68, 0x80, 0, 0) < 0) {
         return 0;
     }
-    if (D_15BD80_0012FB68.x10 == 1) {
+    if (D_15BD80_0012FB68.result == 1) {
         func_0012F4F0_0012FB68(port, slot, 2);
     }
-    return D_15BD80_0012FB68.x10;
+    return D_15BD80_0012FB68.result;
 }
 /* localdecomp:end func_0012FB68 */
 

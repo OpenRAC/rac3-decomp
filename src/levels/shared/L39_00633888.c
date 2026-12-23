@@ -31,27 +31,29 @@ extern void func_003C48A8(Vec4 *, Vec4 *);
 #include "vu0.h"
 extern void func_0038D028(Vec4 *out, void *a, void *b);
 
-void func_L39_00633888(void *p, Vec4 *v, f32 x, f32 y, f32 z) {
-    u8 *a = p;
-    Vec4 t0;
-    Vec4 t1;
-    Vec4 t2;
-    Vec4 t3;
-    Vec4 t4[4];
-    Vec4 t6[4];
-    Vec4 t7;
+/* Rotates the hero by the extra angles (x, y, z) while keeping the point at offset pivot from
+   his origin fixed in place. */
+void func_L39_00633888(void *object, Vec4 *pivot, f32 x, f32 y, f32 z) {
+    u8 *hero = object;
+    Vec4 local_pivot;
+    Vec4 old_offset;
+    Vec4 new_offset;
+    Vec4 shift;
+    Vec4 matrix[4];
+    Vec4 extra[4];
+    Vec4 angles;
 
-    t0 = *v;
-    func_0038D328(t4, (Vec4 *)(a + 0xB0));
-    func_0038D028(&t1, &t0, t4);
-    t7.f[0] = x;
-    t7.f[1] = y;
-    t7.f[2] = z;
-    func_0038D328(t6, &t7);
-    func_0038D640(t4, t4, t6);
-    func_0038D028(&t2, &t0, t4);
-    vec_sub_ba(&t3, &t1, &t2);
-    vec_add_ab(a + 0xA0, a + 0xA0, &t3);
-    func_003C48A8(t4, (Vec4 *)(a + 0xB0));
+    local_pivot = *pivot;
+    func_0038D328(matrix, (Vec4 *)(hero + 0xB0));
+    func_0038D028(&old_offset, &local_pivot, matrix);
+    angles.f[0] = x;
+    angles.f[1] = y;
+    angles.f[2] = z;
+    func_0038D328(extra, &angles);
+    func_0038D640(matrix, matrix, extra);
+    func_0038D028(&new_offset, &local_pivot, matrix);
+    vec_sub_ba(&shift, &old_offset, &new_offset);
+    vec_add_ab(hero + 0xA0, hero + 0xA0, &shift);
+    func_003C48A8(matrix, (Vec4 *)(hero + 0xB0));
 }
 /* localdecomp:end func_L39_00633888 */

@@ -103,11 +103,16 @@ extern f32 func_0038CE68(void *, void *);
 extern s32 func_L04_0035B838(void *, u8 *, s32);
 extern void func_L01_00367430(s32, f32);
 
-static __inline__ void vcopy_0034C8A0(void *d, void *s) {
-    *(vu0_q *)d = *(vu0_q *)s;
+/* Copies the 16-byte vector at src to dst. */
+static __inline__ void vcopy_0034C8A0(void *dst, void *src) {
+    *(vu0_q *)dst = *(vu0_q *)src;
 }
 
-void func_L11_0034C8A0(u8 *mob, S_0034C8A0 *s, s32 idx, s32 flag) {
+/* Traces one of a laser emitter's four beam segments for this frame. It clips the segment
+   against the gadget's sphere (recursing for the redirected segment), then walks the collision
+   hits: walls stop the beam, receivers are lit, and other mobys are either passed through or
+   damaged. A side beam (index 2 or 3) that ends on a wall can switch the relay off. */
+void func_L11_0034C8A0(u8 *emitter, S_0034C8A0 *emitter_state, s32 beam_index, s32 skip_gadget) {
     vu0_v4 save;
     vu0_v4 dir;
     vu0_v4 up;
@@ -117,10 +122,10 @@ void func_L11_0034C8A0(u8 *mob, S_0034C8A0 *s, s32 idx, s32 flag) {
     vu0_v4 hp;
     vu0_v4 hn;
     vu0_v4 tp;
-    Q_0034C8A0 q;
-    Seg_0034C8A0 *seg = &s->seg[idx];
-    Slot_0034C8A0 *slot = &s->slot[idx];
-    s32 mask = 0x110001;
+    Q_0034C8A0 damage;
+    Seg_0034C8A0 *seg = &emitter_state->seg[beam_index];
+    Slot_0034C8A0 *slot = &emitter_state->slot[beam_index];
+    s32 hit_mask = 0x110001;
     s32 i;
     s32 hit;
     s32 r;
@@ -130,23 +135,23 @@ void func_L11_0034C8A0(u8 *mob, S_0034C8A0 *s, s32 idx, s32 flag) {
     *(vu0_q *)&save = *(vu0_q *)&seg->p1;
     vec_sub_ba(&dir, &seg->p1, &seg->p0);
     func_0038CF68(&dir, &dir, 1.0f);
-    if (idx == 2 || idx == 3) {
-        mask = (mask & ~0x100000) | 0x200000;
+    if (beam_index == 2 || beam_index == 3) {
+        hit_mask = (hit_mask & ~0x100000) | 0x200000;
     }
     qzero(&up);
     up.z = 1.0f;
     func_0038CE90(&side, &dir, &up);
     func_0038CE20(&side, &side, func_L01_00443A18(0.5f, 1.0f));
     if (D_001D545C == 16) {
-        func_L01_00446760(&q, mob, mask, 50.0f, &side);
+        func_L01_00446760(&damage, emitter, hit_mask, 50.0f, &side);
     } else {
-        func_L01_00446760(&q, mob, mask, 1.0f, &side);
+        func_L01_00446760(&damage, emitter, hit_mask, 1.0f, &side);
     }
-    q.first = 9;
-    q.cls = *(u16 *)(mob + 0xAA);
-    m = s->moby;
+    damage.first = 9;
+    damage.cls = *(u16 *)(emitter + 0xAA);
+    m = emitter_state->moby;
     if (m != 0) {
-        if (idx == 2 || idx == 3) {
+        if (beam_index == 2 || beam_index == 3) {
             func_L04_0035A660(D_L11_001E0808, &D_L11_001DD320, m);
         } else {
             *(u16 *)(m + 0x34) &= 0xBFFF;
@@ -160,8 +165,8 @@ void func_L11_0034C8A0(u8 *mob, S_0034C8A0 *s, s32 idx, s32 flag) {
     r = 0;
     slot->st = 0;
     func_L04_0035A528((s32 *)seg, (s32 *)slot);
-    if (flag == 0) {
-        switch (idx) {
+    if (skip_gadget == 0) {
+        switch (beam_index) {
         case 1:
         case 3:
             r = func_L01_00367080(seg, &seg->p1, &hp, &hn);
@@ -169,8 +174,8 @@ void func_L11_0034C8A0(u8 *mob, S_0034C8A0 *s, s32 idx, s32 flag) {
                 break;
             }
             if (r == 2) {
-                s->w0 = 1;
-                func_L01_00367260(mob, idx, D_L11_001DD2D8[idx][r], seg, &hp, -1);
+                emitter_state->w0 = 1;
+                func_L01_00367260(emitter, beam_index, D_L11_001DD2D8[beam_index][r], seg, &hp, -1);
             } else {
                 hit = 1;
             }
@@ -182,21 +187,21 @@ void func_L11_0034C8A0(u8 *mob, S_0034C8A0 *s, s32 idx, s32 flag) {
                 break;
             }
             if (r == 2) {
-                s->w0 = 1;
-                func_L01_00367260(mob, idx, D_L11_001DD2D8[idx][r], seg, &hp, -1);
-                if (idx == 0) {
-                    idx = 1;
+                emitter_state->w0 = 1;
+                func_L01_00367260(emitter, beam_index, D_L11_001DD2D8[beam_index][r], seg, &hp, -1);
+                if (beam_index == 0) {
+                    beam_index = 1;
                 } else {
-                    idx = 3;
+                    beam_index = 3;
                 }
-                vcopy_0034C8A0(&s->seg[idx].p0, &seg->p0);
+                vcopy_0034C8A0(&emitter_state->seg[beam_index].p0, &seg->p0);
                 *(vu0_q *)&seg->p0 = *(vu0_q *)&hn;
                 *(vu0_q *)&seg->p1 = *(vu0_q *)&hn;
-                vcopy_0034C8A0(&s->seg[idx].p1, &save);
-                func_L11_0034C8A0(mob, s, idx, 1);
+                vcopy_0034C8A0(&emitter_state->seg[beam_index].p1, &save);
+                func_L11_0034C8A0(emitter, emitter_state, beam_index, 1);
                 func_L04_0035A6A0(D_L11_001E0808, &D_L11_001DD320);
-                if (s->moby != 0 && idx != 2 && idx != 3) {
-                    *(u16 *)(s->moby + 0x34) |= 0x4000;
+                if (emitter_state->moby != 0 && beam_index != 2 && beam_index != 3) {
+                    *(u16 *)(emitter_state->moby + 0x34) |= 0x4000;
                 }
                 func_L01_003F3768(0);
                 return;
@@ -204,13 +209,13 @@ void func_L11_0034C8A0(u8 *mob, S_0034C8A0 *s, s32 idx, s32 flag) {
             hit = 1;
             func_0038CE20(&seg->p1, &dir, 0.01f);
             vec_add_ab(&seg->p1, &seg->p1, &hp);
-            if (idx == 0) {
+            if (beam_index == 0) {
                 slot->st = 5;
             } else {
                 slot->st = 6;
             }
             if (r & 2) {
-                flag = 1;
+                skip_gadget = 1;
             }
             break;
         }
@@ -218,26 +223,26 @@ void func_L11_0034C8A0(u8 *mob, S_0034C8A0 *s, s32 idx, s32 flag) {
     *(vu0_q *)&a = *(vu0_q *)&seg->p0;
     *(vu0_q *)&b = *(vu0_q *)&seg->p1;
     stop = 0;
-    for (i = 0; i < 5 && func_003D3CB0(&a, &b, 0, 0, &q); i++) {
+    for (i = 0; i < 5 && func_003D3CB0(&a, &b, 0, 0, &damage); i++) {
         Hit_0034C8A0 *p = &D_L11_001E84C0;
         u8 *o = p->moby;
 
         if (o == 0 || *(s16 *)(o + 0xAA) == 0x1B92) {
             *(vu0_q *)&seg->p1 = *(vu0_q *)&p->pos;
             slot->st = 1;
-            if (s->moby == 0) {
+            if (emitter_state->moby == 0) {
                 break;
             }
-            if (idx == 2 || idx == 3) {
-                if (s->w1C != 0) {
-                    if (mob[0xB0] != 0xFF && (D_001BBC40[D_001D545C][mob[0xB0]] & 0x80)) {
+            if (beam_index == 2 || beam_index == 3) {
+                if (emitter_state->w1C != 0) {
+                    if (emitter[0xB0] != 0xFF && (D_001BBC40[D_001D545C][emitter[0xB0]] & 0x80)) {
                         break;
                     }
-                    if (s->w34 != -1 && D_001BBB18[D_001D545C][s->w34]) {
+                    if (emitter_state->w34 != -1 && D_001BBB18[D_001D545C][emitter_state->w34]) {
                         break;
                     }
                 }
-                func_L04_003796C8(s->moby);
+                func_L04_003796C8(emitter_state->moby);
             }
             break;
         }
@@ -257,8 +262,8 @@ void func_L11_0034C8A0(u8 *mob, S_0034C8A0 *s, s32 idx, s32 flag) {
             if (w != -1) {
                 p->moby = D_L11_001DEE1C + (w << 8);
             }
-            if ((s->w24 != -1 && p->moby == D_L11_001DEE1C + (s->w24 << 8)) ||
-                (s->w28 != -1 && p->moby == D_L11_001DEE1C + (s->w28 << 8))) {
+            if ((emitter_state->w24 != -1 && p->moby == D_L11_001DEE1C + (emitter_state->w24 << 8)) ||
+                (emitter_state->w28 != -1 && p->moby == D_L11_001DEE1C + (emitter_state->w28 << 8))) {
                 tgt = D_L11_001E84C0.moby;
             }
             if (tgt == 0) {
@@ -271,8 +276,8 @@ void func_L11_0034C8A0(u8 *mob, S_0034C8A0 *s, s32 idx, s32 flag) {
             func_L04_00379CC0(tgt, &tp);
             if (func_L04_0035A5B8(seg, &tp, &tp)) {
                 *(vu0_q *)&seg->p1 = *(vu0_q *)&tp;
-                s->target = tgt;
-                func_L04_0037A5B8(tgt, (s32)mob, 1);
+                emitter_state->target = tgt;
+                func_L04_0037A5B8(tgt, (s32)emitter, 1);
                 slot->st = 3;
                 break;
             }
@@ -285,7 +290,7 @@ void func_L11_0034C8A0(u8 *mob, S_0034C8A0 *s, s32 idx, s32 flag) {
             u8 *tgt = 0;
 
             if (*(s16 *)(o + 0xAA) == 0x1860) {
-                u8 *t = *(u8 **)(mob + 0xB8);
+                u8 *t = *(u8 **)(emitter + 0xB8);
                 s32 k;
 
                 if (t != 0 && (k = *(s32 *)(*(u8 **)(t + 0x68) + 0x13C)) != -1 &&
@@ -296,10 +301,10 @@ void func_L11_0034C8A0(u8 *mob, S_0034C8A0 *s, s32 idx, s32 flag) {
                     }
                     continue;
                 }
-                if (s->p30 != 0) {
-                    tgt = s->p30;
-                } else if ((s->w24 != -1 && D_L11_001E84C0.moby == D_L11_001DEE1C + (s->w24 << 8)) ||
-                           (s->w28 != -1 && D_L11_001E84C0.moby == D_L11_001DEE1C + (s->w28 << 8))) {
+                if (emitter_state->p30 != 0) {
+                    tgt = emitter_state->p30;
+                } else if ((emitter_state->w24 != -1 && D_L11_001E84C0.moby == D_L11_001DEE1C + (emitter_state->w24 << 8)) ||
+                           (emitter_state->w28 != -1 && D_L11_001E84C0.moby == D_L11_001DEE1C + (emitter_state->w28 << 8))) {
                     tgt = D_L11_001E84C0.moby;
                 }
             } else {
@@ -314,8 +319,8 @@ void func_L11_0034C8A0(u8 *mob, S_0034C8A0 *s, s32 idx, s32 flag) {
                     continue;
                 }
                 tgt = 0;
-                if ((s->w24 != -1 && *(u8 **)(v + 0x12C) == D_L11_001DEE1C + (s->w24 << 8)) ||
-                    (s->w28 != -1 && *(u8 **)(v + 0x12C) == D_L11_001DEE1C + (s->w28 << 8))) {
+                if ((emitter_state->w24 != -1 && *(u8 **)(v + 0x12C) == D_L11_001DEE1C + (emitter_state->w24 << 8)) ||
+                    (emitter_state->w28 != -1 && *(u8 **)(v + 0x12C) == D_L11_001DEE1C + (emitter_state->w28 << 8))) {
                     tgt = *(u8 **)(v + 0x12C);
                 }
             }
@@ -329,8 +334,8 @@ void func_L11_0034C8A0(u8 *mob, S_0034C8A0 *s, s32 idx, s32 flag) {
             func_L04_00379CC0(tgt, &tp);
             if (func_L04_0035A5B8(seg, &tp, &tp)) {
                 *(vu0_q *)&seg->p1 = *(vu0_q *)&tp;
-                s->target = tgt;
-                func_L04_0037A5B8(tgt, (s32)mob, 1);
+                emitter_state->target = tgt;
+                func_L04_0037A5B8(tgt, (s32)emitter, 1);
                 slot->st = 3;
                 break;
             }
@@ -340,19 +345,19 @@ void func_L11_0034C8A0(u8 *mob, S_0034C8A0 *s, s32 idx, s32 flag) {
             continue;
         }
         if (*(s16 *)(o + 0xAA) == 0x185F) {
-            if (o != s->moby) {
+            if (o != emitter_state->moby) {
                 if (!func_L04_0035A660(D_L11_001E0808, &D_L11_001DD320, o)) {
                     break;
                 }
-                if (idx == 0 || idx == 2) {
+                if (beam_index == 0 || beam_index == 2) {
                     stop = 1;
                     *(vu0_q *)&seg->p1 = *(vu0_q *)&p->pos;
                     break;
                 }
             }
-            if (s->moby != 0 && (idx == 0 || idx == 1)) {
+            if (emitter_state->moby != 0 && (beam_index == 0 || beam_index == 1)) {
                 slot->st = 4;
-                *(vu0_q *)&seg->p1 = *(vu0_q *)(s->moby + 0x10);
+                *(vu0_q *)&seg->p1 = *(vu0_q *)(emitter_state->moby + 0x10);
                 break;
             }
             *(vu0_q *)&a = *(vu0_q *)&D_L11_001E84C0.pos;
@@ -364,26 +369,26 @@ void func_L11_0034C8A0(u8 *mob, S_0034C8A0 *s, s32 idx, s32 flag) {
         if (!(*(u16 *)(o + 0x34) & 0x4000)) {
             *(vu0_q *)&seg->p1 = *(vu0_q *)&p->pos;
             slot->st = 1;
-            if (s->moby == 0) {
+            if (emitter_state->moby == 0) {
                 break;
             }
-            if (idx == 2 || idx == 3) {
-                if (s->w1C != 0) {
-                    if (mob[0xB0] != 0xFF && (D_001BBC40[D_001D545C][mob[0xB0]] & 0x80)) {
+            if (beam_index == 2 || beam_index == 3) {
+                if (emitter_state->w1C != 0) {
+                    if (emitter[0xB0] != 0xFF && (D_001BBC40[D_001D545C][emitter[0xB0]] & 0x80)) {
                         break;
                     }
-                    if (s->w34 != -1 && D_001BBB18[D_001D545C][s->w34]) {
+                    if (emitter_state->w34 != -1 && D_001BBB18[D_001D545C][emitter_state->w34]) {
                         break;
                     }
                 }
-                func_L04_003796C8(s->moby);
+                func_L04_003796C8(emitter_state->moby);
             }
             break;
         }
         if (o == D_001A4BE0.moby) {
             if (func_L01_00366FC8() == 0) {
                 if (p->moby == D_001A4BE0.moby && func_L01_004C93D8() != 0.0f) {
-                    if (idx == 0 || idx == 2) {
+                    if (beam_index == 0 || beam_index == 2) {
                         stop = 1;
                         *(vu0_q *)&seg->p1 = *(vu0_q *)&p->pos;
                         break;
@@ -402,7 +407,7 @@ void func_L11_0034C8A0(u8 *mob, S_0034C8A0 *s, s32 idx, s32 flag) {
                 continue;
             }
         }
-        if (idx == 0 || idx == 2) {
+        if (beam_index == 0 || beam_index == 2) {
             stop = 1;
             *(vu0_q *)&seg->p1 = *(vu0_q *)&D_L11_001E84C0.pos;
             break;
@@ -427,7 +432,7 @@ void func_L11_0034C8A0(u8 *mob, S_0034C8A0 *s, s32 idx, s32 flag) {
                 if (D_L11_001E84C0.moby == slot->moby && D_L11_001DE940 - slot->time < 50) {
                     continue;
                 }
-            } else if (*(u8 **)(y + 0x18) == mob && *(s16 *)(y + 0x1C) < 49) {
+            } else if (*(u8 **)(y + 0x18) == emitter && *(s16 *)(y + 0x1C) < 49) {
                 continue;
             }
         }
@@ -437,7 +442,7 @@ void func_L11_0034C8A0(u8 *mob, S_0034C8A0 *s, s32 idx, s32 flag) {
         continue;
     }
     if (hit) {
-        switch (idx) {
+        switch (beam_index) {
         case 1:
         case 3:
             if (func_0038CE68(&dir, &seg->p1) < func_0038CE68(&dir, &hp) + 0.01f) {
@@ -451,11 +456,11 @@ void func_L11_0034C8A0(u8 *mob, S_0034C8A0 *s, s32 idx, s32 flag) {
             }
             break;
         }
-        if (hit && idx == 0 && func_L04_0035B838(mob, (u8 *)s, 1)) {
+        if (hit && beam_index == 0 && func_L04_0035B838(emitter, (u8 *)emitter_state, 1)) {
             if (D_001D545C == 16) {
-                func_L01_00367430((s32)mob, 50.0f);
+                func_L01_00367430((s32)emitter, 50.0f);
             } else {
-                func_L01_00367430((s32)mob, 2.0f);
+                func_L01_00367430((s32)emitter, 2.0f);
             }
         }
     }
@@ -463,12 +468,12 @@ void func_L11_0034C8A0(u8 *mob, S_0034C8A0 *s, s32 idx, s32 flag) {
         if ((r & 2) || stop) {
             s32 again = 1;
 
-            if (idx == 0) {
-                idx = 1;
+            if (beam_index == 0) {
+                beam_index = 1;
             } else {
-                idx = 3;
+                beam_index = 3;
             }
-            func_0038CE20(&s->seg[idx].p0, &dir, -0.01f);
+            func_0038CE20(&emitter_state->seg[beam_index].p0, &dir, -0.01f);
             if (stop != 0 || func_003D3CB0(&seg->p1, &hn, 0, D_001A71A0, 0) != 0) {
                 u8 *h = D_L11_001E84C0.moby;
 
@@ -476,22 +481,22 @@ void func_L11_0034C8A0(u8 *mob, S_0034C8A0 *s, s32 idx, s32 flag) {
                                *(s16 *)(h + 0xAA) != 0x1860 && *(s16 *)(h + 0xAA) != 0x185F)) {
                     again = 0;
                 } else {
-                    vec_add_ba(&s->seg[idx].p0, &s->seg[idx].p0, &seg->p1);
+                    vec_add_ba(&emitter_state->seg[beam_index].p0, &emitter_state->seg[beam_index].p0, &seg->p1);
                 }
             } else {
-                vec_add_ba(&s->seg[idx].p0, &s->seg[idx].p0, &hn);
+                vec_add_ba(&emitter_state->seg[beam_index].p0, &emitter_state->seg[beam_index].p0, &hn);
             }
             if (again) {
-                *(vu0_q *)&s->seg[idx].p1 = *(vu0_q *)&save;
-                func_L11_0034C8A0(mob, s, idx, flag);
+                *(vu0_q *)&emitter_state->seg[beam_index].p1 = *(vu0_q *)&save;
+                func_L11_0034C8A0(emitter, emitter_state, beam_index, skip_gadget);
             } else {
-                vcopy_0034C8A0(&s->seg[idx].p1, &s->seg[idx].p0);
+                vcopy_0034C8A0(&emitter_state->seg[beam_index].p1, &emitter_state->seg[beam_index].p0);
             }
         }
     }
     func_L04_0035A6A0(D_L11_001E0808, &D_L11_001DD320);
-    if (s->moby != 0 && idx != 2 && idx != 3) {
-        *(u16 *)(s->moby + 0x34) |= 0x4000;
+    if (emitter_state->moby != 0 && beam_index != 2 && beam_index != 3) {
+        *(u16 *)(emitter_state->moby + 0x34) |= 0x4000;
     }
     func_L01_003F3768(0);
 }

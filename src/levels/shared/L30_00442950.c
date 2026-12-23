@@ -2,8 +2,8 @@
 
 /* localdecomp:start func_L30_00442950 */
 typedef struct {
-    s32 a;                         /* 0x00 */
-    s32 b;                         /* 0x04 */
+    s32 context;                   /* 0x00 */
+    s32 handler;                   /* 0x04 */
     u8 n;                          /* 0x08 */
     u8 state;                      /* 0x09 */
     s16 seed;                      /* 0x0A */
@@ -29,36 +29,39 @@ extern P_00442950 *func_L01_004618E0(s32 type);
 extern s32 func_00382498(s32, s32);
 extern void func_L01_00474968(u8 *a0);
 
-P_00442950 *func_L30_00442950(s32 a, s32 b, s32 n, s32 tex) {
-    P_00442950 *p = func_L01_004618E0(0x78);
-    Sub_00442950 *s;
-    s32 r;
-    s32 r2;
+/* Spawns a type 0x78 particle, which runs its own routine each frame (the function at
+   handler+0x14), with a life rounded to a multiple of 4 frames and a random seed; runs the
+   routine once at once with bit 0 of the state byte set. Returns it, or 0. */
+P_00442950 *func_L30_00442950(s32 context, s32 handler, s32 life, s32 texture_index) {
+    P_00442950 *particle = func_L01_004618E0(0x78);
+    Sub_00442950 *data;
+    s32 seed_high;
+    s32 seed_low;
 
-    if (p == 0) {
+    if (particle == 0) {
         return 0;
     }
-    s = &p->sub;
-    p->rgba = 0x80808080;
-    p->render2 = 0x22;
-    p->end_rgba = 0x80808080;
-    p->flags = 3;
-    p->texture = D_L30_0021F278[0][tex];
-    s->a = a;
-    s->b = b;
-    p->render = 0x48;
-    s->n = n / 4;
-    if (s->n == 0) {
-        s->n = n / 4 + 1;
+    data = &particle->sub;
+    particle->rgba = 0x80808080;
+    particle->render2 = 0x22;
+    particle->end_rgba = 0x80808080;
+    particle->flags = 3;
+    particle->texture = D_L30_0021F278[0][texture_index];
+    data->context = context;
+    data->handler = handler;
+    particle->render = 0x48;
+    data->n = life / 4;
+    if (data->n == 0) {
+        data->n = life / 4 + 1;
     }
-    p->life = s->n << 2;
-    s->xC = 0;
-    r = func_00382498(0, 0x100);
-    r2 = func_00382498(0, 0x100);
-    s->state = 1;
-    s->seed = (r << 8) + r2;
-    func_L01_00474968((u8 *)p);
-    s->state &= 0xFE;
-    return p;
+    particle->life = data->n << 2;
+    data->xC = 0;
+    seed_high = func_00382498(0, 0x100);
+    seed_low = func_00382498(0, 0x100);
+    data->state = 1;
+    data->seed = (seed_high << 8) + seed_low;
+    func_L01_00474968((u8 *)particle);
+    data->state &= 0xFE;
+    return particle;
 }
 /* localdecomp:end func_L30_00442950 */

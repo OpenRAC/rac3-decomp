@@ -26,7 +26,7 @@ extern s32 func_148860(void *, s32, s32, s32);
 extern s32 func_L39_00519058(void);
 extern s32 func_L39_005192A8(S_00519A60 *, s32);
 extern s32 func_L39_00519468(s32);
-s32 func_L39_00519A60(s32 fd, A_00519A60 *sa, s32 sa_len) {
+s32 func_L39_00519A60(s32 fd, A_00519A60 *addr, s32 addr_len) {
     S_00519A60 *ctx;
     T_00519A60 *sock;
     s32 rpc_result;
@@ -35,10 +35,10 @@ s32 func_L39_00519A60(s32 fd, A_00519A60 *sa, s32 sa_len) {
     if (ctx == 0) return -1;
     sock = func_L39_00519388(fd);
     if (sock == 0) return func_L39_005192A8(ctx, 9);
-    if (sa_len != 0x10) return func_L39_005192A8(ctx, 0x16);
-    if (sa->family != 2) return func_L39_005192A8(ctx, 0x6A);
-    func_L39_005193C0(sock->local_addr, sa->addr_bytes);
-    sock->local_port = func_L39_00519438(sa->port);
+    if (addr_len != 0x10) return func_L39_005192A8(ctx, 0x16);
+    if (addr->family != 2) return func_L39_005192A8(ctx, 0x6A);
+    func_L39_005193C0(sock->local_addr, addr->addr_bytes);
+    sock->local_port = func_L39_00519438(addr->port);
     if (sock->timeout == 0) sock->timeout = -1;
     if (sock->handle != 0) {
         if (sock->state == 1) return func_L39_005192A8(ctx, 0x70);

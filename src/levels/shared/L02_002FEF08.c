@@ -58,94 +58,97 @@ extern void func_L01_004A3610(void *,void *);
 extern void func_0038CC88(void *,void *,s32);
 extern void func_0039EC28(s32,s32);
 extern void func_L01_00451F60(s32,s32,s32);
-void func_L02_002FEF08(M_002FEF08 *m) {
-    P_002FEF08 *p = m->p;
-    vu0_v4 pos;
+/* Update of a checkpoint moby: once its conditions hold and the hero is in its trigger cuboid,
+   saves a checkpoint just above the ground at the moby, with its rotation. It re-arms after the
+   hero leaves only if set to repeat. */
+void func_L02_002FEF08(M_002FEF08 *moby) {
+    P_002FEF08 *pvars = moby->p;
+    vu0_v4 spot;
     s32 i;
-    s32 b;
-    s32 level;
-    s32 off;
+    s32 collected_bits;
+    s32 level_index;
+    s32 area_offset;
     u8 *src;
-    u8 *q;
+    u8 *count_byte;
     s32 entry;
 
-    if (m->distance < 32) {
-        m->distance = 32;
+    if (moby->distance < 32) {
+        moby->distance = 32;
     }
-    if (!D_L02_001DE4C0 && p->event != -1) {
-        func_L01_003EE650(p->event);
+    if (!D_L02_001DE4C0 && pvars->event != -1) {
+        func_L01_003EE650(pvars->event);
     }
-    if (p->flags & 8) {
+    if (pvars->flags & 8) {
         return;
     }
-    if (!m->initialized) {
-        m->initialized = 1;
-        p->count = 0;
-        p->timer = 0;
+    if (!moby->initialized) {
+        moby->initialized = 1;
+        pvars->count = 0;
+        pvars->timer = 0;
         return;
     }
-    if (p->area != -1 && !(D_001BBC40[p->area + (D_001D545C_sda << 4)] & 0x80)) {
+    if (pvars->area != -1 && !(D_001BBC40[pvars->area + (D_001D545C_sda << 4)] & 0x80)) {
         return;
     }
-    if ((p->flags & 2) && D_001A71C4[0] != 1) {
+    if ((pvars->flags & 2) && D_001A71C4[0] != 1) {
         return;
     }
-    if ((p->flags & 4) && D_001A71C4[0] != 3 && D_001A71C4[0] != 0) {
+    if ((pvars->flags & 4) && D_001A71C4[0] != 3 && D_001A71C4[0] != 0) {
         return;
     }
-    if ((p->flags & 16) && D_001A71AC[0] >= 2 && D_001A71AC[0] != 9) {
+    if ((pvars->flags & 16) && D_001A71AC[0] >= 2 && D_001A71AC[0] != 9) {
         return;
     }
-    if ((p->flags & 32) && D_001A71A4[0] == 49) {
+    if ((pvars->flags & 32) && D_001A71A4[0] == 49) {
         return;
     }
-    if (p->state == 2 && func_0038CAD0(&p->timer)) {
-        p->state = 0;
+    if (pvars->state == 2 && func_0038CAD0(&pvars->timer)) {
+        pvars->state = 0;
     }
-    if (!func_00382380(D_001A4C60, p->id, 0) && !D_L02_00234840.bits[m->index]) {
-        b = D_001BBE90[(m->index >> 1) + (D_001D545C_sda << 10)];
-        if (m->index & 1) {
-            if ((b >> 4) & 7) {
+    if (!func_00382380(D_001A4C60, pvars->id, 0) && !D_L02_00234840.bits[moby->index]) {
+        collected_bits = D_001BBE90[(moby->index >> 1) + (D_001D545C_sda << 10)];
+        if (moby->index & 1) {
+            if ((collected_bits >> 4) & 7) {
                 goto check;
             }
             goto inactive;
-        } else if (!(b & 7)) {
+        } else if (!(collected_bits & 7)) {
             goto inactive;
         }
     }
 check:
     if (!func_L01_004BA800()) {
-        if (!p->state || (p->repeat && !p->timer)) {
-            p->state = 1;
-            func_L01_0043B510(m->area);
-            *(vu0_q *)&pos = *(vu0_q *)&m->pos;
-            pos.z = func_003C3D30(&pos, 0, 0, 0.5f);
-            if (fabs_asm(m->pos.z - pos.z) > 2.0f) {
-                pos.z = m->pos.z;
+        if (!pvars->state || (pvars->repeat && !pvars->timer)) {
+            pvars->state = 1;
+            func_L01_0043B510(moby->area);
+            *(vu0_q *)&spot = *(vu0_q *)&moby->pos;
+            spot.z = func_003C3D30(&spot, 0, 0, 0.5f);
+            if (fabs_asm(moby->pos.z - spot.z) > 2.0f) {
+                spot.z = moby->pos.z;
             }
             if (D_001D545C != 24) {
-                func_L01_004A3610(&pos, &m->rot);
+                func_L01_004A3610(&spot, &moby->rot);
             } else {
                 if (D_001A4BE0.mode == 4) {
                     return;
                 }
                 func_0038CC88(D_L02_002348A0, D_L02_00233C30, 0x404);
-                level = D_001D545C;
-                off = (level << 4) - 2;
+                level_index = D_001D545C;
+                area_offset = (level_index << 4) - 2;
                 src = &D_L02_00233C30[0x404];
                 for (i = 0; i < 0x7ff; i++, src++) {
                     entry = *src;
-                    if ((u8)entry != 0 && ((u8)entry == 1 || (D_001BBC40[(u8)entry + off] & 0x80))) {
+                    if ((u8)entry != 0 && ((u8)entry == 1 || (D_001BBC40[(u8)entry + area_offset] & 0x80))) {
                         (D_L02_002348A0 + 0x404)[i] = entry;
                         if (i & 1) {
-                            u8 *n = &D_001BBE90[(i >> 1) + (level << 10)];
+                            u8 *n = &D_001BBE90[(i >> 1) + (level_index << 10)];
                             u8 v = *n;
 
                             if (((v >> 4) & 7) != 7) {
                                 *n = v + 16;
                             }
                         } else {
-                            u8 *n = &D_001BBE90[(i >> 1) + (level << 10)];
+                            u8 *n = &D_001BBE90[(i >> 1) + (level_index << 10)];
                             u8 v = *n;
 
                             if ((v & 7) != 7) {
@@ -155,8 +158,8 @@ check:
                     }
                 }
                 D_L02_00234840.active = 1;
-                *(vu0_q *)&D_L02_00234840.pos = *(vu0_q *)&pos;
-                *(vu0_q *)&D_L02_00234840.rot = *(vu0_q *)&m->rot;
+                *(vu0_q *)&D_L02_00234840.pos = *(vu0_q *)&spot;
+                *(vu0_q *)&D_L02_00234840.rot = *(vu0_q *)&moby->rot;
                 D_L02_00234840.a = D_001A4BE0.ptr->a;
                 D_L02_00234840.b = D_001A4BE0.ptr->b;
                 D_L02_00234840.mode = D_001A4BE0.mode;
@@ -177,32 +180,32 @@ check:
                 D_L02_00234840.m = D_L02_001DE374;
                 func_0039EC28(0, D_001D4CF0);
             }
-            D_L02_00233BD0.bits[m->index] = 0;
-            D_L02_00234840.bits[m->index] = 0;
-            q = &D_001BBE90[(m->index >> 1) + (D_001D545C << 10)];
+            D_L02_00233BD0.bits[moby->index] = 0;
+            D_L02_00234840.bits[moby->index] = 0;
+            count_byte = &D_001BBE90[(moby->index >> 1) + (D_001D545C << 10)];
             {
-                s32 c = *q;
+                s32 c = *count_byte;
                 s32 v = c & 0xf8;
 
-                if (m->index & 1) {
+                if (moby->index & 1) {
                     v = c & 0x8f;
                 }
-                *q = v;
+                *count_byte = v;
             }
-            if (p->message && D_L02_001DC310 != m) {
+            if (pvars->message && D_L02_001DC310 != moby) {
                 func_L01_00451F60(0x25a, 90, 0);
-                D_L02_001DC310 = m;
+                D_L02_001DC310 = moby;
             }
-            p->timer = 750;
+            pvars->timer = 750;
         }
     } else {
 inactive:
-        if (p->state) {
-            p->state = 2;
+        if (pvars->state) {
+            pvars->state = 2;
         }
     }
-    if (!m->state && (D_001BBC40[m->area + (D_001D545C << 4)] & 0x80)) {
-        m->state = 1;
+    if (!moby->state && (D_001BBC40[moby->area + (D_001D545C << 4)] & 0x80)) {
+        moby->state = 1;
     }
 }
 /* localdecomp:end func_L02_002FEF08 */

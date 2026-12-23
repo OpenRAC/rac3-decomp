@@ -18,23 +18,25 @@ extern f32 D_L16_001DF640;
 __asm__(".extern D_L16_001DF650, 1");
 extern u8 D_L16_001DF650;
 
-void func_L16_003E92B8(void *a0, u8 *p, f32 *t) {
-    V_003E92B8 *v = (V_003E92B8 *)p;
-    u8 *m = *(u8 **)((u8 *)a0 + 0x68);
-    V_003E92B8 pos;
-    V_003E92B8 ofs;
-    f32 d, h, z;
-    u8 a;
+/* Draws a pulsing beam: widens it a little each frame, fades its alpha in and out over its life
+   and draws it offset slightly along the axis. */
+void func_L16_003E92B8(void *moby, u8 *point, f32 *tex_offset) {
+    V_003E92B8 *beam = (V_003E92B8 *)point;
+    u8 *pvars = *(u8 **)((u8 *)moby + 0x68);
+    V_003E92B8 center;
+    V_003E92B8 offset;
+    f32 age, half_life, scroll;
+    u8 alpha;
 
-    v->w += 0.01f;
-    d = v->w - D_L16_001DF63C;
-    h = D_L16_001DF640 * 0.5f;
-    a = (s32)(D_L16_001DF650 * (h - fabs_asm(d - h)) / h);
-    z = *t - d * 4.0f;
-    pos = *v;
-    func_0038CE20(&ofs, m + 0x40, *(f32 *)(m + 0x64) * 0.2f);
-    vec_add_ba(&pos, &ofs, v);
+    beam->w += 0.01f;
+    age = beam->w - D_L16_001DF63C;
+    half_life = D_L16_001DF640 * 0.5f;
+    alpha = (s32)(D_L16_001DF650 * (half_life - fabs_asm(age - half_life)) / half_life);
+    scroll = *tex_offset - age * 4.0f;
+    center = *beam;
+    func_0038CE20(&offset, pvars + 0x40, *(f32 *)(pvars + 0x64) * 0.2f);
+    vec_add_ba(&center, &offset, beam);
     ((void (*)(void *, void *, f32, f32, f32, f32, s32, s32, u8, u8, s32, f32))func_L16_003E9068)(
-        &pos, m + 0x40, 0.0f, v->w, 1.0f, z, 0x3ED8FF, 0x446876, a, a, m[0x6F] + 1, 0.0f);
+        &center, pvars + 0x40, 0.0f, beam->w, 1.0f, scroll, 0x3ED8FF, 0x446876, alpha, alpha, pvars[0x6F] + 1, 0.0f);
 }
 /* localdecomp:end func_L16_003E92B8 */

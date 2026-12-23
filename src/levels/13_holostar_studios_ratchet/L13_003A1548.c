@@ -33,138 +33,141 @@ extern s32 func_00382498(s32, s32);
 extern void func_L13_0044DB78(void *, s32, void *, f32);
 extern void func_L13_004429F0(void *, s32, void *, f32);
 extern void func_L01_00463218(void *, s32, s32);
-void func_L13_003A1548(O_3A1548 *o) {
-    P_3A1548 *p = o->p68;
-    Mat_3A1548 mat;
-    vu0_v4 ax, t90, ta0, tb0, tc0, td0;
-    f32 f20, f25, r;
-    E_3A1548 *e, *e0;
-    s32 idx0, idx1;
+/* Update of a particle emitter filling a box (the cuboid at pvar +0x10): every 11th frame it
+   drops particles on a jittered grid. Stepping on its button moby toggles between two particle
+   kinds and recolors the button. */
+void func_L13_003A1548(O_3A1548 *moby) {
+    P_3A1548 *vars = moby->p68;
+    Mat_3A1548 box;
+    vu0_v4 axis, t90, ta0, tb0, tc0, td0;
+    f32 across, along, speed;
+    E_3A1548 *button, *first_button;
+    s32 button_index, linked_button;
 
-    if (p->m74 != -1 && o->b20 != 0 && func_L01_00456500(D_001A4C60, p->m74) == 0) {
+    if (vars->m74 != -1 && moby->b20 != 0 && func_L01_00456500(D_001A4C60, vars->m74) == 0) {
         return;
     }
-    switch (o->b20) {
+    switch (moby->b20) {
     case 0:
-        o->b30 = 0xFF;
-        o->h32 = 0x40;
-        p->f70 = p->f4;
-        idx0 = p->m8;
-        if (idx0 != -1) {
-            e0 = D_L13_001DF59C + idx0;
-            if (p->m0 != 0) {
-                e0->f78 = 0xFFFF0000;
+        moby->b30 = 0xFF;
+        moby->h32 = 0x40;
+        vars->f70 = vars->f4;
+        button_index = vars->m8;
+        if (button_index != -1) {
+            first_button = D_L13_001DF59C + button_index;
+            if (vars->m0 != 0) {
+                first_button->f78 = 0xFFFF0000;
             } else {
-                e0->f78 = 0xFF00FF00;
+                first_button->f78 = 0xFF00FF00;
             }
         }
-        p->mC = 0;
-        if (p->m0 >= 2) {
-            p->m0 = 1;
-        } else if (p->m0 < 0) {
-            p->m0 = 0;
+        vars->mC = 0;
+        if (vars->m0 >= 2) {
+            vars->m0 = 1;
+        } else if (vars->m0 < 0) {
+            vars->m0 = 0;
         }
-        if (p->f4 > 2.0f) {
-            p->f4 = 2.0f;
-        } else if (p->f4 < 0.0f) {
-            p->f4 = 0.0f;
+        if (vars->f4 > 2.0f) {
+            vars->f4 = 2.0f;
+        } else if (vars->f4 < 0.0f) {
+            vars->f4 = 0.0f;
         }
         if (D_001D545C == 0xD) {
-            func_L13_003D2690(2, p->m0, 0);
+            func_L13_003D2690(2, vars->m0, 0);
         }
-        if (p->m10 == -1) {
-            func_003C2880(o);
+        if (vars->m10 == -1) {
+            func_003C2880(moby);
             return;
         }
-        mat = D_L13_001DF680[p->m10];
-        qzero(&ax);
-        ax.x = 1.0f;
-        func_0038D000(&p->v20, &ax, &mat);
-        p->f14 = func_0038CEA8(&p->v20) * 2.0f;
-        qzero(&ax);
-        ax.y = 1.0f;
-        func_0038D000(&p->v30, &ax, &mat);
-        p->f18 = func_0038CEA8(&p->v30) * 2.0f;
-        qzero(&ax);
-        ax.z = 1.0f;
-        func_0038D000(&p->v40, &ax, &mat);
-        p->f1C = func_0038CEA8(&p->v40) * 2.0f;
-        vec_add_ab(&p->v50, &mat.v[3], &p->v40);
-        func_0038CF68(&t90, &p->v30, -func_0038CEA8(&p->v30));
-        vec_add_ab(&p->v50, &p->v50, &t90);
-        func_0038CF68(&ta0, &p->v20, -func_0038CEA8(&p->v20));
-        vec_add_ab(&p->v50, &p->v50, &ta0);
-        func_L01_004450F0(o, 1, -1);
+        box = D_L13_001DF680[vars->m10];
+        qzero(&axis);
+        axis.x = 1.0f;
+        func_0038D000(&vars->v20, &axis, &box);
+        vars->f14 = func_0038CEA8(&vars->v20) * 2.0f;
+        qzero(&axis);
+        axis.y = 1.0f;
+        func_0038D000(&vars->v30, &axis, &box);
+        vars->f18 = func_0038CEA8(&vars->v30) * 2.0f;
+        qzero(&axis);
+        axis.z = 1.0f;
+        func_0038D000(&vars->v40, &axis, &box);
+        vars->f1C = func_0038CEA8(&vars->v40) * 2.0f;
+        vec_add_ab(&vars->v50, &box.v[3], &vars->v40);
+        func_0038CF68(&t90, &vars->v30, -func_0038CEA8(&vars->v30));
+        vec_add_ab(&vars->v50, &vars->v50, &t90);
+        func_0038CF68(&ta0, &vars->v20, -func_0038CEA8(&vars->v20));
+        vec_add_ab(&vars->v50, &vars->v50, &ta0);
+        func_L01_004450F0(moby, 1, -1);
     case 1:
-        idx1 = p->m8;
-        if (idx1 != -1) {
+        linked_button = vars->m8;
+        if (linked_button != -1) {
             u8 *cam = D_001A4BE0;
-            e = *(E_3A1548 **)(cam + 0x35C);
-            if (e == D_L13_001DF59C + idx1 && *(s32 *)(cam + 0x360) != 0) {
-                if (p->mC == 0) {
-                    p->mC = 1;
-                    if (p->m0 == 0) {
-                        p->m0 = 1;
-                        e->f78 = 0xFFFF0000;
+            button = *(E_3A1548 **)(cam + 0x35C);
+            if (button == D_L13_001DF59C + linked_button && *(s32 *)(cam + 0x360) != 0) {
+                if (vars->mC == 0) {
+                    vars->mC = 1;
+                    if (vars->m0 == 0) {
+                        vars->m0 = 1;
+                        button->f78 = 0xFFFF0000;
                     } else {
-                        p->m0 = 0;
-                        e->f78 = 0xFF00FF00;
+                        vars->m0 = 0;
+                        button->f78 = 0xFF00FF00;
                     }
                     if (D_001D545C == 0xD) {
-                        func_L13_003D2690(2, p->m0, 0);
+                        func_L13_003D2690(2, vars->m0, 0);
                     }
                 }
-            } else if (p->mC != 0) {
-                p->mC = 0;
+            } else if (vars->mC != 0) {
+                vars->mC = 0;
             }
         }
-        if (o->h96 >= 11) {
-            mat = D_L13_001DF680[p->m10];
-            func_0038CF68(&ax, &p->v40, -1.0f);
-            f25 = 0.0f;
-            p->f4 = D_L13_001DE2FC;
-            if (f25 < p->f14) {
+        if (moby->h96 >= 11) {
+            box = D_L13_001DF680[vars->m10];
+            func_0038CF68(&axis, &vars->v40, -1.0f);
+            along = 0.0f;
+            vars->f4 = D_L13_001DE2FC;
+            if (along < vars->f14) {
                 do {
-                    *(vu0_q *)&t90 = *(vu0_q *)&p->v50;
-                    func_0038CF68(&ta0, &p->v20, f25);
-                    f20 = 0.0f;
+                    *(vu0_q *)&t90 = *(vu0_q *)&vars->v50;
+                    func_0038CF68(&ta0, &vars->v20, along);
+                    across = 0.0f;
                     vec_add_ab(&t90, &t90, &ta0);
-                    if (f20 < p->f18) {
+                    if (across < vars->f18) {
                         do {
                             *(vu0_q *)&tc0 = *(vu0_q *)&t90;
-                            func_0038CF68(&tb0, &p->v30, f20);
+                            func_0038CF68(&tb0, &vars->v30, across);
                             vec_add_ab(&tc0, &tc0, &tb0);
-                            tc0.x += func_003824E0(0.0f, 1.0f / p->f4);
-                            tc0.y += func_003824E0(0.0f, 1.0f / p->f4);
-                            if (p->m0 != 0) {
-                                r = func_003824E0(p->f68, p->f6C);
-                                func_0038CF68(&td0, &ax, r);
-                                func_L13_0044DB78(&tc0, 0, &td0, mat.v[3].z - p->f1C * 0.5f);
+                            tc0.x += func_003824E0(0.0f, 1.0f / vars->f4);
+                            tc0.y += func_003824E0(0.0f, 1.0f / vars->f4);
+                            if (vars->m0 != 0) {
+                                speed = func_003824E0(vars->f68, vars->f6C);
+                                func_0038CF68(&td0, &axis, speed);
+                                func_L13_0044DB78(&tc0, 0, &td0, box.v[3].z - vars->f1C * 0.5f);
                             } else {
-                                r = func_003824E0(p->f60, p->f64);
-                                func_0038CF68(&td0, &ax, r);
-                                func_L13_004429F0(&tc0, 1, &td0, mat.v[3].z - p->f1C * 0.5f);
+                                speed = func_003824E0(vars->f60, vars->f64);
+                                func_0038CF68(&td0, &axis, speed);
+                                func_L13_004429F0(&tc0, 1, &td0, box.v[3].z - vars->f1C * 0.5f);
                             }
-                            if (p->m0 == 0) {
-                                if (((s32)f20) & 1) {
-                                    tc0.z -= p->f1C;
+                            if (vars->m0 == 0) {
+                                if (((s32)across) & 1) {
+                                    tc0.z -= vars->f1C;
                                     tc0.y += func_003824E0(-1.0f, 1.0f);
                                     tc0.y += func_003824E0(-1.0f, 1.0f);
                                     func_L01_00463218(&tc0, func_00382498(0x40, 0x88), 0);
                                 }
                             }
-                            f20 += 1.0f / p->f4;
-                        } while (f20 < p->f18);
+                            across += 1.0f / vars->f4;
+                        } while (across < vars->f18);
                     }
-                    f25 += 1.0f / p->f4;
-                } while (f25 < p->f14);
+                    along += 1.0f / vars->f4;
+                } while (along < vars->f14);
             }
-            o->h96 = 0;
+            moby->h96 = 0;
         }
         break;
     default:
         break;
     }
-    o->h96++;
+    moby->h96++;
 }
 /* localdecomp:end func_L13_003A1548 */

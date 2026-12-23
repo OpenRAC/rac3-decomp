@@ -277,26 +277,29 @@ extern s32 func_00122630(void *, s32, s32);
 extern s32 func_00122810();
 extern int func_00121760();
 
+/* Initializes the memory card library: creates its semaphores, binds the I/O processor's card
+   server and checks the module versions. Returns the server's result, or a negative code if
+   setup fails or a module is too old (-120, -121). */
 int func_0012DA60(void)
 {
-    SemaParam_12DA60 sp;
-    int i;
-    int j;
-    int r;
+    SemaParam_12DA60 sema;
+    int bind_tries;
+    int spin;
+    int result;
 
-    i = 0;
+    bind_tries = 0;
     if (D_0014153C < 0) {
-        sp.init_count = 1;
-        sp.max_count = 1;
-        sp.option = (u32)D_00151960;
-        D_0014153C = func_0011EE20(&sp);
+        sema.init_count = 1;
+        sema.max_count = 1;
+        sema.option = (u32)D_00151960;
+        D_0014153C = func_0011EE20(&sema);
         if (D_0014153C == -1) {
             return -101;
         }
-        sp.max_count = 1;
-        sp.init_count = 0;
-        sp.option = (u32)D_00151970;
-        D_00141540 = func_0011EE20(&sp);
+        sema.max_count = 1;
+        sema.init_count = 0;
+        sema.option = (u32)D_00151970;
+        D_00141540 = func_0011EE20(&sema);
         if (D_00141540 == -1) {
             func_0011EE30(D_0014153C);
             D_0014153C = -1;
@@ -315,18 +318,18 @@ int func_0012DA60(void)
         if (D_15A400.serve != 0) {
             break;
         }
-        j = 0x100000;
-        while (--j) {
+        spin = 0x100000;
+        while (--spin) {
         }
-        i++;
-        if (i >= 0x200) {
+        bind_tries++;
+        if (bind_tries >= 0x200) {
             func_00121760(D_00151988);
             return -91;
         }
     }
-    r = func_00122810(&D_15A400, 0xFE, 0, D_15A480, 0x30, D_15B9C0_0012DA60, 0xC, 0, 0);
+    result = func_00122810(&D_15A400, 0xFE, 0, D_15A480, 0x30, D_15B9C0_0012DA60, 0xC, 0, 0);
     func_0011EE40(D_0014153C);
-    if (r < 0) {
+    if (result < 0) {
         D_15A400.serve = 0;
         return -91;
     }

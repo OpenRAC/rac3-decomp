@@ -2,9 +2,10 @@
 #include "vu0.h"
 
 /* localdecomp:start func_L05_003A9348 */
-void func_L05_003A9348(vu0_v4 *a, s32 n) {
-    vu0_v4 d;
-    vec_sub_ab(&d, &a[n - 2], &a[n - 3]);
-    vec_add_ab(&a[n - 1], &a[n - 2], &d);
+/* Sets the last of n points by continuing the step between the two before it. */
+void func_L05_003A9348(vu0_v4 *points, s32 count) {
+    vu0_v4 step;
+    vec_sub_ab(&step, &points[count - 2], &points[count - 3]);
+    vec_add_ab(&points[count - 1], &points[count - 2], &step);
 }
 /* localdecomp:end func_L05_003A9348 */

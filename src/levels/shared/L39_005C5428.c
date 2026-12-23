@@ -127,6 +127,8 @@ extern void func_L39_005D5558(void);
 extern void func_L39_005D5840(void);
 extern void func_L39_005D59A8(void);
 
+/* Fills the multiplayer levels' particle table D_L39_002965C0 with the per-frame update routine
+   of each particle type, indexed by type. Some slots are left untouched. */
 void func_L39_005C5428(void) {
     D_L39_002965C0[0] = func_L01_00463038;
     D_L39_002965C0[1] = func_L01_004632D0;

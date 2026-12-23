@@ -15,35 +15,38 @@ extern void func_L01_00412E70(void *, V4_003BBEF8 *, f32, u8 *, f32);
 extern void func_L01_003E9250(s32, void *, f32, f32);
 extern void func_L01_004450F0(void *, s32, s32);
 
+/* Update of a cuboid zone: while the hero is inside, steers the camera along the cuboid and sets
+   the hero's +0x238 to 10; after hero state 0x11 inside it, re-initializes the first-person
+   camera. Removed if it has no cuboid. */
 void func_L02_003BBEF8(u8 *self) {
-    s32 *p = *(s32 **)(self + 0x68);
-    u8 st = self[0x20];
+    s32 *vars = *(s32 **)(self + 0x68);
+    u8 state = self[0x20];
 
-    if (st == 0) {
-        if (p[0] == -1) {
+    if (state == 0) {
+        if (vars[0] == -1) {
             func_003C2880(self);
             return;
         }
         self[0x30] = 0x20;
         self[0x20] = 1;
-    } else if (st == 1) {
-        if (p[1] != 0 && D_1A4BE0.i[0x971] != 0x11) {
-            p[1] = 0;
+    } else if (state == 1) {
+        if (vars[1] != 0 && D_1A4BE0.i[0x971] != 0x11) {
+            vars[1] = 0;
             func_L01_00412E70(D_1A4BE0.b + 0x1540, (V4_003BBEF8 *)(D_1A4BE0.b + 0x80), D_1A4BE0.f[0x26], D_1A4BE0.ptr[0x970], 0.0f);
         }
-        if (func_00382380(D_1A4C60, p[0], 0) != 0) {
+        if (func_00382380(D_1A4C60, vars[0], 0) != 0) {
             func_L01_004450F0(self, 2, -1);
         }
-    } else if (st == 2) {
-        s32 idx = p[0];
+    } else if (state == 2) {
+        s32 cuboid = vars[0];
         D_1A4BE0.i[0x8E] = 10;
-        func_L01_003E9250(0, &D_L02_001DEA80[idx], 0.05235988f, 0.0f);
+        func_L01_003E9250(0, &D_L02_001DEA80[cuboid], 0.05235988f, 0.0f);
         if (D_1A4BE0.i[0x971] == 0x11) {
-            p[1] = 1;
+            vars[1] = 1;
         } else if (D_1A4BE0.i[0xD8] != 0) {
-            p[1] = 0;
+            vars[1] = 0;
         }
-        if (func_00382380(D_1A4C60, p[0], 0) == 0) {
+        if (func_00382380(D_1A4C60, vars[0], 0) == 0) {
             func_L01_004450F0(self, 1, -1);
         }
     }

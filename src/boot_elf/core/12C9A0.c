@@ -243,7 +243,9 @@ typedef struct {
     Tag_12C9A0 tag1;
 } Load_12C9A0;
 extern char D_001515C0[];
-int func_0012C9A0(Load_12C9A0 *lp, short dbp, short dbw, short dpsm, short x, short y, short w, short h) {
+/* Builds the GIF packet that uploads a w by h image to GS memory at buffer dbp, position (x, y).
+   Returns 6, the register count, or 0 if the image is too big for one transfer. */
+int func_0012C9A0(Load_12C9A0 *load, short dbp, short dbw, short dpsm, short x, short y, short w, short h) {
     extern int func_00121760();
     int qwc;
     qwc = 0;
@@ -276,22 +278,22 @@ int func_0012C9A0(Load_12C9A0 *lp, short dbp, short dbw, short dpsm, short x, sh
         func_00121760(D_001515C0);
         return 0;
     }
-    *(Q_12C9A0 *)&lp->tag1 = 0;
-    *(Q_12C9A0 *)&lp->tag0 = 0;
-    lp->tag1.nloop = qwc;
-    lp->tag0.nloop = 4;
-    lp->tag0.nreg = 1;
-    lp->tag0.regs0 = 0xE;
-    lp->bitbltbuf = ((long)dbp << 32) | ((long)dbw << 48) | ((long)dpsm << 56);
-    lp->bitbltbufaddr = 0x50;
-    lp->trxpos = ((long)x << 32) | ((long)y << 48);
-    lp->trxposaddr = 0x51;
-    lp->trxreg = (long)w | ((long)h << 32);
-    lp->trxregaddr = 0x52;
-    lp->trxdir = 0;
-    lp->trxdiraddr = 0x53;
-    lp->tag1.eop = 1;
-    lp->tag1.flg = 2;
+    *(Q_12C9A0 *)&load->tag1 = 0;
+    *(Q_12C9A0 *)&load->tag0 = 0;
+    load->tag1.nloop = qwc;
+    load->tag0.nloop = 4;
+    load->tag0.nreg = 1;
+    load->tag0.regs0 = 0xE;
+    load->bitbltbuf = ((long)dbp << 32) | ((long)dbw << 48) | ((long)dpsm << 56);
+    load->bitbltbufaddr = 0x50;
+    load->trxpos = ((long)x << 32) | ((long)y << 48);
+    load->trxposaddr = 0x51;
+    load->trxreg = (long)w | ((long)h << 32);
+    load->trxregaddr = 0x52;
+    load->trxdir = 0;
+    load->trxdiraddr = 0x53;
+    load->tag1.eop = 1;
+    load->tag1.flg = 2;
     CpuSync();
     return 6;
 }
@@ -315,27 +317,29 @@ typedef struct {
     long trxdiraddr;
 } Store_12CB88;
 
-int func_0012CB88(Store_12CB88 *sp, short sbp, short sbw, short spsm, short x, short y, short w, short h)
+/* Builds the packet that copies a w by h rectangle of GS memory back to main memory, from buffer
+   sbp at position (x, y). Returns 7, the register count. */
+int func_0012CB88(Store_12CB88 *store, short sbp, short sbw, short spsm, short x, short y, short w, short h)
 {
-    sp->vifcode[0] = 0;
-    sp->finish = 0;
-    sp->vifcode[1] = 0x06008000;
-    sp->vifcode[2] = 0x13000000;
-    sp->vifcode[3] = 0x50000006;
-    *(Q_12C9A0 *)&sp->tag = 0;
-    sp->tag.nloop = 5;
-    sp->tag.eop = 1;
-    sp->tag.nreg = 1;
-    sp->tag.regs0 = 0xE;
-    sp->bitbltbuf = (long)sbp | ((long)sbw << 16) | ((long)spsm << 24);
-    sp->bitbltbufaddr = 0x50;
-    sp->trxpos = (long)x | ((long)y << 16);
-    sp->trxposaddr = 0x51;
-    sp->trxreg = (long)w | ((long)h << 32);
-    sp->trxregaddr = 0x52;
-    sp->finishaddr = 0x61;
-    sp->trxdir = 1;
-    sp->trxdiraddr = 0x53;
+    store->vifcode[0] = 0;
+    store->finish = 0;
+    store->vifcode[1] = 0x06008000;
+    store->vifcode[2] = 0x13000000;
+    store->vifcode[3] = 0x50000006;
+    *(Q_12C9A0 *)&store->tag = 0;
+    store->tag.nloop = 5;
+    store->tag.eop = 1;
+    store->tag.nreg = 1;
+    store->tag.regs0 = 0xE;
+    store->bitbltbuf = (long)sbp | ((long)sbw << 16) | ((long)spsm << 24);
+    store->bitbltbufaddr = 0x50;
+    store->trxpos = (long)x | ((long)y << 16);
+    store->trxposaddr = 0x51;
+    store->trxreg = (long)w | ((long)h << 32);
+    store->trxregaddr = 0x52;
+    store->finishaddr = 0x61;
+    store->trxdir = 1;
+    store->trxdiraddr = 0x53;
     CpuSync();
     return 7;
 }

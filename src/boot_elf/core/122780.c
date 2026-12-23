@@ -279,32 +279,35 @@ extern void func_0011EE60(s32);
 
 /* localdecomp:start func_00122780 */
 typedef struct B_122780 {
-    s32 x0, x4, x8, xC, x10, x14, x18, x1C; void *x20; s32 x24, x28, x2C, x30, x34, x38;
-    struct B_122780 *x3C;
-    struct Q_122780 *x40;
+    s32 x0, x4, x8, send_size, x10, x14, x18, client; void *paddr; s32 fno, receive, recv_size, rmode, rec_id, x38;
+    struct B_122780 *next;
+    struct Q_122780 *queue;
 } B_122780;
-typedef struct Q_122780 { s32 f0; s32 f4; s32 f8; s32 fC; s32 f10; } Q_122780;
-typedef struct { s32 x0, x4, x8, xC, x10; void *x14; s32 x18, x1C, x20, x24, x28, x2C, x30; B_122780 *x34; } A_122780;
+typedef struct Q_122780 { s32 thread_id; s32 active; s32 f8; s32 first; s32 last; } Q_122780;
+typedef struct { s32 x0, x4, x8, xC, rec_id; void *paddr; s32 x18, client, fno, send_size, receive, recv_size, rmode; B_122780 *server; } A_122780;
 extern void func_0011FBD8(s32);
-void func_00122780(A_122780 *a) {
-    B_122780 *b = a->x34;
-    Q_122780 *q = b->x40;
-    if (q->fC == 0) {
-        q->fC = (s32)b;
+/* SIF RPC call request handler: appends the server to its queue's list of pending requests,
+   copies the request's arguments into the server data, and wakes the serving thread if there is
+   one and it is idle. */
+void func_00122780(A_122780 *request) {
+    B_122780 *server = request->server;
+    Q_122780 *queue = server->queue;
+    if (queue->first == 0) {
+        queue->first = (s32)server;
     } else {
-        ((B_122780 *)q->f10)->x3C = b;
+        ((B_122780 *)queue->last)->next = server;
     }
-    q->f10 = (s32)b;
-    b->x20 = a->x14;
-    b->x1C = a->x1C;
-    b->x24 = a->x20;
-    b->xC = a->x24;
-    b->x28 = a->x28;
-    b->x2C = a->x2C;
-    b->x30 = a->x30;
-    b->x34 = a->x10;
-    if (q->f0 >= 0 && q->f4 == 0) {
-        func_0011FBD8(q->f0);
+    queue->last = (s32)server;
+    server->paddr = request->paddr;
+    server->client = request->client;
+    server->fno = request->fno;
+    server->send_size = request->send_size;
+    server->receive = request->receive;
+    server->recv_size = request->recv_size;
+    server->rmode = request->rmode;
+    server->rec_id = request->rec_id;
+    if (queue->thread_id >= 0 && queue->active == 0) {
+        func_0011FBD8(queue->thread_id);
     }
 }
 /* localdecomp:end func_00122780 */

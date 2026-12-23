@@ -74,34 +74,36 @@ typedef struct {
 extern L_0034CB80 *D_L31_001DF7A8 __attribute__((section(".data")));
 extern u128_0034CB80 D_L31_001E12C0[];
 
-void func_L31_0034CB80(M_0034CB80 *m) {
-    V_0034CB80 *v;
-    L_0034CB80 *p;
+/* Initializes the boss: resets its timers, sound slot and path state, finds the arena moby
+   (class 0x1B55) and records its own position as the body's center. */
+void func_L31_0034CB80(M_0034CB80 *moby) {
+    V_0034CB80 *vars;
+    L_0034CB80 *other;
 
-    m->b30 = 0xFF;
-    m->flags |= 0x104;
-    v = m->vars;
-    qzero(v->v100);
-    v->c8 = -1;
-    v->cc = -1;
-    v->d0 = 0;
-    v->d4 = 0;
-    v->d8 = 0;
-    v->x110 = 0;
-    v->x114 = 0;
-    v->x11C = 0;
-    v->x15C = 0;
-    for (p = D_L31_001DF7A8; p != 0; p = p->next) {
-        if (p->oclass == 0x1B55) {
-            v->dc = p;
+    moby->b30 = 0xFF;
+    moby->flags |= 0x104;
+    vars = moby->vars;
+    qzero(vars->v100);
+    vars->c8 = -1;
+    vars->cc = -1;
+    vars->d0 = 0;
+    vars->d4 = 0;
+    vars->d8 = 0;
+    vars->x110 = 0;
+    vars->x114 = 0;
+    vars->x11C = 0;
+    vars->x15C = 0;
+    for (other = D_L31_001DF7A8; other != 0; other = other->next) {
+        if (other->oclass == 0x1B55) {
+            vars->dc = other;
         }
     }
-    v->fc = -1;
-    qzero(v->v120);
-    v->x134 = 1.0f;
-    v->x138 = 0;
-    v->x150 = 0;
-    v->x130 = 0;
-    D_L31_001E12C0[0] = m->pos;
+    vars->fc = -1;
+    qzero(vars->v120);
+    vars->x134 = 1.0f;
+    vars->x138 = 0;
+    vars->x150 = 0;
+    vars->x130 = 0;
+    D_L31_001E12C0[0] = moby->pos;
 }
 /* localdecomp:end func_L31_0034CB80 */

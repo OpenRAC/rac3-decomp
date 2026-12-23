@@ -17,22 +17,22 @@ typedef struct {
 } T_005CFDC8;
 
 typedef struct {
-    f32 f0;
-    f32 f4;
-    s16 f8;
-    u8 fA;
-    u8 fB;
-    V3_005CFDC8 fC;
-    T_005CFDC8 *f18;
+    f32 end_size;
+    f32 start_size;
+    s16 total_life;
+    u8 spin;
+    u8 max_alpha;
+    V3_005CFDC8 velocity;
+    T_005CFDC8 *target;
 } Sub_005CFDC8;
 
 typedef struct {
     u8 pad0[4];
-    u32 f4;
-    u8 f8;
+    u32 color;
+    u8 roll;
     u8 pad9;
-    s16 fA;
-    f32 fC;
+    s16 life;
+    f32 size;
     V4_005CFDC8 pos;
     Sub_005CFDC8 sub;
 } O_005CFDC8;
@@ -46,68 +46,72 @@ extern s32 func_0038CB00(void *);
 extern void func_003CD250(void *);
 extern f32 D_001D7E74_sda;
 
-static __inline__ void v3to4_005CFDC8(V4_005CFDC8 *d, V3_005CFDC8 *s) {
-    d->x = s->x;
-    d->y = s->y;
-    d->z = s->z;
-    d->w = 0.0f;
+/* Copies a 3-float vector into a 4-float one and sets w to 0. */
+static __inline__ void v3to4_005CFDC8(V4_005CFDC8 *dest, V3_005CFDC8 *src) {
+    dest->x = src->x;
+    dest->y = src->y;
+    dest->z = src->z;
+    dest->w = 0.0f;
 }
 
 __asm__(".extern D_001D7E74_sda, 4");
 
-void func_L39_005CFDC8(O_005CFDC8 *o) {
-    Sub_005CFDC8 *sub = &o->sub;
-    V4_005CFDC8 v;
-    V4_005CFDC8 d;
-    V4_005CFDC8 r;
-    V4_005CFDC8 m;
-    s32 a;
+/* Updates a type 78 particle: grows its size and fades its alpha over its life and moves it.
+   Within 2 units of its target moby (in x and y) it swirls around it and steers toward it. Frees
+   it when its lifetime ends. */
+void func_L39_005CFDC8(O_005CFDC8 *particle) {
+    Sub_005CFDC8 *data = &particle->sub;
+    V4_005CFDC8 velocity;
+    V4_005CFDC8 to_target;
+    V4_005CFDC8 swirl;
+    V4_005CFDC8 up;
+    s32 life;
     s32 alpha;
     f32 t;
 
-    o->f8 += sub->fA;
-    a = o->fA;
-    if (sub->f8 - a < 6) {
-        t = (f32)(sub->f8 - a) / 5.0f;
-        o->fC = sub->f4 + ((sub->f0 + sub->f4) * 0.5f - sub->f4) * t;
+    particle->roll += data->spin;
+    life = particle->life;
+    if (data->total_life - life < 6) {
+        t = (f32)(data->total_life - life) / 5.0f;
+        particle->size = data->start_size + ((data->end_size + data->start_size) * 0.5f - data->start_size) * t;
         {
-            u32 fade = sub->fB;
+            u32 fade = data->max_alpha;
             s32 start = fade;
             fade >>= 1;
             alpha = start + (s32)(fade - start) * t;
         }
     } else {
-        t = (f32)a / (f32)(sub->f8 - 6);
-        o->fC = sub->f0 + ((sub->f0 + sub->f4) * 0.5f - sub->f0) * t;
-        alpha = 0.0f + (sub->fB >> 1) * t;
+        t = (f32)life / (f32)(data->total_life - 6);
+        particle->size = data->end_size + ((data->end_size + data->start_size) * 0.5f - data->end_size) * t;
+        alpha = 0.0f + (data->max_alpha >> 1) * t;
     }
-    o->f4 = (alpha << 24) | (o->f4 & 0xFFFFFF);
-    v3to4_005CFDC8(&v, &sub->fC);
-    vec_add_ab(&o->pos, &o->pos, &v);
-    func_L39_005FFB48(&o->pos, &o->pos);
-    if (sub->f18 != 0) {
-        vec_sub_ab(&d, &sub->f18->pos, &o->pos);
-        if (fabs_asm(d.x) <= 2.0f && fabs_asm(d.y) <= 2.0f) {
-            func_L39_005BC330(&m, &m, 0);
-            func_0038CE90(&r, &d, &m);
-            func_0038CF68(&r, &r, D_001D7E74_sda);
-            vec_add_ab(&o->pos, &o->pos, &r);
-            if (d.x <= 0.5f && d.y <= 0.5f) {
-                func_0038CF68(&v, &d, 0.03f);
+    particle->color = (alpha << 24) | (particle->color & 0xFFFFFF);
+    v3to4_005CFDC8(&velocity, &data->velocity);
+    vec_add_ab(&particle->pos, &particle->pos, &velocity);
+    func_L39_005FFB48(&particle->pos, &particle->pos);
+    if (data->target != 0) {
+        vec_sub_ab(&to_target, &data->target->pos, &particle->pos);
+        if (fabs_asm(to_target.x) <= 2.0f && fabs_asm(to_target.y) <= 2.0f) {
+            func_L39_005BC330(&up, &up, 0);
+            func_0038CE90(&swirl, &to_target, &up);
+            func_0038CF68(&swirl, &swirl, D_001D7E74_sda);
+            vec_add_ab(&particle->pos, &particle->pos, &swirl);
+            if (to_target.x <= 0.5f && to_target.y <= 0.5f) {
+                func_0038CF68(&velocity, &to_target, 0.03f);
             } else {
-                func_0038CF68(&v, &d, func_0038CEA8(&v));
+                func_0038CF68(&velocity, &to_target, func_0038CEA8(&velocity));
             }
-            v.z += 0.02f;
+            velocity.z += 0.02f;
             {
-                V3_005CFDC8 *vel = &sub->fC;
-                vel->x = v.x;
-                vel->y = v.y;
-                vel->z = v.z;
+                V3_005CFDC8 *vel = &data->velocity;
+                vel->x = velocity.x;
+                vel->y = velocity.y;
+                vel->z = velocity.z;
             }
         }
     }
-    if (func_0038CB00(&o->fA)) {
-        func_003CD250(o);
+    if (func_0038CB00(&particle->life)) {
+        func_003CD250(particle);
     }
 }
 /* localdecomp:end func_L39_005CFDC8 */

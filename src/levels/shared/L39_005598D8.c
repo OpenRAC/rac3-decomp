@@ -10,16 +10,18 @@ typedef struct Obj_00559980 {
 /* localdecomp:start func_L39_005598D8 */
 extern f32 D_L39_0024B394;
 extern f32 func_0038CF38(u8 *, u8 *);
-s32 func_L39_005598D8(u8 *a0, u8 *a1) {
-    u8 *s = *(u8 **)(a0 + 104);
-    u8 *e;
+/* Returns 1 if another listed squad member is closer (horizontally) to the given one than the
+   crowding distance, else 0. */
+s32 func_L39_005598D8(u8 *controller, u8 *member) {
+    u8 *vars = *(u8 **)(controller + 104);
+    u8 *other;
     s32 i;
-    if (a1 == 0) {
+    if (member == 0) {
         return 0;
     }
-    for (i = 0; i < *(s32 *)s; i++) {
-        e = ((u8 **)(s + 16))[i];
-        if (e != 0 && e != a1 && func_0038CF38(e + 16, a1 + 16) < D_L39_0024B394) {
+    for (i = 0; i < *(s32 *)vars; i++) {
+        other = ((u8 **)(vars + 16))[i];
+        if (other != 0 && other != member && func_0038CF38(other + 16, member + 16) < D_L39_0024B394) {
             return 1;
         }
     }
@@ -36,18 +38,20 @@ extern void func_0038CF68(u8 *, u8 *, f32);
 extern f32 D_L39_0024B38C;
 extern f32 D_L39_0024B390;
 
-void func_L39_00559980(u8 *a0) {
-    Obj_00559980 *o = *(Obj_00559980 **)(a0 + 0x68);
-    f32 half = 0.5f;
+/* Varies the five formation offsets: each has a 1 in 10 chance per call of being replaced with a
+   random vector, and is halved while its member is crowded by another. */
+void func_L39_00559980(u8 *controller) {
+    Obj_00559980 *squad = *(Obj_00559980 **)(controller + 0x68);
+    f32 shrink = 0.5f;
     s32 i;
 
     for (i = 0; i < 5; i++) {
         if (func_L39_005B4398(10) == 0) {
-            func_L01_00443B88(o->item[i], D_L39_0024B38C, D_L39_0024B390);
+            func_L01_00443B88(squad->item[i], D_L39_0024B38C, D_L39_0024B390);
         }
-        if (func_L39_005598D8(a0, o->ptr[i]) != 0) {
-            f32 f = func_0038CEA8(o->item[i]) * half;
-            func_0038CF68(o->item[i], o->item[i], f);
+        if (func_L39_005598D8(controller, squad->ptr[i]) != 0) {
+            f32 new_length = func_0038CEA8(squad->item[i]) * shrink;
+            func_0038CF68(squad->item[i], squad->item[i], new_length);
         }
     }
 }

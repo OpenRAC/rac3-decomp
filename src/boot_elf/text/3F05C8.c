@@ -336,14 +336,14 @@ extern void func_0038EBC8_003F0290(unsigned long, s32, s32, s32, s32, unsigned l
 /* localdecomp:start func_003F05C8 */
 typedef struct {
     u8 pad[0x10];
-    f32 x, y, w, h, dx, dy;
+    f32 x, y, w, h, shadow_x, shadow_y;
     u8 pad28[0x3C - 0x28];
-    s32 font;
+    s32 string;
     u8 pad40[8];
-    f32 size, scale;
+    f32 max_width, min_scale;
     u8 pad50[8];
     s32 alignment;
-    f32 width, height;
+    f32 scale_x, scale_y;
 } Text_003F05C8;
 typedef struct { f32 x0, y0, x1, y1; } Rect_003F05C8;
 extern f32 D_001D9698;
@@ -353,14 +353,18 @@ extern s32 func_00391100(s32, s32, f32);
 extern s32 func_003F0388(void *, s32);
 extern f32 func_00390FD8_003F05C8(s32, s32, s32, f32);
 extern void func_003E7658(f32 *, f32 *);
-void func_003F05C8(Text_003F05C8 *p, Rect_003F05C8 *clip, Rect_003F05C8 *out, s32 align)
+/* Computes a text element's screen rectangle, as fractions of the screen, inside its parent
+   rectangle. The string is measured (and shrunk to a maximum width if the element asks for it);
+   with apply_align set, the element's alignment bits choose which side of its position the text
+   hangs from. Flag 0x40 widens the rectangle to cover the drop shadow. */
+void func_003F05C8(Text_003F05C8 *text, Rect_003F05C8 *parent, Rect_003F05C8 *bounds, s32 apply_align)
 {
-    Rect_003F05C8 tmp;
-    s32 ha, va;
-    f32 sx, sy;
-    f32 ydiv, yoff, xoff, font, xdiv;
+    Rect_003F05C8 shadow_rect;
+    s32 h_align, v_align;
+    f32 global_scale_x, global_scale_y;
+    f32 y_divisor, y_anchor, x_anchor, text_width, x_divisor;
 
-    switch (p->alignment) {
+    switch (text->alignment) {
     case 1:
         func_0038E530(1);
         break;
@@ -372,103 +376,106 @@ void func_003F05C8(Text_003F05C8 *p, Rect_003F05C8 *clip, Rect_003F05C8 *out, s3
         func_0038E530(0);
         break;
     }
-    if (p->font)
-        font = (f32)func_00391100(p->font, -1, 1.0f) / D_001D9698;
+    if (text->string)
+        text_width = (f32)func_00391100(text->string, -1, 1.0f) / D_001D9698;
     else
-        font = 0.0f;
-    ydiv = 2.0f;
-    yoff = 0.0f;
-    xdiv = 2.0f;
-    xoff = 0.0f;
-    if (align) {
-        ha = 0;
-        va = 0;
-        func_003EDEF8(p, &ha, &va);
-        if (ha != 3) {
-            if (ha == 1) {
-                xoff = 1.0f;
+        text_width = 0.0f;
+    y_divisor = 2.0f;
+    y_anchor = 0.0f;
+    x_divisor = 2.0f;
+    x_anchor = 0.0f;
+    if (apply_align) {
+        h_align = 0;
+        v_align = 0;
+        func_003EDEF8(text, &h_align, &v_align);
+        if (h_align != 3) {
+            if (h_align == 1) {
+                x_anchor = 1.0f;
             } else {
-                xdiv = -2.0f;
-                xoff = 1.0f;
+                x_divisor = -2.0f;
+                x_anchor = 1.0f;
             }
         }
-        if (va != 3) {
-            if (va == 2) {
-                ydiv = -2.0f;
-                yoff = 1.0f;
+        if (v_align != 3) {
+            if (v_align == 2) {
+                y_divisor = -2.0f;
+                y_anchor = 1.0f;
             } else {
-                ydiv = 2.0f;
-                yoff = 1.0f;
+                y_divisor = 2.0f;
+                y_anchor = 1.0f;
             }
         }
     }
-    p->width = p->w;
-    p->height = p->h;
-    if (func_003F0388(p, 1)) {
-        f32 factor;
-        if (p->font)
-            factor = func_00390FD8_003F05C8(p->font, -1, (s32)(p->size * D_001D9698), p->scale);
+    text->scale_x = text->w;
+    text->scale_y = text->h;
+    if (func_003F0388(text, 1)) {
+        f32 shrink;
+        if (text->string)
+            shrink = func_00390FD8_003F05C8(text->string, -1, (s32)(text->max_width * D_001D9698), text->min_scale);
         else
-            factor = 0.0f;
-        p->width *= factor;
-        p->height *= factor;
+            shrink = 0.0f;
+        text->scale_x *= shrink;
+        text->scale_y *= shrink;
     }
-    if (func_003EDEB0(p, 0x2000)) {
-        sx = 0.0f;
-        sy = 0.0f;
-        func_003E7658(&sx, &sy);
-        p->width *= sx;
-        p->height *= sy;
+    if (func_003EDEB0(text, 0x2000)) {
+        global_scale_x = 0.0f;
+        global_scale_y = 0.0f;
+        func_003E7658(&global_scale_x, &global_scale_y);
+        text->scale_x *= global_scale_x;
+        text->scale_y *= global_scale_y;
     }
     {
-        f32 hw = p->width * font / xdiv;
-        f32 hh = p->height * D_001D96B0 / ydiv;
-        f32 ox = hw * xoff, oy = hh * yoff;
-        out->x0 = p->x - hw + ox;
-        out->y0 = p->y - hh + oy;
-        out->x1 = p->x + hw + ox;
-        out->y1 = p->y + hh + oy;
+        f32 half_width = text->scale_x * text_width / x_divisor;
+        f32 half_height = text->scale_y * D_001D96B0 / y_divisor;
+        f32 offset_x = half_width * x_anchor, offset_y = half_height * y_anchor;
+        bounds->x0 = text->x - half_width + offset_x;
+        bounds->y0 = text->y - half_height + offset_y;
+        bounds->x1 = text->x + half_width + offset_x;
+        bounds->y1 = text->y + half_height + offset_y;
     }
-    if (clip->x0 != 0.0f || clip->x1 != 1.0f || clip->y0 != 0.0f || clip->y1 != 1.0f) {
-        f32 x0 = out->x0, y0 = out->y0, x1 = out->x1, y1 = out->y1;
-        f32 nx = (clip->x1 - clip->x0) * x0 + clip->x0;
+    if (parent->x0 != 0.0f || parent->x1 != 1.0f || parent->y0 != 0.0f || parent->y1 != 1.0f) {
+        f32 x0 = bounds->x0, y0 = bounds->y0, x1 = bounds->x1, y1 = bounds->y1;
+        f32 nx = (parent->x1 - parent->x0) * x0 + parent->x0;
         f32 ny;
-        out->x0 = nx;
-        ny = (clip->y1 - clip->y0) * y0 + clip->y0;
-        out->x1 = x1 + (nx - x0);
-        out->y0 = ny;
-        out->y1 = y1 + (ny - y0);
-        if (func_003EDEB0(p, 0x40)) {
-            f32 dx = p->dx, dy = p->dy;
-            func_0011A264(&tmp, 0, 16);
-            tmp = *out;
-            tmp.x0 += dx;
-            tmp.x1 += dx;
-            tmp.y0 += dy;
-            tmp.y1 += dy;
-            out->x0 = (tmp.x0 < out->x0) ? tmp.x0 : out->x0;
-            out->x1 = (out->x1 < tmp.x1) ? tmp.x1 : out->x1;
-            out->y1 = (out->y1 < tmp.y1) ? tmp.y1 : out->y1;
-            out->y0 = (tmp.y0 < out->y0) ? tmp.y0 : out->y0;
+        bounds->x0 = nx;
+        ny = (parent->y1 - parent->y0) * y0 + parent->y0;
+        bounds->x1 = x1 + (nx - x0);
+        bounds->y0 = ny;
+        bounds->y1 = y1 + (ny - y0);
+        if (func_003EDEB0(text, 0x40)) {
+            f32 shadow_x = text->shadow_x, shadow_y = text->shadow_y;
+            func_0011A264(&shadow_rect, 0, 16);
+            shadow_rect = *bounds;
+            shadow_rect.x0 += shadow_x;
+            shadow_rect.x1 += shadow_x;
+            shadow_rect.y0 += shadow_y;
+            shadow_rect.y1 += shadow_y;
+            bounds->x0 = (shadow_rect.x0 < bounds->x0) ? shadow_rect.x0 : bounds->x0;
+            bounds->x1 = (bounds->x1 < shadow_rect.x1) ? shadow_rect.x1 : bounds->x1;
+            bounds->y1 = (bounds->y1 < shadow_rect.y1) ? shadow_rect.y1 : bounds->y1;
+            bounds->y0 = (shadow_rect.y0 < bounds->y0) ? shadow_rect.y0 : bounds->y0;
         }
     }
 }
 /* localdecomp:end func_003F05C8 */
 
 /* localdecomp:start func_003F0A10 */
-s32 func_003F0A10(void *p, s32 a) {
-    void (*fn)(s32) = *(void (**)(s32))((u8 *)p + 0x34);
-    if (fn != 0) {
-        fn(a);
+/* Calls the function stored at +0x34 of the element, if there is one, with arg. Returns 0. */
+s32 func_003F0A10(void *element, s32 arg) {
+    void (*callback_fn)(s32) = *(void (**)(s32))((u8 *)element + 0x34);
+    if (callback_fn != 0) {
+        callback_fn(arg);
     }
     return 0;
 }
 /* localdecomp:end func_003F0A10 */
 
 /* localdecomp:start func_003F0A40 */
-s32 func_003F0A40(s32 p, s32 k) {
-    if (k != 2) {
-        return func_003EDF60(p, k);
+/* Class test for the text element: returns 1 for class 2 and otherwise asks the base class
+   (func_003EDF60). */
+s32 func_003F0A40(s32 element, s32 class_id) {
+    if (class_id != 2) {
+        return func_003EDF60(element, class_id);
     }
     return 1;
 }
@@ -477,12 +484,15 @@ s32 func_003F0A40(s32 p, s32 k) {
 /* localdecomp:start func_003F0A70 */
 extern char D_001D9670[];
 extern s32 func_003F2738();
-void func_003F0A70(u8 *p, s32 f) { *(u8 **)(p + 8) = D_001D9670; if (f & 1) func_003F2738(p); }
+/* Destructor of the text element: restores the base element's virtual table and frees the object
+   when bit 0 of flags is set. */
+void func_003F0A70(u8 *element, s32 flags) { *(u8 **)(element + 8) = D_001D9670; if (flags & 1) func_003F2738(element); }
 /* localdecomp:end func_003F0A70 */
 
 LINKER_REMNANT("asm/boot_elf/remnants", func_003F0AA0);
 
 /* localdecomp:start func_003F0AB8 */
+/* Returns 3, the class number that the text box's class test (func_003F1FE0) accepts. */
 s32 func_003F0AB8(void) {
     return 3;
 }
@@ -494,18 +504,18 @@ typedef struct {
     s32 f1C;
     u8 f20;
     s16 f22;
-    f32 f24, f28;
+    f32 f24, scale;
     s32 f2C, f30;
-    u32 f34, f38;
+    u32 color, cursor_color;
     s32 f3C, f40, f44;
     u8 p48[2];
     u8 f4A;
     u8 p4B[0x56 - 0x4B];
-    s16 f56;
+    s16 scroll_timer;
     u8 p58;
-    u8 f59, f5A;
+    u8 scroll_state, scrolled_once;
 } O_3EB180;
-typedef struct { u8 p0[8]; void *f8; u8 pC[0x2C - 0xC]; O_3EB180 *f2C; u8 f30; s32 f34; } T_3EB180;
+typedef struct { u8 p0[8]; void *f8; u8 pC[0x2C - 0xC]; O_3EB180 *box; u8 height_valid; s32 text_height; } T_3EB180;
 typedef struct { s32 f0; s32 f4; } S_3EB180;
 typedef struct { s32 (*f0)(); s32 (*f4)(); s32 (*f8)(); } VT_3EB180;
 extern u8 D_001D97C8;
@@ -519,66 +529,69 @@ extern void func_003F0EB8(u8 *, f32);
 extern void func_003F0ED8(void *, s32);
 extern void func_003F0F00(void *, s32);
 extern void func_003F0F28(u8 *, s32, s32);
-void *func_003F0AC0(T_3EB180 *p) {
+/* Constructs a text box element: allocates its 0x5C-byte text block and sets the defaults (grey
+   color, scale 1, line height 0.03846 of the screen, scroll speed, alignment and flags). The
+   block stays 0 if the allocator is missing. */
+void *func_003F0AC0(T_3EB180 *element) {
     extern void *__nw(s32, void *) __asm__("func_003F2740");
-    void **t;
-    O_3EB180 *o;
-    S_3EB180 *q;
-    s32 v;
-    func_003EDD40_003F0AC0(p);
+    void **allocator;
+    O_3EB180 *box;
+    S_3EB180 *manager;
+    s32 word;
+    func_003EDD40_003F0AC0(element);
     {
-        S_3EB180 *d;
-        p->f2C = 0;
-        p->f8 = D_001D97C8_003F0AC0;
-        d = D_001DA938_003F0AC0;
-        v = d->f4;
-        q = d;
-        if (v == 0) q = (S_3EB180 *)func_003E6FC0((s32 *)q);
+        S_3EB180 *global_manager;
+        element->box = 0;
+        element->f8 = D_001D97C8_003F0AC0;
+        global_manager = D_001DA938_003F0AC0;
+        word = global_manager->f4;
+        manager = global_manager;
+        if (word == 0) manager = (S_3EB180 *)func_003E6FC0((s32 *)manager);
     }
-    t = func_003E7078((s32 *)q, 1);
-    p->f30 = 0;
-    p->f34 = 0;
-    if (t != 0) {
-        v = (s32)*t;
-        o = (O_3EB180 *)__nw(0x5C, (void *)((VT_3EB180 *)v)->f8(t, 0x5C));
-        o->f34 = 0x80808080;
-        o->f0 = 0;
-        o->f4 = 0;
-        o->f3C = 0;
-        o->f40 = 0;
-        o->f44 = 0;
-        p->f2C = o;
-        o->f24 = 1.0f;
-        o->fC = 0;
-        o->f10 = 0;
-        o->f14 = 0;
-        o->f18 = 0;
-        o->f1C = 0;
-        o->f20 = 0;
-        o->f22 = 0;
-        o->f2C = 0;
-        o->f30 = 0;
-        o->f8 = 0;
-        o->f38 = 0x80808080;
-        o->f1A = -1;
-        o->f4A = 0x10;
-        o->f28 = 1.0f;
-        func_003F0D38(p, 0x80808080);
-        func_003F0E78((u8 *)p, 1, 0.0f, 0.0f);
-        func_003F0FA0((u8 *)p, 0, 0);
-        func_003F0E28(p, 0.03846f);
-        func_003F1090(p, 2);
-        func_003F0EB8((u8 *)p, 0.0005f);
-        func_003F0ED8(p, 0);
-        func_003F0F00((u8 *)p, 0);
-        p->f2C->f56 = 0;
-        p->f2C->f59 = 0;
-        func_003F0F28((u8 *)p, 4, 0);
-        func_003F0F28((u8 *)p, 8, 0);
-        func_003F0F28((u8 *)p, 0x10, 0);
-        func_003F0F28((u8 *)p, 0x40, 1);
-        p->f2C->f5A = 0;
+    allocator = func_003E7078((s32 *)manager, 1);
+    element->height_valid = 0;
+    element->text_height = 0;
+    if (allocator != 0) {
+        word = (s32)*allocator;
+        box = (O_3EB180 *)__nw(0x5C, (void *)((VT_3EB180 *)word)->f8(allocator, 0x5C));
+        box->color = 0x80808080;
+        box->f0 = 0;
+        box->f4 = 0;
+        box->f3C = 0;
+        box->f40 = 0;
+        box->f44 = 0;
+        element->box = box;
+        box->f24 = 1.0f;
+        box->fC = 0;
+        box->f10 = 0;
+        box->f14 = 0;
+        box->f18 = 0;
+        box->f1C = 0;
+        box->f20 = 0;
+        box->f22 = 0;
+        box->f2C = 0;
+        box->f30 = 0;
+        box->f8 = 0;
+        box->cursor_color = 0x80808080;
+        box->f1A = -1;
+        box->f4A = 0x10;
+        box->scale = 1.0f;
+        func_003F0D38(element, 0x80808080);
+        func_003F0E78((u8 *)element, 1, 0.0f, 0.0f);
+        func_003F0FA0((u8 *)element, 0, 0);
+        func_003F0E28(element, 0.03846f);
+        func_003F1090(element, 2);
+        func_003F0EB8((u8 *)element, 0.0005f);
+        func_003F0ED8(element, 0);
+        func_003F0F00((u8 *)element, 0);
+        element->box->scroll_timer = 0;
+        element->box->scroll_state = 0;
+        func_003F0F28((u8 *)element, 4, 0);
+        func_003F0F28((u8 *)element, 8, 0);
+        func_003F0F28((u8 *)element, 0x10, 0);
+        func_003F0F28((u8 *)element, 0x40, 1);
+        element->box->scrolled_once = 0;
     }
-    return p;
+    return element;
 }
 /* localdecomp:end func_003F0AC0 */

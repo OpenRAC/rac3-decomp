@@ -13,6 +13,7 @@ extern Entry_0041A2E0 D_L01_002E60D0[];
 extern void func_00393348(s32, s32, s32, s32, s32, s32, s32);
 extern void func_00393450(Entry_0041A2E0 *);
 
+/* Resets all 13 HUD widget slots and applies the empty settings at once. */
 void func_L01_0041C9E8(void)
 {
     s32 i;

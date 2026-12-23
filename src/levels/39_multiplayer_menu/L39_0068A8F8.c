@@ -36,7 +36,7 @@ extern u8 D_L39_003D2880[];
 
 void func_L39_0068A9B8(s32 with_title_bar) {
     s32 *ids = (s32 *)D_L39_003D2880;
-    s32 *ids2;
+    s32 *frame_ids;
     s32 i;
     func_L01_00516AA0(ids[15], 1, 0);
     for (i = 0; i < 15; i++) {
@@ -45,8 +45,8 @@ void func_L39_0068A9B8(s32 with_title_bar) {
     for (i = 20; i < 152; i++) {
         func_L01_00516AA0(((s32 *)D_L39_003D2880)[i], 1, 0);
     }
-    ids2 = (s32 *)D_L39_003D2880;
-    func_L01_00516AA0(ids2[4], 1, 1);
-    func_L01_00516AA0(ids2[5], 1, 1);
+    frame_ids = (s32 *)D_L39_003D2880;
+    func_L01_00516AA0(frame_ids[4], 1, 1);
+    func_L01_00516AA0(frame_ids[5], 1, 1);
 }
 /* localdecomp:end func_L39_0068A9B8 */

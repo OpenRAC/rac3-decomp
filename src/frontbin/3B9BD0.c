@@ -18,7 +18,8 @@ typedef struct { u8 b[0xB4]; } E_3B46F0;
 extern E_3B46F0 D_00280CF0[];
 extern s32 D_001DA1A8;
 extern void *func_003B9A90(E_3B46F0 *);
-s32 *func_003B9BD0(s32 idx) {
+/* Returns one of the four list widgets, constructing all four on first use. */
+s32 *func_003B9BD0(s32 index) {
     s32 i;
     E_3B46F0 *p;
     if (D_001DA1A8 == 0) {
@@ -27,13 +28,15 @@ s32 *func_003B9BD0(s32 idx) {
         do { func_003B9A90(p); i--; p++; } while (i != -1);
         D_001DA1A8 = 1;
     }
-    return (s32 *)&D_00280CF0[idx];
+    return (s32 *)&D_00280CF0[index];
 }
 /* localdecomp:end func_003B9BD0 */
 
 /* localdecomp:start func_003B9C58 */
-s32 func_003B9C58(s32 *p) {
-    return p[1] + p[2];
+/* Returns the sum of the words at +4 and +8, on a list widget the selected row (first visible
+   row plus cursor). */
+s32 func_003B9C58(s32 *list) {
+    return list[1] + list[2];
 }
 /* localdecomp:end func_003B9C58 */
 
@@ -43,82 +46,91 @@ typedef struct { u8 f0; u8 p1[3]; s32 f4; s32 f8; s32 fC; s32 f10; s32 f14; s32 
 extern void func_003B9EC8();
 extern void func_0038CB78();
 extern void func_003BA340();
-s32 func_003B9C68(O_3B4788 *o, S_3B4788 *s) {
-    s32 size;
-    s32 ret = 1;
+/* Sets up a list from a descriptor (rows, visible rows, columns, positions, cell buffer), builds
+   its GUI elements and default colors, and clears every cell's state. Returns 0 if the cells do
+   not fit in the buffer, in which case the elements are not built. */
+s32 func_003B9C68(O_3B4788 *list, S_3B4788 *desc) {
+    s32 cells_size;
+    s32 ok = 1;
     s32 i, j, k;
-    o->fA8 = 0;
-    o->fA9 = 0;
-    { s32 t = s->fC * 0x44; size = s->f14 * t; }
-    if (size >= s->f0) {
-        ret = 0;
+    list->fA8 = 0;
+    list->fA9 = 0;
+    { s32 t = desc->fC * 0x44; cells_size = desc->f14 * t; }
+    if (cells_size >= desc->f0) {
+        ok = 0;
     } else {
-        o->f4 = 0;
-        o->f8 = 0;
-        o->fC = s->fC;
-        o->f10 = s->f10;
-        o->f14 = s->f14;
-        o->f18 = s->f8;
-        o->f1C = 0;
+        list->f4 = 0;
+        list->f8 = 0;
+        list->fC = desc->fC;
+        list->f10 = desc->f10;
+        list->f14 = desc->f14;
+        list->f18 = desc->f8;
+        list->f1C = 0;
         for (k = 0; k < 4; k++) {
-            o->a20[k] = s->a24[k];
-            o->a30[k] = s->a44[k];
-            o->a40[k] = s->a34[k];
+            list->a20[k] = desc->a24[k];
+            list->a30[k] = desc->a44[k];
+            list->a40[k] = desc->a34[k];
         }
-        o->f50 = s->f1C;
-        o->f54 = s->f20;
-        o->fAC = s->f18;
-        o->fB0 = s->f4;
-        func_003B9EC8(o);
-        o->f0 = 1;
+        list->f50 = desc->f1C;
+        list->f54 = desc->f20;
+        list->fAC = desc->f18;
+        list->fB0 = desc->f4;
+        func_003B9EC8(list);
+        list->f0 = 1;
     }
-    func_0038CB78(o->fB0, 0, size);
-    for (i = 0; i < o->f14; i++) {
-        for (j = 0; j < o->fC; j++) {
-            *(s32 *)((u8 *)func_003B9E30(o, i, j) + 0x40) = 0;
+    func_0038CB78(list->fB0, 0, cells_size);
+    for (i = 0; i < list->f14; i++) {
+        for (j = 0; j < list->fC; j++) {
+            *(s32 *)((u8 *)func_003B9E30(list, i, j) + 0x40) = 0;
         }
     }
-    func_003BA340(o, 0x8066CCFF, 0x80808080, 0x666690CC, 0x80FFFFFF);
-    o->f58 = 0;
-    return ret;
+    func_003BA340(list, 0x8066CCFF, 0x80808080, 0x666690CC, 0x80FFFFFF);
+    list->f58 = 0;
+    return ok;
 }
 /* localdecomp:end func_003B9C68 */
 
 /* localdecomp:start func_003B9E30 */
-s32 func_003B9E30(void *p, s32 x, s32 y) {
-    return *(s32 *)((u8 *)p + 0xB0) + (*(s32 *)((u8 *)p + 0x14) * y + x) * 0x44;
+/* Returns the address of the cell at (column x, row y). Cells are 0x44 bytes each, stored row by
+   row from the list's cell buffer. */
+s32 func_003B9E30(void *list, s32 column, s32 row) {
+    return *(s32 *)((u8 *)list + 0xB0) + (*(s32 *)((u8 *)list + 0x14) * row + column) * 0x44;
 }
 /* localdecomp:end func_003B9E30 */
 
 /* localdecomp:start func_003B9E50 */
-s32 func_003B9E50(void *p, s32 x, s32 y) {
-    y += 0x4F0000;
-    return x * (*(s32 *)((u8 *)p + 0x14) * *(s32 *)((u8 *)p + 0x10)) + y;
+/* Returns the GUI element id of the text in column x, visible row y. */
+s32 func_003B9E50(void *list, s32 column, s32 row) {
+    row += 0x4F0000;
+    return column * (*(s32 *)((u8 *)list + 0x14) * *(s32 *)((u8 *)list + 0x10)) + row;
 }
 /* localdecomp:end func_003B9E50 */
 
 /* localdecomp:start func_003B9E70 */
-s32 func_003B9E70(s32 a0, s32 a1) {
-    return a1 + 0x4F0048;
+/* Returns the GUI element id of the panel behind a visible row. */
+s32 func_003B9E70(s32 list, s32 row) {
+    return row + 0x4F0048;
 }
 /* localdecomp:end func_003B9E70 */
 
 /* localdecomp:start func_003B9E80 */
-s32 func_003B9E80(s32 a0, s32 a1) {
-    return a1 + 0x4F00A9;
+/* Returns the GUI element id of the group that holds a column. */
+s32 func_003B9E80(s32 list, s32 column) {
+    return column + 0x4F00A9;
 }
 /* localdecomp:end func_003B9E80 */
 
 /* localdecomp:start func_003B9E90 */
 extern s32 func_003E85A8();
  
-s32 func_003B9E90(u8 *p) {
-    s32 r = 0;
-    if (p[0] != 0) {
-        p[0] = 0;
-        func_003E85A8(*(s32 *)(p + 0x18));
-        r = 1;
+/* If the list is active, marks it inactive and releases its GUI slot. Returns 1 if it did. */
+s32 func_003B9E90(u8 *list) {
+    s32 released = 0;
+    if (list[0] != 0) {
+        list[0] = 0;
+        func_003E85A8(*(s32 *)(list + 0x18));
+        released = 1;
     }
-    return r;
+    return released;
 }
 /* localdecomp:end func_003B9E90 */

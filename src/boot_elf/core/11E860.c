@@ -393,16 +393,19 @@ extern char *func_001173F8();
 extern s32 D_1D48C0[];
 extern s32 func_0011F3E8();
 
-long func_0011E860(void *ptr, s32 fd, char *buf, s32 n)
+/* Writes n bytes from buf to file descriptor fd through the low-level write call. On failure
+   with an error number set, copies it into the reentrancy structure. Returns the write call's
+   result. */
+long func_0011E860(void *reent, s32 fd, char *data, s32 length)
 {
-    long r;
+    long result;
 
     D_1D48C0[0] = 0;
-    r = func_0011F3E8(fd, buf, n);
-    if (r == -1 && D_1D48C0[0] != 0) {
-        *(s32 *)ptr = D_1D48C0[0];
+    result = func_0011F3E8(fd, data, length);
+    if (result == -1 && D_1D48C0[0] != 0) {
+        *(s32 *)reent = D_1D48C0[0];
     }
-    return r;
+    return result;
 }
 /* localdecomp:end func_0011E860 */
 
@@ -428,8 +431,11 @@ typedef struct F_11E8C0 {
     Reent_11E8C0 *data;
 } F_11E8C0;
 
-s32 func_0011E8C0(F_118E78 *p) {
-    F_11E8C0 *fp = (F_11E8C0 *)p;
+/* Prepares a stream for writing: initializes the library state if needed, switches a read/write
+   stream out of read mode, allocates a buffer if there is none and sets the write space for
+   line-buffered or unbuffered streams. Returns -1 if the stream cannot be written, otherwise 0. */
+s32 func_0011E8C0(F_118E78 *stream) {
+    F_11E8C0 *fp = (F_11E8C0 *)stream;
 
     if (fp->data == 0) {
         fp->data = D_0013D770[0];

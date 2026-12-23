@@ -13,6 +13,7 @@ extern void (*D_00226A00[])(s32);
 extern s32 D_001D4CEC[];
 extern s32 D_001D4CE8[];
 
+/* Save screen state 24, save failed message: returns to state 4 once the message is dismissed. */
 void func_0039BDF0(void) {
     if (!(D_001D4CEC[0] & 0x40)) D_001D4CE8[0] = 4;
 }

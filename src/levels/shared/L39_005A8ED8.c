@@ -15,29 +15,32 @@ extern s32 D_L39_0024BD18;
 extern S_005A8ED8 *D_L39_00242A50;
 extern void func_L39_005A8DC8(void);
 
+/* The interface object's per-frame update: runs its own hook and then the registered update
+   callbacks; if none of them returns nonzero, calls the main update and the per-player one. Does
+   nothing while D_L39_0024BD18 is set. */
 void func_L39_005A8ED8(void) {
     s32 i;
-    s32 r;
+    s32 handled;
 
     if (D_L39_0024BD18 == 0 && D_L39_00242A50 != 0) {
         if (D_L39_00242A50->fnB != 0) {
             if (D_L39_00242A50->fnB() != 0) return;
         }
-        r = 0;
+        handled = 0;
         for (i = 0; i < 4; i++) {
-            S_005A8ED8 *p = D_L39_00242A50;
-            if (p->tblA[i].fn != 0) {
-                r |= (&p->tblA[i])->fn();
+            S_005A8ED8 *ui = D_L39_00242A50;
+            if (ui->tblA[i].fn != 0) {
+                handled |= (&ui->tblA[i])->fn();
             }
         }
-        if (r != 0) return;
+        if (handled != 0) return;
         for (i = 0; i < 3; i++) {
-            S_005A8ED8 *p = D_L39_00242A50;
-            if (p->tblB[i].fn != 0) {
-                r |= (&p->tblB[i])->fn();
+            S_005A8ED8 *ui = D_L39_00242A50;
+            if (ui->tblB[i].fn != 0) {
+                handled |= (&ui->tblB[i])->fn();
             }
         }
-        if (r != 0) return;
+        if (handled != 0) return;
         if (D_L39_00242A50 != 0) {
             D_L39_00242A50->fnA();
             func_L39_005A8DC8();

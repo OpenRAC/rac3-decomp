@@ -376,29 +376,29 @@ extern void func_003EDF20(void *, f32, f32);
 /* localdecomp:start func_003F10A8 */
 typedef struct {
     u8 p00[0x10];
-    s32 f10;
-    s32 f14;
-    s16 h18;
-    s16 h1A;
+    s32 text;
+    s32 cursor_text;
+    s16 cursor_length;
+    s16 cursor_index;
     u8 p1C[0xC];
-    f32 f28;
-    f32 f2C;
-    f32 f30;
-    u32 f34;
-    u32 f38;
-    f32 f3C;
-    f32 f40;
-    f32 f44;
-    u16 h48;
+    f32 scale;
+    f32 cursor_x;
+    f32 cursor_y;
+    u32 color;
+    u32 cursor_color;
+    f32 scroll_x;
+    f32 scroll_y;
+    f32 line_height;
+    u16 flags;
     u16 p4A;
-    u16 h4C;
+    u16 start_delay;
     u16 p4E;
-    f32 f50;
-    u16 h54;
-    u16 h56;
-    u8 b58;
-    u8 b59;
-    u8 b5A;
+    f32 scroll_speed;
+    u16 end_delay;
+    u16 scroll_timer;
+    u8 font;
+    u8 scroll_state;
+    u8 scrolled_once;
 } P_3EB728;
 
 typedef struct {
@@ -410,17 +410,17 @@ typedef struct {
     u8 p00[8];
     VT_3EB728 *vt;
     u8 p0C[0x14];
-    f32 f20;
-    f32 f24;
-    u32 f28;
-    P_3EB728 *p;
-    u8 b30;
+    f32 shadow_x;
+    f32 shadow_y;
+    u32 shadow_color;
+    P_3EB728 *box;
+    u8 height_valid;
     u8 p31[3];
-    f32 f34;
+    f32 text_height;
 } O_3EB728;
 
 typedef struct {
-    s16 y0, y1, x0, x1, tx, ty, w, h, f30, flags, f34, f36, f38, f3A;
+    s16 y0, y1, x0, x1, tx, ty, w, h, line_height, flags, scroll_x, scroll_y_fraction, shadow_x, shadow_y;
 } Desc_3EB728;
 
 extern f32 D_001D9690;
@@ -440,85 +440,92 @@ extern void func_00391088(void);
 extern void func_003E7518(void);
 extern long func_00389978(s32);
 
-static __inline__ void TextA_3EB728(Desc_3EB728 *d, f32 f44, f32 ty, f32 *pw, f32 *px, unsigned long b1, s32 dd, s32 g, f32 l, f32 tx, s32 c, f32 t, unsigned long hh, f32 r, f32 sc3C, f32 *ph, f32 sc40, f32 *py, f32 b, f32 fl, s32 flags) {
-    s32 o1, o2;
-    f32 tt;
-    s32 it;
-    s32 fr;
-    o1 = 0;
-    o2 = 0;
-    d->x0 = l * D_001D9698;
-    d->x1 = r * D_001D9698;
-    d->y0 = t * D_001D969C;
-    d->y1 = b * D_001D969C;
-    d->tx = tx * D_001D9698;
-    if (flags & 2) d->ty = (t + (b - t) * 0.5f) * D_001D969C;
-    else d->ty = ty * D_001D969C;
-    tt = sc40 * D_001D969C;
-    it = tt;
-    d->ty += it;
-    d->h = 0;
-    d->w = 0;
-    d->flags = flags;
-    fr = (tt - it) * 16.0f;
-    if (sc3C != 0.0f || sc40 != 0.0f) d->flags = flags | 8;
-    d->f36 = fr;
-    d->f30 = f44 * D_001D969C;
-    d->f34 = (s32)(sc3C * D_001D9698) << 4;
-    ((void (*)(void *, unsigned long, s32, s32, long, void *, s32, unsigned long, f32, s32 *, s32 *))func_003915F0)(d, b1, c, dd, func_00389978(1), D_003357E0, g, hh, fl, &o1, &o2);
-    *pw = d->w;
-    *ph = d->h;
-    *px = (f32)o1 / D_001D9698 + D_001D9690;
-    *py = (f32)o2 / D_001D969C + D_001D9694;
+/* Prints the text box's cursor string into the rectangle, all given as screen fractions. Returns
+   the drawn size and the position of the marked character through the out pointers. */
+static __inline__ void TextA_3EB728(Desc_3EB728 *desc, f32 line_height, f32 text_y, f32 *out_width, f32 *out_cursor_x, unsigned long color, s32 length, s32 cursor_index, f32 left, f32 text_x, s32 text, f32 top, unsigned long cursor_color, f32 right, f32 scroll_x, f32 *out_height, f32 scroll_y, f32 *out_cursor_y, f32 bottom, f32 scale, s32 flags) {
+    s32 cursor_x_pixels, cursor_y_pixels;
+    f32 scroll_pixels;
+    s32 scroll_whole;
+    s32 scroll_fraction;
+    cursor_x_pixels = 0;
+    cursor_y_pixels = 0;
+    desc->x0 = left * D_001D9698;
+    desc->x1 = right * D_001D9698;
+    desc->y0 = top * D_001D969C;
+    desc->y1 = bottom * D_001D969C;
+    desc->tx = text_x * D_001D9698;
+    if (flags & 2) desc->ty = (top + (bottom - top) * 0.5f) * D_001D969C;
+    else desc->ty = text_y * D_001D969C;
+    scroll_pixels = scroll_y * D_001D969C;
+    scroll_whole = scroll_pixels;
+    desc->ty += scroll_whole;
+    desc->h = 0;
+    desc->w = 0;
+    desc->flags = flags;
+    scroll_fraction = (scroll_pixels - scroll_whole) * 16.0f;
+    if (scroll_x != 0.0f || scroll_y != 0.0f) desc->flags = flags | 8;
+    desc->scroll_y_fraction = scroll_fraction;
+    desc->line_height = line_height * D_001D969C;
+    desc->scroll_x = (s32)(scroll_x * D_001D9698) << 4;
+    ((void (*)(void *, unsigned long, s32, s32, long, void *, s32, unsigned long, f32, s32 *, s32 *))func_003915F0)(desc, color, text, length, func_00389978(1), D_003357E0, cursor_index, cursor_color, scale, &cursor_x_pixels, &cursor_y_pixels);
+    *out_width = desc->w;
+    *out_height = desc->h;
+    *out_cursor_x = (f32)cursor_x_pixels / D_001D9698 + D_001D9690;
+    *out_cursor_y = (f32)cursor_y_pixels / D_001D969C + D_001D9694;
     func_003E7518();
 }
 
-static __inline__ void TextB_3EB728(Desc_3EB728 *d, f32 tx, f32 *pw, f32 l, s32 flags, f32 ox, f32 f44, s32 c, f32 t, f32 r, f32 *ph, unsigned long b1, f32 b, f32 sc3C, f32 oy, f32 ty, f32 sc40, unsigned long hh, f32 fl) {
-    f32 tt;
-    s32 it;
-    s32 fr;
-    d->x0 = l * D_001D9698;
-    d->x1 = r * D_001D9698;
-    d->y0 = t * D_001D969C;
-    d->y1 = b * D_001D969C;
-    d->tx = tx * D_001D9698;
-    d->f38 = ox * D_001D9698;
-    d->f3A = oy * D_001D9698;
-    if (flags & 2) d->ty = (t + (b - t) * 0.5f) * D_001D969C;
-    else d->ty = ty * D_001D969C;
-    tt = sc40 * D_001D969C;
-    it = tt;
-    d->ty += it;
-    d->h = 0;
-    d->w = 0;
-    d->flags = flags;
-    fr = (tt - it) * 16.0f;
-    if (sc3C != 0.0f || sc40 != 0.0f) d->flags = flags | 8;
-    d->f36 = fr;
-    d->f30 = f44 * D_001D969C;
-    d->f34 = (s32)(sc3C * D_001D9698) << 4;
-    ((void (*)(void *, unsigned long, s32, s32, s32, s32, unsigned long, f32))func_003915D0)(d, b1, c, -1, 0, D_001D55C4, hh, fl);
-    *pw = d->w / D_001D9698;
-    *ph = d->h / D_001D969C;
+/* Prints (or, with flag 4, probably only measures) the text box's string in the rectangle, with
+   a shadow offset. All lengths are screen fractions; the drawn size comes back through out_width
+   and out_height. */
+static __inline__ void TextB_3EB728(Desc_3EB728 *desc, f32 text_x, f32 *out_width, f32 left, s32 flags, f32 shadow_x, f32 line_height, s32 text, f32 top, f32 right, f32 *out_height, unsigned long color, f32 bottom, f32 scroll_x, f32 shadow_y, f32 text_y, f32 scroll_y, unsigned long shadow_color, f32 scale) {
+    f32 scroll_pixels;
+    s32 scroll_whole;
+    s32 scroll_fraction;
+    desc->x0 = left * D_001D9698;
+    desc->x1 = right * D_001D9698;
+    desc->y0 = top * D_001D969C;
+    desc->y1 = bottom * D_001D969C;
+    desc->tx = text_x * D_001D9698;
+    desc->shadow_x = shadow_x * D_001D9698;
+    desc->shadow_y = shadow_y * D_001D9698;
+    if (flags & 2) desc->ty = (top + (bottom - top) * 0.5f) * D_001D969C;
+    else desc->ty = text_y * D_001D969C;
+    scroll_pixels = scroll_y * D_001D969C;
+    scroll_whole = scroll_pixels;
+    desc->ty += scroll_whole;
+    desc->h = 0;
+    desc->w = 0;
+    desc->flags = flags;
+    scroll_fraction = (scroll_pixels - scroll_whole) * 16.0f;
+    if (scroll_x != 0.0f || scroll_y != 0.0f) desc->flags = flags | 8;
+    desc->scroll_y_fraction = scroll_fraction;
+    desc->line_height = line_height * D_001D969C;
+    desc->scroll_x = (s32)(scroll_x * D_001D9698) << 4;
+    ((void (*)(void *, unsigned long, s32, s32, s32, s32, unsigned long, f32))func_003915D0)(desc, color, text, -1, 0, D_001D55C4, shadow_color, scale);
+    *out_width = desc->w / D_001D9698;
+    *out_height = desc->h / D_001D969C;
     func_003E7518();
 }
 
-void func_003F10A8(O_3EB728 *o, s32 a1) {
-    f32 r[4];
-    Desc_3EB728 d;
-    s32 b40;
-    s32 b44;
-    f32 w;
-    f32 h;
-    f32 x0;
-    f32 y0;
-    f32 ox;
-    f32 oy;
+/* Draws a text box element inside the parent rectangle, with its drop shadow. A string taller
+   than the box is scrolled upwards: it waits, moves up, rests, and starts over. */
+void func_003F10A8(O_3EB728 *element, s32 parent) {
+    f32 bounds[4];
+    Desc_3EB728 desc;
+    s32 center_x;
+    s32 center_y;
+    f32 text_width;
+    f32 text_height;
+    f32 text_x;
+    f32 top;
+    f32 shadow_x;
+    f32 shadow_y;
     s32 flags;
     P_3EB728 *p;
 
-    if (o->p->f10 == 0 && o->p->f14 == 0) return;
-    switch (o->p->b58) {
+    if (element->box->text == 0 && element->box->cursor_text == 0) return;
+    switch (element->box->font) {
     case 1:
         func_0038E530(1);
         break;
@@ -530,88 +537,89 @@ void func_003F10A8(O_3EB728 *o, s32 a1) {
         func_0038E530(0);
         break;
     }
-    o->vt->f20(o, a1, r, 1);
-    func_003EE0A8(o, r);
+    element->vt->f20(element, parent, bounds, 1);
+    func_003EE0A8(element, bounds);
     {
         f32 dx;
-        dx = r[2] - r[0];
-        x0 = r[0];
-        if (o->p->h48 & 1) x0 += dx * 0.5f;
+        dx = bounds[2] - bounds[0];
+        text_x = bounds[0];
+        if (element->box->flags & 1) text_x += dx * 0.5f;
     }
-    y0 = r[1];
-    w = 0.0f;
-    h = 0.0f;
-    func_003F0F70(o, &b40, &b44);
-    flags = b40 == 1;
-    if (b44 == 1) flags |= 2;
-    if (func_003EDEB0(o, 0x40)) flags |= 0x20;
-    ox = o->f20;
-    oy = o->f24;
-    if (func_003EDEB0(o, 0x40)) {
-        if (o->p->h18 == 0) goto check4;
+    top = bounds[1];
+    text_width = 0.0f;
+    text_height = 0.0f;
+    func_003F0F70(element, &center_x, &center_y);
+    flags = center_x == 1;
+    if (center_y == 1) flags |= 2;
+    if (func_003EDEB0(element, 0x40)) flags |= 0x20;
+    shadow_x = element->shadow_x;
+    shadow_y = element->shadow_y;
+    if (func_003EDEB0(element, 0x40)) {
+        if (element->box->cursor_length == 0) goto check4;
         func_003910A8();
         {
-        P_3EB728 *q = o->p;
-        TextA_3EB728(&d, q->f44, y0 + oy, &w, &q->f2C, o->f28, q->h18, q->h1A, r[0] + ox, x0 + ox, q->f14, r[1] + oy, o->f28, r[2] + ox, q->f3C, &h, q->f40, &q->f30, r[3] + oy, q->f28, flags);
+        P_3EB728 *box = element->box;
+        TextA_3EB728(&desc, box->line_height, top + shadow_y, &text_width, &box->cursor_x, element->shadow_color, box->cursor_length, box->cursor_index, bounds[0] + shadow_x, text_x + shadow_x, box->cursor_text, bounds[1] + shadow_y, element->shadow_color, bounds[2] + shadow_x, box->scroll_x, &text_height, box->scroll_y, &box->cursor_y, bounds[3] + shadow_y, box->scale, flags);
         }
         func_00391088();
     }
-    p = o->p;
-    if (p->h18 == 0) {
+    p = element->box;
+    if (p->cursor_length == 0) {
 check4:
-        if (o->p->h48 & 4) {
+        if (element->box->flags & 4) {
+            /* A first pass measures the text's height, to decide whether it has to scroll. */
             flags |= 4;
-            TextB_3EB728(&d, x0, &w, r[0], flags, ox, o->p->f44, o->p->f10, r[1], r[2], &h, o->p->f34, r[3], o->p->f3C, oy, y0, o->p->f40, o->f28, o->p->f28);
+            TextB_3EB728(&desc, text_x, &text_width, bounds[0], flags, shadow_x, element->box->line_height, element->box->text, bounds[1], bounds[2], &text_height, element->box->color, bounds[3], element->box->scroll_x, shadow_y, top, element->box->scroll_y, element->shadow_color, element->box->scale);
             flags &= ~4;
-            if (r[3] - r[1] < h) {
-                switch (o->p->b59) {
+            if (bounds[3] - bounds[1] < text_height) {
+                switch (element->box->scroll_state) {
                 case 0:
-                    if (o->p->b5A == 0 && (o->p->h48 & 0x40)) o->p->f40 = (r[3] - r[1]) + 0.005f;
-                    if ((s16)--o->p->h56 > 0) break;
-                    o->p->h56 = 0;
-                    o->p->b59++;
-                    if (o->p->b5A != 0) {
-                        f32 v;
-                        f32 z;
-                        if (o->p->h48 & 0x40) v = (r[3] - r[1]) + 0.005f;
-                        else v = o->p->f40;
-                        z = 0.0f;
-                        if (!(o->p->h48 & 0x10)) z = v;
-                        o->p->f40 = z;
+                    if (element->box->scrolled_once == 0 && (element->box->flags & 0x40)) element->box->scroll_y = (bounds[3] - bounds[1]) + 0.005f;
+                    if ((s16)--element->box->scroll_timer > 0) break;
+                    element->box->scroll_timer = 0;
+                    element->box->scroll_state++;
+                    if (element->box->scrolled_once != 0) {
+                        f32 start_offset;
+                        f32 next_offset;
+                        if (element->box->flags & 0x40) start_offset = (bounds[3] - bounds[1]) + 0.005f;
+                        else start_offset = element->box->scroll_y;
+                        next_offset = 0.0f;
+                        if (!(element->box->flags & 0x10)) next_offset = start_offset;
+                        element->box->scroll_y = next_offset;
                     } else {
-                        o->p->b5A = 1;
+                        element->box->scrolled_once = 1;
                     }
                     /* fallthrough */
                 case 1:
-                    if (h + r[1] + o->p->f40 < r[1]) {
-                        o->p->f40 = o->p->f40 - o->p->f50;
-                        o->p->h56 = o->p->h54;
-                        o->p->b59++;
+                    if (text_height + bounds[1] + element->box->scroll_y < bounds[1]) {
+                        element->box->scroll_y = element->box->scroll_y - element->box->scroll_speed;
+                        element->box->scroll_timer = element->box->end_delay;
+                        element->box->scroll_state++;
                     } else {
-                        o->p->f40 = o->p->f40 - o->p->f50;
+                        element->box->scroll_y = element->box->scroll_y - element->box->scroll_speed;
                     }
                     break;
                 case 2:
-                    if ((s16)--o->p->h56 > 0) break;
-                    o->p->h56 = o->p->h4C;
-                    o->p->b59 = 0;
+                    if ((s16)--element->box->scroll_timer > 0) break;
+                    element->box->scroll_timer = element->box->start_delay;
+                    element->box->scroll_state = 0;
                     {
-                        f32 v;
-                        P_3EB728 *q = o->p;
-                        if (!(q->h48 & 0x10)) v = (r[3] - r[1]) + 0.005f;
-                        else v = 0.0f;
-                        q->f40 = v;
+                        f32 start_offset;
+                        P_3EB728 *box = element->box;
+                        if (!(box->flags & 0x10)) start_offset = (bounds[3] - bounds[1]) + 0.005f;
+                        else start_offset = 0.0f;
+                        box->scroll_y = start_offset;
                     }
                     break;
                 }
             }
         }
-        TextB_3EB728(&d, x0, &w, r[0], flags, ox, o->p->f44, o->p->f10, r[1], r[2], &h, o->p->f34, r[3], o->p->f3C, oy, y0, o->p->f40, o->f28, o->p->f28);
-        o->b30 = 1;
-        o->f34 = h;
+        TextB_3EB728(&desc, text_x, &text_width, bounds[0], flags, shadow_x, element->box->line_height, element->box->text, bounds[1], bounds[2], &text_height, element->box->color, bounds[3], element->box->scroll_x, shadow_y, top, element->box->scroll_y, element->shadow_color, element->box->scale);
+        element->height_valid = 1;
+        element->text_height = text_height;
 
     } else {
-        TextA_3EB728(&d, p->f44, y0, &w, &p->f2C, p->f34, p->h18, p->h1A, r[0], x0, p->f14, r[1], p->f38, r[2], p->f3C, &h, p->f40, &p->f30, r[3], p->f28, flags);
+        TextA_3EB728(&desc, p->line_height, top, &text_width, &p->cursor_x, p->color, p->cursor_length, p->cursor_index, bounds[0], text_x, p->cursor_text, bounds[1], p->cursor_color, bounds[2], p->scroll_x, &text_height, p->scroll_y, &p->cursor_y, bounds[3], p->scale, flags);
     }
 }
 /* localdecomp:end func_003F10A8 */

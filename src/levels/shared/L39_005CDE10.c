@@ -4,19 +4,21 @@
 extern s32 func_0038CB00(void *);
 extern void func_003CD250(u8 *);
 
-void func_L39_005CDE10(u8 *a0) {
-    u8 *q = a0 + 0x20;
+/* Updates a type 59 particle: in follow mode 1 places it at its target's position plus the
+   stored offset, and frees it when its lifetime ends. */
+void func_L39_005CDE10(u8 *particle) {
+    u8 *data = particle + 0x20;
 
-    if (*(s32 *)(q + 0x10) == 1 && *(u8 **)(q + 0x14) != 0) {
+    if (*(s32 *)(data + 0x10) == 1 && *(u8 **)(data + 0x14) != 0) {
         __asm__ __volatile__(
             "lqc2 $vf1, 0x10(%0)\n"
             "lqc2 $vf2, 0x20(%1)\n"
             "vadd.xyz $vf1, $vf1, $vf2\n"
             "sqc2 $vf1, 0x10(%1)\n"
-            : : "r"(*(u8 **)(q + 0x14)), "r"(a0) : "memory");
+            : : "r"(*(u8 **)(data + 0x14)), "r"(particle) : "memory");
     }
-    if (func_0038CB00(a0 + 0xA) != 0) {
-        func_003CD250(a0);
+    if (func_0038CB00(particle + 0xA) != 0) {
+        func_003CD250(particle);
     }
 }
 /* localdecomp:end func_L39_005CDE10 */

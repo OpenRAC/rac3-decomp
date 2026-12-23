@@ -15,14 +15,16 @@ typedef struct {
 
 extern S_003D2690 *D_001A316C __attribute__((section(".data")));
 
-void func_L13_003D2690(s32 a0, s32 a1, s32 a2) {
-    S_003D2690 *p = &D_001A316C[a0];
+/* If entry a0 of the table at D_001A316C is of kind 10 and a1 is below 4, stores a1 at +0x2C and
+   a2 (as a float) at +0x28 of the entry's data. */
+void func_L13_003D2690(s32 index, s32 mode, s32 value) {
+    S_003D2690 *entry = &D_001A316C[index];
 
-    if (p->f0 == 10 && a1 < 4) {
-        S_003D2690b *q = p->f8;
+    if (entry->f0 == 10 && mode < 4) {
+        S_003D2690b *data = entry->f8;
 
-        q->f2C = a1;
-        q->f28 = a2;
+        data->f2C = mode;
+        data->f28 = value;
     }
 }
 /* localdecomp:end func_L13_003D2690 */

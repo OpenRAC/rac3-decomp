@@ -12,7 +12,9 @@ typedef struct {
 extern f32 func_0038D098(f32);
 extern f32 func_0038D0B0(f32);
 
-void func_L30_0034C540(R_0034C540 *r, V4_0034C540 *c, s32 flat, f32 w, f32 h, f32 ang) {
+/* Fills the four corners of a w by h rectangle in the x-z plane, centered on a point and rotated
+   by an angle. With flat set it writes the 2D x-z pairs, otherwise the four full positions. */
+void func_L30_0034C540(R_0034C540 *quad, V4_0034C540 *center, s32 flat, f32 width, f32 height, f32 angle) {
     s32 i;
     f32 dx;
     f32 dz;
@@ -20,33 +22,33 @@ void func_L30_0034C540(R_0034C540 *r, V4_0034C540 *c, s32 flat, f32 w, f32 h, f3
     if (flat) {
         for (i = 0; i < 4; i++) {
             if (i != 1 && i != 3) {
-                dx = -w * 0.5f;
+                dx = -width * 0.5f;
             } else {
-                dx = w * 0.5f;
+                dx = width * 0.5f;
             }
             if (i != 2 && i != 3) {
-                dz = -h * 0.5f;
+                dz = -height * 0.5f;
             } else {
-                dz = h * 0.5f;
+                dz = height * 0.5f;
             }
-            r->p[i].x = c->x + dx * func_0038D098(ang) - dz * func_0038D0B0(ang);
-            r->p[i].z = c->z + dx * func_0038D0B0(ang) + dz * func_0038D098(ang);
+            quad->p[i].x = center->x + dx * func_0038D098(angle) - dz * func_0038D0B0(angle);
+            quad->p[i].z = center->z + dx * func_0038D0B0(angle) + dz * func_0038D098(angle);
         }
     } else {
         for (i = 0; i < 4; i++) {
-            *(u128_t *)&r->v[i] = *(u128_t *)c;
+            *(u128_t *)&quad->v[i] = *(u128_t *)center;
             if (i != 1 && i != 3) {
-                dx = -w * 0.5f;
+                dx = -width * 0.5f;
             } else {
-                dx = w * 0.5f;
+                dx = width * 0.5f;
             }
             if (i != 2 && i != 3) {
-                dz = -h * 0.5f;
+                dz = -height * 0.5f;
             } else {
-                dz = h * 0.5f;
+                dz = height * 0.5f;
             }
-            r->v[i].x += dx * func_0038D098(ang) - dz * func_0038D0B0(ang);
-            r->v[i].z += dx * func_0038D0B0(ang) + dz * func_0038D098(ang);
+            quad->v[i].x += dx * func_0038D098(angle) - dz * func_0038D0B0(angle);
+            quad->v[i].z += dx * func_0038D0B0(angle) + dz * func_0038D098(angle);
         }
     }
 }

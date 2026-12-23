@@ -15,36 +15,38 @@ extern f32 func_0038D0C8(f32);
 extern f32 func_0038D098(f32);
 extern f32 func_0038D0B0(f32);
 
-s32 func_L05_003B15D0(u8 *o) {
-    u8 *b = (u8 *)&D_L05_001E2700 + 0x380;
-    u8 *g;
-    u8 *p;
-    vu0_v4 a;
-    vu0_v4 d;
-    vu0_v4 c;
-    vu0_v4 r;
+/* Returns 1 if either the orbiting boss or the point on its orbit that it is heading for is
+   within half the camera's field of view, seen from above. */
+s32 func_L05_003B15D0(u8 *moby) {
+    u8 *camera_forward = (u8 *)&D_L05_001E2700 + 0x380;
+    u8 *camera;
+    u8 *pvars;
+    vu0_v4 forward;
+    vu0_v4 to_point;
+    vu0_v4 destination;
+    vu0_v4 heading;
 
-    a = *(vu0_v4 *)b;
-    g = b - 0x380;
-    p = *(u8 **)(o + 0x68);
-    a.z = 0.0f;
-    func_0038CF68(&a, &a, 1.0f);
-    vec_sub_ab(&d, o + 0x10, b - 0x380);
-    d.z = 0.0f;
-    func_0038CF68(&d, &d, 1.0f);
-    if (fabs_asm(1.5707964f - func_0038D0C8(func_0038CE68(&a, &d))) < *(f32 *)(g + 0x428) * 0.5f) {
+    forward = *(vu0_v4 *)camera_forward;
+    camera = camera_forward - 0x380;
+    pvars = *(u8 **)(moby + 0x68);
+    forward.z = 0.0f;
+    func_0038CF68(&forward, &forward, 1.0f);
+    vec_sub_ab(&to_point, moby + 0x10, camera_forward - 0x380);
+    to_point.z = 0.0f;
+    func_0038CF68(&to_point, &to_point, 1.0f);
+    if (fabs_asm(1.5707964f - func_0038D0C8(func_0038CE68(&forward, &to_point))) < *(f32 *)(camera + 0x428) * 0.5f) {
         return 1;
     }
-    *(vu0_q *)&r = 0;
-    r.x = func_0038D098(*(f32 *)(p + 0x27C));
-    r.y = func_0038D0B0(*(f32 *)(p + 0x27C));
-    c = r;
-    func_0038CF68(&c, &c, *(f32 *)(p + 0x28C));
-    vec_add_ba(&c, &D_001DE7B0_sda, &c);
-    vec_sub_ab(&d, &c, b - 0x380);
-    d.z = 0.0f;
-    func_0038CF68(&d, &d, 1.0f);
-    return fabs_asm(1.5707964f - func_0038D0C8(func_0038CE68(&a, &d))) < *(f32 *)(g + 0x428) * 0.5f;
+    *(vu0_q *)&heading = 0;
+    heading.x = func_0038D098(*(f32 *)(pvars + 0x27C));
+    heading.y = func_0038D0B0(*(f32 *)(pvars + 0x27C));
+    destination = heading;
+    func_0038CF68(&destination, &destination, *(f32 *)(pvars + 0x28C));
+    vec_add_ba(&destination, &D_001DE7B0_sda, &destination);
+    vec_sub_ab(&to_point, &destination, camera_forward - 0x380);
+    to_point.z = 0.0f;
+    func_0038CF68(&to_point, &to_point, 1.0f);
+    return fabs_asm(1.5707964f - func_0038D0C8(func_0038CE68(&forward, &to_point))) < *(f32 *)(camera + 0x428) * 0.5f;
 }
 /* localdecomp:end func_L05_003B15D0 */
 
@@ -61,43 +63,46 @@ extern void func_L05_003B1A40(u8 *);
 extern vu0_v4 D_L05_001DE7B0 __attribute__((section(".sdata")));
 __asm__(".extern D_L05_001DE7B0, 4");
 
-void func_L05_003B1778(u8 *a0) {
-    u8 *q = *(u8 **)(a0 + 0x68);
-    f32 f;
-    f32 c;
-    vu0_v4 w;
-    vu0_v4 v;
+/* Moves the orbiting boss one frame: turns it around the arena center toward its goal angle,
+   eases radius and height, banks it into the turn and faces it at the center. Picks a new goal
+   on arrival, or when neither it nor the goal is in view. */
+void func_L05_003B1778(u8 *moby) {
+    u8 *pvars = *(u8 **)(moby + 0x68);
+    f32 turn;
+    f32 max_turn_speed;
+    vu0_v4 offset;
+    vu0_v4 heading;
 
-    if (q[0x2BE] == 0) {
-        if (fabs_asm(func_0038DB00(*(f32 *)(q + 0x278), *(f32 *)(q + 0x27C))) < 0.034906585f
-            || func_L05_003B15D0(a0) == 0) {
-            func_L05_003B1A40(a0);
+    if (pvars[0x2BE] == 0) {
+        if (fabs_asm(func_0038DB00(*(f32 *)(pvars + 0x278), *(f32 *)(pvars + 0x27C))) < 0.034906585f
+            || func_L05_003B15D0(moby) == 0) {
+            func_L05_003B1A40(moby);
         }
     }
-    c = 0.013962635f;
-    f = *(f32 *)(q + 0x274);
-    func_L01_00448890(q + 0x278, *(f32 *)(q + 0x27C), q + 0x274, 0.000104719766f, 0.00013962634f, c, 0);
-    f = func_0038DB00(*(f32 *)(q + 0x274), f);
-    if (f * *(f32 *)(q + 0x274) < 0.0f) {
-        f32 t = 1.0f - fabs_asm(*(f32 *)(q + 0x274)) / c;
-        f = func_0038DB00(((f < 0.0f) ? -t : t) * 0.17453292f, *(f32 *)(a0 + 0xF0));
-        *(f32 *)(a0 + 0xF0) = func_0038DAB8(*(f32 *)(a0 + 0xF0), f * 0.011999965f);
+    max_turn_speed = 0.013962635f;
+    turn = *(f32 *)(pvars + 0x274);
+    func_L01_00448890(pvars + 0x278, *(f32 *)(pvars + 0x27C), pvars + 0x274, 0.000104719766f, 0.00013962634f, max_turn_speed, 0);
+    turn = func_0038DB00(*(f32 *)(pvars + 0x274), turn);
+    if (turn * *(f32 *)(pvars + 0x274) < 0.0f) {
+        f32 t = 1.0f - fabs_asm(*(f32 *)(pvars + 0x274)) / max_turn_speed;
+        turn = func_0038DB00(((turn < 0.0f) ? -t : t) * 0.17453292f, *(f32 *)(moby + 0xF0));
+        *(f32 *)(moby + 0xF0) = func_0038DAB8(*(f32 *)(moby + 0xF0), turn * 0.011999965f);
     } else {
-        *(f32 *)(a0 + 0xF0) *= 0.98800004f;
+        *(f32 *)(moby + 0xF0) *= 0.98800004f;
     }
-    f = 0.00040000002f;
-    func_003C41A0((f32 *)(q + 0x28C), q + 0x294, *(f32 *)(q + 0x290), f, f, 0.080000006f);
-    func_003C41A0((f32 *)(q + 0x280), q + 0x288, *(f32 *)(q + 0x284), f, f, 0.10000001f);
-    *(vu0_q *)&v = 0;
-    v.x = func_0038D098(*(f32 *)(q + 0x278));
-    v.y = func_0038D0B0(*(f32 *)(q + 0x278));
-    w = v;
-    func_0038CF68(&w, &w, *(f32 *)(q + 0x28C));
-    w.z = *(f32 *)(q + 0x280);
-    vec_add_ab(a0 + 0x10, &D_L05_001DE7B0, &w);
-    if (q[0x2BF] == 0) {
-        f = func_0038DAB8(*(f32 *)(q + 0x278), 3.14159274f);
-        func_L01_00448890(a0 + 0xF8, f, q + 0x270, 0.00041887906f, 0.00055850536f, 0.05585054f, 0);
+    turn = 0.00040000002f;
+    func_003C41A0((f32 *)(pvars + 0x28C), pvars + 0x294, *(f32 *)(pvars + 0x290), turn, turn, 0.080000006f);
+    func_003C41A0((f32 *)(pvars + 0x280), pvars + 0x288, *(f32 *)(pvars + 0x284), turn, turn, 0.10000001f);
+    *(vu0_q *)&heading = 0;
+    heading.x = func_0038D098(*(f32 *)(pvars + 0x278));
+    heading.y = func_0038D0B0(*(f32 *)(pvars + 0x278));
+    offset = heading;
+    func_0038CF68(&offset, &offset, *(f32 *)(pvars + 0x28C));
+    offset.z = *(f32 *)(pvars + 0x280);
+    vec_add_ab(moby + 0x10, &D_L05_001DE7B0, &offset);
+    if (pvars[0x2BF] == 0) {
+        turn = func_0038DAB8(*(f32 *)(pvars + 0x278), 3.14159274f);
+        func_L01_00448890(moby + 0xF8, turn, pvars + 0x270, 0.00041887906f, 0.00055850536f, 0.05585054f, 0);
     }
 }
 /* localdecomp:end func_L05_003B1778 */

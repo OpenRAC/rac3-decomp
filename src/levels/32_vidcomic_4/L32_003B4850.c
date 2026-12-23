@@ -59,7 +59,7 @@ typedef struct {
 typedef struct {
     s32 pad_0;
     u32 rgba;
-    u8 alpha;
+    u8 rotation;
     u8 pad_9;
     s16 age;
     f32 size;
@@ -69,57 +69,60 @@ typedef struct {
     f32 w;
 } S_003B4850;
 
-void func_L32_003B4850(u8 *a0, u8 *a1) {
-    S_003B4850 *s = (S_003B4850 *)a0;
-    P_003B4850 *p = (P_003B4850 *)a1;
+/* Particle update for the burst made when the projectile lands. On the first frame the particle
+   starts near the moby with a random horizontal velocity, reshaped relative to the projectile's
+   direction of travel; after that it drifts, grows, spins and fades out. */
+void func_L32_003B4850(u8 *particle, u8 *info) {
+    S_003B4850 *s = (S_003B4850 *)particle;
+    P_003B4850 *state = (P_003B4850 *)info;
     u8 *moby;
-    u8 *vars;
-    s32 x;
-    s32 tex;
-    f32 ang;
-    f32 rad;
+    u8 *pvars;
+    s32 texture_info;
+    s32 end_color;
+    f32 angle;
+    f32 speed;
     f32 t;
-    f32 a;
-    u16 c;
-    vu0_v4 dir;
-    vu0_v4 v;
-    vu0_v4 r0;
-    vu0_v4 r1;
+    f32 alpha;
+    u16 spin;
+    vu0_v4 heading;
+    vu0_v4 velocity;
+    vu0_v4 along;
+    vu0_v4 across;
 
-    if (p == 0)
+    if (state == 0)
         return;
-    moby = p->moby;
-    vars = *(u8 **)(moby + 0x68);
-    x = p->tex;
-    if (p->flags & 1) {
-        if (moby == 0 || vars == 0 || x == 0)
+    moby = state->moby;
+    pvars = *(u8 **)(moby + 0x68);
+    texture_info = state->tex;
+    if (state->flags & 1) {
+        if (moby == 0 || pvars == 0 || texture_info == 0)
             return;
         *(u128_t *)&s->x = *(u128_t *)(moby + 0x10);
         func_L30_0034C958((vu0_v4 *)&s->x, D_L32_001DED9C);
-        tex = *(s32 *)(vars + 0x40) ? D_L32_001DED1C : D_L32_001DED20;
-        s->rgba = func_0038DBD8(D_L32_001DED50, tex, func_003824E0(0.0f, 1.0f));
-        ang = func_0038DB48(func_003824E0(0.0f, 6.2831855f));
-        rad = func_003824E0(D_L32_001DEDC4, D_L32_001DEDC0);
-        func_0038CF68(&dir, vars + 0x20, 1.0f);
-        v.x = func_0038D098(ang) * rad;
-        v.z = func_0038D0B0(ang) * rad;
-        v.y = 0.0f;
-        func_L02_003BA9F8(&v, &dir, &r0, &r1);
-        func_0038CE20(&r0, &r0, 1.0f - D_L32_001DEDB4);
-        func_0038CE20(&r1, &r1, D_L32_001DEDB4 + 1.0f);
-        vec_add_ab(&v, &r0, &r1);
-        p->vx = v.x;
-        p->vz = v.z;
-        p->size0 = func_003824E0(D_L32_001DEDB0, D_L32_001DEDAC);
-        p->size1 = func_003824E0(D_L32_001DEDA8, D_L32_001DEDA4);
+        end_color = *(s32 *)(pvars + 0x40) ? D_L32_001DED1C : D_L32_001DED20;
+        s->rgba = func_0038DBD8(D_L32_001DED50, end_color, func_003824E0(0.0f, 1.0f));
+        angle = func_0038DB48(func_003824E0(0.0f, 6.2831855f));
+        speed = func_003824E0(D_L32_001DEDC4, D_L32_001DEDC0);
+        func_0038CF68(&heading, pvars + 0x20, 1.0f);
+        velocity.x = func_0038D098(angle) * speed;
+        velocity.z = func_0038D0B0(angle) * speed;
+        velocity.y = 0.0f;
+        func_L02_003BA9F8(&velocity, &heading, &along, &across);
+        func_0038CE20(&along, &along, 1.0f - D_L32_001DEDB4);
+        func_0038CE20(&across, &across, D_L32_001DEDB4 + 1.0f);
+        vec_add_ab(&velocity, &along, &across);
+        state->vx = velocity.x;
+        state->vz = velocity.z;
+        state->size0 = func_003824E0(D_L32_001DEDB0, D_L32_001DEDAC);
+        state->size1 = func_003824E0(D_L32_001DEDA8, D_L32_001DEDA4);
     }
-    t = func_L03_0034B440(1, 0, 0, (f32)s->age, (f32)p->life, 1.0f);
-    a = (1.0f - t) * 128.0f;
-    s->x += p->vx;
-    s->z += p->vz;
-    s->rgba = (s->rgba & 0xFFFFFF) | ((s32)a << 24);
-    s->size = func_003C4088(p->size0, p->size1, t);
-    c = p->color;
-    s->alpha = func_003C4088((f32)(c & 0xFF), (f32)(c & 0xFF) + D_L32_001DEDA0 * (f32)p->life * (f32)(c >> 8) * 0.00390625f, t);
+    t = func_L03_0034B440(1, 0, 0, (f32)s->age, (f32)state->life, 1.0f);
+    alpha = (1.0f - t) * 128.0f;
+    s->x += state->vx;
+    s->z += state->vz;
+    s->rgba = (s->rgba & 0xFFFFFF) | ((s32)alpha << 24);
+    s->size = func_003C4088(state->size0, state->size1, t);
+    spin = state->color;
+    s->rotation = func_003C4088((f32)(spin & 0xFF), (f32)(spin & 0xFF) + D_L32_001DEDA0 * (f32)state->life * (f32)(spin >> 8) * 0.00390625f, t);
 }
 /* localdecomp:end func_L32_003B4850 */

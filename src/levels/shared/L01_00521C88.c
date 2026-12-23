@@ -1,6 +1,7 @@
 #include "common.h"
 
 /* localdecomp:start func_L01_00521C88 */
+/* Does nothing; the element destructors call it to free an object. */
 void func_L01_00521C88(void) {
 
 }
@@ -10,17 +11,19 @@ void func_L01_00521C88(void) {
 extern s32 func_L01_00521C90(s32, s32);
 extern s32 func_L01_00521C90();
 
-s32 func_L01_00521C90(s32 a0, s32 a1) {
-    return a1;
+/* Placement new: ignores the size and returns the memory it was given. */
+s32 func_L01_00521C90(s32 size, s32 memory) {
+    return memory;
 }
 /* localdecomp:end func_L01_00521C90 */
 
 /* localdecomp:start func_L01_00521C98 */
 extern s32 *func_L01_00521C98(s32 *);
 
-s32 *func_L01_00521C98(s32 *p) {
-    *p = 0;
-    return p;
+/* Clears the first word of the object and returns the object. */
+s32 *func_L01_00521C98(s32 *object) {
+    *object = 0;
+    return object;
 }
 /* localdecomp:end func_L01_00521C98 */
 

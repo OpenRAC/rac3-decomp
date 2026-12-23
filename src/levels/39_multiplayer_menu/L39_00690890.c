@@ -48,15 +48,15 @@ extern void func_L39_0068AAB8(void *);
 extern void func_L39_006918A8(void *);
 
 void func_L39_00690890(u8 *menu) {
-    void *local[1];
-    S_00690890_O **objs;
-    S_00690890_O *o;
-    f32 one;
+    void *help_lines[1];
+    S_00690890_O **field_ptr;
+    S_00690890_O *widget;
+    f32 scale;
     s32 i;
-    s32 any;
+    s32 has_entry;
     s32 j;
 
-    local[0] = D_L39_00247D38;
+    help_lines[0] = D_L39_00247D38;
     func_L39_0067F100(0x230000);
     func_L39_0068A9B8(0);
     func_L39_00689BD8(menu, func_00381FF0(0xFC0));
@@ -72,50 +72,50 @@ void func_L39_00690890(u8 *menu) {
     func_L39_0068A4A8(menu, 2, 10, 0.687f, 0.203f, 0.047f, 0.4f, 0x332299DE);
     func_L39_0068AAB8(menu);
 
-    o = *(S_00690890_O **)(menu + 0x120); o->vt->f1C(o, 1, 0);
-    o = *(S_00690890_O **)(menu + 0x110); o->vt->f6C(o, 1, local);
-    o = *(S_00690890_O **)(menu + 0x110); o->vt->f1C(o, 2, 0);
-    o = *(S_00690890_O **)(menu + 0x110); o->vt->f84(o, 1);
-    o = *(S_00690890_O **)(menu + 0x110); o->vt->f90(o, 0.056f);
-    o = *(S_00690890_O **)(menu + 0x110); o->vt->f94(o, 0.8f);
-    o = *(S_00690890_O **)(menu + 0x110); o->vt->fE4(o, 0.34f);
-    o = *(S_00690890_O **)(menu + 0x124); o->vt->f1C(o, 1, 0);
+    widget = *(S_00690890_O **)(menu + 0x120); widget->vt->f1C(widget, 1, 0);
+    widget = *(S_00690890_O **)(menu + 0x110); widget->vt->f6C(widget, 1, help_lines);
+    widget = *(S_00690890_O **)(menu + 0x110); widget->vt->f1C(widget, 2, 0);
+    widget = *(S_00690890_O **)(menu + 0x110); widget->vt->f84(widget, 1);
+    widget = *(S_00690890_O **)(menu + 0x110); widget->vt->f90(widget, 0.056f);
+    widget = *(S_00690890_O **)(menu + 0x110); widget->vt->f94(widget, 0.8f);
+    widget = *(S_00690890_O **)(menu + 0x110); widget->vt->fE4(widget, 0.34f);
+    widget = *(S_00690890_O **)(menu + 0x124); widget->vt->f1C(widget, 1, 0);
 
-    objs = (S_00690890_O **)(menu + 0x124);
+    field_ptr = (S_00690890_O **)(menu + 0x124);
     i = 10;
-    one = 1.0f;
+    scale = 1.0f;
     do {
         i--;
-        o = *objs; o->vt->f38(o, one, one);
-        o = *objs; o->vt->f40(o, 1);
-        o = *objs; o->vt->f4C(o, 0x40, 1);
-        o = *objs; o->vt->fB4(o);
-        objs++;
+        widget = *field_ptr; widget->vt->f38(widget, scale, scale);
+        widget = *field_ptr; widget->vt->f40(widget, 1);
+        widget = *field_ptr; widget->vt->f4C(widget, 0x40, 1);
+        widget = *field_ptr; widget->vt->fB4(widget);
+        field_ptr++;
     } while (i >= 0);
 
-    o = *(S_00690890_O **)(menu + 0x150); o->vt->f1C(o, 0, 0);
-    o = *(S_00690890_O **)(menu + 0x154); o->vt->f1C(o, 0, 0);
-    o = *(S_00690890_O **)(menu + 0x158); o->vt->f1C(o, 0, 0);
-    o = *(S_00690890_O **)(menu + 0x15C); o->vt->f1C(o, 0, 0);
-    o = *(S_00690890_O **)(menu + 0x114); o->vt->f4C(o, 0x40, 1);
-    o = *(S_00690890_O **)(menu + 0x118); o->vt->f4C(o, 0x40, 1);
-    o = *(S_00690890_O **)(menu + 0x11C); o->vt->f4C(o, 0x40, 1);
-    o = *(S_00690890_O **)(menu + 0x120); o->vt->f4C(o, 0x40, 1);
+    widget = *(S_00690890_O **)(menu + 0x150); widget->vt->f1C(widget, 0, 0);
+    widget = *(S_00690890_O **)(menu + 0x154); widget->vt->f1C(widget, 0, 0);
+    widget = *(S_00690890_O **)(menu + 0x158); widget->vt->f1C(widget, 0, 0);
+    widget = *(S_00690890_O **)(menu + 0x15C); widget->vt->f1C(widget, 0, 0);
+    widget = *(S_00690890_O **)(menu + 0x114); widget->vt->f4C(widget, 0x40, 1);
+    widget = *(S_00690890_O **)(menu + 0x118); widget->vt->f4C(widget, 0x40, 1);
+    widget = *(S_00690890_O **)(menu + 0x11C); widget->vt->f4C(widget, 0x40, 1);
+    widget = *(S_00690890_O **)(menu + 0x120); widget->vt->f4C(widget, 0x40, 1);
 
-    any = 0;
+    has_entry = 0;
     j = 0;
     do {
-        s32 t = any | (D_001FD630[j].a >= 0);
-        any = t != 0;
-        if (any) break;
+        s32 found = has_entry | (D_001FD630[j].a >= 0);
+        has_entry = found != 0;
+        if (has_entry) break;
         j++;
     } while (j < 11);
-    if (any) {
-        o = *(S_00690890_O **)(menu + 0x118); o->vt->f1C(o, 3, 0);
-        o = *(S_00690890_O **)(menu + 0x118); o->vt->f4C(o, 0x40, 1);
+    if (has_entry) {
+        widget = *(S_00690890_O **)(menu + 0x118); widget->vt->f1C(widget, 3, 0);
+        widget = *(S_00690890_O **)(menu + 0x118); widget->vt->f4C(widget, 0x40, 1);
     } else {
-        o = *(S_00690890_O **)(menu + 0x118); o->vt->f1C(o, 2, 0);
-        o = *(S_00690890_O **)(menu + 0x118); o->vt->f4C(o, 0x40, 0);
+        widget = *(S_00690890_O **)(menu + 0x118); widget->vt->f1C(widget, 2, 0);
+        widget = *(S_00690890_O **)(menu + 0x118); widget->vt->f4C(widget, 0x40, 0);
     }
     func_L39_006918A8(menu);
     menu[0x2A8] = 1;

@@ -127,13 +127,15 @@ typedef struct { u8 pad[0x74]; s32 arr[1]; } G_394300;
 extern H_394300 *D_001D4B50;
 extern G_394300 *D_001D9EA0;
 void func_003A0B60(u8 *, u32);
-void func_003994D0(s32 a, u32 b) {
-    H_394300 *h;
-    b = (b + 15) & 0xFFFFFFF0;
-    if (b) {
-        h = D_001D4B50;
-        func_003A0B60((u8 *)(h->e[a + 1].off + (s32)h), b);
+/* Decompresses entry index + 1 of the level archive to dest, rounded up to 16 bytes (skipped
+   when dest is 0), and clears the word kept for that index. */
+void func_003994D0(s32 index, u32 dest) {
+    H_394300 *archive;
+    dest = (dest + 15) & 0xFFFFFFF0;
+    if (dest) {
+        archive = D_001D4B50;
+        func_003A0B60((u8 *)(archive->e[index + 1].off + (s32)archive), dest);
     }
-    D_001D9EA0->arr[a] = 0;
+    D_001D9EA0->arr[index] = 0;
 }
 /* localdecomp:end func_003994D0 */

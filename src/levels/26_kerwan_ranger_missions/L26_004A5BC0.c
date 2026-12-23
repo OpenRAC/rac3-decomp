@@ -7,6 +7,8 @@ extern u32 D_00142BA0[];
 extern u8 D_00142693[];
 int func_L01_0041A4F0(void);
 
+/* Recomputes the unlocked flag of every row of a menu table from its mode: a game bit, any of a
+   list of game bits, or the byte at D_00142693; challenge mode always passes. */
 void func_L26_004A5BC0(void) {
     s32 i;
 

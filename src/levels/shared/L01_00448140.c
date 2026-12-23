@@ -3,36 +3,39 @@
 LINKER_REMNANT("asm/levels", func_L01_00448140);
 
 /* localdecomp:start func_L01_00448148 */
-void func_L01_00448148(f32 *vel, f32 d, f32 a, f32 b, f32 c) {
-    f32 cur;
-    f32 ad;
-    f32 cur2;
+/* One step of a damped spring rate: the rate is clamped to the size of the error, gains gain
+   times error less damping times itself, is capped when cap is positive, and is clamped to the
+   error again. */
+void func_L01_00448148(f32 *rate, f32 error, f32 gain, f32 damping, f32 cap) {
+    f32 old_rate;
+    f32 abs_error;
+    f32 new_rate;
 
     do {
-        cur = *vel;
+        old_rate = *rate;
     } while (0);
-    ad = __builtin_fabsf(d);
-    if (ad < cur) {
-        *vel = ad;
-    } else if (cur < -ad) {
-        *vel = -ad;
+    abs_error = __builtin_fabsf(error);
+    if (abs_error < old_rate) {
+        *rate = abs_error;
+    } else if (old_rate < -abs_error) {
+        *rate = -abs_error;
     }
-    *vel = *vel + (a * d - b * *vel);
-    if (c > 0.0f) {
-        if (c < *vel) {
-            *vel = c;
-        } else if (*vel < -c) {
-            *vel = -c;
+    *rate = *rate + (gain * error - damping * *rate);
+    if (cap > 0.0f) {
+        if (cap < *rate) {
+            *rate = cap;
+        } else if (*rate < -cap) {
+            *rate = -cap;
         }
     }
     do {
-        cur2 = *vel;
+        new_rate = *rate;
     } while (0);
-    d = __builtin_fabsf(d);
-    if (d < cur2) {
-        *vel = d;
-    } else if (cur2 < -d) {
-        *vel = -d;
+    error = __builtin_fabsf(error);
+    if (error < new_rate) {
+        *rate = error;
+    } else if (new_rate < -error) {
+        *rate = -error;
     }
 }
 /* localdecomp:end func_L01_00448148 */

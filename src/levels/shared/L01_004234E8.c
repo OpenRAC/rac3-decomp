@@ -6,12 +6,14 @@ typedef int s128 __attribute__((mode(TI)));
 extern s32 D_L01_001DFE10;
 extern s128 D_L01_001DFDD0[];
 
-void func_L01_004234E8(s128 *a0, s32 a1) {
+/* Saves the picture quad's four corners (w forced to 1) and its settings for the draw callback
+   func_L01_00423580. */
+void func_L01_004234E8(s128 *corners, s32 settings) {
     s32 i;
 
-    D_L01_001DFE10 = a1;
+    D_L01_001DFE10 = settings;
     for (i = 0; i < 4; i++) {
-        D_L01_001DFDD0[i] = a0[i];
+        D_L01_001DFDD0[i] = corners[i];
         ((f32 *)&D_L01_001DFDD0[i])[3] = 1.0f;
     }
 }
@@ -21,12 +23,14 @@ void func_L01_004234E8(s128 *a0, s32 a1) {
 extern s32 D_L01_001DFE60;
 extern s128 D_L01_001DFE20[];
 
-void func_L01_00423530(s128 *a0, s32 a1) {
+/* Saves the noise quad's four corners (w forced to 1) and its settings for the draw callback
+   func_L01_00423690. */
+void func_L01_00423530(s128 *corners, s32 settings) {
     s32 i;
 
-    D_L01_001DFE60 = a1;
+    D_L01_001DFE60 = settings;
     for (i = 0; i < 4; i++) {
-        D_L01_001DFE20[i] = *a0++;
+        D_L01_001DFE20[i] = *corners++;
         ((f32 *)&D_L01_001DFE20[i])[3] = 1.0f;
     }
 }
@@ -45,17 +49,19 @@ extern void func_003D93B0(void *, s32, s32, s32);
 extern void func_003D2DA0(void *, s32, s32);
 extern void func_00388258(void *, void *, s32);
 
+/* Draw callback for the picture quad: draws the saved corners with its texture and color,
+   flipping the texture vertically unless D_L01_001D6AF4 is set, then clears that flag. */
 void func_L01_00423580(void) {
     P_00423580 prim;
-    s32 c;
+    s32 color;
     s32 i;
 
     func_003D93B0(&prim, D_L01_001DFE10_00423580->x8, D_L01_001DFE10_00423580->x10, 0x80);
-    c = D_L01_001DFE10_00423580->xC;
-    prim.rgba[3] = c;
-    prim.rgba[2] = c;
-    prim.rgba[1] = c;
-    prim.rgba[0] = c;
+    color = D_L01_001DFE10_00423580->xC;
+    prim.rgba[3] = color;
+    prim.rgba[2] = color;
+    prim.rgba[1] = color;
+    prim.rgba[0] = color;
     if (D_L01_001D6AF4 == 0) {
         prim.uv[0][0] = 0.0f;
         prim.uv[0][1] = 1.0f;

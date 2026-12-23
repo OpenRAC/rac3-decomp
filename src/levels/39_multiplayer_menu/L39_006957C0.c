@@ -44,10 +44,10 @@ extern s32 func_L39_006CEA18(void *, s32);
 
 s32 func_L39_006957C0(u8 *menu)
 {
-    s32 str[1];
-    s32 r;
-    Obj_006957C0 *o;
-    VT_006957C0 *vt;
+    s32 note_rows[1];
+    s32 result;
+    Obj_006957C0 *widget;
+    VT_006957C0 *methods;
 
     func_L39_0067F100(0x290000);
     func_L39_0068A9B8(0);
@@ -61,46 +61,44 @@ s32 func_L39_006957C0(u8 *menu)
     func_L39_0068A4A8(menu, 0, 1, 0x331465B7, 0.274f, 0.2528f, 0.053f, 0.32500002f);
     func_L39_0068A7B8(menu, 0, 0x332299DE, 0.274f, 0.2044f, 0.47060007f, 0.34500003f);
     func_L39_0068AAB8(menu);
-    str[0] = func_00381FF0(0x100F);
-    o = *(Obj_006957C0 **)(menu + 0x118);
-    o->vt->fn6C(o, 1, str);
-    o = *(Obj_006957C0 **)(menu + 0x118);
-    o->vt->fn1C(o, 2, 0);
-    o = *(Obj_006957C0 **)(menu + 0x118);
-    o->vt->fn40(o, 1);
-    o = *(Obj_006957C0 **)(menu + 0x118);
-    o->vt->fn90(o, 0.053399995f);
-    o = *(Obj_006957C0 **)(menu + 0x118);
-    o->vt->fn84(o, 1);
-    o = *(Obj_006957C0 **)(menu + 0x114);
-    o->vt->fn1C(o, 1, 0);
-    o = *(Obj_006957C0 **)(menu + 0x114);
-    o->vt->fn4C(o, 0x40, 1);
-    o = *(Obj_006957C0 **)(menu + 0x11C);
-    o->vt->fn1C(o, 1, 0);
-    vt = (*(Obj_006957C0 **)(menu + 0x11C))->vt;
-    vt->fnB8(*(void **)(menu + 0x11C), func_00381FF0(0x1662));
-    o = *(Obj_006957C0 **)(menu + 0x11C);
-    o->vt->fn40(o, 1);
+    note_rows[0] = func_00381FF0(0x100F);
+    widget = *(Obj_006957C0 **)(menu + 0x118);
+    widget->vt->fn6C(widget, 1, note_rows);
+    widget = *(Obj_006957C0 **)(menu + 0x118);
+    widget->vt->fn1C(widget, 2, 0);
+    widget = *(Obj_006957C0 **)(menu + 0x118);
+    widget->vt->fn40(widget, 1);
+    widget = *(Obj_006957C0 **)(menu + 0x118);
+    widget->vt->fn90(widget, 0.053399995f);
+    widget = *(Obj_006957C0 **)(menu + 0x118);
+    widget->vt->fn84(widget, 1);
+    widget = *(Obj_006957C0 **)(menu + 0x114);
+    widget->vt->fn1C(widget, 1, 0);
+    widget = *(Obj_006957C0 **)(menu + 0x114);
+    widget->vt->fn4C(widget, 0x40, 1);
+    widget = *(Obj_006957C0 **)(menu + 0x11C);
+    widget->vt->fn1C(widget, 1, 0);
+    methods = (*(Obj_006957C0 **)(menu + 0x11C))->vt;
+    methods->fnB8(*(void **)(menu + 0x11C), func_00381FF0(0x1662));
+    widget = *(Obj_006957C0 **)(menu + 0x11C);
+    widget->vt->fn40(widget, 1);
     menu[0x2B4] = 0;
-    r = func_L39_006CEA18((void *)D_L39_0024D760[0x38 / 4], 0);
+    result = func_L39_006CEA18((void *)D_L39_0024D760[0x38 / 4], 0);
     menu[0x2AC] = 1;
-    return r;
+    return result;
 }
 /* localdecomp:end func_L39_006957C0 */
 
 /* localdecomp:start func_L39_00695AE0 */
-/*
- * Marks the CLAN screen (screen 8, vtable D_L39_0047CC68) as dirty so that its list is rebuilt
- * on the next refresh (sets a flag in the object).
- */
+/* Counts frames on the CLAN screen (screen 8) at +0x2A8 and, after 750 of them, restarts the
+   count and sets the flag (+0x2AC) that makes the invitation list be fetched again. */
 void func_L39_00695AE0(void *menu)
 {
-    s32 temp_v0;
+    s32 frames;
 
-    temp_v0 = *(s32 *)((u8 *)menu + 0x2A8) + 1;
-    *(s32 *)((u8 *)menu + 0x2A8) = temp_v0;
-    if ((f32)temp_v0 > 750.0f) {
+    frames = *(s32 *)((u8 *)menu + 0x2A8) + 1;
+    *(s32 *)((u8 *)menu + 0x2A8) = frames;
+    if ((f32)frames > 750.0f) {
         *(s32 *)((u8 *)menu + 0x2A8) = 0;
         *(u8 *)((u8 *)menu + 0x2AC) = 1;
     }

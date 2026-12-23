@@ -218,6 +218,9 @@ extern S_4DC790 D_L01_002F4540[];
 typedef struct { u8 b0,active; u8 pad2[0x3E]; u128_t f40,f50,f60,f70,f80,f90; u8 padA0[0x10]; } Effect_004DF428;
 typedef struct { u8 a,b,enabled; } Flag_004DF428;
 extern Flag_004DF428 D_00142D40[], D_00142CA0[];
+/* Resets the hero: restores kept armor, clears the hero block, finds the moby of class 0 and
+   drops it onto the ground, then restores defaults (wrench in hand, full health of at least 10,
+   empty joint springs and sound slots) and copies him into camera 0. */
 void func_L01_004DF428(void) {
     extern void func_L01_00425978(s32);
     extern void func_0038CB78(void *, s32, s32);
@@ -233,37 +236,37 @@ void func_L01_004DF428(void) {
     extern s32 func_L01_00513EF0(void);
     extern void func_L01_004E1F00(s32);
     extern void func_L01_003F5AC0(s32,s32);
-    s32 saved[7];
+    s32 saved_values[7];
     /* vu0_v4 structs: their stack slots are fixed at the declaration (v1 at 0x20, v2 at 0x30),
      * so &v2 is formed on its own and hoisted out of the moby loop first, as retail has it. */
-    vu0_v4 v1, v2;
+    vu0_v4 line_top, line_bottom;
     s32 i;
-    Moby_004DF428 *p;
+    Moby_004DF428 *moby;
 
     if (D_00142660.state==4 && D_00142660.next!=4) {
         D_00142660.state=(s16)D_00142660.next;
         func_L01_00425978(D_00142660.next);
     }
-    for(i=0;i<7;i++) saved[i]=((Hero_004DF428 *)&D_001A4BE0)->saved[i].value;
+    for(i=0;i<7;i++) saved_values[i]=((Hero_004DF428 *)&D_001A4BE0)->saved[i].value;
     func_0038CB78(&D_001A4BE0,0,0x28e0);
-    for(i=0;i<7;i++) saved[i]=((Hero_004DF428 *)&D_001A4BE0)->saved[i].value;
+    for(i=0;i<7;i++) saved_values[i]=((Hero_004DF428 *)&D_001A4BE0)->saved[i].value;
     if(D_L01_001D673C) {
         D_001A4C90.pos=D_L01_001DFC50[0];
         D_001A4C90.mode=2;
     }
     for(i=0;&((Moby_004DF428 *)D_L01_001E001C)[i]<(Moby_004DF428 *)D_L01_001E0020;i++) {
-        p=&((Moby_004DF428 *)D_L01_001E001C)[i];
-        if(p->type==0) {
-            Moby_004DF428 *m;
-            ((Hero_004DF428 *)&D_001A4BE0)->f25C0=p;
-            func_0038D308(&p->rot[0],&p->rot[3]);
+        moby=&((Moby_004DF428 *)D_L01_001E001C)[i];
+        if(moby->type==0) {
+            Moby_004DF428 *hero_moby;
+            ((Hero_004DF428 *)&D_001A4BE0)->f25C0=moby;
+            func_0038D308(&moby->rot[0],&moby->rot[3]);
             ((Hero_004DF428 *)&D_001A4BE0)->f90=((Hero_004DF428 *)&D_001A4BE0)->f25C0->rot[3];
-            func_0038CF68(&v2,&((Hero_004DF428 *)&D_001A4BE0)->f25C0->rot[2],-3.0f);
-            func_0038CF68(&v1,&((Hero_004DF428 *)&D_001A4BE0)->f25C0->rot[2],1.0f);
-            m=((Hero_004DF428 *)&D_001A4BE0)->f25C0;
-            vec_add_ab(&v1, &v1, (vu0_v4 *)&m->pos);
-            vec_add_ab(&v2, &v2, (vu0_v4 *)&m->pos);
-            if(func_003D3CB0((char *)&v1,(char *)&v2,2,(s32)m,0))
+            func_0038CF68(&line_bottom,&((Hero_004DF428 *)&D_001A4BE0)->f25C0->rot[2],-3.0f);
+            func_0038CF68(&line_top,&((Hero_004DF428 *)&D_001A4BE0)->f25C0->rot[2],1.0f);
+            hero_moby=((Hero_004DF428 *)&D_001A4BE0)->f25C0;
+            vec_add_ab(&line_top, &line_top, (vu0_v4 *)&hero_moby->pos);
+            vec_add_ab(&line_bottom, &line_bottom, (vu0_v4 *)&hero_moby->pos);
+            if(func_003D3CB0((char *)&line_top,(char *)&line_bottom,2,(s32)hero_moby,0))
                 ((Hero_004DF428 *)&D_001A4BE0)->f25C0->pos=*(u128_t *)D_L01_001EAA20;
             ((Hero_004DF428 *)&D_001A4BE0)->f25C0->flags|=2;
             ((Hero_004DF428 *)&D_001A4BE0)->fBF8=(u8 *)((Hero_004DF428 *)&D_001A4BE0)->f25C0;
@@ -362,6 +365,9 @@ extern Row_004DF840 D_00143A10[], D_00143A70[], D_00143AD0[];
 extern u8 *D_L01_001F02E8[32], *D_L01_001F0368[32], *D_L01_001F03E8[32], *D_L01_001F0468[32];
 extern u8 *D_L01_001E001C;
 extern u8 *D_L01_001E0024;
+/* Sets the hero up at level start: eye height and first-person camera, the camera for the saved
+   camera setting, copies of the camera option rows, and tables of up to 32 mobys each of classes
+   0x323, 0x2F6 and 0x99D and of those whose class byte +0x46 is 23. */
 void func_L01_004DF840(void) {
     extern s32 func_L01_00418F70(s32);
     extern void func_L01_005078C0(s32);
@@ -372,20 +378,20 @@ void func_L01_004DF840(void) {
     extern void func_L01_00412E70(void *, void *, f32, s32, f32);
     extern void func_L01_00514508(s32);
     extern void (**func_L01_0043B568(s32, s32, s32))(void);
-    vu0_v4 pos;
-    s32 weapon;
+    vu0_v4 eye_pos;
+    s32 gun;
     s32 k0, k1, k2, k3;
-    u8 *p;
-    u8 *src;
+    u8 *moby;
+    u8 *option_row;
     void (**callback)(void);
-    weapon = D_001D4C40;
+    gun = D_001D4C40;
     D_001A4BE0_004DF840.f270 = 0.8f;
     D_001A4BE0_004DF840.f274 = 0.7f;
     D_001A4BE0_004DF840.f284 = 0.45f;
     D_001A4BE0_004DF840.f278 = 0.8f;
     D_001A4BE0_004DF840.f27C = 0.7f;
     (&D_001D4C40)[2] = 0;
-    if (weapon != 9 && (((u8 *)&D_L01_002C5600_004DF840[D_001425C0[weapon]])[0] != 0 || func_L01_00418F70(weapon))) {
+    if (gun != 9 && (((u8 *)&D_L01_002C5600_004DF840[D_001425C0[gun]])[0] != 0 || func_L01_00418F70(gun))) {
         func_L01_005078C0(D_001D4C40_sda);
     }
     D_001A4BE0_004DF840.f25C4 = 0;
@@ -397,9 +403,9 @@ void func_L01_004DF840(void) {
     D_001A4BE0_004DF840.f27D8 = -1;
     D_001A4BE0_004DF840.f27DC = -1;
     D_001A4BE0_004DF840.f16CC = 1.75f;
-    func_0038CF68(&pos, D_001A4BE0_004DF840.pos20, 1.75f);
-    vec_add_ab(&pos, &pos, D_001A4BE0_004DF840.pos80);
-    func_L01_00412E70(D_001A4BE0_004DF840.f1540, &pos, D_001A4BE0_004DF840.f98, D_001A4BE0_004DF840.f25C0, 0.0f);
+    func_0038CF68(&eye_pos, D_001A4BE0_004DF840.pos20, 1.75f);
+    vec_add_ab(&eye_pos, &eye_pos, D_001A4BE0_004DF840.pos80);
+    func_L01_00412E70(D_001A4BE0_004DF840.f1540, &eye_pos, D_001A4BE0_004DF840.f98, D_001A4BE0_004DF840.f25C0, 0.0f);
     D_001A4BE0_004DF840.f1628 = D_001A4BE0_004DF840.f1480;
     D_001A4BE0_004DF840.f162C = D_001A4BE0_004DF840.f14B0;
     func_L01_00514508(D_00143950[0xA4]);
@@ -410,12 +416,12 @@ void func_L01_004DF840(void) {
     }
     {
     s32 n;
-    src = D_00143950 + 0x74;
+    option_row = D_00143950 + 0x74;
     for (n = 0; n < 3; n++) {
-        D_00143A10[n].value = *(s32 *)(src - 0x60);
-        D_00143A70[n].value = *(s32 *)(src - 0x30);
-        D_00143AD0[n].value = *(s32 *)src;
-        src += 0x10;
+        D_00143A10[n].value = *(s32 *)(option_row - 0x60);
+        D_00143A70[n].value = *(s32 *)(option_row - 0x30);
+        D_00143AD0[n].value = *(s32 *)option_row;
+        option_row += 0x10;
     }
     }
     D_001A4BE0_004DF840.f28C4 = 0;
@@ -423,23 +429,23 @@ void func_L01_004DF840(void) {
     { s32 n; for (n = 31; n >= 0; n--) D_L01_001F0368[n] = 0; }
     { s32 n; for (n = 31; n >= 0; n--) D_L01_001F03E8[n] = 0; }
     { s32 n; for (n = 31; n >= 0; n--) D_L01_001F0468[n] = 0; }
-    for (p = D_L01_001E001C; p < D_L01_001E0024; p += 0x100) {
-        s32 id = *(s16 *)(p + 0xAA);
-        if (id == 0x323) {
+    for (moby = D_L01_001E001C; moby < D_L01_001E0024; moby += 0x100) {
+        s32 class_id = *(s16 *)(moby + 0xAA);
+        if (class_id == 0x323) {
             for (k0 = 0; k0 < 32; k0++) {
-                if (!D_L01_001F02E8[k0]) { D_L01_001F02E8[k0] = p; break; }
+                if (!D_L01_001F02E8[k0]) { D_L01_001F02E8[k0] = moby; break; }
             }
-        } else if (id == 0x2F6) {
+        } else if (class_id == 0x2F6) {
             for (k1 = 0; k1 < 32; k1++) {
-                if (!D_L01_001F0368[k1]) { D_L01_001F0368[k1] = p; break; }
+                if (!D_L01_001F0368[k1]) { D_L01_001F0368[k1] = moby; break; }
             }
-        } else if (id == 0x99D) {
+        } else if (class_id == 0x99D) {
             for (k2 = 0; k2 < 32; k2++) {
-                if (!D_L01_001F03E8[k2]) { D_L01_001F03E8[k2] = p; break; }
+                if (!D_L01_001F03E8[k2]) { D_L01_001F03E8[k2] = moby; break; }
             }
-        } else if (p && *(u8 **)(p + 0x24) && (*(u8 **)(p + 0x24))[0x46] == 23) {
+        } else if (moby && *(u8 **)(moby + 0x24) && (*(u8 **)(moby + 0x24))[0x46] == 23) {
             for (k3 = 0; k3 < 32; k3++) {
-                if (!D_L01_001F0468[k3]) { D_L01_001F0468[k3] = p; break; }
+                if (!D_L01_001F0468[k3]) { D_L01_001F0468[k3] = moby; break; }
             }
         }
     }
@@ -457,14 +463,16 @@ extern void func_L01_0043C8F8(S_4DBFE8_Ent **, S_4DBFE8_Ent *, s32, s32);
 extern void func_0038CD28(s32, S_4DBFE8_Ent *, s32);
 extern void func_0011F0A0(s32);
 
-s32 func_L01_004DFCC8(S_4DBFE8_Obj *obj, s32 a, s32 b, s32 out) {
-    S_4DBFE8_Tbl *tbl = obj->tbl;
-    S_4DBFE8_Hdr *hdr = tbl->hdrs[a];
-    S_4DBFE8_Ent *ent = hdr->entries[b];
-    if ((u32)ent & 0xF0000000) {
-        func_L01_0043C8F8(&hdr->entries[hdr->b10] + hdr->b13, ent, out, tbl->b8);
+/* Writes keyframe `keyframe` of a moby's sequence to `out` and returns `out`: an uncompressed
+   frame is copied, a compressed one (address with a high nibble set) is unpacked. */
+s32 func_L01_004DFCC8(S_4DBFE8_Obj *moby, s32 sequence, s32 keyframe, s32 out) {
+    S_4DBFE8_Tbl *moby_class = moby->tbl;
+    S_4DBFE8_Hdr *seq_header = moby_class->hdrs[sequence];
+    S_4DBFE8_Ent *frame = seq_header->entries[keyframe];
+    if ((u32)frame & 0xF0000000) {
+        func_L01_0043C8F8(&seq_header->entries[seq_header->b10] + seq_header->b13, frame, out, moby_class->b8);
     } else {
-        func_0038CD28(out, ent, (ent->h6 + 1) << 4);
+        func_0038CD28(out, frame, (frame->h6 + 1) << 4);
     }
     func_0011F0A0(0);
     return out;
@@ -530,14 +538,17 @@ s32 func_L01_004DFDB0(s32 firing) {
 /* localdecomp:end func_L01_004DFDB0 */
 
 /* localdecomp:start func_L01_004DFE80 */
-s32 func_L01_004DFE80(s32 arg0) {
-    return arg0;
+/* Returns the sequence number unchanged; the hero code passes moby sequence bytes through it
+   before comparing them. */
+s32 func_L01_004DFE80(s32 sequence) {
+    return sequence;
 }
 /* localdecomp:end func_L01_004DFE80 */
 
 /* localdecomp:start func_L01_004DFE88 */
 extern f32 D_L01_001DBF90[] __attribute__((section(".sdata")));
 __asm__(".extern D_L01_001DBF90, 8");
+/* Returns the damage factor for an armor level, from the table D_L01_001DBF90. */
 f32 func_L01_004DFE88(s32 armor) {
     return D_L01_001DBF90[armor];
 }
@@ -623,14 +634,16 @@ extern s32 D_001A71A0[];
 extern s32 D_001A5ED4[];
 extern s32 D_001A5DE0[];
 
-s32 func_L01_004E0100(s32 a0) {
-    if (a0 == 0 || a0 == 2 || a0 == 3 || a0 == 4 || a0 == 6) {
+/* Returns the moby a joint spring of this kind turns: the hero's body for kinds 0, 2, 3, 4 and
+   6, the Clank on his back for 1, the item moby at +0x1200 for 7, else 0. */
+s32 func_L01_004E0100(s32 kind) {
+    if (kind == 0 || kind == 2 || kind == 3 || kind == 4 || kind == 6) {
         return D_001A71A0[0];
     }
-    if (a0 == 1) {
+    if (kind == 1) {
         return D_001A5ED4[0];
     }
-    if (a0 == 7) {
+    if (kind == 7) {
         return D_001A5DE0[0];
     }
     return 0;
@@ -656,6 +669,9 @@ typedef struct {
     u8 seq;
 } Moby_4E0160;
 extern u8 D_001A71C4[];
+/* Steps one joint spring: eases its three angles and scale toward their targets, hands the moby
+   the resulting joint turn (removing the hook once everything has settled at rest), then zeroes
+   the targets. */
 void func_L01_004E0160(S_4DC790 *spring)
 {
     extern s32 func_L01_004E0100(s32);
@@ -664,42 +680,43 @@ void func_L01_004E0160(S_4DC790 *spring)
     extern void func_L01_00448728(f32 *, f32 *, f32, f32, f32, f32, s32);
     extern void func_L01_004482A0(f32 *, f32 *, f32, f32, f32, f32);
     extern void func_003C3FC0(void *, void *);
-    u8 *s=(u8 *)spring;
-    Moby_4E0160 *m=(Moby_4E0160 *)func_L01_004E0100(*(s16 *)(s+0xA2));
-    if (!m) return;
+    u8 *spring_bytes=(u8 *)spring;
+    Moby_4E0160 *moby=(Moby_4E0160 *)func_L01_004E0100(*(s16 *)(spring_bytes+0xA2));
+    if (!moby) return;
     if (D_001A71C4[0] == 0) {
-        s32 type=*(s16 *)(s+0xA2);
-        if (type==4 || type==2 || type==6 || type==7 || type==3) return;
-    } else if (*(s16 *)(s+0xA2)==0) return;
-    if (*(f32 *)(s+0x60)==0.0f && *(f32 *)(s+0x64)==0.0f && *(f32 *)(s+0x68)==0.0f &&
-        *(f32 *)(s+0x90)==0.0f && *(f32 *)(s+0x94)==0.0f && *(f32 *)(s+0x98)==0.0f &&
-        fabs_asm(*(f32 *)(s+0x70))<0.003f && fabs_asm(*(f32 *)(s+0x74))<0.003f && fabs_asm(*(f32 *)(s+0x78))<0.003f &&
-        *(f32 *)(s+0xAC)==1.0f &&
-        fabs_asm(*(f32 *)(s+0x40))<0.005f && fabs_asm(*(f32 *)(s+0x44))<0.005f && fabs_asm(*(f32 *)(s+0x48))<0.005f) {
-        if (s[1]) func_003C2C98_004E0160(m,(Lid_4E0160 *)spring);
+        s32 kind=*(s16 *)(spring_bytes+0xA2);
+        if (kind==4 || kind==2 || kind==6 || kind==7 || kind==3) return;
+    } else if (*(s16 *)(spring_bytes+0xA2)==0) return;
+    if (*(f32 *)(spring_bytes+0x60)==0.0f && *(f32 *)(spring_bytes+0x64)==0.0f && *(f32 *)(spring_bytes+0x68)==0.0f &&
+        *(f32 *)(spring_bytes+0x90)==0.0f && *(f32 *)(spring_bytes+0x94)==0.0f && *(f32 *)(spring_bytes+0x98)==0.0f &&
+        fabs_asm(*(f32 *)(spring_bytes+0x70))<0.003f && fabs_asm(*(f32 *)(spring_bytes+0x74))<0.003f && fabs_asm(*(f32 *)(spring_bytes+0x78))<0.003f &&
+        *(f32 *)(spring_bytes+0xAC)==1.0f &&
+        fabs_asm(*(f32 *)(spring_bytes+0x40))<0.005f && fabs_asm(*(f32 *)(spring_bytes+0x44))<0.005f && fabs_asm(*(f32 *)(spring_bytes+0x48))<0.005f) {
+        if (spring_bytes[1]) func_003C2C98_004E0160(moby,(Lid_4E0160 *)spring);
     } else {
-        func_L01_00448728((f32 *)(s+0x40),(f32 *)(s+0x50),*(f32 *)(s+0x60),*(f32 *)(s+0xA4)*1.44f,*(f32 *)(s+0xA8)*1.44f,0.0f,2);
-        func_L01_00448728((f32 *)(s+0x44),(f32 *)(s+0x54),*(f32 *)(s+0x64),*(f32 *)(s+0xA4)*1.44f,*(f32 *)(s+0xA8)*1.44f,0.0f,2);
-        func_L01_00448728((f32 *)(s+0x48),(f32 *)(s+0x58),*(f32 *)(s+0x68),*(f32 *)(s+0xA4)*1.44f,*(f32 *)(s+0xA8)*1.44f,0.0f,2);
-        func_L01_004482A0((f32 *)(s+0x70),(f32 *)(s+0x80),*(f32 *)(s+0x90),*(f32 *)(s+0xA4),*(f32 *)(s+0xA8),0.0f);
-        func_L01_004482A0((f32 *)(s+0x74),(f32 *)(s+0x84),*(f32 *)(s+0x94),*(f32 *)(s+0xA4),*(f32 *)(s+0xA8),0.0f);
-        func_L01_004482A0((f32 *)(s+0x78),(f32 *)(s+0x88),*(f32 *)(s+0x98),*(f32 *)(s+0xA4),*(f32 *)(s+0xA8),0.0f);
-        if (!s[1]) func_L01_0043A430_004E0160(m,*(s16 *)(s+0xA0),(Lid_4E0160 *)spring);
-        func_003C3FC0(s+0x10,s+0x40);
-        *(u128_4E0160 *)(s+0x30)=*(u128_4E0160 *)(s+0x70);
-        *(f32 *)(s+0x20)=*(f32 *)(s+0xAC);
-        *(f32 *)(s+0x24)=*(f32 *)(s+0xAC);
-        *(f32 *)(s+0x28)=*(f32 *)(s+0xAC);
+        func_L01_00448728((f32 *)(spring_bytes+0x40),(f32 *)(spring_bytes+0x50),*(f32 *)(spring_bytes+0x60),*(f32 *)(spring_bytes+0xA4)*1.44f,*(f32 *)(spring_bytes+0xA8)*1.44f,0.0f,2);
+        func_L01_00448728((f32 *)(spring_bytes+0x44),(f32 *)(spring_bytes+0x54),*(f32 *)(spring_bytes+0x64),*(f32 *)(spring_bytes+0xA4)*1.44f,*(f32 *)(spring_bytes+0xA8)*1.44f,0.0f,2);
+        func_L01_00448728((f32 *)(spring_bytes+0x48),(f32 *)(spring_bytes+0x58),*(f32 *)(spring_bytes+0x68),*(f32 *)(spring_bytes+0xA4)*1.44f,*(f32 *)(spring_bytes+0xA8)*1.44f,0.0f,2);
+        func_L01_004482A0((f32 *)(spring_bytes+0x70),(f32 *)(spring_bytes+0x80),*(f32 *)(spring_bytes+0x90),*(f32 *)(spring_bytes+0xA4),*(f32 *)(spring_bytes+0xA8),0.0f);
+        func_L01_004482A0((f32 *)(spring_bytes+0x74),(f32 *)(spring_bytes+0x84),*(f32 *)(spring_bytes+0x94),*(f32 *)(spring_bytes+0xA4),*(f32 *)(spring_bytes+0xA8),0.0f);
+        func_L01_004482A0((f32 *)(spring_bytes+0x78),(f32 *)(spring_bytes+0x88),*(f32 *)(spring_bytes+0x98),*(f32 *)(spring_bytes+0xA4),*(f32 *)(spring_bytes+0xA8),0.0f);
+        if (!spring_bytes[1]) func_L01_0043A430_004E0160(moby,*(s16 *)(spring_bytes+0xA0),(Lid_4E0160 *)spring);
+        func_003C3FC0(spring_bytes+0x10,spring_bytes+0x40);
+        *(u128_4E0160 *)(spring_bytes+0x30)=*(u128_4E0160 *)(spring_bytes+0x70);
+        *(f32 *)(spring_bytes+0x20)=*(f32 *)(spring_bytes+0xAC);
+        *(f32 *)(spring_bytes+0x24)=*(f32 *)(spring_bytes+0xAC);
+        *(f32 *)(spring_bytes+0x28)=*(f32 *)(spring_bytes+0xAC);
     }
-    qzero(s+0x90);
-    qzero(s+0x60);
-    *(f32 *)(s+0xAC)=1.0f;
+    qzero(spring_bytes+0x90);
+    qzero(spring_bytes+0x60);
+    *(f32 *)(spring_bytes+0xAC)=1.0f;
 }
 /* localdecomp:end func_L01_004E0160 */
 
 /* localdecomp:start func_L01_004E04A0 */
 extern S_4DC790 D_L01_002F4540[];
 void func_L01_004E0160(S_4DC790 *);
+/* Steps all 43 of the hero's joint springs. */
 void func_L01_004E04A0(void) {
     s32 i;
     for (i = 0; i < 43; i++) func_L01_004E0160(&D_L01_002F4540[i]);
@@ -730,6 +747,8 @@ void func_L01_004E04E8(void) {
     s32 i;
     s32 moby;
 
+    /* Reset all 43 joint springs: unhook the active ones from their mobys, zero their angles and
+       targets, set their scale to 1. */
     for (i = 0; i < 43; i++) {
         if (((R_004E04E8 *)D_L01_002F4540)[i].active != 0) {
             moby = func_L01_004E0100(((R_004E04E8 *)D_L01_002F4540)[i].kind);
@@ -750,20 +769,23 @@ typedef struct { u8 pad[0x1160]; s32 blink, next, range; } Blink_004E0580;
 extern s32 D_L01_001DFB40;
 extern s32 D_L01_001DFB40_004E0580;
 __asm__(".extern D_L01_001DFB40_004E0580, 4");
+/* Schedules the hero's blink: when not blinking and the scheduled frame has passed, starts one
+   and sets the next 17 frames plus two random delays ahead (25 frames ahead when no delay range
+   is set). */
 void func_L01_004E0580(void) {
     extern s32 func_00382468(s32);
-    s32 a, b;
-    Blink_004E0580 *h=(Blink_004E0580 *)&D_001A4BE0;
-    if (h->blink==0) {
-        s32 range=h->range;
+    s32 first_delay, second_delay;
+    Blink_004E0580 *hero=(Blink_004E0580 *)&D_001A4BE0;
+    if (hero->blink==0) {
+        s32 range=hero->range;
         s32 now=D_L01_001DFB40_004E0580;
         if (range==0) {
-            h->next=D_L01_001DFB40+25;
-        } else if (h->next<now) {
-            h->blink=1;
-            a=func_00382468(h->range);
-            b=func_00382468(h->range);
-            h->next=(s32)((long)D_L01_001DFB40 + (s32)((u32)a+17)) + b;
+            hero->next=D_L01_001DFB40+25;
+        } else if (hero->next<now) {
+            hero->blink=1;
+            first_delay=func_00382468(hero->range);
+            second_delay=func_00382468(hero->range);
+            hero->next=(s32)((long)D_L01_001DFB40 + (s32)((u32)first_delay+17)) + second_delay;
         }
     }
 }
@@ -1032,6 +1054,8 @@ extern void func_L01_0044FD88(u8 *, u8 *, s32, s32);
 extern void func_L01_004E9C08(void *, s32);
 extern u8 D_001A65F0[];
 
+/* While D_L01_001DBD54 is set, keeps a moby of class 0x1AB5 (at +0x1A58) spawned and attached to
+   joint 2 of the hero's moby, runs its update, then updates the entry at +0x1A10. */
 void func_L01_004E0C18(void) {
     if (D_L01_001DBD54 != 0) {
         if ((*(V_004E0C18 *)&D_001A4BE0).p1A58 == 0) {
@@ -1056,6 +1080,7 @@ done:
 extern s32 D_001A6634[];
 extern void func_L01_004E3268(void);
 
+/* If the word at hero +0x1A54 is set, queues the hero's draw callback through func_L01_004E3268. */
 void func_L01_004E0CB0(void) {
     if (D_001A6634[0]) {
         func_L01_004E3268();
@@ -1074,6 +1099,9 @@ typedef struct {
 typedef struct { unsigned char active:1; } Flag_004E0CD8;
 extern G_4DD4B0 D_001A4BE0;
 extern u8 D_001D5470;
+/* Keeps a glow moby (class 0x4B4) on joint 7 of the hero's moby and eases its color toward a
+   pulse; while the timer at +0x28A8 runs, the color follows the kind at +0x28AA (1-4) and a
+   sound plays on alternate frames early on. */
 void func_L01_004E0CD8(void) {
     extern u8 *func_003C24B0(s32, s32);
     extern void func_003C7C38(void *);
@@ -1088,7 +1116,7 @@ void func_L01_004E0CD8(void) {
     extern f32 func_0038D0B0(f32);
     extern s32 func_0038DBD8(s32, s32, f32);
     struct { u128_t joint; u128_t matrix[4]; } work;
-    s32 color0, color1, color;
+    s32 pulse_from, pulse_to, color;
     f32 scale;
     if ((*(Hero_004E0CD8 *)&D_001A4BE0).effect == 0) {
         (*(Hero_004E0CD8 *)&D_001A4BE0).effect = func_003C24B0(0x4B4, 0x80);
@@ -1123,21 +1151,21 @@ void func_L01_004E0CD8(void) {
         }
     }
     (*(Hero_004E0CD8 *)&D_001A4BE0).phase = func_0038DAB8((*(Hero_004E0CD8 *)&D_001A4BE0).phase, 0.059341195f);
-    color0 = 0x281414C8;
-    color1 = 0x1E00004B;
+    pulse_from = 0x281414C8;
+    pulse_to = 0x1E00004B;
     if (!func_0038CB00(&(*(Hero_004E0CD8 *)&D_001A4BE0).timer)) {
         (*(Hero_004E0CD8 *)&D_001A4BE0).phase = func_0038DAB8((*(Hero_004E0CD8 *)&D_001A4BE0).phase, 0.2443461f);
         switch ((*(Hero_004E0CD8 *)&D_001A4BE0).type) {
-            case 1: color0 = 0x2814C814; color1 = 0x1E004B00; break;
-            case 2: color0 = 0x2814C8C8; color1 = 0x1E004B4B; break;
-            case 3: color0 = 0x323232FA; color1 = 0x1E000078; break;
-            case 4: color0 = 0x28F01414; color1 = 0x1E4B0000; break;
+            case 1: pulse_from = 0x2814C814; pulse_to = 0x1E004B00; break;
+            case 2: pulse_from = 0x2814C8C8; pulse_to = 0x1E004B4B; break;
+            case 3: pulse_from = 0x323232FA; pulse_to = 0x1E000078; break;
+            case 4: pulse_from = 0x28F01414; pulse_to = 0x1E4B0000; break;
         }
         if ((*(Hero_004E0CD8 *)&D_001A4BE0).timer >= 41 && ((*(Hero_004E0CD8 *)&D_001A4BE0).timer & 1)) {
             func_003A52A0((*(Hero_004E0CD8 *)&D_001A4BE0).type + 16, 0, (*(Hero_004E0CD8 *)&D_001A4BE0).moby);
         }
     }
-    color = func_0038DBD8(color0, color1, func_0038D0B0((*(Hero_004E0CD8 *)&D_001A4BE0).phase) * 0.5f + 0.5f);
+    color = func_0038DBD8(pulse_from, pulse_to, func_0038D0B0((*(Hero_004E0CD8 *)&D_001A4BE0).phase) * 0.5f + 0.5f);
     if ((*(Hero_004E0CD8 *)&D_001A4BE0).effect) {
         *(s32 *)((*(Hero_004E0CD8 *)&D_001A4BE0).effect + 0x78) = func_0038DBD8(*(s32 *)((*(Hero_004E0CD8 *)&D_001A4BE0).effect + 0x78), color, 0.12000000476837158f);
     }
@@ -1153,6 +1181,8 @@ typedef struct {
     u8 pad1A24[0x25C0-0x1A24]; u8 *moby; s32 state;
 } Hero_004E1020;
 extern G_4DD4B0 D_001A4BE0;
+/* Keeps a moby of class 0x47A (at +0x1A20) on joint 5 of the hero's moby, turned by the hero's
+   yaw and lit like him; it plays sequence 1 in state 75 and sequence 0 otherwise. */
 void func_L01_004E1020(void) {
     extern u8 *func_003C24B0(s32, s32);
     extern void func_003C7C38(void *);
@@ -1197,6 +1227,8 @@ extern u8 D_001A605F[];
 extern void func_L01_004E11C0(s32, s32, s32, s32);
 extern void func_L01_004F4FC0(s32, s32, s32);
 
+/* Plays the hero's footstep sound (foot 0, volume 50 of 30) and queues entry (0x1B, 6, 0) in his
+   8-slot delayed list, probably a delayed sound. */
 void func_L01_004E1180(void) {
     func_L01_004E11C0(D_001A605F[0], 0, 1, 0x32);
     func_L01_004F4FC0(0x1B, 6, 0);
@@ -1206,15 +1238,17 @@ void func_L01_004E1180(void) {
 /* localdecomp:start func_L01_004E11C0 */
 extern G_4DD4B0 D_001A4BE0;
 extern void func_L01_004AAF20(s32, s32, s32, s32, s32, s32);
-void func_L01_004E11C0(s32 a0, s32 a1, s32 a2, s32 a3) {
+/* When `play` is set, plays the footstep sound for the sound set and foot on the hero's moby,
+   using the alternate variant when +0x1250 is set and +0x1278 is 13. `volume` is out of 30. */
+void func_L01_004E11C0(s32 sound_set, s32 foot, s32 play, s32 volume) {
     u8 buf[32];
-    if (a2 != 0) {
-        s32 f = 0;
+    if (play != 0) {
+        s32 variant = 0;
         if (D_001A4BE0.f1250 != 0) {
-            f = D_001A4BE0.f1278 == 13;
+            variant = D_001A4BE0.f1278 == 13;
         }
-        a3 = (a3 << 10) / 30;
-        func_L01_004AAF20(a0, a1, f, 0, D_001A4BE0.f25C0, a3);
+        volume = (volume << 10) / 30;
+        func_L01_004AAF20(sound_set, foot, variant, 0, D_001A4BE0.f25C0, volume);
     }
 }
 /* localdecomp:end func_L01_004E11C0 */
@@ -1222,40 +1256,42 @@ void func_L01_004E11C0(s32 a0, s32 a1, s32 a2, s32 a3) {
 /* localdecomp:start func_L01_004E1218 */
 extern s32 func_L01_004EE7F8(f32);
 
+/* Plays the footsteps for body sequences 3, 4 and 20 as the animation crosses the frame for each
+   foot; skipped early in state 2 and while +0xC0C is set. */
 void func_L01_004E1218(void) {
-    s32 selector;
+    s32 sound_set;
 
     if ((*(S_004E1218 *)&D_001A4BE0).f25C4 == 2) {
         if ((*(S_004E1218 *)&D_001A4BE0).f1B8 < 12)
             return;
     }
 
-    selector = (*(S_004E1218 *)&D_001A4BE0).b147F;
+    sound_set = (*(S_004E1218 *)&D_001A4BE0).b147F;
 
     switch ((*(S_004E1218 *)&D_001A4BE0).f25C0[67]) {
     case 3:
         if ((*(S_004E1218 *)&D_001A4BE0).fC0C != 0)
             return;
         if (func_L01_004EE7F8(49.5f) != 0)
-            func_L01_004E11C0(selector, 0, 1, 30);
+            func_L01_004E11C0(sound_set, 0, 1, 30);
         if (func_L01_004EE7F8(17.0f) != 0)
-            func_L01_004E11C0(selector, 1, 1, 30);
+            func_L01_004E11C0(sound_set, 1, 1, 30);
         return;
     case 4:
         if ((*(S_004E1218 *)&D_001A4BE0).fC0C != 0)
             return;
         if (func_L01_004EE7F8(12.5f) != 0)
-            func_L01_004E11C0(selector, 0, 1, 30);
+            func_L01_004E11C0(sound_set, 0, 1, 30);
         if (func_L01_004EE7F8(1.0f) != 0)
-            func_L01_004E11C0(selector, 1, 1, 30);
+            func_L01_004E11C0(sound_set, 1, 1, 30);
         return;
     case 20:
         if ((*(S_004E1218 *)&D_001A4BE0).fC0C != 0)
             return;
         if (func_L01_004EE7F8(8.0f) != 0)
-            func_L01_004E11C0(selector, 0, 1, 30);
+            func_L01_004E11C0(sound_set, 0, 1, 30);
         if (func_L01_004EE7F8(21.0f) != 0)
-            func_L01_004E11C0(selector, 1, 1, 30);
+            func_L01_004E11C0(sound_set, 1, 1, 30);
         return;
     }
 }
@@ -1275,6 +1311,8 @@ extern G_4DD4B0 D_001A4BE0;
 extern f32 D_L01_001DBD3C __attribute__((section(".sdata")));
 extern f32 D_L01_002F571C __attribute__((section(".data")));
 __asm__(".extern D_L01_001DBD3C, 4");
+/* The hero's per-frame update while his body byte +0x25E4 is not 0 (1 is Clank): animation,
+   movement, camera and effects, with some parts only for Clank or body 3. */
 void func_L01_004E13A0(void) {
     extern void func_L01_0050FF00(void);
     extern void func_L01_004EE4E0(void);
@@ -1355,32 +1393,34 @@ after_active:
 typedef struct { u8 pad[0xD0]; u8 active; u8 padD1[11]; s32 owner; } Entry_004E1560;
 typedef struct { u8 pad[0x25C0]; s32 moby; u8 pad25C4[0x278C-0x25C4]; s32 ids[9]; s32 owners[9]; } Hero_004E1560;
 extern u8 D_001A30B0[];
+/* Stops the hero's sounds: stops each of the 9 sound slots at +0x278C that is still in use by
+   its moby (the hero's when none is recorded), then marks every entry -1. */
 void func_L01_004E1560(void) {
     extern void func_003A4F28(s32);
     Hero_004E1560 *hero = (Hero_004E1560 *)&D_001A4BE0;
-    s32 *p = hero->ids;
+    s32 *slot_ptr = hero->ids;
     s32 i;
-    for (i = 8; i >= 0; i--, p++) {
-        s32 owner = p[9];
-        s32 remove;
-        if (owner != 0) {
-            s32 id = p[0];
-            Entry_004E1560 *entry;
-            if (id == -1) goto clear;
-            entry = (Entry_004E1560 *)(D_001A30B0 + (id << 7));
-            if (entry->owner != owner || entry->active == 0) goto clear;
-            remove = id;
+    for (i = 8; i >= 0; i--, slot_ptr++) {
+        s32 owner_moby = slot_ptr[9];
+        s32 slot_to_stop;
+        if (owner_moby != 0) {
+            s32 slot = slot_ptr[0];
+            Entry_004E1560 *sound;
+            if (slot == -1) goto clear;
+            sound = (Entry_004E1560 *)(D_001A30B0 + (slot << 7));
+            if (sound->owner != owner_moby || sound->active == 0) goto clear;
+            slot_to_stop = slot;
         } else {
-            s32 id = p[0];
-            Entry_004E1560 *entry;
-            if (id == -1) goto clear;
-            entry = (Entry_004E1560 *)(D_001A30B0 + (id << 7));
-            if (entry->owner != hero->moby || entry->active == 0) goto clear;
-            remove = id;
+            s32 slot = slot_ptr[0];
+            Entry_004E1560 *sound;
+            if (slot == -1) goto clear;
+            sound = (Entry_004E1560 *)(D_001A30B0 + (slot << 7));
+            if (sound->owner != hero->moby || sound->active == 0) goto clear;
+            slot_to_stop = slot;
         }
-        func_003A4F28(remove);
+        func_003A4F28(slot_to_stop);
 clear:
-        p[0] = -1;
+        slot_ptr[0] = -1;
     }
 }
 /* localdecomp:end func_L01_004E1560 */
@@ -1412,6 +1452,9 @@ extern Prog_004E1638 D_001426E0;
 typedef struct { u8 p0[8]; s32 f8; u8 pC[0xF0 - 0xC]; } Gun_004E1638;
 extern Gun_004E1638 D_L01_002C5600_004E1638[];
 
+/* Per-frame bookkeeping for help messages and records: counts entries into some states, watches
+   for a quick left-right stick flick, and shows help messages for conditions such as the number
+   of guns owned or maximum health. */
 void func_L01_004E1638(void) {
     extern s32 func_L01_0041A5B0(s32, s32);
     extern s32 func_L01_0041A4F0(void);
@@ -1420,44 +1463,44 @@ void func_L01_004E1638(void) {
     extern s32 func_L01_00513EF0(void);
     extern s32 func_L01_004606E8(s32, s32, s32, s32);
     extern void func_0039EF28(void);
-    s32 st, neg, n, cnt, i, v;
-    f32 ax;
+    s32 state, leftward, n, gun_count, i, now;
+    f32 abs_x;
     vu0_v4 stick;
 
-    st = (*(Hero_004E1638 *)&D_001A4BE0).f25C4;
-    if (D_L01_001DBFA4 != st) {
-        if (st == 0xD || st == 0xF) {
+    state = (*(Hero_004E1638 *)&D_001A4BE0).f25C4;
+    if (D_L01_001DBFA4 != state) {
+        if (state == 0xD || state == 0xF) {
             {
-                Stat_004E1638 *q;
-                s32 x;
-                q = D_001A7C10;
-                if (q[5].count <= 0xFFFE) q[5].count++;
-                x = D_001D4C38;
-                x = (x * 5 + 2) / 6;
-                if (q[5].time < x) q[5].time = x;
-                q[5].mask = q[5].mask | (1 << D_001D545C) | 0x80000000;
+                Stat_004E1638 *records;
+                s32 time_now;
+                records = D_001A7C10;
+                if (records[5].count <= 0xFFFE) records[5].count++;
+                time_now = D_001D4C38;
+                time_now = (time_now * 5 + 2) / 6;
+                if (records[5].time < time_now) records[5].time = time_now;
+                records[5].mask = records[5].mask | (1 << D_001D545C) | 0x80000000;
             }
-        } else if (st == 0xA || st == 0x10) {
+        } else if (state == 0xA || state == 0x10) {
             {
-                Stat_004E1638 *q;
-                s32 x;
-                q = D_001A7C10;
-                if (q[4].count <= 0xFFFE) q[4].count++;
-                x = D_001D4C38;
-                x = (x * 5 + 2) / 6;
-                if (q[4].time < x) q[4].time = x;
-                q[4].mask = q[4].mask | (1 << D_001D545C) | 0x80000000;
+                Stat_004E1638 *records;
+                s32 time_now;
+                records = D_001A7C10;
+                if (records[4].count <= 0xFFFE) records[4].count++;
+                time_now = D_001D4C38;
+                time_now = (time_now * 5 + 2) / 6;
+                if (records[4].time < time_now) records[4].time = time_now;
+                records[4].mask = records[4].mask | (1 << D_001D545C) | 0x80000000;
             }
-        } else if (st == 8) {
+        } else if (state == 8) {
             {
-                Stat_004E1638 *q;
-                s32 x;
-                q = D_001A7C10;
-                if (q[2].count <= 0xFFFE) q[2].count++;
-                x = D_001D4C38;
-                x = (x * 5 + 2) / 6;
-                if (q[2].time < x) q[2].time = x;
-                q[2].mask = q[2].mask | (1 << D_001D545C) | 0x80000000;
+                Stat_004E1638 *records;
+                s32 time_now;
+                records = D_001A7C10;
+                if (records[2].count <= 0xFFFE) records[2].count++;
+                time_now = D_001D4C38;
+                time_now = (time_now * 5 + 2) / 6;
+                if (records[2].time < time_now) records[2].time = time_now;
+                records[2].mask = records[2].mask | (1 << D_001D545C) | 0x80000000;
             }
         }
         D_L01_001DBFA4 = (*(Hero_004E1638 *)&D_001A4BE0).f25C4;
@@ -1467,12 +1510,12 @@ void func_L01_004E1638(void) {
             qzero(&stick);
             stick.x = *(f32 *)((u8 *)D_001D52FC + 0x100);
             stick.y = *(f32 *)((u8 *)D_001D52FC + 0x104);
-            ax = fabs_asm(stick.x);
-            neg = stick.x < 0.0f;
+            abs_x = fabs_asm(stick.x);
+            leftward = stick.x < 0.0f;
             switch ((*(Hero_004E1638 *)&D_001A4BE0).f710) {
             case 0:
-                if (0.8f < ax) {
-                    (*(Hero_004E1638 *)&D_001A4BE0).f714 = neg;
+                if (0.8f < abs_x) {
+                    (*(Hero_004E1638 *)&D_001A4BE0).f714 = leftward;
                     (*(Hero_004E1638 *)&D_001A4BE0).f710 = 1;
                     (*(Hero_004E1638 *)&D_001A4BE0).f718 = 0;
                     (*(Hero_004E1638 *)&D_001A4BE0).f71C = 0;
@@ -1481,14 +1524,14 @@ void func_L01_004E1638(void) {
             case 1:
                 n = (*(Hero_004E1638 *)&D_001A4BE0).f718 + 1;
                 (*(Hero_004E1638 *)&D_001A4BE0).f718 = n;
-                if (ax < 0.2f) {
+                if (abs_x < 0.2f) {
                     if (n > 8) {
                         (*(Hero_004E1638 *)&D_001A4BE0).f71C = 0;
                         (*(Hero_004E1638 *)&D_001A4BE0).f710 = 2;
                     } else {
                         (*(Hero_004E1638 *)&D_001A4BE0).f710 = 0;
                     }
-                } else if ((*(Hero_004E1638 *)&D_001A4BE0).f714 != neg) {
+                } else if ((*(Hero_004E1638 *)&D_001A4BE0).f714 != leftward) {
                     if (n > 8) {
                         (*(Hero_004E1638 *)&D_001A4BE0).f71C = 0;
                         (*(Hero_004E1638 *)&D_001A4BE0).f710 = 3;
@@ -1499,7 +1542,7 @@ void func_L01_004E1638(void) {
                 break;
             case 2:
                 (*(Hero_004E1638 *)&D_001A4BE0).f71C++;
-                if (0.8f < ax && neg != (*(Hero_004E1638 *)&D_001A4BE0).f714) {
+                if (0.8f < abs_x && leftward != (*(Hero_004E1638 *)&D_001A4BE0).f714) {
                     (*(Hero_004E1638 *)&D_001A4BE0).f71C = 0;
                     (*(Hero_004E1638 *)&D_001A4BE0).f710 = 3;
                 } else if ((*(Hero_004E1638 *)&D_001A4BE0).f71C > 100) {
@@ -1511,18 +1554,18 @@ void func_L01_004E1638(void) {
                 (*(Hero_004E1638 *)&D_001A4BE0).f71C = n;
                 if (n > 0x21 && (*(Hero_004E1638 *)&D_001A4BE0).f718 + 0x11 < n) {
                     {
-                        Stat_004E1638 *q;
-                        s32 x;
-                        q = D_001A7C10;
-                        if (q[40].count <= 0xFFFE) q[40].count++;
-                        x = D_001D4C38;
-                        x = (x * 5 + 2) / 6;
-                        if (q[40].time < x) q[40].time = x;
-                        q[40].mask = q[40].mask | (1 << D_001D545C) | 0x80000000;
+                        Stat_004E1638 *records;
+                        s32 time_now;
+                        records = D_001A7C10;
+                        if (records[40].count <= 0xFFFE) records[40].count++;
+                        time_now = D_001D4C38;
+                        time_now = (time_now * 5 + 2) / 6;
+                        if (records[40].time < time_now) records[40].time = time_now;
+                        records[40].mask = records[40].mask | (1 << D_001D545C) | 0x80000000;
                     }
                     if (D_001A7C10[40].count > 1) func_L01_0041A5B0(0xB7A, 0x1D);
                     (*(Hero_004E1638 *)&D_001A4BE0).f710 = 0;
-                } else if (ax < 0.2f || neg == (*(Hero_004E1638 *)&D_001A4BE0).f714) {
+                } else if (abs_x < 0.2f || leftward == (*(Hero_004E1638 *)&D_001A4BE0).f714) {
                     (*(Hero_004E1638 *)&D_001A4BE0).f710 = 0;
                 }
                 break;
@@ -1531,8 +1574,8 @@ void func_L01_004E1638(void) {
     }
     if (D_L01_001DFB40 < 0x78) {
         if (D_001D545C == 2 || D_001D545C == 4 || D_001D545C == 7) {
-            v = (D_001D4C38 * 5 + 2) / 6;
-            if ((u32)(v - D_001A7C10[20].time) > 180000 && (u32)(v - D_001A7E18[60].time) > 180000 &&
+            now = (D_001D4C38 * 5 + 2) / 6;
+            if ((u32)(now - D_001A7C10[20].time) > 180000 && (u32)(now - D_001A7E18[60].time) > 180000 &&
                 !(D_001A7E18[60].mask & 0x80000000)) {
                 func_L01_0041A5B0(0xB99, 0x3C);
             }
@@ -1540,32 +1583,32 @@ void func_L01_004E1638(void) {
     }
     if (D_L01_001DFB40 > 0 && (D_L01_001DFB40 & 0x7F) == 0) {
         if (D_001426E0.fDF < 7) {
-            cnt = 0;
+            gun_count = 0;
             for (i = 0; i < 0x9C; i++) {
                 if ((D_L01_002C5600_004E1638 + D_001425C0[i])->f8 == 0 && i != 9 && ((u8 *)D_00142CA0)[i] != 0) {
-                    if (func_L01_00418FB8(i)) cnt++;
+                    if (func_L01_00418FB8(i)) gun_count++;
                 }
                 if (D_001426E0.f85 == 0 && (i == 0xB || i == 0x14)) {
-                    if (((u8 *)D_00142CA0)[i]) cnt--;
+                    if (((u8 *)D_00142CA0)[i]) gun_count--;
                 }
                 if (D_001426E0.fD6 != 0 && D_001426E0.fD6 == i) {
-                    if (((u8 *)D_00142CA0)[i]) cnt--;
+                    if (((u8 *)D_00142CA0)[i]) gun_count--;
                 }
             }
             if (D_001A7C10[21].count == 0) {
-                if (cnt >= 9 && D_001A7E18[19].count == 0) {
+                if (gun_count >= 9 && D_001A7E18[19].count == 0) {
                     if (func_L01_0041A5B0(0xB3E, 0x13)) {
                         D_001426E0.fDF |= 1;
                         func_0039EF28();
                     }
-                } else if (cnt > 0x10 && !(D_001426E0.fDF & 2)) {
+                } else if (gun_count > 0x10 && !(D_001426E0.fDF & 2)) {
                     if (func_L01_0041A5B0(0xB3E, 0x13)) {
                         D_001426E0.fDF |= 2;
                         func_0039EF28();
                     }
                 }
             }
-            if (cnt >= 9 && !(D_001426E0.fDF & 4)) {
+            if (gun_count >= 9 && !(D_001426E0.fDF & 4)) {
                 if (func_L01_00513EF0()) {
                     if (func_L01_0041A5B0(0x14FC, 0x11F)) {
                         D_001426E0.fDF |= 4;
@@ -1587,7 +1630,7 @@ void func_L01_004E1638(void) {
          * arm emits code retail lacks, and an arm cse or jump can delete (empty, constant, fresh local) takes
          * the whole test with it (114) or leaves only lw/li (104). Precedent: rac2 src/pal/game/00335118-g8.c
          * (`if (missing > 0) played = vars->item + 1;`: flow deletes the arm and jump2 the emptied test). */
-        if ((*(Hero_004E1638 *)&D_001A4BE0).f25CC == 0x11 && (*(Hero_004E1638 *)&D_001A4BE0).f1BC > 250 && D_001A7E18[20].count == 0) st = (*(Hero_004E1638 *)&D_001A4BE0).f25C4;
+        if ((*(Hero_004E1638 *)&D_001A4BE0).f25CC == 0x11 && (*(Hero_004E1638 *)&D_001A4BE0).f1BC > 250 && D_001A7E18[20].count == 0) state = (*(Hero_004E1638 *)&D_001A4BE0).f25C4;
         if (D_001A7E18[21].count == 0) {
             if (func_L01_0041A4F0()) {
                 if (D_00142668[0] == 200) func_L01_0041A5B0(0xB40, 0x15);
@@ -1603,14 +1646,14 @@ void func_L01_004E1638(void) {
     }
     if ((*(Hero_004E1638 *)&D_001A4BE0).f220 > 0x32) {
         {
-            Stat_004E1638 *q;
-            s32 x;
-            q = D_001A7C10;
-            if (q[37].count <= 0xFFFE) q[37].count++;
-            x = D_001D4C38;
-            x = (x * 5 + 2) / 6;
-            if (q[37].time < x) q[37].time = x;
-            q[37].mask = q[37].mask | (1 << D_001D545C) | 0x80000000;
+            Stat_004E1638 *records;
+            s32 time_now;
+            records = D_001A7C10;
+            if (records[37].count <= 0xFFFE) records[37].count++;
+            time_now = D_001D4C38;
+            time_now = (time_now * 5 + 2) / 6;
+            if (records[37].time < time_now) records[37].time = time_now;
+            records[37].mask = records[37].mask | (1 << D_001D545C) | 0x80000000;
         }
     }
     func_L01_0041BF08();
@@ -1856,6 +1899,9 @@ typedef struct {
     u8 p25F1[0x21B];
     s32 f280C;
 } H_4E20E8;
+/* The hero's per-frame driver in normal play: input and movement, ledge and target searches,
+   state transitions, animation, camera and effects. Bodies other than 0 take the shorter path
+   through func_L01_004E13A0. */
 void func_L01_004E20E8(void) {
     extern void func_0038CE20(void *,void *,f32);
     extern f32 func_0038CF38(void *,void *);
@@ -1908,8 +1954,8 @@ void func_L01_004E20E8(void) {
     extern void func_L01_005138F8(void);
     extern s32 func_L01_00513EF0(void);
     vu0_v4 point,top,bottom;
-    s32 allow;
-    s32 eligible;
+    s32 run_search;
+    s32 in_search_area;
     (*(H_4E20E8 *)&D_001A4BE0).f23D2=0;
     (*(H_4E20E8 *)&D_001A4BE0).f23D0=0;
     if ((*(H_4E20E8 *)&D_001A4BE0).f25E4) {
@@ -1918,14 +1964,14 @@ void func_L01_004E20E8(void) {
         if ((*(H_4E20E8 *)&D_001A4BE0).f25E4==5) func_L01_004E1638();
         return;
     }
-    allow=0;
+    run_search=0;
     func_L01_0050FF00();
     func_L01_004EE4E0();
     func_L01_004E7CB8();
     func_L01_004E8318(&(*(H_4E20E8 *)&D_001A4BE0).f80,&(*(H_4E20E8 *)&D_001A4BE0).f90,&(*(H_4E20E8 *)&D_001A4BE0).f500);
     func_L01_004E8EE0();
     func_L01_004E90C8();
-    if ((*(H_4E20E8 *)&D_001A4BE0).f338==0.0f || (*(H_4E20E8 *)&D_001A4BE0).f308-(*(H_4E20E8 *)&D_001A4BE0).f338>2.0f || (*(H_4E20E8 *)&D_001A4BE0).f147D || (*(H_4E20E8 *)&D_001A4BE0).f1476 || (*(H_4E20E8 *)&D_001A4BE0).f147E || (*(H_4E20E8 *)&D_001A4BE0).f1477 || (*(H_4E20E8 *)&D_001A4BE0).f1478) allow=1;
+    if ((*(H_4E20E8 *)&D_001A4BE0).f338==0.0f || (*(H_4E20E8 *)&D_001A4BE0).f308-(*(H_4E20E8 *)&D_001A4BE0).f338>2.0f || (*(H_4E20E8 *)&D_001A4BE0).f147D || (*(H_4E20E8 *)&D_001A4BE0).f1476 || (*(H_4E20E8 *)&D_001A4BE0).f147E || (*(H_4E20E8 *)&D_001A4BE0).f1477 || (*(H_4E20E8 *)&D_001A4BE0).f1478) run_search=1;
     if (func_L01_004606E8(0x20,0x11,0,0)) {
         if ((*(H_4E20E8 *)&D_001A4BE0).f33C>0.7f && (*(H_4E20E8 *)&D_001A4BE0).f178>0.10000000894069672f) {
             func_0038CE20(&point,&(*(H_4E20E8 *)&D_001A4BE0).f110,20.0f);
@@ -1941,13 +1987,13 @@ void func_L01_004E20E8(void) {
             *(vu0_q *)&bottom=*(vu0_q *)&point;
             top.z+=1.0f;
             bottom.z-=1.5f;
-            if (!func_003D3CB0((char *)&top,(char *)&bottom,2,0,0)) allow=1;
+            if (!func_003D3CB0((char *)&top,(char *)&bottom,2,0,0)) run_search=1;
         }
     }
-    if (D_L01_001D673C) allow=0;
+    if (D_L01_001D673C) run_search=0;
     if (func_L01_004606E8(0x20,4,0,0)) {
         if ((*(H_4E20E8 *)&D_001A4BE0).f1228==11) goto update;
-        eligible=D_001D545C==5;
+        in_search_area=D_001D545C==5;
         if (D_001D545C==17) {
             *(vu0_q *)&point=0;
             point.x=424.5f;
@@ -1955,21 +2001,21 @@ void func_L01_004E20E8(void) {
             point.z=120.2699966430664f;
             if (func_0038CF38(&(*(H_4E20E8 *)&D_001A4BE0).f80,&point)<11.5f) {
                 f32 angle=func_0038D160(point.x-(*(H_4E20E8 *)&D_001A4BE0).f80.x,point.y-(*(H_4E20E8 *)&D_001A4BE0).f80.y);
-                if (func_0038DBA0((*(H_4E20E8 *)&D_001A4BE0).f90.z,angle)<30.0f) eligible=1;
+                if (func_0038DBA0((*(H_4E20E8 *)&D_001A4BE0).f90.z,angle)<30.0f) in_search_area=1;
             }
         }
-        if (eligible) {
+        if (in_search_area) {
             func_L01_004FFF58();
-            if ((*(H_4E20E8 *)&D_001A4BE0).fAC4) allow=1;
+            if ((*(H_4E20E8 *)&D_001A4BE0).fAC4) run_search=1;
         }
     }
-    if ((*(H_4E20E8 *)&D_001A4BE0).f1228==11 || allow) {
+    if ((*(H_4E20E8 *)&D_001A4BE0).f1228==11 || run_search) {
 update:
         func_L01_004FF780();
         func_L01_004FFA10();
         func_L01_004FFD00();
         func_L01_004FFF58();
-        if (((*(H_4E20E8 *)&D_001A4BE0).fA28 || (*(H_4E20E8 *)&D_001A4BE0).fA5E || (*(H_4E20E8 *)&D_001A4BE0).fAC4) && allow && (*(H_4E20E8 *)&D_001A4BE0).f25E8==0 && (*(H_4E20E8 *)&D_001A4BE0).f25F0==0 && D_00142CAB[0]) (*(H_4E20E8 *)&D_001A4BE0).f25E7=1;
+        if (((*(H_4E20E8 *)&D_001A4BE0).fA28 || (*(H_4E20E8 *)&D_001A4BE0).fA5E || (*(H_4E20E8 *)&D_001A4BE0).fAC4) && run_search && (*(H_4E20E8 *)&D_001A4BE0).f25E8==0 && (*(H_4E20E8 *)&D_001A4BE0).f25F0==0 && D_00142CAB[0]) (*(H_4E20E8 *)&D_001A4BE0).f25E7=1;
     }
     func_L01_00507AF8();
     if (D_L01_001D6694==2 || D_L01_001D6694==6) {
@@ -2021,46 +2067,51 @@ update:
 extern s32 D_001D545C;
 extern s32 func_L01_005143C0(s32);
 
+/* Returns 1 when the hero's vehicle is one this level cares about: kind 4 in level 9, kind 1 or
+   2 in level 19. */
 s32 func_L01_004E26A0(void) {
-    s32 r = 0;
+    s32 result = 0;
 
     switch (D_001D545C) {
     case 9:
-        r = func_L01_005143C0(4) != 0;
+        result = func_L01_005143C0(4) != 0;
         break;
     case 19:
         if (func_L01_005143C0(1) || func_L01_005143C0(2)) {
-            r = 1;
+            result = 1;
         }
         break;
     }
-    return r;
+    return result;
 }
 /* localdecomp:end func_L01_004E26A0 */
 
 /* localdecomp:start func_L01_004E2720 */
+/* Copies the 8 bytes at +0x38 of the hero's body moby (its lighting) to each of the up to 21
+   item mobys attached to him. */
 void func_L01_004E2720(void)
 {
-    u8 *base = (u8 *)&D_001A4BE0;
+    u8 *hero_bytes = (u8 *)&D_001A4BE0;
     s32 i;
     s32 j;
 
     for (i = 0; i < 7; i++) {
         for (j = 0; j < 3; j++) {
-            u8 *p = *(u8 **)(base + 0x1200 + i * 80);
+            u8 *item_moby = *(u8 **)(hero_bytes + 0x1200 + i * 80);
 
             if (j == 1)
-                p = *(u8 **)(base + 0x1204 + i * 80);
+                item_moby = *(u8 **)(hero_bytes + 0x1204 + i * 80);
             else if (j == 2)
-                p = *(u8 **)(base + 0x1208 + i * 80);
-            if (p != 0)
-                *(u64l *)(p + 0x38) = *(u64l *)(*(u8 **)(base + 0x25C0) + 0x38);
+                item_moby = *(u8 **)(hero_bytes + 0x1208 + i * 80);
+            if (item_moby != 0)
+                *(u64l *)(item_moby + 0x38) = *(u64l *)(*(u8 **)(hero_bytes + 0x25C0) + 0x38);
         }
     }
 }
 /* localdecomp:end func_L01_004E2720 */
 
 /* localdecomp:start func_L01_004E27A0 */
+/* Does nothing. */
 void func_L01_004E27A0(void) {
 
 }

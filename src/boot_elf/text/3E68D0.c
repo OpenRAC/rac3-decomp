@@ -32,7 +32,9 @@ extern s32 D_001DA8F4_003E68D0;
 
 extern s32 *func_003E7238();
 extern s32 func_003E6798();
-s32 func_003E68D0(s32 a) {
+/* Returns the element sweep cursor at the given index from a four-entry table, building the five
+   static cursors on first use (each covers all 0x400 buckets of one context). */
+s32 func_003E68D0(s32 index) {
     if (D_001DA894_003E68D0 == 0) {
         func_003E7238(&D_001DA880_003E68D0, 0, 0x3FF, 0, func_003E6798);
         D_001DA894_003E68D0 = 1;
@@ -53,22 +55,24 @@ s32 func_003E68D0(s32 a) {
         func_003E7238(&D_001DA8E0_003E68D0, 0, 0x3FF, 3, func_003E6798);
         D_001DA8F4_003E68D0 = 1;
     }
-    return ((s32 *)&D_001D9650_003E68D0)[a];
+    return ((s32 *)&D_001D9650_003E68D0)[index];
 }
 /* localdecomp:end func_003E68D0 */
 
 /* localdecomp:start func_003E69F0 */
-void func_003E69F0(u8 *p) {
-    func_0038CF58((s32)(p + 8), 0, 0x2000);
-    *(s32 *)(p + 4) = 0;
+/* Empties an element hash table: zeroes its 0x400 entries and its count. */
+void func_003E69F0(u8 *table) {
+    func_0038CF58((s32)(table + 8), 0, 0x2000);
+    *(s32 *)(table + 4) = 0;
 }
 /* localdecomp:end func_003E69F0 */
 
 /* localdecomp:start func_003E6A28 */
 extern s32 *func_003F2748(s32 *);
-void *func_003E6A28(void *p) {
-    func_003F2748((s32 *)p);
-    func_003E69F0(p);
-    return p;
+/* Constructs an element hash table and returns it. */
+void *func_003E6A28(void *table) {
+    func_003F2748((s32 *)table);
+    func_003E69F0(table);
+    return table;
 }
 /* localdecomp:end func_003E6A28 */

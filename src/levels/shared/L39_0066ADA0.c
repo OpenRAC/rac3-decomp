@@ -57,11 +57,14 @@ __asm__(".extern D_L39_0024BB90_0066ADA0, 16");
 extern u8 D_L39_004997E0[];
 extern Ply_0066ADA0 *func_L39_0061BF38(s32);
 
+/* Sets D_L39_0024BB90 to 2 when the hero of index D_L39_00241118 is in a class 0x107E vehicle or
+   is linked to it through its pvar byte +0x382, and changes that vehicle moby's byte +0x23 and
+   mode bit 0x800 while he is its gunner. */
 void func_L39_0066ADA0(void) {
     s32 i;
-    Ent_0066ADA0 *e;
-    Obj_0066ADA0 *o;
-    Ply_0066ADA0 *r;
+    Ent_0066ADA0 *vehicle;
+    Obj_0066ADA0 *moby;
+    Ply_0066ADA0 *hero;
     Buf_0066ADA0 buf;
     u32 a;
     u32 b;
@@ -76,15 +79,15 @@ void func_L39_0066ADA0(void) {
 
     D_L39_0024BB90 = 0;
     for (i = 0; i < D_L39_002461F8; i++) {
-        e = (Ent_0066ADA0 *)&D_L39_00337700[i];
-        if (e != 0) {
-            o = e->o2D0;
-            if (o != 0 && o->hAA == 0x107E) {
-                if (o->p68->b382 != 0) {
-                    r = func_L39_0061BF38(o->p68->b382 - 1);
-                    if (r != 0 && r->b24C9 == D_L39_00241118) {
-                        q = &r->b19E6;
-                        if (r->w2D0 == 0 || (({
+        vehicle = (Ent_0066ADA0 *)&D_L39_00337700[i];
+        if (vehicle != 0) {
+            moby = vehicle->o2D0;
+            if (moby != 0 && moby->hAA == 0x107E) {
+                if (moby->p68->b382 != 0) {
+                    hero = func_L39_0061BF38(moby->p68->b382 - 1);
+                    if (hero != 0 && hero->b24C9 == D_L39_00241118) {
+                        q = &hero->b19E6;
+                        if (hero->w2D0 == 0 || (({
                             dec = 0;
                             t = *q;
                             if (t != 0) {
@@ -107,18 +110,18 @@ void func_L39_0066ADA0(void) {
                         }
                     }
                 }
-                if (e->p2D8 != 0 && e->p2D8->b1A14 != 0 && e->p2D8->b24C9 == D_L39_00241118) {
+                if (vehicle->p2D8 != 0 && vehicle->p2D8->b1A14 != 0 && vehicle->p2D8->b24C9 == D_L39_00241118) {
                     D_L39_0024BB90 = 2;
                 }
-                if (e->p2DC != 0 && e->p2DC->b1A14 != 0 && e->p2DC->b24C9 == D_L39_00241118) {
+                if (vehicle->p2DC != 0 && vehicle->p2DC->b1A14 != 0 && vehicle->p2DC->b24C9 == D_L39_00241118) {
                     D_L39_0024BB90 = 2;
                 }
-                if (e->p2DC != 0 && e->p2DC->b1A14 != 0 && e->p2DC->b24C9 == D_L39_00241118) {
-                    e->o2D0->b23 = 0x20;
-                    e->o2D0->h34 |= 0x800;
+                if (vehicle->p2DC != 0 && vehicle->p2DC->b1A14 != 0 && vehicle->p2DC->b24C9 == D_L39_00241118) {
+                    vehicle->o2D0->b23 = 0x20;
+                    vehicle->o2D0->h34 |= 0x800;
                 } else {
-                    e->o2D0->b23 = 0x80;
-                    e->o2D0->h34 &= 0xF7FF;
+                    vehicle->o2D0->b23 = 0x80;
+                    vehicle->o2D0->h34 &= 0xF7FF;
                 }
             }
         }

@@ -38,24 +38,24 @@ struct N_00519568 { N_00519568 *next; char p4[4]; s32 id; char pad[0x48]; N_0051
 typedef struct L_00519568 { N_00519568 *head; s32 pad[3]; } L_00519568;
 extern L_00519568 D_0046F550;
 s32 func_L39_00519568(void) {
-    s32 i;
+    s32 fd;
     N_00519568 *sock;
     N_00519568 *child;
-    for (i = 0; ; i++) {
+    for (fd = 0; ; fd++) {
     for (sock = D_0046F550.head; sock != 0; sock = sock->next) {
-        if (i == sock->id) break;
+        if (fd == sock->id) break;
         for (child = sock->children_a; child != 0; child = child->next) {
-            if (i == child->id) break;
+            if (fd == child->id) break;
         }
         if (child != 0) break;
         for (child = sock->children_b; child != 0; child = child->next) {
-            if (i == child->id) break;
+            if (fd == child->id) break;
         }
         if (child != 0) break;
     }
     if (sock == 0) break;
     }
-    return i;
+    return fd;
 }
 /* localdecomp:end func_L39_00519568 */
 
@@ -69,7 +69,7 @@ LINKER_REMNANT("asm/levels", func_L39_005195E0);
  * and +0x5C). The lock is released around each RPC. Returns 0, or -1 with errno set.
  */
 typedef struct N_00519600 N_00519600;
-struct N_00519600 { N_00519600 *next; s32 p4[2]; s32 c; s32 f10; s32 pad[0x10]; N_00519600 *f54; s32 p58; N_00519600 *f5C; };
+struct N_00519600 { N_00519600 *next; s32 p4[2]; s32 handle; s32 f10; s32 pad[0x10]; N_00519600 *f54; s32 p58; N_00519600 *f5C; };
 typedef struct P_00519600 { s32 p0[5]; s32 f14[0x10]; s32 f54; } P_00519600;
 extern P_00519600 *func_L39_005190E8(s32);
 extern N_00519600 *func_L39_00519388(s32);
@@ -77,35 +77,39 @@ extern s32 func_L39_005192A8(P_00519600 *, s32);
 extern void func_L39_005190C8(void);
 extern s32 func_L39_00519058(void);
 extern s32 func_148A68(void *, s32, s32, s32);
+/* Shuts a socket down. Finds the socket for fd (errno 9, EBADF, if none). If it has an endpoint
+   handle (+0xC) it sends a shutdown RPC (func_00148A68) with how; otherwise it only sets the
+   socket's +0x10 flag. The same RPC is sent for every handle in the two child lists (+0x54 and
+   +0x5C). The lock is released around each RPC. Returns 0, or -1 with errno set. */
 s32 func_L39_00519600(s32 fd, s32 how) {
     P_00519600 *ctx;
     N_00519600 *sock;
-    N_00519600 *c;
+    N_00519600 *child;
     s32 rpc_result;
 
     ctx = func_L39_005190E8(0);
     if (ctx == 0) return -1;
     sock = func_L39_00519388(fd);
     if (sock == 0) return func_L39_005192A8(ctx, 9);
-    if (sock->c != 0) {
+    if (sock->handle != 0) {
         func_L39_005190C8();
-        rpc_result = func_148A68(ctx->f14, ctx->f54, sock->c, how);
+        rpc_result = func_148A68(ctx->f14, ctx->f54, sock->handle, how);
         if (func_L39_00519058() < 0) return func_L39_005192A8(ctx, -1);
         if (rpc_result < 0) return func_L39_005192A8(ctx, func_L39_00519468(rpc_result));
     } else {
         sock->f10 = 1;
     }
-    for (c = sock->f54; c != 0; c = c->next) {
-        if (c->c != 0) {
+    for (child = sock->f54; child != 0; child = child->next) {
+        if (child->handle != 0) {
             func_L39_005190C8();
-            func_148A68(ctx->f14, ctx->f54, c->c, how);
+            func_148A68(ctx->f14, ctx->f54, child->handle, how);
             if (func_L39_00519058() < 0) return func_L39_005192A8(ctx, -1);
         }
     }
-    for (c = sock->f5C; c != 0; c = c->next) {
-        if (c->c != 0) {
+    for (child = sock->f5C; child != 0; child = child->next) {
+        if (child->handle != 0) {
             func_L39_005190C8();
-            func_148A68(ctx->f14, ctx->f54, c->c, how);
+            func_148A68(ctx->f14, ctx->f54, child->handle, how);
             if (func_L39_00519058() < 0) return func_L39_005192A8(ctx, -1);
         }
     }
@@ -168,6 +172,10 @@ typedef struct N_00519828 {
 extern s32 D_L39_0046F540 __attribute__((section(".data")));
 N_00519828 *func_00126150(void);
 void func_00126270(s32);
+/* Frees the RPC contexts of one thread (thread is its id; 0 means the calling thread) or of
+   every thread (-1). When no context is left it deletes the lock semaphore (func_00126270) and
+   resets D_L39_0046F540 to -1; otherwise it unlocks. Returns 0, or -1 if the lock could not be
+   taken. */
 s32 func_L39_00519828(N_00519828 *thread) {
     N_005197A8 *ctx;
     if (thread == 0) {
@@ -223,14 +231,14 @@ extern N_00519910 *D_L39_0046F554 __attribute__((section(".data")));
 extern N_00519910 *func_L39_00518FE0(s32);
 extern void func_0011D534(void *, s32, s32);
 s32 func_L39_00519910(s32 domain, s32 type) {
-    P_00519600 *p;
+    P_00519600 *ctx;
     N_00519910 *sock;
     N_00519910 *old_head;
     s32 fd;
 
-    p = func_L39_005190E8(0);
-    if (p == 0) return -1;
-    if (domain != 2) return func_L39_005192A8(p, 0x60);
+    ctx = func_L39_005190E8(0);
+    if (ctx == 0) return -1;
+    if (domain != 2) return func_L39_005192A8(ctx, 0x60);
     fd = func_L39_00519568();
     switch (type) {
     case 2:
@@ -240,10 +248,10 @@ s32 func_L39_00519910(s32 domain, s32 type) {
     case 3:
         break;
     default:
-        return func_L39_005192A8(p, 0x6B);
+        return func_L39_005192A8(ctx, 0x6B);
     }
     sock = func_L39_00518FE0(0x70);
-    if (sock == 0) return func_L39_005192A8(p, 0xC);
+    if (sock == 0) return func_L39_005192A8(ctx, 0xC);
     func_0011D534(sock, 0, 0x70);
     sock->type_field = type;
     sock->fd_field = fd;
@@ -259,7 +267,7 @@ s32 func_L39_00519910(s32 domain, s32 type) {
     }
     sock->prev = 0;
     D_L39_0046F550 = sock;
-    func_L39_005192A8(p, 0);
+    func_L39_005192A8(ctx, 0);
     return fd;
 }
 /* localdecomp:end func_L39_00519910 */

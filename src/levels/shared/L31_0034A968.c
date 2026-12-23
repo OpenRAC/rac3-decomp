@@ -59,22 +59,24 @@ extern f32 D_L31_001DD190;
 extern f32 D_L31_001DD194;
 extern void func_L31_00346998(Moby *, void *);
 
-void func_L31_0034A968(Moby *m) {
-    Vars *v = m->vars;
+/* Initialises the throwing enemy's variables: scaled radius default, health, motion record and
+   default throw speeds. */
+void func_L31_0034A968(Moby *moby) {
+    Vars *vars = moby->vars;
 
-    if (v->unk10 <= 0.0f) {
-        v->unk10 = D_L31_001DD170 * m->scale / m->cls->unk24;
+    if (vars->unk10 <= 0.0f) {
+        vars->unk10 = D_L31_001DD170 * moby->scale / moby->cls->unk24;
     }
-    v->unk0 = v->unk4;
-    func_L31_00346998(m, v->unk50);
-    v->unk70 = 1;
-    if (v->unk90 <= 0.0f) {
-        v->unk90 = D_L31_001DD190;
+    vars->unk0 = vars->unk4;
+    func_L31_00346998(moby, vars->unk50);
+    vars->unk70 = 1;
+    if (vars->unk90 <= 0.0f) {
+        vars->unk90 = D_L31_001DD190;
     }
-    if (v->unk94 <= 0.0f) {
-        v->unk94 = D_L31_001DD194;
+    if (vars->unk94 <= 0.0f) {
+        vars->unk94 = D_L31_001DD194;
     }
-    v->unk98 = 0.0f;
-    v->unk80 = 0;
+    vars->unk98 = 0.0f;
+    vars->unk80 = 0;
 }
 /* localdecomp:end func_L31_0034A968 */

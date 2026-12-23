@@ -3,17 +3,18 @@
 /* localdecomp:start func_L01_00515C78 */
 typedef struct {
     u8 pad[80];
-    s32 items[4];
+    s32 callbacks[4];
     s32 count;
 } Unk00511CA0;
 
-s32 func_L01_00515C78(Unk00511CA0 **a0, s32 a1) {
-    Unk00511CA0 *p = a0[1];
-    if (p->count >= 4) {
+/* Appends a callback to the GUI manager's list of at most four. Returns 0 when the list is full. */
+s32 func_L01_00515C78(Unk00511CA0 **manager, s32 callback) {
+    Unk00511CA0 *data = manager[1];
+    if (data->count >= 4) {
         return 0;
     }
-    p->items[p->count] = a1;
-    a0[1]->count++;
+    data->callbacks[data->count] = callback;
+    manager[1]->count++;
     return 1;
 }
 /* localdecomp:end func_L01_00515C78 */

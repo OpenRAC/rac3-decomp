@@ -58,12 +58,15 @@ extern s32 func_00391128(char *, s32, f32);
 extern f32 func_003C4440(f32, f32, f32);
 
 /* from the NTSC-U decomp's func_003BC568 (OpenRAC), moved to PAL */
+/* Draws the panel at D_002D2060. Without a tally it is an animated emblem of fading, rotating
+   images; otherwise it is a dimmed screen with the elapsed time and two labelled values that
+   count across while the phase is 2. */
 void func_003C1E38(void) {
     if (D_002D2060_003C1E38.f40 == 0) {
         s32 h = D_001D4BC4_003C1E38;
         s32 w = D_001D4BC0_003C1E38;
-        s32 cx = w / 2;
-        s32 cy = h / 2;
+        s32 center_x = w / 2;
+        s32 center_y = h / 2;
         s32 b = D_001D904C * (f32)h;
         s32 a = D_001D9048 * (f32)h;
         f32 t1, t2, x;
@@ -73,16 +76,16 @@ void func_003C1E38(void) {
         if (1.0f < x) t1 = 1.0f; else t1 = x;
         x = (D_002D2060_003C1E38.f30 - 0.5f) * 2.0f;
         if (x < 0.0f) t2 = 0.0f; else t2 = x;
-        func_0038B500(cx - a / 2, cy - a / 2, a, a, 0, 0, 0x100, 0x100, D_002D2060_003C1E38.f50, ((s32)(t2 * 128.0f) << 24) | 0x808080, func_00389978(0x22));
-        func_0038B500(cx - b / 2, cy - b / 2, b, b, 0, 0, 0x100, 0x100, D_001D9050, ((s32)(t1 * 128.0f) << 24) | 0x808080, func_00389978(0x21));
+        func_0038B500(center_x - a / 2, center_y - a / 2, a, a, 0, 0, 0x100, 0x100, D_002D2060_003C1E38.f50, ((s32)(t2 * 128.0f) << 24) | 0x808080, func_00389978(0x22));
+        func_0038B500(center_x - b / 2, center_y - b / 2, b, b, 0, 0, 0x100, 0x100, D_001D9050, ((s32)(t1 * 128.0f) << 24) | 0x808080, func_00389978(0x21));
         func_00389750();
     } else {
-        char s10[0x10];
-        char s20[0x10];
-        char s30[0x10];
+        char value0_text[0x10];
+        char value1_text[0x10];
+        char time_text[0x10];
         f32 sc11;
         f32 sc;
-        s32 cy;
+        s32 center_y;
         s32 icon;
         f32 funit;
         s32 left;
@@ -90,7 +93,7 @@ void func_003C1E38(void) {
         f32 fw;
         f32 fbw;
         s32 lh;
-        s32 cx;
+        s32 center_x;
         f32 sc14;
         f32 fh;
         s32 lh2;
@@ -104,14 +107,14 @@ void func_003C1E38(void) {
         unit = D_001D9060 * fh;
         funit = unit;
         fw = D_001D4BC0_003C1E38;
-        cy = fh * 0.5f;
+        center_y = fh * 0.5f;
         bw = D_001D9074 * funit;
-        cx = fw * 0.5f;
+        center_x = fw * 0.5f;
         fbw = bw;
         icon = D_001D9064 * fbw;
         sc = D_001D9080 * funit;
-        left = cx - (s32)((0.5f - D_001D9068) * fbw);
-        right = cx + (s32)((0.5f - D_001D906C) * fbw);
+        left = center_x - (s32)((0.5f - D_001D9068) * fbw);
+        right = center_x + (s32)((0.5f - D_001D906C) * fbw);
         lh = (f32)((s32)((0.5f - D_001D9070) * funit) + 1) * 0.25f;
         sc14 = sc * 1.4f;
         sc11 = sc * 1.1f;
@@ -126,34 +129,35 @@ void func_003C1E38(void) {
         func_0038B310(h2, h2 + (s32)((0.5f - D_001D9054) * funit), w2 - (s32)((0.5f - D_001D9058) * fbw), w2 + (s32)((0.5f - D_001D905C) * fbw), ((s32)(D_002D2060_003C1E38.f30 * 128.0f) << 24) | 0x400000);
         func_0038B8B0(w2 - (bw >> 1), h2 - (unit >> 1), bw, unit >> 1, 0, 0, 0x100, 0x100, ((s32)(D_002D2060_003C1E38.f30 * 128.0f) << 24) | 0x808080, func_00389978(D_002D2060_003C1E38.f44 - 7));
         func_0038B8B0(w2 - (bw >> 1), h2, bw, unit >> 1, 0, 0, 0x100, 0x100, ((s32)(D_002D2060_003C1E38.f30 * 128.0f) << 24) | 0x808080, func_00389978(0x16));
-        func_0011B2E8(s30, D_001D9098, D_002D2060_003C1E38.f3C / 3000, D_002D2060_003C1E38.f3C / 50 % 60);
+        /* The time is in ticks at 50 per second, shown as minutes and seconds. */
+        func_0011B2E8(time_text, D_001D9098, D_002D2060_003C1E38.f3C / 3000, D_002D2060_003C1E38.f3C / 50 % 60);
         if (D_002D2060_003C1E38.f48 < 2) {
-            func_0011B2E8(s20, D_001D90A0);
+            func_0011B2E8(value1_text, D_001D90A0);
             scale = sc11;
-            func_0011B2E8(s10, D_001D90A8, D_002D2060_003C1E38.f34);
+            func_0011B2E8(value0_text, D_001D90A8, D_002D2060_003C1E38.f34);
         } else if (D_002D2060_003C1E38.f48 >= 3) {
-            func_0011B2E8(s20, D_001D90A8, D_002D2060_003C1E38.f38);
+            func_0011B2E8(value1_text, D_001D90A8, D_002D2060_003C1E38.f38);
             scale = sc11;
-            func_0011B2E8(s10, D_001D90A0);
+            func_0011B2E8(value0_text, D_001D90A0);
         } else {
             s32 q = D_002D2060_003C1E38.f4C / 3;
             s32 v = 0;
             if (D_002D2060_003C1E38.f34 > 0) v = (f32)D_002D2060_003C1E38.f38 * (f32)(D_002D2060_003C1E38.f34 - q) / (f32)D_002D2060_003C1E38.f34;
-            func_0011B2E8(s20, D_001D90A8, v);
-            func_0011B2E8(s10, D_001D90A8, q);
+            func_0011B2E8(value1_text, D_001D90A8, v);
+            func_0011B2E8(value0_text, D_001D90A8, q);
             scale = func_003C4440(sc11, sc14, (f32)(D_002D2060_003C1E38.f4C % 3) / 3.0f);
         }
         {
             s32 r2 = right - icon;
-            func_00391330(left + (func_00391128(D_002D2060_003C1E38.n2, func_0011B868(D_002D2060_003C1E38.n2), sc) >> 1), cy + lh2, ((s32)(D_002D2060_003C1E38.f30 * 128.0f) << 24) | 0xFFFFFF, D_002D2060_003C1E38.n2, func_0011B868(D_002D2060_003C1E38.n2), sc);
-            func_00391330(r2 - (func_00391128(s30, func_0011B868(s30), sc) >> 1), cy + lh2, ((s32)(D_002D2060_003C1E38.f30 * 128.0f) << 24) | 0xFFFFFF, s30, func_0011B868(s30), sc);
-            func_00391330(left + (func_00391128(D_002D2060_003C1E38.n0, func_0011B868(D_002D2060_003C1E38.n0), sc) >> 1), cy + lh + lh2, ((s32)(D_002D2060_003C1E38.f30 * 128.0f) << 24) | 0xFFFFFF, D_002D2060_003C1E38.n0, func_0011B868(D_002D2060_003C1E38.n0), sc);
-            func_0038B8B0(right - (icon >> 1), cy + lh + lh2, icon, icon, 0, 0, 0x40, 0x40, ((s32)(D_002D2060_003C1E38.f30 * 128.0f) << 24) | 0x808080, func_00389978(0x1D));
-            func_00391330(r2 - (func_00391128(s10, func_0011B868(s10), sc) >> 1), cy + lh + lh2, ((s32)(D_002D2060_003C1E38.f30 * 128.0f) << 24) | 0xFFFFFF, s10, func_0011B868(s10), sc);
-            func_0038B8B0(left, cy + lh * 2 + lh2, right - left, lineh, 0, 0, 1, 1, ((s32)(D_002D2060_003C1E38.f30 * 128.0f) << 24) | 0xFFFFFF, func_00389978(0x16));
-            func_00391330(left + (func_00391128(D_002D2060_003C1E38.n1, func_0011B868(D_002D2060_003C1E38.n1), sc) >> 1), cy + (lh * 2 + lh), ((s32)(D_002D2060_003C1E38.f30 * 128.0f) << 24) | 0xFFFFFF, D_002D2060_003C1E38.n1, func_0011B868(D_002D2060_003C1E38.n1), sc);
-            func_0038B8B0(right - (icon >> 1), cy + (lh * 2 + lh), icon, icon, 0, 0, 0x20, 0x20, ((s32)(D_002D2060_003C1E38.f30 * 128.0f) << 24) | 0x808080, func_00389978(0x1F));
-            func_00391330(right - D_001D9078 - icon - (func_00391128(s20, func_0011B868(s20), scale) >> 1), cy + (lh * 2 + lh), ((s32)(D_002D2060_003C1E38.f30 * 128.0f) << 24) | 0xFFFFFF, s20, func_0011B868(s20), scale);
+            func_00391330(left + (func_00391128(D_002D2060_003C1E38.n2, func_0011B868(D_002D2060_003C1E38.n2), sc) >> 1), center_y + lh2, ((s32)(D_002D2060_003C1E38.f30 * 128.0f) << 24) | 0xFFFFFF, D_002D2060_003C1E38.n2, func_0011B868(D_002D2060_003C1E38.n2), sc);
+            func_00391330(r2 - (func_00391128(time_text, func_0011B868(time_text), sc) >> 1), center_y + lh2, ((s32)(D_002D2060_003C1E38.f30 * 128.0f) << 24) | 0xFFFFFF, time_text, func_0011B868(time_text), sc);
+            func_00391330(left + (func_00391128(D_002D2060_003C1E38.n0, func_0011B868(D_002D2060_003C1E38.n0), sc) >> 1), center_y + lh + lh2, ((s32)(D_002D2060_003C1E38.f30 * 128.0f) << 24) | 0xFFFFFF, D_002D2060_003C1E38.n0, func_0011B868(D_002D2060_003C1E38.n0), sc);
+            func_0038B8B0(right - (icon >> 1), center_y + lh + lh2, icon, icon, 0, 0, 0x40, 0x40, ((s32)(D_002D2060_003C1E38.f30 * 128.0f) << 24) | 0x808080, func_00389978(0x1D));
+            func_00391330(r2 - (func_00391128(value0_text, func_0011B868(value0_text), sc) >> 1), center_y + lh + lh2, ((s32)(D_002D2060_003C1E38.f30 * 128.0f) << 24) | 0xFFFFFF, value0_text, func_0011B868(value0_text), sc);
+            func_0038B8B0(left, center_y + lh * 2 + lh2, right - left, lineh, 0, 0, 1, 1, ((s32)(D_002D2060_003C1E38.f30 * 128.0f) << 24) | 0xFFFFFF, func_00389978(0x16));
+            func_00391330(left + (func_00391128(D_002D2060_003C1E38.n1, func_0011B868(D_002D2060_003C1E38.n1), sc) >> 1), center_y + (lh * 2 + lh), ((s32)(D_002D2060_003C1E38.f30 * 128.0f) << 24) | 0xFFFFFF, D_002D2060_003C1E38.n1, func_0011B868(D_002D2060_003C1E38.n1), sc);
+            func_0038B8B0(right - (icon >> 1), center_y + (lh * 2 + lh), icon, icon, 0, 0, 0x20, 0x20, ((s32)(D_002D2060_003C1E38.f30 * 128.0f) << 24) | 0x808080, func_00389978(0x1F));
+            func_00391330(right - D_001D9078 - icon - (func_00391128(value1_text, func_0011B868(value1_text), scale) >> 1), center_y + (lh * 2 + lh), ((s32)(D_002D2060_003C1E38.f30 * 128.0f) << 24) | 0xFFFFFF, value1_text, func_0011B868(value1_text), scale);
         }
         func_00389750();
     }

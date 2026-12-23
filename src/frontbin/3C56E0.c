@@ -50,204 +50,208 @@ extern void func_0038CE20_a003C56E0(f32 *, void *, f32) __asm__("func_0038CE20")
 
 
 
-s32 func_003C56E0(O_3C0188 *obj, E_3C0188 *e, f32 *v, s32 mode, s32 idx) {
+/* Starts a moby's reaction to a hit of the given kind: picks an animation sequence (the one
+   given, a random one of that kind, or the record's default), blends to it, and sets the
+   knock-back velocity and facing from direction. Returns 1 if a reaction was started. Same code
+   as func_003C5A98. */
+s32 func_003C56E0(O_3C0188 *moby, E_3C0188 *reaction, f32 *direction, s32 kind, s32 sequence) {
     u8 cc[2];
-    f32 m30[4] __attribute__((aligned(16)));
-    f32 m40[4] __attribute__((aligned(16)));
-    f32 m50[4] __attribute__((aligned(16)));
-    f32 a;
-    f32 b;
+    f32 down[4] __attribute__((aligned(16)));
+    f32 offset[4] __attribute__((aligned(16)));
+    f32 reversed[4] __attribute__((aligned(16)));
+    f32 speed;
+    f32 up_speed;
     f32 c;
     f32 d;
     f32 ee;
     f32 f;
     f32 g;
-    s32 k;
-    s32 ok;
+    s32 chosen_sequence;
+    s32 started;
     f32 *t;
 
-    t = obj->f68->f1C;
-    if (idx != -1) {
-        k = idx;
+    t = moby->f68->f1C;
+    if (sequence != -1) {
+        chosen_sequence = sequence;
     }
-    c = e->f24;
-    d = e->f28;
-    a = e->f1C;
-    b = e->f20;
-    g = e->f2C;
+    c = reaction->f24;
+    d = reaction->f28;
+    speed = reaction->f1C;
+    up_speed = reaction->f20;
+    g = reaction->f2C;
     if (t != 0) {
-        e->f30 = *t;
-        e->f34 = *t;
+        reaction->f30 = *t;
+        reaction->f34 = *t;
     }
-    e->f14 = 0;
-    ok = 1;
-    switch (mode) {
+    reaction->f14 = 0;
+    started = 1;
+    switch (kind) {
     case 1:
     default:
-        ok = 0;
-        e->f7 = 0xFF;
+        started = 0;
+        reaction->f7 = 0xFF;
         break;
     case 2:
-        e->f7 = 0xFF;
-        if (idx != -1) {
-            func_003C62C8(obj, idx, &a, &b, &c, &d, &ee, &f, &g, &e->f78);
-            func_003C3A10(obj, idx, e->f78, 2);
-            obj->f44 = obj->f4C;
-        } else if (func_003C6068((void *)obj, 0, &k, &a, &b, &c, &d, &ee, &f, &g, &e->f78)) {
-            func_003C3A10(obj, k, e->f78, 2);
-            obj->f44 = obj->f4C;
-        } else if (!func_003C6068((void *)obj, 1, &k, &a, &b, &c, &d, &ee, &f, &g, &e->f78)) {
-            if (e->f11 != 0xFF) {
-                a *= 0.5f;
-                b *= 0.5f;
-                ee = e->f6C;
-                f = e->f6D;
-                func_003C3A10(obj, e->f11, e->f78, 2);
-                obj->f44 = obj->f4C;
+        reaction->f7 = 0xFF;
+        if (sequence != -1) {
+            func_003C62C8(moby, sequence, &speed, &up_speed, &c, &d, &ee, &f, &g, &reaction->f78);
+            func_003C3A10(moby, sequence, reaction->f78, 2);
+            moby->f44 = moby->f4C;
+        } else if (func_003C6068((void *)moby, 0, &chosen_sequence, &speed, &up_speed, &c, &d, &ee, &f, &g, &reaction->f78)) {
+            func_003C3A10(moby, chosen_sequence, reaction->f78, 2);
+            moby->f44 = moby->f4C;
+        } else if (!func_003C6068((void *)moby, 1, &chosen_sequence, &speed, &up_speed, &c, &d, &ee, &f, &g, &reaction->f78)) {
+            if (reaction->f11 != 0xFF) {
+                speed *= 0.5f;
+                up_speed *= 0.5f;
+                ee = reaction->f6C;
+                f = reaction->f6D;
+                func_003C3A10(moby, reaction->f11, reaction->f78, 2);
+                moby->f44 = moby->f4C;
             } else {
-                ok = 0;
+                started = 0;
             }
         }
         break;
     case 3:
-        e->f7 = 0xFF;
-        if (idx != -1) {
-            func_003C62C8(obj, idx, &a, &b, &c, &d, &ee, &f, &g, &e->f79);
-            func_003C3A10(obj, idx, e->f79, 2);
-            obj->f44 = obj->f4C;
-        } else if (func_003C6068((void *)obj, 1, &k, &a, &b, &c, &d, &ee, &f, &g, &e->f79)) {
-            func_003C3A10(obj, k, e->f79, 2);
-            obj->f44 = obj->f4C;
-        } else if (func_003C6068((void *)obj, 0, &k, &a, &b, &c, &d, &ee, &f, &g, &e->f79)) {
-            func_003C3A10(obj, k, e->f79, 2);
-            obj->f44 = obj->f4C;
-        } else if (e->f12 != 0xFF) {
-            a *= 0.75f;
-            b *= 0.75f;
-            ee = e->f6E;
-            f = e->f6F;
-            func_003C3A10(obj, e->f12, e->f79, 2);
-            obj->f44 = obj->f4C;
+        reaction->f7 = 0xFF;
+        if (sequence != -1) {
+            func_003C62C8(moby, sequence, &speed, &up_speed, &c, &d, &ee, &f, &g, &reaction->f79);
+            func_003C3A10(moby, sequence, reaction->f79, 2);
+            moby->f44 = moby->f4C;
+        } else if (func_003C6068((void *)moby, 1, &chosen_sequence, &speed, &up_speed, &c, &d, &ee, &f, &g, &reaction->f79)) {
+            func_003C3A10(moby, chosen_sequence, reaction->f79, 2);
+            moby->f44 = moby->f4C;
+        } else if (func_003C6068((void *)moby, 0, &chosen_sequence, &speed, &up_speed, &c, &d, &ee, &f, &g, &reaction->f79)) {
+            func_003C3A10(moby, chosen_sequence, reaction->f79, 2);
+            moby->f44 = moby->f4C;
+        } else if (reaction->f12 != 0xFF) {
+            speed *= 0.75f;
+            up_speed *= 0.75f;
+            ee = reaction->f6E;
+            f = reaction->f6F;
+            func_003C3A10(moby, reaction->f12, reaction->f79, 2);
+            moby->f44 = moby->f4C;
         } else {
-            ok = 0;
+            started = 0;
         }
         break;
     case 6:
-        e->f7 = 0xFF;
-        if (idx != -1) {
-            func_003C62C8(obj, idx, &a, &b, &c, &d, &ee, &f, &g, &cc[0]);
-            func_003C3A10(obj, k, 0, 2);
-            obj->f44 = obj->f4C;
-        } else if (func_003C6068((void *)obj, 5, &k, &a, &b, &c, &d, &ee, &f, &g, &cc[0])) {
-            func_003C3A10(obj, k, 0, 2);
-            obj->f44 = obj->f4C;
+        reaction->f7 = 0xFF;
+        if (sequence != -1) {
+            func_003C62C8(moby, sequence, &speed, &up_speed, &c, &d, &ee, &f, &g, &cc[0]);
+            func_003C3A10(moby, chosen_sequence, 0, 2);
+            moby->f44 = moby->f4C;
+        } else if (func_003C6068((void *)moby, 5, &chosen_sequence, &speed, &up_speed, &c, &d, &ee, &f, &g, &cc[0])) {
+            func_003C3A10(moby, chosen_sequence, 0, 2);
+            moby->f44 = moby->f4C;
         } else {
-            ok = 0;
+            started = 0;
         }
         break;
     case 4:
-        e->f7 = 0xFF;
-        e->f38 |= 1;
-        obj->f98 = 0;
-        obj->f34 &= 0xEFFF;
-        if (idx != -1) {
-            func_003C62C8(obj, idx, &a, &b, &c, &d, &ee, &f, &g, &e->f7A);
-            func_003C3A10(obj, k, e->f7A, 2);
-            obj->f44 = obj->f4C;
-        } else if (func_003C6068((void *)obj, 3, &k, &a, &b, &c, &d, &ee, &f, &g, &e->f7A)) {
-            func_003C3A10(obj, k, e->f7A, 2);
-            obj->f44 = obj->f4C;
-        } else if (e->f16 != 0xFF) {
-            ee = e->f72;
-            f = e->f73;
-            func_003C3A10(obj, e->f16, e->f7A, 2);
-            obj->f44 = obj->f4C;
+        reaction->f7 = 0xFF;
+        reaction->f38 |= 1;
+        moby->f98 = 0;
+        moby->f34 &= 0xEFFF;
+        if (sequence != -1) {
+            func_003C62C8(moby, sequence, &speed, &up_speed, &c, &d, &ee, &f, &g, &reaction->f7A);
+            func_003C3A10(moby, chosen_sequence, reaction->f7A, 2);
+            moby->f44 = moby->f4C;
+        } else if (func_003C6068((void *)moby, 3, &chosen_sequence, &speed, &up_speed, &c, &d, &ee, &f, &g, &reaction->f7A)) {
+            func_003C3A10(moby, chosen_sequence, reaction->f7A, 2);
+            moby->f44 = moby->f4C;
+        } else if (reaction->f16 != 0xFF) {
+            ee = reaction->f72;
+            f = reaction->f73;
+            func_003C3A10(moby, reaction->f16, reaction->f7A, 2);
+            moby->f44 = moby->f4C;
         } else {
-            ok = 0;
+            started = 0;
         }
         break;
     case 5:
-        e->f7 = 0xFF;
-        e->f38 |= 2;
-        obj->f98 = 0;
-        obj->f34 &= 0xEFFF;
-        if (idx != -1) {
-            func_003C62C8(obj, idx, &a, &b, &c, &d, &ee, &f, &g, &cc[1]);
-            func_003C3A10(obj, k, 0, 2);
-            obj->f44 = obj->f4C;
-        } else if (func_003C6068((void *)obj, 4, &k, &a, &b, &c, &d, &ee, &f, &g, &cc[1])) {
-            func_003C3A10(obj, k, 0, 2);
-            obj->f44 = obj->f4C;
-        } else if (e->f17 != 0xFF) {
-            a *= 1.5f;
-            b *= 1.5f;
-            ee = e->f72;
-            f = e->f73;
-            func_003C3A10(obj, e->f17, 0, 2);
-            obj->f44 = obj->f4C;
+        reaction->f7 = 0xFF;
+        reaction->f38 |= 2;
+        moby->f98 = 0;
+        moby->f34 &= 0xEFFF;
+        if (sequence != -1) {
+            func_003C62C8(moby, sequence, &speed, &up_speed, &c, &d, &ee, &f, &g, &cc[1]);
+            func_003C3A10(moby, chosen_sequence, 0, 2);
+            moby->f44 = moby->f4C;
+        } else if (func_003C6068((void *)moby, 4, &chosen_sequence, &speed, &up_speed, &c, &d, &ee, &f, &g, &cc[1])) {
+            func_003C3A10(moby, chosen_sequence, 0, 2);
+            moby->f44 = moby->f4C;
+        } else if (reaction->f17 != 0xFF) {
+            speed *= 1.5f;
+            up_speed *= 1.5f;
+            ee = reaction->f72;
+            f = reaction->f73;
+            func_003C3A10(moby, reaction->f17, 0, 2);
+            moby->f44 = moby->f4C;
         } else {
-            ok = 0;
+            started = 0;
         }
-        e->f90 = 0.125663713f;
-        e->f94 = 0.50265485f;
+        reaction->f90 = 0.125663713f;
+        reaction->f94 = 0.50265485f;
         break;
     }
-    func_003C4A40(obj, e);
-    if (ok) {
-        if (mode != 1) {
+    func_003C4A40(moby, reaction);
+    if (started) {
+        if (kind != 1) {
             if (D_001D5BEC_003C56E0 != 0) {
-                f32 s = func_003C50E8((s32)obj, (s32)v, 0);
+                f32 s = func_003C50E8((s32)moby, (s32)direction, 0);
                 if (s < 1.0f) s = 1.0f;
-                func_003C5180_003C56E0((u8 *)obj + 0x10, m30, 0);
-                func_0038CF68_a003C56E0((s32)m50, (s32)v, -1.0f);
-                func_003C4E80(m50, &e->f64);
+                func_003C5180_003C56E0((u8 *)moby + 0x10, down, 0);
+                func_0038CF68_a003C56E0((s32)reversed, (s32)direction, -1.0f);
+                func_003C4E80(reversed, &reaction->f64);
                 {
-                    f32 t = func_0038CE68(m30, v);
-                    func_0038CF68_a003C56E0((s32)m40, (s32)m30, t);
+                    f32 t = func_0038CE68(down, direction);
+                    func_0038CF68_a003C56E0((s32)offset, (s32)down, t);
                 }
                 {
                     Q_3C0188 x, y;
-                    __asm__("lqc2 %0, %1" : "=j"(x) : "m"(*(V4_3C0188 *)v));
-                    __asm__("lqc2 %0, %1" : "=j"(y) : "m"(*(V4_3C0188 *)m40));
+                    __asm__("lqc2 %0, %1" : "=j"(x) : "m"(*(V4_3C0188 *)direction));
+                    __asm__("lqc2 %0, %1" : "=j"(y) : "m"(*(V4_3C0188 *)offset));
                     __asm__("vsub.xyz %0, %1, %2" : "=j"(x) : "j"(x), "j"(y));
-                    __asm__("sqc2 %1, %0" : "=m"(*(V4_3C0188 *)v) : "j"(x));
+                    __asm__("sqc2 %1, %0" : "=m"(*(V4_3C0188 *)direction) : "j"(x));
                 }
-                if (func_0038CEA8_a003C56E0((s32)v) < 1.0f) {
-                    func_0038CF68_a003C56E0((s32)v, (s32)v, 1.0f);
+                if (func_0038CEA8_a003C56E0((s32)direction) < 1.0f) {
+                    func_0038CF68_a003C56E0((s32)direction, (s32)direction, 1.0f);
                 }
-                func_0038CE20_a003C56E0(&e->f80, v, a);
-                func_0038CF68_a003C56E0((s32)m40, (s32)m30, -b * s);
+                func_0038CE20_a003C56E0(&reaction->f80, direction, speed);
+                func_0038CF68_a003C56E0((s32)offset, (s32)down, -up_speed * s);
                 {
                     Q_3C0188 x, y;
-                    __asm__("lqc2 %0, %1" : "=j"(x) : "m"(*(V4_3C0188 *)&e->f80));
-                    __asm__("lqc2 %0, %1" : "=j"(y) : "m"(*(V4_3C0188 *)m40));
+                    __asm__("lqc2 %0, %1" : "=j"(x) : "m"(*(V4_3C0188 *)&reaction->f80));
+                    __asm__("lqc2 %0, %1" : "=j"(y) : "m"(*(V4_3C0188 *)offset));
                     __asm__("vadd.xyz %0, %1, %2" : "=j"(x) : "j"(x), "j"(y));
-                    __asm__("sqc2 %1, %0" : "=m"(*(V4_3C0188 *)&e->f80) : "j"(x));
+                    __asm__("sqc2 %1, %0" : "=m"(*(V4_3C0188 *)&reaction->f80) : "j"(x));
                 }
             } else {
-                func_003C6368(obj, v, v, 5.0f, 0.7853982f, 4.0f);
-                if (func_0038CED8(v) < 1.0f) {
-                    ((void (*)(f32 *, f32 *, f32))func_0038CFB8)(v, v, 1.0f);
+                func_003C6368(moby, direction, direction, 5.0f, 0.7853982f, 4.0f);
+                if (func_0038CED8(direction) < 1.0f) {
+                    ((void (*)(f32 *, f32 *, f32))func_0038CFB8)(direction, direction, 1.0f);
                 }
-                if (v[2] < 1.0f) {
-                    v[2] = 1.0f;
+                if (direction[2] < 1.0f) {
+                    direction[2] = 1.0f;
                 }
-                e->f80 = v[0] * a;
-                e->f84 = v[1] * a;
-                e->f88 = v[2] * b;
-                e->f64 = func_0038DAB8(func_0038D160(v[0], v[1]), 3.1415901f);
+                reaction->f80 = direction[0] * speed;
+                reaction->f84 = direction[1] * speed;
+                reaction->f88 = direction[2] * up_speed;
+                reaction->f64 = func_0038DAB8(func_0038D160(direction[0], direction[1]), 3.1415901f);
             }
-            if (e->f76 != 0 && mode < 4) {
-                e->f4C = 0.0f;
-                e->f50 = 0.0f;
-                e->f54 = -1.0f;
-                e->f60 = -1.0f;
+            if (reaction->f76 != 0 && kind < 4) {
+                reaction->f4C = 0.0f;
+                reaction->f50 = 0.0f;
+                reaction->f54 = -1.0f;
+                reaction->f60 = -1.0f;
             } else {
-                e->f54 = ee;
-                e->f60 = f;
-                e->f4C = c;
-                e->f50 = d;
-                e->f2C = g;
+                reaction->f54 = ee;
+                reaction->f60 = f;
+                reaction->f4C = c;
+                reaction->f50 = d;
+                reaction->f2C = g;
             }
         }
         return 1;

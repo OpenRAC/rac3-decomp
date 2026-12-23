@@ -71,8 +71,10 @@ extern s32 func_0011EC40(s32, s32);
 
 extern void func_0011EE50(s32);
 
-s32 func_0011FEB8(s32 arg0, s32 arg1, s32 arg2, s32 arg3) {
-    func_0011EE50(arg3);
+/* Passes its fourth argument to func_0011EE50, synchronizes, enables interrupts and returns 0;
+   the other arguments are unused. */
+s32 func_0011FEB8(s32 arg0, s32 arg1, s32 arg2, s32 value) {
+    func_0011EE50(value);
     CpuSync();
     CpuEnableInt();
     return 0;
@@ -82,13 +84,15 @@ s32 func_0011FEB8(s32 arg0, s32 arg1, s32 arg2, s32 arg3) {
 /* localdecomp:start func_0011FEE0 */
 extern s32 func_0011F250(s32, s32 *);
 extern u8 D_152C10[];
-s32 func_0011FEE0(u16 a, s32 b, s32 c) {
-    s32 buf[4];
-    buf[0] = a;
-    buf[1] = b;
-    buf[2] = c;
-    buf[3] = (s32)D_152C10 | 0x20000000;
-    return func_0011F250(1, buf);
+/* Opens a debug-link socket for a protocol number with the given handler, passing opt to it.
+   Returns the socket number, negative on failure. */
+s32 func_0011FEE0(u16 protocol, s32 opt, s32 handler) {
+    s32 params[4];
+    params[0] = protocol;
+    params[1] = opt;
+    params[2] = handler;
+    params[3] = (s32)D_152C10 | 0x20000000;
+    return func_0011F250(1, params);
 }
 /* localdecomp:end func_0011FEE0 */
 
@@ -96,20 +100,24 @@ LINKER_REMNANT("asm/boot_elf/remnants", func_0011FF28);
 
 /* localdecomp:start func_0011FF30 */
 extern s32 func_0011F250(s32, s32 *);
-s32 func_0011FF30(s32 a, s8 b) {
-    s32 buf[4];
-    buf[0] = a;
-    buf[1] = b;
-    return func_0011F250(3, buf);
+/* Asks the debug link to send what the socket has queued to the destination node. Returns the
+   call's result. */
+s32 func_0011FF30(s32 socket, s8 destination) {
+    s32 params[4];
+    params[0] = socket;
+    params[1] = destination;
+    return func_0011F250(3, params);
 }
 /* localdecomp:end func_0011FF30 */
 
 /* localdecomp:start func_0011FF60 */
 extern s32 func_0011F250(s32, s32 *);
-s32 func_0011FF60(s32 a) {
-    s32 buf[4];
-    buf[0] = a;
-    return func_0011F250(4, buf);
+/* Debug-link call number 4 on a socket, probably the poll that lets a pending send make
+   progress. Returns the call's result. */
+s32 func_0011FF60(s32 socket) {
+    s32 params[4];
+    params[0] = socket;
+    return func_0011F250(4, params);
 }
 /* localdecomp:end func_0011FF60 */
 
@@ -117,23 +125,27 @@ LINKER_REMNANT("asm/boot_elf/remnants", func_0011FF88);
 
 /* localdecomp:start func_0011FF90 */
 extern s32 func_0011F250(s32, s32 *);
-s32 func_0011FF90(s32 a, s32 b, u16 c) {
-    s32 buf[4];
-    buf[0] = a;
-    buf[1] = b;
-    buf[2] = c;
-    return func_0011F250(-5, buf);
+/* Receives up to length bytes from a debug-link socket into dest, from inside the socket's
+   handler. Returns the number of bytes received, negative on failure. */
+s32 func_0011FF90(s32 socket, s32 dest, u16 length) {
+    s32 params[4];
+    params[0] = socket;
+    params[1] = dest;
+    params[2] = length;
+    return func_0011F250(-5, params);
 }
 /* localdecomp:end func_0011FF90 */
 
 /* localdecomp:start func_0011FFC8 */
 extern s32 func_0011F250(s32, s32 *);
-s32 func_0011FFC8(s32 a, s32 b, u16 c) {
-    s32 buf[4];
-    buf[0] = a;
-    buf[1] = b;
-    buf[2] = c;
-    return func_0011F250(-6, buf);
+/* Sends up to length bytes from src on a debug-link socket, from inside the socket's handler.
+   Returns the number of bytes sent, negative on failure. */
+s32 func_0011FFC8(s32 socket, s32 src, u16 length) {
+    s32 params[4];
+    params[0] = socket;
+    params[1] = src;
+    params[2] = length;
+    return func_0011F250(-6, params);
 }
 /* localdecomp:end func_0011FFC8 */
 
@@ -143,45 +155,51 @@ LINKER_REMNANT("asm/boot_elf/remnants", func_00120008);
 
 /* localdecomp:start func_00120010 */
 extern s32 func_0011F250(s32, s32 *);
-s32 func_00120010(s32 a) {
-    s32 buf[4];
-    buf[0] = a;
-    return func_0011F250(0x10, buf);
+/* Prints a string through the debug-link kernel call. */
+s32 func_00120010(s32 string) {
+    s32 params[4];
+    params[0] = string;
+    return func_0011F250(0x10, params);
 }
 /* localdecomp:end func_00120010 */
 
 LINKER_REMNANT("asm/boot_elf/nonmatchings/core", func_00120034);
 
 /* localdecomp:start func_00120038 */
-typedef struct { s32 x0; s32 x4; s32 x8; s32 xC; u8 x10[0x10]; } S_120038;
+typedef struct { s32 size; s32 count; s32 read; s32 write; u8 data[0x10]; } S_120038;
 extern S_120038 D_152C40;
-S_120038 *func_00120038(s32 a) {
-    D_152C40.x0 = a;
-    D_152C40.x4 = 0;
-    D_152C40.xC = (s32)D_152C40.x10;
-    D_152C40.x8 = (s32)D_152C40.x10;
+/* Initializes the byte ring queue as empty with the given capacity and returns it. */
+S_120038 *func_00120038(s32 size) {
+    D_152C40.size = size;
+    D_152C40.count = 0;
+    D_152C40.write = (s32)D_152C40.data;
+    D_152C40.read = (s32)D_152C40.data;
     return &D_152C40;
 }
 /* localdecomp:end func_00120038 */
 
 /* localdecomp:start func_00120060 */
 typedef struct { s32 size; s32 count; u8 *rd; u8 *wr; u8 buf[1]; } R_120060;
-void func_00120060(R_120060 *p) {
-    p->count++;
-    p->wr++;
-    if (p->wr == p->buf + p->size) {
-        p->wr = p->buf;
+/* Commits one byte just stored in the ring queue: increments the count and advances the write
+   pointer, wrapping at the end. */
+void func_00120060(R_120060 *ring) {
+    ring->count++;
+    ring->wr++;
+    if (ring->wr == ring->buf + ring->size) {
+        ring->wr = ring->buf;
     }
 }
 /* localdecomp:end func_00120060 */
 
 /* localdecomp:start func_001200A0 */
 typedef struct { s32 size; s32 count; u8 *rd; u8 *wr; u8 buf[1]; } R_1200A0;
-void func_001200A0(R_1200A0 *p) {
-    p->count--;
-    p->rd++;
-    if (p->rd == p->buf + p->size) {
-        p->rd = p->buf;
+/* Removes one byte from the ring queue: decrements the count and advances the read pointer,
+   wrapping at the end. */
+void func_001200A0(R_1200A0 *ring) {
+    ring->count--;
+    ring->rd++;
+    if (ring->rd == ring->buf + ring->size) {
+        ring->rd = ring->buf;
     }
 }
 /* localdecomp:end func_001200A0 */

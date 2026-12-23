@@ -295,17 +295,20 @@ extern s32 D_L01_001D8A30;
 __asm__(".extern D_L01_001D8A30, 4");
 extern s32 D_L01_001D8A34;
 __asm__(".extern D_L01_001D8A34, 4");
+/* Builds the pause menu's planet map page: first finds the widest planet title to size the list
+   text, then creates the list, the map image with its marker, the detail texts and the image
+   loaders, and selects the first visitable planet or the one asked for beforehand. */
 void func_L01_0048A0A0(void) {
     s32 i;
-    s32 id;
-    s32 text;
-    f32 a;
+    s32 element;
+    s32 title;
+    f32 scale;
     for(i=0;i<60;i++) {
-        if(D_L01_00233DD8[i].id>0) text=D_L01_002E9DC0[D_L01_00233DD8[i].id%60].text;
-        else text=D_L01_002E9DC0[1].text;
-        if(text) {
-            a=func_00390BF8(func_00381FF0(text),-1,(s32)(D_L01_001D8B50*512.0f),0.0f);
-            if(a<D_L01_001D8A64) D_L01_001D8A64=a;
+        if(D_L01_00233DD8[i].id>0) title=D_L01_002E9DC0[D_L01_00233DD8[i].id%60].text;
+        else title=D_L01_002E9DC0[1].text;
+        if(title) {
+            scale=func_00390BF8(func_00381FF0(title),-1,(s32)(D_L01_001D8B50*512.0f),0.0f);
+            if(scale<D_L01_001D8A64) D_L01_001D8A64=scale;
         }
     }
     func_L01_00437548();
@@ -352,9 +355,9 @@ void func_L01_0048A0A0(void) {
     for(i=0;i<8;i++) func_003E9138(0x13001C+i,D_L01_001D8B44,D_L01_001D8B48,D_L01_001D8B4C,D_L01_001D8B50,D_L01_001D8B54,0);
     func_L01_00518D40_0048A0A0(0x130012);
     for(i=0;i<7;i++) {
-        id=0x130013+i;
-        func_003E90B8(id,(s32)D_L01_001D8BA0,D_L01_001D8B58,D_L01_001D8B5C,D_L01_001D8B60,D_L01_001D8A64,D_L01_001D8A64,0.005f,0.005f);
-        func_L01_00516B90(id,3,3);
+        element=0x130013+i;
+        func_003E90B8(element,(s32)D_L01_001D8BA0,D_L01_001D8B58,D_L01_001D8B5C,D_L01_001D8B60,D_L01_001D8A64,D_L01_001D8A64,0.005f,0.005f);
+        func_L01_00516B90(element,3,3);
     }
     func_L01_00518110(0x130010,0x130011,0x13001B,0x130012);
     func_L01_00518D40_0048A0A0(0x130025);

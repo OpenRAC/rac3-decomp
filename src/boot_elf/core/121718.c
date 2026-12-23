@@ -124,8 +124,10 @@ extern void func_00120668(s32);
 extern s32 func_00120908_00121718(void *, void *, s32, s32, void *);
 extern s32 func_00121620(void);
 
-s32 func_00121718(s32 a0, s32 a1, s32 a2, ...) {
-    return func_00120908_00121718(func_00121620, &a0, a1, a2, (char *)__builtin_next_arg(a2) - 0x28);
+/* Formats the trailing arguments according to the format in a2 into the buffer at a0, of size
+   a1, and returns the formatter's count. Probably a small snprintf. */
+s32 func_00121718(s32 buffer, s32 size, s32 format, ...) {
+    return func_00120908_00121718(func_00121620, &buffer, size, format, (char *)__builtin_next_arg(format) - 0x28);
 }
 /* localdecomp:end func_00121718 */
 
@@ -134,15 +136,17 @@ extern s32 func_00121678();
 extern s32 func_00120908();
 extern s32 func_00124920();
 extern s32 func_00124970();
-void func_00121760(char *fmt, ...) {
-    s32 cnt;
-    s32 s;
-    char *ap;
-    cnt = 0;
-    s = func_00124920();
-    ap = (char *)__builtin_next_arg(fmt) - 0x38;
-    func_00120908(func_00121678, &cnt, 0xFFFFFFFF, fmt, ap);
-    if (s != 0) {
+/* printf that writes through the DECI2 putchar callback, with interrupts disabled while it
+   formats; they are re-enabled only if they were on before. */
+void func_00121760(char *format, ...) {
+    s32 cursor;
+    s32 interrupts_were_on;
+    char *args;
+    cursor = 0;
+    interrupts_were_on = func_00124920();
+    args = (char *)__builtin_next_arg(format) - 0x38;
+    func_00120908(func_00121678, &cursor, 0xFFFFFFFF, format, args);
+    if (interrupts_were_on != 0) {
         func_00124970();
     }
 }
@@ -153,15 +157,17 @@ extern s32 func_001216A0();
 extern s32 func_00120908();
 extern s32 func_00124920();
 extern s32 func_00124970();
-void func_001217E0(const char *fmt, ...) {
-    s32 cnt;
-    s32 s;
-    char *ap;
-    cnt = 0;
-    s = func_00124920();
-    ap = (char *)__builtin_next_arg(fmt) - 0x38;
-    func_00120908(func_001216A0, &cnt, 0xFFFFFFFF, fmt, ap);
-    if (s != 0) {
+/* printf that writes through the serial putchar callback, with interrupts disabled while it
+   formats; they are re-enabled only if they were on before. */
+void func_001217E0(const char *format, ...) {
+    s32 cursor;
+    s32 interrupts_were_on;
+    char *args;
+    cursor = 0;
+    interrupts_were_on = func_00124920();
+    args = (char *)__builtin_next_arg(format) - 0x38;
+    func_00120908(func_001216A0, &cursor, 0xFFFFFFFF, format, args);
+    if (interrupts_were_on != 0) {
         func_00124970();
     }
 }

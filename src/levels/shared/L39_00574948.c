@@ -4,8 +4,8 @@
 typedef int u128_00574948 __attribute__((mode(TI)));
 
 typedef struct Sub_00574948 {
-    s32 w0;
-    s32 w4;
+    s32 sound_index;
+    s32 slot;
 } Sub_00574948;
 
 typedef struct Slot_00574948 {
@@ -22,26 +22,28 @@ extern u8 D_001FE020[];
 extern s32 func_L39_005F35D8(s32, s32, void *, s32);
 extern void func_L39_005F3088(s32);
 
-void func_L39_00574948(u8 *self) {
-    Sub_00574948 *sub = *(Sub_00574948 **)(self + 8);
-    Slot_00574948 *slot;
-    s32 busy;
+/* Keeps a looping sound at the listener while the first camera's flag at +0x450 is set, and
+   stops it when the flag clears. */
+void func_L39_00574948(u8 *emitter) {
+    Sub_00574948 *pvars = *(Sub_00574948 **)(emitter + 8);
+    Slot_00574948 *sound_slot;
+    s32 playing;
 
-    if (sub->w4 != -1) {
-        *(u128_00574948 *)(D_001FE100 + (sub->w4 << 7)) = *(u128_00574948 *)D_L39_0024DE00;
+    if (pvars->slot != -1) {
+        *(u128_00574948 *)(D_001FE100 + (pvars->slot << 7)) = *(u128_00574948 *)D_L39_0024DE00;
     }
-    slot = (Slot_00574948 *)(D_001FE020 + (sub->w4 << 7));
-    busy = 0;
-    if (slot->p100 == self) {
-        busy = slot->bD0 != 0;
+    sound_slot = (Slot_00574948 *)(D_001FE020 + (pvars->slot << 7));
+    playing = 0;
+    if (sound_slot->p100 == emitter) {
+        playing = sound_slot->bD0 != 0;
     }
     if (D_L39_0024E2D0[0] != 0) {
-        if (busy == 0) {
-            sub->w4 = func_L39_005F35D8(sub->w0, 0x15, self, 0x400);
+        if (playing == 0) {
+            pvars->slot = func_L39_005F35D8(pvars->sound_index, 0x15, emitter, 0x400);
         }
-    } else if (busy != 0) {
-        func_L39_005F3088(sub->w4);
-        sub->w4 = -1;
+    } else if (playing != 0) {
+        func_L39_005F3088(pvars->slot);
+        pvars->slot = -1;
     }
 }
 /* localdecomp:end func_L39_00574948 */

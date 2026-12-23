@@ -29,28 +29,31 @@ extern f32 func_0038CF00(void *, void *);
 __asm__(".extern D_001D9310, 8");
 extern void func_003D0CB8(void *);
 extern void func_003D0DD0(void *);
+/* Updates the lights each frame: turns a directional light with the camera, then for each of the
+   8 point lights that moved or changed radius by more than 1, gathers again the world pieces it
+   reaches. */
 void func_003D0B20(void) {
-    L_3CB5B0 *l;
-    f32 r;
+    L_3CB5B0 *lights;
+    f32 angle;
     s32 i;
     *(u128_3CB5B0 *)(D_002FF200 + 0x340) = *(u128_3CB5B0 *)D_001D9310;
-    r = ((f32 (*)(f32, f32))func_0038DAB8)(D_00222418[0], -0.8f);
-    l = (L_3CB5B0 *)D_002FF200;
-    l->f350 = func_0038D098(r) * 0.866f;
-    l->f354 = func_0038D0B0(r) * 0.866f;
-    l->f358 = -0.5f;
-    l->x35C = 0;
+    angle = ((f32 (*)(f32, f32))func_0038DAB8)(D_00222418[0], -0.8f);
+    lights = (L_3CB5B0 *)D_002FF200;
+    lights->f350 = func_0038D098(angle) * 0.866f;
+    lights->f354 = func_0038D0B0(angle) * 0.866f;
+    lights->f358 = -0.5f;
+    lights->x35C = 0;
     for (i = 0; i < 8; i++) {
-        B_3CB5B0 *b = &D_002FF600[i];
-        E_3CB5B0 *e = &D_002FF700[i];
-        if (e->state != 0) {
-            if (1.0f < func_0038CF00(&b->q10, &e->q20) ||
-                1.0f < fabsf(*(f32 *)((u8 *)b + 0x1C) - *(f32 *)((u8 *)e + 0x2C))) {
-                e->q20 = b->q10;
-                if (e->state == 1) {
+        B_3CB5B0 *light = &D_002FF600[i];
+        E_3CB5B0 *cache = &D_002FF700[i];
+        if (cache->state != 0) {
+            if (1.0f < func_0038CF00(&light->q10, &cache->q20) ||
+                1.0f < fabsf(*(f32 *)((u8 *)light + 0x1C) - *(f32 *)((u8 *)cache + 0x2C))) {
+                cache->q20 = light->q10;
+                if (cache->state == 1) {
                     func_003D0CB8((void *)i);
-                    e->state = 2;
-                } else if (e->state == 2) {
+                    cache->state = 2;
+                } else if (cache->state == 2) {
                     func_003D0DD0((void *)i);
                 }
             }
@@ -65,28 +68,30 @@ typedef struct { s16 h0, h2, h4, h6, h8, hA; u32 w; u8 pad[0x20]; } S_3CB748;
 extern u32 func_003DE880(u32, u32, s32, void *);
 extern u32 func_003E10C0(u32, u32, s32, void *);
 extern u32 func_003D0880(u32, u32, s32, void *);
-void func_003D0CB8(void *arg) {
-    s32 idx = (s32)arg;
-    S_3CB748 *s = (S_3CB748 *)&D_002FF700[idx];
-    u8 *b = (u8 *)&D_002FF600[idx];
-    u8 *q = b + 0x10;
-    u32 cur = s->w;
+/* Lists the world pieces that point light light_index reaches, for three kinds of piece, into
+   the light's 0x400-byte buffer, recording each list's start and length in halfwords. */
+void func_003D0CB8(void *light_arg) {
+    s32 light_index = (s32)light_arg;
+    S_3CB748 *lists = (S_3CB748 *)&D_002FF700[light_index];
+    u8 *light = (u8 *)&D_002FF600[light_index];
+    u8 *sphere = light + 0x10;
+    u32 cur = lists->w;
     u32 end = cur + 0x400;
-    s32 x;
-    V_3CB748 v = *(V_3CB748 *)(b + 0x10);
+    s32 offset;
+    V_3CB748 v = *(V_3CB748 *)(light + 0x10);
     if (cur < end) {
-        s->h0 = 0;
-        cur = func_003DE880(cur, end, idx, q);
-        x = (s32)(cur - s->w) >> 1;
-        s->h2 = x;
+        lists->h0 = 0;
+        cur = func_003DE880(cur, end, light_index, sphere);
+        offset = (s32)(cur - lists->w) >> 1;
+        lists->h2 = offset;
         if (cur < end) {
-            s->h4 = x;
-            cur = func_003E10C0(cur, end, idx, q);
-            x = (s32)(cur - s->w) >> 1;
-            s->h6 = x - (u16)s->h4;
+            lists->h4 = offset;
+            cur = func_003E10C0(cur, end, light_index, sphere);
+            offset = (s32)(cur - lists->w) >> 1;
+            lists->h6 = offset - (u16)lists->h4;
             if (cur < end) {
-                s->h8 = x;
-                s->hA = ((s32)(func_003D0880(cur, end, idx, q) - s->w) >> 1) - (u16)s->h8;
+                lists->h8 = offset;
+                lists->hA = ((s32)(func_003D0880(cur, end, light_index, sphere) - lists->w) >> 1) - (u16)lists->h8;
             }
         }
     }
@@ -96,8 +101,9 @@ void func_003D0CB8(void *arg) {
 /* localdecomp:start func_003D0DD0 */
 extern void func_003D0E00();
 extern void func_003D0CB8(void *);
-void func_003D0DD0(void *p) {
-    func_003D0E00(p);
-    func_003D0CB8(p);
+/* Releases a point light's old piece lists and gathers them again. */
+void func_003D0DD0(void *light_index) {
+    func_003D0E00(light_index);
+    func_003D0CB8(light_index);
 }
 /* localdecomp:end func_003D0DD0 */

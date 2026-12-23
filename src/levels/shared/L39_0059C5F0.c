@@ -5,33 +5,38 @@ extern u8 D_L39_00498B10[];
 extern s32 D_L39_0024BCE4;
 __asm__(".extern D_L39_0024BCE4, 16");
 extern void func_00393450(void *);
-s32 func_L39_0059C5F0(s32 a0) {
-    s32 n = 0;
-    u8 *e = D_L39_00498B10;
-    s32 v;
+/* Updates the 13 HUD widgets: counts down each one's hold time, fades it in or out, and applies
+   pending settings once it is fully hidden. A nonzero draw also runs the callback at +0x14.
+   Returns how many are still held on screen. */
+s32 func_L39_0059C5F0(s32 draw) {
+    s32 shown = 0;
+    u8 *widget = D_L39_00498B10;
+    s32 hold;
     do {
-        if ((*(s32 *)(e + 4) & 0x10) || D_L39_0024BCE4 != 0) {
-            if (*(s32 *)(e + 0x7C) < 8) {
-                *(s32 *)(e + 0x7C) = 8;
+        /* +0x7C is the frames left to hold, +0x6C the fade counter (-6 to 30), +0x68 marks
+           pending settings. */
+        if ((*(s32 *)(widget + 4) & 0x10) || D_L39_0024BCE4 != 0) {
+            if (*(s32 *)(widget + 0x7C) < 8) {
+                *(s32 *)(widget + 0x7C) = 8;
             }
         }
-        v = *(s32 *)(e + 0x7C);
-        if (v > 0 && (*(s32 *)(e + 0x7C) = v - 1, v - 1 > 0)) {
-            n++;
-            if (*(s32 *)(e + 0x6C) < 30) {
-                *(s32 *)(e + 0x6C) = *(s32 *)(e + 0x6C) + 1;
+        hold = *(s32 *)(widget + 0x7C);
+        if (hold > 0 && (*(s32 *)(widget + 0x7C) = hold - 1, hold - 1 > 0)) {
+            shown++;
+            if (*(s32 *)(widget + 0x6C) < 30) {
+                *(s32 *)(widget + 0x6C) = *(s32 *)(widget + 0x6C) + 1;
             }
-        } else if (*(s32 *)(e + 0x6C) >= -5) {
-            *(s32 *)(e + 0x6C) = *(s32 *)(e + 0x6C) - 1;
+        } else if (*(s32 *)(widget + 0x6C) >= -5) {
+            *(s32 *)(widget + 0x6C) = *(s32 *)(widget + 0x6C) - 1;
         }
-        if (*(s32 *)(e + 0x68) != 0 && *(s32 *)(e + 0x6C) == -6) {
-            func_00393450(e);
+        if (*(s32 *)(widget + 0x68) != 0 && *(s32 *)(widget + 0x6C) == -6) {
+            func_00393450(widget);
         }
-        if (a0 != 0 && *(void **)(e + 0x14) != 0) {
-            ((void (*)(void *))*(void **)(e + 0x14))(e);
+        if (draw != 0 && *(void **)(widget + 0x14) != 0) {
+            ((void (*)(void *))*(void **)(widget + 0x14))(widget);
         }
-        e += 0x90;
-    } while ((s32)e < (s32)D_L39_00498B10 + 0x750);
-    return n;
+        widget += 0x90;
+    } while ((s32)widget < (s32)D_L39_00498B10 + 0x750);
+    return shown;
 }
 /* localdecomp:end func_L39_0059C5F0 */

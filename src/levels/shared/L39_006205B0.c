@@ -5,11 +5,13 @@
 extern f32 D_L39_0024118C;
 extern void func_0038CE20(void *, void *, f32);
 
-void func_L39_006205B0(void *out, void *b, void *a, s32 *start, s32 *now) {
-    f32 t;
+/* Writes the velocity that takes point `b` to point `a` in the time between `*start` and `*now`,
+   in units per second. */
+void func_L39_006205B0(void *velocity, void *b, void *a, s32 *start, s32 *now) {
+    f32 per_second;
 
-    t = 1.0f / ((f32)(*now - *start) / (D_L39_0024118C * 1000.0f));
-    vec_sub_ab(out, a, b);
-    func_0038CE20(out, out, t);
+    per_second = 1.0f / ((f32)(*now - *start) / (D_L39_0024118C * 1000.0f));
+    vec_sub_ab(velocity, a, b);
+    func_0038CE20(velocity, velocity, per_second);
 }
 /* localdecomp:end func_L39_006205B0 */

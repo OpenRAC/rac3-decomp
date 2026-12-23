@@ -32,24 +32,27 @@ __asm__(".extern D_001DA218_003BC408, 16");
 __asm__(".extern D_001DA240_003BC408, 16");
 __asm__(".extern D_001DA1F0_003BC408, 16");
 extern void func_003BB7C8(s32, s32 *);
+/* Loads count sound banks from the level data (those listed in selection, or the first count)
+   and records which handle slot each one got. Before loading, it writes 0xC000 to two words of
+   each bank's entry. */
 void func_003BC408(s32 count, s32 *selection) {
-    s32 local[10];
+    s32 identity[10];
     s32 invalid = -1;
     B_3B6F28 *base = D_00227598_003BC408[0];
     u8 *data = (u8 *)base + base->f8;
-    s32 *sounds = D_001DA240_003BC408;
-    s32 *map = D_001DA218_003BC408;
-    s32 *indices = map;
+    s32 *handles = D_001DA240_003BC408;
+    s32 *bank_map = D_001DA218_003BC408;
+    s32 *indices = bank_map;
     s32 *result;
     s32 i;
     s32 *p;
     for (i = 9; i >= 0; i--) {
         *indices++ = invalid;
-        *sounds++ = invalid;
+        *handles++ = invalid;
     }
     if (selection == 0) {
-        for (i = 0; i < count; i++) local[i] = i;
-        selection = local;
+        for (i = 0; i < count; i++) identity[i] = i;
+        selection = identity;
     }
     D_001A30B0.fA4 = 0xFFFFFFFFU;
     if (count > 0) {
@@ -73,7 +76,7 @@ void func_003BC408(s32 count, s32 *selection) {
         s32 index = *selection;
         s32 *output = result++;
         selection++;
-        map[index] = i;
+        bank_map[index] = i;
         func_003BB7C8((s32)(data + *(s32 *)((u8 *)table + (index << 2))), output);
         i++;
     } while(i < count);
@@ -87,28 +90,31 @@ typedef struct { u8 p0[0xC]; s32 fC; } P_3B70A8;
 extern P_3B70A8 *D_00227598[];
 extern s32 D_0037FFE8[];
 extern void func_11F0A0();
-void func_003BC588(s32 a, s32 *out, s32 c) {
+/* Decompresses chunk index of a level data section to dest and writes the size to size_out. An
+   index that is out of range or empty is replaced by 0. */
+void func_003BC588(s32 index, s32 *size_out, s32 dest) {
     u8 *base;
-    s32 n;
-    s32 *tbl;
+    s32 count;
+    s32 *offsets;
     s32 idx;
     base = (u8 *)D_00227598[0] + D_00227598[0]->fC;
-    n = *(s32 *)base;
-    tbl = (s32 *)(base + 0x10);
-    if (a < 0x1E && (idx = D_0037FFE8[a]) != -1 && idx < n && tbl[idx] != 0) {
+    count = *(s32 *)base;
+    offsets = (s32 *)(base + 0x10);
+    if (index < 0x1E && (idx = D_0037FFE8[index]) != -1 && idx < count && offsets[idx] != 0) {
     } else {
-        a = 0;
+        index = 0;
     }
     func_11F0A0(0);
-    *out = ((s32 (*)(u8 *, u32))func_003A0760)(base + tbl[D_0037FFE8[a]], c);
+    *size_out = ((s32 (*)(u8 *, u32))func_003A0760)(base + offsets[D_0037FFE8[index]], dest);
     func_11F0A0(0);
 }
 /* localdecomp:end func_003BC588 */
 
 /* localdecomp:start func_003BC670 */
 extern unsigned long func_0039ACA8(s32);
-void func_003BC670(s32 a, unsigned long *out) {
-    *out = func_0039ACA8(a);
+/* Queues the texture for upload and stores the returned register value in tex0_out. */
+void func_003BC670(s32 texture, unsigned long *tex0_out) {
+    *tex0_out = func_0039ACA8(texture);
 }
 /* localdecomp:end func_003BC670 */
 
@@ -135,7 +141,10 @@ extern S_227600_3B71B8 D_00227580;
 extern s32 D_001DA058;
 __asm__(".extern D_001DA058, 16");
 extern void func_0038CB78();
-void func_003BC698(s32 a) {
+/* Clears the block at D_00225700, sets its two addresses for the current heap offset, and fills
+   its pointer table from entry index of a level data table (up to 0x44 entries, stopping at an
+   empty one). */
+void func_003BC698(s32 index) {
     H_3B71B8 *h;
     u8 *e;
     E_3B71B8 *p;
@@ -149,7 +158,7 @@ void func_003BC698(s32 a) {
     D_00225700_003BC698.f68 = s->fC + v;
     D_00225700_003BC698.f6C = s->f10 + v;
     h = s->f18;
-    e = (u8 *)h + h->f8 + h->tbl[a];
+    e = (u8 *)h + h->f8 + h->tbl[index];
     b = (s32)e + 0x800;
     p = (E_3B71B8 *)e;
     for (i = 0; i < 0x44 && p->sz != 0; i++, p++) {
@@ -164,14 +173,16 @@ typedef struct { u8 p0[0x44]; s16 n; u8 p1[0x15A]; void *slot[1]; } S_B7288;
 typedef struct { u8 p0[0xC]; u8 c; u8 p1[0x3B]; s32 q[1]; } I_B7288;
 typedef struct { u8 p0[0x24]; I_B7288 *in; } O_B7288;
 extern S_B7288 D_00225700;
+/* Removes every moby held in the list at D_00225700 and empties the list, also taking each out
+   of its class's instance list (probably). */
 void func_003BC768(void) {
     s32 i;
     for (i = 0; i < D_00225700.n; i++) {
-        O_B7288 *o = D_00225700.slot[i];
-        if (o != 0) {
-            o->in->c--;
-            *(s32 *)((u8 *)o->in + (o->in->c << 2) + 0x48) = 0;
-            func_003C2880((s32)o);
+        O_B7288 *moby = D_00225700.slot[i];
+        if (moby != 0) {
+            moby->in->c--;
+            *(s32 *)((u8 *)moby->in + (moby->in->c << 2) + 0x48) = 0;
+            func_003C2880((s32)moby);
             D_00225700.slot[i] = 0;
         }
     }
@@ -186,14 +197,16 @@ extern void func_003BC858(void);
 extern void func_003926E8(void);
 extern s32 D_001D9D1C;
 extern void (*D_001D8CC0)(void);
+/* Draws one frame of a transition screen: runs the render callback, if any, then the save
+   spinner and fade overlay. */
 void func_003BC800(void) {
-    void (*fn)(void);
+    void (*render)(void);
     func_003861F0();
     func_003C2DC0();
     func_00387F68();
-    fn = D_001D8CC0;
+    render = D_001D8CC0;
     D_001D9D1C = -1;
-    if (fn != 0) fn();
+    if (render != 0) render();
     func_003BC858();
     func_003926E8();
 }

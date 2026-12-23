@@ -514,13 +514,15 @@ typedef struct {
 } St_12F3F8;
 extern St_12F3F8 D_15BB90_0012F3F8[2][4];
 extern void func_0011A0B0(void *, void *, s32);
+/* Reads the latest button data of an open pad into dst and returns the number of bytes copied,
+   or 0 if the port and slot is not open. */
 s32 func_0012F3F8(s32 port, s32 slot, void *dst) {
-    Pd_12F2A0 out;
+    Pd_12F2A0 data;
     if (D_15BB90_0012F3F8[port][slot].open == 0) {
         return 0;
     }
-    func_0012F2A0(port, slot, &out);
-    func_0011A0B0(dst, &out, ((s32 *)&out)[0x18]);
-    return ((s32 *)&out)[0x18];
+    func_0012F2A0(port, slot, &data);
+    func_0011A0B0(dst, &data, ((s32 *)&data)[0x18]);
+    return ((s32 *)&data)[0x18];
 }
 /* localdecomp:end func_0012F3F8 */

@@ -54,52 +54,55 @@ extern s32 func_L01_0041A4F0(void);
 extern void func_L01_004450F0(void *, s32, s32);
 extern void func_L01_00456230(void *, s32);
 
-void func_L04_003D3018(u8 *self, P_003D3018 *p) {
-    s32 v;
+/* Sets up a mountable object (probably a turret): default health 50 and a byte at +0x44 of 9,
+   both scaled in challenge mode, then picks its starting state. If pvar +0x70 is positive, hands
+   over to class 0x19E1's handler instead. */
+void func_L04_003D3018(u8 *moby, P_003D3018 *pvars) {
+    s32 scaled_value;
 
-    self[0xBC] = 0;
-    p->fB8 = *(f32 *)(self + 0x18);
-    p->wC8 = -1;
-    p->f8C = 1.0f;
-    p->wA0 = 0;
-    p->w94 = 0;
-    p->w98 = 0;
-    p->wA4 = 0;
-    p->wA8 = 0;
-    p->w88 = 0;
-    p->wD4 = 0;
-    D_001A30F4 = self;
-    p->f9C = func_00382538();
-    if (p->h34 == 0) {
-        p->h34 = 50;
+    moby[0xBC] = 0;
+    pvars->fB8 = *(f32 *)(moby + 0x18);
+    pvars->wC8 = -1;
+    pvars->f8C = 1.0f;
+    pvars->wA0 = 0;
+    pvars->w94 = 0;
+    pvars->w98 = 0;
+    pvars->wA4 = 0;
+    pvars->wA8 = 0;
+    pvars->w88 = 0;
+    pvars->wD4 = 0;
+    D_001A30F4 = moby;
+    pvars->f9C = func_00382538();
+    if (pvars->h34 == 0) {
+        pvars->h34 = 50;
         if (func_L01_0041A4F0() != 0) {
-            p->h34 = p->h34 * ((D_001D545C_003D3018 == 7 && D_0014275B[0] != 0) ? D_L04_001DA8B8 : D_L04_002F1F70[D_001D545C_003D3018]);
+            pvars->h34 = pvars->h34 * ((D_001D545C_003D3018 == 7 && D_0014275B[0] != 0) ? D_L04_001DA8B8 : D_L04_002F1F70[D_001D545C_003D3018]);
         }
     }
-    p->f30 = p->h34;
-    if (p->b44 == 0) {
-        p->b44 = 9;
+    pvars->f30 = pvars->h34;
+    if (pvars->b44 == 0) {
+        pvars->b44 = 9;
         if (func_L01_0041A4F0() != 0) {
-            v = p->b44 * ((D_001D545C_003D3018 == 7 && D_0014275B[0] != 0) ? D_L04_001DA8B0 : D_L04_002F1D90[D_001D545C_003D3018]);
-            if (v > 255) {
-                v = 255;
+            scaled_value = pvars->b44 * ((D_001D545C_003D3018 == 7 && D_0014275B[0] != 0) ? D_L04_001DA8B0 : D_L04_002F1D90[D_001D545C_003D3018]);
+            if (scaled_value > 255) {
+                scaled_value = 255;
             }
-            p->b44 = v;
+            pvars->b44 = scaled_value;
         }
     }
-    p->w84 = 0;
-    p->w90 = 0;
-    func_L01_004450F0(self, 1, -1);
-    func_L01_00456230(self, 0);
-    if (p->w70 > 0) {
-        Fn_003CF2A0 *fn = func_L01_0043B548(6625, 108);
-        p->w70 = -1;
-        p->b7E = 4;
-        (*fn)(self);
-    } else if (p->b80 != 0) {
-        func_L01_004450F0(self, 5, -1);
-    } else if (p->wD0 != -1) {
-        func_L01_004450F0(self, 3, -1);
+    pvars->w84 = 0;
+    pvars->w90 = 0;
+    func_L01_004450F0(moby, 1, -1);
+    func_L01_00456230(moby, 0);
+    if (pvars->w70 > 0) {
+        Fn_003CF2A0 *handlers = func_L01_0043B548(6625, 108);
+        pvars->w70 = -1;
+        pvars->b7E = 4;
+        (*handlers)(moby);
+    } else if (pvars->b80 != 0) {
+        func_L01_004450F0(moby, 5, -1);
+    } else if (pvars->wD0 != -1) {
+        func_L01_004450F0(moby, 3, -1);
     }
 }
 /* localdecomp:end func_L04_003D3018 */

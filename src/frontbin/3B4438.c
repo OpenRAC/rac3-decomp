@@ -8,15 +8,16 @@ extern void **func_003B4438();
 
 extern u8 D_001D88F8[];
 /* localdecomp:start func_003B4438 */
-void **func_003B4438(void **p) {
-    p[0] = (void *)1;
-    p[1] = D_001D88F8;
-    p[2] = 0;
-    p[3] = 0;
-    p[4] = 0;
-    p[5] = 0;
-    p[6] = 0;
-    p[7] = 0;
-    return p;
+/* Constructs an image loader: state 1 (idle), its vtable and no buffers. Returns it. */
+void **func_003B4438(void **loader) {
+    loader[0] = (void *)1;
+    loader[1] = D_001D88F8;
+    loader[2] = 0;
+    loader[3] = 0;
+    loader[4] = 0;
+    loader[5] = 0;
+    loader[6] = 0;
+    loader[7] = 0;
+    return loader;
 }
 /* localdecomp:end func_003B4438 */

@@ -61,77 +61,84 @@ extern u8 *func_L01_004D25D0(u8 *, s32);
 #if 0 /* C version (18 diffs) */
 extern P_00605EF8 *func_L39_0061BF38(s32);
 extern R_00605EF8 **D_L39_0024BD48[] __attribute__((section(".sdata")));
+/* Unscrambles the 16-bit value stored at e: the byte there selects, together with the address,
+   eight bytes of the table D_L39_0049C340, which are mixed with the address. Returns 0 when the
+   byte is 0. */
 static __inline__ s16 DecB_00605EF8(Enc_00605EF8 *e) {
     Buf_00605EF8 buf;
-    u8 *q = &e->key;
+    u8 *key_ptr = &e->key;
     u32 a;
     u32 b;
-    s32 n;
-    s32 k;
-    s32 m;
+    s32 key;
+    s32 row;
+    s32 column;
     s32 i;
-    u8 *d;
+    u8 *out;
 
-    if (*q == 0) {
+    if (*key_ptr == 0) {
         return 0;
     }
-    n = *q;
-    k = ((u32)q - n) & 7;
-    m = n + 1;
-    d = buf.b;
+    key = *key_ptr;
+    row = ((u32)key_ptr - key) & 7;
+    column = key + 1;
+    out = buf.b;
     for (i = 0; i < 24; i += 3) {
-        s32 j = m + ((k + i) & 7) * 129;
-        *d++ = D_L39_0049C340[j];
+        s32 j = column + ((row + i) & 7) * 129;
+        *out++ = D_L39_0049C340[j];
     }
-    a = buf.w[0] ^ (u32)q;
+    a = buf.w[0] ^ (u32)key_ptr;
     b = buf.w[1] ^ a;
     buf.w[0] = a;
     buf.w[1] = (b >> 16) / (((b ^ (b >> 16)) << 16) + 1);
     return buf.h[2];
 }
 
+/* Same as DecB_00605EF8 with the second table, D_L39_00483A00, whose rows are 209 bytes long.
+   Returns 0 when the key byte at e is 0. */
 static __inline__ s16 Dec2_00605EF8(Enc_00605EF8 *e) {
     Buf_00605EF8 buf;
-    u8 *q = &e->key;
+    u8 *key_ptr = &e->key;
     u32 a;
     u32 b;
-    s32 n;
-    s32 k;
-    s32 m;
+    s32 key;
+    s32 row;
+    s32 column;
     s32 i;
-    u8 *d;
+    u8 *out;
 
-    if (*q == 0) {
+    if (*key_ptr == 0) {
         return 0;
     }
-    n = *q;
-    k = ((u32)q - n) & 7;
-    m = n + 1;
-    d = buf.b;
+    key = *key_ptr;
+    row = ((u32)key_ptr - key) & 7;
+    column = key + 1;
+    out = buf.b;
     for (i = 0; i < 24; i += 3) {
-        s32 j = ((k + i) & 7) * 209 + m;
-        *d++ = D_L39_00483A00[j];
+        s32 j = ((row + i) & 7) * 209 + column;
+        *out++ = D_L39_00483A00[j];
     }
-    a = buf.w[0] ^ (u32)q;
+    a = buf.w[0] ^ (u32)key_ptr;
     b = buf.w[1] ^ a;
     buf.w[0] = a;
     buf.w[1] = (b >> 16) / (((b ^ (b >> 16)) << 16) + 1);
     return buf.h[2];
 }
 
+/* Same as Dec2_00605EF8, with the loop setup written in assembly. Returns the unscrambled 16-bit
+   value, or 0 when the key byte at e is 0. */
 /* Dec2_00605EF8 with its loop setup in an asm body (FAKEMATCH), used for the h1A41 decode only. */
 static __inline__ s16 Dec3_00605EF8(Enc_00605EF8 *e) {
     Buf_00605EF8 buf;
-    u8 *q = &e->key;
+    u8 *key_ptr = &e->key;
     u32 a;
     u32 b;
 
-    if (*q == 0) {
+    if (*key_ptr == 0) {
         return 0;
     }
     {
         register u8 *d __asm__("$5") = buf.b;
-        register s32 n __asm__("$2") = *q;
+        register s32 n __asm__("$2") = *key_ptr;
         register s32 i __asm__("$6");
         register s32 c __asm__("$9");
         register s32 m __asm__("$10");
@@ -140,34 +147,37 @@ static __inline__ s16 Dec3_00605EF8(Enc_00605EF8 *e) {
          * addiu $t2; subu; andi) cannot be scheduled from C; the outputs are pinned to retail's registers
          * and the loop below stays C. */
         __asm__ volatile("move %0,$0\n\tli %1,209\n\taddiu %2,%4,1\n\tsubu %4,%5,%4\n\tandi %3,%4,7"
-                         : "=r"(i), "=r"(c), "=r"(m), "=r"(k), "+r"(n) : "r"(q));
+                         : "=r"(i), "=r"(c), "=r"(m), "=r"(k), "+r"(n) : "r"(key_ptr));
         do {
             s32 j = ((k + i) & 7) * c + m;
             *d++ = D_L39_00483A00[j];
             i += 3;
         } while (i < 24);
     }
-    a = buf.w[0] ^ (u32)q;
+    a = buf.w[0] ^ (u32)key_ptr;
     b = buf.w[1] ^ a;
     buf.w[0] = a;
     buf.w[1] = (b >> 16) / (((b ^ (b >> 16)) << 16) + 1);
     return buf.h[2];
 }
 
-void func_L39_00605EF8(H_00605EF8 *self, s32 pl) {
+/* Per-frame update of one player's quick select menu: shows the eight slots with their item
+   sprites and bars, colors each slot and the highlighted item, matches the text and icon
+   transparency to the menu's, and hides the menu parts when the hide timer runs out. */
+void func_L39_00605EF8(H_00605EF8 *self, s32 player) {
     P_00605EF8 *p;
     s32 i;
-    s32 prev;
+    s32 prev_slot;
     u32 c0, c1, c2;
     u32 w;
     u32 limit;
-    u32 slotAlpha;
-    s32 sel;
+    u32 slot_alpha;
+    s32 selected_item;
     E_00605EF8 *e;
     W3C_00605EF8 *widget;
 
-    p = func_L39_0061BF38(pl);
-    if (D_L39_0024BD48[pl] != 0 && p != 0) {
+    p = func_L39_0061BF38(player);
+    if (D_L39_0024BD48[player] != 0 && p != 0) {
         if (D_001A5810.bA4[p->idx] == 0) {
             func_003AAF00(&self->w5C8, 1);
             func_003AAF00(&self->w5F8, 0);
@@ -176,31 +186,31 @@ void func_L39_00605EF8(H_00605EF8 *self, s32 pl) {
             func_003AAF00(&self->w5F8, 1);
         }
         for (i = 0; i < 8; i++) {
-            if ((*D_L39_0024BD48[pl])[i].w0 == 0) {
+            if ((*D_L39_0024BD48[player])[i].w0 == 0) {
                 func_003AAF00(&self->slots[i], 0);
             } else {
                 func_003AAF00(&self->slots[i], 1);
-                func_003AB988(&self->slots[i], (*D_L39_0024BD48[pl])[i].w0, 0);
+                func_003AB988(&self->slots[i], (*D_L39_0024BD48[player])[i].w0, 0);
             }
-            func_003AAF00((W3C_00605EF8 *)func_L01_004D25D0(D_L39_00242A50 + 0x1FCA8, pl) + i, 0);
-            if ((*D_L39_0024BD48[pl])[i].id > 0) {
+            func_003AAF00((W3C_00605EF8 *)func_L01_004D25D0(D_L39_00242A50 + 0x1FCA8, player) + i, 0);
+            if ((*D_L39_0024BD48[player])[i].id > 0) {
                 u32 x = 0, y = 0, color = 0;
-                func_L39_00602258(pl, (*D_L39_0024BD48[pl])[i].id, &x, &y, &color);
+                func_L39_00602258(player, (*D_L39_0024BD48[player])[i].id, &x, &y, &color);
                 {
                     s32 *c = func_L39_006010E0(&self->slots[i]);
                     *c = (*c & 0xFF000000) | (color & 0xFFFFFF);
                 }
-                widget = (W3C_00605EF8 *)func_L01_004D25D0(D_L39_00242A50 + 0x1FCA8, pl) + i;
+                widget = (W3C_00605EF8 *)func_L01_004D25D0(D_L39_00242A50 + 0x1FCA8, player) + i;
                 func_003AAF00(widget, 1);
                 func_003AB530(widget, x, y);
                 func_003ABBE0(widget, 100);
                 func_003ABBE8(widget, 100);
                 /* FAKEMATCH: statement-expression pin of the table address to $a0, so local-alloc keeps
                  * the lui in $a2 and the addiu in $a0 as retail. */
-                if (({ register E_00605EF8 *t __asm__("$4") = D_L39_0049C890; t; })[(*D_L39_0024BD48[pl])[i].id].b8 != 0) {
+                if (({ register E_00605EF8 *t __asm__("$4") = D_L39_0049C890; t; })[(*D_L39_0024BD48[player])[i].id].b8 != 0) {
                     s16 v;
                     func_003ABBE0(widget, 5);
-                    v = DecB_00605EF8(&p->h1A62[(*D_L39_0024BD48[pl])[i].id]);
+                    v = DecB_00605EF8(&p->h1A62[(*D_L39_0024BD48[player])[i].id]);
                     if (v >= 4) {
                         v = 3;
                     }
@@ -209,25 +219,25 @@ void func_L39_00605EF8(H_00605EF8 *self, s32 pl) {
             }
         }
     }
-    sel = p->w478;
+    selected_item = p->w478;
     /* FAKEMATCH: asm barrier adds two refs to pl, so global allocates pl before loop 2's pd and k's
      * neighbours: pl gets $s7 and pd $fp, as retail. */
-    __asm__("" : "+r"(pl));
-    if (func_L39_00648AE0(p, sel) != 0) {
-        e = &D_L39_0049C890[D_L39_0049C890[sel].b21];
+    __asm__("" : "+r"(player));
+    if (func_L39_00648AE0(p, selected_item) != 0) {
+        e = &D_L39_0049C890[D_L39_0049C890[selected_item].b21];
     } else {
-        e = &D_L39_0049C890[sel];
+        e = &D_L39_0049C890[selected_item];
     }
     if (e->h1E == 0) {
-        sel = 0;
+        selected_item = 0;
     }
     if (self->selectionMode != 0) {
-        sel = self->selected;
+        selected_item = self->selected;
     }
     c0 = 0;
     c1 = 0;
     c2 = 0;
-    func_L39_00602258(pl, sel, &c0, &c1, &c2);
+    func_L39_00602258(player, selected_item, &c0, &c1, &c2);
     *func_L39_006010E0(self->selectedIcon) = c2;
     func_L01_004CF498(&self->hide[0], 1);
     func_L01_004CF498(&self->hide[1], 1);
@@ -235,11 +245,11 @@ void func_L39_00605EF8(H_00605EF8 *self, s32 pl) {
     func_L01_004CF498(&self->hide[3], 1);
     func_L01_004CF498(&self->hide[4], 1);
     w = *func_L39_006010E0(&self->slots[0]);
-    slotAlpha = (w >> 24) << 24;
+    slot_alpha = (w >> 24) << 24;
     {
     s32 j;
-    /* FAKEMATCH: block-scoped pin, the colour loop reads a copy of slotAlpha in $s4 (retail `move $s4, $s3`). */
-    register u32 la __asm__("$20") = slotAlpha;
+    /* FAKEMATCH: block-scoped pin, the colour loop reads a copy of slot_alpha in $s4 (retail `move $s4, $s3`). */
+    register u32 la __asm__("$20") = slot_alpha;
     for (j = 1; j < 8; j++) {
         {
             s32 *c = func_L39_006010E0(&self->slots[j]);
@@ -315,12 +325,12 @@ void func_L39_00605EF8(H_00605EF8 *self, s32 pl) {
     u32 slotWord;
     u32 col;
 
-    /* FAKEMATCH: asm barrier adds refs to slotAlpha, so global allocates it before k: slotAlpha gets $s3,
+    /* FAKEMATCH: asm barrier adds refs to slot_alpha, so global allocates it before k: slot_alpha gets $s3,
      * k and the 0x5C8 pointer $s6, as retail. */
-    __asm__("" : "+r"(slotAlpha));
+    __asm__("" : "+r"(slot_alpha));
     {
         s32 *c = func_L39_006010E0(&self->w5C8);
-        *c = (*c & 0xFFFFFF) | slotAlpha;
+        *c = (*c & 0xFFFFFF) | slot_alpha;
     }
     {
         W30_00605EF8 *a = &self->w5F8;
@@ -329,28 +339,28 @@ void func_L39_00605EF8(H_00605EF8 *self, s32 pl) {
          * pd address as retail. */
         __asm__("" : "+r"(a));
         c = func_L39_006010E0(a);
-        *c = (*c & 0xFFFFFF) | slotAlpha;
+        *c = (*c & 0xFFFFFF) | slot_alpha;
     }
     func_L01_004CF498(&self->hide[5], 1);
     slotWord = *func_L39_006010E0(&self->slotColors[0]) & 0xFF000000;
     {
     s32 k;
-    R_00605EF8 ***pd = &D_L39_0024BD48[pl];
+    R_00605EF8 ***pd = &D_L39_0024BD48[player];
     R_00605EF8 **t;
     for (k = 0; k < 8; k++) {
         {
             /* FAKEMATCH: asm body: retail code for prev = (k - 1 < 0) ? 7 : k - 1 (slt with -1 in $v0, 7 in $v1, movz)
              * and the *pd load; C gives other regs and order. */
             __asm__ volatile("addiu %0,%2,-1\n\tli $2,-1\n\tli $3,7\n\tslt $2,$2,%0\n\tmovz %0,$3,$2\n\tlw %1,0(%3)"
-                             : "=&r"(prev), "=&r"(t) : "r"(k), "r"(pd) : "$2", "$3", "memory");
+                             : "=&r"(prev_slot), "=&r"(t) : "r"(k), "r"(pd) : "$2", "$3", "memory");
             /* FAKEMATCH: ref boost on pl and prev, so global alloc gives pl $s7, pd $fp, prev $s1, pp $s2 as retail. */
-            __asm__("" : "+r"(pl), "+r"(prev));
+            __asm__("" : "+r"(player), "+r"(prev_slot));
         }
         if (t != 0 && (*t)[k].w0 != 0) {
             P_00605EF8 *pp;
             s32 id;
             s32 f;
-            pp = func_L39_0061BF38(pl);
+            pp = func_L39_0061BF38(player);
             f = 0;
             id = (**pd)[k].id;
             /* re-reads the slot id at each use instead of the local id, as retail does (permuter, 116 -> 112) */
@@ -360,17 +370,17 @@ void func_L39_00605EF8(H_00605EF8 *self, s32 pl) {
             }
             if (f) {
                 if (Dec2_00605EF8(&pp->h1A52[(**pd)[k].id]) == 0 && D_L39_0049C890[(**pd)[k].id].h1E != 0) {
-                    *func_L39_006010E0(&self->slotColors[prev]) = 0x70202080;
+                    *func_L39_006010E0(&self->slotColors[prev_slot]) = 0x70202080;
                 } else {
-                    *func_L39_006010E0(&self->slotColors[prev]) = 0x331465B7;
+                    *func_L39_006010E0(&self->slotColors[prev_slot]) = 0x331465B7;
                 }
                 Dec3_00605EF8(&pp->h1A41);
             } else {
-                *func_L39_006010E0(&self->slotColors[prev]) = 0x331465B7;
+                *func_L39_006010E0(&self->slotColors[prev_slot]) = 0x331465B7;
             }
         }
         {
-            s32 *c = func_L39_006010E0(&self->slotColors[prev]);
+            s32 *c = func_L39_006010E0(&self->slotColors[prev_slot]);
             *c = (*c & 0xFFFFFF) | ((slotWord >> 24) << 24);
         }
     }
@@ -380,10 +390,10 @@ void func_L39_00605EF8(H_00605EF8 *self, s32 pl) {
         *c = (*c & 0xFFFFFF) | ((slotWord >> 24) << 24);
     }
     {
-        u32 promptAlpha = *func_L39_006010E0(self->alphaSource) & 0xFF000000;
+        u32 prompt_alpha = *func_L39_006010E0(self->alphaSource) & 0xFF000000;
         {
             s32 *c = func_L39_006010E0(self->prompt);
-            *c = (*c & 0xFFFFFF) | promptAlpha;
+            *c = (*c & 0xFFFFFF) | prompt_alpha;
         }
     }
     {
@@ -1193,9 +1203,13 @@ __asm__(".extern D_001D9FB4_sda, 4");
 typedef struct { u8 pad[0x18]; s32 id; } R_006068A0;
 extern R_006068A0 **D_L39_0024BD48[] __attribute__((section(".sdata")));
 
-void func_L39_006068A0(void *self, s32 pl) {
-    u8 *obj = self;
-    f32 saved;
+/* Draws one player's quick select menu, but only while the word for that player's slot in
+   D_L39_004840A0 is 0: sets the model colors, draws the large models twice with positions
+   negated in between, colors the eight slot models from their items, then draws the slots and
+   labels. The view's 0.62 field of view is set while drawing and restored. */
+void func_L39_006068A0(void *self, s32 player) {
+    u8 *panel = self;
+    f32 saved_view_tangent;
     u8 *t;
     s32 i;
     u32 mask;
@@ -1207,64 +1221,64 @@ void func_L39_006068A0(void *self, s32 pl) {
     s32 j;
     u32 c0, c1;
     s32 k;
-    s32 idx;
+    s32 player_slot;
 
-    idx = func_L39_0061BF38(pl)->idx;
-    if (D_L39_004840A0[idx].w0 == 0) {
-        saved = D_L39_0025D6C0[44];
-        if (saved != 0.62f) {
+    player_slot = func_L39_0061BF38(player)->idx;
+    if (D_L39_004840A0[player_slot].w0 == 0) {
+        saved_view_tangent = D_L39_0025D6C0[44];
+        if (saved_view_tangent != 0.62f) {
             D_L39_0025D6C0[44] = 0.62f;
             func_L39_005872D8();
         }
-        t = obj + 0x628;
-        c = obj + 0x5C8;
-        d = obj + 0x5F8;
-        e = obj + 0xA90;
-        *func_L39_006010E0(obj + 0x244) = D_001D9FA0_sda;
-        *func_L39_006010E0(obj + 0x4D8) = D_001D9FA4_sda;
-        *func_L39_006010E0(obj + 0x280) = D_001D9FA8_sda;
-        *func_L39_006010E0(obj + 0x514) = D_001D9FAC_sda;
-        *func_L39_006010E0(obj + 0x49C) = D_001D9FB0_sda;
-        *func_L39_006010E0(obj + 0x550) = D_001D9FA0_sda;
-        *func_L39_006010E0(obj + 0x58C) = D_001D9FAC_sda;
+        t = panel + 0x628;
+        c = panel + 0x5C8;
+        d = panel + 0x5F8;
+        e = panel + 0xA90;
+        *func_L39_006010E0(panel + 0x244) = D_001D9FA0_sda;
+        *func_L39_006010E0(panel + 0x4D8) = D_001D9FA4_sda;
+        *func_L39_006010E0(panel + 0x280) = D_001D9FA8_sda;
+        *func_L39_006010E0(panel + 0x514) = D_001D9FAC_sda;
+        *func_L39_006010E0(panel + 0x49C) = D_001D9FB0_sda;
+        *func_L39_006010E0(panel + 0x550) = D_001D9FA0_sda;
+        *func_L39_006010E0(panel + 0x58C) = D_001D9FAC_sda;
         func_L01_00430110(1);
         func_003A9440(0x47, 0x513F1);
-        func_L39_006015C0(obj + 0x244);
-        func_L39_006015C0(obj + 0x4D8);
-        func_L39_006015C0(obj + 0x280);
-        func_L39_006015C0(obj + 0x514);
-        func_L39_006015C0(obj + 0x49C);
-        func_L39_006015C0(obj + 0x550);
-        func_L39_006015C0(obj + 0x58C);
+        func_L39_006015C0(panel + 0x244);
+        func_L39_006015C0(panel + 0x4D8);
+        func_L39_006015C0(panel + 0x280);
+        func_L39_006015C0(panel + 0x514);
+        func_L39_006015C0(panel + 0x49C);
+        func_L39_006015C0(panel + 0x550);
+        func_L39_006015C0(panel + 0x58C);
         {
             f32 *f;
-            f = func_L39_006010D8(obj + 0x244); *f = -*f;
-            f = func_L39_006010D8(obj + 0x4D8); *f = -*f;
-            f = func_L39_006010D8(obj + 0x280); *f = -*f;
-            f = func_L39_006010D8(obj + 0x514); *f = -*f;
-            f = func_L39_006010D8(obj + 0x49C); *f = -*f;
+            f = func_L39_006010D8(panel + 0x244); *f = -*f;
+            f = func_L39_006010D8(panel + 0x4D8); *f = -*f;
+            f = func_L39_006010D8(panel + 0x280); *f = -*f;
+            f = func_L39_006010D8(panel + 0x514); *f = -*f;
+            f = func_L39_006010D8(panel + 0x49C); *f = -*f;
         }
-        func_L39_006015C0(obj + 0x244);
-        func_L39_006015C0(obj + 0x4D8);
-        func_L39_006015C0(obj + 0x280);
-        func_L39_006015C0(obj + 0x514);
-        func_L39_006015C0(obj + 0x49C);
+        func_L39_006015C0(panel + 0x244);
+        func_L39_006015C0(panel + 0x4D8);
+        func_L39_006015C0(panel + 0x280);
+        func_L39_006015C0(panel + 0x514);
+        func_L39_006015C0(panel + 0x49C);
         {
             f32 *f;
-            f = func_L39_006010D8(obj + 0x244); *f = -*f;
-            f = func_L39_006010D8(obj + 0x4D8); *f = -*f;
-            f = func_L39_006010D8(obj + 0x280); *f = -*f;
-            f = func_L39_006010D8(obj + 0x514); *f = -*f;
-            f = func_L39_006010D8(obj + 0x49C); *f = -*f;
+            f = func_L39_006010D8(panel + 0x244); *f = -*f;
+            f = func_L39_006010D8(panel + 0x4D8); *f = -*f;
+            f = func_L39_006010D8(panel + 0x280); *f = -*f;
+            f = func_L39_006010D8(panel + 0x514); *f = -*f;
+            f = func_L39_006010D8(panel + 0x49C); *f = -*f;
         }
         func_L39_006015C0(t);
-        label = obj + 0x628;
-        p = obj + 0x664;
+        label = panel + 0x628;
+        p = panel + 0x664;
         mask = 0xFFFFFF;
         for (i = 0; i < 8; i++) {
             s32 *r;
-            if (D_L39_0024BD48[pl] != 0 && (*D_L39_0024BD48[pl])[i].id > 0) {
-                func_L39_00602258(pl, (*D_L39_0024BD48[pl])[i].id, &c0, &c1, &D_001D9FB4_sda);
+            if (D_L39_0024BD48[player] != 0 && (*D_L39_0024BD48[player])[i].id > 0) {
+                func_L39_00602258(player, (*D_L39_0024BD48[player])[i].id, &c0, &c1, &D_001D9FB4_sda);
             }
             r = func_L39_006010E0(p);
             p += 0x30;
@@ -1282,8 +1296,8 @@ void func_L39_006068A0(void *self, s32 pl) {
         }
         for (k = 0; k < 8; k++) {
             void (*fn)(void *);
-            fn = (void (*)(void *))(*(s32 **)(obj + 0x688 + k * 0x30))[2];
-            t = obj + 0x664 + k * 0x30;
+            fn = (void (*)(void *))(*(s32 **)(panel + 0x688 + k * 0x30))[2];
+            t = panel + 0x664 + k * 0x30;
             fn(t);
         }
         func_003AB890(c);
@@ -1292,8 +1306,8 @@ void func_L39_006068A0(void *self, s32 pl) {
         if (e[0x28] == 0) {
             func_003AAF00(label, 0);
         }
-        if (saved != 0.62f) {
-            D_L39_0025D6C0[44] = saved;
+        if (saved_view_tangent != 0.62f) {
+            D_L39_0025D6C0[44] = saved_view_tangent;
             func_L39_005872D8();
         }
     }

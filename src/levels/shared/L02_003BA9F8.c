@@ -27,16 +27,18 @@ extern f32 func_0038CEA8(void *);
 extern f32 func_0038CE68(void *, void *);
 extern void func_0038CE20(void *, void *, f32);
 
-void func_L02_003BA9F8(void *a, void *b, void *p, void *q) {
-    f32 d;
+/* Splits a vector into the part along the axis and the part across it. A zero-length axis puts
+   the whole vector in the along part. */
+void func_L02_003BA9F8(void *vector, void *axis, void *along, void *across) {
+    f32 dot;
 
-    if (func_0038CEA8(b) <= 0.0f) {
-        *(vu0_q *)p = *(vu0_q *)a;
-        qzero(q);
+    if (func_0038CEA8(axis) <= 0.0f) {
+        *(vu0_q *)along = *(vu0_q *)vector;
+        qzero(across);
     } else {
-        d = func_0038CE68(b, a);
-        func_0038CE20(p, b, d / func_0038CE68(b, b));
-        vec_sub_ab(q, a, p);
+        dot = func_0038CE68(axis, vector);
+        func_0038CE20(along, axis, dot / func_0038CE68(axis, axis));
+        vec_sub_ab(across, vector, along);
     }
 }
 /* localdecomp:end func_L02_003BA9F8 */
@@ -45,13 +47,13 @@ void func_L02_003BA9F8(void *a, void *b, void *p, void *q) {
 #include "vu0.h"
 
 typedef struct {
-    vu0_v4 v0;      /* 0x00 */
-    vu0_v4 v10;     /* 0x10 */
-    s32 idx;        /* 0x20 */
-    f32 vol;        /* 0x24 */
-    f32 r0;         /* 0x28 */
-    f32 r1;         /* 0x2C */
-    s32 type;       /* 0x30 */
+    vu0_v4 end_a;    /* 0x00 */
+    vu0_v4 end_b;    /* 0x10 */
+    s32 shape_index; /* 0x20 */
+    f32 weight;      /* 0x24 */
+    f32 radius_a;    /* 0x28 */
+    f32 radius_b;    /* 0x2C */
+    s32 type;        /* 0x30 */
     u8 pad34[0xC];
 } E_003BAAB0;
 typedef struct {
@@ -77,88 +79,91 @@ extern void func_0038D308(void *, void *);
 extern s32 func_003C2B88(void *, void *);
 extern f32 func_0038CF00(void *, void *);
 
+/* Builds a table of the moby's collision spheres and capsules (capsules as two end caps and a
+   body) in its unrotated frame, each weighted by its share of the total volume, for picking
+   random points on the moby. */
 void func_L02_003BAAB0(void *obj, void *set) {
-    O_003BAAB0 *o = obj;
-    T_003BAAB0 *s = set;
-    C_003BAAB0 *c;
-    vu0_v4 *r;
-    vu0_v4 rot;
-    f32 total;
-    s32 n;
+    O_003BAAB0 *moby = obj;
+    T_003BAAB0 *table = set;
+    C_003BAAB0 *shape;
+    vu0_v4 *rotation;
+    vu0_v4 saved_rotation;
+    f32 total_volume;
+    s32 shape_count;
     s32 i;
 
-    total = 0.0f;
-    c = (C_003BAAB0 *)0x70000000;      /* scratchpad */
-    if (o == 0) {
+    total_volume = 0.0f;
+    shape = (C_003BAAB0 *)0x70000000;      /* scratchpad */
+    if (moby == 0) {
         return;
     }
-    s->id = o->id;
-    s->count = 0;
-    r = &o->rot;
-    rot = *r;
-    qzero(r);
-    func_0038D308(o->mtx, r);
-    n = func_003C2B88(o, 0);
-    if (n <= 0) {
+    table->id = moby->id;
+    table->count = 0;
+    rotation = &moby->rot;
+    saved_rotation = *rotation;
+    qzero(rotation);
+    func_0038D308(moby->mtx, rotation);
+    shape_count = func_003C2B88(moby, 0);
+    if (shape_count <= 0) {
         return;
     }
-    for (i = 0; i < n; i++, c++) {
-        if (c->b.w == 0.0f) {
-            vec_sub_ab(&s->e[s->count].v0, &c->a, &o->pos);
-            s->e[s->count].v0.w = 1.0f;
-            qzero(&s->e[s->count].v10);
-            s->e[s->count].idx = i;
-            s->e[s->count].vol = c->a.w * 4.1877432f * c->a.w * c->a.w;
-            s->e[s->count].r0 = c->a.w;
-            s->e[s->count].r1 = 0.0f;
-            s->e[s->count].type = 1;
-            total += s->e[s->count++].vol;
+    for (i = 0; i < shape_count; i++, shape++) {
+        if (shape->b.w == 0.0f) {
+            vec_sub_ab(&table->e[table->count].end_a, &shape->a, &moby->pos);
+            table->e[table->count].end_a.w = 1.0f;
+            qzero(&table->e[table->count].end_b);
+            table->e[table->count].shape_index = i;
+            table->e[table->count].weight = shape->a.w * 4.1877432f * shape->a.w * shape->a.w;
+            table->e[table->count].radius_a = shape->a.w;
+            table->e[table->count].radius_b = 0.0f;
+            table->e[table->count].type = 1;
+            total_volume += table->e[table->count++].weight;
         } else {
-            vec_sub_ab(&s->e[s->count].v0, &c->a, &o->pos);
-            s->e[s->count].v0.w = 1.0f;
-            vec_sub_ab(&s->e[s->count].v10, &c->b, &o->pos);
-            s->e[s->count].v10.w = 1.0f;
-            s->e[s->count].idx = i;
-            s->e[s->count].vol = c->a.w * 2.0944998f * c->a.w * c->a.w;
-            s->e[s->count].r0 = c->a.w;
-            s->e[s->count].r1 = c->b.w;
-            s->e[s->count].type = 2;
-            total += s->e[s->count++].vol;
+            vec_sub_ab(&table->e[table->count].end_a, &shape->a, &moby->pos);
+            table->e[table->count].end_a.w = 1.0f;
+            vec_sub_ab(&table->e[table->count].end_b, &shape->b, &moby->pos);
+            table->e[table->count].end_b.w = 1.0f;
+            table->e[table->count].shape_index = i;
+            table->e[table->count].weight = shape->a.w * 2.0944998f * shape->a.w * shape->a.w;
+            table->e[table->count].radius_a = shape->a.w;
+            table->e[table->count].radius_b = shape->b.w;
+            table->e[table->count].type = 2;
+            total_volume += table->e[table->count++].weight;
 
-            vec_sub_ab(&s->e[s->count].v0, &c->b, &o->pos);
-            s->e[s->count].v0.w = 1.0f;
-            vec_sub_ab(&s->e[s->count].v10, &c->a, &o->pos);
-            s->e[s->count].v10.w = 1.0f;
-            s->e[s->count].idx = i;
-            s->e[s->count].vol = c->b.w * 2.0944998f * c->b.w * c->b.w;
-            s->e[s->count].r0 = c->b.w;
-            s->e[s->count].r1 = c->a.w;
-            s->e[s->count].type = 2;
-            total += s->e[s->count++].vol;
+            vec_sub_ab(&table->e[table->count].end_a, &shape->b, &moby->pos);
+            table->e[table->count].end_a.w = 1.0f;
+            vec_sub_ab(&table->e[table->count].end_b, &shape->a, &moby->pos);
+            table->e[table->count].end_b.w = 1.0f;
+            table->e[table->count].shape_index = i;
+            table->e[table->count].weight = shape->b.w * 2.0944998f * shape->b.w * shape->b.w;
+            table->e[table->count].radius_a = shape->b.w;
+            table->e[table->count].radius_b = shape->a.w;
+            table->e[table->count].type = 2;
+            total_volume += table->e[table->count++].weight;
 
-            vec_sub_ab(&s->e[s->count].v0, &c->a, &o->pos);
-            s->e[s->count].v0.w = 1.0f;
-            vec_sub_ab(&s->e[s->count].v10, &c->b, &o->pos);
-            s->e[s->count].v10.w = 1.0f;
-            s->e[s->count].idx = i;
-            s->e[s->count].vol = func_0038CF00(&s->e[s->count].v0, &s->e[s->count].v10) * 0.5f * (c->a.w + c->b.w);
-            s->e[s->count].r0 = c->a.w;
-            s->e[s->count].r1 = c->b.w;
-            s->e[s->count].type = 3;
-            total += s->e[s->count++].vol;
+            vec_sub_ab(&table->e[table->count].end_a, &shape->a, &moby->pos);
+            table->e[table->count].end_a.w = 1.0f;
+            vec_sub_ab(&table->e[table->count].end_b, &shape->b, &moby->pos);
+            table->e[table->count].end_b.w = 1.0f;
+            table->e[table->count].shape_index = i;
+            table->e[table->count].weight = func_0038CF00(&table->e[table->count].end_a, &table->e[table->count].end_b) * 0.5f * (shape->a.w + shape->b.w);
+            table->e[table->count].radius_a = shape->a.w;
+            table->e[table->count].radius_b = shape->b.w;
+            table->e[table->count].type = 3;
+            total_volume += table->e[table->count++].weight;
         }
     }
-    if (s->count == 0) {
+    if (table->count == 0) {
         return;
     }
-    if (total == 0.0f) {
+    if (total_volume == 0.0f) {
         return;
     }
-    for (i = 0; i < s->count; i++) {
-        s->e[i].vol = s->e[i].vol / total;
+    for (i = 0; i < table->count; i++) {
+        table->e[i].weight = table->e[i].weight / total_volume;
     }
-    o->rot = rot;
-    func_0038D308(o->mtx, &o->rot);
+    moby->rot = saved_rotation;
+    func_0038D308(moby->mtx, &moby->rot);
 }
 /* localdecomp:end func_L02_003BAAB0 */
 
@@ -172,29 +177,32 @@ extern void func_L02_003BB140(void *, void *, f32, void *);
 extern void func_L02_003BB1D0(void *, void *, f32, void *);
 extern void func_L02_003BB2D8(void *, void *, f32, void *);
 
-void func_L02_003BAFA0(Obj_003BAFA0 *p, f32 dt, Set_003BAFA0 *s, void *out, void *arg) {
-    Ent_003BAFA0 *e;
-    f32 r;
+/* Writes to out a random world point in the moby's volume table, choosing a shape by weight;
+   inner (0 to 1) keeps the point at least that fraction of the radius out, and depth_out
+   receives how far out it is. Gives zero if the table is not this moby's. */
+void func_L02_003BAFA0(Obj_003BAFA0 *moby, f32 inner, Set_003BAFA0 *table, void *out, void *depth_out) {
+    Ent_003BAFA0 *entry;
+    f32 pick;
     s32 i;
     s32 found;
 
     found = 0;
-    if (p != 0 && p->id == s->id && s->count != 0) {
-        r = func_003824E0(0.0f, 1.0f);
-        for (i = 0; i < s->count && !found; i++) {
-            e = &s->e[i];
-            if (r <= e->f24) {
+    if (moby != 0 && moby->id == table->id && table->count != 0) {
+        pick = func_003824E0(0.0f, 1.0f);
+        for (i = 0; i < table->count && !found; i++) {
+            entry = &table->e[i];
+            if (pick <= entry->f24) {
                 found = 1;
-                if (e->type == 1) func_L02_003BB140(e, out, dt, arg);
-                if (e->type == 2) func_L02_003BB1D0(e, out, dt, arg);
-                if (e->type == 3) func_L02_003BB2D8(e, out, dt, arg);
+                if (entry->type == 1) func_L02_003BB140(entry, out, inner, depth_out);
+                if (entry->type == 2) func_L02_003BB1D0(entry, out, inner, depth_out);
+                if (entry->type == 3) func_L02_003BB2D8(entry, out, inner, depth_out);
             } else {
-                r -= e->f24;
+                pick -= entry->f24;
             }
         }
         if (found) {
-            func_0038D000(out, out, p->vC0);
-            vec_add_ba(out, out, p->v10);
+            func_0038D000(out, out, moby->vC0);
+            vec_add_ba(out, out, moby->v10);
             return;
         }
     }
@@ -206,16 +214,18 @@ void func_L02_003BAFA0(Obj_003BAFA0 *p, f32 dt, Set_003BAFA0 *s, void *out, void
 extern void func_00382580(void *, f32, f32);
 extern f32 func_0038CEA8(void *);
 
-void func_L02_003BB140(void *pa, void *pb, f32 scale, void *pout) {
-    u8 *a = pa;
-    u8 *b = pb;
-    f32 *out = pout;
+/* Picks a random point in a sphere entry, between inner times the radius and the radius from its
+   center, and stores the distance as a fraction of the radius if asked. */
+void func_L02_003BB140(void *pa, void *pb, f32 inner, void *pout) {
+    u8 *sphere = pa;
+    u8 *point = pb;
+    f32 *depth = pout;
 
-    func_00382580(b, scale * *(f32 *)(a + 0x28), *(f32 *)(a + 0x28));
-    if (out != 0 && *(f32 *)(a + 0x28) > 0.0f) {
-        *out = func_0038CEA8(b) / *(f32 *)(a + 0x28);
+    func_00382580(point, inner * *(f32 *)(sphere + 0x28), *(f32 *)(sphere + 0x28));
+    if (depth != 0 && *(f32 *)(sphere + 0x28) > 0.0f) {
+        *depth = func_0038CEA8(point) / *(f32 *)(sphere + 0x28);
     }
-    vec_add_ba(b, b, a);
+    vec_add_ba(point, point, sphere);
 }
 /* localdecomp:end func_L02_003BB140 */
 
@@ -230,24 +240,26 @@ extern f32 func_0038CEA8(void *);
 extern f32 func_0038CE68(void *, void *);
 extern void func_L02_003BA9F8_003BB1D0(void *, void *, void *, void *);
 
-void func_L02_003BB1D0(void *e, void *out, f32 scale, void *res) {
-    S_003BB1D0 *a = e;
+/* Picks a random point in a capsule end cap: a sphere point, mirrored if needed so it lies on
+   the side away from the capsule's other end. */
+void func_L02_003BB1D0(void *entry, void *point, f32 inner, void *depth) {
+    S_003BB1D0 *cap = entry;
     vu0_v4 d[3];
 
-    vec_sub_ab(&d[0], (u8 *)a + 0x10, a);
-    func_00382580(out, scale * a->f28, a->f28);
-    if (res != 0) {
-        if (0.0f < a->f28) {
-            *(f32 *)res = func_0038CEA8(out) / a->f28;
+    vec_sub_ab(&d[0], (u8 *)cap + 0x10, cap);
+    func_00382580(point, inner * cap->f28, cap->f28);
+    if (depth != 0) {
+        if (0.0f < cap->f28) {
+            *(f32 *)depth = func_0038CEA8(point) / cap->f28;
         }
     }
-    func_L02_003BA9F8_003BB1D0(out, &d[0], &d[1], &d[2]);
+    func_L02_003BA9F8_003BB1D0(point, &d[0], &d[1], &d[2]);
     if (0.0f < func_0038CE68(&d[0], &d[1])) {
-        vec_sub_ab(out, &d[2], &d[1]);
+        vec_sub_ab(point, &d[2], &d[1]);
     } else {
-        vec_add_ab(out, &d[2], &d[1]);
+        vec_add_ab(point, &d[2], &d[1]);
     }
-    vec_add_ba(out, out, a);
+    vec_add_ba(point, point, cap);
 }
 /* localdecomp:end func_L02_003BB1D0 */
 
@@ -269,42 +281,44 @@ extern f32 func_0038D098(f32);
 extern f32 func_0038D0B0(f32);
 extern void func_0038CF68(void *, void *, f32);
 
-void func_L02_003BB2D8(void *pe, void *out, f32 dt, void *parg) {
-    E_003BB2D8 *e = pe;
-    f32 *arg = parg;
-    vu0_v4 dir;
+/* Picks a random point in the body of a tapered capsule: a random spot along its axis, then a
+   random distance and angle out from the axis. */
+void func_L02_003BB2D8(void *pe, void *out, f32 inner, void *parg) {
+    E_003BB2D8 *entry = pe;
+    f32 *depth = parg;
+    vu0_v4 axis;
     vu0_v4 side;
     vu0_v4 up;
-    vu0_v4 ofs;
+    vu0_v4 offset;
     vu0_v4 p0;
     vu0_v4 p1;
-    f32 t;
-    f32 len;
-    f32 r;
-    f32 ang;
+    f32 along;
+    f32 radius;
+    f32 distance;
+    f32 angle;
 
-    t = func_003824E0(0.0f, 1.0f);
-    len = func_003C4088(e->f28, e->f2C, t);
-    r = func_003824E0(dt * len, len);
-    if (arg != 0 && len != 0.0f) {
-        *arg = r / len;
+    along = func_003824E0(0.0f, 1.0f);
+    radius = func_003C4088(entry->f28, entry->f2C, along);
+    distance = func_003824E0(inner * radius, radius);
+    if (depth != 0 && radius != 0.0f) {
+        *depth = distance / radius;
     }
-    ang = func_0038DB48(func_003824E0(0.0f, 6.2831855f));
-    p0 = e->v0;
-    p1 = e->v10;
-    func_003C4098(out, &p0, &p1, t);
-    vec_sub_ba(&dir, &e->v10, &e->v0);
-    side.x = -dir.y - dir.z;
-    side.y = dir.x;
-    side.z = dir.x;
+    angle = func_0038DB48(func_003824E0(0.0f, 6.2831855f));
+    p0 = entry->v0;
+    p1 = entry->v10;
+    func_003C4098(out, &p0, &p1, along);
+    vec_sub_ba(&axis, &entry->v10, &entry->v0);
+    side.x = -axis.y - axis.z;
+    side.y = axis.x;
+    side.z = axis.x;
     side.w = 1.0f;
-    func_0038CE90(&up, &side, &dir);
-    ofs.x = func_0038D098(ang) * r;
-    ofs.y = func_0038D0B0(ang) * r;
-    ofs.z = 0.0f;
-    func_0038CF68(&side, &side, ofs.x);
-    func_0038CF68(&up, &up, ofs.y);
-    vec_add_ba(&ofs, &side, &up);
-    vec_add_ab(out, out, &ofs);
+    func_0038CE90(&up, &side, &axis);
+    offset.x = func_0038D098(angle) * distance;
+    offset.y = func_0038D0B0(angle) * distance;
+    offset.z = 0.0f;
+    func_0038CF68(&side, &side, offset.x);
+    func_0038CF68(&up, &up, offset.y);
+    vec_add_ba(&offset, &side, &up);
+    vec_add_ab(out, out, &offset);
 }
 /* localdecomp:end func_L02_003BB2D8 */

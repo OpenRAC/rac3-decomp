@@ -10,21 +10,23 @@ extern f32 D_001D7FD0_sda;
 extern s32 func_L01_00517190_005DAC98(s32, s32);
 extern s32 func_L01_00516470(s32, f32, f32);
 
-void func_L39_005DAC98(s32 a0, s32 a1, s32 a2) {
-    func_L01_00517190_005DAC98(0x20016, a0);
-    if (a0 == 0xED36) {
+/* Sets the text of HUD prompt 0x20016 to `text_id`, places its two button icons to suit that
+   text, and shows each icon when its flag is set. */
+void func_L39_005DAC98(s32 text_id, s32 show_first, s32 show_second) {
+    func_L01_00517190_005DAC98(0x20016, text_id);
+    if (text_id == 0xED36) {
         func_L01_00516470(0x20017, 0.1f, D_001D7FD0_sda + 0.866f);
         func_L01_00516470(0x20018, 0.1f, D_001D7FD0_sda + 0.91f);
-    } else if (a0 == 0xED37) {
+    } else if (text_id == 0xED37) {
         func_L01_00516470(0x20017, 0.1f, D_001D7FD0_sda + 0.854f);
         func_L01_00516470(0x20018, 0.1f, D_001D7FD0_sda + 0.89f);
-    } else if (a0 == 0xED4B) {
+    } else if (text_id == 0xED4B) {
         func_L01_00516470(0x20017, 0.1f, 0.854f);
     }
-    if (a1 != 0) {
+    if (show_first != 0) {
         func_L01_00516AA0(0x20017, 1, 1);
     }
-    if (a2 != 0) {
+    if (show_second != 0) {
         func_L01_00516AA0(0x20018, 1, 1);
     }
 }

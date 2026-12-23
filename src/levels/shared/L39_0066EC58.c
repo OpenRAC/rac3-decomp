@@ -1,54 +1,58 @@
 #include "common.h"
 
 /* localdecomp:start func_L39_0066EC58 */
-void func_L39_0066EC58(u8 *buf, s32 val, s32 *bitpos, s32 n) {
-    u8 nbits = n;
+/* Writes the low n bits of val into a bit stream, most significant first, starting at bit
+   *bitpos, and advances *bitpos. */
+void func_L39_0066EC58(u8 *stream, s32 value, s32 *bitpos, s32 count) {
+    u8 bits_left = count;
     s32 byte;
     s32 bit;
     s32 avail;
     u8 take;
     u8 shift;
     u8 mask;
-    s32 rem;
+    s32 remaining;
 
     byte = *bitpos / 8;
     bit = *bitpos % 8;
-    buf += byte;
+    stream += byte;
     avail = 8 - bit;
-    if (avail < nbits) {
+    if (avail < bits_left) {
         take = avail;
         shift = 0;
     } else {
-        take = nbits;
-        shift = 8 - (nbits + bit);
+        take = bits_left;
+        shift = 8 - (bits_left + bit);
     }
     *bitpos += take;
     mask = 0xFF >> (8 - take);
-    rem = nbits - take;
-    nbits = rem;
-    *buf = (*buf & ~(mask << shift)) | ((mask & (val >> rem)) << shift);
-    while (nbits != 0) {
+    remaining = bits_left - take;
+    bits_left = remaining;
+    *stream = (*stream & ~(mask << shift)) | ((mask & (value >> remaining)) << shift);
+    while (bits_left != 0) {
         u8 m;
 
-        buf++;
-        if (nbits > 8) {
+        stream++;
+        if (bits_left > 8) {
             shift = 0;
             take = 8;
         } else {
-            take = nbits;
-            shift = 8 - nbits;
+            take = bits_left;
+            shift = 8 - bits_left;
         }
         *bitpos += take;
         m = 0xFF >> (8 - take);
-        rem = nbits - take;
-        nbits = rem;
-        *buf = (*buf & ~(m << shift)) | ((m & (val >> rem)) << shift);
+        remaining = bits_left - take;
+        bits_left = remaining;
+        *stream = (*stream & ~(m << shift)) | ((m & (value >> remaining)) << shift);
     }
 }
 /* localdecomp:end func_L39_0066EC58 */
 
 /* localdecomp:start func_L39_0066ED88 */
-s32 func_L39_0066ED88(u8 *buf, s32 *bitpos, u8 nbits) {
+/* Reads nbits bits, most significant first, from a bit stream at bit *bitpos, advances *bitpos
+   and returns the value. */
+s32 func_L39_0066ED88(u8 *stream, s32 *bitpos, u8 bits_left) {
     s32 byte;
     s32 bit;
     s32 avail;
@@ -56,40 +60,40 @@ s32 func_L39_0066ED88(u8 *buf, s32 *bitpos, u8 nbits) {
     u8 shift;
     u8 mask;
     s32 result;
-    s32 rem;
+    s32 remaining;
 
     byte = *bitpos / 8;
     bit = *bitpos % 8;
-    buf += byte;
+    stream += byte;
     avail = 8 - bit;
-    if (avail < nbits) {
+    if (avail < bits_left) {
         take = avail;
         shift = 0;
     } else {
-        take = nbits;
-        shift = 8 - (nbits + bit);
+        take = bits_left;
+        shift = 8 - (bits_left + bit);
     }
     *bitpos += take;
     mask = (0xFF >> (8 - take)) << shift;
-    rem = nbits - take;
-    result = ((*buf & mask) >> shift) << rem;
-    nbits = rem;
-    while (nbits != 0) {
+    remaining = bits_left - take;
+    result = ((*stream & mask) >> shift) << remaining;
+    bits_left = remaining;
+    while (bits_left != 0) {
         u8 m;
 
-        buf++;
-        if (nbits > 8) {
+        stream++;
+        if (bits_left > 8) {
             shift = 0;
             take = 8;
         } else {
-            take = nbits;
-            shift = 8 - nbits;
+            take = bits_left;
+            shift = 8 - bits_left;
         }
         *bitpos += take;
         m = (0xFF >> (8 - take)) << shift;
-        rem = nbits - take;
-        result |= ((*buf & m) >> shift) << rem;
-        nbits = rem;
+        remaining = bits_left - take;
+        result |= ((*stream & m) >> shift) << remaining;
+        bits_left = remaining;
     }
     return result;
 }
@@ -106,18 +110,20 @@ typedef struct {
 extern void func_0038CC88(char *, char *, s32);
 extern f32 func_001369D0(f32);
 
-s32 func_L39_0066EE90(Obj *o, char *dst) {
-    s32 ret;
+/* Writes the packed input block to dst: the 8 bytes of left stick samples, then the button bit
+   stream. Returns its length in bytes, or 0 when no group of four frames is complete. */
+s32 func_L39_0066EE90(Obj *input, char *out) {
+    s32 length;
 
-    if (o->count == -1) {
-        ret = 0;
+    if (input->count == -1) {
+        length = 0;
     } else {
-        func_0038CC88(dst, o->head, 8);
-        dst += 8;
-        func_0038CC88(dst, o->bits, (s32)func_001369D0(o->count * 0.125f));
-        ret = (s32)func_001369D0(o->count * 0.125f) + 8;
+        func_0038CC88(out, input->head, 8);
+        out += 8;
+        func_0038CC88(out, input->bits, (s32)func_001369D0(input->count * 0.125f));
+        length = (s32)func_001369D0(input->count * 0.125f) + 8;
     }
-    return ret;
+    return length;
 }
 /* localdecomp:end func_L39_0066EE90 */
 
@@ -149,66 +155,69 @@ extern s32 D_L39_002463A4;
 extern u8 D_L39_002463AE[] __attribute__((section(".sdata")));
 extern u8 D_L39_002463AC[] __attribute__((section(".sdata")));
 
-void func_L39_0066EF48(Ctx_0066EF48 *ctx, u8 *src, s32 mode, S_0066EF48 *obj) {
-    u8 *s;
-    s32 idx;
-    s32 prev;
-    s32 diff;
-    s32 b;
-    s32 n;
-    s32 saved;
+/* Adds one frame of pad input to a group of four: stores buttons and sticks and appends to the
+   bit stream which buttons changed (all 16 bits when four or more did). Uses neutral input while
+   the context's word at +0x1CC is set. */
+void func_L39_0066EF48(Ctx_0066EF48 *ctx, u8 *pad_data, s32 pad_mode, S_0066EF48 *input) {
+    u8 *data;
+    s32 frame;
+    s32 prev_buttons;
+    s32 changed;
+    s32 bit;
+    s32 changes;
+    s32 start_pos;
 
-    s = ctx->f1CC ? D_L39_002463A8 : src;
-    idx = obj->count % 4;
-    func_0038CC88((char *)&obj->w[idx], (char *)s + 2, 2);
-    if (mode >= 8) {
-        func_0038CC88((char *)&obj->w[idx + 4], (char *)s + 6, 2);
-        func_0038CC88((char *)&obj->w[idx + 8], (char *)s + 4, 2);
+    data = ctx->f1CC ? D_L39_002463A8 : pad_data;
+    frame = input->count % 4;
+    func_0038CC88((char *)&input->w[frame], (char *)data + 2, 2);
+    if (pad_mode >= 8) {
+        func_0038CC88((char *)&input->w[frame + 4], (char *)data + 6, 2);
+        func_0038CC88((char *)&input->w[frame + 8], (char *)data + 4, 2);
     } else {
-        func_0038CC88((char *)&obj->w[idx + 4], (char *)D_L39_002463AE, 2);
-        func_0038CC88((char *)&obj->w[idx + 8], (char *)D_L39_002463AC, 2);
+        func_0038CC88((char *)&input->w[frame + 4], (char *)D_L39_002463AE, 2);
+        func_0038CC88((char *)&input->w[frame + 8], (char *)D_L39_002463AC, 2);
     }
-    saved = obj->pos;
-    prev = 0xFFFF;
-    if (idx > 0) {
-        prev = obj->w[idx - 1];
+    start_pos = input->pos;
+    prev_buttons = 0xFFFF;
+    if (frame > 0) {
+        prev_buttons = input->w[frame - 1];
     }
-    diff = obj->w[idx] ^ prev;
-    n = 0;
-    for (b = 0; b < 16 && n < 4; b++) {
-        if ((diff >> b) & 1) {
-            if (n != 0) {
-                func_L39_0066EC58((u8 *)obj + 0x19, 0, &obj->pos, 1);
+    changed = input->w[frame] ^ prev_buttons;
+    changes = 0;
+    for (bit = 0; bit < 16 && changes < 4; bit++) {
+        if ((changed >> bit) & 1) {
+            if (changes != 0) {
+                func_L39_0066EC58((u8 *)input + 0x19, 0, &input->pos, 1);
             }
-            func_L39_0066EC58((u8 *)obj + 0x19, b, &obj->pos, 4);
-            n++;
+            func_L39_0066EC58((u8 *)input + 0x19, bit, &input->pos, 4);
+            changes++;
         }
     }
-    if (n == 0) {
-        obj->nib &= ~(1 << idx);
+    if (changes == 0) {
+        input->nib &= ~(1 << frame);
     } else {
-        if (n >= 4) {
-            obj->pos = saved;
-            func_L39_0066EC58((u8 *)obj + 0x19, obj->w[idx] >> 12, &obj->pos, 4);
-            func_L39_0066EC58((u8 *)obj + 0x19, 0, &obj->pos, 1);
-            func_L39_0066EC58((u8 *)obj + 0x19, (obj->w[idx] & 0xF00) >> 8, &obj->pos, 4);
-            func_L39_0066EC58((u8 *)obj + 0x19, 0, &obj->pos, 1);
-            func_L39_0066EC58((u8 *)obj + 0x19, (obj->w[idx] & 0xF0) >> 4, &obj->pos, 4);
-            func_L39_0066EC58((u8 *)obj + 0x19, 0, &obj->pos, 1);
-            func_L39_0066EC58((u8 *)obj + 0x19, obj->w[idx] & 0xF, &obj->pos, 4);
+        if (changes >= 4) {
+            input->pos = start_pos;
+            func_L39_0066EC58((u8 *)input + 0x19, input->w[frame] >> 12, &input->pos, 4);
+            func_L39_0066EC58((u8 *)input + 0x19, 0, &input->pos, 1);
+            func_L39_0066EC58((u8 *)input + 0x19, (input->w[frame] & 0xF00) >> 8, &input->pos, 4);
+            func_L39_0066EC58((u8 *)input + 0x19, 0, &input->pos, 1);
+            func_L39_0066EC58((u8 *)input + 0x19, (input->w[frame] & 0xF0) >> 4, &input->pos, 4);
+            func_L39_0066EC58((u8 *)input + 0x19, 0, &input->pos, 1);
+            func_L39_0066EC58((u8 *)input + 0x19, input->w[frame] & 0xF, &input->pos, 4);
         } else {
-            func_L39_0066EC58((u8 *)obj + 0x19, 1, &obj->pos, 1);
+            func_L39_0066EC58((u8 *)input + 0x19, 1, &input->pos, 1);
         }
-        obj->nib |= 1 << idx;
+        input->nib |= 1 << frame;
     }
-    obj->count++;
-    if ((obj->count & 3) == 0) {
-        obj->saved = obj->pos;
-        D_L39_002463A0 += obj->pos + 4;
+    input->count++;
+    if ((input->count & 3) == 0) {
+        input->saved = input->pos;
+        D_L39_002463A0 += input->pos + 4;
         D_L39_002463A4 += 4;
-        obj->pos = 0;
+        input->pos = 0;
     } else {
-        obj->saved = -1;
+        input->saved = -1;
     }
 }
 /* localdecomp:end func_L39_0066EF48 */
@@ -230,76 +239,81 @@ extern s32 func_L39_0066ED88(u8 *, s32 *, u8);
 extern u8 D_L39_002463A8[0x14] __attribute__((section(".sdata")));
 __asm__(".extern D_L39_002463A8, 8");
 
-s32 func_L39_0066F260(u8 mask, Slot_0066F260 *obj) {
-    Loc_0066F260 loc;
-    u16 cur;
+/* Unpacks a block of four frames of pad input into the four 0x14-byte pad buffers; mask has a
+   bit per frame whose buttons changed. Also copies the 0x11 bytes that follow the block to +0x50
+   and returns the block's length. */
+s32 func_L39_0066F260(u8 changed_mask, Slot_0066F260 *frames) {
+    Loc_0066F260 packed;
+    u16 buttons;
     s32 bitpos;
-    s32 last;
-    u16 *curp;
+    s32 prev_buttons;
+    u16 *buttons_ptr;
     s32 i;
-    s32 j;
-    s32 r;
-    s32 saved;
-    s32 n;
-    u8 *buf;
+    s32 changes;
+    s32 end_flag;
+    s32 start_pos;
+    s32 length;
+    u8 *stream;
     s32 k;
     s32 m;
 
-    func_0038CC88((char *)&loc, (char *)obj, 0x30);
-    func_0038CC88((char *)&obj[0], (char *)D_L39_002463A8, 0x14);
-    func_0038CC88((char *)&obj[1], (char *)D_L39_002463A8, 0x14);
-    func_0038CC88((char *)&obj[2], (char *)D_L39_002463A8, 0x14);
-    func_0038CC88((char *)&obj[3], (char *)D_L39_002463A8, 0x14);
-    func_0038CC88((char *)obj + 6, (char *)&loc.hdr[0], 2);
-    func_0038CC88((char *)obj + 0x1A, (char *)&loc.hdr[1], 2);
-    func_0038CC88((char *)obj + 0x2E, (char *)&loc.hdr[2], 2);
-    func_0038CC88((char *)obj + 0x42, (char *)&loc.hdr[3], 2);
-    buf = loc.bits;
-    last = 0xFFFF;
-    curp = &cur;
+    func_0038CC88((char *)&packed, (char *)frames, 0x30);
+    func_0038CC88((char *)&frames[0], (char *)D_L39_002463A8, 0x14);
+    func_0038CC88((char *)&frames[1], (char *)D_L39_002463A8, 0x14);
+    func_0038CC88((char *)&frames[2], (char *)D_L39_002463A8, 0x14);
+    func_0038CC88((char *)&frames[3], (char *)D_L39_002463A8, 0x14);
+    func_0038CC88((char *)frames + 6, (char *)&packed.hdr[0], 2);
+    func_0038CC88((char *)frames + 0x1A, (char *)&packed.hdr[1], 2);
+    func_0038CC88((char *)frames + 0x2E, (char *)&packed.hdr[2], 2);
+    func_0038CC88((char *)frames + 0x42, (char *)&packed.hdr[3], 2);
+    stream = packed.bits;
+    prev_buttons = 0xFFFF;
+    buttons_ptr = &buttons;
     bitpos = 0;
-    cur = last;
+    buttons = prev_buttons;
     for (i = 0; i < 4; i++) {
         k = i;
         if (i > 0) {
             m = i - 1;
-            last = obj[m].lo | (obj[m].hi << 8);
+            prev_buttons = frames[m].lo | (frames[m].hi << 8);
         } else {
             bitpos = 0;
         }
-        cur = last;
-        if ((mask >> i) & 1) {
-            saved = bitpos;
-            j = 0;
+        buttons = prev_buttons;
+        if ((changed_mask >> i) & 1) {
+            start_pos = bitpos;
+            changes = 0;
             do {
-                j++;
-                cur ^= 1 << func_L39_0066ED88(buf, &bitpos, 4);
-                r = func_L39_0066ED88(buf, &bitpos, 1) != 0;
-            } while (r == 0 && j < 3);
-            if (j == 3 && r == 0) {
-                bitpos = saved;
-                cur = 0;
-                cur |= func_L39_0066ED88(buf, &bitpos, 4) << 12;
-                func_L39_0066ED88(buf, &bitpos, 1);
-                cur |= func_L39_0066ED88(buf, &bitpos, 4) << 8;
-                func_L39_0066ED88(buf, &bitpos, 1);
-                cur |= func_L39_0066ED88(buf, &bitpos, 4) << 4;
-                func_L39_0066ED88(buf, &bitpos, 1);
-                cur |= func_L39_0066ED88(buf, &bitpos, 4);
+                changes++;
+                buttons ^= 1 << func_L39_0066ED88(stream, &bitpos, 4);
+                end_flag = func_L39_0066ED88(stream, &bitpos, 1) != 0;
+            } while (end_flag == 0 && changes < 3);
+            if (changes == 3 && end_flag == 0) {
+                bitpos = start_pos;
+                buttons = 0;
+                buttons |= func_L39_0066ED88(stream, &bitpos, 4) << 12;
+                func_L39_0066ED88(stream, &bitpos, 1);
+                buttons |= func_L39_0066ED88(stream, &bitpos, 4) << 8;
+                func_L39_0066ED88(stream, &bitpos, 1);
+                buttons |= func_L39_0066ED88(stream, &bitpos, 4) << 4;
+                func_L39_0066ED88(stream, &bitpos, 1);
+                buttons |= func_L39_0066ED88(stream, &bitpos, 4);
             }
         }
-        func_0038CC88((char *)obj + k * 0x14 + 2, (char *)curp, 2);
+        func_0038CC88((char *)frames + k * 0x14 + 2, (char *)buttons_ptr, 2);
     }
-    n = (s32)func_001369D0(bitpos * 0.125f) + 8;
-    func_0038CC88((char *)obj + 0x50, (char *)&loc + n, 0x11);
-    return n;
+    length = (s32)func_001369D0(bitpos * 0.125f) + 8;
+    func_0038CC88((char *)frames + 0x50, (char *)&packed + length, 0x11);
+    return length;
 }
 /* localdecomp:end func_L39_0066F260 */
 
 /* localdecomp:start func_L39_0066F558 */
+/* Maps four damage source classes (0x109F, 0x109A, 0x109D, 0x1A1B) to the codes -10 to -7 used
+   in place of a killer's player index; -1 otherwise. */
 /* Retail case-block order: 0x109F, 0x109A, 0x109D, 0x1A1B (fixes block layout). */
-s32 func_L39_0066F558(s32 kind) {
-    switch (kind) {
+s32 func_L39_0066F558(s32 moby_class) {
+    switch (moby_class) {
     case 0x109F: return -10;
     case 0x109A: return -9;
     case 0x109D: return -8;
@@ -310,9 +324,10 @@ s32 func_L39_0066F558(s32 kind) {
 /* localdecomp:end func_L39_0066F558 */
 
 /* localdecomp:start func_L39_0066F5C0 */
-s32 func_L39_0066F5C0(s32 x)
+/* Turns a killer code from -10 to -7 into an index from 0 to 3; -1 for anything else. */
+s32 func_L39_0066F5C0(s32 code)
 {
-    switch (x) {
+    switch (code) {
     case -10: return 0;
     case -9: return 1;
     case -8: return 2;
@@ -373,9 +388,12 @@ extern S_0066F628_C D_001A5CD0;
 extern s32 D_L39_002412DC;
 extern void func_0011D534(void *, s32, s32);
 
-void func_L39_0066F628(s32 a0, S_0066F628_A *a1, s32 a2, S_0066F628_B *a3) {
-    s32 i, j, k, l, m, n, lim, v;
-    D_L39_00352940.f0 = a0;
+/* Initializes the match state from the time limit, team data, scores and spawn point list, and
+   works out how many of the best spawn points to choose among (8 or less, or a third of them if
+   more). */
+void func_L39_0066F628(s32 time_limit, S_0066F628_A *team_data, s32 scores, S_0066F628_B *spawn_list) {
+    s32 i, j, k, l, m, n, min_candidates, third;
+    D_L39_00352940.f0 = time_limit;
     D_L39_00352940.f4 = -1;
     D_L39_00352940.f10 = -1;
     D_L39_00352940.f1A8 = 0;
@@ -388,7 +406,7 @@ void func_L39_0066F628(s32 a0, S_0066F628_A *a1, s32 a2, S_0066F628_B *a3) {
     D_L39_0024CFA0 = 0;
     for (j = 2; j >= 0; j--) D_L39_00352940.e[j].d = 0;
     for (k = 0; k < 8; k++) {
-        if (a1->f60[k] != -1) D_L39_00352940.f1F4++;
+        if (team_data->f60[k] != -1) D_L39_00352940.f1F4++;
     }
     for (l = 1; l >= 0; l--) D_L39_00352940.f1F8[l] = 0;
     for (i = 0; i < 8; i++) {
@@ -406,9 +424,9 @@ void func_L39_0066F628(s32 a0, S_0066F628_A *a1, s32 a2, S_0066F628_B *a3) {
     D_L39_00352940.f204 = 0;
     D_L39_00352940.f208 = 0;
     func_0011D534(D_L39_00352940.f78, 0, 0x120);
-    D_L39_00352940.f20C = a1;
-    D_L39_00352940.f210 = a2;
-    D_L39_00352940.f214 = a3;
+    D_L39_00352940.f20C = team_data;
+    D_L39_00352940.f210 = scores;
+    D_L39_00352940.f214 = spawn_list;
     for (i = 0; i < 8; i++) {
         D_L39_00352940.f20C->f88[i] = 6;
         D_L39_00352940.f20C->fA8[i] = -1;
@@ -422,15 +440,15 @@ void func_L39_0066F628(s32 a0, S_0066F628_A *a1, s32 a2, S_0066F628_B *a3) {
     D_L39_00352940.f20C->fC8[D_L39_00352940.f20C->f84] = 1;
     D_L39_00352940.f20C->fE8[D_L39_00352940.f20C->f84] = 100;
     D_L39_00352940.f214->f104 = 0;
-    lim = 8;
-    if (D_L39_00352940.f214->f108 <= lim) {
+    min_candidates = 8;
+    if (D_L39_00352940.f214->f108 <= min_candidates) {
         n = 0;
         for (m = 0; m < 64; m++) {
             if (D_L39_00352940.f214->f0[m] != -1) n++;
         }
-        if ((u32)(D_L39_002412DC - 0x2E) <= 3) lim = 4;
-        v = (s32)((f32)n * 0.33f);
-        D_L39_00352940.f214->f108 = (lim < v) ? v : lim;
+        if ((u32)(D_L39_002412DC - 0x2E) <= 3) min_candidates = 4;
+        third = (s32)((f32)n * 0.33f);
+        D_L39_00352940.f214->f108 = (min_candidates < third) ? third : min_candidates;
     }
 }
 /* localdecomp:end func_L39_0066F628 */

@@ -44,6 +44,8 @@ __asm__(".extern D_001D8950, 4");
 __asm__(".extern D_001D8958, 4");
 __asm__(".extern D_001D8954, 4");
 extern s32 func_003B5060(s32);
+/* Builds the main menu: its frame, the five entries with their text, and the highlight and
+   separator sprites. */
 void func_003B4878(void) {
     f32 half = 0.5f;
     f32 one = 1.0f;
@@ -51,7 +53,7 @@ void func_003B4878(void) {
     f32 zero;
     s32 i, j;
     E_3AF2C0 *e;
-    f32 y, step;
+    f32 entry_y, entry_spacing;
     func_003E8EF0(0xD0000, 0x3D, 0x332299DE, half, half, one, one, D_001D894C);
     func_003E8EF0(0xD0001, 0x3E, 0x332299DE, half, half, one, one, D_001D894C);
     func_003E8EF0(0xD0002, 0x3F, 0x331465B7, half, half, one, one, D_001D894C);
@@ -78,14 +80,14 @@ void func_003B4878(void) {
     }
     func_003E8348(0x11, 0xD0025);
     {
-    s32 id = 0x169C;
-    step = D_001D8940;
-    y = D_001D8944;
+    s32 special_text_id = 0x169C;
+    entry_spacing = D_001D8940;
+    entry_y = D_001D8944;
     for (i = 4, j = 0; i >= 0; i--, j++) {
-        if (D_00337640_003B4878[j].x4 == id) y = 0.558f;
-        func_003E73B8(D_00337640_003B4878[j].x0, 0.5f, y);
-        if (D_00337640_003B4878[j].x4 == id) y = 0.647f;
-        else y += step;
+        if (D_00337640_003B4878[j].x4 == special_text_id) entry_y = 0.558f;
+        func_003E73B8(D_00337640_003B4878[j].x0, 0.5f, entry_y);
+        if (D_00337640_003B4878[j].x4 == special_text_id) entry_y = 0.647f;
+        else entry_y += entry_spacing;
     }
     }
     func_003E9138(0x5B0000, 0x332299DE, 0xED5A, D_001D8950, D_001D8958, -0.07f, 0.08615385f);
@@ -137,16 +139,18 @@ __asm__(".extern D_001D8974, 4");
 __asm__(".extern D_001D8978, 4");
 __asm__(".extern D_001D8998, 8");
 __asm__(".extern D_001D8980, 8");
-void func_003B4CD0(void *arg0) {
+/* Runs one frame of the main menu: moves the selection with up and down, runs the entry's action
+   on cross and highlights the selected entry. */
+void func_003B4CD0(void *screen) {
     s32 i;
-    s32 t;
+    s32 pressed;
     s32 found;
     for (i = 0; i < 4; i++) {
         func_003E73B8(i + 0x5B0002, 0.5f, D_001D8960[i]);
         func_003E81F0(i + 0x5B0002, D_001D8970, 0.006667f);
     }
-    t = *(s32 *)(D_001D52FC_003B4CD0 + 0x1C4);
-    if (t & 0x4000) {
+    pressed = *(s32 *)(D_001D52FC_003B4CD0 + 0x1C4);
+    if (pressed & 0x4000) {
         found = 0;
         do {
             D_001D8948++;
@@ -154,7 +158,7 @@ void func_003B4CD0(void *arg0) {
             if (D_00337640[D_001D8948].b8) found = 1;
         } while (found == 0);
         func_003A5348(3, 0, 0);
-    } else if (t & 0x1000) {
+    } else if (pressed & 0x1000) {
         found = 0;
         do {
             D_001D8948--;
@@ -162,15 +166,15 @@ void func_003B4CD0(void *arg0) {
             if (D_00337640[D_001D8948].b8) found = 1;
         } while (found == 0);
         func_003A5348(3, 0, 0);
-    } else if (t & 0x40) {
+    } else if (pressed & 0x40) {
         if (D_00337640[D_001D8948].b8 && D_00337640[D_001D8948].fnC) {
             D_00337640[D_001D8948].fnC();
             func_003A5348(4, 0, 0);
         }
-    } else if (!(t & 0x910)) {
+    } else if (!(pressed & 0x910)) {
         if (func_003BB0C0()) {
             func_003BB0C8();
-            func_003E6FF8(arg0);
+            func_003E6FF8(screen);
         }
     }
     if (D_001DA13C == 0) {

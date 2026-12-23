@@ -15,28 +15,30 @@ extern void func_003D0DC0(s32, s32, s32);
 extern s32 func_003DEDB0(s32, s32, s32);
 extern s32 func_003E15F0(s32, s32, s32);
 extern u8 D_002FF700[];
-void func_003D11B8(s32 arg0) {
-    s32 temp_2;
-    s32 temp_4;
-    s32 temp_4_2;
-    s32 temp_4_3;
-    void *temp_16;
+/* Releases the pieces listed for one point light: passes each of the three runs in its buffer to
+   the matching removal routine and empties the run. */
+void func_003D11B8(s32 light_index) {
+    s32 buffer;
+    s32 first_run;
+    s32 second_run;
+    s32 third_run;
+    void *cache;
 
-    temp_16 = (arg0 * 0x30) + D_002FF700;
-    temp_2 = (*(s32 *)((u8 *)temp_16 + 0xC));
-    if (temp_2 != 0) {
-        temp_4 = temp_2 + ((*(s16 *)((u8 *)temp_16 + 0)) * 2);
-        func_003DEDB0(temp_4, temp_4 + ((*(s16 *)((u8 *)temp_16 + 2)) * 2), arg0);
-        temp_4_2 = (*(s32 *)((u8 *)temp_16 + 0xC)) + ((*(s16 *)((u8 *)temp_16 + 4)) * 2);
-        (*(s16 *)((u8 *)temp_16 + 0)) = 0;
-        (*(s16 *)((u8 *)temp_16 + 2)) = 0;
-        func_003E15F0(temp_4_2, temp_4_2 + ((*(s16 *)((u8 *)temp_16 + 6)) * 2), arg0);
-        temp_4_3 = (*(s32 *)((u8 *)temp_16 + 0xC)) + ((*(s16 *)((u8 *)temp_16 + 8)) * 2);
-        (*(s16 *)((u8 *)temp_16 + 4)) = 0;
-        (*(s16 *)((u8 *)temp_16 + 6)) = 0;
-        func_003D0DC0(temp_4_3, temp_4_3 + ((*(s16 *)((u8 *)temp_16 + 0xA)) * 2), arg0);
-        (*(s16 *)((u8 *)temp_16 + 8)) = 0;
-        (*(s16 *)((u8 *)temp_16 + 0xA)) = 0;
+    cache = (light_index * 0x30) + D_002FF700;
+    buffer = (*(s32 *)((u8 *)cache + 0xC));
+    if (buffer != 0) {
+        first_run = buffer + ((*(s16 *)((u8 *)cache + 0)) * 2);
+        func_003DEDB0(first_run, first_run + ((*(s16 *)((u8 *)cache + 2)) * 2), light_index);
+        second_run = (*(s32 *)((u8 *)cache + 0xC)) + ((*(s16 *)((u8 *)cache + 4)) * 2);
+        (*(s16 *)((u8 *)cache + 0)) = 0;
+        (*(s16 *)((u8 *)cache + 2)) = 0;
+        func_003E15F0(second_run, second_run + ((*(s16 *)((u8 *)cache + 6)) * 2), light_index);
+        third_run = (*(s32 *)((u8 *)cache + 0xC)) + ((*(s16 *)((u8 *)cache + 8)) * 2);
+        (*(s16 *)((u8 *)cache + 4)) = 0;
+        (*(s16 *)((u8 *)cache + 6)) = 0;
+        func_003D0DC0(third_run, third_run + ((*(s16 *)((u8 *)cache + 0xA)) * 2), light_index);
+        (*(s16 *)((u8 *)cache + 8)) = 0;
+        (*(s16 *)((u8 *)cache + 0xA)) = 0;
     }
 }
 /* localdecomp:end func_003D11B8 */
@@ -59,29 +61,33 @@ __asm__(".extern D_001DA6C8, 16");
 extern f32 D_001DA6C0_003D1280;
 __asm__(".extern D_001DA6C0_003D1280, 4");
 extern u8 D_001DA6D0_003D1280[] __attribute__((section(".sdata")));
-void func_003D1280(void *in, f32 scale) {
-    f32 v[4];
-    *(u128_3CB958 *)D_001DA6B0 = *(u128_3CB958 *)in;
-    func_0038D1C8(v, in);
+/* Sets up the projection axes for a shadow along a direction: keeps the direction in D_001DA6B0
+   and a copy scaled by scale in D_001DA6D0, and builds in D_001DA6C0 a unit vector perpendicular
+   to it. */
+void func_003D1280(void *direction, f32 scale) {
+    f32 abs_direction[4];
+    *(u128_3CB958 *)D_001DA6B0 = *(u128_3CB958 *)direction;
+    func_0038D1C8(abs_direction, direction);
     func_0038D200((f32 *)D_001DA6D0_003D1280, D_001DA6B0, scale);
-    if (v[0] < v[1]) {
-        if (v[0] < v[2]) {
-            D_001DA6C0 = v[0];
-            D_001DA6C4 = v[2];
-            D_001DA6C8 = v[1];
+    /* Reorder the absolute components to get a vector that cannot be parallel to the direction. */
+    if (abs_direction[0] < abs_direction[1]) {
+        if (abs_direction[0] < abs_direction[2]) {
+            D_001DA6C0 = abs_direction[0];
+            D_001DA6C4 = abs_direction[2];
+            D_001DA6C8 = abs_direction[1];
         } else {
-            D_001DA6C0_003D1280 = v[1];
-            D_001DA6C4 = v[0];
-            D_001DA6C8 = v[2];
+            D_001DA6C0_003D1280 = abs_direction[1];
+            D_001DA6C4 = abs_direction[0];
+            D_001DA6C8 = abs_direction[2];
         }
-    } else if (v[1] < v[2]) {
-        D_001DA6C0 = v[2];
-        D_001DA6C4 = v[1];
-        D_001DA6C8 = v[0];
+    } else if (abs_direction[1] < abs_direction[2]) {
+        D_001DA6C0 = abs_direction[2];
+        D_001DA6C4 = abs_direction[1];
+        D_001DA6C8 = abs_direction[0];
     } else {
-        D_001DA6C0_003D1280 = v[1];
-        D_001DA6C4 = v[0];
-        D_001DA6C8 = v[2];
+        D_001DA6C0_003D1280 = abs_direction[1];
+        D_001DA6C4 = abs_direction[0];
+        D_001DA6C8 = abs_direction[2];
     }
     func_0038D270(&D_001DA6C0, &D_001DA6C0, D_001DA6B0);
     func_0038D348((s32)&D_001DA6C0, (s32)&D_001DA6C0, 1.0f);
@@ -91,10 +97,12 @@ void func_003D1280(void *in, f32 scale) {
 /* localdecomp:start func_003D1390 */
 void func_003D1DD8(s16 *);
 void func_003D1F20(s16 *);
-char *func_003D1390(s16 *p) {
-    char *q = (char *)p;
-    if (*p == 0) { func_003D1DD8(p); q += 0x20; }
-    else if (*p == 1) { func_003D1F20(p); q += 0x30; }
-    return q;
+/* Builds the outline of one shadow caster shape (type 0 or type 1) and returns the address of
+   the next record: 0x20 bytes on for type 0, 0x30 for type 1. */
+char *func_003D1390(s16 *shape) {
+    char *next = (char *)shape;
+    if (*shape == 0) { func_003D1DD8(shape); next += 0x20; }
+    else if (*shape == 1) { func_003D1F20(shape); next += 0x30; }
+    return next;
 }
 /* localdecomp:end func_003D1390 */

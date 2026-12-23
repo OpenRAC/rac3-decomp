@@ -37,19 +37,20 @@ extern s32 func_L01_00518728(s32 arg0, s32 arg1, s32 arg2);
 extern s32 func_003E7F20(s32, s32);
 extern void func_003E8630(s32, s32);
 
-void func_L01_00497090(s32 a, s32 b) {
-    f32 *v = (f32 *)b;
-    f32 h = D_L01_001D91F4 / 416.0f;
-    f32 w = D_L01_001D91F0 * 0.001953125f;
+/* Shrinks the rectangle by a margin and creates a scrolling text box filling it. */
+void func_L01_00497090(s32 parent_id, s32 rect) {
+    f32 *area = (f32 *)rect;
+    f32 margin_y = D_L01_001D91F4 / 416.0f;
+    f32 margin_x = D_L01_001D91F0 * 0.001953125f;
 
-    v[2] -= w;
-    v[3] -= h;
-    func_003E9358(0x470012, 0, 0x8066CCFF, v[0], v[1], v[2], v[3], 1.0f);
+    area[2] -= margin_x;
+    area[3] -= margin_y;
+    func_003E9358(0x470012, 0, 0x8066CCFF, area[0], area[1], area[2], area[3], 1.0f);
     func_L01_00516AA0(0x470012, 0x40, 1);
     func_L01_00518728(0x470012, 4, 0);
     func_L01_00518728(0x470012, 8, 0);
     func_003E7F20(0x470012, 1);
-    func_003E8630(a, 0x470012);
+    func_003E8630(parent_id, 0x470012);
 }
 /* localdecomp:end func_L01_00497090 */
 
@@ -59,8 +60,10 @@ extern void func_L01_00497210(s32 a, s32 b);
 extern void func_L01_004973B0(s32 a, s32 b);
 extern void func_L01_00497AC8(void *, s32, s32, s32, s32, s32, f32, f32);
 
-void func_L01_00497180(s32 a, s32 b) {
-    func_L01_00497AC8(func_L01_00497210, a, b, 0, 1, 1, D_L01_001D91F8, 1.0f);
-    func_L01_00497AC8(func_L01_004973B0, a, b, 2, 1, 1, D_L01_001D91F8, 1.0f);
+/* Splits the area into a left panel of three sprites (func_L01_00497210) and a right panel of
+   two texts (func_L01_004973B0). */
+void func_L01_00497180(s32 parent_id, s32 rect) {
+    func_L01_00497AC8(func_L01_00497210, parent_id, rect, 0, 1, 1, D_L01_001D91F8, 1.0f);
+    func_L01_00497AC8(func_L01_004973B0, parent_id, rect, 2, 1, 1, D_L01_001D91F8, 1.0f);
 }
 /* localdecomp:end func_L01_00497180 */

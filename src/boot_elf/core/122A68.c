@@ -325,15 +325,16 @@ extern char D_00150A50_00122A68[];
 extern char D_00150A60_00122A68[];
 extern int func_0011EE20();
 
+/* Creates the two file I/O locks, semaphores with one token each, the first time it is called. */
 void func_00122A68(void) {
-    S_122A68 sp;
+    S_122A68 sema_params;
     if (D_0013DC90_00122A68[0] == -1) {
-        sp.f8 = 1;
-        sp.f14 = (s32)D_00150A50_00122A68;
-        sp.f4 = 1;
-        D_0013DC90_00122A68[0] = func_0011EE20(&sp);
-        sp.f14 = (s32)D_00150A60_00122A68;
-        D_0013DC94_00122A68[0] = func_0011EE20(&sp);
+        sema_params.f8 = 1;
+        sema_params.f14 = (s32)D_00150A50_00122A68;
+        sema_params.f4 = 1;
+        D_0013DC90_00122A68[0] = func_0011EE20(&sema_params);
+        sema_params.f14 = (s32)D_00150A60_00122A68;
+        D_0013DC94_00122A68[0] = func_0011EE20(&sema_params);
     }
 }
 /* localdecomp:end func_00122A68 */

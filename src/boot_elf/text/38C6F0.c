@@ -560,18 +560,20 @@ extern u8 D_001D7740[];
 extern s32 D_001D4BD0[];
 extern s32 D_001D4BD4[];
 extern void func_0038C628(unsigned long *, s32);
-void func_0038C6F0(s32 a, s32 b, s32 c, s32 d, unsigned long e, s32 g) {
-    unsigned long v[4];
-    s32 y = D_001D4BD4[0];
-    s32 x = D_001D4BD0[0];
-    s32 D = (d << 4) + y - 8;
-    s32 C = (c << 4) + x - 8;
-    s32 B = (b << 4) + y - 8;
-    s32 A = (a << 4) + x - 8;
-    v[0] = (unsigned long)A | ((unsigned long)B << 16) | (e << 32);
-    v[1] = (unsigned long)C | ((unsigned long)B << 16) | (e << 32);
-    v[2] = (unsigned long)A | ((unsigned long)D << 16) | (e << 32);
-    v[3] = (unsigned long)C | ((unsigned long)D << 16) | (e << 32);
-    func_0038C628(v, g);
+/* Draws a blended rectangle from (left, top) to (right, bottom) in screen pixels at the given
+   depth, shading from colors[0] on the left to colors[1] on the right. */
+void func_0038C6F0(s32 left, s32 top, s32 right, s32 bottom, unsigned long depth, s32 colors) {
+    unsigned long positions[4];
+    s32 origin_y = D_001D4BD4[0];
+    s32 origin_x = D_001D4BD0[0];
+    s32 bottom_fixed = (bottom << 4) + origin_y - 8;
+    s32 right_fixed = (right << 4) + origin_x - 8;
+    s32 top_fixed = (top << 4) + origin_y - 8;
+    s32 left_fixed = (left << 4) + origin_x - 8;
+    positions[0] = (unsigned long)left_fixed | ((unsigned long)top_fixed << 16) | (depth << 32);
+    positions[1] = (unsigned long)right_fixed | ((unsigned long)top_fixed << 16) | (depth << 32);
+    positions[2] = (unsigned long)left_fixed | ((unsigned long)bottom_fixed << 16) | (depth << 32);
+    positions[3] = (unsigned long)right_fixed | ((unsigned long)bottom_fixed << 16) | (depth << 32);
+    func_0038C628(positions, colors);
 }
 /* localdecomp:end func_0038C6F0 */

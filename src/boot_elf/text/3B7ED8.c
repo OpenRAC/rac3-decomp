@@ -117,15 +117,17 @@ extern s32 D_001D8A18;
 extern s8 D_001D9FA0;
 extern s32 D_001D8A40;
 extern s32 D_001D4CE8[];
+/* Starts the card work the save screen needs, chosen from D_001D4CE8 and the screen's mode, then
+   sets the screen to state 2. */
 void func_003B7ED8(void) {
-    s32 t5 = D_001D8A18;
-    s32 t4 = D_001D4CE8[0];
-    D_001D9FA0 = (t5 == 1);
-    if (t4 == 0xB || ((u32)(t4 - 6) < 2U && t5 == 1)) {
+    s32 mode = D_001D8A18;
+    s32 card_state = D_001D4CE8[0];
+    D_001D9FA0 = (mode == 1);
+    if (card_state == 0xB || ((u32)(card_state - 6) < 2U && mode == 1)) {
         func_003B6C40();
-    } else if ((u32)(t4 - 6) < 2U) {
+    } else if ((u32)(card_state - 6) < 2U) {
         func_003B6C68();
-    } else if (t4 == 0xE && t5 != 1 && (t5 == 0 || t5 == 3)) {
+    } else if (card_state == 0xE && mode != 1 && (mode == 0 || mode == 3)) {
         func_003B6C98();
     }
     D_001D8A40 = 2;
@@ -136,22 +138,26 @@ void func_003B7ED8(void) {
 extern void func_003B6E78(s32);
 extern void func_003B7748(void);
 extern void func_003B7C90(s32);
-void func_003B7F80(s32 a) {
-    func_003B6E78(a);
+/* Per-frame work of the slot list state: assigns the slot actions, refreshes the slot texts and
+   handles input. */
+void func_003B7F80(s32 screen) {
+    func_003B6E78(screen);
     func_003B7748();
-    func_003B7C90(a);
+    func_003B7C90(screen);
 }
 /* localdecomp:end func_003B7F80 */
 
 /* localdecomp:start func_003B7FB8 */
 extern s32 D_001D8A40;
 extern s32 D_001D4CE8[];
+/* In state 0, shows the slot list when D_001D4CE8 is 1 or 18; otherwise hides it and goes to
+   state 1. */
 void func_003B7FB8(void) {
-    s32 temp_3;
+    s32 card_state;
 
     if (D_001D8A40 == 0) {
-        temp_3 = D_001D4CE8[0];
-        switch (temp_3) {                           /* irregular */
+        card_state = D_001D4CE8[0];
+        switch (card_state) {                           /* irregular */
         case 18:
             /* fallthrough */
         case 1:

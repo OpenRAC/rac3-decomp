@@ -8,6 +8,8 @@ extern u8 D_001F3CC8[];
 extern u8 D_001F4308[];
 extern u8 D_001F4948[];
 
+/* Returns the table for the current language (D_001A58C7); the help message code checks a row's
+   voice line against it. Languages 0, 1 and unknown values share the first table. */
 void *func_L39_0059A7A8(void) {
     switch (D_001A58C7) {
     case 0:

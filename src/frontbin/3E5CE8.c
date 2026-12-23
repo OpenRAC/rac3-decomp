@@ -18,19 +18,21 @@ extern s32 func_003E7118();
 extern void func_003E7108();
 /* localdecomp:start func_003E5CE8 */
 extern s32 func_003E6378();
-s32 func_003E5CE8(s32 *a0, u32 a1, s32 a2) {
-    s32 *p;
-    s32 *obj;
-    s32 *s1;
-    if (a1 < 0x23) {
-        if (*(s32 *)(a1 * 4 + *a0 + 0x50) == 0) {
-            obj = (s32 *)func_003E6378(a0, a2);
-            if (obj != 0 && ((s32 (*)())(*(s32 *)(obj[2] + 0x10)))(obj, D_001D96D0[0]) != 0) s1 = obj; else s1 = 0;
-            if (s1 != 0) {
-                p = (s32 *)(a1 * 4 + *a0); p += 0x14;
-                if (*p != 0) func_003E7118(*p);
-                *p = (s32)s1;
-                func_003E7108(s1);
+/* Puts the element with id a2 into empty root slot a1 (below 35) of the page and takes a
+   reference, if the element passes the type test against D_001D96D0. Returns 1 on success. */
+s32 func_003E5CE8(s32 *page, u32 slot, s32 id) {
+    s32 *entry;
+    s32 *element;
+    s32 *root;
+    if (slot < 0x23) {
+        if (*(s32 *)(slot * 4 + *page + 0x50) == 0) {
+            element = (s32 *)func_003E6378(page, id);
+            if (element != 0 && ((s32 (*)())(*(s32 *)(element[2] + 0x10)))(element, D_001D96D0[0]) != 0) root = element; else root = 0;
+            if (root != 0) {
+                entry = (s32 *)(slot * 4 + *page); entry += 0x14;
+                if (*entry != 0) func_003E7118(*entry);
+                *entry = (s32)root;
+                func_003E7108(root);
                 return 1;
             }
             return 0;

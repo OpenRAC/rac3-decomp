@@ -32,59 +32,61 @@ typedef struct {
 
 typedef s32 (*Fn1_003383A8)(u8 *);
 
-void func_L21_003383A8(void *arg0, s32 count) {
-    V_003383A8 *s;
-    u8 *r;
-    u8 *e;
-    u8 *e2;
-    u16 *p;
-    u16 *list;
-    s32 n;
+/* Places inactive helpers, one at a time, into random free fight positions until count of them
+   have been placed or no helper or position is left. */
+void func_L21_003383A8(void *moby, s32 wanted) {
+    V_003383A8 *pvars;
+    u8 *helper_funcs;
+    u8 *helper;
+    u8 *spot;
+    u16 *member_ref;
+    u16 *spot_ref;
+    s32 free_count;
     s32 i;
-    s32 k;
-    s32 free[6];
-    vu0_v4 rot;
+    s32 slot;
+    s32 free_slots[6];
+    vu0_v4 facing;
 
-    s = *(V_003383A8 **)((u8 *)arg0 + 0x68);
-    r = (u8 *)func_L01_0043B568(0x1C18, 0, 0x44);
-    if (r == 0) {
+    pvars = *(V_003383A8 **)((u8 *)moby + 0x68);
+    helper_funcs = (u8 *)func_L01_0043B568(0x1C18, 0, 0x44);
+    if (helper_funcs == 0) {
         return;
     }
     for (;;) {
-        if (count - s->n7D <= 0) {
+        if (wanted - pvars->n7D <= 0) {
             return;
         }
-        n = 0;
+        free_count = 0;
         for (i = 0; i < 6; i++) {
-            if (s->slots[i] == 0) {
-                free[n++] = i;
+            if (pvars->slots[i] == 0) {
+                free_slots[free_count++] = i;
             }
         }
-        if (n <= 0) {
+        if (free_count <= 0) {
             return;
         }
-        k = free[func_00382468(n)];
-        for (p = D_L21_0021B860[s->idx];
-             (s->idx & 0xFF) != 0xFF && s->idx <= D_L21_001DEDD8 && p != 0 &&
-             ((s16)p[-1] >= 0 || p == D_L21_0021B860[s->idx]);
-             p++) {
-            e = D_L21_001DED9C_003383A8 + ((*p & 0x7FFF) << 8);
-            if (e == 0) {
+        slot = free_slots[func_00382468(free_count)];
+        for (member_ref = D_L21_0021B860[pvars->idx];
+             (pvars->idx & 0xFF) != 0xFF && pvars->idx <= D_L21_001DEDD8 && member_ref != 0 &&
+             ((s16)member_ref[-1] >= 0 || member_ref == D_L21_0021B860[pvars->idx]);
+             member_ref++) {
+            helper = D_L21_001DED9C_003383A8 + ((*member_ref & 0x7FFF) << 8);
+            if (helper == 0) {
                 break;
             }
-            if (((Fn1_003383A8)(*(void **)(r + 0x1C)))(e) == 0) {
+            if (((Fn1_003383A8)(*(void **)(helper_funcs + 0x1C)))(helper) == 0) {
                 do {
-                    s->slots[k] = e;
-                    list = D_L21_0021B860[s->list] + k;
-                    e2 = D_L21_001DED9C_003383A8 + ((*list & 0x7FFF) << 8);
-                    rot = D_L21_001D66B0;
-                    rot.z = func_0038D160(D_L21_001DCF40 - *(f32 *)(e2 + 0x10), D_L21_001DCF44 - *(f32 *)(e2 + 0x14));
-                    ((void (*)(u8 *, s32, void *, void *))(*(void **)(r + 0xC)))(e, 2, e2 + 0x10, &rot);
-                    ((void (*)(u8 *, s32))(*(void **)(r + 0x18)))(e, 2);
-                    ((void (*)(u8 *, s32))(*(void **)(r + 0x28)))(e, k);
-                    ((void (*)(u8 *, s32))(*(void **)(r + 0x10)))(e, 0);
-                    s->n7D++;
-                    func_L21_00337BF0(arg0);
+                    pvars->slots[slot] = helper;
+                    spot_ref = D_L21_0021B860[pvars->list] + slot;
+                    spot = D_L21_001DED9C_003383A8 + ((*spot_ref & 0x7FFF) << 8);
+                    facing = D_L21_001D66B0;
+                    facing.z = func_0038D160(D_L21_001DCF40 - *(f32 *)(spot + 0x10), D_L21_001DCF44 - *(f32 *)(spot + 0x14));
+                    ((void (*)(u8 *, s32, void *, void *))(*(void **)(helper_funcs + 0xC)))(helper, 2, spot + 0x10, &facing);
+                    ((void (*)(u8 *, s32))(*(void **)(helper_funcs + 0x18)))(helper, 2);
+                    ((void (*)(u8 *, s32))(*(void **)(helper_funcs + 0x28)))(helper, slot);
+                    ((void (*)(u8 *, s32))(*(void **)(helper_funcs + 0x10)))(helper, 0);
+                    pvars->n7D++;
+                    func_L21_00337BF0(moby);
                 } while (0);
                 break;
             }

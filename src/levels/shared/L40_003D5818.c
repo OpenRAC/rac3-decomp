@@ -145,8 +145,8 @@ void func_L40_003D59B0(u8 *pickup, s32 *event) {
     St_003D59B0 *vars = *(St_003D59B0 **)(pickup + 0x68);
     u32 player_uid;
     u8 *player;
-    s32 v;
-    s16 h;
+    s32 popup_amount;
+    s16 icon;
 
     switch (*event & 0xF) {
     case 0:
@@ -207,7 +207,7 @@ void func_L40_003D59B0(u8 *pickup, s32 *event) {
                         cur = buf.h[2];
                     }
                 }
-                v = e->h1E - (s16)cur;
+                popup_amount = e->h1E - (s16)cur;
                 i2 = vars->w10;
                 if (func_L39_00648AE0(player, i2)) {
                     e2 = D_L40_003C2ED0 + D_L40_003C2ED0[i2].b21;
@@ -250,8 +250,8 @@ void func_L40_003D59B0(u8 *pickup, s32 *event) {
                     }
                 }
             } else {
-                s16 d = vars->w1C;
-                s32 nv;
+                s16 amount = vars->w1C;
+                s32 new_ammo;
                 s16 t;
                 s32 cur;
                 s32 diff;
@@ -291,14 +291,14 @@ void func_L40_003D59B0(u8 *pickup, s32 *event) {
                     }
                 }
                 cur = (s16)ret;
-                nv = (s16)(d + cur);
+                new_ammo = (s16)(amount + cur);
                 i = vars->w10;
                 if (func_L39_00648AE0(player, i)) {
                     e = D_L40_003C2ED0 + D_L40_003C2ED0[i].b21;
                 } else {
                     e = &D_L40_003C2ED0[i];
                 }
-                if (e->h1E < nv) {
+                if (e->h1E < new_ammo) {
                     s32 i3 = vars->w10;
                     Ent_003D59B0 *e3;
                     if (func_L39_00648AE0(player, i3)) {
@@ -306,9 +306,9 @@ void func_L40_003D59B0(u8 *pickup, s32 *event) {
                     } else {
                         e3 = &D_L40_003C2ED0[i3];
                     }
-                    nv = e3->h1E;
+                    new_ammo = e3->h1E;
                 }
-                t = nv;
+                t = new_ammo;
                 {
                     u8 *q;
                     Buf_003D59B0 buf;
@@ -340,7 +340,7 @@ void func_L40_003D59B0(u8 *pickup, s32 *event) {
                     }
                 }
                 diff = (s16)ret2 - t;
-                v = (s16)diff;
+                popup_amount = (s16)diff;
                 {
                     u8 *q;
                     s16 vv;
@@ -354,7 +354,7 @@ void func_L40_003D59B0(u8 *pickup, s32 *event) {
                     u8 *dp;
 
                     q = (u8 *)(vars->w10 + (u32)player); q += 0x1A52;
-                    vv = nv;
+                    vv = new_ammo;
                     hk = q;
 
                     if (*q == 0) {
@@ -384,11 +384,11 @@ void func_L40_003D59B0(u8 *pickup, s32 *event) {
                 } else {
                     e = &D_L40_003C2ED0[i];
                 }
-                h = e->h14;
+                icon = e->h14;
                 if (func_L39_00648840(player, 0x16) == 0) {
                     func_L39_00648960(player, 0x16);
                 } else {
-                    func_L01_00423000(h, v, -1, player[0x24C9]);
+                    func_L01_00423000(icon, popup_amount, -1, player[0x24C9]);
                 }
             }
         }
@@ -419,18 +419,17 @@ extern s32 func_L39_0055DCB8(s32);
 extern s32 *D_L40_00249330[] __attribute__((section(".sdata")));
 extern f32 D_L40_00246984;
 extern s32 D_001A5DF8[];
-/* pickup_check_collect: the pickup's per-frame collect check; with a1 set it only resets the pVar's two ids to -1. By state (+0x20): 1 and 2 test the eight
- * local players (D_L40_00249330) for one in range (dist2 under D_L40_00246984) that pickup_player_can_take accepts, and send the take event;
- * 3 counts the respawn timers (+0x14, +0x18) down and re-sends it when due.
- * @param moby the pickup moby
- * @param a1 non-zero to reset
- * @return always 0 */
-s32 func_L40_003D6070(u8 *moby, s32 a1) {
+/* pickup_check_collect: the pickup's per-frame collect check; with reset set it only sets the
+   pvars' two ids to -1. By state (+0x20): 1 and 2 test the eight local players (D_L40_00249330)
+   for one in range (squared distance under D_L40_00246984) that pickup_player_can_take accepts,
+   and send the take event; 3 counts the respawn timers (+0x14, +0x18) down and re-sends it when
+   due. Always returns 0. */
+s32 func_L40_003D6070(u8 *moby, s32 reset) {
     S_003D6070 *vars = *(S_003D6070 **)(moby + 0x68);
     s32 *player;
     s32 i;
 
-    if (a1 != 0) {
+    if (reset != 0) {
         vars->a = -1;
         vars->b = 0xFFFFFFFF;
         return 0;

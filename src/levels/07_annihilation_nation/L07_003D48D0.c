@@ -27,63 +27,65 @@ extern void func_L06_00359C38(u8 *a0, s32 a1, s32 a2, f32 f);
 extern void func_L06_00359B60(u8 *a0, u8 *a1, f32 scale, f32 angle);
 extern void func_003D2DA0(Quad_003D48D0 *, Context_003D48D0 *, s32);
 extern void func_L06_00359CA8(s32 arg0, s32 arg1);
-void func_L07_003D48D0(Moby_003D48D0 *m) {
-    Quad_003D48D0 q;
-    Context_003D48D0 ctx;
-    State_003D48D0 *d;
-    f32 t, blend, fade;
+/* Draws the landing marker of a mortar shell: textured quads that close in, pulse and turn red
+   while the marker state runs, then stay red while the shell is on its way down. */
+void func_L07_003D48D0(Moby_003D48D0 *moby) {
+    Quad_003D48D0 quad;
+    Context_003D48D0 transform;
+    State_003D48D0 *pvars;
+    f32 progress, blend, fade;
     s32 i;
-    if (!m || m->state == 0xFE || m->state == 0xFD) return;
-    if (m->type != 0x1C81) return;
-    d = m->data;
-    if (m->state < 3) return;
-    if (m->state == 3) t = 1.0f - (f32)d->timer / 60.0f;
-    else t = 1.0f;
-    func_0038D2A0(&ctx);
-    q.regs[1] = func_00389598(0x27);
-    q.regs[2] = 0xFF9000000260UL;
-    q.regs[3] = 0x8000000044UL;
-    q.regs[0] = 0;
+    if (!moby || moby->state == 0xFE || moby->state == 0xFD) return;
+    if (moby->type != 0x1C81) return;
+    pvars = moby->data;
+    if (moby->state < 3) return;
+    if (moby->state == 3) progress = 1.0f - (f32)pvars->timer / 60.0f;
+    else progress = 1.0f;
+    func_0038D2A0(&transform);
+    quad.regs[1] = func_00389598(0x27);
+    quad.regs[2] = 0xFF9000000260UL;
+    quad.regs[3] = 0x8000000044UL;
+    quad.regs[0] = 0;
     for (i = 0; i < 4; i++) {
-        q.uv[i].u = D_L07_001DE7C8[i * 2];
-        q.uv[i].v = D_L07_001DE7CC[i * 2];
+        quad.uv[i].u = D_L07_001DE7C8[i * 2];
+        quad.uv[i].v = D_L07_001DE7CC[i * 2];
     }
-    switch (m->state) {
+    switch (moby->state) {
     case 3:
-        if (t >= 0.0f && t < 0.5f) {
-            blend = (t - 0.0f) * 2.0f;
-            func_L06_00359C38((u8 *)&q, 0x20A0A0A0, 0x80A0A0A0, blend);
+        if (progress >= 0.0f && progress < 0.5f) {
+            blend = (progress - 0.0f) * 2.0f;
+            func_L06_00359C38((u8 *)&quad, 0x20A0A0A0, 0x80A0A0A0, blend);
             fade = 1.0f - blend;
-            func_L06_00359B60((u8 *)d, (u8 *)&q, 0.8f + fade * 0.8f * 0.5f, m->angle + fade * 0.7853981852531433f);
-            func_003D2DA0(&q, &ctx, 0);
-            func_L06_00359B60((u8 *)d, (u8 *)&q, 0.8f - fade * 0.8f * 0.5f, m->angle + fade * -0.7853981852531433f);
-            func_003D2DA0(&q, &ctx, 0);
+            func_L06_00359B60((u8 *)pvars, (u8 *)&quad, 0.8f + fade * 0.8f * 0.5f, moby->angle + fade * 0.7853981852531433f);
+            func_003D2DA0(&quad, &transform, 0);
+            func_L06_00359B60((u8 *)pvars, (u8 *)&quad, 0.8f - fade * 0.8f * 0.5f, moby->angle + fade * -0.7853981852531433f);
+            func_003D2DA0(&quad, &transform, 0);
         }
-        if (t >= 0.5f && t < 0.9f) {
-            blend = (t - 0.5f) / 0.3999999761581421f;
-            func_L06_00359C38((u8 *)&q, 0x60A0A0A0, 0x00A0A0A0, blend);
-            func_L06_00359B60((u8 *)d, (u8 *)&q, 0.8f + blend * 0.8f * 0.05f, m->angle);
-            func_003D2DA0(&q, &ctx, 0);
+        if (progress >= 0.5f && progress < 0.9f) {
+            blend = (progress - 0.5f) / 0.3999999761581421f;
+            func_L06_00359C38((u8 *)&quad, 0x60A0A0A0, 0x00A0A0A0, blend);
+            func_L06_00359B60((u8 *)pvars, (u8 *)&quad, 0.8f + blend * 0.8f * 0.05f, moby->angle);
+            func_003D2DA0(&quad, &transform, 0);
         }
-        if (t >= 0.5f && t < 1.0f) {
-            blend = (t - 0.5f) * 2.0f;
-            func_L06_00359C38((u8 *)&q, 0x80FFFFFF, 0x00808080, blend);
-            func_L06_00359B60((u8 *)d, (u8 *)&q, 0.8f + blend * 0.8f * 0.25f, m->angle + blend * 0.2617993950843811f);
-            func_003D2DA0(&q, &ctx, 0);
-            func_L06_00359B60((u8 *)d, (u8 *)&q, 0.8f - blend * 0.8f * 0.25f, m->angle + blend * -0.2617993950843811f);
-            func_003D2DA0(&q, &ctx, 0);
+        if (progress >= 0.5f && progress < 1.0f) {
+            blend = (progress - 0.5f) * 2.0f;
+            func_L06_00359C38((u8 *)&quad, 0x80FFFFFF, 0x00808080, blend);
+            func_L06_00359B60((u8 *)pvars, (u8 *)&quad, 0.8f + blend * 0.8f * 0.25f, moby->angle + blend * 0.2617993950843811f);
+            func_003D2DA0(&quad, &transform, 0);
+            func_L06_00359B60((u8 *)pvars, (u8 *)&quad, 0.8f - blend * 0.8f * 0.25f, moby->angle + blend * -0.2617993950843811f);
+            func_003D2DA0(&quad, &transform, 0);
         }
-        if (t >= 0.5f && t < 0.7f) {
-            func_L06_00359C38((u8 *)&q, 0x10808080, 0x800000FF, (t - 0.5f) / 0.19999998807907104f);
-            func_L06_00359B60((u8 *)d, (u8 *)&q, 0.8f, m->angle);
-            func_003D2DA0(&q, &ctx, 0);
+        if (progress >= 0.5f && progress < 0.7f) {
+            func_L06_00359C38((u8 *)&quad, 0x10808080, 0x800000FF, (progress - 0.5f) / 0.19999998807907104f);
+            func_L06_00359B60((u8 *)pvars, (u8 *)&quad, 0.8f, moby->angle);
+            func_003D2DA0(&quad, &transform, 0);
         }
-        if (t < 0.7f) break;
+        if (progress < 0.7f) break;
     case 4:
     case 5:
-        func_L06_00359CA8((s32)&q, 0x800000FF);
-        func_L06_00359B60((u8 *)d, (u8 *)&q, 0.8f, m->angle);
-        func_003D2DA0(&q, &ctx, 0);
+        func_L06_00359CA8((s32)&quad, 0x800000FF);
+        func_L06_00359B60((u8 *)pvars, (u8 *)&quad, 0.8f, moby->angle);
+        func_003D2DA0(&quad, &transform, 0);
         break;
     }
 }
@@ -99,54 +101,57 @@ extern void func_L01_00456230(u8 *, s32);
 extern s32 func_L07_00334868(s32);
 extern void func_L07_003D51D8(u8 *);
 
+/* Update for a five-segment mechanism that opens and then raises a linked moby. vars->stage is
+   the requested position (1, 2 or 3); states 4 to 7 move progress between the positions 0, 1 and
+   2. */
 void func_L07_003D4DB8(u8 *moby) {
-    Vars_003D4DB8 *vars;
+    Vars_003D4DB8 *pvars;
     func_L07_003D5008(moby);
-    vars = *(Vars_003D4DB8 **)(moby + 0x68);
+    pvars = *(Vars_003D4DB8 **)(moby + 0x68);
     switch (moby[0x20]) {
     case 1:
-        if (vars->stage >= 2) func_L01_004450F0(moby, 4, -1);
+        if (pvars->stage >= 2) func_L01_004450F0(moby, 4, -1);
         break;
     case 2:
-        if (vars->stage >= 3) func_L01_004450F0(moby, 6, -1);
-        if (vars->stage < 2) func_L01_004450F0(moby, 5, -1);
+        if (pvars->stage >= 3) func_L01_004450F0(moby, 6, -1);
+        if (pvars->stage < 2) func_L01_004450F0(moby, 5, -1);
         break;
     case 3:
-        if (func_L01_004561B8(moby)) func_L01_00456230(D_L07_001DF41C_003D4DB8[0] + (vars->index << 8), 1);
-        if (func_L07_00334868(vars->id) != 4) func_L01_00456230(D_L07_001DF41C_003D4DB8[0] + (vars->index << 8), 0);
-        if (vars->stage < 3) {
-            func_L01_00456230(D_L07_001DF41C_003D4DB8[0] + (vars->index << 8), 0);
+        if (func_L01_004561B8(moby)) func_L01_00456230(D_L07_001DF41C_003D4DB8[0] + (pvars->index << 8), 1);
+        if (func_L07_00334868(pvars->id) != 4) func_L01_00456230(D_L07_001DF41C_003D4DB8[0] + (pvars->index << 8), 0);
+        if (pvars->stage < 3) {
+            func_L01_00456230(D_L07_001DF41C_003D4DB8[0] + (pvars->index << 8), 0);
             func_L01_004450F0(moby, 7, -1);
         }
         break;
     case 4:
-        vars->progress += 0.012f;
-        if (vars->progress >= 1.0f) {
-            vars->progress = 1.0f;
+        pvars->progress += 0.012f;
+        if (pvars->progress >= 1.0f) {
+            pvars->progress = 1.0f;
             func_L01_004450F0(moby, 2, -1);
         }
         func_L07_003D51D8(moby);
         break;
     case 5:
-        vars->progress -= 0.012f;
-        if (vars->progress <= 0.0f) {
-            vars->progress = 0.0f;
+        pvars->progress -= 0.012f;
+        if (pvars->progress <= 0.0f) {
+            pvars->progress = 0.0f;
             func_L01_004450F0(moby, 1, -1);
         }
         func_L07_003D51D8(moby);
         break;
     case 6:
-        vars->progress += 0.012f;
-        if (vars->progress >= 2.0f) {
-            vars->progress = 2.0f;
+        pvars->progress += 0.012f;
+        if (pvars->progress >= 2.0f) {
+            pvars->progress = 2.0f;
             func_L01_004450F0(moby, 3, -1);
         }
         func_L07_003D51D8(moby);
         break;
     case 7:
-        vars->progress -= 0.012f;
-        if (vars->progress <= 1.0f) {
-            vars->progress = 1.0f;
+        pvars->progress -= 0.012f;
+        if (pvars->progress <= 1.0f) {
+            pvars->progress = 1.0f;
             func_L01_004450F0(moby, 2, -1);
         }
         func_L07_003D51D8(moby);

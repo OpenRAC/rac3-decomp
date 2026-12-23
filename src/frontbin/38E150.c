@@ -48,6 +48,8 @@ __asm__(".extern D_001D55E8, 4");
 extern s32 D_001D55D0_0038E150[2] __asm__("D_001D55D0");
 extern s32 D_001D55D8_0038E150[2] __asm__("D_001D55D8");
 extern s32 D_001D55E0_0038E150[2] __asm__("D_001D55E0");
+/* Selects font index as current: copies its header, glyph table and kerning data pointers and
+   points at its texture and palette block tables. */
 void func_0038E150(s32 index) {
     D_001D55E8_0038E150 = index;
     D_001D55C0_0038E150 = D_001D55D0_0038E150[index];

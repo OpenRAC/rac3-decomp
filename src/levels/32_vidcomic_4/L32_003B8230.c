@@ -10,41 +10,43 @@ extern void func_0038CE20(void *, void *, f32);
 extern void func_0038CF68(void *, void *, f32);
 extern f32 func_0038CF00(void *, void *);
 
-void func_L32_003B8230(void *arg0) {
-    vu0_v4 sum;
+/* Pulls every flock member toward the members' average position, more strongly the further away
+   it is, up to the flock's strength. The shift is added to the start of each member's pvars. */
+void func_L32_003B8230(void *flock) {
+    vu0_v4 center;
     vu0_v4 v10;
-    vu0_v4 d;
-    u8 *p = *(u8 **)((u8 *)arg0 + 0x68);
+    vu0_v4 pull;
+    u8 *pvars = *(u8 **)((u8 *)flock + 0x68);
     u8 **slot;
-    u8 *q;
+    u8 *member_pvars;
     s32 i;
-    f32 f;
+    f32 strength;
 
-    qzero(&sum);
+    qzero(&center);
     for (i = 0; i < 32; i++) {
-        if (((u8 **)p)[i] != 0) {
-            vec_add_ba(&sum, &sum, ((u8 **)p)[i] + 0x10);
+        if (((u8 **)pvars)[i] != 0) {
+            vec_add_ba(&center, &center, ((u8 **)pvars)[i] + 0x10);
         }
     }
-    func_0038CE20(&sum, &sum, 1.0f / (f32)*(s32 *)(p + 0x8C));
+    func_0038CE20(&center, &center, 1.0f / (f32)*(s32 *)(pvars + 0x8C));
     for (i = 0; i < 32; i++) {
-        slot = &((u8 **)p)[i];
+        slot = &((u8 **)pvars)[i];
         if (*slot == 0) {
             continue;
         }
-        q = *(u8 **)(*slot + 0x68);
-        if (q == 0) {
+        member_pvars = *(u8 **)(*slot + 0x68);
+        if (member_pvars == 0) {
             return;
         }
-        f = func_0038CF00(*slot + 0x10, &sum) / *(f32 *)(p + 0x84);
-        if (f > 1.0f) {
-            f = 1.0f;
+        strength = func_0038CF00(*slot + 0x10, &center) / *(f32 *)(pvars + 0x84);
+        if (strength > 1.0f) {
+            strength = 1.0f;
         }
-        f *= *(f32 *)(p + 0x80);
-        vec_sub_ab(&d, &sum, *slot + 0x10);
-        func_0038CF68(&d, &d, f);
-        vec_add_ab(q, q, &d);
-        func_0038CF68(&v10, &d, 2.0f);
+        strength *= *(f32 *)(pvars + 0x80);
+        vec_sub_ab(&pull, &center, *slot + 0x10);
+        func_0038CF68(&pull, &pull, strength);
+        vec_add_ab(member_pvars, member_pvars, &pull);
+        func_0038CF68(&v10, &pull, 2.0f);
         vec_add_ab(&v10, &v10, *slot + 0x10);
     }
 }

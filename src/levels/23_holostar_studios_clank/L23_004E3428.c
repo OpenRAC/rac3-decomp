@@ -175,35 +175,39 @@ extern void func_L01_00412FE0(void *, V4 *, f32, f32);
 
 
 extern u8 D_00142660[];
-/* Changes the player's action, initializes its movement parameters and selects animation. */
+/* Puts the hero into a new state (action): sets its state type and movement values and, when
+   animate is non-zero, starts its animation sequence. Returns 1 on success, 0 when the change is
+   refused or redirected to another state. */
 s32 func_L23_004E3428(s32 action, s32 animate) {
     f32 dir[4];
     f32 pos[4];
-    u8 *objectSnapshot;
-    u8 *hit_10, *hit_29, *hit_44, *hit_45, *hit_52;
-    s32 oldStep;
+    u8 *hero_moby;
+    u8 *damage_hurt, *damage_knock, *damage_state_16, *damage_state_91, *damage_launch;
+    s32 old_substate;
     u8 wasGliding;
-    u8 oldWeapon;
-    s32 current, mode, index;
-    f32 angle_13;
-    u32 animation_13;
-    u32 animation_14;
-    s32 selected_13;
-    s32 selected_14;
-    s32 selected_15;
-    s32 selected_83;
-    s32 selected_8, selected_9, selected_18, selected_21, selected_22, selected_52;
-    u32 animation_16, animation_21, animation_22, animation_41, animation_43, animation_53;
+    u8 footstep_sound_set;
+    s32 start_keyframe, combo_step, index;
+    f32 turn_angle;
+    u32 combo_item;
+    u32 throw_item;
+    s32 combo_blend;
+    s32 throw_blend;
+    s32 blend_frames_15;
+    s32 blend_frames_88;
+    s32 blend_frames, splash_drops, idle_blend, walk_sequence, walk_sequence_67, selected_52;
+    u32 idle_sequence, current_sequence, current_sequence_67, jump_sequence, animation_43, animation_53;
     f32 frames;
-    f32 angle_53;
-    f32 value_18, value_21, value_22, value_37;
-    u8 wasFlag;
+    f32 knock_yaw;
+    f32 turn_back_angle, walk_frame, walk_frame_67, value_37;
+    u8 old_flag_25e7;
     if (!func_L01_005002B8(action, animate)) return 0;
-    objectSnapshot = D_001A4BE0.ptr[0x970];
+    hero_moby = D_001A4BE0.ptr[0x970];
     func_L01_00500188();
-    oldStep = D_001A4BE0.i[0x972];
+    old_substate = D_001A4BE0.i[0x972];
     wasGliding = D_001A4BE0.b[0x25e8];
-    wasFlag = D_001A4BE0.b[0x25e7];
+    old_flag_25e7 = D_001A4BE0.b[0x25e7];
+    /* In the hero block: i[0x971] is the state, i[0x972] its substate and i[0x973] the state
+       type; i[0x974] and i[0x975] are the previous state and state type. */
     D_001A4BE0.i[0x971] = action;
     D_001A4BE0.i[0x972] = 0;
     if (D_001A4BE0.b[0x25e5] == 1) D_001A4BE0.b[0x25e5] = 0;
@@ -222,6 +226,8 @@ s32 func_L23_004E3428(s32 action, s32 animate) {
         D_001A4BE0.i[0x971] != 0 && D_001A4BE0.i[0x971] != 1) { func_L01_004E7C88(); D_001A4BE0.i[0x971] = action; }
     func_L01_004EA638(D_001A4BE0.i[0x974], D_001A4BE0.i[0x971]);
     D_001A4BE0.i[0x45a] = 0;
+    /* Each case sets the state type and, when animate is non-zero, starts the state's sequence
+       (hero_anim_set: sequence, start keyframe, blend ticks). */
     switch (action) {
     case 0xaf:
         D_001A4BE0.b[0x25e4] = 0;
@@ -287,38 +293,38 @@ s32 func_L23_004E3428(s32 action, s32 animate) {
         if (!animate) goto finish;
         func_L01_0050FB40(0x23, 0, 9.0f); goto finish;
     case 0x32: {
-        s32 n;
+        s32 blend_ticks;
         D_001A4BE0.i[0x973] = 17; D_001A4BE0.u[0xa03] = 11; D_001A4BE0.b[0x25e8] = 1; D_001A4BE0.u[0x26f] = 0;
         if (D_001A4BE0.i[0x975] == 0x12) { func_L01_004F4E70(3, 0); D_001A4BE0.i[0x972] = 1; }
         else D_001A4BE0.i[0x26d] = 37;
         D_001A4BE0.i[0x45a] = 0x68; D_001A4BE0.u[0x268] = 0;
-        n = 10;
+        blend_ticks = 10;
         if (!animate) goto finish;
-        func_L01_0050FB40(0x36, 0, n); goto finish; }
+        func_L01_0050FB40(0x36, 0, blend_ticks); goto finish; }
     case 0x34: {
-        s32 f;
+        s32 sequence_blend;
         D_001A4BE0.i[0x973] = 17; D_001A4BE0.u[0xa03] = 11; D_001A4BE0.b[0x25e8] = 1; D_001A4BE0.i[0x26d] = 50;
         if (D_001A4BE0.i[0x975] == 0x12) { func_L01_004F4E70(3, 0); D_001A4BE0.i[0x972] = 1; }
         D_001A4BE0.i[0x45a] = 0x68; D_001A4BE0.u[0x268] = 0;
-        f = D_001A4BE0.i[0x974] == 0x32 ? 12 : 9;
-        if (animate) func_L01_0050FB40(0x38, 0, f);
+        sequence_blend = D_001A4BE0.i[0x974] == 0x32 ? 12 : 9;
+        if (animate) func_L01_0050FB40(0x38, 0, sequence_blend);
         goto finish;
     }
     case 0x33:
         D_001A4BE0.i[0x973] = 17; D_001A4BE0.u[0xa03] = 11; D_001A4BE0.b[0x25e8] = 1;
         (*(u128_t *)(D_001A4BE0.b + 0x160) = *(u128_t *)(D_001A4BE0.b + 0x120)); D_001A4BE0.i[0x45a] = 0x68;
-        selected_8 = D_001A4BE0.i[0x974] == 0x34 ? -2 : 29;
+        blend_frames = D_001A4BE0.i[0x974] == 0x34 ? -2 : 29;
         if (!animate) goto finish;
-        func_L01_0050FB40(0x37, 0, (f32)selected_8); goto finish;
+        func_L01_0050FB40(0x37, 0, (f32)blend_frames); goto finish;
     case 0x36:
         D_001A4BE0.i[0x973] = 18; D_001A4BE0.b[0x25e8] = 1; D_001A4BE0.u[0xa03] = 0; D_001A4BE0.uh[0x4e5] = 0;
         if (D_001A4BE0.i[0x975] == 0x11) {
             func_L01_004E5EB8(3, 10, 0);
             if (D_L23_001E01D0) func_L01_004C67A0(D_L23_001E01D0, D_L23_001E01D8, 0, D_001A4BE0.f[0x20], D_001A4BE0.f[0x21], 0.4f, 0.3f);
         } else if (D_001A4BE0.f[0x46] < -0.010000001f) {
-            selected_9 = (s32)(fabs_asm(D_001A4BE0.f[0x46]) * 300.0f);
-            if (selected_9 > 40) selected_9 = 40;
-            func_L01_004E5EB8(3, selected_9, 1);
+            splash_drops = (s32)(fabs_asm(D_001A4BE0.f[0x46]) * 300.0f);
+            if (splash_drops > 40) splash_drops = 40;
+            func_L01_004E5EB8(3, splash_drops, 1);
             if (D_L23_001E01D0) func_L01_004C67A0(D_L23_001E01D0, D_L23_001E01D8, 0, D_001A4BE0.f[0x20], D_001A4BE0.f[0x21], 0.5f, -0.4f);
             D_001A4BE0.uh[0x4e5] = 62;
         }
@@ -334,8 +340,8 @@ s32 func_L23_004E3428(s32 action, s32 animate) {
     case 0x77: case 0x78:
         D_001A4BE0.i[0x973] = 7; D_001A4BE0.u[0xa03] = 0;
         func_L01_004F1190(0.5f); D_001A4BE0.b[0x25e8] = 1; (*(u128_t *)(D_001A4BE0.b + 0xf0) = *(u128_t *)(D_001A4BE0.b + 0x110));
-        hit_10 = func_L01_00447490(D_001A4BE0.ptr[0x970], 1, 0);
-        if (hit_10) func_L01_004DFEA0((s32)(*(f32 *)(hit_10 + 0x2C)));
+        damage_hurt = func_L01_00447490(D_001A4BE0.ptr[0x970], 1, 0);
+        if (damage_hurt) func_L01_004DFEA0((s32)(*(f32 *)(damage_hurt + 0x2C)));
         else func_L01_004DFEA0(1);
         D_001A4BE0.uh[0xee] = 64;
         if (animate) {
@@ -376,9 +382,9 @@ s32 func_L23_004E3428(s32 action, s32 animate) {
             func_L01_00513FD8();
         }
         if (D_001A4BE0.b[0x25eb]) goto finish;
-        animation_16 = func_L23_004C16D8(1);
-        if (D_001A4BE0.ptr[0x970][0x43] == animation_16 || !animate) goto finish;
-        func_L01_0050FB40(animation_16, 0, 15.0f); goto finish;
+        idle_sequence = func_L23_004C16D8(1);
+        if (D_001A4BE0.ptr[0x970][0x43] == idle_sequence || !animate) goto finish;
+        func_L01_0050FB40(idle_sequence, 0, 15.0f); goto finish;
     case 0x2f:
         D_001A4BE0.i[0x973] = 8; (*(u128_t *)(D_001A4BE0.b + 0x160) = *(u128_t *)(D_001A4BE0.b + 0x110)); D_001A4BE0.u[0xa03] = 0;
         func_L01_0050FB40(func_L23_004C16D8(0), 0, 4.0f); D_001A4BE0.uh[0xf6] = 6;
@@ -393,8 +399,8 @@ s32 func_L23_004E3428(s32 action, s32 animate) {
         if (D_001A4BE0.f[0x6d] > 0.14000002f) D_001A4BE0.f[0x6d] = 0.14000002f;
         D_001A4BE0.b[0x3ef] = 0;
         func_L01_004EE850(0, 1.0f);
-        value_18 = func_0038DBA0(D_001A4BE0.f[0x26], D_001A4BE0.f[0x68]);
-        if (value_18 > 1.5707964f &&
+        turn_back_angle = func_0038DBA0(D_001A4BE0.f[0x26], D_001A4BE0.f[0x68]);
+        if (turn_back_angle > 1.5707964f &&
             (D_001A4BE0.i[0x975] == 0x4 || D_001A4BE0.i[0x974] == 0x3 || D_001A4BE0.i[0x977] == 0x3)) D_001A4BE0.f[0x6d] = 0;
         D_001A4BE0.i[0x45a] = 0x68;
         if (D_001A4BE0.b[0x147c]) {
@@ -416,22 +422,22 @@ s32 func_L23_004E3428(s32 action, s32 animate) {
         D_001A4BE0.i[0x972] = 0;
         D_001A4BE0.b[0x3ec] = 0; D_001A4BE0.b[0x3ee] = 0;
         if (!animate) goto finish;
-        selected_18 = 7;
-        if (func_L01_004DFD60()) selected_18 = 10;
-        if (D_001A4BE0.i[0x977] == 0x22 || D_001A4BE0.i[0x974] == 0x22) selected_18 = 12;
-        if (D_001A4BE0.i[0x977] == 0x88 || D_001A4BE0.i[0x974] == 0x88) selected_18 = 12;
-        if (D_001A4BE0.i[0x974] == 0x13) selected_18 = 11;
-        if (D_001A4BE0.i[0x977] == 0x6 || D_001A4BE0.i[0x977] == 0x2c) selected_18 = 15;
-        if (D_001A4BE0.i[0x978] == 0x4 && D_001A4BE0.b[0x46c] > 4) selected_18 = 11;
-        func_L01_0050FB40(D_001A4BE0.i[0x972] + 3, D_L23_001DBDF0[D_001A4BE0.i[0x972]], (f32)selected_18); goto finish;
+        idle_blend = 7;
+        if (func_L01_004DFD60()) idle_blend = 10;
+        if (D_001A4BE0.i[0x977] == 0x22 || D_001A4BE0.i[0x974] == 0x22) idle_blend = 12;
+        if (D_001A4BE0.i[0x977] == 0x88 || D_001A4BE0.i[0x974] == 0x88) idle_blend = 12;
+        if (D_001A4BE0.i[0x974] == 0x13) idle_blend = 11;
+        if (D_001A4BE0.i[0x977] == 0x6 || D_001A4BE0.i[0x977] == 0x2c) idle_blend = 15;
+        if (D_001A4BE0.i[0x978] == 0x4 && D_001A4BE0.b[0x46c] > 4) idle_blend = 11;
+        func_L01_0050FB40(D_001A4BE0.i[0x972] + 3, D_L23_001DBDF0[D_001A4BE0.i[0x972]], (f32)idle_blend); goto finish;
     case 0x80: {
-        s32 n;
+        s32 blend_ticks;
         D_001A4BE0.i[0x973] = 28; D_001A4BE0.i[0x45a] = 0x68; (*(u128_t *)(D_001A4BE0.b + 0xf0) = *(u128_t *)(D_001A4BE0.b + 0x110)); D_001A4BE0.u[0xa03] = 0;
         D_001A4BE0.i[0x261] = 0;
         if (D_001A4BE0.i[0x49e] != 0x1d) { D_001A4BE0.i[0x98d] = D_001A4BE0.i[0x49e]; D_001A4BE0.i[0x97f] = 0x1d; }
-        n = -2;
+        blend_ticks = -2;
         if (!animate) goto finish;
-        func_L01_0050FB40(0x69, 0, n); goto finish; }
+        func_L01_0050FB40(0x69, 0, blend_ticks); goto finish; }
     case 0x66:
         D_001A4BE0.i[0x973] = 1; D_001A4BE0.u[0xa03] = 0; D_001A4BE0.f[0x6d] = func_0038CED8((D_001A4BE0.b + 0x120));
         D_001A4BE0.b[0x25ed] = 1;
@@ -459,21 +465,21 @@ s32 func_L23_004E3428(s32 action, s32 animate) {
             return 0;
         }
         if (!animate) goto finish;
-        animation_21 = objectSnapshot[0x42];
+        current_sequence = hero_moby[0x42];
         {
-            value_21 = D_001A4BE0.f[0x306]; selected_21 = 6;
-            if (func_L01_004DFE80(animation_21) == 4 && value_21 > 3.0f && value_21 < 16.0f) selected_21 = 5;
-            func_L01_0050FB40(selected_21, 4, 7.0f);
+            walk_frame = D_001A4BE0.f[0x306]; walk_sequence = 6;
+            if (func_L01_004DFE80(current_sequence) == 4 && walk_frame > 3.0f && walk_frame < 16.0f) walk_sequence = 5;
+            func_L01_0050FB40(walk_sequence, 4, 7.0f);
             goto finish;
         }
     case 0x67:
         D_001A4BE0.i[0x973] = 1; D_001A4BE0.u[0xa03] = 0;
         D_001A4BE0.f[0x6d] = func_L01_00511408((char *)(D_001A4BE0.b + 0x120)); (*(u128_t *)(D_001A4BE0.b + 0x160) = *(u128_t *)(D_001A4BE0.b + 0x120));
         if (!animate) goto finish;
-        animation_22 = objectSnapshot[0x42]; {
-            value_22 = D_001A4BE0.f[0x306]; selected_22 = 6;
-            if (func_L01_004DFE80(animation_22) == 4 && value_22 > 3.0f && value_22 < 16.0f) selected_22 = 5;
-            func_L01_0050FB40(selected_22, 4, 7.0f);
+        current_sequence_67 = hero_moby[0x42]; {
+            walk_frame_67 = D_001A4BE0.f[0x306]; walk_sequence_67 = 6;
+            if (func_L01_004DFE80(current_sequence_67) == 4 && walk_frame_67 > 3.0f && walk_frame_67 < 16.0f) walk_sequence_67 = 5;
+            func_L01_0050FB40(walk_sequence_67, 4, 7.0f);
             goto finish;
         }
     case 0x4:
@@ -628,12 +634,12 @@ s32 func_L23_004E3428(s32 action, s32 animate) {
         if (!animate) goto finish;
         func_L01_0050FB40(0x7a, 0, 6.0f); goto finish;
     case 0x8: {
-        s32 n = -2;
+        s32 blend_ticks = -2;
         D_001A4BE0.i[0x973] = 5; D_001A4BE0.i[0x45a] = 0x68; D_001A4BE0.u[0xa03] = 0;
         if (D_001A4BE0.f[0x5c] > 0.09f) func_L01_004F1190(0.09f / D_001A4BE0.f[0x5c]);
         D_001A4BE0.i[0xa13] = 0; (*(u128_t *)(D_001A4BE0.b + 0xf0) = *(u128_t *)(D_001A4BE0.b + 0x110));
         if (!animate) goto finish;
-        func_L01_0050FB40(0x13, 0, n); goto finish; }
+        func_L01_0050FB40(0x13, 0, blend_ticks); goto finish; }
     case 0x7: case 0x9: case 0xa: case 0xb: case 0xc: case 0xd: case 0xe: case 0xf: case 0x10: case 0x11: case 0x12: case 0x1b: case 0x28: case 0x29: case 0x38: case 0x45: case 0x48: case 0x54: case 0x5f: case 0x69: case 0x6b: case 0x73: case 0x86: case 0xa2: case 0xa7: case 0xac:
         if (D_001A4BE0.i[0x971] != 0x86 && D_001A4BE0.ptr[0xd7] &&
             (*(s16 *)(D_001A4BE0.ptr[0xd7] + 0xAA) == 0x9B9 || *(s16 *)(D_001A4BE0.ptr[0xd7] + 0xAA) == 0xF05)) {
@@ -647,21 +653,23 @@ s32 func_L23_004E3428(s32 action, s32 animate) {
         if (D_001A4BE0.i[0x974] == 0x11 && !D_001A4BE0.b[0x285e]) D_001A4BE0.b[0x285f]++;
         else D_001A4BE0.b[0x285f] = 0;
         if (D_001A4BE0.h[0x109]) {
-            D_001A4BE0.i[0x971] = D_001A4BE0.i[0x974]; D_001A4BE0.i[0x972] = oldStep; D_001A4BE0.i[0x6e] = D_001A4BE0.i[0x976];
+            D_001A4BE0.i[0x971] = D_001A4BE0.i[0x974]; D_001A4BE0.i[0x972] = old_substate; D_001A4BE0.i[0x6e] = D_001A4BE0.i[0x976];
             return 0;
         }
         D_001A4BE0.i[0x973] = 4;
         if ((u32)(action - 0x28) < 2) D_001A4BE0.u[0xa03] = 3; else D_001A4BE0.u[0xa03] = 0x50;
         if (D_001A4BE0.i[0x971] == 0x7 || D_001A4BE0.i[0x971] == 0xf || D_001A4BE0.i[0x971] == 0xd ||
             (D_001A4BE0.i[0x971] == 0xb && D_001A4BE0.i[0x975] != 0x4) || D_001A4BE0.i[0x971] == 0x69) {
-            oldWeapon = D_001A4BE0.b[0x147f];
-            func_L01_004E11C0(oldWeapon, 0, 0, 30);
-            func_L01_004E11C0(oldWeapon, 1, 0, 30);
+            footstep_sound_set = D_001A4BE0.b[0x147f];
+            func_L01_004E11C0(footstep_sound_set, 0, 0, 30);
+            func_L01_004E11C0(footstep_sound_set, 1, 0, 30);
         }
         (*(u128_t *)(D_001A4BE0.b + 0xf0) = *(u128_t *)(D_001A4BE0.b + 0x120));
         if (D_001A4BE0.i[0x971] != 0x12 && D_001A4BE0.b[0x1476] && D_001A4BE0.f[0x22] < D_001A4BE0.f[0xd4] + 0.5f)
             func_L01_004E5EB8(3, 0x10, 0);
         if (D_001A4BE0.i[0x971] == 0x6b) func_L01_004F4E70(8, 0);
+        /* Jump states: reset the jump parameters to defaults, then override them per state
+           below. */
         D_001A4BE0.f[0x118] = D_001A4BE0.f[0x22]; D_001A4BE0.f[0x13c] = 0.011880001f; D_001A4BE0.i[0x106] = -1; D_001A4BE0.f[0x134] = 0.008f; D_001A4BE0.b[0x46e] = 0; D_001A4BE0.b[0x46c] = 0; D_001A4BE0.u[0x120] = 0; D_001A4BE0.u[0x121] = 0; D_001A4BE0.b[0x46d] = 0; D_001A4BE0.f[0x135] = 0.0044f; D_001A4BE0.f[0x138] = 2.5f; D_001A4BE0.uh[0x27c] = D_001A4BE0.b[0x1474]; D_001A4BE0.uh[0x275] = 0x43; D_001A4BE0.uh[0x27a] = 0; D_001A4BE0.b[0x4fc] = 0; D_001A4BE0.b[0x4fe] = 0; D_001A4BE0.b[0x4ff] = 0; D_001A4BE0.uh[0x27d] = 0x3a; D_001A4BE0.uh[0x27b] = 0; D_001A4BE0.f[0x139] = 0.5f; D_001A4BE0.f[0x11d] = 0.12340001f; D_001A4BE0.f[0x119] = 0.30019665f; D_001A4BE0.f[0x11c] = 1.0000001f; D_001A4BE0.f[0x10a] = 0.0f; D_001A4BE0.b[0x46f] = 0; D_001A4BE0.uh[0x142e] = 0;
         if (D_001A4BE0.i[0x971] == 0x7 || D_001A4BE0.i[0x971] == 0x69) {
             D_001A4BE0.f[0x11e] = 1.42f; D_001A4BE0.f[0x122] = 0.6f; D_001A4BE0.f[0x126] = 18.0f; D_001A4BE0.f[0x127] = 30.0f;
@@ -888,9 +896,9 @@ s32 func_L23_004E3428(s32 action, s32 animate) {
         }
         else if (D_001A4BE0.i[0x971] == 0x9) {
             index = (s32)D_001A4BE0.f[0x306];
-            animation_41 = 8;
-            if (func_L01_004DFE80(objectSnapshot[0x42]) == 4) animation_41 = D_L23_001DBDF8[index];
-            func_L01_0050FB40(animation_41, 0, 4.0f);
+            jump_sequence = 8;
+            if (func_L01_004DFE80(hero_moby[0x42]) == 4) jump_sequence = D_L23_001DBDF8[index];
+            func_L01_0050FB40(jump_sequence, 0, 4.0f);
         }
         else if (D_001A4BE0.i[0x971] == 0x5f) func_L01_0050FB40(4, 3, 6.0f);
         else if (D_001A4BE0.i[0x971] == 0x45) func_L01_0050FB40(0x16, 5, 4.0f);
@@ -920,7 +928,7 @@ s32 func_L23_004E3428(s32 action, s32 animate) {
         goto finish;
     case 0x13: case 0x14: case 0x15: case 0x22: case 0x4d: case 0x88:
         if (D_001A4BE0.h[0x1445] && D_001A4BE0.i[0x971] == 0x15) {
-            D_001A4BE0.i[0x971] = D_001A4BE0.i[0x974]; D_001A4BE0.i[0x972] = oldStep; D_001A4BE0.i[0x6e] = D_001A4BE0.i[0x976];
+            D_001A4BE0.i[0x971] = D_001A4BE0.i[0x974]; D_001A4BE0.i[0x972] = old_substate; D_001A4BE0.i[0x6e] = D_001A4BE0.i[0x976];
             return 0;
         }
         D_001A4BE0.i[0x973] = 6;
@@ -947,12 +955,12 @@ s32 func_L23_004E3428(s32 action, s32 animate) {
             D_001A4BE0.u[0xa03] = 0x50; D_001A4BE0.h[0x5ee] = 4; D_001A4BE0.i[0x98c] = 0;
             func_L01_004F2880(8.0f, 1.0471976f, -1.0f); D_001A4BE0.u[0x2f8] = 0;
             if (animate) {
-                selected_14 = D_001A4BE0.i[0x974] == 0xb && D_001A4BE0.i[0x976] < 35 ? 14 : 9;
+                throw_blend = D_001A4BE0.i[0x974] == 0xb && D_001A4BE0.i[0x976] < 35 ? 14 : 9;
                 func_L01_005118D0(-1, 1);
                 D_L23_001DD29C = 1;
-                func_L01_0050FB40(0x28, 4, (f32)selected_14);
-                animation_14 = func_L01_004E9200(0);
-                if (func_L01_004EDFA8((u8 *)animation_14)) func_003C3A10((u8 *)animation_14, 10, 4, selected_14 + 2);
+                func_L01_0050FB40(0x28, 4, (f32)throw_blend);
+                throw_item = func_L01_004E9200(0);
+                if (func_L01_004EDFA8((u8 *)throw_item)) func_003C3A10((u8 *)throw_item, 10, 4, throw_blend + 2);
             }
             goto finish;
         case 0x15:
@@ -966,53 +974,53 @@ s32 func_L23_004E3428(s32 action, s32 animate) {
                 D_001A4BE0.i[0x2f2] = 1; D_001A4BE0.f[0x2f3] = D_001A4BE0.f[0x26];
             }
             if (animate) {
-                selected_15 = D_001A4BE0.ptr[0x970][0x43] == 0x1A ? 2 : 4;
-                if (D_001A4BE0.i[0x974] == 0x1) selected_15 = 14;
-                func_L01_0050FB40(0x1A, 0, (f32)selected_15); func_L01_0050FE88(6, 21);
+                blend_frames_15 = D_001A4BE0.ptr[0x970][0x43] == 0x1A ? 2 : 4;
+                if (D_001A4BE0.i[0x974] == 0x1) blend_frames_15 = 14;
+                func_L01_0050FB40(0x1A, 0, (f32)blend_frames_15); func_L01_0050FE88(6, 21);
             }
             goto finish;
         case 0x88:
             D_001A4BE0.h[0x5ee] = 3;
             if (animate) {
-                selected_83 = D_001A4BE0.ptr[0x970][0x43] == 0x1A ? 2 : 8;
-                if (D_001A4BE0.i[0x974] == 0x1) selected_83 = 14;
-                func_L01_0050FB40(0x1A, 0, (f32)selected_83);
+                blend_frames_88 = D_001A4BE0.ptr[0x970][0x43] == 0x1A ? 2 : 8;
+                if (D_001A4BE0.i[0x974] == 0x1) blend_frames_88 = 14;
+                func_L01_0050FB40(0x1A, 0, (f32)blend_frames_88);
             }
             goto finish;
         case 0x13:
         {
-        s32 *entry = D_L23_002F72D0[D_001A4BE0.h[0x5ee]];
-        D_001A4BE0.i[0x98c] = 0; mode = 0;
-        if ((D_001A4BE0.i[0x974] == 0x13 && (f32)entry[2] > D_001A4BE0.f[0x306]) ||
-            (D_001A4BE0.i[0x977] == 0x13 && D_001A4BE0.i[0x6e] + D_001A4BE0.i[0x976] < 22)) mode = (entry[1] + 1) % 3;
+        s32 *combo_row = D_L23_002F72D0[D_001A4BE0.h[0x5ee]];
+        D_001A4BE0.i[0x98c] = 0; combo_step = 0;
+        if ((D_001A4BE0.i[0x974] == 0x13 && (f32)combo_row[2] > D_001A4BE0.f[0x306]) ||
+            (D_001A4BE0.i[0x977] == 0x13 && D_001A4BE0.i[0x6e] + D_001A4BE0.i[0x976] < 22)) combo_step = (combo_row[1] + 1) % 3;
         }
-        D_001A4BE0.h[0x5ee] = mode;
+        D_001A4BE0.h[0x5ee] = combo_step;
         func_L01_004F2880(5.0f, 0.7853982f, 0.7853982f);
         if (animate) {
-            current = 0;
-            if (mode == 0) { func_L01_005118D0(-1, 1); selected_13 = 4; D_L23_001DD29C = 1; }
-            else if (mode == 1) { func_L01_005118D0(-1, 1); current = 2; D_L23_001DD29C = 1; selected_13 = 6; }
-            else { func_L01_005118D0(-1, 1); current = 4; D_L23_001DD29C = 1; selected_13 = 6; }
-            if (D_001A4BE0.i[0x2f2] && mode < 2) {
-                if (D_001A4BE0.b[0x25f4]) angle_13 = func_L01_004F4E20((D_001A4BE0.b + 0xba0), 0);
-                else angle_13 = func_0038DBA0(D_001A4BE0.f[0x2f3], D_001A4BE0.f[0x26]);
-                selected_13 += (s32)(angle_13 * 1.5f);
+            start_keyframe = 0;
+            if (combo_step == 0) { func_L01_005118D0(-1, 1); combo_blend = 4; D_L23_001DD29C = 1; }
+            else if (combo_step == 1) { func_L01_005118D0(-1, 1); start_keyframe = 2; D_L23_001DD29C = 1; combo_blend = 6; }
+            else { func_L01_005118D0(-1, 1); start_keyframe = 4; D_L23_001DD29C = 1; combo_blend = 6; }
+            if (D_001A4BE0.i[0x2f2] && combo_step < 2) {
+                if (D_001A4BE0.b[0x25f4]) turn_angle = func_L01_004F4E20((D_001A4BE0.b + 0xba0), 0);
+                else turn_angle = func_0038DBA0(D_001A4BE0.f[0x2f3], D_001A4BE0.f[0x26]);
+                combo_blend += (s32)(turn_angle * 1.5f);
             }
-            current /= 2;
-            func_L01_0050FB40(mode + 0x17, current, (f32)selected_13);
-            animation_13 = func_L01_004E9200(0);
-            if (func_L01_004EDFA8((u8 *)animation_13)) func_L01_00444F38((u8 *)animation_13, mode + 3, current, selected_13, 0x10);
+            start_keyframe /= 2;
+            func_L01_0050FB40(combo_step + 0x17, start_keyframe, (f32)combo_blend);
+            combo_item = func_L01_004E9200(0);
+            if (func_L01_004EDFA8((u8 *)combo_item)) func_L01_00444F38((u8 *)combo_item, combo_step + 3, start_keyframe, combo_blend, 0x10);
         }
         goto finish;
         case 0x4d: {
-            s32 m4d;
-            s32 *row = D_L23_002F72D0[D_001A4BE0.h[0x5ee]];
-            m4d = 0;
+            s32 combo_step_4d;
+            s32 *combo_row_4d = D_L23_002F72D0[D_001A4BE0.h[0x5ee]];
+            combo_step_4d = 0;
             if ((D_001A4BE0.i[0x975] == 0x6 || (D_001A4BE0.i[0x978] == 0x6 && (u32)(D_001A4BE0.ptr[0x970][0x43] - 15) < 2)) &&
-                row[0] == 0 && (f32)row[2] > D_001A4BE0.f[0x306]) m4d = (row[1] + 1) % 2;
-            D_001A4BE0.h[0x5ee] = m4d + 7;
+                combo_row_4d[0] == 0 && (f32)combo_row_4d[2] > D_001A4BE0.f[0x306]) combo_step_4d = (combo_row_4d[1] + 1) % 2;
+            D_001A4BE0.h[0x5ee] = combo_step_4d + 7;
             func_L01_004F2880(5.0f, 0.7853982f, 0.7853982f);
-            if (animate) func_L01_0050FB40(m4d + 0xF, 2, 3.0f);
+            if (animate) func_L01_0050FB40(combo_step_4d + 0xF, 2, 3.0f);
             goto finish; }
         case 0x22:
             if (animate) func_L01_0050FB40(0x29, 7, 7.0f);
@@ -1054,8 +1062,8 @@ s32 func_L23_004E3428(s32 action, s32 animate) {
         D_001A4BE0.u[0xa03] = 0; D_001A4BE0.i[0x973] = 7;
         func_L01_004F1190(0.5f); func_L01_003F1F20(18, 0);
         D_001A4BE0.uh[0x107] = 0x25; (*(u128_t *)(D_001A4BE0.b + 0xf0) = *(u128_t *)(D_001A4BE0.b + 0x120)); func_003C4BB0((f32 *)(D_001A4BE0.b + 0xf0), 0.14000002f);
-        hit_44 = func_L01_00447490(D_001A4BE0.ptr[0x970], 1, 0);
-        if (hit_44) func_L01_004DFEA0((s32)(*(f32 *)(hit_44 + 0x2C)));
+        damage_state_16 = func_L01_00447490(D_001A4BE0.ptr[0x970], 1, 0);
+        if (damage_state_16) func_L01_004DFEA0((s32)(*(f32 *)(damage_state_16 + 0x2C)));
         else func_L01_004DFEA0(1);
         D_001A4BE0.uh[0xee] = 64;
         if (!animate) goto finish;
@@ -1065,8 +1073,8 @@ s32 func_L23_004E3428(s32 action, s32 animate) {
     case 0x91:
         D_001A4BE0.i[0x973] = 7; D_001A4BE0.u[0xa03] = 0; func_L01_004F1190(0.5f);
         D_001A4BE0.b[0x25ed] = 1; func_L01_003F1F20(18, 0);
-        hit_45 = func_L01_00447490(D_001A4BE0.ptr[0x970], 8, 0);
-        if (hit_45) func_L01_004DFEA0((s32)(*(f32 *)(hit_45 + 0x2C)));
+        damage_state_91 = func_L01_00447490(D_001A4BE0.ptr[0x970], 8, 0);
+        if (damage_state_91) func_L01_004DFEA0((s32)(*(f32 *)(damage_state_91 + 0x2C)));
         else func_L01_004DFEA0(1);
         D_001A4BE0.uh[0xee] = 64;
         if (!animate) goto finish;
@@ -1128,8 +1136,8 @@ s32 func_L23_004E3428(s32 action, s32 animate) {
         D_001A4BE0.i[0x973] = 7; D_001A4BE0.u[0xa03] = 0;
         func_L01_004F1190(0.5f);
         (*(u128_t *)(D_001A4BE0.b + 0xf0) = *(u128_t *)(D_001A4BE0.b + 0x120)); func_003C4BB0((f32 *)(D_001A4BE0.b + 0xf0), 0.10000001f);
-        hit_52 = func_L01_00447490(D_001A4BE0.ptr[0x970], 1, 0);
-        if (hit_52) func_L01_004DFEA0((s32)(*(f32 *)(hit_52 + 0x2C)));
+        damage_launch = func_L01_00447490(D_001A4BE0.ptr[0x970], 1, 0);
+        if (damage_launch) func_L01_004DFEA0((s32)(*(f32 *)(damage_launch + 0x2C)));
         else func_L01_004DFEA0(1);
         D_001A4BE0.uh[0x107] = 0x25;
         if (D_001A4BE0.i[0xa14] <= 0) { func_L23_004E3428(0x43, 1); func_L01_003F1F20(18, 0); return 0; }
@@ -1246,8 +1254,8 @@ s32 func_L23_004E3428(s32 action, s32 animate) {
         D_001A4BE0.i[0x973] = 7; D_001A4BE0.u[0xa03] = 0;
         func_L01_004F1190(0.5f);
         (*(u128_t *)(D_001A4BE0.b + 0xf0) = *(u128_t *)(D_001A4BE0.b + 0x120)); func_003C4BB0((f32 *)(D_001A4BE0.b + 0xf0), 0.10000001f);
-        hit_29 = func_L01_00447490(D_001A4BE0.ptr[0x970], 1, 0);
-        if (hit_29) func_L01_004DFEA0((s32)(*(f32 *)(hit_29 + 0x2C)));
+        damage_knock = func_L01_00447490(D_001A4BE0.ptr[0x970], 1, 0);
+        if (damage_knock) func_L01_004DFEA0((s32)(*(f32 *)(damage_knock + 0x2C)));
         else func_L01_004DFEA0(1);
         D_001A4BE0.uh[0xee] = 64;
         if (!animate) goto finish;
@@ -1262,10 +1270,10 @@ s32 func_L23_004E3428(s32 action, s32 animate) {
         }
         func_L01_004F4E70(20, 0);
         if (D_001A4BE0.i[0xa14] < 1) {
-            angle_53 = func_0038DAB8(func_0038D160(D_001A4BE0.f[0x3c], D_001A4BE0.f[0x3d]), 3.1415927f);
-            angle_53 = func_0038DAB8(angle_53, func_L01_00443A18(0.5235988f, 0.61086524f));
-            D_001A4BE0.f[0x48] = func_0038D098(angle_53) * (D_001A4BE0.f[0x179] * 0.7f);
-            D_001A4BE0.f[0x49] = func_0038D0B0(angle_53) * (D_001A4BE0.f[0x179] * 0.7f); D_001A4BE0.f[0x4a] = 0.09f;
+            knock_yaw = func_0038DAB8(func_0038D160(D_001A4BE0.f[0x3c], D_001A4BE0.f[0x3d]), 3.1415927f);
+            knock_yaw = func_0038DAB8(knock_yaw, func_L01_00443A18(0.5235988f, 0.61086524f));
+            D_001A4BE0.f[0x48] = func_0038D098(knock_yaw) * (D_001A4BE0.f[0x179] * 0.7f);
+            D_001A4BE0.f[0x49] = func_0038D0B0(knock_yaw) * (D_001A4BE0.f[0x179] * 0.7f); D_001A4BE0.f[0x4a] = 0.09f;
             if (D_001A4BE0.i[0x178] > 12 && D_001A4BE0.i[0xa14] < 2) D_001A4BE0.i[0xa14] = 2;
             D_001A4BE0.ptr[0x970][0xA8] = 255; func_L23_004E3428(0x16, 1); D_001A4BE0.uh[0xfa] = 0x7d; D_001A4BE0.uh[0xe8] = 0x3a;
             return 0;
@@ -1313,9 +1321,11 @@ s32 func_L23_004E3428(s32 action, s32 animate) {
     default:
         goto finish;
     }
+/* Shared exit: stops sounds and effects that depend on the old state type and restarts the state
+   timers. */
 finish:
     if (wasGliding && !D_001A4BE0.b[0x25e8]) D_001A4BE0.i[0x993] = 1;
-    if (wasFlag && !D_001A4BE0.b[0x25e7]) D_001A4BE0.i[0x993] = 1;
+    if (old_flag_25e7 && !D_001A4BE0.b[0x25e7]) D_001A4BE0.i[0x993] = 1;
     if (D_001A4BE0.i[0x975] == 0x1A && D_001A4BE0.i[0x973] != D_001A4BE0.i[0x975] && D_001A4BE0.i[0x98d]) D_001A4BE0.i[0x993] = 1;
     if (D_001A4BE0.h[0x1b4] == 0 && D_001A4BE0.i[0x49e] == 0xD && D_001A4BE0.i[0x98d]) D_001A4BE0.i[0x994] = 1;
     if ((u32)(D_001A4BE0.i[0x973] - 13) > 2 && (D_001A4BE0.i[0x971] != 6 || D_001A4BE0.i[0x974] != 0x24) &&
@@ -1336,25 +1346,28 @@ finish:
 extern u8 D_001A71C4[];
 extern s32 func_L23_004E3428(s32, s32);
 
-void func_L23_004E8188(s32 a0) {
-    s32 m = 1;
-    s32 t = D_001A71C4[0];
+/* Returns the hero to the idle state of the body he currently has (hero +0x25E4: 0, 1, 2 or 3;
+   other values do nothing). The state change gets 2 as its animate argument when the flag is
+   set, else 1. */
+void func_L23_004E8188(s32 flag) {
+    s32 animate = 1;
+    s32 body_kind = D_001A71C4[0];
 
-    if (a0 != 0) {
-        m = 2;
+    if (flag != 0) {
+        animate = 2;
     }
-    switch (t) {
+    switch (body_kind) {
     case 0:
-        func_L23_004E3428(0, m);
+        func_L23_004E3428(0, animate);
         break;
     case 3:
-        func_L23_004E3428(0x51, m);
+        func_L23_004E3428(0x51, animate);
         break;
     case 1:
-        func_L23_004E3428(0x3F, m);
+        func_L23_004E3428(0x3F, animate);
         break;
     case 2:
-        func_L23_004E3428(0x5A, m);
+        func_L23_004E3428(0x5A, animate);
         break;
     }
 }

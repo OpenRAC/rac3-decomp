@@ -18,10 +18,11 @@ typedef struct {
 
 /* localdecomp:start func_L01_00310A20 */
 extern void func_0038CE20(f32 *, f32 *, f32);
-void func_L01_00310A20(f32 *m, f32 s) {
-    func_0038CE20(m, m, s);
-    func_0038CE20(m + 4, m + 4, s);
-    func_0038CE20(m + 8, m + 8, s);
-    func_0038CE20(m + 12, m + 12, s);
+/* Scales the four consecutive vectors at `corners` (a quad's corners) by `scale`, in place. */
+void func_L01_00310A20(f32 *corners, f32 scale) {
+    func_0038CE20(corners, corners, scale);
+    func_0038CE20(corners + 4, corners + 4, scale);
+    func_0038CE20(corners + 8, corners + 8, scale);
+    func_0038CE20(corners + 12, corners + 12, scale);
 }
 /* localdecomp:end func_L01_00310A20 */

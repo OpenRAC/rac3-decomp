@@ -10,10 +10,12 @@ typedef struct { s32 pad[4]; s32 (*fn)(void *, void *); } V_3E7F20;
 typedef struct V_3E8670 { u8 pad[0x14]; s32 (*fn)(void *, s32); } V_3E8670;
 typedef struct { u8 pad[0x18]; void (*fn)(void *, s32); } V_3E86C8;
 
-s32 func_L01_0051FF60(void *p, s32 a) {
-    void (*fn)(s32) = *(void (**)(s32))((u8 *)p + 0x34);
-    if (fn != 0) {
-        fn(a);
+/* Calls the callback at +0x34 of the object, if it has one, with the second argument. Always
+   returns 0. */
+s32 func_L01_0051FF60(void *object, s32 arg) {
+    void (*callback)(s32) = *(void (**)(s32))((u8 *)object + 0x34);
+    if (callback != 0) {
+        callback(arg);
     }
     return 0;
 }

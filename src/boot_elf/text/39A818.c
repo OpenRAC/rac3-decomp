@@ -242,65 +242,68 @@ extern void func_11F0A0(s32);
 extern O_395648 *func_003C2868_0039A818(s32, s32);
 /* localdecomp:start func_0039A818 */
 extern void func_003C2990();
+/* Decompresses a scene block and creates or reuses one moby for each actor in it (class 0 uses
+   an existing moby), then points each moby and its class at that actor's animation data.
+   Probably sets up an in-engine cutscene. */
 void func_0039A818(void) {
-    u8 *h;
-    s32 *tp;
-    s32 *e;
-    s32 i, k, kind, b, x;
-    s32 off;
-    O_395648 *o;
+    u8 *scene;
+    s32 *actor_offsets;
+    s32 *actor;
+    s32 i, k, class_id, b, x;
+    s32 anim_data;
+    O_395648 *moby;
     func_11F0A0(0);
     func_003A0B60((u8 *)D_00225700_0039A818.w6C, (u32)D_00225700_0039A818.w68);
     func_11F0A0(0);
-    h = D_00225700_0039A818.w68;
+    scene = D_00225700_0039A818.w68;
     D_00225700_0039A818.w38 = 0;
-    tp = (s32 *)(h + 0x14);
-    D_00225700_0039A818.h40 = *(u16 *)(h + 0);
-    x = *(s32 *)(h + 4);
-    D_00225700_0039A818.h48 = *(u16 *)(h + 8);
-    D_00225700_0039A818.h44 = *(u16 *)(h + 0xC);
-    D_00225700_0039A818.w64 = (s32)h + *(s32 *)(h + 0x10);
+    actor_offsets = (s32 *)(scene + 0x14);
+    D_00225700_0039A818.h40 = *(u16 *)(scene + 0);
+    x = *(s32 *)(scene + 4);
+    D_00225700_0039A818.h48 = *(u16 *)(scene + 8);
+    D_00225700_0039A818.h44 = *(u16 *)(scene + 0xC);
+    D_00225700_0039A818.w64 = (s32)scene + *(s32 *)(scene + 0x10);
     if (x != 0) {
         D_00225700_0039A818.h7C = x;
         D_00225700_0039A818.h7E = (x >> 16) + 1;
     }
     for (i = 0; i < D_00225700_0039A818.h44; i++) {
-        e = (s32 *)(h + *tp++);
-        kind = *e;
-        e += 3;
-        off = (s32)h + *e++;
-        if (kind == 0x215 || kind == 0x10D1) kind = 0xD54;
-        o = D_00225700_0039A818.arr[i];
-        if (o == 0) {
-            if (kind == 0) {
-                o = D_001D9BCC;
-                func_003C2990(o, 0);
+        actor = (s32 *)(scene + *actor_offsets++);
+        class_id = *actor;
+        actor += 3;
+        anim_data = (s32)scene + *actor++;
+        if (class_id == 0x215 || class_id == 0x10D1) class_id = 0xD54;
+        moby = D_00225700_0039A818.arr[i];
+        if (moby == 0) {
+            if (class_id == 0) {
+                moby = D_001D9BCC;
+                func_003C2990(moby, 0);
             } else {
-                o = func_003C2868_0039A818(kind, 0);
+                moby = func_003C2868_0039A818(class_id, 0);
             }
-            o->h32 = 0x1FF;
-            o->b62 = 0xFF;
-            o->h34 |= 6;
-            o->w98 = 0;
-            o->hB4 = 0;
+            moby->h32 = 0x1FF;
+            moby->b62 = 0xFF;
+            moby->h34 |= 6;
+            moby->w98 = 0;
+            moby->hB4 = 0;
             if (D_1A4BE0.q25C0 == 0) {
-                o->d38 = 0x0038383800000000L;
+                moby->d38 = 0x0038383800000000L;
             } else {
-                o->d38 = *(long *)(D_1A4BE0.q25C0 + 0x38);
+                moby->d38 = *(long *)(D_1A4BE0.q25C0 + 0x38);
             }
-            if (o->w24->b6 != 0) o->b63 = 0x18;
-            b = o->w24->bC;
-            o->w24->bC = b + 1;
-            o->b42 = b;
-            o->b43 = b;
-            D_00225700_0039A818.arr[i] = o;
-            if (o->hAA == 0xD54) D_00225700_0039A818.w54 = (s32)o;
+            if (moby->w24->b6 != 0) moby->b63 = 0x18;
+            b = moby->w24->bC;
+            moby->w24->bC = b + 1;
+            moby->b42 = b;
+            moby->b43 = b;
+            D_00225700_0039A818.arr[i] = moby;
+            if (moby->hAA == 0xD54) D_00225700_0039A818.w54 = (s32)moby;
         }
-        o->w68 = off;
-        o->w24->w48[o->b42] = (s32)e;
-        for (k = 0; k < ((u8 *)e)[0x10]; k++) {
-            s32 *q = (s32 *)((u8 *)e + 0x1C);
-            q[k] = (s32)e + q[k];
+        moby->w68 = anim_data;
+        moby->w24->w48[moby->b42] = (s32)actor;
+        for (k = 0; k < ((u8 *)actor)[0x10]; k++) {
+            s32 *q = (s32 *)((u8 *)actor + 0x1C);
+            q[k] = (s32)actor + q[k];
         }
     }
 }
@@ -319,10 +322,12 @@ extern u32 D_00227590[];
 extern u32 D_001DA058;
 extern void func_0039A818(void);
 
-void func_0039AA70(s32 a0) {
-    u32 value = D_00225700[0].slots[a0];
+/* Loads scene number scene_index with func_0039A818, using that scene's entry as the source,
+   then restores the default source pointer. */
+void func_0039AA70(s32 scene_index) {
+    u32 scene_source = D_00225700[0].slots[scene_index];
 
-    D_00225700[0].f6C = value;
+    D_00225700[0].f6C = scene_source;
     func_0039A818();
     D_00225700[0].f6C = D_00227590[0] + D_001DA058;
 }

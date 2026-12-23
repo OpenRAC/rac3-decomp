@@ -15,25 +15,27 @@ extern void func_0038D5B0(void *, void *);
 extern void func_003C5060(void *, void *, void *, void *);
 extern void func_0038CF68(void *, void *, f32);
 
-void func_L19_00349A18(u8 *o, void *target, void *out) {
-    V4_00349A18 d;
-    M4_00349A18 m;
-    M4_00349A18 inv;
-    f32 f;
+/* Writes to out a point along the moby's local x axis, on the side (ahead or behind) where
+   target lies. The distance is one tuned value for class 0xE87 and another for other classes. */
+void func_L19_00349A18(u8 *moby, void *target, void *out) {
+    V4_00349A18 local_offset;
+    M4_00349A18 rotation;
+    M4_00349A18 inverse;
+    f32 distance;
 
-    func_0038D328(&m, o + 0xF0);
-    func_0038D5B0(&inv, &m);
-    vec_sub_ab(&d, target, o + 0x10);
-    func_003C5060(o, &d, &d, 0);
-    if (*(s16 *)(o + 0xAA) == 0xE87) {
-        f = D_L19_001DD440;
+    func_0038D328(&rotation, moby + 0xF0);
+    func_0038D5B0(&inverse, &rotation);
+    vec_sub_ab(&local_offset, target, moby + 0x10);
+    func_003C5060(moby, &local_offset, &local_offset, 0);
+    if (*(s16 *)(moby + 0xAA) == 0xE87) {
+        distance = D_L19_001DD440;
     } else {
-        f = D_L19_001DD444;
+        distance = D_L19_001DD444;
     }
-    if (d.x < 0.0f) {
-        f = -f;
+    if (local_offset.x < 0.0f) {
+        distance = -distance;
     }
-    func_0038CF68(out, &m, f);
-    vec_add_ba(out, out, o + 0x10);
+    func_0038CF68(out, &rotation, distance);
+    vec_add_ba(out, out, moby + 0x10);
 }
 /* localdecomp:end func_L19_00349A18 */

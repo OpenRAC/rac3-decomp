@@ -63,25 +63,28 @@ extern void func_003B5BC0(s32, s32);
 extern void func_11B2E8();
 extern s32 *func_003B9BD0(s32);
 extern void func_003B6018(void);
-void func_003B54D8(s32 a0) {
+/* Runs one frame of the options screen. D_001D89E4 selects what is happening: normal list input,
+   the display mode confirmation with its countdown (the mode is switched back if not confirmed),
+   or moving the picture with the directional buttons. */
+void func_003B54D8(s32 screen) {
     switch (D_001D89E4) {
     case 1:
         if (func_003B97B0() != 0) break;
         switch (func_003B96D0()) {
         case 1: {
-            u8 *buf; char *fmt;
+            u8 *message; char *format;
             s32 x, y, z;
             D_001D89EC = D_001D89B0;
             D_001D89E8 = D_001D89B4;
-            buf = D_0037F690;
-            fmt = D_001D89F0;
+            message = D_0037F690;
+            format = D_001D89F0;
             x = func_00381FF0(0x511);
             y = func_00381FF0(0x512);
             z = func_00381FF0(0x513);
-            func_11B2E8(buf, fmt, x, y, D_001D89EC, z);
+            func_11B2E8(message, format, x, y, D_001D89EC, z);
             {
-                s32 w = func_00381FF0(0x8E3);
-                func_003B9700(0, w, func_00381FF0(0x8DF), buf, 0);
+                s32 yes_text = func_00381FF0(0x8E3);
+                func_003B9700(0, yes_text, func_00381FF0(0x8DF), message, 0);
             }
             func_003B96D8(0x20, 0x10);
             D_001D89E4 = 2;
@@ -98,14 +101,14 @@ void func_003B54D8(s32 a0) {
         D_001D89E4 = 3;
         break;
     case 3: {
-        u8 *buf; char *fmt;
+        u8 *message; char *format;
         s32 x, y, z;
-        buf = D_0037F690;
-        fmt = D_001D89F0;
+        message = D_0037F690;
+        format = D_001D89F0;
         x = func_00381FF0(0x511);
         y = func_00381FF0(0x512);
         z = func_00381FF0(0x513);
-        func_11B2E8(buf, fmt, x, y, D_001D89EC, z);
+        func_11B2E8(message, format, x, y, D_001D89EC, z);
         if (func_003B97B0() == 0) {
             switch (func_003B96D0()) {
             case 1:
@@ -131,19 +134,19 @@ void func_003B54D8(s32 a0) {
         D_001D89E4 = 0;
         break;
     case 5: {
-        u32 bits;
+        u32 held;
         if (func_003B97B0() == 0) {
             D_001D89E4 = 0;
             break;
         }
-        bits = D_001D52FC_g_003B54D8->f1C0;
-        if (bits & 0xF000) {
+        held = D_001D52FC_g_003B54D8->f1C0;
+        if (held & 0xF000) {
             s32 dx, dy;
             u32 q;
             if (++D_001D89FC < 3) break;
             D_001D89FC = 0;
-            if (bits & 0x8000) dx = -2;
-            else dx = (bits & 0x2000) ? 2 : 0;
+            if (held & 0x8000) dx = -2;
+            else dx = (held & 0x2000) ? 2 : 0;
             q = D_001D52FC_003B54D8->f1C0;
             if (q & 0x1000) dy = -1;
             else if (q & 0x4000) dy = 1;
@@ -153,10 +156,10 @@ void func_003B54D8(s32 a0) {
         break;
     }
     case 0: {
-        s32 b = D_001D52FC_003B54D8->f1C4;
-        func_003BA4F8(func_003B9BD0(0), b);
+        s32 pressed = D_001D52FC_003B54D8->f1C4;
+        func_003BA4F8(func_003B9BD0(0), pressed);
         func_003B5CD8();
-        func_003B5BC0(a0, b);
+        func_003B5BC0(screen, pressed);
         func_003B6018();
         break;
     }
@@ -169,6 +172,7 @@ extern s32 func_003E85A8();
 extern void func_003B5B90(void);
 extern s32 func_003A2750(s32);
 extern void func_003B9890(void);
+/* Closes the options screen: releases its GUI slots and image loader and closes any dialog. */
 void func_003B57C8(void) {
     func_003E85A8(0x10);
     func_003E85A8(0x11);
@@ -180,6 +184,7 @@ void func_003B57C8(void) {
 /* localdecomp:end func_003B57C8 */
 
 /* localdecomp:start func_003B5810 */
+/* Options screen callback that calls the empty func_00381D38. */
 void func_003B5810(void) {
     func_00381D38();
 }
@@ -189,6 +194,7 @@ void func_003B5810(void) {
 extern s32 func_00381D40(void);
 extern void func_003B98A0();
  
+/* Options screen callback that calls func_00381D40 and func_003B98A0. */
 void func_003B5830(void) {
     func_00381D40();
     func_003B98A0();

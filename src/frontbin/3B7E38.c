@@ -25,16 +25,18 @@ extern s32 D_001D8AA4;
 extern s32 D_001D8AAC;
 extern s32 D_001D8B38[2];
 extern u8 D_001D5BDC[];
+/* Exit callback of the save slot screen: releases its GUI slots, shuts down the four preview
+   players, waits for disc work and returns the buffers to the pool. */
 void func_003B7E38(void) {
     s32 i;
     s32 j;
     s32 *p;
-    O_B2958 *o;
+    O_B2958 *player;
     func_003E85A8(0x10);
     func_003E85A8(0x11);
     for (i = 0; i < 4; i++) {
-        o = (O_B2958 *)func_003B42F8(i);
-        (*(void (**)(O_B2958 *))((u8 *)o->vt + 0xC))(o);
+        player = (O_B2958 *)func_003B42F8(i);
+        (*(void (**)(O_B2958 *))((u8 *)player->vt + 0xC))(player);
     }
     func_003A2750(1);
     func_003BB468(D_001D8AA0);
@@ -53,6 +55,8 @@ void func_003B7E38(void) {
 /* localdecomp:start func_003B7F08 */
 extern u8 D_001D5BDC[];
 
+/* First draw callback of the save slot screen; calls func_00381D38, which is empty, when
+   D_001D5BDC is clear. */
 void func_003B7F08(void) {
     if (D_001D5BDC[0] == 0) {
         func_00381D38();
@@ -65,6 +69,9 @@ extern u8 D_001D5BDC[];
 extern s32 D_001D8A40_g;
 extern void func_0038AE20(s32, s32, s32, s32);
 extern void func_003B7FD8(void);
+/* Second draw callback of the save slot screen: calls func_00381D40, which is empty, when
+   D_001D5BDC is clear. In any state but 0 it also draws a translucent dark rectangle over the
+   screen and then the card dialog. */
 void func_003B7F30(void) {
     if (D_001D5BDC[0] == 0) func_00381D40();
     if (D_001D8A40_g != 0) {

@@ -49,40 +49,42 @@ extern u32 D_001D5D50;
 extern void func_003933B0(s32, s32);
 extern void func_00397D60(s32, s32, s32, s32, s32, s32);
 
+/* Uploads every image page of a HUD texture bank to GS memory and records where each one went.
+   If the bank is not yet loaded, it first links bank 0 to base. */
 void func_00393548(s32 bank, s32 base, s32 immediate)
 {
     struct HudTexCounts_00393548 *counts;
-    s32 address;
-    s32 bank_offset;
+    s32 gs_address;
+    s32 bank_bytes;
     s32 first;
     s32 end;
     s32 i;
-    s32 page;
+    s32 gs_block;
     s32 width_log2;
     s32 height_log2;
     s32 size;
     if (D_001D9E88_00393548.counts->loaded[bank] == 0) {
         func_003933B0(0, base);
-        address = D_001A1F08_00393548_a00393548[0];
+        gs_address = D_001A1F08_00393548_a00393548[0];
     } else {
-        address = D_001A1F08_00393548_a00393548[0];
+        gs_address = D_001A1F08_00393548_a00393548[0];
     }
     counts = D_001D9E88_00393548.counts;
-    bank_offset = bank << 2;
+    bank_bytes = bank << 2;
     first = bank == 0 ? 0 : counts->ends[bank - 1];
     i = first;
-    end = *(s32 *)((u8 *)D_001D9E88_00393548.counts + bank_offset + 0x34);
+    end = *(s32 *)((u8 *)D_001D9E88_00393548.counts + bank_bytes + 0x34);
     do {
         for (; i < end; i++) {
-            page = address >> 8;
+            gs_block = gs_address >> 8;
             width_log2 = D_001D9E88_00393548.image_pages[i].width_log2;
             height_log2 = D_001D9E88_00393548.image_pages[i].height_log2;
             size = 1 << (width_log2 + height_log2);
-            func_00397D60(D_001D9E88_00393548.image_pages[i].source_address, page, 0x1B, width_log2,
+            func_00397D60(D_001D9E88_00393548.image_pages[i].source_address, gs_block, 0x1B, width_log2,
                           height_log2, immediate);
-            address += size * 4;
-            D_001D9E88_00393548.image_pages[i].gs_block_offset = page;
-            D_001D5D50 = address;
+            gs_address += size * 4;
+            D_001D9E88_00393548.image_pages[i].gs_block_offset = gs_block;
+            D_001D5D50 = gs_address;
         }
     } while (0);
 }

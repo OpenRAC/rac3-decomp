@@ -1,13 +1,14 @@
 #include "common.h"
 
 /* localdecomp:start func_L30_00321070 */
-void func_L30_00321070(void *arg0, f32 fparg0) {
-    void *temp_a0;
+/* Stores a value in the float at pvars +0xF4 of the moby, if it and its pvars exist. */
+void func_L30_00321070(void *moby, f32 value) {
+    void *pvars;
 
-    if (arg0 != 0) {
-        temp_a0 = *(void **)((u8 *)arg0 + 0x68);
-        if (temp_a0 != 0) {
-            *(f32 *)((u8 *)temp_a0 + 0xF4) = fparg0;
+    if (moby != 0) {
+        pvars = *(void **)((u8 *)moby + 0x68);
+        if (pvars != 0) {
+            *(f32 *)((u8 *)pvars + 0xF4) = value;
         }
     }
 }

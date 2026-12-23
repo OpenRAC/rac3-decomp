@@ -72,6 +72,7 @@ struct VObj_487AC0 {
 /* localdecomp:start func_L01_00483FC0 */
 extern s32 func_L01_00517918_00483FC0();
 
+/* Stop callback of the three-option menu: releases GUI slots 0x10 and 0x11. */
 void func_L01_00483FC0(void) {
     func_L01_00517918_00483FC0(0x10);
     func_L01_00517918_00483FC0(0x11);
@@ -81,6 +82,7 @@ void func_L01_00483FC0(void) {
 /* localdecomp:start func_L01_00483FE8 */
 extern void func_L01_0047E4B8_00483FE8();
 
+/* First draw callback of the three-option menu; only calls an empty function. */
 void func_L01_00483FE8(void) {
     func_L01_0047E4B8_00483FE8();
 }
@@ -89,6 +91,7 @@ void func_L01_00483FE8(void) {
 /* localdecomp:start func_L01_00484008 */
 extern void func_L01_0047E520_00484008();
 
+/* Second draw callback of the three-option menu: draws the open popup. */
 void func_L01_00484008(void) {
     func_L01_0047E520_00484008();
 }
@@ -105,6 +108,7 @@ extern void func_L01_00483FC0();
 extern void func_L01_00483DD8();
 extern void func_L01_00483FE8_00484028(void);
 extern void func_L01_00484008_00484028();
+/* Returns the three-option menu's screen record, setting up its callbacks on the first call. */
 s32 func_L01_00484028(void) {
     if (D_L01_001E0718 == 0) {
         func_003E6FA0(D_L01_001E0700, (s32)func_L01_00483928, (s32)func_L01_00483FC0, (s32)func_L01_00483DD8, (s32)func_L01_00483FE8_00484028, (s32)func_L01_00484008_00484028);
@@ -142,6 +146,8 @@ extern s32 D_L01_001E0734;
 extern s32 D_L01_001E0754[] __attribute__((section(".sdata")));
 extern s32 D_L01_001E0758[] __attribute__((section(".sdata")));
 
+/* Start callback of a panel with three label and value rows: computes the row layout on first
+   use, builds the icons and texts and resets the panel's animation step. */
 void func_L01_00484080(void) {
     if (D_L01_001E0724 == 0) {
         D_L01_001E0724 = 1;

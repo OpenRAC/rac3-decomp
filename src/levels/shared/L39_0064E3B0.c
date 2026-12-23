@@ -63,118 +63,121 @@ extern void func_L39_00633670(void *, f32);
 extern void func_L39_00632A20(void *, void *, void *, f32);
 extern void func_L39_006384C0(void *, f32, f32, f32);
 
-void func_L39_0064E3B0(S_0064E3B0 *p)
+/* State handler for a melee attack step: lunges at the target with a speed that depends on the
+   distance and the attack's row in the attack table, turns towards the target or stick, and
+   moves the hero. */
+void func_L39_0064E3B0(S_0064E3B0 *hero)
 {
-    T_0064E3B0 *t;
-    f32 d;
+    T_0064E3B0 *attack;
+    f32 distance;
     f32 e;
     f32 r;
-    f32 lo;
+    f32 reach;
     f32 range;
     f32 hi;
     f32 k;
-    f32 a;
-    f32 b;
+    f32 angle;
+    f32 angle_size;
     s32 turn;
 
-    if (p->w61C != 0 || p->f628 < (f32)D_L39_0047A8A8[p->h107C].w20) {
-        p->b469 = 2;
+    if (hero->w61C != 0 || hero->f628 < (f32)D_L39_0047A8A8[hero->h107C].w20) {
+        hero->b469 = 2;
     }
-    t = &D_L39_0047A8A8[p->h107C];
-    p->fFB0 = 0.0f;
-    if (p->w1064 != 0 && p->w2F0 < 3) {
-        d = func_0038CF38(p->w1064 + 0x10, p->vA0);
+    attack = &D_L39_0047A8A8[hero->h107C];
+    hero->fFB0 = 0.0f;
+    if (hero->w1064 != 0 && hero->w2F0 < 3) {
+        distance = func_0038CF38(hero->w1064 + 0x10, hero->vA0);
         if (D_L39_002429BC != 0) {
-            d = func_0038CF00(p->w1064 + 0x10, p->vA0);
+            distance = func_0038CF00(hero->w1064 + 0x10, hero->vA0);
         }
-        d = d - 0.5f;
-        if (d < 0.0f) {
-            d = 0.0f;
+        distance = distance - 0.5f;
+        if (distance < 0.0f) {
+            distance = 0.0f;
         }
-        if (t->w4 == 0) {
-            lo = 0.75f;
+        if (attack->w4 == 0) {
+            reach = 0.75f;
             range = 0.800000012f;
             hi = 4.0f;
-        } else if (t->w4 == 1) {
-            lo = 0.600000024f;
+        } else if (attack->w4 == 1) {
+            reach = 0.600000024f;
             range = 1.70000005f;
             hi = 4.0f;
         } else {
-            lo = 1.29999995f;
+            reach = 1.29999995f;
             range = 1.70000005f;
             hi = 1.89999998f;
         }
-        if (fabs_asm(e = d - lo) < range + 3.0f) {
+        if (fabs_asm(e = distance - reach) < range + 3.0f) {
             r = e / 0.899999976f;
             if (hi < r) {
                 r = hi;
             }
             if (1.0f < r) {
-                p->f1074 = r;
+                hero->f1074 = r;
             }
         }
     }
-    switch (t->w4) {
+    switch (attack->w4) {
     case 0:
-        if (p->f628 < 18.0f) {
-            p->fFB0 = p->f1074 * 0.088000007f;
+        if (hero->f628 < 18.0f) {
+            hero->fFB0 = hero->f1074 * 0.088000007f;
         }
         break;
     case 1:
-        if (p->w61C != 0 || p->f628 < 9.0f) {
-            if (8.0f < p->f628) {
-                p->fFB0 = p->f1074 * 0.0600000024f;
-            } else if (7.0f < p->f628) {
-                p->fFB0 = p->f1074 * 0.0900000036f;
+        if (hero->w61C != 0 || hero->f628 < 9.0f) {
+            if (8.0f < hero->f628) {
+                hero->fFB0 = hero->f1074 * 0.0600000024f;
+            } else if (7.0f < hero->f628) {
+                hero->fFB0 = hero->f1074 * 0.0900000036f;
             } else {
-                p->fFB0 = p->f1074 * 0.114000008f;
+                hero->fFB0 = hero->f1074 * 0.114000008f;
             }
         }
         break;
     case 2:
-        if (p->w61C != 0 || p->f628 < 12.0f) {
-            p->fFB0 = p->f1074 * 0.0740000084f;
+        if (hero->w61C != 0 || hero->f628 < 12.0f) {
+            hero->fFB0 = hero->f1074 * 0.0740000084f;
         }
         break;
     }
-    func_003C4138(&p->f610, 1.0f, 0.200000003f);
-    if (p->w1068 != 0 || p->w1064 != 0) {
-        if (p->b1A06 != 0) {
-            a = func_L39_00633C78(p, &p->q1040, 0);
+    func_003C4138(&hero->f610, 1.0f, 0.200000003f);
+    if (hero->w1068 != 0 || hero->w1064 != 0) {
+        if (hero->b1A06 != 0) {
+            angle = func_L39_00633C78(hero, &hero->q1040, 0);
         } else {
-            a = func_0038DB00(p->f106C, p->fB8);
+            angle = func_0038DB00(hero->f106C, hero->fB8);
         }
-        b = fabs_asm(a);
-        if (t->w4 == 1 && 0.0f < a) {
-            p->f610 = 1.0f / (b + 1.0f);
+        angle_size = fabs_asm(angle);
+        if (attack->w4 == 1 && 0.0f < angle) {
+            hero->f610 = 1.0f / (angle_size + 1.0f);
         }
-        p->fFD0 = p->f106C;
-        p->qFC0 = p->q1040;
-        func_L39_00633308(p, 0, 0.0720000044f, 0.288000017f, 0.3385939f);
+        hero->fFD0 = hero->f106C;
+        hero->qFC0 = hero->q1040;
+        func_L39_00633308(hero, 0, 0.0720000044f, 0.288000017f, 0.3385939f);
     } else {
         turn = 1;
-        if (t->w4 == 1 && p->w61C == 0 && 7.0f < p->f628) {
+        if (attack->w4 == 1 && hero->w61C == 0 && 7.0f < hero->f628) {
             turn = 0;
         }
         if (turn) {
-            func_L39_0062FCF0(p, 5.0f, 0.785398185f, 0.785398185f);
+            func_L39_0062FCF0(hero, 5.0f, 0.785398185f, 0.785398185f);
         }
     }
-    func_L39_00633620(p, 0.0148000009f, 0.0112000005f);
-    if (p->w1068 != 0) {
-        if (p->b1A06 != 0) {
-            func_L39_00633728(p, &p->q1040);
+    func_L39_00633620(hero, 0.0148000009f, 0.0112000005f);
+    if (hero->w1068 != 0) {
+        if (hero->b1A06 != 0) {
+            func_L39_00633728(hero, &hero->q1040);
         } else {
-            func_L39_00633670(p, p->f106C);
+            func_L39_00633670(hero, hero->f106C);
         }
     } else {
-        func_L39_00633670(p, 99999.0f);
+        func_L39_00633670(hero, 99999.0f);
     }
-    if (p->h2DE != 0) {
-        func_L39_00632A20(p, p->v120, p->v160, 0.0100000007f);
+    if (hero->h2DE != 0) {
+        func_L39_00632A20(hero, hero->v120, hero->v160, 0.0100000007f);
     } else {
-        func_L39_00632A20(p, p->v120, p->v120, 0.0216000006f);
+        func_L39_00632A20(hero, hero->v120, hero->v120, 0.0216000006f);
     }
-    func_L39_006384C0(p, 3.70000005f, 0.0f, 0.349999994f);
+    func_L39_006384C0(hero, 3.70000005f, 0.0f, 0.349999994f);
 }
 /* localdecomp:end func_L39_0064E3B0 */

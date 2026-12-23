@@ -57,24 +57,28 @@ __asm__(".extern D_001DA3C0, 16");
 __asm__(".extern D_001D90C8_003C2868, 1");
 extern u8 D_001D90C8_003C2868[];
 
-O_3BCFB0 *func_003C2868(s32 a, s32 b) {
-    O_3BCFB0 *p;
-    s32 r;
+/* Takes the first free moby slot that may be reused, gives it pvar_size bytes of zeroed pvars
+   and initializes it as class oclass. Returns the moby, or 0 when no slot or pvar block is
+   available. */
+O_3BCFB0 *func_003C2868(s32 oclass, s32 pvar_size) {
+    O_3BCFB0 *moby;
+    s32 pvars;
 
-    p = (O_3BCFB0 *)D_001DA4A0;
-    if (p < (O_3BCFB0 *)D_001DA4A4) do {
-        if (p->f20 < 0xFE) continue;
-        if ((u32)D_001D9D00 < p->fA0) continue;
-        r = 0;
-        if (b) r = func_003C76C8(b);
-        if (r == 0 && b) break;
-        if (p->f20 == 0xFF) *((u8 *)p + 0x120) = p->f20;
-        func_003C2990((O_3A1870_003A70C8 *)p, a);
-        p->f68 = r;
-        if (b) func_0038CF58(r, 0, b);
+    moby = (O_3BCFB0 *)D_001DA4A0;
+    if (moby < (O_3BCFB0 *)D_001DA4A4) do {
+        if (moby->f20 < 0xFE) continue;
+        if ((u32)D_001D9D00 < moby->fA0) continue;
+        pvars = 0;
+        if (pvar_size) pvars = func_003C76C8(pvar_size);
+        if (pvars == 0 && pvar_size) break;
+        /* State 0xFF marks the end of the used slots, so the mark moves on to the next moby. */
+        if (moby->f20 == 0xFF) *((u8 *)moby + 0x120) = moby->f20;
+        func_003C2990((O_3A1870_003A70C8 *)moby, oclass);
+        moby->f68 = pvars;
+        if (pvar_size) func_0038CF58(pvars, 0, pvar_size);
         if (D_001DA3C0) D_001DA3C0 = D_001DA3C0 - 1;
-        return p;
-    } while (++p < (O_3BCFB0 *)D_001DA4A4);
+        return moby;
+    } while (++moby < (O_3BCFB0 *)D_001DA4A4);
     if (D_001D90C8_003C2868[0]) func_003C3C98();
     return 0;
 }

@@ -5,20 +5,22 @@
 extern vu0_v4 D_L14_001E20C0;
 extern void func_003C4098(void *, void *, void *, f32);
 extern void func_003D9508(void *, s32, u32, s32, f32, f32, f32);
-void func_L14_0040E918(u8 *p) {
-    vu0_v4 off;
-    vu0_v4 out;
-    vu0_v4 a;
-    vu0_v4 b;
-    *(vu0_q *)&off = 0;
-    off.y = 2.0f;
-    off.z = 6.0f;
-    if (p != 0) {
-        a = D_L14_001E20C0;
-        b = *(vu0_v4 *)(p + 0x10);
-        func_003C4098(&out, &a, &b, 0.5f);
-        vec_add_ab(&out, &out, &off);
-        func_003D9508(&out, 0xB, 0x30406080, 1, 15.0f, 0.08f, 0.0f);
+/* Draw callback: draws a glow billboard halfway between the camera and a point above the given
+   moby. */
+void func_L14_0040E918(u8 *moby) {
+    vu0_v4 offset;
+    vu0_v4 position;
+    vu0_v4 camera;
+    vu0_v4 moby_pos;
+    *(vu0_q *)&offset = 0;
+    offset.y = 2.0f;
+    offset.z = 6.0f;
+    if (moby != 0) {
+        camera = D_L14_001E20C0;
+        moby_pos = *(vu0_v4 *)(moby + 0x10);
+        func_003C4098(&position, &camera, &moby_pos, 0.5f);
+        vec_add_ab(&position, &position, &offset);
+        func_003D9508(&position, 0xB, 0x30406080, 1, 15.0f, 0.08f, 0.0f);
     }
 }
 /* localdecomp:end func_L14_0040E918 */
@@ -26,15 +28,17 @@ void func_L14_0040E918(u8 *p) {
 /* localdecomp:start func_L14_0040E9D0 */
 extern int D_L14_001EEC50[];
 
+/* Returns the index of the first free spark record of 40 (life at or below zero), or -1 if all
+   are busy. */
 int func_L14_0040E9D0(void)
 {
     int i;
-    int *base = D_L14_001EEC50;
-    int *p = base + 4;
+    int *sparks = D_L14_001EEC50;
+    int *life = sparks + 4;
     for (i = 0; i < 0x28; i++) {
-        if (*p <= 0)
+        if (*life <= 0)
             return i;
-        p += 8;
+        life += 8;
     }
     return -1;
 }
@@ -43,23 +47,24 @@ int func_L14_0040E9D0(void)
 /* localdecomp:start func_L14_0040EA08 */
 extern s32 D_L14_001E64B4[];
 extern u8 D_L14_001EF150[];
+/* On scene frame 1, clears the 40 spark records and the 14 debris streak records. */
 void func_L14_0040EA08(void) {
     s32 i;
-    u8 *p;
-    u8 *base;
+    u8 *record;
+    u8 *streaks;
     if (D_L14_001E64B4[0] == 1) {
-        p = (u8 *)D_L14_001EEC50;
+        record = (u8 *)D_L14_001EEC50;
         for (i = 39; i >= 0; i--) {
-            qzero(p);
-            *(s32 *)(p + 0x10) = 0;
-            p += 0x20;
+            qzero(record);
+            *(s32 *)(record + 0x10) = 0;
+            record += 0x20;
         }
-        base = D_L14_001EF150;
+        streaks = D_L14_001EF150;
         for (i = 0; i < 14; i++) {
-            p = base + i * 0x30;
-            qzero(p);
-            qzero(p + 0x10);
-            *(s32 *)(p + 0x24) = 0;
+            record = streaks + i * 0x30;
+            qzero(record);
+            qzero(record + 0x10);
+            *(s32 *)(record + 0x24) = 0;
         }
     }
 }
@@ -87,39 +92,41 @@ extern void func_0038D570(void *, void *);
 extern void func_L14_003F9A10(void *, void *, f32);
 extern void func_003D9740(void *, s32, s32, s32, s32, f32);
 extern void func_L01_0040A8C0(void *, void *, s32, s32, s32, s32, s32, s32, f32, f32, f32);
+/* Draw callback of the cutscene effect: draws each live spark as a growing, fading ring and ages
+   it, and until scene frame 0x466 draws the widening streaks. */
 void func_L14_0040EA78(void) {
-    vu0_v4 m[4];
-    vu0_v4 a;
+    vu0_v4 matrix[4];
+    vu0_v4 start;
     vu0_v4 b;
-    u8 *p;
-    u8 *q;
+    u8 *spark;
+    u8 *streak;
     u8 *end;
     s32 i;
-    s32 c;
-    f32 t;
-    p = (u8 *)D_L14_001EEC50;
+    s32 alpha;
+    f32 life_left;
+    spark = (u8 *)D_L14_001EEC50;
     for (i = 39; i >= 0; i--) {
-        if (*(s32 *)(p + 0x10) >= 0) {
-            func_0038D570(m, &D_L14_001E20E0);
-            m[3] = D_L14_001D66B0;
-            func_L14_003F9A10(m, m, *(f32 *)(p + 0xC));
-            c = D_L14_001D6BC4;
-            t = (f32)*(s32 *)(p + 0x10) / (f32)D_L14_001D6BC8;
-            m[3] = *(vu0_v4 *)p;
-            func_003D9740(m, D_L14_001D6BC0, ((s32)(t * 0.6f * (f32)c) << 24) | (c << 16) | (c << 8) | c, 10, 1, 0.0f);
-            *(f32 *)(p + 0xC) += t * D_L14_001D6BD0;
-            *(s32 *)(p + 0x10) -= 1;
+        if (*(s32 *)(spark + 0x10) >= 0) {
+            func_0038D570(matrix, &D_L14_001E20E0);
+            matrix[3] = D_L14_001D66B0;
+            func_L14_003F9A10(matrix, matrix, *(f32 *)(spark + 0xC));
+            alpha = D_L14_001D6BC4;
+            life_left = (f32)*(s32 *)(spark + 0x10) / (f32)D_L14_001D6BC8;
+            matrix[3] = *(vu0_v4 *)spark;
+            func_003D9740(matrix, D_L14_001D6BC0, ((s32)(life_left * 0.6f * (f32)alpha) << 24) | (alpha << 16) | (alpha << 8) | alpha, 10, 1, 0.0f);
+            *(f32 *)(spark + 0xC) += life_left * D_L14_001D6BD0;
+            *(s32 *)(spark + 0x10) -= 1;
         }
-        p += 0x20;
+        spark += 0x20;
     }
     if (D_L14_001E6480.f34 < 0x466) {
         for (i = 0; i < 14; i++) {
-            q = D_L14_001EF150 + i * 0x30;
-            if (*(s32 *)(q + 0x24) >= 0) {
-                a = *(vu0_v4 *)q;
-                b = *(vu0_v4 *)(q + 0x10);
-                func_L01_0040A8C0(&a, &b, 0x16, 1, D_L14_001D6C18, D_L14_001D6C18, 0, 0, *(f32 *)(q + 0x20), 2.0f, 0.0f);
-                *(f32 *)(q + 0x20) += 0.008f;
+            streak = D_L14_001EF150 + i * 0x30;
+            if (*(s32 *)(streak + 0x24) >= 0) {
+                start = *(vu0_v4 *)streak;
+                b = *(vu0_v4 *)(streak + 0x10);
+                func_L01_0040A8C0(&start, &b, 0x16, 1, D_L14_001D6C18, D_L14_001D6C18, 0, 0, *(f32 *)(streak + 0x20), 2.0f, 0.0f);
+                *(f32 *)(streak + 0x20) += 0.008f;
             }
         }
     }
@@ -140,55 +147,57 @@ extern void func_0038CF68(void *, void *, f32);
 extern u8 *func_L01_00475C60(void *, void *, s32, s32, u32, u32, s32, f32, f32, f32);
 extern u8 *func_L01_004713C8(void *, void *, s32, u32, s32, s32, s32, f32, f32, f32, s32);
 extern f32 func_L01_00443A18(f32, f32);
-void func_L14_0040EC48(void *pos) {
-    vu0_v4 p;
-    vu0_v4 q;
-    vu0_v4 d;
-    s32 r;
+/* Spawns a burst of 15 to 20 spinning sprites scattered round a point, each drifting outward,
+   about half with an extra small spark. */
+void func_L14_0040EC48(void *position) {
+    vu0_v4 center;
+    vu0_v4 point;
+    vu0_v4 velocity;
+    s32 count;
     s32 n;
     s32 life;
     s32 life2;
-    s32 k;
+    s32 spin;
     s32 c;
-    f32 spd;
-    f32 sz;
-    f32 rad;
-    f32 a;
-    u8 *e;
+    f32 speed;
+    f32 size;
+    f32 radius;
+    f32 yaw;
+    u8 *particle;
     vu0_v4 *pp;
-    f32 sz2;
-    p = *(vu0_v4 *)pos;
-    pp = &p;
-    r = func_00382498(15, 20);
-    spd = func_003824E0(0.0f, 0.035f);
-    for (n = 0; n < r; n++) {
+    f32 end_size;
+    center = *(vu0_v4 *)position;
+    pp = &center;
+    count = func_00382498(15, 20);
+    speed = func_003824E0(0.0f, 0.035f);
+    for (n = 0; n < count; n++) {
         life = (func_00382498(100, 150) * 5 + 2) / 6;
-        sz = func_003824E0(1.0f, 2.0f);
-        sz2 = sz + sz;
-        q = *pp;
-        rad = func_003824E0(0.6f, 3.0f);
-        a = func_003824E0(-3.1415927f, 3.1415927f);
-        func_L01_0044FB80(&q, &q, rad, a, func_003824E0(-3.1415927f, 3.1415927f));
-        vec_sub_ab(&d, &q, pp);
-        func_0038CF68(&d, &d, spd);
-        k = func_00382498(-1, 1);
-        e = func_L01_00475C60(&q, &d, life, k, 0x7F407FFF, 0x001020FF, 0, sz * 210000.0f, sz2 * 210000.0f, 0.0f);
-        if (e != 0) {
-            e[9] = 0xF2;
-            e[2] = D_L14_0021F958.p184[3];
+        size = func_003824E0(1.0f, 2.0f);
+        end_size = size + size;
+        point = *pp;
+        radius = func_003824E0(0.6f, 3.0f);
+        yaw = func_003824E0(-3.1415927f, 3.1415927f);
+        func_L01_0044FB80(&point, &point, radius, yaw, func_003824E0(-3.1415927f, 3.1415927f));
+        vec_sub_ab(&velocity, &point, pp);
+        func_0038CF68(&velocity, &velocity, speed);
+        spin = func_00382498(-1, 1);
+        particle = func_L01_00475C60(&point, &velocity, life, spin, 0x7F407FFF, 0x001020FF, 0, size * 210000.0f, end_size * 210000.0f, 0.0f);
+        if (particle != 0) {
+            particle[9] = 0xF2;
+            particle[2] = D_L14_0021F958.p184[3];
             if (func_00382468(2) == 0) {
-                e[3] = 0x44;
+                particle[3] = 0x44;
             }
         }
         if (func_00382468(2) == 0) {
-            func_0038CF68(&d, &d, func_003824E0(0.1f, 0.3f));
+            func_0038CF68(&velocity, &velocity, func_003824E0(0.1f, 0.3f));
             c = (s32)func_L01_00443A18(2.0f, 5.0f);
             life2 = (func_00382498(40, 65) * 5 + 2) / 6;
-            e = func_L01_004713C8(&q, &d, life2, 0x7F407FFF, c, 0x7F, 0x7F, func_003824E0(0.5f, 1.0f) * 210000.0f, 0.0f, 0.0f, 1);
-            if (e != 0) {
-                e[9] = 0xF2;
+            particle = func_L01_004713C8(&point, &velocity, life2, 0x7F407FFF, c, 0x7F, 0x7F, func_003824E0(0.5f, 1.0f) * 210000.0f, 0.0f, 0.0f, 1);
+            if (particle != 0) {
+                particle[9] = 0xF2;
                 if (func_00382468(2) == 0) {
-                    e[3] = 0x44;
+                    particle[3] = 0x44;
                 }
             }
         }
@@ -242,56 +251,58 @@ extern void func_003C4C18(void *, f32);
 extern s32 func_00382498(s32, s32);
 extern void func_L14_0040EC48(void *);
 
-void func_L14_0040EF88(f32 a, f32 b, void *o, s32 base, s32 flag) {
-    u8 vA[16] __attribute__((aligned(16)));
-    u8 vB[16] __attribute__((aligned(16)));
-    f32 dir[4];
-    u8 sum[16] __attribute__((aligned(16)));
-    f32 m[16];
-    u8 ev[16] __attribute__((aligned(16)));
-    s32 dt;
+/* Adds one spark at a point on a cone round a fixed center, its angle advancing each frame after
+   the start frame, then spawns a particle burst there. */
+void func_L14_0040EF88(f32 yaw_deg, f32 tilt_deg, void *moby, s32 start_frame, s32 spin_forward) {
+    u8 center[16] __attribute__((aligned(16)));
+    u8 origin[16] __attribute__((aligned(16)));
+    f32 offset[4];
+    u8 point[16] __attribute__((aligned(16)));
+    f32 matrix[16];
+    u8 burst_pos[16] __attribute__((aligned(16)));
+    s32 age;
     s32 idx;
-    f32 x;
-    f32 y;
+    f32 yaw;
+    f32 tilt;
     f32 s;
     f32 c;
-    u8 *e;
+    u8 *spark;
 
-    dt = D_L14_001E64B4_0040C0A8[0] - (base * 5 + 2) / 6;
-    *(vu0_q *)vA = *(vu0_q *)&D_001D6BE0_sda;
-    x = a * 0.017453292f;
-    vec_add_ab(vA, &D_001D6BE0_sda, &D_001D6BF0_sda);
-    y = b * 0.017453292f;
-    func_0038D570(m, D_L14_001E20E0_0040C0A8);
-    *(vu0_q *)(m + 12) = *(vu0_q *)&D_L14_001D66B0_0040C0A8;
-    func_L14_003F9A10(m, m, D_001D6BBC_sda);
-    if (dt < D_001D6C00_sda) {
+    age = D_L14_001E64B4_0040C0A8[0] - (start_frame * 5 + 2) / 6;
+    *(vu0_q *)center = *(vu0_q *)&D_001D6BE0_sda;
+    yaw = yaw_deg * 0.017453292f;
+    vec_add_ab(center, &D_001D6BE0_sda, &D_001D6BF0_sda);
+    tilt = tilt_deg * 0.017453292f;
+    func_0038D570(matrix, D_L14_001E20E0_0040C0A8);
+    *(vu0_q *)(matrix + 12) = *(vu0_q *)&D_L14_001D66B0_0040C0A8;
+    func_L14_003F9A10(matrix, matrix, D_001D6BBC_sda);
+    if (age < D_001D6C00_sda) {
         idx = func_L14_0040E9D0();
         if (idx != -1) {
-            *(vu0_q *)vB = *(vu0_q *)vA;
-            if (flag != 0) {
-                s = (f32)dt;
-                x = func_0038DAB8(x, s * D_001D6C08_sda * 0.017453292f);
+            *(vu0_q *)origin = *(vu0_q *)center;
+            if (spin_forward != 0) {
+                s = (f32)age;
+                yaw = func_0038DAB8(yaw, s * D_001D6C08_sda * 0.017453292f);
                 s = s * D_001D6C10_sda;
-                y = func_0038DAB8(y, s * 0.017453292f);
+                tilt = func_0038DAB8(tilt, s * 0.017453292f);
             } else {
-                s = (f32)dt;
-                x = func_0038DB00(x, s * D_001D6C08_sda * 0.017453292f);
+                s = (f32)age;
+                yaw = func_0038DB00(yaw, s * D_001D6C08_sda * 0.017453292f);
                 s = s * D_001D6C10_sda;
-                y = func_0038DB00(y, s * 0.017453292f);
+                tilt = func_0038DB00(tilt, s * 0.017453292f);
             }
-            c = func_0038D0B0(y);
-            dir[0] = D_001D6BB8_sda * c * func_0038D098(x);
-            dir[1] = D_001D6BB8_sda * c * func_0038D0B0(x);
-            dir[2] = D_001D6BB8_sda * func_0038D098(y);
-            func_003C4C18(dir, D_001D6C14_sda);
-            vec_add_ab(sum, vB, dir);
-            e = D_L14_001EEC50_0040C0A8 + (idx << 5);
-            *(vu0_q *)e = *(vu0_q *)sum;
-            *(f32 *)(e + 0xC) = D_001D6BD0_sda;
-            *(s32 *)(e + 0x10) = func_00382498(D_001D6BCC_sda, D_001D6BC8_sda);
-            *(vu0_q *)ev = *(vu0_q *)e;
-            func_L14_0040EC48(ev);
+            c = func_0038D0B0(tilt);
+            offset[0] = D_001D6BB8_sda * c * func_0038D098(yaw);
+            offset[1] = D_001D6BB8_sda * c * func_0038D0B0(yaw);
+            offset[2] = D_001D6BB8_sda * func_0038D098(tilt);
+            func_003C4C18(offset, D_001D6C14_sda);
+            vec_add_ab(point, origin, offset);
+            spark = D_L14_001EEC50_0040C0A8 + (idx << 5);
+            *(vu0_q *)spark = *(vu0_q *)point;
+            *(f32 *)(spark + 0xC) = D_001D6BD0_sda;
+            *(s32 *)(spark + 0x10) = func_00382498(D_001D6BCC_sda, D_001D6BC8_sda);
+            *(vu0_q *)burst_pos = *(vu0_q *)spark;
+            func_L14_0040EC48(burst_pos);
         }
     }
 }
@@ -311,34 +322,36 @@ extern void func_003C4C18(void *, f32);
 extern f32 func_003824E0(f32, f32);
 extern void func_0038CF68(void *, void *, f32);
 extern u8 *func_L01_003F79D8_0040F1B8(void *, s32, s32, s32, void *, void *, void *, f32, f32, s32, s32, s32, s32);
-void func_L14_0040F1B8(u8 *a0, u32 idx) {
-    u8 *e;
-    u8 *v;
-    u8 *r;
-    vu0_v4 tmp;
-    vu0_v4 z;
-    f32 t;
-    if (idx < 15) {
-        e = D_L14_001EF150 + idx * 0x30;
-        if (*(s32 *)(e + 0x24) > 0) {
+/* Breaks piece `piece` off the moby: records a streak from a fixed center towards the camera,
+   then throws the piece as a spinning drop. Does nothing if that streak is in use. */
+void func_L14_0040F1B8(u8 *moby, u32 piece) {
+    u8 *streak;
+    u8 *streak_end;
+    u8 *drop;
+    vu0_v4 center;
+    vu0_v4 velocity;
+    f32 scale;
+    if (piece < 15) {
+        streak = D_L14_001EF150 + piece * 0x30;
+        if (*(s32 *)(streak + 0x24) > 0) {
             return;
         }
-        *(vu0_q *)&tmp = *(vu0_q *)&D_001D6BE0_sda;
-        vec_add_ab(&tmp, &D_001D6BE0_sda, &D_001D6BF0_sda);
-        v = D_L14_001EF150 + 0x10 + idx * 0x30;
-        *(vu0_v4 *)e = tmp;
-        vec_sub_ab(v, &D_L14_001E20C0, &tmp);
-        func_003C4C18(v, 40.0f);
-        func_0038CF68(v, v, func_003824E0(40.0f, 60.0f));
-        vec_add_ba(v, v, &tmp);
-        *(f32 *)(e + 0x20) = func_003824E0(0.05f, 0.3f);
-        *(s32 *)(e + 0x24) = 200;
-        qzero(&z);
-        r = func_L01_003F79D8_0040F1B8(a0, 2, *(s16 *)(a0 + 0xAA), idx, a0 + 0x10, a0 + 0xF0, &z,
+        *(vu0_q *)&center = *(vu0_q *)&D_001D6BE0_sda;
+        vec_add_ab(&center, &D_001D6BE0_sda, &D_001D6BF0_sda);
+        streak_end = D_L14_001EF150 + 0x10 + piece * 0x30;
+        *(vu0_v4 *)streak = center;
+        vec_sub_ab(streak_end, &D_L14_001E20C0, &center);
+        func_003C4C18(streak_end, 40.0f);
+        func_0038CF68(streak_end, streak_end, func_003824E0(40.0f, 60.0f));
+        vec_add_ba(streak_end, streak_end, &center);
+        *(f32 *)(streak + 0x20) = func_003824E0(0.05f, 0.3f);
+        *(s32 *)(streak + 0x24) = 200;
+        qzero(&velocity);
+        drop = func_L01_003F79D8_0040F1B8(moby, 2, *(s16 *)(moby + 0xAA), piece, moby + 0x10, moby + 0xF0, &velocity,
                               func_003824E0(-D_001D6C1C_sda, D_001D6C1C_sda), 0.0f, 0xFF, 0xB4, 0, 0x80);
-        if (r != 0) {
-            t = *(f32 *)(a0 + 0x2C) / *(f32 *)(*(u8 **)(a0 + 0x24) + 0x24);
-            *(f32 *)(r + 0x2C) = *(f32 *)(*(u8 **)(r + 0x24) + 0x24) * t + func_003824E0(0.0f, 0.1f);
+        if (drop != 0) {
+            scale = *(f32 *)(moby + 0x2C) / *(f32 *)(*(u8 **)(moby + 0x24) + 0x24);
+            *(f32 *)(drop + 0x2C) = *(f32 *)(*(u8 **)(drop + 0x24) + 0x24) * scale + func_003824E0(0.0f, 0.1f);
         }
     }
 }

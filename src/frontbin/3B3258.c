@@ -60,17 +60,18 @@ extern u8 D_001D4BE0_b_003ADCB0;
 extern s32 func_12BE28();
 extern void func_13AD58();
 extern void func_0039E5E0_003B3258();
-void func_003B3258(void *a, s32 b) {
-    S_003ADCB0_003B3258 *e = &D_00142430_003B3258;
+/* Builds the save image in buffer and queues card job 0x13 to write it to the given slot. */
+void func_003B3258(void *buffer, s32 slot) {
+    S_003ADCB0_003B3258 *card = &D_00142430_003B3258;
     func_12BE28(&D_001D4BE0_003B3258);
     func_13AD58(&D_001D4BE0_b_003ADCB0);
-    func_0039E5E0_003B3258(a);
-    e->f174 = (s32)a;
-    e->h18 = b;
-    e->f148 = 0;
-    if (e->f164 < 0) {
-        e->f168 = 0;
-        e->f164 = 0x13;
+    func_0039E5E0_003B3258(buffer);
+    card->f174 = (s32)buffer;
+    card->h18 = slot;
+    card->f148 = 0;
+    if (card->f164 < 0) {
+        card->f168 = 0;
+        card->f164 = 0x13;
     }
 }
 /* localdecomp:end func_003B3258 */
@@ -94,18 +95,20 @@ __asm__(".extern D_001DA100, 16");
 extern s32 D_001D888C;
 extern s32 func_003A0F98(s32, s32);
 extern void func_003B39D8(void);
+/* Card screen 6: runs the pending callback D_001DA100 once and leaves the current game mode,
+   then closes the card screen on a later frame. */
 void func_003B32D8(void) {
-    s32 t = D_001D888C;
-    switch (t) {
+    s32 step = D_001D888C;
+    switch (step) {
     case 0:
         if (D_001DA100 != 0) {
             D_001DA100();
             D_001DA100 = 0;
         }
         func_003A0F98(0, 0);
-        t = D_001D888C;
-        t += 1;
-        D_001D888C = t;
+        step = D_001D888C;
+        step += 1;
+        D_001D888C = step;
         break;
     case 1:
         D_001D888C = 2;

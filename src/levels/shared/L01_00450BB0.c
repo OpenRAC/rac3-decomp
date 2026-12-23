@@ -48,24 +48,27 @@ extern u8 D_001A4BE0[];
 extern void func_0038CE20(void *, void *, f32);
 extern u8 *func_L01_00450BB0(void *, void *, f32, f32, f32, f32, f32, s32);
 
-u8 *func_L01_00450D20(void *obj, s32 kind, f32 a, f32 b, f32 c, f32 d, f32 e) {
-    vu0_v4 v;
-    u8 *g = D_001A4BE0;
-    func_0038CE20(&v, *(u8 **)(g + 0x25C0) + 0xE0, 0.75f);
-    vec_add_ab(&v, g + 0x80, &v);
-    return func_L01_00450BB0(&v, obj, a, b, c, d, e, kind);
+/* Picks the gun's target as seen from 0.75 along the hero moby's up axis above the hero's
+   position. The floats are the cone and range passed on to gun_target. */
+u8 *func_L01_00450D20(void *aim, s32 kind, f32 far_yaw, f32 far_pitch, f32 range, f32 near_pitch, f32 near_yaw) {
+    vu0_v4 from;
+    u8 *hero = D_001A4BE0;
+    func_0038CE20(&from, *(u8 **)(hero + 0x25C0) + 0xE0, 0.75f);
+    vec_add_ab(&from, hero + 0x80, &from);
+    return func_L01_00450BB0(&from, aim, far_yaw, far_pitch, range, near_pitch, near_yaw, kind);
 }
 /* localdecomp:end func_L01_00450D20 */
 
 /* localdecomp:start func_L01_00450DE8 */
 extern void func_0038D000(f32 *, f32 *, u8 *);
 
-void func_L01_00450DE8(u8 *obj, f32 *out, f32 x, f32 y, f32 z) {
+/* Gives in out the world position of the point (x, y, z) in the moby's frame. */
+void func_L01_00450DE8(u8 *moby, f32 *out, f32 x, f32 y, f32 z) {
     out[0] = x;
     out[1] = y;
     out[2] = z;
-    func_0038D000(out, out, obj + 0xC0);
-    vec_add_ba(out, out, obj + 0x10);
+    func_0038D000(out, out, moby + 0xC0);
+    vec_add_ba(out, out, moby + 0x10);
 }
 /* localdecomp:end func_L01_00450DE8 */
 
@@ -74,12 +77,13 @@ LINKER_REMNANT("asm/levels", func_L01_00450E40);
 /* localdecomp:start func_L01_00450E48 */
 extern void func_0038D000(f32 *, f32 *, u8 *);
 
-void func_L01_00450E48(u8 *obj, f32 *out, f32 x, f32 y, f32 z) {
-    vu0_v4 v;
-    v.x = x;
-    v.y = y;
-    v.z = z;
-    func_0038D000(&v.x, &v.x, obj + 0xC0);
-    vec_add_ab(out, out, &v);
+/* Turns the offset (x, y, z) by the moby's matrix and adds it to the vector in out. */
+void func_L01_00450E48(u8 *moby, f32 *out, f32 x, f32 y, f32 z) {
+    vu0_v4 offset;
+    offset.x = x;
+    offset.y = y;
+    offset.z = z;
+    func_0038D000(&offset.x, &offset.x, moby + 0xC0);
+    vec_add_ab(out, out, &offset);
 }
 /* localdecomp:end func_L01_00450E48 */

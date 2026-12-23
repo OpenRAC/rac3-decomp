@@ -19,27 +19,29 @@ extern s32 func_0019D510();
 extern void func_L39_005237D0(char *object, char *entry);
 extern void func_L01_00466F50(char *a, char *b, s32 c, f32 d, f32 e);
 
-void func_L39_00522EE8(char *object)
+/* Picks a stream point near the old end of the stream and, at random, spawns a particle there (1
+   in 7) and a spark (1 in 22). */
+void func_L39_00522EE8(char *moby)
 {
-    char *state = *(char **)(object + 0x68);
-    int first = *(int *)(state + 0x38);
-    int last = *(int *)(state + 0x34);
+    char *data = *(char **)(moby + 0x68);
+    int newest = *(int *)(data + 0x38);
+    int count = *(int *)(data + 0x34);
     int end;
     int index;
     int random;
 
-    end = first + 2;
-    index = end - last;
+    end = newest + 2;
+    index = end - count;
     if (index <= -1)
         index += 0x23;
 
     random = func_0019D510();
     if (random % 7 == 0)
-        func_L39_005237D0(object, *(char **)(state + 0x5C) + (index << 6));
+        func_L39_005237D0(moby, *(char **)(data + 0x5C) + (index << 6));
 
     random = func_0019D510();
     if (random % 0x16 == 0) {
-        char *entry = *(char **)(state + 0x5C) + (index << 6);
+        char *entry = *(char **)(data + 0x5C) + (index << 6);
         func_L01_00466F50(entry, entry + 0x10, 0, -1.0f, 0.0f);
     }
 }
@@ -120,28 +122,34 @@ extern void func_L39_005FF060(void *, void *, void *, f32);
 extern void func_L01_004C8668(s32);
 extern void *func_L39_00523860(char *, void *, u128_t *);
 
-static __inline__ Ent_00522FA8 *ent_00522FA8(u8 *p, s32 id) {
-    if (func_L39_00648AE0(p, id)) {
-        return &D_L39_0049C890[D_L39_0049C890[id].b21];
+/* Returns the weapon table entry for weapon_id, or its upgraded entry (index at +0x21) when the
+   player has that weapon upgraded. */
+static __inline__ Ent_00522FA8 *ent_00522FA8(u8 *player, s32 weapon_id) {
+    if (func_L39_00648AE0(player, weapon_id)) {
+        return &D_L39_0049C890[D_L39_0049C890[weapon_id].b21];
     }
-    return &D_L39_0049C890[id];
+    return &D_L39_0049C890[weapon_id];
 }
 
-void func_L39_00522FA8(u8 *self, s32 kind) {
+/* Moves the weapon's stream shots for one frame, newest first. A shot that meets something
+   sticks there; it damages a damageable moby and others around it, or else sometimes leaves a
+   splat. Particles and sparks are spawned along the stream, less often the higher detail (0 to
+   4) is. */
+void func_L39_00522FA8(u8 *moby, s32 detail) {
     vu0_v4 start, end, scaled, normal, angles;
     vu0_v4 matrix[4];
     vu0_v4 direction;
     Damage_00522FA8 damage;
     s32 n;
-    State_00522FA8 *p = *(State_00522FA8 **)(self + 0x68);
-    u8 *hero = p->hero;
-    s32 index = p->index;
+    State_00522FA8 *data = *(State_00522FA8 **)(moby + 0x68);
+    u8 *hero = data->hero;
+    s32 index = data->index;
 
     func_L39_005FFDF8(*(s32 *)(hero + 0x2548));
-    for (n = 0; n < p->count; n++) {
-        Shot_00522FA8 *shot = &p->shots[index];
+    for (n = 0; n < data->count; n++) {
+        Shot_00522FA8 *shot = &data->shots[index];
         s32 previous;
-        s32 chance1, chance2;
+        s32 particle_odds, spark_odds;
 
         if (shot->handle >= 0) {
             func_L19_003B1A70(shot->handle, &shot->step, shot);
@@ -155,7 +163,7 @@ void func_L39_00522FA8(u8 *self, s32 kind) {
             } else {
                 start = shot->position;
             }
-            if (func_003D3CB0(&start, &end, 0x10, self, 0)) {
+            if (func_003D3CB0(&start, &end, 0x10, moby, 0)) {
                 s32 chance;
                 u8 *hit;
 
@@ -177,7 +185,7 @@ void func_L39_00522FA8(u8 *self, s32 kind) {
                 matrix[3].z = 0.0f;
                 func_0038D028(&normal, &normal, matrix);
                 chance = 1;
-                switch (kind) {
+                switch (detail) {
                 case 1:
                     chance = 8;
                     break;
@@ -204,11 +212,11 @@ void func_L39_00522FA8(u8 *self, s32 kind) {
                     s32 count;
                     s32 i;
 
-                    vec_sub_ba(&direction, D_L39_0025F740->object + 0x10, self + 0x10);
+                    vec_sub_ba(&direction, D_L39_0025F740->object + 0x10, moby + 0x10);
                     func_0038CF68(&direction, &direction, 1.0f);
                     func_0038CF68(&damage, &damage, 1.0f);
                     weapon = ent_00522FA8(hero, 7);
-                    func_L01_00446760(&damage, self, 0x1110001, &direction, weapon->f30);
+                    func_L01_00446760(&damage, moby, 0x1110001, &direction, weapon->f30);
                     damage.force = direction;
                     damage.mask = 1;
                     damage.force.w = 5627.9248046875f;
@@ -216,21 +224,21 @@ void func_L39_00522FA8(u8 *self, s32 kind) {
                     damage.active = 1;
                     damage.oclass = *(u16 *)(D_L39_0025F740->object + 0xAA);
                     func_L01_00446978(D_L39_0025F740->object, &damage);
-                    if (p->cooldown <= 0) {
-                        func_L39_005F33E0(1, 0, self);
-                        p->cooldown = 5;
+                    if (data->cooldown <= 0) {
+                        func_L39_005F33E0(1, 0, moby);
+                        data->cooldown = 5;
                     }
-                    count = func_003D4D00(D_L39_0025F740->object + 0x10, 0x10, self, 0, 1.5f);
+                    count = func_003D4D00(D_L39_0025F740->object + 0x10, 0x10, moby, 0, 1.5f);
                     previous = index - 1;
                     for (i = 0; i < count; i++) {
                         if (D_L39_002637C0[i] == *(u8 **)(hero + 0x2524)) {
                             continue;
                         }
-                        vec_sub_ab(&direction, D_L39_002637C0[i] + 0x10, self + 0x10);
+                        vec_sub_ab(&direction, D_L39_002637C0[i] + 0x10, moby + 0x10);
                         func_0038CF68(&direction, &direction, 1.0f);
                         func_0038CF68(&damage, &damage, 1.0f);
                         weapon = ent_00522FA8(hero, 7);
-                        func_L01_00446760(&damage, self, 0x1110001, &direction, weapon->f34);
+                        func_L01_00446760(&damage, moby, 0x1110001, &direction, weapon->f34);
                         damage.force = direction;
                         damage.mask = 1;
                         damage.force.w = 5627.9248046875f;
@@ -238,15 +246,15 @@ void func_L39_00522FA8(u8 *self, s32 kind) {
                         damage.active = 1;
                         damage.oclass = *(u16 *)(D_L39_002637C0[i] + 0xAA);
                         func_L01_00446978(D_L39_002637C0[i], &damage);
-                        if (p->cooldown <= 0) {
-                            func_L39_005F33E0(1, 0, self);
-                            p->cooldown = 5;
+                        if (data->cooldown <= 0) {
+                            func_L39_005F33E0(1, 0, moby);
+                            data->cooldown = 5;
                         }
                     }
                 } else {
                     previous = index - 1;
                     if (func_0019D510() % 11 == 0) {
-                        func_L39_00524380(self, D_L39_0025F760, &scaled, &angles);
+                        func_L39_00524380(moby, D_L39_0025F760, &scaled, &angles);
                     }
                 }
             } else {
@@ -257,35 +265,35 @@ void func_L39_00522FA8(u8 *self, s32 kind) {
         previous = index - 1;
         }
         vec_add_ab(&shot->position, &shot->position, &shot->step);
-        chance1 = 7;
-        chance2 = 0x16;
-        switch (kind) {
+        particle_odds = 7;
+        spark_odds = 0x16;
+        switch (detail) {
         case 1:
-            chance1 = 0xA;
-            chance2 = 0x1B;
+            particle_odds = 0xA;
+            spark_odds = 0x1B;
             break;
         case 2:
-            chance1 = 0xF;
-            chance2 = 0x20;
+            particle_odds = 0xF;
+            spark_odds = 0x20;
             break;
         case 3:
-            chance1 = 0x19;
-            chance2 = 0x28;
+            particle_odds = 0x19;
+            spark_odds = 0x28;
             break;
         case 4:
-            chance1 = 0x80;
-            chance2 = 0x80;
+            particle_odds = 0x80;
+            spark_odds = 0x80;
             break;
         }
         index = previous;
         if (index < 0) {
             index = 0x22;
         }
-        if (func_0019D510() % chance1 == 0) {
+        if (func_0019D510() % particle_odds == 0) {
             func_0038CF68(&scaled, &shot->step, 0.05f);
-            func_L39_00523860((char *)self, shot, (u128_t *)&shot->step);
+            func_L39_00523860((char *)moby, shot, (u128_t *)&shot->step);
         }
-        if (func_0019D510() % chance2 == 0) {
+        if (func_0019D510() % spark_odds == 0) {
             func_0038CF68(&scaled, &shot->step, 0.05f);
             func_L01_00466F50((char *)shot, (char *)&scaled, 0, -1.0f, 0.0f);
         }
@@ -297,25 +305,27 @@ void func_L39_00522FA8(u8 *self, s32 kind) {
 /* localdecomp:start func_L39_005236F0 */
 extern void func_L01_004C8668(s32);
 extern s32 func_L39_005FF538(void *, void *, f32, f32, f32);
-void func_L39_005236F0(void *obj, u128_t *p1, u128_t *p2, s32 arg) {
-    u8 *st = *(u8 **)((u8 *)obj + 0x68);
-    u8 *e = *(u8 **)(st + 0x5C) + (*(s32 *)(st + 0x24) << 6);
-    *(u128_t *)e = *p1;
-    *(u128_t *)(e + 0x10) = *p2;
-    if (*(s32 *)(e + 0x38) >= 0) {
-        func_L01_004C8668(*(s32 *)(e + 0x38));
+/* Writes a new shot into the weapon's ring of 35 stream points with the given position and
+   velocity and the value arg at +0x30, replacing the oldest one and giving it a new curve slot. */
+void func_L39_005236F0(void *moby, u128_t *position, u128_t *velocity, s32 arg) {
+    u8 *data = *(u8 **)((u8 *)moby + 0x68);
+    u8 *shot = *(u8 **)(data + 0x5C) + (*(s32 *)(data + 0x24) << 6);
+    *(u128_t *)shot = *position;
+    *(u128_t *)(shot + 0x10) = *velocity;
+    if (*(s32 *)(shot + 0x38) >= 0) {
+        func_L01_004C8668(*(s32 *)(shot + 0x38));
     }
-    *(s32 *)(e + 0x38) = func_L39_005FF538(obj, e, 1.0f, 1.0f, 1.0f);
-    *(s32 *)(e + 0x30) = arg;
-    *(s32 *)(e + 0x3C) = 1;
-    *(s32 *)(e + 0x34) = 0;
-    *(s32 *)(st + 0x38) = *(s32 *)(st + 0x24);
-    *(s32 *)(st + 0x24) = *(s32 *)(st + 0x24) + 1;
-    if (*(s32 *)(st + 0x24) >= 0x23) {
-        *(s32 *)(st + 0x30) = 1;
-        *(s32 *)(st + 0x24) = 0;
-    } else if (*(s32 *)(st + 0x30) != 1) {
-        *(s32 *)(st + 0x34) = *(s32 *)(st + 0x34) + 1;
+    *(s32 *)(shot + 0x38) = func_L39_005FF538(moby, shot, 1.0f, 1.0f, 1.0f);
+    *(s32 *)(shot + 0x30) = arg;
+    *(s32 *)(shot + 0x3C) = 1;
+    *(s32 *)(shot + 0x34) = 0;
+    *(s32 *)(data + 0x38) = *(s32 *)(data + 0x24);
+    *(s32 *)(data + 0x24) = *(s32 *)(data + 0x24) + 1;
+    if (*(s32 *)(data + 0x24) >= 0x23) {
+        *(s32 *)(data + 0x30) = 1;
+        *(s32 *)(data + 0x24) = 0;
+    } else if (*(s32 *)(data + 0x30) != 1) {
+        *(s32 *)(data + 0x34) = *(s32 *)(data + 0x34) + 1;
     }
 }
 /* localdecomp:end func_L39_005236F0 */
@@ -329,19 +339,21 @@ extern s32 D_L39_0024A9E8;
 __asm__(".extern D_L39_0024A9E8, 4");
 extern void *func_L39_005D3B70(void *, void *, s32, f32);
 
-void func_L39_005237D0(char *object, char *entry)
+/* Spawns a motionless particle at a stream point, alternating between two types, sized by the
+   spray strength. */
+void func_L39_005237D0(char *moby, char *position)
 {
-    struct { u128_t local; Pair choices; } temp;
-    char *state = *(char **)(object + 0x68);
+    struct { u128_t local; Pair choices; } args;
+    char *data = *(char **)(moby + 0x68);
     f32 size;
     s32 *selected;
 
-    qzero(&temp.local);
-    temp.choices = D_L39_0024A9E0[0];
-    size = *(f32 *)(state + 0x40) * 0.25f;
-    selected = temp.choices.values;
+    qzero(&args.local);
+    args.choices = D_L39_0024A9E0[0];
+    size = *(f32 *)(data + 0x40) * 0.25f;
+    selected = args.choices.values;
     selected += D_L39_0024A9E8 % 2;
-    func_L39_005D3B70(entry, &temp.local, *selected, size * 0.1f);
+    func_L39_005D3B70(position, &args.local, *selected, size * 0.1f);
     D_L39_0024A9E8 += 1;
 }
 /* localdecomp:end func_L39_005237D0 */
@@ -354,23 +366,25 @@ extern void func_0038CF68(void *, void *, f32);
 extern f32 func_L39_005B4410(f32, f32);
 extern void *func_L39_005D3B70(void *, void *, s32, f32);
 
-void *func_L39_00523860(char *self, void *position, u128_t *src)
+/* Spawns a particle at position moving at 0.05 of the given velocity, alternating between two
+   types, with a random size scaled by the spray strength. Returns the particle. */
+void *func_L39_00523860(char *moby, void *position, u128_t *velocity)
 {
-    struct { u128_t local; Pair choices; } temp;
-    char *state = *(char **)(self + 0x68);
+    struct { u128_t local; Pair choices; } args;
+    char *data = *(char **)(moby + 0x68);
     f32 size;
-    void *r;
+    void *particle;
     s32 *selected;
 
-    temp.local = *src;
-    func_0038CF68(&temp.local, &temp.local, 0.05f);
-    temp.choices = D_L39_0024A9E0[0];
-    selected = temp.choices.values;
+    args.local = *velocity;
+    func_0038CF68(&args.local, &args.local, 0.05f);
+    args.choices = D_L39_0024A9E0[0];
+    selected = args.choices.values;
     size = func_L39_005B4410(0.05f, 0.1f);
     selected += D_L39_0024A9EC % 2;
-    r = func_L39_005D3B70(position, &temp.local, *selected, size * *(f32 *)(state + 0x40) * 0.1f);
+    particle = func_L39_005D3B70(position, &args.local, *selected, size * *(f32 *)(data + 0x40) * 0.1f);
     D_L39_0024A9EC += 1;
-    return r;
+    return particle;
 }
 /* localdecomp:end func_L39_00523860 */
 
@@ -382,37 +396,40 @@ extern void func_L39_00523D38(void *, s32, s32, f32);
 extern void func_L39_00523B68(void *, void *, s32, f32);
 extern void func_L39_005247C0(void *);
 
-void func_L39_00523948(char *obj)
+/* Draw callback for a live moby of class 0x10A4: draws the stream ribbon, two camera-facing
+   glows at the point at pvar +0x10 while the spray strength is not zero, and the splats. With
+   two or more views it first skips a moby that is out of view. */
+void func_L39_00523948(char *moby)
 {
-    char *p;
-    u128_t local;
-    u8 kind;
+    char *data;
+    u128_t sphere;
+    u8 moby_state;
 
-    if (obj == 0)
+    if (moby == 0)
         return;
-    if (*(s16 *)(obj + 0xAA) != 0x10A4)
+    if (*(s16 *)(moby + 0xAA) != 0x10A4)
         return;
-    kind = *(u8 *)(obj + 0x20);
-    if (kind == 0xFE)
+    moby_state = *(u8 *)(moby + 0x20);
+    if (moby_state == 0xFE)
         return;
-    if (kind == 0xFD)
+    if (moby_state == 0xFD)
         return;
-    p = *(char **)(obj + 0x68);
-    if (p == 0)
+    data = *(char **)(moby + 0x68);
+    if (data == 0)
         return;
     if (*D_001D5A10_sda >= 2) {
-        local = *(u128_t *)(obj + 0x10);
-        *(f32 *)((char *)&local + 12) = 25.0f;
-        if (func_0038DC20((f32 *)&local, 96.0f) < 0)
+        sphere = *(u128_t *)(moby + 0x10);
+        *(f32 *)((char *)&sphere + 12) = 25.0f;
+        if (func_0038DC20((f32 *)&sphere, 96.0f) < 0)
             return;
     }
     func_003A9440(0x47, 0x53001);
-    func_L39_00523D38(obj, 0x7F7F7F7F, 0x4B, 0.05f);
-    if (*(f32 *)(p + 0x40) != 0.0f) {
-        func_L39_00523B68(obj, p + 0x10, 0x7F10307F, 0.25f);
-        func_L39_00523B68(obj, p + 0x10, 0x3F08183F, 0.5f);
+    func_L39_00523D38(moby, 0x7F7F7F7F, 0x4B, 0.05f);
+    if (*(f32 *)(data + 0x40) != 0.0f) {
+        func_L39_00523B68(moby, data + 0x10, 0x7F10307F, 0.25f);
+        func_L39_00523B68(moby, data + 0x10, 0x3F08183F, 0.5f);
     }
-    func_L39_005247C0(obj);
+    func_L39_005247C0(moby);
     func_003A9440(0x47, 0x5360B);
 }
 /* localdecomp:end func_L39_00523948 */

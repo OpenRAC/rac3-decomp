@@ -6,43 +6,46 @@ extern f32 func_003C3BE8(f32, f32, f32);
 extern f32 func_0038DAB8(f32, f32);
 extern s32 D_001D6694;
 
-void func_L03_0039D7F8(u8 *a0) {
-    f32 *pv = *(f32 **)(a0 + 0x68);
-    if (a0[0x20] == 0) {
-        pv[0] = 0.0f;
-        pv[2] = *(f32 *)(a0 + 0xF4);
-        func_L01_004450F0(a0, 1, -1);
+/* Turns the moby's rotation at +0xF4 by up to -90 degrees, with an eased motion, while the game
+   is in mode 6, and back again afterwards. pvars +0 is the progress (0 to 1) and +8 the starting
+   angle. */
+void func_L03_0039D7F8(u8 *moby) {
+    f32 *pvars = *(f32 **)(moby + 0x68);
+    if (moby[0x20] == 0) {
+        pvars[0] = 0.0f;
+        pvars[2] = *(f32 *)(moby + 0xF4);
+        func_L01_004450F0(moby, 1, -1);
     }
-    switch (a0[0x20]) {
+    switch (moby[0x20]) {
     case 1:
         if (D_001D6694 == 6) {
-            func_L01_004450F0(a0, 2, -1);
+            func_L01_004450F0(moby, 2, -1);
         }
         return;
     case 2:
-        pv[0] += 0.012f;
-        if (pv[0] >= 1.0f) {
-            pv[0] = 1.0f;
-            func_L01_004450F0(a0, 3, -1);
+        pvars[0] += 0.012f;
+        if (pvars[0] >= 1.0f) {
+            pvars[0] = 1.0f;
+            func_L01_004450F0(moby, 3, -1);
         } else if (D_001D6694 != 6) {
-            func_L01_004450F0(a0, 4, -1);
+            func_L01_004450F0(moby, 4, -1);
         }
-        *(f32 *)(a0 + 0xF4) = func_0038DAB8(pv[2], func_003C3BE8(0.0f, -1.5707964f, pv[0]));
+        *(f32 *)(moby + 0xF4) = func_0038DAB8(pvars[2], func_003C3BE8(0.0f, -1.5707964f, pvars[0]));
         break;
     case 3:
         if (D_001D6694 != 6) {
-            func_L01_004450F0(a0, 4, -1);
+            func_L01_004450F0(moby, 4, -1);
         }
         return;
     case 4:
-        pv[0] -= 0.012f;
-        if (pv[0] <= 0.0f) {
-            pv[0] = 0.0f;
-            func_L01_004450F0(a0, 1, -1);
+        pvars[0] -= 0.012f;
+        if (pvars[0] <= 0.0f) {
+            pvars[0] = 0.0f;
+            func_L01_004450F0(moby, 1, -1);
         } else if (D_001D6694 == 6) {
-            func_L01_004450F0(a0, 2, -1);
+            func_L01_004450F0(moby, 2, -1);
         }
-        *(f32 *)(a0 + 0xF4) = func_0038DAB8(pv[2], func_003C3BE8(0.0f, -1.5707964f, pv[0]));
+        *(f32 *)(moby + 0xF4) = func_0038DAB8(pvars[2], func_003C3BE8(0.0f, -1.5707964f, pvars[0]));
         break;
     }
 }

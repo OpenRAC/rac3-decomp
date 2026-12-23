@@ -60,98 +60,101 @@ extern void func_L03_00411F50(void *, s32);
 extern void func_L10_004079E0(void *);
 
 /* localdecomp:start func_L23_00407638 */
+/* Per-frame effects for the level's cutscene: adjusts the cutscene mobys by class (color pulses,
+   flags, draw callbacks) and, in level 23, drives the joint trails, sparks and beam by cutscene
+   time. It is probably a cutscene script. */
 void func_L23_00407638(void) {
     s32 i;
-    u8 *o;
-    s32 t;
-    s32 i2;
+    u8 *moby;
+    s32 oclass;
+    s32 j;
     s32 k;
     G_407638 *g;
-    u8 *a;
-    u8 *b;
-    P_407638 p;
-    vu0_v4 v;
-    f32 f;
-    s32 r;
+    u8 *first_moby;
+    u8 *second_moby;
+    P_407638 spark_params;
+    vu0_v4 velocity;
+    f32 size;
+    s32 lifetime;
 
     func_L01_00423AB8();
     for (i = 0; i < D_L23_001E5D80.count; i++) {
-        o = D_L23_001E5D80.mobys[i];
-        if (o != 0 && *(s16 *)(o + 0xAA) == 0xE29) {
-            *(u16 *)(o + 0x34) |= 0x800;
+        moby = D_L23_001E5D80.mobys[i];
+        if (moby != 0 && *(s16 *)(moby + 0xAA) == 0xE29) {
+            *(u16 *)(moby + 0x34) |= 0x800;
         }
-        if (*(s16 *)(o + 0xAA) == 0xD54) {
-            o[0x63] = 0;
-            for (i2 = 0; D_L23_00238930[i2] != 0; i2++) {
-                if (D_L23_00238930[i2][0x63] != 0) {
-                    D_L23_00238930[i2][0x63] = 1;
+        if (*(s16 *)(moby + 0xAA) == 0xD54) {
+            moby[0x63] = 0;
+            for (j = 0; D_L23_00238930[j] != 0; j++) {
+                if (D_L23_00238930[j][0x63] != 0) {
+                    D_L23_00238930[j][0x63] = 1;
                 }
             }
-            func_003A58C0(o, 0);
-            func_L01_004048D0(func_003A7AF8, o);
+            func_003A58C0(moby, 0);
+            func_L01_004048D0(func_003A7AF8, moby);
         }
-        if (o == 0) {
+        if (moby == 0) {
             continue;
         }
-        t = *(s16 *)(o + 0xAA);
-        if (t == 0xFA0) {
-            if (*(u8 **)(o + 0x68) != 0) {
-                func_L01_00451DB8(o, *(u8 **)(o + 0x68) + 0xC, 0x80AAAAD2, 0x80396464, 0.073303834f);
+        oclass = *(s16 *)(moby + 0xAA);
+        if (oclass == 0xFA0) {
+            if (*(u8 **)(moby + 0x68) != 0) {
+                func_L01_00451DB8(moby, *(u8 **)(moby + 0x68) + 0xC, 0x80AAAAD2, 0x80396464, 0.073303834f);
             }
-        } else if (t == 0x1DEE || t == 0x19BC) {
-            func_L01_00451DB8(o, &D_L23_001D6AB0, 0x80505080, 0x80404038, 0.038397245f);
-        } else if (t == 0x1977) {
-            func_L01_00451DB8(o, &D_L23_001D6AB4, 0x8080AAAA, 0x80464646, 0.045378566f);
-        } else if (t == 0x1766) {
-            func_L01_00451DB8(o, &D_L23_001D6AB8, 0x80AAAAFF, 0x80646496, 0.13264504f);
-        } else if (t == 0x195B || t == 0x1B58 || t == 0x195C || t == 0x175A) {
-            func_L01_00404808(func_L01_00424168, o);
+        } else if (oclass == 0x1DEE || oclass == 0x19BC) {
+            func_L01_00451DB8(moby, &D_L23_001D6AB0, 0x80505080, 0x80404038, 0.038397245f);
+        } else if (oclass == 0x1977) {
+            func_L01_00451DB8(moby, &D_L23_001D6AB4, 0x8080AAAA, 0x80464646, 0.045378566f);
+        } else if (oclass == 0x1766) {
+            func_L01_00451DB8(moby, &D_L23_001D6AB8, 0x80AAAAFF, 0x80646496, 0.13264504f);
+        } else if (oclass == 0x195B || oclass == 0x1B58 || oclass == 0x195C || oclass == 0x175A) {
+            func_L01_00404808(func_L01_00424168, moby);
         }
     }
     if (D_001D545C == 0x17) {
         if (D_L23_001E5D80.mode == 0) {
-            o = D_L23_001E5D80.mobys[3];
-            if (o != 0) {
-                func_L23_00406AC0(o);
-                func_L01_00404808(func_L23_00406C48, o);
+            moby = D_L23_001E5D80.mobys[3];
+            if (moby != 0) {
+                func_L23_00406AC0(moby);
+                func_L01_00404808(func_L23_00406C48, moby);
             }
             if (D_L23_001E5D80.timer >= 0x683 && D_L23_001E5D80.timer < 0x69A) {
-                a = D_L23_001E5D80.mobys[0];
-                p = D_L23_001D6A90;
-                p.h0 = 0x14;
-                p.h2 = 0xF;
-                p.f4 = 0.4f;
-                p.f8 = 0.2f;
-                p.f10 = 0.2f;
-                p.i1C = 8;
-                b = D_L23_001E5D80.mobys[1];
-                func_003C2F58(a, 2, &D_L23_001DEF70);
-                func_003C2F58(b, 0, &D_L23_001DEF80);
-                for (k = 0; k < p.i1C; k++) {
+                first_moby = D_L23_001E5D80.mobys[0];
+                spark_params = D_L23_001D6A90;
+                spark_params.h0 = 0x14;
+                spark_params.h2 = 0xF;
+                spark_params.f4 = 0.4f;
+                spark_params.f8 = 0.2f;
+                spark_params.f10 = 0.2f;
+                spark_params.i1C = 8;
+                second_moby = D_L23_001E5D80.mobys[1];
+                func_003C2F58(first_moby, 2, &D_L23_001DEF70);
+                func_003C2F58(second_moby, 0, &D_L23_001DEF80);
+                for (k = 0; k < spark_params.i1C; k++) {
                     if (!(k & 1)) {
-                        qzero(&v);
-                        vec_sub_ba(&v, &D_L23_001DEF80, &D_L23_001DEF70);
-                        func_0038CF68(&v, &v, 0.00320000015f);
-                        func_003C4C18(&v, 0.00480000069f);
-                        f = func_003824E0(p.f8, p.f4);
-                        r = func_00382498(p.h2, p.h0);
-                        func_L01_0046C470(&D_L23_001DEF70, &v, 0x80403080, f, r, func_00382468(0xFF) & 0xFF, 0, 0x40, 0);
+                        qzero(&velocity);
+                        vec_sub_ba(&velocity, &D_L23_001DEF80, &D_L23_001DEF70);
+                        func_0038CF68(&velocity, &velocity, 0.00320000015f);
+                        func_003C4C18(&velocity, 0.00480000069f);
+                        size = func_003824E0(spark_params.f8, spark_params.f4);
+                        lifetime = func_00382498(spark_params.h2, spark_params.h0);
+                        func_L01_0046C470(&D_L23_001DEF70, &velocity, 0x80403080, size, lifetime, func_00382468(0xFF) & 0xFF, 0, 0x40, 0);
                     }
-                    qzero(&v);
-                    vec_sub_ab(&v, &D_L23_001DEF70, &D_L23_001DEF80);
-                    func_0038CF68(&v, &v, 0.008f);
-                    func_003C4C18(&v, 0.012000001f);
-                    f = func_003824E0(p.f8, p.f4);
-                    r = func_00382498(p.h2, p.h0);
-                    func_L01_0046C470(&D_L23_001DEF80, &v, 0x80403080, f, r, func_00382468(0xFF) & 0xFF, 0, 0x40, 0);
+                    qzero(&velocity);
+                    vec_sub_ab(&velocity, &D_L23_001DEF70, &D_L23_001DEF80);
+                    func_0038CF68(&velocity, &velocity, 0.008f);
+                    func_003C4C18(&velocity, 0.012000001f);
+                    size = func_003824E0(spark_params.f8, spark_params.f4);
+                    lifetime = func_00382498(spark_params.h2, spark_params.h0);
+                    func_L01_0046C470(&D_L23_001DEF80, &velocity, 0x80403080, size, lifetime, func_00382468(0xFF) & 0xFF, 0, 0x40, 0);
                 }
-                func_L01_00404808(func_L23_00406D00, a);
+                func_L01_00404808(func_L23_00406D00, first_moby);
             }
             if (D_L23_001E5D80.timer >= 0x6CE) {
-                o = D_L23_001E5D80.mobys[5];
-                if (o != 0) {
-                    func_L03_00411F50(o, 0);
-                    func_L03_00411F50(o, 1);
+                moby = D_L23_001E5D80.mobys[5];
+                if (moby != 0) {
+                    func_L03_00411F50(moby, 0);
+                    func_L03_00411F50(moby, 1);
                 }
             }
         } else if (D_L23_001E5D80.mode == 1) {

@@ -3,41 +3,43 @@
 /* localdecomp:start func_L07_0031D4C8 */
 typedef struct {
     u8 pad00[0x30];
-    f32 f30;
-    f32 f34;
+    f32 offset_u;
+    f32 offset_v;
     u8 pad38[8];
 } Ref_0031D4C8;
 
 typedef struct {
     s32 index;
-    f32 f4;
-    f32 f8;
+    f32 speed_u;
+    f32 speed_v;
 } State_0031D4C8;
 
 extern Ref_0031D4C8 *D_L07_001DA9F0;
 
-void func_L07_0031D4C8(char *object) {
-    State_0031D4C8 *state = *(State_0031D4C8 **)(object + 0x68);
+/* Moby update that scrolls entry state->index of the table D_L07_001DA9F0 (probably texture
+   offsets) by the two speeds in its pvars each frame, wrapping the offsets. */
+void func_L07_0031D4C8(char *moby) {
+    State_0031D4C8 *vars = *(State_0031D4C8 **)(moby + 0x68);
 
-    switch (*(u8 *)(object + 0x20)) {
+    switch (*(u8 *)(moby + 0x20)) {
     case 0:
-        *(u8 *)(object + 0x30) = 0xFF;
-        *(u8 *)(object + 0x20) = 1;
+        *(u8 *)(moby + 0x30) = 0xFF;
+        *(u8 *)(moby + 0x20) = 1;
         break;
     case 1:
-        if (state->f4 != 0.0f) {
-            D_L07_001DA9F0[state->index].f30 += state->f4 * 0.020000001f;
-            while (D_L07_001DA9F0[state->index].f30 > 1.0f)
-                D_L07_001DA9F0[state->index].f30 -= 1.0f;
-            while (D_L07_001DA9F0[state->index].f30 < -1.0f)
-                D_L07_001DA9F0[state->index].f30 += 1.0f;
+        if (vars->speed_u != 0.0f) {
+            D_L07_001DA9F0[vars->index].offset_u += vars->speed_u * 0.020000001f;
+            while (D_L07_001DA9F0[vars->index].offset_u > 1.0f)
+                D_L07_001DA9F0[vars->index].offset_u -= 1.0f;
+            while (D_L07_001DA9F0[vars->index].offset_u < -1.0f)
+                D_L07_001DA9F0[vars->index].offset_u += 1.0f;
         }
-        if (state->f8 != 0.0f) {
-            D_L07_001DA9F0[state->index].f34 += state->f8 * 0.020000001f;
-            while (D_L07_001DA9F0[state->index].f34 > 1.0f)
-                D_L07_001DA9F0[state->index].f34 -= 1.0f;
-            while (D_L07_001DA9F0[state->index].f34 < 1.0f)
-                D_L07_001DA9F0[state->index].f34 += 1.0f;
+        if (vars->speed_v != 0.0f) {
+            D_L07_001DA9F0[vars->index].offset_v += vars->speed_v * 0.020000001f;
+            while (D_L07_001DA9F0[vars->index].offset_v > 1.0f)
+                D_L07_001DA9F0[vars->index].offset_v -= 1.0f;
+            while (D_L07_001DA9F0[vars->index].offset_v < 1.0f)
+                D_L07_001DA9F0[vars->index].offset_v += 1.0f;
         }
         break;
     }

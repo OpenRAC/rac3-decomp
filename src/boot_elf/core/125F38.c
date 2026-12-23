@@ -126,6 +126,8 @@ extern void func_00125CB8(void);
 extern s32 D_0013F2A8;
 extern s32 D_0013F2AC;
 extern u8 D_159EC8[];
+/* Clears the registered callback tables: forgets the extra table and its size and zeroes the
+   built-in 32 entries. */
 void func_00125F38(void) {
     D_0013F2A8 = 0;
     D_0013F2AC = 0;
@@ -147,19 +149,22 @@ typedef struct {
     u32 unused;
 } Callback_125F70;
 
-void func_00125F70(s32 useDefault, s32 event) {
+/* Calls every registered callback with event and its own argument, under the callback's $gp. A
+   nonzero first argument selects the built-in 32-entry table, zero the extra table in
+   D_0013F2A8. */
+void func_00125F70(s32 use_builtin, s32 event) {
     Callback_125F70 *table;
     s32 count;
-    void *savedGp;
+    void *saved_gp;
 
-    if (useDefault != 0) {
+    if (use_builtin != 0) {
         table = (Callback_125F70 *)D_159EC8;
         count = 32;
     } else {
         table = (Callback_125F70 *)D_0013F2A8;
         count = D_0013F2AC;
     }
-    savedGp = CpuGetGp();
+    saved_gp = CpuGetGp();
     if (count > 0) {
         Callback_125F70 *slot = table;
         s32 remaining = count;
@@ -171,7 +176,7 @@ void func_00125F70(s32 useDefault, s32 event) {
             slot++;
         } while (--remaining != 0);
     }
-    CpuSwapGp(savedGp);
+    CpuSwapGp(saved_gp);
 }
 /* localdecomp:end func_00125F70 */
 

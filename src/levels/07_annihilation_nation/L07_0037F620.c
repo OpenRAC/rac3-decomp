@@ -62,18 +62,22 @@ extern f32 func_0038D0C8(f32);
 extern void func_00382760(void *, f32, f32, f32);
 
 /* Adapted from the level 20 sibling, func_L20_00388080. */
-S_37F620m *func_L07_0037F620(S_37F620m *self, vu0_v4 *from, f32 *yaw, f32 *pitch) {
+/* Auto-aim: from a point and a yaw and pitch, picks the best visible target moby, preferring one
+   right beside the hero, otherwise the nearest near the aim direction. Writes the yaw and pitch
+   towards it and returns it, or 0; if the start point is behind a wall it moves the point to the
+   wall and returns 0. */
+S_37F620m *func_L07_0037F620(S_37F620m *shooter, vu0_v4 *start, f32 *yaw, f32 *pitch) {
     vu0_v4 pos;
     vu0_v4 off;
     vu0_v4 to;
-    S_37F620m *list[0x80];
+    S_37F620m *ignored[0x80];
     vu0_v4 mpos;
     vu0_v4 v240;
     vu0_v4 v250;
     vu0_v4 v260;
     f32 best;
-    void *x68;
-    S_37F620m *found;
+    void *vars;
+    S_37F620m *best_target;
     S_37F620m *m;
     S_37F620m *o;
     S_37F620r *r;
@@ -81,10 +85,10 @@ S_37F620m *func_L07_0037F620(S_37F620m *self, vu0_v4 *from, f32 *yaw, f32 *pitch
     s32 i;
     s32 j;
     s32 flag;
-    f32 ay;
-    f32 ap;
-    f32 dy;
-    f32 dist;
+    f32 target_yaw;
+    f32 target_pitch;
+    f32 yaw_error;
+    f32 distance;
     f32 d;
     f32 len;
     f32 a;
@@ -99,10 +103,10 @@ S_37F620m *func_L07_0037F620(S_37F620m *self, vu0_v4 *from, f32 *yaw, f32 *pitch
 
     pp = &pos;
     h1 = D_001A4BE0;
-    *pp = *from;
+    *pp = *start;
     best = D_L07_001DDBF4;
-    x68 = self->x68;
-    found = 0;
+    vars = shooter->x68;
+    best_target = 0;
     func_0038CE20(&off, &(*(S_37F620m **)(h1 + 0x25C0))->xE0, 0.5f);
     vec_add_ba(&to, &(*(S_37F620m **)(h1 + 0x25C0))->pos, &off);
     if (func_003D3CB0(&to, pp, 6, *(S_37F620m **)(h1 + 0x25C0), 0) != 0) {
@@ -133,12 +137,12 @@ S_37F620m *func_L07_0037F620(S_37F620m *self, vu0_v4 *from, f32 *yaw, f32 *pitch
             continue;
         }
         flag = 0;
-        ay = func_0038D160(mpos.x - pp->x, mpos.y - pp->y);
-        ap = func_0038D160(func_0038CF38(pp, &mpos), mpos.z - pp->z);
-        dy = func_0038DBA0(*yaw, ay);
-        dist = func_0038CF00(pp, &mpos);
+        target_yaw = func_0038D160(mpos.x - pp->x, mpos.y - pp->y);
+        target_pitch = func_0038D160(func_0038CF38(pp, &mpos), mpos.z - pp->z);
+        yaw_error = func_0038DBA0(*yaw, target_yaw);
+        distance = func_0038CF00(pp, &mpos);
         if (D_001D673C != 0 || (h2 = D_001A4BE0, *(s16 *)(h2 + 0x368) != 0) || D_001D6740 != 0) {
-            if (dist < 2.5f) {
+            if (distance < 2.5f) {
                 h3 = D_001A4BE0;
                 vec_sub_ab(&v250, &m->pos, &(*(S_37F620m **)(h3 + 0x25C0))->pos);
                 d = func_0038CE68(&v250, &(*(S_37F620m **)(h3 + 0x25C0))->xE0);
@@ -155,7 +159,7 @@ S_37F620m *func_L07_0037F620(S_37F620m *self, vu0_v4 *from, f32 *yaw, f32 *pitch
                 }
             }
         } else {
-            if (dist < 2.5f) {
+            if (distance < 2.5f) {
                 if (func_0038DBA0((*(S_37F620m **)(h2 + 0x25C0))->xF8,
                                   func_0038D160(m->pos.x - *(f32 *)(h2 + 0x80),
                                                 m->pos.y - *(f32 *)(h2 + 0x84))) < 1.0471976f) {
@@ -166,29 +170,29 @@ S_37F620m *func_L07_0037F620(S_37F620m *self, vu0_v4 *from, f32 *yaw, f32 *pitch
             }
         }
         if (flag != 0 && (h4 = D_001A4BE0, func_003D3CB0(pp, &mpos, 6, *(S_37F620m **)(h4 + 0x25C0), 0) == 0)) {
-            *pitch = -ap;
-            found = m;
-            *yaw = ay;
+            *pitch = -target_pitch;
+            best_target = m;
+            *yaw = target_yaw;
             break;
         }
-        if (best < dist && m != ((S_37F620m **)x68)[4]) {
+        if (best < distance && m != ((S_37F620m **)vars)[4]) {
             continue;
         }
-        if (D_L07_001DDBF4 < dist) {
+        if (D_L07_001DDBF4 < distance) {
             continue;
         }
         h5 = D_001A4BE0;
-        func_00382760(&v240, dist, *yaw, *pitch + *(f32 *)(h5 + 0x344) * 0.5f);
+        func_00382760(&v240, distance, *yaw, *pitch + *(f32 *)(h5 + 0x344) * 0.5f);
         vec_add_ab(&v240, &v240, pp);
-        a = func_0038D0C8(func_0038CF00(&v240, &mpos) / (dist + dist));
+        a = func_0038D0C8(func_0038CF00(&v240, &mpos) / (distance + distance));
         a = a + a;
         if (D_L07_001DDBF0 * 0.017453292f < a) {
             r = func_00382348(m);
             if (r != 0) {
                 w = r->xA;
                 w *= 0.125f;
-                c = func_0038D0C8(w / dist);
-                if (w < dist) {
+                c = func_0038D0C8(w / distance);
+                if (w < distance) {
                     a -= c;
                     if (a < 0.0f) {
                         a = 0.0f;
@@ -202,11 +206,11 @@ S_37F620m *func_L07_0037F620(S_37F620m *self, vu0_v4 *from, f32 *yaw, f32 *pitch
         flag = 1;
         v250 = *pp;
         j = 0;
-        while (func_003D3CB0(&v250, &mpos, 6, self, 0) != 0 && ++j < 7) {
+        while (func_003D3CB0(&v250, &mpos, 6, shooter, 0) != 0 && ++j < 7) {
             o = D_L07_001E8C18[0];
             if (o != 0) {
                 if (o->xAA == 0x1BC3 || o->xAA == 0x189B || o->xAA == 0x1D3E) {
-                    list[n++] = o;
+                    ignored[n++] = o;
                     o->x98 = 0;
                     if (n >= 0x80) {
                         break;
@@ -222,26 +226,26 @@ S_37F620m *func_L07_0037F620(S_37F620m *self, vu0_v4 *from, f32 *yaw, f32 *pitch
             break;
         }
         if (flag != 0) {
-            *pitch = -ap;
-            best = dist;
-            if (dy < 0.17453292f) {
-                *yaw = ay;
+            *pitch = -target_pitch;
+            best = distance;
+            if (yaw_error < 0.17453292f) {
+                *yaw = target_yaw;
             }
-            found = m;
-            if (m == ((S_37F620m **)x68)[4]) {
+            best_target = m;
+            if (m == ((S_37F620m **)vars)[4]) {
                 goto done;
             }
         }
     }
     if (n > 0) {
         s32 remaining = n;
-        S_37F620m **slot = list;
+        S_37F620m **slot = ignored;
         do {
             S_37F620m *entry = *slot++;
             entry->x98 = entry->x24->x10;
         } while (--remaining != 0);
     }
 done:
-    return found;
+    return best_target;
 }
 /* localdecomp:end func_L07_0037F620 */

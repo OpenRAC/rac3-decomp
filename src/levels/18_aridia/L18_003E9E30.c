@@ -2,9 +2,11 @@
 
 /* localdecomp:start func_L18_003E9E30 */
 extern s32 D_L18_001DF4C0;
-s32 *func_L18_003E9E30(s32 a0, s32 a1, s32 *a2) {
-    if (a1 == 1) {
-        *a2 = 28;
+/* Returns D_L18_001DF4C0 and writes 28 to *a2 when a1 is 1, otherwise returns 0; probably a moby
+   class's lookup of a table by kind. */
+s32 *func_L18_003E9E30(s32 a0, s32 kind, s32 *size) {
+    if (kind == 1) {
+        *size = 28;
         return &D_L18_001DF4C0;
     }
     return 0;
@@ -15,18 +17,20 @@ s32 *func_L18_003E9E30(s32 a0, s32 a1, s32 *a2) {
 extern void *func_L01_0043B548(s32, s32);
 extern void func_L01_004450F0(u8 *, s32, s32);
 
-void func_L18_003E9E50(u8 *object) {
-    u8 *parts = *(u8 **)(object + 0x68);
-    void *it;
+/* In state 0, if the word at pvars +0x30 is positive, hands the moby to the first routine of
+   class 0x19E1's table 0x6C (marking the pvars so this happens once); otherwise enters state 1. */
+void func_L18_003E9E50(u8 *moby) {
+    u8 *pvars = *(u8 **)(moby + 0x68);
+    void *handler;
 
-    if (object[0x20] == 0) {
-        if (*(s32 *)(parts + 0x30) > 0) {
-            it = func_L01_0043B548(0x19E1, 0x6C);
-            *(s32 *)(parts + 0x30) = -1;
-            parts[0x3E] = 2;
-            ((void (*)(u8 *))(*(void **)it))(object);
+    if (moby[0x20] == 0) {
+        if (*(s32 *)(pvars + 0x30) > 0) {
+            handler = func_L01_0043B548(0x19E1, 0x6C);
+            *(s32 *)(pvars + 0x30) = -1;
+            pvars[0x3E] = 2;
+            ((void (*)(u8 *))(*(void **)handler))(moby);
         } else {
-            func_L01_004450F0(object, 1, -1);
+            func_L01_004450F0(moby, 1, -1);
         }
     }
 }

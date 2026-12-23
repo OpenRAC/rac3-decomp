@@ -17,6 +17,8 @@ extern char D_001D80B0[];
 extern char D_001D80C8[];
 extern void func_116F98(char *, s32, char *);
 /* localdecomp:start func_003AACF8 */
+/* Writes four weights for parameter `t` into `out`: t, t/2, 1-t and (1-t)/2. Asserts that `out`
+   is not null. */
 void func_003AACF8(void *unused, f32 *out, f32 t) {
     if (!out) func_00116F98((s32 *)D_001D80B0, 0x3D, (s32 *)D_001D80C8);
     out[0] = t;

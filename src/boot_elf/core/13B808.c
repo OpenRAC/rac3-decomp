@@ -42,13 +42,15 @@ extern char D_00152290[];
 extern void func_0011F0A0(s32);
 extern s32 func_00122A10(void *);
 extern s32 func_0011AF48_0013B818(const char *, ...);
+/* Polls for the sound server's reply. Returns 1 when none is awaited or it has arrived (the
+   first and last words of the reply buffer are both -1), otherwise 0. */
 s32 func_0013B818(void) {
-    s32 *p;
+    s32 *reply;
     func_0011F0A0(0);
     if (D_001D4DA0 == 0) return 1;
     if (func_00122A10(D_1D4900_0013B818_l) != 0) return 0;
-    p = D_001D4DA0;
-    if ((u32)p[0] == 0xFFFFFFFF && p[D_001D4DA4 + 1] == p[0]) {
+    reply = D_001D4DA0;
+    if ((u32)reply[0] == 0xFFFFFFFF && reply[D_001D4DA4 + 1] == reply[0]) {
         D_001D4DA0 = 0;
         return 1;
     }
@@ -61,14 +63,16 @@ s32 func_0013B818(void) {
 extern s32 D_001D4DA4;
 extern s32 *D_001D4DA0;
 extern void func_0011F698(void *, void *);
-void func_0013B8B0(s32 *p, s32 n) {
-    D_001D4DA4 = n;
-    D_001D4DA0 = p;
-    p[n + 1] = 0;
-    p[0] = 0;
-    func_0011F698(p, (u8 *)p + 3);
-    p = &p[n + 1];
-    func_0011F698(p, (u8 *)p + 3);
+/* Sets p up as the reply buffer for a request with n results: clears its first and last words,
+   flushes both from the data cache and records it as the reply being awaited. */
+void func_0013B8B0(s32 *reply, s32 result_count) {
+    D_001D4DA4 = result_count;
+    D_001D4DA0 = reply;
+    reply[result_count + 1] = 0;
+    reply[0] = 0;
+    func_0011F698(reply, (u8 *)reply + 3);
+    reply = &reply[result_count + 1];
+    func_0011F698(reply, (u8 *)reply + 3);
 }
 /* localdecomp:end func_0013B8B0 */
 
@@ -119,8 +123,11 @@ extern s32 func_00122A10(void *);
 extern s32 func_00122810();
 extern s32 func_0013B620(void);
 extern void func_11F0A0(s32);
-s32 func_0013B918(s32 a, s32 b) {
-    u32 busy;
+/* Asks the sound server to load a bank (request 3 with two words, probably a disc sector and an
+   offset) and waits for it. Returns the server's reply word, or 0 if a load is already pending,
+   a disc read is running or the request fails. */
+s32 func_0013B918(s32 sector, s32 offset) {
+    u32 pending;
     D_001D4DA8 = 0;
     if (D_001D4DE8 != 0) {
         if (D_001D4E18 == 0) func_0011AF48_0013BAB8(D_001D4F20);
@@ -132,8 +139,8 @@ s32 func_0013B918(s32 a, s32 b) {
     }
     D_1D4A00_l[0] = -1u;
     func_0011F698(D_1D4A00_l, D_1D4A04_l);
-    D_1D4A40_l[0] = a;
-    D_1D4A40_l[1] = b;
+    D_1D4A40_l[0] = sector;
+    D_1D4A40_l[1] = offset;
     while (func_00122A10(D_1D49C0_0013BAB8) != 0) {
         if (D_001D4E18 == 0) func_0011AF48_0013BAB8(D_001D4E98);
         func_0013B620();
@@ -146,10 +153,10 @@ s32 func_0013B918(s32 a, s32 b) {
     }
     if (D_1D4A00 != -1u)
         return D_1D4A00_g;
-    busy = -1u;
+    pending = -1u;
     for (;;) {
         func_11F0A0(0);
-        if (D_1D4A00_l[0] != busy)
+        if (D_1D4A00_l[0] != pending)
             return D_1D4A00_l[0];
     }
 }
@@ -186,7 +193,10 @@ extern s32 D_1D4A04_0013BAB8;
 extern s32 D_1D4A40_0013BAB8;
 extern s32 D_1D4A44_0013BAB8;
 extern long D_001D4DF0_0013BAB8[1];
-void func_0013BAB8(s32 a, s32 b, void (*cb)(s32, long), long arg) {
+/* Starts loading a bank without waiting: sends request 3 with two words and stores cb and arg,
+   which the sound server pump calls with the result when it arrives. Does nothing if a load is
+   already pending or a disc read is running. */
+void func_0013BAB8(s32 sector, s32 offset, void (*done_callback)(s32, long), long done_arg) {
     D_001D4DA8 = 0;
     if (D_001D4DE8 != 0) {
         if (D_001D4E18 == 0) func_0011AF48_0013BAB8(D_001D4F20);
@@ -198,10 +208,10 @@ void func_0013BAB8(s32 a, s32 b, void (*cb)(s32, long), long arg) {
     }
     D_1D4A00_0013BAB8 = -1u;
     func_0011F698(&D_1D4A00_0013BAB8, &D_1D4A04_0013BAB8);
-    D_1D4A40_0013BAB8 = a;
-    D_1D4A44_0013BAB8 = b;
-    D_001D4DF0 = (s32)cb;
-    D_001D4DF0_0013BAB8[1] = arg;
+    D_1D4A40_0013BAB8 = sector;
+    D_1D4A44_0013BAB8 = offset;
+    D_001D4DF0 = (s32)done_callback;
+    D_001D4DF0_0013BAB8[1] = done_arg;
     while (func_00122A10(D_1D49C0_0013BAB8) != 0) {
         if (D_001D4E18 == 0) func_0011AF48_0013BAB8(D_001D4E98);
         func_0013B620();
@@ -251,7 +261,9 @@ extern s32 func_00122A10();
 extern s32 func_00122810();
 extern s32 func_0013B620(void);
 extern void func_0011F0A0(s32);
-void func_0013BC30(s32 a, void *b, unsigned long c) {
+/* Sends loader request 0x57 with one word without waiting; b and c are stored as the callback
+   and its argument for the reply. Does nothing while another load is pending. */
+void func_0013BC30(s32 value, void *done_callback, unsigned long done_arg) {
     D_001D4DA8 = 0;
     if (D_001D4DE8 != 0) {
         if (D_001D4E18 == 0) func_0011AF48(D_001D5018);
@@ -259,9 +271,9 @@ void func_0013BC30(s32 a, void *b, unsigned long c) {
     }
     D_1D4A00_l[0] = -1u;
     func_0011F698(D_1D4A00_l, D_1D4A04_l);
-    D_1D4A40_l[0] = a;
-    D_001D4DF0 = (s32)b;
-    D_001D4DF0_0013BC30.arg = c;
+    D_1D4A40_l[0] = value;
+    D_001D4DF0 = (s32)done_callback;
+    D_001D4DF0_0013BC30.arg = done_arg;
     while (func_00122A10(D_1D49C0_0013BAB8) != 0) {
         if (D_001D4E18 == 0) func_0011AF48(D_001D4E98);
         func_0013B620();
@@ -310,7 +322,9 @@ extern s32 func_00122A10();
 extern s32 func_00122810();
 extern s32 func_0013B620(void);
 extern void func_0011F0A0(s32);
-s32 func_0013BD58(s32 a) {
+/* Sends loader request 0x59 with one word and waits for the reply, which it returns. Returns 0
+   if a load is already pending or the request fails. */
+s32 func_0013BD58(s32 value) {
     u32 reply;
     u32 busy;
     D_001D4DA8 = 0;
@@ -320,7 +334,7 @@ s32 func_0013BD58(s32 a) {
     }
     D_1D4A00_l[0] = -1u;
     func_0011F698(D_1D4A00_l, D_1D4A04_l);
-    D_1D4A40 = a;
+    D_1D4A40 = value;
     while (func_00122A10(D_1D49C0_0013BAB8) != 0) {
         if (D_001D4E18 == 0) func_0011AF48(D_001D4E98);
         func_0013B620();
@@ -349,6 +363,7 @@ LINKER_REMNANT("asm/boot_elf/remnants", func_0013BEC8);
 
 /* localdecomp:start func_0013BED0 */
 extern s32 func_0013C578(s32, s32, void *, s32, long);
+/* Queues sound server command 0x8 with no data. Returns the result of queuing it. */
 s32 func_0013BED0(void) {
     return func_0013C578(0x8, 0, 0, 0, 0);
 }
@@ -356,20 +371,22 @@ s32 func_0013BED0(void) {
 
 /* localdecomp:start func_0013BF00 */
 extern s32 func_0013C578(s32, s32, void *, s32, long);
-s32 func_0013BF00(s32 a) {
-    s32 buf[4];
-    buf[0] = a;
-    return func_0013C578(0x6, 4, buf, 0, 0);
+/* Queues sound server command 0x6 with one word. Returns the result of queuing it. */
+s32 func_0013BF00(s32 value) {
+    s32 data[4];
+    data[0] = value;
+    return func_0013C578(0x6, 4, data, 0, 0);
 }
 /* localdecomp:end func_0013BF00 */
 
 /* localdecomp:start func_0013BF30 */
 extern s32 func_0013C578(s32, s32, void *, s32, long);
-s32 func_0013BF30(s32 a, s32 b) {
-    s32 buf[4];
-    buf[0] = a;
-    buf[1] = b;
-    return func_0013C578(0x9, 8, buf, 0, 0);
+/* Queues sound server command 0x9 with two words. Returns the result of queuing it. */
+s32 func_0013BF30(s32 value0, s32 value1) {
+    s32 data[4];
+    data[0] = value0;
+    data[1] = value1;
+    return func_0013C578(0x9, 8, data, 0, 0);
 }
 /* localdecomp:end func_0013BF30 */
 
@@ -377,24 +394,27 @@ s32 func_0013BF30(s32 a, s32 b) {
 typedef struct { u8 b[0x18]; } V_13BF68;
 typedef struct { s32 a; V_13BF68 v; } B_13BF68;
 extern s32 func_0013C578(s32, s32, void *, s32, long);
-s32 func_0013BF68(s32 a, V_13BF68 *p) {
-    B_13BF68 buf;
-    buf.a = a;
-    if (p != 0) {
-        buf.v = *p;
+/* Queues sound server command 0x60 with one word followed by a 0x18-byte block copied from p;
+   when p is null the block's first word is -1 instead. Returns the result of queuing it. */
+s32 func_0013BF68(s32 value, V_13BF68 *block) {
+    B_13BF68 data;
+    data.a = value;
+    if (block != 0) {
+        data.v = *block;
     } else {
-        *(s32 *)&buf.v = -1;
+        *(s32 *)&data.v = -1;
     }
-    return func_0013C578(0x60, 0x1C, &buf, 0, 0);
+    return func_0013C578(0x60, 0x1C, &data, 0, 0);
 }
 /* localdecomp:end func_0013BF68 */
 
 /* localdecomp:start func_0013BFE0 */
 extern s32 func_0013C578(s32, s32, void *, s32, long);
-s32 func_0013BFE0(s32 a) {
-    s32 buf[4];
-    buf[0] = a;
-    return func_0013C578(0xB, 4, buf, 0, 0);
+/* Queues sound server command 0xB with one word. Returns the result of queuing it. */
+s32 func_0013BFE0(s32 value) {
+    s32 data[4];
+    data[0] = value;
+    return func_0013C578(0xB, 4, data, 0, 0);
 }
 /* localdecomp:end func_0013BFE0 */
 
@@ -404,21 +424,23 @@ LINKER_REMNANT("asm/boot_elf/remnants", func_0013C020);
 
 /* localdecomp:start func_0013C028 */
 extern s32 func_0013C578(s32, s32, void *, s32, long);
-s32 func_0013C028(s32 a, s32 b, s32 c) {
-    s32 buf[4];
-    buf[0] = a;
-    buf[1] = b;
-    buf[2] = c;
-    return func_0013C578(0x4E, 0xC, buf, 0, 0);
+/* Queues sound server command 0x4E with three words. Returns the result of queuing it. */
+s32 func_0013C028(s32 value0, s32 value1, s32 value2) {
+    s32 data[4];
+    data[0] = value0;
+    data[1] = value1;
+    data[2] = value2;
+    return func_0013C578(0x4E, 0xC, data, 0, 0);
 }
 /* localdecomp:end func_0013C028 */
 
 /* localdecomp:start func_0013C068 */
 extern s32 func_0013C578(s32, s32, void *, s32, long);
-s32 func_0013C068(s32 a) {
-    s32 buf[4];
-    buf[0] = a;
-    return func_0013C578(0x64, 4, buf, 0, 0);
+/* Queues sound server command 0x64 with one word. Returns the result of queuing it. */
+s32 func_0013C068(s32 value) {
+    s32 data[4];
+    data[0] = value;
+    return func_0013C578(0x64, 4, data, 0, 0);
 }
 /* localdecomp:end func_0013C068 */
 
@@ -428,15 +450,17 @@ LINKER_REMNANT("asm/boot_elf/remnants", func_0013C0B0);
 
 /* localdecomp:start func_0013C0B8 */
 extern s32 func_0013C578(s32, s32, void *, s32, long);
-s32 func_0013C0B8(s32 a, s32 b, s32 c, s32 d, s32 e, s32 f, s32 g, s32 h) {
-    s32 buf[6];
-    buf[0] = a;
-    buf[1] = b;
-    buf[2] = c;
-    buf[3] = d;
-    buf[4] = e;
-    buf[5] = f;
-    return func_0013C578(0x11, 0x18, buf, g, h);
+/* Queues sound server command 0x11 with six words, passing on a reply callback and its argument.
+   Returns the result of queuing it. */
+s32 func_0013C0B8(s32 value0, s32 value1, s32 value2, s32 value3, s32 value4, s32 value5, s32 done_callback, s32 done_arg) {
+    s32 data[6];
+    data[0] = value0;
+    data[1] = value1;
+    data[2] = value2;
+    data[3] = value3;
+    data[4] = value4;
+    data[5] = value5;
+    return func_0013C578(0x11, 0x18, data, done_callback, done_arg);
 }
 /* localdecomp:end func_0013C0B8 */
 
@@ -446,10 +470,11 @@ LINKER_REMNANT("asm/boot_elf/remnants", func_0013C110);
 
 /* localdecomp:start func_0013C118 */
 extern s32 func_0013C578(s32, s32, void *, s32, long);
-s32 func_0013C118(s32 a) {
-    s32 buf[4];
-    buf[0] = a;
-    return func_0013C578(0x15, 4, buf, 0, 0);
+/* Queues sound server command 0x15 with one word. Returns the result of queuing it. */
+s32 func_0013C118(s32 value) {
+    s32 data[4];
+    data[0] = value;
+    return func_0013C578(0x15, 4, data, 0, 0);
 }
 /* localdecomp:end func_0013C118 */
 
@@ -459,6 +484,7 @@ LINKER_REMNANT("asm/boot_elf/remnants", func_0013C168);
 
 /* localdecomp:start func_0013C170 */
 extern s32 func_0013C578(s32, s32, void *, s32, long);
+/* Queues sound server command 0x18 with no data. Returns the result of queuing it. */
 s32 func_0013C170(void) {
     return func_0013C578(0x18, 0, 0, 0, 0);
 }
@@ -466,39 +492,44 @@ s32 func_0013C170(void) {
 
 /* localdecomp:start func_0013C1A0 */
 extern s32 func_0013C578(s32, s32, void *, s32, long);
-s32 func_0013C1A0(s32 a) {
-    s32 buf[4];
-    buf[0] = a;
-    return func_0013C578(0x16, 4, buf, 0, 0);
+/* Queues sound server command 0x16 with one word. Returns the result of queuing it. */
+s32 func_0013C1A0(s32 value) {
+    s32 data[4];
+    data[0] = value;
+    return func_0013C578(0x16, 4, data, 0, 0);
 }
 /* localdecomp:end func_0013C1A0 */
 
 /* localdecomp:start func_0013C1D0 */
 extern s32 func_0013C578(s32, s32, void *, s32, long);
-s32 func_0013C1D0(s32 a) {
-    s32 buf[4];
-    buf[0] = a;
-    return func_0013C578(0x17, 4, buf, 0, 0);
+/* Queues sound server command 0x17 with one word. Returns the result of queuing it. */
+s32 func_0013C1D0(s32 value) {
+    s32 data[4];
+    data[0] = value;
+    return func_0013C578(0x17, 4, data, 0, 0);
 }
 /* localdecomp:end func_0013C1D0 */
 
 /* localdecomp:start func_0013C200 */
 extern s32 func_0013C578(s32, s32, void *, s32, long);
-s32 func_0013C200(s32 a, s32 b, long c) {
-    s32 buf[4];
-    buf[0] = a;
-    return func_0013C578(0x19, 4, buf, b, c);
+/* Queues sound server command 0x19 with one word, passing on a reply callback and its argument.
+   Returns the result of queuing it. */
+s32 func_0013C200(s32 value, s32 done_callback, long done_arg) {
+    s32 data[4];
+    data[0] = value;
+    return func_0013C578(0x19, 4, data, done_callback, done_arg);
 }
 /* localdecomp:end func_0013C200 */
 
 /* localdecomp:start func_0013C230 */
 extern s32 func_0013C578(s32, s32, void *, s32, long);
-s32 func_0013C230(s32 a, s32 b, s32 c) {
-    s32 buf[4];
-    buf[0] = a;
-    buf[1] = b;
-    buf[2] = c;
-    return func_0013C578(0x1B, 0xC, buf, 0, 0);
+/* Queues sound server command 0x1B with three words. Returns the result of queuing it. */
+s32 func_0013C230(s32 value0, s32 value1, s32 value2) {
+    s32 data[4];
+    data[0] = value0;
+    data[1] = value1;
+    data[2] = value2;
+    return func_0013C578(0x1B, 0xC, data, 0, 0);
 }
 /* localdecomp:end func_0013C230 */
 
@@ -508,22 +539,25 @@ LINKER_REMNANT("asm/boot_elf/remnants", func_0013C298);
 
 /* localdecomp:start func_0013C2A0 */
 extern s32 func_0013C2C0(s32, s32, s32, s32, s32, s32, s32, s32);
-s32 func_0013C2A0(s32 a, s32 b, s32 c, s32 d, s32 e, s32 f) {
-    return func_0013C2C0(a, b, c, d, e, f, 0, 0);
+/* Queues sound server command 0x21 with six words and no reply callback. */
+s32 func_0013C2A0(s32 value0, s32 value1, s32 value2, s32 value3, s32 value4, s32 value5) {
+    return func_0013C2C0(value0, value1, value2, value3, value4, value5, 0, 0);
 }
 /* localdecomp:end func_0013C2A0 */
 
 /* localdecomp:start func_0013C2C0 */
 extern s32 func_0013C578(s32, s32, void *, s32, long);
-s32 func_0013C2C0(s32 a, s32 b, s32 c, s32 d, s32 e, s32 f, s32 g, s32 h) {
-    s32 buf[6];
-    buf[0] = a;
-    buf[1] = b;
-    buf[2] = c;
-    buf[3] = d;
-    buf[4] = e;
-    buf[5] = f;
-    return func_0013C578(0x21, 0x18, buf, g, h);
+/* Queues sound server command 0x21 with six words, passing on a reply callback and its argument.
+   Returns the result of queuing it. */
+s32 func_0013C2C0(s32 value0, s32 value1, s32 value2, s32 value3, s32 value4, s32 value5, s32 done_callback, s32 done_arg) {
+    s32 data[6];
+    data[0] = value0;
+    data[1] = value1;
+    data[2] = value2;
+    data[3] = value3;
+    data[4] = value4;
+    data[5] = value5;
+    return func_0013C578(0x21, 0x18, data, done_callback, done_arg);
 }
 /* localdecomp:end func_0013C2C0 */
 

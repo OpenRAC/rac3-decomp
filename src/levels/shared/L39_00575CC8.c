@@ -139,23 +139,27 @@ extern void func_003D9338(void);
 extern void func_L39_0061C400(void);
 extern void func_L39_005F3E58(void);
 
+/* The level's main loop: sets up the level and its starting game mode, then each frame reads
+   input, updates and draws according to the current mode until an exit is requested, and tears
+   down afterwards. Mode 17 (probably the multiplayer wait before spawning) counts ready players
+   and sends network messages. */
 void func_L39_00575CC8(void) {
-    s32 saved;
+    s32 previous_mode;
     s32 i;
     s32 a, b, c;
     s32 j;
     s32 cnt;
     s32 n;
-    s32 ok;
+    s32 everyone_ready;
     S_241640_00575CC8 *p;
-    Ev_00575CC8 ev;
-    s32 old;
+    Ev_00575CC8 message;
+    s32 local_player_count;
     S_241640_00575CC8 *np;
     S_241640_00575CC8 *r;
-    s32 *level = &D_L39_002412DC;
+    s32 *level_id = &D_L39_002412DC;
 
     func_L01_003F1188();
-    if (*level != 0x27 && func_L39_00577818()) {
+    if (*level_id != 0x27 && func_L39_00577818()) {
         func_L39_0061C118();
     }
     if (D_L39_002412DC == 0x27) {
@@ -204,10 +208,11 @@ void func_L39_00575CC8(void) {
     func_003A1D00();
 
     while (D_L39_002428F4 == 0) {
+        /* Adds the hardware timer's count to the running time and restarts the timer. */
         D_L39_00240200 += (*(volatile u32 *)0x10000800);
         (*(volatile u32 *)0x10000800) = 0;
         D_L39_0024BB50 = 0;
-        saved = D_L39_00241128;
+        previous_mode = D_L39_00241128;
         func_L39_0058CC68();
         func_L39_005FCDF8();
         func_003A9150();
@@ -297,7 +302,7 @@ void func_L39_00575CC8(void) {
             break;
         case 17:
             func_0019C148();
-            ok = 0;
+            everyone_ready = 0;
             func_001959F8();
             if (D_001A5CD0.f170 != 0 && func_L39_00573438(1)) {
                 if (D_001D6340_sda != 0) {
@@ -319,7 +324,7 @@ void func_L39_00575CC8(void) {
                             n++;
                         }
                     }
-                    ok = n == D_L39_00241640->f178 - *D_L39_00241120;
+                    everyone_ready = n == D_L39_00241640->f178 - *D_L39_00241120;
                 }
             }
             for (i = 0; i < 8; i++) {
@@ -329,7 +334,7 @@ void func_L39_00575CC8(void) {
                 }
             }
             if (func_L39_00573438(1) &&
-                ((D_001A5CD0.b168 == 0 && D_001D6338_sda == 0) || ok)) {
+                ((D_001A5CD0.b168 == 0 && D_001D6338_sda == 0) || everyone_ready)) {
                 np = D_L39_00241640;
                 cnt = 0;
                 for (b = 0; b < 8; b++) {
@@ -348,10 +353,10 @@ void func_L39_00575CC8(void) {
                         }
                     }
                     for (i = 0; i < D_001A5CD0.fC; i++) {
-                        ev.b6 = 8;
-                        ev.i = i;
+                        message.b6 = 8;
+                        message.i = i;
                         if (D_001A5CD0.f170 == 0) {
-                            func_0014AD08(D_001A5CD0.b7D4 | 0x40, D_001A5CD0.f4, D_001A5CD0.f16C, D_001D4F30_sda, 0x20, &ev);
+                            func_0014AD08(D_001A5CD0.b7D4 | 0x40, D_001A5CD0.f4, D_001A5CD0.f16C, D_001D4F30_sda, 0x20, &message);
                         }
                     }
                 }
@@ -380,7 +385,7 @@ void func_L39_00575CC8(void) {
                     }
                 }
             }
-            old = *D_L39_00241120;
+            local_player_count = *D_L39_00241120;
             *D_L39_00241120 = 1;
             if (D_L39_0024BB44 >= 0x1A2) {
                 func_L01_00451F60(0x1DB2, 2, 0);
@@ -389,7 +394,7 @@ void func_L39_00575CC8(void) {
             func_L39_005FBE08();
             func_L39_0057B1C0();
             func_L01_00403B68();
-            *D_L39_00241120 = old;
+            *D_L39_00241120 = local_player_count;
             break;
         case 1:
             func_L39_005FB960();
@@ -454,7 +459,7 @@ void func_L39_00575CC8(void) {
         }
         func_00388138();
         func_L39_005BF490();
-        if (D_L39_00241128 != saved) {
+        if (D_L39_00241128 != previous_mode) {
             D_L39_0024BB44 = 0;
         }
         if (D_L39_0024BB50 != 0) {

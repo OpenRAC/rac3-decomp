@@ -35,24 +35,28 @@ extern void func_00384CC8(s32);
 LINKER_REMNANT("asm/remnants", func_003E58A8);
 
 /* localdecomp:start func_003E58C0 */
-void func_003E58C0(f32 *p, f32 lo, f32 hi) {
-    *p = (*p < lo) ? lo : *p;
-    *p = (hi < *p) ? hi : *p;
+/* Clamps *p to the range lo to hi. */
+void func_003E58C0(f32 *value, f32 lo, f32 hi) {
+    *value = (*value < lo) ? lo : *value;
+    *value = (hi < *value) ? hi : *value;
 }
 /* localdecomp:end func_003E58C0 */
 
 /* localdecomp:start func_003E58F8 */
 extern s32 func_003E6378();
  
-s32 func_003E58F8(void **p) {
-    return func_003E6378(p) != 0;
+/* Returns 1 when the GUI page has an element with the given id (the id is passed through to
+   func_003E6378). */
+s32 func_003E58F8(void **page) {
+    return func_003E6378(page) != 0;
 }
 /* localdecomp:end func_003E58F8 */
 
 /* localdecomp:start func_003E5918 */
-s32 *func_003E5918(s32 *p) {
-    *p = 0;
-    return p;
+/* Sets *p to 0 and returns p; probably a null-initializing constructor for a handle. */
+s32 *func_003E5918(s32 *handle) {
+    *handle = 0;
+    return handle;
 }
 /* localdecomp:end func_003E5918 */
 
@@ -61,26 +65,28 @@ typedef struct { u8 p0[0x50]; s32 *arr[35]; u8 pad[0x41DC - 0xDC]; } O_3E03D8;
 extern O_3E03D8 D_00306E00_003E5928[];
 extern O_3E03D8 D_0031B74C[];
 extern s32 func_003E7118();
+/* Exit handler for the five GUI pages: releases every element held in their 35 root slots, last
+   page and last slot first. */
 void func_003E5928(void) {
-    O_3E03D8 *s = D_00306E00_003E5928;
-    O_3E03D8 *p;
-    s32 **q;
-    if (s != 0) {
-        p = D_0031B74C;
-        if (p != s) {
+    O_3E03D8 *pages = D_00306E00_003E5928;
+    O_3E03D8 *page;
+    s32 **slot;
+    if (pages != 0) {
+        page = D_0031B74C;
+        if (page != pages) {
             do {
-                p--;
-                if (p->arr != 0) {
-                    q = p->arr + 35;
-                    if (p->arr != q) {
+                page--;
+                if (page->arr != 0) {
+                    slot = page->arr + 35;
+                    if (page->arr != slot) {
                         do {
-                            q--;
-                            if (*q) func_003E7118(*q);
-                            *q = 0;
-                        } while (p->arr != q);
+                            slot--;
+                            if (*slot) func_003E7118(*slot);
+                            *slot = 0;
+                        } while (page->arr != slot);
                     }
                 }
-            } while (p != D_00306E00_003E5928);
+            } while (page != D_00306E00_003E5928);
         }
     }
 }
@@ -92,25 +98,27 @@ extern s32 D_001DA878;
 extern void *func_003E6670();
 extern s32 func_116FD0();
 extern void func_003E5928();
-void *func_003E59C8(s32 idx) {
-    u8 *q;
-    s32 *w;
+/* Returns GUI page idx, constructing all five pages (empty root slots and element tables) and
+   registering their exit handler on first use. */
+void *func_003E59C8(s32 index) {
+    u8 *page;
+    s32 *slot;
     s32 n, j;
     if (D_001DA878 == 0) {
-        q = D_00306E00;
+        page = D_00306E00;
         n = 4;
         do {
-            w = (s32 *)(q + 0x50);
-            for (j = 0x22; j != -1; j--) *w++ = 0;
-            func_003E6670(q + 0x1C4);
-            func_003E6670(q + 0x21CC);
-            q += 0x41DC;
+            slot = (s32 *)(page + 0x50);
+            for (j = 0x22; j != -1; j--) *slot++ = 0;
+            func_003E6670(page + 0x1C4);
+            func_003E6670(page + 0x21CC);
+            page += 0x41DC;
             n--;
         } while (n != -1);
         D_001DA878 = 1;
         func_116FD0(func_003E5928);
     }
-    return D_00306E00 + idx * 0x41DC;
+    return D_00306E00 + index * 0x41DC;
 }
 /* localdecomp:end func_003E59C8 */
 
@@ -118,27 +126,29 @@ void *func_003E59C8(s32 idx) {
 typedef struct { u8 b[16]; } B16_003E0550;
 typedef struct { B16_003E0550 hdr; s32 a[16]; s32 b[16]; u8 p90[0x4C]; s32 c[16]; s32 d[16]; s32 e[16]; u8 f[16]; u8 g[16]; s32 f1BC; u32 f1C0; u8 p1C4[0x41D4 - 0x1C4]; s32 f41D4; s32 f41D8; } O_003E0550;
 extern void func_003E5E80();
-s32 func_003E5AA0(O_003E0550 **o, u32 mode) {
+/* Initializes GUI page number mode (below 5) and stores it in *o: clears its slots and screen
+   tables, records its index and resets it. Returns 1, or 0 for a bad index. */
+s32 func_003E5AA0(O_003E0550 **page, u32 index) {
     B16_003E0550 tmp;
     s32 i;
-    if (mode < 5) {
-        *o = func_003E59C8(mode);
-        (*o)->hdr = tmp;
-        for (i = 0; i < 16; i++) (*o)->a[i] = 0;
-        for (i = 0; i < 16; i++) *(s32 *)((u8 *)(*o) + i * 4 + 0x50) = 0;
+    if (index < 5) {
+        *page = func_003E59C8(index);
+        (*page)->hdr = tmp;
+        for (i = 0; i < 16; i++) (*page)->a[i] = 0;
+        for (i = 0; i < 16; i++) *(s32 *)((u8 *)(*page) + i * 4 + 0x50) = 0;
         for (i = 0; i < 16; i++) {
-            (*o)->c[i] = 0;
-            (*o)->d[i] = 0;
-            (*o)->e[i] = 0;
-            (*o)->f[i] = 0;
-            (*o)->g[i] = 0;
+            (*page)->c[i] = 0;
+            (*page)->d[i] = 0;
+            (*page)->e[i] = 0;
+            (*page)->f[i] = 0;
+            (*page)->g[i] = 0;
         }
-        (*o)->f1BC = 0;
-        (*o)->f1C0 = 0;
-        (*o)->f41D4 = 0;
-        (*o)->f1C0 = mode;
-        (*o)->f41D8 = 0;
-        func_003E5E80(o);
+        (*page)->f1BC = 0;
+        (*page)->f1C0 = 0;
+        (*page)->f41D4 = 0;
+        (*page)->f1C0 = index;
+        (*page)->f41D8 = 0;
+        func_003E5E80(page);
         return 1;
     }
     return 0;
@@ -146,8 +156,9 @@ s32 func_003E5AA0(O_003E0550 **o, u32 mode) {
 /* localdecomp:end func_003E5AA0 */
 
 /* localdecomp:start func_003E5BD0 */
-s32 func_003E5BD0(void **p) {
-    return *(s32 *)((u8 *)*p + 0x1C0);
+/* Returns the page's index (+0x1C0). */
+s32 func_003E5BD0(void **page) {
+    return *(s32 *)((u8 *)*page + 0x1C0);
 }
 /* localdecomp:end func_003E5BD0 */
 
@@ -155,49 +166,55 @@ LINKER_REMNANT("asm/remnants", func_003E5BE0);
 
 /* localdecomp:start func_003E5BF0 */
 typedef struct { u8 pad[0x10]; s32 a[16]; } S_3E06A0;
-void func_003E5BF0(S_3E06A0 **p) {
+/* Zeroes the 16 words at +0x10 of the page. */
+void func_003E5BF0(S_3E06A0 **page) {
     s32 i;
-    for (i = 0; i < 16; i++) (*p)->a[i] = 0;
+    for (i = 0; i < 16; i++) (*page)->a[i] = 0;
 }
 /* localdecomp:end func_003E5BF0 */
 
 /* localdecomp:start func_003E5C20 */
 extern void func_003E6FE0(void *);
 
-void func_003E5C20(s32 *arg0) {
-    s32 temp_s0;
-    s32 temp_v1;
-    s32 var_s2;
-    void *temp_v0;
+/* Empties all 16 screen places of the page: marks each running screen stopped, then clears the
+   current, pending and close-request entries of the place. */
+void func_003E5C20(s32 *page) {
+    s32 offset;
+    s32 screen;
+    s32 i;
+    void *base;
 
-    var_s2 = 0;
+    i = 0;
     do {
-        temp_s0 = var_s2 * 4;
-        temp_v1 = (*(s32 *)((u8 *)((*arg0 + temp_s0)) + 0xDC));
-        if (temp_v1 != 0) {
-            func_003E6FE0(temp_v1);
+        offset = i * 4;
+        screen = (*(s32 *)((u8 *)((*page + offset)) + 0xDC));
+        if (screen != 0) {
+            func_003E6FE0(screen);
         }
-        (*(s32 *)((u8 *)((*arg0 + temp_s0)) + 0xDC)) = 0;
-        (*(s32 *)((u8 *)((*arg0 + temp_s0)) + 0x11C)) = 0;
-        (*(s32 *)((u8 *)((*arg0 + temp_s0)) + 0x15C)) = 0;
-        (*(s8 *)((u8 *)((*arg0 + var_s2)) + 0x1AC)) = 0;
-        temp_v0 = *arg0 + var_s2;
-        var_s2 += 1;
-        (*(s8 *)((u8 *)(temp_v0) + 0x19C)) = 0;
-    } while (var_s2 < 0x10);
+        (*(s32 *)((u8 *)((*page + offset)) + 0xDC)) = 0;
+        (*(s32 *)((u8 *)((*page + offset)) + 0x11C)) = 0;
+        (*(s32 *)((u8 *)((*page + offset)) + 0x15C)) = 0;
+        (*(s8 *)((u8 *)((*page + i)) + 0x1AC)) = 0;
+        base = *page + i;
+        i += 1;
+        (*(s8 *)((u8 *)(base) + 0x19C)) = 0;
+    } while (i < 0x10);
 }
 /* localdecomp:end func_003E5C20 */
 
 /* localdecomp:start func_003E5CC0 */
-s32 func_003E5CC0(void **p) {
-    return *(s32 *)((u8 *)*p + 0x1BC);
+/* Returns the screen place currently being run (+0x1BC), or -1 outside the page's update and
+   draw. */
+s32 func_003E5CC0(void **page) {
+    return *(s32 *)((u8 *)*page + 0x1BC);
 }
 /* localdecomp:end func_003E5CC0 */
 
 /* localdecomp:start func_003E5CD0 */
 typedef struct { u8 pad[0xDC]; s32 arr[1]; } S_3E0780;
  
-s32 func_003E5CD0(S_3E0780 **p, s32 i) {
-    return (*p)->arr[i];
+/* Returns the screen running in place i of the page. */
+s32 func_003E5CD0(S_3E0780 **page, s32 place) {
+    return (*page)->arr[place];
 }
 /* localdecomp:end func_003E5CD0 */

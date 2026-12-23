@@ -30,37 +30,40 @@ extern s32 **func_003E7078_003EE3F0();
 extern s32 func_003E74D0();
 /* localdecomp:start func_003EE3F0 */
 extern s32 func_003F2738();
+/* Returns the GUI manager, setting it up through func_003E6FC0 first if it is not ready yet. */
 static __inline__ S_3E8AD0 *get_003EE3F0(void) {
-    S_3E8AD0 *d = D_001DA938_003EE3F0;
-    if (d->f4 != 0) return d;
-    return (S_3E8AD0 *)func_003E6FC0(d);
+    S_3E8AD0 *manager = D_001DA938_003EE3F0;
+    if (manager->f4 != 0) return manager;
+    return (S_3E8AD0 *)func_003E6FC0(manager);
 }
-void func_003EE3F0(T_3E8AD0 *p, s32 flags) {
-    O_3E8AD0 *a, *b;
-    void **t;
-    s32 **w;
-    p->f8 = D_001D9708;
-    func_003EE290((T_E8 *)p);
-    a = p->x2C;
-    if (a->x44 != 0) func_003E74D0(a->x44);
-    a->x44 = 0;
-    b = p->x2C;
-    if (b->x44 != 0) func_003E74D0(b->x44);
-    b->x44 = 0;
-    if (b != 0) {
-        w = b->arr + 16;
-        while (b->arr != w) {
-            w--;
-            if (*w) func_003E74D0(*w);
-            *w = 0;
+/* Destructor of a container: releases its layout object and children, frees the child block, and
+   frees the container itself when bit 0 of flags is set. */
+void func_003EE3F0(T_3E8AD0 *container, s32 flags) {
+    O_3E8AD0 *block, *block_again;
+    void **allocator;
+    s32 **slot;
+    container->f8 = D_001D9708;
+    func_003EE290((T_E8 *)container);
+    block = container->x2C;
+    if (block->x44 != 0) func_003E74D0(block->x44);
+    block->x44 = 0;
+    block_again = container->x2C;
+    if (block_again->x44 != 0) func_003E74D0(block_again->x44);
+    block_again->x44 = 0;
+    if (block_again != 0) {
+        slot = block_again->arr + 16;
+        while (block_again->arr != slot) {
+            slot--;
+            if (*slot) func_003E74D0(*slot);
+            *slot = 0;
         }
     }
-    t = func_003E7078((s32 *)get_003EE3F0(), 1);
-    if (t != 0) {
-        ((VT_3E8AD0 *)*t)->fC(t, p->x2C);
-        p->x2C = 0;
+    allocator = func_003E7078((s32 *)get_003EE3F0(), 1);
+    if (allocator != 0) {
+        ((VT_3E8AD0 *)*allocator)->fC(allocator, container->x2C);
+        container->x2C = 0;
     }
-    p->f8 = D_001D9670_003EE3F0;
-    if (flags & 1) func_003F2738(p);
+    container->f8 = D_001D9670_003EE3F0;
+    if (flags & 1) func_003F2738(container);
 }
 /* localdecomp:end func_003EE3F0 */

@@ -467,8 +467,8 @@ extern void func_00125F70(s32, s32);
 
 /* localdecomp:start func_00124488 */
 typedef struct {
-    s32 a;
-    s32 b;
+    s32 number;
+    s32 handler;
 } Pair_124488;
 
 extern Pair_124488 D_0013E028[8];
@@ -479,17 +479,20 @@ extern void func_00124478(s32, s32);
 extern void func_00124420(u32, void *, s32);
 extern void func_0011F0A0(s32);
 
+/* Installs the TLB system calls: registers a copy call, copies 0x330 bytes of code to 0x80075000
+   in kernel memory, flushes the caches, registers the handlers listed in D_0013E028 and keeps
+   the entry address of system call 3 in D_0013E020. */
 void func_00124488(void) {
     u32 i;
 
-    func_00124478(D_0013E028[0].a, D_0013E028[0].b);
+    func_00124478(D_0013E028[0].number, D_0013E028[0].handler);
     func_00124420(0x80075000, D_0013DCA8, 0x330);
     func_0011F0A0(0);
     func_0011F0A0(2);
-    func_00124478(D_0013E028[1].a, D_0013E028[1].b);
-    func_00124478(D_0013E028[2].a, D_0013E028[2].b);
+    func_00124478(D_0013E028[1].number, D_0013E028[1].handler);
+    func_00124478(D_0013E028[2].number, D_0013E028[2].handler);
     for (i = 3; i < 8; i++) {
-        func_00124478(D_0013E028[i].a, func_00124468(D_0013E028[i].a));
+        func_00124478(D_0013E028[i].number, func_00124468(D_0013E028[i].number));
     }
     D_0013E020 = func_00124468(3);
 }

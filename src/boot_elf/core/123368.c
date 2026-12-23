@@ -341,15 +341,17 @@ extern u8 D_156328[];
 extern u8 D_0013DBE4[];
 extern s32 D_0013DC98[];
 extern s32 func_0011A01C();
+/* Compares the file server's 4-byte version with the two expected versions (D_0013DBE4 and
+   D_0013DC98). Returns 1 only if all three differ from one another, otherwise 0. */
 s32 func_00123368(void) {
-    u8 *pb = D_0013DBE4;
-    u8 *pa = D_156328;
-    s32 r = 0;
-    if (func_0011A01C(pa, pb, 4) != 0) {
-        if (func_0011A01C(pa, D_0013DC98[0], 4) != 0) {
-            r = func_0011A01C(pb, D_0013DC98[0], 4) != 0;
+    u8 *expected_version = D_0013DBE4;
+    u8 *server_version = D_156328;
+    s32 mismatch = 0;
+    if (func_0011A01C(server_version, expected_version, 4) != 0) {
+        if (func_0011A01C(server_version, D_0013DC98[0], 4) != 0) {
+            mismatch = func_0011A01C(expected_version, D_0013DC98[0], 4) != 0;
         }
     }
-    return r;
+    return mismatch;
 }
 /* localdecomp:end func_00123368 */

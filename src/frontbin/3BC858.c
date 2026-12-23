@@ -39,6 +39,8 @@ extern void func_0038AE20(s32, s32, s32, s32);
 /* localdecomp:start func_003BC858 */
 /* func_003BC858 log: the boot_elf twin func_003BCC10's C, callees renamed through the pairs table. */
 __asm__(".extern D_001D8CF0, 4");
+/* While the game is saving, and for 25 frames after, draws a spinning save icon in the lower
+   part of the screen. Then draws the black fade rectangle with strength D_001D8CF0. */
 void func_003BC858(void) {
     f32 rotation, y, size;
     if ((D_142430_003BC858.f15C == 15 || D_142430_003BC858.f15C == 16) ||
@@ -86,16 +88,18 @@ extern s32 D_001D5B94_003BCA48;
 extern s32 D_001D9D00_003BCA48;
 extern void func_003CD058_003BCA48();
 extern void func_003CD350_003BCA48();
-s32 func_003BCA48(s32 a) {
-    s32 r;
+/* Runs one frame of a transition screen: the screen's step callback, moby and particle updates
+   if the loaded chunk asks for them, and the event callback. Returns the step callback's result. */
+s32 func_003BCA48(s32 load_ready) {
+    s32 result;
     D_001D5B94_003BCA48 = 6;
     D_16C580_003BCE00.f22++;
-    r = D_001D8CB8_003BCA48(a);
+    result = D_001D8CB8_003BCA48(load_ready);
     if (D_001D8CD4_003BCA48 & 4) { func_003CD058_003BCA48(); }
     if (D_001D8CD4_003BCA48 & 0x10) { func_003CD350_003BCA48(); }
-    if (D_001D8CBC_003BCA48 != 0) { D_001D8CBC_003BCA48(a); }
+    if (D_001D8CBC_003BCA48 != 0) { D_001D8CBC_003BCA48(load_ready); }
     D_001D9D00_003BCA48++;
-    return r;
+    return result;
 }
 /* localdecomp:end func_003BCA48 */
 
@@ -166,6 +170,8 @@ extern void func_003864C0(s32);
 extern void func_003D85C0_003BCAF8(s32);
 extern void func_003D8640();
 extern void func_003D9260_003BCAF8(s32);
+/* Default render callback of a transition screen: draws the parts of the loaded chunk selected
+   by the flags in D_001D8CD4, with the pending effects and overlays. */
 void func_003BCAF8(void) {
     D_001D9348 = 0;
     func_003873C0();
@@ -233,6 +239,8 @@ extern void func_003CE1B0(void);
 extern void func_003CE2C0(void);
 extern void func_003A9440(s32, unsigned long);
 extern s32 D_001A1ED8[];
+/* Draws the part of the loaded chunk enabled by flag bit 0 (probably the sky), then sets the GS
+   depth test and Z buffer registers. */
 void func_003BCD50(void) {
     func_003CE250();
     func_003CE1B0();
@@ -311,6 +319,9 @@ extern void func_0038A238_003BCDA8(s32);
 extern void func_0039A150_003BCDA8(void);
 extern void func_13CDF0_003BCDA8(s32);
 extern void func_003A9AD0_003BCDA8(void);
+/* Tears down the current level and loads the next one (D_001D9D04) from disc without a
+   transition screen: stops and unloads sounds, waits for card and disc work, fades to black and
+   reads the level chunk. */
 void func_003BCDA8(void) {
     s32 i;
     func_0038CB78_003BCDA8(D_00227480_003BCDA8, -1, 0x80);
@@ -365,6 +376,9 @@ extern s32 D_001D9D04_003BCF80;
 typedef struct { u8 pad0[0x7]; s8 f7; } S_001CCFD0_003B7AA0_003B7AA0_003BCF80;
 extern S_001CCFD0_003B7AA0_003B7AA0_003BCF80 D_001CCFD0_003BCF80[];
 
+/* When going to level 1 with D_001D5571 clear, calls func_003A7618 with 1 to 5 in turn until one
+   returns nonzero, and with 6 if none does (probably the intro sequences, stopping when
+   skipped). */
 void func_003BCF80(void) {
     if (D_001D9D04_003BCF80 == 1) {
         if (D_001D5571_003BCF80 == 0) {
@@ -450,11 +464,14 @@ __asm__(".extern D_001D8CBC, 4");
 __asm__(".extern D_001D8CC0, 4");
 __asm__(".extern D_001D8CC4, 4");
 __asm__(".extern D_001D9C4C, 16");
+/* Starts a level transition: stops and unloads the current level's sounds, picks the transition
+   rule for the levels left and entered, installs that rule's screen callbacks, resets the
+   display settings and runs the screen's init. Returns 1. */
 s32 func_003BD030(void) {
     Rule_003BD030 *rule;
-    Callbacks_003BD030 *cb;
-    Display_003BD030 *disp;
-    s32 i, from, to, row;
+    Callbacks_003BD030 *callbacks;
+    Display_003BD030 *display;
+    s32 i, origin, destination, screen_index;
 
     func_0038CB78(D_00227480, -1, 0x80);
     D_001D5B94 = 6;
@@ -475,62 +492,62 @@ s32 func_003BD030(void) {
             D_1A30B0.f90[i] = 0;
         }
     }
-    from = D_001D545C;
-    to = D_001D9D04;
+    origin = D_001D545C;
+    destination = D_001D9D04;
     D_16C580.mode = 2;
     D_16C580.value = -1;
     D_16C580.index = -1;
     D_16C580.zero = 0;
     D_16C580.slot = -1;
     D_001D6E90 = 0;
-    D_001D8CE8 = from;
-    D_001D8CEC = to;
+    D_001D8CE8 = origin;
+    D_001D8CEC = destination;
     rule = D_0037FCB8;
     i = 0;
     do {
-        if (rule->from == -1 && rule->to == to) break;
-        if (rule->from == from && (rule->to == -1 || rule->to == to)) break;
+        if (rule->from == -1 && rule->to == destination) break;
+        if (rule->from == origin && (rule->to == -1 || rule->to == destination)) break;
         i++;
         rule++;
     } while (i < 51);
-    row = 8;
+    screen_index = 8;
     D_001D8CCC = 0;
     D_001D8CC8 = 0;
     if (i < 51) {
         D_001D8CCC = rule->arg1;
         D_001D8CC8 = rule->arg0;
-        row = rule->row;
+        screen_index = rule->row;
     }
-    cb = &D_0037FBE0[row];
+    callbacks = &D_0037FBE0[screen_index];
     D_001D8CC0 = func_003BCAF8;
     D_001D8CB4 = 0;
     D_001D8CB8 = 0;
     D_001D8CBC = 0;
     D_001D8CC4 = 0;
-    if (cb->init) D_001D8CB4 = cb->init;
-    if (cb->step) D_001D8CB8 = cb->step;
-    if (cb->event) D_001D8CBC = cb->event;
-    if (cb->render) D_001D8CC0 = cb->render;
-    if (cb->finish) D_001D8CC4 = cb->finish;
-    disp = &D_00225900;
-    disp->f258 = 16;
-    disp->f250 = 0;
-    disp->f254 = 0;
-    disp->f228 = 0;
-    disp->f22C = 524288.0f;
-    disp->f238 = 255.0f;
-    disp->f23C = 128.0f;
+    if (callbacks->init) D_001D8CB4 = callbacks->init;
+    if (callbacks->step) D_001D8CB8 = callbacks->step;
+    if (callbacks->event) D_001D8CBC = callbacks->event;
+    if (callbacks->render) D_001D8CC0 = callbacks->render;
+    if (callbacks->finish) D_001D8CC4 = callbacks->finish;
+    display = &D_00225900;
+    display->f258 = 16;
+    display->f250 = 0;
+    display->f254 = 0;
+    display->f228 = 0;
+    display->f22C = 524288.0f;
+    display->f238 = 255.0f;
+    display->f23C = 128.0f;
     {
-        s32 value = cb->value;
+        s32 value = callbacks->value;
         D_16C580.value = value;
     }
-    D_001D9C44 = disp->f250;
-    D_001D9C45 = disp->f254;
-    D_001D9C46 = disp->f258;
-    D_001D9C48 = disp->f228;
-    D_001D9C4C = disp->f22C;
-    D_001D9C50 = disp->f238;
-    D_001D9C54 = disp->f23C;
+    D_001D9C44 = display->f250;
+    D_001D9C45 = display->f254;
+    D_001D9C46 = display->f258;
+    D_001D9C48 = display->f228;
+    D_001D9C4C = display->f22C;
+    D_001D9C50 = display->f238;
+    D_001D9C54 = display->f23C;
     func_00392260(0, 0, 0);
     D_00227640.f10 |= 0x80000000;
     qzero(&D_00222650);
@@ -566,8 +583,10 @@ __asm__(".extern D_001D8CD1, 1");
 __asm__(".extern D_001DA1F0, 4");
 __asm__(".extern D_001D8CC4, 4");
 extern s32 D_001D4B48;
+/* Ends a transition screen: waits for the level load and the save screen to finish, stops the
+   sounds, and runs the screen's finish callback. */
 void func_003BD390(void) {
-    s32 r;
+    s32 done;
     (&D_001D4B48)[1] = 0;
     if (D_001D8CD1 == 0) {
         do {
@@ -575,8 +594,8 @@ void func_003BD390(void) {
             func_12C908(0);
             func_0039C410();
             func_0039ADE0();
-            r = D_001D8CD1 = func_0039A1E0() != 0;
-        } while (r == 0);
+            done = D_001D8CD1 = func_0039A1E0() != 0;
+        } while (done == 0);
     }
     while (D_142430_003BD390.f15C != 2 || D_142430_003BD390.f164 >= 0) {
         func_11F0A0(0);
@@ -664,14 +683,17 @@ extern void func_003922B8_003BD4B8(void);
 extern void func_00392350_003BD4B8(s32);
 extern void func_0038A238_003BD4B8(s32);
 extern void func_003BD390_003BD4B8(void);
+/* Switches to level D_001D9D04: runs the transition screen frame by frame until its step
+   callback reports it is done, then finishes it. A negative level number skips the screen.
+   Returns 1. */
 s32 func_003BD4B8(void) {
-    s32 r;
+    s32 finished;
     if (D_001D5BDC_003BD4B8 == 0) func_0039EC28_003BD4B8(0, D_001D9D04_003BD4B8);
     if (D_001D9D04_003BD4B8 < 0) {
         func_003BCDA8_003BD4B8();
         return 1;
     }
-    r = 0;
+    finished = 0;
     func_003BD030_003BD4B8();
     D_001D8CD0_003BD4B8 = 0;
     D_001D8CD1_003BD4B8 = 0;
@@ -683,10 +705,10 @@ s32 func_003BD4B8(void) {
         else func_00392748_003BD4B8(1);
         func_003922B8_003BD4B8();
         func_00392350_003BD4B8(0);
-        if (r != 0) break;
+        if (finished != 0) break;
         func_00387EF0_003BD4B8();
         func_003A3B70_003BD4B8();
-        r = func_003BCA48_003BD4B8(D_001D8CD0_003BD4B8);
+        finished = func_003BCA48_003BD4B8(D_001D8CD0_003BD4B8);
         D_001D9D54_003BD4B8 = 0;
         func_00387218_003BD4B8();
         func_003BC800_003BD4B8();

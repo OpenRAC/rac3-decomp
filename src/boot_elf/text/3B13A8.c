@@ -10,7 +10,7 @@ extern void (*D_00226A00[])(s32);
 /* --- end of declarations from other files --- */
 
 /* localdecomp:start func_003B13A8 */
-typedef struct { u8 p0[8]; s32 f8; s32 fC; unsigned long f10; unsigned long f18; } O_ABA48;
+typedef struct { u8 p0[8]; s32 data; s32 length; unsigned long pts; unsigned long dts; } O_ABA48;
 extern s32 D_001DA0B4_003B13A8;
 extern u8 D_001D87C8[];
 extern s32 func_003B2958_003B13A8();
@@ -18,51 +18,55 @@ extern s32 func_003B2A00_003B13A8();
 extern s32 func_003B03F8();
 extern s32 func_003B2978_003B13A8();
 extern s32 func_003B1590();
-s32 func_003B13A8(s32 unused, O_ABA48 *obj, u8 *buf) {
-    s32 v[4];
-    s32 t, p, q, w, q2, n;
-    t = *(s32 *)(buf + 0x50008);
-    p = obj->f8;
-    q = obj->fC;
-    w = (s32)buf + t - p;
-    w = (q < w) ? q : w;
-    q2 = q - w;
-    func_003B2958_003B13A8(D_001DA0B4_003B13A8, &v[0], &v[1], &v[2], &v[3]);
-    n = func_003B1590((v[0] & 0xFFFFFFF) | 0x20000000, v[1], (v[2] & 0xFFFFFFF) | 0x20000000, v[3], p, w, buf, q2);
-    if (n > 0) {
-        if (func_003B2A00_003B13A8(D_001DA0B4_003B13A8, obj->f10, obj->f18, v[0], n) == 0) {
+/* Video stream callback: copies a demuxed packet, which may wrap round the read ring, into the
+   video input buffer and records its timestamps. Returns nonzero if anything was copied. */
+s32 func_003B13A8(s32 mpeg, O_ABA48 *packet, u8 *read_ring) {
+    s32 areas[4];
+    s32 ring_size, data, length, first_len, second_len, copied;
+    ring_size = *(s32 *)(read_ring + 0x50008);
+    data = packet->data;
+    length = packet->length;
+    first_len = (s32)read_ring + ring_size - data;
+    first_len = (length < first_len) ? length : first_len;
+    second_len = length - first_len;
+    func_003B2958_003B13A8(D_001DA0B4_003B13A8, &areas[0], &areas[1], &areas[2], &areas[3]);
+    copied = func_003B1590((areas[0] & 0xFFFFFFF) | 0x20000000, areas[1], (areas[2] & 0xFFFFFFF) | 0x20000000, areas[3], data, first_len, read_ring, second_len);
+    if (copied > 0) {
+        if (func_003B2A00_003B13A8(D_001DA0B4_003B13A8, packet->pts, packet->dts, areas[0], copied) == 0) {
             func_003B03F8(D_001D87C8);
         }
     }
-    func_003B2978_003B13A8(D_001DA0B4_003B13A8, n);
-    return n > 0;
+    func_003B2978_003B13A8(D_001DA0B4_003B13A8, copied);
+    return copied > 0;
 }
 /* localdecomp:end func_003B13A8 */
 
 /* localdecomp:start func_003B14C0 */
-typedef struct { u8 p0[8]; u32 f8; s32 fC; } O_ABB60;
+typedef struct { u8 p0[8]; u32 data; s32 length; } O_ABB60;
 extern s32 D_001DA0B8;
 extern s32 func_003B1590();
-s32 func_003B14C0(s32 unused, O_ABB60 *obj, u8 *buf) {
+/* Audio stream callback: copies a demuxed packet, less its 4-byte prefix and possibly wrapping
+   round the read ring, into the audio decoder. Returns nonzero if anything was copied. */
+s32 func_003B14C0(s32 mpeg, O_ABB60 *packet, u8 *read_ring) {
     s32 v[4];
-    s32 a0, a1, a2, a3;
-    s32 t, q, q2, w, res;
-    u32 p, end;
-    t = *(s32 *)(buf + 0x50008);
-    p = obj->f8 + 4;
-    end = (u32)buf + t;
-    p = (p >= end) ? p - t : p;
-    q = obj->fC - 4;
-    w = end - p;
-    w = (q < w) ? q : w;
-    q2 = q - w;
+    s32 dst0, dst0_len, dst1, dst1_len;
+    s32 ring_size, length, second_len, first_len, copied;
+    u32 data, ring_end;
+    ring_size = *(s32 *)(read_ring + 0x50008);
+    data = packet->data + 4;
+    ring_end = (u32)read_ring + ring_size;
+    data = (data >= ring_end) ? data - ring_size : data;
+    length = packet->length - 4;
+    first_len = ring_end - data;
+    first_len = (length < first_len) ? length : first_len;
+    second_len = length - first_len;
     func_003B05D0(D_001DA0B8, v, &v[1], &v[2], &v[3]);
-    a1 = v[1];
-    a0 = v[0];
-    a2 = v[2];
-    a3 = v[3];
-    res = func_003B1590(a0, a1, a2, a3, p, w, buf, q2);
-    func_003B06A0(D_001DA0B8, res);
-    return res > 0;
+    dst0_len = v[1];
+    dst0 = v[0];
+    dst1 = v[2];
+    dst1_len = v[3];
+    copied = func_003B1590(dst0, dst0_len, dst1, dst1_len, data, first_len, read_ring, second_len);
+    func_003B06A0(D_001DA0B8, copied);
+    return copied > 0;
 }
 /* localdecomp:end func_003B14C0 */

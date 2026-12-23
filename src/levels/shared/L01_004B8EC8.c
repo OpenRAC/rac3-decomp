@@ -54,6 +54,7 @@ typedef struct {
 } Obj_004B96E8;
 
 /* localdecomp:start func_L01_004B8EC8 */
+/* Always returns 0; the frame updates skip their work if it returns nonzero. */
 s32 func_L01_004B8EC8(void) {
     return 0;
 }
@@ -166,15 +167,18 @@ extern void func_L01_004788D0(s32);
 extern void func_L01_0041AB50(void);
 extern void func_003E55B8(void);
 
+/* The per-frame update of normal play: opens the pause menu, quick select and the other menus
+   from pad input when the hero's state allows it, then updates sound, mobys, particles, the
+   camera and the HUD. */
 void func_L01_004B8ED0(void) {
-    s32 flag;
+    s32 menus_allowed;
     s32 i;
-    s32 r;
-    s32 a;
-    s32 m;
-    P_004B8ED0 *p;
-    O_004B8ED0 *o;
-    O_004B8ED0 *o2;
+    s32 on_moby_1a17;
+    s32 on_special_moby;
+    s32 prompt_pending;
+    P_004B8ED0 *pad;
+    O_004B8ED0 *ground_moby;
+    O_004B8ED0 *ground_moby_b;
 
     if (D_L01_001D6694_004B8ED0 == 0 && D_L01_001D672D_004B8ED0 == 0 && (D_001D4CEC_sda & 1)) {
         func_003A0EC0(4, 1, 1, 0, 0);
@@ -193,26 +197,26 @@ void func_L01_004B8ED0(void) {
     if (func_L01_004B8EC8_004B8ED0() != 0) {
         return;
     }
-    flag = D_001A4BE0_004B8ED0.w25C4 != 0x31;
-    a = 0;
-    o = (O_004B8ED0 *)D_001A4BE0_004B8ED0.w19E0p;
-    if (o != 0) {
-        s32 h = o->hAA;
+    menus_allowed = D_001A4BE0_004B8ED0.w25C4 != 0x31;
+    on_special_moby = 0;
+    ground_moby = (O_004B8ED0 *)D_001A4BE0_004B8ED0.w19E0p;
+    if (ground_moby != 0) {
+        s32 h = ground_moby->hAA;
         if (h == 0x905 || h == 0x85C || h == 0xEEF || h == 0x10EE) {
-            a = 1;
+            on_special_moby = 1;
         }
     }
-    flag |= a;
-    o2 = (O_004B8ED0 *)D_001A4BE0_004B8ED0.w19E0p;
-    r = 0;
-    if (o2 != 0) {
-        r = o2->hAA == 0x1A17;
+    menus_allowed |= on_special_moby;
+    ground_moby_b = (O_004B8ED0 *)D_001A4BE0_004B8ED0.w19E0p;
+    on_moby_1a17 = 0;
+    if (ground_moby_b != 0) {
+        on_moby_1a17 = ground_moby_b->hAA == 0x1A17;
     }
-    flag |= r;
-    flag = (flag != 0) | (func_L01_00514378_004B8ED0() != 0);
-    flag |= func_L01_005143C0(3) != 0;
-    flag |= func_L01_005143C0(5) != 0;
-    flag |= func_L01_00514490() != 0;
+    menus_allowed |= on_moby_1a17;
+    menus_allowed = (menus_allowed != 0) | (func_L01_00514378_004B8ED0() != 0);
+    menus_allowed |= func_L01_005143C0(3) != 0;
+    menus_allowed |= func_L01_005143C0(5) != 0;
+    menus_allowed |= func_L01_00514490() != 0;
     func_L01_00422480();
 
     if ((D_001D52FC->w1B0 & 0x10)
@@ -224,7 +228,7 @@ void func_L01_004B8ED0(void) {
         && D_001A4BE0_004B8ED0.w25C4 != 0x39
         && D_001A4BE0_004B8ED0.b121C != 2
         && D_001A4BE0_004B8ED0.w25C4 != 0x31
-        && flag != 0
+        && menus_allowed != 0
         && D_001A4BE0_004B8ED0.w25C4 != 0x1C
         && D_L01_001D6694_004B8ED0 == 0
         && D_L01_001DF950_004B8ED0[0] < 0.2f
@@ -256,7 +260,7 @@ void func_L01_004B8ED0(void) {
             if (D_L01_001DFB48_004B8ED0 >= 8) {
                 if (D_001A4BE0_004B8ED0.w25C4 != 0x74 && D_001A4BE0_004B8ED0.w25C4 != 0x58) {
                     if (D_001A4BE0_004B8ED0.b121C != 2 || D_001A4BE0_004B8ED0.w1228 == 9) {
-                        if (flag != 0 && D_L01_001D6694_004B8ED0 == 0 && D_001A4BE0_004B8ED0.h1E0 == 0) {
+                        if (menus_allowed != 0 && D_L01_001D6694_004B8ED0 == 0 && D_001A4BE0_004B8ED0.h1E0 == 0) {
                             if (D_L01_001DAB30 != 0) {
                                 func_003A0EC0(3, 1, 8, 0, 0);
                             } else if (func_L01_0041A518(D_001D545C) != 0) {
@@ -276,41 +280,41 @@ void func_L01_004B8ED0(void) {
 
     if (D_001A4BE0_004B8ED0.h1E0 == 0 && D_L01_001DFB48_004B8ED0 >= 8) {
         if ((D_001D52FC->w1A4 & 0x500) && D_001A4BE0_004B8ED0.w25CC != 0x16) {
-            if (D_001A4BE0_004B8ED0.w25C4 != 0x74 && D_001A4BE0_004B8ED0.w25C4 != 0x58 && flag != 0 && D_001A4BE0_004B8ED0.w25C4 != 0x1C && D_001A4BE0_004B8ED0.w25C4 != 0xB0 && D_001A4BE0_004B8ED0.w25C4 != 0x16 && D_001A4BE0_004B8ED0.w25C4 != 0x39
+            if (D_001A4BE0_004B8ED0.w25C4 != 0x74 && D_001A4BE0_004B8ED0.w25C4 != 0x58 && menus_allowed != 0 && D_001A4BE0_004B8ED0.w25C4 != 0x1C && D_001A4BE0_004B8ED0.w25C4 != 0xB0 && D_001A4BE0_004B8ED0.w25C4 != 0x16 && D_001A4BE0_004B8ED0.w25C4 != 0x39
                 && D_L01_001D6694_004B8ED0 == 0 && !(func_L01_00514378_004B8ED0() != 0 && func_L01_00514380_004B8ED0() != 0)
                 && func_L01_0041A518(D_001D545C) == 0) {
                 if (D_L01_001D673C_004B8ED0 != 0 && D_L01_001D6740_004B8ED0 == 0) {
-                    R_004B8ED0 *q;
-                    s32 x;
+                    R_004B8ED0 *stats;
+                    s32 play_time;
                     if (D_001D545C == 0x1A || (D_001A4BE0_004B8ED0.w25C4 != 0x5F && D_001A4BE0_004B8ED0.w25C4 != 0x5C)) {
                         func_003A0EC0(4, 1, 6, 0, 0);
                     }
-                    q = &D_001A7C10;
-                    if (q->h1A4 <= 0xFFFE) {
-                        q->h1A4++;
+                    stats = &D_001A7C10;
+                    if (stats->h1A4 <= 0xFFFE) {
+                        stats->h1A4++;
                     }
-                    x = D_001D4C38;
-                    x = (x * 5 + 2) / 6;
-                    if (q->w1A8 < x) {
-                        q->w1A8 = x;
+                    play_time = D_001D4C38;
+                    play_time = (play_time * 5 + 2) / 6;
+                    if (stats->w1A8 < play_time) {
+                        stats->w1A8 = play_time;
                     }
-                    q->w1AC = q->w1AC | (1 << D_001D545C) | 0x80000000;
+                    stats->w1AC = stats->w1AC | (1 << D_001D545C) | 0x80000000;
                     return;
                 } else {
-                    R_004B8ED0 *q;
-                    s32 x;
+                    R_004B8ED0 *stats;
+                    s32 play_time;
                     func_003A0EC0(3, 1, 2, 0, 0);
                     func_L01_0045A570(func_L01_003F08C0_004B8ED0() != 0);
-                    q = &D_001A7C10;
-                    if (q->h6C <= 0xFFFE) {
-                        q->h6C++;
+                    stats = &D_001A7C10;
+                    if (stats->h6C <= 0xFFFE) {
+                        stats->h6C++;
                     }
-                    x = D_001D4C38;
-                    x = (x * 5 + 2) / 6;
-                    if (q->w70 < x) {
-                        q->w70 = x;
+                    play_time = D_001D4C38;
+                    play_time = (play_time * 5 + 2) / 6;
+                    if (stats->w70 < play_time) {
+                        stats->w70 = play_time;
                     }
-                    q->w74 = q->w74 | (1 << D_001D545C) | 0x80000000;
+                    stats->w74 = stats->w74 | (1 << D_001D545C) | 0x80000000;
                     return;
                 }
             }
@@ -319,14 +323,14 @@ void func_L01_004B8ED0(void) {
     if (D_001A4BE0_004B8ED0.w25C4 != 0x1C) {
         func_L01_00452508();
     }
-    p = D_001D52FC;
-    if ((p->w1A4 & 0x200) && D_001A4BE0_004B8ED0.w25C4 != 0x1C && D_001A4BE0_004B8ED0.w25C4 != 0x31
+    pad = D_001D52FC;
+    if ((pad->w1A4 & 0x200) && D_001A4BE0_004B8ED0.w25C4 != 0x1C && D_001A4BE0_004B8ED0.w25C4 != 0x31
         && D_001A4BE0_004B8ED0.b25E4 != 2 && (u32)(D_001D545C - 0x1E) >= 6) {
         func_003E4D10(300);
         func_003E54E0(150);
     }
-    m = D_L01_001DFC28;
-    if (m != 0) {
+    prompt_pending = D_L01_001DFC28;
+    if (prompt_pending != 0) {
         if (func_003A0EC0(6, 1, 0, 0, 0) == 0) {
             func_L01_0045A570(func_L01_003F08C0_004B8ED0() != 0);
             D_L01_001DFC28 = 0;
@@ -378,8 +382,10 @@ extern void func_L01_00438EA0(void);
 extern void func_003E55B8_004B96E8(void);
 extern void func_L01_0041AB50_004B96E8(void);
 
+/* The per-frame update of game mode 7: opens the pause menu on request, otherwise updates sound,
+   particles and help and calls the mode handler's callback. */
 void func_L01_004B96E8(void) {
-    Obj_004B96E8 *object;
+    Obj_004B96E8 *handler;
 
     func_00392260(0, 0, 0);
     if (D_L01_001D6694_004B96E8 == 0 && (D_001D4CEC_sda & 1)) {
@@ -393,8 +399,8 @@ void func_L01_004B96E8(void) {
     func_003A4288_004B96E8();
     func_003CD350();
     func_L01_00438EA0();
-    object = D_L01_001D9730_004B96E8;
-    object->f64(object);
+    handler = D_L01_001D9730_004B96E8;
+    handler->f64(handler);
     func_003E55B8_004B96E8();
     func_L01_0041AB50_004B96E8();
 }
@@ -413,17 +419,17 @@ typedef struct {
 extern Type1 *D_L01_001E0020;
 
 /* from rac4-decomp's func_004E55C0 */
-void func_L01_004B9798(s32 enabled)
+void func_L01_004B9798(s32 hide)
 {
-    Type1 *p = D_L01_001E0020;
-    while (p->f20 != 255) {
-        if (!(p->f20 & 128) && (p->fAA == 0x183A || p->fAA == 0x183C)) {
-            if (enabled)
-                p->f34 |= 128;
+    Type1 *moby = D_L01_001E0020;
+    while (moby->f20 != 255) {
+        if (!(moby->f20 & 128) && (moby->fAA == 0x183A || moby->fAA == 0x183C)) {
+            if (hide)
+                moby->f34 |= 128;
             else
-                p->f34 &= 0xFF7F;
+                moby->f34 &= 0xFF7F;
         }
-        p++;
+        moby++;
     }
 }
 /* localdecomp:end func_L01_004B9798 */
@@ -489,8 +495,10 @@ extern s32 func_0012C908(s32);
 extern void func_L01_00460200_004B9810(f32);
 extern void func_003A1798(void);
 
-void func_L01_004B9810(s32 a0) {
-    s32 id;
+/* Starts in-engine scene `scene_number`: marks it as seen, clears the scene buffers, saves and
+   overrides settings, loads the scene data and audio, and waits for the stream to start. */
+void func_L01_004B9810(s32 scene_number) {
+    s32 scene_index;
     s32 i;
     s32 j;
     s32 k;
@@ -498,17 +506,17 @@ void func_L01_004B9810(s32 a0) {
     s32 *pi;
     s32 v;
     s32 w;
-    s32 lo;
-    s32 hi;
+    s32 head_bytes;
+    s32 tail_bytes;
     s32 r;
 
-    if (a0 >= 0) {
-        u32 *bits = &D_00142BA0[(u32)a0 >> 2];
-        *bits |= 1 << (a0 & 0x1F);
+    if (scene_number >= 0) {
+        u32 *bits = &D_00142BA0[(u32)scene_number >> 2];
+        *bits |= 1 << (scene_number & 0x1F);
     }
     func_00392BB8(D_L01_001EA7C0);
-    id = func_003A8770(a0);
-    if (id < 0) {
+    scene_index = func_003A8770(scene_number);
+    if (scene_index < 0) {
         return;
     }
     if (D_L01_001E6D80.h5E == 0) {
@@ -527,7 +535,7 @@ void func_L01_004B9810(s32 a0) {
     }
     D_L01_001D6718 = 1.0f;
     D_L01_001D671C = 0;
-    D_L01_001E6D80.w30 = id;
+    D_L01_001E6D80.w30 = scene_index;
     D_L01_001E6D80.w34 = 0;
     D_L01_001E6D80.w3C = 0;
     D_L01_001E1070 -= 0x90000;
@@ -565,9 +573,9 @@ void func_L01_004B9810(s32 a0) {
         func_003A2750(1);
     }
     if (D_00143950[6] != 0) {
-        func_L01_0042C3C0(D_001D545C, id);
+        func_L01_0042C3C0(D_001D545C, scene_index);
     }
-    r = func_L01_0042C1F8(D_001D545C, id);
+    r = func_L01_0042C1F8(D_001D545C, scene_index);
     func_L01_0042C458(0);
     if (r != 0) {
         func_L01_0042C278();
@@ -578,15 +586,15 @@ void func_L01_004B9810(s32 a0) {
     }
     func_0039A438();
     if (D_L01_001E6D80.h7E != 0 && D_L01_001E6D80.h7C != 0) {
-        lo = D_L01_001E6D80.h7E << 11;
-        hi = D_L01_001E6D80.h7C << 11;
-        if (lo <= 0x2FFFF) {
-            if (hi <= 0x5FFFF) {
+        head_bytes = D_L01_001E6D80.h7E << 11;
+        tail_bytes = D_L01_001E6D80.h7C << 11;
+        if (head_bytes <= 0x2FFFF) {
+            if (tail_bytes <= 0x5FFFF) {
                 v = D_L01_001EA940.wC + D_L01_001E1070 + 0x90000;
-                v -= lo;
-                func_L01_0040E2B0(v, D_L01_001E6D80.w6C, lo);
+                v -= head_bytes;
+                func_L01_0040E2B0(v, D_L01_001E6D80.w6C, head_bytes);
                 D_L01_001E6D80.w6C = v;
-                D_L01_001E6D80.w68 = v - hi;
+                D_L01_001E6D80.w68 = v - tail_bytes;
                 func_0039A438();
                 D_L01_001E1070 = D_L01_001E6D80.w68 - D_L01_001EA940.wC;
                 w = D_L01_001E6D80.w58 - D_L01_001EA940.w10;
@@ -712,6 +720,8 @@ extern void func_L01_004602C0(void *, void *, s32);
 extern void func_L01_0045F380(s32);
 extern void func_L01_004AC8A8(void);
 
+/* Ends the in-engine scene: fades, restores the saved settings and camera, removes the scene's
+   objects, puts the hero back on the ground and runs any pending completion callback. */
 void func_L01_004B9D20(void) {
     s32 i;
 
@@ -747,12 +757,12 @@ void func_L01_004B9D20(void) {
     D_L01_001E7630[0] = 0.62f;
     func_003873C0();
     for (i = 0; i < D_L01_001E6D80_004B9D20.h44; i++) {
-        Ent_004B9D20 *e = D_L01_001E6D80_004B9D20.p1A0[i];
-        if (e != 0) {
-            e->p24->b0C--;
-            e->p24->w48[e->p24->b0C] = 0;
-            e->w68 = 0;
-            func_003C2880(e);
+        Ent_004B9D20 *object = D_L01_001E6D80_004B9D20.p1A0[i];
+        if (object != 0) {
+            object->p24->b0C--;
+            object->p24->w48[object->p24->b0C] = 0;
+            object->w68 = 0;
+            func_003C2880(object);
             D_L01_001E6D80_004B9D20.p1A0[i] = 0;
         }
     }
@@ -760,17 +770,17 @@ void func_L01_004B9D20(void) {
     if (D_001A4BE0_004B9D20.w25C0 != 0) {
         func_L01_00504E38(1);
         {
-            f32 f = func_003C3D30(D_001A4BE0_004B9D20.v80, 0, 0, 0.5f);
-            if (f > 2.0f && fabsf(D_001A4BE0_004B9D20.f88 - f) < 4.5f) {
-                D_001A4BE0_004B9D20.f88 = f;
+            f32 ground_z = func_003C3D30(D_001A4BE0_004B9D20.v80, 0, 0, 0.5f);
+            if (ground_z > 2.0f && fabsf(D_001A4BE0_004B9D20.f88 - ground_z) < 4.5f) {
+                D_001A4BE0_004B9D20.f88 = ground_z;
             }
         }
         D_001A4BE0_004B9D20.b25E5 = 0;
         func_L01_00510AD0();
         if (D_L01_001E6D80_004B9D20.h46 != 0) {
-            f32 g = func_003C3D30(D_L01_001E6D80_004B9D20.v10, 0, 0, 0.5f);
-            if (g > 2.0f && fabsf(D_L01_001E6D80_004B9D20.f18 - g) < 2.0f) {
-                D_L01_001E6D80_004B9D20.f18 = g;
+            f32 spot_ground_z = func_003C3D30(D_L01_001E6D80_004B9D20.v10, 0, 0, 0.5f);
+            if (spot_ground_z > 2.0f && fabsf(D_L01_001E6D80_004B9D20.f18 - spot_ground_z) < 2.0f) {
+                D_L01_001E6D80_004B9D20.f18 = spot_ground_z;
             }
             func_L01_004F50C8(D_L01_001E6D80_004B9D20.v10, D_L01_001E6D80_004B9D20.v20, 0, 1);
         }
@@ -778,11 +788,11 @@ void func_L01_004B9D20(void) {
     if (D_L01_001DFC14[1] != 0) {
         *(u16 *)(D_L01_001DFC14[1] + 0x34) &= 0xFFFE;
         if (D_L01_001DFC14[1] != 0) {
-            u8 *p = D_L01_001DFC14[1];
-            void *q = D_L01_001DFC14[2];
+            u8 *first_arg = D_L01_001DFC14[1];
+            void *second_arg = D_L01_001DFC14[2];
             D_L01_001DFC14[1] = 0;
             D_L01_001DFC14[2] = 0;
-            func_L01_004602C0(p, q, 1);
+            func_L01_004602C0(first_arg, second_arg, 1);
         }
     }
     func_L01_0045F380(0x19);

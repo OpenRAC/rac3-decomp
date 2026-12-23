@@ -18,8 +18,8 @@ typedef struct {
 
 typedef struct Vt_00685D48 {
     u8 pad_00[0x30];
-    s32 (*f30)(void *, void *, void *);
-    s32 (*f34)(void *, void *, void *);
+    s32 (*get_position)(void *, void *, void *);
+    s32 (*get_size)(void *, void *, void *);
 } Vt_00685D48;
 
 typedef void (*Fn_00686768)(void *);
@@ -45,9 +45,9 @@ extern s32 func_L01_00516470(s32, f32, f32);
 extern s32 func_L01_00517538(s32, f32, f32);
 extern f32 func_003C4088(f32, f32, f32);
 
-void func_L39_00683268(void *arg0) {
-    u8 *self = arg0;
-    f32 x, y, w, h;
+void func_L39_00683268(void *self_ptr) {
+    u8 *self = self_ptr;
+    f32 x, y, width, height;
     f32 thumb_x;
 
     if (*(s32 *)(self + 0x70) == -1) {
@@ -62,11 +62,11 @@ void func_L39_00683268(void *arg0) {
     func_L01_00516AA0(*(s32 *)(self + 0x74), 1, *(s32 *)(self + 0x4) != 0);
     func_L01_00516AA0(*(s32 *)(self + 0x6C), 1, *(s32 *)(self + 0x4) != 0);
     if (*(s32 *)(self + 0x4) != 0) {
-        (*(Vt_00685D48 **)(self + 0x60))->f30(self, &x, &y);
-        (*(Vt_00685D48 **)(self + 0x60))->f34(self, &w, &h);
+        (*(Vt_00685D48 **)(self + 0x60))->get_position(self, &x, &y);
+        (*(Vt_00685D48 **)(self + 0x60))->get_size(self, &width, &height);
         func_L01_00516470(*(s32 *)(self + 0x6C), x, y);
         func_L01_00517538(*(s32 *)(self + 0x6C), *(f32 *)(self + 0x58), *(f32 *)(self + 0x5C) * 0.4f);
-        thumb_x = func_003C4088(x - w * 0.5f + h * 0.25f, x + w * 0.5f - h * 0.25f,
+        thumb_x = func_003C4088(x - width * 0.5f + height * 0.25f, x + width * 0.5f - height * 0.25f,
                             (f32)(*(s32 *)(self + 0x80) - *(s32 *)(self + 0x78)) /
                             (f32)(*(s32 *)(self + 0x7C) - *(s32 *)(self + 0x78)));
         func_L01_00516470(*(s32 *)(self + 0x70), thumb_x, y);

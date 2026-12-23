@@ -29,7 +29,7 @@ typedef struct {
 
 s32 func_L39_00519C48(A_00519C48 *ctx, B_00519C48 *sock) {
     s32 rpc_result;
-    s32 buf_ptr;
+    s32 reply_buf;
 
     if (sock->fC != 0) {
         return 0;
@@ -46,9 +46,9 @@ s32 func_L39_00519C48(A_00519C48 *ctx, B_00519C48 *sock) {
     if (rpc_result <= 0) {
         return func_L39_00519468(rpc_result);
     }
-    buf_ptr = ctx->f54;
+    reply_buf = ctx->f54;
     sock->fC = rpc_result;
-    rpc_result = func_00148860(ctx->f14, buf_ptr, rpc_result, -1);
+    rpc_result = func_00148860(ctx->f14, reply_buf, rpc_result, -1);
     if (rpc_result < 0) {
         return func_L39_00519468(rpc_result);
     }

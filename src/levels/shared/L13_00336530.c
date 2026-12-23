@@ -4,12 +4,12 @@
 #include "vu0.h"
 
 typedef struct {
-    vu0_v4 v0;      /* 0x00 */
-    vu0_v4 v10;     /* 0x10 */
-    vu0_v4 v20;     /* 0x20 */
-    s32 timer;      /* 0x30 */
-    s32 flags;      /* 0x34 */
-    f32 f38;        /* 0x38 */
+    vu0_v4 velocity;      /* 0x00 */
+    vu0_v4 spin;          /* 0x10 */
+    vu0_v4 center_offset; /* 0x20 */
+    s32 timer;            /* 0x30 */
+    s32 flags;            /* 0x34 */
+    f32 gravity;          /* 0x38 */
 } V_00336530;
 
 typedef struct {
@@ -45,76 +45,78 @@ extern void func_003C2880(void *);
 extern void func_L13_0042C630(void *, void *, f32, f32, s32);
 extern void func_L01_0044AF78(void *, void *, void *, f32, f32, s32, s32, s32, s32, f32, f32, f32, f32, f32, s32, s32, s32, s32, s32);
 
-void func_L13_00336530(M_00336530 *m) {
-    V_00336530 *v = m->vars;
-    vu0_v4 p;
-    vu0_v4 rot[3];
-    vu0_v4 q;
-    vu0_v4 d;
-    vu0_v4 t;
-    vu0_v4 mtx[4];
-    vu0_v4 s;
-    vu0_v4 axis;
-    f32 r;
-    f32 len;
-    f32 dot;
+/* Update of a tumbling debris piece: it falls and spins about its center, bouncing off the
+   world, until it blows up (state 2) or times out and fades (states 1 and 3). */
+void func_L13_00336530(M_00336530 *moby) {
+    V_00336530 *pvars = moby->vars;
+    vu0_v4 center;
+    vu0_v4 spin_matrix[3];
+    vu0_v4 new_center;
+    vu0_v4 shift;
+    vu0_v4 next_center;
+    vu0_v4 axis_matrix[4];
+    vu0_v4 push;
+    vu0_v4 spin_axis;
+    f32 radius;
+    f32 speed;
+    f32 normal_speed;
 
-    switch (m->state) {
+    switch (moby->state) {
     case 0:
-        func_003C2880(m);
+        func_003C2880(moby);
         return;
     case 1:
-        if (func_0038CAD0(&v->timer)) {
-            m->state = 3;
-            v->timer = 8;
-            m->flags |= 0x2000;
+        if (func_0038CAD0(&pvars->timer)) {
+            moby->state = 3;
+            pvars->timer = 8;
+            moby->flags |= 0x2000;
             return;
         }
         break;
     case 2:
-        func_0038D000(&p, &v->v20, &m->mtx);
-        vec_add_ab(&p, &p, &m->pos);
-        if (v->flags & 2) {
-            func_L13_0042C630(m, &p, 0.3f, 10.0f, -1);
+        func_0038D000(&center, &pvars->center_offset, &moby->mtx);
+        vec_add_ab(&center, &center, &moby->pos);
+        if (pvars->flags & 2) {
+            func_L13_0042C630(moby, &center, 0.3f, 10.0f, -1);
         } else {
-            func_L01_0044AF78(m, D_L13_001D66B0, &p, 0.0f, 0.0f, 5, 3, 5, -1, 1.0f, 0.5f, 9.0f, 0.333f, 0.0f, 0, 0, -1, 0, 0x1010001);
+            func_L01_0044AF78(moby, D_L13_001D66B0, &center, 0.0f, 0.0f, 5, 3, 5, -1, 1.0f, 0.5f, 9.0f, 0.333f, 0.0f, 0, 0, -1, 0, 0x1010001);
         }
-        func_003C2880(m);
+        func_003C2880(moby);
         return;
     case 3:
-        if (func_0038CAD0(&v->timer)) {
-            func_003C2880(m);
+        if (func_0038CAD0(&pvars->timer)) {
+            func_003C2880(moby);
             return;
         }
-        m->alpha = (s32)(((f32)v->timer / 8.666667f) * 128.0f);
+        moby->alpha = (s32)(((f32)pvars->timer / 8.666667f) * 128.0f);
         break;
     }
 
-    func_0038D308(rot, &v->v10);
-    func_0038D000(&p, &v->v20, &m->mtx);
-    func_0038D5F0(&m->mtx, rot, &m->mtx);
-    func_0038D000(&q, &v->v20, &m->mtx);
-    vec_sub_ba(&d, &q, &p);
-    vec_sub_ab(&m->pos, &m->pos, &d);
-    vec_add_ba(&m->pos, &m->pos, &v->v0);
-    r = v->v20.w;
-    v->v0.z = v->v0.z - v->f38;
-    func_0038D000(&t, &v->v20, &m->mtx);
-    vec_add_ab(&t, &t, &m->pos);
-    if (func_L01_003FB640(&t, r, 0, m)) {
+    func_0038D308(spin_matrix, &pvars->spin);
+    func_0038D000(&center, &pvars->center_offset, &moby->mtx);
+    func_0038D5F0(&moby->mtx, spin_matrix, &moby->mtx);
+    func_0038D000(&new_center, &pvars->center_offset, &moby->mtx);
+    vec_sub_ba(&shift, &new_center, &center);
+    vec_sub_ab(&moby->pos, &moby->pos, &shift);
+    vec_add_ba(&moby->pos, &moby->pos, &pvars->velocity);
+    radius = pvars->center_offset.w;
+    pvars->velocity.z = pvars->velocity.z - pvars->gravity;
+    func_0038D000(&next_center, &pvars->center_offset, &moby->mtx);
+    vec_add_ab(&next_center, &next_center, &moby->pos);
+    if (func_L01_003FB640(&next_center, radius, 0, moby)) {
         func_0038CF68(&D_L13_001E8EC0, &D_L13_001E8EC0, 1.0f);
-        len = func_0038CEA8(v);
-        dot = func_0038CE68(v, &D_L13_001E8EC0);
-        if (dot < 0.0f) {
-            func_L01_0040E790(v, v, &D_L13_001E8EC0);
-            func_0038CF68(&s, &D_L13_001E8EC0, dot * 0.5f);
-            vec_add_ba(v, v, &s);
-            func_0038CF68(v, v, len);
-            func_0038CE90(&axis, &D_L13_001E8EC0, v);
-            func_0038CF68(&axis, &axis, 1.0f);
-            func_003C4840(&axis, &axis, func_0038CEA8(&v->v10));
-            func_0038D830(&axis, mtx);
-            func_003C48A8(mtx, &v->v10);
+        speed = func_0038CEA8(pvars);
+        normal_speed = func_0038CE68(pvars, &D_L13_001E8EC0);
+        if (normal_speed < 0.0f) {
+            func_L01_0040E790(pvars, pvars, &D_L13_001E8EC0);
+            func_0038CF68(&push, &D_L13_001E8EC0, normal_speed * 0.5f);
+            vec_add_ba(pvars, pvars, &push);
+            func_0038CF68(pvars, pvars, speed);
+            func_0038CE90(&spin_axis, &D_L13_001E8EC0, pvars);
+            func_0038CF68(&spin_axis, &spin_axis, 1.0f);
+            func_003C4840(&spin_axis, &spin_axis, func_0038CEA8(&pvars->spin));
+            func_0038D830(&spin_axis, axis_matrix);
+            func_003C48A8(axis_matrix, &pvars->spin);
         }
     }
 }

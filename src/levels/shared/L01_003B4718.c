@@ -59,16 +59,20 @@ extern s32 D_L01_001DFB40[];
 extern s32 D_L01_001DFB40_003B4718;
 extern void func_L01_003B42E8(s32, s32, s32, s32);
 
+/* Returns the current frame number. */
 static __inline__ s32 Frame_003B4718(void) {
     return D_L01_001DFB40[0];
 }
 
-s32 func_L01_003B4718(s32 a0) {
-    u8 *p;
-    s32 dt;
-    s32 x; /* p->0x10, set once: its load keeps sched1's birthing boost */
-    s32 r;
-    s32 a; /* the call argument: p->0x10, the period at 0x1C, then p->0x14 */
+/* Shows the challenge text for this frame: the round's intro message for its first 250 frames,
+   then an optional reminder that repeats on a period, otherwise any freshly queued message.
+   Always returns 1. */
+s32 func_L01_003B4718(s32 unused) {
+    u8 *vars;
+    s32 elapsed;
+    s32 intro_text; /* p->0x10, set once: its load keeps sched1's birthing boost */
+    s32 reminder_text;
+    s32 text_or_period; /* the call argument: p->0x10, the period at 0x1C, then p->0x14 */
 
     if (D_L01_001DE630 == 0) {
         if (D_L01_001DE648 != 0) {
@@ -84,23 +88,23 @@ s32 func_L01_003B4718(s32 a0) {
         }
         return 1;
     }
-    p = *(u8 **)(D_L01_001DE630 + 0x68);
-    dt = Frame_003B4718() - *(s32 *)(p + 4);
-    x = *(s32 *)(p + 0x10);
-    if (x != 0) {
-        a = x;
-        if (dt < 0xFA) {
+    vars = *(u8 **)(D_L01_001DE630 + 0x68);
+    elapsed = Frame_003B4718() - *(s32 *)(vars + 4);
+    intro_text = *(s32 *)(vars + 0x10);
+    if (intro_text != 0) {
+        text_or_period = intro_text;
+        if (elapsed < 0xFA) {
             goto show;
         }
     }
-    r = *(s32 *)(p + 0x14);
-    if (r != 0 && *(s32 *)(p + 0x18) < dt) {
-        dt -= *(s32 *)(p + 0x18);
-        a = *(s32 *)(p + 0x1C);
-        if (dt % a < 0xFA) {
-            a = r;
+    reminder_text = *(s32 *)(vars + 0x14);
+    if (reminder_text != 0 && *(s32 *)(vars + 0x18) < elapsed) {
+        elapsed -= *(s32 *)(vars + 0x18);
+        text_or_period = *(s32 *)(vars + 0x1C);
+        if (elapsed % text_or_period < 0xFA) {
+            text_or_period = reminder_text;
 show:
-            func_L01_003B42E8(a, 0, 0, 0);
+            func_L01_003B42E8(text_or_period, 0, 0, 0);
             return 1;
         }
     }
@@ -122,10 +126,11 @@ show:
 /* localdecomp:start func_L01_003B4818 */
 extern s32 D_001D545C[];
 
-s32 func_L01_003B4818(void *a, u8 *b) {
+/* Returns 1 on level 26 when the round's pvars set a time limit, else 0. */
+s32 func_L01_003B4818(void *moby, u8 *vars) {
     if (D_001D545C[0] != 26) {
         return 0;
     }
-    return *(s32 *)(b + 36) != 0;
+    return *(s32 *)(vars + 36) != 0;
 }
 /* localdecomp:end func_L01_003B4818 */

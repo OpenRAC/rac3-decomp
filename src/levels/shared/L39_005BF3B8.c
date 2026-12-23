@@ -54,12 +54,15 @@ extern void func_L39_0067C408(void);
 extern void func_003B3218();
 extern void func_L01_0047E548_005BF490(void);
 
+/* Applies the pending game mode: runs the leaving mode's teardown, then the new mode's setup,
+   stores it as current and sets the caller's done flag. Waits while nothing is pending or the
+   delay counter is running. */
 void func_L39_005BF490(void) {
-    s32 state = D_L39_00241128;
-    s32 next;
-    u8 *p;
+    s32 current_mode = D_L39_00241128;
+    s32 new_mode;
+    u8 *done_flag;
 
-    D_L39_0024290C = state;
+    D_L39_0024290C = current_mode;
     if (D_L39_00242910 == -2) {
         return;
     }
@@ -67,7 +70,7 @@ void func_L39_005BF490(void) {
         D_L39_0024341C--;
         return;
     }
-    switch (state) {
+    switch (current_mode) {
     case 0:
         break;
     case 4:
@@ -143,13 +146,13 @@ void func_L39_005BF490(void) {
         func_L01_0047E548_005BF490();
         break;
     }
-    p = D_L39_0024342C;
-    if (p != 0) {
-        *p = 1;
+    done_flag = D_L39_0024342C;
+    if (done_flag != 0) {
+        *done_flag = 1;
     }
-    next = D_L39_00242910;
+    new_mode = D_L39_00242910;
     D_L39_00242910 = -2;
-    D_L39_00241128 = next;
+    D_L39_00241128 = new_mode;
     D_L39_0024342C = 0;
 }
 /* localdecomp:end func_L39_005BF490 */

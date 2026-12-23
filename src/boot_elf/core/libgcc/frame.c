@@ -257,29 +257,34 @@ union unaligned {
   unsigned b4 __attribute__ ((mode (SI)));
   unsigned b8 __attribute__ ((mode (DI)));
 } __attribute__ ((packed));
+/* Returns the pointer stored at a possibly unaligned address. */
 static inline void *
-read_pointer (void *p)
-{ union unaligned *up = p; return up->p; }
+read_pointer (void *address)
+{ union unaligned *view = address; return view->p; }
+/* Returns the unsigned byte at the given address. */
 static inline unsigned
-read_1byte (void *p)
-{ return *(unsigned char *)p; }
+read_1byte (void *address)
+{ return *(unsigned char *)address; }
+/* Returns the unsigned 16-bit value at a possibly unaligned address. */
 static inline unsigned
-read_2byte (void *p)
-{ union unaligned *up = p; return up->b2; }
+read_2byte (void *address)
+{ union unaligned *view = address; return view->b2; }
+/* Returns the unsigned 32-bit value at a possibly unaligned address. */
 static inline unsigned
-read_4byte (void *p)
-{ union unaligned *up = p; return up->b4; }
+read_4byte (void *address)
+{ union unaligned *view = address; return view->b4; }
+/* Returns the unsigned 64-bit value at a possibly unaligned address. */
 static inline unsigned long
-read_8byte (void *p)
-{ union unaligned *up = p; return up->b8; }
+read_8byte (void *address)
+{ union unaligned *view = address; return view->b8; }
 
 /* Ordering function for FDEs.  Functions can't overlap, so we just compare
    their starting addresses.  */
 
 static inline saddr
-fde_compare (fde *x, fde *y)
+fde_compare (fde *lhs_fde, fde *rhs_fde)
 {
-  return (saddr)x->pc_begin - (saddr)y->pc_begin;
+  return (saddr)lhs_fde->pc_begin - (saddr)rhs_fde->pc_begin;
 }
 
 /* Return the address of the FDE after P.  */
@@ -317,6 +322,8 @@ typedef struct fde_accumulator
   fde_vector erratic;
 } fde_accumulator;
 
+/* Allocates the linear and erratic pointer arrays, each with room for count FDEs, and empties
+   both. */
 static inline void
 start_fde_sort (fde_accumulator *accu, size_t count)
 {
@@ -326,6 +333,7 @@ start_fde_sort (fde_accumulator *accu, size_t count)
   accu->erratic.count = 0;
 }
 
+/* Appends an FDE to the accumulator's linear array; the arrays are only split and sorted later. */
 static inline void
 fde_insert (fde_accumulator *accu, fde *this_fde)
 {
@@ -404,28 +412,28 @@ frame_heapsort (fde_vector *erratic)
 #undef SWAP
 }
 
-/* Merge V1 and V2, both sorted, and put the result into V1. */
-/* fde_merge */
-static void func_00129AF0 (fde_vector *v1, const fde_vector *v2)
+/* Merges the sorted FDE vector source into the sorted vector dest, working from the end so that
+   it can be done in place. dest's array must have room for both. */
+static void func_00129AF0 (fde_vector *dest, const fde_vector *source)
 {
-  size_t i1, i2;
-  fde * fde2;
+  size_t dest_left, source_left;
+  fde * source_fde;
 
-  i2 = v2->count;
-  if (i2 > 0)
+  source_left = source->count;
+  if (source_left > 0)
     {
-      i1 = v1->count;
+      dest_left = dest->count;
       do {
-        i2--;
-        fde2 = v2->array[i2];
-        while (i1 > 0 && fde_compare (v1->array[i1-1], fde2) > 0)
+        source_left--;
+        source_fde = source->array[source_left];
+        while (dest_left > 0 && fde_compare (dest->array[dest_left-1], source_fde) > 0)
           {
-            v1->array[i1+i2] = v1->array[i1-1];
-            i1--;
+            dest->array[dest_left+source_left] = dest->array[dest_left-1];
+            dest_left--;
           }
-        v1->array[i1+i2] = fde2;
-      } while (i2 > 0);
-      v1->count += v2->count;
+        dest->array[dest_left+source_left] = source_fde;
+      } while (source_left > 0);
+      dest->count += source->count;
     }
 }
 /* localdecomp:end func_00129AF0 */
@@ -582,51 +590,55 @@ static fde * func_0012A068 (void *pc)
 extern char D_001511F0[];
 extern char D_001511F8[];
 
+/* Returns the CIE an FDE belongs to, found by stepping back from the FDE's CIE_delta field by
+   that many bytes. */
 static inline struct dwarf_cie *
-get_cie (fde *f)
+get_cie (fde *this_fde)
 {
-  return ((void *)&f->CIE_delta) - f->CIE_delta;
+  return ((void *)&this_fde->CIE_delta) - this_fde->CIE_delta;
 }
 
 /* Extract any interesting information from the CIE for the translation
    unit F belongs to.  */
 
-/* extract_cie_info */
-static void * func_0012A150 (fde *f, struct cie_info *c)
+/* Reads the CIE of an FDE into info: augmentation string, exception table pointer, code and data
+   alignment factors and return address register. Returns the address of the CIE's first
+   instruction, or 0 if the augmentation is not empty, "eh" or one starting with 'z'. */
+static void * func_0012A150 (fde *f, struct cie_info *info)
 {
-  void *p;
-  int i;
+  void *cursor;
+  int augmentation_length;
 
-  c->augmentation = get_cie (f)->augmentation;
+  info->augmentation = get_cie (f)->augmentation;
 
-  if (strcmp (c->augmentation, D_001511F0) != 0
-      && strcmp (c->augmentation, D_001511F8) != 0
-      && c->augmentation[0] != 'z')
+  if (strcmp (info->augmentation, D_001511F0) != 0
+      && strcmp (info->augmentation, D_001511F8) != 0
+      && info->augmentation[0] != 'z')
     return 0;
 
-  p = c->augmentation + strlen (c->augmentation) + 1;
+  cursor = info->augmentation + strlen (info->augmentation) + 1;
 
-  if (strcmp (c->augmentation, D_001511F8) == 0)
+  if (strcmp (info->augmentation, D_001511F8) == 0)
     {
-      c->eh_ptr = read_pointer (p);
-      p += sizeof (void *);
+      info->eh_ptr = read_pointer (cursor);
+      cursor += sizeof (void *);
     }
   else
-    c->eh_ptr = 0;
+    info->eh_ptr = 0;
 
-  p = decode_uleb128 (p, &c->code_align);
-  p = decode_sleb128 (p, &c->data_align);
-  c->ra_regno = *(unsigned char *)p++;
+  cursor = decode_uleb128 (cursor, &info->code_align);
+  cursor = decode_sleb128 (cursor, &info->data_align);
+  info->ra_regno = *(unsigned char *)cursor++;
 
   /* If the augmentation starts with 'z', we now see the length of the
      augmentation fields.  */
-  if (c->augmentation[0] == 'z')
+  if (info->augmentation[0] == 'z')
     {
-      p = decode_uleb128 (p, &i);
-      p += i;
+      cursor = decode_uleb128 (cursor, &augmentation_length);
+      cursor += augmentation_length;
     }
 
-  return p;
+  return cursor;
 }
 /* localdecomp:end func_0012A150 */
 

@@ -23,37 +23,39 @@ extern u8 *func_L01_00439CB8(void *, s32, s32, s32);
 extern void func_L01_0043A1E8(void *, u8 *, s32, s32, s32, s32);
 extern void func_L01_00439E10(u8 *, u8 *);
 
-void func_L30_004B7BC8(s32 i, s32 seq, s32 a2, s32 owner) {
-    G_004B7BC8 *g = &D_001A4BE0;
-    u8 *p = g->slots[i].anim;
+/* Plays a sequence on one of the hero's two animation layers, making the layer first if the slot
+   has none; an existing layer is blended over 3 ticks, a new one starts at the given keyframe. */
+void func_L30_004B7BC8(s32 slot, s32 sequence, s32 keyframe, s32 owner) {
+    G_004B7BC8 *hero_data = &D_001A4BE0;
+    u8 *layer = hero_data->slots[slot].anim;
     s32 reused = 0;
 
-    if (p == 0) {
-        p = func_L01_00439CB8(g->x25C0, D_001DBED8_sda[i], D_001DBC40_sda[i], D_001DBEE8_sda[i]);
-        g->slots[i].anim = p;
+    if (layer == 0) {
+        layer = func_L01_00439CB8(hero_data->x25C0, D_001DBED8_sda[slot], D_001DBC40_sda[slot], D_001DBEE8_sda[slot]);
+        hero_data->slots[slot].anim = layer;
     } else {
         reused = 1;
     }
-    if (p != 0) {
-        D_001A4BE0.slots[i].anim = p;
-        D_001A4BE0.slots[i].scale = 1.0f;
-        D_001A4BE0.slots[i].owner = owner;
+    if (layer != 0) {
+        D_001A4BE0.slots[slot].anim = layer;
+        D_001A4BE0.slots[slot].scale = 1.0f;
+        D_001A4BE0.slots[slot].owner = owner;
         if (!reused) {
-            *(s32 *)(p + 0x8) = 0;
+            *(s32 *)(layer + 0x8) = 0;
         }
-        *(s32 *)(p + 0x34) = 0;
+        *(s32 *)(layer + 0x34) = 0;
         if (reused) {
-            func_L01_0043A1E8(D_001A4BE0.x25C0, p, seq, 0, 3, 1);
+            func_L01_0043A1E8(D_001A4BE0.x25C0, layer, sequence, 0, 3, 1);
             return;
         }
-        p[0x22] = seq;
-        p[0x23] = seq;
-        p[0x20] = a2;
-        p[0x21] = a2 + 1;
-        *(f32 *)(p + 0x28) = 1.0f;
-        *(f32 *)(p + 0x2C) = 0.5f;
-        *(s32 *)(p + 0x24) = 0;
-        func_L01_00439E10(D_001A4BE0.x25C0, p);
+        layer[0x22] = sequence;
+        layer[0x23] = sequence;
+        layer[0x20] = keyframe;
+        layer[0x21] = keyframe + 1;
+        *(f32 *)(layer + 0x28) = 1.0f;
+        *(f32 *)(layer + 0x2C) = 0.5f;
+        *(s32 *)(layer + 0x24) = 0;
+        func_L01_00439E10(D_001A4BE0.x25C0, layer);
     }
 }
 /* localdecomp:end func_L30_004B7BC8 */

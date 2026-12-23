@@ -34,59 +34,61 @@ extern f32 D_L39_0024B56C[] __attribute__((section(".sdata")));
 extern s32 D_L39_0024B558;
 __asm__(".extern D_L39_0024B558, 4");
 
-void func_L39_00565860(u8 *self, vu0_v4 unused)
+/* Draws the bolt between its two points as two camera-facing quads, a wide colored one and a
+   thinner pale one, with random width flicker that fades late in its life. */
+void func_L39_00565860(u8 *moby, vu0_v4 unused)
 {
-    u8 *obj = *(u8 **)(self + 0x68);
+    u8 *pvars = *(u8 **)(moby + 0x68);
     S_00565860 s;
     vu0_v4 a, b, c, t, r;
-    f32 k = 0.65f;
-    f32 x;
-    s32 i, col;
+    f32 fade = 0.65f;
+    f32 age;
+    s32 i, color;
 
-    x = *(f32 *)(obj + 0x38);
-    if (x > 32.0f) {
-        k = (1.0f - (x - 32.0f) / 6.0f) * k;
-        if (k < 0.001f)
-            k = 0.001f;
+    age = *(f32 *)(pvars + 0x38);
+    if (age > 32.0f) {
+        fade = (1.0f - (age - 32.0f) / 6.0f) * fade;
+        if (fade < 0.001f)
+            fade = 0.001f;
     }
 
-    vec_sub_ba(&c, obj, obj + 0x10);
-    vec_sub_ba(&a, obj, &D_L39_0024DE00);
-    vec_sub_ba(&b, obj + 0x10, &D_L39_0024DE00);
+    vec_sub_ba(&c, pvars, pvars + 0x10);
+    vec_sub_ba(&a, pvars, &D_L39_0024DE00);
+    vec_sub_ba(&b, pvars + 0x10, &D_L39_0024DE00);
     func_0038CE90(&a, &a, &c);
-    func_0038CF68(&a, &a, *(f32 *)(self + 0x2C) * (func_L39_005B4468(0.1f, 0.3f) + 0.65f) * k);
+    func_0038CF68(&a, &a, *(f32 *)(moby + 0x2C) * (func_L39_005B4468(0.1f, 0.3f) + 0.65f) * fade);
     func_0038CE90(&b, &b, &c);
-    func_0038CF68(&b, &b, *(f32 *)(self + 0x2C) * (func_L39_005B4468(0.1f, 0.3f) + 0.65f) * k);
+    func_0038CF68(&b, &b, *(f32 *)(moby + 0x2C) * (func_L39_005B4468(0.1f, 0.3f) + 0.65f) * fade);
     s.tag = func_L39_00589890(0x3E);
     s.l80 = 0xFF9000000260UL;
     s.l70 = 0;
     s.l88 = ((unsigned long)D_L39_0024B558 << 32) | 0x48;
-    col = *(s32 *)(obj + 0x44);
-    s.col[3] = col;
-    s.col[2] = col;
-    s.col[1] = col;
-    s.col[0] = col;
+    color = *(s32 *)(pvars + 0x44);
+    s.col[3] = color;
+    s.col[2] = color;
+    s.col[1] = color;
+    s.col[0] = color;
     for (i = 0; i < 4; i++) {
         s.uv[i].u = D_L39_0024B568[2 * i];
         s.uv[i].v = D_L39_0024B56C[2 * i];
     }
-    vec_sub_ba(&r, obj, &a);
+    vec_sub_ba(&r, pvars, &a);
     s.v[0] = t = r;
-    vec_add_ba(&r, obj, &a);
+    vec_add_ba(&r, pvars, &a);
     s.v[1] = t = r;
-    vec_sub_ba(&r, obj + 0x10, &b);
+    vec_sub_ba(&r, pvars + 0x10, &b);
     s.v[2] = t = r;
-    vec_add_ba(&r, obj + 0x10, &b);
+    vec_add_ba(&r, pvars + 0x10, &b);
     s.v[3] = t = r;
     func_003D2DA0(&s, 0, 0);
 
-    vec_sub_ba(&c, obj, obj + 0x10);
-    vec_sub_ba(&a, obj, &D_L39_0024DE00);
-    vec_sub_ba(&b, obj + 0x10, &D_L39_0024DE00);
+    vec_sub_ba(&c, pvars, pvars + 0x10);
+    vec_sub_ba(&a, pvars, &D_L39_0024DE00);
+    vec_sub_ba(&b, pvars + 0x10, &D_L39_0024DE00);
     func_0038CE90(&a, &a, &c);
-    func_0038CF68(&a, &a, *(f32 *)(self + 0x2C) * (func_L39_005B4468(0.05f, 0.15f) + 0.325f) * k);
+    func_0038CF68(&a, &a, *(f32 *)(moby + 0x2C) * (func_L39_005B4468(0.05f, 0.15f) + 0.325f) * fade);
     func_0038CE90(&b, &b, &c);
-    func_0038CF68(&b, &b, *(f32 *)(self + 0x2C) * (func_L39_005B4468(0.05f, 0.15f) + 0.325f) * k);
+    func_0038CF68(&b, &b, *(f32 *)(moby + 0x2C) * (func_L39_005B4468(0.05f, 0.15f) + 0.325f) * fade);
     s.tag = func_L39_00589890(0x3F);
     s.l80 = 0xFF9000000260UL;
     s.l70 = 0;
@@ -99,13 +101,13 @@ void func_L39_00565860(u8 *self, vu0_v4 unused)
         s.uv[i].u = D_L39_0024B568[2 * i];
         s.uv[i].v = D_L39_0024B56C[2 * i];
     }
-    vec_sub_ba(&r, obj, &a);
+    vec_sub_ba(&r, pvars, &a);
     s.v[0] = t = r;
-    vec_add_ba(&r, obj, &a);
+    vec_add_ba(&r, pvars, &a);
     s.v[1] = t = r;
-    vec_sub_ba(&r, obj + 0x10, &b);
+    vec_sub_ba(&r, pvars + 0x10, &b);
     s.v[2] = t = r;
-    vec_add_ab(&r, obj + 0x10, &b);
+    vec_add_ab(&r, pvars + 0x10, &b);
     s.v[3] = t = r;
     func_003D2DA0(&s, 0, 0);
 }

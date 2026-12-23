@@ -5,17 +5,20 @@
 extern vu0_v4 D_L01_0026EC90[];
 extern void func_0038D890(void *, void *, void *, f32);
 extern void func_0038CF68(void *, void *, f32);
-void func_L01_00301F98(u8 *m, u8 *out, s32 idx) {
-    vu0_v4 v;
-    u8 *pv;
-    u8 *t;
-    pv = *(u8 **)(m + 104);
-    func_0038D890(&v, &D_L01_0026EC90[idx], pv + 32, *(f32 *)(pv + 44));
-    t = *(u8 **)(pv + (idx << 2) + 48);
+/* Writes to out the position of nanotech orb idx: its shared offset turned about the holder's
+   axis (and scaled to the orb's radius in state 2), added to the holder's anchor and raised by
+   the bob height. */
+void func_L01_00301F98(u8 *moby, u8 *out, s32 orb) {
+    vu0_v4 offset;
+    u8 *pvars;
+    u8 *orb_point;
+    pvars = *(u8 **)(moby + 104);
+    func_0038D890(&offset, &D_L01_0026EC90[orb], pvars + 32, *(f32 *)(pvars + 44));
+    orb_point = *(u8 **)(pvars + (orb << 2) + 48);
 
-    if (t != 0 && m[32] == 2)
-        func_0038CF68(&v, &v, *(f32 *)(t + 40));
-    vec_add_ba(out, pv + 16, &v);
-    *(f32 *)(out + 8) += *(f32 *)pv;
+    if (orb_point != 0 && moby[32] == 2)
+        func_0038CF68(&offset, &offset, *(f32 *)(orb_point + 40));
+    vec_add_ba(out, pvars + 16, &offset);
+    *(f32 *)(out + 8) += *(f32 *)pvars;
 }
 /* localdecomp:end func_L01_00301F98 */

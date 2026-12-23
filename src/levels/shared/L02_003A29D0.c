@@ -27,23 +27,23 @@ typedef struct Mesh_003A29D0 {
 typedef struct Ent_003A29D0 { s32 w0; s32 w4; } Ent_003A29D0;
 typedef struct St_003A29D0 {
     u8 pad0[0x14];
-    s32 w14;
+    s32 layer_count;
     u8 pad18[0x18];
     s32 w30;
     u8 pad34[8];
-    s32 w3C;
-    f32 f40;
+    s32 path_index;
+    f32 spin_period;
     u8 pad44[4];
-    f32 f48;
-    f32 f4C;
-    f32 f50;
-    f32 f54;
-    f32 f58;
+    f32 inv_scale_x;
+    f32 inv_scale_y;
+    f32 spin_direction;
+    f32 drift_x;
+    f32 drift_y;
     u8 pad5C[4];
-    Ent_003A29D0 e60[4];
-    V4_003A29D0 v80;
+    Ent_003A29D0 scroll[4];
+    V4_003A29D0 center;
     u8 pad90[8];
-    s32 w98;
+    s32 linked_moby_index;
 } St_003A29D0;
 
 extern Mesh_003A29D0 *D_L02_0021C700[];
@@ -52,70 +52,73 @@ __asm__(".extern D_L02_001DE99C, 4");
 extern void func_0038CDF8(f32 *, f32 *, f32 *, f32);
 extern void func_L01_004450F0(void *, s32, s32);
 
-void func_L02_003A29D0(u8 *a0, void *arg) {
-    St_003A29D0 *s = arg;
-    V4_003A29D0 mn;
-    V4_003A29D0 mx;
-    Mesh_003A29D0 *mesh;
+/* Initializes the path-shaped water surface: sets up the layer count and scroll offsets,
+   converts the spin period, scale and drift to their per-frame forms, stores the center of the
+   path's bounding box and sets flags 0x41 on the linked moby. */
+void func_L02_003A29D0(u8 *moby, void *vars) {
+    St_003A29D0 *pvars = vars;
+    V4_003A29D0 bounds_min;
+    V4_003A29D0 bounds_max;
+    Mesh_003A29D0 *path;
     s32 i;
     s32 k;
 
-    a0[0x30] = 0xFF;
-    s->w14 = s->w14 << 1;
-    if (s->w14 >= 5) {
-        s->w14 = 4;
-    } else if (s->w14 < 0) {
-        s->w14 = 0;
+    moby[0x30] = 0xFF;
+    pvars->layer_count = pvars->layer_count << 1;
+    if (pvars->layer_count >= 5) {
+        pvars->layer_count = 4;
+    } else if (pvars->layer_count < 0) {
+        pvars->layer_count = 0;
     }
     for (i = 0; i < 4; i++) {
-        s->e60[i].w0 = 0;
-        s->e60[i].w4 = 0;
+        pvars->scroll[i].w0 = 0;
+        pvars->scroll[i].w4 = 0;
     }
-    s->w30 = 0;
-    if (s->f40 != *(f32 *)&s->w30) {
-        if (s->f40 < *(f32 *)&s->w30) {
-            s->f40 = -s->f40;
-            s->f50 = -1.0f;
+    pvars->w30 = 0;
+    if (pvars->spin_period != *(f32 *)&pvars->w30) {
+        if (pvars->spin_period < *(f32 *)&pvars->w30) {
+            pvars->spin_period = -pvars->spin_period;
+            pvars->spin_direction = -1.0f;
         } else {
-            s->f50 = 1.0f;
+            pvars->spin_direction = 1.0f;
         }
-        s->f40 = 360.0f / s->f40 * 60.0f;
-        s->f48 = 1.0f / s->f48;
-        s->f4C = 1.0f / s->f4C;
+        pvars->spin_period = 360.0f / pvars->spin_period * 60.0f;
+        pvars->inv_scale_x = 1.0f / pvars->inv_scale_x;
+        pvars->inv_scale_y = 1.0f / pvars->inv_scale_y;
     }
-    if (s->f54 != 0.0f) {
-        s->f54 = s->f54 * 0.020000001f;
+    if (pvars->drift_x != 0.0f) {
+        pvars->drift_x = pvars->drift_x * 0.020000001f;
     }
-    if (s->f58 != 0.0f) {
-        s->f58 = s->f58 * 0.020000001f;
+    if (pvars->drift_y != 0.0f) {
+        pvars->drift_y = pvars->drift_y * 0.020000001f;
     }
-    mesh = D_L02_0021C700[s->w3C];
-    mn = mesh->pts[0];
-    mx = mesh->pts[0];
-    for (k = 1; k < mesh->count; k++) {
-        if (mn.x > mesh->pts[k].x) {
-            mn.x = mesh->pts[k].x;
+    path = D_L02_0021C700[pvars->path_index];
+    bounds_min = path->pts[0];
+    bounds_max = path->pts[0];
+    for (k = 1; k < path->count; k++) {
+        if (bounds_min.x > path->pts[k].x) {
+            bounds_min.x = path->pts[k].x;
         }
-        if (mn.y > mesh->pts[k].y) {
-            mn.y = mesh->pts[k].y;
+        if (bounds_min.y > path->pts[k].y) {
+            bounds_min.y = path->pts[k].y;
         }
-        if (mn.z > mesh->pts[k].z) {
-            mn.z = mesh->pts[k].z;
+        if (bounds_min.z > path->pts[k].z) {
+            bounds_min.z = path->pts[k].z;
         }
-        if (mx.x < mesh->pts[k].x) {
-            mx.x = mesh->pts[k].x;
+        if (bounds_max.x < path->pts[k].x) {
+            bounds_max.x = path->pts[k].x;
         }
-        if (mx.y < mesh->pts[k].y) {
-            mx.y = mesh->pts[k].y;
+        if (bounds_max.y < path->pts[k].y) {
+            bounds_max.y = path->pts[k].y;
         }
-        if (mx.z < mesh->pts[k].z) {
-            mx.z = mesh->pts[k].z;
+        if (bounds_max.z < path->pts[k].z) {
+            bounds_max.z = path->pts[k].z;
         }
     }
-    func_0038CDF8((f32 *)&s->v80, (f32 *)&mn, (f32 *)&mx, 0.5f);
-    if (s->w98 != -1) {
-        *(u16 *)(D_L02_001DE99C + (s->w98 << 8) + 0x34) |= 0x41;
+    func_0038CDF8((f32 *)&pvars->center, (f32 *)&bounds_min, (f32 *)&bounds_max, 0.5f);
+    if (pvars->linked_moby_index != -1) {
+        *(u16 *)(D_L02_001DE99C + (pvars->linked_moby_index << 8) + 0x34) |= 0x41;
     }
-    func_L01_004450F0(a0, 1, -1);
+    func_L01_004450F0(moby, 1, -1);
 }
 /* localdecomp:end func_L02_003A29D0 */

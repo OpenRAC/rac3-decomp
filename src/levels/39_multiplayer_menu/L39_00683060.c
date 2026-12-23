@@ -53,6 +53,8 @@ void func_L39_00683060(u8 *self)
 {
     if (*(s32 *)(self + 0x6C) == -1) {
         *(s32 *)(self + 0x6C) = func_L39_0067F1B0();
+        /* The second argument of func_003E9138 and func_003E9270 is probably the element's
+           color, not a sprite. */
         func_003E9138(*(s32 *)(self + 0x6C), 0x60000000, 0.0f, 0.0f, 0.0f, 0.0f, 0);
         func_003E8630(D_0024736C, *(s32 *)(self + 0x6C));
     }

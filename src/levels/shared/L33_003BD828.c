@@ -49,39 +49,42 @@ extern void func_L02_003BAAB0(void *, void *);
 extern s32 func_0038CAD0(u8 *);
 extern void func_L01_004450F0(u8 *, s32, s32);
 
-void func_L33_003BD828(u8 *a0) {
-    M_003BD828 *m = (M_003BD828 *)a0;
-    s32 *v = m->v;
-    f32 t;
+/* State 2: fades out the hero, his attached moby and itself while the timer runs, updating the
+   particle emitter. At a set tick it also places a burst on the hero, and when the timer ends it
+   goes to state 3. */
+void func_L33_003BD828(u8 *moby) {
+    M_003BD828 *self = (M_003BD828 *)moby;
+    s32 *pvars = self->v;
+    f32 fade;
     s32 alpha;
-    M_003BD828 *o;
-    u8 *h;
-    if (((s32 (*)(u8 *))func_L01_004561B8)(a0)) {
-        v[5] = D_L33_001DF174;
-        m->f48 = 0;
+    M_003BD828 *attached;
+    u8 *hero;
+    if (((s32 (*)(u8 *))func_L01_004561B8)(moby)) {
+        pvars[5] = D_L33_001DF174;
+        self->f48 = 0;
     }
     if (D_L33_001DEDC8) {
-        func_L30_0034C8A8(&D_L33_001E2130, a0);
+        func_L30_0034C8A8(&D_L33_001E2130, moby);
     }
-    t = (f32)v[5] / (f32)D_L33_001DF174;
-    h = D_001A4BE0;
-    alpha = (s32)(t * 128.0f);
-    (*(M_003BD828 **)(h + 0x25C0))->alpha = alpha;
-    (*(M_003BD828 **)(h + 0x25C0))->flags |= 8;
-    m->alpha = alpha;
-    m->flags |= 8;
-    o = *(M_003BD828 **)(h + 0x1B24);
-    if (o) {
-        o->alpha = alpha;
-        (*(M_003BD828 **)(h + 0x1B24))->flags |= 8;
+    fade = (f32)pvars[5] / (f32)D_L33_001DF174;
+    hero = D_001A4BE0;
+    alpha = (s32)(fade * 128.0f);
+    (*(M_003BD828 **)(hero + 0x25C0))->alpha = alpha;
+    (*(M_003BD828 **)(hero + 0x25C0))->flags |= 8;
+    self->alpha = alpha;
+    self->flags |= 8;
+    attached = *(M_003BD828 **)(hero + 0x1B24);
+    if (attached) {
+        attached->alpha = alpha;
+        (*(M_003BD828 **)(hero + 0x1B24))->flags |= 8;
     }
-    func_L30_0034CF28(a0 + 0x10, v + 2, D_L33_001DF164_3BD828, t * D_L33_001DF168, 0.0f);
-    if (v[5] == D_L33_001DF178) {
-        func_L02_003BAAB0(*(void **)(h + 0x25C0), D_L33_002A3FF0);
-        func_L30_0034C8A8(&D_L33_001E2288, a0);
+    func_L30_0034CF28(moby + 0x10, pvars + 2, D_L33_001DF164_3BD828, fade * D_L33_001DF168, 0.0f);
+    if (pvars[5] == D_L33_001DF178) {
+        func_L02_003BAAB0(*(void **)(hero + 0x25C0), D_L33_002A3FF0);
+        func_L30_0034C8A8(&D_L33_001E2288, moby);
     }
-    if (func_0038CAD0((u8 *)(v + 5))) {
-        func_L01_004450F0(a0, 3, -1);
+    if (func_0038CAD0((u8 *)(pvars + 5))) {
+        func_L01_004450F0(moby, 3, -1);
     }
 }
 /* localdecomp:end func_L33_003BD828 */

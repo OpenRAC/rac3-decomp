@@ -10,25 +10,27 @@ extern S_003CD938 D_L07_001DE6F4[];
 extern f32 func_L07_003CE2F8(void *);
 extern void func_L07_003CD2E8(void *, s32);
 
-void func_L07_003CD938(void *arg0) {
-    void *temp_s1;
-    f32 d;
+/* Picks how to approach for the chosen attack from how far beyond its maximum range the target
+   is: walk, run or charge. */
+void func_L07_003CD938(void *moby) {
+    void *vars;
+    f32 excess;
 
-    temp_s1 = *(void **)((u8 *)arg0 + 0x68);
-    d = func_L07_003CE2F8(arg0) - D_L07_001DE6F4[*(u8 *)((u8 *)temp_s1 + 0x404)].f0;
-    if (d < 4.0f) {
-        func_L07_003CD2E8(arg0, 7);
+    vars = *(void **)((u8 *)moby + 0x68);
+    excess = func_L07_003CE2F8(moby) - D_L07_001DE6F4[*(u8 *)((u8 *)vars + 0x404)].f0;
+    if (excess < 4.0f) {
+        func_L07_003CD2E8(moby, 7);
         return;
     }
-    if (d < 8.0f) {
-        func_L07_003CD2E8(arg0, 8);
+    if (excess < 8.0f) {
+        func_L07_003CD2E8(moby, 8);
         return;
     }
-    if (*(u8 *)((u8 *)temp_s1 + 0x430) != 0) {
-        func_L07_003CD2E8(arg0, 0x10);
+    if (*(u8 *)((u8 *)vars + 0x430) != 0) {
+        func_L07_003CD2E8(moby, 0x10);
         return;
     }
-    func_L07_003CD2E8(arg0, 9);
+    func_L07_003CD2E8(moby, 9);
 }
 /* localdecomp:end func_L07_003CD938 */
 
@@ -38,43 +40,46 @@ extern S_003CD938 D_L07_001DE6F4_sdata[] __attribute__((section(".sdata")));
 extern f32 func_L07_003CE2F8(void *);
 extern s32 func_00382498(s32, s32);
 
-s32 func_L07_003CD9F8(void *arg0, s32 arg1) {
-    u8 *child = *(u8 **)((u8 *)arg0 + 0x68);
-    u8 flag = arg1;
-    s32 bits = 0;
-    s32 n = 5;
+/* Picks a random attack (0 to 4) whose minimum range the target is beyond. With in_range nonzero
+   it must also be within the maximum range and differ from the current attack. Returns -1 if
+   none fits. */
+s32 func_L07_003CD9F8(void *moby, s32 in_range) {
+    u8 *vars = *(u8 **)((u8 *)moby + 0x68);
+    u8 need_in_range = in_range;
+    s32 tried = 0;
+    s32 remaining = 5;
     s32 k;
-    s32 idx;
-    f32 thr;
+    s32 attack;
+    f32 distance;
 
-    if (child[0x41C] != 0) {
-        bits = 0x10;
-        n = 4;
+    if (vars[0x41C] != 0) {
+        tried = 0x10;
+        remaining = 4;
     }
-    thr = func_L07_003CE2F8(arg0);
-    while (n > 0) {
-        n--;
-        idx = func_00382498(0, n) & 0xFF;
+    distance = func_L07_003CE2F8(moby);
+    while (remaining > 0) {
+        remaining--;
+        attack = func_00382498(0, remaining) & 0xFF;
         k = 0;
         while (k < 5) {
-            if (idx < k) {
+            if (attack < k) {
                 k++;
                 continue;
             }
-            if ((bits >> k) & 1) {
-                idx = (idx + 1) & 0xFF;
+            if ((tried >> k) & 1) {
+                attack = (attack + 1) & 0xFF;
             }
             k++;
         }
-        if (D_L07_001DE6F0[idx].f0 <= thr) {
-            if (flag == 0) {
-                return idx;
+        if (D_L07_001DE6F0[attack].f0 <= distance) {
+            if (need_in_range == 0) {
+                return attack;
             }
-            if (idx != child[0x404] && thr <= D_L07_001DE6F4_sdata[idx].f0) {
-                return idx;
+            if (attack != vars[0x404] && distance <= D_L07_001DE6F4_sdata[attack].f0) {
+                return attack;
             }
         }
-        bits = (bits | (1 << idx)) & 0xFF;
+        tried = (tried | (1 << attack)) & 0xFF;
     }
     return -1;
 }

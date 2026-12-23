@@ -14,21 +14,24 @@ extern void func_0038D000(void *, void *, void *);
 extern f32 func_0038CED8(f32 *);
 extern f32 func_0038D160(f32, f32);
 
-f32 func_L01_00450F60(u8 *a0, u8 *a1, s32 a2) {
-    f32 v[4];
-    f32 m[4];
-    f32 d;
+/* Returns the angle between a vector and up (0 is straight up). On ordinary levels up is +z; on
+   levels with their own gravity it is taken from the matrix passed, or from the level's up at
+   the moby when that is 0. */
+f32 func_L01_00450F60(u8 *moby, u8 *vec, s32 matrix) {
+    f32 local[4];
+    f32 up[4];
+    f32 cos_up;
 
     if (D_L01_001D673C == 0) {
-        return func_0038D160(*(f32 *)(a1 + 8), func_0038CED8((f32 *)a1));
-    } else if (a2 != 0) {
-        func_0038D000(v, a1, (void *)a2);
-        return func_0038D160(v[2], func_0038CED8(v));
+        return func_0038D160(*(f32 *)(vec + 8), func_0038CED8((f32 *)vec));
+    } else if (matrix != 0) {
+        func_0038D000(local, vec, (void *)matrix);
+        return func_0038D160(local[2], func_0038CED8(local));
     } else {
-        func_003C5180(a0 + 0x10, m, 1);
-        func_0038CF68(v, a1, 1.0f);
-        d = func_0038CE68(v, m);
-        return func_0038D160(d, sqrt_asm(1.0f - d));
+        func_003C5180(moby + 0x10, up, 1);
+        func_0038CF68(local, vec, 1.0f);
+        cos_up = func_0038CE68(local, up);
+        return func_0038D160(cos_up, sqrt_asm(1.0f - cos_up));
     }
 }
 /* localdecomp:end func_L01_00450F60 */

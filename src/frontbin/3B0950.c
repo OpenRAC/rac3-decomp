@@ -21,49 +21,52 @@ extern u8 D_0022E320[];
 /* localdecomp:start func_003B0950 */
 extern void func_003B0728(u8 *, s32, s32, s32);
 extern S_2224A0 D_00226420;
-void func_003B0950(s32 *arg0) {
-    S_3AB3A8 *o = (S_3AB3A8 *)arg0;
-    s32 n = 0;
-    s32 i, j, k;
-    u8 *src, *dst;
-    switch (o->x0) {
+/* Sends buffered audio for stream type 3, whose channels are interleaved: gathers 0x100 bytes
+   per channel into a staging buffer, sets flag bytes at the start and end of each 0x1000-byte
+   loop (probably sound processor loop flags) and sends the block. */
+void func_003B0950(s32 *decoder_ptr) {
+    S_3AB3A8 *decoder = (S_3AB3A8 *)decoder_ptr;
+    s32 pending = 0;
+    s32 channel, byte_index, gathered;
+    u8 *source, *dest;
+    switch (decoder->x0) {
     case 1:
-        if (o->x3C < 0x1000) return;
-        n = 0x1000 - o->x50;
+        if (decoder->x3C < 0x1000) return;
+        pending = 0x1000 - decoder->x50;
         break;
     case 2:
-        n = (func_13D1B0() - o->x60) & 0xFFF;
+        pending = (func_13D1B0() - decoder->x60) & 0xFFF;
         break;
     case 3:
         return;
     }
-    while (n >= 0x100 && o->x3C >= o->x18 << 8) {
-        s32 m = n - 0x100;
-        for (i = 0; i < o->x18; i++) {
-            S_2224A0 *hdr = &D_00226420;
-            u8 *h = hdr->buf;
-            dst = &D_0022E320[0];
-            k = 0;
-            src = (u8 *)o->x34 + (o->x38 - o->x3C + o->x40) % o->x40;
-            src += i * o->x1C;
+    while (pending >= 0x100 && decoder->x3C >= decoder->x18 << 8) {
+        s32 pending_after = pending - 0x100;
+        for (channel = 0; channel < decoder->x18; channel++) {
+            S_2224A0 *staging = &D_00226420;
+            u8 *block = staging->buf;
+            dest = &D_0022E320[0];
+            gathered = 0;
+            source = (u8 *)decoder->x34 + (decoder->x38 - decoder->x3C + decoder->x40) % decoder->x40;
+            source += channel * decoder->x1C;
             do {
-                for (j = 0; j < o->x1C; j++) {
-                    *dst++ = *src++;
-                    k++;
+                for (byte_index = 0; byte_index < decoder->x1C; byte_index++) {
+                    *dest++ = *source++;
+                    gathered++;
                 }
-                src += o->x1C * (o->x18 - 1);
-            } while (k < 0x100);
-            if (o->x60 + 0x100 == 0x1000) hdr->buf[0xF1] = 3;
-            if (o->x60 == 0) {
-                h[1] = 6;
-                h[0x11] = 2;
+                source += decoder->x1C * (decoder->x18 - 1);
+            } while (gathered < 0x100);
+            if (decoder->x60 + 0x100 == 0x1000) staging->buf[0xF1] = 3;
+            if (decoder->x60 == 0) {
+                block[1] = 6;
+                block[0x11] = 2;
             }
-            func_003B0728((u8 *)o, (s32)&D_0022E320[0], 0x100, (i << 12) + o->x60);
+            func_003B0728((u8 *)decoder, (s32)&D_0022E320[0], 0x100, (channel << 12) + decoder->x60);
         }
-        o->x60 = (o->x60 + 0x100) % 0x1000;
-        o->x3C -= o->x18 << 8;
-        o->x50 += 0x100;
-        n = m;
+        decoder->x60 = (decoder->x60 + 0x100) % 0x1000;
+        decoder->x3C -= decoder->x18 << 8;
+        decoder->x50 += 0x100;
+        pending = pending_after;
     }
 }
 /* localdecomp:end func_003B0950 */

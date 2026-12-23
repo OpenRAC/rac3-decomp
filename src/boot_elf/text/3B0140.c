@@ -14,7 +14,8 @@ extern void func_003B0140(void);
 // Declare the external game function target matching address 0x0011ECD0
 extern void func_0011ECD0(s32 parameter);
 
-// Signature must be void to eliminate the implicit return zero instruction (0x102d)
+/* Calls func_0011ECD0(1), probably rotating the ready queue of priority 1 so that other threads
+   of the movie player get to run. */
 void func_003B0140(void) {
     // Calling this function with 1 triggers the 'li $a0, 1' optimization pass, 
     // which naturally slides directly into the jal branch delay slot at offset c:
@@ -26,6 +27,8 @@ void func_003B0140(void) {
 extern s32 func_003B0760();
 extern s32 D_001DA0B8[];
 
+/* Passes the global audio decoder to func_003B0760, which tells whether enough sound has been
+   sent to start playback; the result is left as the return value. */
 void func_003B0160(void) {
     func_003B0760(D_001DA0B8[0]);
 }

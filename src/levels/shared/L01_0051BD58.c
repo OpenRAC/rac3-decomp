@@ -11,10 +11,12 @@ typedef struct { u8 pad[0x10]; s32 (*isA)(void *, s32); } VT_E_0051BD58;
 extern s32 func_L01_0051BD58(u8 *p, f32 a, f32 b);
 extern s32 D_L01_001DC1B0_0051BD58[];
 
-s32 func_L01_0051BD58(u8 *p, f32 a, f32 b) {
-    if ((*(VT_E_0051BD58 **)(p + 8))->isA(p, D_L01_001DC1B0_0051BD58[0])) {
-        *(f32 *)(p + 0x20) = a;
-        *(f32 *)(p + 0x24) = b;
+/* Sets the element's drop shadow offset (+0x20, +0x24) if it is a sprite element. Returns 1
+   then, else 0. */
+s32 func_L01_0051BD58(u8 *element, f32 x, f32 y) {
+    if ((*(VT_E_0051BD58 **)(element + 8))->isA(element, D_L01_001DC1B0_0051BD58[0])) {
+        *(f32 *)(element + 0x20) = x;
+        *(f32 *)(element + 0x24) = y;
         return 1;
     }
     return 0;

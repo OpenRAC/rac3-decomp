@@ -10,32 +10,35 @@ extern void func_L31_00346998(void *, void *);
 extern void func_L30_0034CCD0(u8 *, f32 *, f32 *, f32 *, f32 *);
 extern f32 func_L31_003A51C8(void *, s32, void *, f32);
 
-void func_L31_003A5488(u8 *o) {
-    u8 *v = *(u8 **)(o + 0x68);
-    f32 f[4];
+/* Initializes the enemy's movement: records its spawn point as the target, looks up its two
+   cuboids, and places the two patrol end points on the ground at the left and right edges of the
+   first one. */
+void func_L31_003A5488(u8 *moby) {
+    u8 *vars = *(u8 **)(moby + 0x68);
+    f32 bounds[4];
 
-    func_L31_00346998(o, v + 0x150);
-    *(u128_3A3890 *)(v + 0x180) = *(u128_3A3890 *)(o + 0x10);
-    if (*(s32 *)(v + 0x1B0) != -1) {
-        *(u8 **)(v + 0x1B4) = D_L31_001DF880 + *(s32 *)(v + 0x1B0) * 0x80;
+    func_L31_00346998(moby, vars + 0x150);
+    *(u128_3A3890 *)(vars + 0x180) = *(u128_3A3890 *)(moby + 0x10);
+    if (*(s32 *)(vars + 0x1B0) != -1) {
+        *(u8 **)(vars + 0x1B4) = D_L31_001DF880 + *(s32 *)(vars + 0x1B0) * 0x80;
     } else {
-        *(u8 **)(v + 0x1B4) = 0;
+        *(u8 **)(vars + 0x1B4) = 0;
     }
-    if (*(s32 *)(v + 0x1B8) != -1) {
-        *(u8 **)(v + 0x1BC) = D_L31_001DF880 + *(s32 *)(v + 0x1B8) * 0x80;
+    if (*(s32 *)(vars + 0x1B8) != -1) {
+        *(u8 **)(vars + 0x1BC) = D_L31_001DF880 + *(s32 *)(vars + 0x1B8) * 0x80;
     } else {
-        *(u8 **)(v + 0x1BC) = 0;
+        *(u8 **)(vars + 0x1BC) = 0;
     }
-    *(s32 *)(v + 0x1C4) = 0;
-    func_L30_0034CCD0(*(u8 **)(v + 0x1B4), &f[0], &f[1], &f[2], &f[3]);
-    *(u128_3A3890 *)(v + 0x190) = *(u128_3A3890 *)(o + 0x10);
-    *(f32 *)(v + 0x190) = f[0];
-    *(f32 *)(v + 0x198) = f[2];
-    *(f32 *)(v + 0x198) = func_L31_003A51C8(v + 0x190, 0, o, f[3] - f[2]);
-    *(u128_3A3890 *)(v + 0x1A0) = *(u128_3A3890 *)(o + 0x10);
-    *(f32 *)(v + 0x1A0) = f[1];
-    *(f32 *)(v + 0x1A8) = f[2];
-    *(f32 *)(v + 0x1A8) = func_L31_003A51C8(v + 0x1A0, 0, o, f[3] - f[2]);
+    *(s32 *)(vars + 0x1C4) = 0;
+    func_L30_0034CCD0(*(u8 **)(vars + 0x1B4), &bounds[0], &bounds[1], &bounds[2], &bounds[3]);
+    *(u128_3A3890 *)(vars + 0x190) = *(u128_3A3890 *)(moby + 0x10);
+    *(f32 *)(vars + 0x190) = bounds[0];
+    *(f32 *)(vars + 0x198) = bounds[2];
+    *(f32 *)(vars + 0x198) = func_L31_003A51C8(vars + 0x190, 0, moby, bounds[3] - bounds[2]);
+    *(u128_3A3890 *)(vars + 0x1A0) = *(u128_3A3890 *)(moby + 0x10);
+    *(f32 *)(vars + 0x1A0) = bounds[1];
+    *(f32 *)(vars + 0x1A8) = bounds[2];
+    *(f32 *)(vars + 0x1A8) = func_L31_003A51C8(vars + 0x1A0, 0, moby, bounds[3] - bounds[2]);
 }
 /* localdecomp:end func_L31_003A5488 */
 
@@ -76,11 +79,12 @@ __asm__(".extern D_L31_001DEA00, 4");
 extern void func_L01_004450F0(void *, s32, s32);
 extern void func_003C3A10(void *, s32, s32, s32);
 
-void func_L31_003A55A0(u8 *a0, s32 a1) {
-    S_003A55A0 *m = (S_003A55A0 *)a0;
-    s32 t;
+/* Puts the enemy into a new state and starts the animation and playback speed that go with it. */
+void func_L31_003A55A0(u8 *moby, s32 state) {
+    S_003A55A0 *m = (S_003A55A0 *)moby;
+    s32 blend_frames;
 
-    func_L01_004450F0(m, a1, -1);
+    func_L01_004450F0(m, state, -1);
     switch (m->state) {
     case 0:
         break;
@@ -107,15 +111,15 @@ void func_L31_003A55A0(u8 *a0, s32 a1) {
         if (m->anim != 10) func_003C3A10(m, 10, 0, D_L31_001DE9B8);
         break;
     case 7:
-        t = D_L31_001DE9B4;
-        if (m->anim == 10) t = D_L31_001DE9B8;
-        if (m->anim != 1) func_003C3A10(m, 1, 0, t);
+        blend_frames = D_L31_001DE9B4;
+        if (m->anim == 10) blend_frames = D_L31_001DE9B8;
+        if (m->anim != 1) func_003C3A10(m, 1, 0, blend_frames);
         m->f48 = 1.0f;
         break;
     case 8:
-        t = D_L31_001DE9B4;
-        if (m->anim == 10 || m->anim == 7) t = D_L31_001DE9B8;
-        if (m->anim != 2) func_003C3A10(m, 2, 0, t);
+        blend_frames = D_L31_001DE9B4;
+        if (m->anim == 10 || m->anim == 7) blend_frames = D_L31_001DE9B8;
+        if (m->anim != 2) func_003C3A10(m, 2, 0, blend_frames);
         break;
     case 9:
         if (m->anim != 0) func_003C3A10(m, 0, 0, D_L31_001DE9B4);

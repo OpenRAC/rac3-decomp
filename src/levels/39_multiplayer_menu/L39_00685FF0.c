@@ -36,15 +36,15 @@ typedef struct S_00686768 {
  */
 typedef struct S_00685FF0 {
     u8 pad0[0x20];
-    s32 f20;
+    s32 chat_message_handler;
 } S_00685FF0;
 typedef struct Vt_00685FF0 {
     u8 pad0[8];
-    void (*f8)(void *, s32);
+    void (*destroy)(void *, s32);
 } Vt_00685FF0;
 typedef struct O_00685FF0 {
     u8 pad0[0x60];
-    Vt_00685FF0 *f60;
+    Vt_00685FF0 *vtable;
 } O_00685FF0;
 
 extern S_00685FF0 *D_L39_0024D760 __attribute__((section(".data")));
@@ -59,9 +59,9 @@ O_00685FF0 *func_L39_00685FF0(void) {
 
     D_L39_0024D764[0] = 0;
     D_L39_0024D765[0] = 0;
-    state->f20 = 0;
+    state->chat_message_handler = 0;
     func_L39_006D8938(state);
-    D_001DC204_sda->f60->f8(D_001DC204_sda, 2);
+    D_001DC204_sda->vtable->destroy(D_001DC204_sda, 2);
     manager = D_001DC204_sda;
     D_001DC204_sda = 0;
     return manager;

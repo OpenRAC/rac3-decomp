@@ -19,7 +19,7 @@ extern int D_001DC3F4_sda;
  * func_L39_0068BA10, 6 func_L39_0068BA40, 7 func_L39_0068BAB0. Returns 1 when the step used the
  * event. The port hooks this function (rac3MpProfilesScreen).
  */
-typedef struct { char pad[0x284]; s32 f284; } W_0068C0E0;
+typedef struct { char pad[0x284]; s32 request; } W_0068C0E0;
 
 extern u8 D_00247A34;
 __asm__(".extern D_00247A34, 16");
@@ -39,7 +39,7 @@ s32 func_L39_0068C0E0(Obj *menu, s32 event) {
 
     if (D_00247A34) {
         if (D_00247A30 <= 0.0f) {
-            D_001DC204_sda->f284 = 0x18;
+            D_001DC204_sda->request = 0x18;
         }
         return 1;
     }

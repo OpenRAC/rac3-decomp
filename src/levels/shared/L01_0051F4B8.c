@@ -7,59 +7,61 @@ extern void func_003EDB40(void *, s32 *, s32 *);
 extern s32 func_003EDAF8(void *, s32);
 extern s32 func_0011A264(void *, s32, s32);
 
-/* from frontbin's func_003EFBB0 */
-void func_L01_0051F4B8(O_0051F4B8 *o, f32 *p, f32 *out, s32 flag) {
-    f32 sy = 2.0f;
-    f32 ay = 0.0f;
-    f32 sx = 2.0f;
-    f32 ax = 0.0f;
-    f32 t[4];
-    f32 x0, y0, h, dx, dy;
-    s32 k1, k2;
-    if (flag) do {
-        k1 = 0;
-        k2 = 0;
-        func_003EDB40(o, &k1, &k2);
-        if (k1 != 3) {
-            if (k1 == 1) {
-                ax = 1.0f;
+/* Computes an element's rectangle (left, top, right, bottom) inside its parent's from its
+   relative position, size and alignment, widened to take in the drop shadow when flag 0x40 is
+   set. With flag 0 the alignment is ignored. Same routine as frontbin's func_003EFBB0. */
+void func_L01_0051F4B8(O_0051F4B8 *element, f32 *parent_rect, f32 *rect, s32 use_alignment) {
+    f32 divisor_y = 2.0f;
+    f32 anchor_y = 0.0f;
+    f32 divisor_x = 2.0f;
+    f32 anchor_x = 0.0f;
+    f32 shadow_rect[4];
+    f32 x0, y0, h, shadow_x, shadow_y;
+    s32 align_x, align_y;
+    if (use_alignment) do {
+        align_x = 0;
+        align_y = 0;
+        func_003EDB40(element, &align_x, &align_y);
+        if (align_x != 3) {
+            if (align_x == 1) {
+                anchor_x = 1.0f;
             } else {
-                sx = 2.0f;
-                ax = -1.0f;
+                divisor_x = 2.0f;
+                anchor_x = -1.0f;
             }
         }
-        if (k2 != 3) {
-            if (k2 == 2) {
-                sy = 2.0f;
-                ay = -1.0f;
+        if (align_y != 3) {
+            if (align_y == 2) {
+                divisor_y = 2.0f;
+                anchor_y = -1.0f;
             } else {
-                sy = 2.0f;
-                ay = 1.0f;
+                divisor_y = 2.0f;
+                anchor_y = 1.0f;
             }
         }
     } while (0);
-    x0 = o->f10;
-    x0 = (p[2] - p[0]) * x0 + p[0];
-    y0 = o->f14;
-    y0 = (p[3] - p[1]) * y0 + p[1];
-    out[0] = (x0 - o->f18 / sx) + (ax * o->f18) / sx;
-    h = o->f1C;
-    out[1] = (y0 - h / sy) + (ay * h) / sy;
-    out[2] = out[0] + o->f18;
-    out[3] = out[1] + o->f1C;
-    if (func_003EDAF8(o, 0x40)) {
-        dx = o->f20;
-        dy = o->f24;
-        func_0011A264(t, 0, 0x10);
-        *(B16_0051F4B8 *)t = *(B16_0051F4B8 *)out;
-        t[0] += dx;
-        t[2] += dx;
-        t[1] += dy;
-        t[3] += dy;
-        out[0] = (t[0] < out[0]) ? t[0] : out[0];
-        out[2] = (out[2] < t[2]) ? t[2] : out[2];
-        out[3] = (out[3] < t[3]) ? t[3] : out[3];
-        out[1] = (t[1] < out[1]) ? t[1] : out[1];
+    x0 = element->f10;
+    x0 = (parent_rect[2] - parent_rect[0]) * x0 + parent_rect[0];
+    y0 = element->f14;
+    y0 = (parent_rect[3] - parent_rect[1]) * y0 + parent_rect[1];
+    rect[0] = (x0 - element->f18 / divisor_x) + (anchor_x * element->f18) / divisor_x;
+    h = element->f1C;
+    rect[1] = (y0 - h / divisor_y) + (anchor_y * h) / divisor_y;
+    rect[2] = rect[0] + element->f18;
+    rect[3] = rect[1] + element->f1C;
+    if (func_003EDAF8(element, 0x40)) {
+        shadow_x = element->f20;
+        shadow_y = element->f24;
+        func_0011A264(shadow_rect, 0, 0x10);
+        *(B16_0051F4B8 *)shadow_rect = *(B16_0051F4B8 *)rect;
+        shadow_rect[0] += shadow_x;
+        shadow_rect[2] += shadow_x;
+        shadow_rect[1] += shadow_y;
+        shadow_rect[3] += shadow_y;
+        rect[0] = (shadow_rect[0] < rect[0]) ? shadow_rect[0] : rect[0];
+        rect[2] = (rect[2] < shadow_rect[2]) ? shadow_rect[2] : rect[2];
+        rect[3] = (rect[3] < shadow_rect[3]) ? shadow_rect[3] : rect[3];
+        rect[1] = (shadow_rect[1] < rect[1]) ? shadow_rect[1] : rect[1];
     }
 }
 /* localdecomp:end func_L01_0051F4B8 */

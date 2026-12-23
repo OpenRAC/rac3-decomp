@@ -44,6 +44,7 @@ extern void *D_001D89D0;
 extern void *D_001D89D4;
 /* localdecomp:start func_003B5B38 */
 extern void *func_003B5048(s32);
+/* Gives image loader 0 its buffers and the options screen's table of preview images. */
 void func_003B5B38(void) {
     D_001D89D0 = func_003B5048(0);
     D_001D89D4 = func_003B5048(2);
@@ -54,9 +55,10 @@ void func_003B5B38(void) {
 /* localdecomp:start func_003B5B90 */
 extern void *func_003B42F8(s32);
  
+/* Calls the virtual method at vtable +0xC on image loader 0, probably to release it. */
 void func_003B5B90(void) {
-    void *o = func_003B42F8(0);
-    ((void (*)(void *))(*(void ***)((u8 *)o + 0x4))[3])(o);
+    void *loader = func_003B42F8(0);
+    ((void (*)(void *))(*(void ***)((u8 *)loader + 0x4))[3])(loader);
 }
 /* localdecomp:end func_003B5B90 */
 
@@ -76,25 +78,27 @@ extern s32 func_003B51C8(void);
 extern void func_003E6FF8(void *p);
 __asm__(".extern D_001D89B8_003B5BC0, 4");
 __asm__(".extern D_001D89E4_003B5BC0, 4");
-void func_003B5BC0(s32 a0, s32 a1) {
-    s32 t;
-    s32 u;
-    u8 *g;
-    if (a1 & 0x40) {
+/* Handles the options screen's buttons: cross runs the highlighted option's action, R1 starts
+   moving the picture and triangle returns to the main menu. */
+void func_003B5BC0(s32 screen, s32 pressed) {
+    s32 entry_offset;
+    s32 left_text;
+    u8 *entries;
+    if (pressed & 0x40) {
         func_003A5348(4, 0, 0);
-        g = D_0037F830_003B5BC0;
-        t = D_001D89B8_003B5BC0 * 16;
-        if (((s32 *)(D_0037F830_003B5BC0 + t))[2] != 0) {
-            ((void (*)(s32, u8 *))((s32 *)(g + t))[2])(t, g);
+        entries = D_0037F830_003B5BC0;
+        entry_offset = D_001D89B8_003B5BC0 * 16;
+        if (((s32 *)(D_0037F830_003B5BC0 + entry_offset))[2] != 0) {
+            ((void (*)(s32, u8 *))((s32 *)(entries + entry_offset))[2])(entry_offset, entries);
         }
-    } else if (a1 & 8) {
+    } else if (pressed & 8) {
         func_0011B2E8(D_0037F690_003B5BC0, func_00381FF0(0xB3B));
- u = func_00381FF0(0x8DE);
- func_003B9700(1, u, func_00381FF0(0x8DF), D_0037F690_003B5BC0, 0);
+ left_text = func_00381FF0(0x8DE);
+ func_003B9700(1, left_text, func_00381FF0(0x8DF), D_0037F690_003B5BC0, 0);
         func_003B96D8(0x40, 0x10);
         D_001D89E4_003B5BC0 = 5;
     }
-    if (a1 & 0x10) {
+    if (pressed & 0x10) {
         func_003A5348(4, 0, 0);
         func_003E83C8(func_003B4FD0());
         func_003E6FF8((void *)func_003B51C8());
@@ -112,11 +116,13 @@ extern s32 *func_003B9BD0(s32);
 extern s32 func_003B9C58(s32 *);
 extern s32 func_003E7E48(s32, s32);
 extern s32 func_003E7A18(s32 arg0, s32 arg1);
+/* Tracks the highlighted option and, 30 frames after it changes, shows that option's preview
+   image (at once the first time). */
 void func_003B5CD8(void) {
-    s32 v = func_003B9C58(func_003B9BD0(0));
-    D_001D89B8 = v;
-    if (v < 0) return;
-    if (D_001D89BC != v) {
+    s32 row = func_003B9C58(func_003B9BD0(0));
+    D_001D89B8 = row;
+    if (row < 0) return;
+    if (D_001D89BC != row) {
         if (D_001D89BC >= 0) D_001D8A00 = 30;
         else D_001D8A00 = 1;
     }

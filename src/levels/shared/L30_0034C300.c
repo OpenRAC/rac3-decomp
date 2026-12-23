@@ -7,32 +7,34 @@ extern char *func_003C24B0(s32, s32);
 extern float func_0038D160(float, float);
 extern float func_0038CED8(char *);
 
-char *func_L30_0034C300(char *object, char *a1, char *a2, s32 a3, s32 a4, float f12) {
-    char *s1 = func_003C24B0(0x1614, 0x80);
-    char *s0;
-    float d;
+/* Spawns a vid-comic shot (class 0x1614) at a position with the given velocity, shooter, two
+   light colors and damage, facing the way it flies. Returns the moby, or 0 when no slot is free. */
+char *func_L30_0034C300(char *shooter, char *velocity, char *position, s32 color_a, s32 color_b, float damage) {
+    char *moby = func_003C24B0(0x1614, 0x80);
+    char *pvars;
+    float horizontal;
 
-    if (s1 != 0) {
-        *(u8 *)(s1 + 0x30) = 0xFF;
-        *(u16 *)(s1 + 0x32) = 0xFF;
-        *(u8 *)(s1 + 0x31) = 1;
-        *(u8 *)(s1 + 0x20) = 0;
-        s0 = *(char **)(s1 + 0x68);
-        *(long *)(s1 + 0x38) = *(long *)(object + 0x38);
-        *(u128_t *)(s1 + 0x10) = *(u128_t *)a2;
-        *(u128_t *)s0 = *(u128_t *)a1;
-        *(s32 *)(s0 + 0x10) = 200;
-        *(s32 *)(s0 + 0x1C) = -1;
-        *(char **)(s0 + 0x14) = object;
-        *(float *)(s0 + 0x18) = f12;
-        *(s32 *)(s0 + 0x20) = a3;
-        *(s32 *)(s0 + 0x24) = a4;
-        *(s32 *)(s0 + 0x28) = -1;
-        *(s32 *)(s0 + 0x2C) = 0;
-        *(float *)(s1 + 0xF8) = func_0038D160(*(float *)a1, *(float *)(a1 + 4));
-        d = func_0038CED8(a1);
-        *(float *)(s1 + 0xF4) = -func_0038D160(d, *(float *)(a1 + 8));
+    if (moby != 0) {
+        *(u8 *)(moby + 0x30) = 0xFF;
+        *(u16 *)(moby + 0x32) = 0xFF;
+        *(u8 *)(moby + 0x31) = 1;
+        *(u8 *)(moby + 0x20) = 0;
+        pvars = *(char **)(moby + 0x68);
+        *(long *)(moby + 0x38) = *(long *)(shooter + 0x38);
+        *(u128_t *)(moby + 0x10) = *(u128_t *)position;
+        *(u128_t *)pvars = *(u128_t *)velocity;
+        *(s32 *)(pvars + 0x10) = 200;
+        *(s32 *)(pvars + 0x1C) = -1;
+        *(char **)(pvars + 0x14) = shooter;
+        *(float *)(pvars + 0x18) = damage;
+        *(s32 *)(pvars + 0x20) = color_a;
+        *(s32 *)(pvars + 0x24) = color_b;
+        *(s32 *)(pvars + 0x28) = -1;
+        *(s32 *)(pvars + 0x2C) = 0;
+        *(float *)(moby + 0xF8) = func_0038D160(*(float *)velocity, *(float *)(velocity + 4));
+        horizontal = func_0038CED8(velocity);
+        *(float *)(moby + 0xF4) = -func_0038D160(horizontal, *(float *)(velocity + 8));
     }
-    return s1;
+    return moby;
 }
 /* localdecomp:end func_L30_0034C300 */

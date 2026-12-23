@@ -106,19 +106,22 @@ __asm__(".extern D_L01_001D884C, 4");
 __asm__(".extern D_L01_001D8850, 4");
 __asm__(".extern D_L01_001D8878, 4");
 
+/* Fills the quick select page's extra stat line (text 0x1604 and the figure from
+   func_L01_00485B68) and draws the progress bar of the selected weapon; both are left blank or
+   hidden for gadgets and items not owned. */
 void func_L01_004892C0(void) {
-    s32 i;
+    s32 item;
 
-    i = func_L01_00487F78(D_L01_001D8848, D_L01_001D8838, D_L01_001D883C);
-    if (D_L01_001D8848 == 0 && D_00142CA0[i] != 0) {
-        func_0011B2E8(D_L01_001D8818, D_L01_001D89F8, func_00381FF0(0x1604), func_L01_00485B68(i));
+    item = func_L01_00487F78(D_L01_001D8848, D_L01_001D8838, D_L01_001D883C);
+    if (D_L01_001D8848 == 0 && D_00142CA0[item] != 0) {
+        func_0011B2E8(D_L01_001D8818, D_L01_001D89F8, func_00381FF0(0x1604), func_L01_00485B68(item));
     } else {
         func_0011B2E8(D_L01_001D8818, D_L01_001D8A00, func_00381FF0(0x1604));
     }
-    i = func_L01_00487F78(0, D_L01_001D8838, D_L01_001D883C);
-    if (D_L01_001D8848 == 0 && D_00142CA0[i] != 0) {
+    item = func_L01_00487F78(0, D_L01_001D8838, D_L01_001D883C);
+    if (D_L01_001D8848 == 0 && D_00142CA0[item] != 0) {
         func_L01_00516AA0(0x190009, 1, 1);
-        func_L01_004784C0(i, 0x190009, D_L01_001D884C - 0.007f, D_L01_001D8850 - D_L01_001D8878 * 2.0f);
+        func_L01_004784C0(item, 0x190009, D_L01_001D884C - 0.007f, D_L01_001D8850 - D_L01_001D8878 * 2.0f);
     } else {
         func_L01_00516AA0(0x190009, 1, 0);
     }

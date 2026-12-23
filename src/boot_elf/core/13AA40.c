@@ -551,63 +551,70 @@ extern u8 D_00141836[];
 /* localdecomp:start func_0013AA40 */
 typedef struct {
     u8 x0;
-    u8 x1;
-    u8 x2;
-    u8 x3;
+    u8 second;
+    u8 minute;
+    u8 hour;
     u8 x4;
-    u8 x5;
-    u8 x6;
-    u8 x7;
+    u8 day;
+    u8 month;
+    u8 year;
 } S_13AA40;
-void func_0013AA40(S_13AA40 *p) {
-    p->x7 = func_0013AA20(p->x7);
-    p->x6 = func_0013AA20(p->x6);
-    p->x5 = func_0013AA20(p->x5);
-    p->x3 = func_0013AA20(p->x3);
-    p->x2 = func_0013AA20(p->x2);
-    p->x1 = func_0013AA20(p->x1);
+/* Converts the second, minute, hour, day, month and year of a real-time clock reading from
+   binary-coded decimal to binary, in place. */
+void func_0013AA40(S_13AA40 *time) {
+    time->year = func_0013AA20(time->year);
+    time->month = func_0013AA20(time->month);
+    time->day = func_0013AA20(time->day);
+    time->hour = func_0013AA20(time->hour);
+    time->minute = func_0013AA20(time->minute);
+    time->second = func_0013AA20(time->second);
 }
 /* localdecomp:end func_0013AA40 */
 
 /* localdecomp:start func_0013AAA8 */
-void func_0013AAA8(u8 *p) {
-    p[7] = func_0013A9F0(p[7]);
-    p[6] = func_0013A9F0(p[6]);
-    p[5] = func_0013A9F0(p[5]);
-    p[3] = func_0013A9F0(p[3]);
-    p[2] = func_0013A9F0(p[2]);
-    p[1] = func_0013A9F0(p[1]);
+/* Converts the second, minute, hour, day, month and year (bytes 1-3 and 5-7) of a clock time
+   from binary to binary-coded decimal, in place. */
+void func_0013AAA8(u8 *time) {
+    time[7] = func_0013A9F0(time[7]);
+    time[6] = func_0013A9F0(time[6]);
+    time[5] = func_0013A9F0(time[5]);
+    time[3] = func_0013A9F0(time[3]);
+    time[2] = func_0013A9F0(time[2]);
+    time[1] = func_0013A9F0(time[1]);
 }
 /* localdecomp:end func_0013AAA8 */
 
 /* localdecomp:start func_0013AB10 */
 typedef struct {
-    s8 d[12];
+    s8 days[12];
 } Days_13AB10;
 
 extern Days_13AB10 D_00152280;
 
-void func_0013AB10(u8 *t)
+/* Advances a binary clock time by one day, carrying into the month and the two-digit year (99
+   wraps to 0). Every fourth year is a leap year. */
+void func_0013AB10(u8 *time)
 {
-    Days_13AB10 days;
-    s32 y;
+    Days_13AB10 month_days;
+    s32 year;
 
-    y = t[7];
-    days = D_00152280;
-    t[5]++;
-    if ((y & 3) == 0) {
-        days.d[1] = 29;
+    year = time[7];
+    month_days = D_00152280;
+    /* Bytes 5, 6 and 7 are the day, month and year. */
+    time[5]++;
+    if ((year & 3) == 0) {
+        month_days.days[1] = 29;
     }
-    if (days.d[t[6] - 1] < t[5]) {
-        t[5] = 1;
-        t[6]++;
-        if (t[6] == 13) {
-            if (t[7] == 99) {
-                t[7] = 0;
+    if (month_days.days[time[6] - 1] < time[5]) {
+        time[5] = 1;
+        time[6]++;
+        if (time[6] == 13) {
+            if (time[7] == 99) {
+                time[7] = 0;
             } else {
-                t[7]++;
+                time[7]++;
             }
-            t[6] = 1;
+            time[6] = 1;
         }
     }
 }

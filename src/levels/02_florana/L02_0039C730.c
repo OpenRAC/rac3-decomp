@@ -8,7 +8,10 @@ typedef struct { vu0_v4 a; vu0_v4 b; vu0_v4 c; } Hit_0039C730;
 extern u8 D_L02_001D66B0[] __attribute__((section(".sdata")));
 extern u8 *D_L02_0021E27C[];
 extern u8 *D_L02_001E8058[];
-void func_L02_0039C730(u8 *self) {
+/* Update of the Swamp Monster's spit: flies with a two-color ember trail, damages what it
+   strikes (or a Holo Shield in the way) and then bursts into a shower of particles before
+   removing itself. It also bursts after 240 frames. */
+void func_L02_0039C730(u8 *moby) {
     extern void func_L01_004450F0(void *, s32, s32);
     extern void func_L01_00446760(void *, void *, s32, f32, void *);
     extern void func_L01_00446780(void *, void *, f32, s32, f32, f32, s32, s32, s32);
@@ -26,105 +29,105 @@ void func_L02_0039C730(u8 *self) {
     extern s32 func_0038DBD8(s32, s32, f32);
     extern u8 *func_L01_0046A610(void *, void *, s32, s32, s32, s32, f32, f32, f32, f32, f32);
     extern void func_L01_00463378(void *, void *, void *, s32, s32, s32, s32, s32, s32);
-    u8 *st = *(u8 **)(self + 0x68);
-    vu0_v4 pos;
+    u8 *pvars = *(u8 **)(moby + 0x68);
+    vu0_v4 next_pos;
     Hit_0039C730 hit;
     vu0_v4 dir;
     Hit_0039C730 info;
-    u8 *r;
-    u8 *g;
+    u8 *particle;
+    u8 *hit_moby;
     s32 i, j;
-    f32 a, b, c;
+    f32 angle, spread, lift;
     s32 m1, m2;
 
-    *(s32 *)(st + 0x24) += 1;
-    if (*(s32 *)(st + 0x24) > 0xF0) {
-        func_L01_00446780(self, self + 0x10, 0.6f, 0x10001, *(f32 *)(st + 0x14), 0.0f, 0, 1, 0);
-        func_L01_004450F0(self, 1, -1);
+    *(s32 *)(pvars + 0x24) += 1;
+    if (*(s32 *)(pvars + 0x24) > 0xF0) {
+        func_L01_00446780(moby, moby + 0x10, 0.6f, 0x10001, *(f32 *)(pvars + 0x14), 0.0f, 0, 1, 0);
+        func_L01_004450F0(moby, 1, -1);
     }
-    switch (self[0x20]) {
+    switch (moby[0x20]) {
     case 0:
-        r = func_L01_0046A610(self + 0x10, D_L02_001D66B0, 5, 0x4F, 0xFF90, (s32)func_00382538(), 472500.0f, -1000.0f, 0.95f, 0.0f, 0.0f);
-        if (r != 0) {
-            r[2] = *D_L02_0021E27C[0];
+        particle = func_L01_0046A610(moby + 0x10, D_L02_001D66B0, 5, 0x4F, 0xFF90, (s32)func_00382538(), 472500.0f, -1000.0f, 0.95f, 0.0f, 0.0f);
+        if (particle != 0) {
+            particle[2] = *D_L02_0021E27C[0];
         }
-        r = func_L01_0046A610(self + 0x10, D_L02_001D66B0, 5, 0x4F, 0x10A182, (s32)func_00382538(), 168000.0f, -1000.0f, 0.95f, 0.0f, 0.0f);
-        if (r != 0) {
-            r[2] = *D_L02_0021E27C[0];
+        particle = func_L01_0046A610(moby + 0x10, D_L02_001D66B0, 5, 0x4F, 0x10A182, (s32)func_00382538(), 168000.0f, -1000.0f, 0.95f, 0.0f, 0.0f);
+        if (particle != 0) {
+            particle[2] = *D_L02_0021E27C[0];
         }
-        vec_add_ba(&pos, self + 0x10, st);
-        func_L01_00446760(&hit, self, 1, *(f32 *)(st + 0x14), st);
-        *(u16 *)((u8 *)&hit + 0x1A) = *(u16 *)(self + 0xAA);
+        vec_add_ba(&next_pos, moby + 0x10, pvars);
+        func_L01_00446760(&hit, moby, 1, *(f32 *)(pvars + 0x14), pvars);
+        *(u16 *)((u8 *)&hit + 0x1A) = *(u16 *)(moby + 0xAA);
         func_L01_004CB320();
-        i = func_003D3CB0(self + 0x10, &pos, 0, self, &hit);
+        i = func_003D3CB0(moby + 0x10, &next_pos, 0, moby, &hit);
         if (i != 0) {
-            g = D_L02_001E8058[0];
-            if (g != 0 && *(s16 *)(g + 0xAA) == 0x186D && g[0x20] != 2 && g[0x20] != 5) {
-                g[0x20] = 4;
+            hit_moby = D_L02_001E8058[0];
+            if (hit_moby != 0 && *(s16 *)(hit_moby + 0xAA) == 0x186D && hit_moby[0x20] != 2 && hit_moby[0x20] != 5) {
+                hit_moby[0x20] = 4;
             }
         }
         func_L01_004CB358();
         if (i != 0) {
             if (D_L02_001E8058[0] != 0) {
-                if (D_L02_001E8058[0] == *(u8 **)(st + 0x10)) {
+                if (D_L02_001E8058[0] == *(u8 **)(pvars + 0x10)) {
                     goto fail;
                 }
-                *(u128_0039C730 *)&dir = *(u128_0039C730 *)st;
+                *(u128_0039C730 *)&dir = *(u128_0039C730 *)pvars;
                 func_0038CE20(&dir, &dir, 1.5f);
                 dir.z = 1.0f;
                 dir.w = 5627.925f;
-                func_L01_00446760(&info, self, 0x10001, *(f32 *)(st + 0x14), &dir);
+                func_L01_00446760(&info, moby, 0x10001, *(f32 *)(pvars + 0x14), &dir);
                 *((u8 *)&info + 0x19) = 1;
-                *(u16 *)((u8 *)&info + 0x1A) = *(u16 *)(self + 0xAA);
+                *(u16 *)((u8 *)&info + 0x1A) = *(u16 *)(moby + 0xAA);
                 *((u8 *)&info + 0x18) = 0;
-                func_003D4D00(self + 0x10, 0, *(u8 **)(st + 0x10), &info, 0.6f);
-                func_L01_004450F0(self, 1, -1);
+                func_003D4D00(moby + 0x10, 0, *(u8 **)(pvars + 0x10), &info, 0.6f);
+                func_L01_004450F0(moby, 1, -1);
                 return;
             } else {
-                *(u128_0039C730 *)&dir = *(u128_0039C730 *)st;
+                *(u128_0039C730 *)&dir = *(u128_0039C730 *)pvars;
                 func_0038CE20(&dir, &dir, 3.0f);
                 dir.z = 1.0f;
                 dir.w = 5627.925f;
-                func_L01_00446760(&info, self, 0x10001, *(f32 *)(st + 0x14), &dir);
+                func_L01_00446760(&info, moby, 0x10001, *(f32 *)(pvars + 0x14), &dir);
                 *((u8 *)&info + 0x19) = 1;
-                *(u16 *)((u8 *)&info + 0x1A) = *(u16 *)(self + 0xAA);
+                *(u16 *)((u8 *)&info + 0x1A) = *(u16 *)(moby + 0xAA);
                 *((u8 *)&info + 0x18) = 0;
-                func_003D4D00(self + 0x10, 0, *(u8 **)(st + 0x10), &info, 0.6f);
-                func_L01_004450F0(self, 1, -1);
+                func_003D4D00(moby + 0x10, 0, *(u8 **)(pvars + 0x10), &info, 0.6f);
+                func_L01_004450F0(moby, 1, -1);
                 return;
             }
         }
     fail:
-        *(u128_0039C730 *)(self + 0x10) = *(u128_0039C730 *)&pos;
-        func_0038CE20(&dir, st, -0.5f);
+        *(u128_0039C730 *)(moby + 0x10) = *(u128_0039C730 *)&next_pos;
+        func_0038CE20(&dir, pvars, -0.5f);
         break;
     case 1:
         for (i = 0; i < 45; i++) {
-            vu0_v4 *pp = &pos;
-            pos = *(vu0_v4 *)(self + 0x10);
+            vu0_v4 *pp = &next_pos;
+            next_pos = *(vu0_v4 *)(moby + 0x10);
             func_003C4C18(pp, 0.25f);
-            pos.z += 0.25f;
-            a = func_00382538();
-            b = func_003824E0(1.0f, 8.0f);
-            c = func_003824E0(2.0f, 6.0f);
-            func_0038CE20(&hit.a, st, func_003824E0(0.0f, 0.0f) * 0.020000001f);
-            hit.a.x += func_0038D098(a) * (b * 0.020000001f);
-            hit.a.y += func_0038D0B0(a) * (b * 0.020000001f);
-            hit.a.z += c * 0.020000001f;
+            next_pos.z += 0.25f;
+            angle = func_00382538();
+            spread = func_003824E0(1.0f, 8.0f);
+            lift = func_003824E0(2.0f, 6.0f);
+            func_0038CE20(&hit.a, pvars, func_003824E0(0.0f, 0.0f) * 0.020000001f);
+            hit.a.x += func_0038D098(angle) * (spread * 0.020000001f);
+            hit.a.y += func_0038D0B0(angle) * (spread * 0.020000001f);
+            hit.a.z += lift * 0.020000001f;
             *(u128_0039C730 *)&hit.b = *(u128_0039C730 *)&hit.a;
             hit.b.z -= 0.2f;
             for (j = 14; j >= 0; j--) {
                 f32 s = func_003824E0(0.5f, 1.5f);
                 hit.a.w = s * 0.125f;
                 hit.b.w = s * 0.065f;
-                func_003C4C18(&pos, 0.125f);
+                func_003C4C18(&next_pos, 0.125f);
                 func_003C4C18(&hit.b, 0.010000001f);
                 m1 = func_0038DBD8(0x8000EEEE, 0x8000FF90, func_003824E0(0.0f, 1.0f));
                 m2 = func_0038DBD8(0xFFEE, 0xFFEE, func_003824E0(0.0f, 1.0f));
-                func_L01_00463378(&pos, &hit.a, &hit.b, m1, m2, 8, 0x19, (s32)((func_003824E0(5.0f, 25.0f) * 5.0f + 2.0f) / 6.0f), -1);
+                func_L01_00463378(&next_pos, &hit.a, &hit.b, m1, m2, 8, 0x19, (s32)((func_003824E0(5.0f, 25.0f) * 5.0f + 2.0f) / 6.0f), -1);
             }
         }
-        func_003C2880(self);
+        func_003C2880(moby);
         break;
     }
 }
@@ -163,32 +166,34 @@ typedef struct O_39CD18 {
 } O_39CD18;
 extern O_39CD18 *func_003C24B0(int a, int b);
 extern void func_0038D308(V4_39CD18 *a, V4_39CD18 *b);
-O_39CD18 *func_L02_0039CD18(O_39CD18 *a, V4_39CD18 *b, V4_39CD18 *c, float f) {
-    O_39CD18 *o = func_003C24B0(0x18A5, 0x80);
-    P_39CD18 *p;
+/* Spawns the Swamp Monster's spit (class 0x18A5) at `position` with the given velocity and
+   damage, owned by the monster. Returns the new moby, or 0 if no slot was free. */
+O_39CD18 *func_L02_0039CD18(O_39CD18 *owner, V4_39CD18 *velocity, V4_39CD18 *position, float damage) {
+    O_39CD18 *shot = func_003C24B0(0x18A5, 0x80);
+    P_39CD18 *pvars;
     V4_39CD18 tmp;
-    if (o != 0) {
-        o->b30 = 255;
-        o->s32 = 255;
-        o->b31 = 1;
-        o->b20 = 0;
-        p = o->p68;
-        o->q38 = a->q38;
-        o->v10 = *c;
-        p->v = *b;
-        p->f14 = f;
-        p->f20 = 0.15f;
-        p->owner = a;
-        o->flags |= 0x208;
-        o->vF0 = a->vF0;
-        func_0038D308(&o->vC0, &o->vF0);
-        o->flags |= 0x100;
-        o->b23 = 0x80;
-        o->f2C = 1.0f;
-        p->f24 = 0;
-        tmp = *c;
+    if (shot != 0) {
+        shot->b30 = 255;
+        shot->s32 = 255;
+        shot->b31 = 1;
+        shot->b20 = 0;
+        pvars = shot->p68;
+        shot->q38 = owner->q38;
+        shot->v10 = *position;
+        pvars->v = *velocity;
+        pvars->f14 = damage;
+        pvars->f20 = 0.15f;
+        pvars->owner = owner;
+        shot->flags |= 0x208;
+        shot->vF0 = owner->vF0;
+        func_0038D308(&shot->vC0, &shot->vF0);
+        shot->flags |= 0x100;
+        shot->b23 = 0x80;
+        shot->f2C = 1.0f;
+        pvars->f24 = 0;
+        tmp = *position;
     }
-    return o;
+    return shot;
 }
 /* localdecomp:end func_L02_0039CD18 */
 
@@ -228,73 +233,75 @@ extern int func_0038CB00(void *);
 extern void func_L01_00443B88(V4_39CE20 *v, float a, float b);
 extern float func_003C3BE8(float a, float b, float c);
 
+/* Update of a tipping platform. Once the hero has stood on it (probably) it shakes, swings down
+   to 75 degrees, stays there for 250 frames and swings back more slowly. */
 void func_L02_0039CE20(S_39CE20 *self) {
-    B_39CE20 *p = self->p68;
-    V4_39CE20 tmp;
+    B_39CE20 *pvars = self->p68;
+    V4_39CE20 jitter;
     func_L02_0039D160(self);
     if (self->f20 != 0) {
-        if (func_L01_004AA710(self, p->f74) == 0) {
-            p->f74 = func_003A52A0(0, 4, self);
+        if (func_L01_004AA710(self, pvars->f74) == 0) {
+            pvars->f74 = func_003A52A0(0, 4, self);
         }
     }
     switch (self->f20) {
     case 1:
         if (D_001A4BE0_39CE20.f35C == self && D_001A4BE0_39CE20.f360 >= 2) {
             self->f20 = 2;
-            p->f78 = (p->f7C * 5 + 2) / 6;
-            p->f70 = 1.0f / p->f78;
+            pvars->f78 = (pvars->f7C * 5 + 2) / 6;
+            pvars->f70 = 1.0f / pvars->f78;
             func_003A52A0(2, 0, self);
         }
         break;
     case 2:
-        if (func_0038CB00(&p->f78)) {
-            p->f6C &= -2;
+        if (func_0038CB00(&pvars->f78)) {
+            pvars->f6C &= -2;
             self->f20 = 3;
-            p->f78 = (p->f7E * 5 + 2) / 6;
-            p->f70 = 1.0f / p->f78;
-            self->f10 = p->f80;
-            self->f14 = p->f84;
-            self->f18 = p->f88;
-            self->f1C = p->f8C;
-            p->f7A = 1;
+            pvars->f78 = (pvars->f7E * 5 + 2) / 6;
+            pvars->f70 = 1.0f / pvars->f78;
+            self->f10 = pvars->f80;
+            self->f14 = pvars->f84;
+            self->f18 = pvars->f88;
+            self->f1C = pvars->f8C;
+            pvars->f7A = 1;
             func_003A52A0(3, 0, self);
-        } else if (p->f7A != 0) {
-            p->f80 = self->f10;
-            p->f84 = self->f14;
-            p->f88 = self->f18;
-            p->f8C = self->f1C;
-            func_L01_00443B88(&tmp, 0.0f, 0.1f);
-            vec_add_ab(&self->f10, &self->f10, &tmp);
-            p->f7A = 0;
+        } else if (pvars->f7A != 0) {
+            pvars->f80 = self->f10;
+            pvars->f84 = self->f14;
+            pvars->f88 = self->f18;
+            pvars->f8C = self->f1C;
+            func_L01_00443B88(&jitter, 0.0f, 0.1f);
+            vec_add_ab(&self->f10, &self->f10, &jitter);
+            pvars->f7A = 0;
         } else {
-            self->f10 = p->f80;
-            self->f14 = p->f84;
-            self->f18 = p->f88;
-            self->f1C = p->f8C;
-            p->f7A = 1;
+            self->f10 = pvars->f80;
+            self->f14 = pvars->f84;
+            self->f18 = pvars->f88;
+            self->f1C = pvars->f8C;
+            pvars->f7A = 1;
         }
         break;
     case 3:
-        if (func_0038CB00(&p->f78)) {
-            p->f78 = 250;
+        if (func_0038CB00(&pvars->f78)) {
+            pvars->f78 = 250;
             self->f20 = 4;
         } else {
-            self->fF0 = func_003C3BE8(1.3089969f, 0.0f, p->f78 * p->f70);
+            self->fF0 = func_003C3BE8(1.3089969f, 0.0f, pvars->f78 * pvars->f70);
         }
         break;
     case 4:
-        if (func_0038CB00(&p->f78)) {
+        if (func_0038CB00(&pvars->f78)) {
             func_003A52A0(3, 0, self);
-            p->f78 = (p->f7E * 15 + 2) / 6;
-            p->f70 = 1.0f / p->f78;
+            pvars->f78 = (pvars->f7E * 15 + 2) / 6;
+            pvars->f70 = 1.0f / pvars->f78;
             self->f20 = 5;
         }
         break;
     case 5:
-        if (func_0038CB00(&p->f78)) {
+        if (func_0038CB00(&pvars->f78)) {
             self->f20 = 1;
         } else {
-            self->fF0 = func_003C3BE8(0.0f, 1.3089969f, p->f78 * p->f70);
+            self->fF0 = func_003C3BE8(0.0f, 1.3089969f, pvars->f78 * pvars->f70);
         }
         break;
     case 6:
@@ -324,17 +331,21 @@ __asm__(".extern D_001C5290, 16");
 extern s32 D_001D545C;
 __asm__(".extern D_001D545C, 16");
 
+/* First-frame setup of the tipping platform: moves to state 1 and scales the shake time by the
+   hero's deaths in this area (capped at 3). */
 void func_L02_0039D160(S_39D160 *self) {
-    B_39D160 *p;
-    s32 v;
+    B_39D160 *pvars;
+    s32 deaths;
     if (self->f20 == 0) {
-        p = self->p68;
-        p->f7A = 1;
-        p->flags6C |= 1;
+        pvars = self->p68;
+        pvars->f7A = 1;
+        pvars->flags6C |= 1;
         self->f20 = 1;
-        v = D_001C5290[D_001D545C][self->fB0];
-        if (v >= 4) v = 3;
-        p->f7C = p->f7C * (s32)(v * 0.3f + 1.0f);
+        deaths = D_001C5290[D_001D545C][self->fB0];
+        if (deaths >= 4) deaths = 3;
+        /* The factor truncates to 1 for every count from 0 to 3, so the shake time does not
+           change. */
+        pvars->f7C = pvars->f7C * (s32)(deaths * 0.3f + 1.0f);
     }
 }
 /* localdecomp:end func_L02_0039D160 */
@@ -394,117 +405,120 @@ extern int func_003A52A0(int, int, void *);
 extern void func_003A4F28(s32);
 extern s32 func_00382380(void *, s32, s32);
 
+/* Update of a two-pose moving structure: waits for the hero to enter a shape group (or for a
+   moby group to be cleared, or a saved progress flag), then over 100 frames swings 90 degrees,
+   optionally dropping or rising 10 units. One variant swings back when the hero enters a cuboid. */
 void func_L02_0039D200(S_39D200 *self) {
-    B_39D200 *p = self->p68;
-    float one, t, a;
-    E_39D200 *e;
-    s32 i;
+    B_39D200 *pvars = self->p68;
+    float gain, damping, time_left;
+    E_39D200 *slot;
+    s32 sound_slot;
     func_L02_0039D680(self);
     switch (self->f20) {
     case 1:
-        if (p->f0 == -1) break;
-        if (func_L01_00456500(D_001A4C60, p->f0) == 0) break;
-        if (p->fA4 != 0 && (D_001BBC40[D_001D545C_sda][self->fB0] & 0x80)) break;
-        if (p->fA0 != -1) func_003C5D60(p->fA0);
+        if (pvars->f0 == -1) break;
+        if (func_L01_00456500(D_001A4C60, pvars->f0) == 0) break;
+        if (pvars->fA4 != 0 && (D_001BBC40[D_001D545C_sda][self->fB0] & 0x80)) break;
+        if (pvars->fA0 != -1) func_003C5D60(pvars->fA0);
         self->f20 = 3;
-        p->f74 = 0;
-        p->f4 = 100;
-        one = 1.0f;
-        t = p->f74;
-        func_L01_0044E850(self, p->v10, 0, one, t);
+        pvars->f74 = 0;
+        pvars->f4 = 100;
+        gain = 1.0f;
+        damping = pvars->f74;
+        func_L01_0044E850(self, pvars->v10, 0, gain, damping);
         break;
     case 2:
-        if (p->f0 != -1 && func_L01_00456500(D_001A4C60, p->f0) != 0) {
+        if (pvars->f0 != -1 && func_L01_00456500(D_001A4C60, pvars->f0) != 0) {
             self->f20 = 4;
-            p->f74 = 0;
-            p->f4 = 100;
-            one = 1.0f;
-            t = p->f74;
-            func_L01_0044E850(self, p->v10, 0, one, t);
+            pvars->f74 = 0;
+            pvars->f4 = 100;
+            gain = 1.0f;
+            damping = pvars->f74;
+            func_L01_0044E850(self, pvars->v10, 0, gain, damping);
         }
-        if (p->f98 != 0xFF && D_L02_0021B460[p->f98] != 0) {
-            if (func_L01_00445AD0(p->f98, -1, 0) == 0) {
+        if (pvars->f98 != 0xFF && D_L02_0021B460[pvars->f98] != 0) {
+            if (func_L01_00445AD0(pvars->f98, -1, 0) == 0) {
                 self->f20 = 4;
-                p->f74 = 0;
-                p->f4 = 100;
-                one = 1.0f;
-                t = p->f74;
-                func_L01_0044E850(self, p->v10, 0, one, t);
+                pvars->f74 = 0;
+                pvars->f4 = 100;
+                gain = 1.0f;
+                damping = pvars->f74;
+                func_L01_0044E850(self, pvars->v10, 0, gain, damping);
             } else {
                 if (D_001BBC40[D_001D545C_sda][self->fB0] & 0x80) {
                     self->f20 = 4;
-                    p->f74 = 0;
-                    p->f4 = 100;
-                    one = 1.0f;
-                    t = p->f74;
-                    func_L01_0044E850(self, p->v10, 0, one, t);
+                    pvars->f74 = 0;
+                    pvars->f4 = 100;
+                    gain = 1.0f;
+                    damping = pvars->f74;
+                    func_L01_0044E850(self, pvars->v10, 0, gain, damping);
                 }
                 break;
             }
         }
         if (D_001BBC40[D_001D545C][self->fB0] & 0x80) {
             self->f20 = 4;
-            p->f74 = 0;
-            p->f4 = 100;
-            one = 1.0f;
-            t = p->f74;
-            func_L01_0044E850(self, p->v10, 0, one, t);
+            pvars->f74 = 0;
+            pvars->f4 = 100;
+            gain = 1.0f;
+            damping = pvars->f74;
+            func_L01_0044E850(self, pvars->v10, 0, gain, damping);
         }
         break;
     case 3:
-        if (func_0038CB00(&p->f4)) {
+        if (func_0038CB00(&pvars->f4)) {
             self->f20 = 6;
             break;
         }
-        a = (float)p->f4 * p->f8;
-        if (p->f90 != 0) {
-            p->f74 = func_003C3BE8(6.2831855f, 0.0f, a);
-            func_L01_0044E850(self, p->v10, 0, 1.0f, 0.0f);
-            self->fF4 = func_003C3BE8(-1.5707964f, 0.0f, a);
-            self->f18 = func_003C3BE8(p->fC + 10.0f, p->fC, a);
+        time_left = (float)pvars->f4 * pvars->f8;
+        if (pvars->f90 != 0) {
+            pvars->f74 = func_003C3BE8(6.2831855f, 0.0f, time_left);
+            func_L01_0044E850(self, pvars->v10, 0, 1.0f, 0.0f);
+            self->fF4 = func_003C3BE8(-1.5707964f, 0.0f, time_left);
+            self->f18 = func_003C3BE8(pvars->fC + 10.0f, pvars->fC, time_left);
         } else {
-            self->fF4 = func_003C3BE8(1.5707964f, 0.0f, a);
+            self->fF4 = func_003C3BE8(1.5707964f, 0.0f, time_left);
         }
         goto tail;
     case 4:
-        if (func_0038CB00(&p->f4)) {
+        if (func_0038CB00(&pvars->f4)) {
             self->f20 = 5;
             break;
         }
-        a = (float)p->f4 * p->f8;
-        if (p->f90 != 0) {
-            p->f74 = func_003C3BE8(0.0f, 6.2831855f, a);
-            func_L01_0044E850(self, p->v10, 0, 1.0f, 0.0f);
-            self->fF4 = func_003C3BE8(0.0f, -1.5707964f, a);
-            self->f18 = func_003C3BE8(p->fC, p->fC + 10.0f, a);
+        time_left = (float)pvars->f4 * pvars->f8;
+        if (pvars->f90 != 0) {
+            pvars->f74 = func_003C3BE8(0.0f, 6.2831855f, time_left);
+            func_L01_0044E850(self, pvars->v10, 0, 1.0f, 0.0f);
+            self->fF4 = func_003C3BE8(0.0f, -1.5707964f, time_left);
+            self->f18 = func_003C3BE8(pvars->fC, pvars->fC + 10.0f, time_left);
         } else {
-            self->fF4 = func_003C3BE8(0.0f, 1.5707964f, a);
+            self->fF4 = func_003C3BE8(0.0f, 1.5707964f, time_left);
         }
     tail:
-        if (func_L01_004AA710(self, p->f94) == 0) {
-            p->f94 = func_003A52A0(0, 4, self);
+        if (func_L01_004AA710(self, pvars->f94) == 0) {
+            pvars->f94 = func_003A52A0(0, 4, self);
         }
         break;
     case 5:
     case 6:
-        p->f74 = 0;
-        one = 1.0f;
-        t = p->f74;
-        func_L01_0044E850(self, p->v10, 0, one, t);
-        i = p->f94;
-        if (i != -1) {
-            e = (E_39D200 *)&D_001A30B0[i << 7];
-            if (e->fDC == self && e->fD0 != 0) func_003A4F28(i);
+        pvars->f74 = 0;
+        gain = 1.0f;
+        damping = pvars->f74;
+        func_L01_0044E850(self, pvars->v10, 0, gain, damping);
+        sound_slot = pvars->f94;
+        if (sound_slot != -1) {
+            slot = (E_39D200 *)&D_001A30B0[sound_slot << 7];
+            if (slot->fDC == self && slot->fD0 != 0) func_003A4F28(sound_slot);
         }
-        p->f94 = -1;
+        pvars->f94 = -1;
         if (self->f20 == 6) {
-            if (func_00382380(D_001A4C60, p->f9C, 0) != 0) {
+            if (func_00382380(D_001A4C60, pvars->f9C, 0) != 0) {
                 self->f20 = 4;
-                p->f74 = 0;
-                p->f4 = 100;
-                one = 1.0f;
-                t = p->f74;
-                func_L01_0044E850(self, p->v10, 0, one, t);
+                pvars->f74 = 0;
+                pvars->f4 = 100;
+                gain = 1.0f;
+                damping = pvars->f74;
+                func_L01_0044E850(self, pvars->v10, 0, gain, damping);
             }
         }
         break;
@@ -545,33 +559,36 @@ extern u8 D_001BBC40[][16];
 __asm__(".extern D_001BBC40, 16");
 extern void func_L01_0044E850(void *a, void *b, int c, float x, float y);
 
+/* First-frame setup of the two-pose structure: remembers its height and resets its joint spring.
+   One that starts deployed is placed in the swung pose, unless its saved progress flag says it
+   already moved back. */
 void func_L02_0039D680(S_39D680 *self) {
-    B_39D680 *p;
-    float t;
-    u8 st;
-    float one;
+    B_39D680 *pvars;
+    float damping;
+    u8 state;
+    float gain;
     if (self->f20 == 0) {
-        p = self->p68;
-        p->fC = self->f18;
-        p->f74 = 0;
-        p->f8 = 0.01f;
-        one = 1.0f;
-        t = p->f74;
-        func_L01_0044E850(self, p->v10, 0, one, t);
-        p->f74 = t;
-        func_L01_0044E850(self, p->v10, 0, one, t);
-        if (p->f6 != 0) {
-            if (p->fA4 == 0 || (D_001BBC40[D_001D545C_sda][self->fB0] & 0x80) == 0) {
-                if (p->f90 != 0) {
+        pvars = self->p68;
+        pvars->fC = self->f18;
+        pvars->f74 = 0;
+        pvars->f8 = 0.01f;
+        gain = 1.0f;
+        damping = pvars->f74;
+        func_L01_0044E850(self, pvars->v10, 0, gain, damping);
+        pvars->f74 = damping;
+        func_L01_0044E850(self, pvars->v10, 0, gain, damping);
+        if (pvars->f6 != 0) {
+            if (pvars->fA4 == 0 || (D_001BBC40[D_001D545C_sda][self->fB0] & 0x80) == 0) {
+                if (pvars->f90 != 0) {
                     self->fF4 = -1.5707964f;
-                    self->f18 = p->fC + 10.0f;
+                    self->f18 = pvars->fC + 10.0f;
                 } else {
                     self->fF4 = 1.5707964f;
                 }
             }
-            st = 2;
-        } else st = 1;
-        self->f20 = st;
+            state = 2;
+        } else state = 1;
+        self->f20 = state;
     }
 }
 /* localdecomp:end func_L02_0039D680 */
@@ -581,14 +598,14 @@ LINKER_REMNANT("asm/levels", func_L02_0039D7C0);
 /* localdecomp:start func_L02_0039D7D0 */
 typedef struct {
     s32 f0;
-    s32 f4;
+    s32 timer;
     f32 f8;
-    u8 fC;
+    u8 caught_hero;
     u8 padD;
     u8 fE;
-    u8 fF;
-    vu0_v4 v10;
-    s32 f20;
+    u8 triggered;
+    vu0_v4 home;
+    s32 sound_slot;
     s32 f24;
 } P_39D7D0;
 typedef struct {
@@ -670,17 +687,20 @@ extern void func_L01_00470668(void *, void *, s32, f32);
 extern s32 func_L01_004AA710(void *, s32);
 extern void func_003A4F28(s32);
 
+/* Update of a trap that waits to be triggered, shoots a head out 4.6 units along its facing,
+   damages what is in front of it, holds, and draws back. A hero caught by it is forced into
+   another state and carried until it has mostly retracted. */
 void func_L02_0039D7D0(O_39D7D0 *self) {
-    P_39D7D0 *p;
+    P_39D7D0 *pvars;
     s32 i;
     s32 j;
-    s32 id;
-    s32 n;
-    s32 found;
-    E_39D7D0 *e;
+    s32 slot;
+    s32 hit_count;
+    s32 hit_something;
+    E_39D7D0 *slot_record;
 
     func_L02_0039E208(self);
-    p = self->p;
+    pvars = self->p;
 
     if (D_001A4BE0.f35C == self && D_001A4BE0.f360 >= 2) {
         S_39D7D0 s;
@@ -694,36 +714,36 @@ void func_L02_0039D7D0(O_39D7D0 *self) {
     }
     switch (self->state) {
     case 2:
-        if (func_0038CAD0(&p->f4)) {
+        if (func_0038CAD0(&pvars->timer)) {
             self->state = 3;
-            p->f4 = 30;
+            pvars->timer = 30;
         }
         break;
     case 3:
-        if (func_0038CAD0(&p->f4)) {
+        if (func_0038CAD0(&pvars->timer)) {
             self->state = 4;
-            p->fC = 0;
-            p->f4 = 20;
-            p->f8 = 0.05f;
-            p->f20 = func_003A52A0(0, 4, self);
+            pvars->caught_hero = 0;
+            pvars->timer = 20;
+            pvars->f8 = 0.05f;
+            pvars->sound_slot = func_003A52A0(0, 4, self);
         }
         break;
     case 4:
-        if (func_0038CAD0(&p->f4)) {
+        if (func_0038CAD0(&pvars->timer)) {
             self->state = 5;
-            p->f4 = 90;
-            p->f8 = 0.011111111f;
+            pvars->timer = 90;
+            pvars->f8 = 0.011111111f;
         } else {
             vu0_v4 w;
             vu0_v4 v;
             {
             *(vu0_q *)&v = 0;
-            v.x = func_003C4088(4.6f, 0.0f, (f32)p->f4 * p->f8);
+            v.x = func_003C4088(4.6f, 0.0f, (f32)pvars->timer * pvars->f8);
             w = v;
             func_0038D000(&w, &w, &self->vC0);
-            vec_add_ab(&self->pos, &p->v10, &w);
+            vec_add_ab(&self->pos, &pvars->home, &w);
             }
-            if (p->f24 != 0 && p->fC != 0) {
+            if (pvars->f24 != 0 && pvars->caught_hero != 0) {
                 func_L02_004D36C0(0x31, 1);
                 D_001A4BE0.f25C0->f9C = -1;
                 if (func_0038CE68(&self->rot, &D_001A4BE0.rot) > 0.0f) {
@@ -736,7 +756,7 @@ void func_L02_0039D7D0(O_39D7D0 *self) {
                 D_001A4BE0.f22D4 = 0.2f;
             }
         }
-        if (p->f24 != 0) {
+        if (pvars->f24 != 0) {
             vu0_v4 v;
             vu0_v4 u;
             vu0_v4 d;
@@ -746,31 +766,31 @@ void func_L02_0039D7D0(O_39D7D0 *self) {
             v.x = 7.5f;
             v.z = 1.5f;
             func_0038D000(&v, &v, &self->vC0);
-            found = 0;
-            vec_add_ab(&u, &p->v10, &v);
-            if (p->fC == 0 && p->f4 < 2 && p->f0 != -1) {
-                n = func_003D4D00(&u, D_L02_001DDBF8, 0, self->fB8, 0);
-                if (n != 0) {
+            hit_something = 0;
+            vec_add_ab(&u, &pvars->home, &v);
+            if (pvars->caught_hero == 0 && pvars->timer < 2 && pvars->f0 != -1) {
+                hit_count = func_003D4D00(&u, D_L02_001DDBF8, 0, self->fB8, 0);
+                if (hit_count != 0) {
                     *(vu0_q *)&d = 0;
                     d.x = -1.0f;
                     d.y = 1.0f;
                     d.w = 5627.9248f;
-                    for (j = 0; j < n; j++) {
+                    for (j = 0; j < hit_count; j++) {
                         if (D_L02_001EC0C0[j]->fAA == 0x18BD) continue;
-                        if (func_L01_00456500(&D_L02_001EC0C0[j]->pos, p->f0) == 0) continue;
-                        if (D_L02_001EC0C0[j]->fAA == 0) p->fC = 1;
+                        if (func_L01_00456500(&D_L02_001EC0C0[j]->pos, pvars->f0) == 0) continue;
+                        if (D_L02_001EC0C0[j]->fAA == 0) pvars->caught_hero = 1;
                         func_L01_00446760(&s, self, 0x10001, func_L01_0041A4F0() != 0 ? D_L02_002EF1F0[D_001D545C_sda] : 1.0f, &d);
                         s.f18 = 0;
                         s.f19 = 1;
                         s.f1A = self->fAA;
                         func_L01_00446978(D_L02_001EC0C0[j], &s);
-                        found = 1;
+                        hit_something = 1;
                     }
                 }
             }
-            if (found) {
+            if (hit_something) {
                 func_003A52A0(3, 0, self);
-                if (p->fC != 0) {
+                if (pvars->caught_hero != 0) {
                     func_L01_004F4E70(0x14, 0);
                     func_L01_003F1F20(0x12, 0);
                     D_001A4BE0.f20E = 0x25;
@@ -783,29 +803,29 @@ void func_L02_0039D7D0(O_39D7D0 *self) {
             vu0_v4 u;
             vu0_v4 w;
             vu0_v4 q;
-            f32 f;
-            u8 *rr;
-            s32 cnt;
+            f32 size;
+            u8 *particle;
+            s32 count;
             s32 r;
             {
             *(vu0_q *)&v = 0;
             v.x = 3.2f;
             v.z = 1.5f;
-            cnt = 75;
+            count = 75;
             func_0038D000(&v, &v, &self->vC0);
             vec_add_ba(&v, &self->pos, &v);
-            if (func_0038CF38(&self->pos, D_L02_001E1300) > 20.0f) cnt = 25;
-            for (i = 0; i < cnt; i++) {
-                f = func_003824E0(0.25f, 1.5f) * 210000.0f;
+            if (func_0038CF38(&self->pos, D_L02_001E1300) > 20.0f) count = 25;
+            for (i = 0; i < count; i++) {
+                size = func_003824E0(0.25f, 1.5f) * 210000.0f;
                 func_003C4840(&q, &self->vC0, func_L01_0044AE78((f32)i * 0.41887903f + func_L01_00443A18(0.0f, 0.06981317f)));
                 func_0038D850(&w, &self->vE0, &q);
                 vec_add_ab(&u, &v, &w);
                 func_0038CE20(&w, &w, func_003824E0(3.0f, 5.0f) * 0.020000001f);
                 r = func_00382468(3) - 1;
-                rr = func_L01_0046FB40(&u, &w, (func_00382498(40, 70) * 5 + 2) / 6, 0x7F7F7F, r, 0x40, 0, f, f, 0.0f, 0);
-                if (rr != 0) {
-                    rr[2] = D_L02_0021E0D8.p[23][0];
-                    rr[3] = 0x44;
+                particle = func_L01_0046FB40(&u, &w, (func_00382498(40, 70) * 5 + 2) / 6, 0x7F7F7F, r, 0x40, 0, size, size, 0.0f, 0);
+                if (particle != 0) {
+                    particle[2] = D_L02_0021E0D8.p[23][0];
+                    particle[3] = 0x44;
                 }
                 if (func_00382468(3) == 0) {
                     func_0038CE20(&w, &w, 4.0f);
@@ -813,53 +833,53 @@ void func_L02_0039D7D0(O_39D7D0 *self) {
                     func_L01_00470668(&u, &w, (func_00382498(10, 20) * 5 + 2) / 6, 0.0f);
                 }
             }
-            if (func_L01_004AA710(self, p->f20) != 0) {
-                id = p->f20;
-                if (id != -1) {
-                    e = (E_39D7D0 *)&D_001A30B0[id << 7];
-                    if (e->fDC == self && e->fD0 != 0) func_003A4F28(id);
+            if (func_L01_004AA710(self, pvars->sound_slot) != 0) {
+                slot = pvars->sound_slot;
+                if (slot != -1) {
+                    slot_record = (E_39D7D0 *)&D_001A30B0[slot << 7];
+                    if (slot_record->fDC == self && slot_record->fD0 != 0) func_003A4F28(slot);
                 }
-                p->f20 = -1;
+                pvars->sound_slot = -1;
             }
             func_003A52A0(1, 0, self);
             }
         }
         break;
     case 5:
-        if (func_0038CAD0(&p->f4)) {
-            if (p->fF != 0) {
+        if (func_0038CAD0(&pvars->timer)) {
+            if (pvars->triggered != 0) {
                 self->state = 3;
-                p->f4 = 30;
+                pvars->timer = 30;
             } else {
                 self->state = 1;
             }
-            if (func_L01_004AA710(self, p->f20) != 0) {
-                id = p->f20;
-                if (id != -1) {
-                    e = (E_39D7D0 *)&D_001A30B0[id << 7];
-                    if (e->fDC == self && e->fD0 != 0) func_003A4F28(id);
+            if (func_L01_004AA710(self, pvars->sound_slot) != 0) {
+                slot = pvars->sound_slot;
+                if (slot != -1) {
+                    slot_record = (E_39D7D0 *)&D_001A30B0[slot << 7];
+                    if (slot_record->fDC == self && slot_record->fD0 != 0) func_003A4F28(slot);
                 }
-                p->f20 = -1;
+                pvars->sound_slot = -1;
             }
         } else {
             vu0_v4 w;
             vu0_v4 v;
-            if (func_L01_004AA710(self, p->f20) == 0) {
-                p->f20 = func_003A52A0(2, 4, self);
+            if (func_L01_004AA710(self, pvars->sound_slot) == 0) {
+                pvars->sound_slot = func_003A52A0(2, 4, self);
             }
             *(vu0_q *)&v = 0;
-            v.x = func_003C3BE8(0.0f, 4.6f, (f32)p->f4 * p->f8);
+            v.x = func_003C3BE8(0.0f, 4.6f, (f32)pvars->timer * pvars->f8);
             w = v;
             func_0038D000(&w, &w, &self->vC0);
-            vec_add_ab(&self->pos, &p->v10, &w);
+            vec_add_ab(&self->pos, &pvars->home, &w);
         }
-        if (p->f24 != 0 && p->fC != 0) {
-            if (p->f4 < 50) {
-                if (p->f4 >= 34) {
+        if (pvars->f24 != 0 && pvars->caught_hero != 0) {
+            if (pvars->timer < 50) {
+                if (pvars->timer >= 34) {
                     f32 t;
                     func_L02_004D36C0(0x74, 1);
                     D_001A4BE0.f25C0->f9C = -1;
-                    t = 1.0f / (f32)(p->f4 - 33);
+                    t = 1.0f / (f32)(pvars->timer - 33);
                     D_001A4BE0.f2888 = 1;
                     D_001A4BE0.f22D0 = D_001A4BE0.f22D8 = 1.3f - t * 0.3f;
                     D_001A4BE0.f22D4 = t * 0.8f + 0.2f;
@@ -867,7 +887,7 @@ void func_L02_0039D7D0(O_39D7D0 *self) {
                     func_L02_004D36C0(0, 1);
                     D_001A4BE0.f25C0->f9C = 0;
                     D_001A4BE0.f2888 = 0;
-                    p->fC = 0;
+                    pvars->caught_hero = 0;
                 }
             } else {
                 func_L02_004D36C0(0x31, 1);
@@ -884,16 +904,16 @@ void func_L02_0039D7D0(O_39D7D0 *self) {
         }
         break;
     case 1:
-        if (p->fF != 0) {
-            if (p->fE == 0) {
-                p->f4 = 0;
-            } else if (p->fE == 1) {
-                p->f4 = 30;
+        if (pvars->triggered != 0) {
+            if (pvars->fE == 0) {
+                pvars->timer = 0;
+            } else if (pvars->fE == 1) {
+                pvars->timer = 30;
             } else {
-                p->f4 = 60;
+                pvars->timer = 60;
             }
             self->state = 2;
-            p->fF = 0;
+            pvars->triggered = 0;
         }
         break;
     }
@@ -920,20 +940,22 @@ typedef struct A_39E208 {
     B_39E208 *b;
 } A_39E208;
 
-void func_L02_0039E208(A_39E208 *a) {
-    B_39E208 *b;
-    if (a->active == 0) {
-        b = a->b;
-        b->v = a->v;
-        if (b->kind == 0) {
-            b->timer = 0;
-        } else if (b->kind == 1) {
-            b->timer = 30;
+/* First-frame setup of the trap: saves its home position, sets the start delay (0, 30 or 60
+   frames by its kind) and moves to state 1. */
+void func_L02_0039E208(A_39E208 *moby) {
+    B_39E208 *pvars;
+    if (moby->active == 0) {
+        pvars = moby->b;
+        pvars->v = moby->v;
+        if (pvars->kind == 0) {
+            pvars->timer = 0;
+        } else if (pvars->kind == 1) {
+            pvars->timer = 30;
         } else {
-            b->timer = 60;
+            pvars->timer = 60;
         }
-        a->flag = 255;
-        a->active = 1;
+        moby->flag = 255;
+        moby->active = 1;
     }
 }
 /* localdecomp:end func_L02_0039E208 */

@@ -37,96 +37,99 @@ extern s32 func_00382498(s32, s32);
 extern f32 func_003824E0(f32, f32);
 extern void func_L31_00344C30(void *, s32, f32 *);
 
-s32 func_L31_00344FC8(O_00344FC8 *o) {
-    S_00344FC8 *s = o->s;
+/* Returns the index of the spawner entry to use next, by mode: 0 cycles through the entries,
+   repeating each by its weight; 1 is a weighted random pick; 2 picks at random among the entries
+   on one side of the hero or the other. */
+s32 func_L31_00344FC8(O_00344FC8 *spawner) {
+    S_00344FC8 *vars = spawner->s;
     s32 i;
-    s32 n;
+    s32 count;
 
-    if (s->mode == 1) {
-        s32 w;
+    if (vars->mode == 1) {
+        s32 pick;
         i = 0;
-        w = func_00382498(0, s->total - 1);
-        n = s->count;
-        for (; i < n && s->e[i].weight < w; w -= s->e[i].weight, i++) {
+        pick = func_00382498(0, vars->total - 1);
+        count = vars->count;
+        for (; i < count && vars->e[i].weight < pick; pick -= vars->e[i].weight, i++) {
         }
         return i;
-    } else if (s->mode == 2) {
+    } else if (vars->mode == 2) {
         f32 buf[4];
         f32 a;
-        s32 lo = 0;
-        s32 hi = 0;
+        s32 count_a = 0;
+        s32 count_b = 0;
         s32 k;
-        s32 w;
-        s32 flag = 1;
+        s32 pick;
+        s32 facing_a = 1;
 
         a = fabs_asm(func_0038DB00(D_L31_001DCFBC, D_001A4BE0.hero_moby->rotation.z));
         if (!(a < fabs_asm(func_0038DB00(D_L31_001DCFC0, D_001A4BE0.hero_moby->rotation.z)))) {
-            flag = 0;
+            facing_a = 0;
         }
         for (k = 0; k < 8; k++) {
             f32 x, hx;
-            func_L31_00344C30(o, k, buf);
+            func_L31_00344C30(spawner, k, buf);
             x = buf[0];
             hx = D_001A4BE0.hero_moby->position.x;
             if (fabs_asm(x - hx) < D_L31_001DCFB8) continue;
-            if (s->e[k].weight == 0xFF) continue;
-            if ((x < hx && !flag) || (hx < x && flag)) {
-                lo++;
+            if (vars->e[k].weight == 0xFF) continue;
+            if ((x < hx && !facing_a) || (hx < x && facing_a)) {
+                count_a++;
             } else {
-                hi++;
+                count_b++;
             }
         }
-        if (D_L31_001DCFC4 < func_003824E0(0.0f, 1.0f) && hi > 0) {
-            w = func_00382498(0, hi - 1);
+        if (D_L31_001DCFC4 < func_003824E0(0.0f, 1.0f) && count_b > 0) {
+            pick = func_00382498(0, count_b - 1);
             for (k = 0; k < 8; k++) {
                 f32 x, hx;
-                func_L31_00344C30(o, k, buf);
+                func_L31_00344C30(spawner, k, buf);
                 x = buf[0];
                 hx = D_001A4BE0.hero_moby->position.x;
-                if ((x < hx && flag) || (hx < x && !flag)) {
-                    if (s->e[k].weight != 0xFF) {
-                        if (w <= 0) return k;
-                        w--;
+                if ((x < hx && facing_a) || (hx < x && !facing_a)) {
+                    if (vars->e[k].weight != 0xFF) {
+                        if (pick <= 0) return k;
+                        pick--;
                     }
                 }
             }
             return 0;
-        } else if (lo > 0) {
-            w = func_00382498(0, lo - 1);
+        } else if (count_a > 0) {
+            pick = func_00382498(0, count_a - 1);
             for (k = 0; k < 8; k++) {
                 f32 x, hx;
-                func_L31_00344C30(o, k, buf);
+                func_L31_00344C30(spawner, k, buf);
                 x = buf[0];
                 hx = D_001A4BE0.hero_moby->position.x;
-                if ((x < hx && !flag) || (hx < x && flag)) {
-                    if (s->e[k].weight != 0xFF) {
-                        if (w <= 0) return k;
-                        w--;
+                if ((x < hx && !facing_a) || (hx < x && facing_a)) {
+                    if (vars->e[k].weight != 0xFF) {
+                        if (pick <= 0) return k;
+                        pick--;
                     }
                 }
             }
             return 0;
         }
         return 0;
-    } else if (s->mode == 0) {
-        u8 c;
-        s32 cur;
-        s32 acc = 0;
+    } else if (vars->mode == 0) {
+        u8 count_all;
+        s32 cursor;
+        s32 total = 0;
         i = 0;
-        if (s->cursor >= s->total) {
-            s->cursor -= s->total;
+        if (vars->cursor >= vars->total) {
+            vars->cursor -= vars->total;
         }
-        if ((c = s->count) != 0) {
-            cur = s->cursor;
-            if (s->e[0].weight <= cur) {
+        if ((count_all = vars->count) != 0) {
+            cursor = vars->cursor;
+            if (vars->e[0].weight <= cursor) {
                 do {
-                    acc += s->e[i].weight;
+                    total += vars->e[i].weight;
                     i++;
-                } while (i < c && s->e[i].weight + acc <= cur);
+                } while (i < count_all && vars->e[i].weight + total <= cursor);
             }
         }
-        if (i == s->count) i = 0;
-        s->cursor++;
+        if (i == vars->count) i = 0;
+        vars->cursor++;
         return i;
     }
     return 0;

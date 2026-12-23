@@ -25,45 +25,48 @@ extern void func_003C2880(char *);
 void func_L30_0034C040(char *);
 void func_L30_0034C0E8(char *);
 
-void func_L30_0034BE60(char *a0) {
-    char *s3 = *(char **)(a0 + 0x68);
-    S_0034BE60 buf;
-    char *p;
+/* Update of a vid-comic shot: flies along its velocity until it hits the world or its timer runs
+   out, damages what it hits unless that is its shooter or a moby of class 0x15F9, then removes
+   itself and its light. */
+void func_L30_0034BE60(char *moby) {
+    char *pvars = *(char **)(moby + 0x68);
+    S_0034BE60 probe;
+    char *hit_moby;
 
-    switch (*(u8 *)(a0 + 0x20)) {
+    switch (*(u8 *)(moby + 0x20)) {
     case 0:
-        *(s32 *)(s3 + 0x28) = -1;
-        func_L01_004450F0(a0, 1, -1);
+        *(s32 *)(pvars + 0x28) = -1;
+        func_L01_004450F0(moby, 1, -1);
         break;
     case 1:
-        *(f32 *)(a0 + 0xF0) = func_0038DAB8(*(f32 *)(a0 + 0xF0), 0.12566371f);
-        vec_add_ba(&buf.pos, a0 + 0x10, s3);
-        func_L01_00446760(buf.pad10, a0, 1, *(f32 *)(s3 + 0x18), s3);
-        buf.h2A = *(u16 *)(a0 + 0xAA);
-        if (func_003D3CB0(a0 + 0x10, &buf, 0, a0, buf.pad10) == 0
-            && func_L01_003FB640(a0 + 0x10, 0, a0, 0.3f) == 0
-            && func_0038CAD0(s3 + 0x10) == 0) {
-            *(vu0_q *)(a0 + 0x10) = *(vu0_q *)&buf.pos;
+        *(f32 *)(moby + 0xF0) = func_0038DAB8(*(f32 *)(moby + 0xF0), 0.12566371f);
+        vec_add_ba(&probe.pos, moby + 0x10, pvars);
+        func_L01_00446760(probe.pad10, moby, 1, *(f32 *)(pvars + 0x18), pvars);
+        probe.h2A = *(u16 *)(moby + 0xAA);
+        if (func_003D3CB0(moby + 0x10, &probe, 0, moby, probe.pad10) == 0
+            && func_L01_003FB640(moby + 0x10, 0, moby, 0.3f) == 0
+            && func_0038CAD0(pvars + 0x10) == 0) {
+            *(vu0_q *)(moby + 0x10) = *(vu0_q *)&probe.pos;
         } else {
-            p = D_L30_001E9018;
-            if (p == 0) {
-                func_L01_004450F0(a0, 2, -1);
+            hit_moby = D_L30_001E9018;
+            if (hit_moby == 0) {
+                func_L01_004450F0(moby, 2, -1);
                 return;
             }
-            if (p != *(char **)(s3 + 0x14) && *(s16 *)(p + 0xAA) != 0x15F9) {
-                func_L01_00446780(a0, a0 + 0x10, 1, 0, 1, 0, 0.5f, *(f32 *)(s3 + 0x18), 1.0f);
-                func_L01_004450F0(a0, 2, -1);
+            if (hit_moby != *(char **)(pvars + 0x14) && *(s16 *)(hit_moby + 0xAA) != 0x15F9) {
+                func_L01_00446780(moby, moby + 0x10, 1, 0, 1, 0, 0.5f, *(f32 *)(pvars + 0x18), 1.0f);
+                func_L01_004450F0(moby, 2, -1);
                 return;
             }
-            *(vu0_q *)(a0 + 0x10) = *(vu0_q *)&buf.pos;
+            *(vu0_q *)(moby + 0x10) = *(vu0_q *)&probe.pos;
         }
         break;
     case 2:
-        func_L30_0034DAC0(s3 + 0x28);
-        func_003C2880(a0);
+        func_L30_0034DAC0(pvars + 0x28);
+        func_003C2880(moby);
         return;
     }
-    func_L30_0034C040(a0);
-    func_L30_0034C0E8(a0);
+    func_L30_0034C040(moby);
+    func_L30_0034C0E8(moby);
 }
 /* localdecomp:end func_L30_0034BE60 */

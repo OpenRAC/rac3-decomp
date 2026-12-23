@@ -26,60 +26,63 @@ extern void func_0038D028(void *, void *, void *);
 extern void func_003C4C18(f32 *, f32);
 extern u8 *func_L01_004637C8(f32 *, f32 *, s32, s32, s32, s32, s32, s32);
 
-void func_L03_004117D8(s32 idx, void *b) {
+/* Emits particles at a point in the frame of joint 1 of a moby in the playing scene's list: two
+   large ones plus two smaller, randomly tinted ones, all scaled with the joint matrix. Probably
+   engine exhaust. */
+void func_L03_004117D8(s32 scene_index, void *offset) {
     f32 vb[4];
     f32 *v = vb;
-    P_004117D8 a;
-    P_004117D8 c;
-    f32 q[4];
-    f32 p[4];
-    f32 x[4];
-    f32 m[16];
-    u8 *o;
+    P_004117D8 main_params;
+    P_004117D8 extra_params;
+    f32 angles[4];
+    f32 position[4];
+    f32 local_offset[4];
+    f32 joint_matrix[16];
+    u8 *moby;
     s32 r;
     s32 i;
-    f32 sc;
-    f32 fw;
-    f32 fh;
-    o = D_L03_001E6800.list[idx];
-    *(u128_t *)vb = *(u128_t *)b;
-    a = D_L03_001D6A90;
-    a.w = 300.0f;
-    a.c0 = 0x40505570;
-    a.c1 = 0x202020;
-    a.life = 0x78;
-    a.h = 200.0f;
-    a.spin = 0.026f;
-    c = D_L03_001D6A90;
-    c.c1 = 0x20;
-    c.c0 = 0x80102080;
-    c.life = 0x19;
-    c.w = 200.0f;
-    c.spin = 0.026f;
-    c.n = 2;
-    c.h = 100.0f;
+    f32 scale;
+    f32 end_size;
+    f32 start_size;
+    moby = D_L03_001E6800.list[scene_index];
+    *(u128_t *)vb = *(u128_t *)offset;
+    main_params = D_L03_001D6A90;
+    main_params.w = 300.0f;
+    main_params.c0 = 0x40505570;
+    main_params.c1 = 0x202020;
+    main_params.life = 0x78;
+    main_params.h = 200.0f;
+    main_params.spin = 0.026f;
+    extra_params = D_L03_001D6A90;
+    extra_params.c1 = 0x20;
+    extra_params.c0 = 0x80102080;
+    extra_params.life = 0x19;
+    extra_params.w = 200.0f;
+    extra_params.spin = 0.026f;
+    extra_params.n = 2;
+    extra_params.h = 100.0f;
     r = func_00382468(100);
-    func_003C2EC0(o, 1, m);
-    sc = func_0038CEA8(m);
-    func_0038CE20(x, x, sc);
-    func_0038D028(x, v, m);
-    vec_add_ab(p, x, m + 12);
-    qzero(q);
-    func_003C4C18(q, a.spin);
-    fh = sc * a.h + (f32)r;
-    fw = sc * a.w + (f32)r;
-    func_L01_004637C8(p, q, a.c0, a.c1, (s32)(sc * (f32)a.life), (s32)fh, (s32)fw, func_00382468(2));
-    func_L01_004637C8(p, q, c.c0, c.c1, (s32)(sc * 0.5f * (f32)a.life), (s32)fh, (s32)fw, 0);
-    for (i = 0; i < c.n; i++) {
-        qzero(q);
-        func_0038D028(x, v, m);
-        vec_add_ab(p, x, m + 12);
+    func_003C2EC0(moby, 1, joint_matrix);
+    scale = func_0038CEA8(joint_matrix);
+    func_0038CE20(local_offset, local_offset, scale);
+    func_0038D028(local_offset, v, joint_matrix);
+    vec_add_ab(position, local_offset, joint_matrix + 12);
+    qzero(angles);
+    func_003C4C18(angles, main_params.spin);
+    start_size = scale * main_params.h + (f32)r;
+    end_size = scale * main_params.w + (f32)r;
+    func_L01_004637C8(position, angles, main_params.c0, main_params.c1, (s32)(scale * (f32)main_params.life), (s32)start_size, (s32)end_size, func_00382468(2));
+    func_L01_004637C8(position, angles, extra_params.c0, extra_params.c1, (s32)(scale * 0.5f * (f32)main_params.life), (s32)start_size, (s32)end_size, 0);
+    for (i = 0; i < extra_params.n; i++) {
+        qzero(angles);
+        func_0038D028(local_offset, v, joint_matrix);
+        vec_add_ab(position, local_offset, joint_matrix + 12);
         r = func_00382468(0x32);
-        func_003C4C18(q, a.spin);
-        c.c0 = ((func_00382468(100) + 0x3C) << 8) | 0xFF1400FF;
-        fh = sc * c.h + (f32)r;
-        fw = sc * c.w + (f32)r;
-        func_L01_004637C8(p, q, c.c0, c.c1, (s32)(sc * (f32)c.life - sc * 0.5f * (f32)func_00382468(c.life)), (s32)fh, (s32)fw, 1);
+        func_003C4C18(angles, main_params.spin);
+        extra_params.c0 = ((func_00382468(100) + 0x3C) << 8) | 0xFF1400FF;
+        start_size = scale * extra_params.h + (f32)r;
+        end_size = scale * extra_params.w + (f32)r;
+        func_L01_004637C8(position, angles, extra_params.c0, extra_params.c1, (s32)(scale * (f32)extra_params.life - scale * 0.5f * (f32)func_00382468(extra_params.life)), (s32)start_size, (s32)end_size, 1);
     }
 }
 /* localdecomp:end func_L03_004117D8 */
@@ -88,15 +91,17 @@ void func_L03_004117D8(s32 idx, void *b) {
 typedef struct { float x, y, z, w; } V4_00411BD0;
 extern void func_L03_004117D8(s32, void *);
 
-void func_L03_00411BD0(s32 a) {
-    V4_00411BD0 v0, v1;
-    *(u128_t *)&v0 = 0;
-    *(u128_t *)&v1 = 0;
-    v0.x = -2.0f;
-    v0.y = 0.6f;
-    v1.x = -2.0f;
-    v1.y = -0.6f;
-    func_L03_004117D8(a, &v0);
-    func_L03_004117D8(a, &v1);
+/* Runs func_L03_004117D8 on a scene moby at two points mirrored either side of it, probably its
+   two engines. */
+void func_L03_00411BD0(s32 scene_index) {
+    V4_00411BD0 left_offset, right_offset;
+    *(u128_t *)&left_offset = 0;
+    *(u128_t *)&right_offset = 0;
+    left_offset.x = -2.0f;
+    left_offset.y = 0.6f;
+    right_offset.x = -2.0f;
+    right_offset.y = -0.6f;
+    func_L03_004117D8(scene_index, &left_offset);
+    func_L03_004117D8(scene_index, &right_offset);
 }
 /* localdecomp:end func_L03_00411BD0 */

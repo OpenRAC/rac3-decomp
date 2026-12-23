@@ -32,6 +32,8 @@ extern void *D_002FCC40_003BF058[];
 extern u8 D_001DA310_003BF058[2];
 __asm__(".extern D_001DA310_003BF058, 16");
 __asm__(".extern D_001D8DF4, 16");
+/* Enters a front-end screen: loads its four scenes (the first is the closing one, the other
+   three are picked at random), starts one and installs the streak particle update. Returns 1. */
 s32 func_003BF058(void) {
     D_001DA310_003BF058[0] = 0;
     D_001DA310_003BF058[1] = 0;

@@ -17,6 +17,8 @@ extern s32 D_L39_002402F4;
 extern u8 *D_L39_0024CAD0;
 extern u8 D_L39_002446E0[];
 
+/* Sets the GS test register, restores the texture cursor to the saved base, runs the frame's
+   setup and both VIF0 chains, then appends a fixed 32 byte packet to the DMA list. */
 void func_L39_005F61A0(void)
 {
     func_003A9440(0x47, 0x5340B);

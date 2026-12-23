@@ -12,33 +12,35 @@ void func_003C4C18(void *, f32);
 extern u8 D_L16_001EF3D0[];
 extern u8 D_L16_001EFAB0[];
 
-void func_L16_00434938(void *arg0) {
-    void *var_s0;
-    void *var_s1;
-    s32 var_s2;
+/* Initializes ten lightning arcs with their colors and wobble and, if a moby is given, scatters
+   nine target points widely around it. */
+void func_L16_00434938(void *moby) {
+    void *arc;
+    void *point;
+    s32 points_left;
     u8 *tmp;
 
-    var_s0 = D_L16_001EF3D0;
+    arc = D_L16_001EF3D0;
     do {
-        *(s32 *)((u8 *)var_s0 + 0x20) = 0x7F7F2000;
-        *(s32 *)((u8 *)var_s0 + 0x24) = 0x7F7F2000;
-        *(s32 *)((u8 *)var_s0 + 0x28) = 0x7F505000;
-        *(s32 *)((u8 *)var_s0 + 0x2C) = 0x7F505000;
-        func_L01_0040C7A0(var_s0, &D_L16_001D6C48);
-        var_s0 = (u8 *)var_s0 + 0xB0;
-    } while ((s32) var_s0 < (s32) (D_L16_001EF3D0 + 0x6E0));
+        *(s32 *)((u8 *)arc + 0x20) = 0x7F7F2000;
+        *(s32 *)((u8 *)arc + 0x24) = 0x7F7F2000;
+        *(s32 *)((u8 *)arc + 0x28) = 0x7F505000;
+        *(s32 *)((u8 *)arc + 0x2C) = 0x7F505000;
+        func_L01_0040C7A0(arc, &D_L16_001D6C48);
+        arc = (u8 *)arc + 0xB0;
+    } while ((s32) arc < (s32) (D_L16_001EF3D0 + 0x6E0));
 
-    if (arg0 != 0) {
+    if (moby != 0) {
         tmp = D_L16_001EFAB0;
-        var_s1 = tmp + 0x10;
-        var_s2 = 8;
+        point = tmp + 0x10;
+        points_left = 8;
         do {
-            u128_t tmp = *(u128_t *)((u8 *)arg0 + 0x10);
-            var_s2 = var_s2 - 1;
-            *(u128_t *)var_s1 = tmp;
-            func_003C4C18(var_s1, 50.0f);
-            var_s1 = (u8 *)var_s1 + 0x10;
-        } while (var_s2 >= 0);
+            u128_t tmp = *(u128_t *)((u8 *)moby + 0x10);
+            points_left = points_left - 1;
+            *(u128_t *)point = tmp;
+            func_003C4C18(point, 50.0f);
+            point = (u8 *)point + 0x10;
+        } while (points_left >= 0);
     }
 }
 /* localdecomp:end func_L16_00434938 */
@@ -47,14 +49,15 @@ void func_L16_00434938(void *arg0) {
 void func_L01_0040C948(s32, void *);
 extern u8 D_L16_001EF3D0[];
 
+/* Draw callback that draws the ten lightning arcs. */
 void func_L16_00434A00(void) {
-    void *var_s0;
+    void *arc;
 
-    var_s0 = D_L16_001EF3D0;
+    arc = D_L16_001EF3D0;
     do {
-        func_L01_0040C948((s32) var_s0, &D_L16_001D6C48);
-        var_s0 += 0xB0;
-    } while ((s32) var_s0 < (s32) (D_L16_001EF3D0 + 0x6E0));
+        func_L01_0040C948((s32) arc, &D_L16_001D6C48);
+        arc += 0xB0;
+    } while ((s32) arc < (s32) (D_L16_001EF3D0 + 0x6E0));
 }
 /* localdecomp:end func_L16_00434A00 */
 
@@ -62,11 +65,12 @@ void func_L16_00434A00(void) {
 extern u8 D_L16_001EFAB0[];
 __asm__(".extern D_L16_001EFAB0, 16");
 
-void func_L16_00434A50(void *a0, void *a1) {
+/* Sets the first arc point to the moby's position plus an offset. */
+void func_L16_00434A50(void *moby, void *offset) {
     vu0_q tmp;
 
-    tmp = *(vu0_q *)a1;
-    vec_add_ab(D_L16_001EFAB0, (u8 *)a0 + 0x10, &tmp);
+    tmp = *(vu0_q *)offset;
+    vec_add_ab(D_L16_001EFAB0, (u8 *)moby + 0x10, &tmp);
 }
 /* localdecomp:end func_L16_00434A50 */
 
@@ -75,19 +79,21 @@ void func_L16_00434A50(void *a0, void *a1) {
 typedef struct { vu0_v4 a; vu0_v4 b; } T_434A78;
 extern void func_L01_0040C8A0(void *, s32);
 
-void func_L16_00434A78(u8 *a, vu0_v4 *p0, vu0_v4 *p1, u8 *out, s32 arg) {
+/* Sets one lightning arc's ends (the first relative to the moby, if given, the second absolute),
+   sets its colors and moves its handles with func_L01_0040C8A0. */
+void func_L16_00434A78(u8 *moby, vu0_v4 *start_offset, vu0_v4 *end, u8 *arc, s32 params) {
     T_434A78 t;
 
-    t.a = *p0;
-    t.b = *p1;
-    if (a != 0) {
-        vec_add_ab(out, a + 0x10, &t.a);
+    t.a = *start_offset;
+    t.b = *end;
+    if (moby != 0) {
+        vec_add_ab(arc, moby + 0x10, &t.a);
     }
-    *(vu0_v4 *)(out + 0x10) = t.b;
-    *(s32 *)(out + 0x24) = 0x7F7F2000;
-    *(s32 *)(out + 0x20) = 0x7F7F2000;
-    *(s32 *)(out + 0x2C) = 0x7F505000;
-    *(s32 *)(out + 0x28) = 0x7F505000;
-    func_L01_0040C8A0(out, arg);
+    *(vu0_v4 *)(arc + 0x10) = t.b;
+    *(s32 *)(arc + 0x24) = 0x7F7F2000;
+    *(s32 *)(arc + 0x20) = 0x7F7F2000;
+    *(s32 *)(arc + 0x2C) = 0x7F505000;
+    *(s32 *)(arc + 0x28) = 0x7F505000;
+    func_L01_0040C8A0(arc, params);
 }
 /* localdecomp:end func_L16_00434A78 */

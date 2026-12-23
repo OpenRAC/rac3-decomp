@@ -67,6 +67,7 @@ extern f32 D_001D8438_003AC948;
 extern void func_003AB458(void *, f32);
 
 /* localdecomp:start func_003ACBB8 */
+/* Does nothing (the update for message boxes of kind 2). */
 s32 func_003ACBB8() {
 }
 /* localdecomp:end func_003ACBB8 */
@@ -74,20 +75,21 @@ s32 func_003ACBB8() {
 /* localdecomp:start func_003ACBC0 */
 extern s32 func_003AC948(void *);
 
-void func_003ACBC0(void *arg0) {
-    s32 temp_v1;
+/* Updates a visible message box according to its kind (+0x1A8). */
+void func_003ACBC0(void *box) {
+    s32 kind;
 
-    if (*(*(f32 **)((u8 *)(arg0) + 4)) != 0.0f) {
-        temp_v1 = (*(s32 *)((u8 *)(arg0) + 0x1A8));
-        switch (temp_v1) {                          /* irregular */
+    if (*(*(f32 **)((u8 *)(box) + 4)) != 0.0f) {
+        kind = (*(s32 *)((u8 *)(box) + 0x1A8));
+        switch (kind) {                          /* irregular */
         case 0:
-            func_003AC948(arg0);
+            func_003AC948(box);
             break;
         case 2:
-            func_003ACBB8(arg0);
+            func_003ACBB8(box);
             break;
         }
-        func_003AC940(arg0);
+        func_003AC940(box);
     }
 }
 /* localdecomp:end func_003ACBC0 */

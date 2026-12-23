@@ -12,21 +12,23 @@ typedef struct {
 extern E_005F2FF8 D_L39_001FE0E0[];
 extern void func_L39_005F3088(s32);
 
-void func_L39_005F2FF8(u8 *a0, s32 a1) {
-    E_005F2FF8 *e;
+/* Stops the sounds attached to a moby; with only_flagged set, only those with flag 4. Also
+   clears the moby's byte at +0x6D to 0xFF. */
+void func_L39_005F2FF8(u8 *moby, s32 only_flagged) {
+    E_005F2FF8 *sound;
     s32 i;
 
-    if (a0 != 0) {
-        e = D_L39_001FE0E0;
+    if (moby != 0) {
+        sound = D_L39_001FE0E0;
         for (i = 0; i < 52; i++) {
-            if (a0 == e->f1C) {
-                if (a1 == 0 || (e->f58 & 4)) {
+            if (moby == sound->f1C) {
+                if (only_flagged == 0 || (sound->f58 & 4)) {
                     func_L39_005F3088(i);
                 }
             }
-            e++;
+            sound++;
         }
-        a0[0x6D] = 0xFF;
+        moby[0x6D] = 0xFF;
     }
 }
 /* localdecomp:end func_L39_005F2FF8 */
@@ -34,20 +36,22 @@ void func_L39_005F2FF8(u8 *a0, s32 a1) {
 /* localdecomp:start func_L39_005F3088 */
 extern u8 D_L39_001FE020_005F3088[];
 
-void func_L39_005F3088(s32 a0) {
-    u8 *p;
+/* Stops a sound slot: one waiting to start (state 7) is freed at once, an active one is marked
+   to be stopped (state 4). */
+void func_L39_005F3088(s32 slot) {
+    u8 *sound;
     s32 state;
-    if ((u32)a0 < 0x34) {
-        p = D_L39_001FE020_005F3088 + a0 * 0x80;
-        state = p[0xD0];
+    if ((u32)slot < 0x34) {
+        sound = D_L39_001FE020_005F3088 + slot * 0x80;
+        state = sound[0xD0];
         if (state == 7) {
-            *(s32 *)(p + 0xDC) = 0;
-            *(s32 *)(p + 0x100) = 0;
-            p[0xD0] = 0;
+            *(s32 *)(sound + 0xDC) = 0;
+            *(s32 *)(sound + 0x100) = 0;
+            sound[0xD0] = 0;
             return;
         }
         if (state != 0 && state != 6) {
-            p[0xD0] = 4;
+            sound[0xD0] = 4;
         }
     }
 }
@@ -64,15 +68,16 @@ typedef struct {
     E_5F09E0 e[52];
 } T_5F09E0;
 extern T_5F09E0 D_L39_001FE020;
-s32 func_L39_005F30E0(s32 a0) {
-    s32 n = a0 == 0 ? 42 : 52;
+/* Returns the first free sound slot, or -1; without a moby only slots 0 to 41 are searched. */
+s32 func_L39_005F30E0(s32 moby) {
+    s32 limit = moby == 0 ? 42 : 52;
     s32 i;
-    for (i = 0; i < n; i++) {
+    for (i = 0; i < limit; i++) {
         if (D_L39_001FE020.e[i].b == 0) {
             break;
         }
     }
-    return i == n ? -1 : i;
+    return i == limit ? -1 : i;
 }
 /* localdecomp:end func_L39_005F30E0 */
 
@@ -120,109 +125,112 @@ extern s32 func_003A3DC8(void *, void *, void *, void *);
 extern s32 func_L39_005B4398(s32);
 extern s32 func_L39_005F30E0(s32);
 
-s32 func_L39_005F3138(void *a0, s32 a1, void *a2, s32 a3, s32 a4) {
-    u8 *e = a0;
-    u8 *o = a2;
-    s32 sum = 0;
-    s32 r;
+/* Starts a sound from its definition at a moby or position: fills a free slot and picks a random
+   pitch in range. Returns the slot, or -1 if it cannot be heard or no slot is free. */
+s32 func_L39_005F3138(void *def, s32 flags, void *moby, s32 position, s32 volume) {
+    u8 *sound_def = def;
+    u8 *owner = moby;
+    s32 audible_volume = 0;
+    s32 slot;
     s32 i;
     s32 v;
-    s32 z = e[0x18] == 0;
+    s32 is_global = sound_def[0x18] == 0;
 
-    if ((a1 & 4) ? z : (z ^ 1) != 0) {
+    if ((flags & 4) ? is_global : (is_global ^ 1) != 0) {
         return -1;
     }
-    r = func_L39_005F30E0((s32)o);
-    if (r >= 0) {
-        D_L39_001FE020_005F3138.s[r].f54 = 0;
-        D_L39_001FE020_005F3138.s[r].f4 = e;
-        D_L39_001FE020_005F3138.s[r].f8 = *(u16 *)(e + 0x1A);
-        D_L39_001FE020_005F3138.s[r].fA = -1;
-        D_L39_001FE020_005F3138.s[r].f50 = -1.0f;
-        D_L39_001FE020_005F3138.s[r].fC = a4;
-        D_L39_001FE020_005F3138.s[r].f1C = 0;
-        D_L39_001FE020_005F3138.s[r].f40 = 0;
-        qzero(&D_L39_001FE020_005F3138.s[r].f30);
-        if (a3 != 0 || o != 0) {
-            if (o != 0) {
-                *(vu0_v4 *)((u8 *)&D_L39_001FE020_005F3138 + r * 128 + 0xE0) = *(vu0_v4 *)(o + 0x10);
-                D_L39_001FE020_005F3138.s[r].f20.z += 1.0f;
+    slot = func_L39_005F30E0((s32)owner);
+    if (slot >= 0) {
+        D_L39_001FE020_005F3138.s[slot].f54 = 0;
+        D_L39_001FE020_005F3138.s[slot].f4 = sound_def;
+        D_L39_001FE020_005F3138.s[slot].f8 = *(u16 *)(sound_def + 0x1A);
+        D_L39_001FE020_005F3138.s[slot].fA = -1;
+        D_L39_001FE020_005F3138.s[slot].f50 = -1.0f;
+        D_L39_001FE020_005F3138.s[slot].fC = volume;
+        D_L39_001FE020_005F3138.s[slot].f1C = 0;
+        D_L39_001FE020_005F3138.s[slot].f40 = 0;
+        qzero(&D_L39_001FE020_005F3138.s[slot].f30);
+        if (position != 0 || owner != 0) {
+            if (owner != 0) {
+                *(vu0_v4 *)((u8 *)&D_L39_001FE020_005F3138 + slot * 128 + 0xE0) = *(vu0_v4 *)(owner + 0x10);
+                D_L39_001FE020_005F3138.s[slot].f20.z += 1.0f;
             } else {
-                *(vu0_v4 *)((u8 *)&D_L39_001FE020_005F3138 + r * 128 + 0xE0) = *(vu0_v4 *)a3;
+                *(vu0_v4 *)((u8 *)&D_L39_001FE020_005F3138 + slot * 128 + 0xE0) = *(vu0_v4 *)position;
             }
         } else {
-            a1 |= 0x11;
-            qzero(&D_L39_001FE020_005F3138.s[r].f20);
+            flags |= 0x11;
+            qzero(&D_L39_001FE020_005F3138.s[slot].f20);
         }
-        if (!(a1 & 0x10)) {
+        if (!(flags & 0x10)) {
             if (D_L39_00242914 != 0) {
                 for (i = 0; i < D_L39_00242914 + 1; i++) {
-                    f32 d = func_0038CF00(&D_L39_001FE020_005F3138.s[r].f20, &D_L39_0024DE80[i]);
-                    f32 *q = (f32 *)D_L39_001FE020_005F3138.s[r].f4;
-                    sum += func_L39_005F1130(q, 1, d, q[0], q[1]);
+                    f32 d = func_0038CF00(&D_L39_001FE020_005F3138.s[slot].f20, &D_L39_0024DE80[i]);
+                    f32 *q = (f32 *)D_L39_001FE020_005F3138.s[slot].f4;
+                    audible_volume += func_L39_005F1130(q, 1, d, q[0], q[1]);
                 }
                 {
                     s32 lim = 0x400 - D_L39_002410E8;
-                    if (sum >= lim) {
-                        sum = lim;
+                    if (audible_volume >= lim) {
+                        audible_volume = lim;
                     }
                 }
             } else {
-                sum = func_003A3DC8(&D_L39_001FE020_005F3138.s[r], &D_L39_001FE020_005F3138.s[r].f20, 0, 0);
+                audible_volume = func_003A3DC8(&D_L39_001FE020_005F3138.s[slot], &D_L39_001FE020_005F3138.s[slot].f20, 0, 0);
             }
         } else {
-            sum = a4;
+            audible_volume = volume;
         }
-        if (sum < 0x20) {
+        if (audible_volume < 0x20) {
             return -1;
         }
-        D_L39_001FE020_005F3138.s[r].f58 = a1;
-        D_L39_001FE020_005F3138.s[r].f10 = 7;
-        D_L39_001FE020_005F3138.s[r].fE = 0;
-        v = *(s32 *)(e + 0x14) == *(s32 *)(e + 0x10) ? *(s32 *)(e + 0x14) : func_L39_005B4398(*(s32 *)(e + 0x14) - *(s32 *)(e + 0x10)) + *(s32 *)(e + 0x10);
-        D_L39_001FE020_005F3138.s[r].f14 = v;
-        D_L39_001FE020_005F3138.s[r].f0 = -1;
-        D_L39_001FE020_005F3138.s[r].f18 = 0;
-        D_L39_001FE020_005F3138.s[r].f13 = D_001D8704_sda++;
+        D_L39_001FE020_005F3138.s[slot].f58 = flags;
+        D_L39_001FE020_005F3138.s[slot].f10 = 7;
+        D_L39_001FE020_005F3138.s[slot].fE = 0;
+        v = *(s32 *)(sound_def + 0x14) == *(s32 *)(sound_def + 0x10) ? *(s32 *)(sound_def + 0x14) : func_L39_005B4398(*(s32 *)(sound_def + 0x14) - *(s32 *)(sound_def + 0x10)) + *(s32 *)(sound_def + 0x10);
+        D_L39_001FE020_005F3138.s[slot].f14 = v;
+        D_L39_001FE020_005F3138.s[slot].f0 = -1;
+        D_L39_001FE020_005F3138.s[slot].f18 = 0;
+        D_L39_001FE020_005F3138.s[slot].f13 = D_001D8704_sda++;
     } else {
-        r = -1;
+        slot = -1;
     }
-    return r;
+    return slot;
 }
 /* localdecomp:end func_L39_005F3138 */
 
 /* localdecomp:start func_L39_005F33E0 */
 extern s32 func_L39_005F3138(void *, s32, void *, s32, s32);
 
-s32 func_L39_005F33E0(s32 index, s32 a1, u8 *a2) {
-    s32 v0;
-    s32 v1;
-    s32 r;
-    u8 *p;
+/* Plays sound number index from a moby's class sound list on that moby. Returns the slot or -1. */
+s32 func_L39_005F33E0(s32 index, s32 flags, u8 *moby) {
+    s32 class_data;
+    s32 sound_table;
+    s32 slot;
+    u8 *sound;
 
-    if (a2 == 0) {
+    if (moby == 0) {
         return -1;
     }
-    v0 = *(s32 *)(a2 + 0x24);
-    if (v0 == 0) {
+    class_data = *(s32 *)(moby + 0x24);
+    if (class_data == 0) {
         return -1;
     }
-    v1 = *(s32 *)(v0 + 0x28);
-    if (v1 == 0) {
+    sound_table = *(s32 *)(class_data + 0x28);
+    if (sound_table == 0) {
         return -1;
     }
-    v0 = *(u8 *)(v0 + 0xD);
-    if (index >= v0) {
+    class_data = *(u8 *)(class_data + 0xD);
+    if (index >= class_data) {
         return -1;
     }
-    r = func_L39_005F3138((u8 *)(v1 + index * 32), a1, a2, 0, 1024);
-    if (r >= 0) {
-        p = (u8 *)&D_L39_001FE020 + r * 128;
-        *(s32 *)(p + 0xDC) = (s32)a2;
-        *(s16 *)(p + 0xCA) = (s16)index;
-        *(s32 *)(p + 0x108) = -1;
+    slot = func_L39_005F3138((u8 *)(sound_table + index * 32), flags, moby, 0, 1024);
+    if (slot >= 0) {
+        sound = (u8 *)&D_L39_001FE020 + slot * 128;
+        *(s32 *)(sound + 0xDC) = (s32)moby;
+        *(s16 *)(sound + 0xCA) = (s16)index;
+        *(s32 *)(sound + 0x108) = -1;
     }
-    return r;
+    return slot;
 }
 /* localdecomp:end func_L39_005F33E0 */
 
@@ -231,30 +239,32 @@ extern u8 D_L39_00272590[];
 extern char *D_L39_00271B40[];
 extern s32 func_L39_005F3138(void *, s32, void *, s32, s32);
 
-s32 func_L39_005F3488(s32 index, s32 value, char *object, s32 kind) {
-    char *header = D_L39_00271B40[D_L39_00272590[kind]];
-    char *entries;
-    s32 result;
-    u8 *row;
+/* Plays sound number index from the sound list of class number kind at an object. Returns the
+   slot or -1. */
+s32 func_L39_005F3488(s32 index, s32 flags, char *moby, s32 class_id) {
+    char *header = D_L39_00271B40[D_L39_00272590[class_id]];
+    char *sound_table;
+    s32 slot;
+    u8 *sound;
 
     if (header == 0) {
         return -1;
     }
-    entries = *(char **)(header + 0x28);
-    if (entries == 0) {
+    sound_table = *(char **)(header + 0x28);
+    if (sound_table == 0) {
         return -1;
     }
     if (index >= (u8)header[0xD]) {
         return -1;
     }
-    result = func_L39_005F3138(entries + index * 32, value, object, 0, 0x400);
-    if (result >= 0) {
-        row = (u8 *)&D_L39_001FE020 + result * 128;
-        *(char **)(row + 0xDC) = object;
-        *(s16 *)(row + 0xCA) = index;
-        *(s32 *)(row + 0x108) = kind;
+    slot = func_L39_005F3138(sound_table + index * 32, flags, moby, 0, 0x400);
+    if (slot >= 0) {
+        sound = (u8 *)&D_L39_001FE020 + slot * 128;
+        *(char **)(sound + 0xDC) = moby;
+        *(s16 *)(sound + 0xCA) = index;
+        *(s32 *)(sound + 0x108) = class_id;
     }
-    return result;
+    return slot;
 }
 /* localdecomp:end func_L39_005F3488 */
 
@@ -266,19 +276,21 @@ extern s32 D_L39_00242918;
 __asm__(".extern D_L39_00242918, 16");
 
 
-s32 func_L39_005F3548(s32 index, s32 value, void *object) {
-    s32 r;
-    u8 *row;
+/* Plays sound number index from the level's sound list, optionally on an object. Returns the
+   slot or -1. */
+s32 func_L39_005F3548(s32 index, s32 flags, void *moby) {
+    s32 slot;
+    u8 *sound;
     if (D_L39_0024BB6C == 0) return -1;
     if (index >= D_L39_00242918) {
         return -1;
     }
-    r = func_L39_005F3138(D_L39_0024BB6C + index * 32, value, object, 0, 0x400);
-    if (r >= 0) {
-        row = D_001FE020 + r * 0x80;
-        *(void **)(row + 0xDC) = object;
-        *(s16 *)(row + 0xCA) = index;
+    slot = func_L39_005F3138(D_L39_0024BB6C + index * 32, flags, moby, 0, 0x400);
+    if (slot >= 0) {
+        sound = D_001FE020 + slot * 0x80;
+        *(void **)(sound + 0xDC) = moby;
+        *(s16 *)(sound + 0xCA) = index;
     }
-    return r;
+    return slot;
 }
 /* localdecomp:end func_L39_005F3548 */

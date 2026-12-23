@@ -2,22 +2,22 @@
 #include "vu0.h"
 
 /* localdecomp:start func_L19_00323000 */
-typedef struct { u8 pad[0x10]; vu0_v4 x10; u8 pad2[0xE0]; } N_323000;
+typedef struct { u8 pad[0x10]; vu0_v4 position; u8 pad2[0xE0]; } N_323000;
 typedef struct { u8 pad[0x30]; vu0_v4 v; u8 pad2[0x40]; } P_323000;
 typedef struct {
-    s32 x0;
-    s32 x4;
-    s32 x8;
-    s32 xC;
-    vu0_v4 x10;
-    vu0_v4 x20;
+    s32 moby_a;
+    s32 moby_b;
+    s32 cuboid_a;
+    s32 cuboid_b;
+    vu0_v4 end_a;
+    vu0_v4 end_b;
     u8 x30, x31, x32, x33;
     u8 pad34[0x10];
-    s32 x44;
-    s32 x48;
+    s32 sound_slot;
+    s32 hit_sound_timer;
     u8 pad4C[0x24];
-    vu0_v4 x70;
-    vu0_v4 x80;
+    vu0_v4 curve_start;
+    vu0_v4 curve_end;
     s32 x90;
     s32 x94;
     s32 x98;
@@ -47,57 +47,60 @@ extern s32 func_0038CAD0(void *);
 extern s32 func_L19_003D0130(s32 a);
 extern s32 func_L03_00433C70(void *, void *, void *, s32, s32, s32, s32, f32, f32);
 
-void func_L19_00323000(u8 *obj) {
-    V_323000 *v = *(V_323000 **)(obj + 0x68);
-    vu0_v4 m;
-    u8 *s;
+/* Update of a damaging beam between two points, each a moby or a cuboid: draws jagged curves and
+   sparkles between them, loops a sound, and tests a collision line whose damage grows with the
+   hero's maximum health, with a sound at most every 17 frames on a hit. */
+void func_L19_00323000(u8 *moby) {
+    V_323000 *pvars = *(V_323000 **)(moby + 0x68);
+    vu0_v4 middle;
+    u8 *slot;
 
-    switch (obj[0x20]) {
+    switch (moby[0x20]) {
     case 0:
-        if (v->x0 != -1)
-            v->x10 = D_L19_001DF71C[v->x0].x10;
-        else if (v->x8 != -1)
-            v->x10 = D_L19_001DF800[v->x8].v;
+        if (pvars->moby_a != -1)
+            pvars->end_a = D_L19_001DF71C[pvars->moby_a].position;
+        else if (pvars->cuboid_a != -1)
+            pvars->end_a = D_L19_001DF800[pvars->cuboid_a].v;
         else
-            v->x10 = *(vu0_v4 *)(obj + 0x10);
-        if (v->x4 != -1)
-            v->x20 = D_L19_001DF71C[v->x4].x10;
-        else if (v->xC != -1)
-            v->x20 = D_L19_001DF800[v->xC].v;
+            pvars->end_a = *(vu0_v4 *)(moby + 0x10);
+        if (pvars->moby_b != -1)
+            pvars->end_b = D_L19_001DF71C[pvars->moby_b].position;
+        else if (pvars->cuboid_b != -1)
+            pvars->end_b = D_L19_001DF800[pvars->cuboid_b].v;
         else {
-            func_003C2880(obj);
+            func_003C2880(moby);
             return;
         }
-        vec_add_ba(&m, &v->x10, &v->x20);
-        func_0038CE20(&m, &m, 0.5f);
-        *(vu0_v4 *)(obj + 0x10) = m;
-        func_003C7DD8(obj);
-        obj[0x31] = 0;
-        *(u16 *)(obj + 0x34) |= 1;
-        v->x90 = -1;
-        v->x70 = v->x10;
-        v->x80 = v->x20;
-        v->x98 = (v->x33 << 24) | (v->x32 << 16) | (v->x31 << 8) | v->x30;
-        v->x9C = (v->x33 << 24) | (v->x32 << 16) | (v->x31 << 8) | v->x30;
-        v->x94 = -1;
-        func_L01_0040C7A0(&v->x70, D_L19_001D64E0);
-        func_L01_004450F0(obj, 1, -1);
+        vec_add_ba(&middle, &pvars->end_a, &pvars->end_b);
+        func_0038CE20(&middle, &middle, 0.5f);
+        *(vu0_v4 *)(moby + 0x10) = middle;
+        func_003C7DD8(moby);
+        moby[0x31] = 0;
+        *(u16 *)(moby + 0x34) |= 1;
+        pvars->x90 = -1;
+        pvars->curve_start = pvars->end_a;
+        pvars->curve_end = pvars->end_b;
+        pvars->x98 = (pvars->x33 << 24) | (pvars->x32 << 16) | (pvars->x31 << 8) | pvars->x30;
+        pvars->x9C = (pvars->x33 << 24) | (pvars->x32 << 16) | (pvars->x31 << 8) | pvars->x30;
+        pvars->x94 = -1;
+        func_L01_0040C7A0(&pvars->curve_start, D_L19_001D64E0);
+        func_L01_004450F0(moby, 1, -1);
         break;
     case 1:
-        if (v->x44 == -1 || (s = D_001A30B0 + (v->x44 << 7), *(u8 **)(s + 0xDC) != obj) || s[0xD0] == 0)
-            v->x44 = func_003A52A0(0, 4, obj);
-        func_L01_0046B458((u8 *)&v->x10, 1, 1.0f, 1.0f, (v->x33 << 24) | (v->x32 << 16) | (v->x31 << 8) | v->x30,
+        if (pvars->sound_slot == -1 || (slot = D_001A30B0 + (pvars->sound_slot << 7), *(u8 **)(slot + 0xDC) != moby) || slot[0xD0] == 0)
+            pvars->sound_slot = func_003A52A0(0, 4, moby);
+        func_L01_0046B458((u8 *)&pvars->end_a, 1, 1.0f, 1.0f, (pvars->x33 << 24) | (pvars->x32 << 16) | (pvars->x31 << 8) | pvars->x30,
                           0, 0, D_L19_001D66F0, 0.0f, 0);
-        func_L01_0046B458((u8 *)&v->x20, 1, 1.0f, 1.0f, (v->x33 << 24) | (v->x32 << 16) | (v->x31 << 8) | v->x30,
+        func_L01_0046B458((u8 *)&pvars->end_b, 1, 1.0f, 1.0f, (pvars->x33 << 24) | (pvars->x32 << 16) | (pvars->x31 << 8) | pvars->x30,
                           0, 0, D_L19_001D66F0, 0.0f, 0);
-        func_L01_0040C8A0(&v->x70, D_L19_001D64E0);
-        func_L01_00404A10(func_L19_00323398, obj);
-        func_0038CAD0(&v->x48);
-        if (func_L03_00433C70(obj, &v->x10, &v->x20, 0x410001, 0, 1, 0,
+        func_L01_0040C8A0(&pvars->curve_start, D_L19_001D64E0);
+        func_L01_00404A10(func_L19_00323398, moby);
+        func_0038CAD0(&pvars->hit_sound_timer);
+        if (func_L03_00433C70(moby, &pvars->end_a, &pvars->end_b, 0x410001, 0, 1, 0,
                               (f32)func_L19_003D0130(D_00142668[0] / 5 + 1), 1.0f) != 0
-            && D_L19_001E8E58[0] != 0 && v->x48 <= 0) {
-            func_003A52A0(1, 0, obj);
-            v->x48 = 0x11;
+            && D_L19_001E8E58[0] != 0 && pvars->hit_sound_timer <= 0) {
+            func_003A52A0(1, 0, moby);
+            pvars->hit_sound_timer = 0x11;
         }
         break;
     }
@@ -107,8 +110,9 @@ void func_L19_00323000(u8 *obj) {
 /* localdecomp:start func_L19_00323398 */
 extern int func_L01_0040C948(void *, void *);
 extern char D_L19_001D64E0[] __attribute__((section(".sdata")));
-int func_L19_00323398(char *a)
+/* Draw callback for the beam above: draws the jagged curve stored at pvars +0x70. */
+int func_L19_00323398(char *moby)
 {
-    return func_L01_0040C948(*(char **)(a + 0x68) + 0x70, D_L19_001D64E0);
+    return func_L01_0040C948(*(char **)(moby + 0x68) + 0x70, D_L19_001D64E0);
 }
 /* localdecomp:end func_L19_00323398 */

@@ -46,7 +46,10 @@ extern void func_L39_00632A20(void *, void *, void *, f32);
 extern void func_L39_006314E0(void *, s32);
 extern void func_L39_00633748(void *);
 
-static inline u32 Dec_0064AA70(u8 *q) {
+/* Decodes the protected 32-bit value whose one-byte handle is at handle: gathers eight bytes
+   from the table and removes the XOR mask made from the handle's address. An empty handle gives
+   0. */
+static inline u32 Dec_0064AA70(u8 *handle) {
     Buf_0064AA70 buf;
     u32 a;
     u32 b;
@@ -56,33 +59,36 @@ static inline u32 Dec_0064AA70(u8 *q) {
     s32 i;
     u8 *d;
 
-    if (*q == 0) {
+    if (*handle == 0) {
         return 0;
     }
-    n = *q;
-    k = ((u32)q - n) & 7;
+    n = *handle;
+    k = ((u32)handle - n) & 7;
     m = n + 1;
     d = buf.b;
     for (i = 0; i < 40; i += 5) {
         *d++ = D_L39_004997E0[m + ((k + i) & 7) * 255];
     }
-    a = buf.w[0] ^ (u32)q;
+    a = buf.w[0] ^ (u32)handle;
     b = buf.w[1] ^ a;
     buf.w[0] = a;
     buf.w[1] = b;
     return b;
 }
 
-static inline s32 DecEq_0064AA70(u8 *q, s32 v) {
-    return Dec_0064AA70(q) == v;
+/* Returns whether the protected value at handle equals value. */
+static inline s32 DecEq_0064AA70(u8 *handle, s32 value) {
+    return Dec_0064AA70(handle) == value;
 }
 
-static inline s32 Busy_0064AA70(u8 *o) {
-    return DecEq_0064AA70(o + 0x19E4, 1) || DecEq_0064AA70(o + 0x19E4, 0x1D) ||
-           o[0x24FE] != 0 || o[0x2500] != 0;
+/* Returns whether the hero is in state 1 or 0x1D, or either flag at +0x24FE and +0x2500 is set. */
+static inline s32 Busy_0064AA70(u8 *hero) {
+    return DecEq_0064AA70(hero + 0x19E4, 1) || DecEq_0064AA70(hero + 0x19E4, 0x1D) ||
+           hero[0x24FE] != 0 || hero[0x2500] != 0;
 }
 
-static inline f32 DecF_0064AA70(u8 *q) {
+/* Decodes the protected float whose one-byte handle is at handle; an empty handle gives 0. */
+static inline f32 DecF_0064AA70(u8 *handle) {
     Buf_0064AA70 buf;
     u32 a;
     u32 b;
@@ -92,28 +98,31 @@ static inline f32 DecF_0064AA70(u8 *q) {
     s32 i;
     u8 *d;
 
-    if (*q == 0) {
+    if (*handle == 0) {
         return 0.0f;
     }
-    n = *q;
-    k = ((u32)q - n) & 7;
+    n = *handle;
+    k = ((u32)handle - n) & 7;
     m = n + 1;
     d = buf.b;
     for (i = 0; i < 40; i += 5) {
         *d++ = D_L39_004997E0[m + ((k + i) & 7) * 255];
     }
-    a = buf.w[0] ^ (u32)q;
+    a = buf.w[0] ^ (u32)handle;
     b = buf.w[1] ^ a;
     buf.w[0] = a;
     buf.w[1] = b;
     return buf.f[1];
 }
 
-static inline s32 DecFEq_0064AA70(u8 *q, f32 v) {
-    return DecF_0064AA70(q) == v;
+/* Returns whether the protected float at handle equals value. */
+static inline s32 DecFEq_0064AA70(u8 *handle, f32 value) {
+    return DecF_0064AA70(handle) == value;
 }
 
-static inline u16 Dec2_0064AA70(u8 *q) {
+/* Decodes the protected 16-bit value whose one-byte handle is at handle (from the second,
+   smaller table); an empty handle gives 0. */
+static inline u16 Dec2_0064AA70(u8 *handle) {
     Buf_0064AA70 buf;
     u32 a;
     u32 b;
@@ -123,160 +132,163 @@ static inline u16 Dec2_0064AA70(u8 *q) {
     s32 i;
     u8 *d;
 
-    if (*q == 0) {
+    if (*handle == 0) {
         return 0;
     }
-    n = *q;
-    k = ((u32)q - n) & 7;
+    n = *handle;
+    k = ((u32)handle - n) & 7;
     m = n + 1;
     d = buf.b;
     for (i = 0; i < 24; i += 3) {
         *d++ = D_L39_00483A00[((k + i) & 7) * 209 + m];
     }
-    a = buf.w[0] ^ (u32)q;
+    a = buf.w[0] ^ (u32)handle;
     b = buf.w[1] ^ a;
     buf.w[0] = a;
     buf.w[1] = (b >> 16) / (((b ^ (b >> 16)) << 16) + 1);
     return buf.h[2];
 }
 
-void func_L39_0064AA70(u8 *o) {
-    f32 v;
-    f32 s;
-    s32 a;
-    s32 r;
-    u8 c;
+/* State handler for the standing and crouching states: faces the hero along the camera or stick,
+   plays the turn-on-the-spot or idle animation, brakes to a stop (or accelerates in state 3) and
+   moves the hero. */
+void func_L39_0064AA70(u8 *hero) {
+    f32 turn_rate;
+    f32 deceleration;
+    s32 sequence;
+    s32 blend_frames;
+    u8 busy;
 
-    if (DecEq_0064AA70(o + 0x19E7, 0x76) && DecEq_0064AA70(o + 0x19E4, 0x90)) {
-        (*(VT_0064AA70 **)(o + 0x14))->fn30(o);
+    if (DecEq_0064AA70(hero + 0x19E7, 0x76) && DecEq_0064AA70(hero + 0x19E4, 0x90)) {
+        (*(VT_0064AA70 **)(hero + 0x14))->fn30(hero);
         return;
     }
-    func_L39_006384C0(o, 3.7f, 0.0f, 0.35f);
-    if (D_001A5810.bA4[*(s32 *)(o + 0x2544)] != 0 ||
-        ((c = Busy_0064AA70(o)) != 0 && (o[0x1A0A] != 0 || o[0x1A14] == 0))) {
-        *(u128_0064AA70 *)(o + 0xFC0) = *(u128_0064AA70 *)(o + 0x11A0);
-        *(f32 *)(o + 0xFD0) = *(f32 *)(o + 0x11E0);
-    } else if (*(s16 *)(o + 0x3E4) != 0) {
-        *(u128_0064AA70 *)(o + 0xFC0) = *(u128_0064AA70 *)(o + 0x23C0);
-        *(f32 *)(o + 0xFD0) = *(f32 *)(o + 0x23B8);
+    func_L39_006384C0(hero, 3.7f, 0.0f, 0.35f);
+    if (D_001A5810.bA4[*(s32 *)(hero + 0x2544)] != 0 ||
+        ((busy = Busy_0064AA70(hero)) != 0 && (hero[0x1A0A] != 0 || hero[0x1A14] == 0))) {
+        *(u128_0064AA70 *)(hero + 0xFC0) = *(u128_0064AA70 *)(hero + 0x11A0);
+        *(f32 *)(hero + 0xFD0) = *(f32 *)(hero + 0x11E0);
+    } else if (*(s16 *)(hero + 0x3E4) != 0) {
+        *(u128_0064AA70 *)(hero + 0xFC0) = *(u128_0064AA70 *)(hero + 0x23C0);
+        *(f32 *)(hero + 0xFD0) = *(f32 *)(hero + 0x23B8);
     } else {
-        func_L39_00632D78(o, 0, 1.0f);
+        func_L39_00632D78(hero, 0, 1.0f);
     }
-    if (DecEq_0064AA70(o + 0x19E4, 3)) {
-        if (func_L39_00638DF0(o) != 0) {
+    if (DecEq_0064AA70(hero + 0x19E4, 3)) {
+        if (func_L39_00638DF0(hero) != 0) {
             return;
         }
     }
-    if (o[0x24FE] == 0 && *(s16 *)(o + 0x320) == 0) {
-        if (DecEq_0064AA70(o + 0x19E4, 4) || DecEq_0064AA70(o + 0x19E4, 1) ||
-            DecEq_0064AA70(o + 0x19E4, 0x1D) || o[0x24FD] != 0) {
-            if (DecEq_0064AA70(o + 0x19E4, 4)) {
-                func_L39_00633308(o, 0, 0.00288000028f, 0.100800008f, 0.139626354f);
+    if (hero[0x24FE] == 0 && *(s16 *)(hero + 0x320) == 0) {
+        if (DecEq_0064AA70(hero + 0x19E4, 4) || DecEq_0064AA70(hero + 0x19E4, 1) ||
+            DecEq_0064AA70(hero + 0x19E4, 0x1D) || hero[0x24FD] != 0) {
+            if (DecEq_0064AA70(hero + 0x19E4, 4)) {
+                func_L39_00633308(hero, 0, 0.00288000028f, 0.100800008f, 0.139626354f);
             } else {
-                func_L39_00633308(o, 0, 0.0532800034f, 0.187199995f, 0.244346097f);
+                func_L39_00633308(hero, 0, 0.0532800034f, 0.187199995f, 0.244346097f);
             }
-            v = *(f32 *)(o + 0xFD4);
-            if (0.00698131742f < fabs_asm(v)) {
-                a = v < 0.0f;
-                if (DecEq_0064AA70(o + 0x19E4, 4) || o[0x24FD] != 0) {
-                    a += 14;
+            turn_rate = *(f32 *)(hero + 0xFD4);
+            if (0.00698131742f < fabs_asm(turn_rate)) {
+                sequence = turn_rate < 0.0f;
+                if (DecEq_0064AA70(hero + 0x19E4, 4) || hero[0x24FD] != 0) {
+                    sequence += 14;
                 } else {
-                    a = 3;
+                    sequence = 3;
                 }
-                if ((*(Anim_0064AA70 **)(o + 0x2524))->b43 != a &&
-                    ((*(Anim_0064AA70 **)(o + 0x2524))->b43 != 40 || 21.0f <= *(f32 *)(o + 0x628))) {
-                    r = 7;
-                    if (DecFEq_0064AA70(o + 0x2476, 1.0f)) {
-                        r = 10;
+                if ((*(Anim_0064AA70 **)(hero + 0x2524))->b43 != sequence &&
+                    ((*(Anim_0064AA70 **)(hero + 0x2524))->b43 != 40 || 21.0f <= *(f32 *)(hero + 0x628))) {
+                    blend_frames = 7;
+                    if (DecFEq_0064AA70(hero + 0x2476, 1.0f)) {
+                        blend_frames = 10;
                     }
-                    if (DecEq_0064AA70(o + 0x19EA, 0x22) || DecEq_0064AA70(o + 0x19E7, 0x22)) {
-                        r = 12;
+                    if (DecEq_0064AA70(hero + 0x19EA, 0x22) || DecEq_0064AA70(hero + 0x19E7, 0x22)) {
+                        blend_frames = 12;
                     }
-                    if (DecEq_0064AA70(o + 0x19EA, 0x85) || DecEq_0064AA70(o + 0x19E7, 0x85)) {
-                        r = 12;
+                    if (DecEq_0064AA70(hero + 0x19EA, 0x85) || DecEq_0064AA70(hero + 0x19E7, 0x85)) {
+                        blend_frames = 12;
                     }
-                    if (DecEq_0064AA70(o + 0x19E7, 0x13)) {
-                        r = 11;
+                    if (DecEq_0064AA70(hero + 0x19E7, 0x13)) {
+                        blend_frames = 11;
                     }
-                    if (DecEq_0064AA70(o + 0x19EA, 6) || DecEq_0064AA70(o + 0x19EA, 0x2C)) {
-                        r = 15;
+                    if (DecEq_0064AA70(hero + 0x19EA, 6) || DecEq_0064AA70(hero + 0x19EA, 0x2C)) {
+                        blend_frames = 15;
                     }
-                    if (DecEq_0064AA70(o + 0x19EB, 4) && o[0x14AC] >= 5) {
-                        r = 11;
+                    if (DecEq_0064AA70(hero + 0x19EB, 4) && hero[0x14AC] >= 5) {
+                        blend_frames = 11;
                     }
-                    if (a == 3) {
-                        func_L39_0062B4A8(o, 3, D_L39_00246018, 0, r);
+                    if (sequence == 3) {
+                        func_L39_0062B4A8(hero, 3, D_L39_00246018, 0, blend_frames);
                     } else {
-                        func_L39_0062B4A8(o, a, 0, 0, r);
+                        func_L39_0062B4A8(hero, sequence, 0, 0, blend_frames);
                     }
-                    *(f32 *)(o + 0x610) = fabs_asm(*(f32 *)(o + 0xFD4)) * 5.0f / 6.0f / 0.0663225204f;
-                    if (*(f32 *)(o + 0x610) < 0.55f) {
-                        *(f32 *)(o + 0x610) = 0.55f;
+                    *(f32 *)(hero + 0x610) = fabs_asm(*(f32 *)(hero + 0xFD4)) * 5.0f / 6.0f / 0.0663225204f;
+                    if (*(f32 *)(hero + 0x610) < 0.55f) {
+                        *(f32 *)(hero + 0x610) = 0.55f;
                     }
-                    if (2.5f < *(f32 *)(o + 0x610)) {
-                        *(f32 *)(o + 0x610) = 2.5f;
+                    if (2.5f < *(f32 *)(hero + 0x610)) {
+                        *(f32 *)(hero + 0x610) = 2.5f;
                     }
                 }
-            } else if (v == 0.0f && o[0x1A07] == 0) {
-                if (DecEq_0064AA70(o + 0x19E4, 4) || o[0x24FD] != 0) {
-                    a = 13;
+            } else if (turn_rate == 0.0f && hero[0x1A07] == 0) {
+                if (DecEq_0064AA70(hero + 0x19E4, 4) || hero[0x24FD] != 0) {
+                    sequence = 13;
                 } else {
-                    a = 0;
+                    sequence = 0;
                 }
-                if ((*(Anim_0064AA70 **)(o + 0x2524))->b43 != a) {
-                    func_L39_0062B4A8(o, a, 0, 0, 6.0f);
+                if ((*(Anim_0064AA70 **)(hero + 0x2524))->b43 != sequence) {
+                    func_L39_0062B4A8(hero, sequence, 0, 0, 6.0f);
                 }
             }
         }
     }
-    *(s32 *)(o + 0xFB0) = 0;
-    if (DecEq_0064AA70(o + 0x19E4, 3)) {
-        f32 t = *(f32 *)(o + 0x1AC) + 1.0f;
+    *(s32 *)(hero + 0xFB0) = 0;
+    if (DecEq_0064AA70(hero + 0x19E4, 3)) {
+        f32 t = *(f32 *)(hero + 0x1AC) + 1.0f;
         Anim_0064AA70 *an;
         if (1.0f < t) {
             t = 1.0f;
         }
-        s = t * 0.0108000003f;
-        *(f32 *)(o + 0x2484) = s;
-        an = *(Anim_0064AA70 **)(o + 0x2524);
+        deceleration = t * 0.0108000003f;
+        *(f32 *)(hero + 0x2484) = deceleration;
+        an = *(Anim_0064AA70 **)(hero + 0x2524);
         if (an->b42 == an->b43) {
-            f32 q = *(f32 *)(o + 0x1A4) / s;
+            f32 q = *(f32 *)(hero + 0x1A4) / deceleration;
             if (4.0f < q && (f32)an->b41 < 5.5f) {
-                func_L39_0062B740(o, 13.0f, q, 0.5f, -1.0f);
-                if (1.1f < *(f32 *)(o + 0x610)) {
-                    *(f32 *)(o + 0x610) = 1.1f;
+                func_L39_0062B740(hero, 13.0f, q, 0.5f, -1.0f);
+                if (1.1f < *(f32 *)(hero + 0x610)) {
+                    *(f32 *)(hero + 0x610) = 1.1f;
                 }
-            } else if (6.5f < (f32)(*(Anim_0064AA70 **)(o + 0x2524))->b41) {
-                *(f32 *)(o + 0x610) = 1.0f;
+            } else if (6.5f < (f32)(*(Anim_0064AA70 **)(hero + 0x2524))->b41) {
+                *(f32 *)(hero + 0x610) = 1.0f;
             }
         }
-    } else if (DecEq_0064AA70(o + 0x19E4, 4) || o[0x24FD] != 0) {
-        s = 0.0108000003f;
+    } else if (DecEq_0064AA70(hero + 0x19E4, 4) || hero[0x24FD] != 0) {
+        deceleration = 0.0108000003f;
     } else {
-        s = 0.00708000083f;
+        deceleration = 0.00708000083f;
     }
-    func_L39_00633620(o, 0.0f, s);
-    qzero(o + 0x120);
-    func_L39_0062D0C8(o, s);
-    if (o[0x377] != 0 && (Dec2_0064AA70(o + 0x1A40) >> 14) & 1) {
-        if (0.2f < *(f32 *)(o + 0x2AC)) {
-            func_L39_00632A20(o, o + 0x120, o + 0x150, 0.00879999995f);
+    func_L39_00633620(hero, 0.0f, deceleration);
+    qzero(hero + 0x120);
+    func_L39_0062D0C8(hero, deceleration);
+    if (hero[0x377] != 0 && (Dec2_0064AA70(hero + 0x1A40) >> 14) & 1) {
+        if (0.2f < *(f32 *)(hero + 0x2AC)) {
+            func_L39_00632A20(hero, hero + 0x120, hero + 0x150, 0.00879999995f);
             return;
         }
-        func_L39_00632A20(o, o + 0x120, o + 0x120, 0.0216000006f);
-        if (*(s32 *)(o + 0x2CC) != 0) {
-            *(u128_0064AA70 *)(o + 0xA0) = *(u128_0064AA70 *)(o + 0x260);
-            *(f32 *)(o + 0x2AC) = 0.0f;
-            *(s16 *)(o + 0x2DE) = 0;
+        func_L39_00632A20(hero, hero + 0x120, hero + 0x120, 0.0216000006f);
+        if (*(s32 *)(hero + 0x2CC) != 0) {
+            *(u128_0064AA70 *)(hero + 0xA0) = *(u128_0064AA70 *)(hero + 0x260);
+            *(f32 *)(hero + 0x2AC) = 0.0f;
+            *(s16 *)(hero + 0x2DE) = 0;
         }
         return;
     }
-    func_L39_006314E0(o, 0);
-    if (*(s16 *)(o + 0x2DE) != 0) {
-        func_L39_00632A20(o, o + 0x120, o + 0x160, 0.0100000007f);
-        func_L39_00633748(o);
+    func_L39_006314E0(hero, 0);
+    if (*(s16 *)(hero + 0x2DE) != 0) {
+        func_L39_00632A20(hero, hero + 0x120, hero + 0x160, 0.0100000007f);
+        func_L39_00633748(hero);
     } else {
-        func_L39_00632A20(o, o + 0x120, o + 0x120, 0.0216000006f);
+        func_L39_00632A20(hero, hero + 0x120, hero + 0x120, 0.0216000006f);
     }
 }
 /* localdecomp:end func_L39_0064AA70 */
@@ -413,131 +425,133 @@ static __inline__ u32 get_state_0064BC28(u8 *q) {
     return dec;
 }
 
-void func_L39_0064BC28(Self_0064BC28 *s) {
-    s32 c;
-    f32 d;
-    f32 scale;
-    f32 a0;
-    f32 a1;
-    f32 r;
+/* State handler for walking: makes water effects, detects a sharp turn-around, turns and
+   accelerates the hero according to the stick and camera mode, and moves him. */
+void func_L39_0064BC28(Self_0064BC28 *hero) {
+    s32 wet;
+    f32 water_depth;
+    f32 accel_scale;
+    f32 accel;
+    f32 decel;
+    f32 turn;
 
-    c = 0;
-    d = s->f2C0 - s->fA8;
-    if (s->w2C8 != 0 && d < 0.25f) {
-        c = 1;
+    wet = 0;
+    water_depth = hero->f2C0 - hero->fA8;
+    if (hero->w2C8 != 0 && water_depth < 0.25f) {
+        wet = 1;
     }
-    if (d < 0.5f || c != 0) {
-        if (0.020000001f < s->f1A4) {
-            func_L39_00647C48((u8 *)s, 0, 2);
+    if (water_depth < 0.5f || wet != 0) {
+        if (0.020000001f < hero->f1A4) {
+            func_L39_00647C48((u8 *)hero, 0, 2);
         }
-        if (0.010000001f < s->f1A4) {
-            func_L39_00647E10((u8 *)s, 2, 4);
+        if (0.010000001f < hero->f1A4) {
+            func_L39_00647E10((u8 *)hero, 2, 4);
         }
     }
-    if (!((s->h3E4 != 0 ||
-         (s->w1310 == 1 && func_L01_004606E8(0x28, 2, 0, s->p2534) != 0 &&
-          func_L39_006212E8(s) != 10)) &&
-        (get_state_0064BC28(&s->b19E4) ^ 0x10) != 0)) {
+    if (!((hero->h3E4 != 0 ||
+         (hero->w1310 == 1 && func_L01_004606E8(0x28, 2, 0, hero->p2534) != 0 &&
+          func_L39_006212E8(hero) != 10)) &&
+        (get_state_0064BC28(&hero->b19E4) ^ 0x10) != 0)) {
         f32 x;
 
-        if (s->f1A4 < 0.034f) {
-            s->b142C = 1;
-            if (2.0943952f < fabs_asm(s->fFD8) && s->f2468 == 1.0f) {
-                s->b142F = 1;
+        if (hero->f1A4 < 0.034f) {
+            hero->b142C = 1;
+            if (2.0943952f < fabs_asm(hero->fFD8) && hero->f2468 == 1.0f) {
+                hero->b142F = 1;
             }
         }
-        x = func_L01_00460818(1, s->p2534);
-        if (1.9198622f < func_0038DBA0(x, func_L01_00460818(7, s->p2534)) &&
-            1.2217305f < fabs_asm(s->fFD8) && s->f2468 == 1.0f) {
-            s->b142F = 1;
-            s->b142C = 1;
+        x = func_L01_00460818(1, hero->p2534);
+        if (1.9198622f < func_0038DBA0(x, func_L01_00460818(7, hero->p2534)) &&
+            1.2217305f < fabs_asm(hero->fFD8) && hero->f2468 == 1.0f) {
+            hero->b142F = 1;
+            hero->b142C = 1;
         }
-        if (fabs_asm(s->fFD8) < 0.08726646f) {
-            s->b142C = 0;
+        if (fabs_asm(hero->fFD8) < 0.08726646f) {
+            hero->b142C = 0;
         }
     }
-    if (s->w324 < 2 && 1.5707964f < fabs_asm(s->fFD8) && s->b3E6 != 0) {
-        s->b142F = 1;
-        s->b142C = 1;
+    if (hero->w324 < 2 && 1.5707964f < fabs_asm(hero->fFD8) && hero->b3E6 != 0) {
+        hero->b142F = 1;
+        hero->b142C = 1;
     }
-    if (s->b142F != 0 && fabs_asm(s->fFD8) < 0.06981317f) {
-        s->b142F = 0;
+    if (hero->b142F != 0 && fabs_asm(hero->fFD8) < 0.06981317f) {
+        hero->b142F = 0;
     }
-    if (s->f2468 < 0.2f) {
-        if (s->w1430 != 0) {
-            s->b142F = 1;
+    if (hero->f2468 < 0.2f) {
+        if (hero->w1430 != 0) {
+            hero->b142F = 1;
         }
-        s->qFC0 = s->q1410;
-        s->fFD0 = s->f1428;
-        s->fFB0 = 0.0f;
+        hero->qFC0 = hero->q1410;
+        hero->fFD0 = hero->f1428;
+        hero->fFB0 = 0.0f;
     } else {
         s32 v;
 
-        func_L39_00633160(s);
+        func_L39_00633160(hero);
         v = -1;
-        if (s->w474 == 2) {
-            v = s->w478;
+        if (hero->w474 == 2) {
+            v = hero->w478;
         }
-        if (v == 10 && (s->f248C == 1.0f || s->w1430 != 0) && s->b1A05 == 0) {
-            s->q1410 = s->qFC0;
-            s->f1428 = s->fFD0;
-            s->w1430 = 1;
+        if (v == 10 && (hero->f248C == 1.0f || hero->w1430 != 0) && hero->b1A05 == 0) {
+            hero->q1410 = hero->qFC0;
+            hero->f1428 = hero->fFD0;
+            hero->w1430 = 1;
         } else {
-            s->q1410 = s->q20;
-            s->f1428 = s->fB8;
+            hero->q1410 = hero->q20;
+            hero->f1428 = hero->fB8;
         }
     }
-    if (0.0f < s->f15B0) {
-        func_L31_004F3CA0_0064BC28(s, 0.7f, 0.0f);
+    if (0.0f < hero->f15B0) {
+        func_L31_004F3CA0_0064BC28(hero, 0.7f, 0.0f);
         {
             Q_0064BC28 tmp;
 
-            tmp = s->q15A0;
-            s->fFB0 = s->fFB0 + func_L39_00632818(s, &tmp);
+            tmp = hero->q15A0;
+            hero->fFB0 = hero->fFB0 + func_L39_00632818(hero, &tmp);
         }
-        if (s->fFB0 < 0.014f) {
-            s->fFB0 = 0.014f;
+        if (hero->fFB0 < 0.014f) {
+            hero->fFB0 = 0.014f;
         }
-        qzero(&s->q15A0);
+        qzero(&hero->q15A0);
     }
-    scale = 1.0f;
-    if (((s->h3E4 != 0 ||
-         (s->w1310 == 1 && func_L01_004606E8(0x28, 2, 0, s->p2534) != 0 &&
-          func_L39_006212E8(s) != 10)) &&
-        (get_state_0064BC28(&s->b19E4) ^ 0x10) != 0)) {
-        func_L39_00637D38((u8 *)s);
+    accel_scale = 1.0f;
+    if (((hero->h3E4 != 0 ||
+         (hero->w1310 == 1 && func_L01_004606E8(0x28, 2, 0, hero->p2534) != 0 &&
+          func_L39_006212E8(hero) != 10)) &&
+        (get_state_0064BC28(&hero->b19E4) ^ 0x10) != 0)) {
+        func_L39_00637D38((u8 *)hero);
     } else {
-        s->f3E8 = s->fB8;
-        s->q3D0 = s->q20;
-        if ((get_state_0064BC28(&s->b19E5) ^ 1) == 0 && s->b142F == 0 && s->b1A05 == 0) {
-            func_L39_00633308(s, 0, 0.053280003f, 0.1872f, 0.2443461f);
+        hero->f3E8 = hero->fB8;
+        hero->q3D0 = hero->q20;
+        if ((get_state_0064BC28(&hero->b19E5) ^ 1) == 0 && hero->b142F == 0 && hero->b1A05 == 0) {
+            func_L39_00633308(hero, 0, 0.053280003f, 0.1872f, 0.2443461f);
         } else {
-            f32 a = fabs_asm(s->fFD8);
+            f32 a = fabs_asm(hero->fFD8);
 
-            if (s->f2468 < 0.9f || (s->b1A05 != 0 && s->b142F == 0)) {
+            if (hero->f2468 < 0.9f || (hero->b1A05 != 0 && hero->b142F == 0)) {
                 if (0.7853982f < a) {
-                    scale = 0.0f;
+                    accel_scale = 0.0f;
                 }
             }
-            func_L39_00633428(s);
+            func_L39_00633428(hero);
         }
     }
-    func_L39_00633CF8(s);
-    func_L30_004F4800_0064BC28(s);
-    if (s->b142F != 0) {
-        f32 lim = 0.14500001f - fabs_asm(s->fFD8) * 0.11000001f / 3.1415927f;
+    func_L39_00633CF8(hero);
+    func_L30_004F4800_0064BC28(hero);
+    if (hero->b142F != 0) {
+        f32 lim = 0.14500001f - fabs_asm(hero->fFD8) * 0.11000001f / 3.1415927f;
 
         if (lim < 0.0f) {
             lim = 0.0f;
         }
-        if (lim < s->fFB0) {
-            s->fFB0 = lim;
+        if (lim < hero->fFB0) {
+            hero->fFB0 = lim;
         }
     }
-    a0 = scale * 0.014800001f;
-    a1 = 0.012f;
-    if (s->b142F != 0) {
-        f32 k = 2.6179938f - s->fFD8;
+    accel = accel_scale * 0.014800001f;
+    decel = 0.012f;
+    if (hero->b142F != 0) {
+        f32 k = 2.6179938f - hero->fFD8;
 
         if (1.0f < k) {
             k = 1.0f;
@@ -545,48 +559,48 @@ void func_L39_0064BC28(Self_0064BC28 *s) {
         if (k < 0.2f) {
             k = 0.2f;
         }
-        s->fFB0 = s->fFB0 * k;
-        a1 = 0.0068000006f;
+        hero->fFB0 = hero->fFB0 * k;
+        decel = 0.0068000006f;
     }
-    r = fabs_asm(s->fFD8);
-    if (s->f2468 < 0.75f && 0.61086524f < r) {
-        f32 k = 1.0f - r * 0.4f;
+    turn = fabs_asm(hero->fFD8);
+    if (hero->f2468 < 0.75f && 0.61086524f < turn) {
+        f32 k = 1.0f - turn * 0.4f;
 
         if (k < 0.0f) {
             k = 0.0f;
         }
-        s->fFB0 = s->fFB0 * k;
+        hero->fFB0 = hero->fFB0 * k;
     }
-    func_L39_00633620((u8 *)s, a0, a1);
-    if (s->b142C != 0 || ((s->h3E4 != 0 ||
-         (s->w1310 == 1 && func_L01_004606E8(0x28, 2, 0, s->p2534) != 0 &&
-          func_L39_006212E8(s) != 10)) &&
-        (get_state_0064BC28(&s->b19E4) ^ 0x10) != 0)) {
-        if (s->b1A06 == 0) {
-            func_L39_00633670((u8 *)s, ((s->h3E4 != 0 ||
-         (s->w1310 == 1 && func_L01_004606E8(0x28, 2, 0, s->p2534) != 0 &&
-          func_L39_006212E8(s) != 10)) &&
-        (get_state_0064BC28(&s->b19E4) ^ 0x10) != 0) ? s->f3E8 : s->fFD0);
-        } else if (((s->h3E4 != 0 ||
-         (s->w1310 == 1 && func_L01_004606E8(0x28, 2, 0, s->p2534) != 0 &&
-          func_L39_006212E8(s) != 10)) &&
-        (get_state_0064BC28(&s->b19E4) ^ 0x10) != 0)) {
-            func_L39_00633728(s, &s->q3D0);
+    func_L39_00633620((u8 *)hero, accel, decel);
+    if (hero->b142C != 0 || ((hero->h3E4 != 0 ||
+         (hero->w1310 == 1 && func_L01_004606E8(0x28, 2, 0, hero->p2534) != 0 &&
+          func_L39_006212E8(hero) != 10)) &&
+        (get_state_0064BC28(&hero->b19E4) ^ 0x10) != 0)) {
+        if (hero->b1A06 == 0) {
+            func_L39_00633670((u8 *)hero, ((hero->h3E4 != 0 ||
+         (hero->w1310 == 1 && func_L01_004606E8(0x28, 2, 0, hero->p2534) != 0 &&
+          func_L39_006212E8(hero) != 10)) &&
+        (get_state_0064BC28(&hero->b19E4) ^ 0x10) != 0) ? hero->f3E8 : hero->fFD0);
+        } else if (((hero->h3E4 != 0 ||
+         (hero->w1310 == 1 && func_L01_004606E8(0x28, 2, 0, hero->p2534) != 0 &&
+          func_L39_006212E8(hero) != 10)) &&
+        (get_state_0064BC28(&hero->b19E4) ^ 0x10) != 0)) {
+            func_L39_00633728(hero, &hero->q3D0);
         } else {
-            func_L39_00633728(s, &s->qFC0);
+            func_L39_00633728(hero, &hero->qFC0);
         }
     } else {
-        func_L39_00633670((u8 *)s, 99999.0f);
+        func_L39_00633670((u8 *)hero, 99999.0f);
     }
-    func_L39_006314E0(s, 0);
-    if (s->h33A != 0) {
-        func_L39_006384C0(s, 5.0f, 0.2f, 0.35f);
+    func_L39_006314E0(hero, 0);
+    if (hero->h33A != 0) {
+        func_L39_006384C0(hero, 5.0f, 0.2f, 0.35f);
     }
-    if (s->h2DE != 0) {
-        func_L39_00632A20(s, &s->f120, &s->f160, 0.010000001f);
-        func_L39_00633748(s);
+    if (hero->h2DE != 0) {
+        func_L39_00632A20(hero, &hero->f120, &hero->f160, 0.010000001f);
+        func_L39_00633748(hero);
     } else {
-        func_L39_00632A20(s, &s->f120, &s->f120, 0.0216f);
+        func_L39_00632A20(hero, &hero->f120, &hero->f120, 0.0216f);
     }
 }
 /* localdecomp:end func_L39_0064BC28 */

@@ -16,36 +16,38 @@ extern void func_003AD948(u8 *, s32);
 
 /* localdecomp:start func_003AEF00 */
 
-void func_003AEF00(void *arg0, s32 arg1) {
-    void *temp_s0;
-    void *temp_s1;
-    void *temp_s2;
-    void *temp_s3;
-    void *temp_s4;
-    void *temp_s5;
+/* Stores `value` in the panel; if its flag at +0xB3C was set, clears it, hides the wheel
+   highlight and snaps the six wheel tweens to their end in the forward direction. */
+void func_003AEF00(void *panel, s32 value) {
+    void *tween5;
+    void *tween4;
+    void *tween3;
+    void *tween2;
+    void *tween0;
+    void *tween1;
 
-    (*(s32 *)((u8 *)(arg0) + 0xB38)) = arg1;
-    if ((*(s32 *)((u8 *)(arg0) + 0xB3C)) != 0) {
-        (*(s32 *)((u8 *)(arg0) + 0xB3C)) = 0;
-        temp_s4 = arg0 + 0x7E8;
-        func_003AB2B8(arg0 + 0x628, 0);
-        temp_s5 = arg0 + 0x870;
-        func_003AD948(temp_s4, 1);
-        temp_s3 = arg0 + 0x8F8;
-        func_003AD948(temp_s5, 1);
-        temp_s2 = arg0 + 0x980;
-        func_003AD948(temp_s3, 1);
-        temp_s1 = arg0 + 0xA08;
-        func_003AD948(temp_s2, 1);
-        temp_s0 = arg0 + 0xA90;
-        func_003AD948(temp_s1, 1);
-        func_003AD948(temp_s0, 1);
-        func_003AD8B8(temp_s4);
-        func_003AD8B8(temp_s5);
-        func_003AD8B8(temp_s3);
-        func_003AD8B8(temp_s2);
-        func_003AD8B8(temp_s1);
-        func_003AD8B8(temp_s0);
+    (*(s32 *)((u8 *)(panel) + 0xB38)) = value;
+    if ((*(s32 *)((u8 *)(panel) + 0xB3C)) != 0) {
+        (*(s32 *)((u8 *)(panel) + 0xB3C)) = 0;
+        tween0 = panel + 0x7E8;
+        func_003AB2B8(panel + 0x628, 0);
+        tween1 = panel + 0x870;
+        func_003AD948(tween0, 1);
+        tween2 = panel + 0x8F8;
+        func_003AD948(tween1, 1);
+        tween3 = panel + 0x980;
+        func_003AD948(tween2, 1);
+        tween4 = panel + 0xA08;
+        func_003AD948(tween3, 1);
+        tween5 = panel + 0xA90;
+        func_003AD948(tween4, 1);
+        func_003AD948(tween5, 1);
+        func_003AD8B8(tween0);
+        func_003AD8B8(tween1);
+        func_003AD8B8(tween2);
+        func_003AD8B8(tween3);
+        func_003AD8B8(tween4);
+        func_003AD8B8(tween5);
     }
 }
 /* localdecomp:end func_003AEF00 */
@@ -61,19 +63,22 @@ extern s32 func_003829D8(s32, s32, s32, s32, s32, s32);
 extern s32 func_003AB270();
 extern s32 func_003AB748();
 extern void func_003AB2B8();
-void func_003AEFF8(u8 *base, s32 b, f32 f) {
-    s32 *r;
-    f32 *q;
-    u8 *p;
+/* Updates the quick-select highlight: gives it the pulsing color from func_003829D8 and
+   animation time `time`, and shows it when `visible` is set. The pulse is restarted while a
+   direction button (mask 0xF000) is set. */
+void func_003AEFF8(u8 *panel, s32 visible, f32 time) {
+    s32 *color;
+    f32 *anim_time;
+    u8 *highlight;
     if ((D_001D52FC[0]->f1C4 & 0xF000) != 0) {
         func_003829D8(0, 0, 1, 0, 1, 0);
     }
-    p = base + 0x628;
-    r = func_003AB270(p);
-    *r = func_003829D8(0x331465B7, 0x706EC8FF, 0x14, 0, 0, 0);
-    q = func_003AB748(p);
-    *q = f;
-    func_003AB2B8(p, b);
+    highlight = panel + 0x628;
+    color = func_003AB270(highlight);
+    *color = func_003829D8(0x331465B7, 0x706EC8FF, 0x14, 0, 0, 0);
+    anim_time = func_003AB748(highlight);
+    *anim_time = time;
+    func_003AB2B8(highlight, visible);
 }
 /* localdecomp:end func_003AEFF8 */
 

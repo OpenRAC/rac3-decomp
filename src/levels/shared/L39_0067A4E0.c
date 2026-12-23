@@ -33,6 +33,8 @@ extern void func_L39_006792F8(void);
 extern void func_L39_00678A50(void);
 extern void func_00389370(void);
 
+/* Draws one frame of the match loading screen: the scrolling map, the four-part map preview, the
+   panel lines, rules, caption, tip and weapon icons. */
 void func_L39_0067A4E0(void) {
     func_0038D308(D_L39_0024DE20, D_L39_00352D10);
     *(u128_t *)(D_L39_0024DE20 - 0x20) = *(u128_t *)(D_L39_00352D10 - 0x10);
@@ -62,37 +64,39 @@ void func_L39_0067A4E0(void) {
 /* localdecomp:end func_L39_0067A4E0 */
 
 /* localdecomp:start func_L39_0067A6D0 */
-s32 func_L39_0067A6D0(s32 value) {
-    s32 result = -1;
-    switch (value) {
+/* Returns the bit number of a weapon in the match's enabled-weapon mask for a weapon id, or -1
+   for any other id. */
+s32 func_L39_0067A6D0(s32 weapon_id) {
+    s32 bit = -1;
+    switch (weapon_id) {
     case 3:
-        result = 0;
+        bit = 0;
         break;
     case 1:
-        result = 1;
+        bit = 1;
         break;
     case 2:
-        result = 2;
+        bit = 2;
         break;
     case 4:
-        result = 3;
+        bit = 3;
         break;
     case 5:
-        result = 4;
+        bit = 4;
         break;
     case 6:
-        result = 5;
+        bit = 5;
         break;
     case 9:
-        result = 6;
+        bit = 6;
         break;
     case 7:
-        result = 7;
+        bit = 7;
         break;
     case 10:
-        result = 8;
+        bit = 8;
         break;
     }
-    return result;
+    return bit;
 }
 /* localdecomp:end func_L39_0067A6D0 */

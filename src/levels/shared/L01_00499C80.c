@@ -31,6 +31,8 @@ extern void func_L01_00499F88();
 extern void func_L01_00499F00();
 extern void func_L01_00499FD0_00499C80(void);
 extern void func_L01_00499FF0_00499C80();
+/* Returns the screen record of the list that depends on the camera option (probably controls
+   help), setting it up on first use. */
 s32 func_L01_00499C80(void) {
     if (D_L01_001E0BB0 == 0) {
         func_003E6FA0(D_L01_001E0B98, (s32)func_L01_00499CD8, (s32)func_L01_00499F88, (s32)func_L01_00499F00, (s32)func_L01_00499FD0_00499C80, (s32)func_L01_00499FF0_00499C80);

@@ -117,20 +117,23 @@ extern f32 func_0038D098(f32);
 extern f32 func_0038D0B0(f32);
 extern u8 *func_00382348(s32);
 
-static __inline__ u8 state_0056B080(u8 *m)
+/* Returns the state byte of a moby. */
+static __inline__ u8 state_0056B080(u8 *moby)
 {
-    return m[0x20];
+    return moby[0x20];
 }
 
-void func_L39_0056B080(Obj_0056B080 *a)
+/* Adjusts the camera's height, distance, springs and steering each frame to suit the player's
+   current state, and notes whether a damageable enemy is within 15 units. */
+void func_L39_0056B080(Obj_0056B080 *camera)
 {
-    s32 flag = 0;
-    s32 player = a->player;
-    Ent_0056B080 *ent = &D_L39_0024DE80[player];
-    St_0056B080 *st = &ent->st;
-    P60_0056B080 *p60 = (P60_0056B080 *)((u8 *)a->cam + 0x60);
-    P210_0056B080 *p210 = (P210_0056B080 *)((u8 *)a->cam + 0x210);
-    P260_0056B080 *p260 = (P260_0056B080 *)((u8 *)a->cam + 0x260);
+    s32 keep_height = 0;
+    s32 player = camera->player;
+    Ent_0056B080 *entry = &D_L39_0024DE80[player];
+    St_0056B080 *st = &entry->st;
+    P60_0056B080 *p60 = (P60_0056B080 *)((u8 *)camera->cam + 0x60);
+    P210_0056B080 *p210 = (P210_0056B080 *)((u8 *)camera->cam + 0x210);
+    P260_0056B080 *p260 = (P260_0056B080 *)((u8 *)camera->cam + 0x260);
     s32 camvol;
     s32 i;
     f32 t;
@@ -138,7 +141,7 @@ void func_L39_0056B080(Obj_0056B080 *a)
     f32 sum;
     f32 gain;
     void *pos;
-    s32 n;
+    s32 count;
     s32 k;
     Ent_0056B080 *e;
     Ent_0056B080 *e2;
@@ -160,7 +163,7 @@ void func_L39_0056B080(Obj_0056B080 *a)
         }
     }
     if (st->w104 == 0x1E) {
-        a->cam->f130 = 0.75f;
+        camera->cam->f130 = 0.75f;
         func_L01_003E8E10(player, 0.04f, 0.2f);
     }
     if (st->wFC == 0xD && st->w144 != 0) {
@@ -180,8 +183,8 @@ void func_L39_0056B080(Obj_0056B080 *a)
         D_L39_0024B858[player] = 0x94;
     }
     if (st->w104 == 5 && D_L39_002429BC == 0) {
-        a->cam->f130 = 0.25f;
-        flag = 1;
+        camera->cam->f130 = 0.25f;
+        keep_height = 1;
         func_L01_003E8C28(player, 2.5f, 0.003f);
     }
     if (st->w104 == 0x10) {
@@ -190,13 +193,13 @@ void func_L39_0056B080(Obj_0056B080 *a)
     if (st->b12C != 0 && st->b133 != 0 && p260->w0 == 0 && camvol == -1) {
         gain = 0.003f;
         func_L01_003E8BD0(player, 1, 6.75f, gain);
-        if (flag == 0) {
+        if (keep_height == 0) {
             p60->fD0 = 2.0f;
             func_L01_003E8C28(player, 2.75f, gain);
         }
     }
-    if (ent->fn400 != 0) {
-        ent->fn400(player);
+    if (entry->fn400 != 0) {
+        entry->fn400(player);
     }
     e = &D_L39_0024DE80[player];
     if (e->s144.w144 != 0) {
@@ -245,7 +248,7 @@ void func_L39_0056B080(Obj_0056B080 *a)
         func_L01_003E8EA8(player);
         func_L01_003E8DB8(player, 0.04f, 0.2f);
         {
-            Cam_0056B080 *c = a->cam;
+            Cam_0056B080 *c = camera->cam;
             c->h16 = 0;
             c->h12 = 0;
             c->h14 = 0;
@@ -253,11 +256,11 @@ void func_L39_0056B080(Obj_0056B080 *a)
     } else {
     pos = st->pos;
     if (D_L39_0024B6AC != 0) {
-        Cam_0056B080 *c = a->cam;
+        Cam_0056B080 *c = camera->cam;
         f32 t;
         sum = 0.0f;
         for (i = 0; i < 4; i++) {
-            v[i] = func_0038DBA0(ent->f108[i + 1], ent->f108[i + 2]);
+            v[i] = func_0038DBA0(entry->f108[i + 1], entry->f108[i + 2]);
             sum += v[i];
         }
         sum *= 0.25f;
@@ -291,9 +294,9 @@ void func_L39_0056B080(Obj_0056B080 *a)
     }
     }
     p260->w10 = 0;
-    n = func_003D4D00(pos, 15.0f, 1, st->wF0, 0);
-    if (n > 0) {
-        for (k = 0; k < n; k++) {
+    count = func_003D4D00(pos, 15.0f, 1, st->wF0, 0);
+    if (count > 0) {
+        for (k = 0; k < count; k++) {
             u8 *o = func_00382348(D_L39_002637C0[k]);
             if (o != 0 && (f32)o[0xD] != 0.0f) {
                 p260->w10 = 1;

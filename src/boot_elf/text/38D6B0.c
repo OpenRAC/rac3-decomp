@@ -7,6 +7,8 @@ extern void func_0038DA20();
 /* --- end of declarations from other files --- */
 
 /* localdecomp:start func_0038D6B0 */
+/* Writes a 4x4 uniform scale matrix to the first argument: the float argument on the x, y and z
+   diagonal, last row (0, 0, 0, 1). */
 void func_0038D6B0(void) {
     __asm__ __volatile__(
         "mfc1 $at, $f12\n"
@@ -27,6 +29,8 @@ void func_0038D6B0(void) {
 /* localdecomp:end func_0038D6B0 */
 
 /* localdecomp:start func_0038D6E8 */
+/* Runs the VU0 microprogram at 0xC80 on the angles at the second argument and stores the three
+   matrix rows it leaves in vf20..vf22 to the first; probably builds a rotation matrix. */
 void func_0038D6E8(void) {
     __asm__ __volatile__(
         ".set noreorder\n"
@@ -69,6 +73,8 @@ typedef int u128_t __attribute__((mode(TI)));
 ASM_FUNC("asm/boot_elf/handwritten", func_0038D990);
 
 /* localdecomp:start func_0038D9D0 */
+/* Multiplies two 3x3 matrices stored as rows of four floats: each row of the third argument is
+   transformed by the rows of the second, and the results go to the first. */
 void func_0038D9D0(void) {
     __asm__ __volatile__(
         "lqc2 $vf4, 0($5)\n"
@@ -97,6 +103,8 @@ void func_0038D9D0(void) {
 ASM_FUNC("asm/boot_elf/handwritten", func_0038DA20);
 
 /* localdecomp:start func_0038DA68 */
+/* Writes the quaternion product (second argument times third, in that order) to the first
+   argument. */
 void func_0038DA68(void) {
     __asm__ __volatile__(
         "lqc2 $vf1, 0($5)\n"
@@ -123,6 +131,8 @@ ASM_FUNC("asm/boot_elf/handwritten", func_0038DAA8);
 ASM_FUNC("asm/boot_elf/handwritten", func_0038DB30);
 
 /* localdecomp:start func_0038DBF0 */
+/* Runs the VU0 microprogram at 0xE98 on the vector at the first argument and stores the three
+   rows it produces at the second; probably quaternion to rotation matrix. */
 void func_0038DBF0(void) {
     __asm__ __volatile__(
         "lqc2 $vf8, 0($4)\n"
@@ -136,6 +146,7 @@ void func_0038DBF0(void) {
 /* localdecomp:end func_0038DBF0 */
 
 /* localdecomp:start func_0038DC10 */
+/* Like func_0038DBF0, but also writes (0, 0, 0, 1) as a fourth row, giving a 4x4 matrix. */
 void func_0038DC10(void) {
     __asm__ __volatile__(
         "lqc2 $vf8, 0($4)\n"
@@ -156,6 +167,8 @@ LINKER_REMNANT("asm/boot_elf/remnants", func_0038DC68);
 ASM_FUNC("asm/boot_elf/handwritten", func_0038DC70);
 
 /* localdecomp:start func_0038DD58 */
+/* Builds a 4x4 transform from a quaternion rotation, a per-row scale and a translation, with 1
+   in the last row's w. */
 void func_0038DD58(void *rotation, void *scale, void *translation, void *matrix) {
     __asm__ volatile(
         ".set noreorder\n"
@@ -205,7 +218,7 @@ ASM_FUNC("asm/boot_elf/handwritten", func_0038DDF0);
 
 /* localdecomp:start func_0038DE48 */
 /* interpolates two 3x4 matrices: out = a * (1 - t) + b * t, row by row */
-void func_0038DE48(void *out, void *a, void *b, f32 t) {
+void func_0038DE48(void *out, void *from_matrix, void *to_matrix, f32 t) {
     __asm__ __volatile__(
         ".set noat\n"
         "mfc1 $at, %3\n"
@@ -228,7 +241,7 @@ void func_0038DE48(void *out, void *a, void *b, f32 t) {
         "sqc2 $vf1, 0(%0)\n"
         "sqc2 $vf2, 16(%0)\n"
         "sqc2 $vf3, 32(%0)\n"
-        : : "r"(out), "r"(a), "r"(b), "f"(t) : "vf1", "vf2", "vf3", "vf4", "vf5", "vf6", "vf7", "memory");
+        : : "r"(out), "r"(from_matrix), "r"(to_matrix), "f"(t) : "vf1", "vf2", "vf3", "vf4", "vf5", "vf6", "vf7", "memory");
 }
 /* localdecomp:end func_0038DE48 */
 

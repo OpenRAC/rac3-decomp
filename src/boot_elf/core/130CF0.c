@@ -57,148 +57,153 @@ typedef struct {
 } E_00130CF0;
 typedef struct {
     u8 *buf;
-    s32 x04;
-    void *mb0[4];
-    void *mb1[4];
-    void (*cbY[4])(void *);
-    void (*cbC[4])(void *);
-    E_00130CF0 y[4];
-    E_00130CF0 c[4];
-    s32 x128;
-    s32 n;
+    s32 idct_buffer;
+    void *ref_mb0[4];
+    void *ref_mb1[4];
+    void (*luma_kernel[4])(void *);
+    void (*chroma_kernel[4])(void *);
+    E_00130CF0 luma_job[4];
+    E_00130CF0 chroma_job[4];
+    s32 dst;
+    s32 job_count;
     u8 pad130[0x10];
 } B_00130CF0;
 typedef struct {
     u8 pad0[0x5A0];
     B_00130CF0 blk[2];
-    s32 f820;
+    s32 cur_buffer;
     u8 pad824[0xC];
-    u8 *f830;
+    u8 *pred_buffer;
     u8 pad834[0x48];
-    s32 f87C;
+    s32 buffer_type;
 } G_00130CF0;
-typedef struct { void *f0; u8 pad4[0xC]; s32 f10; } R_00130CF0;
+typedef struct { void *data; u8 pad4[0xC]; s32 mb_height; } R_00130CF0;
 extern void (*D_001415E0[])(void *);
 extern void (*D_00141600[])(void *);
 
-void func_00130CF0(G_00130CF0 *g, R_00130CF0 *ref, s32 sfield, s32 dfield, s32 yoff, s32 h,
-                   s32 bx, s32 by, s32 dx, s32 dy, s32 fld, s32 avg) {
-    s32 n;
-    E_00130CF0 *e;
-    E_00130CF0 *c;
-    u8 *dst;
+/* Adds one motion-compensated prediction to the current macroblock's job list: notes which
+   reference macroblocks to fetch and, for luma and chroma, the source lines, destination and
+   half-pel kernel. mv_x and mv_y are in half pixels; average blends with the prediction already
+   written. */
+void func_00130CF0(G_00130CF0 *dec, R_00130CF0 *ref_frame, s32 src_field, s32 dst_field, s32 row_offset, s32 height,
+                   s32 mb_px, s32 mb_py, s32 mv_x, s32 mv_y, s32 field_prediction, s32 average) {
+    s32 job;
+    E_00130CF0 *luma;
+    E_00130CF0 *chroma;
+    u8 *pred_buffer;
     void *mb0;
     void *mb1;
     u8 *p;
     u8 *q;
     s32 x, y, mbx, mby, cmbx, cmby, t, off;
-    s32 xh, yh, lmode, cmode;
-    s32 cdy, cdx, h2, yo, o;
+    s32 half_x, half_y, luma_mode, chroma_mode;
+    s32 chroma_mv_y, chroma_mv_x, chroma_height, chroma_row_offset, o;
 
-    dst = g->f830;
-    n = g->blk[g->f820].n;
-    e = &g->blk[g->f820].y[n];
-    c = &g->blk[g->f820].c[n];
+    pred_buffer = dec->pred_buffer;
+    job = dec->blk[dec->cur_buffer].job_count;
+    luma = &dec->blk[dec->cur_buffer].luma_job[job];
+    chroma = &dec->blk[dec->cur_buffer].chroma_job[job];
 
-    x = (dx >> 1) + bx;
-    if (fld) {
-        y = ((dy >> 1) << 1) + yoff + (by + sfield);
+    x = (mv_x >> 1) + mb_px;
+    if (field_prediction) {
+        y = ((mv_y >> 1) << 1) + row_offset + (mb_py + src_field);
     } else {
-        y = (dy >> 1) + yoff + (by + sfield);
+        y = (mv_y >> 1) + row_offset + (mb_py + src_field);
     }
     mbx = x >> 4;
     mby = y >> 4;
-    t = mbx * ref->f10 + mby;
-    mb0 = ref->f0 + t * 0x180;
-    mb1 = ref->f0 + (t + ref->f10) * 0x180;
+    t = mbx * ref_frame->mb_height + mby;
+    mb0 = ref_frame->data + t * 0x180;
+    /* Reference frames are stored as 384-byte macroblocks, column by column. */
+    mb1 = ref_frame->data + (t + ref_frame->mb_height) * 0x180;
     y = y - (mby << 4);
-    g->blk[g->f820].mb0[n] = mb0;
-    g->blk[g->f820].mb1[n] = mb1;
-    e->dst = dst + ((dfield + yoff) << 5);
-    e->x = x - (mbx << 4);
-    xh = dx & 1;
-    yh = dy & 1;
-    if (yh) {
-        if (y + (h << fld) < 16) {
-            e->h0 = h;
-            e->h1 = 0;
+    dec->blk[dec->cur_buffer].ref_mb0[job] = mb0;
+    dec->blk[dec->cur_buffer].ref_mb1[job] = mb1;
+    luma->dst = pred_buffer + ((dst_field + row_offset) << 5);
+    luma->x = x - (mbx << 4);
+    half_x = mv_x & 1;
+    half_y = mv_y & 1;
+    if (half_y) {
+        if (y + (height << field_prediction) < 16) {
+            luma->h0 = height;
+            luma->h1 = 0;
         } else {
-            e->h0 = (16 >> fld) - (y >> fld) - 1;
-            e->h1 = h - e->h0;
+            luma->h0 = (16 >> field_prediction) - (y >> field_prediction) - 1;
+            luma->h1 = height - luma->h0;
         }
     } else {
-        if (y + (h << fld) > 16) {
-            e->h0 = (16 >> fld) - (y >> fld);
-            e->h1 = h - e->h0;
+        if (y + (height << field_prediction) > 16) {
+            luma->h0 = (16 >> field_prediction) - (y >> field_prediction);
+            luma->h1 = height - luma->h0;
         } else {
-            e->h0 = h;
-            e->h1 = 0;
+            luma->h0 = height;
+            luma->h1 = 0;
         }
     }
-    if (g->f87C == 0) {
-        p = g->blk[g->f820].buf + n * 0x600;
-        e->src0 = p + y * 16;
-        e->src1 = p + (y * 16 + 0x300);
+    if (dec->buffer_type == 0) {
+        p = dec->blk[dec->cur_buffer].buf + job * 0x600;
+        luma->src0 = p + y * 16;
+        luma->src1 = p + (y * 16 + 0x300);
     } else {
         p = mb0;
-        e->src0 = p + y * 16;
-        e->src1 = mb1 + y * 16;
+        luma->src0 = p + y * 16;
+        luma->src1 = mb1 + y * 16;
     }
-    e->stride = 16 << fld;
-    lmode = (avg << 2) | (xh << 1) | yh;
+    luma->stride = 16 << field_prediction;
+    luma_mode = (average << 2) | (half_x << 1) | half_y;
 
-    cdx = dx / 2;
-    cdy = dy / 2;
-    h2 = h >> 1;
-    yo = yoff >> 1;
-    x = (cdx >> 1) + (bx >> 1);
-    if (fld) {
-        y = ((cdy >> 1) << 1) + yo + ((by >> 1) + sfield);
+    chroma_mv_x = mv_x / 2;
+    chroma_mv_y = mv_y / 2;
+    chroma_height = height >> 1;
+    chroma_row_offset = row_offset >> 1;
+    x = (chroma_mv_x >> 1) + (mb_px >> 1);
+    if (field_prediction) {
+        y = ((chroma_mv_y >> 1) << 1) + chroma_row_offset + ((mb_py >> 1) + src_field);
     } else {
-        y = (cdy >> 1) + yo + ((by >> 1) + sfield);
+        y = (chroma_mv_y >> 1) + chroma_row_offset + ((mb_py >> 1) + src_field);
     }
     cmbx = x >> 3;
     cmby = y >> 3;
     y = y - (cmby << 3);
-    xh = cdx & 1;
-    yh = cdy & 1;
-    c->x = x - (cmbx << 3);
-    c->dst = dst + (((dfield + yo) << 4) + 0x200);
-    if (yh) {
-        if (y + (h2 << fld) < 8) {
-            c->h0 = h2;
-            c->h1 = 0;
+    half_x = chroma_mv_x & 1;
+    half_y = chroma_mv_y & 1;
+    chroma->x = x - (cmbx << 3);
+    chroma->dst = pred_buffer + (((dst_field + chroma_row_offset) << 4) + 0x200);
+    if (half_y) {
+        if (y + (chroma_height << field_prediction) < 8) {
+            chroma->h0 = chroma_height;
+            chroma->h1 = 0;
         } else {
-            c->h0 = (8 >> fld) - (y >> fld) - 1;
-            c->h1 = h2 - c->h0;
+            chroma->h0 = (8 >> field_prediction) - (y >> field_prediction) - 1;
+            chroma->h1 = chroma_height - chroma->h0;
         }
     } else {
-        if (y + (h2 << fld) > 8) {
-            c->h0 = (8 >> fld) - (y >> fld);
-            c->h1 = h2 - c->h0;
+        if (y + (chroma_height << field_prediction) > 8) {
+            chroma->h0 = (8 >> field_prediction) - (y >> field_prediction);
+            chroma->h1 = chroma_height - chroma->h0;
         } else {
-            c->h0 = h2;
-            c->h1 = 0;
+            chroma->h0 = chroma_height;
+            chroma->h1 = 0;
         }
     }
     off = ((cmbx - mbx) * 2 + (cmby - mby)) * 0x180;
     q = p + off;
-    if (g->f87C == 0) {
-        c->src0 = q + ((y << 3) + 0x100);
-        c->src1 = q + ((y << 3) + 0x400);
+    if (dec->buffer_type == 0) {
+        chroma->src0 = q + ((y << 3) + 0x100);
+        chroma->src1 = q + ((y << 3) + 0x400);
     } else {
         o = (y << 3) + 0x100;
         if ((u32)(off + o) <= 0x300) {
-            c->src0 = mb0 + off + o;
+            chroma->src0 = mb0 + off + o;
         } else {
-            c->src0 = mb1 + off + o - 0x300;
+            chroma->src0 = mb1 + off + o - 0x300;
         }
-        c->src1 = mb1 + off + ((y << 3) + 0x100);
+        chroma->src1 = mb1 + off + ((y << 3) + 0x100);
     }
-    c->stride = 8 << fld;
-    cmode = (avg << 2) | (xh << 1) | yh;
-    g->blk[g->f820].cbY[n] = D_001415E0[lmode];
-    g->blk[g->f820].cbC[n] = D_00141600[cmode];
-    g->blk[g->f820].n++;
+    chroma->stride = 8 << field_prediction;
+    chroma_mode = (average << 2) | (half_x << 1) | half_y;
+    dec->blk[dec->cur_buffer].luma_kernel[job] = D_001415E0[luma_mode];
+    dec->blk[dec->cur_buffer].chroma_kernel[job] = D_00141600[chroma_mode];
+    dec->blk[dec->cur_buffer].job_count++;
 }
 /* localdecomp:end func_00130CF0 */

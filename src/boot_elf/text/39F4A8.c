@@ -416,16 +416,18 @@ extern s32 func_0039FCF8(u8 *, s32, s32);
 /* localdecomp:start func_0039F4A8 */
 extern s32 D_00333AC8[];
 extern s32 D_001D9FC0;
-s32 func_0039F4A8(u32 i) {
-    s32 r = 0;
-    if (i < 0x3C) {
-        s32 v = D_00333AC8[i];
-        if (v != 0) {
-            D_001D9FC0 = v;
-            r = 1;
+/* Makes the level's mission table the current one (D_001D9FC0). Returns 1 on success, or 0 if
+   the level is out of range or has no table. */
+s32 func_0039F4A8(u32 level) {
+    s32 result = 0;
+    if (level < 0x3C) {
+        s32 table = D_00333AC8[level];
+        if (table != 0) {
+            D_001D9FC0 = table;
+            result = 1;
         }
     }
-    return r;
+    return result;
 }
 /* localdecomp:end func_0039F4A8 */
 
@@ -437,52 +439,57 @@ extern s32 D_001D9FBC;
 extern u8 D_001D5570[8];
 extern s32 func_0039F728(s32, s32, s32);
 extern void func_0039F2F8();
-static __inline__ u8 isEnd_39A170(E_39A170 *e) {
-    s32 r = 1;
-    if (e != 0 && e->h8 != 0) r = 0;
-    return r;
+/* Returns 1 for a null entry or one whose halfword at +8 is 0, which ends a mission table. */
+static __inline__ u8 isEnd_39A170(E_39A170 *mission) {
+    s32 is_end = 1;
+    if (mission != 0 && mission->h8 != 0) is_end = 0;
+    return is_end;
 }
-s32 func_0039F4E8(u32 i) {
-    E_39A170 *e, *f, *g;
-    s32 j;
-    s32 r;
-    if (i >= 0x3C) return 0;
-    if (D_00333AC8_0039F4E8[i] == 0) return 0;
-    func_0039F4A8(i);
+/* Updates the state of each of the level's missions from its two conditions (0 hidden, 1 open, 2
+   completed), runs their callbacks, and returns true when no listed mission is left open.
+   Returns 0 if the level has no mission table. */
+s32 func_0039F4E8(u32 level) {
+    E_39A170 *mission, *entry, *open_entry;
+    s32 index;
+    s32 result;
+    if (level >= 0x3C) return 0;
+    if (D_00333AC8_0039F4E8[level] == 0) return 0;
+    func_0039F4A8(level);
     if (D_001D9FC0_0039F4E8 == 0) return 0;
-    for (j = 0; isEnd_39A170(e = &D_00333AC8_0039F4E8[i][j]) == 0; j++) {
-        if ((e->f18 & 4) && D_001D5570[i] == 0) {
-            e->f2c = 0;
+    for (index = 0; isEnd_39A170(mission = &D_00333AC8_0039F4E8[level][index]) == 0; index++) {
+        /* Flag 4: the mission stays hidden until the level's flag in D_001D5570 is set. */
+        if ((mission->f18 & 4) && D_001D5570[level] == 0) {
+            mission->f2c = 0;
             continue;
         }
-        if (func_0039F728(i, e->hA, e->fC) == 0) {
-            if (e->f2c != 0) func_0039F2F8();
-            e->f2c = 0;
+        if (func_0039F728(level, mission->hA, mission->fC) == 0) {
+            if (mission->f2c != 0) func_0039F2F8();
+            mission->f2c = 0;
             continue;
         }
-        if (func_0039F728(i, e->h10, e->f14) == 0) {
-            if (e->f2c != 1) {
-                e->f2c = 1;
-                func_0039F3B8(i, j);
+        if (func_0039F728(level, mission->h10, mission->f14) == 0) {
+            if (mission->f2c != 1) {
+                mission->f2c = 1;
+                func_0039F3B8(level, index);
                 func_0039F2F8();
             }
             continue;
         }
-        if (e->f2c != 2) {
+        if (mission->f2c != 2) {
             func_0039F2F8();
-            e->f2c = 2;
-            func_0039F3B8(i, j);
+            mission->f2c = 2;
+            func_0039F3B8(level, index);
         }
     }
-    for (j = 0; isEnd_39A170(f = &D_001D9FC0_0039F4E8[j]) == 0; j++) {
-        if (f->f24 != 0) {
-            r = f->f24(f->f28);
-            D_001D9FC0_0039F4E8[j].f2e = r;
+    for (index = 0; isEnd_39A170(entry = &D_001D9FC0_0039F4E8[index]) == 0; index++) {
+        if (entry->f24 != 0) {
+            result = entry->f24(entry->f28);
+            D_001D9FC0_0039F4E8[index].f2e = result;
         }
     }
     D_001D9FBC = 0;
-    for (g = D_001D9FC0_0039F4E8; isEnd_39A170(g) == 0; g++) {
-        if (g->f2c == 1 && !(g->f18 & 2)) D_001D9FBC++;
+    for (open_entry = D_001D9FC0_0039F4E8; isEnd_39A170(open_entry) == 0; open_entry++) {
+        if (open_entry->f2c == 1 && !(open_entry->f18 & 2)) D_001D9FBC++;
     }
     return *(volatile s32 *)&D_001D9FBC == 0;
 }

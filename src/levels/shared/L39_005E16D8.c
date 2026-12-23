@@ -59,27 +59,30 @@ typedef union __attribute__((aligned(16))) {
     u32 w[2];
 } Buf_005E16D8;
 
+/* Update callback of the multiplayer radar: runs its visibility timer and places a blip for each
+   nearby hero (within 35 units), colored by team, faded with distance and turned to the hero's
+   heading. */
 void func_L39_005E16D8(void) {
-    vu0_v4 pos0;
+    vu0_v4 up;
     vu0_v4 ang;
-    vu0_v4 m[3];
+    vu0_v4 rotation[3];
     vu0_v4 fwd;
     vu0_v4 cam;
     vu0_v4 pos;
-    s32 me;
+    s32 context;
     s32 i;
-    s32 label;
-    u8 *p;
-    u8 *e;
-    f32 yaw;
-    f32 dist;
-    f32 len;
+    s32 blip_id;
+    u8 *hero;
+    u8 *other;
+    f32 camera_yaw;
+    f32 range_fraction;
+    f32 distance;
     f32 dot;
-    f32 rot;
-    f32 sc;
+    f32 heading;
+    f32 screen_y;
     s32 alpha;
 
-    me = func_L01_00517688();
+    context = func_L01_00517688();
     func_L39_005E0FC8();
     D_001D8240_sda = D_L39_00241130[*D_L39_00241120 - 1];
     D_001D8244_sda = D_L39_0049A0E8[*D_L39_00241120 - 1];
@@ -93,26 +96,26 @@ void func_L39_005E16D8(void) {
     func_L01_00517538(0x3000F, 0.06f, 0.06f);
     func_L01_005169C8(0x3000D, 1.0f);
     func_L01_005169C8(0x3000E, 1.0f);
-    if (D_001D8248_sda[me] != 0) {
-        D_001D8248_sda[me]--;
+    if (D_001D8248_sda[context] != 0) {
+        D_001D8248_sda[context]--;
     } else {
         func_L01_00516AA0(0x30000, 1, 0);
-        D_001D8258_sda[me] = 1;
+        D_001D8258_sda[context] = 1;
     }
-    if (D_001D8258_sda[me] != 0) {
+    if (D_001D8258_sda[context] != 0) {
         return;
     }
     if (func_L39_00610490(func_L39_005E1ED0(0)) != 1) {
         return;
     }
     D_L39_0024C4F8 = 0.865f;
-    sc = 0.83f;
+    screen_y = 0.83f;
     if (*D_L39_00241120 >= 3) {
-        sc = 0.93f;
+        screen_y = 0.93f;
     }
-    func_L01_00516470(0x30001, D_L39_0024C4F8, sc * D_001D8244_sda);
-    func_L01_00516470(0x30002, D_L39_0024C4F8, sc * D_001D8244_sda);
-    func_L01_00516470(0x30003, D_L39_0024C4F8, sc * D_001D8244_sda);
+    func_L01_00516470(0x30001, D_L39_0024C4F8, screen_y * D_001D8244_sda);
+    func_L01_00516470(0x30002, D_L39_0024C4F8, screen_y * D_001D8244_sda);
+    func_L01_00516470(0x30003, D_L39_0024C4F8, screen_y * D_001D8244_sda);
     func_L01_00517538(0x30001, 1.75f, 1.75f);
     func_L01_00517538(0x30002, 1.75f, 1.75f);
     func_L01_00517538(0x30003, 1.75f, 1.75f);
@@ -120,28 +123,28 @@ void func_L39_005E16D8(void) {
         func_L01_00517538(i, 0.03f, D_001D8240_sda * 0.03f);
         func_L01_00516AA0(i, 1, 0);
     }
-    p = func_L39_0061BF38(me);
-    yaw = func_0038DAB8(*(f32 *)(*(u8 **)(p + 0x2530) + 0x18), -1.5707964f);
+    hero = func_L39_0061BF38(context);
+    camera_yaw = func_0038DAB8(*(f32 *)(*(u8 **)(hero + 0x2530) + 0x18), -1.5707964f);
     qzero(&ang);
     ang.z = -1.5707964f;
-    func_0038D308(m, &ang);
-    pos0 = *(vu0_v4 *)(*(u8 **)(p + 0x2524) + 0xE0);
-    pos = pos0;
-    cam = *(vu0_v4 *)(*(u8 **)(p + 0x2530) + 0x390);
+    func_0038D308(rotation, &ang);
+    up = *(vu0_v4 *)(*(u8 **)(hero + 0x2524) + 0xE0);
+    pos = up;
+    cam = *(vu0_v4 *)(*(u8 **)(hero + 0x2530) + 0x390);
     func_0038CE90(&fwd, &cam, &pos);
     func_0038CF68(&fwd, &fwd, 1.0f);
-    func_0038D5F0(&fwd, &fwd, m);
+    func_0038D5F0(&fwd, &fwd, rotation);
     func_L01_0040EE50(&fwd, &fwd);
-    label = 0x30004;
+    blip_id = 0x30004;
     for (i = 0; i < 8; i++) {
-        e = D_L39_0024CE20[i];
-        if (e == 0) {
+        other = D_L39_0024CE20[i];
+        if (other == 0) {
             continue;
         }
-        if (*(s32 *)(e + 0x2548) != *(s32 *)(p + 0x2548)) {
+        if (*(s32 *)(other + 0x2548) != *(s32 *)(hero + 0x2548)) {
             Buf_005E16D8 buf;
             u32 r;
-            u8 *q = e + 0x19E6;
+            u8 *q = other + 0x19E6;
             if (*q == 0) {
                 r = 0;
             } else {
@@ -159,6 +162,7 @@ void func_L39_005E16D8(void) {
                 buf.w[1] ^= a;
                 r = buf.w[1];
             }
+            /* Heroes of other teams whose encoded value is 3 get no blip. */
             if ((r ^ 3) == 0) {
                 continue;
             }
@@ -166,30 +170,30 @@ void func_L39_005E16D8(void) {
         {
         vu0_v4 dir;
         vu0_v4 proj;
-        vu0_v4 ofs;
-        vec_sub_ab(&dir, e + 0xA0, p + 0xA0);
-        len = func_L01_0040E4C0(&dir);
-        if (1225.0f < len) {
+        vu0_v4 blip_offset;
+        vec_sub_ab(&dir, other + 0xA0, hero + 0xA0);
+        distance = func_L01_0040E4C0(&dir);
+        if (1225.0f < distance) {
             continue;
         }
-        len = sqrt_asm(len);
-        dist = len * 0.028571429f;
-        alpha = (u8)((s32)((1.0f - dist) * 96.0f) + 32);
-        dot = func_0038CE68(&dir, &pos0);
-        func_0038CE20(&proj, &pos0, dot);
+        distance = sqrt_asm(distance);
+        range_fraction = distance * 0.028571429f;
+        alpha = (u8)((s32)((1.0f - range_fraction) * 96.0f) + 32);
+        dot = func_0038CE68(&dir, &up);
+        func_0038CE20(&proj, &up, dot);
         vec_sub_ab(&dir, &dir, &proj);
-        len = func_0038CEA8(&dir);
-        if (35.0f < len) {
-            len = 35.0f;
-        } else if (len < 4.5f) {
-            len = 4.5f;
+        distance = func_0038CEA8(&dir);
+        if (35.0f < distance) {
+            distance = 35.0f;
+        } else if (distance < 4.5f) {
+            distance = 4.5f;
         }
-        dist = len * 0.028571429f;
+        range_fraction = distance * 0.028571429f;
         func_0038D000(&dir, &dir, &fwd);
-        func_0038CF68(&ofs, &dir, dist * 0.085f);
-        ofs.y *= D_001D8240_sda;
+        func_0038CF68(&blip_offset, &dir, range_fraction * 0.085f);
+        blip_offset.y *= D_001D8240_sda;
         {
-            u8 *q = e + 0x19E6;
+            u8 *q = other + 0x19E6;
             s32 t;
             s32 s;
             Buf_005E16D8 buf2;
@@ -212,24 +216,24 @@ void func_L39_005E16D8(void) {
                 r = buf2.w[1];
             }
             s = (r == 0x14);
-            t = *(s32 *)(e + 0x2548) * 3;
-            func_L01_005170B8(label, (alpha << 24) | ((D_L39_002462AA.v[t] >> s) << 16) |
+            t = *(s32 *)(other + 0x2548) * 3;
+            func_L01_005170B8(blip_id, (alpha << 24) | ((D_L39_002462AA.v[t] >> s) << 16) |
                                          ((D_L39_002462A9.v[t] >> s) << 8) | (D_L39_002462A8.v[t] >> s));
         }
-        if (*(u8 **)(e + 0x2528) == 0) {
-            rot = func_L39_005E0ED8(*(void **)(e + 0x2524));
+        if (*(u8 **)(other + 0x2528) == 0) {
+            heading = func_L39_005E0ED8(*(void **)(other + 0x2524));
         } else {
-            rot = func_L39_005E0ED8(*(void **)(*(u8 **)(e + 0x2528) + 0x2D0));
+            heading = func_L39_005E0ED8(*(void **)(*(u8 **)(other + 0x2528) + 0x2D0));
         }
-        rot = func_0038DB00(rot, yaw);
-        sc = 0.83f;
+        heading = func_0038DB00(heading, camera_yaw);
+        screen_y = 0.83f;
         if (*D_L39_00241120 >= 3) {
-            sc = 0.93f;
+            screen_y = 0.93f;
         }
-        func_L01_00516AA0(label, 1, 1);
-        func_L01_00516470(label, D_L39_0024C4F8 + ofs.x, sc * D_001D8244_sda + ofs.y);
-        func_L01_005168F0(label, rot);
-        label++;
+        func_L01_00516AA0(blip_id, 1, 1);
+        func_L01_00516470(blip_id, D_L39_0024C4F8 + blip_offset.x, screen_y * D_001D8244_sda + blip_offset.y);
+        func_L01_005168F0(blip_id, heading);
+        blip_id++;
         }
     }
 }

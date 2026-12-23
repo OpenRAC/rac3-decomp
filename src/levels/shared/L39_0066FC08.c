@@ -24,44 +24,46 @@ extern s32 func_00120884(void *);
 extern void func_L01_00412BC0(unsigned long, u8 *, f32, f32, s32, f32);
 extern s32 func_L39_0066F5C0(s32);
 
+/* Draws the kill messages (killer, verb and victim) that are due, two lines when three or more
+   share the screen and three otherwise. Returns 0. */
 s32 func_L39_0066FC08(void) {
-    u8 buf[0x200];
-    s32 y, step, saved, i, r, a, b;
+    u8 text[0x200];
+    s32 y, line_height, saved_context, i, source_index, killer, victim;
     f32 scale, fy;
     if (D_L39_0024BD18 == 0) {
         y = 0x186;
         scale = 1.0f;
-        step = 15;
+        line_height = 15;
         switch (*D_L39_00241120) {
         case 1: y = 0x168; break;
-        case 2: y = 0xA2; scale = 0.68f; step = 12; break;
+        case 2: y = 0xA2; scale = 0.68f; line_height = 12; break;
         case 3:
-        case 4: y = 0xB8; scale = 0.6f; step = 8; break;
+        case 4: y = 0xB8; scale = 0.6f; line_height = 8; break;
         }
-        saved = D_L39_00241470;
+        saved_context = D_L39_00241470;
         if (*D_L39_00241120 >= 2) func_0038E150(1);
         for (i = 0; i < (*D_L39_00241120 >= 3 ? 2 : 3); i++) {
             if (D_L39_00352940_0066FC08.e[i].e > 0) continue;
             if (D_L39_00352940_0066FC08.e[i].d == 0) continue;
-            b = D_L39_00352940_0066FC08.e[i].b;
-            a = D_L39_00352940_0066FC08.e[i].a;
-            if (b >= 0 && a >= 0) {
+            victim = D_L39_00352940_0066FC08.e[i].b;
+            killer = D_L39_00352940_0066FC08.e[i].a;
+            if (victim >= 0 && killer >= 0) {
                 fy = (f32)y;
-                y += step;
-                func_00120048(buf, D_L39_00246418, D_L39_00241640_0066FC08 + a * 16, func_00381FF0(D_L39_002463C8[D_L39_00352AF4[i * 5]]), D_L39_00241640_0066FC08 + b * 16);
-                func_L01_00412BC0((s32)0x90FFFFFF, buf, 15.0f, fy, func_00120884(buf), scale);
-            } else if (a < -1) {
-                u8 *s1;
-                r = func_L39_0066F5C0(a);
-                if (r < 0) return 0;
+                y += line_height;
+                func_00120048(text, D_L39_00246418, D_L39_00241640_0066FC08 + killer * 16, func_00381FF0(D_L39_002463C8[D_L39_00352AF4[i * 5]]), D_L39_00241640_0066FC08 + victim * 16);
+                func_L01_00412BC0((s32)0x90FFFFFF, text, 15.0f, fy, func_00120884(text), scale);
+            } else if (killer < -1) {
+                u8 *source_name;
+                source_index = func_L39_0066F5C0(killer);
+                if (source_index < 0) return 0;
                 fy = (f32)y;
-                y += step;
-                s1 = func_00381FF0(D_L39_00246408[r]);
-                func_00120048(buf, D_L39_00246418, s1, func_00381FF0(D_L39_002463C8[D_L39_00352AF4[i * 5]]), D_L39_00241640_0066FC08 + b * 16);
-                func_L01_00412BC0((s32)0x90FFFFFF, buf, 15.0f, fy, func_00120884(buf), scale);
+                y += line_height;
+                source_name = func_00381FF0(D_L39_00246408[source_index]);
+                func_00120048(text, D_L39_00246418, source_name, func_00381FF0(D_L39_002463C8[D_L39_00352AF4[i * 5]]), D_L39_00241640_0066FC08 + victim * 16);
+                func_L01_00412BC0((s32)0x90FFFFFF, text, 15.0f, fy, func_00120884(text), scale);
             }
         }
-        func_0038E150(saved);
+        func_0038E150(saved_context);
         func_0038E138();
         func_003A9440(0x47, 0x5340B);
     }
@@ -91,42 +93,44 @@ extern void func_L01_00436020(s32, s32, f32, f32, f32, f32);
 extern void func_0038E7E8(f32, f32, unsigned long, char *, s32, f32, f32, s32, s32, unsigned long, f32, f32);
 
 /* a text draw at scale 1.0 with a shadow offset */
-static __inline__ void text_0066FF08(f32 x, f32 y, unsigned long color, char *buf, f32 shadow) {
-    func_0038E7E8(x, y, color, buf, -1, 1.0f, 1.0f, 1, 1, 0x80000000UL, shadow, shadow);
+static __inline__ void text_0066FF08(f32 x, f32 y, unsigned long color, char *text, f32 shadow) {
+    func_0038E7E8(x, y, color, text, -1, 1.0f, 1.0f, 1, 1, 0x80000000UL, shadow, shadow);
 }
 
+/* Draws the end of match banner: the winning team, or a general message when there is no winner
+   or the match ended on time. Returns 0. */
 s32 func_L39_0066FF08(void) {
-    char buf[0x40];
+    char text[0x40];
     u32 color;
-    s32 saved, w;
+    s32 saved_context, width;
     if (D_L39_0024BD18 != 0) {
         return 0;
     }
     color = 0x8066CCFF;
     if (D_L39_001FD7E8.f1A8 != -1 && D_L39_00352B2C[0] != 1) {
-        func_00120048((u8 *)buf, func_00381FF0(0x1B9F), func_L39_0066C7D8(D_L39_001FD7E8.f1A8));
+        func_00120048((u8 *)text, func_00381FF0(0x1B9F), func_L39_0066C7D8(D_L39_001FD7E8.f1A8));
     } else {
-        func_00120048((u8 *)buf, D_L39_00246428_0066FF08, func_00381FF0(0x185E));
+        func_00120048((u8 *)text, D_L39_00246428_0066FF08, func_00381FF0(0x185E));
     }
-    saved = D_L39_00241470;
+    saved_context = D_L39_00241470;
     if (*D_L39_00241120 >= 2) func_0038E150(1);
-    w = ((s32 (*)(char *, s32))func_L01_00412708)(buf, -1) + 10;
+    width = ((s32 (*)(char *, s32))func_L01_00412708)(text, -1) + 10;
     if (D_L39_00242914 == 0) {
-        s32 hw = w / 2;
+        s32 hw = width / 2;
         f32 shadow;
         func_0038C3B0(D_L39_00240300.h / 2 - 0x78, D_L39_00240300.h / 2 - 0x64, D_L39_00240300.w / 2 - hw, D_L39_00240300.w / 2 + hw, 0x33, 0x331465B7);
         func_L01_00436020(0x33, 0x332299DE, (f32)(D_L39_00240300.h / 2 - 0x78), (f32)(D_L39_00240300.h / 2 - 0x64), (f32)(D_L39_00240300.w / 2 - hw), (f32)(D_L39_00240300.w / 2 + hw));
         shadow = 2.0f;
-        text_0066FF08((f32)(D_L39_00240300.w / 2), (f32)(D_L39_00240300.h / 2 - 0x76), color, buf, shadow);
+        text_0066FF08((f32)(D_L39_00240300.w / 2), (f32)(D_L39_00240300.h / 2 - 0x76), color, text, shadow);
     } else {
-        s32 hw = w / 2;
+        s32 hw = width / 2;
         f32 shadow;
         func_0038C3B0(D_L39_00240300.h / 2 - 0x3C, D_L39_00240300.h / 2 - 0x28, D_L39_00240300.w / 2 - hw, D_L39_00240300.w / 2 + hw, 0x33, 0x331465B7);
         func_L01_00436020(0x33, 0x332299DE, (f32)(D_L39_00240300.h / 2 - 0x3C), (f32)(D_L39_00240300.h / 2 - 0x28), (f32)(D_L39_00240300.w / 2 - hw), (f32)(D_L39_00240300.w / 2 + hw));
         shadow = 2.0f;
-        text_0066FF08((f32)(D_L39_00240300.w / 2), (f32)(D_L39_00240300.h / 2 - 0x3A), color, buf, shadow);
+        text_0066FF08((f32)(D_L39_00240300.w / 2), (f32)(D_L39_00240300.h / 2 - 0x3A), color, text, shadow);
     }
-    func_0038E150(saved);
+    func_0038E150(saved_context);
     return 0;
 }
 /* localdecomp:end func_L39_0066FF08 */

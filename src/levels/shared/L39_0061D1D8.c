@@ -33,10 +33,13 @@ extern void *func_L39_0061BFB0(u32 uid);
 extern void *func_L39_006685D8(u32 uid);
 extern void *func_L39_0066C1F0(u32 uid);
 
+/* Returns the guber with the given UID, or 0. Types 0, 2 and 3 (players, units, vehicles) have
+   their own lookups; for the others the pool entry at the UID's index is tried first, then the
+   used list. Freed entries are not returned. */
 void *func_L39_0061D1D8(u32 uid) {
     s32 type;
     s32 index;
-    S_61AEB0 *p;
+    S_61AEB0 *guber;
 
     if (uid == -1) {
         return 0;
@@ -52,13 +55,13 @@ void *func_L39_0061D1D8(u32 uid) {
     if (type == 2) {
         return func_L39_0066C1F0(uid);
     }
-    p = (S_61AEB0 *)(D_L39_0024CE80[type] + index * D_L39_00245F00[type]);
-    if (p->uid == uid && p->state != 2) {
-        return p;
+    guber = (S_61AEB0 *)(D_L39_0024CE80[type] + index * D_L39_00245F00[type]);
+    if (guber->uid == uid && guber->state != 2) {
+        return guber;
     }
-    for (p = D_L39_0024CE40[type]; p != 0; p = p->next) {
-        if (p->uid == uid && p->state != 2) {
-            return p;
+    for (guber = D_L39_0024CE40[type]; guber != 0; guber = guber->next) {
+        if (guber->uid == uid && guber->state != 2) {
+            return guber;
         }
     }
     return 0;
@@ -69,36 +72,39 @@ void *func_L39_0061D1D8(u32 uid) {
 extern u32 func_L39_0061D800(s32 type, s32 creator, s32 index);
 extern void func_L39_0061E1B8(S_61AEB0 *p, s32 a1);
 
+/* Takes a guber of the given type off its free list, puts it on the used list, gives it a new
+   UID and runs its init. A creator of -1 means this console; when this console is the owner it
+   is also added to the owned records. Returns 0 when the pool is full. */
 S_61AEB0 *func_L39_0061D2D8(s32 type, s32 creator, s32 owner) {
-    S_61AEB0 **free;
-    S_61AEB0 **used;
-    S_61AEB0 *p;
+    S_61AEB0 **free_head;
+    S_61AEB0 **used_head;
+    S_61AEB0 *guber;
     S_61AEB0 *next;
 
     if (creator == -1) {
         creator = D_L39_0024D75C[0];
     }
-    free = &D_L39_0024CE60[type];
-    used = &D_L39_0024CE40[type];
-    p = *free;
-    if (p != 0) {
-        next = p->next;
-        *free = next;
+    free_head = &D_L39_0024CE60[type];
+    used_head = &D_L39_0024CE40[type];
+    guber = *free_head;
+    if (guber != 0) {
+        next = guber->next;
+        *free_head = next;
         next->prev = 0;
-        p->prev = 0;
-        p->next = *used;
-        if (*used != 0) {
-            (*used)->prev = p;
+        guber->prev = 0;
+        guber->next = *used_head;
+        if (*used_head != 0) {
+            (*used_head)->prev = guber;
         }
-        *used = p;
-        p->uid = func_L39_0061D800(type, creator, ((u8 *)p - D_L39_0024CE80[type]) / D_L39_00245F00[type]);
-        p->state = 1;
-        p->owner = owner;
-        p->vt->init(p);
+        *used_head = guber;
+        guber->uid = func_L39_0061D800(type, creator, ((u8 *)guber - D_L39_0024CE80[type]) / D_L39_00245F00[type]);
+        guber->state = 1;
+        guber->owner = owner;
+        guber->vt->init(guber);
         if (D_L39_0024D75C[0] != -1 && owner == D_L39_0024D75C[0]) {
-            func_L39_0061E1B8(p, 1);
+            func_L39_0061E1B8(guber, 1);
         }
-        return p;
+        return guber;
     }
     return 0;
 }
@@ -107,48 +113,50 @@ S_61AEB0 *func_L39_0061D2D8(s32 type, s32 creator, s32 owner) {
 /* localdecomp:start func_L39_0061D3F0 */
 /* The UID the next guber of `type` would get (-1 when its pool is full). */
 u32 func_L39_0061D3F0(s32 type, s32 creator) {
-    S_61AEB0 *p;
-    u32 r;
+    S_61AEB0 *guber;
+    u32 uid;
 
-    p = D_L39_0024CE60[type];
+    guber = D_L39_0024CE60[type];
     if (creator == -1) {
         creator = D_L39_0024D75C[0];
     }
-    if (p == 0) {
-        r = -1;
+    if (guber == 0) {
+        uid = -1;
     } else {
-        r = func_L39_0061D800(type, creator, ((u8 *)p - D_L39_0024CE80[type]) / D_L39_00245F00[type]);
+        uid = func_L39_0061D800(type, creator, ((u8 *)guber - D_L39_0024CE80[type]) / D_L39_00245F00[type]);
     }
-    return r;
+    return uid;
 }
 /* localdecomp:end func_L39_0061D3F0 */
 
 /* localdecomp:start func_L39_0061D470 */
+/* Like guber_alloc, but for a UID made elsewhere (by another console): takes a free guber of the
+   type in the UID, gives it that UID and runs its init. Returns 0 when the pool is full. */
 S_61AEB0 *func_L39_0061D470(u32 uid, s32 owner) {
     s32 type = (uid >> 24) & 0xF;
-    S_61AEB0 **free = &D_L39_0024CE60[type];
-    S_61AEB0 **used = &D_L39_0024CE40[type];
-    S_61AEB0 *p = *free;
+    S_61AEB0 **free_head = &D_L39_0024CE60[type];
+    S_61AEB0 **used_head = &D_L39_0024CE40[type];
+    S_61AEB0 *guber = *free_head;
     S_61AEB0 *next;
 
-    if (p != 0) {
-        next = p->next;
-        *free = next;
+    if (guber != 0) {
+        next = guber->next;
+        *free_head = next;
         next->prev = 0;
-        p->prev = 0;
-        p->next = *used;
-        if (*used != 0) {
-            (*used)->prev = p;
+        guber->prev = 0;
+        guber->next = *used_head;
+        if (*used_head != 0) {
+            (*used_head)->prev = guber;
         }
-        *used = p;
-        p->state = 1;
-        p->uid = uid;
-        p->owner = owner;
-        p->vt->init(p);
+        *used_head = guber;
+        guber->state = 1;
+        guber->uid = uid;
+        guber->owner = owner;
+        guber->vt->init(guber);
         if (D_L39_0024D75C[0] != -1 && owner == D_L39_0024D75C[0]) {
-            func_L39_0061E1B8(p, 1);
+            func_L39_0061E1B8(guber, 1);
         }
-        return p;
+        return guber;
     }
     return 0;
 }
@@ -164,47 +172,52 @@ typedef struct {
 
 extern void func_L39_0061E278(S_61AEB0 *p);
 
-S_61AEB0 *func_L39_0061D540(S_61AEB0 *p) {
-    S_61AEB0 **free = &D_L39_0024CE60[((Uid_61D540 *)&p->uid)->type];
-    S_61AEB0 **used = &D_L39_0024CE40[((Uid_61D540 *)&p->uid)->type];
-    S_61AEB0 *next = p->next;
-    s32 me = D_L39_0024D75C[0];
+/* Frees a guber: marks it freed, drops it from the owned records when this console owns it, and
+   moves it from the used list to the free list. Returns the guber that followed it on the used
+   list. */
+S_61AEB0 *func_L39_0061D540(S_61AEB0 *guber) {
+    S_61AEB0 **free_head = &D_L39_0024CE60[((Uid_61D540 *)&guber->uid)->type];
+    S_61AEB0 **used_head = &D_L39_0024CE40[((Uid_61D540 *)&guber->uid)->type];
+    S_61AEB0 *next = guber->next;
+    s32 my_index = D_L39_0024D75C[0];
 
-    p->state = 2;
-    if (me != -1 && p->owner == me) {
-        func_L39_0061E278(p);
+    guber->state = 2;
+    if (my_index != -1 && guber->owner == my_index) {
+        func_L39_0061E278(guber);
     }
-    if (p->prev != 0) {
-        p->prev->next = p->next;
+    if (guber->prev != 0) {
+        guber->prev->next = guber->next;
     }
-    if (p->next != 0) {
-        p->next->prev = p->prev;
+    if (guber->next != 0) {
+        guber->next->prev = guber->prev;
     }
-    if (*used == p) {
-        *used = p->next;
+    if (*used_head == guber) {
+        *used_head = guber->next;
     }
-    p->prev = 0;
-    p->next = *free;
-    if (*free != 0) {
-        (*free)->prev = p;
+    guber->prev = 0;
+    guber->next = *free_head;
+    if (*free_head != 0) {
+        (*free_head)->prev = guber;
     }
-    *free = p;
+    *free_head = guber;
     return next;
 }
 /* localdecomp:end func_L39_0061D540 */
 
 /* localdecomp:start func_L39_0061D628 */
+/* Calls the per-frame function of every guber in use, of all 8 types; the next guber is read
+   first, so one may free itself. */
 void func_L39_0061D628(void) {
     s32 i;
-    S_61AEB0 *p;
-    S_61AEB0 *q;
+    S_61AEB0 *guber;
+    S_61AEB0 *current;
 
     for (i = 0; i < 8; i++) {
-        p = D_L39_0024CE40[i];
-        while (p != 0) {
-            q = p;
-            p = p->next;
-            q->vt->fn(q);
+        guber = D_L39_0024CE40[i];
+        while (guber != 0) {
+            current = guber;
+            guber = guber->next;
+            current->vt->fn(current);
         }
     }
 }
@@ -217,25 +230,27 @@ typedef struct {
     u8 f2C;
 } S_61D6A8;
 
+/* When this console is the host, adds every guber that has no owner to the owned records, except
+   type 7 gubers with their flag at +0x2C set. */
 void func_L39_0061D6A8(void) {
     s32 i;
-    S_61AEB0 *p;
-    s32 ok;
+    S_61AEB0 *guber;
+    s32 unowned;
 
     if (D_L39_0024D758[0] == D_L39_0024D75C[0]) {
         for (i = 0; i < 8; i++) {
-            p = D_L39_0024CE40[i];
-            while (p != 0) {
-                ok = p->owner == -1;
-                if (ok) {
-                    if (((p->uid & 0xF000000) >> 24) == 7 && ((S_61D6A8 *)p)->f2C) {
-                        ok = 0;
+            guber = D_L39_0024CE40[i];
+            while (guber != 0) {
+                unowned = guber->owner == -1;
+                if (unowned) {
+                    if (((guber->uid & 0xF000000) >> 24) == 7 && ((S_61D6A8 *)guber)->f2C) {
+                        unowned = 0;
                     }
-                    if (ok) {
-                        func_L39_0061E1B8(p, 1);
+                    if (unowned) {
+                        func_L39_0061E1B8(guber, 1);
                     }
                 }
-                p = p->next;
+                guber = guber->next;
             }
         }
     }
@@ -244,9 +259,10 @@ void func_L39_0061D6A8(void) {
 
 /* localdecomp:start func_L39_0061D780 */
 extern s32 func_L39_0061D7B0(void *a0);
+/* Returns the UID of the moby's guber, or 0xFFFFFFFF when it has none. */
 u32 func_L39_0061D780(void) {
-    s32 *p = ((s32 * (*)(void))func_L39_0061D7B0)();
-    if (p) return *p;
+    s32 *uid_ptr = ((s32 * (*)(void))func_L39_0061D7B0)();
+    if (uid_ptr) return *uid_ptr;
     return 0xFFFFFFFF;
 }
 /* localdecomp:end func_L39_0061D780 */
@@ -254,20 +270,22 @@ u32 func_L39_0061D780(void) {
 /* localdecomp:start func_L39_0061D7B0 */
 typedef s32 (*Fn_0061B038)(void *);
 extern Fn_0061B038 *func_L39_005C1018(void);
-s32 func_L39_0061D7B0(void *a0) {
-    s32 r;
-    if (a0) {
-        r = func_L39_005C1018()[1](a0);
+/* Returns the guber of a moby, asked from its class interface; 0 when there is no moby. */
+s32 func_L39_0061D7B0(void *moby) {
+    s32 guber;
+    if (moby) {
+        guber = func_L39_005C1018()[1](moby);
     } else {
-        r = 0;
+        guber = 0;
     }
-    return r;
+    return guber;
 }
 /* localdecomp:end func_L39_0061D7B0 */
 
 /* localdecomp:start func_L39_0061D7F8 */
-void func_L39_0061D7F8(s32 arg0, void *arg1) {
-    *(s32 *)((u8 *)arg1 + 0x90) = arg0;
+/* Stores a guber in the moby's +0x90. */
+void func_L39_0061D7F8(s32 guber, void *moby) {
+    *(s32 *)((u8 *)moby + 0x90) = guber;
 }
 /* localdecomp:end func_L39_0061D7F8 */
 
@@ -275,22 +293,23 @@ void func_L39_0061D7F8(s32 arg0, void *arg1) {
 /* A guber UID: creator << 28 | type << 24 | generation << 12 | index. A free entry (state 0 or
    2) gets its next generation. */
 u32 func_L39_0061D800(s32 type, s32 creator, s32 index) {
-    S_61AEB0 *p;
-    s32 gen;
+    S_61AEB0 *entry;
+    s32 generation;
 
-    p = (S_61AEB0 *)(D_L39_0024CE80[type] + index * D_L39_00245F00[type]);
-    gen = 0;
-    if (p != 0 && (p->state == 2 || p->state == 0)) {
-        gen = ((p->uid & 0xFFF000) >> 12) + 1;
-        p->uid = (p->uid & 0xFF000FFF) | ((gen << 12) & 0xFFF000);
+    entry = (S_61AEB0 *)(D_L39_0024CE80[type] + index * D_L39_00245F00[type]);
+    generation = 0;
+    if (entry != 0 && (entry->state == 2 || entry->state == 0)) {
+        generation = ((entry->uid & 0xFFF000) >> 12) + 1;
+        entry->uid = (entry->uid & 0xFF000FFF) | ((generation << 12) & 0xFFF000);
     }
-    return (type << 24) | (creator << 28) | (index & 0xFFF) | ((gen << 12) & 0xFFF000);
+    return (type << 24) | (creator << 28) | (index & 0xFFF) | ((generation << 12) & 0xFFF000);
 }
 /* localdecomp:end func_L39_0061D800 */
 
 /* localdecomp:start func_L39_0061D8B8 */
-s32 func_L39_0061D8B8(void *arg0) {
-    return (*(s32 *)((u8 *)arg0 + 0x90));
+/* Returns the guber stored in the moby's +0x90. */
+s32 func_L39_0061D8B8(void *moby) {
+    return (*(s32 *)((u8 *)moby + 0x90));
 }
 /* localdecomp:end func_L39_0061D8B8 */
 
@@ -305,25 +324,27 @@ extern P_0061D8C0 D_L39_0024CE40_0061D8C0 __attribute__((section(".sdata")));
 
 extern const s32 D_L39_00245EE0_0061D8C0[8] __attribute__((section(".sdata")));
 
+/* Initializes the guber pool of a type (called with 1): sets the pool base, empties the used
+   list and chains every entry, with this type's vtable, into the free list. */
 void func_L39_0061D8C0(s32 type) {
     s32 i;
-    S_61AEB0 *p;
+    S_61AEB0 *guber;
 
     D_L39_0024CE80[type] = D_L39_00343300;
     D_L39_0024CE40_0061D8C0.used[type] = 0;
     D_L39_0024CE40_0061D8C0.free[type] = (S_61AEB0 *)D_L39_00343300;
     for (i = 0; i < D_L39_00245EE0_0061D8C0[type]; i++) {
-        p = (S_61AEB0 *)(D_L39_0024CE80[type] + i * D_L39_00245F00[type]);
-        p->vt = &D_L39_00246258;
+        guber = (S_61AEB0 *)(D_L39_0024CE80[type] + i * D_L39_00245F00[type]);
+        guber->vt = &D_L39_00246258;
         if (i == 0) {
-            p->prev = 0;
+            guber->prev = 0;
         } else {
-            p->prev = (S_61AEB0 *)(D_L39_0024CE80[type] + (i - 1) * D_L39_00245F00[type]);
+            guber->prev = (S_61AEB0 *)(D_L39_0024CE80[type] + (i - 1) * D_L39_00245F00[type]);
         }
         if (i == D_L39_00245EE0_0061D8C0[type] - 1) {
-            p->next = 0;
+            guber->next = 0;
         } else {
-            p->next = (S_61AEB0 *)(D_L39_0024CE80[type] + (i + 1) * D_L39_00245F00[type]);
+            guber->next = (S_61AEB0 *)(D_L39_0024CE80[type] + (i + 1) * D_L39_00245F00[type]);
         }
     }
 }
@@ -340,25 +361,27 @@ extern P_0061D9D8 D_L39_0024CE40_0061D9D8 __attribute__((section(".sdata")));
 
 extern const s32 D_L39_00245EE0_0061D9D8[8] __attribute__((section(".sdata")));
 
+/* Initializes the guber pool of a type (called with 2): sets the pool base, empties the used
+   list and chains every entry, with this type's vtable, into the free list. */
 void func_L39_0061D9D8(s32 type) {
     s32 i;
-    S_61AEB0 *p;
+    S_61AEB0 *guber;
 
     D_L39_0024CE80[type] = D_L39_0033B8E8;
     D_L39_0024CE40_0061D9D8.used[type] = 0;
     D_L39_0024CE40_0061D9D8.free[type] = (S_61AEB0 *)D_L39_0033B8E8;
     for (i = 0; i < D_L39_00245EE0_0061D9D8[type]; i++) {
-        p = (S_61AEB0 *)(D_L39_0024CE80[type] + i * D_L39_00245F00[type]);
-        p->vt = &D_L39_00245E90;
+        guber = (S_61AEB0 *)(D_L39_0024CE80[type] + i * D_L39_00245F00[type]);
+        guber->vt = &D_L39_00245E90;
         if (i == 0) {
-            p->prev = 0;
+            guber->prev = 0;
         } else {
-            p->prev = (S_61AEB0 *)(D_L39_0024CE80[type] + (i - 1) * D_L39_00245F00[type]);
+            guber->prev = (S_61AEB0 *)(D_L39_0024CE80[type] + (i - 1) * D_L39_00245F00[type]);
         }
         if (i == D_L39_00245EE0_0061D9D8[type] - 1) {
-            p->next = 0;
+            guber->next = 0;
         } else {
-            p->next = (S_61AEB0 *)(D_L39_0024CE80[type] + (i + 1) * D_L39_00245F00[type]);
+            guber->next = (S_61AEB0 *)(D_L39_0024CE80[type] + (i + 1) * D_L39_00245F00[type]);
         }
     }
 }
@@ -371,24 +394,26 @@ typedef struct { S_61AEB0 *used[8]; S_61AEB0 *free[8]; } T_0061DAF0;
 extern T_0061DAF0 D_L39_0024CE40_0061DAF0 __attribute__((section(".sdata")));
 extern const s32 D_L39_00245EE0_0061DAF0[8] __attribute__((section(".sdata")));
 
+/* Initializes the guber pool of a type (called with 3): sets the pool base, empties the used
+   list and chains every entry, with this type's vtable, into the free list. */
 void func_L39_0061DAF0(s32 type) {
     s32 i;
-    S_61AEB0 *p;
+    S_61AEB0 *guber;
     D_L39_0024CE40_0061DAF0.used[type] = 0;
     D_L39_0024CE80[type] = (u8 *)D_L39_0033AB00;
     D_L39_0024CE40_0061DAF0.free[type] = (S_61AEB0 *)D_L39_0024CE80[type];
     for (i = 0; i < D_L39_00245EE0_0061DAF0[type]; i++) {
-        p = (S_61AEB0 *)(D_L39_0024CE80[type] + i * D_L39_00245F00[type]);
-        p->vt = D_L39_00245EB8;
+        guber = (S_61AEB0 *)(D_L39_0024CE80[type] + i * D_L39_00245F00[type]);
+        guber->vt = D_L39_00245EB8;
         if (i == 0) {
-            p->prev = 0;
+            guber->prev = 0;
         } else {
-            p->prev = (S_61AEB0 *)(D_L39_0024CE80[type] + (i - 1) * D_L39_00245F00[type]);
+            guber->prev = (S_61AEB0 *)(D_L39_0024CE80[type] + (i - 1) * D_L39_00245F00[type]);
         }
         if (i == D_L39_00245EE0_0061DAF0[type] - 1) {
-            p->next = 0;
+            guber->next = 0;
         } else {
-            p->next = (S_61AEB0 *)(D_L39_0024CE80[type] + (i + 1) * D_L39_00245F00[type]);
+            guber->next = (S_61AEB0 *)(D_L39_0024CE80[type] + (i + 1) * D_L39_00245F00[type]);
         }
     }
 }
@@ -401,24 +426,26 @@ typedef struct { S_61AEB0 *used[8]; S_61AEB0 *free[8]; } T_0061DC08;
 extern T_0061DC08 D_L39_0024CE40_0061DC08 __attribute__((section(".sdata")));
 extern const s32 D_L39_00245EE0_0061DC08[8] __attribute__((section(".sdata")));
 
+/* Initializes the guber pool of a type (called with 4): sets the pool base, empties the used
+   list and chains every entry, with this type's vtable, into the free list. */
 void func_L39_0061DC08(s32 type) {
     s32 i;
-    S_61AEB0 *p;
+    S_61AEB0 *guber;
     D_L39_0024CE40_0061DC08.used[type] = 0;
     D_L39_0024CE80[type] = (u8 *)D_L39_00343310;
     D_L39_0024CE40_0061DC08.free[type] = (S_61AEB0 *)D_L39_0024CE80[type];
     for (i = 0; i < D_L39_00245EE0_0061DC08[type]; i++) {
-        p = (S_61AEB0 *)(D_L39_0024CE80[type] + i * D_L39_00245F00[type]);
-        p->vt = D_L39_00246280;
+        guber = (S_61AEB0 *)(D_L39_0024CE80[type] + i * D_L39_00245F00[type]);
+        guber->vt = D_L39_00246280;
         if (i == 0) {
-            p->prev = 0;
+            guber->prev = 0;
         } else {
-            p->prev = (S_61AEB0 *)(D_L39_0024CE80[type] + (i - 1) * D_L39_00245F00[type]);
+            guber->prev = (S_61AEB0 *)(D_L39_0024CE80[type] + (i - 1) * D_L39_00245F00[type]);
         }
         if (i == D_L39_00245EE0_0061DC08[type] - 1) {
-            p->next = 0;
+            guber->next = 0;
         } else {
-            p->next = (S_61AEB0 *)(D_L39_0024CE80[type] + (i + 1) * D_L39_00245F00[type]);
+            guber->next = (S_61AEB0 *)(D_L39_0024CE80[type] + (i + 1) * D_L39_00245F00[type]);
         }
     }
 }
@@ -430,24 +457,26 @@ extern S_61AEB0 *D_L39_0024CE40_0061DD20[2][8] __attribute__((section(".sdata"))
 extern S_61AEB0 *D_L39_00343318[];
 extern V_61AEB0 D_L39_002462C0[] __attribute__((section(".sdata")));
 
+/* Initializes the guber pool of a type (called with 5): sets the pool base, empties the used
+   list and chains every entry, with this type's vtable, into the free list. */
 void func_L39_0061DD20(s32 type) {
     s32 i;
-    S_61AEB0 *p;
+    S_61AEB0 *guber;
     D_L39_0024CE40_0061DD20[0][type] = 0;
     D_L39_0024CE80[type] = (u8 *)D_L39_00343318;
     D_L39_0024CE40_0061DD20[1][type] = (S_61AEB0 *)D_L39_00343318;
     for (i = 0; i < D_L39_00245EE0_0061DD20[type]; i++) {
-        p = (S_61AEB0 *)(D_L39_0024CE80[type] + i * D_L39_00245F00[type]);
-        p->vt = D_L39_002462C0;
+        guber = (S_61AEB0 *)(D_L39_0024CE80[type] + i * D_L39_00245F00[type]);
+        guber->vt = D_L39_002462C0;
         if (i == 0) {
-            p->prev = 0;
+            guber->prev = 0;
         } else {
-            p->prev = (S_61AEB0 *)(D_L39_0024CE80[type] + (i - 1) * D_L39_00245F00[type]);
+            guber->prev = (S_61AEB0 *)(D_L39_0024CE80[type] + (i - 1) * D_L39_00245F00[type]);
         }
         if (i == D_L39_00245EE0_0061DD20[type] - 1) {
-            p->next = 0;
+            guber->next = 0;
         } else {
-            p->next = (S_61AEB0 *)(D_L39_0024CE80[type] + (i + 1) * D_L39_00245F00[type]);
+            guber->next = (S_61AEB0 *)(D_L39_0024CE80[type] + (i + 1) * D_L39_00245F00[type]);
         }
     }
 }
@@ -459,24 +488,26 @@ extern S_61AEB0 *D_L39_0024CE40_0061DE38[2][8] __attribute__((section(".sdata"))
 extern S_61AEB0 *D_L39_00343320[];
 extern V_61AEB0 D_L39_00246308[] __attribute__((section(".sdata")));
 
+/* Initializes the guber pool of a type (called with 6): sets the pool base, empties the used
+   list and chains every entry, with this type's vtable, into the free list. */
 void func_L39_0061DE38(s32 type) {
     s32 i;
-    S_61AEB0 *p;
+    S_61AEB0 *guber;
     D_L39_0024CE40_0061DE38[0][type] = 0;
     D_L39_0024CE80[type] = (u8 *)D_L39_00343320;
     D_L39_0024CE40_0061DE38[1][type] = (S_61AEB0 *)D_L39_00343320;
     for (i = 0; i < D_L39_00245EE0_0061DE38[type]; i++) {
-        p = (S_61AEB0 *)(D_L39_0024CE80[type] + i * D_L39_00245F00[type]);
-        p->vt = D_L39_00246308;
+        guber = (S_61AEB0 *)(D_L39_0024CE80[type] + i * D_L39_00245F00[type]);
+        guber->vt = D_L39_00246308;
         if (i == 0) {
-            p->prev = 0;
+            guber->prev = 0;
         } else {
-            p->prev = (S_61AEB0 *)(D_L39_0024CE80[type] + (i - 1) * D_L39_00245F00[type]);
+            guber->prev = (S_61AEB0 *)(D_L39_0024CE80[type] + (i - 1) * D_L39_00245F00[type]);
         }
         if (i == D_L39_00245EE0_0061DE38[type] - 1) {
-            p->next = 0;
+            guber->next = 0;
         } else {
-            p->next = (S_61AEB0 *)(D_L39_0024CE80[type] + (i + 1) * D_L39_00245F00[type]);
+            guber->next = (S_61AEB0 *)(D_L39_0024CE80[type] + (i + 1) * D_L39_00245F00[type]);
         }
     }
 }
@@ -494,25 +525,27 @@ extern const s32 D_L39_00245EE0_0061DF50[8] __attribute__((section(".sdata")));
 extern S_61AEB0 D_L39_00343328[];
 extern V_61AEB0 D_L39_00246348[] __attribute__((section(".sdata")));
 
+/* Initializes the guber pool of a type (called with 7): sets the pool base, empties the used
+   list and chains every entry, with this type's vtable, into the free list. */
 void func_L39_0061DF50(s32 type) {
     s32 i;
-    S_61AEB0 *p;
+    S_61AEB0 *guber;
 
     D_L39_0024CE40_0061DF50.used[type] = 0;
     D_L39_0024CE80[type] = (u8 *)D_L39_00343328;
     D_L39_0024CE40_0061DF50.free[type] = D_L39_00343328;
     for (i = 0; i < D_L39_00245EE0_0061DF50[type]; i++) {
-        p = (S_61AEB0 *)(D_L39_0024CE80[type] + i * D_L39_00245F00[type]);
-        p->vt = D_L39_00246348;
+        guber = (S_61AEB0 *)(D_L39_0024CE80[type] + i * D_L39_00245F00[type]);
+        guber->vt = D_L39_00246348;
         if (i == 0) {
-            p->prev = 0;
+            guber->prev = 0;
         } else {
-            p->prev = (S_61AEB0 *)(D_L39_0024CE80[type] + (i - 1) * D_L39_00245F00[type]);
+            guber->prev = (S_61AEB0 *)(D_L39_0024CE80[type] + (i - 1) * D_L39_00245F00[type]);
         }
         if (i == D_L39_00245EE0_0061DF50[type] - 1) {
-            p->next = 0;
+            guber->next = 0;
         } else {
-            p->next = (S_61AEB0 *)(D_L39_0024CE80[type] + (i + 1) * D_L39_00245F00[type]);
+            guber->next = (S_61AEB0 *)(D_L39_0024CE80[type] + (i + 1) * D_L39_00245F00[type]);
         }
     }
 }

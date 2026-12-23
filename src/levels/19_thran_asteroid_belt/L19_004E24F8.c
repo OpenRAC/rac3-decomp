@@ -14,7 +14,7 @@ typedef struct {
     u8 pad2[0x2A7 - 0x28C];
     u8 wall_hit;            /* 2A7 */
     u8 pad3[0x360 - 0x2A8];
-    s32 field360;           /* 360 */
+    s32 ground_frames;           /* 360 */
     u8 pad4[0x46E - 0x364];
     u8 past_jump_apex;      /* 46E */
     u8 pad5[0x47C - 0x46F];
@@ -22,18 +22,18 @@ typedef struct {
     u8 pad6[0x488 - 0x47E];
     f32 field488;           /* 488 */
     u8 pad7[0x1474 - 0x48C];
-    u8 field1474;           /* 1474 */
+    u8 on_material_7;           /* 1474 */
     u8 pad8;
-    u8 field1476;           /* 1476 */
+    u8 in_water;           /* 1476 */
     u8 pad9[0x25C4 - 0x1477];
     s32 move_state;         /* 25C4 */
     u8 pad10[4];
-    s32 control_mode;       /* 25CC */
+    s32 state_type;       /* 25CC */
     u8 pad11[4];
-    s32 prev_control_mode;  /* 25D4 */
+    s32 prev_state_type;  /* 25D4 */
     u8 pad12[0x25E0 - 0x25D8];
     s32 field25E0;          /* 25E0 */
-    u8 vehicle_mode;        /* 25E4 */
+    u8 body_kind;           /* 25E4 */
 } Capsule_004E24F8;
 
 /* localdecomp:start func_L19_004E24F8 */
@@ -42,9 +42,11 @@ extern f32 func_0038CF38(void *, void *);
 extern void func_003C4138(f32 *, f32, f32);
 extern void func_L01_004482A0(f32 *, f32 *, f32, f32, f32, f32);
 
+/* Picks the target size of the hero's collision capsule from his body kind and state, then eases
+   the capsule's top, bottom and radius towards it. A nonzero snap sets them at once. */
 void func_L19_004E24F8(s32 snap)
 {
-    switch (D_1A4BE0.vehicle_mode) {
+    switch (D_1A4BE0.body_kind) {
     case 0:
         D_1A4BE0.top_target = 0.8f;
         D_1A4BE0.bottom_target = 0.7f;
@@ -61,14 +63,14 @@ void func_L19_004E24F8(s32 snap)
         D_1A4BE0.radius_target = 0.45f;
         break;
     }
-    if (D_1A4BE0.control_mode == 4) {
+    if (D_1A4BE0.state_type == 4) {
         if (D_1A4BE0.takeoff_frame < D_1A4BE0.state_timer && !D_1A4BE0.past_jump_apex)
             D_1A4BE0.bottom_target = D_1A4BE0.field488;
     } else if (D_1A4BE0.move_state == 6) {
         D_1A4BE0.bottom_target = 0.5f;
     } else if (D_1A4BE0.move_state == 4) {
         D_1A4BE0.top_target = 0.3500000238418579f;
-    } else if (D_1A4BE0.field1474 && D_1A4BE0.field360) {
+    } else if (D_1A4BE0.on_material_7 && D_1A4BE0.ground_frames) {
         D_1A4BE0.top_target = 0.8f;
         D_1A4BE0.bottom_target = 0.9f;
     } else if (D_1A4BE0.move_state == 0x81) {
@@ -81,10 +83,10 @@ void func_L19_004E24F8(s32 snap)
         D_1A4BE0.capsule_bottom = D_1A4BE0.bottom_target;
         D_1A4BE0.radius = D_1A4BE0.radius_target;
     }
-    if (!D_1A4BE0.wall_hit || D_1A4BE0.prev_control_mode == 0x12 ||
+    if (!D_1A4BE0.wall_hit || D_1A4BE0.prev_state_type == 0x12 ||
         D_1A4BE0.field25E0 == 0x12 ||
-        (D_1A4BE0.vehicle_mode == 0 && D_1A4BE0.capsule_bottom < 0.53f) ||
-        D_1A4BE0.control_mode == 0x11 || D_1A4BE0.field1476 ||
+        (D_1A4BE0.body_kind == 0 && D_1A4BE0.capsule_bottom < 0.53f) ||
+        D_1A4BE0.state_type == 0x11 || D_1A4BE0.in_water ||
         func_0038CF38((u8 *)&D_1A4BE0 + 0x260, (u8 *)&D_1A4BE0 + 0x80) >
             D_1A4BE0.radius * 0.5f) {
         func_003C4138(&D_1A4BE0.capsule_top, D_1A4BE0.top_target, 0.024f);

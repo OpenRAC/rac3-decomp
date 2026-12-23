@@ -43,37 +43,41 @@ extern u8 D_00225450[];
 /* localdecomp:start func_00382F00 */
 extern s32 D_001D9A80[2];
 extern void (*D_001D9A40[2])(s32);
-void func_00382F00(s32 a) {
+/* Calls every callback queued for camera view a0, passing the view index, then empties the
+   queue. Each view has 16 slots. */
+void func_00382F00(s32 view_index) {
     s32 i;
-    s32 *c = D_001D9A80;
-    for (i = 0; i < c[a]; i++) D_001D9A40[a * 16 + i](a);
-    D_001D9A80[a] = 0;
+    s32 *counts = D_001D9A80;
+    for (i = 0; i < counts[view_index]; i++) D_001D9A40[view_index * 16 + i](view_index);
+    D_001D9A80[view_index] = 0;
 }
 /* localdecomp:end func_00382F00 */
 
 /* localdecomp:start func_00382FA8 */
 #include "vu0.h"
-f32 func_00382FA8(f32 *arg0, f32 fparg0, f32 fparg1, f32 fparg2, f32 fparg3, f32 fparg4) {
-    f32 temp_f0;
-    f32 temp_f13;
-    f32 temp_f1;
-    f32 temp_f1_2;
-    f32 var_f13;
-    f32 var_f16;
+/* One step of a damped spring from value toward target: updates the velocity, limits it to
+   max_speed (when nonzero) and to the remaining distance, and returns the new value. */
+f32 func_00382FA8(f32 *velocity, f32 value, f32 target, f32 accel, f32 damping, f32 max_speed) {
+    f32 clamped_velocity;
+    f32 distance;
+    f32 old_velocity;
+    f32 new_velocity;
+    f32 distance_limit;
+    f32 speed_limit;
 
-    var_f16 = fparg4;
-    temp_f13 = fparg1 - fparg0;
-    temp_f1 = *arg0;
-    temp_f1_2 = temp_f1 + ((fparg2 * temp_f13) - (fparg3 * temp_f1));
-    *arg0 = temp_f1_2;
-    if ((var_f16 != 0.0f) && ((var_f16 < temp_f1_2) || (var_f16 = -var_f16, (temp_f1_2 < var_f16)))) {
-        *arg0 = var_f16;
+    speed_limit = max_speed;
+    distance = target - value;
+    old_velocity = *velocity;
+    new_velocity = old_velocity + ((accel * distance) - (damping * old_velocity));
+    *velocity = new_velocity;
+    if ((speed_limit != 0.0f) && ((speed_limit < new_velocity) || (speed_limit = -speed_limit, (new_velocity < speed_limit)))) {
+        *velocity = speed_limit;
     }
-    temp_f0 = *arg0;
-    var_f13 = fabs_asm(temp_f13);
-    if ((var_f13 < temp_f0) || (var_f13 = -var_f13, (temp_f0 < var_f13))) {
-        *arg0 = var_f13;
+    clamped_velocity = *velocity;
+    distance_limit = fabs_asm(distance);
+    if ((distance_limit < clamped_velocity) || (distance_limit = -distance_limit, (clamped_velocity < distance_limit))) {
+        *velocity = distance_limit;
     }
-    return fparg0 + *arg0;
+    return value + *velocity;
 }
 /* localdecomp:end func_00382FA8 */

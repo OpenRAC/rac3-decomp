@@ -5,10 +5,12 @@ LINKER_REMNANT("asm/levels", func_L01_004AB040);
 /* localdecomp:start func_L01_004AB048 */
 extern u8 D_001A30B0[];
 
-s32 func_L01_004AB048(u32 i, s32 v) {
-    if (i < 0x34) {
-        u8 *p = D_001A30B0;
-        *(s32 *)(p + i * 128 + 0xd4) = v;
+/* Stores `value` in sound slot `slot` at +0x14, which the sound update passes to the driver when
+   it plays the voice (probably a pitch offset). Always returns 1. */
+s32 func_L01_004AB048(u32 slot, s32 value) {
+    if (slot < 0x34) {
+        u8 *sound_state = D_001A30B0;
+        *(s32 *)(sound_state + slot * 128 + 0xd4) = value;
     }
     return 1;
 }
@@ -18,12 +20,14 @@ s32 func_L01_004AB048(u32 i, s32 v) {
 typedef struct { s32 id; s32 val; } E_4A7680;
 extern E_4A7680 D_L01_002F7780[];
 typedef struct { s16 id; s16 idx; s32 val; } O_4A7680;
-void func_L01_004AB070(O_4A7680 *a0) {
+/* Looks up the record's id in the -1 terminated table at D_L01_002F7780 and stores the entry's
+   index and value in the record; an unknown id gets the terminator's. */
+void func_L01_004AB070(O_4A7680 *record) {
     s32 i;
-    for (i = 0; D_L01_002F7780[i].id != -1 && D_L01_002F7780[i].id != a0->id; i++) {
+    for (i = 0; D_L01_002F7780[i].id != -1 && D_L01_002F7780[i].id != record->id; i++) {
     }
-    a0->idx = i;
-    a0->val = D_L01_002F7780[i].val;
+    record->idx = i;
+    record->val = D_L01_002F7780[i].val;
 }
 /* localdecomp:end func_L01_004AB070 */
 
@@ -49,6 +53,8 @@ typedef struct {
 extern Ent96 D_L01_0023A7F0[12];
 extern void func_L01_004AB3E8(Ent96 *);
 
+/* Per-frame update of the sound emitters: calls each registered emitter's callback, then updates
+   the 12 line emitters in use. */
 void func_L01_004AB0E0(void) {
     s32 i;
 
@@ -78,21 +84,21 @@ typedef struct {
 } S_4AB188;
 
 /* from rac2-decomp's func_L00_0035F8D0 */
-void func_L01_004AB188(int value60, int selector68, int value64, int axis69, int mode6A)
+void func_L01_004AB188(int requester, int reverb_type, int depth, int delay, int feedback)
 {
     S_4AB188 *state = D_001A30B0;
-    state->value_B0 = value60;
-    if (state->selector_40 != selector68) {
-        state->selector_40 = selector68;
+    state->value_B0 = requester;
+    if (state->selector_40 != reverb_type) {
+        state->selector_40 = reverb_type;
         state->dirty_43 |= 1;
     }
-    if (state->value_B4 != value64) {
-        state->value_B4 = value64;
+    if (state->value_B4 != depth) {
+        state->value_B4 = depth;
         state->dirty_43 |= 4;
     }
-    if (state->axis_41 != axis69 || state->mode_42 != mode6A) {
-        state->mode_42 = mode6A;
-        state->axis_41 = axis69;
+    if (state->axis_41 != delay || state->mode_42 != feedback) {
+        state->mode_42 = feedback;
+        state->axis_41 = delay;
         state->dirty_43 |= 2;
     }
 }

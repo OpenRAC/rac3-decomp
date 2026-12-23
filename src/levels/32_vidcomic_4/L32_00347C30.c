@@ -1,8 +1,10 @@
 #include "common.h"
 
 /* localdecomp:start func_L32_00347C30 */
-void func_L32_00347C30(f32 *arg0, f32 *arg1, f32 fparg0) {
-    *arg0 += fparg0 - *arg1;
-    *arg1 = fparg0;
+/* Adds to *value the change in a followed coordinate since last time, and remembers the new
+   coordinate in *last. */
+void func_L32_00347C30(f32 *value, f32 *last, f32 current) {
+    *value += current - *last;
+    *last = current;
 }
 /* localdecomp:end func_L32_00347C30 */

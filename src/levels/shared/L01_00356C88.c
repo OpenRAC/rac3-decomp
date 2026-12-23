@@ -3,12 +3,14 @@
 #include "structs/weapon.h"
 
 /* localdecomp:start func_L01_00356C88 */
+/* Does nothing. */
 void func_L01_00356C88(void) {
 
 }
 /* localdecomp:end func_L01_00356C88 */
 
 /* localdecomp:start func_L01_00356C90 */
+/* Does nothing. */
 void func_L01_00356C90(void) {
 
 }
@@ -18,9 +20,9 @@ void func_L01_00356C90(void) {
 typedef struct {
     vu0_q saved;
     u8 pad10[4];
-    f32 f14;
+    f32 stretch;
     u8 pad18[4];
-    f32 f1C;
+    f32 lag_turn;
     struct UpdateObject *effect;
     s32 handle;
     s32 level;
@@ -205,13 +207,17 @@ __asm__(".extern D_L01_001DD678_sda, 4");
 typedef struct { u8 pad[0x4C]; s32 (*fn)(void); } Vt_00356C98;
 extern Vt_00356C98 *func_L01_0043B568(s32, s32, s32);
 
+/* Update of the Plasma Whip's moby. It sets the rope up on the first frame, plays the
+   level-dependent sounds and light, starts attacks from the pad, spawns the cutting wave during
+   combos, eases the rope's stretch and lag for the hero's state, and updates and colors the rope
+   links. */
 void func_L01_00356C98(UpdateObject *self)
 {
     UpdateVars *vars = self->vars;
     vu0_q m[4];
     struct WeaponRow *row;
     s32 level;
-    s32 t;
+    s32 buttons;
 
     if (D_L01_001D6694)
         return;
@@ -343,19 +349,19 @@ void func_L01_00356C98(UpdateObject *self)
             D_L01_001E2A40_00356C98.f2C = 0;
         }
         if (level >= 4 && !D_L01_001D673C && D_L01_001A4BE0_00356C98.state == 0x13) {
-            s32 swing = ((u8 *)D_L01_001A4BE0_00356C98.object)[0x42];
-            s32 spawn = 0;
+            s32 sequence = ((u8 *)D_L01_001A4BE0_00356C98.object)[0x42];
+            s32 spawn_wave = 0;
             f32 angle = 0.0f;
-            if (swing == 0x17) {
-                spawn = D_L01_001A4BE0_00356C98.animation == 8;
-            } else if (swing == 0x18) {
-                spawn = D_L01_001A4BE0_00356C98.animation == 8;
+            if (sequence == 0x17) {
+                spawn_wave = D_L01_001A4BE0_00356C98.animation == 8;
+            } else if (sequence == 0x18) {
+                spawn_wave = D_L01_001A4BE0_00356C98.animation == 8;
                 angle = -0.34906584f;
-            } else if (swing == 0x19) {
-                spawn = D_L01_001A4BE0_00356C98.animation == 0x19;
+            } else if (sequence == 0x19) {
+                spawn_wave = D_L01_001A4BE0_00356C98.animation == 0x19;
                 angle = 0.17453292f;
             }
-            if (spawn) {
+            if (spawn_wave) {
                 m[1] = D_L01_001A4BE0_00356C98.object->matrix[0];
                 func_0038D890(&m[1], &m[1], &D_L01_001A4BE0_00356C98.object->matrix[2], angle);
                 vec_add_ab((vu0_v4 *)&m[2], &D_L01_001A4BE0_00356C98.position, (vu0_v4 *)&D_L01_001A4BE0_00356C98.object->matrix[0]);
@@ -385,13 +391,13 @@ void func_L01_00356C98(UpdateObject *self)
                 func_003A52A0(4, 0, self);
             }
         }
-        t = 0;
+        buttons = 0;
         if (D_L01_001A4BE0_00356C98.f1224 == 2)
-            t = D_L01_001A4BE0_00356C98.mask;
+            buttons = D_L01_001A4BE0_00356C98.mask;
         if (!D_L01_001A4BE0_00356C98.b147C) {
             if (D_L01_001A4BE0_00356C98.f25CC < 2 || (D_L01_001A4BE0_00356C98.f25CC == 4 && D_L01_001A4BE0_00356C98.b46C) || D_L01_001A4BE0_00356C98.f25CC == 12) {
                 s32 tmp[2];
-                if (func_L01_004606E8(t, 8, tmp, 0)) {
+                if (func_L01_004606E8(buttons, 8, tmp, 0)) {
                     if (!func_L01_00460778(0x20, 0x80, 8, 4, 0) && D_L01_001A4BE0_00356C98.tgt) {
                         if (D_L01_001A4BE0_00356C98.f1228 == 0x7F) {
                             if (!D_L01_001A4BE0_00356C98.b121A) {
@@ -414,10 +420,10 @@ void func_L01_00356C98(UpdateObject *self)
                      || (D_L01_001A4BE0_00356C98.state == 0xB && (((k = D_L01_001A4BE0_00356C98.f4A4) != 3 && 18.0f < D_L01_001A4BE0_00356C98.fC18) || ((k = D_L01_001A4BE0_00356C98.f4A4) == 3 && 20.0f < D_L01_001A4BE0_00356C98.fC18)))
                      || D_L01_001A4BE0_00356C98.state == 0x2C || D_L01_001A4BE0_00356C98.state == 0x11)
                     && D_L01_001A4BE0_00356C98.animation >= 9) {
-                    s32 a5 = 0xC;
+                    s32 press_window = 0xC;
                     if (D_L01_001A4BE0_00356C98.state == 0xB || D_L01_001A4BE0_00356C98.state == 0xE)
-                        a5 = 0xF;
-                    if (func_L01_004606E8(t, a5, 0, 0)) {
+                        press_window = 0xF;
+                    if (func_L01_004606E8(buttons, press_window, 0, 0)) {
                         if ((D_L01_001A4BE0_00356C98.b46E == 0 ? 0.1f < D_L01_001A4BE0_00356C98.f33C : 0.57f < D_L01_001A4BE0_00356C98.f33C) || (D_L01_001A4BE0_00356C98.state == 8 && 0.57f < D_L01_001A4BE0_00356C98.f33C)) {
                             if (D_L01_001A4BE0_00356C98.f69C == 0)
                                 func_L01_005003D0(0x14, 1);
@@ -458,45 +464,45 @@ void func_L01_00356C98(UpdateObject *self)
             v = vt->fn();
         if (D_L01_001D673C || D_L01_001D6740 || D_L01_001A4BE0_00356C98.h368) {
             if ((D_L01_001DD678_sda * 5 + 2) / 6 < D_L01_001A4BE0_00356C98.animation) {
-                vars->f14 = D_L01_001DD668_sda;
-                vars->f1C = D_L01_001DD66C_sda;
+                vars->stretch = D_L01_001DD668_sda;
+                vars->lag_turn = D_L01_001DD66C_sda;
             } else {
-                vars->f14 = D_L01_001DD670_sda;
-                vars->f1C = D_L01_001DD674_sda;
+                vars->stretch = D_L01_001DD670_sda;
+                vars->lag_turn = D_L01_001DD674_sda;
             }
         } else if (!v) {
             D_L01_001A4BE0_00356C98.fC00 = 1.1f;
             if (D_L01_001A4BE0_00356C98.animation >= 6) {
                 if (((u8 *)D_L01_001A4BE0_00356C98.object)[0x42] == 0x19) {
-                    func_003C4138(&vars->f14, 0.6f, 0.24000001f);
-                    func_003C4138(&vars->f1C, 0.8f, 0.18f);
+                    func_003C4138(&vars->stretch, 0.6f, 0.24000001f);
+                    func_003C4138(&vars->lag_turn, 0.8f, 0.18f);
                 } else {
                     if (D_L01_001DD658_sda)
-                        func_003C4138(&vars->f14, 0.9f, 0.24000001f);
-                    func_003C4138(&vars->f1C, 0.9f, 0.18f);
+                        func_003C4138(&vars->stretch, 0.9f, 0.24000001f);
+                    func_003C4138(&vars->lag_turn, 0.9f, 0.18f);
                 }
             } else {
                 if (D_L01_001DD658_sda)
-                    vars->f14 = 0.25f;
-                vars->f1C = 0.5f;
+                    vars->stretch = 0.25f;
+                vars->lag_turn = 0.5f;
             }
         } else {
             D_L01_001A4BE0_00356C98.fC00 = 1.1f;
             if (D_L01_001A4BE0_00356C98.animation >= 0xD) {
                 if (D_L01_001DD658_sda)
-                    func_003C4138(&vars->f14, 0.9f, 0.24000001f);
+                    func_003C4138(&vars->stretch, 0.9f, 0.24000001f);
                 if (D_L01_001A4BE0_00356C98.fC0C)
-                    vars->f1C = 0.4f;
+                    vars->lag_turn = 0.4f;
                 else
-                    vars->f1C = 0.9f;
+                    vars->lag_turn = 0.9f;
                 if (((u8 *)D_L01_001A4BE0_00356C98.object)[0x42] == 0x19) {
-                    func_003C4138(&vars->f14, 0.3f, 0.22000001f);
-                    func_003C4138(&vars->f1C, 0.5f, 0.18f);
+                    func_003C4138(&vars->stretch, 0.3f, 0.22000001f);
+                    func_003C4138(&vars->lag_turn, 0.5f, 0.18f);
                 }
             } else {
                 if (D_L01_001DD658_sda)
-                    func_003C4138(&vars->f14, 0.25f, 0.120000005f);
-                func_003C4138(&vars->f1C, 0.5f, 0.040000003f);
+                    func_003C4138(&vars->stretch, 0.25f, 0.120000005f);
+                func_003C4138(&vars->lag_turn, 0.5f, 0.040000003f);
             }
         }
     } else if (D_L01_001A4BE0_00356C98.state == 0x14 && D_L01_001A4BE0_00356C98.animation >= 6) {
@@ -507,31 +513,31 @@ void func_L01_00356C98(UpdateObject *self)
         if (!v) {
             if (D_L01_001A4BE0_00356C98.animation >= 0x12) {
                 if (D_L01_001DD658_sda)
-                    vars->f14 = 0.8f;
-                vars->f1C = 0.8f;
+                    vars->stretch = 0.8f;
+                vars->lag_turn = 0.8f;
             } else {
                 if (D_L01_001DD658_sda)
-                    func_003C4138(&vars->f14, 0.7f, 0.120000005f);
-                func_003C4138(&vars->f1C, 0.7f, 0.040000003f);
+                    func_003C4138(&vars->stretch, 0.7f, 0.120000005f);
+                func_003C4138(&vars->lag_turn, 0.7f, 0.040000003f);
             }
         } else {
             if (D_L01_001A4BE0_00356C98.animation >= 0x12) {
                 if (D_L01_001DD658_sda)
-                    vars->f14 = 0.7f;
-                vars->f1C = 0.7f;
+                    vars->stretch = 0.7f;
+                vars->lag_turn = 0.7f;
             } else {
                 if (D_L01_001DD658_sda)
-                    func_003C4138(&vars->f14, 0.5f, 0.120000005f);
-                func_003C4138(&vars->f1C, 0.5f, 0.040000003f);
+                    func_003C4138(&vars->stretch, 0.5f, 0.120000005f);
+                func_003C4138(&vars->lag_turn, 0.5f, 0.040000003f);
             }
         }
     } else {
         if (D_L01_001A4BE0_00356C98.tgt && vars->effect) {
-            func_003C4138(&vars->f1C, 0.9f, 0.040000003f);
-            func_003C4138(&vars->f14, 0.5f, 0.040000003f);
+            func_003C4138(&vars->lag_turn, 0.9f, 0.040000003f);
+            func_003C4138(&vars->stretch, 0.5f, 0.040000003f);
         } else {
-            vars->f14 = *(f32 *)&D_L01_001DD654_sda;
-            vars->f1C = 0.0f;
+            vars->stretch = *(f32 *)&D_L01_001DD654_sda;
+            vars->lag_turn = 0.0f;
         }
     }
 
@@ -583,27 +589,29 @@ extern u8 D_001425C0[];
 extern f32 D_L01_001DD654;
 __asm__(".extern D_L01_001DD654, 4");
 
-void func_L01_00357E70(u8 *self) {
-    vu0_v4 v;
-    vu0_v4 m[4];
-    u8 *st = *(u8 **)(self + 0x68);
+/* Spawns the nine links of the whip rope (class 0x183A, the tip 0x183C), attaches each to the
+   previous one, colors them by weapon level and stores the initial rope end points. */
+void func_L01_00357E70(u8 *moby) {
+    vu0_v4 tip;
+    vu0_v4 matrix[4];
+    u8 *pvars = *(u8 **)(moby + 0x68);
     s32 i;
     s32 id;
-    O_00357E70 **pp;
-    Ent_00357E70 *e;
+    O_00357E70 **link_slot;
+    Ent_00357E70 *row;
 
-    D_L01_001E1A20_00357E70g = (O_00357E70 *)self;
-    func_L01_0043B9E8(self, 0x40, 0x10, 0x80);
-    pp = &D_L01_001E1A20_00357E70[1];
+    D_L01_001E1A20_00357E70g = (O_00357E70 *)moby;
+    func_L01_0043B9E8(moby, 0x40, 0x10, 0x80);
+    link_slot = &D_L01_001E1A20_00357E70[1];
     for (i = 1; i < 10; i++) {
         if (i < 9) {
             D_L01_001E1A20_00357E70[i] = (O_00357E70 *)func_003C24B0(0x183A, 0x80);
         } else {
             D_L01_001E1A20_00357E70[i] = (O_00357E70 *)func_003C24B0(0x183C, 0x80);
         }
-        func_L01_00456160(D_L01_001E1A20_00357E70[i], self);
-        e = (Ent_00357E70 *)(D_L01_002C5600_00357E70 + D_001425C0[0x7F] * 0xF0);
-        if (e->b1 < 4) {
+        func_L01_00456160(D_L01_001E1A20_00357E70[i], moby);
+        row = (Ent_00357E70 *)(D_L01_002C5600_00357E70 + D_001425C0[0x7F] * 0xF0);
+        if (row->b1 < 4) {
             D_L01_001E1A20_00357E70[i]->h34 |= 0x200;
         }
         D_L01_001E1A20_00357E70[i]->b23 = 0x3C;
@@ -612,17 +620,17 @@ void func_L01_00357E70(u8 *self) {
         } else if (((Ent_00357E70 *)(D_L01_002C5600_00357E70 + D_001425C0[0x7F] * 0xF0))->b1 == 1) {
             func_L01_0043B9E8((u8 *)D_L01_001E1A20_00357E70[i], 0x20, 0x40, 0xBF);
         }
-        func_L01_0043B9E8((u8 *)pp[0], 0xBF, 0x40, 0x20);
-        *(f32 *)((u8 *)pp[0] + 0x2C) = *(f32 *)(*(u8 **)((u8 *)pp[0] + 0x24) + 0x24) * 0.2f;
-        func_L01_0044FD88(pp[-1], pp[0], 0, 0);
-        func_003C2EC0(pp[-1], 0, m);
-        pp++;
-        func_0038CF68(&v, m, 0.1f);
-        vec_add_ab(&D_L01_00284320_00357E70[i], &v, &m[3]);
+        func_L01_0043B9E8((u8 *)link_slot[0], 0xBF, 0x40, 0x20);
+        *(f32 *)((u8 *)link_slot[0] + 0x2C) = *(f32 *)(*(u8 **)((u8 *)link_slot[0] + 0x24) + 0x24) * 0.2f;
+        func_L01_0044FD88(link_slot[-1], link_slot[0], 0, 0);
+        func_003C2EC0(link_slot[-1], 0, matrix);
+        link_slot++;
+        func_0038CF68(&tip, matrix, 0.1f);
+        vec_add_ab(&D_L01_00284320_00357E70[i], &tip, &matrix[3]);
     }
-    func_003C2F58(D_L01_001E1A20_00357E70[0], 0, &v);
-    *(vu0_q *)st = *(vu0_q *)&v;
-    *(f32 *)(st + 0x14) = D_L01_001DD654;
+    func_003C2F58(D_L01_001E1A20_00357E70[0], 0, &tip);
+    *(vu0_q *)pvars = *(vu0_q *)&tip;
+    *(f32 *)(pvars + 0x14) = D_L01_001DD654;
 }
 /* localdecomp:end func_L01_00357E70 */
 
@@ -640,33 +648,36 @@ __asm__(".extern D_L01_001DD650, 4");
 extern f32 D_L01_001DD684;
 __asm__(".extern D_L01_001DD684, 4");
 
-void func_L01_00358090(u8 *o) {
-    vu0_v4 v;
-    vu0_v4 t1;
-    vu0_v4 t2;
-    u8 *st = *(u8 **)(o + 0x68);
+/* Makes the rope lag: once the stretch is at least D_L01_001DD650, turns each stored link end
+   part of the way from its old direction towards the new one; below that, the ends follow the
+   new positions directly. */
+void func_L01_00358090(u8 *moby) {
+    vu0_v4 base;
+    vu0_v4 old_offset;
+    vu0_v4 new_offset;
+    u8 *pvars = *(u8 **)(moby + 0x68);
     s32 i;
-    vu0_v4 *a = D_L01_00284320_00358090;
-    vu0_v4 *b = D_L01_002843C0_00358090;
+    vu0_v4 *lagged_ends = D_L01_00284320_00358090;
+    vu0_v4 *target_ends = D_L01_002843C0_00358090;
     for (i = 1; i < 10; i++) {
-        if (*(f32 *)(st + 0x14) >= D_L01_001DD650) {
-            func_003C2F58(D_L01_001E1A20_00358090[i - 1], 0, &v);
-            vec_sub_ba(&t1, &a[i], &v);
-            vec_sub_ab(&t2, &b[i], &v);
-            func_0038CF68(&t2, &t2, *(f32 *)(st + 0x14));
-            func_0038CF68(&t1, &t1, *(f32 *)(st + 0x14));
-            if (t1.z == 0.0f && t1.x == 0.0f && t1.y == 0.0f) {
-                t1 = t2;
+        if (*(f32 *)(pvars + 0x14) >= D_L01_001DD650) {
+            func_003C2F58(D_L01_001E1A20_00358090[i - 1], 0, &base);
+            vec_sub_ba(&old_offset, &lagged_ends[i], &base);
+            vec_sub_ab(&new_offset, &target_ends[i], &base);
+            func_0038CF68(&new_offset, &new_offset, *(f32 *)(pvars + 0x14));
+            func_0038CF68(&old_offset, &old_offset, *(f32 *)(pvars + 0x14));
+            if (old_offset.z == 0.0f && old_offset.x == 0.0f && old_offset.y == 0.0f) {
+                old_offset = new_offset;
             }
-            func_L01_0044C280(&t2, &t1, &t2, 0, D_L01_001DD684 + *(f32 *)(st + 0x1C));
-            vec_add_ab(&a[i], &v, &t2);
+            func_L01_0044C280(&new_offset, &old_offset, &new_offset, 0, D_L01_001DD684 + *(f32 *)(pvars + 0x1C));
+            vec_add_ab(&lagged_ends[i], &base, &new_offset);
             if (func_L01_004CB2D8()) {
-                func_L01_004CAB30(&a[i], &a[i]);
+                func_L01_004CAB30(&lagged_ends[i], &lagged_ends[i]);
             }
         } else {
-            a[i] = b[i];
+            lagged_ends[i] = target_ends[i];
             if (func_L01_004CB2D8()) {
-                func_L01_004CAB30(&a[i], &a[i]);
+                func_L01_004CAB30(&lagged_ends[i], &lagged_ends[i]);
             }
         }
     }
@@ -681,23 +692,25 @@ extern void *D_L01_001E1A20_00358238[2];
 extern vu0_v4 D_L01_002843C0_00358238[];
 extern vu0_v4 D_L01_00284320_00358238[];
 
-void func_L01_00358238(u8 *o) {
+/* Computes where each link's end should be: its joint 0 plus the rope stretch along the link's x
+   axis, kept at least 0.15 above the ground. */
+void func_L01_00358238(u8 *moby) {
     vu0_v4 v;
-    vu0_v4 m[4];
-    u8 *st = *(u8 **)(o + 0x68);
+    vu0_v4 matrix[4];
+    u8 *pvars = *(u8 **)(moby + 0x68);
     s32 i;
-    vu0_v4 *a = D_L01_002843C0_00358238;
-    vu0_v4 *b = D_L01_00284320_00358238;
-    void **p = D_L01_001E1A20_00358238;
-    vu0_v4 *e;
+    vu0_v4 *ends = D_L01_002843C0_00358238;
+    vu0_v4 *previous_ends = D_L01_00284320_00358238;
+    void **links = D_L01_001E1A20_00358238;
+    vu0_v4 *end;
     for (i = 0; i < 9; i++) {
-        f32 t;
-        func_003C2EC0(p[i], 0, m);
-        func_0038CF68(&v, m, *(f32 *)(st + 0x14));
-        e = &a[i + 1];
-        vec_add_ab(e, &v, &m[3]);
-        t = func_003C3D30(&b[i + 1], 2, 0, 0.5f) + 0.15f;
-        if (e->z < t) e->z = t;
+        f32 floor_z;
+        func_003C2EC0(links[i], 0, matrix);
+        func_0038CF68(&v, matrix, *(f32 *)(pvars + 0x14));
+        end = &ends[i + 1];
+        vec_add_ab(end, &v, &matrix[3]);
+        floor_z = func_003C3D30(&previous_ends[i + 1], 2, 0, 0.5f) + 0.15f;
+        if (end->z < floor_z) end->z = floor_z;
     }
 }
 /* localdecomp:end func_L01_00358238 */
@@ -727,57 +740,61 @@ extern void func_003C7DD8(void *);
 extern s32 func_L01_005119E0(s32);
 extern s32 func_0038CAD0(s32 *);
 
-void func_L01_00358338(O_358338 *owner, O_358338 *m, s32 kind, V_358338 *pos, s32 count, O_358338 *other) {
+/* Places a rope link at target, at the previous link's joint, turning it to point away from that
+   joint (or along a gravity-relative basis in some modes), and shows or hides it according to
+   the hero's and whip's state. */
+void func_L01_00358338(O_358338 *previous_link, O_358338 *link, s32 joint, V_358338 *target, s32 link_number, O_358338 *whip) {
     V_358338 newpos;
-    Hit_358338 hit;
+    Hit_358338 previous_joint;
     V_358338 up, side, dir;
-    O_358338 *vars;
+    O_358338 *pvars;
     f32 yaw, angle, weight;
-    newpos.q = pos->q;
-    vars = other->p[0x68/4];
-    func_003C2EC0(owner, kind, &hit);
-    hit.v[4].q = m->q[1];
-    m->q[1] = newpos.q;
-    func_003C6FE0(m);
-    if (!(m->uh[0x34/2] & 4)) func_003C7C38(m);
+    newpos.q = target->q;
+    pvars = whip->p[0x68/4];
+    func_003C2EC0(previous_link, joint, &previous_joint);
+    previous_joint.v[4].q = link->q[1];
+    link->q[1] = newpos.q;
+    func_003C6FE0(link);
+    if (!(link->uh[0x34/2] & 4)) func_003C7C38(link);
     if (D_L01_001D673C_00358338 || D_L01_001D6740_00358338 || D_001A4BE0.h[0x368/2]) {
-        func_L01_004C7D98(&m->q[1], &up);
-        vec_sub_ba(&dir, &m->q[1], &hit.v[3]);
+        func_L01_004C7D98(&link->q[1], &up);
+        vec_sub_ba(&dir, &link->q[1], &previous_joint.v[3]);
         func_0038CF68(&dir, &dir, 1.0f);
         func_0038CE90(&side, &dir, &up);
         func_0038CF68(&side, &side, 1.0f);
         func_0038CE90(&up, &side, &dir);
         func_0038CF68(&up, &up, 1.0f);
-        m->q[0xC0/16] = dir.q;
-        m->q[0xD0/16] = side.q;
-        m->q[0xE0/16] = up.q;
+        link->q[0xC0/16] = dir.q;
+        link->q[0xD0/16] = side.q;
+        link->q[0xE0/16] = up.q;
     } else {
-        yaw = func_0038DAB8(func_0038D160(hit.v[3].f[0] - m->f[0x10/4], hit.v[3].f[1] - m->f[0x14/4]), 3.1415927f);
+        yaw = func_0038DAB8(func_0038D160(previous_joint.v[3].f[0] - link->f[0x10/4], previous_joint.v[3].f[1] - link->f[0x14/4]), 3.1415927f);
         if (D_001A4BE0.i[0x25C4/4] == 19) {
-            weight = 2 / count;
-            vec_sub_ab(&up, &D_L01_001E1A20->q[1], &vars->q[0]);
+            /* Integer division, so this is 2 for link 1, 1 for link 2 and 0 beyond. */
+            weight = 2 / link_number;
+            vec_sub_ab(&up, &D_L01_001E1A20->q[1], &pvars->q[0]);
             angle = func_0038D160(up.f[0], up.f[1]);
-            if (count < 5) angle *= weight * 2.0f;
-            else if (count > 5) angle = 0.0f;
+            if (link_number < 5) angle *= weight * 2.0f;
+            else if (link_number > 5) angle = 0.0f;
             yaw = func_0038DAB8(angle, yaw);
         }
-        m->f[0xF8/4] = yaw;
-        m->f[0xF4/4] = func_0038D160(func_0038CF38(&m->q[1], &hit.v[3]), hit.v[3].f[2] - m->f[0x18/4]);
-        if (D_001A4BE0.i[0x25C4/4] == 19) m->i[0xF4/4] = 0;
-        m->f[0xF0/4] = 1.5707964f;
-        if (D_001A4BE0.i[0x25C4/4] == 19) m->i[0xF0/4] = 0;
-        func_0038D308(&m->q[0xC0/16], &m->f[0xF0/4]);
+        link->f[0xF8/4] = yaw;
+        link->f[0xF4/4] = func_0038D160(func_0038CF38(&link->q[1], &previous_joint.v[3]), previous_joint.v[3].f[2] - link->f[0x18/4]);
+        if (D_001A4BE0.i[0x25C4/4] == 19) link->i[0xF4/4] = 0;
+        link->f[0xF0/4] = 1.5707964f;
+        if (D_001A4BE0.i[0x25C4/4] == 19) link->i[0xF0/4] = 0;
+        func_0038D308(&link->q[0xC0/16], &link->f[0xF0/4]);
     }
-    func_003C7DD8(m);
-    if ((owner && (owner->uh[0x34/2] & 1)) || D_001A4BE0.b[0x25ED] || D_001A4BE0.i[0x25C4/4] == 29 || D_001A4BE0.i[0x16B0/4] == 2 || D_L01_001D6694_00358338 || D_001A4BE0.i[0x25C4/4] == 116) {
-        m->uh[0x34/2] |= 0x41;
+    func_003C7DD8(link);
+    if ((previous_link && (previous_link->uh[0x34/2] & 1)) || D_001A4BE0.b[0x25ED] || D_001A4BE0.i[0x25C4/4] == 29 || D_001A4BE0.i[0x16B0/4] == 2 || D_L01_001D6694_00358338 || D_001A4BE0.i[0x25C4/4] == 116) {
+        link->uh[0x34/2] |= 0x41;
     } else if (func_L01_005119E0(-1)) {
-        m->uh[0x34/2] &= 0xFFBE;
+        link->uh[0x34/2] &= 0xFFBE;
     }
-    if ((D_001A4BE0.i[0x16B0/4] || D_001A4BE0.i[0x25C4/4] == 29) && vars->i[0x20/4]) m->uh[0x34/2] &= 0xFFBE;
-    if (!func_L01_005119E0(-1) && !vars->i[0x20/4]) {
-        if (func_0038CAD0(&vars->i[0x30/4])) m->uh[0x34/2] |= 0x41;
-    } else vars->i[0x30/4] = (D_L01_001DD680 * 5 + 2) / 6;
-    m->uh[0x34/2] |= 6;
+    if ((D_001A4BE0.i[0x16B0/4] || D_001A4BE0.i[0x25C4/4] == 29) && pvars->i[0x20/4]) link->uh[0x34/2] &= 0xFFBE;
+    if (!func_L01_005119E0(-1) && !pvars->i[0x20/4]) {
+        if (func_0038CAD0(&pvars->i[0x30/4])) link->uh[0x34/2] |= 0x41;
+    } else pvars->i[0x30/4] = (D_L01_001DD680 * 5 + 2) / 6;
+    link->uh[0x34/2] |= 6;
 }
 /* localdecomp:end func_L01_00358338 */

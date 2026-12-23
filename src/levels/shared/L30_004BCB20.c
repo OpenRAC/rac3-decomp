@@ -56,16 +56,19 @@ extern void func_L01_00511508(void *, void *, f32);
 extern void func_0038CF68(void *, void *, f32);
 extern s32 func_L01_004606E8(s32, s32, s32, s32);
 
+/* Sets the hero's move angle, move vector and target speed (max_speed times the stick length)
+   from the left stick; mode 1 zeroes a small stick axis. Body kind 5 uses only the x axis, and
+   while strafing it also records the strafe side. */
 void func_L30_004BCB20(f32 max_speed, s32 mode) {
     S_004BCB20v stick;
-    S_004BCB20v one;
-    f32 len;
+    S_004BCB20v forward;
+    f32 length;
     f32 angle;
-    s32 side;
-    f32 a;
+    s32 strafe;
+    f32 stick_angle;
     f32 zero;
-    f32 oy;
-    f32 ox;
+    f32 stick_y;
+    f32 stick_x;
 
     stick.x = (*(H_004BCB20 *)&D_001A4BE0).stick_x;
     stick.y = -(*(H_004BCB20 *)&D_001A4BE0).stick_y;
@@ -87,9 +90,9 @@ void func_L30_004BCB20(f32 max_speed, s32 mode) {
             stick.y = 0.0f;
         }
     }
-    len = func_0038CED8(&stick);
-    if (1.0f < len) {
-        func_L01_0040E408(&stick, &stick, len);
+    length = func_0038CED8(&stick);
+    if (1.0f < length) {
+        func_L01_0040E408(&stick, &stick, length);
     }
     if (stick.x == 0.0f && stick.y == 0.0f) {
         (*(H_004BCB20 *)&D_001A4BE0).target_speed = 0.0f;
@@ -98,9 +101,9 @@ void func_L30_004BCB20(f32 max_speed, s32 mode) {
         } else {
             (*(H_004BCB20 *)&D_001A4BE0).move_angle = (*(H_004BCB20 *)&D_001A4BE0).f98;
         }
-        *(vu0_q *)&one = 0;
-        one.x = 1.0f;
-        func_0038D000(&(*(H_004BCB20 *)&D_001A4BE0).move, &one,
+        *(vu0_q *)&forward = 0;
+        forward.x = 1.0f;
+        func_0038D000(&(*(H_004BCB20 *)&D_001A4BE0).move, &forward,
                       (*(H_004BCB20 *)&D_001A4BE0).res25C0 + 0xC0);
         return;
     }
@@ -108,17 +111,17 @@ void func_L30_004BCB20(f32 max_speed, s32 mode) {
     (*(H_004BCB20 *)&D_001A4BE0).move_angle = angle;
     if ((*(H_004BCB20 *)&D_001A4BE0).h1434 != 0 ||
         ((*(H_004BCB20 *)&D_001A4BE0).f16B0 == 1 && func_L01_004606E8(40, 2, 0, 0) != 0)) {
-        side = 2;
-        a = func_0038D160(stick.x, stick.y);
-        if (func_0038DBA0(a, 1.5707964f) < 0.78539819f) {
-            side = 3;
-        } else if (func_0038DBA0(a, 0.0f) < 0.78539819f) {
-            side = 1;
-        } else if (func_0038DBA0(a, 3.1415927f) < 0.78539819f) {
-            side = 0;
+        strafe = 2;
+        stick_angle = func_0038D160(stick.x, stick.y);
+        if (func_0038DBA0(stick_angle, 1.5707964f) < 0.78539819f) {
+            strafe = 3;
+        } else if (func_0038DBA0(stick_angle, 0.0f) < 0.78539819f) {
+            strafe = 1;
+        } else if (func_0038DBA0(stick_angle, 3.1415927f) < 0.78539819f) {
+            strafe = 0;
         }
-        (*(H_004BCB20 *)&D_001A4BE0).strafe_side = side;
-        if (side == 3 && 0.15f < (*(H_004BCB20 *)&D_001A4BE0).stick_mag) {
+        (*(H_004BCB20 *)&D_001A4BE0).strafe_side = strafe;
+        if (strafe == 3 && 0.15f < (*(H_004BCB20 *)&D_001A4BE0).stick_mag) {
             (*(H_004BCB20 *)&D_001A4BE0).strafe_back = 1;
         } else {
             (*(H_004BCB20 *)&D_001A4BE0).strafe_back = 0;
@@ -127,10 +130,10 @@ void func_L30_004BCB20(f32 max_speed, s32 mode) {
     zero = 0.0f;
     (*(H_004BCB20 *)&D_001A4BE0).move_angle =
         func_0038DAB8((*(H_004BCB20 *)&D_001A4BE0).move_angle, ((S_004BCB20c *)D_L30_001E22C0)->x18);
-    ox = stick.x;
-    oy = stick.y;
-    stick.y = -ox;
-    stick.x = -oy;
+    stick_x = stick.x;
+    stick_y = stick.y;
+    stick.y = -stick_x;
+    stick.x = -stick_y;
     stick.w = zero;
     stick.z = zero;
     func_0038D000(&(*(H_004BCB20 *)&D_001A4BE0).move, &stick, D_L30_001E22C0 + 0x380);

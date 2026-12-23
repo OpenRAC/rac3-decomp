@@ -11,23 +11,25 @@ extern u128 D_L01_001DFEE0;
 extern u128 D_L01_001DFEF0;
 extern s32 D_L01_GP_3650;
 
-void func_L01_00425218(u128 *p) {
+/* Copies four quadwords from data into the globals at D_L01_001DFEC0 to D_L01_001DFEF0 and keeps
+   the address just past them in D_L01_GP_3650. */
+void func_L01_00425218(u128 *data) {
     u128 a;
     u128 b;
     u128 c;
     u128 d;
-    a = p[0];
-    p = p + 1;
+    a = data[0];
+    data = data + 1;
     D_L01_001DFEC0 = a;
-    b = p[0];
-    p = p + 1;
+    b = data[0];
+    data = data + 1;
     D_L01_001DFED0 = b;
-    c = p[0];
-    p = p + 1;
+    c = data[0];
+    data = data + 1;
     D_L01_001DFEE0 = c;
-    d = p[0];
-    p = p + 1;
+    d = data[0];
+    data = data + 1;
     D_L01_001DFEF0 = d;
-    D_L01_GP_3650 = (s32)p;
+    D_L01_GP_3650 = (s32)data;
 }
 /* localdecomp:end func_L01_00425218 */

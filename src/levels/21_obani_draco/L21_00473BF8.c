@@ -10,50 +10,52 @@ extern u32 D_142BA0[];
 extern u8 D_00142693[];
 extern s32 func_L01_0041A4F0();
 
+/* Sets the flag of every entry of the table D_L21_002F4E88 from its bit or list of bits in
+   D_142BA0, from D_00142693, or from challenge mode (probably which list items are unlocked). */
 void func_L21_00473BF8(void) {
     s32 i = 0;
-    s32 n;
+    s32 next;
     while (D_L21_002F4E88[i].f0 != 0) {
         switch (D_L21_002F4E88[i].mode) {
         case 0: {
-            E_47C860 *e = &D_L21_002F4E88[i];
-            u8 v = 0;
-            if ((D_142BA0[D_L21_002F4E88[i].c.bit >> 2] & (1 << (D_L21_002F4E88[i].c.bit & 31))) || func_L01_0041A4F0()) v = 1;
-            e->flag = v;
-            n = i + 1;
+            E_47C860 *entry = &D_L21_002F4E88[i];
+            u8 unlocked = 0;
+            if ((D_142BA0[D_L21_002F4E88[i].c.bit >> 2] & (1 << (D_L21_002F4E88[i].c.bit & 31))) || func_L01_0041A4F0()) unlocked = 1;
+            entry->flag = unlocked;
+            next = i + 1;
             break;
         }
         case 1: {
             s32 k;
             D_L21_002F4E88[i].flag = 0;
-            n = i + 1;
+            next = i + 1;
             for (k = 0; D_L21_002F4E88[i].c.list[k] != 0; k++) {
-                u8 v = 0;
-                if (D_L21_002F4E88[i].flag || (D_142BA0[D_L21_002F4E88[i].c.list[k] >> 2] & (1 << (D_L21_002F4E88[i].c.list[k] & 31))) || func_L01_0041A4F0()) v = 1;
-                D_L21_002F4E88[i].flag = v;
+                u8 unlocked = 0;
+                if (D_L21_002F4E88[i].flag || (D_142BA0[D_L21_002F4E88[i].c.list[k] >> 2] & (1 << (D_L21_002F4E88[i].c.list[k] & 31))) || func_L01_0041A4F0()) unlocked = 1;
+                D_L21_002F4E88[i].flag = unlocked;
             }
             break;
         }
         case 2: {
-            E_47C860 *e = &D_L21_002F4E88[i];
-            u8 v = 0;
-            if ((D_142BA0[D_L21_002F4E88[i].c.bit >> 2] & (1 << (D_L21_002F4E88[i].c.bit & 31))) || func_L01_0041A4F0()) v = 1;
-            e->flag = v;
-            do { n = i + 1; } while (0);
+            E_47C860 *entry = &D_L21_002F4E88[i];
+            u8 unlocked = 0;
+            if ((D_142BA0[D_L21_002F4E88[i].c.bit >> 2] & (1 << (D_L21_002F4E88[i].c.bit & 31))) || func_L01_0041A4F0()) unlocked = 1;
+            entry->flag = unlocked;
+            do { next = i + 1; } while (0);
             break;
         }
         case 3:
         case 4:
         default: {
-            E_47C860 *e = &D_L21_002F4E88[i];
-            u8 v = 0;
-            if (D_00142693[0] || func_L01_0041A4F0()) v = 1;
-            e->flag = v;
-            do { n = i + 1; } while (0);
+            E_47C860 *entry = &D_L21_002F4E88[i];
+            u8 unlocked = 0;
+            if (D_00142693[0] || func_L01_0041A4F0()) unlocked = 1;
+            entry->flag = unlocked;
+            do { next = i + 1; } while (0);
             break;
         }
         }
-        i = n;
+        i = next;
     }
 }
 /* localdecomp:end func_L21_00473BF8 */

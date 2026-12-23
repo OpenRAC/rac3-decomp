@@ -5,12 +5,10 @@ __asm__(".extern D_L40_00246DA0, 6");
 extern u8 D_L40_00246DA0[2][3];
 extern void func_L01_0044E820(void *, s32);
 
-/* squad_bot_set_team_colour: Tints a squad bot with its team colour from the table D_L40_00246DA0 (RGB per team). A negative team gives black. Only while pVar +0x160 is 0.
- * @param a0 the bot moby.
- * @param idx the team code (0 or 1), or -1.
- */
+/* Tints a squad bot with its team color from the table D_L40_00246DA0 (RGB per team), only while
+   the halfword at pVar +0x160 is 0. team is 0 or 1; a negative value gives black. */
 void func_L40_003ED980(u8 *moby, s32 team) {
-    u8 *pvar = *(u8 **)(moby + 0x68);
+    u8 *pvars = *(u8 **)(moby + 0x68);
     s32 r = 0;
     s32 g = 0;
     s32 b = 0;
@@ -19,7 +17,7 @@ void func_L40_003ED980(u8 *moby, s32 team) {
         g = D_L40_00246DA0[team][1];
         b = D_L40_00246DA0[team][2];
     }
-    if (*(s16 *)(pvar + 0x160) == 0) {
+    if (*(s16 *)(pvars + 0x160) == 0) {
         func_L01_0044E820(moby, (b << 16) | ((g << 8) | 0xFF000000) | r);
     }
 }
@@ -41,20 +39,19 @@ extern s32 func_L39_005B4398(s32);
 extern void func_003C2F58(void *, s32, void *);
 extern void *func_L39_005CF720(void *, void *, void *, void *, s32);
 
-/* squad_bot_emit_exhaust: Emits one exhaust puff of a squad bot from its attach point, drifting down with a random speed. Only while the moby is active (+0x31).
- * @param a0 the bot moby.
- */
+/* Emits one exhaust puff of a squad bot from its attach point, drifting down with a random
+   speed. Does nothing while the byte at moby +0x31 is 0. */
 void func_L40_003EDA10(u8 *moby) {
-    V_003EDA10 point;
+    V_003EDA10 nozzle_pos;
     V_003EDA10 velocity;
-    V_003EDA10 v;
+    V_003EDA10 drift;
 
     if (moby[0x31] != 0) {
-        *(u128_003EDA10 *)&v = 0;
-        v.z = -(func_L39_005B4410(1.0f, 2.0f) * 0.020000001f);
-        velocity = v;
-        func_003C2F58(moby, D_L40_00246DB8, &point);
-        func_L39_005CF720(moby, &point, &velocity, &D_L40_00246DC0[func_L39_005B4398(3)], 1);
+        *(u128_003EDA10 *)&drift = 0;
+        drift.z = -(func_L39_005B4410(1.0f, 2.0f) * 0.020000001f);
+        velocity = drift;
+        func_003C2F58(moby, D_L40_00246DB8, &nozzle_pos);
+        func_L39_005CF720(moby, &nozzle_pos, &velocity, &D_L40_00246DC0[func_L39_005B4398(3)], 1);
     }
 }
 /* localdecomp:end func_L40_003EDA10 */

@@ -47,64 +47,64 @@ extern void func_L01_0044E850(void *, void *, s32, f32, f32);
  * (faster with the team's node share D_L40_00357260 +0x00) and sets the aim angles pVar +0xE0 (pitch, clamped to +-0.61 rad) and +0xE8 (yaw), then drives the joint layer (+0x80). With no target it levels the barrel.
  * @param turret the turret moby */
 void func_L40_004272D0(u8 *turret) {
-    V_004272D0 pos;
-    V_004272D0 old;
-    V_004272D0 d;
+    V_004272D0 aim_point;
+    V_004272D0 unsmoothed_point;
+    V_004272D0 delta;
     u32 buf[2];
     P_004272D0 *vars;
     f32 *damage_record;
     u8 *player;
     u8 *target_guber;
     f32 f;
-    f32 s;
-    s32 x;
+    f32 blend;
+    s32 state;
 
     vars = *(P_004272D0 **)(turret + 0x68);
     if (vars->m230 != 0 && vars->f2A0 == 0) {
         player = 0;
         damage_record = func_00382348(vars->m230);
-        pos = *(V_004272D0 *)(vars->m230 + 0x10);
+        aim_point = *(V_004272D0 *)(vars->m230 + 0x10);
         target_guber = func_L39_0061D7B0(vars->m230);
         if (target_guber != 0 && (target_guber[3] & 0xF) == 0) {
             player = target_guber;
         }
         f = 0.0f;
         if (damage_record != 0 && player != 0) {
-            func_0038CE20(&d, vars->m230 + 0xE0, damage_record[4] * -0.4f);
-            vec_add_ab(&pos, &pos, &d);
+            func_0038CE20(&delta, vars->m230 + 0xE0, damage_record[4] * -0.4f);
+            vec_add_ab(&aim_point, &aim_point, &delta);
             {
-                u8 *p = player + 0x19E4;
-                u8 *b;
+                u8 *state_byte = player + 0x19E4;
+                u8 *decoded;
                 s32 m;
                 s32 k;
                 s32 n;
                 s32 i;
                 long t;
 
-                t = *p;
-                x = 0;
+                t = *state_byte;
+                state = 0;
                 if (t != 0) {
-                    n = *p;
+                    n = *state_byte;
                     m = n + 1;
-                    k = ((s32)p - n) & 7;
-                    b = (u8 *)buf;
+                    k = ((s32)state_byte - n) & 7;
+                    decoded = (u8 *)buf;
                     for (i = 0; i < 40; i += 5) {
-                        *b++ = D_L40_003BFE20[m + ((k + i) & 7) * 255];
+                        *decoded++ = D_L40_003BFE20[m + ((k + i) & 7) * 255];
                     }
-                    buf[0] ^= (u32)p;
+                    buf[0] ^= (u32)state_byte;
                     buf[1] ^= buf[0];
-                    x = buf[1];
+                    state = buf[1];
                 }
             }
-            if ((x ^ 4) == 0 || player[0x24FD] != 0) {
+            if ((state ^ 4) == 0 || player[0x24FD] != 0) {
                 f = -0.25f;
             }
         }
-        old = pos;
-        if (func_L01_0040E548(&vars->p210, &pos) < 0.0001f) {
+        unsmoothed_point = aim_point;
+        if (func_L01_0040E548(&vars->p210, &aim_point) < 0.0001f) {
             if (damage_record != 0) {
-                pos = *(V_004272D0 *)(vars->m230 + 0x10);
-                func_0038CE20(&d, vars->m230 + 0xE0, damage_record[4] + f);
+                aim_point = *(V_004272D0 *)(vars->m230 + 0x10);
+                func_0038CE20(&delta, vars->m230 + 0xE0, damage_record[4] + f);
             } else {
                 vars->p200.x = ((f32 *)vars->m230)[0] * 0.0009765625f;
                 vars->p200.y = ((f32 *)vars->m230)[1] * 0.0009765625f;
@@ -113,28 +113,28 @@ void func_L40_004272D0(u8 *turret) {
                 goto store;
             }
         } else {
-            vec_sub_ab(&d, &pos, &vars->p210);
+            vec_sub_ab(&delta, &aim_point, &vars->p210);
             f = 1.0f;
-            s = D_L40_00357260.a[vars->f27C] * 4.5f;
-            if (s < f) {
-                s = f;
+            blend = D_L40_00357260.a[vars->f27C] * 4.5f;
+            if (blend < f) {
+                blend = f;
             }
-            func_0038CE20(&d, &d, s);
+            func_0038CE20(&delta, &delta, blend);
             if (player != 0) {
-                if (f < d.z) {
-                    d.z = f;
-                } else if (d.z < -1.0f) {
-                    d.z = -1.0f;
+                if (f < delta.z) {
+                    delta.z = f;
+                } else if (delta.z < -1.0f) {
+                    delta.z = -1.0f;
                 }
             }
         }
-        vec_add_ab(&pos, &pos, &d);
+        vec_add_ab(&aim_point, &aim_point, &delta);
 store:
-        vars->p210 = old;
-        vars->p200 = pos;
-        func_003C2F58(turret, 0, &d);
-        vars->fE0 = -func_0038D160(func_0038CF38(&vars->p200, &d), d.z - vars->p200.z);
-        vars->fE8 = func_0038DAB8(func_0038D160(d.x - vars->p200.x, d.y - vars->p200.y),
+        vars->p210 = unsmoothed_point;
+        vars->p200 = aim_point;
+        func_003C2F58(turret, 0, &delta);
+        vars->fE0 = -func_0038D160(func_0038CF38(&vars->p200, &delta), delta.z - vars->p200.z);
+        vars->fE8 = func_0038DAB8(func_0038D160(delta.x - vars->p200.x, delta.y - vars->p200.y),
                                -(*(f32 *)(turret + 0xF8) - 1.5707964f));
         if (0.61086524f < vars->fE0) {
             vars->fE0 = 0.61086524f;
@@ -181,59 +181,59 @@ extern V_004276F0 D_L40_00249F40;
 /* gatling_draw_beam: draws the gatling turret's muzzle flash as six stacked quads (fx_quad_draw) built from the muzzle joint matrix (moby_joint_matrix, joint 3), stretched by random lengths (0.75..0.95 wide, 2..2.5 long) towards the camera.
  * @param turret the turret moby */
 void func_L40_004276F0(void *turret) {
-    V_004276F0 m[4];
-    V_004276F0 w[4];
-    V_004276F0 t;
-    S_004276F0 s;
-    f32 a;
-    f32 b;
+    V_004276F0 quad_matrix[4];
+    V_004276F0 joint_matrix[4];
+    V_004276F0 offset;
+    S_004276F0 quad;
+    f32 width;
+    f32 length;
     s32 i;
 
-    a = func_L39_005B4410(0.75f, 0.95f);
-    b = func_L39_005B4410(2.0f, 2.5f);
-    func_003C2EC0(turret, 3, w);
-    func_0038CF68(&t, &w[1], D_L40_002477CC);
-    vec_add_ba(&w[3], &w[3], &t);
-    func_0038CF68(&m[0], &w[1], -1.0f);
-    vec_sub_ba(&m[1], &D_L40_00249F40, &w[3]);
-    func_0038CE90(&m[2], &m[1], &m[0]);
-    func_0038CF68(&m[2], &m[2], a);
-    func_0038CF68(&m[0], &m[0], b);
-    m[0].w = 0.0f;
-    m[1].w = 0.0f;
-    m[2].w = 0.0f;
-    func_003D93B0(&s, 0x3F, 1, 0x80);
-    s.z0 = 0;
-    s.z1 = 0;
-    s.z2 = 0;
-    s.g0 = 1.0f;
-    s.g1 = 1.0f;
-    s.z3 = 0;
-    s.g2 = 1.0f;
-    s.g3 = 1.0f;
+    width = func_L39_005B4410(0.75f, 0.95f);
+    length = func_L39_005B4410(2.0f, 2.5f);
+    func_003C2EC0(turret, 3, joint_matrix);
+    func_0038CF68(&offset, &joint_matrix[1], D_L40_002477CC);
+    vec_add_ba(&joint_matrix[3], &joint_matrix[3], &offset);
+    func_0038CF68(&quad_matrix[0], &joint_matrix[1], -1.0f);
+    vec_sub_ba(&quad_matrix[1], &D_L40_00249F40, &joint_matrix[3]);
+    func_0038CE90(&quad_matrix[2], &quad_matrix[1], &quad_matrix[0]);
+    func_0038CF68(&quad_matrix[2], &quad_matrix[2], width);
+    func_0038CF68(&quad_matrix[0], &quad_matrix[0], length);
+    quad_matrix[0].w = 0.0f;
+    quad_matrix[1].w = 0.0f;
+    quad_matrix[2].w = 0.0f;
+    func_003D93B0(&quad, 0x3F, 1, 0x80);
+    quad.z0 = 0;
+    quad.z1 = 0;
+    quad.z2 = 0;
+    quad.g0 = 1.0f;
+    quad.g1 = 1.0f;
+    quad.z3 = 0;
+    quad.g2 = 1.0f;
+    quad.g3 = 1.0f;
     for (i = 0; i < 4; i++) {
-        qzero(&s.v[i]);
+        qzero(&quad.v[i]);
         if (i < 2) {
-            s.v[i].x = 0.0f;
+            quad.v[i].x = 0.0f;
         } else {
-            s.v[i].x = 1.0f;
+            quad.v[i].x = 1.0f;
         }
-        s.v[i].y = 0.0f;
+        quad.v[i].y = 0.0f;
         if (i & 1) {
-            s.v[i].z = 1.0f;
+            quad.v[i].z = 1.0f;
         } else {
-            s.v[i].z = -1.0f;
+            quad.v[i].z = -1.0f;
         }
-        s.v[i].w = 1.0f;
-        s.c[i] = 0x7FFFFFFF;
+        quad.v[i].w = 1.0f;
+        quad.c[i] = 0x7FFFFFFF;
     }
-    m[3] = w[3];
-    m[3].w = 1.0f;
-    func_003D2DA0(&s, m, 0);
-    func_003D2DA0(&s, m, 0);
-    func_003D2DA0(&s, m, 0);
-    func_003D2DA0(&s, m, 0);
-    func_003D2DA0(&s, m, 0);
-    func_003D2DA0(&s, m, 0);
+    quad_matrix[3] = joint_matrix[3];
+    quad_matrix[3].w = 1.0f;
+    func_003D2DA0(&quad, quad_matrix, 0);
+    func_003D2DA0(&quad, quad_matrix, 0);
+    func_003D2DA0(&quad, quad_matrix, 0);
+    func_003D2DA0(&quad, quad_matrix, 0);
+    func_003D2DA0(&quad, quad_matrix, 0);
+    func_003D2DA0(&quad, quad_matrix, 0);
 }
 /* localdecomp:end func_L40_004276F0 */

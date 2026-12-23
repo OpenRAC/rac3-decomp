@@ -14,28 +14,30 @@ extern f32 D_L33_001DD7CC;
 __asm__(".extern D_L33_001DD7CC, 4");
 extern u8 D_L33_001E1810[] __attribute__((section(".sdata")));
 
+/* State 0 of a glob, the burst: on entry deals area damage (only if it can split) and plays a
+   sound, then keeps emitting particles and fades out until its timer ends and it is removed. */
 void func_L33_00350378(void *arg) {
-    u8 *a0 = arg;
-    u8 *s1 = *(u8 **)(a0 + 0x68);
-    s32 v;
-    u8 c;
+    u8 *moby = arg;
+    u8 *pvars = *(u8 **)(moby + 0x68);
+    s32 alpha;
+    u8 current;
 
-    if (func_L01_004561B8(a0)) {
-        if (*(s32 *)(s1 + 0x3C) > 0) {
-            func_L01_00446780(a0, a0 + 0x10, 0x30001, 0, 1, 0, D_L33_001DD7CC * *(f32 *)(s1 + 0x20), 20.0f, 1.0f);
+    if (func_L01_004561B8(moby)) {
+        if (*(s32 *)(pvars + 0x3C) > 0) {
+            func_L01_00446780(moby, moby + 0x10, 0x30001, 0, 1, 0, D_L33_001DD7CC * *(f32 *)(pvars + 0x20), 20.0f, 1.0f);
         }
-        func_003A52A0(2, 0, a0);
-        *(s32 *)(s1 + 0x10) = D_L33_001DD7C8;
+        func_003A52A0(2, 0, moby);
+        *(s32 *)(pvars + 0x10) = D_L33_001DD7C8;
     }
-    func_L30_0034C8A8(D_L33_001E1810, a0);
-    v = (s32)((f32)*(s32 *)(s1 + 0x10) * 128.0f / (f32)D_L33_001DD7C8);
-    c = a0[0x23];
-    if (c < v) {
-        v = c;
+    func_L30_0034C8A8(D_L33_001E1810, moby);
+    alpha = (s32)((f32)*(s32 *)(pvars + 0x10) * 128.0f / (f32)D_L33_001DD7C8);
+    current = moby[0x23];
+    if (current < alpha) {
+        alpha = current;
     }
-    a0[0x23] = v;
-    if (func_0038CAD0(s1 + 0x10)) {
-        func_003C2880(a0);
+    moby[0x23] = alpha;
+    if (func_0038CAD0(pvars + 0x10)) {
+        func_003C2880(moby);
     }
 }
 /* localdecomp:end func_L33_00350378 */

@@ -1,6 +1,7 @@
 #include "common.h"
 
 /* localdecomp:start func_L01_00305C50 */
+/* Initializes a quad packet as a square of half-size 1 centered in the y-z plane. */
 void func_L01_00305C50(char *packet)
 {
     *(long *)(packet + 112) = 0;
@@ -27,6 +28,7 @@ void func_L01_00305C50(char *packet)
 /* localdecomp:start func_L01_00305CB8 */
 /* Ported from rac2-decomp rac2-decomp/src/levels/shared/L00_0041ABB8.c:180-200. */
 
+/* Initializes a quad packet as a square standing on its base: y from -1 to 1, z from 0 to 2. */
 void func_L01_00305CB8(char *packet)
 {
     *(long *)(packet + 112) = 0L;

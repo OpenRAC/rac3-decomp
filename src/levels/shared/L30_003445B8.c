@@ -1,9 +1,10 @@
 #include "common.h"
 
 /* localdecomp:start func_L30_003445B8 */
-s32 func_L30_003445B8(u8 *a0) {
-    s16 v = *(s16 *)(a0 + 170);
-    if (v == 5559 || v == 5957 || v == 6583 || v == 6585 || v == 6698 || v == 6893 || v == 6895 || v == 6934) {
+/* Returns 1 when the moby's class is one of the eight vid-comic platform classes, else 0. */
+s32 func_L30_003445B8(u8 *moby) {
+    s16 class_id = *(s16 *)(moby + 170);
+    if (class_id == 5559 || class_id == 5957 || class_id == 6583 || class_id == 6585 || class_id == 6698 || class_id == 6893 || class_id == 6895 || class_id == 6934) {
         return 1;
     }
     return 0;

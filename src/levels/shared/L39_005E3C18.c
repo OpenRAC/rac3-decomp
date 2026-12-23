@@ -30,10 +30,12 @@ extern s32 func_003E8630(s32, s32);
 extern s32 func_L01_00516470(s32, f32, f32);
 extern void func_L39_005E3F08(void);
 extern void func_L39_005E40A8(void);
+/* Creates the multiplayer pause menu: its panel, highlight bar and six text items (three choices
+   and a confirmation prompt with two answers), with a 10 frame input delay. */
 void func_L39_005E3C18(void) {
     s32 i;
     s32 j;
-    f32 v;
+    f32 row_y;
     D_001D8318_sda[func_L01_00517688()] = 10;
     func_003E8EF0(0xD0000, 0x3D, 0x332299DE, 0.5f, 0.5f, 1.0f, 1.0f, 0.7f);
     func_003E8EF0(0xD0001, 0x3E, 0x332299DE, 0.5f, 0.5f, 1.0f, 1.0f, 0.7f);
@@ -50,10 +52,10 @@ void func_L39_005E3C18(void) {
         func_003E8630(0xD0025, D_L39_0049A0F8_005E3C18[i].id);
     }
     func_003E8348(0x11, 0xD0025);
-    v = D_001D832C_sda;
+    row_y = D_001D832C_sda;
     for (j = 0; j < 3; j++) {
-        func_L01_00516470(D_L39_0049A0F8_005E3C18[j].id, 0.5f, v);
-        v += D_001D8330_sda;
+        func_L01_00516470(D_L39_0049A0F8_005E3C18[j].id, 0.5f, row_y);
+        row_y += D_001D8330_sda;
     }
     func_L01_00516470(D_L39_0049A0F8_005E3C18[3].id, 0.5f, D_001D832C_sda);
     func_L01_00516470(D_L39_0049A0F8_005E3C18[4].id, 0.35f, D_001D832C_sda + D_001D8330_sda * 2);
@@ -92,29 +94,31 @@ extern void func_L01_00517538(s32, f32, f32);
 extern s32 func_L01_00517688(void);
 extern s32 func_L01_00516470(s32, f32, f32);
 
+/* Places the pause menu highlight bar on the current player's selected item, with sizes chosen
+   by the number of players. */
 void func_L39_005E3F08(void) {
-    f32 a = 0.43f;
-    f32 b = 0.05f;
-    f32 c = 0.45f;
-    f32 d = 0.077f;
-    f32 e = 0.502f;
-    s32 lvl = *D_L39_00241120;
-    if (lvl >= 2) {
-        if (lvl >= 3) {
-            a = D_001D8334_sda;
-            b = D_001D8338_sda;
-            c = D_001D833C_sda;
-            d = D_001D8340_sda;
-            e = D_001D8344_sda;
+    f32 top_y = 0.43f;
+    f32 height = 0.05f;
+    f32 width = 0.45f;
+    f32 spacing = 0.077f;
+    f32 x = 0.502f;
+    s32 player_count = *D_L39_00241120;
+    if (player_count >= 2) {
+        if (player_count >= 3) {
+            top_y = D_001D8334_sda;
+            height = D_001D8338_sda;
+            width = D_001D833C_sda;
+            spacing = D_001D8340_sda;
+            x = D_001D8344_sda;
         } else {
-            a = D_001D8348_sda;
-            b = D_001D834C_sda;
-            c = D_001D8350_sda;
-            d = D_001D8354_sda;
-            e = D_001D8358_sda;
+            top_y = D_001D8348_sda;
+            height = D_001D834C_sda;
+            width = D_001D8350_sda;
+            spacing = D_001D8354_sda;
+            x = D_001D8358_sda;
         }
     }
-    func_L01_00517538(0xD0028, c, b);
-    func_L01_00516470(0xD0028, e, a + (&D_001D8308_sda)[func_L01_00517688()] * d);
+    func_L01_00517538(0xD0028, width, height);
+    func_L01_00516470(0xD0028, x, top_y + (&D_001D8308_sda)[func_L01_00517688()] * spacing);
 }
 /* localdecomp:end func_L39_005E3F08 */

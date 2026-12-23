@@ -138,59 +138,61 @@ static __inline__ s32 name_0048AAE8(s32 t) {
     return t > 0 ? D_L01_002E9DC0_0048AAE8[t % 60].w0 : D_L01_002E9DC0_0048AAE8[1].w0;
 }
 
+/* Fills the planet table D_L01_00233DD8 from the levels listed in D_00143050, leaving some level
+   numbers out, then sets up the list widget and writes each entry's name into it. */
 void func_L01_0048AAE8(void) {
-    M_0048AAE8 m;
+    M_0048AAE8 layout;
     s32 i = 0;
     s32 available = 1;
-    s32 c;
-    s32 t;
+    s32 count;
+    s32 level;
 
     D_L01_001D8A3C = 0;
     func_0011A264(D_L01_00233DD8_0048AAE8, 0x14A0, 0); /* size and fill value swapped, as in retail */
     for (; i < 60; i++) {
-        t = D_00143050[i];
-        if (t == 0) {
+        level = D_00143050[i];
+        if (level == 0) {
             continue;
         }
-        if (t == 1 || t == 28 || t == 27 || t == 6 || t == 29 || t == 23 || t == 26) {
+        if (level == 1 || level == 28 || level == 27 || level == 6 || level == 29 || level == 23 || level == 26) {
             continue;
         }
-        if (t == 20) {
+        if (level == 20) {
             continue;
         }
-        if (D_L01_001D8A3C < 0 && t >= 2) {
+        if (D_L01_001D8A3C < 0 && level >= 2) {
             D_L01_001D8A3C = 0;
         }
-        c = D_L01_001D8A3C;
-        D_L01_001D8A3C = c + 1;
-        D_L01_00233DD8_0048AAE8[c].id = D_00143050[i];
-        D_L01_00233DD8_0048AAE8[c].name = D_L01_002EAEC0[D_00143050[i] - 1];
-        D_L01_00233DD8_0048AAE8[c].fn = (void *)func_L01_0048AA70;
-        D_L01_00233DD8_0048AAE8[c].flag = available != 0;
+        count = D_L01_001D8A3C;
+        D_L01_001D8A3C = count + 1;
+        D_L01_00233DD8_0048AAE8[count].id = D_00143050[i];
+        D_L01_00233DD8_0048AAE8[count].name = D_L01_002EAEC0[D_00143050[i] - 1];
+        D_L01_00233DD8_0048AAE8[count].fn = (void *)func_L01_0048AA70;
+        D_L01_00233DD8_0048AAE8[count].flag = available != 0;
     }
-    m.f0 = func_L01_0047DAE0() - 0x800;
-    m.f4 = func_003BB118(1);
-    m.f8 = 20;
-    m.fC = D_L01_001D8A3C;
-    m.f10 = D_L01_001D8A3C < 8 ? D_L01_001D8A3C : 7;
-    m.f14 = 1;
-    m.f18 = 1.0f;
-    m.f1C = 0.385096014f;
-    m.f20 = 0.0553999990f;
-    m.a24[0] = D_L01_001D8B2C;
-    m.a24[1] = 1.0f;
-    m.a24[2] = 1.0f;
-    m.a24[3] = 1.0f;
-    m.a34[0] = D_L01_001D8B34 - (D_L01_001D8B3C + D_L01_001D8B3C);
-    m.a34[1] = 0;
-    m.a34[2] = 0;
-    m.a34[3] = 0;
-    m.a44[0] = 0;
-    m.a44[1] = 0;
-    m.a44[2] = 0;
-    m.a44[3] = 0;
-    func_003B9C68(func_003B9BD0(0), &m);
-    func_003BABB0(func_003B9BD0(0), D_L01_001D8B2C, m.a34[0], 0.0450000018f, 0.0425000004f, 0.349999994f, 0);
+    layout.f0 = func_L01_0047DAE0() - 0x800;
+    layout.f4 = func_003BB118(1);
+    layout.f8 = 20;
+    layout.fC = D_L01_001D8A3C;
+    layout.f10 = D_L01_001D8A3C < 8 ? D_L01_001D8A3C : 7;
+    layout.f14 = 1;
+    layout.f18 = 1.0f;
+    layout.f1C = 0.385096014f;
+    layout.f20 = 0.0553999990f;
+    layout.a24[0] = D_L01_001D8B2C;
+    layout.a24[1] = 1.0f;
+    layout.a24[2] = 1.0f;
+    layout.a24[3] = 1.0f;
+    layout.a34[0] = D_L01_001D8B34 - (D_L01_001D8B3C + D_L01_001D8B3C);
+    layout.a34[1] = 0;
+    layout.a34[2] = 0;
+    layout.a34[3] = 0;
+    layout.a44[0] = 0;
+    layout.a44[1] = 0;
+    layout.a44[2] = 0;
+    layout.a44[3] = 0;
+    func_003B9C68(func_003B9BD0(0), &layout);
+    func_003BABB0(func_003B9BD0(0), D_L01_001D8B2C, layout.a34[0], 0.0450000018f, 0.0425000004f, 0.349999994f, 0);
     func_003BABD0(func_003B9BD0(0), D_L01_001D8B2C, D_L01_001D8B30, D_L01_001D8B34 - 0.008f, D_L01_001D8B38 - 0.01f);
     func_003BA4E0(func_003B9BD0(0), 1, 0.0265f, 0.00666f, 0.03f);
     func_L01_00498F18(func_003B9BD0(0), 0, 1);

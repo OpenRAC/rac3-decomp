@@ -137,6 +137,9 @@ typedef struct {
 extern S_1204C0 D_152D50_001204C0;
 extern u8 D_152EC0[];
 
+/* Sets up the debug console: opens its debug-link socket with the event handler, resets the
+   write state, fills in the outgoing packet header and creates a 256-byte input ring. Returns 1,
+   or 0 if the socket cannot be opened. */
 s32 func_001204C0(void)
 {
     extern void func_0011F0A0(s32);
@@ -144,8 +147,8 @@ s32 func_001204C0(void)
     extern void func_001200E0();
     extern void *func_00120038(s32);
     S_1204C0 *state = &D_152D50_001204C0;
-    R_1204C0 *p;
-    R_1204C0 *q;
+    R_1204C0 *send_packet;
+    R_1204C0 *receive_packet;
 
     func_0011F0A0(0);
     state->f0 = func_0011FEE0(0x210, (s32)state, (s32)func_001200E0);
@@ -155,15 +158,15 @@ s32 func_001204C0(void)
     state->fC = 0;
     state->f4 = 0;
     state->f8 = 0;
-    q = (R_1204C0 *)((u32)D_152EC0 | 0x20000000);
-    p = (R_1204C0 *)((u32)D_152D80 | 0x20000000);
-    state->f14 = (s32)q;
-    state->f10 = (s32)p;
-    p->f4 = 0x210;
-    p->f6 = 0x45;
-    p->f7 = 0x48;
-    p->f2 = 0;
-    p->f8 = 0;
+    receive_packet = (R_1204C0 *)((u32)D_152EC0 | 0x20000000);
+    send_packet = (R_1204C0 *)((u32)D_152D80 | 0x20000000);
+    state->f14 = (s32)receive_packet;
+    state->f10 = (s32)send_packet;
+    send_packet->f4 = 0x210;
+    send_packet->f6 = 0x45;
+    send_packet->f7 = 0x48;
+    send_packet->f2 = 0;
+    send_packet->f8 = 0;
     state->f18 = func_00120038(0x100);
     return 1;
 }
@@ -172,10 +175,12 @@ s32 func_001204C0(void)
 LINKER_REMNANT("asm/boot_elf/nonmatchings/core", func_0012057C);
 
 /* localdecomp:start func_00120580 */
-s32 func_00120580(s32 c) {
+/* Sends one character out of the serial port, waiting while the transmit FIFO is full. Returns
+   the character. */
+s32 func_00120580(s32 ch) {
     while (*(volatile u32 *)0x1000F130 & 0x8000) {
     }
-    *(volatile u8 *)0x1000F180 = c;
-    return c;
+    *(volatile u8 *)0x1000F180 = ch;
+    return ch;
 }
 /* localdecomp:end func_00120580 */

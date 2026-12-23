@@ -14,10 +14,8 @@ s32 func_L01_00516AA0(s32, s32, s32);
 extern s32 func_L01_00516AA0(s32, s32, s32);
 
 /* localdecomp:start func_L39_00680EB8 */
-/*
- * Class method of the choice row class (vtable D_L39_0047B8A0): sets the value column offset
- * (+0x58) to fparg0 and marks it as set (+0x147C = 1).
- */
+/* Class method of the choice row class (vtable D_L39_0047B8A0): sets the value column offset
+   (+0x58) to offset and marks it as set (+0x147C = 1). */
 void func_L39_00680EB8(void *self, f32 offset) {
     *(f32 *)((u8 *)self + 0x58) = offset;
     *(s32 *)((u8 *)self + 0x147C) = 1;
@@ -74,38 +72,38 @@ s32 func_L39_00680F00(void *self) {
  */
 typedef struct {
     u8 pad[0x60];
-    void *f60;
-    s32 f64;
-    s32 f68;
-    u8 f6C;
-    s32 f70;
-    s32 f74;
-    u8 f78;
-    s32 f7C;
-    s32 f80;
+    void *vtable;
+    s32 sprite_id_0;
+    s32 sprite_id_1;
+    u8 fading;
+    s32 buffer_slot;
+    s32 active_sprite;
+    u8 swap_pending;
+    s32 image_index;
+    s32 colour;
 } S_00680F08;
 typedef struct {
     u8 pad[0x48];
-    u8 f48;
-    s32 f4C;
+    u8 fading;
+    s32 image_index;
 } S_00680F08_b;
 extern u8 D_L39_0047B990[];
 void *func_L39_0067EE40(void *, void *);
 
-void *func_L39_00680F08(u8 *self_bytes, u8 *item_bytes) {
-    S_00680F08 *arg0 = (S_00680F08 *)self_bytes;
-    S_00680F08_b *arg1 = (S_00680F08_b *)item_bytes;
-    func_L39_0067EE40(self_bytes, item_bytes);
-    arg0->f64 = -1;
-    arg0->f60 = D_L39_0047B990;
-    arg0->f68 = -1;
-    arg0->f7C = arg1->f4C;
-    arg0->f70 = -1;
-    arg0->f6C = arg1->f48;
-    arg0->f80 = 0x80808080;
-    arg0->f74 = 0;
-    arg0->f78 = 0;
-    return self_bytes;
+void *func_L39_00680F08(u8 *widget, u8 *item_data) {
+    S_00680F08 *self = (S_00680F08 *)widget;
+    S_00680F08_b *item = (S_00680F08_b *)item_data;
+    func_L39_0067EE40(widget, item_data);
+    self->sprite_id_0 = -1;
+    self->vtable = D_L39_0047B990;
+    self->sprite_id_1 = -1;
+    self->image_index = item->image_index;
+    self->buffer_slot = -1;
+    self->fading = item->fading;
+    self->colour = 0x80808080;
+    self->active_sprite = 0;
+    self->swap_pending = 0;
+    return widget;
 }
 /* localdecomp:end func_L39_00680F08 */
 

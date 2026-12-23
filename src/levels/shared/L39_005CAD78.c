@@ -7,13 +7,13 @@ typedef struct {
     vu0_v4 vel;
     s32 state;
     s32 timer;
-    f32 f18;
+    f32 min_z;
     f32 gravity;
 } V_005CAD78;
 typedef struct {
     u8 pad0[4];
-    s32 f4;
-    u8 f8;
+    s32 color;
+    u8 roll;
     u8 pad9[7];
     vu0_v4 pos;
     V_005CAD78 v;
@@ -30,51 +30,55 @@ extern S_005CAD78 D_L39_0025F740;
 extern s32 D_L39_00243264;
 extern s32 D_001D7B54_sda;
 
-void func_L39_005CAD78(P_005CAD78 *p) {
-    V_005CAD78 *q = &p->v;
-    s32 s = q->state;
-    vu0_v4 tmp;
-    f32 f;
+/* Updates a type 35 particle according to its state: it flies freely, or ends where a line test
+   hits the world or where it drops below a height (probably water), spawning a splash-like
+   particle there in some cases. Gravity pulls it down, and once its timer ends or it falls below
+   a floor it fades out and is freed. */
+void func_L39_005CAD78(P_005CAD78 *particle) {
+    V_005CAD78 *data = &particle->v;
+    s32 state = data->state;
+    vu0_v4 next_pos;
+    f32 surface_z;
 
-    if (s == 0) {
-        vec_add_ab(&p->pos, &p->pos, &p->v.vel);
-    } else if (s == 1) {
-        vec_add_ab(&tmp, &p->pos, &p->v.vel);
-        if (func_003D3CB0(&p->pos, &tmp, 2, 0, 0) != 0) {
+    if (state == 0) {
+        vec_add_ab(&particle->pos, &particle->pos, &particle->v.vel);
+    } else if (state == 1) {
+        vec_add_ab(&next_pos, &particle->pos, &particle->v.vel);
+        if (func_003D3CB0(&particle->pos, &next_pos, 2, 0, 0) != 0) {
             if (func_003D5630() == 0) {
                 func_L39_005CCB70(&D_L39_0025F740.v, 0.2f, D_L39_00243264, -1, 5250.0f);
             }
-            func_003CD250(p);
+            func_003CD250(particle);
             return;
         }
-        *(u128_t *)&p->pos = *(u128_t *)&tmp;
-    } else if (s == 3) {
-        vec_add_ab(&p->pos, &p->pos, &p->v.vel);
-        f = func_003C3EC8(&p->pos, 0);
-        if (p->pos.z < f) {
-            p->pos.z = f;
-            func_L39_005CCB70(&p->pos, 0.2f, D_001D7B54_sda, -1, 5250.0f);
-            func_003CD250(p);
+        *(u128_t *)&particle->pos = *(u128_t *)&next_pos;
+    } else if (state == 3) {
+        vec_add_ab(&particle->pos, &particle->pos, &particle->v.vel);
+        surface_z = func_003C3EC8(&particle->pos, 0);
+        if (particle->pos.z < surface_z) {
+            particle->pos.z = surface_z;
+            func_L39_005CCB70(&particle->pos, 0.2f, D_001D7B54_sda, -1, 5250.0f);
+            func_003CD250(particle);
             return;
         }
     } else {
-        vec_add_ab(&tmp, &p->pos, &p->v.vel);
-        if (func_003D3CB0(&p->pos, &tmp, 2, 0, 0) != 0) {
+        vec_add_ab(&next_pos, &particle->pos, &particle->v.vel);
+        if (func_003D3CB0(&particle->pos, &next_pos, 2, 0, 0) != 0) {
             if (func_003D5630() != 0) {
                 D_L39_0025F740.v.z += 0.05f;
                 func_L39_005CEC38(&D_L39_0025F740.v, -1, 0.25f, 3150.0f);
             }
-            func_003CD250(p);
+            func_003CD250(particle);
             return;
         }
-        *(u128_t *)&p->pos = *(u128_t *)&tmp;
+        *(u128_t *)&particle->pos = *(u128_t *)&next_pos;
     }
-    q->vel.z -= q->gravity;
-    p->f8 += 2;
-    if (--q->timer <= 0 || p->pos.z < q->f18) {
-        p->f4 += 0xF0000000;
-        if (p->f4 < 0) {
-            func_003CD250(p);
+    data->vel.z -= data->gravity;
+    particle->roll += 2;
+    if (--data->timer <= 0 || particle->pos.z < data->min_z) {
+        particle->color += 0xF0000000;
+        if (particle->color < 0) {
+            func_003CD250(particle);
         }
     }
 }

@@ -251,10 +251,10 @@ s32 func_L39_0068CBE8(void *menu, s32 profile)
  */
 void func_00120D28(s32, s32, s32);
 
-void func_L39_0068CD28(u8 *item, s32 name, f32 x, f32 y, f32 width, f32 height)
+void func_L39_0068CD28(u8 *item, s32 text, f32 x, f32 y, f32 width, f32 height)
 {
-    if (name != 0) {
-        func_00120D28(item + 4, name, 0x33);
+    if (text != 0) {
+        func_00120D28(item + 4, text, 0x33);
         *(s8 *)(item + 0x37) = 0;
     } else {
         *(s8 *)(item + 4) = 0;

@@ -8,85 +8,88 @@ extern void func_L01_0043A430(u8 *, s32, u8 *);
 extern void func_0038D278(u8 *);
 extern void func_L01_004450F0(u8 *, s32, s32);
 
-void func_L39_00543818(u8 *a0) {
-    u8 *s;
+/* Initializes a vehicle's pvars: clears its motion, sets its maximum health by level (100 to
+   400), its ammunition and timers, hooks its joint layers and copies its starting position and
+   axes. */
+void func_L39_00543818(u8 *moby) {
+    u8 *pvars;
     s32 i;
-    s32 m;
+    s32 level;
 
-    s = *(u8 **)(a0 + 0x68);
-    qzero(s + 0x290);
-    qzero(s + 0x2A0);
-    qzero(s + 0x2B0);
-    qzero(s + 0x3F0);
-    m = D_L39_002412DC;
-    *(s32 *)(s + 0x350) = 0;
-    *(s32 *)(s + 0x354) = 0;
-    if (m == 0x12) {
-        *(s16 *)(s + 0x34) = 0x190;
-        *(f32 *)(s + 0x30) = 400.0f;
-    } else if (m == 0x14) {
-        *(s16 *)(s + 0x34) = 0x190;
-        *(f32 *)(s + 0x30) = 400.0f;
-    } else if (m == 0x1A) {
-        *(s16 *)(s + 0x34) = 0x12C;
-        *(f32 *)(s + 0x30) = 300.0f;
-    } else if (m == 0x1D) {
-        *(s16 *)(s + 0x34) = 0x64;
-        *(f32 *)(s + 0x30) = 100.0f;
+    pvars = *(u8 **)(moby + 0x68);
+    qzero(pvars + 0x290);
+    qzero(pvars + 0x2A0);
+    qzero(pvars + 0x2B0);
+    qzero(pvars + 0x3F0);
+    level = D_L39_002412DC;
+    *(s32 *)(pvars + 0x350) = 0;
+    *(s32 *)(pvars + 0x354) = 0;
+    if (level == 0x12) {
+        *(s16 *)(pvars + 0x34) = 0x190;
+        *(f32 *)(pvars + 0x30) = 400.0f;
+    } else if (level == 0x14) {
+        *(s16 *)(pvars + 0x34) = 0x190;
+        *(f32 *)(pvars + 0x30) = 400.0f;
+    } else if (level == 0x1A) {
+        *(s16 *)(pvars + 0x34) = 0x12C;
+        *(f32 *)(pvars + 0x30) = 300.0f;
+    } else if (level == 0x1D) {
+        *(s16 *)(pvars + 0x34) = 0x64;
+        *(f32 *)(pvars + 0x30) = 100.0f;
     } else {
-        *(s16 *)(s + 0x34) = 0x96;
-        *(f32 *)(s + 0x30) = 150.0f;
+        *(s16 *)(pvars + 0x34) = 0x96;
+        *(f32 *)(pvars + 0x30) = 150.0f;
     }
-    s[0x3E] = 3;
-    s[0x58] = 0x1E;
-    s[0x5A] = 0x20;
-    *(f32 *)(a0 + 0x2C) = *(f32 *)(*(u8 **)(a0 + 0x24) + 0x24) * 0.8f;
-    *(f32 *)(s + 0x368) = *(f32 *)(a0 + 0x18);
-    qzero(s + 0x2C0);
-    *(f32 *)(s + 0x390) = 0.05235988f;
-    *(s32 *)(s + 0x3AC) = -1;
-    *(s32 *)(s + 0x3D4) = 8;
-    *(s32 *)(s + 0x3D8) = 0x15;
-    *(s32 *)(s + 0x3DC) = 5;
-    *(s32 *)(s + 0x3E0) = 0x32;
-    *(s32 *)(s + 0x388) = 0;
-    *(s32 *)(s + 0x38C) = 0;
-    *(s32 *)(s + 0x394) = 0;
-    *(s32 *)(s + 0x39C) = 0;
-    *(s32 *)(s + 0x398) = 0;
-    *(s32 *)(s + 0x3A0) = 0;
-    *(s32 *)(s + 0x360) = 0;
-    *(s32 *)(s + 0x364) = 0;
-    *(s32 *)(s + 0x3A4) = 0;
-    *(s32 *)(s + 0x3A8) = 0;
-    s[0x380] = 0;
-    s[0x381] = 0;
-    *(s32 *)(s + 0x3B8) = 0;
-    *(s16 *)(s + 0x37E) = 0;
-    *(s32 *)(s + 0x374) = 0;
-    *(s32 *)(s + 0x378) = 0;
-    *(s16 *)(s + 0x37C) = 0;
-    *(s32 *)(s + 0x3E4) = 0;
-    *(s32 *)(s + 0x3E8) = 0;
+    pvars[0x3E] = 3;
+    pvars[0x58] = 0x1E;
+    pvars[0x5A] = 0x20;
+    *(f32 *)(moby + 0x2C) = *(f32 *)(*(u8 **)(moby + 0x24) + 0x24) * 0.8f;
+    *(f32 *)(pvars + 0x368) = *(f32 *)(moby + 0x18);
+    qzero(pvars + 0x2C0);
+    *(f32 *)(pvars + 0x390) = 0.05235988f;
+    *(s32 *)(pvars + 0x3AC) = -1;
+    *(s32 *)(pvars + 0x3D4) = 8;
+    *(s32 *)(pvars + 0x3D8) = 0x15;
+    *(s32 *)(pvars + 0x3DC) = 5;
+    *(s32 *)(pvars + 0x3E0) = 0x32;
+    *(s32 *)(pvars + 0x388) = 0;
+    *(s32 *)(pvars + 0x38C) = 0;
+    *(s32 *)(pvars + 0x394) = 0;
+    *(s32 *)(pvars + 0x39C) = 0;
+    *(s32 *)(pvars + 0x398) = 0;
+    *(s32 *)(pvars + 0x3A0) = 0;
+    *(s32 *)(pvars + 0x360) = 0;
+    *(s32 *)(pvars + 0x364) = 0;
+    *(s32 *)(pvars + 0x3A4) = 0;
+    *(s32 *)(pvars + 0x3A8) = 0;
+    pvars[0x380] = 0;
+    pvars[0x381] = 0;
+    *(s32 *)(pvars + 0x3B8) = 0;
+    *(s16 *)(pvars + 0x37E) = 0;
+    *(s32 *)(pvars + 0x374) = 0;
+    *(s32 *)(pvars + 0x378) = 0;
+    *(s16 *)(pvars + 0x37C) = 0;
+    *(s32 *)(pvars + 0x3E4) = 0;
+    *(s32 *)(pvars + 0x3E8) = 0;
     for (i = 0; i < 2; i++) {
-        u8 *e = s + i * 0x40;
+        u8 *e = pvars + i * 0x40;
         if (e[0x91] == 0) {
-            func_L01_0043A430(a0, i + 4, s + 0x90 + i * 0x40);
+            func_L01_0043A430(moby, i + 4, pvars + 0x90 + i * 0x40);
         }
         if (e[0x111] == 0) {
-            func_L01_0043A430(a0, i + 2, s + 0x110 + i * 0x40);
+            func_L01_0043A430(moby, i + 2, pvars + 0x110 + i * 0x40);
         }
         if (e[0x191] == 0) {
-            func_L01_0043A430(a0, i + 9, s + 0x190 + i * 0x40);
+            func_L01_0043A430(moby, i + 9, pvars + 0x190 + i * 0x40);
         }
     }
-    func_0038D278(s + 0x2D0);
-    *(vu0_q *)(s + 0x3C0) = *(vu0_q *)D_L39_00243F20;
-    *(s32 *)(s + 0x3BC) = 1;
-    func_L01_004450F0(a0, 0, 2);
-    *(vu0_q *)(s + 0x420) = *(vu0_q *)(a0 + 0x10);
-    *(vu0_q *)(s + 0x2D0) = *(vu0_q *)(a0 + 0xC0);
-    *(vu0_q *)(s + 0x2E0) = *(vu0_q *)(a0 + 0xD0);
-    *(vu0_q *)(s + 0x2F0) = *(vu0_q *)(a0 + 0xE0);
+    func_0038D278(pvars + 0x2D0);
+    *(vu0_q *)(pvars + 0x3C0) = *(vu0_q *)D_L39_00243F20;
+    *(s32 *)(pvars + 0x3BC) = 1;
+    func_L01_004450F0(moby, 0, 2);
+    *(vu0_q *)(pvars + 0x420) = *(vu0_q *)(moby + 0x10);
+    *(vu0_q *)(pvars + 0x2D0) = *(vu0_q *)(moby + 0xC0);
+    *(vu0_q *)(pvars + 0x2E0) = *(vu0_q *)(moby + 0xD0);
+    *(vu0_q *)(pvars + 0x2F0) = *(vu0_q *)(moby + 0xE0);
 }
 /* localdecomp:end func_L39_00543818 */

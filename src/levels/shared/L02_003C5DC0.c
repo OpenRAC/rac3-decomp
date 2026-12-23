@@ -30,39 +30,41 @@ typedef struct Ent_003C5DC0 {
 extern Elem_003C5DC0 *D_L02_001DE184;
 extern Cnt_003C5DC0 *D_L02_0021C700[];
 
-void func_L02_003C5DC0(s32 idx)
+/* Resets a path camera record so it can play again: clears its started and finished bytes, sets
+   every point's w on its spline to -1, and does the same for the camera chained after it. */
+void func_L02_003C5DC0(s32 camera_index)
 {
     Elem_003C5DC0 *el;
-    Node_003C5DC0 *nd;
-    Cnt_003C5DC0 *cnt;
-    Ent_003C5DC0 *e;
+    Node_003C5DC0 *vars;
+    Cnt_003C5DC0 *spline;
+    Ent_003C5DC0 *point_w;
     s32 j;
     s32 k;
-    s32 off;
+    s32 offset;
 
-    off = idx << 5;
-    nd = ((Elem_003C5DC0 *)(off + (s32)D_L02_001DE184))->f1C;
-    k = nd->f3A;
-    nd->f44 = 0;
-    nd->f38 = 0;
-    nd->f39 = 0;
+    offset = camera_index << 5;
+    vars = ((Elem_003C5DC0 *)(offset + (s32)D_L02_001DE184))->f1C;
+    k = vars->f3A;
+    vars->f44 = 0;
+    vars->f38 = 0;
+    vars->f39 = 0;
     if (k != 0) {
-        nd->f3C = 0;
+        vars->f3C = 0;
     }
-    if (nd->f20 >= 0) {
-        cnt = D_L02_0021C700[nd->f20];
+    if (vars->f20 >= 0) {
+        spline = D_L02_0021C700[vars->f20];
         j = 0;
-        if (cnt->n > 0) {
-            e = (Ent_003C5DC0 *)((u8 *)cnt + 0x1C);
+        if (spline->n > 0) {
+            point_w = (Ent_003C5DC0 *)((u8 *)spline + 0x1C);
             do {
-                e->v = -1.0f;
+                point_w->v = -1.0f;
                 j++;
-                e++;
-            } while (j < cnt->n);
+                point_w++;
+            } while (j < spline->n);
         }
     }
-    if (nd->f4C != -1) {
-        func_L02_003C5DC0(nd->f4C);
+    if (vars->f4C != -1) {
+        func_L02_003C5DC0(vars->f4C);
     }
 }
 /* localdecomp:end func_L02_003C5DC0 */

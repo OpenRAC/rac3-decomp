@@ -11,14 +11,17 @@ extern void (*D_00226A00[])(s32);
 
 /* localdecomp:start func_00393A00 */
 typedef struct { u8 pad[0x58]; s32 w; s32 h; union { s32 flags; u8 c; } u; } S_38EDE8;
-s32 func_00393A00(S_38EDE8 *p, s32 *x, s32 *y) {
-    s32 w = p->w;
-    s32 h = p->h;
-    if ((p->u.c ^ 1) & 1) {
-        if (!(p->u.flags & 2)) *y -= h >> 1;
+/* Turns a widget's anchor point into its top left corner according to its alignment flags:
+   centered by default, with bit 0 or 1 keeping the top edge, bit 2 the left edge and bit 3
+   aligning the right edge. Returns 0. */
+s32 func_00393A00(S_38EDE8 *widget, s32 *x, s32 *y) {
+    s32 w = widget->w;
+    s32 h = widget->h;
+    if ((widget->u.c ^ 1) & 1) {
+        if (!(widget->u.flags & 2)) *y -= h >> 1;
     }
-    if (!(p->u.flags & 4)) {
-        if (p->u.flags & 8) *x -= w;
+    if (!(widget->u.flags & 4)) {
+        if (widget->u.flags & 8) *x -= w;
         else *x -= w >> 1;
     }
     return 0;

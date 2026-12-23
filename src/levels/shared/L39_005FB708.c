@@ -17,29 +17,32 @@ extern void func_L39_0059A400(void *);
 extern void func_L39_005FB7D0(s32, s32, s32, s32, s32);
 
 /* from rac2-decomp's func_002F5D40 */
-void func_L39_005FB708(s32 n)
+/* Starts movie n: marks it (and any movies still queued) as seen and enters the movie mode with
+   its sectors from the disc directory. A negative n only zeroes the movie size, so nothing is
+   played. */
+void func_L39_005FB708(s32 movie_id)
 {
-    s32 index;
-    s32 flag;
-    s32 i2;
-    u8 v;
-    s32 a0;
+    s32 disc_index;
+    s32 is_movie_1f;
+    s32 entry;
+    u8 audio_channel;
+    s32 start_sector;
 
-    if (n < 0) {
+    if (movie_id < 0) {
         D_L39_0024CAB4 = 0;
         return;
     }
-    index = func_003A8770(n);
-    D_001A4B50[(u32)n >> 2] |= 1 << (n & 0x1F);
+    disc_index = func_003A8770(movie_id);
+    D_001A4B50[(u32)movie_id >> 2] |= 1 << (movie_id & 0x1F);
     func_L39_0059A400(D_L39_0025F500);
-    flag = index == 0x1F;
-    a0 = D_001F0A00.files[index * 2 + 1].sector + D_001F0A00.base;
-    v = D_001A58C7[0];
+    is_movie_1f = disc_index == 0x1F;
+    start_sector = D_001F0A00.files[disc_index * 2 + 1].sector + D_001F0A00.base;
+    audio_channel = D_001A58C7[0];
     if (D_L39_0025F500[0] != 0) {
-        v = 0;
+        audio_channel = 0;
     }
-    i2 = index * 2;
-    func_L39_005FB7D0(a0, D_001F0A00.files[i2 + 1].size, (s32)&D_001F0A00.files[i2], v, flag);
+    entry = disc_index * 2;
+    func_L39_005FB7D0(start_sector, D_001F0A00.files[entry + 1].size, (s32)&D_001F0A00.files[entry], audio_channel, is_movie_1f);
 }
 /* localdecomp:end func_L39_005FB708 */
 
@@ -60,21 +63,24 @@ extern void func_L39_005C1E10(void);
 extern void func_L39_005F3948(void);
 
 /* from rac2-decomp's func_002F5E20 */
-void func_L39_005FB7D0(s32 arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4)
+/* Prepares for movie playback: sets reverb, stops other audio (probably), records the movie's
+   start sector, size, directory entry, audio channel and flag plus the current music track,
+   fades to black and resets the help messages. */
+void func_L39_005FB7D0(s32 start_sector, s32 size, s32 disc_entry, s32 audio_channel, s32 flag)
 {
-    u8 *p;
-    p = D_001FE020;
-    p[0x43] = p[0x43] | 8;
+    u8 *sound_state;
+    sound_state = D_001FE020;
+    sound_state[0x43] = sound_state[0x43] | 8;
     func_00194BC8(2, 0, 0, 0, 0);
     func_001264E0(0);
     func_L39_005F3948();
     func_L39_005C1E10();
-    D_L39_0024CAB0 = arg0;
+    D_L39_0024CAB0 = start_sector;
     D_L39_0024CAC4 = (s32) D_002256A8[0];
-    D_L39_0024CAB4 = arg1;
-    D_L39_0024CAB8 = arg2;
-    D_L39_0024CABC = arg3;
-    D_L39_0024CAC0 = arg4;
+    D_L39_0024CAB4 = size;
+    D_L39_0024CAB8 = disc_entry;
+    D_L39_0024CABC = audio_channel;
+    D_L39_0024CAC0 = flag;
     func_L39_0058A5D0(4);
     func_L01_0041A6E0();
 }
@@ -94,8 +100,10 @@ extern void func_L39_005C1AC0(s32 a0, s32 a1, s32 a2);
 extern void func_003A1D00(void);
 extern void func_003A9108(void);
 
+/* Leaves movie playback: restarts the saved music track and, unless a movie is still queued or
+   game mode 1 or 2 is pending, runs and clears the pending completion callback. */
 void func_L39_005FB8A8(void) {
-    u8 *p;
+    u8 *sound_state;
 
     if (D_L39_00240468 == 0) {
         D_L39_00240468 = 1;
@@ -103,8 +111,8 @@ void func_L39_005FB8A8(void) {
     func_L39_0058A5D0(4);
     func_L39_005C1AC0(D_L39_0024CAC4, 1, 0x400);
     func_003A1D00();
-    p = D_1FE020;
-    p[0x43] |= 0x10;
+    sound_state = D_1FE020;
+    sound_state[0x43] |= 0x10;
     func_003A9108();
     if (D_L39_002429A4 != 0) {
         if (D_L39_0025F560[0] == 0) {
@@ -173,26 +181,29 @@ extern void func_003A9108(void);
 extern void func_L39_005BF798(s32, s32, s32, s32, s32);
 extern void func_L39_005BF840(s32, s32);
 
+/* Runs the movie mode: plays the current movie (loading its subtitle file first, probably), then
+   chains on to the next one from the intro sequence or the movie queue until none is left, and
+   pops the game mode. A queued entry of kind 1 pushes game mode 2 instead. */
 void func_L39_005FB960(void) {
-    u8 buf[16];
-    s32 sp10;
-    s32 sp14;
-    s32 spA;
-    s32 spB;
-    s32 r;
+    u8 read_mode[16];
+    s32 next_id;
+    s32 next_kind;
+    s32 buffer_a;
+    s32 buffer_b;
+    s32 play_result;
     s32 done;
-    s32 idx;
-    s32 end;
-    s32 *p;
+    s32 disc_index;
+    s32 subtitle_buffer;
+    s32 *queue;
 
     if (D_L39_0024CAB4 == 0) {
         func_00392C48((u8 *)D_L39_0025F500);
         func_L39_005BF840(0, 0);
         return;
     }
-    spA = D_L39_0025F680[3];
-    spB = D_L39_0025F680[5];
-    end = spB + 0xF8000;
+    buffer_a = D_L39_0025F680[3];
+    buffer_b = D_L39_0025F680[5];
+    subtitle_buffer = buffer_b + 0xF8000;
     func_003A92F0(1);
     D_001D4BE0_sda = D_L39_002402F4;
     func_L01_0047C4F8_005FB960();
@@ -205,33 +216,35 @@ void func_L39_005FB960(void) {
     while (D_001A43E0.a15C >= 3 || D_001A43E0.a164 >= 0) {
         func_L39_005A61D8();
     }
-    sp14 = -1;
-    done = sp10 = 0;
+    next_kind = -1;
+    done = next_id = 0;
     do {
         if (D_L39_0024CAB8 != 0 && *(s32 *)D_L39_0024CAB8 != 0) {
-            buf[0] = 100;
-            buf[2] = 0;
-            buf[1] = D_L39_002410E4;
+            read_mode[0] = 100;
+            read_mode[2] = 0;
+            read_mode[1] = D_L39_002410E4;
             func_00194A38(0);
-            func_00194970(*(s32 *)D_L39_0024CAB8 + D_001F0A00.base, 0x10, end, buf);
+            func_00194970(*(s32 *)D_L39_0024CAB8 + D_001F0A00.base, 0x10, subtitle_buffer, read_mode);
             func_00194A38(0);
-            D_L39_0025CEC0.w4C = end;
+            D_L39_0025CEC0.w4C = subtitle_buffer;
         } else {
             D_L39_0025CEC0.w4C = 0;
         }
         D_L39_0025CEC0.w34 = 0;
-        func_003A87D8(spA, D_L39_0024CAD8 << 1, spB, 0xF8000);
-        r = func_003AF890(D_L39_0024CAB0, D_L39_0024CAB4, func_003A8830, D_L39_0024CABC, D_L39_0024CAC0);
-        p = D_L39_0025F500;
-        if ((r ^ 1) == 0) {
-            ((u8 *)p)[0x64] = 1;
+        func_003A87D8(buffer_a, D_L39_0024CAD8 << 1, buffer_b, 0xF8000);
+        play_result = func_003AF890(D_L39_0024CAB0, D_L39_0024CAB4, func_003A8830, D_L39_0024CABC, D_L39_0024CAC0);
+        queue = D_L39_0025F500;
+        if ((play_result ^ 1) == 0) {
+            ((u8 *)queue)[0x64] = 1;
         }
-        if (r != 0) {
+        if (play_result != 0) {
             if (!(D_L39_00240468 & 0x40)) {
-                ((u8 *)p)[0x64] = 1;
-                func_00392C48((u8 *)p);
+                ((u8 *)queue)[0x64] = 1;
+                func_00392C48((u8 *)queue);
             }
         }
+        /* A nonzero first word is the step of a chain of movies played one after another;
+           otherwise the next one comes from the queue. */
         if (D_L39_0025F500[0] != 0) {
             D_L39_0025F500[0] = D_L39_0025F500[0] + 1;
             if (D_L39_0025F500[0] + D_001A5810[0xAD] >= 4) {
@@ -241,34 +254,34 @@ void func_L39_005FB960(void) {
                 D_L39_00240468 = 0;
                 if (D_001A5810[0xAD] != 0) {
                     D_L39_0024CAC0 = 0;
-                    idx = func_003A8770(0x1D);
+                    disc_index = func_003A8770(0x1D);
                 } else {
                     D_L39_0024CAC0 = 1;
-                    idx = func_003A8770(0x1F);
+                    disc_index = func_003A8770(0x1F);
                 }
             } else if (D_L39_0025F500[0] == 3) {
                 D_L39_0024CAC0 = 1;
                 D_L39_00240468 = 0;
-                idx = func_003A8770(0x1E);
+                disc_index = func_003A8770(0x1E);
             } else {
                 D_L39_0024CAC0 = 0;
                 D_L39_00240468 = 1;
-                idx = func_003A8770(0);
+                disc_index = func_003A8770(0);
             }
-            D_L39_0024CAB8 = (s32)&D_001F0A00.files[idx * 2];
-            D_L39_0024CAB0 = D_001F0A00.files[idx * 2 + 1].sector + D_001F0A00.base;
-            D_L39_0024CAB4 = D_001F0A00.files[idx * 2 + 1].size;
+            D_L39_0024CAB8 = (s32)&D_001F0A00.files[disc_index * 2];
+            D_L39_0024CAB0 = D_001F0A00.files[disc_index * 2 + 1].sector + D_001F0A00.base;
+            D_L39_0024CAB4 = D_001F0A00.files[disc_index * 2 + 1].size;
         } else if (D_L39_0025F500[0x18] == 0) {
             done = 1;
         } else {
-            func_00392A80((u8 *)D_L39_0025F500, &sp10, &sp14);
-            if (sp14 == 0) {
-                D_L39_0024CAC0 = sp10 == 0x1F;
-                idx = func_003A8770(sp10);
-                D_L39_0024CAB8 = (s32)&D_001F0A00.files[idx * 2];
-                D_L39_0024CAB0 = D_001F0A00.files[idx * 2 + 1].sector + D_001F0A00.base;
-                D_L39_0024CAB4 = D_001F0A00.files[idx * 2 + 1].size;
-            } else if (sp14 == 1) {
+            func_00392A80((u8 *)D_L39_0025F500, &next_id, &next_kind);
+            if (next_kind == 0) {
+                D_L39_0024CAC0 = next_id == 0x1F;
+                disc_index = func_003A8770(next_id);
+                D_L39_0024CAB8 = (s32)&D_001F0A00.files[disc_index * 2];
+                D_L39_0024CAB0 = D_001F0A00.files[disc_index * 2 + 1].sector + D_001F0A00.base;
+                D_L39_0024CAB4 = D_001F0A00.files[disc_index * 2 + 1].size;
+            } else if (next_kind == 1) {
                 done = 1;
             }
         }
@@ -279,8 +292,8 @@ void func_L39_005FB960(void) {
     func_L39_005F64F8();
     D_L39_0025DDC0[4] = 0;
     func_003A9108();
-    if (r == 0 && sp14 == 1) {
-        func_L39_005BF798(2, 2, sp10, 0, 0);
+    if (play_result == 0 && next_kind == 1) {
+        func_L39_005BF798(2, 2, next_id, 0, 0);
     } else {
         func_L39_005BF840(0, 0);
     }
@@ -294,6 +307,7 @@ extern s16 D_001FC368[];
 extern s32 D_001D4D58_sda;
 
 /* from rac4-decomp's func_004E5550 */
+/* Sets the first-level save flags and requests a change to level 1. */
 void func_L39_005FBDA0(void) {
     D_001FC368[0] = (D_001A455C[0] = 1);
     D_001D4D58_sda = 1;
@@ -308,6 +322,8 @@ extern s32 D_L39_0024BA14;
 extern s32 D_L39_0024BA0C;
 extern s32 D_L39_0024BA38;
 extern s32 D_L39_0024BA60;
+/* Clears six global flags; the drawing code tests at least two of them, so they are probably
+   per-frame draw requests. */
 void func_L39_005FBDD8(void) {
     D_L39_0024BA08 = 0;
     D_L39_0024BA10 = 0;
@@ -343,10 +359,12 @@ extern s32 D_00201878[];
 extern s32 D_L39_0024C018;
 extern s32 D_L39_00243260;
 
+/* Per-frame counters: counts frames with no pad input, advances the frame counter and adds to
+   the current play-time slot while the pad has not been idle for 750 frames. */
 void func_L39_005FBE08(void) {
-    S_005FBE08 *p = D_L39_00241164;
+    S_005FBE08 *pad = D_L39_00241164;
 
-    if (p->i1A0 != 0 || p->f108 != 0.0f || p->f10C != 0.0f || p->f100 != 0.0f || p->f104 != 0.0f) {
+    if (pad->i1A0 != 0 || pad->f108 != 0.0f || pad->f10C != 0.0f || pad->f100 != 0.0f || pad->f104 != 0.0f) {
         D_001D9718_sda = 0;
     } else {
         D_001D9718_sda = D_001D9718_sda + 1;

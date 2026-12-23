@@ -6,26 +6,30 @@
  * 9 (clan lobby) and returns 1; if the player has no clan (+0 below 0) it shows the message
  * 0x1732 and asks for screen 25 (the Online Play hub) and returns 1; otherwise returns 0.
  */
-typedef struct { s32 f0; u8 pad[0x30]; u8 f34; } S_00694418b;
+typedef struct { s32 clan_id; u8 pad[0x30]; u8 is_leader; } S_00694418b;
 typedef struct { u8 pad[0x38]; S_00694418b *f38; } S_00694418a;
-typedef struct { u8 pad[0x288]; s32 state; } S_00694418c;
+typedef struct { u8 pad[0x288]; s32 requested_screen; } S_00694418c;
 extern S_00694418a *D_L39_0024D760_00694418;
 extern S_00694418c *D_L39_00247914;
 extern S_00694418c *D_001DC204_sda;
 extern char D_L39_00247EE0[];
 extern void *func_00381FF0(s32);
 extern s32 func_L39_006872E8(S_00694418c *, void *, char *, s32, s32, f32);
+/* Sends the player elsewhere when a clan screen does not apply: if the leader flag (+0x34,
+   probably) is set it asks for screen 9 (clan lobby) and returns 1; if the player has no clan
+   (id below 0) it shows message 0x1732, asks for screen 25 (the Online Play hub) and returns 1;
+   otherwise returns 0. */
 s32 func_L39_00694418(void)
 {
-    S_00694418b *p = D_L39_0024D760_00694418->f38;
-    if (p->f34 != 0) {
-        D_001DC204_sda->state = 9;
+    S_00694418b *clan = D_L39_0024D760_00694418->f38;
+    if (clan->is_leader != 0) {
+        D_001DC204_sda->requested_screen = 9;
         return 1;
     }
-    if (p->f0 < 0) {
-        S_00694418c *o = D_L39_00247914;
-        func_L39_006872E8(o, func_00381FF0(0x1732), D_L39_00247EE0, 4, 0, 0.6f);
-        D_L39_00247914->state = 0x19;
+    if (clan->clan_id < 0) {
+        S_00694418c *manager = D_L39_00247914;
+        func_L39_006872E8(manager, func_00381FF0(0x1732), D_L39_00247EE0, 4, 0, 0.6f);
+        D_L39_00247914->requested_screen = 0x19;
         return 1;
     }
     return 0;
@@ -58,11 +62,11 @@ typedef struct {
     W_006944B0 *f11c;
     W_006944B0 *f120;
     u8 pad2[0x290 - 0x124];
-    s32 f290;
+    s32 focus;
     u8 pad3[0x2C8 - 0x294];
     s32 f2c8[(0x3D0 - 0x2C8) / 4];
-    s32 f3d0;
-    s32 f3d4;
+    s32 shown_member_id;
+    s32 member_id;
 } S_006944B0;
 typedef struct {
     u8 pad[0x3BC];
@@ -105,72 +109,72 @@ extern int func_00120048(char *, char *, ...);
 
 void func_L39_006944B0(S_006944B0 *menu)
 {
-    G_006944B0 *g = D_L39_0024D760;
-    void *h = g->f48;
-    A_006944B0 *a;
-    A_006944B0 *b;
-    s32 state;
-    s32 id;
-    s32 lv;
-    char buf[16];
-    B_006944B0 tmp;
+    G_006944B0 *lobby = D_L39_0024D760;
+    void *players = lobby->f48;
+    A_006944B0 *location;
+    A_006944B0 *account;
+    s32 member_status;
+    s32 world_id;
+    s32 game_setting;
+    char rank_text[16];
+    B_006944B0 settings;
 
-    if (menu->f290 == 1 && menu->f114->vt->get(menu->f114) >= 0) {
-        menu->f3d4 = menu->f2c8[menu->f114->vt->get(menu->f114)];
+    if (menu->focus == 1 && menu->f114->vt->get(menu->f114) >= 0) {
+        menu->member_id = menu->f2c8[menu->f114->vt->get(menu->f114)];
     }
-    if (g->f38->f3bc) {
+    if (lobby->f38->f3bc) {
         return;
     }
-    if (menu->f3d4 < 0) {
+    if (menu->member_id < 0) {
         menu->f11c->vt->clear(menu->f11c);
         menu->f120->vt->clear(menu->f120);
         return;
     }
-    if (menu->f3d4 == menu->f3d0) {
+    if (menu->member_id == menu->shown_member_id) {
         return;
     }
-    state = 0;
-    a = func_L39_006D98C8(h, menu->f3d4);
-    id = -1;
-    b = func_L39_006D9328(h, menu->f3d4);
-    menu->f3d0 = menu->f3d4;
-    if (a) {
-        id = a->f44;
-        if (a->f40 == 0) {
-            state = 3;
+    member_status = 0;
+    location = func_L39_006D98C8(players, menu->member_id);
+    world_id = -1;
+    account = func_L39_006D9328(players, menu->member_id);
+    menu->shown_member_id = menu->member_id;
+    if (location) {
+        world_id = location->f44;
+        if (location->f40 == 0) {
+            member_status = 3;
         } else {
-            state = a->f40 == 1 ? 2 : 0;
+            member_status = location->f40 == 1 ? 2 : 0;
         }
-    } else if (b) {
-        state = b->f40;
+    } else if (account) {
+        member_status = account->f40;
     }
-    if (b) {
-        R_006944B0 *r = func_L39_006D6CF8(g->f44, menu->f3d4, 1, 0);
-        if (r) {
-            func_00120048(buf, D_L39_00247EF0, r->f1c);
-            menu->f120->vt->text(menu->f120, buf);
+    if (account) {
+        R_006944B0 *rank = func_L39_006D6CF8(lobby->f44, menu->member_id, 1, 0);
+        if (rank) {
+            func_00120048(rank_text, D_L39_00247EF0, rank->f1c);
+            menu->f120->vt->text(menu->f120, rank_text);
         } else {
             menu->f120->vt->clear(menu->f120);
         }
     }
-    if (*D_L39_0024D760->f30 == menu->f3d4) {
+    if (*D_L39_0024D760->f30 == menu->member_id) {
         menu->f11c->vt->text(menu->f11c, func_00381FF0(0xFAE));
-    } else if (state == 0) {
+    } else if (member_status == 0) {
         menu->f11c->vt->text(menu->f11c, func_00381FF0(0xFAD));
-    } else if (state == 1) {
+    } else if (member_status == 1) {
         menu->f11c->vt->text(menu->f11c, func_00381FF0(0xF76));
-    } else if (state == 2) {
+    } else if (member_status == 2) {
         menu->f11c->vt->text(menu->f11c, func_00381FF0(0xFAF));
-    } else if (state == 3) {
+    } else if (member_status == 3) {
         s32 ok = 1;
-        if (id >= 0) {
-            void *q = func_L39_006D4380(g->f3c, id);
-            if (q) {
-                func_L39_006CC120(&tmp);
-                func_L39_006CC4F8(&tmp, q);
-                lv = func_L39_006CC350(&tmp, 3);
-                ok = ok && lv <= 7;
-                func_L39_006CC158(&tmp, 2);
+        if (world_id >= 0) {
+            void *game_info = func_L39_006D4380(lobby->f3c, world_id);
+            if (game_info) {
+                func_L39_006CC120(&settings);
+                func_L39_006CC4F8(&settings, game_info);
+                game_setting = func_L39_006CC350(&settings, 3);
+                ok = ok && game_setting <= 7;
+                func_L39_006CC158(&settings, 2);
             }
         }
         if (ok) {

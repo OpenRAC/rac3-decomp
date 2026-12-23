@@ -88,204 +88,207 @@ extern void func_003C4DF8(void *, void *);
 
 
 
-s32 func_003C5A98(O_3C0188 *obj, E_3C0188 *e, f32 *v, s32 mode, s32 idx) {
+/* Starts a moby's knockback reaction of the given kind: picks an animation and its speeds from
+   the class data (or the fallbacks in knock), blends to it, and computes the launch velocity
+   from the hit direction, under either gravity type. Returns 0 if no animation fits. */
+s32 func_003C5A98(O_3C0188 *moby, E_3C0188 *knock, f32 *hit_dir, s32 kind, s32 seq) {
     u8 cc[2];
     f32 m30[4] __attribute__((aligned(16)));
     f32 m40[4] __attribute__((aligned(16)));
     f32 m50[4] __attribute__((aligned(16)));
-    f32 a;
-    f32 b;
+    f32 speed;
+    f32 up_speed;
     f32 c;
     f32 d;
     f32 ee;
     f32 f;
     f32 g;
-    s32 k;
-    s32 ok;
+    s32 picked_seq;
+    s32 have_anim;
     f32 *t;
 
-    t = obj->f68->f1C;
-    if (idx != -1) {
-        k = idx;
+    t = moby->f68->f1C;
+    if (seq != -1) {
+        picked_seq = seq;
     }
-    c = e->f24;
-    d = e->f28;
-    a = e->f1C;
-    b = e->f20;
-    g = e->f2C;
+    c = knock->f24;
+    d = knock->f28;
+    speed = knock->f1C;
+    up_speed = knock->f20;
+    g = knock->f2C;
     if (t != 0) {
-        e->f30 = *t;
-        e->f34 = *t;
+        knock->f30 = *t;
+        knock->f34 = *t;
     }
-    e->f14 = 0;
-    ok = 1;
-    switch (mode) {
+    knock->f14 = 0;
+    have_anim = 1;
+    switch (kind) {
     case 1:
     default:
-        ok = 0;
-        e->f7 = 0xFF;
+        have_anim = 0;
+        knock->f7 = 0xFF;
         break;
     case 2:
-        e->f7 = 0xFF;
-        if (idx != -1) {
-            func_003C6680(obj, idx, &a, &b, &c, &d, &ee, &f, &g, &e->f78);
-            func_003C3DC8(obj, idx, e->f78, 2);
-            obj->f44 = obj->f4C;
-        } else if (func_003C6420((void *)obj, 0, &k, &a, &b, &c, &d, &ee, &f, &g, &e->f78)) {
-            func_003C3DC8(obj, k, e->f78, 2);
-            obj->f44 = obj->f4C;
-        } else if (!func_003C6420((void *)obj, 1, &k, &a, &b, &c, &d, &ee, &f, &g, &e->f78)) {
-            if (e->f11 != 0xFF) {
-                a *= 0.5f;
-                b *= 0.5f;
-                ee = e->f6C;
-                f = e->f6D;
-                func_003C3DC8(obj, e->f11, e->f78, 2);
-                obj->f44 = obj->f4C;
+        knock->f7 = 0xFF;
+        if (seq != -1) {
+            func_003C6680(moby, seq, &speed, &up_speed, &c, &d, &ee, &f, &g, &knock->f78);
+            func_003C3DC8(moby, seq, knock->f78, 2);
+            moby->f44 = moby->f4C;
+        } else if (func_003C6420((void *)moby, 0, &picked_seq, &speed, &up_speed, &c, &d, &ee, &f, &g, &knock->f78)) {
+            func_003C3DC8(moby, picked_seq, knock->f78, 2);
+            moby->f44 = moby->f4C;
+        } else if (!func_003C6420((void *)moby, 1, &picked_seq, &speed, &up_speed, &c, &d, &ee, &f, &g, &knock->f78)) {
+            if (knock->f11 != 0xFF) {
+                speed *= 0.5f;
+                up_speed *= 0.5f;
+                ee = knock->f6C;
+                f = knock->f6D;
+                func_003C3DC8(moby, knock->f11, knock->f78, 2);
+                moby->f44 = moby->f4C;
             } else {
-                ok = 0;
+                have_anim = 0;
             }
         }
         break;
     case 3:
-        e->f7 = 0xFF;
-        if (idx != -1) {
-            func_003C6680(obj, idx, &a, &b, &c, &d, &ee, &f, &g, &e->f79);
-            func_003C3DC8(obj, idx, e->f79, 2);
-            obj->f44 = obj->f4C;
-        } else if (func_003C6420((void *)obj, 1, &k, &a, &b, &c, &d, &ee, &f, &g, &e->f79)) {
-            func_003C3DC8(obj, k, e->f79, 2);
-            obj->f44 = obj->f4C;
-        } else if (func_003C6420((void *)obj, 0, &k, &a, &b, &c, &d, &ee, &f, &g, &e->f79)) {
-            func_003C3DC8(obj, k, e->f79, 2);
-            obj->f44 = obj->f4C;
-        } else if (e->f12 != 0xFF) {
-            a *= 0.75f;
-            b *= 0.75f;
-            ee = e->f6E;
-            f = e->f6F;
-            func_003C3DC8(obj, e->f12, e->f79, 2);
-            obj->f44 = obj->f4C;
+        knock->f7 = 0xFF;
+        if (seq != -1) {
+            func_003C6680(moby, seq, &speed, &up_speed, &c, &d, &ee, &f, &g, &knock->f79);
+            func_003C3DC8(moby, seq, knock->f79, 2);
+            moby->f44 = moby->f4C;
+        } else if (func_003C6420((void *)moby, 1, &picked_seq, &speed, &up_speed, &c, &d, &ee, &f, &g, &knock->f79)) {
+            func_003C3DC8(moby, picked_seq, knock->f79, 2);
+            moby->f44 = moby->f4C;
+        } else if (func_003C6420((void *)moby, 0, &picked_seq, &speed, &up_speed, &c, &d, &ee, &f, &g, &knock->f79)) {
+            func_003C3DC8(moby, picked_seq, knock->f79, 2);
+            moby->f44 = moby->f4C;
+        } else if (knock->f12 != 0xFF) {
+            speed *= 0.75f;
+            up_speed *= 0.75f;
+            ee = knock->f6E;
+            f = knock->f6F;
+            func_003C3DC8(moby, knock->f12, knock->f79, 2);
+            moby->f44 = moby->f4C;
         } else {
-            ok = 0;
+            have_anim = 0;
         }
         break;
     case 6:
-        e->f7 = 0xFF;
-        if (idx != -1) {
-            func_003C6680(obj, idx, &a, &b, &c, &d, &ee, &f, &g, &cc[0]);
-            func_003C3DC8(obj, k, 0, 2);
-            obj->f44 = obj->f4C;
-        } else if (func_003C6420((void *)obj, 5, &k, &a, &b, &c, &d, &ee, &f, &g, &cc[0])) {
-            func_003C3DC8(obj, k, 0, 2);
-            obj->f44 = obj->f4C;
+        knock->f7 = 0xFF;
+        if (seq != -1) {
+            func_003C6680(moby, seq, &speed, &up_speed, &c, &d, &ee, &f, &g, &cc[0]);
+            func_003C3DC8(moby, picked_seq, 0, 2);
+            moby->f44 = moby->f4C;
+        } else if (func_003C6420((void *)moby, 5, &picked_seq, &speed, &up_speed, &c, &d, &ee, &f, &g, &cc[0])) {
+            func_003C3DC8(moby, picked_seq, 0, 2);
+            moby->f44 = moby->f4C;
         } else {
-            ok = 0;
+            have_anim = 0;
         }
         break;
     case 4:
-        e->f7 = 0xFF;
-        e->f38 |= 1;
-        obj->f98 = 0;
-        obj->f34 &= 0xEFFF;
-        if (idx != -1) {
-            func_003C6680(obj, idx, &a, &b, &c, &d, &ee, &f, &g, &e->f7A);
-            func_003C3DC8(obj, k, e->f7A, 2);
-            obj->f44 = obj->f4C;
-        } else if (func_003C6420((void *)obj, 3, &k, &a, &b, &c, &d, &ee, &f, &g, &e->f7A)) {
-            func_003C3DC8(obj, k, e->f7A, 2);
-            obj->f44 = obj->f4C;
-        } else if (e->f16 != 0xFF) {
-            ee = e->f72;
-            f = e->f73;
-            func_003C3DC8(obj, e->f16, e->f7A, 2);
-            obj->f44 = obj->f4C;
+        knock->f7 = 0xFF;
+        knock->f38 |= 1;
+        moby->f98 = 0;
+        moby->f34 &= 0xEFFF;
+        if (seq != -1) {
+            func_003C6680(moby, seq, &speed, &up_speed, &c, &d, &ee, &f, &g, &knock->f7A);
+            func_003C3DC8(moby, picked_seq, knock->f7A, 2);
+            moby->f44 = moby->f4C;
+        } else if (func_003C6420((void *)moby, 3, &picked_seq, &speed, &up_speed, &c, &d, &ee, &f, &g, &knock->f7A)) {
+            func_003C3DC8(moby, picked_seq, knock->f7A, 2);
+            moby->f44 = moby->f4C;
+        } else if (knock->f16 != 0xFF) {
+            ee = knock->f72;
+            f = knock->f73;
+            func_003C3DC8(moby, knock->f16, knock->f7A, 2);
+            moby->f44 = moby->f4C;
         } else {
-            ok = 0;
+            have_anim = 0;
         }
         break;
     case 5:
-        e->f7 = 0xFF;
-        e->f38 |= 2;
-        obj->f98 = 0;
-        obj->f34 &= 0xEFFF;
-        if (idx != -1) {
-            func_003C6680(obj, idx, &a, &b, &c, &d, &ee, &f, &g, &cc[1]);
-            func_003C3DC8(obj, k, 0, 2);
-            obj->f44 = obj->f4C;
-        } else if (func_003C6420((void *)obj, 4, &k, &a, &b, &c, &d, &ee, &f, &g, &cc[1])) {
-            func_003C3DC8(obj, k, 0, 2);
-            obj->f44 = obj->f4C;
-        } else if (e->f17 != 0xFF) {
-            a *= 1.5f;
-            b *= 1.5f;
-            ee = e->f72;
-            f = e->f73;
-            func_003C3DC8(obj, e->f17, 0, 2);
-            obj->f44 = obj->f4C;
+        knock->f7 = 0xFF;
+        knock->f38 |= 2;
+        moby->f98 = 0;
+        moby->f34 &= 0xEFFF;
+        if (seq != -1) {
+            func_003C6680(moby, seq, &speed, &up_speed, &c, &d, &ee, &f, &g, &cc[1]);
+            func_003C3DC8(moby, picked_seq, 0, 2);
+            moby->f44 = moby->f4C;
+        } else if (func_003C6420((void *)moby, 4, &picked_seq, &speed, &up_speed, &c, &d, &ee, &f, &g, &cc[1])) {
+            func_003C3DC8(moby, picked_seq, 0, 2);
+            moby->f44 = moby->f4C;
+        } else if (knock->f17 != 0xFF) {
+            speed *= 1.5f;
+            up_speed *= 1.5f;
+            ee = knock->f72;
+            f = knock->f73;
+            func_003C3DC8(moby, knock->f17, 0, 2);
+            moby->f44 = moby->f4C;
         } else {
-            ok = 0;
+            have_anim = 0;
         }
-        e->f90 = 0.125663713f;
-        e->f94 = 0.50265485f;
+        knock->f90 = 0.125663713f;
+        knock->f94 = 0.50265485f;
         break;
     }
-    func_003C4DF8(obj, e);
-    if (ok) {
-        if (mode != 1) {
+    func_003C4DF8(moby, knock);
+    if (have_anim) {
+        if (kind != 1) {
             if (D_001D5BEC_003C5A98 != 0) {
-                f32 s = func_003C54A0((s32)obj, (s32)v, 0);
+                f32 s = func_003C54A0((s32)moby, (s32)hit_dir, 0);
                 if (s < 1.0f) s = 1.0f;
-                func_003C5538_003C5630((u8 *)obj + 0x10, m30, 0);
-                func_0038D348((s32)m50, (s32)v, -1.0f);
-                func_003C5238(m50, &e->f64);
+                func_003C5538_003C5630((u8 *)moby + 0x10, m30, 0);
+                func_0038D348((s32)m50, (s32)hit_dir, -1.0f);
+                func_003C5238(m50, &knock->f64);
                 {
-                    f32 t = func_0038D248(m30, v);
+                    f32 t = func_0038D248(m30, hit_dir);
                     func_0038D348((s32)m40, (s32)m30, t);
                 }
                 {
                     Q_3C0188 x, y;
-                    __asm__("lqc2 %0, %1" : "=j"(x) : "m"(*(V4_3C0188 *)v));
+                    __asm__("lqc2 %0, %1" : "=j"(x) : "m"(*(V4_3C0188 *)hit_dir));
                     __asm__("lqc2 %0, %1" : "=j"(y) : "m"(*(V4_3C0188 *)m40));
                     __asm__("vsub.xyz %0, %1, %2" : "=j"(x) : "j"(x), "j"(y));
-                    __asm__("sqc2 %1, %0" : "=m"(*(V4_3C0188 *)v) : "j"(x));
+                    __asm__("sqc2 %1, %0" : "=m"(*(V4_3C0188 *)hit_dir) : "j"(x));
                 }
-                if (func_0038D288((s32)v) < 1.0f) {
-                    func_0038D348((s32)v, (s32)v, 1.0f);
+                if (func_0038D288((s32)hit_dir) < 1.0f) {
+                    func_0038D348((s32)hit_dir, (s32)hit_dir, 1.0f);
                 }
-                func_0038D200(&e->f80, v, a);
-                func_0038D348((s32)m40, (s32)m30, -b * s);
+                func_0038D200(&knock->f80, hit_dir, speed);
+                func_0038D348((s32)m40, (s32)m30, -up_speed * s);
                 {
                     Q_3C0188 x, y;
-                    __asm__("lqc2 %0, %1" : "=j"(x) : "m"(*(V4_3C0188 *)&e->f80));
+                    __asm__("lqc2 %0, %1" : "=j"(x) : "m"(*(V4_3C0188 *)&knock->f80));
                     __asm__("lqc2 %0, %1" : "=j"(y) : "m"(*(V4_3C0188 *)m40));
                     __asm__("vadd.xyz %0, %1, %2" : "=j"(x) : "j"(x), "j"(y));
-                    __asm__("sqc2 %1, %0" : "=m"(*(V4_3C0188 *)&e->f80) : "j"(x));
+                    __asm__("sqc2 %1, %0" : "=m"(*(V4_3C0188 *)&knock->f80) : "j"(x));
                 }
             } else {
-                func_003C6720(obj, v, v, 5.0f, 0.7853982f, 4.0f);
-                if (func_0038D2B8(v) < 1.0f) {
-                    ((void (*)(f32 *, f32 *, f32))func_0038D398)(v, v, 1.0f);
+                func_003C6720(moby, hit_dir, hit_dir, 5.0f, 0.7853982f, 4.0f);
+                if (func_0038D2B8(hit_dir) < 1.0f) {
+                    ((void (*)(f32 *, f32 *, f32))func_0038D398)(hit_dir, hit_dir, 1.0f);
                 }
-                if (v[2] < 1.0f) {
-                    v[2] = 1.0f;
+                if (hit_dir[2] < 1.0f) {
+                    hit_dir[2] = 1.0f;
                 }
-                e->f80 = v[0] * a;
-                e->f84 = v[1] * a;
-                e->f88 = v[2] * b;
-                e->f64 = ((f32 (*)(f32, f32))func_0038DE98)(func_0038D540(v[0], v[1]), 3.1415901f);
+                knock->f80 = hit_dir[0] * speed;
+                knock->f84 = hit_dir[1] * speed;
+                knock->f88 = hit_dir[2] * up_speed;
+                knock->f64 = ((f32 (*)(f32, f32))func_0038DE98)(func_0038D540(hit_dir[0], hit_dir[1]), 3.1415901f);
             }
-            if (e->f76 != 0 && mode < 4) {
-                e->f4C = 0.0f;
-                e->f50 = 0.0f;
-                e->f54 = -1.0f;
-                e->f60 = -1.0f;
+            if (knock->f76 != 0 && kind < 4) {
+                knock->f4C = 0.0f;
+                knock->f50 = 0.0f;
+                knock->f54 = -1.0f;
+                knock->f60 = -1.0f;
             } else {
-                e->f54 = ee;
-                e->f60 = f;
-                e->f4C = c;
-                e->f50 = d;
-                e->f2C = g;
+                knock->f54 = ee;
+                knock->f60 = f;
+                knock->f4C = c;
+                knock->f50 = d;
+                knock->f2C = g;
             }
         }
         return 1;

@@ -9,15 +9,16 @@ extern s32 D_L39_00241118;
 extern void func_003C2F58(void *, s32, Vec4 *);
 extern void func_L39_0054FE80(Vec4 *, s32, f32, f32, f32, f32);
 
-void func_L39_0054FAB8(u8 *arg0) {
-    Vec4 v;
-    u8 *p;
+/* Draws the Flux Rifle's scope overlay (class 0x1096) for the view of the hero that holds it. */
+void func_L39_0054FAB8(u8 *rifle) {
+    Vec4 scope_pos;
+    u8 *pvars;
 
-    if (arg0 != 0 && *(s16 *)(arg0 + 170) == 4246 && arg0[32] != 254 && arg0[32] != 253) {
-        p = *(u8 **)(arg0 + 104);
-        if (p != 0 && (*(u8 **)(p + 60))[9417] == D_L39_00241118) {
-            func_003C2F58(arg0, 0, &v);
-            func_L39_0054FE80(&v, 120, 1.0f, 0.0f, 0.0f, 0.9f);
+    if (rifle != 0 && *(s16 *)(rifle + 170) == 4246 && rifle[32] != 254 && rifle[32] != 253) {
+        pvars = *(u8 **)(rifle + 104);
+        if (pvars != 0 && (*(u8 **)(pvars + 60))[9417] == D_L39_00241118) {
+            func_003C2F58(rifle, 0, &scope_pos);
+            func_L39_0054FE80(&scope_pos, 120, 1.0f, 0.0f, 0.0f, 0.9f);
         }
     }
 }

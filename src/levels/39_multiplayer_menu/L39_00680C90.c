@@ -31,8 +31,8 @@ s32 func_L01_00516470(s32, f32, f32);
 s32 func_L01_00516C78(s32, s32, s32);
 void func_L39_00611628(s32, void *);
 
-void func_L39_00680C90(void *arg0) {
-    u8 *self = arg0;
+void func_L39_00680C90(void *widget) {
+    u8 *self = widget;
     u32 colour;
     s32 state;
     f32 x, y;

@@ -56,24 +56,24 @@ struct S_00692420_obj {
 
 typedef struct S_00692420_self {
     char pad0[0x110];
-    S_00692420_obj *f110;
-    S_00692420_obj *f114;
-    S_00692420_obj *f118;
-    S_00692420_obj *f11C;
-    S_00692420_obj *f120;
+    S_00692420_obj *sent_list;
+    S_00692420_obj *received_list;
+    S_00692420_obj *accepted_list;
+    S_00692420_obj *name_field;
+    S_00692420_obj *send_button;
     char pad124[0x16C];
-    s32 f290;
+    s32 highlighted_widget;
     char pad294[0x18];
-    u8 f2AC;
+    u8 sent_dirty;
     char pad2AD[3];
-    s32 f2B0;
-    s32 f2B4[16];
+    s32 sent_count;
+    s32 sent_ids[16];
     char pad2F4[0x204];
-    u8 f4F8;
+    u8 received_dirty;
     char pad4F9[7];
-    s32 f500[16];
+    s32 received_ids[16];
     char pad540[0x20C];
-    s32 f74C[16];
+    s32 accepted_ids[16];
     char pad78C[0xC80];
     u8 f140C[16];
     s32 f141C[16];
@@ -117,8 +117,8 @@ extern void func_L39_006CFCD0(void *, s32);
 
 s32 func_L39_00692420(S_00692420_self *menu, s32 event)
 {
-    char buf[64];
-    M_006921E0 *h;
+    char message[64];
+    M_006921E0 *clan;
 
     if (func_L39_006928D0() != 0) {
         return 1;
@@ -126,28 +126,28 @@ s32 func_L39_00692420(S_00692420_self *menu, s32 event)
     func_L39_00692918(menu);
     func_L39_00692C38(menu);
     func_L39_00692F20(menu);
-    h = D_L39_0024D760->mgr;
+    clan = D_L39_0024D760->mgr;
 
-    if (h->on != 0 && menu->f2B0 < 16) {
-        if (menu->f11C->f4 < 3) {
-            menu->f11C->f60->f1C(menu->f11C, 3, 0);
+    if (clan->on != 0 && menu->sent_count < 16) {
+        if (menu->name_field->f4 < 3) {
+            menu->name_field->f60->f1C(menu->name_field, 3, 0);
         }
-        if (func_001205B0(menu->f11C->f60->fC4(menu->f11C), D_L39_00247DD8) != 0) {
-            if (menu->f120->f4 < 3) {
-                menu->f120->f60->f1C(menu->f120, 3, 0);
+        if (func_001205B0(menu->name_field->f60->fC4(menu->name_field), D_L39_00247DD8) != 0) {
+            if (menu->send_button->f4 < 3) {
+                menu->send_button->f60->f1C(menu->send_button, 3, 0);
             }
         } else {
-            if (menu->f120->f4 >= 3) {
-                menu->f120->f60->f1C(menu->f120, 2, 0);
+            if (menu->send_button->f4 >= 3) {
+                menu->send_button->f60->f1C(menu->send_button, 2, 0);
             }
         }
     } else {
-        menu->f11C->f60->fB8(menu->f11C, D_L39_00247DD8);
-        if (menu->f11C->f4 >= 3) {
-            menu->f11C->f60->f1C(menu->f11C, 2, 0);
+        menu->name_field->f60->fB8(menu->name_field, D_L39_00247DD8);
+        if (menu->name_field->f4 >= 3) {
+            menu->name_field->f60->f1C(menu->name_field, 2, 0);
         }
-        if (menu->f120->f4 >= 3) {
-            menu->f120->f60->f1C(menu->f120, 2, 0);
+        if (menu->send_button->f4 >= 3) {
+            menu->send_button->f60->f1C(menu->send_button, 2, 0);
         }
     }
 
@@ -155,87 +155,91 @@ s32 func_L39_00692420(S_00692420_self *menu, s32 event)
         return 1;
     }
     if (event == 7) {
-        s32 st = menu->f290;
-        if (st == 4) {
-            s32 s = menu->f11C->f60->fC4(menu->f11C);
-            if (func_001205B0(s, D_L39_00247DD8) != 0) {
-                S_00692420_rec *p = func_L39_006D2FA0(h, s);
-                if (p != 0 && p->f18 == 0 && func_L39_006CF920(h, p->f1C, D_L39_00247DE0) != 0) {
-                    menu->f2AC = 1;
+        /* Widget 4 is the send button (challenges the clan named in widget 3), 1 the received
+           list (accept) and 2 the accepted list (set up the match). */
+        s32 widget_index = menu->highlighted_widget;
+        if (widget_index == 4) {
+            s32 clan_name = menu->name_field->f60->fC4(menu->name_field);
+            if (func_001205B0(clan_name, D_L39_00247DD8) != 0) {
+                S_00692420_rec *other_clan = func_L39_006D2FA0(clan, clan_name);
+                if (other_clan != 0 && other_clan->f18 == 0 && func_L39_006CF920(clan, other_clan->f1C, D_L39_00247DE0) != 0) {
+                    menu->sent_dirty = 1;
                 }
             }
             return 1;
         }
-        if (st == 1) {
-            s32 i;
-            s32 v;
-            i = menu->f114->f60->f8C(menu->f114);
-            v = -1;
-            if (i >= 0) {
-                v = menu->f500[i];
+        if (widget_index == 1) {
+            s32 row;
+            s32 challenge_id;
+            row = menu->received_list->f60->f8C(menu->received_list);
+            challenge_id = -1;
+            if (row >= 0) {
+                challenge_id = menu->received_ids[row];
             }
-            if (v >= 0) {
-                func_L39_006CFAF0(h, v, 1, D_L39_00247DF8);
+            if (challenge_id >= 0) {
+                func_L39_006CFAF0(clan, challenge_id, 1, D_L39_00247DF8);
             }
-            menu->f4F8 = 1;
+            menu->received_dirty = 1;
             return 1;
         }
-        if (st == 2) {
-            s32 i;
-            s32 v;
-            i = menu->f118->f60->f8C(menu->f118);
-            v = -1;
-            if (i >= 0) {
-                v = menu->f74C[i];
+        if (widget_index == 2) {
+            s32 row;
+            s32 challenge_id;
+            row = menu->accepted_list->f60->f8C(menu->accepted_list);
+            challenge_id = -1;
+            if (row >= 0) {
+                challenge_id = menu->accepted_ids[row];
             }
-            if (menu->f140C[i] == 1) {
-                if (v >= 0) {
-                    s32 w = menu->f145C[i];
-                    if (func_L39_006D98C8(((S_00692420_glob *)D_L39_0024D760)->f48, w) == 0) {
-                        func_00120048(buf, D_L39_00247E08, menu->f149C[i]);
-                        func_L39_006872E8(D_L39_00247914, buf, D_L39_0047C920, 4, 0, 0.6f);
+            if (menu->f140C[row] == 1) {
+                if (challenge_id >= 0) {
+                    s32 contact_id = menu->f145C[row];
+                    if (func_L39_006D98C8(((S_00692420_glob *)D_L39_0024D760)->f48, contact_id) == 0) {
+                        func_00120048(message, D_L39_00247E08, menu->f149C[row]);
+                        func_L39_006872E8(D_L39_00247914, message, D_L39_0047C920, 4, 0, 0.6f);
                     } else {
-                        func_L39_0069B960(D_001DC204_sda->f94, 3, v, menu->f141C[i], w);
+                        func_L39_0069B960(D_001DC204_sda->f94, 3, challenge_id, menu->f141C[row], contact_id);
                         D_L39_00247914[0x284 / 4] = 12;
                     }
                 }
             } else {
-                func_00120048(buf, D_L39_00247E20, menu->f149C[i]);
-                func_L39_006872E8(D_L39_00247914, buf, D_L39_00247E38, 4, 0, 0.6f);
+                func_00120048(message, D_L39_00247E20, menu->f149C[row]);
+                func_L39_006872E8(D_L39_00247914, message, D_L39_00247E38, 4, 0, 0.6f);
             }
             return 1;
         }
         return 0;
     }
+    /* Square revokes the highlighted sent challenge, or answers the highlighted received one
+       with 3 (probably decline). */
     if (event == 8) {
-        s32 st = menu->f290;
-        if (st == 0) {
-            s32 i;
-            s32 v;
-            i = menu->f110->f60->f8C(menu->f110);
-            v = -1;
-            if (i >= 0) {
-                v = menu->f2B4[i];
+        s32 widget_index = menu->highlighted_widget;
+        if (widget_index == 0) {
+            s32 row;
+            s32 challenge_id;
+            row = menu->sent_list->f60->f8C(menu->sent_list);
+            challenge_id = -1;
+            if (row >= 0) {
+                challenge_id = menu->sent_ids[row];
             }
-            if (v >= 0) {
-                func_L39_006CFCD0(h, v);
-                menu->f11C->f60->fB8(menu->f11C, menu->f110->f60->f98(menu->f110));
+            if (challenge_id >= 0) {
+                func_L39_006CFCD0(clan, challenge_id);
+                menu->name_field->f60->fB8(menu->name_field, menu->sent_list->f60->f98(menu->sent_list));
             }
-            menu->f2AC = 1;
+            menu->sent_dirty = 1;
             return 1;
         }
-        if (st == 1) {
-            s32 i;
-            s32 v;
-            i = menu->f114->f60->f8C(menu->f114);
-            v = -1;
-            if (i >= 0) {
-                v = menu->f500[i];
+        if (widget_index == 1) {
+            s32 row;
+            s32 challenge_id;
+            row = menu->received_list->f60->f8C(menu->received_list);
+            challenge_id = -1;
+            if (row >= 0) {
+                challenge_id = menu->received_ids[row];
             }
-            if (v >= 0) {
-                func_L39_006CFAF0(h, v, 3, D_L39_00247E78);
+            if (challenge_id >= 0) {
+                func_L39_006CFAF0(clan, challenge_id, 3, D_L39_00247E78);
             }
-            menu->f4F8 = st;
+            menu->received_dirty = widget_index;
             return 1;
         }
     }

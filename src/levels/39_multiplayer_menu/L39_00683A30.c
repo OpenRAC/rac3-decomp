@@ -116,8 +116,8 @@ s32 func_L39_00683AB8(void *self, s32 style, s32 arg2) {
  * slide flag (+0xCC). When set, the value text slides into place when the row moves. Always
  * returns 1.
  */
-s32 func_L39_00683B50(void *self, s8 slide) {
-    *(s8 *)((u8 *)self + 0xCC) = slide;
+s32 func_L39_00683B50(void *self, s8 shrink_to_fit) {
+    *(s8 *)((u8 *)self + 0xCC) = shrink_to_fit;
     return 1;
 }
 /* localdecomp:end func_L39_00683B50 */
@@ -133,7 +133,7 @@ s32 func_L39_00683B50(void *self, s8 slide) {
 extern s32 func_L39_00611628(s32);
 
 s32 func_L39_00683B60(void *self, s32 *rect) {
-    s32 r = 0;
+    s32 result = 0;
     s32 value_id;
 
     rect[2] = 0;
@@ -142,9 +142,9 @@ s32 func_L39_00683B60(void *self, s32 *rect) {
     rect[1] = 0;
     value_id = *(s32 *)((u8 *)self + 0xBC);
     if (value_id != -1) {
-        r = func_L39_00611628(value_id);
+        result = func_L39_00611628(value_id);
     }
-    return r != 0;
+    return result != 0;
 }
 /* localdecomp:end func_L39_00683B60 */
 
@@ -229,7 +229,7 @@ typedef struct {
     s32 clip_enabled;
     f32 clip_width;
     u8 pad50[0x14];
-    u8 name[0x50];
+    u8 value[0x50];
     u8 padB4[0x10];
     s32 font_mode;
 } S_00683CE8;
@@ -245,27 +245,27 @@ void func_L39_00683CE8(S_00683CE8 *self, s32 text) {
     s32 i;
     s32 len;
 
-    func_00120D28(self->name, text, 0x50);
-    self->name[0x4F] = 0;
-    i = func_00120884(self->name);
+    func_00120D28(self->value, text, 0x50);
+    self->value[0x4F] = 0;
+    i = func_00120884(self->value);
     if (i != 0) {
         i--;
-        while (self->name[i] == ' ' && !(self->name[(i > 0) * (i - 1)] & 0x80)) {
+        while (self->value[i] == ' ' && !(self->value[(i > 0) * (i - 1)] & 0x80)) {
             i--;
         }
-        self->name[i + 1] = 0;
+        self->value[i + 1] = 0;
     }
     if (self->clip_enabled != 0) {
         func_0038E150(self->font_mode == 1);
-        len = func_00120884(self->name);
-        if (self->clip_width < (f32)func_0038E548(self->name, func_00120884(self->name), 1.0f) * (1.0f / D_L39_00245C38)) {
+        len = func_00120884(self->value);
+        if (self->clip_width < (f32)func_0038E548(self->value, func_00120884(self->value), 1.0f) * (1.0f / D_L39_00245C38)) {
             do {
-                self->name[len - 1] = '.';
-                self->name[len] = '.';
-                self->name[len + 1] = '.';
-                self->name[len + 2] = 0;
+                self->value[len - 1] = '.';
+                self->value[len] = '.';
+                self->value[len + 1] = '.';
+                self->value[len + 2] = 0;
                 len--;
-            } while (self->clip_width < (f32)func_0038E548(self->name, func_00120884(self->name), 1.0f) * (1.0f / D_L39_00245C38));
+            } while (self->clip_width < (f32)func_0038E548(self->value, func_00120884(self->value), 1.0f) * (1.0f / D_L39_00245C38));
         }
     }
 }
@@ -281,19 +281,19 @@ __asm__(".extern D_L39_00245C38, 16");
 void func_L39_00683EB8(S_00683CE8 *self, s32 text) {
     s32 len;
 
-    ((u8 *(*)(u8 *, s32, s32))func_00120D28)(self->name, text, 0x50);
-    self->name[0x4F] = 0;
+    ((u8 *(*)(u8 *, s32, s32))func_00120D28)(self->value, text, 0x50);
+    self->value[0x4F] = 0;
     if (self->clip_enabled != 0) {
         func_0038E150(self->font_mode == 1);
-        len = func_00120884(self->name);
-        if (self->clip_width < (f32)func_0038E548(self->name, func_00120884(self->name), 1.0f) * (1.0f / D_L39_00245C38)) {
+        len = func_00120884(self->value);
+        if (self->clip_width < (f32)func_0038E548(self->value, func_00120884(self->value), 1.0f) * (1.0f / D_L39_00245C38)) {
             do {
-                self->name[len - 1] = '.';
-                self->name[len] = '.';
-                self->name[len + 1] = '.';
-                self->name[len + 2] = 0;
+                self->value[len - 1] = '.';
+                self->value[len] = '.';
+                self->value[len + 1] = '.';
+                self->value[len + 2] = 0;
                 len--;
-            } while (self->clip_width < (f32)func_0038E548(self->name, func_00120884(self->name), 1.0f) * (1.0f / D_L39_00245C38));
+            } while (self->clip_width < (f32)func_0038E548(self->value, func_00120884(self->value), 1.0f) * (1.0f / D_L39_00245C38));
         }
     }
 }

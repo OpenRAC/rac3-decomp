@@ -24,9 +24,9 @@ __asm__(".extern D_L33_001DD848, 4");
 typedef struct {
     u8 pad0[4];
     s32 color;
-    s8 shade;
+    s8 roll;
     u8 pad9;
-    s16 age;
+    s16 frames_left;
     f32 scale;
     vu0_v4 pos;
 } Pt_0034FC00;
@@ -34,17 +34,20 @@ typedef struct {
 typedef struct {
     u8 *owner;
     s32 active;
-    s16 life;
+    s16 lifetime;
     u16 flags;
     u8 padC[2];
-    u16 shade;
-    f32 vx;
-    f32 vy;
+    u16 roll_params;
+    f32 velocity_x;
+    f32 velocity_z;
     u8 pad18[4];
-    f32 ay;
+    f32 accel_z;
 } Em_0034FC00;
 
-void func_L33_0034FC00(u8 *a, u8 *b) {
+/* Particle update for the drops trailing a flying glob: on the first frame starts at a random
+   point of the glob with a velocity that does not point along the glob's motion, then falls,
+   fades in alpha with age, rolls and shrinks. */
+void func_L33_0034FC00(u8 *particle, u8 *particle_data) {
     extern void func_00382580(void *, f32, f32);
     extern f32 func_0038CE68(void *, void *);
     extern void func_L02_003BA9F8(void *, void *, void *, void *);
@@ -54,61 +57,61 @@ void func_L33_0034FC00(u8 *a, u8 *b) {
     extern s32 func_0038DBD8(s32, s32, f32);
     extern f32 func_L03_0034B148(s32, s32, f32);
     extern f32 func_003824E0(f32, f32);
-    Pt_0034FC00 *p = (Pt_0034FC00 *)a;
-    Em_0034FC00 *em = (Em_0034FC00 *)b;
-    u8 *c;
-    u8 *st;
-    s32 w;
-    f32 x;
-    f32 k;
-    f32 e;
-    vu0_v4 v0;
-    vu0_v4 v1;
-    vu0_v4 v2;
-    vu0_v4 v3;
+    Pt_0034FC00 *drop = (Pt_0034FC00 *)particle;
+    Em_0034FC00 *data = (Em_0034FC00 *)particle_data;
+    u8 *owner;
+    u8 *owner_velocity;
+    s32 active;
+    f32 radius;
+    f32 roll_range;
+    f32 base_roll;
+    vu0_v4 offset;
+    vu0_v4 velocity;
+    vu0_v4 across;
+    vu0_v4 along;
 
-    if (em == 0) {
+    if (data == 0) {
         return;
     }
-    c = em->owner;
-    w = em->active;
-    if (c == 0) {
+    owner = data->owner;
+    active = data->active;
+    if (owner == 0) {
         return;
     }
-    if (w == 0) {
+    if (active == 0) {
         return;
     }
-    st = *(u8 **)(c + 0x68);
-    if (em->flags & 1) {
-        if (st == 0) {
-            p->age = 0;
+    owner_velocity = *(u8 **)(owner + 0x68);
+    if (data->flags & 1) {
+        if (owner_velocity == 0) {
+            drop->frames_left = 0;
             return;
         }
-        x = D_L33_001DD814 * *(f32 *)(c + 0xC) * 0.0009765625f;
-        func_00382580(&v0, x, x);
-        *(vu0_q *)&v1 = *(vu0_q *)&v0;
-        if (func_0038CE68(&v1, st) < 0.0f) {
-            func_L02_003BA9F8(&v1, st, &v3, &v2);
-            func_0038CE20(&v3, &v3, -1.0f);
-            vec_add_ab(&v1, &v3, &v2);
+        radius = D_L33_001DD814 * *(f32 *)(owner + 0xC) * 0.0009765625f;
+        func_00382580(&offset, radius, radius);
+        *(vu0_q *)&velocity = *(vu0_q *)&offset;
+        if (func_0038CE68(&velocity, owner_velocity) < 0.0f) {
+            func_L02_003BA9F8(&velocity, owner_velocity, &along, &across);
+            func_0038CE20(&along, &along, -1.0f);
+            vec_add_ab(&velocity, &along, &across);
         }
-        vec_add_ba(&p->pos, &v0, c + 0x10);
-        v1.x = v1.x * D_L33_001DD848;
-        func_0038CF68(&v1, &v1, D_L33_001DD844);
-        em->vy = v1.z;
-        em->vx = v1.x;
-        em->ay = func_003C4088(D_L33_001DD820, -D_L33_001DD820, v1.z / D_L33_001DD844 * 0.5f + 0.5f);
-        p->color = func_0038DBD8(D_L33_001DD818, D_L33_001DD81C, func_003824E0(0.0f, 1.0f));
-        p->scale = func_003824E0(D_L33_001DD838, D_L33_001DD834);
+        vec_add_ba(&drop->pos, &offset, owner + 0x10);
+        velocity.x = velocity.x * D_L33_001DD848;
+        func_0038CF68(&velocity, &velocity, D_L33_001DD844);
+        data->velocity_z = velocity.z;
+        data->velocity_x = velocity.x;
+        data->accel_z = func_003C4088(D_L33_001DD820, -D_L33_001DD820, velocity.z / D_L33_001DD844 * 0.5f + 0.5f);
+        drop->color = func_0038DBD8(D_L33_001DD818, D_L33_001DD81C, func_003824E0(0.0f, 1.0f));
+        drop->scale = func_003824E0(D_L33_001DD838, D_L33_001DD834);
     }
-    em->vy += em->ay;
-    p->pos.x += em->vx;
-    p->pos.z += em->vy;
-    p->color = (p->color & 0xFFFFFF) | ((s32)((f32)p->age / (f32)em->life * 128.0f) << 24);
-    k = D_L33_001DD830 * (f32)em->life * (f32)(em->shade >> 8) * 0.00390625f;
-    e = (f32)(em->shade & 0xFF);
-    p->shade = (s32)func_003C4088(e, e + (e + k), func_L03_0034B148(p->age, em->life, 0.0f)) % 256;
-    p->scale = p->scale * ((f32)p->age / (f32)(p->age + 1));
+    data->velocity_z += data->accel_z;
+    drop->pos.x += data->velocity_x;
+    drop->pos.z += data->velocity_z;
+    drop->color = (drop->color & 0xFFFFFF) | ((s32)((f32)drop->frames_left / (f32)data->lifetime * 128.0f) << 24);
+    roll_range = D_L33_001DD830 * (f32)data->lifetime * (f32)(data->roll_params >> 8) * 0.00390625f;
+    base_roll = (f32)(data->roll_params & 0xFF);
+    drop->roll = (s32)func_003C4088(base_roll, base_roll + (base_roll + roll_range), func_L03_0034B148(drop->frames_left, data->lifetime, 0.0f)) % 256;
+    drop->scale = drop->scale * ((f32)drop->frames_left / (f32)(drop->frames_left + 1));
 }
 /* localdecomp:end func_L33_0034FC00 */
 
@@ -166,14 +169,14 @@ __asm__(".extern D_L33_001DD840, 4");
 typedef struct {
     V_0034FEE8 src;
     u8 pad10[4];
-    f32 f14;
+    f32 gravity;
     s32 f18;
     void *owner;
-    f32 f20;
-    s32 f24;
-    f32 f28;
+    f32 radius;
+    s32 sound_handle;
+    f32 spin;
     u8 pad2C[0x10];
-    s32 f3C;
+    s32 split_class;
 } P_0034FEE8;
 
 typedef struct {
@@ -196,52 +199,55 @@ typedef struct {
     f32 rotZ;
 } M_0034FEE8;
 
-void *func_L33_0034FEE8(void *pos, void *src, void *owner, s32 flag, s32 snd, f32 alpha, f32 f1, f32 f2, f32 scale, f32 f3) {
-    M_0034FEE8 *m;
-    P_0034FEE8 *v;
+/* Spawns a glob (class 0x174B) at pos with the given velocity, owner, opacity, gravity, radius,
+   size and spin; returns it or 0. A bouncy glob starts in state 2 with preset splitting,
+   otherwise state 1, with a sound when asked. */
+void *func_L33_0034FEE8(void *position, void *velocity, void *owner, s32 bouncy, s32 play_sound, f32 opacity, f32 gravity, f32 radius, f32 size, f32 spin) {
+    M_0034FEE8 *glob;
+    P_0034FEE8 *pvars;
 
-    m = (M_0034FEE8 *)func_003C24B0(0x174B, 0x80);
-    if (m == 0) {
+    glob = (M_0034FEE8 *)func_003C24B0(0x174B, 0x80);
+    if (glob == 0) {
         return 0;
     }
-    func_L01_00456160((u8 *)m, 0);
-    m->pos = *(V_0034FEE8 *)pos;
-    func_003C7DD8(m);
-    m->flags &= ~5;
-    m->rotX = func_0038DB48(func_003824E0(-D_L33_001DD7DC, D_L33_001DD7DC));
-    m->rotY = func_0038DB48(func_003824E0(0.0f, 6.2831855f));
-    m->rotZ = func_0038DB48(func_003824E0(-D_L33_001DD7E0, D_L33_001DD7E0));
-    m->scale = scale * *(f32 *)(m->pclass + 0x24);
-    m->alpha = (s32)(alpha * 128.0f);
-    if (m->alpha < 0x7F) {
-        m->flags |= 8;
+    func_L01_00456160((u8 *)glob, 0);
+    glob->pos = *(V_0034FEE8 *)position;
+    func_003C7DD8(glob);
+    glob->flags &= ~5;
+    glob->rotX = func_0038DB48(func_003824E0(-D_L33_001DD7DC, D_L33_001DD7DC));
+    glob->rotY = func_0038DB48(func_003824E0(0.0f, 6.2831855f));
+    glob->rotZ = func_0038DB48(func_003824E0(-D_L33_001DD7E0, D_L33_001DD7E0));
+    glob->scale = size * *(f32 *)(glob->pclass + 0x24);
+    glob->alpha = (s32)(opacity * 128.0f);
+    if (glob->alpha < 0x7F) {
+        glob->flags |= 8;
     }
-    v = m->pvars;
-    *(vu0_q *)v = *(vu0_q *)src;
-    v->f14 = f1;
-    v->f18 = D_L33_001DD7D4;
-    v->owner = owner;
-    v->f20 = f2;
-    v->f24 = -1;
-    v->f28 = f3;
-    v->f3C = -1;
-    m->f98 = 0;
-    func_L01_004450F0(m, 1, -1);
+    pvars = glob->pvars;
+    *(vu0_q *)pvars = *(vu0_q *)velocity;
+    pvars->gravity = gravity;
+    pvars->f18 = D_L33_001DD7D4;
+    pvars->owner = owner;
+    pvars->radius = radius;
+    pvars->sound_handle = -1;
+    pvars->spin = spin;
+    pvars->split_class = -1;
+    glob->f98 = 0;
+    func_L01_004450F0(glob, 1, -1);
     if (D_L33_001DD7D0 == 0) {
         func_L03_0034B218(D_L33_001E1810.obj, D_L33_001DD7F8, D_L33_001DD7FC, D_L33_001DD80C, D_L33_001DD810, (void *)func_L31_003ABD70);
         func_L03_0034B218(D_L33_001E1830.obj, D_L33_001DD828, D_L33_001DD82C, D_L33_001DD83C, D_L33_001DD840, (void *)func_L33_0034FC00);
         D_L33_001DD7D0 = 1;
         D_L33_001E1830.val = D_L33_001DD824;
     }
-    if (flag) {
-        func_L33_0034F9D8((u8 *)m, 0.5f, -0.008f, 3, 5, 0x174B, 0.4f, 0.3f, 0.7f);
-        func_L01_004450F0(m, 2, -1);
+    if (bouncy) {
+        func_L33_0034F9D8((u8 *)glob, 0.5f, -0.008f, 3, 5, 0x174B, 0.4f, 0.3f, 0.7f);
+        func_L01_004450F0(glob, 2, -1);
     } else {
-        if (snd) {
-            func_003A52A0(0, 0, m);
+        if (play_sound) {
+            func_003A52A0(0, 0, glob);
         }
-        func_L01_004450F0(m, 1, -1);
+        func_L01_004450F0(glob, 1, -1);
     }
-    return m;
+    return glob;
 }
 /* localdecomp:end func_L33_0034FEE8 */

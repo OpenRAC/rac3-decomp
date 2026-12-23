@@ -27,20 +27,22 @@ extern S_003ADBB0 D_001DA938_003B3510;
 __asm__(".extern D_001D8881, 1");
 typedef struct { s16 h0; s16 h2; s32 f4; } V_003B3510;
 extern V_003B3510 D_001D9EBC_003B3510;
-void func_003B3510(s32 a) {
-    S_003ADBB0 *q;
-    void *base;
+/* Draws GUI page `page` of the front end. Skips drawing while D_001D9EC0 or D_001D9BDC is set
+   (clearing a word at D_001D9EBC), or while D_001D8881 is set. */
+void func_003B3510(s32 page) {
+    S_003ADBB0 *global_manager;
+    void *manager;
     if (D_001D9EC0 || D_001D9BDC) {
         D_001D9EBC_003B3510.f4 = 0;
         return;
     }
     func_003AA060(1);
     if (D_001D8881) return;
-    q = &D_001DA938_003B3510;
-    if (q->f4 != 0) base = q; else base = func_003E6FC0(q);
-    func_003E71C8_003B3510(base, a);
-    q = &D_001DA938_003B3510;
-    if (q->f4 != 0) base = q; else base = func_003E6FC0(q);
-    func_003E6F70(base);
+    global_manager = &D_001DA938_003B3510;
+    if (global_manager->f4 != 0) manager = global_manager; else manager = func_003E6FC0(global_manager);
+    func_003E71C8_003B3510(manager, page);
+    global_manager = &D_001DA938_003B3510;
+    if (global_manager->f4 != 0) manager = global_manager; else manager = func_003E6FC0(global_manager);
+    func_003E6F70(manager);
 }
 /* localdecomp:end func_003B3510 */

@@ -38,17 +38,20 @@ LINKER_REMNANT("asm/boot_elf/remnants", func_003E7068);
 /* localdecomp:start func_003E7078 */
 typedef struct { u8 pad[0x18]; s32 arr[1]; } S_3E1770;
  
-s32 func_003E7078(void *p, s32 i) {
-    return (*(S_3E1770 **)((u8 *)p + 0x4))->arr[i];
+/* Returns GUI heap number index from the manager's data. */
+s32 func_003E7078(void *manager, s32 index) {
+    return (*(S_3E1770 **)((u8 *)manager + 0x4))->arr[index];
 }
 /* localdecomp:end func_003E7078 */
 
 /* localdecomp:start func_003E7090 */
-s32 func_003E7090(void *p, u32 i, s32 v) {
-    if (i < 8) {
-        s32 *q = *(s32 **)((u8 *)p + 0x4) + i;
-        if (*q == 0) {
-            *q = v;
+/* Stores value in entry number index (under 8) of the table at the start of the manager's data
+   if that entry is empty. Returns 1 if stored. */
+s32 func_003E7090(void *manager, u32 index, s32 value) {
+    if (index < 8) {
+        s32 *entry = *(s32 **)((u8 *)manager + 0x4) + index;
+        if (*entry == 0) {
+            *entry = value;
             return 1;
         }
     }
@@ -58,15 +61,18 @@ s32 func_003E7090(void *p, u32 i, s32 v) {
 
 /* localdecomp:start func_003E70C8 */
 extern s32 func_003E6CD8(s32);
-s32 func_003E70C8(void *arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4) {
-    s32 temp_17;
+/* Gives the manager heap number index over the given buffer, if the slot is empty, block_count
+   (probably a count of blocks) is under 400 and size (probably in bytes) is below 0x32000.
+   Returns 1 if it did. */
+s32 func_003E70C8(void *manager, s32 index, s32 size, s32 buffer, s32 block_count) {
+    s32 offset;
 
-    if ((arg3 != 0) && (arg4 < 0x190)) {
-        if (arg2 <= 0x31FFF) {
-            temp_17 = arg1 * 4;
-            if ((*(s32 *)((u8 *)((*(s32 *)((u8 *)arg0 + 4)) + temp_17) + 0x18)) == 0) {
-                (*(s32 *)((u8 *)((*(s32 *)((u8 *)arg0 + 4)) + temp_17) + 0x18)) = func_003E6CD8(arg1);
-                func_003F25A0(func_003E6CD8(arg1), arg4, arg3, arg2);
+    if ((buffer != 0) && (block_count < 0x190)) {
+        if (size <= 0x31FFF) {
+            offset = index * 4;
+            if ((*(s32 *)((u8 *)((*(s32 *)((u8 *)manager + 4)) + offset) + 0x18)) == 0) {
+                (*(s32 *)((u8 *)((*(s32 *)((u8 *)manager + 4)) + offset) + 0x18)) = func_003E6CD8(index);
+                func_003F25A0(func_003E6CD8(index), block_count, buffer, size);
                 return 1;
             }
             goto block_5;
@@ -92,16 +98,17 @@ typedef struct
   u8 pad;
   SubStruct *sub;
 } MainStruct;
-s32 func_003E71A0(MainStruct *p)
+/* Returns the manager's current context, or 0 if the manager has no data. */
+s32 func_003E71A0(MainStruct *manager)
 {
-  SubStruct *sub = p->sub;
-  int *new_var;
-  if (sub != 0)
+  SubStruct *data = manager->sub;
+  int *entry;
+  if (data != 0)
   {
-    int *base_ptr = (int *) sub;
-    int element_offset = sub->index;
-    new_var = &base_ptr[element_offset];
-    return *new_var;
+    int *contexts = (int *) data;
+    int current = data->index;
+    entry = &contexts[current];
+    return *entry;
   }
   return 0;
 }
@@ -109,14 +116,16 @@ s32 func_003E71A0(MainStruct *p)
 
 /* localdecomp:start func_003E71C8 */
 extern s32 func_003F2760(s32 *);
-s32 func_003E71C8(s32 *a0, s32 a1) {
-    u8 *t;
-    if (func_003F2760(a0) != 0) {
+/* Makes context number index (under 8) current if that entry is filled. Returns 1 if it did, 0
+   otherwise or when func_003F2760 reports the manager's first word non-zero. */
+s32 func_003E71C8(s32 *manager, s32 index) {
+    u8 *data;
+    if (func_003F2760(manager) != 0) {
         return 0;
     }
-    t = (u8 *)a0[1];
-    if (t != 0 && (u32)a1 < 8 && *(s32 *)(t + (a1 << 2)) != 0) {
-        *(s32 *)(t + 0x14) = a1;
+    data = (u8 *)manager[1];
+    if (data != 0 && (u32)index < 8 && *(s32 *)(data + (index << 2)) != 0) {
+        *(s32 *)(data + 0x14) = index;
         return 1;
     }
     return 0;
@@ -126,125 +135,142 @@ s32 func_003E71C8(s32 *a0, s32 a1) {
 LINKER_REMNANT("asm/boot_elf/remnants", func_003E7230);
 
 /* localdecomp:start func_003E7238 */
-s32 *func_003E7238(s32 *p, s32 a, s32 b, s32 c, s32 d) {
-    p[2] = a;
-    p[1] = b;
-    p[4] = d;
-    p[3] = c;
-    p[0] = 0;
-    return p;
+/* Initializes a range sweeper: the first and last index, an argument and a callback, with the
+   current position zeroed. */
+s32 *func_003E7238(s32 *sweeper, s32 first, s32 last, s32 arg, s32 callback_fn) {
+    sweeper[2] = first;
+    sweeper[1] = last;
+    sweeper[4] = callback_fn;
+    sweeper[3] = arg;
+    sweeper[0] = 0;
+    return sweeper;
 }
 /* localdecomp:end func_003E7238 */
 
 /* localdecomp:start func_003E7258 */
 typedef struct { s32 x0; u32 x4; u32 x8; s32 xC; s32 (*x10)(s32, u32); } S_3E1950;
-s32 func_003E7258(S_3E1950 *p) {
+/* Calls the sweeper's callback for every index from its first to its last. Returns 1 if any call
+   returned non-zero. */
+s32 func_003E7258(S_3E1950 *sweeper) {
     u32 i;
-    s32 r = 0;
-    for (i = p->x8; i <= p->x4; i++) {
-        r |= p->x10(p->xC, i) != 0;
+    s32 any = 0;
+    for (i = sweeper->x8; i <= sweeper->x4; i++) {
+        any |= sweeper->x10(sweeper->xC, i) != 0;
     }
-    return r;
+    return any;
 }
 /* localdecomp:end func_003E7258 */
 
 /* localdecomp:start func_003E72D0 */
 typedef struct { u32 i, max, wrap; s32 c; s32 (*fn)(s32, u32); } S_E19C8;
-s32 func_003E72D0(S_E19C8 *s, s32 n) {
-    s32 r = 0;
-    u32 x, v;
+/* Calls the sweeper's callback for the next n indices (the second argument), wrapping at the end
+   of the range, so the work is spread over frames. Returns 1 if any call returned non-zero. */
+s32 func_003E72D0(S_E19C8 *sweeper, s32 n) {
+    s32 any = 0;
+    u32 next, wrapped;
     while (n > 0) {
         n--;
-        r |= (s->fn(s->c, s->i) != 0);
-        x = s->i + 1;
-        s->i = x;
-        v = s->max < x ? s->wrap : x;
-        s->i = v;
+        any |= (sweeper->fn(sweeper->c, sweeper->i) != 0);
+        next = sweeper->i + 1;
+        sweeper->i = next;
+        wrapped = sweeper->max < next ? sweeper->wrap : next;
+        sweeper->i = wrapped;
     }
-    return r;
+    return any;
 }
 /* localdecomp:end func_003E72D0 */
 
 /* localdecomp:start func_003E7358 */
 extern void func_003E7398(void *);
-s32 func_003E7358(s32 *p, s32 a, s32 b, s32 c, s32 d, s32 e) {
-    p[1] = a;
-    p[2] = b;
-    p[3] = c;
-    p[4] = d;
-    p[5] = e;
-    func_003E7398(p);
-    return (s32)p;
+/* Initializes a screen record with its five callbacks (enter, leave, update, first draw, second
+   draw) and state 0. Returns the record. */
+s32 func_003E7358(s32 *screen, s32 enter, s32 leave, s32 update, s32 draw, s32 draw_after) {
+    screen[1] = enter;
+    screen[2] = leave;
+    screen[3] = update;
+    screen[4] = draw;
+    screen[5] = draw_after;
+    func_003E7398(screen);
+    return (s32)screen;
 }
 /* localdecomp:end func_003E7358 */
 
 /* localdecomp:start func_003E7398 */
-void func_003E7398(void *p) {
-    *(s32 *)p = 0;
+/* Sets the screen's state to 0 (off). */
+void func_003E7398(void *screen) {
+    *(s32 *)screen = 0;
 }
 /* localdecomp:end func_003E7398 */
 
 /* localdecomp:start func_003E73A0 */
-s32 func_003E73A0(void *p) {
-    return *(s32 *)((u8 *)p + 0x0);
+/* Returns the screen's state. */
+s32 func_003E73A0(void *screen) {
+    return *(s32 *)((u8 *)screen + 0x0);
 }
 /* localdecomp:end func_003E73A0 */
 
 /* localdecomp:start func_003E73A8 */
-void func_003E73A8(void *p, s32 value) {
-    *(s32 *)((u8 *)p + 0x0) = value;
+/* Sets the screen's state. */
+void func_003E73A8(void *screen, s32 state) {
+    *(s32 *)((u8 *)screen + 0x0) = state;
 }
 /* localdecomp:end func_003E73A8 */
 
 /* localdecomp:start func_003E73B0 */
 extern void func_003E73A8(void *, s32);
  
-void func_003E73B0(void *p) {
-    func_003E73A8(p, 0);
+/* Sets the screen's state to 0, which makes the context leave and drop it on its next update. */
+void func_003E73B0(void *screen) {
+    func_003E73A8(screen, 0);
 }
 /* localdecomp:end func_003E73B0 */
 
 /* localdecomp:start func_003E73D0 */
-void func_003E73D0(void *p) {
-    void (*fn)() = *(void (**)())((u8 *)p + 0x4);
-    if (fn != 0) {
-        fn();
+/* Calls the screen's enter callback (+0x4) if it has one. */
+void func_003E73D0(void *screen) {
+    void (*callback_fn)() = *(void (**)())((u8 *)screen + 0x4);
+    if (callback_fn != 0) {
+        callback_fn();
     }
 }
 /* localdecomp:end func_003E73D0 */
 
 /* localdecomp:start func_003E73F8 */
-void func_003E73F8(void *p) {
-    void (*fn)() = *(void (**)())((u8 *)p + 0x8);
-    if (fn != 0) {
-        fn();
+/* Calls the screen's leave callback (+0x8) if it has one. */
+void func_003E73F8(void *screen) {
+    void (*callback_fn)() = *(void (**)())((u8 *)screen + 0x8);
+    if (callback_fn != 0) {
+        callback_fn();
     }
 }
 /* localdecomp:end func_003E73F8 */
 
 /* localdecomp:start func_003E7420 */
-void func_003E7420(void *p) {
-    void (*fn)() = *(void (**)())((u8 *)p + 0xC);
-    if (fn != 0) {
-        fn();
+/* Calls the screen's update callback (+0xC) if it has one. */
+void func_003E7420(void *screen) {
+    void (*callback_fn)() = *(void (**)())((u8 *)screen + 0xC);
+    if (callback_fn != 0) {
+        callback_fn();
     }
 }
 /* localdecomp:end func_003E7420 */
 
 /* localdecomp:start func_003E7448 */
-void func_003E7448(void *p) {
-    void (*fn)() = *(void (**)())((u8 *)p + 0x10);
-    if (fn != 0) {
-        fn();
+/* Calls the screen's first draw callback (+0x10) if it has one. */
+void func_003E7448(void *screen) {
+    void (*callback_fn)() = *(void (**)())((u8 *)screen + 0x10);
+    if (callback_fn != 0) {
+        callback_fn();
     }
 }
 /* localdecomp:end func_003E7448 */
 
 /* localdecomp:start func_003E7470 */
-void func_003E7470(void *p) {
-    void (*fn)() = *(void (**)())((u8 *)p + 0x14);
-    if (fn != 0) {
-        fn();
+/* Calls the screen's second draw callback (+0x14) if it has one. */
+void func_003E7470(void *screen) {
+    void (*callback_fn)() = *(void (**)())((u8 *)screen + 0x14);
+    if (callback_fn != 0) {
+        callback_fn();
     }
 }
 /* localdecomp:end func_003E7470 */
@@ -261,18 +287,22 @@ extern char D_001D9670[];
 
 /* localdecomp:start func_003E74A0 */
 extern char D_001D9670[];
-void **func_003E74A0(void **p) { p[0] = 0; p[2] = D_001D9670; return p; }
+/* Constructs the base of a reference-counted GUI object: no references and the base vtable.
+   Returns the object. */
+void **func_003E74A0(void **object) { object[0] = 0; object[2] = D_001D9670; return object; }
 /* localdecomp:end func_003E74A0 */
 
 /* localdecomp:start func_003E74B8 */
-s32 func_003E74B8(s32 arg0, s32 arg1) {
-    return arg1 == 0;
+/* Base type test: true only for type id 0. */
+s32 func_003E74B8(s32 object, s32 type_id) {
+    return type_id == 0;
 }
 /* localdecomp:end func_003E74B8 */
 
 /* localdecomp:start func_003E74C0 */
-void func_003E74C0(s32 *p) {
-    *p += 1;
+/* Takes a reference on the object. */
+void func_003E74C0(s32 *ref_count) {
+    *ref_count += 1;
 }
 /* localdecomp:end func_003E74C0 */
 
@@ -282,34 +312,37 @@ typedef struct {
     s32 counter; /* Offset 0x00 - Targeted by lw/sw operations */
 } CounterContext;
 
+/* Drops a reference, not going below 0, and returns the number left. */
 // Signature must take the context pointer ($a0) and return an s32 ($v0)
-s32 func_003E74D0(CounterContext* ctx) {
+s32 func_003E74D0(CounterContext* object) {
     // 0: lw $v0, 0($a0)
-    s32 current_val = ctx->counter;
+    s32 count = object->counter;
 
     // 4: beqz $v0
-    if (current_val != 0) {
+    if (count != 0) {
         // 8: addiu $v0, $v0, -1
         // c: sw $v0, 0($a0)
-        ctx->counter = current_val - 1;
+        object->counter = count - 1;
     }
 
     // 14: lw $v0, 0($a0) (Scheduled cleanly into the jr $ra delay slot)
-    return ctx->counter;
+    return object->counter;
 }
 /* localdecomp:end func_003E74D0 */
 
 /* localdecomp:start func_003E74E8 */
 extern u8 D_001D9670_g;
 extern s32 func_003F2738();
-void func_003E74E8(u8 *p, s32 f) {
-    *(u8 **)(p + 8) = &D_001D9670_g;
-    if (f & 1) func_003F2738(p);
+/* Base destructor: restores the base vtable and frees the object if bit 0 of flags is set. */
+void func_003E74E8(u8 *object, s32 flags) {
+    *(u8 **)(object + 8) = &D_001D9670_g;
+    if (flags & 1) func_003F2738(object);
 }
 /* localdecomp:end func_003E74E8 */
 
 /* localdecomp:start func_003E7518 */
 extern void func_003A97F8(s32, unsigned long);
+/* Writes 0x33001 to GS register 0x47 (the pixel test settings). */
 void func_003E7518(void) {
     func_003A97F8(0x47, 0x33001);
 }

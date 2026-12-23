@@ -160,6 +160,7 @@ extern s32 D_L01_001D673C;
 extern int D_001A71A4[];
 
 /* localdecomp:start func_L01_00514378 */
+/* Returns 0. */
 s32 func_L01_00514378(void) {
     return 0;
 }
@@ -168,6 +169,8 @@ s32 func_L01_00514378(void) {
 /* localdecomp:start func_L01_00514380 */
 extern void func_L01_005143C0_00514380();
 
+/* Runs the vehicle-kind test func_L01_005143C0 for kind 0. Declared void: the answer stays in
+   the return register. */
 void func_L01_00514380(void) {
     func_L01_005143C0_00514380(0);
 }
@@ -176,6 +179,8 @@ void func_L01_00514380(void) {
 /* localdecomp:start func_L01_005143A0 */
 s32 func_L01_005143C0(s32);
 
+/* Runs the vehicle-kind test func_L01_005143C0 for kind 3. Declared void: the answer stays in
+   the return register. */
 void func_L01_005143A0(void) {
     func_L01_005143C0(3);
 }
@@ -239,18 +244,19 @@ s32 func_L01_005143C0(s32 kind)
 /* localdecomp:start func_L01_00514490 */
 extern s32 D_001D545C;
 extern int D_001A71A4[];
+/* Returns 1 when the hero is in state 49 on level 4 or 11 and the kind 3 vehicle test is false. */
 int func_L01_00514490(void)
 {
     extern void func_L01_005143A0(void);
-    int is_active = 0;
-    int mode;
+    int result = 0;
+    int level;
     if (((int (*)(void))func_L01_005143A0)() != 0) goto out;
     if (D_001A71A4[0] != 49) goto out;
-    mode = D_001D545C;
-    if (mode != 4 && mode != 11) goto out;
-    is_active = 1;
+    level = D_001D545C;
+    if (level != 4 && level != 11) goto out;
+    result = 1;
 out:
-    return is_active;
+    return result;
 }
 /* localdecomp:end func_L01_00514490 */
 
@@ -279,33 +285,35 @@ extern f32 D_L01_001DBD58;
 __asm__(".extern D_L01_001DBD58, 4");
 extern f32 D_L01_001DBD5C;
 extern u8 D_L01_001E2DC0[];
+/* Sets the hero camera mode (0 off, 1 lock-strafe, 2 first person) with its eye height, view
+   offset and pitch limits. */
 void func_L01_00514508(s32 mode) {
     extern void func_0038CF68(void *, void *, f32);
     if (mode == 0) {
-        Hero_00514508 *h = (Hero_00514508 *)&D_001A4BE0;
-        h->flags |= 1;
-        h->mode = 0;
-        if (h->character == 1) h->scale = 1.1f;
-        else if (h->character == 2) h->scale = D_L01_001DBD58;
-        else h->scale = 1.75f;
+        Hero_00514508 *hero = (Hero_00514508 *)&D_001A4BE0;
+        hero->flags |= 1;
+        hero->mode = 0;
+        if (hero->character == 1) hero->scale = 1.1f;
+        else if (hero->character == 2) hero->scale = D_L01_001DBD58;
+        else hero->scale = 1.75f;
         qzero(&D_001A61E0[0]);
         qzero(&D_001A61E0[1]);
         ((Hero_00514508 *)((u8 *)D_001A61E0 - 0x1600))->maxAngle = 1.5533430576324463f;
         ((Hero_00514508 *)((u8 *)D_001A61E0 - 0x1600))->minAngle = -1.5533430576324463f;
     } else {
-        Hero_00514508 *h;
+        Hero_00514508 *hero;
         f32 offset;
         func_0038CF68(D_001A6110, D_L01_001E2DC0, 1.0f);
-        h = (Hero_00514508 *)(D_001A6110 - 0x1530);
-        qzero(&h->zero0);
-        qzero(&h->zero1);
-        h->flags &= ~1;
+        hero = (Hero_00514508 *)(D_001A6110 - 0x1530);
+        qzero(&hero->zero0);
+        qzero(&hero->zero1);
+        hero->flags &= ~1;
         switch (mode) {
         case 2:
-            h->mode = 2;
-            if (h->character == 1) h->scale = 1.1f;
-            else if (h->character == 2) h->scale = D_L01_001DBD58;
-            else h->scale = 1.75f;
+            hero->mode = 2;
+            if (hero->character == 1) hero->scale = 1.1f;
+            else if (hero->character == 2) hero->scale = D_L01_001DBD58;
+            else hero->scale = 1.75f;
             if (D_L01_001D673C) {
                 ((Hero_00514508 *)&D_001A4BE0)->maxAngle = 1.2217304706573486f;
                 ((Hero_00514508 *)&D_001A4BE0)->minAngle = -1.2217304706573486f;
@@ -314,17 +322,17 @@ void func_L01_00514508(s32 mode) {
                 ((Hero_00514508 *)&D_001A4BE0)->minAngle = -1.5533430576324463f;
             }
             break;        case 1:
-            h->mode = 1;
-            if (h->character == 1) h->scale = 1.1f;
-            else if (h->character == 2) {
+            hero->mode = 1;
+            if (hero->character == 1) hero->scale = 1.1f;
+            else if (hero->character == 2) {
                 offset = D_L01_001DBD5C;
-                h->scale = D_L01_001DBD58;
-                *(f32 *)&h->zero0 = offset;
-                h->offset = -offset;
+                hero->scale = D_L01_001DBD58;
+                *(f32 *)&hero->zero0 = offset;
+                hero->offset = -offset;
             } else {
-                h->scale = 1.75f;
-                *(f32 *)&h->zero0 = -6.0f;
-                h->offset = 6.0f;
+                hero->scale = 1.75f;
+                *(f32 *)&hero->zero0 = -6.0f;
+                hero->offset = 6.0f;
             }
             ((Hero_00514508 *)&D_001A4BE0)->maxAngle = 1.2217304706573486f;
             ((Hero_00514508 *)&D_001A4BE0)->minAngle = -1.0471975803375244f;
@@ -339,11 +347,12 @@ void func_L01_00514508(s32 mode) {
 /* localdecomp:start func_L01_00514720 */
 extern s32 D_001D4C40;
 
-void func_L01_00514720(s32 *dst) {
-    s32 *src = &D_001D4C40;
+/* Copies the four equipped item slots (gun, boots, suit, back) to slots_out. */
+void func_L01_00514720(s32 *slots_out) {
+    s32 *equipped = &D_001D4C40;
     s32 i;
     for (i = 0; i < 4; i++) {
-        dst[i] = src[i];
+        slots_out[i] = equipped[i];
     }
 }
 /* localdecomp:end func_L01_00514720 */
@@ -352,16 +361,18 @@ void func_L01_00514720(s32 *dst) {
 extern s32 D_001D4C40;
 typedef struct {
     u8 pad0[0x25F8];
-    s32 buttons[4];
+    s32 slot_requests[4];
 } Hero_00514750;
-s32 func_L01_00514750(s32 *input) {
+/* For each of the four item slots whose wanted item differs from the equipped one, stores the
+   wanted item in the hero's request array (0xCC for none). Returns 1 if any differed. */
+s32 func_L01_00514750(s32 *wanted) {
     s32 changed = 0;
     Hero_00514750 *hero = (Hero_00514750 *)&D_001A4BE0;
     s32 i;
     for (i = 0; i < 4; i++) {
-        if ((&D_001D4C40)[i] != input[i]) {
+        if ((&D_001D4C40)[i] != wanted[i]) {
             changed = 1;
-            hero->buttons[i] = input[i] ? input[i] : 0xCC;
+            hero->slot_requests[i] = wanted[i] ? wanted[i] : 0xCC;
         }
     }
     return changed;
@@ -370,14 +381,15 @@ s32 func_L01_00514750(s32 *input) {
 
 /* localdecomp:start func_L01_005147A8 */
 extern u8 D_001427AB[];
-s32 func_L01_005147A8(s32 a0) {
-    s32 r;
-    if (a0 == -1) a0 = 0;
-    r = 0;
-    if ((u32)a0 < 256) {
-        r = 1;
-        D_001427AB[0] = a0;
+/* Sets the worn skin (-1 means none, 0). Returns 1 if the value fits in a byte, else 0. */
+s32 func_L01_005147A8(s32 skin) {
+    s32 ok;
+    if (skin == -1) skin = 0;
+    ok = 0;
+    if ((u32)skin < 256) {
+        ok = 1;
+        D_001427AB[0] = skin;
     }
-    return r;
+    return ok;
 }
 /* localdecomp:end func_L01_005147A8 */

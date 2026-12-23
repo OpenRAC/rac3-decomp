@@ -6,6 +6,7 @@
 __asm__(".extern D_L01_001DAAB0, 4");
 extern u8 *D_L01_001DAAB0;
 extern void func_0038D2D0(void *a0, f32 a1);
+/* Resets the four matrices at D_L01_001DAAB0 to unit scale. */
 void func_L01_004B32E8(void) {
     s32 i;
     for (i = 0; i < 4; i++) {
@@ -22,37 +23,41 @@ extern void func_L01_0040E800(void *, void *, void *);
 extern f32 func_L01_0040E468(void *);
 extern void func_L01_0040E3F0(void *, void *, f32);
 
-void func_L01_004B3338(s32 idx, s32 flag) {
-    u8 *e = D_L01_001E0ED4 + (idx << 5);
-    u8 *m = D_L01_001E0EDC + (idx << 6);
-    s32 c0 = 0;
-    s32 c1 = 0;
-    s32 c2 = 0;
+/* Recomputes the world bounding sphere of static instance `index` from its class sphere and
+   matrix, and stores the inverse length of each matrix row in the row's fourth word. A nonzero
+   `flag` sets bit 0 of the instance's byte at +0x1E. */
+void func_L01_004B3338(s32 index, s32 flag) {
+    u8 *sphere = D_L01_001E0ED4 + (index << 5);
+    u8 *matrix = D_L01_001E0EDC + (index << 6);
+    s32 saved_bits0 = 0;
+    s32 saved_bits1 = 0;
+    s32 saved_bits2 = 0;
     f32 one;
-    f32 s;
-    if (e[0x1E] & 2) {
-        c0 = e[0] & 0x3F;
-        c1 = e[4] & 0x3F;
-        c2 = e[8] & 0x3F;
+    f32 max_scale;
+    /* The low six bits of bytes 0, 4 and 8 hold data that survives the recompute. */
+    if (sphere[0x1E] & 2) {
+        saved_bits0 = sphere[0] & 0x3F;
+        saved_bits1 = sphere[4] & 0x3F;
+        saved_bits2 = sphere[8] & 0x3F;
     }
     one = 1.0f;
-    func_L01_0040E800(e, D_L01_0023C500[e[0x1D]] + 0x50, m);
-    s = func_L01_0040E468(m);
-    s = fmax_asm(s, func_L01_0040E468(m + 0x10));
-    s = fmax_asm(s, func_L01_0040E468(m + 0x20));
-    *(f32 *)(e + 0xC) = *(f32 *)(D_L01_0023C500[e[0x1D]] + 0x5C) * s;
-    func_L01_0040E3F0(e, e, *(f32 *)(m + 0x3C));
-    vec_add_ba(e, e, m + 0x30);
-    *(f32 *)(m + 0xC) = one / func_L01_0040E468(m);
-    *(f32 *)(m + 0x1C) = one / func_L01_0040E468(m + 0x10);
-    *(f32 *)(m + 0x2C) = one / func_L01_0040E468(m + 0x20);
+    func_L01_0040E800(sphere, D_L01_0023C500[sphere[0x1D]] + 0x50, matrix);
+    max_scale = func_L01_0040E468(matrix);
+    max_scale = fmax_asm(max_scale, func_L01_0040E468(matrix + 0x10));
+    max_scale = fmax_asm(max_scale, func_L01_0040E468(matrix + 0x20));
+    *(f32 *)(sphere + 0xC) = *(f32 *)(D_L01_0023C500[sphere[0x1D]] + 0x5C) * max_scale;
+    func_L01_0040E3F0(sphere, sphere, *(f32 *)(matrix + 0x3C));
+    vec_add_ba(sphere, sphere, matrix + 0x30);
+    *(f32 *)(matrix + 0xC) = one / func_L01_0040E468(matrix);
+    *(f32 *)(matrix + 0x1C) = one / func_L01_0040E468(matrix + 0x10);
+    *(f32 *)(matrix + 0x2C) = one / func_L01_0040E468(matrix + 0x20);
     if (flag != 0) {
-        e[0x1E] |= 1;
+        sphere[0x1E] |= 1;
     }
-    if (e[0x1E] & 2) {
-        e[0] = c0 | (e[0] & 0xC0);
-        e[4] = c1 | (e[4] & 0xC0);
-        e[8] = c2 | (e[8] & 0xC0);
+    if (sphere[0x1E] & 2) {
+        sphere[0] = saved_bits0 | (sphere[0] & 0xC0);
+        sphere[4] = saved_bits1 | (sphere[4] & 0xC0);
+        sphere[8] = saved_bits2 | (sphere[8] & 0xC0);
     }
 }
 /* localdecomp:end func_L01_004B3338 */

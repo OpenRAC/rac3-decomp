@@ -39,66 +39,72 @@ extern s32 func_0038E0A8(u8 *p, s32 off, s32 *out);
 extern void func_003A9500(s32, s32, s32, s32);
 extern s32 func_0038E548(u8 *str, s32 len, f32 scale);
 extern void func_0038E7E8(f32, f32, s32, u8 *, s32, f32, f32, s32, s32, unsigned long, f32, f32);
-static __inline__ s32 kern_0038FA18(K_0038FA18 *k, s32 c) {
-    if (k != 0) {
-        for (; k->end == 0; k++) {
-            if (k->key == c) return k->val;
+/* Returns the kerning adjustment listed for character c in the kerning list k, or 0 when k is
+   null or has no entry for it. */
+static __inline__ s32 kern_0038FA18(K_0038FA18 *pairs, s32 next_code) {
+    if (pairs != 0) {
+        for (; pairs->end == 0; pairs++) {
+            if (pairs->key == next_code) return pairs->val;
         }
     }
     return 0;
 }
-void func_0038FA18(s32 box, long color, s32 str, s32 len, unsigned long flags64, s32 a5, f32 scale, f32 scale2) {
-    O_0038FA18 *o = (O_0038FA18 *)box;
+/* Word-wraps str into the text box and draws it, recording the widest line and total height in
+   the box. Flags: 1 center horizontally, 2 center vertically, 4 measure only, 8 sub-pixel
+   offset, 0x10 no scissor, 0x20 drop shadow. D_001D5B68 1 saves the layout and 2 reuses it; a
+   short last line makes it wrap again narrower. */
+void func_0038FA18(s32 box_ptr, long color, s32 str, s32 length, unsigned long shadow_color, s32 a5, f32 scale_x, f32 scale_y) {
+    O_0038FA18 *textbox = (O_0038FA18 *)box_ptr;
     u8 *text = (u8 *)str;
-    s16 st[0x50], en[0x50], sty[0x50];
-    s32 code, ncode;
-    s32 keep, squeezed, w_full, next;
-    s32 lines, pos, w;
-    s32 brk;
-    u8 first, cont, retry;
-    s32 style, ln;
-    f32 last_x, adv, adv_k, x, kern, q;
+    s16 line_start[0x50], line_end[0x50], line_color[0x50];
+    s32 glyph_code, next_code;
+    s32 keep, squeezed_lines, full_width, next;
+    s32 lines, pos, wrap_width;
+    s32 break_pos;
+    u8 first, cont, rewrap;
+    s32 color_index, ln;
+    f32 last_width, adv, adv_k, x, kern, quarter_scale;
     first = 1;
-    q = scale * 0.25f;
+    quarter_scale = scale_x * 0.25f;
     kern = 0.0f;
-    code = 0;
-    if (D_001D5B94 != 1 && !(o->fl & 0x10)) func_003A9500(o->h4, o->h6 - 1, o->h0, o->h2 + 3);
+    glyph_code = 0;
+    if (D_001D5B94 != 1 && !(textbox->fl & 0x10)) func_003A9500(textbox->h4, textbox->h6 - 1, textbox->h0, textbox->h2 + 3);
     D_001D5B41 = 1;
-    if (((u8)o->fl ^ 1) & 1) {
-        w = o->h6 - o->h8;
+    if (((u8)textbox->fl ^ 1) & 1) {
+        wrap_width = textbox->h6 - textbox->h8;
     } else {
-        s32 right = o->h6 - o->h8;
-        s32 left = o->h8 - o->h4;
+        s32 right = textbox->h6 - textbox->h8;
+        s32 left = textbox->h8 - textbox->h4;
         if (right < left) left = right;
-        w = left * 2;
+        wrap_width = left * 2;
     }
     lines = 0;
-    style = 0;
+    color_index = 0;
     keep = D_001D5B6C;
-    squeezed = 0;
-    last_x = 0.0f;
-    w_full = w;
+    squeezed_lines = 0;
+    last_width = 0.0f;
+    full_width = wrap_width;
     if (D_001D5B68 != 2) {
         do {
             lines = 0;
             cont = 1;
             first = 1;
             pos = 0;
-            while (cont != 0 && pos != len) {
+            while (cont != 0 && pos != length) {
                 if (text[pos] == 0 || lines >= 0x4F) {
                     cont = 0;
                 } else {
                     s32 go;
                     x = 0.0f;
                     ln = lines;
-                    st[ln] = pos;
+                    line_start[ln] = pos;
                     next = lines + 1;
-                    sty[ln] = style;
-                    brk = pos;
+                    line_color[ln] = color_index;
+                    break_pos = pos;
                     go = 1;
-                    while (go != 0 && x < (f32)w) {
-                        if (text[pos] == 0x20 || text[pos] < 0x10) brk = pos;
-                        if (D_001D5B42 != 0 && (u8)(text[pos] - 8) < 8) style = text[pos] - 8;
+                    while (go != 0 && x < (f32)wrap_width) {
+                        if (text[pos] == 0x20 || text[pos] < 0x10) break_pos = pos;
+                        if (D_001D5B42 != 0 && (u8)(text[pos] - 8) < 8) color_index = text[pos] - 8;
                         if (text[pos] == 0) {
                             cont = 0;
                             go = 0;
@@ -108,21 +114,21 @@ void func_0038FA18(s32 box, long color, s32 str, s32 len, unsigned long flags64,
                             pos--;
                         } else {
                             G_0038FA18 *g;
-                            pos += func_0038E0A8(text, pos, &code);
-                            g = (G_0038FA18 *)((code << 3) + (s32)D_001D55C4);
+                            pos += func_0038E0A8(text, pos, &glyph_code);
+                            g = (G_0038FA18 *)((glyph_code << 3) + (s32)D_001D55C4);
                             if (g->w4 & 0x1F800000) {
-                                f32 lead = (f32)(s32)(((g->w0 >> 25) + 2) & 0xFC) * q;
-                                adv_k = (kern + (f32)(((g->w4 >> 29) + 2) & 0xFC)) * q + (f32)((g->w4 >> 23) & 0x3F) * scale;
-                                adv = (f32)((g->w4 >> 23) & 0x3F) * scale;
+                                f32 lead = (f32)(s32)(((g->w0 >> 25) + 2) & 0xFC) * quarter_scale;
+                                adv_k = (kern + (f32)(((g->w4 >> 29) + 2) & 0xFC)) * quarter_scale + (f32)((g->w4 >> 23) & 0x3F) * scale_x;
+                                adv = (f32)((g->w4 >> 23) & 0x3F) * scale_x;
                                 if (first) first = 0;
                                 else x -= lead;
-                                if (pos != len && (func_0038E0A8(text, pos + 1, &ncode), ncode != 0)) {
+                                if (pos != length && (func_0038E0A8(text, pos + 1, &next_code), next_code != 0)) {
                                     u32 e0 = g->w0;
                                     x += adv_k + kern;
                                     if (e0 & 0xFFF0) {
                                         K_0038FA18 *k = (K_0038FA18 *)((u8 *)D_001D55C8 + ((e0 >> 2) & 0x3FFC));
-                                        kern = (f32)kern_0038FA18(k, ncode);
-                                        kern *= q;
+                                        kern = (f32)kern_0038FA18(k, next_code);
+                                        kern *= quarter_scale;
                                     } else {
                                         kern = 0.0f;
                                     }
@@ -133,39 +139,39 @@ void func_0038FA18(s32 box, long color, s32 str, s32 len, unsigned long flags64,
                         }
                         pos++;
                     }
-                    if (D_001D5B42 != 0 && (f32)w <= x) {
-                        if (code >= 8) { if (code <= 15) style = code - 8; }
+                    if (D_001D5B42 != 0 && (f32)wrap_width <= x) {
+                        if (glyph_code >= 8) { if (glyph_code <= 15) color_index = glyph_code - 8; }
                     }
-                    en[ln] = brk;
-                    if ((s16)brk == st[ln]) {
-                        if (x < (f32)w) en[ln] = pos;
-                        else if ((s16)brk + 1 < pos) en[ln] = pos - 2;
-                        else if ((s16)brk < pos) en[ln] = pos - 1;
-                        else en[ln] = pos;
+                    line_end[ln] = break_pos;
+                    if ((s16)break_pos == line_start[ln]) {
+                        if (x < (f32)wrap_width) line_end[ln] = pos;
+                        else if ((s16)break_pos + 1 < pos) line_end[ln] = pos - 2;
+                        else if ((s16)break_pos < pos) line_end[ln] = pos - 1;
+                        else line_end[ln] = pos;
                     }
-                    pos = en[ln];
-                    if (text[pos] == 0x20 || text[pos] < 0x10) en[ln]--;
+                    pos = line_end[ln];
+                    if (text[pos] == 0x20 || text[pos] < 0x10) line_end[ln]--;
                     lines = next;
-                    last_x = x;
+                    last_width = x;
                 }
                 pos++;
             }
-            retry = 0;
+            rewrap = 0;
             if (keep == 0 && lines >= 2) {
-                if (squeezed == 0) {
-                    f32 quarter = (f32)(w >> 2);
-                    if (last_x < quarter) {
-                        squeezed = lines;
-                        retry = 1;
-                        w = w - (w - (s32)last_x) / (lines + 1);
+                if (squeezed_lines == 0) {
+                    f32 quarter = (f32)(wrap_width >> 2);
+                    if (last_width < quarter) {
+                        squeezed_lines = lines;
+                        rewrap = 1;
+                        wrap_width = wrap_width - (wrap_width - (s32)last_width) / (lines + 1);
                     }
-                } else if (squeezed < lines) {
-                    retry = 1;
-                    w = w_full;
+                } else if (squeezed_lines < lines) {
+                    rewrap = 1;
+                    wrap_width = full_width;
                     keep = 1;
                 }
             }
-            if (retry == 0) break;
+            if (rewrap == 0) break;
             if (D_001D5B68 == 2) break;
         } while (1);
     }
@@ -174,62 +180,62 @@ void func_0038FA18(s32 box, long color, s32 str, s32 len, unsigned long flags64,
             s32 i;
             D_001D9C80 = lines;
             for (i = 0; i < lines && i < 12; i++) {
-                D_001D9C88[i] = st[i];
-                D_001D9CA0[i] = en[i];
-                D_001D9CB8[i] = sty[i];
+                D_001D9C88[i] = line_start[i];
+                D_001D9CA0[i] = line_end[i];
+                D_001D9CB8[i] = line_color[i];
             }
         } else {
             s32 i;
             lines = D_001D9C80;
             for (i = 0; i < lines && i < 12; i++) {
-                st[i] = D_001D9C88[i];
-                en[i] = D_001D9CA0[i];
-                sty[i] = D_001D9CB8[i];
+                line_start[i] = D_001D9C88[i];
+                line_end[i] = D_001D9CA0[i];
+                line_color[i] = D_001D9CB8[i];
             }
         }
     }
     {
         s32 i, n, lw, y;
-        o->hC = 0;
-        y = o->hA;
-        o->hE = lines * o->h10;
-        if (o->fl & 2) y -= (s16)o->hE >> 1;
-        for (i = 0; i < lines; i++, y += o->h10) {
-            if (y + o->h10 < o->h0) continue;
-            if (o->h2 < y) break;
-            n = en[i] - st[i] + 1;
-            if (len > 0 && len < n) n = len;
+        textbox->hC = 0;
+        y = textbox->hA;
+        textbox->hE = lines * textbox->h10;
+        if (textbox->fl & 2) y -= (s16)textbox->hE >> 1;
+        for (i = 0; i < lines; i++, y += textbox->h10) {
+            if (y + textbox->h10 < textbox->h0) continue;
+            if (textbox->h2 < y) break;
+            n = line_end[i] - line_start[i] + 1;
+            if (length > 0 && length < n) n = length;
             lw = 0;
-            if (D_001D5B68 != 2) lw = func_0038E548(text + st[i], n, scale);
+            if (D_001D5B68 != 2) lw = func_0038E548(text + line_start[i], n, scale_x);
             if (D_001D5B68 != 0) {
                 if (D_001D5B68 == 1) D_001D9CD0[i] = lw;
                 else lw = D_001D9CD0[i];
             }
-            if (o->hC < lw) o->hC = lw;
-            if (!(o->fl & 4)) {
+            if (textbox->hC < lw) textbox->hC = lw;
+            if (!(textbox->fl & 4)) {
                 f32 fx, fy;
                 u8 save;
                 D_001D5B48[0] = (s32)color;
                 fy = (f32)y;
-                fx = (f32)o->h8;
-                if (o->fl & 1) fx -= (f32)(lw >> 1);
+                fx = (f32)textbox->h8;
+                if (textbox->fl & 1) fx -= (f32)(lw >> 1);
                 save = D_001D5B40;
-                if (o->fl & 8) {
-                    fx += (f32)o->h14 * 0.0625f;
-                    fy += (f32)o->h16 * 0.0625f;
+                if (textbox->fl & 8) {
+                    fx += (f32)textbox->h14 * 0.0625f;
+                    fy += (f32)textbox->h16 * 0.0625f;
                     D_001D5B40 = 0;
                 }
-                func_0038E7E8(fx, fy, D_001D5B48[sty[i]], text + st[i], n, scale, scale2, 0, (o->fl >> 5) & 1, flags64, (f32)o->h18, (f32)o->h1A);
+                func_0038E7E8(fx, fy, D_001D5B48[line_color[i]], text + line_start[i], n, scale_x, scale_y, 0, (textbox->fl >> 5) & 1, shadow_color, (f32)textbox->h18, (f32)textbox->h1A);
                 D_001D5B40 = save;
             }
-            if (len > 0) {
-                len -= n;
-                if (len <= 0) break;
+            if (length > 0) {
+                length -= n;
+                if (length <= 0) break;
             }
         }
     }
     D_001D5B41 = 0;
-    if (D_001D5B94 != 1 && !(o->fl & 0x10)) func_003A9500(0, D_001D4BC0 - 1, 0, D_001D4BC4 - 1);
+    if (D_001D5B94 != 1 && !(textbox->fl & 0x10)) func_003A9500(0, D_001D4BC0 - 1, 0, D_001D4BC4 - 1);
     D_001D5B68 = 0;
 }
 /* localdecomp:end func_0038FA18 */

@@ -23,21 +23,24 @@ extern s32 func_00382848(s32);
 /* from frontbin's func_003BDD38 (its twin) */
 __asm__(".extern D_001D8CF8, 4");
 __asm__(".extern D_001D8CFC, 4");
+/* Picks a random scene from the list that has not been used yet and whose index differs from the
+   current scene number, marks it used and returns it. The marks are cleared first when every
+   entry other than the skipped one has been used. */
 s32 func_003BE0F0(void) {
     s32 i;
-    s32 r;
-    s32 cur;
+    s32 pick;
+    s32 current_scene;
     u8 *used;
     used = D_001DA290_003BE0F0;
     for (i = 0; i < D_001D8CF8; i++) {
         if (i != D_001D8CFC && *(u8 *)(i + (s32)used) == 0) break;
     }
     if (i == D_001D8CF8) func_003BE0C0();
-    cur = D_16C580_003BE0F0.f64;
+    current_scene = D_16C580_003BE0F0.f64;
     do {
-        r = func_00382848(D_001D8CF8);
-    } while (r == cur || *(u8 *)(r + (s32)used) != 0);
-    *(u8 *)(r + (s32)used) = 1;
-    return D_001DA268_003BE0F0[r];
+        pick = func_00382848(D_001D8CF8);
+    } while (pick == current_scene || *(u8 *)(pick + (s32)used) != 0);
+    *(u8 *)(pick + (s32)used) = 1;
+    return D_001DA268_003BE0F0[pick];
 }
 /* localdecomp:end func_003BE0F0 */

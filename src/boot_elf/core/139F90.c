@@ -507,19 +507,21 @@ extern char D_00152210[];
 extern s32 func_00124920(void);
 extern s32 func_00124970(void);
 
+/* Aborts the IPU transfers: with interrupts off and DMA suspended, stops the IPU's two DMA
+   channels, then clears their counts and resets the IPU. */
 void func_00139F90(void) {
-    s32 r;
-    volatile s32 *p7;
-    volatile s32 *p8;
+    s32 interrupts_were_on;
+    volatile s32 *dma_enable_read;
+    volatile s32 *dma_enable_write;
 
-    r = func_00124920();
-    p7 = (volatile s32 *)0x1000F520;
-    p8 = (volatile s32 *)0x1000F590;
-    *p8 = *p7 | 0x10000;
+    interrupts_were_on = func_00124920();
+    dma_enable_read = (volatile s32 *)0x1000F520;
+    dma_enable_write = (volatile s32 *)0x1000F590;
+    *dma_enable_write = *dma_enable_read | 0x10000;
     *(volatile s32 *)0x1000B000 = 0;
     *(volatile s32 *)0x1000B400 = 0;
-    *p8 = *p7 & 0xFFFEFFFF;
-    if (r != 0) {
+    *dma_enable_write = *dma_enable_read & 0xFFFEFFFF;
+    if (interrupts_were_on != 0) {
         func_00124970();
     }
     *(volatile s32 *)0x1000B020 = 0;

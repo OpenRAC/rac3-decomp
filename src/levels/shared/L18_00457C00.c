@@ -7,32 +7,35 @@ LINKER_REMNANT("asm/levels", func_L18_00457C00);
 extern f32 func_0038DB00(f32, f32);
 extern f32 func_0038DAB8(f32, f32);
 
-void func_L18_00457C10(f32 *obj, f32 a1, f32 a2, f32 a3, f32 a4, f32 a5) {
-    f32 f4;
-    f32 r;
-    f32 s;
+/* Eases an angle toward a target: updates the turn speed in the first argument from the angle
+   still to go (accelerating, damped, capped at the maximum when that is not zero) so that it
+   never overshoots, then adds it to the angle, leaving the sum as the result. */
+void func_L18_00457C10(f32 *turn_speed, f32 angle, f32 target, f32 accel, f32 damping, f32 max_speed) {
+    f32 remaining;
+    f32 ratio;
+    f32 limit;
 
-    f4 = func_0038DB00(a2, a1);
-    r = f4 / 0.157079637f;
-    if (r > 1.0f) {
-        r = 1.0f;
-    } else if (r < -1.0f) {
-        r = -1.0f;
+    remaining = func_0038DB00(target, angle);
+    ratio = remaining / 0.157079637f;
+    if (ratio > 1.0f) {
+        ratio = 1.0f;
+    } else if (ratio < -1.0f) {
+        ratio = -1.0f;
     }
-    obj[0] = obj[0] + (a3 * r - a4 * obj[0]);
-    if (a5 != 0.0f) {
-        if (a5 < obj[0]) {
-            obj[0] = a5;
-        } else if (obj[0] < -a5) {
-            obj[0] = -a5;
+    turn_speed[0] = turn_speed[0] + (accel * ratio - damping * turn_speed[0]);
+    if (max_speed != 0.0f) {
+        if (max_speed < turn_speed[0]) {
+            turn_speed[0] = max_speed;
+        } else if (turn_speed[0] < -max_speed) {
+            turn_speed[0] = -max_speed;
         }
     }
-    s = fabs_asm(f4);
-    if (s < obj[0]) {
-        obj[0] = s;
-    } else if (obj[0] < -s) {
-        obj[0] = -s;
+    limit = fabs_asm(remaining);
+    if (limit < turn_speed[0]) {
+        turn_speed[0] = limit;
+    } else if (turn_speed[0] < -limit) {
+        turn_speed[0] = -limit;
     }
-    func_0038DAB8(a1, obj[0]);
+    func_0038DAB8(angle, turn_speed[0]);
 }
 /* localdecomp:end func_L18_00457C10 */

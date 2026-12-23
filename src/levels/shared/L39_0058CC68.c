@@ -15,7 +15,9 @@ extern void func_L39_005985D0(int, int, int, int, void *);
 extern void func_001331A0(int, int);
 extern void func_L39_0058CBC8(void *, int);
 
-/* from rac2-decomp's func_00280710 */
+/* Processes the pending screen copy regions from the highest slot down: reads each region back
+   from the frame into one of two buffers while the one read before is handled. One-shot regions
+   are retired and the pending count lowered. From rac2-decomp's func_00280710. */
 void func_L39_0058CC68(void) {
     u8 *buffers[2];
     int current, next, i, index;
@@ -62,6 +64,8 @@ extern void func_003CE1B0(void);
 extern void func_003CE2C0(void);
 extern void func_003A9440(s32, unsigned long);
 
+/* Runs three draw passes (func_003CE250, func_003CE1B0 and the GIF paging of func_003CE2C0),
+   then restores the TEST and ZBUF registers. */
 void func_L39_0058CE50(void) {
     func_003CE250();
     func_003CE1B0();

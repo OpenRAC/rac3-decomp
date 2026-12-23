@@ -6,54 +6,54 @@ typedef struct {
 } BitSet_004FCA98;
 
 /* localdecomp:start func_L39_004FE100 */
-/* 64-bit multi-precision subtract with borrow, 4x unrolled, returns final borrow */
-/* bn_sub_words: r[i] = a[i] - b[i] - borrow over n digits (here d, a, b, n). Returns the final borrow.
- * Parameters: d result, a, b, n. */
-unsigned long func_L39_004FE100(unsigned long *r, unsigned long *a, unsigned long *b, s32 n) {
+/* bn_sub_words: multi-word subtraction with borrow, result = minuend - subtrahend over n words
+   of 64 bits, unrolled four times. Returns the final borrow (0 or 1), and 0 at once when n is
+   not positive. */
+unsigned long func_L39_004FE100(unsigned long *result, unsigned long *minuend, unsigned long *subtrahend, s32 n) {
     unsigned long borrow = 0;
-    unsigned long ai;
-    unsigned long bi;
+    unsigned long minuend_word;
+    unsigned long subtrahend_word;
 
     if (n <= 0) {
         return 0;
     }
     {
         for (;;) {
-            ai = a[0];
-            bi = b[0];
-            r[0] = ai - bi - borrow;
-            if (ai != bi) {
-                borrow = ai < bi;
+            minuend_word = minuend[0];
+            subtrahend_word = subtrahend[0];
+            result[0] = minuend_word - subtrahend_word - borrow;
+            if (minuend_word != subtrahend_word) {
+                borrow = minuend_word < subtrahend_word;
             }
             if (--n <= 0) break;
 
-            ai = a[1];
-            bi = b[1];
-            r[1] = ai - bi - borrow;
-            if (ai != bi) {
-                borrow = ai < bi;
+            minuend_word = minuend[1];
+            subtrahend_word = subtrahend[1];
+            result[1] = minuend_word - subtrahend_word - borrow;
+            if (minuend_word != subtrahend_word) {
+                borrow = minuend_word < subtrahend_word;
             }
             if (--n <= 0) break;
 
-            ai = a[2];
-            bi = b[2];
-            r[2] = ai - bi - borrow;
-            if (ai != bi) {
-                borrow = ai < bi;
+            minuend_word = minuend[2];
+            subtrahend_word = subtrahend[2];
+            result[2] = minuend_word - subtrahend_word - borrow;
+            if (minuend_word != subtrahend_word) {
+                borrow = minuend_word < subtrahend_word;
             }
             if (--n <= 0) break;
 
-            ai = a[3];
-            bi = b[3];
-            r[3] = ai - bi - borrow;
-            if (ai != bi) {
-                borrow = ai < bi;
+            minuend_word = minuend[3];
+            subtrahend_word = subtrahend[3];
+            result[3] = minuend_word - subtrahend_word - borrow;
+            if (minuend_word != subtrahend_word) {
+                borrow = minuend_word < subtrahend_word;
             }
             if (--n <= 0) break;
 
-            a += 4;
-            b += 4;
-            r += 4;
+            minuend += 4;
+            subtrahend += 4;
+            result += 4;
         }
     }
     return borrow;

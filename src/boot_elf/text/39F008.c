@@ -396,42 +396,48 @@ extern u8 D_001CBBD0[];
 extern u8 D_00332388[];
 extern u8 D_00332618[];
 extern void func_003A0470();
-s32 func_0039F008(s32 a, s32 b) {
-    u8 *q;
-    s32 old;
+/* Queues an autosave to the memory card. A nonzero enable turns the pending flag at +0x17C on,
+   and nothing is saved while it is clear. A non-negative level is recorded in the save in place
+   of the current one. Does nothing and returns 0 in levels 0x1E to 0x24 and for a few special
+   level arguments; with no usable card it returns whether enable is 0; otherwise it returns
+   whether operation 0xF (the autosave) is now queued. */
+s32 func_0039F008(s32 enable, s32 level) {
+    u8 *level_flag;
+    s32 saved_level_flag;
     if ((u32)(D_001D4CF0 - 0x1E) < 7) return 0;
-    if (b == 0x18) return 0;
-    if ((u32)(b - 0x1F) < 5) b = 3;
+    if (level == 0x18) return 0;
+    if ((u32)(level - 0x1F) < 5) level = 3;
     if (D_001D545C == 0x1E) return 0;
     if (D_001D545C == 0x24) return 0;
-    if (b == 0x1E) return 0;
-    if (b == 0x24) return 0;
+    if (level == 0x1E) return 0;
+    if (level == 0x24) return 0;
     func_12BE28(&D_1D4BE0);
     func_13AD58(&D_1D4BE0);
     func_003A0470();
     func_0039FE68(D_1A9318 + (D_001D545C << 11));
-    if (D_142430_0039F008.f148 == -1 || ((S_399C90 *)((u8 *)&D_142430_0039F008 + D_142430_0039F008.f148 * 0xA0))->h18 < 0) return a == 0;
-    D_142430_0039F008.f17C |= a;
+    if (D_142430_0039F008.f148 == -1 || ((S_399C90 *)((u8 *)&D_142430_0039F008 + D_142430_0039F008.f148 * 0xA0))->h18 < 0) return enable == 0;
+    D_142430_0039F008.f17C |= enable;
     if (D_142430_0039F008.f17C != 0) {
-        if (a == 0) D_001D4CEC_0039F008 |= 0x200;
+        if (enable == 0) D_001D4CEC_0039F008 |= 0x200;
         if (D_142430_0039F008.f15C < 3 && D_142430_0039F008.f164 < 0) {
             D_142430_0039F008.f150 = D_001D545C;
-            old = 0;
-            if (b >= 0) {
-                D_001D545C = b;
-                q = &D_001D5570[b];
-                old = *q;
-                if (old == 0) *q = 1;
+            saved_level_flag = 0;
+            if (level >= 0) {
+                D_001D545C = level;
+                level_flag = &D_001D5570[level];
+                saved_level_flag = *level_flag;
+                if (saved_level_flag == 0) *level_flag = 1;
             }
             D_142430_0039F008.e[D_142430_0039F008.h18].f4 = D_142660_0039F008.f0;
             D_142430_0039F008.e[D_142430_0039F008.h18].f0 = D_001D545C;
             D_142430_0039F008.e[D_142430_0039F008.h18].fC = D_001D5528;
             *(V8_399C90 *)((u8 *)&D_142430_0039F008 + D_142430_0039F008.h18 * 0x1C + 0x40) = D_1D4BE0;
             D_142430_0039F008.e[D_142430_0039F008.h18].f8 = D_142660_0039F008.b32;
+            /* Serialize the global data, then the data of the level really being played. */
             func_0039EBA8(D_001C5BD0, 0, D_00332388);
             func_0039EBA8(D_001CBBD0, D_142430_0039F008.f150, D_00332618);
-            if (b >= 0) {
-                D_001D5570[D_001D545C] = old;
+            if (level >= 0) {
+                D_001D5570[D_001D545C] = saved_level_flag;
                 D_001D545C = D_142430_0039F008.f150;
             }
             if (D_142430_0039F008.f164 < 0) {

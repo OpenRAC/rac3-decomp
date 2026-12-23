@@ -26,26 +26,28 @@ extern u8 D_1FE020[];
 extern u8 D_225660[];
 extern void func_L39_005C1700(s32 a0, s32 a1, s32 a2, void *a3, s32 a4);
 
-void func_L39_005C2C78(void *a0, long a1)
+/* Playback callback for a moby stream: stores the handle in the channel and its sound slot and
+   marks the channel started. A zero handle means the request failed, so it is made again. */
+void func_L39_005C2C78(void *handle, long context)
 {
-    Rec_005C2C78 *n = (Rec_005C2C78 *)a1;
-    Glob_005C2C78 *g;
-    s32 i;
+    Rec_005C2C78 *channel = (Rec_005C2C78 *)context;
+    Glob_005C2C78 *stream;
+    s32 slot_index;
 
-    if (n == 0)
+    if (channel == 0)
         return;
-    n->f0 = a0;
-    i = n->f20;
-    if (i >= 0) {
-        Slot_005C2C78 *s = (Slot_005C2C78 *)(D_1FE020 + (i << 7));
-        s->fC0 = a0;
+    channel->f0 = handle;
+    slot_index = channel->f20;
+    if (slot_index >= 0) {
+        Slot_005C2C78 *slot = (Slot_005C2C78 *)(D_1FE020 + (slot_index << 7));
+        slot->fC0 = handle;
     }
-    if (a0 != 0) {
-        if (n->h0A == 1)
-            n->h0A = 2;
+    if (handle != 0) {
+        if (channel->h0A == 1)
+            channel->h0A = 2;
     } else {
-        g = (Glob_005C2C78 *)D_225660;
-        func_L39_005C1700(g->h98, g->h9C, g->fB0, g->f94, g->h9A);
+        stream = (Glob_005C2C78 *)D_225660;
+        func_L39_005C1700(stream->h98, stream->h9C, stream->fB0, stream->f94, stream->h9A);
     }
 }
 /* localdecomp:end func_L39_005C2C78 */

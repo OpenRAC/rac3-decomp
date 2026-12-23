@@ -523,12 +523,14 @@ extern void func_0013A190_0013A368(u32);
 extern void func_0013A208_0013A368(u32);
 
 /* localdecomp:start func_0013A520 */
-void func_0013A520(s32 a) {
-    s32 r = func_00124920();
+/* Writes chcr to the control register of DMA channel 4 (IPU input) while the DMA controller is
+   suspended and interrupts are disabled. */
+void func_0013A520(s32 chcr) {
+    s32 interrupts_were_enabled = func_00124920();
     *(volatile u32 *)0x1000F590 = *(volatile u32 *)0x1000F520 | 0x10000;
-    *(volatile s32 *)0x1000B400 = a;
+    *(volatile s32 *)0x1000B400 = chcr;
     *(volatile u32 *)0x1000F590 = *(volatile u32 *)0x1000F520 & 0xFFFEFFFF;
-    if (r != 0) {
+    if (interrupts_were_enabled != 0) {
         func_00124970();
     }
 }
@@ -544,6 +546,8 @@ void func_0013A520(int x);
 #define IPU_CTRL_13A598 (*(volatile s32 *)0x10002010)
 #define IPU_IN_13A598 (*(volatile u128_13A598 *)0x10007010)
 
+/* Initializes the IPU: stops its input DMA, resets it, loads the intra and non-intra
+   quantization matrices, the color lookup table and zero thresholds, then resets it again. */
 void func_0013A598(void)
 {
     func_0013A520(1);
@@ -561,6 +565,7 @@ void func_0013A598(void)
     IPU_IN_13A598 = D_001417B0[4];
     IPU_IN_13A598 = D_001417B0[4];
     IPU_IN_13A598 = D_001417B0[4];
+    /* Commands: load the intra matrix (0x50), then the non-intra one (0x58). */
     IPU_CMD_13A598 = 0x50000000;
     while (IPU_CTRL_13A598 < 0) {
     }
@@ -569,6 +574,7 @@ void func_0013A598(void)
     }
     IPU_IN_13A598 = D_00141800[0];
     IPU_IN_13A598 = D_00141800[1];
+    /* Load the color table just sent (0x60), then set both thresholds to zero (0x90). */
     IPU_CMD_13A598 = 0x60000000;
     while (IPU_CTRL_13A598 < 0) {
     }
@@ -591,13 +597,15 @@ extern s32 func_00123430();
 extern void func_00123840();
 extern s32 func_001236C0();
 
+/* Returns the console's ROM version string, reading the first 14 bytes of rom0:ROMVER into a
+   buffer on the first call. */
 s8 *func_0013A7D0(void) {
-    s32 r;
+    s32 fd;
     if (D_00141838_0013A7D0[0] == 0) {
-        r = func_00123430(D_00152270_0013A7D0, 1);
-        if (r >= 0) {
-            func_00123840(r, D_00141838_0013A7D0, 0xE);
-            func_001236C0(r);
+        fd = func_00123430(D_00152270_0013A7D0, 1);
+        if (fd >= 0) {
+            func_00123840(fd, D_00141838_0013A7D0, 0xE);
+            func_001236C0(fd);
         }
     }
     return D_00141838_0013A7D0;
@@ -607,11 +615,13 @@ s8 *func_0013A7D0(void) {
 /* localdecomp:start func_0013A840 */
 extern u8 D_00141838[];
 extern s8 *func_0013A7D0_0013A840(void);
+/* Returns true on a T10000 development console, which is told by a 'T' as the fifth character of
+   the ROM version. */
 s32 func_0013A840(void) {
-    s8 *p = (s8 *)D_00141838;
-    if (*p == 0) {
+    s8 *rom_version = (s8 *)D_00141838;
+    if (*rom_version == 0) {
         func_0013A7D0_0013A840();
     }
-    return *(s8 *)(p + 4) == 0x54;
+    return *(s8 *)(rom_version + 4) == 0x54;
 }
 /* localdecomp:end func_0013A840 */

@@ -33,41 +33,43 @@ typedef struct { u8 pad0[0x150]; s16 x; s16 y; } S_3CBAC0;
 extern S_3CBAC0 D_001CFEC0;
 extern u32 *D_001DA050_003D1030;
 extern void func_003A9440(s32, unsigned long);
+/* Appends a GIF packet of 32-pixel-wide vertical strips covering the whole screen, with the GS
+   test and alpha set up for the shadow pass. */
 void func_003D1030(void) {
-    S_3CBAC0 *s = &D_001CFEC0;
-    s32 x = s->x;
-    s32 y = s->y;
-    s32 n = x / 32;
+    S_3CBAC0 *screen = &D_001CFEC0;
+    s32 width = screen->x;
+    s32 height = screen->y;
+    s32 strip_count = width / 32;
     s32 i;
-    unsigned long *q;
-    s32 k;
+    unsigned long *gs;
+    s32 out;
     func_003A9440(0x42, 0x64);
-    D_001DA050_003D1030[0] = (n + 5) | 0x10000000;
+    D_001DA050_003D1030[0] = (strip_count + 5) | 0x10000000;
     D_001DA050_003D1030[1] = 0;
     D_001DA050_003D1030[2] = 0;
-    D_001DA050_003D1030[3] = (n + 5) | 0x50000000;
+    D_001DA050_003D1030[3] = (strip_count + 5) | 0x50000000;
     D_001DA050_003D1030 += 4;
-    q = (unsigned long *)D_001DA050_003D1030;
-    q[0] = 0x1000000000000001UL;
-    q[1] = 0xE;
-    q[2] = 0x35001;
-    q[3] = 0x47;
-    q[4] = 0x2400000000008001UL;
-    q[5] = 0x10;
-    q[6] = 0x146;
-    q[7] = 0x80808080;
-    q[8] = (n | 0x8000) | 0x2400000000000000UL;
-    q[9] = 0x44;
+    gs = (unsigned long *)D_001DA050_003D1030;
+    gs[0] = 0x1000000000000001UL;
+    gs[1] = 0xE;
+    gs[2] = 0x35001;
+    gs[3] = 0x47;
+    gs[4] = 0x2400000000008001UL;
+    gs[5] = 0x10;
+    gs[6] = 0x146;
+    gs[7] = 0x80808080;
+    gs[8] = (strip_count | 0x8000) | 0x2400000000000000UL;
+    gs[9] = 0x44;
     i = 0;
-    if (i < n) {
-        k = 10;
+    if (i < strip_count) {
+        out = 10;
         do {
-            q[k++] = (0x8000 - x * 8 + i * 0x200) | ((unsigned long)(0x8000 - y * 8) << 16);
-            q[k++] = (0x8200 - x * 8 + i * 0x200) | ((unsigned long)(y * 8 + 0x7FF0) << 16);
+            gs[out++] = (0x8000 - width * 8 + i * 0x200) | ((unsigned long)(0x8000 - height * 8) << 16);
+            gs[out++] = (0x8200 - width * 8 + i * 0x200) | ((unsigned long)(height * 8 + 0x7FF0) << 16);
             i++;
-        } while (i < n);
+        } while (i < strip_count);
     }
-    D_001DA050_003D1030 += n * 4 + 20;
+    D_001DA050_003D1030 += strip_count * 4 + 20;
 }
 /* localdecomp:end func_003D1030 */
 
@@ -75,40 +77,41 @@ void func_003D1030(void) {
 typedef struct { u8 pad0[0x150]; s16 x; s16 y; } S_3CBC70;
 extern S_3CBC70 D_001CFEC0_003D11E0;
 extern u32 *D_001DA050_003D11E0;
+/* Appends full-screen 32-pixel-wide strips in the color rgba, followed by a flush tag. */
 void func_003D11E0(s32 rgba) {
-    S_3CBC70 *s = &D_001CFEC0_003D11E0;
-    s32 x = s->x;
-    s32 y = s->y;
-    s32 n = x / 32;
+    S_3CBC70 *screen = &D_001CFEC0_003D11E0;
+    s32 width = screen->x;
+    s32 height = screen->y;
+    s32 strip_count = width / 32;
     s32 i;
-    unsigned long *q;
-    s32 k;
-    D_001DA050_003D11E0[0] = (n + 5) | 0x10000000;
+    unsigned long *gs;
+    s32 out;
+    D_001DA050_003D11E0[0] = (strip_count + 5) | 0x10000000;
     D_001DA050_003D11E0[1] = 0;
     D_001DA050_003D11E0[2] = 0;
-    D_001DA050_003D11E0[3] = (n + 5) | 0x50000000;
+    D_001DA050_003D11E0[3] = (strip_count + 5) | 0x50000000;
     D_001DA050_003D11E0 += 4;
-    q = (unsigned long *)D_001DA050_003D11E0;
-    q[0] = 0x1000000000000001UL;
-    q[1] = 0xE;
-    q[2] = 0x35801;
-    q[3] = 0x47;
-    q[4] = 0x2400000000000001UL;
-    q[5] = 0x10;
-    q[6] = 0x146;
-    q[7] = rgba;
-    q[8] = (n | 0x8000) | 0x2400000000000000UL;
-    q[9] = 0x44;
+    gs = (unsigned long *)D_001DA050_003D11E0;
+    gs[0] = 0x1000000000000001UL;
+    gs[1] = 0xE;
+    gs[2] = 0x35801;
+    gs[3] = 0x47;
+    gs[4] = 0x2400000000000001UL;
+    gs[5] = 0x10;
+    gs[6] = 0x146;
+    gs[7] = rgba;
+    gs[8] = (strip_count | 0x8000) | 0x2400000000000000UL;
+    gs[9] = 0x44;
     i = 0;
-    if (i < n) {
-        k = 10;
+    if (i < strip_count) {
+        out = 10;
         do {
-            q[k++] = (0x8000 - x * 8 + i * 0x200) | ((unsigned long)(0x8000 - y * 8) << 16);
-            q[k++] = (0x8200 - x * 8 + i * 0x200) | ((unsigned long)(y * 8 + 0x7FF0) << 16);
+            gs[out++] = (0x8000 - width * 8 + i * 0x200) | ((unsigned long)(0x8000 - height * 8) << 16);
+            gs[out++] = (0x8200 - width * 8 + i * 0x200) | ((unsigned long)(height * 8 + 0x7FF0) << 16);
             i++;
-        } while (i < n);
+        } while (i < strip_count);
     }
-    D_001DA050_003D11E0 += n * 4 + 20;
+    D_001DA050_003D11E0 += strip_count * 4 + 20;
     D_001DA050_003D11E0[0] = 0x10000000;
     D_001DA050_003D11E0[1] = 0;
     D_001DA050_003D11E0[2] = 0x13000000;
@@ -154,15 +157,18 @@ extern void func_003D1EC0(s32, s32);
 extern void func_003D2520(s32, s32);
 extern void func_003D27C0(s32);
 
-void func_003D13B0(R_003CBE40 *q) {
-    R_003CBE40 *r;
-    Q_003CBE40 *start;
-    s32 a, b, k, res, n;
-    f32 v0[4];
-    f32 v1[4];
+/* Draws the shadows: for each caster group, builds its shapes, projects them between two planes
+   and writes the resulting volumes in two passes, then darkens the screen through the mask left
+   behind. */
+void func_003D13B0(R_003CBE40 *next) {
+    R_003CBE40 *caster;
+    Q_003CBE40 *tag;
+    s32 a, b, shape, clip_result, qwords;
+    f32 top_plane[4];
+    f32 bottom_plane[4];
 
     func_003D1030();
-    r = q;
+    caster = next;
     D_001DA050[0]->x0 = 0x30000007;
     D_001DA050[0]->x4 = D_1420B0;
     D_001DA050[0]->x8 = 0x13000000;
@@ -171,7 +177,7 @@ void func_003D13B0(R_003CBE40 *q) {
     D_001DA050[0]->x4 = D_003801F0;
     D_001DA050[0]->x8 = 0x13000000;
     D_001DA050[0]->xC = 0x50000003;
-    start = D_001DA050[0] + 1;
+    tag = D_001DA050[0] + 1;
     D_001DA6E0 = (D_1CFEC0.x150 >> 1) - 0x800;
     D_001DA6E4 = (D_1CFEC0.x152 >> 1) - 0x800;
     D_001DA050[0] = D_001DA050[0] + 2;
@@ -182,27 +188,27 @@ void func_003D13B0(R_003CBE40 *q) {
         b = 2;
         a = 1;
     }
-    while (r->x0 != 0) {
-        q++;
-        func_003D0EC8(r->x20, 1000.0f);
-        v1[0] = v0[0] = r->x10;
-        v1[1] = v0[1] = r->x14;
-        v1[2] = v0[2] = r->x18;
-        v0[3] = -r->x8 - r->xC;
-        v1[3] = -r->x8 + r->xC;
-        for (k = 0; k < r->x0; k++) {
-            q = (R_003CBE40 *)func_003D0FD8((s16 *)q);
-            func_003D1E28(v0, v1);
-            if (r->x4 != 0) {
-                res = func_003D20B0(0x70000000, D_001DA6F0);
+    while (caster->x0 != 0) {
+        next++;
+        func_003D0EC8(caster->x20, 1000.0f);
+        bottom_plane[0] = top_plane[0] = caster->x10;
+        bottom_plane[1] = top_plane[1] = caster->x14;
+        bottom_plane[2] = top_plane[2] = caster->x18;
+        top_plane[3] = -caster->x8 - caster->xC;
+        bottom_plane[3] = -caster->x8 + caster->xC;
+        for (shape = 0; shape < caster->x0; shape++) {
+            next = (R_003CBE40 *)func_003D0FD8((s16 *)next);
+            func_003D1E28(top_plane, bottom_plane);
+            if (caster->x4 != 0) {
+                clip_result = func_003D20B0(0x70000000, D_001DA6F0);
             } else {
                 func_003D1EC0(0x70000000, D_001DA6F0);
-                res = 0;
+                clip_result = 0;
             }
-            if (res != 0) {
+            if (clip_result != 0) {
                 func_003D2520(a, D_001D9344);
                 func_003D2520(b, D_001D9340);
-                if (res & 0x20) {
+                if (clip_result & 0x20) {
                     func_003D27C0(D_001D9340);
                 }
             } else {
@@ -210,14 +216,14 @@ void func_003D13B0(R_003CBE40 *q) {
                 func_003D2380(b, D_001D9340);
             }
         }
-        r = q;
+        caster = next;
     }
-    n = D_001DA050[0] - start - 1;
-    if (n > 0) {
-        start->x0 = n | 0x10000000;
-        start->x4 = 0;
-        start->x8 = 0;
-        start->xC = n | 0x50000000;
+    qwords = D_001DA050[0] - tag - 1;
+    if (qwords > 0) {
+        tag->x0 = qwords | 0x10000000;
+        tag->x4 = 0;
+        tag->x8 = 0;
+        tag->xC = qwords | 0x50000000;
     } else {
         D_001DA050[0]--;
     }

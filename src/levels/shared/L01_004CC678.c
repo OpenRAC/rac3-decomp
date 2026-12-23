@@ -2,7 +2,8 @@
 
 /* localdecomp:start func_L01_004CC678 */
 extern void func_003AA910_004CC678();
- 
+
+/* Calls func_003AA910 and nothing else. */
 void func_L01_004CC678(void) {
     func_003AA910_004CC678();
 }
@@ -10,7 +11,8 @@ void func_L01_004CC678(void) {
 
 /* localdecomp:start func_L01_004CC698 */
 extern void func_003AA910_004CC698();
- 
+
+/* Calls func_003AA910 and nothing else. */
 void func_L01_004CC698(void) {
     func_003AA910_004CC698();
 }
@@ -21,9 +23,11 @@ extern s32 D_L01_001DB138[];
 extern void func_L01_004CC418();
 
 extern s32 D_L01_001DB138[2];
-void func_L01_004CC6B8(void **p, s32 f) {
-    *p = D_L01_001DB138;
-    func_L01_004CC418(p, f);
+/* Destructor of a derived widget class: sets its vtable, then runs the base destructor with the
+   same flags. */
+void func_L01_004CC6B8(void **object, s32 flags) {
+    *object = D_L01_001DB138;
+    func_L01_004CC418(object, flags);
 }
 /* localdecomp:end func_L01_004CC6B8 */
 
@@ -32,8 +36,10 @@ extern s32 D_L01_001DB120[];
 extern void func_L01_004CC418();
 
 extern s32 D_L01_001DB120[2];
-void func_L01_004CC6D8(void **p, s32 f) {
-    *p = D_L01_001DB120;
-    func_L01_004CC418(p, f);
+/* Destructor of another derived widget class: sets its vtable, then runs the base destructor
+   with the same flags. */
+void func_L01_004CC6D8(void **object, s32 flags) {
+    *object = D_L01_001DB120;
+    func_L01_004CC418(object, flags);
 }
 /* localdecomp:end func_L01_004CC6D8 */

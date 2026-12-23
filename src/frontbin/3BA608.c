@@ -10,32 +10,35 @@ extern void (*D_00226A00[])(s32);
 /* --- end of declarations from other files --- */
 
 /* localdecomp:start func_003BA608 */
-void func_003BA608(void *arg0) {
-    f32 var_f0;
-    f32 var_f1;
-    s32 temp_v1;
+/* Advances the list's scroll offset (+0x58) by one frame in the direction and at the speed given
+   by the scroll state at +0x1C: 1 and 3 scroll one way, 2 and 4 the other, and 3 and 4 are four
+   times as fast. */
+void func_003BA608(void *list) {
+    f32 speed;
+    f32 direction;
+    s32 scroll_state;
 
-    temp_v1 = (*(s32 *)((u8 *)(arg0) + 0x1C));
-    var_f0 = 0.0048076925f;
-    switch (temp_v1) {                              /* irregular */
+    scroll_state = (*(s32 *)((u8 *)(list) + 0x1C));
+    speed = 0.0048076925f;
+    switch (scroll_state) {                              /* irregular */
     case 1:
-        var_f1 = -1.0f;
+        direction = -1.0f;
         break;
     case 3:
-        var_f1 = -1.0f;
-        var_f0 = 0.01923077f;
+        direction = -1.0f;
+        speed = 0.01923077f;
         break;
     case 2:
-        var_f1 = 1.0f;
+        direction = 1.0f;
         break;
     case 4:
-        var_f1 = 1.0f;
-        var_f0 = 0.01923077f;
+        direction = 1.0f;
+        speed = 0.01923077f;
         break;
     default:
-        var_f1 = 0.0f;
+        direction = 0.0f;
         break;
     }
-    (*(f32 *)((u8 *)(arg0) + 0x58)) = (f32) ((*(f32 *)((u8 *)(arg0) + 0x58)) + (var_f1 * var_f0));
+    (*(f32 *)((u8 *)(list) + 0x58)) = (f32) ((*(f32 *)((u8 *)(list) + 0x58)) + (direction * speed));
 }
 /* localdecomp:end func_003BA608 */

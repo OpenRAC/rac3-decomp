@@ -10,40 +10,43 @@ extern void func_L01_003F2278(s32, void *);
 /* localdecomp:start func_L39_00667540 */
 struct P_00667540;
 typedef struct { u8 p0[0xAA]; s16 hAA; u8 pAC[0xC]; s32 wB8; u8 pBC[2]; u8 bBE; } T_00667540;
-typedef struct { u8 p0[0x2D0]; T_00667540 *w2D0; u8 p2D4[4]; struct P_00667540 *w2D8; u8 p2DC[0x1C]; s32 w2F8; } X_00667540;
+typedef struct { u8 p0[0x2D0]; T_00667540 *moby; u8 p2D4[4]; struct P_00667540 *driver; u8 p2DC[0x1C]; s32 flags; } X_00667540;
 typedef struct { u8 p0[0x34]; s32 (*f34)(struct P_00667540 *, s32, s32, s32, s32); } V_00667540;
-typedef struct P_00667540 { u8 p0[0x14]; V_00667540 *vt; u8 p18[0x19F2]; u8 b1A0A; u8 p1A0B[0xB19]; s32 w2524; X_00667540 *w2528; s32 w252C; u8 p2530[4]; void *w2534; u8 p2538[0x10]; s32 w2548; s32 w254C; } P_00667540;
+typedef struct P_00667540 { u8 p0[0x14]; V_00667540 *vt; u8 p18[0x19F2]; u8 b1A0A; u8 p1A0B[0xB19]; s32 w2524; X_00667540 *vehicle; s32 w252C; u8 p2530[4]; void *w2534; u8 p2538[0x10]; s32 team; s32 seat_state; } P_00667540;
 extern s32 func_L39_0061BF68(void *);
 extern void func_L01_003F2278(s32, void *);
 extern s32 func_L39_00648840(P_00667540 *, s32);
 extern void func_L39_00648960(P_00667540 *, s32);
 
-void func_L39_00667540(X_00667540 *x, P_00667540 *p) {
-    s32 r = func_L39_0061BF68(p);
-    if (r >= 0) func_L01_003F2278(0, p->w2534);
-    x->w2D8 = p;
-    x->w2F8 &= 0xFFFFFBD1;
-    x->w2D0->wB8 = p->w2524;
-    p->w254C = 5;
-    p->w2528 = x;
-    p->w252C = 0;
-    p->vt->f34(p, 0x31, 1, 0, 1);
-    if (r >= 0 || !(x->w2F8 & 0x4000000)) p->b1A0A = 1;
-    if (p->w2548 == 0) {
-        x->w2D0->bBE |= 0x10;
-        x->w2D0->bBE &= 0xF7;
-    } else if (p->w2548 == 1) {
-        x->w2D0->bBE |= 8;
-        x->w2D0->bBE &= 0xEF;
+/* Seats a player as a vehicle's driver: links the two, puts the hero in state 0x31, sets the
+   team bit on the vehicle moby, shows the first-time help for the vehicle's class and flags the
+   vehicle as driven locally (4) or remotely (0x20). */
+void func_L39_00667540(X_00667540 *vehicle, P_00667540 *player) {
+    s32 local_index = func_L39_0061BF68(player);
+    if (local_index >= 0) func_L01_003F2278(0, player->w2534);
+    vehicle->driver = player;
+    vehicle->flags &= 0xFFFFFBD1;
+    vehicle->moby->wB8 = player->w2524;
+    player->seat_state = 5;
+    player->vehicle = vehicle;
+    player->w252C = 0;
+    player->vt->f34(player, 0x31, 1, 0, 1);
+    if (local_index >= 0 || !(vehicle->flags & 0x4000000)) player->b1A0A = 1;
+    if (player->team == 0) {
+        vehicle->moby->bBE |= 0x10;
+        vehicle->moby->bBE &= 0xF7;
+    } else if (player->team == 1) {
+        vehicle->moby->bBE |= 8;
+        vehicle->moby->bBE &= 0xEF;
     }
-    if (x->w2D0->hAA == 0x107C) {
-        if (func_L39_00648840(p, 0x1A) == 0) func_L39_00648960(p, 0x1A);
-    } else if (x->w2D0->hAA == 0x107E) {
-        if (func_L39_00648840(p, 0x19) == 0) func_L39_00648960(p, 0x19);
-    } else if (x->w2D0->hAA == 0x10C2) {
-        if (func_L39_00648840(p, 7) == 0) func_L39_00648960(p, 7);
+    if (vehicle->moby->hAA == 0x107C) {
+        if (func_L39_00648840(player, 0x1A) == 0) func_L39_00648960(player, 0x1A);
+    } else if (vehicle->moby->hAA == 0x107E) {
+        if (func_L39_00648840(player, 0x19) == 0) func_L39_00648960(player, 0x19);
+    } else if (vehicle->moby->hAA == 0x10C2) {
+        if (func_L39_00648840(player, 7) == 0) func_L39_00648960(player, 7);
     }
-    if (r < 0) x->w2F8 |= 0x20;
-    else x->w2F8 |= 4;
+    if (local_index < 0) vehicle->flags |= 0x20;
+    else vehicle->flags |= 4;
 }
 /* localdecomp:end func_L39_00667540 */

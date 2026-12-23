@@ -50,9 +50,9 @@ typedef struct Rec_004133A8 {
 
 typedef struct Sub_004133A8 {
     u8 pad0[0x1C];
-    s32 w1C;
+    s32 team;
     u8 pad20[0x20];
-    s32 w40;
+    s32 any_team;
 } Sub_004133A8;
 
 typedef struct Ent_004133A8 {
@@ -63,12 +63,12 @@ typedef struct Ent_004133A8 {
 typedef struct Own_004133A8 {
     s32 w0;
     u8 pad4[0x18];
-    s32 w1C;
+    s32 vehicle_index;
     u8 pad20[0x20];
-    s16 h40[4];
+    s16 prompt_timer[4];
     s32 w48[2];
-    s32 w50[4];
-    s32 w60[4];
+    s32 standing_player[4];
+    s32 prompt_text[4];
 } Own_004133A8;
 
 extern u8 *D_L40_00241640;
@@ -81,41 +81,46 @@ __asm__(".extern D_L40_00241640, 16");
 __asm__(".extern D_L40_00241120, 16");
 __asm__(".extern D_L40_0024845C, 16");
 
-static __inline__ u32 Decode_004133A8(u8 *q) {
+/* Unscrambles the byte-keyed value stored at q: gathers 8 bytes from a table picked by the key
+   byte and the address, XORs them with the address and returns the second word; 0 when the key
+   byte is 0. */
+static __inline__ u32 Decode_004133A8(u8 *field) {
     Buf_004133A8 buf;
-    s32 n, k, m, i;
-    u32 r;
-    u8 *d;
+    s32 key, phase, base, i;
+    u32 value;
+    u8 *out;
 
-    if (*q == 0) {
-        r = 0;
+    if (*field == 0) {
+        value = 0;
     } else {
-    n = *q;
-    k = ((u32)q - n) & 7;
-    m = n + 1;
-    d = buf.b;
+    key = *field;
+    phase = ((u32)field - key) & 7;
+    base = key + 1;
+    out = buf.b;
     for (i = 0; i < 40; i += 5) {
-        *d++ = D_L40_003BFE20[m + ((k + i) & 7) * 255];
+        *out++ = D_L40_003BFE20[base + ((phase + i) & 7) * 255];
     }
-    buf.w[0] ^= (u32)q;
+    buf.w[0] ^= (u32)field;
     buf.w[1] ^= buf.w[0];
-        r = buf.w[1];
+        value = buf.w[1];
     }
-    return r;
+    return value;
 }
 
-static __inline__ s32 IsState_004133A8(u8 *o, u32 st) {
-    u8 r;
+/* Returns 1 when the player has an object at +0x2530 with byte +0x27B set and the scrambled
+   state at +0x19E4 equals the given one, else 0. */
+static __inline__ s32 IsState_004133A8(u8 *player, u32 state) {
+    u8 result;
 
-    if (*(u8 **)(o + 0x2530) != 0) {
-        r = 0;
-        if ((*(u8 **)(o + 0x2530))[0x27B] != 0 && (Decode_004133A8(o + 0x19E4) ^ st) == 0) {
-            r |= 1;
+    if (*(u8 **)(player + 0x2530) != 0) {
+        result = 0;
+        if ((*(u8 **)(player + 0x2530))[0x27B] != 0 && (Decode_004133A8(player + 0x19E4) ^ state) == 0) {
+            result |= 1;
         }
     } else {
-        r = 0;
+        result = 0;
     }
-    return r;
+    return result;
 }
 
 /* vehicle_pad_update: update of a vehicle pad (the place a player calls for or climbs into a vehicle): state 0 hides itself when the settings byte D_L40_00241640 +0x195 is 0, else makes its guber; state 1 each frame
@@ -137,7 +142,7 @@ void func_L40_004133A8(u8 *pad) {
     s32 vehicle_team;
     s32 any_team;
     s32 player_index;
-    s32 a1;
+    s32 flag;
     u8 *vehicle;
     s32 j;
 
@@ -153,7 +158,7 @@ void func_L40_004133A8(u8 *pad) {
         }
         func_L39_0066C828(pad, -1, 1);
         for (j = 3; j >= 0; j--) {
-            pad_vars->h40[j] = 0;
+            pad_vars->prompt_timer[j] = 0;
         }
         func_L01_004450F0(pad, 1, -1);
         return;
@@ -168,13 +173,13 @@ void func_L40_004133A8(u8 *pad) {
     vehicle_team = -1;
     vehicle = 0;
     any_team = 1;
-    if (pad_vars->w1C >= 0) {
-        Sub_004133A8 *sb;
+    if (pad_vars->vehicle_index >= 0) {
+        Sub_004133A8 *vehicle_vars;
 
-        vehicle = D_L40_0024845C + pad_vars->w1C * 256;
-        sb = ((Ent_004133A8 *)vehicle)->p68;
-        any_team = sb->w40;
-        vehicle_team = D_L40_0035746C[0]->w88[sb->w1C];
+        vehicle = D_L40_0024845C + pad_vars->vehicle_index * 256;
+        vehicle_vars = ((Ent_004133A8 *)vehicle)->p68;
+        any_team = vehicle_vars->any_team;
+        vehicle_team = D_L40_0035746C[0]->w88[vehicle_vars->team];
         if (*(s32 *)(D_L40_00241640 + 0x180) == 2) {
             any_team = 1;
         } else if (*(s32 *)(D_L40_00241640 + 0x180) == 1) {
@@ -185,22 +190,22 @@ void func_L40_004133A8(u8 *pad) {
         player = func_L39_0061BF38(player_index);
         func_0038CB00((u8 *)pad_vars + 0x40 + player[0x24C9] * 2);
         if (player != 0) {
-            pad_vars->w50[player[0x24C9]] = 0;
+            pad_vars->standing_player[player[0x24C9]] = 0;
             if (*(s32 *)(player + 0x2CC) == (s32)pad) {
                 if ((Decode_004133A8(player + 0x19E6) ^ 0x14) != 0) {
                     if ((u8)IsState_004133A8(player, 0x31)) {
                         continue;
                     }
                     if (*(s16 *)(player + 0x2DE) < 0xC && D_L40_003AA6E0[*(s32 *)(player + 0x2544)].w0 != 5) {
-                        a1 = *(s32 *)(player + 0x251C) != 0;
-                        pad_vars->w50[player[0x24C9]] = (s32)player;
-                        if ((any_team != 0 || vehicle_team == *(s32 *)(player + 0x2548)) && a1 == 0) {
+                        flag = *(s32 *)(player + 0x251C) != 0;
+                        pad_vars->standing_player[player[0x24C9]] = (s32)player;
+                        if ((any_team != 0 || vehicle_team == *(s32 *)(player + 0x2548)) && flag == 0) {
                             D_L40_003AA6E0[*(s32 *)(player + 0x2544)].w0 = 4;
                             D_L40_003AA6E0[*(s32 *)(player + 0x2544)].w8 = 10;
                             if (vehicle != 0) {
-                                pad_vars->w60[player[0x24C9]] = 0xA40;
+                                pad_vars->prompt_text[player[0x24C9]] = 0xA40;
                             } else {
-                                pad_vars->w60[player[0x24C9]] = 0xA41;
+                                pad_vars->prompt_text[player[0x24C9]] = 0xA41;
                             }
                             if ((*(s32 *)(*(u8 **)(player + 0x2534) + 0x1A4) & 0x10) != 0) {
                                 if (func_L39_006626C8(pad, *(s32 *)(player + 0x2544)) != 0) {
@@ -219,28 +224,28 @@ void func_L40_004133A8(u8 *pad) {
                                 return;
                             }
                         } else {
-                            pad_vars->w60[player[0x24C9]] = -1;
-                            if (a1 != 0) {
+                            pad_vars->prompt_text[player[0x24C9]] = -1;
+                            if (flag != 0) {
                                 if (*(s32 *)(player + 0x2548) == vehicle_team) {
-                                    pad_vars->w60[player[0x24C9]] = 0x1701;
+                                    pad_vars->prompt_text[player[0x24C9]] = 0x1701;
                                 } else if (*(s32 *)(D_L40_00241640 + 0x180) == 0) {
-                                    pad_vars->w60[player[0x24C9]] = 0xA3F;
+                                    pad_vars->prompt_text[player[0x24C9]] = 0xA3F;
                                 }
                             } else if (*(s32 *)(D_L40_00241640 + 0x180) == 0) {
-                                pad_vars->w60[player[0x24C9]] = 0xA3F;
+                                pad_vars->prompt_text[player[0x24C9]] = 0xA3F;
                             }
                         }
-                        a1 = func_L01_00436620(player[0x24C9]);
-                        if (a1 == 0) {
-                            if (pad_vars->h40[player[0x24C9]] == 0 && pad_vars->w60[player[0x24C9]] != -1) {
-                                func_L01_00451F60(pad_vars->w60[player[0x24C9]], -1, player[0x24C9]);
-                                pad_vars->h40[player[0x24C9]] = 0x15E;
+                        flag = func_L01_00436620(player[0x24C9]);
+                        if (flag == 0) {
+                            if (pad_vars->prompt_timer[player[0x24C9]] == 0 && pad_vars->prompt_text[player[0x24C9]] != -1) {
+                                func_L01_00451F60(pad_vars->prompt_text[player[0x24C9]], -1, player[0x24C9]);
+                                pad_vars->prompt_timer[player[0x24C9]] = 0x15E;
                                 continue;
                             }
                         }
-                        if (a1 != 0) {
-                            if (pad_vars->h40[player[0x24C9]] < 100) {
-                                pad_vars->h40[player[0x24C9]] = 100;
+                        if (flag != 0) {
+                            if (pad_vars->prompt_timer[player[0x24C9]] < 100) {
+                                pad_vars->prompt_timer[player[0x24C9]] = 100;
                             }
                         }
                     }

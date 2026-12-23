@@ -4,16 +4,18 @@
 extern s32 D_L39_0024B840[2];
 extern void (*D_L39_002577D0[][16])(s32);
 
-void func_L39_00578D30(s32 a, void (*fn)(s32)) {
+/* Adds a callback to one of the two per-index callback queues, unless it is already there or the
+   queue holds 16. */
+void func_L39_00578D30(s32 queue, void (*fn)(s32)) {
     s32 i;
-    if (D_L39_0024B840[a] < 16) {
-        for (i = 0; i < D_L39_0024B840[a]; i++) {
-            if (fn == D_L39_002577D0[a][i]) return;
+    if (D_L39_0024B840[queue] < 16) {
+        for (i = 0; i < D_L39_0024B840[queue]; i++) {
+            if (fn == D_L39_002577D0[queue][i]) return;
         }
         {
-            s32 n = D_L39_0024B840[a];
-            D_L39_0024B840[a] = n + 1;
-            D_L39_002577D0[a][n] = fn;
+            s32 count = D_L39_0024B840[queue];
+            D_L39_0024B840[queue] = count + 1;
+            D_L39_002577D0[queue][count] = fn;
         }
     }
 }
@@ -23,9 +25,9 @@ void func_L39_00578D30(s32 a, void (*fn)(s32)) {
 extern s32 D_L39_0024B840[2];
 extern void (*D_L39_002577D0[][16])(s32);
 /* from rac4-decomp's func_0043A470 */
-void func_L39_00578DB8(s32 a) {
+void func_L39_00578DB8(s32 queue) {
     s32 i;
-    for (i = 0; i < D_L39_0024B840[a]; i++) D_L39_002577D0[a][i](a);
-    D_L39_0024B840[a] = 0;
+    for (i = 0; i < D_L39_0024B840[queue]; i++) D_L39_002577D0[queue][i](queue);
+    D_L39_0024B840[queue] = 0;
 }
 /* localdecomp:end func_L39_00578DB8 */

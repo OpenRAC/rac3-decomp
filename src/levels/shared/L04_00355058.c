@@ -34,90 +34,93 @@ extern void func_003C2880(void *);
 extern void func_0038D890(void *, void *, void *, f32);
 extern void func_L01_00404A10(void *, void *);
 
-void func_L04_00355058(u8 *p) {
-    S_355058 *st;
-    u8 *t;
-    u8 *h;
-    u8 *g;
-    vu0_v4 np;
-    u8 info[0x30];
-    vu0_v4 dir;
-    u8 info2[0x30];
-    s32 hit;
+/* Update of an energy bolt: moves it, damages what its path hits, and after 100 frames blows up
+   whatever is around it. State 1 spawns the impact burst and removes the moby; while flying it
+   queues the trail draw. */
+void func_L04_00355058(u8 *moby) {
+    S_355058 *pvars;
+    u8 *skip_moby;
+    u8 *other;
+    u8 *coll_result;
+    vu0_v4 next_pos;
+    u8 damage[0x30];
+    vu0_v4 push;
+    u8 hit_damage[0x30];
+    s32 blocked;
 
-    st = *(S_355058 **)(p + 0x68);
-    t = p;
-    if (st->x30 != 0xFFFFFFFF) {
-        t = (u8 *)st->x10;
+    pvars = *(S_355058 **)(moby + 0x68);
+    skip_moby = moby;
+    if (pvars->x30 != 0xFFFFFFFF) {
+        skip_moby = (u8 *)pvars->x10;
     }
-    st->x24++;
-    if (st->x24 >= 0x65) {
-        func_L01_00446780((s32)p, 0.6f, (s32)(p + 0x10), st->x2C, *(f32 *)&st->x14, 0.0f, 0, 1, 0);
-        func_L01_004450F0(p, 1, -1);
+    pvars->x24++;
+    if (pvars->x24 >= 0x65) {
+        func_L01_00446780((s32)moby, 0.6f, (s32)(moby + 0x10), pvars->x2C, *(f32 *)&pvars->x14, 0.0f, 0, 1, 0);
+        func_L01_004450F0(moby, 1, -1);
     }
-    switch (p[0x20]) {
+    switch (moby[0x20]) {
     case 0:
-        st->x38 = st->x38 + st->x3C;
-        vec_add_ba(&np, p + 0x10, st);
-        func_L01_00446760(info, p, st->x2C, *(f32 *)&st->x14, st);
-        *(u16 *)(info + 0x1A) = *(u16 *)(p + 0xAA);
-        *(s32 *)(info + 0x10) = st->x10;
-        *(s32 *)(info + 0x28) = st->x30;
-        info[0x19] = 1;
-        info[0x18] = 0;
+        pvars->x38 = pvars->x38 + pvars->x3C;
+        vec_add_ba(&next_pos, moby + 0x10, pvars);
+        func_L01_00446760(damage, moby, pvars->x2C, *(f32 *)&pvars->x14, pvars);
+        *(u16 *)(damage + 0x1A) = *(u16 *)(moby + 0xAA);
+        *(s32 *)(damage + 0x10) = pvars->x10;
+        *(s32 *)(damage + 0x28) = pvars->x30;
+        damage[0x19] = 1;
+        damage[0x18] = 0;
         func_L01_004CB320();
-        hit = func_003D3CB0(p + 0x10, &np, 0, t, info);
-        if (hit != 0) {
-            h = D_L04_001E9598[0];
-            if (h != 0 && *(s16 *)(h + 0xAA) == 0x186D && h[0x20] != 2 && h[0x20] != 5) {
-                h[0x20] = 4;
+        blocked = func_003D3CB0(moby + 0x10, &next_pos, 0, skip_moby, damage);
+        if (blocked != 0) {
+            other = D_L04_001E9598[0];
+            if (other != 0 && *(s16 *)(other + 0xAA) == 0x186D && other[0x20] != 2 && other[0x20] != 5) {
+                other[0x20] = 4;
             }
         }
         func_L01_004CB358();
-        if (hit != 0) {
-            g = (u8 *)D_L04_001E9580;
-            if (*(s32 *)(g + 0x18) != 0) {
-                if (*(s32 *)(g + 0x18) != st->x10) {
-                    dir = *(vu0_v4 *)st;
-                    func_0038CE20(&dir, &dir, 2.0f);
-                    dir.w = 5627.925f;
-                    func_L01_00446760(info2, p, st->x2C, *(f32 *)&st->x14, &dir);
-                    info2[0x19] = 1;
-                    *(u16 *)(info2 + 0x1A) = *(u16 *)(p + 0xAA);
-                    *(s32 *)(info2 + 0x14) = 0x10000;
-                    info2[0x18] = 0;
-                    *(s32 *)(info2 + 0x10) = st->x10;
-                    *(s32 *)(info2 + 0x28) = st->x30;
-                    func_003D4D00((s32)(g + 0x20), 0, 0.3f, (s32)p, (s32)info2);
-                    func_L01_004450F0(p, 1, -1);
+        if (blocked != 0) {
+            coll_result = (u8 *)D_L04_001E9580;
+            if (*(s32 *)(coll_result + 0x18) != 0) {
+                if (*(s32 *)(coll_result + 0x18) != pvars->x10) {
+                    push = *(vu0_v4 *)pvars;
+                    func_0038CE20(&push, &push, 2.0f);
+                    push.w = 5627.925f;
+                    func_L01_00446760(hit_damage, moby, pvars->x2C, *(f32 *)&pvars->x14, &push);
+                    hit_damage[0x19] = 1;
+                    *(u16 *)(hit_damage + 0x1A) = *(u16 *)(moby + 0xAA);
+                    *(s32 *)(hit_damage + 0x14) = 0x10000;
+                    hit_damage[0x18] = 0;
+                    *(s32 *)(hit_damage + 0x10) = pvars->x10;
+                    *(s32 *)(hit_damage + 0x28) = pvars->x30;
+                    func_003D4D00((s32)(coll_result + 0x20), 0, 0.3f, (s32)moby, (s32)hit_damage);
+                    func_L01_004450F0(moby, 1, -1);
                     return;
                 }
             } else {
-                dir = *(vu0_v4 *)st;
-                func_0038CE20(&dir, &dir, 3.0f);
-                dir.w = 5627.925f;
-                func_L01_00446760(info2, p, st->x2C, *(f32 *)&st->x14, &dir);
-                info2[0x19] = 1;
-                *(u16 *)(info2 + 0x1A) = *(u16 *)(p + 0xAA);
-                info2[0x18] = 0;
-                *(s32 *)(info2 + 0x10) = st->x10;
-                *(s32 *)(info2 + 0x28) = st->x30;
-                func_003D4D00((s32)(g + 0x20), 0, 0.6f, (s32)t, (s32)info2);
-                func_L01_004450F0(p, 1, -1);
+                push = *(vu0_v4 *)pvars;
+                func_0038CE20(&push, &push, 3.0f);
+                push.w = 5627.925f;
+                func_L01_00446760(hit_damage, moby, pvars->x2C, *(f32 *)&pvars->x14, &push);
+                hit_damage[0x19] = 1;
+                *(u16 *)(hit_damage + 0x1A) = *(u16 *)(moby + 0xAA);
+                hit_damage[0x18] = 0;
+                *(s32 *)(hit_damage + 0x10) = pvars->x10;
+                *(s32 *)(hit_damage + 0x28) = pvars->x30;
+                func_003D4D00((s32)(coll_result + 0x20), 0, 0.6f, (s32)skip_moby, (s32)hit_damage);
+                func_L01_004450F0(moby, 1, -1);
                 return;
             }
         }
-        *(vu0_v4 *)(p + 0x10) = np;
-        func_0038CE20(&dir, st, -0.5f);
-        qzero(info2);
+        *(vu0_v4 *)(moby + 0x10) = next_pos;
+        func_0038CE20(&push, pvars, -0.5f);
+        qzero(hit_damage);
         break;
     case 1:
-        func_L04_00354AE8(5.85f, p + 0x10, 0x803B0612, 0x80DA5615, 0x64FFFFFF, 0x507030FF, 0x320000FF);
-        func_003C2880(p);
+        func_L04_00354AE8(5.85f, moby + 0x10, 0x803B0612, 0x80DA5615, 0x64FFFFFF, 0x507030FF, 0x320000FF);
+        func_003C2880(moby);
         return;
     }
-    func_0038D890(p + 0xE0, p + 0xE0, p + 0xD0, 0.0f);
-    func_0038D890(p + 0xC0, p + 0xC0, p + 0xD0, 0.0f);
-    func_L01_00404A10(func_L04_00355678, p);
+    func_0038D890(moby + 0xE0, moby + 0xE0, moby + 0xD0, 0.0f);
+    func_0038D890(moby + 0xC0, moby + 0xC0, moby + 0xD0, 0.0f);
+    func_L01_00404A10(func_L04_00355678, moby);
 }
 /* localdecomp:end func_L04_00355058 */

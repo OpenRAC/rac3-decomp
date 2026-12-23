@@ -10,32 +10,35 @@ extern f32 func_0038CF38(void *, void *);
 extern f32 func_003C3D30(void *, s32, s32, f32);
 extern char D_001A4C60[];
 
-void func_L19_0030D9A8(u8 *object, void *unused, f32 *output) {
-    u128_t first;
-    u128_t second;
-    u8 *vars = *(u8 **)(object + 0x68);
-    s32 region;
+/* Picks which of the moby's two end points to use: one that the route check joins to the hero,
+   else one that lies on a route node, else the one nearer the hero. The result is raised and
+   snapped to the ground. */
+void func_L19_0030D9A8(u8 *moby, void *unused, f32 *point_out) {
+    u128_t front;
+    u128_t back;
+    u8 *pvars = *(u8 **)(moby + 0x68);
+    s32 node;
     f32 distance;
-    func_L19_0030D928(object, &first, &second);
-    if (func_L19_00356008(*(u32 *)(vars + 0x74), &first, D_001A4C60) != 0) {
-        *(u128_t *)output = first;
-    } else if (func_L19_00356008(*(u32 *)(vars + 0x74), &second, D_001A4C60) != 0) {
-        *(u128_t *)output = second;
+    func_L19_0030D928(moby, &front, &back);
+    if (func_L19_00356008(*(u32 *)(pvars + 0x74), &front, D_001A4C60) != 0) {
+        *(u128_t *)point_out = front;
+    } else if (func_L19_00356008(*(u32 *)(pvars + 0x74), &back, D_001A4C60) != 0) {
+        *(u128_t *)point_out = back;
     } else {
-        region = func_L19_00356088(*(u32 *)(vars + 0x74), &first);
-        if (region != -1) {
-            *(u128_t *)output = first;
-        } else if (func_L19_00356088(*(u32 *)(vars + 0x74), &second) != region) {
-            *(u128_t *)output = second;
+        node = func_L19_00356088(*(u32 *)(pvars + 0x74), &front);
+        if (node != -1) {
+            *(u128_t *)point_out = front;
+        } else if (func_L19_00356088(*(u32 *)(pvars + 0x74), &back) != node) {
+            *(u128_t *)point_out = back;
         } else {
-            distance = func_0038CF38(D_001A4C60, &first);
-            if (distance < func_0038CF38(D_001A4C60, &second))
-                *(u128_t *)output = first;
+            distance = func_0038CF38(D_001A4C60, &front);
+            if (distance < func_0038CF38(D_001A4C60, &back))
+                *(u128_t *)point_out = front;
             else
-                *(u128_t *)output = second;
+                *(u128_t *)point_out = back;
         }
     }
-    output[2] += 0.5f;
-    output[2] = func_003C3D30(output, 0, 0, 0.5f);
+    point_out[2] += 0.5f;
+    point_out[2] = func_003C3D30(point_out, 0, 0, 0.5f);
 }
 /* localdecomp:end func_L19_0030D9A8 */

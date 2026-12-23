@@ -159,84 +159,87 @@ static __inline__ s32 TexAddr_0042B4F8(s32 base, s32 off, u32 w) {
     return base + off + ((30 - plzcw_asm(w)) << 28);
 }
 
-s32 func_L01_0042B4F8(s32 flag, s32 arg2) {
-    Hdr_0042B4F8 *h = (Hdr_0042B4F8 *)D_L01_001EA940.w0C;
-    u8 *hb = (u8 *)h;
+/* Loads the level core: when fresh_load is set, unpacks the core data, sets up textures and
+   collision, registers every moby, tie and shrub class and reads the other tables of the core
+   header. It then loads the gameplay data and finishes level start-up. Always returns 0. */
+s32 func_L01_0042B4F8(s32 fresh_load, s32 arg2) {
+    Hdr_0042B4F8 *header = (Hdr_0042B4F8 *)D_L01_001EA940.w0C;
+    u8 *header_bytes = (u8 *)header;
     s32 *boot = (s32 *)(&D_001D4B4C)[1]; /* D_001D4B50, as the word after D_001D4B4C (src/boot_elf/text/381250.c) */
     s32 base;
     s32 size, i, j, k, n, slot, t;
     Tex_0042B4F8 *tex;
     s32 *e;
     u8 *eb;
-    if (flag != 0) func_00398E50();
+    if (fresh_load != 0) func_00398E50();
     base = D_L01_001EA940.w18;
-    if (flag != 0) {
+    if (fresh_load != 0) {
         func_L01_004B32E8();
         D_L01_001F3F40[0] = 0;
-        func_0038CD28(h, (void *)(boot[2] + (s32)boot), boot[3]);
+        func_0038CD28(header, (void *)(boot[2] + (s32)boot), boot[3]);
         func_0038CC88(D_L01_001DFE80, &D_001BBC40[D_001D545C], 16);
-        func_003995A0((u8 *)(boot[4] + (s32)boot), h->w00, h->w84, (s32 *)(hb + h->w04));
+        func_003995A0((u8 *)(boot[4] + (s32)boot), header->w00, header->w84, (s32 *)(header_bytes + header->w04));
         func_0011F0A0(0);
         size = func_003A0760(boot[0x12] + (s32)boot, base);
-        D_L01_001EA940.w2C = base + h->w60;
-        D_L01_001DFE90[0] = (unsigned long)((D_001A1ED0[13] + h->w90 * 4) >> 8) | ((unsigned long)2 << 14)
+        D_L01_001EA940.w2C = base + header->w60;
+        D_L01_001DFE90[0] = (unsigned long)((D_001A1ED0[13] + header->w90 * 4) >> 8) | ((unsigned long)2 << 14)
             | ((unsigned long)0x1B << 20) | ((unsigned long)7 << 26) | ((unsigned long)7 << 30)
-            | ((unsigned long)1 << 34) | ((unsigned long)((D_001A1ED0[8] + h->w94) >> 8) << 37)
+            | ((unsigned long)1 << 34) | ((unsigned long)((D_001A1ED0[8] + header->w94) >> 8) << 37)
             | ((unsigned long)4 << 61);
         D_L01_001DFE90[1] = 0xFFA0000000E0ULL;
         D_L01_001DFE90[2] = 0x0040000400004000ULL;
-        D_L01_001DFEA8[0] = (unsigned long)((D_001A1ED0[13] + h->w98 * 4) >> 8) | ((unsigned long)1 << 14)
+        D_L01_001DFEA8[0] = (unsigned long)((D_001A1ED0[13] + header->w98 * 4) >> 8) | ((unsigned long)1 << 14)
             | ((unsigned long)0x1B << 20) | ((unsigned long)6 << 26) | ((unsigned long)6 << 30)
-            | ((unsigned long)1 << 34) | ((unsigned long)((D_001A1ED0[8] + h->w9C) >> 8) << 37)
+            | ((unsigned long)1 << 34) | ((unsigned long)((D_001A1ED0[8] + header->w9C) >> 8) << 37)
             | ((unsigned long)4 << 61);
         D_L01_001DFEA8[1] = 0xFFA0000000E0ULL;
         D_L01_001DFEA8[2] = 0x0040000400004000ULL;
         {
-            Tex_0042B4F8 *tx = (Tex_0042B4F8 *)(hb + h->w34);
-            D_L01_001E0E98 = h->w30;
+            Tex_0042B4F8 *tx = (Tex_0042B4F8 *)(header_bytes + header->w34);
+            D_L01_001E0E98 = header->w30;
             for (t = 0; t < D_L01_001E0E98; t++)
                 D_L01_0023B700[t] = TexAddr_0042B4F8(D_L01_001EA940.w2C, tx[t].off, tx[t].w);
         }
-        tex = (Tex_0042B4F8 *)(hb + h->w3C);
-        D_L01_001E000C = h->w38;
+        tex = (Tex_0042B4F8 *)(header_bytes + header->w3C);
+        D_L01_001E000C = header->w38;
         for (t = 0; t < D_L01_001E000C; t++)
             D_L01_001FFE70[t] = TexAddr_0042B4F8(D_L01_001EA940.w2C, tex[t].off, tex[t].w);
-        D_0016C690.q = ((Q_0042B4F8 *)tex)[h->w80];
-        D_0016C690.f10 = h->w80;
+        D_0016C690.q = ((Q_0042B4F8 *)tex)[header->w80];
+        D_0016C690.f10 = header->w80;
         {
-            Tex_0042B4F8 *tx = (Tex_0042B4F8 *)(hb + h->w44);
-            D_L01_001E0F10 = h->w40;
+            Tex_0042B4F8 *tx = (Tex_0042B4F8 *)(header_bytes + header->w44);
+            D_L01_001E0F10 = header->w40;
             for (t = 0; t < D_L01_001E0F10; t++)
                 D_L01_00243000[t] = TexAddr_0042B4F8(D_L01_001EA940.w2C, tx[t].off, tx[t].w);
         }
         {
-            Tex_0042B4F8 *tx = (Tex_0042B4F8 *)(hb + h->w4C);
-            D_L01_001E0DDC = h->w48;
+            Tex_0042B4F8 *tx = (Tex_0042B4F8 *)(header_bytes + header->w4C);
+            D_L01_001E0DDC = header->w48;
             for (t = 0; t < D_L01_001E0DDC; t++)
                 D_L01_002395F0[t] = TexAddr_0042B4F8(D_L01_001EA940.w2C, tx[t].off, tx[t].w);
         }
-        D_L01_001EA940.w1C = base + h->w08;
-        func_00399E80(D_L01_001EA940.w1C, (s32)(hb + h->w34));
+        D_L01_001EA940.w1C = base + header->w08;
+        func_00399E80(D_L01_001EA940.w1C, (s32)(header_bytes + header->w34));
         D_L01_001F3F40[2] = D_L01_001EA940.w1C;
-        if (h->w0C != 0) {
-            D_L01_001EA940.w20 = base + h->w0C;
+        if (header->w0C != 0) {
+            D_L01_001EA940.w20 = base + header->w0C;
             D_L01_001DFB80 = D_L01_001EA940.w20;
         } else {
             D_L01_001EA940.w20 = 0;
             D_L01_001DFB80 = 0;
         }
-        if (h->w10 != 0) {
-            D_L01_001EA940.w24 = base + h->w10;
+        if (header->w10 != 0) {
+            D_L01_001EA940.w24 = base + header->w10;
             func_00398668(D_L01_001EA940.w24);
         } else {
             D_L01_001E0DF0 = 0;
             D_L01_001EA940.w24 = 0;
         }
-        D_L01_001EA940.w28 = base + h->w14;
+        D_L01_001EA940.w28 = base + header->w14;
         func_L01_00427E58(D_L01_001EA940.w28);
         D_L01_001F3F40[1] = D_L01_001EA940.w28;
-        eb = hb + h->w1C;
-        for (i = 0; i < h->w18; i++, eb += 0x20) {
+        eb = header_bytes + header->w1C;
+        for (i = 0; i < header->w18; i++, eb += 0x20) {
             s32 addr;
             e = (s32 *)eb;
             addr = 0;
@@ -249,11 +252,11 @@ s32 func_L01_0042B4F8(s32 flag, s32 arg2) {
                 func_00399D68(addr, 0, (s32)D_L01_001D6D10_sda, e[1]);
                 D_L01_00200670[D_L01_001E0000 - 1] = 0xFFFC0000;
             } else {
-                func_00399D68(addr, (s32)(hb + h->w3C), (s32)(eb + 0x10), e[1]);
+                func_00399D68(addr, (s32)(header_bytes + header->w3C), (s32)(eb + 0x10), e[1]);
             }
         }
         D_L01_001EA940.w38 = (s32)D_L01_001FD180[0];
-        func_L01_00427F18((s32 *)(hb + h->w1C), h->w18, (s32 *)(hb + h->w24));
+        func_L01_00427F18((s32 *)(header_bytes + header->w1C), header->w18, (s32 *)(header_bytes + header->w24));
         D_0016C580.i[0x1C / 4] = D_L01_001E0000++;
         D_L01_00200670[D_0016C580.i[0x1C / 4]] = 0xFFFC0000;
         D_L01_001FD9F0[D_0016C580.i[0x1C / 4]] = 0xD54;
@@ -289,13 +292,13 @@ s32 func_L01_0042B4F8(s32 flag, s32 arg2) {
             D_L01_00200670[D_001D4B90[1]] = 0xFFFC0000;
         }
         {
-            s16 *sp = (s16 *)(hb + h->wAC);
+            s16 *sp = (s16 *)(header_bytes + header->wAC);
             while (*sp >= 0) {
                 { s32 s = D_L01_001FDBD0[*sp]; if (s != 0xFF) D_L01_00200670[s] = 0xFFF00000; }
                 sp++;
             }
         }
-        e = (s32 *)(hb + h->w78);
+        e = (s32 *)(header_bytes + header->w78);
         for (k = 0; k < D_L01_001FD180[0]->bC; k++, e++) {
             if (*e != 0) {
                 D_L01_001FD180[0]->w48[k] = base + *e;
@@ -303,20 +306,20 @@ s32 func_L01_0042B4F8(s32 flag, s32 arg2) {
             }
         }
         D_L01_001EA940.w44 = D_L01_001FD180[0]->w48[0];
-        eb = hb + h->w24;
-        for (i = 0; i < h->w20; i++, eb += 0x20)
-            func_L01_00427220(base + *(s32 *)eb, (s32)(hb + h->w44), (s32)(eb + 0x10), *(s32 *)(eb + 4));
+        eb = header_bytes + header->w24;
+        for (i = 0; i < header->w20; i++, eb += 0x20)
+            func_L01_00427220(base + *(s32 *)eb, (s32)(header_bytes + header->w44), (s32)(eb + 0x10), *(s32 *)(eb + 4));
         if (D_L01_0023C500[0] != 0) D_L01_001EA940.w3C = D_L01_0023C500[0];
-        func_L01_00428090((s32)(hb + h->w24), h->w20);
-        eb = hb + h->w2C;
-        for (i = 0; i < h->w28; i++, eb += 0x30)
-            func_L01_004275F8(base + *(s32 *)eb, (s32)(hb + h->w4C), (s32)(eb + 0x10), (s32)(eb + 0x20), *(s32 *)(eb + 4));
+        func_L01_00428090((s32)(header_bytes + header->w24), header->w20);
+        eb = header_bytes + header->w2C;
+        for (i = 0; i < header->w28; i++, eb += 0x30)
+            func_L01_004275F8(base + *(s32 *)eb, (s32)(header_bytes + header->w4C), (s32)(eb + 0x10), (s32)(eb + 0x20), *(s32 *)(eb + 4));
         if (D_L01_00238470[0] != 0) D_L01_001EA940.w40 = D_L01_00238470[0];
-        D_L01_001EA940.w34 = base + h->w68;
+        D_L01_001EA940.w34 = base + header->w68;
         D_L01_001DF984 = D_L01_001EA940.w34;
-        func_003985B8((s32)(hb + h->w5C), h->w58);
-        if (h->wA4 != 0) {
-            func_L01_00425218(base + h->wA4);
+        func_003985B8((s32)(header_bytes + header->w5C), header->w58);
+        if (header->wA4 != 0) {
+            func_L01_00425218(base + header->wA4);
         } else {
             D_L01_001DFF00 = 0;
             qzero(&D_L01_001DFEC0);
@@ -324,14 +327,14 @@ s32 func_L01_0042B4F8(s32 flag, s32 arg2) {
             qzero(&D_L01_001DFEE0);
             qzero(&D_L01_001DFEF0);
         }
-        if (h->wA8 != 0) D_L01_001DFB84 = base + h->wA8;
+        if (header->wA8 != 0) D_L01_001DFB84 = base + header->wA8;
         else D_L01_001DFB84 = 0;
-        if (h->wB0 != 0) D_L01_001DFB88 = base + h->wB0;
+        if (header->wB0 != 0) D_L01_001DFB88 = base + header->wB0;
         else D_L01_001DFB88 = 0;
-        if (h->wB8 != 0) D_L01_001DFB8C = base + h->wB8;
+        if (header->wB8 != 0) D_L01_001DFB8C = base + header->wB8;
         else D_L01_001DFB8C = 0;
-        if (h->wB4 != 0) {
-            s32 *p = (s32 *)(base + h->wB4);
+        if (header->wB4 != 0) {
+            s32 *p = (s32 *)(base + header->wB4);
             Q_0042B4F8 *q = (Q_0042B4F8 *)(p + 2);
             s32 cnt = p[0];
             s32 data, c;
@@ -344,24 +347,24 @@ s32 func_L01_0042B4F8(s32 flag, s32 arg2) {
         }
         {
             /* x1/x2 as in rac2's LoadLevelArchiveResources_pal */
-            s32 x1 = base + h->w64;
+            s32 x1 = base + header->w64;
             s32 x2;
             D_L01_001EA940.w30 = x1;
-            x2 = (s32)(hb + h->w54);
-            func_00398498((s32)(hb + h->w6C), x1, x2, h->w50);
+            x2 = (s32)(header_bytes + header->w54);
+            func_00398498((s32)(header_bytes + header->w6C), x1, x2, header->w50);
         }
         base = (base + size + 0x3F) & ~0x3FU;
         if (D_L01_001E0E94 != D_L01_001F3F40[6]) {
             s32 sz;
             D_L01_001F3F40[4] = base;
-            sz = h->w30 << 4;
+            sz = header->w30 << 4;
             base += sz;
-            func_0038CD28((void *)D_L01_001F3F40[4], hb + h->w34, sz);
+            func_0038CD28((void *)D_L01_001F3F40[4], header_bytes + header->w34, sz);
             D_L01_001F3F40[5] = base;
             base = (base + D_L01_001F3F40[6] * 2 + 0x7F) & ~0x3FU;
         }
         {
-            Ent_0042B4F8 *ent = (Ent_0042B4F8 *)(hb + h->w70);
+            Ent_0042B4F8 *ent = (Ent_0042B4F8 *)(header_bytes + header->w70);
             u8 *blk = (u8 *)ent;
             u8 *map;
             u8 *r;
@@ -385,9 +388,9 @@ s32 func_L01_0042B4F8(s32 flag, s32 arg2) {
             }
             }
             {
-            u8 *ob = hb + h->w1C;
+            u8 *ob = header_bytes + header->w1C;
             ent++;
-            for (m = 0; m < h->w18; ent++, ob += 0x20, m++) {
+            for (m = 0; m < header->w18; ent++, ob += 0x20, m++) {
                 s32 key = *(s32 *)(ob + 4);
                 Obj_0042B4F8 *o;
                 s32 n;
@@ -410,10 +413,10 @@ s32 func_L01_0042B4F8(s32 flag, s32 arg2) {
         base = (base + 0x3F) & ~0x3FU;
         D_L01_001EA940.w48 = base;
     }
-    D_L01_001EA940.w68 = func_L01_00428098(flag);
-    if (flag != 0) D_0016C690.f14 = -1;
+    D_L01_001EA940.w68 = func_L01_00428098(fresh_load);
+    if (fresh_load != 0) D_0016C690.f14 = -1;
     if (D_L01_001F3F40[3] != 0) {
-        if (flag != 0) func_L01_0042AE30();
+        if (fresh_load != 0) func_L01_0042AE30();
         func_L01_0042AF50(D_L01_001F3F40[0]);
     }
     if (arg2 != 0) func_L01_004A3848();
@@ -441,15 +444,18 @@ extern void func_003A2598(s32, s32, s32);
 extern void func_0038A238(s32);
 extern void func_003A2750(s32);
 
+/* Reads the current cutscene's file named by words 10 and 11 of its table row (start sector and
+   sector count) into the cutscene buffer and waits for it. Returns 1, or 0 when the cutscene has
+   no such file. */
 s32 func_L01_0042C1F8(void) {
-    S_0042C1F8 *c = (S_0042C1F8 *)&D_L01_001E6D80;
-    Big_0042C3C0 *b = (Big_0042C3C0 *)&D_00160C40;
-    s32 h = c->x68;
-    s32 cur = b->rows[c->n].v[10];
-    s32 len = b->rows[c->n].v[11];
+    S_0042C1F8 *cutscene = (S_0042C1F8 *)&D_L01_001E6D80;
+    Big_0042C3C0 *toc = (Big_0042C3C0 *)&D_00160C40;
+    s32 buffer = cutscene->x68;
+    s32 sector = toc->rows[cutscene->n].v[10];
+    s32 sector_count = toc->rows[cutscene->n].v[11];
 
-    if (len > 0) {
-        func_003A2598(h, cur + b->base, len);
+    if (sector_count > 0) {
+        func_003A2598(buffer, sector + toc->base, sector_count);
         func_0038A238(2);
         func_003A2750(1);
         return 1;
@@ -466,33 +472,35 @@ extern s32 func_003A0760(s32, s32);
 extern void func_L01_0040E2B0(s32, s32, s32);
 extern void func_L01_0042D3A8(s32, s32, s32);
 
+/* Unpacks the cutscene's class bundle, moves it to the end of its 0x8E000-byte area and loads
+   each moby class listed in it, keeping the number added so they can be removed later. */
 void func_L01_0042C278(void) {
-    s32 r, d, n, start;
-    s32 *e;
-    s32 a, b, c, o;
+    s32 size, spare, new_start, loaded_before;
+    s32 *entry;
+    s32 class_id, textures_offset, class_offset, textures;
 
     func_0011F0A0(0);
-    r = func_003A0760(D_L01_001E6D80.x68, D_L01_001E6D80.x58);
+    size = func_003A0760(D_L01_001E6D80.x68, D_L01_001E6D80.x58);
     func_0011F0A0(0);
-    d = 0x8E000 - r;
-    if (d > 16) {
-        n = D_L01_001E6D80.x58 + d;
-        func_L01_0040E2B0(n, D_L01_001E6D80.x58, r);
-        D_L01_001E6D80.x58 = n;
+    spare = 0x8E000 - size;
+    if (spare > 16) {
+        new_start = D_L01_001E6D80.x58 + spare;
+        func_L01_0040E2B0(new_start, D_L01_001E6D80.x58, size);
+        D_L01_001E6D80.x58 = new_start;
     }
-    start = D_L01_0021F5E0[0];
-    e = (s32 *)D_L01_001E6D80.x58;
-    while ((a = *e++) >= 0) {
-        b = *e++;
-        c = *e;
-        e += 2;
-        o = 0;
-        if (b != 0) {
-            o = D_L01_001E6D80.x58 + b;
+    loaded_before = D_L01_0021F5E0[0];
+    entry = (s32 *)D_L01_001E6D80.x58;
+    while ((class_id = *entry++) >= 0) {
+        textures_offset = *entry++;
+        class_offset = *entry;
+        entry += 2;
+        textures = 0;
+        if (textures_offset != 0) {
+            textures = D_L01_001E6D80.x58 + textures_offset;
         }
-        func_L01_0042D3A8(a, D_L01_001E6D80.x58 + c, o);
+        func_L01_0042D3A8(class_id, D_L01_001E6D80.x58 + class_offset, textures);
     }
-    D_L01_001E6D80.x5C = D_L01_0021F5E0[0] - start;
+    D_L01_001E6D80.x5C = D_L01_0021F5E0[0] - loaded_before;
 }
 /* localdecomp:end func_L01_0042C278 */
 
@@ -505,6 +513,7 @@ typedef struct {
 
 extern void func_L01_0042D798(void);
 
+/* Removes every moby class that was loaded for the cutscene, newest first. */
 void func_L01_0042C370(void) {
     while (((State_004295C8 *)&D_L01_001E6D80)[0].count > 0) {
         func_L01_0042D798();
@@ -518,19 +527,22 @@ extern Big004296B0 D_00160C40;
 extern void func_003A2598(s32, s32, s32);
 extern void func_003A2750(s32);
 
+/* Reads the current cutscene's file named by words 0 and 1 of its table row (start sector and
+   sector count) to 0x8E000 past the start of the class buffer and waits for it. Returns 1 and
+   remembers the address, or 0 when there is no such file. */
 s32 func_L01_0042C3C0(void) {
-    S_0042C3C0 *c = (S_0042C3C0 *)&D_L01_001E6D80;
-    Big_0042C3C0 *b = (Big_0042C3C0 *)&D_00160C40;
-    s32 h = c->x58 + 0x8E000;
-    s32 cur, len;
+    S_0042C3C0 *cutscene = (S_0042C3C0 *)&D_L01_001E6D80;
+    Big_0042C3C0 *toc = (Big_0042C3C0 *)&D_00160C40;
+    s32 buffer = cutscene->x58 + 0x8E000;
+    s32 sector, sector_count;
 
-    c->x4C = 0;
-    cur = b->rows[c->n].v[0];
-    len = b->rows[c->n].v[1];
-    if (len > 0) {
-        func_003A2598(h, cur + b->base, len);
+    cutscene->x4C = 0;
+    sector = toc->rows[cutscene->n].v[0];
+    sector_count = toc->rows[cutscene->n].v[1];
+    if (sector_count > 0) {
+        func_003A2598(buffer, sector + toc->base, sector_count);
         func_003A2750(1);
-        c->x4C = h;
+        cutscene->x4C = buffer;
         return 1;
     }
     return 0;
@@ -548,14 +560,16 @@ typedef struct {
 extern Big004296B0 D_00160C40;
 extern void func_003A2598(s32, s32, s32);
 extern void func_003A2750(s32);
-s32 func_L01_0042C458(s32 i) {
-    Cur004296B0 *c = &(*(Cur004296B0 *)&D_L01_001E6D80);
-    Big004296B0 *b = &D_00160C40;
-    s32 h = c->h;
-    s32 cur = b->rows[c->n].v[i];
-    s32 len = b->rows[c->n].v[i + 1] - cur;
-    if (len > 0) {
-        func_003A2598(h, cur + b->base, len);
+/* Starts reading chunk i of the current cutscene into the cutscene buffer without waiting; a
+   chunk runs from sector offset i to offset i + 1 of the cutscene's table row. Always returns 1. */
+s32 func_L01_0042C458(s32 chunk) {
+    Cur004296B0 *cutscene = &(*(Cur004296B0 *)&D_L01_001E6D80);
+    Big004296B0 *toc = &D_00160C40;
+    s32 buffer = cutscene->h;
+    s32 sector = toc->rows[cutscene->n].v[chunk];
+    s32 sector_count = toc->rows[cutscene->n].v[chunk + 1] - sector;
+    if (sector_count > 0) {
+        func_003A2598(buffer, sector + toc->base, sector_count);
         func_003A2750(0);
     }
     return 1;

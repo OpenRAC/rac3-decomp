@@ -11,12 +11,14 @@ typedef struct { u8 pad0[0xA0]; f32 fA0; f32 fA4; u8 pad1[8]; f32 fB0; f32 fB4; 
 extern S_001E6E00 D_L30_001E6E00;
 extern void func_0038D028(f32 *out, void *a, void *b);
 
-s32 func_L30_0034D8D8(void *pos, f32 margin) {
-    vu0_v4 d;
-    vu0_v4 r;
-    f32 ratioX = 17.23f;
-    f32 ratioY = 17.23f;
-    f32 z;
+/* Returns 1 when a point is inside the vid-comic camera's view, allowing the given margin (1 is
+   the screen edge). Always 1 in the first 5 frames or before the camera is set up. */
+s32 func_L30_0034D8D8(void *point, f32 margin) {
+    vu0_v4 to_point;
+    vu0_v4 view_point;
+    f32 ratio_x = 17.23f;
+    f32 ratio_y = 17.23f;
+    f32 depth;
 
     if (D_L30_001DF2C0 < 5) {
         return 1;
@@ -24,32 +26,32 @@ s32 func_L30_0034D8D8(void *pos, f32 margin) {
     if (*(f32 *)D_L30_001E2100 < 0.5f) {
         return 1;
     }
-    vec_sub_ab(&d, pos, D_L30_001E2100 + 0x140);
-    func_0038CE20(&d, &d, 1024.0f);
-    func_0038D028(&r.x, &d, D_L30_001E2100);
-    z = r.z;
-    if (z < D_L30_001E6E00.fA0) {
+    vec_sub_ab(&to_point, point, D_L30_001E2100 + 0x140);
+    func_0038CE20(&to_point, &to_point, 1024.0f);
+    func_0038D028(&view_point.x, &to_point, D_L30_001E2100);
+    depth = view_point.z;
+    if (depth < D_L30_001E6E00.fA0) {
         return 0;
     }
-    if (D_L30_001E6E00.fA4 < z) {
+    if (D_L30_001E6E00.fA4 < depth) {
         return 0;
     }
-    r.x = fabs_asm(r.x);
-    r.y = fabs_asm(r.y);
-    if (z != 0.0f) {
+    view_point.x = fabs_asm(view_point.x);
+    view_point.y = fabs_asm(view_point.y);
+    if (depth != 0.0f) {
         if (D_L30_001E6E00.fB0 != 0.0f) {
-            ratioX = r.x / (z * D_L30_001E6E00.fB0);
+            ratio_x = view_point.x / (depth * D_L30_001E6E00.fB0);
         }
     }
-    if (r.z != 0.0f) {
+    if (view_point.z != 0.0f) {
         if (D_L30_001E6E00.fB4 != 0.0f) {
-            ratioY = r.y / (r.z * D_L30_001E6E00.fB4);
+            ratio_y = view_point.y / (view_point.z * D_L30_001E6E00.fB4);
         }
     }
-    if (margin < ratioX) {
+    if (margin < ratio_x) {
         return 0;
     }
-    if (margin < ratioY) {
+    if (margin < ratio_y) {
         return 0;
     }
     return 1;

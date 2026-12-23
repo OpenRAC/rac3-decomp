@@ -15,47 +15,49 @@ extern void func_003A2AD0(s32, long);
 extern void func_003A2AE8(s32, long);
 extern void func_003A2A90(s32, long);
 extern void func_003A2888(s32, long);
-void func_L39_005C1F38(S_005C1F38 *s) {
-    s32 h;
-    if (s->fA != 9 && s->f0 != 0 && s->f0 != 0xFFFFFFFF) {
-        if (s->fA == 5) {
-            if (s->f0 == 0) {
-                s->fA = 0;
+/* Advances one stream channel's state: stops, pauses or resumes it as requested, asks the sound
+   system for its status, and frees it (track -1) once it is idle. */
+void func_L39_005C1F38(S_005C1F38 *channel) {
+    s32 handle;
+    if (channel->fA != 9 && channel->f0 != 0 && channel->f0 != 0xFFFFFFFF) {
+        if (channel->fA == 5) {
+            if (channel->f0 == 0) {
+                channel->fA = 0;
             } else {
-                func_193D98(s->f0);
-                s->fA = 6;
+                func_193D98(channel->f0);
+                channel->fA = 6;
             }
-        } else if (s->fA == 6) {
-            if (s->f0 == 0) s->fA = 0;
+        } else if (channel->fA == 6) {
+            if (channel->f0 == 0) channel->fA = 0;
         }
-        if (s->f0 != 0) {
-            if (s->fC & 0x8000) {
-                if (!(s->fA & 0x8000)) {
-                    func_194858(s->f0);
-                    s->fA |= 0x8000;
+        if (channel->f0 != 0) {
+            if (channel->fC & 0x8000) {
+                if (!(channel->fA & 0x8000)) {
+                    func_194858(channel->f0);
+                    channel->fA |= 0x8000;
                 }
-                if (func_0038CB00(s->fE) == 2) s->fC = 4;
-            } else if (s->fA & 0x8000) {
-                func_194888(s->f0);
-                s->fA ^= 0x8000;
+                if (func_0038CB00(channel->fE) == 2) channel->fC = 4;
+            } else if (channel->fA & 0x8000) {
+                func_194888(channel->f0);
+                channel->fA ^= 0x8000;
             }
-            if (!(s->fA & 0x8000)) {
-                if (s->fA == 1 || s->fA == 8 || s->fA == 9) {
-                } else if (s->fA != 2 && s->fA != 3) {
-                    h = s->f0;
-                    s->f0 = 0xFFFFFFFF;
-                    func_1948B8(h, func_003A2AD0, (u32)s);
-                    func_1948E8(h, func_003A2AE8, (u32)s);
-                    func_193E80(h, func_003A2A90, (u32)s);
-                } else if (s->f0 != 0xFFFFFFFF && s->fA == 2) {
-                    func_194918(s->f0, func_003A2888, (u32)s);
+            if (!(channel->fA & 0x8000)) {
+                if (channel->fA == 1 || channel->fA == 8 || channel->fA == 9) {
+                } else if (channel->fA != 2 && channel->fA != 3) {
+                    handle = channel->f0;
+                    channel->f0 = 0xFFFFFFFF;
+                    func_1948B8(handle, func_003A2AD0, (u32)channel);
+                    func_1948E8(handle, func_003A2AE8, (u32)channel);
+                    func_193E80(handle, func_003A2A90, (u32)channel);
+                } else if (channel->f0 != 0xFFFFFFFF && channel->fA == 2) {
+                    func_194918(channel->f0, func_003A2888, (u32)channel);
                 }
             }
         }
-    } else if (s->fA == 7 || s->f0 == 0) {
-        s->fA = 0;
+    } else if (channel->fA == 7 || channel->f0 == 0) {
+        channel->fA = 0;
     }
-    if (s->fA == 0) s->f4 = -1;
+    if (channel->fA == 0) channel->f4 = -1;
 }
 /* localdecomp:end func_L39_005C1F38 */
 
@@ -159,8 +161,11 @@ static __inline__ void hide_005C2148(u8 *slot, u32 v, s32 step) {
     }
 }
 
+/* The per-frame music and stream update: restarts or replaces finished tracks, runs the fade to
+   a queued track, starts a queued moby sound, applies volumes, updates the four channels and
+   runs the disc read's retry or completion callback. */
 void func_L39_005C2148(void) {
-    s16 s;
+    s16 read_status;
     if (D_L39_00225660.b7 == 0) {
         if (!(D_L39_00225660.ch[0].fC & 0x8000) && !(D_L39_00225660.ch[0].fA & 0x8000)) {
             if (D_L39_00225660.ch[0].f0 == 0 && (D_L39_00225660.ch[0].f8 & 1) && D_L39_00225660.h3C == -1) {
@@ -207,9 +212,9 @@ void func_L39_005C2148(void) {
             && (D_L39_00225660.h3E == -1 || (!(D_L39_00225660.ch[3].fC & 0x8000) && !(D_L39_00225660.ch[3].fA & 0x8000)))) {
             switch (D_L39_00225660.h2C) {
             case 6: {
-                s32 old = D_L39_00225660.ch[0].f0;
+                s32 handle = D_L39_00225660.ch[0].f0;
                 D_L39_00225660.ch[0].f0 = -1;
-                func_00193F08(old, 5, D_L39_00225660.ch[0].f6 * D_L39_00225660.ch[3].f18 / D_L39_00225660.w34, 0, 0, 0,
+                func_00193F08(handle, 5, D_L39_00225660.ch[0].f6 * D_L39_00225660.ch[3].f18 / D_L39_00225660.w34, 0, 0, 0,
                             func_003A2A90, (long)&D_L39_00225660.ch[0]);
                 if (func_0038CAD0(&D_L39_00225660.ch[3].f18)) {
                     D_L39_00225660.h2C = 3;
@@ -224,9 +229,9 @@ void func_L39_005C2148(void) {
                     D_L39_00225660.h2C = 3;
                     D_L39_00225660.ch[0].fA = 5;
                 } else if (D_L39_00225660.ch[0].fA != 9) {
-                    s32 old = D_L39_00225660.ch[0].f0;
+                    s32 handle = D_L39_00225660.ch[0].f0;
                     D_L39_00225660.ch[0].f0 = -1;
-                    func_00193F08(old, 5, n, 0, 0, 0, func_003A2A90, (long)&D_L39_00225660.ch[0]);
+                    func_00193F08(handle, 5, n, 0, 0, 0, func_003A2A90, (long)&D_L39_00225660.ch[0]);
                 }
                 break;
             }
@@ -255,19 +260,20 @@ void func_L39_005C2148(void) {
             }
         }
         {
+            /* Re-scrambles a hidden stored value without changing it. */
             hide_005C2148(&D_L39_00240418, reveal_005C2148(&D_L39_00240418, 5), 5);
         }
         {
             s32 v;
-            Ch_005C2148 *c;
-            c = &D_L39_00225660.ch[0];
+            Ch_005C2148 *channel;
+            channel = &D_L39_00225660.ch[0];
             v = (s32)(D_001D7D30_sda * 1024.0f);
-            if (c->fA == 4 && c->f0 != -1)
-                func_00193EE8(c->f0, 1, v, 0, 0, 0);
-            c = &D_L39_00225660.ch[1];
+            if (channel->fA == 4 && channel->f0 != -1)
+                func_00193EE8(channel->f0, 1, v, 0, 0, 0);
+            channel = &D_L39_00225660.ch[1];
             v = (s32)(D_001D7D34_sda * 1024.0f);
-            if (c->fA == 4 && c->f0 != -1 && c->f20 != -1)
-                func_L39_005F3760(c->f20, v);
+            if (channel->fA == 4 && channel->f0 != -1 && channel->f20 != -1)
+                func_L39_005F3760(channel->f20, v);
         }
         func_L39_005C1F38((S_005C1F38 *)&D_L39_00225660.ch[0]);
         func_L39_005C1F38((S_005C1F38 *)&D_L39_00225660.ch[3]);
@@ -285,18 +291,18 @@ void func_L39_005C2148(void) {
             D_L39_00225660.b6 = 0;
             if (D_L39_00225660.w18 == 0) return;
             {
-                void (*fn)(s32, s32) = D_L39_00225660.w18;
-                s32 a = D_L39_00225660.w1C;
+                void (*callback)(s32, s32) = D_L39_00225660.w18;
+                s32 callback_arg = D_L39_00225660.w1C;
                 D_L39_00225660.w18 = 0;
                 D_L39_00225660.w1C = 0;
-                fn(a, 0);
+                callback(callback_arg, 0);
             }
         } else {
-            s = D_L39_00225660.h4;
-            if (s == 2) {
+            read_status = D_L39_00225660.h4;
+            if (read_status == 2) {
                 D_L39_00225660.h4 = 0;
                 func_L39_005C29A0(D_L39_00225660.w14, D_L39_00225660.w8, D_L39_00225660.w10);
-                if (D_L39_00225660.h4 == 0) D_L39_00225660.h4 = s;
+                if (D_L39_00225660.h4 == 0) D_L39_00225660.h4 = read_status;
             }
         }
     }

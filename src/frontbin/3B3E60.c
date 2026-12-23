@@ -39,8 +39,10 @@ extern void func_0039C300(void);
 extern void func_003A8F50(void);
 /* localdecomp:start func_003B3E60 */
 __asm__(".extern D_001D888C, 4");
+/* Handles the buttons pressed at the memory card message for the current card state: sets card
+   request flags, starts the game without saving, resets to a new game or moves to the next step. */
 void func_003B3E60(void) {
-    u32 p;
+    u32 pressed;
     switch (D_001D4CE8) {
     case 3:
         if (D_001D52FC->f1A4 & 0x40) {
@@ -49,10 +51,10 @@ void func_003B3E60(void) {
         }
         break;
     case 8:
-        p = D_001D52FC->f1A4;
-        if (p & 0x20) {
+        pressed = D_001D52FC->f1A4;
+        if (pressed & 0x20) {
             D_001D4CEC.b3 = 1;
-        } else if (p & 0x10) {
+        } else if (pressed & 0x10) {
             if (D_001D5BDD) { func_003A8F50(); break; }
             D_001D4CEC.b5 = 1;
             D_001D4CEC.b1 = 0;
@@ -61,10 +63,10 @@ void func_003B3E60(void) {
         }
         break;
     case 15:
-        p = D_001D52FC->f1A4;
-        if (p & 0x20) {
+        pressed = D_001D52FC->f1A4;
+        if (pressed & 0x20) {
             func_0039BC70(0, 0);
-        } else if (p & 0x10) {
+        } else if (pressed & 0x10) {
             if (D_001D5BDD) { func_003A8F50(); break; }
             D_001D4CEC.b5 = 1;
             D_001D4CEC.b1 = 0;
@@ -83,11 +85,11 @@ void func_003B3E60(void) {
         }
         break;
     case 19: case 20: case 24: {
-        S_142430_003AE8A8 *e = (S_142430_003AE8A8 *)&D_00142430;
-        if (e->f8 != 2) { func_003A8F50(); break; }
-        if (e->f10 == 0) D_001D4CE8 = 11;
-        else if (e->f10 == -1) { e->f10 = 0; D_001D4CE8 = 11; }
-        else if (e->f10 == -2) D_001D4CE8 = 7;
+        S_142430_003AE8A8 *card = (S_142430_003AE8A8 *)&D_00142430;
+        if (card->f8 != 2) { func_003A8F50(); break; }
+        if (card->f10 == 0) D_001D4CE8 = 11;
+        else if (card->f10 == -1) { card->f10 = 0; D_001D4CE8 = 11; }
+        else if (card->f10 == -2) D_001D4CE8 = 7;
         else D_001D4CE8 = 14;
         D_001D888C++;
         break;
@@ -103,8 +105,8 @@ void func_003B3E60(void) {
         break;
     case 21:
         if (D_001D5BDC != 0 && D_001D9FA0_003AE438 == 0) {
-            p = D_001D52FC->f1A4;
-            if (p & 0x40) {
+            pressed = D_001D52FC->f1A4;
+            if (pressed & 0x40) {
                 func_0039C300();
                 D_001D4CEC.b1 = 0;
                 D_001D4CEC.b2 = 0;
@@ -112,7 +114,7 @@ void func_003B3E60(void) {
                 func_003A8F50();
                 break;
             }
-            if (p & 0x10) {
+            if (pressed & 0x10) {
                 D_001D4CEC.b1 = 0;
                 D_001D4CEC.b2 = 0;
                 D_001D888C++;
@@ -126,14 +128,14 @@ void func_003B3E60(void) {
         }
         break;
     case 26: case 27:
-        p = D_001D52FC->f1A4;
-        if (p & 0x40) {
+        pressed = D_001D52FC->f1A4;
+        if (pressed & 0x40) {
             func_0039C300();
             D_001D4CEC.b1 = 0;
             D_001D4CEC.b2 = 0;
             D_001D4CEC.b5 = 1;
             func_003A8F50();
-        } else if (p & 0x10) {
+        } else if (pressed & 0x10) {
             D_001D4CEC.b5 = 1;
             D_001D888C++;
         }

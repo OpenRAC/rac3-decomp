@@ -22,20 +22,24 @@ extern s32 D_00143140[];
 extern s32 func_0038E100();
 extern void func_0039FF28();
 /* localdecomp:start func_0039FE68 */
-void func_0039FE68(void *arg0) {
-    S_39AAF0 *p = &D_0022CF80_0039FE68;
-    s32 r;
-    if (p->f10 != 0) {
-        if (p->f28 == 0) {
-            func_0038CF58(arg0, 0, 0x800);
+/* Writes the current level's 2 KB map record (probably the explored map) to out, when the map
+   object is active: zeroes if it has no data, otherwise a compressed copy, or a 128x128 bit mask
+   if compressing returns -1. Also marks the level visited and keeps the largest compressed size
+   per level in D_00143140. */
+void func_0039FE68(void *out) {
+    S_39AAF0 *map = &D_0022CF80_0039FE68;
+    s32 size;
+    if (map->f10 != 0) {
+        if (map->f28 == 0) {
+            func_0038CF58(out, 0, 0x800);
             return;
         }
         func_0039FD58(D_001D545C);
-        r = func_0038E100(arg0, 0x800, p->f14, p->fC);
-        if (r == -1) {
-            func_0039FF28(arg0);
+        size = func_0038E100(out, 0x800, map->f14, map->fC);
+        if (size == -1) {
+            func_0039FF28(out);
         }
-        if (D_00143140[D_001D545C] < r) D_00143140[D_001D545C] = r;
+        if (D_00143140[D_001D545C] < size) D_00143140[D_001D545C] = size;
     }
 }
 /* localdecomp:end func_0039FE68 */

@@ -184,19 +184,21 @@ typedef struct {
 } Disp_12C4B0;
 
 typedef struct {
-    s16 f0;
-    s16 f2;
-    s16 f4;
-    s16 f6;
+    s16 inter;
+    s16 omode;
+    s16 ffmode;
+    s16 version;
 } Gs_12C4B0;
 
 extern void *func_0012C078(void);
 
+/* Writes a display environment to the GS display registers. GS revision 1 uses read circuit 1;
+   other revisions use read circuit 2 and also set SMODE2. */
 void func_0012C4B0(Disp_12C4B0 *disp)
 {
-    Gs_12C4B0 *gs = func_0012C078();
+    Gs_12C4B0 *gparam = func_0012C078();
 
-    if (gs->f6 == 1) {
+    if (gparam->version == 1) {
         *(volatile u64 *)0x12000000 = disp->pmode;
         *(volatile u64 *)0x12000070 = disp->dispfb;
         *(volatile u64 *)0x12000080 = disp->display;
@@ -216,23 +218,25 @@ LINKER_REMNANT("asm/boot_elf/remnants", func_0012C56C);
 /* localdecomp:start func_0012C570 */
 extern void *func_0012C078(void);
 
+/* Returns the default Z buffer address, in GS pages, for a w by h frame of pixel format psm: it
+   follows one frame buffer in interlaced field mode and two otherwise. */
 s16 func_0012C570(s16 psm, s16 w, s16 h)
 {
-    u64 *gs;
-    s32 bw;
-    s32 bh;
+    u64 *gparam;
+    s32 pages_wide;
+    s32 pages_high;
 
-    gs = func_0012C078();
-    bw = (w + 63) / 64;
+    gparam = func_0012C078();
+    pages_wide = (w + 63) / 64;
     if (psm & 2) {
-        bh = (h + 63) / 64;
+        pages_high = (h + 63) / 64;
     } else {
-        bh = (h + 31) / 32;
+        pages_high = (h + 31) / 32;
     }
-    if ((*gs & 0x0000FFFF0000FFFFULL) == 1) {
-        return bw * bh;
+    if ((*gparam & 0x0000FFFF0000FFFFULL) == 1) {
+        return pages_wide * pages_high;
     }
-    return bw * bh * 2;
+    return pages_wide * pages_high * 2;
 }
 /* localdecomp:end func_0012C570 */
 
@@ -261,6 +265,9 @@ typedef struct {
 } DrawEnv_12C638;
 short func_0012C570(short psm, short w, short h);
 
+/* Builds the default drawing environment (frame and Z buffers, offset, scissor, dithering and
+   depth test) for a w by h frame. A ztest of 0 disables Z writes. Returns 8, the number of
+   register entries. */
 int func_0012C638(DrawEnv_12C638 *draw, short psm, short w, short h, short ztest, short zpsm)
 {
     draw->frame1addr = 0x4C;
@@ -302,12 +309,14 @@ LINKER_REMNANT("asm/boot_elf/remnants", func_0012C81C);
 extern char D_00151588[];
 extern s32 func_00121760_0012C820(char *, ...);
 
+/* Sends a GIF packet to the graphics synthesizer over DMA channel 2; the low 15 bits of its
+   first word give the number of data quadwords. Returns 0, or -1 if the channel stays busy. */
 s32 func_0012C820(u64 *tag)
 {
-    u32 i = 0;
+    u32 spins = 0;
 
     while (*(volatile u32 *)0x1000A000 & 0x100) {
-        if (i++ > 0x1000000) {
+        if (spins++ > 0x1000000) {
             func_00121760_0012C820(D_00151588);
             return -1;
         }
@@ -328,14 +337,17 @@ s32 func_0012C820(u64 *tag)
 extern long func_0011F340();
 extern void func_0011F2B0();
 
+/* Waits for the next vertical blank. Returns the current field (0 or 1) when interlaced, and 1
+   otherwise. With a VSync callback installed it polls the GS status register rather than waiting
+   on the interrupt. */
 s32 func_0012C908(void)
 {
-    u8 *p;
-    p = func_0012C078();
-    if (*(s32 *)(p + 8) == 0)
+    u8 *gparam;
+    gparam = func_0012C078();
+    if (*(s32 *)(gparam + 8) == 0)
     {
         func_0011F2B0();
-        if (*(s16 *)p != 1)
+        if (*(s16 *)gparam != 1)
         {
             return 1;
         }
@@ -343,13 +355,13 @@ s32 func_0012C908(void)
     }
     else
     {
-        long v = func_0011F340();
-        long b = (v >> 13) & 1;
-        if (*(s16 *)p != 1)
+        long csr = func_0011F340();
+        long field = (csr >> 13) & 1;
+        if (*(s16 *)gparam != 1)
         {
             return 1;
         }
-        return (s32)b;
+        return (s32)field;
     }
 }
 /* localdecomp:end func_0012C908 */

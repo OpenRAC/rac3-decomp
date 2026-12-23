@@ -52,16 +52,16 @@ extern void func_L01_004450F0(s32, s32, s32);
 
 /* localdecomp:start func_L01_003B4FB0 */
 typedef struct {
-    u8 *w0;
-    s32 w4;
-    s32 w8;
-    s32 wC;
-    s32 w10;
-    s32 w14;
-    s32 w18;
-    s32 w1C;
-    s32 w20;
-    s32 w24;
+    u8 *mission;
+    s32 teleport_after;
+    s32 cuboid;
+    s32 succeeded;
+    s32 silent;
+    s32 timer;
+    s32 linked_moby;
+    s32 bolt_reward;
+    s32 item_reward;
+    s32 all_missions_done;
 } St_3B4FB0;
 typedef struct { u8 p0[0x18]; void (*f18)(void); } V_3B4FB0;
 extern u8 *D_L01_001E001C;
@@ -92,152 +92,156 @@ extern void func_L01_005003D0(s32, s32);
 extern V_3B4FB0 *func_L01_0043B548(s32, s32);
 extern s32 func_L01_004BA800(void);
 
-void func_L01_003B4FB0(u8 *o) {
-    St_3B4FB0 *s1;
-    u8 *s0;
-    u8 *t;
-    s32 v;
-    s32 k;
-    u32 x;
-    s32 b;
-    V_3B4FB0 *r;
+/* Update of the mission result controller, run after a mission ends. On success it pays the bolt
+   and item rewards and marks the mission completed, shows the result message, then fades the
+   screen, optionally teleports the hero, and sets the mission moby to state 10. */
+void func_L01_003B4FB0(u8 *self) {
+    St_3B4FB0 *result;
+    u8 *mission_vars;
+    u8 *moby;
+    s32 reward;
+    s32 item;
+    u32 mission_key;
+    s32 was_all_done;
+    V_3B4FB0 *iface;
 
-    s1 = *(St_3B4FB0 **)(o + 0x68);
-    if (o[0x20] == 0) {
-        ((void (*)(u8 *, void *))func_L01_003B5498)(o, s1);
+    result = *(St_3B4FB0 **)(self + 0x68);
+    if (self[0x20] == 0) {
+        ((void (*)(u8 *, void *))func_L01_003B5498)(self, result);
     }
-    switch (o[0x20]) {
+    switch (self[0x20]) {
     case 1:
-        *(u16 *)(o + 0x34) |= 2;
+        *(u16 *)(self + 0x34) |= 2;
         break;
     case 2:
-        if (func_L01_004561B8(o) != 0) {
-            if (s1->w10 != 0) {
-                s1->w14 = 2;
+        if (func_L01_004561B8(self) != 0) {
+            if (result->silent != 0) {
+                result->timer = 2;
             } else {
-                s1->w14 = 0xC8;
+                result->timer = 0xC8;
             }
-            if (s1->wC != 0) {
-                if (s1->w18 != -1) {
-                    t = D_L01_001E001C + (s1->w18 << 8);
-                    t[0x30] = 0xFF;
-                    *(u16 *)(t + 0x34) &= 0xFFFD;
+            if (result->succeeded != 0) {
+                if (result->linked_moby != -1) {
+                    moby = D_L01_001E001C + (result->linked_moby << 8);
+                    moby[0x30] = 0xFF;
+                    *(u16 *)(moby + 0x34) &= 0xFFFD;
                 }
-                s0 = *(u8 **)(s1->w0 + 0x68);
-                if (*(s32 *)(s0 + 0x54) != 0) {
-                    v = func_L01_003291D0(s1->w0);
-                    s1->w1C = v;
-                    D_00142660[0] += v;
+                mission_vars = *(u8 **)(result->mission + 0x68);
+                if (*(s32 *)(mission_vars + 0x54) != 0) {
+                    reward = func_L01_003291D0(result->mission);
+                    result->bolt_reward = reward;
+                    D_00142660[0] += reward;
                     func_003E54E0(0x96);
                 } else {
-                    s1->w1C = 0;
+                    result->bolt_reward = 0;
                 }
-                if (s0[0x52] != 0 && (func_L01_00328FE8(s1->w0) == 0 || func_L01_00329038(s1->w0) == 0)) {
-                    k = D_L01_001DE748[s0[0x52]];
-                    s1->w20 = k;
-                    func_L01_00419188(k);
+                if (mission_vars[0x52] != 0 && (func_L01_00328FE8(result->mission) == 0 || func_L01_00329038(result->mission) == 0)) {
+                    item = D_L01_001DE748[mission_vars[0x52]];
+                    result->item_reward = item;
+                    func_L01_00419188(item);
                 } else {
-                    s1->w20 = 0;
+                    result->item_reward = 0;
                 }
-                if (s1->w18 != -1) {
-                    x = (*(s32 *)s0 & 0x7FF) + ((D_001D545C_003B4FB0 & 0x1F) << 11);
-                    D_001426E0[0xE6] = x;
-                    D_001426E0[0xE5] = x >> 8;
+                if (result->linked_moby != -1) {
+                    mission_key = (*(s32 *)mission_vars & 0x7FF) + ((D_001D545C_003B4FB0 & 0x1F) << 11);
+                    D_001426E0[0xE6] = mission_key;
+                    D_001426E0[0xE5] = mission_key >> 8;
                 }
-                b = D_001426E0[0xBD];
-                func_L01_00326E50(s1->w0);
-                if (b == 0 && D_001426E0[0xBD] != 0) {
-                    s1->w24 = 1;
+                was_all_done = D_001426E0[0xBD];
+                func_L01_00326E50(result->mission);
+                if (was_all_done == 0 && D_001426E0[0xBD] != 0) {
+                    result->all_missions_done = 1;
                     func_003A5348(1, 0, 0);
                 } else {
-                    s1->w24 = 0;
+                    result->all_missions_done = 0;
                 }
                 D_001A4DBC[0] = 0xFA;
             }
         }
-        if (s1->wC != 0 && s1->w10 == 0) {
+        if (result->succeeded != 0 && result->silent == 0) {
+            /* A very large pickup radius, probably so that all loose bolts are collected. */
             D_001A7404[0] = 300.0f;
         }
-        if (func_0038CAD0((u8 *)&s1->w14) != 0) {
-            if (s1->wC == 0) {
+        if (func_0038CAD0((u8 *)&result->timer) != 0) {
+            if (result->succeeded == 0) {
                 func_L01_004EDE10();
             }
-            if (s1->w18 != -1 && s1->wC != 0) {
-                func_L01_00456230(D_L01_001E001C + (s1->w18 << 8), 1);
+            if (result->linked_moby != -1 && result->succeeded != 0) {
+                func_L01_00456230(D_L01_001E001C + (result->linked_moby << 8), 1);
                 if (D_001D545C_003B4FB0 == 0x1A) {
                     func_L01_005003D0(0x74, 1);
                 }
-                ((void (*)(u8 *, s32, s32))func_L01_004450F0)(o, 3, -1);
-            } else if (s1->w10 != 0) {
-                if (s1->wC != 0 && s1->w4 != 0) {
-                    ((void (*)(u8 *, s32, s32))func_L01_004450F0)(o, 5, -1);
+                ((void (*)(u8 *, s32, s32))func_L01_004450F0)(self, 3, -1);
+            } else if (result->silent != 0) {
+                if (result->succeeded != 0 && result->teleport_after != 0) {
+                    ((void (*)(u8 *, s32, s32))func_L01_004450F0)(self, 5, -1);
                 } else {
-                    ((void (*)(u8 *, s32, s32))func_L01_004450F0)(o, 7, -1);
+                    ((void (*)(u8 *, s32, s32))func_L01_004450F0)(self, 7, -1);
                 }
             } else {
-                ((void (*)(u8 *, s32, s32))func_L01_004450F0)(o, 4, -1);
+                ((void (*)(u8 *, s32, s32))func_L01_004450F0)(self, 4, -1);
             }
-        } else if (s1->w10 == 0) {
-            if (s1->wC != 0) {
-                func_L01_003B42C8(0xA82, s1->w1C, s1->w20, s1->w24);
+        } else if (result->silent == 0) {
+            if (result->succeeded != 0) {
+                func_L01_003B42C8(0xA82, result->bolt_reward, result->item_reward, result->all_missions_done);
             } else {
                 func_L01_003B42C8(0xA83, 0, 0, 0);
             }
         }
         break;
     case 3:
-        if (func_L01_004561B8(o) != 0) {
-            r = func_L01_0043B548(0x19E1, 0x6C);
-            r->f18();
+        if (func_L01_004561B8(self) != 0) {
+            iface = func_L01_0043B548(0x19E1, 0x6C);
+            iface->f18();
         }
         if (func_L01_004BA800() == 0) {
             D_001426E0[0xE5] = 0;
             D_001426E0[0xE6] = 0;
-            if (s1->wC != 0 && s1->w4 != 0) {
-                ((void (*)(u8 *, s32, s32))func_L01_004450F0)(o, 5, -1);
+            if (result->succeeded != 0 && result->teleport_after != 0) {
+                ((void (*)(u8 *, s32, s32))func_L01_004450F0)(self, 5, -1);
             } else {
-                ((void (*)(u8 *, s32, s32))func_L01_004450F0)(o, 7, -1);
+                ((void (*)(u8 *, s32, s32))func_L01_004450F0)(self, 7, -1);
             }
         }
         break;
     case 4:
-        if (func_L01_004561B8(o) != 0) {
-            s1->w14 = 0x21;
+        if (func_L01_004561B8(self) != 0) {
+            result->timer = 0x21;
         }
-        if (s1->wC != 0) {
-            func_L01_003B42C8(0xA82, s1->w1C, s1->w20, s1->w24);
+        if (result->succeeded != 0) {
+            func_L01_003B42C8(0xA82, result->bolt_reward, result->item_reward, result->all_missions_done);
         } else {
             func_L01_003B42C8(0xA83, 0, 0, 0);
         }
-        if (func_0038CAD0((u8 *)&s1->w14) != 0) {
+        if (func_0038CAD0((u8 *)&result->timer) != 0) {
             D_L01_001DF950[0] = 2.0f;
-            if (s1->wC != 0 && s1->w4 != 0) {
-                ((void (*)(u8 *, s32, s32))func_L01_004450F0)(o, 5, -1);
+            if (result->succeeded != 0 && result->teleport_after != 0) {
+                ((void (*)(u8 *, s32, s32))func_L01_004450F0)(self, 5, -1);
             } else {
-                ((void (*)(u8 *, s32, s32))func_L01_004450F0)(o, 7, -1);
+                ((void (*)(u8 *, s32, s32))func_L01_004450F0)(self, 7, -1);
             }
         } else {
-            D_L01_001DF950[0] = (1.0f - (f32)s1->w14 / 33.0f) * 1.1f;
+            D_L01_001DF950[0] = (1.0f - (f32)result->timer / 33.0f) * 1.1f;
         }
         break;
     case 5:
-        ((void (*)(u8 *, void *, s32))func_L01_003B5500)(o, s1, s1->w8);
-        ((void (*)(u8 *, s32, s32))func_L01_004450F0)(o, 6, -1);
+        ((void (*)(u8 *, void *, s32))func_L01_003B5500)(self, result, result->cuboid);
+        ((void (*)(u8 *, s32, s32))func_L01_004450F0)(self, 6, -1);
         break;
     case 6:
-        if (func_L01_004561B8(o) != 0) {
-            s1->w14 = 0x11;
+        if (func_L01_004561B8(self) != 0) {
+            result->timer = 0x11;
         }
-        if (func_0038CAD0((u8 *)&s1->w14) != 0) {
+        if (func_0038CAD0((u8 *)&result->timer) != 0) {
             D_L01_001DF950[0] = 0.0f;
-            ((void (*)(u8 *, s32, s32))func_L01_004450F0)(o, 7, -1);
+            ((void (*)(u8 *, s32, s32))func_L01_004450F0)(self, 7, -1);
         } else {
-            D_L01_001DF950[0] = ((f32)s1->w14 / 17.0f) * 1.1f;
+            D_L01_001DF950[0] = ((f32)result->timer / 17.0f) * 1.1f;
         }
         break;
     case 7:
-        func_L01_003B28D0(s1->w0);
-        ((void (*)(u8 *, s32, s32))func_L01_004450F0)(o, 1, -1);
+        func_L01_003B28D0(result->mission);
+        ((void (*)(u8 *, s32, s32))func_L01_004450F0)(self, 1, -1);
         break;
     }
 }

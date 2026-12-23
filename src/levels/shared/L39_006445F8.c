@@ -26,39 +26,42 @@ extern E_006445F8 D_L39_002FA508[];
 extern E_006445F8 D_L39_002FA510[];
 extern u64l func_L01_0040E8B0(u8 *, f32);
 
-void func_L39_006445F8(s32 a0, s32 *list, H_006445F8 *out, u8 *src, s32 pad) {
+/* Builds a one-frame animation pose in out from the joints in a negative-terminated list (read
+   from entry 1): rotations first, followed by extra_rotations identity rotations, then the
+   scales that are not 1 and the translations that differ from the class's joint offsets. */
+void func_L39_006445F8(s32 a0, s32 *joints, H_006445F8 *out, u8 *class_data, s32 extra_rotations) {
     u64l *p;
     u64l *q;
-    s32 n, nb, nc, j, k, sz, i, tot;
+    s32 n, scale_count, translation_count, j, k, sz, i, tot;
     u64l v;
 
     out->x10 = 0x7FFF000000000000;
     p = out->data;
-    for (n = 1; list[n] >= 0; n++) {
-        *p++ = D_L39_002FA500[list[n]].a;
+    for (n = 1; joints[n] >= 0; n++) {
+        *p++ = D_L39_002FA500[joints[n]].a;
     }
-    for (i = 0; i < pad; i++, n++) {
+    for (i = 0; i < extra_rotations; i++, n++) {
         *p++ = 0x7FFF000000000000;
     }
-    nb = 0;
+    scale_count = 0;
     k = 1;
     sz = n * 8;
-    for (; list[k] >= 0; k++) {
-        u64l w = D_L39_002FA508[list[k]].a;
+    for (; joints[k] >= 0; k++) {
+        u64l w = D_L39_002FA508[joints[k]].a;
         if (w != 0x100010001000) {
             *p = w;
-            nb++;
+            scale_count++;
             ((u16 *)p)[3] = k | 0x8000;
             p++;
         }
     }
-    tot = n + nb;
-    nc = 0;
-    for (j = 1; list[j] >= 0; j++) {
-        v = D_L39_002FA510[list[j]].a;
-        if (v != (func_L01_0040E8B0(*(u8 **)(src + 24) + j * 16, 1.0f) & 0xFFFFFFFFFFFF)) {
+    tot = n + scale_count;
+    translation_count = 0;
+    for (j = 1; joints[j] >= 0; j++) {
+        v = D_L39_002FA510[joints[j]].a;
+        if (v != (func_L01_0040E8B0(*(u8 **)(class_data + 24) + j * 16, 1.0f) & 0xFFFFFFFFFFFF)) {
             *p = v;
-            nc++;
+            translation_count++;
             ((u16 *)p)[3] = j;
             p++;
         }
@@ -72,8 +75,8 @@ void func_L39_006445F8(s32 a0, s32 *list, H_006445F8 *out, u8 *src, s32 pad) {
     q = p - 2;
     out->h6 = ((s32)q - (s32)out) >> 4;
     out->h8 = sz;
-    out->hA = nb;
+    out->hA = scale_count;
     out->hC = tot * 8;
-    out->hE = nc;
+    out->hE = translation_count;
 }
 /* localdecomp:end func_L39_006445F8 */

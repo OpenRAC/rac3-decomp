@@ -25,19 +25,22 @@ extern f32 D_L02_001DDD20;
 __asm__(".extern D_L02_001DDD20, 4");
 extern f32 func_0038CE68(void *, void *);
 
-void func_L02_003A3898(u8 *obj, void *other, f32 x) {
-    f32 s;
-    f32 r;
-    f32 t;
+/* Banks a moby into its sideways motion: moves its x angle (+0xF0) toward a lean proportional to
+   the velocity along its left axis (+0xD0), full lean at 0.12 units a frame, after first pushing
+   it against the turn rate. */
+void func_L02_003A3898(u8 *moby, void *velocity, f32 turn_rate) {
+    f32 max_bank;
+    f32 side_ratio;
+    f32 target_bank;
 
-    s = D_L02_001DDD18 * 0.017453292f;
-    *(f32 *)(obj + 0xF0) = *(f32 *)(obj + 0xF0) - x * D_L02_001DDD1C * D_L02_001DDD20;
-    r = func_0038CE68(other, obj + 0xD0) / 0.120000005f;
-    if (r < 1.0f) {
-        t = s * (func_0038CE68(other, obj + 0xD0) / 0.120000005f);
+    max_bank = D_L02_001DDD18 * 0.017453292f;
+    *(f32 *)(moby + 0xF0) = *(f32 *)(moby + 0xF0) - turn_rate * D_L02_001DDD1C * D_L02_001DDD20;
+    side_ratio = func_0038CE68(velocity, moby + 0xD0) / 0.120000005f;
+    if (side_ratio < 1.0f) {
+        target_bank = max_bank * (func_0038CE68(velocity, moby + 0xD0) / 0.120000005f);
     } else {
-        t = s;
+        target_bank = max_bank;
     }
-    *(f32 *)(obj + 0xF0) = *(f32 *)(obj + 0xF0) * (1.0f - D_L02_001DDD20) + t * D_L02_001DDD20;
+    *(f32 *)(moby + 0xF0) = *(f32 *)(moby + 0xF0) * (1.0f - D_L02_001DDD20) + target_bank * D_L02_001DDD20;
 }
 /* localdecomp:end func_L02_003A3898 */

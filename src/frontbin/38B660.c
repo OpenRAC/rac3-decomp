@@ -26,43 +26,47 @@ extern s32 D_001DA050;
 extern s32 D_001D4BD0_0038B670, D_001D4BD4_0038B670;
 extern s32 D_001DA050;
 
+/* Queues a textured rectangle at screen position (x, y), fw by fh pixels, showing the w by h
+   texel region at (u, v) with texture clamping to that region; tex is the texture register
+   value. Returns 0 without drawing when the rectangle lies wholly outside the 0x7000..0x9000
+   coordinate window, else 1. A nonzero snap moves the corners to pixel centers. */
 s32 func_0038B670(s32 u, s32 v, s32 w, s32 h,
-                  long t0, long t1, s32 flag,
+                  long color, long tex, s32 snap,
                   f32 x, f32 y, f32 fw, f32 fh) {
-    s32 u1 = u + w;
-    s32 v1 = v + h;
-    s32 x0 = (s32)(x * 16.0f) + D_001D4BD0_0038B670 - 8;
-    s32 x1 = (s32)((x + fw) * 16.0f) + D_001D4BD0_0038B670 - 9;
-    s32 y0 = (s32)(y * 16.0f) + D_001D4BD4_0038B670 - 8;
-    s32 y1 = (s32)((y + fh) * 16.0f) + D_001D4BD4_0038B670 - 9;
-    s32 u4 = u << 4;
-    s32 uw4 = u1 << 4;
-    long *p;
+    s32 u_end = u + w;
+    s32 v_end = v + h;
+    s32 left = (s32)(x * 16.0f) + D_001D4BD0_0038B670 - 8;
+    s32 right = (s32)((x + fw) * 16.0f) + D_001D4BD0_0038B670 - 9;
+    s32 top = (s32)(y * 16.0f) + D_001D4BD4_0038B670 - 8;
+    s32 bottom = (s32)((y + fh) * 16.0f) + D_001D4BD4_0038B670 - 9;
+    s32 u_left = u << 4;
+    s32 u_right = u_end << 4;
+    long *packet;
 
-    if (x0 > 0x9000 || x1 < 0x7000 || y0 > 0x9000 || y1 < 0x7000)
+    if (left > 0x9000 || right < 0x7000 || top > 0x9000 || bottom < 0x7000)
         return 0;
 
-    if (flag) {
-        x0 = (x0 & 0xFFF0) + 8;
-        x1 = (x1 & 0xFFF0) + 8;
-        y0 = (y0 & 0xFFF0) + 8;
-        y1 = (y1 & 0xFFF0) + 8;
+    if (snap) {
+        left = (left & 0xFFF0) + 8;
+        right = (right & 0xFFF0) + 8;
+        top = (top & 0xFFF0) + 8;
+        bottom = (bottom & 0xFFF0) + 8;
     }
 
-    p = (long *)D_001DA050;
-    p[0] = t1;
-    p[1] = 0x154;
-    p[2] = 0xA | (long)u << 4 | (long)(u1 - 1) << 14
-               | (long)v << 24 | (long)(v1 - 1) << 34;
-    p[3] = t0;
-    p[4] = (v << 20) + u4;
-    p[5] = (long)x0 | (long)y0 << 16;
-    p[6] = (v << 20) + uw4;
-    p[7] = (long)x1 | (long)y0 << 16;
-    p[8] = (v1 << 20) + u4;
-    p[9] = (long)x0 | (long)y1 << 16;
-    p[10] = (v1 << 20) + uw4;
-    p[11] = (long)x1 | (long)y1 << 16;
+    packet = (long *)D_001DA050;
+    packet[0] = tex;
+    packet[1] = 0x154;
+    packet[2] = 0xA | (long)u << 4 | (long)(u_end - 1) << 14
+               | (long)v << 24 | (long)(v_end - 1) << 34;
+    packet[3] = color;
+    packet[4] = (v << 20) + u_left;
+    packet[5] = (long)left | (long)top << 16;
+    packet[6] = (v << 20) + u_right;
+    packet[7] = (long)right | (long)top << 16;
+    packet[8] = (v_end << 20) + u_left;
+    packet[9] = (long)left | (long)bottom << 16;
+    packet[10] = (v_end << 20) + u_right;
+    packet[11] = (long)right | (long)bottom << 16;
     D_001DA050 += 0x60;
     return 1;
 }
@@ -74,47 +78,49 @@ extern s32 D_001DA050;
 extern s32 D_001D4BD0_0038B850, D_001D4BD4_0038B850;
 extern s32 D_001DA050;
 
+/* Same as func_0038B670 with a separate color for each corner: colors holds four, in the order
+   top left, top right, bottom left, bottom right. Culling and snapping are the same. */
 s32 func_0038B850(f32 x, f32 y, f32 fw, f32 fh,
                   s32 u, s32 v, s32 w, s32 h,
-                  long *c, long t1, s32 flag) {
-    s32 u1 = u + w;
-    s32 v1 = v + h;
-    s32 x0 = (s32)(x * 16.0f) + D_001D4BD0_0038B850 - 8;
-    s32 x1 = (s32)((x + fw) * 16.0f) + D_001D4BD0_0038B850 - 9;
-    s32 y0 = (s32)(y * 16.0f) + D_001D4BD4_0038B850 - 8;
-    s32 y1 = (s32)((y + fh) * 16.0f) + D_001D4BD4_0038B850 - 9;
-    s32 u4 = u << 4;
-    s32 uw4 = u1 << 4;
-    long *p;
+                  long *colors, long tex, s32 snap) {
+    s32 u_end = u + w;
+    s32 v_end = v + h;
+    s32 left = (s32)(x * 16.0f) + D_001D4BD0_0038B850 - 8;
+    s32 right = (s32)((x + fw) * 16.0f) + D_001D4BD0_0038B850 - 9;
+    s32 top = (s32)(y * 16.0f) + D_001D4BD4_0038B850 - 8;
+    s32 bottom = (s32)((y + fh) * 16.0f) + D_001D4BD4_0038B850 - 9;
+    s32 u_left = u << 4;
+    s32 u_right = u_end << 4;
+    long *packet;
 
-    if (x0 > 0x9000 || x1 < 0x7000 || y0 > 0x9000 || y1 < 0x7000)
+    if (left > 0x9000 || right < 0x7000 || top > 0x9000 || bottom < 0x7000)
         return 0;
 
-    if (flag) {
-        x0 = (x0 & 0xFFF0) + 8;
-        x1 = (x1 & 0xFFF0) + 8;
-        y0 = (y0 & 0xFFF0) + 8;
-        y1 = (y1 & 0xFFF0) + 8;
+    if (snap) {
+        left = (left & 0xFFF0) + 8;
+        right = (right & 0xFFF0) + 8;
+        top = (top & 0xFFF0) + 8;
+        bottom = (bottom & 0xFFF0) + 8;
     }
 
-    p = (long *)D_001DA050;
-    p[0] = t1;
-    p[1] = 0x154;
-    p[2] = 0xA | (long)u << 4 | (long)(u1 - 1) << 14
-               | (long)v << 24 | (long)(v1 - 1) << 34;
-    p[3] = c[0];
-    p[4] = (v << 20) + u4;
-    p[5] = (long)x0 | (long)y0 << 16;
-    p[6] = c[1];
-    p[7] = (v << 20) + uw4;
-    p[8] = (long)x1 | (long)y0 << 16;
-    p[9] = c[2];
-    p[10] = (v1 << 20) + u4;
-    p[11] = (long)x0 | (long)y1 << 16;
-    p[12] = c[3];
-    p[13] = (v1 << 20) + uw4;
-    p[14] = (long)x1 | (long)y1 << 16;
-    p[15] = 0;
+    packet = (long *)D_001DA050;
+    packet[0] = tex;
+    packet[1] = 0x154;
+    packet[2] = 0xA | (long)u << 4 | (long)(u_end - 1) << 14
+               | (long)v << 24 | (long)(v_end - 1) << 34;
+    packet[3] = colors[0];
+    packet[4] = (v << 20) + u_left;
+    packet[5] = (long)left | (long)top << 16;
+    packet[6] = colors[1];
+    packet[7] = (v << 20) + u_right;
+    packet[8] = (long)right | (long)top << 16;
+    packet[9] = colors[2];
+    packet[10] = (v_end << 20) + u_left;
+    packet[11] = (long)left | (long)bottom << 16;
+    packet[12] = colors[3];
+    packet[13] = (v_end << 20) + u_right;
+    packet[14] = (long)right | (long)bottom << 16;
+    packet[15] = 0;
     D_001DA050 += 0x80;
     return 1;
 }
@@ -126,72 +132,76 @@ extern s32 D_001D4BD4_0038BA30;
 extern s32 D_001D4BD0_0038BA30;
 extern s32 D_001D4BD4_0038BA30;
 extern s32 D_001DA050;
-s32 func_0038BA30(f32 sx, f32 sy, f32 sw, f32 sh, f32 dx, f32 dy, s32 x, s32 y, s32 w, s32 h,
-                  long t0, long t1, long t2, s32 snap) {
-    s32 x2, y2;
-    s32 U0, U1, V0, V1, U0d, U1d, V0d, V1d;
+/* Queues a textured rectangle with a drop shadow: first a copy moved by (shadow_dx, shadow_dy)
+   pixels in shadow_color, then the rectangle itself in color. The source is the tex_width by
+   tex_height texel region at (u, v). Culling and snapping work as in func_0038B670 and use the
+   unmoved rectangle. */
+s32 func_0038BA30(f32 left, f32 top, f32 width, f32 height, f32 shadow_dx, f32 shadow_dy, s32 u, s32 v, s32 tex_width, s32 tex_height,
+                  long color, long shadow_color, long tex, s32 snap) {
+    s32 u_end, v_end;
+    s32 x0, x1, y0, y1, shadow_x0, shadow_x1, shadow_y0, shadow_y1;
     long clamp;
-    long *p;
+    long *packet;
     s32 ox, oy, ddx, ddy;
-    s32 tx0, tx1;
+    s32 u_left, u_right;
     f32 ex, ey;
-    ex = sx + sw;
-    dy = dy * 16.0f;
-    dx = dx * 16.0f;
+    ex = left + width;
+    shadow_dy = shadow_dy * 16.0f;
+    shadow_dx = shadow_dx * 16.0f;
     ox = D_001D4BD0_0038BA30;
-    U0 = (s32)(sx * 16.0f) + ox - 8;
-    ddx = (s32)dx;
-    tx0 = x << 4;
-    U0d = U0 + ddx;
-    U1 = (s32)(ex * 16.0f) + ox - 8;
+    x0 = (s32)(left * 16.0f) + ox - 8;
+    ddx = (s32)shadow_dx;
+    u_left = u << 4;
+    shadow_x0 = x0 + ddx;
+    x1 = (s32)(ex * 16.0f) + ox - 8;
     oy = D_001D4BD4_0038BA30;
-    U1d = U1 + ddx;
-    ddy = (s32)dy;
-    x2 = x + w;
-    ey = sy + sh;
-    V0 = (s32)(sy * 16.0f) + oy - 8;
-    y2 = y + h;
-    V1 = (s32)(ey * 16.0f) + oy - 8;
-    V0d = V0 + ddy;
-    V1d = V1 + ddy;
-    tx1 = x2 << 4;
-    if (U0 > 0x9000 || U1 < 0x7000 || V0 > 0x9000 || V1 < 0x7000) return 0;
+    shadow_x1 = x1 + ddx;
+    ddy = (s32)shadow_dy;
+    u_end = u + tex_width;
+    ey = top + height;
+    y0 = (s32)(top * 16.0f) + oy - 8;
+    v_end = v + tex_height;
+    y1 = (s32)(ey * 16.0f) + oy - 8;
+    shadow_y0 = y0 + ddy;
+    shadow_y1 = y1 + ddy;
+    u_right = u_end << 4;
+    if (x0 > 0x9000 || x1 < 0x7000 || y0 > 0x9000 || y1 < 0x7000) return 0;
     if (snap) {
-        U0 = (U0 & 0xFFF0) + 8;
-        U1 = (U1 & 0xFFF0) + 8;
-        V0 = (V0 & 0xFFF0) + 8;
-        V1 = (V1 & 0xFFF0) + 8;
-        U0d = (U0d & 0xFFF0) + 8;
-        U1d = (U1d & 0xFFF0) + 8;
-        V0d = (V0d & 0xFFF0) + 8;
-        V1d = (V1d & 0xFFF0) + 8;
+        x0 = (x0 & 0xFFF0) + 8;
+        x1 = (x1 & 0xFFF0) + 8;
+        y0 = (y0 & 0xFFF0) + 8;
+        y1 = (y1 & 0xFFF0) + 8;
+        shadow_x0 = (shadow_x0 & 0xFFF0) + 8;
+        shadow_x1 = (shadow_x1 & 0xFFF0) + 8;
+        shadow_y0 = (shadow_y0 & 0xFFF0) + 8;
+        shadow_y1 = (shadow_y1 & 0xFFF0) + 8;
     }
-    clamp = 0xA | ((long)x << 4) | ((long)(x2 - 1) << 14) | ((long)y << 24) | ((long)(y2 - 1) << 34);
-    p = (long *)D_001DA050;
-    p[0] = t2;
-    p[1] = 0x154;
-    p[2] = clamp;
-    p[3] = t1;
-    p[4] = (y << 20) + tx0;
-    p[5] = (long)U0d | ((long)V0d << 16);
-    p[6] = (y << 20) + tx1;
-    p[7] = (long)U1d | ((long)V0d << 16);
-    p[8] = (y2 << 20) + tx0;
-    p[9] = (long)U0d | ((long)V1d << 16);
-    p[10] = (y2 << 20) + tx1;
-    p[11] = (long)U1d | ((long)V1d << 16);
-    p[12] = t2;
-    p[13] = 0x154;
-    p[14] = clamp;
-    p[15] = t0;
-    p[16] = (y << 20) + tx0;
-    p[17] = (long)U0 | ((long)V0 << 16);
-    p[18] = (y << 20) + tx1;
-    p[19] = (long)U1 | ((long)V0 << 16);
-    p[20] = (y2 << 20) + tx0;
-    p[21] = (long)U0 | ((long)V1 << 16);
-    p[22] = (y2 << 20) + tx1;
-    p[23] = (long)U1 | ((long)V1 << 16);
+    clamp = 0xA | ((long)u << 4) | ((long)(u_end - 1) << 14) | ((long)v << 24) | ((long)(v_end - 1) << 34);
+    packet = (long *)D_001DA050;
+    packet[0] = tex;
+    packet[1] = 0x154;
+    packet[2] = clamp;
+    packet[3] = shadow_color;
+    packet[4] = (v << 20) + u_left;
+    packet[5] = (long)shadow_x0 | ((long)shadow_y0 << 16);
+    packet[6] = (v << 20) + u_right;
+    packet[7] = (long)shadow_x1 | ((long)shadow_y0 << 16);
+    packet[8] = (v_end << 20) + u_left;
+    packet[9] = (long)shadow_x0 | ((long)shadow_y1 << 16);
+    packet[10] = (v_end << 20) + u_right;
+    packet[11] = (long)shadow_x1 | ((long)shadow_y1 << 16);
+    packet[12] = tex;
+    packet[13] = 0x154;
+    packet[14] = clamp;
+    packet[15] = color;
+    packet[16] = (v << 20) + u_left;
+    packet[17] = (long)x0 | ((long)y0 << 16);
+    packet[18] = (v << 20) + u_right;
+    packet[19] = (long)x1 | ((long)y0 << 16);
+    packet[20] = (v_end << 20) + u_left;
+    packet[21] = (long)x0 | ((long)y1 << 16);
+    packet[22] = (v_end << 20) + u_right;
+    packet[23] = (long)x1 | ((long)y1 << 16);
     D_001DA050 += 0xC0;
     return 1;
 }
@@ -214,91 +224,95 @@ extern f32 func_0038D098(f32);
 extern f32 func_0038D0B0(f32);
 extern void func_0038CE20(f32 *, void *, f32);
 extern s32 D_001DA050_0038BCD8;
-void func_0038BCD8(f32 px, f32 py, f32 sx, f32 sy, f32 ang, s32 w, s32 h, long tex, s32 z, s32 rgba,
-                   s32 fx, s32 fy, f32 ax, f32 ay) {
-    V4_0038BCD8 a, b, c, t, p0, p1, p2, p3;
+/* Queues a textured quad of size width by height rotated by angle radians about (pos_x, pos_y).
+   anchor_x and anchor_y are the fractions of the width to the right of that point and of the
+   height above it. tex_width and tex_height are in texels; a nonzero flip_x or flip_y mirrors
+   the texture on that axis. */
+void func_0038BCD8(f32 pos_x, f32 pos_y, f32 width, f32 height, f32 angle, s32 tex_width, s32 tex_height, long tex, s32 depth, s32 rgba,
+                   s32 flip_x, s32 flip_y, f32 anchor_x, f32 anchor_y) {
+    V4_0038BCD8 down_axis, side_axis, center, scaled, corner0, corner1, corner2, corner3;
     s32 u0, u1, v0, v1;
-    f32 bx, by, sn;
+    f32 bx, by, sin_angle;
     long zz;
-    u8 bfx = fx;
-    u8 bfy = fy;
+    u8 bfx = flip_x;
+    u8 bfy = flip_y;
     if (bfx) {
-        u0 = w << 4;
+        u0 = tex_width << 4;
         u1 = 0x10;
     } else {
-        u1 = w << 4;
+        u1 = tex_width << 4;
         u0 = 0x10;
     }
     if (bfy) {
-        v0 = h << 20;
+        v0 = tex_height << 20;
         v1 = 0x100000;
     } else {
-        v1 = h << 20;
+        v1 = tex_height << 20;
         v0 = 0x100000;
     }
-    c.x = px;
-    c.y = py;
-    sn = func_0038D0B0(ang);
+    center.x = pos_x;
+    center.y = pos_y;
+    sin_angle = func_0038D0B0(angle);
     bx = 1.0f;
-    by = bx - ay;
-    bx = bx - ax;
-    a.x = sy * sn;
-    a.y = sy * func_0038D098(ang);
-    b.x = sx * func_0038D098(ang);
-    b.y = -sx * func_0038D0B0(ang);
-    func_0038CE20(&t.x, &a, by);
+    by = bx - anchor_y;
+    bx = bx - anchor_x;
+    down_axis.x = height * sin_angle;
+    down_axis.y = height * func_0038D098(angle);
+    side_axis.x = width * func_0038D098(angle);
+    side_axis.y = -width * func_0038D0B0(angle);
+    func_0038CE20(&scaled.x, &down_axis, by);
     { Q_0038BCD8 r1, r2;
-      __asm__("lqc2 %0, %1" : "=j"(r2) : "m"(t));
-      __asm__("lqc2 %0, %1" : "=j"(r1) : "m"(c));
+      __asm__("lqc2 %0, %1" : "=j"(r2) : "m"(scaled));
+      __asm__("lqc2 %0, %1" : "=j"(r1) : "m"(center));
       __asm__("vadd.xyz %0, %1, %2" : "=j"(r1) : "j"(r1), "j"(r2));
-      __asm__("sqc2 %1, %0" : "=m"(p0) : "j"(r1)); }
-    func_0038CE20(&t.x, &b, bx);
+      __asm__("sqc2 %1, %0" : "=m"(corner0) : "j"(r1)); }
+    func_0038CE20(&scaled.x, &side_axis, bx);
     { Q_0038BCD8 r1, r2;
-      __asm__("lqc2 %0, %1" : "=j"(r2) : "m"(t));
-      __asm__("lqc2 %0, %1" : "=j"(r1) : "m"(p0));
+      __asm__("lqc2 %0, %1" : "=j"(r2) : "m"(scaled));
+      __asm__("lqc2 %0, %1" : "=j"(r1) : "m"(corner0));
       __asm__("vsub.xyz %0, %1, %2" : "=j"(r1) : "j"(r1), "j"(r2));
-      __asm__("sqc2 %1, %0" : "=m"(p0) : "j"(r1)); }
-    func_0038CE20(&t.x, &a, by);
+      __asm__("sqc2 %1, %0" : "=m"(corner0) : "j"(r1)); }
+    func_0038CE20(&scaled.x, &down_axis, by);
     { Q_0038BCD8 r1, r2;
-      __asm__("lqc2 %0, %1" : "=j"(r2) : "m"(t));
-      __asm__("lqc2 %0, %1" : "=j"(r1) : "m"(c));
+      __asm__("lqc2 %0, %1" : "=j"(r2) : "m"(scaled));
+      __asm__("lqc2 %0, %1" : "=j"(r1) : "m"(center));
       __asm__("vadd.xyz %0, %1, %2" : "=j"(r1) : "j"(r1), "j"(r2));
-      __asm__("sqc2 %1, %0" : "=m"(p1) : "j"(r1)); }
-    func_0038CE20(&t.x, &b, ax);
+      __asm__("sqc2 %1, %0" : "=m"(corner1) : "j"(r1)); }
+    func_0038CE20(&scaled.x, &side_axis, anchor_x);
     { Q_0038BCD8 r1, r2;
-      __asm__("lqc2 %0, %1" : "=j"(r2) : "m"(t));
-      __asm__("lqc2 %0, %1" : "=j"(r1) : "m"(p1));
+      __asm__("lqc2 %0, %1" : "=j"(r2) : "m"(scaled));
+      __asm__("lqc2 %0, %1" : "=j"(r1) : "m"(corner1));
       __asm__("vadd.xyz %0, %1, %2" : "=j"(r1) : "j"(r1), "j"(r2));
-      __asm__("sqc2 %1, %0" : "=m"(p1) : "j"(r1)); }
-    func_0038CE20(&t.x, &a, ay);
+      __asm__("sqc2 %1, %0" : "=m"(corner1) : "j"(r1)); }
+    func_0038CE20(&scaled.x, &down_axis, anchor_y);
     { Q_0038BCD8 r1, r2;
-      __asm__("lqc2 %0, %1" : "=j"(r2) : "m"(t));
-      __asm__("lqc2 %0, %1" : "=j"(r1) : "m"(c));
+      __asm__("lqc2 %0, %1" : "=j"(r2) : "m"(scaled));
+      __asm__("lqc2 %0, %1" : "=j"(r1) : "m"(center));
       __asm__("vsub.xyz %0, %1, %2" : "=j"(r1) : "j"(r1), "j"(r2));
-      __asm__("sqc2 %1, %0" : "=m"(p2) : "j"(r1)); }
-    func_0038CE20(&t.x, &b, bx);
+      __asm__("sqc2 %1, %0" : "=m"(corner2) : "j"(r1)); }
+    func_0038CE20(&scaled.x, &side_axis, bx);
     { Q_0038BCD8 r1, r2;
-      __asm__("lqc2 %0, %1" : "=j"(r2) : "m"(t));
-      __asm__("lqc2 %0, %1" : "=j"(r1) : "m"(p2));
+      __asm__("lqc2 %0, %1" : "=j"(r2) : "m"(scaled));
+      __asm__("lqc2 %0, %1" : "=j"(r1) : "m"(corner2));
       __asm__("vsub.xyz %0, %1, %2" : "=j"(r1) : "j"(r1), "j"(r2));
-      __asm__("sqc2 %1, %0" : "=m"(p2) : "j"(r1)); }
-    func_0038CE20(&t.x, &a, ay);
+      __asm__("sqc2 %1, %0" : "=m"(corner2) : "j"(r1)); }
+    func_0038CE20(&scaled.x, &down_axis, anchor_y);
     { Q_0038BCD8 r1, r2;
-      __asm__("lqc2 %0, %1" : "=j"(r2) : "m"(t));
-      __asm__("lqc2 %0, %1" : "=j"(r1) : "m"(c));
+      __asm__("lqc2 %0, %1" : "=j"(r2) : "m"(scaled));
+      __asm__("lqc2 %0, %1" : "=j"(r1) : "m"(center));
       __asm__("vsub.xyz %0, %1, %2" : "=j"(r1) : "j"(r1), "j"(r2));
-      __asm__("sqc2 %1, %0" : "=m"(p3) : "j"(r1)); }
-    func_0038CE20(&t.x, &b, ax);
+      __asm__("sqc2 %1, %0" : "=m"(corner3) : "j"(r1)); }
+    func_0038CE20(&scaled.x, &side_axis, anchor_x);
     { Q_0038BCD8 r1, r2;
-      __asm__("lqc2 %0, %1" : "=j"(r2) : "m"(p3));
-      __asm__("lqc2 %0, %1" : "=j"(r1) : "m"(t));
+      __asm__("lqc2 %0, %1" : "=j"(r2) : "m"(corner3));
+      __asm__("lqc2 %0, %1" : "=j"(r1) : "m"(scaled));
       __asm__("vadd.xyz %0, %1, %2" : "=j"(r2) : "j"(r2), "j"(r1));
-      __asm__("sqc2 %1, %0" : "=m"(p3) : "j"(r2)); }
+      __asm__("sqc2 %1, %0" : "=m"(corner3) : "j"(r2)); }
     *(u32 *)(D_001DA050_0038BCD8 + 0) = 0x10000007;
     *(u32 *)(D_001DA050_0038BCD8 + 4) = 0;
     *(u32 *)(D_001DA050_0038BCD8 + 8) = 0;
     *(u32 *)(D_001DA050_0038BCD8 + 0xC) = 0x50000007;
-    zz = (long)z << 32;
+    zz = (long)depth << 32;
     {
         long *t2 = (long *)(D_001DA050_0038BCD8 + 0x10);
         D_001DA050_0038BCD8 = (s32)t2;
@@ -308,13 +322,13 @@ void func_0038BCD8(f32 px, f32 py, f32 sx, f32 sy, f32 ang, s32 w, s32 h, long t
         t2[4] = rgba;
         t2[3] = 0x154;
         t2[5] = u0 | v0;
-        t2[6] = ((s32)(p0.x * 16.0f) + D_001D4BD0_0038BCD8 - 8) | ((long)((s32)(p0.y * 16.0f) + D_001D4BD4_0038BCD8 - 8) << 16) | zz;
+        t2[6] = ((s32)(corner0.x * 16.0f) + D_001D4BD0_0038BCD8 - 8) | ((long)((s32)(corner0.y * 16.0f) + D_001D4BD4_0038BCD8 - 8) << 16) | zz;
         t2[7] = u1 | v0;
-        t2[8] = ((s32)(p1.x * 16.0f) + D_001D4BD0_0038BCD8 - 8) | ((long)((s32)(p1.y * 16.0f) + D_001D4BD4_0038BCD8 - 8) << 16) | zz;
+        t2[8] = ((s32)(corner1.x * 16.0f) + D_001D4BD0_0038BCD8 - 8) | ((long)((s32)(corner1.y * 16.0f) + D_001D4BD4_0038BCD8 - 8) << 16) | zz;
         t2[9] = u0 | v1;
-        t2[10] = ((s32)(p2.x * 16.0f) + D_001D4BD0_0038BCD8 - 8) | ((long)((s32)(p2.y * 16.0f) + D_001D4BD4_0038BCD8 - 8) << 16) | zz;
+        t2[10] = ((s32)(corner2.x * 16.0f) + D_001D4BD0_0038BCD8 - 8) | ((long)((s32)(corner2.y * 16.0f) + D_001D4BD4_0038BCD8 - 8) << 16) | zz;
         t2[11] = u1 | v1;
-        t2[12] = ((s32)(p3.x * 16.0f) + D_001D4BD0_0038BCD8 - 8) | ((long)((s32)(p3.y * 16.0f) + D_001D4BD4_0038BCD8 - 8) << 16) | zz;
+        t2[12] = ((s32)(corner3.x * 16.0f) + D_001D4BD0_0038BCD8 - 8) | ((long)((s32)(corner3.y * 16.0f) + D_001D4BD4_0038BCD8 - 8) << 16) | zz;
         t2[13] = 0;
     }
     D_001DA050_0038BCD8 += 0x70;
@@ -345,7 +359,10 @@ extern s32 D_001DA050;
 extern u8 D_001D7770[];
 extern s32 D_001DA050;
 
-void func_0038C138(long *a, s32 *b, s32 *c, long d, s32 e) {
+/* Queues a textured, shaded quad from four vertex positions, texture coordinates and colors. tex
+   is the texture register value; a nonzero clamp clamps the texture coordinates instead of
+   repeating. */
+void func_0038C138(long *positions, s32 *uvs, s32 *colors, long tex, s32 clamp) {
     u8 *r;
     u8 *p;
     u8 *q;
@@ -359,25 +376,25 @@ void func_0038C138(long *a, s32 *b, s32 *c, long d, s32 e) {
     p = (u8 *)D_001DA050;
     q = p + 0x10;
     D_001DA050 = (s32)q;
-    if (e) {
+    if (clamp) {
         *(long *)(p + 0x10) = 5;
     } else {
         *(long *)(p + 0x10) = 0;
     }
-    *(long *)(q + 8) = d;
+    *(long *)(q + 8) = tex;
     *(long *)(q + 0x10) = 0x154;
-    *(long *)(q + 0x18) = c[0];
-    *(long *)(q + 0x20) = b[0];
-    *(long *)(q + 0x28) = a[0];
-    *(long *)(q + 0x30) = c[1];
-    *(long *)(q + 0x38) = b[1];
-    *(long *)(q + 0x40) = a[1];
-    *(long *)(q + 0x48) = c[2];
-    *(long *)(q + 0x50) = b[2];
-    *(long *)(q + 0x58) = a[2];
-    *(long *)(q + 0x60) = c[3];
-    *(long *)(q + 0x68) = b[3];
-    *(long *)(q + 0x70) = a[3];
+    *(long *)(q + 0x18) = colors[0];
+    *(long *)(q + 0x20) = uvs[0];
+    *(long *)(q + 0x28) = positions[0];
+    *(long *)(q + 0x30) = colors[1];
+    *(long *)(q + 0x38) = uvs[1];
+    *(long *)(q + 0x40) = positions[1];
+    *(long *)(q + 0x48) = colors[2];
+    *(long *)(q + 0x50) = uvs[2];
+    *(long *)(q + 0x58) = positions[2];
+    *(long *)(q + 0x60) = colors[3];
+    *(long *)(q + 0x68) = uvs[3];
+    *(long *)(q + 0x70) = positions[3];
     *(long *)(q + 0x78) = 0;
     D_001DA050 = D_001DA050 + 0x80;
 }
@@ -407,7 +424,9 @@ extern s32 D_001DA050;
 extern s32 D_001DA050;
 extern u8 D_001D7740[];
 
-void func_0038C248(long *a, s32 *b) {
+/* Queues an untextured, blended, shaded quad with corners positions[0..3] (top left, top right,
+   bottom left, bottom right); colors[0] colors the left edge and colors[1] the right edge. */
+void func_0038C248(long *positions, s32 *colors) {
     u8 *p;
     u8 *q;
     u8 *r;
@@ -422,12 +441,12 @@ void func_0038C248(long *a, s32 *b) {
     q = p + 0x10;
     D_001DA050 = (s32)q;
     *(long *)(p + 0x10) = 0x4C;
-    *(long *)(q + 8) = b[0];
-    *(long *)(q + 0x10) = a[0];
-    *(long *)(q + 0x18) = a[2];
-    *(long *)(q + 0x20) = b[1];
-    *(long *)(q + 0x28) = a[1];
-    *(long *)(q + 0x30) = a[3];
+    *(long *)(q + 8) = colors[0];
+    *(long *)(q + 0x10) = positions[0];
+    *(long *)(q + 0x18) = positions[2];
+    *(long *)(q + 0x20) = colors[1];
+    *(long *)(q + 0x28) = positions[1];
+    *(long *)(q + 0x30) = positions[3];
     *(long *)(q + 0x38) = 0;
     D_001DA050 = D_001DA050 + 0x40;
 }
@@ -438,35 +457,39 @@ extern s32 D_001D4BD4[];
 /* localdecomp:start func_0038C310 */
 extern s32 D_001D4BD0_0038C310;
 extern s32 D_001D4BD4_0038C310;
-void func_0038C310(int i0, int i1, int i2, int i3, int tag, s32 *x)
+/* Draws the rectangle from pixel (left, top) to (right, bottom) at the given depth, shading from
+   colors[0] at the left edge to colors[1] at the right. */
+void func_0038C310(int left, int top, int right, int bottom, int depth, s32 *colors)
 {
-    unsigned long v[4];
-    v[0] = (((i0 << 4) + D_001D4BD0_0038C310) - 8)
-         | ((long)(((i1 << 4) + D_001D4BD4_0038C310) - 8) << 16)
-         | ((long)tag << 32);
-    v[1] = (((i2 << 4) + D_001D4BD0_0038C310) - 8)
-         | ((long)(((i1 << 4) + D_001D4BD4_0038C310) - 8) << 16)
-         | ((long)tag << 32);
-    v[2] = (((i0 << 4) + D_001D4BD0_0038C310) - 8)
-         | ((long)(((i3 << 4) + D_001D4BD4_0038C310) - 8) << 16)
-         | ((long)tag << 32);
-    v[3] = (((i2 << 4) + D_001D4BD0_0038C310) - 8)
-         | ((long)(((i3 << 4) + D_001D4BD4_0038C310) - 8) << 16)
-         | ((long)tag << 32);
-    func_0038C248((long *)v, x);
+    unsigned long corners[4];
+    corners[0] = (((left << 4) + D_001D4BD0_0038C310) - 8)
+         | ((long)(((top << 4) + D_001D4BD4_0038C310) - 8) << 16)
+         | ((long)depth << 32);
+    corners[1] = (((right << 4) + D_001D4BD0_0038C310) - 8)
+         | ((long)(((top << 4) + D_001D4BD4_0038C310) - 8) << 16)
+         | ((long)depth << 32);
+    corners[2] = (((left << 4) + D_001D4BD0_0038C310) - 8)
+         | ((long)(((bottom << 4) + D_001D4BD4_0038C310) - 8) << 16)
+         | ((long)depth << 32);
+    corners[3] = (((right << 4) + D_001D4BD0_0038C310) - 8)
+         | ((long)(((bottom << 4) + D_001D4BD4_0038C310) - 8) << 16)
+         | ((long)depth << 32);
+    func_0038C248((long *)corners, colors);
 }
 /* localdecomp:end func_0038C310 */
 
 /* localdecomp:start func_0038C3B0 */
-void func_0038C3B0(s32 x, s32 y, s32 w, s32 z, s32 a, s32 b) {
-    s32 c = (a << 24) | b;
-    func_0038AF30(x, y, w, z, c);
-    func_0038AF30(x + 1, y - 1, w - 2, w, c);
-    func_0038AF30(x + 2, y - 2, w - 3, w - 2, c);
-    func_0038AF30(x + 4, y - 4, w - 4, w - 3, c);
-    func_0038AF30(x + 1, y - 1, z, z + 2, c);
-    func_0038AF30(x + 2, y - 2, z + 2, z + 3, c);
-    func_0038AF30(x + 4, y - 4, z + 3, z + 4, c);
+/* Draws a flat box from row top to row bottom and column left to column right, with thinner and
+   shorter strips stepped out past each side so the ends look rounded. */
+void func_0038C3B0(s32 top, s32 bottom, s32 left, s32 right, s32 alpha, s32 rgb) {
+    s32 color = (alpha << 24) | rgb;
+    func_0038AF30(top, bottom, left, right, color);
+    func_0038AF30(top + 1, bottom - 1, left - 2, left, color);
+    func_0038AF30(top + 2, bottom - 2, left - 3, left - 2, color);
+    func_0038AF30(top + 4, bottom - 4, left - 4, left - 3, color);
+    func_0038AF30(top + 1, bottom - 1, right, right + 2, color);
+    func_0038AF30(top + 2, bottom - 2, right + 2, right + 3, color);
+    func_0038AF30(top + 4, bottom - 4, right + 3, right + 4, color);
 }
 /* localdecomp:end func_0038C3B0 */
 
@@ -479,31 +502,35 @@ extern void func_0038C138(long *, s32 *, s32 *, long, s32);
    the 2 nops retail has before its one div.s (PAL and US alike). DIVS: divscheck.sh is levels-only. */
 
 
-void func_0038C500(s32 x, s32 y, s32 rx, s32 ry, s32 *a4, s32 *a5, s32 col, s32 n, f32 a0, f32 a1) {
-    long base = 0xFFFFF000000000;
-    long pts[4];
-    V_387DC8 v0, v1;
-    long c;
-    f32 step, ang, ang2;
+/* Draws a ring sector as 16 textured quads between radius_a and radius_b around (center_x,
+   center_y), which are in GS coordinates. The arc is offset by a quarter turn and each quad
+   advances by (end_angle - start_angle) / divisions. colors gives the four corner colors, uvs
+   the texture coordinates and tex_id the effect texture number. */
+void func_0038C500(s32 center_x, s32 center_y, s32 radius_a, s32 radius_b, s32 *colors, s32 *uvs, s32 tex_id, s32 divisions, f32 start_angle, f32 end_angle) {
+    long depth = 0xFFFFF000000000;
+    long corners[4];
+    V_387DC8 dir, next_dir;
+    long tex;
+    f32 step, angle, next_angle;
     s32 i;
-    c = func_00389598(col);
-    step = (a1 - a0) / (f32)n;
-    ang = ((f32 (*)(f32, f32))func_0038DAB8)(a0, 1.5707964f);
-    ang2 = ((f32 (*)(f32, f32))func_0038DAB8)(ang, step);
+    tex = func_00389598(tex_id);
+    step = (end_angle - start_angle) / (f32)divisions;
+    angle = ((f32 (*)(f32, f32))func_0038DAB8)(start_angle, 1.5707964f);
+    next_angle = ((f32 (*)(f32, f32))func_0038DAB8)(angle, step);
     for (i = 15; i >= 0; i--) {
-        v0.x = func_0038D098(ang);
-        v0.y = func_0038D0B0(ang);
-        v0.z = 0.0f;
-        v1.x = func_0038D098(ang2);
-        v1.y = func_0038D0B0(ang2);
-        v1.z = 0.0f;
-        ang = ang2;
-        pts[0] = ((long)(s32)(v0.x * (f32)rx) + x) + (((long)(s32)(v0.y * (f32)rx) + y) << 16) + base;
-        pts[1] = ((long)(s32)(v0.x * (f32)ry) + x) + (((long)(s32)(v0.y * (f32)ry) + y) << 16) + base;
-        pts[2] = ((long)(s32)(v1.x * (f32)rx) + x) + (((long)(s32)(v1.y * (f32)rx) + y) << 16) + base;
-        pts[3] = ((long)(s32)(v1.x * (f32)ry) + x) + (((long)(s32)(v1.y * (f32)ry) + y) << 16) + base;
-        func_0038C138(pts, a5, a4, c, 1);
-        ang2 = ((f32 (*)(f32, f32))func_0038DAB8)(ang, step);
+        dir.x = func_0038D098(angle);
+        dir.y = func_0038D0B0(angle);
+        dir.z = 0.0f;
+        next_dir.x = func_0038D098(next_angle);
+        next_dir.y = func_0038D0B0(next_angle);
+        next_dir.z = 0.0f;
+        angle = next_angle;
+        corners[0] = ((long)(s32)(dir.x * (f32)radius_a) + center_x) + (((long)(s32)(dir.y * (f32)radius_a) + center_y) << 16) + depth;
+        corners[1] = ((long)(s32)(dir.x * (f32)radius_b) + center_x) + (((long)(s32)(dir.y * (f32)radius_b) + center_y) << 16) + depth;
+        corners[2] = ((long)(s32)(next_dir.x * (f32)radius_a) + center_x) + (((long)(s32)(next_dir.y * (f32)radius_a) + center_y) << 16) + depth;
+        corners[3] = ((long)(s32)(next_dir.x * (f32)radius_b) + center_x) + (((long)(s32)(next_dir.y * (f32)radius_b) + center_y) << 16) + depth;
+        func_0038C138(corners, uvs, colors, tex, 1);
+        next_angle = ((f32 (*)(f32, f32))func_0038DAB8)(angle, step);
     }
 }
 /* localdecomp:end func_0038C500 */
@@ -531,16 +558,19 @@ extern void func_0038D2D0_0038C750_0038C750(f32 *, f32);
 extern u16 D_0010F4F0_0038C750[];
 extern void func_003A9338_0038C750(s32, u32);
 extern void func_003A9740_0038C750(void);
+/* Loads VU1 program 8 if it is not already loaded, then queues its setup data: two matrices
+   built from the table below D_00222400 and a scale of 1024, a height bias D_001D5880, and
+   constants from D_00225900. Also stores a packed four-value word in two slots of D_001D5330. */
 void func_0038C750(void) {
-    f32 m[12];
-    f32 v[4];
-    u8 *p;
+    f32 scale_matrix[12];
+    f32 offset[4];
+    u8 *packet;
     u8 *q;
-    u8 *d;
-    S_388018_0038C750 *s;
-    func_0038D2D0_0038C750_0038C750(m, 1024.0f);
-    func_0038CE20(v, D_00222400, -1024.0f);
-    v[3] = 1.0f;
+    u8 *tag;
+    S_388018_0038C750 *params;
+    func_0038D2D0_0038C750_0038C750(scale_matrix, 1024.0f);
+    func_0038CE20(offset, D_00222400, -1024.0f);
+    offset[3] = 1.0f;
     if (D_001D9D1C_0038C750 != 8) {
         func_003A9338_0038C750((s32)D_0010F500_0038C750, D_0010F4F0_0038C750[0]);
         D_001D9D1C_0038C750 = 8;
@@ -549,38 +579,38 @@ void func_0038C750(void) {
     *(s32 *)(D_001DA050 + 4) = 0;
     *(s32 *)(D_001DA050 + 8) = 0x11000000;
     *(s32 *)(D_001DA050 + 0xC) = 0x1000404;
-    p = (u8 *)D_001DA050;
-    *(s32 *)(p + 0x10) = 0;
-    *(s32 *)(p + 0x14) = 0;
-    *(s32 *)(p + 0x18) = 0;
-    *(s32 *)(p + 0x1C) = 0x6C0C43A4;
-    q = p + 0x20;
-    func_0038D640(q, (u8 *)D_00222400 - 0x100, m);
+    packet = (u8 *)D_001DA050;
+    *(s32 *)(packet + 0x10) = 0;
+    *(s32 *)(packet + 0x14) = 0;
+    *(s32 *)(packet + 0x18) = 0;
+    *(s32 *)(packet + 0x1C) = 0x6C0C43A4;
+    q = packet + 0x20;
+    func_0038D640(q, (u8 *)D_00222400 - 0x100, scale_matrix);
     *(f32 *)(q + 0x38) += D_001D5880_0038C750;
-    q = p + 0x60;
-    func_0038D640(q, (u8 *)D_00222400 - 0x80, m);
+    q = packet + 0x60;
+    func_0038D640(q, (u8 *)D_00222400 - 0x80, scale_matrix);
     *(f32 *)(q + 0x38) += D_001D5880_0038C750;
-    s = &D_00225900_0038C750_0038C750;
-    *(s32 *)(p + 0xA0) = 0x8000;
-    *(s32 *)(p + 0xA4) = 0x303EC000;
-    *(s32 *)(p + 0xA8) = 0x412;
-    *(f32 *)(p + 0xAC) = s->f220;
-    *(u128_t *)(p + 0xB0) = s->q190;
-    *(u128_t *)(p + 0xC0) = s->q1A0;
-    *(f32 *)(p + 0xD0) = s->f23C;
-    *(f32 *)(p + 0xD4) = s->f238;
-    *(s32 *)(p + 0xE0) = 0x3000000;
-    *(s32 *)(p + 0xE4) = 0x20001D2;
-    *(s32 *)(p + 0xE8) = 0x15000000;
-    *(s32 *)(p + 0xD8) = 0;
-    *(s32 *)(p + 0xDC) = 0;
-    *(s32 *)(p + 0xEC) = 0;
-    q = p + 0xF0;
-    d = (u8 *)D_001DA050;
-    *(s32 *)d |= ((q - d) >> 4) - 1;
+    params = &D_00225900_0038C750_0038C750;
+    *(s32 *)(packet + 0xA0) = 0x8000;
+    *(s32 *)(packet + 0xA4) = 0x303EC000;
+    *(s32 *)(packet + 0xA8) = 0x412;
+    *(f32 *)(packet + 0xAC) = params->f220;
+    *(u128_t *)(packet + 0xB0) = params->q190;
+    *(u128_t *)(packet + 0xC0) = params->q1A0;
+    *(f32 *)(packet + 0xD0) = params->f23C;
+    *(f32 *)(packet + 0xD4) = params->f238;
+    *(s32 *)(packet + 0xE0) = 0x3000000;
+    *(s32 *)(packet + 0xE4) = 0x20001D2;
+    *(s32 *)(packet + 0xE8) = 0x15000000;
+    *(s32 *)(packet + 0xD8) = 0;
+    *(s32 *)(packet + 0xDC) = 0;
+    *(s32 *)(packet + 0xEC) = 0;
+    q = packet + 0xF0;
+    tag = (u8 *)D_001DA050;
+    *(s32 *)tag |= ((q - tag) >> 4) - 1;
     D_001DA050 = (s32)q;
-    D_001D5330_0038C750[2] = (long)s->f240 | ((long)s->f244 << 16) | ((long)s->f248 << 32) | ((long)s->f24C << 48);
-    D_001D5330_0038C750[4] = (long)s->f240 | ((long)s->f244 << 16) | ((long)s->f248 << 32) | ((long)s->f24C << 48);
+    D_001D5330_0038C750[2] = (long)params->f240 | ((long)params->f244 << 16) | ((long)params->f248 << 32) | ((long)params->f24C << 48);
+    D_001D5330_0038C750[4] = (long)params->f240 | ((long)params->f244 << 16) | ((long)params->f248 << 32) | ((long)params->f24C << 48);
     func_003A9740_0038C750();
 }
 /* localdecomp:end func_0038C750 */
@@ -593,6 +623,8 @@ extern void func_003CE1B0(void);
 extern void func_003CE2C0(void);
 extern void func_003A9440(s32, unsigned long);
 extern s32 D_001A1ED8[];
+/* Runs three setup routines and then sets the GS pixel test register and the depth buffer
+   register. */
 void func_0038C9B0(void) {
     func_003CE250();
     func_003CE1B0();

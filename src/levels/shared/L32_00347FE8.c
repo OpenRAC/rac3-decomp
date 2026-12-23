@@ -32,48 +32,52 @@ extern void func_0038CE20(f32 *, void *, f32);
 extern s32 func_L30_004E5370(void);
 extern void func_L01_00446978(void *, void *);
 
-void func_L32_00347FE8(u8 *a0, void *a1, f32 f12, f32 f13, s32 a2, s32 a3, s32 t0, s32 t1, s32 t2) {
-    S_00347FE8 s;
-    V_00347FE8 a;
-    V_00347FE8 b;
-    V_00347FE8 d;
-    V_00347FE8 p;
-    V_00347FE8 q;
-    V_00347FE8 e;
-    V_00347FE8 cam;
+/* Damages the hero if he is within f13 (plus his height term) of the line segment between two
+   points on moby a0. The points are t0 and t1 when given, otherwise the moby's points a2 and a3;
+   both are flattened to the hero's y first, so the test is two-dimensional in x and z. t2 adds
+   0x30000 to the damage flags and skips the func_L30_004E5370 veto. */
+void func_L32_00347FE8(u8 *moby, void *a1, f32 damage, f32 radius, s32 point_a_index, s32 point_b_index, s32 point_a_override, s32 point_b_override, s32 extra_flags) {
+    S_00347FE8 hit_record;
+    V_00347FE8 point_a;
+    V_00347FE8 point_b;
+    V_00347FE8 segment;
+    V_00347FE8 along_segment;
+    V_00347FE8 off_segment;
+    V_00347FE8 to_hero;
+    V_00347FE8 hero_center;
     V_00347FE8 r;
-    f32 h;
+    f32 hero_height;
     f32 range;
 
-    cam = *(V_00347FE8 *)D_001A4C60;
-    h = func_L30_0034CE78(*(u8 **)(D_001A4C60 + 0x2540));
-    cam.z += h;
-    func_L30_0034CC28(&s, a0, f12, a1, 1, 0);
-    if (t2 != 0) {
-        s.flags |= 0x30000;
+    hero_center = *(V_00347FE8 *)D_001A4C60;
+    hero_height = func_L30_0034CE78(*(u8 **)(D_001A4C60 + 0x2540));
+    hero_center.z += hero_height;
+    func_L30_0034CC28(&hit_record, moby, damage, a1, 1, 0);
+    if (extra_flags != 0) {
+        hit_record.flags |= 0x30000;
     }
-    if (t0 != 0) {
-        a = *(V_00347FE8 *)t0;
+    if (point_a_override != 0) {
+        point_a = *(V_00347FE8 *)point_a_override;
     } else {
-        func_003C2F58(a0, a2, &a);
+        func_003C2F58(moby, point_a_index, &point_a);
     }
-    if (t1 != 0) {
-        b = *(V_00347FE8 *)t1;
+    if (point_b_override != 0) {
+        point_b = *(V_00347FE8 *)point_b_override;
     } else {
-        func_003C2F58(a0, a3, &b);
+        func_003C2F58(moby, point_b_index, &point_b);
     }
-    range = f13 + h;
-    b.y = a.y = D_001A4BE0.f84;
-    vec_sub_ab(&d, &b, &a);
-    vec_sub_ab(&e, &cam, &a);
-    func_0038CE20(&p.x, &d, func_0038CE68(&d, &e) / func_0038CE68(&d, &d));
-    vec_sub_ab(&q, &e, &p);
-    if (func_0038CF00(&a, &cam) < range || func_0038CF00(&b, &cam) < range
-        || (func_0038CEA8(&q) < range && 0.0f < func_0038CE68(&p, &d)
-            && func_0038CEA8(&p) < func_0038CEA8(&d) + h)) {
-        vec_sub_ab(&r, a0 + 0x10, D_001A4BE0.p25C0 + 0x10);
-        if (func_L30_004E5370() == 0 || t2 != 0) {
-            func_L01_00446978(D_001A4BE0.p25C0, &s);
+    range = radius + hero_height;
+    point_b.y = point_a.y = D_001A4BE0.f84;
+    vec_sub_ab(&segment, &point_b, &point_a);
+    vec_sub_ab(&to_hero, &hero_center, &point_a);
+    func_0038CE20(&along_segment.x, &segment, func_0038CE68(&segment, &to_hero) / func_0038CE68(&segment, &segment));
+    vec_sub_ab(&off_segment, &to_hero, &along_segment);
+    if (func_0038CF00(&point_a, &hero_center) < range || func_0038CF00(&point_b, &hero_center) < range
+        || (func_0038CEA8(&off_segment) < range && 0.0f < func_0038CE68(&along_segment, &segment)
+            && func_0038CEA8(&along_segment) < func_0038CEA8(&segment) + hero_height)) {
+        vec_sub_ab(&r, moby + 0x10, D_001A4BE0.p25C0 + 0x10);
+        if (func_L30_004E5370() == 0 || extra_flags != 0) {
+            func_L01_00446978(D_001A4BE0.p25C0, &hit_record);
         }
     }
 }

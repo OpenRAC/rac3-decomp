@@ -11,6 +11,8 @@ extern void func_L01_00451E78(void *, s32, f32);
 extern void func_003C2880(void *);
 void func_L23_003BF290(void *, f32, f32, f32);
 
+/* Breakable object update: once anything has damaged it, plays its sound, throws debris and
+   smoke puffs, drops its bolts and removes itself. */
 void func_L23_003BF0C0(void *self) {
     if (func_L01_00447490(self, -1, 0) != 0) {
         func_003A52A0(0, 0, self);
@@ -34,6 +36,7 @@ extern void func_L01_00451E78(void *, s32, f32);
 extern void func_003C2880(void *);
 extern void func_L23_003BF290(void *, f32, f32, f32);
 
+/* Same as func_L23_003BF0C0 with a wider spread of smoke puffs. */
 void func_L23_003BF1A8(void *self) {
     if (func_L01_00447490(self, -1, 0) != 0) {
         func_003A52A0(0, 0, self);
@@ -54,22 +57,24 @@ extern void func_003C4C18(f32 *v, f32 r);
 extern f32 func_003824E0(f32, f32);
 extern void func_L01_004637C8(void *, void *, u32, s32, s32, s32, s32, s32);
 
-void func_L23_003BF290(void *self, f32 spread, f32 height, f32 base) {
+/* Spawns 30 smoke puffs around the moby: `spread` is the horizontal radius, `height` the
+   half-range of their height and `base` its center above the moby. */
+void func_L23_003BF290(void *moby, f32 spread, f32 height, f32 base) {
     V4 pos;
     V4 vel;
     s32 i;
-    s32 r;
+    s32 variation;
 
     for (i = 0; i < 30; i++) {
-        r = func_00382468(30);
+        variation = func_00382468(30);
         qzero(&pos);
         func_003C4C18(&pos.x, spread);
         pos.z = func_003824E0(-height, height) + base;
-        vec_add_ab(&pos, (u8 *)self + 0x10, &pos);
+        vec_add_ab(&pos, (u8 *)moby + 0x10, &pos);
         qzero(&vel);
         func_003C4C18(&vel.x, 0.0060000005f);
         vel.z += func_003824E0(0.0f, 0.010000001f);
-        func_L01_004637C8(&pos, &vel, 0x70507080, 0, 0x4B, r + 0x1E, r + 0x6E, i < 26);
+        func_L01_004637C8(&pos, &vel, 0x70507080, 0, 0x4B, variation + 0x1E, variation + 0x6E, i < 26);
     }
 }
 /* localdecomp:end func_L23_003BF290 */
@@ -85,6 +90,7 @@ extern void func_L01_00451E78(void *, s32, f32);
 extern void func_003C2880(void *);
 extern void func_L23_003BF290(void *, f32, f32, f32);
 
+/* Breakable object update like func_L23_003BF0C0, with larger debris and its own smoke spread. */
 void func_L23_003BF3B0(void *self) {
     if (func_L01_00447490(self, -1, 0) != 0) {
         func_003A52A0(0, 0, self);
@@ -102,16 +108,18 @@ extern s32 D_L23_001D6694;
 __asm__(".extern D_L23_001D6694, 16");
 extern void func_L01_004AA7E8(u8 *a0, s32 a1);
 
-void func_L23_003BF488(u8 *a0) {
+/* While D_L23_001D6694 is 2, hides the moby, zeroes its word at +0x98 and stops its sounds.
+   Otherwise restores those from the values in its class data. */
+void func_L23_003BF488(u8 *moby) {
     if (D_L23_001D6694 == 2) {
-        *(s32 *)(a0 + 152) = 0;
-        *(u16 *)(a0 + 52) = (*(u16 *)(a0 + 52) | 0x41) & ~0x1000;
-        func_L01_004AA7E8(a0, 1);
+        *(s32 *)(moby + 152) = 0;
+        *(u16 *)(moby + 52) = (*(u16 *)(moby + 52) | 0x41) & ~0x1000;
+        func_L01_004AA7E8(moby, 1);
     } else {
-        u8 *o = *(u8 **)(a0 + 36);
-        *(u16 *)(a0 + 52) &= ~0x41;
-        *(u16 *)(a0 + 52) |= *(u16 *)(o + 68) & 0x1000;
-        *(s32 *)(a0 + 152) = *(s32 *)(o + 16);
+        u8 *class_data = *(u8 **)(moby + 36);
+        *(u16 *)(moby + 52) &= ~0x41;
+        *(u16 *)(moby + 52) |= *(u16 *)(class_data + 68) & 0x1000;
+        *(s32 *)(moby + 152) = *(s32 *)(class_data + 16);
     }
 }
 /* localdecomp:end func_L23_003BF488 */

@@ -39,14 +39,16 @@ typedef struct Vars_3543C8 {
 typedef int u128_t __attribute__((mode(TI)));
 extern void func_0038CE90(void *, void *, void *);
 extern void func_0038CF68(void *, void *, f32);
-void func_L18_003514B8(u8 *a0) {
-    u8 *s = *(u8 **)(a0 + 104);
-    *(u128_t *)(s + 752) = *(u128_t *)(s + 960);
-    func_0038CE90(s + 736, s + 752, s + 720);
-    func_0038CF68(s + 736, s + 736, 1.0f);
-    func_0038CE90(s + 720, s + 736, s + 752);
-    *(s32 *)(s + 732) = 0;
-    *(s32 *)(s + 748) = 0;
-    *(s32 *)(s + 764) = 0;
+/* Rebuilds the vehicle's orientation from its new up direction (pvars 0x3C0), keeping the other
+   two axes at right angles to it. */
+void func_L18_003514B8(u8 *moby) {
+    u8 *pvars = *(u8 **)(moby + 104);
+    *(u128_t *)(pvars + 752) = *(u128_t *)(pvars + 960);
+    func_0038CE90(pvars + 736, pvars + 752, pvars + 720);
+    func_0038CF68(pvars + 736, pvars + 736, 1.0f);
+    func_0038CE90(pvars + 720, pvars + 736, pvars + 752);
+    *(s32 *)(pvars + 732) = 0;
+    *(s32 *)(pvars + 748) = 0;
+    *(s32 *)(pvars + 764) = 0;
 }
 /* localdecomp:end func_L18_003514B8 */

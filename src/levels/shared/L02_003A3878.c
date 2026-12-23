@@ -17,11 +17,13 @@ typedef struct Obj_003A2C98 {
 } Obj_003A2C98;
 
 /* localdecomp:start func_L02_003A3878 */
-s32 func_L02_003A3878(u8 *a0) {
-    s32 r = 0;
-    if (a0[3] & 0x80) {
-        r = *(s32 *)(a0 + 92) == 0;
+/* Returns 1 when bit 7 of byte 3 of the block is set and the word at +0x5C is zero, else 0.
+   func_L02_003A28A8 uses the result to choose which routine it calls for its draw callback. */
+s32 func_L02_003A3878(u8 *block) {
+    s32 result = 0;
+    if (block[3] & 0x80) {
+        result = *(s32 *)(block + 92) == 0;
     }
-    return r;
+    return result;
 }
 /* localdecomp:end func_L02_003A3878 */

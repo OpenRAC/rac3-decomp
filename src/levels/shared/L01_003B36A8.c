@@ -74,107 +74,110 @@ extern s32 func_L01_00456500(void *, s32);
 extern s32 func_L01_00456250(u8 *);
 extern s32 func_L01_00445AD0(s32, s32, s32);
 
-s32 func_L01_003B36A8(u8 *a0, u8 *a1) {
-    S_003B36A8 *st = (S_003B36A8 *)a1;
-    u8 *vars = *(u8 **)(st->w8 + 0x68);
-    u8 *m;
-    u8 *v;
-    u8 *first;
-    u16 *p;
-    s32 n, sum1, sum2;
-    f32 sum, total, damage;
-    f32 out[2];
+/* Returns 1 if the round's success conditions all hold: minimum times elapsed, member goals and
+   totals reached, the hero inside the required shape group, and the listed mobys triggered or
+   gone. Unset conditions pass. */
+s32 func_L01_003B36A8(u8 *moby, u8 *round_vars) {
+    S_003B36A8 *conditions = (S_003B36A8 *)round_vars;
+    u8 *terminal_vars = *(u8 **)(conditions->w8 + 0x68);
+    u8 *member_moby;
+    u8 *member_vars;
+    u8 *tracked_head;
+    u16 *member;
+    s32 n, kill_total, count_total;
+    f32 progress, goal, ratio_total;
+    f32 progress_pair[2];
 
-    if (st->w34 && D_L01_001DFB40_003B36A8[0] - st->w4 < st->w34 * 50) return 0;
-    if (st->w38 && D_L01_001DFB40_003B36A8[0] - *(s32 *)(vars + 0x60) < st->w38 * 50) return 0;
-    if (st->w40) {
-        for (p = D_L01_0021DE20[st->wC];
-             (st->wC & 0xFF) != 0xFF && st->wC <= D_L01_001E0058 && p != 0 &&
-             ((s16)p[-1] >= 0 || p == D_L01_0021DE20[st->wC]);
-             p++) {
-            m = D_L01_001E001C_003B36A8[0] + ((*p & 0x7FFF) << 8);
-            if (m == 0) break;
-            if (func_L01_003B5B40(m) && !func_L01_003B5B88_003B36A8(m, 0)) return 0;
+    if (conditions->w34 && D_L01_001DFB40_003B36A8[0] - conditions->w4 < conditions->w34 * 50) return 0;
+    if (conditions->w38 && D_L01_001DFB40_003B36A8[0] - *(s32 *)(terminal_vars + 0x60) < conditions->w38 * 50) return 0;
+    if (conditions->w40) {
+        for (member = D_L01_0021DE20[conditions->wC];
+             (conditions->wC & 0xFF) != 0xFF && conditions->wC <= D_L01_001E0058 && member != 0 &&
+             ((s16)member[-1] >= 0 || member == D_L01_0021DE20[conditions->wC]);
+             member++) {
+            member_moby = D_L01_001E001C_003B36A8[0] + ((*member & 0x7FFF) << 8);
+            if (member_moby == 0) break;
+            if (func_L01_003B5B40(member_moby) && !func_L01_003B5B88_003B36A8(member_moby, 0)) return 0;
         }
     }
-    if (st->w44) {
-        for (p = D_L01_0021DE20[st->wC];
-             (st->wC & 0xFF) != 0xFF && st->wC <= D_L01_001E0058 && p != 0 &&
-             ((s16)p[-1] >= 0 || p == D_L01_0021DE20[st->wC]);
-             p++) {
-            m = D_L01_001E001C_003B36A8[0] + ((*p & 0x7FFF) << 8);
-            if (m == 0) break;
-            if (func_L01_003B5F00(m) && !func_L01_003B5F30_003B36A8(m, 0)) return 0;
+    if (conditions->w44) {
+        for (member = D_L01_0021DE20[conditions->wC];
+             (conditions->wC & 0xFF) != 0xFF && conditions->wC <= D_L01_001E0058 && member != 0 &&
+             ((s16)member[-1] >= 0 || member == D_L01_0021DE20[conditions->wC]);
+             member++) {
+            member_moby = D_L01_001E001C_003B36A8[0] + ((*member & 0x7FFF) << 8);
+            if (member_moby == 0) break;
+            if (func_L01_003B5F00(member_moby) && !func_L01_003B5F30_003B36A8(member_moby, 0)) return 0;
         }
     }
-    first = (u8 *)D_L01_001DE634;
-    if (first) {
-        m = first;
-        sum = 0.0f;
-        sum1 = 0;
-        sum2 = 0;
+    tracked_head = (u8 *)D_L01_001DE634;
+    if (tracked_head) {
+        member_moby = tracked_head;
+        progress = 0.0f;
+        kill_total = 0;
+        count_total = 0;
         n = 0;
-        total = 0.0f;
-        damage = 0.0f;
+        goal = 0.0f;
+        ratio_total = 0.0f;
         do {
-            v = *(u8 **)(m + 0x68);
-            if (func_L01_003B5B40(m)) {
-                if (st->f58 >= 0.0f) {
-                    if (func_L01_003B5C80(m, 0, 1, &out[0], &out[1]) >= 0.0f) {
-                        sum += out[0];
-                        total += out[1];
+            member_vars = *(u8 **)(member_moby + 0x68);
+            if (func_L01_003B5B40(member_moby)) {
+                if (conditions->f58 >= 0.0f) {
+                    if (func_L01_003B5C80(member_moby, 0, 1, &progress_pair[0], &progress_pair[1]) >= 0.0f) {
+                        progress += progress_pair[0];
+                        goal += progress_pair[1];
                     }
-                } else if (st->w5C >= 0) {
-                    sum1 += func_L01_003B5EF0_003B36A8(m, 0);
-                } else if (!func_L01_003B5B88_003B36A8(m, 0)) {
+                } else if (conditions->w5C >= 0) {
+                    kill_total += func_L01_003B5EF0_003B36A8(member_moby, 0);
+                } else if (!func_L01_003B5B88_003B36A8(member_moby, 0)) {
                     return 0;
                 }
-            } else if (func_L01_003B5F00(m)) {
-                if (st->f60 >= 0.0f) {
-                    damage += func_L01_003B5F60_003B36A8(m, 0);
+            } else if (func_L01_003B5F00(member_moby)) {
+                if (conditions->f60 >= 0.0f) {
+                    ratio_total += func_L01_003B5F60_003B36A8(member_moby, 0);
                     n++;
-                } else if (st->w64 < 0) {
-                    if (!func_L01_003B5F30_003B36A8(m, 0)) return 0;
+                } else if (conditions->w64 < 0) {
+                    if (!func_L01_003B5F30_003B36A8(member_moby, 0)) return 0;
                 } else {
-                    sum2 += func_L01_003B5FC8_003B36A8(m, 0);
+                    count_total += func_L01_003B5FC8_003B36A8(member_moby, 0);
                     n++;
                 }
             }
-            m = *(u8 **)(v + 0x58);
-        } while (m);
-        if (st->f58 >= 0.0f) {
+            member_moby = *(u8 **)(member_vars + 0x58);
+        } while (member_moby);
+        if (conditions->f58 >= 0.0f) {
             f32 ratio = 0.0f;
-            if (total > 0.0f) ratio = sum / total;
-            if (ratio < st->f58) return 0;
-        } else if (st->w5C >= 0 && sum1 < st->w5C) {
+            if (goal > 0.0f) ratio = progress / goal;
+            if (ratio < conditions->f58) return 0;
+        } else if (conditions->w5C >= 0 && kill_total < conditions->w5C) {
             return 0;
         }
-        if (st->f60 >= 0.0f) {
-            if (n > 1) damage /= (f32)n;
-            if (damage < st->f60) return 0;
-        } else if (st->w64 >= 0 && sum2 < st->w64) {
+        if (conditions->f60 >= 0.0f) {
+            if (n > 1) ratio_total /= (f32)n;
+            if (ratio_total < conditions->f60) return 0;
+        } else if (conditions->w64 >= 0 && count_total < conditions->w64) {
             return 0;
         }
     }
-    if (st->w68 && func_L01_00327330()) return 0;
-    if (st->w3C != -1 && !func_L01_00456500(D_001A4C60, st->w3C)) return 0;
-    if (st->w48 != -1 && !func_L01_00456250(D_L01_001E001C + (st->w48 << 8))) return 0;
-    if (st->w4C != -1) {
+    if (conditions->w68 && func_L01_00327330()) return 0;
+    if (conditions->w3C != -1 && !func_L01_00456500(D_001A4C60, conditions->w3C)) return 0;
+    if (conditions->w48 != -1 && !func_L01_00456250(D_L01_001E001C + (conditions->w48 << 8))) return 0;
+    if (conditions->w4C != -1) {
         u16 *q;
-        for (q = D_L01_0021DE20[st->w4C];
-             (st->w4C & 0xFF) != 0xFF && st->w4C <= D_L01_001E0058 && q != 0 &&
-             ((s16)q[-1] >= 0 || q == D_L01_0021DE20[st->w4C]);
+        for (q = D_L01_0021DE20[conditions->w4C];
+             (conditions->w4C & 0xFF) != 0xFF && conditions->w4C <= D_L01_001E0058 && q != 0 &&
+             ((s16)q[-1] >= 0 || q == D_L01_0021DE20[conditions->w4C]);
              q++) {
             u8 *e = D_L01_001E001C_003B36A8[0] + ((*q & 0x7FFF) << 8);
             if (e == 0) break;
             if (!func_L01_00456250(e)) return 0;
         }
     }
-    if (st->w50 != -1) {
-        u8 *e = D_L01_001E001C + (st->w50 << 8);
+    if (conditions->w50 != -1) {
+        u8 *e = D_L01_001E001C + (conditions->w50 << 8);
         if (e && e[0x20] != 0xFE && e[0x20] != 0xFD) return 0;
     }
-    if (st->w54 != -1 && func_L01_00445AD0(st->w54, -1, 0)) return 0;
+    if (conditions->w54 != -1 && func_L01_00445AD0(conditions->w54, -1, 0)) return 0;
     return 1;
 }
 /* localdecomp:end func_L01_003B36A8 */

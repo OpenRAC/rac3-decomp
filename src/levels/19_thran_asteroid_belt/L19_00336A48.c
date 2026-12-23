@@ -24,59 +24,62 @@ extern void func_L01_00459C50(s32);
 extern s32 func_0038CAD0(void *);
 extern void func_003C2880(void *);
 
-void func_L19_00336A48(u8 *obj) {
-    u8 *p = *(u8 **)(obj + 0x68);
-    u8 *h;
-    V_336A48 a;
-    V_336A48 *pa;
-    V_336A48 b;
-    s32 r;
-    s32 res;
+/* Update of a destructible moby: once unlocked and hit by a suitable damage, from an attacker
+   that is far away, unknown or in clear sight, it bursts into pieces and particles, awards skill
+   point 0x16, and after 400 ticks restores the global it changed and is deleted. */
+void func_L19_00336A48(u8 *moby) {
+    u8 *pvars = *(u8 **)(moby + 0x68);
+    u8 *hit;
+    V_336A48 target_point;
+    V_336A48 *target_ptr;
+    V_336A48 attacker_point;
+    s32 accept;
+    s32 blocked;
 
-    switch (obj[0x20]) {
+    switch (moby[0x20]) {
     case 0:
-        func_L01_004450F0(obj, 1, -1);
+        func_L01_004450F0(moby, 1, -1);
         break;
     case 1:
-        if (*(s32 *)p == 0) {
-            h = func_L01_00447490(obj, 0x8010000, 0);
-            if (h != 0) {
-                pa = &a;
-                a = *(V_336A48 *)(obj + 0x10);
-                a.z = a.z + 0.5f;
-                r = 1;
-                if (*(u8 **)(h + 0x20) != 0) {
-                    b = *(V_336A48 *)(*(u8 **)(h + 0x20) + 0x10);
-                    b.z = b.z + 0.5f;
-                    if (func_0038CF00(&b, pa) < 64.0f) {
-                        res = func_003D3CB0(&b, pa, 2, obj, 0);
-                        r = 0;
-                        if (res == 0)
-                            r = 1;
+        if (*(s32 *)pvars == 0) {
+            hit = func_L01_00447490(moby, 0x8010000, 0);
+            if (hit != 0) {
+                target_ptr = &target_point;
+                target_point = *(V_336A48 *)(moby + 0x10);
+                target_point.z = target_point.z + 0.5f;
+                accept = 1;
+                if (*(u8 **)(hit + 0x20) != 0) {
+                    attacker_point = *(V_336A48 *)(*(u8 **)(hit + 0x20) + 0x10);
+                    attacker_point.z = attacker_point.z + 0.5f;
+                    if (func_0038CF00(&attacker_point, target_ptr) < 64.0f) {
+                        blocked = func_003D3CB0(&attacker_point, target_ptr, 2, moby, 0);
+                        accept = 0;
+                        if (blocked == 0)
+                            accept = 1;
                     }
                 }
-                if (r != 0)
-                    func_L01_004450F0(obj, 2, -1);
+                if (accept != 0)
+                    func_L01_004450F0(moby, 2, -1);
             }
         }
-        obj[0xA8] = 0xFF;
+        moby[0xA8] = 0xFF;
         break;
     case 2:
-        func_003A52A0(0, 0, obj);
-        func_L19_0044BFC8(obj, D_L19_001DCD80, D_L19_001DCD78, D_L19_001DCD70, 0xFFF, -1, D_L19_001DCDA0, 0x10, 0xFFFF, 0xFF, 0);
-        func_L19_00336C58(obj);
-        *(s32 *)(p + 4) = 0x190;
+        func_003A52A0(0, 0, moby);
+        func_L19_0044BFC8(moby, D_L19_001DCD80, D_L19_001DCD78, D_L19_001DCD70, 0xFFF, -1, D_L19_001DCDA0, 0x10, 0xFFFF, 0xFF, 0);
+        func_L19_00336C58(moby);
+        *(s32 *)(pvars + 4) = 0x190;
         func_L01_00459C50(0x16);
         if (D_L19_001DCDA0 >= 0)
-            *(u16 *)(obj + 0x7C) = (1 << D_L19_001DCDA0) | 0x8000;
+            *(u16 *)(moby + 0x7C) = (1 << D_L19_001DCDA0) | 0x8000;
         else
-            *(u16 *)(obj + 0x34) |= 0x41;
-        func_L01_004450F0(obj, 3, -1);
+            *(u16 *)(moby + 0x34) |= 0x41;
+        func_L01_004450F0(moby, 3, -1);
         break;
     case 3:
-        if (func_0038CAD0(p + 4) != 0) {
+        if (func_0038CAD0(pvars + 4) != 0) {
             D_L19_001D7EC4 = D_L19_001E1010;
-            func_003C2880(obj);
+            func_003C2880(moby);
         }
         break;
     }
@@ -92,26 +95,28 @@ extern f32 func_003824E0(f32, f32);
 extern void func_L02_00428520(void *, f32 *, f32, f32, f32);
 extern void func_L19_00465AD0(f32 *, f32 *, s32);
 
-void func_L19_00336C58(u8 *a0)
+/* Saves D_L19_001D7EC4, sets it to 0.99, and spawns 200 particles at random points above and
+   around the moby, each with a random upward velocity. */
+void func_L19_00336C58(u8 *moby)
 {
-    f32 v[4];
-    f32 buf[4];
+    f32 position[4];
+    f32 velocity[4];
     s32 i;
     f32 f14;
-    f32 f20;
-    f32 f21;
+    f32 y;
+    f32 x;
 
     D_L19_001E1010 = D_L19_001D7EC4;
     D_L19_001D7EC4 = 0.99f;
     for (i = 0xC7; i >= 0; i--) {
-        func_L01_00443B88(buf, 0.020000001f, 0.28000003f);
-        f14 = fabs_asm(buf[2]);
-        buf[2] = f14 + 0.10000001f;
-        f21 = func_003824E0(-5.0f, 5.0f);
-        f20 = func_003824E0(-5.0f, 5.0f);
+        func_L01_00443B88(velocity, 0.020000001f, 0.28000003f);
+        f14 = fabs_asm(velocity[2]);
+        velocity[2] = f14 + 0.10000001f;
+        x = func_003824E0(-5.0f, 5.0f);
+        y = func_003824E0(-5.0f, 5.0f);
         f14 = func_003824E0(10.0f, 25.0f);
-        func_L02_00428520(a0, v, f21, f20, f14);
-        func_L19_00465AD0(v, buf, 0x190);
+        func_L02_00428520(moby, position, x, y, f14);
+        func_L19_00465AD0(position, velocity, 0x190);
     }
 }
 /* localdecomp:end func_L19_00336C58 */

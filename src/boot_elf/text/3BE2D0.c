@@ -343,6 +343,8 @@ extern s32 D_001D8CDC;
 /* localdecomp:start func_003BE2D0 */
 extern s32 D_001D4B4C[];
 extern s32 D_001D4B48;
+/* Returns 1 when the flag at D_001D4B4C (set when a level transition starts) is nonzero and the
+   background load has reached step 2. */
 s32 func_003BE2D0(void) {
     if (D_001D4B4C[0] != 0 && D_001D4B48 >= 2) return 1;
     return 0;
@@ -353,6 +355,7 @@ s32 func_003BE2D0(void) {
 extern s32 D_001DA5C4[];
 extern s32 D_001DA5C8[];
 extern s32 D_001DA5CC;
+/* Resets three words of state: D_001DA5C4 to 0, D_001DA5C8 to -1 and D_001DA5CC to 0. */
 void func_003BE2F8(void) {
     D_001DA5C4[0] = 0;
     D_001DA5C8[0] = -1;

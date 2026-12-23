@@ -8,10 +8,11 @@ extern void func_003AF408(void *buf, s32 a, s32 b, s32 c, s32 d, s32 e, s32 f, s
 extern void func_003A9440(s32, unsigned long);
 extern void func_0038E138(void);
 
+/* Draw callback that draws text 0x16C3 in the box described by D_L03_001DE7B0. */
 void func_L03_003AE8E0(void) {
-    B28_3AE8E0 buf = D_L03_001DE7B0;
-    s32 r = func_00381FF0(0x16C3);
-    func_003AF408(&buf, 0x80F0F0F0, r, 1, 0, -1, 0, 0, 0, 0);
+    B28_3AE8E0 box = D_L03_001DE7B0;
+    s32 text = func_00381FF0(0x16C3);
+    func_003AF408(&box, 0x80F0F0F0, text, 1, 0, -1, 0, 0, 0, 0);
     func_003A9440(0x47, 0x5360B);
     func_0038E138();
 }

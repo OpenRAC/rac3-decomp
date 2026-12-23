@@ -43,33 +43,35 @@ void func_L01_003F2A00(s32 player) {
 /* localdecomp:start func_L01_003F2A50 */
 extern u8 D_L01_001E5C90[];
 
-S_003F2A50 *func_L01_003F2A50(s32 a0, s32 a1) {
-    S_003F2A50 *p = (S_003F2A50 *)(D_L01_001E5C90 + (a0 << 11));
+/* Claims the first free camera volume slot of a player, resets it to defaults (every override
+   unset, no time limit) with the given priority, and returns it, or null if all 32 are in use. */
+S_003F2A50 *func_L01_003F2A50(s32 player, s32 priority) {
+    S_003F2A50 *volume = (S_003F2A50 *)(D_L01_001E5C90 + (player << 11));
     s32 i;
 
     for (i = 0; i < 32; i++) {
-        if (p->b29 == 0) {
-            p->f0 = -1.0f;
-            p->f4 = -1.0f;
-            p->f8 = -1.0f;
-            p->f12 = -1.0f;
-            p->f16 = -1.0f;
-            p->f20 = -1.0f;
-            p->b28 = a1;
-            p->w52 = 6;
-            p->h50 = 100;
-            p->b29 = 1;
-            p->w56 = -1;
-            p->b24 = 0;
-            p->b25 = 0;
-            p->h26 = 0;
-            p->b30 = 0;
-            p->b31 = 0;
-            p->w60 = 0;
-            p->h48 = 0;
-            return p;
+        if (volume->b29 == 0) {
+            volume->f0 = -1.0f;
+            volume->f4 = -1.0f;
+            volume->f8 = -1.0f;
+            volume->f12 = -1.0f;
+            volume->f16 = -1.0f;
+            volume->f20 = -1.0f;
+            volume->b28 = priority;
+            volume->w52 = 6;
+            volume->h50 = 100;
+            volume->b29 = 1;
+            volume->w56 = -1;
+            volume->b24 = 0;
+            volume->b25 = 0;
+            volume->h26 = 0;
+            volume->b30 = 0;
+            volume->b31 = 0;
+            volume->w60 = 0;
+            volume->h48 = 0;
+            return volume;
         }
-        p++;
+        volume++;
     }
     return 0;
 }
@@ -80,10 +82,12 @@ LINKER_REMNANT("asm/levels", func_L01_003F2AF0);
 /* localdecomp:start func_L01_003F2AF8 */
 extern void func_00382810(void *, s32, s32, f32, f32, f32, f32);
 
-void func_L01_003F2AF8(void *a0, u8 *a1) {
-    a1[29] = 0;
-    if (*(f32 *)(a1 + 16) >= 0.0f) {
-        func_00382810(a0, 0, 3, 1.1100293f, 0.005f, 0.2f, 0.0f);
+/* Frees a camera volume slot and, if it had set a field of view, springs the field of view back
+   to the default 1.11. */
+void func_L01_003F2AF8(void *player, u8 *volume) {
+    volume[29] = 0;
+    if (*(f32 *)(volume + 16) >= 0.0f) {
+        func_00382810(player, 0, 3, 1.1100293f, 0.005f, 0.2f, 0.0f);
     }
 }
 /* localdecomp:end func_L01_003F2AF8 */
@@ -248,18 +252,20 @@ extern f32 D_L01_001E7630[];
 extern f32 func_0038D0B0(f32);
 extern f32 func_0038D098(f32);
 extern void func_003873C0(void);
-void func_L01_003F3068(s32 a0) {
-    S_3F0EF0 *p = &D_L01_001E2A40[a0];
-    f32 s;
-    p->b439 = 0;
-    p->f424 = 1.11002934f;
-    p->f428 = 1.11002934f;
-    s = func_0038D0B0(0.55501467f);
-    D_L01_001E7630[0] = s / func_0038D098(0.55501467f);
+/* Resets a player's field of view to the default 1.11 radians and its spring settings, and
+   updates the projection to match. */
+void func_L01_003F3068(s32 player) {
+    S_3F0EF0 *player_camera = &D_L01_001E2A40[player];
+    f32 sine;
+    player_camera->b439 = 0;
+    player_camera->f424 = 1.11002934f;
+    player_camera->f428 = 1.11002934f;
+    sine = func_0038D0B0(0.55501467f);
+    D_L01_001E7630[0] = sine / func_0038D098(0.55501467f);
     func_003873C0();
-    p->f42C = 0.00499999989f;
-    p->f430 = 0.200000003f;
-    p->w420 = 0;
-    p->w434 = 0;
+    player_camera->f42C = 0.00499999989f;
+    player_camera->f430 = 0.200000003f;
+    player_camera->w420 = 0;
+    player_camera->w434 = 0;
 }
 /* localdecomp:end func_L01_003F3068 */

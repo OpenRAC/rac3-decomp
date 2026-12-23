@@ -24,7 +24,7 @@ extern void *func_L01_00519700(void *, s32);
 s32 func_L39_00610CA8(s32 element_id, f32 arg_a, f32 arg_b)
 {
   s32 *pages;
-  unsigned char new_var;
+  unsigned char is_missing;
   s32 (*handler)(void *, f32, f32);
   s32 result;
   s32 type_id;
@@ -41,8 +41,8 @@ s32 func_L39_00610CA8(s32 element_id, f32 arg_a, f32 arg_b)
     pages = (s32 *) func_003E6C08(manager);
   }
   element = (void *) func_003E6378(func_003E6DE8(pages), element_id);
-  new_var = element == 0;
-  if (new_var || ((*((s32 (**)(void *, s32)) (((u8 *) (*((void **) (((u8 *) element) + 8)))) + 0x10)))(element, D_001DA4F8_sda) == 0))
+  is_missing = element == 0;
+  if (is_missing || ((*((s32 (**)(void *, s32)) (((u8 *) (*((void **) (((u8 *) element) + 8)))) + 0x10)))(element, D_001DA4F8_sda) == 0))
   {
     element = 0;
   }

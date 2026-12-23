@@ -8,53 +8,55 @@ extern s32 D_L30_001DE978;
 extern void func_L01_004450F0(void *, s32, s32);
 extern void func_003C3A10(void *, s32, s32, s32);
 
-void func_L30_003A2C68(O_3A1500 *a0, s32 a1) {
-    u8 *o = (u8 *)a0;
+/* Puts the vid-comic enemy into a state and blends in that state's animation unless it is
+   already playing; states 0x42, 4, 5 and 7 also set the word at +0x48 to 1.0. */
+void func_L30_003A2C68(O_3A1500 *moby, s32 state) {
+    u8 *bytes = (u8 *)moby;
 
-    func_L01_004450F0(a0, a1, -1);
-    switch (o[0x20]) {
+    func_L01_004450F0(moby, state, -1);
+    switch (bytes[0x20]) {
     case 1:
-        if (o[0x43] == 1) {
+        if (bytes[0x43] == 1) {
             return;
         }
-        func_003C3A10(a0, 1, 0, (D_L30_001DE978 * 5 + 2) / 6);
+        func_003C3A10(moby, 1, 0, (D_L30_001DE978 * 5 + 2) / 6);
         return;
     case 66:
-        if (o[0x43] != 5) {
-            func_003C3A10(a0, 5, 0, (D_L30_001DE978 * 5 + 2) / 6);
+        if (bytes[0x43] != 5) {
+            func_003C3A10(moby, 5, 0, (D_L30_001DE978 * 5 + 2) / 6);
         }
-        *(f32 *)(o + 0x48) = 1.0f;
+        *(f32 *)(bytes + 0x48) = 1.0f;
         return;
     case 2:
     case 3:
-        if (o[0x43] == 3) {
+        if (bytes[0x43] == 3) {
             return;
         }
-        func_003C3A10(a0, 3, 0, (D_L30_001DE978 * 5 + 2) / 6);
+        func_003C3A10(moby, 3, 0, (D_L30_001DE978 * 5 + 2) / 6);
         return;
     case 4:
-        if (o[0x43] != 0) {
-            func_003C3A10(a0, 0, 0, 0);
+        if (bytes[0x43] != 0) {
+            func_003C3A10(moby, 0, 0, 0);
         }
-        *(f32 *)(o + 0x48) = 1.0f;
+        *(f32 *)(bytes + 0x48) = 1.0f;
         return;
     case 5:
-        if (o[0x43] != 4) {
-            func_003C3A10(a0, 4, 0, (D_L30_001DE978 * 5 + 2) / 6);
+        if (bytes[0x43] != 4) {
+            func_003C3A10(moby, 4, 0, (D_L30_001DE978 * 5 + 2) / 6);
         }
-        *(f32 *)(o + 0x48) = 1.0f;
+        *(f32 *)(bytes + 0x48) = 1.0f;
         return;
     case 6:
-        if (o[0x43] == 5) {
+        if (bytes[0x43] == 5) {
             return;
         }
-        func_003C3A10(a0, 5, 0, 2);
+        func_003C3A10(moby, 5, 0, 2);
         return;
     case 7:
-        if (o[0x43] != 2) {
-            func_003C3A10(a0, 2, 0, (D_L30_001DE978 * 5 + 2) / 6);
+        if (bytes[0x43] != 2) {
+            func_003C3A10(moby, 2, 0, (D_L30_001DE978 * 5 + 2) / 6);
         }
-        *(f32 *)(o + 0x48) = 1.0f;
+        *(f32 *)(bytes + 0x48) = 1.0f;
         return;
     case 0:
         break;

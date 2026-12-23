@@ -345,6 +345,10 @@ extern f32 func_0038D478(f32);
 extern void func_003CF1B0(void);
 extern void func_0038D068();
 
+/* Recomputes the view's derived values from its field of view, screen size and fog range: the
+   vertical field of view (adjusted for PAL and widescreen), the clip scales, the fog ramp and
+   the projection matrices. It then copies the results into the constant blocks that the
+   renderers read. */
 void func_003877A0(void) {
     S_003873C0 *view;
     S_003873C0 *clip_view;
@@ -566,8 +570,8 @@ extern void func_003D96F0(void);
 
 /* boot_elf's copy of frontbin's func_00387B18 and func_L39_00587A30 (rac2-decomp's func_0027B440, SetPalMode) */
 void func_00387EF8(s32 clear) {
-    LoadImage_00387EF8 image;
-    s32 n;
+    LoadImage_00387EF8 load_image;
+    s32 block_count;
     s32 i;
     unsigned long zbuf;
     unsigned long frame;
@@ -633,11 +637,11 @@ void func_00387EF8(s32 clear) {
         func_0012A9F0(0, 0);
         func_00392670();
         func_0038CF58(D_002276C0, 0, 0x1000);
-        n = (D_001CFEC0_00387EF8.storage_width * D_001CFEC0_00387EF8.storage_height) >> 10;
-        for (i = 0; i < n; i++) {
-            func_0012C9A0(&image, i << 4, 1, 0, 0, 0, 32, 32);
+        block_count = (D_001CFEC0_00387EF8.storage_width * D_001CFEC0_00387EF8.storage_height) >> 10;
+        for (i = 0; i < block_count; i++) {
+            func_0012C9A0(&load_image, i << 4, 1, 0, 0, 0, 32, 32);
             func_0011F0A0(0);
-            func_0012CCC8(&image, D_002276C0);
+            func_0012CCC8(&load_image, D_002276C0);
             func_0012A9F0(0, 0);
         }
     }

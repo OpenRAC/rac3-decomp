@@ -85,17 +85,19 @@ extern char D_L01_001DAD80[];
 extern char D_L01_001DAD90[];
 extern char D_L01_001DAD98[];
 
-void func_L01_004BEC88(char *buf, s32 v) {
+/* Writes a number into buf as text, with thousands separators when the menu word at +0x44 is 0
+   (probably the English language setting), otherwise as plain digits. */
+void func_L01_004BEC88(char *buf, s32 value) {
     if (D_L01_00244704[0] == 0) {
-        if (v > 999999) {
-            ((s32 (*)(char *, const char *, ...))func_0011B2E8)(buf, D_L01_001DAD80, v / 1000000, (v / 1000) % 1000, v % 1000);
-        } else if (v >= 1000) {
-            ((s32 (*)(char *, const char *, ...))func_0011B2E8)(buf, D_L01_001DAD90, v / 1000, v % 1000);
+        if (value > 999999) {
+            ((s32 (*)(char *, const char *, ...))func_0011B2E8)(buf, D_L01_001DAD80, value / 1000000, (value / 1000) % 1000, value % 1000);
+        } else if (value >= 1000) {
+            ((s32 (*)(char *, const char *, ...))func_0011B2E8)(buf, D_L01_001DAD90, value / 1000, value % 1000);
         } else {
-            ((s32 (*)(char *, const char *, ...))func_0011B2E8)(buf, D_L01_001DAD98, v);
+            ((s32 (*)(char *, const char *, ...))func_0011B2E8)(buf, D_L01_001DAD98, value);
         }
     } else {
-        ((s32 (*)(char *, const char *, ...))func_0011B2E8)(buf, D_L01_001DAD98, v);
+        ((s32 (*)(char *, const char *, ...))func_0011B2E8)(buf, D_L01_001DAD98, value);
     }
 }
 /* localdecomp:end func_L01_004BEC88 */

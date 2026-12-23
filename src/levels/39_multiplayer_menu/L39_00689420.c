@@ -16,14 +16,14 @@ extern s32 func_L01_00517538(s32, f32, f32);
 extern s32 func_L01_005170B8(s32, s32);
 void func_L39_00689420(void) {
     s32 i;
-    s32 *p;
+    s32 *element;
     if (D_L39_003D2880[0x260 / 4] > 0) {
-        p = &D_L39_003D2880[0x260 / 4];
+        element = &D_L39_003D2880[0x260 / 4];
         for (i = 4; i >= 0; i--) {
-            func_L01_00516AA0(*p, 1, 1);
-            ((void (*)(s32, f32, f32))func_L01_00516470)(*p, 0.5f, 0.5f);
-            func_L01_00517538(*p, 0.12f, 0.1475f);
-            p++;
+            func_L01_00516AA0(*element, 1, 1);
+            ((void (*)(s32, f32, f32))func_L01_00516470)(*element, 0.5f, 0.5f);
+            func_L01_00517538(*element, 0.12f, 0.1475f);
+            element++;
         }
         func_L01_005168F0(D_L39_003D2880[0x274 / 4],
                           (D_001DC354_sda++ % 60) * -6.2831855f / 60.0f + 3.1415927f);

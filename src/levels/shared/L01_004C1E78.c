@@ -80,6 +80,8 @@ extern s32 D_001426A8[];
 /* localdecomp:start func_L01_004C1E78 */
 extern s32 D_L01_001E0F60[] __attribute__((section(".sdata")));
 
+/* Returns 1 when the popup box is idle. Otherwise it tells the popup to close (state 4) and
+   returns 0, so a caller can retry until it is free. */
 s32 func_L01_004C1E78(void) {
     if (D_L01_001E0F60[0] != 1) {
         D_L01_001E0F60[0] = 4;
@@ -124,13 +126,17 @@ extern s32 func_L01_004C1D38(s32);
 extern void func_L01_004BAA20(s32);
 extern void func_L01_004BF660(void);
 
+/* Runs the vendor's popup messages each frame. The ordinary vendor goes to func_L01_004C21D0;
+   with vendor +0x744 set it checks the memory cards, probably for an earlier game's save, and
+   reports how many returning weapons that unlocked. */
 void func_L01_004C1EA0(void) {
-    s32 t;
+    s32 weapons_found;
 
     if (D_L01_002446C0_004C1EA0.f744 == 0) {
         func_L01_004C21D0();
         return;
     }
+    /* 0/1 start a card check, 2/3 report slot 1, 4 start slot 2, 5 report slot 2, 6 done */
     switch (D_L01_002446C0_004C1EA0.state) {
     case 0:
     case 1:
@@ -195,14 +201,14 @@ void func_L01_004C1EA0(void) {
             if (!(D_001426A8[0] & 0x80)) {
                 D_L01_002446C0_004C1EA0.state = 1;
             } else {
-                t = D_L01_002446C0_004C1EA0.f778;
-                if (t == 0) {
+                weapons_found = D_L01_002446C0_004C1EA0.f778;
+                if (weapons_found == 0) {
                     func_L01_004C1D38(0x1804);
                     D_L01_002446C0_004C1EA0.state = 6;
-                } else if (t == 1) {
+                } else if (weapons_found == 1) {
                     func_L01_004C1D38(0x1803);
                     D_L01_002446C0_004C1EA0.state = 6;
-                } else if (t >= 2) {
+                } else if (weapons_found >= 2) {
                     func_L01_004C1D38(0x1802);
                     D_L01_002446C0_004C1EA0.state = 6;
                 }

@@ -29,15 +29,15 @@ extern s32 D_L40_00248F04;
  * @param light_state the light's state block
  * @param point the model point to attach to */
 void func_L40_00489BC0(A_00489BC0 *moby, B_00489BC0 *light_state, s32 point) {
-    s32 moved, diff, k, m, i, j;
-    s32 *n;
-    u8 r, g, bl;
-    E_00489BC0 *e;
+    s32 moved, colour_changed, light_slot, visible, i, j;
+    s32 *view_count;
+    u8 r, g, b;
+    E_00489BC0 *light_row;
 
     if (light_state->s20 == 0) {
-        k = func_L03_0043C438(moby, point);
-        if (k != -1) {
-            light_state->s24 = k;
+        light_slot = func_L03_0043C438(moby, point);
+        if (light_slot != -1) {
+            light_state->s24 = light_slot;
             light_state->s20 = 1;
         }
         if (light_state->s20 != 0) {
@@ -53,26 +53,26 @@ void func_L40_00489BC0(A_00489BC0 *moby, B_00489BC0 *light_state, s32 point) {
     } else if (light_state->s20 != -1) {
         moved = func_0038CF00((u8 *)moby + 0x10, light_state) > 0.0001f;
         moved |= (moby->f8 != light_state->f18 || moby->f4 != light_state->f14);
-        diff = moby->w78 != light_state->s28;
-        if (moved || diff) {
+        colour_changed = moby->w78 != light_state->s28;
+        if (moved || colour_changed) {
             if (moved) {
-                e = D_L40_00248EFC + light_state->s24;
-                e->x = moby->x;
-                e->y = moby->y;
-                e->z = moby->z;
-                func_0038D308(e, (u8 *)moby + 0xF0);
-                if (light_state->h2c == 0) m = 1; else m = (D_L40_0024112C % light_state->h2c) == light_state->h2e;
-                func_L39_005F62A0(light_state->s24, m);
+                light_row = D_L40_00248EFC + light_state->s24;
+                light_row->x = moby->x;
+                light_row->y = moby->y;
+                light_row->z = moby->z;
+                func_0038D308(light_row, (u8 *)moby + 0xF0);
+                if (light_state->h2c == 0) visible = 1; else visible = (D_L40_0024112C % light_state->h2c) == light_state->h2e;
+                func_L39_005F62A0(light_state->s24, visible);
             }
-            if (diff) {
-                bl = ((u8 *)moby)[0x7A];
+            if (colour_changed) {
+                b = ((u8 *)moby)[0x7A];
                 g = ((u8 *)moby)[0x79];
                 r = ((u8 *)moby)[0x78];
-                func_L01_004B7FE8(D_L40_00248EF4 + light_state->s24 * 32, r, g, bl);
+                func_L01_004B7FE8(D_L40_00248EF4 + light_state->s24 * 32, r, g, b);
                 if (*D_00241120 >= 2) {
                     for (i = 1; i < *D_00241120; i++) {
                         D_L40_00248F04 = D_L40_00248F68[i];
-                        func_L01_004B7FE8(D_L40_00248F48[i] + light_state->s24 * 32, r, g, bl);
+                        func_L01_004B7FE8(D_L40_00248F48[i] + light_state->s24 * 32, r, g, b);
                     }
                     D_L40_00248F04 = D_L40_00248F68[0];
                 }
@@ -82,10 +82,10 @@ void func_L40_00489BC0(A_00489BC0 *moby, B_00489BC0 *light_state, s32 point) {
             light_state->s28 = moby->w78;
         }
     }
-    n = D_00241120;
+    view_count = D_00241120;
     *(s16 *)(D_L40_00248EF4_00489BC0 + light_state->s24 * 32 + 0x10) = 0x7F80;
-    if (*n >= 2) {
-        for (j = 1; j < *n; j++) {
+    if (*view_count >= 2) {
+        for (j = 1; j < *view_count; j++) {
             *(s16 *)(D_L40_00248F48[j] + light_state->s24 * 32 + 0x10) = 0x7F80;
         }
     }

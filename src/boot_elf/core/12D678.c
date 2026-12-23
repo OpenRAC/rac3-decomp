@@ -232,21 +232,23 @@ extern s32 func_0012D758_0012D678(void *);
 
 extern s32 D_00151908[];
 
+/* Resets the DMA controller: clears the registers of each channel in use and applies an all-zero
+   environment, then enables DMA again if mode is 1. Returns whether DMA was enabled beforehand. */
 s32 func_0012D678(s32 mode) {
     E_12D678 env;
-    s32 old;
+    s32 was_enabled;
     s32 i;
 
-    old = *(volatile u32 *)0x1000E000 & 1;
+    was_enabled = *(volatile u32 *)0x1000E000 & 1;
     for (i = 0; i < 10; i++) {
         if (D_00151908[i] != 0) {
-            u32 *c = (u32 *)D_00141500[i];
-            c[0x00 / 4] = 0;
-            c[0x30 / 4] = 0;
-            c[0x10 / 4] = 0;
-            c[0x50 / 4] = 0;
-            c[0x40 / 4] = 0;
-            c[0x80 / 4] = 0;
+            u32 *channel_regs = (u32 *)D_00141500[i];
+            channel_regs[0x00 / 4] = 0;
+            channel_regs[0x30 / 4] = 0;
+            channel_regs[0x10 / 4] = 0;
+            channel_regs[0x50 / 4] = 0;
+            channel_regs[0x40 / 4] = 0;
+            channel_regs[0x80 / 4] = 0;
         }
     }
     *(volatile u32 *)0x1000E010 = 0xFF1F;
@@ -256,7 +258,7 @@ s32 func_0012D678(s32 mode) {
     if (mode == 1) {
         *(volatile u32 *)0x1000E000 |= 1;
     }
-    return old;
+    return was_enabled;
 }
 /* localdecomp:end func_0012D678 */
 
@@ -279,6 +281,8 @@ extern u8 D_00151940[];
 extern u8 D_00151950[];
 extern Env_12D758 D_15A3D8;
 
+/* Applies a DMA environment to the controller registers and saves a copy of it. Returns 0, or -1
+   to -4 if the STS, STD, MFD or release cycle field is out of range. */
 s32 func_0012D758(Env_12D758 *env)
 {
     u32 ctrl;

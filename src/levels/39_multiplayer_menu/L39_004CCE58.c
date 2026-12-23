@@ -73,7 +73,7 @@ s32 func_L39_004CCF68(u8 *input, u8 *out) {
     u8 type;
     s32 ret;
     u32 i;
-    u8 *p;
+    u8 *cursor;
     s32 k;
 
     type = 0;
@@ -118,23 +118,25 @@ s32 func_L39_004CCF68(u8 *input, u8 *out) {
         out[i] = 0;
     }
     copy_004CCF68(out, device_record, 40);
-    p = out + 40;
-    copy_004CCF68(p, extra_record, 56);
-    p += 56;
-    copy_004CCF68(p, title_record, 40);
-    p += 40;
-    copy_004CCF68(p, version_record, 32);
-    p = out + 0xE8;
+    cursor = out + 40;
+    copy_004CCF68(cursor, extra_record, 56);
+    cursor += 56;
+    copy_004CCF68(cursor, title_record, 40);
+    cursor += 40;
+    copy_004CCF68(cursor, version_record, 32);
+    /* The 8 bytes at 0xE8 and at 0xF0 are random; they serve as the DES key and IV for the first
+       0xE8 bytes. */
+    cursor = out + 0xE8;
     for (k = 0; k < 16; k++) {
-        p[k] = (u32)((f32)func_L39_004D0C78() / 2147483520.0f * 256.0f);
+        cursor[k] = (u32)((f32)func_L39_004D0C78() / 2147483520.0f * 256.0f);
     }
-    p += 16;
+    cursor += 16;
     {
-        u8 *d = p;
-        u8 *s = D_L39_00469F58;
+        u8 *dst = cursor;
+        u8 *src = D_L39_00469F58;
         s32 j;
         for (j = 0; j < 8; j++) {
-            d[j] = s[j];
+            dst[j] = src[j];
         }
     }
     if (func_L39_004D1D28((s32)out, (s32)(out + 0xE8), (s32)out, (s32)(out + 0xF0), 0x1D) < 0) {
@@ -206,15 +208,15 @@ s32 func_L39_004CD638(void *input, void *report, void *challenge, void *response
     ret = 0;
 wipe:
     {
-        u8 *q = decoded;
+        u8 *scrub = decoded;
         for (i = 0; i < 0x120; i++) {
-            q[i] = (u32)((f32)func_L39_004D0C78() / 2147483520.0f * 256.0f);
+            scrub[i] = (u32)((f32)func_L39_004D0C78() / 2147483520.0f * 256.0f);
         }
     }
     {
-        u8 *q = key;
+        u8 *scrub = key;
         for (i = 0; i < 32; i++) {
-            q[i] = (u32)((f32)func_L39_004D0C78() / 2147483520.0f * 256.0f);
+            scrub[i] = (u32)((f32)func_L39_004D0C78() / 2147483520.0f * 256.0f);
         }
     }
     DNAS_END(func_L39_004CD638, 0, func_L39_004F7890);
@@ -686,7 +688,7 @@ s32 func_L39_004CEE68(u8 *out) {
     u8 record[8];
     s32 ret;
     s32 i;
-    u8 *p;
+    u8 *scrub;
 
     DNAS_BEGIN(func_L39_004CEE68, 0, func_L39_004F7890);
     if (D_L39_00465848 != 1) {
@@ -703,9 +705,9 @@ s32 func_L39_004CEE68(u8 *out) {
         }
     }
     i = 4;
-    p = &record[4];
+    scrub = &record[4];
     for (; i >= 0; i--) {
-        *p-- = 0;
+        *scrub-- = 0;
     }
     DNAS_END(func_L39_004CEE68, 0, func_L39_004F7890);
     return ret;
@@ -734,11 +736,11 @@ s32 func_L39_004CEFC0(u8 *record) {
 
     DNAS_BEGIN(func_L39_004CEFC0, 0, func_L39_004F7890);
     if (func_L39_004CFF30(clock) == 1) {
-        u8 *s = clock;
-        u8 *d = iv;
+        u8 *src = clock;
+        u8 *dst = iv;
 
         for (i = 0; i < 8; i++) {
-            d[i] = s[i];
+            dst[i] = src[i];
         }
         ret = -1;
         if (func_L39_004CEE68(version) >= 0) {
@@ -749,10 +751,10 @@ s32 func_L39_004CEFC0(u8 *record) {
         }
     }
     {
-        u8 *p = version;
+        u8 *scrub = version;
 
         for (j = 0; j < 5; j++) {
-            p[j] = (u32)((f32)func_L39_004D0C78() / 2147483520.0f * 256.0f);
+            scrub[j] = (u32)((f32)func_L39_004D0C78() / 2147483520.0f * 256.0f);
         }
     }
     DNAS_END(func_L39_004CEFC0, 0, func_L39_004F7890);
@@ -900,11 +902,11 @@ s32 func_L39_004CF508(u8 *record) {
 
     DNAS_BEGIN(func_L39_004CF508, 0, func_L39_004F7890);
     if (func_L39_004CFF30(clock) == 1) {
-        u8 *s = clock;
-        u8 *d = iv;
+        u8 *src = clock;
+        u8 *dst = iv;
 
         for (i = 0; i < 8; i++) {
-            d[i] = s[i];
+            dst[i] = src[i];
         }
         ret = -1;
         if (func_L39_004CF1D8(title) >= 0) {
@@ -915,10 +917,10 @@ s32 func_L39_004CF508(u8 *record) {
         }
     }
     {
-        u8 *p = title;
+        u8 *scrub = title;
 
         for (j = 0; j < 5; j++) {
-            p[j] = (u32)((f32)func_L39_004D0C78() / 2147483520.0f * 256.0f);
+            scrub[j] = (u32)((f32)func_L39_004D0C78() / 2147483520.0f * 256.0f);
         }
     }
     DNAS_END(func_L39_004CF508, 0, func_L39_004F7890);
@@ -1289,31 +1291,31 @@ s32 func_L39_004D05D8(u8 *destination, s32 size, s32 command) {
     s32 i;
     s32 j;
     u32 k;
-    u8 *q;
+    u8 *payload;
 
     DNAS_BEGIN(func_L39_004D05D8, 0, func_L39_004F7890);
     func_L39_004D0138(nonce);
     {
-        u8 *b = D_L39_00443880;
+        u8 *bytes = D_L39_00443880;
 
         for (i = 0; i < 640; i++) {
-            b[i] = (u32)((f32)func_L39_004D0C78() / 2147483520.0f * 256.0f);
+            bytes[i] = (u32)((f32)func_L39_004D0C78() / 2147483520.0f * 256.0f);
         }
     }
     {
-        u8 *d = D_L39_00443880;
-        u8 *s = nonce;
+        u8 *dst = D_L39_00443880;
+        u8 *src = nonce;
 
         for (j = 0; j < 16; j++) {
-            d[j] = s[j];
+            dst[j] = src[j];
         }
     }
     {
-        u8 *d = D_L39_00443890;
-        u8 *s = D_L39_00469F50;
+        u8 *dst = D_L39_00443890;
+        u8 *src = D_L39_00469F50;
 
         for (k = 0; k < 8; k++) {
-            d[k] = s[k];
+            dst[k] = src[k];
         }
     }
     for (k = 0; k < 8; k++) {
@@ -1323,45 +1325,47 @@ s32 func_L39_004D05D8(u8 *destination, s32 size, s32 command) {
         ret = -1;
     } else {
         ret = -1;
+        /* The first 16 reply bytes and the nonce give the key that decodes the rest: len data
+           bytes, then a 20-byte SHA-1 of everything before it. */
         func_L39_004D0228(nonce, D_L39_00443880, digest);
         func_L39_004D03B8(D_L39_00443880 + 16, digest, 0x270);
         func_L39_004D2468(D_L39_00443880, len + 16, hash);
-        q = D_L39_00443880 + 16;
+        payload = D_L39_00443880 + 16;
         /* Publish only a reply with a matching digest. */
-        if (func_L39_004CF758(hash, q + len, 20) == 0) {
+        if (func_L39_004CF758(hash, payload + len, 20) == 0) {
             for (j = 0; j < len; j++) {
-                destination[j] = q[j];
+                destination[j] = payload[j];
             }
             ret = 0;
         }
     }
     func_L39_004D5288(D_L39_00443B00, 0x75C19, 0, (s32)D_L39_00443880, 640, D_L39_00443880, 640, 0, 0);
     {
-        u8 *b = D_L39_00443880;
+        u8 *bytes = D_L39_00443880;
 
         for (i = 0; i < 640; i++) {
-            b[i] = (u32)((f32)func_L39_004D0C78() / 2147483520.0f * 256.0f);
+            bytes[i] = (u32)((f32)func_L39_004D0C78() / 2147483520.0f * 256.0f);
         }
     }
     {
-        u8 *b = hash;
+        u8 *bytes = hash;
 
         for (i = 0; i < sizeof(hash); i++) {
-            b[i] = (u32)((f32)func_L39_004D0C78() / 2147483520.0f * 256.0f);
+            bytes[i] = (u32)((f32)func_L39_004D0C78() / 2147483520.0f * 256.0f);
         }
     }
     {
-        u8 *b = nonce;
+        u8 *bytes = nonce;
 
         for (i = 0; i < sizeof(nonce); i++) {
-            b[i] = (u32)((f32)func_L39_004D0C78() / 2147483520.0f * 256.0f);
+            bytes[i] = (u32)((f32)func_L39_004D0C78() / 2147483520.0f * 256.0f);
         }
     }
     {
-        u8 *b = digest;
+        u8 *bytes = digest;
 
         for (i = 0; i < sizeof(digest); i++) {
-            b[i] = (u32)((f32)func_L39_004D0C78() / 2147483520.0f * 256.0f);
+            bytes[i] = (u32)((f32)func_L39_004D0C78() / 2147483520.0f * 256.0f);
         }
     }
     DNAS_END(func_L39_004D05D8, 0, func_L39_004F7890);

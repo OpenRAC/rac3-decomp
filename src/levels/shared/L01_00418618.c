@@ -34,16 +34,19 @@ extern f32 func_0038DB48(f32);
 extern void func_0038D890(void *, void *, void *, f32);
 extern s32 func_003D3CB0(void *, void *, s32, s32, s32);
 
+/* Looks for a collision-free circle around the point the camera looks at, level with the hero:
+   tries four shrinking radii, casting 15 segments round each, and records in the probe whether
+   it hit. Probably sets up an orbiting camera. */
 void func_L01_00418618(void) {
-    Probe_00418618 *o;
-    vu0_v4 t;
-    vu0_v4 r0;
-    vu0_v4 r1;
-    vu0_v4 d;
-    f32 len;
+    Probe_00418618 *probe;
+    vu0_v4 offset;
+    vu0_v4 segment_start;
+    vu0_v4 segment_end;
+    vu0_v4 radius_vector;
+    f32 depth;
     f32 f;
-    s32 i;
-    s32 k;
+    s32 attempt;
+    s32 segment;
 
     if (func_003E3DF0() == 0) {
         return;
@@ -51,39 +54,39 @@ void func_L01_00418618(void) {
     if (D_001D5470[4] == 0) {
         return;
     }
-    o = &D_L01_001EA760_00418618;
-    *(u128_00418618 *)o = *(u128_00418618 *)D_L01_001D66B0;
-    f = -o->f44;
-    o->w48 = 0;
-    o->f44 = f;
-    if (f == *(f32 *)&o->w48) {
-        o->f44 = 1.0f;
+    probe = &D_L01_001EA760_00418618;
+    *(u128_00418618 *)probe = *(u128_00418618 *)D_L01_001D66B0;
+    f = -probe->f44;
+    probe->w48 = 0;
+    probe->f44 = f;
+    if (f == *(f32 *)&probe->w48) {
+        probe->f44 = 1.0f;
     }
-    o->w50 = 0;
-    func_L01_004C7D98(&D_001A4C60, &o->axis);
+    probe->w50 = 0;
+    func_L01_004C7D98(&D_001A4C60, &probe->axis);
     if (func_L01_00513EF0() == 2) {
-        func_0038CF68(&t, *(u8 **)((u8 *)&D_001A4C60 + 0x2540) + 0xC0, -4.0f);
-        vec_add_ab(&D_L01_001E29C0_00418618[0], &D_L01_001E29C0_00418618[0], &t);
+        func_0038CF68(&offset, *(u8 **)((u8 *)&D_001A4C60 + 0x2540) + 0xC0, -4.0f);
+        vec_add_ab(&D_L01_001E29C0_00418618[0], &D_L01_001E29C0_00418618[0], &offset);
         func_L01_00510AD0();
     }
-    vec_sub_ba(&t, &D_001A4C60, &D_L01_001E29C0_00418618[0]);
-    len = func_0038CE68(&D_L01_001E29C0_00418618[2], &t);
-    func_0038CF68(o, &D_L01_001E29C0_00418618[2], len);
-    len = func_0038CEA8(o);
+    vec_sub_ba(&offset, &D_001A4C60, &D_L01_001E29C0_00418618[0]);
+    depth = func_0038CE68(&D_L01_001E29C0_00418618[2], &offset);
+    func_0038CF68(probe, &D_L01_001E29C0_00418618[2], depth);
+    depth = func_0038CEA8(probe);
     vec_add_ba(&D_L01_001EA760_00418618.v0, &D_L01_001EA760_00418618.v0, &D_L01_001E29C0_00418618[0]);
-    D_L01_001EA760_00418618.f40 = len;
+    D_L01_001EA760_00418618.f40 = depth;
     D_L01_001EA760_00418618.v10 = D_L01_001EA760_00418618.v0;
-    for (i = 0; i < 4; i++) {
-        D_L01_001EA760_00418618.f54 = len * (1.0f - (f32)i / 7.0f);
-        vec_sub_ab(&d, &D_L01_001E29C0_00418618[0], &D_L01_001EA760_00418618.v10);
-        func_0038CF68(&d, &d, D_L01_001EA760_00418618.f54);
+    for (attempt = 0; attempt < 4; attempt++) {
+        D_L01_001EA760_00418618.f54 = depth * (1.0f - (f32)attempt / 7.0f);
+        vec_sub_ab(&radius_vector, &D_L01_001E29C0_00418618[0], &D_L01_001EA760_00418618.v10);
+        func_0038CF68(&radius_vector, &radius_vector, D_L01_001EA760_00418618.f54);
         D_L01_001EA760_00418618.w50 = 0;
-        for (k = 0; k < 15; k++) {
-            func_0038D890(&r0, &d, &D_L01_001EA760_00418618.axis, func_0038DB48((f32)k * 6.2831855f / 15.0f));
-            vec_add_ba(&r0, &r0, &D_L01_001EA760_00418618.v10);
-            func_0038D890(&r1, &d, &D_L01_001EA760_00418618.axis, func_0038DB48((f32)(k + 1) * 6.2831855f / 15.0f));
-            vec_add_ba(&r1, &r1, &D_L01_001EA760_00418618.v10);
-            if (func_003D3CB0(&r0, &r1, 0x80, 0, 0) != 0) {
+        for (segment = 0; segment < 15; segment++) {
+            func_0038D890(&segment_start, &radius_vector, &D_L01_001EA760_00418618.axis, func_0038DB48((f32)segment * 6.2831855f / 15.0f));
+            vec_add_ba(&segment_start, &segment_start, &D_L01_001EA760_00418618.v10);
+            func_0038D890(&segment_end, &radius_vector, &D_L01_001EA760_00418618.axis, func_0038DB48((f32)(segment + 1) * 6.2831855f / 15.0f));
+            vec_add_ba(&segment_end, &segment_end, &D_L01_001EA760_00418618.v10);
+            if (func_003D3CB0(&segment_start, &segment_end, 0x80, 0, 0) != 0) {
                 D_L01_001EA760_00418618.w50 = 1;
                 break;
             }

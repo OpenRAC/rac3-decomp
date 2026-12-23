@@ -12,26 +12,28 @@ typedef struct S_003BB7A8 {
 extern u8 D_001A4C60[];
 s32 func_00382380(void *, s32, s32);
 
-void func_L07_003BB360(void *arg0) {
-    u8 *p;
-    s32 *q;
+/* Records in pvars +0xA0 which of the 16 cuboids the hero has entered for the first time this
+   frame, and adds them to the seen mask at +0xA2. */
+void func_L07_003BB360(void *moby) {
+    u8 *vars;
+    s32 *cuboid_id;
     s32 i;
 
-    p = *(u8 **)((u8 *)arg0 + 0x68);
-    *(u16 *)(p + 0xA0) = 0;
-    q = (s32 *)(p + 0x50);
+    vars = *(u8 **)((u8 *)moby + 0x68);
+    *(u16 *)(vars + 0xA0) = 0;
+    cuboid_id = (s32 *)(vars + 0x50);
     i = 0;
     do {
         do {
-            if (((((*(s16 *)(p + 0xA2)) >> i) ^ 1) & 1) != 0) {
-                if (func_00382380(D_001A4C60, *q, 0) != 0) {
-                    *(u16 *)(p + 0xA0) |= (1 << i);
+            if (((((*(s16 *)(vars + 0xA2)) >> i) ^ 1) & 1) != 0) {
+                if (func_00382380(D_001A4C60, *cuboid_id, 0) != 0) {
+                    *(u16 *)(vars + 0xA0) |= (1 << i);
                 }
             }
         } while (0);
         i++;
-        q++;
+        cuboid_id++;
     } while (i < 16);
-    *(u16 *)(p + 0xA2) |= *(u16 *)(p + 0xA0);
+    *(u16 *)(vars + 0xA2) |= *(u16 *)(vars + 0xA0);
 }
 /* localdecomp:end func_L07_003BB360 */

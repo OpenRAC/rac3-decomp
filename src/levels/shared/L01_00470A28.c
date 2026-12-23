@@ -130,9 +130,9 @@ typedef struct {
 
 /* localdecomp:start func_L01_00470A28 */
 typedef struct Motion_470A28 {
-    f32 x, y, z, w;
-    s32 col0, col1;
-    s16 duration, spark;
+    f32 x, y, z, gravity;
+    s32 start_color, end_color;
+    s16 total_life, sheds_sparks;
 } Motion_470A28;
 typedef struct Particle_470A28 {
     u8 a, b, c, d;
@@ -154,43 +154,46 @@ extern void func_L01_004CAB30(void *, void *);
 extern s32 func_0038CB00(s16 *);
 extern void func_003CD250(Obj *);
 
-void func_L01_00470A28(Particle_470A28 *p)
+/* Update of the glow (particle type 0x5B): lerps its color over its life, moves it under gravity
+   and with moving platforms, and either sheds a fire puff on odd frames or damps its velocity.
+   Frees it when its timer runs out. */
+void func_L01_00470A28(Particle_470A28 *particle)
 {
-    vu0_v4 old;
-    vu0_v4 vec;
-    Motion_470A28 *vel = &p->motion;
+    vu0_v4 old_pos;
+    vu0_v4 puff_velocity;
+    Motion_470A28 *velocity = &particle->motion;
     vu0_v4 *pos;
-    f32 length;
+    f32 speed;
 
-    if (func_0038CB00(&p->life)) {
-        func_003CD250((Obj *)p);
+    if (func_0038CB00(&particle->life)) {
+        func_003CD250((Obj *)particle);
         return;
     }
-    pos = &p->pos;
-    p->color = func_L01_00447470_00470A28(vel->col1, vel->col0, (f32)p->life / (f32)vel->duration);
-    vec_add_ab(&p->pos, &p->pos, vel);
-    vel->z -= vel->w;
-    old = p->pos;
-    if (p->pos.w != 0.0f) {
-        if (p->pos.w == 2.0f) {
+    pos = &particle->pos;
+    particle->color = func_L01_00447470_00470A28(velocity->end_color, velocity->start_color, (f32)particle->life / (f32)velocity->total_life);
+    vec_add_ab(&particle->pos, &particle->pos, velocity);
+    velocity->z -= velocity->gravity;
+    old_pos = particle->pos;
+    if (particle->pos.w != 0.0f) {
+        if (particle->pos.w == 2.0f) {
             func_L01_004CAB30(pos, pos);
         }
-        p->pos.w = 2.0f;
+        particle->pos.w = 2.0f;
     }
-    if (vel->spark && (D_L01_001DFB40_00470A28 & 1)) {
-        vu0_v4 r = {0.0f, 0.0f, 0.0f, 0.0f};
-        r.x = func_003824E0(-1.0f, 1.0f);
-        r.y = func_003824E0(-1.0f, 1.0f);
-        r.z = func_003824E0(-1.0f, 1.0f);
-        vec = r;
-        length = func_0038CEA8(vel);
-        func_0038CF68(&vec, &vec, length * func_003824E0(0.15f, 0.25f));
-        vec_add_ba(&vec, &vec, vel);
-        func_0038CE20(&vec, &vec, func_003824E0(0.75f, 0.95f));
-        func_L01_00465738(pos, &vec, p->color, vel->col1, (func_00382498(15, 30) * 5 + 2) / 6, 0,
-                          p->c, p->d, (s32)p->pos.w, p->size);
+    if (velocity->sheds_sparks && (D_L01_001DFB40_00470A28 & 1)) {
+        vu0_v4 random_dir = {0.0f, 0.0f, 0.0f, 0.0f};
+        random_dir.x = func_003824E0(-1.0f, 1.0f);
+        random_dir.y = func_003824E0(-1.0f, 1.0f);
+        random_dir.z = func_003824E0(-1.0f, 1.0f);
+        puff_velocity = random_dir;
+        speed = func_0038CEA8(velocity);
+        func_0038CF68(&puff_velocity, &puff_velocity, speed * func_003824E0(0.15f, 0.25f));
+        vec_add_ba(&puff_velocity, &puff_velocity, velocity);
+        func_0038CE20(&puff_velocity, &puff_velocity, func_003824E0(0.75f, 0.95f));
+        func_L01_00465738(pos, &puff_velocity, particle->color, velocity->end_color, (func_00382498(15, 30) * 5 + 2) / 6, 0,
+                          particle->c, particle->d, (s32)particle->pos.w, particle->size);
     } else {
-        func_0038CE20(vel, vel, 0.96f);
+        func_0038CE20(velocity, velocity, 0.96f);
     }
 }
 /* localdecomp:end func_L01_00470A28 */

@@ -20,26 +20,26 @@ typedef struct {
     u8 padC0[0x1C4];
     f32 f284;          /* 0x284 */
     u8 pad288[0x38];
-    vu0_v4 v2C0;       /* 0x2C0 */
-    vu0_v4 v2D0;       /* 0x2D0 */
-    vu0_v4 v2E0;       /* 0x2E0 */
-    vu0_v4 v2F0;       /* 0x2F0 */
-    vu0_v4 v300;       /* 0x300 */
-    vu0_v4 v310;       /* 0x310 */
-    f32 f320[2];       /* 0x320 */
-    f32 f328[2];       /* 0x328 */
-    f32 f330[2];       /* 0x330 */
-    f32 f338;          /* 0x338 */
-    f32 f33C;          /* 0x33C */
-    f32 f340;          /* 0x340 */
-    f32 f344;          /* 0x344 */
-    f32 f348;          /* 0x348 */
-    f32 f34C;          /* 0x34C */
-    f32 f350;          /* 0x350 */
-    f32 f354;          /* 0x354 */
-    s32 i358;          /* 0x358 */
-    u8 *p35C;          /* 0x35C */
-    s32 i360;          /* 0x360 */
+    vu0_v4 v2C0;             /* 0x2C0 */
+    vu0_v4 v2D0;             /* 0x2D0 */
+    vu0_v4 v2E0;             /* 0x2E0 */
+    vu0_v4 v2F0;             /* 0x2F0 */
+    vu0_v4 v300;             /* 0x300 */
+    vu0_v4 v310;             /* 0x310 */
+    f32 f320[2];             /* 0x320 */
+    f32 f328[2];             /* 0x328 */
+    f32 f330[2];             /* 0x330 */
+    f32 f338;                /* 0x338 */
+    f32 height_above_ground; /* 0x33C */
+    f32 ground_slope;        /* 0x340 */
+    f32 f344;                /* 0x344 */
+    f32 f348;                /* 0x348 */
+    f32 f34C;                /* 0x34C */
+    f32 water_height;        /* 0x350 */
+    f32 f354;                /* 0x354 */
+    s32 i358;                /* 0x358 */
+    u8 *ground_moby;         /* 0x35C */
+    s32 ground_frames;       /* 0x360 */
     u8 pad364[6];
     s16 h36A;          /* 0x36A */
     s16 h36C;          /* 0x36C */
@@ -89,17 +89,20 @@ extern void func_0038CF68(void *, void *, f32);
 extern void func_L01_004F40A8_004FE9E0(void *, void *);
 extern void func_L01_00511038_004FE9E0(void *target, f32 magnitude, f32 angle, s32 add_position, f32 height);
 
+/* Probes the ground under the hero each frame: records the floor material, height above ground,
+   normal, slope, water height and ground moby, updates the down direction, and probes both sides
+   for foot tilt. */
 void func_L04_004FE9E0(void) {
-    vu0_v4 low;
-    vu0_v4 out;
-    vu0_v4 d;
-    vu0_v4 a;
-    vu0_v4 b;
-    vu0_v4 e;
-    vu0_v4 f;
-    f32 dist;
+    vu0_v4 line_end;
+    vu0_v4 line_start;
+    vu0_v4 delta;
+    vu0_v4 side_start;
+    vu0_v4 side_end;
+    vu0_v4 side_tilt;
+    vu0_v4 side_normal;
+    f32 depth;
     f32 scale;
-    s32 st;
+    s32 state_type;
     s32 i;
     u8 *p;
 
@@ -107,25 +110,25 @@ void func_L04_004FE9E0(void) {
     qzero(&D_001A4BE0.v2F0);
     D_001A4BE0.h36C++;
     D_001A4BE0.v2C0.z = 1.0f;
-    D_001A4BE0.f33C = 32.0f;
+    D_001A4BE0.height_above_ground = 32.0f;
     D_001A4BE0.v2C0.x = 0.0f;
     D_001A4BE0.v2C0.y = 0.0f;
-    D_001A4BE0.f340 = 0.0f;
+    D_001A4BE0.ground_slope = 0.0f;
     D_001A4BE0.f338 = 0.0f;
     D_001A4BE0.h36A = 0;
-    D_001A4BE0.p35C = 0;
+    D_001A4BE0.ground_moby = 0;
     if (D_001A4BE0.i358 != 0) {
         D_001A4BE0.i358++;
     }
-    dist = D_001A4BE0.f284 * 2.2f;
+    depth = D_001A4BE0.f284 * 2.2f;
     if (D_001A4BE0.i25CC == 2) {
-        dist = D_001A4BE0.f284 * 2.9f;
+        depth = D_001A4BE0.f284 * 2.9f;
     }
     if (func_L01_004E9308_004FE9E0()) {
-        dist = 0.0f;
+        depth = 0.0f;
     }
-    func_L01_004EF6F0_004FE9E0(&out, &low, 1, dist, -48.0f);
-    if (func_003D3CB0(&out, &low, 2, D_001A4BE0.p25C0, 0)) {
+    func_L01_004EF6F0_004FE9E0(&line_start, &line_end, 1, depth, -48.0f);
+    if (func_003D3CB0(&line_start, &line_end, 2, D_001A4BE0.p25C0, 0)) {
         D_001A4BE0.b147F = func_L01_003FE908_004FE9E0();
         if (D_L04_001E9580_004FE9E0.moby != 0) {
             D_001A4BE0.b147F = 0;
@@ -152,17 +155,17 @@ void func_L04_004FE9E0(void) {
         }
         D_001A4BE0.h1470 = func_003D5630();
         if (D_001A4BE0.h1470 == 0) {
-            D_001A4BE0.f350 = func_003C3EC8(&D_L04_001E9580_004FE9E0.pos, &D_001A4BE0.v2D0);
-            if (D_001A4BE0.v80.z < D_001A4BE0.f350 && D_001A4BE0.i358 <= 0) {
+            D_001A4BE0.water_height = func_003C3EC8(&D_L04_001E9580_004FE9E0.pos, &D_001A4BE0.v2D0);
+            if (D_001A4BE0.v80.z < D_001A4BE0.water_height && D_001A4BE0.i358 <= 0) {
                 D_001A4BE0.i358 = 1;
             }
-            if (!func_003D3CB0(&out, &low, 0x24, D_001A4BE0.p25C0, 0)) goto end;
+            if (!func_003D3CB0(&line_start, &line_end, 0x24, D_001A4BE0.p25C0, 0)) goto end;
             D_001A4BE0.b147F = func_L01_003FE908_004FE9E0();
         }
         if (D_001A4BE0.h1470 == 3) {
             D_001A4BE0.f354 = D_L04_001E9580_004FE9E0.pos.z;
-            out.z = D_L04_001E9580_004FE9E0.pos.z - 0.01f;
-            if (!func_003D3CB0(&out, &low, 4, D_001A4BE0.p25C0, 0)) goto end;
+            line_start.z = D_L04_001E9580_004FE9E0.pos.z - 0.01f;
+            if (!func_003D3CB0(&line_start, &line_end, 4, D_001A4BE0.p25C0, 0)) goto end;
         }
         if (D_001A4BE0.h1470 == 11) {
             D_001A4BE0.f354 = D_L04_001E9580_004FE9E0.pos.z;
@@ -180,18 +183,18 @@ void func_L04_004FE9E0(void) {
                 if (D_L04_001D673C_004FE9E0) {
                     D_001A4BE0.f338 = func_L01_00451580_004FE9E0(&D_L04_001E9580_004FE9E0.pos);
                 }
-                D_001A4BE0.f33C = func_0038CF00(&D_001A4BE0.v80, &D_001A4BE0.v2F0);
-                D_001A4BE0.p35C = D_L04_001E9580_004FE9E0.moby;
+                D_001A4BE0.height_above_ground = func_0038CF00(&D_001A4BE0.v80, &D_001A4BE0.v2F0);
+                D_001A4BE0.ground_moby = D_L04_001E9580_004FE9E0.moby;
                 func_0012FE98(&D_001A4BE0.v2C0, &D_L04_001E9580_004FE9E0.normal);
-                D_001A4BE0.f340 = func_L01_00511848_004FE9E0(&D_L04_001E9580_004FE9E0.normal);
+                D_001A4BE0.ground_slope = func_L01_00511848_004FE9E0(&D_L04_001E9580_004FE9E0.normal);
                 D_001A4BE0.f34C = func_0038D160(D_L04_001E9580_004FE9E0.normal.x, D_L04_001E9580_004FE9E0.normal.y);
-                vec_sub_ba(&d, &D_001A4BE0.v2F0, &D_001A4BE0.v80);
-                if (0.0f < func_0038CE68(&d, &D_001A4BE0.v2C0)) {
-                    D_001A4BE0.f33C = -D_001A4BE0.f33C;
+                vec_sub_ba(&delta, &D_001A4BE0.v2F0, &D_001A4BE0.v80);
+                if (0.0f < func_0038CE68(&delta, &D_001A4BE0.v2C0)) {
+                    D_001A4BE0.height_above_ground = -D_001A4BE0.height_above_ground;
                 }
-                if (D_001A4BE0.f33C < 0.02f) {
+                if (D_001A4BE0.height_above_ground < 0.02f) {
                     D_001A4BE0.h36C = 0;
-                    if (D_001A4BE0.f340 <= 0.87266463f || D_001A4BE0.b25F4 != 0) {
+                    if (D_001A4BE0.ground_slope <= 0.87266463f || D_001A4BE0.b25F4 != 0) {
                         D_001A4BE0.h36E = 0;
                         D_001A4BE0.pBF0 = D_L04_001E9580_004FE9E0.moby;
                     }
@@ -200,13 +203,13 @@ void func_L04_004FE9E0(void) {
         }
     }
 end:
-    if (D_001A4BE0.v80.z > D_001A4BE0.f350) {
+    if (D_001A4BE0.v80.z > D_001A4BE0.water_height) {
         D_001A4BE0.i358 = 0;
     }
     if (D_001A4BE0.h36E != 0) {
-        D_001A4BE0.i360 = 0;
+        D_001A4BE0.ground_frames = 0;
     } else {
-        D_001A4BE0.i360++;
+        D_001A4BE0.ground_frames++;
         D_001A4BE0.v300 = D_001A4BE0.v2F0;
         if (func_L01_00500240_004FE9E0(0x38, 0x64) == 0) {
             D_001A4BE0.i1B70 = 0;
@@ -244,24 +247,24 @@ end:
     D_001A4BE0.f328[1] = 0.0f;
     D_001A4BE0.f320[0] = 0.0f;
     D_001A4BE0.f320[1] = 0.0f;
-    if (D_001A4BE0.f33C < 0.25f) {
-        st = D_001A4BE0.i25CC;
-        if (st == 0 || st == 12 || st == 9 || st == 7 || (st == 4 && D_001A4BE0.b46C != 0) || st == 1) {
-            func_L01_004F40A8_004FE9E0(&D_001A4BE0.v2C0, &d);
-            if (-0.7853982f < d.y && d.y < 0.7853982f) {
-                D_001A4BE0.f344 = d.y;
+    if (D_001A4BE0.height_above_ground < 0.25f) {
+        state_type = D_001A4BE0.i25CC;
+        if (state_type == 0 || state_type == 12 || state_type == 9 || state_type == 7 || (state_type == 4 && D_001A4BE0.b46C != 0) || state_type == 1) {
+            func_L01_004F40A8_004FE9E0(&D_001A4BE0.v2C0, &delta);
+            if (-0.7853982f < delta.y && delta.y < 0.7853982f) {
+                D_001A4BE0.f344 = delta.y;
             }
-            if (-0.7853982f < d.x && d.x < 0.7853982f) {
-                D_001A4BE0.f348 = d.x;
+            if (-0.7853982f < delta.x && delta.x < 0.7853982f) {
+                D_001A4BE0.f348 = delta.x;
             }
             for (i = 0; i < 2; i++) {
-                dist = 1.5707964f;
+                depth = 1.5707964f;
                 if (i == 1) {
-                    dist = -dist;
+                    depth = -depth;
                 }
-                func_L01_00511038_004FE9E0(&a, 0.2f, dist, 1, 0.45f);
-                func_L01_00511038_004FE9E0(&b, 0.2f, dist, 1, -0.45f);
-                if (func_003D3CB0(&a, &b, 0x22, D_001A4BE0.p25C0, 0)) {
+                func_L01_00511038_004FE9E0(&side_start, 0.2f, depth, 1, 0.45f);
+                func_L01_00511038_004FE9E0(&side_end, 0.2f, depth, 1, -0.45f);
+                if (func_003D3CB0(&side_start, &side_end, 0x22, D_001A4BE0.p25C0, 0)) {
                     if (D_L04_001D673C_004FE9E0) {
                         D_001A4BE0.f320[i] = func_L01_00451580_004FE9E0(&D_L04_001E9580_004FE9E0.pos) - func_L01_00451580_004FE9E0(&D_001A4BE0.v2F0);
                     } else {
@@ -270,13 +273,13 @@ end:
                     if (0.4f < fabs_asm(D_001A4BE0.f320[i])) {
                         D_001A4BE0.f320[i] = 0.0f;
                     }
-                    func_0012FE98(&f, &D_L04_001E9580_004FE9E0.normal);
-                    func_L01_004F40A8_004FE9E0(&f, &e);
-                    if (-0.7853982f < e.y && e.y < 0.7853982f) {
-                        D_001A4BE0.f328[i] = e.y;
+                    func_0012FE98(&side_normal, &D_L04_001E9580_004FE9E0.normal);
+                    func_L01_004F40A8_004FE9E0(&side_normal, &side_tilt);
+                    if (-0.7853982f < side_tilt.y && side_tilt.y < 0.7853982f) {
+                        D_001A4BE0.f328[i] = side_tilt.y;
                     }
-                    if (-0.7853982f < e.x && e.x < 0.7853982f) {
-                        D_001A4BE0.f330[i] = e.x;
+                    if (-0.7853982f < side_tilt.x && side_tilt.x < 0.7853982f) {
+                        D_001A4BE0.f330[i] = side_tilt.x;
                     }
                 } else {
                     D_001A4BE0.f320[i] = 0.0f;

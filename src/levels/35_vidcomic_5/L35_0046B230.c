@@ -15,6 +15,9 @@ extern u32 D_00142BA0[];
 extern u8 D_00142693[];
 s32 func_L01_0041A4F0(void);
 
+/* Refreshes the flag of each entry in the table (probably which menu entries are unlocked): set
+   by one bit of D_00142BA0, any bit of a list, D_00142693, or challenge mode, according to the
+   entry's kind. */
 void func_L35_0046B230(void) {
     s32 i;
     s32 j;

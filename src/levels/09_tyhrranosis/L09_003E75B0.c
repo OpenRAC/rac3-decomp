@@ -27,102 +27,107 @@ typedef struct { u8 pad[0x1DC]; s16 f1DC; } H_003E75B0;
 extern H_003E75B0 D_001A4BE0;
 extern vu0_v4 D_001A4C60;
 
-void func_L09_003E75B0(u8 *a0) {
-    u8 *v;
+/* Update for a flying shot. Mode 0 turns slowly toward its aim point and explodes on the first
+   collision; modes 1 and 2 steer with a spring, damage the target moby on contact and also
+   explode against the world. Otherwise it leaves a jet puff trail. */
+void func_L09_003E75B0(u8 *moby) {
+    u8 *pvars;
     u8 *pos;
-    s32 n;
+    s32 hit_count;
     s32 i;
-    f32 d;
-    vu0_v4 old;
-    vu0_v4 diff;
+    f32 turn;
+    vu0_v4 old_position;
+    vu0_v4 delta;
     u8 buf[32];
-    vu0_v4 tgt;
+    vu0_v4 push;
 
-    pos = a0 + 0x10;
-    v = *(u8 **)(a0 + 0x68);
-    old = *(vu0_v4 *)(a0 + 0x10);
-    if (v[0x2F] == 0) {
-        vec_sub_ba(&diff, a0 + 0x10, v + 0x10);
-        if (v[0x2E] == 0 && func_0038CE68(a0 + 0xC0, &diff) < 0.0f) {
-            d = func_0038DB00(func_0038D160(*(f32 *)(v + 0x10) - *(f32 *)(a0 + 0x10),
-                                            *(f32 *)(v + 0x14) - *(f32 *)(a0 + 0x14)),
-                              *(f32 *)(a0 + 0xF8));
-            if (d > 0.0104719764f) {
-                d = 0.0104719764f;
-            } else if (d < -0.0104719764f) {
-                d = -0.0104719764f;
+    pos = moby + 0x10;
+    pvars = *(u8 **)(moby + 0x68);
+    old_position = *(vu0_v4 *)(moby + 0x10);
+    if (pvars[0x2F] == 0) {
+        vec_sub_ba(&delta, moby + 0x10, pvars + 0x10);
+        if (pvars[0x2E] == 0 && func_0038CE68(moby + 0xC0, &delta) < 0.0f) {
+            turn = func_0038DB00(func_0038D160(*(f32 *)(pvars + 0x10) - *(f32 *)(moby + 0x10),
+                                            *(f32 *)(pvars + 0x14) - *(f32 *)(moby + 0x14)),
+                              *(f32 *)(moby + 0xF8));
+            if (turn > 0.0104719764f) {
+                turn = 0.0104719764f;
+            } else if (turn < -0.0104719764f) {
+                turn = -0.0104719764f;
             }
-            *(f32 *)(a0 + 0xF8) = func_0038DAB8(*(f32 *)(a0 + 0xF8), d);
+            *(f32 *)(moby + 0xF8) = func_0038DAB8(*(f32 *)(moby + 0xF8), turn);
         }
     } else {
-        if (v[0x2F] == 1) {
-            func_L01_0044C3C0(pos, a0 + 0xC0, v + 0x10, v + 0x28, 0.003f, 0.003f, D_001D9B60, 0.0f, 0.0f, 0);
-            func_003C48A8(a0 + 0xC0, a0 + 0xF0);
+        if (pvars[0x2F] == 1) {
+            func_L01_0044C3C0(pos, moby + 0xC0, pvars + 0x10, pvars + 0x28, 0.003f, 0.003f, D_001D9B60, 0.0f, 0.0f, 0);
+            func_003C48A8(moby + 0xC0, moby + 0xF0);
         } else {
-            func_L01_0044C3C0(pos, a0 + 0xC0, v + 0x10, v + 0x28, 0.003f, 0.003f, D_001D9B60, 0.0f, 7.0f, 0);
-            func_003C48A8(a0 + 0xC0, a0 + 0xF0);
+            func_L01_0044C3C0(pos, moby + 0xC0, pvars + 0x10, pvars + 0x28, 0.003f, 0.003f, D_001D9B60, 0.0f, 7.0f, 0);
+            func_003C48A8(moby + 0xC0, moby + 0xF0);
         }
     }
-    func_0038CF68(a0 + 0xC0, a0 + 0xC0, 1.0f);
-    func_0038CE20(v, a0 + 0xC0, *(f32 *)(v + 0x24));
-    vec_add_ab(a0 + 0x10, v, a0 + 0x10);
-    if (v[0x2F] == 0) {
-        func_L01_00446748(buf, a0, v[0x2E] ? 0x1090001 : 0x1010001, (f32)*(s16 *)(v + 0x2C));
-        if (func_003D3CB0(&old, a0 + 0x10, 0, *(void **)(a0 + 0xB8), buf) != 0
-            || func_003D4D00(a0 + 0x10, 0, 0.1f, *(void **)(a0 + 0xB8), buf) != 0) {
-            func_003A52A0(0, 0, a0);
-            func_L01_003303B8(a0 + 0x10, 0, 5, 5, 5, 5, 10, 1, 0.8f, 0.0f, 0.0f, 2.0f,
+    func_0038CF68(moby + 0xC0, moby + 0xC0, 1.0f);
+    func_0038CE20(pvars, moby + 0xC0, *(f32 *)(pvars + 0x24));
+    vec_add_ab(moby + 0x10, pvars, moby + 0x10);
+    if (pvars[0x2F] == 0) {
+        func_L01_00446748(buf, moby, pvars[0x2E] ? 0x1090001 : 0x1010001, (f32)*(s16 *)(pvars + 0x2C));
+        if (func_003D3CB0(&old_position, moby + 0x10, 0, *(void **)(moby + 0xB8), buf) != 0
+            || func_003D4D00(moby + 0x10, 0, 0.1f, *(void **)(moby + 0xB8), buf) != 0) {
+            func_003A52A0(0, 0, moby);
+            func_L01_003303B8(moby + 0x10, 0, 5, 5, 5, 5, 10, 1, 0.8f, 0.0f, 0.0f, 2.0f,
                 0, 1, 0, 0, 0, 1, 0x1010000, 0, 0x388EF7, 0x63F7, 0x407FFF, 0x20FF, 0x8FFF,
                 0x3064FF, 0x7F60A0FF, 0x280000FF, 0x3064FF, 0);
-            func_003C2880(a0);
+            func_003C2880(moby);
         } else {
             goto miss;
         }
     } else {
-        n = func_003D4D00(a0 + 0x10, 1, 1.0f, a0, 0);
-        if (n != 0) {
-            for (i = 0; i < n; i++) {
-                if (D_001ED940[i] == *(s32 *)(v + 0x20)) {
-                    if (v[0x2F] == 2) {
-                        func_0038CE20(&tgt, *(u8 **)(a0 + 0xB8) + 0xC0, 10.0f);
-                        tgt.w = 5627.9248f;
+        hit_count = func_003D4D00(moby + 0x10, 1, 1.0f, moby, 0);
+        if (hit_count != 0) {
+            for (i = 0; i < hit_count; i++) {
+                if (D_001ED940[i] == *(s32 *)(pvars + 0x20)) {
+                    if (pvars[0x2F] == 2) {
+                        func_0038CE20(&push, *(u8 **)(moby + 0xB8) + 0xC0, 10.0f);
+                        push.w = 5627.9248f;
                     } else {
-                        func_0038CE20(&tgt, *(u8 **)(a0 + 0xB8) + 0xC0, 4.0f);
-                        tgt.w = 5627.9248f;
+                        func_0038CE20(&push, *(u8 **)(moby + 0xB8) + 0xC0, 4.0f);
+                        push.w = 5627.9248f;
                     }
-                    func_L01_00446760(&diff, a0, 1, (f32)*(s16 *)(v + 0x2C), &tgt);
-                    if (v[0x2F] == 2) {
+                    func_L01_00446760(&delta, moby, 1, (f32)*(s16 *)(pvars + 0x2C), &push);
+                    if (pvars[0x2F] == 2) {
                         D_001A4BE0.f1DC = 0;
                     }
-                    func_L01_00446978((void *)D_001ED940[i], &diff);
-                    func_003A52A0(0, 0, a0);
-                    func_L01_003303B8(a0 + 0x10, 0, 5, 5, 5, 5, 10, 1, 0.8f, 0.0f, 0.0f, 2.0f,
+                    func_L01_00446978((void *)D_001ED940[i], &delta);
+                    func_003A52A0(0, 0, moby);
+                    func_L01_003303B8(moby + 0x10, 0, 5, 5, 5, 5, 10, 1, 0.8f, 0.0f, 0.0f, 2.0f,
                         0, 1, 0, 0, 0, 1, 0x1010000, 0, 0x388EF7, 0x63F7, 0x407FFF, 0x20FF, 0x8FFF,
                         0x3064FF, 0x7F60A0FF, 0x280000FF, 0x3064FF, 0);
-                    func_003C2880(a0);
+                    func_003C2880(moby);
                     return;
                 }
             }
         }
-        if (func_003D3CB0(&old, a0 + 0x10, 0, *(void **)(a0 + 0xB8), 0) != 0
-            || func_L01_003FB640(a0 + 0x10, 0, 0.1f, *(void **)(a0 + 0xB8)) != 0) {
-            func_L01_00446748(&diff, a0, 0x10000, (f32)*(s16 *)(v + 0x2C));
-            func_003D4D00(a0 + 0x10, 0, 1.7f, a0, &diff);
-            func_003A52A0(0, 0, a0);
-            func_L01_003303B8(a0 + 0x10, 0, 5, 5, 5, 5, 10, 1, 0.8f, 0.0f, 0.0f, 2.0f,
+        if (func_003D3CB0(&old_position, moby + 0x10, 0, *(void **)(moby + 0xB8), 0) != 0
+            || func_L01_003FB640(moby + 0x10, 0, 0.1f, *(void **)(moby + 0xB8)) != 0) {
+            func_L01_00446748(&delta, moby, 0x10000, (f32)*(s16 *)(pvars + 0x2C));
+            func_003D4D00(moby + 0x10, 0, 1.7f, moby, &delta);
+            func_003A52A0(0, 0, moby);
+            func_L01_003303B8(moby + 0x10, 0, 5, 5, 5, 5, 10, 1, 0.8f, 0.0f, 0.0f, 2.0f,
                 0, 1, 0, 0, 0, 1, 0x1010000, 0, 0x388EF7, 0x63F7, 0x407FFF, 0x20FF, 0x8FFF,
                 0x3064FF, 0x7F60A0FF, 0x280000FF, 0x3064FF, 0);
-            func_003C2880(a0);
+            func_003C2880(moby);
         } else {
             goto miss;
         }
     }
     return;
 miss:
-    if (*(u8 **)(v + 0x20) != 0 && *(s16 *)(*(u8 **)(v + 0x20) + 0xAA) == 0 && v[0x2F] == 2) {
-        *(vu0_v4 *)(v + 0x10) = D_001A4C60;
+    /* A mode 2 shot aimed at a class 0 moby (probably the hero) keeps following the hero's
+       position. */
+    if (*(u8 **)(pvars + 0x20) != 0 && *(s16 *)(*(u8 **)(pvars + 0x20) + 0xAA) == 0 && pvars[0x2F] == 2) {
+        *(vu0_v4 *)(pvars + 0x10) = D_001A4C60;
     }
-    func_L09_003E7DA8(a0);
+    func_L09_003E7DA8(moby);
 }
 /* localdecomp:end func_L09_003E75B0 */
 
@@ -136,49 +141,52 @@ extern void func_0038CE90(void *, void *, void *);
 extern void func_003C48A8(void *, void *);
 extern void func_003C7C38(void *);
 
-u8 *func_L09_003E7BC0(s32 a0, vu0_v4 *pos, vu0_v4 *rot, u8 *a3, s16 a4, s32 a5, s32 a6, s32 a7) {
-    u8 *o;
-    u8 *v;
-    u8 *p;
-    vu0_v4 m;
+/* Spawns a shot (class 0x1C0C) at position with the given velocity, owner, target moby and
+   damage. homing and strong_homing pick mode 1 or 2; no_turn stops a mode 0 shot from steering.
+   Returns the moby, or 0. */
+u8 *func_L09_003E7BC0(s32 owner, vu0_v4 *position, vu0_v4 *velocity, u8 *target, s16 damage, s32 no_turn, s32 homing, s32 strong_homing) {
+    u8 *shot;
+    u8 *pvars;
+    u8 *target_moby;
+    vu0_v4 forward;
 
-    o = func_003C24B0(0x1C0C, 0x80);
-    if (o != 0) {
-        o[0x30] = 0xFF;
-        *(s32 *)(o + 0xB8) = a0;
-        *(s16 *)(o + 0x32) = 0xFF;
-        o[0x31] = 1;
-        *(f32 *)(o + 0x2C) = *(f32 *)(*(u8 **)(o + 0x24) + 0x24) * 0.4f;
-        v = *(u8 **)(o + 0x68);
-        *(vu0_v4 *)(o + 0x10) = *pos;
-        *(vu0_v4 *)v = *rot;
-        *(u8 **)(v + 0x20) = a3;
-        *(f32 *)(v + 0x24) = func_0038CEA8(rot);
-        *(s16 *)(v + 0x2C) = a4;
-        v[0x2E] = a5;
-        if (a7 != 0) {
-            v[0x2F] = 2;
-        } else if (a6 != 0) {
-            v[0x2F] = 1;
+    shot = func_003C24B0(0x1C0C, 0x80);
+    if (shot != 0) {
+        shot[0x30] = 0xFF;
+        *(s32 *)(shot + 0xB8) = owner;
+        *(s16 *)(shot + 0x32) = 0xFF;
+        shot[0x31] = 1;
+        *(f32 *)(shot + 0x2C) = *(f32 *)(*(u8 **)(shot + 0x24) + 0x24) * 0.4f;
+        pvars = *(u8 **)(shot + 0x68);
+        *(vu0_v4 *)(shot + 0x10) = *position;
+        *(vu0_v4 *)pvars = *velocity;
+        *(u8 **)(pvars + 0x20) = target;
+        *(f32 *)(pvars + 0x24) = func_0038CEA8(velocity);
+        *(s16 *)(pvars + 0x2C) = damage;
+        pvars[0x2E] = no_turn;
+        if (strong_homing != 0) {
+            pvars[0x2F] = 2;
+        } else if (homing != 0) {
+            pvars[0x2F] = 1;
         } else {
-            v[0x2F] = 0;
+            pvars[0x2F] = 0;
         }
-        p = *(u8 **)(v + 0x20);
-        if (p != 0 && *(s16 *)(p + 0xAA) == 0 && v[0x2F] != 2) {
-            *(vu0_v4 *)(v + 0x10) = D_001A4CB0;
-        } else if (p != 0) {
-            *(vu0_v4 *)(v + 0x10) = *(vu0_v4 *)(p + 0x10);
+        target_moby = *(u8 **)(pvars + 0x20);
+        if (target_moby != 0 && *(s16 *)(target_moby + 0xAA) == 0 && pvars[0x2F] != 2) {
+            *(vu0_v4 *)(pvars + 0x10) = D_001A4CB0;
+        } else if (target_moby != 0) {
+            *(vu0_v4 *)(pvars + 0x10) = *(vu0_v4 *)(target_moby + 0x10);
         }
-        func_0038CF68(&m, rot, 1.0f);
-        *(vu0_v4 *)(o + 0xC0) = m;
-        func_0038CE90(o + 0xD0, o + 0xC0, D_001D9B60);
-        func_0038CF68(o + 0xD0, o + 0xD0, 1.0f);
-        func_0038CE90(o + 0xE0, o + 0xD0, o + 0xC0);
-        *(f32 *)(o + 0xCC) = *(f32 *)(o + 0xDC) = *(f32 *)(o + 0xEC) = 0.0f;
-        func_003C48A8(o + 0xC0, o + 0xF0);
-        func_003C7C38(o);
+        func_0038CF68(&forward, velocity, 1.0f);
+        *(vu0_v4 *)(shot + 0xC0) = forward;
+        func_0038CE90(shot + 0xD0, shot + 0xC0, D_001D9B60);
+        func_0038CF68(shot + 0xD0, shot + 0xD0, 1.0f);
+        func_0038CE90(shot + 0xE0, shot + 0xD0, shot + 0xC0);
+        *(f32 *)(shot + 0xCC) = *(f32 *)(shot + 0xDC) = *(f32 *)(shot + 0xEC) = 0.0f;
+        func_003C48A8(shot + 0xC0, shot + 0xF0);
+        func_003C7C38(shot);
     }
-    return o;
+    return shot;
 }
 /* localdecomp:end func_L09_003E7BC0 */
 
@@ -189,17 +197,19 @@ extern f32 func_0038CEA8(void *);
 extern f32 func_003824E0(f32, f32);
 extern void func_L01_0046E078(u8 *, void *, f32 *, s32 *, s32);
 
-void func_L09_003E7DA8(u8 *a0) {
-    u8 *p;
-    f32 r0;
-    f32 pos[4];
-    f32 vel[4];
-    p = *(u8 **)(a0 + 0x68);
-    r0 = func_0038CEA8(p);
-    vel[0] = func_003824E0(-1.0f, -0.9f) * r0;
-    vel[1] = func_003824E0(-0.05f, 0.05f) * r0;
-    vel[2] = func_003824E0(-0.05f, 0.05f) * r0;
-    vec_sub_ab(pos, a0 + 0x10, p);
-    func_L01_0046E078(a0, pos, vel, &D_L09_001DF2A8, 1);
+/* Emits one jet puff behind a shot, drifting backwards at about the shot's speed with a little
+   random sideways motion. */
+void func_L09_003E7DA8(u8 *moby) {
+    u8 *pvars;
+    f32 speed;
+    f32 position[4];
+    f32 velocity[4];
+    pvars = *(u8 **)(moby + 0x68);
+    speed = func_0038CEA8(pvars);
+    velocity[0] = func_003824E0(-1.0f, -0.9f) * speed;
+    velocity[1] = func_003824E0(-0.05f, 0.05f) * speed;
+    velocity[2] = func_003824E0(-0.05f, 0.05f) * speed;
+    vec_sub_ab(position, moby + 0x10, pvars);
+    func_L01_0046E078(moby, position, velocity, &D_L09_001DF2A8, 1);
 }
 /* localdecomp:end func_L09_003E7DA8 */

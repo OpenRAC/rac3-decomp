@@ -27,32 +27,35 @@ extern f32 func_0038D490(f32);
 extern void func_0038D348(void *, void *, f32);
 s32 func_003C6720(void *, f32 *, f32 *, f32, f32, f32);
 /* localdecomp:start func_003C6720 */
-s32 func_003C6720(void *o, f32 *out, f32 *v, f32 a, f32 lim, f32 unused) {
-    O_3C0E10 *obj = (O_3C0E10 *)o;
+/* Bends a knockback direction toward nearby crates and similar targets: looks around a point a
+   units along v and, among targets within lim radians of v, turns out to the median heading.
+   Returns 1 if the search found anything. */
+s32 func_003C6720(void *moby_ptr, f32 *out, f32 *dir, f32 range, f32 max_angle, f32 unused) {
+    O_3C0E10 *moby = (O_3C0E10 *)moby_ptr;
     f32 t[4] __attribute__((aligned(16)));
     f32 u[4] __attribute__((aligned(16)));
-    f32 arr[16];
+    f32 headings[16];
     f32 ang, d;
-    s32 n, i, cnt;
-    *(Q_3C0E10 *)out = *(Q_3C0E10 *)v;
-    *(Q_3C0E10 *)t = *(Q_3C0E10 *)v;
+    s32 found, i, cnt;
+    *(Q_3C0E10 *)out = *(Q_3C0E10 *)dir;
+    *(Q_3C0E10 *)t = *(Q_3C0E10 *)dir;
     t[2] = 0.0f;
-    func_0038D348(t, t, a);
+    func_0038D348(t, t, range);
     __asm__(
         "lqc2 $vf2, %1\n"
         "lqc2 $vf1, %2\n"
         "vadd.xyz $vf1, $vf1, $vf2\n"
         "sqc2 $vf1, %0\n"
-        : "=m"(*(V_3C0E10 *)u) : "m"(*(V_3C0E10 *)t), "m"(obj->pos) : "vf1", "vf2");
+        : "=m"(*(V_3C0E10 *)u) : "m"(*(V_3C0E10 *)t), "m"(moby->pos) : "vf1", "vf2");
     ang = func_0038D540(t[0], t[1]);
-    n = func_003D50B8(u, 0, obj, 0, a);
-    if (n != 0) {
+    found = func_003D50B8(u, 0, moby, 0, range);
+    if (found != 0) {
         cnt = 0;
-        for (i = 0; i < n && i < 16; i++) {
+        for (i = 0; i < found && i < 16; i++) {
             if (func_003C4F08(D_0022B6C0[i]) != 0 || (D_0022B6C0[i]->f24 != 0 && D_0022B6C0[i]->f24->b46 == 0x16)) {
-                d = func_0038D540(D_0022B6C0[i]->f10 - obj->pos.x, D_0022B6C0[i]->f14 - obj->pos.y);
-                if (func_0038DF80(ang, d) < lim) {
-                    arr[cnt++] = d;
+                d = func_0038D540(D_0022B6C0[i]->f10 - moby->pos.x, D_0022B6C0[i]->f14 - moby->pos.y);
+                if (func_0038DF80(ang, d) < max_angle) {
+                    headings[cnt++] = d;
                 }
             }
         }
@@ -61,14 +64,14 @@ s32 func_003C6720(void *o, f32 *out, f32 *v, f32 a, f32 lim, f32 unused) {
             for (j = 0; j < cnt - 1; j++) {
                 s32 jj = j + 1;
                 for (k = 0; k < cnt - jj; k++) {
-                    if (arr[k + 1] < arr[k]) {
-                        f32 tmp = arr[k];
-                        arr[k] = arr[k + 1];
-                        arr[k + 1] = tmp;
+                    if (headings[k + 1] < headings[k]) {
+                        f32 tmp = headings[k];
+                        headings[k] = headings[k + 1];
+                        headings[k + 1] = tmp;
                     }
                 }
             }
-            d = arr[cnt >> 1];
+            d = headings[cnt >> 1];
             ang = func_0038D2B8(out);
             out[0] = func_0038D478(d) * ang;
             out[1] = func_0038D490(d) * ang;

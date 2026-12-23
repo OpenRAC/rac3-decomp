@@ -13,20 +13,20 @@ extern void func_L39_00688460(void *a0, void *p1, void *p2, void *p3, void *p4, 
 
 void func_L39_00698F78(u8 *menu)
 {
-    s32 v[4];
+    s32 element_ids[4];
     f32 size = *(f32 *)(menu + 0x2B0);
 
     if (menu[0x2B4]) {
         if (size != 0.6f) {
-            func_L39_00688460(menu, v, v, v, v, v, 0.5f, 0.45f, 1.7f, 1.0f, size);
+            func_L39_00688460(menu, element_ids, element_ids, element_ids, element_ids, element_ids, 0.5f, 0.45f, 1.7f, 1.0f, size);
         } else {
-            func_L39_00688460(menu, v, v, v, v, v, 0.5f, 0.5f, 1.7f, 1.0f, size);
+            func_L39_00688460(menu, element_ids, element_ids, element_ids, element_ids, element_ids, 0.5f, 0.5f, 1.7f, 1.0f, size);
         }
     } else {
         if (size != 0.6f) {
-            func_L39_00688460(menu, v, v, v, v, v, 0.5f, 0.45f, 1.0f, 1.0f, size);
+            func_L39_00688460(menu, element_ids, element_ids, element_ids, element_ids, element_ids, 0.5f, 0.45f, 1.0f, 1.0f, size);
         } else {
-            func_L39_00688460(menu, v, v, v, v, v, 0.5f, 0.5f, 1.0f, 1.0f, size);
+            func_L39_00688460(menu, element_ids, element_ids, element_ids, element_ids, element_ids, 0.5f, 0.5f, 1.0f, 1.0f, size);
         }
     }
 }

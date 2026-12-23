@@ -17,25 +17,28 @@ extern s32 D_001D9E88_00393728;
 /* localdecomp:start func_00393728 */
 /* the copy of func_00393348 */
 extern void func_00393830();
-s32 func_00393728(s32 a, s32 b, void *c, void *d, void *e, s32 f, s32 g) {
-    s32 i = a & 0xF;
-    s32 m = a & 0xFFF0;
-    S_EB *s = &D_00331AE0_00393728[i];
-    if (D_001D5B94_00393728 == 5 && i != 2 && i != 0) return 0;
-    if (s->f2C != f || s->f28 != g || s->f20 != b || s->f24 != m || s->f30 != (s32)c || s->f34 != (s32)d || s->f38 != (s32)e) {
-        s->f2C = f;
-        s->f28 = g;
-        s->f20 = b;
-        s->f30 = (s32)c;
-        s->f34 = (s32)d;
-        s->f38 = (s32)e;
-        s->f64 = D_001D9E88_00393728++;
-        s->f68 = 1;
-        s->f24 = m;
-        s->f7C = 0;
-        s->f70 = 0;
-        if (m & s->f4 & 0x20) func_00393830(s);
+/* Configures the HUD widget slot given by the low four bits of slot_flags with its callbacks and
+   settings, unless they are unchanged, and returns the slot's id. While D_001D5B94 is 5, only
+   slots 0 and 2 are accepted (others return 0). Matching flag bits start the widget at once. */
+s32 func_00393728(s32 slot_flags, s32 arg, void *init, void *update, void *draw, s32 f, s32 g) {
+    s32 slot = slot_flags & 0xF;
+    s32 flags = slot_flags & 0xFFF0;
+    S_EB *widget = &D_00331AE0_00393728[slot];
+    if (D_001D5B94_00393728 == 5 && slot != 2 && slot != 0) return 0;
+    if (widget->f2C != f || widget->f28 != g || widget->f20 != arg || widget->f24 != flags || widget->f30 != (s32)init || widget->f34 != (s32)update || widget->f38 != (s32)draw) {
+        widget->f2C = f;
+        widget->f28 = g;
+        widget->f20 = arg;
+        widget->f30 = (s32)init;
+        widget->f34 = (s32)update;
+        widget->f38 = (s32)draw;
+        widget->f64 = D_001D9E88_00393728++;
+        widget->f68 = 1;
+        widget->f24 = flags;
+        widget->f7C = 0;
+        widget->f70 = 0;
+        if (flags & widget->f4 & 0x20) func_00393830(widget);
     }
-    return s->f64;
+    return widget->f64;
 }
 /* localdecomp:end func_00393728 */

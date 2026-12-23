@@ -43,17 +43,18 @@ extern void func_L39_005F2FF8(u8 *m, s32 a1);
 extern s32 func_L39_005B4398(s32 n);
 extern void func_L40_004311A8(u8 *m, f32 f12, f32 f13, f32 f14, f32 f15, s32 a1, s32 a2, s32 a3);
 
-/* base_structure_update: Moby update of a destructible base structure (removed when the game setting D_001D5F30 +0x190 is 0). Base structure (a destructible map object with a team slot: pVar +0x8C is the index of the Base Light whose team it takes). State 0 makes it a guber with its team, sets the team bits in +0xBE and its health from pVar +0x34;
- * state 1 plays its hum and takes hits (base_structure_take_hit); state 2 is destroyed: effects once (base_structure_destroyed_effects), then a count of explosion clusters.
- * @param m the moby.
- */
+/* base_structure_update: moby update of a destructible base structure, removed when the game
+   setting D_001D5F30 +0x190 is 0. pVar +0x8C is the index of the Base Light whose team it takes.
+   State 0 makes it a guber of that team, sets the team bits in +0xBE and its health from pVar
+   +0x34; state 1 plays its hum and takes hits; state 2 is destroyed: the effects once, then a
+   number of explosion clusters. */
 void func_L40_00431948(u8 *moby) {
     u8 *pvar = *(u8 **)(moby + 0x68);
-    s32 t;
-    s32 idx;
-    O_00431948 *o;
-    f32 s;
-    u8 *e;
+    s32 team;
+    s32 index;
+    O_00431948 *guber;
+    f32 size_scale;
+    u8 *sound_entry;
 
     if (*(u16 *)(moby + 0x96) < 0xFFFF) {
         *(u16 *)(moby + 0x96) += 1;
@@ -63,22 +64,22 @@ void func_L40_00431948(u8 *moby) {
     }
     switch (moby[0x20]) {
     case 0:
-        t = -1;
+        team = -1;
         if (*(s8 *)(D_001D5F30_sda + 0x190) == 0) {
             func_003C2880(moby);
             break;
         }
-        idx = *(s32 *)(pvar + 0x8C);
-        if (idx >= 0) {
-            t = func_L40_003F6078(D_L40_0024845C + idx * 0x100);
+        index = *(s32 *)(pvar + 0x8C);
+        if (index >= 0) {
+            team = func_L40_003F6078(D_L40_0024845C + index * 0x100);
         }
-        *(s32 *)(func_L39_0066C828(moby, -1, 1) + 0x28) = t;
-        *(s32 *)(pvar + 0x88) = t;
+        *(s32 *)(func_L39_0066C828(moby, -1, 1) + 0x28) = team;
+        *(s32 *)(pvar + 0x88) = team;
         func_L39_0061C1E0(moby, -1);
-        o = func_L39_0061D7B0(moby);
-        if (o->vt->f1C(o, 0) != 0) {
+        guber = func_L39_0061D7B0(moby);
+        if (guber->vt->f1C(guber, 0) != 0) {
             moby[0xBE] = (moby[0xBE] | 0x10) & ~8;
-        } else if (o->vt->f1C(o, 1) != 0) {
+        } else if (guber->vt->f1C(guber, 1) != 0) {
             moby[0xBE] = (moby[0xBE] | 8) & ~0x10;
         } else {
             moby[0xBE] &= ~0x18;
@@ -92,8 +93,8 @@ void func_L40_00431948(u8 *moby) {
         func_L01_004450F0(moby, 1, -1);
         break;
     case 1:
-        idx = *(s32 *)(pvar + 0x94);
-        if (idx == -1 || *(u8 **)((e = D_001FE020 + (idx << 7)) + 0xDC) != moby || e[0xD0] == 0) {
+        index = *(s32 *)(pvar + 0x94);
+        if (index == -1 || *(u8 **)((sound_entry = D_001FE020 + (index << 7)) + 0xDC) != moby || sound_entry[0xD0] == 0) {
             *(s32 *)(pvar + 0x94) = func_L39_005F33E0(1, 4, moby);
         }
         func_L40_00431EA0(moby);
@@ -110,8 +111,8 @@ void func_L40_00431948(u8 *moby) {
             break;
         }
         if (*(s32 *)(pvar + 0x84) > 0) {
-            s = *(f32 *)(moby + 0x2C) / *(f32 *)(*(u8 **)(moby + 0x24) + 0x24);
-            func_L40_004311A8(moby, D_L40_00247A14 * s, D_L40_00247A04 * s, D_L40_00247A08 * s, s, D_L40_00247A10, 0x32, D_L40_00247A18);
+            size_scale = *(f32 *)(moby + 0x2C) / *(f32 *)(*(u8 **)(moby + 0x24) + 0x24);
+            func_L40_004311A8(moby, D_L40_00247A14 * size_scale, D_L40_00247A04 * size_scale, D_L40_00247A08 * size_scale, size_scale, D_L40_00247A10, 0x32, D_L40_00247A18);
             *(s32 *)(pvar + 0x84) -= 1;
         }
         break;
@@ -139,17 +140,17 @@ extern s32 func_L01_003303B8(void *, s32, s32, s32, s32, s32, s32, s32, f32, f32
                              s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32);
 extern void func_L39_005F3088(s32);
 
-/* base_structure_destroyed_effects: Effects of a base structure being destroyed: debris, explosion clusters (D_L40_00247A20 of them), a big explosion, stops its hum and plays the destroy sound.
- * @param m the moby.
- */
+/* base_structure_destroyed_effects: the effects of a base structure being destroyed: debris,
+   D_L40_00247A20 explosion clusters and one big explosion; also stops its hum and plays the
+   destroy sound. */
 void func_L40_00431C00(u8 *moby) {
     vu0_v4 dir;
     vu0_v4 pos;
     u8 *pvar = *(u8 **)(moby + 0x68);
     f32 scale;
     s32 i;
-    s32 idx;
-    u8 *e;
+    s32 hum_slot;
+    u8 *sound_entry;
 
     vec_sub_ab(&dir, &D_L40_00249F40, moby + 0x10);
     func_0038CF68(&dir, &dir, 1.0f);
@@ -164,9 +165,9 @@ void func_L40_00431C00(u8 *moby) {
     pos.w = 0.0f;
     func_L01_003303B8(&pos, 0, 0x19, 0x14, 0x14, 0x14, 0x2D, 2, 2.5f, 0.0f, 0.0f, 2.0f,
                       1, 1, 1, 0, 1, 0, 0x1010000, 0, 0x388EF7, 0x63F7, 0x407FFF, 0x20FF, 0x8FFF, 0x3064FF, 0x7F60A0FF, 0x280000FF, 0x3064FF, 0);
-    idx = *(s32 *)(pvar + 0x94);
-    if (idx != -1 && *(u8 **)((e = D_001FE020 + (idx << 7)) + 0xDC) == moby && e[0xD0] != 0) {
-        func_L39_005F3088(idx);
+    hum_slot = *(s32 *)(pvar + 0x94);
+    if (hum_slot != -1 && *(u8 **)((sound_entry = D_001FE020 + (hum_slot << 7)) + 0xDC) == moby && sound_entry[0xD0] != 0) {
+        func_L39_005F3088(hum_slot);
     }
     *(s32 *)(pvar + 0x94) = -1;
     func_L39_005F33E0(0, 0, moby);
@@ -189,9 +190,10 @@ extern void func_003C4A40(void *, void *);
 extern s32 D_L40_002499F4;
 __asm__(".extern D_L40_002499F4, 16");
 
-/* base_structure_take_hit: Takes the queued hit on a base structure (mask 0x10000): applies the damage and, unless the shooter is on its team (class interface slot 0x1C), plays a hit sound and flashes it. Does nothing for the console's own guber (D_L40_002499F4).
- * @param m the moby.
- */
+/* base_structure_take_hit: takes the queued hit (mask 0x10000) on a base structure, applies the
+   damage and, unless the shooter is on its team (class interface slot 0x1C), plays a hit sound
+   and flashes it. Does nothing for the guber whose word +4 equals D_L40_002499F4, probably this
+   console's own. */
 void func_L40_00431EA0(u8 *moby) {
     u8 *pvar;
     u8 *guber;

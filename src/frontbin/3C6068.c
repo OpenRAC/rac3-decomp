@@ -17,39 +17,41 @@ typedef struct { u8 pad[0x24]; S3C *set; } O3C;
 extern s32 func_00382468();
 extern f32 func_003824E0(f32, f32);
 /* localdecomp:start func_003C6068 */
-/* the copy of func_003C6420 */
-s32 func_003C6068(O3C *obj, s32 key, s32 *idx, f32 *o1, f32 *o2, f32 *o3, f32 *o4, f32 *o5, f32 *o6, f32 *o7, u8 *o8) {
-    E3C *e;
-    s32 cnt = 0;
-    s32 r;
+/* Picks at random one of the moby's animation sequences whose reaction data has the given kind
+   and writes its movement values, randomly varied by 10 to 15 percent, and its index. Returns 0
+   if no sequence has that kind. Same code as func_003C6420. */
+s32 func_003C6068(O3C *moby, s32 kind, s32 *sequence_out, f32 *speed_out, f32 *up_speed_out, f32 *o3, f32 *o4, f32 *o5, f32 *o6, f32 *o7, u8 *keyframe_out) {
+    E3C *info;
+    s32 matches = 0;
+    s32 pick;
     s32 i;
     s32 j;
-    for (j = 0; j < obj->set->n; j++) {
-        if (obj->set->arr[j]->e) {
-            if (obj->set->arr[j]->e->key == key) cnt++;
+    for (j = 0; j < moby->set->n; j++) {
+        if (moby->set->arr[j]->e) {
+            if (moby->set->arr[j]->e->key == kind) matches++;
         }
     }
-    if (cnt == 0) return 0;
-    r = func_00382468_a003C6068(cnt);
-    for (i = 0; i < obj->set->n; i++) {
-        e = obj->set->arr[i]->e;
-        if (e && e->key == key) {
-            if (r != 0) {
-                r--;
+    if (matches == 0) return 0;
+    pick = func_00382468_a003C6068(matches);
+    for (i = 0; i < moby->set->n; i++) {
+        info = moby->set->arr[i]->e;
+        if (info && info->key == kind) {
+            if (pick != 0) {
+                pick--;
             } else {
-                *o1 = e->f8 * 0.020000001f;
-                *o2 = e->fC * 0.020000001f;
-                *o3 = e->f10 * 0.00040000002f;
-                *o4 = e->f14 * 0.00040000002f;
-                *o7 = e->f4 * 0.00040000002f;
-                *o5 = e->f18;
-                *o6 = e->f1C;
-                if (e->b1) *o8 = e->b1;
-                *o1 = func_003824E0(*o1 * 0.87f, *o1 * 1.13f);
-                *o2 = func_003824E0(*o2 * 0.85f, *o2 * 1.15f);
+                *speed_out = info->f8 * 0.020000001f;
+                *up_speed_out = info->fC * 0.020000001f;
+                *o3 = info->f10 * 0.00040000002f;
+                *o4 = info->f14 * 0.00040000002f;
+                *o7 = info->f4 * 0.00040000002f;
+                *o5 = info->f18;
+                *o6 = info->f1C;
+                if (info->b1) *keyframe_out = info->b1;
+                *speed_out = func_003824E0(*speed_out * 0.87f, *speed_out * 1.13f);
+                *up_speed_out = func_003824E0(*up_speed_out * 0.85f, *up_speed_out * 1.15f);
                 *o3 = func_003824E0(*o3 * 0.85f, *o3 * 1.15f);
                 *o7 = func_003824E0(*o7 * 0.9f, *o7 * 1.1f);
-                *idx = i;
+                *sequence_out = i;
                 return 1;
             }
         }

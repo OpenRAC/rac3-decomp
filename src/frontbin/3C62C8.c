@@ -19,24 +19,27 @@ typedef struct { u8 pad[0x48]; void *a[1]; } S_3C0D70;
    scale is 1/50*1/50 (0x39D1B718); the US 60 Hz constants (1/60, 1/3600) are wrong here. */
 
 typedef struct { u8 pad[0x48]; void *a[1]; } S_3C0D70_003C62C8;
-void func_003C62C8(void *arg0, s32 arg1, f32 *arg2, f32 *arg3, f32 *arg4, f32 *arg5, f32 *arg6, f32 *arg7, f32 *arg_sp0, u8 *arg_sp8) {
-    u8 temp_3_2;
-    void *temp_3;
-    S_3C0D70_003C62C8 *s;
+/* Reads the reaction values of one animation sequence of a moby, scaled to per-frame units,
+   without random variation. Writes nothing if the sequence has no reaction data, and leaves the
+   keyframe alone if it is 0. */
+void func_003C62C8(void *moby, s32 sequence, f32 *speed_out, f32 *up_speed_out, f32 *arg4, f32 *arg5, f32 *arg6, f32 *arg7, f32 *arg_sp0, u8 *keyframe_out) {
+    u8 keyframe;
+    void *info;
+    S_3C0D70_003C62C8 *moby_class;
 
-    s = *(S_3C0D70_003C62C8 **)((u8 *)arg0 + 0x24);
-    temp_3 = (*(void **)((u8 *)s->a[arg1] + 0x14));
-    if (temp_3 != 0) {
-        *arg2 = (*(f32 *)((u8 *)temp_3 + 8)) * 0.020000001f;
-        *arg3 = (*(f32 *)((u8 *)temp_3 + 0xC)) * 0.020000001f;
-        *arg4 = (*(f32 *)((u8 *)temp_3 + 0x10)) * 0.00040000001f;
-        *arg5 = (*(f32 *)((u8 *)temp_3 + 0x14)) * 0.00040000001f;
-        *arg_sp0 = (*(f32 *)((u8 *)temp_3 + 4)) * 0.00040000001f;
-        *arg6 = (*(f32 *)((u8 *)temp_3 + 0x18));
-        *arg7 = (*(f32 *)((u8 *)temp_3 + 0x1C));
-        temp_3_2 = (*(u8 *)((u8 *)temp_3 + 1));
-        if (temp_3_2 != 0) {
-            *arg_sp8 = temp_3_2;
+    moby_class = *(S_3C0D70_003C62C8 **)((u8 *)moby + 0x24);
+    info = (*(void **)((u8 *)moby_class->a[sequence] + 0x14));
+    if (info != 0) {
+        *speed_out = (*(f32 *)((u8 *)info + 8)) * 0.020000001f;
+        *up_speed_out = (*(f32 *)((u8 *)info + 0xC)) * 0.020000001f;
+        *arg4 = (*(f32 *)((u8 *)info + 0x10)) * 0.00040000001f;
+        *arg5 = (*(f32 *)((u8 *)info + 0x14)) * 0.00040000001f;
+        *arg_sp0 = (*(f32 *)((u8 *)info + 4)) * 0.00040000001f;
+        *arg6 = (*(f32 *)((u8 *)info + 0x18));
+        *arg7 = (*(f32 *)((u8 *)info + 0x1C));
+        keyframe = (*(u8 *)((u8 *)info + 1));
+        if (keyframe != 0) {
+            *keyframe_out = keyframe;
         }
     }
 }

@@ -17,15 +17,17 @@ extern s32 D_001D9EE8[];
 extern s32 D_001D9EF0[];
 extern s32 D_001D5D38;
 extern s32 D_001D5CAC;
-void func_00395328(u8 *p) {
+/* Initializes Clank's four-slot ring widget: four slots, the first page, and the same size and
+   fade state as the quick-select ring. */
+void func_00395328(u8 *widget) {
     D_001D9EE8[0] = 4;
     D_001D9EF0[0] = (s32)&D_001D5D38;
-    *(s32 *)(p + 0x58) = 0xD2;
-    *(s32 *)(p + 0x5C) = 0xC8;
-    *(s32 *)(p + 0x74) = -2;
-    *(s16 *)(p + 0x48) = 0;
-    *(s16 *)(p + 0x4A) = 0;
-    *(s32 *)(p + 0x78) = 0x19;
+    *(s32 *)(widget + 0x58) = 0xD2;
+    *(s32 *)(widget + 0x5C) = 0xC8;
+    *(s32 *)(widget + 0x74) = -2;
+    *(s16 *)(widget + 0x48) = 0;
+    *(s16 *)(widget + 0x4A) = 0;
+    *(s32 *)(widget + 0x78) = 0x19;
     D_001D5CAC = 0;
 }
 /* localdecomp:end func_00395328 */

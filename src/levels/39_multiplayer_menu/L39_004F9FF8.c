@@ -165,10 +165,10 @@ s32 func_L39_004FA2A8(S_004FA2A8 *c, s64 *left) {
 /* localdecomp:start func_L39_004FA380 */
 typedef struct {
     s32 len;    /* 0x00 */
-    s32 f4;     /* 0x04 */
+    s32 type;   /* 0x04 */
     char *buf;  /* 0x08 */
     s32 fC;     /* 0x0C */
-    s64 pos;    /* 0x10 */
+    s64 flags;  /* 0x10 */
 } S_004FA380;
 
 extern void *func_L39_004BEED8(s32);
@@ -176,13 +176,13 @@ extern void *func_L39_004BEF00(void *, s32, s32);
 extern s32 func_00120884(const char *);
 extern void *func_0011D380(void *, const void *, s32);
 
-/* OpenSSL ASN1_STRING_set */
-/* ASN1_STRING_set: Sets the contents of an ASN1_STRING: copies n bytes of src into a buffer, growing it when needed and adding a terminating 0. n < 0 means strlen(src). With a null src only the size is set.
- * Parameters: s the string, src the data, n the length. Returns 1, or 0 on failure. */
-s32 func_L39_004FA380(S_004FA380 *s, const char *src, s32 n) {
-    char *d;
-    s32 cur;
-    char *c;
+/* ASN1_STRING_set: from OpenSSL. Sets the contents of an ASN1_STRING: copies n bytes of src into
+   its buffer, growing it when needed and adding a terminating 0. n < 0 means strlen(src). With a
+   null src only the size is set. Returns 1, or 0 on failure. */
+s32 func_L39_004FA380(S_004FA380 *string, const char *src, s32 n) {
+    char *dest;
+    s32 old_len;
+    char *old_buf;
     s32 len;
 
     if (n < 0) {
@@ -192,26 +192,26 @@ s32 func_L39_004FA380(S_004FA380 *s, const char *src, s32 n) {
         n = func_00120884(src);
     }
     len = n;
-    cur = s->len;
-    if (cur < len || s->buf == 0) {
-        c = s->buf;
-        if (c == 0) {
-            s->buf = func_L39_004BEED8(len + 1);
+    old_len = string->len;
+    if (old_len < len || string->buf == 0) {
+        old_buf = string->buf;
+        if (old_buf == 0) {
+            string->buf = func_L39_004BEED8(len + 1);
         } else {
-            s->buf = func_L39_004BEF00(c, len + 1, 0);
+            string->buf = func_L39_004BEF00(old_buf, len + 1, 0);
         }
-        if (s->buf == 0) {
-            s->buf = c;
+        if (string->buf == 0) {
+            string->buf = old_buf;
             return 0;
         }
     }
-    s->len = len;
+    string->len = len;
     if (src != 0) {
-        d = s->buf;
-        func_0011D380(d, src, len);
-        s->buf[len] = 0;
+        dest = string->buf;
+        func_0011D380(dest, src, len);
+        string->buf[len] = 0;
     }
-    s->pos = 0;
+    string->flags = 0;
     return 1;
 }
 /* localdecomp:end func_L39_004FA380 */

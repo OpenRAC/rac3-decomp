@@ -40,47 +40,49 @@ extern s32 func_L39_005B4398(s32);
 extern void func_L01_00443B88(void *, f32, f32);
 extern u8 *func_L01_0046FB40(void *, void *, s32, s32, s32, s32, s32, f32, f32, f32, s32);
 
-void func_L39_0054C400(M_0054C400 *m, vu0_v4 *from, s32 mode) {
+/* Spawns flame particles along the stretch the rocket moved this frame, from from_pos to its
+   position. detail 2 and 3 thin them out for rockets far from the camera. */
+void func_L39_0054C400(M_0054C400 *rocket, vu0_v4 *from_pos, s32 detail) {
     vu0_v4 base;
-    vu0_v4 *bp = &base;
-    vu0_v4 cur;
-    vu0_v4 d;
-    vu0_v4 r;
+    vu0_v4 *base_ptr = &base;
+    vu0_v4 point;
+    vu0_v4 offset;
+    vu0_v4 spawn_pos;
     vu0_v4 step;
-    P_0054C400 *p;
+    P_0054C400 *pvars;
     s32 h = 4;
-    f32 len;
-    f32 fn;
-    f32 t;
-    s32 n;
+    f32 speed;
+    f32 count_f;
+    f32 size;
+    s32 count;
     s32 i;
-    s32 c;
+    s32 spin;
 
-    *bp = *from;
-    p = m->p68;
-    len = (func_L39_00648AE0(p->p58, h) ? &((E_0054C400 *)D_L39_0049C890)[((E_0054C400 *)D_L39_0049C890)[h].b21] : &((E_0054C400 *)D_L39_0049C890)[h])->f24 *
+    *base_ptr = *from_pos;
+    pvars = rocket->p68;
+    speed = (func_L39_00648AE0(pvars->p58, h) ? &((E_0054C400 *)D_L39_0049C890)[((E_0054C400 *)D_L39_0049C890)[h].b21] : &((E_0054C400 *)D_L39_0049C890)[h])->f24 *
           0.020000001f;
-    n = len / 0.1f;
-    switch (mode) {
+    count = speed / 0.1f;
+    switch (detail) {
     case 2:
-        n = n * 0.6f;
+        count = count * 0.6f;
         break;
     case 3:
-        n = n * 0.3f;
+        count = count * 0.3f;
         break;
     }
-    fn = n;
-    cur = *bp;
-    vec_sub_ab(&d, &m->pos, bp);
-    func_0038CF68(&d, &d, len / fn);
-    func_0038CE20((u128_0054C2B0 *)&step, (u128_0054C2B0 *)&d, 1.0f / fn);
-    for (i = 0; i < n; i++) {
-        t = func_L39_005B4410(0.1f, 0.3f) * p->f5C;
-        c = func_L39_005B4398(0xFF);
-        func_L01_00443B88(&r, 0.0f, 0.1f);
-        vec_add_ab(&r, &r, &cur);
-        func_L01_0046FB40(&r, D_L39_00242930, 0xC, 0x80FFFFFF, c, 0x20, 0, t * 210000.0f, t * 0.2f * 210000.0f, 0.0f, 0);
-        vec_add_ab(&cur, &cur, &step);
+    count_f = count;
+    point = *base_ptr;
+    vec_sub_ab(&offset, &rocket->pos, base_ptr);
+    func_0038CF68(&offset, &offset, speed / count_f);
+    func_0038CE20((u128_0054C2B0 *)&step, (u128_0054C2B0 *)&offset, 1.0f / count_f);
+    for (i = 0; i < count; i++) {
+        size = func_L39_005B4410(0.1f, 0.3f) * pvars->f5C;
+        spin = func_L39_005B4398(0xFF);
+        func_L01_00443B88(&spawn_pos, 0.0f, 0.1f);
+        vec_add_ab(&spawn_pos, &spawn_pos, &point);
+        func_L01_0046FB40(&spawn_pos, D_L39_00242930, 0xC, 0x80FFFFFF, spin, 0x20, 0, size * 210000.0f, size * 0.2f * 210000.0f, 0.0f, 0);
+        vec_add_ab(&point, &point, &step);
     }
 }
 /* localdecomp:end func_L39_0054C400 */

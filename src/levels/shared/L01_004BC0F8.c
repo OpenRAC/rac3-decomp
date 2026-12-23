@@ -147,6 +147,9 @@ extern void func_L01_0041BE20_004BC0F8(s32);
 extern void func_003935B0(s32, s32);
 extern void func_L01_0047C220(s32);
 
+/* Runs the weapons-mode purchase steps: opens the confirm prompt, lets Left and Right choose how
+   many rounds to buy, then charges the bolts and gives the ammo, weapon or Mega upgrade. The
+   last special row instead refills the ammo of every owned weapon. */
 void func_L01_004BC0F8(u8 *confirmed, u8 *quantity) {
     s32 i;
     s32 accepted;
@@ -194,7 +197,7 @@ void func_L01_004BC0F8(u8 *confirmed, u8 *quantity) {
             }
         } else {
             Info_004BC0F8 *info;
-            s32 n;
+            s32 room;
 
             info = &D_L01_002C5600_004BC0F8[D_001425C0[D_L01_002446C0_004BC0F8.slots[D_L01_002446C0_004BC0F8.selected].id]];
             if (info->cost) {
@@ -202,9 +205,9 @@ void func_L01_004BC0F8(u8 *confirmed, u8 *quantity) {
             } else {
                 D_L01_001E0F94 = 0;
             }
-            n = (D_L01_002C5600_004BC0F8 + *(D_001425C0 + D_L01_002446C0_004BC0F8.slots[D_L01_002446C0_004BC0F8.selected].id))->max - D_001427F0[D_L01_002446C0_004BC0F8.slots[D_L01_002446C0_004BC0F8.selected].id];
-            if (n < D_L01_001E0F94) {
-                D_L01_001E0F94 = n;
+            room = (D_L01_002C5600_004BC0F8 + *(D_001425C0 + D_L01_002446C0_004BC0F8.slots[D_L01_002446C0_004BC0F8.selected].id))->max - D_001427F0[D_L01_002446C0_004BC0F8.slots[D_L01_002446C0_004BC0F8.selected].id];
+            if (room < D_L01_001E0F94) {
+                D_L01_001E0F94 = room;
             }
             *confirmed = 0;
             *quantity = 0;
@@ -240,15 +243,15 @@ void func_L01_004BC0F8(u8 *confirmed, u8 *quantity) {
                 Info_004BC0F8 *info;
                 u16 cost;
                 s32 limit;
-                s32 n;
+                s32 room;
 
                 info = &D_L01_002C5600_004BC0F8[D_001425C0[D_L01_002446C0_004BC0F8.slots[D_L01_002446C0_004BC0F8.selected].id]];
                 if (info->cost) {
                     cost = info->cost;
                     limit = D_00142660_004BC0F8[0] / cost;
-                    n = info->max - D_001427F0[D_L01_002446C0_004BC0F8.slots[D_L01_002446C0_004BC0F8.selected].id];
-                    if (n < limit) {
-                        limit = n;
+                    room = info->max - D_001427F0[D_L01_002446C0_004BC0F8.slots[D_L01_002446C0_004BC0F8.selected].id];
+                    if (room < limit) {
+                        limit = room;
                     }
                     if (D_L01_001E0F94 < limit) {
                         D_L01_001E0F94 = D_L01_001E0F94 + 1;

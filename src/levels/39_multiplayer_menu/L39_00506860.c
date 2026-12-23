@@ -3,11 +3,11 @@
 /* localdecomp:start func_L39_00506860 */
 typedef struct S_00506860 {
     u8 pad0[0x10];
-    u8 f10[0x2C];
-    u8 f3C[0x30];
-    s32 f6C;
-    void *f70;
-    s32 f74;
+    u8 cipher_slot[0x2C];
+    u8 key_slot[0x30];
+    s32 buffered_len;
+    void *buffer;
+    s32 block_size;
 } S_00506860;
 
 extern void *func_L39_004F7590(s32);
@@ -25,33 +25,33 @@ s32 func_L39_00506860(S_00506860 *session, s32 key_a, s32 key_b, s32 key_c) {
     s32 cipher_block_size;
     s32 status;
 
-    status = func_L39_00507208(session->f3C, key_a);
+    status = func_L39_00507208(session->key_slot, key_a);
     if (status != 0) {
         return status;
     }
-    status = func_L39_005071C8(session->f3C, &key_block_size);
+    status = func_L39_005071C8(session->key_slot, &key_block_size);
     if (status != 0) {
         return status;
     }
-    status = func_L39_00507460(session->f10, key_b, key_c);
+    status = func_L39_00507460(session->cipher_slot, key_b, key_c);
     if (status != 0) {
         return status;
     }
-    status = func_L39_00507420(session->f10, &cipher_block_size);
+    status = func_L39_00507420(session->cipher_slot, &cipher_block_size);
     if (status != 0) {
         return status;
     }
     if (cipher_block_size != key_block_size) {
         return 0x20C;
     }
-    if (session->f70 != 0) {
-        func_L39_004F74E8(session->f70, 0, session->f74 * 2);
-        func_L39_004F7620(session->f70);
+    if (session->buffer != 0) {
+        func_L39_004F74E8(session->buffer, 0, session->block_size * 2);
+        func_L39_004F7620(session->buffer);
     }
-    session->f74 = cipher_block_size;
-    session->f70 = func_L39_004F7590(cipher_block_size * 2);
-    session->f6C = 0;
-    if (session->f70 == 0) {
+    session->block_size = cipher_block_size;
+    session->buffer = func_L39_004F7590(cipher_block_size * 2);
+    session->buffered_len = 0;
+    if (session->buffer == 0) {
         status = 0x206;
     }
     return status;
@@ -126,8 +126,11 @@ typedef struct {
 extern s32 func_L39_005074C0(void *, void *, void *, u8 *, u32 *, u8 *, u32, s32);
 extern void func_L39_004F7510(void *, void *, u32);
 
-/* cipher_session_encrypt_update: Encrypts a chunk of data in whole blocks, keeping a partial block in the session buffer (+0x70, length at +0x6C). In mode 2 it passes the data straight through. Returns 0 or an error code (0x218 when the output is too small).
- * Parameters: ctx the session, out the output, outl receives the byte count, outSize the output size, in the input, inl its length, arg6, arg7 passed on. */
+/* cipher_session_encrypt_update: encrypts a chunk of data in whole blocks, keeping a partial
+   block in the session buffer (+0x70, length at +0x6C). In mode 2 it passes the data straight
+   through. Returns 0 or an error code (0x218 when the output is too small). Parameters: session,
+   out the output, outl receives the byte count, out_size the output size, in the input, inl its
+   length, arg7 passed on (arg6 is not used). */
 s32 func_L39_00506A80(S_00506A80 *session, u8 *out, u32 *outl, u32 out_size, u8 *in, u32 inl, s32 arg6, s32 arg7) {
     u32 buffered;
     u32 block_size;
@@ -135,17 +138,17 @@ s32 func_L39_00506A80(S_00506A80 *session, u8 *out, u32 *outl, u32 out_size, u8 
     u32 whole_bytes;
     u8 *chunk;
     u8 *out_ptr;
-    s32 r;
+    s32 status;
     u32 written;
     u32 written_total;
-    s32 pad_mode;
+    s32 mode;
 
     *outl = 0;
-    pad_mode = session->mode;
+    mode = session->mode;
     written = 0;
     buffered = session->bufLen;
     block_size = session->blockSize;
-    if (pad_mode == 2) {
+    if (mode == 2) {
         if (out_size < inl) {
             return 0x218;
         }
@@ -167,9 +170,9 @@ s32 func_L39_00506A80(S_00506A80 *session, u8 *out, u32 *outl, u32 out_size, u8 
     if (buffered != 0) {
         chunk = session->buf;
         func_L39_004F7510(chunk + buffered, in, block_size - buffered);
-        r = func_L39_005074C0(session->cipher, session->f48, session->f58, out_ptr, &written, chunk, block_size, arg7);
-        if (r != 0) {
-            return r;
+        status = func_L39_005074C0(session->cipher, session->f48, session->f58, out_ptr, &written, chunk, block_size, arg7);
+        if (status != 0) {
+            return status;
         }
         chunk = in + block_size - buffered;
         written_total = written;
@@ -179,9 +182,9 @@ s32 func_L39_00506A80(S_00506A80 *session, u8 *out, u32 *outl, u32 out_size, u8 
         written_total = 0;
     }
     if (written_total < whole_bytes) {
-        r = func_L39_005074C0(session->cipher, session->f48, session->f58, out_ptr, &written, chunk, whole_bytes - written_total, arg7);
-        if (r != 0) {
-            return r;
+        status = func_L39_005074C0(session->cipher, session->f48, session->f58, out_ptr, &written, chunk, whole_bytes - written_total, arg7);
+        if (status != 0) {
+            return status;
         }
         *outl += written;
     }
@@ -199,49 +202,52 @@ s32 func_L39_00506A80(S_00506A80 *session, u8 *out, u32 *outl, u32 out_size, u8 
 /* localdecomp:start func_L39_00506C80 */
 typedef struct S_00506C80 {
     u8 pad0[0x10];
-    u8 f10[0x38];
+    u8 cipher_slot[0x38];
     void *f48;
     u8 pad4C[0xC];
     void *f58;
     u8 pad5C[8];
-    u32 f64;
+    u32 mode;
     u8 pad68[4];
-    u32 f6C;
-    u8 *f70;
-    u32 f74;
+    u32 buffered_len;
+    u8 *buffer;
+    u32 block_size;
 } S_00506C80;
 
 s32 func_L39_00507510(void *, void *, void *);
 
-/* cipher_session_encrypt_final: Finishes encryption: mode 1 pads the buffered partial block with the padding byte (the number of missing bytes) and encrypts it; modes 0 and 2 produce nothing (mode 0 requires an empty buffer, error 0x20D otherwise). Then it resets the cipher slot. Returns 0 or an error code (0x217 unknown mode).
- * Parameters: p the session, arg1 the output, arg2 receives the byte count, arg3 the output size. */
+/* cipher_session_encrypt_final: finishes encryption: mode 1 fills the buffered partial block
+   with the padding byte (the number of missing bytes) and encrypts it; modes 0 and 2 produce
+   nothing (mode 0 requires an empty buffer, error 0x20D otherwise). Then it resets the cipher
+   slot. Returns 0 or an error code (0x217 unknown mode). Parameters: session, out the output,
+   outl receives the byte count, out_size the output size. */
 s32 func_L39_00506C80(S_00506C80 *session, u8 *out, u32 *outl, u32 out_size, s32 arg4, s32 arg5) {
     u32 i;
     u32 buffered;
     u32 pad_byte;
-    s32 r;
+    s32 status;
 
-    switch (session->f64) {
+    switch (session->mode) {
     case 0:
-        if (session->f6C != 0) {
+        if (session->buffered_len != 0) {
             return 0x20D;
         }
         *outl = 0;
         break;
     case 1:
-        if (out_size < session->f74) {
+        if (out_size < session->block_size) {
             return 0x20D;
         }
-        buffered = session->f6C;
-        pad_byte = session->f74 - buffered;
-        for (i = buffered; i < session->f74; i++) {
-            session->f70[i] = pad_byte;
+        buffered = session->buffered_len;
+        pad_byte = session->block_size - buffered;
+        for (i = buffered; i < session->block_size; i++) {
+            session->buffer[i] = pad_byte;
         }
-        r = func_L39_005074C0(session->f10, session->f48, session->f58, out, outl, session->f70, session->f74, arg5);
-        if (r != 0) {
-            return r;
+        status = func_L39_005074C0(session->cipher_slot, session->f48, session->f58, out, outl, session->buffer, session->block_size, arg5);
+        if (status != 0) {
+            return status;
         }
-        session->f6C = 0;
+        session->buffered_len = 0;
         break;
     case 2:
         *outl = 0;
@@ -249,8 +255,8 @@ s32 func_L39_00506C80(S_00506C80 *session, u8 *out, u32 *outl, u32 out_size, s32
     default:
         return 0x217;
     }
-    if ((r = func_L39_00507510(session->f10, session->f48, session->f58)) != 0) {
-        return r;
+    if ((status = func_L39_00507510(session->cipher_slot, session->f48, session->f58)) != 0) {
+        return status;
     }
     return 0;
 }
@@ -274,8 +280,10 @@ typedef struct {
 extern s32 func_L39_005074C0(void *, void *, void *, u8 *, u32 *, u8 *, u32, s32);
 extern void func_L39_004F7510(void *, void *, u32);
 
-/* cipher_session_decrypt_update: Decrypts a chunk of data in whole blocks, holding back the last block when the mode needs to check padding at the end, and keeping a partial block in the session buffer. In mode 2 it passes the data through. Returns 0 or an error code (0x218 when the output is too small).
- * Parameters: ctx the session, out, outl, outSize, in, inl, arg6, arg7 as for cipher_session_encrypt_update. */
+/* cipher_session_decrypt_update: decrypts a chunk of data in whole blocks, holding back the last
+   block when padding has to be checked at the end, and keeping a partial block in the session
+   buffer. In mode 2 it passes the data through. Returns 0 or an error code (0x218 when the
+   output is too small). Parameters: as for cipher_session_encrypt_update. */
 s32 func_L39_00506D78(S_00506D78 *session, u8 *out, u32 *outl, u32 out_size, u8 *in, u32 inl, s32 arg6, s32 arg7) {
     u32 buffered;
     u32 block_size;
@@ -283,31 +291,31 @@ s32 func_L39_00506D78(S_00506D78 *session, u8 *out, u32 *outl, u32 out_size, u8 
     u32 whole_bytes;
     u8 *chunk;
     u8 *out_ptr;
-    s32 r;
+    s32 status;
     u32 written;
     u32 written_total;
-    u32 pad;
-    s32 pad_mode;
+    u32 hold_back;
+    s32 mode;
 
     *outl = 0;
     written = 0;
     buffered = session->bufLen;
     total = buffered + inl;
-    pad_mode = session->mode;
+    mode = session->mode;
     block_size = session->blockSize;
-    if (pad_mode == 2) {
+    if (mode == 2) {
         if (out_size < inl) {
             return 0x218;
         }
         return func_L39_005074C0(session->cipher, session->f48, session->f58, out, outl, in, inl, arg7);
     }
-    pad = (pad_mode == 0);
-    if (total <= block_size - pad) {
+    hold_back = (mode == 0);
+    if (total <= block_size - hold_back) {
         func_L39_004F7510(session->buf + buffered, in, inl);
         session->bufLen += inl;
         return 0;
     }
-    whole_bytes = total - (pad_mode != 0);
+    whole_bytes = total - (mode != 0);
     whole_bytes = whole_bytes / block_size * block_size;
     if (out_size < whole_bytes) {
         return 0x218;
@@ -318,9 +326,9 @@ s32 func_L39_00506D78(S_00506D78 *session, u8 *out, u32 *outl, u32 out_size, u8 
     if (buffered != 0) {
         chunk = session->buf;
         func_L39_004F7510(chunk + buffered, in, block_size - buffered);
-        r = func_L39_005074C0(session->cipher, session->f48, session->f58, out_ptr, &written, chunk, block_size, arg7);
-        if (r != 0) {
-            return r;
+        status = func_L39_005074C0(session->cipher, session->f48, session->f58, out_ptr, &written, chunk, block_size, arg7);
+        if (status != 0) {
+            return status;
         }
         chunk = in + block_size - buffered;
         written_total = written;
@@ -330,9 +338,9 @@ s32 func_L39_00506D78(S_00506D78 *session, u8 *out, u32 *outl, u32 out_size, u8 
         written_total = 0;
     }
     if (written_total < whole_bytes) {
-        r = func_L39_005074C0(session->cipher, session->f48, session->f58, out_ptr, &written, chunk, whole_bytes - written_total, arg7);
-        if (r != 0) {
-            return r;
+        status = func_L39_005074C0(session->cipher, session->f48, session->f58, out_ptr, &written, chunk, whole_bytes - written_total, arg7);
+        if (status != 0) {
+            return status;
         }
         *outl += written;
     }
@@ -349,14 +357,17 @@ s32 func_L39_00506D78(S_00506D78 *session, u8 *out, u32 *outl, u32 out_size, u8 
 
 /* localdecomp:start func_L39_00506F90 */
 s32 func_L39_00507510(void *, void *, void *);
-/* cipher_session_decrypt_final: Finishes decryption: for the padded mode it decrypts the held-back last block, checks the padding bytes (error 0x20C when wrong) and shortens the output by the pad length; other modes produce nothing. Then it resets the cipher slot. Returns 0 or an error code (0x20D wrong buffered length, 0x218 output too small, 0x217 unknown mode).
- * Parameters: arg0 the session, buf the output, outlen receives the byte count, max the output size. */
+/* cipher_session_decrypt_final: finishes decryption: for the padded mode (1) it decrypts the
+   held-back last block, checks the padding bytes (error 0x20C when wrong) and shortens the
+   output by the pad length; other modes produce nothing. Then it resets the cipher slot. Returns
+   0 or an error code (0x20D wrong buffered length, 0x218 output too small, 0x217 unknown mode).
+   Parameters: session, out the output, outl receives the byte count, out_size the output size. */
 s32 func_L39_00506F90(u8 *session, u8 *out, u32 *outl, u32 out_size, s32 arg4, s32 arg5, s32 arg6) {
     u32 out_len;
     u32 pad_byte;
-    u32 n;
+    u32 block_size;
     u32 i;
-    s32 r;
+    s32 status;
 
     switch (*(u32 *)(session + 0x64)) {
     case 0:
@@ -372,17 +383,17 @@ s32 func_L39_00506F90(u8 *session, u8 *out, u32 *outl, u32 out_size, s32 arg4, s
         if (out_size < *(u32 *)(session + 0x6C)) {
             return 0x218;
         }
-        r = func_L39_005074C0(session + 0x10, *(void **)(session + 0x48), *(void **)(session + 0x58), out, outl,
+        status = func_L39_005074C0(session + 0x10, *(void **)(session + 0x48), *(void **)(session + 0x58), out, outl,
                               *(u8 **)(session + 0x70), *(u32 *)(session + 0x6C), arg5);
-        if (r != 0) {
-            return r;
+        if (status != 0) {
+            return status;
         }
         out_len = *outl;
         pad_byte = out[out_len - 1];
-        if (pad_byte == 0 || (n = *(u32 *)(session + 0x74)) < pad_byte) {
+        if (pad_byte == 0 || (block_size = *(u32 *)(session + 0x74)) < pad_byte) {
             return 0x20C;
         }
-        for (i = n - pad_byte; i < n; ) {
+        for (i = block_size - pad_byte; i < block_size; ) {
             if (out[i++] != pad_byte) {
                 return 0x20C;
             }
@@ -396,8 +407,8 @@ s32 func_L39_00506F90(u8 *session, u8 *out, u32 *outl, u32 out_size, s32 arg4, s
     default:
         return 0x217;
     }
-    if ((r = func_L39_00507510(session + 0x10, *(void **)(session + 0x48), *(void **)(session + 0x58))) != 0) {
-        return r;
+    if ((status = func_L39_00507510(session + 0x10, *(void **)(session + 0x48), *(void **)(session + 0x58))) != 0) {
+        return status;
     }
     return 0;
 }
@@ -504,10 +515,10 @@ s32 func_L39_00507238(u8 *slot, void *key, s32 param_a, s32 param_b) {
 
 /* localdecomp:start func_L39_00507268 */
 typedef struct S_00507268_vt {
-    s32 (*f0)(s32 *, s32, s32);
-    s32 (*f4)(s32, s32, s32, s32, void *, s32, s32);
+    s32 (*get_length)(s32 *, s32, s32);
+    s32 (*run)(s32, s32, s32, s32, void *, s32, s32);
     u8 pad8[0xC];
-    s32 (*f14)(void *);
+    s32 (*prepare)(void *);
 } S_00507268_vt;
 
 typedef struct S_00507268_obj {
@@ -519,34 +530,36 @@ typedef struct S_00507268 {
     u8 pad0[8];
     s32 f8;
     u8 padC[4];
-    s32 f10;
+    s32 buffer;
 } S_00507268;
 
 s32 func_L39_004F7460(void *, s32);
 s32 func_L39_00508278(s32);
 
-/* alg_key_slot_run: Callback of a key slot: asks the algorithm for the output length, grows the slot buffer to it (func_L39_004F7460), lets the algorithm prepare it when it wants to, and calls the algorithm to fill it. Returns 0 or an error code.
- * Parameters: p the slot, arg1, arg2 inputs, obj the algorithm object (method table at +0xC), arg4 and arg5 passed on. */
+/* alg_key_slot_run: callback of a key slot: asks the algorithm for the output length, grows the
+   slot buffer to it (func_L39_004F7460), lets the algorithm prepare the buffer when it wants to,
+   and calls the algorithm to fill it. Returns 0 or an error code. Parameters: slot, arg1 and
+   arg2 inputs, alg the algorithm object (method table at +0xC), arg4 and arg5 passed on. */
 s32 func_L39_00507268(S_00507268 *slot, s32 arg1, s32 arg2, S_00507268_obj *alg, s32 arg4, s32 arg5) {
     s32 out_len;
     s32 alg_err;
     s32 status;
 
-    alg_err = alg->vt->f0(&out_len, arg1, slot->f8);
+    alg_err = alg->vt->get_length(&out_len, arg1, slot->f8);
     if (alg_err != 0) {
         return func_L39_00508278(alg_err);
     }
-    status = func_L39_004F7460(&slot->f10, out_len);
+    status = func_L39_004F7460(&slot->buffer, out_len);
     if (status != 0) {
         return status;
     }
-    if (alg->vt->f14 != 0) {
-        alg_err = alg->vt->f14(&slot->f10);
+    if (alg->vt->prepare != 0) {
+        alg_err = alg->vt->prepare(&slot->buffer);
         if (alg_err != 0) {
             return func_L39_00508278(alg_err);
         }
     }
-    alg_err = alg->vt->f4(slot->f10, arg1, slot->f8, arg2, alg, arg4, arg5);
+    alg_err = alg->vt->run(slot->buffer, arg1, slot->f8, arg2, alg, arg4, arg5);
     if (alg_err != 0) {
         return func_L39_00508278(alg_err);
     }

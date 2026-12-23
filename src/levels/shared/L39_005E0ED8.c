@@ -2,9 +2,10 @@
 
 /* localdecomp:start func_L39_005E0ED8 */
 extern void func_0038DAB8(float, float);
-void func_L39_005E0ED8(char *a0)
+/* Turns a moby's yaw (+0xF8) back by a quarter turn, for use as a radar blip rotation. */
+void func_L39_005E0ED8(char *moby)
 {
-    func_0038DAB8(*(float *)(a0 + 0xF8), -1.5707964f);
+    func_0038DAB8(*(float *)(moby + 0xF8), -1.5707964f);
 }
 /* localdecomp:end func_L39_005E0ED8 */
 
@@ -19,17 +20,19 @@ extern long D_L39_0024C590[1];
 extern float D_001D8264_sda;
 extern long func_0038DBD8(f32, s32, s32);
 
-void func_L39_005E0F00(s32 a0, long a1)
+/* Advances a team's flash effect: while flash frames remain the output color blends from white
+   towards the given color in a repeating cycle, afterwards it is the color itself. */
+void func_L39_005E0F00(s32 team, long colour)
 {
-    if (D_L39_0024C580[a0] != 0) {
-        D_L39_0024C588[a0] += D_001D8264_sda;
-        if (D_L39_0024C588[a0] > 1.0f) {
-            D_L39_0024C588[a0] = 0.0f;
+    if (D_L39_0024C580[team] != 0) {
+        D_L39_0024C588[team] += D_001D8264_sda;
+        if (D_L39_0024C588[team] > 1.0f) {
+            D_L39_0024C588[team] = 0.0f;
         }
-        D_L39_0024C590[a0] = func_0038DBD8(D_L39_0024C588[a0], 0x80FFFFFF, (s32)a1);
-        D_L39_0024C580[a0]--;
+        D_L39_0024C590[team] = func_0038DBD8(D_L39_0024C588[team], 0x80FFFFFF, (s32)colour);
+        D_L39_0024C580[team]--;
     } else {
-        D_L39_0024C590[a0] = a1;
+        D_L39_0024C590[team] = colour;
     }
 }
 /* localdecomp:end func_L39_005E0F00 */

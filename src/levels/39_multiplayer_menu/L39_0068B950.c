@@ -24,14 +24,15 @@ extern s32 D_00241440;
 __asm__(".extern D_00241440, 16");
 
 void func_L39_0068B950(Obj *menu) {
-    s32 text_a;
-    s32 text_b;
+    s32 first_text;
+    s32 second_text;
 
     func_L01_00418C80();
     func_L01_00415C98(0x20, 0x10);
-    text_a = func_00381FF0(0x8E3);
-    text_b = func_00381FF0(0x8DF);
-    func_L01_00415D40(text_a, text_b, func_00381FF0(0x11E9), 0);
+    first_text = func_00381FF0(0x8E3);
+    second_text = func_00381FF0(0x8DF);
+    func_L01_00415D40(first_text, second_text, func_00381FF0(0x11E9), 0);
+    /* Releases GUI slot 10. */
     func_L01_00517918(10);
     func_L39_005BF798(4, 1, 9, 0, 0);
     D_00241440 = 2;

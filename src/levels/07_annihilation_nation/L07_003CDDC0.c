@@ -14,16 +14,18 @@ extern void func_L07_003CD2E8(void *, int);
 void func_L07_003CDC48(void *);
 void func_L07_003CD2E8(void *, s32);
 
-void func_L07_003CDDC0(void *arg0) {
-    void *temp_s0;
+/* When a leaping move's animation ends, taunts if a hit was landed, otherwise returns to state
+   6. */
+void func_L07_003CDDC0(void *moby) {
+    void *vars;
 
-    temp_s0 = *(void **)((u8 *)arg0 + 0x68);
-    if (*(u8 *)((u8 *)arg0 + 0x60) & 0x2) {
-        if (*(u8 *)((u8 *)temp_s0 + 0x406) != 0) {
-            func_L07_003CDC48(arg0);
-            *(u8 *)((u8 *)temp_s0 + 0x406) = 0;
+    vars = *(void **)((u8 *)moby + 0x68);
+    if (*(u8 *)((u8 *)moby + 0x60) & 0x2) {
+        if (*(u8 *)((u8 *)vars + 0x406) != 0) {
+            func_L07_003CDC48(moby);
+            *(u8 *)((u8 *)vars + 0x406) = 0;
         } else {
-            func_L07_003CD2E8(arg0, 0x6);
+            func_L07_003CD2E8(moby, 0x6);
         }
     }
 }
@@ -31,12 +33,13 @@ void func_L07_003CDDC0(void *arg0) {
 
 /* localdecomp:start func_L07_003CDE10 */
 extern void func_L07_003CD2E8(void *, int);
-void func_L07_003CDE10(char *a0)
+/* When the animation ends, turns the blade trail off and returns to state 6. */
+void func_L07_003CDE10(char *moby)
 {
-    char *s = *(char **)(a0 + 0x68);
-    if (a0[0x60] & 2) {
-        s[0x407] = 0;
-        func_L07_003CD2E8(a0, 6);
+    char *vars = *(char **)(moby + 0x68);
+    if (moby[0x60] & 2) {
+        vars[0x407] = 0;
+        func_L07_003CD2E8(moby, 6);
     }
 }
 /* localdecomp:end func_L07_003CDE10 */

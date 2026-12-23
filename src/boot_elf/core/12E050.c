@@ -314,14 +314,14 @@ extern s32 func_00122810(void *, s32, s32, void *, s32, void *, s32, void *, voi
 
 /* localdecomp:start func_0012E050 */
 /* libmc: asynchronous memory card RPC (function 5); 2.9-ee-991111 */
-typedef struct { u8 pad[0x24]; s32 x24; } C_12E050;
+typedef struct { u8 pad[0x24]; s32 server; } C_12E050;
 typedef struct {
-    s32 x0;
+    s32 fd;
     u8 pad4[0xC - 4];
-    s32 xC;
+    s32 size;
     u8 pad10[0x18 - 0x10];
-    void *x18;
-    void *x1C;
+    void *buf;
+    void *reply;
 } A_12E050;
 
 extern s32 func_0011EE70(s32);
@@ -335,17 +335,19 @@ extern u8 D_15A900[];
 extern u8 D_15B9C0[];
 extern s32 D_0014153C;
 
-s32 func_0012E050(s32 a, void *buf, s32 size) {
-    if (D_15A400_0012E050.x24 == 0) {
+/* Starts an asynchronous read of size bytes from a memory card file into buf; func_0012DFA0
+   finishes the copy when the reply arrives. Returns 0 if sent, -100, -200 or -91 on failure. */
+s32 func_0012E050(s32 fd, void *buf, s32 size) {
+    if (D_15A400_0012E050.server == 0) {
         return -100;
     }
     if (func_0011EE70(D_0014153C) < 0) {
         return -200;
     }
-    D_15A480_0012E050.x0 = a;
-    D_15A480_0012E050.x18 = buf;
-    D_15A480_0012E050.xC = size;
-    D_15A480_0012E050.x1C = D_15A900;
+    D_15A480_0012E050.fd = fd;
+    D_15A480_0012E050.buf = buf;
+    D_15A480_0012E050.size = size;
+    D_15A480_0012E050.reply = D_15A900;
     func_00121F38(buf, size);
     func_00121F38(D_15A900, 0xC0);
     if (func_00122810(&D_15A400_0012E050, 5, 1, &D_15A480_0012E050, 0x30, D_15B9C0, 4, func_0012DFA0, D_15A900) != 0) {
@@ -366,12 +368,12 @@ typedef struct {
 typedef struct {
     s32 fd;
     u8 pad4[0xC - 4];
-    s32 rest;
+    s32 tail_size;
     u8 pad10[0x14 - 0x10];
-    u32 head;
-    u8 *tail;
+    u32 head_size;
+    u8 *tail_addr;
     u8 pad1C[0x20 - 0x1C];
-    u8 data[16];
+    u8 head_bytes[16];
 } Rpc_12E168;
 
 extern Cd_12E168 D_15A400_12E168;
@@ -385,10 +387,13 @@ extern void func_0011F0A0(s32);
 extern s32 func_00122810();
 extern void func_0012DC88();
 
+/* Starts an asynchronous write of size bytes from buf to a memory card file. The bytes before
+   the first 16-byte boundary (or the whole write, if 16 bytes or fewer) travel inside the
+   request; the rest is sent by address. Returns 0 if sent, -100, -200 or -91 on failure. */
 s32 func_0012E168(s32 fd, u8 *buf, s32 size)
 {
     u32 i;
-    s32 n;
+    s32 head_size;
 
     if (D_15A400_12E168.server == 0) {
         return -100;
@@ -398,20 +403,20 @@ s32 func_0012E168(s32 fd, u8 *buf, s32 size)
     }
     D_15A480_12E168.fd = fd;
     if (size < 0x11) {
-        D_15A480_12E168.head = size;
-        D_15A480_12E168.rest = 0;
-        D_15A480_12E168.tail = 0;
+        D_15A480_12E168.head_size = size;
+        D_15A480_12E168.tail_size = 0;
+        D_15A480_12E168.tail_addr = 0;
     } else {
         {
-            u8 *p = buf - 0x10;
-            n = (u8 *)((u32)(buf - 1) & ~0xF) - p;
+            u8 *before_buf = buf - 0x10;
+            head_size = (u8 *)((u32)(buf - 1) & ~0xF) - before_buf;
         }
-        D_15A480_12E168.head = n;
-        D_15A480_12E168.rest = size - n;
-        D_15A480_12E168.tail = buf + n;
+        D_15A480_12E168.head_size = head_size;
+        D_15A480_12E168.tail_size = size - head_size;
+        D_15A480_12E168.tail_addr = buf + head_size;
     }
-    for (i = 0; i < D_15A480_12E168.head; i++) {
-        D_15A480_12E168.data[i] = buf[i];
+    for (i = 0; i < D_15A480_12E168.head_size; i++) {
+        D_15A480_12E168.head_bytes[i] = buf[i];
     }
     func_0011F0A0(0);
     if (func_00122810(&D_15A400_12E168, 6, 1, &D_15A480_12E168, 0x30, D_15B9C0, 4, func_0012DC88, 0) != 0) {
@@ -428,6 +433,9 @@ s32 func_0012E168(s32 fd, u8 *buf, s32 size)
 extern void func_0011EE60_0012E2E0(s32);
 extern s32 D_00141540;
 
+/* Waits for (mode 0) or polls (other modes) the pending memory card command. Stores the command
+   number in cmd and, once finished, its result. Returns 1 when finished, 0 while still running
+   and -1 if nothing is pending. */
 s32 func_0012E2E0(s32 mode, s32 *cmd, s32 *result) {
     s32 busy;
 
@@ -442,6 +450,7 @@ s32 func_0012E2E0(s32 mode, s32 *cmd, s32 *result) {
         func_0011EE60_0012E2E0(D_00141540);
         busy = 0;
     }
+    /* From here on the flag means the command has finished. */
     busy = !busy;
     if (cmd != 0) {
         *cmd = D_00141538[0];

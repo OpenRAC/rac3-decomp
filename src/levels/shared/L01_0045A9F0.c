@@ -8,20 +8,22 @@ typedef struct {
     s16 hE2;
     s16 hE4;
 } S_4574A0;
-typedef struct { u8 pad[16]; u8 sub[248 - 16]; f32 f; } S457;
+typedef struct { u8 pad[16]; u8 position[248 - 16]; f32 yaw; } S457;
 typedef int u128_t __attribute__((mode(TI)));
 
 /* localdecomp:start func_L01_0045A9F0 */
 extern s32 func_L01_0045A898(f32 *, f32 *, f32);
-void func_L01_0045A9F0(S457 *p) {
-    ((void (*)(S457 *, void *, f32))func_L01_0045A898)(p, p->sub, p->f);
+/* Runs walker_step with the moby's own position and yaw as the goal, so it stays where it is. */
+void func_L01_0045A9F0(S457 *moby) {
+    ((void (*)(S457 *, void *, f32))func_L01_0045A898)(moby, moby->position, moby->yaw);
 }
 /* localdecomp:end func_L01_0045A9F0 */
 
 /* localdecomp:start func_L01_0045AA10 */
 extern s32 func_L01_0045A898(f32 *, f32 *, f32);
-void func_L01_0045AA10(u8 *a) {
-    ((void (*)(u8 *, u8 *))func_L01_0045A898)(a, a + 16);
+/* Runs walker_step with the moby's own position as the goal, passing the yaw argument through. */
+void func_L01_0045AA10(u8 *moby) {
+    ((void (*)(u8 *, u8 *))func_L01_0045A898)(moby, moby + 16);
 }
 /* localdecomp:end func_L01_0045AA10 */
 
@@ -33,24 +35,26 @@ extern f32 func_0038CED8(u8 *);
 extern void func_L01_0045AF28(u8 *, u8 *);
 extern void func_L01_0045B538(u8 *, u8 *);
 
-s32 func_L01_0045AA30(u8 *a, u128_t *v) {
-    u8 *o;
-    u8 *p;
+/* Moves a walker by a given step for this frame, then applies collision and the ground checks.
+   Returns its status flags, or 8 without a walker. */
+s32 func_L01_0045AA30(u8 *moby, u128_t *step) {
+    u8 *walker;
+    u8 *velocity;
 
-    o = ((u8 * (*)(u8 *))func_L01_0045B958)(a);
-    if (o == 0) {
+    walker = ((u8 * (*)(u8 *))func_L01_0045B958)(moby);
+    if (walker == 0) {
         return 8;
     }
-    p = o + 160;
-    *(u128_t *)p = *v;
-    func_L01_0045B8D8(a, o);
-    if (*(s32 *)(o + 56) & 0x400) {
-        *(f32 *)(o + 176) = func_0038CEA8(o + 160);
+    velocity = walker + 160;
+    *(u128_t *)velocity = *step;
+    func_L01_0045B8D8(moby, walker);
+    if (*(s32 *)(walker + 56) & 0x400) {
+        *(f32 *)(walker + 176) = func_0038CEA8(walker + 160);
     } else {
-        *(f32 *)(o + 176) = func_0038CED8(o + 160);
+        *(f32 *)(walker + 176) = func_0038CED8(walker + 160);
     }
-    func_L01_0045AF28(a, o);
-    func_L01_0045B538(a, o);
-    return *(s32 *)(o + 148);
+    func_L01_0045AF28(moby, walker);
+    func_L01_0045B538(moby, walker);
+    return *(s32 *)(walker + 148);
 }
 /* localdecomp:end func_L01_0045AA30 */

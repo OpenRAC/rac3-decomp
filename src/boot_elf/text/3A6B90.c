@@ -69,9 +69,10 @@ extern void func_003A8668(s32, u8 *);
 
 /* localdecomp:start func_003A6B90 */
 extern void func_003A66D0(void *, s32, s32);
-void func_003A6B90(void *p) {
-    func_003A66D0(p, 1, 0);
-    func_003A66D0(p, 2, 0);
+/* Runs the flame emitter for the moby's points 1 and 2, without the special setting. */
+void func_003A6B90(void *moby) {
+    func_003A66D0(moby, 1, 0);
+    func_003A66D0(moby, 2, 0);
 }
 /* localdecomp:end func_003A6B90 */
 
@@ -85,13 +86,15 @@ extern S_225780 D_00225700_003A6C08;
 extern S_160C40 D_160C40;
 extern s32 func_003A2998(s32, s32, s32);
 extern s32 func_003A2B50(s32);
-s32 func_003A6C08(s32 a) {
-    s32 idx = D_00225700_003A6C08.f30;
-    s32 h = D_00225700_003A6C08.f6C;
-    s32 lo = D_160C40.e[idx].v[a];
-    s32 d = D_160C40.e[idx].v[a + 1] - lo;
-    if (d > 0) {
-        func_003A2998(h, lo + D_160C40.f1284, d);
+/* Reads chunk number chunk of the current cutscene from disc into the compressed-data buffer and
+   waits for it. Does nothing for an empty chunk; always returns 1. */
+s32 func_003A6C08(s32 chunk) {
+    s32 slot = D_00225700_003A6C08.f30;
+    s32 buffer = D_00225700_003A6C08.f6C;
+    s32 start_sector = D_160C40.e[slot].v[chunk];
+    s32 sector_count = D_160C40.e[slot].v[chunk + 1] - start_sector;
+    if (sector_count > 0) {
+        func_003A2998(buffer, start_sector + D_160C40.f1284, sector_count);
         func_003A2B50(0);
     }
     return 1;

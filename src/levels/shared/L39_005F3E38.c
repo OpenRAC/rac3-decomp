@@ -54,6 +54,8 @@ extern s32 func_00194B88(s32);
 extern s32 func_00194A38(s32);
 extern void func_L39_005FD6F8(void);
 
+/* Leaves the current level: fades to black, stops the sound and unloads its banks, resets the
+   view context, then loads the requested level's archive, drawing frames until it is done. */
 void func_L39_005F3E58(void) {
     s32 i;
 

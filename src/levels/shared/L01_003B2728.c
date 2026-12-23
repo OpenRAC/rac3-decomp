@@ -81,42 +81,44 @@ typedef struct {
     V_003B2728 *w68;
 } M_003B2728;
 
+/* Activates a terminal: depending on the class 0x19E1 interface and the controller flag, goes to
+   the prompt, loading or linked-moby states, or starts the challenge at once. */
 void func_L01_003B2728(u8 *moby) {
-    M_003B2728 *a0 = (M_003B2728 *)moby;
-    V_003B2728 *v = a0->w68;
-    T_003B2728 *t = func_L01_0043B548(0x19E1, 0x6C);
-    s32 id;
-    M_003B2728 *q;
+    M_003B2728 *terminal = (M_003B2728 *)moby;
+    V_003B2728 *vars = terminal->w68;
+    T_003B2728 *iface = func_L01_0043B548(0x19E1, 0x6C);
+    s32 scene_id;
+    M_003B2728 *linked_moby;
 
     func_L01_003B2DC8_003B2728();
-    if (v->w30 == 0) {
+    if (vars->w30 == 0) {
         D_001A7430[0] = D_00142668[0];
     }
-    a0->h34 &= ~2;
-    id = v->w30 == 0 ? -2 : v->b50 != 0 ? -3 : v->w34;
-    if (t->fn30(id) == 0 && func_L01_00327408() == 0 && t->fn34() != 0) {
+    terminal->h34 &= ~2;
+    scene_id = vars->w30 == 0 ? -2 : vars->b50 != 0 ? -3 : vars->w34;
+    if (iface->fn30(scene_id) == 0 && func_L01_00327408() == 0 && iface->fn34() != 0) {
         D_L01_001DF950 = 2.0f;
-        v->w64 = 0x11;
-        func_L01_004450F0((s32)a0, 2, -1);
+        vars->w64 = 0x11;
+        func_L01_004450F0((s32)terminal, 2, -1);
         return;
     }
-    if (v->w3C != -1) {
-        q = (M_003B2728 *)(D_L01_001E001C + (v->w3C << 8));
-        q->b30 = 0xFF;
-        q->h34 &= ~2;
-        func_L01_00456230(q, 1);
-        func_L01_004450F0((s32)a0, 4, -1);
+    if (vars->w3C != -1) {
+        linked_moby = (M_003B2728 *)(D_L01_001E001C + (vars->w3C << 8));
+        linked_moby->b30 = 0xFF;
+        linked_moby->h34 &= ~2;
+        func_L01_00456230(linked_moby, 1);
+        func_L01_004450F0((s32)terminal, 4, -1);
         D_L01_001DF950 = 2.0f;
         return;
     }
-    if (id != -3 && t->fn30(id) == 0) {
-        if (t->fn3C(id) != 0) {
+    if (scene_id != -3 && iface->fn30(scene_id) == 0) {
+        if (iface->fn3C(scene_id) != 0) {
             D_L01_001DF950 = 2.0f;
-            v->w64 = 0x11;
-            func_L01_004450F0((s32)a0, 3, -1);
+            vars->w64 = 0x11;
+            func_L01_004450F0((s32)terminal, 3, -1);
             return;
         }
     }
-    func_L01_003B2AA0(a0, v);
+    func_L01_003B2AA0(terminal, vars);
 }
 /* localdecomp:end func_L01_003B2728 */

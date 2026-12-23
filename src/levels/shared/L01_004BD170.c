@@ -81,10 +81,13 @@ __asm__(".extern D_L01_001DABD0, 4");
 __asm__(".extern D_L01_001DABD4, 4");
 __asm__(".extern D_L01_001E0FE8, 4");
 
+/* Closes the vendor. Does nothing further while a screen transition is running; otherwise stops
+   the menu widgets, plays the closing sound, starts the closing state, and keeps the bought
+   armor or skin or reloads the chosen ship hull and paint. */
 void func_L01_004BD170(void) {
-    Tbl_004BD170 tbl;
-    s32 n;
-    s32 k;
+    Tbl_004BD170 armor_text_ids;
+    s32 ship_config_word;
+    s32 paint_job;
 
     D_001D5477 = D_L01_001DABA4;
     D_L01_002446C0_004BD170.f8C = 0;
@@ -129,22 +132,22 @@ void func_L01_004BD170(void) {
         }
         D_L01_002446C0_004BD170.f768 = D_L01_001DABC8 ? D_L01_001DABD0 : 0;
         func_L01_00425978(D_L01_001DABD4);
-        tbl = D_L01_001DAD18;
+        armor_text_ids = D_L01_001DAD18;
         if (D_L01_001DABC8 != 0) {
             {
                 u8 *p3 = D_00142660;
-                func_L01_00436660(func_00381FF0(tbl.v[*(s16 *)(p3 + 0x40)]), -1, 0);
+                func_L01_00436660(func_00381FF0(armor_text_ids.v[*(s16 *)(p3 + 0x40)]), -1, 0);
             }
         }
     }
     if (D_L01_002446C0_004BD170.f50 == 2) {
-        n = D_001D54D0.w;
-        if (D_L01_0016C580.f18 != n) {
-            func_00398BB8(n & 3);
+        ship_config_word = D_001D54D0.w;
+        if (D_L01_0016C580.f18 != ship_config_word) {
+            func_00398BB8(ship_config_word & 3);
         }
-        k = D_001D54D0.h.h2 & 0x1F;
-        if (D_L01_0016C580.f30 != k) {
-            func_00398C80(k);
+        paint_job = D_001D54D0.h.h2 & 0x1F;
+        if (D_L01_0016C580.f30 != paint_job) {
+            func_00398C80(paint_job);
         }
         if (D_L01_0016C580.f0 != 0 && D_L01_0016C580.f0->f98 != 0) {
             D_L01_0016C580.f0->f98 = D_L01_0016C580.f0->f24->f10;

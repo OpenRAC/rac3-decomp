@@ -13,11 +13,11 @@ s32 func_L39_0068B3C0();
 typedef struct S_0068B058_C S_0068B058_C;
 typedef struct {
     char _p0[0x18];
-    void (*f18)(S_0068B058_C *);
+    void (*update)(S_0068B058_C *);
 } S_0068B058_V;
 struct S_0068B058_C {
     char _p0[0x60];
-    S_0068B058_V *f60;
+    S_0068B058_V *vtable;
 };
 typedef struct {
     char _p0[0x10C];
@@ -40,7 +40,7 @@ extern s32 func_L01_005170B8(s32, s32);
 
 void func_L39_0068B058(S_0068B058_A *menu) {
     s32 colour;
-    s32 *ids;
+    s32 *frame_ids;
     s32 i;
 
     if (D_L39_00241128 == 12 && D_L39_00242910 == -2) {
@@ -50,12 +50,12 @@ void func_L39_0068B058(S_0068B058_A *menu) {
             func_003C4138(&D_001DC320_sda, 1.0f, 0.077922083f);
         }
         colour = func_0038DBD8(D_001DC328_sda & 0xFFFFFF, D_001DC328_sda, D_001DC320_sda);
-        ids = D_L39_003D2880;
-        func_L01_005170B8(ids[4], colour);
-        func_L01_005170B8(ids[5], colour);
+        frame_ids = D_L39_003D2880;
+        func_L01_005170B8(frame_ids[4], colour);
+        func_L01_005170B8(frame_ids[5], colour);
     }
     for (i = 0; i < menu->widget_count; i++) {
-        menu->widgets[i]->f60->f18(menu->widgets[i]);
+        menu->widgets[i]->vtable->update(menu->widgets[i]);
     }
 }
 /* localdecomp:end func_L39_0068B058 */

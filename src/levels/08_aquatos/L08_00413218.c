@@ -8,15 +8,15 @@ extern struct { int a, b, c; char *p; } D_L08_001F2020 __attribute__((section(".
 void func_L08_00413218(int x, int y0, int w, int h) {
     int y = y0;
     for (; y < y0 + h; y++) {
-        int rowbase = (y >> 5) << 4;
+        int row_first_tile = (y >> 5) << 4;
         int i;
         for (i = x; i < x + w; i++) {
-            unsigned char *p = (unsigned char *)D_L08_001F2020.p + (y << 6) + i / 8;
-            if (*p != 0) {
+            unsigned char *mark = (unsigned char *)D_L08_001F2020.p + (y << 6) + i / 8;
+            if (*mark != 0) {
                 int bit = 1 << (i & 7);
-                if (*p & bit) {
-                    func_L01_004308B0((i >> 5) + rowbase);
-                    *p = *p & ~bit;
+                if (*mark & bit) {
+                    func_L01_004308B0((i >> 5) + row_first_tile);
+                    *mark = *mark & ~bit;
                 }
             }
         }

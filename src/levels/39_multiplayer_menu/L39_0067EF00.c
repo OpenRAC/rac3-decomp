@@ -2,8 +2,8 @@
 
 typedef struct S_0067EF00 {
     s32 f0;
-    s32 f4;
-    s32 f8;
+    s32 state;
+    s32 transition;
 } S_0067EF00;
 
 /* localdecomp:start func_L39_0067EF00 */
@@ -13,30 +13,30 @@ typedef struct S_0067EF00 {
  * gives 3 and 5 to 4 gives 4. Returns the previous state.
  */
 s32 func_L39_0067EF00(S_0067EF00 *widget, s32 state) {
-    s32 old_state = widget->f4;
+    s32 old_state = widget->state;
 
     if (old_state == 2) {
         if (state == 3) {
-            widget->f8 = 1;
+            widget->transition = 1;
         }
     } else if (old_state == 3) {
         if (state == 4) {
-            widget->f8 = 2;
+            widget->transition = 2;
         } else if (state == 2) {
-            widget->f8 = 6;
+            widget->transition = 6;
         }
     } else if (old_state == 4) {
         if (state == 3) {
-            widget->f8 = 5;
+            widget->transition = 5;
         } else if (state == 5) {
-            widget->f8 = 3;
+            widget->transition = 3;
         }
     } else if (old_state == 5) {
         if (state == 4) {
-            widget->f8 = state;
+            widget->transition = state;
         }
     }
-    widget->f4 = state;
+    widget->state = state;
     return old_state;
 }
 /* localdecomp:end func_L39_0067EF00 */
@@ -49,41 +49,35 @@ s32 func_L39_0067EF00(S_0067EF00 *widget, s32 state) {
  */
 typedef struct V_0067EFA0 {
     u8 pad0[0x1c];
-    void (*f1c)(void *, s32);
+    void (*on_state_change)(void *, s32);
 } V_0067EFA0;
 
 typedef struct S_0067EFA0 {
     s32 f0;
-    s32 f4;
+    s32 state;
     u8 pad8[0x58];
-    V_0067EFA0 *f60;
+    V_0067EFA0 *vtable;
 } S_0067EFA0;
 
 s32 func_L39_0067EFA0(S_0067EFA0 *widget, s32 state) {
-    s32 old_state = widget->f4;
+    s32 old_state = widget->state;
 
     if ((old_state >= 3 && state < 3) || (old_state < 3 && state >= 3) || state == 0 || old_state <= 0 || old_state >= 6) {
-        widget->f60->f1c(widget, state);
+        widget->vtable->on_state_change(widget, state);
     }
     return old_state;
 }
 /* localdecomp:end func_L39_0067EFA0 */
 
 /* localdecomp:start func_L39_0067F010 */
-/*
- * mp_widget_set_position: Stores a1 and a2 at +0x50 and +0x54 of the widget a0: its position
- * (func_L39_0067F8E8 adds it to the parent's).
- */
-/* from rac2-decomp's func_00343028, renamed, constants adapted */
+/* Stores x and y at +0x50 and +0x54 of the widget: its position (func_L39_0067F8E8 adds it to
+   the parent's). */
 void func_L39_0067F010(u8 *widget, f32 x, f32 y) { *(f32 *)(widget + 0x50) = x; *(f32 *)(widget + 0x54) = y; }
 /* localdecomp:end func_L39_0067F010 */
 
 /* localdecomp:start func_L39_0067F020 */
-/*
- * mp_widget_set_scale: Stores a1 and a2 at +0x58 and +0x5C of the widget a0: its scale (1.0
- * from the constructors; func_L39_0067F968 reads it).
- */
-/* from rac2-decomp's func_00343028, renamed, constants adapted */
+/* Stores the scale at +0x58 and +0x5C of the widget (1.0 from the constructors;
+   func_L39_0067F968 reads it). */
 void func_L39_0067F020(u8 *widget, f32 scale_x, f32 scale_y) { *(f32 *)(widget + 0x58) = scale_x; *(f32 *)(widget + 0x5c) = scale_y; }
 /* localdecomp:end func_L39_0067F020 */
 

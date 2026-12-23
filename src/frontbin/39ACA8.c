@@ -9,8 +9,8 @@ extern void (*D_00226E00[])(s32);
 extern void (*D_00226A00[])(s32);
 /* --- end of declarations from other files --- */
 
-typedef struct { u8 *data; u8 *clut; u8 pad8[0xC]; s32 f14; u8 pad18[0x34]; s32 tw; s32 th; u8 pad54[4]; } T_395EB8;
-typedef struct { u8 *data; s16 f4; s16 f6; u8 *clut; u8 tw; u8 th; s16 fE; } E_395EB8;
+typedef struct { u8 *palette; u8 *pixels; u8 pad8[0xC]; s32 f14; u8 pad18[0x34]; s32 tw; s32 th; u8 pad54[4]; } T_395EB8;
+typedef struct { u8 *palette; s16 f4; s16 f6; u8 *pixels; u8 tw; u8 th; s16 fE; } E_395EB8;
 extern s32 D_001D4BB0;
 extern s32 D_001D9BFC;
 extern E_395EB8 D_00225C00[];
@@ -19,39 +19,42 @@ extern E_395EB8 D_00225C00[];
 /* BLOCKED: plzcw (twice: 30 - plzcw(w), 30 - plzcw(h)) has no C form. This draft, with plzcw as
    inline asm (forbidden), says MATCH with --as ps2as on PAL and US (66 diff with the default as).
    __builtin_plzcw (TImode) adds por/dsll32 copies: 84 diff. */
-long func_0039ACA8(u8 *p) {
-    T_395EB8 t;
-    s32 w, h, s, a, cbp, tbp;
-    long r;
-    E_395EB8 *e;
-    w = *(s32 *)(p + 8);
+long func_0039ACA8(u8 *image) {
+    T_395EB8 tex;
+    s32 w, h, buffer_width_shift, vram_addr, clut_block, tex_block;
+    long tex0;
+    E_395EB8 *entry;
+    /* Allocates VRAM for a 256-color texture, queues its palette and pixels for upload (at most
+       0x40 queued) and returns its TEX0 register value. image has the width at +8, the height at
+       +0xC, the palette at +0x20 and the pixels at +0x420. */
+    w = *(s32 *)(image + 8);
     w = plzcw_asm(w);
-    h = *(s32 *)(p + 0xC);
+    h = *(s32 *)(image + 0xC);
     h = plzcw_asm(h);
-    t.tw = 0x1E - w;
-    t.th = 0x1E - h;
-    s = t.tw - 6;
-    if (s < 0) s = 0;
-    a = D_001D4BB0;
-    cbp = a >> 8;
-    a += 0x400;
-    tbp = a >> 8;
-    t.data = p + 0x20;
-    t.clut = p + 0x420;
-    t.f14 = 0x400;
-    D_001D4BB0 = a + (1 << (t.tw + t.th));
-    r = (long)tbp | ((long)(1 << s) << 14) | (0x13UL << 20) | ((long)t.tw << 26) | ((long)t.th << 30) | (1UL << 34) | ((long)cbp << 37) | (4UL << 61);
+    tex.tw = 0x1E - w;
+    tex.th = 0x1E - h;
+    buffer_width_shift = tex.tw - 6;
+    if (buffer_width_shift < 0) buffer_width_shift = 0;
+    vram_addr = D_001D4BB0;
+    clut_block = vram_addr >> 8;
+    vram_addr += 0x400;
+    tex_block = vram_addr >> 8;
+    tex.palette = image + 0x20;
+    tex.pixels = image + 0x420;
+    tex.f14 = 0x400;
+    D_001D4BB0 = vram_addr + (1 << (tex.tw + tex.th));
+    tex0 = (long)tex_block | ((long)(1 << buffer_width_shift) << 14) | (0x13UL << 20) | ((long)tex.tw << 26) | ((long)tex.th << 30) | (1UL << 34) | ((long)clut_block << 37) | (4UL << 61);
     if (D_001D9BFC < 0x40) {
-        e = &D_00225C00[D_001D9BFC];
-        e->data = t.data;
-        e->f6 = cbp;
-        e->f4 = 0;
-        D_00225C00[D_001D9BFC].clut = t.clut;
-        e->tw = t.tw;
-        e->th = t.th;
-        e->fE = tbp;
+        entry = &D_00225C00[D_001D9BFC];
+        entry->palette = tex.palette;
+        entry->f6 = clut_block;
+        entry->f4 = 0;
+        D_00225C00[D_001D9BFC].pixels = tex.pixels;
+        entry->tw = tex.tw;
+        entry->th = tex.th;
+        entry->fE = tex_block;
         D_001D9BFC++;
     }
-    return r;
+    return tex0;
 }
 /* localdecomp:end func_0039ACA8 */

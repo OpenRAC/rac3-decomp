@@ -77,18 +77,21 @@ extern void func_003A5430_003A8980();
 extern void func_003A1C28_003A8980();
 extern void func_0038A238_003A8980();
 extern s32 func_003A0D40_003A8980();
-void func_003A8980(s32 a, s32 b, s32 c, s32 d, s32 e) {
+/* Stops sound, stores the parameters of the next movie (sector, size, table entry, language and
+   a special flag), then fades to black and calls func_003A0D40 (probably switching to movie
+   playback). */
+void func_003A8980(s32 movie_sector, s32 movie_size, s32 movie_entry, s32 language, s32 special) {
     D_001A30B0_003A8980[0x43] |= 8;
     func_13CF80_003A8980(2, 0, 0, 0, 0);
     func_11F0A0_003A8980(0);
     func_003A5430_003A8980();
     func_003A1C28_003A8980();
-    D_001DA030_003A8980 = a;
+    D_001DA030_003A8980 = movie_sector;
     D_001DA044_003A8980 = D_001CD018_003A8980[0];
-    D_001DA034_003A8980 = b;
-    D_001DA038_003A8980 = c;
-    D_001DA03C_003A8980 = d;
-    D_001DA040_003A8980 = e;
+    D_001DA034_003A8980 = movie_size;
+    D_001DA038_003A8980 = movie_entry;
+    D_001DA03C_003A8980 = language;
+    D_001DA040_003A8980 = special;
     func_0038A238_003A8980(4);
     func_003A0D40_003A8980();
 }
@@ -117,6 +120,8 @@ extern void func_0038A238_003A8A58(s32);
 extern void func_003A1930_003A8A58(void *, s32, s32);
 extern void func_003A1D00_003A8A58(void);
 extern void func_003A9108_003A8A58(void);
+/* Cleans up after movie playback: restarts the audio track that was playing before, resets the
+   packet buffers, and runs the pending callback D_001D5BD4 once if nothing else is waiting. */
 void func_003A8A58(void) {
     if (D_001D4D40_003A8A58 == 0) { D_001D4D40_003A8A58 = 1; }
     func_0038A238_003A8A58(4);

@@ -1,11 +1,12 @@
 #include "common.h"
 
 /* localdecomp:start func_L21_003AA068 */
-s32 func_L21_003AA068(void *arg0) {
+/* Returns 1 when the health in the moby's pvars (+0x30) is zero or less. */
+s32 func_L21_003AA068(void *moby) {
     s32 var_v1;
 
     var_v1 = 1;
-    if (!((*(f32 *)((u8 *)((*(void **)((u8 *)arg0 + 0x68))) + 0x30)) <= 0.0f)) {
+    if (!((*(f32 *)((u8 *)((*(void **)((u8 *)moby + 0x68))) + 0x30)) <= 0.0f)) {
         var_v1 = 0;
     }
     return var_v1;
@@ -13,8 +14,9 @@ s32 func_L21_003AA068(void *arg0) {
 /* localdecomp:end func_L21_003AA068 */
 
 /* localdecomp:start func_L21_003AA090 */
-s32 func_L21_003AA090(void *arg0) {
-    return (*(u8 *)((u8 *)arg0 + 0x20)) == 0x18;
+/* Returns 1 when the moby is in state 0x18. */
+s32 func_L21_003AA090(void *moby) {
+    return (*(u8 *)((u8 *)moby + 0x20)) == 0x18;
 }
 /* localdecomp:end func_L21_003AA090 */
 
@@ -22,9 +24,9 @@ s32 func_L21_003AA090(void *arg0) {
 extern u8 D_L21_002C43C0[];
 
 /* from rac4-decomp's func_L01_003CC6B0 */
-s32 func_L21_003AA0A0(s32 arg0, s32 arg1, u32 *arg2) {
-    if (!arg1) {
-        *arg2 = 68;
+s32 func_L21_003AA0A0(s32 arg0, s32 index, u32 *count) {
+    if (!index) {
+        *count = 68;
         return (u32)D_L21_002C43C0;
     }
     return 0;
@@ -34,15 +36,17 @@ s32 func_L21_003AA0A0(s32 arg0, s32 arg1, u32 *arg2) {
 /* localdecomp:start func_L21_003AA0C0 */
 void func_L01_004450F0(void *, s32, s32);
 
-s32 func_L21_003AA0C0(void *arg0, s32 arg1) {
-    u8 temp_v1 = *(u8 *)((u8 *)arg0 + 0x20);
-    u8 *v = *(u8 **)((u8 *)arg0 + 0x68);
+/* Unless the moby is in state 0x18 or 0x19, stores mode in pvars +0x303 and moves it to state 1,
+   substate mode + 2. Returns 1 if it did, else 0. */
+s32 func_L21_003AA0C0(void *moby, s32 mode) {
+    u8 state = *(u8 *)((u8 *)moby + 0x20);
+    u8 *pvars = *(u8 **)((u8 *)moby + 0x68);
 
-    if (temp_v1 == 0x18 || temp_v1 == 0x19) {
+    if (state == 0x18 || state == 0x19) {
         return 0;
     }
-    *(s8 *)(v + 0x303) = arg1;
-    func_L01_004450F0(arg0, 1, arg1 + 2);
+    *(s8 *)(pvars + 0x303) = mode;
+    func_L01_004450F0(moby, 1, mode + 2);
     return 1;
 }
 /* localdecomp:end func_L21_003AA0C0 */
@@ -51,10 +55,12 @@ s32 func_L21_003AA0C0(void *arg0, s32 arg1) {
 s32 func_L21_003AA068(void *arg0);
 void func_L01_004450F0(void *, s32, s32);
 
-s32 func_L21_003AA108(void *arg0) {
-    if (*(u8 *)((u8 *)arg0 + 0x20) == 1) {
-        if (func_L21_003AA068(arg0) == 0) {
-            func_L01_004450F0(arg0, 1, 1);
+/* If the moby is in state 1 and still has health, restarts state 1 with substate 1 and returns
+   1; otherwise returns 0. */
+s32 func_L21_003AA108(void *moby) {
+    if (*(u8 *)((u8 *)moby + 0x20) == 1) {
+        if (func_L21_003AA068(moby) == 0) {
+            func_L01_004450F0(moby, 1, 1);
             return 1;
         }
     }
@@ -65,14 +71,16 @@ s32 func_L21_003AA108(void *arg0) {
 /* localdecomp:start func_L21_003AA160 */
 void func_L01_004450F0(void *, s32, s32);
 
-s32 func_L21_003AA160(void *arg0, s8 arg1) {
-    u8 temp_v1;
+/* Stores order in pvars +0x301, then moves the moby to state 1, substate 7 and returns 1, unless
+   it is already in substate 7 or in state 0x18 or 0x19. */
+s32 func_L21_003AA160(void *moby, s8 order) {
+    u8 state;
 
-    *(s8 *)((u8 *)((*(void **)((u8 *)arg0 + 0x68))) + 0x301) = arg1;
-    if (((*(u8 *)((u8 *)arg0 + 0x95)) == 7) || (temp_v1 = (*(u8 *)((u8 *)arg0 + 0x20)), (temp_v1 == 0x18)) || (temp_v1 == 0x19)) {
+    *(s8 *)((u8 *)((*(void **)((u8 *)moby + 0x68))) + 0x301) = order;
+    if (((*(u8 *)((u8 *)moby + 0x95)) == 7) || (state = (*(u8 *)((u8 *)moby + 0x20)), (state == 0x18)) || (state == 0x19)) {
         return 0;
     }
-    func_L01_004450F0(arg0, 1, 7);
+    func_L01_004450F0(moby, 1, 7);
     return 1;
 }
 /* localdecomp:end func_L21_003AA160 */
@@ -81,82 +89,96 @@ s32 func_L21_003AA160(void *arg0, s8 arg1) {
 typedef int u128_003AA1C0 __attribute__((mode(TI)));
 void func_L01_004450F0(void *, s32, s32);
 
-s32 func_L21_003AA1C0(u8 *arg0, s8 arg1, u8 *a, u8 *b) {
-    *(s8 *)(*(u8 **)(arg0 + 0x68) + 0x301) = arg1;
-    if (arg0[0x95] == 8 || arg0[0x20] == 0x18 || arg0[0x20] == 0x19) {
+/* Like the substate 7 request, but for substate 8: also clears bit 1 of the moby's mode flags
+   and gives it a new position and rotation. Returns 0 if it is already in substate 8 or in state
+   0x18 or 0x19. */
+s32 func_L21_003AA1C0(u8 *moby, s8 order, u8 *position, u8 *rotation) {
+    *(s8 *)(*(u8 **)(moby + 0x68) + 0x301) = order;
+    if (moby[0x95] == 8 || moby[0x20] == 0x18 || moby[0x20] == 0x19) {
         return 0;
     }
-    *(u16 *)(arg0 + 0x34) &= ~2;
-    func_L01_004450F0(arg0, 1, 8);
-    *(u128_003AA1C0 *)(arg0 + 0x10) = *(u128_003AA1C0 *)a;
-    *(u128_003AA1C0 *)(arg0 + 0xF0) = *(u128_003AA1C0 *)b;
+    *(u16 *)(moby + 0x34) &= ~2;
+    func_L01_004450F0(moby, 1, 8);
+    *(u128_003AA1C0 *)(moby + 0x10) = *(u128_003AA1C0 *)position;
+    *(u128_003AA1C0 *)(moby + 0xF0) = *(u128_003AA1C0 *)rotation;
     return 1;
 }
 /* localdecomp:end func_L21_003AA1C0 */
 
 /* localdecomp:start func_L21_003AA258 */
-void func_L21_003AA258(u8 *arg0, s32 arg1) {
-    u8 *v = *(u8 **)(arg0 + 0x68);
-    if (arg1) {
-        *(f32 *)(v + 0xEC) = 0.3f;
-        *(f32 *)(v + 0xF0) = 0.0200000009f;
+/* Sets the two floats at pvars +0xEC and +0xF0 (probably movement settings) to 0.3 and 0.02 when
+   enable is set, or clears both. */
+void func_L21_003AA258(u8 *moby, s32 enable) {
+    u8 *pvars = *(u8 **)(moby + 0x68);
+    if (enable) {
+        *(f32 *)(pvars + 0xEC) = 0.3f;
+        *(f32 *)(pvars + 0xF0) = 0.0200000009f;
     } else {
-        *(s32 *)(v + 0xEC) = 0;
-        *(s32 *)(v + 0xF0) = 0;
+        *(s32 *)(pvars + 0xEC) = 0;
+        *(s32 *)(pvars + 0xF0) = 0;
     }
 }
 /* localdecomp:end func_L21_003AA258 */
 
 /* localdecomp:start func_L21_003AA290 */
-void func_L21_003AA290(void *arg0, s16 arg1) {
-    *(s16 *)((u8 *)((*(void **)((u8 *)arg0 + 0x68))) + 0x304) = arg1;
+/* Stores a halfword at pvars +0x304. */
+void func_L21_003AA290(void *moby, s16 value) {
+    *(s16 *)((u8 *)((*(void **)((u8 *)moby + 0x68))) + 0x304) = value;
 }
 /* localdecomp:end func_L21_003AA290 */
 
 /* localdecomp:start func_L21_003AA2A0 */
-void func_L21_003AA2A0(void *arg0, s8 arg1) {
-    *(s8 *)((u8 *)((*(void **)((u8 *)arg0 + 0x68))) + 0x300) = arg1;
+/* Stores the byte at pvars +0x300. */
+void func_L21_003AA2A0(void *moby, s8 value) {
+    *(s8 *)((u8 *)((*(void **)((u8 *)moby + 0x68))) + 0x300) = value;
 }
 /* localdecomp:end func_L21_003AA2A0 */
 
 /* localdecomp:start func_L21_003AA2B0 */
-s8 func_L21_003AA2B0(void *arg0) {
-    return (*(s8 *)((u8 *)((*(void **)((u8 *)arg0 + 0x68))) + 0x300));
+/* Returns the byte at pvars +0x300. */
+s8 func_L21_003AA2B0(void *moby) {
+    return (*(s8 *)((u8 *)((*(void **)((u8 *)moby + 0x68))) + 0x300));
 }
 /* localdecomp:end func_L21_003AA2B0 */
 
 /* localdecomp:start func_L21_003AA2C0 */
-void func_L21_003AA2C0(void *arg0, s8 arg1) {
-    *(s8 *)((u8 *)((*(void **)((u8 *)arg0 + 0x68))) + 0x301) = arg1;
+/* Stores the byte at pvars +0x301 (probably the last requested order). */
+void func_L21_003AA2C0(void *moby, s8 order) {
+    *(s8 *)((u8 *)((*(void **)((u8 *)moby + 0x68))) + 0x301) = order;
 }
 /* localdecomp:end func_L21_003AA2C0 */
 
 /* localdecomp:start func_L21_003AA2D0 */
-s8 func_L21_003AA2D0(void *arg0) {
-    return (*(s8 *)((u8 *)((*(void **)((u8 *)arg0 + 0x68))) + 0x301));
+/* Returns the byte at pvars +0x301. */
+s8 func_L21_003AA2D0(void *moby) {
+    return (*(s8 *)((u8 *)((*(void **)((u8 *)moby + 0x68))) + 0x301));
 }
 /* localdecomp:end func_L21_003AA2D0 */
 
 /* localdecomp:start func_L21_003AA2E0 */
-void func_L21_003AA2E0(void *arg0, s8 arg1) {
-    *(s8 *)((u8 *)((*(void **)((u8 *)arg0 + 0x68))) + 0x302) = arg1;
+/* Stores the byte at pvars +0x302. */
+void func_L21_003AA2E0(void *moby, s8 value) {
+    *(s8 *)((u8 *)((*(void **)((u8 *)moby + 0x68))) + 0x302) = value;
 }
 /* localdecomp:end func_L21_003AA2E0 */
 
 /* localdecomp:start func_L21_003AA2F0 */
-s8 func_L21_003AA2F0(void *arg0) {
-    return (*(s8 *)((u8 *)((*(void **)((u8 *)arg0 + 0x68))) + 0x302));
+/* Returns the byte at pvars +0x302. */
+s8 func_L21_003AA2F0(void *moby) {
+    return (*(s8 *)((u8 *)((*(void **)((u8 *)moby + 0x68))) + 0x302));
 }
 /* localdecomp:end func_L21_003AA2F0 */
 
 /* localdecomp:start func_L21_003AA300 */
-s32 func_L21_003AA300(void *arg0) {
-    return (*(u8 *)((u8 *)arg0 + 0x95)) == 9;
+/* Returns 1 when the moby is in substate 9. */
+s32 func_L21_003AA300(void *moby) {
+    return (*(u8 *)((u8 *)moby + 0x95)) == 9;
 }
 /* localdecomp:end func_L21_003AA300 */
 
 /* localdecomp:start func_L21_003AA310 */
-s32 func_L21_003AA310(void *arg0) {
-    return (u32) ((*(u8 *)((u8 *)arg0 + 0x95)) - 7) < 2U;
+/* Returns 1 when the moby is in substate 7 or 8. */
+s32 func_L21_003AA310(void *moby) {
+    return (u32) ((*(u8 *)((u8 *)moby + 0x95)) - 7) < 2U;
 }
 /* localdecomp:end func_L21_003AA310 */

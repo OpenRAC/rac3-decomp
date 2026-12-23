@@ -39,40 +39,43 @@ extern void func_L01_00451FE0(void *, s32, void *, s32, s32, s32, s32, s32, s32,
 extern s32 func_003A52A0(s32, s32, void *);
 extern void func_L01_00456230(void *, s32);
 
-void func_L19_0030D130(u8 *object) {
+/* Update of a breakable container (the one Gadgebots appear from, probably). While on screen it
+   draws itself as glass and pulses its glow; when damaged it shatters into pieces, plays its
+   sound and is marked as triggered and hidden. */
+void func_L19_0030D130(u8 *moby) {
     V4_0030D130 offset, velocity;
 
-    switch (object[0x20]) {
+    switch (moby[0x20]) {
     case 0:
-        if ((s32)object < D_L19_001DF720[0]) {
-            *(s32 *)(object + 0x9C) = 15;
-            func_L01_004450F0(object, 3, -1);
+        if ((s32)moby < D_L19_001DF720[0]) {
+            *(s32 *)(moby + 0x9C) = 15;
+            func_L01_004450F0(moby, 3, -1);
         } else {
-            *(u16 *)(object + 0x7C) = D_L19_001DC5D0;
-            func_L01_004450F0(object, 1, -1);
+            *(u16 *)(moby + 0x7C) = D_L19_001DC5D0;
+            func_L01_004450F0(moby, 1, -1);
         }
         break;
     case 1:
-        if (object[0x31]) {
-            func_L01_00404808(func_L19_0030D388, object);
-            *(s32 *)(object + 0x78) = func_0038DBD8(D_L19_001DC5C8, D_L19_001DC5CC[0],
+        if (moby[0x31]) {
+            func_L01_00404808(func_L19_0030D388, moby);
+            *(s32 *)(moby + 0x78) = func_0038DBD8(D_L19_001DC5C8, D_L19_001DC5CC[0],
                 (func_0038D0B0((f32)(D_L19_001DF240[0] % 150) / 150.0f * 6.28318f - 3.14159f) + 1.0f) * 0.5f);
         }
-        if (func_L01_00447490(object, 0x10000, 0)) {
+        if (func_L01_00447490(moby, 0x10000, 0)) {
             *(u128_t *)&offset = 0;
             *(u128_t *)&velocity = 0;
             offset.z = 0.5f;
             velocity.z = 0.060000002f;
-            vec_add_ba(&offset, &offset, object + 0x10);
-            func_L02_00429840(object, &offset, 5, 1, &velocity, 0.333f, 3.0f, 0.5f, 1.0f, 0x504040C0, 0, 180);
-            func_L01_00451FE0(object, D_L19_001DC5D8, D_L19_001D66F0, 255, 180, 0, 0, 35, 0, 3,
+            vec_add_ba(&offset, &offset, moby + 0x10);
+            func_L02_00429840(moby, &offset, 5, 1, &velocity, 0.333f, 3.0f, 0.5f, 1.0f, 0x504040C0, 0, 180);
+            func_L01_00451FE0(moby, D_L19_001DC5D8, D_L19_001D66F0, 255, 180, 0, 0, 35, 0, 3,
                 D_L19_001DC5DC, D_L19_001DC5E0, D_L19_001DC5E4, D_L19_001DC5E8, -1.0f, -1.0f, 1.0f, 1.0f);
-            func_003A52A0(0, 0, object);
-            *(u16 *)(object + 0x7C) = D_L19_001DC5D4;
-            func_L01_00456230(object, 1);
-            *(s32 *)(object + 0x9C) = 15;
-            *(u16 *)(object + 0x34) |= 2;
-            func_L01_004450F0(object, 2, -1);
+            func_003A52A0(0, 0, moby);
+            *(u16 *)(moby + 0x7C) = D_L19_001DC5D4;
+            func_L01_00456230(moby, 1);
+            *(s32 *)(moby + 0x9C) = 15;
+            *(u16 *)(moby + 0x34) |= 2;
+            func_L01_004450F0(moby, 2, -1);
         }
         break;
     }
@@ -133,49 +136,52 @@ static __inline__ void TransformPoint_0030D388(f32 *dst, f32 *src, f32 (*m)[4]) 
 }
 
 /* from rac1-decomp's draw_gadgebot_spawn_container */
-void func_L19_0030D388(void *arg0) {
-    u8 *moby = arg0;
+/* Draws the breakable container as a shiny shell of 42 quads, skipping back faces. Within 16
+   units of the camera the texture coordinates are computed per vertex as a reflection; farther
+   away fixed ones are used. */
+void func_L19_0030D388(void *moby_arg) {
+    u8 *moby = moby_arg;
     Packet_0030D388 quad;
     f32 matrix[3][4] __attribute__((aligned(16)));
-    f32 pos[4] __attribute__((aligned(16)));
-    f32 direction[4] __attribute__((aligned(16)));
-    f32 facePos[4] __attribute__((aligned(16)));
+    f32 position[4] __attribute__((aligned(16)));
+    f32 view_dir[4] __attribute__((aligned(16)));
+    f32 face_center[4] __attribute__((aligned(16)));
     f32 normal[4] __attribute__((aligned(16)));
     f32 projected[4] __attribute__((aligned(16)));
-    s32 near;
+    s32 camera_near;
     s32 i;
     f32 scale;
-    f32 length;
-    f32 *g;
+    f32 reflect_length;
+    f32 *camera;
 
     scale = *(f32 *)(moby + 0x2C) / *(f32 *)(*(u8 **)(moby + 0x24) + 0x24);
     func_0038CF68(matrix[0], moby + 0xC0, scale);
     func_0038CF68(matrix[1], moby + 0xD0, scale);
     func_0038CF68(matrix[2], moby + 0xE0, scale);
-    pos[0] = *(f32 *)(moby + 0x10);
-    pos[1] = *(f32 *)(moby + 0x14);
-    pos[2] = *(f32 *)(moby + 0x18);
-    pos[3] = 1.0f;
-    near = 0;
-    g = (f32 *)D_L19_001E1F40;
-    if (fabs_asm(g[0x140 / 4] - pos[0]) < 16.0f && fabs_asm(g[0x144 / 4] - *(f32 *)(moby + 0x14)) < 16.0f) {
-        near = 1;
+    position[0] = *(f32 *)(moby + 0x10);
+    position[1] = *(f32 *)(moby + 0x14);
+    position[2] = *(f32 *)(moby + 0x18);
+    position[3] = 1.0f;
+    camera_near = 0;
+    camera = (f32 *)D_L19_001E1F40;
+    if (fabs_asm(camera[0x140 / 4] - position[0]) < 16.0f && fabs_asm(camera[0x144 / 4] - *(f32 *)(moby + 0x14)) < 16.0f) {
+        camera_near = 1;
     }
-    if (near) {
+    if (camera_near) {
         for (i = 0; i < 57; i++) {
             func_0038D028(D_L19_0026DD40[i], D_L19_002AA0F0[i], matrix);
-            vec_sub_ab(direction, D_L19_0026DD40[i], &D_L19_001E2080);
-            func_0038CF68(direction, direction, 1.0f);
+            vec_sub_ab(view_dir, D_L19_0026DD40[i], &D_L19_001E2080);
+            func_0038CF68(view_dir, view_dir, 1.0f);
             func_0038D028(normal, D_L19_002AAB90[i], matrix);
             func_0038CF68(normal, normal, D_L19_001DC608);
-            scale = func_0038CE68(normal, direction);
+            scale = func_0038CE68(normal, view_dir);
             func_0038CE20(projected, normal, scale + scale);
-            vec_sub_ab(projected, direction, projected);
+            vec_sub_ab(projected, view_dir, projected);
             func_0038CF68(projected, projected, 1.0f);
             projected[2] += 1.0f;
-            length = sqrt_asm(projected[2] + projected[2]);
-            D_L19_0026DB70[i][0] = projected[0] / (length + length) + 0.5f;
-            D_L19_0026DB70[i][1] = projected[1] / (length + length) + 0.5f;
+            reflect_length = sqrt_asm(projected[2] + projected[2]);
+            D_L19_0026DB70[i][0] = projected[0] / (reflect_length + reflect_length) + 0.5f;
+            D_L19_0026DB70[i][1] = projected[1] / (reflect_length + reflect_length) + 0.5f;
         }
     } else {
         for (i = 0; i < 57; i++) {
@@ -193,23 +199,23 @@ void func_L19_0030D388(void *arg0) {
     quad.colors[0] = D_L19_001DC604;
     i = 0;
     do {
-        f32 *center = facePos;
+        f32 *center = face_center;
         TransformPoint_0030D388(center, D_L19_002AAF20[i], matrix);
-        vec_sub_ab(direction, center, &D_L19_001E2080);
-        func_0038CF68(direction, direction, 1.0f);
+        vec_sub_ab(view_dir, center, &D_L19_001E2080);
+        func_0038CF68(view_dir, view_dir, 1.0f);
         func_0038D000(center, D_L19_002AA8F0[i], matrix);
-        if (!(0.0f < func_0038CE68(direction, center))) {
-            s16 *idx = D_L19_002AA480[i];
+        if (!(0.0f < func_0038CE68(view_dir, center))) {
+            s16 *corners = D_L19_002AA480[i];
             s32 j;
-            for (j = 0; j < 4; j++, idx += 2) {
-                s16 v = idx[0];
-                quad.vertices[j] = *(u128_t *)D_L19_0026DD40[v];
-                if (near) {
-                    quad.uv[j][0] = D_L19_0026DB70[v][0];
-                    quad.uv[j][1] = D_L19_0026DB70[v][1];
+            for (j = 0; j < 4; j++, corners += 2) {
+                s16 vertex = corners[0];
+                quad.vertices[j] = *(u128_t *)D_L19_0026DD40[vertex];
+                if (camera_near) {
+                    quad.uv[j][0] = D_L19_0026DB70[vertex][0];
+                    quad.uv[j][1] = D_L19_0026DB70[vertex][1];
                 } else {
-                    quad.uv[j][0] = D_L19_002AA720[idx[1]][0];
-                    quad.uv[j][1] = D_L19_002AA720[idx[1]][1];
+                    quad.uv[j][0] = D_L19_002AA720[corners[1]][0];
+                    quad.uv[j][1] = D_L19_002AA720[corners[1]][1];
                 }
             }
             func_003D2DA0(&quad, 0, 0);

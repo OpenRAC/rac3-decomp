@@ -122,52 +122,55 @@ extern void func_00393548();
 extern void func_11F0A0();
 extern void func_003933B0();
 extern u32 func_00393518();
+/* Probably loads the HUD: copies the header block out of the HUD archive, sets the pointers to
+   its tables, then loads the five banks, decompressing the first two and copying the others to
+   IOP memory. */
 void func_00399230(void) {
-    B_94060 *b;
-    s32 *h;
+    B_94060 *archive;
+    s32 *hud;
     s32 *q;
-    s32 i;
-    s32 r, x, t;
-    b = D_001D4B50_00399230;
-    for (i = 0; i < 5; i++) {
-        D_001D9EC8[i] = (b->e[i].size + 0x3F) & 0xFFFFFFC0;
+    s32 bank;
+    s32 header_size, scratch, bank_buffer;
+    archive = D_001D4B50_00399230;
+    for (bank = 0; bank < 5; bank++) {
+        D_001D9EC8[bank] = (archive->e[bank].size + 0x3F) & 0xFFFFFFC0;
     }
-    r = (b->f1C + 0x3F) & 0xFFFFFFC0;
+    header_size = (archive->f1C + 0x3F) & 0xFFFFFFC0;
     q = (s32 *)D_00227580;
-    h = (s32 *)func_003936A0(r, 0, D_001D5F50, 0x39E);
-    func_0038D108(h, (void *)(b->f18 + (s32)b), r);
-    x = q[4] + 0x30000;
-    D_001D9EA0_00399230 = (int)h;
-    D_001D9EA4 = (s32)h + h[1];
-    D_001D9EA8 = (s32)h + h[2];
-    D_001D9EB0 = (s32)h + h[3];
-    D_001D9EAC = (s32)h + h[4];
-    if (h[0x15]) {
-        u32 s = (u32)((b->e[0].size + 0x3F) & 0xFFFFFFC0) >> 4;
-        func_003994D0(0, x);
-        *(s32 *)(D_001D9EA0_00399230 + 0x94) = func_003A8A30((void *)(b->e[0].off + (s32)b), s, s, D_001D5F60);
-        func_00393548(0, x, 1);
+    hud = (s32 *)func_003936A0(header_size, 0, D_001D5F50, 0x39E);
+    func_0038D108(hud, (void *)(archive->f18 + (s32)archive), header_size);
+    scratch = q[4] + 0x30000;
+    D_001D9EA0_00399230 = (int)hud;
+    D_001D9EA4 = (s32)hud + hud[1];
+    D_001D9EA8 = (s32)hud + hud[2];
+    D_001D9EB0 = (s32)hud + hud[3];
+    D_001D9EAC = (s32)hud + hud[4];
+    if (hud[0x15]) {
+        u32 quadwords = (u32)((archive->e[0].size + 0x3F) & 0xFFFFFFC0) >> 4;
+        func_003994D0(0, scratch);
+        *(s32 *)(D_001D9EA0_00399230 + 0x94) = func_003A8A30((void *)(archive->e[0].off + (s32)archive), quadwords, quadwords, D_001D5F60);
+        func_00393548(0, scratch, 1);
     }
     if (*(s32 *)(D_001D9EA0_00399230 + 0x58)) {
-        t = func_003936A0(*(s32 *)(D_001D9EA0_00399230 + 0x58), 0, D_001D5F50, 0x3CE);
-        func_003994D0(1, t);
+        bank_buffer = func_003936A0(*(s32 *)(D_001D9EA0_00399230 + 0x58), 0, D_001D5F50, 0x3CE);
+        func_003994D0(1, bank_buffer);
         func_11F0A0(0);
-        func_003933B0(1, t);
+        func_003933B0(1, bank_buffer);
     }
     if (*(s32 *)(D_001D9EA0_00399230 + 0x5C)) {
-        s32 s = ((b->e[2].size + 0x3F) & 0xFFFFFFC0);
-        s = (u32)s >> 4;
-        *(s32 *)(D_001D9EA0_00399230 + 0x9C) = func_003A8A30((void *)(b->e[2].off + (s32)b), s, s, D_001D5F70);
+        s32 quadwords = ((archive->e[2].size + 0x3F) & 0xFFFFFFC0);
+        quadwords = (u32)quadwords >> 4;
+        *(s32 *)(D_001D9EA0_00399230 + 0x9C) = func_003A8A30((void *)(archive->e[2].off + (s32)archive), quadwords, quadwords, D_001D5F70);
     }
     if (*(s32 *)(D_001D9EA0_00399230 + 0x60)) {
-        s32 s = ((b->e[3].size + 0x3F) & 0xFFFFFFC0);
-        s = (u32)s >> 4;
-        *(s32 *)(D_001D9EA0_00399230 + 0xA0) = func_003A8A30((void *)(b->e[3].off + (s32)b), s, s, D_001D5F80);
+        s32 quadwords = ((archive->e[3].size + 0x3F) & 0xFFFFFFC0);
+        quadwords = (u32)quadwords >> 4;
+        *(s32 *)(D_001D9EA0_00399230 + 0xA0) = func_003A8A30((void *)(archive->e[3].off + (s32)archive), quadwords, quadwords, D_001D5F80);
     }
     if (*(s32 *)(D_001D9EA0_00399230 + 0x64)) {
-        s32 s = ((b->e[4].size + 0x3F) & 0xFFFFFFC0);
-        s = (u32)s >> 4;
-        *(s32 *)(D_001D9EA0_00399230 + 0xA4) = func_003A8A30((void *)(b->e[4].off + (s32)b), s, s, D_001D5F90);
+        s32 quadwords = ((archive->e[4].size + 0x3F) & 0xFFFFFFC0);
+        quadwords = (u32)quadwords >> 4;
+        *(s32 *)(D_001D9EA0_00399230 + 0xA4) = func_003A8A30((void *)(archive->e[4].off + (s32)archive), quadwords, quadwords, D_001D5F90);
     }
     func_00393518();
 }

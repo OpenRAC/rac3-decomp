@@ -2,7 +2,7 @@
 
 typedef struct {
     char pad0[0x10];
-    u8 count;
+    u8 keyframes;
 } Anim;
 typedef struct {
     char pad0[0x48];
@@ -12,14 +12,14 @@ typedef struct {
     char pad0[0x24];
     Class *cls;
     char pad28[0x40 - 0x28];
-    u8 unk40;
-    u8 unk41;
-    u8 unk42;
-    u8 unk43;
-    s32 unk44;
+    u8 key;
+    u8 next_key;
+    u8 previous_sequence;
+    u8 sequence;
+    s32 key_time;
     char pad48[0x58 - 0x48];
-    s32 unk58;
-    s32 unk5C;
+    s32 pose;
+    s32 next_pose;
 } Moby;
 typedef struct {
     char data[0x600];
@@ -154,9 +154,11 @@ typedef struct Manip_00512A30 {
 
 /* localdecomp:start func_L01_0050F9E8 */
 extern Moby *D_001A71A0[];
+/* Translates a hero animation id to the matching sequence of the disguise body in use (moby
+   classes 0x1A4E and 0x173B). Other classes, and ids without an entry, get the id back. */
 s32 func_L01_0050F9E8(s32 anim) {
-    s32 id = *(s16 *)((u8 *)D_001A71A0[0] + 0xAA);
-    if (id == 0x1a4e) {
+    s32 class_id = *(s16 *)((u8 *)D_001A71A0[0] + 0xAA);
+    if (class_id == 0x1a4e) {
         switch (anim) {
         case 1: return 0;
         case 2: return 1;
@@ -182,7 +184,7 @@ s32 func_L01_0050F9E8(s32 anim) {
         case 22: return 26;
         }
     }
-    else if (id == 0x173b) {
+    else if (class_id == 0x173b) {
         switch (anim) {
         case 1: return 1;
         case 2: return 2;
@@ -275,7 +277,7 @@ extern s32 func_L01_004DFCC8(Moby *, s32, s32, Buf *);
 void func_L01_0050FB40(s32 sequence, s32 start_key, f32 blend) {
     Moby *moby = (*(H_50FB40 *)&D_001A4BE0).hero_moby;
     M_50FB40 *m = (M_50FB40 *)moby;
-    s32 r;
+    s32 pose_slot;
 
     if ((*(H_50FB40 *)&D_001A4BE0).critter_mode == 3) {
         sequence = func_L01_0050F9E8(sequence);
@@ -296,18 +298,18 @@ void func_L01_0050FB40(s32 sequence, s32 start_key, f32 blend) {
     if ((u32)(start_key - 1) < 11) {
         func_003C6EA0((*(H_50FB40 *)&D_001A4BE0).hero_moby, sequence, (u16)start_key);
     }
-    r = func_003C2D30(moby);
-    if (r >= 0) {
-        func_003C8B18(moby, r | 0x300);
+    pose_slot = func_003C2D30(moby);
+    if (pose_slot >= 0) {
+        func_003C8B18(moby, pose_slot | 0x300);
         func_0011F0A0(0);
-        D_L01_001FCB40[r] = *(Vec4_50FB40 *)moby;
+        D_L01_001FCB40[pose_slot] = *(Vec4_50FB40 *)moby;
         if (m->b42 != 0xFF) {
             m->bA9 = m->b42;
         }
         /* the moby's 16 bytes at 0x80 are what the entry keeps */
-        D_L01_001FCB40[r] = *(Vec4_50FB40 *)((u8 *)moby + 0x80);
+        D_L01_001FCB40[pose_slot] = *(Vec4_50FB40 *)((u8 *)moby + 0x80);
         m->b42 = 0xFF;
-        m->b40 = r;
+        m->b40 = pose_slot;
     }
     m->b41 = start_key;
     m->b43 = sequence;
@@ -363,33 +365,37 @@ extern Buf D_L01_00252880[];
 extern void func_003C29B0(Moby *);
 extern s32 func_L01_004DFCC8(Moby *, s32, s32, Buf *);
 
-void func_L01_0050FDD8(s32 a, s32 b) {
-    Moby *m = D_001A71A0[0];
-    s32 max;
+/* Cuts the hero's moby straight to a keyframe of a sequence, with no blend, and fetches the two
+   poses around it. The next keyframe is clamped to the last one. */
+void func_L01_0050FDD8(s32 sequence, s32 keyframe) {
+    Moby *moby = D_001A71A0[0];
+    s32 last_keyframe;
 
-    m->unk41 = b + 1;
-    m->unk40 = b;
-    max = m->cls->anims[a]->count - 1;
-    if (max < m->unk41) {
-        m->unk41 = max;
+    moby->next_key = keyframe + 1;
+    moby->key = keyframe;
+    last_keyframe = moby->cls->anims[sequence]->keyframes - 1;
+    if (last_keyframe < moby->next_key) {
+        moby->next_key = last_keyframe;
     }
-    m->unk44 = 0;
-    m->unk42 = a;
-    m->unk43 = a;
-    func_003C29B0(m);
-    m->unk58 = func_L01_004DFCC8(m, m->unk42, m->unk40, &D_L01_00252880[0]);
-    m->unk5C = func_L01_004DFCC8(m, m->unk43, m->unk41, &D_L01_00252880[1]);
+    moby->key_time = 0;
+    moby->previous_sequence = sequence;
+    moby->sequence = sequence;
+    func_003C29B0(moby);
+    moby->pose = func_L01_004DFCC8(moby, moby->previous_sequence, moby->key, &D_L01_00252880[0]);
+    moby->next_pose = func_L01_004DFCC8(moby, moby->sequence, moby->next_key, &D_L01_00252880[1]);
 }
 /* localdecomp:end func_L01_0050FDD8 */
 
 /* localdecomp:start func_L01_0050FE88 */
 extern D_001A4BE0_t D_001A4BE0;
-void func_L01_0050FE88(s32 a, s32 b) {
-    if (a >= 0) {
-        Moby *m = ((H_50FB40 *)&D_001A4BE0)->hero_moby;
-        if (b < m->cls->anims[m->unk43]->count) {
-            D_001A4BE0.xC20 = a;
-            D_001A4BE0.xC24 = b;
+/* Queues a keyframe jump: once the hero's animation passes after_key it continues from
+   target_key. Ignored if target_key is negative or after_key is past the current sequence's end. */
+void func_L01_0050FE88(s32 target_key, s32 after_key) {
+    if (target_key >= 0) {
+        Moby *moby = ((H_50FB40 *)&D_001A4BE0)->hero_moby;
+        if (after_key < moby->cls->anims[moby->sequence]->keyframes) {
+            D_001A4BE0.xC20 = target_key;
+            D_001A4BE0.xC24 = after_key;
         }
     }
 }
@@ -398,6 +404,7 @@ void func_L01_0050FE88(s32 a, s32 b) {
 /* localdecomp:start func_L01_0050FED0 */
 extern D_001A4BE0_t D_001A4BE0;
 
+/* Cancels any queued keyframe jump (hero +0xC20 and +0xC28). */
 void func_L01_0050FED0(void) {
     D_001A4BE0.xC20 = -1;
     D_001A4BE0.xC28 = 0;
@@ -406,9 +413,11 @@ void func_L01_0050FED0(void) {
 
 /* localdecomp:start func_L01_0050FEE8 */
 extern s32 D_001A5808[];
-void func_L01_0050FEE8(s32 a0) {
-    if (a0 == -1) a0 = 4;
-    D_001A5808[0] = a0;
+/* Stores the value (4 for -1) at hero +0xC28. While it is non-zero, the next keyframe step in
+   hero_anim_update jumps to the keyframe held at +0xC24. */
+void func_L01_0050FEE8(s32 value) {
+    if (value == -1) value = 4;
+    D_001A5808[0] = value;
 }
 /* localdecomp:end func_L01_0050FEE8 */
 
@@ -479,41 +488,44 @@ extern void func_L01_0050F8F0(void);
 extern void func_L01_0050F950(void);
 extern f32 func_L01_004395E0(void *);
 
+/* Advances the hero's animation by one tick: moves the keyframe time, steps keyframes (including
+   queued jumps and looping), plays the sounds triggered on the way and keeps the follower mobys
+   and frame number up to date. */
 void func_L01_0050FF00(void) {
-    M_50FF00 *m = (*(H_50FF00 *)&D_001A4BE0).hero_moby;
+    M_50FF00 *moby = (*(H_50FF00 *)&D_001A4BE0).hero_moby;
     s32 prev_key;
-    s32 same;
-    f32 entry_time;
+    s32 same_sequence;
+    f32 old_key_time;
     f32 step;
 
     func_L01_0050F7E0();
     (*(H_50FF00 *)&D_001A4BE0).anim_flags &= ~3;
-    prev_key = m->key;
-    same = m->seq == m->seq_want;
-    entry_time = m->key_time;
+    prev_key = moby->key;
+    same_sequence = moby->seq == moby->seq_want;
+    old_key_time = moby->key_time;
 
-    if (m->seq == m->seq_want) {
-        m->key_time = entry_time + (*(H_50FF00 *)&D_001A4BE0).anim_rate * ((*(H_50FF00 *)&D_001A4BE0).anim_key_rate * 1.2f);
+    if (moby->seq == moby->seq_want) {
+        moby->key_time = old_key_time + (*(H_50FF00 *)&D_001A4BE0).anim_rate * ((*(H_50FF00 *)&D_001A4BE0).anim_key_rate * 1.2f);
     } else if ((*(H_50FF00 *)&D_001A4BE0).blend_count >= 0) {
-        s32 bi = (*(H_50FF00 *)&D_001A4BE0).blend_index;
+        s32 curve_step = (*(H_50FF00 *)&D_001A4BE0).blend_index;
 
-        m->key_time = D_L01_002F6460[(*(H_50FF00 *)&D_001A4BE0).blend_count][bi];
-        (*(H_50FF00 *)&D_001A4BE0).blend_index = bi + 1;
+        moby->key_time = D_L01_002F6460[(*(H_50FF00 *)&D_001A4BE0).blend_count][curve_step];
+        (*(H_50FF00 *)&D_001A4BE0).blend_index = curve_step + 1;
     } else {
-        m->key_time = entry_time + (*(H_50FF00 *)&D_001A4BE0).anim_key_rate * 1.2f;
+        moby->key_time = old_key_time + (*(H_50FF00 *)&D_001A4BE0).anim_key_rate * 1.2f;
     }
 
-    if (0.99f < m->key_time && m->key_time < 1.01f) {
-        m->key_time = 1.0f;
+    if (0.99f < moby->key_time && moby->key_time < 1.01f) {
+        moby->key_time = 1.0f;
     }
-    if (-0.01f < m->key_time && m->key_time < 0.01f) {
-        m->key_time = 0.0f;
+    if (-0.01f < moby->key_time && moby->key_time < 0.01f) {
+        moby->key_time = 0.0f;
     }
-    step = m->key_time - entry_time;
+    step = moby->key_time - old_key_time;
 
-    if (1.0f <= m->key_time) {
-        f32 rate_kf = D_L01_001DC02C[0];
-        Buf *b0 = &D_L01_00252880[0];
+    if (1.0f <= moby->key_time) {
+        f32 jump_rate = D_L01_001DC02C[0];
+        Buf *pose_buffers = &D_L01_00252880[0];
         H_50FF00 *h;
         f32 zero;
         do {
@@ -523,51 +535,53 @@ void func_L01_0050FF00(void) {
         } while (0);
 
         do {
-            if (m->seq != m->seq_want) {
-                m->seq = m->seq_want;
-                m->triggers = m->cls->anims[m->seq]->triggers;
+            if (moby->seq != moby->seq_want) {
+                moby->seq = moby->seq_want;
+                moby->triggers = moby->cls->anims[moby->seq]->triggers;
             }
             (*(H_50FF00 *)&D_001A4BE0).blend_count = -1;
             (*(H_50FF00 *)&D_001A4BE0).anim_flags |= 1;
-            m->pose_cur = b0;
-            m->key = m->key_next;
-            func_0038CC88(b0, b0 + 1, 0x600);
-            m->key_next++;
+            moby->pose_cur = pose_buffers;
+            moby->key = moby->key_next;
+            func_0038CC88(pose_buffers, pose_buffers + 1, 0x600);
+            moby->key_next++;
 
             if ((*(H_50FF00 *)&D_001A4BE0).c28 != 0) {
                 (*(H_50FF00 *)&D_001A4BE0).c28 = 0;
-                (*(H_50FF00 *)&D_001A4BE0).anim_key_rate = rate_kf;
-                m->key_time = zero;
-                m->key_next = (*(H_50FF00 *)&D_001A4BE0).c24.b;
-                m->pose_next = func_L01_004DFCC8((Moby *)m, m->seq_want, m->key_next, b0 + 1);
+                (*(H_50FF00 *)&D_001A4BE0).anim_key_rate = jump_rate;
+                moby->key_time = zero;
+                moby->key_next = (*(H_50FF00 *)&D_001A4BE0).c24.b;
+                moby->pose_next = func_L01_004DFCC8((Moby *)moby, moby->seq_want, moby->key_next, pose_buffers + 1);
                 func_L01_0050FED0();
                 func_L01_0050F950();
-            } else if ((*(H_50FF00 *)&D_001A4BE0).c20.w != -1 && (*(H_50FF00 *)&D_001A4BE0).c24.w < m->key_next) {
+            } else if ((*(H_50FF00 *)&D_001A4BE0).c20.w != -1 && (*(H_50FF00 *)&D_001A4BE0).c24.w < moby->key_next) {
                 (*(H_50FF00 *)&D_001A4BE0).anim_key_rate = 0.33333334f;
-                m->key_time = 0.0f;
-                m->key_next = (*(H_50FF00 *)&D_001A4BE0).c20.b;
-                m->pose_next = func_L01_004DFCC8((Moby *)m, m->seq_want, m->key_next, b0 + 1);
+                moby->key_time = 0.0f;
+                moby->key_next = (*(H_50FF00 *)&D_001A4BE0).c20.b;
+                moby->pose_next = func_L01_004DFCC8((Moby *)moby, moby->seq_want, moby->key_next, pose_buffers + 1);
                 func_L01_0050F950();
             } else {
-                Seq_50FF00 *anim = m->cls->anims[m->seq_want];
+                Seq_50FF00 *anim = moby->cls->anims[moby->seq_want];
 
-                if (m->key_next >= anim->frames) {
-                    m->key_next = 0;
+                if (moby->key_next >= anim->frames) {
+                    moby->key_next = 0;
                     h->anim_flags |= 2;
                 }
-                m->pose_next = func_L01_004DFCC8((Moby *)m, m->seq_want, m->key_next, &D_L01_00252E80[0]);
-                m->key_time = m->key_time - 1.0f;
-                m->key_time = m->key_time / h->anim_key_rate;
-                h->anim_key_rate = ((f32 *)m->pose_cur)[0];
-                m->key_time = m->key_time * h->anim_key_rate;
+                moby->pose_next = func_L01_004DFCC8((Moby *)moby, moby->seq_want, moby->key_next, &D_L01_00252E80[0]);
+                moby->key_time = moby->key_time - 1.0f;
+                moby->key_time = moby->key_time / h->anim_key_rate;
+                h->anim_key_rate = ((f32 *)moby->pose_cur)[0];
+                moby->key_time = moby->key_time * h->anim_key_rate;
             }
-        } while (1.0f <= m->key_time);
+        } while (1.0f <= moby->key_time);
     }
 
-    if (same && m->triggers != 0) {
-        Seq_50FF00 *anim = m->cls->anims[m->seq];
-        s32 new_frame = ((s32)m->key << 4) + (s32)(m->key_time * 16.0f);
-        s32 old_frame = (prev_key << 4) + (s32)(entry_time * 16.0f);
+    /* Each trigger is a frame stamp in the high half and a sound number in the low half; frames
+       are keyframe * 16 plus the time into it. */
+    if (same_sequence && moby->triggers != 0) {
+        Seq_50FF00 *anim = moby->cls->anims[moby->seq];
+        s32 new_frame = ((s32)moby->key << 4) + (s32)(moby->key_time * 16.0f);
+        s32 old_frame = (prev_key << 4) + (s32)(old_key_time * 16.0f);
         s32 *trig = (s32 *)((u8 *)anim + 0x1C + anim->frames * 4);
         s32 i;
 
@@ -577,31 +591,31 @@ void func_L01_0050FF00(void) {
 
             if (old_frame < stamp && stamp <= new_frame) {
                 if ((*(H_50FF00 *)&D_001A4BE0).held_item != 0x7F || (u32)((*(H_50FF00 *)&D_001A4BE0).state - 19) >= 2) {
-                    func_003A52A0((u16)entry, 0, m);
+                    func_003A52A0((u16)entry, 0, moby);
                 }
                 break;
             }
         }
     }
 
-    if (m->slot != 0xFF) {
-        u8 *row = D_001A30B0 + (m->slot << 7);
+    if (moby->slot != 0xFF) {
+        u8 *row = D_001A30B0 + (moby->slot << 7);
 
-        if (*(M_50FF00 **)(row + 0xDC) != m) {
-            m->slot = 0xFF;
-        } else if (*(s16 *)(row + 0xCA) != m->slot_last) {
-            func_003A4F28(m->slot);
-            m->slot = 0xFF;
+        if (*(M_50FF00 **)(row + 0xDC) != moby) {
+            moby->slot = 0xFF;
+        } else if (*(s16 *)(row + 0xCA) != moby->slot_last) {
+            func_003A4F28(moby->slot);
+            moby->slot = 0xFF;
         }
-    } else if (m->slot_last != 0xFF) {
-        m->slot = func_003A52A0(m->slot_last, 4, m);
+    } else if (moby->slot_last != 0xFF) {
+        moby->slot = func_003A52A0(moby->slot_last, 4, moby);
     }
 
     func_L01_0050F758();
     func_L01_0050F8F0();
     {
         f32 frame_old = (*(H_50FF00 *)&D_001A4BE0).anim_frame;
-        f32 frame_new = func_L01_004395E0(m);
+        f32 frame_new = func_L01_004395E0(moby);
 
         (*(H_50FF00 *)&D_001A4BE0).anim_frame = frame_new;
         if (frame_old <= frame_new) {
@@ -610,7 +624,7 @@ void func_L01_0050FF00(void) {
             (*(H_50FF00 *)&D_001A4BE0).anim_step = step;
         }
     }
-    (*(H_50FF00 *)&D_001A4BE0).anim_changing = m->seq != m->seq_want;
+    (*(H_50FF00 *)&D_001A4BE0).anim_changing = moby->seq != moby->seq_want;
 }
 /* localdecomp:end func_L01_0050FF00 */
 
@@ -620,7 +634,11 @@ extern D_001A4BE0_t D_001A4BE0;
 extern Vec4 D_L01_001EAA40;
 extern f32 D_L01_001EAA20[];
 
-f32 func_L01_00510478(f32 time, f32 gravity, f32 height)
+/* Returns the number of frames until the hero lands, from his position, vertical speed and
+   gravity, or cap if none is found. In gravity mode 0 a negative ground_z means the ground is
+   first found by casting a line along the path over cap frames; modes 1 and 2 ignore ground_z
+   and cast along the path. */
+f32 func_L01_00510478(f32 cap, f32 gravity, f32 ground_z)
 {
     extern void func_0038CE20(void *, void *, f32);
     extern void func_0038CF68(void *, void *, f32);
@@ -629,45 +647,45 @@ f32 func_L01_00510478(f32 time, f32 gravity, f32 height)
     extern f32 func_L01_00511848(Vec4 *);
     extern f32 func_L01_005114B0(f32 *);
     extern s32 func_L01_004461B8(f32, f32, f32, f32 *, f32 *);
-    Vec4 delta, direction, curve, start;
+    Vec4 path_end, path_start, curve, start;
     f32 root0, root1, root2, root3, root4, root5;
     u8 *hero = (u8 *)&D_001A4BE0;
 
     switch (hero[0x25F4]) {
     case 0:
-        if (height < 0.0f) {
-            func_0038CE20(&delta, hero + 0xF0, time);
-            delta.f[2] -= (time * time + time) * 0.5f * gravity;
-            vec_add_ba(&delta, &delta, hero + 0x80);
-            direction = *(Vec4 *)(hero + 0x80);
-            func_L01_0044A850(&direction, &delta);
-            direction = *(Vec4 *)(hero + 0x80);
-            if (func_003D3CB0(&direction, &delta, 0x22, 0, 0)) {
+        if (ground_z < 0.0f) {
+            func_0038CE20(&path_end, hero + 0xF0, cap);
+            path_end.f[2] -= (cap * cap + cap) * 0.5f * gravity;
+            vec_add_ba(&path_end, &path_end, hero + 0x80);
+            path_start = *(Vec4 *)(hero + 0x80);
+            func_L01_0044A850(&path_start, &path_end);
+            path_start = *(Vec4 *)(hero + 0x80);
+            if (func_003D3CB0(&path_start, &path_end, 0x22, 0, 0)) {
                 if (func_L01_00511848(&D_L01_001EAA40) <= 0.87266463f) {
-                    height = *((f32 *)&D_L01_001EAA40 - 6);
+                    ground_z = *((f32 *)&D_L01_001EAA40 - 6);
                 }
             }
         }
-        if (height > 0.0f) {
+        if (ground_z > 0.0f) {
             u8 *g = (u8 *)&D_001A4BE0;
             f32 half = gravity * -0.5f;
             if (func_L01_004461B8(half, *(f32 *)(g + 0xF8) - half,
-                    *(f32 *)(g + 0x88) - height, &root0, &root1) > 0 && root0 > 0.0f) {
+                    *(f32 *)(g + 0x88) - ground_z, &root0, &root1) > 0 && root0 > 0.0f) {
                 return root0;
             }
         }
         break;
     case 1:
-        direction = *(Vec4 *)(hero + 0x2C0);
-        func_0038CF68(&direction, &direction, gravity);
-        func_0038CE20(&direction, &direction, -1.0f);
-        func_0038CE20(&delta, hero + 0xF0, time);
-        func_0038CE20(&curve, &direction, (time * time + time) * 0.5f * gravity);
-        vec_add_ba(&delta, &curve, &delta);
-        vec_add_ab(&delta, hero + 0x80, &delta);
+        path_start = *(Vec4 *)(hero + 0x2C0);
+        func_0038CF68(&path_start, &path_start, gravity);
+        func_0038CE20(&path_start, &path_start, -1.0f);
+        func_0038CE20(&path_end, hero + 0xF0, cap);
+        func_0038CE20(&curve, &path_start, (cap * cap + cap) * 0.5f * gravity);
+        vec_add_ba(&path_end, &curve, &path_end);
+        vec_add_ab(&path_end, hero + 0x80, &path_end);
         start = *(Vec4 *)(hero + 0x80);
-        func_L01_0044A850(&start, &delta);
-        if (func_003D3CB0(hero + 0x80, &delta, 0x22, 0, 0)) {
+        func_L01_0044A850(&start, &path_end);
+        if (func_003D3CB0(hero + 0x80, &path_end, 0x22, 0, 0)) {
             f32 half, b, c;
             half = gravity * -0.5f;
             b = func_L01_005114B0((f32 *)(hero + 0xF0)) - half;
@@ -682,16 +700,16 @@ f32 func_L01_00510478(f32 time, f32 gravity, f32 height)
         curve.f[2] = 100.0f;
         curve.f[1] = 100.0f;
         curve.f[0] = 100.0f;
-        vec_sub_ab(&direction, hero + 0x80, &curve);
-        func_0038CF68(&direction, &direction, gravity);
-        func_0038CE20(&direction, &direction, -1.0f);
-        func_0038CE20(&delta, hero + 0xF0, time);
-        func_0038CE20(&curve, &direction, (time * time + time) * 0.5f * gravity);
-        vec_add_ba(&delta, &curve, &delta);
-        vec_add_ab(&delta, hero + 0x80, &delta);
+        vec_sub_ab(&path_start, hero + 0x80, &curve);
+        func_0038CF68(&path_start, &path_start, gravity);
+        func_0038CE20(&path_start, &path_start, -1.0f);
+        func_0038CE20(&path_end, hero + 0xF0, cap);
+        func_0038CE20(&curve, &path_start, (cap * cap + cap) * 0.5f * gravity);
+        vec_add_ba(&path_end, &curve, &path_end);
+        vec_add_ab(&path_end, hero + 0x80, &path_end);
         start = *(Vec4 *)(hero + 0x80);
-        func_L01_0044A850(&start, &delta);
-        if (func_003D3CB0(hero + 0x80, &delta, 0x22, 0, 0)) {
+        func_L01_0044A850(&start, &path_end);
+        if (func_003D3CB0(hero + 0x80, &path_end, 0x22, 0, 0)) {
             f32 half, b, c;
             half = gravity * -0.5f;
             b = func_L01_005114B0((f32 *)(hero + 0xF0)) - half;
@@ -703,7 +721,7 @@ f32 func_L01_00510478(f32 time, f32 gravity, f32 height)
         }
         break;
     }
-    return time;
+    return cap;
 }
 /* localdecomp:end func_L01_00510478 */
 
@@ -719,38 +737,40 @@ extern K_50C8E8 D_0016C580;
 extern s32 D_L01_001D6694;
 extern s32 func_L01_00513EF0(void);
 
-void func_L01_005108C0(s32 a0) {
-    s32 i;
+/* Hides the hero's item mobys by setting bit 0 of their mode flags. The hand item stays visible
+   in first person unless hide_hand_item is set, and a thrown wrench is shown again. */
+void func_L01_005108C0(s32 hide_hand_item) {
+    s32 slot;
     s32 j;
-    s32 mode;
-    s32 found;
-    M_50C8E8 *q;
+    s32 game_mode;
+    s32 keep_items;
+    M_50C8E8 *wrench;
     G_50C8E8 *g;
     G_50C8E8 *base;
 
     (*(G_50C8E8 *)&D_001A4BE0).p3064->h52 |= 1;
-    for (i = 0; i < 7; i++) {
-        if (i == 0 && func_L01_00513EF0() == 2 && a0 == 0) {
+    for (slot = 0; slot < 7; slot++) {
+        if (slot == 0 && func_L01_00513EF0() == 2 && hide_hand_item == 0) {
             continue;
         }
-        mode = D_L01_001D6694;
-        if (mode == 2) {
-            found = 0;
+        game_mode = D_L01_001D6694;
+        if (game_mode == 2) {
+            keep_items = 0;
             for (j = 0; j < D_L01_001E6D80.h68; j++) {
                 if (D_L01_001E6D80.arr[j] != 0 && D_L01_001E6D80.arr[j]->h170 == 0) {
-                    found = 1;
+                    keep_items = 1;
                 }
             }
-            if (found) {
+            if (keep_items) {
                 continue;
             }
         }
-        if (mode == 6 && (D_0016C580.h32 == 0 || D_0016C580.h32 == 3) && (i == 1 || i == 2)) {
+        if (game_mode == 6 && (D_0016C580.h32 == 0 || D_0016C580.h32 == 3) && (slot == 1 || slot == 2)) {
             continue;
         }
         base = &(*(G_50C8E8 *)&D_001A4BE0);
         base = &(*(G_50C8E8 *)&D_001A4BE0);
-        g = (G_50C8E8 *)((u8 *)base + i * 80);
+        g = (G_50C8E8 *)((u8 *)base + slot * 80);
         if (g->e[0].p[0] != 0) {
             g->e[0].p[0]->h52 |= 1;
         }
@@ -768,50 +788,52 @@ void func_L01_005108C0(s32 a0) {
         (*(G_50C8E8 *)&D_001A4BE0).p6692->h52 |= 1;
     }
     if ((*(G_50C8E8 *)&D_001A4BE0).e[0].w40 == 9) {
-        q = (*(G_50C8E8 *)&D_001A4BE0).e[0].p[0];
-        if (q != 0 && D_L01_001D6694 == 0 && q->b32 != 0) {
-            q->h52 &= ~0x41;
+        wrench = (*(G_50C8E8 *)&D_001A4BE0).e[0].p[0];
+        if (wrench != 0 && D_L01_001D6694 == 0 && wrench->b32 != 0) {
+            wrench->h52 &= ~0x41;
         }
     }
 }
 /* localdecomp:end func_L01_005108C0 */
 
 /* localdecomp:start func_L01_00510AD0 */
+/* Shows the hero's item mobys again by clearing bit 0 of their mode flags, then hides the ones
+   that the current pose or mode should not show (back pack group, hand item). */
 void func_L01_00510AD0(void)
 {
-    char *b = (char *)&D_001A4BE0;
-    char *p;
-    int i;
+    char *hero = (char *)&D_001A4BE0;
+    char *moby;
+    int slot;
 
-    p = *(char **)(b + 3064);
-    *(unsigned short *)(p + 52) &= 0xFFFE;
+    moby = *(char **)(hero + 3064);
+    *(unsigned short *)(moby + 52) &= 0xFFFE;
 
-    for (i = 0; i < 7; i++) {
-        p = *(char **)(b + 4608 + i * 80);
-        if (p != 0)
-            *(unsigned short *)(p + 52) &= 0xFFFE;
-        p = *(char **)(b + 4612 + i * 80);
-        if (p != 0)
-            *(unsigned short *)(p + 52) &= 0xFFFE;
-        p = *(char **)(b + 4616 + i * 80);
-        if (p != 0)
-            *(unsigned short *)(p + 52) &= 0xFFFE;
+    for (slot = 0; slot < 7; slot++) {
+        moby = *(char **)(hero + 4608 + slot * 80);
+        if (moby != 0)
+            *(unsigned short *)(moby + 52) &= 0xFFFE;
+        moby = *(char **)(hero + 4612 + slot * 80);
+        if (moby != 0)
+            *(unsigned short *)(moby + 52) &= 0xFFFE;
+        moby = *(char **)(hero + 4616 + slot * 80);
+        if (moby != 0)
+            *(unsigned short *)(moby + 52) &= 0xFFFE;
     }
 
     if (1) {
         char *c = (char *)&D_001A4BE0;
-        p = *(char **)(c + 4860);
-        if (p != 0)
-            *(unsigned short *)(p + 52) &= 0xFFFE;
+        moby = *(char **)(c + 4860);
+        if (moby != 0)
+            *(unsigned short *)(moby + 52) &= 0xFFFE;
     }
 
     if (1) {
         char *c = (char *)&D_001A4BE0;
         if (*(unsigned char *)(c + 9700) == 1) {
             c = (char *)&D_001A4BE0;
-            p = *(char **)(c + 6692);
-            if (p != 0)
-                *(unsigned short *)(p + 52) &= 0xFFFE;
+            moby = *(char **)(c + 6692);
+            if (moby != 0)
+                *(unsigned short *)(moby + 52) &= 0xFFFE;
         }
     }
 
@@ -819,17 +841,17 @@ void func_L01_00510AD0(void)
         char *c = (char *)&D_001A4BE0;
         if (*(short *)(c + 10372) != 0) {
             c = (char *)&D_001A4BE0;
-            p = *(char **)(c + 4848);
-            if (p != 0)
-                *(unsigned short *)(p + 52) |= 0x41;
+            moby = *(char **)(c + 4848);
+            if (moby != 0)
+                *(unsigned short *)(moby + 52) |= 0x41;
             c = (char *)&D_001A4BE0;
-            p = *(char **)(c + 4852);
-            if (p != 0)
-                *(unsigned short *)(p + 52) |= 0x41;
+            moby = *(char **)(c + 4852);
+            if (moby != 0)
+                *(unsigned short *)(moby + 52) |= 0x41;
             c = (char *)&D_001A4BE0;
-            p = *(char **)(c + 4860);
-            if (p != 0)
-                *(unsigned short *)(p + 52) |= 0x41;
+            moby = *(char **)(c + 4860);
+            if (moby != 0)
+                *(unsigned short *)(moby + 52) |= 0x41;
         }
     }
 
@@ -838,38 +860,42 @@ void func_L01_00510AD0(void)
         if ((*(unsigned char *)(c + 9711) != 0 && *(int *)(c + 4648) == 9) ||
             *(unsigned char *)(c + 9712) != 0) {
             char *d = (char *)&D_001A4BE0;
-            p = *(char **)(d + 4608);
-            if (p != 0)
-                *(unsigned short *)(p + 52) |= 0x41;
+            moby = *(char **)(d + 4608);
+            if (moby != 0)
+                *(unsigned short *)(moby + 52) |= 0x41;
         }
     }
 }
 /* localdecomp:end func_L01_00510AD0 */
 
 /* localdecomp:start func_L01_00510C28 */
+/* Hides the hero's body moby (+0x25C0) and the moby at +0x1A20, if any, by setting bit 0 of
+   their mode flags. */
 void func_L01_00510C28(void) {
-    char *c = (char *)&D_001A4BE0;
-    char *p = *(char **)(c + 0x25C0);
-    char *q;
+    char *hero = (char *)&D_001A4BE0;
+    char *body = *(char **)(hero + 0x25C0);
+    char *extra;
 
-    *(u16 *)(p + 0x34) |= 1;
-    q = *(char **)(c + 0x1A20);
-    if (q != 0) {
-        *(u16 *)(q + 0x34) |= 1;
+    *(u16 *)(body + 0x34) |= 1;
+    extra = *(char **)(hero + 0x1A20);
+    if (extra != 0) {
+        *(u16 *)(extra + 0x34) |= 1;
     }
 }
 /* localdecomp:end func_L01_00510C28 */
 
 /* localdecomp:start func_L01_00510C60 */
+/* Shows the hero's body moby (+0x25C0) and the moby at +0x1A20, if any, by clearing bit 0 of
+   their mode flags. */
 void func_L01_00510C60(void) {
-    u8 *base = (u8 *)&D_001A4BE0;
-    u8 *a = *(u8 **)(base + 0x25C0);
-    u8 *b;
+    u8 *hero = (u8 *)&D_001A4BE0;
+    u8 *body = *(u8 **)(hero + 0x25C0);
+    u8 *extra;
 
-    *(u16 *)(a + 0x34) &= 0xFFFE;
-    b = *(u8 **)(base + 0x1A20);
-    if (b != 0) {
-        *(u16 *)(b + 0x34) &= 0xFFFE;
+    *(u16 *)(body + 0x34) &= 0xFFFE;
+    extra = *(u8 **)(hero + 0x1A20);
+    if (extra != 0) {
+        *(u16 *)(extra + 0x34) &= 0xFFFE;
     }
 }
 /* localdecomp:end func_L01_00510C60 */
@@ -878,19 +904,23 @@ LINKER_REMNANT("asm/levels", func_L01_00510C98);
 
 /* localdecomp:start func_L01_00510CA0 */
 extern D_001A4BE0_t D_001A4BE0;
-void func_L01_00510CA0(s16 a0, u8 a1, u8 a2, u8 a3, f32 f12, f32 f13) {
-    u8 *p = ((u8 *)&(*(G_50C8E8 *)&D_001A4BE0));
-    *(s32 *)(p + 5144) = a0;
-    *(u16 *)(p + 5148) = a1;
-    *(u16 *)(p + 5150) = (*(u16 *)(p + 5150) & ~a3) | a2;
-    *(f32 *)(p + 5136) = f12;
-    *(f32 *)(p + 5140) = f13;
+/* Stores the settings of the hero's point effect at +0x1410: two floats, a word, a halfword, and
+   a flag set updated by clearing clear_bits and then setting set_bits. */
+void func_L01_00510CA0(s16 a0, u8 a1, u8 set_bits, u8 clear_bits, f32 f12, f32 f13) {
+    u8 *hero = ((u8 *)&(*(G_50C8E8 *)&D_001A4BE0));
+    *(s32 *)(hero + 5144) = a0;
+    *(u16 *)(hero + 5148) = a1;
+    *(u16 *)(hero + 5150) = (*(u16 *)(hero + 5150) & ~clear_bits) | set_bits;
+    *(f32 *)(hero + 5136) = f12;
+    *(f32 *)(hero + 5140) = f13;
 }
 /* localdecomp:end func_L01_00510CA0 */
 
 /* localdecomp:start func_L01_00510CE8 */
 #include "vu0.h"
 extern D_001A4BE0_t D_001A4BE0;
+/* Returns the yaw of the direction the hero faces. When his up axis (+0x2C0) is tilted, the
+   direction is first turned into a frame where that axis is vertical. */
 f32 func_L01_00510CE8(void) {
     extern f32 func_0038D098(f32);
     extern f32 func_0038D0B0(f32);
@@ -898,34 +928,34 @@ f32 func_L01_00510CE8(void) {
     extern void func_0038D328(M_0050D430 *, u8 *);
     extern void func_0038D028(V_0050D430 *, V_0050D430 *, M_0050D430 *);
     M_0050D430 matrix;
-    V_0050D430 direction;
-    Vec4 zrot;
-    Vec4 yrot;
-    Vec4 velocity;
+    V_0050D430 facing;
+    Vec4 yaw_angles;
+    Vec4 pitch_angles;
+    Vec4 up;
     u8 *hero;
-    direction.v[0] = func_0038D098(0.0f);
-    direction.v[1] = func_0038D0B0(0.0f);
-    direction.v[2] = 0.0f;
+    facing.v[0] = func_0038D098(0.0f);
+    facing.v[1] = func_0038D0B0(0.0f);
+    facing.v[2] = 0.0f;
     func_0038D328(&matrix, (u8 *)&D_001A4BE0 + 0x90);
-    func_0038D028(&direction, &direction, &matrix);
+    func_0038D028(&facing, &facing, &matrix);
     hero = (u8 *)&D_001A4BE0;
     if (*(f32 *)(hero + 0x2C0) != 0.0f ||
         *(f32 *)(hero + 0x2C4) != 0.0f) {
-        velocity.q = *(u128_t *)(hero + 0x2C0);
-        qzero(&zrot.q);
-        qzero(&yrot.q);
-        zrot.f[2] = -func_0038D160(*(f32 *)(hero + 0x2C0), *(f32 *)(hero + 0x2C4));
-        func_0038D328(&matrix, (u8 *)&zrot);
-        func_0038D028(&direction, &direction, &matrix);
-        func_0038D028((V_0050D430 *)&velocity, (V_0050D430 *)&velocity, &matrix);
-        yrot.f[1] = -func_0038D160(velocity.f[2], velocity.f[0]);
-        func_0038D328(&matrix, (u8 *)&yrot);
-        func_0038D028(&direction, &direction, &matrix);
-        zrot.f[2] = -zrot.f[2];
-        func_0038D328(&matrix, (u8 *)&zrot);
-        func_0038D028(&direction, &direction, &matrix);
+        up.q = *(u128_t *)(hero + 0x2C0);
+        qzero(&yaw_angles.q);
+        qzero(&pitch_angles.q);
+        yaw_angles.f[2] = -func_0038D160(*(f32 *)(hero + 0x2C0), *(f32 *)(hero + 0x2C4));
+        func_0038D328(&matrix, (u8 *)&yaw_angles);
+        func_0038D028(&facing, &facing, &matrix);
+        func_0038D028((V_0050D430 *)&up, (V_0050D430 *)&up, &matrix);
+        pitch_angles.f[1] = -func_0038D160(up.f[2], up.f[0]);
+        func_0038D328(&matrix, (u8 *)&pitch_angles);
+        func_0038D028(&facing, &facing, &matrix);
+        yaw_angles.f[2] = -yaw_angles.f[2];
+        func_0038D328(&matrix, (u8 *)&yaw_angles);
+        func_0038D028(&facing, &facing, &matrix);
     }
-    return func_0038D160(direction.v[0], direction.v[1]);
+    return func_0038D160(facing.v[0], facing.v[1]);
 }
 /* localdecomp:end func_L01_00510CE8 */
 
@@ -949,18 +979,20 @@ extern s32 D_L01_001D6740;
 __asm__(".extern D_L01_001D6740, 4");
 extern u8 D_00142CAD[];
 
+/* Chooses the hero's gravity mode (written to +0x25F4 by the caller): normally the requested
+   mode at +0x368, forced to 1 or 2 by certain states and flags. */
 s32 func_L01_00510E40(void) {
-    s32 r = (*(H_510E40 *)&D_001A4BE0).h368;
+    s32 gravity_mode = (*(H_510E40 *)&D_001A4BE0).h368;
     if (D_L01_001D673C != 0 && D_L01_001D6740 == 0) {
-        r = 2;
+        gravity_mode = 2;
     }
     if (D_L01_001D6740 != 0 || (*(H_510E40 *)&D_001A4BE0).state == 0x3B || ((*(H_510E40 *)&D_001A4BE0).state == 0x73 && (*(H_510E40 *)&D_001A4BE0).b147C == 0) || (*(H_510E40 *)&D_001A4BE0).state == 0x72 ||
         (*(H_510E40 *)&D_001A4BE0).h218 != 0 || ((*(H_510E40 *)&D_001A4BE0).b1479 != 0 && D_00142CAD[0] != 0 && (*(H_510E40 *)&D_001A4BE0).state == 0 && (*(H_510E40 *)&D_001A4BE0).h36E < 3)) {
-        r = 1;
+        gravity_mode = 1;
     }
-    if (r == 1 && (*(H_510E40 *)&D_001A4BE0).b147C != 0 && (*(H_510E40 *)&D_001A4BE0).b1479 == 0) {
-        r = 0;
+    if (gravity_mode == 1 && (*(H_510E40 *)&D_001A4BE0).b147C != 0 && (*(H_510E40 *)&D_001A4BE0).b1479 == 0) {
+        gravity_mode = 0;
     }
-    return r;
+    return gravity_mode;
 }
 /* localdecomp:end func_L01_00510E40 */

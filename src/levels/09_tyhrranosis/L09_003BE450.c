@@ -18,29 +18,31 @@ extern f32 func_L01_00448890(void *, void *, s32, f32, f32, f32, f32);
 extern void func_003C3FC0(void *, void *);
 extern u128_t D_001D66B0;
 
-s32 func_L09_003BE450(u8 *a0) {
-    u8 *p = *(u8 **)(a0 + 0x68);
-    f32 v[4];
-    if (p[0xD41] == 1) {
-        p[0xD41] = 2;
-        *(s16 *)(p + 0xD3A) = 50;
-        *(f32 *)(p + 0xD3C) = 0.02f;
+/* Eases the boss back out of its aiming pose, returning the aim angle to 0. Returns 1 once it is
+   out of the pose. */
+s32 func_L09_003BE450(u8 *boss) {
+    u8 *pvars = *(u8 **)(boss + 0x68);
+    f32 angles[4];
+    if (pvars[0xD41] == 1) {
+        pvars[0xD41] = 2;
+        *(s16 *)(pvars + 0xD3A) = 50;
+        *(f32 *)(pvars + 0xD3C) = 0.02f;
     }
-    if (func_0038CB00(p + 0xD3A) != 0 && func_0038DBA0(*(f32 *)(p + 0xCDC), 0.0f) < 0.017453292f ||
-        p[0xD41] == 0) {
-        p[0xD41] = 0;
+    if (func_0038CB00(pvars + 0xD3A) != 0 && func_0038DBA0(*(f32 *)(pvars + 0xCDC), 0.0f) < 0.017453292f ||
+        pvars[0xD41] == 0) {
+        pvars[0xD41] = 0;
         return 1;
     }
-    if (p[0xD41] == 2) {
-        *(f32 *)(p + 0xC30) = func_003C3BE8(0.0f, -(*(f32 *)(a0 + 0x18) - 332.0f + -2.0f),
-                                            (f32)*(s16 *)(p + 0xD3A) * *(f32 *)(p + 0xD3C));
-        func_0038CE20(p + 0xC30, p + 0xC30, 1024.0f);
-        *(u128_t *)v = D_001D66B0;
-        v[1] = 0.0f;
-        v[0] = *(f32 *)(p + 0xCDC);
-        func_L01_00448890(v, p + 0xCD8, 0, 0.0f, 0.00502654864f, 0.00502654864f, 0.50265485f);
-        *(f32 *)(p + 0xCDC) = v[0];
-        func_003C3FC0(p + 0xC50, v);
+    if (pvars[0xD41] == 2) {
+        *(f32 *)(pvars + 0xC30) = func_003C3BE8(0.0f, -(*(f32 *)(boss + 0x18) - 332.0f + -2.0f),
+                                            (f32)*(s16 *)(pvars + 0xD3A) * *(f32 *)(pvars + 0xD3C));
+        func_0038CE20(pvars + 0xC30, pvars + 0xC30, 1024.0f);
+        *(u128_t *)angles = D_001D66B0;
+        angles[1] = 0.0f;
+        angles[0] = *(f32 *)(pvars + 0xCDC);
+        func_L01_00448890(angles, pvars + 0xCD8, 0, 0.0f, 0.00502654864f, 0.00502654864f, 0.50265485f);
+        *(f32 *)(pvars + 0xCDC) = angles[0];
+        func_003C3FC0(pvars + 0xC50, angles);
     }
     return 0;
 }

@@ -64,14 +64,14 @@ struct W_006915C8 {
 
 typedef struct {
     u8 pad0[0x110];
-    W_006915C8 *buddies;
+    W_006915C8 *list_widget;
     u8 pad114[0x2A8 - 0x114];
-    u8 pending;
+    u8 list_dirty;
     u8 pad2A9[3];
     s32 serial;
     s32 count;
-    s32 ids[64];
-    Rec_006915C8 recs[64];
+    s32 player_ids[64];
+    Rec_006915C8 records[64];
 } S_006915C8;
 
 void func_L39_006915C8(S_006915C8 *menu) {
@@ -80,8 +80,8 @@ void func_L39_006915C8(S_006915C8 *menu) {
     L_006915C8 *buddies;
     E_006915C8 *entry;
     s32 selected_id;
-    s32 row;
-    s32 found_row;
+    s32 selected_row;
+    s32 new_row;
     s32 i;
 
     buddies = 0;
@@ -89,10 +89,10 @@ void func_L39_006915C8(S_006915C8 *menu) {
     if (list_manager->active && list_manager->cur >= 0) {
         buddies = &list_manager->lists[list_manager->cur];
     }
-    if (menu->pending == 1 && !list_manager->busy) {
+    if (menu->list_dirty == 1 && !list_manager->busy) {
         func_L39_006CD768((u8 *)list_manager);
         menu->serial = list_manager->serial;
-        menu->pending = 0;
+        menu->list_dirty = 0;
     }
     if (buddies == 0 || list_manager->serial == menu->serial) {
         return;
@@ -103,27 +103,27 @@ void func_L39_006915C8(S_006915C8 *menu) {
         menu->count = 64;
     }
     selected_id = -1;
-    row = menu->buddies->vt->selected(menu->buddies);
-    if (row != -1) {
-        selected_id = menu->ids[row];
+    selected_row = menu->list_widget->vt->selected(menu->list_widget);
+    if (selected_row != -1) {
+        selected_id = menu->player_ids[selected_row];
     }
-    found_row = 0;
+    new_row = 0;
     for (i = 0; i < menu->count; i++) {
         entry = buddies->entries[i];
         func_L39_005958F8(D_L39_004AF3A0[i], entry->name, func_00120884(entry->name));
         names[i] = D_L39_004AF3A0[i];
-        menu->ids[i] = entry->id;
-        menu->recs[i] = entry->rec;
+        menu->player_ids[i] = entry->id;
+        menu->records[i] = entry->rec;
         if (selected_id == entry->id) {
-            found_row = i;
+            new_row = i;
         }
     }
-    menu->buddies->vt->set(menu->buddies, menu->count, names);
-    menu->buddies->vt->select(menu->buddies, found_row);
+    menu->list_widget->vt->set(menu->list_widget, menu->count, names);
+    menu->list_widget->vt->select(menu->list_widget, new_row);
     if (menu->count > 0) {
-        menu->buddies->vt->show(menu->buddies, 3, 0);
+        menu->list_widget->vt->show(menu->list_widget, 3, 0);
     } else {
-        menu->buddies->vt->show(menu->buddies, 2, 0);
+        menu->list_widget->vt->show(menu->list_widget, 2, 0);
     }
 }
 /* localdecomp:end func_L39_006915C8 */
@@ -136,17 +136,17 @@ void func_L39_006915C8(S_006915C8 *menu) {
  */
 void func_L39_006918A8(u8 *menu) {
     u8 **widgets = (u8 **)(menu + 0x124);
-    s32 i = 5;
+    s32 remaining = 5;
     u8 *widget;
     void (*clear)(u8 *);
 
     *(s32 *)(menu + 0x27C4) = -1;
     do {
         widget = *widgets;
-        i--;
+        remaining--;
         clear = *(void (**)(u8 *))(*(u8 **)(widget + 0x60) + 0xB4);
         clear(widget);
         widgets++;
-    } while (i >= 0);
+    } while (remaining >= 0);
 }
 /* localdecomp:end func_L39_006918A8 */

@@ -61,8 +61,8 @@ extern void func_L39_0067F210(void);
 
 typedef struct {
     u8 pad0[0x64];
-    s32 f64[0x20];
-    s32 fE4;
+    s32 screens[0x20];
+    s32 screen_32;
 } S_00685E30;
 
 __asm__(".extern D_L39_0024D760, 16");
@@ -88,9 +88,9 @@ void func_L39_00685E30(s32 arena_start, s32 arena_size) {
     D_001DC20C_sda -= 0x29C;
     for (i = 0; i < 0x2B; i++) {
         if (i == 0x20) {
-            D_001DC204_sda->fE4 = D_001DC204_sda->f64[0x1F];
+            D_001DC204_sda->screen_32 = D_001DC204_sda->screens[0x1F];
         } else {
-            D_001DC204_sda->f64[i] = func_L39_00686810(D_001DC204_sda, i);
+            D_001DC204_sda->screens[i] = func_L39_00686810(D_001DC204_sda, i);
         }
     }
     func_L39_006D82B8(D_L39_0024D760, 0x40);

@@ -57,8 +57,11 @@ extern void func_L39_005DB800(void);
 extern void func_L39_005DB370(void);
 extern void func_L39_005DA870(s32, s32, s32, s32);
 
-void func_L39_005D9908(s32 arg0) {
-    s32 idx;
+/* Opens the per-player in-game HUD screen for the current player: creates and colors its
+   elements, including a row of 17 icon slots, applies the one-view or two-view layout and clears
+   its three text lines. */
+void func_L39_005D9908(s32 screen) {
+    s32 player;
     s32 i;
     f32 a, b, c, d, e;
     S_005D9908 *q;
@@ -66,10 +69,10 @@ void func_L39_005D9908(s32 arg0) {
     void *p;
     void *w;
 
-    idx = func_L01_00517688();
-    D_001D7F50_sda[idx] = 1;
+    player = func_L01_00517688();
+    D_001D7F50_sda[player] = 1;
     func_L01_004D2110_005D9908(1);
-    func_0038CB78(&D_L39_002B5780[idx], 0, 0x18);
+    func_0038CB78(&D_L39_002B5780[player], 0, 0x18);
     func_003B5060(0x20000);
     func_003B5060(0x20001);
     func_003B5060(0x20002);
@@ -112,7 +115,7 @@ void func_L39_005D9908(s32 arg0) {
     c = -1.2f;
     func_L01_00516C78_005D9908(0x20005, 2, 1);
     d = 1.2f;
-    func_L01_00516FD8(0x20005, (s32)&D_L39_002B5780[idx]);
+    func_L01_00516FD8(0x20005, (s32)&D_L39_002B5780[player]);
     e = 1.2307693f;
     func_L01_00516AA0(0x20005, 0x40, 1);
     func_003E5360(0x2000A);
@@ -202,7 +205,7 @@ void func_L39_005D9908(s32 arg0) {
     func_L39_005DA870(0, 0, 0, -1);
     func_L39_005DA870(0, 0, 1, -1);
     func_L39_005DA870(0, 0, 2, -1);
-    func_003E6FF0(arg0, 1);
+    func_003E6FF0(screen, 1);
     func_L01_004D2110_005D9908(0);
 }
 /* localdecomp:end func_L39_005D9908 */
@@ -231,47 +234,49 @@ extern void func_L01_00517538(s32, f32, f32);
 extern void func_L01_00516AA0(s32, s32, s32);
 extern void func_L01_005170B8(s32, s32);
 
+/* Per-frame update of the player HUD: counts down the icon row, the timed bar and the timed
+   message for the current player, hiding each when its time is up. */
 void func_L39_005DA400(void) {
-    s32 i;
-    s32 n;
-    f32 c;
+    s32 player;
+    s32 player_count;
+    f32 bar_width;
 
-    i = func_L01_00517688();
-    func_0038CAD0(&D_001D7FD8_sda[i]);
-    if (D_001D7FD8_sda[i] == 0) {
+    player = func_L01_00517688();
+    func_0038CAD0(&D_001D7FD8_sda[player]);
+    if (D_001D7FD8_sda[player] == 0) {
         ((s32 (*)(s32, s32))func_L01_00516D60)(0x20019, 0);
         ((s32 (*)(s32, s32))func_L01_00516D60)(0x2001A, 0);
     }
-    if (D_001D7FC0_sda[i] != 0) {
-        func_0038CAD0(&D_001D7FC0_sda[i]);
-        n = *D_L39_00241120;
-        if (n != 1) {
-            c = 0.332f;
-            if (n == 2) {
-                c = 0.45f;
+    if (D_001D7FC0_sda[player] != 0) {
+        func_0038CAD0(&D_001D7FC0_sda[player]);
+        player_count = *D_L39_00241120;
+        if (player_count != 1) {
+            bar_width = 0.332f;
+            if (player_count == 2) {
+                bar_width = 0.45f;
             }
         } else {
-            c = 0.234f;
+            bar_width = 0.234f;
         }
-        func_L01_00517538(0x2000F, 0.024f, c * D_001D7FB0_sda[i]);
+        func_L01_00517538(0x2000F, 0.024f, bar_width * D_001D7FB0_sda[player]);
         ((s32 (*)(s32, s32))func_L01_00516D60)(0x2000C, 1);
     } else {
         ((s32 (*)(s32, s32))func_L01_00516D60)(0x2000C, 0);
     }
-    if (D_001D7F38_sda[i] != 0) {
+    if (D_001D7F38_sda[player] != 0) {
         if ((&D_001D7F80_sda)[func_L01_00517688()] != 0) {
             ((s32 (*)(s32, s32, s32))func_L01_00516AA0)(0x2000B, 1, 1);
             ((s32 (*)(s32, s32, s32))func_L01_00516AA0)(0x20005, 1, 0);
-            ((s32 (*)(s32, s32))func_L01_005170B8)(0x2000B, D_001D7F98_sda[i]);
-            func_L01_00517538(0x2000B, D_001D7F88_sda[i] * 0.19f, 0.04f);
+            ((s32 (*)(s32, s32))func_L01_005170B8)(0x2000B, D_001D7F98_sda[player]);
+            func_L01_00517538(0x2000B, D_001D7F88_sda[player] * 0.19f, 0.04f);
         } else {
             ((s32 (*)(s32, s32, s32))func_L01_00516AA0)(0x2000B, 1, 0);
             ((s32 (*)(s32, s32, s32))func_L01_00516AA0)(0x20005, 1, 1);
         }
-        D_001D7F38_sda[i]--;
+        D_001D7F38_sda[player]--;
     } else {
         ((s32 (*)(s32, s32))func_L01_00516D60)(0x20001, 0);
-        D_001D7F48_sda[i] = 1;
+        D_001D7F48_sda[player] = 1;
     }
 }
 /* localdecomp:end func_L39_005DA400 */

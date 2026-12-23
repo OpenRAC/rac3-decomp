@@ -7,6 +7,8 @@ extern s32 D_L30_001E1428;
 __asm__(".extern D_L30_001E1428, 16");
 extern void func_L01_00459C50(s32);
 
+/* Awards the current vid-comic level's time-trial skill point when the final time (in frames) is
+   within that level's limit; levels 31-35 have one. */
 void func_L30_00357B88(void) {
     switch (D_001D545C) {
     case 31:

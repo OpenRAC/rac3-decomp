@@ -108,16 +108,19 @@ extern char D_00151488[];
 extern char D_001514A0[];
 extern char D_001514C0[];
 
+/* Asks the CD/DVD drive whether it is ready, over remote procedure call 0x8000059A, binding it
+   on first use. Returns the drive's answer; if a command is already in flight it returns 6, or
+   -1 when mode is 8. */
 s32 func_0012B5E8(s32 mode) {
-    s32 ei;
-    s32 r;
+    s32 had_interrupts;
+    s32 result;
 
     if (D_0013F910 > 0) {
         func_00121760_0012B5E8(D_00151488);
     }
-    ei = func_00124920();
+    had_interrupts = func_00124920();
     D_0013F940 = 1;
-    if (ei) {
+    if (had_interrupts) {
         func_00124970_0012B5E8();
     }
     func_0012AC40_0012B5E8();
@@ -131,20 +134,20 @@ s32 func_0012B5E8(s32 mode) {
     func_00121FE8(0);
     if (D_0013F950 < 0) {
         while (1) {
-            s32 i;
+            s32 spin;
             if (func_00122630(&D_15A390, 0x8000059A, 0) < 0) {
                 if (D_0013F910 > 0) {
                     func_00121760_0012B5E8(D_001514A0);
                 }
-                i = 0x100000;
-                while (--i != -1) {
+                spin = 0x100000;
+                while (--spin != -1) {
                 }
             } else if (D_15A390.x24 != 0) {
                 D_0013F950 = 0;
                 break;
             } else {
-                i = 0x100000;
-                while (--i != -1) {
+                spin = 0x100000;
+                while (--spin != -1) {
                 }
             }
         }
@@ -158,9 +161,9 @@ s32 func_0012B5E8(s32 mode) {
     if (D_0013F910 > 0) {
         func_00121760_0012B5E8(D_001514C0);
     }
-    r = *(s32 *)((u32)D_00140B00_0012B5E8 | 0x20000000);
+    result = *(s32 *)((u32)D_00140B00_0012B5E8 | 0x20000000);
     func_0011EE40(D_0013F92C);
-    return r;
+    return result;
 }
 /* localdecomp:end func_0012B5E8 */
 
@@ -192,12 +195,15 @@ extern int func_00124970_0012B800();
 extern s32 func_00122630(void *, s32, s32);
 extern s32 func_00122810();
 
+/* Asks the CD/DVD drive whether it is ready, over remote procedure call 0x8000059C. If that
+   server still has not bound after repeated tries, it falls back to func_0012B5E8. Returns the
+   drive's answer, or 6 on failure (-1 when mode is 8). */
 int func_0012B800(int mode)
 {
-    int i;
-    int j;
-    int r;
-    int k;
+    int bind_tries;
+    int spin;
+    int result;
+    int next_tries;
 
     if (D_0013F910 > 0) {
         func_00121760(D_001514D8);
@@ -207,7 +213,7 @@ int func_0012B800(int mode)
         return mode != 8 ? 6 : -1;
     }
     func_00121FE8_0012B800(0);
-    i = 0;
+    bind_tries = 0;
     if (D_0013F950 < 0) {
         for (;;) {
     bind:
@@ -215,8 +221,8 @@ int func_0012B800(int mode)
             if (D_0013F910 > 0) {
                 func_00121760(D_001514A0);
             }
-            j = 0x100000;
-            while (j--) {
+            spin = 0x100000;
+            while (spin--) {
             }
             goto bind;
         }
@@ -224,20 +230,20 @@ int func_0012B800(int mode)
             D_0013F950 = 0;
             break;
         }
-        if (i > 16) {
+        if (bind_tries > 16) {
             func_0011EE40(D_0013F930);
             return func_0012B5E8(mode);
         }
-        k = i + 1;
-        j = 0x100000;
-        while (j--) {
+        next_tries = bind_tries + 1;
+        spin = 0x100000;
+        while (spin--) {
         }
-        i = k;
+        bind_tries = next_tries;
         }
     }
-    r = func_00124920();
+    result = func_00124920();
     D_0013F940 = 0;
-    if (r) {
+    if (result) {
         func_00124970_0012B800();
     }
     D_15A3D0 = mode;
@@ -249,8 +255,8 @@ int func_0012B800(int mode)
     if (D_0013F910 > 0) {
         func_00121760(D_001514C0);
     }
-    r = *(int *)((u32)D_00141380 | 0x20000000);
+    result = *(int *)((u32)D_00141380 | 0x20000000);
     func_0011EE40(D_0013F930);
-    return r;
+    return result;
 }
 /* localdecomp:end func_0012B800 */

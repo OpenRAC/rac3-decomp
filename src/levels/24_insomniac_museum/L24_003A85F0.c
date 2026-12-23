@@ -14,16 +14,18 @@ typedef struct Obj_003A88E8 {
 /* m2c3 */
 void func_L24_003A8530(f32);                         /* extern */
 
-void func_L24_003A85F0(void *arg0) {
-    f32 temp_f2;
-    f32 var_f12;
+/* Draw callback: draws the three rings with a height factor that rises from 1 while the timer is
+   up to 90 and falls towards 0 after that. */
+void func_L24_003A85F0(void *moby) {
+    f32 timer;
+    f32 height;
 
-    temp_f2 = (f32) (*(u16 *)((u8 *)(arg0) + 0x96));
-    if (temp_f2 > 90.0f) {
-        var_f12 = (180.0f - temp_f2) / 180.0f;
+    timer = (f32) (*(u16 *)((u8 *)(moby) + 0x96));
+    if (timer > 90.0f) {
+        height = (180.0f - timer) / 180.0f;
     } else {
-        var_f12 = (temp_f2 / 180.0f) + 1.0f;
+        height = (timer / 180.0f) + 1.0f;
     }
-    func_L24_003A8530(var_f12);
+    func_L24_003A8530(height);
 }
 /* localdecomp:end func_L24_003A85F0 */

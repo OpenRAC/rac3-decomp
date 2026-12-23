@@ -41,6 +41,8 @@ extern u32 D_001D5D50;
 extern void func_00392FD0(s32, s32);
 extern void func_00397980(s32, s32, s32, s32, s32, s32);
 
+/* Links a HUD texture bank to its data if needed and uploads its images to video memory one
+   after another, recording each image's block number. immediate is passed to the upload routine. */
 void func_00393168(s32 bank, s32 base, s32 immediate)
 {
     struct HudTexCounts_00393168 *counts;

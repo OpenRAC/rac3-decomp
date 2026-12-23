@@ -5,16 +5,18 @@ extern s32 D_L39_001FC450[];
 #define PUT(v) (*(*pp)++ = (unsigned long)(v))
 
 /* from rac4-decomp's func_L00_0068A708 */
-void func_L39_0060E0C0(unsigned long **pp, s32 w, s32 h, s32 fbw, s32 x0, s32 y0, s32 x1, s32 y1) {
+/* Appends to the packet at pp a blended w by h rectangle from (x0, y0) to (x1, y1), drawn into
+   the buffer at D_L39_001FC450 word 2 as a 24-bit target of width fbw, leaving alpha unchanged. */
+void func_L39_0060E0C0(unsigned long **pp, s32 width, s32 height, s32 buffer_width, s32 x0, s32 y0, s32 x1, s32 y1) {
     PUT(0x7000000000000001UL);
     PUT(0xEEEEEEEEEEEEEEEEUL);
     PUT(0);
     PUT(0x3F);
     PUT(0);
     PUT(0x19);
-    PUT(((unsigned long)(w - 1) << 16) | ((unsigned long)(h - 1) << 48));
+    PUT(((unsigned long)(width - 1) << 16) | ((unsigned long)(height - 1) << 48));
     PUT(0x41);
-    PUT((unsigned long)(D_L39_001FC450[2] >> 13) | ((unsigned long)fbw << 16) | (1UL << 24) | (0xFF000000UL << 32));
+    PUT((unsigned long)(D_L39_001FC450[2] >> 13) | ((unsigned long)buffer_width << 16) | (1UL << 24) | (0xFF000000UL << 32));
     PUT(0x4D);
     PUT(0x30802);
     PUT(0x48);
@@ -40,11 +42,14 @@ void func_L39_0060E0C0(unsigned long **pp, s32 w, s32 h, s32 fbw, s32 x0, s32 y0
 /* localdecomp:end func_L39_0060E0C0 */
 
 /* localdecomp:start func_L39_0060E3A0 */
+/* Reads the depth buffer back as a texture and draws it into the frame in 32 narrow columns
+   through a write mask, probably moving depth bits into the alpha channel. The flag picks the
+   texture register value and vertex alpha (0x40 or 0x80). */
 /* same code as func_003D8D50 in src/boot_elf/text/3D80E8.c (the steps are long locals kept in registers, as there) */
 void func_L39_0060E3A0(unsigned long **pp, s32 flag) {
     s32 i;
-    s32 x0, x1;
-    long step0, step1;
+    s32 column_x, column_u;
+    long step_x, step_u;
     PUT(0x8000000000000001UL);
     PUT(0xEEEEEEEEEEEEEEEEUL);
     PUT((unsigned long)(D_L39_001FC450[1] >> 13) | 0x2080000 | 0x3FFF00000000UL);
@@ -75,17 +80,17 @@ void func_L39_0060E3A0(unsigned long **pp, s32 flag) {
     PUT(0x316);
     PUT(0x4400000000008020UL);
     PUT(0x5353);
-    x0 = 8;
-    x1 = 8;
-    step0 = 0x10;
-    step1 = 0x10;
+    column_x = 8;
+    column_u = 8;
+    step_x = 0x10;
+    step_u = 0x10;
     for (i = 0; i < 32; i++) {
-        PUT(((x0 << 4) - 0x78) | 0x80000);
-        PUT(x1 << 4);
-        PUT(((x0 << 4) + 8) | 0x34080000);
-        PUT(((x1 << 4) + 0x80) | 0x34000000);
-        x0 += step0;
-        x1 += step1;
+        PUT(((column_x << 4) - 0x78) | 0x80000);
+        PUT(column_u << 4);
+        PUT(((column_x << 4) + 8) | 0x34080000);
+        PUT(((column_u << 4) + 0x80) | 0x34000000);
+        column_x += step_x;
+        column_u += step_u;
     }
 }
 /* localdecomp:end func_L39_0060E3A0 */

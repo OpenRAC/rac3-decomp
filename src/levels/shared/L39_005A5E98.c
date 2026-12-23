@@ -3,7 +3,7 @@
 /* localdecomp:start func_L39_005A5E98 */
 typedef struct {
     u8 pad00[0x10];
-    s32 f10;
+    s32 info_result;
     u8 pad14[0x148 - 0x14];
     s32 f148;
 } S_005A5E98;
@@ -21,12 +21,14 @@ extern s32 D_L39_002403FC;
 __asm__(".extern D_L39_002403FC, 16");
 extern void func_0039C028(void);
 
-void func_L39_005A5E98(s32 a0, s32 a1, s32 a2) {
-    D_001D799C_sda = a0;
-    D_001D79A0_sda = a2;
+/* Requests a load from a slot: stores the two load callbacks, sets the load flag (4) and clears
+   the save, message and overwrite flags. */
+void func_L39_005A5E98(s32 on_start, s32 slot, s32 on_done) {
+    D_001D799C_sda = on_start;
+    D_001D79A0_sda = on_done;
     D_001A43E0.f148 = 0;
-    D_001A43E0.f10 = 0;
-    D_001D79A8_sda = a1;
+    D_001A43E0.info_result = 0;
+    D_001D79A8_sda = slot;
     D_001D7994_sda = 0;
     D_001D7998_sda = 0;
     D_001D79A4_sda = 0;

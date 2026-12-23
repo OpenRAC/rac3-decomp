@@ -23,15 +23,17 @@ typedef struct S_38EC18 {
     s32 x68;
 } S_38EC18;
 extern void func_00393918();
-void func_00393830(S_38EC18 *p) {
-    func_00393918(p, p->a20);
-    p->v4 = p->a24;
-    p->v14 = p->a34;
-    p->v18 = p->a38;
-    p->vC = p->a2C;
-    p->v8 = p->a28;
-    p->f10 = p->a30;
-    if (p->f10) p->f10(p);
-    p->x68 = 0;
+/* Starts a widget with its pending settings: sets its animation, copies the pending values and
+   callbacks into the live ones and runs the init callback. */
+void func_00393830(S_38EC18 *widget) {
+    func_00393918(widget, widget->a20);
+    widget->v4 = widget->a24;
+    widget->v14 = widget->a34;
+    widget->v18 = widget->a38;
+    widget->vC = widget->a2C;
+    widget->v8 = widget->a28;
+    widget->f10 = widget->a30;
+    if (widget->f10) widget->f10(widget);
+    widget->x68 = 0;
 }
 /* localdecomp:end func_00393830 */

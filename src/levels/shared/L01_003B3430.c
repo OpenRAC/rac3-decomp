@@ -53,22 +53,25 @@ extern s32 D_L01_001DE634;
 /* localdecomp:start func_L01_003B3430 */
 extern unsigned char *D_L01_001E001C_003B3430[];
 
-unsigned char *func_L01_003B3430(unsigned char *object) {
-    int *state = *(int **)(object + 0x68);
-    return D_L01_001E001C_003B3430[0] + (*state << 8);
+/* Returns the next moby in the round chain, whose index is the first word of the moby's pvars. */
+unsigned char *func_L01_003B3430(unsigned char *moby) {
+    int *vars = *(int **)(moby + 0x68);
+    return D_L01_001E001C_003B3430[0] + (*vars << 8);
 }
 /* localdecomp:end func_L01_003B3430 */
 
 /* localdecomp:start func_L01_003B3450 */
 extern s32 D_L01_001DE634;
 
-void func_L01_003B3450(s32 a0) {
-    u8 *p = *(u8 **)(a0 + 104);
-    s32 v = D_L01_001DE634;
-    s32 w = *(s32 *)(p + 80);
-    *(s32 *)(p + 88) = v;
-    D_L01_001DE634 = a0;
-    *(s32 *)(p + 84) = w;
+/* Pushes the moby onto the tracked member list, loading its rounds-remaining count from its
+   pvars. */
+void func_L01_003B3450(s32 moby) {
+    u8 *vars = *(u8 **)(moby + 104);
+    s32 head = D_L01_001DE634;
+    s32 rounds = *(s32 *)(vars + 80);
+    *(s32 *)(vars + 88) = head;
+    D_L01_001DE634 = moby;
+    *(s32 *)(vars + 84) = rounds;
 }
 /* localdecomp:end func_L01_003B3450 */
 
@@ -78,31 +81,33 @@ extern s32 D_L01_001DE634;
 extern s32 func_L01_003B5B40(u8 *);
 extern s32 func_L01_003B5B68(u8 *);
 
-s32 func_L01_003B3470(u8 *a0, s32 a1) {
-    u8 *m = (u8 *)D_L01_001DE630;
-    u8 *p;
-    if (m == 0) {
+/* Returns whether the moby belongs to the running round, by group or through the tracked list,
+   and passes the success-member test (fail_side 0) or the failure-member test (fail_side 1). */
+s32 func_L01_003B3470(u8 *moby, s32 fail_side) {
+    u8 *round = (u8 *)D_L01_001DE630;
+    u8 *node;
+    if (round == 0) {
         return 0;
     }
-    if (a0[0x21] == *(s32 *)(*(u8 **)(m + 0x68) + 0xC)) {
-        if (a1 == 0) {
-            if (func_L01_003B5B40(a0)) return 1;
+    if (moby[0x21] == *(s32 *)(*(u8 **)(round + 0x68) + 0xC)) {
+        if (fail_side == 0) {
+            if (func_L01_003B5B40(moby)) return 1;
         } else {
-            if (func_L01_003B5B68(a0)) return 1;
+            if (func_L01_003B5B68(moby)) return 1;
         }
         return 0;
     }
-    for (p = (u8 *)D_L01_001DE634; p != 0; ) {
-        u8 *v = *(u8 **)(p + 0x68);
-        if (p == a0) {
-            if (a1 == 0) {
-                if (func_L01_003B5B40(a0)) return 1;
+    for (node = (u8 *)D_L01_001DE634; node != 0; ) {
+        u8 *node_vars = *(u8 **)(node + 0x68);
+        if (node == moby) {
+            if (fail_side == 0) {
+                if (func_L01_003B5B40(moby)) return 1;
             } else {
-                if (func_L01_003B5B68(a0)) return 1;
+                if (func_L01_003B5B68(moby)) return 1;
             }
             return 0;
         }
-        p = *(u8 **)(v + 0x58);
+        node = *(u8 **)(node_vars + 0x58);
     }
     return 0;
 }
@@ -111,12 +116,14 @@ s32 func_L01_003B3470(u8 *a0, s32 a1) {
 /* localdecomp:start func_L01_003B3508 */
 extern u8 *D_L01_001E0100_003B3508;
 
+/* Returns the position of the cuboid named by the current round, or 0 if there is no round or no
+   cuboid. */
 u8 *func_L01_003B3508(void) {
-    u8 *m = (u8 *)D_L01_001DE630;
-    s32 i;
-    if (m == 0) return 0;
-    i = *(s32 *)(*(u8 **)(m + 0x68) + 0x20);
-    if (i == -1) return 0;
-    return D_L01_001E0100_003B3508 + (i << 7) + 0x30;
+    u8 *round = (u8 *)D_L01_001DE630;
+    s32 cuboid;
+    if (round == 0) return 0;
+    cuboid = *(s32 *)(*(u8 **)(round + 0x68) + 0x20);
+    if (cuboid == -1) return 0;
+    return D_L01_001E0100_003B3508 + (cuboid << 7) + 0x30;
 }
 /* localdecomp:end func_L01_003B3508 */

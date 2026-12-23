@@ -16,7 +16,7 @@ typedef struct {
     Info_005F1718 *info;        /* 0x04 */
     s32 pad08;                  /* 0x08 */
     s16 vol;                    /* 0x0C */
-    u16 cnt;                    /* 0x0E */
+    u16 occlusion_index;        /* 0x0E */
     u8 state;                   /* 0x10 */
     u8 pad11[2];
     u8 b13;                     /* 0x13 */
@@ -31,7 +31,7 @@ typedef struct {
     u8 pad50[4];
     u8 b54[4];                  /* 0x54 */
     s32 flags;                  /* 0x58 */
-    u8 b5C[36];                 /* 0x5C */
+    u8 occlusion_history[36];   /* 0x5C */
 } Slot_005F1718;
 typedef struct {
     s32 vol[8];                 /* 0x00 */
@@ -91,47 +91,52 @@ extern void func_003A5550(s32, long);
 extern u8 *func_L39_0061BF38(s32);
 extern void func_L39_005F1470(void);
 
-static __inline__ void copy_005F1718(V4_005F1718 *d, V4_005F1718 *s) {
-    *d = *s;
+/* Copies a quadword vector. */
+static __inline__ void copy_005F1718(V4_005F1718 *dest, V4_005F1718 *src) {
+    *dest = *src;
 }
 
+/* Per-frame sound update: applies reverb and master volume changes and fades, tracks the
+   listener's velocity, then for each of the 52 slots updates position, distance volume,
+   occlusion and pitch, and sends the result (start, update or stop) to the sound driver. Returns
+   0. */
 s32 func_L39_005F1718(void) {
-    V4_005F1718 pos;
-    V4_005F1718 acc;
-    V4_005F1718 d;
-    V4_005F1718 t;
+    V4_005F1718 probe_point;
+    V4_005F1718 listener_velocity;
+    V4_005F1718 delta;
+    V4_005F1718 temp;
     s32 i;
-    s32 snd = D_L39_0024E2D0[0];
+    s32 dampened = D_L39_0024E2D0[0];
     f32 zero;
-    s32 *flags;
-    s32 *vols;
-    f32 *dists;
-    Slot_005F1718 *sl = ((G_005F1718 *)D_001FE020)->slots;
+    s32 *slot_flags;
+    s32 *slot_volumes;
+    f32 *approach_speeds;
+    Slot_005F1718 *slots = ((G_005F1718 *)D_001FE020)->slots;
 
     func_00193590();
     zero = 0.0f;
     func_L39_005F1470();
     {
-        u8 fl = ((G_005F1718 *)D_001FE020)->b43;
-        if (fl & 8) {
+        u8 reverb_flags = ((G_005F1718 *)D_001FE020)->b43;
+        if (reverb_flags & 8) {
             func_00194BC8(2, 0, 0, 0, 0);
-        } else if (fl & 0x13) {
+        } else if (reverb_flags & 0x13) {
             func_00194BC8(2, ((G_005F1718 *)D_001FE020)->b40, ((G_005F1718 *)D_001FE020)->sB4,
                           ((G_005F1718 *)D_001FE020)->b41, ((G_005F1718 *)D_001FE020)->b42);
-        } else if (fl & 4) {
+        } else if (reverb_flags & 4) {
             func_00194C40(2, ((G_005F1718 *)D_001FE020)->sB4, 0xC, 3);
         }
     }
     ((G_005F1718 *)D_001FE020)->b43 = 0;
     if (func_L39_00577818() == 0 && (D_L39_00241128 == 0 || D_L39_00241128 == 2) && D_L39_002429AC == 0) {
-        func_L39_005F0FA0(&pos, 0);
+        func_L39_005F0FA0(&probe_point, 0);
     }
     {
         s32 j, k, n, h;
         f32 base;
         u8 *p;
         n = 0;
-        qzero(&acc);
+        qzero(&listener_velocity);
         h = ((G_005F1718 *)D_001FE020)->ring_i + 1;
         h %= 4;
         ((G_005F1718 *)D_001FE020)->ring_i = h;
@@ -145,18 +150,18 @@ s32 func_L39_005F1718(void) {
         k = (j + 3) % 4;
         if (k != j) {
             do {
-                vec_sub_ab(&d, &((G_005F1718 *)D_001FE020)->ring[j], &((G_005F1718 *)D_001FE020)->ring[k]);
-                if (!(func_0038CEA8(&d) < base + 1.2f)) {
+                vec_sub_ab(&delta, &((G_005F1718 *)D_001FE020)->ring[j], &((G_005F1718 *)D_001FE020)->ring[k]);
+                if (!(func_0038CEA8(&delta) < base + 1.2f)) {
                     break;
                 }
                 j = k;
-                vec_add_ab(&acc, &acc, &d);
+                vec_add_ab(&listener_velocity, &listener_velocity, &delta);
                 k = (j + 3) % 4;
                 n++;
             } while (k != ((G_005F1718 *)D_001FE020)->ring_i);
         }
         if (n >= 2) {
-            func_0038CE20(&acc, &acc, 1.0f / n);
+            func_0038CE20(&listener_velocity, &listener_velocity, 1.0f / n);
         }
     }
     if (D_L39_002428F0 != 0 || ((G_005F1718 *)D_001FE020)->sAC > 0) {
@@ -208,7 +213,7 @@ s32 func_L39_005F1718(void) {
     } else {
         if (((G_005F1718 *)D_001FE020)->f1B20 & 2) {
             s32 v = ((G_005F1718 *)D_001FE020)->vol[1];
-            if (snd != 0) {
+            if (dampened != 0) {
                 v = v * 3 / 5;
             }
             ((G_005F1718 *)D_001FE020)->vol[1] = v;
@@ -232,96 +237,96 @@ s32 func_L39_005F1718(void) {
         func_00193BB0(5, ((G_005F1718 *)D_001FE020)->vol[5]);
     }
 
-    flags = (s32 *)0x70000000;
-    func_0038CB78(flags, 0, 0xD0);
-    vols = flags + 52;
-    func_0038CB78(vols, 0, 0xD0);
-    dists = (f32 *)(vols + 52);
-    func_0038CB78(dists, 0, 0xD0);
+    slot_flags = (s32 *)0x70000000;
+    func_0038CB78(slot_flags, 0, 0xD0);
+    slot_volumes = slot_flags + 52;
+    func_0038CB78(slot_volumes, 0, 0xD0);
+    approach_speeds = (f32 *)(slot_volumes + 52);
+    func_0038CB78(approach_speeds, 0, 0xD0);
 
     for (i = 0; i < 52; i++) {
         Moby_005F1718 *m;
-        s32 dead;
-        if (sl[i].state != 7 && (sl[i].handle == 0 || sl[i].handle == 0xFFFFFFFF)) {
+        s32 moby_gone;
+        if (slots[i].state != 7 && (slots[i].handle == 0 || slots[i].handle == 0xFFFFFFFF)) {
             continue;
         }
-        m = sl[i].moby;
-        dead = 0;
-        if (m != 0 && (m->b20 == 0xFE || sl[i].moby->b20 == 0xFD)) {
-            dead = 1;
+        m = slots[i].moby;
+        moby_gone = 0;
+        if (m != 0 && (m->b20 == 0xFE || slots[i].moby->b20 == 0xFD)) {
+            moby_gone = 1;
         }
-        if (dead) {
-            sl[i].moby = 0;
+        if (moby_gone) {
+            slots[i].moby = 0;
         }
-        if (func_0038CAD0(sl[i].b54) == 0) {
+        if (func_0038CAD0(slots[i].b54) == 0) {
             continue;
         }
-        if (sl[i].state == 4 || (sl[i].state != 6 && dead && sl[i].info->b18 != 0)) {
-            flags[i] = 0x20;
+        if (slots[i].state == 4 || (slots[i].state != 6 && moby_gone && slots[i].info->b18 != 0)) {
+            slot_flags[i] = 0x20;
             continue;
         }
-        if (D_L39_00241128 == 0 || D_L39_00241128 == 2 || D_L39_00241128 == 6 || sl[i].state == 7) {
+        if (D_L39_00241128 == 0 || D_L39_00241128 == 2 || D_L39_00241128 == 6 || slots[i].state == 7) {
             s32 r;
-            if (sl[i].flags & 0x100) {
-                copy_005F1718(&sl[i].pos, &D_L39_0024DE00);
+            if (slots[i].flags & 0x100) {
+                copy_005F1718(&slots[i].pos, &D_L39_0024DE00);
             }
-            if (sl[i].moby != 0 && !(sl[i].flags & 8)) {
-                if (sl[i].flags & 0x40) {
-                    func_0038D000(&t, &sl[i].offs, m->mtx);
-                    vec_add_ba(&t, &t, &m->pos);
-                    vec_sub_ba(&d, &t, &sl[i].pos);
-                    copy_005F1718(&sl[i].pos, &t);
+            if (slots[i].moby != 0 && !(slots[i].flags & 8)) {
+                if (slots[i].flags & 0x40) {
+                    func_0038D000(&temp, &slots[i].offs, m->mtx);
+                    vec_add_ba(&temp, &temp, &m->pos);
+                    vec_sub_ba(&delta, &temp, &slots[i].pos);
+                    copy_005F1718(&slots[i].pos, &temp);
                 } else {
-                    sl[i].pos.z -= 1.0f;
-                    vec_sub_ab(&d, &sl[i].moby->pos, &sl[i].pos);
-                    copy_005F1718(&sl[i].pos, &sl[i].moby->pos);
-                    sl[i].pos.z += 1.0f;
+                    slots[i].pos.z -= 1.0f;
+                    vec_sub_ab(&delta, &slots[i].moby->pos, &slots[i].pos);
+                    copy_005F1718(&slots[i].pos, &slots[i].moby->pos);
+                    slots[i].pos.z += 1.0f;
                 }
             } else {
-                qzero(&d);
+                qzero(&delta);
             }
-            vec_sub_ab(&d, &d, &acc);
-            vec_sub_ab(&t, &D_L39_0024DE00, &sl[i].pos);
-            func_0038CF68(&t, &t, 1.0f);
-            dists[i] = func_0038CE68(&t, &d);
-            if (!(sl[i].flags & 0x10)) {
-                r = func_003A3DC8(&sl[i], &sl[i].pos, 0, 0);
-                vols[i] = r * sl[i].vol / 1024;
-                if (!(sl[i].info->b19 & 2)) {
-                    flags[i] |= 8;
+            vec_sub_ab(&delta, &delta, &listener_velocity);
+            vec_sub_ab(&temp, &D_L39_0024DE00, &slots[i].pos);
+            func_0038CF68(&temp, &temp, 1.0f);
+            approach_speeds[i] = func_0038CE68(&temp, &delta);
+            if (!(slots[i].flags & 0x10)) {
+                r = func_003A3DC8(&slots[i], &slots[i].pos, 0, 0);
+                slot_volumes[i] = r * slots[i].vol / 1024;
+                if (!(slots[i].info->b19 & 2)) {
+                    slot_flags[i] |= 8;
                 }
             } else {
-                vols[i] = sl[i].vol;
+                slot_volumes[i] = slots[i].vol;
                 r = 0x400;
-                if (sl[i].flags & 0x200) {
-                    flags[i] |= 8;
+                if (slots[i].flags & 0x200) {
+                    slot_flags[i] |= 8;
                 }
             }
-            if (snd != 0 && !(sl[i].info->b19 & 4) && zero < sl[i].pos.z) {
-                vols[i] /= 2;
+            if (dampened != 0 && !(slots[i].info->b19 & 4) && zero < slots[i].pos.z) {
+                slot_volumes[i] /= 2;
             }
-            flags[i] |= 1;
-            if (r < 0x20 && vols[i] < 0x20 && (sl[i].flags & 4)) {
-                flags[i] = 0x20;
+            slot_flags[i] |= 1;
+            if (r < 0x20 && slot_volumes[i] < 0x20 && (slots[i].flags & 4)) {
+                slot_flags[i] = 0x20;
                 continue;
             }
-            if (((u8)sl[i].flags ^ 1) & 1) {
-                flags[i] |= 2;
-                if (!(sl[i].flags & 0x20) && !(sl[i].info->b19 & 0x10)) {
-                    flags[i] |= 4;
+            if (((u8)slots[i].flags ^ 1) & 1) {
+                slot_flags[i] |= 2;
+                if (!(slots[i].flags & 0x20) && !(slots[i].info->b19 & 0x10)) {
+                    slot_flags[i] |= 4;
                 }
             }
         } else {
-            flags[i] = 0x10;
+            slot_flags[i] = 0x10;
         }
     }
 
     for (i = 0; i < 52; i++) {
         s32 n;
-        if (!(flags[i] & 8) || func_L39_00577818() != 0) {
+        if (!(slot_flags[i] & 8) || func_L39_00577818() != 0) {
             continue;
         }
-        if (sl[i].state == 7) {
+        if (slots[i].state == 7) {
             s32 j, k, m;
             if ((D_L39_00241128 != 0 && D_L39_00241128 != 2) || D_L39_002429AC != 0) {
                 continue;
@@ -334,78 +339,78 @@ s32 func_L39_005F1718(void) {
                 ((G_005F1718 *)D_001FE020)->sA8 = D_L39_0024112C;
             }
             for (k = 0, j = 0; k < 36; j++, k += 6) {
-                sl[i].b5C[k] = func_L39_005F1058(&sl[i], &((G_005F1718 *)D_001FE020)->vecs[j], 0);
+                slots[i].occlusion_history[k] = func_L39_005F1058(&slots[i], &((G_005F1718 *)D_001FE020)->vecs[j], 0);
                 for (m = 1; m < 6; m++) {
-                    sl[i].b5C[k + m] = sl[i].b5C[k];
+                    slots[i].occlusion_history[k + m] = slots[i].occlusion_history[k];
                 }
-                if (sl[i].b5C[k] != 0) {
+                if (slots[i].occlusion_history[k] != 0) {
                     n += 6;
                 }
             }
             if (n >= 36) {
-                vols[i] = 0;
+                slot_volumes[i] = 0;
             } else if (n >= 19) {
-                vols[i] = (36 - n) * vols[i] / 18;
+                slot_volumes[i] = (36 - n) * slot_volumes[i] / 18;
             }
         } else {
             s32 c;
             if ((D_L39_00241128 == 0 || D_L39_00241128 == 2) && D_L39_002429AC == 0) {
                 s32 t2;
-                sl[i].cnt = (sl[i].cnt + 1) % 36;
+                slots[i].occlusion_index = (slots[i].occlusion_index + 1) % 36;
                 t2 = (i ^ D_L39_0024112C) & 1;
-                if (!(sl[i].flags & 4)) {
+                if (!(slots[i].flags & 4)) {
                     t2 = (i & 3) == (D_L39_0024112C & 3);
                 }
                 if (t2) {
-                    sl[i].b5C[sl[i].cnt] = func_L39_005F1058(&sl[i], &pos, 0);
+                    slots[i].occlusion_history[slots[i].occlusion_index] = func_L39_005F1058(&slots[i], &probe_point, 0);
                 } else {
-                    sl[i].b5C[sl[i].cnt] = sl[i].b5C[(sl[i].cnt + 35) % 36];
+                    slots[i].occlusion_history[slots[i].occlusion_index] = slots[i].occlusion_history[(slots[i].occlusion_index + 35) % 36];
                 }
             }
-            c = func_L39_00590A38(sl[i].b5C, 36);
+            c = func_L39_00590A38(slots[i].occlusion_history, 36);
             if (c >= 36) {
-                vols[i] = 0;
+                slot_volumes[i] = 0;
             } else if (c >= 19) {
-                vols[i] = (36 - c) * vols[i] / 18;
+                slot_volumes[i] = (36 - c) * slot_volumes[i] / 18;
             }
         }
     }
 
     for (i = 0; i < 52; i++) {
         s32 h;
-        if (flags[i] == 0) {
+        if (slot_flags[i] == 0) {
             continue;
         }
-        h = sl[i].handle;
-        sl[i].handle = 0xFFFFFFFF;
-        if (flags[i] & 0x20) {
-            if (sl[i].state == 7) {
-                sl[i].moby = 0;
-                sl[i].s40 = 0;
-                sl[i].state = 0;
+        h = slots[i].handle;
+        slots[i].handle = 0xFFFFFFFF;
+        if (slot_flags[i] & 0x20) {
+            if (slots[i].state == 7) {
+                slots[i].moby = 0;
+                slots[i].s40 = 0;
+                slots[i].state = 0;
                 continue;
             }
             func_00193D98(h);
-            sl[i].state = 6;
+            slots[i].state = 6;
             func_00193E80(h, func_003A5550, &((G_005F1718 *)D_001FE020)->slots[i]);
             ((G_005F1718 *)D_001FE020)->slots[i].s4C = ((G_005F1718 *)D_001FE020)->slots[i].b13;
-        } else if (flags[i] & 0x10) {
+        } else if (slot_flags[i] & 0x10) {
             func_00193E80(h, func_003A5550, &((G_005F1718 *)D_001FE020)->slots[i]);
             ((G_005F1718 *)D_001FE020)->slots[i].s4C = ((G_005F1718 *)D_001FE020)->slots[i].b13;
         } else {
             s32 a7 = 0;
             s32 a8 = 0;
-            s32 a9 = sl[i].s14;
+            s32 a9 = slots[i].s14;
             s32 mode = 1;
-            if ((flags[i] & 2) && !(sl[i].flags & 0x100)) {
-                a7 = func_003A3E28(&sl[i], &sl[i].pos);
+            if ((slot_flags[i] & 2) && !(slots[i].flags & 0x100)) {
+                a7 = func_003A3E28(&slots[i], &slots[i].pos);
                 mode = 7;
             }
-            if (flags[i] & 4) {
+            if (slot_flags[i] & 4) {
                 mode |= 8;
                 {
-                    f32 dd = dists[i];
-                    if (sl[i].flags & 2) {
+                    f32 dd = approach_speeds[i];
+                    if (slots[i].flags & 2) {
                         dd *= 500.0f;
                     } else {
                         dd *= 300.0f;
@@ -416,28 +421,28 @@ s32 func_L39_005F1718(void) {
             if (a9 != 0) {
                 mode |= 0x10;
             }
-            if (sl[i].s18 != 0) {
-                a8 += sl[i].s18;
+            if (slots[i].s18 != 0) {
+                a8 += slots[i].s18;
                 mode |= 8;
             }
-            if (snd != 0 && !(sl[i].info->b19 & 8)) {
+            if (dampened != 0 && !(slots[i].info->b19 & 8)) {
                 mode |= 8;
                 a8 -= 0x5F4;
             }
-            if (sl[i].state != 7) {
-                func_00193F08(h, mode, vols[i] > 0x400 ? 0x400 : vols[i], a7, a8, a9, func_003A5550, &((G_005F1718 *)D_001FE020)->slots[i]);
+            if (slots[i].state != 7) {
+                func_00193F08(h, mode, slot_volumes[i] > 0x400 ? 0x400 : slot_volumes[i], a7, a8, a9, func_003A5550, &((G_005F1718 *)D_001FE020)->slots[i]);
                 ((G_005F1718 *)D_001FE020)->slots[i].s4C = ((G_005F1718 *)D_001FE020)->slots[i].b13;
             } else {
-                Info_005F1718 *inf = sl[i].info;
+                Info_005F1718 *inf = slots[i].info;
                 s32 c;
                 if (inf == 0 || (c = ((G_005F1718 *)D_001FE020)->tbl90[inf->s1C]) == -1 || c == 0) {
-                    sl[i].moby = 0;
-                    sl[i].s40 = 0;
-                    sl[i].state = 0;
+                    slots[i].moby = 0;
+                    slots[i].s40 = 0;
+                    slots[i].state = 0;
                 } else {
-                    sl[i].state = 1;
+                    slots[i].state = 1;
                     func_00193D38(((G_005F1718 *)D_001FE020)->tbl90[inf->s1C], inf->s1A,
-                                  vols[i] > 0x400 ? 0x400 : vols[i], a7, a8, a9, func_003A5508, &((G_005F1718 *)D_001FE020)->slots[i]);
+                                  slot_volumes[i] > 0x400 ? 0x400 : slot_volumes[i], a7, a8, a9, func_003A5508, &((G_005F1718 *)D_001FE020)->slots[i]);
                 }
             }
         }
@@ -534,24 +539,28 @@ extern void func_L39_005C2148(void);
 extern void func_00194670(void);
 extern void func_00194668(void);
 
-static __inline__ void track_005F26E8(vu0_v4 *vel, vu0_v4 *cur, vu0_v4 *prev) {
-    vec_sub_ab(vel, cur, prev);
-    *prev = *cur;
+/* Stores cur minus prev in vel, then copies cur to prev. */
+static __inline__ void track_005F26E8(vu0_v4 *velocity, vu0_v4 *position, vu0_v4 *previous) {
+    vec_sub_ab(velocity, position, previous);
+    *previous = *position;
 }
 
+/* Split-screen version of the sound update: computes each slot's volume for every local listener
+   and sends the sum, capped, to the sound driver; applies reverb and master volume changes
+   first. Returns 0. */
 s32 func_L39_005F26E8(void) {
-    s32 *arr[4];
-    vu0_v4 delta;
+    s32 *volumes_by_listener[4];
+    vu0_v4 velocity;
     f32 zero;
-    s32 n;
-    s32 dim;
+    s32 listener_count;
+    s32 dampened;
     s32 i;
     s32 ja, jb, jc, jd, je;
     u8 *p;
-    u32 *fl;
+    u32 *slot_flags;
 
-    n = D_L39_00242914 + 1;
-    dim = D_L39_0024E2D0[0];
+    listener_count = D_L39_00242914 + 1;
+    dampened = D_L39_0024E2D0[0];
     func_00193590();
     zero = 0.0f;
     func_L39_005F1470();
@@ -565,7 +574,7 @@ s32 func_L39_005F26E8(void) {
     ((S_005F26E8 *)D_001FE020)->f43 = 0;
     if (((S_005F26E8 *)D_001FE020)->f1B20 & 2) {
         s32 v = ((S_005F26E8 *)D_001FE020)->vol[1];
-        if (dim) {
+        if (dampened) {
             v = v * 3 / 5;
         }
         ((S_005F26E8 *)D_001FE020)->vol[1] = v;
@@ -588,10 +597,10 @@ s32 func_L39_005F26E8(void) {
         func_00193BB0(5, ((S_005F26E8 *)D_001FE020)->vol[5]);
     }
 
-    fl = (u32 *)0x70000000;
+    slot_flags = (u32 *)0x70000000;
     p = (u8 *)0x70000000 + 0xD0;
-    for (ja = 0; ja < n; ja++) {
-        arr[ja] = (s32 *)p;
+    for (ja = 0; ja < listener_count; ja++) {
+        volumes_by_listener[ja] = (s32 *)p;
         p += 0xD0;
     }
     func_0038CB78((void *)0x70000000, 0, p - (u8 *)0x70000000);
@@ -625,12 +634,12 @@ s32 func_L39_005F26E8(void) {
             ((S_005F26E8 *)D_001FE020)->ent[i].obj = 0;
         }
         if (((S_005F26E8 *)D_001FE020)->ent[i].state == 4 || (((S_005F26E8 *)D_001FE020)->ent[i].state != 6 && dead && ((S_005F26E8 *)D_001FE020)->ent[i].info->f18 != 0)) {
-            fl[i] = 0x20;
+            slot_flags[i] = 0x20;
             continue;
         }
         mode = D_L39_00241128;
         if (mode != 0 && mode != 2 && mode != 6 && ((S_005F26E8 *)D_001FE020)->ent[i].state != 7) {
-            fl[i] = 0x10;
+            slot_flags[i] = 0x10;
             continue;
         }
         {
@@ -639,49 +648,49 @@ s32 func_L39_005F26E8(void) {
                     vu0_v4 tmp;
                     func_0038D000(&tmp, &((S_005F26E8 *)D_001FE020)->ent[i].v30, obj->mC0);
                     vec_add_ba(&tmp, &tmp, &obj->v10);
-                    track_005F26E8(&delta, &tmp, &((S_005F26E8 *)D_001FE020)->ent[i].pos);
+                    track_005F26E8(&velocity, &tmp, &((S_005F26E8 *)D_001FE020)->ent[i].pos);
                 } else {
                     ((S_005F26E8 *)D_001FE020)->ent[i].pos.z -= 1.0f;
-                    track_005F26E8(&delta, &((S_005F26E8 *)D_001FE020)->ent[i].obj->v10, &((S_005F26E8 *)D_001FE020)->ent[i].pos);
+                    track_005F26E8(&velocity, &((S_005F26E8 *)D_001FE020)->ent[i].obj->v10, &((S_005F26E8 *)D_001FE020)->ent[i].pos);
                     ((S_005F26E8 *)D_001FE020)->ent[i].pos.z += 1.0f;
                 }
             } else {
-                qzero(&delta);
+                qzero(&velocity);
             }
         }
         {
-            s32 share[4];
+            s32 listener_shares[4];
             if (!(((S_005F26E8 *)D_001FE020)->ent[i].flags & 0x10)) {
-                for (jb = 0; jb < n; jb++) {
-                    share[jb] = func_003A3DC8(&((S_005F26E8 *)D_001FE020)->ent[i], &((S_005F26E8 *)D_001FE020)->ent[i].pos, D_L39_0024DE80 + jb * 0x460, (void *)1);
-                    arr[jb][i] = share[jb] * ((S_005F26E8 *)D_001FE020)->ent[i].vol / 1024;
+                for (jb = 0; jb < listener_count; jb++) {
+                    listener_shares[jb] = func_003A3DC8(&((S_005F26E8 *)D_001FE020)->ent[i], &((S_005F26E8 *)D_001FE020)->ent[i].pos, D_L39_0024DE80 + jb * 0x460, (void *)1);
+                    volumes_by_listener[jb][i] = listener_shares[jb] * ((S_005F26E8 *)D_001FE020)->ent[i].vol / 1024;
                 }
                 if (!(((S_005F26E8 *)D_001FE020)->ent[i].info->f19 & 2)) {
-                    fl[i] |= 8;
+                    slot_flags[i] |= 8;
                 }
             } else {
-                for (jc = 0; jc < n; jc++) {
-                    share[jc] = 0x400;
-                    arr[jc][i] = ((S_005F26E8 *)D_001FE020)->ent[i].vol;
+                for (jc = 0; jc < listener_count; jc++) {
+                    listener_shares[jc] = 0x400;
+                    volumes_by_listener[jc][i] = ((S_005F26E8 *)D_001FE020)->ent[i].vol;
                 }
             }
-            if (dim && !(((S_005F26E8 *)D_001FE020)->ent[i].info->f19 & 4) && zero < ((S_005F26E8 *)D_001FE020)->ent[i].pos.z) {
-                for (jd = 0; jd < n; jd++) {
-                    arr[jd][i] /= 2;
+            if (dampened && !(((S_005F26E8 *)D_001FE020)->ent[i].info->f19 & 4) && zero < ((S_005F26E8 *)D_001FE020)->ent[i].pos.z) {
+                for (jd = 0; jd < listener_count; jd++) {
+                    volumes_by_listener[jd][i] /= 2;
                 }
             }
-            fl[i] |= 1;
+            slot_flags[i] |= 1;
             {
                 s32 s1 = 0;
                 s32 s2 = 0;
-                for (je = 0; je < n; je++) {
-                    s1 += share[je];
-                    s2 += arr[je][i];
+                for (je = 0; je < listener_count; je++) {
+                    s1 += listener_shares[je];
+                    s2 += volumes_by_listener[je][i];
                 }
                 s1 = s1 < 0x400 - D_L39_002410E8 ? s1 : 0x400 - D_L39_002410E8;
                 s2 = s2 < 0x400 - D_L39_002410E8 ? s2 : 0x400 - D_L39_002410E8;
                 if (s1 < 0x20 && s2 < 0x20 && (((S_005F26E8 *)D_001FE020)->ent[i].flags & 4)) {
-                    fl[i] = 0x20;
+                    slot_flags[i] = 0x20;
                 }
             }
         }
@@ -690,12 +699,12 @@ s32 func_L39_005F26E8(void) {
     for (i = 0; i < 52; i++) {
         u32 f;
         u32 h;
-        if (fl[i] == 0) {
+        if (slot_flags[i] == 0) {
             continue;
         }
         h = ((S_005F26E8 *)D_001FE020)->ent[i].handle;
         ((S_005F26E8 *)D_001FE020)->ent[i].handle = 0xFFFFFFFF;
-        f = fl[i];
+        f = slot_flags[i];
         if (f & 0x20) {
             if (((S_005F26E8 *)D_001FE020)->ent[i].state == 7) {
                 ((S_005F26E8 *)D_001FE020)->ent[i].obj = 0;
@@ -728,8 +737,8 @@ s32 func_L39_005F26E8(void) {
                 pan = func_003A3E28(&((S_005F26E8 *)D_001FE020)->ent[i], &((S_005F26E8 *)D_001FE020)->ent[i].pos);
             }
             sum = 0;
-            for (k = 0; k < n; k++) {
-                sum += arr[k][i];
+            for (k = 0; k < listener_count; k++) {
+                sum += volumes_by_listener[k][i];
             }
             sum = sum < 0x400 - D_L39_002410E8 ? sum : 0x400 - D_L39_002410E8;
             if (((S_005F26E8 *)D_001FE020)->ent[i].state != 7) {

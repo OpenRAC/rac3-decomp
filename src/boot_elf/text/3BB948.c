@@ -46,7 +46,8 @@ extern s32 D_001DA1B4_003BB8E8[];
 extern f32 D_001D8C2C;
 extern s32 func_0038DFB8(f32, s32, s32);
 extern s32 func_003E8128(s32, s32);
-void func_003BB948(s32 a) {
-    func_003E8128(a, ((s32 (*)(s32, s32, f32))func_0038DFB8)(0x20000000, 0x402299DE, D_001D8C2C));
+/* Colors widget a with a blend of two fixed colors at the current pulse value (D_001D8C2C). */
+void func_003BB948(s32 widget_id) {
+    func_003E8128(widget_id, ((s32 (*)(s32, s32, f32))func_0038DFB8)(0x20000000, 0x402299DE, D_001D8C2C));
 }
 /* localdecomp:end func_003BB948 */

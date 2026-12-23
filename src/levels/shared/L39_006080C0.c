@@ -5,36 +5,39 @@ typedef u32 _DWORD;
 int func_00194CC8(unsigned int arg0, int arg1, int arg2, unsigned int arg3, int arg4, unsigned int arg5);
 
 /* from rac4-decomp's func_004EF6D0, renamed, constants adapted */
-int func_L39_006080C0(_DWORD *a1, int a2, int a3, int a4)
+/* Initializes an audio decoder over buffer for the given stream mode and allocates its IOP
+   playback buffer, whose size depends on the mode (24576 for 2, 1024 for 3, else 49152). Returns
+   0 if the allocation fails, else 1. */
+int func_L39_006080C0(_DWORD *dec, int buffer, int buffer_size, int mode)
 {
-  int v6;
-  a1[13] = a2;
-  a1[16] = a3;
-  *a1 = 0;
-  a1[1] = a4;
-  a1[12] = 0;
-  a1[14] = 0;
-  a1[15] = 0;
-  a1[17] = 0;
-  a1[20] = 0;
-  a1[22] = 0;
-  a1[23] = 0;
-  if (a4 == 2)
+  int iop_address;
+  dec[13] = buffer;
+  dec[16] = buffer_size;
+  *dec = 0;
+  dec[1] = mode;
+  dec[12] = 0;
+  dec[14] = 0;
+  dec[15] = 0;
+  dec[17] = 0;
+  dec[20] = 0;
+  dec[22] = 0;
+  dec[23] = 0;
+  if (mode == 2)
   {
-    a1[19] = 24576;
+    dec[19] = 24576;
   }
   else
-    if (a4 == 3)
+    if (mode == 3)
   {
-    a1[19] = 1024;
+    dec[19] = 1024;
   }
   else
   {
-    a1[19] = 49152;
+    dec[19] = 49152;
   }
-  v6 = func_00194CC8((int) a1[19], 4096, 1024, 0, 2, (int) a1[1]);
-  a1[18] = v6;
-  if (v6 < 0)
+  iop_address = func_00194CC8((int) dec[19], 4096, 1024, 0, 2, (int) dec[1]);
+  dec[18] = iop_address;
+  if (iop_address < 0)
     return 0;
   return 1;
 }
@@ -43,6 +46,7 @@ int func_L39_006080C0(_DWORD *a1, int a2, int a3, int a4)
 /* localdecomp:start func_L39_00608158 */
 void func_00194D40();
 
+/* Releases the audio decoder's IOP resources through sound command 0x3C. Returns 1. */
 s32 func_L39_00608158(void) {
     func_00194D40();
     return 1;

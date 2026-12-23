@@ -9,28 +9,30 @@ LINKER_REMNANT("asm/levels", func_L06_004591D0);
 extern float func_0038CF00(Vector *, Vector *);
 extern float func_0038CF38(Vector *, Vector *);
 
-int func_L06_004591F8(Vector *pos, VList *list, unsigned char flag)
+/* Returns the index of the point in list closest to pos, or -1 for no list. With flag set the
+   distance is in 3D, otherwise across x and y only. */
+int func_L06_004591F8(Vector *pos, VList *path, unsigned char use_3d)
 {
     Vector p;
     Vector *pp = &p;
-    float best = 9999999.0f;
-    int found = -1;
+    float best_distance = 9999999.0f;
+    int best_index = -1;
     int i;
-    float d;
+    float distance;
 
     p.q = pos->q;
-    if (list == 0)
+    if (path == 0)
         return -1;
-    for (i = 0; i < list->count; i++) {
-        if (flag)
-            d = func_0038CF00(pp, &list->v[i]);
+    for (i = 0; i < path->count; i++) {
+        if (use_3d)
+            distance = func_0038CF00(pp, &path->v[i]);
         else
-            d = func_0038CF38(pp, &list->v[i]);
-        if (d < best) {
-            best = d;
-            found = i;
+            distance = func_0038CF38(pp, &path->v[i]);
+        if (distance < best_distance) {
+            best_distance = distance;
+            best_index = i;
         }
     }
-    return found;
+    return best_index;
 }
 /* localdecomp:end func_L06_004591F8 */

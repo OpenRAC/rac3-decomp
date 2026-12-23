@@ -14,6 +14,7 @@ extern void func_0039AA38(s32);
 /* localdecomp:start func_0039A6E0 */
 extern void func_0038CB78(void *, s32, s32);
 extern u8 D_0016C690[];
+/* Clears the gadget buffer area and marks its three resident-gadget slots empty (-1). */
 void func_0039A6E0(void) {
     s32 *p;
     s32 i;
@@ -32,16 +33,18 @@ typedef struct { u8 pad[0x34]; s32 arr[8]; } T_00395958;
 extern T_00395958 D_0016C690_0039A748;
 typedef struct { s32 f0; s32 f4; } S_00395958;
 
-void func_0039A748(S_00395958 *arg0, s32 arg1) {
-    if (arg1 != 0) {
-        if (arg0->f4 >= 0) {
-            D_0016C690_0039A748.arr[arg0->f4] = arg0->f0;
-            if (arg0->f4 == D_001D600C) {
-                D_001D600C = arg0->f4 ^ 1;
+/* Disc read callback for a gadget: when the read succeeded, records the gadget as resident in
+   its slot. Marks the request free either way. */
+void func_0039A748(S_00395958 *request, s32 success) {
+    if (success != 0) {
+        if (request->f4 >= 0) {
+            D_0016C690_0039A748.arr[request->f4] = request->f0;
+            if (request->f4 == D_001D600C) {
+                D_001D600C = request->f4 ^ 1;
             }
         }
     }
-    arg0->f0 = -1;
+    request->f0 = -1;
 }
 /* localdecomp:end func_0039A748 */
 
@@ -61,38 +64,41 @@ extern s32 func_003A2630();
 extern s32 D_001D4B38_0039A798;
 __asm__(".extern D_001D4B38_0039A798, 16");
 extern void func_0039A748();
-void func_0039A798(A_003959A8 *a, s32 flag) {
-    s32 t;
-    s32 off;
+/* Disc read callback for a gadget's sound data: sends it to the sound processor's buffer for the
+   slot, waits for the transfer, then reads the gadget's own data. Cancels the request when the
+   read failed. */
+void func_0039A798(A_003959A8 *request, s32 success) {
+    s32 sound_sectors;
+    s32 slot_offset;
     s32 base;
-    s32 h;
-    u8 *o;
-    s32 *r;
-    L_003959A8 l;
-    if (flag == 0) {
-        a->f0 = -1;
+    s32 dma_id;
+    u8 *buffer;
+    s32 *sizes;
+    L_003959A8 dma;
+    if (success == 0) {
+        request->f0 = -1;
         return;
     }
-    t = D_160C40_0039A798.el[a->f0].f10;
-    if (t != 0) {
-        off = a->f4 * 0xC800;
-        o = a->f8;
+    sound_sectors = D_160C40_0039A798.el[request->f0].f10;
+    if (sound_sectors != 0) {
+        slot_offset = request->f4 * 0xC800;
+        buffer = request->f8;
         base = D_001D4B38_0039A798;
-        base = base + off;
-        l.w0 = (s32)o;
-        l.w4 = base;
-        l.w8 = t << 11;
-        l.wC = 0;
-        r = (s32 *)(o + 0x18);
-        *(s32 *)(o + 0x14) = 0xC000;
-        r[10] = 0xC000;
-        r[11] = 0xC000;
+        base = base + slot_offset;
+        dma.w0 = (s32)buffer;
+        dma.w4 = base;
+        dma.w8 = sound_sectors << 11;
+        dma.wC = 0;
+        sizes = (s32 *)(buffer + 0x18);
+        *(s32 *)(buffer + 0x14) = 0xC000;
+        sizes[10] = 0xC000;
+        sizes[11] = 0xC000;
         func_11F0A0(0);
-        h = func_11F1E0(&l, 1);
-        while (func_11F1C0(h) >= 0) {
+        dma_id = func_11F1E0(&dma, 1);
+        while (func_11F1C0(dma_id) >= 0) {
         }
     }
-    func_003A2630(a->f8, D_160C40_0039A798.el[a->f0].f4 + D_160C40_0039A798.g458C, D_160C40_0039A798.el[a->f0].f8, func_0039A748, a);
+    func_003A2630(request->f8, D_160C40_0039A798.el[request->f0].f4 + D_160C40_0039A798.g458C, D_160C40_0039A798.el[request->f0].f8, func_0039A748, request);
 }
 /* localdecomp:end func_0039A798 */
 
@@ -109,21 +115,24 @@ extern s32 func_003A2630();
 extern void func_0039A798();
 /* localdecomp:start func_0039A8B8 */
 extern void func_0039A748();
-s32 func_0039A8B8(s32 a0, s32 a1, s32 a2, s32 a3) {
-    s32 t;
-    if (D_160C40_0039A8B8.el[a0].f8 != 0) {
-        t = D_001D6000_0039A8B8;
-        if (t == -1) {
-            D_001D6000_0039A8B8 = a0;
-            D_001D6004_0039A8B8 = a1;
-            (&D_001D6004_0039A8B8)[1] = a2;
-            if (a1 >= 0) {
-                D_16C690_0039A8B8.f34[a1] = t;
+/* Starts reading a gadget into buffer for a slot, its sound data first unless skip_sounds is
+   set. Returns the read call's result, or 0 when the gadget has no data or another read is
+   pending. */
+s32 func_0039A8B8(s32 gadget_index, s32 slot, s32 buffer, s32 skip_sounds) {
+    s32 pending;
+    if (D_160C40_0039A8B8.el[gadget_index].f8 != 0) {
+        pending = D_001D6000_0039A8B8;
+        if (pending == -1) {
+            D_001D6000_0039A8B8 = gadget_index;
+            D_001D6004_0039A8B8 = slot;
+            (&D_001D6004_0039A8B8)[1] = buffer;
+            if (slot >= 0) {
+                D_16C690_0039A8B8.f34[slot] = pending;
             }
-            if (D_160C40_0039A8B8.el[a0].f10 != 0 && a3 == 0) {
-                return func_003A2630(a2, D_160C40_0039A8B8.el[a0].fC + D_160C40_0039A8B8.g458C, D_160C40_0039A8B8.el[a0].f10, func_0039A798, &D_001D6000_0039A8B8);
+            if (D_160C40_0039A8B8.el[gadget_index].f10 != 0 && skip_sounds == 0) {
+                return func_003A2630(buffer, D_160C40_0039A8B8.el[gadget_index].fC + D_160C40_0039A8B8.g458C, D_160C40_0039A8B8.el[gadget_index].f10, func_0039A798, &D_001D6000_0039A8B8);
             }
-            return func_003A2630(a2, D_160C40_0039A8B8.el[a0].f4 + D_160C40_0039A8B8.g458C, D_160C40_0039A8B8.el[a0].f8, func_0039A748, &D_001D6000_0039A8B8);
+            return func_003A2630(buffer, D_160C40_0039A8B8.el[gadget_index].f4 + D_160C40_0039A8B8.g458C, D_160C40_0039A8B8.el[gadget_index].f8, func_0039A748, &D_001D6000_0039A8B8);
         }
         return 0;
     }
@@ -138,14 +147,16 @@ typedef struct { u8 d[0xC800]; } B_395BC0;
 typedef struct { u8 pad[0x34]; s32 f34[3]; B_395BC0 blk[1]; } S_395BC0b;
 extern S_395BC0 D_160C40_0039A9B0;
 extern S_395BC0b D_16C690_0039A9B0;
-void func_0039A9B0(s32 a, s32 b) {
-    s32 i;
-    for (i = 0; i < 0x30; i++) {
-        if (D_160C40_0039A9B0.e[i].k == a) break;
+/* Looks up the gadget with this id and reads it into the given slot, unless the slot already
+   holds it. */
+void func_0039A9B0(s32 gadget_id, s32 slot) {
+    s32 index;
+    for (index = 0; index < 0x30; index++) {
+        if (D_160C40_0039A9B0.e[index].k == gadget_id) break;
     }
-    if (i == 0x30) return;
-    if (D_16C690_0039A9B0.f34[b] == i) return;
-    func_0039A8B8(i, b, &D_16C690_0039A9B0.blk[b], 0);
+    if (index == 0x30) return;
+    if (D_16C690_0039A9B0.f34[slot] == index) return;
+    func_0039A8B8(index, slot, &D_16C690_0039A9B0.blk[slot], 0);
 }
 /* localdecomp:end func_0039A9B0 */
 
@@ -172,36 +183,38 @@ static __inline__ s32 get_395C48(s32 n) {
     E_395C48 *e = &D_001DAA40[D_001425C0[n]];
     return e->f10;
 }
-void func_0039AA38(s32 id) {
-    s32 a, b, x, y, i, t, k;
-    if (func_0039AC08(id) != 0) return;
+/* Loads a gadget ahead of time into one of the three slots, avoiding the slots that hold the
+   gadgets the hero currently has out or selected. Does nothing when it is already resident. */
+void func_0039AA38(s32 gadget_id) {
+    s32 held_id, gun_id, held_slot, gun_slot, slot, queued_item, queued_index;
+    if (func_0039AC08(gadget_id) != 0) return;
     if (D_001CCFD4[0] != 0) return;
-    i = 0;
-    a = get_395C48(D_1A4BE0.f2614);
-    b = get_395C48(D_001D4C40_0039AA38); /* through $gp (a plain sized extern) it schedules differently */
-    if (b == a) {
-        b = get_395C48(D_00142674[0]);
+    slot = 0;
+    held_id = get_395C48(D_1A4BE0.f2614);
+    gun_id = get_395C48(D_001D4C40_0039AA38); /* through $gp (a plain sized extern) it schedules differently */
+    if (gun_id == held_id) {
+        gun_id = get_395C48(D_00142674[0]);
     }
-    y = -1;
-    if (a == id) a = -1;
-    if (b == id) b = -1;
-    x = -1;
-    for (; i < 3; i++) {
-        s32 e = D_160C40_0039AA38.e[D_16C690_0039AA38.v[i]].id;
-        if (a == e) x = i;
-        if (b == e) y = i;
+    gun_slot = -1;
+    if (held_id == gadget_id) held_id = -1;
+    if (gun_id == gadget_id) gun_id = -1;
+    held_slot = -1;
+    for (; slot < 3; slot++) {
+        s32 e = D_160C40_0039AA38.e[D_16C690_0039AA38.v[slot]].id;
+        if (held_id == e) held_slot = slot;
+        if (gun_id == e) gun_slot = slot;
     }
-    for (i = 0; i == x || i == y; i++);
-    t = D_1A4BE0.f25F8;
-    if (t != 0) {
-        k = D_16C690_0039AA38.v[i];
-        if (k != -1) {
-            if (get_395C48(t) == D_160C40_0039AA38.e[k].id) {
+    for (slot = 0; slot == held_slot || slot == gun_slot; slot++);
+    queued_item = D_1A4BE0.f25F8;
+    if (queued_item != 0) {
+        queued_index = D_16C690_0039AA38.v[slot];
+        if (queued_index != -1) {
+            if (get_395C48(queued_item) == D_160C40_0039AA38.e[queued_index].id) {
                 D_1A4BE0.f25F8 = 0;
             }
         }
     }
-    func_0039A9B0(id, i);
+    func_0039A9B0(gadget_id, slot);
 }
 /* localdecomp:end func_0039AA38 */
 
@@ -213,12 +226,14 @@ typedef struct { u8 pad[0x4590]; E_395E18 e[0x30]; } S_395E18;
 typedef struct { u8 pad[0x34]; s32 v[3]; } T_395E18;
 extern S_395E18 D_160C40[];
 extern T_395E18 D_16C690[];
-s32 func_0039AC08(s32 id) {
-    s32 i, j;
-    for (i = 0; i < 0x30; i++) if (D_160C40[0].e[i].id == id) break;
-    if (i == 0x30) return 1;
-    for (j = 0; j < 3; j++) if (D_16C690[0].v[j] == i) break;
-    return j != 3;
+/* Returns 1 when the gadget is loaded in one of the three slots, or when the id is not a gadget
+   that needs loading; otherwise 0. */
+s32 func_0039AC08(s32 gadget_id) {
+    s32 index, slot;
+    for (index = 0; index < 0x30; index++) if (D_160C40[0].e[index].id == gadget_id) break;
+    if (index == 0x30) return 1;
+    for (slot = 0; slot < 3; slot++) if (D_16C690[0].v[slot] == index) break;
+    return slot != 3;
 }
 /* localdecomp:end func_0039AC08 */
 

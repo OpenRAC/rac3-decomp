@@ -23,20 +23,22 @@ extern s32 D_001D9D00;
 extern void *D_001DA5F0_003CE568;
 extern s32 D_001DA650;
 
+/* Advances and draws every entry of the header at D_001DA5F0 (probably the sky shells), by the
+   ticks since the last call, at most 2. */
 void func_003CE568(void) {
-    s32 temp_s1;
-    s32 temp_s1_2;
-    s32 var_s0;
+    s32 elapsed;
+    s32 steps;
+    s32 i;
 
-    var_s0 = 0;
-    temp_s1 = D_001D9D00 - D_001DA650;
-    temp_s1_2 = (temp_s1 >= 3) ? 2 : temp_s1;
+    i = 0;
+    elapsed = D_001D9D00 - D_001DA650;
+    steps = (elapsed >= 3) ? 2 : elapsed;
     if ((*(s16 *)((u8 *)(D_001DA5F0_003CE568) + 6)) > 0) {
         do {
-            func_003CE450(var_s0, temp_s1_2);
-            func_003CE798_003CE568(var_s0);
-            var_s0 += 1;
-        } while (var_s0 < (*(s16 *)((u8 *)(D_001DA5F0_003CE568) + 6)));
+            func_003CE450(i, steps);
+            func_003CE798_003CE568(i);
+            i += 1;
+        } while (i < (*(s16 *)((u8 *)(D_001DA5F0_003CE568) + 6)));
     }
     D_001DA650 = D_001D9D00;
 }

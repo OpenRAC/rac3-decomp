@@ -33,10 +33,14 @@ extern void func_L01_004F50C8(void *, void *, s32, s32);
 extern void func_L01_004450F0(void *, s32, s32);
 extern void func_0039EF28(void);
 
-void func_L13_003B70E8(M_3B70E8 *m) {
-    P_3B70E8 *p = m->f68;
-    s32 st;
-    unsigned long f;
+/* Update of a level event moby: on entry it triggers the moby at pvar +0, or moves the hero to
+   the cuboid at pvar +8 if the event's progress flag is already set. When the flag becomes set
+   it triggers the moby at pvar +4, sets D_00142713 and refreshes the objectives. Does nothing
+   during cutscenes. */
+void func_L13_003B70E8(M_3B70E8 *moby) {
+    P_3B70E8 *vars = moby->f68;
+    s32 state;
+    unsigned long bits;
 
     if (D_L13_001D6694 == 1 || D_L13_001D6694 == 2) {
         return;
@@ -47,33 +51,33 @@ void func_L13_003B70E8(M_3B70E8 *m) {
     if (D_L13_001D6690 == 2) {
         return;
     }
-    st = m->f20;
-    switch (st) {
+    state = moby->f20;
+    switch (state) {
     case 0:
-        f = D_00142C44[0];
-        if (!(f >> 7)) {
-            T_3B70E8 *t = (T_3B70E8 *)(D_L13_001DF59C + (p->f0 << 8));
+        bits = D_00142C44[0];
+        if (!(bits >> 7)) {
+            T_3B70E8 *t = (T_3B70E8 *)(D_L13_001DF59C + (vars->f0 << 8));
             t->f30 = 0xFF;
             func_L01_00456230(t, 1);
         }
-        if (D_001BBC40[m->fB0 + (D_001D545C << 4)] & 0x80) {
-            char *e = D_L13_001DF680 + (p->f8 << 7);
+        if (D_001BBC40[moby->fB0 + (D_001D545C << 4)] & 0x80) {
+            char *e = D_L13_001DF680 + (vars->f8 << 7);
             func_L01_004F50C8(e + 0x30, e + 0x70, 0, 1);
-            func_L01_004450F0(m, 2, -1);
+            func_L01_004450F0(moby, 2, -1);
         } else {
             D_001A7464[0] = 1;
-            func_L01_004450F0(m, 1, -1);
+            func_L01_004450F0(moby, 1, -1);
         }
         break;
     case 1:
-        if (D_001BBC40[m->fB0 + (D_001D545C << 4)] & 0x80) {
-            T_3B70E8 *t = (T_3B70E8 *)(D_L13_001DF59C + (p->f4 << 8));
+        if (D_001BBC40[moby->fB0 + (D_001D545C << 4)] & 0x80) {
+            T_3B70E8 *t = (T_3B70E8 *)(D_L13_001DF59C + (vars->f4 << 8));
             func_L01_00456230(t, 1);
             t->f30 = 0xFF;
             D_001A7464[0] = 0;
-            D_00142713[0] = st;
+            D_00142713[0] = state;
             func_0039EF28();
-            func_L01_004450F0(m, 2, -1);
+            func_L01_004450F0(moby, 2, -1);
         }
         break;
     case 2:

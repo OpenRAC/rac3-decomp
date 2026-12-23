@@ -59,6 +59,8 @@ extern s32 func_004EBE80(void);
 #define H(o, t) (*(t *)(hero + (o)))
 #define SND(i) (D_001A30B0 + ((i) << 7))
 
+/* Handles the hero sitting in the pod: offers the button prompt and, once it is pressed, holds
+   the hero's controls. */
 static inline void func_L08_00330F68_prompt(u8 *a0, u8 *pv) {
     if (V(0x9C, s16) == 0) {
         u8 *hero = D_001A4BE0;
@@ -78,16 +80,18 @@ static inline void func_L08_00330F68_prompt(u8 *a0, u8 *pv) {
     }
 }
 
-static inline void func_L08_00330F68_ride(u8 *a0, u8 *pv, s32 hud) {
-    u8 *snd;
+/* Starts the pod along its path, forward when below the 425 water height and backward when
+   above; lock_hero also freezes the hero. */
+static inline void func_L08_00330F68_ride(u8 *a0, u8 *pv, s32 lock_hero) {
+    u8 *sound;
     V(0x74, s32) = 0;
     V(0x84, f32) = V(0x70, f32) * 0.020000001f;
     if (V(0x78, s32) != -1 && M(0xB2, s16) != 0xAD && M(0xB2, s16) != 0xAE) {
-        if (hud) {
+        if (lock_hero) {
             u8 *hero = D_001A4BE0;
             H(0x212, s16) = 2;
         }
-        if (V(0x80, s32) == -1 || (snd = SND(V(0x80, s32)), *(u8 **)(snd + 0xDC) != a0) || snd[0xD0] == 0) {
+        if (V(0x80, s32) == -1 || (sound = SND(V(0x80, s32)), *(u8 **)(sound + 0xDC) != a0) || sound[0xD0] == 0) {
             V(0x80, s32) = func_0048D058(0, 4, a0);
         }
         func_004279B0(a0, 2, -1);
@@ -106,11 +110,11 @@ static inline void func_L08_00330F68_ride(u8 *a0, u8 *pv, s32 hud) {
             }
         }
     } else if (V(0x78, s32) != 0 && (u16)M(0xB2, s16) - 0xAD < 2U) {
-        if (hud) {
+        if (lock_hero) {
             u8 *hero = D_001A4BE0;
             H(0x212, s16) = 2;
         }
-        if (V(0x80, s32) == -1 || (snd = SND(V(0x80, s32)), *(u8 **)(snd + 0xDC) != a0) || snd[0xD0] == 0) {
+        if (V(0x80, s32) == -1 || (sound = SND(V(0x80, s32)), *(u8 **)(sound + 0xDC) != a0) || sound[0xD0] == 0) {
             V(0x80, s32) = func_0048D058(0, 4, a0);
         }
         func_004279B0(a0, 2, -1);
@@ -132,13 +136,13 @@ static inline void func_L08_00330F68_ride(u8 *a0, u8 *pv, s32 hud) {
 }
 
 void func_L08_00330F68(u8 *a0) {
-    vu0_v4 saved;
-    vu0_v4 savedRot;
-    vu0_v4 v;
-    vu0_v4 v2;
+    vu0_v4 old_position;
+    vu0_v4 old_rotation;
+    vu0_v4 next_point;
+    vu0_v4 step;
     u8 *pv;
     u8 *hero;
-    u8 *snd;
+    u8 *sound;
     vu0_q *path;
     u8 *t;
     u8 *o;
@@ -149,9 +153,9 @@ void func_L08_00330F68(u8 *a0) {
     s32 a;
     f32 f;
 
-    saved = M(0x10, vu0_v4);
+    old_position = M(0x10, vu0_v4);
     pv = M(0x68, u8 *);
-    savedRot = M(0xF0, vu0_v4);
+    old_rotation = M(0xF0, vu0_v4);
     switch (M(0x20, u8)) {
     case 0:
         if (V(0xA4, s32) != -1) {
@@ -273,7 +277,7 @@ void func_L08_00330F68(u8 *a0) {
         }
         if (V(0x74, s32) >= *(s32 *)path) {
             V(0xBC, s32) = 0;
-            if (V(0x80, s32) != -1 && (snd = SND(V(0x80, s32)), *(u8 **)(snd + 0xDC) == a0) && snd[0xD0] != 0) {
+            if (V(0x80, s32) != -1 && (sound = SND(V(0x80, s32)), *(u8 **)(sound + 0xDC) == a0) && sound[0xD0] != 0) {
                 func_0048CCE0(V(0x80, s32));
             }
             V(0x80, s32) = -1;
@@ -283,13 +287,13 @@ void func_L08_00330F68(u8 *a0) {
                 func_0042AFF8(*(f32 *)(V(0x90, u8 *) + 0x78), 6.2831859e-05f, 6.981317e-05f, 0.0069813174f, a0 + 0xF8, pv + 0x94, 0);
             }
             *(vu0_q *)(V(0x7C, u8 *) + 0xF0) = M(0xF0, vu0_q);
-            v = *(vu0_v4 *)&path[V(0x74, s32) + 1];
-            vec_sub_ba(&v2, &v, a0 + 0x10);
-            func_003F1DE0(V(0x84, f32), &v2, &v2);
-            vec_add_ab(a0 + 0x10, a0 + 0x10, &v2);
+            next_point = *(vu0_v4 *)&path[V(0x74, s32) + 1];
+            vec_sub_ba(&step, &next_point, a0 + 0x10);
+            func_003F1DE0(V(0x84, f32), &step, &step);
+            vec_add_ab(a0 + 0x10, a0 + 0x10, &step);
             *(vu0_q *)(V(0x7C, u8 *) + 0x10) = M(0x10, vu0_q);
             *(f32 *)(V(0x7C, u8 *) + 0x18) += 1.0f;
-            if (func_003F1C98(a0 + 0x10, &v) < 0.5f) {
+            if (func_003F1C98(a0 + 0x10, &next_point) < 0.5f) {
                 V(0x74, s32)++;
             }
             if (V(0x74, s32) >= *(s32 *)path - 6 && V(0x84, f32) >= 0.060000002f) {
@@ -308,7 +312,7 @@ void func_L08_00330F68(u8 *a0) {
         }
         path = D_0021D140[V(0x78, s32)];
         if (V(0x74, s32) < 0) {
-            if (V(0x80, s32) != -1 && (snd = SND(V(0x80, s32)), *(u8 **)(snd + 0xDC) == a0) && snd[0xD0] != 0) {
+            if (V(0x80, s32) != -1 && (sound = SND(V(0x80, s32)), *(u8 **)(sound + 0xDC) == a0) && sound[0xD0] != 0) {
                 func_0048CCE0(V(0x80, s32));
             }
             V(0x80, s32) = -1;
@@ -318,13 +322,13 @@ void func_L08_00330F68(u8 *a0) {
                 func_0042AFF8(*(f32 *)(V(0x90, u8 *) + 0x78), 6.2831859e-05f, 6.981317e-05f, 0.0069813174f, a0 + 0xF8, pv + 0x94, 0);
             }
             *(vu0_q *)(V(0x7C, u8 *) + 0xF0) = M(0xF0, vu0_q);
-            v = *(vu0_v4 *)&path[V(0x74, s32) + 1];
-            vec_sub_ba(&v2, &v, a0 + 0x10);
-            func_003F1DE0(V(0x84, f32), &v2, &v2);
-            vec_add_ab(a0 + 0x10, a0 + 0x10, &v2);
+            next_point = *(vu0_v4 *)&path[V(0x74, s32) + 1];
+            vec_sub_ba(&step, &next_point, a0 + 0x10);
+            func_003F1DE0(V(0x84, f32), &step, &step);
+            vec_add_ab(a0 + 0x10, a0 + 0x10, &step);
             *(vu0_q *)(V(0x7C, u8 *) + 0x10) = M(0x10, vu0_q);
             *(f32 *)(V(0x7C, u8 *) + 0x18) += 1.0f;
-            if (func_003F1C98(a0 + 0x10, &v) < 0.5f) {
+            if (func_003F1C98(a0 + 0x10, &next_point) < 0.5f) {
                 V(0x74, s32)--;
             }
             if (V(0x74, s32) < 7 && V(0x84, f32) >= 0.060000002f) {
@@ -355,8 +359,8 @@ void func_L08_00330F68(u8 *a0) {
         break;
     }
     func_0041F080(V(0x7C, u8 *));
-    vec_sub_ba(&v, a0 + 0x10, &saved);
-    func_0042FD50(pv + 0x30, &v, &savedRot, a0 + 0xF0);
+    vec_sub_ba(&next_point, a0 + 0x10, &old_position);
+    func_0042FD50(pv + 0x30, &next_point, &old_rotation, a0 + 0xF0);
     if (V(0xB4, s32) == V(0xA8, s32)) {
         V(0xB8, f32) += 0.03f;
         if (V(0xB8, f32) > 1.0f) {

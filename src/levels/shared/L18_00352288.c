@@ -46,21 +46,23 @@ typedef struct G_352288 {
 extern void func_L18_00351908(void *);
 extern G_352288 D_001A4BE0;
 
-void func_L18_00352288(void *arg0) {
-    u8 *v = *(u8 **)((u8 *)arg0 + 0x68);
+/* Update of the vehicle while it is left to drift: damps its sideways velocity, applies gravity
+   (twice as strong when the hero is not riding it) and moves it. */
+void func_L18_00352288(void *moby) {
+    u8 *pvars = *(u8 **)((u8 *)moby + 0x68);
 
-    *(f32 *)(v + 0x290) = *(f32 *)(v + 0x290) - *(f32 *)(v + 0x290) * 0.060000002f;
-    if (fabs_asm(*(f32 *)(v + 0x290)) < 0.001f) {
-        *(f32 *)(v + 0x290) = 0.0f;
+    *(f32 *)(pvars + 0x290) = *(f32 *)(pvars + 0x290) - *(f32 *)(pvars + 0x290) * 0.060000002f;
+    if (fabs_asm(*(f32 *)(pvars + 0x290)) < 0.001f) {
+        *(f32 *)(pvars + 0x290) = 0.0f;
     }
-    *(f32 *)(v + 0x294) = *(f32 *)(v + 0x294) - *(f32 *)(v + 0x294) * 0.060000002f;
-    if (fabs_asm(*(f32 *)(v + 0x294)) < 0.001f) {
-        *(f32 *)(v + 0x294) = 0.0f;
+    *(f32 *)(pvars + 0x294) = *(f32 *)(pvars + 0x294) - *(f32 *)(pvars + 0x294) * 0.060000002f;
+    if (fabs_asm(*(f32 *)(pvars + 0x294)) < 0.001f) {
+        *(f32 *)(pvars + 0x294) = 0.0f;
     }
-    *(f32 *)(v + 0x298) -= 0.00392f;
-    if (D_001A4BE0.x25C4 != 0x31 || D_001A4BE0.x19E0 != arg0) {
-        *(f32 *)(v + 0x298) -= 0.00392f;
+    *(f32 *)(pvars + 0x298) -= 0.00392f;
+    if (D_001A4BE0.x25C4 != 0x31 || D_001A4BE0.x19E0 != moby) {
+        *(f32 *)(pvars + 0x298) -= 0.00392f;
     }
-    func_L18_00351908(arg0);
+    func_L18_00351908(moby);
 }
 /* localdecomp:end func_L18_00352288 */

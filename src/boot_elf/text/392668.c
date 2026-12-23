@@ -19,6 +19,7 @@ LINKER_REMNANT("asm/boot_elf/remnants", func_00392668);
 extern void func_12C4B0(s32);
 extern s32 D_001D4CF8[];
 
+/* Sends the current display environment to the GS. */
 void func_00392670(void) {
     func_12C4B0(D_001D4CF8[0]);
 }

@@ -39,26 +39,29 @@ extern s32 func_L39_005B43C8(s32, s32);
 extern s32 func_0038CAD0(void *);
 extern void func_0038CE20(void *, void *, f32);
 
-void func_L39_005665D0(O_005665D0 *o) {
+/* Update function for a burst of up to 10 pieces: each flies out with drag, then flutters down
+   swaying, fades for 50 frames and ends. The moby is removed once all pieces are done, and draws
+   through a callback until then. */
+void func_L39_005665D0(O_005665D0 *moby) {
     vu0_v4 w;
     vu0_v4 t;
-    S_005665D0 *s;
+    S_005665D0 *pvars;
     s32 i;
-    s32 done;
+    s32 finished;
     f32 a, b, c, ang, sn, sn2, r, e, f, g;
 
-    s = o->s;
-    w = o->pos;
-    w.w = s->f3D8 * 3.0f;
-    done = 0;
-    for (i = 0; i < s->count && i < 10; i++) {
-        P_005665D0 *h = &s->p[i];
+    pvars = moby->s;
+    w = moby->pos;
+    w.w = pvars->f3D8 * 3.0f;
+    finished = 0;
+    for (i = 0; i < pvars->count && i < 10; i++) {
+        P_005665D0 *h = &pvars->p[i];
         a = h->f0C;
         b = h->f4C;
         c = h->f1C;
         switch (h->state) {
         case 0: {
-            P_005665D0 *q = &s->p[i];
+            P_005665D0 *q = &pvars->p[i];
             q->f48 = func_0038D160(q->vel[0], q->vel[1]);
             q->f44 = 3.1415927f;
             q->state = 1;
@@ -67,8 +70,8 @@ void func_L39_005665D0(O_005665D0 *o) {
         }
         case 1: {
             P_005665D0 *q;
-            vec_add_ab(s->p[i].pos, s->p[i].pos, s->p[i].vel);
-            q = &s->p[i];
+            vec_add_ab(pvars->p[i].pos, pvars->p[i].pos, pvars->p[i].vel);
+            q = &pvars->p[i];
             func_0038CE20(q->vel, q->vel, 0.90400004f);
             if (func_0038CAD0(&q->timer)) {
                 func_0038CE20(&t, q->f30, -b);
@@ -83,7 +86,7 @@ void func_L39_005665D0(O_005665D0 *o) {
         }
         case 2: {
             P_005665D0 *q;
-            P_005665D0 *u = &s->p[i];
+            P_005665D0 *u = &pvars->p[i];
             f32 k;
             u->acc[2] -= c;
             ang = func_L01_0044AE78(u->f5C * a);
@@ -97,7 +100,7 @@ void func_L39_005665D0(O_005665D0 *o) {
             k = 1.5707964f;
             f = b * sn;
             f = f * sn;
-            q = &s->p[i];
+            q = &pvars->p[i];
             q->f44 = -(q->f58 * sn + k);
             f = f * (q->f58 / k);
             f = f * 0.5f;
@@ -110,14 +113,14 @@ void func_L39_005665D0(O_005665D0 *o) {
             if (fabs_asm(ang) < 0.1f) {
                 q->f58 = func_L39_005B4410(30.0f, 60.0f) * 0.017453292f;
             }
-            if (q->pos[2] < s->f3D4 || func_0038CAD0(&q->timer)) {
+            if (q->pos[2] < pvars->f3D4 || func_0038CAD0(&q->timer)) {
                 q->state = 3;
                 q->timer = 50;
             }
             break;
         }
         case 3: {
-            P_005665D0 *q = &s->p[i];
+            P_005665D0 *q = &pvars->p[i];
             q->f44 = (q->f44 + 1.5707964f) * 0.94f - 1.5707964f;
             q->b55 = (s32)((f32)q->timer / 50.0f * 127.0f);
             if (func_0038CAD0(&q->timer)) {
@@ -127,23 +130,23 @@ void func_L39_005665D0(O_005665D0 *o) {
             break;
         }
         case 4:
-            done++;
+            finished++;
             break;
         }
         {
-            P_005665D0 *z = &s->p[i];
+            P_005665D0 *z = &pvars->p[i];
             z->f0C = a;
             z->f4C = b;
             z->f1C = c;
             z->f5C += 1.0f;
         }
     }
-    func_L01_004450F0(o, 1, -1);
-    if (done == s->count) {
-        func_L01_004450F0(o, 4, -1);
-        func_003C2880(o);
-    } else if (o->b20 != 0 && o->b20 != 4) {
-        func_L01_00404808(func_L01_003D5F28, o);
+    func_L01_004450F0(moby, 1, -1);
+    if (finished == pvars->count) {
+        func_L01_004450F0(moby, 4, -1);
+        func_003C2880(moby);
+    } else if (moby->b20 != 0 && moby->b20 != 4) {
+        func_L01_00404808(func_L01_003D5F28, moby);
     }
 }
 /* localdecomp:end func_L39_005665D0 */

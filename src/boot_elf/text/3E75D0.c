@@ -26,6 +26,7 @@ extern void func_003877A0();
 /* localdecomp:start func_003E75D0 */
 extern void func_00389620();
  
+/* Opens a DMA chain section with argument 0. */
 void func_003E75D0(void) {
     func_00389620(0);
 }
@@ -34,6 +35,7 @@ void func_003E75D0(void) {
 /* localdecomp:start func_003E75F0 */
 extern void func_00389750();
  
+/* Closes the current DMA chain section. */
 void func_003E75F0(void) {
     func_00389750();
 }
@@ -62,21 +64,23 @@ extern f32 D_001D96A0;
 extern f32 D_001D96A4;
 extern f32 D_001D96A8;
 extern f32 D_001D96AC;
-/* from rac4-decomp's func_00501988 */
+/* Recomputes the two GUI screen scale factors: stored width over the mode's width, and stored
+   height over the mode's height. Taken from rac4-decomp's func_00501988. */
 void func_003E7620(void) {
-    f32 a = D_001D9698;
-    f32 b = D_001D96A0;
-    f32 c = D_001D969C;
-    f32 d = D_001D96A4;
-    D_001D96A8 = a / b;
-    D_001D96AC = c / d;
+    f32 width = D_001D9698;
+    f32 mode_width = D_001D96A0;
+    f32 height = D_001D969C;
+    f32 mode_height = D_001D96A4;
+    D_001D96A8 = width / mode_width;
+    D_001D96AC = height / mode_height;
 }
 /* localdecomp:end func_003E7620 */
 
 /* localdecomp:start func_003E7658 */
 extern f32 D_001D96A8;
 extern f32 D_001D96AC;
-void func_003E7658(f32 *a, f32 *b) { *a = D_001D96A8; *b = D_001D96AC; }
+/* Returns the two GUI screen scale factors through the pointers. */
+void func_003E7658(f32 *scale_x, f32 *scale_y) { *scale_x = D_001D96A8; *scale_y = D_001D96AC; }
 /* localdecomp:end func_003E7658 */
 
 /* localdecomp:start func_003E7670 */
@@ -93,9 +97,11 @@ extern s32 D_001D9694;
 extern f32 D_001D96B0;
 extern f32 D_001D96B4;
 extern void func_00391068(f32 *, f32 *, s32);
-/* the frontbin copy is func_003E72B8 (src/frontbin/3E7188.c) */
+/* Sets up the GUI screen dimensions: 512 wide and 416 (mode 0) or 448 (mode 1) high, unit scales
+   and zero offsets, then derives two vertical text metrics from the current font. The frontbin
+   copy is func_003E72B8 (src/frontbin/3E7188.c). */
 void func_003E7670(s32 mode) {
-    f32 v[2];
+    f32 metrics[2];
     D_001D9688 = 1.0f;
     D_001D968C = 1.0f;
     D_001D9690 = 0;
@@ -114,9 +120,9 @@ void func_003E7670(s32 mode) {
         break;
     }
     func_003E7620();
-    v[1] = v[0] = 0.0f;
-    func_00391068(&v[0], &v[1], 1);
-    D_001D96B0 = v[0] * 1.0769231f / D_001D969C;
-    D_001D96B4 = (v[1] + v[0] * 0.5f) * 1.0769231f / D_001D969C;
+    metrics[1] = metrics[0] = 0.0f;
+    func_00391068(&metrics[0], &metrics[1], 1);
+    D_001D96B0 = metrics[0] * 1.0769231f / D_001D969C;
+    D_001D96B4 = (metrics[1] + metrics[0] * 0.5f) * 1.0769231f / D_001D969C;
 }
 /* localdecomp:end func_003E7670 */

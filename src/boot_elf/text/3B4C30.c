@@ -10,7 +10,7 @@ extern void (*D_00226A00[])(s32);
 /* --- end of declarations from other files --- */
 
 
-typedef struct { s32 x0; s32 x4; s32 x8; s32 xC; } E_3AF2C0;
+typedef struct { s32 element_id; s32 text_id; s32 x8; s32 xC; } E_3AF2C0;
 extern f32 D_001D894C;
 extern f32 D_001D8940;
 extern f32 D_001D8944;
@@ -68,6 +68,9 @@ __asm__(".extern D_001D8950, 4");
 __asm__(".extern D_001D8958, 4");
 __asm__(".extern D_001D8954, 4");
 extern s32 func_003B5418(s32);
+/* Enter callback of the five-item menu screen: creates its background panels and highlight, adds
+   one text item per entry of D_00337640 (string 0x169C gets its own style and position), lays
+   them out vertically and adds the animated corner quads. */
 void func_003B4C30(void) {
     f32 half = 0.5f;
     f32 one = 1.0f;
@@ -75,7 +78,7 @@ void func_003B4C30(void) {
     f32 zero;
     s32 i, j;
     E_3AF2C0 *e;
-    f32 y, step;
+    f32 y, item_spacing;
     func_003E92A8(0xD0000, 0x3D, 0x332299DE, half, half, one, one, D_001D894C);
     func_003E92A8(0xD0001, 0x3E, 0x332299DE, half, half, one, one, D_001D894C);
     func_003E92A8(0xD0002, 0x3F, 0x331465B7, half, half, one, one, D_001D894C);
@@ -86,30 +89,30 @@ void func_003B4C30(void) {
     func_003E8700(0x10, 0xD000B);
     func_003B5418(0xD0025);
     for (i = 0; i < 5; i++) {
-        if (D_00337640_003B4C30[i].x4 == 0x169C) {
-            func_003E9710(D_00337640_003B4C30[i].x0, func_003823D0(0x169C), 0x8066CCFF, 0.5f, 0.0f, 0.465f, 0.078f, 1.0f);
-            func_003E7BF0(D_00337640_003B4C30[i].x0, 0x40, 1);
-            func_003E91F0(D_00337640_003B4C30[i].x0, 1, 1);
+        if (D_00337640_003B4C30[i].text_id == 0x169C) {
+            func_003E9710(D_00337640_003B4C30[i].element_id, func_003823D0(0x169C), 0x8066CCFF, 0.5f, 0.0f, 0.465f, 0.078f, 1.0f);
+            func_003E7BF0(D_00337640_003B4C30[i].element_id, 0x40, 1);
+            func_003E91F0(D_00337640_003B4C30[i].element_id, 1, 1);
         } else {
             zero = 0.0f;
             one2 = 1.0f;
-            func_003E93A0(D_00337640_003B4C30[i].x0, func_003823D0(D_00337640_003B4C30[i].x4), 0x8066CCFF, zero, zero, one2, one2);
-            func_003E7BF0(D_00337640_003B4C30[i].x0, 0x40, 1);
-            func_003E8C50(D_00337640_003B4C30[i].x0, 0.425f, 0.85f);
-            func_003E8D10(D_00337640_003B4C30[i].x0, 1);
+            func_003E93A0(D_00337640_003B4C30[i].element_id, func_003823D0(D_00337640_003B4C30[i].text_id), 0x8066CCFF, zero, zero, one2, one2);
+            func_003E7BF0(D_00337640_003B4C30[i].element_id, 0x40, 1);
+            func_003E8C50(D_00337640_003B4C30[i].element_id, 0.425f, 0.85f);
+            func_003E8D10(D_00337640_003B4C30[i].element_id, 1);
         }
-        func_003E89E8(0xD0025, D_00337640_003B4C30[i].x0);
+        func_003E89E8(0xD0025, D_00337640_003B4C30[i].element_id);
     }
     func_003E8700(0x11, 0xD0025);
     {
-    s32 id = 0x169C;
-    step = D_001D8940;
+    s32 special_text_id = 0x169C;
+    item_spacing = D_001D8940;
     y = D_001D8944;
     for (i = 4, j = 0; i >= 0; i--, j++) {
-        if (D_00337640_003B4C30[j].x4 == id) y = 0.558f;
-        func_003E7770(D_00337640_003B4C30[j].x0, 0.5f, y);
-        if (D_00337640_003B4C30[j].x4 == id) y = 0.647f;
-        else y += step;
+        if (D_00337640_003B4C30[j].text_id == special_text_id) y = 0.558f;
+        func_003E7770(D_00337640_003B4C30[j].element_id, 0.5f, y);
+        if (D_00337640_003B4C30[j].text_id == special_text_id) y = 0.647f;
+        else y += item_spacing;
     }
     }
     func_003E94F0(0x5B0000, 0x332299DE, 0xED5A, D_001D8950, D_001D8958, -0.07f, 0.08615385f);
@@ -137,16 +140,19 @@ __asm__(".extern D_001D8974, 4");
 __asm__(".extern D_001D8978, 4");
 __asm__(".extern D_001D8998, 8");
 __asm__(".extern D_001D8980, 8");
-void func_003B5088(void *arg0) {
+/* Update callback of the menu screen: moves the selection with up and down over enabled entries,
+   runs the selected entry's action on cross, closes the screen when func_003BB478 asks, then
+   animates the highlight and colors the items. */
+void func_003B5088(void *screen) {
     s32 i;
-    s32 t;
+    s32 pressed;
     s32 found;
     for (i = 0; i < 4; i++) {
         func_003E7770(i + 0x5B0002, 0.5f, D_001D8960[i]);
         func_003E85A8(i + 0x5B0002, D_001D8970, 0.006667f);
     }
-    t = *(s32 *)(D_001D52FC_003B5088 + 0x1C4);
-    if (t & 0x4000) {
+    pressed = *(s32 *)(D_001D52FC_003B5088 + 0x1C4);
+    if (pressed & 0x4000) {
         found = 0;
         do {
             D_001D8948++;
@@ -154,7 +160,7 @@ void func_003B5088(void *arg0) {
             if (D_00337640[D_001D8948].b8) found = 1;
         } while (found == 0);
         func_003A5748(3, 0, 0);
-    } else if (t & 0x1000) {
+    } else if (pressed & 0x1000) {
         found = 0;
         do {
             D_001D8948--;
@@ -162,15 +168,15 @@ void func_003B5088(void *arg0) {
             if (D_00337640[D_001D8948].b8) found = 1;
         } while (found == 0);
         func_003A5748(3, 0, 0);
-    } else if (t & 0x40) {
+    } else if (pressed & 0x40) {
         if (D_00337640[D_001D8948].b8 && D_00337640[D_001D8948].fnC) {
             D_00337640[D_001D8948].fnC();
             func_003A5748(4, 0, 0);
         }
-    } else if (!(t & 0x910)) {
+    } else if (!(pressed & 0x910)) {
         if (func_003BB478()) {
             func_003BB480();
-            func_003E73B0(arg0);
+            func_003E73B0(screen);
         }
     }
     if (D_001DA13C == 0) {

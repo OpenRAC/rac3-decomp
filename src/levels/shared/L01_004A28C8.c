@@ -99,31 +99,34 @@ extern s32 func_L01_00516470(s32, f32, f32);
 extern s32 func_L01_00517538(s32, f32, f32);
 extern s32 func_L01_00516FD8(s32, s32);
 
+/* Refreshes the selected help message: formats its number (newest is highest) and, when the
+   selection changes, sets the text box, narrowed to make room if the message has a picture.
+   Shows an empty box when there are no messages. */
 void func_L01_004A28C8(void) {
-    s32 t;
-    s32 d0;
-    s32 d1;
-    s32 d2;
+    s32 number;
+    s32 ones;
+    s32 tens;
+    s32 hundreds;
 
     func_0038E150(1);
     if (D_L01_001D96C0 != 0) {
-        t = D_L01_001D96C0 - func_003B9C58(func_003B9BD0(0));
-        D_L01_001D96C4 = t - 1;
-        d0 = t % 10;
-        d1 = t / 10 % 10;
-        d2 = t / 100 % 10;
-        if (d2 != 0) {
-            D_L01_001D96D8[0] = d2 + '0';
-            D_L01_001D96D8[1] = d1 + '0';
-            D_L01_001D96D8[2] = d0 + '0';
+        number = D_L01_001D96C0 - func_003B9C58(func_003B9BD0(0));
+        D_L01_001D96C4 = number - 1;
+        ones = number % 10;
+        tens = number / 10 % 10;
+        hundreds = number / 100 % 10;
+        if (hundreds != 0) {
+            D_L01_001D96D8[0] = hundreds + '0';
+            D_L01_001D96D8[1] = tens + '0';
+            D_L01_001D96D8[2] = ones + '0';
             D_L01_001D96D8[3] = 0;
-        } else if (d1 != 0) {
+        } else if (tens != 0) {
             D_L01_001D96D8[2] = 0;
-            D_L01_001D96D8[0] = d1 + '0';
-            D_L01_001D96D8[1] = d0 + '0';
+            D_L01_001D96D8[0] = tens + '0';
+            D_L01_001D96D8[1] = ones + '0';
         } else {
             D_L01_001D96D8[1] = 0;
-            D_L01_001D96D8[0] = d0 + '0';
+            D_L01_001D96D8[0] = ones + '0';
         }
         if (D_L01_001D96C4 >= 0) {
             if (D_L01_001D96C8 != D_L01_001D96C4) {
@@ -155,7 +158,7 @@ void func_L01_004A28C8(void) {
 
 /* localdecomp:start func_L01_004A2BE0 */
 __asm__(".extern D_L01_001D96C0, 4");
-typedef struct { s32 f0; s32 f4; s32 f8; s32 fC; s32 f10; s32 f14; f32 f18; f32 f1C; f32 f20; f32 a24[4]; f32 a34[4]; f32 a44[4]; } S_L01_004A2BE0;
+typedef struct { s32 buffer_size; s32 cell_buffer; s32 parent_id; s32 row_count; s32 visible_rows; s32 column_count; f32 text_scale; f32 top_y; f32 row_spacing; f32 column_x[4]; f32 a34[4]; f32 a44[4]; } S_L01_004A2BE0;
 extern s32 D_L01_001D96EC;
 __asm__(".extern D_L01_001D96EC, 4");
 extern f32 D_L01_001D9714;
@@ -175,56 +178,58 @@ extern void func_L01_00498F18(void *, s32, s32);
 extern s32 func_003B9E30(void *, s32, s32);
 extern void func_L01_004A32E0(s32, u8 *, f32, f32);
 
+/* Creates the help log's list with one line per seen message, newest first, each holding the
+   message text shortened to fit. Does nothing when none have been seen. */
 void func_L01_004A2BE0(void) {
-    u8 buf[0x40];
-    S_L01_004A2BE0 s;
+    u8 line_text[0x40];
+    S_L01_004A2BE0 desc;
     s32 i;
-    s32 n;
-    s32 saved;
-    func_0011A264(buf, 0, 0x40);
+    s32 message_count;
+    s32 saved_font;
+    func_0011A264(line_text, 0, 0x40);
     D_L01_001D96C0 = 0;
     for (i = 0; i < 0x190; i++) {
         if (D_001A8EC8[i] != 0) {
             D_L01_001D96C0++;
         }
     }
-    n = D_L01_001D96C0;
-    if (n == 0) {
+    message_count = D_L01_001D96C0;
+    if (message_count == 0) {
         return;
     }
-    s.f0 = 0x4F000;
-    s.f4 = D_L01_001D96EC;
-    s.f8 = 0x14;
-    s.fC = n;
-    s.f10 = n < 7 ? n : 6;
-    s.f14 = 1;
-    s.f18 = 1.0f;
-    s.f1C = D_L01_001D9714;
-    s.f20 = D_L01_001D9718;
-    s.a24[0] = 0.5f;
-    s.a24[1] = 1.0f;
-    s.a24[2] = 1.0f;
-    s.a24[3] = 1.0f;
-    s.a34[0] = 0.79520601f;
-    s.a34[1] = 0.0f;
-    s.a34[2] = 0.0f;
-    s.a34[3] = 0.0f;
-    s.a44[0] = 0.0f;
-    s.a44[1] = 0.0f;
-    s.a44[2] = 0.0f;
-    s.a44[3] = 0.0f;
-    func_003B9C68(func_003B9BD0(0), &s);
+    desc.buffer_size = 0x4F000;
+    desc.cell_buffer = D_L01_001D96EC;
+    desc.parent_id = 0x14;
+    desc.row_count = message_count;
+    desc.visible_rows = message_count < 7 ? message_count : 6;
+    desc.column_count = 1;
+    desc.text_scale = 1.0f;
+    desc.top_y = D_L01_001D9714;
+    desc.row_spacing = D_L01_001D9718;
+    desc.column_x[0] = 0.5f;
+    desc.column_x[1] = 1.0f;
+    desc.column_x[2] = 1.0f;
+    desc.column_x[3] = 1.0f;
+    desc.a34[0] = 0.79520601f;
+    desc.a34[1] = 0.0f;
+    desc.a34[2] = 0.0f;
+    desc.a34[3] = 0.0f;
+    desc.a44[0] = 0.0f;
+    desc.a44[1] = 0.0f;
+    desc.a44[2] = 0.0f;
+    desc.a44[3] = 0.0f;
+    func_003B9C68(func_003B9BD0(0), &desc);
     func_003BABB0(func_003B9BD0(0), 0.5f, 0.816536009f, 0.0450000018f, 0.0425000004f, 0.349999994f, 0);
     func_003BABD0(func_003B9BD0(0), 0.500369012f, 0.700703025f, 0.816536009f, 0.312705994f);
     func_003BA4E0(func_003B9BD0(0), 1, 0.0264999997f, 0.00665999996f, 0.0299999993f);
     func_L01_00498F18(func_003B9BD0(0), 0, 1);
-    saved = D_001D55E8;
+    saved_font = D_001D55E8;
     func_0038E150(1);
     for (i = 0; i < D_L01_001D96C0; i++) {
-        func_L01_004A32E0(D_001A8EC8[i], buf, s.f18, s.a34[0] - 0.00999999978f);
-        func_0011B2E8((char *)func_003B9E30(func_003B9BD0(0), 0, D_L01_001D96C0 - i - 1), D_L01_001D9720, (char *)buf);
+        func_L01_004A32E0(D_001A8EC8[i], line_text, desc.text_scale, desc.a34[0] - 0.00999999978f);
+        func_0011B2E8((char *)func_003B9E30(func_003B9BD0(0), 0, D_L01_001D96C0 - i - 1), D_L01_001D9720, (char *)line_text);
     }
-    func_0038E150(saved);
+    func_0038E150(saved_font);
 }
 /* localdecomp:end func_L01_004A2BE0 */
 
@@ -249,23 +254,26 @@ extern s32 func_003A26F0(u32 *, s32, s32);
 extern void func_L01_004A2FC0(void);
 
 
+/* Loads the help log's text table (probably the one for the current language) in steps: starts
+   the disc read, then relocates the string pointers and swaps the table in as the active text
+   table, then builds the interface. Returns 1 while loading, 0 once ready. */
 s32 func_L01_004A2E88(void) {
-    u32 *a;
-    u32 *p;
+    u32 *table;
+    u32 *words;
     s32 i;
-    s32 n;
-    s32 next;
+    s32 entry_count;
+    s32 next_step;
     switch (D_L01_001D96F0) {
     case 0:
         if (D_001CCFD4[0] != 0) {
             return 1;
         }
         {
-            next = func_003A26F0(D_L01_001D96E8, D_00160C40.f6188[D_00143A07[0]].a + D_00160C40.f4954, D_00160C40.f6188[D_00143A07[0]].b);
-            if (next != 0) {
-                next = 1;
+            next_step = func_003A26F0(D_L01_001D96E8, D_00160C40.f6188[D_00143A07[0]].a + D_00160C40.f4954, D_00160C40.f6188[D_00143A07[0]].b);
+            if (next_step != 0) {
+                next_step = 1;
             } else {
-                next = 4;
+                next_step = 4;
             }
         }
         goto set;
@@ -273,19 +281,19 @@ s32 func_L01_004A2E88(void) {
         if (D_001CCFD4[0] != 0) {
             return 1;
         }
-        a = D_L01_001D96E8;
-        n = *a >> 4;
+        table = D_L01_001D96E8;
+        entry_count = *table >> 4;
         D_L01_001D96CC = D_L01_001DFCC0;
         D_L01_001D96D0 = D_L01_002E5F30.f2C;
-        *(Row_004A28C8 **)&D_L01_001DFCC0 = (Row_004A28C8 *)a;
-        D_L01_002E5F30.f2C = n;
-        p = a;
+        *(Row_004A28C8 **)&D_L01_001DFCC0 = (Row_004A28C8 *)table;
+        D_L01_002E5F30.f2C = entry_count;
+        words = table;
         for (i = 0; i < D_L01_002E5F30.f2C; i++) {
-            p[i * 4] += (u32)D_L01_001DFCC0;
+            words[i * 4] += (u32)D_L01_001DFCC0;
         }
-        next = 2;
+        next_step = 2;
     set:
-        D_L01_001D96F0 = next;
+        D_L01_001D96F0 = next_step;
         return 1;
     case 2:
         func_L01_004A2FC0();
@@ -324,40 +332,42 @@ extern s32 func_L01_00516D60(s32, s32);
 extern s32 func_003E8348(s32, s32);
 extern s32 func_003E7F20(s32, s32);
 
+/* Builds the help log's interface: the frame titled with text 0x1CF, the layout, the message
+   text box and the list of seen messages, with the newest one shown. */
 void func_L01_004A2FC0(void) {
-    s32 flag;
-    s32 i;
-    f32 lim;
-    f32 pad;
-    f32 off;
-    f32 hi;
-    f32 lo;
-    f32 w;
-    f32 x;
-    flag = 0;
+    s32 title_shrunk;
+    s32 newest;
+    f32 max_title_width;
+    f32 title_scale;
+    f32 min_title_width;
+    f32 max_frame_width;
+    f32 min_frame_width;
+    f32 title_width;
+    f32 frame_width;
+    title_shrunk = 0;
     func_L01_004A2840_004A2FC0();
-    lim = 0.49000001f;
-    pad = 0.0f;
+    max_title_width = 0.49000001f;
+    title_scale = 0.0f;
     func_0038E150(0);
-    lo = 6.0f;
-    off = pad;
-    hi = 11.0f;
-    w = (f32)func_0038E548(func_00381FF0(0x1CF), -1, 1.20000005f) / D_L01_001DC0E8;
-    if (lim < w) {
-        flag = 1;
-        pad = 0.588000059f / w;
-        w = lim;
+    min_frame_width = 6.0f;
+    min_title_width = title_scale;
+    max_frame_width = 11.0f;
+    title_width = (f32)func_0038E548(func_00381FF0(0x1CF), -1, 1.20000005f) / D_L01_001DC0E8;
+    if (max_title_width < title_width) {
+        title_shrunk = 1;
+        title_scale = 0.588000059f / title_width;
+        title_width = max_title_width;
     }
-    x = func_003C4088(lo, hi, (w - off) / lim);
-    if (hi < x) {
-        x = hi;
-    } else if (x < lo) {
-        x = lo;
+    frame_width = func_003C4088(min_frame_width, max_frame_width, (title_width - min_title_width) / max_title_width);
+    if (max_frame_width < frame_width) {
+        frame_width = max_frame_width;
+    } else if (frame_width < min_frame_width) {
+        frame_width = min_frame_width;
     }
-    func_003B9298(0x10, 0xD000B, 0xD0000, 0xD0001, 0xD0002, 0xD0003, 0xD0004, 0xD0005, 0xD0008, func_00381FF0(0x1CF), 0xD0006, 0x124, 0xD0007, 0xCD5, x);
+    func_003B9298(0x10, 0xD000B, 0xD0000, 0xD0001, 0xD0002, 0xD0003, 0xD0004, 0xD0005, 0xD0008, func_00381FF0(0x1CF), 0xD0006, 0x124, 0xD0007, 0xCD5, frame_width);
     func_L01_00516FD8(0xD0006, D_L01_001D9728);
-    if (flag != 0) {
-        func_L01_00517538(0xD0005, pad, pad);
+    if (title_shrunk != 0) {
+        func_L01_00517538(0xD0005, title_scale, title_scale);
     }
     func_L01_004A2560(D_L01_002EDB38);
     func_L01_00516FD8(0x580004, (void *)func_00381FF0(0x1CF));
@@ -373,8 +383,8 @@ void func_L01_004A2FC0(void) {
     func_003E8348(0x11, 0x580000);
     func_003E7F20(0x580003, 1);
     func_L01_004A2BE0();
-    i = D_L01_001D96C0 - 1;
-    D_L01_001D96C4 = i;
-    func_L01_00516FD8(0x580003, (void *)func_00381FF0(D_001A8EC8[i]));
+    newest = D_L01_001D96C0 - 1;
+    D_L01_001D96C4 = newest;
+    func_L01_00516FD8(0x580003, (void *)func_00381FF0(D_001A8EC8[newest]));
 }
 /* localdecomp:end func_L01_004A2FC0 */

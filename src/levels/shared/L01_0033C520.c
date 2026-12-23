@@ -6,31 +6,31 @@ typedef struct Obj_33C520 Obj_33C520;
 typedef struct Aux_33C520 Aux_33C520;
 struct Aux_33C520 {
     u8 pad0[0xD0];
-    Obj_33C520 *wd0;
-    Obj_33C520 *wd4;
+    Obj_33C520 *above;
+    Obj_33C520 *below;
     u8 padd8[4];
-    s32 wdc;
+    s32 flags;
     u8 pade0[0x1A];
     u8 bfa;
     u8 padfb[0x25];
-    void *w120;
+    void *platform;
 };
 struct Obj_33C520 {
     u8 pad0[0x10];
     vu0_v4 pos;
-    u8 b20;
+    u8 state;
     u8 pad21[0x13];
-    u16 h34;
+    u16 mode_flags;
     u8 pad36[0x32];
     Aux_33C520 *aux;
     u8 pad6C[0x2C];
     s32 w98;
     u8 pad9C[0xE];
-    s16 haa;
+    s16 oclass;
     u8 padAC[0x10];
     u8 bbc;
     u8 padBD[0x23];
-    vu0_v4 fwd;
+    vu0_v4 up_axis;
 };
 typedef struct {
     u8 pad0[0x234];
@@ -87,31 +87,34 @@ extern void func_L01_00425A08(s32);
 extern void func_L01_00451F60(s32, s32, s32);
 extern void func_L01_0041A5B0(s32, s32);
 
-void func_L01_0033C520(Obj_33C520 *m, s32 a1, Obj_33C520 *a2) {
-    vu0_v4 pos;
-    vu0_v4 dir;
-    vu0_v4 spot;
-    vu0_v4 aim;
-    Aux_33C520 *p;
-    Obj_33C520 *q;
-    vu0_v4 *pp;
-    s32 d;
-    s32 k;
-    s32 n;
+/* Breaks a crate: plays its sound, unlinks it from its stack, throws dust and pieces, then hides
+   it. If explode is set it also explodes, and class 0x1F8 starts Inferno Mode. breaker, when
+   given, is the object that broke it. */
+void func_L01_0033C520(Obj_33C520 *crate, s32 explode, Obj_33C520 *breaker) {
+    vu0_v4 center;
+    vu0_v4 away_dir;
+    vu0_v4 offset;
+    vu0_v4 to_camera;
+    Aux_33C520 *vars;
+    Obj_33C520 *stacked;
+    vu0_v4 *dust_pos;
+    s32 frames_since_break;
+    s32 debris_level;
+    s32 piece_mask;
     s32 i;
 
-    p = m->aux;
-    func_L01_0033C4B8(m);
+    vars = crate->aux;
+    func_L01_0033C4B8(crate);
     if (abs_asm(D_L01_001DFB40 - D_L01_001E1894) >= 2) {
-        switch (m->haa) {
+        switch (crate->oclass) {
         case 0x1FA:
-            func_L01_004AAC98(0, 0, m, 0x1F4);
+            func_L01_004AAC98(0, 0, crate, 0x1F4);
             break;
         case 0x1FF:
-            func_L01_004AAC98(1, 0, m, 0x1FF);
+            func_L01_004AAC98(1, 0, crate, 0x1FF);
             break;
         default:
-            func_003A52A0(0, 0, m);
+            func_003A52A0(0, 0, crate);
             break;
         }
         D_L01_001E1894 = D_L01_001DFB40;
@@ -119,109 +122,111 @@ void func_L01_0033C520(Obj_33C520 *m, s32 a1, Obj_33C520 *a2) {
     if (abs_asm(D_L01_001DFB40 - D_L01_001E1898) >= 2) {
         D_L01_001E1898 = D_L01_001DFB40;
     }
-    if (p->wd0 != 0) {
-        p->wd0->aux->wd4 = p->wd4;
-        p->wd0->aux->wdc |= 0x24;
+    if (vars->above != 0) {
+        vars->above->aux->below = vars->below;
+        vars->above->aux->flags |= 0x24;
     }
-    if (p->wd4 != 0) {
-        func_003C4B50(p->wd4->aux->wd0);
-        p->wd4->aux->wd0 = p->wd0;
-        p->wd4->aux->wdc |= 0x24;
+    if (vars->below != 0) {
+        func_003C4B50(vars->below->aux->above);
+        vars->below->aux->above = vars->above;
+        vars->below->aux->flags |= 0x24;
     }
-    q = m;
-    pp = &pos;
+    stacked = crate;
+    dust_pos = &center;
     do {
-        Aux_33C520 *v = q->aux;
-        v->wdc |= 0x20;
-        q = v->wd0;
-    } while (q != 0);
-    *(vu0_q *)&pos = *(vu0_q *)&m->pos;
-    pos.z += 0.3f;
-    func_L01_004653B8(pp, 1, 0x40808080, 0.3f, 1.01f, 1.075f, 0.05f, 50000.0f);
+        Aux_33C520 *v = stacked->aux;
+        v->flags |= 0x20;
+        stacked = v->above;
+    } while (stacked != 0);
+    *(vu0_q *)&center = *(vu0_q *)&crate->pos;
+    center.z += 0.3f;
+    func_L01_004653B8(dust_pos, 1, 0x40808080, 0.3f, 1.01f, 1.075f, 0.05f, 50000.0f);
     for (i = 0; i < 5; i++) {
-        func_L01_004653B8(&pos, 1, 0x40808080, 0.3f, 1.01f, 1.07f, 0.05f, 50000.0f);
+        func_L01_004653B8(&center, 1, 0x40808080, 0.3f, 1.01f, 1.07f, 0.05f, 50000.0f);
     }
-    if (a2 != 0) {
-        *(vu0_q *)&dir = *(vu0_q *)&a2->pos;
+    if (breaker != 0) {
+        *(vu0_q *)&away_dir = *(vu0_q *)&breaker->pos;
     } else {
-        vec_sub_ab(&dir, &m->pos, &D_001A71A0[0]->pos);
+        vec_sub_ab(&away_dir, &crate->pos, &D_001A71A0[0]->pos);
     }
-    d = abs_asm(D_L01_001DFB40 - D_L01_001DCFAC);
-    if (d >= 0xC9) {
+    frames_since_break = abs_asm(D_L01_001DFB40 - D_L01_001DCFAC);
+    if (frames_since_break >= 0xC9) {
         D_L01_001DCFAC = D_L01_001DFB40;
         D_L01_001DCFB0 = 0;
     } else if (D_L01_001DFB40 != D_L01_001DCFAC) {
-        func_L01_00448248(&D_L01_001DCFB0, 0, d >> 2);
+        func_L01_00448248(&D_L01_001DCFB0, 0, frames_since_break >> 2);
         D_L01_001DCFAC = D_L01_001DFB40;
     }
+    /* Fewer pieces the more have been thrown recently; D_L01_001DCFB0 is that running count,
+       decaying over time. */
     if (D_L01_001DFF40 >= 0xFB && D_L01_001DCFB0 < 5) {
-        k = 4;
+        debris_level = 4;
     } else if (D_L01_001DFF40 >= 0xC9 && D_L01_001DCFB0 < 10) {
-        k = 3;
+        debris_level = 3;
     } else if (D_L01_001DFF40 >= 0x97 && D_L01_001DCFB0 < 15) {
-        k = 2;
+        debris_level = 2;
     } else {
-        k = 0;
+        debris_level = 0;
         if (D_L01_001DFF40 >= 0x65) {
-            k = D_L01_001DCFB0 < 20;
+            debris_level = D_L01_001DCFB0 < 20;
         }
     }
-    if (k != 0) {
-        n = 0;
-        D_L01_001DCFB0 = D_L01_001DCFB0 + k;
-        switch (m->haa) {
+    if (debris_level != 0) {
+        piece_mask = 0;
+        D_L01_001DCFB0 = D_L01_001DCFB0 + debris_level;
+        switch (crate->oclass) {
         case 0x1F4:
         case 0x1FF:
-            switch (k) {
+            switch (debris_level) {
             case 1:
-                n = 1;
+                piece_mask = 1;
                 break;
             case 2:
-                n = 5;
+                piece_mask = 5;
                 break;
             case 3:
             default:
-                n = 0x25;
+                piece_mask = 0x25;
                 break;
             }
             break;
         case 0x1F5:
         case 0x200:
-            n = (1 << (k - 1)) - 1;
-            if (n >= 0x10) {
-                n = 15;
+            piece_mask = (1 << (debris_level - 1)) - 1;
+            if (piece_mask >= 0x10) {
+                piece_mask = 15;
             }
             break;
         }
-        if (n != 0) {
-            qzero(&spot);
-            if (p->w120 != 0 && D_L01_001DAFEC == 0) {
-                func_L01_0044C870(m, p->w120, &m->pos, &spot);
+        if (piece_mask != 0) {
+            qzero(&offset);
+            if (vars->platform != 0 && D_L01_001DAFEC == 0) {
+                func_L01_0044C870(crate, vars->platform, &crate->pos, &offset);
             }
-            func_L01_00451FE0(m, n, &spot, 3.0f, 6.0f, 3.0f, 6.0f, 0xFF, -1.0f, -1.0f, 0xB4, 0, 0, 0x23, 1.0f, 1.0f, 0, 3);
+            func_L01_00451FE0(crate, piece_mask, &offset, 3.0f, 6.0f, 3.0f, 6.0f, 0xFF, -1.0f, -1.0f, 0xB4, 0, 0, 0x23, 1.0f, 1.0f, 0, 3);
         }
     }
-    m->b20 = 3;
-    m->bbc = 0xC;
-    m->h34 |= 1;
-    m->w98 = 0;
-    if (a1 != 0) {
-        p->bfa = 1;
-        func_0038CF68(&spot, &m->fwd, 0.5f);
-        vec_add_ab(&spot, &spot, &m->pos);
-        func_L01_003303B8(&spot, 0, 10, 10, 10, 10, 15, 0, 1.0f, 0.0f, 0.0f, 2.0f, 0, 0, 0, 0, 0, 0, 0x1010000, 0,
+    crate->state = 3;
+    crate->bbc = 0xC;
+    crate->mode_flags |= 1;
+    crate->w98 = 0;
+    if (explode != 0) {
+        vars->bfa = 1;
+        func_0038CF68(&offset, &crate->up_axis, 0.5f);
+        vec_add_ab(&offset, &offset, &crate->pos);
+        func_L01_003303B8(&offset, 0, 10, 10, 10, 10, 15, 0, 1.0f, 0.0f, 0.0f, 2.0f, 0, 0, 0, 0, 0, 0, 0x1010000, 0,
                           0x388EF7, 0x63F7, 0x407FFF, 0x20FF, 0x8FFF, 0x3064FF, 0x7F60A0FF, 0x280000FF, 0x3064FF, 0);
     }
-    if (m->haa != 0x1F8) {
+    if (crate->oclass != 0x1F8) {
         return;
     }
-    vec_sub_ba(&aim, &D_L01_001E29C0, &spot);
-    func_0038CF68(&aim, &aim, 1.0f);
+    vec_sub_ba(&to_camera, &D_L01_001E29C0, &offset);
+    func_0038CF68(&to_camera, &to_camera, 1.0f);
     if (D_001A4BE0.w234 == 0) {
         D_00142660.w78 = D_00142660.h40;
         D_00142660.h40 = 4;
     }
-    func_L01_00349998((s32)m, &m->pos, &aim, 5.0f, 1);
+    func_L01_00349998((s32)crate, &crate->pos, &to_camera, 5.0f, 1);
     D_L01_001E2A40.f40 = 0.2f;
     D_L01_001E2A40.w48 = 0x4B;
     D_L01_001E2A40.w28 = 0x32;

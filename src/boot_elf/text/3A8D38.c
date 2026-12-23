@@ -287,18 +287,20 @@ extern void func_003A5830();
 extern void func_003A2028();
 extern void func_0038A618();
 extern s32 func_003A1140();
-void func_003A8D38(s32 a, s32 b, s32 c, s32 d, s32 e) {
+/* Stops sound and stores the parameters of the next movie (sector, size, table entry, language
+   and a special flag), then changes to mode 4 of func_0038A618. */
+void func_003A8D38(s32 movie_sector, s32 movie_size, s32 movie_entry, s32 language, s32 special) {
     D_001A30B0[0x43] |= 8;
     func_13CF80(2, 0, 0, 0, 0);
     func_11F0A0(0);
     func_003A5830();
     func_003A2028();
-    D_001DA030 = a;
+    D_001DA030 = movie_sector;
     D_001DA044 = D_001CD018[0];
-    D_001DA034 = b;
-    D_001DA038 = c;
-    D_001DA03C = d;
-    D_001DA040 = e;
+    D_001DA034 = movie_size;
+    D_001DA038 = movie_entry;
+    D_001DA03C = language;
+    D_001DA040 = special;
     func_0038A618(4);
     func_003A1140();
 }
@@ -316,6 +318,8 @@ extern void func_0038A618(s32);
 extern void func_003A1D30(void *, s32, s32);
 extern void func_003A2100(void);
 extern void func_003A94C0(void);
+/* Cleans up after movie playback: restarts the audio track that was playing before, restores the
+   display buffers, and runs the pending callback D_001D5BD4 once if nothing else is waiting. */
 void func_003A8E10(void) {
     if (D_001D4D40 == 0) { D_001D4D40 = 1; }
     func_0038A618(4);

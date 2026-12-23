@@ -9,9 +9,9 @@ typedef struct S_0066C4D8 {
 
 typedef struct {
     s32 kind;
-    s32 id;
-    s32 lim;
-    s32 val;
+    s32 uid;
+    s32 time;
+    s32 owner;
 } Sub_0066C650;
 typedef struct {
     s32 pad0;
@@ -20,38 +20,41 @@ typedef struct {
 } S_0066C650;
 typedef struct {
     u8 pad[0x30];
-    u8 flag;
+    u8 owned;
     u8 pad2[11];
-    s32 f3C;
-    s32 f40;
+    s32 owner;
+    s32 owner_time;
 } Ent_0066C650;
 
 /* localdecomp:start func_L39_0066C4D8 */
 extern s32 func_L39_0061CF78(s32);
 extern S_0066C4D8 D_001A5CD0;
 
-s32 func_L39_0066C4D8(s32 arg0) {
-    s32 i;
-    S_0066C4D8 *p;
+/* Decides whether this console inherits from the given client: 0 while that client is present,
+   else 1 if, going round the 8 client indices after it, this console comes before any other
+   present client. */
+s32 func_L39_0066C4D8(s32 client) {
+    s32 next;
+    S_0066C4D8 *net_state;
 
-    if (func_L39_0061CF78(arg0) != 0) {
+    if (func_L39_0061CF78(client) != 0) {
         return 0;
     }
-    i = arg0 + 1;
-    p = &D_001A5CD0;
-    while (i != arg0) {
-        if (i >= 8) {
-            i = 0;
+    next = client + 1;
+    net_state = &D_001A5CD0;
+    while (next != client) {
+        if (next >= 8) {
+            next = 0;
         }
-        if (i == p->f8) {
+        if (next == net_state->f8) {
             return 1;
         }
-        if (func_L39_0061CF78(i) != 0) {
+        if (func_L39_0061CF78(next) != 0) {
             break;
         }
-        i++;
+        next++;
     }
-    func_L39_0061CF78(i);
+    func_L39_0061CF78(next);
     return 0;
 }
 /* localdecomp:end func_L39_0066C4D8 */
@@ -60,10 +63,12 @@ s32 func_L39_0066C4D8(s32 arg0) {
 extern void *func_L39_0066C2B8(void);
 extern s32 func_L39_0066C280(s32, void *, s32, s32, void *);
 
-void func_L39_0066C558(void *arg0) {
-    void *n = func_L39_0066C2B8();
-    if (n != 0) {
-        *(s32 *)n = func_L39_0066C280(6, arg0, D_001A5CD0.f128, D_001A5CD0.f8, n);
+/* Queues an ownership message (type 6) saying that this console now owns the unit with the given
+   UID. */
+void func_L39_0066C558(void *uid) {
+    void *msg = func_L39_0066C2B8();
+    if (msg != 0) {
+        *(s32 *)msg = func_L39_0066C280(6, uid, D_001A5CD0.f128, D_001A5CD0.f8, msg);
     }
 }
 /* localdecomp:end func_L39_0066C558 */
@@ -72,10 +77,10 @@ void func_L39_0066C558(void *arg0) {
 typedef struct {
     s32 f0;
     u8 pad4[0x2C];
-    u8 f30;
-    u8 f31;
+    u8 owned;
+    u8 active;
     u8 pad32[10];
-    s32 f3C;
+    s32 owner;
     s32 f40;
 } Ent_0066C5B0;
 
@@ -83,14 +88,16 @@ extern Ent_0066C5B0 D_L39_0033ABA0[];
 extern s32 func_L39_0066C4D8(s32);
 extern void func_L39_0066C558(void *);
 
+/* Takes over every active unit whose owner has left and for which this console is the heir, and
+   announces it. */
 void func_L39_0066C5B0(void) {
     s32 i;
 
     for (i = 0; i < 50; i++) {
-        u8 f = D_L39_0033ABA0[i].f31;
-        if (f == 1 && func_L39_0066C4D8(D_L39_0033ABA0[i].f3C) != 0) {
-            D_L39_0033ABA0[i].f30 = f;
-            D_L39_0033ABA0[i].f3C = D_001A5CD0.f8;
+        u8 active = D_L39_0033ABA0[i].active;
+        if (active == 1 && func_L39_0066C4D8(D_L39_0033ABA0[i].owner) != 0) {
+            D_L39_0033ABA0[i].owned = active;
+            D_L39_0033ABA0[i].owner = D_001A5CD0.f8;
             func_L39_0066C558((void *)D_L39_0033ABA0[i].f0);
         }
     }
@@ -101,55 +108,60 @@ void func_L39_0066C5B0(void) {
 extern Ent_0066C650 *func_L39_0066C1F0(s32);
 extern s32 D_001A5CD8[];
 
-void func_L39_0066C650(S_0066C650 *p) {
-    Ent_0066C650 *e;
+/* Applies an ownership message to its unit: a newer time wins, and at equal time the lower
+   client index does. Sets the unit's owned byte when the new owner is this console. */
+void func_L39_0066C650(S_0066C650 *msg) {
+    Ent_0066C650 *unit;
     Sub_0066C650 *s;
-    s32 val;
+    s32 new_owner;
 
-    s = &p->s;
+    s = &msg->s;
     if (s->kind != 6) {
         return;
     }
-    val = s->val;
-    e = func_L39_0066C1F0(s->id);
-    if (e == 0) {
+    new_owner = s->owner;
+    unit = func_L39_0066C1F0(s->uid);
+    if (unit == 0) {
         return;
     }
-    if (e->f40 < s->lim) {
-        e->f3C = val;
+    if (unit->owner_time < s->time) {
+        unit->owner = new_owner;
     } else {
-        if (e->f40 != s->lim) {
+        if (unit->owner_time != s->time) {
             return;
         }
-        if (e->f3C == val) {
+        if (unit->owner == new_owner) {
             return;
         }
-        if (e->f3C < val) {
+        if (unit->owner < new_owner) {
             return;
         }
-        e->f3C = val;
+        unit->owner = new_owner;
     }
-    if (val == D_001A5CD8[0]) {
-        e->flag = 1;
+    if (new_owner == D_001A5CD8[0]) {
+        unit->owned = 1;
     }
-    e->f40 = s->lim;
+    unit->owner_time = s->time;
 }
 /* localdecomp:end func_L39_0066C650 */
 
 /* localdecomp:start func_L39_0066C6F0 */
+/* Does nothing. */
 void func_L39_0066C6F0(void) {
 
 }
 /* localdecomp:end func_L39_0066C6F0 */
 
 /* localdecomp:start func_L39_0066C6F8 */
+/* Does nothing. */
 void func_L39_0066C6F8(void) {
 
 }
 /* localdecomp:end func_L39_0066C6F8 */
 
 /* localdecomp:start func_L39_0066C700 */
-s32 func_L39_0066C700(void *arg0) {
-    return (*(s32 *)((u8 *)arg0 + 0x40));
+/* Returns the word at +0x40 of the object. */
+s32 func_L39_0066C700(void *obj) {
+    return (*(s32 *)((u8 *)obj + 0x40));
 }
 /* localdecomp:end func_L39_0066C700 */

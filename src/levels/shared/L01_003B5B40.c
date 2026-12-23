@@ -51,51 +51,55 @@ extern s32 func_L01_003B5B40(u8 *);
 extern s32 func_L01_003B5B68(u8 *);
 
 /* localdecomp:start func_L01_003B5B40 */
-s32 func_L01_003B5B40(u8 *obj) {
-    u8 *p = *(u8 **)(obj + 104);
-    if (*(s32 *)(p + 68) != 0) {
+/* Returns 1 for a spawner whose objective is kills and counts toward winning the mission. */
+s32 func_L01_003B5B40(u8 *self) {
+    u8 *spawner = *(u8 **)(self + 104);
+    if (*(s32 *)(spawner + 68) != 0) {
         return 0;
     }
-    return *(s32 *)(p + 64) == 0;
+    return *(s32 *)(spawner + 64) == 0;
 }
 /* localdecomp:end func_L01_003B5B40 */
 
 /* localdecomp:start func_L01_003B5B68 */
-s32 func_L01_003B5B68(u8 *a0) {
-    u8 *p = *(u8 **)(a0 + 104);
-    if (*(s32 *)(p + 68) != 0) {
+/* Returns non-zero for a spawner whose objective is kills and counts toward failing the mission. */
+s32 func_L01_003B5B68(u8 *self) {
+    u8 *spawner = *(u8 **)(self + 104);
+    if (*(s32 *)(spawner + 68) != 0) {
         return 0;
     }
-    return *(s32 *)(p + 64);
+    return *(s32 *)(spawner + 64);
 }
 /* localdecomp:end func_L01_003B5B68 */
 
 /* localdecomp:start func_L01_003B5B88 */
-s32 func_L01_003B5B88(u8 *a0) {
-    u8 *s = *(u8 **)(a0 + 104);
+/* Returns 1 when the spawner's kill goal is met: either the fixed kill target at +0x3C is
+   reached, or the killed share of its enemies reaches the fraction at +0x38. */
+s32 func_L01_003B5B88(u8 *self) {
+    u8 *spawner = *(u8 **)(self + 104);
     f32 ratio;
-    if (*(s32 *)(s + 0x3C) != 0 && *(s32 *)(s + 0xC4) >= *(s32 *)(s + 0x3C)) {
+    if (*(s32 *)(spawner + 0x3C) != 0 && *(s32 *)(spawner + 0xC4) >= *(s32 *)(spawner + 0x3C)) {
         return 1;
     }
-    if (*(s32 *)(s + 0xBC) < 0) {
-        if (*(s32 *)(s + 0x88) != 0) {
-            if (*(s32 *)(s + 0x8C) >= *(s32 *)(s + 0x88)) {
-                ratio = (f32)*(s32 *)(s + 0xC4) / (f32)*(s32 *)(s + 0xC0);
-                if (*(f32 *)(s + 0x38) <= ratio) {
+    if (*(s32 *)(spawner + 0xBC) < 0) {
+        if (*(s32 *)(spawner + 0x88) != 0) {
+            if (*(s32 *)(spawner + 0x8C) >= *(s32 *)(spawner + 0x88)) {
+                ratio = (f32)*(s32 *)(spawner + 0xC4) / (f32)*(s32 *)(spawner + 0xC0);
+                if (*(f32 *)(spawner + 0x38) <= ratio) {
                     return 1;
                 }
             }
             return 0;
         }
-        if (*(s32 *)(s + 0x3C) == 0) {
+        if (*(s32 *)(spawner + 0x3C) == 0) {
             return 1;
         }
     }
-    if (*(s32 *)(s + 0x88) != 0 && *(s32 *)(s + 0x8C) >= *(s32 *)(s + 0x88)) {
-        ratio = (f32)*(s32 *)(s + 0xC4) / (f32)*(s32 *)(s + 0xC0);
+    if (*(s32 *)(spawner + 0x88) != 0 && *(s32 *)(spawner + 0x8C) >= *(s32 *)(spawner + 0x88)) {
+        ratio = (f32)*(s32 *)(spawner + 0xC4) / (f32)*(s32 *)(spawner + 0xC0);
     } else {
-        ratio = (f32)*(s32 *)(s + 0xC4) / (f32)*(s32 *)(s + 0xBC);
+        ratio = (f32)*(s32 *)(spawner + 0xC4) / (f32)*(s32 *)(spawner + 0xBC);
     }
-    return *(f32 *)(s + 0x38) <= ratio;
+    return *(f32 *)(spawner + 0x38) <= ratio;
 }
 /* localdecomp:end func_L01_003B5B88 */

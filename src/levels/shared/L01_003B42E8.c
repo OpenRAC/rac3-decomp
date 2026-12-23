@@ -70,56 +70,60 @@ __asm__(".extern D_001D4BC8, 16");
 extern s32 D_L01_001D64E8;
 __asm__(".extern D_L01_001D64E8, 16");
 
-static __inline__ s32 scale_003B42E8(f32 v) {
-    f32 z0 = 0.0f, z1 = 0.0f;
-    return (s32)(v * D_L01_001E11A4 + 0.5f + (D_L01_001E11A0 == 1 ? z0 : z1));
+/* Scales a vertical screen coordinate by the factor at D_L01_001E11A4 and rounds it to the
+   nearest integer. */
+static __inline__ s32 scale_003B42E8(f32 y) {
+    f32 zero_a = 0.0f, zero_b = 0.0f;
+    return (s32)(y * D_L01_001E11A4 + 0.5f + (D_L01_001E11A0 == 1 ? zero_a : zero_b));
 }
 
-void func_L01_003B42E8(s32 id, s32 a1, s32 a2, s32 a3) {
-    u32 color = 0x8066CCFF;
-    s32 y = 0x100;
-    u16 m[16];
+/* Builds a message from the text number and the optional amount, item name and extra phrase,
+   then draws it in a framed box near the bottom center of the screen. */
+void func_L01_003B42E8(s32 text_id, s32 amount, s32 item, s32 extra_phrase) {
+    u32 text_color = 0x8066CCFF;
+    s32 box_y = 0x100;
+    u16 text_box[16];
     s32 h, w;
-    s32 c, b, r;
+    s32 c, b, item_name;
 
-    if (a1 != 0 || a2 != 0 || a3 != 0) {
+    if (amount != 0 || item != 0 || extra_phrase != 0) {
         s32 x = func_00381FF0(0x125C);
-        if (a1 != 0) {
-            if (a3 != 0) {
-                if (a2 != 0) {
+        if (amount != 0) {
+            if (extra_phrase != 0) {
+                if (item != 0) {
                     c = func_00381FF0(0x282);
                     b = func_00381FF0(0x12B4);
-                    r = func_00381FF0(((R_003B42E8 *)(a2 * 0xF0 + (u8 *)D_L01_002C5600))->w4);
-                    func_0011B2E8(D_L01_002A2970, D_L01_001DE6C0, func_00381FF0(id), b, x, r, x, a1, c);
+                    item_name = func_00381FF0(((R_003B42E8 *)(item * 0xF0 + (u8 *)D_L01_002C5600))->w4);
+                    func_0011B2E8(D_L01_002A2970, D_L01_001DE6C0, func_00381FF0(text_id), b, x, item_name, x, amount, c);
                 } else {
                     c = func_00381FF0(0x282);
                     b = func_00381FF0(0x12B4);
-                    func_0011B2E8(D_L01_002A2970, D_L01_001DE6D8, func_00381FF0(id), b, x, a1, c);
+                    func_0011B2E8(D_L01_002A2970, D_L01_001DE6D8, func_00381FF0(text_id), b, x, amount, c);
                 }
             } else {
-                if (a2 != 0) {
+                if (item != 0) {
                     c = func_00381FF0(0x282);
-                    r = func_00381FF0(((R_003B42E8 *)(a2 * 0xF0 + (u8 *)D_L01_002C5600))->w4);
-                    func_0011B2E8(D_L01_002A2970, D_L01_001DE6F0, func_00381FF0(id), x, r, x, a1, c);
+                    item_name = func_00381FF0(((R_003B42E8 *)(item * 0xF0 + (u8 *)D_L01_002C5600))->w4);
+                    func_0011B2E8(D_L01_002A2970, D_L01_001DE6F0, func_00381FF0(text_id), x, item_name, x, amount, c);
                 } else {
                     c = func_00381FF0(0x282);
-                    func_0011B2E8(D_L01_002A2970, D_L01_001DE708, func_00381FF0(id), x, a1, c);
+                    func_0011B2E8(D_L01_002A2970, D_L01_001DE708, func_00381FF0(text_id), x, amount, c);
                 }
             }
         }
     } else {
-        func_0011B2E8(D_L01_002A2970, D_L01_001DE718, func_00381FF0(id));
+        func_0011B2E8(D_L01_002A2970, D_L01_001DE718, func_00381FF0(text_id));
     }
-    func_003910C0((s16 *)m, scale_003B42E8((f32)y), scale_003B42E8(384.0f), D_001D4BC8 - 0x90, D_001D4BC8 + 0x90, D_001D4BC8, 0x140, 0x10, 0x27);
-    m[12] = 2;
-    m[13] = 2;
-    func_0038FA18(m, color, D_L01_002A2970, -1, 0x80000000UL, 1.0f, 1.0f);
-    w = (s16)m[6] / 2 + 8;
-    h = (s16)m[7] / 2 + 8;
-    func_0038C3B0((s16)m[5] - h, (s16)m[5] + h, (s16)m[4] - w, (s16)m[4] + w, 0x33, 0x331465B7);
-    func_L01_00436020(0x60, 0x332299DE, (s16)m[5] - h, (s16)m[5] + h, (s16)m[4] - w, (s16)m[4] + w);
-    m[9] &= 0xFFFB;
-    func_0038FA18(m, color, D_L01_002A2970, -1, 0x80000000UL, 1.0f, 1.0f);
+    func_003910C0((s16 *)text_box, scale_003B42E8((f32)box_y), scale_003B42E8(384.0f), D_001D4BC8 - 0x90, D_001D4BC8 + 0x90, D_001D4BC8, 0x140, 0x10, 0x27);
+    text_box[12] = 2;
+    text_box[13] = 2;
+    func_0038FA18(text_box, text_color, D_L01_002A2970, -1, 0x80000000UL, 1.0f, 1.0f);
+    w = (s16)text_box[6] / 2 + 8;
+    h = (s16)text_box[7] / 2 + 8;
+    func_0038C3B0((s16)text_box[5] - h, (s16)text_box[5] + h, (s16)text_box[4] - w, (s16)text_box[4] + w, 0x33, 0x331465B7);
+    func_L01_00436020(0x60, 0x332299DE, (s16)text_box[5] - h, (s16)text_box[5] + h, (s16)text_box[4] - w, (s16)text_box[4] + w);
+    text_box[9] &= 0xFFFB;
+    func_0038FA18(text_box, text_color, D_L01_002A2970, -1, 0x80000000UL, 1.0f, 1.0f);
     D_L01_001D64E8 = 1;
 }
 /* localdecomp:end func_L01_003B42E8 */

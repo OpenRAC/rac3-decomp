@@ -26,33 +26,35 @@ extern void func_00124DA8(int a, int b);
 extern void *func_00124D68(void *dst, void *src, int n);
 extern int func_0011B868();
 
+/* Copies the program name and up to 15 arguments into the kernel argument area at D_0013E020: a
+   table of string pointers, then the strings from offset 0x40. Returns the copy of name. */
 char *func_00124DB8(char *name, int argc, char **argv)
 {
-    char *p;
-    char *buf;
-    char *ret;
-    int len;
+    char *pointer_slot;
+    char *string_cursor;
+    char *name_copy;
+    int length;
     int i;
 
-    p = D_0013E020;
-    buf = p + 0x40;
-    ret = buf;
+    pointer_slot = D_0013E020;
+    string_cursor = pointer_slot + 0x40;
+    name_copy = string_cursor;
     func_00124DA8(D_0013EAD8[0], D_0013EAD8[1]);
     if (argc >= 16) {
         argc = 15;
     }
-    func_00124D68(p, &buf, 4);
-    p += 4;
-    len = func_0011B868(name) + 1;
-    func_00124D68(buf, name, len);
-    buf += len;
+    func_00124D68(pointer_slot, &string_cursor, 4);
+    pointer_slot += 4;
+    length = func_0011B868(name) + 1;
+    func_00124D68(string_cursor, name, length);
+    string_cursor += length;
     for (i = 0; i < argc; i++) {
-        func_00124D68(p, &buf, 4);
-        p += 4;
-        len = func_0011B868(argv[i]) + 1;
-        func_00124D68(buf, argv[i], len);
-        buf += len;
+        func_00124D68(pointer_slot, &string_cursor, 4);
+        pointer_slot += 4;
+        length = func_0011B868(argv[i]) + 1;
+        func_00124D68(string_cursor, argv[i], length);
+        string_cursor += length;
     }
-    return ret;
+    return name_copy;
 }
 /* localdecomp:end func_00124DB8 */

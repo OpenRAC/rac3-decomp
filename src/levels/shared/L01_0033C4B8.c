@@ -2,7 +2,7 @@
 
 typedef struct {
     u8 pad0[0x18];
-    f32 f18;
+    f32 pos_z;
 } S_33BDC8;
 
 /* localdecomp:start func_L01_0033C4B8 */
@@ -12,9 +12,11 @@ extern s32 D_001D545C[];
 extern s32 D_L01_001DCFB4;
 extern void func_L01_00459C50(s32 a0);
 
-void func_L01_0033C4B8(S_33BDC8 *a0) {
+/* On level 8, counts calls made with a crate below height 330 and awards skill point 12 from the
+   46th one on. */
+void func_L01_0033C4B8(S_33BDC8 *crate) {
     if (D_001D545C[0] == 8) {
-        if (a0->f18 < 330.0f) {
+        if (crate->pos_z < 330.0f) {
             D_L01_001DCFB4++;
         }
         if (D_L01_001DCFB4 >= 46) {

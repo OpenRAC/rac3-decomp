@@ -21,14 +21,16 @@ __asm__(".extern D_L01_001DD140, 4");
 __asm__(".extern D_L01_001DD144, 4");
 extern void func_L01_00340670(void *, s32, s32, s32, f32, f32, f32);
 
+/* Draws each active lightning arc as a glowing ribbon, its opacity scaled by the arcs' shared
+   fade. */
 void func_L01_003405B8(void) {
     s32 i;
 
     for (i = 0; i < 4; i++) {
         if (D_L01_001E18D0_003405B8[i] != 0) {
-            s32 n = D_L01_001E18D8[i];
-            n = n * D_L01_001E18F8_003405B8[0];
-            func_L01_00340670(&D_L01_00278E20[i], n, n, 5, D_L01_001DD140, D_L01_001DD144, 0.2f);
+            s32 alpha = D_L01_001E18D8[i];
+            alpha = alpha * D_L01_001E18F8_003405B8[0];
+            func_L01_00340670(&D_L01_00278E20[i], alpha, alpha, 5, D_L01_001DD140, D_L01_001DD144, 0.2f);
         }
     }
 }

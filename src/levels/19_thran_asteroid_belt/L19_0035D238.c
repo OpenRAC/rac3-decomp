@@ -7,19 +7,21 @@ typedef struct { u8 pad[0x25C0]; E_35D238 *x25C0; } G_35D238;
 /* localdecomp:start func_L19_0035D238 */
 extern G_35D238 D_001A4BE0;
 
-void func_L19_0035D238(s32 a) {
+/* Adds delta to the byte at +0x23 (probably opacity) of the hero's moby and of up to 21 other
+   mobys referenced from the hero block, in seven groups of three. */
+void func_L19_0035D238(s32 delta) {
     s32 i;
 
-    D_001A4BE0.x25C0->x23 += a;
+    D_001A4BE0.x25C0->x23 += delta;
     for (i = 0; i < 0x230; i += 0x50) {
-        E_35D238 **p = (E_35D238 **)((u8 *)&D_001A4BE0 + i);
+        E_35D238 **slots = (E_35D238 **)((u8 *)&D_001A4BE0 + i);
 
-        if (p[0x480])
-            p[0x480]->x23 += a;
-        if (p[0x481])
-            p[0x481]->x23 += a;
-        if (p[0x482])
-            p[0x482]->x23 += a;
+        if (slots[0x480])
+            slots[0x480]->x23 += delta;
+        if (slots[0x481])
+            slots[0x481]->x23 += delta;
+        if (slots[0x482])
+            slots[0x482]->x23 += delta;
     }
 }
 /* localdecomp:end func_L19_0035D238 */
@@ -45,6 +47,9 @@ typedef struct {
     u8 pad24[0x30 - 0x24];
 } ImpactRecord_35D2B8;
 
+/* Spawns two particle sprites on each sample point taken from the hero's moby. In phase 2
+   (D_L19_001DD8E8) it also damages and pushes what a ball of half the radius at pvar +0x2C
+   touches and grows that radius toward 16; it then queues the draw callback. */
 void func_L19_0035D2B8(u8 *object, s32 *colors)
 {
     extern s32 func_003C2B88(void *, s32);
@@ -164,73 +169,75 @@ extern void func_0038D328(void *, void *);
 extern void func_003D2DA0(S_35D7D0 *, vu0_v4 *, s32);
 extern void func_0038D2A0(void *);
 
+/* Draw callback: a scrolling beam from the hero's position 2 units upward and, in phase 2, three
+   quads of the pvar half-size around the hero, two of them turning in opposite directions. */
 void func_L19_0035D7D0(u8 *obj) {
-    vu0_v4 t;
+    vu0_v4 beam_end;
     vu0_v4 u;
-    S_35D7D0 s;
-    vu0_v4 r[4];
-    u8 *v = *(u8 **)(obj + 0x68);
-    u8 *h;
+    S_35D7D0 quad;
+    vu0_v4 matrix[4];
+    u8 *pvars = *(u8 **)(obj + 0x68);
+    u8 *hero_pos;
     s32 color;
 
-    if (v == 0)
+    if (pvars == 0)
         return;
-    *(f32 *)(v + 0x28) = *(f32 *)(v + 0x28) - 0.025f;
-    if (*(f32 *)(v + 0x28) <= -8.0f)
-        *(f32 *)(v + 0x28) = *(f32 *)(v + 0x28) + 8.0f;
-    h = (u8 *)&D_001A4BE0 + 0x80;
-    func_L01_004C7D98(h, &t);
-    func_0038CE20(&t, &t, 2.0f);
-    vec_add_ba(&t, h, &t);
-    u = *(vu0_v4 *)h;
-    func_L01_0040A8C0(&u, &t, 0x1A, 1, 0.4f, 1.0f, *(f32 *)(v + 0x28), 0x53FF7F40, 0x53FF7F40, 0xFF7F40, 0xFF7F40);
+    *(f32 *)(pvars + 0x28) = *(f32 *)(pvars + 0x28) - 0.025f;
+    if (*(f32 *)(pvars + 0x28) <= -8.0f)
+        *(f32 *)(pvars + 0x28) = *(f32 *)(pvars + 0x28) + 8.0f;
+    hero_pos = (u8 *)&D_001A4BE0 + 0x80;
+    func_L01_004C7D98(hero_pos, &beam_end);
+    func_0038CE20(&beam_end, &beam_end, 2.0f);
+    vec_add_ba(&beam_end, hero_pos, &beam_end);
+    u = *(vu0_v4 *)hero_pos;
+    func_L01_0040A8C0(&u, &beam_end, 0x1A, 1, 0.4f, 1.0f, *(f32 *)(pvars + 0x28), 0x53FF7F40, 0x53FF7F40, 0xFF7F40, 0xFF7F40);
     if (D_L19_001DD8E8 != 2)
         return;
-    s.x78 = func_00389598(0x55);
+    quad.x78 = func_00389598(0x55);
     color = (D_L19_001DD8EC << 26) | 0xFF4010;
-    s.x80 = 0xFF9000000260L;
-    s.x70 = 4;
-    s.c4C = color;
-    s.c48 = color;
-    s.c44 = color;
-    s.c40 = color;
-    s.x88 = 0x8000000048L;
-    s.uv[0] = 0.0f;
-    s.uv[1] = 0.0f;
-    s.uv[2] = 0.0f;
-    s.uv[3] = 1.0f;
-    s.uv[4] = 1.0f;
-    s.uv[5] = 0.0f;
-    s.uv[6] = 1.0f;
-    s.uv[7] = 1.0f;
-    qzero(&s.m[0]);
-    s.m[0].x = -*(f32 *)(v + 0x2C);
-    s.m[0].y = -*(f32 *)(v + 0x2C);
-    s.m[0].w = 1.0f;
-    qzero(&s.m[1]);
-    s.m[1].x = *(f32 *)(v + 0x2C);
-    s.m[1].y = -*(f32 *)(v + 0x2C);
-    s.m[1].w = 1.0f;
-    qzero(&s.m[2]);
-    s.m[2].x = -*(f32 *)(v + 0x2C);
-    s.m[2].y = *(f32 *)(v + 0x2C);
-    s.m[2].w = 1.0f;
-    qzero(&s.m[3]);
-    s.m[3].x = *(f32 *)(v + 0x2C);
-    s.m[3].y = *(f32 *)(v + 0x2C);
-    s.m[3].w = 1.0f;
+    quad.x80 = 0xFF9000000260L;
+    quad.x70 = 4;
+    quad.c4C = color;
+    quad.c48 = color;
+    quad.c44 = color;
+    quad.c40 = color;
+    quad.x88 = 0x8000000048L;
+    quad.uv[0] = 0.0f;
+    quad.uv[1] = 0.0f;
+    quad.uv[2] = 0.0f;
+    quad.uv[3] = 1.0f;
+    quad.uv[4] = 1.0f;
+    quad.uv[5] = 0.0f;
+    quad.uv[6] = 1.0f;
+    quad.uv[7] = 1.0f;
+    qzero(&quad.m[0]);
+    quad.m[0].x = -*(f32 *)(pvars + 0x2C);
+    quad.m[0].y = -*(f32 *)(pvars + 0x2C);
+    quad.m[0].w = 1.0f;
+    qzero(&quad.m[1]);
+    quad.m[1].x = *(f32 *)(pvars + 0x2C);
+    quad.m[1].y = -*(f32 *)(pvars + 0x2C);
+    quad.m[1].w = 1.0f;
+    qzero(&quad.m[2]);
+    quad.m[2].x = -*(f32 *)(pvars + 0x2C);
+    quad.m[2].y = *(f32 *)(pvars + 0x2C);
+    quad.m[2].w = 1.0f;
+    qzero(&quad.m[3]);
+    quad.m[3].x = *(f32 *)(pvars + 0x2C);
+    quad.m[3].y = *(f32 *)(pvars + 0x2C);
+    quad.m[3].w = 1.0f;
     qzero(&u);
     u.z = (f32)(D_L19_001DF240 % 240) / 120.0f * 3.14159274f - 3.14159274f;
-    func_0038D328(r, &u);
-    r[3] = *(vu0_v4 *)((u8 *)&D_001A4BE0 + 0xE0);
-    func_003D2DA0(&s, r, 1);
+    func_0038D328(matrix, &u);
+    matrix[3] = *(vu0_v4 *)((u8 *)&D_001A4BE0 + 0xE0);
+    func_003D2DA0(&quad, matrix, 1);
     qzero(&u);
     u.z = -((f32)(D_L19_001DF240 % 240) / 120.0f * 3.14159274f - 3.14159274f);
-    func_0038D328(r, &u);
-    r[3] = *(vu0_v4 *)((u8 *)&D_001A4BE0 + 0xE0);
-    func_003D2DA0(&s, r, 1);
-    func_0038D2A0(r);
-    r[3] = *(vu0_v4 *)((u8 *)&D_001A4BE0 + 0xE0);
-    func_003D2DA0(&s, r, 1);
+    func_0038D328(matrix, &u);
+    matrix[3] = *(vu0_v4 *)((u8 *)&D_001A4BE0 + 0xE0);
+    func_003D2DA0(&quad, matrix, 1);
+    func_0038D2A0(matrix);
+    matrix[3] = *(vu0_v4 *)((u8 *)&D_001A4BE0 + 0xE0);
+    func_003D2DA0(&quad, matrix, 1);
 }
 /* localdecomp:end func_L19_0035D7D0 */

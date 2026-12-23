@@ -14,18 +14,20 @@ extern void (*D_00226A00[])(s32);
 extern s32 D_001DA070;
 extern f32 D_001DA074[];
 extern f32 D_001DA078_003AB218;
+/* Turns the GUI's aspect adjustment on or off (probably for wide screen): stores the flag and
+   sets the horizontal factor to 14/13 and the vertical factor to 0.9, or both to 1. */
 void func_003AB218(s32 on) {
-    f32 f;
+    f32 factor;
     D_001DA070 = on;
-    f = 1.076923f;
+    factor = 1.076923f;
     if (on == 0) {
-        f = 1.0f;
+        factor = 1.0f;
     }
-    D_001DA074[0] = f;
-    f = 0.9f;
+    D_001DA074[0] = factor;
+    factor = 0.9f;
     if (on == 0) {
-        f = 1.0f;
+        factor = 1.0f;
     }
-    D_001DA078_003AB218 = f;
+    D_001DA078_003AB218 = factor;
 }
 /* localdecomp:end func_003AB218 */

@@ -56,6 +56,9 @@ __asm__(".extern D_L01_001DB718, 4");
  * at best, see the C version kept under #if 0 below and nonmatching/README). Body = retail instructions with
  * symbol names. */
 #if 0 /* C version (47 diffs) */
+/* Updates player idx's quick select ring: fills the eight slots with their weapons' icons,
+   colors and ammo and XP bars, shows the selected item, and hides the ring when its timer runs
+   out. */
 void func_L01_004D0E90(Hud_004D0E90 *self, s32 idx) {
     extern s32 func_L01_004526F8(void);
     extern void func_003AAF00(void *, s32);
@@ -879,7 +882,9 @@ extern s32 func_0011B2E8(char *, char *, ...);
 extern void func_L01_00412BC0(unsigned long, char *, s32, f32, f32, f32, long, s32);
 extern s32 func_L01_004129E0(s32, s32, s32, char *, s32);
 
-void func_L01_004D1700(u8 *a0) {
+/* Draws a player's HUD panel: the quick select ring unless D_L01_002D15F0 is set, then the bolt
+   counter with its thousands separators and the bolt multiplier ("xN") when above 1. */
+void func_L01_004D1700(u8 *panel) {
     char buf[32];
     char buf2[16];
     f32 scale;
@@ -887,11 +892,11 @@ void func_L01_004D1700(u8 *a0) {
     u8 *q;
     f32 *s;
     s32 n;
-    s16 mult;
-    s32 digits;
+    s16 bolt_multiplier;
+    s32 digit_count;
     s32 alt;
-    u32 col;
-    u32 c2;
+    u32 color;
+    u32 multiplier_color;
     u32 sh = 0;
     s16 j;
     s32 k;
@@ -906,64 +911,64 @@ void func_L01_004D1700(u8 *a0) {
             D_L01_001E7580.fB0 = 0.62f;
             func_003873C0();
         }
-        *func_L01_004CC758(a0 + 0x244) = D_L01_001DB71C;
-        *func_L01_004CC758(a0 + 0x4D8) = D_L01_001DB720;
-        *func_L01_004CC758(a0 + 0x280) = D_L01_001DB724;
-        *func_L01_004CC758(a0 + 0x514) = D_L01_001DB728;
-        *func_L01_004CC758(a0 + 0x49C) = D_L01_001DB72C;
-        *func_L01_004CC758(a0 + 0x550) = D_L01_001DB71C;
-        *func_L01_004CC758(a0 + 0x58C) = D_L01_001DB728;
+        *func_L01_004CC758(panel + 0x244) = D_L01_001DB71C;
+        *func_L01_004CC758(panel + 0x4D8) = D_L01_001DB720;
+        *func_L01_004CC758(panel + 0x280) = D_L01_001DB724;
+        *func_L01_004CC758(panel + 0x514) = D_L01_001DB728;
+        *func_L01_004CC758(panel + 0x49C) = D_L01_001DB72C;
+        *func_L01_004CC758(panel + 0x550) = D_L01_001DB71C;
+        *func_L01_004CC758(panel + 0x58C) = D_L01_001DB728;
         func_L01_004CB540_004D1700(1);
         func_003A9440(0x47, 0x513F1);
-        func_003AB398(a0 + 0x244);
-        func_003AB398(a0 + 0x4D8);
-        func_003AB398(a0 + 0x280);
-        func_003AB398(a0 + 0x514);
-        func_003AB398(a0 + 0x49C);
-        func_003AB398(a0 + 0x550);
-        func_003AB398(a0 + 0x58C);
-        { f32 *t = func_L01_004CC750(a0 + 0x244); *t = -*t; }
-        { f32 *t = func_L01_004CC750(a0 + 0x4D8); *t = -*t; }
-        { f32 *t = func_L01_004CC750(a0 + 0x280); *t = -*t; }
-        { f32 *t = func_L01_004CC750(a0 + 0x514); *t = -*t; }
-        { f32 *t = func_L01_004CC750(a0 + 0x49C); *t = -*t; }
-        func_003AB398(a0 + 0x244);
-        func_003AB398(a0 + 0x4D8);
-        func_003AB398(a0 + 0x280);
-        func_003AB398(a0 + 0x514);
-        func_003AB398(a0 + 0x49C);
-        { f32 *t = func_L01_004CC750(a0 + 0x244); *t = -*t; }
-        { f32 *t = func_L01_004CC750(a0 + 0x4D8); *t = -*t; }
-        { f32 *t = func_L01_004CC750(a0 + 0x280); *t = -*t; }
-        { f32 *t = func_L01_004CC750(a0 + 0x514); *t = -*t; }
-        { f32 *t = func_L01_004CC750(a0 + 0x49C); *t = -*t; }
-        func_003AB398(a0 + 0x628);
+        func_003AB398(panel + 0x244);
+        func_003AB398(panel + 0x4D8);
+        func_003AB398(panel + 0x280);
+        func_003AB398(panel + 0x514);
+        func_003AB398(panel + 0x49C);
+        func_003AB398(panel + 0x550);
+        func_003AB398(panel + 0x58C);
+        { f32 *t = func_L01_004CC750(panel + 0x244); *t = -*t; }
+        { f32 *t = func_L01_004CC750(panel + 0x4D8); *t = -*t; }
+        { f32 *t = func_L01_004CC750(panel + 0x280); *t = -*t; }
+        { f32 *t = func_L01_004CC750(panel + 0x514); *t = -*t; }
+        { f32 *t = func_L01_004CC750(panel + 0x49C); *t = -*t; }
+        func_003AB398(panel + 0x244);
+        func_003AB398(panel + 0x4D8);
+        func_003AB398(panel + 0x280);
+        func_003AB398(panel + 0x514);
+        func_003AB398(panel + 0x49C);
+        { f32 *t = func_L01_004CC750(panel + 0x244); *t = -*t; }
+        { f32 *t = func_L01_004CC750(panel + 0x4D8); *t = -*t; }
+        { f32 *t = func_L01_004CC750(panel + 0x280); *t = -*t; }
+        { f32 *t = func_L01_004CC750(panel + 0x514); *t = -*t; }
+        { f32 *t = func_L01_004CC750(panel + 0x49C); *t = -*t; }
+        func_003AB398(panel + 0x628);
         {
             s32 i;
             for (i = 0; i < 8; i++) {
-                u32 *c = func_L01_004CC758((u8 *)&((I_004D1700 *)(a0 + 0x664))[i]);
+                u32 *c = func_L01_004CC758((u8 *)&((I_004D1700 *)(panel + 0x664))[i]);
                 *c = (*c & 0xFF000000) | (D_L01_001DB730 & 0xFFFFFF);
             }
         }
         for (j = 0; j < 8; j++) {
         }
         {
-            u32 *c = func_L01_004CC758(a0 + 0x5C8);
+            u32 *c = func_L01_004CC758(panel + 0x5C8);
             *c = (*c & 0xFF000000) | 0x6EC8FF;
         }
         {
-            u32 *c = func_L01_004CC758(a0 + 0x5F8);
+            u32 *c = func_L01_004CC758(panel + 0x5F8);
             *c = (*c & 0xFF000000) | 0x6EC8FF;
         }
         for (k = 0; k < 8; k++) {
-            ((I_004D1700 *)(a0 + 0x664))[k].vptr[2](&((I_004D1700 *)(a0 + 0x664))[k]);
+            ((I_004D1700 *)(panel + 0x664))[k].vptr[2](&((I_004D1700 *)(panel + 0x664))[k]);
         }
-        func_003AB890(a0 + 0x5C8);
-        func_003AB890(a0 + 0x5F8);
-        *func_L01_004CC758(a0 + 0x628) = 0x706EC8FF;
-        q = a0 + 0xA90;
+        func_003AB890(panel + 0x5C8);
+        func_003AB890(panel + 0x5F8);
+        *func_L01_004CC758(panel + 0x628) = 0x706EC8FF;
+        q = panel + 0xA90;
         if (q[0x28] == 0) {
-            func_003AAF00(a0 + 0x628, 0);
+            func_003AAF00(panel + 0x628, 0);
         }
         if (scale != 0.62f) {
             D_L01_001E7580.fB0 = scale;
@@ -971,18 +976,18 @@ void func_L01_004D1700(u8 *a0) {
         }
     }
     func_L01_004CB540_004D1700(0);
-    func_003AB398(a0 + 0x140);
-    func_003AB398(a0 + 0x17C);
-    func_003ABAC8(a0 + 0x1D0);
-    func_003AB890(a0 + 0x210);
-    x = func_L01_004CC748(a0 + 0x1D0)[0];
-    y = func_L01_004CC748(a0 + 0x1D0)[1];
+    func_003AB398(panel + 0x140);
+    func_003AB398(panel + 0x17C);
+    func_003ABAC8(panel + 0x1D0);
+    func_003AB890(panel + 0x210);
+    x = func_L01_004CC748(panel + 0x1D0)[0];
+    y = func_L01_004CC748(panel + 0x1D0)[1];
     x += 32.0f;
     y += -10.0f;
-    col = *func_L01_004CC758(a0 + 0x1D0);
-    digits = 1;
+    color = *func_L01_004CC758(panel + 0x1D0);
+    digit_count = 1;
     for (n = D_00142660.x0; n >= 10; n /= 10) {
-        digits++;
+        digit_count++;
     }
     alt = D_00143950.xB7 != 3 && D_00143950.xB7 != 5;
     if (alt) {
@@ -993,23 +998,23 @@ void func_L01_004D1700(u8 *a0) {
     func_0011B2E8(buf, fmt);
     dy = alt ? 0x15 : 0xA;
     dx = alt ? -0x22 : -0x1D;
-    for (f = 3.0f; f < digits; f += 3.0f) {
+    for (f = 3.0f; f < digit_count; f += 3.0f) {
         fx = x + dx - (s32)(f * 11.6f);
         fy = y + dy;
-        p = a0 + 0x1D0;
+        p = panel + 0x1D0;
         s = func_L01_004CC750(p);
         tex = *(long *)(p + 0x30);
-        func_L01_00412BC0(col, buf, -1, fx, fy, *s, func_00389598(tex), *(s32 *)(p + 0x28));
+        func_L01_00412BC0(color, buf, -1, fx, fy, *s, func_00389598(tex), *(s32 *)(p + 0x28));
     }
-    mult = D_00142660.x5A + 1;
-    if (mult >= 2) {
-        func_0011B2E8(buf2, D_L01_001DB748, mult);
-        c2 = (D_L01_001DB350 & 0xFFFFFF) | (col & 0xFF000000);
-        sh |= col & 0xFF000000;
+    bolt_multiplier = D_00142660.x5A + 1;
+    if (bolt_multiplier >= 2) {
+        func_0011B2E8(buf2, D_L01_001DB748, bolt_multiplier);
+        multiplier_color = (D_L01_001DB350 & 0xFFFFFF) | (color & 0xFF000000);
+        sh |= color & 0xFF000000;
         func_L01_004129E0(D_L01_001DB348, D_L01_001DB34C + 2, sh, buf2, -1);
         func_L01_004129E0(D_L01_001DB348 + 2, D_L01_001DB34C, sh, buf2, -1);
         func_L01_004129E0(D_L01_001DB348 + 2, D_L01_001DB34C + 2, sh, buf2, -1);
-        func_L01_004129E0(D_L01_001DB348, D_L01_001DB34C, c2, buf2, -1);
+        func_L01_004129E0(D_L01_001DB348, D_L01_001DB34C, multiplier_color, buf2, -1);
     }
 }
 /* localdecomp:end func_L01_004D1700 */

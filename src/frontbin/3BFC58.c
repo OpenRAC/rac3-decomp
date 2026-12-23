@@ -17,8 +17,8 @@ extern void (*D_00226A00[])(s32);
 typedef struct { f32 x, y, z, w; } __attribute__((aligned(16))) V_3BA748;
 typedef int Q_3BA748 __attribute__((mode(TI)));
 typedef struct { s8 p0[0x20]; s8 b20; } O_3BA748;
-typedef struct { O_3BA748 *obj; s32 f4; u8 p8[5]; u8 b0D; u8 pE[2]; V_3BA748 v10; } B_3BA748;
-typedef struct { u8 p0[4]; s32 f4; u8 b8; u8 p9; s16 h0A; f32 fC; V_3BA748 v10; B_3BA748 b; } P_3BA748;
+typedef struct { O_3BA748 *moby; s32 joint; u8 p8[5]; u8 spin_speed; u8 pE[2]; V_3BA748 v10; } B_3BA748;
+typedef struct { u8 p0[4]; s32 color; u8 b8; u8 p9; s16 lifetime; f32 size; V_3BA748 v10; B_3BA748 b; } P_3BA748;
 extern s32 func_0038CB00();
 extern void func_003CD250(s32);
 extern void func_0038D000(void *, void *, void *);
@@ -26,39 +26,42 @@ extern void func_0038D000(void *, void *, void *);
 typedef struct { u8 on; f32 scale; } S_003BFC58;
 extern S_003BFC58 D_001DA33C;
 extern void func_003C2EC0(u8 *, s32, u8 *);
-void func_003BFC58(P_3BA748 *p) {
-    B_3BA748 *q;
+/* Updates a glow particle: keeps it on its moby's joint (or at its stored position), scales its
+   size and turns it each frame. Frees it when its lifetime runs out or the moby is gone, and
+   applies the distance fade to its alpha when that is on. */
+void func_003BFC58(P_3BA748 *particle) {
+    B_3BA748 *attach;
     V_3BA748 m[4];
     Q_3BA748 x, y;
     O_3BA748 *o;
-    q = &p->b;
-    if (p->h0A >= 0) {
-        if (func_0038CB00(&p->h0A) != 0) {
-            func_003CD250((s32)p);
+    attach = &particle->b;
+    if (particle->lifetime >= 0) {
+        if (func_0038CB00(&particle->lifetime) != 0) {
+            func_003CD250((s32)particle);
             return;
         }
     }
-    o = q->obj;
+    o = attach->moby;
     if (o != 0) {
         if (o->b20 < 0) {
-            func_003CD250((s32)p);
+            func_003CD250((s32)particle);
             return;
         }
-        func_003C2EC0((u8 *)o, q->f4, (u8 *)m);
-        func_0038D000(&p->v10, &q->v10, m);
-        __asm__("lqc2 %0, %1" : "=j"(x) : "m"(p->v10));
+        func_003C2EC0((u8 *)o, attach->joint, (u8 *)m);
+        func_0038D000(&particle->v10, &attach->v10, m);
+        __asm__("lqc2 %0, %1" : "=j"(x) : "m"(particle->v10));
         __asm__("lqc2 %0, %1" : "=j"(y) : "m"(m[3]));
         __asm__("vadd.xyz %0, %1, %2" : "=j"(x) : "j"(x), "j"(y));
-        __asm__("sqc2 %1, %0" : "=m"(p->v10) : "j"(x));
-        p->v10.w = 0;
+        __asm__("sqc2 %1, %0" : "=m"(particle->v10) : "j"(x));
+        particle->v10.w = 0;
     } else {
-        p->v10 = q->v10;
+        particle->v10 = attach->v10;
     }
     if (D_001DA33C.on != 0) {
-        p->f4 = (p->f4 & 0xFFFFFF) | ((s32)(D_001DA33C.scale * 128.0f) << 24);
+        particle->color = (particle->color & 0xFFFFFF) | ((s32)(D_001DA33C.scale * 128.0f) << 24);
     }
-    p->fC = p->fC * q->v10.w;
-    p->b8 = p->b8 + q->b0D;
+    particle->size = particle->size * attach->v10.w;
+    particle->b8 = particle->b8 + attach->spin_speed;
 }
 /* localdecomp:end func_003BFC58 */
 
@@ -89,19 +92,21 @@ extern s32 D_001D8E68_003BFD60;
 extern f32 D_001D8E6C_003BFD60;
 extern f32 D_001D8E70_003BFD60;
 extern u8 *func_003BFAC8_003BFD60(u8 *, s32, s32, s32, s32, s32, s32, s32, s32, s32, f32, f32, f32);
-void func_003BFD60(S_3BA368 *a) {
+/* Creates any missing engine glow particles of a moby, one at each of the six nozzle offsets at
+   D_00380060, and sets the flame strength used by the flame drawing. */
+void func_003BFD60(S_3BA368 *moby) {
     s32 i;
-    u8 **p = D_001DA31C_003BFD60_003BFD60;
-    u8 *e = D_00380060_003BFD60;
-    u8 *r;
+    u8 **glow = D_001DA31C_003BFD60_003BFD60;
+    u8 *nozzle = D_00380060_003BFD60;
+    u8 *particle;
     for (i = 5; i >= 0; i--) {
-        if (*p == 0) {
-            r = func_003BFAC8_003BFD60(e, (s32)a, D_001D8E68_003BFD60, 0, 0, -1, 0, -1, 0, 0, D_001D8E6C_003BFD60 * 210000.0f, D_001D8E70_003BFD60, 1.0f);
-            *p = r;
-            if (r != 0) r[3] = 0x44;
+        if (*glow == 0) {
+            particle = func_003BFAC8_003BFD60(nozzle, (s32)moby, D_001D8E68_003BFD60, 0, 0, -1, 0, -1, 0, 0, D_001D8E6C_003BFD60 * 210000.0f, D_001D8E70_003BFD60, 1.0f);
+            *glow = particle;
+            if (particle != 0) particle[3] = 0x44;
         }
-        e += 0x10;
-        p++;
+        nozzle += 0x10;
+        glow++;
     }
     { S_3BA850_003BFD60 *q = (S_3BA850_003BFD60 *)D_001DA318_003BFD60; q->f1C = D_001D8E64_003BFD60 * 0.020000002f; }
 }

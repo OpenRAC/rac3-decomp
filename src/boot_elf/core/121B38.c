@@ -181,6 +181,8 @@ extern s32 func_0011F940(s32);
 extern s32 func_0011EB50(s32, s32);
 extern s32 D_153154[];
 extern s32 D_0013DBF8[];
+/* Shuts down SIF commands: disables DMA channel 5, removes its handler and clears the
+   initialized flag. */
 void func_00121B38(void) {
     func_0011F940(5);
     func_0011EB50(5, D_153154[0]);
@@ -191,18 +193,20 @@ void func_00121B38(void) {
 #include "cpu.h"
 /* localdecomp:start func_00121B70 */
 typedef struct { s32 a; s32 b; void *c; } E_00121B70;
-void func_00121B70(s32 id, s32 a, s32 b) {
-    if (id < 0) {
-        u32 i = id & 0x7FFFFFFF;
-        E_00121B70 *t = D_153158.fC;
-        t[i].a = a;
-        t[i].b = b;
-        ((E_00121B70 *)D_153158.fC)[i].c = CpuGetGp();
+/* Registers a SIF command handler and its data for a command id, saving the caller's $gp with
+   it. Ids with the top bit set go in the system table, others in the user table. */
+void func_00121B70(s32 cmd_id, s32 handler, s32 data) {
+    if (cmd_id < 0) {
+        u32 index = cmd_id & 0x7FFFFFFF;
+        E_00121B70 *table = D_153158.fC;
+        table[index].a = handler;
+        table[index].b = data;
+        ((E_00121B70 *)D_153158.fC)[index].c = CpuGetGp();
     } else {
-        E_00121B70 *t = (E_00121B70 *)D_153158.f14;
-        t[id].a = a;
-        t[id].b = b;
-        ((E_00121B70 *)D_153158.f14)[id].c = CpuGetGp();
+        E_00121B70 *table = (E_00121B70 *)D_153158.f14;
+        table[cmd_id].a = handler;
+        table[cmd_id].b = data;
+        ((E_00121B70 *)D_153158.f14)[cmd_id].c = CpuGetGp();
     }
 }
 /* localdecomp:end func_00121B70 */
@@ -211,11 +215,13 @@ void func_00121B70(s32 id, s32 a, s32 b) {
 typedef struct { s32 a; s32 b; s32 c; } E_121BE8;
 extern E_121BE8 *D_153164[];
 extern E_121BE8 *D_15316C[];
-void func_00121BE8(s32 i) {
-    if (i < 0) {
-        D_153164[0][i & 0x7FFFFFFF].a = 0;
+/* Removes the SIF command handler for a command id by clearing its function pointer. Ids with
+   the top bit set are in the system table. */
+void func_00121BE8(s32 cmd_id) {
+    if (cmd_id < 0) {
+        D_153164[0][cmd_id & 0x7FFFFFFF].a = 0;
     } else {
-        D_15316C[0][i].a = 0;
+        D_15316C[0][cmd_id].a = 0;
     }
 }
 /* localdecomp:end func_00121BE8 */

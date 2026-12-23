@@ -9,10 +9,12 @@ typedef struct Obj_00559980 {
 
 /* localdecomp:start func_L39_00557E18 */
 extern s32 D_L39_0024B2A8;
-s32 func_L39_00557E18(s32 a0) {
+/* Returns 1 if the value is one of the five words at D_L39_0024B2A8 (moby classes, going by the
+   caller), else 0. */
+s32 func_L39_00557E18(s32 class_id) {
     s32 i;
     for (i = 0; i < 5; i++) {
-        if ((&D_L39_0024B2A8)[i] == a0) return 1;
+        if ((&D_L39_0024B2A8)[i] == class_id) return 1;
     }
     return 0;
 }

@@ -19,6 +19,8 @@ ASM_FUNC("asm/boot_elf/handwritten", func_0038D394);
 ASM_FUNC("asm/boot_elf/handwritten", func_0038D398);
 
 /* localdecomp:start func_0038D3E0 */
+/* Transforms the vector at the second argument by the three rows at the third: v.x * row0 + v.y
+   * row1 + v.z * row2, with v.w added to w. Writes the result to the first argument. */
 void func_0038D3E0(void) {
     __asm__ __volatile__(
         "lqc2 $vf5, 0($5)\n"
@@ -35,6 +37,8 @@ void func_0038D3E0(void) {
 /* localdecomp:end func_0038D3E0 */
 
 /* localdecomp:start func_0038D408 */
+/* Transforms the vector at the second argument by the 4x4 matrix at the third (v.x * row0 + v.y
+   * row1 + v.z * row2 + v.w * row3) and writes the result to the first. */
 void func_0038D408(void) {
     __asm__ __volatile__(
         "lqc2 $vf5, 0($5)\n"
@@ -55,10 +59,11 @@ void func_0038D408(void) {
 ASM_FUNC("asm/boot_elf/handwritten", func_0038D438);
 
 /* localdecomp:start func_0038D460 */
-void func_0038D460(vu0_v4 *d, vu0_q v) {
-    vu0_q f;
-    __asm__("qmtc2.ni %1, %0" : "=j"(f) : "r"(psraw_asm(pextlh_asm(v, 0), 16)));
-    __asm__("vitof0.xyzw %0, %1" : "=j"(f) : "j"(f));
-    __asm__("sqc2 %1, %0" : "=m"(*d) : "j"(f));
+/* Converts four packed signed 16-bit integers to four floats and stores them. */
+void func_0038D460(vu0_v4 *out, vu0_q packed) {
+    vu0_q floats;
+    __asm__("qmtc2.ni %1, %0" : "=j"(floats) : "r"(psraw_asm(pextlh_asm(packed, 0), 16)));
+    __asm__("vitof0.xyzw %0, %1" : "=j"(floats) : "j"(floats));
+    __asm__("sqc2 %1, %0" : "=m"(*out) : "j"(floats));
 }
 /* localdecomp:end func_0038D460 */

@@ -31,21 +31,24 @@ extern f32 func_0038CE68(void *, void *);
 extern void func_L09_003BC7F0(u8 *, S_003BDB90 *, S_003BDB90 *, s32 *, s32, H_003BDB90 *, s32 *, void *);
 extern void func_L01_0045C150(void *, void *, s32, s32);
 
-void func_L09_003BDB90(u8 *obj, s32 *a1, s32 a2, H_003BDB90 *a3) {
-    S_003BDB90 b0;
-    S_003BDB90 b1[10];
+/* Turns the boss's walker towards the hero mid-route: searches from its position and either
+   crosses to the linked path at a path end or walks the current path in the direction of the
+   first search entry. */
+void func_L09_003BDB90(u8 *boss, s32 *path_ids, s32 path_count, H_003BDB90 *links) {
+    S_003BDB90 goal;
+    S_003BDB90 open[10];
     vu0_v4 v;
-    s32 cnt;
-    u8 *p = *(u8 **)(obj + 0x68);
-    P_003BDB90 *t;
-    s32 h;
+    s32 next_id;
+    u8 *pvars = *(u8 **)(boss + 0x68);
+    P_003BDB90 *path;
+    s32 point;
 
-    cnt = 0;
-    func_L09_003BC7F0(obj, &b0, b1, a1, a2, a3, &cnt, D_001A4C60);
-    t = (P_003BDB90 *)D_L09_0021E640[a1[b0.b[0]]];
-    h = *(s16 *)(p + 0x25A);
-    if ((h == 0 || h == t->n - 1) &&
-        func_0038CF38(obj + 0x10, &t->p[h]) <= *(f32 *)(p + 0x1C4)) {
+    next_id = 0;
+    func_L09_003BC7F0(boss, &goal, open, path_ids, path_count, links, &next_id, D_001A4C60);
+    path = (P_003BDB90 *)D_L09_0021E640[path_ids[goal.b[0]]];
+    point = *(s16 *)(pvars + 0x25A);
+    if ((point == 0 || point == path->n - 1) &&
+        func_0038CF38(boss + 0x10, &path->p[point]) <= *(f32 *)(pvars + 0x1C4)) {
         s8 *nb;
         u8 *fb;
         s32 k;
@@ -56,20 +59,20 @@ void func_L09_003BDB90(u8 *obj, s32 *a1, s32 a2, H_003BDB90 *a3) {
         s32 c;
         s8 e;
 
-        vec_sub_ba(&v, &t->p[b1[0].b[3]], obj + 0x10);
+        vec_sub_ba(&v, &path->p[open[0].b[3]], boss + 0x10);
         v.z = 0.0f;
-        k = func_0038CE68(obj + 0xC0, &v) < 0.0f;
-        e = b1[k].b[3];
+        k = func_0038CE68(boss + 0xC0, &v) < 0.0f;
+        e = open[k].b[3];
         j = -1;
-        c = b1[k ^ 1].b[3] > e;
-        nb = c ? a3[b0.b[0]].n0 : a3[b0.b[0]].n1;
+        c = open[k ^ 1].b[3] > e;
+        nb = c ? links[goal.b[0]].n0 : links[goal.b[0]].n1;
         if (c) {
-            fb = a3[b0.b[0]].f0;
+            fb = links[goal.b[0]].f0;
         } else {
-            fb = a3[b0.b[0]].f1;
+            fb = links[goal.b[0]].f1;
         }
         for (i = 0; i < 4; i++) {
-            if (nb[i] == b0.b[0]) {
+            if (nb[i] == goal.b[0]) {
                 j = i + 2 > 3 ? i - 2 : i + 2;
                 fl = fb[i + 2 > 3 ? i - 2 : i + 2] != 0;
                 break;
@@ -79,29 +82,29 @@ void func_L09_003BDB90(u8 *obj, s32 *a1, s32 a2, H_003BDB90 *a3) {
         if (n == -1) {
             return;
         }
-        t = (P_003BDB90 *)D_L09_0021E640[a1[n]];
-        func_L01_0045C150(obj, t, fl ? t->n - 1 : 0, fl ? 0 : t->n - 1);
+        path = (P_003BDB90 *)D_L09_0021E640[path_ids[n]];
+        func_L01_0045C150(boss, path, fl ? path->n - 1 : 0, fl ? 0 : path->n - 1);
     } else {
-        vec_sub_ba(&v, &((P_003BDB90 *)D_L09_0021E640[a1[b0.b[0]]])->p[b1[0].b[3]], obj + 0x10);
+        vec_sub_ba(&v, &((P_003BDB90 *)D_L09_0021E640[path_ids[goal.b[0]]])->p[open[0].b[3]], boss + 0x10);
         v.z = 0.0f;
-        if (func_0038CE68(obj + 0xC0, &v) > 0.0f) {
-            P_003BDB90 *q = (P_003BDB90 *)D_L09_0021E640[a1[b0.b[0]]];
+        if (func_0038CE68(boss + 0xC0, &v) > 0.0f) {
+            P_003BDB90 *q = (P_003BDB90 *)D_L09_0021E640[path_ids[goal.b[0]]];
             s32 m;
-            if (b1[0].b[3] < b1[1].b[3]) {
+            if (open[0].b[3] < open[1].b[3]) {
                 m = 0;
             } else {
                 m = q->n - 1;
             }
-            func_L01_0045C150(obj, q, m, *(s16 *)(p + 0x258));
+            func_L01_0045C150(boss, q, m, *(s16 *)(pvars + 0x258));
         } else {
-            P_003BDB90 *q = (P_003BDB90 *)D_L09_0021E640[a1[b0.b[0]]];
+            P_003BDB90 *q = (P_003BDB90 *)D_L09_0021E640[path_ids[goal.b[0]]];
             s32 m;
-            if (b1[1].b[3] < b1[0].b[3]) {
+            if (open[1].b[3] < open[0].b[3]) {
                 m = 0;
             } else {
                 m = q->n - 1;
             }
-            func_L01_0045C150(obj, q, m, *(s16 *)(p + 0x258));
+            func_L01_0045C150(boss, q, m, *(s16 *)(pvars + 0x258));
         }
     }
 }
@@ -115,40 +118,42 @@ extern void func_003C2F58(void *, s32, void *);
 extern void func_L01_00446760(void *, void *, s32, f32, void *);
 extern s32 func_003D4D00(f32, void *, s32, void *, void *);
 
-void func_L09_003BDED0(u8 *a0) {
-    vu0_v4 pos;
-    vu0_v4 off;
-    vu0_v4 w[6];
-    u8 *s;
+/* Damages what is around ten of the boss's joints, pushing outwards, and a larger sphere just
+   ahead of it. */
+void func_L09_003BDED0(u8 *boss) {
+    vu0_v4 position;
+    vu0_v4 offset;
+    vu0_v4 damage_info[6];
+    u8 *pvars;
     s32 i;
     s32 j;
-    f32 ang;
+    f32 angle;
 
-    s = *(u8 **)(a0 + 0x68);
+    pvars = *(u8 **)(boss + 0x68);
     for (i = 0; i < 2; i++) {
         for (j = 0; j < 5; j++) {
-            func_003C2F58(a0, i * 5 + 0x28 + j, &pos);
-            ang = func_0038D160(pos.x - *(f32 *)(a0 + 0x10), pos.y - *(f32 *)(a0 + 0x14));
-            off.x = func_0038D098(ang) * 3.0f;
-            ang = func_0038D160(pos.x - *(f32 *)(a0 + 0x10), pos.y - *(f32 *)(a0 + 0x14));
-            off.y = func_0038D0B0(ang) * 3.0f;
-            off.z = 0.5f;
-            off.w = 5627.9248f;
-            func_L01_00446760(w, a0, 0x10001, (f32)s[0x44], &off);
-            func_003D4D00(1.5f - (f32)j * 0.2f, &pos, 0, a0, w);
+            func_003C2F58(boss, i * 5 + 0x28 + j, &position);
+            angle = func_0038D160(position.x - *(f32 *)(boss + 0x10), position.y - *(f32 *)(boss + 0x14));
+            offset.x = func_0038D098(angle) * 3.0f;
+            angle = func_0038D160(position.x - *(f32 *)(boss + 0x10), position.y - *(f32 *)(boss + 0x14));
+            offset.y = func_0038D0B0(angle) * 3.0f;
+            offset.z = 0.5f;
+            offset.w = 5627.9248f;
+            func_L01_00446760(damage_info, boss, 0x10001, (f32)pvars[0x44], &offset);
+            func_003D4D00(1.5f - (f32)j * 0.2f, &position, 0, boss, damage_info);
         }
     }
-    pos = *(vu0_v4 *)(a0 + 0x10);
-    off.x = func_0038D098(*(f32 *)(a0 + 0xF8)) * 1.3f;
-    off.y = func_0038D0B0(*(f32 *)(a0 + 0xF8)) * 1.3f;
-    off.z = 1.5f;
-    vec_add_ab(&pos, &pos, &off);
-    w[0].x = func_0038D098(*(f32 *)(a0 + 0xF8)) * 3.0f;
-    w[0].y = func_0038D0B0(*(f32 *)(a0 + 0xF8)) * 3.0f;
-    w[0].z = 0.5f;
-    w[0].w = 5627.9248f;
-    func_L01_00446760(&w[3], a0, 0x10001, (f32)s[0x44], w);
-    func_003D4D00(3.0f, &pos, 0, a0, &w[3]);
+    position = *(vu0_v4 *)(boss + 0x10);
+    offset.x = func_0038D098(*(f32 *)(boss + 0xF8)) * 1.3f;
+    offset.y = func_0038D0B0(*(f32 *)(boss + 0xF8)) * 1.3f;
+    offset.z = 1.5f;
+    vec_add_ab(&position, &position, &offset);
+    damage_info[0].x = func_0038D098(*(f32 *)(boss + 0xF8)) * 3.0f;
+    damage_info[0].y = func_0038D0B0(*(f32 *)(boss + 0xF8)) * 3.0f;
+    damage_info[0].z = 0.5f;
+    damage_info[0].w = 5627.9248f;
+    func_L01_00446760(&damage_info[3], boss, 0x10001, (f32)pvars[0x44], damage_info);
+    func_003D4D00(3.0f, &position, 0, boss, &damage_info[3]);
 }
 /* localdecomp:end func_L09_003BDED0 */
 
@@ -158,19 +163,20 @@ extern f32 func_0038D0B0(f32);
 extern void func_L01_00446748(void *, void *, s32, f32);
 extern s32 func_003D4D00(f32, void *, s32, void *, void *);
 
-void func_L09_003BE168(u8 *a0) {
-    vu0_v4 pos;
-    vu0_v4 off;
-    vu0_v4 loc[3];
-    u8 *s;
+/* Damages whatever is in a radius 3 sphere 2 units ahead of the boss, without a push. */
+void func_L09_003BE168(u8 *boss) {
+    vu0_v4 position;
+    vu0_v4 offset;
+    vu0_v4 damage_info[3];
+    u8 *pvars;
 
-    pos = *(vu0_v4 *)(a0 + 0x10);
-    s = *(u8 **)(a0 + 0x68);
-    off.x = func_0038D098(*(f32 *)(a0 + 0xF8)) * 2.0f;
-    off.y = func_0038D0B0(*(f32 *)(a0 + 0xF8)) * 2.0f;
-    off.z = 1.5f;
-    vec_add_ab(&pos, &pos, &off);
-    func_L01_00446748(loc, a0, 0x10001, (f32)s[0x44]);
-    func_003D4D00(3.0f, &pos, 0, a0, loc);
+    position = *(vu0_v4 *)(boss + 0x10);
+    pvars = *(u8 **)(boss + 0x68);
+    offset.x = func_0038D098(*(f32 *)(boss + 0xF8)) * 2.0f;
+    offset.y = func_0038D0B0(*(f32 *)(boss + 0xF8)) * 2.0f;
+    offset.z = 1.5f;
+    vec_add_ab(&position, &position, &offset);
+    func_L01_00446748(damage_info, boss, 0x10001, (f32)pvars[0x44]);
+    func_003D4D00(3.0f, &position, 0, boss, damage_info);
 }
 /* localdecomp:end func_L09_003BE168 */

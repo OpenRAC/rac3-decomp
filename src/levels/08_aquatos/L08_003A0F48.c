@@ -10,42 +10,44 @@ extern f32 func_0038D098(f32);
 extern f32 func_0038D0B0(f32);
 extern void func_L01_0046B288(f32, f32, void *, s32, s32, s32);
 
-void func_L08_003A0F48(u8 *a0) {
-    vu0_v4 v;
-    f32 ang;
-    f32 r;
-    f32 c;
-    f32 d;
-    s32 n;
+/* While visible, randomly leaves small and larger gas cloud puffs at the moby's position, at
+   half the large enemy's size. */
+void func_L08_003A0F48(u8 *moby) {
+    vu0_v4 position;
+    f32 angle;
+    f32 radius;
+    f32 start_size;
+    f32 end_size;
+    s32 lifetime;
     f32 half;
 
-    if (a0[0x31] == 0) {
+    if (moby[0x31] == 0) {
         return;
     }
     half = 0.5f;
     if (func_00382468(14) == 0) {
-        ang = func_00382538();
-        r = func_003824E0(0.0f, 0.1f);
-        c = func_003824E0(0.0f, 1.0f) * half;
-        d = func_003824E0(1.0f, 2.0f) * half;
-        n = func_003824E0(180.0f, 240.0f);
-        v.x = func_0038D098(ang) * r;
-        v.y = func_0038D0B0(ang) * r;
-        v.z = 0.0f;
-        vec_add_ba(&v, &v, a0 + 0x10);
-        func_L01_0046B288(c, d, &v, 0x40005840, 0x5840, (n * 5 + 2) / 6);
+        angle = func_00382538();
+        radius = func_003824E0(0.0f, 0.1f);
+        start_size = func_003824E0(0.0f, 1.0f) * half;
+        end_size = func_003824E0(1.0f, 2.0f) * half;
+        lifetime = func_003824E0(180.0f, 240.0f);
+        position.x = func_0038D098(angle) * radius;
+        position.y = func_0038D0B0(angle) * radius;
+        position.z = 0.0f;
+        vec_add_ba(&position, &position, moby + 0x10);
+        func_L01_0046B288(start_size, end_size, &position, 0x40005840, 0x5840, (lifetime * 5 + 2) / 6);
     }
     if (func_00382468(4) == 0) {
-        ang = func_00382538();
-        r = func_003824E0(0.0f, 0.1f);
-        c = func_003824E0(0.0f, 3.5f) * half;
-        d = func_003824E0(3.5f, 4.5f) * half;
-        n = func_003824E0(180.0f, 240.0f);
-        v.x = func_0038D098(ang) * r;
-        v.y = func_0038D0B0(ang) * r;
-        v.z = 0.0f;
-        vec_add_ba(&v, &v, a0 + 0x10);
-        func_L01_0046B288(c, d, &v, 0x30005840, 0x7040, (n * 5 + 2) / 6);
+        angle = func_00382538();
+        radius = func_003824E0(0.0f, 0.1f);
+        start_size = func_003824E0(0.0f, 3.5f) * half;
+        end_size = func_003824E0(3.5f, 4.5f) * half;
+        lifetime = func_003824E0(180.0f, 240.0f);
+        position.x = func_0038D098(angle) * radius;
+        position.y = func_0038D0B0(angle) * radius;
+        position.z = 0.0f;
+        vec_add_ba(&position, &position, moby + 0x10);
+        func_L01_0046B288(start_size, end_size, &position, 0x30005840, 0x7040, (lifetime * 5 + 2) / 6);
     }
 }
 /* localdecomp:end func_L08_003A0F48 */
@@ -125,50 +127,52 @@ extern s32 func_0038DBD8(s32, s32, f32);
 extern void func_L01_004739D8(void *, void *, s32, s32, s16, u8, f32);
 extern s32 func_L01_00463378(void *, void *, void *, s32, s32, s32, s32, s32, s32);
 
-void func_L08_003A1188(u8 *m) {
-    V4_003A1188 rot;
-    V4_003A1188 a;
-    V4_003A1188 b;
-    V4_003A1188 c;
+/* Death burst of the small splitting enemy: splash particles sent along its up axis, then sprays
+   of three-phase particles that fall. */
+void func_L08_003A1188(u8 *moby) {
+    V4_003A1188 up;
+    V4_003A1188 position;
+    V4_003A1188 velocity;
+    V4_003A1188 end_velocity;
     s32 i, j, k;
     f32 f, ang, r, z, t, g, s;
     s32 c1, c2;
 
-    rot = *(V4_003A1188 *)(m + 0xE0);
+    up = *(V4_003A1188 *)(moby + 0xE0);
     for (i = 0; i < D_L08_001DE1BC; i++) {
-        func_0038CF68(&a, &rot, func_003824E0(D_L08_001DE1CC, D_L08_001DE1D0) * 0.020000001f);
-        func_003C4C18(&a, D_L08_001DE1E0 * 0.020000001f);
-        func_0038CF68(&b, &rot, D_L08_001DE1C0);
-        vec_add_ab(&b, &b, m + 0x10);
-        func_003C4C18(&b, D_L08_001DE1DC);
+        func_0038CF68(&position, &up, func_003824E0(D_L08_001DE1CC, D_L08_001DE1D0) * 0.020000001f);
+        func_003C4C18(&position, D_L08_001DE1E0 * 0.020000001f);
+        func_0038CF68(&velocity, &up, D_L08_001DE1C0);
+        vec_add_ab(&velocity, &velocity, moby + 0x10);
+        func_003C4C18(&velocity, D_L08_001DE1DC);
         f = func_003824E0(D_L08_001DE1D4, D_L08_001DE1D8) * 210000.0f;
-        func_L01_004739D8(&b, &a, D_L08_001DE1C4, D_L08_001DE1C8, (func_00382498(0x78, 0xF0) * 5 + 2) / 6, 0, f);
+        func_L01_004739D8(&velocity, &position, D_L08_001DE1C4, D_L08_001DE1C8, (func_00382498(0x78, 0xF0) * 5 + 2) / 6, 0, f);
     }
     for (j = 0; j < D_L08_001DE170; j++) {
-        a = *(V4_003A1188 *)(m + 0x10);
-        func_003C4C18(&a, D_L08_001DE18C);
-        a.z += 0.5f;
+        position = *(V4_003A1188 *)(moby + 0x10);
+        func_003C4C18(&position, D_L08_001DE18C);
+        position.z += 0.5f;
         ang = func_00382538();
         r = func_003824E0(D_L08_001DE19C, D_L08_001DE180);
         z = func_003824E0(D_L08_001DE184, D_L08_001DE188);
-        qzero(&b);
-        b.x += func_0038D098(ang) * (r * 0.020000001f);
-        b.y += func_0038D0B0(ang) * (r * 0.020000001f);
-        b.z += z * 0.020000001f;
-        c = b;
+        qzero(&velocity);
+        velocity.x += func_0038D098(ang) * (r * 0.020000001f);
+        velocity.y += func_0038D0B0(ang) * (r * 0.020000001f);
+        velocity.z += z * 0.020000001f;
+        end_velocity = velocity;
         t = func_003824E0(D_L08_001DE17C * 0.7f, D_L08_001DE17C * 1.3f);
-        c.z -= t * 0.00040000002f * (f32)((D_L08_001DE174 * 5 + 2) / 6);
+        end_velocity.z -= t * 0.00040000002f * (f32)((D_L08_001DE174 * 5 + 2) / 6);
         for (k = 0; k < D_L08_001DE190; k++) {
             s = func_003824E0(0.5f, 1.5f);
-            b.w = s * D_L08_001DE1A0;
-            c.w = s * D_L08_001DE1A4;
-            func_003C4C18(&a, D_L08_001DE194);
-            func_003C4C18(&c, D_L08_001DE198 * 0.020000001f);
+            velocity.w = s * D_L08_001DE1A0;
+            end_velocity.w = s * D_L08_001DE1A4;
+            func_003C4C18(&position, D_L08_001DE194);
+            func_003C4C18(&end_velocity, D_L08_001DE198 * 0.020000001f);
             c1 = func_0038DBD8(D_L08_001DE1A8, D_L08_001DE1B0, func_003824E0(0.0f, 1.0f));
             c2 = func_0038DBD8(D_L08_001DE1AC, D_L08_001DE1B4, func_003824E0(0.0f, 1.0f));
             g = (f32)D_L08_001DE178;
             g = func_003824E0(g * 0.5f, g * 2.5f);
-            func_L01_00463378(&a, &b, &c, c1, c2, (D_L08_001DE1B8 * 5 + 2) / 6, (D_L08_001DE174 * 5 + 2) / 6,
+            func_L01_00463378(&position, &velocity, &end_velocity, c1, c2, (D_L08_001DE1B8 * 5 + 2) / 6, (D_L08_001DE174 * 5 + 2) / 6,
                 (s32)((g * 5.0f + 2.0f) / 6.0f), -1);
         }
     }
@@ -183,23 +187,25 @@ extern f32 func_0038D098(f32);
 extern f32 func_0038D0B0(f32);
 extern void func_L01_0046B288(f32, f32, void *, s32, s32, s32);
 
-void func_L08_003A15A8(u8 *a0) {
-    f32 v[4];
-    f32 a;
-    f32 b;
-    f32 c;
-    f32 d;
-    s32 n;
-    a = func_00382538();
-    b = func_003824E0(0.0f, 0.5f);
-    c = func_003824E0(0.0f, 1.5f);
-    d = func_003824E0(1.5f, 4.7f);
-    n = func_00382498(0x8C, 0xE6);
-    v[0] = func_0038D098(a) * b;
-    v[1] = func_0038D0B0(a) * b;
-    v[2] = 0.0f;
-    vec_add_ba(v, v, a0 + 0x10);
-    v[2] = v[2] + 0.025f;
-    func_L01_0046B288(c, d, v, 0x38007040, 0x4040, n);
+/* Spawns one gas cloud puff at a random point within 0.5 units of the moby; used every frame
+   while it dies. */
+void func_L08_003A15A8(u8 *moby) {
+    f32 position[4];
+    f32 angle;
+    f32 radius;
+    f32 start_size;
+    f32 end_size;
+    s32 lifetime;
+    angle = func_00382538();
+    radius = func_003824E0(0.0f, 0.5f);
+    start_size = func_003824E0(0.0f, 1.5f);
+    end_size = func_003824E0(1.5f, 4.7f);
+    lifetime = func_00382498(0x8C, 0xE6);
+    position[0] = func_0038D098(angle) * radius;
+    position[1] = func_0038D0B0(angle) * radius;
+    position[2] = 0.0f;
+    vec_add_ba(position, position, moby + 0x10);
+    position[2] = position[2] + 0.025f;
+    func_L01_0046B288(start_size, end_size, position, 0x38007040, 0x4040, lifetime);
 }
 /* localdecomp:end func_L08_003A15A8 */

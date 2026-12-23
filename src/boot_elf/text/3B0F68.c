@@ -13,6 +13,7 @@ extern void (*D_00226A00[])(s32);
 extern s32 func_003B0F68(void);
 
 /* localdecomp:start func_003B0F68 */
+/* Empty: the mode 4 audio send routine does nothing. */
 s32 func_003B0F68(void) {
 }
 /* localdecomp:end func_003B0F68 */

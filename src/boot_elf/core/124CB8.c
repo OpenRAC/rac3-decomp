@@ -21,26 +21,28 @@ extern void func_0011EED0(s32 *);
 extern void func_0011EEC0(s32 *);
 
 /* localdecomp:start func_00124CB8 */
-typedef struct { u32 a; u32 b; } P_124CB8;
+typedef struct { u32 number; u32 handler; } P_124CB8;
 extern P_124CB8 D_0013EAC0[3];
 extern u8 D_0013E318[];
 extern void func_00124BE8(u32, u32);
 extern void func_00124BF8(u32, void *, s32);
 extern u32 func_00124C40(u32);
 extern void func_0011F0A0(s32);
+/* On kernels that need it, installs the patched system calls: copies 0x7A8 bytes of code to
+   0x80074000, flushes the caches and registers the handlers listed in D_0013EAC0. */
 void func_00124CB8(void) {
     u32 i;
-    P_124CB8 *p;
+    P_124CB8 *entry;
     if (func_00124C50() == 0) {
         return;
     }
-    func_00124BE8(D_0013EAC0[0].a, D_0013EAC0[0].b);
+    func_00124BE8(D_0013EAC0[0].number, D_0013EAC0[0].handler);
     func_00124BF8(0x80074000, D_0013E318, 0x7A8);
     func_0011F0A0(0);
     func_0011F0A0(2);
-    func_00124BE8(D_0013EAC0[1].a, D_0013EAC0[1].b);
-    for (i = 2, p = &D_0013EAC0[2]; i < 3; i++, p++) {
-        func_00124BE8(p->a, func_00124C40(p->a));
+    func_00124BE8(D_0013EAC0[1].number, D_0013EAC0[1].handler);
+    for (i = 2, entry = &D_0013EAC0[2]; i < 3; i++, entry++) {
+        func_00124BE8(entry->number, func_00124C40(entry->number));
     }
 }
 /* localdecomp:end func_00124CB8 */

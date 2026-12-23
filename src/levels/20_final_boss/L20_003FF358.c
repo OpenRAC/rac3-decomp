@@ -26,24 +26,26 @@ typedef struct { s16 h0; s16 h2; u8 pad4[0x2C]; } R_003FF358;
 typedef struct { u8 hdr[0x30]; R_003FF358 e[1]; } Q_003FF358;
 extern Q_003FF358 *D_L20_001DFE4C __attribute__((section(".data")));
 
-void func_L20_003FF358(A_003FF358 *a0) {
-    S_003FF358 *s = a0->p68;
-    s->i3E0 = 1;
-    if (s->i384 != -1) {
-        s->i3E0 = 2;
-    } else if (s->i388 != -1) {
-        s->i3E0 = 5;
-        s->v350 = D_L20_001E0380[s->i388].v30;
-    } else if (s->i380 != -1) {
-        s->i3E0 = 3;
-    } else if (s->i38C != -1 && D_L20_001DFE4C->e[s->i38C].h2 != 0) {
-        s->i3E0 = 6;
-    } else if (s->i398 != 0 || s->i3FC != 0) {
-        s->i3E0 = 4;
-        s->v350 = a0->v10;
+/* Chooses the behavior mode stored at pvars +0x3E0 (1 to 6) from whichever of the trigger ids
+   and flags in the pvars are set. Modes 4 and 5 also store a home position at pvars +0x350. */
+void func_L20_003FF358(A_003FF358 *moby) {
+    S_003FF358 *pvars = moby->p68;
+    pvars->i3E0 = 1;
+    if (pvars->i384 != -1) {
+        pvars->i3E0 = 2;
+    } else if (pvars->i388 != -1) {
+        pvars->i3E0 = 5;
+        pvars->v350 = D_L20_001E0380[pvars->i388].v30;
+    } else if (pvars->i380 != -1) {
+        pvars->i3E0 = 3;
+    } else if (pvars->i38C != -1 && D_L20_001DFE4C->e[pvars->i38C].h2 != 0) {
+        pvars->i3E0 = 6;
+    } else if (pvars->i398 != 0 || pvars->i3FC != 0) {
+        pvars->i3E0 = 4;
+        pvars->v350 = moby->v10;
     }
-    if (s->i3A4 != -1 && *(long *)&s->i380 == -1 && *(long *)&s->i388 == -1) {
-        s->i3E0 = 5;
+    if (pvars->i3A4 != -1 && *(long *)&pvars->i380 == -1 && *(long *)&pvars->i388 == -1) {
+        pvars->i3E0 = 5;
     }
 }
 /* localdecomp:end func_L20_003FF358 */

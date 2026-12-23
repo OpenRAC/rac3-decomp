@@ -163,19 +163,21 @@ extern void func_0038CE20(void *, void *, f32);
 extern f32 func_003C3D30(void *, s32, s32, f32);
 extern void func_L01_00511A40(u128_t *, s32, f32);
 
+/* Finds the ground 0.75 units behind the hero and, if it is within 0.3 of his height, moves him
+   there and sends him walking back to where he stood. */
 void func_L01_00512D38(void) {
-    V_00512D38 pos;
-    u8 *base = (u8 *)&D_001A4BE0;
-    u128_t *hero_pos = (u128_t *)(base + 0x80);
+    V_00512D38 spot;
+    u8 *hero = (u8 *)&D_001A4BE0;
+    u128_t *hero_position = (u128_t *)(hero + 0x80);
 
-    func_0038CE20(&pos, base, -0.75f);
-    vec_add_ab(&pos, &pos, base + 0x80);
-    pos.z += 0.5f;
-    pos.z = func_003C3D30(&pos, 0, 0, 0.5f);
-    if (0.3f < fabs_asm(*(f32 *)(base + 0x88) - pos.z)) {
+    func_0038CE20(&spot, hero, -0.75f);
+    vec_add_ab(&spot, &spot, hero + 0x80);
+    spot.z += 0.5f;
+    spot.z = func_003C3D30(&spot, 0, 0, 0.5f);
+    if (0.3f < fabs_asm(*(f32 *)(hero + 0x88) - spot.z)) {
         return;
     }
-    func_L01_00511A40(hero_pos, 1, *(f32 *)(base + 0x98));
-    *hero_pos = *(u128_t *)&pos;
+    func_L01_00511A40(hero_position, 1, *(f32 *)(hero + 0x98));
+    *hero_position = *(u128_t *)&spot;
 }
 /* localdecomp:end func_L01_00512D38 */

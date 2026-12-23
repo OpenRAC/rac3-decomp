@@ -107,6 +107,10 @@ extern Toc_00495088 D_00160C40_00495088;
 extern char D_L01_002EB940[];
 extern char D_L01_001D9138[];
 
+/* Start callback of the five-entry selection screen with best times (probably the vid-comic
+   menu): builds the frame, five framed pictures from class 0x18E2's table, the preview and text
+   lines, and preselects the first entry that is available but not yet marked in D_001426E0
+   +0x54. */
 void func_L01_00495088(void) {
     extern s32 (**func_L01_0043B548(s32, s32))(s32);
     extern s32 func_00381FF0(s32);
@@ -126,155 +130,155 @@ void func_L01_00495088(void) {
     extern void func_003B4528(void *, s32, s32, s32, void *);
     extern void func_0011B2E8(char *, char *, s32, s32);
     extern s32 func_0011A264(void *, s32, s32);
-    s32 (**ops)(s32);
+    s32 (**methods)(s32);
     s32 i;
-    s32 h;
-    s32 h2;
-    s32 h3;
-    s32 r;
-    s32 str;
-    s32 mem;
-    f32 x;
-    u8 on[6];
-    u8 off[6];
-    u8 flags;
-    u8 *pon;
-    char *buf;
-    char *fmt;
-    u8 *poff;
+    s32 picture_id;
+    s32 outline_id;
+    s32 inner_id;
+    s32 picture;
+    s32 text;
+    s32 buffer;
+    f32 picture_x;
+    u8 available[6];
+    u8 visited[6];
+    u8 visited_bits;
+    u8 *available_ptr;
+    char *footer_text;
+    char *footer_format;
+    u8 *visited_ptr;
 
-    ops = func_L01_0043B548(0x18E2, 0xC);
+    methods = func_L01_0043B548(0x18E2, 0xC);
     i = 0;
     D_L01_001D90D4 = 0;
-    str = func_00381FF0(0x14EC);
+    text = func_00381FF0(0x14EC);
     func_003B9298(0xD, 0x110000, 0x110001, 0x110002, 0x110003, 0x110004, 0x110005, 0x110007,
-                  D_L01_001D90B8, 0x110006, str, 0x110008, 0x124, 0x110009, 0xCD5);
+                  D_L01_001D90B8, 0x110006, text, 0x110008, 0x124, 0x110009, 0xCD5);
     func_L01_00518D40(0x11000B);
     func_003E8630(0x110000, 0x11000B);
     func_L01_00518D40(0x11001C);
     func_003E8630(0x110000, 0x11001C);
-    pon = on;
-    poff = off;
-    x = 0.21f;
+    available_ptr = available;
+    visited_ptr = visited;
+    picture_x = 0.21f;
     do {
-        h = 0x110011;
-        h += i;
-        func_003E9138(h, D_L01_001D9134, 0, 0.15f, x, 0.112f, 0.135f);
-        r = ops[1](i);
-        func_L01_00516AA0(h, 1, r);
-        func_003E8630(0x11000B, h);
-        h2 = 0x11000C + i;
-        func_003E9270(h2, 0x332299DE, 0.15f, x, 0.112f, 0.135f, 0.004f, 0.005f);
-        func_003E8630(0x11000B, h2);
-        h3 = 0x11001D + i;
-        func_003E9138(h3, D_L01_001D9120[i], 0, D_L01_001D90F0[i] + 0.15f, x + D_L01_001D9108[i],
+        picture_id = 0x110011;
+        picture_id += i;
+        func_003E9138(picture_id, D_L01_001D9134, 0, 0.15f, picture_x, 0.112f, 0.135f);
+        picture = methods[1](i);
+        func_L01_00516AA0(picture_id, 1, picture);
+        func_003E8630(0x11000B, picture_id);
+        outline_id = 0x11000C + i;
+        func_003E9270(outline_id, 0x332299DE, 0.15f, picture_x, 0.112f, 0.135f, 0.004f, 0.005f);
+        func_003E8630(0x11000B, outline_id);
+        inner_id = 0x11001D + i;
+        func_003E9138(inner_id, D_L01_001D9120[i], 0, D_L01_001D90F0[i] + 0.15f, picture_x + D_L01_001D9108[i],
                       0.112f - D_L01_001D90E8 * 2.0f, 0.135f - D_L01_001D90EC * 2.0f);
-        func_L01_00517F50(h3, 0xED58, i);
-        r = ops[1](i);
+        func_L01_00517F50(inner_id, 0xED58, i);
+        picture = methods[1](i);
         i++;
-        func_L01_00516AA0(h3, 1, r);
-        func_L01_00516AA0(h3, 0x40, 1);
-        func_003E8630(0x11001C, h3);
-        x += 0.145f;
+        func_L01_00516AA0(inner_id, 1, picture);
+        func_L01_00516AA0(inner_id, 0x40, 1);
+        func_003E8630(0x11001C, inner_id);
+        picture_x += 0.145f;
     } while (i < 5);
     func_003E9270(0x110016, 0x332299DE, 0.56f, D_L01_001D9030, 0.69f, D_L01_001D9034, 0.004f, 0.005f);
     func_003E8630(0x11000B, 0x110016);
     i = 0;
-    mem = func_003BB3A8(0);
-    D_L01_001D902C = mem;
+    buffer = func_003BB3A8(0);
+    D_L01_001D902C = buffer;
     func_003E9138(0x110022, 0x80808080, 0, D_L01_001D90D8 + 0.56f, D_L01_001D9030 + D_L01_001D90DC,
                   0.69f - D_L01_001D90E0 * 2.0f, D_L01_001D9034 - D_L01_001D90E4 * 2.0f);
     func_003E8630(0x11001C, 0x110022);
     func_003E9270(0x110017, 0x332299DE, 0.56f, D_L01_001D9038, 0.69f, D_L01_001D903C, 0.004f, 0.005f);
     func_003E8630(0x11000B, 0x110017);
-    x = D_L01_001D9040;
+    picture_x = D_L01_001D9040;
     do {
-        h = 0x110018 + i;
-        func_003E9138(h, 0x331465B7, 0, 0.56f, x, 0.66f, 0.005f);
+        picture_id = 0x110018 + i;
+        func_003E9138(picture_id, 0x331465B7, 0, 0.56f, picture_x, 0.66f, 0.005f);
         i++;
-        func_003E8630(0x11000B, h);
-        x += D_L01_001D9044;
+        func_003E8630(0x11000B, picture_id);
+        picture_x += D_L01_001D9044;
     } while (i < 4);
-    buf = D_L01_002EB940;
-    fmt = D_L01_001D9138;
-    str = func_00381FF0(0xC6E);
-    func_003E8FE8(0x110023, str, 0x8066CCFF, D_L01_001D9048, D_L01_001D904C, D_L01_001D9050,
+    footer_text = D_L01_002EB940;
+    footer_format = D_L01_001D9138;
+    text = func_00381FF0(0xC6E);
+    func_003E8FE8(0x110023, text, 0x8066CCFF, D_L01_001D9048, D_L01_001D904C, D_L01_001D9050,
                   D_L01_001D9054);
     func_003E7F20(0x110023, 1);
     func_003E8630(0x11001C, 0x110023);
-    str = func_00381FF0(0x14F7);
-    func_003E8FE8(0x11002C, str, 0x8066CCFF, D_L01_001D9048, D_L01_001D9070, D_L01_001D9074,
+    text = func_00381FF0(0x14F7);
+    func_003E8FE8(0x11002C, text, 0x8066CCFF, D_L01_001D9048, D_L01_001D9070, D_L01_001D9074,
                   D_L01_001D9078);
     func_003E8630(0x11001C, 0x11002C);
-    str = func_00381FF0(0x14EF);
-    func_003E8FE8(0x110024, str, 0x8066CCFF, D_L01_001D9068, D_L01_001D9070, D_L01_001D9074,
+    text = func_00381FF0(0x14EF);
+    func_003E8FE8(0x110024, text, 0x8066CCFF, D_L01_001D9068, D_L01_001D9070, D_L01_001D9074,
                   D_L01_001D9078);
     func_003E8630(0x11001C, 0x110024);
     func_L01_00516B90(0x110024, 1, 3);
-    str = func_00381FF0(0x14EF);
-    func_003E8FE8(0x110025, str, 0x8066CCFF, D_L01_001D906C, D_L01_001D9070, D_L01_001D9074,
+    text = func_00381FF0(0x14EF);
+    func_003E8FE8(0x110025, text, 0x8066CCFF, D_L01_001D906C, D_L01_001D9070, D_L01_001D9074,
                   D_L01_001D9078);
     func_003E8630(0x11001C, 0x110025);
     func_L01_00516B90(0x110025, 2, 3);
-    str = func_00381FF0(0x14ED);
-    func_003E8FE8(0x110026, str, 0x8066CCFF, D_L01_001D907C, D_L01_001D9084, D_L01_001D9088,
+    text = func_00381FF0(0x14ED);
+    func_003E8FE8(0x110026, text, 0x8066CCFF, D_L01_001D907C, D_L01_001D9084, D_L01_001D9088,
                   D_L01_001D908C);
     func_003E8630(0x11001C, 0x110026);
     func_L01_00516B90(0x110026, 1, 3);
-    str = func_00381FF0(0x14ED);
-    func_003E8FE8(0x110027, str, 0x8066CCFF, D_L01_001D9080, D_L01_001D9084, D_L01_001D9088,
+    text = func_00381FF0(0x14ED);
+    func_003E8FE8(0x110027, text, 0x8066CCFF, D_L01_001D9080, D_L01_001D9084, D_L01_001D9088,
                   D_L01_001D908C);
     func_003E8630(0x11001C, 0x110027);
     func_L01_00516B90(0x110027, 2, 3);
-    str = func_00381FF0(0x14EE);
-    func_003E8FE8(0x110028, str, 0x8066CCFF, D_L01_001D9090, D_L01_001D9098, D_L01_001D909C,
+    text = func_00381FF0(0x14EE);
+    func_003E8FE8(0x110028, text, 0x8066CCFF, D_L01_001D9090, D_L01_001D9098, D_L01_001D909C,
                   D_L01_001D90A0);
     func_003E8630(0x11001C, 0x110028);
     func_L01_00516B90(0x110028, 1, 3);
-    str = func_00381FF0(0x14F0);
-    func_003E8FE8(0x110029, str, 0x8066CCFF, D_L01_001D9094, D_L01_001D9098, D_L01_001D909C,
+    text = func_00381FF0(0x14F0);
+    func_003E8FE8(0x110029, text, 0x8066CCFF, D_L01_001D9094, D_L01_001D9098, D_L01_001D909C,
                   D_L01_001D90A0);
     func_003E8630(0x11001C, 0x110029);
     func_L01_00516B90(0x110029, 2, 3);
-    str = func_00381FF0(0x186A);
-    func_003E8FE8(0x11002A, str, 0x8066CCFF, D_L01_001D90A4, D_L01_001D90AC, D_L01_001D90B0,
+    text = func_00381FF0(0x186A);
+    func_003E8FE8(0x11002A, text, 0x8066CCFF, D_L01_001D90A4, D_L01_001D90AC, D_L01_001D90B0,
                   D_L01_001D90B4);
     func_003E8630(0x11001C, 0x11002A);
     func_L01_00516B90(0x11002A, 1, 3);
-    str = func_00381FF0(0x14F0);
-    func_003E8FE8(0x11002B, str, 0x8066CCFF, D_L01_001D90A8, D_L01_001D90AC, D_L01_001D90B0,
+    text = func_00381FF0(0x14F0);
+    func_003E8FE8(0x11002B, text, 0x8066CCFF, D_L01_001D90A8, D_L01_001D90AC, D_L01_001D90B0,
                   D_L01_001D90B4);
     func_003E8630(0x11001C, 0x11002B);
     func_L01_00516B90(0x11002B, 2, 3);
-    str = func_00381FF0(0xE73);
-    func_0011B2E8(buf, fmt, 0x13, str);
-    func_003E8FE8(0x11002D, (s32)buf, 0x8066CCFF, 0.5f, 0.93f, 1.0f, 1.0f);
+    text = func_00381FF0(0xE73);
+    func_0011B2E8(footer_text, footer_format, 0x13, text);
+    func_003E8FE8(0x11002D, (s32)footer_text, 0x8066CCFF, 0.5f, 0.93f, 1.0f, 1.0f);
     func_L01_00516B90(0x11002D, 3, 3);
     func_003E8630(0x11001C, 0x11002D);
-    func_0011A264(pon, 0, 6);
-    func_0011A264(poff, 0, 6);
-    flags = D_001426E0[0x54];
-    on[0] = D_001D554E;
-    on[1] = D_001D554F;
-    on[2] = D_001D5550;
-    on[3] = D_001D5551;
-    on[4] = D_001D5552;
-    on[5] = D_001D5553;
-    off[0] = flags & 1;
-    off[1] = flags & 2;
-    off[2] = flags & 4;
-    off[3] = flags & 8;
-    off[4] = flags & 0x10;
-    off[5] = flags & 0x20;
+    func_0011A264(available_ptr, 0, 6);
+    func_0011A264(visited_ptr, 0, 6);
+    visited_bits = D_001426E0[0x54];
+    available[0] = D_001D554E;
+    available[1] = D_001D554F;
+    available[2] = D_001D5550;
+    available[3] = D_001D5551;
+    available[4] = D_001D5552;
+    available[5] = D_001D5553;
+    visited[0] = visited_bits & 1;
+    visited[1] = visited_bits & 2;
+    visited[2] = visited_bits & 4;
+    visited[3] = visited_bits & 8;
+    visited[4] = visited_bits & 0x10;
+    visited[5] = visited_bits & 0x20;
     D_L01_001D9028 = -1;
-    if (on[1] && !off[1]) D_L01_001D9028 = 0;
-    else if (on[3] && !off[3]) D_L01_001D9028 = 1;
-    else if (on[4] && !off[4]) D_L01_001D9028 = 2;
-    else if (on[2] && !off[2]) D_L01_001D9028 = 3;
-    else if (on[5] && !off[5]) D_L01_001D9028 = 4;
+    if (available[1] && !visited[1]) D_L01_001D9028 = 0;
+    else if (available[3] && !visited[3]) D_L01_001D9028 = 1;
+    else if (available[4] && !visited[4]) D_L01_001D9028 = 2;
+    else if (available[2] && !visited[2]) D_L01_001D9028 = 3;
+    else if (available[5] && !visited[5]) D_L01_001D9028 = 4;
     else D_L01_001D9028 = 0;
-    mem = (D_L01_001D902C + 0xF) & 0xFFFFFFF0;
-    func_003B4528(func_003B42F8(0), mem, 0, D_00160C40_00495088.x4954, D_00160C40_00495088.x73A8);
+    buffer = (D_L01_001D902C + 0xF) & 0xFFFFFFF0;
+    func_003B4528(func_003B42F8(0), buffer, 0, D_00160C40_00495088.x4954, D_00160C40_00495088.x73A8);
     func_003E8710(0x110022, func_003B42F8(0));
     func_L01_00517190(0x110022, D_L01_001D9028 + 1);
 }

@@ -4,9 +4,10 @@
 /* localdecomp:start func_L01_00450F00 */
 extern void func_0038D000(void *, void *, void *);
 
-void func_L01_00450F00(u8 *self, vu0_v4 *vec) {
-    func_0038D000(vec, *(u8 **)(self + 0x68) + 0x20, self + 0xC0);
-    vec_add_ba(vec, vec, self + 0x10);
+/* Gives in vec the world position of the point stored at +0x20 of the moby's pvars. */
+void func_L01_00450F00(u8 *moby, vu0_v4 *vec) {
+    func_0038D000(vec, *(u8 **)(moby + 0x68) + 0x20, moby + 0xC0);
+    vec_add_ba(vec, vec, moby + 0x10);
 }
 /* localdecomp:end func_L01_00450F00 */
 

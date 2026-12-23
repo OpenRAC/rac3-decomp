@@ -604,11 +604,13 @@ extern u8 D_15BB40[];
 /* localdecomp:start func_0012FCE8 */
 extern s32 D_15BD80_0012FCE8[];
 extern u8 D_15BB40_0012FCE8[];
+/* Asks the IOP pad module for its version with RPC command 0x12. Returns the version word (major
+   number in the high byte), or 0 if the call fails. */
 s32 func_0012FCE8(void) {
-    s32 r;
+    s32 status;
     D_15BD80_0012FCE8[0] = 0x12;
-    r = func_00122810(D_15BB40_0012FCE8, 1, 0, D_15BD80_0012FCE8, 0x80, D_15BD80_0012FCE8, 0x80, 0, 0);
-    if (r < 0) {
+    status = func_00122810(D_15BB40_0012FCE8, 1, 0, D_15BD80_0012FCE8, 0x80, D_15BD80_0012FCE8, 0x80, 0, 0);
+    if (status < 0) {
         return 0;
     }
     return D_15BD80_0012FCE8[3];
@@ -617,8 +619,8 @@ s32 func_0012FCE8(void) {
 
 /* localdecomp:start func_0012FD50 */
 typedef struct {
-    s32 x0;
-    s32 x4;
+    s32 command;
+    s32 enable;
 } Cmd_12FD50;
 
 extern s32 D_00141560;
@@ -628,34 +630,38 @@ extern s32 func_00122810(void *, s32, s32, void *, s32, void *, s32, void *, voi
 extern s32 func_00124920(void);
 extern s32 func_00124970(void);
 
-s32 func_0012FD50(s32 en) {
-    s32 old;
-    s32 i;
-    Cmd_12FD50 *p;
+/* Installs the function called when the IOP pad module sends its notification, or removes it
+   when callback is 0, telling the module through RPC command 0x18. Returns the previous
+   function. */
+s32 func_0012FD50(s32 callback) {
+    s32 previous;
+    s32 interrupts_were_on;
+    Cmd_12FD50 *packet;
 
-    old = D_00141560;
-    if (en == 0) {
-        p = &D_15BD80_0012FD50;
-        p->x0 = 0x18;
+    previous = D_00141560;
+    if (callback == 0) {
+        packet = &D_15BD80_0012FD50;
+        packet->command = 0x18;
         D_00141560 = 0;
-        p->x4 = 0;
-        while (func_00122810(D_15BB40, 1, 0, p, 0x80, p, 0x80, 0, 0) < 0) {
+        packet->enable = 0;
+        while (func_00122810(D_15BB40, 1, 0, packet, 0x80, packet, 0x80, 0, 0) < 0) {
         }
-        return old;
+        return previous;
     }
-    if (old == 0) {
-        p = &D_15BD80_0012FD50;
-        p->x0 = 0x18;
-        p->x4 = 1;
-        while (func_00122810(D_15BB40, 1, 0, p, 0x80, p, 0x80, 0, 0) < 0) {
+    if (previous == 0) {
+        packet = &D_15BD80_0012FD50;
+        packet->command = 0x18;
+        packet->enable = 1;
+        while (func_00122810(D_15BB40, 1, 0, packet, 0x80, packet, 0x80, 0, 0) < 0) {
         }
     }
-    i = func_00124920();
+    interrupts_were_on = func_00124920();
+    /* The caller's gp is saved so the handler can restore it around the callback. */
     D_15BE00 = CpuGp();
-    D_00141560 = en;
-    if (i == 1) {
+    D_00141560 = callback;
+    if (interrupts_were_on == 1) {
         func_00124970();
     }
-    return old;
+    return previous;
 }
 /* localdecomp:end func_0012FD50 */

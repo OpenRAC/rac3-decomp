@@ -498,18 +498,18 @@ extern int D_L39_00476478[];
  * order if needed. */
 void func_L39_004DFD50(unsigned int *state, unsigned int *block)
 {
-    unsigned int a, b, c, d;
-    long mixed;
-    int i, rotation, stride;
+    unsigned int state_a, state_b, state_c, state_d;
+    long next_b;
+    int i, rotation, rotation_step;
     unsigned int *word;
     unsigned long swapped;
 
     rotation = 0;
-    stride = 0;
-    a = state[0];
-    b = state[1];
-    c = state[2];
-    d = state[3];
+    rotation_step = 0;
+    state_a = state[0];
+    state_b = state[1];
+    state_c = state[2];
+    state_d = state[3];
     if (D_L39_00476478[0] != *(unsigned char *)D_L39_00476478) {
         word = block;
         for (i = 0; i < 16; i++) {
@@ -523,31 +523,31 @@ void func_L39_004DFD50(unsigned int *state, unsigned int *block)
             rotation = 7;
         else
             rotation += 5;
-        a = a + D_L39_00476348[i] + (((c ^ d) & b) ^ d) + block[i];
-        a = (a << rotation) | (a >> (32 - rotation));
-        a += b;
-        mixed = a;
-        a = d;
-        d = c;
-        c = b;
-        b = mixed;
+        state_a = state_a + D_L39_00476348[i] + (((state_c ^ state_d) & state_b) ^ state_d) + block[i];
+        state_a = (state_a << rotation) | (state_a >> (32 - rotation));
+        state_a += state_b;
+        next_b = state_a;
+        state_a = state_d;
+        state_d = state_c;
+        state_c = state_b;
+        state_b = next_b;
     }
     for (i = 16; i < 32; i++) {
-        rotation += stride;
+        rotation += rotation_step;
         if (!(i & 3)) {
             rotation = 5;
-            stride = 4;
+            rotation_step = 4;
         } else {
-            stride++;
+            rotation_step++;
         }
-        a = a + D_L39_00476348[i] + (((b ^ c) & d) ^ c) + block[D_L39_00476438[i]];
-        a = (a << rotation) | (a >> (32 - rotation));
-        a += b;
-        mixed = a;
-        a = d;
-        d = c;
-        c = b;
-        b = mixed;
+        state_a = state_a + D_L39_00476348[i] + (((state_b ^ state_c) & state_d) ^ state_c) + block[D_L39_00476438[i]];
+        state_a = (state_a << rotation) | (state_a >> (32 - rotation));
+        state_a += state_b;
+        next_b = state_a;
+        state_a = state_d;
+        state_d = state_c;
+        state_c = state_b;
+        state_b = next_b;
     }
     for (i = 32; i < 48; i++) {
         rotation += 7;
@@ -555,40 +555,40 @@ void func_L39_004DFD50(unsigned int *state, unsigned int *block)
             rotation = 4;
         else if (!(i & 1))
             rotation -= 2;
-        a = a + D_L39_00476348[i] + (b ^ c ^ d) + block[D_L39_00476438[i]];
-        a = (a << rotation) | (a >> (32 - rotation));
-        a += b;
-        mixed = a;
-        a = d;
-        d = c;
-        c = b;
-        b = mixed;
+        state_a = state_a + D_L39_00476348[i] + (state_b ^ state_c ^ state_d) + block[D_L39_00476438[i]];
+        state_a = (state_a << rotation) | (state_a >> (32 - rotation));
+        state_a += state_b;
+        next_b = state_a;
+        state_a = state_d;
+        state_d = state_c;
+        state_c = state_b;
+        state_b = next_b;
     }
     for (i = 48; i < 64; i++) {
-        rotation += stride;
+        rotation += rotation_step;
         if (!(i & 3)) {
             rotation = 6;
-            stride = 4;
+            rotation_step = 4;
         } else {
-            stride++;
+            rotation_step++;
         }
-        a = a + D_L39_00476348[i] + ((~d | b) ^ c) + block[D_L39_00476438[i]];
-        a = (a << rotation) | (a >> (32 - rotation));
-        a += b;
-        mixed = a;
-        a = d;
-        d = c;
-        c = b;
-        b = mixed;
+        state_a = state_a + D_L39_00476348[i] + ((~state_d | state_b) ^ state_c) + block[D_L39_00476438[i]];
+        state_a = (state_a << rotation) | (state_a >> (32 - rotation));
+        state_a += state_b;
+        next_b = state_a;
+        state_a = state_d;
+        state_d = state_c;
+        state_c = state_b;
+        state_b = next_b;
     }
-    a += state[0];
-    b += state[1];
-    c += state[2];
-    d += state[3];
-    state[0] = a;
-    state[1] = b;
-    state[2] = c;
-    state[3] = d;
+    state_a += state[0];
+    state_b += state[1];
+    state_c += state[2];
+    state_d += state[3];
+    state[0] = state_a;
+    state[1] = state_b;
+    state[2] = state_c;
+    state[3] = state_d;
 }
 /* localdecomp:end func_L39_004DFD50 */
 

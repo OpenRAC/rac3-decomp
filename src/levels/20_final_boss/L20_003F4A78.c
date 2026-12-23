@@ -57,58 +57,61 @@ extern void func_L20_003F47E8(void *, s32, s32, s32, void *, f32, f32, f32, f32,
 extern s32 func_0038CAD0(void *);
 extern void func_003C2880(void *);
 
-void func_L20_003F4A78(void *arg0) {
-    u8 *obj = (u8 *)arg0;
-    Vars_3F4A78 *vars = *(Vars_3F4A78 **)(obj + 0x68);
+/* Update for an eruption patch on the ground. State 0 picks its points and starts a timer; state
+   1 bursts from the first two points until it runs out; state 2 bursts from the center; state 4
+   removes the moby. */
+void func_L20_003F4A78(void *arg) {
+    u8 *moby = (u8 *)arg;
+    Vars_3F4A78 *pvars = *(Vars_3F4A78 **)(moby + 0x68);
     s32 i;
     s32 j;
-    f32 k;
-    s32 *tm;
+    f32 height_scale;
+    s32 *timer;
 
-    switch (obj[0x20]) {
+    switch (moby[0x20]) {
     case 0:
-        func_L20_003F43D0(obj);
-        func_L01_004450F0(obj, 1, -1);
-        vars->wA0 = (D_L20_001DF464 * 5 + 2) / 6;
+        func_L20_003F43D0(moby);
+        func_L01_004450F0(moby, 1, -1);
+        pvars->wA0 = (D_L20_001DF464 * 5 + 2) / 6;
         break;
     case 1:
         i = 0;
-        tm = &vars->wA0;
+        timer = &pvars->wA0;
         for (; i < 2; i++) {
             if (i <= 0) {
                 if (func_00382468(D_L20_001DF46C) == 0) {
-                    func_L20_003F4918(vars->slot[i]);
+                    func_L20_003F4918(pvars->slot[i]);
                 }
             }
             if (func_00382468(D_L20_001DF470) == 0) {
-                func_L20_003F47E8(vars->slot[i], D_L20_001DF474, 2, 3, vars, D_L20_001DF478, D_L20_001DF47C, D_L20_001DF480, 2.0f, D_L20_001DF484, D_L20_001DF488, D_L20_001DF48C);
+                func_L20_003F47E8(pvars->slot[i], D_L20_001DF474, 2, 3, pvars, D_L20_001DF478, D_L20_001DF47C, D_L20_001DF480, 2.0f, D_L20_001DF484, D_L20_001DF488, D_L20_001DF48C);
             }
         }
-        if (func_0038CAD0(tm) != 0) {
-            func_L01_004450F0(obj, 2, -1);
-            vars->wA0 = (D_L20_001DF468 * 5 + 2) / 6;
+        if (func_0038CAD0(timer) != 0) {
+            func_L01_004450F0(moby, 2, -1);
+            pvars->wA0 = (D_L20_001DF468 * 5 + 2) / 6;
         }
         break;
     case 2:
-        k = 0.75f;
-        tm = &vars->wA0;
+        height_scale = 0.75f;
+        timer = &pvars->wA0;
         for (j = 1; j >= 0; j--) {
             if (func_00382468(D_L20_001DF490) == 0) {
                 if (func_00382468(2) != 0) {
-                    func_L20_003F47E8(obj + 0x10, D_L20_001DF494, 2, 3, vars, D_L20_001DF498, D_L20_001DF49C, D_L20_001DF4A0, 0.25f, D_L20_001DF4A4, D_L20_001DF4A8, D_L20_001DF4AC);
+                    func_L20_003F47E8(moby + 0x10, D_L20_001DF494, 2, 3, pvars, D_L20_001DF498, D_L20_001DF49C, D_L20_001DF4A0, 0.25f, D_L20_001DF4A4, D_L20_001DF4A8, D_L20_001DF4AC);
                 } else {
-                    func_L20_003F47E8(obj + 0x10, D_L20_001DF494, 2, 3, vars, D_L20_001DF498, D_L20_001DF49C, D_L20_001DF4A0, 0.5f, D_L20_001DF4A4 * k, D_L20_001DF4A8, D_L20_001DF4AC);
+                    func_L20_003F47E8(moby + 0x10, D_L20_001DF494, 2, 3, pvars, D_L20_001DF498, D_L20_001DF49C, D_L20_001DF4A0, 0.5f, D_L20_001DF4A4 * height_scale, D_L20_001DF4A8, D_L20_001DF4AC);
                 }
             }
         }
-        if (func_0038CAD0(tm) != 0) {
-            func_L01_004450F0(obj, 4, -1);
+        if (func_0038CAD0(timer) != 0) {
+            func_L01_004450F0(moby, 4, -1);
         }
         break;
     case 3:
         break;
     case 4:
-        func_003C2880(obj);
+        func_003C2880(moby);
         break;
     }
 }

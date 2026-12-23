@@ -33,56 +33,59 @@ extern s32 func_L07_003A2380(s32, s32, s32, s32);
 extern s32 func_00382468(s32);
 extern void func_L01_00456230(void *, s32);
 
-void func_L07_003BEE80(u8 *obj) {
-    vu0_v4 direction;
-    u8 *d = *(u8 **)(obj + 0x68);
-    u8 *target;
+/* Update of the head of a homing shot chain: state 1 turns toward the target before launch;
+   state 2 flies forward, homes, damages what it touches and is removed after a time or far from
+   its owner. */
+void func_L07_003BEE80(u8 *moby) {
+    vu0_v4 step;
+    u8 *vars = *(u8 **)(moby + 0x68);
+    u8 *owner;
     void **objects;
     s32 count;
 
-    if (d[0xE]) return;
-    func_L07_003BF318(obj, *(u8 **)d);
-    *(f32 *)(obj + 0xF4) = func_0038DAB8(*(f32 *)(obj + 0xF4), 0.25132742f);
-    switch (obj[0x20]) {
+    if (vars[0xE]) return;
+    func_L07_003BF318(moby, *(u8 **)vars);
+    *(f32 *)(moby + 0xF4) = func_0038DAB8(*(f32 *)(moby + 0xF4), 0.25132742f);
+    switch (moby[0x20]) {
     case 1:
-        if (func_L01_004561B8(obj)) func_003A52A0(0, 4, obj);
-        func_L07_003BF838(obj);
-        func_L07_003BF3A8(obj, *(u8 **)(d + 4), 0.0052359882f, 0);
-        if (func_0038CB00(d + 0xC)) {
-            obj[0x20] = 2;
-            *(s16 *)(d + 0xC) = 250;
-            if (*(u8 **)d) func_L07_003BF2D0(*(u8 **)d);
+        if (func_L01_004561B8(moby)) func_003A52A0(0, 4, moby);
+        func_L07_003BF838(moby);
+        func_L07_003BF3A8(moby, *(u8 **)(vars + 4), 0.0052359882f, 0);
+        if (func_0038CB00(vars + 0xC)) {
+            moby[0x20] = 2;
+            *(s16 *)(vars + 0xC) = 250;
+            if (*(u8 **)vars) func_L07_003BF2D0(*(u8 **)vars);
         }
         break;
     case 2:
-        if (func_0038CB00(d + 0xC) || func_0038CF38(obj + 0x10, *(u8 **)(obj + 0xB8) + 0x10) > 100.0f) {
-            func_L01_004AA760(0, obj);
-            func_L07_003BF368(obj);
+        if (func_0038CB00(vars + 0xC) || func_0038CF38(moby + 0x10, *(u8 **)(moby + 0xB8) + 0x10) > 100.0f) {
+            func_L01_004AA760(0, moby);
+            func_L07_003BF368(moby);
         } else {
-            func_L07_003BF480(obj);
-            func_L07_003BF838(obj);
-            *(f32 *)(d + 8) += 0.120000005f;
-            if (*(f32 *)(d + 8) > 0.6f) *(f32 *)(d + 8) = 0.6f;
-            func_0038CE90(&direction, &D_001D9AE0, obj + 0xD0);
-            func_0038CF68(&direction, &direction, *(f32 *)(d + 8));
-            vec_add_ba(obj + 0x10, obj + 0x10, &direction);
-            func_L07_003BF3A8(obj, *(u8 **)(d + 4), 0.020943953f, &direction);
-            count = func_L01_00446780(obj, obj + 0x10, 1, 0, 1.0f, (f32)d[0xF], 1.0f, 1, 9);
+            func_L07_003BF480(moby);
+            func_L07_003BF838(moby);
+            *(f32 *)(vars + 8) += 0.120000005f;
+            if (*(f32 *)(vars + 8) > 0.6f) *(f32 *)(vars + 8) = 0.6f;
+            func_0038CE90(&step, &D_001D9AE0, moby + 0xD0);
+            func_0038CF68(&step, &step, *(f32 *)(vars + 8));
+            vec_add_ba(moby + 0x10, moby + 0x10, &step);
+            func_L07_003BF3A8(moby, *(u8 **)(vars + 4), 0.020943953f, &step);
+            count = func_L01_00446780(moby, moby + 0x10, 1, 0, 1.0f, (f32)vars[0xF], 1.0f, 1, 9);
             if (count > 0) {
                 s32 remaining;
                 objects = D_001ECC80;
                 remaining = count;
                 do {
                     if (*objects == D_001A4BE0.moby) {
-                        func_003A52A0(1, 0, obj);
-                        target = *(u8 **)(obj + 0xB8);
-                        if (target && *(s16 *)(target + 0xAA) == 0x1A18) {
-                            u8 *child = *(u8 **)(target + 0x68);
+                        func_003A52A0(1, 0, moby);
+                        owner = *(u8 **)(moby + 0xB8);
+                        if (owner && *(s16 *)(owner + 0xAA) == 0x1A18) {
+                            u8 *child = *(u8 **)(owner + 0x68);
                             if (*(s16 *)(child + 0x66E) == 0) {
-                                func_L07_003A2380(25, (s32)obj, 0, 100);
+                                func_L07_003A2380(25, (s32)moby, 0, 100);
                                 *(s16 *)(child + 0x66E) = func_00382468(125) + 250;
                             }
-                            func_L01_00456230(*(u8 **)(obj + 0xB8), 1);
+                            func_L01_00456230(*(u8 **)(moby + 0xB8), 1);
                         }
                     }
                     remaining--;

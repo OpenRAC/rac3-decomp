@@ -36,6 +36,9 @@ extern s32 D_001A71A0[];
 extern Hit_0033F208 D_L18_001EAA80;
 extern u8 D_L18_001D6700;
 __asm__(".extern D_L18_001D6700, 64");
+/* Update of a homing missile: speeds up, turns towards its target, leaves a smoke and ember
+   trail, and explodes into pieces when it hits something. It is removed when its timer ends or
+   it leaves the world. */
 void func_L18_0033F208(Moby_0033F208 *moby) {
     extern void func_003C4138(f32 *, f32, f32);
     extern void func_0038CF68(void *, void *, f32);
@@ -55,10 +58,10 @@ void func_L18_0033F208(Moby_0033F208 *moby) {
     extern void func_L01_0044AF78(void *, void *, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32,
         f32, f32, f32, f32, f32, f32, f32);
     vu0_v4 velocity;
-    vu0_v4 v;
-    vu0_v4 temp;
-    vu0_v4 rotation;
-    vu0_v4 *temp_ptr;
+    vu0_v4 tmp;
+    vu0_v4 random_vec;
+    vu0_v4 spark_velocity;
+    vu0_v4 *random_ptr;
     vu0_v4 *pos;
     Vars_0033F208 *vars;
     Target_0033F208 *target;
@@ -71,49 +74,49 @@ void func_L18_0033F208(Moby_0033F208 *moby) {
     if (vars->target) {
         target = func_00382348(vars->target);
         if (target) {
-            *(vu0_q *)&v = *(vu0_q *)&vars->target->pos;
-            v.z += target->height;
-            yaw = func_0038D160(v.x - moby->pos.x, v.y - moby->pos.y);
-            scale = func_0038CF38(&v, &moby->pos);
-            pitch = func_0038D160(scale, moby->pos.z - v.z);
+            *(vu0_q *)&tmp = *(vu0_q *)&vars->target->pos;
+            tmp.z += target->height;
+            yaw = func_0038D160(tmp.x - moby->pos.x, tmp.y - moby->pos.y);
+            scale = func_0038CF38(&tmp, &moby->pos);
+            pitch = func_0038D160(scale, moby->pos.z - tmp.z);
             func_L01_00448890(&moby->yaw, &vars->yaw_rate, yaw, 0.007679448928683996f, 0.007679448928683996f, 0.06981317698955536f, 0);
             func_L01_00448890(&moby->pitch, &vars->pitch_rate, pitch, 0.007679448928683996f, 0.007679448928683996f, 0.06981317698955536f, 0);
         }
     }
     pos = &moby->pos;
-    *(vu0_q *)&temp = 0;
-    temp.x = func_003824E0(-1.0f, 1.0f);
-    temp.y = func_003824E0(-1.0f, 1.0f);
-    temp.z = func_003824E0(-1.0f, 1.0f);
-    *(vu0_q *)&v = *(vu0_q *)&temp;
+    *(vu0_q *)&random_vec = 0;
+    random_vec.x = func_003824E0(-1.0f, 1.0f);
+    random_vec.y = func_003824E0(-1.0f, 1.0f);
+    random_vec.z = func_003824E0(-1.0f, 1.0f);
+    *(vu0_q *)&tmp = *(vu0_q *)&random_vec;
     scale = func_003824E0(0.1f, 0.2f) * 0.020000001415610313f;
-    func_0038CF68(&v, &v, scale);
-    temp_ptr = &temp;
+    func_0038CF68(&tmp, &tmp, scale);
+    random_ptr = &random_vec;
     scale = -func_003824E0(0.0020000000949949026f, 0.020000001415610313f);
-    func_0038CF68(temp_ptr, &velocity, scale);
-    vec_add_ab(&v, &v, &temp);
+    func_0038CF68(random_ptr, &velocity, scale);
+    vec_add_ab(&tmp, &tmp, &random_vec);
     scale = func_003824E0(0.0f, 1.0f) * vars->speed;
-    func_0038CF68(temp_ptr, &velocity, scale);
-    vec_add_ab(&temp, &temp, &moby->pos);
-    particle = func_L01_0046A610(temp_ptr, &v, 50, 127, 0x606060, 3, 40000.0f, 1000.0f, 1.0f, -0.00019999999494757503f, 0.0f);
+    func_0038CF68(random_ptr, &velocity, scale);
+    vec_add_ab(&random_vec, &random_vec, &moby->pos);
+    particle = func_L01_0046A610(random_ptr, &tmp, 50, 127, 0x606060, 3, 40000.0f, 1000.0f, 1.0f, -0.00019999999494757503f, 0.0f);
     if (particle) {
         particle[2] = D_L18_00221174[0][0];
         particle[3] = 0x44;
     }
-    func_L01_0046A610(pos, &v, 5, 127, 0xB0B0B0, 3, 40000.0f, 1000.0f, 1.0f, -0.00039999998989515007f, 0.0f);
-    *(vu0_q *)&rotation = 0;
-    rotation.z = 0.02f;
-    func_0038D000(&rotation, &rotation, &moby->direction);
+    func_L01_0046A610(pos, &tmp, 5, 127, 0xB0B0B0, 3, 40000.0f, 1000.0f, 1.0f, -0.00039999998989515007f, 0.0f);
+    *(vu0_q *)&spark_velocity = 0;
+    spark_velocity.z = 0.02f;
+    func_0038D000(&spark_velocity, &spark_velocity, &moby->direction);
     scale = func_00382538();
-    func_0038D890(&rotation, &rotation, &moby->direction, scale);
-    func_L01_00466588(temp_ptr, &rotation, 0x4F007FFF, 0x1FFFFFFF, 4, 1, 20000.0f);
-    *(vu0_q *)&v = *(vu0_q *)&moby->pos;
+    func_0038D890(&spark_velocity, &spark_velocity, &moby->direction, scale);
+    func_L01_00466588(random_ptr, &spark_velocity, 0x4F007FFF, 0x1FFFFFFF, 4, 1, 20000.0f);
+    *(vu0_q *)&tmp = *(vu0_q *)&moby->pos;
     vec_add_ab(&moby->pos, &moby->pos, &velocity);
     if (moby->pos.x < 0.0f || moby->pos.y < 0.0f || moby->pos.z < 0.0f) {
         func_003C2880(moby);
         return;
     }
-    if (func_003D3CB0(&v, &moby->pos, 0, D_001A71A0[0], 0)) {
+    if (func_003D3CB0(&tmp, &moby->pos, 0, D_001A71A0[0], 0)) {
         if (D_L18_001EAA80.moby) {
             if (D_L18_001EAA80.moby != moby->owner) {
                 moby->hit = 2;

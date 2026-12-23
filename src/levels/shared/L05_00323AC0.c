@@ -6,31 +6,33 @@ typedef struct { u128_t q; } V128;
 /* localdecomp:start func_L05_00323AC0 */
 extern u8 *func_003C24B0(s32, s32);
 
-u8 *func_L05_00323AC0(u8 *object, u128_t *a1, u128_t *a2, float f12, float f13) {
-    u128_t v[2];
-    u8 *s1;
-    u8 *pl;
+/* Fires one projectile (class 0xD1B) for an enemy, copying the owner's lighting and storing the
+   two vectors and two parameters in its pvars. Returns it, or 0 if none could be spawned. */
+u8 *func_L05_00323AC0(u8 *owner, u128_t *start, u128_t *velocity_vec, float param_a, float param_b) {
+    u128_t vectors[2];
+    u8 *shot;
+    u8 *pvars;
 
-    v[0] = *a1;
-    v[1] = *a2;
-    s1 = func_003C24B0(0xD1B, 0x80);
+    vectors[0] = *start;
+    vectors[1] = *velocity_vec;
+    shot = func_003C24B0(0xD1B, 0x80);
 
-    if (s1 != 0) {
-        s1[0x30] = 0xFF;
-        *(u16 *)(s1 + 0x32) = 0xFF;
-        s1[0x31] = 1;
-        s1[0x20] = 0;
-        *(u8 **)(s1 + 0xB8) = object;
-        pl = *(u8 **)(s1 + 0x68);
-        *(long *)(s1 + 0x38) = *(long *)(object + 0x38);
-        *(u128_t *)(s1 + 0x10) = *(u128_t *)pl;
-        *(u128_t *)pl = v[0];
-        *(u128_t *)(pl + 0x20) = v[1];
-        *(float *)(pl + 0x3C) = f12;
-        *(s32 *)(pl + 0x34) = 0;
-        *(s32 *)(pl + 0x38) = 0;
-        *(float *)(pl + 0x44) = f13 * 0.020000001f;
+    if (shot != 0) {
+        shot[0x30] = 0xFF;
+        *(u16 *)(shot + 0x32) = 0xFF;
+        shot[0x31] = 1;
+        shot[0x20] = 0;
+        *(u8 **)(shot + 0xB8) = owner;
+        pvars = *(u8 **)(shot + 0x68);
+        *(long *)(shot + 0x38) = *(long *)(owner + 0x38);
+        *(u128_t *)(shot + 0x10) = *(u128_t *)pvars;
+        *(u128_t *)pvars = vectors[0];
+        *(u128_t *)(pvars + 0x20) = vectors[1];
+        *(float *)(pvars + 0x3C) = param_a;
+        *(s32 *)(pvars + 0x34) = 0;
+        *(s32 *)(pvars + 0x38) = 0;
+        *(float *)(pvars + 0x44) = param_b * 0.020000001f;
     }
-    return s1;
+    return shot;
 }
 /* localdecomp:end func_L05_00323AC0 */

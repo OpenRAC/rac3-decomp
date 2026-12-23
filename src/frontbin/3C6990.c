@@ -34,79 +34,82 @@ extern void func_003C4DA8();
 #define VSUB_3C1440(d, a, b) { Q_3C1440 p, q; __asm__("lqc2 %0, %1" : "=j"(p) : "m"(a)); __asm__("lqc2 %0, %1" : "=j"(q) : "m"(b)); __asm__("vsub.xyz %0, %1, %2" : "=j"(p) : "j"(p), "j"(q)); __asm__("sqc2 %1, %0" : "=m"(d) : "j"(p)); }
 /* localdecomp:start func_003C6990 */
 #include "vu0.h"
-void func_003C6990(O_3C1440 *o, C_3C1440 *c, V_3C1440 *tgt) {
-    V_3C1440 a, b;
-    f32 cc[4] __attribute__((aligned(16)));
-    V_3C1440 e, g, f, h[3], i, k, l;
+/* Updates a swaying moby each frame: a damped spring pushed by a given point, or by the hero
+   standing on it, plus a sine wobble. It tilts the moby about its pivot, sinks it along gravity
+   and records the motion for moving collision. */
+void func_003C6990(O_3C1440 *moby, C_3C1440 *sway, V_3C1440 *push_point) {
+    V_3C1440 old_pos, old_angles;
+    f32 push[4] __attribute__((aligned(16)));
+    V_3C1440 offset, tilt, f, tilt_matrix[3], pivot_now, correction, movement;
     s32 n;
-    f32 *pe;
-    s32 r;
+    f32 *wobble;
+    s32 motion_record;
     s32 m;
-    a = o->pos;
-    b = o->fF0;
-    func_0011A264(cc, 0, 0x10);
-    if (tgt != 0 || (D_1A4BE0.f35C == o && D_1A4BE0.f360 >= 2)) {
-        if (tgt != 0) vec_sub_ab(&e, tgt, &o->pos);
-        else vec_sub_ab(&e, &D_1A4BE0.f80, &o->pos);
-        func_003C5060(o, &e, &e, 0);
-        vec_sub_ab(&e, &e, &c->f10);
-        cc[0] = -e.y * c->f6C;
-        cc[1] = e.x * c->f70;
-        cc[2] = -c->f74;
-        if (c->fAC == 0) {
-            for (m = 0; m < 3; m++) c->f3C[m] += cc[m] * c->f78[m];
-            c->fAC = 8;
+    old_pos = moby->pos;
+    old_angles = moby->fF0;
+    func_0011A264(push, 0, 0x10);
+    if (push_point != 0 || (D_1A4BE0.f35C == moby && D_1A4BE0.f360 >= 2)) {
+        if (push_point != 0) vec_sub_ab(&offset, push_point, &moby->pos);
+        else vec_sub_ab(&offset, &D_1A4BE0.f80, &moby->pos);
+        func_003C5060(moby, &offset, &offset, 0);
+        vec_sub_ab(&offset, &offset, &sway->f10);
+        push[0] = -offset.y * sway->f6C;
+        push[1] = offset.x * sway->f70;
+        push[2] = -sway->f74;
+        if (sway->fAC == 0) {
+            for (m = 0; m < 3; m++) sway->f3C[m] += push[m] * sway->f78[m];
+            sway->fAC = 8;
         }
     } else {
-        func_0038CAD0(&c->fAC);
+        func_0038CAD0(&sway->fAC);
     }
-    pe = &e.x;
+    wobble = &offset.x;
     for (n = 0; n < 3; n++) {
-        c->f3C[n] += c->f48[n] * (cc[n] - c->f30[n]);
-        c->f3C[n] -= c->f54[n] * c->f3C[n];
-        c->f30[n] += c->f3C[n];
-        c->f84[n] = func_0038DAB8_003C6990(c->f84[n], c->f90[n]);
-        pe[n] = c->f9C[n] * func_0038D0B0(c->f84[n]);
+        sway->f3C[n] += sway->f48[n] * (push[n] - sway->f30[n]);
+        sway->f3C[n] -= sway->f54[n] * sway->f3C[n];
+        sway->f30[n] += sway->f3C[n];
+        sway->f84[n] = func_0038DAB8_003C6990(sway->f84[n], sway->f90[n]);
+        wobble[n] = sway->f9C[n] * func_0038D0B0(sway->f84[n]);
     }
     *(Q_3C1440 *)&f = 0;
-    f.x = c->f30[0] + e.x;
-    f.y = c->f30[1] + e.y;
-    g = f;
-    if (c->f60 < g.x) g.x = c->f60;
-    else if (g.x < -c->f60) g.x = -c->f60;
-    if (g.y > c->f64) g.y = c->f64;
-    else if (g.y < -c->f64) g.y = -c->f64;
-    func_0038D308(h, &g);
-    func_0038D308(o->fC0, c->f20);
-    func_0038D5F0(o->fC0, o->fC0, h);
-    f = c->f10;
-    f.z = f.z + e.z;
-    func_0038D000(&i, &f, o->fC0);
+    f.x = sway->f30[0] + offset.x;
+    f.y = sway->f30[1] + offset.y;
+    tilt = f;
+    if (sway->f60 < tilt.x) tilt.x = sway->f60;
+    else if (tilt.x < -sway->f60) tilt.x = -sway->f60;
+    if (tilt.y > sway->f64) tilt.y = sway->f64;
+    else if (tilt.y < -sway->f64) tilt.y = -sway->f64;
+    func_0038D308(tilt_matrix, &tilt);
+    func_0038D308(moby->fC0, sway->f20);
+    func_0038D5F0(moby->fC0, moby->fC0, tilt_matrix);
+    f = sway->f10;
+    f.z = f.z + offset.z;
+    func_0038D000(&pivot_now, &f, moby->fC0);
     {
         Q_3C1440 t1, t2, t3, t4, w, t5, t6, t7, t8;
-        __asm__("lqc2 %0, %1" : "=j"(t1) : "m"(i));
-        __asm__("lqc2 %0, %1" : "=j"(t2) : "m"(o->pos));
+        __asm__("lqc2 %0, %1" : "=j"(t1) : "m"(pivot_now));
+        __asm__("lqc2 %0, %1" : "=j"(t2) : "m"(moby->pos));
         __asm__("vadd.xyz %0, %1, %2" : "=j"(t3) : "j"(t1), "j"(t2));
-        __asm__("sqc2 %1, %0" : "=m"(i) : "j"(t3));
-        __asm__("lqc2 %0, %1" : "=j"(w) : "m"(o->pos));
-        __asm__("lqc2 %0, %1" : "=j"(t4) : "m"(c->f0));
-        __asm__("lqc2 %0, %1" : "=j"(t5) : "m"(i));
+        __asm__("sqc2 %1, %0" : "=m"(pivot_now) : "j"(t3));
+        __asm__("lqc2 %0, %1" : "=j"(w) : "m"(moby->pos));
+        __asm__("lqc2 %0, %1" : "=j"(t4) : "m"(sway->f0));
+        __asm__("lqc2 %0, %1" : "=j"(t5) : "m"(pivot_now));
         __asm__("vsub.xyz %0, %1, %2" : "=j"(t6) : "j"(t4), "j"(t5));
-        __asm__("sqc2 %1, %0" : "=m"(k) : "j"(t6));
-        __asm__("lqc2 %0, %1" : "=j"(t7) : "m"(k));
+        __asm__("sqc2 %1, %0" : "=m"(correction) : "j"(t6));
+        __asm__("lqc2 %0, %1" : "=j"(t7) : "m"(correction));
         __asm__("vadd.xyz %0, %1, %2" : "=j"(t8) : "j"(w), "j"(t7));
-        __asm__("sqc2 %1, %0" : "=m"(o->pos) : "j"(t8));
+        __asm__("sqc2 %1, %0" : "=m"(moby->pos) : "j"(t8));
     }
     {
-        f32 v = -c->f30[2];
-        if (c->f68 < v) v = c->f68;
-        else if (v < -c->f68) v = -c->f68;
-        func_003C52F8(o, &o->pos, &o->pos, v);
+        f32 v = -sway->f30[2];
+        if (sway->f68 < v) v = sway->f68;
+        else if (v < -sway->f68) v = -sway->f68;
+        func_003C52F8(moby, &moby->pos, &moby->pos, v);
     }
-    r = func_003C4D58(o);
-    if (r != 0) {
-        vec_sub_ba(&l, &o->pos, &a);
-        func_003C4DA8(r, &l, &b, &o->fF0);
+    motion_record = func_003C4D58(moby);
+    if (motion_record != 0) {
+        vec_sub_ba(&movement, &moby->pos, &old_pos);
+        func_003C4DA8(motion_record, &movement, &old_angles, &moby->fF0);
     }
 }
 /* localdecomp:end func_003C6990 */
@@ -118,17 +121,18 @@ typedef struct { u16 id; u16 t; } E_C1950;
 typedef struct { u8 p0[0x10]; u8 k; u8 p11; u8 n; u8 p13[9]; E_C1950 e[1]; } Y_C1950;
 typedef struct { u8 p0[0xC]; u8 cnt; u8 pD[0x3B]; Y_C1950 *y[1]; } X_C1950;
 typedef struct { u8 p0[0x24]; X_C1950 *x; } O_C1950;
-void func_003C6EA0(O_C1950 *o, s32 idx, u16 t) {
-    X_C1950 *x = o->x;
-    Y_C1950 *y;
-    E_C1950 *e;
+/* Plays the trigger sounds of a moby's animation sequence that lie at or before the keyframe. */
+void func_003C6EA0(O_C1950 *moby, s32 sequence, u16 keyframe) {
+    X_C1950 *moby_class = moby->x;
+    Y_C1950 *anim;
+    E_C1950 *triggers;
     s32 i;
-    if (x != 0 && idx < x->cnt) {
-        y = x->y[idx];
-        if (y->n != 0) {
-            e = (E_C1950 *)((u8 *)y + (y->k * 4 + 0x1C));
-            for (i = 0; i < y->n && (t << 4) >= e[i].t; i++) {
-                func_003A52A0(e[i].id, 0, o);
+    if (moby_class != 0 && sequence < moby_class->cnt) {
+        anim = moby_class->y[sequence];
+        if (anim->n != 0) {
+            triggers = (E_C1950 *)((u8 *)anim + (anim->k * 4 + 0x1C));
+            for (i = 0; i < anim->n && (keyframe << 4) >= triggers[i].t; i++) {
+                func_003A52A0(triggers[i].id, 0, moby);
             }
         }
     }
@@ -138,6 +142,8 @@ void func_003C6EA0(O_C1950 *o, s32 idx, u16 t) {
 LINKER_REMNANT("asm/remnants", func_003C6F78);
 
 /* localdecomp:start func_003C6F90 */
+/* Packs four fields into one 64-bit word (a in the top half; b, c shifted by 8 and d shifted by
+   16 below), stores it at +0x38 and returns it. */
 unsigned long func_003C6F90(u8 *p, unsigned long a, unsigned long b, unsigned long c, unsigned long d) {
     register unsigned long shifted __asm__("$5") = a << 32;
     __asm__ volatile("" : "+r"(shifted));

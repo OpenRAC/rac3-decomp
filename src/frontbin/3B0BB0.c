@@ -13,6 +13,7 @@ extern void (*D_00226A00[])(s32);
 extern s32 func_003B0BB0(void);
 
 /* localdecomp:start func_003B0BB0 */
+/* Does nothing (the send routine for stream type 4). */
 s32 func_003B0BB0(void) {
 }
 /* localdecomp:end func_003B0BB0 */

@@ -140,11 +140,14 @@ extern u8 D_L01_001D8D00[];
 extern u8 D_L01_002BCB00[];
 extern S_0048E0C0 D_00160C40_0048E0C0;
 
+/* Start callback of the mission screen: gathers the list and builds the frame, the four rows,
+   the highlight, the detail pane, the scroll arrows and the outlines, and sets up two image
+   loaders with their buffers. */
 void func_L01_0048E0C0(void) {
     s32 i;
-    s32 t;
-    s32 a;
-    s32 b;
+    s32 buffer;
+    s32 raw_buffer;
+    s32 second_buffer;
 
     func_L01_00437548();
     func_0039EF28();
@@ -196,14 +199,14 @@ void func_L01_0048E0C0(void) {
     func_L01_00516AA0(0x16000A, 0x40, 1);
     func_L01_00516D60(0x16000A, 0);
     func_003E8A08(0x160000, 0x160009, 0x16000A);
-    a = (s32)func_003BB3A8(0);
-    b = (s32)func_003BB3A8(0);
-    D_L01_001D8C88 = b;
-    D_L01_001D8C8C = (a + 0xF) & 0xFFFFFFF0;
+    raw_buffer = (s32)func_003BB3A8(0);
+    second_buffer = (s32)func_003BB3A8(0);
+    D_L01_001D8C88 = second_buffer;
+    D_L01_001D8C8C = (raw_buffer + 0xF) & 0xFFFFFFF0;
     func_003B4528(func_003B42F8(0), D_L01_001D8C8C, D_L01_001D8C88, D_00160C40_0048E0C0.f4954, (s32)D_00160C40_0048E0C0.f5950);
-    t = (s32)func_003BB3A8(0);
-    D_L01_001D8C90 = t;
-    D_L01_001D8C94 = (t + 0x8C0F) & 0xFFFFFFF0;
+    buffer = (s32)func_003BB3A8(0);
+    D_L01_001D8C90 = buffer;
+    D_L01_001D8C94 = (buffer + 0x8C0F) & 0xFFFFFFF0;
     func_003B4528(func_003B42F8(1), D_L01_001D8C90, D_L01_001D8C94, D_00160C40_0048E0C0.f4954, (s32)D_00160C40_0048E0C0.f7080);
     func_003E9138(0x160004, 0x80808080, 0.742f, 0.437f, 0.3399f, 0.3415f, 0);
     func_003E8710(0x160004, (s32)func_003B42F8(0));
@@ -257,8 +260,10 @@ extern s32 func_003A5348(s32, s32, s32);
 extern void func_003BB590(s32);
 extern s32 func_L01_00516470(s32, f32, f32);
 
+/* Moves the mission cursor within the three rows of the window with up and down, starting a
+   scroll when it would leave them, and places the pulsing highlight on the cursor row. */
 void func_L01_0048EA10(void) {
-    s32 flags;
+    s32 buttons;
 
     if (D_L01_001E092C == 0) {
         D_L01_001E0928 = D_L01_001D8CA4 + D_L01_001D8C98 + 0.002f;
@@ -268,8 +273,8 @@ void func_L01_0048EA10(void) {
         D_L01_001E0930 = D_L01_001D8C98 + 0.03846154f;
         D_L01_001E0934 = 1;
     }
-    flags = *(s32 *)(D_L01_001D52FC_0048EA10 + 0x1C4);
-    if (flags & 0x1000) {
+    buttons = *(s32 *)(D_L01_001D52FC_0048EA10 + 0x1C4);
+    if (buttons & 0x1000) {
         func_003A5348(3, 0, 0);
         D_L01_001E0954 = 0x11;
         D_L01_001D8C80--;
@@ -279,7 +284,7 @@ void func_L01_0048EA10(void) {
                 D_L01_001E0958_0048EA10 = 2;
             }
         }
-    } else if (flags & 0x4000) {
+    } else if (buttons & 0x4000) {
         if (D_L01_001D8C80 < D_L01_001D8C78 - 1) {
             func_003A5348(3, 0, 0);
             D_L01_001E0954 = 0x11;

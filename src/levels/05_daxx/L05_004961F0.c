@@ -1,12 +1,12 @@
 #include "common.h"
 
 typedef struct S_4961F0 {
-    int a0;
+    int key;
     int a4;
     int a8;
-    unsigned c;
-    int kind;
-    unsigned char flag;
+    unsigned bits;
+    int mode;
+    unsigned char unlocked;
 } S_4961F0;
 
 /* localdecomp:start func_L05_004961F0 */
@@ -20,39 +20,41 @@ extern unsigned char D_00142693[];
 __asm__(".extern D_00142693, 16");
 int func_L01_0041A4F0(void);
 
+/* Refreshes the unlocked flag of each entry in a table ended by a zero first word. By mode: one
+   progress bit, any bit of a list, or the byte D_00142693; challenge mode always sets it. */
 void func_L05_004961F0(void) {
     int i;
     int j;
-    int n;
+    int next;
     i = 0;
-    while (D_L05_002EEE08[i].a0) {
-        switch (D_L05_002EEE08[i].kind) {
+    while (D_L05_002EEE08[i].key) {
+        switch (D_L05_002EEE08[i].mode) {
         case 0:
-            D_L05_002EEE08[i].flag = (D_142BA0[D_L05_002EEE08[i].c >> 2] & (1 << (D_L05_002EEE08[i].c & 0x1F))) || func_L01_0041A4F0();
-            n = i + 1;
+            D_L05_002EEE08[i].unlocked = (D_142BA0[D_L05_002EEE08[i].bits >> 2] & (1 << (D_L05_002EEE08[i].bits & 0x1F))) || func_L01_0041A4F0();
+            next = i + 1;
             break;
         case 1:
-            D_L05_002EEE08[i].flag = 0;
-            n = i + 1;
-            for (j = 0; ((unsigned *)D_L05_002EEE08[i].c)[j]; j++) {
-                D_L05_002EEE08[i].flag = D_L05_002EEE08[i].flag ||
-                    (D_142BA0[((unsigned *)D_L05_002EEE08[i].c)[j] >> 2] & (1 << (((unsigned *)D_L05_002EEE08[i].c)[j] & 0x1F))) ||
+            D_L05_002EEE08[i].unlocked = 0;
+            next = i + 1;
+            for (j = 0; ((unsigned *)D_L05_002EEE08[i].bits)[j]; j++) {
+                D_L05_002EEE08[i].unlocked = D_L05_002EEE08[i].unlocked ||
+                    (D_142BA0[((unsigned *)D_L05_002EEE08[i].bits)[j] >> 2] & (1 << (((unsigned *)D_L05_002EEE08[i].bits)[j] & 0x1F))) ||
                     func_L01_0041A4F0();
             }
-            i = n;
+            i = next;
             continue;
         case 2:
-            D_L05_002EEE08[i].flag = (D_142BA0[D_L05_002EEE08[i].c >> 2] & (1 << (D_L05_002EEE08[i].c & 0x1F))) || func_L01_0041A4F0();
-            n = i + 1;
+            D_L05_002EEE08[i].unlocked = (D_142BA0[D_L05_002EEE08[i].bits >> 2] & (1 << (D_L05_002EEE08[i].bits & 0x1F))) || func_L01_0041A4F0();
+            next = i + 1;
             break;
         case 3:
         case 4:
         default:
-            D_L05_002EEE08[i].flag = D_00142693[0] || func_L01_0041A4F0();
-            n = i + 1;
+            D_L05_002EEE08[i].unlocked = D_00142693[0] || func_L01_0041A4F0();
+            next = i + 1;
             break;
         }
-        i = n;
+        i = next;
     }
 }
 /* localdecomp:end func_L05_004961F0 */

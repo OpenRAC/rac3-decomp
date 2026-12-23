@@ -55,54 +55,57 @@ extern void func_L01_0044AF78(void *, void *, void *, s32, s32, s32, f32, f32, f
 extern u8 *func_L01_004669B0(void *, f32, f32, f32, f32, s32, void *, u32, s32);
 extern void func_00382760(void *, f32, f32, f32);
 
+/* Emits all the particles of a small explosion once: flames, three kinds of thrown sprites aimed
+   around the direction of the camera, glares, smoke and optionally a dome. Counts and size come
+   from the moby's pvars. */
 void func_L07_0034B180(u8 *mb)
 {
     M_34B180 *m = (M_34B180 *)mb;
     V_34B180 *v = m->v;
     V4_34B180 pos, vel, tmp;
-    u8 *r0;
-    f32 fa, fb, heading, speed;
+    u8 *particle;
+    f32 start_size, end_size, heading, speed;
 
-    fa = D_L07_001DD508 * v->f14 * 210000.0f;
-    fb = D_L07_001DD50C * v->f14 * 210000.0f;
-    r0 = func_L01_0046FB40(&m->x, &D_L07_001D66B0, (D_L07_001DD510 * 5 + 2) / 6,
-                           0x388EF7, 0, 0x64, 0, fa, fb, 0, 0.0f);
-    if (r0 != 0) {
-        r0[2] = D_L07_0021EE08[0][0];
+    start_size = D_L07_001DD508 * v->f14 * 210000.0f;
+    end_size = D_L07_001DD50C * v->f14 * 210000.0f;
+    particle = func_L01_0046FB40(&m->x, &D_L07_001D66B0, (D_L07_001DD510 * 5 + 2) / 6,
+                           0x388EF7, 0, 0x64, 0, start_size, end_size, 0, 0.0f);
+    if (particle != 0) {
+        particle[2] = D_L07_0021EE08[0][0];
     }
-    r0 = func_L01_0046FB40(&m->x, &D_L07_001D66B0, (D_L07_001DD510 * 5 + 2) / 6,
-                           0xF76300, 0, 0x64, 0, fa, fb, 0, 0.0f);
-    if (r0 != 0) {
-        r0[2] = D_L07_0021EE08[0][0];
+    particle = func_L01_0046FB40(&m->x, &D_L07_001D66B0, (D_L07_001DD510 * 5 + 2) / 6,
+                           0xF76300, 0, 0x64, 0, start_size, end_size, 0, 0.0f);
+    if (particle != 0) {
+        particle[2] = D_L07_0021EE08[0][0];
     }
     {
         s32 j;
         for (j = 0; j < 2; j++) {
-            r0 = func_L01_0046FB40(&m->x, &D_L07_001D66B0, (D_L07_001DD510 * 5 + 2) / 6,
-                                   0xF78E38, 0, 0x7F, 0, fa, fb, 0, 0.0f);
-            if (r0 != 0) {
-                r0[2] = D_L07_0021EC98[0x5C][5];
+            particle = func_L01_0046FB40(&m->x, &D_L07_001D66B0, (D_L07_001DD510 * 5 + 2) / 6,
+                                   0xF78E38, 0, 0x7F, 0, start_size, end_size, 0, 0.0f);
+            if (particle != 0) {
+                particle[2] = D_L07_0021EC98[0x5C][5];
             }
         }
     }
     {
         s32 j;
         for (j = 0; j < 2; j++) {
-            r0 = func_L01_0046FB40(&m->x, &D_L07_001D66B0, (D_L07_001DD510 * 5 + 2) / 6,
-                                   0xF78E38, 0, 0x7F, 0, fa, fb, 0, 0.0f);
-            if (r0 != 0) {
-                r0[2] = D_L07_0021EC98[0x5C][6];
+            particle = func_L01_0046FB40(&m->x, &D_L07_001D66B0, (D_L07_001DD510 * 5 + 2) / 6,
+                                   0xF78E38, 0, 0x7F, 0, start_size, end_size, 0, 0.0f);
+            if (particle != 0) {
+                particle[2] = D_L07_0021EC98[0x5C][6];
             }
         }
     }
     {
         s32 i, n, r;
-        f32 head, heading, mag;
+        f32 camera_yaw, heading, mag;
         u8 *rr;
         for (i = 0; i < v->f20; i++) {
-            P_34B180 *tab = D_L07_001E1EC0;
-            P_34B180 *pl = &tab[D_001D52F0];
-            head = func_0038D160(pl->x - m->x, pl->y - m->y);
+            P_34B180 *cameras = D_L07_001E1EC0;
+            P_34B180 *camera = &cameras[D_001D52F0];
+            camera_yaw = func_0038D160(camera->x - m->x, camera->y - m->y);
             r = (s32)func_L01_00443A18(2.0f, 5.0f);
             n = func_00382498(30, 50);
             pos.x = m->x + func_L01_00443A18(0.0f, 0.1f) * v->f14;
@@ -110,7 +113,7 @@ void func_L07_0034B180(u8 *mb)
             pos.z = m->z + func_L01_00443A18(0.0f, 0.1f) * v->f14;
             speed = func_003824E0(0.6f, 1.0f) * v->f14;
             mag = func_003824E0(9.0f, 12.0f) * v->f14;
-            heading = func_0038DAB8(head, func_L01_00443A18(0.0f, 1.3962634f));
+            heading = func_0038DAB8(camera_yaw, func_L01_00443A18(0.0f, 1.3962634f));
             mag = mag * 0.020000001f;
             vel.x = func_0038D098(heading) * mag;
             vel.y = func_0038D0B0(heading) * mag;
@@ -130,11 +133,11 @@ void func_L07_0034B180(u8 *mb)
     }
     {
         s32 i, n, r;
-        f32 head, heading, mag;
+        f32 camera_yaw, heading, mag;
         for (i = 0; i < v->f24; i++) {
-            P_34B180 *tab = D_L07_001E1EC0;
-            P_34B180 *pl = &tab[D_001D52F0];
-            head = func_0038D160(pl->x - m->x, pl->y - m->y);
+            P_34B180 *cameras = D_L07_001E1EC0;
+            P_34B180 *camera = &cameras[D_001D52F0];
+            camera_yaw = func_0038D160(camera->x - m->x, camera->y - m->y);
             r = (s32)func_L01_00443A18(2.0f, 5.0f);
             n = func_00382498(30, 50);
             pos.x = m->x + func_L01_00443A18(0.0f, 0.1f) * v->f14;
@@ -142,7 +145,7 @@ void func_L07_0034B180(u8 *mb)
             pos.z = m->z + func_L01_00443A18(0.0f, 0.1f) * v->f14;
             speed = func_003824E0(0.75f, 1.5f) * v->f14;
             mag = func_003824E0(9.0f, 12.0f) * v->f14;
-            heading = func_0038DAB8(head, func_L01_00443A18(0.0f, 1.3962634f));
+            heading = func_0038DAB8(camera_yaw, func_L01_00443A18(0.0f, 1.3962634f));
             mag = mag * 0.020000001f;
             vel.x = func_0038D098(heading) * mag;
             vel.y = func_0038D0B0(heading) * mag;
@@ -155,11 +158,11 @@ void func_L07_0034B180(u8 *mb)
     }
     {
         s32 i, n, r;
-        f32 head, heading, mag;
+        f32 camera_yaw, heading, mag;
         for (i = 0; i < v->f28; i++) {
-            P_34B180 *tab = D_L07_001E1EC0;
-            P_34B180 *pl = &tab[D_001D52F0];
-            head = func_0038D160(pl->x - m->x, pl->y - m->y);
+            P_34B180 *cameras = D_L07_001E1EC0;
+            P_34B180 *camera = &cameras[D_001D52F0];
+            camera_yaw = func_0038D160(camera->x - m->x, camera->y - m->y);
             r = (s32)func_L01_00443A18(2.0f, 5.0f);
             n = func_00382498(30, 50);
             pos.x = m->x + func_L01_00443A18(0.0f, 0.1f) * v->f14;
@@ -167,7 +170,7 @@ void func_L07_0034B180(u8 *mb)
             pos.z = m->z + func_L01_00443A18(0.0f, 0.1f) * v->f14;
             speed = func_003824E0(0.6f, 1.0f) * v->f14;
             mag = func_003824E0(9.0f, 12.0f) * v->f14;
-            heading = func_0038DAB8(head, func_L01_00443A18(0.0f, 1.3962634f));
+            heading = func_0038DAB8(camera_yaw, func_L01_00443A18(0.0f, 1.3962634f));
             mag = mag * 0.020000001f;
             vel.x = func_0038D098(heading) * mag;
             vel.y = func_0038D0B0(heading) * mag;
@@ -210,9 +213,9 @@ void func_L07_0034B180(u8 *mb)
         func_L01_0044AF78(mb, &D_L07_001D66B0, &m->x, 0, 0, 0, 0.0f, 0.0f, 0.0f, 0.0f,
                           -1, 0, 0, -1, 0, 0x1010001, 9.0f, 0.0f, v->f14 * 20.0f);
         {
-            P_34B180 *tab = D_L07_001E1EC0;
-            P_34B180 *pl = &tab[D_001D52F0];
-            heading = func_0038D160(pl->x - m->x, pl->y - m->y);
+            P_34B180 *cameras = D_L07_001E1EC0;
+            P_34B180 *camera = &cameras[D_001D52F0];
+            heading = func_0038D160(camera->x - m->x, camera->y - m->y);
         }
         for (i = 0; i < v->f2C; i++) {
             u8 *rr;

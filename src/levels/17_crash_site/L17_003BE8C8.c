@@ -24,31 +24,35 @@ extern s32 func_L01_003303B8(u8 *, s32, s32, s32, s32, s32, s32, s32, f32, f32, 
 extern void func_L01_00451E78(void *, s32, f32);
 extern void func_003C2880(void *);
 
-void func_L17_003BE8C8(u8 *self, s32 id, s32 snd, f32 speed, f32 scale, s32 fx1, s32 fx2, s32 fx3, s32 col1, s32 col2, s32 col3, s32 col4, s32 col5, u8 flag) {
-    V4_3BE8C8 pos, vel;
-    V4_3BE8C8 *pt;
+/* Destroys a moby with effects: plays its sound 0, throws the pieces in piece_mask, spawns a
+   wreck moby of wreck_class (if nonzero) and, as the three switches ask, glint debris, a
+   particle spray and an explosion at a point offset along its up axis. Then drops its bolts and
+   deletes it. */
+void func_L17_003BE8C8(u8 *moby, s32 piece_mask, s32 wreck_class, f32 offset, f32 blast_size, s32 with_glints, s32 with_spray, s32 with_explosion, s32 glint_color, s32 color_a, s32 color_b, s32 color_c, s32 color_d, u8 flag) {
+    V4_3BE8C8 center, up;
+    V4_3BE8C8 *center_ptr;
 
-    func_003A52A0(0, 0, self);
-    func_L01_00451FE0(self, id, D_L17_001D66B0, 3.0f, 6.0f, 3.0f, 6.0f, 255, -1.0f, -1.0f, 180, 0, 0, 35, 1.0f, 1.0f, 0, 3);
-    if (snd != 0) func_L05_003DC520(self, snd);
-    pt = &pos;
-    pos = *(V4_3BE8C8 *)(self + 0x10);
-    vel = *(V4_3BE8C8 *)(self + 0xE0);
-    func_0038CF68(&vel, &vel, *(f32 *)(self + 0x2C) / *(f32 *)(*(u8 **)(self + 0x24) + 0x24) * speed);
-    vec_add_ab(&pos, &pos, &vel);
-    if (fx1 != 0) {
-        func_L02_00429840(self, pt, *(f32 *)(self + 0x2C) / *(f32 *)(*(u8 **)(self + 0x24) + 0x24) * 4.0f, 0x14, 0,
-                          D_L17_001D66B0, 0.20000002f, 1.0f, 1.5f, col1, 0, 0x4B);
+    func_003A52A0(0, 0, moby);
+    func_L01_00451FE0(moby, piece_mask, D_L17_001D66B0, 3.0f, 6.0f, 3.0f, 6.0f, 255, -1.0f, -1.0f, 180, 0, 0, 35, 1.0f, 1.0f, 0, 3);
+    if (wreck_class != 0) func_L05_003DC520(moby, wreck_class);
+    center_ptr = &center;
+    center = *(V4_3BE8C8 *)(moby + 0x10);
+    up = *(V4_3BE8C8 *)(moby + 0xE0);
+    func_0038CF68(&up, &up, *(f32 *)(moby + 0x2C) / *(f32 *)(*(u8 **)(moby + 0x24) + 0x24) * offset);
+    vec_add_ab(&center, &center, &up);
+    if (with_glints != 0) {
+        func_L02_00429840(moby, center_ptr, *(f32 *)(moby + 0x2C) / *(f32 *)(*(u8 **)(moby + 0x24) + 0x24) * 4.0f, 0x14, 0,
+                          D_L17_001D66B0, 0.20000002f, 1.0f, 1.5f, glint_color, 0, 0x4B);
     }
-    if (fx2 != 0) {
-        func_L02_003E2E38(self, pt, 1.0f, D_L17_001D66B0, 0xF, 0, 0.050000004f, 2.5f, 5.0f, 1.0f, 1);
+    if (with_spray != 0) {
+        func_L02_003E2E38(moby, center_ptr, 1.0f, D_L17_001D66B0, 0xF, 0, 0.050000004f, 2.5f, 5.0f, 1.0f, 1);
     }
-    if (fx3 != 0) {
-        func_L01_003303B8((u8 *)pt, 0, 0, 0, 0, 4, 5, 0,
-                          *(f32 *)(self + 0x2C) / *(f32 *)(*(u8 **)(self + 0x24) + 0x24) * scale, 0.0f, 0.0f, 0.0f,
-                          flag, 1, 0, 0, 0, 0, 0x1000000, 0, col2, col3, 0, 0, 0, 0, col4, col5, 0, 0);
+    if (with_explosion != 0) {
+        func_L01_003303B8((u8 *)center_ptr, 0, 0, 0, 0, 4, 5, 0,
+                          *(f32 *)(moby + 0x2C) / *(f32 *)(*(u8 **)(moby + 0x24) + 0x24) * blast_size, 0.0f, 0.0f, 0.0f,
+                          flag, 1, 0, 0, 0, 0, 0x1000000, 0, color_a, color_b, 0, 0, 0, 0, color_c, color_d, 0, 0);
     }
-    func_L01_00451E78(self, 1, 0.0f);
-    func_003C2880(self);
+    func_L01_00451E78(moby, 1, 0.0f);
+    func_003C2880(moby);
 }
 /* localdecomp:end func_L17_003BE8C8 */

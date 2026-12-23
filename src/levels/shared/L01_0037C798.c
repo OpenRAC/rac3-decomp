@@ -2,119 +2,131 @@
 #include "vu0.h"
 
 /* localdecomp:start func_L01_0037C798 */
-void func_L01_0037C798(vu0_v4 *p, s32 i) {
-    vu0_v4 d;
+/* Overwrites the last of the first i points with a straight extension of the two before it:
+   p[i-1] = p[i-2] + (p[i-2] - p[i-3]). */
+void func_L01_0037C798(vu0_v4 *points, s32 count) {
+    vu0_v4 step;
 
-    vec_sub_ab(&d, &p[i - 2], &p[i - 3]);
-    vec_add_ab(&p[i - 1], &p[i - 2], &d);
+    vec_sub_ab(&step, &points[count - 2], &points[count - 3]);
+    vec_add_ab(&points[count - 1], &points[count - 2], &step);
 }
 /* localdecomp:end func_L01_0037C798 */
 
 /* localdecomp:start func_L01_0037C7D8 */
-void func_L01_0037C7D8(u8 *p)
+/* Sets up a textured quad for fx_quad_draw: corners (0, -1 or 1, -1 or 1, 1), texture
+   coordinates over the whole texture, 0 at +0x70 and a fixed register value at +0x80. The colors
+   and the other register words are left to the caller. */
+void func_L01_0037C7D8(u8 *quad)
 {
-    *(unsigned long *)(p + 128) = 0xFF9000000260;
-    *(unsigned long *)(p + 112) = 0;
-    *(f32 *)(p + 80) = 0.0f;
-    *(f32 *)(p + 84) = 0.0f;
-    *(f32 *)(p + 88) = 1.0f;
-    *(f32 *)(p + 92) = 0.0f;
-    *(f32 *)(p + 96) = 0.0f;
-    *(f32 *)(p + 100) = 1.0f;
-    *(f32 *)(p + 104) = 1.0f;
-    *(f32 *)(p + 108) = 1.0f;
-    *(f32 *)(p + 8) = -1.0f;
-    *(f32 *)(p + 24) = 1.0f;
-    *(f32 *)(p + 40) = -1.0f;
-    *(f32 *)(p + 56) = 1.0f;
-    *(f32 *)(p + 4) = -1.0f;
-    *(f32 *)(p + 36) = 1.0f;
-    *(f32 *)(p + 52) = 1.0f;
-    *(f32 *)(p + 0) = 0.0f;
-    *(f32 *)(p + 16) = 0.0f;
-    *(f32 *)(p + 32) = 0.0f;
-    *(f32 *)(p + 48) = 0.0f;
-    *(f32 *)(p + 12) = 1.0f;
-    *(f32 *)(p + 28) = 1.0f;
-    *(f32 *)(p + 20) = -1.0f;
-    *(f32 *)(p + 44) = 1.0f;
-    *(f32 *)(p + 60) = 1.0f;
+    *(unsigned long *)(quad + 128) = 0xFF9000000260;
+    *(unsigned long *)(quad + 112) = 0;
+    *(f32 *)(quad + 80) = 0.0f;
+    *(f32 *)(quad + 84) = 0.0f;
+    *(f32 *)(quad + 88) = 1.0f;
+    *(f32 *)(quad + 92) = 0.0f;
+    *(f32 *)(quad + 96) = 0.0f;
+    *(f32 *)(quad + 100) = 1.0f;
+    *(f32 *)(quad + 104) = 1.0f;
+    *(f32 *)(quad + 108) = 1.0f;
+    *(f32 *)(quad + 8) = -1.0f;
+    *(f32 *)(quad + 24) = 1.0f;
+    *(f32 *)(quad + 40) = -1.0f;
+    *(f32 *)(quad + 56) = 1.0f;
+    *(f32 *)(quad + 4) = -1.0f;
+    *(f32 *)(quad + 36) = 1.0f;
+    *(f32 *)(quad + 52) = 1.0f;
+    *(f32 *)(quad + 0) = 0.0f;
+    *(f32 *)(quad + 16) = 0.0f;
+    *(f32 *)(quad + 32) = 0.0f;
+    *(f32 *)(quad + 48) = 0.0f;
+    *(f32 *)(quad + 12) = 1.0f;
+    *(f32 *)(quad + 28) = 1.0f;
+    *(f32 *)(quad + 20) = -1.0f;
+    *(f32 *)(quad + 44) = 1.0f;
+    *(f32 *)(quad + 60) = 1.0f;
 }
 /* localdecomp:end func_L01_0037C7D8 */
 
 /* localdecomp:start func_L01_0037C860 */
 #include "vu0.h"
-void func_L01_0037C860(f32 *out, f32 *a, f32 *b, f32 *c, f32 *d, f32 t) {
-    f32 t2, t3, p, q, r, ca, db;
-    if (t == 0.0f) { *(vu0_q *)out = *(vu0_q *)a; return; }
-    if (t == 1.0f) { *(vu0_q *)out = *(vu0_q *)b; return; }
+/* Cubic interpolation of a point between a (t = 0) and b (t = 1), with c the control point
+   before a and d the one after b. Writes x, y and z to out with w = 0; at exactly t = 0 or 1 it
+   copies a or b whole. */
+void func_L01_0037C860(f32 *out, f32 *from, f32 *to, f32 *before, f32 *after, f32 t) {
+    f32 t2, t3, cubic, square, linear, ca, db;
+    if (t == 0.0f) { *(vu0_q *)out = *(vu0_q *)from; return; }
+    if (t == 1.0f) { *(vu0_q *)out = *(vu0_q *)to; return; }
     t2 = t * t;
     t3 = t2 * t;
-    p = (d[0] - b[0]) - (c[0] - a[0]);
-    q = (c[0] - a[0]) - p;
-    r = b[0] - c[0];
-    out[0] = p * t3 + q * t2 + r * t + a[0];
-    p = (d[1] - b[1]) - (c[1] - a[1]);
-    q = (c[1] - a[1]) - p;
-    r = b[1] - c[1];
-    out[1] = p * t3 + q * t2 + r * t + a[1];
-    p = (d[2] - b[2]) - (c[2] - a[2]);
-    q = (c[2] - a[2]) - p;
-    r = b[2] - c[2];
-    out[2] = p * t3 + q * t2 + r * t + a[2];
+    cubic = (after[0] - to[0]) - (before[0] - from[0]);
+    square = (before[0] - from[0]) - cubic;
+    linear = to[0] - before[0];
+    out[0] = cubic * t3 + square * t2 + linear * t + from[0];
+    cubic = (after[1] - to[1]) - (before[1] - from[1]);
+    square = (before[1] - from[1]) - cubic;
+    linear = to[1] - before[1];
+    out[1] = cubic * t3 + square * t2 + linear * t + from[1];
+    cubic = (after[2] - to[2]) - (before[2] - from[2]);
+    square = (before[2] - from[2]) - cubic;
+    linear = to[2] - before[2];
+    out[2] = cubic * t3 + square * t2 + linear * t + from[2];
     out[3] = 0.0f;
 }
 /* localdecomp:end func_L01_0037C860 */
 
 /* localdecomp:start func_L01_0037C978 */
-void func_L01_0037C978(u8 *moby, s32 id, s32 value)
+/* Links the Holo Shield to a moby for the given number of frames, using the first free of its 12
+   links, unless that moby is already linked. Each of the link's two sway offsets gets random
+   phases, speeds and amplitudes on three axes. */
+void func_L01_0037C978(u8 *shield, s32 target, s32 frames)
 {
     extern f32 func_003824E0(f32, f32);
     extern f32 func_L01_00443A18(f32, f32);
     extern f32 func_00382538(void);
     extern void func_00382760(void *, f32, f32, f32);
-    u8 *vars = *(u8 **)(moby + 0x68);
-    u8 *e;
-    u8 *p;
-    u8 *rotation;
+    u8 *pvars = *(u8 **)(shield + 0x68);
+    u8 *entry;
+    u8 *link;
+    u8 *random_direction;
     s32 i;
-    f32 a, b;
+    f32 yaw, pitch;
     for (i = 0; i < 12; i++) {
-        if (*(s32 *)(vars + 0x134 + i * 0xB0) == id) return;
+        if (*(s32 *)(pvars + 0x134 + i * 0xB0) == target) return;
     }
     for (i = 0; i < 12; i++) {
-        e = vars + i * 0xB0;
-        if (*(s32 *)(e + 0x130) != 0) continue;
-        p = vars + 0x90 + i * 0xB0;
-        rotation = p + 0x40;
-        *(u8 **)(p + 0xA0) = moby;
-        *(s32 *)(p + 0xA4) = id;
-        ++*(s32 *)(vars + 0x50);
-        *(f32 *)(p + 0x50) = func_003824E0(-3.1415927f, 3.1415927f);
-        *(f32 *)(p + 0x54) = func_003824E0(-3.1415927f, 3.1415927f);
-        *(f32 *)(p + 0x58) = func_003824E0(-3.1415927f, 3.1415927f);
-        *(f32 *)(p + 0x74) = func_003824E0(-3.1415927f, 3.1415927f);
-        *(f32 *)(p + 0x78) = func_003824E0(-3.1415927f, 3.1415927f);
-        *(f32 *)(p + 0x7C) = func_003824E0(-3.1415927f, 3.1415927f);
-        *(f32 *)(p + 0x5C) = func_L01_00443A18(0.2f, 0.5f) * 0.5f;
-        *(f32 *)(p + 0x60) = func_L01_00443A18(0.2f, 0.5f) * 0.5f;
-        *(f32 *)(p + 0x64) = func_L01_00443A18(0.2f, 0.5f) * 0.5f;
-        *(f32 *)(p + 0x80) = func_L01_00443A18(0.2f, 0.5f) * 0.5f;
-        *(f32 *)(p + 0x84) = func_L01_00443A18(0.2f, 0.5f) * 0.5f;
-        *(f32 *)(p + 0x88) = func_L01_00443A18(0.2f, 0.5f) * 0.5f;
-        *(f32 *)(p + 0x68) = func_003824E0(3.25f, 4.75f) * 0.25f;
-        *(f32 *)(p + 0x6C) = func_003824E0(3.25f, 4.75f) * 0.25f;
-        *(f32 *)(p + 0x70) = func_003824E0(3.25f, 4.75f) * 0.25f;
-        *(f32 *)(p + 0x8C) = func_003824E0(3.25f, 4.75f) * 0.25f;
-        *(f32 *)(p + 0x90) = func_003824E0(3.25f, 4.75f) * 0.25f;
-        *(f32 *)(p + 0x94) = func_003824E0(3.25f, 4.75f) * 0.25f;
-        *(s32 *)(p + 0x9C) = value;
-        *(s32 *)(p + 0x98) = value;
-        qzero(p + 0x10);
-        qzero(p);
-        a = func_00382538();
-        b = func_00382538();
-        func_00382760(rotation, *(f32 *)(vars + 0x2C), a, b);
+        entry = pvars + i * 0xB0;
+        if (*(s32 *)(entry + 0x130) != 0) continue;
+        link = pvars + 0x90 + i * 0xB0;
+        random_direction = link + 0x40;
+        *(u8 **)(link + 0xA0) = shield;
+        *(s32 *)(link + 0xA4) = target;
+        ++*(s32 *)(pvars + 0x50);
+        *(f32 *)(link + 0x50) = func_003824E0(-3.1415927f, 3.1415927f);
+        *(f32 *)(link + 0x54) = func_003824E0(-3.1415927f, 3.1415927f);
+        *(f32 *)(link + 0x58) = func_003824E0(-3.1415927f, 3.1415927f);
+        *(f32 *)(link + 0x74) = func_003824E0(-3.1415927f, 3.1415927f);
+        *(f32 *)(link + 0x78) = func_003824E0(-3.1415927f, 3.1415927f);
+        *(f32 *)(link + 0x7C) = func_003824E0(-3.1415927f, 3.1415927f);
+        *(f32 *)(link + 0x5C) = func_L01_00443A18(0.2f, 0.5f) * 0.5f;
+        *(f32 *)(link + 0x60) = func_L01_00443A18(0.2f, 0.5f) * 0.5f;
+        *(f32 *)(link + 0x64) = func_L01_00443A18(0.2f, 0.5f) * 0.5f;
+        *(f32 *)(link + 0x80) = func_L01_00443A18(0.2f, 0.5f) * 0.5f;
+        *(f32 *)(link + 0x84) = func_L01_00443A18(0.2f, 0.5f) * 0.5f;
+        *(f32 *)(link + 0x88) = func_L01_00443A18(0.2f, 0.5f) * 0.5f;
+        *(f32 *)(link + 0x68) = func_003824E0(3.25f, 4.75f) * 0.25f;
+        *(f32 *)(link + 0x6C) = func_003824E0(3.25f, 4.75f) * 0.25f;
+        *(f32 *)(link + 0x70) = func_003824E0(3.25f, 4.75f) * 0.25f;
+        *(f32 *)(link + 0x8C) = func_003824E0(3.25f, 4.75f) * 0.25f;
+        *(f32 *)(link + 0x90) = func_003824E0(3.25f, 4.75f) * 0.25f;
+        *(f32 *)(link + 0x94) = func_003824E0(3.25f, 4.75f) * 0.25f;
+        /* +0x98 counts down the frames left; +0x9C keeps the starting value. */
+        *(s32 *)(link + 0x9C) = frames;
+        *(s32 *)(link + 0x98) = frames;
+        qzero(link + 0x10);
+        qzero(link);
+        yaw = func_00382538();
+        pitch = func_00382538();
+        func_00382760(random_direction, *(f32 *)(pvars + 0x2C), yaw, pitch);
         return;
     }
 }
@@ -127,22 +139,22 @@ LINKER_REMNANT("asm/levels", func_L01_0037CC28);
 typedef int s128 __attribute__((mode(TI)));
 typedef union { u8 b[0x2A00]; s32 i[0xA80]; } Hero;
 typedef struct {
-    f32 d0, d4, d8, dC;
-    f32 e0, e4, e8, eC;
-    s128 q20;
-    s128 q30;
+    f32 start_offset_x, start_offset_y, start_offset_z, dC;
+    f32 end_offset_x, end_offset_y, end_offset_z, eC;
+    s128 start;
+    s128 end;
     u8 p40[0x10];
-    f32 f50, f54, f58, f5C, f60, f64, f68, f6C, f70, f74, f78, f7C, f80, f84, f88, f8C, f90, f94;
+    f32 start_phase_x, start_phase_y, start_phase_z, start_speed_x, start_speed_y, start_speed_z, start_amp_x, start_amp_y, start_amp_z, end_phase_x, end_phase_y, end_phase_z, end_speed_x, end_speed_y, end_speed_z, end_amp_x, end_amp_y, end_amp_z;
     u8 timer[8];
-    u8 *owner;
+    u8 *shield;
     u8 *target;
     u8 pA8[8];
-} S_Slot;
+} HoloLinkState;
 typedef struct {
     u8 p0[0x50];
-    s32 cnt;
+    s32 link_count;
     u8 p54[0x3C];
-    S_Slot slots[12];
+    HoloLinkState links[12];
 } S_Obj;
 
 extern u8 D_001A4BE0_0037CC30[];
@@ -158,55 +170,58 @@ extern void func_0038CE20(void *, void *, f32);
 extern u8 *func_00382348_0037CC30(u8 *);
 extern s32 func_0038CAD0_0037CC30(void *);
 
-void func_L01_0037CC30(u8 *a) {
-    S_Obj *s5 = *(S_Obj **)(a + 0x68);
-    s128 q0;
-    s128 tmp;
-    S_Slot *p;
-    u8 *v;
-    s32 n;
+/* Updates the Holo Shield's links: links each moby that its 6 u ball_damage touches for 2500
+   frames, sways each link's two curve offsets, moves its ends to the shield and to the target
+   (raised along gravity's up), and drops a link whose time has run out. */
+void func_L01_0037CC30(u8 *shield) {
+    S_Obj *pvars = *(S_Obj **)(shield + 0x68);
+    s128 shield_point;
+    s128 up;
+    HoloLinkState *link;
+    u8 *record;
+    s32 found;
     s32 i;
     s32 k;
-    u8 *h;
-    func_003C2F58(a, 0, &q0);
-    n = func_003D4D00_0037CC30(a + 0x10, 1, 6.0f, a, 0);
-    for (i = 0; i < n; i++) {
-        func_L01_0037C978_0037CC30(a, D_L01_001EEA80[i], 2500);
+    u8 *hero;
+    func_003C2F58(shield, 0, &shield_point);
+    found = func_003D4D00_0037CC30(shield + 0x10, 1, 6.0f, shield, 0);
+    for (i = 0; i < found; i++) {
+        func_L01_0037C978_0037CC30(shield, D_L01_001EEA80[i], 2500);
     }
     for (k = 0; k < 12; k++) {
-        if (s5->slots[k].owner != a) continue;
-        if (s5->slots[k].target == 0) continue;
-        p = &s5->slots[k];
-        p->f50 = func_0038DAB8(p->f50, p->f5C);
-        p->f54 = func_0038DAB8(p->f54, p->f60);
-        p->f58 = func_0038DAB8(p->f58, p->f64);
-        p->f74 = func_0038DAB8(p->f74, p->f80);
-        p->f78 = func_0038DAB8(p->f78, p->f84);
-        p->f7C = func_0038DAB8(p->f7C, p->f88);
-        p->d0 = func_0038D098(p->f50) * p->f68;
-        p->d4 = func_0038D0B0(p->f54) * p->f6C;
-        p->d8 = -func_0038D0B0(p->f58) * p->f70;
-        p->e0 = func_0038D098(p->f74) * p->f8C;
-        p->e4 = func_0038D0B0(p->f78) * p->f90;
-        p->e8 = -func_0038D0B0(p->f7C) * p->f94;
-        p->q20 = q0;
-        h = D_001A4BE0_0037CC30;
-        if (s5->slots[k].target == *(u8 **)(h + 0x25C0)) {
-            func_L01_004C7D98(a + 0x10, &tmp);
-            func_0038CE20(&tmp, &tmp, 0.8f);
-            vec_add_ba(&p->q30, h + 0x80, &tmp);
+        if (pvars->links[k].shield != shield) continue;
+        if (pvars->links[k].target == 0) continue;
+        link = &pvars->links[k];
+        link->start_phase_x = func_0038DAB8(link->start_phase_x, link->start_speed_x);
+        link->start_phase_y = func_0038DAB8(link->start_phase_y, link->start_speed_y);
+        link->start_phase_z = func_0038DAB8(link->start_phase_z, link->start_speed_z);
+        link->end_phase_x = func_0038DAB8(link->end_phase_x, link->end_speed_x);
+        link->end_phase_y = func_0038DAB8(link->end_phase_y, link->end_speed_y);
+        link->end_phase_z = func_0038DAB8(link->end_phase_z, link->end_speed_z);
+        link->start_offset_x = func_0038D098(link->start_phase_x) * link->start_amp_x;
+        link->start_offset_y = func_0038D0B0(link->start_phase_y) * link->start_amp_y;
+        link->start_offset_z = -func_0038D0B0(link->start_phase_z) * link->start_amp_z;
+        link->end_offset_x = func_0038D098(link->end_phase_x) * link->end_amp_x;
+        link->end_offset_y = func_0038D0B0(link->end_phase_y) * link->end_amp_y;
+        link->end_offset_z = -func_0038D0B0(link->end_phase_z) * link->end_amp_z;
+        link->start = shield_point;
+        hero = D_001A4BE0_0037CC30;
+        if (pvars->links[k].target == *(u8 **)(hero + 0x25C0)) {
+            func_L01_004C7D98(shield + 0x10, &up);
+            func_0038CE20(&up, &up, 0.8f);
+            vec_add_ba(&link->end, hero + 0x80, &up);
         } else {
-            v = func_00382348_0037CC30(s5->slots[k].target);
-            if (v != 0) {
-                func_L01_004C7D98(a + 0x10, &tmp);
-                func_0038CE20(&tmp, &tmp, *(f32 *)(v + 0x10));
-                vec_add_ba(&p->q30, s5->slots[k].target + 0x10, &tmp);
+            record = func_00382348_0037CC30(pvars->links[k].target);
+            if (record != 0) {
+                func_L01_004C7D98(shield + 0x10, &up);
+                func_0038CE20(&up, &up, *(f32 *)(record + 0x10));
+                vec_add_ba(&link->end, pvars->links[k].target + 0x10, &up);
             }
         }
-        if (func_0038CAD0_0037CC30(p->timer) != 0) {
-            p->owner = 0;
-            p->target = 0;
-            s5->cnt--;
+        if (func_0038CAD0_0037CC30(link->timer) != 0) {
+            link->shield = 0;
+            link->target = 0;
+            pvars->link_count--;
         }
     }
 }
@@ -369,38 +384,41 @@ extern s32 func_00382498(s32, s32);
 extern void func_L01_0037D358(void *, s32, vu0_v4 *, s32);
 void func_L01_0037C860(f32 *out, f32 *a, f32 *b, f32 *c, f32 *d, f32 t);
 typedef struct {
-    vu0_v4 v0;
-    vu0_v4 v10;
-    vu0_v4 v20;
-    vu0_v4 v30;
+    vu0_v4 start_offset;
+    vu0_v4 end_offset;
+    vu0_v4 start;
+    vu0_v4 end;
     u8 pad40[0x58];
-    s32 f98;
-    s32 f9C;
+    s32 frames_left;
+    s32 duration;
 } S_37D210;
-void func_L01_0037D210(void *a0, S_37D210 *a1) {
-    vu0_v4 out[9];
-    vu0_v4 a, b, c;
+/* Draws one Holo Shield link: samples eight points of a swaying curve from the link's start to
+   its end, then draws them, plus one extrapolated point, as a ribbon. The blend alpha is higher
+   while at least half of the link's time remains. */
+void func_L01_0037D210(void *shield, S_37D210 *link) {
+    vu0_v4 points[9];
+    vu0_v4 before, after, end;
     s32 i;
     for (i = 0; i < 8; i++) {
-        a = a1->v0;
+        before = link->start_offset;
         {
             vu0_q qc, q2, qa, qr, tb;
-            tb = *(vu0_q *)&a1->v10;
-            __asm__("lqc2 %0, %1" : "=j"(qc) : "m"(a1->v30));
-            __asm__("lqc2 %0, %1" : "=j"(q2) : "m"(a1->v20));
-            __asm__("sqc2 %1, %0" : "=m"(c) : "j"(qc), "j"(q2));
-            *(vu0_q *)&b = tb;
-            __asm__("lqc2 %0, %1" : "=j"(qa) : "m"(a));
+            tb = *(vu0_q *)&link->end_offset;
+            __asm__("lqc2 %0, %1" : "=j"(qc) : "m"(link->end));
+            __asm__("lqc2 %0, %1" : "=j"(q2) : "m"(link->start));
+            __asm__("sqc2 %1, %0" : "=m"(end) : "j"(qc), "j"(q2));
+            *(vu0_q *)&after = tb;
+            __asm__("lqc2 %0, %1" : "=j"(qa) : "m"(before));
             __asm__("vadd.xyz %0, %1, %2" : "=j"(qr) : "j"(qa), "j"(q2));
-            __asm__("sqc2 %1, %0" : "=m"(a) : "j"(qr));
+            __asm__("sqc2 %1, %0" : "=m"(before) : "j"(qr));
         }
-        gp_add_lo2_0037D210(&b, &b, &c);
-        func_L01_0037C860((f32 *)&out[i], (f32 *)&a1->v20, (f32 *)&a1->v30, (f32 *)&a, (f32 *)&b, (f32)i / 7.0f);
+        gp_add_lo2_0037D210(&after, &after, &end);
+        func_L01_0037C860((f32 *)&points[i], (f32 *)&link->start, (f32 *)&link->end, (f32 *)&before, (f32 *)&after, (f32)i / 7.0f);
     }
-    if (a1->f98 >= (a1->f9C >> 1)) {
-        func_L01_0037D358(a0, func_00382498(0x10, 0x20), out, 9);
+    if (link->frames_left >= (link->duration >> 1)) {
+        func_L01_0037D358(shield, func_00382498(0x10, 0x20), points, 9);
     } else {
-        func_L01_0037D358(a0, func_00382498(0, 0x10), out, 9);
+        func_L01_0037D358(shield, func_00382498(0, 0x10), points, 9);
     }
 }
 /* localdecomp:end func_L01_0037D210 */
@@ -416,7 +434,11 @@ typedef struct {
 extern u8 D_001425C0[];
 extern u8 D_L01_002C5600_0037D358[];
 extern vu0_v4 D_L01_001E29C0[];
-void func_L01_0037D358(void *unused, s32 texture, vu0_v4 *points, s32 count)
+/* Draws a ribbon through the points as two camera-facing strips, a thin core and a wider glow,
+   narrowing to a tip at the end. The colors depend on the level of the weapon at item 0x67
+   (probably the Holo Shield Glove); blend_alpha is the core's fixed blend alpha and the glow
+   uses a third of it. */
+void func_L01_0037D358(void *moby, s32 blend_alpha, vu0_v4 *points, s32 count)
 {
     extern void func_L01_0037C798(vu0_v4 *p, s32 i);
     extern void func_L01_0037C7D8(u8 *p);
@@ -429,107 +451,109 @@ void func_L01_0037D358(void *unused, s32 texture, vu0_v4 *points, s32 count)
     extern u32 func_0038DBD8(u32, u32, f32);
     extern void func_0038CDF8(void *, void *, void *, f32);
     extern void func_003D2DA0(void *, s32, s32);
-    Packet_0037D358 a, b;
-    vu0_v4 matrix[4];
-    vu0_v4 size0, size1;
-    u32 color0, color1;
-    u32 start0, start1;
+    Packet_0037D358 core, glow;
+    vu0_v4 frame[4];
+    vu0_v4 core_edge, glow_edge;
+    u32 core_end_color, glow_end_color;
+    u32 core_color, glow_color;
     s32 i;
-    u8 *row;
-    start0=0x3FFF8040;
-    start1=0x0FFF8040;
-    color0=0x3FAF7F7F;
-    row = D_L01_002C5600_0037D358 + D_001425C0[0x67]*240;
-    color1=0x0FAF7F7F;
-    if (row[1] >= 3) {
-        color0=0x3F101070; color1=0x0F101070;
-        start0=0x3F4080FF; start1=0x0F4080FF;
+    u8 *weapon_row;
+    core_color=0x3FFF8040;
+    glow_color=0x0FFF8040;
+    core_end_color=0x3FAF7F7F;
+    weapon_row = D_L01_002C5600_0037D358 + D_001425C0[0x67]*240;
+    glow_end_color=0x0FAF7F7F;
+    if (weapon_row[1] >= 3) {
+        core_end_color=0x3F101070; glow_end_color=0x0F101070;
+        core_color=0x3F4080FF; glow_color=0x0F4080FF;
     }
-    a.tag[1]=func_00389598(43);
-    a.tag[2]=0xFF9000000260;
-    a.tag[3]=((unsigned long)texture<<32)|104;
-    a.tag[0]=0;
-    a.color[0]=a.color[1]=start0;
+    core.tag[1]=func_00389598(43);
+    core.tag[2]=0xFF9000000260;
+    /* GS blend setting: additive, with the fixed alpha in the upper word. */
+    core.tag[3]=((unsigned long)blend_alpha<<32)|104;
+    core.tag[0]=0;
+    core.color[0]=core.color[1]=core_color;
     i=1;
-    b.tag[1]=func_00389598(43);
-    b.tag[2]=0xFF9000000260;
-    b.tag[3]=((unsigned long)(texture/3)<<32)|104;
-    b.tag[0]=0;
-    b.color[0]=b.color[1]=start1;
-    *(vu0_q *)&size0 = 0;
-    *(vu0_q *)&size1 = 0;
-    size0.w=1.0f; size1.w=1.0f;
-    size0.z=func_003824E0(0.01f,0.085f)*1.5f;
-    size1.z=func_003824E0(0.15f,0.25f)*1.5f;
+    glow.tag[1]=func_00389598(43);
+    glow.tag[2]=0xFF9000000260;
+    glow.tag[3]=((unsigned long)(blend_alpha/3)<<32)|104;
+    glow.tag[0]=0;
+    glow.color[0]=glow.color[1]=glow_color;
+    *(vu0_q *)&core_edge = 0;
+    *(vu0_q *)&glow_edge = 0;
+    core_edge.w=1.0f; glow_edge.w=1.0f;
+    core_edge.z=func_003824E0(0.01f,0.085f)*1.5f;
+    glow_edge.z=func_003824E0(0.15f,0.25f)*1.5f;
     func_L01_0037C798(points,count);
-    func_L01_0037C7D8((u8 *)&a);
-    func_L01_0037C7D8((u8 *)&b);
-    a.uv[0]=0; a.uv[1]=0; a.uv[2]=0; a.uv[3]=1;
-    a.uv[4]=1; a.uv[5]=0; a.uv[6]=1; a.uv[7]=1;
-    b.uv[0]=0; b.uv[1]=0; b.uv[2]=0; b.uv[3]=1;
-    b.uv[4]=0.33f; b.uv[5]=0; b.uv[6]=0.33f; b.uv[7]=1;
-    vec_sub_ba(&matrix[0], &points[1], &points[0]);
-    func_0038CF68(&matrix[0], &matrix[0], 1);
-    vec_sub_ba(&matrix[1], D_L01_001E29C0, &points[0]);
-    func_0038CE90(&matrix[2], &matrix[1], &matrix[0]);
-    func_0038CF68(&matrix[2], &matrix[2], 1);
-    func_0038CE90(&matrix[1], &matrix[0], &matrix[2]);
-    *(vu0_v4 *)&matrix[3]=*(vu0_v4 *)&points[0];
-    *(vu0_v4 *)&a.p[0]=*(vu0_v4 *)&size0;
-    func_0038CE20(&a.p[1],&a.p[0],-1);
-    func_0038D028(&a.p[0],&a.p[0],matrix);
-    func_0038D028(&a.p[1],&a.p[1],matrix);
-    *(vu0_v4 *)&b.p[0]=*(vu0_v4 *)&size1;
-    func_0038CE20(&b.p[1],&b.p[0],-1);
-    func_0038D028(&b.p[0],&b.p[0],matrix);
-    func_0038D028(&b.p[1],&b.p[1],matrix);
+    func_L01_0037C7D8((u8 *)&core);
+    func_L01_0037C7D8((u8 *)&glow);
+    core.uv[0]=0; core.uv[1]=0; core.uv[2]=0; core.uv[3]=1;
+    core.uv[4]=1; core.uv[5]=0; core.uv[6]=1; core.uv[7]=1;
+    glow.uv[0]=0; glow.uv[1]=0; glow.uv[2]=0; glow.uv[3]=1;
+    glow.uv[4]=0.33f; glow.uv[5]=0; glow.uv[6]=0.33f; glow.uv[7]=1;
+    vec_sub_ba(&frame[0], &points[1], &points[0]);
+    func_0038CF68(&frame[0], &frame[0], 1);
+    vec_sub_ba(&frame[1], D_L01_001E29C0, &points[0]);
+    func_0038CE90(&frame[2], &frame[1], &frame[0]);
+    func_0038CF68(&frame[2], &frame[2], 1);
+    func_0038CE90(&frame[1], &frame[0], &frame[2]);
+    *(vu0_v4 *)&frame[3]=*(vu0_v4 *)&points[0];
+    *(vu0_v4 *)&core.p[0]=*(vu0_v4 *)&core_edge;
+    func_0038CE20(&core.p[1],&core.p[0],-1);
+    func_0038D028(&core.p[0],&core.p[0],frame);
+    func_0038D028(&core.p[1],&core.p[1],frame);
+    *(vu0_v4 *)&glow.p[0]=*(vu0_v4 *)&glow_edge;
+    func_0038CE20(&glow.p[1],&glow.p[0],-1);
+    func_0038D028(&glow.p[0],&glow.p[0],frame);
+    func_0038D028(&glow.p[1],&glow.p[1],frame);
     while (i<count-1) {
         f32 t, fi;
         fi=(f32)i;
-        *(vu0_v4 *)&a.p[2]=*(vu0_v4 *)&size0;
-        func_0038CE20(&a.p[3],&a.p[2],-1);
-        *(vu0_v4 *)&b.p[2]=*(vu0_v4 *)&size1;
-        func_0038CE20(&b.p[3],&b.p[2],-1);
-        vec_sub_ab(&matrix[0], &points[i+1], &points[i]);
-        func_0038CF68(&matrix[0], &matrix[0],1);
-        vec_sub_ab(&matrix[1], D_L01_001E29C0, &points[i]);
-        func_0038CE90(&matrix[2], &matrix[1], &matrix[0]);
-        func_0038CF68(&matrix[2], &matrix[2],1);
-        func_0038CE90(&matrix[1], &matrix[0], &matrix[2]);
-        *(vu0_v4 *)&matrix[3]=*(vu0_v4 *)&points[i];
-        func_0038D028(&a.p[2],&a.p[2],matrix);
-        func_0038D028(&a.p[3],&a.p[3],matrix);
-        func_0038D028(&b.p[2],&b.p[2],matrix);
-        func_0038D028(&b.p[3],&b.p[3],matrix);
+        *(vu0_v4 *)&core.p[2]=*(vu0_v4 *)&core_edge;
+        func_0038CE20(&core.p[3],&core.p[2],-1);
+        *(vu0_v4 *)&glow.p[2]=*(vu0_v4 *)&glow_edge;
+        func_0038CE20(&glow.p[3],&glow.p[2],-1);
+        vec_sub_ab(&frame[0], &points[i+1], &points[i]);
+        func_0038CF68(&frame[0], &frame[0],1);
+        vec_sub_ab(&frame[1], D_L01_001E29C0, &points[i]);
+        func_0038CE90(&frame[2], &frame[1], &frame[0]);
+        func_0038CF68(&frame[2], &frame[2],1);
+        func_0038CE90(&frame[1], &frame[0], &frame[2]);
+        *(vu0_v4 *)&frame[3]=*(vu0_v4 *)&points[i];
+        func_0038D028(&core.p[2],&core.p[2],frame);
+        func_0038D028(&core.p[3],&core.p[3],frame);
+        func_0038D028(&glow.p[2],&glow.p[2],frame);
+        func_0038D028(&glow.p[3],&glow.p[3],frame);
         t=(f32)count-2.0f;
         t=fi/t;
-        a.color[2]=a.color[3]=func_0038DBD8(start0,color0,t);
-        b.color[2]=b.color[3]=func_0038DBD8(start0,color1,t);
+        core.color[2]=core.color[3]=func_0038DBD8(core_color,core_end_color,t);
+        /* The glow's gradient also starts from the core's color, not its own. */
+        glow.color[2]=glow.color[3]=func_0038DBD8(core_color,glow_end_color,t);
         if(i==count-2) {
-            func_0038CDF8(&a.p[2],&a.p[2],&a.p[3],0.5f);
-            func_0038CDF8(&b.p[2],&b.p[2],&b.p[3],0.5f);
-            *(vu0_v4 *)&a.p[3]=*(vu0_v4 *)&a.p[2];
-            *(vu0_v4 *)&b.p[3]=*(vu0_v4 *)&b.p[2];
+            func_0038CDF8(&core.p[2],&core.p[2],&core.p[3],0.5f);
+            func_0038CDF8(&glow.p[2],&glow.p[2],&glow.p[3],0.5f);
+            *(vu0_v4 *)&core.p[3]=*(vu0_v4 *)&core.p[2];
+            *(vu0_v4 *)&glow.p[3]=*(vu0_v4 *)&glow.p[2];
         }
-        func_003D2DA0(&a,0,0);
-        func_003D2DA0(&b,0,0);
+        func_003D2DA0(&core,0,0);
+        func_003D2DA0(&glow,0,0);
         {
-            f32 v, u;
-            v=fi*0.33f;
-            u=v+0.33f;
-            if(v>=1) { v-=1; u-=1; }
-            a.color[1]=a.color[2];
-            b.color[1]=b.color[2];
-            b.uv[0]=v;
-            b.uv[4]=u;
-            a.color[0]=a.color[2];
-            b.color[0]=b.color[2];
-            b.uv[2]=v;
-            b.uv[6]=u;
-            *(vu0_v4 *)&a.p[0]=*(vu0_v4 *)&a.p[2];
-            *(vu0_v4 *)&a.p[1]=*(vu0_v4 *)&a.p[3];
-            *(vu0_v4 *)&b.p[0]=*(vu0_v4 *)&b.p[2];
-            *(vu0_v4 *)&b.p[1]=*(vu0_v4 *)&b.p[3];
+            f32 u_start, u_end;
+            u_start=fi*0.33f;
+            u_end=u_start+0.33f;
+            if(u_start>=1) { u_start-=1; u_end-=1; }
+            core.color[1]=core.color[2];
+            glow.color[1]=glow.color[2];
+            glow.uv[0]=u_start;
+            glow.uv[4]=u_end;
+            core.color[0]=core.color[2];
+            glow.color[0]=glow.color[2];
+            glow.uv[2]=u_start;
+            glow.uv[6]=u_end;
+            *(vu0_v4 *)&core.p[0]=*(vu0_v4 *)&core.p[2];
+            *(vu0_v4 *)&core.p[1]=*(vu0_v4 *)&core.p[3];
+            *(vu0_v4 *)&glow.p[0]=*(vu0_v4 *)&glow.p[2];
+            *(vu0_v4 *)&glow.p[1]=*(vu0_v4 *)&glow.p[3];
         }
         i++;
     }
@@ -538,7 +562,7 @@ void func_L01_0037D358(void *unused, s32 texture, vu0_v4 *points, s32 count)
 
 /* localdecomp:start func_L01_0037D920 */
 #include "vu0.h"
-typedef struct { u8 pad[0x30]; f32 f30; s32 f34; u8 *f38; f32 f3c; s32 f40, f44, f48, f4c; } S_0037D920;
+typedef struct { u8 pad[0x30]; f32 spin_phase; s32 age; u8 *owner; f32 damage; s32 damage_flags, f44, scoped, f4c; } S_0037D920;
 typedef struct { u8 pad0[0x34]; u16 flags; } Obj_0037D920;
 typedef struct { s32 mode, count, f8, color0, color1; f32 scale; } Settings_0037D920;
 extern Settings_0037D920 D_L01_002B3AC0_0037D920;
@@ -557,104 +581,107 @@ extern u8 D_L01_001E1D80[8];
 extern s32 D_L01_001E1DA0;
 extern f32 D_L01_001E1DBC;
 extern f32 D_L01_001E1DB8;
-u8 *func_L01_0037D920(u8 *owner, vu0_q *pos, vu0_q *dir, vu0_q *other, s32 a4, s32 a5, s32 alt, f32 scale)
+/* Spawns a Flux Rifle beam (class 0x186F) at pos and returns it, or 0 if no moby is free. Both
+   direction vectors are scaled in place; a scoped shot flies along alt_direction and starts its
+   beam line from the camera instead of pos. */
+u8 *func_L01_0037D920(u8 *owner, vu0_q *pos, vu0_q *direction, vu0_q *alt_direction, s32 damage_flags, s32 a5, s32 scoped, f32 damage)
 {
     extern u8 *func_003C24B0(s32, s32);
     extern void func_0038CE20(void *, void *, f32);
     extern void func_0038CF68(void *, void *, f32);
     extern f32 func_00382538(void);
     extern void func_L01_004AA7E8(void *, s32);
-    vu0_v4 v0, v1, from, to, delta;
-    u8 *obj = func_003C24B0(0x186F, 0x80);
-    u8 *s;
-    u8 *second;
-    Settings_0037D920 *settings;
+    vu0_v4 offset_a, offset_b, from, to, reach;
+    u8 *beam = func_003C24B0(0x186F, 0x80);
+    u8 *pvars;
+    u8 *alt_velocity;
+    Settings_0037D920 *rings;
     s32 color;
-    s32 count;
-    f32 sc;
-    vu0_v4 *camera;
-    if (obj != 0) {
-        *(s16 *)(obj + 0x32) = 255; obj[0x20] = 0; obj[0x30] = 255;
-        settings = &D_L01_002B3AC0_0037D920;
-        s = *(u8 **)(obj + 0x68);
-        *(vu0_q *)(obj + 0x10) = *pos;
-        *(vu0_q *)(s + 0x20) = *pos;
-        second = s + 0x10;
-        func_0038CE20(dir, dir, 0.1f);
-        func_0038CE20(other, other, 0.1f);
-        *(vu0_q *)s = *dir;
-        *(vu0_q *)(s + 0x10) = *other;
-        ((S_0037D920 *)s)->f40 = a4;
-        ((S_0037D920 *)s)->f38 = owner;
-        *(u8 **)(obj + 0xB8) = owner;
-        ((S_0037D920 *)s)->f30 = func_00382538();
-        ((S_0037D920 *)s)->f3c = scale;
-        ((S_0037D920 *)s)->f34 = 0;
-        ((S_0037D920 *)s)->f44 = a5;
-        ((S_0037D920 *)s)->f48 = alt;
-        ((S_0037D920 *)s)->f4c = 0;
+    s32 ring_count;
+    f32 ring_scale;
+    vu0_v4 *camera_axis;
+    if (beam != 0) {
+        *(s16 *)(beam + 0x32) = 255; beam[0x20] = 0; beam[0x30] = 255;
+        rings = &D_L01_002B3AC0_0037D920;
+        pvars = *(u8 **)(beam + 0x68);
+        *(vu0_q *)(beam + 0x10) = *pos;
+        *(vu0_q *)(pvars + 0x20) = *pos;
+        alt_velocity = pvars + 0x10;
+        func_0038CE20(direction, direction, 0.1f);
+        func_0038CE20(alt_direction, alt_direction, 0.1f);
+        *(vu0_q *)pvars = *direction;
+        *(vu0_q *)(pvars + 0x10) = *alt_direction;
+        ((S_0037D920 *)pvars)->damage_flags = damage_flags;
+        ((S_0037D920 *)pvars)->owner = owner;
+        *(u8 **)(beam + 0xB8) = owner;
+        ((S_0037D920 *)pvars)->spin_phase = func_00382538();
+        ((S_0037D920 *)pvars)->damage = damage;
+        ((S_0037D920 *)pvars)->age = 0;
+        ((S_0037D920 *)pvars)->f44 = a5;
+        ((S_0037D920 *)pvars)->scoped = scoped;
+        ((S_0037D920 *)pvars)->f4c = 0;
         D_L01_001E1D90_0037D920 = 1;
         D_L01_001E1D94 = D_L01_001DFB40;
-        settings->color0 = 0xBFB0B0B0;
+        rings->color0 = 0xBFB0B0B0;
         {
-            u8 *weapons = D_L01_002C5600_0037D920;
-            u8 type = *(D_0014262F[0] * 240 + weapons + 1);
+            u8 *weapon_table = D_L01_002C5600_0037D920;
+            u8 level = *(D_0014262F[0] * 240 + weapon_table + 1);
             color = 0xBFA0FFA0;
-            if (type == 1) color = 0xBFFFA0A0;
-            if (type == 2) color = 0xBFFF8040;
-            if (type == 3) color = 0xBFA0A0FF;
-            if (type >= 4) color = 0xBFA0A0FF;
+            if (level == 1) color = 0xBFFFA0A0;
+            if (level == 2) color = 0xBFFF8040;
+            if (level == 3) color = 0xBFA0A0FF;
+            if (level >= 4) color = 0xBFA0A0FF;
         }
-        settings->color1 = color;
-        func_0038CF68(s, s, 30.0f);
-        func_0038CF68(second, second, 30.0f);
-        if (alt) {
-            camera = D_L01_001E2DE0;
-            func_0038CE20(&v0, camera, D_L01_001DDB60);
-            func_0038CE20(&v1, camera - 2, D_L01_001DDB64);
-            vec_add_ba(&from, camera - 58, &v1);
-            vec_add_ba(&from, &from, &v0);
-            func_0038CF68(&delta, second, 100.0f);
-            count = 5;
-            sc = 0.25f;
-            vec_add_ab(&to, &from, &delta);
+        rings->color1 = color;
+        func_0038CF68(pvars, pvars, 30.0f);
+        func_0038CF68(alt_velocity, alt_velocity, 30.0f);
+        if (scoped) {
+            camera_axis = D_L01_001E2DE0;
+            func_0038CE20(&offset_a, camera_axis, D_L01_001DDB60);
+            func_0038CE20(&offset_b, camera_axis - 2, D_L01_001DDB64);
+            vec_add_ba(&from, camera_axis - 58, &offset_b);
+            vec_add_ba(&from, &from, &offset_a);
+            func_0038CF68(&reach, alt_velocity, 100.0f);
+            ring_count = 5;
+            ring_scale = 0.25f;
+            vec_add_ab(&to, &from, &reach);
             D_L01_002B3AC0_0037D920.mode = 2;
             *(vu0_q *)D_L01_001E1D70 = *(vu0_q *)&from;
-            settings->count = count;
-            settings->scale = sc;
+            rings->count = ring_count;
+            rings->scale = ring_scale;
         } else {
-            func_0038CF68(&delta, s, 100.0f);
-            vec_add_ab(&to, pos, &delta);
+            func_0038CF68(&reach, pvars, 100.0f);
+            vec_add_ab(&to, pos, &reach);
             *(vu0_q *)D_L01_001E1D70 = *pos;
-            count = 10;
-            sc = 0.75f;
+            ring_count = 10;
+            ring_scale = 0.75f;
             D_L01_002B3AC0_0037D920.mode = 4;
-            settings->count = count;
-            settings->scale = sc;
+            rings->count = ring_count;
+            rings->scale = ring_scale;
         }
         *(vu0_q *)D_L01_001E1D80 = *(vu0_q *)&to;
         D_L01_001E1DA0 = 17;
         D_L01_001E1DB8 = 0.2f;
         D_L01_001E1DBC = 0.2f;
-        ((Obj_0037D920 *)obj)->flags = (((Obj_0037D920 *)obj)->flags | 0x41) & 0xEFFF;
-        *(s32 *)(obj + 0x98) = 0;
-        func_L01_004AA7E8(obj, 1);
+        ((Obj_0037D920 *)beam)->flags = (((Obj_0037D920 *)beam)->flags | 0x41) & 0xEFFF;
+        *(s32 *)(beam + 0x98) = 0;
+        func_L01_004AA7E8(beam, 1);
     }
-    return obj;
+    return beam;
 }
 /* localdecomp:end func_L01_0037D920 */
 
 /* localdecomp:start func_L01_0037DC70 */
 typedef struct {
-    u8 p0[0x10]; vu0_v4 pos; u8 b20; u8 p21[0x47]; u8 *p68; u8 p6C[0x3E]; u16 hAA;
+    u8 p0[0x10]; vu0_v4 pos; u8 state; u8 p21[0x47]; u8 *pvars; u8 p6C[0x3E]; u16 oclass;
 } M_37DC70;
 typedef struct {
     vu0_v4 v0; vu0_v4 v10; u8 p20[0x14]; s32 w34; u8 p38[4]; f32 f3C; s32 w40; u8 p44[4]; s32 w48; s32 w4C;
 } St_37DC70;
-typedef struct { u8 p0[0xAA]; s16 hAA; } H_37DC70;
-typedef struct { u8 p0[0x18]; H_37DC70 *w18; u8 p1C[4]; vu0_v4 v20; } T_37DC70;
-typedef struct { vu0_v4 v; u8 p10[8]; u8 b18; u8 b19; u16 h1A; u8 p1C[0x14]; } S_37DC70;
-typedef struct { u8 p0; u8 b1; u8 p2[0xEE]; } Row_37DC70;
+typedef struct { u8 p0[0xAA]; s16 oclass; } H_37DC70;
+typedef struct { u8 p0[0x18]; H_37DC70 *moby; u8 p1C[4]; vu0_v4 point; } T_37DC70;
+typedef struct { vu0_v4 v; u8 p10[8]; u8 type; u8 mode; u16 attacker_class; u8 p1C[0x14]; } S_37DC70;
+typedef struct { u8 p0; u8 level; u8 p2[0xEE]; } Row_37DC70;
 extern T_37DC70 D_L01_001EAA00;
 extern vu0_v4 D_L01_001EAA20;
 extern vu0_v4 D_001A52D0;
@@ -679,91 +706,97 @@ extern void func_L01_0037E2E8();
 extern void func_L01_0037E620();
 extern void func_L01_0037E670();
 
-void func_L01_0037DC70(M_37DC70 *m) {
-    s32 *p;
-    vu0_v4 old;
-    vu0_v4 v10;
-    vu0_v4 vA0;
-    S_37DC70 sB0;
-    vu0_v4 v60;
-    M_37DC70 *hit;
+/* Per-frame update of a Flux Rifle beam: moves it, tests the step for hits and damages what it
+   touches, queues its draw callbacks and removes it after 22 frames. At V1 it stops testing
+   after the first hit; from V2 it makes up to six line tests a frame, each skipping the last
+   moby hit, so it pierces. */
+void func_L01_0037DC70(M_37DC70 *beam) {
+    s32 *pvars;
+    vu0_v4 last_position;
+    vu0_v4 hit_point;
+    vu0_v4 push;
+    S_37DC70 damage;
+    vu0_v4 bounce_point;
+    M_37DC70 *last_hit;
     s32 i;
-    s32 off;
+    s32 row_offset;
 
-    p = (s32 *)m->p68;
-    if (m->b20 != 0) {
+    pvars = (s32 *)beam->pvars;
+    if (beam->state != 0) {
         return;
     }
-    old = m->pos;
-    if (p[18] != 0) {
-        vec_add_ab(&m->pos, &m->pos, (p + 4));
+    last_position = beam->pos;
+    if (pvars[18] != 0) {
+        vec_add_ab(&beam->pos, &beam->pos, (pvars + 4));
     } else {
-        vec_add_ab(&m->pos, &m->pos, p);
+        vec_add_ab(&beam->pos, &beam->pos, pvars);
     }
-    p[13]++;
-    if (((Row_37DC70 *)((u8 *)D_L01_002C5600 + D_001425C0[0x6F] * 0xF0))->b1 == 0) {
-        if (p[19] == 0) {
-            if (!(m->pos.x < 2.0f || 1021.0f < m->pos.x || m->pos.y < 2.0f || 1021.0f < m->pos.y ||
-                  m->pos.z < 2.0f || 1021.0f < m->pos.z)) {
-                if (func_003D3CB0(&old, &m->pos, 0, m, 0)) {
-                    p[19] = 1;
-                    v10 = D_L01_001EAA20;
-                    vA0 = D_001A52D0;
-                    func_0038CE20(&vA0, &vA0, 1.0f);
-                    vA0.w = 5627.925f;
-                    func_L01_00446760(&sB0, m, p[16], ((f32 *)p)[15], &vA0);
-                    sB0.b19 = 1;
-                    sB0.h1A = m->hAA;
-                    sB0.b18 = 0;
-                    func_003D4D00_0037DC70(&v10, 0, m, &sB0, 0.6f);
-                    if (p[18] != 0) {
-                        func_0038CF68((p + 4), (p + 4), -0.2f);
-                        vec_add_ab(&v60, &v10, (p + 4));
+    /* pvars words: 0 velocity, 4 scoped velocity, 13 age in frames, 15 damage, 16 damage flags,
+       18 scoped, 19 already hit. */
+    pvars[13]++;
+    if (((Row_37DC70 *)((u8 *)D_L01_002C5600 + D_001425C0[0x6F] * 0xF0))->level == 0) {
+        if (pvars[19] == 0) {
+            if (!(beam->pos.x < 2.0f || 1021.0f < beam->pos.x || beam->pos.y < 2.0f || 1021.0f < beam->pos.y ||
+                  beam->pos.z < 2.0f || 1021.0f < beam->pos.z)) {
+                if (func_003D3CB0(&last_position, &beam->pos, 0, beam, 0)) {
+                    pvars[19] = 1;
+                    hit_point = D_L01_001EAA20;
+                    push = D_001A52D0;
+                    func_0038CE20(&push, &push, 1.0f);
+                    push.w = 5627.925f;
+                    func_L01_00446760(&damage, beam, pvars[16], ((f32 *)pvars)[15], &push);
+                    damage.mode = 1;
+                    damage.attacker_class = beam->oclass;
+                    damage.type = 0;
+                    func_003D4D00_0037DC70(&hit_point, 0, beam, &damage, 0.6f);
+                    if (pvars[18] != 0) {
+                        func_0038CF68((pvars + 4), (pvars + 4), -0.2f);
+                        vec_add_ab(&bounce_point, &hit_point, (pvars + 4));
                     } else {
-                        func_0038CF68(p, p, -0.2f);
-                        vec_add_ab(&v60, &v10, p);
+                        func_0038CF68(pvars, pvars, -0.2f);
+                        vec_add_ab(&bounce_point, &hit_point, pvars);
                     }
                 }
             }
         }
     } else {
-        hit = 0;
+        last_hit = 0;
         for (i = 0; i < 6; i++) {
-            if (m->pos.x < 2.0f || 1021.0f < m->pos.x || m->pos.y < 2.0f || 1021.0f < m->pos.y ||
-                m->pos.z < 2.0f || 1021.0f < m->pos.z) {
+            if (beam->pos.x < 2.0f || 1021.0f < beam->pos.x || beam->pos.y < 2.0f || 1021.0f < beam->pos.y ||
+                beam->pos.z < 2.0f || 1021.0f < beam->pos.z) {
                 continue;
             }
-            if (func_003D3CB0(&old, &m->pos, 0, hit, 0)) {
+            if (func_003D3CB0(&last_position, &beam->pos, 0, last_hit, 0)) {
                 T_37DC70 *t = &D_L01_001EAA00;
-                if (t->w18 != 0 && t->w18->hAA == 0x1CF7) {
+                if (t->moby != 0 && t->moby->oclass == 0x1CF7) {
                     break;
                 }
-                v10 = t->v20;
-                hit = (M_37DC70 *)t->w18;
-                vA0 = D_001A52D0;
-                func_0038CE20(&vA0, &vA0, 1.75f);
-                vA0.w = 5627.925f;
-                func_L01_00446760(&sB0, m, p[16], ((f32 *)p)[15], &vA0);
-                sB0.b18 = 0;
-                sB0.h1A = m->hAA;
-                sB0.b19 = 1;
-                off = D_001425C0[0x6F] * 0xF0;
-                if (((Row_37DC70 *)((u8 *)D_L01_002C5600 + off))->b1 >= 3) {
-                    func_003D4D00_0037DC70(&v10, 0, m, &sB0, 2.5f);
+                hit_point = t->point;
+                last_hit = (M_37DC70 *)t->moby;
+                push = D_001A52D0;
+                func_0038CE20(&push, &push, 1.75f);
+                push.w = 5627.925f;
+                func_L01_00446760(&damage, beam, pvars[16], ((f32 *)pvars)[15], &push);
+                damage.type = 0;
+                damage.attacker_class = beam->oclass;
+                damage.mode = 1;
+                row_offset = D_001425C0[0x6F] * 0xF0;
+                if (((Row_37DC70 *)((u8 *)D_L01_002C5600 + row_offset))->level >= 3) {
+                    func_003D4D00_0037DC70(&hit_point, 0, beam, &damage, 2.5f);
                 } else {
-                    func_003D4D00_0037DC70(&v10, 0, m, &sB0, 0.8f);
+                    func_003D4D00_0037DC70(&hit_point, 0, beam, &damage, 0.8f);
                 }
-                if (p[18] != 0) {
-                    func_0038CF68((p + 4), (p + 4), -0.2f);
-                    vec_add_ab(&v60, &v10, (p + 4));
+                if (pvars[18] != 0) {
+                    func_0038CF68((pvars + 4), (pvars + 4), -0.2f);
+                    vec_add_ab(&bounce_point, &hit_point, (pvars + 4));
                 } else {
-                    func_0038CF68(p, p, -0.2f);
-                    vec_add_ab(&v60, &v10, p);
+                    func_0038CF68(pvars, pvars, -0.2f);
+                    vec_add_ab(&bounce_point, &hit_point, pvars);
                 }
             }
         }
     }
-    if (func_0038CAD0(&D_L01_001E1DA0) == 0 && ((Row_37DC70 *)((u8 *)D_L01_002C5600 + D_001425C0[0x6F] * 0xF0))->b1 >= 3) {
+    if (func_0038CAD0(&D_L01_001E1DA0) == 0 && ((Row_37DC70 *)((u8 *)D_L01_002C5600 + D_001425C0[0x6F] * 0xF0))->level >= 3) {
         if (D_L01_001E1DA0 >= 5) {
             D_L01_001E1DB8 += 0.05f;
             D_L01_001E1DBC += 0.05f;
@@ -771,32 +804,32 @@ void func_L01_0037DC70(M_37DC70 *m) {
             D_L01_001E1DB8 -= 0.05f;
             D_L01_001E1DBC -= 0.05f;
         }
-        func_L01_00404A10_0037DC70(func_L01_0037E2E8, m);
+        func_L01_00404A10_0037DC70(func_L01_0037E2E8, beam);
     }
-    if (p[13] >= 0x16) {
-        func_003C2880(m);
+    if (pvars[13] >= 0x16) {
+        func_003C2880(beam);
         return;
     }
-    if (p[18] != 0) {
-        if (p[13] < 0x11) {
-            func_L01_00404A10_0037DC70(func_L01_0037E620, m);
-            func_L01_00404A10_0037DC70(func_L01_0037E670, m);
+    if (pvars[18] != 0) {
+        if (pvars[13] < 0x11) {
+            func_L01_00404A10_0037DC70(func_L01_0037E620, beam);
+            func_L01_00404A10_0037DC70(func_L01_0037E670, beam);
         }
-        if (p[13] == 8) {
+        if (pvars[13] == 8) {
             D_L01_001E1D90.a = 2;
             D_L01_001E1D90.b = D_L01_001DFB40;
         }
     } else {
-        if (p[13] < 8) {
-            func_L01_00404A10_0037DC70(func_L01_0037E620, m);
-            func_L01_00404A10_0037DC70(func_L01_0037E670, m);
+        if (pvars[13] < 8) {
+            func_L01_00404A10_0037DC70(func_L01_0037E620, beam);
+            func_L01_00404A10_0037DC70(func_L01_0037E670, beam);
         }
-        if (p[13] == 3) {
+        if (pvars[13] == 3) {
             D_L01_001E1D90.a = 2;
             D_L01_001E1D90.b = D_L01_001DFB40;
         }
-        D_L01_002B3AC0[3] = ((0xBF - p[13] * 15) << 24) | 0x808080;
-        D_L01_002B3AC0[4] = ((0xBF - p[13] * 15) << 24) | 0x8080B4;
+        D_L01_002B3AC0[3] = ((0xBF - pvars[13] * 15) << 24) | 0x808080;
+        D_L01_002B3AC0[4] = ((0xBF - pvars[13] * 15) << 24) | 0x8080B4;
     }
 }
 /* localdecomp:end func_L01_0037DC70 */

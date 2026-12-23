@@ -7,7 +7,7 @@ extern void func_L39_005E9658(void);
 
 /* localdecomp:start func_L39_005E9658 */
 typedef struct { u8 pad[0xA4]; u8 bA4[10]; } T_005E9658;
-typedef struct { s32 cur; s32 reset; s32 max; } S_005E9658;
+typedef struct { s32 value; s32 min; s32 max; } S_005E9658;
 extern T_005E9658 D_001A5810;
 extern s32 D_L39_0024C890[] __attribute__((section(".sdata")));
 extern s32 D_L39_0024C880[] __attribute__((section(".sdata")));
@@ -50,30 +50,33 @@ extern s32 func_L01_005170B8(s32, s32);
 extern void func_L39_005EAFF0(void);
 extern void func_L01_004A0A80(void);
 
+/* Start callback of the camera options screen: reads the player's camera mode and settings,
+   builds the titled frame, the menu elements, the option list and the speed slider, and lays out
+   the button labels. */
 void func_L39_005E9658(void) {
-    s32 i;
-    s32 pl;
-    u8 *o;
-    f32 fi;
-    s32 m;
-    f32 tw;
-    f32 th;
+    s32 slider_row;
+    s32 context;
+    u8 *hero;
+    f32 slider_row_f;
+    s32 camera_mode;
+    f32 border_width;
+    f32 border_height;
 
-    i = 3;
-    pl = func_L01_00517688();
-    tw = 0.0035f;
-    th = 0.006f;
-    o = func_L39_0061BF38(pl);
-    m = D_001A5810.bA4[*(s32 *)(o + 0x2544)];
-    if (m == 2) {
-        D_L39_0024C890[pl] = m;
-    } else if (m == 1) {
-        D_L39_0024C890[pl] = m;
+    slider_row = 3;
+    context = func_L01_00517688();
+    border_width = 0.0035f;
+    border_height = 0.006f;
+    hero = func_L39_0061BF38(context);
+    camera_mode = D_001A5810.bA4[*(s32 *)(hero + 0x2544)];
+    if (camera_mode == 2) {
+        D_L39_0024C890[context] = camera_mode;
+    } else if (camera_mode == 1) {
+        D_L39_0024C890[context] = camera_mode;
     } else {
-        D_L39_0024C890[pl] = 0;
+        D_L39_0024C890[context] = 0;
     }
-    D_L39_0024C880[pl] = D_L39_0024C890[pl];
-    fi = (f32)i;
+    D_L39_0024C880[context] = D_L39_0024C890[context];
+    slider_row_f = (f32)slider_row;
     func_L39_005EB330();
     func_L39_005EAD50();
     func_L01_0047EDB0_005E9658();
@@ -96,26 +99,26 @@ void func_L39_005E9658(void) {
     func_003E8710(0x540003, func_003B42F8(0));
     func_L39_005EA240();
     func_L01_00484A80_005E9658(0x54003A);
-    func_003E9270(0x54003D, 0x706EC8FF, D_001D8594_sda + D_001D859C_sda, D_001D858C_sda + D_001D8590_sda * fi, 0.01953f, 0.040868f, 0.0035f, 0.006f);
-    func_003E9270(0x54003C, 0x332299DE, (D_001D8594_sda + D_001D859C_sda + D_001D8598_sda) * 0.5f, D_001D858C_sda + D_001D8590_sda * fi, D_001D8598_sda - (D_001D8594_sda + D_001D859C_sda), D_001D85A0_sda, 0.0035f, 0.006f);
-    func_003E9138(0x54003B, 0x332299DE, 0, D_001D8594_sda + D_001D859C_sda + tw, D_001D858C_sda + D_001D8590_sda * fi, D_001D8598_sda - (D_001D8594_sda + D_001D859C_sda) - tw * 2, D_001D85A0_sda - th * 2);
+    func_003E9270(0x54003D, 0x706EC8FF, D_001D8594_sda + D_001D859C_sda, D_001D858C_sda + D_001D8590_sda * slider_row_f, 0.01953f, 0.040868f, 0.0035f, 0.006f);
+    func_003E9270(0x54003C, 0x332299DE, (D_001D8594_sda + D_001D859C_sda + D_001D8598_sda) * 0.5f, D_001D858C_sda + D_001D8590_sda * slider_row_f, D_001D8598_sda - (D_001D8594_sda + D_001D859C_sda), D_001D85A0_sda, 0.0035f, 0.006f);
+    func_003E9138(0x54003B, 0x332299DE, 0, D_001D8594_sda + D_001D859C_sda + border_width, D_001D858C_sda + D_001D8590_sda * slider_row_f, D_001D8598_sda - (D_001D8594_sda + D_001D859C_sda) - border_width * 2, D_001D85A0_sda - border_height * 2);
     func_L01_00516C78_005E9658(0x54003B, 1, 3);
     func_L01_00518110(0x54003A, 0x54003B, 0x54003C, 0x54003D);
     func_003E8630(0x540000, 0x54003A);
     func_L01_005170B8(0x54003C, 0x331465B7);
     func_L01_005170B8(0x54003B, 0x60000000);
-    switch (D_001A5810.bA4[*(s32 *)(o + 0x2544)]) {
+    switch (D_001A5810.bA4[*(s32 *)(hero + 0x2544)]) {
     case 0:
-        D_L39_0024C890[pl] = 0;
-        D_L39_0049A498[pl].cur = 0;
+        D_L39_0024C890[context] = 0;
+        D_L39_0049A498[context].value = 0;
         break;
     case 1:
-        D_L39_0024C890[pl] = 1;
-        D_L39_0049A498[pl].cur = 2;
+        D_L39_0024C890[context] = 1;
+        D_L39_0049A498[context].value = 2;
         break;
     case 2:
-        D_L39_0024C890[pl] = 2;
-        D_L39_0049A498[pl].cur = 1;
+        D_L39_0024C890[context] = 2;
+        D_L39_0049A498[context].value = 1;
         break;
     }
     func_L39_005EAFF0();

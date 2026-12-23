@@ -37,32 +37,35 @@ typedef struct S_0061ECE0 {
     u128_t q160;
 } S_0061ECE0;
 
-void func_L39_0061ECE0(S_0061ECE0 *s, u128_t *a1, s32 a2) {
-    s32 t = a2 - 0x1E;
-    s->i138 = 0;
-    s->i144 = 0x1E;
-    s->i130 = 0;
-    s->i134 = 0;
-    s->q00 = *a1;
-    s->q10 = *a1;
-    s->i20 = a2 - 0x20;
-    qzero(&s->q30);
-    qzero(&s->q40);
-    s->i24 = a2 - 0x1F;
-    qzero(&s->q50);
-    s->i28 = 0;
-    qzero(&s->q60);
-    qzero(&s->qA0);
-    qzero(&s->qB0);
-    s->q70 = *a1;
-    s->q80 = *a1;
-    s->q90 = *a1;
-    s->iF4 = t;
-    s->iF8 = t;
-    s->iFC = t;
-    s->i15C = -1;
-    s->i158 = -1;
-    s->i148 = 1;
+/* Resets a position smoothing track to rest at `position` at network time `now`: zeroes velocity
+   and acceleration, copies the position into the samples and output, and back-dates the two
+   sample times by a few frames. */
+void func_L39_0061ECE0(S_0061ECE0 *track, u128_t *position, s32 now) {
+    s32 start_time = now - 0x1E;
+    track->i138 = 0;
+    track->i144 = 0x1E;
+    track->i130 = 0;
+    track->i134 = 0;
+    track->q00 = *position;
+    track->q10 = *position;
+    track->i20 = now - 0x20;
+    qzero(&track->q30);
+    qzero(&track->q40);
+    track->i24 = now - 0x1F;
+    qzero(&track->q50);
+    track->i28 = 0;
+    qzero(&track->q60);
+    qzero(&track->qA0);
+    qzero(&track->qB0);
+    track->q70 = *position;
+    track->q80 = *position;
+    track->q90 = *position;
+    track->iF4 = start_time;
+    track->iF8 = start_time;
+    track->iFC = start_time;
+    track->i15C = -1;
+    track->i158 = -1;
+    track->i148 = 1;
 }
 /* localdecomp:end func_L39_0061ECE0 */
 
@@ -112,7 +115,10 @@ typedef struct { u8 p0[0x128]; s32 f128; } T_0061ED80;
 extern T_0061ED80 D_001A5CD0_0061ED80;
 extern f32 D_L39_0024118C;
 
-void func_L39_0061ED80(U_0061ED80 *k, vu0_q *vec, s32 *tp) {
+/* Advances a position smoothing track by one frame. Takes a new received position (`sample`,
+   sent at `*sample_time`) when there is one, then moves the output towards where the track says
+   it should be, with limited speed and acceleration, and updates its velocity and acceleration. */
+void func_L39_0061ED80(U_0061ED80 *track, vu0_q *sample, s32 *sample_time) {
     extern void func_L39_0061F5A0();
     extern f32 func_0038CF00(void *, void *);
     extern f32 func_0038CEA8(void *);
@@ -121,150 +127,150 @@ void func_L39_0061ED80(U_0061ED80 *k, vu0_q *vec, s32 *tp) {
     extern void func_0038CF68(void *, void *, f32);
     extern void func_0038CE20(void *, void *, f32);
     extern void func_003C4360(f32, f32 *, f32, f32, f32);
-    vu0_v4 *pA;
-    vu0_v4 old90;
-    vu0_v4 oldA0;
-    vu0_v4 p20;
-    vu0_v4 p30;
-    vu0_v4 p40;
-    vu0_v4 p50;
-    vu0_v4 p60;
-    s32 now;
-    f32 d;
-    f32 fa;
-    f32 fb;
-    f32 len;
-    f32 cap;
+    vu0_v4 *velocity;
+    vu0_v4 old_position;
+    vu0_v4 old_velocity;
+    vu0_v4 linear_term;
+    vu0_v4 quadratic_term;
+    vu0_v4 offset;
+    vu0_v4 target;
+    vu0_v4 error;
+    s32 elapsed;
+    f32 distance;
+    f32 accel;
+    f32 decel;
+    f32 speed;
+    f32 max_speed;
     f32 dist;
-    f32 tt;
-    f32 z;
+    f32 seconds;
+    f32 target_z;
 
-    fa = k->pF0[8];
-    fb = k->pF0[9];
-    if (k->i15C >= 0 && D_001A5CD0_0061ED80.f128 >= k->i15C) {
-        k->q180 = k->q170;
-        k->q170 = k->q160;
-        k->i15C = -1;
+    accel = track->pF0[8];
+    decel = track->pF0[9];
+    if (track->i15C >= 0 && D_001A5CD0_0061ED80.f128 >= track->i15C) {
+        track->q180 = track->q170;
+        track->q170 = track->q160;
+        track->i15C = -1;
     }
-    if (vec != 0) {
-        if ((*tp >> 9) != (k->i158 >> 9) && k->i158 != -1 && (*tp & 0x1FF) < 0x100) {
-            k->q160 = *(vu0_v4 *)vec;
-            k->i15C = *tp + 0xF5;
+    if (sample != 0) {
+        if ((*sample_time >> 9) != (track->i158 >> 9) && track->i158 != -1 && (*sample_time & 0x1FF) < 0x100) {
+            track->q160 = *(vu0_v4 *)sample;
+            track->i15C = *sample_time + 0xF5;
         }
-        k->i158 = *tp;
-        k->iE8 = 0;
-        k->i148 &= ~0x80U;
-        func_L39_0061F5A0(k, vec, *tp, 0);
+        track->i158 = *sample_time;
+        track->iE8 = 0;
+        track->i148 &= ~0x80U;
+        func_L39_0061F5A0(track, sample, *sample_time, 0);
     }
-    now = D_001A5CD0_0061ED80.f128 - k->i144;
-    if ((k->i148 & 0x40) && now >= k->i140) {
-        k->iE8 = 0;
-        k->i148 &= ~0x80U;
-        func_L39_0061F5A0(k, &k->q110[k->i138], k->pend[k->i138], 1);
+    elapsed = D_001A5CD0_0061ED80.f128 - track->i144;
+    if ((track->i148 & 0x40) && elapsed >= track->i140) {
+        track->iE8 = 0;
+        track->i148 &= ~0x80U;
+        func_L39_0061F5A0(track, &track->q110[track->i138], track->pend[track->i138], 1);
     }
-    old90 = k->v90;
-    pA = &k->vA0;
-    oldA0 = *pA;
-    d = func_0038CF00(&k->v80, &k->v90);
-    if (now < k->iF8) {
-        k->fEC = d;
-    } else if (((u8)k->i148 ^ 1) & 1) {
-        if (d < 0.2f || (0.0f < k->fEC && k->fEC < d && k->fEC < func_0038CEA8(&k->vA0))) {
-            k->fEC = 0.0f;
-            k->i148 |= 1;
+    old_position = track->v90;
+    velocity = &track->vA0;
+    old_velocity = *velocity;
+    distance = func_0038CF00(&track->v80, &track->v90);
+    if (elapsed < track->iF8) {
+        track->fEC = distance;
+    } else if (((u8)track->i148 ^ 1) & 1) {
+        if (distance < 0.2f || (0.0f < track->fEC && track->fEC < distance && track->fEC < func_0038CEA8(&track->vA0))) {
+            track->fEC = 0.0f;
+            track->i148 |= 1;
         } else {
-            k->fEC = d;
+            track->fEC = distance;
         }
     } else {
-        k->fEC = d;
+        track->fEC = distance;
     }
-    if (k->iE8 != 0 && now >= k->iE8) {
-        k->iE8 = 0;
-        k->i148 |= 0x80;
+    if (track->iE8 != 0 && elapsed >= track->iE8) {
+        track->iE8 = 0;
+        track->i148 |= 0x80;
     }
-    if (k->i148 & 0x80) {
+    if (track->i148 & 0x80) {
         f32 s70;
         f32 l70;
         f32 c70;
-        l70 = func_0038CED8(&k->vA0);
-        c70 = k->pF0[6] * (1.2f / 60.0f);
+        l70 = func_0038CED8(&track->vA0);
+        c70 = track->pF0[6] * (1.2f / 60.0f);
         s70 = l70;
         if (c70 < l70) {
             s70 = c70;
         }
-        func_003C4360(0.0f, &s70, 0.0f, k->pF0[9] * 1.44f, c70);
+        func_003C4360(0.0f, &s70, 0.0f, track->pF0[9] * 1.44f, c70);
         if (s70 < 0.0f) {
             s70 = 0.0f;
         }
-        func_0038CFB8(&k->vA0, &k->vA0, s70);
-        vec_add_ab(&k->v90, &k->v90, &k->vA0);
-    } else if (k->i148 & 1) {
+        func_0038CFB8(&track->vA0, &track->vA0, s70);
+        vec_add_ab(&track->v90, &track->v90, &track->vA0);
+    } else if (track->i148 & 1) {
         f32 s74;
-        tt = now - k->t[(k->idx + 1) % 2];
-        tt = tt / (D_L39_0024118C * 1000.0f);
-        cap = k->pF0[6];
-        func_0038CE20(&p20, &k->v30, tt);
-        func_0038CE20(&p30, &k->v40, tt * 0.5f * tt);
-        vec_add_ba(&p40, &p20, &p30);
-        vec_add_ba(&p50, &k->q[(k->idx + 1) % 2], &p40);
-        k->v90.z = 0.0f;
-        z = p50.z;
-        p50.z = 0.0f;
-        len = func_0038CED8(&k->vA0);
-        cap = cap * (1.2f / 60.0f);
-        s74 = len;
-        if (cap < len) {
-            s74 = cap;
+        seconds = elapsed - track->t[(track->idx + 1) % 2];
+        seconds = seconds / (D_L39_0024118C * 1000.0f);
+        max_speed = track->pF0[6];
+        func_0038CE20(&linear_term, &track->v30, seconds);
+        func_0038CE20(&quadratic_term, &track->v40, seconds * 0.5f * seconds);
+        vec_add_ba(&offset, &linear_term, &quadratic_term);
+        vec_add_ba(&target, &track->q[(track->idx + 1) % 2], &offset);
+        track->v90.z = 0.0f;
+        target_z = target.z;
+        target.z = 0.0f;
+        speed = func_0038CED8(&track->vA0);
+        max_speed = max_speed * (1.2f / 60.0f);
+        s74 = speed;
+        if (max_speed < speed) {
+            s74 = max_speed;
         }
-        vec_sub_ba(&p60, &p50, &k->v90);
-        dist = func_0038CEA8(&p60);
-        func_003C4360(dist, &s74, fa * 1.44f, fb * 1.44f, cap);
-        func_0038CF68(&p60, &p60, s74);
-        vec_add_ab(&k->v90, &k->v90, &p60);
+        vec_sub_ba(&error, &target, &track->v90);
+        dist = func_0038CEA8(&error);
+        func_003C4360(dist, &s74, accel * 1.44f, decel * 1.44f, max_speed);
+        func_0038CF68(&error, &error, s74);
+        vec_add_ab(&track->v90, &track->v90, &error);
         dist = dist - s74;
         dist = fabs_asm(dist);
-        if (dist < cap * 0.01f) {
-            k->v90 = p50;
+        if (dist < max_speed * 0.01f) {
+            track->v90 = target;
         }
-        k->v90.z = z;
+        track->v90.z = target_z;
     } else {
         f32 s78;
-        tt = now - k->iF4;
-        tt = tt / (D_L39_0024118C * 1000.0f);
-        cap = k->pF0[7];
-        func_0038CE20(&p20, &k->v50, tt);
-        func_0038CE20(&p30, &k->v60, tt * 0.5f * tt);
-        vec_add_ba(&p40, &p20, &p30);
-        vec_add_ab(&p50, &k->v70, &p40);
-        k->v90.z = 0.0f;
-        z = p50.z;
-        p50.z = 0.0f;
-        len = func_0038CED8(&k->vA0);
-        cap = cap * (1.2f / 60.0f);
-        s78 = len;
-        if (cap < len) {
-            s78 = cap;
+        seconds = elapsed - track->iF4;
+        seconds = seconds / (D_L39_0024118C * 1000.0f);
+        max_speed = track->pF0[7];
+        func_0038CE20(&linear_term, &track->v50, seconds);
+        func_0038CE20(&quadratic_term, &track->v60, seconds * 0.5f * seconds);
+        vec_add_ba(&offset, &linear_term, &quadratic_term);
+        vec_add_ab(&target, &track->v70, &offset);
+        track->v90.z = 0.0f;
+        target_z = target.z;
+        target.z = 0.0f;
+        speed = func_0038CED8(&track->vA0);
+        max_speed = max_speed * (1.2f / 60.0f);
+        s78 = speed;
+        if (max_speed < speed) {
+            s78 = max_speed;
         }
-        vec_sub_ba(&p60, &p50, &k->v90);
-        dist = func_0038CEA8(&p60);
-        func_003C4360(dist, &s78, fa * 1.44f, fb * 1.44f, cap);
-        func_0038CF68(&p60, &p60, s78);
-        vec_add_ab(&k->v90, &k->v90, &p60);
+        vec_sub_ba(&error, &target, &track->v90);
+        dist = func_0038CEA8(&error);
+        func_003C4360(dist, &s78, accel * 1.44f, decel * 1.44f, max_speed);
+        func_0038CF68(&error, &error, s78);
+        vec_add_ab(&track->v90, &track->v90, &error);
         dist = dist - s78;
         dist = fabs_asm(dist);
-        if (dist < cap * 0.01f) {
-            k->v90 = p50;
+        if (dist < max_speed * 0.01f) {
+            track->v90 = target;
         }
-        k->v90.z = z;
+        track->v90.z = target_z;
     }
-    if (now != k->iFC) {
+    if (elapsed != track->iFC) {
         f32 inv;
-        inv = 1.0f / ((f32)(now - k->iFC) / (D_L39_0024118C * 1000.0f));
-        vec_sub_ab(&k->vA0, &old90, &k->v90);
-        func_0038CE20(&k->vA0, &k->vA0, inv);
-        vec_sub_ba(&k->vB0, &oldA0, &k->vA0);
-        func_0038CE20(&k->vB0, &k->vB0, inv);
-        k->iFC = now;
+        inv = 1.0f / ((f32)(elapsed - track->iFC) / (D_L39_0024118C * 1000.0f));
+        vec_sub_ab(&track->vA0, &old_position, &track->v90);
+        func_0038CE20(&track->vA0, &track->vA0, inv);
+        vec_sub_ba(&track->vB0, &old_velocity, &track->vA0);
+        func_0038CE20(&track->vB0, &track->vB0, inv);
+        track->iFC = elapsed;
     }
 }
 /* localdecomp:end func_L39_0061ED80 */
@@ -304,50 +310,53 @@ extern s32 D_001A5DF8[];
 extern f32 D_L39_0024118C;
 extern void func_0038CE20(void *, void *, f32);
 
-void func_L39_0061F3F0(void *arg) {
-    S_0061F3F0 *s = arg;
+/* Moves a smoothing track's output straight to the position predicted from its start point,
+   velocity and acceleration at the current time, and derives the output velocity and
+   acceleration from that movement. */
+void func_L39_0061F3F0(void *track_arg) {
+    S_0061F3F0 *track = track_arg;
     s32 now = D_001A5DF8[0];
-    vu0_v4 pos;
-    vu0_v4 vel;
-    vu0_v4 dv;
-    vu0_v4 da;
-    vu0_v4 sum;
-    Q_0061F3F0 *v;
-    f32 dt;
-    f32 inv;
+    vu0_v4 old_position;
+    vu0_v4 old_velocity;
+    vu0_v4 linear_term;
+    vu0_v4 quadratic_term;
+    vu0_v4 offset;
+    Q_0061F3F0 *velocity;
+    f32 seconds;
+    f32 per_second;
 
-    if (now == s->iFC) {
+    if (now == track->iFC) {
         return;
     }
-    if (s->i15C >= 0 && now >= s->i15C) {
-        s->q180 = s->q170;
-        s->q170 = s->q160;
-        s->i15C = -1;
+    if (track->i15C >= 0 && now >= track->i15C) {
+        track->q180 = track->q170;
+        track->q170 = track->q160;
+        track->i15C = -1;
     }
-    dt = (f32)(now - s->iF4) / (D_L39_0024118C * 1000.0f);
-    pos = *(vu0_v4 *)&s->q90;
-    vel = *(vu0_v4 *)&s->qA0;
-    v = &s->qA0;
-    func_0038CE20(&dv, &s->q30, dt);
-    func_0038CE20(&da, &s->q40, 0.5f * dt * dt);
-    vec_add_ba(&sum, &dv, &da);
+    seconds = (f32)(now - track->iF4) / (D_L39_0024118C * 1000.0f);
+    old_position = *(vu0_v4 *)&track->q90;
+    old_velocity = *(vu0_v4 *)&track->qA0;
+    velocity = &track->qA0;
+    func_0038CE20(&linear_term, &track->q30, seconds);
+    func_0038CE20(&quadratic_term, &track->q40, 0.5f * seconds * seconds);
+    vec_add_ba(&offset, &linear_term, &quadratic_term);
     {
         vu0_q b, p, a, r, q, d;
-        __asm__("lqc2 %0, %1" : "=j"(b) : "m"(*(vu0_v4 *)&s->q70));
-        __asm__("lqc2 %0, %1" : "=j"(p) : "m"(pos));
-        __asm__("lqc2 %0, %1" : "=j"(a) : "m"(sum));
+        __asm__("lqc2 %0, %1" : "=j"(b) : "m"(*(vu0_v4 *)&track->q70));
+        __asm__("lqc2 %0, %1" : "=j"(p) : "m"(old_position));
+        __asm__("lqc2 %0, %1" : "=j"(a) : "m"(offset));
         __asm__("vadd.xyz %0, %1, %2" : "=j"(r) : "j"(b), "j"(a));
-        __asm__("sqc2 %1, %0" : "=m"(*(vu0_v4 *)&s->q90) : "j"(r));
-        dt = (f32)(now - s->iFC) / (D_L39_0024118C * 1000.0f);
-        __asm__("lqc2 %0, %1" : "=j"(q) : "m"(*(vu0_v4 *)&s->q90));
+        __asm__("sqc2 %1, %0" : "=m"(*(vu0_v4 *)&track->q90) : "j"(r));
+        seconds = (f32)(now - track->iFC) / (D_L39_0024118C * 1000.0f);
+        __asm__("lqc2 %0, %1" : "=j"(q) : "m"(*(vu0_v4 *)&track->q90));
         __asm__("vsub.xyz %0, %1, %2" : "=j"(d) : "j"(p), "j"(q));
-        __asm__("sqc2 %1, %0" : "=m"(*(vu0_v4 *)v) : "j"(d));
+        __asm__("sqc2 %1, %0" : "=m"(*(vu0_v4 *)velocity) : "j"(d));
     }
-    inv = 1.0f / dt;
-    func_0038CE20(v, v, inv);
-    vec_sub_ba(&s->qB0, &vel, v);
-    func_0038CE20(&s->qB0, &s->qB0, inv);
-    s->iFC = now;
+    per_second = 1.0f / seconds;
+    func_0038CE20(velocity, velocity, per_second);
+    vec_sub_ba(&track->qB0, &old_velocity, velocity);
+    func_0038CE20(&track->qB0, &track->qB0, per_second);
+    track->iFC = now;
 }
 /* localdecomp:end func_L39_0061F3F0 */
 
@@ -395,136 +404,140 @@ static __inline__ s32 other_slot_0061F5A0(s32 i) {
     return (i + 1) % 2;
 }
 
-void func_L39_0061F5A0(S_0061F5A0 *s, vu0_q *pos, s32 time, s32 force) {
+/* Feeds a received position and its time into a smoothing track, which keeps the last two
+   samples. Out-of-order samples are swapped into place and samples older than both are ignored;
+   a sharp turn holds the sample back until later unless `force` is set. It then recomputes
+   velocity, acceleration and the point the output should reach. */
+void func_L39_0061F5A0(S_0061F5A0 *track, vu0_q *sample, s32 time, s32 force) {
     vu0_v4 tmp;
     u8 buf[0x30];
     s32 t;
-    s32 *curT;
-    s32 *nextT;
-    vu0_q *cur;
-    vu0_q *nxt;
-    f32 d;
-    u8 hit;
+    s32 *older_time;
+    s32 *newer_time;
+    vu0_q *older;
+    vu0_q *newer;
+    f32 angle;
+    u8 straight;
 
     t = time;
-    curT = &s->i20[s->i28];
-    cur = &s->q00[s->i28];
-    nxt = &s->q00[(s->i28 + 1) % 2];
-    nextT = &s->i20[(s->i28 + 1) % 2];
-    if (time < *curT) {
+    older_time = &track->i20[track->i28];
+    older = &track->q00[track->i28];
+    newer = &track->q00[(track->i28 + 1) % 2];
+    newer_time = &track->i20[(track->i28 + 1) % 2];
+    if (time < *older_time) {
         return;
     }
-    if (time < *nextT) {
-        t = *nextT;
-        *nextT = time;
-        tmp = *(vu0_v4 *)nxt;
-        *nxt = *pos;
-        *(vu0_v4 *)pos = tmp;
+    if (time < *newer_time) {
+        t = *newer_time;
+        *newer_time = time;
+        tmp = *(vu0_v4 *)newer;
+        *newer = *sample;
+        *(vu0_v4 *)sample = tmp;
     }
-    d = func_L39_0061FDF0(cur, nxt, pos);
-    hit = (s->i148 & 4) || d < s->pF0[0];
+    angle = func_L39_0061FDF0(older, newer, sample);
+    straight = (track->i148 & 4) || angle < track->pF0[0];
     if (force == 0) {
-        s32 busy = s->i148 & 0x40;
-        if (busy || (hit && s->iFC < *nextT)) {
-            s32 i = s->i138;
-            s32 *ts = s->i130;
+        s32 pending = track->i148 & 0x40;
+        if (pending || (straight && track->iFC < *newer_time)) {
+            s32 i = track->i138;
+            s32 *pending_times = track->i130;
             s32 n = other_slot_0061F5A0(i);
-            if (!busy) {
+            if (!pending) {
                 s32 *p;
-                *(s->q110 + i) = *pos;
-                p = &ts[s->i138];
+                *(track->q110 + i) = *sample;
+                p = &pending_times[track->i138];
                 *p = time;
-                s->i148 |= 0x40;
-                s->i140 = *nextT;
+                track->i148 |= 0x40;
+                track->i140 = *newer_time;
             } else {
                 s32 *p;
-                *(s->q110 + n) = *pos;
-                p = &ts[(s->i138 + 1) % 2];
+                *(track->q110 + n) = *sample;
+                p = &pending_times[(track->i138 + 1) % 2];
                 *p = time;
             }
             return;
         }
     }
     if (force != 0) {
-        s32 *ts = s->i130;
-        s32 *ta = &ts[s->i138];
-        s32 *tb = &ts[(s->i138 + 1) % 2];
-        if (*ta < *tb) {
-            f32 d2 = func_L39_0061FDF0(nxt, pos, &s->q110[(s->i138 + 1) % 2]);
-            if (!(s->i148 & 4) && s->pF0[0] <= d2) {
+        s32 *pending_times = track->i130;
+        s32 *time_a = &pending_times[track->i138];
+        s32 *time_b = &pending_times[(track->i138 + 1) % 2];
+        if (*time_a < *time_b) {
+            f32 d2 = func_L39_0061FDF0(newer, sample, &track->q110[(track->i138 + 1) % 2]);
+            if (!(track->i148 & 4) && track->pF0[0] <= d2) {
                 s32 *p;
-                *cur = *nxt;
-                d = d2;
-                hit = 0;
-                *nxt = *pos;
-                *pos = *(s->q110 + (s->i138 + 1) % 2);
-                *curT = *nextT;
-                *nextT = t;
-                p = &ts[(s->i138 + 1) % 2];
+                *older = *newer;
+                angle = d2;
+                straight = 0;
+                *newer = *sample;
+                *sample = *(track->q110 + (track->i138 + 1) % 2);
+                *older_time = *newer_time;
+                *newer_time = t;
+                p = &pending_times[(track->i138 + 1) % 2];
                 t = *p;
                 *p = 0;
-                s->i148 &= ~0x40U;
+                track->i148 &= ~0x40U;
             } else {
-                s->i140 = t;
-                s->i138 = (s->i138 + 1) % 2;
+                track->i140 = t;
+                track->i138 = (track->i138 + 1) % 2;
             }
         } else {
-            s->i148 &= ~0x40U;
+            track->i148 &= ~0x40U;
         }
     }
-    s->q70 = s->q90;
-    s->iF4 = s->iFC;
-    if (hit) {
+    track->q70 = track->q90;
+    track->iF4 = track->iFC;
+    if (straight) {
         f32 f;
-        func_L39_00620240((f32 *)&s->q80, &s->iF8, s->iFC, (f32 *)nxt, (f32 *)pos, nextT, &t, s->pF0[2], s->pF0[3]);
-        f = 1.0f / ((f32)(t - *nextT) / (D_L39_0024118C * 1000.0f));
-        vec_sub_ab(&s->q30, pos, nxt);
-        func_0038CE20(&s->q30, &s->q30, f);
-        qzero(&s->q40);
+        func_L39_00620240((f32 *)&track->q80, &track->iF8, track->iFC, (f32 *)newer, (f32 *)sample, newer_time, &t, track->pF0[2], track->pF0[3]);
+        f = 1.0f / ((f32)(t - *newer_time) / (D_L39_0024118C * 1000.0f));
+        vec_sub_ab(&track->q30, sample, newer);
+        func_0038CE20(&track->q30, &track->q30, f);
+        qzero(&track->q40);
     } else {
-        func_L39_0061FEA8((vu0_v4 *)&s->q30, (vu0_v4 *)&s->q40, (vu0_v4 *)cur, (vu0_v4 *)nxt, (vu0_v4 *)pos, curT, nextT, &t);
-        tmp = *(vu0_v4 *)&s->q40;
-        func_L39_00620168((vu0_v4 *)&s->q80, &s->iF8, s->iFC, (vu0_v4 *)&s->q30, tmp, (vu0_v4 *)pos, *nextT, t, s->pF0[4]);
+        func_L39_0061FEA8((vu0_v4 *)&track->q30, (vu0_v4 *)&track->q40, (vu0_v4 *)older, (vu0_v4 *)newer, (vu0_v4 *)sample, older_time, newer_time, &t);
+        tmp = *(vu0_v4 *)&track->q40;
+        func_L39_00620168((vu0_v4 *)&track->q80, &track->iF8, track->iFC, (vu0_v4 *)&track->q30, tmp, (vu0_v4 *)sample, *newer_time, t, track->pF0[4]);
     }
-    if ((s->i148 & 2) || s->pF0[1] < d) {
-        s->i148 = (s->i148 & ~1U) | 0x10;
-        func_L39_006205B0(&s->q50, &s->q90, &s->q80, &s->iFC, &s->iF8);
-        qzero(&s->q60);
+    if ((track->i148 & 2) || track->pF0[1] < angle) {
+        track->i148 = (track->i148 & ~1U) | 0x10;
+        func_L39_006205B0(&track->q50, &track->q90, &track->q80, &track->iFC, &track->iF8);
+        qzero(&track->q60);
     } else {
         vu0_q *a;
         vu0_q *b;
-        s32 *ta;
-        s32 *tb;
-        if ((s->i148 & 1) && s->iFC < t) {
-            s->i148 |= 0x20;
+        s32 *time_a;
+        s32 *time_b;
+        if ((track->i148 & 1) && track->iFC < t) {
+            track->i148 |= 0x20;
         }
-        if (s->iFC > t) {
-            a = nxt;
-            b = &s->q90;
-            ta = nextT;
-            tb = &s->iFC;
-        } else if (*curT < s->iFC) {
-            a = cur;
-            b = &s->q90;
-            ta = curT;
-            tb = &s->iFC;
+        if (track->iFC > t) {
+            a = newer;
+            b = &track->q90;
+            time_a = newer_time;
+            time_b = &track->iFC;
+        } else if (*older_time < track->iFC) {
+            a = older;
+            b = &track->q90;
+            time_a = older_time;
+            time_b = &track->iFC;
         } else {
-            a = &s->q90;
-            b = cur;
-            ta = &s->iFC;
-            tb = curT;
+            a = &track->q90;
+            b = older;
+            time_a = &track->iFC;
+            time_b = older_time;
         }
-        s->i148 &= ~1U;
-        s->i148 &= ~0x10U;
-        func_L39_006202E0((f32 *)&s->q50, (f32 *)&s->q60, (f32 *)a, (f32 *)b, (f32 *)&s->q80, ta, tb, &s->iF8);
-        if (s->iFC <= *curT) {
-            func_0038CE20(&tmp, &s->q60, (f32)(*curT - s->iFC) / (D_L39_0024118C * 1000.0f));
-            vec_sub_ab(&s->q50, &s->q50, &tmp);
+        track->i148 &= ~1U;
+        track->i148 &= ~0x10U;
+        func_L39_006202E0((f32 *)&track->q50, (f32 *)&track->q60, (f32 *)a, (f32 *)b, (f32 *)&track->q80, time_a, time_b, &track->iF8);
+        if (track->iFC <= *older_time) {
+            func_0038CE20(&tmp, &track->q60, (f32)(*older_time - track->iFC) / (D_L39_0024118C * 1000.0f));
+            vec_sub_ab(&track->q50, &track->q50, &tmp);
         }
     }
-    *cur = *pos;
-    *curT = time;
-    s->i28 = (s->i28 + 1) % 2;
+    *older = *sample;
+    *older_time = time;
+    track->i28 = (track->i28 + 1) % 2;
 }
 /* localdecomp:end func_L39_0061F5A0 */
 
@@ -536,52 +549,55 @@ extern f32 func_L39_0061FDF0_0061FBC8(u128_t *, u128_t *, u128_t *);
 extern void func_L39_0061FEA8_0061FBC8(u128_t *, u128_t *, u128_t *, u128_t *, u128_t *, s32 *, s32 *, s32 *);
 extern void func_0038CE20(void *, void *, f32);
 
-void func_L39_0061FBC8(S_0061ECE0 *s, u128_t *pos, s32 time) {
-    vu0_v4 q;
-    s32 idx, next, tmp;
-    s32 *tp;
-    s32 *cur_t, *next_t;
-    u128_t *cur_q, *next_q;
-    f32 f;
+/* The simple form of adding a sample to a smoothing track: inserts the position into the
+   two-sample history, recomputes velocity and acceleration, and snaps the output to the new
+   position. */
+void func_L39_0061FBC8(S_0061ECE0 *track, u128_t *sample, s32 time) {
+    vu0_v4 swap;
+    s32 slot, other, tmp;
+    s32 *time_ptr;
+    s32 *older_time, *newer_time;
+    u128_t *older, *newer;
+    f32 angle;
 
-    if (time >> 9 != s->i158 >> 9 && s->i158 != -1 && (time & 0x1FF) < 0x100) {
-        s->q160 = *pos;
-        s->i15C = time + 0xF5;
+    if (time >> 9 != track->i158 >> 9 && track->i158 != -1 && (time & 0x1FF) < 0x100) {
+        track->q160 = *sample;
+        track->i15C = time + 0xF5;
     }
-    idx = s->i28;
-    tp = &time;
-    next = idx + 1;
-    next %= 2;
-    cur_t = &s->i20 + idx;
-    cur_q = &s->q00 + idx;
-    next_q = &s->q00 + next;
-    next_t = &s->i20 + next;
-    s->i158 = time;
-    if (time < *cur_t) {
+    slot = track->i28;
+    time_ptr = &time;
+    other = slot + 1;
+    other %= 2;
+    older_time = &track->i20 + slot;
+    older = &track->q00 + slot;
+    newer = &track->q00 + other;
+    newer_time = &track->i20 + other;
+    track->i158 = time;
+    if (time < *older_time) {
         return;
     }
-    if (time < *next_t) {
-        tmp = *next_t;
-        *next_t = time;
+    if (time < *newer_time) {
+        tmp = *newer_time;
+        *newer_time = time;
         time = tmp;
-        q = *(vu0_v4 *)next_q;
-        *next_q = *pos;
-        *(vu0_v4 *)pos = q;
+        swap = *(vu0_v4 *)newer;
+        *newer = *sample;
+        *(vu0_v4 *)sample = swap;
     }
-    f = func_L39_0061FDF0_0061FBC8(cur_q, next_q, pos);
-    if ((s->i148 & 4) || f < *s->pF0) {
-        f = 1.0f / ((f32)(time - *next_t) / (D_L39_0024118C_0061FBC8 * 1000.0f));
-        vec_sub_ab(&s->q30, pos, next_q);
-        func_0038CE20(&s->q30, &s->q30, f);
-        qzero(&s->q40);
+    angle = func_L39_0061FDF0_0061FBC8(older, newer, sample);
+    if ((track->i148 & 4) || angle < *track->pF0) {
+        angle = 1.0f / ((f32)(time - *newer_time) / (D_L39_0024118C_0061FBC8 * 1000.0f));
+        vec_sub_ab(&track->q30, sample, newer);
+        func_0038CE20(&track->q30, &track->q30, angle);
+        qzero(&track->q40);
     } else {
-        func_L39_0061FEA8_0061FBC8(&s->q30, &s->q40, cur_q, next_q, pos, cur_t, next_t, tp);
+        func_L39_0061FEA8_0061FBC8(&track->q30, &track->q40, older, newer, sample, older_time, newer_time, time_ptr);
     }
-    *cur_q = *pos;
-    *cur_t = time;
-    s->i28 = (s->i28 + 1) % 2;
-    s->q70 = s->q90 = *pos;
-    s->iFC = *tp;
-    s->iF4 = *tp;
+    *older = *sample;
+    *older_time = time;
+    track->i28 = (track->i28 + 1) % 2;
+    track->q70 = track->q90 = *sample;
+    track->iFC = *time_ptr;
+    track->iF4 = *time_ptr;
 }
 /* localdecomp:end func_L39_0061FBC8 */

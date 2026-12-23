@@ -25,11 +25,14 @@ extern void func_11F0A0(s32);
 extern void func_003C3690(void);
 extern void *func_003CB3E0(s32, void *, s32, s32);
 extern void func_003C3660(void);
-void func_003C3780(s32 a0, s32 a1) {
+/* Draws count mobys starting at mobys: restores the scratchpad table, calls func_003CB3E0 to
+   extend the packet buffer at D_001DA498, saves the table and steps the buffer pointer back one
+   quadword. */
+void func_003C3780(s32 mobys, s32 count) {
     func_003A9440(0x47, 0x5360B);
     func_11F0A0(0);
     func_003C3690();
-    D_001DA498_003C3780 = func_003CB3E0(a0, D_001DA498_003C3780_x, a1, 0);
+    D_001DA498_003C3780 = func_003CB3E0(mobys, D_001DA498_003C3780_x, count, 0);
     func_003C3660();
     D_001DA498_003C3780_x = (u8 *)D_001DA498_003C3780_x - 0x10;
 }
@@ -56,16 +59,18 @@ extern void func_003C33C8(void);
 extern s32 D_001DA4E4[];
 extern u8 *D_001DA530;
 extern u8 D_002FC1A0[];
+/* Finishes moby drawing: uploads the moby textures, runs the animation processor, builds the
+   graphics setup chain if D_001DA4E4 is set, and builds any queued palette uploads. */
 void func_003C3800(void) {
-    u8 *p;
+    u8 *palette_queue_end;
     func_003C30C0();
     func_003C35F0();
-    p = D_001DA530;
+    palette_queue_end = D_001DA530;
     if (D_001DA4E4_003C3800 != 0) {
         func_003C3288();
-        p = (u8 *)D_001DA530_003C3800;
+        palette_queue_end = (u8 *)D_001DA530_003C3800;
     }
-    if (p > D_002FC1A0) {
+    if (palette_queue_end > D_002FC1A0) {
         func_003C33C8();
     }
 }
@@ -88,17 +93,20 @@ __asm__(".extern D_001DA49C_003C3860, 16");
 extern s32 D_001DA4D4_003C3860;
 __asm__(".extern D_001DA4D4_003C3860, 16");
 
+/* Draws all mobys for the frame: setup, clearing of the scratchpad table, drawing from the moby
+   array at D_001DA49C, then the finishing pass. A set D_001DA4D4 is cleared and changes the draw
+   flags from 1 to 3 for this frame. */
 void func_003C3860(void) {
-    s32 var_a3;
+    s32 draw_flags;
 
     func_003C36C0();
     func_003C3638();
-    var_a3 = 1;
+    draw_flags = 1;
     if (D_001DA4D4_003C3860 != 0) {
         D_001DA4D4_003C3860 = 0;
-        var_a3 = 3;
+        draw_flags = 3;
     }
-    D_001DA498 = func_003CB3E0_003C3860(D_001DA49C_003C3860, D_001DA498, -1, var_a3);
+    D_001DA498 = func_003CB3E0_003C3860(D_001DA49C_003C3860, D_001DA498, -1, draw_flags);
     func_003C3800();
 }
 /* localdecomp:end func_003C3860 */
@@ -110,13 +118,15 @@ extern int D_001DA4A4;
 /* localdecomp:start func_003C38E0 */
 extern int D_001DA49C;
 extern int D_001DA4A4;
-/* from rac4-decomp's func_0046D5C0 */
+/* Walks the moby array from D_001DA49C to D_001DA4A4 and returns the word at +0x24 (the class)
+   of the last moby, or D_001DA4A4 itself if the array is empty. From rac4-decomp's
+   func_0046D5C0. */
 int func_003C38E0(void) {
-    int p = D_001DA49C;
-    int v;
-    for (v = D_001DA4A4; p != D_001DA4A4; p += 0x100) {
-        v = *(int *)(p + 0x24);
+    int moby = D_001DA49C;
+    int last_class;
+    for (last_class = D_001DA4A4; moby != D_001DA4A4; moby += 0x100) {
+        last_class = *(int *)(moby + 0x24);
     }
-    return v;
+    return last_class;
 }
 /* localdecomp:end func_003C38E0 */

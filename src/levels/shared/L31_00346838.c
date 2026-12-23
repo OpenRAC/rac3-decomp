@@ -25,27 +25,30 @@ extern s32 func_L30_003445B8(s32);
 extern void func_L30_00343830(s32, void *, void *, f32);
 extern f32 func_0038CF00(void *, void *);
 
-s32 func_L31_00346838(void *a0, void *a1, vu0_v4 *dir, s32 force, f32 len, f32 h) {
-    vu0_v4 p;
-    vu0_v4 q;
-    vu0_v4 d;
-    vu0_v4 r;
-    vu0_v4 *pos = a1;
+/* Casts a ray from h above the position along dir for len (plus a margin). On a hit that is
+   closer than len, or when force is set, moves the position so the ray origin ends len short of
+   the hit. Returns 1 if the ray hit. */
+s32 func_L31_00346838(void *moby, void *pos_ptr, vu0_v4 *dir, s32 force, f32 length, f32 height) {
+    vu0_v4 origin;
+    vu0_v4 end;
+    vu0_v4 delta;
+    vu0_v4 adjusted;
+    vu0_v4 *pos = pos_ptr;
 
-    *(vu0_q *)&p = *(vu0_q *)pos;
-    p.z += h;
-    func_0038CF68(&d, dir, len + D_L31_001DCFCC);
-    vec_add_ab(&q, &p, &d);
-    if (func_003D3CB0(&p, &q, 2, a0, 0)) {
+    *(vu0_q *)&origin = *(vu0_q *)pos;
+    origin.z += height;
+    func_0038CF68(&delta, dir, length + D_L31_001DCFCC);
+    vec_add_ab(&end, &origin, &delta);
+    if (func_003D3CB0(&origin, &end, 2, moby, 0)) {
         if (D_L31_001E9180.x18 != 0 && func_L30_003445B8(D_L31_001E9180.x18)) {
-            func_L30_00343830(D_L31_001E9180.x18, &r, &p, len + D_L31_001DCFD0);
+            func_L30_00343830(D_L31_001E9180.x18, &adjusted, &origin, length + D_L31_001DCFD0);
         }
-        if (func_0038CF00(&p, &D_L31_001E91A0) < len || force != 0) {
-            vec_sub_ab(&d, &p, &D_L31_001E91A0);
-            func_0038CF68(&d, &d, len);
-            vec_add_ba(&p, &D_L31_001E91A0, &d);
-            *(vu0_q *)pos = *(vu0_q *)&p;
-            pos->z -= h;
+        if (func_0038CF00(&origin, &D_L31_001E91A0) < length || force != 0) {
+            vec_sub_ab(&delta, &origin, &D_L31_001E91A0);
+            func_0038CF68(&delta, &delta, length);
+            vec_add_ba(&origin, &D_L31_001E91A0, &delta);
+            *(vu0_q *)pos = *(vu0_q *)&origin;
+            pos->z -= height;
         }
         return 1;
     }

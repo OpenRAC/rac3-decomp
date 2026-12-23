@@ -16,13 +16,13 @@ typedef struct {
 typedef struct {
     s128 velocity;  /* 0x00: u a frame */
     f32 roll;       /* 0x10: a random start; n60_bullet_draw turns it */
-    s32 bounces;    /* 0x14 */
+    s32 age;        /* 0x14 */
     s32 gun;        /* 0x18: the attacker */
     f32 damage;     /* 0x1C */
     s32 life;       /* 0x20: frames */
     s32 tracer;     /* 0x24: draws the tracer */
     f32 flown;      /* 0x28: u */
-    s32 shadow;     /* 0x2C */
+    s32 curve_slot; /* 0x2C */
 } N60Bullet_0035BF48;
 
 extern u8 *func_003C24B0(s32 class, s32 vars_size);
@@ -52,14 +52,14 @@ u8 *func_L01_0035BF48(s32 gun, s128 *pos, s128 *velocity, f32 damage, s32 life, 
         vars->roll = func_00382538();
         vars->damage = damage;
         vars->tracer = tracer;
-        vars->bounces = 0;
+        vars->age = 0;
         vars->flown = 0.0f;
         /* the hero's camera mode: not the follow camera */
         if (*(s32 *)(D_001A4BE0 + 0x16B0) != 0) {
             /* within 35 u, turned at most 80 degrees */
             func_L01_004CAC78(vars, pos, func_0038CEA8(vars), 35.0f, 1.3962634f);
         }
-        vars->shadow = func_L01_004C85C8(bullet, 0, size, 1.0f, 1.0f);
+        vars->curve_slot = func_L01_004C85C8(bullet, 0, size, 1.0f, 1.0f);
         *(s32 *)(bullet + 0x98) = 0;
         *(u16 *)(bullet + 0x34) = (*(u16 *)(bullet + 0x34) | 0x41) & ~0x1000;
         func_L01_004AA7E8(bullet, 1);
@@ -77,7 +77,11 @@ typedef struct { s128 data; s32 gun; u8 pad[4]; u8 kind, flag; u16 cls; u8 tail[
 extern Hero_0035C098 D_001425C0;
 extern Row_0035C098 D_L01_002C5600[];
 extern Contact_0035C098 D_L01_001EAA00;
-void func_L01_0035C098(u8 *m) {
+/* Updates an N60 Storm bullet. In flight it moves, ends on leaving the level or after too many
+   frames, and damages what it hits; from the gun's second level it also shocks enemies and
+   crates and ricochets off everything else. It then queues the bullet and its trail for drawing
+   when in view. */
+void func_L01_0035C098(u8 *bullet) {
     extern s32 func_L01_004CB2D8(void);
     extern void func_L01_004CAB30(void *, void *);
     extern void func_L01_004C8688(s32, void *, s32);
@@ -99,102 +103,103 @@ void func_L01_0035C098(u8 *m) {
     extern void func_L01_0035C8D0(u8 *);
     extern void func_L01_0035D358(void *, void *, void *);
     extern void func_L01_0035CFC8(void *, void *, void *);
-    S_38C110v old, temp;
+    S_38C110v previous_position, scratch;
     union { Damage_0035C098 damage; S_38C110v current; } shared;
-    N60Bullet_0035BF48 *v = *(N60Bullet_0035BF48 **)(m + 0x68);
-    u8 *hit;
-    if (func_L01_004CB2D8()) func_L01_004CAB30(m + 0x10, m + 0x10);
-    switch (m[0x20]) {
+    N60Bullet_0035BF48 *vars = *(N60Bullet_0035BF48 **)(bullet + 0x68);
+    u8 *struck;
+    if (func_L01_004CB2D8()) func_L01_004CAB30(bullet + 0x10, bullet + 0x10);
+    switch (bullet[0x20]) {
     case 0:
-        *(s128 *)&old = *(s128 *)(m + 0x10);
-        func_L01_004C8688(v->shadow, v, 0);
-        vec_add_ab(m + 0x10, v, m + 0x10);
-        if (*(f32 *)(m+0x10) < 2.0f || *(f32 *)(m+0x10) > 1021.0f ||
-            *(f32 *)(m+0x14) < 2.0f || *(f32 *)(m+0x14) > 1021.0f ||
-            *(f32 *)(m+0x18) < 2.0f || *(f32 *)(m+0x18) > 1021.0f) func_L01_0035C6B0((char *)m);
-        v->bounces++;
-        if (func_003D3CB0(&old, m+0x10, 0, m, 0)) {
+        *(s128 *)&previous_position = *(s128 *)(bullet + 0x10);
+        func_L01_004C8688(vars->curve_slot, vars, 0);
+        vec_add_ab(bullet + 0x10, vars, bullet + 0x10);
+        if (*(f32 *)(bullet+0x10) < 2.0f || *(f32 *)(bullet+0x10) > 1021.0f ||
+            *(f32 *)(bullet+0x14) < 2.0f || *(f32 *)(bullet+0x14) > 1021.0f ||
+            *(f32 *)(bullet+0x18) < 2.0f || *(f32 *)(bullet+0x18) > 1021.0f) func_L01_0035C6B0((char *)bullet);
+        vars->age++;
+        if (func_003D3CB0(&previous_position, bullet+0x10, 0, bullet, 0)) {
             if (((Row_0035C098 *)((s32)D_001425C0.player * 0xF0 + (s32)D_L01_002C5600))->flag == 0) {
-                *(s128 *)(m+0x10) = *(s128 *)&D_L01_001EAA00.position;
-                m[0x20] = 1;
-                *(s128 *)&temp = v->velocity;
-                func_0038CE20(&temp, &temp, 0.5f);
-                temp.w = 5627.9248046875f;
-                func_L01_00446760(&shared.damage, m, v->life, v->damage, &temp);
-                shared.damage.gun = v->gun;
+                *(s128 *)(bullet+0x10) = *(s128 *)&D_L01_001EAA00.position;
+                bullet[0x20] = 1;
+                *(s128 *)&scratch = vars->velocity;
+                func_0038CE20(&scratch, &scratch, 0.5f);
+                /* The damage push is half the bullet's velocity. */
+                scratch.w = 5627.9248046875f;
+                func_L01_00446760(&shared.damage, bullet, vars->life, vars->damage, &scratch);
+                shared.damage.gun = vars->gun;
                 shared.damage.flag = 1;
-                shared.damage.cls = *(u16 *)(m+0xAA);
+                shared.damage.cls = *(u16 *)(bullet+0xAA);
                 shared.damage.kind = 0;
-                hit = D_L01_001EAA00.hit;
-                if (hit && (*(s16 *)(hit+0xAA) == 0x18BE || *(s16 *)(hit+0xAA) == 0 || hit == (u8 *)v->gun)) goto contact_done;
-                if (hit) {
-                    func_003D4D00(&D_L01_001EAA00.position, 0, m, &shared.damage, 1.0f);
+                struck = D_L01_001EAA00.hit;
+                if (struck && (*(s16 *)(struck+0xAA) == 0x18BE || *(s16 *)(struck+0xAA) == 0 || struck == (u8 *)vars->gun)) goto contact_done;
+                if (struck) {
+                    func_003D4D00(&D_L01_001EAA00.position, 0, bullet, &shared.damage, 1.0f);
                 } else {
-                    func_003D4D00(&D_L01_001EAA00.position, 0, m, &shared.damage, 0.6f);
+                    func_003D4D00(&D_L01_001EAA00.position, 0, bullet, &shared.damage, 0.6f);
                 }
                 goto collision_end;
             } else {
-                m[0x20] = 1;
-                *(s128 *)&temp = v->velocity;
-                func_0038CE20(&temp, &temp, 0.5f);
-                temp.w = 5627.9248046875f;
-                func_L01_00446760(&shared.damage, m, v->life, v->damage, &temp);
-                shared.damage.gun = v->gun;
+                bullet[0x20] = 1;
+                *(s128 *)&scratch = vars->velocity;
+                func_0038CE20(&scratch, &scratch, 0.5f);
+                scratch.w = 5627.9248046875f;
+                func_L01_00446760(&shared.damage, bullet, vars->life, vars->damage, &scratch);
+                shared.damage.gun = vars->gun;
                 shared.damage.flag = 1;
-                shared.damage.cls = *(u16 *)(m+0xAA);
+                shared.damage.cls = *(u16 *)(bullet+0xAA);
                 shared.damage.kind = 0;
                 {
-                u8 *hit2 = D_L01_001EAA00.hit;
-                if (hit2 && (*(s16 *)(hit2+0xAA) == 0x18BE || *(s16 *)(hit2+0xAA) == 0 || hit2 == (u8 *)v->gun)) goto contact_done;
-                if (hit2 && ((*(u8 **)(hit2+0x24) && (*(u8 **)(hit2+0x24))[0x46] == 5) || func_003C4B50(hit2) ||
+                u8 *struck_upgraded = D_L01_001EAA00.hit;
+                if (struck_upgraded && (*(s16 *)(struck_upgraded+0xAA) == 0x18BE || *(s16 *)(struck_upgraded+0xAA) == 0 || struck_upgraded == (u8 *)vars->gun)) goto contact_done;
+                if (struck_upgraded && ((*(u8 **)(struck_upgraded+0x24) && (*(u8 **)(struck_upgraded+0x24))[0x46] == 5) || func_003C4B50(struck_upgraded) ||
                     (D_L01_001EAA00.hit && *(u8 **)(D_L01_001EAA00.hit+0x24) && (*(u8 **)(D_L01_001EAA00.hit+0x24))[0x46] == 0x16) ||
                     *(s16 *)(D_L01_001EAA00.hit+0xAA) == 0x61C)) {
-                    func_L01_0034C9F0(D_L01_001EAA00.hit, 0x2F, m);
-                    func_003D4D00(&D_L01_001EAA00.position, 0, m, &shared.damage, 1.0f);
+                    func_L01_0034C9F0(D_L01_001EAA00.hit, 0x2F, bullet);
+                    func_003D4D00(&D_L01_001EAA00.position, 0, bullet, &shared.damage, 1.0f);
                     goto collision_end;
                 }
                 goto bounce;
                 }
             }
         bounce:
-            *(s128 *)(m+0x10) = *(s128 *)&D_L01_001EAA00.position;
-            func_L01_0035CAD0(m+0x10);
-            func_L01_0040E790(v, v, &D_L01_001EAA00.extra);
+            *(s128 *)(bullet+0x10) = *(s128 *)&D_L01_001EAA00.position;
+            func_L01_0035CAD0(bullet+0x10);
+            func_L01_0040E790(vars, vars, &D_L01_001EAA00.extra);
         contact_done:
-            vec_add_ab(m + 0x10, v, m + 0x10);
-            m[0x20] = 0;
+            vec_add_ab(bullet + 0x10, vars, bullet + 0x10);
+            bullet[0x20] = 0;
         }
     collision_end:
-        if (((Row_0035C098 *)((s32)D_001425C0.player * 0xF0 + (s32)D_L01_002C5600))->flag == 0 && v->bounces >= 26) {
-            func_L01_0035CAD0(m+0x10);
-            func_L01_0035C6B0((char *)m);
+        if (((Row_0035C098 *)((s32)D_001425C0.player * 0xF0 + (s32)D_L01_002C5600))->flag == 0 && vars->age >= 26) {
+            func_L01_0035CAD0(bullet+0x10);
+            func_L01_0035C6B0((char *)bullet);
         }
-        if (((Row_0035C098 *)((s32)D_001425C0.player * 0xF0 + (s32)D_L01_002C5600))->flag != 0 && v->bounces >= 38) {
-            func_L01_0035CAD0(m+0x10);
-            func_L01_0035C6B0((char *)m);
+        if (((Row_0035C098 *)((s32)D_001425C0.player * 0xF0 + (s32)D_L01_002C5600))->flag != 0 && vars->age >= 38) {
+            func_L01_0035CAD0(bullet+0x10);
+            func_L01_0035C6B0((char *)bullet);
         }
         break;
     case 1:
-        func_0038CF68(v, v, -0.1f);
-        vec_add_ba(&temp, m + 0x10, v);
+        func_0038CF68(vars, vars, -0.1f);
+        vec_add_ba(&scratch, bullet + 0x10, vars);
         if (((Row_0035C098 *)((s32)D_001425C0.player * 0xF0 + (s32)D_L01_002C5600))->flag == 0) {
-            func_L01_003303B8(&temp,0,5,2,2,2,0,0,0.14f,0.0f,0.0f,0.0f,
+            func_L01_003303B8(&scratch,0,5,2,2,2,0,0,0.14f,0.0f,0.0f,0.0f,
                 0,1,0,0,1,0,0x01010000,0,0x00399EF7,0x93F7,0x00409FFF,0x90FF,
                 0x9FFF,0x003094FF,0x7F205F7F,0x28005F7F,0x0030DFFF,1);
         }
-        func_L01_0035C6B0((char *)m);
+        func_L01_0035C6B0((char *)bullet);
         break;
     }
-    *(s128 *)&temp = *(s128 *)(m+0x10);
-    temp.w = 0.5f;
-    if (func_0038DC20(&temp, 96.0f) > 0) {
-        func_L01_00404A10_0035C098(func_L01_0035C8D0, m);
-        if (v->tracer) {
-            *(s128 *)&shared.current = *(s128 *)(m+0x10);
-            func_L01_0035D358(m, &shared.current, &old);
+    *(s128 *)&scratch = *(s128 *)(bullet+0x10);
+    scratch.w = 0.5f;
+    if (func_0038DC20(&scratch, 96.0f) > 0) {
+        func_L01_00404A10_0035C098(func_L01_0035C8D0, bullet);
+        if (vars->tracer) {
+            *(s128 *)&shared.current = *(s128 *)(bullet+0x10);
+            func_L01_0035D358(bullet, &shared.current, &previous_position);
         } else {
-            *(s128 *)&shared.current = *(s128 *)(m+0x10);
-            func_L01_0035CFC8(m, &shared.current, &old);
+            *(s128 *)&shared.current = *(s128 *)(bullet+0x10);
+            func_L01_0035CFC8(bullet, &shared.current, &previous_position);
         }
     }
 }
@@ -203,12 +208,14 @@ void func_L01_0035C098(u8 *m) {
 /* localdecomp:start func_L01_0035C6B0 */
 extern void func_L01_004C8668(int);
 extern void func_003C2880(void *);
-void func_L01_0035C6B0(char *m)
+/* Removes an N60 Storm bullet, first freeing the curve slot that bends its velocity with the
+   level's gravity. */
+void func_L01_0035C6B0(char *bullet)
 {
-    char *v = *(char **)(m + 104);
-    if (v != 0) {
-        func_L01_004C8668(*(int *)(v + 44));
+    char *vars = *(char **)(bullet + 104);
+    if (vars != 0) {
+        func_L01_004C8668(*(int *)(vars + 44));
     }
-    func_003C2880(m);
+    func_003C2880(bullet);
 }
 /* localdecomp:end func_L01_0035C6B0 */

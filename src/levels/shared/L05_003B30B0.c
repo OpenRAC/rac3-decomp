@@ -3,15 +3,15 @@
 
 /* localdecomp:start func_L05_003B30B0 */
 typedef struct P_003B30B0 {
-    s32 f0;
-    s32 f4;
-    s32 f8;
-    s32 fC;
-    vu0_q v10;
+    s32 pressed;
+    s32 pressed_colour;
+    s32 idle_colour;
+    s32 stays_down;
+    vu0_q rest_pos;
     s32 f20;
-    s32 f24;
-    s32 f28;
-    f32 f2c;
+    s32 pulse_timer;
+    s32 target_colour;
+    f32 colour_blend;
 } P_003B30B0;
 typedef struct Q_003B30B0 {
     u8 pad0[0x24];
@@ -61,142 +61,146 @@ extern f32 func_0038D0B0(f32);
 extern s32 func_0038DBD8(s32, s32, f32);
 extern s32 func_L01_0040F598(s32, s32);
 
-void func_L05_003B30B0(M_003B30B0 *m) {
-    P_003B30B0 *p;
-    vu0_v4 a;
-    vu0_v4 b;
-    f32 f20;
-    s32 c;
-    s16 *l;
-    M_003B30B0 *o;
-    s32 st;
+/* Update for a floor button: it rests until pressed, sinks, alerts its group while down, then
+   rises again unless set to stay down. Its color pulses between the idle and pressed colors. */
+void func_L05_003B30B0(M_003B30B0 *button) {
+    P_003B30B0 *pvars;
+    vu0_v4 down_pos;
+    vu0_v4 delta;
+    f32 t;
+    s32 colour;
+    s16 *group_list;
+    M_003B30B0 *member;
+    s32 button_state;
 
-    if (func_L01_0044C108(&m->pos) == 0) {
+    if (func_L01_0044C108(&button->pos) == 0) {
         return;
     }
-    p = m->p68;
-    switch (m->b20) {
+    pvars = button->p68;
+    switch (button->b20) {
     case 0:
-        *(vu0_q *)&b = *(vu0_q *)&a = *(vu0_q *)&m->pos;
-        a.z = a.z - 1.0f;
-        b.z = b.z + 1.0f;
-        if (func_003D3CB0(&b, &a, 2, m, 0) != 0) {
-            m->pos.z = D_L05_001EA6E8[0];
+        *(vu0_q *)&delta = *(vu0_q *)&down_pos = *(vu0_q *)&button->pos;
+        down_pos.z = down_pos.z - 1.0f;
+        delta.z = delta.z + 1.0f;
+        if (func_003D3CB0(&delta, &down_pos, 2, button, 0) != 0) {
+            button->pos.z = D_L05_001EA6E8[0];
         }
-        if (p->f20 != 0) {
-            m->b30 = 0xFF;
+        if (pvars->f20 != 0) {
+            button->b30 = 0xFF;
         }
-        m->pos.z = m->pos.z + (m->f2c * -0.36f) / m->p24->f24;
-        p->v10 = *(vu0_q *)&m->pos;
-        m->flags |= 0x10;
-        func_L01_004450F0(m, 4, -1);
+        button->pos.z = button->pos.z + (button->f2c * -0.36f) / button->p24->f24;
+        pvars->rest_pos = *(vu0_q *)&button->pos;
+        button->flags |= 0x10;
+        func_L01_004450F0(button, 4, -1);
         break;
     case 1:
-        func_L01_00456230(m, 1);
-        *(vu0_q *)&a = p->v10;
-        a.z = a.z - (m->f2c * 0.04f) / m->p24->f24;
-        if (1.0f < (f32)m->h96++ / 12.833333f) {
-            f20 = 1.0f;
+        func_L01_00456230(button, 1);
+        *(vu0_q *)&down_pos = pvars->rest_pos;
+        down_pos.z = down_pos.z - (button->f2c * 0.04f) / button->p24->f24;
+        if (1.0f < (f32)button->h96++ / 12.833333f) {
+            t = 1.0f;
         } else {
-            f20 = (f32)m->h96++ / 12.833333f;
+            t = (f32)button->h96++ / 12.833333f;
         }
-        vec_sub_ba(&b, &a, &p->v10);
-        func_0038CE20(&b, &b, f20);
-        vec_add_ab(&m->pos, &p->v10, &b);
-        if (1.0f <= f20) {
-            func_L01_004450F0(m, 2, -1);
+        vec_sub_ba(&delta, &down_pos, &pvars->rest_pos);
+        func_0038CE20(&delta, &delta, t);
+        vec_add_ab(&button->pos, &pvars->rest_pos, &delta);
+        if (1.0f <= t) {
+            func_L01_004450F0(button, 2, -1);
         }
         break;
     case 3:
-        *(vu0_q *)&a = p->v10;
-        a.z = a.z - (m->f2c * 0.04f) / m->p24->f24;
-        if (1.0f < (f32)m->h96++ / 12.833333f) {
-            f20 = 0.0f;
+        *(vu0_q *)&down_pos = pvars->rest_pos;
+        down_pos.z = down_pos.z - (button->f2c * 0.04f) / button->p24->f24;
+        if (1.0f < (f32)button->h96++ / 12.833333f) {
+            t = 0.0f;
         } else {
-            f20 = 1.0f - (f32)m->h96++ / 12.833333f;
+            t = 1.0f - (f32)button->h96++ / 12.833333f;
         }
-        vec_sub_ba(&b, &a, &p->v10);
-        func_0038CE20(&b, &b, f20);
-        vec_add_ab(&m->pos, &p->v10, &b);
-        if (f20 <= 0.0f) {
-            func_L01_004450F0(m, 4, -1);
+        vec_sub_ba(&delta, &down_pos, &pvars->rest_pos);
+        func_0038CE20(&delta, &delta, t);
+        vec_add_ab(&button->pos, &pvars->rest_pos, &delta);
+        if (t <= 0.0f) {
+            func_L01_004450F0(button, 4, -1);
         }
         break;
     case 4:
-        if (func_L01_004561B8(m) != 0) {
-            p->f28 = p->f8;
-            p->f0 = 0;
-            *(vu0_q *)&m->pos = p->v10;
-            func_L01_00456230(m, 0);
-            if (m->b21 != 0xFF) {
-                func_L01_00445BE0(m->b21, 0);
-                func_L03_004330B8(m->b21, 0);
+        if (func_L01_004561B8(button) != 0) {
+            pvars->target_colour = pvars->idle_colour;
+            pvars->pressed = 0;
+            *(vu0_q *)&button->pos = pvars->rest_pos;
+            func_L01_00456230(button, 0);
+            if (button->b21 != 0xFF) {
+                func_L01_00445BE0(button->b21, 0);
+                func_L03_004330B8(button->b21, 0);
             }
         }
-        if (func_L05_003B2EF0(m) != 0) {
-            func_L01_004450F0(m, 1, -1);
+        if (func_L05_003B2EF0(button) != 0) {
+            func_L01_004450F0(button, 1, -1);
         }
         break;
     case 2:
-        if (func_L01_004561B8(m) != 0) {
-            *(vu0_q *)&m->pos = p->v10;
-            m->pos.z = m->pos.z - (m->f2c * 0.04f) / m->p24->f24;
-            p->f0 = 1;
-            p->f28 = p->f4;
-            func_003A52A0(0, 0, m);
-            func_L01_00456230(m, 1);
-            if (m->b21 != 0xFF) {
-                if (m->bBC == 0) {
-                    func_003A52A0(0, 0, m);
+        if (func_L01_004561B8(button) != 0) {
+            *(vu0_q *)&button->pos = pvars->rest_pos;
+            button->pos.z = button->pos.z - (button->f2c * 0.04f) / button->p24->f24;
+            pvars->pressed = 1;
+            pvars->target_colour = pvars->pressed_colour;
+            func_003A52A0(0, 0, button);
+            func_L01_00456230(button, 1);
+            if (button->b21 != 0xFF) {
+                if (button->bBC == 0) {
+                    func_003A52A0(0, 0, button);
                 }
-                func_L01_00445BE0(m->b21, 1);
-                func_L03_004330B8(m->b21, 1);
+                func_L01_00445BE0(button->b21, 1);
+                func_L03_004330B8(button->b21, 1);
             }
         }
-        if (p->fC == 0 && func_L05_003B2EF0(m) == 0) {
-            func_L01_004450F0(m, 3, -1);
+        if (pvars->stays_down == 0 && func_L05_003B2EF0(button) == 0) {
+            func_L01_004450F0(button, 3, -1);
         }
         break;
     }
-    if (D_001D545C == 5 && m->b21 != 0xFF) {
-        l = D_L05_0021DAE0[m->b21];
+    /* In level 5 the color instead follows the state of a class 0x1618 moby in the button's
+       group. */
+    if (D_001D545C == 5 && button->b21 != 0xFF) {
+        group_list = D_L05_0021DAE0[button->b21];
         do {
-            o = (M_003B30B0 *)((u8 *)D_L05_001DFB9C + ((*(u16 *)l & 0x7FFF) << 8));
-            if (o->id == 0x1618) {
-                st = m->b20;
-                if (st < 4) {
-                    if (st != 0) {
-                        o->h96 = 0;
+            member = (M_003B30B0 *)((u8 *)D_L05_001DFB9C + ((*(u16 *)group_list & 0x7FFF) << 8));
+            if (member->id == 0x1618) {
+                button_state = button->b20;
+                if (button_state < 4) {
+                    if (button_state != 0) {
+                        member->h96 = 0;
                     }
                 }
-                if (o->b20 >= 2) {
-                    p->f28 = p->f4;
+                if (member->b20 >= 2) {
+                    pvars->target_colour = pvars->pressed_colour;
                 } else {
-                    p->f28 = p->f8;
+                    pvars->target_colour = pvars->idle_colour;
                 }
             }
-        } while (*l++ >= 0);
+        } while (*group_list++ >= 0);
     }
-    if (p->f28 == p->f4) {
-        p->f2c = p->f2c + 0.03f;
-        if (1.0f < p->f2c) {
-            p->f2c = 1.0f;
+    if (pvars->target_colour == pvars->pressed_colour) {
+        pvars->colour_blend = pvars->colour_blend + 0.03f;
+        if (1.0f < pvars->colour_blend) {
+            pvars->colour_blend = 1.0f;
         }
     } else {
-        p->f2c = p->f2c - 0.03f;
-        if (p->f2c < 0.0f) {
-            p->f2c = 0.0f;
+        pvars->colour_blend = pvars->colour_blend - 0.03f;
+        if (pvars->colour_blend < 0.0f) {
+            pvars->colour_blend = 0.0f;
         }
     }
-    c = func_0038DBD8(p->f8, p->f4, p->f2c);
-    if (func_0038CAD0(&p->f24) != 0) {
-        p->f24 = 0x32;
+    colour = func_0038DBD8(pvars->idle_colour, pvars->pressed_colour, pvars->colour_blend);
+    if (func_0038CAD0(&pvars->pulse_timer) != 0) {
+        pvars->pulse_timer = 0x32;
     }
-    f20 = func_0038D0B0((f32)p->f24 * 6.2831855f / 50.0f) * 0.5f;
-    f20 = f20 + 0.5f;
+    t = func_0038D0B0((f32)pvars->pulse_timer * 6.2831855f / 50.0f) * 0.5f;
+    t = t + 0.5f;
     {
-        s32 x = func_L01_0040F598(c, 0x80B0B0B0);
-        m->r78 = func_0038DBD8(x, func_L01_0040F598(c, 0x80505050), f20);
+        s32 x = func_L01_0040F598(colour, 0x80B0B0B0);
+        button->r78 = func_0038DBD8(x, func_L01_0040F598(colour, 0x80505050), t);
     }
 }
 /* localdecomp:end func_L05_003B30B0 */

@@ -1,12 +1,15 @@
 #include "common.h"
 
 /* localdecomp:start func_L24_0035A550 */
-void func_L24_0035A550(void *arg0, f32 fparg0) {
-    void *temp_v0;
+/* Raises the hover height value at pvars +0x1BC by the given amount and lowers the two offsets
+   at +0x1F4 and +0x1FC by the same, so a jump of the moby's position does not disturb its
+   hovering. */
+void func_L24_0035A550(void *moby, f32 dz) {
+    void *pvars;
 
-    temp_v0 = *(void **)((u8 *)arg0 + 0x68);
-    *(f32 *)((u8 *)temp_v0 + 0x1BC) = (f32) ((*(f32 *)((u8 *)temp_v0 + 0x1BC)) + fparg0);
-    *(f32 *)((u8 *)temp_v0 + 0x1F4) = (f32) ((*(f32 *)((u8 *)temp_v0 + 0x1F4)) - fparg0);
-    *(f32 *)((u8 *)temp_v0 + 0x1FC) = (f32) ((*(f32 *)((u8 *)temp_v0 + 0x1FC)) - fparg0);
+    pvars = *(void **)((u8 *)moby + 0x68);
+    *(f32 *)((u8 *)pvars + 0x1BC) = (f32) ((*(f32 *)((u8 *)pvars + 0x1BC)) + dz);
+    *(f32 *)((u8 *)pvars + 0x1F4) = (f32) ((*(f32 *)((u8 *)pvars + 0x1F4)) - dz);
+    *(f32 *)((u8 *)pvars + 0x1FC) = (f32) ((*(f32 *)((u8 *)pvars + 0x1FC)) - dz);
 }
 /* localdecomp:end func_L24_0035A550 */

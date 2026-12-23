@@ -26,41 +26,44 @@ extern void *func_003CD108(s32);
 extern s32 func_0019D510(void);
 
 /* from func_L39_005C9A00's shape */
-Eff005C7B40 *func_L39_005C7B40(u128_t *pos, u128_t *vec, s32 a2, s32 a3, s32 a4, s32 a5, s32 a6, s32 a7, float f, s32 a9) {
-    Eff005C7B40 *e;
-    u8 *t;
-    if (a4 == 0) {
+/* Spawns a type 15 particle with a position, velocity, color, lifetime and size; a texture or
+   blend of -1 takes the default. Returns the particle, or 0 if the lifetime is 0 or none is
+   free. */
+Eff005C7B40 *func_L39_005C7B40(u128_t *pos, u128_t *velocity, s32 color, s32 a3, s32 life, s32 a5, s32 texture, s32 blend, float size, s32 a9) {
+    Eff005C7B40 *particle;
+    u8 *data;
+    if (life == 0) {
         return 0;
     }
-    e = func_003CD108(0xF);
-    if (e != 0) {
-        e->v10 = *pos;
-        e->w4 = a2;
-        *(float *)((u8 *)&e->v10 + 12) = (float)a9;
-        e->b9 = 0xA4;
-        if (a7 != -1) {
-            e->b3 = a7;
+    particle = func_003CD108(0xF);
+    if (particle != 0) {
+        particle->v10 = *pos;
+        particle->w4 = color;
+        *(float *)((u8 *)&particle->v10 + 12) = (float)a9;
+        particle->b9 = 0xA4;
+        if (blend != -1) {
+            particle->b3 = blend;
         } else {
-            e->b3 = 0x48;
+            particle->b3 = 0x48;
         }
-        e->b1 = 0;
-        e->fC = f;
-        e->b8 = func_0019D510();
-        if (a6 == -1) {
-            e->b2 = *D_L39_00296854[0];
+        particle->b1 = 0;
+        particle->fC = size;
+        particle->b8 = func_0019D510();
+        if (texture == -1) {
+            particle->b2 = *D_L39_00296854[0];
         } else {
-            e->b2 = a6;
+            particle->b2 = texture;
         }
-        e->hA = a4;
-        t = (u8 *)&e->v20;
-        *(s16 *)(t + 0x18) = a4;
-        *(float *)(t + 0x1C) = f;
-        *(s32 *)(t + 0x10) = a2;
-        *(s32 *)(t + 0x14) = a3;
-        *(s16 *)(t + 0x1A) = a5;
-        e->v20 = *vec;
-        *(float *)(t + 0xC) = 0.00584f;
+        particle->hA = life;
+        data = (u8 *)&particle->v20;
+        *(s16 *)(data + 0x18) = life;
+        *(float *)(data + 0x1C) = size;
+        *(s32 *)(data + 0x10) = color;
+        *(s32 *)(data + 0x14) = a3;
+        *(s16 *)(data + 0x1A) = a5;
+        particle->v20 = *velocity;
+        *(float *)(data + 0xC) = 0.00584f;
     }
-    return e;
+    return particle;
 }
 /* localdecomp:end func_L39_005C7B40 */

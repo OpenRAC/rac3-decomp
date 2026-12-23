@@ -38,25 +38,26 @@ extern s32 func_003D3CB0(void *, void *, s32, void *, s32);
 __asm__(".extern D_L40_0025B9A0, 16");
 extern vu0_v4 D_L40_0025B9A0;
 
-/* line_clear_fraction: visibility along the line from to: 1.0 when the centre line and both lines shifted sideways by angle along the moby's +0xD0 axis are clear (coll_line);
- * otherwise the fraction of the line before the first hit (distance to the hit point over the line's length).
- * @return 0..1 */
-f32 func_L40_003F21B8(vu0_v4 *from, vu0_v4 *to, s32 mask, u8 *moby, f32 angle) {
-    vu0_v4 d0, d1, e1, f1, e0, f0;
+/* Returns how much of the line from `from` to `to` is clear, 0 to 1. It gives 1.0 when the
+   center line and two lines shifted to either side by half_width along the moby's +0xD0 axis all
+   miss (coll_line); otherwise the distance from `from` to the hit point divided by the line's
+   length. */
+f32 func_L40_003F21B8(vu0_v4 *from, vu0_v4 *to, s32 mask, u8 *moby, f32 half_width) {
+    vu0_v4 right_offset, left_offset, right_to, left_to, right_from, left_from;
     f32 length;
 
-    d0 = *(vu0_v4 *)(moby + 0xD0);
-    d1 = d0;
+    right_offset = *(vu0_v4 *)(moby + 0xD0);
+    left_offset = right_offset;
     length = func_0038CF00(from, to);
     if (func_003D3CB0(from, to, mask, moby, 0) == 0) {
-        func_0038CF68(&d0, &d0, angle);
-        vec_add_ba(&e0, &d0, from);
-        vec_add_ba(&e1, &d0, to);
-        if (func_003D3CB0(&e0, &e1, mask, moby, 0) == 0) {
-            func_0038CF68(&d1, &d1, -angle);
-            vec_add_ba(&f0, &d1, from);
-            vec_add_ba(&f1, &d1, to);
-            if (func_003D3CB0(&f0, &f1, mask, moby, 0) == 0) {
+        func_0038CF68(&right_offset, &right_offset, half_width);
+        vec_add_ba(&right_from, &right_offset, from);
+        vec_add_ba(&right_to, &right_offset, to);
+        if (func_003D3CB0(&right_from, &right_to, mask, moby, 0) == 0) {
+            func_0038CF68(&left_offset, &left_offset, -half_width);
+            vec_add_ba(&left_from, &left_offset, from);
+            vec_add_ba(&left_to, &left_offset, to);
+            if (func_003D3CB0(&left_from, &left_to, mask, moby, 0) == 0) {
                 return 1.0f;
             }
         }

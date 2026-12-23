@@ -8,7 +8,7 @@ typedef struct {
     u8 p0[0x19E4];
     u8 b19E4;
     u8 p19E5[0x1A0A - 0x19E5];
-    u8 b1A0A;
+    u8 look_ready;
     u8 p1A0B[0x24FE - 0x1A0B];
     u8 b24FE;
     u8 p24FF;
@@ -16,29 +16,33 @@ typedef struct {
 } G_0056F820;
 typedef struct {
     u8 p0[0x200];
-    u8 b200[0x30];
-    u128_t q230;
+    u8 look_matrix[0x30];
+    u128_t look_position;
     u8 p240[0x2A0 - 0x240];
-    s16 h2A0;
+    s16 blend_state;
     u8 p2A2[0x2C0 - 0x2A2];
-    f32 f2C0;
+    f32 blend_pos_t;
     u8 p2C4[0x460 - 0x2C4];
 } E_0056F820;
 typedef struct {
     u8 p0[0x30];
-    u128_t q30;
+    u128_t position;
     u8 p40[0x94 - 0x40];
-    s32 w94;
+    s32 player;
 } O_0056F820;
 typedef union { u8 b[8]; u32 w[2]; } Buf_0056F820;
 extern E_0056F820 D_L39_0024DE80[];
 extern void func_0038CC88(O_0056F820 *, void *, s32);
 extern G_0056F820 *func_L39_0061BF38(s32);
 
-void func_L39_0056F820(O_0056F820 *o) {
-    E_0056F820 *e = &D_L39_0024DE80[o->w94];
-    G_0056F820 *p;
-    G_0056F820 *g;
+/* Update of the free-look camera: copies the free-look position and matrix from the player's
+   camera. Once a blend is at least half done it sets the hero's look_ready flag; when no blend
+   runs, it sets it for certain hero state types (stored scrambled, probably 1 or 0x1D) or hero
+   flags. */
+void func_L39_0056F820(O_0056F820 *camera_object) {
+    E_0056F820 *camera = &D_L39_0024DE80[camera_object->player];
+    G_0056F820 *hero;
+    G_0056F820 *hero_to_mark;
     Buf_0056F820 buf;
     u8 *q;
     u8 *q2;
@@ -46,23 +50,24 @@ void func_L39_0056F820(O_0056F820 *o) {
     s32 n, k, mm, i, n2, k2, mm2, i2;
     u8 *d;
     u8 *d2;
-    s32 flag;
+    s32 ready;
 
-    o->q30 = e->q230;
-    ((void (*)(O_0056F820 *, u8 *, s32))func_0038CC88)(o, e->b200, 0x30);
-    if (e->h2A0 == 3 && e->f2C0 >= 0.5f) {
-        func_L39_0061BF38(o->w94);
-        if (func_L39_0061BF38(o->w94)->b1A0A != 0) {
-            e->f2C0 = 1.0f;
+    camera_object->position = camera->look_position;
+    ((void (*)(O_0056F820 *, u8 *, s32))func_0038CC88)(camera_object, camera->look_matrix, 0x30);
+    if (camera->blend_state == 3 && camera->blend_pos_t >= 0.5f) {
+        func_L39_0061BF38(camera_object->player);
+        if (func_L39_0061BF38(camera_object->player)->look_ready != 0) {
+            camera->blend_pos_t = 1.0f;
         } else {
-            g = func_L39_0061BF38(o->w94);
-            if (g != 0) g->b1A0A = 1;
+            hero_to_mark = func_L39_0061BF38(camera_object->player);
+            if (hero_to_mark != 0) hero_to_mark->look_ready = 1;
         }
     } else {
-        p = func_L39_0061BF38(o->w94);
-        if (e->h2A0 == 0 && p != 0) {
-            flag = 0;
-            q = &p->b19E4;
+        hero = func_L39_0061BF38(camera_object->player);
+        if (camera->blend_state == 0 && hero != 0) {
+            ready = 0;
+            /* The byte is stored scrambled; this unpacks it through the key table. */
+            q = &hero->b19E4;
             if (*q == 0) {
                 r = 0;
             } else {
@@ -80,9 +85,9 @@ void func_L39_0056F820(O_0056F820 *o) {
                 r = b;
             }
             if ((r ^ 1) == 0) {
-                flag = 1;
+                ready = 1;
             } else {
-                q2 = &p->b19E4;
+                q2 = &hero->b19E4;
                 if (*q2 == 0) {
                     r2 = 0;
                 } else {
@@ -99,13 +104,13 @@ void func_L39_0056F820(O_0056F820 *o) {
                     buf.w[1] = b2;
                     r2 = b2;
                 }
-                if ((r2 ^ 0x1D) == 0 || p->b24FE != 0 || p->b2500 != 0) {
-                    flag = 1;
+                if ((r2 ^ 0x1D) == 0 || hero->b24FE != 0 || hero->b2500 != 0) {
+                    ready = 1;
                 }
             }
-            if ((u8)flag) {
-                g = func_L39_0061BF38(o->w94);
-                if (g != 0) g->b1A0A = 1;
+            if ((u8)ready) {
+                hero_to_mark = func_L39_0061BF38(camera_object->player);
+                if (hero_to_mark != 0) hero_to_mark->look_ready = 1;
             }
         }
     }

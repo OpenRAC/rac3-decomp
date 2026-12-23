@@ -475,17 +475,19 @@ extern s32 func_0011A264();
 /* localdecomp:start func_0012EB40 */
 extern u8 D_15BA40[];
 extern u8 D_00151A80[];
-s32 func_0012EB40(void *a) {
-    s32 *p;
+/* Opens a multitap port through the IOP module. Returns the module's result, or 0 if the RPC
+   call fails. */
+s32 func_0012EB40(void *port) {
+    s32 *packet;
     s32 r;
     s32 v;
-    *(void **)D_15BA40 = a;
-    p = (s32 *)D_15BA40;
-    if (func_00122810(&D_15BA00, 1, 0, p, 0x80, p, 0x80, 0, 0) < 0) {
+    *(void **)D_15BA40 = port;
+    packet = (s32 *)D_15BA40;
+    if (func_00122810(&D_15BA00, 1, 0, packet, 0x80, packet, 0x80, 0, 0) < 0) {
         func_0012E9B0(D_00151A80);
         return 0;
     }
-    return p[1];
+    return packet[1];
 }
 /* localdecomp:end func_0012EB40 */
 
@@ -495,11 +497,13 @@ LINKER_REMNANT("asm/boot_elf/remnants", func_0012EBB0);
 extern s32 D_15BA40_0012EBB8[];
 extern u8 D_15BA00_0012EBB8[];
 extern u8 D_00151AC0_0012EBB8[];
-s32 func_0012EBB8(s32 a) {
-    s32 r;
-    D_15BA40_0012EBB8[0] = a;
-    r = func_00122810(D_15BA00_0012EBB8, 3, 0, D_15BA40_0012EBB8, 0x80, D_15BA40_0012EBB8, 0x80, 0, 0);
-    if (r < 0) {
+/* Asks the multitap module about the connection on a port, probably whether a multitap is
+   plugged in. Returns the module's result, or 0 if the RPC call fails. */
+s32 func_0012EBB8(s32 port) {
+    s32 status;
+    D_15BA40_0012EBB8[0] = port;
+    status = func_00122810(D_15BA00_0012EBB8, 3, 0, D_15BA40_0012EBB8, 0x80, D_15BA40_0012EBB8, 0x80, 0, 0);
+    if (status < 0) {
         func_0012E9B0(D_00151AC0_0012EBB8);
         return 0;
     }
@@ -514,10 +518,11 @@ extern s32 D_0015BA40[];
 extern u8 D_00151B10[];
 extern void func_0012E9B0();
 
+/* Returns the version of the multitap IOP module, or 0 if the RPC call fails. */
 s32 func_0012EC28(void) {
-    s32 r;
-    r = func_00122810(D_0015BA00, 5, 0, D_0015BA40, 0x80, D_0015BA40, 0x80, 0, 0);
-    if (r < 0) {
+    s32 status;
+    status = func_00122810(D_0015BA00, 5, 0, D_0015BA40, 0x80, D_0015BA40, 0x80, 0, 0);
+    if (status < 0) {
         func_0012E9B0(D_00151B10);
         return 0;
     }
@@ -541,9 +546,11 @@ extern char D_00151B88[];
 extern s32 func_0012FCE8(void);
 extern s32 func_0012EE18(s32);
 
+/* Initializes the controller pad library: binds both IOP pad servers, requires a module of major
+   version 4 and then runs func_0012EE18. Returns its result, or 0 on a version mismatch. */
 s32 func_0012EC90(s32 mode) {
     s32 i;
-    s32 r;
+    s32 version;
 
     D_00141558 = 1;
     while (1) {
@@ -566,11 +573,11 @@ s32 func_0012EC90(s32 mode) {
             i--;
         } while (i != -1);
     }
-    r = func_0012FCE8();
-    if ((r >> 8) != 4) {
+    version = func_0012FCE8();
+    if ((version >> 8) != 4) {
         if (D_0014155C != 0) {
             func_00121760(D_00151B60);
-            func_00121760(D_00151B88, 4, 0, r >> 8, r & 0xFF);
+            func_00121760(D_00151B88, 4, 0, version >> 8, version & 0xFF);
         }
         return 0;
     }

@@ -86,8 +86,8 @@ extern u8 D_L39_00247860[];
 
 typedef struct Vt_00685398 {
     u8 pad_00[0x30];
-    void (*f30)(void *, void *, void *);
-    void (*f34)(void *, void *, void *);
+    void (*get_position)(void *, void *, void *);
+    void (*get_size)(void *, void *, void *);
 } Vt_00685398;
 
 typedef struct {
@@ -116,9 +116,9 @@ typedef struct {
     s32 blink;
     s32 offset_set;
     u8 pad240[0x248 - 0x240];
-    u8 slide;
+    u8 shrink_to_fit;
     char before[0xC8];
-    char cursorText[2];
+    char cursor_text[2];
     char after[0xC8];
     u8 masked;
     u8 masked_name[0xC8];
@@ -128,13 +128,13 @@ void func_L39_00685398(S_00685398 *self) {
     f32 rect[4];
     f32 pos[4];
     s32 colour;
-    s32 n;
+    s32 name_len;
     s32 i;
 
     if (self->masked != 0) {
         func_0011D534((s32)self->masked_name, 0, 0xC8);
-        n = func_00120884((s32)self->name);
-        for (i = 0; i < n; i++) {
+        name_len = func_00120884((s32)self->name);
+        for (i = 0; i < name_len; i++) {
             func_001202F4((s32)self->masked_name, D_00247790);
         }
     }
@@ -162,8 +162,8 @@ void func_L39_00685398(S_00685398 *self) {
     } else {
         colour = 0x8066CCFF;
     }
-    self->vt->f30(self, &pos[0], &pos[1]);
-    self->vt->f34(self, &pos[2], &pos[3]);
+    self->vt->get_position(self, &pos[0], &pos[1]);
+    self->vt->get_size(self, &pos[2], &pos[3]);
     if (self->editing != 0) {
         func_L01_00516FD8(self->label_id, (s32)self->label);
         func_L01_00516470(self->label_id, pos[0], pos[1]);
@@ -176,7 +176,7 @@ void func_L39_00685398(S_00685398 *self) {
         if (self->cursor > 0) {
             ((char *(*)(s32, s32, s32))func_00120D28)((s32)self->before, (s32)self->text, self->cursor);
             self->before[self->cursor] = 0;
-            self->vt->f30(self, &pos[0], &pos[1]);
+            self->vt->get_position(self, &pos[0], &pos[1]);
             func_L01_00516FD8(self->before_id, (s32)self->before);
             func_L01_00516470(self->before_id, pos[0] + self->value_offset, pos[1]);
             func_L01_005170B8(self->before_id, colour);
@@ -188,16 +188,16 @@ void func_L39_00685398(S_00685398 *self) {
         }
         if (self->cursor >= 0) {
             if (self->text[self->cursor] != ' ') {
-                func_00120048((u8 *)self->cursorText, D_L39_00247850, self->text[self->cursor]);
+                func_00120048((u8 *)self->cursor_text, D_L39_00247850, self->text[self->cursor]);
             } else {
                 self->blink = (self->blink + 1) % 20;
                 if (self->blink >= 10) {
-                    func_00120048((u8 *)self->cursorText, D_L39_00247858);
+                    func_00120048((u8 *)self->cursor_text, D_L39_00247858);
                 } else {
-                    func_00120048((u8 *)self->cursorText, D_L39_00247860);
+                    func_00120048((u8 *)self->cursor_text, D_L39_00247860);
                 }
             }
-            func_L01_00516FD8(self->cursor_id, (s32)self->cursorText);
+            func_L01_00516FD8(self->cursor_id, (s32)self->cursor_text);
             func_L01_00516470(self->cursor_id, pos[0], pos[1]);
             func_L01_005170B8(self->cursor_id, 0x80FFFFFF);
             func_L01_00516AA0(self->cursor_id, 1, 1);
@@ -232,10 +232,12 @@ void func_L39_00685398(S_00685398 *self) {
         func_L01_00516470(self->label_shadow_id, pos[0], pos[1]);
         func_L01_005170B8(self->label_shadow_id, colour);
         if (self->offset_set != 0) {
-            self->vt->f30(self, &pos[0], &pos[1]);
+            self->vt->get_position(self, &pos[0], &pos[1]);
             func_L01_00516470(self->before_id, pos[0] + self->value_offset, pos[1]);
         } else {
-            if (self->slide != 0) {
+            /* Shrink-to-fit: func_003E8898 gets the width left between the label and the value
+               offset, and the smallest scale. */
+            if (self->shrink_to_fit != 0) {
                 if (func_L01_00518010(self->before_id, 1) != 0) {
                     func_003E8898(self->before_id, self->value_offset - (pos[0] - self->x), 0.0f);
                 }

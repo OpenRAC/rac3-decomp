@@ -51,85 +51,90 @@ extern void func_L01_00424010(void *, void *);
 extern void func_L01_00423DF0(void);
 extern void func_L01_00423C48(void *, f32, f32, f32);
 
+/* Per-frame update of the playing scene: fixes up its mobys by class (flags, color pulses, draw
+   callbacks), then on level 1 runs timed effects for scene modes 0, 1 and 5: shots, explosions
+   with camera shake, smoke and incoming objects. */
 void func_L01_004241F0(void) {
     s32 i;
-    u8 *m;
-    s32 t;
+    u8 *moby;
+    s32 class_id;
     s32 j;
 
     func_L01_00423AB8();
     for (i = 0; i < D_L01_001E6D80.count; i++) {
-        m = D_L01_001E6D80.mobys[i];
-        if (m != 0 && *(s16 *)(m + 0xAA) == 0xE29) {
-            *(u16 *)(m + 0x34) |= 0x800;
+        moby = D_L01_001E6D80.mobys[i];
+        if (moby != 0 && *(s16 *)(moby + 0xAA) == 0xE29) {
+            *(u16 *)(moby + 0x34) |= 0x800;
         }
-        if (*(s16 *)(m + 0xAA) == 0xD54) {
-            m[0x63] = 0;
+        if (*(s16 *)(moby + 0xAA) == 0xD54) {
+            moby[0x63] = 0;
             for (j = 0; D_L01_0023AC70[j] != 0; j++) {
                 if (D_L01_0023AC70[j][0x63] != 0) {
                     D_L01_0023AC70[j][0x63] = 1;
                 }
             }
-            func_003A58C0(m, 0);
-            func_L01_00404A10(func_003A7AF8, m);
+            func_003A58C0(moby, 0);
+            func_L01_00404A10(func_003A7AF8, moby);
         }
-        if (m == 0) {
+        if (moby == 0) {
             continue;
         }
-        t = *(s16 *)(m + 0xAA);
-        if (t == 0xFA0) {
-            if (*(u8 **)(m + 0x68) != 0) {
-                func_L01_00451DB8(m, (f32 *)(*(u8 **)(m + 0x68) + 0xC), 0x80AAAAD2, 0x80396464, 0.07330383f);
+        class_id = *(s16 *)(moby + 0xAA);
+        if (class_id == 0xFA0) {
+            if (*(u8 **)(moby + 0x68) != 0) {
+                func_L01_00451DB8(moby, (f32 *)(*(u8 **)(moby + 0x68) + 0xC), 0x80AAAAD2, 0x80396464, 0.07330383f);
             }
-        } else if (t == 0x1DEE || t == 0x19BC) {
-            func_L01_00451DB8(m, &D_001D6AE0_sda, 0x80505080, 0x80404038, 0.038397245f);
-        } else if (t == 0x1977) {
-            func_L01_00451DB8(m, &D_L01_001D6AE4, 0x8080AAAA, 0x80464646, 0.045378566f);
-        } else if (t == 0x1766) {
-            func_L01_00451DB8(m, &D_L01_001D6AE8, 0x80AAAAFF, 0x80646496, 0.13264504f);
-        } else if (t == 0x195B || t == 0x1B58 || t == 0x195C || t == 0x175A) {
-            func_L01_00404808(func_L01_00424168, m);
+        } else if (class_id == 0x1DEE || class_id == 0x19BC) {
+            func_L01_00451DB8(moby, &D_001D6AE0_sda, 0x80505080, 0x80404038, 0.038397245f);
+        } else if (class_id == 0x1977) {
+            func_L01_00451DB8(moby, &D_L01_001D6AE4, 0x8080AAAA, 0x80464646, 0.045378566f);
+        } else if (class_id == 0x1766) {
+            func_L01_00451DB8(moby, &D_L01_001D6AE8, 0x80AAAAFF, 0x80646496, 0.13264504f);
+        } else if (class_id == 0x195B || class_id == 0x1B58 || class_id == 0x195C || class_id == 0x175A) {
+            func_L01_00404808(func_L01_00424168, moby);
         }
     }
+    /* Frame numbers in the tables are scaled by 5/6 before comparing with the scene timer,
+       probably converting 60 Hz counts to PAL's 50 Hz. */
     if (D_001D545C == 1) {
         switch (D_L01_001E6D80.mode) {
         case 0: {
-            vu0_v4 p = {402.0f, 177.0f, 90.0f};
-            vu0_v4 r = {0.0f, 0.0f, 2.4434609f};
-            s32 tbl[3] = {580, 610, 630};
-            vu0_v4 q = {388.0f, 189.0f, 90.0f};
-            vu0_v4 mat[4];
-            vu0_v4 s;
-            vu0_v4 u;
+            vu0_v4 shot_origin = {402.0f, 177.0f, 90.0f};
+            vu0_v4 shot_angles = {0.0f, 0.0f, 2.4434609f};
+            s32 blast_frames[3] = {580, 610, 630};
+            vu0_v4 blast_position = {388.0f, 189.0f, 90.0f};
+            vu0_v4 basis[4];
+            vu0_v4 shot_from;
+            vu0_v4 shot_axis;
 
             /* the inner block keeps the loop below out of the declaring block: a loop in the same block as
              * the address-taken locals pins their stack slots, and retail shares them with case 5's arrays */
             {
                 s32 k;
-                u8 *ptr;
+                u8 *effect;
 
                 if (func_00382498(0, 20) == 0) {
-                    s = p;
-                    r.y += func_003824E0(-0.1f, 0.1f);
-                    r.z += func_003824E0(-0.1f, 0.1f);
-                    func_0038D328(mat, &r);
-                    s.z -= func_003824E0(0.0f, 5.0f);
-                    u = mat[0];
-                    ptr = func_L01_003B1750(0, &s, &u, 0x60FF1010, 0x60DDDDDD, 0x7F1010, 0xFF1010, 0.0f, 0.65f);
-                    if (ptr != 0) {
-                        func_L01_004AAC98(0, 0, ptr, 0x1F7C);
+                    shot_from = shot_origin;
+                    shot_angles.y += func_003824E0(-0.1f, 0.1f);
+                    shot_angles.z += func_003824E0(-0.1f, 0.1f);
+                    func_0038D328(basis, &shot_angles);
+                    shot_from.z -= func_003824E0(0.0f, 5.0f);
+                    shot_axis = basis[0];
+                    effect = func_L01_003B1750(0, &shot_from, &shot_axis, 0x60FF1010, 0x60DDDDDD, 0x7F1010, 0xFF1010, 0.0f, 0.65f);
+                    if (effect != 0) {
+                        func_L01_004AAC98(0, 0, effect, 0x1F7C);
                     }
                 }
                 for (k = 0; k < 3; k++) {
-                    if (D_L01_001E6D80.timer == (tbl[k] * 5 + 2) / 6) {
+                    if (D_L01_001E6D80.timer == (blast_frames[k] * 5 + 2) / 6) {
                         D_L01_001E2A40.f40 = func_003824E0(0.1f, 0.2f);
                         D_L01_001E2A40.f48 = 17;
                         D_L01_001E2A40.f2C = 0;
-                        ptr = (u8 *)func_L01_003303B8(&q, 1, 25, 20, 20, 20, 45, 2, 1.0f, 0.0f, 0.0f, 2.0f,
+                        effect = (u8 *)func_L01_003303B8(&blast_position, 1, 25, 20, 20, 20, 45, 2, 1.0f, 0.0f, 0.0f, 2.0f,
                                                       1, 1, 1, 0, 1, 0, 0x1010000, 0, 0x388EF7, 0x63F7, 0x407FFF,
                                                       0x20FF, 0x8FFF, 0x3064FF, 0x7F60A0FF, 0x280000FF, 0x3064FF, 0);
-                        if (ptr != 0) {
-                            func_L01_004AAC98(0, 0, ptr, 0x1F7B);
+                        if (effect != 0) {
+                            func_L01_004AAC98(0, 0, effect, 0x1F7B);
                         }
                     }
                 }
@@ -140,35 +145,35 @@ void func_L01_004241F0(void) {
             func_L01_00423E20();
             break;
         case 5: {
-            s32 arr1[12] = {1100, 1110, 1120, 1145, 1170, 1220, 1230, 1240, 1260, 1270, 1280, 1435};
-            s32 arr2[10] = {1100, 1110, 1170, 1200, 1210, 1220, 1290, 1315, 1325, 1335};
-            vu0_v4 d;
+            s32 moby2_shot_frames[12] = {1100, 1110, 1120, 1145, 1170, 1220, 1230, 1240, 1260, 1270, 1280, 1435};
+            s32 moby1_shot_frames[10] = {1100, 1110, 1170, 1200, 1210, 1220, 1290, 1315, 1325, 1335};
+            vu0_v4 point;
             s32 k;
 
             for (k = 0; k < 12; k++) {
-                if ((arr1[k] * 5 + 2) / 6 == D_L01_001E6D80.timer) {
+                if ((moby2_shot_frames[k] * 5 + 2) / 6 == D_L01_001E6D80.timer) {
                     func_L01_00350040(D_L01_001E6D80.mobys[2]);
                 }
             }
             for (k = 0; k < 10; k++) {
-                if ((arr2[k] * 5 + 2) / 6 == D_L01_001E6D80.timer) {
+                if ((moby1_shot_frames[k] * 5 + 2) / 6 == D_L01_001E6D80.timer) {
                     func_L01_00350040(D_L01_001E6D80.mobys[1]);
                 }
             }
             if (D_L01_001E6D80.timer == 0x4B8) {
                 u8 *h = D_L01_001E6D80.mobys[1];
 
-                vec_add_ab(&d, h + 0x10, h + 0x10);
-                func_0038CE20(&d, &d, 0.5f);
-                d.z += 0.1f;
+                vec_add_ab(&point, h + 0x10, h + 0x10);
+                func_0038CE20(&point, &point, 0.5f);
+                point.z += 0.1f;
                 D_L01_001E2A40.f40 = func_003824E0(0.1f, 0.2f);
                 D_L01_001E2A40.f48 = 17;
                 D_L01_001E2A40.f2C = 0;
-                func_L01_003303B8(&d, 1, 25, 20, 20, 20, 45, 2, 1.0f, 0.0f, 0.0f, 2.0f,
+                func_L01_003303B8(&point, 1, 25, 20, 20, 20, 45, 2, 1.0f, 0.0f, 0.0f, 2.0f,
                                   1, 1, 1, 0, 1, 0, 0x1010000, 0, 0x388EF7, 0x63F7, 0x407FFF, 0x20FF, 0x8FFF,
                                   0x3064FF, 0x7F60A0FF, 0x280000FF, 0x3064FF, 0);
             }
-            if ((arr1[0] * 5 + 2) / 6 < D_L01_001E6D80.timer && D_L01_001E6D80.timer < (arr1[11] * 5 + 2) / 6) {
+            if ((moby2_shot_frames[0] * 5 + 2) / 6 < D_L01_001E6D80.timer && D_L01_001E6D80.timer < (moby2_shot_frames[11] * 5 + 2) / 6) {
                 if (func_00382468(3) == 0) {
                     if (func_00382468(2) == 0) {
                         func_L01_00424010(D_L01_001E6D80.mobys[2], D_L01_001D66B0);
@@ -179,16 +184,16 @@ void func_L01_004241F0(void) {
             }
             func_L01_00423DF0();
             if (func_00382468(5) == 0) {
-                *(u128_t_4241F0 *)&d = 0;
-                d.y = -10.0f;
-                func_L01_00424010(D_L01_001E6D80.mobys[0], &d);
+                *(u128_t_4241F0 *)&point = 0;
+                point.y = -10.0f;
+                func_L01_00424010(D_L01_001E6D80.mobys[0], &point);
             }
             if (D_L01_001E6D80.timer % 100 == 0) {
                 if (func_00382468(2) == 0) {
-                    *(u128_t_4241F0 *)&d = 0;
-                    d.x = 14.0f;
-                    d.z = -0.8f;
-                    func_L01_00423C48(&d, 5.0f, 0.1f, 1.0f);
+                    *(u128_t_4241F0 *)&point = 0;
+                    point.x = 14.0f;
+                    point.z = -0.8f;
+                    func_L01_00423C48(&point, 5.0f, 0.1f, 1.0f);
                 }
             }
             break;

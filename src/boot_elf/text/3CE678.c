@@ -46,11 +46,13 @@ __asm__(".extern D_001D4BB0_003CE678, 16");
 __asm__(".extern D_001D4BB4_003CE678, 16");
 extern void func_003A06E8();
 extern s32 func_003A99D0();
+/* Ends that pass: fills the slot reserved at D_001DA600 with a side segment from func_003A06E8
+   and func_003A99D0, links it into the DMA chain and restores D_001D4BB0. */
 void func_003CE678(void) {
     D_001DA604_003CE678 = D_001DA050_003CE678;
     D_001DA050_003CE678 += 4;
     D_001DA600_003CE678[0] = 0x20000000;
-    { u32 *q = D_001DA600_003CE678; q[1] = (u32)D_001DA050_003CE678; D_001DA600_003CE678[2] = 0; D_001DA600_003CE678[3] = 0; func_003A06E8(q); }
+    { u32 *reserved = D_001DA600_003CE678; reserved[1] = (u32)D_001DA050_003CE678; D_001DA600_003CE678[2] = 0; D_001DA600_003CE678[3] = 0; func_003A06E8(reserved); }
     func_003A99D0();
     D_001DA050_003CE678[0] = 0x20000000;
     D_001DA050_003CE678[1] = (u32)(D_001DA600_003CE678 + 4);

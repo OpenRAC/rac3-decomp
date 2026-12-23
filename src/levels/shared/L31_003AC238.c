@@ -19,38 +19,40 @@ extern void func_0038CE20(void *, void *, f32);
 extern f32 func_0038CEA8(void *);
 extern u8 *func_L31_003AC0B0(u128_t *, u128_t *, s32, s32, s32, s32, f32, f32, f32, f32);
 
-void func_L31_003AC238(u8 *a0, u8 *a1) {
-    u8 *s = *(u8 **)(a0 + 0x68);
-    vu0_v4 d;
-    vu0_v4 dir;
-    vu0_v4 v20;
-    vu0_v4 v30;
-    vu0_v4 v40;
-    vu0_v4 v50;
-    s32 n;
+/* Bursts a landed lump into a random number of smaller ones, thrown back against its velocity
+   and spread to either side. Does nothing if no fragment class is set. */
+void func_L31_003AC238(u8 *moby, u8 *hit_point) {
+    u8 *vars = *(u8 **)(moby + 0x68);
+    vu0_v4 to_hit;
+    vu0_v4 side;
+    vu0_v4 rebound;
+    vu0_v4 sideways;
+    vu0_v4 velocity;
+    vu0_v4 spawn_pos;
+    s32 count;
     s32 i;
-    f32 t;
+    f32 speed;
 
-    if (*(s32 *)(s + 0x3C) < 0) {
+    if (*(s32 *)(vars + 0x3C) < 0) {
         return;
     }
-    n = func_00382498(*(s32 *)(s + 0x38), *(s32 *)(s + 0x34));
-    vec_sub_ab(&d, a1, a0 + 0x10);
-    func_0038CE90(&dir, s, D_L31_001E22A0);
-    func_0038CF68(&dir, &dir, 1.0f);
-    for (i = 0; i < n; i++) {
-        func_0038CE20(&v20, s, -func_003824E0(0.6f, 1.0f) * *(f32 *)(s + 0x2C));
-        func_0038CE20(&v30, &dir, func_00382498(0, 1) ? 1.0f : -1.0f);
-        t = func_0038CEA8(s);
-        func_0038CE20(&v30, &v30, t * func_003824E0(0.0f, *(f32 *)(s + 0x48)));
-        vec_add_ab(&v40, &v20, &v30);
-        func_0038CE20(&v50, &v40, D_L31_001DEAEC);
-        vec_add_ab(&v50, &v50, a0 + 0x10);
+    count = func_00382498(*(s32 *)(vars + 0x38), *(s32 *)(vars + 0x34));
+    vec_sub_ab(&to_hit, hit_point, moby + 0x10);
+    func_0038CE90(&side, vars, D_L31_001E22A0);
+    func_0038CF68(&side, &side, 1.0f);
+    for (i = 0; i < count; i++) {
+        func_0038CE20(&rebound, vars, -func_003824E0(0.6f, 1.0f) * *(f32 *)(vars + 0x2C));
+        func_0038CE20(&sideways, &side, func_00382498(0, 1) ? 1.0f : -1.0f);
+        speed = func_0038CEA8(vars);
+        func_0038CE20(&sideways, &sideways, speed * func_003824E0(0.0f, *(f32 *)(vars + 0x48)));
+        vec_add_ab(&velocity, &rebound, &sideways);
+        func_0038CE20(&spawn_pos, &velocity, D_L31_001DEAEC);
+        vec_add_ab(&spawn_pos, &spawn_pos, moby + 0x10);
         /* the call passes its arguments in this order: the same registers as the definition's */
         ((u8 *(*)(u128_t *, u128_t *, s32, f32, s32, f32, s32, s32, f32, f32))func_L31_003AC0B0)(
-            (u128_t *)&v50, (u128_t *)&v40, *(s32 *)(s + 0x3C), *(f32 *)(s + 0x44), *(s32 *)(s + 0x30),
-            *(f32 *)(s + 0x18), 0, (s32)a0, *(f32 *)(s + 0x40),
-            func_003824E0(-*(f32 *)(s + 0x28), *(f32 *)(s + 0x28)));
+            (u128_t *)&spawn_pos, (u128_t *)&velocity, *(s32 *)(vars + 0x3C), *(f32 *)(vars + 0x44), *(s32 *)(vars + 0x30),
+            *(f32 *)(vars + 0x18), 0, (s32)moby, *(f32 *)(vars + 0x40),
+            func_003824E0(-*(f32 *)(vars + 0x28), *(f32 *)(vars + 0x28)));
     }
 }
 /* localdecomp:end func_L31_003AC238 */

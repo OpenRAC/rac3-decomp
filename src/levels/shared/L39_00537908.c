@@ -4,22 +4,23 @@
 extern f32 func_0038DB00(f32, f32);
 extern void func_0038DAB8(f32, f32);
 
-void func_L39_00537908(f32 x, f32 y, f32 lim) {
-    f32 a;
-    f32 b;
+/* Turns the angle toward target by at most max_step radians and returns the new angle. */
+void func_L39_00537908(f32 angle, f32 target, f32 max_step) {
+    f32 diff;
+    f32 step;
     f32 c;
 
-    a = func_0038DB00(y, x);
-    b = lim;
-    if (!(0.0f < a)) {
-        b = -b;
+    diff = func_0038DB00(target, angle);
+    step = max_step;
+    if (!(0.0f < diff)) {
+        step = -step;
     }
-    c = __builtin_fabsf(a);
-    if (c < b) {
-        b = c;
-    } else if (b < -c) {
-        b = -c;
+    c = __builtin_fabsf(diff);
+    if (c < step) {
+        step = c;
+    } else if (step < -c) {
+        step = -c;
     }
-    func_0038DAB8(x, b);
+    func_0038DAB8(angle, step);
 }
 /* localdecomp:end func_L39_00537908 */

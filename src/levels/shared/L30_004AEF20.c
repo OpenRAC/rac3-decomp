@@ -103,32 +103,35 @@ extern void func_L01_00430118(void *);
 extern void func_L01_004E48C8(void);
 extern void func_L01_004436F4(void *);
 
+/* Per-frame hero update of the vid-comic levels: runs the shared hero systems and, for body kind
+   5 (probably the vid-comic Qwark), keeps him in the depth plane, handles hits and landing,
+   flashes him while invulnerable and turns him to face left or right from the stick. */
 void func_L30_004AEF20(void)
 {
-    u8 kind;
-    s32 side;
-    s32 t;
+    u8 body_kind_now;
+    s32 facing;
+    s32 touched;
     s32 i;
 
     func_L01_0050FF00();
     func_L30_004BC770();
     func_L01_004E7CB8();
-    kind = D_1A4BE0.body_kind;
-    if (kind == 1) {
+    body_kind_now = D_1A4BE0.body_kind;
+    if (body_kind_now == 1) {
         func_L01_004E8318((s32)D_1A4BE0.pos, (s32)D_1A4BE0.rot, (s32)D_1A4BE0.ledge);
         func_L01_004F3BE0();
-        if (D_1A4BE0.body_kind == kind) {
+        if (D_1A4BE0.body_kind == body_kind_now) {
             func_L01_004E0C18();
             func_L01_004E0CB0();
         }
     }
     D_1A4BE0.w238 = 3;
-    kind = D_1A4BE0.body_kind;
-    if (kind == 5) {
+    body_kind_now = D_1A4BE0.body_kind;
+    if (body_kind_now == 5) {
         D_1A4BE0.pos[1] = D_1A4BE0.f1B0C;
         func_L01_004E9C08(D_1A4BE0.x1AB0, 3);
         func_L30_004E58F8();
-        if (D_1A4BE0.body_kind == kind) {
+        if (D_1A4BE0.body_kind == body_kind_now) {
             D_1A4BE0.h226 = 4;
         }
         func_L30_004E6D08();
@@ -137,9 +140,9 @@ void func_L30_004AEF20(void)
         if (func_L30_004E5788() != 0) {
             return;
         }
-        t = func_L30_004E6068();
-        if (t != 0 && D_1A4BE0.state_type != 0x24) {
-            D_1A4BE0.w1B30 = t;
+        touched = func_L30_004E6068();
+        if (touched != 0 && D_1A4BE0.state_type != 0x24) {
+            D_1A4BE0.w1B30 = touched;
             func_L30_004CF4B0(0xAB, 1);
         }
         if (D_1A4BE0.state != 0x74 && D_1A4BE0.state_type != 0x14) {
@@ -192,7 +195,7 @@ void func_L30_004AEF20(void)
     }
     if (D_1A4BE0.body_kind == 5) {
         func_0038CB00(&D_1A4BE0.h1B2A);
-        side = 2;
+        facing = 2;
         if (D_1A4BE0.state == 0x9D && D_1A4BE0.state_timer >= 6) {
         } else {
             if (D_1A4BE0.state_type != 0x14 && D_1A4BE0.state_type != 0x1A && D_1A4BE0.state_type != 7
@@ -200,23 +203,23 @@ void func_L30_004AEF20(void)
                 && D_1A4BE0.moby->b43 != 0x3A && D_1A4BE0.state != 0xA6) {
                 if (D_1A4BE0.f2838 > 0.2f) {
                     if (D_1A4BE0.stick_x > 0.01f) {
-                        side = 1;
+                        facing = 1;
                     } else if (D_1A4BE0.stick_x < -0.01f) {
-                        side = 0;
+                        facing = 0;
                     }
                 }
                 if (D_1A4BE0.h1B2A != 0) {
-                    side = D_1A4BE0.w1B2C;
+                    facing = D_1A4BE0.w1B2C;
                 }
-                if (side == 1) {
+                if (facing == 1) {
                     D_1A4BE0.rot[2] = func_0038DAB8(D_L30_001E22D8, -1.5707964f);
                     D_1A4BE0.moby->flags &= 0x7FFF;
-                } else if (side == 0) {
+                } else if (facing == 0) {
                     D_1A4BE0.rot[2] = func_0038DAB8(D_L30_001E22D8, 1.5707964f);
                     D_1A4BE0.moby->flags |= 0x8000;
                 }
-                if (side != 2) {
-                    D_1A4BE0.side = side;
+                if (facing != 2) {
+                    D_1A4BE0.side = facing;
                 }
             }
         }

@@ -15,13 +15,15 @@ typedef struct { u16 x0; u16 x2; u16 x4; u8 x6; u8 x7; } E_38ED00;
 typedef struct { s32 x0; u8 pad[0x3C]; s16 x40; u8 x42; u8 x43; s32 x44; } S_38ED00;
 extern E_38ED00 *D_001D9EA4[];
 s32 func_00393348(s32);
-void func_00393918(S_38ED00 *d, s32 a) {
-    s32 i = func_00393348(a);
-    if (i < 0) i = 0;
-    d->x0 = D_001D9EA4[0][i].x0;
-    d->x40 = i;
-    d->x42 = D_001D9EA4[0][i].x6;
-    d->x44 = D_001D9EA4[0][i].x4;
+/* Gives a widget the HUD animation named by key, falling back to the first entry if the key is
+   not found. */
+void func_00393918(S_38ED00 *widget, s32 key) {
+    s32 index = func_00393348(key);
+    if (index < 0) index = 0;
+    widget->x0 = D_001D9EA4[0][index].x0;
+    widget->x40 = index;
+    widget->x42 = D_001D9EA4[0][index].x6;
+    widget->x44 = D_001D9EA4[0][index].x4;
 
 }
 /* localdecomp:end func_00393918 */

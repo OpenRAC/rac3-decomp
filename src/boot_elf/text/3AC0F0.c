@@ -16,27 +16,29 @@ extern char D_001D8230[];
 extern char D_001D8270[];
 extern char D_001D82A0[];
 extern s32 D_001D5C84;
-void func_003AC0F0(s32 *arg0)
+/* Parses a loaded 3D widget archive: turns each entry's offset into a pointer, prepares that
+   model and counts it in D_001D5C84, logging before and after. */
+void func_003AC0F0(s32 *archive)
 {
-  s32 *p;
-  s32 n;
-  s32 *new_var;
-  new_var = arg0 + 7;
+  s32 *entry;
+  s32 count;
+  s32 *entries;
+  entries = archive + 7;
   func_00121760(D_001D8230);
-  p = new_var;
-  n = arg0[6];
-  func_00121760(D_001D8270, p, n);
-  if (n > 0)
+  entry = entries;
+  count = archive[6];
+  func_00121760(D_001D8270, entry, count);
+  if (count > 0)
   {
     do
     {
-      p[1] += (s32) arg0;
-      func_003AA070(p[1]);
-      p += 2;
+      entry[1] += (s32) archive;
+      func_003AA070(entry[1]);
+      entry += 2;
       D_001D5C84 = D_001D5C84 + 1;
-      n--;
+      count--;
     }
-    while (n != 0);
+    while (count != 0);
   }
   func_00121760(D_001D82A0);
 }

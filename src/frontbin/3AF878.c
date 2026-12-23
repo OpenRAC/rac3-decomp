@@ -36,12 +36,15 @@ extern s32 D_001DA08C;
 extern s32 D_001DA090;
 extern s32 D_001DA094;
 extern s32 D_001DA098;
-s32 func_003AF890(s32 a, s32 b, s32 (*alloc)(s32, s32), s32 c, s32 flag) {
+/* Plays a movie from start to end: allocates every buffer through `alloc` (size, alignment),
+   sets up the player, runs the playback loop and shuts the player down. Returns nonzero if the
+   movie was skipped. */
+s32 func_003AF890(s32 movie_start, s32 movie_size, s32 (*alloc)(s32, s32), s32 audio_channel, s32 flag) {
     s32 i;
-    s32 *p;
-    s32 r;
+    s32 *packet_buffer;
+    s32 skipped;
     D_001DA08C = alloc(0x1A0000, 0x40);
-    p = D_001DA0C0;
+    packet_buffer = D_001DA0C0;
     D_001DA090 = alloc(0x4FC80, 0x40);
     D_001DA094 = alloc(0x1010, 0x40);
     D_001DA088_003AF890 = alloc(0x14, 0x40);
@@ -55,13 +58,13 @@ s32 func_003AF890(s32 a, s32 b, s32 (*alloc)(s32, s32), s32 c, s32 flag) {
     D_001DA0B4_003AF890 = alloc(0xB8, 0x40);
     D_001DA0B8_003AF890 = alloc(0x68, 0x40);
     for (i = 1; i >= 0; i--) {
-        *p++ = alloc(0x4000, 0x80);
+        *packet_buffer++ = alloc(0x4000, 0x80);
     }
     func_003914A0(flag != 0, flag != 0);
-    func_003AFDD0(a, b, c);
-    r = func_003AFA58(D_001DA0B4_003AF890, D_001DA09C_003AF890, D_001DA0B0_003AF890);
+    func_003AFDD0(movie_start, movie_size, audio_channel);
+    skipped = func_003AFA58(D_001DA0B4_003AF890, D_001DA09C_003AF890, D_001DA0B0_003AF890);
     func_003AFFA8();
     D_001D4D40 = D_001D4D40 & ~0x80;
-    return r;
+    return skipped;
 }
 /* localdecomp:end func_003AF890 */

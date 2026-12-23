@@ -28,28 +28,31 @@ extern H_003B7AB0 *func_L01_00447490(void *, s32, s32);
 extern void func_003C4A40(void *, void *);
 extern s32 func_003A52A0(s32, s32, void *);
 
-void func_L32_003B7AB0(u8 *a0) {
-    V_003B7AB0 *v = *(V_003B7AB0 **)(a0 + 0x68);
-    H_003B7AB0 *h;
+/* Per-frame upkeep of the enemy spawner: color flash and hit cooldown timers, registers it in
+   the list of mobys in view, and applies queued damage, switching to state 0x42 when health runs
+   out. */
+void func_L32_003B7AB0(u8 *moby) {
+    V_003B7AB0 *pvars = *(V_003B7AB0 **)(moby + 0x68);
+    H_003B7AB0 *hit;
 
-    func_0038CAD0(&v->f74);
-    func_L01_0044ABD0(a0, v->f40);
-    if (func_L30_0034D8D8(a0 + 0x10, 1.0f) && a0[0x20] != 0x42) {
-        func_L32_0034B5A8(a0);
+    func_0038CAD0(&pvars->f74);
+    func_L01_0044ABD0(moby, pvars->f40);
+    if (func_L30_0034D8D8(moby + 0x10, 1.0f) && moby[0x20] != 0x42) {
+        func_L32_0034B5A8(moby);
     }
-    h = func_L01_00447490(a0, 0x10000, 0);
-    if (h != 0) {
-        a0[0xA8] = 0xFF;
-        if (h->f2C > 0.0f && a0[0x20] != 0x42 && v->f74 == 0) {
-            v->f47 = 0xFF;
-            func_003C4A40(a0, v->f40);
-            v->f0 -= h->f2C;
-            v->f74 = 12;
-            if (v->f0 <= 0.0f) {
-                func_003A52A0(2, 0, a0);
-                func_L01_004450F0(a0, 0x42, -1);
+    hit = func_L01_00447490(moby, 0x10000, 0);
+    if (hit != 0) {
+        moby[0xA8] = 0xFF;
+        if (hit->f2C > 0.0f && moby[0x20] != 0x42 && pvars->f74 == 0) {
+            pvars->f47 = 0xFF;
+            func_003C4A40(moby, pvars->f40);
+            pvars->f0 -= hit->f2C;
+            pvars->f74 = 12;
+            if (pvars->f0 <= 0.0f) {
+                func_003A52A0(2, 0, moby);
+                func_L01_004450F0(moby, 0x42, -1);
             } else {
-                func_003A52A0(1, 0, a0);
+                func_003A52A0(1, 0, moby);
             }
         }
     }

@@ -260,55 +260,59 @@ extern s32 func_0013A0F8();
 
 /* localdecomp:start func_00132D48 */
 typedef struct {
-    int f0;
+    int ref_buffer;
     int pad4;
-    int a[4];
-    int b[4];
+    int ref_mb0[4];
+    int ref_mb1[4];
     u8 pad28[0x12C - 0x28];
-    int n;
+    int job_count;
     u8 pad130[0x140 - 0x130];
 } Blk_132D48;
 typedef struct {
     u8 pad0[0x5A0];
     Blk_132D48 blk[2];
-    int f820;
+    int cur_buffer;
     u8 pad824[0x87C - 0x824];
-    int f87C;
+    int buffer_type;
 } S_132D48;
 extern u64 D_15BE40[];
 int func_00124920(void);
 void func_00124970(void);
 
-static inline u64 tag_132D48(u32 addr, int id, int qwc)
+/* Builds a DMA chain tag from an address, a tag id and a quadword count. */
+static inline u64 tag_132D48(u32 address, int id, int qwc)
 {
-    return ((u64)addr << 32) | ((u64)id << 28) | (u64)qwc;
+    return ((u64)address << 32) | ((u64)id << 28) | (u64)qwc;
 }
 
-void func_00132D48(S_132D48 *s)
+/* Builds a DMA chain that copies each queued pair of reference macroblocks into the scratchpad
+   buffer and starts it on the to-scratchpad channel. Does nothing unless the work buffers are in
+   scratchpad. */
+void func_00132D48(S_132D48 *dec)
 {
-    u64 *p;
+    u64 *tag;
     int i;
-    int n;
-    int idx;
-    int di;
+    int job_count;
+    int cur;
+    int interrupts_were_on;
     int id;
 
-    if (s->f87C == 0) {
-        idx = s->f820;
-        n = s->blk[idx].n;
-        p = (u64 *)(((u32)D_15BE40 & 0x0FFFFFFF) | 0x20000000);
-        for (i = 0; i < n; i++) {
-            p[0] = tag_132D48(s->blk[idx].a[i] & 0x0FFFFFFF, 3, 0x30);
-            p[2] = tag_132D48(s->blk[idx].b[i] & 0x0FFFFFFF, i == n - 1 ? 0 : 3, 0x30);
-            p += 4;
+    if (dec->buffer_type == 0) {
+        cur = dec->cur_buffer;
+        job_count = dec->blk[cur].job_count;
+        tag = (u64 *)(((u32)D_15BE40 & 0x0FFFFFFF) | 0x20000000);
+        for (i = 0; i < job_count; i++) {
+            tag[0] = tag_132D48(dec->blk[cur].ref_mb0[i] & 0x0FFFFFFF, 3, 0x30);
+            tag[2] = tag_132D48(dec->blk[cur].ref_mb1[i] & 0x0FFFFFFF, i == job_count - 1 ? 0 : 3, 0x30);
+            tag += 4;
         }
-        di = func_00124920();
+        interrupts_were_on = func_00124920();
         CpuSync();
-        *(volatile u32 *)0x1000D480 = s->blk[s->f820].f0;
+        *(volatile u32 *)0x1000D480 = dec->blk[dec->cur_buffer].ref_buffer;
         *(volatile u32 *)0x1000D430 = (u32)D_15BE40;
         *(volatile u32 *)0x1000D420 = 0;
         *(volatile u32 *)0x1000D400 = 0x105;
-        if (di) {
+        if (interrupts_were_on) {
             func_00124970();
         }
     }

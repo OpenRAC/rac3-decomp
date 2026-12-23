@@ -9,31 +9,33 @@ __asm__(".extern D_001DF458_sda, 4");
 
 extern u8 *func_L07_00333918(u8 *);
 
-void func_L07_00334588(u8 *a0) {
-    u8 *s = func_L07_00333918(a0);
-    s16 v = *(s16 *)(s + 0xC);
-    u16 *p;
-    u8 *e;
-    u8 *t;
-    s16 h;
+/* Removes an enemy from the attack order, moving every later token holder of its class and group
+   up one place. */
+void func_L07_00334588(u8 *moby) {
+    u8 *block = func_L07_00333918(moby);
+    s16 order = *(s16 *)(block + 0xC);
+    u16 *member;
+    u8 *other;
+    u8 *other_block;
+    s16 other_order;
 
-    if (v == -1) return;
-    p = D_L07_0021C020[a0[0x21]];
-    while (a0[0x21] != 0xFF && a0[0x21] <= D_001DF458_sda && p != 0 &&
-           ((s16)p[-1] >= 0 || p == D_L07_0021C020[a0[0x21]])) {
-        e = D_L07_001DF41C + ((*p & 0x7FFF) << 8);
-        if (e == 0) break;
-        if (e != a0 && *(s16 *)(e + 0xAA) == *(s16 *)(a0 + 0xAA) && e[0x20] != 1) {
-            t = func_L07_00333918(e);
-            if (t[0x1C] == 1) {
-                h = *(s16 *)(t + 0xC);
-                if (h != -1 && h >= v) {
-                    *(u16 *)(t + 0xC) = *(u16 *)(t + 0xC) - 1;
+    if (order == -1) return;
+    member = D_L07_0021C020[moby[0x21]];
+    while (moby[0x21] != 0xFF && moby[0x21] <= D_001DF458_sda && member != 0 &&
+           ((s16)member[-1] >= 0 || member == D_L07_0021C020[moby[0x21]])) {
+        other = D_L07_001DF41C + ((*member & 0x7FFF) << 8);
+        if (other == 0) break;
+        if (other != moby && *(s16 *)(other + 0xAA) == *(s16 *)(moby + 0xAA) && other[0x20] != 1) {
+            other_block = func_L07_00333918(other);
+            if (other_block[0x1C] == 1) {
+                other_order = *(s16 *)(other_block + 0xC);
+                if (other_order != -1 && other_order >= order) {
+                    *(u16 *)(other_block + 0xC) = *(u16 *)(other_block + 0xC) - 1;
                 }
             }
         }
-        p++;
+        member++;
     }
-    *(s16 *)(s + 0xC) = -1;
+    *(s16 *)(block + 0xC) = -1;
 }
 /* localdecomp:end func_L07_00334588 */

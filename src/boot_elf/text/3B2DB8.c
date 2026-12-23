@@ -24,6 +24,8 @@ extern void func_003B3038();
 extern void func_003B0140(void);
 extern s32 func_003B1D58(u8 *);
 extern u8 *D_001DA0B4[];
+/* MPEG no-data callback: yields to other threads and then feeds the IPU more of the input
+   buffer. Returns 1. */
 s32 func_003B2DB8(void) {
     func_003B0140();
     func_003B1D58(D_001DA0B4[0] + 0x48);
@@ -35,6 +37,7 @@ s32 func_003B2DB8(void) {
 extern s32 func_003B1F40(void *);
 extern u8 *D_001DA0B4[];
 
+/* MPEG stop-DMA callback: stops the input DMA of the global video decoder. Returns 1. */
 s32 func_003B2DE8(void) {
     func_003B1F40(D_001DA0B4[0] + 0x48);
     return 1;
@@ -45,6 +48,7 @@ s32 func_003B2DE8(void) {
 extern s32 func_003B2050(void *);
 extern u8 *D_001DA0B4[];
 
+/* MPEG restart-DMA callback: resumes the input DMA of the global video decoder. Returns 1. */
 s32 func_003B2E10(void) {
     func_003B2050(D_001DA0B4[0] + 0x48);
     return 1;
@@ -55,42 +59,46 @@ s32 func_003B2E10(void) {
 typedef struct { unsigned long a, b, c; } Q_3AD4D8;
 extern u8 *D_001DA0B4[];
 extern s32 func_003B2698(u8 *, Q_3AD4D8 *);
-s32 func_003B2E38(s32 unused, u8 *out) {
-    Q_3AD4D8 t;
-    func_003B2698(D_001DA0B4[0] + 0x48, &t);
-    *(unsigned long *)(out + 8) = t.a;
-    *(unsigned long *)(out + 0x10) = t.b;
+/* MPEG timestamp callback: stores the PTS and DTS of the data being decoded in the callback data
+   at +8 and +0x10. Returns 1. */
+s32 func_003B2E38(s32 mpeg, u8 *callback_data) {
+    Q_3AD4D8 stamp;
+    func_003B2698(D_001DA0B4[0] + 0x48, &stamp);
+    *(unsigned long *)(callback_data + 8) = stamp.a;
+    *(unsigned long *)(callback_data + 0x10) = stamp.b;
     return 1;
 }
 /* localdecomp:end func_003B2E38 */
 
 /* localdecomp:start func_003B2E80 */
 extern void func_11A0B0();
-s32 func_003B2E80(u8 *a, s32 sz, u8 *b, s32 off, u8 *src1, s32 len1, u8 *src2, s32 len2) {
-    s32 d;
-    if (sz + off < len1 + len2) return 0;
-    if (len1 >= sz) {
-        d = sz - len1;
-        func_11A0B0(a, src1, sz);
-        func_11A0B0(b, src1 + sz, len1 - sz);
-        func_11A0B0(b + len1 - sz, src2, len2);
+/* Copies two source spans into two destination spans, as func_003B1590 does. Returns the number
+   of bytes copied, or 0 if they do not all fit. */
+s32 func_003B2E80(u8 *dst0, s32 dst0_len, u8 *dst1, s32 dst1_len, u8 *first_src, s32 first_len, u8 *second_src, s32 second_len) {
+    s32 dst0_left;
+    if (dst0_len + dst1_len < first_len + second_len) return 0;
+    if (first_len >= dst0_len) {
+        dst0_left = dst0_len - first_len;
+        func_11A0B0(dst0, first_src, dst0_len);
+        func_11A0B0(dst1, first_src + dst0_len, first_len - dst0_len);
+        func_11A0B0(dst1 + first_len - dst0_len, second_src, second_len);
     } else {
-        d = sz - len1;
-        if (len2 >= d) {
-            func_11A0B0(a, src1, len1);
-            func_11A0B0(a + len1, src2, d);
-            func_11A0B0(b, src2 + sz - len1, len2 - d);
+        dst0_left = dst0_len - first_len;
+        if (second_len >= dst0_left) {
+            func_11A0B0(dst0, first_src, first_len);
+            func_11A0B0(dst0 + first_len, second_src, dst0_left);
+            func_11A0B0(dst1, second_src + dst0_len - first_len, second_len - dst0_left);
         } else {
-            func_11A0B0(a, src1, len1);
-            func_11A0B0(a + len1, src2, len2);
+            func_11A0B0(dst0, first_src, first_len);
+            func_11A0B0(dst0 + first_len, second_src, second_len);
         }
     }
-    return len1 + len2;
+    return first_len + second_len;
 }
 /* localdecomp:end func_003B2E80 */
 
 typedef struct {
-    s32 stream;
+    s32 frame_data;
     u8 *entries;
     s32 write_index;
     s32 count;
@@ -98,11 +106,11 @@ typedef struct {
 } Queue_003AD650;
 /* localdecomp:start func_003B2FB0 */
 /* Same source as its frontbin twin func_003B2BF8, in src/frontbin/3B2A00.c. */
-void func_003B2FB0(volatile Queue_003AD650 *queue, s32 stream, u8 *entries, s32 capacity) {
+void func_003B2FB0(volatile Queue_003AD650 *queue, s32 frame_data, u8 *tags, s32 capacity) {
     s32 index = 0;
     queue->count = 0;
-    queue->stream = stream;
-    do { queue->entries = entries; queue->capacity = capacity; } while (0);
+    queue->frame_data = frame_data;
+    do { queue->entries = tags; queue->capacity = capacity; } while (0);
     queue->write_index = 0;
     if (capacity > 0) {
         do {
@@ -115,60 +123,69 @@ void func_003B2FB0(volatile Queue_003AD650 *queue, s32 stream, u8 *entries, s32 
 /* localdecomp:end func_003B2FB0 */
 
 /* localdecomp:start func_003B3008 */
+/* Empty: the video output queue needs no cleanup. */
 s32 func_003B3008(void) {
 }
 /* localdecomp:end func_003B3008 */
 
 /* localdecomp:start func_003B3010 */
-void func_003B3010(void *p) {
-    *(volatile s32 *)((u8 *)p + 0xC) = 0;
-    *(volatile s32 *)((u8 *)p + 0x8) = 0;
+/* Empties the video output queue. */
+void func_003B3010(void *queue) {
+    *(volatile s32 *)((u8 *)queue + 0xC) = 0;
+    *(volatile s32 *)((u8 *)queue + 0x8) = 0;
 }
 /* localdecomp:end func_003B3010 */
 
 /* localdecomp:start func_003B3020 */
-s32 func_003B3020(void *a0) {
-    return *(s32 *)((u8 *)a0 + 0xc) == *(s32 *)((u8 *)a0 + 0x10);
+/* Returns whether the video output queue is full. */
+s32 func_003B3020(void *queue) {
+    return *(s32 *)((u8 *)queue + 0xc) == *(s32 *)((u8 *)queue + 0x10);
 }
 /* localdecomp:end func_003B3020 */
 
 /* localdecomp:start func_003B3038 */
-typedef struct { s32 x0; s32 x4; volatile s32 x8; volatile s32 xC; s32 x10; } S_3AD6D8;
+typedef struct { s32 frames; s32 tags; volatile s32 write_index; volatile s32 count; s32 capacity; } S_3AD6D8;
 void func_124920(void);
 void func_124970(void);
-void func_003B3038(S_3AD6D8 *p) {
+/* Commits the frame just decoded: marks it ready (status 2), then advances the write index and
+   count with interrupts off. */
+void func_003B3038(S_3AD6D8 *queue) {
     func_124920();
-    *(s32 *)(p->x8 * 0x27E40 + p->x4) = 2;
-    p->xC++;
-    p->x8 = (p->x8 + 1) % p->x10;
+    *(s32 *)(queue->write_index * 0x27E40 + queue->tags) = 2;
+    queue->count++;
+    queue->write_index = (queue->write_index + 1) % queue->capacity;
     func_124970();
 }
 /* localdecomp:end func_003B3038 */
 
 /* localdecomp:start func_003B30A8 */
-s32 func_003B30A8(s32 *p) {
-    if (func_003B3020(p)) return 0;
-    return p[0] + p[2] * 0xD0000;
+/* Returns the frame to decode into next, or 0 if the queue is full. */
+s32 func_003B30A8(s32 *queue) {
+    if (func_003B3020(queue)) return 0;
+    return queue[0] + queue[2] * 0xD0000;
 }
 /* localdecomp:end func_003B30A8 */
 
 /* localdecomp:start func_003B30E8 */
-s32 func_003B30E8(void *p) {
-    return *(s32 *)((u8 *)p + 0xC) == 0;
+/* Returns whether the video output queue is empty. */
+s32 func_003B30E8(void *queue) {
+    return *(s32 *)((u8 *)queue + 0xC) == 0;
 }
 /* localdecomp:end func_003B30E8 */
 
 /* localdecomp:start func_003B30F8 */
-typedef struct { s32 x0; s32 x4; volatile s32 x8; volatile s32 xC; s32 x10; } S_3AD798;
-s32 func_003B30F8(S_3AD798 *p) {
- if (func_003B30E8(p)) return 0; return p->x4 + ((p->x8 - p->xC + p->x10) % p->x10) * 0x27E40;
+typedef struct { s32 x0; s32 tags; volatile s32 write_index; volatile s32 count; s32 capacity; } S_3AD798;
+/* Returns the packet entry of the oldest queued frame, or 0 if the queue is empty. */
+s32 func_003B30F8(S_3AD798 *queue) {
+ if (func_003B30E8(queue)) return 0; return queue->tags + ((queue->write_index - queue->count + queue->capacity) % queue->capacity) * 0x27E40;
 }
 /* localdecomp:end func_003B30F8 */
 
 /* localdecomp:start func_003B3158 */
-void func_003B3158(volatile s32 *p) {
-    if (p[3] > 0) {
-        p[3]--;
+/* Releases the oldest queued frame by lowering the count, if the queue is not empty. */
+void func_003B3158(volatile s32 *queue) {
+    if (queue[3] > 0) {
+        queue[3]--;
     }
 }
 /* localdecomp:end func_003B3158 */
@@ -179,20 +196,21 @@ LINKER_REMNANT("asm/boot_elf/remnants", func_003B3178);
 extern s32 D_001DA0E8;
 extern s32 D_001DA0FC;
 extern s32 *func_003E5CD0(s32 *);
-s32 *func_003B3180(s32 idx) {
+/* Returns GUI page `page_index` of four static page objects, constructing them all on first use. */
+s32 *func_003B3180(s32 page_index) {
     s32 i;
-    s32 *p;
+    s32 *page;
     if (D_001DA0FC == 0) {
-        p = &D_001DA0E8;
+        page = &D_001DA0E8;
         i = 4;
         do {
-            func_003E5CD0(p);
+            func_003E5CD0(page);
             i--;
-            p++;
+            page++;
         } while (i != -1);
         D_001DA0FC = 1;
     }
-    return &D_001DA0E8 + idx;
+    return &D_001DA0E8 + page_index;
 }
 /* localdecomp:end func_003B3180 */
 

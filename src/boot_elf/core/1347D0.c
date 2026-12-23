@@ -121,85 +121,92 @@ extern char D_00151ED0[];
 
 /* localdecomp:start func_001347D0 */
 extern u8 D_00151F00[];
-void func_001347D0(s32 a) {
-    func_0013A0F8(a, D_00151F00);
+/* Reports that the sequence scalable extension is not implemented. */
+void func_001347D0(s32 dec) {
+    func_0013A0F8(dec, D_00151F00);
 }
 /* localdecomp:end func_001347D0 */
 
 /* localdecomp:start func_001347E0 */
 extern u8 D_00151F30[];
-void func_001347E0(s32 a) {
-    func_0013A0F8(a, D_00151F30);
+/* Reports an unknown extension. */
+void func_001347E0(s32 dec) {
+    func_0013A0F8(dec, D_00151F30);
 }
 /* localdecomp:end func_001347E0 */
 
 /* localdecomp:start func_001347F0 */
 typedef struct {
     u8 pad0[0xE8];
-    s32 fE8;
+    s32 first_structure;
     u8 padEC[0x174 - 0xEC];
     s32 f174;
     s32 f178;
     s32 f17C;
     s32 f180;
-    s32 f184;
-    s32 f188;
-    s32 f18C;
-    s32 f190;
-    s32 f194;
-    s32 f198;
+    s32 picture_structure;
+    s32 top_field_first;
+    s32 frame_pred_frame_dct;
+    s32 concealment_vectors;
+    s32 repeat_first_field;
+    s32 progressive_frame;
 } C_1347F0;
 
-void func_001347F0(C_1347F0 *c)
+/* Parses the MPEG-2 picture coding extension: the four f_codes, picture structure and frame
+   flags, passing DC precision and the quantizer scale, VLC format and scan choices to the IPU
+   control register. */
+void func_001347F0(C_1347F0 *dec)
 {
-    s32 v;
+    s32 bits;
     s32 composite;
     u8 v_axis, field_sequence, sub_carrier, burst_amplitude, sub_carrier_phase;
 
-    c->f174 = func_00132888(c, 4);
-    c->f178 = func_00132888(c, 4);
-    c->f17C = func_00132888(c, 4);
-    c->f180 = func_00132888(c, 4);
-    v = func_00132888(c, 2);
-    *(volatile u32 *)0x10002010 = (*(u32 *)0x10002010 & 0xFFFCFFFF) | (v << 16);
-    v = func_00132888(c, 2);
-    c->f184 = v;
-    if (c->fE8 == 0) {
-        c->fE8 = v;
+    dec->f174 = func_00132888(dec, 4);
+    dec->f178 = func_00132888(dec, 4);
+    dec->f17C = func_00132888(dec, 4);
+    dec->f180 = func_00132888(dec, 4);
+    bits = func_00132888(dec, 2);
+    *(volatile u32 *)0x10002010 = (*(u32 *)0x10002010 & 0xFFFCFFFF) | (bits << 16);
+    bits = func_00132888(dec, 2);
+    dec->picture_structure = bits;
+    if (dec->first_structure == 0) {
+        dec->first_structure = bits;
     }
-    c->f188 = func_00132888(c, 1);
-    c->f18C = func_00132888(c, 1);
-    c->f190 = func_00132888(c, 1);
-    v = func_00132888(c, 1);
-    *(volatile u32 *)0x10002010 = (*(u32 *)0x10002010 & 0xFFBFFFFF) | (v << 22);
-    v = func_00132888(c, 1);
-    *(volatile u32 *)0x10002010 = (*(u32 *)0x10002010 & 0xFFDFFFFF) | (v << 21);
-    v = func_00132888(c, 1);
-    *(volatile u32 *)0x10002010 = (*(u32 *)0x10002010 & 0xFFEFFFFF) | (v << 20);
-    c->f194 = func_00132888(c, 1);
-    func_00132888(c, 1);
-    c->f198 = func_00132888(c, 1);
-    composite = func_00132888(c, 1);
+    dec->top_field_first = func_00132888(dec, 1);
+    dec->frame_pred_frame_dct = func_00132888(dec, 1);
+    dec->concealment_vectors = func_00132888(dec, 1);
+    bits = func_00132888(dec, 1);
+    *(volatile u32 *)0x10002010 = (*(u32 *)0x10002010 & 0xFFBFFFFF) | (bits << 22);
+    bits = func_00132888(dec, 1);
+    *(volatile u32 *)0x10002010 = (*(u32 *)0x10002010 & 0xFFDFFFFF) | (bits << 21);
+    bits = func_00132888(dec, 1);
+    *(volatile u32 *)0x10002010 = (*(u32 *)0x10002010 & 0xFFEFFFFF) | (bits << 20);
+    dec->repeat_first_field = func_00132888(dec, 1);
+    func_00132888(dec, 1);
+    dec->progressive_frame = func_00132888(dec, 1);
+    composite = func_00132888(dec, 1);
     if (composite) {
-        v_axis = func_00132888(c, 1);
-        field_sequence = func_00132888(c, 3);
-        sub_carrier = func_00132888(c, 1);
-        burst_amplitude = func_00132888(c, 7);
-        sub_carrier_phase = func_00132888(c, 8);
+        v_axis = func_00132888(dec, 1);
+        field_sequence = func_00132888(dec, 3);
+        sub_carrier = func_00132888(dec, 1);
+        burst_amplitude = func_00132888(dec, 7);
+        sub_carrier_phase = func_00132888(dec, 8);
     }
 }
 /* localdecomp:end func_001347F0 */
 
 /* localdecomp:start func_001349D8 */
 extern u8 D_00151F48[];
-void func_001349D8(s32 a) {
-    func_0013A0F8(a, D_00151F48);
+/* Reports that the picture spatial scalable extension is not supported. */
+void func_001349D8(s32 dec) {
+    func_0013A0F8(dec, D_00151F48);
 }
 /* localdecomp:end func_001349D8 */
 
 /* localdecomp:start func_001349E8 */
 extern u8 D_00151F80[];
-void func_001349E8(s32 a) {
-    func_0013A0F8(a, D_00151F80);
+/* Reports that the picture temporal scalable extension is not supported. */
+void func_001349E8(s32 dec) {
+    func_0013A0F8(dec, D_00151F80);
 }
 /* localdecomp:end func_001349E8 */

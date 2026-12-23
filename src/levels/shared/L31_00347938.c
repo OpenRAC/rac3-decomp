@@ -18,67 +18,70 @@ extern s32 func_L01_003FB640(void *, s32, u8 *, f32);
 extern s32 func_L31_00346838(void *, void *, void *, s32, f32, f32);
 extern s32 func_L30_003445B8(u8 *);
 extern s32 func_L30_00343830(u8 *, void *, void *, f32);
-void func_L31_00347938(u8 *owner, vu0_v4 *pos, vu0_v4 *mv, vu0_v4 *axis, f32 range, f32 depth, f32 hi, f32 loT, f32 k, f32 kk, f32 zoff, s32 flag) {
-    vu0_v4 s0, s10, s20, s30, s40, s50, s60;
-    f32 lim;
-    s32 hit, extra;
+/* Moves a body with velocity mv under gravity along axis: checks for ground, damps sideways and
+   falling speed past their limits, collides a sphere with the world and the moby touched, and
+   updates pos. */
+void func_L31_00347938(u8 *owner, vu0_v4 *pos, vu0_v4 *velocity, vu0_v4 *axis, f32 radius, f32 ground_speed_max, f32 air_speed_max, f32 fall_speed_max, f32 damping, f32 braking, f32 center_height, s32 force_ground) {
+    vu0_v4 next, center, delta, along, across, s50, tmp;
+    f32 speed_limit;
+    s32 grounded, extra;
     u8 *moby;
 
-    func_0038CE20(&s30, axis, func_0038CE68(axis, mv) / func_0038CE68(axis, axis));
-    vec_sub_ab(&s40, mv, &s30);
-    hit = func_L31_00346838(owner, pos, axis, flag, range, zoff);
-    if (hit == 0 || func_0038CE68(axis, &s30) < 0.0f) {
-        vec_add_ab(&s30, &s30, axis);
-        lim = hi;
+    func_0038CE20(&along, axis, func_0038CE68(axis, velocity) / func_0038CE68(axis, axis));
+    vec_sub_ab(&across, velocity, &along);
+    grounded = func_L31_00346838(owner, pos, axis, force_ground, radius, center_height);
+    if (grounded == 0 || func_0038CE68(axis, &along) < 0.0f) {
+        vec_add_ab(&along, &along, axis);
+        speed_limit = air_speed_max;
     } else {
-        lim = depth;
-        qzero(&s30);
+        speed_limit = ground_speed_max;
+        qzero(&along);
     }
-    if (lim < func_0038CEA8(&s40)) {
-        func_0038CE20(&s40, &s40, 1.0f - k);
-        func_0038CF68(&s60, &s40, kk);
-        vec_sub_ab(&s40, &s40, &s60);
+    if (speed_limit < func_0038CEA8(&across)) {
+        func_0038CE20(&across, &across, 1.0f - damping);
+        func_0038CF68(&tmp, &across, braking);
+        vec_sub_ab(&across, &across, &tmp);
     }
-    if (loT < func_0038CEA8(&s30)) {
-        func_0038CE20(&s30, &s30, 1.0f - k);
-        func_0038CF68(&s60, &s30, kk);
-        vec_sub_ab(&s30, &s30, &s60);
+    if (fall_speed_max < func_0038CEA8(&along)) {
+        func_0038CE20(&along, &along, 1.0f - damping);
+        func_0038CF68(&tmp, &along, braking);
+        vec_sub_ab(&along, &along, &tmp);
     }
-    vec_add_ab(mv, &s30, &s40);
-    s10 = *pos;
-    s10.z += zoff;
-    vec_add_ab(&s0, &s10, mv);
-    if (func_L01_003FB640(&s0, 2, owner, range + D_L31_001DCFCC) != 0) {
+    vec_add_ab(velocity, &along, &across);
+    center = *pos;
+    center.z += center_height;
+    vec_add_ab(&next, &center, velocity);
+    if (func_L01_003FB640(&next, 2, owner, radius + D_L31_001DCFCC) != 0) {
         moby = *(u8 **)(D_L31_001E9180 + 0x18);
         extra = 0;
-        hit = 0;
+        grounded = 0;
         if (moby != 0) {
             u8 *o2 = 0;
             if (func_L30_003445B8(moby) == 0) {
                 return;
             }
-            if (func_L30_00343830(moby, &s60, &s10, range + D_L31_001DCFCC) == 0) {
+            if (func_L30_00343830(moby, &tmp, &center, radius + D_L31_001DCFCC) == 0) {
                 return;
             }
             if (*(u16 *)(moby + 0x34) & 0x20) {
                 o2 = *(u8 **)(*(u8 **)(moby + 0x68) + 8);
             }
             if (o2 != 0 && func_0038CEA8(o2 + 0x10) > 0.0f) {
-                vec_add_ab(&s0, &s0, o2 + 0x10);
-                hit = 1;
+                vec_add_ab(&next, &next, o2 + 0x10);
+                grounded = 1;
             }
         }
-        if (!(func_0038CF00(&D_L31_001E91A0, &s0) <= range) && hit == 0) {
+        if (!(func_0038CF00(&D_L31_001E91A0, &next) <= radius) && grounded == 0) {
             goto done;
         }
-        vec_sub_ab(&s50, &s0, &D_L31_001E91A0);
+        vec_sub_ab(&s50, &next, &D_L31_001E91A0);
         func_0038CF68(&s50, &s50, 1.0f);
-        func_0038CF68(&s50, &s50, range);
-        vec_add_ab(&s0, &s50, &D_L31_001E91A0);
+        func_0038CF68(&s50, &s50, radius);
+        vec_add_ab(&next, &s50, &D_L31_001E91A0);
     }
 done:
-    vec_sub_ab(&s20, &s0, &s10);
-    vec_add_ab(pos, &s20, pos);
-    s10 = s0;
+    vec_sub_ab(&delta, &next, &center);
+    vec_add_ab(pos, &delta, pos);
+    center = next;
 }
 /* localdecomp:end func_L31_00347938 */

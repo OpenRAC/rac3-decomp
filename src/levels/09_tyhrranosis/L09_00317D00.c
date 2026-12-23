@@ -40,75 +40,79 @@ extern void func_003972A0(s32, void *, f32, f32, f32, f32, f32);
 extern void func_L09_00317890(void *, s32, void *, void *, long);
 extern void func_L09_00317B20(void *, void *, long);
 
+/* Draws the radar: the dial, then a blip for the moby in pvar +0x68 (unless the hero is in state
+   0x31), one for each live moby of the group in pvar +0x04, and the fixed marker when its flag
+   is set. */
 void func_L09_00317D00(void) {
-    V_00317D00 pos;
-    V_00317D00 rot;
-    M_00317D00 mtx;
-    V_00317D00 dir;
-    V_00317D00 a;
-    V_00317D00 b;
-    S_00317D00 s;
-    u8 *st = *(u8 **)(D_L09_001DC710 + 0x68);
-    long t = func_00389598(0x3B);
-    f32 fx, fy;
-    f32 sx, sy;
-    s32 c;
-    s32 idx;
-    u16 *p;
-    u8 *e;
+    V_00317D00 hero_up;
+    V_00317D00 angles;
+    M_00317D00 angle_matrix;
+    V_00317D00 radar_matrix;
+    V_00317D00 reference_axis;
+    V_00317D00 up_row;
+    S_00317D00 dial;
+    u8 *pvars = *(u8 **)(D_L09_001DC710 + 0x68);
+    long texture = func_00389598(0x3B);
+    f32 screen_width, screen_height;
+    f32 half_width, half_height;
+    s32 color;
+    s32 moby_index;
+    u16 *member;
+    u8 *target;
 
-    qzero(&rot);
-    rot.z = -1.57079637f;
-    func_0038D308(&mtx, &rot);
-    pos = *(V_00317D00 *)(D_001A4BE0.x25C0 + 0xE0);
-    a = D_L09_001E2F10;
-    b = pos;
-    func_0038CE90(&dir, &a, &b);
-    func_0038CF68(&dir, &dir, 1.0f);
-    func_0038D5F0(&dir, &dir, &mtx);
-    func_L01_0040EE50(&dir, &dir);
-    fx = (f32)D_001D4BC0;
-    fy = (f32)D_001D4BC4;
-    c = D_L09_001DC71C;
-    s.c[3] = c;
-    s.c[2] = c;
-    s.c[1] = c;
-    s.c[0] = c;
-    s.x = fx * 0.86650002f;
-    s.y = fy * 0.838999987f;
-    sx = fx * 0.0130000003f;
-    sy = fy * 0.0160000008f;
-    func_003972A0(func_00396968(0xE99A, 3), &s, s.x, s.y, sx, sy, 0.0f);
+    qzero(&angles);
+    angles.z = -1.57079637f;
+    func_0038D308(&angle_matrix, &angles);
+    hero_up = *(V_00317D00 *)(D_001A4BE0.x25C0 + 0xE0);
+    reference_axis = D_L09_001E2F10;
+    up_row = hero_up;
+    /* radar_matrix, reference_axis and up_row are used together as the three rows of one matrix. */
+    func_0038CE90(&radar_matrix, &reference_axis, &up_row);
+    func_0038CF68(&radar_matrix, &radar_matrix, 1.0f);
+    func_0038D5F0(&radar_matrix, &radar_matrix, &angle_matrix);
+    func_L01_0040EE50(&radar_matrix, &radar_matrix);
+    screen_width = (f32)D_001D4BC0;
+    screen_height = (f32)D_001D4BC4;
+    color = D_L09_001DC71C;
+    dial.c[3] = color;
+    dial.c[2] = color;
+    dial.c[1] = color;
+    dial.c[0] = color;
+    dial.x = screen_width * 0.86650002f;
+    dial.y = screen_height * 0.838999987f;
+    half_width = screen_width * 0.0130000003f;
+    half_height = screen_height * 0.0160000008f;
+    func_003972A0(func_00396968(0xE99A, 3), &dial, dial.x, dial.y, half_width, half_height, 0.0f);
 
     if (D_001A4BE0.x25C4 != 0x31) {
-        idx = *(s32 *)(st + 0x68);
-        if (idx != -1) {
-            e = D_L09_001E009C_sda + (idx << 8);
-            if (e != 0 && e[0x20] != 0xFE && e[0x20] != 0xFD) {
-                func_L09_00317890(e, 1, &pos, &dir, t);
+        moby_index = *(s32 *)(pvars + 0x68);
+        if (moby_index != -1) {
+            target = D_L09_001E009C_sda + (moby_index << 8);
+            if (target != 0 && target[0x20] != 0xFE && target[0x20] != 0xFD) {
+                func_L09_00317890(target, 1, &hero_up, &radar_matrix, texture);
             }
         }
     }
 
-    for (p = D_L09_0021CDA0[*(s32 *)(st + 4)];
-         (*(s32 *)(st + 4) & 0xFF) != 0xFF && *(s32 *)(st + 4) <= D_L09_001E00D8_sda && p != 0 &&
-         ((s16)p[-1] >= 0 || p == D_L09_0021CDA0[*(s32 *)(st + 4)]);
-         p++) {
-        u8 *m = D_L09_001E009C + ((*p & 0x7FFF) << 8);
-        if (m == 0) {
+    for (member = D_L09_0021CDA0[*(s32 *)(pvars + 4)];
+         (*(s32 *)(pvars + 4) & 0xFF) != 0xFF && *(s32 *)(pvars + 4) <= D_L09_001E00D8_sda && member != 0 &&
+         ((s16)member[-1] >= 0 || member == D_L09_0021CDA0[*(s32 *)(pvars + 4)]);
+         member++) {
+        u8 *member_moby = D_L09_001E009C + ((*member & 0x7FFF) << 8);
+        if (member_moby == 0) {
             break;
         }
-        if (m[0x20] == 0xFE) {
+        if (member_moby[0x20] == 0xFE) {
             continue;
         }
-        if (m[0x20] == 0xFD) {
+        if (member_moby[0x20] == 0xFD) {
             continue;
         }
-        func_L09_00317890(m, 3, &pos, &dir, t);
+        func_L09_00317890(member_moby, 3, &hero_up, &radar_matrix, texture);
     }
 
     if ((D_00142BA0[0x94 / 4] & 0x800000) && D_0014271D[0] == 0) {
-        func_L09_00317B20(&pos, &dir, t);
+        func_L09_00317B20(&hero_up, &radar_matrix, texture);
     }
 }
 /* localdecomp:end func_L09_00317D00 */

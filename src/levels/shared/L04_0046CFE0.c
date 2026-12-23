@@ -6,65 +6,67 @@ extern s32 func_L01_0045C150(void *, void *, s32, s32);
 extern s32 func_L01_0045D218(void *, void *);
 extern f32 func_0038CF38(void *, void *);
 
-s32 func_L04_0046CFE0(u8 *self, u8 *path) {
-    u8 *p;
-    f32 d;
-    f32 thr;
-    f32 d2;
-    s32 cur;
-    s32 tgt;
-    if (*(s16 *)(self + 0xAA) == 0x1BDC) {
-        p = func_L01_0045B958(self);
-        if (p == 0) {
+/* Walks the moby along a path one node at a time toward its goal node, moving the node index by
+   one when close enough. Returns 1 once the goal node is reached, otherwise 0. */
+s32 func_L04_0046CFE0(u8 *moby, u8 *path) {
+    u8 *walker;
+    f32 distance;
+    f32 reach_radius;
+    f32 distance2;
+    s32 node;
+    s32 goal_node;
+    if (*(s16 *)(moby + 0xAA) == 0x1BDC) {
+        walker = func_L01_0045B958(moby);
+        if (walker == 0) {
             return 0;
         }
-        if (path != *(u8 **)(p + 0xC4)) {
-            func_L01_0045C150(self, path, -1, 0);
+        if (path != *(u8 **)(walker + 0xC4)) {
+            func_L01_0045C150(moby, path, -1, 0);
         }
-        func_L01_0045D218(self, path + (*(s16 *)(p + 0xC8) * 16 + 0x10));
-        if (*(s32 *)(p + 0x38) & 0x400) {
-            d = func_0038CF38(self + 0x10, path + (*(s16 *)(p + 0xC8) * 16 + 0x10));
+        func_L01_0045D218(moby, path + (*(s16 *)(walker + 0xC8) * 16 + 0x10));
+        if (*(s32 *)(walker + 0x38) & 0x400) {
+            distance = func_0038CF38(moby + 0x10, path + (*(s16 *)(walker + 0xC8) * 16 + 0x10));
         } else {
-            d = func_0038CF38(self + 0x10, path + (*(s16 *)(p + 0xC8) * 16 + 0x10));
+            distance = func_0038CF38(moby + 0x10, path + (*(s16 *)(walker + 0xC8) * 16 + 0x10));
         }
-        thr = (*(s32 *)(p + 0x38) & 0x400) ? 0.5f : 0.85f;
-        if (d <= thr) {
-            tgt = *(s16 *)(p + 0xCA);
-            cur = *(s16 *)(p + 0xC8);
-            if (tgt == cur) {
+        reach_radius = (*(s32 *)(walker + 0x38) & 0x400) ? 0.5f : 0.85f;
+        if (distance <= reach_radius) {
+            goal_node = *(s16 *)(walker + 0xCA);
+            node = *(s16 *)(walker + 0xC8);
+            if (goal_node == node) {
                 return 1;
             }
-            if (tgt < cur) {
-                *(u16 *)(p + 0xC8) = *(u16 *)(p + 0xC8) - 1;
+            if (goal_node < node) {
+                *(u16 *)(walker + 0xC8) = *(u16 *)(walker + 0xC8) - 1;
             } else {
-                *(u16 *)(p + 0xC8) = *(u16 *)(p + 0xC8) + 1;
+                *(u16 *)(walker + 0xC8) = *(u16 *)(walker + 0xC8) + 1;
             }
         }
         return 0;
     } else {
-        p = func_L01_0045B958(self);
-        if (p == 0) {
+        walker = func_L01_0045B958(moby);
+        if (walker == 0) {
             return 0;
         }
-        if (path != *(u8 **)(p + 0xC4)) {
-            func_L01_0045C150(self, path, -1, 0);
+        if (path != *(u8 **)(walker + 0xC4)) {
+            func_L01_0045C150(moby, path, -1, 0);
         }
-        func_L01_0045D218(self, path + (*(s16 *)(p + 0xCA) * 16 + 0x10));
-        if (*(s32 *)(p + 0x38) & 0x400) {
-            d2 = func_0038CF38(self + 0x10, path + (*(s16 *)(p + 0xCA) * 16 + 0x10));
+        func_L01_0045D218(moby, path + (*(s16 *)(walker + 0xCA) * 16 + 0x10));
+        if (*(s32 *)(walker + 0x38) & 0x400) {
+            distance2 = func_0038CF38(moby + 0x10, path + (*(s16 *)(walker + 0xCA) * 16 + 0x10));
         } else {
-            d2 = func_0038CF38(self + 0x10, path + (*(s16 *)(p + 0xCA) * 16 + 0x10));
+            distance2 = func_0038CF38(moby + 0x10, path + (*(s16 *)(walker + 0xCA) * 16 + 0x10));
         }
-        if (d2 <= 0.5f) {
-            tgt = *(s16 *)(p + 0xCA);
-            cur = *(s16 *)(p + 0xC8);
-            if (tgt == cur) {
+        if (distance2 <= 0.5f) {
+            goal_node = *(s16 *)(walker + 0xCA);
+            node = *(s16 *)(walker + 0xC8);
+            if (goal_node == node) {
                 return 1;
             }
-            if (tgt < cur) {
-                *(u16 *)(p + 0xC8) = *(u16 *)(p + 0xC8) - 1;
+            if (goal_node < node) {
+                *(u16 *)(walker + 0xC8) = *(u16 *)(walker + 0xC8) - 1;
             } else {
-                *(u16 *)(p + 0xC8) = *(u16 *)(p + 0xC8) + 1;
+                *(u16 *)(walker + 0xC8) = *(u16 *)(walker + 0xC8) + 1;
             }
         }
         return 0;

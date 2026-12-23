@@ -15,26 +15,28 @@ extern void func_L01_004450F0(u8 *a0, s32 a1, s32 a2);
 extern s32 func_0038CAD0(void *);
 extern void func_L21_003A3BA0(u8 *);
 extern void func_003C2880(void *);
-void func_L21_003A3DE8(u8 *a0) {
-    u8 *q = *(u8 **)(a0 + 0x68);
-    switch (a0[0x20]) {
+/* Breakable object: once damaged it throws debris and bolts and hides, then emits 15 timed
+   particle bursts and removes itself. */
+void func_L21_003A3DE8(u8 *moby) {
+    u8 *pvars = *(u8 **)(moby + 0x68);
+    switch (moby[0x20]) {
     case 0:
-        if (func_L01_00447490(a0, -1, 0) != 0) {
-            func_003A52A0(0, 0, a0);
-            ((void (*)(void *, s32, u8 *, s32, s32, s32, s32, s32, f32, f32, f32, f32, f32, f32, f32, f32, s32, s32))func_L01_00451FE0)(a0, 0x3F, &D_001D66B0, 0xFF, 0xB4, 0, 0, 0x23, 2.0f, 3.0f, 3.0f, 6.0f, -1.0f, -1.0f, 1.0f, 1.0f, 0, 3);
-            func_L01_00451E78(a0, 1, 0.0f);
-            *(s32 *)(q + 4) = 15;
-            a0[0x31] = 0;
-            *(u16 *)(a0 + 0x34) |= 1;
-            func_L01_004450F0(a0, 1, -1);
+        if (func_L01_00447490(moby, -1, 0) != 0) {
+            func_003A52A0(0, 0, moby);
+            ((void (*)(void *, s32, u8 *, s32, s32, s32, s32, s32, f32, f32, f32, f32, f32, f32, f32, f32, s32, s32))func_L01_00451FE0)(moby, 0x3F, &D_001D66B0, 0xFF, 0xB4, 0, 0, 0x23, 2.0f, 3.0f, 3.0f, 6.0f, -1.0f, -1.0f, 1.0f, 1.0f, 0, 3);
+            func_L01_00451E78(moby, 1, 0.0f);
+            *(s32 *)(pvars + 4) = 15;
+            moby[0x31] = 0;
+            *(u16 *)(moby + 0x34) |= 1;
+            func_L01_004450F0(moby, 1, -1);
         }
         break;
     case 1:
-        if (func_0038CAD0(q) != 0 && *(s32 *)(q + 4) > 0) {
-            func_L21_003A3BA0(a0);
+        if (func_0038CAD0(pvars) != 0 && *(s32 *)(pvars + 4) > 0) {
+            func_L21_003A3BA0(moby);
         }
-        if (*(s32 *)(q + 4) == 0) {
-            func_003C2880(a0);
+        if (*(s32 *)(pvars + 4) == 0) {
+            func_003C2880(moby);
         }
         break;
     }
@@ -56,19 +58,21 @@ extern s32 func_L01_003303B8(f32 *, s32, s32, s32, s32, s32, s32, s32, f32, f32,
 extern void func_L01_00451E78(void *, s32, f32);
 extern void func_003C2880(void *);
 
-void func_L21_003A3F30(u8 *a0) {
-    V4_3A25C0 v;
+/* Destroys the moby with a sound, debris, glint pieces, sparks, an explosion and dropped bolts,
+   then removes it. */
+void func_L21_003A3F30(u8 *moby) {
+    V4_3A25C0 position;
 
-    func_003A52A0(0, 0, a0);
-    func_L01_00451FE0(a0, 0x3F, D_L21_001D66B0, 0xFF, 0xB4, 0, 0, 0x23, 0, 3,
+    func_003A52A0(0, 0, moby);
+    func_L01_00451FE0(moby, 0x3F, D_L21_001D66B0, 0xFF, 0xB4, 0, 0, 0x23, 0, 3,
                       1.0f, 3.0f, 1.0f, 3.0f, -1.0f, -1.0f, 1.0f, 1.0f);
-    func_003C2F58(a0, 0, &v);
-    func_L02_00429840(a0, &v, 0x14, 0, D_L21_001D66B0, 0x80808080, 0, 75, 1.0f, 3.0f, 0.4f, 0.7f);
-    func_L02_003E2E38(a0, &v, 1.0f, D_L21_001D66B0, 0xF, 0, 1, 0.050000004f, 2.5f, 5.0f, 1.0f);
-    func_L01_003303B8((f32 *)&v, 0, 0, 0, 0, 2, 5, 0, 0.7f, 0.0f, 0.0f, 0.0f,
+    func_003C2F58(moby, 0, &position);
+    func_L02_00429840(moby, &position, 0x14, 0, D_L21_001D66B0, 0x80808080, 0, 75, 1.0f, 3.0f, 0.4f, 0.7f);
+    func_L02_003E2E38(moby, &position, 1.0f, D_L21_001D66B0, 0xF, 0, 1, 0.050000004f, 2.5f, 5.0f, 1.0f);
+    func_L01_003303B8((f32 *)&position, 0, 0, 0, 0, 2, 5, 0, 0.7f, 0.0f, 0.0f, 0.0f,
                       0, 1, 0, 0, 0, 0, 0x1000000, 0, 0x8080, 0x8040, 0, 0, 0, 0, 0x7F60A0FF, 0x280000FF, 0, 0);
-    func_L01_00451E78(a0, 1, 0.0f);
-    func_003C2880(a0);
+    func_L01_00451E78(moby, 1, 0.0f);
+    func_003C2880(moby);
 }
 /* localdecomp:end func_L21_003A3F30 */
 
@@ -80,15 +84,17 @@ extern s32 func_00382468(s32 a0);
 extern f32 func_003824E0(f32 a0, f32 a1);
 extern void func_L01_004450F0(u8 *a0, s32 a1, s32 a2);
 
-void func_L21_003A4148(u8 *arg0, u8 *arg1) {
-    f32 x;
-    func_L01_0043A430(arg0, 0, arg1);
-    *(u8 *)(arg0 + 0x62) = 0xFF;
-    *(u128_t *)(arg1 + 0x40) = *(u128_t *)(arg0 + 0x10);
-    x = *(f32 *)(arg1 + 0x48);
-    *(f32 *)(arg1 + 0x48) = x - 1.0f;
-    *(f32 *)(arg1 + 0x54) = func_003824E0(0.05f, 0.001f);
-    *(f32 *)(arg1 + 0x54) = (f32)(func_00382468(2) + 1) * *(f32 *)(arg1 + 0x54);
-    func_L01_004450F0(arg0, 1, -1);
+/* Sets up a floating moby: stores a look-at point 1 unit below it, picks a random turning speed
+   and moves it to state 1. */
+void func_L21_003A4148(u8 *moby, u8 *pvars) {
+    f32 height;
+    func_L01_0043A430(moby, 0, pvars);
+    *(u8 *)(moby + 0x62) = 0xFF;
+    *(u128_t *)(pvars + 0x40) = *(u128_t *)(moby + 0x10);
+    height = *(f32 *)(pvars + 0x48);
+    *(f32 *)(pvars + 0x48) = height - 1.0f;
+    *(f32 *)(pvars + 0x54) = func_003824E0(0.05f, 0.001f);
+    *(f32 *)(pvars + 0x54) = (f32)(func_00382468(2) + 1) * *(f32 *)(pvars + 0x54);
+    func_L01_004450F0(moby, 1, -1);
 }
 /* localdecomp:end func_L21_003A4148 */

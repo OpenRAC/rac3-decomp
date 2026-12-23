@@ -17,6 +17,9 @@ extern unsigned char D_00142693[];
 __asm__(".extern D_00142693, 16");
 int func_L01_0041A4F0(void);
 
+/* Refreshes the unlocked flag of each entry in a table ended by a zero first word. By kind: a
+   progress bit (0 also passes in challenge mode, 2 does not), all bits of a list (1), or
+   challenge mode alone, except that entry 0x1C3 is always set. */
 void func_L24_00480DB0(void) {
     int i;
     int j;

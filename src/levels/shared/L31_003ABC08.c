@@ -29,33 +29,35 @@ extern s32 func_0038CAD0(u8 *);
 extern void func_003C2880(void *);
 extern void func_L30_0034C8A8(u8 *, u8 *);
 
-void func_L31_003ABC08(u8 *a0) {
-    u8 *s = *(u8 **)(a0 + 0x68);
-    u8 st = a0[0x20];
+/* Update of a falling lump of debris: flies until it lands, then does area damage, starts the
+   dust emitter and fades out before removing itself. */
+void func_L31_003ABC08(u8 *moby) {
+    u8 *vars = *(u8 **)(moby + 0x68);
+    u8 state = moby[0x20];
 
-    switch (st) {
+    switch (state) {
     case 0:
-        func_L31_003ABF70(a0);
+        func_L31_003ABF70(moby);
         break;
     case 1:
-        if (func_L01_004561B8(a0) != 0) {
-            if (*(s32 *)(s + 0x10) > 0) {
-                func_L01_00446780(a0, a0 + 0x10, 1, 0, 1, 0, *(f32 *)(s + 0x24), (f32)*(s32 *)(s + 0x10), 1.0f);
+        if (func_L01_004561B8(moby) != 0) {
+            if (*(s32 *)(vars + 0x10) > 0) {
+                func_L01_00446780(moby, moby + 0x10, 1, 0, 1, 0, *(f32 *)(vars + 0x24), (f32)*(s32 *)(vars + 0x10), 1.0f);
             }
-            if (*(s16 *)(a0 + 0xAA) == 0x1B1D) {
-                func_003A52A0(0, 0, a0);
+            if (*(s16 *)(moby + 0xAA) == 0x1B1D) {
+                func_003A52A0(0, 0, moby);
             }
             if (D_L31_001DEAE8 == 0) {
                 func_L03_0034B218(D_L31_001E1CF0, D_L31_001DEACC, D_L31_001DEAD0, D_L31_001DEAE0, D_L31_001DEAE4, (void *)func_L31_003ABD70);
-                D_L31_001DEAE8 = st;
+                D_L31_001DEAE8 = state;
             }
-            *(s32 *)(s + 0x14) = D_L31_001DEAB8;
+            *(s32 *)(vars + 0x14) = D_L31_001DEAB8;
         }
-        a0[0x23] = (s32)(func_L03_0034B148(D_L31_001DEAB8 - *(s32 *)(s + 0x14), D_L31_001DEAB8, 0.0f) * 128.0f);
-        if (func_0038CAD0(s + 0x14) != 0) {
-            func_003C2880(a0);
+        moby[0x23] = (s32)(func_L03_0034B148(D_L31_001DEAB8 - *(s32 *)(vars + 0x14), D_L31_001DEAB8, 0.0f) * 128.0f);
+        if (func_0038CAD0(vars + 0x14) != 0) {
+            func_003C2880(moby);
         } else {
-            func_L30_0034C8A8(D_L31_001E1CF0, a0);
+            func_L30_0034C8A8(D_L31_001E1CF0, moby);
         }
         break;
     }
@@ -86,40 +88,43 @@ extern f32 func_0038D0B0(f32);
 extern s32 func_0038DBD8(s32, s32, f32);
 extern f32 func_003C4088(f32, f32, f32);
 
-void func_L31_003ABD70(u8 *arg0, u8 *arg1) {
-    P_003ABD70 *p = (P_003ABD70 *)arg0;
-    E_003ABD70 *e = (E_003ABD70 *)arg1;
-    u8 *m;
-    s32 x4;
-    f32 a;
-    f32 r;
-    f32 lo;
-    f32 hi;
+/* Particle callback of the debris dust emitter: on a particle's first frame it scatters it
+   around the emitting moby; every frame it moves it vertically and updates its color, alpha and
+   size over its life. */
+void func_L31_003ABD70(u8 *particle, u8 *emitter) {
+    P_003ABD70 *part = (P_003ABD70 *)particle;
+    E_003ABD70 *emit = (E_003ABD70 *)emitter;
+    u8 *anchor;
+    s32 count;
+    f32 angle;
+    f32 distance;
+    f32 start_alpha;
+    f32 end_alpha;
 
-    if (e == 0) {
+    if (emit == 0) {
         return;
     }
     do {
-        m = e->m;
+        anchor = emit->m;
     } while (0);
-    x4 = e->x4;
-    if (m == 0 || x4 == 0) {
+    count = emit->x4;
+    if (anchor == 0 || count == 0) {
         return;
     }
-    if (e->xA & 1) {
-        a = func_0038DB48(func_003824E0(0.0f, 6.2831855f));
-        r = func_003824E0(0.0f, 1.0f) * D_L31_001DEABC * *(f32 *)(m + 0xC) * 0.0009765625f;
-        *(u128_t *)p->v10 = *(u128_t *)(m + 0x10);
-        p->v10[0] += r * func_0038D098(a);
-        p->v10[2] += r * func_0038D0B0(a);
-        p->v10[1] += r * func_003824E0(-0.5f, 0.5f);
+    if (emit->xA & 1) {
+        angle = func_0038DB48(func_003824E0(0.0f, 6.2831855f));
+        distance = func_003824E0(0.0f, 1.0f) * D_L31_001DEABC * *(f32 *)(anchor + 0xC) * 0.0009765625f;
+        *(u128_t *)part->v10 = *(u128_t *)(anchor + 0x10);
+        part->v10[0] += distance * func_0038D098(angle);
+        part->v10[2] += distance * func_0038D0B0(angle);
+        part->v10[1] += distance * func_003824E0(-0.5f, 0.5f);
     }
-    e->x10 += D_L31_001DEAC8;
-    p->v10[2] += e->x10;
-    p->c4 = func_0038DBD8(D_L31_001DEAC0, D_L31_001DEAC4, func_L03_0034B148(p->tA, e->x8, 0.0f));
-    lo = (f32)(e->xE & 0xFF);
-    hi = lo + D_L31_001DEAD4 * (f32)e->x8 * (f32)(e->xE >> 8) * 0.00390625f;
-    p->b8 = func_003C4088(lo, hi, func_L03_0034B148(p->tA, e->x8, 0.0f));
-    p->xC = func_003C4088(D_L31_001DEAD8, D_L31_001DEADC, func_L03_0034B148(p->tA, e->x8, 0.0f));
+    emit->x10 += D_L31_001DEAC8;
+    part->v10[2] += emit->x10;
+    part->c4 = func_0038DBD8(D_L31_001DEAC0, D_L31_001DEAC4, func_L03_0034B148(part->tA, emit->x8, 0.0f));
+    start_alpha = (f32)(emit->xE & 0xFF);
+    end_alpha = start_alpha + D_L31_001DEAD4 * (f32)emit->x8 * (f32)(emit->xE >> 8) * 0.00390625f;
+    part->b8 = func_003C4088(start_alpha, end_alpha, func_L03_0034B148(part->tA, emit->x8, 0.0f));
+    part->xC = func_003C4088(D_L31_001DEAD8, D_L31_001DEADC, func_L03_0034B148(part->tA, emit->x8, 0.0f));
 }
 /* localdecomp:end func_L31_003ABD70 */

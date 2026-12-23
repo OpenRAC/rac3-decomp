@@ -19,26 +19,26 @@ extern s32 func_L40_00449A38(void *, s32 *, s32 *, u16 *, u8 *);
 /* ring_entry_add: adds an entry to the 16-slot ring D_L40_00257CC0: reads two words, a short and a byte from the source (func_L40_00449A38), stores them and returns the 16-bit id (slot | counter << 6), or 0 when the source gives nothing.
  * @return the entry id, or 0 */
 s32 func_L40_00449B20(void *source) {
-    u16 c0;
-    u8 c2;
-    s32 s4;
-    s32 s8;
-    s32 i;
+    u16 segment;
+    u8 wrapped;
+    s32 start;
+    s32 end;
+    s32 slot;
     s16 id;
 
-    if (source != 0 && func_L40_00449A38(source, &s4, &s8, &c0, &c2) != 0) {
-        i = D_001D6D14_sda;
+    if (source != 0 && func_L40_00449A38(source, &start, &end, &segment, &wrapped) != 0) {
+        slot = D_001D6D14_sda;
         id = (u16)D_001D6D14_sda | ((u16)D_001D6D18_sda << 6);
-        D_L40_00257CC0[i].b1 = c2;
-        D_L40_00257CC0[i].w8 = s4;
-        D_L40_00257CC0[i].wC = s8;
-        if (c2 == 0) {
-            D_L40_00257CC0[i].w4 = s4;
+        D_L40_00257CC0[slot].b1 = wrapped;
+        D_L40_00257CC0[slot].w8 = start;
+        D_L40_00257CC0[slot].wC = end;
+        if (wrapped == 0) {
+            D_L40_00257CC0[slot].w4 = start;
         } else {
-            D_L40_00257CC0[i].w4 = s8;
+            D_L40_00257CC0[slot].w4 = end;
         }
         D_001D6D18_sda++;
-        D_L40_00257CC0[D_001D6D14_sda].b0 = c0;
+        D_L40_00257CC0[D_001D6D14_sda].b0 = segment;
         D_L40_00257CC0[D_001D6D14_sda].id = id;
         D_L40_00257CC0[D_001D6D14_sda].w10 = -1;
         D_001D6D14_sda = (D_001D6D14_sda + 1) & 0xF;

@@ -366,93 +366,97 @@ extern u32 D_0013DC80[];
 extern s32 D_0013DC88[];
 extern u8 D_155880[];
 
-void func_00122CC8(s32 *arg)
+/* Command handler for file I/O replies from the other processor. It copies the result out, then
+   handles what the particular call returns (the unaligned ends of a read, a directory entry,
+   file status or a buffer), and signals the waiting semaphore. A negative id marks an entry of
+   D_0013DC00 to release instead. */
+void func_00122CC8(s32 *packet)
 {
     extern void func_0011A0B0(void *, void *, s32);
     extern void func_0011EE50(s32);
-    RcvHead_122CC8 h;
+    RcvHead_122CC8 header;
     RcvHead_122CC8 *src;
     RcvBuf_122CC8 *bs;
     union {
         RcvPtr_122CC8 p;
         RcvBuf_122CC8 b;
     } u;
-    RcvRead_122CC8 *r;
-    u8 *pkt;
+    RcvRead_122CC8 *read_reply;
+    u8 *reply;
     u8 *base;
-    u8 *d;
-    u8 *uc;
-    u32 *bank = D_0013DC80;
-    s32 idx;
+    u8 *dest;
+    u8 *uncached_dest;
+    u32 *last_bank = D_0013DC80;
+    s32 bank_index;
     s32 i;
     s64 ret;
-    u32 n;
+    u32 copy_size;
     u32 addr;
 
-    idx = D_0013DC88[0] != 0 ? arg[3] : 0;
-    *bank = idx;
+    bank_index = D_0013DC88[0] != 0 ? packet[3] : 0;
+    *last_bank = bank_index;
     base = D_155880;
     addr = (u32)base;
-    addr += (u32)idx * 0x440;
-    pkt = (u8 *)(addr | 0x20000000);
-    src = (RcvHead_122CC8 *)pkt;
-    h.ret = src->ret;
-    h.func = src->func;
-    h.dest = src->dest;
-    h.size = src->size;
-    if (h.ret.v >= 0) {
-        func_0011A0B0((void *)h.dest.v, pkt + 0x10, h.size.v);
+    addr += (u32)bank_index * 0x440;
+    reply = (u8 *)(addr | 0x20000000);
+    src = (RcvHead_122CC8 *)reply;
+    header.ret = src->ret;
+    header.func = src->func;
+    header.dest = src->dest;
+    header.size = src->size;
+    if (header.ret.v >= 0) {
+        func_0011A0B0((void *)header.dest.v, reply + 0x10, header.size.v);
     }
-    switch (h.func.v) {
+    switch (header.func.v) {
     case 2:
-        r = (RcvRead_122CC8 *)(pkt + 0x14);
-        if (r->n1 > 0) {
-            d = r->d1;
-            uc = (u8 *)((u32)d | 0x20000000);
-            for (i = 0; i < r->n1; i++) {
-                u8 c = r->buf1[i];
-                uc[i] = c;
-                d[i] = c;
+        read_reply = (RcvRead_122CC8 *)(reply + 0x14);
+        if (read_reply->n1 > 0) {
+            dest = read_reply->d1;
+            uncached_dest = (u8 *)((u32)dest | 0x20000000);
+            for (i = 0; i < read_reply->n1; i++) {
+                u8 c = read_reply->buf1[i];
+                uncached_dest[i] = c;
+                dest[i] = c;
             }
         }
-        if (r->n2 > 0) {
-            d = r->d2;
-            uc = (u8 *)((u32)d | 0x20000000);
-            for (i = 0; i < r->n2; i++) {
-                u8 c = r->buf2[i];
-                uc[i] = c;
-                d[i] = c;
+        if (read_reply->n2 > 0) {
+            dest = read_reply->d2;
+            uncached_dest = (u8 *)((u32)dest | 0x20000000);
+            for (i = 0; i < read_reply->n2; i++) {
+                u8 c = read_reply->buf2[i];
+                uncached_dest[i] = c;
+                dest[i] = c;
             }
         }
         break;
     case 11:
-        if (*(s32 *)h.dest.v > 0) {
-            u.p = *(RcvPtr_122CC8 *)(pkt + 0x14);
-            *(Dirent_122CC8 *)u.p.dest = *(Dirent_122CC8 *)(pkt + 0x18);
+        if (*(s32 *)header.dest.v > 0) {
+            u.p = *(RcvPtr_122CC8 *)(reply + 0x14);
+            *(Dirent_122CC8 *)u.p.dest = *(Dirent_122CC8 *)(reply + 0x18);
         }
         break;
     case 12:
-        u.p = *(RcvPtr_122CC8 *)(pkt + 0x14);
-        *(Stat_122CC8 *)u.p.dest = *(Stat_122CC8 *)(pkt + 0x18);
+        u.p = *(RcvPtr_122CC8 *)(reply + 0x14);
+        *(Stat_122CC8 *)u.p.dest = *(Stat_122CC8 *)(reply + 0x18);
         break;
     case 23:
     case 25:
     case 26:
-        bs = (RcvBuf_122CC8 *)(pkt + 0x14);
+        bs = (RcvBuf_122CC8 *)(reply + 0x14);
         u.b.dest = bs->dest;
         u.b.size = bs->size;
-        n = u.b.size.v;
-        if (n > 0x400) {
+        copy_size = u.b.size.v;
+        if (copy_size > 0x400) {
             u.b.size.v = 0x400;
-            n = 0x400;
+            copy_size = 0x400;
         }
-        func_0011A0B0((void *)u.b.dest.v, pkt + 0x1C, n);
+        func_0011A0B0((void *)u.b.dest.v, reply + 0x1C, copy_size);
         break;
     }
-    if (h.ret.v < 0) {
-        u32 semaphore = 0u - (u32)h.ret.v;
-        ret = (s32)semaphore;
-        h.ret.v = (s32)semaphore;
+    if (header.ret.v < 0) {
+        u32 sema_id = 0u - (u32)header.ret.v;
+        ret = (s32)sema_id;
+        header.ret.v = (s32)sema_id;
         for (i = 0; i < 32; i++) {
             if (((s32 *)D_0013DC00)[i] == ret) {
                 D_0013DC00[i] = -1;
@@ -461,6 +465,6 @@ void func_00122CC8(s32 *arg)
         }
         return;
     }
-    func_0011EE50(h.ret.v);
+    func_0011EE50(header.ret.v);
 }
 /* localdecomp:end func_00122CC8 */

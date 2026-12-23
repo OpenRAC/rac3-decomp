@@ -18,33 +18,27 @@ s32 func_L39_00688340(s32, s32, s32);
 extern s32 func_L01_00516AA0(s32, s32, s32);
 
 /* localdecomp:start func_L39_00680578 */
-/*
- * Stores fparg0 at +0x58 of the widget arg0 (its horizontal scale, which the toggle row uses as
- * the value column offset).
- */
-void func_L39_00680578(void *widget, f32 value) {
-    *(f32 *)((u8 *)widget + 0x58) = value;
+/* Stores offset at +0x58 of the widget (its horizontal scale, which the toggle row uses as the
+   value column offset). */
+void func_L39_00680578(void *widget, f32 offset) {
+    *(f32 *)((u8 *)widget + 0x58) = offset;
 }
 /* localdecomp:end func_L39_00680578 */
 
 /* localdecomp:start func_L39_00680580 */
-/*
- * Stores arg1 in the byte at +0x64 of the widget arg0 (the toggle row's on/off state) and
- * returns the old byte.
- */
+/* Stores on in the byte at +0x64 of the widget (the toggle row's on/off state) and returns the
+   old byte. */
 u8 func_L39_00680580(void *widget, u8 on) {
-    u8 old;
+    u8 was_on;
 
-    old = *(u8 *)((u8 *)widget + 0x64);
+    was_on = *(u8 *)((u8 *)widget + 0x64);
     *(u8 *)((u8 *)widget + 0x64) = on;
-    return old;
+    return was_on;
 }
 /* localdecomp:end func_L39_00680580 */
 
 /* localdecomp:start func_L39_00680590 */
-/*
- * Returns the byte at +0x64 of the widget arg0 (the toggle row's on/off state).
- */
+/* Returns the byte at +0x64 of the widget (the toggle row's on/off state). */
 u8 func_L39_00680590(void *widget) {
     return (*(u8 *)((u8 *)widget + 0x64));
 }
@@ -66,21 +60,21 @@ typedef struct E_006805A0 {
 } E_006805A0;
 typedef struct S_006805A0 {
     u8 pad[0x60];
-    void *vtbl;
+    void *vtable;
     s32 count;
-    E_006805A0 items[0x40];
-    s32 f1468;
-    s32 f146C;
-    s32 f1470;
-    s32 f1474;
-    s32 f1478;
-    s32 f147C;
+    E_006805A0 options[0x40];
+    s32 selected;
+    s32 previous_selected;
+    s32 label_id;
+    s32 separator_id;
+    s32 option_text_id;
+    s32 value_offset_set;
 } S_006805A0;
 typedef struct A_006805A0 {
     u8 pad[0x48];
     s32 count;
-    void **src;
-    s32 f50;
+    void **option_names;
+    s32 start_index;
 } A_006805A0;
 
 extern u8 D_L39_0047B8A0[];
@@ -89,28 +83,28 @@ extern void func_00120D28(void *, void *, s32);
 
 S_006805A0 *func_L39_006805A0(S_006805A0 *self, A_006805A0 *item) {
     s32 index;
-    s32 n;
+    s32 option_count;
 
     func_L39_0067EE40(self, item);
-    self->vtbl = D_L39_0047B8A0;
-    n = item->count;
-    self->count = n;
-    self->f1470 = -1;
-    self->f1474 = -1;
-    self->f1478 = -1;
-    self->f147C = 0;
-    if (n > 0x40) {
+    self->vtable = D_L39_0047B8A0;
+    option_count = item->count;
+    self->count = option_count;
+    self->label_id = -1;
+    self->separator_id = -1;
+    self->option_text_id = -1;
+    self->value_offset_set = 0;
+    if (option_count > 0x40) {
         self->count = 0x40;
     }
     for (index = 0; index < self->count; index++) {
-        if (item->src[index] != 0) {
-            func_00120D28(self->items[index].name, item->src[index], 0x50);
-            self->items[index].name[0x4F] = 0;
+        if (item->option_names[index] != 0) {
+            func_00120D28(self->options[index].name, item->option_names[index], 0x50);
+            self->options[index].name[0x4F] = 0;
         } else {
-            self->items[index].name[0] = 0;
+            self->options[index].name[0] = 0;
         }
     }
-    self->f1468 = item->f50;
+    self->selected = item->start_index;
     return self;
 }
 /* localdecomp:end func_L39_006805A0 */
@@ -287,11 +281,11 @@ s32 func_L39_00680988(void *self, s32 event) {
         }
         *(s32 *)((u8 *)self + 0x1468) = new_index;
     } else if (event == 4 || event == 7) {
-        s32 lt;
+        s32 has_next;
 
-        lt = selected < *(s32 *)((u8 *)self + 0x64) - 1;
+        has_next = selected < *(s32 *)((u8 *)self + 0x64) - 1;
         *(u8 *)((u8 *)self + 0xC) = 1;
-        if (lt) {
+        if (has_next) {
             *(s32 *)((u8 *)self + 0x1468) = selected + 1;
         } else {
             *(s32 *)((u8 *)self + 0x1468) = 0;
@@ -318,9 +312,9 @@ typedef struct E_00680A20 {
 typedef struct S_00680A20 {
     u8 pad[0x64];
     s32 count;
-    E_00680A20 items[0x40];
-    s32 f1468;
-    s32 f146C;
+    E_00680A20 options[0x40];
+    s32 selected;
+    s32 previous_selected;
 } S_00680A20;
 
 extern void func_00120D28(void *, void *, s32);
@@ -334,29 +328,27 @@ s32 func_L39_00680A20(S_00680A20 *self, s32 count, void **names) {
     }
     for (index = 0; index < self->count; index++) {
         if (names[index] != 0) {
-            func_00120D28(self->items[index].name, names[index], 0x50);
-            self->items[index].name[0x4F] = 0;
+            func_00120D28(self->options[index].name, names[index], 0x50);
+            self->options[index].name[0x4F] = 0;
         } else {
-            self->items[index].name[0] = 0;
+            self->options[index].name[0] = 0;
         }
     }
     if (self->count > 0) {
-        self->f1468 = 0;
+        self->selected = 0;
     } else {
-        self->f1468 = -1;
+        self->selected = -1;
     }
-    self->f146C = self->f1468;
+    self->previous_selected = self->selected;
     return self->count;
 }
 /* localdecomp:end func_L39_00680A20 */
 
 /* localdecomp:start func_L39_00680AF0 */
-/*
- * Class method of the choice row class (vtable D_L39_0047B8A0: up to 0x40 option names of 0x50
- * bytes, the selected index at +0x1468, the previous index at +0x146C, the count at +0x64, and
- * three GUI elements at +0x1470, +0x1474 and +0x1478): selects option arg1 when it is in range
- * and sets the previous index to the selected one.
- */
+/* Class method of the choice row class (vtable D_L39_0047B8A0: up to 0x40 option names of 0x50
+   bytes, the selected index at +0x1468, the previous index at +0x146C, the count at +0x64, and
+   three GUI elements at +0x1470, +0x1474 and +0x1478): selects option index when it is in range
+   and sets the previous index to the selected one. */
 void func_L39_00680AF0(void *self, s32 index) {
     if ((index >= 0) && (index < (*(s32 *)((u8 *)self + 0x64)))) {
         *(s32 *)((u8 *)self + 0x1468) = index;

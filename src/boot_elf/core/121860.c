@@ -132,25 +132,30 @@ extern s32 func_00124920();
 extern s32 func_00124970();
 
 /* localdecomp:start func_00121860 */
-typedef struct { u8 pad[0x10]; s32 x10; s32 x14; } A_121860;
-typedef struct { u8 pad[0x1C]; s32 *x1C; } B_121860;
-void func_00121860(A_121860 *a, B_121860 *b) {
-    b->x1C[a->x10] = a->x14;
+typedef struct { u8 pad[0x10]; s32 index; s32 value; } A_121860;
+typedef struct { u8 pad[0x1C]; s32 *sregs; } B_121860;
+/* Built-in SIF command handler that stores the packet's value in the software register whose
+   index the packet gives. */
+void func_00121860(A_121860 *packet, B_121860 *cmd_data) {
+    cmd_data->sregs[packet->index] = packet->value;
 }
 /* localdecomp:end func_00121860 */
 
 /* localdecomp:start func_00121880 */
 typedef struct { u8 pad[0x10]; s32 x10; } A_121880;
 typedef struct { u8 pad[0x8]; s32 x8; } B_121880;
-void func_00121880(A_121880 *a, B_121880 *b) {
-    b->x8 = a->x10;
+/* Built-in SIF command handler that records the address carried by the packet in the command
+   data at +0x8, the address of the other processor's receive buffer. */
+void func_00121880(A_121880 *packet, B_121880 *cmd_data) {
+    cmd_data->x8 = packet->x10;
 }
 /* localdecomp:end func_00121880 */
 
 /* localdecomp:start func_00121890 */
 extern s32 D_153300[];
-s32 func_00121890(s32 i) {
-    return D_153300[i];
+/* Returns SIF software register i. */
+s32 func_00121890(s32 index) {
+    return D_153300[index];
 }
 /* localdecomp:end func_00121890 */
 

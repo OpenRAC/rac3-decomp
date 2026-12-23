@@ -66,104 +66,104 @@ typedef struct Self_00691900 {
 
 void func_L39_00691900(u8 *menu) {
     Info_00691900 info;
-    char buf[0x100];
-    Stats_00691900 st;
-    Obj_00691900 *o;
-    u8 *mgr;
-    void *list;
-    void *list2;
-    u8 *p;
-    u8 *a;
-    u8 *b;
-    s32 idx;
-    s32 id;
+    char text[0x100];
+    Stats_00691900 ratings;
+    Obj_00691900 *unused_widget;
+    u8 *mp_state;
+    void *ladder;
+    void *lookup_service;
+    u8 *record;
+    u8 *location;
+    u8 *account_info;
+    s32 row;
+    s32 account_id;
     s32 mode;
-    s32 count;
+    s32 icon_count;
     s32 i;
-    f32 *pa;
-    f32 *pb;
+    f32 *rating;
+    f32 *deviation;
 
     if (*(s32 *)(menu + 0x2B0) == 0) {
         return;
     }
 
-    idx = (*(Obj_00691900 **)(menu + 0x110))->vt->getSel(*(Obj_00691900 **)(menu + 0x110));
-    if (idx == -1) {
+    row = (*(Obj_00691900 **)(menu + 0x110))->vt->getSel(*(Obj_00691900 **)(menu + 0x110));
+    if (row == -1) {
         return;
     }
-    id = ((Self_00691900 *)menu)->ids[idx];
-    *(s32 *)(menu + 0x27C0) = id;
-    if (id == *(s32 *)(menu + 0x27C4)) {
+    account_id = ((Self_00691900 *)menu)->ids[row];
+    *(s32 *)(menu + 0x27C0) = account_id;
+    if (account_id == *(s32 *)(menu + 0x27C4)) {
         return;
     }
-    mgr = D_L39_0024D760;
-    list = *(void **)(mgr + 0x44);
-    *(s32 *)(menu + 0x27C4) = id;
-    if (!func_L39_006D6E50(list, id, 0, &info)) {
+    mp_state = D_L39_0024D760;
+    ladder = *(void **)(mp_state + 0x44);
+    *(s32 *)(menu + 0x27C4) = account_id;
+    if (!func_L39_006D6E50(ladder, account_id, 0, &info)) {
         return;
     }
-    p = 0;
+    record = 0;
     if (info.f30 >= 0) {
-        p = func_L39_006D31B8(*(void **)(mgr + 0x38), *(s32 *)(menu + 0x27C0), info.f30);
+        record = func_L39_006D31B8(*(void **)(mp_state + 0x38), *(s32 *)(menu + 0x27C0), info.f30);
     }
-    if (p) {
-                (*(Obj_00691900 **)(menu + 0x12C))->vt->setText(*(Obj_00691900 **)(menu + 0x12C), p + 0x20);
+    if (record) {
+                (*(Obj_00691900 **)(menu + 0x12C))->vt->setText(*(Obj_00691900 **)(menu + 0x12C), record + 0x20);
     } else {
                 (*(Obj_00691900 **)(menu + 0x12C))->vt->setText(*(Obj_00691900 **)(menu + 0x12C), func_00381FF0(0x12C6));
     }
         (*(Obj_00691900 **)(menu + 0x12C))->vt->setScale(*(Obj_00691900 **)(menu + 0x12C), 1, 1.0f, 0.0f);
 
-    p = func_L39_006D6CF8(list, *(s32 *)(menu + 0x27C0), 1, 0);
-    if (p) {
-        func_00120048(buf, D_L39_00247D70, *(s32 *)(p + 0x1C));
+    record = func_L39_006D6CF8(ladder, *(s32 *)(menu + 0x27C0), 1, 0);
+    if (record) {
+        func_00120048(text, D_L39_00247D70, *(s32 *)(record + 0x1C));
     } else {
-        buf[0] = 0;
+        text[0] = 0;
     }
     mode = 0;
-        (*(Obj_00691900 **)(menu + 0x130))->vt->setText(*(Obj_00691900 **)(menu + 0x130), buf);
-    func_00120048(buf, D_L39_00247D70, info.f8);
-        (*(Obj_00691900 **)(menu + 0x13C))->vt->setText(*(Obj_00691900 **)(menu + 0x13C), buf);
-    func_00120048(buf, D_L39_00247D70, info.fC);
-        (*(Obj_00691900 **)(menu + 0x140))->vt->setText(*(Obj_00691900 **)(menu + 0x140), buf);
-    func_00120048(buf, D_L39_00247D70, info.f14);
-        (*(Obj_00691900 **)(menu + 0x144))->vt->setText(*(Obj_00691900 **)(menu + 0x144), buf);
-    func_00120048(buf, D_L39_00247D70, info.f18);
-        (*(Obj_00691900 **)(menu + 0x148))->vt->setText(*(Obj_00691900 **)(menu + 0x148), buf);
-    func_00120048(buf, D_L39_00247D70, info.f28);
-        (*(Obj_00691900 **)(menu + 0x14C))->vt->setText(*(Obj_00691900 **)(menu + 0x14C), buf);
-    func_00120048(buf, D_L39_00247D70, info.f2C);
-        (*(Obj_00691900 **)(menu + 0x138))->vt->setText(*(Obj_00691900 **)(menu + 0x138), buf);
+        (*(Obj_00691900 **)(menu + 0x130))->vt->setText(*(Obj_00691900 **)(menu + 0x130), text);
+    func_00120048(text, D_L39_00247D70, info.f8);
+        (*(Obj_00691900 **)(menu + 0x13C))->vt->setText(*(Obj_00691900 **)(menu + 0x13C), text);
+    func_00120048(text, D_L39_00247D70, info.fC);
+        (*(Obj_00691900 **)(menu + 0x140))->vt->setText(*(Obj_00691900 **)(menu + 0x140), text);
+    func_00120048(text, D_L39_00247D70, info.f14);
+        (*(Obj_00691900 **)(menu + 0x144))->vt->setText(*(Obj_00691900 **)(menu + 0x144), text);
+    func_00120048(text, D_L39_00247D70, info.f18);
+        (*(Obj_00691900 **)(menu + 0x148))->vt->setText(*(Obj_00691900 **)(menu + 0x148), text);
+    func_00120048(text, D_L39_00247D70, info.f28);
+        (*(Obj_00691900 **)(menu + 0x14C))->vt->setText(*(Obj_00691900 **)(menu + 0x14C), text);
+    func_00120048(text, D_L39_00247D70, info.f2C);
+        (*(Obj_00691900 **)(menu + 0x138))->vt->setText(*(Obj_00691900 **)(menu + 0x138), text);
 
-    list2 = *(void **)(mgr + 0x48);
-    a = func_L39_006D98C8(list2, *(s32 *)(menu + 0x27C0));
-    b = func_L39_006D9328(list2, *(s32 *)(menu + 0x27C0));
-    if (a) {
-        if (*(s32 *)(a + 0x40) == 0) {
+    lookup_service = *(void **)(mp_state + 0x48);
+    location = func_L39_006D98C8(lookup_service, *(s32 *)(menu + 0x27C0));
+    account_info = func_L39_006D9328(lookup_service, *(s32 *)(menu + 0x27C0));
+    if (location) {
+        if (*(s32 *)(location + 0x40) == 0) {
             mode = 3;
-        } else if (*(s32 *)(a + 0x40) == 1) {
+        } else if (*(s32 *)(location + 0x40) == 1) {
             mode = 2;
         } else {
             mode = 0;
         }
-    } else if (b) {
-        mode = *(s32 *)(b + 0x40);
+    } else if (account_info) {
+        mode = *(s32 *)(account_info + 0x40);
     }
-    if (b) {
-        st = *(Stats_00691900 *)(b + 0x48);
-        count = 1;
-        pb = st.b;
-        pa = st.a;
+    if (account_info) {
+        ratings = *(Stats_00691900 *)(account_info + 0x48);
+        icon_count = 1;
+        deviation = ratings.b;
+        rating = ratings.a;
         for (i = 3; i >= 0; i--) {
-            if (0.0f < *pa) {
-                count = (func_L39_006DF598(*pa, *pb) < count) ? count : func_L39_006DF598(*pa, *pb);
+            if (0.0f < *rating) {
+                icon_count = (func_L39_006DF598(*rating, *deviation) < icon_count) ? icon_count : func_L39_006DF598(*rating, *deviation);
             }
-            pb++;
-            pa++;
+            deviation++;
+            rating++;
         }
-        (*(Obj_00691900 **)(menu + 0x150))->vt->setVisible(*(Obj_00691900 **)(menu + 0x150), count > 0, 0);
-                (*(Obj_00691900 **)(menu + 0x154))->vt->setVisible(*(Obj_00691900 **)(menu + 0x154), count >= 2, 0);
-                (*(Obj_00691900 **)(menu + 0x158))->vt->setVisible(*(Obj_00691900 **)(menu + 0x158), count >= 3, 0);
-                (*(Obj_00691900 **)(menu + 0x15C))->vt->setVisible(*(Obj_00691900 **)(menu + 0x15C), count >= 4, 0);
+        (*(Obj_00691900 **)(menu + 0x150))->vt->setVisible(*(Obj_00691900 **)(menu + 0x150), icon_count > 0, 0);
+                (*(Obj_00691900 **)(menu + 0x154))->vt->setVisible(*(Obj_00691900 **)(menu + 0x154), icon_count >= 2, 0);
+                (*(Obj_00691900 **)(menu + 0x158))->vt->setVisible(*(Obj_00691900 **)(menu + 0x158), icon_count >= 3, 0);
+                (*(Obj_00691900 **)(menu + 0x15C))->vt->setVisible(*(Obj_00691900 **)(menu + 0x15C), icon_count >= 4, 0);
     }
 
     if (**(s32 **)(D_L39_0024D760 + 0x30) == *(s32 *)(menu + 0x27C0)) {
@@ -245,81 +245,88 @@ extern void func_L39_0068CD28(u8 *arg0, void *arg1, f32 arg2, f32 arg3, f32 arg4
 extern void func_00120D28(char *, char *, s32);
 extern void func_L39_00689670(void *, void *);
 
-static __inline__ void lab_00691E60(H_00691E60 *t, void *text, f32 x, f32 y, f32 w, f32 h) {
-    t->type = 0;
-    func_L39_0068CD28((u8 *)t, text, x, y, w, h);
+/* Constructs a menu item of type 0 with its text and rectangle (func_L39_0068CD28). */
+static __inline__ void lab_00691E60(H_00691E60 *item, void *text, f32 x, f32 y, f32 width, f32 height) {
+    item->type = 0;
+    func_L39_0068CD28((u8 *)item, text, x, y, width, height);
 }
 
-static __inline__ void B_init_00691E60(B_00691E60 *t, void *text, void *help, f32 x, f32 y, f32 w, f32 h, s32 n) {
-    lab_00691E60(&t->h, text, x, y, w, h);
-    t->help = help;
-    t->h.type = 5;
-    t->x48 = 0;
-    t->x4C = 0;
-    t->x54 = n;
-    t->x58 = 0;
-    t->x5C = 0;
-    t->x60 = -1;
-    t->x64 = 0;
+/* Constructs a list box item (type 5) with its help text and number of visible rows, with no row
+   highlighted. */
+static __inline__ void B_init_00691E60(B_00691E60 *item, void *text, void *help, f32 x, f32 y, f32 width, f32 height, s32 visible_rows) {
+    lab_00691E60(&item->h, text, x, y, width, height);
+    item->help = help;
+    item->h.type = 5;
+    item->x48 = 0;
+    item->x4C = 0;
+    item->x54 = visible_rows;
+    item->x58 = 0;
+    item->x5C = 0;
+    item->x60 = -1;
+    item->x64 = 0;
 }
 
-static __inline__ void T_init_00691E60(T_00691E60 *t, void *text, f32 x, f32 y, f32 w, f32 h, char *src, s32 n, u8 c0, u8 c1, u8 c2) {
-    lab_00691E60(&t->h, text, x, y, w, h);
-    t->h.type = 8;
-    if (src == 0) {
-        t->str[0] = 0;
+/* Constructs a text field item (type 8) with its starting text (at most 0xC7 characters, empty
+   when src is 0), character limit and three flag bytes. */
+static __inline__ void T_init_00691E60(T_00691E60 *item, void *text, f32 x, f32 y, f32 width, f32 height, char *initial_text, s32 max_chars, u8 flag0, u8 flag1, u8 flag2) {
+    lab_00691E60(&item->h, text, x, y, width, height);
+    item->h.type = 8;
+    if (initial_text == 0) {
+        item->str[0] = 0;
     } else {
-        func_00120D28(t->str, src, 0xC7);
-        t->str[0xC7] = 0;
+        func_00120D28(item->str, initial_text, 0xC7);
+        item->str[0xC7] = 0;
     }
-    t->x114 = c0;
-    t->x110 = n;
-    t->x115 = c1;
-    t->x116 = c2;
+    item->x114 = flag0;
+    item->x110 = max_chars;
+    item->x115 = flag1;
+    item->x116 = flag2;
 }
 
-static __inline__ void A_init_00691E60(A_00691E60 *t, void *text, f32 x, f32 y, f32 w, f32 h) {
-    lab_00691E60(&t->h, text, x, y, w, h);
-    t->h.type = 1;
+/* Constructs a plain label item (type 1). */
+static __inline__ void A_init_00691E60(A_00691E60 *item, void *text, f32 x, f32 y, f32 width, f32 height) {
+    lab_00691E60(&item->h, text, x, y, width, height);
+    item->h.type = 1;
 }
 
-static __inline__ void D_init_00691E60(D_00691E60 *t) {
-    lab_00691E60(&t->h, 0, 1.0f, 1.0f, 1.0f, 1.0f);
-    t->x48 = 0x2E;
-    t->x4C = 0;
-    t->h.x = 0;
-    t->h.y = 0;
-    t->h.w = 1.0f;
-    t->h.h = 1.0f;
+/* Constructs the item table: an item of type 0 marked 0x2E, with no entries yet. */
+static __inline__ void D_init_00691E60(D_00691E60 *item) {
+    lab_00691E60(&item->h, 0, 1.0f, 1.0f, 1.0f, 1.0f);
+    item->x48 = 0x2E;
+    item->x4C = 0;
+    item->h.x = 0;
+    item->h.y = 0;
+    item->h.w = 1.0f;
+    item->h.h = 1.0f;
 }
 
-void *func_L39_00691E60(s32 menu_addr) {
-    u8 *self = (u8 *)menu_addr;
-    B_00691E60 b0;
-    B_00691E60 b1;
-    B_00691E60 b2;
-    T_00691E60 t;
-    A_00691E60 a;
-    D_00691E60 d;
+void *func_L39_00691E60(s32 menu_address) {
+    u8 *menu = (u8 *)menu_address;
+    B_00691E60 list_a;
+    B_00691E60 list_b;
+    B_00691E60 list_c;
+    T_00691E60 name_field;
+    A_00691E60 send_label;
+    D_00691E60 item_table;
 
-    func_L39_00688388(self);
-    *(u8 **)(self + 0x60) = D_L39_0047C968;
-    *(u8 **)(self + 0x2A4) = self + 0x169C;
+    func_L39_00688388(menu);
+    *(u8 **)(menu + 0x60) = D_L39_0047C968;
+    *(u8 **)(menu + 0x2A4) = menu + 0x169C;
 
-    B_init_00691E60(&b0, func_00381FF0(0x1001), func_00381FF0(0x1021), 0.155f, 0.2f, 0.76f, 0.2f, 5);
-    B_init_00691E60(&b1, func_00381FF0(0x1002), func_00381FF0(0x1022), 0.09f, 0.4f, 0.825f, 0.2f, 5);
-    B_init_00691E60(&b2, func_00381FF0(0x1003), func_00381FF0(0x1023), 0.14f, 0.6f, 0.775f, 0.2f, 5);
-    T_init_00691E60(&t, func_00381FF0(0xFCA), 0.2f, 0.8f, 0.6f, 1.0f, D_00247DD0, 16, 0, 0, 0);
-    A_init_00691E60(&a, func_00381FF0(0xFDA), 0.5f, 0.85f, 1.0f, 1.0f);
-    D_init_00691E60(&d);
-    d.items[0] = &b0;
-    d.items[1] = &b1;
-    d.items[2] = &b2;
-    d.items[3] = &t;
-    d.items[4] = &a;
-    d.x4C = 5;
-    func_L39_00689670(self, &d);
-    return self;
+    B_init_00691E60(&list_a, func_00381FF0(0x1001), func_00381FF0(0x1021), 0.155f, 0.2f, 0.76f, 0.2f, 5);
+    B_init_00691E60(&list_b, func_00381FF0(0x1002), func_00381FF0(0x1022), 0.09f, 0.4f, 0.825f, 0.2f, 5);
+    B_init_00691E60(&list_c, func_00381FF0(0x1003), func_00381FF0(0x1023), 0.14f, 0.6f, 0.775f, 0.2f, 5);
+    T_init_00691E60(&name_field, func_00381FF0(0xFCA), 0.2f, 0.8f, 0.6f, 1.0f, D_00247DD0, 16, 0, 0, 0);
+    A_init_00691E60(&send_label, func_00381FF0(0xFDA), 0.5f, 0.85f, 1.0f, 1.0f);
+    D_init_00691E60(&item_table);
+    item_table.items[0] = &list_a;
+    item_table.items[1] = &list_b;
+    item_table.items[2] = &list_c;
+    item_table.items[3] = &name_field;
+    item_table.items[4] = &send_label;
+    item_table.x4C = 5;
+    func_L39_00689670(menu, &item_table);
+    return menu;
 }
 /* localdecomp:end func_L39_00691E60 */
 

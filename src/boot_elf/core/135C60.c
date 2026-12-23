@@ -283,22 +283,24 @@ typedef struct {
 
 extern void func_001352E0(S_135C60 *);
 
-s32 func_00135C60(A_135C60 *a) {
-    S_135C60 *p = a->x40;
-    u32 v;
+/* Resets the MPEG decoder: clears the end, picture and frame counters in the handle and its work
+   area, clears the decoder hardware state and sets bit 23 (MPEG-1 mode) of IPU_CTRL. Returns 1. */
+s32 func_00135C60(A_135C60 *mpeg) {
+    S_135C60 *work = mpeg->x40;
+    u32 ipu_ctrl;
 
-    p->x878 = 0;
-    p->x0 = 0;
-    p->x4 = 0;
-    p->x8 = 0;
-    a->x8 = 0;
-    p->xC0 = 0;
-    p->x98 = -1;
-    func_001352E0(p);
-    p->x128 = 0;
-    p->x858 = 0;
-    v = *(u32 *)0x10002010;
-    *(u32 *)0x10002010 = (v & 0xFF7FFFFF) | 0x800000;
+    work->x878 = 0;
+    work->x0 = 0;
+    work->x4 = 0;
+    work->x8 = 0;
+    mpeg->x8 = 0;
+    work->xC0 = 0;
+    work->x98 = -1;
+    func_001352E0(work);
+    work->x128 = 0;
+    work->x858 = 0;
+    ipu_ctrl = *(u32 *)0x10002010;
+    *(u32 *)0x10002010 = (ipu_ctrl & 0xFF7FFFFF) | 0x800000;
     return 1;
 }
 /* localdecomp:end func_00135C60 */

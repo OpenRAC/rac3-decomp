@@ -26,34 +26,38 @@ extern u8 D_001D7830[];
 extern void func_0038CD28();
 extern void func_0038CD28(u32 *, s32, s32);
 
+/* For each 8-byte entry queued between D_002FC1A0 and D_001DA530 (a DMA packet to patch, and a
+   moby with a palette number in its low 4 bits), builds uploads of that alternate palette for
+   each of the moby class's textures and splices them into the DMA chain at the packet. Probably
+   the color variants of mobys. */
 void func_003C33C8(void) {
-    u32 *pkt;
-    u8 *e;
+    u32 *skip_tag;
+    u8 *entry;
     if (D_001DA530 == D_002FC1A0) return;
-    pkt = (u32 *)D_001DA050;
-    D_001DA050 = (int)(pkt + 4);
-    for (e = D_002FC1A0; e < D_001DA530; e += 8) {
-        u32 *a = *(u32 **)e;
-        u32 b = *(u32 *)(e + 4);
-        O_3BDEA8_3C33C8 *o;
-        T_3BDEA8_3C33C8 *t;
-        s32 lo, hi, idx;
-        s32 base;
-        s32 j;
-        a[0] = 0x20000000;
-        idx = b & 0xF;
-        o = (O_3BDEA8_3C33C8 *)(b & ~0xF);
-        a[1] = D_001DA050;
-        a[3] = 0x11000000;
-        t = o->f24;
-        hi = t->bB >> 4;
-        lo = t->bB & 0xF;
-        base = t->f20 - ((lo * hi) << 10) - 0x10;
-        for (j = 0; j < hi; j++) {
-            s16 h = ((s16 *)base)[j];
+    skip_tag = (u32 *)D_001DA050;
+    D_001DA050 = (int)(skip_tag + 4);
+    for (entry = D_002FC1A0; entry < D_001DA530; entry += 8) {
+        u32 *tag = *(u32 **)entry;
+        u32 b = *(u32 *)(entry + 4);
+        O_3BDEA8_3C33C8 *moby;
+        T_3BDEA8_3C33C8 *moby_class;
+        s32 palettes_per_texture, texture_count, palette;
+        s32 palette_data;
+        s32 i;
+        tag[0] = 0x20000000;
+        palette = b & 0xF;
+        moby = (O_3BDEA8_3C33C8 *)(b & ~0xF);
+        tag[1] = D_001DA050;
+        tag[3] = 0x11000000;
+        moby_class = moby->f24;
+        texture_count = moby_class->bB >> 4;
+        palettes_per_texture = moby_class->bB & 0xF;
+        palette_data = moby_class->f20 - ((palettes_per_texture * texture_count) << 10) - 0x10;
+        for (i = 0; i < texture_count; i++) {
+            s16 h = ((s16 *)palette_data)[i];
             func_0038CD28(D_001DA050, D_00380120, 0x70);
             ((s16 *)D_001DA050)[0x12] = h;
-            ((u32 *)D_001DA050)[0x19] = base + (idx << 10) + 0x10 + ((j * lo) << 10);
+            ((u32 *)D_001DA050)[0x19] = palette_data + (palette << 10) + 0x10 + ((i * palettes_per_texture) << 10);
             D_001DA050 = D_001DA050 + 0x70;
         }
         ((u32 *)D_001DA050)[0] = 0x30000003;
@@ -62,15 +66,15 @@ void func_003C33C8(void) {
         ((u32 *)D_001DA050)[3] = 0x50000003;
         D_001DA050 = D_001DA050 + 0x10;
         ((u32 *)D_001DA050)[0] = 0x20000000;
-        ((u32 *)D_001DA050)[1] = (u32)(a + 4);
+        ((u32 *)D_001DA050)[1] = (u32)(tag + 4);
         ((u32 *)D_001DA050)[2] = 0;
         ((u32 *)D_001DA050)[3] = 0;
         D_001DA050 = D_001DA050 + 0x10;
     }
-    pkt[0] = 0x20000000;
-    pkt[1] = D_001DA050;
-    pkt[2] = 0;
-    pkt[3] = 0;
+    skip_tag[0] = 0x20000000;
+    skip_tag[1] = D_001DA050;
+    skip_tag[2] = 0;
+    skip_tag[3] = 0;
 }
 /* localdecomp:end func_003C33C8 */
 
@@ -89,6 +93,8 @@ extern s32 D_001D9D38;
 extern void func_11F0A0(s32);
 extern void func_0038CD28(u32 *, s32, s32);
 extern void func_003CB300();
+/* Flushes the cache, copies 0x800 bytes from D_00380250 to the scratchpad at 0x70003800, then
+   runs the moby animation processor on D_001D9D30 and D_001D9D38. */
 void func_003C35F0(void) {
     func_11F0A0(0);
     func_0038CD28((u32 *)0x70003800, (s32)D_00380250, 0x800);

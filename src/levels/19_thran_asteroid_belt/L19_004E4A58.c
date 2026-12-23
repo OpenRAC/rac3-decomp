@@ -17,64 +17,67 @@ extern s32 func_L01_003FDCA0(void *, s32, f32);
 extern f32 func_0038CEA8(void *);
 extern void func_0038CF68(void *, void *, f32);
 
-s32 func_L19_004E4A58(s32 arg)
+/* Pushes the hero out of the world: moves him up by an offset that depends on his state, runs up
+   to 8 sphere or capsule collision passes and moves him back. Returns -1 when he was pushed more
+   than three radii (limiting the move to one radius when mode is 0xF), otherwise 1. */
+s32 func_L19_004E4A58(s32 mode)
 {
-    vu0_v4 saved;
-    vu0_v4 d;
-    vu0_v4 diff;
-    u8 *h = D_001A4BE0;
+    vu0_v4 old_pos;
+    vu0_v4 offset;
+    vu0_v4 move;
+    u8 *hero = D_001A4BE0;
     u8 *h2;
     u8 *h3;
     u8 *pos;
-    u8 *c;
-    s32 up;
+    u8 *contact;
+    s32 tilted;
     s32 st;
     s32 i;
-    s32 r;
-    f32 m;
-    f32 len;
+    s32 hit;
+    f32 rig_length;
+    f32 distance;
     u8 *hp;
     u8 *hc;
 
-    if (*(s16 *)(h + 0x1F0) != 0) {
+    if (*(s16 *)(hero + 0x1F0) != 0) {
         return 1;
     }
-    saved = *(vu0_v4 *)(h + 0x80);
-    qzero(&d);
-    if (*(s16 *)(h + 0x2886) != 0) {
+    old_pos = *(vu0_v4 *)(hero + 0x80);
+    qzero(&offset);
+    if (*(s16 *)(hero + 0x2886) != 0) {
         func_L01_00512490();
-        *(s16 *)(h + 0x2886) = 0;
+        *(s16 *)(hero + 0x2886) = 0;
     }
-    up = 0;
-    if (-0.92f < func_0038CE68(h + 0x20, h + 0x2E0)) {
-        up = 1;
+    tilted = 0;
+    if (-0.92f < func_0038CE68(hero + 0x20, hero + 0x2E0)) {
+        tilted = 1;
     }
-    switch (*(s32 *)(h + 0x25CC)) {
+    switch (*(s32 *)(hero + 0x25CC)) {
     case 0x11:
         break;
     case 0xF:
-        qzero(&d);
-        d.z = 0.8f;
-        func_0038D000(&d, &d, *(u8 **)(h + 0x25C0) + 0xC0);
+        qzero(&offset);
+        offset.z = 0.8f;
+        func_0038D000(&offset, &offset, *(u8 **)(hero + 0x25C0) + 0xC0);
         break;
     default:
-        if (h[0x25F4] != 0 || *(s16 *)(h + 0x218) != 0 || up != 0) {
+        if (hero[0x25F4] != 0 || *(s16 *)(hero + 0x218) != 0 || tilted != 0) {
             hc = D_001A4BE0;
             if (hc[0x25E4] == 2) {
-                func_L01_00511280(&d, &d, 5.0f);
+                func_L01_00511280(&offset, &offset, 5.0f);
             } else if (hc[0x25F4] == 1 || *(s16 *)(hc + 0x218) != 0) {
-                func_L01_005110E8(&d, 0, 0.0f, 0.0f, 0.6f);
+                func_L01_005110E8(&offset, 0, 0.0f, 0.0f, 0.6f);
             } else if (D_L19_001D677C != 0) {
-                func_L01_00511280(&d, &d, 0.77f);
+                func_L01_00511280(&offset, &offset, 0.77f);
             } else {
-                func_L01_005110E8(&d, 0, 0.0f, 0.0f, *(f32 *)(hc + 0x274));
+                func_L01_005110E8(&offset, 0, 0.0f, 0.0f, *(f32 *)(hc + 0x274));
             }
         } else {
-            d.z = *(f32 *)(h + 0x274);
+            offset.z = *(f32 *)(hero + 0x274);
         }
         break;
     }
-    vec_add_ab(D_001A4BE0 + 0x80, D_001A4BE0 + 0x80, &d);
+    vec_add_ab(D_001A4BE0 + 0x80, D_001A4BE0 + 0x80, &offset);
     for (i = 0; i < 8; i++) {
         h2 = D_001A4BE0;
         if (*(s32 *)(h2 + 0x25CC) == 0xF) {
@@ -82,58 +85,58 @@ s32 func_L19_004E4A58(s32 arg)
                 break;
             }
         } else {
-            if (h2[0x25F4] != 0 || up != 0) {
+            if (h2[0x25F4] != 0 || tilted != 0) {
                 pos = h2 + 0x80;
-                r = func_L01_003FB640(*(f32 *)(h2 + 0x284), pos, 0xD24, *(void **)(h2 + 0x25C0));
+                hit = func_L01_003FB640(*(f32 *)(h2 + 0x284), pos, 0xD24, *(void **)(h2 + 0x25C0));
                 if (*(s16 *)(h2 + 0x1E6) == 0) {
-                    r |= func_L01_003FDCA0(pos, 0, *(f32 *)(h2 + 0x284));
+                    hit |= func_L01_003FDCA0(pos, 0, *(f32 *)(h2 + 0x284));
                 }
             } else {
-                m = *(f32 *)(h2 + 0x270) - *(f32 *)(h2 + 0x274);
-                if (m < 0.05f) {
-                    m = 0.05f;
+                rig_length = *(f32 *)(h2 + 0x270) - *(f32 *)(h2 + 0x274);
+                if (rig_length < 0.05f) {
+                    rig_length = 0.05f;
                 }
                 pos = h2 + 0x80;
-                r = func_L01_003FC480(*(f32 *)(h2 + 0x284), m, pos, 0xD24, *(void **)(h2 + 0x25C0));
+                hit = func_L01_003FC480(*(f32 *)(h2 + 0x284), rig_length, pos, 0xD24, *(void **)(h2 + 0x25C0));
                 if (*(s16 *)(h2 + 0x1E6) == 0) {
-                    r |= func_L01_003FDCA0(pos, 0, *(f32 *)(h2 + 0x284));
+                    hit |= func_L01_003FDCA0(pos, 0, *(f32 *)(h2 + 0x284));
                 }
             }
-            if (r == 0) {
+            if (hit == 0) {
                 break;
             }
         }
-        c = (u8 *)D_L19_001E8E70;
-        *(vu0_q *)(D_001A4BE0 + 0x80) = *(vu0_q *)c;
-        *(vu0_q *)(D_001A4BE0 + 0x250) = *(vu0_q *)(c + 0x10);
-        *(vu0_q *)(D_001A4BE0 + 0x260) = *(vu0_q *)(c - 0x10);
+        contact = (u8 *)D_L19_001E8E70;
+        *(vu0_q *)(D_001A4BE0 + 0x80) = *(vu0_q *)contact;
+        *(vu0_q *)(D_001A4BE0 + 0x250) = *(vu0_q *)(contact + 0x10);
+        *(vu0_q *)(D_001A4BE0 + 0x260) = *(vu0_q *)(contact - 0x10);
         hp = D_001A4BE0;
         hp[0x2A7] = 1;
-        *(s32 *)(hp + 0x28C) = *(s32 *)(c - 0x18);
+        *(s32 *)(hp + 0x28C) = *(s32 *)(contact - 0x18);
     }
-    vec_sub_ab(D_001A4BE0 + 0x80, D_001A4BE0 + 0x80, &d);
-    vec_sub_ab(&diff, D_001A4BE0 + 0x80, &saved);
-    len = func_0038CEA8(&diff);
-    if (*(f32 *)(D_001A4BE0 + 0x284) * 3.0f < len) {
-    if (arg == 0xF) {
-    if (diff.x > 512.0f) {
-        diff.x = 512.0f;
-    } else if (diff.x < -512.0f) {
-        diff.x = -512.0f;
+    vec_sub_ab(D_001A4BE0 + 0x80, D_001A4BE0 + 0x80, &offset);
+    vec_sub_ab(&move, D_001A4BE0 + 0x80, &old_pos);
+    distance = func_0038CEA8(&move);
+    if (*(f32 *)(D_001A4BE0 + 0x284) * 3.0f < distance) {
+    if (mode == 0xF) {
+    if (move.x > 512.0f) {
+        move.x = 512.0f;
+    } else if (move.x < -512.0f) {
+        move.x = -512.0f;
     }
-    if (diff.y > 512.0f) {
-        diff.y = 512.0f;
-    } else if (diff.y < -512.0f) {
-        diff.y = -512.0f;
+    if (move.y > 512.0f) {
+        move.y = 512.0f;
+    } else if (move.y < -512.0f) {
+        move.y = -512.0f;
     }
-    if (diff.z > 512.0f) {
-        diff.z = 512.0f;
-    } else if (diff.z < -512.0f) {
-        diff.z = -512.0f;
+    if (move.z > 512.0f) {
+        move.z = 512.0f;
+    } else if (move.z < -512.0f) {
+        move.z = -512.0f;
     }
     h3 = D_001A4BE0;
-    func_0038CF68(&diff, &diff, *(f32 *)(h3 + 0x284));
-    vec_add_ab(h3 + 0x80, &saved, &diff);
+    func_0038CF68(&move, &move, *(f32 *)(h3 + 0x284));
+    vec_add_ab(h3 + 0x80, &old_pos, &move);
     }
     return -1;
     }

@@ -123,9 +123,12 @@ extern void func_003864C0(s32);
 
 /* true when bit 0 of a flags byte is clear */
 static __inline__ s32 flagOff_00588CE0(u8 flags) { return !(flags & 1); }
-void func_L39_00588CE0(s32 a0) {
-    s32 t;
-    f32 d;
+/* Draws one frame for a view. The bits of D_L39_0024B9C4 select the parts (sky, terrain,
+   scenery, mobys, effects, HUD, fades and so on). It measures the CPU time taken, then patches
+   the texture uploads and finishes the renderer state for the frame. */
+void func_L39_00588CE0(s32 view) {
+    s32 saved_value;
+    f32 load;
 
     if (D_L39_0024C920 == 0 || D_L39_0024C920->h4 != 0 || flagOff_00588CE0(D_L39_0024B9C4)) {
         func_00392350(0);
@@ -216,7 +219,7 @@ void func_L39_00588CE0(s32 a0) {
             func_00389FE0();
         }
         func_003A9440(0x42, 0x8000000044UL);
-        func_L39_0057C4D8(a0);
+        func_L39_0057C4D8(view);
         func_00389370();
     }
     func_L01_00415728();
@@ -228,9 +231,9 @@ void func_L39_00588CE0(s32 a0) {
         if ((D_L39_0024B9C4 & 0x80)) {
             func_L01_00430110(0);
             func_L39_005A9068();
-            t = D_L39_0024BD00.f18;
+            saved_value = D_L39_0024BD00.f18;
             func_00396838();
-            D_L39_0024BD00.f18 = t;
+            D_L39_0024BD00.f18 = saved_value;
             func_L39_0061D0B8();
             func_L01_00478AA0();
             func_003B3158(D_L39_00241118);
@@ -244,7 +247,7 @@ void func_L39_00588CE0(s32 a0) {
     func_00389370();
     if ((D_L39_0024B9C4 & 0x40)) {
         func_003A9440(0x42, 0x8000000044UL);
-        if ((D_L39_0024DE80 + a0)->f450) {
+        if ((D_L39_0024DE80 + view)->f450) {
             func_L39_0058B1B8(D_L39_00244EC0, D_L39_00244EC1, D_L39_00244EC2, D_L39_00244EC3);
         }
         if (D_L39_0024B9D0 > 0.0f && D_L39_00242914 == 0) {
@@ -257,7 +260,7 @@ void func_L39_00588CE0(s32 a0) {
             if (D_L39_0024B9D8[0] > 1.0f) {
                 D_L39_0024B9D8[0] = 1.0f;
             }
-            func_L39_0058B1B8(0xFF, 0xFF, 0xFF, D_L39_0024B9D8[a0] * 128.0f);
+            func_L39_0058B1B8(0xFF, 0xFF, 0xFF, D_L39_0024B9D8[view] * 128.0f);
         }
         if (D_L39_002424A4 && D_L39_00242508) {
             func_0038ABC0();
@@ -265,8 +268,9 @@ void func_L39_00588CE0(s32 a0) {
     }
     func_003A8F90(D_00100AE0);
     func_001264E0(0);
-    d = (f32)*(volatile u32 *)0x10000800;
-    D_L39_0024BB4C = d / (D_001A5810[0] ? 11520.0f : 9600.0f);
+    /* 0x10000800 is the EE timer 0 counter; the divisor depends on the PAL flag. */
+    load = (f32)*(volatile u32 *)0x10000800;
+    D_L39_0024BB4C = load / (D_001A5810[0] ? 11520.0f : 9600.0f);
     func_003A92F0(2);
     if ((D_L39_0024B9C4 & 2)) {
         func_003D0180(D_L39_002BA040);
@@ -289,7 +293,7 @@ void func_L39_00588CE0(s32 a0) {
     if ((D_L39_0024B9C4 & 0x10)) {
         func_003C31B0();
     }
-    func_003864C0(a0);
+    func_003864C0(view);
     D_L39_0024BB90 = 0;
 }
 /* localdecomp:end func_L39_00588CE0 */

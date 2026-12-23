@@ -10,35 +10,37 @@ extern s32 func_00382498(s32, s32);
 extern f32 func_003824E0(f32, f32);
 extern u8 *func_L01_004669B0(void *, f32, f32, f32, f32, s32, void *, u32, s32);
 
+/* Spawns n smoke particles flying outwards in an even ring in the x-y plane from pos. radius is
+   their outward speed, spread a random addition to it, lo and hi the size range. */
 void func_L30_00427F30(void *pos, s32 n, u32 colour, f32 radius, f32 spread, f32 lo, f32 hi) {
-    V4_00427F30 vel;
+    V4_00427F30 velocity;
     s32 i;
-    s32 k;
-    f32 ang;
-    f32 r;
+    s32 texture;
+    f32 angle;
+    f32 speed;
     f32 tau;
-    f32 sc;
-    u8 *p;
-    u8 *q;
+    f32 size_scale;
+    u8 *particle;
+    u8 *particle_data;
 
-    *(u128_t_00427F30 *)&vel = 0;
-    vel.w = 1.0f;
+    *(u128_t_00427F30 *)&velocity = 0;
+    velocity.w = 1.0f;
     for (i = 0; i < n; i++) {
         tau = 6.2831855f;
-        ang = (f32)i / (f32)n * tau;
-        r = radius * 0.020000001f + func_L01_00443A18(0.0f, spread * 0.020000001f);
-        vel.x = r * func_0038D0B0(ang);
-        vel.y = r * func_0038D098(ang);
-        k = func_00382498(0, 2) - 1;
-        sc = 210000.0f;
-        p = func_L01_004669B0(pos, 0.1f, 1.0f, 1.0f, func_003824E0(lo, hi) * sc, k, &vel,
+        angle = (f32)i / (f32)n * tau;
+        speed = radius * 0.020000001f + func_L01_00443A18(0.0f, spread * 0.020000001f);
+        velocity.x = speed * func_0038D0B0(angle);
+        velocity.y = speed * func_0038D098(angle);
+        texture = func_00382498(0, 2) - 1;
+        size_scale = 210000.0f;
+        particle = func_L01_004669B0(pos, 0.1f, 1.0f, 1.0f, func_003824E0(lo, hi) * size_scale, texture, &velocity,
                               colour | 0x7F7F7F, 0);
-        if (p != 0) {
-            q = p + 0x20;
-            *(s16 *)(p + 0xA) = 0x32;
-            *(s32 *)(q + 4) = 2;
-            q[0xA] = colour;
-            q[0xB] = p[0xA];
+        if (particle != 0) {
+            particle_data = particle + 0x20;
+            *(s16 *)(particle + 0xA) = 0x32;
+            *(s32 *)(particle_data + 4) = 2;
+            particle_data[0xA] = colour;
+            particle_data[0xB] = particle[0xA];
         }
     }
 }

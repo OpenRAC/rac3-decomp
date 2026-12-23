@@ -170,6 +170,8 @@ void func_0011EA20(int inter, int omode, int ffmode);
 /* localdecomp:start func_0012C078 */
 extern u8 D_001414D0[];
 
+/* Returns the address of the stored graphics settings (interlace, output mode, field/frame mode,
+   GS revision and VSync callback). */
 void *func_0012C078(void) {
     return D_001414D0;
 }

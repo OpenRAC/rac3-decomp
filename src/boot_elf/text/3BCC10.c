@@ -135,6 +135,8 @@ extern void func_00389750(void);
 extern void func_0038B200(s32, s32, s32, s32);
 /* localdecomp:start func_003BCC10 */
 __asm__(".extern D_001D8CF0, 4");
+/* Draws the screen overlay: a spinning icon while the memory card is busy (state 15 or 16) and
+   for 25 frames after, then a black fade of strength D_001D8CF0. */
 void func_003BCC10(void) {
     f32 rotation, y, size;
     if ((D_142430_003BCC10.f15C == 15 || D_142430_003BCC10.f15C == 16) ||
@@ -173,16 +175,19 @@ extern s32 D_001D5B94;
 extern s32 D_001D9D00;
 extern void func_003CD410();
 extern void func_003CD708();
-s32 func_003BCE00(s32 a) {
-    s32 r;
+/* Runs one frame of the transition: calls its step callback with a, updates animated objects as
+   the scene flags ask, calls its event callback and counts the frame. Returns the step
+   callback's result. */
+s32 func_003BCE00(s32 load_done) {
+    s32 done;
     D_001D5B94 = 6;
     D_16C580_003BCE00.f22++;
-    r = D_001D8CB8(a);
+    done = D_001D8CB8(load_done);
     if (D_001D8CD4 & 4) { func_003CD410(); }
     if (D_001D8CD4 & 0x10) { func_003CD708(); }
-    if (D_001D8CBC != 0) { D_001D8CBC(a); }
+    if (D_001D8CBC != 0) { D_001D8CBC(load_done); }
     D_001D9D00++;
-    return r;
+    return done;
 }
 /* localdecomp:end func_003BCE00 */
 
@@ -221,6 +226,8 @@ extern void func_003868A0(s32);
 extern void func_003D8978_003BCEB0(s32);
 extern void func_003D89F8();
 extern void func_003D9618_003BCEB0(s32);
+/* The default render callback: draws the transition scene's parts as its flags (D_001D8CD4)
+   select, plus the optional extra passes. */
 void func_003BCEB0(void) {
     D_001D9348 = 0;
     func_003877A0();
@@ -288,6 +295,8 @@ extern void func_003CE678(void);
 extern void func_003A97F8(s32, unsigned long);
 extern s32 D_001A1ED8[];
 /* localdecomp:start func_003BD108 */
+/* Calls three scene drawing functions, then sets two GS registers; used when scene flag bit 0 is
+   set. */
 void func_003BD108(void) {
     func_003CE608();
     func_003CE568();
@@ -335,8 +344,11 @@ extern void func_0038A618(s32);
 extern void func_0039A530(void);
 extern void func_13CDF0(s32);
 extern void func_003A9E88(void);
+/* Shuts the current scene down when there is no next level: stops and unloads the sound banks,
+   waits for the memory card to go idle, and reloads the data at the top of memory through
+   func_0039A530. */
 void func_003BD160(void) {
-    s32 i;
+    s32 slot;
     func_0038CF58(D_00227480, -1, 0x80);
     D_00227640.f10 |= 0x80000000;
     D_001D5B94 = 6;
@@ -348,12 +360,12 @@ void func_003BD160(void) {
     func_003A5830();
     func_003A2028();
     D_1CCFD0.f7 = 1;
-    for (i = 0; i < 6; i++) {
-        if (D_1A30B0.f90[i] != 0) {
-            func_13BF00(D_1A30B0.f90[i]);
+    for (slot = 0; slot < 6; slot++) {
+        if (D_1A30B0.f90[slot] != 0) {
+            func_13BF00(D_1A30B0.f90[slot]);
             func_13BED0();
             D_001D9D2C = 0;
-            D_1A30B0.f90[i] = 0;
+            D_1A30B0.f90[slot] = 0;
         }
     }
     while (D_142430.f15C >= 3 || D_142430.f164 >= 0) {
@@ -384,6 +396,8 @@ extern s32 D_001D9D04;
 typedef struct { u8 pad0[0x7]; s8 f7; } S_001CCFD0_003B7AA0_003B7AA0;
 extern S_001CCFD0_003B7AA0_003B7AA0 D_001CCFD0[];
 
+/* On entering level 1, unless D_001D5571 is set, calls func_003A7A18 with 1 to 6 in turn until
+   one returns nonzero, probably to play an opening scene. */
 void func_003BD338(void) {
     if (D_001D9D04 == 1) {
         if (D_001D5571 == 0) {
@@ -471,11 +485,14 @@ __asm__(".extern D_001D8CBC, 4");
 __asm__(".extern D_001D8CC0, 4");
 __asm__(".extern D_001D8CC4, 4");
 __asm__(".extern D_001D9C4C, 16");
+/* Starts a level transition: stops and unloads sound, picks the transition type for the (from,
+   to) level pair from the rule table, installs its callbacks, resets fog and view defaults,
+   loads the destination's table of contents and calls the type's init callback. Returns 1. */
 s32 func_003BD3E8(void) {
     Rule_003BD3E8 *rule;
-    Callbacks_003BD3E8 *cb;
-    Display_003BD3E8 *disp;
-    s32 i, from, to, row;
+    Callbacks_003BD3E8 *callbacks;
+    Display_003BD3E8 *view;
+    s32 slot, from, to, type;
 
     func_0038CF58(D_00227480, -1, 0x80);
     D_001D5B94 = 6;
@@ -488,12 +505,12 @@ s32 func_003BD3E8(void) {
     func_003A5830();
     func_003A2028();
     D_001CCFD0[0].f7 = 1;
-    for (i = 0; i < 6; i++) {
-        if (D_1A30B0.f90[i] != 0) {
-            func_13BF00(D_1A30B0.f90[i]);
+    for (slot = 0; slot < 6; slot++) {
+        if (D_1A30B0.f90[slot] != 0) {
+            func_13BF00(D_1A30B0.f90[slot]);
             func_13BED0();
             D_001D9D2C = 0;
-            D_1A30B0.f90[i] = 0;
+            D_1A30B0.f90[slot] = 0;
         }
     }
     from = D_001D545C;
@@ -507,51 +524,51 @@ s32 func_003BD3E8(void) {
     D_001D8CE8 = from;
     D_001D8CEC = to;
     rule = D_0037FCB8;
-    i = 0;
+    slot = 0;
     do {
         if (rule->from == -1 && rule->to == to) break;
         if (rule->from == from && (rule->to == -1 || rule->to == to)) break;
-        i++;
+        slot++;
         rule++;
-    } while (i < 51);
-    row = 8;
+    } while (slot < 51);
+    type = 8;
     D_001D8CCC = 0;
     D_001D8CC8 = 0;
-    if (i < 51) {
+    if (slot < 51) {
         D_001D8CCC = rule->arg1;
         D_001D8CC8 = rule->arg0;
-        row = rule->row;
+        type = rule->row;
     }
-    cb = &D_0037FBE0[row];
+    callbacks = &D_0037FBE0[type];
     D_001D8CC0 = func_003BCEB0;
     D_001D8CB4 = 0;
     D_001D8CB8 = 0;
     D_001D8CBC = 0;
     D_001D8CC4 = 0;
-    if (cb->init) D_001D8CB4 = cb->init;
-    if (cb->step) D_001D8CB8 = cb->step;
-    if (cb->event) D_001D8CBC = cb->event;
-    if (cb->render) D_001D8CC0 = cb->render;
-    if (cb->finish) D_001D8CC4 = cb->finish;
-    disp = &D_00225900;
-    disp->f258 = 16;
-    disp->f250 = 0;
-    disp->f254 = 0;
-    disp->f228 = 0;
-    disp->f22C = 524288.0f;
-    disp->f238 = 255.0f;
-    disp->f23C = 128.0f;
+    if (callbacks->init) D_001D8CB4 = callbacks->init;
+    if (callbacks->step) D_001D8CB8 = callbacks->step;
+    if (callbacks->event) D_001D8CBC = callbacks->event;
+    if (callbacks->render) D_001D8CC0 = callbacks->render;
+    if (callbacks->finish) D_001D8CC4 = callbacks->finish;
+    view = &D_00225900;
+    view->f258 = 16;
+    view->f250 = 0;
+    view->f254 = 0;
+    view->f228 = 0;
+    view->f22C = 524288.0f;
+    view->f238 = 255.0f;
+    view->f23C = 128.0f;
     {
-        s32 value = cb->value;
+        s32 value = callbacks->value;
         D_16C580.value = value;
     }
-    D_001D9C44 = disp->f250;
-    D_001D9C45 = disp->f254;
-    D_001D9C46 = disp->f258;
-    D_001D9C48 = disp->f228;
-    D_001D9C4C = disp->f22C;
-    D_001D9C50 = disp->f238;
-    D_001D9C54 = disp->f23C;
+    D_001D9C44 = view->f250;
+    D_001D9C45 = view->f254;
+    D_001D9C46 = view->f258;
+    D_001D9C48 = view->f228;
+    D_001D9C4C = view->f22C;
+    D_001D9C50 = view->f238;
+    D_001D9C54 = view->f23C;
     func_00392640(0, 0, 0);
     D_00227640.f10 |= 0x80000000;
     qzero(&D_00222650);
@@ -586,8 +603,10 @@ extern void func_13BF00(s32);
 extern void func_13BED0(void);
 extern void func_003A9E88(void);
 extern void func_003882D0(void);
+/* Ends a level transition: waits for loading and the memory card to finish, unloads the first
+   sound bank, removes the interrupt handlers and calls the transition's finish callback. */
 void func_003BD748(void) {
-    s32 r;
+    s32 loaded;
     *(s32 *)0x1D4B4C = 0;
     if (D_001D8CD1 == 0) {
         do {
@@ -595,8 +614,8 @@ void func_003BD748(void) {
             func_12C908(0);
             func_0039C7F0();
             func_0039B1C0();
-            r = D_001D8CD1 = func_0039A5C0() != 0;
-        } while (r == 0);
+            loaded = D_001D8CD1 = func_0039A5C0() != 0;
+        } while (loaded == 0);
     }
     while (D_142430_003BD748.f15C != 2 || D_142430_003BD748.f164 >= 0) {
         func_11F0A0(0);
@@ -654,14 +673,17 @@ extern void func_00392698(void);
 extern void func_00392730(s32);
 extern void func_0038A618(s32);
 extern void func_003BD748(void);
+/* Runs a whole level transition: begins it, then draws and updates frame by frame until the step
+   callback reports done, fades out and ends it. If the destination level is negative it only
+   shuts down. Returns 1. */
 s32 func_003BD870(void) {
-    s32 r;
+    s32 done;
     if (D_001D5BDC == 0) func_0039F008(0, D_001D9D04);
     if (D_001D9D04 < 0) {
         func_003BD160_003BD870();
         return 1;
     }
-    r = 0;
+    done = 0;
     func_003BD3E8();
     D_001D8CD0 = 0;
     D_001D8CD1 = 0;
@@ -673,10 +695,10 @@ s32 func_003BD870(void) {
         else func_00392B28(1);
         func_00392698();
         func_00392730(0);
-        if (r != 0) break;
+        if (done != 0) break;
         func_003882D0();
         func_003A3F70();
-        r = func_003BCE00(D_001D8CD0);
+        done = func_003BCE00(D_001D8CD0);
         D_001D9D54 = 0;
         func_003875F8();
         func_003BCBB8();

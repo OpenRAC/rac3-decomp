@@ -93,331 +93,337 @@ extern s32 func_L04_0035B838(void *, void *, s32);
 extern void func_L01_00367430(void *, f32);
 extern void func_L01_00456230(void *, s32);
 
-static __inline__ void qcopy_0035A6E0(void *d, void *src) { *(vu0_q *)d = *(vu0_q *)src; }
+/* Copies a 16-byte vector as one quadword. */
+static __inline__ void qcopy_0035A6E0(void *dest, void *src) { *(vu0_q *)dest = *(vu0_q *)src; }
 
-void func_L04_0035A6E0(Ob_0035A6E0 *obj, S_0035A6E0 *s, s32 k, s32 flag)
+/* Traces one segment of a laser beam (0 is the emitter's beam and 2 the relay's; 1 and 3 carry
+   their continuations past the Refractor or a target). Clips it against the Refractor's sphere,
+   then follows up to five collision hits: it passes through some mobys, lights receivers, ends
+   on walls and relays, and hits what else it meets. skip_gadget leaves the sphere test out. */
+void func_L04_0035A6E0(Ob_0035A6E0 *moby, S_0035A6E0 *pvars, s32 beam_index, s32 skip_gadget)
 {
-    vu0_v4 v00, v10, v20, v30, v40, v50, v60, v70, v80;
-    Hit_0035A6E0 g90;
-    Ent_0035A6E0 *e = &s->ent[k];
-    Inf_0035A6E0 *inf = &s->inf[k];
-    H_0035A6E0 *h;
-    s32 cnt, want, res, dflag, d4;
-    s32 col;
-    Ob_0035A6E0 *hp, *o2;
-    R_0035A6E0 *r2;
-    u8 *b68;
-    u8 *u2;
-    s32 i2, f2;
+    vu0_v4 original_end, direction, up, push, from, to, entry, exit, receiver_point;
+    Hit_0035A6E0 damage;
+    Ent_0035A6E0 *beam = &pvars->ent[beam_index];
+    Inf_0035A6E0 *hit = &pvars->inf[beam_index];
+    H_0035A6E0 *contact;
+    s32 tries, ends_at_sphere, clip, continue_past, is_relay_beam;
+    s32 damage_flags;
+    Ob_0035A6E0 *hit_moby, *carrier;
+    R_0035A6E0 *record;
+    u8 *hit_pvars;
+    u8 *hit_class;
+    s32 redirect_index, trace_again;
 
-    qcopy_0035A6E0(&v00, &e->b);
-    vec_sub_ba(&v10, &e->b, &e->a);
-    func_0038CF68(&v10, &v10, 1.0f);
-    col = 0x110001;
-    if (k == 2 || k == 3) col += 0x100000;
-    qzero(&v20);
-    v20.z = 1.0f;
-    func_0038CE90(&v30, &v10, &v20);
-    func_0038CE20(&v30, &v30, func_L01_00443A18(0.5f, 1.0f));
+    qcopy_0035A6E0(&original_end, &beam->b);
+    vec_sub_ba(&direction, &beam->b, &beam->a);
+    func_0038CF68(&direction, &direction, 1.0f);
+    damage_flags = 0x110001;
+    if (beam_index == 2 || beam_index == 3) damage_flags += 0x100000;
+    qzero(&up);
+    up.z = 1.0f;
+    func_0038CE90(&push, &direction, &up);
+    func_0038CE20(&push, &push, func_L01_00443A18(0.5f, 1.0f));
     if (D_001D545C == 0x10) {
-        func_L01_00446760(&g90, obj, col, 50.0f, &v30);
+        func_L01_00446760(&damage, moby, damage_flags, 50.0f, &push);
     } else {
-        func_L01_00446760(&g90, obj, col, 1.0f, &v30);
+        func_L01_00446760(&damage, moby, damage_flags, 1.0f, &push);
     }
-    g90.f18 = 9;
-    g90.f1A = obj->fAA;
-    if (s->f4 != 0) {
-        if (k == 2 || k == 3) {
-            func_L04_0035A660(D_L04_001E1848, &D_L04_001DD560, s->f4);
+    damage.f18 = 9;
+    damage.f1A = moby->fAA;
+    if (pvars->f4 != 0) {
+        if (beam_index == 2 || beam_index == 3) {
+            func_L04_0035A660(D_L04_001E1848, &D_L04_001DD560, pvars->f4);
         } else {
-            s->f4->f34 &= 0xBFFF;
+            pvars->f4->f34 &= 0xBFFF;
         }
     }
     if (func_L01_00366FC8()) {
         func_L04_0035A660(D_L04_001E1848, &D_L04_001DD560, D_001A71A0[0]);
     }
-    want = 0;
+    ends_at_sphere = 0;
     func_L01_003F3740(0);
-    res = 0;
-    inf->st = 0;
-    func_L04_0035A528(e, inf);
-    if (flag == 0) {
-        switch (k) {
+    clip = 0;
+    hit->st = 0;
+    func_L04_0035A528(beam, hit);
+    if (skip_gadget == 0) {
+        switch (beam_index) {
         case 1:
         case 3:
-            res = func_L01_00367080(e, &e->b, &v60, &v70);
-            if (res != 0) {
-                if (res == 2) {
-                    s->f0 = 1;
+            clip = func_L01_00367080(beam, &beam->b, &entry, &exit);
+            if (clip != 0) {
+                if (clip == 2) {
+                    pvars->f0 = 1;
                     {
-                        s32 off = k * 16 + 8;
-                        func_L01_00367260(obj, k, *(void **)((u8 *)D_L04_001DD518 + off), e, &v60, -1);
+                        s32 off = beam_index * 16 + 8;
+                        func_L01_00367260(moby, beam_index, *(void **)((u8 *)D_L04_001DD518 + off), beam, &entry, -1);
                     }
                 } else {
-                    want = 1;
+                    ends_at_sphere = 1;
                 }
             }
             break;
         case 0:
         case 2:
-            res = func_L01_00367080(e, &e->b, &v60, &v70);
-            if (res != 0) {
-                if (res == 2) {
-                    s->f0 = 1;
+            clip = func_L01_00367080(beam, &beam->b, &entry, &exit);
+            if (clip != 0) {
+                if (clip == 2) {
+                    pvars->f0 = 1;
                     {
-                        s32 off = k * 16 + 8;
-                        func_L01_00367260(obj, k, *(void **)((u8 *)D_L04_001DD518 + off), e, &v60, -1);
+                        s32 off = beam_index * 16 + 8;
+                        func_L01_00367260(moby, beam_index, *(void **)((u8 *)D_L04_001DD518 + off), beam, &entry, -1);
                     }
-                    if (k != 0) k = 3; else k = 1;
-                    qcopy_0035A6E0(&s->ent[k].a, &e->a);
-                    qcopy_0035A6E0(&e->a, &v70);
-                    qcopy_0035A6E0(&e->b, &v70);
-                    qcopy_0035A6E0(&s->ent[k].b, &v00);
-                    func_L04_0035A6E0(obj, s, k, 1);
+                    if (beam_index != 0) beam_index = 3; else beam_index = 1;
+                    qcopy_0035A6E0(&pvars->ent[beam_index].a, &beam->a);
+                    qcopy_0035A6E0(&beam->a, &exit);
+                    qcopy_0035A6E0(&beam->b, &exit);
+                    qcopy_0035A6E0(&pvars->ent[beam_index].b, &original_end);
+                    func_L04_0035A6E0(moby, pvars, beam_index, 1);
                     func_L04_0035A6A0(D_L04_001E1848, &D_L04_001DD560);
-                    if (s->f4 != 0 && k != 2 && k != 3) {
-                        s->f4->f34 |= 0x4000;
+                    if (pvars->f4 != 0 && beam_index != 2 && beam_index != 3) {
+                        pvars->f4->f34 |= 0x4000;
                     }
                     func_L01_003F3768(0);
                     return;
                 }
-                want = 1;
-                func_0038CE20(&e->b, &v10, 0.01f);
-                vec_add_ab(&e->b, &e->b, &v60);
-                if (k == 0) inf->st = 5; else inf->st = 6;
-                if (res & 2) flag = 1;
+                ends_at_sphere = 1;
+                func_0038CE20(&beam->b, &direction, 0.01f);
+                vec_add_ab(&beam->b, &beam->b, &entry);
+                if (beam_index == 0) hit->st = 5; else hit->st = 6;
+                if (clip & 2) skip_gadget = 1;
             }
             break;
         }
     }
-    dflag = 0;
-    d4 = 0;
-    if (k == 2 || k == 3) d4 = 1;
-    qcopy_0035A6E0(&v40, &e->a);
-    qcopy_0035A6E0(&v50, &e->b);
-    for (cnt = 0; cnt < 5 && func_003D3CB0(&v40, &v50, 0, 0, &g90); cnt++) {
-        h = &D_L04_001E9580;
-        hp = h->tgt;
-        if (hp == 0 || hp->fAA == 0x1B92) {
-            qcopy_0035A6E0(&e->b, &h->pos);
-            inf->st = 1;
-            if (s->f4 != 0 && d4) {
-                if (s->f1C != 0) {
-                    if (obj->fB0 != 0xFF) {
-                        if (D_001BBC40[obj->fB0 + (D_001D545C << 4)] & 0x80) break;
+    continue_past = 0;
+    is_relay_beam = 0;
+    if (beam_index == 2 || beam_index == 3) is_relay_beam = 1;
+    qcopy_0035A6E0(&from, &beam->a);
+    qcopy_0035A6E0(&to, &beam->b);
+    for (tries = 0; tries < 5 && func_003D3CB0(&from, &to, 0, 0, &damage); tries++) {
+        contact = &D_L04_001E9580;
+        hit_moby = contact->tgt;
+        if (hit_moby == 0 || hit_moby->fAA == 0x1B92) {
+            qcopy_0035A6E0(&beam->b, &contact->pos);
+            hit->st = 1;
+            if (pvars->f4 != 0 && is_relay_beam) {
+                if (pvars->f1C != 0) {
+                    if (moby->fB0 != 0xFF) {
+                        if (D_001BBC40[moby->fB0 + (D_001D545C << 4)] & 0x80) break;
                     }
-                    if (s->f34 != -1) {
-                        if (D_001BBB18[s->f34 + (D_001D545C << 3)] != 0) break;
+                    if (pvars->f34 != -1) {
+                        if (D_001BBB18[pvars->f34 + (D_001D545C << 3)] != 0) break;
                     }
                 }
-                func_L04_003796C8(s->f4);
+                func_L04_003796C8(pvars->f4);
             }
             break;
         }
-        if (hp->fAA == 0x192F || hp->fAA == 0x1930 || hp->fAA == 0x1A77) {
-            qcopy_0035A6E0(&v40, &h->pos);
-            if (func_L04_0035A660(D_L04_001E1848, &D_L04_001DD560, hp) == 0) break;
+        if (hit_moby->fAA == 0x192F || hit_moby->fAA == 0x1930 || hit_moby->fAA == 0x1A77) {
+            qcopy_0035A6E0(&from, &contact->pos);
+            if (func_L04_0035A660(D_L04_001E1848, &D_L04_001DD560, hit_moby) == 0) break;
             continue;
         }
-        if (hp->fAA == 0x1BA8) {
+        if (hit_moby->fAA == 0x1BA8) {
             Ob_0035A6E0 *t1;
             t1 = 0;
-            func_L01_00456230(hp, 1);
-            i2 = *(s32 *)h->tgt->f68;
-            if (i2 != -1) h->tgt = (Ob_0035A6E0 *)(D_L04_001DFD9C + (i2 << 8));
-            if ((s->f24 != -1 && (u8 *)h->tgt == D_L04_001DFD9C + (s->f24 << 8)) ||
-                (s->f28 != -1 && (u8 *)h->tgt == D_L04_001DFD9C + (s->f28 << 8))) {
+            func_L01_00456230(hit_moby, 1);
+            redirect_index = *(s32 *)contact->tgt->f68;
+            if (redirect_index != -1) contact->tgt = (Ob_0035A6E0 *)(D_L04_001DFD9C + (redirect_index << 8));
+            if ((pvars->f24 != -1 && (u8 *)contact->tgt == D_L04_001DFD9C + (pvars->f24 << 8)) ||
+                (pvars->f28 != -1 && (u8 *)contact->tgt == D_L04_001DFD9C + (pvars->f28 << 8))) {
                 t1 = D_L04_001E9580.tgt;
             }
             if (t1 == 0) {
-                qcopy_0035A6E0(&v40, &D_L04_001E9580.pos);
+                qcopy_0035A6E0(&from, &D_L04_001E9580.pos);
                 if (func_L04_0035A660(D_L04_001E1848, &D_L04_001DD560, D_L04_001E9580.tgt) == 0) break;
                 continue;
             }
-            func_L04_00379CC0(t1, &v80);
-            if (func_L04_0035A5B8(e, &v80, &v80)) {
-                qcopy_0035A6E0(&e->b, &v80);
-                s->f8 = t1;
-                func_L04_0037A5B8(t1, obj, 1);
-                inf->st = 3;
+            func_L04_00379CC0(t1, &receiver_point);
+            if (func_L04_0035A5B8(beam, &receiver_point, &receiver_point)) {
+                qcopy_0035A6E0(&beam->b, &receiver_point);
+                pvars->f8 = t1;
+                func_L04_0037A5B8(t1, moby, 1);
+                hit->st = 3;
                 break;
             }
             if (func_L04_0035A660(D_L04_001E1848, &D_L04_001DD560, t1) == 0) break;
             continue;
         }
-        if (hp->fAA == 0x1860 || hp->fAA == 0x1751) {
+        if (hit_moby->fAA == 0x1860 || hit_moby->fAA == 0x1751) {
             Ob_0035A6E0 *t2;
             s32 n2;
             t2 = 0;
-            if (hp->fAA == 0x1860) {
-                o2 = obj->fB8;
-                if (o2 != 0 && (n2 = *(s32 *)(o2->f68 + 0x13C)) != -1 &&
-                    func_L01_0040E548(&o2->pos, D_L04_001DFE80 + (n2 << 7) + 0x30) > 1.6899998f) {
-                    qcopy_0035A6E0(&v40, &h->pos);
-                    if (func_L04_0035A660(D_L04_001E1848, &D_L04_001DD560, h->tgt) == 0) break;
+            if (hit_moby->fAA == 0x1860) {
+                carrier = moby->fB8;
+                if (carrier != 0 && (n2 = *(s32 *)(carrier->f68 + 0x13C)) != -1 &&
+                    func_L01_0040E548(&carrier->pos, D_L04_001DFE80 + (n2 << 7) + 0x30) > 1.6899998f) {
+                    qcopy_0035A6E0(&from, &contact->pos);
+                    if (func_L04_0035A660(D_L04_001E1848, &D_L04_001DD560, contact->tgt) == 0) break;
                     continue;
                 }
-                if (s->f30 != 0) {
-                    t2 = s->f30;
-                } else if ((s->f24 != -1 && (u8 *)D_L04_001E9580.tgt == D_L04_001DFD9C + (s->f24 << 8)) ||
-                           (s->f28 != -1 && (u8 *)D_L04_001E9580.tgt == D_L04_001DFD9C + (s->f28 << 8))) {
+                if (pvars->f30 != 0) {
+                    t2 = pvars->f30;
+                } else if ((pvars->f24 != -1 && (u8 *)D_L04_001E9580.tgt == D_L04_001DFD9C + (pvars->f24 << 8)) ||
+                           (pvars->f28 != -1 && (u8 *)D_L04_001E9580.tgt == D_L04_001DFD9C + (pvars->f28 << 8))) {
                     t2 = D_L04_001E9580.tgt;
                 }
             } else {
-                b68 = hp->f68;
-                n2 = *(s32 *)(b68 + 0x13C);
-                if (n2 != -1 && func_L01_0040E548(&hp->pos, D_L04_001DFE80 + (n2 << 7) + 0x30) > 1.6899998f) {
-                    qcopy_0035A6E0(&v40, &h->pos);
-                    if (func_L04_0035A660(D_L04_001E1848, &D_L04_001DD560, h->tgt) == 0) break;
+                hit_pvars = hit_moby->f68;
+                n2 = *(s32 *)(hit_pvars + 0x13C);
+                if (n2 != -1 && func_L01_0040E548(&hit_moby->pos, D_L04_001DFE80 + (n2 << 7) + 0x30) > 1.6899998f) {
+                    qcopy_0035A6E0(&from, &contact->pos);
+                    if (func_L04_0035A660(D_L04_001E1848, &D_L04_001DD560, contact->tgt) == 0) break;
                     continue;
                 }
                 t2 = 0;
-                if ((s->f24 != -1 && *(u8 **)(b68 + 0x12C) == D_L04_001DFD9C + (s->f24 << 8)) ||
-                    (s->f28 != -1 && *(u8 **)(b68 + 0x12C) == D_L04_001DFD9C + (s->f28 << 8))) {
-                    t2 = *(Ob_0035A6E0 **)(b68 + 0x12C);
+                if ((pvars->f24 != -1 && *(u8 **)(hit_pvars + 0x12C) == D_L04_001DFD9C + (pvars->f24 << 8)) ||
+                    (pvars->f28 != -1 && *(u8 **)(hit_pvars + 0x12C) == D_L04_001DFD9C + (pvars->f28 << 8))) {
+                    t2 = *(Ob_0035A6E0 **)(hit_pvars + 0x12C);
                 }
             }
             if (t2 == 0) {
-                qcopy_0035A6E0(&v40, &D_L04_001E9580.pos);
+                qcopy_0035A6E0(&from, &D_L04_001E9580.pos);
                 if (func_L04_0035A660(D_L04_001E1848, &D_L04_001DD560, D_L04_001E9580.tgt) == 0) break;
                 continue;
             }
-            func_L04_00379CC0(t2, &v80);
-            if (func_L04_0035A5B8(e, &v80, &v80)) {
-                qcopy_0035A6E0(&e->b, &v80);
-                s->f8 = t2;
-                func_L04_0037A5B8(t2, obj, 1);
-                inf->st = 3;
+            func_L04_00379CC0(t2, &receiver_point);
+            if (func_L04_0035A5B8(beam, &receiver_point, &receiver_point)) {
+                qcopy_0035A6E0(&beam->b, &receiver_point);
+                pvars->f8 = t2;
+                func_L04_0037A5B8(t2, moby, 1);
+                hit->st = 3;
                 break;
             }
             if (func_L04_0035A660(D_L04_001E1848, &D_L04_001DD560, t2) == 0) break;
             continue;
         }
-        if (hp->fAA == 0x185F) {
-            if (hp != s->f4) {
-                if (func_L04_0035A660(D_L04_001E1848, &D_L04_001DD560, hp) == 0) break;
-                if (k == 0 || k == 2) {
-                    dflag = 1;
-                    qcopy_0035A6E0(&e->b, &h->pos);
+        if (hit_moby->fAA == 0x185F) {
+            if (hit_moby != pvars->f4) {
+                if (func_L04_0035A660(D_L04_001E1848, &D_L04_001DD560, hit_moby) == 0) break;
+                if (beam_index == 0 || beam_index == 2) {
+                    continue_past = 1;
+                    qcopy_0035A6E0(&beam->b, &contact->pos);
                     break;
                 }
             }
-            if (s->f4 != 0 && (k == 0 || k == 1)) {
-                inf->st = 4;
-                qcopy_0035A6E0(&e->b, &s->f4->pos);
+            if (pvars->f4 != 0 && (beam_index == 0 || beam_index == 1)) {
+                hit->st = 4;
+                qcopy_0035A6E0(&beam->b, &pvars->f4->pos);
                 break;
             }
-            qcopy_0035A6E0(&v40, &D_L04_001E9580.pos);
+            qcopy_0035A6E0(&from, &D_L04_001E9580.pos);
             if (func_L04_0035A660(D_L04_001E1848, &D_L04_001DD560, D_L04_001E9580.tgt) == 0) break;
             continue;
         }
-        if (!(hp->f34 & 0x4000)) {
-            qcopy_0035A6E0(&e->b, &h->pos);
-            inf->st = 1;
-            if (s->f4 != 0 && d4) {
-                if (s->f1C != 0) {
-                    if (obj->fB0 != 0xFF) {
-                        if (D_001BBC40[obj->fB0 + (D_001D545C << 4)] & 0x80) break;
+        if (!(hit_moby->f34 & 0x4000)) {
+            qcopy_0035A6E0(&beam->b, &contact->pos);
+            hit->st = 1;
+            if (pvars->f4 != 0 && is_relay_beam) {
+                if (pvars->f1C != 0) {
+                    if (moby->fB0 != 0xFF) {
+                        if (D_001BBC40[moby->fB0 + (D_001D545C << 4)] & 0x80) break;
                     }
-                    if (s->f34 != -1) {
-                        if (D_001BBB18[s->f34 + (D_001D545C << 3)] != 0) break;
+                    if (pvars->f34 != -1) {
+                        if (D_001BBB18[pvars->f34 + (D_001D545C << 3)] != 0) break;
                     }
                 }
-                func_L04_003796C8(s->f4);
+                func_L04_003796C8(pvars->f4);
             }
             break;
         }
-        if (hp == D_001A4BE0.hero) {
+        if (hit_moby == D_001A4BE0.hero) {
             if (func_L01_00366FC8()) {
-                qcopy_0035A6E0(&v40, &h->pos);
-                if (func_L04_0035A660(D_L04_001E1848, &D_L04_001DD560, h->tgt) == 0) break;
+                qcopy_0035A6E0(&from, &contact->pos);
+                if (func_L04_0035A660(D_L04_001E1848, &D_L04_001DD560, contact->tgt) == 0) break;
                 continue;
             }
-            if (h->tgt == D_001A4BE0.hero) {
+            if (contact->tgt == D_001A4BE0.hero) {
                 if (func_L01_004C93D8() != 0.0f) {
-                    if (k == 0 || k == 2) {
-                        dflag = 1;
-                        qcopy_0035A6E0(&e->b, &h->pos);
+                    if (beam_index == 0 || beam_index == 2) {
+                        continue_past = 1;
+                        qcopy_0035A6E0(&beam->b, &contact->pos);
                         break;
                     }
-                    qcopy_0035A6E0(&v40, &h->pos);
-                    if (func_L04_0035A660(D_L04_001E1848, &D_L04_001DD560, h->tgt) == 0) break;
+                    qcopy_0035A6E0(&from, &contact->pos);
+                    if (func_L04_0035A660(D_L04_001E1848, &D_L04_001DD560, contact->tgt) == 0) break;
                     continue;
                 }
             }
         }
-        if (k == 0 || k == 2) {
-            dflag = 1;
-            qcopy_0035A6E0(&e->b, &D_L04_001E9580.pos);
+        if (beam_index == 0 || beam_index == 2) {
+            continue_past = 1;
+            qcopy_0035A6E0(&beam->b, &D_L04_001E9580.pos);
             break;
         }
-        qcopy_0035A6E0(&v40, &D_L04_001E9580.pos);
+        qcopy_0035A6E0(&from, &D_L04_001E9580.pos);
         if (func_L04_0035A660(D_L04_001E1848, &D_L04_001DD560, D_L04_001E9580.tgt) == 0) break;
         if (D_L04_001E9580.tgt == D_001A4BE0.hero) {
             if (D_001A4BE0.f1DC >= 2) continue;
-        } else if (func_003C4B50(D_L04_001E9580.tgt) != 0 || ((u2 = D_L04_001E9580.tgt->f24) != 0 && u2[0x46] == 0x16)) {
-            if (D_L04_001E9580.tgt == inf->f8 && D_L04_001DF940 - inf->fC < 50) continue;
+        } else if (func_003C4B50(D_L04_001E9580.tgt) != 0 || ((hit_class = D_L04_001E9580.tgt->f24) != 0 && hit_class[0x46] == 0x16)) {
+            /* The same moby is only hit again after 50 frames. */
+            if (D_L04_001E9580.tgt == hit->f8 && D_L04_001DF940 - hit->fC < 50) continue;
         } else {
-            r2 = func_00382348(D_L04_001E9580.tgt);
-            if (r2 == 0) {
-                if (D_L04_001E9580.tgt == inf->f8 && D_L04_001DF940 - inf->fC < 50) continue;
+            record = func_00382348(D_L04_001E9580.tgt);
+            if (record == 0) {
+                if (D_L04_001E9580.tgt == hit->f8 && D_L04_001DF940 - hit->fC < 50) continue;
             } else {
-                if (r2->f18 == obj && r2->f1C < 0x31) continue;
+                if (record->f18 == moby && record->f1C < 0x31) continue;
             }
         }
-        inf->f8 = D_L04_001E9580.tgt;
-        inf->fC = D_L04_001DF940;
+        hit->f8 = D_L04_001E9580.tgt;
+        hit->fC = D_L04_001DF940;
         func_L01_004AAC98(2, 0, D_L04_001E9580.tgt, 0x1937);
     }
-    if (want) {
-        switch (k) {
+    if (ends_at_sphere) {
+        switch (beam_index) {
         case 1:
         case 3: {
-            f32 a = func_0038CE68(&v10, &e->b);
-            if (a < func_0038CE68(&v10, &v60) + 0.01f) want = 0;
+            f32 a = func_0038CE68(&direction, &beam->b);
+            if (a < func_0038CE68(&direction, &entry) + 0.01f) ends_at_sphere = 0;
             break;
         }
         case 0:
         case 2:
-            if (inf->st != 5 && inf->st != 6) want = 0;
+            if (hit->st != 5 && hit->st != 6) ends_at_sphere = 0;
             break;
         }
-        if (want != 0 && k == 0) {
-            if (func_L04_0035B838(obj, s, 1)) {
+        if (ends_at_sphere != 0 && beam_index == 0) {
+            if (func_L04_0035B838(moby, pvars, 1)) {
                 if (D_001D545C == 0x10) {
-                    func_L01_00367430(obj, 50.0f);
+                    func_L01_00367430(moby, 50.0f);
                 } else {
-                    func_L01_00367430(obj, 2.0f);
+                    func_L01_00367430(moby, 2.0f);
                 }
             }
         }
     }
-    if (inf->st == 5 || inf->st == 6 || dflag) {
-        if ((res & 2) || dflag) {
-            f2 = 1;
-            if (k == 0) k = 1; else k = 3;
-            func_0038CE20(&s->ent[k], &v10, -0.01f);
-            if (dflag != 0 || func_003D3CB0(&e->b, &v70, 0, D_001A71A0[0], 0) != 0) {
+    if (hit->st == 5 || hit->st == 6 || continue_past) {
+        if ((clip & 2) || continue_past) {
+            trace_again = 1;
+            if (beam_index == 0) beam_index = 1; else beam_index = 3;
+            func_0038CE20(&pvars->ent[beam_index], &direction, -0.01f);
+            if (continue_past != 0 || func_003D3CB0(&beam->b, &exit, 0, D_001A71A0[0], 0) != 0) {
                 Ob_0035A6E0 *m = D_L04_001E9580.tgt;
                 if (m == 0 || !((m->f34 & 0x4000) || m->fAA == 0x1BA8 || m->fAA == 0x1860 || m->fAA == 0x185F)) {
-                    f2 = 0;
+                    trace_again = 0;
                 } else {
-                    vec_add_ba(&s->ent[k].a, &s->ent[k].a, &e->b);
+                    vec_add_ba(&pvars->ent[beam_index].a, &pvars->ent[beam_index].a, &beam->b);
                 }
             } else {
-                vec_add_ba(&s->ent[k].a, &s->ent[k].a, &v70);
+                vec_add_ba(&pvars->ent[beam_index].a, &pvars->ent[beam_index].a, &exit);
             }
-            if (f2) {
-                qcopy_0035A6E0(&s->ent[k].b, &v00);
-                func_L04_0035A6E0(obj, s, k, flag);
+            if (trace_again) {
+                qcopy_0035A6E0(&pvars->ent[beam_index].b, &original_end);
+                func_L04_0035A6E0(moby, pvars, beam_index, skip_gadget);
             } else {
-                qcopy_0035A6E0(&s->ent[k].b, &s->ent[k].a);
+                qcopy_0035A6E0(&pvars->ent[beam_index].b, &pvars->ent[beam_index].a);
             }
         }
     }
     func_L04_0035A6A0(D_L04_001E1848, &D_L04_001DD560);
-    if (s->f4 != 0 && k != 2 && k != 3) {
-        s->f4->f34 |= 0x4000;
+    if (pvars->f4 != 0 && beam_index != 2 && beam_index != 3) {
+        pvars->f4->f34 |= 0x4000;
     }
     func_L01_003F3768(0);
 }

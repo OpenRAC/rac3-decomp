@@ -28,11 +28,12 @@ typedef struct {
 } Obj_0068B768;
 
 void func_L39_0068B768(Obj_0068B768 *menu) {
-    s32 account_state = D_001A43E0[2];
+    s32 card_state = D_001A43E0[2];
     s32 result;
 
-    if (account_state == 2) {
+    if (card_state == 2) {
         if (D_001A43E0[4] != 0 || (result = D_001D4CE8_sda) == 0x12) {
+            /* Releases GUI slot 10. */
             func_L01_00517918(10);
             D_001DC3F4_sda = 1;
             return;
@@ -42,7 +43,7 @@ void func_L39_0068B768(Obj_0068B768 *menu) {
             D_L39_00241440 = result;
             menu->vt[60](menu);
             func_L39_00689A70();
-            D_001DC3F4_sda = account_state;
+            D_001DC3F4_sda = card_state;
             return;
         }
     }

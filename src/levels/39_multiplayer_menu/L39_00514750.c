@@ -14,38 +14,41 @@ extern s32 func_L39_00514868(void *, void *, s32 *, void *);
 extern s32 func_L39_00510FF0(void *, void *, void *);
 extern s32 func_L39_00510EF0(void *, void *);
 
-/* bigint_ext_gcd_step: One step of the extended Euclid coefficient update: multiplies the quotient by the previous coefficient and adds or subtracts it, keeping the sign in arg4.
- * Parameters: arg0 and arg1 temporaries, arg2 the quotient, arg3 and arg4 the old and new signs, arg5 and arg6 the coefficients. */
-s32 func_L39_00514750(void *arg0, void *arg1, void *arg2, s32 *arg3, s32 *arg4, void *arg5, void *arg6) {
-    s32 old;
-    s32 ret;
-    s32 m;
+/* One step of the extended Euclidean coefficient update: the new coefficient is the previous one
+   combined with quotient * current coefficient, with the sign tracked apart from the magnitude.
+   The current coefficient becomes the previous one. Parameters: sum and product are work
+   numbers, quotient the division quotient, prev_sign and sign the two signs (updated), prev_coef
+   and coef the two coefficients (updated). Returns 0 or an error. */
+s32 func_L39_00514750(void *sum, void *product, void *quotient, s32 *prev_sign, s32 *sign, void *prev_coef, void *coef) {
+    s32 old_sign;
+    s32 err;
+    s32 diff_sign;
 
-    old = *arg3;
-    *arg3 = *arg4;
+    old_sign = *prev_sign;
+    *prev_sign = *sign;
     do {
-        ret = func_L39_00513350(arg2, arg6, arg1);
-        if (ret != 0) {
+        err = func_L39_00513350(quotient, coef, product);
+        if (err != 0) {
             break;
         }
-        if (*arg4 != old) {
-            ret = func_L39_00510FF0(arg5, arg1, arg0);
-            if (ret != 0) {
+        if (*sign != old_sign) {
+            err = func_L39_00510FF0(prev_coef, product, sum);
+            if (err != 0) {
                 break;
             }
-            *arg4 = -*arg4;
+            *sign = -*sign;
         } else {
-            if (func_L39_00514868(arg5, arg1, &m, arg0) != ret) {
+            if (func_L39_00514868(prev_coef, product, &diff_sign, sum) != err) {
                 break;
             }
-            *arg4 = *arg4 * m;
+            *sign = *sign * diff_sign;
         }
-        ret = func_L39_00510EF0(arg6, arg5);
-        if (ret == 0) {
-            ret = func_L39_00510EF0(arg0, arg6);
+        err = func_L39_00510EF0(coef, prev_coef);
+        if (err == 0) {
+            err = func_L39_00510EF0(sum, coef);
         }
     } while (0);
-    return ret;
+    return err;
 }
 /* localdecomp:end func_L39_00514750 */
 
@@ -53,15 +56,15 @@ s32 func_L39_00514750(void *arg0, void *arg1, void *arg2, s32 *arg3, s32 *arg4, 
 extern s32 func_L39_00510F60(void *, void *);
 extern s32 func_L39_00511268(s32, s32, s32);
 
-/* bigint_sub_signed: Subtracts the smaller of two big numbers from the larger and reports which was larger: sign 1 when arg0 is not below arg1 (arg3 = arg0 - arg1), otherwise -1 (arg3 = arg1 - arg0).
- * Parameters: arg0, arg1 the numbers, arg2 receives the sign, arg3 the difference. */
-s32 func_L39_00514868(void *arg0, void *arg1, s32 *arg2, void *arg3)
+/* Stores the absolute difference and sets sign to 1 if the first number is at least as large as
+   the second, or -1 otherwise. Returns the subtraction status. */
+s32 func_L39_00514868(void *first, void *second, s32 *sign, void *difference)
 {
-    if (func_L39_00510F60(arg0, arg1) >= 0) {
-        *arg2 = 1;
-        return func_L39_00511268((s32)arg0, (s32)arg1, (s32)arg3);
+    if (func_L39_00510F60(first, second) >= 0) {
+        *sign = 1;
+        return func_L39_00511268((s32)first, (s32)second, (s32)difference);
     }
-    *arg2 = -1;
-    return func_L39_00511268((s32)arg1, (s32)arg0, (s32)arg3);
+    *sign = -1;
+    return func_L39_00511268((s32)second, (s32)first, (s32)difference);
 }
 /* localdecomp:end func_L39_00514868 */

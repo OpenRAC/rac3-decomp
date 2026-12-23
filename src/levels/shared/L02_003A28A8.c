@@ -33,31 +33,34 @@ extern void func_0038CF68(void *, void *, f32);
 extern s32 func_L01_003FB640(void *, s32, void *, f32);
 extern void func_L02_004D36C0(s32, s32);
 
-void func_L02_003A28A8(u8 *a0) {
-    u8 *q = *(u8 **)(a0 + 0x68);
-    vu0_v4 a;
-    vu0_v4 b;
-    u8 *h;
+/* Update function of what is probably a water surface shaped by a path: initializes it, scrolls
+   its layers and queues the draw callback. If a moby is linked, it also tests whether the hero
+   is touching a moby of class 0x1C7A and then switches the hero to state 0x7D. */
+void func_L02_003A28A8(u8 *moby) {
+    u8 *pvars = *(u8 **)(moby + 0x68);
+    vu0_v4 probe;
+    vu0_v4 offset;
+    u8 *hero;
 
-    if (func_L01_0044C108(a0 + 0x10) == 0) {
+    if (func_L01_0044C108(moby + 0x10) == 0) {
         return;
     }
-    if (a0[0x20] == 0) {
-        func_L02_003A29D0(a0, q);
+    if (moby[0x20] == 0) {
+        func_L02_003A29D0(moby, pvars);
     }
-    func_L02_003A2C98((s32)a0, (Obj_003A2C98 *)q);
-    if (func_L02_003A3878(q) != 0) {
-        func_L01_004048D0(func_L02_003A2EC8, a0);
+    func_L02_003A2C98((s32)moby, (Obj_003A2C98 *)pvars);
+    if (func_L02_003A3878(pvars) != 0) {
+        func_L01_004048D0(func_L02_003A2EC8, moby);
     } else {
-        func_L01_00404808(func_L02_003A2EC8, a0);
+        func_L01_00404808(func_L02_003A2EC8, moby);
     }
-    if (*(s32 *)(q + 0x98) != -1) {
-        *(u128_003A28A8 *)&a = *(u128_003A28A8 *)(D_001A4BE0 + 0x80);
-        h = D_001A4BE0;
-        func_0038CF68(&b, *(u8 **)(h + 0x25C0) + 0xE0, 0.75f);
-        vec_add_ab(&a, &b, &a);
-        if (func_L01_003FB640(&a, 0, *(u8 **)(h + 0x25C0), 0.5f) != 0 && D_L02_001E8058 != 0 &&
-            *(s16 *)(D_L02_001E8058 + 0xAA) == 0x1C7A && *(s32 *)(h + 0x25C4) != 0x7D) {
+    if (*(s32 *)(pvars + 0x98) != -1) {
+        *(u128_003A28A8 *)&probe = *(u128_003A28A8 *)(D_001A4BE0 + 0x80);
+        hero = D_001A4BE0;
+        func_0038CF68(&offset, *(u8 **)(hero + 0x25C0) + 0xE0, 0.75f);
+        vec_add_ab(&probe, &offset, &probe);
+        if (func_L01_003FB640(&probe, 0, *(u8 **)(hero + 0x25C0), 0.5f) != 0 && D_L02_001E8058 != 0 &&
+            *(s16 *)(D_L02_001E8058 + 0xAA) == 0x1C7A && *(s32 *)(hero + 0x25C4) != 0x7D) {
             func_L02_004D36C0(0x7D, 1);
         }
     }

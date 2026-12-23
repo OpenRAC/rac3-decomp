@@ -31,7 +31,7 @@ typedef struct {
     u8 pad1C[0x68 - 0x1C];
     P_00530B00 *f68;
     u8 pad6C[0xBC - 0x6C];
-    u8 fBC;
+    u8 state;
     u8 padBD[3];
     V_00530B00 fC0;
     V_00530B00 fD0;
@@ -63,55 +63,58 @@ extern void func_003C3FC0(void *, void *);
 extern void func_L09_003CA6A8(void *, s32);
 extern void func_L09_003CA7E8(void *, s32);
 extern void func_L39_0066AA50(int a, u8 *b, int c, void *d);
-void func_L39_00530B00(M_00530B00 *m) {
-    V_00530B00 v0;
-    V_00530B00 v1;
-    P_00530B00 *p = m->f68;
-    G_00530B00 *g = p->f6D0;
+/* Per-frame visuals of the vehicle: while it is wrecked in state 11 it sinks, spins and
+   splashes; it turns the two rear parts by the speed and the passenger's steering, poses the
+   four hover pods and emits damage smoke. */
+void func_L39_00530B00(M_00530B00 *moby) {
+    V_00530B00 vec;
+    V_00530B00 tmp_vec;
+    P_00530B00 *pvars = moby->f68;
+    G_00530B00 *vehicle = pvars->f6D0;
 
-    if (m->fBC == 11) {
-        if (g->f2E8 >= 0x94) {
-            if (g->f2E8 == 0x96) {
-                func_L39_005F33E0(10, 0, m);
+    if (moby->state == 11) {
+        if (vehicle->f2E8 >= 0x94) {
+            if (vehicle->f2E8 == 0x96) {
+                func_L39_005F33E0(10, 0, moby);
             }
-            func_0038CE20(&v0, &m->fC0, func_L39_005B4410(-1.5f, 1.5f));
-            func_0038CE20(&v1, &m->fD0, func_L39_005B4410(-1.5f, 1.5f));
-            vec_add_ba(&v0, &v0, &v1);
-            func_0038CE20(&v1, &m->fE0, func_L39_005B4410(-1.0f, 0.0f));
-            vec_add_ab(&v0, &v0, &v1);
-            func_L09_003C7DF8(m, &v0, 5, func_L39_005B43C8(0x14, 0x23), 2);
+            func_0038CE20(&vec, &moby->fC0, func_L39_005B4410(-1.5f, 1.5f));
+            func_0038CE20(&tmp_vec, &moby->fD0, func_L39_005B4410(-1.5f, 1.5f));
+            vec_add_ba(&vec, &vec, &tmp_vec);
+            func_0038CE20(&tmp_vec, &moby->fE0, func_L39_005B4410(-1.0f, 0.0f));
+            vec_add_ab(&vec, &vec, &tmp_vec);
+            func_L09_003C7DF8(moby, &vec, 5, func_L39_005B43C8(0x14, 0x23), 2);
         }
-        m->fF0 += 0.003f;
-        m->fF4 += 0.003f;
-        m->f18 -= 0.01f;
-        g->f310 = 0.0f;
-        qzero(&g->f270);
-        func_0038CAD0(&g->f2E8);
+        moby->fF0 += 0.003f;
+        moby->fF4 += 0.003f;
+        moby->f18 -= 0.01f;
+        vehicle->f310 = 0.0f;
+        qzero(&vehicle->f270);
+        func_0038CAD0(&vehicle->f2E8);
     }
-    p->f6F4 = g->f310 * D_L39_0024AC1C;
-    p->f6F0 = func_0038DAB8(p->f6F0, p->f6F4);
-    if (g->f2D8 != 0) {
-        func_L01_00448728((s32)&p->f74C, *(f32 *)(g->f2D8 + 0x110) * D_L39_0024AC24, (s32)&p->f750,
+    pvars->f6F4 = vehicle->f310 * D_L39_0024AC1C;
+    pvars->f6F0 = func_0038DAB8(pvars->f6F0, pvars->f6F4);
+    if (vehicle->f2D8 != 0) {
+        func_L01_00448728((s32)&pvars->f74C, *(f32 *)(vehicle->f2D8 + 0x110) * D_L39_0024AC24, (s32)&pvars->f750,
                           D_L39_0024AC2C * 0.017453292f * 0.00040000002f, D_L39_0024AC30 * 0.017453292f * 0.00040000002f, 0.0f, 0);
-        if (D_L39_0024AC20 < p->f74C) {
-            p->f74C = D_L39_0024AC20;
+        if (D_L39_0024AC20 < pvars->f74C) {
+            pvars->f74C = D_L39_0024AC20;
         }
-        if (p->f74C < -D_L39_0024AC20) {
-            p->f74C = -D_L39_0024AC20;
+        if (pvars->f74C < -D_L39_0024AC20) {
+            pvars->f74C = -D_L39_0024AC20;
         }
     }
-    qzero(&v0);
-    v0.x = p->f6F0;
-    v0.y = p->f74C;
-    func_003C3FC0(p->f2B0, &v0);
-    qzero(&v0);
-    v0.x = p->f6F0;
-    v0.y = -p->f74C;
-    func_003C3FC0(p->f3B0, &v0);
-    func_L09_003CA6A8(p, 0);
-    func_L09_003CA6A8(p, 1);
-    func_L09_003CA7E8(p, 2);
-    func_L09_003CA7E8(p, 3);
-    func_L39_0066AA50((int)g, (u8 *)m, 5, D_L39_0024AB10);
+    qzero(&vec);
+    vec.x = pvars->f6F0;
+    vec.y = pvars->f74C;
+    func_003C3FC0(pvars->f2B0, &vec);
+    qzero(&vec);
+    vec.x = pvars->f6F0;
+    vec.y = -pvars->f74C;
+    func_003C3FC0(pvars->f3B0, &vec);
+    func_L09_003CA6A8(pvars, 0);
+    func_L09_003CA6A8(pvars, 1);
+    func_L09_003CA7E8(pvars, 2);
+    func_L09_003CA7E8(pvars, 3);
+    func_L39_0066AA50((int)vehicle, (u8 *)moby, 5, D_L39_0024AB10);
 }
 /* localdecomp:end func_L39_00530B00 */

@@ -35,52 +35,55 @@ extern s32 func_00382498(s32, s32);
 extern u8 *func_L01_00475C60(void *, void *, s32, s32, s32, s32, s32, f32, f32, f32);
 extern void func_L01_00470668(void *, void *, s32, f32);
 
-void func_L10_00359EA0(u8 *m, void *pos, void *c, f32 s) {
-    V4_359EA0 p;
-    V4_359EA0 q;
-    s32 t;
-    u8 a;
+/* Emits one frame of a jet from pos along direction, sized and sped by scale: several spinning
+   sprites with randomized velocity and, one time in six, a glare streak. The sprites fade out
+   over the last 50 frames of the moby's timer (pvars+0). */
+void func_L10_00359EA0(u8 *moby, void *pos, void *direction, f32 scale) {
+    V4_359EA0 origin;
+    V4_359EA0 velocity;
+    s32 frames_left;
+    u8 alpha;
     s32 i;
-    s32 col;
+    s32 color;
     s32 life;
-    s32 r;
-    f32 s0;
-    f32 s1;
-    u8 *e;
+    s32 spin;
+    f32 start_size;
+    f32 end_size;
+    u8 *particle;
 
     {
-        s32 *tp = *(s32 **)(m + 0x68);
-        p = *(V4_359EA0 *)pos;
-        t = *tp;
+        s32 *tp = *(s32 **)(moby + 0x68);
+        origin = *(V4_359EA0 *)pos;
+        frames_left = *tp;
     }
-    if (t < 50) {
-        a = (s32)((f32)t * 127.0f / 50.0f);
+    if (frames_left < 50) {
+        alpha = (s32)((f32)frames_left * 127.0f / 50.0f);
     } else {
-        a = 0x7F;
+        alpha = 0x7F;
     }
     for (i = 0; i < D_L10_001DD760; i++) {
-        func_00382580(&q, D_L10_001DD784 * s * 0.5f, D_L10_001DD784 * s);
-        vec_add_ab(&q, &q, c);
-        func_0038CF68(&q, &q, func_003824E0(D_L10_001DD788 * 0.5f * s, D_L10_001DD788 * s) * 0.020000001f);
+        func_00382580(&velocity, D_L10_001DD784 * scale * 0.5f, D_L10_001DD784 * scale);
+        vec_add_ab(&velocity, &velocity, direction);
+        func_0038CF68(&velocity, &velocity, func_003824E0(D_L10_001DD788 * 0.5f * scale, D_L10_001DD788 * scale) * 0.020000001f);
         if (func_00382468(4) != 0) {
-            col = D_L10_001DD778;
+            color = D_L10_001DD778;
         } else {
-            col = D_L10_001DD770;
+            color = D_L10_001DD770;
         }
         life = (D_L10_001DD768 * 5 + 2) / 6;
-        col |= a << 24;
-        r = func_00382498(-2, 2);
-        s0 = D_L10_001DD77C * s * 210000.0f;
-        s1 = D_L10_001DD780 * s * 210000.0f;
-        e = func_L01_00475C60(&p, &q, life, r, col, D_L10_001DD774, 0, s0, s1,
+        color |= alpha << 24;
+        spin = func_00382498(-2, 2);
+        start_size = D_L10_001DD77C * scale * 210000.0f;
+        end_size = D_L10_001DD780 * scale * 210000.0f;
+        particle = func_L01_00475C60(&origin, &velocity, life, spin, color, D_L10_001DD774, 0, start_size, end_size,
                               func_003824E0(D_L10_001DD78C * 0.3f, D_L10_001DD78C));
-        if (e != 0) {
-            e[2] = *D_L10_0021EB98.f10;
-            e[3] = func_00382468(2) ? 0x48 : 0x44;
+        if (particle != 0) {
+            particle[2] = *D_L10_0021EB98.f10;
+            particle[3] = func_00382468(2) ? 0x48 : 0x44;
         }
     }
     if (func_00382468(6) == 0) {
-        func_L01_00470668(&p, &q, (func_00382498(D_L10_001DD76C - 5, D_L10_001DD76C) * 5 + 2) / 6, func_003824E0(40.0f, 80.0f) * 0.00040000002f);
+        func_L01_00470668(&origin, &velocity, (func_00382498(D_L10_001DD76C - 5, D_L10_001DD76C) * 5 + 2) / 6, func_003824E0(40.0f, 80.0f) * 0.00040000002f);
     }
 }
 /* localdecomp:end func_L10_00359EA0 */
@@ -103,76 +106,80 @@ extern void func_003C2880(void *);
 extern void func_0038CE20(void *, void *, f32);
 extern s32 func_0038CAD0(void *);
 
-void func_L10_0035A158(u8 *m) {
-    s32 *v = *(s32 **)(m + 0x68);
-    V4_35A158 a;
-    V4_35A158 b;
-    V4_35A158 c;
-    V4_35A158 d;
-    V4_35A158 e;
-    u128_t_35A158 z;
-    f32 s;
-    s32 h;
-    u8 *q;
+/* Update for a breakable object that vents when damaged: it throws debris, drops bolts, is
+   probably hidden, and then emits jets from two points above and below it with a looping sound
+   until its timer runs out, when it deletes itself. */
+void func_L10_0035A158(u8 *moby) {
+    s32 *pvars = *(s32 **)(moby + 0x68);
+    V4_35A158 down_direction;
+    V4_35A158 up_direction;
+    V4_35A158 upper_point;
+    V4_35A158 lower_point;
+    V4_35A158 offset;
+    u128_t_35A158 zero;
+    f32 scale_ratio;
+    s32 sound_slot_index;
+    u8 *slot;
 
-    switch (m[0x20]) {
+    /* States: 0 set up, 1 waiting for damage, 2 venting, 3 finished. */
+    switch (moby[0x20]) {
     case 0: {
         s32 t = (D_L10_001DD764 * 5 + 2) / 6;
-        v[2] = -1;
-        v[0] = t;
-        func_L01_004450F0(m, 1, -1);
+        pvars[2] = -1;
+        pvars[0] = t;
+        func_L01_004450F0(moby, 1, -1);
         break;
     }
     case 1:
-        if (func_L01_00447490(m, -1, 0) != 0) {
-            func_003A52A0(0, 0, m);
-            func_L01_00451FE0(m, 0x7FF, D_L10_001D66B0, 2.0f, 0xFF, 0xB4, 0, 3.5f, 2.0f, 0, 4.0f, -1.0f, -1.0f, 1.0f, 1.0f, 0x23, 0, 3);
-            m[0x31] = 0;
-            *(s32 *)(m + 0x98) = 0;
-            *(u16 *)(m + 0x34) |= 1;
-            func_L01_00451E78(m, 1, 0.0f);
-            func_L01_004450F0(m, 2, -1);
+        if (func_L01_00447490(moby, -1, 0) != 0) {
+            func_003A52A0(0, 0, moby);
+            func_L01_00451FE0(moby, 0x7FF, D_L10_001D66B0, 2.0f, 0xFF, 0xB4, 0, 3.5f, 2.0f, 0, 4.0f, -1.0f, -1.0f, 1.0f, 1.0f, 0x23, 0, 3);
+            moby[0x31] = 0;
+            *(s32 *)(moby + 0x98) = 0;
+            *(u16 *)(moby + 0x34) |= 1;
+            func_L01_00451E78(moby, 1, 0.0f);
+            func_L01_004450F0(moby, 2, -1);
         }
         break;
     case 2:
         {
-            s32 k = v[2];
-            if (k == -1 || *(u8 **)((q = D_001A30B0 + (k << 7)) + 0xDC) != m || q[0xD0] == 0) {
-                v[2] = func_003A52A0(1, 4, m);
+            s32 playing_slot = pvars[2];
+            if (playing_slot == -1 || *(u8 **)((slot = D_001A30B0 + (playing_slot << 7)) + 0xDC) != moby || slot[0xD0] == 0) {
+                pvars[2] = func_003A52A0(1, 4, moby);
             }
         }
-        z = 0;
-        *(u128_t_35A158 *)&a = z;
-        *(u128_t_35A158 *)&b = z;
-        *(u128_t_35A158 *)&c = z;
-        *(u128_t_35A158 *)&d = z;
-        a.z = -1.0f;
-        b.z = 1.0f;
-        c.z = 3.0f;
-        d.z = -4.15f;
-        s = *(f32 *)(m + 0x2C) / *(f32 *)(*(u8 **)(m + 0x24) + 0x24);
-        func_0038CE20(&e, &c, s);
-        vec_add_ab(&c, &e, m + 0x10);
-        func_0038CE20(&e, &d, s);
-        vec_add_ab(&d, &e, m + 0x10);
-        func_L10_00359EA0(m, &c, &a, s);
-        func_L10_00359EA0(m, &d, &b, s);
-        if (func_0038CAD0(v) != 0) {
-            func_L01_004450F0(m, 3, -1);
+        zero = 0;
+        *(u128_t_35A158 *)&down_direction = zero;
+        *(u128_t_35A158 *)&up_direction = zero;
+        *(u128_t_35A158 *)&upper_point = zero;
+        *(u128_t_35A158 *)&lower_point = zero;
+        down_direction.z = -1.0f;
+        up_direction.z = 1.0f;
+        upper_point.z = 3.0f;
+        lower_point.z = -4.15f;
+        scale_ratio = *(f32 *)(moby + 0x2C) / *(f32 *)(*(u8 **)(moby + 0x24) + 0x24);
+        func_0038CE20(&offset, &upper_point, scale_ratio);
+        vec_add_ab(&upper_point, &offset, moby + 0x10);
+        func_0038CE20(&offset, &lower_point, scale_ratio);
+        vec_add_ab(&lower_point, &offset, moby + 0x10);
+        func_L10_00359EA0(moby, &upper_point, &down_direction, scale_ratio);
+        func_L10_00359EA0(moby, &lower_point, &up_direction, scale_ratio);
+        if (func_0038CAD0(pvars) != 0) {
+            func_L01_004450F0(moby, 3, -1);
         }
         break;
     case 3:
-        h = v[2];
-        if (h != -1) {
-            q = D_001A30B0 + (h << 7);
-            if (*(u8 **)(q + 0xDC) == m && q[0xD0] != 0) {
-                func_003A4F28(h);
+        sound_slot_index = pvars[2];
+        if (sound_slot_index != -1) {
+            slot = D_001A30B0 + (sound_slot_index << 7);
+            if (*(u8 **)(slot + 0xDC) == moby && slot[0xD0] != 0) {
+                func_003A4F28(sound_slot_index);
             }
         }
-        v[2] = -1;
-        func_003C2880(m);
+        pvars[2] = -1;
+        func_003C2880(moby);
         return;
     }
-    m[0xA8] = 0xFF;
+    moby[0xA8] = 0xFF;
 }
 /* localdecomp:end func_L10_0035A158 */

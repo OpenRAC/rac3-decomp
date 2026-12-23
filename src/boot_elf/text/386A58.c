@@ -263,24 +263,28 @@ extern u8 *D_001D9D40[];
 
 /* localdecomp:start func_00386A58 */
 extern s32 func_00386980();
-void func_00386A58(s32 arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4, s32 arg5, f32 fparg0) {
-    s32 var_4;
-    s32 var_5;
-    s32 var_6;
+/* Looks up two grid cells, trying first (x0, y0, z0) if frac is below 0.5 and (x1, y1, z1)
+   otherwise, and the other one if that is empty. The result of the last lookup is left as the
+   return value. */
+void func_00386A58(s32 x0, s32 y0, s32 z0, s32 x1, s32 y1, s32 z1, f32 frac) {
+    s32 other_x;
+    s32 other_y;
+    s32 other_z;
 
-    if (fparg0 < 0.5f) {
+    if (frac < 0.5f) {
+        /* The empty argument list passes x0, y0 and z0 straight through in their registers. */
         if (((s32 (*)())func_00386980)() == 0) {
-            var_4 = arg3;
-            var_5 = arg4;
-            var_6 = arg5;
+            other_x = x1;
+            other_y = y1;
+            other_z = z1;
             goto block_5;
         }
-    } else if (((s32 (*)())func_00386980)(arg3, arg4, arg5) == 0) {
-        var_4 = arg0;
-        var_5 = arg1;
-        var_6 = arg2;
+    } else if (((s32 (*)())func_00386980)(x1, y1, z1) == 0) {
+        other_x = x0;
+        other_y = y0;
+        other_z = z0;
 block_5:
-        ((s32 (*)())func_00386980)(var_4, var_5, var_6);
+        ((s32 (*)())func_00386980)(other_x, other_y, other_z);
     }
 }
 /* localdecomp:end func_00386A58 */

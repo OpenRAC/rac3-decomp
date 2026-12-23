@@ -102,121 +102,124 @@ extern s32 func_L01_003B5EF0_003B3C48(u8 *, s32);
 extern f32 func_L01_003B5F60_003B3C48(u8 *, s32);
 extern s32 func_L01_003B5FC8_003B3C48(u8 *, s32);
 
-s32 func_L01_003B3C48(u8 *a0, u8 *a1) {
-    Cond_003B3C48 *c = (Cond_003B3C48 *)a1;
-    St_003B3C48 *init = c->obj->st;
+/* Returns 1 as soon as any of the round's failure conditions holds: a time limit passed, a
+   failure member or total reaching its goal, the hero inside a shape group, or mobys triggered
+   or gone. */
+s32 func_L01_003B3C48(u8 *moby, u8 *vars) {
+    Cond_003B3C48 *conditions = (Cond_003B3C48 *)vars;
+    St_003B3C48 *terminal_vars = conditions->obj->st;
 
-    if (c->timeout != 0 && c->timeout * 50 < D_L01_001DFB40_003B3C48 - c->time) {
+    if (conditions->timeout != 0 && conditions->timeout * 50 < D_L01_001DFB40_003B3C48 - conditions->time) {
         return 1;
     }
-    if (c->timeout2 != 0 && c->timeout2 * 50 < D_L01_001DFB40_003B3C48 - init->time) {
+    if (conditions->timeout2 != 0 && conditions->timeout2 * 50 < D_L01_001DFB40_003B3C48 - terminal_vars->time) {
         return 1;
     }
-    if (c->first != 0) {
-        s16 *q = D_L01_0021DE20[c->group];
-        while ((c->group & 0xFF) != 0xFF && c->group <= D_L01_001E0058 && q != 0 &&
-               (q[-1] >= 0 || q == D_L01_0021DE20[c->group])) {
-            u8 *r = D_L01_001E001C_003B3C48 + ((*(u16 *)q & 0x7FFF) << 8);
-            if (r == 0) break;
-            if (func_L01_003B5B68(r) && func_L01_003B5B88_003B3C48(r, 1)) {
+    if (conditions->first != 0) {
+        s16 *member = D_L01_0021DE20[conditions->group];
+        while ((conditions->group & 0xFF) != 0xFF && conditions->group <= D_L01_001E0058 && member != 0 &&
+               (member[-1] >= 0 || member == D_L01_0021DE20[conditions->group])) {
+            u8 *member_moby = D_L01_001E001C_003B3C48 + ((*(u16 *)member & 0x7FFF) << 8);
+            if (member_moby == 0) break;
+            if (func_L01_003B5B68(member_moby) && func_L01_003B5B88_003B3C48(member_moby, 1)) {
                 return 1;
             }
-            q++;
+            member++;
         }
     }
-    if (c->second != 0) {
-        s16 *q = D_L01_0021DE20[c->group];
-        while ((c->group & 0xFF) != 0xFF && c->group <= D_L01_001E0058 && q != 0 &&
-               (q[-1] >= 0 || q == D_L01_0021DE20[c->group])) {
-            u8 *r = D_L01_001E001C_003B3C48 + ((*(u16 *)q & 0x7FFF) << 8);
-            if (r == 0) break;
-            if (func_L01_003B5F10(r) && func_L01_003B5F30_003B3C48(r, 1)) {
+    if (conditions->second != 0) {
+        s16 *member = D_L01_0021DE20[conditions->group];
+        while ((conditions->group & 0xFF) != 0xFF && conditions->group <= D_L01_001E0058 && member != 0 &&
+               (member[-1] >= 0 || member == D_L01_0021DE20[conditions->group])) {
+            u8 *member_moby = D_L01_001E001C_003B3C48 + ((*(u16 *)member & 0x7FFF) << 8);
+            if (member_moby == 0) break;
+            if (func_L01_003B5F10(member_moby) && func_L01_003B5F30_003B3C48(member_moby, 1)) {
                 return 1;
             }
-            q++;
+            member++;
         }
     }
     if (D_L01_001DE634 != 0) {
-        u8 *o = (u8 *)D_L01_001DE634;
-        f32 sum, sum2;
-        s32 n, n2, total, total2;
-        sum2 = 0.0f;
-        total = 0;
-        total2 = 0;
-        n = 0;
-        n2 = 0;
-        sum = sum2;
+        u8 *node = (u8 *)D_L01_001DE634;
+        f32 ratio_sum, ratio_sum2;
+        s32 ratio_count, ratio_count2, kill_total, count_total;
+        ratio_sum2 = 0.0f;
+        kill_total = 0;
+        count_total = 0;
+        ratio_count = 0;
+        ratio_count2 = 0;
+        ratio_sum = ratio_sum2;
         do {
-            St_003B3C48 *p = ((Ob_003B3C48 *)o)->st;
-            if (func_L01_003B5B68(o)) {
-                if (c->val >= 0.0f) {
-                    f32 v = func_L01_003B5C80(o, 1, 1, 0, 0);
+            St_003B3C48 *node_vars = ((Ob_003B3C48 *)node)->st;
+            if (func_L01_003B5B68(node)) {
+                if (conditions->val >= 0.0f) {
+                    f32 v = func_L01_003B5C80(node, 1, 1, 0, 0);
                     if (v >= 0.0f) {
-                        sum += v;
-                        n++;
+                        ratio_sum += v;
+                        ratio_count++;
                     }
-                } else if (c->count >= 0) {
-                    total += func_L01_003B5EF0_003B3C48(o, 1);
-                    n++;
-                } else if (func_L01_003B5B88_003B3C48(o, 1)) {
+                } else if (conditions->count >= 0) {
+                    kill_total += func_L01_003B5EF0_003B3C48(node, 1);
+                    ratio_count++;
+                } else if (func_L01_003B5B88_003B3C48(node, 1)) {
                     return 1;
                 }
-            } else if (func_L01_003B5F10(o)) {
-                if (c->val2 >= 0.0f) {
-                    sum2 += func_L01_003B5F60_003B3C48(o, 1);
-                    n2++;
-                } else if (c->count2 < 0) {
-                    if (func_L01_003B5F30_003B3C48(o, 1)) {
+            } else if (func_L01_003B5F10(node)) {
+                if (conditions->val2 >= 0.0f) {
+                    ratio_sum2 += func_L01_003B5F60_003B3C48(node, 1);
+                    ratio_count2++;
+                } else if (conditions->count2 < 0) {
+                    if (func_L01_003B5F30_003B3C48(node, 1)) {
                         return 1;
                     }
                 } else {
-                    total2 += func_L01_003B5FC8_003B3C48(o, 1);
-                    n2++;
+                    count_total += func_L01_003B5FC8_003B3C48(node, 1);
+                    ratio_count2++;
                 }
             }
-            o = p->next;
-        } while (o != 0);
-        if (c->val >= 0.0f) {
-            if (n >= 2) sum /= n;
-            if (c->val <= sum) return 1;
-        } else if (c->count >= 0 && total >= c->count) {
+            node = node_vars->next;
+        } while (node != 0);
+        if (conditions->val >= 0.0f) {
+            if (ratio_count >= 2) ratio_sum /= ratio_count;
+            if (conditions->val <= ratio_sum) return 1;
+        } else if (conditions->count >= 0 && kill_total >= conditions->count) {
             return 1;
         }
-        if (c->val2 >= 0.0f) {
-            if (n2 >= 2) sum2 /= n2;
-            if (c->val2 <= sum2) return 1;
-        } else if (c->count2 >= 0 && total2 >= c->count2) {
+        if (conditions->val2 >= 0.0f) {
+            if (ratio_count2 >= 2) ratio_sum2 /= ratio_count2;
+            if (conditions->val2 <= ratio_sum2) return 1;
+        } else if (conditions->count2 >= 0 && count_total >= conditions->count2) {
             return 1;
         }
     }
-    if (c->check != -1 && func_L01_00456500(D_001A4C60, c->check)) {
+    if (conditions->check != -1 && func_L01_00456500(D_001A4C60, conditions->check)) {
         return 1;
     }
-    if (c->single != -1 && func_L01_00456250(D_L01_001E001C + (c->single << 8))) {
+    if (conditions->single != -1 && func_L01_00456250(D_L01_001E001C + (conditions->single << 8))) {
         return 1;
     }
-    if (c->all != -1) {
+    if (conditions->all != -1) {
         s32 ok = 1;
-        s16 *q = D_L01_0021DE20[c->all];
-        while ((c->all & 0xFF) != 0xFF && c->all <= D_L01_001E0058 && q != 0 &&
-               (q[-1] >= 0 || q == D_L01_0021DE20[c->all])) {
-            u8 *r = D_L01_001E001C_003B3C48 + ((*(u16 *)q & 0x7FFF) << 8);
-            if (r == 0) break;
-            if (!func_L01_00456250(r)) {
+        s16 *member = D_L01_0021DE20[conditions->all];
+        while ((conditions->all & 0xFF) != 0xFF && conditions->all <= D_L01_001E0058 && member != 0 &&
+               (member[-1] >= 0 || member == D_L01_0021DE20[conditions->all])) {
+            u8 *member_moby = D_L01_001E001C_003B3C48 + ((*(u16 *)member & 0x7FFF) << 8);
+            if (member_moby == 0) break;
+            if (!func_L01_00456250(member_moby)) {
                 ok = 0;
                 break;
             }
-            q++;
+            member++;
         }
         if (ok) return 1;
     }
-    if (c->dead != -1) {
-        u8 *r = D_L01_001E001C + (c->dead << 8);
-        if (r == 0) return 1;
-        if (r[0x20] == 0xFE) return 1;
-        if (r[0x20] == 0xFD) return 1;
+    if (conditions->dead != -1) {
+        u8 *member_moby = D_L01_001E001C + (conditions->dead << 8);
+        if (member_moby == 0) return 1;
+        if (member_moby[0x20] == 0xFE) return 1;
+        if (member_moby[0x20] == 0xFD) return 1;
     }
-    if (c->other != -1 && !func_L01_00445AD0(c->other, -1, 0)) {
+    if (conditions->other != -1 && !func_L01_00445AD0(conditions->other, -1, 0)) {
         return 1;
     }
     return 0;

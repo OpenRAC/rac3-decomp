@@ -143,7 +143,7 @@ s32 func_L39_004ED228(s32 type, u8 *dgst, s32 dgst_len, u8 *sigbuf, s32 siglen, 
     long length = siglen;
     AC_004ED228 reader;
     void *ctx;
-    BN_004ED228 u1, u2, r, product;
+    BN_004ED228 u1, u2, sig_r, product;
     AS_004ED228 *integer = 0;
     void *mont;
     s32 valid = 0;
@@ -153,7 +153,7 @@ s32 func_L39_004ED228(s32 type, u8 *dgst, s32 dgst_len, u8 *sigbuf, s32 siglen, 
 
     func_L39_004FC370_004ED228(&u1);
     func_L39_004FC370_004ED228(&u2);
-    func_L39_004FC370_004ED228(&r);
+    func_L39_004FC370_004ED228(&sig_r);
     func_L39_004FC370_004ED228(&product);
 
     reader.p = sigbuf;
@@ -162,7 +162,7 @@ s32 func_L39_004ED228(s32 type, u8 *dgst, s32 dgst_len, u8 *sigbuf, s32 siglen, 
     reader.q = reader.p;
     if (func_L39_004F94F0_004ED228(&integer, &reader.p, reader.slen) == 0) { reader.line = 58; goto err; }
     reader.slen -= (reader.p - reader.q);
-    if (func_L39_004FC780_004ED228(integer->data, integer->length, &r) == 0) goto err_bn;
+    if (func_L39_004FC780_004ED228(integer->data, integer->length, &sig_r) == 0) goto err_bn;
     reader.q = reader.p;
     if (func_L39_004F94F0_004ED228(&integer, &reader.p, reader.slen) == 0) { reader.line = 61; goto err; }
     reader.slen -= (reader.p - reader.q);
@@ -175,13 +175,15 @@ s32 func_L39_004ED228(s32 type, u8 *dgst, s32 dgst_len, u8 *sigbuf, s32 siglen, 
     }
     mont = dsa->method_mont_p;
 
+    /* u1 holds the signature's s here, so u2 becomes its inverse mod q; u1 is then reused for
+       the digest. */
     if (func_L39_004FBF10_004ED228(&u2, &u1, dsa->q, ctx) == 0) goto err_bn;
     if (func_L39_004FC780_004ED228(dgst, dgst_len, &u1) == 0) goto err_bn;
     if (!func_L39_004FFAF0_004ED228(&u1, &u1, &u2, dsa->q, ctx)) goto err_bn;
-    if (!func_L39_004FFAF0_004ED228(&u2, &r, &u2, dsa->q, ctx)) goto err_bn;
+    if (!func_L39_004FFAF0_004ED228(&u2, &sig_r, &u2, dsa->q, ctx)) goto err_bn;
     if (!func_L39_004FE728_004ED228(&product, dsa->g, &u1, dsa->pub_key, &u2, dsa->p, ctx, mont)) goto err_bn;
     if (!func_L39_004FBED8_004ED228(&u1, &product, dsa->q, ctx)) goto err_bn;
-    valid = func_L39_004FC960_004ED228(&u1, &r) == 0;
+    valid = func_L39_004FC960_004ED228(&u1, &sig_r) == 0;
     if (0) {
 err:
         func_L39_004BC6C8(10, 0x6C, reader.error, 0, 0);
@@ -191,7 +193,7 @@ err_bn:
         func_L39_004BC6C8(10, 0x6C, 0x803, 0, 0);
     }
     if (integer != 0) func_L39_004FA4E8(integer);
-    func_L39_004FC228_004ED228(&r);
+    func_L39_004FC228_004ED228(&sig_r);
     func_L39_004FC228_004ED228(&u1);
     func_L39_004FC228_004ED228(&u2);
     func_L39_004FC228_004ED228(&product);
@@ -496,37 +498,39 @@ typedef struct {
 /* sha1_block: Process the full SHA-1 blocks in words for the supplied byte count and update the
  * five chaining words of ctx. */
 s32 func_L39_004EDE58(SHA_004EDE58 *ctx, u64 *words, s32 bytes) {
-    u64 A, B, C, D, E, mixed;
+    u64 start_a, start_b, start_c, start_d, start_e, mixed;
     u64 a, b, c, d, e;
     u64 schedule[16];
-    u64 *source_a, *source_b, *source_c;
+    u64 *word0_source, *word2_source, *word8_source;
     s32 round;
 
-    A = a = ctx->h0;
-    B = b = ctx->h1;
-    C = c = ctx->h2;
-    D = d = ctx->h3;
-    E = e = ctx->h4;
+    start_a = a = ctx->h0;
+    start_b = b = ctx->h1;
+    start_c = c = ctx->h2;
+    start_d = d = ctx->h3;
+    start_e = e = ctx->h4;
 
     for (;;) {
         for (round = 0; round < 16; round++) {
             mixed = words[round] + e + 0x5A827999 + ((a << 5) | ((a & 0xffffffff) >> 27)) + (((c ^ d) & b) ^ d);
             b = ((b << 30) | ((b & 0xffffffff) >> 2)); e = d; d = c; c = b; b = a; a = mixed;
         }
-        source_a = words;
+        word0_source = words;
         for (round = 16; round < 20; round++) {
-            if (round == 19) source_a = schedule;
-            mixed = words[round & 15] ^ words[(round + 2) & 15] ^ words[(round + 8) & 15] ^ source_a[(round + 13) & 15];
+            if (round == 19) word0_source = schedule;
+            mixed = words[round & 15] ^ words[(round + 2) & 15] ^ words[(round + 8) & 15] ^ word0_source[(round + 13) & 15];
             schedule[round & 15] = mixed = ((mixed << 1) | ((mixed & 0xffffffff) >> 31));
             mixed += e + 0x5A827999 + ((a << 5) | ((a & 0xffffffff) >> 27)) + (((c ^ d) & b) ^ d);
             b = ((b << 30) | ((b & 0xffffffff) >> 2)); e = d; d = c; c = b; b = a; a = mixed;
         }
-        source_a = source_b = source_c = words;
+        /* The message schedule is built in place: each term is read from the input block until
+           that slot has been rewritten, then from schedule. */
+        word0_source = word2_source = word8_source = words;
         for (round = 20; round < 40; round++) {
-            if (round == 24) source_c = schedule;
-            if (round == 30) source_b = schedule;
-            if (round == 32) source_a = schedule;
-            mixed = source_a[round & 15] ^ source_b[(round + 2) & 15] ^ source_c[(round + 8) & 15] ^ schedule[(round + 13) & 15];
+            if (round == 24) word8_source = schedule;
+            if (round == 30) word2_source = schedule;
+            if (round == 32) word0_source = schedule;
+            mixed = word0_source[round & 15] ^ word2_source[(round + 2) & 15] ^ word8_source[(round + 8) & 15] ^ schedule[(round + 13) & 15];
             schedule[round & 15] = mixed = ((mixed << 1) | ((mixed & 0xffffffff) >> 31));
             mixed += e + 0x6ED9EBA1 + ((a << 5) | ((a & 0xffffffff) >> 27)) + (b ^ c ^ d);
             b = ((b << 30) | ((b & 0xffffffff) >> 2)); e = d; d = c; c = b; b = a; a = mixed;
@@ -544,18 +548,18 @@ s32 func_L39_004EDE58(SHA_004EDE58 *ctx, u64 *words, s32 bytes) {
             b = ((b << 30) | ((b & 0xffffffff) >> 2)); e = d; d = c; c = b; b = a; a = mixed;
         }
 
-        ctx->h0 = (A + a) & 0xffffffff;
-        ctx->h1 = (B + b) & 0xffffffff;
-        ctx->h2 = (C + c) & 0xffffffff;
-        ctx->h3 = (D + d) & 0xffffffff;
-        ctx->h4 = (E + e) & 0xffffffff;
+        ctx->h0 = (start_a + a) & 0xffffffff;
+        ctx->h1 = (start_b + b) & 0xffffffff;
+        ctx->h2 = (start_c + c) & 0xffffffff;
+        ctx->h3 = (start_d + d) & 0xffffffff;
+        ctx->h4 = (start_e + e) & 0xffffffff;
         bytes -= 64;
         if (bytes <= 0) break;
-        A = a = ctx->h0;
-        B = b = ctx->h1;
-        C = c = ctx->h2;
-        D = d = ctx->h3;
-        E = e = ctx->h4;
+        start_a = a = ctx->h0;
+        start_b = b = ctx->h1;
+        start_c = c = ctx->h2;
+        start_d = d = ctx->h3;
+        start_e = e = ctx->h4;
         words += 16;
     }
 }
@@ -665,23 +669,23 @@ s32 func_L39_004EE670(s32 type, u8 *dgst, s32 dlen, u8 *sig, u32 *siglen, DSA_00
     CTX_004EE670 ctx;
     BN_004EE670 message;
     BN_004EE670 product;
-    BN_004EE670 s;
+    BN_004EE670 sig_s;
     u8 rbuf[64];
     u8 sbuf[64];
     AI_004EE670 r_integer;
     AI_004EE670 s_integer;
     BN_004EE670 *kinv;
-    BN_004EE670 *r;
+    BN_004EE670 *sig_r;
     u8 *cursor;
     s32 size, ok = 0, reason = 0x803;
     long length;
 
-    r = 0;
+    sig_r = 0;
     kinv = 0;
     func_L39_004FC410(&ctx);
     func_L39_004FC370_004EE670(&message);
     func_L39_004FC370_004EE670(&product);
-    func_L39_004FC370_004EE670(&s);
+    func_L39_004FC370_004EE670(&sig_s);
 
     size = (func_L39_004FC158_004EE670(dsa->q) + 7) / 8;
     if (dlen > size || dlen > 52) {
@@ -690,30 +694,30 @@ s32 func_L39_004EE670(s32 type, u8 *dgst, s32 dlen, u8 *sig, u32 *siglen, DSA_00
     }
 
     if (dsa->kinv == 0 || dsa->r == 0) {
-        if (!func_L39_004DD8B0(dsa, &ctx, &kinv, &r)) {
+        if (!func_L39_004DD8B0(dsa, &ctx, &kinv, &sig_r)) {
             goto err;
         }
     } else {
         kinv = dsa->kinv;
         dsa->kinv = 0;
-        r = dsa->r;
+        sig_r = dsa->r;
         dsa->r = 0;
     }
 
     if (func_L39_004FC780(dgst, dlen, &message) == 0) goto err;
-    if (!func_L39_004FFAF0(&product, dsa->priv_key, r, dsa->q, &ctx)) goto err;
-    if (!func_L39_004FB9A0_004EE670(&s, &product, &message)) goto err;
-    if (func_L39_004FC9D0(&s, dsa->q) > 0) {
-        func_L39_004FBDA0_004EE670(&s, &s, dsa->q);
+    if (!func_L39_004FFAF0(&product, dsa->priv_key, sig_r, dsa->q, &ctx)) goto err;
+    if (!func_L39_004FB9A0_004EE670(&sig_s, &product, &message)) goto err;
+    if (func_L39_004FC9D0(&sig_s, dsa->q) > 0) {
+        func_L39_004FBDA0_004EE670(&sig_s, &sig_s, dsa->q);
     }
-    if (!func_L39_004FFAF0(&s, &s, kinv, dsa->q, &ctx)) goto err;
+    if (!func_L39_004FFAF0(&sig_s, &sig_s, kinv, dsa->q, &ctx)) goto err;
 
     r_integer.data = rbuf;
     r_integer.type = 2;
-    r_integer.length = func_L39_004FC8C0_004EE670(r, r_integer.data);
+    r_integer.length = func_L39_004FC8C0_004EE670(sig_r, r_integer.data);
     s_integer.data = sbuf;
     s_integer.type = 2;
-    s_integer.length = func_L39_004FC8C0_004EE670(&s, s_integer.data);
+    s_integer.length = func_L39_004FC8C0_004EE670(&sig_s, s_integer.data);
 
     length = func_L39_004F9340(&r_integer, 0);
     length += func_L39_004F9340(&s_integer, 0);
@@ -730,10 +734,10 @@ err:
 done:
     func_L39_004FC448(&ctx);
     if (kinv != 0) func_L39_004FC1A0(kinv);
-    if (r != 0) func_L39_004FC1A0(r);
+    if (sig_r != 0) func_L39_004FC1A0(sig_r);
     func_L39_004FC1A0(&message);
     func_L39_004FC1A0(&product);
-    func_L39_004FC1A0(&s);
+    func_L39_004FC1A0(&sig_s);
     return ok;
 }
 /* localdecomp:end func_L39_004EE670 */
@@ -777,7 +781,7 @@ extern void func_L39_004FC448(void *);
  * available. Return 1 on success or zero on failure. */
 s32 func_L39_004EE958(DSA_004EE958 *dsa, void *ctx_in, BN_004EE958 **kinvp, BN_004EE958 **rp) {
     void *ctx;
-    BN_004EE958 nonce, *kinv = 0, *r = 0;
+    BN_004EE958 nonce, *kinv = 0, *sig_r = 0;
     s32 ok = 0;
 
     if (ctx_in == 0) {
@@ -798,7 +802,7 @@ s32 func_L39_004EE958(DSA_004EE958 *dsa, void *ctx_in, BN_004EE958 **kinvp, BN_0
 
     func_L39_004FC370_004EE958(&nonce);
     kinv = 0;
-    if ((r = func_L39_004FC380_004EE958()) == 0) {
+    if ((sig_r = func_L39_004FC380_004EE958()) == 0) {
         goto err;
     }
 
@@ -814,10 +818,10 @@ s32 func_L39_004EE958(DSA_004EE958 *dsa, void *ctx_in, BN_004EE958 **kinvp, BN_0
         }
     }
 
-    if (!func_L39_004FECA0(r, dsa->g, &nonce, dsa->p, ctx, dsa->method_mont_p)) {
+    if (!func_L39_004FECA0(sig_r, dsa->g, &nonce, dsa->p, ctx, dsa->method_mont_p)) {
         goto err;
     }
-    if (!func_L39_004FBED8(r, r, (s32)dsa->q, ctx)) {
+    if (!func_L39_004FBED8(sig_r, sig_r, (s32)dsa->q, ctx)) {
         goto err;
     }
     if ((kinv = func_L39_004FBF10(0, &nonce, dsa->q, ctx)) == 0) {
@@ -830,8 +834,8 @@ s32 func_L39_004EE958(DSA_004EE958 *dsa, void *ctx_in, BN_004EE958 **kinvp, BN_0
     if (*kinvp != 0) {
         func_L39_004FC1A0(*kinvp);
     }
-    *rp = r;
-    r = 0;
+    *rp = sig_r;
+    sig_r = 0;
     ok = 1;
     *kinvp = kinv;
     kinv = 0;
@@ -845,8 +849,8 @@ done:
     if (kinv != 0) {
         func_L39_004FC1A0(kinv);
     }
-    if (r != 0) {
-        func_L39_004FC1A0(r);
+    if (sig_r != 0) {
+        func_L39_004FC1A0(sig_r);
     }
     func_L39_004FC1A0(&nonce);
     return ok;

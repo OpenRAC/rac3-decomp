@@ -253,58 +253,62 @@ extern u8 D_00225B80[];
 extern u8 D_001D5477_003865D0;
 extern void func_0038D270();
 extern void func_0038D230_003865D0(void *, void *, f32);
+/* Rebuilds the renderer's view matrices from the camera position and axes at D_002222C0: makes
+   the view rotation, combines it with the projection matrices, applies the screen offset, and
+   saves the rotation and scaled camera position to D_00225B80. If D_001D5477 is set, the second
+   camera axis is first recomputed as a cross product of the other two. */
 void func_003865D0(void) {
-    Q_381F18 r[4];
-    f32 *m;
+    Q_381F18 axes[4];
+    f32 *view;
     f32 sx, sy, sz;
-    u8 *s;
+    u8 *proj;
     if (D_001D5477_003865D0 != 0) {
         func_0038D270(D_002222C0_003865D0 + 0x170, D_002222C0_003865D0 + 0x180, D_002222C0_003865D0 + 0x160);
     }
-    r[0].q = *(u128_t *)(D_002222C0_003865D0 + 0x160);
-    r[1].q = *(u128_t *)(D_002222C0_003865D0 + 0x170);
-    r[2].q = *(u128_t *)(D_002222C0_003865D0 + 0x180);
-    m = (f32 *)D_002222C0_003865D0;
-    m[0] = -r[1].v.x;
-    m[4] = -r[1].v.y;
-    m[8] = -r[1].v.z;
-    m[1] = -r[2].v.x;
-    m[5] = -r[2].v.y;
-    m[9] = -r[2].v.z;
-    m[2] = r[0].v.x;
-    m[6] = r[0].v.y;
-    m[10] = r[0].v.z;
-    m[15] = 1.0f;
-    m[12] = 0;
-    m[13] = 0;
-    m[14] = 0;
-    m[3] = 0;
-    m[7] = 0;
-    m[11] = 0;
-    func_0038DA20(D_002222C0_003865D0 + 0x40, D_00225900_003865D0 + 0xC0, m);
-    func_0038DA20(D_002222C0_003865D0 + 0x80, D_00225900_003865D0 + 0x100, m);
-    s = D_00225900_003865D0;
-    sx = *(f32 *)(s + 0x1A0);
-    sy = *(f32 *)(s + 0x1A4);
-    sz = *(f32 *)(s + 0x1A8);
-    m[32] += m[35] * sx;
-    m[33] += m[35] * sy;
-    m[34] += m[35] * sz;
-    m[36] += m[39] * sx;
-    m[37] += m[39] * sy;
-    m[38] += m[39] * sz;
-    m[40] += m[43] * sx;
-    m[41] += m[43] * sy;
-    m[42] += m[43] * sz;
-    m[44] += m[47] * sx;
-    m[45] += m[47] * sy;
-    m[46] += m[47] * sz;
-    func_0038DA20(D_002222C0_003865D0 + 0xC0, D_00225900_003865D0 + 0x140, m);
-    func_0038D230_003865D0(D_002222C0_003865D0 + 0x100, D_00225900_003865D0 + 0x140, *(f32 *)(s + 0x1C0));
-    func_0038D230_003865D0(D_002222C0_003865D0 + 0x110, D_00225900_003865D0 + 0x150, *(f32 *)(s + 0x1C4));
-    *(u128_t *)((u8 *)m + 0x120) = *(u128_t *)(s + 0x160);
-    *(u128_t *)((u8 *)m + 0x130) = *(u128_t *)(s + 0x170);
-    func_0038DA20(D_002222C0_003865D0 + 0x100, D_002222C0_003865D0 + 0x100, m);
+    axes[0].q = *(u128_t *)(D_002222C0_003865D0 + 0x160);
+    axes[1].q = *(u128_t *)(D_002222C0_003865D0 + 0x170);
+    axes[2].q = *(u128_t *)(D_002222C0_003865D0 + 0x180);
+    view = (f32 *)D_002222C0_003865D0;
+    view[0] = -axes[1].v.x;
+    view[4] = -axes[1].v.y;
+    view[8] = -axes[1].v.z;
+    view[1] = -axes[2].v.x;
+    view[5] = -axes[2].v.y;
+    view[9] = -axes[2].v.z;
+    view[2] = axes[0].v.x;
+    view[6] = axes[0].v.y;
+    view[10] = axes[0].v.z;
+    view[15] = 1.0f;
+    view[12] = 0;
+    view[13] = 0;
+    view[14] = 0;
+    view[3] = 0;
+    view[7] = 0;
+    view[11] = 0;
+    func_0038DA20(D_002222C0_003865D0 + 0x40, D_00225900_003865D0 + 0xC0, view);
+    func_0038DA20(D_002222C0_003865D0 + 0x80, D_00225900_003865D0 + 0x100, view);
+    proj = D_00225900_003865D0;
+    sx = *(f32 *)(proj + 0x1A0);
+    sy = *(f32 *)(proj + 0x1A4);
+    sz = *(f32 *)(proj + 0x1A8);
+    view[32] += view[35] * sx;
+    view[33] += view[35] * sy;
+    view[34] += view[35] * sz;
+    view[36] += view[39] * sx;
+    view[37] += view[39] * sy;
+    view[38] += view[39] * sz;
+    view[40] += view[43] * sx;
+    view[41] += view[43] * sy;
+    view[42] += view[43] * sz;
+    view[44] += view[47] * sx;
+    view[45] += view[47] * sy;
+    view[46] += view[47] * sz;
+    func_0038DA20(D_002222C0_003865D0 + 0xC0, D_00225900_003865D0 + 0x140, view);
+    func_0038D230_003865D0(D_002222C0_003865D0 + 0x100, D_00225900_003865D0 + 0x140, *(f32 *)(proj + 0x1C0));
+    func_0038D230_003865D0(D_002222C0_003865D0 + 0x110, D_00225900_003865D0 + 0x150, *(f32 *)(proj + 0x1C4));
+    *(u128_t *)((u8 *)view + 0x120) = *(u128_t *)(proj + 0x160);
+    *(u128_t *)((u8 *)view + 0x130) = *(u128_t *)(proj + 0x170);
+    func_0038DA20(D_002222C0_003865D0 + 0x100, D_002222C0_003865D0 + 0x100, view);
     *(u128_t *)(D_00225B80 + 0x00) = *(u128_t *)(D_002222C0_003865D0 + 0x00);
     *(u128_t *)(D_00225B80 + 0x10) = *(u128_t *)(D_002222C0_003865D0 + 0x10);
     *(u128_t *)(D_00225B80 + 0x20) = *(u128_t *)(D_002222C0_003865D0 + 0x20);
@@ -322,9 +326,12 @@ extern u8 D_001D99AC, D_001D99AD, D_001D99AE, D_001D9C44, D_001D9C45, D_001D9C46
 extern f32 D_001D99C4, D_001D99C8, D_001D99CC, D_001D99D0, D_001D9C48, D_001D9C4C, D_001D9C50, D_001D9C54;
 extern s32 D_001DA5D0, D_001D9C58;
 extern void func_003877A0();
-void func_003868A0(s32 a) {
+/* Copies the fog color, distances and intensities into the renderer, using the underwater set
+   when the player's camera is underwater and the current level set otherwise, then rebuilds the
+   renderer state. */
+void func_003868A0(s32 player) {
     s32 c;
-    if (((E_3821E8 *)(a * 0x460 + (s32)D_00222480_003868A0))->f450 != 0) {
+    if (((E_3821E8 *)(player * 0x460 + (s32)D_00222480_003868A0))->f450 != 0) {
         D_00225900.f250 = D_001D99AC;
         D_00225900.f254 = D_001D99AD;
         D_00225900.f258 = D_001D99AE;

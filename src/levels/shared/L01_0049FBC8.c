@@ -90,20 +90,25 @@ extern s32 D_00143A10[][8];
 extern s32 D_00143A70[][8];
 extern s32 D_00143AD0[][8];
 
+/* Changes the selected options row: steps its value forward, wrapping within its range (not for
+   row 3, nor row 0 while D_001A71C4 is 1), then writes all values back to the settings (camera
+   setting, camera invert and speed, and the two other toggles). */
 void func_L01_0049FBC8(void) {
     s32 i;
-    s32 r;
-    s32 w;
+    s32 row;
+    s32 camera_setting;
 
     i = 0;
-    r = func_003B9C58(func_003B9BD0(0));
+    row = func_003B9C58(func_003B9BD0(0));
     func_003A5348(3, 0, 0);
-    if ((D_001A71C4[0] != 1 || r != 0) && r != 3) {
-        D_L01_002ED730_0049FBC8[r][0][0]++;
-        if (D_L01_002ED730_0049FBC8[r][0][2] < D_L01_002ED730_0049FBC8[r][0][0]) {
-            D_L01_002ED730_0049FBC8[r][0][0] = D_L01_002ED730_0049FBC8[r][0][1];
+    if ((D_001A71C4[0] != 1 || row != 0) && row != 3) {
+        D_L01_002ED730_0049FBC8[row][0][0]++;
+        if (D_L01_002ED730_0049FBC8[row][0][2] < D_L01_002ED730_0049FBC8[row][0][0]) {
+            D_L01_002ED730_0049FBC8[row][0][0] = D_L01_002ED730_0049FBC8[row][0][1];
         }
     }
+    /* Rows store {value, first value, last value}; control scheme values 1 and 2 map to camera
+       settings 2 and 1. */
     switch (D_L01_002ED730_0049FBC8[0][i][0]) {
     case 0:
         D_L01_001E0CD0_0049FBC8[i] = 0;
@@ -115,22 +120,22 @@ void func_L01_0049FBC8(void) {
         D_L01_001E0CD0_0049FBC8[i] = 1;
         break;
     }
-    if (r == 0) {
+    if (row == 0) {
         func_L01_004A0300_0049FBC8();
     }
-    w = D_L01_001E0CD0_0049FBC8[i];
-    D_00143950.a[w][i] = D_L01_002ED730_0049FBC8[1][i][0];
-    D_00143950.b[w][i] = D_L01_002ED730_0049FBC8[2][i][0];
+    camera_setting = D_L01_001E0CD0_0049FBC8[i];
+    D_00143950.a[camera_setting][i] = D_L01_002ED730_0049FBC8[1][i][0];
+    D_00143950.b[camera_setting][i] = D_L01_002ED730_0049FBC8[2][i][0];
     ((u8 *)&D_00143950)[D_L01_001D9570_0049FBC8 + 0xAE] = D_L01_002ED730_0049FBC8[4][i][0];
     ((u8 *)&D_00143950)[0xB6] = D_L01_002ED730_0049FBC8[5][i][0];
-    D_00143A10[w][0] = D_00143950.a[w][i];
-    D_00143A70[w][0] = D_00143950.b[w][i];
-    D_00143AD0[w][0] = D_00143950.c[w][i];
+    D_00143A10[camera_setting][0] = D_00143950.a[camera_setting][i];
+    D_00143A70[camera_setting][0] = D_00143950.b[camera_setting][i];
+    D_00143AD0[camera_setting][0] = D_00143950.c[camera_setting][i];
 }
 /* localdecomp:end func_L01_0049FBC8 */
 
 /* localdecomp:start func_L01_0049FDF0 */
-typedef struct { s32 f0; s32 f4; s32 f8; s32 fC; s32 f10; s32 f14; f32 f18; f32 f1C; f32 f20; f32 a24[4]; f32 a34[4]; f32 a44[4]; } S_L01_0049FDF0;
+typedef struct { s32 buffer_size; s32 cell_buffer; s32 parent_id; s32 row_count; s32 visible_rows; s32 column_count; f32 text_scale; f32 top_y; f32 row_spacing; f32 column_x[4]; f32 a34[4]; f32 a44[4]; } S_L01_0049FDF0;
 extern f32 D_L01_001D9578;
 extern f32 D_L01_001D957C;
 extern f32 D_L01_001D9580;
@@ -159,30 +164,32 @@ extern s32 func_003B9E30(void *, s32, s32);
 extern s32 func_00381FF0(s32);
 extern void func_11B2E8();
 
+/* Creates the options list widget: six rows in two columns, with option names in the first
+   column and initial values in the second. */
 void func_L01_0049FDF0(void) {
-    S_L01_0049FDF0 s;
-    s.f0 = func_L01_0047DAE0();
-    s.f4 = func_003BB118(1);
-    s.f8 = 0x14;
-    s.fC = 6;
-    s.f10 = 6;
-    s.f14 = 2;
-    s.f18 = 1.0f;
-    s.f1C = D_L01_001D9578;
-    s.f20 = D_L01_001D957C;
-    s.a24[0] = D_L01_001D9580;
-    s.a24[1] = D_L01_001D9584;
-    s.a24[2] = 1.0f;
-    s.a24[3] = 1.0f;
-    s.a34[0] = D_L01_001D9588;
-    s.a34[1] = D_L01_001D9584 - D_L01_001D9580 - D_L01_001D9588;
-    s.a34[2] = 0.0f;
-    s.a34[3] = 0.0f;
-    s.a44[0] = 0.0f;
-    s.a44[1] = 0.0f;
-    s.a44[2] = 0.0f;
-    s.a44[3] = 0.0f;
-    func_003B9C68(func_003B9BD0(0), &s);
+    S_L01_0049FDF0 desc;
+    desc.buffer_size = func_L01_0047DAE0();
+    desc.cell_buffer = func_003BB118(1);
+    desc.parent_id = 0x14;
+    desc.row_count = 6;
+    desc.visible_rows = 6;
+    desc.column_count = 2;
+    desc.text_scale = 1.0f;
+    desc.top_y = D_L01_001D9578;
+    desc.row_spacing = D_L01_001D957C;
+    desc.column_x[0] = D_L01_001D9580;
+    desc.column_x[1] = D_L01_001D9584;
+    desc.column_x[2] = 1.0f;
+    desc.column_x[3] = 1.0f;
+    desc.a34[0] = D_L01_001D9588;
+    desc.a34[1] = D_L01_001D9584 - D_L01_001D9580 - D_L01_001D9588;
+    desc.a34[2] = 0.0f;
+    desc.a34[3] = 0.0f;
+    desc.a44[0] = 0.0f;
+    desc.a44[1] = 0.0f;
+    desc.a44[2] = 0.0f;
+    desc.a44[3] = 0.0f;
+    func_003B9C68(func_003B9BD0(0), &desc);
     func_003BABB0(func_003B9BD0(0), 0.5f, 0.815505981f, 0.0450000018f, 0.0425000004f, 0.349999994f, 0);
     func_003BA4E0(func_003B9BD0(0), 1, 0.023f, 0.00665999996f, 0.0299999993f);
     func_003BABD0(func_003B9BD0(0), 0.5f, 0.712166011f, 0.815505981f, 0.292499006f);
@@ -218,6 +225,7 @@ extern void *func_003BB3A8(s32);
 extern void *func_003B42F8(s32);
 extern s32 func_003B4528(void *, s32, s32, s32, s32);
 
+/* Takes a pooled buffer and gives it, with the level's disc table, to image loader 0. */
 void func_L01_004A02B8(void) {
     D_L01_001D9590 = (s32)func_003BB3A8(0);
     func_003B4528(func_003B42F8(0), D_L01_001D9590, 0, D_00160C40->f4954, (s32)D_00160C40->f4B90);
@@ -237,16 +245,18 @@ typedef struct {
 } S_143950_004A0300;
 extern S_143950_004A0300 D_00143950_004A0300;
 
+/* Loads the current settings for the active camera setting into the option rows' values; camera
+   speed is banded into low (below 50), middle (below 88) and high. */
 void func_L01_004A0300(void) {
     s32 i = 0;
-    s32 w = D_L01_001E0CD0_0049FBC8[i];
+    s32 camera_setting = D_L01_001E0CD0_0049FBC8[i];
 
-    D_L01_002ED730_0049FBC8[1][i][0] = D_00143950_004A0300.a[w][i];
-    D_L01_002ED730_0049FBC8[2][i][0] = D_00143950_004A0300.b[w][i];
+    D_L01_002ED730_0049FBC8[1][i][0] = D_00143950_004A0300.a[camera_setting][i];
+    D_L01_002ED730_0049FBC8[2][i][0] = D_00143950_004A0300.b[camera_setting][i];
     D_L01_001D9570_0049FBC8 = 0;
-    if (D_00143950_004A0300.c[w][i] < 50) {
+    if (D_00143950_004A0300.c[camera_setting][i] < 50) {
         D_L01_002ED730_0049FBC8[3][i][0] = 0;
-    } else if (D_00143950_004A0300.c[w][i] < 88) {
+    } else if (D_00143950_004A0300.c[camera_setting][i] < 88) {
         D_L01_002ED730_0049FBC8[3][i][0] = 1;
     } else {
         D_L01_002ED730_0049FBC8[3][i][0] = 2;
@@ -262,22 +272,24 @@ extern u8 D_001439F4[];
 extern void func_L01_00514508(s32);
 extern void func_003BB468(s32);
 
+/* Exit cleanup of the options menu: if the camera setting changed, stores and applies it; then
+   shuts down image loader 0 and returns its buffer. */
 void func_L01_004A03A8(void) {
-    s32 m;
-    O_49A988 *o;
+    s32 camera_setting;
+    O_49A988 *loader;
 
     if (D_L01_001E0CD0_0049FBC8[0] != D_L01_001E0CC0[0]) {
-        m = 0;
+        camera_setting = 0;
         switch (D_L01_001E0CD0_0049FBC8[0]) {
-        case 2: m = 2; break;
-        case 1: m = 1; break;
-        case 0: m = 0; break;
+        case 2: camera_setting = 2; break;
+        case 1: camera_setting = 1; break;
+        case 0: camera_setting = 0; break;
         }
-        D_001439F4[0] = m;
-        func_L01_00514508(m);
+        D_001439F4[0] = camera_setting;
+        func_L01_00514508(camera_setting);
     }
-    o = (O_49A988 *)func_003B42F8(0);
-    o->vt->fn(o);
+    loader = (O_49A988 *)func_003B42F8(0);
+    loader->vt->fn(loader);
     func_003BB468(D_L01_001D9590);
 }
 /* localdecomp:end func_L01_004A03A8 */
@@ -290,15 +302,17 @@ extern void func_L01_004AAD58(s32, s32, s32);
 extern void *func_L01_004914D0_004A0430(s32);
 extern void func_L01_00517748_004A0430(void *);
 extern void func_L01_00516090_004A0430(void *);
-void func_L01_004A0430(void *a0) {
-    s32 flags = *(s32 *)(D_001D52FC + 0x1C4);
-    func_L01_004A0F28(flags);
-    if (flags & 0xA040) {
-        func_L01_0049FBC8_004A0430(a0);
-    } else if (flags & 0x910) {
+/* Input handling of the options menu: left and right adjust the camera speed row, left, right or
+   cross change the selected value, and triangle, select or start leaves the menu. */
+void func_L01_004A0430(void *screen) {
+    s32 pressed = *(s32 *)(D_001D52FC + 0x1C4);
+    func_L01_004A0F28(pressed);
+    if (pressed & 0xA040) {
+        func_L01_0049FBC8_004A0430(screen);
+    } else if (pressed & 0x910) {
         func_L01_004AAD58(4, 0, 0);
         func_L01_00517748_004A0430(func_L01_004914D0_004A0430(0));
-        func_L01_00516090_004A0430(a0);
+        func_L01_00516090_004A0430(screen);
     }
 }
 /* localdecomp:end func_L01_004A0430 */
@@ -309,15 +323,17 @@ __asm__(".extern D_L01_001D9574, 4");
 extern s32 D_L01_00236AB8_004A04B8[6][3];
 extern s32 func_0011B2E8(char *, char *, ...);
 
+/* Writes each option row's current value label into the list's second column; row 3, the camera
+   speed slider, is skipped. */
 void func_L01_004A04B8(void) {
-    s32 r;
+    s32 row;
     s32 i = 0;
 
-    for (r = 0; r < D_L01_001D9574; r++) {
-        if (r == 2 && D_L01_001E0CD0_0049FBC8 == 0) {
-            func_0011B2E8((char *)func_003B9E30(func_003B9BD0(0), 1, r), D_L01_001D9638, D_L01_00236AB8_004A04B8[r][D_L01_002ED730_0049FBC8[r][i][0] ? 0 : 1]);
-        } else if (r != 3) {
-            func_0011B2E8((char *)func_003B9E30(func_003B9BD0(0), 1, r), D_L01_001D9638, D_L01_00236AB8_004A04B8[r][D_L01_002ED730_0049FBC8[r][i][0]]);
+    for (row = 0; row < D_L01_001D9574; row++) {
+        if (row == 2 && D_L01_001E0CD0_0049FBC8 == 0) {
+            func_0011B2E8((char *)func_003B9E30(func_003B9BD0(0), 1, row), D_L01_001D9638, D_L01_00236AB8_004A04B8[row][D_L01_002ED730_0049FBC8[row][i][0] ? 0 : 1]);
+        } else if (row != 3) {
+            func_0011B2E8((char *)func_003B9E30(func_003B9BD0(0), 1, row), D_L01_001D9638, D_L01_00236AB8_004A04B8[row][D_L01_002ED730_0049FBC8[row][i][0]]);
         }
     }
 }
@@ -330,6 +346,8 @@ extern S_236B80 D_L01_00236B00;
 
 extern s32 func_L01_00516FD8(s32 id, s32 v);
 
+/* Sets twelve texts, probably the button labels of a control diagram, for the selected control
+   scheme. */
 void func_L01_004A0608(void) {
     func_L01_00516FD8(0x54000A, D_L01_00236B00.v[0][D_L01_002ED730[0]]);
     func_L01_00516FD8(0x54000E, D_L01_00236B00.v[1][D_L01_002ED730[0]]);
@@ -365,6 +383,8 @@ __asm__(".extern D_L01_001D95B0_004A0788, 8");
 __asm__(".extern D_L01_001D95D0_004A0788, 8");
 __asm__(".extern D_L01_001D95F0_004A0788, 8");
 
+/* Fills the label tables: the three possible values of each option row and twelve texts
+   (probably button labels) for each of the three control schemes. */
 void func_L01_004A0788(void) {
     D_L01_00236AB8_004A0788[0][0] = (s32)func_00381FF0(0x1359);
     D_L01_00236AB8_004A0788[1][0] = (s32)func_00381FF0(0x192);
@@ -426,6 +446,7 @@ void func_L01_004A0788(void) {
 /* localdecomp:end func_L01_004A0788 */
 
 /* localdecomp:start func_L01_004A0A78 */
+/* Does nothing. */
 void func_L01_004A0A78(void) {
 
 }
@@ -434,6 +455,7 @@ void func_L01_004A0A78(void) {
 /* localdecomp:start func_L01_004A0A80 */
 extern void func_L01_004A0AF8(s32);
 
+/* Lays out the frames of all twelve button labels. */
 void func_L01_004A0A80(void) {
     func_L01_004A0AF8(0);
     func_L01_004A0AF8(1);
@@ -469,86 +491,90 @@ extern void func_L01_00516B90_004A0AF8(s32, s32, s32);
 extern void func_0038E150(s32);
 extern s32 func_0038E548(f32, s32, s32);
 
-void func_L01_004A0AF8(s32 p) {
-    f32 w = 0.0f;
-    f32 x = 0.0f;
-    f32 y = 0.0f;
-    f32 h = 0.0f;
-    s32 al0, al1;
-    s32 id = D_L01_001D95F8_004A0AF8[p];
-    f32 a, b, c, d, e, m;
-    f32 t;
-    f32 u;
-    f32 bw;
-    a = 0.00800000038f;
-    b = 0.00240399991f;
-    e = 0.00195299997f;
-    m = 0.00999999978f;
-    c = 0.0156239998f;
-    d = 0.0384639986f;
-    if ((u32)(p - 2) < 2) {
-        f32 r[4];
-        r[0] = 0.0f; r[1] = 0.0f; r[2] = 0.0f; r[3] = 0.0f;
-        func_L01_00516558_004A0AF8(0x540012, &r[0], &r[1]);
-        func_L01_00516558_004A0AF8(0x540016, &r[2], &r[3]);
-        al0 = 3;
-        al1 = 3;
+/* Sizes and places the frame behind one button label from the measured text width and the
+   label's alignment. Indices 2 and 3 share one frame around the two labels. */
+void func_L01_004A0AF8(s32 label_index) {
+    f32 text_width = 0.0f;
+    f32 frame_x = 0.0f;
+    f32 frame_y = 0.0f;
+    f32 frame_height = 0.0f;
+    s32 align_x, align_y;
+    s32 element_id = D_L01_001D95F8_004A0AF8[label_index];
+    f32 pad_x, pad_y, margin_x, text_height, shadow_x, margin_y;
+    f32 second_width;
+    f32 first_width;
+    f32 frame_width;
+    pad_x = 0.00800000038f;
+    pad_y = 0.00240399991f;
+    shadow_x = 0.00195299997f;
+    margin_y = 0.00999999978f;
+    margin_x = 0.0156239998f;
+    text_height = 0.0384639986f;
+    if ((u32)(label_index - 2) < 2) {
+        f32 positions[4];
+        positions[0] = 0.0f; positions[1] = 0.0f; positions[2] = 0.0f; positions[3] = 0.0f;
+        func_L01_00516558_004A0AF8(0x540012, &positions[0], &positions[1]);
+        func_L01_00516558_004A0AF8(0x540016, &positions[2], &positions[3]);
+        align_x = 3;
+        align_y = 3;
         func_0038E150(1);
-        u = (f32)func_0038E548(1.0f, D_L01_00236B00_004A0AF8.v[2][D_L01_002ED730_004A0AF8[0]], -1) / D_L01_001DC0E8_004A0AF8;
-        t = (f32)func_0038E548(1.0f, D_L01_00236B00_004A0AF8.v[3][D_L01_002ED730_004A0AF8[0]], -1) / D_L01_001DC0E8_004A0AF8;
-        w = (t < u) ? u : t;
-        id = 0x540012;
-        d = 0.0865439996f;
-        x = (r[0] + r[2]) * 0.5f;
-        y = (r[1] + r[3]) * 0.5f - b;
+        first_width = (f32)func_0038E548(1.0f, D_L01_00236B00_004A0AF8.v[2][D_L01_002ED730_004A0AF8[0]], -1) / D_L01_001DC0E8_004A0AF8;
+        second_width = (f32)func_0038E548(1.0f, D_L01_00236B00_004A0AF8.v[3][D_L01_002ED730_004A0AF8[0]], -1) / D_L01_001DC0E8_004A0AF8;
+        text_width = (second_width < first_width) ? first_width : second_width;
+        element_id = 0x540012;
+        text_height = 0.0865439996f;
+        frame_x = (positions[0] + positions[2]) * 0.5f;
+        frame_y = (positions[1] + positions[3]) * 0.5f - pad_y;
         func_003E7AC8(0x540016, 0);
     } else {
-        func_L01_00516558_004A0AF8(id, &x, &y);
-        func_L01_00516C78_004A0AF8(id, &al0, &al1);
+        func_L01_00516558_004A0AF8(element_id, &frame_x, &frame_y);
+        func_L01_00516C78_004A0AF8(element_id, &align_x, &align_y);
         func_0038E150(1);
-        w = (f32)func_0038E548(1.0f, D_L01_00236B00_004A0AF8.v[p][D_L01_002ED730_004A0AF8[0]], -1) / D_L01_001DC0E8_004A0AF8;
+        text_width = (f32)func_0038E548(1.0f, D_L01_00236B00_004A0AF8.v[label_index][D_L01_002ED730_004A0AF8[0]], -1) / D_L01_001DC0E8_004A0AF8;
     }
-    h = d + m;
-    y = y - b;
-    bw = (c + a) + w;
-    switch (al0) {
+    frame_height = text_height + margin_y;
+    frame_y = frame_y - pad_y;
+    frame_width = (margin_x + pad_x) + text_width;
+    switch (align_x) {
     case 1:
-        x += (bw - a - c) * 0.5f;
+        frame_x += (frame_width - pad_x - margin_x) * 0.5f;
         break;
     case 2:
-        x -= (bw - a - c) * 0.5f;
+        frame_x -= (frame_width - pad_x - margin_x) * 0.5f;
         break;
     }
-    switch (al1) {
+    switch (align_y) {
     case 1:
-        y += h * 0.5f;
+        frame_y += frame_height * 0.5f;
         break;
     case 2:
-        y -= h * 0.5f;
+        frame_y -= frame_height * 0.5f;
         break;
     }
-    func_003E7AC8(id, 0);
-    func_L01_00516470_004A0AF8(id + 1, x, y);
-    func_L01_00517538_004A0AF8(id + 1, bw, h);
-    func_L01_00516470_004A0AF8(id + 2, x, y);
-    func_L01_00517538_004A0AF8(id + 2, bw - 0.00800000038f, h - 0.00999999978f);
-    func_L01_00516470_004A0AF8(id + 3, x + e * 4.0f, y + b * 4.0f);
-    func_L01_00517538_004A0AF8(id + 3, bw, h);
-    func_L01_00516B90_004A0AF8(id + 1, 3, 3);
-    func_L01_00516B90_004A0AF8(id + 2, 3, 3);
-    func_L01_00516B90_004A0AF8(id + 3, 3, 3);
+    func_003E7AC8(element_id, 0);
+    func_L01_00516470_004A0AF8(element_id + 1, frame_x, frame_y);
+    func_L01_00517538_004A0AF8(element_id + 1, frame_width, frame_height);
+    func_L01_00516470_004A0AF8(element_id + 2, frame_x, frame_y);
+    func_L01_00517538_004A0AF8(element_id + 2, frame_width - 0.00800000038f, frame_height - 0.00999999978f);
+    func_L01_00516470_004A0AF8(element_id + 3, frame_x + shadow_x * 4.0f, frame_y + pad_y * 4.0f);
+    func_L01_00517538_004A0AF8(element_id + 3, frame_width, frame_height);
+    func_L01_00516B90_004A0AF8(element_id + 1, 3, 3);
+    func_L01_00516B90_004A0AF8(element_id + 2, 3, 3);
+    func_L01_00516B90_004A0AF8(element_id + 3, 3, 3);
 }
 /* localdecomp:end func_L01_004A0AF8 */
 
 /* localdecomp:start func_L01_004A0F28 */
-void func_L01_004A0F28(s32 pad) {
+/* With the camera speed row selected, left and right change the speed of the active camera
+   setting by 2, kept within 0 to 100. */
+void func_L01_004A0F28(s32 pressed) {
     s32 i = 0;
 
     if (func_003B9C58(func_003B9BD0(0)) == 3) {
-        if (pad & 0x8000) {
+        if (pressed & 0x8000) {
             D_00143950.c[D_L01_001E0CD0_0049FBC8[i]][i] = (D_00143950.c[D_L01_001E0CD0_0049FBC8[i]][i] - 2 < 0) ? 0 : D_00143950.c[D_L01_001E0CD0_0049FBC8[i]][i] - 2;
             func_003A5348(3, 0, 0);
-        } else if (pad & 0x2000) {
+        } else if (pressed & 0x2000) {
             D_00143950.c[D_L01_001E0CD0_0049FBC8[i]][i] = (D_00143950.c[D_L01_001E0CD0_0049FBC8[i]][i] + 2 > 100) ? 100 : D_00143950.c[D_L01_001E0CD0_0049FBC8[i]][i] + 2;
             func_003A5348(3, 0, 0);
         }
@@ -576,17 +602,18 @@ __asm__(".extern D_L01_001D9588_004A1050, 4");
 extern void func_L01_00516558_004A1050(s32, f32 *, f32 *);
 extern s32 func_L01_00516470_004A1050(s32, f32, f32);
 
+/* Places the slider knob according to the camera speed (0 to 100). */
 void func_L01_004A1050(void) {
-    f32 buf[2];
-    f32 t = (f32)D_00143950_004A1050.c[D_L01_001E0CD0_0049FBC8[0]][0] / 100.0f;
-    f32 k = 0.012f;
-    f32 x;
+    f32 position[2];
+    f32 fraction = (f32)D_00143950_004A1050.c[D_L01_001E0CD0_0049FBC8[0]][0] / 100.0f;
+    f32 right_inset = 0.012f;
+    f32 left_edge;
 
-    buf[1] = buf[0] = 0.0f;
-    func_L01_00516558_004A1050(0x54003D, &buf[0], &buf[1]);
-    x = D_L01_001D9580_004A1050 + D_L01_001D9588_004A1050;
-    buf[0] = x + 0.007f + (D_L01_001D9584_004A1050 - x - k) * t;
-    func_L01_00516470_004A1050(0x54003D, buf[0], buf[1]);
+    position[1] = position[0] = 0.0f;
+    func_L01_00516558_004A1050(0x54003D, &position[0], &position[1]);
+    left_edge = D_L01_001D9580_004A1050 + D_L01_001D9588_004A1050;
+    position[0] = left_edge + 0.007f + (D_L01_001D9584_004A1050 - left_edge - right_inset) * fraction;
+    func_L01_00516470_004A1050(0x54003D, position[0], position[1]);
 }
 /* localdecomp:end func_L01_004A1050 */
 
@@ -605,6 +632,8 @@ extern void func_L01_004A15B0();
 extern void func_L01_004A1520();
 extern void func_L01_004A15F0_004A1128(void);
 extern void func_L01_004A1610_004A1128();
+/* Returns the screen record of the menu titled with text 0x106, constructing it with its enter,
+   exit, update, pre-draw and post-draw callbacks on first use. */
 s32 func_L01_004A1128(void) {
     if (D_L01_001E0CF8 == 0) {
         func_003E6FA0(D_L01_001E0CE0, (s32)func_L01_004A1180, (s32)func_L01_004A15B0, (s32)func_L01_004A1520, (s32)func_L01_004A15F0_004A1128, (s32)func_L01_004A1610_004A1128);
@@ -654,43 +683,46 @@ extern s32 func_L01_00517190(s32, s32);
 extern s32 func_003E87B8(s32, s32, s32);
 extern void func_L01_004A1E18(void);
 
+/* Enter callback of the menu titled with text 0x106: sets up the image loader, builds the frame
+   (shrinking a title that is too wide), side prompts and layout, computes which rows are
+   unlocked, builds the list, selects the first unlocked row and shows it. */
 void func_L01_004A1180(void) {
     s32 i = 0;
-    s32 scaled = 0;
-    s32 selected;
-    f32 ratio;
-    f32 scale;
-    f32 resize = 0.0f;
-    f32 min = 0.0f;
-    f32 max = 0.49f;
-    f32 low = 6.0f;
-    f32 high = 11.0f;
-    Entry_004A1180 *p;
-    Entry_004A1180 *q;
+    s32 title_shrunk = 0;
+    s32 first_enabled;
+    f32 title_width;
+    f32 frame_width;
+    f32 title_scale = 0.0f;
+    f32 min_title_width = 0.0f;
+    f32 max_title_width = 0.49f;
+    f32 min_frame_width = 6.0f;
+    f32 max_frame_width = 11.0f;
+    Entry_004A1180 *first_row;
+    Entry_004A1180 *row;
 
     func_L01_004A1CA8();
-    ratio = (f32)func_0038E548(1.2f, func_00381FF0(0x106), -1) / D_L01_001DC0E8;
-    if (max < ratio) {
-        resize = 0.588000059f / ratio;
-        scaled = 1;
-        ratio = max;
+    title_width = (f32)func_0038E548(1.2f, func_00381FF0(0x106), -1) / D_L01_001DC0E8;
+    if (max_title_width < title_width) {
+        title_scale = 0.588000059f / title_width;
+        title_shrunk = 1;
+        title_width = max_title_width;
     }
-    ratio = (ratio - min) / (max - min);
-    scale = func_003C4088(low, high, ratio);
-    if (high < scale) {
-        scale = high;
-    } else if (scale < low) {
-        scale = low;
+    title_width = (title_width - min_title_width) / (max_title_width - min_title_width);
+    frame_width = func_003C4088(min_frame_width, max_frame_width, title_width);
+    if (max_frame_width < frame_width) {
+        frame_width = max_frame_width;
+    } else if (frame_width < min_frame_width) {
+        frame_width = min_frame_width;
     }
-    func_003B9298(0x10, scale, 0xD000B, 0xD0000, 0xD0001, 0xD0002, 0xD0003, 0xD0004, 0xD0005, 0xD0008,
+    func_003B9298(0x10, frame_width, 0xD000B, 0xD0000, 0xD0001, 0xD0002, 0xD0003, 0xD0004, 0xD0005, 0xD0008,
                   func_00381FF0(0x106), 0xD0006, 0x124, 0xD0007, 0xCD5);
     func_003E8FE8(0xD0009, func_00381FF0(0x1B80), 0x8066CCFF, 0.035f, 0.5f, 1.0f, 1.0f);
     func_003E7F20(0xD0009, 1);
     func_003E8FE8(0xD000A, func_00381FF0(0x1B81), 0x8066CCFF, 0.97f, 0.5f, 1.0f, 1.0f);
     func_003E7F20(0xD000A, 1);
     func_003E8A08(0xD000B, 0xD0009, 0xD000A);
-    if (scaled) {
-        func_L01_00517538(0xD0005, resize, resize);
+    if (title_shrunk) {
+        func_L01_00517538(0xD0005, title_scale, title_scale);
     }
     func_L01_004A1630(D_L01_002ED898);
     func_L01_00518010(0x570005, 1);
@@ -701,18 +733,18 @@ void func_L01_004A1180(void) {
     func_L01_004A1910();
     func_L01_004A1F78();
     D_L01_001D9660 = -1;
-    p = &D_L01_002ED850[i];
-    if (p->id) {
-        selected = -1;
-        q = p;
+    first_row = &D_L01_002ED850[i];
+    if (first_row->id) {
+        first_enabled = -1;
+        row = first_row;
         do {
-            if (q->enabled) {
-                selected = i;
+            if (row->enabled) {
+                first_enabled = i;
             }
-            q++;
+            row++;
             i++;
-        } while (q->id && selected < 0);
-        D_L01_001D9660 = selected;
+        } while (row->id && first_enabled < 0);
+        D_L01_001D9660 = first_enabled;
     }
     if (D_L01_001D9660 < 0 && D_L01_001D965C) {
         D_L01_001D9660 = 0;
@@ -738,13 +770,15 @@ __asm__(".extern D_L01_001D672C, 16");
 extern s32 func_L01_0047EBE0(void);
 extern void func_L01_00517748(s32);
 
-void func_L01_004A1520(s32 a0) {
+/* Update callback of the menu titled with text 0x106: moves the list, refreshes the selected
+   row, handles input and closes the screen when a close has been requested. */
+void func_L01_004A1520(s32 screen) {
     func_003BA4F8(func_003B9BD0(0), *(s32 *)(D_001D52FC + 0x1C4));
     func_L01_004A1E18();
-    func_L01_004A1D40(a0);
+    func_L01_004A1D40(screen);
     if (func_L01_0047DAB0() != 0) {
         func_L01_0047DAC8();
-        func_L01_00516090_004A1520(a0);
+        func_L01_00516090_004A1520(screen);
         if (D_L01_001D672C == 0) {
             func_L01_00517748(func_L01_0047EBE0());
         }
@@ -757,6 +791,8 @@ extern void func_L01_00517918(s32);
 extern void func_L01_004A1D00(void);
 extern void func_003A2750(s32);
 
+/* Exit callback of the menu titled with text 0x106: frees its GUI slots and image loader, then
+   waits for any pending disc read. */
 void func_L01_004A15B0(void) {
     func_L01_00517918(16);
     func_L01_00517918(17);
@@ -769,6 +805,8 @@ void func_L01_004A15B0(void) {
 /* localdecomp:start func_L01_004A15F0 */
 extern void func_L01_0047E4B8_004A15F0();
 
+/* Pre-draw callback of the menu screen: calls the shared pause menu hook func_L01_0047E4B8,
+   which is empty. */
 void func_L01_004A15F0(void) {
     func_L01_0047E4B8_004A15F0();
 }
@@ -777,6 +815,7 @@ void func_L01_004A15F0(void) {
 /* localdecomp:start func_L01_004A1610 */
 extern void func_L01_0047E520_004A1610();
 
+/* Post-draw callback of the menu screen: calls the shared pause menu hook func_L01_0047E520. */
 void func_L01_004A1610(void) {
     func_L01_0047E520_004A1610();
 }

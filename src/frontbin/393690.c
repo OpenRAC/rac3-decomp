@@ -19,37 +19,41 @@ typedef struct { u8 p0[0x58]; s32 f58; s32 f5C; u32 f60; u8 p64[0x18]; s32 f7C; 
 extern f32 D_00332230[];
 extern f32 D_00332290[];
 /* localdecomp:start func_00393690 */
-static __inline__ s32 lo0_00393690(s32 v) { return (v < 0) ? 0 : v; }
-void func_00393690(S_38EE58 *p, s32 *x, s32 *y, s32 a, s32 b) {
-    s32 dx = 0;
-    s32 dy = 0;
+/* Returns v, or 0 if it is negative. */
+static __inline__ s32 lo0_00393690(s32 value) { return (value < 0) ? 0 : value; }
+/* Offsets a widget's position for its slide animation. The curve index is frame minus delay
+   while the hold timer runs, otherwise frame plus delay, limited to 0..23. The alignment flags
+   pick the edge it slides from (top, bottom, left or right). */
+void func_00393690(S_38EE58 *widget, s32 *x, s32 *y, s32 frame, s32 delay) {
+    s32 offset_x = 0;
+    s32 offset_y = 0;
     s32 i;
-    f32 s;
-    f32 *tbl;
+    f32 amount;
+    f32 *curve;
 
-    if (p->f7C) {
-        a -= b;
+    if (widget->f7C) {
+        frame -= delay;
     } else {
-        a += b;
+        frame += delay;
     }
-    i = lo0_00393690(a);
+    i = lo0_00393690(frame);
     if (i > 23) i = 23;
 
-    if (p->f7C) {
-        s = D_00332230[i];
+    if (widget->f7C) {
+        amount = D_00332230[i];
     } else {
-        s = D_00332290[i];
+        amount = D_00332290[i];
     }
-    if (p->f60 & 1) {
-        dy = -(s32)(s * (p->f5C + 52.0f) + 0.5f);
-    } else if (p->f60 & 2) {
-        dy = s * (p->f5C + 52.0f) + 0.5f;
-    } else if (p->f60 & 4) {
-        dx = -(s32)(s * (p->f58 + 20.0f) + 0.5f);
-    } else if (p->f60 & 8) {
-        dx = s * (p->f58 + 20.0f) + 0.5f;
+    if (widget->f60 & 1) {
+        offset_y = -(s32)(amount * (widget->f5C + 52.0f) + 0.5f);
+    } else if (widget->f60 & 2) {
+        offset_y = amount * (widget->f5C + 52.0f) + 0.5f;
+    } else if (widget->f60 & 4) {
+        offset_x = -(s32)(amount * (widget->f58 + 20.0f) + 0.5f);
+    } else if (widget->f60 & 8) {
+        offset_x = amount * (widget->f58 + 20.0f) + 0.5f;
     }
-    *x += dx;
-    *y += dy;
+    *x += offset_x;
+    *y += offset_y;
 }
 /* localdecomp:end func_00393690 */

@@ -30,8 +30,8 @@ s32 func_L01_00516AA0(s32, s32, s32);
 void func_L39_00681158(void *);
 extern s32 D_L39_0024736C __attribute__((section(".data")));
 
-void func_L39_00681018(void *arg0) {
-    u8 *self = arg0;
+void func_L39_00681018(void *widget) {
+    u8 *self = widget;
     s32 element;
 
     if (*(s32 *)(self + 0x64) == -1) {

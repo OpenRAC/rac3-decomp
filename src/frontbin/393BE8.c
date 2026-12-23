@@ -22,8 +22,10 @@ extern s32 func_00392F68(s32 key);
 /* localdecomp:start func_00393BE8 */
 typedef struct { u8 pad[0x48]; s16 h48; s16 h4A; u8 p2[0x58-0x4C]; s32 w58; s32 w5C; u8 p3[0x70-0x60]; s32 w70; s32 w74; s32 w78; } S_38F3A0;
 extern void func_00393B58(s32);
-void func_00393BE8(S_38F3A0 *p) {
+/* Initializes the quick-select ring widget: loads the first ring, sets its size, clears its
+   opening state, marks nothing selected (-2) and sets its timer to 25. */
+void func_00393BE8(S_38F3A0 *widget) {
     func_00393B58(0);
-    p->w58 = 0xD2; p->w5C = 0xC8; p->w74 = -2; p->w78 = 25; p->h48 = 0; p->h4A = 0; p->w70 = 0;
+    widget->w58 = 0xD2; widget->w5C = 0xC8; widget->w74 = -2; widget->w78 = 25; widget->h48 = 0; widget->h4A = 0; widget->w70 = 0;
 }
 /* localdecomp:end func_00393BE8 */

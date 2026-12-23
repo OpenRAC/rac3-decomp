@@ -10,14 +10,15 @@
 extern s32 func_12BF88(s32, s32, s32, void *);
 extern s32 func_12C190(s32);
 
-s32 func_L39_0059D8F0(s32 id) {
-    s32 scratch[2];
+s32 func_L39_0059D8F0(s32 module_id) {
+    s32 stop_result[2];
     s32 result = -1;
 
-    if (id >= 0) {
-        result = func_12BF88(id, 0, 0, scratch);
+    if (module_id >= 0) {
+        /* These two calls are module_stop and module_unload: the handle is an IOP module id. */
+        result = func_12BF88(module_id, 0, 0, stop_result);
         if (result >= 0) {
-            result = func_12C190(id);
+            result = func_12C190(module_id);
             if (result >= 0) {
                 result = 0;
             }
@@ -38,10 +39,10 @@ s32 func_L39_0059D8F0(s32);
 
 /* from rac4-decomp's func_0045F460 */
 s32 func_L39_0059D940(void) {
-    s32 id;
-    id = func_0012C220();
-    if (id >= 0) {
-        return func_L39_0059D8F0(id);
+    s32 module_id;
+    module_id = func_0012C220();
+    if (module_id >= 0) {
+        return func_L39_0059D8F0(module_id);
     }
     return 0;
 }

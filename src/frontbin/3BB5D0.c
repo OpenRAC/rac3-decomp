@@ -12,14 +12,15 @@ extern f32 D_001D8C2C;
 /* localdecomp:start func_003BB5D0 */
 __asm__(".extern D_001D8C30, 4");
 __asm__(".extern D_001D8C2C, 4");
+/* Advances the highlight pulse by one frame: the phase D_001D8C2C bounces between 0 and 1. */
 void func_003BB5D0(void) {
-    f32 speed;
+    f32 velocity;
     D_001D8C2C += D_001D8C30 * 0.05f;
-    speed = D_001D8C30;
+    velocity = D_001D8C30;
     if (D_001D8C2C > 1.0f || D_001D8C2C < 0.0f) {
-        speed = -speed;
+        velocity = -velocity;
     }
-    D_001D8C30 = speed;
+    D_001D8C30 = velocity;
     D_001D8C2C = (D_001D8C2C > 1.0f) ? 1.0f : D_001D8C2C;
     D_001D8C2C = (D_001D8C2C < 0.0f) ? 0.0f : D_001D8C2C;
 }

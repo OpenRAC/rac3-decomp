@@ -18,11 +18,12 @@ typedef struct {
 
 /* localdecomp:start func_L01_003136A0 */
 extern void func_0038CE20(f32 *, f32 *, f32);
-void func_L01_003136A0(f32 *m, f32 s) {
-    func_0038CE20(m, m, s);
-    func_0038CE20(m + 4, m + 4, s);
-    func_0038CE20(m + 8, m + 8, s);
-    func_0038CE20(m + 12, m + 12, s);
+/* Scales the four consecutive vectors at `corners` (a quad's corners) by `scale`, in place. */
+void func_L01_003136A0(f32 *corners, f32 scale) {
+    func_0038CE20(corners, corners, scale);
+    func_0038CE20(corners + 4, corners + 4, scale);
+    func_0038CE20(corners + 8, corners + 8, scale);
+    func_0038CE20(corners + 12, corners + 12, scale);
 }
 /* localdecomp:end func_L01_003136A0 */
 
@@ -64,36 +65,39 @@ extern void func_0038CF68(void *dst, void *src, f32 s);
 extern void func_L01_003136A0_00313708(f32 *m, f32 s);
 extern void func_003D2DA0(S_313708_00313708 *, f32 *, s32);
 
-void func_L01_00313708(S_393258_00313708 *a0, f32 f12, s32 a1, s32 a2, f32 f13, s32 a3, s32 t0, f32 f14) {
-    S_313708_00313708 s;
-    f32 m[16];
-    f32 r[4];
-    vu0_v4 v;
-    u32 c;
-    f32 *p = (f32 *)a0;
+/* Draws a square sprite at `position` turned to face the camera, with the given half size,
+   color, alpha, roll, effect texture and blend setting, pulled `camera_offset` units toward the
+   camera. */
+void func_L01_00313708(S_393258_00313708 *position, f32 size, s32 color, s32 alpha, f32 roll, s32 texture_id, s32 blend_mode, f32 camera_offset) {
+    S_313708_00313708 quad;
+    f32 matrix[16];
+    f32 rotation[4];
+    vu0_v4 offset;
+    u32 rgba;
+    f32 *p = (f32 *)position;
 
-    func_L01_00313618_00313708(&s);
-    s.d78 = func_00389598(a3);
-    s.d80 = 0xFF9000000260L;
-    s.d88 = ((long)t0 << 2) | 0x8000000040L;
-    s.d70 = 0;
-    c = a1 + (a2 << 24);
-    s.c40[3] = c;
-    s.c40[2] = c;
-    s.c40[1] = c;
-    s.c40[0] = c;
-    r[3] = 0.0f;
-    r[2] = func_0038D160(D_L01_001E2A40_00313708[0] - p[0], D_L01_001E2A40_00313708[1] - p[1]);
-    r[1] = -func_0038D160(func_0038CF38(a0, D_L01_001E2A40_00313708), D_L01_001E2A40_00313708[2] - p[2]);
-    r[0] = f13;
-    func_0038D328(m, r);
-    vec_sub_ba(&v, D_L01_001E2A40_00313708, a0);
-    func_0038CF68(&v, &v, f14);
-    m[12] = p[0] + v.x;
-    m[13] = p[1] + v.y;
-    m[14] = p[2] + v.z;
-    m[15] = 1.0f;
-    func_L01_003136A0_00313708(s.m, f12);
-    func_003D2DA0(&s, m, 0);
+    func_L01_00313618_00313708(&quad);
+    quad.d78 = func_00389598(texture_id);
+    quad.d80 = 0xFF9000000260L;
+    quad.d88 = ((long)blend_mode << 2) | 0x8000000040L;
+    quad.d70 = 0;
+    rgba = color + (alpha << 24);
+    quad.c40[3] = rgba;
+    quad.c40[2] = rgba;
+    quad.c40[1] = rgba;
+    quad.c40[0] = rgba;
+    rotation[3] = 0.0f;
+    rotation[2] = func_0038D160(D_L01_001E2A40_00313708[0] - p[0], D_L01_001E2A40_00313708[1] - p[1]);
+    rotation[1] = -func_0038D160(func_0038CF38(position, D_L01_001E2A40_00313708), D_L01_001E2A40_00313708[2] - p[2]);
+    rotation[0] = roll;
+    func_0038D328(matrix, rotation);
+    vec_sub_ba(&offset, D_L01_001E2A40_00313708, position);
+    func_0038CF68(&offset, &offset, camera_offset);
+    matrix[12] = p[0] + offset.x;
+    matrix[13] = p[1] + offset.y;
+    matrix[14] = p[2] + offset.z;
+    matrix[15] = 1.0f;
+    func_L01_003136A0_00313708(quad.m, size);
+    func_003D2DA0(&quad, matrix, 0);
 }
 /* localdecomp:end func_L01_00313708 */

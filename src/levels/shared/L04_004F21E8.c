@@ -108,10 +108,13 @@ extern void func_L01_004436F4(void *);
 extern void func_L02_004B8AE0(void);
 extern void func_L01_004E48C8(void);
 
+/* The hero's frame routine on this level: the general hero update, floor material and ledge
+   detection, then animation, attachments, items and camera. Ends early in some forms and camera
+   modes. */
 void func_L04_004F21E8(void) {
     s32 flag;
     s32 near;
-    vu0_v4 v, u, w;
+    vu0_v4 point, line_start, line_end;
 
     D_001A4BE0.h23D2 = 0;
     D_001A4BE0.h23D0 = 0;
@@ -130,14 +133,14 @@ void func_L04_004F21E8(void) {
         D_001A4BE0.b1476 || D_001A4BE0.b147E || D_001A4BE0.b1477 || D_001A4BE0.b1478) flag = 1;
     if (func_L01_004606E8(0x20, 0x11, 0, 0) != 0) {
         if (0.7f < D_001A4BE0.f33C && 0.100000009f < D_001A4BE0.f178) {
-            func_0038CE20(&v, &D_001A4BE0.v110, 20.0f);
-            v.z = 0.0f;
-            vec_add_ba(&v, &v, &D_001A4BE0.v80);
-            u = v;
-            w = v;
-            u.z += 1.0f;
-            w.z -= 1.5f;
-            if (func_003D3CB0(&u, &w, 2, 0, 0) == 0) flag = 1;
+            func_0038CE20(&point, &D_001A4BE0.v110, 20.0f);
+            point.z = 0.0f;
+            vec_add_ba(&point, &point, &D_001A4BE0.v80);
+            line_start = point;
+            line_end = point;
+            line_start.z += 1.0f;
+            line_end.z -= 1.5f;
+            if (func_003D3CB0(&line_start, &line_end, 2, 0, 0) == 0) flag = 1;
         }
     }
     if (D_L04_001D673C != 0) flag = 0;
@@ -145,12 +148,12 @@ void func_L04_004F21E8(void) {
         if (D_001A4BE0.f1228 == 0xB) goto force;
         near = D_001D545C == 5;
         if (D_001D545C == 0x11) {
-            *(u128_t *)&v = 0;
-            v.x = 424.5f;
-            v.y = 455.7f;
-            v.z = 120.27f;
-            if (func_0038CF38(&D_001A4BE0.v80, &v) < 11.5f) {
-                if (func_0038DBA0(D_001A4BE0.f98, func_0038D160(v.x - D_001A4BE0.v80.x, v.y - D_001A4BE0.v80.y)) < 30.0f) near = 1;
+            *(u128_t *)&point = 0;
+            point.x = 424.5f;
+            point.y = 455.7f;
+            point.z = 120.27f;
+            if (func_0038CF38(&D_001A4BE0.v80, &point) < 11.5f) {
+                if (func_0038DBA0(D_001A4BE0.f98, func_0038D160(point.x - D_001A4BE0.v80.x, point.y - D_001A4BE0.v80.y)) < 30.0f) near = 1;
             }
         }
         if (near) {

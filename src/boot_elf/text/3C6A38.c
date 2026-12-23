@@ -27,12 +27,15 @@ extern const F3_3C1130 D_001D9240;
 extern void func_0038D3E0(void *, void *, void *);
 extern f32 func_00382918(void);
 /* localdecomp:start func_003C6A38 */
-void func_003C6A38(void *o_, void *c_, s32 pos_, s32 dir_, void *amp_, void *rate_, void *k48_, void *k54_, void *k6C_, void *k60_, void *k78_) {
-    O_3C1130 *o = o_;
-    C_3C1130 *c = c_;
-    V_3C1130 *pos = (V_3C1130 *)pos_;
-    V_3C1130 *dir = (V_3C1130 *)dir_;
-    f32 *amp = amp_, *rate = rate_, *k48 = k48_, *k54 = k54_, *k6C = k6C_, *k60 = k60_, *k78 = k78_;
+/* Initializes the state of a moby that bobs and tilts on a spring: pivot, base rotation, and
+   per-axis bob amplitude and rate, stiffness, damping, load response, tilt limits and impact
+   response. Any null argument takes a default; each axis gets a random bob phase. */
+void func_003C6A38(void *moby_arg, void *wobble_arg, s32 pivot_arg, s32 rot_arg, void *amp_arg, void *rate_arg, void *stiffness_arg, void *damping_arg, void *load_gain_arg, void *max_tilt_arg, void *impact_gain_arg) {
+    O_3C1130 *moby = moby_arg;
+    C_3C1130 *wobble = wobble_arg;
+    V_3C1130 *pivot = (V_3C1130 *)pivot_arg;
+    V_3C1130 *base_rot = (V_3C1130 *)rot_arg;
+    f32 *bob_amp = amp_arg, *bob_rate = rate_arg, *stiffness = stiffness_arg, *damping = damping_arg, *load_gain = load_gain_arg, *max_tilt = max_tilt_arg, *impact_gain = impact_gain_arg;
     F3_3C1130 l0, l10, l20, l30, l40, l50, l60;
     s32 i;
     l0 = D_001D91F0;
@@ -42,40 +45,40 @@ void func_003C6A38(void *o_, void *c_, s32 pos_, s32 dir_, void *amp_, void *rat
     l40 = D_001D9230;
     l50 = D_001D9220;
     l60 = D_001D9240;
-    o->f34 |= 0x100;
-    if (pos != 0) {
-        func_0038D3E0(c, pos, o->fC0);
+    moby->f34 |= 0x100;
+    if (pivot != 0) {
+        func_0038D3E0(wobble, pivot, moby->fC0);
         __asm__(
             "lqc2 $vf1, %1\n"
             "lqc2 $vf2, %2\n"
             "vadd.xyz $vf1, $vf1, $vf2\n"
             "sqc2 $vf1, %0\n"
-            : "=m"(c->f0) : "m"(c->f0), "m"(o->f10) : "vf1", "vf2");
-        *(Q_3C1130 *)&c->f10 = *(Q_3C1130 *)pos;
+            : "=m"(wobble->f0) : "m"(wobble->f0), "m"(moby->f10) : "vf1", "vf2");
+        *(Q_3C1130 *)&wobble->f10 = *(Q_3C1130 *)pivot;
     } else {
-        *(Q_3C1130 *)&c->f0 = *(Q_3C1130 *)&o->f10;
+        *(Q_3C1130 *)&wobble->f0 = *(Q_3C1130 *)&moby->f10;
     }
-    if (dir != 0) {
-        *(Q_3C1130 *)&c->f20 = *(Q_3C1130 *)dir;
+    if (base_rot != 0) {
+        *(Q_3C1130 *)&wobble->f20 = *(Q_3C1130 *)base_rot;
     } else {
-        *(Q_3C1130 *)&c->f20 = *(Q_3C1130 *)&o->fF0;
+        *(Q_3C1130 *)&wobble->f20 = *(Q_3C1130 *)&moby->fF0;
     }
-    if (amp == 0) amp = l50.v;
-    if (rate == 0) rate = l60.v;
-    if (k78 == 0) k78 = l30.v;
-    if (k60 == 0) k60 = l40.v;
-    if (k48 == 0) k48 = l0.v;
-    if (k54 == 0) k54 = l10.v;
-    if (k6C == 0) k6C = l20.v;
+    if (bob_amp == 0) bob_amp = l50.v;
+    if (bob_rate == 0) bob_rate = l60.v;
+    if (impact_gain == 0) impact_gain = l30.v;
+    if (max_tilt == 0) max_tilt = l40.v;
+    if (stiffness == 0) stiffness = l0.v;
+    if (damping == 0) damping = l10.v;
+    if (load_gain == 0) load_gain = l20.v;
     for (i = 0; i < 3; i++) {
-        c->f78[i] = k78[i];
-        c->f48[i] = k48[i];
-        c->f60[i] = k60[i];
-        c->f54[i] = k54[i];
-        c->f6C[i] = k6C[i];
-        c->f84[i] = func_00382918();
-        c->f9C[i] = amp[i];
-        c->f90[i] = rate[i] * 0.017453292f * 0.020000001f;
+        wobble->f78[i] = impact_gain[i];
+        wobble->f48[i] = stiffness[i];
+        wobble->f60[i] = max_tilt[i];
+        wobble->f54[i] = damping[i];
+        wobble->f6C[i] = load_gain[i];
+        wobble->f84[i] = func_00382918();
+        wobble->f9C[i] = bob_amp[i];
+        wobble->f90[i] = bob_rate[i] * 0.017453292f * 0.020000001f;
     }
 }
 /* localdecomp:end func_003C6A38 */

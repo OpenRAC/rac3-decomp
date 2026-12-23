@@ -92,14 +92,14 @@ void func_L39_005F1718(void);
 void func_L39_006D8B88(void *);
 
 void func_L39_0067CA48(void) {
-    void *arg = D_001E2050_sda;
+    void *menu_obj = D_001E2050_sda;
     O_0067C948 *menu;
     func_L01_00478898();
     func_003B3088(0);
     func_L39_005F1718();
     func_001959F8();
     func_L39_0067EC30();
-    func_L39_006D8B88(arg);
+    func_L39_006D8B88(menu_obj);
     menu = D_L39_00247914;
     if (menu != 0) {
         menu->vt->m(menu);

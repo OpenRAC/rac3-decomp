@@ -4,43 +4,46 @@
 /* localdecomp:start func_L32_003A1D30 */
 extern s32 func_00382498(s32, s32);
 
-void func_L32_003A1D30(void *arg0) {
-    u8 *v = *(u8 **)((u8 *)arg0 + 0x68);
-    s32 n;
+/* Chooses the ring boss's next movement point (pvars +0x22A) among the four in pvars +0x90,
+   avoiding the point at +0xF0 and, with three or more, the current one. With fewer than two
+   points it uses +0xF0. */
+void func_L32_003A1D30(void *moby) {
+    u8 *pvars = *(u8 **)((u8 *)moby + 0x68);
+    s32 count;
     s32 i;
-    s32 r;
+    s32 skip;
 
-    n = 0;
+    count = 0;
     for (i = 0; i < 4; i++) {
-        s32 *ids = (s32 *)(v + 0x90);
+        s32 *ids = (s32 *)(pvars + 0x90);
         if (ids[i] != -1) {
-            n++;
+            count++;
         }
     }
-    if (n >= 2) {
-        if (n == 2) {
+    if (count >= 2) {
+        if (count == 2) {
             for (i = 0; i < 4; i++) {
-                s32 *ids = (s32 *)(v + 0x90);
-                if (ids[i] != -1 && i != *(s32 *)(v + 0xF0)) {
-                    *(s16 *)(v + 0x22A) = i;
+                s32 *ids = (s32 *)(pvars + 0x90);
+                if (ids[i] != -1 && i != *(s32 *)(pvars + 0xF0)) {
+                    *(s16 *)(pvars + 0x22A) = i;
                 }
             }
             return;
         }
-        r = func_00382498(0, n - 3);
+        skip = func_00382498(0, count - 3);
         for (i = 0; i < 4; i++) {
             for (i = 0; i < 4; i++) {
-                s32 *ids = (s32 *)(v + 0x90);
-                if (ids[i] != -1 && i != *(s32 *)(v + 0xF0) && i != *(s16 *)(v + 0x22A)) {
-                    if (r == 0) {
-                        *(s16 *)(v + 0x22A) = i;
+                s32 *ids = (s32 *)(pvars + 0x90);
+                if (ids[i] != -1 && i != *(s32 *)(pvars + 0xF0) && i != *(s16 *)(pvars + 0x22A)) {
+                    if (skip == 0) {
+                        *(s16 *)(pvars + 0x22A) = i;
                         return;
                     }
-                    r--;
+                    skip--;
                 }
             }
         }
     }
-    *(s16 *)(v + 0x22A) = *(s32 *)(v + 0xF0);
+    *(s16 *)(pvars + 0x22A) = *(s32 *)(pvars + 0xF0);
 }
 /* localdecomp:end func_L32_003A1D30 */

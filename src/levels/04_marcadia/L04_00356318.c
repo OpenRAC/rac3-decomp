@@ -32,55 +32,58 @@ extern void func_L01_00404808(void *, void *);
 extern void func_L04_00356690(void *);
 extern f32 func_003C4138(f32 *, f32, f32);
 
-void func_L04_00356318(u8 *a0) {
-    f32 *q = *(f32 **)(a0 + 0x68);
-    vu0_v4 a;
-    vu0_v4 b;
-    u8 c[0x30];
-    vu0_v4 e;
-    u8 *h;
-    u8 *h2;
-    f32 dt;
+/* Update of an animated effect that only runs while its chunk of the level is current and is
+   removed once the hero comes within 8 units. On level 16, running or leaning into it kills the
+   hero. Each frame it advances the turning and scrolling values and queues its draw callback. */
+void func_L04_00356318(u8 *moby) {
+    f32 *pvars = *(f32 **)(moby + 0x68);
+    vu0_v4 point;
+    vu0_v4 reach;
+    u8 damage[0x30];
+    vu0_v4 push;
+    u8 *hero_data;
+    u8 *hero_now;
+    f32 frame_time;
     s32 i;
-    f32 k;
-    f32 *p;
+    f32 scroll_step;
+    f32 *scroll;
 
-    if (func_L01_0044C108(a0 + 0x10) == 0)
+    if (func_L01_0044C108(moby + 0x10) == 0)
         return;
-    switch (a0[0x20]) {
+    switch (moby[0x20]) {
     case 0:
-        q[0] = 1.0f;
-        q[8] = func_00382538();
-        q[2] = 0.5f;
-        q[1] = 0.0f;
-        q[0] = 1.0f;
+        pvars[0] = 1.0f;
+        pvars[8] = func_00382538();
+        pvars[2] = 0.5f;
+        pvars[1] = 0.0f;
+        pvars[0] = 1.0f;
         for (i = 0; i < 4; i++)
-            q[4 + i] = 1.0f;
-        a0[0x30] = 0xFF;
-        func_L01_004450F0(a0, 1, -1);
-        a0[0x31] = 0;
-        *(u16 *)(a0 + 0x34) |= 1;
+            pvars[4 + i] = 1.0f;
+        moby[0x30] = 0xFF;
+        func_L01_004450F0(moby, 1, -1);
+        moby[0x31] = 0;
+        *(u16 *)(moby + 0x34) |= 1;
         break;
     case 1:
         if (D_001D545C == 0x10) {
-            *(u128_t_356318 *)&a = *(u128_t_356318 *)(D_001A4BE0 + 0x80);
-            h = D_001A4BE0;
-            func_0038CF68(&b, *(u8 **)(h + 0x25C0) + 0xE0, 0.75f);
-            vec_add_ab(&a, &a, &b);
-            if (func_L01_003FB640(&a, 0, *(u8 **)(h + 0x25C0), 0.5f) != 0 && D_L04_001E9598[0] != 0 && D_L04_001E9598[0] == a0) {
-                func_L01_00446760(c, a0, 1, 100.0f, D_L04_001D66B0);
-                *(u16 *)(c + 0x1A) = *(u16 *)(a0 + 0xAA);
+            *(u128_t_356318 *)&point = *(u128_t_356318 *)(D_001A4BE0 + 0x80);
+            hero_data = D_001A4BE0;
+            func_0038CF68(&reach, *(u8 **)(hero_data + 0x25C0) + 0xE0, 0.75f);
+            vec_add_ab(&point, &point, &reach);
+            if (func_L01_003FB640(&point, 0, *(u8 **)(hero_data + 0x25C0), 0.5f) != 0 && D_L04_001E9598[0] != 0 && D_L04_001E9598[0] == moby) {
+                func_L01_00446760(damage, moby, 1, 100.0f, D_L04_001D66B0);
+                *(u16 *)(damage + 0x1A) = *(u16 *)(moby + 0xAA);
                 func_L01_004EDE10();
             }
-            h2 = D_001A4BE0;
-            if (*(u8 **)(h2 + 0x35C) != 0 && *(u8 **)(h2 + 0x35C) == a0 && *(s32 *)(h2 + 0x360) != 0) {
-                e.x = 0.0f;
-                e.y = 1.0f;
-                e.z = 0.0f;
-                e.w = 1.0f;
-                func_0038CF68(&e, &e, 10.0f);
-                func_L01_00446760(c, a0, 1, 10.0f, &e);
-                *(u16 *)(c + 0x1A) = *(u16 *)(a0 + 0xAA);
+            hero_now = D_001A4BE0;
+            if (*(u8 **)(hero_now + 0x35C) != 0 && *(u8 **)(hero_now + 0x35C) == moby && *(s32 *)(hero_now + 0x360) != 0) {
+                push.x = 0.0f;
+                push.y = 1.0f;
+                push.z = 0.0f;
+                push.w = 1.0f;
+                func_0038CF68(&push, &push, 10.0f);
+                func_L01_00446760(damage, moby, 1, 10.0f, &push);
+                *(u16 *)(damage + 0x1A) = *(u16 *)(moby + 0xAA);
                 func_L01_004EDE10();
             }
         }
@@ -88,28 +91,28 @@ void func_L04_00356318(u8 *a0) {
     case 2:
         break;
     }
-    if (func_0038CF38(a0 + 0x10, D_001A4BE0 + 0x80) < 8.0f) {
-        func_003C2880(a0);
+    if (func_0038CF38(moby + 0x10, D_001A4BE0 + 0x80) < 8.0f) {
+        func_003C2880(moby);
         return;
     }
-    if (q[0] == 0.0f)
+    if (pvars[0] == 0.0f)
         return;
-    dt = 0.020000001f;
-    func_0038CE50(&a.x, a0, 0.0009765625f);
-    q[8] = func_0038DAB8(q[8], D_L04_001DD310 * 0.017453292f * dt);
-    q[3] = q[3] + (D_L04_001DD314 + func_L01_00443A18(0.25f, 0.5f)) * dt;
-    if (1.0f < q[3])
-        q[3] = q[3] - 1.0f;
-    k = D_L04_001DD318 * dt;
-    p = q + 1;
+    frame_time = 0.020000001f;
+    func_0038CE50(&point.x, moby, 0.0009765625f);
+    pvars[8] = func_0038DAB8(pvars[8], D_L04_001DD310 * 0.017453292f * frame_time);
+    pvars[3] = pvars[3] + (D_L04_001DD314 + func_L01_00443A18(0.25f, 0.5f)) * frame_time;
+    if (1.0f < pvars[3])
+        pvars[3] = pvars[3] - 1.0f;
+    scroll_step = D_L04_001DD318 * frame_time;
+    scroll = pvars + 1;
     for (i = 0; i < 2; i++) {
-        *p = *p + k;
-        if (1.0f < *p)
-            *p = *p - 1.0f;
-        p++;
+        *scroll = *scroll + scroll_step;
+        if (1.0f < *scroll)
+            *scroll = *scroll - 1.0f;
+        scroll++;
     }
-    func_L01_00404808(func_L04_00356690, a0);
-    func_003C4138(q, 1.0f, 0.010000001f);
+    func_L01_00404808(func_L04_00356690, moby);
+    func_003C4138(pvars, 1.0f, 0.010000001f);
 }
 /* localdecomp:end func_L04_00356318 */
 
@@ -152,7 +155,10 @@ extern f32 D_L04_001DD458;
 extern s32 D_L04_001DD45C;
 extern s32 D_L04_001DD460;
 
-void func_L04_00356690(void *arg) {
+/* Draw callback of the effect above: builds seven textured strips facing the camera side, with
+   colors pulsing between tuning values and fading with the two scrolling phases, then draws them
+   as a ring of quads in two passes. */
+void func_L04_00356690(void *moby_arg) {
     extern void func_0038D570(void *, void *);
     extern void func_0038CE20(void *, void *, f32);
     extern void func_003C5060(void *, void *, void *, s32);
@@ -162,95 +168,95 @@ void func_L04_00356690(void *arg) {
     extern void func_0038D308(void *, void *);
     extern void func_L04_0041AE18(void *, s32, void *, s32, void *);
     extern void *func_0011A264(void *, s32, s32);
-    u8 *a = arg;
-    P_00356690 *p;
-    vu0_v4 m[4];
-    vu0_v4 v;
+    u8 *moby = moby_arg;
+    P_00356690 *pvars;
+    vu0_v4 frame[4];
+    vu0_v4 to_camera;
     vu0_v4 mesh[7][9];
-    s32 cc[2];
-    vu0_v4 vA;
-    vu0_v4 vV;
-    vu0_v4 vT;
+    s32 fade_colors[2];
+    vu0_v4 ring_step;
+    vu0_v4 offset;
+    vu0_v4 start_offset;
     vu0_v4 k0;
     vu0_v4 k1;
     vu0_v4 z[2];
-    vu0_v4 rot[3];
-    s32 col0, col1;
-    f32 f, h;
+    vu0_v4 rotation[3];
+    s32 core_color, outer_color;
+    f32 f, pulse;
     s32 k, i;
 
-    p = *(P_00356690 **)(a + 0x68);
-    func_0038D570(&m[0], a + 0xC0);
-    m[3] = *(vu0_v4 *)(a + 0x10);
-    m[3].w = 1.0f;
-    func_0038CF68(&m[0], &m[0], 4.0f);
-    func_0038CF68(&m[1], &m[1], 10.0f);
-    vec_sub_ba(&v, D_L04_001E27C0, a + 0x10);
-    func_003C5060(a, &v, &v, 0);
-    if (v.x < 0.0f) {
-        func_0038CE20(&m[0], &m[0], -1.0f);
+    pvars = *(P_00356690 **)(moby + 0x68);
+    func_0038D570(&frame[0], moby + 0xC0);
+    frame[3] = *(vu0_v4 *)(moby + 0x10);
+    frame[3].w = 1.0f;
+    func_0038CF68(&frame[0], &frame[0], 4.0f);
+    func_0038CF68(&frame[1], &frame[1], 10.0f);
+    vec_sub_ba(&to_camera, D_L04_001E27C0, moby + 0x10);
+    func_003C5060(moby, &to_camera, &to_camera, 0);
+    if (to_camera.x < 0.0f) {
+        func_0038CE20(&frame[0], &frame[0], -1.0f);
     }
-    h = func_0038D0B0(p->f20) * 0.5f + 0.5f;
-    col0 = func_0038DBD8(D_L04_001DD370, D_L04_001DD374, h);
-    col1 = func_0038DBD8(D_L04_001DD378[0], D_L04_001DD378[1], h);
-    f = p->f04;
+    pulse = func_0038D0B0(pvars->f20) * 0.5f + 0.5f;
+    core_color = func_0038DBD8(D_L04_001DD370, D_L04_001DD374, pulse);
+    outer_color = func_0038DBD8(D_L04_001DD378[0], D_L04_001DD378[1], pulse);
+    f = pvars->f04;
     f = (f < 0.2f) ? 1.0f - f * 5.0f : f;
-    cc[0] = func_0038DBD8(D_L04_001DD378[1], D_L04_001DD378[1] & 0xFFFFFF, f);
-    f = p->f08;
+    fade_colors[0] = func_0038DBD8(D_L04_001DD378[1], D_L04_001DD378[1] & 0xFFFFFF, f);
+    f = pvars->f08;
     f = (f < 0.2f) ? 1.0f - f * 5.0f : f;
-    cc[1] = func_0038DBD8(D_L04_001DD378[1], D_L04_001DD378[1] & 0xFFFFFF, f);
-    if (p->f00 < 1.0f) {
-        col0 = func_0038DBD8(col0 & 0xFFFFFF, col0, p->f00);
-        col1 = func_0038DBD8(col1 & 0xFFFFFF, col1, p->f00);
-        cc[0] = func_0038DBD8(cc[0] & 0xFFFFFF, cc[0], p->f00);
-        cc[1] = func_0038DBD8(cc[1] & 0xFFFFFF, cc[1], p->f00);
+    fade_colors[1] = func_0038DBD8(D_L04_001DD378[1], D_L04_001DD378[1] & 0xFFFFFF, f);
+    if (pvars->f00 < 1.0f) {
+        core_color = func_0038DBD8(core_color & 0xFFFFFF, core_color, pvars->f00);
+        outer_color = func_0038DBD8(outer_color & 0xFFFFFF, outer_color, pvars->f00);
+        fade_colors[0] = func_0038DBD8(fade_colors[0] & 0xFFFFFF, fade_colors[0], pvars->f00);
+        fade_colors[1] = func_0038DBD8(fade_colors[1] & 0xFFFFFF, fade_colors[1], pvars->f00);
     }
-    func_003D9450(mesh[0], D_L04_001DD320, col0, D_L04_001DD330, D_L04_001DD390, 1);
-    func_003D9450(mesh[1], D_L04_001DD324, col1, D_L04_001DD350_00356690, D_L04_001DD3D0, 1);
-    func_003D9450(mesh[2], D_L04_001DD324, col1, D_L04_001DD350_00356690, D_L04_001DD410, 1);
-    func_003D9450(mesh[3], D_L04_001DD324, cc[0], D_L04_001DD350_00356690, D_L04_001DD3D0, 1);
-    func_003D9450(mesh[4], D_L04_001DD324, cc[0], D_L04_001DD350_00356690, D_L04_001DD410, 1);
-    func_003D9450(mesh[5], D_L04_001DD324, cc[1], D_L04_001DD350_00356690, D_L04_001DD3D0, 1);
-    func_003D9450(mesh[6], D_L04_001DD324, cc[1], D_L04_001DD350_00356690, D_L04_001DD410, 1);
+    func_003D9450(mesh[0], D_L04_001DD320, core_color, D_L04_001DD330, D_L04_001DD390, 1);
+    func_003D9450(mesh[1], D_L04_001DD324, outer_color, D_L04_001DD350_00356690, D_L04_001DD3D0, 1);
+    func_003D9450(mesh[2], D_L04_001DD324, outer_color, D_L04_001DD350_00356690, D_L04_001DD410, 1);
+    func_003D9450(mesh[3], D_L04_001DD324, fade_colors[0], D_L04_001DD350_00356690, D_L04_001DD3D0, 1);
+    func_003D9450(mesh[4], D_L04_001DD324, fade_colors[0], D_L04_001DD350_00356690, D_L04_001DD410, 1);
+    func_003D9450(mesh[5], D_L04_001DD324, fade_colors[1], D_L04_001DD350_00356690, D_L04_001DD3D0, 1);
+    func_003D9450(mesh[6], D_L04_001DD324, fade_colors[1], D_L04_001DD350_00356690, D_L04_001DD410, 1);
     for (k = 0; k < 4; k++) {
-        ((f32 *)&mesh[1][5])[2 * k] += p->f0C;
-        ((f32 *)&mesh[2][5])[2 * k] -= p->f0C;
-        ((f32 *)&mesh[3][5])[2 * k] += p->f0C;
-        ((f32 *)&mesh[4][5])[2 * k] -= p->f0C;
-        ((f32 *)&mesh[5][5])[2 * k] += p->f0C;
-        ((f32 *)&mesh[6][5])[2 * k] -= p->f0C;
-        mesh[3][k].z -= p->f04 * D_L04_001DD454;
-        mesh[4][k].z += p->f04 * D_L04_001DD454;
-        mesh[5][k].z -= p->f08 * D_L04_001DD454;
-        mesh[6][k].z += p->f08 * D_L04_001DD454;
+        ((f32 *)&mesh[1][5])[2 * k] += pvars->f0C;
+        ((f32 *)&mesh[2][5])[2 * k] -= pvars->f0C;
+        ((f32 *)&mesh[3][5])[2 * k] += pvars->f0C;
+        ((f32 *)&mesh[4][5])[2 * k] -= pvars->f0C;
+        ((f32 *)&mesh[5][5])[2 * k] += pvars->f0C;
+        ((f32 *)&mesh[6][5])[2 * k] -= pvars->f0C;
+        mesh[3][k].z -= pvars->f04 * D_L04_001DD454;
+        mesh[4][k].z += pvars->f04 * D_L04_001DD454;
+        mesh[5][k].z -= pvars->f08 * D_L04_001DD454;
+        mesh[6][k].z += pvars->f08 * D_L04_001DD454;
     }
-    *(vu0_q *)&vV = 0;
-    *(vu0_q *)&vT = 0;
-    vT.z = D_L04_001DD450;
-    vV.z = -3.1415927f / D_L04_001DD458;
-    vA = vV;
-    vV = vT;
+    *(vu0_q *)&offset = 0;
+    *(vu0_q *)&start_offset = 0;
+    start_offset.z = D_L04_001DD450;
+    offset.z = -3.1415927f / D_L04_001DD458;
+    ring_step = offset;
+    offset = start_offset;
     func_0011A264(z, 0, 0x20);
-    z[0].z = p->f04 * D_L04_001DD454;
-    z[1].z = p->f08 * D_L04_001DD454;
+    z[0].z = pvars->f04 * D_L04_001DD454;
+    z[1].z = pvars->f08 * D_L04_001DD454;
     k0 = z[0];
     k1 = z[1];
-    func_0038D308(rot, &vA);
-    func_L04_0041AE18(mesh, D_L04_001DD45C, rot, D_L04_001DD460, m);
+    func_0038D308(rotation, &ring_step);
+    func_L04_0041AE18(mesh, D_L04_001DD45C, rotation, D_L04_001DD460, frame);
     for (i = 0; i < 4; i++) {
-        vec_add_ba(&mesh[0][i], &D_L04_001DD390[i], &vV);
-        vec_add_ba(&mesh[1][i], &D_L04_001DD3D0[i], &vV);
-        vec_add_ba(&mesh[2][i], &D_L04_001DD410[i], &vV);
-        vec_add_ba(&mesh[3][i], &D_L04_001DD3D0[i], &vV);
-        vec_add_ba(&mesh[4][i], &D_L04_001DD410[i], &vV);
-        vec_add_ba(&mesh[5][i], &D_L04_001DD3D0[i], &vV);
-        vec_add_ba(&mesh[6][i], &D_L04_001DD410[i], &vV);
+        vec_add_ba(&mesh[0][i], &D_L04_001DD390[i], &offset);
+        vec_add_ba(&mesh[1][i], &D_L04_001DD3D0[i], &offset);
+        vec_add_ba(&mesh[2][i], &D_L04_001DD410[i], &offset);
+        vec_add_ba(&mesh[3][i], &D_L04_001DD3D0[i], &offset);
+        vec_add_ba(&mesh[4][i], &D_L04_001DD410[i], &offset);
+        vec_add_ba(&mesh[5][i], &D_L04_001DD3D0[i], &offset);
+        vec_add_ba(&mesh[6][i], &D_L04_001DD410[i], &offset);
         vec_sub_ab(&mesh[3][i], &mesh[3][i], &k0);
         vec_add_ab(&mesh[4][i], &mesh[4][i], &k0);
         vec_sub_ab(&mesh[5][i], &mesh[5][i], &k1);
         vec_add_ab(&mesh[6][i], &mesh[6][i], &k1);
     }
-    func_0038D308(rot, &vA);
-    func_L04_0041AE18(mesh, D_L04_001DD45C, rot, D_L04_001DD460, m);
+    func_0038D308(rotation, &ring_step);
+    func_L04_0041AE18(mesh, D_L04_001DD45C, rotation, D_L04_001DD460, frame);
 }
 /* localdecomp:end func_L04_00356690 */

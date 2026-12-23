@@ -16,113 +16,116 @@ typedef struct {
     u8 pad8[0x80];
     u8 text[0x100];
     u8 pad188[0x8];
-    s32 n;
+    s32 line_count;
     u8 pad194[0x4];
-    s32 f198;
+    s32 duration;
     u8 pad19C[0x8];
     s32 mode;
     u8 pad1A8[0xC];
-    s32 maxw;
+    s32 max_width;
     Lines_006025F0 lines;
 } S_006025F0;
 
-void func_L39_006025F0(S_006025F0 *self, s32 mode, f32 x, f32 y, s32 a4) {
+/* Places a message box at (x, y) and breaks its text into lines at bytes of value 1, recording
+   the line count and widest line width. mode picks how width is measured (split screen scales
+   it); a4 is stored at +0x198, probably a display time. */
+void func_L39_006025F0(S_006025F0 *box, s32 mode, f32 x, f32 y, s32 duration) {
     extern void func_0011D534(void *, s32, s32);
     extern void func_0038E150(s32);
     extern s32 func_L01_00412750(u8 *, s32);
     extern s32 func_L01_00412708(u8 *, s32);
     extern s32 func_L01_00480A78(u8 *, s32, f32);
-    u8 buf[256];
-    s32 saved;
-    s32 w = 1;
-    s32 idx = 0;
+    u8 line[256];
+    s32 saved_font;
+    s32 line_width = 1;
+    s32 line_len = 0;
     s32 i;
     s32 nobreak = 1;
     s32 k;
     s32 c;
-    u8 *p;
-    Lines_006025F0 *lines = &self->lines;
+    u8 *ch;
+    Lines_006025F0 *lines = &box->lines;
 
-    self->pos[0] = x;
-    self->pos[1] = y;
-    self->f198 = a4;
-    self->mode = mode;
-    self->text[0xFF] = 0;
-    self->n = 1;
-    self->maxw = 0;
-    func_0011D534(buf, 0, 0x100);
+    box->pos[0] = x;
+    box->pos[1] = y;
+    box->duration = duration;
+    box->mode = mode;
+    box->text[0xFF] = 0;
+    box->line_count = 1;
+    box->max_width = 0;
+    func_0011D534(line, 0, 0x100);
     func_0011D534(lines, 0, 0x78);
-    saved = D_L39_00241470;
-    p = self->text;
-    lines->l[self->n - 1] = p;
+    saved_font = D_L39_00241470;
+    ch = box->text;
+    lines->l[box->line_count - 1] = ch;
     func_0038E150(1);
-    for (i = 0; i < 0xFF && *p != 0; i++, p++) {
-        c = *p;
+    for (i = 0; i < 0xFF && *ch != 0; i++, ch++) {
+        c = *ch;
         if ((u8)c == 1) {
-            *p = 0;
-            buf[idx] = 0;
+            *ch = 0;
+            line[line_len] = 0;
             nobreak = 0;
             {
-                Lines_006025F0 *lp = &self->lines;
-                lp->l[self->n] = &self->text[i + 1];
+                Lines_006025F0 *lp = &box->lines;
+                lp->l[box->line_count] = &box->text[i + 1];
             }
-            self->n += 1;
-            if (self->mode != 1) {
-                if (self->mode < 2) {
-                    if (self->mode == 0) {
-                        w = func_L01_00412750(buf, -1);
+            box->line_count += 1;
+            if (box->mode != 1) {
+                if (box->mode < 2) {
+                    if (box->mode == 0) {
+                        line_width = func_L01_00412750(line, -1);
                     }
                 }
             } else {
                 k = *D_L39_00241120;
                 if (k >= 2) {
-                    w = func_L01_00480A78(buf, -1, D_L39_00241150[k - 1] / D_L39_00241150[0]);
+                    line_width = func_L01_00480A78(line, -1, D_L39_00241150[k - 1] / D_L39_00241150[0]);
                 } else {
-                    w = func_L01_00412708(buf, -1);
+                    line_width = func_L01_00412708(line, -1);
                 }
             }
-            idx = 0;
-            self->maxw = self->maxw < w ? w : self->maxw;
+            line_len = 0;
+            box->max_width = box->max_width < line_width ? line_width : box->max_width;
         } else {
-            buf[idx] = c;
-            idx++;
+            line[line_len] = c;
+            line_len++;
         }
     }
     if (nobreak != 0) {
-        switch (self->mode) {
+        switch (box->mode) {
         case 0:
-            self->maxw = func_L01_00412750(buf, -1);
+            box->max_width = func_L01_00412750(line, -1);
             break;
         case 1:
             k = *D_L39_00241120;
             if (k >= 2) {
-                self->maxw = func_L01_00480A78(buf, -1, D_L39_00241150[k - 1] / D_L39_00241150[0]);
+                box->max_width = func_L01_00480A78(line, -1, D_L39_00241150[k - 1] / D_L39_00241150[0]);
             } else {
-                self->maxw = func_L01_00412708(buf, -1);
+                box->max_width = func_L01_00412708(line, -1);
             }
             break;
         case 2:
             break;
         }
     } else {
-        switch (self->mode) {
+        switch (box->mode) {
         case 0:
-            w = func_L01_00412750(buf, -1);
+            line_width = func_L01_00412750(line, -1);
             break;
         case 1:
             k = *D_L39_00241120;
             if (k >= 2) {
-                w = func_L01_00480A78(buf, -1, D_L39_00241150[k - 1] / D_L39_00241150[0]);
+                line_width = func_L01_00480A78(line, -1, D_L39_00241150[k - 1] / D_L39_00241150[0]);
             } else {
-                w = func_L01_00412708(buf, -1);
+                line_width = func_L01_00412708(line, -1);
             }
             break;
         case 2:
             break;
         }
-        self->maxw = self->maxw < w ? w : self->maxw;
+        box->max_width = box->max_width < line_width ? line_width : box->max_width;
     }
-    func_0038E150(saved);
-    self->scale[0] = 1.0f;
+    func_0038E150(saved_font);
+    box->scale[0] = 1.0f;
 }
 /* localdecomp:end func_L39_006025F0 */

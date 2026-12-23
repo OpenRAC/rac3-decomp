@@ -17,30 +17,33 @@ extern int func_L30_0034D8D8(void *, float);
 extern s32 func_L01_00424B88(void *, f32, s32, f32);
 extern void func_L30_0034DAC0(void *);
 
-void func_L30_0034CF28(void *pos, s32 *id, s32 color, f32 size, f32 f) {
-    s32 n;
-    u8 *e;
+/* Keeps a dynamic light on an object: in view it allocates the light if needed and updates its
+   position, size and color; out of view it frees it. Does nothing but clear the handle in the
+   first 5 frames. */
+void func_L30_0034CF28(void *position, s32 *light_handle, s32 color, f32 size, f32 extra) {
+    s32 old_handle;
+    u8 *light;
 
     if (D_L30_001DF2C0 < 5) {
-        *id = -1;
+        *light_handle = -1;
         return;
     }
-    if (func_L30_0034D8D8(pos, 1.05f) != 0) {
-        n = *id;
-        if (n == -1) {
-            *id = func_L01_00424B88(pos, size, color, f);
-            if (*id == n) {
+    if (func_L30_0034D8D8(position, 1.05f) != 0) {
+        old_handle = *light_handle;
+        if (old_handle == -1) {
+            *light_handle = func_L01_00424B88(position, size, color, extra);
+            if (*light_handle == old_handle) {
                 return;
             }
         }
-        e = D_L30_001F0140 + *id * 32;
-        *(q_0034CF28 *)(e + 0x10) = *(q_0034CF28 *)pos;
-        *(f32 *)(e + 0x1C) = size;
-        *(f32 *)(e + 0x0) = (color & 0xFF) * 0.0078125f;
-        *(f32 *)(e + 0x4) = ((color >> 8) & 0xFF) * 0.0078125f;
-        *(f32 *)(e + 0x8) = ((color >> 16) & 0xFF) * 0.0078125f;
+        light = D_L30_001F0140 + *light_handle * 32;
+        *(q_0034CF28 *)(light + 0x10) = *(q_0034CF28 *)position;
+        *(f32 *)(light + 0x1C) = size;
+        *(f32 *)(light + 0x0) = (color & 0xFF) * 0.0078125f;
+        *(f32 *)(light + 0x4) = ((color >> 8) & 0xFF) * 0.0078125f;
+        *(f32 *)(light + 0x8) = ((color >> 16) & 0xFF) * 0.0078125f;
     } else {
-        func_L30_0034DAC0(id);
+        func_L30_0034DAC0(light_handle);
     }
 }
 /* localdecomp:end func_L30_0034CF28 */
@@ -78,33 +81,36 @@ extern S_142660_0034D088 D_00142660;
 extern void func_00392DF0(s32, s32);
 extern void func_0038A238(s32);
 
-void func_L30_0034D088(s32 flag, s32 amount, s32 time) {
-    s32 slot = D_001D545C + 0x2C;
-    s32 idx = D_001D545C - 0x1E;
-    u8 *p;
-    u8 *q;
-    u16 *t;
+/* Finishes a vid-comic level: keeps the best amount for the level, and when record is set adds
+   it to a capped running total and keeps the lowest time; then clears the run's counters and
+   goes to the next level, or fades out when none is queued. */
+void func_L30_0034D088(s32 record, s32 amount, s32 time) {
+    s32 level_slot = D_001D545C + 0x2C;
+    s32 comic_index = D_001D545C - 0x1E;
+    u8 *best;
+    u8 *total;
+    u16 *best_time;
     s32 i;
-    if ((u32)idx < 6) {
-        p = &D_001426E0[slot];
-        if (*p < amount) {
-            *p = amount;
+    if ((u32)comic_index < 6) {
+        best = &D_001426E0[level_slot];
+        if (*best < amount) {
+            *best = amount;
         }
     }
-    if (flag != 0) {
-        q = &D_001D55B0[idx];
-        amount += *q;
+    if (record != 0) {
+        total = &D_001D55B0[comic_index];
+        amount += *total;
         if (amount >= 0xFF) {
-            *q = 0xFF;
+            *total = 0xFF;
         } else {
-            *q = amount;
+            *total = amount;
         }
-        t = &D_001D55A0[idx];
-        if (*t < 10) {
-            *t = 35999;
+        best_time = &D_001D55A0[comic_index];
+        if (*best_time < 10) {
+            *best_time = 35999;
         }
-        if (time < *t) {
-            *t = time;
+        if (time < *best_time) {
+            *best_time = time;
         }
     }
     D_001426E0[0x52] = 0;

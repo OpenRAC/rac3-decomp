@@ -10,14 +10,17 @@ typedef struct {
 extern int func_L39_005BEB98(void *, void *, Vec4 *);
 extern int func_L39_005BEFB0(void *, void *, Vec4 *);
 
+/* Tests the segment a-b against both kinds of wall (outlines and single edges). With out, writes
+   the clipped end point and returns 0 if either blocked it; without out, returns 1 only when
+   both are clear. */
 int func_L39_005BEAF8(void *a, void *b, Vec4 *out) {
-    Vec4 tmp;
-    int r;
+    Vec4 clipped;
+    int clear;
     if (out != 0) {
-        r = func_L39_005BEB98(a, b, &tmp);
-        r &= func_L39_005BEFB0(a, &tmp, &tmp);
-        *out = tmp;
-        return r;
+        clear = func_L39_005BEB98(a, b, &clipped);
+        clear &= func_L39_005BEFB0(a, &clipped, &clipped);
+        *out = clipped;
+        return clear;
     }
     if (func_L39_005BEB98(a, b, 0) != 0) {
         int t = func_L39_005BEFB0(a, b, 0);
@@ -49,66 +52,69 @@ extern void func_0038D000(void *, void *, void *);
 extern void func_0038CDF8(void *, void *, void *, f32);
 extern void func_L01_00446630_005BEB98(Vec4 *, void *, void *, void *);
 
+/* Tests the segment a-b against the wall outlines (chains of points, each with a height in w) in
+   the horizontal plane. Returns 1 if clear; otherwise 0, and writes the point where the segment
+   is stopped to out. */
 int func_L39_005BEB98(void *a, void *b, Vec4 *out) {
-    Vec4 m[3];
+    Vec4 basis[3];
     Vec4 near;
     Vec4 d0;
     Vec4 d1;
-    f32 inv;
-    f32 eps;
+    f32 inv_length;
+    f32 margin;
     f32 y0;
     f32 y1;
     f32 t;
-    f32 lo;
-    f32 hi;
+    f32 wall_low;
+    f32 wall_high;
     f32 h;
-    f32 zlo;
-    f32 zhi;
-    f32 best;
-    s32 ok;
+    f32 min_z;
+    f32 max_z;
+    f32 hit_fraction;
+    s32 clear;
     s32 i;
     s32 j;
     s32 close;
     s32 edge;
-    Coll_005BEB98 *c;
+    Coll_005BEB98 *outline;
     vu0_q q;
 
-    vec_sub_ba(&m[0], b, a);
-    m[0].v[2] = 0.0f;
-    inv = 1.0f / func_0038CEA8(&m[0]);
-    func_0038CF68(&m[0], &m[0], inv);
+    vec_sub_ba(&basis[0], b, a);
+    basis[0].v[2] = 0.0f;
+    inv_length = 1.0f / func_0038CEA8(&basis[0]);
+    func_0038CF68(&basis[0], &basis[0], inv_length);
     __asm__("vmr32.xyzw %0, vf0" : "=j"(q));
-    m[1].v[0] = m[0].v[1];
-    m[1].v[1] = -m[0].v[0];
-    m[1].v[2] = 0.0f;
-    eps = D_L39_002433D4_005BEB98 * inv;
-    __asm__("sqc2 %1, %0" : "=m"(m[2]) : "j"(q));
+    basis[1].v[0] = basis[0].v[1];
+    basis[1].v[1] = -basis[0].v[0];
+    basis[1].v[2] = 0.0f;
+    margin = D_L39_002433D4_005BEB98 * inv_length;
+    __asm__("sqc2 %1, %0" : "=m"(basis[2]) : "j"(q));
     if (out != 0) {
         *out = *(Vec4 *)b;
     }
-    ok = 1;
-    best = 1.0f;
+    clear = 1;
+    hit_fraction = 1.0f;
     if (((Vec4 *)a)->v[2] > ((Vec4 *)b)->v[2]) {
-        zhi = ((Vec4 *)a)->v[2];
-        zlo = ((Vec4 *)b)->v[2];
+        max_z = ((Vec4 *)a)->v[2];
+        min_z = ((Vec4 *)b)->v[2];
     } else {
-        zhi = ((Vec4 *)b)->v[2];
-        zlo = ((Vec4 *)a)->v[2];
+        max_z = ((Vec4 *)b)->v[2];
+        min_z = ((Vec4 *)a)->v[2];
     }
     for (i = 0; i < D_L39_0024C120_005BEB98; i++) {
-        c = &D_L39_002947C0_005BEB98[i];
-        func_L01_00446630_005BEB98(&near, a, b, c);
-        if (c->r < func_0038CF00(&near, c)) {
+        outline = &D_L39_002947C0_005BEB98[i];
+        func_L01_00446630_005BEB98(&near, a, b, outline);
+        if (outline->r < func_0038CF00(&near, outline)) {
             continue;
         }
-        vec_sub_ba(&d0, c->pts, a);
-        func_0038D000(&d0, &d0, m);
-        for (j = 1; j < c->n; j++) {
-            vec_sub_ba(&d1, &c->pts[j], a);
-            func_0038D000(&d1, &d1, m);
+        vec_sub_ba(&d0, outline->pts, a);
+        func_0038D000(&d0, &d0, basis);
+        for (j = 1; j < outline->n; j++) {
+            vec_sub_ba(&d1, &outline->pts[j], a);
+            func_0038D000(&d1, &d1, basis);
             close = 0;
             edge = 0;
-            if (fabs_asm(d1.v[1]) < eps || fabs_asm(d0.v[1]) < eps) {
+            if (fabs_asm(d1.v[1]) < margin || fabs_asm(d0.v[1]) < margin) {
                 close = 1;
             }
             y0 = d0.v[1];
@@ -117,37 +123,37 @@ int func_L39_005BEB98(void *a, void *b, Vec4 *out) {
                 t = (d0.v[0] - d1.v[0]) / (y0 - y1);
                 t *= -y1;
                 t += d1.v[0];
-                if (fabs_asm(t) < eps) {
+                if (fabs_asm(t) < margin) {
                     edge = 1;
                 }
-                if (best == 1.0f && 0.0f < t && t < eps + 1.0f) {
+                if (hit_fraction == 1.0f && 0.0f < t && t < margin + 1.0f) {
                     edge = 1;
                 }
-                if ((0.0f < t && t <= best) || edge) {
-                    lo = c->pts[j - 1].v[2] - c->pts[j - 1].v[3];
-                    hi = lo + c->pts[j - 1].v[3];
-                    if (c->pts[j].v[2] < lo) {
-                        lo = c->pts[j].v[2];
+                if ((0.0f < t && t <= hit_fraction) || edge) {
+                    wall_low = outline->pts[j - 1].v[2] - outline->pts[j - 1].v[3];
+                    wall_high = wall_low + outline->pts[j - 1].v[3];
+                    if (outline->pts[j].v[2] < wall_low) {
+                        wall_low = outline->pts[j].v[2];
                     }
-                    h = c->pts[j].v[2] + c->pts[j].v[3];
-                    if (hi < h) {
-                        hi = h;
+                    h = outline->pts[j].v[2] + outline->pts[j].v[3];
+                    if (wall_high < h) {
+                        wall_high = h;
                     }
-                    lo -= 0.5f;
-                    if ((lo < zlo && zhi < hi) || (zlo < lo && lo < zhi) || (zlo < hi && hi < zhi)) {
-                        best = t;
+                    wall_low -= 0.5f;
+                    if ((wall_low < min_z && max_z < wall_high) || (min_z < wall_low && wall_low < max_z) || (min_z < wall_high && wall_high < max_z)) {
+                        hit_fraction = t;
                         if (out == 0) {
                             return 0;
                         }
-                        ok = 0;
+                        clear = 0;
                     }
                 }
             }
             d0 = d1;
         }
     }
-    if (out != 0 && !ok) {
-        func_0038CDF8(out, a, b, best);
+    if (out != 0 && !clear) {
+        func_0038CDF8(out, a, b, hit_fraction);
         return 0;
     }
     return 1;
@@ -176,61 +182,63 @@ extern void func_0038D000(void *, void *, void *);
 extern void func_0038CDF8(void *, void *, void *, f32);
 extern void func_L01_00446630_005BEFB0(Vec4 *, void *, void *, void *);
 
+/* Tests the segment a-b against the single wall edges, each with a base height and height.
+   Returns 1 if clear; otherwise 0, and writes the point where the segment is stopped to out. */
 int func_L39_005BEFB0(void *a, void *b, Vec4 *out) {
-    Vec4 m[4];
+    Vec4 basis[4];
     Vec4 v0;
     Vec4 v1;
     vu0_q q;
-    f32 best;
-    f32 zmin;
-    f32 zmax;
+    f32 hit_fraction;
+    f32 min_z;
+    f32 max_z;
     f32 az;
     f32 bz;
     s32 miss;
     s32 i;
-    S_005BEFB0 *p;
+    S_005BEFB0 *edge;
 
-    vec_sub_ba(&m[0], b, a);
-    m[0].v[2] = 0.0f;
-    func_0038CF68(&m[0], &m[0], 1.0f / func_0038CEA8(&m[0]));
-    m[1].v[0] = m[0].v[1];
-    m[1].v[1] = -m[0].v[0];
-    m[1].v[2] = 0.0f;
+    vec_sub_ba(&basis[0], b, a);
+    basis[0].v[2] = 0.0f;
+    func_0038CF68(&basis[0], &basis[0], 1.0f / func_0038CEA8(&basis[0]));
+    basis[1].v[0] = basis[0].v[1];
+    basis[1].v[1] = -basis[0].v[0];
+    basis[1].v[2] = 0.0f;
     __asm__("vmr32.xyzw %0, vf0" : "=j"(q));
-    __asm__("sqc2 %1, %0" : "=m"(m[2]) : "j"(q));
+    __asm__("sqc2 %1, %0" : "=m"(basis[2]) : "j"(q));
     if (out != 0) {
         *out = *(Vec4 *)b;
     }
-    best = 1.0f;
+    hit_fraction = 1.0f;
     miss = 1;
     az = ((Vec4 *)a)->v[2];
     bz = ((Vec4 *)b)->v[2];
     if (bz < az) {
-        zmax = az;
-        zmin = bz;
+        max_z = az;
+        min_z = bz;
     } else {
-        zmax = bz;
-        zmin = az;
+        max_z = bz;
+        min_z = az;
     }
     for (i = 0; i < D_L39_0024C124_005BEFB0; i++) {
-        p = &D_L39_00294FC0_005BEFB0[i];
-        func_L01_00446630_005BEFB0(&m[3], a, b, &p->c);
-        if (p->c.v[3] < func_0038CF00(&m[3], &p->c)) {
+        edge = &D_L39_00294FC0_005BEFB0[i];
+        func_L01_00446630_005BEFB0(&basis[3], a, b, &edge->c);
+        if (edge->c.v[3] < func_0038CF00(&basis[3], &edge->c)) {
             continue;
         }
-        vec_sub_ab(&v0, &p->p0, a);
-        func_0038D000(&v0, &v0, m);
-        vec_sub_ab(&v1, &p->p1, a);
-        func_0038D000(&v1, &v1, m);
+        vec_sub_ab(&v0, &edge->p0, a);
+        func_0038D000(&v0, &v0, basis);
+        vec_sub_ab(&v1, &edge->p1, a);
+        func_0038D000(&v1, &v1, basis);
         if (v1.v[1] * v0.v[1] < 0.0f) {
             f32 t = (v0.v[0] - v1.v[0]) / (v0.v[1] - v1.v[1]);
             t *= -v1.v[1];
             t += v1.v[0];
-            if (t > 0.0f && t < best) {
-                f32 lo = p->base;
-                f32 hi = lo + p->height;
-                if ((lo < zmin && zmax < hi) || (zmin < lo && lo < zmax) || (zmin < hi && hi < zmax)) {
-                    best = t;
+            if (t > 0.0f && t < hit_fraction) {
+                f32 lo = edge->base;
+                f32 hi = lo + edge->height;
+                if ((lo < min_z && max_z < hi) || (min_z < lo && lo < max_z) || (min_z < hi && hi < max_z)) {
+                    hit_fraction = t;
                     if (out == 0) {
                         return 0;
                     }
@@ -245,7 +253,7 @@ int func_L39_005BEFB0(void *a, void *b, Vec4 *out) {
     if (miss != 0) {
         return 1;
     }
-    func_0038CDF8(out, a, b, best);
+    func_0038CDF8(out, a, b, hit_fraction);
     return 0;
 }
 /* localdecomp:end func_L39_005BEFB0 */

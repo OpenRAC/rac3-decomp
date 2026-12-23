@@ -12,21 +12,23 @@ extern s32 D_L39_00242A50;
 extern s32 D_L39_00242914;
 extern s32 D_L39_00241118;
 
-void func_L39_00602D90(u8 *obj, s32 a1, u32 a2, f32 p0, f32 p1, f32 p2, f32 p3) {
-    u8 saved;
-    f32 old, k, sc, ny, t, y1, x1, sz;
-    u32 col;
+/* Draws the decorative frame of a box from screen row p0 to p1 and column p2 to p3 using the
+   models kept in obj, with the given alpha and color. */
+void func_L39_00602D90(u8 *models, s32 alpha, u32 rgb, f32 top, f32 bottom, f32 left, f32 right) {
+    u8 saved_state;
+    f32 saved_fov, k, sc, ny, t, y1, x1, sz;
+    u32 color;
     u8 *A;
     u8 *B;
 
-    saved = func_L01_00437540();
+    saved_state = func_L01_00437540();
     func_L01_00430110(0);
     if (D_L39_00242A50 != 0) {
-        old = D_L39_0025D6C0.fB0;
+        saved_fov = D_L39_0025D6C0.fB0;
         D_L39_0025D6C0.fB0 = 0.62f;
         func_L39_005872D8();
         k = 1.0f;
-        t = (p1 - p0 - 26.0f) / 112.0f;
+        t = (bottom - top - 26.0f) / 112.0f;
         t = t * 0.3110000193f + 0.0375000015f;
         if (D_L39_00242914 == 1) {
             k = 1.5f;
@@ -35,23 +37,23 @@ void func_L39_00602D90(u8 *obj, s32 a1, u32 a2, f32 p0, f32 p1, f32 p2, f32 p3) 
         }
         sc = func_L01_003C55F8() == 1 ? 0.9f : 1.0f;
         ny = -k;
-        A = obj + 0x50D0;
-        col = (a1 << 24) | a2;
+        A = models + 0x50D0;
+        color = (alpha << 24) | rgb;
         sz = 16.0f;
-        func_003AA320(*(void **)(A + (D_L39_00241118 << 2)), p2, p0, col, ny, sc * k, t);
-        B = obj + 0x50E0;
-        func_003AA320(*(void **)(A + (D_L39_00241118 << 2)), p3, p0, col, k, sc * k, t);
-        x1 = p2 + sz;
-        y1 = p3 - sz;
-        t = (p3 - p2 - 150.0f) / 306.0f;
+        func_003AA320(*(void **)(A + (D_L39_00241118 << 2)), left, top, color, ny, sc * k, t);
+        B = models + 0x50E0;
+        func_003AA320(*(void **)(A + (D_L39_00241118 << 2)), right, top, color, k, sc * k, t);
+        x1 = left + sz;
+        y1 = right - sz;
+        t = (right - left - 150.0f) / 306.0f;
         t = t * 0.4330000281f + 0.1019999981f;
-        func_003AA320(*(void **)(B + (D_L39_00241118 << 2)), x1, p0, col, ny, k, t);
-        func_003AA320(*(void **)(B + (D_L39_00241118 << 2)), y1, p0, col, k, k, t);
-        func_003AA320(*(void **)(B + (D_L39_00241118 << 2)), x1, p1, col, ny, ny, t);
-        func_003AA320(*(void **)(B + (D_L39_00241118 << 2)), y1, p1, col, k, ny, t);
-        D_L39_0025D6C0.fB0 = old;
+        func_003AA320(*(void **)(B + (D_L39_00241118 << 2)), x1, top, color, ny, k, t);
+        func_003AA320(*(void **)(B + (D_L39_00241118 << 2)), y1, top, color, k, k, t);
+        func_003AA320(*(void **)(B + (D_L39_00241118 << 2)), x1, bottom, color, ny, ny, t);
+        func_003AA320(*(void **)(B + (D_L39_00241118 << 2)), y1, bottom, color, k, ny, t);
+        D_L39_0025D6C0.fB0 = saved_fov;
         func_L39_005872D8();
-        func_L01_00430110(saved);
+        func_L01_00430110(saved_state);
     }
 }
 /* localdecomp:end func_L39_00602D90 */
@@ -64,27 +66,29 @@ extern s32 func_00381FF0(s32);
 extern s32 func_00120048(u8 *, u8 *, ...);
 extern void func_L39_006025F0(void *, s32, f32, f32, s32);
 
-void func_L39_006030C8(char *a0, s32 a1, s32 id, s32 val, s32 a4) {
+/* Formats localized text id with val into message box a1 and lays it out, centered and scaled
+   for split screen. a4 is the duration, with -1 meaning 100. */
+void func_L39_006030C8(char *hud, s32 box, s32 text_id, s32 value, s32 duration) {
     f32 x;
     f32 y;
-    s32 flag;
+    s32 mode;
     s32 n;
-    flag = 1;
+    mode = 1;
     x = 255.0f;
     y = 135.0f;
-    if (a4 == -1) {
-        a4 = 100;
+    if (duration == -1) {
+        duration = 100;
     }
-    n = a1 * 0x230;
-    func_00120048((u8 *)(a0 + n + 0x4668), (u8 *)func_00381FF0(id), val);
+    n = box * 0x230;
+    func_00120048((u8 *)(hud + n + 0x4668), (u8 *)func_00381FF0(text_id), value);
     n = *D_L39_00241120;
     if (n >= 2) {
         s32 i = n - 1;
         x = (s32)(x / D_L39_00241140 * (&D_L39_00241140)[i]);
         y = (s32)(y / D_L39_00241150 * (&D_L39_00241150)[i]);
-        flag = 0;
+        mode = 0;
     }
-    func_L39_006025F0(a0 + (a1 * 0x230 + 0x45E0), flag, x, y, a4);
+    func_L39_006025F0(hud + (box * 0x230 + 0x45E0), mode, x, y, duration);
 }
 /* localdecomp:end func_L39_006030C8 */
 

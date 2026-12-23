@@ -49,52 +49,58 @@ extern void func_0038D750(void *, s32, f32);
 extern f32 func_0038DB00(f32, f32);
 extern void func_L40_00435388(u8 *);
 
+/* Returns 1 when a is greater than b. */
 static inline u8 Gt(f32 a, f32 b) {
     return (u8)(a > b);
 }
 
+/* Returns 1 when a and b differ. */
 static inline u8 Ne(f32 a, f32 b) {
     return (u8)(a != b);
 }
 
-static inline f32 SfGet(u8 *q) {
+/* Reads a float kept scrambled behind a byte: the byte selects eight entries of D_L40_003BFE20,
+   XORed with the byte's address; the second word is the value. A zero byte means 0. */
+static inline f32 SfGet(u8 *scrambled) {
     Buf buf;
     s32 n, k, m, i;
     u8 *d;
-    if (*q == 0) {
+    if (*scrambled == 0) {
         return 0.0f;
     }
-    n = *q;
-    k = ((u32)q - n) & 7;
+    n = *scrambled;
+    k = ((u32)scrambled - n) & 7;
     m = n + 1;
     d = buf.b;
     for (i = 0; i < 40; i += 5) {
         *d++ = D_L40_003BFE20[m + ((k + i) & 7) * 255];
     }
-    buf.w[0] ^= (u32)q;
+    buf.w[0] ^= (u32)scrambled;
     buf.w[1] ^= buf.w[0];
     return buf.f[1];
 }
 
-static inline void SfSet(u8 *q, f32 v) {
-    u8 *hk = q;
+/* Stores a float scrambled behind a byte: gives the byte a new table position, XORs the value
+   and the byte's address with a key from the table and scatters the bytes back into it. */
+static inline void SfSet(u8 *scrambled, f32 value) {
+    u8 *hk = scrambled;
     Buf buf;
     u32 key;
     s32 k, m, j, tt;
     u8 *d;
-    if (*q == 0) {
-        *q = ++D_L40_003BFE20[0];
+    if (*scrambled == 0) {
+        *scrambled = ++D_L40_003BFE20[0];
     } else {
-        tt = *q;
-        *q = D_L40_003BFE21[0];
+        tt = *scrambled;
+        *scrambled = D_L40_003BFE21[0];
         D_L40_003BFE21[0] = tt;
     }
     key = ((u32 *)D_L40_003BFE20)[((u32)hk * D_L40_00247EC8) % 510];
-    k = ((u32)q - *q) & 7;
-    buf.w[0] = (u32)q ^ key;
-    buf.f[1] = v;
+    k = ((u32)scrambled - *scrambled) & 7;
+    buf.w[0] = (u32)scrambled ^ key;
+    buf.f[1] = value;
     buf.w[1] ^= key;
-    m = *q + 1;
+    m = *scrambled + 1;
     d = buf.b;
     for (j = 0; j < 40; j += 5) {
         D_L40_003BFE20[m + ((k + j) & 7) * 255] = *d++;
@@ -106,21 +112,21 @@ static inline void SfSet(u8 *q, f32 v) {
  * @param moby the pad */
 void func_L40_00434DA8(u8 *moby) {
     S_00434DA8 *vars;
-    V4_00434DA8 vec;
-    s32 active;
+    V4_00434DA8 view_sphere;
+    s32 enabled;
     s32 i;
 
     vars = *(S_00434DA8 **)(moby + 0x68);
     if (*(u16 *)(moby + 0x96) < 0x7FFD) {
         *(u16 *)(moby + 0x96) += 1;
     }
-    vec = *(V4_00434DA8 *)(moby + 0x10);
-    vec.w = 2.0f;
-    if (func_L39_005BE900(&vec, 0, (f32)moby[0x30]) == -1) {
+    view_sphere = *(V4_00434DA8 *)(moby + 0x10);
+    view_sphere.w = 2.0f;
+    if (func_L39_005BE900(&view_sphere, 0, (f32)moby[0x30]) == -1) {
         vars->w8 = 0;
         return;
     }
-    active = func_L40_00434D68(moby);
+    enabled = func_L40_00434D68(moby);
     switch (moby[0x20]) {
     case 0:
         if (D_L40_00241640->b190 == 0) {
@@ -139,27 +145,27 @@ void func_L40_00434DA8(u8 *moby) {
             }
         } else {
             for (i = 0; i < *D_L40_00241120; i++) {
-                u8 *t0 = func_L39_0061BF38(i);
+                u8 *player = func_L39_0061BF38(i);
                 s32 ok;
-                s32 t4;
+                s32 refill_value;
                 f32 zero;
-                if (t0 != 0 && *(u8 **)(t0 + 0x2CC) == moby && *(s16 *)(t0 + 0x2DE) == 0) {
-                    f32 fa = SfGet(t0 + 0x2554);
-                    f32 fb = SfGet(t0 + 0x2476);
-                    ok = fb < fa;
-                    if ((u8)ok && active != 0) {
+                if (player != 0 && *(u8 **)(player + 0x2CC) == moby && *(s16 *)(player + 0x2DE) == 0) {
+                    f32 maximum = SfGet(player + 0x2554);
+                    f32 current = SfGet(player + 0x2476);
+                    ok = current < maximum;
+                    if ((u8)ok && enabled != 0) {
                         if (vars->w8 == 0) {
-                            s32 arg = 0;
+                            s32 sound_index = 0;
                             vars->w8 = 1;
-                            t4 = (s32)SfGet(t0 + 0x2554);
+                            refill_value = (s32)SfGet(player + 0x2554);
                             zero = 0.0f;
-                            ok = SfGet(t0 + 0x2476) != zero;
+                            ok = SfGet(player + 0x2476) != zero;
                             if ((u8)ok) {
-                                SfSet(t0 + 0x2476, (f32)t4);
-                                *(s32 *)(t0 + 0x2514) = 300;
+                                SfSet(player + 0x2476, (f32)refill_value);
+                                *(s32 *)(player + 0x2514) = 300;
                             }
-                            vars->p0C = t0;
-                            func_L39_005F33E0(arg, 0, moby);
+                            vars->p0C = player;
+                            func_L39_005F33E0(sound_index, 0, moby);
                             func_L01_004450F0(moby, 2, -1);
                             break;
                         }
@@ -184,7 +190,7 @@ void func_L40_00434DA8(u8 *moby) {
         }
         break;
     }
-    if (active != 0) {
+    if (enabled != 0) {
         vars->f30 = 1.0f;
     } else {
         vars->f30 = 0.0f;
@@ -240,46 +246,47 @@ extern f32 D_L40_00247BA0;
 extern f32 D_L40_00247BA8;
 extern f32 D_L40_00247ED8;
 
-static __inline__ f32 max_00435388(f32 x, f32 lo) {
-    if (x < lo) {
-        x = lo;
+/* Returns the larger of x and lo. */
+static __inline__ f32 max_00435388(f32 value, f32 minimum) {
+    if (value < minimum) {
+        value = minimum;
     }
-    return x;
+    return value;
 }
 
 /* recharge_station_draw: draw callback of the recharge pad's flash: four rings of textured quads at height D_L40_00247BA0 whose distance grows with the pad's progress (pVar +0x00), faded with it, drawn in one batch (func_L04_0041AE18).
  * @param moby the pad */
 void func_L40_00435388(u8 *moby) {
-    Q_00435388 q[4];
-    V4_00435388 m[4];
-    V4_00435388 r[3];
-    V4_00435388 rot;
+    Q_00435388 quads[4];
+    V4_00435388 matrix[4];
+    V4_00435388 basis[3];
+    V4_00435388 rotation;
     f32 *progress = *(f32 **)(moby + 0x68);
-    f32 a, b, c, d;
+    f32 fade, spread, c, d;
     s32 k;
 
-    func_0038D570(m, moby + 0xC0);
-    m[3] = *(V4_00435388 *)(moby + 0x10);
+    func_0038D570(matrix, moby + 0xC0);
+    matrix[3] = *(V4_00435388 *)(moby + 0x10);
     for (k = 0; k < 4; k++) {
-        q[k].a78 = func_L39_00589890(D_L40_00247B70);
-        q[k].a80 = 0xFF9000000260UL;
-        q[k].a70 = 0;
-        q[k].a88 = (long)D_L40_00247B60 | ((long)D_L40_00247B64 << 2) | ((long)D_L40_00247B68 << 4) |
+        quads[k].a78 = func_L39_00589890(D_L40_00247B70);
+        quads[k].a80 = 0xFF9000000260UL;
+        quads[k].a70 = 0;
+        quads[k].a88 = (long)D_L40_00247B60 | ((long)D_L40_00247B64 << 2) | ((long)D_L40_00247B68 << 4) |
                     ((long)D_L40_00247B6C << 6) | 0x8000000000UL;
     }
 
-    a = (0.85f - *progress) * 2.0f;
-    b = 0.15f;
-    if (a > 1.0f) {
-        a = 1.0f;
-    } else if (a < 0.0f) {
-        a = 0.0f;
+    fade = (0.85f - *progress) * 2.0f;
+    spread = 0.15f;
+    if (fade > 1.0f) {
+        fade = 1.0f;
+    } else if (fade < 0.0f) {
+        fade = 0.0f;
     }
     if (*progress < 1.15f) {
         c = max_00435388(1.15f - *progress, 0.0f);
         d = max_00435388((0.2f - *progress) / 0.2f, 0.0f);
         D_L40_00247ED8 = d;
-        b = c + 0.15f;
+        spread = c + 0.15f;
     }
 
     {
@@ -288,40 +295,40 @@ void func_L40_00435388(u8 *moby) {
 
         for (i = 0; i < 4; i++) {
             for (j = 0; j < 4; j++) {
-                q[i].uv[j].u = D_L40_00247B80[j].u;
-                q[i].uv[j].v = D_L40_00247B80[j].v;
-                q[i].col[j] = D_L40_00247B78[i != 0];
-                q[i].col[j] = func_0038DBD8(q[i].col[j] & 0xFFFFFF, q[i].col[j], a);
-                __asm__("sqc2 $vf0, %0" : "=m"(*(U128_00435388 *)&q[i].pos[j]));
-                q[i].pos[j].x = x = *progress + (i != 0 ? 0.01f : 0.0f);
+                quads[i].uv[j].u = D_L40_00247B80[j].u;
+                quads[i].uv[j].v = D_L40_00247B80[j].v;
+                quads[i].col[j] = D_L40_00247B78[i != 0];
+                quads[i].col[j] = func_0038DBD8(quads[i].col[j] & 0xFFFFFF, quads[i].col[j], fade);
+                __asm__("sqc2 $vf0, %0" : "=m"(*(U128_00435388 *)&quads[i].pos[j]));
+                quads[i].pos[j].x = x = *progress + (i != 0 ? 0.01f : 0.0f);
                 if (j & 1) {
                     switch (i) {
                     case 0:
-                        q[i].pos[j].z += D_L40_00247BA0 + b;
+                        quads[i].pos[j].z += D_L40_00247BA0 + spread;
                         break;
                     case 1:
-                        q[i].pos[j].z += D_L40_00247BA0 + D_L40_00247BA8;
+                        quads[i].pos[j].z += D_L40_00247BA0 + D_L40_00247BA8;
                         break;
                     case 2:
-                        q[i].pos[j].z += D_L40_00247BA0 - b * 0.8f + D_L40_00247BA8;
+                        quads[i].pos[j].z += D_L40_00247BA0 - spread * 0.8f + D_L40_00247BA8;
                         break;
                     case 3:
-                        q[i].pos[j].z += D_L40_00247BA0 + b * 0.8f + D_L40_00247BA8;
+                        quads[i].pos[j].z += D_L40_00247BA0 + spread * 0.8f + D_L40_00247BA8;
                         break;
                     }
                 } else {
                     switch (i) {
                     case 0:
-                        q[i].pos[j].z += D_L40_00247BA0 - b;
+                        quads[i].pos[j].z += D_L40_00247BA0 - spread;
                         break;
                     case 1:
-                        q[i].pos[j].z += D_L40_00247BA0 - D_L40_00247BA8;
+                        quads[i].pos[j].z += D_L40_00247BA0 - D_L40_00247BA8;
                         break;
                     case 2:
-                        q[i].pos[j].z += D_L40_00247BA0 - b * 0.8f - D_L40_00247BA8;
+                        quads[i].pos[j].z += D_L40_00247BA0 - spread * 0.8f - D_L40_00247BA8;
                         break;
                     case 3:
-                        q[i].pos[j].z += D_L40_00247BA0 + b * 0.8f - D_L40_00247BA8;
+                        quads[i].pos[j].z += D_L40_00247BA0 + spread * 0.8f - D_L40_00247BA8;
                         break;
                     }
                 }
@@ -329,9 +336,9 @@ void func_L40_00435388(u8 *moby) {
         }
     }
 
-    *(U128_00435388 *)&rot = 0;
-    rot.z = 0.19634954f;
-    func_0038D308(r, &rot);
-    func_L04_0041AE18(q, 4, r, 0x20, m);
+    *(U128_00435388 *)&rotation = 0;
+    rotation.z = 0.19634954f;
+    func_0038D308(basis, &rotation);
+    func_L04_0041AE18(quads, 4, basis, 0x20, matrix);
 }
 /* localdecomp:end func_L40_00435388 */

@@ -95,81 +95,84 @@ typedef struct {
     s32 f3C;
 } V_003BE960;
 
-void func_L32_003BE960(u8 *o) {
-    V_003BE960 *v = *(V_003BE960 **)(o + 0x68);
+/* The burning state of the flame jet: plays its sound, damages along three upward lines, fills
+   the column with fire particles, spins the base sprites and removes the moby when the timer
+   ends. The column grows in height at the start. */
+void func_L32_003BE960(u8 *moby) {
+    V_003BE960 *pvars = *(V_003BE960 **)(moby + 0x68);
     f32 scale;
-    f32 h;
+    f32 height;
     s32 i;
-    V4_003BE960 p;
-    V4_003BE960 q;
-    S_003BE960 s;
+    V4_003BE960 from;
+    V4_003BE960 to;
+    S_003BE960 damage;
 
-    if (func_L01_004561B8(o) != 0) {
-        v->f04 = D_L32_001DF1C8;
-        if (v->f3C != -1) {
-            u8 *t = D_001A30B0 + v->f3C * 0x80;
-            if (*(u8 **)(t + 0xDC) == o && t[0xD0] != 0) {
-                func_003A4F28(v->f3C);
+    if (func_L01_004561B8(moby) != 0) {
+        pvars->f04 = D_L32_001DF1C8;
+        if (pvars->f3C != -1) {
+            u8 *t = D_001A30B0 + pvars->f3C * 0x80;
+            if (*(u8 **)(t + 0xDC) == moby && t[0xD0] != 0) {
+                func_003A4F28(pvars->f3C);
             }
         }
-        v->f3C = -1;
-        func_L01_004AAC98(0xC, 0, (s32)o, 0x19D1);
+        pvars->f3C = -1;
+        func_L01_004AAC98(0xC, 0, (s32)moby, 0x19D1);
     }
-    if (v->f04 >= D_L32_001DF1C8 - D_L32_001DF1D4) {
-        func_L30_0034C8A8(D_L32_001E2590, o);
+    if (pvars->f04 >= D_L32_001DF1C8 - D_L32_001DF1D4) {
+        func_L30_0034C8A8(D_L32_001E2590, moby);
     }
-    if (D_L32_001DF1C8 - D_L32_001DF1D4 < v->f04) {
-        scale = func_L03_0034B440(1, 0, 4, (f32)(v->f04 - D_L32_001DF1C8 + D_L32_001DF1D4),
+    if (D_L32_001DF1C8 - D_L32_001DF1D4 < pvars->f04) {
+        scale = func_L03_0034B440(1, 0, 4, (f32)(pvars->f04 - D_L32_001DF1C8 + D_L32_001DF1D4),
                                   (f32)(D_L32_001DF1D4 + 1), 1.0f);
     } else {
         scale = 1.0f;
     }
-    h = D_L32_001DF1C0 * scale;
-    if (D_L32_001DF1C8 - D_L32_001DF1CC < v->f04) {
+    height = D_L32_001DF1C0 * scale;
+    if (D_L32_001DF1C8 - D_L32_001DF1CC < pvars->f04) {
         for (i = 0; i < 3; i++) {
-            p = *(V4_003BE960 *)(o + 0x10);
-            p.x += D_L32_001DF1C4 * (f32)(i - 1);
-            q = p;
-            q.z += h;
-            func_L30_0034CC28(&s, o, D_L32_001D66B0, 1, 0, D_L32_001DF1B8);
-            s.flags |= 0x30000;
-            func_003D3CB0(&p, &q, 1, o, &s);
+            from = *(V4_003BE960 *)(moby + 0x10);
+            from.x += D_L32_001DF1C4 * (f32)(i - 1);
+            to = from;
+            to.z += height;
+            func_L30_0034CC28(&damage, moby, D_L32_001D66B0, 1, 0, D_L32_001DF1B8);
+            damage.flags |= 0x30000;
+            func_003D3CB0(&from, &to, 1, moby, &damage);
         }
     }
-    v->f00 += D_L32_001DF1B4;
-    while (v->f00 > 1.0f) {
+    pvars->f00 += D_L32_001DF1B4;
+    while (pvars->f00 > 1.0f) {
         f32 z;
         f32 w;
         f32 r;
         s32 n1, n2, c;
 
-        v->f00 -= 1.0f;
-        p = *(V4_003BE960 *)(o + 0x10);
-        z = func_003824E0(0.0f, h);
-        p.z += z;
-        if (h - D_L32_001DF1C4 < z && D_L32_001DF1C4 < z) {
-            f32 d = z - h + D_L32_001DF1C4;
+        pvars->f00 -= 1.0f;
+        from = *(V4_003BE960 *)(moby + 0x10);
+        z = func_003824E0(0.0f, height);
+        from.z += z;
+        if (height - D_L32_001DF1C4 < z && D_L32_001DF1C4 < z) {
+            f32 d = z - height + D_L32_001DF1C4;
             w = D_L32_001DF1C4 * D_L32_001DF1C4;
             w -= d * d;
             w = sqrt_asm(w);
-            p.x += func_003824E0(-w, w);
+            from.x += func_003824E0(-w, w);
         } else {
-            p.x += func_003824E0(-D_L32_001DF1C4, D_L32_001DF1C4);
+            from.x += func_003824E0(-D_L32_001DF1C4, D_L32_001DF1C4);
         }
-        func_003C4C18(&p, D_L32_001DF22C);
-        q.x = func_003824E0(D_L32_001DF240, D_L32_001DF23C);
-        q.y = func_003824E0(0.0f, 0.020000001f);
-        q.z = func_003824E0(D_L32_001DF248, D_L32_001DF244);
+        func_003C4C18(&from, D_L32_001DF22C);
+        to.x = func_003824E0(D_L32_001DF240, D_L32_001DF23C);
+        to.y = func_003824E0(0.0f, 0.020000001f);
+        to.z = func_003824E0(D_L32_001DF248, D_L32_001DF244);
         n2 = func_00382498(0, 2) - 1;
         n1 = func_00382498(D_L32_001DF228, D_L32_001DF224);
         c = func_0038DBD8(D_L32_001DF218, D_L32_001DF21C, func_003824E0(0.0f, 1.0f));
         r = func_003824E0(D_L32_001DF234, D_L32_001DF230);
-        func_L01_0046FB40(&p, &q, n1, c, n2, D_L32_001DF214, 0, 0, r, D_L32_001DF238 * r, D_L32_001DF220);
+        func_L01_0046FB40(&from, &to, n1, c, n2, D_L32_001DF214, 0, 0, r, D_L32_001DF238 * r, D_L32_001DF220);
     }
-    v->f0C = func_0038DAB8(v->f0C, D_L32_001DF1E0);
-    v->f10 = func_0038DAB8(v->f10, D_L32_001DF1E4);
-    if (func_0038CAD0(&v->f04) != 0) {
-        func_003C2880(o);
+    pvars->f0C = func_0038DAB8(pvars->f0C, D_L32_001DF1E0);
+    pvars->f10 = func_0038DAB8(pvars->f10, D_L32_001DF1E4);
+    if (func_0038CAD0(&pvars->f04) != 0) {
+        func_003C2880(moby);
     }
 }
 /* localdecomp:end func_L32_003BE960 */

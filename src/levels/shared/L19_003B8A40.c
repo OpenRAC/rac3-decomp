@@ -9,7 +9,7 @@ typedef struct {
 } W_003B6D90;
 typedef struct {
     u8 pad0[0x30];
-    f32 f30;
+    f32 health;
     s16 h34;
     u8 pad36[3];
     u8 b39;
@@ -22,7 +22,7 @@ typedef struct {
     u8 pad59;
     u8 b5A;
     u8 pad5B[0x35];
-    s32 w90;
+    s32 sound_slot;
 } S_003B6D90;
 typedef struct {
     u8 pad0[0x10];
@@ -41,7 +41,7 @@ typedef struct {
     u8 pad9C[0xE];
     s16 hAA;
     u8 padAC[0x4C];
-    f32 fF8;
+    f32 yaw;
 } O_003B6D90;
 
 extern f32 D_L19_001DE668;
@@ -65,67 +65,70 @@ extern void func_L01_004AA7E8(void *, s32);
 extern void func_003C2880(void *);
 extern f32 func_0038DAB8(f32, f32);
 
-void func_L19_003B8A40(O_003B6D90 *a) {
-    S_003B6D90 *s;
-    V4_003B6D90 d;
-    f32 dist;
+/* Update of a destructible hazard. While alive it loops a sound and damages the hero when close;
+   when hit it explodes, throws debris and is removed. It also turns about its z axis, except
+   class 0x1B28. */
+void func_L19_003B8A40(O_003B6D90 *moby) {
+    S_003B6D90 *pvars;
+    V4_003B6D90 offset;
+    f32 hero_distance;
 
-    if (func_L01_0044C108((u8 *)a + 0x10) == 0) {
+    if (func_L01_0044C108((u8 *)moby + 0x10) == 0) {
         return;
     }
-    s = a->p68;
-    if (a->b20 == 0) {
-        s->b58 = 0x14;
-        s->b5A = 0xE;
-        if (s->h34 == 0) {
-            s->f30 = 100.0f;
-            s->h34 = 100;
+    pvars = moby->p68;
+    if (moby->b20 == 0) {
+        pvars->b58 = 0x14;
+        pvars->b5A = 0xE;
+        if (pvars->h34 == 0) {
+            pvars->health = 100.0f;
+            pvars->h34 = 100;
         }
-        s->b3E = 1;
-        s->w90 = -1;
-        s->f40 = 1.0f;
-        s->b39 = 0;
-        a->h34 |= 0x1000;
-        func_L01_004450F0(a, 1, -1);
-    } else if (a->b20 == 1) {
-        s32 id = s->w90;
-        u8 *e;
-        if (id == -1 || *(s32 *)((e = (u8 *)((id << 7) + (s32)D_001A30B0)) + 0xDC) != (s32)a) {
-            s->w90 = func_003A52A0(0, 4, a);
+        pvars->b3E = 1;
+        pvars->sound_slot = -1;
+        pvars->f40 = 1.0f;
+        pvars->b39 = 0;
+        moby->h34 |= 0x1000;
+        func_L01_004450F0(moby, 1, -1);
+    } else if (moby->b20 == 1) {
+        s32 sound_slot = pvars->sound_slot;
+        u8 *sound;
+        if (sound_slot == -1 || *(s32 *)((sound = (u8 *)((sound_slot << 7) + (s32)D_001A30B0)) + 0xDC) != (s32)moby) {
+            pvars->sound_slot = func_003A52A0(0, 4, moby);
         }
-        func_L01_00456BD0(a, 3);
-        dist = func_0038CF38((u8 *)a + 0x10, D_001A4C60);
-        if (dist < a->f2C * 2.1f / a->w24->f24) {
-            vec_sub_ab(&d, D_001A4C60, &a->v10);
-            func_0038CF68(&d, &d, 0.20000002f);
-            func_L01_00446A70(*(s32 *)(D_001A4C60 + 0x2540), a, 0x10001, D_001A4C60, &d, 1.0f);
+        func_L01_00456BD0(moby, 3);
+        hero_distance = func_0038CF38((u8 *)moby + 0x10, D_001A4C60);
+        if (hero_distance < moby->f2C * 2.1f / moby->w24->f24) {
+            vec_sub_ab(&offset, D_001A4C60, &moby->v10);
+            func_0038CF68(&offset, &offset, 0.20000002f);
+            func_L01_00446A70(*(s32 *)(D_001A4C60 + 0x2540), moby, 0x10001, D_001A4C60, &offset, 1.0f);
         }
-        if (func_L01_00447490(a, -1, 0) != 0) {
-            func_L01_004450F0(a, 2, -1);
+        if (func_L01_00447490(moby, -1, 0) != 0) {
+            func_L01_004450F0(moby, 2, -1);
         }
-    } else if (a->b20 == 2) {
-        if (func_L01_004561B8(a) != 0) {
-            s32 id = s->w90;
-            if (id != -1) {
-                u8 *e = (u8 *)((id << 7) + (s32)D_001A30B0);
-                if (*(s32 *)(e + 0xDC) == (s32)a && *(u8 *)(e + 0xD0) != 0) {
-                    func_003A4F28(id);
+    } else if (moby->b20 == 2) {
+        if (func_L01_004561B8(moby) != 0) {
+            s32 sound_slot = pvars->sound_slot;
+            if (sound_slot != -1) {
+                u8 *sound = (u8 *)((sound_slot << 7) + (s32)D_001A30B0);
+                if (*(s32 *)(sound + 0xDC) == (s32)moby && *(u8 *)(sound + 0xD0) != 0) {
+                    func_003A4F28(sound_slot);
                 }
             }
-            s->w90 = -1;
-            qzero(&d);
-            func_L01_0044AF78(a, &d, 0, 2.0f, 4.0f, 10, 3, 16, 4.0f, 2.0f, 9.0f, 1.0f, -1, 1, 15.0f, 1, -1, 0, 0x1010001);
-            func_003A52A0(1, 0, a);
-            func_L01_00451FE0(a, 0x3F, D_L19_001D66F0, 2.0f, 4.0f, 2.0f, 4.0f, 0xFF, -1.0f, -1.0f, 0xB4, 0, 0, 0x23, 1.0f, 1.0f, 0, 3);
-            a->h34 = (a->h34 | 0x41) & 0xEFFF;
-            a->w98 = 0;
-            func_L01_004AA7E8(a, 1);
-            func_003C2880(a);
+            pvars->sound_slot = -1;
+            qzero(&offset);
+            func_L01_0044AF78(moby, &offset, 0, 2.0f, 4.0f, 10, 3, 16, 4.0f, 2.0f, 9.0f, 1.0f, -1, 1, 15.0f, 1, -1, 0, 0x1010001);
+            func_003A52A0(1, 0, moby);
+            func_L01_00451FE0(moby, 0x3F, D_L19_001D66F0, 2.0f, 4.0f, 2.0f, 4.0f, 0xFF, -1.0f, -1.0f, 0xB4, 0, 0, 0x23, 1.0f, 1.0f, 0, 3);
+            moby->h34 = (moby->h34 | 0x41) & 0xEFFF;
+            moby->w98 = 0;
+            func_L01_004AA7E8(moby, 1);
+            func_003C2880(moby);
             return;
         }
     }
-    if (a->hAA != 0x1B28) {
-        a->fF8 = func_0038DAB8(a->fF8, D_L19_001DE668);
+    if (moby->hAA != 0x1B28) {
+        moby->yaw = func_0038DAB8(moby->yaw, D_L19_001DE668);
     }
 }
 /* localdecomp:end func_L19_003B8A40 */

@@ -13,36 +13,38 @@ extern s32 D_L02_001DE9D8;
 __asm__(".extern D_L02_001DE9D8, 16");
 void func_L01_004AA7E8(void *, s32);
 
-void func_L02_0034FE10(A_34FE10 *a0) {
-    P_34FE10 *p = a0->f68;
-    s16 *q;
-    if (p->f92C == 0xFF) return;
+/* Hides the class 0x16AD and 0x19DB members of the two moby groups named at pvars +0x92C and
+   +0x930: draw and collision off, sounds stopped. */
+void func_L02_0034FE10(A_34FE10 *moby) {
+    P_34FE10 *pvars = moby->f68;
+    s16 *entry;
+    if (pvars->f92C == 0xFF) return;
     {
-        q = D_L02_0021B460[p->f92C];
-        while ((p->f92C & 0xFF) != 0xFF && p->f92C <= D_001DE9D8_sda && q != 0 && (q[-1] >= 0 || q == D_L02_0021B460[p->f92C])) {
-            R_34FE10 *r = (R_34FE10 *)(D_L02_001DE99C + ((*(u16 *)q & 0x7FFF) << 8));
-            if (r == 0) break;
-            if (r->hAA == 0x16AD || r->hAA == 0x19DB) {
-                r->f98 = 0;
-                r->h34 = (r->h34 | 0x41) & 0xEFFF;
-                func_L01_004AA7E8(r, 1);
-                r->h34 |= 2;
+        entry = D_L02_0021B460[pvars->f92C];
+        while ((pvars->f92C & 0xFF) != 0xFF && pvars->f92C <= D_001DE9D8_sda && entry != 0 && (entry[-1] >= 0 || entry == D_L02_0021B460[pvars->f92C])) {
+            R_34FE10 *member = (R_34FE10 *)(D_L02_001DE99C + ((*(u16 *)entry & 0x7FFF) << 8));
+            if (member == 0) break;
+            if (member->hAA == 0x16AD || member->hAA == 0x19DB) {
+                member->f98 = 0;
+                member->h34 = (member->h34 | 0x41) & 0xEFFF;
+                func_L01_004AA7E8(member, 1);
+                member->h34 |= 2;
             }
-            q++;
+            entry++;
         }
     }
-    if (p->f930 != 0xFF) {
-        q = D_L02_0021B460[p->f930];
-        while ((p->f930 & 0xFF) != 0xFF && p->f930 <= D_L02_001DE9D8 && q != 0 && (q[-1] >= 0 || q == D_L02_0021B460[p->f930])) {
-            R_34FE10 *r = (R_34FE10 *)(D_L02_001DE99C + ((*(u16 *)q & 0x7FFF) << 8));
-            if (r == 0) return;
-            if (r->hAA == 0x16AD || r->hAA == 0x19DB) {
-                r->f98 = 0;
-                r->h34 = (r->h34 | 0x41) & 0xEFFF;
-                func_L01_004AA7E8(r, 1);
-                r->h34 |= 2;
+    if (pvars->f930 != 0xFF) {
+        entry = D_L02_0021B460[pvars->f930];
+        while ((pvars->f930 & 0xFF) != 0xFF && pvars->f930 <= D_L02_001DE9D8 && entry != 0 && (entry[-1] >= 0 || entry == D_L02_0021B460[pvars->f930])) {
+            R_34FE10 *member = (R_34FE10 *)(D_L02_001DE99C + ((*(u16 *)entry & 0x7FFF) << 8));
+            if (member == 0) return;
+            if (member->hAA == 0x16AD || member->hAA == 0x19DB) {
+                member->f98 = 0;
+                member->h34 = (member->h34 | 0x41) & 0xEFFF;
+                func_L01_004AA7E8(member, 1);
+                member->h34 |= 2;
             }
-            q++;
+            entry++;
         }
     }
 }
@@ -59,38 +61,41 @@ __asm__(".extern D_L02_001DE99C, 16");
 extern s32 D_001DE9D8_sda;
 __asm__(".extern D_001DE9D8_sda, 4");
 
-void func_L02_00350030(A_350030 *a0, s32 a1) {
-    P_350030 *p = a0->f68;
-    s16 *q;
-    if (a1 == 1) {
-        if (p->f92C == 0xFF) return;
-        q = D_L02_0021B460[p->f92C];
-        while ((p->f92C & 0xFF) != 0xFF && p->f92C <= D_001DE9D8_sda && q != 0 && (q[-1] >= 0 || q == D_L02_0021B460[p->f92C])) {
-            R_350030 *r = (R_350030 *)(D_L02_001DE99C + ((*(u16 *)q & 0x7FFF) << 8));
-            if (r == 0) return;
-            if (r->hAA == 0x16AD || r->hAA == 0x19DB) {
-                O_350030 *o = r->f24;
-                r->h34 &= 0xFFBE;
-                r->h34 |= o->h44 & 0x1000;
-                r->f98 = o->f10;
-                r->h34 &= 0xFFFD;
+/* Shows again the class 0x16AD and 0x19DB members of one of the two moby groups: the group at
+   pvars +0x92C when `which` is 1, otherwise the one at +0x930. Restores their collision and draw
+   flags from their class. */
+void func_L02_00350030(A_350030 *moby, s32 which) {
+    P_350030 *pvars = moby->f68;
+    s16 *entry;
+    if (which == 1) {
+        if (pvars->f92C == 0xFF) return;
+        entry = D_L02_0021B460[pvars->f92C];
+        while ((pvars->f92C & 0xFF) != 0xFF && pvars->f92C <= D_001DE9D8_sda && entry != 0 && (entry[-1] >= 0 || entry == D_L02_0021B460[pvars->f92C])) {
+            R_350030 *member = (R_350030 *)(D_L02_001DE99C + ((*(u16 *)entry & 0x7FFF) << 8));
+            if (member == 0) return;
+            if (member->hAA == 0x16AD || member->hAA == 0x19DB) {
+                O_350030 *member_class = member->f24;
+                member->h34 &= 0xFFBE;
+                member->h34 |= member_class->h44 & 0x1000;
+                member->f98 = member_class->f10;
+                member->h34 &= 0xFFFD;
             }
-            q++;
+            entry++;
         }
     } else {
-        if (p->f930 == 0xFF) return;
-        q = D_L02_0021B460[p->f930];
-        while ((p->f930 & 0xFF) != 0xFF && p->f930 <= D_001DE9D8_sda && q != 0 && (q[-1] >= 0 || q == D_L02_0021B460[p->f930])) {
-            R_350030 *r = (R_350030 *)(D_L02_001DE99C + ((*(u16 *)q & 0x7FFF) << 8));
-            if (r == 0) return;
-            if (r->hAA == 0x16AD || r->hAA == 0x19DB) {
-                O_350030 *o = r->f24;
-                r->h34 &= 0xFFBE;
-                r->h34 |= o->h44 & 0x1000;
-                r->f98 = o->f10;
-                r->h34 &= 0xFFFD;
+        if (pvars->f930 == 0xFF) return;
+        entry = D_L02_0021B460[pvars->f930];
+        while ((pvars->f930 & 0xFF) != 0xFF && pvars->f930 <= D_001DE9D8_sda && entry != 0 && (entry[-1] >= 0 || entry == D_L02_0021B460[pvars->f930])) {
+            R_350030 *member = (R_350030 *)(D_L02_001DE99C + ((*(u16 *)entry & 0x7FFF) << 8));
+            if (member == 0) return;
+            if (member->hAA == 0x16AD || member->hAA == 0x19DB) {
+                O_350030 *member_class = member->f24;
+                member->h34 &= 0xFFBE;
+                member->h34 |= member_class->h44 & 0x1000;
+                member->f98 = member_class->f10;
+                member->h34 &= 0xFFFD;
             }
-            q++;
+            entry++;
         }
     }
 }

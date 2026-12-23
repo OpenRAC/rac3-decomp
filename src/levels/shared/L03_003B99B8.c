@@ -37,83 +37,86 @@ extern f32 func_0038CF00(void *, void *);
 extern void func_0038CF68(void *, void *, f32);
 extern void func_003C2880(void *);
 
-void func_L03_003B99B8(void *self) {
-    u8 *o = self;
-    St_003B7D18 *st;
-    Child_003B7D18 **pp;
+/* Update of the ring's cover (class 0x1C4F): creates four segments and follows the ring; once
+   triggered it opens them one at a time, three by swinging and the last by sliding out, then
+   removes them. */
+void func_L03_003B99B8(void *moby_ptr) {
+    u8 *moby = moby_ptr;
+    St_003B7D18 *vars;
+    Child_003B7D18 **segment;
     vu0_v4 tmp;
     s32 n;
     s32 m;
 
-    st = *(St_003B7D18 **)(o + 0x68);
-    switch (o[0x20]) {
+    vars = *(St_003B7D18 **)(moby + 0x68);
+    switch (moby[0x20]) {
     case 0:
-        o[0x30] = 0xFF;
+        moby[0x30] = 0xFF;
         for (n = 0; n < 4; n++) {
-            st->u.w10[n] = 0;
-            st->p[n] = func_L03_003B9938(o);
-            if (st->p[n] != 0) st->p[n]->h7C = 1 << n;
+            vars->u.w10[n] = 0;
+            vars->p[n] = func_L03_003B9938(moby);
+            if (vars->p[n] != 0) vars->p[n]->h7C = 1 << n;
         }
-        func_L01_004450F0(o, 1, -1);
+        func_L01_004450F0(moby, 1, -1);
         break;
     case 1:
-        if (*(u8 **)(o + 0xB8) != 0 && *(s16 *)(*(u8 **)(o + 0xB8) + 0xAA) == 0x1AE0) {
-            *(f32 *)(o + 0xF0) = *(f32 *)(*(u8 **)((u8 *)st + 0x20) + 0xF0);
-            func_0038D308(o + 0xC0, o + 0xF0);
-            func_L03_003B9D08(o);
+        if (*(u8 **)(moby + 0xB8) != 0 && *(s16 *)(*(u8 **)(moby + 0xB8) + 0xAA) == 0x1AE0) {
+            *(f32 *)(moby + 0xF0) = *(f32 *)(*(u8 **)((u8 *)vars + 0x20) + 0xF0);
+            func_0038D308(moby + 0xC0, moby + 0xF0);
+            func_L03_003B9D08(moby);
         }
-        if (func_L01_00456250(o) != 0) {
-            func_L01_004450F0(o, 2, -1);
+        if (func_L01_00456250(moby) != 0) {
+            func_L01_004450F0(moby, 2, -1);
         }
         break;
     case 2:
-        if ((f32)D_L03_001DEAC0 <= st->u.f.f10) {
-            st->p[0]->h7C = 0;
-            func_L01_004450F0(o, 3, -1);
-        } else if (st->p[0] != 0) {
-            func_L03_003B9D08(o);
-            st->u.f.f10 = st->u.f.f10 + D_L03_001DEAB4;
-            st->p[0]->fF0 = func_0038DAB8(*(f32 *)(o + 0xF0), st->u.f.f10 * 0.017453292f);
-            func_0038D308((u8 *)st->p[0] + 0xC0, (u8 *)st->p[0] + 0xF0);
+        if ((f32)D_L03_001DEAC0 <= vars->u.f.f10) {
+            vars->p[0]->h7C = 0;
+            func_L01_004450F0(moby, 3, -1);
+        } else if (vars->p[0] != 0) {
+            func_L03_003B9D08(moby);
+            vars->u.f.f10 = vars->u.f.f10 + D_L03_001DEAB4;
+            vars->p[0]->fF0 = func_0038DAB8(*(f32 *)(moby + 0xF0), vars->u.f.f10 * 0.017453292f);
+            func_0038D308((u8 *)vars->p[0] + 0xC0, (u8 *)vars->p[0] + 0xF0);
         }
         break;
     case 3:
-        if ((f32)D_L03_001DEAC4 <= st->u.f.f14) {
-            st->p[1]->h7C = 0;
-            func_L01_004450F0(o, 4, -1);
-        } else if (st->p[1] != 0) {
-            func_L03_003B9D08(o);
-            st->u.f.f14 = st->u.f.f14 + D_L03_001DEAB4;
-            st->p[1]->fF0 = func_0038DAB8(*(f32 *)(o + 0xF0), st->u.f.f14 * 0.017453292f);
-            func_0038D308((u8 *)st->p[1] + 0xC0, (u8 *)st->p[1] + 0xF0);
+        if ((f32)D_L03_001DEAC4 <= vars->u.f.f14) {
+            vars->p[1]->h7C = 0;
+            func_L01_004450F0(moby, 4, -1);
+        } else if (vars->p[1] != 0) {
+            func_L03_003B9D08(moby);
+            vars->u.f.f14 = vars->u.f.f14 + D_L03_001DEAB4;
+            vars->p[1]->fF0 = func_0038DAB8(*(f32 *)(moby + 0xF0), vars->u.f.f14 * 0.017453292f);
+            func_0038D308((u8 *)vars->p[1] + 0xC0, (u8 *)vars->p[1] + 0xF0);
         }
         break;
     case 4:
-        func_L03_003B9D08(o);
-        if ((f32)D_L03_001DEAC8 <= st->u.f.f18) {
-            st->p[2]->h7C = 0;
-            func_L01_004450F0(o, 5, -1);
-        } else if (st->p[2] != 0) {
-            func_L03_003B9D08(o);
-            st->u.f.f18 = st->u.f.f18 + D_L03_001DEAB4;
-            st->p[2]->fF0 = func_0038DAB8(*(f32 *)(o + 0xF0), st->u.f.f18 * 0.017453292f);
-            func_0038D308((u8 *)st->p[2] + 0xC0, (u8 *)st->p[2] + 0xF0);
+        func_L03_003B9D08(moby);
+        if ((f32)D_L03_001DEAC8 <= vars->u.f.f18) {
+            vars->p[2]->h7C = 0;
+            func_L01_004450F0(moby, 5, -1);
+        } else if (vars->p[2] != 0) {
+            func_L03_003B9D08(moby);
+            vars->u.f.f18 = vars->u.f.f18 + D_L03_001DEAB4;
+            vars->p[2]->fF0 = func_0038DAB8(*(f32 *)(moby + 0xF0), vars->u.f.f18 * 0.017453292f);
+            func_0038D308((u8 *)vars->p[2] + 0xC0, (u8 *)vars->p[2] + 0xF0);
         }
         break;
     case 5:
-        if (D_L03_001DEAB8 <= func_0038CF00((u8 *)st->p[3] + 0x10, o + 0x10)) {
-            func_L01_004450F0(o, 6, -1);
-        } else if (st->p[3] != 0) {
-            st->u.f.f1C = st->u.f.f1C + D_L03_001DEAB0 * 0.020000001f;
-            func_0038CF68(&tmp, (u8 *)st->p[3] + 0xD0, st->u.f.f1C);
-            vec_add_ba((u8 *)st->p[3] + 0x10, o + 0x10, &tmp);
+        if (D_L03_001DEAB8 <= func_0038CF00((u8 *)vars->p[3] + 0x10, moby + 0x10)) {
+            func_L01_004450F0(moby, 6, -1);
+        } else if (vars->p[3] != 0) {
+            vars->u.f.f1C = vars->u.f.f1C + D_L03_001DEAB0 * 0.020000001f;
+            func_0038CF68(&tmp, (u8 *)vars->p[3] + 0xD0, vars->u.f.f1C);
+            vec_add_ba((u8 *)vars->p[3] + 0x10, moby + 0x10, &tmp);
         }
         break;
     case 6:
-        pp = st->p;
+        segment = vars->p;
         for (m = 3; m >= 0; m--) {
-            if (*pp != 0) func_003C2880(*pp);
-            pp++;
+            if (*segment != 0) func_003C2880(*segment);
+            segment++;
         }
         break;
     }
@@ -124,16 +127,17 @@ void func_L03_003B99B8(void *self) {
 
 extern void func_0038D308(u8 *, u8 *);
 
-void func_L03_003B9D08(u8 *a0) {
-    u8 **p = *(u8 ***)(a0 + 104);
+/* Moves the four cover segments to the moby's position and x rotation. */
+void func_L03_003B9D08(u8 *moby) {
+    u8 **segments = *(u8 ***)(moby + 104);
     s32 i;
     for (i = 3; i >= 0; i--) {
-        if (*p != 0) {
-            *(f32 *)(*p + 240) = *(f32 *)(a0 + 240);
-            *(u128_t *)(*p + 16) = *(u128_t *)(a0 + 16);
-            func_0038D308(*p + 192, *p + 240);
+        if (*segments != 0) {
+            *(f32 *)(*segments + 240) = *(f32 *)(moby + 240);
+            *(u128_t *)(*segments + 16) = *(u128_t *)(moby + 16);
+            func_0038D308(*segments + 192, *segments + 240);
         }
-        p++;
+        segments++;
     }
 }
 /* localdecomp:end func_L03_003B9D08 */

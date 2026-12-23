@@ -579,6 +579,8 @@ extern void func_003CE568(void);
 extern void func_003CE678(void);
 extern void func_003A97F8(s32, unsigned long);
 extern s32 D_001A1ED8[];
+/* Runs func_003CE608, func_003CE568 and func_003CE678, then writes the GS TEST_1 and ZBUF_1
+   registers, pointing the depth buffer at D_001A1ED8. */
 void func_0038CD90(void) {
     func_003CE608();
     func_003CE568();

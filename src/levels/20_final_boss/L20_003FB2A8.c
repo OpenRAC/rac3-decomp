@@ -3,11 +3,13 @@
 /* localdecomp:start func_L20_003FB2A8 */
 extern void func_003C3A10(u8 *, s32, s32, s32);
 
-void func_L20_003FB2A8(u8 *a0, s32 a1, s32 a2, s32 a3) {
-    u8 *v = *(u8 **)(a0 + 0x68);
-    if (a0[0x43] != a1) {
-        func_003C3A10(a0, a1, a2, a3);
-        func_003C3A10(*(u8 **)(v + 0x2EC), a1, a2, a3);
+/* If the moby is not already blending to animation a1, blends both it and its partner to it (a2
+   is the keyframe, a3 the ticks). */
+void func_L20_003FB2A8(u8 *moby, s32 anim, s32 keyframe, s32 ticks) {
+    u8 *pvars = *(u8 **)(moby + 0x68);
+    if (moby[0x43] != anim) {
+        func_003C3A10(moby, anim, keyframe, ticks);
+        func_003C3A10(*(u8 **)(pvars + 0x2EC), anim, keyframe, ticks);
     }
 }
 /* localdecomp:end func_L20_003FB2A8 */

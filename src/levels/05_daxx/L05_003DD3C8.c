@@ -75,74 +75,77 @@ f32 func_0038DAB8(f32, f32);
 f32 func_L01_0040E548(void *, void *);
 f32 func_L01_0040E570(void *, void *);
 
-void func_L05_003DD3C8(void *m) {
-    S_3DD3C8 *s = m;
-    P_3DD3C8 *p;
-    u8 *c;
-    u8 *g;
-    s32 r;
+/* Update of the pickup for item 0x1D: it hovers and turns until the hero comes within 3 units,
+   runs the pickup scene, gives the item and shows the messages, then is removed. If the item is
+   already owned it stays hidden and saves a checkpoint when the hero gets close. */
+void func_L05_003DD3C8(void *target) {
+    S_3DD3C8 *moby = target;
+    P_3DD3C8 *pvars;
+    u8 *voice;
+    u8 *hero;
+    s32 shown;
 
-    p = s->f68;
-    if (s->f20 == 0) {
+    pvars = moby->f68;
+    if (moby->f20 == 0) {
         if (D_00142CBD[0] != 0) {
-            if (D_001BBC40[s->fB0 + (D_001D545C_sda << 4)] & 0x80) {
-                func_003C2880(s);
+            if (D_001BBC40[moby->fB0 + (D_001D545C_sda << 4)] & 0x80) {
+                func_003C2880(moby);
                 return;
             }
-            s->f31 = 0;
-            s->f34 = s->f34 | 1;
-            func_L01_004450F0(s, 5, -1);
+            moby->f31 = 0;
+            moby->f34 = moby->f34 | 1;
+            func_L01_004450F0(moby, 5, -1);
         } else {
-            f32 t;
-            *(u128_t *)p = *(u128_t *)((u8 *)s + 0x10);
-            p->f10 = s->fF8;
-            t = p->f8 + D_001DF1E0_sda;
-            s->fF4 = 1.5707964f;
-            s->f18 = t;
-            func_L01_004450F0(s, 1, -1);
+            f32 height;
+            *(u128_t *)pvars = *(u128_t *)((u8 *)moby + 0x10);
+            pvars->f10 = moby->fF8;
+            height = pvars->f8 + D_001DF1E0_sda;
+            moby->fF4 = 1.5707964f;
+            moby->f18 = height;
+            func_L01_004450F0(moby, 1, -1);
         }
     }
 
-    switch (s->f20) {
+    switch (moby->f20) {
     case 1:
-        func_L05_003DDB90(s);
-        s->fF0 = func_0038DAB8(s->fF0, D_001DF1E4_sda * 0.017453292f * 0.020000001f);
-        if (func_L01_0040E548((u8 *)s + 0x10, D_001A4C60) < 9.0f) {
-            func_L05_003DD790(s);
+        func_L05_003DDB90(moby);
+        moby->fF0 = func_0038DAB8(moby->fF0, D_001DF1E4_sda * 0.017453292f * 0.020000001f);
+        if (func_L01_0040E548((u8 *)moby + 0x10, D_001A4C60) < 9.0f) {
+            func_L05_003DD790(moby);
         }
         break;
     case 2:
-        c = D_001CCFD0;
-        if (*(s16 *)(c + 0x76) == 0) {
-            if (*(s16 *)(c + 0x9E) == 3 && *(s16 *)(c + 0x98) < 0x1B58) {
-                if (func_L01_004561B8(s)) {
+        voice = D_001CCFD0;
+        if (*(s16 *)(voice + 0x76) == 0) {
+            if (*(s16 *)(voice + 0x9E) == 3 && *(s16 *)(voice + 0x98) < 0x1B58) {
+                if (func_L01_004561B8(moby)) {
                     func_003A1798();
                 }
             }
         }
-        g = D_001A4BE0;
-        *(s16 *)(g + 0x1DC) = 3;
+        hero = D_001A4BE0;
+        *(s16 *)(hero + 0x1DC) = 3;
         D_L05_001DF8B4.f4 = 1;
-        func_L04_003E3978(s);
-        *(u128_t *)((u8 *)s + 0x10) = *(u128_t *)(g + 0x80);
-        *(u128_t *)((u8 *)s + 0xF0) = *(u128_t *)(g + 0x90);
-        if (*(u32 *)(g + 0xC08) & 2) {
+        func_L04_003E3978(moby);
+        *(u128_t *)((u8 *)moby + 0x10) = *(u128_t *)(hero + 0x80);
+        *(u128_t *)((u8 *)moby + 0xF0) = *(u128_t *)(hero + 0x90);
+        if (*(u32 *)(hero + 0xC08) & 2) {
             func_L01_0050FB40(0, 0, 25.0f);
         }
-        if (s->f42 == 1) {
-            func_L05_003DDB90(s);
-            if (s->f60 & 2) {
-                if (s->f43 != 0) {
-                    func_003C3A10(s, 0, 0, 0);
+        if (moby->f42 == 1) {
+            func_L05_003DDB90(moby);
+            if (moby->f60 & 2) {
+                if (moby->f43 != 0) {
+                    func_003C3A10(moby, 0, 0, 0);
                 }
-                s->f31 = 0;
-                s->f34 = s->f34 | 1;
-                func_L01_004450F0(s, 3, -1);
+                moby->f31 = 0;
+                moby->f34 = moby->f34 | 1;
+                func_L01_004450F0(moby, 3, -1);
             }
         }
         break;
     case 3:
-        if (func_0038CB00((u8 *)p + 0x14) != 0) {
+        if (func_0038CB00((u8 *)pvars + 0x14) != 0) {
             func_L01_00419188(0x1D);
             {
                 u8 *h = D_001A4BE0;
@@ -151,33 +154,33 @@ void func_L05_003DD3C8(void *m) {
                 func_L01_004F50C8(h + 0x80, h + 0x90, 0, 0);
             }
             func_L01_003EB5E0(0, 0);
-            func_L01_0043B510(s->fB0);
-            p->f14 = 0x32;
+            func_L01_0043B510(moby->fB0);
+            pvars->f14 = 0x32;
             func_0039EC28(0, -1);
-            func_L01_004450F0(s, 4, -1);
+            func_L01_004450F0(moby, 4, -1);
         }
         break;
     case 4:
-        if (func_L01_004561B8(s)) {
+        if (func_L01_004561B8(moby)) {
             func_L01_00451F60(0xD2B, 0x64, 0);
         }
-        if (func_0038CB00((u8 *)p + 0x14)) {
+        if (func_0038CB00((u8 *)pvars + 0x14)) {
             if (D_001A6290[0] == 0) {
-                r = func_L01_0041A5B0(0x1053, 0xC2);
+                shown = func_L01_0041A5B0(0x1053, 0xC2);
             } else {
-                r = func_L01_0041A5B0(0x1054, 0xC3);
+                shown = func_L01_0041A5B0(0x1054, 0xC3);
             }
-            if (r) {
-                func_003C2880(s);
+            if (shown) {
+                func_003C2880(moby);
             }
         }
         break;
     case 5:
-        if (func_L01_0040E570((u8 *)s + 0x10, D_001A4C60) < 72.25f) {
-            func_L01_0043B510(s->fB0);
+        if (func_L01_0040E570((u8 *)moby + 0x10, D_001A4C60) < 72.25f) {
+            func_L01_0043B510(moby->fB0);
             func_L01_004A3610(D_001A4C60, D_001A4C60 + 0x10);
             func_L01_00451F60(0x25A, 0x4B, 0);
-            func_003C2880(s);
+            func_003C2880(moby);
         }
         break;
     }

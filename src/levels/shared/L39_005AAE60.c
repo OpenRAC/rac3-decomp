@@ -38,88 +38,92 @@ extern void func_L01_0043C8F8(u8 *, u32, u8 *, int);
 extern int func_001264E0(int);
 extern void func_L01_0043E8D0(State_005AAE60 *);
 extern void func_L01_00441658(char *, int, int, f32);
-void func_L39_005AAE60(void *unused, State_005AAE60 *state)
+/* Advances one animation layer by a frame: steps the blend phase through keyframes, unpacks the
+   current and next ones and builds the pose. When current_track is 0xFF it blends the previous
+   pose towards the next keyframe instead. */
+void func_L39_005AAE60(void *unused, State_005AAE60 *layer)
 {
-    u32 data;
+    u32 keyframe;
     s16 duration;
     f32 step;
-    state->events = 0;
+    layer->events = 0;
     {
-        step = state->rate * state->frameScale;
+        step = layer->rate * layer->frameScale;
         if (step != 0.0f) {
-            state->phase += step;
-            if (state->phase > 0.99f && state->phase < 1.01f)
-                state->phase = 1.0f;
-            while (state->phase >= 1.0f) {
+            layer->phase += step;
+            if (layer->phase > 0.99f && layer->phase < 1.01f)
+                layer->phase = 1.0f;
+            while (layer->phase >= 1.0f) {
                 Track_005AAE60 *nextTrack, *track;
-                state->events |= 1;
-                state->currentFrame = state->nextFrame;
-                if (state->nextPacked && !state->currentPacked)
-                    state->currentData = state->nextData;
-                state->currentPacked = state->nextPacked;
-                state->currentTrack = state->nextTrack;
-                state->nextFrame++;
-                nextTrack = state->model->tracks[state->nextTrack];
-                if (state->nextFrame >= nextTrack->frames) {
-                    state->nextFrame = 0;
-                    state->events |= 2;
+                /* Event bit 1: a new keyframe was reached; bit 2: the sequence wrapped. */
+                layer->events |= 1;
+                layer->currentFrame = layer->nextFrame;
+                if (layer->nextPacked && !layer->currentPacked)
+                    layer->currentData = layer->nextData;
+                layer->currentPacked = layer->nextPacked;
+                layer->currentTrack = layer->nextTrack;
+                layer->nextFrame++;
+                nextTrack = layer->model->tracks[layer->nextTrack];
+                if (layer->nextFrame >= nextTrack->frames) {
+                    layer->nextFrame = 0;
+                    layer->events |= 2;
                 }
-                state->phase = (state->phase - 1.0f) / state->frameScale;
-                track = state->model->tracks[state->currentTrack];
+                layer->phase = (layer->phase - 1.0f) / layer->frameScale;
+                track = layer->model->tracks[layer->currentTrack];
                 if (track->extra == 0xFF) {
-                    state->frameScale = *track->data[state->currentFrame].duration;
+                    layer->frameScale = *track->data[layer->currentFrame].duration;
                 } else {
-                    data = track->data[state->currentFrame].word;
-                    duration = *(s16 *)(data & 0x0FFFFFFF);
+                    keyframe = track->data[layer->currentFrame].word;
+                    duration = *(s16 *)(keyframe & 0x0FFFFFFF);
                     if (duration == 0)
-                        state->frameScale = 0.0f;
+                        layer->frameScale = 0.0f;
                     else
-                        state->frameScale = 1.0f / duration;
+                        layer->frameScale = 1.0f / duration;
                 }
-                state->phase = state->phase * state->frameScale;
+                layer->phase = layer->phase * layer->frameScale;
             }
         }
     }
-    if (state->nextPacked) {
-        func_L39_005AB330(state, state->nextTrack, state->nextFrame, state->nextData);
+    if (layer->nextPacked) {
+        func_L39_005AB330(layer, layer->nextTrack, layer->nextFrame, layer->nextData);
     } else {
-        Track_005AAE60 *track = state->model->tracks[state->nextTrack];
+        Track_005AAE60 *track = layer->model->tracks[layer->nextTrack];
         if (track->extra == 0xFF) {
-            state->nextData = track->data[state->nextFrame].ptr;
+            layer->nextData = track->data[layer->nextFrame].ptr;
         } else {
             func_L01_0043C8F8((u8 *)(track->data + track->frames) + track->extra * 4,
-                track->data[state->nextFrame].word, state->nextData, state->model->joints);
+                track->data[layer->nextFrame].word, layer->nextData, layer->model->joints);
             func_001264E0(0);
         }
     }
-    if (state->currentTrack == 0xFF) {
-        f32 phase = state->phase;
+    if (layer->currentTrack == 0xFF) {
+        f32 phase = layer->phase;
         f32 ratio = step / (1.0f - (phase - step));
-        char *output = state->output;
-        u8 *cur = state->currentData;
-        state->phase = 0.0f;
-        state->output = 0;
-        state->currentData = state->nextData;
-        func_L01_0043E8D0(state);
-        state->phase = phase;
-        state->currentData = cur;
-        state->output = output;
-        func_L01_00441658(output, 0x70000000, state->count, ratio);
+        char *output = layer->output;
+        u8 *cur = layer->currentData;
+        layer->phase = 0.0f;
+        layer->output = 0;
+        layer->currentData = layer->nextData;
+        func_L01_0043E8D0(layer);
+        layer->phase = phase;
+        layer->currentData = cur;
+        layer->output = output;
+        func_L01_00441658(output, 0x70000000, layer->count, ratio);
     } else {
-        if (state->currentPacked) {
-            func_L39_005AB330(state, state->currentTrack, state->currentFrame, state->currentData);
+        if (layer->currentPacked) {
+            func_L39_005AB330(layer, layer->currentTrack, layer->currentFrame, layer->currentData);
         } else {
-            Track_005AAE60 *track = state->model->tracks[state->currentTrack];
+            Track_005AAE60 *track = layer->model->tracks[layer->currentTrack];
             if (track->extra == 0xFF) {
-                state->currentData = track->data[state->currentFrame].ptr;
+                layer->currentData = track->data[layer->currentFrame].ptr;
             } else {
                 func_L01_0043C8F8((u8 *)(track->data + track->frames) + track->extra * 4,
-                    track->data[state->currentFrame].word, state->currentData, state->model->joints);
+                    track->data[layer->currentFrame].word, layer->currentData, layer->model->joints);
                 func_001264E0(0);
             }
         }
-        func_L01_0043E8D0(state);
+        func_L01_0043E8D0(layer);
     }
-    state->mode = 2;
+    layer->mode = 2;
 }
 /* localdecomp:end func_L39_005AAE60 */

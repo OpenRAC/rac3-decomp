@@ -5,15 +5,15 @@ typedef int s128 __attribute__((mode(TI)));
 
 /* localdecomp:start func_L01_00470C78 */
 typedef struct {
-    f32 size0;
-    f32 size1;
+    f32 end_size;
+    f32 start_size;
     s16 life;
-    u8 t0;
+    u8 spin;
     u8 alpha;
-    f32 vel[3];
-    s32 t2;
+    f32 velocity[3];
+    s32 delay;
     s16 pad1C;
-    s16 a8;
+    s16 grow_frames;
 } Rec_470C78;
 typedef struct {
     u8 b0, b1, model, b3;
@@ -30,44 +30,47 @@ extern u8 *D_L01_00221208[];
 extern vu0_v4 D_L01_001E29C0;
 extern void func_0038CF68(void *, void *, f32);
 
-Spr_470C78 *func_L01_00470C78(f32 f12, f32 f13, s128 *pos, s32 life, s32 color, s32 mode, s32 t0, f32 *vec, s32 t2, s32 t3, s16 a8, s32 a9) {
-    Spr_470C78 *p = func_L01_004618E0(0x5C);
-    Rec_470C78 *q;
-    f32 *d;
-    vu0_v4 v;
-    if (p != 0) {
-        *(s128 *)&p->pos = *pos;
-        p->pos.w = (f32)a9;
-        q = &p->rec;
-        p->b3 = 0x48;
-        p->b9 = 0x20;
-        p->color = color;
-        p->b1 = 0;
-        p->model = D_L01_00221208[0][t3];
-        p->size = f12 * 210000.0f;
-        p->life = life;
-        if (mode == 0) {
-            p->b8 = 0x40;
-        } else if (mode == 1) {
-            p->b8 = 0x5A;
-        } else if (mode == 2) {
-            p->b8 = func_00382468(0xFF);
+/* Spawns one part of a burst (particle type 0x5C) just in front of pos toward the camera. It
+   waits delay frames, moves with velocity, and changes from start_size toward size over its
+   life. roll_mode 0 or 1 sets a fixed roll, 2 a random one. Returns the particle, or 0. */
+Spr_470C78 *func_L01_00470C78(f32 size, f32 start_size, s128 *pos, s32 life, s32 color, s32 roll_mode, s32 spin, f32 *velocity, s32 delay, s32 texture_entry, s16 grow_frames, s32 carry) {
+    Spr_470C78 *particle = func_L01_004618E0(0x5C);
+    Rec_470C78 *data;
+    f32 *data_velocity;
+    vu0_v4 to_camera;
+    if (particle != 0) {
+        *(s128 *)&particle->pos = *pos;
+        particle->pos.w = (f32)carry;
+        data = &particle->rec;
+        particle->b3 = 0x48;
+        particle->b9 = 0x20;
+        particle->color = color;
+        particle->b1 = 0;
+        particle->model = D_L01_00221208[0][texture_entry];
+        particle->size = size * 210000.0f;
+        particle->life = life;
+        if (roll_mode == 0) {
+            particle->b8 = 0x40;
+        } else if (roll_mode == 1) {
+            particle->b8 = 0x5A;
+        } else if (roll_mode == 2) {
+            particle->b8 = func_00382468(0xFF);
         }
-        q->size0 = p->size;
-        q->size1 = f13 * 210000.0f;
-        q->life = life;
-        q->t0 = t0;
-        q->alpha = color >> 24;
-        q->t2 = t2;
-        q->a8 = a8;
-        d = q->vel;
-        d[0] = vec[0];
-        d[1] = vec[1];
-        d[2] = vec[2];
-        vec_sub_ba(&v, &D_L01_001E29C0, &p->pos);
-        func_0038CF68(&v, &v, 0.9f);
-        vec_add_ab(&p->pos, &p->pos, &v);
+        data->end_size = particle->size;
+        data->start_size = start_size * 210000.0f;
+        data->life = life;
+        data->spin = spin;
+        data->alpha = color >> 24;
+        data->delay = delay;
+        data->grow_frames = grow_frames;
+        data_velocity = data->velocity;
+        data_velocity[0] = velocity[0];
+        data_velocity[1] = velocity[1];
+        data_velocity[2] = velocity[2];
+        vec_sub_ba(&to_camera, &D_L01_001E29C0, &particle->pos);
+        func_0038CF68(&to_camera, &to_camera, 0.9f);
+        vec_add_ab(&particle->pos, &particle->pos, &to_camera);
     }
-    return p;
+    return particle;
 }
 /* localdecomp:end func_L01_00470C78 */

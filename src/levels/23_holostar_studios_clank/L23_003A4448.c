@@ -75,10 +75,12 @@ __asm__(".extern D_L23_001DE09C, 4");
 extern f32 D_L23_001DE0A0;
 __asm__(".extern D_L23_001DE0A0, 4");
 
-void func_L23_003A4448(s32 arg0, s32 arg1, f32 fparg0) {
-    D_L23_001DE098 = arg0;
-    D_L23_001DE09C = arg1;
-    D_L23_001DE0A0 = fparg0;
+/* Sets the enemy wave: how many are left to spawn, how many may be alive at once, and an
+   aggression factor that scales their speed and changes how they attack. */
+void func_L23_003A4448(s32 spawn_count, s32 max_alive, f32 aggression) {
+    D_L23_001DE098 = spawn_count;
+    D_L23_001DE09C = max_alive;
+    D_L23_001DE0A0 = aggression;
 }
 /* localdecomp:end func_L23_003A4448 */
 
@@ -168,200 +170,203 @@ extern void func_L23_003A5328(void *, void *);
 extern void func_L23_003A5290(void *);
 extern void func_L23_003A5008(u8 *);
 
-void func_L23_003A4460(u8 *m)
+/* Update of the fight's walking enemy: wanders, approaches, circles, surrounds and shoots at the
+   hero, reacts to knockback, and after dying waits for the wave to respawn it at a free point
+   away from the hero. */
+void func_L23_003A4460(u8 *moby)
 {
-    S_3A5008 *v;
-    s32 r;
-    f32 d;
-    f32 range;
-    s32 ok;
-    s32 keep;
+    S_3A5008 *vars;
+    s32 knockback;
+    f32 hero_distance;
+    f32 node_distance;
+    s32 free;
+    s32 keep_firing_position;
     s32 start;
     Path_3A4460 *path;
     Node_3A4460 *node;
-    u16 *p;
-    u8 *o;
+    u16 *member;
+    u8 *other;
     s32 id;
     f32 t[4];
     u128_t b[2];
     f32 a;
-    f32 ang;
+    f32 angle_from_hero;
 
-    if (func_L01_0044C108(m + 0x10) == 0) {
+    if (func_L01_0044C108(moby + 0x10) == 0) {
         return;
     }
-    v = *(S_3A5008 **)(m + 0x68);
-    func_L23_003A5008(m);
-    switch (m[0x95]) {
+    vars = *(S_3A5008 **)(moby + 0x68);
+    func_L23_003A5008(moby);
+    switch (moby[0x95]) {
     case 0:
     case 1:
     case 2:
     case 3:
         break;
     case 4:
-        if (func_L01_004561E0(m) != 0) {
-            *(s32 *)(m + 0x98) = 0;
-            *(u16 *)(m + 0x34) = (*(u16 *)(m + 0x34) | 0x41) & 0xEFFF;
-            func_L01_004AA7E8(m, 1);
+        if (func_L01_004561E0(moby) != 0) {
+            *(s32 *)(moby + 0x98) = 0;
+            *(u16 *)(moby + 0x34) = (*(u16 *)(moby + 0x34) | 0x41) & 0xEFFF;
+            func_L01_004AA7E8(moby, 1);
         }
         break;
     }
-    switch (m[0x20]) {
+    switch (moby[0x20]) {
     case 1:
-        if (func_L01_004561B8(m) != 0) {
-            if (m[0x43] != 0) {
-                func_003C3A10(m, 0, 0, 0x11);
+        if (func_L01_004561B8(moby) != 0) {
+            if (moby[0x43] != 0) {
+                func_003C3A10(moby, 0, 0, 0x11);
             }
         }
-        if (v->x240 == 0) {
-            v->x254 = func_003824E0(-3.1415927f, 3.1415927f);
-            v->x240 = func_00382498(0x32, 200);
+        if (vars->x240 == 0) {
+            vars->x254 = func_003824E0(-3.1415927f, 3.1415927f);
+            vars->x240 = func_00382498(0x32, 200);
         }
-        if (!(*(f32 *)(*(u8 **)(D_L23_001DE2D0 + 0x68) + 0x30) <= 0.0f) && v->x24C != 0) {
-            if ((D_L23_001DEC40 & 0x3F) == (((s32)m >> 8) & 0x3F)) {
-                *(u128_t *)v->x2C0 = *(u128_t *)&D_001A4BE0.v80;
-                v->x254 = func_0038D160(D_001A4BE0.v80.v[0] - *(f32 *)(m + 0x10), D_001A4BE0.v80.v[1] - *(f32 *)(m + 0x14));
+        if (!(*(f32 *)(*(u8 **)(D_L23_001DE2D0 + 0x68) + 0x30) <= 0.0f) && vars->x24C != 0) {
+            if ((D_L23_001DEC40 & 0x3F) == (((s32)moby >> 8) & 0x3F)) {
+                *(u128_t *)vars->x2C0 = *(u128_t *)&D_001A4BE0.v80;
+                vars->x254 = func_0038D160(D_001A4BE0.v80.v[0] - *(f32 *)(moby + 0x10), D_001A4BE0.v80.v[1] - *(f32 *)(moby + 0x14));
             }
-            func_L23_003A53D0(m, v->x2C0, v->x254, D_L23_001DE034);
+            func_L23_003A53D0(moby, vars->x2C0, vars->x254, D_L23_001DE034);
         } else {
-            func_L23_003A53D0(m, v->x2C0, v->x254, D_L23_001DE034);
+            func_L23_003A53D0(moby, vars->x2C0, vars->x254, D_L23_001DE034);
         }
         {
-            f32 dist = func_L01_0040E570(m + 0x10, &D_001A4BE0.v80);
+            f32 dist = func_L01_0040E570(moby + 0x10, &D_001A4BE0.v80);
             if (!(*(f32 *)(*(u8 **)(D_L23_001DE2D0 + 0x68) + 0x30) <= 0.0f) && dist < D_L23_001DE040) {
-                func_L01_004450F0(m, 2, 1);
+                func_L01_004450F0(moby, 2, 1);
             }
         }
         break;
     case 2:
-        if (func_L01_004561B8(m) != 0) {
-            if (m[0x43] != 0) {
-                func_003C3A10(m, 0, 0, 0x11);
+        if (func_L01_004561B8(moby) != 0) {
+            if (moby[0x43] != 0) {
+                func_003C3A10(moby, 0, 0, 0x11);
             }
-            v->x250 = D_001A71A0[0];
+            vars->x250 = D_001A71A0[0];
         }
-        if ((D_L23_001DEC40 & 0x1F) == (((s32)m >> 8) & 0x1F)) {
-            *(u128_t *)v->x2C0 = *(u128_t *)&D_001A4BE0.v80;
-            v->x254 = func_0038D160(D_001A4BE0.v80.v[0] - *(f32 *)(m + 0x10), D_001A4BE0.v80.v[1] - *(f32 *)(m + 0x14));
-            t[0] = func_0038D098(v->x254) * (D_L23_001DE054 - 1.0f);
-            t[1] = func_0038D0B0(v->x254) * (D_L23_001DE054 - 1.0f);
+        if ((D_L23_001DEC40 & 0x1F) == (((s32)moby >> 8) & 0x1F)) {
+            *(u128_t *)vars->x2C0 = *(u128_t *)&D_001A4BE0.v80;
+            vars->x254 = func_0038D160(D_001A4BE0.v80.v[0] - *(f32 *)(moby + 0x10), D_001A4BE0.v80.v[1] - *(f32 *)(moby + 0x14));
+            t[0] = func_0038D098(vars->x254) * (D_L23_001DE054 - 1.0f);
+            t[1] = func_0038D0B0(vars->x254) * (D_L23_001DE054 - 1.0f);
             t[2] = 0;
-            vec_sub_ab(v->x2C0, v->x2C0, t);
+            vec_sub_ab(vars->x2C0, vars->x2C0, t);
         }
-        func_L23_003A53D0(m, v->x2C0, v->x254, D_L23_001DE038);
-        func_L01_004450F0(m, 3, 2);
+        func_L23_003A53D0(moby, vars->x2C0, vars->x254, D_L23_001DE038);
+        func_L01_004450F0(moby, 3, 2);
         break;
     case 3:
-        if (func_L01_004561B8(m) != 0) {
-            if (m[0x43] != 0) {
-                func_003C3A10(m, 0, 0, 8);
+        if (func_L01_004561B8(moby) != 0) {
+            if (moby[0x43] != 0) {
+                func_003C3A10(moby, 0, 0, 8);
             }
         }
-        if ((D_L23_001DEC40 & 7) == (((s32)m >> 8) & 7)) {
-            v->x2C0[0] = func_0038D098(D_001A4BE0.v90.v[2] + v->x244) * D_L23_001DE044;
-            v->x2C0[1] = func_0038D0B0(D_001A4BE0.v90.v[2] + v->x244) * D_L23_001DE044;
-            v->x2C0[2] = 0;
-            vec_add_ab(v->x2C0, v->x2C0, &D_001A4BE0.v80);
-            v->x254 = func_0038D160(D_001A4BE0.v80.v[0] - *(f32 *)(m + 0x10), D_001A4BE0.v80.v[1] - *(f32 *)(m + 0x14));
+        if ((D_L23_001DEC40 & 7) == (((s32)moby >> 8) & 7)) {
+            vars->x2C0[0] = func_0038D098(D_001A4BE0.v90.v[2] + vars->x244) * D_L23_001DE044;
+            vars->x2C0[1] = func_0038D0B0(D_001A4BE0.v90.v[2] + vars->x244) * D_L23_001DE044;
+            vars->x2C0[2] = 0;
+            vec_add_ab(vars->x2C0, vars->x2C0, &D_001A4BE0.v80);
+            vars->x254 = func_0038D160(D_001A4BE0.v80.v[0] - *(f32 *)(moby + 0x10), D_001A4BE0.v80.v[1] - *(f32 *)(moby + 0x14));
         }
-        func_L23_003A53D0(m, v->x2C0, v->x254, D_L23_001DE03C);
+        func_L23_003A53D0(moby, vars->x2C0, vars->x254, D_L23_001DE03C);
         {
             f32 dist;
 
-            dist = func_L01_0040E570(m + 0x10, &D_001A4BE0.v80);
+            dist = func_L01_0040E570(moby + 0x10, &D_001A4BE0.v80);
             if (dist < D_L23_001DE050) {
-                func_L01_004450F0(m, 4, -1);
+                func_L01_004450F0(moby, 4, -1);
             } else if (D_L23_001DE058 < dist) {
-                func_L01_004450F0(m, 2, 1);
+                func_L01_004450F0(moby, 2, 1);
             }
         }
         break;
     case 5:
-        if (func_L01_004561B8(m) != 0) {
-            if (m[0x43] != 0) {
-                func_003C3A10(m, 0, 0, 8);
+        if (func_L01_004561B8(moby) != 0) {
+            if (moby[0x43] != 0) {
+                func_003C3A10(moby, 0, 0, 8);
             }
         }
-        if ((D_L23_001DEC40 & 7) == (((s32)m >> 8) & 7)) {
-            *(u128_t *)v->x2C0 = *(u128_t *)&D_001A4BE0.v80;
-            v->x254 = func_0038D160(D_001A4BE0.v80.v[0] - *(f32 *)(m + 0x10), D_001A4BE0.v80.v[1] - *(f32 *)(m + 0x14));
-            t[0] = func_0038D098(v->x254) * D_L23_001DE054;
-            t[1] = func_0038D0B0(v->x254) * D_L23_001DE054;
+        if ((D_L23_001DEC40 & 7) == (((s32)moby >> 8) & 7)) {
+            *(u128_t *)vars->x2C0 = *(u128_t *)&D_001A4BE0.v80;
+            vars->x254 = func_0038D160(D_001A4BE0.v80.v[0] - *(f32 *)(moby + 0x10), D_001A4BE0.v80.v[1] - *(f32 *)(moby + 0x14));
+            t[0] = func_0038D098(vars->x254) * D_L23_001DE054;
+            t[1] = func_0038D0B0(vars->x254) * D_L23_001DE054;
             t[2] = 0;
-            vec_sub_ab(v->x2C0, v->x2C0, t);
+            vec_sub_ab(vars->x2C0, vars->x2C0, t);
         }
-        func_L23_003A53D0(m, v->x2C0, v->x254, D_L23_001DE034);
+        func_L23_003A53D0(moby, vars->x2C0, vars->x254, D_L23_001DE034);
         {
             f32 dist;
 
-            dist = func_L01_0040E570(m + 0x10, &D_001A4BE0.v80);
+            dist = func_L01_0040E570(moby + 0x10, &D_001A4BE0.v80);
             if (D_L23_001DE058 < dist) {
-                func_L01_004450F0(m, 2, 1);
+                func_L01_004450F0(moby, 2, 1);
             } else if (D_L23_001DE050 < dist) {
-                func_L01_004450F0(m, 4, -1);
+                func_L01_004450F0(moby, 4, -1);
             }
         }
         break;
     case 4:
-        if (func_L01_004561B8(m) != 0) {
-            if (m[0x43] != 0) {
-                func_003C3A10(m, 0, 0, 8);
+        if (func_L01_004561B8(moby) != 0) {
+            if (moby[0x43] != 0) {
+                func_003C3A10(moby, 0, 0, 8);
             }
         }
-        keep = 0;
-        d = func_L01_0040E570(m + 0x10, &D_001A4BE0.v80);
-        if (D_L23_001DE090 < 9 && d < D_L23_001DE058 && D_L23_001DE048 < d) {
-            if (func_0038DBA0(*(f32 *)(m + 0xF8), func_0038D160(D_001A4BE0.v80.v[0] - *(f32 *)(m + 0x10), D_001A4BE0.v80.v[1] - *(f32 *)(m + 0x14))) < 0.5235988f) {
-                keep = 1;
+        keep_firing_position = 0;
+        hero_distance = func_L01_0040E570(moby + 0x10, &D_001A4BE0.v80);
+        if (D_L23_001DE090 < 9 && hero_distance < D_L23_001DE058 && D_L23_001DE048 < hero_distance) {
+            if (func_0038DBA0(*(f32 *)(moby + 0xF8), func_0038D160(D_001A4BE0.v80.v[0] - *(f32 *)(moby + 0x10), D_001A4BE0.v80.v[1] - *(f32 *)(moby + 0x14))) < 0.5235988f) {
+                keep_firing_position = 1;
             }
         }
-        if ((D_L23_001DEC40 & 7) == (((s32)m >> 8) & 7)) {
-            a = func_0038D160(*(f32 *)(m + 0x10) - D_001A4BE0.v80.v[0], *(f32 *)(m + 0x14) - D_001A4BE0.v80.v[1]);
-            func_L01_00448690(&a, 0, D_001A4BE0.v90.v[2] + v->x244, 0.34906584f);
-            v->x2C0[0] = func_0038D098(a) * D_L23_001DE04C;
-            v->x2C0[1] = func_0038D0B0(a) * D_L23_001DE04C;
-            v->x2C0[2] = 0;
-            vec_add_ab(v->x2C0, v->x2C0, &D_001A4BE0.v80);
-            v->x254 = func_0038D160(D_001A4BE0.v80.v[0] - *(f32 *)(m + 0x10), D_001A4BE0.v80.v[1] - *(f32 *)(m + 0x14));
+        if ((D_L23_001DEC40 & 7) == (((s32)moby >> 8) & 7)) {
+            a = func_0038D160(*(f32 *)(moby + 0x10) - D_001A4BE0.v80.v[0], *(f32 *)(moby + 0x14) - D_001A4BE0.v80.v[1]);
+            func_L01_00448690(&a, 0, D_001A4BE0.v90.v[2] + vars->x244, 0.34906584f);
+            vars->x2C0[0] = func_0038D098(a) * D_L23_001DE04C;
+            vars->x2C0[1] = func_0038D0B0(a) * D_L23_001DE04C;
+            vars->x2C0[2] = 0;
+            vec_add_ab(vars->x2C0, vars->x2C0, &D_001A4BE0.v80);
+            vars->x254 = func_0038D160(D_001A4BE0.v80.v[0] - *(f32 *)(moby + 0x10), D_001A4BE0.v80.v[1] - *(f32 *)(moby + 0x14));
         }
-        func_L23_003A53D0(m, v->x2C0, v->x254, D_L23_001DE034);
-        if (keep == 0) {
-            if (1.0f < D_L23_001DE0A0 && d < D_L23_001DE048) {
-                func_L01_004450F0(m, 5, -1);
+        func_L23_003A53D0(moby, vars->x2C0, vars->x254, D_L23_001DE034);
+        if (keep_firing_position == 0) {
+            if (1.0f < D_L23_001DE0A0 && hero_distance < D_L23_001DE048) {
+                func_L01_004450F0(moby, 5, -1);
             } else {
-                func_L01_004450F0(m, 2, 1);
+                func_L01_004450F0(moby, 2, 1);
             }
         }
-        if (func_L01_0044E1B8(m, D_L23_001DE030) != 0) {
+        if (func_L01_0044E1B8(moby, D_L23_001DE030) != 0) {
             b[0] = *(u128_t *)&D_001A4BE0.v80;
             b[1] = *(u128_t *)&D_001A4BE0.vE0;
             func_003C4098(t, &b[0], &b[1], func_003824E0(0.4f, 1.2f));
-            func_L23_003A5328(m, t);
+            func_L23_003A5328(moby, t);
         }
         break;
     case 6:
-        r = func_L01_00454370(m, &v->x160);
-        if (r & 1) {
-            func_L23_003A5590(m);
-        } else if (r & 2) {
-            func_L01_004450F0(m, 2, 1);
+        knockback = func_L01_00454370(moby, &vars->x160);
+        if (knockback & 1) {
+            func_L23_003A5590(moby);
+        } else if (knockback & 2) {
+            func_L01_004450F0(moby, 2, 1);
         }
-        func_L23_003A53D0(m, (f32 *)(m + 0x10), *(f32 *)(m + 0xF8), D_L23_001DE03C);
+        func_L23_003A53D0(moby, (f32 *)(moby + 0x10), *(f32 *)(moby + 0xF8), D_L23_001DE03C);
         break;
     case 7:
-        if (func_L01_004561B8(m) != 0) {
+        if (func_L01_004561B8(moby) != 0) {
             D_L23_001DE094 = D_L23_001DE094 - 1 < 0 ? 0 : D_L23_001DE094 - 1;
         }
         if (D_L23_001DE094 < D_L23_001DE09C && D_L23_001DE098 != 0 && D_L23_001DE0A8 <= D_L23_001DEC40) {
             if (D_L23_001DE0A0 <= 1.0f) {
                 D_L23_001DE0A8 = D_L23_001DEC40 + 0x32;
             }
-            v->x24C = 1.0f <= D_L23_001DE0A0;
-            func_L01_004450F0(m, 8, -1);
+            vars->x24C = 1.0f <= D_L23_001DE0A0;
+            func_L01_004450F0(moby, 8, -1);
         }
         break;
     case 8:
-        path = &D_L23_001DED4C->paths[v->x248];
+        path = &D_L23_001DED4C->paths[vars->x248];
         start = D_L23_001DE0A4;
         do {
             id = path->ids[D_L23_001DE0A4];
@@ -370,50 +375,50 @@ void func_L23_003A4460(u8 *m)
             if (D_L23_001DE0A4 >= path->count) {
                 D_L23_001DE0A4 = 0;
             }
-            ok = 1;
-            range = func_L01_0040E570(&node->pos, &D_001A4BE0.v80);
-            if (range < D_L23_001DE070) {
-                ok = 0;
+            free = 1;
+            node_distance = func_L01_0040E570(&node->pos, &D_001A4BE0.v80);
+            if (node_distance < D_L23_001DE070) {
+                free = 0;
             }
-            ang = func_0038D160(node->pos.v[0] - D_001A4BE0.v80.v[0], node->pos.v[1] - D_001A4BE0.v80.v[1]);
-            if (range < D_L23_001DE074) {
-                if (fabs_asm(func_0038DB00(D_001A4BE0.v90.v[2], ang)) < 0.785398f) {
-                    ok = 0;
+            angle_from_hero = func_0038D160(node->pos.v[0] - D_001A4BE0.v80.v[0], node->pos.v[1] - D_001A4BE0.v80.v[1]);
+            if (node_distance < D_L23_001DE074) {
+                if (fabs_asm(func_0038DB00(D_001A4BE0.v90.v[2], angle_from_hero)) < 0.785398f) {
+                    free = 0;
                 }
             }
-            p = D_L23_0021C0E0[m[0x21]];
-            while (m[0x21] != 0xFF && m[0x21] <= D_L23_001DF198 && p != 0 &&
-                   ((s16)p[-1] >= 0 || p == D_L23_0021C0E0[m[0x21]])) {
-                o = D_L23_001DF15C + ((*p & 0x7FFF) << 8);
-                if (o == 0) {
+            member = D_L23_0021C0E0[moby[0x21]];
+            while (moby[0x21] != 0xFF && moby[0x21] <= D_L23_001DF198 && member != 0 &&
+                   ((s16)member[-1] >= 0 || member == D_L23_0021C0E0[moby[0x21]])) {
+                other = D_L23_001DF15C + ((*member & 0x7FFF) << 8);
+                if (other == 0) {
                     break;
                 }
-                if (o != m && (*(u16 *)(o + 0x34) & 1) == 0) {
-                    if (func_00382380(o + 0x10, id, 0) != 0) {
-                        ok = 0;
+                if (other != moby && (*(u16 *)(other + 0x34) & 1) == 0) {
+                    if (func_00382380(other + 0x10, id, 0) != 0) {
+                        free = 0;
                         break;
                     }
                 }
-                p++;
+                member++;
             }
-            if (ok != 0) {
-                *(u128_t *)v->x2C0 = *(u128_t *)(m + 0x10) = *(u128_t *)v->x2B0 = *(u128_t *)&node->pos;
-                ((V4_3A4460 *)(m + 0x10))->v[2] = func_003C3D30(m + 0x10, 0, 0, 0.5f) + v->x70;
+            if (free != 0) {
+                *(u128_t *)vars->x2C0 = *(u128_t *)(moby + 0x10) = *(u128_t *)vars->x2B0 = *(u128_t *)&node->pos;
+                ((V4_3A4460 *)(moby + 0x10))->v[2] = func_003C3D30(moby + 0x10, 0, 0, 0.5f) + vars->x70;
                 D_L23_001DE094 += 1;
                 if (D_L23_001DE098 > 0) {
                     D_L23_001DE098 -= 1;
                 }
-                v->x160.x38 = 0;
-                *(u16 *)(m + 0x34) &= 0xFFBE;
-                *(u16 *)(m + 0x34) |= *(u16 *)(*(u8 **)(m + 0x24) + 0x44) & 0x1000;
-                *(s32 *)(m + 0x98) = *(s32 *)(*(u8 **)(m + 0x24) + 0x10);
-                func_L01_004450F0(m, 1, 0);
+                vars->x160.x38 = 0;
+                *(u16 *)(moby + 0x34) &= 0xFFBE;
+                *(u16 *)(moby + 0x34) |= *(u16 *)(*(u8 **)(moby + 0x24) + 0x44) & 0x1000;
+                *(s32 *)(moby + 0x98) = *(s32 *)(*(u8 **)(moby + 0x24) + 0x10);
+                func_L01_004450F0(moby, 1, 0);
                 break;
             }
         } while (D_L23_001DE0A4 != start);
         break;
     }
-    func_L23_003A5290(m);
+    func_L23_003A5290(moby);
 }
 /* localdecomp:end func_L23_003A4460 */
 
@@ -427,29 +432,31 @@ extern f32 func_0038DB00(f32, f32);
 extern void func_L01_004450F0(u8 *, s32, s32);
 
 
-void func_L23_003A5008(u8 *m) {
-    S_3A5008 *v = *(S_3A5008 **)(m + 0x68);
-    if (m[0x20] == 0) {
-        func_L23_003A5110(m);
+/* Common per-frame work for the enemy: initializes it, handles hits, keeps the count of enemies
+   in state 2, and sends it back to wandering once the moby at D_L23_001DE2D0 has no health left. */
+void func_L23_003A5008(u8 *moby) {
+    S_3A5008 *vars = *(S_3A5008 **)(moby + 0x68);
+    if (moby[0x20] == 0) {
+        func_L23_003A5110(moby);
     }
-    if (m[0x95] != 4) {
-        func_L01_00452FB0(m, &v->x160, 0, 0, 0);
-        if (m[0x31] != 0) {
-            func_0038D750(v->x260.x10, 2, v->x25C);
-            v->x25C = func_0038DB00(v->x25C, D_L23_001DE02C);
+    if (moby[0x95] != 4) {
+        func_L01_00452FB0(moby, &vars->x160, 0, 0, 0);
+        if (moby[0x31] != 0) {
+            func_0038D750(vars->x260.x10, 2, vars->x25C);
+            vars->x25C = func_0038DB00(vars->x25C, D_L23_001DE02C);
         }
     }
-    if (v->x2A0 != 0) {
-        if (m[0x95] != 2) {
-            v->x2A0 = 0;
+    if (vars->x2A0 != 0) {
+        if (moby[0x95] != 2) {
+            vars->x2A0 = 0;
             D_L23_001DE090--;
         }
-    } else if (m[0x95] == 2) {
-        v->x2A0 = 1;
+    } else if (moby[0x95] == 2) {
+        vars->x2A0 = 1;
         D_L23_001DE090++;
     }
-    if (m[0x95] != 4 && *(f32 *)(*(u8 **)(D_L23_001DE2D0 + 0x68) + 0x30) <= 0.0f) {
-        func_L01_004450F0(m, 1, 0);
+    if (moby[0x95] != 4 && *(f32 *)(*(u8 **)(D_L23_001DE2D0 + 0x68) + 0x30) <= 0.0f) {
+        func_L01_004450F0(moby, 1, 0);
     }
 }
 /* localdecomp:end func_L23_003A5008 */
@@ -481,52 +488,54 @@ extern void func_L01_0045BD78(void *, f32, f32, f32, f32);
 extern f32 func_00382538(void);
 extern void func_L01_0043A430(u8 *, s32, u8 *);
 
-void func_L23_003A5110(u8 *m)
+/* Initializes the enemy: scale, walker and knockback settings, cleared variables and wave
+   counters, then puts it in state 7 to wait for spawning. */
+void func_L23_003A5110(u8 *moby)
 {
-    S_3A5008 *v;
+    S_3A5008 *vars;
 
-    *(f32 *)(m + 0x2C) = *(f32 *)(m + 0x2C) * D_L23_001DE028;
-    *(s16 *)(m + 0x7C) = 0xFF;
-    v = *(S_3A5008 **)(m + 0x68);
-    v->x160.x10 = 6;
-    v->x160.x48 = 3;
-    v->x160.x3C = 0.15f;
-    v->x160.x30 = 0.5f;
-    v->x160.x34 = 0.5f;
-    if (v->x34 == 0) {
-        v->x34 = 1;
-        v->x30 = 1.0f;
+    *(f32 *)(moby + 0x2C) = *(f32 *)(moby + 0x2C) * D_L23_001DE028;
+    *(s16 *)(moby + 0x7C) = 0xFF;
+    vars = *(S_3A5008 **)(moby + 0x68);
+    vars->x160.x10 = 6;
+    vars->x160.x48 = 3;
+    vars->x160.x3C = 0.15f;
+    vars->x160.x30 = 0.5f;
+    vars->x160.x34 = 0.5f;
+    if (vars->x34 == 0) {
+        vars->x34 = 1;
+        vars->x30 = 1.0f;
     }
-    v->x74 = -D_L23_001DE06C;
-    v->xA0 = 0.08726646f;
-    v->xA8 |= 0x514;
-    v->x78 = 20.0f;
-    v->x7C = 20.0f;
-    v->x80 = 1.5707964f;
-    v->xA4 = 0.5f;
-    v->x70 = D_L23_001DE06C;
-    v->x9C = 0;
-    func_L01_0045BD78(m, D_L23_001DE07C, D_L23_001DE078, D_L23_001DE084, D_L23_001DE080);
-    v->x244 = func_00382538() * 0.5f;
-    v->x240 = 0;
-    v->x24C = 0;
-    v->x250 = 0;
-    v->x254 = 0;
-    v->x25C = 0.0f;
-    qzero(v->x2B0);
-    qzero(v->x2C0);
-    qzero(v->x2D0);
-    v->x2A4 = 0;
-    v->x2A0 = 0;
-    v->x2AC = -1;
-    func_L01_0043A430(m, 0, (u8 *)&v->x260);
+    vars->x74 = -D_L23_001DE06C;
+    vars->xA0 = 0.08726646f;
+    vars->xA8 |= 0x514;
+    vars->x78 = 20.0f;
+    vars->x7C = 20.0f;
+    vars->x80 = 1.5707964f;
+    vars->xA4 = 0.5f;
+    vars->x70 = D_L23_001DE06C;
+    vars->x9C = 0;
+    func_L01_0045BD78(moby, D_L23_001DE07C, D_L23_001DE078, D_L23_001DE084, D_L23_001DE080);
+    vars->x244 = func_00382538() * 0.5f;
+    vars->x240 = 0;
+    vars->x24C = 0;
+    vars->x250 = 0;
+    vars->x254 = 0;
+    vars->x25C = 0.0f;
+    qzero(vars->x2B0);
+    qzero(vars->x2C0);
+    qzero(vars->x2D0);
+    vars->x2A4 = 0;
+    vars->x2A0 = 0;
+    vars->x2AC = -1;
+    func_L01_0043A430(moby, 0, (u8 *)&vars->x260);
     D_L23_001DE0A0 = 0.5f;
     D_L23_001DE090 = 0;
     D_L23_001DE094 = 0;
     D_L23_001DE0A8 = 0;
     D_L23_001DE098 = 0;
     D_L23_001DE09C = 0;
-    func_L01_004450F0(m, 7, 4);
+    func_L01_004450F0(moby, 7, 4);
 }
 /* localdecomp:end func_L23_003A5110 */
 
@@ -536,19 +545,21 @@ f32 func_L01_0040E548(void *, void *);
 void func_L01_004472C0(void *);
 extern u8 D_L23_001E1A40[];
 
-void func_L23_003A5290(void *arg0) {
-    u8 *temp_s1;
-    u16 temp_v1;
+/* End-of-update housekeeping: probes the ground when the moby is drawn and near D_L23_001E1A40
+   (probably the camera), ticks a timer and advances the saturating counter at +0x96. */
+void func_L23_003A5290(void *moby) {
+    u8 *vars;
+    u16 frames;
 
-    temp_s1 = *(u8 **)((u8 *)arg0 + 0x68);
-    if (((*(u8 *)((u8 *)arg0 + 0x31)) != 0) && (func_L01_0040E548(D_L23_001E1A40, arg0 + 0x10) < 1024.0f)) {
-        func_L01_004472C0(arg0);
-        *(s8 *)((u8 *)arg0 + 0x6F) = 0x1E;
+    vars = *(u8 **)((u8 *)moby + 0x68);
+    if (((*(u8 *)((u8 *)moby + 0x31)) != 0) && (func_L01_0040E548(D_L23_001E1A40, moby + 0x10) < 1024.0f)) {
+        func_L01_004472C0(moby);
+        *(s8 *)((u8 *)moby + 0x6F) = 0x1E;
     }
-    func_0038CAD0(temp_s1 + 0x240);
-    temp_v1 = *(u16 *)((u8 *)arg0 + 0x96);
-    if (temp_v1 <= 0xFFFEU) {
-        *(u16 *)((u8 *)arg0 + 0x96) = (u16) (temp_v1 + 1);
+    func_0038CAD0(vars + 0x240);
+    frames = *(u16 *)((u8 *)moby + 0x96);
+    if (frames <= 0xFFFEU) {
+        *(u16 *)((u8 *)moby + 0x96) = (u16) (frames + 1);
     }
 }
 /* localdecomp:end func_L23_003A5290 */
@@ -565,17 +576,19 @@ extern void func_0038CF68(void *, void *, float);
 extern s32 func_003A52A0(s32, s32, void *);
 extern void *func_L23_0032B060(void *, void *, void *, float);
 
-void func_L23_003A5328(void *obj, void *arg1) {
+/* Fires a projectile from each of the moby's joints 1 and 2, along the joint's first axis. The
+   second argument is not used. */
+void func_L23_003A5328(void *moby, void *unused_target) {
     char matrix[64] __attribute__((aligned(16)));
-    u128_t v[2];
+    u128_t shot[2];
     s32 i;
 
     for (i = 1; i < 3; i++) {
-        func_003C2EC0(obj, i, matrix);
-        v[0] = *(u128_t *)(matrix + 0x30);
-        func_0038CF68(&v[1], matrix, D_L23_001DE064);
-        func_003A52A0(2, 0, obj);
-        func_L23_0032B060(&v[0], &v[1], &D_L23_001DE068, D_L23_001DE028);
+        func_003C2EC0(moby, i, matrix);
+        shot[0] = *(u128_t *)(matrix + 0x30);
+        func_0038CF68(&shot[1], matrix, D_L23_001DE064);
+        func_003A52A0(2, 0, moby);
+        func_L23_0032B060(&shot[0], &shot[1], &D_L23_001DE068, D_L23_001DE028);
     }
 }
 /* localdecomp:end func_L23_003A5328 */

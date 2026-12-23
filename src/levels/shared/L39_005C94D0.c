@@ -3,16 +3,16 @@
 
 /* localdecomp:start func_L39_005C94D0 */
 typedef struct {
-    f32 x0, x4, x8, xC;
-    f32 f10, f14, f18, f1C;
+    f32 vx, vy, vz, xC;
+    f32 red, green, blue, alpha;
 } S_005C94D0_v;
 typedef struct {
     u8 p0[4];
-    s32 f4;
-    u8 b8;
+    s32 color;
+    u8 roll;
     u8 p9;
     u8 pA[2];
-    f32 fC;
+    f32 size;
     f32 pos[4] __attribute__((aligned(16)));
     S_005C94D0_v v;
 } S_005C94D0;
@@ -20,107 +20,112 @@ extern vu0_q D_L39_0025F760;
 extern s32 D_L39_002429BC;
 __asm__(".extern D_L39_002429BC, 16");
 
-void func_L39_005C94D0(S_005C94D0 *o) {
+/* Updates a type 25 particle: moves it by its velocity, stops it and doubles its size if a line
+   test hits the world, otherwise applies its pull to the velocity, and fades its color channels.
+   Frees it once its alpha, lifetime or size runs out or it leaves the positive side of the
+   world. */
+void func_L39_005C94D0(S_005C94D0 *particle) {
     extern s32 func_003D3CB0(void *, void *, s32, void *, s32);
     extern void func_L39_005BC330(void *, void *, s32);
     extern void func_0038CE20(f32 *, f32 *, f32);
     extern s32 func_0038CB00(void *);
     extern void func_003CD250(void *);
     extern s32 func_L01_00448CC0(f32, f32, f32, f32);
-    S_005C94D0_v *v;
-    f32 *p;
-    f32 a, b, c;
-    s32 neg;
-    f32 newpos[4] __attribute__((aligned(16)));
-    f32 tmp[4] __attribute__((aligned(16)));
+    S_005C94D0_v *data;
+    f32 *position;
+    f32 red, green, blue;
+    s32 swapped;
+    f32 next_pos[4] __attribute__((aligned(16)));
+    f32 up[4] __attribute__((aligned(16)));
 
-    if (o != 0) {
-        v = &o->v;
-        a = v->f10;
-        b = v->f14;
-        c = v->f18;
-        neg = 0;
-        if (a < 0.0f || b < 0.0f || c < 0.0f) {
-            a = -a;
-            neg = 1;
-            b = -b;
-            c = -c;
+    if (particle != 0) {
+        data = &particle->v;
+        red = data->red;
+        green = data->green;
+        blue = data->blue;
+        swapped = 0;
+        /* Negative stored channels mark the variant in which green fades slowly and red quickly. */
+        if (red < 0.0f || green < 0.0f || blue < 0.0f) {
+            red = -red;
+            swapped = 1;
+            green = -green;
+            blue = -blue;
         }
-        o->pos[2] = o->pos[2] - v->xC;
-        v->f1C = v->f1C + 0.0f;
-        o->fC = o->fC + -120.00001f;
-        vec_add_ab(newpos, o->pos, v);
-        if (v->x0 != 0.0f || v->x4 != 0.0f || v->x8 != 0.0f) {
-            p = o->pos;
-            if (func_003D3CB0(p, newpos, 6, 0, 0) != 0) {
-                *(vu0_q *)o->pos = D_L39_0025F760;
-                qzero(v);
-                o->fC = o->fC + o->fC;
+        particle->pos[2] = particle->pos[2] - data->xC;
+        data->alpha = data->alpha + 0.0f;
+        particle->size = particle->size + -120.00001f;
+        vec_add_ab(next_pos, particle->pos, data);
+        if (data->vx != 0.0f || data->vy != 0.0f || data->vz != 0.0f) {
+            position = particle->pos;
+            if (func_003D3CB0(position, next_pos, 6, 0, 0) != 0) {
+                *(vu0_q *)particle->pos = D_L39_0025F760;
+                qzero(data);
+                particle->size = particle->size + particle->size;
             } else {
                 s32 flag = D_L39_002429BC;
-                *(vu0_q *)o->pos = *(vu0_q *)newpos;
+                *(vu0_q *)particle->pos = *(vu0_q *)next_pos;
                 if (flag != 0) {
-                    func_L39_005BC330(p, tmp, 0);
-                    if (v->xC != 0.0f) {
-                        func_0038CE20(tmp, tmp, -v->xC);
-                        vec_add_ab(v, v, tmp);
+                    func_L39_005BC330(position, up, 0);
+                    if (data->xC != 0.0f) {
+                        func_0038CE20(up, up, -data->xC);
+                        vec_add_ab(data, data, up);
                     } else {
-                        func_0038CE20(tmp, tmp, 0.009072f);
-                        vec_add_ab(v, v, tmp);
+                        func_0038CE20(up, up, 0.009072f);
+                        vec_add_ab(data, data, up);
                     }
                 } else {
-                    f32 k = v->xC;
+                    f32 k = data->xC;
                     if (k != 0.0f) {
-                        v->x8 = v->x8 + k;
+                        data->vz = data->vz + k;
                     } else {
-                        v->x8 = v->x8 + -0.009072f;
+                        data->vz = data->vz + -0.009072f;
                     }
                 }
             }
         }
-        if (v->f1C <= 0.0f || func_0038CB00((u8 *)o + 0xA) != 0 || o->fC < 0.0f || newpos[0] < 0.01f ||
-            newpos[1] < 0.01f || newpos[2] < 0.01f) {
-            func_003CD250(o);
+        if (data->alpha <= 0.0f || func_0038CB00((u8 *)particle + 0xA) != 0 || particle->size < 0.0f || next_pos[0] < 0.01f ||
+            next_pos[1] < 0.01f || next_pos[2] < 0.01f) {
+            func_003CD250(particle);
             return;
         }
-        if (neg == 0) {
-            a += -0.012f;
-            if (a < 0.0f) {
-                a = 0.0f;
+        if (swapped == 0) {
+            red += -0.012f;
+            if (red < 0.0f) {
+                red = 0.0f;
             }
-            b += -0.036012f;
-            if (b < 0.0f) {
-                b = 0.0f;
+            green += -0.036012f;
+            if (green < 0.0f) {
+                green = 0.0f;
             }
         } else {
-            b += -0.012f;
-            if (b < 0.0f) {
-                b = 0.0f;
+            green += -0.012f;
+            if (green < 0.0f) {
+                green = 0.0f;
             }
-            a += -0.036012f;
-            if (a < 0.0f) {
-                a = 0.0f;
+            red += -0.036012f;
+            if (red < 0.0f) {
+                red = 0.0f;
             }
         }
-        c += -0.060000002f;
-        if (c < 0.0f) {
-            c = 0.0f;
+        blue += -0.060000002f;
+        if (blue < 0.0f) {
+            blue = 0.0f;
         }
-        v->f1C = v->f1C + 0.0f;
-        if (v->f1C < 0.0f) {
-            v->f1C = 0.0f;
+        data->alpha = data->alpha + 0.0f;
+        if (data->alpha < 0.0f) {
+            data->alpha = 0.0f;
         }
-        o->f4 = func_L01_00448CC0(a, b, c, v->f1C);
-        if (neg > 0) {
-            v->f10 = -a;
-            v->f14 = -b;
-            v->f18 = -c;
+        particle->color = func_L01_00448CC0(red, green, blue, data->alpha);
+        if (swapped > 0) {
+            data->red = -red;
+            data->green = -green;
+            data->blue = -blue;
         } else {
-            v->f10 = a;
-            v->f14 = b;
-            v->f18 = c;
+            data->red = red;
+            data->green = green;
+            data->blue = blue;
         }
-        o->b8 = o->b8 - 1;
+        particle->roll = particle->roll - 1;
     }
 }
 /* localdecomp:end func_L39_005C94D0 */

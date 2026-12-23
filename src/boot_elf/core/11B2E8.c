@@ -340,18 +340,20 @@ typedef struct {
 } F_11B2E8;
 extern void *D_0013D770[];
 extern s32 func_0011CE78();
+/* Writes formatted text into str, adds the terminating zero and returns the result of the
+   formatting routine. */
 s32 func_0011B2E8(char *str, const char *fmt, ...) {
-    F_11B2E8 f;
-    s32 ret;
+    F_11B2E8 file;
+    s32 result;
     char *ap;
-    f.flags = 0x208;
-    f.base = f.p = (u8 *)str;
-    f.size = f.w = 0x7FFFFFFF;
-    f.data = D_0013D770[0];
+    file.flags = 0x208;
+    file.base = file.p = (u8 *)str;
+    file.size = file.w = 0x7FFFFFFF;
+    file.data = D_0013D770[0];
     ap = (char *)__builtin_next_arg(fmt) - 0x30;
-    ret = func_0011CE78(&f, fmt, ap);
-    *f.p = 0;
-    return ret;
+    result = func_0011CE78(&file, fmt, ap);
+    *file.p = 0;
+    return result;
 }
 /* localdecomp:end func_0011B2E8 */
 
@@ -365,14 +367,16 @@ typedef struct {
     void *reent;
 } F_11B378;
 extern long func_0011AFB8(void *, s32, void *, s32);
-s32 func_0011B378(F_11B378 *fp, void *buf, s32 n) {
-    s32 ret = func_0011AFB8(fp->reent, fp->file, buf, n);
-    if (ret >= 0) {
-        fp->off += ret;
+/* Read callback for a file stream: reads up to n bytes into buf and advances the cached offset,
+   or drops the offset-valid flag (0x1000) on failure. */
+s32 func_0011B378(F_11B378 *fp, void *buf, s32 count) {
+    s32 result = func_0011AFB8(fp->reent, fp->file, buf, count);
+    if (result >= 0) {
+        fp->off += result;
     } else {
         fp->flags &= ~0x1000;
     }
-    return ret;
+    return result;
 }
 /* localdecomp:end func_0011B378 */
 
@@ -386,12 +390,14 @@ typedef struct {
 } F_11B3E0;
 extern long func_00119330(void *, s32, s32, s32);
 extern long func_0011E860(void *, s32, char *, s32);
-s32 func_0011B3E0(void *cookie, char *buf, s32 n) {
+/* Write callback for a file stream: in append mode (0x100) seeks to the end first, then writes n
+   bytes from buf. */
+s32 func_0011B3E0(void *cookie, char *buf, s32 count) {
     register F_11B3E0 *fp = cookie;
     if (fp->flags & 0x100)
         func_00119330(fp->reent, fp->file, 0, 2);
     fp->flags &= ~0x1000;
-    return func_0011E860(fp->reent, fp->file, buf, n);
+    return func_0011E860(fp->reent, fp->file, buf, count);
 }
 /* localdecomp:end func_0011B3E0 */
 
@@ -405,27 +411,30 @@ typedef struct File_0011B460 {
     void *data;
 } File_0011B460;
 
-long func_0011B460(File_0011B460 *fp, s32 off, s32 whence)
+/* Seek callback for a file stream: seeks and caches the new offset with the offset-valid flag
+   (0x1000) set, or clears the flag on failure. */
+long func_0011B460(File_0011B460 *fp, s32 offset, s32 whence)
 {
     extern long func_00119330(void *, s32, s32, s32);
-    long ret;
+    long result;
 
-    ret = func_00119330(fp->data, fp->file, off, whence);
-    if (ret == -1) {
+    result = func_00119330(fp->data, fp->file, offset, whence);
+    if (result == -1) {
         fp->flags &= ~0x1000;
     } else {
         fp->flags |= 0x1000;
-        fp->offset = ret;
+        fp->offset = result;
     }
-    return ret;
+    return result;
 }
 /* localdecomp:end func_0011B460 */
 
 /* localdecomp:start func_0011B4C8 */
 extern s32 func_00117170(void *, s32);
 
-s32 func_0011B4C8(F_118838 *ptr) {
-    return func_00117170(ptr->data, ptr->file);
+/* Close callback for a file stream: closes its file descriptor. */
+s32 func_0011B4C8(F_118838 *fp) {
+    return func_00117170(fp->data, fp->file);
 }
 /* localdecomp:end func_0011B4C8 */
 

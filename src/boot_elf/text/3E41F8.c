@@ -129,6 +129,9 @@ extern void func_11B2E8(void *, char *, s32);
 /* localdecomp:start func_003E41F8 */
 __asm__(".extern D_001D9550, 4");
 __asm__(".extern D_001D9558, 4");
+/* Updates the health HUD: splits the bar by health over maximum (or a vehicle's health when the
+   hero drives one), sets the digit glyphs and the maximum text, lays them out, and makes them
+   pulse red while health is under 15%. */
 void func_003E41F8(void) {
     extern R_3DE8F0 *func_00382728(M_3DE8F0 *);
     extern void func_003E5428(f32 *, f32);
@@ -143,65 +146,65 @@ void func_003E41F8(void) {
     extern f32 func_0038D478(f32);
     extern s32 func_0038DFB8(s32, s32, f32);
     extern s32 func_003E8128(s32, s32);
-    s32 current = D_1A4BE0[0].x2850;
-    s32 maximum;
+    s32 health_points = D_1A4BE0[0].x2850;
+    s32 max_health;
     s32 initial;
-    s32 ones, tens, hundreds, showHundreds, digit, color;
-    f32 bar0, bar1, x0, y, x1;
-    f32 start, left, pulse, health, capacity, first, center, fade;
+    s32 ones_glyph, tens_glyph, hundreds_glyph, show_hundreds, digit, digit_colour;
+    f32 filled_width, filled_width_2, x0, y, x1;
+    f32 start, left, row_width, health_value, max_value, first, center, pulse_level;
     if ((u8)(D_1A4BE0[0].x25E4 ^ 1) == 0) initial = 4;
     else initial = D_00142668[0];
-    maximum = initial;
+    max_health = initial;
     if (D_1A4BE0[0].x25C4 == 0x31 && D_1A4BE0[0].x19E0 &&
         (D_1A4BE0[0].x19E0->xAA == 0x1A17 || D_1A4BE0[0].x19E0->xAA == 0x107E)) {
-        R_3DE8F0 *r = func_00382728(D_1A4BE0[0].x19E0);
-        if (r) {
-            current = (s32)(r->f0 * 100.0f / r->h4);
-            maximum = 100;
+        R_3DE8F0 *damage_record = func_00382728(D_1A4BE0[0].x19E0);
+        if (damage_record) {
+            health_points = (s32)(damage_record->f0 * 100.0f / damage_record->h4);
+            max_health = 100;
         }
     }
-    health = current;
-    capacity = maximum;
+    health_value = health_points;
+    max_value = max_health;
     if (D_142CA0[0].x20 == 0) {
-        bar0 = health / capacity * 0.230333f;
-        func_003E5428(&bar0, 0.230333f);
-        func_003E85A8(0x9000A, 0.230333f - bar0, 0.05f);
+        filled_width = health_value / max_value * 0.230333f;
+        func_003E5428(&filled_width, 0.230333f);
+        func_003E85A8(0x9000A, 0.230333f - filled_width, 0.05f);
         func_003E7770(0x9000A, 0.615581036f, 0.0739995018f);
-        func_003E85A8(0x9000B, bar0, 0.05f);
+        func_003E85A8(0x9000B, filled_width, 0.05f);
         func_003E7770(0x9000B, 0.385248005f, 0.0739995018f);
         func_003E7DD0(0x90008, 0);
     } else {
-        bar1 = health / capacity * 0.226833001f;
-        func_003E5428(&bar1, 0.226833001f);
-        func_003E85A8(0x9000A, 0.226833001f - bar1, 0.05f);
+        filled_width_2 = health_value / max_value * 0.226833001f;
+        func_003E5428(&filled_width_2, 0.226833001f);
+        func_003E85A8(0x9000A, 0.226833001f - filled_width_2, 0.05f);
         func_003E7770(0x9000A, 0.587747991f, 0.0739995018f);
-        func_003E85A8(0x9000B, bar1, 0.05f);
+        func_003E85A8(0x9000B, filled_width_2, 0.05f);
         func_003E7770(0x9000B, 0.360915005f, 0.0739995018f);
         func_003E7DD0(0x90008, 1);
         func_003E7770(0x90008, 0.598917007f, 0.074000001f);
     }
-    digit = current / 10;
-    ones = func_003E41E8(current % 10);
-    tens = func_003E41E8(digit % 10);
-    digit = (current / 100) % 10;
-    showHundreds = digit != 0;
-    hundreds = func_003E41E8(digit);
-    func_003E8200(0x90003, ones);
-    func_003E8200(0x90004, tens);
-    func_003E8200(0x90005, hundreds);
-    func_003E7BF0(0x90005, 1, showHundreds);
+    digit = health_points / 10;
+    ones_glyph = func_003E41E8(health_points % 10);
+    tens_glyph = func_003E41E8(digit % 10);
+    digit = (health_points / 100) % 10;
+    show_hundreds = digit != 0;
+    hundreds_glyph = func_003E41E8(digit);
+    func_003E8200(0x90003, ones_glyph);
+    func_003E8200(0x90004, tens_glyph);
+    func_003E8200(0x90005, hundreds_glyph);
+    func_003E7BF0(0x90005, 1, show_hundreds);
     start = 0.0900000036f;
-    if (showHundreds) start = 0.135000005f;
-    func_11B2E8(D_001DA7E8, D_001D9560, maximum);
+    if (show_hundreds) start = 0.135000005f;
+    func_11B2E8(D_001DA7E8, D_001D9560, max_health);
     x0 = 0.0f;
     x1 = 0.0f;
     func_003E7F38_003E41F8(0x90006, &x0, &y, &x1, &y);
     first = x0;
-    pulse = start + (x1 - first);
+    row_width = start + (x1 - first);
     center = 0.5f;
     if (D_142CA0[0].x20) center = 0.475f;
-    left = center - pulse * 0.5f;
-    if (showHundreds) {
+    left = center - row_width * 0.5f;
+    if (show_hundreds) {
         func_003E7770(0x90005, left, 0.074000001f);
         left += 0.045f;
     }
@@ -209,7 +212,7 @@ void func_003E41F8(void) {
     left += 0.045f;
     func_003E7770(0x90003, left, 0.074000001f);
     func_003E7770(0x90006, left + 0.045f, 0.0689999983f);
-    if (health < capacity * 0.15f) {
+    if (health_value < max_value * 0.15f) {
         D_001D9558 += 0.0600000024f;
         if (D_001D9558 >= 2.0f) D_001D9558 -= 2.0f;
         D_001D9550++;
@@ -217,13 +220,13 @@ void func_003E41F8(void) {
         if (D_001D9558 > 1.0f) D_001D9558 = 2.0f - D_001D9558;
         D_001D9558 *= 0.94f;
     }
-    if (D_001D9558 > 1.0f) fade = 2.0f - D_001D9558;
-    else fade = D_001D9558;
-    color = func_0038DFB8(0x8066CCFF, 0x60202080, (1.0f - func_0038D478(fade * 3.14159274f)) * 0.5f);
-    func_003E8128(0x90003, color);
-    func_003E8128(0x90004, color);
-    func_003E8128(0x90005, color);
-    func_003E8128(0x90006, color);
+    if (D_001D9558 > 1.0f) pulse_level = 2.0f - D_001D9558;
+    else pulse_level = D_001D9558;
+    digit_colour = func_0038DFB8(0x8066CCFF, 0x60202080, (1.0f - func_0038D478(pulse_level * 3.14159274f)) * 0.5f);
+    func_003E8128(0x90003, digit_colour);
+    func_003E8128(0x90004, digit_colour);
+    func_003E8128(0x90005, digit_colour);
+    func_003E8128(0x90006, digit_colour);
 }
 /* localdecomp:end func_003E41F8 */
 
@@ -233,21 +236,23 @@ extern s32 D_00142694[];
 extern void func_00381C40();
 extern s32 func_003E85A8(s32, f32, f32);
 /* localdecomp:start func_003E47F8 */
+/* Sets the width of the experience bar from the hero's experience (D_00142694 / 32) between the
+   current and next thresholds. */
 void func_003E47F8(void) {
-    s32 a,b,c;
-    s32 current=D_00142694[0] >> 5;
-    f32 numerator,denominator,ratio;
-    a=D_001A4BE0.b;
-    b=D_001A4BE0.a;
-    if(!a) {
-        c=0;
-        func_00381C40(&a,&b,&c);
+    s32 level_start,level_end,unused_out;
+    s32 xp=D_00142694[0] >> 5;
+    f32 numerator,denominator,fraction;
+    level_start=D_001A4BE0.b;
+    level_end=D_001A4BE0.a;
+    if(!level_start) {
+        unused_out=0;
+        func_00381C40(&level_start,&level_end,&unused_out);
     }
-    numerator=(f32)(current-a);
-    denominator=(f32)(b-a);
-    if(denominator<=0.0f)ratio=0.0f;
-    else ratio=numerator/denominator;
-    func_003E85A8(0x90007,ratio*0.1285f,0.009f);
+    numerator=(f32)(xp-level_start);
+    denominator=(f32)(level_end-level_start);
+    if(denominator<=0.0f)fraction=0.0f;
+    else fraction=numerator/denominator;
+    func_003E85A8(0x90007,fraction*0.1285f,0.009f);
 }
 /* localdecomp:end func_003E47F8 */
 
@@ -255,12 +260,14 @@ void func_003E47F8(void) {
 extern u8 D_00142CC0[];
 extern u8 D_001426E0[];
 extern s32 func_003E85A8(s32, f32, f32);
+/* While D_00142CC0 is set, sizes HUD element 0x90008 by the ratio of the bytes at D_001426E0 +
+   0xD3 and + 0xD4. */
 void func_003E48C0(void) {
     if (D_00142CC0[0]) {
-        u8 *s = D_001426E0;
-        f32 r = 0.0f;
-        if (s[0xD4]) r = (f32)s[0xD3] / (f32)s[0xD4];
-        func_003E85A8(0x90008, r * 0.0430830009f, 0.0504160002f);
+        u8 *counts = D_001426E0;
+        f32 fraction = 0.0f;
+        if (counts[0xD4]) fraction = (f32)counts[0xD3] / (f32)counts[0xD4];
+        func_003E85A8(0x90008, fraction * 0.0430830009f, 0.0504160002f);
     }
 }
 /* localdecomp:end func_003E48C0 */
@@ -317,11 +324,13 @@ extern S_3DF038 *func_003E6FC0_003E4940(S_3DF038 *);
 extern s32 func_003E71A0_003E4940(S_3DF038 *);
 extern W_3DF038 *func_003E6730(s32, s32);
 
-void func_003E4940(s32 arg0) {
-    S_3DF038 *p;
-    S_3DF038 *q;
-    W_3DF038 *t;
-    W_3DF038 *v;
+/* Creates the health HUD: the widgets 0x90000-0x9000C with their positions, sizes, colors and
+   digit glyphs, attaches them to the root widget, then fills in the current values. */
+void func_003E4940(s32 show_arg) {
+    S_3DF038 *manager;
+    S_3DF038 *ready_manager;
+    W_3DF038 *widget;
+    W_3DF038 *text_widget;
 
     D_001D9554 = 1;
     func_003E7768_003E4940(1);
@@ -372,25 +381,25 @@ void func_003E4940(s32 arg0) {
     func_003E7CE0(0x90005, 1, 3);
 
     func_003E8200(0x90003, 0xED1C);
-    p = D_001DA938;
-    if (p->x4) q = p; else q = func_003E6FC0_003E4940(p);
-    t = func_003E6730(func_003E71A0_003E4940(q), 0x90003);
-    v = (t != 0 && t->vt->isA(t, D_001D9760) != 0) ? t : 0;
-    v->x4A = 0;
+    manager = D_001DA938;
+    if (manager->x4) ready_manager = manager; else ready_manager = func_003E6FC0_003E4940(manager);
+    widget = func_003E6730(func_003E71A0_003E4940(ready_manager), 0x90003);
+    text_widget = (widget != 0 && widget->vt->isA(widget, D_001D9760) != 0) ? widget : 0;
+    text_widget->x4A = 0;
 
     func_003E8200(0x90004, 0xED1D);
-    p = D_001DA938;
-    if (p->x4) q = p; else q = func_003E6FC0_003E4940(p);
-    t = func_003E6730(func_003E71A0_003E4940(q), 0x90004);
-    v = (t != 0 && t->vt->isA(t, D_001D9760) != 0) ? t : 0;
-    v->x4A = 0;
+    manager = D_001DA938;
+    if (manager->x4) ready_manager = manager; else ready_manager = func_003E6FC0_003E4940(manager);
+    widget = func_003E6730(func_003E71A0_003E4940(ready_manager), 0x90004);
+    text_widget = (widget != 0 && widget->vt->isA(widget, D_001D9760) != 0) ? widget : 0;
+    text_widget->x4A = 0;
 
     func_003E8200(0x90005, 0xED1E);
-    p = D_001DA938;
-    if (p->x4) q = p; else q = func_003E6FC0_003E4940(p);
-    t = func_003E6730(func_003E71A0_003E4940(q), 0x90005);
-    v = (t != 0 && t->vt->isA(t, D_001D9760) != 0) ? t : 0;
-    v->x4A = 0;
+    manager = D_001DA938;
+    if (manager->x4) ready_manager = manager; else ready_manager = func_003E6FC0_003E4940(manager);
+    widget = func_003E6730(func_003E71A0_003E4940(ready_manager), 0x90005);
+    text_widget = (widget != 0 && widget->vt->isA(widget, D_001D9760) != 0) ? widget : 0;
+    text_widget->x4A = 0;
 
     func_003E94F0(0x9000A, 0x59000000, 0, 0.61558104f, 0.0739995f, 0.230333f, 0.05f);
     func_003E7CE0(0x9000A, 2, 3);
@@ -409,7 +418,7 @@ void func_003E4940(s32 arg0) {
     func_003E89E8(0x90000, 0x90005);
     func_003E89E8(0x90000, 0x9000C);
     func_003E8700(7, 0x90000);
-    func_003E73A8_003E4940(arg0, 1);
+    func_003E73A8_003E4940(show_arg, 1);
     func_003E41F8();
     func_003E7768_003E4940(0);
     D_001D955D = 0;

@@ -57,16 +57,18 @@ extern void func_L01_004EF840(void);
 extern void func_L01_004F02D8(void);
 extern f32 func_L01_004F05F0(void *);
 
+/* Moves the hero for this frame: adds velocity, platform carry and external push, probes the
+   ground, then records how far he actually moved and the speeds derived from it. */
 void func_L02_004C6068(void) {
-    vu0_v4 old;
+    vu0_v4 start_pos;
     vu0_v4 t1;
     vu0_v4 t2;
-    s32 st;
+    s32 move_state;
 
-    *(vu0_q *)&old = *(vu0_q *)&D_001A4BE0.v80;
+    *(vu0_q *)&start_pos = *(vu0_q *)&D_001A4BE0.v80;
     func_L01_00511B50(D_001A4BE0.w538, &D_001A4BE0.v100, &D_001A4BE0.v90);
-    st = D_001A4BE0.w25C4;
-    if (st == 0x14 || st == 0x5F || st == 0x5C || st == 0xA2 || st == 0x86) {
+    move_state = D_001A4BE0.w25C4;
+    if (move_state == 0x14 || move_state == 0x5F || move_state == 0x5C || move_state == 0xA2 || move_state == 0x86) {
         if (D_001A4BE0.h1F0 == 0) {
             f32 len = func_L01_00511408(&D_001A4BE0.vF0);
             f32 k = D_001A4BE0.f284 - 0.02f;
@@ -114,12 +116,12 @@ void func_L02_004C6068(void) {
     if (func_0038CEA8(&D_001A4BE0.v100) <= 0.0001f) {
         func_L01_004F0AB0();
         func_L01_004EF840();
-        vec_sub_ab(&D_001A4BE0.v110, &D_001A4BE0.v80, &old);
+        vec_sub_ab(&D_001A4BE0.v110, &D_001A4BE0.v80, &start_pos);
         func_L01_004F02D8();
     } else {
         func_L01_004EF840();
     }
-    vec_sub_ba(&D_001A4BE0.v120, &D_001A4BE0.v80, &old);
+    vec_sub_ba(&D_001A4BE0.v120, &D_001A4BE0.v80, &start_pos);
     *(vu0_q *)&D_001A4BE0.v140 = *(vu0_q *)&D_001A4BE0.v120;
     *(vu0_q *)&D_001A4BE0.v130 = *(vu0_q *)&D_001A4BE0.v120;
     func_0038CF68(&D_001A4BE0.v120, &D_001A4BE0.v120, 1.0f);
@@ -169,14 +171,14 @@ void func_L02_004C6068(void) {
         D_001A4BE0.v100.w = w;
         func_L01_004F0AB0();
         func_L01_004EF840();
-        vec_sub_ab(&D_001A4BE0.v110, &D_001A4BE0.v80, &old);
+        vec_sub_ab(&D_001A4BE0.v110, &D_001A4BE0.v80, &start_pos);
         func_L01_004F02D8();
     }
     vec_sub_ba(&D_001A4BE0.v150, &D_001A4BE0.v80, &t1);
     D_001A4BE0.f184 = func_0038CEA8(&D_001A4BE0.v150);
     D_001A4BE0.v150.w = D_001A4BE0.v100.w;
     D_001A4BE0.v100.w = 0.0f;
-    vec_sub_ba(&D_001A4BE0.v110, &D_001A4BE0.v80, &old);
+    vec_sub_ba(&D_001A4BE0.v110, &D_001A4BE0.v80, &start_pos);
     D_001A4BE0.f17C = 0.0f;
     if (0.004f < D_001A4BE0.f174) {
         f32 q = D_001A4BE0.v110.z / D_001A4BE0.f174;

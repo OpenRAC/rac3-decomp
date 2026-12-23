@@ -9,28 +9,31 @@ extern u8 *D_L05_001EA6D8[];
 extern s32 func_003D3CB0(void *, void *, s32, void *, s32);
 extern void func_0038CF68(void *, void *, f32);
 
-s32 func_L20_003FEFC0(u8 *arg0, f32 h)
+/* Casts a short line (3 units, flattened) from height h above the moby toward the point at pvars
+   +0x220. Returns 1 if nothing is in the way, or if the moby hit is the target or has class
+   0x1E02; else 0. */
+s32 func_L20_003FEFC0(u8 *moby, f32 height)
 {
-    vu0_v4 p;
-    vu0_v4 d;
-    u8 *v;
-    u8 *o;
-    s32 r;
-    *(vu0_q *)&p = *(vu0_q *)(arg0 + 0x10);
-    v = *(u8 **)(arg0 + 0x68);
-    p.z += h;
-    vec_sub_ba(&d, v + 0x220, &p);
-    d.z = 0.0f;
-    func_0038CF68(&d, &d, 3.0f);
-    vec_add_ab(&d, &d, &p);
-    if (func_003D3CB0(&p, &d, 0x10, arg0, 0) == 0) {
+    vu0_v4 start;
+    vu0_v4 end;
+    u8 *pvars;
+    u8 *hit_moby;
+    s32 result;
+    *(vu0_q *)&start = *(vu0_q *)(moby + 0x10);
+    pvars = *(u8 **)(moby + 0x68);
+    start.z += height;
+    vec_sub_ba(&end, pvars + 0x220, &start);
+    end.z = 0.0f;
+    func_0038CF68(&end, &end, 3.0f);
+    vec_add_ab(&end, &end, &start);
+    if (func_003D3CB0(&start, &end, 0x10, moby, 0) == 0) {
         return 1;
     }
-    o = D_L05_001EA6D8[0];
-    r = 0;
-    if (o != 0 && (*(s16 *)(o + 0xAA) == 7682 || o == *(u8 **)(v + 0x230))) {
-        r = 1;
+    hit_moby = D_L05_001EA6D8[0];
+    result = 0;
+    if (hit_moby != 0 && (*(s16 *)(hit_moby + 0xAA) == 7682 || hit_moby == *(u8 **)(pvars + 0x230))) {
+        result = 1;
     }
-    return r;
+    return result;
 }
 /* localdecomp:end func_L20_003FEFC0 */

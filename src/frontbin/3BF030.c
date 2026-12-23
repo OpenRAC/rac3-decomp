@@ -11,6 +11,8 @@ extern void func_003BDF40();
 extern void func_003BDF40();
 extern void func_003BC768();
  
+/* Leaves a front-end screen: resets the state cleared by func_003BDF40 and removes the scene's
+   mobys. */
 void func_003BF030(void) {
     func_003BDF40();
     func_003BC768();

@@ -38,21 +38,24 @@ extern u8 D_0013F220[];
 
 /* localdecomp:start func_00125100 */
 extern void func_00125090(u32, s32);
-void func_00125100(s32 a) {
-    func_00125090(0xB0001000, a);
+/* Writes value to timer 2's count register (0x10001000, addressed as 0xB0001000). */
+void func_00125100(s32 value) {
+    func_00125090(0xB0001000, value);
 }
 /* localdecomp:end func_00125100 */
 
 /* localdecomp:start func_00125110 */
 extern void func_00125090(u32, s32);
-void func_00125110(s32 a) {
-    func_00125090(0xB0001010, a);
+/* Writes value to timer 2's mode register (0x10001010, addressed as 0xB0001010). */
+void func_00125110(s32 value) {
+    func_00125090(0xB0001010, value);
 }
 /* localdecomp:end func_00125110 */
 
 /* localdecomp:start func_00125120 */
 extern void func_00125090(u32, s32);
-void func_00125120(s32 a) {
-    func_00125090(0xB0001020, a);
+/* Writes value to timer 2's compare register (0x10001020, addressed as 0xB0001020). */
+void func_00125120(s32 value) {
+    func_00125090(0xB0001020, value);
 }
 /* localdecomp:end func_00125120 */

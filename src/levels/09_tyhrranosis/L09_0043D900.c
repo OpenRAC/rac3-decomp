@@ -29,10 +29,10 @@ typedef struct Mob_D900 {
 
 typedef struct Ctl_D900 {
     u8 pad0[0x30];
-    s32 st;
-    s32 t;
+    s32 scene;
+    s32 frame;
     u8 pad38[0xC];
-    s16 n;
+    s16 moby_count;
     u8 pad46[0x15A];
     Mob_D900 *mobys[8];
 } Ctl_D900;
@@ -103,18 +103,21 @@ extern void func_L09_0043D590(void *);
 extern void func_003A7AF8(void);
 extern void func_L01_00424168(void);
 
+/* Per-frame update of Tyhrranosis cutscenes: sets up color pulses and draw callbacks for the
+   scene's mobys by class, then runs the timed effects (smoke, shots, fire, gas clouds) of the
+   current scene and frame. */
 void func_L09_0043D900(void) {
     func_L01_00423AB8();
     {
-        Mob_D900 *m;
+        Mob_D900 *moby;
         s32 j;
-        for (j = 0; j < D_001E6EC0.n; j++) {
-            m = D_001E6EC0.mobys[j];
-            if (m != 0 && m->oclass == 0xE29) {
-                m->f34 |= 0x800;
+        for (j = 0; j < D_001E6EC0.moby_count; j++) {
+            moby = D_001E6EC0.mobys[j];
+            if (moby != 0 && moby->oclass == 0xE29) {
+                moby->f34 |= 0x800;
             }
-            if (m->oclass == 0xD54) {
-                m->b63 = 0;
+            if (moby->oclass == 0xD54) {
+                moby->b63 = 0;
                 {
                 s32 q;
                 for (q = 0; D_00239BF0[q] != 0; q++) {
@@ -123,24 +126,24 @@ void func_L09_0043D900(void) {
                     }
                 }
                 }
-                func_003A58C0(m, 0);
-                func_L01_00404A10(func_003A7AF8, m);
+                func_003A58C0(moby, 0);
+                func_L01_00404A10(func_003A7AF8, moby);
             }
-            if (m == 0) {
+            if (moby == 0) {
                 continue;
             }
-            if (m->oclass == 0xFA0) {
-                if (m->f68 != 0) {
-                    func_L01_00451DB8(m, m->f68 + 0xC, 0x80AAAAD2, 0x80396464, 0.07330383f);
+            if (moby->oclass == 0xFA0) {
+                if (moby->f68 != 0) {
+                    func_L01_00451DB8(moby, moby->f68 + 0xC, 0x80AAAAD2, 0x80396464, 0.07330383f);
                 }
-            } else if (m->oclass == 0x1DEE || m->oclass == 0x19BC) {
-                func_L01_00451DB8(m, &D_001D6A90, 0x80505080, 0x80404038, 0.038397245f);
-            } else if (m->oclass == 0x1977) {
-                func_L01_00451DB8(m, D_001D6A94, 0x8080AAAA, 0x80464646, 0.045378566f);
-            } else if (m->oclass == 0x1766) {
-                func_L01_00451DB8(m, D_001D6A98, 0x80AAAAFF, 0x80646496, 0.13264504f);
-            } else if (m->oclass == 0x195B || m->oclass == 0x1B58 || m->oclass == 0x195C || m->oclass == 0x175A) {
-                func_L01_00404808(func_L01_00424168, m);
+            } else if (moby->oclass == 0x1DEE || moby->oclass == 0x19BC) {
+                func_L01_00451DB8(moby, &D_001D6A90, 0x80505080, 0x80404038, 0.038397245f);
+            } else if (moby->oclass == 0x1977) {
+                func_L01_00451DB8(moby, D_001D6A94, 0x8080AAAA, 0x80464646, 0.045378566f);
+            } else if (moby->oclass == 0x1766) {
+                func_L01_00451DB8(moby, D_001D6A98, 0x80AAAAFF, 0x80646496, 0.13264504f);
+            } else if (moby->oclass == 0x195B || moby->oclass == 0x1B58 || moby->oclass == 0x195C || moby->oclass == 0x175A) {
+                func_L01_00404808(func_L01_00424168, moby);
             }
         }
     }
@@ -157,12 +160,12 @@ void func_L09_0043D900(void) {
     Mob_D900 *o6;
     Mob_D900 *o7;
     Mob_D900 *o8;
-    if (c->st == 0) {
+    if (c->scene == 0) {
         Fx_D900 fx;
         vu0_v4 v20, v30, v40, v50;
         s32 i0;
         s32 k0;
-        if (c->t >= 0) {
+        if (c->frame >= 0) {
             o1 = c->mobys[3];
             if (o1 != 0) {
                 func_L03_00411F50(o1, 0);
@@ -171,13 +174,13 @@ void func_L09_0043D900(void) {
         }
         {
         Ctl_D900 *c2 = &D_001E6EC0;
-        if (c2->t == 0x124) {
+        if (c2->frame == 0x124) {
             f32 r = func_003824E0(0.1f, 0.2f);
             D_001E2B80.f40 = r;
             D_001E2B80.f48 = 0x32;
             D_001E2B80.f2C = 0;
         }
-        if ((u32)(c2->t - 0x124) < 0x33) {
+        if ((u32)(c2->frame - 0x124) < 0x33) {
             o2 = c2->mobys[5];
             fx.col1 = 0xC0507080;
             fx.col2 = 0x253040;
@@ -203,8 +206,8 @@ void func_L09_0043D900(void) {
             }
         }
         }
-    } else if (c->st == 1) {
-        if (c->t >= 0) {
+    } else if (c->scene == 1) {
+        if (c->frame >= 0) {
             o3 = c->mobys[3];
             if (o3 != 0) {
                 func_L03_00411F50(o3, 0);
@@ -213,7 +216,7 @@ void func_L09_0043D900(void) {
         }
         {
         Ctl_D900 *c2 = &D_001E6EC0;
-        if (c2->t == 1) {
+        if (c2->frame == 1) {
             o4 = func_L08_00406A30(0x1A46);
             if (o4 != 0) {
                 o4->f34 &= 0xFFBE;
@@ -230,7 +233,7 @@ void func_L09_0043D900(void) {
         }
         {
         Ctl_D900 *c3 = &D_001E6EC0;
-        s32 t = c3->t;
+        s32 t = c3->frame;
         if ((u32)(t - 0xB7) < 0x1A && t % 3 == 0) {
             Mob_D900 *a = c3->mobys[4];
             Mob_D900 *b = func_L08_00406A30(0x1A46);
@@ -243,7 +246,7 @@ void func_L09_0043D900(void) {
                 func_0038CF68(&v10, &v10, 4.4f);
                 func_003C4C18(&v10, 0.040000003f);
                 func_L07_003E3C90(0, &v0, &v10, 1, 0x43, 3, 1.0f, 3.0f, 0.0f);
-                if (c3->t == 0xB7) {
+                if (c3->frame == 0xB7) {
                     s32 kb;
                     vec_sub_ba(&d, &a->pos, &b->pos);
                     for (kb = 0; kb < 6; kb++) {
@@ -258,7 +261,7 @@ void func_L09_0043D900(void) {
         }
         {
         Ctl_D900 *c4 = &D_001E6EC0;
-        if (c4->t == 0xE5) {
+        if (c4->frame == 0xE5) {
             f32 r = func_003824E0(0.1f, 0.2f);
             D_001E2B80.f48 = 0x21;
             D_001E2B80.f40 = r;
@@ -279,7 +282,7 @@ void func_L09_0043D900(void) {
         }
         {
         Ctl_D900 *c5 = &D_001E6EC0;
-        s32 t = c5->t;
+        s32 t = c5->frame;
         if ((u32)(t - 0xE5) < 0x22) {
             f32 sc = (f32)(0x106 - t) * 0.4f / 40.0f;
             vu0_v4 v0;
@@ -307,7 +310,7 @@ void func_L09_0043D900(void) {
         }
         {
         Ctl_D900 *c6 = &D_001E6EC0;
-        if ((u32)(c6->t - 0x120) < 0xC) {
+        if ((u32)(c6->frame - 0x120) < 0xC) {
             Fx_D900 fx;
             vu0_v4 v20, v30;
             s32 i8, k8;
@@ -334,8 +337,8 @@ void func_L09_0043D900(void) {
             }
         }
         }
-    } else if (c->st == 2) {
-        if (c->t == 0x7B) {
+    } else if (c->scene == 2) {
+        if (c->frame == 0x7B) {
             vu0_v4 v0, off;
             *(vu0_q *)&off = 0;
             off.x = -0.2f;
@@ -349,13 +352,13 @@ void func_L09_0043D900(void) {
         }
         {
         Ctl_D900 *c2 = &D_001E6EC0;
-        if ((u32)(c2->t - 0x84) < 0x22) {
+        if ((u32)(c2->frame - 0x84) < 0x22) {
             func_L09_0043D590(&D_001D6B80);
         }
         }
-    } else if (c->st == 3) {
+    } else if (c->scene == 3) {
         s32 i3;
-        for (i3 = 0; i3 < D_001E6EC0.n; i3++) {
+        for (i3 = 0; i3 < D_001E6EC0.moby_count; i3++) {
             D_001E6EC0.mobys[i3]->hB4 = 1;
         }
     }

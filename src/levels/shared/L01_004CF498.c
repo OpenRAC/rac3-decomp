@@ -9,53 +9,56 @@ typedef struct KeyObject_004CF498 {
 extern f32 func_003AF2A0(f32, f32, f32, f32, f32);
 extern void func_003AD590(u8 *p, s32 a);
 
-void func_L01_004CF498(char *o, int advance)
+/* Steps a HUD keyframe animation forward or backward, finds the pair of keys around the new
+   time, and applies the interpolated value to its target. At the end it stops, restarts or
+   reverses, as its end mode says. */
+void func_L01_004CF498(char *anim, int advance)
 {
- int hi, lo, i, playing;
- float t, clamped, *keys;
- if (!*(u8 *)(o+0x28)) return;
- lo=0;hi=0;
- if (*(int *)(o+0x1c)==1) {
-  float value=*(float *)(o+0x18);
-  if (advance) value+=*(float *)(o+0x24);
-  *(float *)(o+0x18)=value;
+ int key_to, key_from, i, playing;
+ float eased, clamped, *key_times;
+ if (!*(u8 *)(anim+0x28)) return;
+ key_from=0;key_to=0;
+ if (*(int *)(anim+0x1c)==1) {
+  float value=*(float *)(anim+0x18);
+  if (advance) value+=*(float *)(anim+0x24);
+  *(float *)(anim+0x18)=value;
   playing=1;
   if (value>1.0f) playing=0;
-  *(u8 *)(o+0x28)=playing;
+  *(u8 *)(anim+0x28)=playing;
   clamped=!(value>1.0f)?value:1.0f;
-  *(float *)(o+0x18)=clamped;
+  *(float *)(anim+0x18)=clamped;
   value=clamped;
-  for(i=0,keys=(float *)(o+0x70);i<*(int *)(o+0x84);i++) {
-   int next=hi+1;
-   if(next<*(int *)(o+0x84) && keys[hi]<=*(float *)(o+0x18)) {lo=hi;hi=next;} else break;
+  for(i=0,key_times=(float *)(anim+0x70);i<*(int *)(anim+0x84);i++) {
+   int next=key_to+1;
+   if(next<*(int *)(anim+0x84) && key_times[key_to]<=*(float *)(anim+0x18)) {key_from=key_to;key_to=next;} else break;
   }
  } else {
-  float value=*(float *)(o+0x18);
-  if(advance) value-=*(float *)(o+0x24);
-  *(float *)(o+0x18)=value;
+  float value=*(float *)(anim+0x18);
+  if(advance) value-=*(float *)(anim+0x24);
+  *(float *)(anim+0x18)=value;
   playing=1;
   if (value<0.0f) playing=0;
-  *(u8 *)(o+0x28)=playing;
+  *(u8 *)(anim+0x28)=playing;
   clamped=!(value<0.0f)?value:0.0f;
-  *(float *)(o+0x18)=clamped;
+  *(float *)(anim+0x18)=clamped;
   value=clamped;
-  keys=(float *)(o+0x70);
-  hi=*(int *)(o+0x84)-1;lo=hi;
-  { int j; for(j=hi;j>0;j--) {
-   int next=lo-1;
-   if(next>=0 && *(float *)(o+0x18)<=((KeyObject_004CF498 *)o)->keys[lo]) {hi=lo;lo=next;} else break;
+  key_times=(float *)(anim+0x70);
+  key_to=*(int *)(anim+0x84)-1;key_from=key_to;
+  { int j; for(j=key_to;j>0;j--) {
+   int next=key_from-1;
+   if(next>=0 && *(float *)(anim+0x18)<=((KeyObject_004CF498 *)anim)->keys[key_from]) {key_to=key_from;key_from=next;} else break;
   }}
  }
- t=func_003AF2A0((*(float *)(o+0x18)-((KeyObject_004CF498 *)o)->keys[lo])/(((KeyObject_004CF498 *)o)->keys[hi]-((KeyObject_004CF498 *)o)->keys[lo]),0.0f,*(float *)o,*(float *)(o+12),1.0f);
- if(*(int *)(o+0x2c)) {
-  char *target=*(char **)(o+0x80);char *vt=*(char **)target;
-  ((void (*)(void *,int,void *,void *,float))*(void **)(vt+12))(target,*(int *)(o+0x2c),o+(lo*16+0x30),o+(hi*16+0x30),t);
+ eased=func_003AF2A0((*(float *)(anim+0x18)-((KeyObject_004CF498 *)anim)->keys[key_from])/(((KeyObject_004CF498 *)anim)->keys[key_to]-((KeyObject_004CF498 *)anim)->keys[key_from]),0.0f,*(float *)anim,*(float *)(anim+12),1.0f);
+ if(*(int *)(anim+0x2c)) {
+  char *target=*(char **)(anim+0x80);char *vt=*(char **)target;
+  ((void (*)(void *,int,void *,void *,float))*(void **)(vt+12))(target,*(int *)(anim+0x2c),anim+(key_from*16+0x30),anim+(key_to*16+0x30),eased);
  }
- if(!*(u8 *)(o+0x28)) {
-  switch(*(int *)(o+0x20)) {
+ if(!*(u8 *)(anim+0x28)) {
+  switch(*(int *)(anim+0x20)) {
    case 0:break;
-   case 1:func_003AD590((u8 *)o,*(int *)(o+0x1c));break;
-   case 2:*(int *)(o+0x1c)=*(int *)(o+0x1c)==1?-1:1;func_003AD590((u8 *)o,*(int *)(o+0x1c));break;
+   case 1:func_003AD590((u8 *)anim,*(int *)(anim+0x1c));break;
+   case 2:*(int *)(anim+0x1c)=*(int *)(anim+0x1c)==1?-1:1;func_003AD590((u8 *)anim,*(int *)(anim+0x1c));break;
   }
  }
 }

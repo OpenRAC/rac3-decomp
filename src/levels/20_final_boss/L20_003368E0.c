@@ -15,13 +15,16 @@ extern void func_L20_00337140(void *);
 extern void func_L20_003372C8(void *);
 extern void func_L01_00404A10(void *, void *);
 
-void func_L20_003368E0(u8 *self)
+/* Update for a moby that keeps striking a lightning bolt: builds a bolt, alternates between two
+   countdowns at pvar +0x10, and while the bolt's timer (+0x12) runs it animates it and queues
+   its drawing. Does nothing during cutscenes and while either of two level flags holds it back. */
+void func_L20_003368E0(u8 *moby)
 {
-    u8 *state;
+    u8 *pvars;
     s32 one;
 
-    state = *(u8 **)(self + 0x68);
-    if (D_L20_001DEBF4 != 0 && *(s32 *)(state + 0x66C) == 0)
+    pvars = *(u8 **)(moby + 0x68);
+    if (D_L20_001DEBF4 != 0 && *(s32 *)(pvars + 0x66C) == 0)
         return;
     if (D_L20_001DEBF0 != 0)
         return;
@@ -32,39 +35,40 @@ void func_L20_003368E0(u8 *self)
     if (D_L20_001D6694 == 2)
         return;
     one = 1;
-    switch (self[0x20]) {
+    switch (moby[0x20]) {
     case 0:
-        func_L20_00336AA0(self);
-        *(s16 *)(state + 0x10) = (*(s32 *)(state + 0xC) * 5 + 2) / 6;
-        self[0x20] = 2;
-        *(f32 *)(state + 0x624) = 2.5f;
-        *(s16 *)(state + 8) = one;
-        *(s16 *)(state + 0xA) = one;
-        **(s32 **)(state + 0x664) = -1;
+        func_L20_00336AA0(moby);
+        /* Converts a 60 Hz frame count to 50 Hz. */
+        *(s16 *)(pvars + 0x10) = (*(s32 *)(pvars + 0xC) * 5 + 2) / 6;
+        moby[0x20] = 2;
+        *(f32 *)(pvars + 0x624) = 2.5f;
+        *(s16 *)(pvars + 8) = one;
+        *(s16 *)(pvars + 0xA) = one;
+        **(s32 **)(pvars + 0x664) = -1;
         break;
     case 1:
         break;
     case 2:
-        if (func_0038CB00(state + 0x10) != 0) {
-            self[0x20] = 3;
-            *(s16 *)(state + 0x10) = 100;
+        if (func_0038CB00(pvars + 0x10) != 0) {
+            moby[0x20] = 3;
+            *(s16 *)(pvars + 0x10) = 100;
         }
         break;
     case 3:
-        if (func_0038CB00(state + 0x10) != 0) {
-            if (*(s16 *)(state + 6) != 0)
-                self[0x20] = 2;
-            *(s16 *)(state + 0x10) = 0;
-        } else if (*(s16 *)(state + 0x12) == 0) {
-            func_L20_00336AA0(self);
+        if (func_0038CB00(pvars + 0x10) != 0) {
+            if (*(s16 *)(pvars + 6) != 0)
+                moby[0x20] = 2;
+            *(s16 *)(pvars + 0x10) = 0;
+        } else if (*(s16 *)(pvars + 0x12) == 0) {
+            func_L20_00336AA0(moby);
         }
         break;
     }
-    if (*(s16 *)(state + 0x12) != 0) {
+    if (*(s16 *)(pvars + 0x12) != 0) {
         if (D_L20_001DCAC0 == 0)
-            func_L20_00337140(self);
-        if (D_L20_001DCAB8 < *(s16 *)(state + 0x12) && D_L20_001DCAC4 == 0)
-            func_L01_00404A10(func_L20_003372C8, self);
+            func_L20_00337140(moby);
+        if (D_L20_001DCAB8 < *(s16 *)(pvars + 0x12) && D_L20_001DCAC4 == 0)
+            func_L01_00404A10(func_L20_003372C8, moby);
     }
 }
 /* localdecomp:end func_L20_003368E0 */

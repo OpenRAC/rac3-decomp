@@ -47,12 +47,14 @@ typedef struct { u8 pad[6]; s16 n; u8 pad2[0x18]; Q_3C8E70 *arr[1]; } P_3C8E70;
 extern P_3C8E70 *D_001DA5F0[];
 extern void func_003CE9A0(Q_3C8E70 *);
 extern void func_003CE7F8(Q_3C8E70 *);
+/* Draws entry i of the header at D_001DA5F0, choosing the routine by its flag bit 0.
+   Out-of-range indices are ignored. */
 void func_003CE798(s32 i) {
-    P_3C8E70 *p = D_001DA5F0[0];
-    if (i < p->n) {
-        Q_3C8E70 *q = p->arr[i];
-        if (q->flags & 1) func_003CE9A0(q);
-        else func_003CE7F8(q);
+    P_3C8E70 *header = D_001DA5F0[0];
+    if (i < header->n) {
+        Q_3C8E70 *entry = header->arr[i];
+        if (entry->flags & 1) func_003CE9A0(entry);
+        else func_003CE7F8(entry);
     }
 }
 /* localdecomp:end func_003CE798 */

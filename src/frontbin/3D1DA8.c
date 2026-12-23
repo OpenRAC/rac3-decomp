@@ -4,6 +4,9 @@
 /* --- end of declarations from other files --- */
 
 /* localdecomp:start func_003D1DA8 */
+/* Runs the VU0 microprogram at 0xDA0 and combines its result in vf1 with the vector in vf30 into
+   three rows in vf1 to vf3, probably a rotation matrix (the microprogram giving cosine and
+   sine). */
 void func_003D1DA8(void) {
     __asm__ __volatile__(
         "vcallms 0xDA0\n"

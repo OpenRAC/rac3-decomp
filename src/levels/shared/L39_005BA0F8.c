@@ -24,8 +24,10 @@ extern f32 D_L39_00241194;
 extern s32 D_L39_00241198;
 extern f32 D_L39_0024119C;
 
-void func_L39_005BA0F8(s32 mode) {
-    if (mode == 0) {
+/* Sets the video standard (0 for 60 Hz, otherwise 50 Hz) and the frame-time constants: the speed
+   scale and its square and inverse, and the frame duration with its square and cube. */
+void func_L39_005BA0F8(s32 is_pal) {
+    if (is_pal == 0) {
         D_001A5810[0].index = 0;
         D_L39_00241180 = 1.0f;
         D_L39_00241184 = 1.0f;

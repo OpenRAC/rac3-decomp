@@ -53,12 +53,14 @@ extern u8 D_001A4C60[];
 extern f32 func_0038D098(f32);
 extern f32 func_0038D0B0(f32);
 
+/* Writes to out the point the vid-comic hero's shot starts from: a fixed distance from his
+   position along the aim angle, raised by a height that differs in state 0xA3. */
 void func_L30_004E6A48(void *out, f32 angle) {
-    vu0_v4 v;
+    vu0_v4 offset;
 
-    v.x = func_0038D098(angle) * D_L30_001DBFD0;
-    v.z = func_0038D0B0(angle) * D_L30_001DBFD0;
-    v.z += D_001A71A0[1] == 0xA3 ? D_L30_001DBFCC : D_L30_001DBFC8;
-    vec_add_ab(out, D_001A4C60, &v);
+    offset.x = func_0038D098(angle) * D_L30_001DBFD0;
+    offset.z = func_0038D0B0(angle) * D_L30_001DBFD0;
+    offset.z += D_001A71A0[1] == 0xA3 ? D_L30_001DBFCC : D_L30_001DBFC8;
+    vec_add_ab(out, D_001A4C60, &offset);
 }
 /* localdecomp:end func_L30_004E6A48 */

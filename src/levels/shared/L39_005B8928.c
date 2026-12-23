@@ -4,27 +4,28 @@
 extern u8 *D_L39_0024BF5C;
 extern u8 *D_L39_0024BF64;
 
-s32 func_L39_005B8928(u8 *obj)
+/* Returns 1 if obj is a pointer inside the moby table and its class has type 9 (byte +0x46). */
+s32 func_L39_005B8928(u8 *moby)
 {
-    u8 *p;
-    u8 c;
+    u8 *moby_class;
+    u8 class_type;
 
-    if (obj != 0) {
+    if (moby != 0) {
         goto check;
     }
 fail:
     return 0;
 check:
-    if (obj < D_L39_0024BF5C) {
+    if (moby < D_L39_0024BF5C) {
         goto fail;
     }
-    if (obj > D_L39_0024BF64) {
+    if (moby > D_L39_0024BF64) {
         goto fail;
     }
-    p = *(u8 **)(obj + 0x24);
-    if (p != 0) {
-        c = p[0x46];
-        if (c == 9) {
+    moby_class = *(u8 **)(moby + 0x24);
+    if (moby_class != 0) {
+        class_type = moby_class[0x46];
+        if (class_type == 9) {
             return 1;
         }
     }

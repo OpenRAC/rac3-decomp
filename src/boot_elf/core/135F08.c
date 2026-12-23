@@ -310,34 +310,37 @@ extern char D_00152158[];
 extern s32 func_0013A0F8();
 extern s32 func_00131398(Dec_135F08 *);
 
-s32 func_00135F08(Dec_135F08 *d) {
-    Pic_135F08 *p;
-    s32 r;
+/* Decodes one picture and, on success, marks the picture buffer for the current picture
+   structure as decoded. Reports an error if a frame picture arrives while a second field is
+   still expected, or if the structure is unknown. Returns the decode result. */
+s32 func_00135F08(Dec_135F08 *work) {
+    Pic_135F08 *picture;
+    s32 result;
 
-    if (d->x184 == 3 && d->x130 != 0) {
-        func_0013A0F8(d, D_00152138);
-        d->x130 = 0;
+    if (work->x184 == 3 && work->x130 != 0) {
+        func_0013A0F8(work, D_00152138);
+        work->x130 = 0;
     }
-    switch (d->x184) {
+    switch (work->x184) {
     case 3:
-        p = d->x1D0;
+        picture = work->x1D0;
         break;
     case 1:
-        p = d->x1E0;
+        picture = work->x1E0;
         break;
     case 2:
-        p = d->x1F0;
+        picture = work->x1F0;
         break;
     default:
-        p = d->x1D0;
-        func_0013A0F8(d, D_00152158);
+        picture = work->x1D0;
+        func_0013A0F8(work, D_00152158);
         break;
     }
-    r = func_00131398(d);
-    if (r != 0) {
-        p->x28 = 1;
+    result = func_00131398(work);
+    if (result != 0) {
+        picture->x28 = 1;
     }
-    return r;
+    return result;
 }
 /* localdecomp:end func_00135F08 */
 

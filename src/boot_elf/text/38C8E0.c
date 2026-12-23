@@ -578,31 +578,34 @@ extern long func_00389978(s32);
 extern f32 func_0038D478(f32);
 extern f32 func_0038D490(f32);
 extern void func_0038DE98(f32, f32);
-void func_0038C8E0(s32 x, s32 y, s32 rx, s32 ry, s32 *a4, s32 *a5, s32 col, s32 n, f32 a0, f32 a1) {
+/* Draws part of a textured ring centered on (x, y) between two radii, as 16 quads stepping
+   (end_angle - start_angle) / n radians each. a4 and a5 are per-corner attribute arrays passed
+   on to each quad; col selects the texture. */
+void func_0038C8E0(s32 x, s32 y, s32 radius_a, s32 radius_b, s32 *a4, s32 *a5, s32 col, s32 n, f32 start_angle, f32 end_angle) {
     long base = 0xFFFFF000000000;
-    long pts[4];
+    long corners[4];
     V_0038C8E0 v0, v1;
-    long c;
-    f32 step, ang, ang2;
+    long texture;
+    f32 step, angle, next_angle;
     s32 i;
-    c = func_00389978(col);
-    step = (a1 - a0) / (f32)n;
-    ang = ((f32 (*)(f32, f32))func_0038DE98)(a0, 1.5707964f);
-    ang2 = ((f32 (*)(f32, f32))func_0038DE98)(ang, step);
+    texture = func_00389978(col);
+    step = (end_angle - start_angle) / (f32)n;
+    angle = ((f32 (*)(f32, f32))func_0038DE98)(start_angle, 1.5707964f);
+    next_angle = ((f32 (*)(f32, f32))func_0038DE98)(angle, step);
     for (i = 15; i >= 0; i--) {
-        v0.x = func_0038D478(ang);
-        v0.y = func_0038D490(ang);
+        v0.x = func_0038D478(angle);
+        v0.y = func_0038D490(angle);
         v0.z = 0.0f;
-        v1.x = func_0038D478(ang2);
-        v1.y = func_0038D490(ang2);
+        v1.x = func_0038D478(next_angle);
+        v1.y = func_0038D490(next_angle);
         v1.z = 0.0f;
-        ang = ang2;
-        pts[0] = ((long)(s32)(v0.x * (f32)rx) + x) + (((long)(s32)(v0.y * (f32)rx) + y) << 16) + base;
-        pts[1] = ((long)(s32)(v0.x * (f32)ry) + x) + (((long)(s32)(v0.y * (f32)ry) + y) << 16) + base;
-        pts[2] = ((long)(s32)(v1.x * (f32)rx) + x) + (((long)(s32)(v1.y * (f32)rx) + y) << 16) + base;
-        pts[3] = ((long)(s32)(v1.x * (f32)ry) + x) + (((long)(s32)(v1.y * (f32)ry) + y) << 16) + base;
-        func_0038C518(pts, a5, a4, c, 1);
-        ang2 = ((f32 (*)(f32, f32))func_0038DE98)(ang, step);
+        angle = next_angle;
+        corners[0] = ((long)(s32)(v0.x * (f32)radius_a) + x) + (((long)(s32)(v0.y * (f32)radius_a) + y) << 16) + base;
+        corners[1] = ((long)(s32)(v0.x * (f32)radius_b) + x) + (((long)(s32)(v0.y * (f32)radius_b) + y) << 16) + base;
+        corners[2] = ((long)(s32)(v1.x * (f32)radius_a) + x) + (((long)(s32)(v1.y * (f32)radius_a) + y) << 16) + base;
+        corners[3] = ((long)(s32)(v1.x * (f32)radius_b) + x) + (((long)(s32)(v1.y * (f32)radius_b) + y) << 16) + base;
+        func_0038C518(corners, a5, a4, texture, 1);
+        next_angle = ((f32 (*)(f32, f32))func_0038DE98)(angle, step);
     }
 }
 /* localdecomp:end func_0038C8E0 */
@@ -620,16 +623,19 @@ extern void func_0038D6B0_0038CB30(f32 *, f32);
 extern u16 D_0010F4F0[];
 extern void func_003A96F0(s32, u32);
 extern void func_003A9AF8(void);
+/* Builds a DMA packet that sets up VU1 for drawing: two matrices transformed by a 1024x scale
+   with an offset from D_00222400 (probably the camera position), some constants and a
+   microprogram call. Then updates the two scissor values from the view's limits and sends them. */
 void func_0038CB30(void) {
-    f32 m[12];
-    f32 v[4];
-    u8 *p;
-    u8 *q;
-    u8 *d;
-    S_388018 *s;
-    func_0038D6B0_0038CB30(m, 1024.0f);
-    func_0038D200(v, D_00222400, -1024.0f);
-    v[3] = 1.0f;
+    f32 matrix[12];
+    f32 translation[4];
+    u8 *packet;
+    u8 *packet_matrix;
+    u8 *dma_tag;
+    S_388018 *view;
+    func_0038D6B0_0038CB30(matrix, 1024.0f);
+    func_0038D200(translation, D_00222400, -1024.0f);
+    translation[3] = 1.0f;
     if (D_001D9D1C != 8) {
         func_003A96F0((s32)D_0010F500, D_0010F4F0[0]);
         D_001D9D1C = 8;
@@ -638,38 +644,38 @@ void func_0038CB30(void) {
     *(s32 *)(D_001DA050 + 4) = 0;
     *(s32 *)(D_001DA050 + 8) = 0x11000000;
     *(s32 *)(D_001DA050 + 0xC) = 0x1000404;
-    p = (u8 *)D_001DA050;
-    *(s32 *)(p + 0x10) = 0;
-    *(s32 *)(p + 0x14) = 0;
-    *(s32 *)(p + 0x18) = 0;
-    *(s32 *)(p + 0x1C) = 0x6C0C43A4;
-    q = p + 0x20;
-    func_0038DA20(q, (u8 *)D_00222400 - 0x100, m);
-    *(f32 *)(q + 0x38) += D_001D5880;
-    q = p + 0x60;
-    func_0038DA20(q, (u8 *)D_00222400 - 0x80, m);
-    *(f32 *)(q + 0x38) += D_001D5880;
-    s = &D_00225900_0038CB30;
-    *(s32 *)(p + 0xA0) = 0x8000;
-    *(s32 *)(p + 0xA4) = 0x303EC000;
-    *(s32 *)(p + 0xA8) = 0x412;
-    *(f32 *)(p + 0xAC) = s->f220;
-    *(u128_t *)(p + 0xB0) = s->q190;
-    *(u128_t *)(p + 0xC0) = s->q1A0;
-    *(f32 *)(p + 0xD0) = s->f23C;
-    *(f32 *)(p + 0xD4) = s->f238;
-    *(s32 *)(p + 0xE0) = 0x3000000;
-    *(s32 *)(p + 0xE4) = 0x20001D2;
-    *(s32 *)(p + 0xE8) = 0x15000000;
-    *(s32 *)(p + 0xD8) = 0;
-    *(s32 *)(p + 0xDC) = 0;
-    *(s32 *)(p + 0xEC) = 0;
-    q = p + 0xF0;
-    d = (u8 *)D_001DA050;
-    *(s32 *)d |= ((q - d) >> 4) - 1;
-    D_001DA050 = (s32)q;
-    D_001D5330[2] = (long)s->f240 | ((long)s->f244 << 16) | ((long)s->f248 << 32) | ((long)s->f24C << 48);
-    D_001D5330[4] = (long)s->f240 | ((long)s->f244 << 16) | ((long)s->f248 << 32) | ((long)s->f24C << 48);
+    packet = (u8 *)D_001DA050;
+    *(s32 *)(packet + 0x10) = 0;
+    *(s32 *)(packet + 0x14) = 0;
+    *(s32 *)(packet + 0x18) = 0;
+    *(s32 *)(packet + 0x1C) = 0x6C0C43A4;
+    packet_matrix = packet + 0x20;
+    func_0038DA20(packet_matrix, (u8 *)D_00222400 - 0x100, matrix);
+    *(f32 *)(packet_matrix + 0x38) += D_001D5880;
+    packet_matrix = packet + 0x60;
+    func_0038DA20(packet_matrix, (u8 *)D_00222400 - 0x80, matrix);
+    *(f32 *)(packet_matrix + 0x38) += D_001D5880;
+    view = &D_00225900_0038CB30;
+    *(s32 *)(packet + 0xA0) = 0x8000;
+    *(s32 *)(packet + 0xA4) = 0x303EC000;
+    *(s32 *)(packet + 0xA8) = 0x412;
+    *(f32 *)(packet + 0xAC) = view->f220;
+    *(u128_t *)(packet + 0xB0) = view->q190;
+    *(u128_t *)(packet + 0xC0) = view->q1A0;
+    *(f32 *)(packet + 0xD0) = view->f23C;
+    *(f32 *)(packet + 0xD4) = view->f238;
+    *(s32 *)(packet + 0xE0) = 0x3000000;
+    *(s32 *)(packet + 0xE4) = 0x20001D2;
+    *(s32 *)(packet + 0xE8) = 0x15000000;
+    *(s32 *)(packet + 0xD8) = 0;
+    *(s32 *)(packet + 0xDC) = 0;
+    *(s32 *)(packet + 0xEC) = 0;
+    packet_matrix = packet + 0xF0;
+    dma_tag = (u8 *)D_001DA050;
+    *(s32 *)dma_tag |= ((packet_matrix - dma_tag) >> 4) - 1;
+    D_001DA050 = (s32)packet_matrix;
+    D_001D5330[2] = (long)view->f240 | ((long)view->f244 << 16) | ((long)view->f248 << 32) | ((long)view->f24C << 48);
+    D_001D5330[4] = (long)view->f240 | ((long)view->f244 << 16) | ((long)view->f248 << 32) | ((long)view->f24C << 48);
     func_003A9AF8();
 }
 /* localdecomp:end func_0038CB30 */

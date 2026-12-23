@@ -10,9 +10,11 @@ typedef struct { s32 x0; s32 x4; s32 x8; s32 xC; } S_003E24B0;
 extern f32 D_L01_001DC0E8;
 extern f32 D_L01_001DC0EC;
 extern void func_003E7268(void);
-void func_L01_00516438(f32 a, f32 b) {
-    D_L01_001DC0E8 = a;
-    D_L01_001DC0EC = b;
+/* Stores two floats, probably the screen width and height, and recomputes the GUI's scale
+   factors. */
+void func_L01_00516438(f32 width, f32 height) {
+    D_L01_001DC0E8 = width;
+    D_L01_001DC0EC = height;
     func_003E7268();
 }
 /* localdecomp:end func_L01_00516438 */
@@ -20,19 +22,22 @@ void func_L01_00516438(f32 a, f32 b) {
 /* localdecomp:start func_L01_00516458 */
 extern s32 D_L01_001DC108_00516458;
 
-void func_L01_00516458(s32 a) {
-    D_L01_001DC108_00516458 = a;
+/* Sets the word at D_L01_001DC108. */
+void func_L01_00516458(s32 value) {
+    D_L01_001DC108_00516458 = value;
 }
 /* localdecomp:end func_L01_00516458 */
 
 /* localdecomp:start func_L01_00516460 */
 extern s32 D_L01_001DC108_00516460;
+/* Returns the word at D_L01_001DC108. */
 s32 func_L01_00516460(void) {
     return D_L01_001DC108_00516460;
 }
 /* localdecomp:end func_L01_00516460 */
 
 /* localdecomp:start func_L01_00516468 */
+/* Does nothing. */
 void func_L01_00516468(void) {
 
 }
@@ -48,33 +53,35 @@ extern u8 func_L01_00519600[];
 extern s32 D_L01_001DC0B8;
 extern S_003E1E50 D_L01_001E15E0;
 extern u8 D_L01_0026DA08[];
-s32 func_L01_00516470(s32 arg0, f32 fa, f32 fb) {
-    s32 *base;
-    s32 (*cb)(void *, f32, f32);
-    s32 r;
-    s32 t;
-    void *p;
-    S_003E1E50 *q;
+/* Sets a GUI element's position (screen fractions) through its type's handler. Returns the
+   handler's result, 0 without element or handler. */
+s32 func_L01_00516470(s32 element_id, f32 x, f32 y) {
+    s32 *ready_manager;
+    s32 (*handler)(void *, f32, f32);
+    s32 result;
+    s32 element_type;
+    void *element;
+    S_003E1E50 *manager;
 
-    r = 0;
-    q = &D_L01_001E15E0;
-    if (q->f4 != 0) {
-        base = (s32 *)q;
+    result = 0;
+    manager = &D_L01_001E15E0;
+    if (manager->f4 != 0) {
+        ready_manager = (s32 *)manager;
     } else {
-        base = (s32 *)func_003E6C08(q);
+        ready_manager = (s32 *)func_003E6C08(manager);
     }
-    p = (void *)func_003E6378(func_003E6DE8(base), arg0);
-    if ((p == 0) || ((*(s32 (**)(void *, s32))((u8 *)(*(void **)((u8 *)p + 8)) + 0x10))(p, D_L01_001DC0B8) == 0)) {
-        p = 0;
+    element = (void *)func_003E6378(func_003E6DE8(ready_manager), element_id);
+    if ((element == 0) || ((*(s32 (**)(void *, s32))((u8 *)(*(void **)((u8 *)element + 8)) + 0x10))(element, D_L01_001DC0B8) == 0)) {
+        element = 0;
     }
-    if (p != 0) {
-        t = (*(s32 (**)(void *))((u8 *)(*(void **)((u8 *)p + 8)) + 0xC))(p);
-        cb = (void *)((void *(*)(void *, s32))func_L01_00519600)(D_L01_0026DA08, t);
-        if (cb != 0) {
-            r = cb(p, fa, fb);
+    if (element != 0) {
+        element_type = (*(s32 (**)(void *))((u8 *)(*(void **)((u8 *)element + 8)) + 0xC))(element);
+        handler = (void *)((void *(*)(void *, s32))func_L01_00519600)(D_L01_0026DA08, element_type);
+        if (handler != 0) {
+            result = handler(element, x, y);
         }
     }
-    return r;
+    return result;
 }
 /* localdecomp:end func_L01_00516470 */
 
@@ -88,33 +95,35 @@ extern s32 D_L01_001DC0B8;
 
 extern u8 func_L01_00519680[];
 extern u8 D_L01_0026DA50[];
-s32 func_L01_00516558(s32 arg0, s32 a1, s32 a2) {
-    s32 *base;
-    s32 (*cb)(void *, s32, s32);
-    s32 r;
-    s32 t;
-    void *p;
-    S_003E23C0 *q;
+/* Finds a GUI element by id and passes two words to its type's handler from the table
+   D_L01_0026DA50. Returns the handler's result, 0 without element or handler. */
+s32 func_L01_00516558(s32 element_id, s32 value0, s32 value1) {
+    s32 *ready_manager;
+    s32 (*handler)(void *, s32, s32);
+    s32 result;
+    s32 element_type;
+    void *element;
+    S_003E23C0 *manager;
 
-    r = 0;
-    q = &(*(S_003E23C0 *)&D_L01_001E15E0);
-    if (q->f4 != 0) {
-        base = (s32 *)q;
+    result = 0;
+    manager = &(*(S_003E23C0 *)&D_L01_001E15E0);
+    if (manager->f4 != 0) {
+        ready_manager = (s32 *)manager;
     } else {
-        base = (s32 *)func_003E6C08(q);
+        ready_manager = (s32 *)func_003E6C08(manager);
     }
-    p = (void *)func_003E6378(func_003E6DE8(base), arg0);
-    if ((p == 0) || ((*(s32 (**)(void *, s32))((u8 *)(*(void **)((u8 *)p + 8)) + 0x10))(p, D_L01_001DC0B8) == 0)) {
-        p = 0;
+    element = (void *)func_003E6378(func_003E6DE8(ready_manager), element_id);
+    if ((element == 0) || ((*(s32 (**)(void *, s32))((u8 *)(*(void **)((u8 *)element + 8)) + 0x10))(element, D_L01_001DC0B8) == 0)) {
+        element = 0;
     }
-    if (p != 0) {
-        t = (*(s32 (**)(void *))((u8 *)(*(void **)((u8 *)p + 8)) + 0xC))(p);
-        cb = (void *)((void *(*)(void *, s32))func_L01_00519680)(D_L01_0026DA50, t);
-        if (cb != 0) {
-            r = cb(p, a1, a2);
+    if (element != 0) {
+        element_type = (*(s32 (**)(void *))((u8 *)(*(void **)((u8 *)element + 8)) + 0xC))(element);
+        handler = (void *)((void *(*)(void *, s32))func_L01_00519680)(D_L01_0026DA50, element_type);
+        if (handler != 0) {
+            result = handler(element, value0, value1);
         }
     }
-    return r;
+    return result;
 }
 /* localdecomp:end func_L01_00516558 */
 
@@ -128,33 +137,35 @@ extern S_003E1E50 D_L01_001E15E0_00516640;
 extern u8 D_L01_001E1670;
 __asm__(".extern D_L01_001E1670, 64");
 
-s32 func_L01_00516640(s32 arg0, f32 fa, f32 fb) {
-    s32 *base;
-    s32 (*cb)(void *, f32, f32);
-    s32 r;
-    s32 t;
-    void *p;
-    S_003E1E50 *q;
+/* Finds a GUI element by id and passes two floats to its type's handler from the table
+   D_L01_001E1670. Returns the handler's result, 0 without element or handler. */
+s32 func_L01_00516640(s32 element_id, f32 value0, f32 value1) {
+    s32 *ready_manager;
+    s32 (*handler)(void *, f32, f32);
+    s32 result;
+    s32 element_type;
+    void *element;
+    S_003E1E50 *manager;
 
-    r = 0;
-    q = &D_L01_001E15E0_00516640;
-    if (q->f4 != 0) {
-        base = (s32 *)q;
+    result = 0;
+    manager = &D_L01_001E15E0_00516640;
+    if (manager->f4 != 0) {
+        ready_manager = (s32 *)manager;
     } else {
-        base = (s32 *)func_L01_00515BD0(q);
+        ready_manager = (s32 *)func_L01_00515BD0(manager);
     }
-    p = (void *)func_L01_00515340(func_L01_00515E00(base), arg0);
-    if ((p == 0) || ((*(s32 (**)(void *, s32))((u8 *)(*(void **)((u8 *)p + 8)) + 0x10))(p, D_L01_001DC0B8_00516640) == 0)) {
-        p = 0;
+    element = (void *)func_L01_00515340(func_L01_00515E00(ready_manager), element_id);
+    if ((element == 0) || ((*(s32 (**)(void *, s32))((u8 *)(*(void **)((u8 *)element + 8)) + 0x10))(element, D_L01_001DC0B8_00516640) == 0)) {
+        element = 0;
     }
-    if (p != 0) {
-        t = (*(s32 (**)(void *))((u8 *)(*(void **)((u8 *)p + 8)) + 0xC))(p);
-        cb = (void *)((void *(*)(void *, s32))func_L01_00519700)(&D_L01_001E1670, t);
-        if (cb != 0) {
-            r = cb(p, fa, fb);
+    if (element != 0) {
+        element_type = (*(s32 (**)(void *))((u8 *)(*(void **)((u8 *)element + 8)) + 0xC))(element);
+        handler = (void *)((void *(*)(void *, s32))func_L01_00519700)(&D_L01_001E1670, element_type);
+        if (handler != 0) {
+            result = handler(element, value0, value1);
         }
     }
-    return r;
+    return result;
 }
 /* localdecomp:end func_L01_00516640 */
 
@@ -168,33 +179,35 @@ extern u8 func_L01_00519600[];
 extern s32 D_L01_001DC0B8;
 extern S_003E1E50 D_L01_001E15E0;
 extern u8 D_L01_0026DBB8[];
-s32 func_L01_00516728(s32 arg0, f32 fa, f32 fb) {
-    s32 *base;
-    s32 (*cb)(void *, f32, f32);
-    s32 r;
-    s32 t;
-    void *p;
-    S_003E1E50 *q;
+/* Sets the offset of a GUI element's drop shadow through its type's handler. Returns the
+   handler's result, 0 without element or handler. */
+s32 func_L01_00516728(s32 element_id, f32 x, f32 y) {
+    s32 *ready_manager;
+    s32 (*handler)(void *, f32, f32);
+    s32 result;
+    s32 element_type;
+    void *element;
+    S_003E1E50 *manager;
 
-    r = 0;
-    q = &D_L01_001E15E0;
-    if (q->f4 != 0) {
-        base = (s32 *)q;
+    result = 0;
+    manager = &D_L01_001E15E0;
+    if (manager->f4 != 0) {
+        ready_manager = (s32 *)manager;
     } else {
-        base = (s32 *)func_003E6C08(q);
+        ready_manager = (s32 *)func_003E6C08(manager);
     }
-    p = (void *)func_003E6378(func_003E6DE8(base), arg0);
-    if ((p == 0) || ((*(s32 (**)(void *, s32))((u8 *)(*(void **)((u8 *)p + 8)) + 0x10))(p, D_L01_001DC0B8) == 0)) {
-        p = 0;
+    element = (void *)func_003E6378(func_003E6DE8(ready_manager), element_id);
+    if ((element == 0) || ((*(s32 (**)(void *, s32))((u8 *)(*(void **)((u8 *)element + 8)) + 0x10))(element, D_L01_001DC0B8) == 0)) {
+        element = 0;
     }
-    if (p != 0) {
-        t = (*(s32 (**)(void *))((u8 *)(*(void **)((u8 *)p + 8)) + 0xC))(p);
-        cb = (void *)((void *(*)(void *, s32))func_L01_00519600)(D_L01_0026DBB8, t);
-        if (cb != 0) {
-            r = cb(p, fa, fb);
+    if (element != 0) {
+        element_type = (*(s32 (**)(void *))((u8 *)(*(void **)((u8 *)element + 8)) + 0xC))(element);
+        handler = (void *)((void *(*)(void *, s32))func_L01_00519600)(D_L01_0026DBB8, element_type);
+        if (handler != 0) {
+            result = handler(element, x, y);
         }
     }
-    return r;
+    return result;
 }
 /* localdecomp:end func_L01_00516728 */
 
@@ -209,42 +222,44 @@ extern void *func_003E6C08();
 extern s32 D_L01_001DC0B8;
 
 extern u8 D_L01_001E1610[];
-s32 func_L01_00516818(s32 arg0, f32 fa)
+/* Finds a GUI element by id and passes one float to its type's handler from the table
+   D_L01_001E1610. Returns the handler's result, 0 without element or handler. */
+s32 func_L01_00516818(s32 element_id, f32 value)
 {
-  s32 *base;
-  unsigned char new_var;
-  s32 (*cb)(void *, f32);
-  s32 r;
-  s32 t;
-  void *p;
-  S_003E2118 *q;
-  r = 0;
-  q = &(*(S_003E2118 *)&D_L01_001E15E0);
-  if (q->f4 != 0)
+  s32 *ready_manager;
+  unsigned char missing;
+  s32 (*handler)(void *, f32);
+  s32 result;
+  s32 element_type;
+  void *element;
+  S_003E2118 *manager;
+  result = 0;
+  manager = &(*(S_003E2118 *)&D_L01_001E15E0);
+  if (manager->f4 != 0)
   {
-    base = (s32 *) q;
+    ready_manager = (s32 *) manager;
   }
   else
   {
-    base = (s32 *) func_003E6C08(q);
+    ready_manager = (s32 *) func_003E6C08(manager);
   }
-  p = (void *) func_003E6378(func_003E6DE8(base), arg0);
-  new_var = p == 0;
-  if (new_var || ((*((s32 (**)(void *, s32)) (((u8 *) (*((void **) (((u8 *) p) + 8)))) + 0x10)))(p, D_L01_001DC0B8) == 0))
+  element = (void *) func_003E6378(func_003E6DE8(ready_manager), element_id);
+  missing = element == 0;
+  if (missing || ((*((s32 (**)(void *, s32)) (((u8 *) (*((void **) (((u8 *) element) + 8)))) + 0x10)))(element, D_L01_001DC0B8) == 0))
   {
-    p = 0;
+    element = 0;
   }
-  if (p != 0)
+  if (element != 0)
   {
-    t = (*((s32 (**)(void *)) (((u8 *) (*((void **) (((u8 *) p) + 8)))) + 0xC)))(p);
+    element_type = (*((s32 (**)(void *)) (((u8 *) (*((void **) (((u8 *) element) + 8)))) + 0xC)))(element);
  do { } while (0);
-    cb = (void *) func_L01_00519788(D_L01_001E1610, t);
-    if (cb != 0)
+    handler = (void *) func_L01_00519788(D_L01_001E1610, element_type);
+    if (handler != 0)
     {
-      r = cb(p, fa);
+      result = handler(element, value);
     }
   }
-  return r;
+  return result;
 }
 /* localdecomp:end func_L01_00516818 */
 
@@ -258,33 +273,35 @@ extern s32 D_L01_001DC0B8;
 
 extern u8 func_L01_00519810[];
 extern u8 D_L01_0026DFF0[];
-s32 func_L01_005168F0(s32 arg0, f32 fa) {
-    s32 *base;
-    s32 (*cb)(void *, f32);
-    s32 r;
-    s32 t;
-    void *p;
-    S_003E21F8 *q;
+/* Sets a GUI element's rotation angle through its type's handler. Returns the handler's result,
+   0 without element or handler. */
+s32 func_L01_005168F0(s32 element_id, f32 angle) {
+    s32 *ready_manager;
+    s32 (*handler)(void *, f32);
+    s32 result;
+    s32 element_type;
+    void *element;
+    S_003E21F8 *manager;
 
-    r = 0;
-    q = &(*(S_003E21F8 *)&D_L01_001E15E0);
-    if (q->f4 != 0) {
-        base = (s32 *)q;
+    result = 0;
+    manager = &(*(S_003E21F8 *)&D_L01_001E15E0);
+    if (manager->f4 != 0) {
+        ready_manager = (s32 *)manager;
     } else {
-        base = (s32 *)func_003E6C08(q);
+        ready_manager = (s32 *)func_003E6C08(manager);
     }
-    p = (void *)func_003E6378(func_003E6DE8(base), arg0);
-    if ((p == 0) || ((*(s32 (**)(void *, s32))((u8 *)(*(void **)((u8 *)p + 8)) + 0x10))(p, D_L01_001DC0B8) == 0)) {
-        p = 0;
+    element = (void *)func_003E6378(func_003E6DE8(ready_manager), element_id);
+    if ((element == 0) || ((*(s32 (**)(void *, s32))((u8 *)(*(void **)((u8 *)element + 8)) + 0x10))(element, D_L01_001DC0B8) == 0)) {
+        element = 0;
     }
-    if (p != 0) {
-        t = (*(s32 (**)(void *))((u8 *)(*(void **)((u8 *)p + 8)) + 0xC))(p);
-        cb = (void *)((void *(*)(void *, s32))func_L01_00519810)(D_L01_0026DFF0, t);
-        if (cb != 0) {
-            r = cb(p, fa);
+    if (element != 0) {
+        element_type = (*(s32 (**)(void *))((u8 *)(*(void **)((u8 *)element + 8)) + 0xC))(element);
+        handler = (void *)((void *(*)(void *, s32))func_L01_00519810)(D_L01_0026DFF0, element_type);
+        if (handler != 0) {
+            result = handler(element, angle);
         }
     }
-    return r;
+    return result;
 }
 /* localdecomp:end func_L01_005168F0 */
 
@@ -298,33 +315,35 @@ extern s32 D_L01_001DC0B8;
 
 extern u8 func_L01_00519810[];
 extern u8 D_L01_0026DDF8[];
-s32 func_L01_005169C8(s32 arg0, f32 fa) {
-    s32 *base;
-    s32 (*cb)(void *, f32);
-    s32 r;
-    s32 t;
-    void *p;
-    S_003E21F8 *q;
+/* Sets the animation frame of a model element through its type's handler. Returns the handler's
+   result, 0 without element or handler. */
+s32 func_L01_005169C8(s32 element_id, f32 frame) {
+    s32 *ready_manager;
+    s32 (*handler)(void *, f32);
+    s32 result;
+    s32 element_type;
+    void *element;
+    S_003E21F8 *manager;
 
-    r = 0;
-    q = &(*(S_003E21F8 *)&D_L01_001E15E0);
-    if (q->f4 != 0) {
-        base = (s32 *)q;
+    result = 0;
+    manager = &(*(S_003E21F8 *)&D_L01_001E15E0);
+    if (manager->f4 != 0) {
+        ready_manager = (s32 *)manager;
     } else {
-        base = (s32 *)func_003E6C08(q);
+        ready_manager = (s32 *)func_003E6C08(manager);
     }
-    p = (void *)func_003E6378(func_003E6DE8(base), arg0);
-    if ((p == 0) || ((*(s32 (**)(void *, s32))((u8 *)(*(void **)((u8 *)p + 8)) + 0x10))(p, D_L01_001DC0B8) == 0)) {
-        p = 0;
+    element = (void *)func_003E6378(func_003E6DE8(ready_manager), element_id);
+    if ((element == 0) || ((*(s32 (**)(void *, s32))((u8 *)(*(void **)((u8 *)element + 8)) + 0x10))(element, D_L01_001DC0B8) == 0)) {
+        element = 0;
     }
-    if (p != 0) {
-        t = (*(s32 (**)(void *))((u8 *)(*(void **)((u8 *)p + 8)) + 0xC))(p);
-        cb = (void *)((void *(*)(void *, s32))func_L01_00519810)(D_L01_0026DDF8, t);
-        if (cb != 0) {
-            r = cb(p, fa);
+    if (element != 0) {
+        element_type = (*(s32 (**)(void *))((u8 *)(*(void **)((u8 *)element + 8)) + 0xC))(element);
+        handler = (void *)((void *(*)(void *, s32))func_L01_00519810)(D_L01_0026DDF8, element_type);
+        if (handler != 0) {
+            result = handler(element, frame);
         }
     }
-    return r;
+    return result;
 }
 /* localdecomp:end func_L01_005169C8 */
 
@@ -338,33 +357,35 @@ extern s32 D_L01_001DC0B8;
 
 extern u8 func_L01_00519890[];
 extern u8 D_L01_0026DE40[];
-s32 func_L01_00516AA0(s32 arg0, s32 a1, s32 a2) {
-    s32 *base;
-    s32 (*cb)(void *, s32, s32);
-    s32 r;
-    s32 t;
-    void *p;
-    S_003E23C0 *q;
+/* Sets or clears bits of a GUI element's flags word through its type's handler. Returns the
+   handler's result, 0 without element or handler. */
+s32 func_L01_00516AA0(s32 element_id, s32 mask, s32 set) {
+    s32 *ready_manager;
+    s32 (*handler)(void *, s32, s32);
+    s32 result;
+    s32 element_type;
+    void *element;
+    S_003E23C0 *manager;
 
-    r = 0;
-    q = &(*(S_003E23C0 *)&D_L01_001E15E0);
-    if (q->f4 != 0) {
-        base = (s32 *)q;
+    result = 0;
+    manager = &(*(S_003E23C0 *)&D_L01_001E15E0);
+    if (manager->f4 != 0) {
+        ready_manager = (s32 *)manager;
     } else {
-        base = (s32 *)func_003E6C08(q);
+        ready_manager = (s32 *)func_003E6C08(manager);
     }
-    p = (void *)func_003E6378(func_003E6DE8(base), arg0);
-    if ((p == 0) || ((*(s32 (**)(void *, s32))((u8 *)(*(void **)((u8 *)p + 8)) + 0x10))(p, D_L01_001DC0B8) == 0)) {
-        p = 0;
+    element = (void *)func_003E6378(func_003E6DE8(ready_manager), element_id);
+    if ((element == 0) || ((*(s32 (**)(void *, s32))((u8 *)(*(void **)((u8 *)element + 8)) + 0x10))(element, D_L01_001DC0B8) == 0)) {
+        element = 0;
     }
-    if (p != 0) {
-        t = (*(s32 (**)(void *))((u8 *)(*(void **)((u8 *)p + 8)) + 0xC))(p);
-        cb = (void *)((void *(*)(void *, s32))func_L01_00519890)(D_L01_0026DE40, t);
-        if (cb != 0) {
-            r = cb(p, a1, a2);
+    if (element != 0) {
+        element_type = (*(s32 (**)(void *))((u8 *)(*(void **)((u8 *)element + 8)) + 0xC))(element);
+        handler = (void *)((void *(*)(void *, s32))func_L01_00519890)(D_L01_0026DE40, element_type);
+        if (handler != 0) {
+            result = handler(element, mask, set);
         }
     }
-    return r;
+    return result;
 }
 /* localdecomp:end func_L01_00516AA0 */
 
@@ -380,33 +401,35 @@ extern s32 D_L01_001DC0B8;
 
 extern u8 func_L01_00519890_00516B90[];
 extern u8 D_L01_0026DED0[];
-s32 func_L01_00516B90(s32 arg0, s32 a1, s32 a2) {
-    s32 *base;
-    s32 (*cb)(void *, s32, s32);
-    s32 r;
-    s32 t;
-    void *p;
-    S_003E23C0 *q;
+/* Finds a GUI element by id and passes two words to its type's handler from the table
+   D_L01_0026DED0. Returns the handler's result, 0 without element or handler. */
+s32 func_L01_00516B90(s32 element_id, s32 value0, s32 value1) {
+    s32 *ready_manager;
+    s32 (*handler)(void *, s32, s32);
+    s32 result;
+    s32 element_type;
+    void *element;
+    S_003E23C0 *manager;
 
-    r = 0;
-    q = &(*(S_003E23C0 *)&D_L01_001E15E0);
-    if (q->f4 != 0) {
-        base = (s32 *)q;
+    result = 0;
+    manager = &(*(S_003E23C0 *)&D_L01_001E15E0);
+    if (manager->f4 != 0) {
+        ready_manager = (s32 *)manager;
     } else {
-        base = (s32 *)func_003E6C08(q);
+        ready_manager = (s32 *)func_003E6C08(manager);
     }
-    p = (void *)func_003E6378(func_003E6DE8(base), arg0);
-    if ((p == 0) || ((*(s32 (**)(void *, s32))((u8 *)(*(void **)((u8 *)p + 8)) + 0x10))(p, D_L01_001DC0B8) == 0)) {
-        p = 0;
+    element = (void *)func_003E6378(func_003E6DE8(ready_manager), element_id);
+    if ((element == 0) || ((*(s32 (**)(void *, s32))((u8 *)(*(void **)((u8 *)element + 8)) + 0x10))(element, D_L01_001DC0B8) == 0)) {
+        element = 0;
     }
-    if (p != 0) {
-        t = (*(s32 (**)(void *))((u8 *)(*(void **)((u8 *)p + 8)) + 0xC))(p);
-        cb = (void *)((void *(*)(void *, s32))func_L01_00519890_00516B90)(D_L01_0026DED0, t);
-        if (cb != 0) {
-            r = cb(p, a1, a2);
+    if (element != 0) {
+        element_type = (*(s32 (**)(void *))((u8 *)(*(void **)((u8 *)element + 8)) + 0xC))(element);
+        handler = (void *)((void *(*)(void *, s32))func_L01_00519890_00516B90)(D_L01_0026DED0, element_type);
+        if (handler != 0) {
+            result = handler(element, value0, value1);
         }
     }
-    return r;
+    return result;
 }
 /* localdecomp:end func_L01_00516B90 */
 
@@ -420,33 +443,35 @@ extern s32 D_L01_001DC0B8;
 
 extern u8 func_L01_00519990_00516C78[];
 extern u8 D_L01_0026DF18[];
-s32 func_L01_00516C78(s32 arg0, s32 a1, s32 a2) {
-    s32 *base;
-    s32 (*cb)(void *, s32, s32);
-    s32 r;
-    s32 t;
-    void *p;
-    S_003E23C0 *q;
+/* Sets a GUI element's horizontal and vertical alignment (1 start, 2 middle, 3 end, probably)
+   through its type's handler. Returns the handler's result, 0 without element or handler. */
+s32 func_L01_00516C78(s32 element_id, s32 horizontal, s32 vertical) {
+    s32 *ready_manager;
+    s32 (*handler)(void *, s32, s32);
+    s32 result;
+    s32 element_type;
+    void *element;
+    S_003E23C0 *manager;
 
-    r = 0;
-    q = &(*(S_003E23C0 *)&D_L01_001E15E0);
-    if (q->f4 != 0) {
-        base = (s32 *)q;
+    result = 0;
+    manager = &(*(S_003E23C0 *)&D_L01_001E15E0);
+    if (manager->f4 != 0) {
+        ready_manager = (s32 *)manager;
     } else {
-        base = (s32 *)func_003E6C08(q);
+        ready_manager = (s32 *)func_003E6C08(manager);
     }
-    p = (void *)func_003E6378(func_003E6DE8(base), arg0);
-    if ((p == 0) || ((*(s32 (**)(void *, s32))((u8 *)(*(void **)((u8 *)p + 8)) + 0x10))(p, D_L01_001DC0B8) == 0)) {
-        p = 0;
+    element = (void *)func_003E6378(func_003E6DE8(ready_manager), element_id);
+    if ((element == 0) || ((*(s32 (**)(void *, s32))((u8 *)(*(void **)((u8 *)element + 8)) + 0x10))(element, D_L01_001DC0B8) == 0)) {
+        element = 0;
     }
-    if (p != 0) {
-        t = (*(s32 (**)(void *))((u8 *)(*(void **)((u8 *)p + 8)) + 0xC))(p);
-        cb = (void *)((void *(*)(void *, s32))func_L01_00519990_00516C78)(D_L01_0026DF18, t);
-        if (cb != 0) {
-            r = cb(p, a1, a2);
+    if (element != 0) {
+        element_type = (*(s32 (**)(void *))((u8 *)(*(void **)((u8 *)element + 8)) + 0xC))(element);
+        handler = (void *)((void *(*)(void *, s32))func_L01_00519990_00516C78)(D_L01_0026DF18, element_type);
+        if (handler != 0) {
+            result = handler(element, horizontal, vertical);
         }
     }
-    return r;
+    return result;
 }
 /* localdecomp:end func_L01_00516C78 */
 
@@ -461,21 +486,22 @@ extern void *func_003E6C08();
 extern s32 func_003E6DE8();
 extern s32 D_L01_001DC120;
 extern void func_003EDAD0(void *p, s32, s32);
-s32 func_L01_00516D60(s32 arg0, s32 arg1) {
-    S_003E24B0 *q;
-    S_003E24B0 *p;
-    void *t;
-    void *v;
-    s32 r = 0;
-    p = ((S_003E24B0 *)&D_L01_001E15E0);
-    if (p->x4) q = p;
-    else q = func_003E6C08(p);
-    t = (void *)func_003E6378(func_003E6DE8(q), arg0);
-    v = (t != 0 && (*(s32 (**)(void *, s32))((u8 *)(*(void **)((u8 *)t + 8)) + 0x10))(t, D_L01_001DC120) != 0) ? t : 0;
-    if (v != 0) {
-        r = 1;
-        func_003EDAD0(v, 1, arg1);
+/* Shows or hides the GUI element with the given id. Returns 1 when it is found, else 0. */
+s32 func_L01_00516D60(s32 element_id, s32 visible) {
+    S_003E24B0 *ready_manager;
+    S_003E24B0 *manager;
+    void *element;
+    void *checked;
+    s32 result = 0;
+    manager = ((S_003E24B0 *)&D_L01_001E15E0);
+    if (manager->x4) ready_manager = manager;
+    else ready_manager = func_003E6C08(manager);
+    element = (void *)func_003E6378(func_003E6DE8(ready_manager), element_id);
+    checked = (element != 0 && (*(s32 (**)(void *, s32))((u8 *)(*(void **)((u8 *)element + 8)) + 0x10))(element, D_L01_001DC120) != 0) ? element : 0;
+    if (checked != 0) {
+        result = 1;
+        func_003EDAD0(checked, 1, visible);
     }
-    return r;
+    return result;
 }
 /* localdecomp:end func_L01_00516D60 */

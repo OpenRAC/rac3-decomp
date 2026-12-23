@@ -15,24 +15,26 @@ extern s32 func_0038DC20(char *, f32);
 extern void func_L39_005203E0(char *);
 extern void func_L39_00520630(char *);
 
-void func_L39_00520350(char *obj)
+/* Draw callback of the dome explosion: removes it if its entity slot is no longer held,
+   otherwise draws the two shock domes when the moby is in view. */
+void func_L39_00520350(char *moby)
 {
     char local[16];
-    s32 r;
+    s32 result;
 
-    if (*(s32 *)(obj + 0x68) == 0)
+    if (*(s32 *)(moby + 0x68) == 0)
         return;
-    r = func_L01_00457458(*(s16 *)(obj + 0xAA), *(s32 *)(*(s32 *)(obj + 0x68) + 0x28));
-    if (r == 0) {
-        func_003C2880(obj);
+    result = func_L01_00457458(*(s16 *)(moby + 0xAA), *(s32 *)(*(s32 *)(moby + 0x68) + 0x28));
+    if (result == 0) {
+        func_003C2880(moby);
         return;
     }
-    *(u128_t *)local = *(u128_t *)(obj + 0x10);
+    *(u128_t *)local = *(u128_t *)(moby + 0x10);
     *(f32 *)(local + 0xC) = 2.0f;
-    r = func_0038DC20(local, 100.0f);
-    if (r == -1)
+    result = func_0038DC20(local, 100.0f);
+    if (result == -1)
         return;
-    func_L39_005203E0(obj);
-    func_L39_00520630(obj);
+    func_L39_005203E0(moby);
+    func_L39_00520630(moby);
 }
 /* localdecomp:end func_L39_00520350 */

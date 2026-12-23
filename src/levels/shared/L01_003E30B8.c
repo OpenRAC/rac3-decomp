@@ -34,20 +34,22 @@ extern s32 func_0038CAD0(s32 *);
 extern void func_003A52A0(s32, s32, Obj_003E1328 *);
 extern void func_L01_00451FE0(Obj_003E1328 *, s32, void *, s32, s32, s32, s32, s32, s32, s32, f32, f32, f32, f32, f32, f32, f32, f32);
 extern void func_003C2880(Obj_003E1328 *);
-void func_L01_003E30B8(Obj_003E1328 *o) {
-    s32 *v;
-    v = o->vars;
-    if (o->state == 0) {
-        v[0]++;
-        o->f23 = v[0] * 2;
-        if (v[0] >= 30) {
-            o->state = 1;
+/* Update of the ice around a frozen enemy: fades in over 30 frames, then counts the same timer
+   back down and shatters, playing its sound 0, throwing debris and removing itself. */
+void func_L01_003E30B8(Obj_003E1328 *ice) {
+    s32 *timer;
+    timer = ice->vars;
+    if (ice->state == 0) {
+        timer[0]++;
+        ice->f23 = timer[0] * 2;
+        if (timer[0] >= 30) {
+            ice->state = 1;
         }
-    } else if (o->state == 1) {
-        if (func_0038CAD0(v) != 0) {
-            func_003A52A0(0, 0, o);
-            func_L01_00451FE0(o, 63, D_L01_001D66B0, 255, 300, 0, 0, 35, 0, 3, 1.5f, 3.0f, 1.5f, 3.0f, -1.0f, -1.0f, 1.0f, 1.0f);
-            func_003C2880(o);
+    } else if (ice->state == 1) {
+        if (func_0038CAD0(timer) != 0) {
+            func_003A52A0(0, 0, ice);
+            func_L01_00451FE0(ice, 63, D_L01_001D66B0, 255, 300, 0, 0, 35, 0, 3, 1.5f, 3.0f, 1.5f, 3.0f, -1.0f, -1.0f, 1.0f, 1.0f);
+            func_003C2880(ice);
         }
     }
 }
@@ -135,12 +137,14 @@ Moby_3E31A8 *func_L01_003E31A8(Moby_3E31A8 *enemy) {
 /* localdecomp:end func_L01_003E31A8 */
 
 /* localdecomp:start func_L01_003E32E8 */
+/* Does nothing. */
 void func_L01_003E32E8(void) {
 
 }
 /* localdecomp:end func_L01_003E32E8 */
 
 /* localdecomp:start func_L01_003E32F0 */
+/* Does nothing. */
 void func_L01_003E32F0(void) {
 
 }

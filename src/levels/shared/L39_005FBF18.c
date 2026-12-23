@@ -71,6 +71,9 @@ extern void func_003B3088(s32);
 extern void func_L39_0059AC60(void);
 extern void func_L39_005FBE08(void);
 
+/* One frame of multiplayer gameplay: opens another game mode when a player asks for it, updates
+   the local players and the network, drops the session if the network timer passes 1250, then
+   updates mobys, particles, sound and the rest of the world. */
 void func_L39_005FBF18(void) {
     s32 i;
     s32 j;
@@ -95,13 +98,13 @@ void func_L39_005FBF18(void) {
         return;
     }
     for (i = 0; i < *D_L39_00241120; i++) {
-        u8 *o = func_L39_0061BF38(i);
-        if (D_L39_0024BB44 >= 8 && (*(s32 *)(*(u8 **)(o + 0x2534) + 0x1A4) & 0x800) && D_L39_00241128 == 0) {
+        u8 *hero = func_L39_0061BF38(i);
+        if (D_L39_0024BB44 >= 8 && (*(s32 *)(*(u8 **)(hero + 0x2534) + 0x1A4) & 0x800) && D_L39_00241128 == 0) {
             func_L39_0061C0E0(i, 1);
-            o[0x2519] = 15;
+            hero[0x2519] = 15;
         }
         func_L39_00677190(i);
-        if (o[0x2518] != 0 && func_L01_0040E020(o + 0x2519) == 2) {
+        if (hero[0x2518] != 0 && func_L01_0040E020(hero + 0x2519) == 2) {
             func_L39_005E45D8(i);
         }
     }
@@ -112,6 +115,8 @@ void func_L39_005FBF18(void) {
         return;
     }
     func_L39_005FBDD8();
+    /* Past the time limit the match settings and each player's block are copied to static
+       buffers so they survive leaving the session. */
     func_001959F8();
     if ((f32)D_001A5CD0.w2E0 > 1250.0f && D_001A5CD0.w170 == 0) {
         switch (D_001A5CD0.w2DC) {
@@ -123,10 +128,10 @@ void func_L39_005FBF18(void) {
             D_L39_00242A04 = 1;
             D_001A5815[0] = 0;
             for (j = 0; j < *D_L39_00241120; j++) {
-                u8 *o = func_L39_0061BF38(j);
-                S2558_005FBF18 *p;
-                if (o != 0 && (p = *(S2558_005FBF18 **)(o + 0x2558)) != 0 && p->p4 != 0) {
-                    func_0038CC88(D_L39_002357A0 + j * 0x90, p->p4, 0x90);
+                u8 *hero = func_L39_0061BF38(j);
+                S2558_005FBF18 *block;
+                if (hero != 0 && (block = *(S2558_005FBF18 **)(hero + 0x2558)) != 0 && block->p4 != 0) {
+                    func_0038CC88(D_L39_002357A0 + j * 0x90, block->p4, 0x90);
                 }
             }
             func_0038CC88(D_L39_002359E0, D_L39_00241640, 0x1A4);
@@ -137,11 +142,11 @@ void func_L39_005FBF18(void) {
             D_001A5CD0.w170 = 1;
             D_001A5CD0.b168 = 1;
             for (k = 0; k < *D_L39_00241120; k++) {
-                u8 *o = func_L39_0061BF38(k);
-                S2558_005FBF18 *p;
-                if (o != 0 && (p = *(S2558_005FBF18 **)(o + 0x2558)) != 0) {
-                    p->p4 = D_L39_002357A0 + k * 0x90;
-                    (*(S2558_005FBF18 **)(o + 0x2558))->h1A4 = 0;
+                u8 *hero = func_L39_0061BF38(k);
+                S2558_005FBF18 *block;
+                if (hero != 0 && (block = *(S2558_005FBF18 **)(hero + 0x2558)) != 0) {
+                    block->p4 = D_L39_002357A0 + k * 0x90;
+                    (*(S2558_005FBF18 **)(hero + 0x2558))->h1A4 = 0;
                     D_L39_00241644--;
                 }
             }

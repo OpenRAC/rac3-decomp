@@ -61,6 +61,8 @@ extern void func_0039C0E8();
 extern void func_003B35E8();
 extern s32 func_003A12C0(s32, s32, s32, s32, u8 *);
 extern void func_003B3D90(void);
+/* Front-end task 2: starts the memory card check with func_003B35E8 (save) as its callback,
+   requests screen 4, then finishes. */
 void func_003B37C8(void) {
     switch (D_001D888C) {
     case 0:
@@ -82,6 +84,8 @@ extern void func_0039C170();
 extern void func_003B35E8();
 extern s32 func_003A12C0(s32, s32, s32, s32, u8 *);
 extern void func_003B3D90(void);
+/* Front-end task 1: like task 2 (func_003B37C8), but starts the card check through
+   func_0039C170, which also sets flag 0x4000. */
 void func_003B3858(void) {
     switch (D_001D888C) {
     case 0:
@@ -116,6 +120,8 @@ extern void func_003B4218(void);
 extern void func_003B3D90(void);
 extern void func_0013D3C0(s32);
 
+/* Front-end task 7: starts the memory card check, draws its prompt and accepts button input
+   after 30 frames, then calls func_0013D3C0(1) if the prompt state is 1 or 18 and finishes. */
 void func_003B38E8(void) {
     switch (D_001D888C) {
     case 0:
@@ -127,13 +133,13 @@ void func_003B38E8(void) {
     case 1:
         func_003B3D98();
         {
-        s32 t = D_001D8894;
-        if (t > 0) {
-            t--;
-            D_001D8894 = t;
+        s32 frames_left = D_001D8894;
+        if (frames_left > 0) {
+            frames_left--;
+            D_001D8894 = frames_left;
         }
-        D_001D8894 = t;
-        if (t == 0) {
+        D_001D8894 = frames_left;
+        if (frames_left == 0) {
             func_003B4218();
         }
         }
@@ -149,14 +155,15 @@ void func_003B38E8(void) {
 /* localdecomp:end func_003B38E8 */
 
 /* localdecomp:start func_003B39C8 */
+/* Queues memory card operation 0xD for slot 0, unless an operation is already queued. */
 void func_003B39C8(void) {
-    u8 *b = (u8 *)&D_00142430;
-    s32 t = *(s32 *)(b + 0x164);
-    *(s16 *)(b + 0x18) = 0;
-    *(s32 *)(b + 0x148) = 0;
-    if (t < 0) {
-        *(s32 *)(b + 0x168) = 0;
-        *(s32 *)(b + 0x164) = 0xD;
+    u8 *card = (u8 *)&D_00142430;
+    s32 operation = *(s32 *)(card + 0x164);
+    *(s16 *)(card + 0x18) = 0;
+    *(s32 *)(card + 0x148) = 0;
+    if (operation < 0) {
+        *(s32 *)(card + 0x168) = 0;
+        *(s32 *)(card + 0x164) = 0xD;
     }
 }
 /* localdecomp:end func_003B39C8 */

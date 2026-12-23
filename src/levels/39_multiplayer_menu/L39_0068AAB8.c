@@ -16,26 +16,26 @@ extern u8 D_L39_003D2880[];
 typedef struct S_0068AAB8_O S_0068AAB8_O;
 typedef struct {
     char _p0[0xC];
-    void (*fC)(S_0068AAB8_O *);
+    void (*create_elements)(S_0068AAB8_O *);
     char _p10[0xC];
-    void (*f1C)(S_0068AAB8_O *, s32, s32);
+    void (*message)(S_0068AAB8_O *, s32, s32);
 } S_0068AAB8_OV;
 struct S_0068AAB8_O {
     char _p0[0x60];
-    S_0068AAB8_OV *f60;
+    S_0068AAB8_OV *vtable;
 };
 typedef struct S_0068AAB8_A S_0068AAB8_A;
 typedef struct {
     char _p0[0xF4];
-    void (*fF4)(S_0068AAB8_A *);
+    void (*open_popup)(S_0068AAB8_A *);
 } S_0068AAB8_AV;
 struct S_0068AAB8_A {
     char _p0[0x50];
-    f32 f50;
-    f32 f54;
-    f32 f58;
-    f32 f5C;
-    S_0068AAB8_AV *f60;
+    f32 frame_x;
+    f32 frame_y;
+    f32 frame_width;
+    f32 frame_height;
+    S_0068AAB8_AV *vtable;
     char _p64[0x10C - 0x64];
     s32 widget_count;
     S_0068AAB8_O *widgets[(0x290 - 0x110) / 4];
@@ -64,12 +64,12 @@ void func_L39_0068AAB8(S_0068AAB8_A *menu) {
 
     if (menu->is_popup) {
         backdrop = func_L39_0067F1B0();
-        func_003E9138(backdrop, 0x39000000, menu->f50 + menu->f58 * 0.5f, menu->f54 + menu->f5C * 0.5f, menu->f58, menu->f5C, 0);
+        func_003E9138(backdrop, 0x39000000, menu->frame_x + menu->frame_width * 0.5f, menu->frame_y + menu->frame_height * 0.5f, menu->frame_width, menu->frame_height, 0);
         func_003E8630(D_L39_0024736C, backdrop);
-        menu->f60->fF4(menu);
+        menu->vtable->open_popup(menu);
     }
     for (i = 0; i < menu->widget_count; i++) {
-        menu->widgets[i]->f60->fC(menu->widgets[i]);
+        menu->widgets[i]->vtable->create_elements(menu->widgets[i]);
     }
     if (!menu->is_popup) {
         s32 id = func_L39_0067F1B0();
@@ -97,8 +97,8 @@ void func_L39_0068AAB8(S_0068AAB8_A *menu) {
     }
     func_L39_0068B3C0(menu);
     if (menu->highlighted >= 0) {
-        S_0068AAB8_O *o = menu->widgets[menu->highlighted];
-        o->f60->f1C(o, 4, 0);
+        S_0068AAB8_O *widget = menu->widgets[menu->highlighted];
+        widget->vtable->message(widget, 4, 0);
     }
     D_001DC324_sda = 0;
 }
@@ -115,15 +115,15 @@ void func_L39_0068AAB8(S_0068AAB8_A *menu) {
 typedef struct S_0068ADC8_O S_0068ADC8_O;
 typedef struct {
     char _p0[0x10];
-    void (*f10)(S_0068ADC8_O *);
+    void (*free_elements)(S_0068ADC8_O *);
     char _p14[0x8];
-    void (*f1C)(S_0068ADC8_O *, s32, s32);
+    void (*message)(S_0068ADC8_O *, s32, s32);
 } S_0068ADC8_V;
 struct S_0068ADC8_O {
     char _p0[0x4];
-    s32 f4;
+    s32 state;
     char _p8[0x58];
-    S_0068ADC8_V *f60;
+    S_0068ADC8_V *vtable;
 };
 typedef struct {
     char _p0[0x10C];
@@ -146,41 +146,41 @@ extern void func_003E69F8(void *);
 
 void func_L39_0068ADC8(S_0068ADC8_A *menu) {
     S_0068ADC8_O *widget;
-    S_0068ADC8_Q *q;
-    void *base;
-    s32 *p;
-    s32 s;
+    S_0068ADC8_Q *draw_record;
+    void *record_data;
+    s32 *cursor_id;
+    s32 saved_mode;
     s32 i;
     s32 j;
 
     if (menu->highlighted >= 0) {
         widget = menu->widgets[menu->highlighted];
-        if (widget->f4 >= 4) {
-            widget->f60->f1C(widget, 3, 0);
+        if (widget->state >= 4) {
+            widget->vtable->message(widget, 3, 0);
         }
     }
     func_L39_0068B3C0(menu);
     for (i = 0; i < menu->widget_count; i++) {
-        menu->widgets[i]->f60->f10(menu->widgets[i]);
+        menu->widgets[i]->vtable->free_elements(menu->widgets[i]);
     }
-    s = func_L05_0050D800_0068ADC8();
+    saved_mode = func_L05_0050D800_0068ADC8();
     ((void (*)(s32))func_L01_004D2110)(0);
     func_L39_00689610();
-    ((void (*)(s32))func_L01_004D2110)(s);
+    ((void (*)(s32))func_L01_004D2110)(saved_mode);
     if (!menu->is_popup) {
-        p = (s32 *)D_L39_003D2880;
-        p += 152;
+        cursor_id = (s32 *)D_L39_003D2880;
+        cursor_id += 152;
         for (j = 5; j >= 0; j--) {
-            *p++ = 0;
+            *cursor_id++ = 0;
         }
     }
     func_L39_005C2B10(1);
-    q = &D_L39_0024CD50;
-    if (q->f4 != 0) {
-        base = q;
+    draw_record = &D_L39_0024CD50;
+    if (draw_record->f4 != 0) {
+        record_data = draw_record;
     } else {
-        base = func_003E6C08(q);
+        record_data = func_003E6C08(draw_record);
     }
-    func_003E69F8(base);
+    func_003E69F8(record_data);
 }
 /* localdecomp:end func_L39_0068ADC8 */

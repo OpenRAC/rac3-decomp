@@ -22,18 +22,18 @@ void func_L39_0067F8B0(void *widget, s32 text) {
  * own position through the parent's class method at +0x30 and adds the widget's own offset
  * (+0x50, +0x54). Both outputs are 0 for a widget without a parent.
  */
-typedef struct S_0067F8E8_V { u8 pad0[0x30]; void (*f30)(void *, f32 *, f32 *); } S_0067F8E8_V;
-typedef struct S_0067F8E8_O { u8 pad0[0x60]; S_0067F8E8_V *vt; } S_0067F8E8_O;
-typedef struct S_0067F8E8 { u8 pad0[0x10]; S_0067F8E8_O *parent; u8 pad14[0x3C]; f32 x50; f32 x54; } S_0067F8E8;
+typedef struct S_0067F8E8_V { u8 pad0[0x30]; void (*get_position)(void *, f32 *, f32 *); } S_0067F8E8_V;
+typedef struct S_0067F8E8_O { u8 pad0[0x60]; S_0067F8E8_V *vtable; } S_0067F8E8_O;
+typedef struct S_0067F8E8 { u8 pad0[0x10]; S_0067F8E8_O *parent; u8 pad14[0x3C]; f32 offset_x; f32 offset_y; } S_0067F8E8;
 
 void func_L39_0067F8E8(S_0067F8E8 *widget, f32 *x_out, f32 *y_out) {
     *x_out = 0.0f;
     *y_out = 0.0f;
     if (widget->parent != 0) {
-        widget->parent->vt->f30(widget->parent, x_out, y_out);
+        widget->parent->vtable->get_position(widget->parent, x_out, y_out);
     }
-    *x_out += widget->x50;
-    *y_out += widget->x54;
+    *x_out += widget->offset_x;
+    *y_out += widget->offset_y;
 }
 /* localdecomp:end func_L39_0067F8E8 */
 

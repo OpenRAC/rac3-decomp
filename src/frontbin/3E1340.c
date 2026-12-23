@@ -27,6 +27,8 @@ extern void func_00391328(void);
 extern s32 D_001D5520[];
 extern void func_00391678(s32, s32, s32, s32, s32, s32);
 extern void func_003D9338(void);
+/* Sets up the display again for the current video mode: 640 pixels wide when D_001D5520 is set
+   (probably progressive scan), 512 otherwise. */
 void func_003E1370(void) {   /* same as func_003B6438 plus the call below */
     func_003A92F0(1);
     func_00391328();
@@ -44,6 +46,7 @@ LINKER_REMNANT("asm/remnants", func_003E13E8);
 /* localdecomp:start func_003E13F0 */
 extern s32 D_00306D40[];
  
+/* Returns the current overlay state (the word at D_00306D00+0x40). */
 s32 func_003E13F0(void) {
     return D_00306D40[0];
 }

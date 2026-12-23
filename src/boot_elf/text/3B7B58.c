@@ -94,22 +94,24 @@ extern void func_003B6DB0(void);
 extern void func_003B7640(void);
 extern void func_003B6F48(void);
 extern void func_003B6E78();
+/* Enter callback of the save slot screen: gives each of the four preview players two buffers,
+   builds the screen and sets its state to 0. */
 void func_003B7B58(void) {
     s32 i;
-    s32 x;
-    s32 y;
+    s32 block;
+    s32 aligned;
     for (i = 0; i < 4; i++) {
         if (D_001D5BDC_003B7B58 != 0) {
             D_001D8A20[i] = (s32)func_003B5400(i * 2);
             D_001D8A30[i] = (s32)func_003B5400(i * 2 + 1);
         } else {
-            x = func_003BB760(0);
-            D_001D8B38[i] = x;
-            y = (x + 15) & 0xFFFFFFF0;
-            D_001D8A20[i] = y;
-            y = x + 0x8D00;
-            y = (y + 15) & 0xFFFFFFF0;
-            D_001D8A30[i] = y;
+            block = func_003BB760(0);
+            D_001D8B38[i] = block;
+            aligned = (block + 15) & 0xFFFFFFF0;
+            D_001D8A20[i] = aligned;
+            aligned = block + 0x8D00;
+            aligned = (aligned + 15) & 0xFFFFFFF0;
+            D_001D8A30[i] = aligned;
         }
         func_003B48E0(func_003B46B0(i), D_001D8A20[i], D_001D8A30[i], D_00160C40_003B7B58->f4954, (s32)D_00160C40_003B7B58->f7080);
     }
@@ -147,61 +149,64 @@ extern void func_003E73B0_003B7C90(s32);
 extern s32 func_003E7770(s32, f32, f32);
 extern void func_003BB988();
 extern void func_003BB948(s32);
-void func_003B7C90(s32 a0) {
-    u32 b = D_001D52FC_003B7C90->f1C4;
+/* Handles input on the save slot list: up and down move to the next selectable slot, Cross runs
+   its action, Triangle or Start and Select leave the screen. Also moves and pulses the
+   highlight. */
+void func_003B7C90(s32 screen) {
+    u32 pressed = D_001D52FC_003B7C90->f1C4;
     s32 i;
-    s32 n = 0;
-    if (b & 0x4000) {
+    s32 tried = 0;
+    if (pressed & 0x4000) {
         s32 found = 0;
         i = D_001D8AB4;
         do {
             i++;
             if (i >= 4) i = 0;
             if (D_001D8A48_003B7C90[i].on) found = 1;
-            n++;
+            tried++;
             if (found) break;
-        } while (n < 4);
+        } while (tried < 4);
         D_001D8AB4 = i;
         ((s32 (*)(s32, s32, s32))func_003A5748)(3, 0, 0);
-    } else if (b & 0x1000) {
+    } else if (pressed & 0x1000) {
         s32 found = 0;
         i = D_001D8AB4;
         do {
             i--;
             { s32 lim = -1; if (i <= lim) i = 3; lim = 0; }
             if (D_001D8A48_003B7C90[i].on) found = 1;
-            n++;
+            tried++;
             if (found) break;
-        } while (n < 4);
+        } while (tried < 4);
         D_001D8AB4 = i;
         ((s32 (*)(s32, s32, s32))func_003A5748)(3, 0, 0);
-    } else if (b & 0x40) {
+    } else if (pressed & 0x40) {
         if (D_001D8A48_003B7C90[D_001D8AB4].on) {
             if (D_001D8A4C_003B7C90[D_001D8AB4].fn) {
                 D_001D8A4C_003B7C90[D_001D8AB4].fn();
                 ((s32 (*)(s32, s32, s32))func_003A5748)(4, 0, 0);
             }
         }
-    } else if (b & 0x10) {
+    } else if (pressed & 0x10) {
         ((s32 (*)(s32, s32, s32))func_003A5748)(4, 0, 0);
         if (D_001D5BDD) {
             func_003E8780_003B7C90(func_003B53E0());
-            func_003E73B0_003B7C90(a0);
+            func_003E73B0_003B7C90(screen);
         } else if (D_001D5BDC_003B7C90) {
             func_003E8780_003B7C90(func_003B5388_003B7C90());
-            func_003E73B0_003B7C90(a0);
+            func_003E73B0_003B7C90(screen);
         } else {
             func_003E8780_003B7C90(func_00381C18(0));
-            func_003E73B0_003B7C90(a0);
+            func_003E73B0_003B7C90(screen);
         }
-    } else if (b & 0x900) {
+    } else if (pressed & 0x900) {
         ((s32 (*)(s32, s32, s32))func_003A5748)(4, 0, 0);
         if (D_001D5BDD) {
             func_003E8780_003B7C90(func_003B53E0());
-            func_003E73B0_003B7C90(a0);
+            func_003E73B0_003B7C90(screen);
         } else if (!D_001D5BDC_003B7C90) {
             func_003E8780_003B7C90(func_00381BD0_003B7C90());
-            func_003E73B0_003B7C90(a0);
+            func_003E73B0_003B7C90(screen);
         }
     }
     func_003E7770(0x4C0038, D_001D8A94, D_001D8A6C + D_001D8A98 + (f32)D_001D8AB4 * D_001D8A68);

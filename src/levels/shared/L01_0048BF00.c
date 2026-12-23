@@ -43,6 +43,7 @@ typedef struct { u8 b[16]; } V16_48DCD8;
 extern s32 D_L01_001E08A0[] __attribute__((section(".sdata")));
 extern s32 D_L01_001D8A60;
 
+/* Zeroes the planet map's pan and zoom steps. */
 void func_L01_0048BF00(void) {
     D_L01_001E08A0[0] = 0;
     D_L01_001E08A0[1] = 0;
@@ -55,13 +56,15 @@ void func_L01_0048BF00(void) {
 /* localdecomp:start func_L01_0048BF28 */
 extern s32 D_L01_001D8A10;
 
-void func_L01_0048BF28(s32 a) {
-    D_L01_001D8A10 = a;
+/* Asks the planet map to start with a level selected. */
+void func_L01_0048BF28(s32 level) {
+    D_L01_001D8A10 = level;
 }
 /* localdecomp:end func_L01_0048BF28 */
 
 /* localdecomp:start func_L01_0048BF30 */
 extern s32 D_L01_001D8A10;
+/* Cancels any level preselected for the planet map. */
 void func_L01_0048BF30(void) {
     D_L01_001D8A10 = -1;
 }
@@ -78,14 +81,16 @@ extern s32 D_L01_001D8A10;
 extern s32 D_L01_001D8A2C;
 extern S_0048BF40 D_L01_00233DD8[];
 
+/* Selects the preselected level in the planet list if it is there and visitable, returning 1;
+   the request is cleared either way. */
 s32 func_L01_0048BF40(void) {
-    s32 key = D_L01_001D8A10;
+    s32 level = D_L01_001D8A10;
     s32 found = 0;
     s32 i = 0;
 
-    if (key >= 0) {
+    if (level >= 0) {
         for (i = 0; i < 30; i++) {
-            if (D_L01_00233DD8[i].id == key && D_L01_00233DD8[i].on) {
+            if (D_L01_00233DD8[i].id == level && D_L01_00233DD8[i].on) {
                 D_L01_001D8A2C = i;
                 found = 1;
                 break;
@@ -111,29 +116,31 @@ extern void func_L01_00517190(s32 id, s32 v);
 extern void func_L01_00516D60(s32 id, s32 v);
 extern void func_0011B2E8(char *dst, char *fmt, char *s);
 
+/* Shows the name, description and picture of the item in the selected slot of the menu's
+   ten-item list, or blank ones for an empty slot. */
 void func_L01_0048BFC8(void) {
-    s32 v = ((s32 *)&D_L01_001E0900)[D_L01_001D8BE0];
-    E_488750 *e;
+    s32 item = ((s32 *)&D_L01_001E0900)[D_L01_001D8BE0];
+    E_488750 *entry;
 
-    if (v == -1) {
+    if (item == -1) {
         **(char **)&D_L01_001D8BDC = 0;
         func_L01_00516FD8(29, D_L01_001D8BE8);
         func_L01_00517190(28, 17);
         return;
     }
-    e = &D_L01_002BC9F0[v];
+    entry = &D_L01_002BC9F0[item];
     func_L01_00516D60(28, 1);
-    if (e->w0 != -1) {
-        func_0011B2E8(*(char **)&D_L01_001D8BDC, D_L01_001D8BF0, func_00381FF0(e->w0));
+    if (entry->w0 != -1) {
+        func_0011B2E8(*(char **)&D_L01_001D8BDC, D_L01_001D8BF0, func_00381FF0(entry->w0));
     }
-    if (e->w4 != -1) {
-        func_L01_00516FD8(29, func_00381FF0(e->w4));
+    if (entry->w4 != -1) {
+        func_L01_00516FD8(29, func_00381FF0(entry->w4));
     } else {
         func_L01_00516FD8(29, D_L01_001D8BE8);
     }
-    if (e->w12 != -1) {
+    if (entry->w12 != -1) {
         func_L01_00516D60(28, 1);
-        func_L01_00517190(28, e->w12);
+        func_L01_00517190(28, entry->w12);
     } else {
         func_L01_00517190(28, 17);
     }
@@ -166,10 +173,12 @@ extern s32 func_L01_00452740(void);
 extern s32 func_L01_004526E8(void);
 extern s32 func_0011B2E8_0048C0F0(char *, char *, s32);
 
+/* Fills the ten item slots of the menu's items and statistics page from what the player has,
+   sets each slot's icon, writes the collection counters and selects the first slot. */
 void func_L01_0048C0F0(void) {
     s32 i;
-    s32 id;
-    s32 a, b, r;
+    s32 element;
+    s32 count, spent, remaining;
 
     for (i = 9; i >= 0; i--) {
         ((s32 *)&D_L01_001E0900)[i] = -1;
@@ -193,39 +202,39 @@ void func_L01_0048C0F0(void) {
     if (D_001D5553[0]) ((s32 *)&D_L01_001E0900)[9] = 9;
 
     for (i = 0; i < 10; i++) {
-        id = i + 0x30;
+        element = i + 0x30;
         if (((s32 *)&D_L01_001E0900)[i] == -1 || D_L01_002BC9F0[((s32 *)&D_L01_001E0900)[i]].w8 == -1) {
-            ((s32 (*)(s32, s32))func_L01_00516D60)(id, 0);
+            ((s32 (*)(s32, s32))func_L01_00516D60)(element, 0);
         } else {
-            ((s32 (*)(s32, s32))func_L01_00516D60)(id, 1);
+            ((s32 (*)(s32, s32))func_L01_00516D60)(element, 1);
             if (D_L01_002BC9F0[((s32 *)&D_L01_001E0900)[i]].w0 == 0xC6E) {
-                func_L01_00517F50(id, D_L01_002BC9F0[((s32 *)&D_L01_001E0900)[i]].w8, 0);
+                func_L01_00517F50(element, D_L01_002BC9F0[((s32 *)&D_L01_001E0900)[i]].w8, 0);
             } else if (D_L01_002BC9F0[((s32 *)&D_L01_001E0900)[i]].w0 == 0xC6F) {
-                func_L01_00517F50(id, D_L01_002BC9F0[((s32 *)&D_L01_001E0900)[i]].w8, 1);
+                func_L01_00517F50(element, D_L01_002BC9F0[((s32 *)&D_L01_001E0900)[i]].w8, 1);
             } else if (D_L01_002BC9F0[((s32 *)&D_L01_001E0900)[i]].w0 == 0xC70) {
-                func_L01_00517F50(id, D_L01_002BC9F0[((s32 *)&D_L01_001E0900)[i]].w8, 2);
+                func_L01_00517F50(element, D_L01_002BC9F0[((s32 *)&D_L01_001E0900)[i]].w8, 2);
             } else if (D_L01_002BC9F0[((s32 *)&D_L01_001E0900)[i]].w0 == 0xC71) {
-                func_L01_00517F50(id, D_L01_002BC9F0[((s32 *)&D_L01_001E0900)[i]].w8, 3);
+                func_L01_00517F50(element, D_L01_002BC9F0[((s32 *)&D_L01_001E0900)[i]].w8, 3);
             } else if (D_L01_002BC9F0[((s32 *)&D_L01_001E0900)[i]].w0 == 0xC72) {
-                func_L01_00517F50(id, D_L01_002BC9F0[((s32 *)&D_L01_001E0900)[i]].w8, 4);
+                func_L01_00517F50(element, D_L01_002BC9F0[((s32 *)&D_L01_001E0900)[i]].w8, 4);
             } else {
-                func_L01_00517190(id, D_L01_002BC9F0[((s32 *)&D_L01_001E0900)[i]].w8);
+                func_L01_00517190(element, D_L01_002BC9F0[((s32 *)&D_L01_001E0900)[i]].w8);
             }
         }
     }
 
-    a = func_L01_00452740();
-    b = func_L01_004526E8();
-    r = 40 - a;
-    func_0011B2E8_0048C0F0(D_L01_001D8BC0_0048C0F0, D_L01_001D8BF8, a);
-    func_0011B2E8_0048C0F0(D_L01_001D8BC0[1], D_L01_001D8BF8, r);
-    func_0011B2E8_0048C0F0(D_L01_001D8BC0[2], D_L01_001D8BF8, b);
-    a = D_00142660.h42;
-    b = D_001426E0[0x7E];
-    r = 101 - a - b;
-    func_0011B2E8_0048C0F0(D_L01_001D8BC0[3], D_L01_001D8BF8, a);
-    func_0011B2E8_0048C0F0(D_L01_001D8BC0[4], D_L01_001D8BF8, r);
-    func_0011B2E8_0048C0F0(D_L01_001D8BC0[5], D_L01_001D8BF8, b);
+    count = func_L01_00452740();
+    spent = func_L01_004526E8();
+    remaining = 40 - count;
+    func_0011B2E8_0048C0F0(D_L01_001D8BC0_0048C0F0, D_L01_001D8BF8, count);
+    func_0011B2E8_0048C0F0(D_L01_001D8BC0[1], D_L01_001D8BF8, remaining);
+    func_0011B2E8_0048C0F0(D_L01_001D8BC0[2], D_L01_001D8BF8, spent);
+    count = D_00142660.h42;
+    spent = D_001426E0[0x7E];
+    remaining = 101 - count - spent;
+    func_0011B2E8_0048C0F0(D_L01_001D8BC0[3], D_L01_001D8BF8, count);
+    func_0011B2E8_0048C0F0(D_L01_001D8BC0[4], D_L01_001D8BF8, remaining);
+    func_0011B2E8_0048C0F0(D_L01_001D8BC0[5], D_L01_001D8BF8, spent);
     func_0011B2E8_0048C0F0(D_L01_001D8BC0[6], D_L01_001D8BF8, D_00142660.w0);
     D_L01_001D8BE0 = 0;
     func_L01_0048BFC8();

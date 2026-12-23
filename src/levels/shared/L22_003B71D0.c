@@ -10,39 +10,42 @@ extern s32 D_L22_001E2080;
 __asm__(".extern D_L22_001E2080, 16");
 extern void func_L01_0050FB40(s32, s32, f32);
 
-s32 func_L22_003B71D0(u8 *obj, u8 *other) {
-    u8 *sub = *(u8 **)(obj + 0x68);
-    s32 r = 0;
-    s32 b;
+/* Turns the held pad buttons into a conversation button code (1 triangle, 2 circle, 3 cross, 4
+   square, 5 up, 7 down, 6 and 8 left and right, swapped by D_001D5477; 0 for none) and, when it
+   differs from the last one, plays the matching hero animation. Returns the code. */
+s32 func_L22_003B71D0(u8 *moby, u8 *target) {
+    u8 *pvars = *(u8 **)(moby + 0x68);
+    s32 button = 0;
+    s32 held;
 
-    if (*(s32 *)(sub + 0x480) != 0) {
-        if (other[0x60] & 2) {
-            *(s32 *)(sub + 0x480) = 0;
+    if (*(s32 *)(pvars + 0x480) != 0) {
+        if (target[0x60] & 2) {
+            *(s32 *)(pvars + 0x480) = 0;
         }
     }
-    b = *(s32 *)(D_001D52FC + 0x1A0);
-    if (b & 0x10) {
-        r = 1;
-    } else if (b & 0x20) {
-        r = 2;
-    } else if (b & 0x40) {
-        r = 3;
-    } else if (b & 0x80) {
-        r = 4;
-    } else if (b & 0x1000) {
-        r = 5;
-    } else if (b & 0x4000) {
-        r = 7;
-    } else if (b & 0x2000) {
-        r = D_001D5477 == 0 ? 6 : 8;
-    } else if (b & 0x8000) {
-        r = D_001D5477 == 0 ? 8 : 6;
+    held = *(s32 *)(D_001D52FC + 0x1A0);
+    if (held & 0x10) {
+        button = 1;
+    } else if (held & 0x20) {
+        button = 2;
+    } else if (held & 0x40) {
+        button = 3;
+    } else if (held & 0x80) {
+        button = 4;
+    } else if (held & 0x1000) {
+        button = 5;
+    } else if (held & 0x4000) {
+        button = 7;
+    } else if (held & 0x2000) {
+        button = D_001D5477 == 0 ? 6 : 8;
+    } else if (held & 0x8000) {
+        button = D_001D5477 == 0 ? 8 : 6;
     }
-    if (D_L22_001E2080 != r) {
-        if (*(s32 *)(sub + 0x480) == 0 || r > 0) {
-            func_L01_0050FB40(r == 0 ? 1 : r + 5, 0, 10.0f);
+    if (D_L22_001E2080 != button) {
+        if (*(s32 *)(pvars + 0x480) == 0 || button > 0) {
+            func_L01_0050FB40(button == 0 ? 1 : button + 5, 0, 10.0f);
         }
     }
-    return r;
+    return button;
 }
 /* localdecomp:end func_L22_003B71D0 */

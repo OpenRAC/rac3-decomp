@@ -36,30 +36,32 @@ extern s32 func_0038E548(u8 *str, s32 len, f32 scale);
 extern f32 func_003C4088(f32, f32, f32);
 extern f32 D_L01_001DC0E8;
 
-void func_L01_0049A748(s32 id, f32 *scale, f32 *size) {
-    f32 s = 1.2f;
-    f32 minw = 0.0f;
-    f32 maxw = 0.49f;
-    f32 r;
-    f32 w;
+/* Fits a title string: writes its text scale (1.2, reduced if the title would be wider than 0.49
+   of the screen) and a value from 6 to 11 that grows with the width, probably the frame angle. */
+void func_L01_0049A748(s32 text_id, f32 *scale_out, f32 *angle_out) {
+    f32 font_scale = 1.2f;
+    f32 min_width = 0.0f;
+    f32 max_width = 0.49f;
+    f32 fitted_scale;
+    f32 width;
     f32 lo;
     f32 hi;
 
-    w = (f32)func_0038E548((u8 *)func_00381FF0(id), -1, s) / D_L01_001DC0E8;
-    r = s;
+    width = (f32)func_0038E548((u8 *)func_00381FF0(text_id), -1, font_scale) / D_L01_001DC0E8;
+    fitted_scale = font_scale;
     lo = 6.0f;
     hi = 11.0f;
-    if (maxw < w) {
-        r = maxw * s / w;
-        w = maxw;
+    if (max_width < width) {
+        fitted_scale = max_width * font_scale / width;
+        width = max_width;
     }
-    *size = func_003C4088(lo, hi, (w - minw) / (maxw - minw));
-    if (*size > hi) {
-        *size = hi;
-    } else if (*size < lo) {
-        *size = lo;
+    *angle_out = func_003C4088(lo, hi, (width - min_width) / (max_width - min_width));
+    if (*angle_out > hi) {
+        *angle_out = hi;
+    } else if (*angle_out < lo) {
+        *angle_out = lo;
     }
-    *scale = r;
+    *scale_out = fitted_scale;
 }
 /* localdecomp:end func_L01_0049A748 */
 
@@ -106,12 +108,15 @@ extern s32 func_003E6DE8(void *);
 extern s32 func_003E6378();
 extern s32 func_L01_0049B490(s32);
 
+/* Start callback of the model viewer screen: builds the frame, shoulder-button hints, name panel
+   and picture element, gives the picture a pooled buffer, forgets the spawned models and selects
+   the first owned entry. */
 void func_L01_0049A868(void)
 {
     s32 i;
-    Q_0049A868 *q;
-    void *base;
-    O_0049A868 *o;
+    Q_0049A868 *manager;
+    void *ready_manager;
+    O_0049A868 *picture;
 
     func_003B9298(0x10, 0xD000B, 0xD0000, 0xD0001, 0xD0002, 0xD0003, 0xD0004, 0xD0005,
                   0xD0008, func_00381FF0(0x1652), 0xD0006, 0xE62, 0xD0007, 0xE63, 5.0f);
@@ -133,17 +138,17 @@ void func_L01_0049A868(void)
     func_003E8348(0x11, 0x4D0000);
     D_L01_001D937C = ((s32)func_003BB3A8(1) + 0xF) & 0xFFFFFFF0;
     func_003B4528(func_003B42F8(0), D_L01_001D937C, 0, D_00160C40_0049A868.f694, (s32)D_00160C40_0049A868.f1278);
-    q = &D_L01_001E15E0_0049A868;
-    if (q->f4 != 0) {
-        base = q;
+    manager = &D_L01_001E15E0_0049A868;
+    if (manager->f4 != 0) {
+        ready_manager = manager;
     } else {
-        base = func_003E6C08(q);
+        ready_manager = func_003E6C08(manager);
     }
-    o = (O_0049A868 *)func_003E6378(func_003E6DE8(base), 0x4D0005);
-    if (o == 0 || o->vt->isA(o, D_L01_001DC1B0) == 0) {
-        o = 0;
+    picture = (O_0049A868 *)func_003E6378(func_003E6DE8(ready_manager), 0x4D0005);
+    if (picture == 0 || picture->vt->isA(picture, D_L01_001DC1B0) == 0) {
+        picture = 0;
     }
-    o->f50 = func_003B42F8(0);
+    picture->f50 = func_003B42F8(0);
     func_L01_00517190(0x4D0005, 1);
     for (i = 14; i >= 0; i--) {
         D_L01_001D9340[i] = 0;
@@ -158,9 +163,9 @@ void func_L01_0049A868(void)
 /* localdecomp:start func_L01_0049AC88 */
 typedef struct {
     char pad[0x144];
-    f32 axis0;
-    f32 axis1;
-    f32 axis2;
+    f32 zoom_axis;
+    f32 yaw_axis;
+    f32 pitch_axis;
     char p[0x74];
     s32 buttons;
 } In_0049AC88;
@@ -170,15 +175,15 @@ typedef struct {
     char p28[4];
     f32 scale;
     char p30[0xC0];
-    f32 x;
-    f32 y;
-    f32 z;
+    f32 rot_x;
+    f32 rot_y;
+    f32 rot_z;
 } Ob_0049AC88;
 typedef struct {
-    s32 a;
-    s32 b;
+    s32 moby_class;
+    s32 item;
     s32 mode;
-    s32 text;
+    s32 text_id;
 } Row_0049AC88;
 extern In_0049AC88 *D_001D52FC_0049AC88;
 __asm__(".extern D_001D52FC_0049AC88, 16");
@@ -206,18 +211,21 @@ extern s32 func_L01_0049B428(s32);
 extern f32 func_0038DAB8(f32, f32);
 extern f32 func_0038DB00(f32, f32);
 
-void func_L01_0049AC88(void *arg) {
-    Ob_0049AC88 *o;
-    f32 v;
-    f32 max;
-    f32 scale;
-    f32 r;
-    f32 scale2;
-    f32 r2;
+/* Per-frame update of the model viewer: L1/R1 step through the owned entries, the stick axes
+   turn and scale the shown model within limits, and the name text follows the selection;
+   triangle, select or start leaves. */
+void func_L01_0049AC88(void *screen) {
+    Ob_0049AC88 *model;
+    f32 pitch;
+    f32 max_pitch;
+    f32 class_scale;
+    f32 zoom;
+    f32 base_scale;
+    f32 zoom2;
 
     if (D_001D52FC_0049AC88->buttons & 0x910) {
         func_L01_00517748(func_L01_0047EBE0());
-        func_L01_00516090_0049AC88(arg);
+        func_L01_00516090_0049AC88(screen);
     }
     if (D_001D52FC_0049AC88->buttons & 4) {
         D_L01_001D9380 = D_L01_001D9384;
@@ -227,34 +235,34 @@ void func_L01_0049AC88(void *arg) {
         D_L01_001D9384 = func_L01_0049B490(D_L01_001D9384);
     }
     if (D_L01_001D9384 != -1) {
-        o = (Ob_0049AC88 *)D_L01_001D9340_0049AC88[D_L01_001D9384];
-        if (o) {
+        model = (Ob_0049AC88 *)D_L01_001D9340_0049AC88[D_L01_001D9384];
+        if (model) {
             if (D_L01_002EBDE8[D_L01_001D9384].mode == 0) {
-                o->x = func_0038DAB8(o->x, D_001D52FC_0049AC88->axis1 * (-(D_L01_001D93D4 * 0.017453292f * 0.020000001f)));
-                v = func_0038DB00(o->y, 1.57079637f);
-                v = func_0038DAB8(v, D_001D52FC_0049AC88->axis2 * (-D_L01_001D93D8 * 0.017453292f * 0.020000001f));
-                if (v > D_L01_001D93DC * 0.017453292f) v = D_L01_001D93DC * 0.017453292f; else if (v < -(D_L01_001D93DC * 0.017453292f)) v = -(D_L01_001D93DC * 0.017453292f);
-                o->y = func_0038DAB8(1.57079637f, v);
-                scale = *(f32 *)(o->model + 36);
-                r = o->scale / scale;
-                r += D_001D52FC_0049AC88->axis0 * (-D_L01_001D93D0 * 1.2f);
-                if (r > D_L01_001D93C4) r = D_L01_001D93C4;
-                if (r < D_L01_001D93C0) r = D_L01_001D93C0;
-                o->scale = scale * r;
+                model->rot_x = func_0038DAB8(model->rot_x, D_001D52FC_0049AC88->yaw_axis * (-(D_L01_001D93D4 * 0.017453292f * 0.020000001f)));
+                pitch = func_0038DB00(model->rot_y, 1.57079637f);
+                pitch = func_0038DAB8(pitch, D_001D52FC_0049AC88->pitch_axis * (-D_L01_001D93D8 * 0.017453292f * 0.020000001f));
+                if (pitch > D_L01_001D93DC * 0.017453292f) pitch = D_L01_001D93DC * 0.017453292f; else if (pitch < -(D_L01_001D93DC * 0.017453292f)) pitch = -(D_L01_001D93DC * 0.017453292f);
+                model->rot_y = func_0038DAB8(1.57079637f, pitch);
+                class_scale = *(f32 *)(model->model + 36);
+                zoom = model->scale / class_scale;
+                zoom += D_001D52FC_0049AC88->zoom_axis * (-D_L01_001D93D0 * 1.2f);
+                if (zoom > D_L01_001D93C4) zoom = D_L01_001D93C4;
+                if (zoom < D_L01_001D93C0) zoom = D_L01_001D93C0;
+                model->scale = class_scale * zoom;
             } else {
-                o->z = func_0038DAB8(o->z, D_001D52FC_0049AC88->axis1 * (D_L01_001D93D4 * 0.017453292f * 0.020000001f));
-                o->y = func_0038DAB8(o->y, D_001D52FC_0049AC88->axis2 * (-D_L01_001D93D8 * 0.017453292f * 0.020000001f));
-                max = D_L01_001D93DC * 0.017453292f;
-                if (o->y > max) o->y = max; else if (o->y < -max) o->y = -max;
-                scale2 = *(f32 *)(o->model + 36) * D_L01_001D93CC;
-                r2 = o->scale / scale2;
-                r2 += D_001D52FC_0049AC88->axis0 * (-D_L01_001D93D0 * 1.2f);
-                if (r2 > D_L01_001D93C4) r2 = D_L01_001D93C4;
-                if (r2 < D_L01_001D93C0) r2 = D_L01_001D93C0;
-                o->scale = scale2 * r2;
+                model->rot_z = func_0038DAB8(model->rot_z, D_001D52FC_0049AC88->yaw_axis * (D_L01_001D93D4 * 0.017453292f * 0.020000001f));
+                model->rot_y = func_0038DAB8(model->rot_y, D_001D52FC_0049AC88->pitch_axis * (-D_L01_001D93D8 * 0.017453292f * 0.020000001f));
+                max_pitch = D_L01_001D93DC * 0.017453292f;
+                if (model->rot_y > max_pitch) model->rot_y = max_pitch; else if (model->rot_y < -max_pitch) model->rot_y = -max_pitch;
+                base_scale = *(f32 *)(model->model + 36) * D_L01_001D93CC;
+                zoom2 = model->scale / base_scale;
+                zoom2 += D_001D52FC_0049AC88->zoom_axis * (-D_L01_001D93D0 * 1.2f);
+                if (zoom2 > D_L01_001D93C4) zoom2 = D_L01_001D93C4;
+                if (zoom2 < D_L01_001D93C0) zoom2 = D_L01_001D93C0;
+                model->scale = base_scale * zoom2;
             }
         }
-        func_L01_00516FD8(0x4D0003, func_00381FF0(D_L01_002EBDE8[D_L01_001D9384].text));
+        func_L01_00516FD8(0x4D0003, func_00381FF0(D_L01_002EBDE8[D_L01_001D9384].text_id));
         func_L01_00516D60(0x4D0003, 1);
     } else {
         func_L01_00516D60(0x4D0003, 0);

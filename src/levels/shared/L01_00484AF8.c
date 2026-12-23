@@ -263,9 +263,12 @@ extern s32 func_003B4528(void *, s32, s32, s32, s32);
 extern s32 func_003E8710(s32, s32);
 extern s32 func_003E87B8(s32, s32, s32);
 
+/* Start callback of the weapon menu: builds the frame, the info panel, the weapon preview, the
+   10 by 2 grid of item icons with their experience bars, and the image loader for the
+   description pictures. */
 void func_L01_00484AF8(void) {
     s32 i;
-    s32 h;
+    s32 element_id;
 
     D_L01_001D8564 = -1;
     D_L01_001D8568 = -1;
@@ -369,51 +372,51 @@ void func_L01_00484AF8(void) {
 
     func_003B5060(0xE0016);
     for (i = 0; i < 10; i++) {
-        h = i + 0xE0017;
-        func_003E8EF0(h, 0x37, 0x332299DE, D_L01_001D8584 + (f32)i * D_L01_001D8588, D_L01_001D858C, 1.0f, 1.0f, 0.0f);
-        func_003E8630(0xE0016, h);
+        element_id = i + 0xE0017;
+        func_003E8EF0(element_id, 0x37, 0x332299DE, D_L01_001D8584 + (f32)i * D_L01_001D8588, D_L01_001D858C, 1.0f, 1.0f, 0.0f);
+        func_003E8630(0xE0016, element_id);
     }
     func_003B5060(0xE0021);
     for (i = 0; i < 10; i++) {
-        h = i + 0xE0022;
-        func_003E8EF0(h, 0x37, 0x332299DE, D_L01_001D8584 + (f32)i * D_L01_001D8588, D_L01_001D8590, 1.0f, 1.0f, 0.0f);
-        func_003E8630(0xE0021, h);
+        element_id = i + 0xE0022;
+        func_003E8EF0(element_id, 0x37, 0x332299DE, D_L01_001D8584 + (f32)i * D_L01_001D8588, D_L01_001D8590, 1.0f, 1.0f, 0.0f);
+        func_003E8630(0xE0021, element_id);
     }
     func_003B5060(0xE002C);
     for (i = 0; i < 10; i++) {
-        h = i + 0xE002D;
-        func_003E9138(h, 0x706EC8FF, D_L01_001D85AC + (f32)i * D_L01_001D85B0 + 0.001953f, D_L01_001D85B4 + -0.004808f, 0.07f, 0.08615385f, 0);
-        func_003E8630(0xE002C, h);
+        element_id = i + 0xE002D;
+        func_003E9138(element_id, 0x706EC8FF, D_L01_001D85AC + (f32)i * D_L01_001D85B0 + 0.001953f, D_L01_001D85B4 + -0.004808f, 0.07f, 0.08615385f, 0);
+        func_003E8630(0xE002C, element_id);
     }
     func_003B5060(0xE0037);
     for (i = 0; i < 10; i++) {
-        h = i + 0xE0038;
-        func_003E9138(h, 0x706EC8FF, D_L01_001D85AC + (f32)i * D_L01_001D8588 + 0.001953f, D_L01_001D85B8 + -0.004808f, 0.07f, 0.08615385f, 0);
-        func_003E8630(0xE0037, h);
+        element_id = i + 0xE0038;
+        func_003E9138(element_id, 0x706EC8FF, D_L01_001D85AC + (f32)i * D_L01_001D8588 + 0.001953f, D_L01_001D85B8 + -0.004808f, 0.07f, 0.08615385f, 0);
+        func_003E8630(0xE0037, element_id);
     }
     func_003B5060(0xE0042);
     for (i = 0; i < 10; i++) {
         f32 x;
         f32 y;
-        h = i + 0xE0043;
+        element_id = i + 0xE0043;
         x = D_L01_001D8594 + (f32)i * D_L01_001D8598;
         y = x + ((i == 6 || i == 8) ? 0.001953f : 0.0f);
-        func_003E9138(h, 0x706EC8FF, y, D_L01_001D859C - 0.004808f, D_L01_001D85A4, D_L01_001D85A8, 0);
-        func_L01_00517340(h, 0x60336600, 0x6095C862, 0x60336600, 0x6095C862);
-        func_L01_00516B90(h, 1, 3);
-        func_003E8630(0xE0042, h);
+        func_003E9138(element_id, 0x706EC8FF, y, D_L01_001D859C - 0.004808f, D_L01_001D85A4, D_L01_001D85A8, 0);
+        func_L01_00517340(element_id, 0x60336600, 0x6095C862, 0x60336600, 0x6095C862);
+        func_L01_00516B90(element_id, 1, 3);
+        func_003E8630(0xE0042, element_id);
     }
     func_003B5060(0xE004D);
     for (i = 0; i < 10; i++) {
         f32 x;
         f32 y;
-        h = i + 0xE004E;
+        element_id = i + 0xE004E;
         x = D_L01_001D8594 + (f32)i * D_L01_001D8598;
         y = x + ((i == 6 || i == 8) ? 0.001953f : 0.0f);
-        func_003E9138(h, 0x706EC8FF, y, D_L01_001D85A0 - 0.004808f, D_L01_001D85A4, D_L01_001D85A8, 0);
-        func_L01_00517340(h, 0x60336600, 0x6095C862, 0x60336600, 0x6095C862);
-        func_L01_00516B90(h, 1, 3);
-        func_003E8630(0xE004D, h);
+        func_003E9138(element_id, 0x706EC8FF, y, D_L01_001D85A0 - 0.004808f, D_L01_001D85A4, D_L01_001D85A8, 0);
+        func_L01_00517340(element_id, 0x60336600, 0x6095C862, 0x60336600, 0x6095C862);
+        func_L01_00516B90(element_id, 1, 3);
+        func_003E8630(0xE004D, element_id);
     }
     func_L01_00485A70();
     func_003B5060(0xE0015);

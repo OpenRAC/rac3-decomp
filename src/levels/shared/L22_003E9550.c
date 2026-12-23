@@ -20,21 +20,26 @@ extern void func_0038A238(s32);
 extern void func_L01_004EDE10(void);
 extern void func_L01_005003D0(s32, s32);
 
-void func_L22_003E9550(u8 *obj)
+/* Update function of an invisible trigger that kills the hero. While the hero is not in the
+   exempt shape group (pvars[2]), being in group pvars[0] puts him into the death state (or
+   finishes the death at once when not playing as Ratchet's normal body), and group pvars[1]
+   finishes it at once. A non-zero pvars[4] replaces the group pvars[0] effect with setting a
+   hero value to 0.25. */
+void func_L22_003E9550(u8 *moby)
 {
-    s32 *p = *(s32 **)(obj + 0x68);
+    s32 *pvars = *(s32 **)(moby + 0x68);
 
-    switch (obj[0x20]) {
+    switch (moby[0x20]) {
     case 0:
-        obj[0x20] = 1;
-        obj[0x30] = 0xFF;
+        moby[0x20] = 1;
+        moby[0x30] = 0xFF;
         break;
     case 1:
-        if (p[2] >= 0 && func_L01_00456500((u8 *)&D_001A4BE0_003E7528 + 0x80, p[2]) != 0) {
+        if (pvars[2] >= 0 && func_L01_00456500((u8 *)&D_001A4BE0_003E7528 + 0x80, pvars[2]) != 0) {
             break;
         }
-        if (p[0] >= 0 && func_L01_00456500((u8 *)&D_001A4BE0_003E7528 + 0x80, p[0]) != 0) {
-            if (p[4] != 0) {
+        if (pvars[0] >= 0 && func_L01_00456500((u8 *)&D_001A4BE0_003E7528 + 0x80, pvars[0]) != 0) {
+            if (pvars[4] != 0) {
                 D_001A4BE0_003E7528.f284C = 0.25f;
             } else if (D_001A4BE0_003E7528.f25E4 != 0) {
                 func_0038A238(8);
@@ -45,7 +50,7 @@ void func_L22_003E9550(u8 *obj)
                 }
             }
         }
-        if (p[1] >= 0 && func_L01_00456500((u8 *)&D_001A4BE0_003E7528 + 0x80, p[1]) != 0) {
+        if (pvars[1] >= 0 && func_L01_00456500((u8 *)&D_001A4BE0_003E7528 + 0x80, pvars[1]) != 0) {
             func_0038A238(8);
             func_L01_004EDE10();
         }

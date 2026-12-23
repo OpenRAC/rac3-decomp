@@ -25,57 +25,60 @@ extern void func_L09_003F1600(void *);
 extern void func_L09_003F1840(void *);
 extern int func_0038CAD0(int *);
 extern void func_003C2880(void *);
-void func_L09_003F1A50(u8 *m) {
-    u8 *t=*(u8 **)(m+0x68);
+/* Update for an object that a shot (class 0x1C0C) blows up: it throws debris, shakes the camera
+   (probably), hides, damages everything around it, emits dust and debris for 8 frames and is
+   removed. */
+void func_L09_003F1A50(u8 *moby) {
+    u8 *pvars=*(u8 **)(moby+0x68);
     u8 *hit;
-    float rand;
-    float frac;
-    int timer;
-    struct { V87e pos; void *owner; int flags; int pad18; float power; int zero; } __attribute__((aligned(16))) data;
-    V87e v;
-    switch(m[0x20]) {
+    float random_value;
+    float size_ratio;
+    int debris_value;
+    struct { V87e pos; void *owner; int flags; int pad18; float power; int zero; } __attribute__((aligned(16))) damage_info;
+    V87e blast_position;
+    switch(moby[0x20]) {
     case 0:
-        *(int *)t=8;
-        func_L01_004450F0(m,1,-1);
+        *(int *)pvars=8;
+        func_L01_004450F0(moby,1,-1);
         break;
     case 1:
-        hit=func_L01_00447490(m,-1,0);
+        hit=func_L01_00447490(moby,-1,0);
         if(hit && *(u8 **)(hit+0x20) && *(short *)(*(u8 **)(hit+0x20)+0xAA)==0x1C0C) {
-            func_003A52A0(0,0,m);
-            rand=func_003824E0(10,20);
-            timer=func_00382498(90,150);
-            func_L01_00451FE0(m,255,&D_L09_001D66B0_003EFBC8,255,timer,0,0,35,0,3,0,1,0,1,2.5f,rand,1,1);
+            func_003A52A0(0,0,moby);
+            random_value=func_003824E0(10,20);
+            debris_value=func_00382498(90,150);
+            func_L01_00451FE0(moby,255,&D_L09_001D66B0_003EFBC8,255,debris_value,0,0,35,0,3,0,1,0,1,2.5f,random_value,1,1);
             D_L09_001E2B80.rate=0.5f;
             D_L09_001E2B80.timer=25;
             D_L09_001E2B80.count=0;
-            m[0x31]=0;
-            *(unsigned short *)(m+0x34)|=1;
-            func_L01_004450F0(m,2,-1);
-            data.owner=*(void **)(hit+0x20);
-            data.power=100;
-            data.flags=0x10000;
-            data.zero=0;
-            v=*(V87e *)(m+0x10);
-            v.z+=4;
-            func_003D4D00(&v,5,16,m,&data);
-            v.z-=8;
-            func_003D4D00(&v,5,16,m,&data);
+            moby[0x31]=0;
+            *(unsigned short *)(moby+0x34)|=1;
+            func_L01_004450F0(moby,2,-1);
+            damage_info.owner=*(void **)(hit+0x20);
+            damage_info.power=100;
+            damage_info.flags=0x10000;
+            damage_info.zero=0;
+            blast_position=*(V87e *)(moby+0x10);
+            blast_position.z+=4;
+            func_003D4D00(&blast_position,5,16,moby,&damage_info);
+            blast_position.z-=8;
+            func_003D4D00(&blast_position,5,16,moby,&damage_info);
         }
         break;
     case 2:
-        frac=*(float *)(m+0x2C) / *(float *)(*(u8 **)(m+0x24)+0x24);
-        data.pos=*(V87e *)(m+0x10);
-        data.pos.w=frac*8;
-        if(func_L01_00459590(&data,0,128)>=0) {
-            func_L09_003F1600(m);
-            func_L09_003F1840(m);
+        size_ratio=*(float *)(moby+0x2C) / *(float *)(*(u8 **)(moby+0x24)+0x24);
+        damage_info.pos=*(V87e *)(moby+0x10);
+        damage_info.pos.w=size_ratio*8;
+        if(func_L01_00459590(&damage_info,0,128)>=0) {
+            func_L09_003F1600(moby);
+            func_L09_003F1840(moby);
         }
-        if(func_0038CAD0((int *)t))func_L01_004450F0(m,3,-1);
+        if(func_0038CAD0((int *)pvars))func_L01_004450F0(moby,3,-1);
         break;
     case 3:
-        func_003C2880(m);
+        func_003C2880(moby);
         return;
     }
-    m[0xA8]=255;
+    moby[0xA8]=255;
 }
 /* localdecomp:end func_L09_003F1A50 */

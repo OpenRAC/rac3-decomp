@@ -1,16 +1,17 @@
 #include "common.h"
 
 /* localdecomp:start func_L21_00338D60 */
-s32 func_L21_00338D60(void *arg0, u8 *arg1) {
-    switch (*(u8 *)((u8 *)arg0 + 0xBC)) {
+/* Returns one of the four bytes after the start of counts, chosen by the moby's byte +0xBC. */
+s32 func_L21_00338D60(void *moby, u8 *counts) {
+    switch (*(u8 *)((u8 *)moby + 0xBC)) {
     case 1:
-        return arg1[1];
+        return counts[1];
     case 2:
-        return arg1[2];
+        return counts[2];
     case 0:
-        return arg1[3];
+        return counts[3];
     case 3:
-        return arg1[4];
+        return counts[4];
     default:
         return 0;
     }

@@ -2,54 +2,59 @@
 
 /* localdecomp:start func_L39_005E7E30 */
 extern s32 func_L39_005E7FF8();
-typedef struct { s32 f0; s32 f4; s32 f8; s32 fC; s32 f10; s32 f14; f32 f18; f32 f1C; f32 f20; f32 a24[4]; f32 a34[4]; f32 a44[4]; } S_3B4788;
-typedef struct { u8 f0; u8 p1[3]; s32 f4; s32 f8; s32 fC; s32 f10; s32 f14; s32 f18; s32 f1C; f32 a20[4]; f32 a30[4]; f32 a40[4]; f32 f50; f32 f54; s32 f58; u8 p5C[0x4C]; u8 fA8; u8 fA9; u8 pAA[2]; f32 fAC; s32 fB0; } O_3B4788;
+typedef struct { s32 buffer_size; s32 cells; s32 gui_slot; s32 row_count; s32 visible_rows; s32 column_count; f32 text_scale; f32 top_y; f32 row_height; f32 a24[4]; f32 a34[4]; f32 a44[4]; } S_3B4788;
+typedef struct { u8 active; u8 p1[3]; s32 first_row; s32 cursor; s32 row_count; s32 visible_rows; s32 column_count; s32 gui_slot; s32 scroll_state; f32 a20[4]; f32 a30[4]; f32 a40[4]; f32 top_y; f32 row_height; s32 scroll_offset; u8 p5C[0x4C]; u8 fA8; u8 fA9; u8 pAA[2]; f32 text_scale; s32 cells; } O_3B4788;
 extern void func_L39_005E8108();
 extern void func_0038CB78();
 extern void func_003BA340();
-s32 func_L39_005E7E30(O_3B4788 *o, S_3B4788 *s) {
-    s32 size;
-    s32 ret = 1;
-    s32 i, j, k;
-    o->fA8 = 0;
-    o->fA9 = 0;
-    { s32 t = s->fC * 0x24; size = s->f14 * t; }
-    if (size >= s->f0) {
-        ret = 0;
+/* Initializes a list widget from a parameter block: row and column counts, positions and cell
+   buffer, creates its elements, clears the cell states and sets the four state colors. Returns 0
+   if the cells do not fit in the buffer size given. */
+s32 func_L39_005E7E30(O_3B4788 *list, S_3B4788 *params) {
+    s32 cells_size;
+    s32 result = 1;
+    s32 column, row, channel;
+    list->fA8 = 0;
+    list->fA9 = 0;
+    { s32 t = params->row_count * 0x24; cells_size = params->column_count * t; }
+    if (cells_size >= params->buffer_size) {
+        result = 0;
     } else {
-        o->f4 = 0;
-        o->f8 = 0;
-        o->fC = s->fC;
-        o->f10 = s->f10;
-        o->f14 = s->f14;
-        o->f18 = s->f8;
-        o->f1C = 0;
-        for (k = 0; k < 4; k++) {
-            o->a20[k] = s->a24[k];
-            o->a30[k] = s->a44[k];
-            o->a40[k] = s->a34[k];
+        list->first_row = 0;
+        list->cursor = 0;
+        list->row_count = params->row_count;
+        list->visible_rows = params->visible_rows;
+        list->column_count = params->column_count;
+        list->gui_slot = params->gui_slot;
+        list->scroll_state = 0;
+        for (channel = 0; channel < 4; channel++) {
+            list->a20[channel] = params->a24[channel];
+            list->a30[channel] = params->a44[channel];
+            list->a40[channel] = params->a34[channel];
         }
-        o->f50 = s->f1C;
-        o->f54 = s->f20;
-        o->fAC = s->f18;
-        o->fB0 = s->f4;
-        func_L39_005E8108(o);
-        o->f0 = 1;
+        list->top_y = params->top_y;
+        list->row_height = params->row_height;
+        list->text_scale = params->text_scale;
+        list->cells = params->cells;
+        func_L39_005E8108(list);
+        list->active = 1;
     }
-    func_0038CB78(o->fB0, 0, size);
-    for (i = 0; i < o->f14; i++) {
-        for (j = 0; j < o->fC; j++) {
-            *(s32 *)((u8 *)func_L39_005E7FF8(o, i, j) + 0x20) = 0;
+    func_0038CB78(list->cells, 0, cells_size);
+    for (column = 0; column < list->column_count; column++) {
+        for (row = 0; row < list->row_count; row++) {
+            *(s32 *)((u8 *)func_L39_005E7FF8(list, column, row) + 0x20) = 0;
         }
     }
-    func_003BA340(o, 0x8066CCFF, 0x80808080, 0x666690CC, 0x80FFFFFF);
-    o->f58 = 0;
-    return ret;
+    func_003BA340(list, 0x8066CCFF, 0x80808080, 0x666690CC, 0x80FFFFFF);
+    list->scroll_offset = 0;
+    return result;
 }
 /* localdecomp:end func_L39_005E7E30 */
 
 /* localdecomp:start func_L39_005E7FF8 */
-s32 func_L39_005E7FF8(void *p, s32 x, s32 y) {
-    return *(s32 *)((u8 *)p + 0xB0) + (*(s32 *)((u8 *)p + 0x14) * y + x) * 0x24;
+/* Returns the address of the 0x24 byte cell at the given column and row of a list widget; the
+   text starts the cell and its state is at +0x20. */
+s32 func_L39_005E7FF8(void *list, s32 column, s32 row) {
+    return *(s32 *)((u8 *)list + 0xB0) + (*(s32 *)((u8 *)list + 0x14) * row + column) * 0x24;
 }
 /* localdecomp:end func_L39_005E7FF8 */

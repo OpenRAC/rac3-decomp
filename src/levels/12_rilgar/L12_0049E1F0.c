@@ -7,6 +7,8 @@ extern u32 D_00142BA0[];
 extern u8 D_00142693[];
 int func_L01_0041A4F0(void);
 
+/* Recomputes the enabled flag of every row of a menu table: set when the row's game bit (or any
+   bit in its list) is set, or D_00142693 for the other kinds, and always in challenge mode. */
 void func_L12_0049E1F0(void) {
     s32 i;
 

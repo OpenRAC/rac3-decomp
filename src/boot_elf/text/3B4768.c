@@ -15,19 +15,20 @@ typedef struct { u8 b[0x14]; } E_3AEDF8;
 extern E_3AEDF8 D_00240AA0[];
 extern s32 D_001DA130;
 extern void **func_003B4A10(void **);
-s32 *func_003B4768(s32 idx) {
+/* Returns unpack job `index` of four static ones, constructing them all on first use. */
+s32 *func_003B4768(s32 index) {
     s32 i;
-    E_3AEDF8 *p;
+    E_3AEDF8 *job;
     if (D_001DA130 == 0) {
-        p = D_00240AA0;
+        job = D_00240AA0;
         i = 3;
         do {
-            func_003B4A10((void **)p);
+            func_003B4A10((void **)job);
             i--;
-            p++;
+            job++;
         } while (i != -1);
         D_001DA130 = 1;
     }
-    return (s32 *)&D_00240AA0[idx];
+    return (s32 *)&D_00240AA0[index];
 }
 /* localdecomp:end func_003B4768 */

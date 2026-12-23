@@ -24,58 +24,61 @@ extern s32 func_L39_005FED60(f32, void *, void *, void *, void *, void *, void *
 extern u8 *func_L39_0054D4B0(s32, void *, void *, s32, s32, s32);
 extern s32 func_L39_0066E010(void *, s32, void *, s32, void *);
 
-void func_L39_00532FE0(u8 *a0) {
-    u8 *p = *(u8 **)(a0 + 0x68);
-    u8 *g = *(u8 **)(*(u8 **)(p + 0x160) + 0x2D8);
-    u128_t mtx[4];
-    u128_t pos[1];
-    u128_t dir;
-    f32 v;
-    f32 r;
-    f32 k;
-    u8 *q;
+/* Aims and fires the type 3 vehicle's gun: the pad stick turns yaw and pitch within their
+   limits, the gun picks an auto-aim target from joint 2, and a fire button shoots and sends the
+   shot event with a 50-frame cooldown. */
+void func_L39_00532FE0(u8 *moby) {
+    u8 *pvars = *(u8 **)(moby + 0x68);
+    u8 *driver = *(u8 **)(*(u8 **)(pvars + 0x160) + 0x2D8);
+    u128_t muzzle_mtx[4];
+    u128_t muzzle_pos[1];
+    u128_t aim_dir;
+    f32 stick;
+    f32 angle;
+    f32 limit;
+    u8 *target_marker;
 
-    v = *(f32 *)(*(u8 **)(g + 0x2534) + 0x100);
-    v = v * fabs_asm(v);
-    r = func_0038DAB8(*(f32 *)(p + 0x150), v * D_L39_0024ACF0);
-    k = D_L39_0024ACF4;
-    *(f32 *)(p + 0x150) = r;
-    if (r > k) {
-        *(f32 *)(p + 0x150) = k;
+    stick = *(f32 *)(*(u8 **)(driver + 0x2534) + 0x100);
+    stick = stick * fabs_asm(stick);
+    angle = func_0038DAB8(*(f32 *)(pvars + 0x150), stick * D_L39_0024ACF0);
+    limit = D_L39_0024ACF4;
+    *(f32 *)(pvars + 0x150) = angle;
+    if (angle > limit) {
+        *(f32 *)(pvars + 0x150) = limit;
     }
-    if (*(f32 *)(p + 0x150) < -D_L39_0024ACF4) {
-        *(f32 *)(p + 0x150) = -D_L39_0024ACF4;
+    if (*(f32 *)(pvars + 0x150) < -D_L39_0024ACF4) {
+        *(f32 *)(pvars + 0x150) = -D_L39_0024ACF4;
     }
-    func_0038D750(p + 0x80, 2, *(f32 *)(p + 0x150));
+    func_0038D750(pvars + 0x80, 2, *(f32 *)(pvars + 0x150));
 
-    v = *(f32 *)(*(u8 **)(g + 0x2534) + 0x104);
-    if (fabs_asm(v) < 0.07f) {
-        v = 0.0f;
+    stick = *(f32 *)(*(u8 **)(driver + 0x2534) + 0x104);
+    if (fabs_asm(stick) < 0.07f) {
+        stick = 0.0f;
     } else {
-        v = (v - 0.07f) / 0.93f;
+        stick = (stick - 0.07f) / 0.93f;
     }
-    v = v * fabs_asm(v);
-    r = func_0038DAB8(*(f32 *)(p + 0x154), v * D_L39_0024AD00);
-    k = D_L39_0024ACF8;
-    *(f32 *)(p + 0x154) = r;
-    if (r > k) {
-        *(f32 *)(p + 0x154) = k;
+    stick = stick * fabs_asm(stick);
+    angle = func_0038DAB8(*(f32 *)(pvars + 0x154), stick * D_L39_0024AD00);
+    limit = D_L39_0024ACF8;
+    *(f32 *)(pvars + 0x154) = angle;
+    if (angle > limit) {
+        *(f32 *)(pvars + 0x154) = limit;
     }
-    if (*(f32 *)(p + 0x154) < D_L39_0024ACFC) {
-        *(f32 *)(p + 0x154) = D_L39_0024ACFC;
+    if (*(f32 *)(pvars + 0x154) < D_L39_0024ACFC) {
+        *(f32 *)(pvars + 0x154) = D_L39_0024ACFC;
     }
-    q = p + 0x120;
-    func_0038D750(p + 0xC0, 1, *(f32 *)(p + 0x154));
+    target_marker = pvars + 0x120;
+    func_0038D750(pvars + 0xC0, 1, *(f32 *)(pvars + 0x154));
 
-    func_003C2EC0(a0, 2, mtx);
-    pos[0] = mtx[3];
-    func_0038CE20(&dir, mtx, 0.94000006f);
-    *(s32 *)(p + 0x164) = func_L39_005FED60(0.008f, g, pos, &dir, q, p + 0x130, a0, 0, 0, 0, 0);
-    func_0038CAD0(p + 0x168);
-    if (*(s32 *)(p + 0x168) <= 0) {
-        if ((*(s32 *)(*(u8 **)(g + 0x2534) + 0x1A4) & 0x28) != 0) {
-            func_L39_0066E010(g, 5, func_L39_0054D4B0((s32)a0, pos, &dir, 0, (s32)a0, (s32)g), 0, q);
-            *(s32 *)(p + 0x168) = 0x32;
+    func_003C2EC0(moby, 2, muzzle_mtx);
+    muzzle_pos[0] = muzzle_mtx[3];
+    func_0038CE20(&aim_dir, muzzle_mtx, 0.94000006f);
+    *(s32 *)(pvars + 0x164) = func_L39_005FED60(0.008f, driver, muzzle_pos, &aim_dir, target_marker, pvars + 0x130, moby, 0, 0, 0, 0);
+    func_0038CAD0(pvars + 0x168);
+    if (*(s32 *)(pvars + 0x168) <= 0) {
+        if ((*(s32 *)(*(u8 **)(driver + 0x2534) + 0x1A4) & 0x28) != 0) {
+            func_L39_0066E010(driver, 5, func_L39_0054D4B0((s32)moby, muzzle_pos, &aim_dir, 0, (s32)moby, (s32)driver), 0, target_marker);
+            *(s32 *)(pvars + 0x168) = 0x32;
         }
     }
 }

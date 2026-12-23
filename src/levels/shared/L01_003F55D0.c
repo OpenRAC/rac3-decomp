@@ -11,13 +11,16 @@ typedef struct {
 } T_1120;
 extern T_1120 D_L01_001E2AA0[];
 
-void func_L01_003F55D0(s32 a0, s32 a1, f32 f12, f32 f13) {
-    T_1120 *p = &D_L01_001E2AA0[a0];
-    if (p->fDC == 0.0f) {
-        p->iE0 = a1;
-        p->fDC = 1.0f;
-        p->fD4 = 1.0f / f12;
-        p->fD8 = 1.0f / f13;
+/* If the player's camera has no timed effect running (+0x13C is zero), starts one: stores a1 at
+   +0x140 and the rates 1 / first_duration and 1 / second_duration at +0x134 and +0x138 (probably
+   the reciprocals of durations in frames). */
+void func_L01_003F55D0(s32 player, s32 a1, f32 first_duration, f32 second_duration) {
+    T_1120 *effect = &D_L01_001E2AA0[player];
+    if (effect->fDC == 0.0f) {
+        effect->iE0 = a1;
+        effect->fDC = 1.0f;
+        effect->fD4 = 1.0f / first_duration;
+        effect->fD8 = 1.0f / second_duration;
     }
 }
 /* localdecomp:end func_L01_003F55D0 */

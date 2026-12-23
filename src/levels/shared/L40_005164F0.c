@@ -17,79 +17,79 @@ extern u8 D_L40_003BFE20[];
  * @param board_kind 0x32 from the pad
  * @param facing heading */
 void func_L40_005164F0(u8 *player, u128_t *position, s32 vehicle, s32 board_kind, f32 facing) {
-    s32 x;
+    s32 state;
 
     *(u128_t *)(player + 0x13C0) = *position;
     *(f32 *)(player + 0x13CC) = facing;
     *(s32 *)(player + 0x13D0) = 0;
     *(s32 *)(player + 0x13D4) = 0;
     {
-        u8 *p = player + 0x19E4;
-        if (*p == 0) {
-            x = 0;
+        u8 *state_byte = player + 0x19E4;
+        if (*state_byte == 0) {
+            state = 0;
         } else {
             u32 buf[2];
-            u8 *b;
+            u8 *decoded;
             s32 i;
-            s32 n = *p;
+            s32 n = *state_byte;
             s32 m = n + 1;
-            s32 k = ((s32)p - n) & 7;
-            b = (u8 *)buf;
+            s32 k = ((s32)state_byte - n) & 7;
+            decoded = (u8 *)buf;
             for (i = 0; i < 40; i += 5) {
-                *b++ = D_L40_003BFE20[m + ((k + i) & 7) * 255];
+                *decoded++ = D_L40_003BFE20[m + ((k + i) & 7) * 255];
             }
-            buf[0] ^= (u32)p;
+            buf[0] ^= (u32)state_byte;
             buf[1] ^= buf[0];
-            x = buf[1];
+            state = buf[1];
         }
     }
-    if ((x ^ 100) == 0) {
+    if ((state ^ 100) == 0) {
         return;
     }
     {
-        u8 *p = player + 0x19E4;
-        if (*p == 0) {
-            x = 0;
+        u8 *state_byte = player + 0x19E4;
+        if (*state_byte == 0) {
+            state = 0;
         } else {
             u32 buf[2];
-            u8 *b;
+            u8 *decoded;
             s32 i;
-            s32 n = *p;
+            s32 n = *state_byte;
             s32 m = n + 1;
-            s32 k = ((s32)p - n) & 7;
-            b = (u8 *)buf;
+            s32 k = ((s32)state_byte - n) & 7;
+            decoded = (u8 *)buf;
             for (i = 0; i < 40; i += 5) {
-                *b++ = D_L40_003BFE20[m + ((k + i) & 7) * 255];
+                *decoded++ = D_L40_003BFE20[m + ((k + i) & 7) * 255];
             }
-            buf[0] ^= (u32)p;
+            buf[0] ^= (u32)state_byte;
             buf[1] ^= buf[0];
-            x = buf[1];
+            state = buf[1];
         }
     }
-    if ((x ^ 0x65) == 0) {
+    if ((state ^ 0x65) == 0) {
         return;
     }
     {
-        u8 *p = player + 0x19E4;
-        if (*p == 0) {
-            x = 0;
+        u8 *state_byte = player + 0x19E4;
+        if (*state_byte == 0) {
+            state = 0;
         } else {
             u32 buf[2];
-            u8 *b;
+            u8 *decoded;
             s32 i;
-            s32 n = *p;
+            s32 n = *state_byte;
             s32 m = n + 1;
-            s32 k = ((s32)p - n) & 7;
-            b = (u8 *)buf;
+            s32 k = ((s32)state_byte - n) & 7;
+            decoded = (u8 *)buf;
             for (i = 0; i < 40; i += 5) {
-                *b++ = D_L40_003BFE20[m + ((k + i) & 7) * 255];
+                *decoded++ = D_L40_003BFE20[m + ((k + i) & 7) * 255];
             }
-            buf[0] ^= (u32)p;
+            buf[0] ^= (u32)state_byte;
             buf[1] ^= buf[0];
-            x = buf[1];
+            state = buf[1];
         }
     }
-    if ((x ^ 0x66) == 0) {
+    if ((state ^ 0x66) == 0) {
         return;
     }
     (*(VT_005164F0 **)(player + 0x14))->f34(player, 0x66, 2, 0, 1);

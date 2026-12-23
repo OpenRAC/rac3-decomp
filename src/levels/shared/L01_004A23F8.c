@@ -98,6 +98,8 @@ extern s32 func_00381F80(s32);
 extern long func_00389598(s32);
 extern void func_0038B4D0(s32, s32, s32, s32, s32, s32, s32, s32, long, long);
 
+/* Post-draw callback of the help log: runs the shared post-draw hook, then draws a picture
+   chosen by the selected message's value at +0xE (probably who is speaking). */
 void func_L01_004A23F8() {
     if (D_L01_001E0D20 == 0) {
         D_L01_001E0D20 = 1;

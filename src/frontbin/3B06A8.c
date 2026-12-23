@@ -14,14 +14,16 @@ extern s32 func_003B06A8();
 /* localdecomp:start func_003B06A8 */
 extern void func_0011F0A0(s32);
 extern s32 func_0011F1E0(s32 *, s32);
-s32 func_003B06A8(s32 a0, s32 a1, s32 a2, s32 a3) {
-    s32 s[4];
-    s32 r;
-    if (a3 <= 0) return 0;
+/* Queues a DMA transfer of `size` bytes from `source` to `dest` (probably into I/O processor
+   memory), retrying until it is accepted. Returns the size, or 0 when it is not positive. */
+s32 func_003B06A8(s32 a0, s32 dest, s32 source, s32 size) {
+    s32 dma_request[4];
+    s32 id;
+    if (size <= 0) return 0;
     func_0011F0A0(0);
-    s[0] = a2; s[1] = a1; s[2] = a3; s[3] = 0;
-    do { r = func_0011F1E0(s, 1); } while (r == 0);
-    return a3;
+    dma_request[0] = source; dma_request[1] = dest; dma_request[2] = size; dma_request[3] = 0;
+    do { id = func_0011F1E0(dma_request, 1); } while (id == 0);
+    return size;
 }
 /* localdecomp:end func_003B06A8 */
 
@@ -30,60 +32,66 @@ extern void func_11F0A0();
 extern s32 func_11F1E0();
 extern s32 func_11F1C0();
 extern s32 func_13D180();
-void func_003B0728(u8 *o, s32 a, s32 b, s32 c) {
-    s32 s[4];
-    s32 h;
+/* Transfers `size` bytes from `source` into the decoder's remote buffer at +0x48, waits for the
+   DMA to finish, then calls func_13D180 with the size and offset `dest_offset` (probably to move
+   the block on into sound memory). */
+void func_003B0728(u8 *decoder, s32 source, s32 size, s32 dest_offset) {
+    s32 dma_request[4];
+    s32 id;
     func_11F0A0(0);
-    s[0] = a;
-    s[1] = *(s32 *)(o + 0x48);
-    s[2] = b;
-    s[3] = 0;
+    dma_request[0] = source;
+    dma_request[1] = *(s32 *)(decoder + 0x48);
+    dma_request[2] = size;
+    dma_request[3] = 0;
     do {
-        h = func_11F1E0(s, 1);
-    } while (h == 0);
+        id = func_11F1E0(dma_request, 1);
+    } while (id == 0);
     do {
-    } while (func_11F1C0(h) >= 0);
-    func_13D180(b, c);
+    } while (func_11F1C0(id) >= 0);
+    func_13D180(size, dest_offset);
 }
 /* localdecomp:end func_003B0728 */
 
 /* localdecomp:start func_003B07C8 */
 typedef struct { s32 x0; u8 p4[0x30]; s32 x34; s32 x38; s32 x3C; s32 x40; s32 x44; s32 x48; s32 x4C; s32 x50; s32 x54; s32 x58; } S_3AB220;
 extern u32 func_13D158();
-void func_003B07C8(s32 *arg0) {
-    S_3AB220 *o = (S_3AB220 *)arg0;
-    s32 s0, s1, s2, s3;
-    s32 n = 0;
-    s32 base, pos;
-    s32 v, sz, mod, len, rest;
-    s32 t;
-    switch (o->x0) {
+/* Sends buffered audio to the playback buffer for stream type 2: finds the free spans (all that
+   is left while preloading in state 1, from the play position in state 2), copies as much as is
+   available and advances the counters. */
+void func_003B07C8(s32 *decoder_ptr) {
+    S_3AB220 *decoder = (S_3AB220 *)decoder_ptr;
+    s32 dest0, dest0_size, dest1, dest1_size;
+    s32 copied = 0;
+    s32 ring_start, read_ptr;
+    s32 buffered, available, read_offset, first_size, second_size;
+    s32 play_pos;
+    switch (decoder->x0) {
     case 1:
-        s0 = o->x48 + o->x50 % o->x4C;
-        s1 = o->x4C - o->x50;
-        s2 = 0;
-        s3 = 0;
+        dest0 = decoder->x48 + decoder->x50 % decoder->x4C;
+        dest0_size = decoder->x4C - decoder->x50;
+        dest1 = 0;
+        dest1_size = 0;
         break;
     case 2:
-        t = func_13D158() & 0xFFFFFF;
-        func_003B0470(&s0, &s1, &s2, &s3, o, t - o->x48);
+        play_pos = func_13D158() & 0xFFFFFF;
+        func_003B0470(&dest0, &dest0_size, &dest1, &dest1_size, decoder, play_pos - decoder->x48);
         break;
     case 3:
         return;
     }
-    v = o->x3C;
-    sz = v / 1024 * 1024;
-    mod = (o->x38 - v + o->x40) % o->x40;
-    len = o->x40 - mod;
-    if (sz < len) len = sz;
-    rest = sz - len;
-    base = o->x34;
-    pos = base + mod;
-    if (s1 + s3 >= 0x400 && len + rest >= 0x400) {
-        n = func_003B0530(o, s0, s1, s2, s3, pos, len, base, rest);
+    buffered = decoder->x3C;
+    available = buffered / 1024 * 1024;
+    read_offset = (decoder->x38 - buffered + decoder->x40) % decoder->x40;
+    first_size = decoder->x40 - read_offset;
+    if (available < first_size) first_size = available;
+    second_size = available - first_size;
+    ring_start = decoder->x34;
+    read_ptr = ring_start + read_offset;
+    if (dest0_size + dest1_size >= 0x400 && first_size + second_size >= 0x400) {
+        copied = func_003B0530(decoder, dest0, dest0_size, dest1, dest1_size, read_ptr, first_size, ring_start, second_size);
     }
-    o->x3C -= n;
-    o->x50 += n;
-    o->x58 = (o->x58 + n) % o->x4C;
+    decoder->x3C -= copied;
+    decoder->x50 += copied;
+    decoder->x58 = (decoder->x58 + copied) % decoder->x4C;
 }
 /* localdecomp:end func_003B07C8 */

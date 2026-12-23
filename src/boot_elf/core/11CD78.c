@@ -379,16 +379,19 @@ extern s32 func_0011C050();
 extern s32 func_0011B868();
 
 /* localdecomp:start func_0011CD78 */
-s32 func_0011CD78(F_118E78 *a, Uio_118E78 *p) {
-    s32 r;
-    if (p->resid == 0) {
-        p->iovcnt = 0;
+/* Writes out the pieces gathered in uio to the stream and empties the list; the floating-point
+   formatter's copy of the same helper. Returns 0 at once when there is nothing to write,
+   otherwise the writer's result. */
+s32 func_0011CD78(F_118E78 *fp, Uio_118E78 *uio) {
+    s32 result;
+    if (uio->resid == 0) {
+        uio->iovcnt = 0;
         return 0;
     }
-    r = func_00118E78(a, p);
-    p->resid = 0;
-    p->iovcnt = 0;
-    return r;
+    result = func_00118E78(fp, uio);
+    uio->resid = 0;
+    uio->iovcnt = 0;
+    return result;
 }
 /* localdecomp:end func_0011CD78 */
 
@@ -421,35 +424,40 @@ typedef struct File_0011CDC0 {
     Reent_00118720 *_data;
 } File_0011CDC0;
 
-s32 func_0011CDC0(File_0011CDC0 *fp, const char *fmt, va_list_11AF48 ap)
+/* Formats into an unbuffered stream through a temporary 1024-byte buffer, using the
+   floating-point formatter. Returns the character count, or -1 if flushing fails, and copies the
+   error flag back to the stream. */
+s32 func_0011CDC0(File_0011CDC0 *fp, const char *format, va_list_11AF48 args)
 {
-    s32 ret;
-    File_0011CDC0 fake;
+    s32 result;
+    File_0011CDC0 buffered;
     u8 buf[1024];
 
-    fake._data = fp->_data;
-    fake._flags = fp->_flags & ~2;
-    fake._file = fp->_file;
-    fake._cookie = fp->_cookie;
-    fake._write = fp->_write;
-    fake._bf._base = fake._p = buf;
-    fake._bf._size = fake._w = sizeof(buf);
-    fake._lbfsize = 0;
-    ret = func_0011CE78((F_118838 *)&fake, fmt, ap);
-    if (ret >= 0 && func_00118720((File_00118720 *)&fake)) {
-        ret = -1;
+    buffered._data = fp->_data;
+    buffered._flags = fp->_flags & ~2;
+    buffered._file = fp->_file;
+    buffered._cookie = fp->_cookie;
+    buffered._write = fp->_write;
+    buffered._bf._base = buffered._p = buf;
+    buffered._bf._size = buffered._w = sizeof(buf);
+    buffered._lbfsize = 0;
+    result = func_0011CE78((F_118838 *)&buffered, format, args);
+    if (result >= 0 && func_00118720((File_00118720 *)&buffered)) {
+        result = -1;
     }
-    if (fake._flags & 0x40) {
+    if (buffered._flags & 0x40) {
         fp->_flags |= 0x40;
     }
-    return ret;
+    return result;
 }
 /* localdecomp:end func_0011CDC0 */
 
 /* localdecomp:start func_0011CE78 */
 extern s32 func_0011CEF0(void *, F_118838 *, const char *, va_list_11AF48);
 
-s32 func_0011CE78(F_118838 *fp, const char *fmt, va_list_11AF48 ap)
+/* Formatted print to a stream, floating point included: makes sure the stream has its library
+   state set up, then runs the formatter. Returns the formatter's result. */
+s32 func_0011CE78(F_118838 *fp, const char *format, va_list_11AF48 args)
 {
     do {
         if (fp->data == 0) {
@@ -459,7 +467,7 @@ s32 func_0011CE78(F_118838 *fp, const char *fmt, va_list_11AF48 ap)
             func_001188C0(fp->data);
         }
     } while (0);
-    return func_0011CEF0(fp->data, fp, fmt, ap);
+    return func_0011CEF0(fp->data, fp, format, args);
 }
 /* localdecomp:end func_0011CE78 */
 
@@ -475,7 +483,10 @@ extern char D_001505E8[];
 extern char D_00150608[];
 extern char D_00150610[];
 
-s32 func_0011CEF0(void *data, F_118838 *fp, const char *fmt0, va_list_11AF48 ap)
+/* The full printf formatter, including the e, f and g conversions. Parses format, converts each
+   argument and writes the pieces to the stream. Returns the number of characters written, or -1
+   on a stream error. */
+s32 func_0011CEF0(void *reent, F_118838 *fp, const char *format, va_list_11AF48 args)
 {
     extern void *func_00119310(void);
     extern s32 func_00119F08();
@@ -486,7 +497,7 @@ s32 func_0011CEF0(void *data, F_118838 *fp, const char *fmt0, va_list_11AF48 ap)
     extern s32 func_0011E720(char *, s32, s32);
     extern u64 func_00128580();
     extern u64 func_00127FB0();
-    char *fmt;
+    char *cursor;
     s32 ch;
     s32 n;
     s32 m;
@@ -496,16 +507,16 @@ s32 func_0011CEF0(void *data, F_118838 *fp, const char *fmt0, va_list_11AF48 ap)
     s32 ret;
     s32 width;
     s32 prec;
-    char softsign;
+    char negative;
     char sign;
-    s32 wc;
+    s32 wide_char;
     s32 state;
     char *decimal_point;
-    double _double;
-    s32 expt;
-    s32 expsize;
-    s32 ndig;
-    char expstr[7];
+    double float_value;
+    s32 exponent;
+    s32 exponent_length;
+    s32 digit_count;
+    char exponent_text[7];
     u64 uquad;
     enum { OCT, DEC, HEX } base;
     s32 dprec;
@@ -515,7 +526,7 @@ s32 func_0011CEF0(void *data, F_118838 *fp, const char *fmt0, va_list_11AF48 ap)
     Uio_118E78 uio;
     Iov_118E78 iov[8];
     char buf[348];
-    char ox[2];
+    char prefix[2];
 
     decimal_point = *(char **)func_00119310();
     state = 0;
@@ -525,23 +536,23 @@ s32 func_0011CEF0(void *data, F_118838 *fp, const char *fmt0, va_list_11AF48 ap)
         }
     }
     if ((fp->flags & 0x1A) == 0xA && fp->file >= 0) {
-        return func_0011CDC0((File_0011CDC0 *)fp, fmt0, ap);
+        return func_0011CDC0((File_0011CDC0 *)fp, format, args);
     }
-    fmt = (char *)fmt0;
+    cursor = (char *)format;
     uio.iov = iovp = iov;
     uio.resid = 0;
     uio.iovcnt = 0;
     ret = 0;
     for (;;) {
-        cp = fmt;
-        while ((n = func_00119F08(D_0013D770[0], &wc, fmt, D_0013D774[0], &state)) > 0) {
-            fmt += n;
-            if (wc == '%') {
-                fmt--;
+        cp = cursor;
+        while ((n = func_00119F08(D_0013D770[0], &wide_char, cursor, D_0013D774[0], &state)) > 0) {
+            cursor += n;
+            if (wide_char == '%') {
+                cursor--;
                 break;
             }
         }
-        if ((m = fmt - cp) != 0) {
+        if ((m = cursor - cp) != 0) {
             {
                 iovp->base = (u8 *)(cp);
                 iovp->len = (m);
@@ -559,14 +570,14 @@ s32 func_0011CEF0(void *data, F_118838 *fp, const char *fmt0, va_list_11AF48 ap)
         if (n <= 0) {
             goto done;
         }
-        fmt++;
+        cursor++;
         flags = 0;
         dprec = 0;
         width = 0;
         prec = -1;
         sign = '\0';
 rflag:
-        ch = *fmt++;
+        ch = *cursor++;
 reswitch:
         switch (ch) {
         case ' ':
@@ -578,7 +589,7 @@ reswitch:
             flags |= 1;
             goto rflag;
         case '*':
-            width = __builtin_va_arg(ap, s32);
+            width = __builtin_va_arg(args, s32);
             if (width >= 0) {
                 goto rflag;
             }
@@ -590,15 +601,15 @@ reswitch:
             sign = '+';
             goto rflag;
         case '.':
-            if ((ch = *fmt++) == '*') {
-                n = __builtin_va_arg(ap, s32);
+            if ((ch = *cursor++) == '*') {
+                n = __builtin_va_arg(args, s32);
                 prec = n < 0 ? -1 : n;
                 goto rflag;
             }
             n = 0;
             while ((u32)(ch - '0') <= 9) {
                 n = 10 * n + (ch - '0');
-                ch = *fmt++;
+                ch = *cursor++;
             }
             prec = n < 0 ? -1 : n;
             goto reswitch;
@@ -617,7 +628,7 @@ reswitch:
             n = 0;
             do {
                 n = 10 * n + (ch - '0');
-                ch = *fmt++;
+                ch = *cursor++;
             } while ((u32)(ch - '0') <= 9);
             width = n;
             goto reswitch;
@@ -628,8 +639,8 @@ reswitch:
             flags |= 0x40;
             goto rflag;
         case 'l':
-            if (*fmt == 'l') {
-                fmt++;
+            if (*cursor == 'l') {
+                cursor++;
                 flags |= 0x20;
             } else {
                 flags |= 0x10;
@@ -640,7 +651,7 @@ reswitch:
             goto rflag;
         case 'c':
             cp = buf;
-            *cp = __builtin_va_arg(ap, s32);
+            *cp = __builtin_va_arg(args, s32);
             size = 1;
             sign = '\0';
             break;
@@ -649,11 +660,11 @@ reswitch:
         case 'd':
         case 'i':
             if (flags & 0x10) {
-                uquad = __builtin_va_arg(ap, long);
+                uquad = __builtin_va_arg(args, long);
             } else if (flags & 0x40) {
-                uquad = (short)__builtin_va_arg(ap, s32);
+                uquad = (short)__builtin_va_arg(args, s32);
             } else {
-                uquad = __builtin_va_arg(ap, s32);
+                uquad = __builtin_va_arg(args, s32);
             }
             if ((long)uquad < 0) {
                 uquad = -uquad;
@@ -672,90 +683,90 @@ reswitch:
                 prec = 1;
             }
             if (flags & 8) {
-                _double = (double)__builtin_va_arg(ap, long double);
+                float_value = (double)__builtin_va_arg(args, long double);
             } else {
-                _double = __builtin_va_arg(ap, double);
+                float_value = __builtin_va_arg(args, double);
             }
-            if (func_0011B018(_double)) {
-                if (_double < 0) {
+            if (func_0011B018(float_value)) {
+                if (float_value < 0) {
                     sign = '-';
                 }
                 cp = D_001505A0;
                 size = 3;
                 break;
             }
-            if (func_0011B060(_double)) {
+            if (func_0011B060(float_value)) {
                 cp = D_001505A8;
                 size = 3;
                 break;
             }
             flags |= 0x100;
-            cp = func_0011E560(data, _double, prec, flags, &softsign, &expt, ch, &ndig);
+            cp = func_0011E560(reent, float_value, prec, flags, &negative, &exponent, ch, &digit_count);
             if (ch == 'g' || ch == 'G') {
-                if (expt <= -4 || expt > prec) {
+                if (exponent <= -4 || exponent > prec) {
                     ch = (ch == 'g') ? 'e' : 'E';
                 } else {
                     ch = 'g';
                 }
             }
             if (ch <= 'e') {
-                --expt;
-                expsize = func_0011E720(expstr, expt, ch);
-                size = expsize + ndig;
-                if (ndig > 1 || flags & 1) {
+                --exponent;
+                exponent_length = func_0011E720(exponent_text, exponent, ch);
+                size = exponent_length + digit_count;
+                if (digit_count > 1 || flags & 1) {
                     ++size;
                 }
             } else if (ch == 'f') {
-                if (expt > 0) {
-                    size = expt;
+                if (exponent > 0) {
+                    size = exponent;
                     if (prec || flags & 1) {
                         size += prec + 1;
                     }
                 } else {
                     size = prec + 2;
                 }
-            } else if (expt >= ndig) {
-                size = expt;
+            } else if (exponent >= digit_count) {
+                size = exponent;
                 if (flags & 1) {
                     ++size;
                 }
             } else {
-                size = ndig + (expt > 0 ? 1 : 2 - expt);
+                size = digit_count + (exponent > 0 ? 1 : 2 - exponent);
             }
-            if (softsign) {
+            if (negative) {
                 sign = '-';
             }
             break;
         case 'n':
             if (flags & 0x10) {
-                *__builtin_va_arg(ap, long *) = ret;
+                *__builtin_va_arg(args, long *) = ret;
             } else if (flags & 0x40) {
-                *__builtin_va_arg(ap, short *) = ret;
+                *__builtin_va_arg(args, short *) = ret;
             } else {
-                *__builtin_va_arg(ap, s32 *) = ret;
+                *__builtin_va_arg(args, s32 *) = ret;
             }
             continue;
         case 'O':
             flags |= 0x10;
         case 'o':
             if (flags & 0x10) {
-                uquad = __builtin_va_arg(ap, u64);
+                uquad = __builtin_va_arg(args, u64);
             } else if (flags & 0x40) {
-                uquad = (u16)__builtin_va_arg(ap, s32);
+                uquad = (u16)__builtin_va_arg(args, s32);
             } else {
-                uquad = __builtin_va_arg(ap, u32);
+                uquad = __builtin_va_arg(args, u32);
             }
             base = OCT;
             goto nosign;
         case 'p':
-            uquad = (u64)(long)__builtin_va_arg(ap, void *);
+            uquad = (u64)(long)__builtin_va_arg(args, void *);
             base = HEX;
             xdigs = D_001505B0;
             flags |= 2;
             ch = 'x';
             goto nosign;
         case 's':
-            if ((cp = __builtin_va_arg(ap, char *)) == 0) {
+            if ((cp = __builtin_va_arg(args, char *)) == 0) {
                 cp = D_001505C8;
             }
             if (prec >= 0) {
@@ -777,11 +788,11 @@ reswitch:
             flags |= 0x10;
         case 'u':
             if (flags & 0x10) {
-                uquad = __builtin_va_arg(ap, u64);
+                uquad = __builtin_va_arg(args, u64);
             } else if (flags & 0x40) {
-                uquad = (u16)__builtin_va_arg(ap, s32);
+                uquad = (u16)__builtin_va_arg(args, s32);
             } else {
-                uquad = __builtin_va_arg(ap, u32);
+                uquad = __builtin_va_arg(args, u32);
             }
             base = DEC;
             goto nosign;
@@ -792,11 +803,11 @@ reswitch:
             xdigs = D_001505B0;
 hex:
             if (flags & 0x10) {
-                uquad = __builtin_va_arg(ap, u64);
+                uquad = __builtin_va_arg(args, u64);
             } else if (flags & 0x40) {
-                uquad = (u16)__builtin_va_arg(ap, s32);
+                uquad = (u16)__builtin_va_arg(args, s32);
             } else {
-                uquad = __builtin_va_arg(ap, u32);
+                uquad = __builtin_va_arg(args, u32);
             }
             base = HEX;
             if (flags & 1 && uquad != 0) {
@@ -903,10 +914,10 @@ skipsize:
                 }
             }
         } else if (flags & 2) {
-            ox[0] = '0';
-            ox[1] = ch;
+            prefix[0] = '0';
+            prefix[1] = ch;
             {
-                iovp->base = (u8 *)(ox);
+                iovp->base = (u8 *)(prefix);
                 iovp->len = (2);
                 uio.resid += (2);
                 iovp++;
@@ -978,6 +989,8 @@ skipsize:
                 }
             }
         }
+        /* 0x100 marks a floating-point conversion, whose digits need a decimal point, zero fill
+           or an exponent inserted around them. */
         if ((flags & 0x100) == 0) {
             {
                 iovp->base = (u8 *)(cp);
@@ -993,7 +1006,7 @@ skipsize:
             }
         } else {
             if (ch >= 'f') {
-                if (_double == 0) {
+                if (float_value == 0) {
                     {
                         iovp->base = (u8 *)(D_00150608);
                         iovp->len = (1);
@@ -1006,7 +1019,7 @@ skipsize:
                             iovp = iov;
                         }
                     }
-                    if (expt < ndig || (flags & 1) != 0) {
+                    if (exponent < digit_count || (flags & 1) != 0) {
                         {
                             iovp->base = (u8 *)(decimal_point);
                             iovp->len = (1);
@@ -1019,7 +1032,7 @@ skipsize:
                                 iovp = iov;
                             }
                         }
-                        if ((n = (ndig - 1)) > 0) {
+                        if ((n = (digit_count - 1)) > 0) {
                             while (n > 16) {
                                 {
                                     iovp->base = (u8 *)(D_00150590);
@@ -1049,7 +1062,7 @@ skipsize:
                             }
                         }
                     }
-                } else if (expt <= 0) {
+                } else if (exponent <= 0) {
                     {
                         iovp->base = (u8 *)(D_00150608);
                         iovp->len = (1);
@@ -1062,7 +1075,7 @@ skipsize:
                             iovp = iov;
                         }
                     }
-                    if (expt || ndig) {
+                    if (exponent || digit_count) {
                         {
                             iovp->base = (u8 *)(decimal_point);
                             iovp->len = (1);
@@ -1075,7 +1088,7 @@ skipsize:
                                 iovp = iov;
                             }
                         }
-                        if ((n = (-expt)) > 0) {
+                        if ((n = (-exponent)) > 0) {
                             while (n > 16) {
                                 {
                                     iovp->base = (u8 *)(D_00150590);
@@ -1106,8 +1119,8 @@ skipsize:
                         }
                         {
                             iovp->base = (u8 *)(cp);
-                            iovp->len = (ndig);
-                            uio.resid += (ndig);
+                            iovp->len = (digit_count);
+                            uio.resid += (digit_count);
                             iovp++;
                             if (++uio.iovcnt >= 8) {
                                 if (func_0011CD78((F_118E78 *)fp, &uio)) {
@@ -1117,11 +1130,11 @@ skipsize:
                             }
                         }
                     }
-                } else if (expt >= ndig) {
+                } else if (exponent >= digit_count) {
                     {
                         iovp->base = (u8 *)(cp);
-                        iovp->len = (ndig);
-                        uio.resid += (ndig);
+                        iovp->len = (digit_count);
+                        uio.resid += (digit_count);
                         iovp++;
                         if (++uio.iovcnt >= 8) {
                             if (func_0011CD78((F_118E78 *)fp, &uio)) {
@@ -1130,7 +1143,7 @@ skipsize:
                             iovp = iov;
                         }
                     }
-                    if ((n = (expt - ndig)) > 0) {
+                    if ((n = (exponent - digit_count)) > 0) {
                         while (n > 16) {
                             {
                                 iovp->base = (u8 *)(D_00150590);
@@ -1176,8 +1189,8 @@ skipsize:
                 } else {
                     {
                         iovp->base = (u8 *)(cp);
-                        iovp->len = (expt);
-                        uio.resid += (expt);
+                        iovp->len = (exponent);
+                        uio.resid += (exponent);
                         iovp++;
                         if (++uio.iovcnt >= 8) {
                             if (func_0011CD78((F_118E78 *)fp, &uio)) {
@@ -1186,7 +1199,7 @@ skipsize:
                             iovp = iov;
                         }
                     }
-                    cp += expt;
+                    cp += exponent;
                     {
                         iovp->base = (u8 *)(D_00150610);
                         iovp->len = (1);
@@ -1201,8 +1214,8 @@ skipsize:
                     }
                     {
                         iovp->base = (u8 *)(cp);
-                        iovp->len = (ndig - expt);
-                        uio.resid += (ndig - expt);
+                        iovp->len = (digit_count - exponent);
+                        uio.resid += (digit_count - exponent);
                         iovp++;
                         if (++uio.iovcnt >= 8) {
                             if (func_0011CD78((F_118E78 *)fp, &uio)) {
@@ -1213,11 +1226,11 @@ skipsize:
                     }
                 }
             } else {
-                if (ndig > 1 || flags & 1) {
-                    ox[0] = *cp++;
-                    ox[1] = '.';
+                if (digit_count > 1 || flags & 1) {
+                    prefix[0] = *cp++;
+                    prefix[1] = '.';
                     {
-                        iovp->base = (u8 *)(ox);
+                        iovp->base = (u8 *)(prefix);
                         iovp->len = (2);
                         uio.resid += (2);
                         iovp++;
@@ -1228,11 +1241,11 @@ skipsize:
                             iovp = iov;
                         }
                     }
-                    if (_double || flags & 1 == 0) {
+                    if (float_value || flags & 1 == 0) {
                         {
                             iovp->base = (u8 *)(cp);
-                            iovp->len = (ndig - 1);
-                            uio.resid += (ndig - 1);
+                            iovp->len = (digit_count - 1);
+                            uio.resid += (digit_count - 1);
                             iovp++;
                             if (++uio.iovcnt >= 8) {
                                 if (func_0011CD78((F_118E78 *)fp, &uio)) {
@@ -1242,7 +1255,7 @@ skipsize:
                             }
                         }
                     } else {
-                        if ((n = (ndig - 1)) > 0) {
+                        if ((n = (digit_count - 1)) > 0) {
                             while (n > 16) {
                                 {
                                     iovp->base = (u8 *)(D_00150590);
@@ -1287,9 +1300,9 @@ skipsize:
                     }
                 }
                 {
-                    iovp->base = (u8 *)(expstr);
-                    iovp->len = (expsize);
-                    uio.resid += (expsize);
+                    iovp->base = (u8 *)(exponent_text);
+                    iovp->len = (exponent_length);
+                    uio.resid += (exponent_length);
                     iovp++;
                     if (++uio.iovcnt >= 8) {
                         if (func_0011CD78((F_118E78 *)fp, &uio)) {
@@ -1359,79 +1372,84 @@ typedef union {
 } Dbl_11E560;
 extern char *func_001173F8();
 
-char *func_0011E560(void *data, double value, s32 ndigits, s32 flags, char *sign, s32 *decpt, s32 ch, s32 *length)
+/* Converts a number to a digit string for the e, f and g conversions. Stores the sign character
+   in sign, the decimal point position in decpt and the digit count in length, and pads with
+   trailing zeros to the requested precision (not for g without the # flag). */
+char *func_0011E560(void *reent, double value, s32 precision, s32 flags, char *sign, s32 *decpt, s32 conversion, s32 *length)
 {
-    Dbl_11E560 u;
+    Dbl_11E560 bits;
     s32 mode;
-    s32 dsgn;
+    s32 digits_negative;
     char *digits;
-    char *bp;
-    char *rve;
+    char *pad_end;
+    char *digits_end;
 
-    if (ch == 'f') {
+    if (conversion == 'f') {
         mode = 3;
     } else {
-        if (ch == 'e' || ch == 'E') {
-            ndigits++;
+        if (conversion == 'e' || conversion == 'E') {
+            precision++;
         }
         mode = 2;
     }
-    u.d = value;
-    if (u.w.hi < 0) {
+    bits.d = value;
+    if (bits.w.hi < 0) {
         value = -value;
         *sign = '-';
     } else {
         *sign = 0;
     }
-    digits = func_001173F8(data, value, mode, ndigits, decpt, &dsgn, &rve);
-    if ((ch != 'g' && ch != 'G') || (flags & 1)) {
-        bp = digits + ndigits;
-        if (ch == 'f') {
+    digits = func_001173F8(reent, value, mode, precision, decpt, &digits_negative, &digits_end);
+    if ((conversion != 'g' && conversion != 'G') || (flags & 1)) {
+        pad_end = digits + precision;
+        if (conversion == 'f') {
             if (*digits == '0' && value) {
-                *decpt = -ndigits + 1;
+                *decpt = -precision + 1;
             }
-            bp += *decpt;
+            pad_end += *decpt;
         }
         if (value == 0) {
-            rve = bp;
+            digits_end = pad_end;
         }
-        while (rve < bp) {
-            *rve++ = '0';
+        while (digits_end < pad_end) {
+            *digits_end++ = '0';
         }
     }
-    *length = rve - digits;
+    *length = digits_end - digits;
     return digits;
 }
 /* localdecomp:end func_0011E560 */
 
 /* localdecomp:start func_0011E720 */
-s32 func_0011E720(char *p0, s32 exp, s32 fmtch)
+/* Writes an exponent suffix into out: the exponent letter, a sign and at least two digits.
+   Returns the number of characters written. */
+s32 func_0011E720(char *out, s32 exponent, s32 letter)
 {
-    char *p;
-    char *t;
-    char expbuf[308];
+    char *cursor;
+    char *digit;
+    char digits[308];
 
-    p = p0;
-    *p++ = fmtch;
-    if (exp < 0) {
-        exp = -exp;
-        *p++ = '-';
+    cursor = out;
+    *cursor++ = letter;
+    if (exponent < 0) {
+        exponent = -exponent;
+        *cursor++ = '-';
     } else {
-        *p++ = '+';
+        *cursor++ = '+';
     }
-    t = expbuf + 308;
-    if (exp > 9) {
+    digit = digits + 308;
+    if (exponent > 9) {
         do {
-            *--t = exp % 10 + '0';
-        } while ((exp /= 10) > 9);
-        *--t = exp + '0';
-        for (; t < expbuf + 308; *p++ = *t++) {
+            *--digit = exponent % 10 + '0';
+        } while ((exponent /= 10) > 9);
+        *--digit = exponent + '0';
+        for (; digit < digits + 308; *cursor++ = *digit++) {
         }
     } else {
-        *p++ = '0';
-        *p++ = exp + '0';
+        *cursor++ = '0';
+        *cursor++ = exponent + '0';
     }
-    return p - p0;
+    return cursor - out;
 }
 /* localdecomp:end func_0011E720 */
 

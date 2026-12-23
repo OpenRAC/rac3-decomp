@@ -10,6 +10,9 @@ extern u32 D_142BA0[];
 extern u8 D_00142693[];
 extern s32 func_L01_0041A4F0();
 
+/* Recomputes the flag of every entry in the table D_L06_002EA4E8: set by a bit of D_142BA0
+   (kinds 0 and 2), by any bit of a zero-ended list (kind 1), or by D_00142693 (others).
+   func_L01_0041A4F0 (probably challenge mode) sets it in every case. */
 void func_L06_0047FEA0(void) {
     s32 i = 0;
     s32 n;

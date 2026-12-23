@@ -95,67 +95,69 @@ extern void func_L01_00504E38(s32);
 extern void func_L01_003B3098(u8 *);
 extern void func_L01_0045F1E8(s32, s32);
 
-void func_L01_003B2AA0(void *arg0, void *arg1) {
-    u8 *a0 = arg0;
-    A_003B2AA0 *a1 = arg1;
-    V_003B2AA0 *v = func_L01_0043B548(0x19E1, 0x6C);
-    s32 flag;
+/* Starts the challenge from its terminal: records the start frame, then either requests a level
+   change or runs the class 0x19E1 scene, moves the hero, and activates the first round. */
+void func_L01_003B2AA0(void *moby, void *vars) {
+    u8 *terminal = moby;
+    A_003B2AA0 *terminal_vars = vars;
+    V_003B2AA0 *iface = func_L01_0043B548(0x19E1, 0x6C);
+    s32 not_yet_done;
 
-    a1->w60 = D_L01_001DFB40;
-    if (a1->w5C != -1 && !(D_001BBC40[a1->w5C + D_001D545C * 16] & 0x80)) {
-        flag = 1;
+    terminal_vars->w60 = D_L01_001DFB40;
+    if (terminal_vars->w5C != -1 && !(D_001BBC40[terminal_vars->w5C + D_001D545C * 16] & 0x80)) {
+        not_yet_done = 1;
     } else {
-        flag = 0;
+        not_yet_done = 0;
     }
-    if (a1->w30 != 0) {
-        if (a1->b50 != 0) {
-            if (a1->b50 != 0xFF) {
-                if (a1->w40 != 0) {
-                    u32 t = (a1->w40 & 0x7FF) | ((a1->b50 & 0x1F) << 11);
+    if (terminal_vars->w30 != 0) {
+        if (terminal_vars->b50 != 0) {
+            if (terminal_vars->b50 != 0xFF) {
+                if (terminal_vars->w40 != 0) {
+                    u32 t = (terminal_vars->w40 & 0x7FF) | ((terminal_vars->b50 & 0x1F) << 11);
                     D_001426E0[0x72] = t;
                     D_001426E0[0x71] = t >> 8;
                 }
-                func_00392DF0(a1->b50, 1);
+                func_00392DF0(terminal_vars->b50, 1);
             } else {
                 func_00392DF0(-1, 1);
             }
             return;
         }
-        v->f24(a1->w34, flag);
-        func_L01_004450F0((s32)a0, 0xB, -1);
-        if (a1->w10 == -1 || flag) {
+        iface->f24(terminal_vars->w34, not_yet_done);
+        func_L01_004450F0((s32)terminal, 0xB, -1);
+        if (terminal_vars->w10 == -1 || not_yet_done) {
             if (D_001A4BE0.state != 0xB0) {
-                v->f28(flag);
-                if (flag || a1->f2C != 0.0f) {
-                    v->f2C(&D_001A4BE0, -100.0f);
-                } else if (a1->f2C == 0.0f) {
+                iface->f28(not_yet_done);
+                if (not_yet_done || terminal_vars->f2C != 0.0f) {
+                    iface->f2C(&D_001A4BE0, -100.0f);
+                } else if (terminal_vars->f2C == 0.0f) {
                     func_L01_005003D0(0, 1);
                 }
             }
         }
     } else {
-        if (v->f1C()) {
-            v->f24(-2, flag);
-            if (a1->w10 == -1 || flag) {
+        if (iface->f1C()) {
+            iface->f24(-2, not_yet_done);
+            if (terminal_vars->w10 == -1 || not_yet_done) {
                 if (D_001A4BE0.state != 0xB0) {
-                    v->f28(flag);
-                    v->f2C(0, -100.0f);
+                    iface->f28(not_yet_done);
+                    iface->f2C(0, -100.0f);
                 }
             }
         }
-        if (flag) {
-            func_L01_004450F0((s32)a0, 5, -1);
+        if (not_yet_done) {
+            func_L01_004450F0((s32)terminal, 5, -1);
         } else {
-            func_L01_004450F0((s32)a0, 7, -1);
+            func_L01_004450F0((s32)terminal, 7, -1);
         }
     }
-    if (a1->w10 != -1 && !flag) {
-        v->f14(a1->w38);
-        func_L01_003B29A8(a0);
-        if (a1->w30 != 0) {
-            if (v->f1C()) {
-                if (a1->f2C != 0.0f) {
-                    v->f2C(&D_001A4BE0, -100.0f);
+    if (terminal_vars->w10 != -1 && !not_yet_done) {
+        iface->f14(terminal_vars->w38);
+        func_L01_003B29A8(terminal);
+        if (terminal_vars->w30 != 0) {
+            if (iface->f1C()) {
+                if (terminal_vars->f2C != 0.0f) {
+                    iface->f2C(&D_001A4BE0, -100.0f);
                 }
             }
         }
@@ -166,11 +168,11 @@ void func_L01_003B2AA0(void *arg0, void *arg1) {
             }
         }
     }
-    if (a1->w30 == 0) {
-        func_L01_003B3098(D_L01_001E001C_003B2AA0 + (a1->w18 << 8));
+    if (terminal_vars->w30 == 0) {
+        func_L01_003B3098(D_L01_001E001C_003B2AA0 + (terminal_vars->w18 << 8));
     }
-    if (a1->w48 != -1) {
-        func_L01_0045F1E8(a1->w48, -1);
+    if (terminal_vars->w48 != -1) {
+        func_L01_0045F1E8(terminal_vars->w48, -1);
     }
 }
 /* localdecomp:end func_L01_003B2AA0 */

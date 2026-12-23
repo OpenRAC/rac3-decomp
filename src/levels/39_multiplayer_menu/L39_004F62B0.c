@@ -155,90 +155,90 @@ extern u32 D_L39_0046D998[8][64];
 /* des_crypt_block: Runs one DES block through a 16-round schedule: the initial permutation, 16 rounds with the combined S-box and P tables D_L39_0046D998, and the final permutation.
  * Parameters: ks is the key schedule, out the 8-byte result, in the 8 input bytes. The schedule order decides encryption or decryption. */
 void func_L39_004F66E8(void *schedule, void *out, void *in) {
-    u32 l, r, t, u;
+    u32 left, right, tmp, even_bits;
     s32 i;
-    u32 *s;
+    u32 *round_keys;
 
-    l = ((u32 *)in)[0];
-    r = ((u32 *)in)[1];
-    t = ((r >> 4) ^ l) & 0x0f0f0f0f;
-    l ^= t;
-    r ^= t << 4;
-    t = ((l >> 16) ^ r) & 0x0000ffff;
-    r ^= t;
-    l ^= t << 16;
-    t = ((r >> 2) ^ l) & 0x33333333;
-    l ^= t;
-    r ^= t << 2;
-    t = ((l >> 8) ^ r) & 0x00ff00ff;
-    r ^= t;
-    l ^= t << 8;
-    t = ((r >> 1) ^ l) & 0x55555555;
-    l ^= t;
-    r ^= t << 1;
-    t = (r << 1) | (r >> 31);
-    r = (l << 1) | (l >> 31);
-    l = t;
+    left = ((u32 *)in)[0];
+    right = ((u32 *)in)[1];
+    tmp = ((right >> 4) ^ left) & 0x0f0f0f0f;
+    left ^= tmp;
+    right ^= tmp << 4;
+    tmp = ((left >> 16) ^ right) & 0x0000ffff;
+    right ^= tmp;
+    left ^= tmp << 16;
+    tmp = ((right >> 2) ^ left) & 0x33333333;
+    left ^= tmp;
+    right ^= tmp << 2;
+    tmp = ((left >> 8) ^ right) & 0x00ff00ff;
+    right ^= tmp;
+    left ^= tmp << 8;
+    tmp = ((right >> 1) ^ left) & 0x55555555;
+    left ^= tmp;
+    right ^= tmp << 1;
+    tmp = (right << 1) | (right >> 31);
+    right = (left << 1) | (left >> 31);
+    left = tmp;
 
-    s = schedule;
+    round_keys = schedule;
     for (i = 0; i < 32;) {
-        u = r ^ s[i];
-        t = r ^ s[i + 1];
-        t = (t >> 4) | (t << 28);
-        l ^= D_L39_0046D998[1][t & 0x3f];
-        t >>= 8;
-        l ^= D_L39_0046D998[3][t & 0x3f];
-        t >>= 8;
-        l ^= D_L39_0046D998[5][t & 0x3f];
-        t >>= 8;
-        l ^= D_L39_0046D998[7][t & 0x3f];
-        l ^= D_L39_0046D998[0][u & 0x3f];
-        u >>= 8;
-        l ^= D_L39_0046D998[2][u & 0x3f];
-        u >>= 8;
-        l ^= D_L39_0046D998[4][u & 0x3f];
-        u >>= 8;
-        l ^= D_L39_0046D998[6][u & 0x3f];
+        even_bits = right ^ round_keys[i];
+        tmp = right ^ round_keys[i + 1];
+        tmp = (tmp >> 4) | (tmp << 28);
+        left ^= D_L39_0046D998[1][tmp & 0x3f];
+        tmp >>= 8;
+        left ^= D_L39_0046D998[3][tmp & 0x3f];
+        tmp >>= 8;
+        left ^= D_L39_0046D998[5][tmp & 0x3f];
+        tmp >>= 8;
+        left ^= D_L39_0046D998[7][tmp & 0x3f];
+        left ^= D_L39_0046D998[0][even_bits & 0x3f];
+        even_bits >>= 8;
+        left ^= D_L39_0046D998[2][even_bits & 0x3f];
+        even_bits >>= 8;
+        left ^= D_L39_0046D998[4][even_bits & 0x3f];
+        even_bits >>= 8;
+        left ^= D_L39_0046D998[6][even_bits & 0x3f];
         i += 2;
-        u = l ^ s[i];
-        t = l ^ s[i + 1];
-        t = (t >> 4) | (t << 28);
-        r ^= D_L39_0046D998[1][t & 0x3f];
-        t >>= 8;
-        r ^= D_L39_0046D998[3][t & 0x3f];
-        t >>= 8;
-        r ^= D_L39_0046D998[5][t & 0x3f];
-        t >>= 8;
-        r ^= D_L39_0046D998[7][t & 0x3f];
-        r ^= D_L39_0046D998[0][u & 0x3f];
-        u >>= 8;
-        r ^= D_L39_0046D998[2][u & 0x3f];
-        u >>= 8;
-        r ^= D_L39_0046D998[4][u & 0x3f];
-        u >>= 8;
-        r ^= D_L39_0046D998[6][u & 0x3f];
+        even_bits = left ^ round_keys[i];
+        tmp = left ^ round_keys[i + 1];
+        tmp = (tmp >> 4) | (tmp << 28);
+        right ^= D_L39_0046D998[1][tmp & 0x3f];
+        tmp >>= 8;
+        right ^= D_L39_0046D998[3][tmp & 0x3f];
+        tmp >>= 8;
+        right ^= D_L39_0046D998[5][tmp & 0x3f];
+        tmp >>= 8;
+        right ^= D_L39_0046D998[7][tmp & 0x3f];
+        right ^= D_L39_0046D998[0][even_bits & 0x3f];
+        even_bits >>= 8;
+        right ^= D_L39_0046D998[2][even_bits & 0x3f];
+        even_bits >>= 8;
+        right ^= D_L39_0046D998[4][even_bits & 0x3f];
+        even_bits >>= 8;
+        right ^= D_L39_0046D998[6][even_bits & 0x3f];
         i += 2;
     }
-    l = (l >> 1) | (l << 31);
-    r = (r >> 1) | (r << 31);
+    left = (left >> 1) | (left << 31);
+    right = (right >> 1) | (right << 31);
 
-    t = ((r >> 1) ^ l) & 0x55555555;
-    l ^= t;
-    r ^= t << 1;
-    t = ((l >> 8) ^ r) & 0x00ff00ff;
-    r ^= t;
-    l ^= t << 8;
-    t = ((r >> 2) ^ l) & 0x33333333;
-    l ^= t;
-    r ^= t << 2;
-    t = ((l >> 16) ^ r) & 0x0000ffff;
-    r ^= t;
-    l ^= t << 16;
-    t = ((r >> 4) ^ l) & 0x0f0f0f0f;
-    l ^= t;
-    r ^= t << 4;
-    ((u32 *)out)[0] = l;
-    ((u32 *)out)[1] = r;
+    tmp = ((right >> 1) ^ left) & 0x55555555;
+    left ^= tmp;
+    right ^= tmp << 1;
+    tmp = ((left >> 8) ^ right) & 0x00ff00ff;
+    right ^= tmp;
+    left ^= tmp << 8;
+    tmp = ((right >> 2) ^ left) & 0x33333333;
+    left ^= tmp;
+    right ^= tmp << 2;
+    tmp = ((left >> 16) ^ right) & 0x0000ffff;
+    right ^= tmp;
+    left ^= tmp << 16;
+    tmp = ((right >> 4) ^ left) & 0x0f0f0f0f;
+    left ^= tmp;
+    right ^= tmp << 4;
+    ((u32 *)out)[0] = left;
+    ((u32 *)out)[1] = right;
 }
 /* localdecomp:end func_L39_004F66E8 */
 
@@ -280,19 +280,22 @@ s32 func_L39_004F6A80(void *handle, void *obj, void *c, void *d) {
 s32 func_L39_004F5010(void *);
 s32 func_L39_00507878(void *, void *, void *, void *, void *, void *, void *, void *);
 
-/* crypto_call_checked_00507878: Validates the crypto handle a0 (func_L39_004F4FD8) and a6 (func_L39_004F5010, error 0x21B), then forwards all eight arguments to func_L39_00507878. Returns the first error code, otherwise that function's result. */
-s32 func_L39_004F6B10(void *handle, void *a1, void *a2, void *a3, void *a4, void *a5, void *a6, void *a7) {
+/* Validates the crypto handle (func_L39_004F4FD8) and random_handle (func_L39_004F5010), then
+   forwards all eight arguments to func_L39_00507878. Probably the encrypt update step: input
+   goes in and at most max_output_len bytes come out. Returns the first error code, otherwise
+   that function's result. */
+s32 func_L39_004F6B10(void *handle, void *output, void *output_len, void *max_output_len, void *input, void *input_len, void *random_handle, void *last_arg) {
     s32 err;
 
     err = func_L39_004F4FD8(handle);
     if (err != 0) {
         return err;
     }
-    err = func_L39_004F5010(a6);
+    err = func_L39_004F5010(random_handle);
     if (err != 0) {
         return err;
     }
-    return func_L39_00507878(handle, a1, a2, a3, a4, a5, a6, a7);
+    return func_L39_00507878(handle, output, output_len, max_output_len, input, input_len, random_handle, last_arg);
 }
 /* localdecomp:end func_L39_004F6B10 */
 
@@ -300,19 +303,21 @@ s32 func_L39_004F6B10(void *handle, void *a1, void *a2, void *a3, void *a4, void
 s32 func_L39_004F5010(void *);
 s32 func_L39_005079E8(void *, void *, void *, void *, void *, void *);
 
-/* crypto_call_checked_005079E8: Validates the crypto handle a0 (func_L39_004F4FD8) and a4 (func_L39_004F5010), then forwards all six arguments to func_L39_005079E8. Returns the first error code, otherwise that function's result. */
-s32 func_L39_004F6BF0(void *handle, void *a1, void *a2, void *a3, void *a4, void *a5) {
+/* Validates the crypto handle (func_L39_004F4FD8) and random_handle (func_L39_004F5010), then
+   forwards all six arguments to func_L39_005079E8. Probably the encrypt final step, which writes
+   the remaining output. Returns the first error code, otherwise that function's result. */
+s32 func_L39_004F6BF0(void *handle, void *output, void *output_len, void *max_output_len, void *random_handle, void *last_arg) {
     s32 err;
 
     err = func_L39_004F4FD8(handle);
     if (err != 0) {
         return err;
     }
-    err = func_L39_004F5010(a4);
+    err = func_L39_004F5010(random_handle);
     if (err != 0) {
         return err;
     }
-    return func_L39_005079E8(handle, a1, a2, a3, a4, a5);
+    return func_L39_005079E8(handle, output, output_len, max_output_len, random_handle, last_arg);
 }
 /* localdecomp:end func_L39_004F6BF0 */
 
@@ -340,19 +345,22 @@ s32 func_L39_004F6CA8(void *handle, void *obj, void *a2, void *a3) {
 s32 func_L39_004F5010(void *);
 s32 func_L39_00507930(void *, void *, void *, void *, void *, void *, void *, void *);
 
-/* crypto_call_checked_00507930: Validates the crypto handle a0 (func_L39_004F4FD8) and a6 (func_L39_004F5010), then forwards all eight arguments to func_L39_00507930. Returns the first error code, otherwise that function's result. */
-s32 func_L39_004F6D38(void *handle, void *a1, void *a2, void *a3, void *a4, void *a5, void *a6, void *a7) {
+/* Validates the crypto handle (func_L39_004F4FD8) and random_handle (func_L39_004F5010), then
+   forwards all eight arguments to func_L39_00507930. Probably the decrypt update step: input
+   goes in and at most max_output_len bytes come out. Returns the first error code, otherwise
+   that function's result. */
+s32 func_L39_004F6D38(void *handle, void *output, void *output_len, void *max_output_len, void *input, void *input_len, void *random_handle, void *last_arg) {
     s32 err;
 
     err = func_L39_004F4FD8(handle);
     if (err != 0) {
         return err;
     }
-    err = func_L39_004F5010(a6);
+    err = func_L39_004F5010(random_handle);
     if (err != 0) {
         return err;
     }
-    return func_L39_00507930(handle, a1, a2, a3, a4, a5, a6, a7);
+    return func_L39_00507930(handle, output, output_len, max_output_len, input, input_len, random_handle, last_arg);
 }
 /* localdecomp:end func_L39_004F6D38 */
 
@@ -360,8 +368,10 @@ s32 func_L39_004F6D38(void *handle, void *a1, void *a2, void *a3, void *a4, void
 s32 func_L39_004F5010(void *);
 s32 func_L39_00507A80(void *, void *, void *, void *, void *, void *);
 
-/* crypto_call_checked_00507A80: Validates the crypto handle a0 (func_L39_004F4FD8) and a4 (func_L39_004F5010), then forwards all six arguments to func_L39_00507A80. Returns the first error code, otherwise that function's result. */
-s32 func_L39_004F6E18(void *handle, void *a1, void *a2, void *a3, void *a4, void *a5)
+/* Validates the crypto handle (func_L39_004F4FD8) and random_handle (func_L39_004F5010), then
+   forwards all six arguments to func_L39_00507A80. Probably the decrypt final step, which writes
+   the remaining output. Returns the first error code, otherwise that function's result. */
+s32 func_L39_004F6E18(void *handle, void *output, void *output_len, void *max_output_len, void *random_handle, void *last_arg)
 {
     s32 err;
 
@@ -369,11 +379,11 @@ s32 func_L39_004F6E18(void *handle, void *a1, void *a2, void *a3, void *a4, void
     if (err != 0) {
         return err;
     }
-    err = func_L39_004F5010(a4);
+    err = func_L39_004F5010(random_handle);
     if (err != 0) {
         return err;
     }
-    return func_L39_00507A80(handle, a1, a2, a3, a4, a5);
+    return func_L39_00507A80(handle, output, output_len, max_output_len, random_handle, last_arg);
 }
 /* localdecomp:end func_L39_004F6E18 */
 

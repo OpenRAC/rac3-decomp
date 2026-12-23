@@ -115,11 +115,14 @@ extern void func_L01_004BC0B8(s32 a0);
 extern void func_L01_004BD170(void);
 extern void func_L01_004BF980(void);
 
-void func_L01_004BCAE8(u8 *a0, u8 *a1) {
+/* Runs the armor purchase steps for the selected row: confirm prompt, then on accepting takes
+   the bolts, records the armor bought and closes the vendor. Refused when armor 4 is worn or
+   bolts are short. */
+void func_L01_004BCAE8(u8 *confirmed, u8 *quantity) {
     s32 cost = ((Shop_004BCAE8 *)D_L01_002446C0)->items[((Shop_004BCAE8 *)D_L01_002446C0)->cur].cost;
 
     if (((Shop_004BCAE8 *)D_L01_002446C0)->state == 1) {
-        *a0 = 0;
+        *confirmed = 0;
         if (D_00142660_004BCAE8[0] < cost) {
             func_003A52A0(2, 0x11, ((Shop_004BCAE8 *)D_L01_002446C0)->f28);
             ((Shop_004BCAE8 *)D_L01_002446C0)->state = 0;
@@ -129,14 +132,14 @@ void func_L01_004BCAE8(u8 *a0, u8 *a1) {
         }
     } else if (((Shop_004BCAE8 *)D_L01_002446C0)->state == 2) {
         if ((*(s32 *)(D_001D52FC + 0x1C4) & 0x10) && !(D_L01_001E0F90 & 0x10)) {
-            *a0 = 0;
+            *confirmed = 0;
             ((Shop_004BCAE8 *)D_L01_002446C0)->state = 3;
         } else if ((*(s32 *)(D_001D52FC + 0x1C4) & 0x40) && !(D_L01_001E0F90_004BCAE8 & 0x40)) {
-            *a0 = 1;
+            *confirmed = 1;
             ((Shop_004BCAE8 *)D_L01_002446C0)->state = 3;
         }
     } else if (((Shop_004BCAE8 *)D_L01_002446C0)->state == 3) {
-        if (*a0 != 0) {
+        if (*confirmed != 0) {
             if (D_00142660_004BCAE8[0] >= cost && D_L01_001DABD4 != 4) {
                 D_L01_001DABC8 = 1;
                 D_L01_001DABD0 = ((Shop_004BCAE8 *)D_L01_002446C0)->items[((Shop_004BCAE8 *)D_L01_002446C0)->cur].idx;
@@ -209,12 +212,14 @@ extern void func_L01_004BB120_004BCD08(u32 a0);
 extern void func_L01_004BC0B8(s32 a0);
 extern void func_L01_004BF980(void);
 
-void func_L01_004BCD08(u8 *a0, u8 *a1) {
+/* Runs the skin purchase steps for the selected row: confirm prompt, then on accepting spends
+   titanium bolts, marks the skin unlocked, equips it and reloads the armor to show it. */
+void func_L01_004BCD08(u8 *confirmed, u8 *quantity) {
     s32 slot;
     s32 cost = ((Shop_004BCD08 *)D_L01_002446C0)->items[((Shop_004BCD08 *)D_L01_002446C0)->cur].cost;
 
     if (((Shop_004BCD08 *)D_L01_002446C0)->state == 1) {
-        *a0 = 0;
+        *confirmed = 0;
         if (func_L01_004526F8() < cost) {
             func_003A52A0(2, 0x11, ((Shop_004BCD08 *)D_L01_002446C0)->f28);
             ((Shop_004BCD08 *)D_L01_002446C0)->state = 0;
@@ -224,14 +229,14 @@ void func_L01_004BCD08(u8 *a0, u8 *a1) {
         }
     } else if (((Shop_004BCD08 *)D_L01_002446C0)->state == 2) {
         if ((*(s32 *)(D_001D52FC + 0x1C4) & 0x10) && !(D_L01_001E0F90 & 0x10)) {
-            *a0 = 0;
+            *confirmed = 0;
             ((Shop_004BCD08 *)D_L01_002446C0)->state = 3;
         } else if ((*(s32 *)(D_001D52FC + 0x1C4) & 0x40) && !(D_L01_001E0F90_004BCD08 & 0x40)) {
-            *a0 = 1;
+            *confirmed = 1;
             ((Shop_004BCD08 *)D_L01_002446C0)->state = 3;
         }
     } else if (((Shop_004BCD08 *)D_L01_002446C0)->state == 3) {
-        if (*a0 != 0) {
+        if (*confirmed != 0) {
             if (func_L01_004526F8() >= cost) {
                 func_L01_005147A8(((Shop_004BCD08 *)D_L01_002446C0)->items[((Shop_004BCD08 *)D_L01_002446C0)->cur].id);
                 slot = ((Shop_004BCD08 *)D_L01_002446C0)->items[((Shop_004BCD08 *)D_L01_002446C0)->cur].slot;
@@ -313,13 +318,16 @@ extern void func_L01_00435FF0(s32);
 extern void func_L01_004BB330(void);
 extern void func_L01_004BF980(void);
 
-void func_L01_004BCFB0(u8 *a0, u8 *a1) {
+/* Runs the Ship Upgrades purchase steps for the selected row: confirm prompt, then on accepting
+   charges bolts, applies the previewed ship configuration, records the upgrade as owned and
+   rebuilds the list. */
+void func_L01_004BCFB0(u8 *confirmed, u8 *quantity) {
     s32 cur = D_L01_002446C0_004BCFB0.cur;
     s32 price = D_L01_002446C0_004BCFB0.e[cur].price;
     s32 bolts;
 
     if (D_L01_002446C0_004BCFB0.state == 1) {
-        *a0 = 0;
+        *confirmed = 0;
         if (D_00142660_004BCFB0.bolts < price || D_L01_002446C0_004BCFB0.e[cur].owned != 0) {
             func_003A52A0(2, 0x11, D_L01_002446C0_004BCFB0.text);
             D_L01_002446C0_004BCFB0.state = 0;
@@ -330,19 +338,19 @@ void func_L01_004BCFB0(u8 *a0, u8 *a1) {
     } else if (D_L01_002446C0_004BCFB0.state == 2) {
         if (*(s32 *)(D_001D52FC + 0x1C4) & 0x10) {
             if (!(D_L01_001E0F90 & 0x10)) {
-                *a0 = 0;
+                *confirmed = 0;
                 D_L01_002446C0_004BCFB0.state = 3;
                 return;
             }
         }
         if (*(s32 *)(D_001D52FC + 0x1C4) & 0x40) {
             if (!(D_L01_001E0F90_004BCFB0 & 0x40)) {
-                *a0 = 1;
+                *confirmed = 1;
                 D_L01_002446C0_004BCFB0.state = 3;
             }
         }
     } else if (D_L01_002446C0_004BCFB0.state == 3) {
-        if (*a0 != 0) {
+        if (*confirmed != 0) {
             bolts = D_00142660_004BCFB0.bolts;
             if (bolts >= price) {
                 D_L01_002446C0_004BCFB0.f76C = 1;

@@ -7,65 +7,66 @@ extern void func_L39_004F74E8(void *, s32, s32);
 typedef struct { s32 cap; s32 n; unsigned long *d; } S_005148F8;
 extern s32 func_L39_00512948(s32, void *);
 extern void func_L39_004F74E8(void *, s32, s32);
-/* bigint_add_in_place: Adds a big number into another in place: r = r + a, extending r with zero words first when it is shorter, and growing it by one word when the final carry is set.
- * Parameters: a the addend, r the number added into. Returns 0 or the grow error. */
-s32 func_L39_005148F8(S_005148F8 *a, S_005148F8 *r) {
-    unsigned long *out;
-    unsigned long *src;
+/* Adds a big number into another in place, total = total + addend, extending total with zero
+   words first when it is shorter, and growing it by one word when the final carry is set.
+   Parameters: addend the number added, total the number added into. Returns 0 or the grow error. */
+s32 func_L39_005148F8(S_005148F8 *addend, S_005148F8 *total) {
+    unsigned long *dest;
+    unsigned long *source;
     unsigned long sum;
-    unsigned long t;
-    unsigned long u;
+    unsigned long with_carry;
+    unsigned long word;
     unsigned long carry;
     s32 i;
-    s32 e;
+    s32 err;
 
-    if (r->n < a->n) {
-        i = a->n;
-        if (r->cap < i) {
-            e = func_L39_00512948(i + 1, r);
-            if (e != 0) {
-                return e;
+    if (total->n < addend->n) {
+        i = addend->n;
+        if (total->cap < i) {
+            err = func_L39_00512948(i + 1, total);
+            if (err != 0) {
+                return err;
             }
         }
-        func_L39_004F74E8(r->d + r->n, 0, (i - r->n) * 8);
-        r->n = i;
+        func_L39_004F74E8(total->d + total->n, 0, (i - total->n) * 8);
+        total->n = i;
     }
-    out = r->d;
-    src = a->d;
+    dest = total->d;
+    source = addend->d;
     carry = 0;
-    for (i = 0; i < a->n; i++) {
-        sum = *out + *src;
-        t = sum + carry;
+    for (i = 0; i < addend->n; i++) {
+        sum = *dest + *source;
+        with_carry = sum + carry;
         carry = 0;
-        *out++ = t;
-        if (sum < *src++ || t < sum) {
+        *dest++ = with_carry;
+        if (sum < *source++ || with_carry < sum) {
             carry = 1;
         }
     }
     if (carry == 0) {
         return 0;
     }
-    for (; i < r->n; i++) {
-        u = *out + carry;
-        carry = u == 0;
-        *out = u;
+    for (; i < total->n; i++) {
+        word = *dest + carry;
+        carry = word == 0;
+        *dest = word;
         if (carry == 0) {
             break;
         }
-        out++;
+        dest++;
     }
     if (carry == 0) {
         return 0;
     }
-    i = r->n + 1;
-    if (r->cap < i) {
-        e = func_L39_00512948(i, r);
-        if (e != 0) {
-            return e;
+    i = total->n + 1;
+    if (total->cap < i) {
+        err = func_L39_00512948(i, total);
+        if (err != 0) {
+            return err;
         }
     }
-    r->d[i - 1] = 1;
-    r->n = i;
+    total->d[i - 1] = 1;
+    total->n = i;
     return 0;
 }
 /* localdecomp:end func_L39_005148F8 */
@@ -73,31 +74,32 @@ s32 func_L39_005148F8(S_005148F8 *a, S_005148F8 *r) {
 /* localdecomp:start func_L39_00514AA0 */
 typedef struct { s32 cap; s32 n; unsigned long *d; } S_00514AA0;
 
-/* bigint_sub_in_place: Subtracts a big number from another in place: b = b - a with borrow propagation (the caller guarantees b is not smaller), then trims the zero top words of b.
- * Parameters: a the subtrahend, b the number reduced. Returns 0. */
-s32 func_L39_00514AA0(S_00514AA0 *a, S_00514AA0 *b) {
-    s32 bn = b->n;
-    unsigned long *bd = b->d;
-    unsigned long *ad = a->d;
-    s32 an = a->n;
+/* Subtracts a big number from another in place, num = num - subtrahend, with borrow propagation,
+   then trims the zero top words of num. Returns 0, or 0x109 when subtrahend is longer or a
+   borrow is left over. Parameters: subtrahend the number taken away, num the number reduced. */
+s32 func_L39_00514AA0(S_00514AA0 *subtrahend, S_00514AA0 *num) {
+    s32 num_words = num->n;
+    unsigned long *num_data = num->d;
+    unsigned long *sub_data = subtrahend->d;
+    s32 sub_words = subtrahend->n;
     s32 borrow = 0;
     s32 i;
     s32 j;
 
-    if (bn < an) {
+    if (num_words < sub_words) {
         return 0x109;
     }
-    for (i = 0; i < an; i++) {
-        unsigned long x = bd[i];
-        unsigned long y;
-        bd[i] = x - ad[i];
-        borrow = x < bd[i];
+    for (i = 0; i < sub_words; i++) {
+        unsigned long word = num_data[i];
+        unsigned long lowered;
+        num_data[i] = word - sub_data[i];
+        borrow = word < num_data[i];
         if (borrow) {
-            for (j = i + 1; j < bn; j++) {
-                x = bd[j];
-                y = x - 1;
-                bd[j] = y;
-                borrow = x < y;
+            for (j = i + 1; j < num_words; j++) {
+                word = num_data[j];
+                lowered = word - 1;
+                num_data[j] = lowered;
+                borrow = word < lowered;
                 if (!borrow) {
                     break;
                 }
@@ -107,8 +109,8 @@ s32 func_L39_00514AA0(S_00514AA0 *a, S_00514AA0 *b) {
     if (borrow) {
         return 0x109;
     }
-    while (b->d[b->n - 1] == 0 && b->n >= 2) {
-        b->n--;
+    while (num->d[num->n - 1] == 0 && num->n >= 2) {
+        num->n--;
     }
     return 0;
 }

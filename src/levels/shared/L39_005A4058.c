@@ -41,6 +41,9 @@ extern void func_L39_005C1368(s32);
 
 /* from rac2-decomp's func_00293A60 */
 s32 func_L39_005A4058(void) {
+    /* Advances the background load of the level's two archives by one step: reads both from disc
+       into buffers, then waits for the follow-up sound and data work. Returns 1 when everything
+       is done, otherwise 0; a disc error or a stalled drive steps back to repeat the read. */
     func_L39_00194670();
     func_L39_00193590();
     if (func_L39_00194A38(1) != 0) {
@@ -196,83 +199,86 @@ extern void func_L01_0042AE30(void);
 extern void func_L01_0042AF50(int);
 extern void func_L01_003F1E98(int);
 
+/* Sets up the level from its loaded archive. When load is non-zero it unpacks the header,
+   textures, collision, moby, tie and shrub classes and animation slots; it then loads the level
+   data image. resume is not used. Returns 0. */
 int func_L39_005A4290(int load, int resume)
 {
-    Hdr *h = (Hdr *)D_L39_0025F680.p[0xC / 4];
-    int *f = (int *)D_L39_00240288.archive0;
-    char *base;
+    Hdr *header = (Hdr *)D_L39_0025F680.p[0xC / 4];
+    int *file_table = (int *)D_L39_00240288.archive0;
+    char *dest;
     char *end;
-    int used;
+    int unpacked_size;
     int i;
     int c1, c2, c3, c4;
-    int fx;
-    int fy;
+    int tex_base_x;
+    int tex_base_y;
     char *e;
     TexRef *t1, *tex, *t3, *t4;
     char *tab;
     Span *span;
-    unsigned short *us;
+    unsigned short *class_ids;
     char *q2, *q;
-    int a3, ci, k, j;
+    int slot_index, class_index, k, j;
 
     if (load)
         func_L39_0059F5F8();
-    base = D_L39_0025F680.p[0x18 / 4];
+    dest = D_L39_0025F680.p[0x18 / 4];
     if (load) {
         func_L01_004B32E8();
         D_L39_00268BC0.i[0] = 0;
-        func_0038CD28(h, (char *)(f[2] + (int)f), f[3]);
+        func_0038CD28(header, (char *)(file_table[2] + (int)file_table), file_table[3]);
         func_0038CC88(D_L39_0024BDE0, D_L39_002142D0 + D_L39_002412DC * 16, 16);
-        func_L39_0059FC80((char *)(f[4] + (int)f), h->i[0], h->i[0x84 / 4], (char *)h + h->i[1]);
+        func_L39_0059FC80((char *)(file_table[4] + (int)file_table), header->i[0], header->i[0x84 / 4], (char *)header + header->i[1]);
         func_001264E0(0);
-        used = func_003A0760((char *)(f[0x12] + (int)f), base);
-        D_L39_0025F680.p[0x2C / 4] = base + h->i[0x60 / 4];
-        fx = D_L39_001FC450[0x20 / 4];
-        fy = D_L39_001FC450[0x34 / 4];
-        D_L39_0024BDF0[0] = (int)((fy + h->i[0x90 / 4] * 4) >> 8) | 0x1DB08000 | ((long)0xB800 << 19) |
-            ((long)((fx + h->i[0x94 / 4]) >> 8) << 37) | 0x8000000000000000L;
+        unpacked_size = func_003A0760((char *)(file_table[0x12] + (int)file_table), dest);
+        D_L39_0025F680.p[0x2C / 4] = dest + header->i[0x60 / 4];
+        tex_base_x = D_L39_001FC450[0x20 / 4];
+        tex_base_y = D_L39_001FC450[0x34 / 4];
+        D_L39_0024BDF0[0] = (int)((tex_base_y + header->i[0x90 / 4] * 4) >> 8) | 0x1DB08000 | ((long)0xB800 << 19) |
+            ((long)((tex_base_x + header->i[0x94 / 4]) >> 8) << 37) | 0x8000000000000000L;
         D_L39_0024BDF0[1] = 0xFFA0000000E0UL;
         D_L39_0024BDF0[2] = 0x40000400004000UL;
-        D_L39_0024BE08[0] = (int)((fy + h->i[0x98 / 4] * 4) >> 8) | 0x19B04000 | ((long)0xB000 << 19) |
-            ((long)((fx + h->i[0x9C / 4]) >> 8) << 37) | 0x8000000000000000L;
+        D_L39_0024BE08[0] = (int)((tex_base_y + header->i[0x98 / 4] * 4) >> 8) | 0x19B04000 | ((long)0xB000 << 19) |
+            ((long)((tex_base_x + header->i[0x9C / 4]) >> 8) << 37) | 0x8000000000000000L;
         D_L39_0024BE08[1] = 0xFFA0000000E0UL;
         D_L39_0024BE08[2] = 0x40000400004000UL;
 
-        t1 = (TexRef *)((char *)h + h->i[0x34 / 4]);
-        D_L39_0024C9A8 = h->i[0x30 / 4];
+        t1 = (TexRef *)((char *)header + header->i[0x34 / 4]);
+        D_L39_0024C9A8 = header->i[0x30 / 4];
         for (c1 = 0; c1 < D_L39_0024C9A8; c1++)
             D_L39_002B9640[c1] = D_L39_0025F680.i[0x2C / 4] + t1[c1].offset + ((30 - plzcw_asm(t1[c1].kind)) << 28);
-        tex = (TexRef *)((char *)h + h->i[0x3C / 4]);
-        D_L39_0024BF4C = h->i[0x38 / 4];
+        tex = (TexRef *)((char *)header + header->i[0x3C / 4]);
+        D_L39_0024BF4C = header->i[0x38 / 4];
         for (c2 = 0; c2 < D_L39_0024BF4C; c2++) {
             int value = D_L39_0025F680.i[0x2C / 4] + tex[c2].offset + ((30 - plzcw_asm(tex[c2].kind)) << 28);
             D_L39_00274830[c2] = value;
         }
-        t3 = (TexRef *)((char *)h + h->i[0x44 / 4]);
-        D_L39_0024CA28 = h->i[0x40 / 4];
+        t3 = (TexRef *)((char *)header + header->i[0x44 / 4]);
+        D_L39_0024CA28 = header->i[0x40 / 4];
         for (c3 = 0; c3 < D_L39_0024CA28; c3++) {
             int value = D_L39_0025F680.i[0x2C / 4] + t3[c3].offset + ((30 - plzcw_asm(t3[c3].kind)) << 28);
             D_L39_002C0F40[c3] = value;
         }
-        t4 = (TexRef *)((char *)h + h->i[0x4C / 4]);
-        D_L39_0024C90C = h->i[0x48 / 4];
+        t4 = (TexRef *)((char *)header + header->i[0x4C / 4]);
+        D_L39_0024C90C = header->i[0x48 / 4];
         for (c4 = 0; c4 < D_L39_0024C90C; c4++) {
             int value = D_L39_0025F680.i[0x2C / 4] + t4[c4].offset + ((30 - plzcw_asm(t4[c4].kind)) << 28);
             D_L39_002B7BA0[c4] = value;
         }
-        D_L39_0025F680.p[0x1C / 4] = base + h->i[0x8 / 4];
-        func_L39_005A0DB0(D_L39_0025F680.p[0x1C / 4], (char *)h + h->i[0x34 / 4]);
+        D_L39_0025F680.p[0x1C / 4] = dest + header->i[0x8 / 4];
+        func_L39_005A0DB0(D_L39_0025F680.p[0x1C / 4], (char *)header + header->i[0x34 / 4]);
         D_L39_00268BC0.p[0x8 / 4] = D_L39_0025F680.p[0x1C / 4];
-        if (h->i[0xC / 4] != 0) {
-            char *p = base + h->i[0xC / 4];
+        if (header->i[0xC / 4] != 0) {
+            char *p = dest + header->i[0xC / 4];
             D_L39_0025F680.p[0x20 / 4] = p;
             D_L39_0024BB80 = (int)p;
         } else {
             D_L39_0025F680.p[0x20 / 4] = 0;
             D_L39_0024BB80 = 0;
         }
-        if (h->i[0x10 / 4] != 0) {
-            char *p = base + h->i[0x10 / 4];
+        if (header->i[0x10 / 4] != 0) {
+            char *p = dest + header->i[0x10 / 4];
             D_L39_0025F680.p[0x24 / 4] = p;
             func_00398668(p);
         } else {
@@ -280,43 +286,43 @@ int func_L39_005A4290(int load, int resume)
             D_L39_0025F680.p[0x24 / 4] = 0;
         }
         {
-            char *p = base + h->i[0x14 / 4];
+            char *p = dest + header->i[0x14 / 4];
             D_L39_0025F680.p[0x28 / 4] = p;
             func_L01_00427E58(p);
         }
         D_L39_00268BC0.p[0x4 / 4] = D_L39_0025F680.p[0x28 / 4];
-        for (i = 0, q2 = (char *)h + h->i[0x1C / 4]; i < h->i[0x18 / 4]; i++, q2 += 0x20) {
-            char *p = *(int *)q2 != 0 ? base + *(int *)q2 : 0;
-            func_00399D68(p, (char *)h + h->i[0x3C / 4], q2 + 0x10, *(int *)(q2 + 4));
+        for (i = 0, q2 = (char *)header + header->i[0x1C / 4]; i < header->i[0x18 / 4]; i++, q2 += 0x20) {
+            char *p = *(int *)q2 != 0 ? dest + *(int *)q2 : 0;
+            func_00399D68(p, (char *)header + header->i[0x3C / 4], q2 + 0x10, *(int *)(q2 + 4));
         }
         D_L39_0025F680.p[0x38 / 4] = (char *)D_L39_00271B40[0];
-        func_L01_00427F18((char *)h + h->i[0x1C / 4], h->i[0x18 / 4], (char *)h + h->i[0x24 / 4]);
+        func_L01_00427F18((char *)header + header->i[0x1C / 4], header->i[0x18 / 4], (char *)header + header->i[0x24 / 4]);
         func_L39_0057CCC0();
         D_L39_00293A60[0] = 0;
-        us = (unsigned short *)((char *)h + h->i[0xAC / 4]);
-        while ((short)*us >= 0) {
-            int slot = D_L39_00272590[(short)*us];
+        class_ids = (unsigned short *)((char *)header + header->i[0xAC / 4]);
+        while ((short)*class_ids >= 0) {
+            int slot = D_L39_00272590[(short)*class_ids];
             if (slot != 0xFF)
                 D_L39_00275030[slot] = 0xFFF00000;
-            us++;
+            class_ids++;
         }
-        for (i = 0, q2 = (char *)h + h->i[0x24 / 4]; i < h->i[0x20 / 4]; i++, q2 += 0x20)
-            func_L39_005A0440(base + *(int *)q2, (char *)h + h->i[0x44 / 4], q2 + 0x10, *(int *)(q2 + 4));
+        for (i = 0, q2 = (char *)header + header->i[0x24 / 4]; i < header->i[0x20 / 4]; i++, q2 += 0x20)
+            func_L39_005A0440(dest + *(int *)q2, (char *)header + header->i[0x44 / 4], q2 + 0x10, *(int *)(q2 + 4));
         if (D_L39_002BA440[0] != 0)
             D_L39_0025F680.i[0x3C / 4] = D_L39_002BA440[0];
-        func_L01_003EDD80((char *)h + h->i[0x24 / 4], h->i[0x20 / 4]);
-        for (i = 0, q2 = (char *)h + h->i[0x2C / 4]; i < h->i[0x28 / 4]; i++, q2 += 0x30)
-            func_L39_005A0818(base + *(int *)q2, (char *)h + h->i[0x4C / 4], q2 + 0x10, q2 + 0x20, *(int *)(q2 + 4));
+        func_L01_003EDD80((char *)header + header->i[0x24 / 4], header->i[0x20 / 4]);
+        for (i = 0, q2 = (char *)header + header->i[0x2C / 4]; i < header->i[0x28 / 4]; i++, q2 += 0x30)
+            func_L39_005A0818(dest + *(int *)q2, (char *)header + header->i[0x4C / 4], q2 + 0x10, q2 + 0x20, *(int *)(q2 + 4));
         if (D_L39_002B6A20[0] != 0)
             D_L39_0025F680.i[0x40 / 4] = D_L39_002B6A20[0];
         {
-            char *p = base + h->i[0x68 / 4];
+            char *p = dest + header->i[0x68 / 4];
             D_L39_0025F680.p[0x34 / 4] = p;
             D_L39_0024BA04 = (int)p;
         }
-        func_003985B8((char *)h + h->i[0x5C / 4], h->i[0x58 / 4]);
-        if (h->i[0xA4 / 4] != 0) {
-            func_L01_00425218(base + h->i[0xA4 / 4]);
+        func_003985B8((char *)header + header->i[0x5C / 4], header->i[0x58 / 4]);
+        if (header->i[0xA4 / 4] != 0) {
+            func_L01_00425218(dest + header->i[0xA4 / 4]);
         } else {
             D_L39_0024BE60 = 0;
             qzero(&D_L39_0024BE20);
@@ -324,20 +330,20 @@ int func_L39_005A4290(int load, int resume)
             qzero(&D_L39_0024BE40);
             qzero(&D_L39_0024BE50);
         }
-        if (h->i[0xA8 / 4] != 0)
-            D_L39_0024BB84 = (int)(base + h->i[0xA8 / 4]);
+        if (header->i[0xA8 / 4] != 0)
+            D_L39_0024BB84 = (int)(dest + header->i[0xA8 / 4]);
         else
             D_L39_0024BB84 = 0;
-        if (h->i[0xB0 / 4] != 0)
-            D_L39_0024BB88 = (int)(base + h->i[0xB0 / 4]);
+        if (header->i[0xB0 / 4] != 0)
+            D_L39_0024BB88 = (int)(dest + header->i[0xB0 / 4]);
         else
             D_L39_0024BB88 = 0;
-        if (h->i[0xB8 / 4] != 0)
-            D_L39_0024BB8C = (int)(base + h->i[0xB8 / 4]);
+        if (header->i[0xB8 / 4] != 0)
+            D_L39_0024BB8C = (int)(dest + header->i[0xB8 / 4]);
         else
             D_L39_0024BB8C = 0;
-        if (h->i[0xB4 / 4] != 0) {
-            int *t = (int *)(base + h->i[0xB4 / 4]);
+        if (header->i[0xB4 / 4] != 0) {
+            int *t = (int *)(dest + header->i[0xB4 / 4]);
             int n = t[0];
             char *rel;
             RelEnt *ent = (RelEnt *)(t + 2);
@@ -350,51 +356,51 @@ int func_L39_005A4290(int load, int resume)
             D_L39_0024BC8C = 0;
         }
         {
-            char *x1 = base + h->i[0x64 / 4];
+            char *x1 = dest + header->i[0x64 / 4];
             char *x2;
             D_L39_0025F680.p[0x30 / 4] = x1;
-            x2 = (char *)h + h->i[0x54 / 4];
-            func_00398498((char *)h + h->i[0x6C / 4], x1, x2, h->i[0x50 / 4]);
+            x2 = (char *)header + header->i[0x54 / 4];
+            func_00398498((char *)header + header->i[0x6C / 4], x1, x2, header->i[0x50 / 4]);
         }
-        base = (char *)((unsigned int)(base + used + 0x3F) & ~0x3F);
+        dest = (char *)((unsigned int)(dest + unpacked_size + 0x3F) & ~0x3F);
         if (D_L39_0024C9A4 != D_L39_00268BC0.i[0x18 / 4]) {
             char *dst;
             int size;
             /* do-while(0) as in rac2's LoadLevelArchiveResources_pal
              * (rac2 src/pal/levels/shared/L00_00305570-cc.c), the same block of the same loader */
             do {
-                D_L39_00268BC0.p[0x10 / 4] = base;
-                size = h->i[0x30 / 4];
+                D_L39_00268BC0.p[0x10 / 4] = dest;
+                size = header->i[0x30 / 4];
             } while (0);
-            dst = base;
+            dst = dest;
             size *= 16;
-            base += size;
-            func_0038CD28(dst, (char *)h + h->i[0x34 / 4], size);
-            D_L39_00268BC0.p[0x14 / 4] = base;
-            base = (char *)(((unsigned int)(base + D_L39_00268BC0.i[0x18 / 4] * 2) + 0x7F) & ~0x3F);
+            dest += size;
+            func_0038CD28(dst, (char *)header + header->i[0x34 / 4], size);
+            D_L39_00268BC0.p[0x14 / 4] = dest;
+            dest = (char *)(((unsigned int)(dest + D_L39_00268BC0.i[0x18 / 4] * 2) + 0x7F) & ~0x3F);
         }
-        tab = (char *)h + h->i[0x70 / 4];
+        tab = (char *)header + header->i[0x70 / 4];
         span = (Span *)tab;
         {
-            int nslots = span->count;
-            D_L39_0024BB6C = (Slot32 *)base;
-            D_L39_0024BB68 = nslots;
-            func_0038CC88(base, tab + span->off, nslots * 32);
+            int slot_count = span->count;
+            D_L39_0024BB6C = (Slot32 *)dest;
+            D_L39_0024BB68 = slot_count;
+            func_0038CC88(dest, tab + span->off, slot_count * 32);
             span++;
-            base += nslots * 32;
+            dest += slot_count * 32;
         }
         e = tab + span->off;
-        for (a3 = 0; a3 < D_L39_0024BB68; a3++) {
-            if (D_L39_0024BB6C[a3].h1A >= span->count) {
-                D_L39_0024BB6C[a3].h1A = -1;
+        for (slot_index = 0; slot_index < D_L39_0024BB68; slot_index++) {
+            if (D_L39_0024BB6C[slot_index].h1A >= span->count) {
+                D_L39_0024BB6C[slot_index].h1A = -1;
             } else {
-                D_L39_0024BB6C[a3].h1A = *(unsigned short *)(e + D_L39_0024BB6C[a3].h1A * 4);
+                D_L39_0024BB6C[slot_index].h1A = *(unsigned short *)(e + D_L39_0024BB6C[slot_index].h1A * 4);
             }
-            D_L39_0024BB6C[a3].i1C = 0;
+            D_L39_0024BB6C[slot_index].i1C = 0;
         }
-        end = base + 0x3F;
+        end = dest + 0x3F;
         span++;
-        for (ci = 0, q = (char *)h + h->i[0x1C / 4]; ci < h->i[0x18 / 4]; ci++, span++, q += 0x20) {
+        for (class_index = 0, q = (char *)header + header->i[0x1C / 4]; class_index < header->i[0x18 / 4]; class_index++, span++, q += 0x20) {
             int cls = D_L39_00272590[*(int *)(q + 4)];
             if (D_L39_002723B0[cls] == *(int *)(q + 4)) {
                 int first;
@@ -411,8 +417,8 @@ int func_L39_005A4290(int load, int resume)
                 }
             }
         }
-        base = (char *)((unsigned int)end & ~0x3F);
-        D_L39_0025F680.p[0x48 / 4] = base;
+        dest = (char *)((unsigned int)end & ~0x3F);
+        D_L39_0025F680.p[0x48 / 4] = dest;
     }
     D_L39_0025F680.i[0x68 / 4] = func_L39_005A12B8(load);
     if (D_L39_00268BC0.i[0xC / 4] != 0) {

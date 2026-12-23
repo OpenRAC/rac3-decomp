@@ -81,29 +81,31 @@ __asm__(".extern D_L01_001D94E4, 4");
 extern s32 func_L01_00516558(s32, f32 *, f32 *);
 extern s32 func_L01_00516470(s32, f32, f32);
 
+/* Moves the current and next pictures one step left, stopping the next one at the center.
+   Returns 1 while still sliding, 0 once it has arrived. */
 s32 func_L01_0049E408(void) {
-    f32 y1, x1, y0, x0;
+    f32 incoming_y, incoming_x, current_y, current_x;
     f32 z = 0.0f;
-    f32 d;
-    s32 ok;
+    f32 step;
+    s32 sliding;
 
-    x0 = z;
-    y0 = z;
-    x1 = z;
-    y1 = z;
-    ok = 1;
-    func_L01_00516558(D_L01_001D94CC, &x0, &y0);
-    func_L01_00516558(D_L01_001D94D4, &x1, &y1);
-    d = D_L01_001D94E4;
-    x1 -= d;
-    x0 -= d;
-    if (x1 < 0.5f) {
-        x1 = 0.5f;
-        ok = 0;
+    current_x = z;
+    current_y = z;
+    incoming_x = z;
+    incoming_y = z;
+    sliding = 1;
+    func_L01_00516558(D_L01_001D94CC, &current_x, &current_y);
+    func_L01_00516558(D_L01_001D94D4, &incoming_x, &incoming_y);
+    step = D_L01_001D94E4;
+    incoming_x -= step;
+    current_x -= step;
+    if (incoming_x < 0.5f) {
+        incoming_x = 0.5f;
+        sliding = 0;
     }
-    func_L01_00516470(D_L01_001D94CC, x0, y0);
-    func_L01_00516470(D_L01_001D94D4, x1, y1);
-    return ok;
+    func_L01_00516470(D_L01_001D94CC, current_x, current_y);
+    func_L01_00516470(D_L01_001D94D4, incoming_x, incoming_y);
+    return sliding;
 }
 /* localdecomp:end func_L01_0049E408 */
 
@@ -117,29 +119,31 @@ __asm__(".extern D_L01_001D94E4, 4");
 extern s32 func_L01_00516558(s32, f32 *, f32 *);
 extern s32 func_L01_00516470(s32, f32, f32);
 
+/* Moves the current and previous pictures one step right, stopping the previous one at the
+   center. Returns 1 while still sliding, 0 once it has arrived. */
 s32 func_L01_0049E4B0(void) {
-    f32 y1, x1, y0, x0;
+    f32 incoming_y, incoming_x, current_y, current_x;
     f32 z = 0.0f;
-    f32 d;
-    s32 ok;
+    f32 step;
+    s32 sliding;
 
-    x0 = z;
-    y0 = z;
-    x1 = z;
-    y1 = z;
-    ok = 1;
-    func_L01_00516558(D_L01_001D94CC, &x0, &y0);
-    func_L01_00516558(D_L01_001D94D0, &x1, &y1);
-    d = D_L01_001D94E4;
-    x1 += d;
-    x0 += d;
-    if (0.5f < x1) {
-        x1 = 0.5f;
-        ok = 0;
+    current_x = z;
+    current_y = z;
+    incoming_x = z;
+    incoming_y = z;
+    sliding = 1;
+    func_L01_00516558(D_L01_001D94CC, &current_x, &current_y);
+    func_L01_00516558(D_L01_001D94D0, &incoming_x, &incoming_y);
+    step = D_L01_001D94E4;
+    incoming_x += step;
+    current_x += step;
+    if (0.5f < incoming_x) {
+        incoming_x = 0.5f;
+        sliding = 0;
     }
-    func_L01_00516470(D_L01_001D94CC, x0, y0);
-    func_L01_00516470(D_L01_001D94D0, x1, y1);
-    return ok;
+    func_L01_00516470(D_L01_001D94CC, current_x, current_y);
+    func_L01_00516470(D_L01_001D94D0, incoming_x, incoming_y);
+    return sliding;
 }
 /* localdecomp:end func_L01_0049E4B0 */
 
@@ -152,6 +156,8 @@ __asm__(".extern D_L01_001D94D0, 4");
 __asm__(".extern D_L01_001D94D4, 4");
 extern s32 func_L01_00516470(s32, f32, f32);
 
+/* Puts the three picture elements back in place: the current one at the center, the previous one
+   off to the left and the next one off to the right. */
 void func_L01_0049E558(void) {
     f32 y = 0.47836399f;
 

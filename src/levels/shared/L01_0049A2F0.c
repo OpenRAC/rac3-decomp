@@ -27,6 +27,8 @@ extern void *D_L01_001D92E4;
 extern void *func_003BB3A8(s32);
 extern void *func_003B42F8(s32);
 extern s32 func_003B4528(void *, s32, s32, s32, s32);
+/* Takes two pooled buffers and configures image loader 0 with them and the image table at
+   D_00160C40 +0x5628. */
 void func_L01_0049A2F0(void) {
     D_L01_001D92E0 = func_003BB3A8(0);
     D_L01_001D92E4 = func_003BB3A8(0);

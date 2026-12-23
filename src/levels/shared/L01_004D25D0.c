@@ -12,7 +12,9 @@ struct Obj_004CE458 {
 };
 
 /* localdecomp:start func_L01_004D25D0 */
-s32 func_L01_004D25D0(s32 a, s32 b, s32 c) {
-    return a + b * 1560;
+/* Returns the address of player b's block in the table at a (1560 bytes a block); the third
+   argument is unused. */
+s32 func_L01_004D25D0(s32 table, s32 player, s32 unused) {
+    return table + player * 1560;
 }
 /* localdecomp:end func_L01_004D25D0 */

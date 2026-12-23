@@ -72,6 +72,7 @@ struct VObj_487AC0 {
 /* localdecomp:start func_L01_00484A38 */
 extern s32 func_L01_00517918_00484A38();
 
+/* Stop callback of the three-row panel: releases GUI slots 0x10 and 0x11. */
 void func_L01_00484A38(void) {
     func_L01_00517918_00484A38(0x10);
     func_L01_00517918_00484A38(0x11);
@@ -81,6 +82,7 @@ void func_L01_00484A38(void) {
 /* localdecomp:start func_L01_00484A60 */
 extern void func_L01_0047E4B8_00484A60();
 
+/* First draw callback of the three-row panel; only calls an empty function. */
 void func_L01_00484A60(void) {
     func_L01_0047E4B8_00484A60();
 }
@@ -89,6 +91,7 @@ void func_L01_00484A60(void) {
 /* localdecomp:start func_L01_00484A80 */
 extern void func_L01_0047E520_00484A80();
 
+/* Second draw callback of the three-row panel: draws the open popup. */
 void func_L01_00484A80(void) {
     func_L01_0047E520_00484A80();
 }
@@ -105,6 +108,7 @@ extern void func_L01_00484A38();
 extern void func_L01_004845E8();
 extern void func_L01_00484A60_00484AA0(void);
 extern void func_L01_00484A80_00484AA0();
+/* Returns the three-row panel's screen record, setting up its callbacks on the first call. */
 s32 func_L01_00484AA0(void) {
     if (D_L01_001E0750 == 0) {
         func_003E6FA0(D_L01_001E0738, (s32)func_L01_00484080, (s32)func_L01_00484A38, (s32)func_L01_004845E8, (s32)func_L01_00484A60_00484AA0, (s32)func_L01_00484A80_00484AA0);

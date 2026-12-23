@@ -59,76 +59,77 @@ extern void func_L39_00689670(void *, void *);
 
 /* The menu items are C++ objects built on the stack; their constructors are inlined here.
  * Base: type 0, then the shared init (func_L39_0068CD28). */
-static __inline__ void base_006932E8(Base_006932E8 *b, s32 label, f32 x, f32 y, f32 w, f32 h)
+static __inline__ void base_006932E8(Base_006932E8 *item, s32 label, f32 x, f32 y, f32 width, f32 height)
 {
-    b->type = 0;
-    func_L39_0068CD28((u8 *)b, label, x, y, w, h);
+    item->type = 0;
+    func_L39_0068CD28((u8 *)item, label, x, y, width, height);
 }
 
-/* plain label item (type 1) */
-static __inline__ void plain_006932E8(Plain_006932E8 *p, s32 label, f32 x, f32 y, f32 w, f32 h)
+/* Initializes a plain label (type 1). */
+static __inline__ void plain_006932E8(Plain_006932E8 *item, s32 label, f32 x, f32 y, f32 width, f32 height)
 {
-    base_006932E8(&p->b, label, x, y, w, h);
-    p->b.type = 1;
+    base_006932E8(&item->b, label, x, y, width, height);
+    item->b.type = 1;
 }
 
-/* text item (type 7): copies its text, at most 0x4F characters */
-static __inline__ void text_006932E8(Text_006932E8 *t, s32 label, f32 x, f32 y, f32 w, f32 h, char *src)
+/* Initializes a text item (type 7) with up to 0x4F characters or an empty string. */
+static __inline__ void text_006932E8(Text_006932E8 *item, s32 label, f32 x, f32 y, f32 width, f32 height, char *initial_text)
 {
-    base_006932E8(&t->b, label, x, y, w, h);
-    t->b.type = 7;
-    if (src != 0) {
-        func_00120D28((s32)t->text, (s32)src, 0x4F);
-        t->text[0x4F] = 0;
+    base_006932E8(&item->b, label, x, y, width, height);
+    item->b.type = 7;
+    if (initial_text != 0) {
+        func_00120D28((s32)item->text, (s32)initial_text, 0x4F);
+        item->text[0x4F] = 0;
     } else {
-        t->text[0] = 0;
+        item->text[0] = 0;
     }
 }
 
-/* long text item (type 9): copies its text, at most 0x3FF characters */
-static __inline__ void big_006932E8(Big_006932E8 *t, s32 label, f32 x, f32 y, f32 w, f32 h, char *src)
+/* Initializes a long text item (type 9) with up to 0x3FF characters or an empty string. */
+static __inline__ void big_006932E8(Big_006932E8 *item, s32 label, f32 x, f32 y, f32 width, f32 height, char *initial_text)
 {
-    base_006932E8(&t->b, label, x, y, w, h);
-    t->b.type = 9;
-    if (src == 0) {
-        t->text[0] = 0;
+    base_006932E8(&item->b, label, x, y, width, height);
+    item->b.type = 9;
+    if (initial_text == 0) {
+        item->text[0] = 0;
     } else {
-        func_00120D28((s32)t->text, (s32)src, 0x3FF);
-        t->text[0x3FF] = 0;
+        func_00120D28((s32)item->text, (s32)initial_text, 0x3FF);
+        item->text[0x3FF] = 0;
     }
 }
 
-/* scrolling list item (type 5) */
-static __inline__ void list_006932E8(List_006932E8 *l, s32 label, f32 x, f32 y, f32 w, f32 h, s32 rows, s32 sel)
+/* Initializes a scrolling list (type 5) with the requested number of visible rows and the
+   initial selection. */
+static __inline__ void list_006932E8(List_006932E8 *item, s32 label, f32 x, f32 y, f32 width, f32 height, s32 visible_rows, s32 selected_row)
 {
-    base_006932E8(&l->b, label, x, y, w, h);
-    l->b.type = 5;
-    l->f48 = 0;
-    l->f4C = 0;
-    l->f50 = 0;
-    l->f54 = rows;
-    l->f58 = 0;
-    l->f5C = 0;
-    l->f60 = sel;
-    l->f64 = 0;
+    base_006932E8(&item->b, label, x, y, width, height);
+    item->b.type = 5;
+    item->f48 = 0;
+    item->f4C = 0;
+    item->f50 = 0;
+    item->f54 = visible_rows;
+    item->f58 = 0;
+    item->f5C = 0;
+    item->f60 = selected_row;
+    item->f64 = 0;
 }
 
-/* page: holds the items */
-static __inline__ void page_006932E8(Page_006932E8 *p)
+/* Initializes an empty menu page with unit width and height. */
+static __inline__ void page_006932E8(Page_006932E8 *page)
 {
-    base_006932E8(&p->b, 0, 1.0f, 1.0f, 1.0f, 1.0f);
-    p->f48 = 0x2E;
-    p->count = 0;
-    p->b.x = 0;
-    p->b.y = 0;
-    p->b.w = 1.0f;
-    p->b.h = 1.0f;
+    base_006932E8(&page->b, 0, 1.0f, 1.0f, 1.0f, 1.0f);
+    page->f48 = 0x2E;
+    page->count = 0;
+    page->b.x = 0;
+    page->b.y = 0;
+    page->b.w = 1.0f;
+    page->b.h = 1.0f;
 }
 
 void *func_L39_006932E8(u8 *menu)
 {
     Plain_006932E8 title;
-    List_006932E8 list;
+    List_006932E8 member_list;
     Text_006932E8 t0;
     Text_006932E8 t1;
     Plain_006932E8 h0;
@@ -138,7 +139,7 @@ void *func_L39_006932E8(u8 *menu)
     Plain_006932E8 h1;
     Plain_006932E8 h2;
     Plain_006932E8 h3;
-    Big_006932E8 big;
+    Big_006932E8 long_text;
     Page_006932E8 page;
 
     func_L39_00688388(menu);
@@ -147,7 +148,7 @@ void *func_L39_006932E8(u8 *menu)
 
     plain_006932E8(&title, func_00381FF0(0xFC6), 0.274f, 0.17499998f, 0.32500002f, 0.05f);
 
-    list_006932E8(&list, (s32)D_L39_00247EE0, 0.274f, 0.525f, 0.32500002f, 0.6500001f, 13, -1);
+    list_006932E8(&member_list, (s32)D_L39_00247EE0, 0.274f, 0.525f, 0.32500002f, 0.6500001f, 13, -1);
 
     text_006932E8(&t0, func_00381FF0(0xF8A), 0.48550004f, 0.17316666f, 0.405f, 0.05f, D_L39_00247EE0);
     text_006932E8(&t1, func_00381FF0(0x1101), 0.48550004f, 0.2195f, 0.405f, 0.05f, D_L39_00247EE0);
@@ -159,11 +160,11 @@ void *func_L39_006932E8(u8 *menu)
     plain_006932E8(&h2, func_00381FF0(0x1172), 0.688f, 0.525f, 0.405f, 0.05f);
     plain_006932E8(&h3, func_00381FF0(0x1395), 0.688f, 0.57f, 0.405f, 0.05f);
 
-    big_006932E8(&big, (s32)D_L39_00247EE0, 0.688f, 0.734f, 0.405f, 0.20699999f, (char *)func_00381FF0(0x1010));
+    big_006932E8(&long_text, (s32)D_L39_00247EE0, 0.688f, 0.734f, 0.405f, 0.20699999f, (char *)func_00381FF0(0x1010));
 
     page_006932E8(&page);
     page.items[0] = &title.b;
-    page.items[1] = &list.b;
+    page.items[1] = &member_list.b;
     page.items[3] = &t0.b;
     page.items[4] = &t1.b;
     page.items[2] = &h0.b;
@@ -173,7 +174,7 @@ void *func_L39_006932E8(u8 *menu)
     page.items[8] = &h1.b;
     page.items[9] = &h2.b;
     page.items[10] = &h3.b;
-    page.items[11] = &big.b;
+    page.items[11] = &long_text.b;
     page.count = 12;
     func_L39_00689670(menu, &page);
     return menu;

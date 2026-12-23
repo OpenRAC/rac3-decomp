@@ -14,8 +14,9 @@ extern s32 func_003B2D90();
 extern s32 func_11AF48(void *, s32);
 extern u8 D_001D8878[];
  
-s32 func_003B2D90(s32 a0, void *p) {
-    func_11AF48(D_001D8878, *(s32 *)((u8 *)p + 0x4));
+/* MPEG error callback: prints the error message and returns 1. */
+s32 func_003B2D90(s32 mpeg, void *error_data) {
+    func_11AF48(D_001D8878, *(s32 *)((u8 *)error_data + 0x4));
     return 1;
 }
 /* localdecomp:end func_003B2D90 */

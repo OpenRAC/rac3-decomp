@@ -41,42 +41,44 @@ extern u8 D_001A4C60[];
 extern f32 func_0038CF00(void *, void *);
 extern s32 func_003D3CB0(void *, void *, s32, void *, s32);
 
-f32 func_L31_00349380(M_00349380 *a) {
-    V_00349380 p;
-    V_00349380 q;
-    S_00349380 *s;
-    M_00349380 *m;
-    f32 d;
+/* Returns the x a walking enemy should head for (its patrol target, or the hero's x when
+   chasing), stopped short of another enemy of class 0x1644 found in the way. */
+f32 func_L31_00349380(M_00349380 *moby) {
+    V_00349380 from;
+    V_00349380 goal;
+    S_00349380 *vars;
+    M_00349380 *blocker;
+    f32 gap;
     f32 e;
-    f32 r;
+    f32 stop_x;
 
-    p = a->pos;
-    s = a->p68;
-    p.z += s->fB4;
-    q = p;
-    if (a->b20 == 6) {
-        q.x = s->fB0;
-    } else if (a->b20 == 8) {
-        q.x = *(f32 *)D_001A4C60;
+    from = moby->pos;
+    vars = moby->p68;
+    from.z += vars->fB4;
+    goal = from;
+    if (moby->b20 == 6) {
+        goal.x = vars->fB0;
+    } else if (moby->b20 == 8) {
+        goal.x = *(f32 *)D_001A4C60;
     }
-    if (!(func_0038CF00(&p, &q) < D_L31_001DD090)) {
-        if (p.x < q.x) {
-            p.x += D_L31_001DD090;
+    if (!(func_0038CF00(&from, &goal) < D_L31_001DD090)) {
+        if (from.x < goal.x) {
+            from.x += D_L31_001DD090;
         } else {
-            d = -D_L31_001DD090;
-            p.x += d;
+            gap = -D_L31_001DD090;
+            from.x += gap;
         }
-        if (func_003D3CB0(&p, &q, 1, a, 0) != 0 && (m = D_L31_001E9198) != 0 && m->hAA == 0x1644) {
-            d = D_L31_001DD090 + D_L31_001DD094;
-            if (a->pos.x < m->pos.x) {
-                e = -d;
-                r = m->pos.x + e;
+        if (func_003D3CB0(&from, &goal, 1, moby, 0) != 0 && (blocker = D_L31_001E9198) != 0 && blocker->hAA == 0x1644) {
+            gap = D_L31_001DD090 + D_L31_001DD094;
+            if (moby->pos.x < blocker->pos.x) {
+                e = -gap;
+                stop_x = blocker->pos.x + e;
             } else {
-                r = m->pos.x + d;
+                stop_x = blocker->pos.x + gap;
             }
-            return r;
+            return stop_x;
         }
     }
-    return q.x;
+    return goal.x;
 }
 /* localdecomp:end func_L31_00349380 */

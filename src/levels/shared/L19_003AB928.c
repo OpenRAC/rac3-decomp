@@ -71,51 +71,53 @@ extern void func_L01_0045BD78(void *, f32, f32, f32, f32);
 extern void func_L01_0043A430(void *, s32, void *);
 extern void func_L01_004450F0(void *, s32, s32);
 
-void func_L19_003AB928(M_3A9BF8 *m) {
-    S_003AB928 *v = m->w68;
+/* Initializes the searchlight enemy's pvars: walker speeds, health (100 unless preset), cleared
+   timers and sound slot, its starting position and a joint layer, then enters state 1. */
+void func_L19_003AB928(M_3A9BF8 *moby) {
+    S_003AB928 *pvars = moby->w68;
     s32 seven;
-    v->b1D7 = 1;
-    v->b1D8 = 0;
+    pvars->b1D7 = 1;
+    pvars->b1D8 = 0;
     seven = 7;
-    v->b1D9 = 0;
-    v->b1A8 = 3;
-    v->b1DA = 0;
-    v->w9C = 0;
-    v->b170 = seven;
-    v->f19C = 0.15f;
-    v->b1DB = 0xFF;
-    v->f70 = 0.7f;
-    v->f190 = 0.5f;
-    v->f194 = 0.5f;
-    v->f74 = 0.5f;
-    v->f78 = 0.5f;
-    v->f7C = 1.0f;
-    v->f80 = 1.5707964f;
-    v->fA0 = 0.34906584f;
-    func_L01_0045BD78(m, 0.0024f, 0.060000002f, 0.0033510325f, 0.12566371f);
-    v->b58 = 20;
-    v->b5A = 14;
-    if (v->h34 == 0) {
-      v->h34 = 100;
-      v->f30 = 100.0f;
+    pvars->b1D9 = 0;
+    pvars->b1A8 = 3;
+    pvars->b1DA = 0;
+    pvars->w9C = 0;
+    pvars->b170 = seven;
+    pvars->f19C = 0.15f;
+    pvars->b1DB = 0xFF;
+    pvars->f70 = 0.7f;
+    pvars->f190 = 0.5f;
+    pvars->f194 = 0.5f;
+    pvars->f74 = 0.5f;
+    pvars->f78 = 0.5f;
+    pvars->f7C = 1.0f;
+    pvars->f80 = 1.5707964f;
+    pvars->fA0 = 0.34906584f;
+    func_L01_0045BD78(moby, 0.0024f, 0.060000002f, 0.0033510325f, 0.12566371f);
+    pvars->b58 = 20;
+    pvars->b5A = 14;
+    if (pvars->h34 == 0) {
+      pvars->h34 = 100;
+      pvars->f30 = 100.0f;
     }
-    v->b3E = 1;
-    v->f40 = 2.0f;
-    v->b39 = 0;
-    *(u16 *)((u8 *)m + 0x34) |= 0x10;
-    v->w278 = -1;
-    v->w240 = 0;
-    v->w248 = 0;
-    v->w250 = 0;
-    v->w254 = 0;
-    v->w274 = 0;
-    v->w24C = 0;
-    v->w264 = 0;
-    v->w26C = 0;
-    v->w268 = 0;
-    v->w27C = 0;
-    v->q290 = *(Q_003AB928 *)&m->pos;
-    func_L01_0043A430(m, 0, v->b2A0);
-    func_L01_004450F0(m, 1, 1);
+    pvars->b3E = 1;
+    pvars->f40 = 2.0f;
+    pvars->b39 = 0;
+    *(u16 *)((u8 *)moby + 0x34) |= 0x10;
+    pvars->w278 = -1;
+    pvars->w240 = 0;
+    pvars->w248 = 0;
+    pvars->w250 = 0;
+    pvars->w254 = 0;
+    pvars->w274 = 0;
+    pvars->w24C = 0;
+    pvars->w264 = 0;
+    pvars->w26C = 0;
+    pvars->w268 = 0;
+    pvars->w27C = 0;
+    pvars->q290 = *(Q_003AB928 *)&moby->pos;
+    func_L01_0043A430(moby, 0, pvars->b2A0);
+    func_L01_004450F0(moby, 1, 1);
 }
 /* localdecomp:end func_L19_003AB928 */

@@ -24,31 +24,32 @@ typedef struct {
 extern s32 func_L39_00510220(I_0050F5B8 *);
 
 /* localdecomp:start func_L39_00510220 */
-/* asn1_item_is_streamed: Scans a template item array from the item p to the end of its group and returns 1 when any item in it has a streaming flag (0x8800), otherwise 0.
- * Parameter p is the item array. */
-s32 func_L39_00510220(I_0050F5B8 *p)
+/* asn1_item_is_streamed: Scans a template item array from the given item to the end of its group
+   and returns 1 when any item in it has a streaming flag (0x8800), otherwise 0. Parameter item
+   is the item array. */
+s32 func_L39_00510220(I_0050F5B8 *item)
 {
-    s32 n = 0;
-    s32 v;
-    s32 t;
+    s32 depth = 0;
+    s32 flags;
+    s32 type;
 
     for (;;) {
-        v = p->flags;
-        p++;
-        t = v & ~0x200;
-        if (v & 0x8800) {
+        flags = item->flags;
+        item++;
+        type = flags & ~0x200;
+        if (flags & 0x8800) {
             return 1;
         }
-        if (v & 0x20) {
-            if ((u32)(t - 0x30) < 2 || (v & 0x1400) == 0x1000) {
-                n++;
+        if (flags & 0x20) {
+            if ((u32)(type - 0x30) < 2 || (flags & 0x1400) == 0x1000) {
+                depth++;
             } else {
                 continue;
             }
-        } else if (t == 0x103) {
-            n--;
+        } else if (type == 0x103) {
+            depth--;
         }
-        if (n <= 0) {
+        if (depth <= 0) {
             return 0;
         }
     }
@@ -59,8 +60,9 @@ s32 func_L39_00510220(I_0050F5B8 *p)
 extern void func_L39_004F74E8(void *, int, int);
 extern int func_L39_00515BD8(void *);
 
-/* asn1_encode_ctx_init: Initialises an encoder context: clears 0x18 bytes after the first word, runs func_L39_00515BD8 on it and, when that succeeds, stores the argument b at +0x1C.
- * Parameters: a the context, b the value stored. */
+/* asn1_encode_ctx_init: Initializes an encoder context: clears 0x18 bytes after the first word,
+   runs func_L39_00515BD8 on it and, when that succeeds, stores sink at +0x1C. Parameters: ctx
+   the context, sink the value stored. */
 void func_L39_00510298(char *ctx, int sink)
 {
     func_L39_004F74E8(ctx + 4, 0, 0x18);

@@ -17,6 +17,9 @@ extern unsigned char D_00142693[];
 __asm__(".extern D_00142693, 16");
 int func_L01_0041A4F0(void);
 
+/* Refreshes the flag of every entry in the table at D_L23_002ECFB8 by its kind: a single bit or
+   a list of bits in D_00142BA0, or a value derived from func_L01_0041A4F0 (which also overrides
+   the bit tests of kinds 0 and 1). Probably these are unlock flags. */
 void func_L23_0047D4F0(void) {
     int i;
     int j;

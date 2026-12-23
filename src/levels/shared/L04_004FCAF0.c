@@ -65,12 +65,15 @@ extern void func_L01_004F4E70(s32, s32);
 extern void func_L01_004ED838(void *, s32, f32, f32);
 extern void func_L01_00511618(void *, void *, f32);
 
-s32 func_L04_004FCAF0(s32 apply) {
-    Contact_004C2ED8 *c;
-    vu0_v4 move;
-    u8 *other;
-    s32 n;
-    s32 hit;
+/* Handles a hit on the hero. Returns 0 when nothing should hurt him. With apply nonzero, reacts
+   with a state change and knockback; otherwise deals the damage and starts the invulnerability
+   timer. */
+s32 func_L04_004FCAF0(s32 react) {
+    Contact_004C2ED8 *contact;
+    vu0_v4 knockback;
+    u8 *source;
+    s32 armor;
+    s32 exact_direction;
     f32 rate;
 
     if (D_001A4BE0.state == 20 || D_001A4BE0.state == 7) {
@@ -92,61 +95,61 @@ s32 func_L04_004FCAF0(s32 apply) {
     if (D_001A4BE0.target[0xA8] == 0xFF) {
         return 0;
     }
-    c = &D_L04_001ED800[D_001A4BE0.target[0xA8]];
-    if (c->owner != D_001A4BE0.target) {
+    contact = &D_L04_001ED800[D_001A4BE0.target[0xA8]];
+    if (contact->owner != D_001A4BE0.target) {
         return 0;
     }
-    if (!(c->flags & 9)) {
+    if (!(contact->flags & 9)) {
         return 0;
     }
     if (D_001A4BE0.blocked != 0) {
         return 0;
     }
-    if (c->amount != 0.0f && func_L01_0041A4F0() != 0 && D_001A4BE0.form != 5) {
+    if (contact->amount != 0.0f && func_L01_0041A4F0() != 0 && D_001A4BE0.form != 5) {
         D_00142660[0x5A] = 0;
         D_00142660[0x5B] = 0;
     }
-    if (func_L01_004C93D8() != 0.0f && D_001A4BE0.form == 0 && !(c->flags & 0x20000000)) {
-        c->amount = func_L01_004C9360(c->amount);
-        if (c->amount == 0.0f) {
+    if (func_L01_004C93D8() != 0.0f && D_001A4BE0.form == 0 && !(contact->flags & 0x20000000)) {
+        contact->amount = func_L01_004C9360(contact->amount);
+        if (contact->amount == 0.0f) {
             return 0;
         }
     }
-    if ((c->flags & 0x20000000) && D_001A4BE0.form == 0) {
-        n = D_001426A0;
-        if (n > 4) {
-            n = 4;
+    if ((contact->flags & 0x20000000) && D_001A4BE0.form == 0) {
+        armor = D_001426A0;
+        if (armor > 4) {
+            armor = 4;
         }
-        if (n < 0) {
-            n = 0;
+        if (armor < 0) {
+            armor = 0;
         }
-        c->amount /= func_L01_004DFE88(n);
+        contact->amount /= func_L01_004DFE88(armor);
     }
-    D_001A4BE0.interacted = c->target;
-    if (apply) {
+    D_001A4BE0.interacted = contact->target;
+    if (react) {
         func_L01_004E1560();
-        hit = 0;
-        if (c->flags30 & 1) {
-            move = c->direction;
-            if (c->direction.w == 5627.9248046875f) {
-                hit = 1;
+        exact_direction = 0;
+        if (contact->flags30 & 1) {
+            knockback = contact->direction;
+            if (contact->direction.w == 5627.9248046875f) {
+                exact_direction = 1;
             }
-        } else if (c->target) {
-            vec_sub_ba(&move, &D_001A4BE0.pos, c->target + 0x10);
+        } else if (contact->target) {
+            vec_sub_ba(&knockback, &D_001A4BE0.pos, contact->target + 0x10);
         } else {
-            func_L01_005110E8(&move, 0, -1.0f, 0.0f, 0.0f);
+            func_L01_005110E8(&knockback, 0, -1.0f, 0.0f, 0.0f);
         }
         switch (D_001A4BE0.form) {
         case 0:
-            other = D_001A4BE0.interacted;
-            if (other != 0 && (*(s16 *)(other + 0xAA) == 0x4EB || *(s16 *)(other + 0xAA) == 0x558 || *(s16 *)(other + 0xAA) == 0x1C5F)) {
+            source = D_001A4BE0.interacted;
+            if (source != 0 && (*(s16 *)(source + 0xAA) == 0x4EB || *(s16 *)(source + 0xAA) == 0x558 || *(s16 *)(source + 0xAA) == 0x1C5F)) {
                 func_L04_0050CB28(0x82, 1);
                 return 1;
             }
-            if ((D_001A4BE0.mode == 1 || D_001A4BE0.mode == 0x1D || D_001A4BE0.camera == 2) && !(c->flags & 8)) {
-                other = func_L01_00447490(D_001A4BE0.target, 1, 0);
-                if (other) {
-                    func_L01_004DFEA0(*(f32 *)(other + 0x2C));
+            if ((D_001A4BE0.mode == 1 || D_001A4BE0.mode == 0x1D || D_001A4BE0.camera == 2) && !(contact->flags & 8)) {
+                source = func_L01_00447490(D_001A4BE0.target, 1, 0);
+                if (source) {
+                    func_L01_004DFEA0(*(f32 *)(source + 0x2C));
                 }
                 if (D_001A4BE0.active == 0) {
                     func_L04_0050CB28(0x16, 1);
@@ -164,39 +167,39 @@ s32 func_L04_004FCAF0(s32 apply) {
                 func_L04_0050CB28(0x77, 1);
             } else if (D_001A4BE0.state == 17) {
                 func_L04_0050CB28(0x78, 1);
-            } else if (c->flags & 8) {
+            } else if (contact->flags & 8) {
                 func_L04_0050CB28(0x91, 1);
             } else {
                 func_L04_0050CB28(0x16, 1);
             }
             if (D_001A4BE0.mode == 0x91) {
-                qzero(&move);
+                qzero(&knockback);
             } else {
                 rate = 0.066000007f;
                 if (D_001A4BE0.grounded) {
                     rate = 0.0f;
                 }
-                func_L01_004ED838(&move, hit, rate, 0.034000002f);
-                if (hit && c->kind == 4) {
-                    func_L01_00511618(&move, &move, 2.0f);
+                func_L01_004ED838(&knockback, exact_direction, rate, 0.034000002f);
+                if (exact_direction && contact->kind == 4) {
+                    func_L01_00511618(&knockback, &knockback, 2.0f);
                 }
             }
             break;
         case 1:
             func_L04_0050CB28(0x42, 1);
-            func_L01_004ED838(&move, hit, 0.060000002f, 0.060000002f);
+            func_L01_004ED838(&knockback, exact_direction, 0.060000002f, 0.060000002f);
             break;
         case 3:
             func_L04_0050CB28(0x55, 1);
-            func_L01_004ED838(&move, hit, 0.10000001f, 0.048000004f);
+            func_L01_004ED838(&knockback, exact_direction, 0.10000001f, 0.048000004f);
             break;
         }
-        vec_add_ba(&D_001A4BE0.vel, &D_001A4BE0.vel, &move);
-        vec_add_ba(&D_001A4BE0.vel2, &D_001A4BE0.vel2, &move);
+        vec_add_ba(&D_001A4BE0.vel, &D_001A4BE0.vel, &knockback);
+        vec_add_ba(&D_001A4BE0.vel2, &D_001A4BE0.vel2, &knockback);
     } else if (D_001A4BE0.timer == 0) {
-        other = func_L01_00447490(D_001A4BE0.target, 1, 0);
-        if (other) {
-            func_L01_004DFEA0(*(f32 *)(other + 0x2C));
+        source = func_L01_00447490(D_001A4BE0.target, 1, 0);
+        if (source) {
+            func_L01_004DFEA0(*(f32 *)(source + 0x2C));
         } else {
             func_L01_004DFEA0(1);
         }

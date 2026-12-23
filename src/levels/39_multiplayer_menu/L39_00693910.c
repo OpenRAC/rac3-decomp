@@ -51,7 +51,7 @@ struct V_00693910 {
 };
 typedef struct T_00693910 {
     u8 pad0[0x110];
-    W_00693910 *w[12];
+    W_00693910 *widgets[12];
     u8 pad140[0x2A8 - 0x140];
     s32 f2A8;
     u8 f2AC;
@@ -100,45 +100,45 @@ void func_L39_00693910(T_00693910 *menu)
     func_L39_0068AAB8(menu);
 
     {
-        char *list[2] = { D_L39_00247EE0, func_00381FF0(0x100E) };
-        char buf[0x50];
+        char *lines[2] = { D_L39_00247EE0, func_00381FF0(0x100E) };
+        char heading[0x50];
 
-        menu->w[1]->vt->f6C(menu->w[1], 2, list);
-        menu->w[1]->vt->f1C(menu->w[1], 2, 0);
-        menu->w[1]->vt->f84(menu->w[1], 1);
-        menu->w[1]->vt->f40(menu->w[1], 1);
-        menu->w[1]->vt->f90(menu->w[1], 0.049999982f);
+        menu->widgets[1]->vt->f6C(menu->widgets[1], 2, lines);
+        menu->widgets[1]->vt->f1C(menu->widgets[1], 2, 0);
+        menu->widgets[1]->vt->f84(menu->widgets[1], 1);
+        menu->widgets[1]->vt->f40(menu->widgets[1], 1);
+        menu->widgets[1]->vt->f90(menu->widgets[1], 0.049999982f);
 
         for (i = 8; i < 11; i++) {
-            menu->w[i]->vt->f1C(menu->w[i], 3, 0);
-            menu->w[i]->vt->f4C(menu->w[i], 0x40, 1);
-            menu->w[i]->vt->f44(menu->w[i], 1, 0.405f, 0.0f);
+            menu->widgets[i]->vt->f1C(menu->widgets[i], 3, 0);
+            menu->widgets[i]->vt->f4C(menu->widgets[i], 0x40, 1);
+            menu->widgets[i]->vt->f44(menu->widgets[i], 1, 0.405f, 0.0f);
         }
-        menu->w[9]->vt->f1C(menu->w[9], 2, 0);
-        menu->w[7]->vt->fB4(menu->w[7]);
+        menu->widgets[9]->vt->f1C(menu->widgets[9], 2, 0);
+        menu->widgets[7]->vt->fB4(menu->widgets[7]);
         for (j = 3; j < 8; j++) {
-            menu->w[j]->vt->f1C(menu->w[j], 1, 0);
-            menu->w[j]->vt->f40(menu->w[j], 1);
-            menu->w[j]->vt->f54(menu->w[j], 1);
-            menu->w[j]->vt->f5C(menu->w[j], 0.405f);
-            menu->w[j]->vt->f4C(menu->w[j], 0x40, 1);
+            menu->widgets[j]->vt->f1C(menu->widgets[j], 1, 0);
+            menu->widgets[j]->vt->f40(menu->widgets[j], 1);
+            menu->widgets[j]->vt->f54(menu->widgets[j], 1);
+            menu->widgets[j]->vt->f5C(menu->widgets[j], 0.405f);
+            menu->widgets[j]->vt->f4C(menu->widgets[j], 0x40, 1);
         }
 
-        func_00120048(buf, D_L39_00247EE8, func_00381FF0(0x1334), func_00381FF0(0x1335));
-        menu->w[5]->vt->f24(menu->w[5], buf);
-        func_00120048(buf, D_L39_00247EE8, func_00381FF0(0x1336), func_00381FF0(0x1337));
-        menu->w[6]->vt->f24(menu->w[6], buf);
+        func_00120048(heading, D_L39_00247EE8, func_00381FF0(0x1334), func_00381FF0(0x1335));
+        menu->widgets[5]->vt->f24(menu->widgets[5], heading);
+        func_00120048(heading, D_L39_00247EE8, func_00381FF0(0x1336), func_00381FF0(0x1337));
+        menu->widgets[6]->vt->f24(menu->widgets[6], heading);
 
-        menu->w[2]->vt->f4C(menu->w[2], 0x40, 1);
-        menu->w[0]->vt->f4C(menu->w[0], 0x40, 1);
-        menu->w[2]->vt->f1C(menu->w[2], 1, 0);
-        menu->w[0]->vt->f1C(menu->w[0], 1, 0);
-        menu->w[2]->vt->f44(menu->w[2], 1, 0.405f, 0.0f);
-        menu->w[0]->vt->f44(menu->w[0], 1, 0.32500002f, 0.0f);
+        menu->widgets[2]->vt->f4C(menu->widgets[2], 0x40, 1);
+        menu->widgets[0]->vt->f4C(menu->widgets[0], 0x40, 1);
+        menu->widgets[2]->vt->f1C(menu->widgets[2], 1, 0);
+        menu->widgets[0]->vt->f1C(menu->widgets[0], 1, 0);
+        menu->widgets[2]->vt->f44(menu->widgets[2], 1, 0.405f, 0.0f);
+        menu->widgets[0]->vt->f44(menu->widgets[0], 1, 0.32500002f, 0.0f);
 
-        menu->w[11]->vt->fB8(menu->w[11], func_00381FF0(0x1010));
-        menu->w[11]->vt->f1C(menu->w[11], 2, 0);
-        menu->w[11]->vt->f40(menu->w[11], 1);
+        menu->widgets[11]->vt->fB8(menu->widgets[11], func_00381FF0(0x1010));
+        menu->widgets[11]->vt->f1C(menu->widgets[11], 2, 0);
+        menu->widgets[11]->vt->f40(menu->widgets[11], 1);
 
         func_L39_0068B2F8(menu, 8, 0);
         menu->f3C8 = 8;

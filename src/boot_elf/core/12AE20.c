@@ -45,12 +45,14 @@ extern void func_00121B70();
 extern s32 func_00124920(void);
 extern s32 func_00124970(void);
 
+/* Installs the handler for SIF command 0x80000012 with interrupts disabled, flagging the
+   installation while it runs. Returns 1. */
 s32 func_0012AE20(void) {
-    s32 r;
+    s32 interrupts_were_enabled;
     D_0013F924_0012AE20[0] = 1;
-    r = func_00124920();
+    interrupts_were_enabled = func_00124920();
     func_00121B70(0x80000012, func_0012ADC8, 0);
-    if (r != 0) {
+    if (interrupts_were_enabled != 0) {
         func_00124970();
     }
     D_0013F924_0012AE20[0] = 0;
@@ -65,7 +67,7 @@ LINKER_REMNANT("asm/boot_elf/remnants", func_0012AEA0);
 
 /* localdecomp:start func_0012AEA8 */
 /* libcdvd: init-style RPC bind under the sema (D_0013F928); 2.9-ee-991111 */
-typedef struct { u8 pad[0x24]; s32 x24; } S_12AEA8;
+typedef struct { u8 pad[0x24]; s32 serve; } S_12AEA8;
 
 extern void func_0012AC40_0012AEA8(void);
 extern s32 func_0011EE70(s32);
@@ -82,15 +84,18 @@ extern S_12AEA8 D_00140AD0;
 extern char D_001513B8[];
 extern char D_001513E0[];
 
-s32 func_0012AEA8(s32 mode) {
+/* Prepares to send a disc N command: takes the N command semaphore, checks that no command is in
+   progress and binds the RPC server on first use. Returns 1 with the semaphore held, or 0 if the
+   library is busy. */
+s32 func_0012AEA8(s32 command) {
     func_0012AC40_0012AEA8();
     if (D_0013F928 != func_0011EE70(D_0013F928)) {
         if (D_0013F910 > 0) {
-            func_00121760_0012AEA8(D_001513B8, mode, D_0013F91C);
+            func_00121760_0012AEA8(D_001513B8, command, D_0013F91C);
         }
         return 0;
     }
-    D_0013F91C = mode;
+    D_0013F91C = command;
     if (func_0012B098(1) != 0) {
         func_0011EE40(D_0013F928);
         return 0;
@@ -98,20 +103,20 @@ s32 func_0012AEA8(s32 mode) {
     func_00121FE8(0);
     if (D_0013F93C < 0) {
         while (1) {
-            s32 i;
+            s32 delay;
             if (func_00122630(&D_00140AD0, 0x80000595, 0) < 0) {
                 if (D_0013F910 > 0) {
                     func_00121760_0012AEA8(D_001513E0);
                 }
-                i = 0x100000;
-                while (--i != -1) {
+                delay = 0x100000;
+                while (--delay != -1) {
                 }
-            } else if (D_00140AD0.x24 != 0) {
+            } else if (D_00140AD0.serve != 0) {
                 D_0013F93C = 0;
                 break;
             } else {
-                i = 0x100000;
-                while (--i != -1) {
+                delay = 0x100000;
+                while (--delay != -1) {
                 }
             }
         }
@@ -122,20 +127,22 @@ s32 func_0012AEA8(s32 mode) {
 
 /* localdecomp:start func_0012B000 */
 extern u8 D_0013F980[];
+/* Asks the disc N command server (function 0xE) for its status and returns the reply word,
+   probably the drive's ready state. Returns 0 if the command cannot be sent. */
 s32 func_0012B000(void) {
-    s32 r;
-    s32 v;
+    s32 result;
+    s32 reply;
 
     if (func_0012AEA8(2) == 0) {
         return 0;
     }
-    r = func_00122810(&D_00140AD0, 0xE, 0, 0, 0, D_0013F980, 4, 0, 0);
-    if (r < 0) {
+    result = func_00122810(&D_00140AD0, 0xE, 0, 0, 0, D_0013F980, 4, 0, 0);
+    if (result < 0) {
         func_0011EE40(*(s32 *)&D_0013F928);
         return 0;
     }
-    v = *(s32 *)((u32)D_0013F980 | 0x20000000);
+    reply = *(s32 *)((u32)D_0013F980 | 0x20000000);
     func_0011EE40(*(s32 *)&D_0013F928);
-    return v;
+    return reply;
 }
 /* localdecomp:end func_0012B000 */

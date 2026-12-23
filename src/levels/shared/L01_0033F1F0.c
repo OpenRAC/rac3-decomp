@@ -41,36 +41,38 @@ extern void func_0038D890(void *, void *, void *, f32);
 extern void func_0038CF68(void *, void *, f32);
 extern s32 func_00382468(s32);
 
-void func_L01_0033F1F0(u8 *self) {
-    f32 axis[4] __attribute__((aligned(16)));
-    f32 dir[4] __attribute__((aligned(16)));
-    f32 rot[4] __attribute__((aligned(16)));
-    f32 vel[4] __attribute__((aligned(16)));
-    f32 step;
+/* Spawns a ring of smoke particles around the moby, in the plane facing the camera, all moving
+   outward. */
+void func_L01_0033F1F0(u8 *moby) {
+    f32 radius_vec[4] __attribute__((aligned(16)));
+    f32 to_camera[4] __attribute__((aligned(16)));
+    f32 offset[4] __attribute__((aligned(16)));
+    f32 velocity[4] __attribute__((aligned(16)));
+    f32 angle_step;
     s32 i;
-    s32 r;
-    s32 s;
-    u32 fl;
-    Part_0033F1F0 *p;
-    Inner_0033F1F0 *in;
+    s32 spin;
+    s32 flip;
+    u32 color;
+    Part_0033F1F0 *particle;
+    Inner_0033F1F0 *particle_vars;
 
-    *(s128 *)axis = 0;
-    axis[2] = D_L01_001DD068;
-    vec_sub_ab(dir, D_L01_001E29C0, self + 0x10);
-    step = 6.2831855f / (f32)D_L01_001DD078;
+    *(s128 *)radius_vec = 0;
+    radius_vec[2] = D_L01_001DD068;
+    vec_sub_ab(to_camera, D_L01_001E29C0, moby + 0x10);
+    angle_step = 6.2831855f / (f32)D_L01_001DD078;
     for (i = 0; i < D_L01_001DD078; i++) {
-        func_0038D890(rot, axis, dir, (f32)i * step);
-        func_0038CF68(vel, rot, D_L01_001DD080 * 0.020000001f);
-        r = func_00382468(0x10);
-        s = func_00382468(2);
-        fl = D_L01_001DD088;
-        p = (Part_0033F1F0 *)func_L01_004669B0(0.5f, 1.0f, D_L01_001DD090, D_L01_001DD084 * 210000.0f, self + 0x10, s == 0 ? r : -r, vel, fl, 0);
-        if (p != 0) {
-            in = &p->in;
-            p->hA = D_L01_001DD07C;
-            in->w4 = 2;
-            in->bA = D_L01_001DD08C;
-            in->bB = p->hA;
+        func_0038D890(offset, radius_vec, to_camera, (f32)i * angle_step);
+        func_0038CF68(velocity, offset, D_L01_001DD080 * 0.020000001f);
+        spin = func_00382468(0x10);
+        flip = func_00382468(2);
+        color = D_L01_001DD088;
+        particle = (Part_0033F1F0 *)func_L01_004669B0(0.5f, 1.0f, D_L01_001DD090, D_L01_001DD084 * 210000.0f, moby + 0x10, flip == 0 ? spin : -spin, velocity, color, 0);
+        if (particle != 0) {
+            particle_vars = &particle->in;
+            particle->hA = D_L01_001DD07C;
+            particle_vars->w4 = 2;
+            particle_vars->bA = D_L01_001DD08C;
+            particle_vars->bB = particle->hA;
         }
     }
 }

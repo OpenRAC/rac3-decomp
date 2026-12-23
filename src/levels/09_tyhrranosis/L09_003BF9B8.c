@@ -12,14 +12,16 @@ extern f32 func_0038CE68(void *, void *);
 __asm__(".extern D_001A4C60, 16");
 extern u8 D_001A4C60[];
 
-s32 func_L09_003BF9B8(u8 *a0) {
-    u8 *v = a0 + 0xC0;
-    vu0_v4 buf[2];
+/* Returns 1 if the hero is less than 5 units ahead of the moby along its forward axis, or
+   anywhere behind that point. */
+s32 func_L09_003BF9B8(u8 *boss) {
+    u8 *forward = boss + 0xC0;
+    vu0_v4 points[2];
 
-    func_0038CE20(buf, v, 5.0f);
-    vec_add_ba(buf, a0 + 0x10, buf);
-    vec_sub_ba(&buf[1], buf, D_001A4C60);
-    *(s32 *)((u8 *)buf + 0x18) = 0;
-    return func_0038CE68(v, &buf[1]) > 0.0f;
+    func_0038CE20(points, forward, 5.0f);
+    vec_add_ba(points, boss + 0x10, points);
+    vec_sub_ba(&points[1], points, D_001A4C60);
+    *(s32 *)((u8 *)points + 0x18) = 0;
+    return func_0038CE68(forward, &points[1]) > 0.0f;
 }
 /* localdecomp:end func_L09_003BF9B8 */

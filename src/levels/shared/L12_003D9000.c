@@ -13,21 +13,23 @@ typedef struct { u8 pad[0x68]; Dst_003D9000 *x68; } Obj_003D9000;
 /* localdecomp:start func_L12_003D9000 */
 extern void func_003C3938(void *a0, s32 a1, s32 a2);
 
-void func_L12_003D9000(Obj_003D9000 *a0, Req_003D9000 *a1) {
-    Dst_003D9000 *d = a0->x68;
-    Src_003D9000 *s = a1->x68;
-    d->x164 = s->x0;
-    if (0.0f < s->x4) {
-        d->x160 = s->x4;
+/* Copies the turret's settings (zones, ranges, team, cuboid and side) from the pvars of source
+   into those of moby, probably when a spawner creates it, and restarts animation 1. */
+void func_L12_003D9000(Obj_003D9000 *moby, Req_003D9000 *source) {
+    Dst_003D9000 *pvars = moby->x68;
+    Src_003D9000 *settings = source->x68;
+    pvars->x164 = settings->x0;
+    if (0.0f < settings->x4) {
+        pvars->x160 = settings->x4;
     }
-    d->x16C = s->x8;
-    if (0.0f < s->xC) {
-        d->x168 = s->xC;
+    pvars->x16C = settings->x8;
+    if (0.0f < settings->xC) {
+        pvars->x168 = settings->xC;
     }
-    d->x170 = s->x3C;
-    d->x174 = s->x54;
-    d->x180 = s->x20;
-    d->x184 = s->x24;
-    func_003C3938(a0, 1, 0);
+    pvars->x170 = settings->x3C;
+    pvars->x174 = settings->x54;
+    pvars->x180 = settings->x20;
+    pvars->x184 = settings->x24;
+    func_003C3938(moby, 1, 0);
 }
 /* localdecomp:end func_L12_003D9000 */

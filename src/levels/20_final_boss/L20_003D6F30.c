@@ -28,69 +28,72 @@ extern void func_003D2DA0(void *, void *, s32);
 extern void func_003A9440(s32 reg, long value);
 extern void func_0038AF30(s32, s32, s32, s32, s32);
 
-void func_L20_003D6F30(u8 *obj) {
-    vu0_v4 p0;
-    S_003D6F30 s;
-    vu0_v4 a;
-    vu0_v4 b;
-    vu0_v4 c;
+/* Draw callback for the boss's shot charge: draws the flare overlay at point 3 of the moby and,
+   while the pvars +0x2F0 timer runs, a camera-facing quad and a faint full-screen tint in the
+   shot's color. */
+void func_L20_003D6F30(u8 *moby) {
+    vu0_v4 muzzle;
+    S_003D6F30 quad;
+    vu0_v4 origin;
+    vu0_v4 direction;
+    vu0_v4 to_camera;
     vu0_v4 d;
     vu0_v4 e;
     vu0_v4 f;
-    vu0_v4 g;
+    vu0_v4 quad_base;
     vu0_v4 t;
-    u8 *v = *(u8 **)(obj + 0x68);
+    u8 *pvars = *(u8 **)(moby + 0x68);
     s32 color;
 
-    func_003C2F58(obj, 3, &p0);
-    func_L20_003D7220(&p0, 0x42, *(s32 *)(v + 0x2EC) * 5, 1.0f, 0.0f, 0.0f, 0.9f);
-    a = p0;
-    func_003C5180(&a, &b, 1);
-    vec_sub_ba(&c, &D_L20_001E2E80, &a);
-    func_0038CF68(&c, &c, 1.0f);
-    func_0038CE20(&d, &b, 6.0f);
-    vec_add_ab(&e, &a, &d);
-    if (*(s32 *)(v + 0x2F0) != 0) {
-        g = a;
+    func_003C2F58(moby, 3, &muzzle);
+    func_L20_003D7220(&muzzle, 0x42, *(s32 *)(pvars + 0x2EC) * 5, 1.0f, 0.0f, 0.0f, 0.9f);
+    origin = muzzle;
+    func_003C5180(&origin, &direction, 1);
+    vec_sub_ba(&to_camera, &D_L20_001E2E80, &origin);
+    func_0038CF68(&to_camera, &to_camera, 1.0f);
+    func_0038CE20(&d, &direction, 6.0f);
+    vec_add_ab(&e, &origin, &d);
+    if (*(s32 *)(pvars + 0x2F0) != 0) {
+        quad_base = origin;
         color = -1;
-        if (*(s32 *)(v + 0x5E0) == 0) {
+        if (*(s32 *)(pvars + 0x5E0) == 0) {
             color = 0xFF7C0030;
-        } else if (*(s32 *)(v + 0x5E0) == 1) {
+        } else if (*(s32 *)(pvars + 0x5E0) == 1) {
             color = 0xFF06065C;
-        } else if (*(s32 *)(v + 0x5E0) == 2) {
+        } else if (*(s32 *)(pvars + 0x5E0) == 2) {
             color = 0xFF007C30;
         }
-        func_003D93B0(&s, 0xB, 0, 0x80);
-        s.c[3] = color;
-        s.c[2] = color;
-        s.c[1] = color;
-        s.c[0] = color;
-        func_0038CE20(&t, &c, -0.1f);
-        vec_add_ba(&g, &D_L20_001E2E80, &t);
-        func_0038CE90(&f, &c, &b);
+        func_003D93B0(&quad, 0xB, 0, 0x80);
+        quad.c[3] = color;
+        quad.c[2] = color;
+        quad.c[1] = color;
+        quad.c[0] = color;
+        func_0038CE20(&t, &to_camera, -0.1f);
+        vec_add_ba(&quad_base, &D_L20_001E2E80, &t);
+        func_0038CE90(&f, &to_camera, &direction);
         func_0038CF68(&f, &f, 0.04f);
-        func_0038CE90(&d, &f, &c);
+        func_0038CE90(&d, &f, &to_camera);
         func_0038CF68(&d, &d, 0.04f);
-        vec_add_ba(&e, &g, &d);
-        vec_add_ab(&s.v[0], &e, &f);
-        vec_sub_ab(&s.v[1], &e, &f);
-        vec_sub_ab(&e, &g, &d);
-        vec_add_ab(&s.v[2], &e, &f);
-        vec_sub_ab(&s.v[3], &e, &f);
-        func_003D2DA0(&s, 0, 0);
-        if (*(s32 *)(v + 0x5E0) == 0) {
+        vec_add_ba(&e, &quad_base, &d);
+        vec_add_ab(&quad.v[0], &e, &f);
+        vec_sub_ab(&quad.v[1], &e, &f);
+        vec_sub_ab(&e, &quad_base, &d);
+        vec_add_ab(&quad.v[2], &e, &f);
+        vec_sub_ab(&quad.v[3], &e, &f);
+        func_003D2DA0(&quad, 0, 0);
+        if (*(s32 *)(pvars + 0x5E0) == 0) {
             color = 0x207C0030;
-        } else if (*(s32 *)(v + 0x5E0) == 1) {
+        } else if (*(s32 *)(pvars + 0x5E0) == 1) {
             color = 0x2006065C;
-        } else if (*(s32 *)(v + 0x5E0) == 2) {
+        } else if (*(s32 *)(pvars + 0x5E0) == 2) {
             color = 0x20007C30;
         }
-        s.c[3] = color;
-        s.c[2] = color;
-        s.c[1] = color;
-        s.c[0] = color;
+        quad.c[3] = color;
+        quad.c[2] = color;
+        quad.c[1] = color;
+        quad.c[0] = color;
         func_003A9440(0x42, 0x48);
-        func_0038AF30(0, D_001CFEC0_003D6F30->h152, 0, D_001CFEC0_003D6F30->h150, s.c[0]);
+        func_0038AF30(0, D_001CFEC0_003D6F30->h152, 0, D_001CFEC0_003D6F30->h150, quad.c[0]);
     }
 }
 /* localdecomp:end func_L20_003D6F30 */
@@ -131,14 +134,17 @@ extern s32 D_L20_001DEC38;
 __asm__(".extern D_L20_001DEC38, 4");
 extern s32 D_L20_001DEC3C;
 __asm__(".extern D_L20_001DEC3C, 4");
-void func_L20_003D7220(void *pos, s32 tex, s32 alpha, f32 a, f32 b, f32 c, f32 d) {
+/* Draws a screen overlay: calls func_L01_004C5E28 with the position and the four values, draws
+   one texture mirrored into the four quarters of the screen at the given alpha, then a second
+   full-screen textured rectangle with tunable blending. */
+void func_L20_003D7220(void *pos, s32 texture_id, s32 alpha, f32 a, f32 b, f32 c, f32 d) {
     extern void func_L01_004C5E28(void *,s32,f32,f32,f32,f32);
     extern void func_003D1030(void);
     extern long func_00389598(s32);
     extern void func_0038B4D0(s32,s32,s32,s32,s32,s32,s32,s32,long,unsigned long);
     unsigned long texture;
     long color;
-    func_L01_004C5E28(pos,tex,a,b,c,d);
+    func_L01_004C5E28(pos,texture_id,a,b,c,d);
     if (D_001D5520 != 0) {
         D_L20_001DEC48=-1;
         D_L20_001DEC40=0xEC;
@@ -199,41 +205,43 @@ extern void func_0038C750(void);
 extern void func_0038D028(void *, void *, void *);
 extern void func_003D3A24(s32, void *, void *, void *, s32);
 
-void func_L20_003D7558(u8 *obj) {
-    S_003D7558 s;
-    M_003D7558 m;
-    vu0_v4 d;
+/* Draw callback for the boss's shield (probably): draws a tinted 290-vertex shell around the
+   moby, turned toward the camera, then 32 additive quads around it. */
+void func_L20_003D7558(u8 *moby) {
+    S_003D7558 quad;
+    M_003D7558 basis;
+    vu0_v4 to_camera;
     vu0_v4 up;
-    vu0_v4 t;
+    vu0_v4 vertex;
     u32 colors[0x122];
-    s32 k;
+    s32 color;
     s32 i;
     s32 j;
-    f32 sa;
-    f32 sb;
+    f32 inner_scale;
+    f32 outer_scale;
 
-    s.q[1] = func_00389598(D_L20_001DEC4C);
-    s.q[2] = 0xFF9000000260;
-    s.q[3] = 0x8000000044;
-    s.q[0] = 0;
+    quad.q[1] = func_00389598(D_L20_001DEC4C);
+    quad.q[2] = 0xFF9000000260;
+    quad.q[3] = 0x8000000044;
+    quad.q[0] = 0;
     func_003A9440(0x47, 0x53001);
-    m.r[3] = *(vu0_v4 *)(obj + 0x10);
-    m.r[3].w = 1.0f;
-    m.r[3].z += 2.0f;
-    vec_sub_ab(&d, D_L20_001E2E00, &m.r[3]);
-    func_0038CF68(&m.r[0], &d, 1.0f);
+    basis.r[3] = *(vu0_v4 *)(moby + 0x10);
+    basis.r[3].w = 1.0f;
+    basis.r[3].z += 2.0f;
+    vec_sub_ab(&to_camera, D_L20_001E2E00, &basis.r[3]);
+    func_0038CF68(&basis.r[0], &to_camera, 1.0f);
     func_0038CE20(&up, D_001A4EC0, -1.0f);
-    func_0038CE90(&m.r[1], &m.r[0], &up);
-    func_0038CF68(&m.r[1], &m.r[1], 1.0f);
-    func_0038CE90(&m.r[2], &m.r[1], &m.r[0]);
-    func_0038CE20(&m.r[0], &m.r[0], D_L20_001DEC50);
-    func_0038CE20(&m.r[1], &m.r[1], D_L20_001DEC50);
-    func_0038CE20(&m.r[2], &m.r[2], D_L20_001DEC50);
-    k = D_L20_001DEC5C | 0xA06565;
-    s.c[3] = k;
-    s.c[2] = k;
-    s.c[1] = k;
-    s.c[0] = k;
+    func_0038CE90(&basis.r[1], &basis.r[0], &up);
+    func_0038CF68(&basis.r[1], &basis.r[1], 1.0f);
+    func_0038CE90(&basis.r[2], &basis.r[1], &basis.r[0]);
+    func_0038CE20(&basis.r[0], &basis.r[0], D_L20_001DEC50);
+    func_0038CE20(&basis.r[1], &basis.r[1], D_L20_001DEC50);
+    func_0038CE20(&basis.r[2], &basis.r[2], D_L20_001DEC50);
+    color = D_L20_001DEC5C | 0xA06565;
+    quad.c[3] = color;
+    quad.c[2] = color;
+    quad.c[1] = color;
+    quad.c[0] = color;
     func_003A9440(6, func_00389598(D_L20_001DEC4C));
     func_003A9440(0x42, 0x8000000044);
     func_003A9440(8, 0);
@@ -241,41 +249,41 @@ void func_L20_003D7558(u8 *obj) {
     func_003A9440(0x4A, 0);
     func_0038C750();
     for (j = 0; j < 0x122; j++) {
-        func_0038D028(&t, &D_L20_002AF3E0[j], &m);
-        D_L20_0026DF50[j][0] = t.x;
-        D_L20_0026DF50[j][1] = t.y;
-        D_L20_0026DF50[j][2] = t.z;
-        colors[j] = s.c[0];
+        func_0038D028(&vertex, &D_L20_002AF3E0[j], &basis);
+        D_L20_0026DF50[j][0] = vertex.x;
+        D_L20_0026DF50[j][1] = vertex.y;
+        D_L20_0026DF50[j][2] = vertex.z;
+        colors[j] = quad.c[0];
     }
     func_003D3A24(0x94, D_L20_0026DF50, colors, D_L20_002B0600, 1);
     func_003D3A24(0x6D, D_L20_0026DF50[0x92], &colors[0x92], &D_L20_002B0600[0x92], 1);
     func_003D3A24(0x24, D_L20_0026DF50[0xFE], &colors[0xFE], &D_L20_002B0600[0xFE], 1);
-    s.q[1] = func_00389598(0xB);
-    s.q[3] = 0x8000000048;
-    sa = D_L20_001DEC54;
-    sb = sa * D_L20_001DEC58;
-    s.c[1] = 0x40A06565;
-    s.c[0] = 0x40A06565;
-    s.c[3] = 0;
-    s.c[2] = 0;
+    quad.q[1] = func_00389598(0xB);
+    quad.q[3] = 0x8000000048;
+    inner_scale = D_L20_001DEC54;
+    outer_scale = inner_scale * D_L20_001DEC58;
+    quad.c[1] = 0x40A06565;
+    quad.c[0] = 0x40A06565;
+    quad.c[3] = 0;
+    quad.c[2] = 0;
     for (i = 0; i < 0x20; i++) {
         for (j = 0; j < 4; j++) {
             s16 idx = D_L20_002B1520[i].i[j];
             if (j >= 2) {
-                func_0038CE20(&s.v[j], &D_L20_002B0F20[idx], sb);
+                func_0038CE20(&quad.v[j], &D_L20_002B0F20[idx], outer_scale);
             } else {
-                func_0038CE20(&s.v[j], &D_L20_002B0F20[idx], sa);
+                func_0038CE20(&quad.v[j], &D_L20_002B0F20[idx], inner_scale);
             }
         }
-        s.uv[0] = 0.5f;
-        s.uv[1] = 0.5f;
-        s.uv[2] = 0.5f;
-        s.uv[3] = 0.5f;
-        s.uv[4] = 0.5f;
-        s.uv[5] = 1.0f;
-        s.uv[6] = 0.5f;
-        s.uv[7] = 1.0f;
-        func_003D2DA0(&s, &m, 0);
+        quad.uv[0] = 0.5f;
+        quad.uv[1] = 0.5f;
+        quad.uv[2] = 0.5f;
+        quad.uv[3] = 0.5f;
+        quad.uv[4] = 0.5f;
+        quad.uv[5] = 1.0f;
+        quad.uv[6] = 0.5f;
+        quad.uv[7] = 1.0f;
+        func_003D2DA0(&quad, &basis, 0);
     }
 }
 /* localdecomp:end func_L20_003D7558 */
@@ -313,7 +321,10 @@ typedef struct {
 extern Particle_7950 *func_L01_0046CA28(void *, s32, s32, s32);
 extern void func_L20_003D7CE0(void *, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, f32, f32, f32);
 
-void func_L20_003D7950(u8 *obj) {
+/* Draw callback for four spark trails circling the boss: rotates each trail head about its axis,
+   keeps its length within 10% of the set radius, records up to 20 past positions, adds sparkles
+   at the tail end and draws the ribbon. */
+void func_L20_003D7950(u8 *moby) {
     vu0_v4 trail[20];
     vu0_v4 position;
     vu0_v4 delta;
@@ -325,7 +336,7 @@ void func_L20_003D7950(u8 *obj) {
     f32 limit;
     Particle_7950 *particle;
     vu0_v4 *end;
-    position = *(vu0_v4 *)(obj + 0x10);
+    position = *(vu0_v4 *)(moby + 0x10);
     position.z += 2.0f;
     for (i = 0; i < 4; i++) {
         D_L20_001E2640[i]++;

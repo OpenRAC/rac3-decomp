@@ -482,6 +482,8 @@ ASM_FUNC("asm/boot_elf/handwritten", func_00124550);
 extern s32 func_0011F280(void);
 extern void func_001245A0(void);
 extern void func_0011F290(void);
+/* Sets up the TLB: uses the game's own 32 MB mapping when the machine reports 32 MB of memory,
+   and the kernel's routine otherwise. */
 void func_00124560(void) {
     if (func_0011F280() == 0x2000000) {
         func_001245A0();

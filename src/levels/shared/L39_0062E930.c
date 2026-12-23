@@ -62,35 +62,35 @@ typedef struct Aux_0062E930 {
 
 typedef struct S_0062E930 {
     u8 pad0[0xA0];
-    Vec4 vA0;
+    Vec4 position;
     u8 padB0[0x120 - 0xB0];
-    Vec4 v120;
+    Vec4 velocity;
     u8 pad130[0x2F0 - 0x130];
-    s32 t2F0;
+    s32 state_timer;
     u8 pad2F4[0x1440 - 0x2F4];
     Seq_0062E930 seq;
     u8 pad1464[0x1470 - 0x1464];
-    Vec4 v1470;
+    Vec4 start_position;
     u8 pad1480[0x14AC - 0x1480];
     u8 b14AC;
     u8 b14AD;
     u8 pad14AE[2];
-    f32 f14B0;
+    f32 max_fall_speed;
     u8 pad14B4[4];
-    f32 f14B8;
-    s16 h14BC;
+    f32 jump_height;
+    s16 takeoff_frame;
     u8 pad14BE[2];
-    f32 f14C0;
-    f32 f14C4;
+    f32 pending_up_speed;
+    f32 applied_up_speed;
     u8 pad14C8[0x1518 - 0x14C8];
-    f32 f1518;
-    f32 f151C;
+    f32 jump_height_min;
+    f32 jump_height_max;
     u8 pad1520[0x1528 - 0x1520];
-    s16 h1528;
+    s16 jump_hold_frames;
     u8 pad152A[0x1530 - 0x152A];
-    f32 f1530;
+    f32 gravity;
     u8 pad1534[0x19E4 - 0x1534];
-    u8 b19E4;
+    u8 state_handle;
     u8 pad19E5[0x2534 - 0x19E5];
     Aux_0062E930 *p2534;
     u8 pad2538[0x2544 - 0x2538];
@@ -105,13 +105,17 @@ extern f32 func_L39_00632678(u8 *, f32 *);
 extern void func_L39_00632988(void *, Vec4 *, Vec4 *, f32);
 extern void func_003C4138(f32 *, f32, f32);
 
-void func_L39_0062E930(S_0062E930 *s) {
+/* Updates the multiplayer hero's vertical velocity for the current state: applies gravity along
+   the gravity mode's up axis, and runs the jump, where holding the jump button raises the target
+   height and so adds upward speed. Some moves also add a per-frame speed curve from a segment
+   table. */
+void func_L39_0062E930(S_0062E930 *hero) {
     Buf_0062E930 buf;
     u32 dec;
     s32 eq;
 
     {
-    u8 *q = &s->b19E4;
+    u8 *q = &hero->state_handle;
     if (*q == 0) {
         dec = 0;
     } else {
@@ -138,28 +142,28 @@ void func_L39_0062E930(S_0062E930 *s) {
     }
     }
     eq = dec == 0x1B;
-    if (!eq || s->t2F0 >= 8) {
-        if (s->t2F0 < s->h14BC) {
-            func_L39_00632558((S_62FD10 *)s, &s->v120, &s->v120, 0.0f);
-            func_L39_00632A20(s, &s->v120, &s->v120, 0.0192f);
-        } else if (s->b14AC != 0) {
-            func_L39_00632558((S_62FD10 *)s, &s->v120, &s->v120, 0.0f);
-            func_L39_00632A20(s, &s->v120, &s->v120, 0.0216f);
+    if (!eq || hero->state_timer >= 8) {
+        if (hero->state_timer < hero->takeoff_frame) {
+            func_L39_00632558((S_62FD10 *)hero, &hero->velocity, &hero->velocity, 0.0f);
+            func_L39_00632A20(hero, &hero->velocity, &hero->velocity, 0.0192f);
+        } else if (hero->b14AC != 0) {
+            func_L39_00632558((S_62FD10 *)hero, &hero->velocity, &hero->velocity, 0.0f);
+            func_L39_00632A20(hero, &hero->velocity, &hero->velocity, 0.0216f);
         } else {
             f32 r;
             f32 lim;
-            func_L39_00632A20(s, &s->v120, &s->v120, s->f1530);
-            r = func_L39_00632678((u8 *)s, (f32 *)&s->v120);
-            lim = -s->f14B0;
+            func_L39_00632A20(hero, &hero->velocity, &hero->velocity, hero->gravity);
+            r = func_L39_00632678((u8 *)hero, (f32 *)&hero->velocity);
+            lim = -hero->max_fall_speed;
             if (r < lim) {
                 r = lim;
             }
-            func_L39_00632558((S_62FD10 *)s, &s->v120, &s->v120, r);
+            func_L39_00632558((S_62FD10 *)hero, &hero->velocity, &hero->velocity, r);
         }
     }
 
     {
-    u8 *q = &s->b19E4;
+    u8 *q = &hero->state_handle;
     if (*q == 0) {
         dec = 0;
     } else {
@@ -192,31 +196,31 @@ void func_L39_0062E930(S_0062E930 *s) {
         f32 r;
         Vec4 unused[2];
 
-        vec_sub_ab(&buf, &s->vA0, &s->v1470);
-        d = func_L39_00632678((u8 *)s, (f32 *)&buf);
+        vec_sub_ab(&buf, &hero->position, &hero->start_position);
+        d = func_L39_00632678((u8 *)hero, (f32 *)&buf);
         lim = 0.14000001f;
         if (2.1f < d) {
             lim = 0.063000008f;
         } else if (1.7f < d) {
             lim = 0.098000012f;
         }
-        if (s->t2F0 < 7) {
-            r = func_L39_00632678((u8 *)s, (f32 *)&s->v120);
+        if (hero->state_timer < 7) {
+            r = func_L39_00632678((u8 *)hero, (f32 *)&hero->velocity);
             if (r < lim) {
                 func_003C4138(&r, lim, 0.060000002f);
             }
-            func_L39_00632558((S_62FD10 *)s, &s->v120, &s->v120, r);
+            func_L39_00632558((S_62FD10 *)hero, &hero->velocity, &hero->velocity, r);
         }
     } else {
         s32 still = 0;
-        if (s->f14C0 == 0.0f && s->f14C4 == 0.0f) {
+        if (hero->pending_up_speed == 0.0f && hero->applied_up_speed == 0.0f) {
             still = 1;
         }
-        if ((s->p2534->w1A0 & func_L39_005C42E8(0x40, s->s2544)) != 0 || still != 0) {
+        if ((hero->p2534->w1A0 & func_L39_005C42E8(0x40, hero->s2544)) != 0 || still != 0) {
             goto ramp;
         }
         {
-        u8 *q = &s->b19E4;
+        u8 *q = &hero->state_handle;
         if (*q == 0) {
             dec = 0;
         } else {
@@ -245,25 +249,25 @@ void func_L39_0062E930(S_0062E930 *s) {
         eq = dec == 0x12;
         if (eq) {
         ramp:
-            if (s->f14B8 < s->f151C && s->h1528 >= s->t2F0) {
-                f32 hi = s->f151C;
-                f32 v = s->f14B8 + (hi - s->f1518) / (f32)s->h1528;
-                s->f14B8 = v;
+            if (hero->jump_height < hero->jump_height_max && hero->jump_hold_frames >= hero->state_timer) {
+                f32 hi = hero->jump_height_max;
+                f32 v = hero->jump_height + (hi - hero->jump_height_min) / (f32)hero->jump_hold_frames;
+                hero->jump_height = v;
                 if (hi < v) {
-                    s->f14B8 = hi;
+                    hero->jump_height = hi;
                 }
-                s->f14C0 = s->f14C0 + (sqrt_asm((s->f14B8 + s->f14B8) * s->f1530) - s->f14C4 - s->f14C0);
+                hero->pending_up_speed = hero->pending_up_speed + (sqrt_asm((hero->jump_height + hero->jump_height) * hero->gravity) - hero->applied_up_speed - hero->pending_up_speed);
             }
         }
-        if (s->t2F0 >= s->h14BC) {
-            if (0.0f < s->f14C0) {
-                func_L39_00632988(s, &s->v120, &s->v120, s->f14C0);
-                s->f14C4 = s->f14C4 + s->f14C0;
-                s->f14C0 = 0.0f;
+        if (hero->state_timer >= hero->takeoff_frame) {
+            if (0.0f < hero->pending_up_speed) {
+                func_L39_00632988(hero, &hero->velocity, &hero->velocity, hero->pending_up_speed);
+                hero->applied_up_speed = hero->applied_up_speed + hero->pending_up_speed;
+                hero->pending_up_speed = 0.0f;
             }
         }
-        if (s->b14AD != 0 && s->t2F0 >= s->seq.start && s->t2F0 < s->seq.end) {
-            Seq_0062E930 *p = &s->seq;
+        if (hero->b14AD != 0 && hero->state_timer >= hero->seq.start && hero->state_timer < hero->seq.end) {
+            Seq_0062E930 *p = &hero->seq;
             p->cnt++;
             while (p->idx == -1 || p->cnt >= (p->arr[p->idx].n * 5 + 2) / 6) {
                 p->idx++;
@@ -275,7 +279,7 @@ void func_L39_0062E930(S_0062E930 *s) {
             if (p->cnt > 0) {
                 p->val += p->arr[p->idx].f4 * 0.00040000002f;
             }
-            func_L39_00632988(s, &s->v120, &s->v120, p->val);
+            func_L39_00632988(hero, &hero->velocity, &hero->velocity, p->val);
         }
     }
 }
@@ -304,7 +308,7 @@ typedef struct S_0062EF58 {
     u8 m40[0x78];
     f32 fB8;
     u8 padBC[0x120 - 0xBC];
-    Vec4 v120;
+    Vec4 velocity;
     u8 pad130[0x190 - 0x130];
     q_0062EF58 q190;
     u8 pad1A0[4];
@@ -313,7 +317,7 @@ typedef struct S_0062EF58 {
     s16 h2D8;
     s16 h2DA;
     u8 pad2DC[0x2F0 - 0x2DC];
-    s32 t2F0;
+    s32 state_timer;
     u8 pad2F4[0x3D0 - 0x2F4];
     q_0062EF58 q3D0;
     u8 pad3E0[4];
@@ -323,11 +327,11 @@ typedef struct S_0062EF58 {
     u8 pad3EC[0x628 - 0x3EC];
     f32 f628;
     u8 pad62C[0xFB0 - 0x62C];
-    f32 fFB0;
-    f32 fFB4;
+    f32 target_speed;
+    f32 speed;
     u8 padFB8[0xFC0 - 0xFB8];
-    V_0062EF58 vFC0;
-    f32 fFD0;
+    V_0062EF58 stick_direction;
+    f32 heading;
     u8 mFD4[4];
     f32 fFD8;
     u8 padFDC[0x1310 - 0xFDC];
@@ -363,17 +367,17 @@ typedef struct S_0062EF58 {
     u8 pad15B0[0x15C4 - 0x15B0];
     f32 f15C4;
     u8 pad15C8[0x19E4 - 0x15C8];
-    u8 b19E4;
+    u8 state_handle;
     u8 pad19E5;
-    u8 b19E6;
+    u8 state_type_handle;
     u8 pad19E7[0x1A06 - 0x19E7];
-    u8 b1A06;
+    u8 gravity_mode;
     u8 pad1A07[0x23B8 - 0x1A07];
     f32 f23B8;
     u8 pad23BC[4];
     q_0062EF58 q23C0;
     u8 pad23D0[0x2468 - 0x23D0];
-    f32 f2468;
+    f32 stick_magnitude;
     u8 pad246C[0x2534 - 0x246C];
     s32 w2534;
 } S_0062EF58;
@@ -399,15 +403,18 @@ extern f32 func_0038DB00(f32, f32);
 extern void func_L39_00633980(void *, f32, f32, f32);
 extern f32 func_L39_006325D8(void *, void *);
 
-void func_L39_0062EF58(S_0062EF58 *s) {
+/* Updates the multiplayer hero's movement over the ground plane for the current state: target
+   and current speed, heading, turning and velocity. Each state value picks its own branch; the
+   remaining states steer by the stick and pass an acceleration rate to func_L39_0062D190. */
+void func_L39_0062EF58(S_0062EF58 *hero) {
     Buf_0062EF58 buf;
     Buf_0062EF58 buf2;
-    f32 t;
+    f32 spring_yaw;
     f32 len;
     f32 r;
 
     if (((({
-            u8 *q = &s->b19E4;
+            u8 *q = &hero->state_handle;
             u32 dec;
         
             if (*q == 0) {
@@ -436,11 +443,11 @@ void func_L39_0062EF58(S_0062EF58 *s) {
             }
             dec;
         }) ^ 0xA) == 0)) {
-        func_L31_004F3CA0_0062EF58(s, 0.7f, 0.0f);
-        s->q190 = s->q15A0;
-        s->fFB4 = s->f1A4;
+        func_L31_004F3CA0_0062EF58(hero, 0.7f, 0.0f);
+        hero->q190 = hero->q15A0;
+        hero->speed = hero->f1A4;
     } else if (((({
-            u8 *q = &s->b19E4;
+            u8 *q = &hero->state_handle;
             u32 dec;
         
             if (*q == 0) {
@@ -469,19 +476,19 @@ void func_L39_0062EF58(S_0062EF58 *s) {
             }
             dec;
         }) ^ 0x10) == 0)) {
-        if (s->t2F0 >= 0x2E) {
-            ((f32 (*)(f32 *, f32, f32))func_003C4138)(&s->f1530, 0.010000001f, 0.0028000001f);
+        if (hero->state_timer >= 0x2E) {
+            ((f32 (*)(f32 *, f32, f32))func_003C4138)(&hero->f1530, 0.010000001f, 0.0028000001f);
         }
-        if (s->t2F0 < 0x2E) {
-            s->fFB0 = s->f1464;
+        if (hero->state_timer < 0x2E) {
+            hero->target_speed = hero->f1464;
         } else {
-            s->fFB0 = 0.07000001f;
+            hero->target_speed = 0.07000001f;
         }
-        func_L39_00633620(s, 0.0176f, 0.018000001f);
-        func_L39_00632298(s, &s->v120, &s->v120, 0.0f);
-        func_L39_00632888(s, &s->v120, &s->v120, s->fFB4);
+        func_L39_00633620(hero, 0.0176f, 0.018000001f);
+        func_L39_00632298(hero, &hero->velocity, &hero->velocity, 0.0f);
+        func_L39_00632888(hero, &hero->velocity, &hero->velocity, hero->speed);
     } else if (((({
-            u8 *q = &s->b19E4;
+            u8 *q = &hero->state_handle;
             u32 dec;
         
             if (*q == 0) {
@@ -512,24 +519,24 @@ void func_L39_0062EF58(S_0062EF58 *s) {
         }) ^ 0x1B) == 0)) {
         f32 x;
 
-        if (s->t2F0 >= 0x22) {
-            func_L39_00633308(s, 0, 0.057600003f, 0.28800002f, 0.30019665f);
-            func_L39_0062D190(s, 0.008f);
+        if (hero->state_timer >= 0x22) {
+            func_L39_00633308(hero, 0, 0.057600003f, 0.28800002f, 0.30019665f);
+            func_L39_0062D190(hero, 0.008f);
         }
-        x = s->f628;
+        x = hero->f628;
         if (13.0f <= x && x <= 30.0f) {
             if (27.0f < x) {
-                ((f32 (*)(f32 *, f32, f32))func_003C4138)(&s->f14CC, 0.0f, 0.0032000002f);
+                ((f32 (*)(f32 *, f32, f32))func_003C4138)(&hero->f14CC, 0.0f, 0.0032000002f);
             } else {
-                ((f32 (*)(f32 *, f32, f32))func_003C4138)(&s->f14CC, 0.040000003f, 0.0032000002f);
+                ((f32 (*)(f32 *, f32, f32))func_003C4138)(&hero->f14CC, 0.040000003f, 0.0032000002f);
             }
         }
-        buf.f[0] = s->f14CC;
+        buf.f[0] = hero->f14CC;
         buf.f[1] = 0.0f;
-        buf.f[2] = func_0038CE68(&s->v120, s->m40);
-        func_0038D000(&s->v120, &buf, s->m20);
+        buf.f[2] = func_0038CE68(&hero->velocity, hero->m40);
+        func_0038D000(&hero->velocity, &buf, hero->m20);
     } else if (((({
-            u8 *q = &s->b19E4;
+            u8 *q = &hero->state_handle;
             u32 dec;
         
             if (*q == 0) {
@@ -558,11 +565,11 @@ void func_L39_0062EF58(S_0062EF58 *s) {
             }
             dec;
         }) ^ 0xB) == 0)) {
-        if ((s->h3E4 != 0 ||
-             (s->w1310 == 1 && func_L01_004606E8(0x28, 2, 0, s->w2534) != 0 &&
-              func_L39_006212E8(s) != 10)) &&
+        if ((hero->h3E4 != 0 ||
+             (hero->w1310 == 1 && func_L01_004606E8(0x28, 2, 0, hero->w2534) != 0 &&
+              func_L39_006212E8(hero) != 10)) &&
             ((({
-                    u8 *q = &s->b19E4;
+                    u8 *q = &hero->state_handle;
                     u32 dec;
                 
                     if (*q == 0) {
@@ -591,47 +598,47 @@ void func_L39_0062EF58(S_0062EF58 *s) {
                     }
                     dec;
                 }) ^ 0x10) != 0)) {
-            func_L39_00637E10(s);
+            func_L39_00637E10(hero);
         } else {
-            s->fFD0 = s->f14D4;
-            s->vFC0.q = s->q1490;
-            func_L39_00633308(s, 0, 0.057600003f, 0.28800002f, 0.13962635f);
+            hero->heading = hero->f14D4;
+            hero->stick_direction.q = hero->q1490;
+            func_L39_00633308(hero, 0, 0.057600003f, 0.28800002f, 0.13962635f);
         }
-        if (s->w14E4 != 3) {
-            s->fFB4 = s->f14E8;
+        if (hero->w14E4 != 3) {
+            hero->speed = hero->f14E8;
         } else {
-            s->fFB4 = 0.0f;
+            hero->speed = 0.0f;
         }
-        if (s->b153D != 0) {
-            f32 r = s->f2468 * 0.10000001f;
+        if (hero->b153D != 0) {
+            f32 r = hero->stick_magnitude * 0.10000001f;
             if (r < 0.040000003f) {
                 r = 0.040000003f;
             }
-            ((f32 (*)(f32 *, f32, f32))func_003C4138)(&s->f14EC, r, 0.014800001f);
-            s->fFB4 = s->f1A4;
-        } else if (s->b14AE != 0 && s->h14BE < 10) {
-            ((f32 (*)(f32 *, f32, f32))func_003C4138)(&s->f14EC, 0.0f, 0.0032000002f);
+            ((f32 (*)(f32 *, f32, f32))func_003C4138)(&hero->f14EC, r, 0.014800001f);
+            hero->speed = hero->f1A4;
+        } else if (hero->b14AE != 0 && hero->h14BE < 10) {
+            ((f32 (*)(f32 *, f32, f32))func_003C4138)(&hero->f14EC, 0.0f, 0.0032000002f);
         } else {
-            ((f32 (*)(f32 *, f32, f32))func_003C4138)(&s->f14EC, 0.084f, 0.0032000002f);
+            ((f32 (*)(f32 *, f32, f32))func_003C4138)(&hero->f14EC, 0.084f, 0.0032000002f);
         }
-        if (s->b1A06 == 0) {
-            s->v120.f[0] = func_0038D098(s->f14D0) * s->f14EC;
-            s->v120.f[1] = func_0038D0B0(s->f14D0) * s->f14EC;
+        if (hero->gravity_mode == 0) {
+            hero->velocity.f[0] = func_0038D098(hero->f14D0) * hero->f14EC;
+            hero->velocity.f[1] = func_0038D0B0(hero->f14D0) * hero->f14EC;
         } else {
-            func_L39_00632298(s, &buf, &s->v1480, s->f14EC);
-            func_L39_00632558((S_62FD10 *)s, (Vec4 *)&buf, (Vec4 *)&buf, 0.0f);
-            func_L39_00632298(s, &s->v120, &s->v120, 0.0f);
-            vec_add_ab(&s->v120, &s->v120, &buf);
+            func_L39_00632298(hero, &buf, &hero->v1480, hero->f14EC);
+            func_L39_00632558((S_62FD10 *)hero, (Vec4 *)&buf, (Vec4 *)&buf, 0.0f);
+            func_L39_00632298(hero, &hero->velocity, &hero->velocity, 0.0f);
+            vec_add_ab(&hero->velocity, &hero->velocity, &buf);
         }
-        if (s->b1A06 == 0 && s->b153D == 0) {
-            f32 k = s->f14E8 * func_0038D0B0(func_0038DBA0(s->f14D4, s->f14D0));
-            s->v120.f[0] += func_0038D098(s->f14D4) * k;
-            s->v120.f[1] += func_0038D0B0(s->f14D4) * k;
+        if (hero->gravity_mode == 0 && hero->b153D == 0) {
+            f32 k = hero->f14E8 * func_0038D0B0(func_0038DBA0(hero->f14D4, hero->f14D0));
+            hero->velocity.f[0] += func_0038D098(hero->f14D4) * k;
+            hero->velocity.f[1] += func_0038D0B0(hero->f14D4) * k;
         }
-        func_L31_004F3CA0_0062EF58(s, 0.7f, 0.0f);
-        s->q190 = s->q15A0;
+        func_L31_004F3CA0_0062EF58(hero, 0.7f, 0.0f);
+        hero->q190 = hero->q15A0;
     } else if (((({
-            u8 *q = &s->b19E4;
+            u8 *q = &hero->state_handle;
             u32 dec;
         
             if (*q == 0) {
@@ -660,26 +667,26 @@ void func_L39_0062EF58(S_0062EF58 *s) {
             }
             dec;
         }) ^ 0x11) == 0)) {
-        V_0062EF58 *dir = &s->vFC0;
+        V_0062EF58 *dir = &hero->stick_direction;
 
-        s->fFD0 = s->v1500.f[3];
-        dir->q = s->v1500.q;
-        if (s->t2F0 >= 8) {
-            func_L39_00633308(s, -1, 0.060480002f, 0.28800002f, 0.23736478f);
+        hero->heading = hero->v1500.f[3];
+        dir->q = hero->v1500.q;
+        if (hero->state_timer >= 8) {
+            func_L39_00633308(hero, -1, 0.060480002f, 0.28800002f, 0.23736478f);
         }
-        if (s->t2F0 >= 7) {
-            if (s->h2D8 == 0) {
-                s->v120.f[0] = func_0038D098(s->fFD0) * 0.09800001f;
-                s->v120.f[1] = func_0038D0B0(s->fFD0) * 0.09800001f;
+        if (hero->state_timer >= 7) {
+            if (hero->h2D8 == 0) {
+                hero->velocity.f[0] = func_0038D098(hero->heading) * 0.09800001f;
+                hero->velocity.f[1] = func_0038D0B0(hero->heading) * 0.09800001f;
             } else {
-                func_L39_00632298(s, &s->v120, &s->v120, 0.0f);
+                func_L39_00632298(hero, &hero->velocity, &hero->velocity, 0.0f);
                 func_0038CF68(&buf, dir, 0.09800001f);
-                vec_add_ab(&s->v120, &s->v120, &buf);
+                vec_add_ab(&hero->velocity, &hero->velocity, &buf);
             }
         }
-        s->fFB4 = s->f1A4;
+        hero->speed = hero->f1A4;
     } else if (((({
-            u8 *q = &s->b19E4;
+            u8 *q = &hero->state_handle;
             u32 dec;
         
             if (*q == 0) {
@@ -708,14 +715,14 @@ void func_L39_0062EF58(S_0062EF58 *s) {
             }
             dec;
         }) ^ 0x83) == 0)) {
-        if (s->w1310 != 0) {
-            s->fFD0 = s->f23B8;
+        if (hero->w1310 != 0) {
+            hero->heading = hero->f23B8;
         }
-        func_L39_00633308(s, 0, 0.057600003f, 0.28800002f, s->f14A4);
-        s->fFB4 = 0.0f;
+        func_L39_00633308(hero, 0, 0.057600003f, 0.28800002f, hero->f14A4);
+        hero->speed = 0.0f;
     } else {
         if (((({
-                u8 *q = &s->b19E4;
+                u8 *q = &hero->state_handle;
                 u32 dec;
             
                 if (*q == 0) {
@@ -746,20 +753,20 @@ void func_L39_0062EF58(S_0062EF58 *s) {
             }) ^ 0x2C) == 0)) {
             f32 yaw;
 
-            t = s->fB8;
-            s->fFD8 = func_L01_00448728(&t, s->fFD0, s->mFD4, 0.02592f, 0.28800002f, 0.14660767f, 0);
-            yaw = func_0038DB00(t, s->fB8);
-            func_L39_00633980(s, 0.0f, 0.0f, yaw);
+            spring_yaw = hero->fB8;
+            hero->fFD8 = func_L01_00448728(&spring_yaw, hero->heading, hero->mFD4, 0.02592f, 0.28800002f, 0.14660767f, 0);
+            yaw = func_0038DB00(spring_yaw, hero->fB8);
+            func_L39_00633980(hero, 0.0f, 0.0f, yaw);
         } else {
-            f32 sf;
+            f32 stick_heading;
 
-            buf.q = s->vFC0.q;
-            sf = s->fFD0;
-            if ((s->h3E4 != 0 ||
-                 (s->w1310 == 1 && func_L01_004606E8(0x28, 2, 0, s->w2534) != 0 &&
-                  func_L39_006212E8(s) != 10)) &&
+            buf.q = hero->stick_direction.q;
+            stick_heading = hero->heading;
+            if ((hero->h3E4 != 0 ||
+                 (hero->w1310 == 1 && func_L01_004606E8(0x28, 2, 0, hero->w2534) != 0 &&
+                  func_L39_006212E8(hero) != 10)) &&
                 ((({
-                        u8 *q = &s->b19E4;
+                        u8 *q = &hero->state_handle;
                         u32 dec;
                     
                         if (*q == 0) {
@@ -788,15 +795,15 @@ void func_L39_0062EF58(S_0062EF58 *s) {
                         }
                         dec;
                     }) ^ 0x10) != 0)) {
-                s->fFD0 = s->f23B8;
-                s->vFC0.q = s->q23C0;
+                hero->heading = hero->f23B8;
+                hero->stick_direction.q = hero->q23C0;
             }
-            func_L39_00633308(s, 0, 0.057600003f, 0.28800002f, s->f14A4);
-            if ((s->h3E4 != 0 ||
-                 (s->w1310 == 1 && func_L01_004606E8(0x28, 2, 0, s->w2534) != 0 &&
-                  func_L39_006212E8(s) != 10)) &&
+            func_L39_00633308(hero, 0, 0.057600003f, 0.28800002f, hero->f14A4);
+            if ((hero->h3E4 != 0 ||
+                 (hero->w1310 == 1 && func_L01_004606E8(0x28, 2, 0, hero->w2534) != 0 &&
+                  func_L39_006212E8(hero) != 10)) &&
                 ((({
-                        u8 *q = &s->b19E4;
+                        u8 *q = &hero->state_handle;
                         u32 dec;
                     
                         if (*q == 0) {
@@ -825,18 +832,18 @@ void func_L39_0062EF58(S_0062EF58 *s) {
                         }
                         dec;
                     }) ^ 0x10) != 0)) {
-                s->f3E8 = sf;
-                s->q3D0 = buf.q;
-                s->fFD0 = sf;
-                s->vFC0.q = buf.q;
+                hero->f3E8 = stick_heading;
+                hero->q3D0 = buf.q;
+                hero->heading = stick_heading;
+                hero->stick_direction.q = buf.q;
             }
         }
-        func_L31_004F3CA0_0062EF58(s, 0.7f, 0.0f);
-        s->q190 = s->q15A0;
+        func_L31_004F3CA0_0062EF58(hero, 0.7f, 0.0f);
+        hero->q190 = hero->q15A0;
         r = 0.008f;
-        if (s->fFB0 < D_L39_00246010 * 0.020000001f * 0.2f) {
+        if (hero->target_speed < D_L39_00246010 * 0.020000001f * 0.2f) {
             if (((({
-                    u8 *q = &s->b19E6;
+                    u8 *q = &hero->state_type_handle;
                     u32 dec;
                 
                     if (*q == 0) {
@@ -865,22 +872,22 @@ void func_L39_0062EF58(S_0062EF58 *s) {
                     }
                     dec;
                 }) ^ 2) == 0)) {
-                f32 rate = s->f15C4;
+                f32 rate = hero->f15C4;
 
-                len = func_L39_006325D8(s, &s->v120);
+                len = func_L39_006325D8(hero, &hero->velocity);
                 ((f32 (*)(f32 *, f32, f32))func_003C4138)(&len, 0.0f, rate);
-                func_L39_00632298(s, &s->v120, &s->v120, len);
+                func_L39_00632298(hero, &hero->velocity, &hero->velocity, len);
                 return;
             }
-            if (s->h2DA != 0) {
+            if (hero->h2DA != 0) {
                 r = 0.0044f;
-            } else if (s->h1534 != 0) {
+            } else if (hero->h1534 != 0) {
                 r = 0.00080000004f;
             } else {
                 r = 0.0032000002f;
             }
         }
-        func_L39_0062D190(s, r);
+        func_L39_0062D190(hero, r);
     }
 }
 /* localdecomp:end func_L39_0062EF58 */
@@ -897,24 +904,24 @@ typedef struct {
     u8 p00[0x20];
     V4_0062FCF0 v20;
     u8 p30[0x70];
-    V4_0062FCF0 posA0;
+    V4_0062FCF0 position;
     u8 pB0[8];
-    f32 fB8;
+    f32 yaw;
     u8 pBC[0xF04];
-    V4_0062FCF0 vFC0;
-    f32 fFD0;
+    V4_0062FCF0 stick_direction;
+    f32 stick_heading;
     u8 pFD4[0x6C];
-    V4_0062FCF0 v1040;
+    V4_0062FCF0 aim_vector;
     u8 p1050[0x14];
-    T_0062FCF0 *f1064;
+    T_0062FCF0 *aim_target;
     s32 f1068;
-    f32 f106C;
+    f32 aim_yaw;
     u8 p1070[8];
-    T_0062FCF0 *f1078;
+    T_0062FCF0 *locked_target;
     u8 p107C[0x998];
     u8 f1A14;
     u8 p1A15[0xA53];
-    f32 f2468;
+    f32 stick_magnitude;
 } O_0062FCF0;
 
 extern f32 func_0038D160(f32, f32);
@@ -922,39 +929,42 @@ extern void func_L39_00632D78(void *, s32, f32);
 extern T_0062FCF0 *func_L39_00639B70(void *, f32, f32, f32, f32, V4_0062FCF0 *, s32, s32);
 extern void func_L39_00632558(S_62FD10 *, Vec4 *, Vec4 *, f32);
 
-void func_L39_0062FCF0(O_0062FCF0 *obj, f32 a, f32 b, f32 c) {
-    V4_0062FCF0 v;
-    T_0062FCF0 *t;
-    T_0062FCF0 *u;
-    f32 f;
+/* Chooses where the multiplayer hero's attack aims, once: along his facing or the stick, or at a
+   target found by func_L39_00639B70. Stores the target, the heading to it and the aim vector
+   flattened in his frame. */
+void func_L39_0062FCF0(O_0062FCF0 *hero, f32 a, f32 b, f32 c) {
+    V4_0062FCF0 aim_dir;
+    T_0062FCF0 *target;
+    T_0062FCF0 *locked;
+    f32 yaw;
 
-    if (obj->f1068 == 0) {
-        v = obj->v20;
-        f = obj->fB8;
-        if (obj->f2468 > 0.5f) {
-            func_L39_00632D78(obj, 0, 1.0f);
-            obj->f1068 = 1;
-            v = obj->vFC0;
-            obj->f1064 = 0;
-            f = obj->fFD0;
+    if (hero->f1068 == 0) {
+        aim_dir = hero->v20;
+        yaw = hero->yaw;
+        if (hero->stick_magnitude > 0.5f) {
+            func_L39_00632D78(hero, 0, 1.0f);
+            hero->f1068 = 1;
+            aim_dir = hero->stick_direction;
+            hero->aim_target = 0;
+            yaw = hero->stick_heading;
         }
-        if (obj->f1A14 != 0 || (u = obj->f1078) == 0) {
-            t = func_L39_00639B70(obj, a, f, b, c, &v, -1, 0);
+        if (hero->f1A14 != 0 || (locked = hero->locked_target) == 0) {
+            target = func_L39_00639B70(hero, a, yaw, b, c, &aim_dir, -1, 0);
         } else {
-            t = u;
+            target = locked;
         }
-        if (t != 0 && (obj->f1064 == 0 || obj->f1068 != 0)) {
-            obj->f106C = func_0038D160(t->pos.x - obj->posA0.x, t->pos.y - obj->posA0.y);
-            vec_sub_ab(&obj->v1040, &t->pos, &obj->posA0);
-            obj->f1064 = t;
-            if (obj->f1A14 != 0) {
-                obj->f1078 = t;
+        if (target != 0 && (hero->aim_target == 0 || hero->f1068 != 0)) {
+            hero->aim_yaw = func_0038D160(target->pos.x - hero->position.x, target->pos.y - hero->position.y);
+            vec_sub_ab(&hero->aim_vector, &target->pos, &hero->position);
+            hero->aim_target = target;
+            if (hero->f1A14 != 0) {
+                hero->locked_target = target;
             }
         } else {
-            obj->f106C = f;
-            obj->v1040 = v;
+            hero->aim_yaw = yaw;
+            hero->aim_vector = aim_dir;
         }
-        func_L39_00632558((S_62FD10 *)obj, (Vec4 *)&obj->v1040, (Vec4 *)&obj->v1040, 0.0f);
+        func_L39_00632558((S_62FD10 *)hero, (Vec4 *)&hero->aim_vector, (Vec4 *)&hero->aim_vector, 0.0f);
     }
 }
 /* localdecomp:end func_L39_0062FCF0 */

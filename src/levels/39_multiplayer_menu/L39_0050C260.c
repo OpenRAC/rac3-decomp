@@ -1,36 +1,38 @@
 #include "common.h"
 
 /* localdecomp:start func_L39_0050C260 */
-typedef struct { void *f0; u8 pad4[4]; s32 f8; void *fC; } S_0050C260;
-typedef struct { u8 pad0[0x38]; s32 f38; } P_0050C260;
+typedef struct { void *digest; u8 pad4[4]; s32 data_size; void *data; } S_0050C260;
+typedef struct { u8 pad0[0x38]; s32 data_size; } P_0050C260;
 extern void func_0011D534(void *, s32, s32);
 extern void func_L39_004BEF28(void *);
 extern void *func_L39_004BEED8(s32);
 extern void func_L39_004BC6C8(s32, s32, s32, s32, s32);
 
-/* evp_md_ctx_set_digest: Attaches a digest to a context: clears and, when the size differs, frees the old per-digest data block, allocates a new one of the digest's data size (+0x38) and clears it, and stores the digest and the size. Returns 1, or 0 when out of memory (ERR reason 0x21).
- * Parameters: s the context, p the digest. */
+/* Attaches a digest to a context: clears and, when the size differs, frees the old per-digest
+   data block, allocates a new one of the digest's data size (+0x38) and clears it, and stores
+   the digest and the size. Returns 1, or 0 when out of memory (ERR reason 0x21). Parameters: ctx
+   the context, md the digest. */
 s32 func_L39_0050C260(S_0050C260 *ctx, P_0050C260 *md) {
-    if (ctx->f0 != 0) {
-        func_0011D534(ctx->fC, 0, ctx->f8);
-        if (ctx->f8 != md->f38) {
-            func_L39_004BEF28(ctx->fC);
-            ctx->fC = 0;
-            ctx->f8 = 0;
+    if (ctx->digest != 0) {
+        func_0011D534(ctx->data, 0, ctx->data_size);
+        if (ctx->data_size != md->data_size) {
+            func_L39_004BEF28(ctx->data);
+            ctx->data = 0;
+            ctx->data_size = 0;
         }
     }
-    if (md != 0 && ctx->fC == 0) {
-        if ((ctx->fC = func_L39_004BEED8(md->f38)) == 0) {
+    if (md != 0 && ctx->data == 0) {
+        if ((ctx->data = func_L39_004BEED8(md->data_size)) == 0) {
             func_L39_004BC6C8(6, 0x76, 0x21, 0, 0);
             return 0;
         }
     }
-    ctx->f0 = md;
+    ctx->digest = md;
     if (md != 0) {
-        ctx->f8 = md->f38;
+        ctx->data_size = md->data_size;
     }
-    if (ctx->f8 > 0) {
-        func_0011D534(ctx->fC, 0, ctx->f8);
+    if (ctx->data_size > 0) {
+        func_0011D534(ctx->data, 0, ctx->data_size);
     }
     return 1;
 }

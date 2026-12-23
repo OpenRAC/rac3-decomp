@@ -13,19 +13,21 @@ extern void func_003C4C18(void *p, f32 x);
 extern u8 D_001E2E20[];
 __asm__(".extern D_001E2E20, 16");
 
-void func_L20_00442CF8(u8 *arg0) {
-    Loc42 l;
-    f32 k;
-    f32 c21 = 0.08f;
-    f32 c20 = 0.0f;
+/* Draws two flickering billboard glows just off joint 0 of the moby, offset by a fixed
+   direction. */
+void func_L20_00442CF8(u8 *moby) {
+    Loc42 joint;
+    f32 size;
+    f32 scale_step = 0.08f;
+    f32 zero = 0.0f;
 
-    func_003C2EC0(arg0, 0, &l.a);
-    func_0038CF68(&l.c, D_001E2E20, -2.0f);
-    vec_add_ab(&l.c, &l.c, &l.b);
-    k = func_003824E0(1.7f, 1.9f);
-    func_003D9508(&l.c, 0xB, 0x80404080, 1, k, c21, c20);
-    func_003C4C18(&l.c, 0.3f);
-    k = func_003824E0(0.9f, 1.0f);
-    func_003D9508(&l.c, 0xB, 0x80001080, 1, k, c21, c20);
+    func_003C2EC0(moby, 0, &joint.a);
+    func_0038CF68(&joint.c, D_001E2E20, -2.0f);
+    vec_add_ab(&joint.c, &joint.c, &joint.b);
+    size = func_003824E0(1.7f, 1.9f);
+    func_003D9508(&joint.c, 0xB, 0x80404080, 1, size, scale_step, zero);
+    func_003C4C18(&joint.c, 0.3f);
+    size = func_003824E0(0.9f, 1.0f);
+    func_003D9508(&joint.c, 0xB, 0x80001080, 1, size, scale_step, zero);
 }
 /* localdecomp:end func_L20_00442CF8 */

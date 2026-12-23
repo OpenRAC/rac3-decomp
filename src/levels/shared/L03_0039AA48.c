@@ -41,90 +41,92 @@ typedef struct T_0039AA48 {
     f32 f508;
 } T_0039AA48;
 
-void func_L03_0039AA48(u8 *o) {
-    T_0039AA48 *t;
-    f32 s;
-    f32 w;
+/* Updates a moving structure that follows the hero's presence in its cuboid: it lowers, turns
+   its two attachments, then slides them out, and reverses each step when the hero leaves. */
+void func_L03_0039AA48(u8 *moby) {
+    T_0039AA48 *pvars;
+    f32 extension;
+    f32 retraction;
 
-    t = *(T_0039AA48 **)(o + 0x68);
-    func_L03_0039AE90(o);
-    func_L01_0044F450(o, t);
-    switch (o[0x20]) {
+    pvars = *(T_0039AA48 **)(moby + 0x68);
+    func_L03_0039AE90(moby);
+    func_L01_0044F450(moby, pvars);
+    switch (moby[0x20]) {
     case 1:
         break;
     case 2:
-        func_003C41A0(o + 0x18, (u8 *)t + 0x500, D_L03_001DE35C, D_L03_001DE358 * 0.00040000002f, D_L03_001DE358 * 0.00040000002f, D_L03_001DE354 * 0.020000001f);
-        if (*(f32 *)(o + 0x18) <= D_L03_001DE35C) {
-            func_L01_004450F0(o, 3, -1);
+        func_003C41A0(moby + 0x18, (u8 *)pvars + 0x500, D_L03_001DE35C, D_L03_001DE358 * 0.00040000002f, D_L03_001DE358 * 0.00040000002f, D_L03_001DE354 * 0.020000001f);
+        if (*(f32 *)(moby + 0x18) <= D_L03_001DE35C) {
+            func_L01_004450F0(moby, 3, -1);
         }
-        if (func_L03_0039AFB0(o) != 0) {
+        if (func_L03_0039AFB0(moby) != 0) {
             return;
         }
-        func_L01_004450F0(o, 8, -1);
+        func_L01_004450F0(moby, 8, -1);
         return;
     case 3:
-        func_L01_00448890(&t->f4B0, (u8 *)t + 0x504, 0, D_L03_001DE368 * 0.017453292f, D_L03_001DE364 * 0.017453292f * 0.00040000002f, D_L03_001DE364 * 0.017453292f * 0.00040000002f, D_L03_001DE360 * 0.017453292f * 0.020000001f);
-        t->f4D0 = t->f4B0;
-        if (t->f4B0 == D_L03_001DE368 * 0.017453292f) {
-            func_L01_004450F0(o, 4, -1);
+        func_L01_00448890(&pvars->f4B0, (u8 *)pvars + 0x504, 0, D_L03_001DE368 * 0.017453292f, D_L03_001DE364 * 0.017453292f * 0.00040000002f, D_L03_001DE364 * 0.017453292f * 0.00040000002f, D_L03_001DE360 * 0.017453292f * 0.020000001f);
+        pvars->f4D0 = pvars->f4B0;
+        if (pvars->f4B0 == D_L03_001DE368 * 0.017453292f) {
+            func_L01_004450F0(moby, 4, -1);
         }
-        if (func_L03_0039AFB0(o) != 0) {
+        if (func_L03_0039AFB0(moby) != 0) {
             return;
         }
-        func_L01_004450F0(o, 7, -1);
+        func_L01_004450F0(moby, 7, -1);
         return;
     case 4:
-        t->f508 = t->f508 + D_L03_001DE370 * 1.2f;
-        if (1.0f <= t->f508) {
-            t->f508 = 1.0f;
-            func_L01_004450F0(o, 5, -1);
+        pvars->f508 = pvars->f508 + D_L03_001DE370 * 1.2f;
+        if (1.0f <= pvars->f508) {
+            pvars->f508 = 1.0f;
+            func_L01_004450F0(moby, 5, -1);
         }
-        s = (1.0f - func_0038D098(t->f508 * 3.1415927f)) * 0.5f;
-        t->f4E4 = -D_L03_001DE36C * func_0038D0B0(t->f4D0) * s;
-        t->f4E8 = D_L03_001DE36C * func_0038D098(t->f4D0) * s;
-        if (func_L03_0039AFB0(o) != 0) {
+        extension = (1.0f - func_0038D098(pvars->f508 * 3.1415927f)) * 0.5f;
+        pvars->f4E4 = -D_L03_001DE36C * func_0038D0B0(pvars->f4D0) * extension;
+        pvars->f4E8 = D_L03_001DE36C * func_0038D098(pvars->f4D0) * extension;
+        if (func_L03_0039AFB0(moby) != 0) {
             return;
         }
-        func_L01_004450F0(o, 6, -1);
+        func_L01_004450F0(moby, 6, -1);
         return;
     case 5:
-        if (func_L03_0039AFB0(o) != 0) {
+        if (func_L03_0039AFB0(moby) != 0) {
             return;
         }
-        func_L01_004450F0(o, 6, -1);
+        func_L01_004450F0(moby, 6, -1);
         return;
     case 6:
-        t->f508 = t->f508 - D_L03_001DE370 * 1.2f;
-        if (t->f508 <= 0.0f) {
-            t->f508 = 0.0f;
-            func_L01_004450F0(o, 7, -1);
+        pvars->f508 = pvars->f508 - D_L03_001DE370 * 1.2f;
+        if (pvars->f508 <= 0.0f) {
+            pvars->f508 = 0.0f;
+            func_L01_004450F0(moby, 7, -1);
         }
-        w = (1.0f - func_0038D098(t->f508 * 3.1415927f)) * 0.5f;
-        t->f4E4 = -D_L03_001DE36C * func_0038D0B0(t->f4D0) * w;
-        t->f4E8 = D_L03_001DE36C * func_0038D098(t->f4D0) * w;
-        if (func_L03_0039AFB0(o) == 0) {
+        retraction = (1.0f - func_0038D098(pvars->f508 * 3.1415927f)) * 0.5f;
+        pvars->f4E4 = -D_L03_001DE36C * func_0038D0B0(pvars->f4D0) * retraction;
+        pvars->f4E8 = D_L03_001DE36C * func_0038D098(pvars->f4D0) * retraction;
+        if (func_L03_0039AFB0(moby) == 0) {
             return;
         }
-        func_L01_004450F0(o, 4, -1);
+        func_L01_004450F0(moby, 4, -1);
         return;
     case 7:
-        func_L01_00448890(&t->f4B0, (u8 *)t + 0x504, 0, 0.0f, D_L03_001DE364 * 0.017453292f * 0.00040000002f, D_L03_001DE364 * 0.017453292f * 0.00040000002f, D_L03_001DE360 * 0.017453292f * 0.020000001f);
-        t->f4D0 = t->f4B0;
-        if (t->f4B0 == 0.0f) {
-            func_L01_004450F0(o, 8, -1);
+        func_L01_00448890(&pvars->f4B0, (u8 *)pvars + 0x504, 0, 0.0f, D_L03_001DE364 * 0.017453292f * 0.00040000002f, D_L03_001DE364 * 0.017453292f * 0.00040000002f, D_L03_001DE360 * 0.017453292f * 0.020000001f);
+        pvars->f4D0 = pvars->f4B0;
+        if (pvars->f4B0 == 0.0f) {
+            func_L01_004450F0(moby, 8, -1);
         }
-        if (func_L03_0039AFB0(o) == 0) {
+        if (func_L03_0039AFB0(moby) == 0) {
             return;
         }
-        func_L01_004450F0(o, 3, -1);
+        func_L01_004450F0(moby, 3, -1);
         return;
     case 8:
-        func_003C41A0(o + 0x18, (u8 *)t + 0x500, t->f4FC, D_L03_001DE358 * 0.00040000002f, D_L03_001DE358 * 0.00040000002f, D_L03_001DE354 * 0.020000001f);
-        if (t->f4FC <= *(f32 *)(o + 0x18)) {
-            func_L01_004450F0(o, 1, -1);
+        func_003C41A0(moby + 0x18, (u8 *)pvars + 0x500, pvars->f4FC, D_L03_001DE358 * 0.00040000002f, D_L03_001DE358 * 0.00040000002f, D_L03_001DE354 * 0.020000001f);
+        if (pvars->f4FC <= *(f32 *)(moby + 0x18)) {
+            func_L01_004450F0(moby, 1, -1);
         }
-        if (func_L03_0039AFB0(o) != 0) {
-            func_L01_004450F0(o, 2, -1);
+        if (func_L03_0039AFB0(moby) != 0) {
+            func_L01_004450F0(moby, 2, -1);
         }
         return;
     }
@@ -138,29 +140,31 @@ extern void func_L01_0044ED88(void *, void *, s32, s32, s32, s32, s32, s32);
 extern void func_L01_0044F888(void *, s32, s32, void *, s32);
 extern void func_L01_004450F0(u8 *o, s32 a, s32 b);
 
-void func_L03_0039AE90(u8 *m) {
-    u8 *v;
+/* First-frame set-up of the structure: saves its height, places its attachments, links those of
+   classes 0x191F and 0x1920 to their transform slots and goes to state 1. */
+void func_L03_0039AE90(u8 *moby) {
+    u8 *pvars;
     s32 i;
-    if (m[0x20] != 0) {
+    if (moby[0x20] != 0) {
         return;
     }
-    v = *(u8 **)(m + 0x68);
-    *(f32 *)(v + 0x4FC) = *(f32 *)(m + 0x18);
-    *(s32 *)(v + 0x500) = 0;
-    func_L01_0044ED88(m, v, 0xF, *(s32 *)(v + 0x4F0), *(s32 *)(v + 0x4F4), -1, 7, 0);
+    pvars = *(u8 **)(moby + 0x68);
+    *(f32 *)(pvars + 0x4FC) = *(f32 *)(moby + 0x18);
+    *(s32 *)(pvars + 0x500) = 0;
+    func_L01_0044ED88(moby, pvars, 0xF, *(s32 *)(pvars + 0x4F0), *(s32 *)(pvars + 0x4F4), -1, 7, 0);
     for (i = 0; i < 15; i++) {
-        u8 *e = (u8 *)((s32)v + i * 0x50);
-        if (e[0x4C] == 0) {
-            u8 *t = (u8 *)D_L03_001DF99C + (*(s16 *)(e + 0x48) << 8);
-            if (*(s16 *)(t + 0xAA) == 0x191F) {
-                func_L01_0044F888(v, 0, *(s16 *)(e + 0x48), v + 0x4B0, 0);
+        u8 *link = (u8 *)((s32)pvars + i * 0x50);
+        if (link[0x4C] == 0) {
+            u8 *other = (u8 *)D_L03_001DF99C + (*(s16 *)(link + 0x48) << 8);
+            if (*(s16 *)(other + 0xAA) == 0x191F) {
+                func_L01_0044F888(pvars, 0, *(s16 *)(link + 0x48), pvars + 0x4B0, 0);
             }
-            if (*(s16 *)(t + 0xAA) == 0x1920) {
-                func_L01_0044F888(v, 0, *(s16 *)(e + 0x48), v + 0x4D0, 0);
+            if (*(s16 *)(other + 0xAA) == 0x1920) {
+                func_L01_0044F888(pvars, 0, *(s16 *)(link + 0x48), pvars + 0x4D0, 0);
             }
         }
     }
-    func_L01_004450F0(m, 1, -1);
+    func_L01_004450F0(moby, 1, -1);
 }
 /* localdecomp:end func_L03_0039AE90 */
 
@@ -173,14 +177,15 @@ typedef struct {
 extern u8 D_001A4C60[];
 extern s32 func_00382380(void *, s32, s32);
 
-s32 func_L03_0039AFB0(Moby_003998B0 *m) {
-    s32 r;
-    s32 id = *(s32 *)(m->w68 + 1272);
-    if (id == -1) {
-        r = 0;
+/* Returns whether the hero is inside the cuboid numbered at pvars +0x4F8; 0 when there is none. */
+s32 func_L03_0039AFB0(Moby_003998B0 *moby) {
+    s32 inside;
+    s32 cuboid = *(s32 *)(moby->w68 + 1272);
+    if (cuboid == -1) {
+        inside = 0;
     } else {
-        r = func_00382380(D_001A4C60, id, 0) != 0;
+        inside = func_00382380(D_001A4C60, cuboid, 0) != 0;
     }
-    return r;
+    return inside;
 }
 /* localdecomp:end func_L03_0039AFB0 */

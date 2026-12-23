@@ -7,22 +7,24 @@ __asm__(".extern D_L08_001DF258, 4");
 extern s32 D_L08_001DF258;
 extern void func_L01_00445BE0(s32, s32);
 
-void func_L08_003A7A50(u8 *object)
+/* Writes 0 to byte +0xBC of the moby's group, then sets the alert word (pvars +0x2D8) on every
+   member of the same class. Does nothing for a moby without a group. */
+void func_L08_003A7A50(u8 *moby)
 {
-    u16 *p;
-    u8 *entity;
-    if (object[0x21] == 0xFF)
+    u16 *member_list;
+    u8 *member;
+    if (moby[0x21] == 0xFF)
         return;
-    func_L01_00445BE0(object[0x21], 0);
-    p = D_L08_0021BEA0[object[0x21]];
-    while (object[0x21] != 0xFF && object[0x21] <= D_L08_001DF258 && p != 0 &&
-           ((p != 0 && (s16)p[-1] >= 0) || p == D_L08_0021BEA0[object[0x21]])) {
-        entity = D_L08_001DF21C + ((*p & 0x7FFF) << 8);
-        if (entity == 0)
+    func_L01_00445BE0(moby[0x21], 0);
+    member_list = D_L08_0021BEA0[moby[0x21]];
+    while (moby[0x21] != 0xFF && moby[0x21] <= D_L08_001DF258 && member_list != 0 &&
+           ((member_list != 0 && (s16)member_list[-1] >= 0) || member_list == D_L08_0021BEA0[moby[0x21]])) {
+        member = D_L08_001DF21C + ((*member_list & 0x7FFF) << 8);
+        if (member == 0)
             break;
-        if (*(s16 *)(entity + 0xAA) == *(s16 *)(object + 0xAA))
-            *(s32 *)(*(u8 **)(entity + 0x68) + 0x2D8) = 1;
-        p++;
+        if (*(s16 *)(member + 0xAA) == *(s16 *)(moby + 0xAA))
+            *(s32 *)(*(u8 **)(member + 0x68) + 0x2D8) = 1;
+        member_list++;
     }
 }
 /* localdecomp:end func_L08_003A7A50 */

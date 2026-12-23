@@ -14,6 +14,8 @@ extern char *func_L01_0046ABC0(void *, void *, void *, float, float);
 extern float D_L02_001DFA28;
 extern char D_L02_001D66B0;
 
+/* Spawns a splash at a position: sixteen falling drops and sixteen ripples at the height
+   D_L02_001DFA28 + 0.05. */
 void func_L02_00307BB8(void *unused, void *position)
 {
     float vector[4] __attribute__((aligned(16)));
@@ -21,7 +23,7 @@ void func_L02_00307BB8(void *unused, void *position)
     int life, kind;
     char *effect;
     int i;
-    float *data = &D_L02_001DFA28;
+    float *surface_height = &D_L02_001DFA28;
     for (i = 15; i >= 0; --i) {
         angle = func_00382538();
         radius = func_003824E0(0.0f, 0.060000002384185791016f);
@@ -36,7 +38,7 @@ void func_L02_00307BB8(void *unused, void *position)
         func_L01_00443B88(vector, 1.0f, 1.0f);
         vec_add_ab(vector, vector, position);
         vector[2] = D_L02_001DFA28 + 0.05f;
-        effect = func_L01_0046ABC0(vector, &D_L02_001D66B0, data, func_003824E0(0.7f, 1.0f), i == 0 ? 2.0f : -2.0f);
+        effect = func_L01_0046ABC0(vector, &D_L02_001D66B0, surface_height, func_003824E0(0.7f, 1.0f), i == 0 ? 2.0f : -2.0f);
         if (effect != 0)
             *(short *)(effect + 10) = (func_003824E0(30.0f, 60.0f) * 5.0f + 2.0f) / 6.0f;
     }

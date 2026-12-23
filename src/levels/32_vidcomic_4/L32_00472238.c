@@ -17,6 +17,8 @@ extern unsigned char D_00142693[];
 __asm__(".extern D_00142693, 16");
 int func_L01_0041A4F0(void);
 
+/* Refreshes the available flag of every entry in the table at D_L32_002EC698 from its unlock
+   condition: single bits, bit lists or other flags, mostly overridden by challenge mode. */
 void func_L32_00472238(void) {
     int i;
     int j;

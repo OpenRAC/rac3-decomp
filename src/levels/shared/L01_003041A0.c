@@ -25,12 +25,12 @@ typedef struct {
 } Ent40A_003041A0;
 typedef struct {
     u8 p0[0x38];
-    s32 w38;
+    s32 curve_slot;
     u8 p3C[4];
 } Ent40B_003041A0;
 typedef struct {
     u8 p0[0x514];
-    s32 w514;
+    s32 active;
     u8 p518[0x530 - 0x518];
 } Ent530_003041A0;
 typedef struct {
@@ -40,20 +40,20 @@ typedef struct {
     vu0_q q0;
     vu0_q q10;
     u8 p20[0x14];
-    s32 w34;
-    s32 w38;
-    s32 w3C;
-    s32 w40;
-    s32 w44;
-    s32 w48;
+    s32 entity_slot;
+    s32 sound_slot;
+    s32 next_point;
+    s32 ring_full;
+    s32 point_count;
+    s32 newest_point;
     u8 p4C[4];
-    f32 f50;
-    s32 w54;
-    f32 f58;
-    f32 f5C;
-    s32 w60;
+    f32 strength;
+    s32 strength_rate;
+    f32 scroll_1;
+    f32 scroll_2;
+    s32 frames_held;
     s32 w64;
-    s32 w68;
+    s32 sound_cooldown;
 } V_003041A0;
 typedef struct {
     u8 p0[0xBD8];
@@ -63,9 +63,9 @@ typedef struct {
     u8 p1214[0x1224 - 0x1214];
     s32 w1224;
     u8 p1228[0x1430 - 0x1228];
-    u8 *w1430;
+    u8 *target;
     u8 p1434[0x25C0 - 0x1434];
-    u8 *w25C0;
+    u8 *moby;
     s32 w25C4;
     u8 p25C8[0x25ED - 0x25C8];
     u8 b25ED;
@@ -74,8 +74,8 @@ typedef struct {
 } G_003041A0;
 typedef struct {
     u8 p0[0x1A0];
-    s32 w1A0;
-    s32 w1A4;
+    s32 buttons_held;
+    s32 buttons_pressed;
 } H_003041A0;
 extern u8 D_001425C0[];
 extern u8 D_00142A60[];
@@ -121,196 +121,200 @@ extern void func_L01_003068B8(void *);
 extern void func_L01_00404A10_003041A0(void *, void *);
 extern void func_L01_00305AB8(void *);
 
-void func_L01_003041A0(u8 *m) {
-    vu0_v4 vec;
-    vu0_v4 v;
-    Hit_003041A0 info;
+/* Update of the Lava Gun: while the fire button is held and there is ammo, the stream's strength
+   springs up, ammo drains, a damage ball acts at the nozzle and a stream point is added each
+   frame, aimed along the barrel or at the lock-on target. It also sets up the stream and pool
+   arrays on its first frame and registers the draw callback. */
+void func_L01_003041A0(u8 *moby) {
+    vu0_v4 velocity;
+    vu0_v4 direction;
+    Hit_003041A0 hit;
     s32 out;
     s32 j;
-    s32 n;
-    u8 *mc;
-    V_003041A0 *p;
-    Ent40B_003041A0 *x;
+    s32 hit_count;
+    u8 *matrix;
+    V_003041A0 *pvars;
+    Ent40B_003041A0 *point;
     u8 *row;
     s32 i;
-    s32 ok;
-    s32 idx;
+    s32 can_fire;
+    s32 sound_slot;
 
     i = 0;
-    p = *(V_003041A0 **)(m + 0x68);
-    func_0038CAD0(&p->w68);
+    pvars = *(V_003041A0 **)(moby + 0x68);
+    func_0038CAD0(&pvars->sound_cooldown);
     if ((D_L01_002C5600 + D_001425C0[0x11])->b1 >= 2) {
         D_00142A60[0x11] |= 0x20;
     }
     if (D_001A4BE0.w1224 == 3) {
         if (D_L01_001DC5C4 != 0) {
             for (; i < 0x23; i++) {
-                x = &D_L01_001DC5C4[i];
-                if (x->w38 >= 0) {
-                    func_L01_004C8668(x->w38);
-                    x->w38 = -1;
+                point = &D_L01_001DC5C4[i];
+                if (point->curve_slot >= 0) {
+                    func_L01_004C8668(point->curve_slot);
+                    point->curve_slot = -1;
                 }
             }
         }
     }
-    if (m[0x20] == 0) {
-        p->w34 = func_L01_004572B0(m, 0, &out);
-        D_L01_001DC5C8 = (Ent530_003041A0 *)func_L01_00457480(*(s16 *)(m + 0xAA), p->w34);
+    if (moby[0x20] == 0) {
+        pvars->entity_slot = func_L01_004572B0(moby, 0, &out);
+        D_L01_001DC5C8 = (Ent530_003041A0 *)func_L01_00457480(*(s16 *)(moby + 0xAA), pvars->entity_slot);
         D_L01_001DC5C0 = (Ent40A_003041A0 *)func_L01_00304A58((s32)D_L01_001DC5C8 + 0x33E0);
         D_L01_001DC5C4 = (Ent40B_003041A0 *)func_L01_00304A58((s32)D_L01_001DC5C0 + 0x1F40);
         for (i = 0; i < 0x7D; i++) {
             D_L01_001DC5C0[i].w30 = 1;
         }
         for (i = 0; i < 10; i++) {
-            D_L01_001DC5C8[i].w514 = 0;
+            D_L01_001DC5C8[i].active = 0;
         }
         for (i = 0; i < 0x23; i++) {
-            D_L01_001DC5C4[i].w38 = -1;
+            D_L01_001DC5C4[i].curve_slot = -1;
         }
-        p->w3C = 0;
-        p->w48 = 0;
-        p->w40 = 0;
-        p->w44 = 0;
-        p->w54 = 0;
-        p->f50 = 0;
-        p->f58 = 0;
-        p->f5C = 0;
-        p->w60 = 0;
-        p->w64 = 0;
-        m[0x20] = 1;
-        p->w38 = -1;
+        pvars->next_point = 0;
+        pvars->newest_point = 0;
+        pvars->ring_full = 0;
+        pvars->point_count = 0;
+        pvars->strength_rate = 0;
+        pvars->strength = 0;
+        pvars->scroll_1 = 0;
+        pvars->scroll_2 = 0;
+        pvars->frames_held = 0;
+        pvars->w64 = 0;
+        moby[0x20] = 1;
+        pvars->sound_slot = -1;
     }
     if (D_001A4BE0.w1224 == 3) {
-        idx = p->w38;
-        if (idx != -1) {
-            row = (u8 *)&D_001A30B0[idx];
-            if (*(u8 **)(row + 0xDC) == m && row[0xD0] != 0) {
-                func_003A4F28(idx);
+        sound_slot = pvars->sound_slot;
+        if (sound_slot != -1) {
+            row = (u8 *)&D_001A30B0[sound_slot];
+            if (*(u8 **)(row + 0xDC) == moby && row[0xD0] != 0) {
+                func_003A4F28(sound_slot);
             }
         }
-        p->w38 = -1;
+        pvars->sound_slot = -1;
         return;
     }
-    func_003C2F58(m, 0, p);
-    ok = 1;
+    func_003C2F58(moby, 0, pvars);
+    can_fire = 1;
     if (D_001A4BE0.w25C4 == 0x1D) {
         if (func_0038CAD0(&D_001A4BE0.w28BC) == 0) {
-            ok = 0;
+            can_fire = 0;
         }
     } else {
         D_001A4BE0.w28BC = 0x21;
     }
-    if ((D_001D52FC->w1A0 & D_001A4BE0.w1210) != 0 && ok != 0 && func_L01_005119E0(-1) != 0 &&
+    if ((D_001D52FC->buttons_held & D_001A4BE0.w1210) != 0 && can_fire != 0 && func_L01_005119E0(-1) != 0 &&
         D_001A4BE0.b25ED == 0) {
-        func_L01_004482A0(&p->f50, &p->w54, 10.0f, 0.009000001f, 0.0024f, 12.0f);
-        if (p->w60 % 10 == 0) {
+        func_L01_004482A0(&pvars->strength, &pvars->strength_rate, 10.0f, 0.009000001f, 0.0024f, 12.0f);
+        if (pvars->frames_held % 10 == 0) {
             func_L01_005118D0(-1, 1);
         }
-        p->w60 = p->w60 + 1;
-        if (func_L01_004AA710(m, p->w38) == 0) {
-            p->w38 = func_003A52A0(0, 4, m);
+        pvars->frames_held = pvars->frames_held + 1;
+        if (func_L01_004AA710(moby, pvars->sound_slot) == 0) {
+            pvars->sound_slot = func_003A52A0(0, 4, moby);
         }
-        n = func_003D4D00(p, 0x10, m, 0, 0.5f);
-        if (n != 0 && p->w68 == 0) {
+        hit_count = func_003D4D00(pvars, 0x10, moby, 0, 0.5f);
+        if (hit_count != 0 && pvars->sound_cooldown == 0) {
             if ((D_L01_002C5600 + D_001425C0[0x11])->b1 >= 4) {
-                p->w68 = 7;
-                func_L01_004AAC98(1, 0, m, 0xC59);
+                pvars->sound_cooldown = 7;
+                func_L01_004AAC98(1, 0, moby, 0xC59);
             } else {
-                p->w68 = 7;
-                func_L01_004AAC98(1, 0, m, 0x5C9);
+                pvars->sound_cooldown = 7;
+                func_L01_004AAC98(1, 0, moby, 0x5C9);
             }
         }
-        mc = m + 0xC0;
-        for (j = 0; j < n; j++) {
-            if (D_L01_001EEA80[j] != D_001A4BE0.w25C0) {
-                vec_sub_ab(&v, D_L01_001EEA80[j] + 0x10, m + 0x10);
-                func_0038CF68(&v, &v, 1.0f);
-                func_0038CF68(&info, &info, 1.0f);
+        matrix = moby + 0xC0;
+        for (j = 0; j < hit_count; j++) {
+            if (D_L01_001EEA80[j] != D_001A4BE0.moby) {
+                vec_sub_ab(&direction, D_L01_001EEA80[j] + 0x10, moby + 0x10);
+                func_0038CF68(&direction, &direction, 1.0f);
+                func_0038CF68(&hit, &hit, 1.0f);
                 if ((D_L01_002C5600 + D_001425C0[0x11])->b1 >= 4) {
-                    func_L01_00446760(&info, m, 0x11010000, (D_L01_002C5600 + D_001425C0[0x11])->f6C, &v);
+                    func_L01_00446760(&hit, moby, 0x11010000, (D_L01_002C5600 + D_001425C0[0x11])->f6C, &direction);
                 } else {
-                    func_L01_00446760(&info, m, 0x01110000, (D_L01_002C5600 + D_001425C0[0x11])->f6C, &v);
+                    func_L01_00446760(&hit, moby, 0x01110000, (D_L01_002C5600 + D_001425C0[0x11])->f6C, &direction);
                 }
-                info.v = *(vu0_v4 *)&v;
-                info.v.w = 5627.925f;
-                info.w20 = 1;
-                info.b18 = 9;
-                info.b19 = 1;
-                info.h1A = *(u16 *)(D_L01_001EEA80[j] + 0xAA);
-                func_L01_00446978(D_L01_001EEA80[j], &info);
-                if (p->w68 == 0) {
+                hit.v = *(vu0_v4 *)&direction;
+                hit.v.w = 5627.925f;
+                hit.w20 = 1;
+                hit.b18 = 9;
+                hit.b19 = 1;
+                hit.h1A = *(u16 *)(D_L01_001EEA80[j] + 0xAA);
+                func_L01_00446978(D_L01_001EEA80[j], &hit);
+                if (pvars->sound_cooldown == 0) {
                     if ((D_L01_002C5600 + D_001425C0[0x11])->b1 >= 4) {
-                        p->w68 = 7;
-                        func_L01_004AAC98(1, 0, m, 0xC59);
+                        pvars->sound_cooldown = 7;
+                        func_L01_004AAC98(1, 0, moby, 0xC59);
                     } else {
-                        p->w68 = 7;
-                        func_L01_004AAC98(1, 0, m, 0x5C9);
+                        pvars->sound_cooldown = 7;
+                        func_L01_004AAC98(1, 0, moby, 0x5C9);
                     }
                 }
             }
         }
     } else {
-        idx = p->w38;
-        if (idx != -1) {
-            row = (u8 *)&D_001A30B0[idx];
-            if (*(u8 **)(row + 0xDC) == m && row[0xD0] != 0) {
-                func_003A4F28(idx);
+        sound_slot = pvars->sound_slot;
+        if (sound_slot != -1) {
+            row = (u8 *)&D_001A30B0[sound_slot];
+            if (*(u8 **)(row + 0xDC) == moby && row[0xD0] != 0) {
+                func_003A4F28(sound_slot);
             }
         }
-        p->w38 = -1;
-        if ((D_001D52FC->w1A4 & D_001A4BE0.w1210) != 0 && func_L01_005119E0(-1) == 0 && D_001A4BE0.b25ED == 0) {
-            func_003A52A0(2, 0, m);
+        pvars->sound_slot = -1;
+        if ((D_001D52FC->buttons_pressed & D_001A4BE0.w1210) != 0 && func_L01_005119E0(-1) == 0 && D_001A4BE0.b25ED == 0) {
+            func_003A52A0(2, 0, moby);
         }
-        mc = m + 0xC0;
-        func_L01_004482A0(&p->f50, &p->w54, 0.0f, 0.072000004f, 0.012f, 0.15f);
-        p->w60 = 0;
+        matrix = moby + 0xC0;
+        func_L01_004482A0(&pvars->strength, &pvars->strength_rate, 0.0f, 0.072000004f, 0.012f, 0.15f);
+        pvars->frames_held = 0;
     }
     if (D_001A4BE0.w25C4 == 1) {
         func_L01_005003D0(0x1D, 1);
     }
-    func_003C2F58(m, 0, p);
-    qzero(&vec);
-    vec.y = -1.0f;
-    func_0038D000(&vec, &vec, mc);
-    vec.z = vec.z + 0.02f;
-    func_0038CF68(&vec, &vec, p->f50 * 0.05f);
-    if (D_001A4BE0.w1430 != 0) {
-        D_001A4BE0.wBD8 = (s32)D_001A4BE0.w1430;
-        func_L01_00457588(D_001A4BE0.w1430, p, &vec, p->f50 * 0.05f);
+    func_003C2F58(moby, 0, pvars);
+    qzero(&velocity);
+    velocity.y = -1.0f;
+    func_0038D000(&velocity, &velocity, matrix);
+    velocity.z = velocity.z + 0.02f;
+    func_0038CF68(&velocity, &velocity, pvars->strength * 0.05f);
+    if (D_001A4BE0.target != 0) {
+        D_001A4BE0.wBD8 = (s32)D_001A4BE0.target;
+        func_L01_00457588(D_001A4BE0.target, pvars, &velocity, pvars->strength * 0.05f);
         if (D_L01_001D673C != 0) {
-            func_0038CE20(&v, m + 0xE0, 0.02f);
-            vec_add_ab(&vec, &vec, &v);
+            func_0038CE20(&direction, moby + 0xE0, 0.02f);
+            vec_add_ab(&velocity, &velocity, &direction);
         } else {
-            vec.z = vec.z + 0.02f;
+            velocity.z = velocity.z + 0.02f;
         }
     }
-    p->q10 = p->q0;
+    pvars->q10 = pvars->q0;
     if (D_001A4BE0.w25C4 != 0) {
-        func_0038D890(&vec, &vec, D_001A4BE0.w25C0 + 0xD0, -0.09817477f);
+        func_0038D890(&velocity, &velocity, D_001A4BE0.moby + 0xD0, -0.09817477f);
     }
-    if (p->f50 != 0.0f) {
-        func_L01_003057A0(m, p, &vec, 0x21);
+    if (pvars->strength != 0.0f) {
+        func_L01_003057A0(moby, pvars, &velocity, 0x21);
     }
-    p->f58 = p->f58 - 0.1f;
-    if (p->f58 <= -8.0f) {
-        p->f58 = p->f58 + 8.0f;
+    pvars->scroll_1 = pvars->scroll_1 - 0.1f;
+    if (pvars->scroll_1 <= -8.0f) {
+        pvars->scroll_1 = pvars->scroll_1 + 8.0f;
     }
-    p->f5C = p->f5C - 0.025f;
-    if (p->f5C <= -8.0f) {
-        p->f5C = p->f5C + 8.0f;
+    pvars->scroll_2 = pvars->scroll_2 - 0.025f;
+    if (pvars->scroll_2 <= -8.0f) {
+        pvars->scroll_2 = pvars->scroll_2 + 8.0f;
     }
-    if (p->f50 != 0.0f) {
-        func_L01_00304C48(m);
-        func_L01_00304AA0(m);
+    if (pvars->strength != 0.0f) {
+        func_L01_00304C48(moby);
+        func_L01_00304AA0(moby);
     } else {
-        p->w44 = 0;
-        p->w3C = 0;
-        p->w48 = 0;
-        p->w40 = 0;
+        pvars->point_count = 0;
+        pvars->next_point = 0;
+        pvars->newest_point = 0;
+        pvars->ring_full = 0;
     }
-    func_L01_003068B8(m);
-    if (D_L01_001D6694 != 2 && m[0x31] != 0) {
-        func_L01_00404A10_003041A0(func_L01_00305AB8, m);
+    func_L01_003068B8(moby);
+    if (D_L01_001D6694 != 2 && moby[0x31] != 0) {
+        func_L01_00404A10_003041A0(func_L01_00305AB8, moby);
     }
 }
 /* localdecomp:end func_L01_003041A0 */

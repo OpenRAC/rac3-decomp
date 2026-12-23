@@ -128,16 +128,18 @@ extern u32 func_00132888_001349F8(S_1349F8 *, s32);
 extern u8 D_00151FB8[];
 
 /* localdecomp:start func_00134BC8 */
-void func_00134BC8(S_1346E8 *s) {
+/* Waits for the IPU only if it is busy and has not flagged an error code. */
+void func_00134BC8(S_1346E8 *dec) {
     if ((*(volatile u32 *)0x10002010 & 0x80004000) == 0x80000000) {
-        func_001325A0(s);
+        func_001325A0(dec);
     }
 }
 /* localdecomp:end func_00134BC8 */
 
 /* localdecomp:start func_00134C00 */
 extern void func_00132A00();
-void func_00134C00(void *s, s32 n) {
-    func_00132A00(s, n);
+/* Skips n bits of the video stream. */
+void func_00134C00(void *dec, s32 bit_count) {
+    func_00132A00(dec, bit_count);
 }
 /* localdecomp:end func_00134C00 */

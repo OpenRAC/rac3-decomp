@@ -72,117 +72,119 @@ extern s32 func_0038CAD0(void *);
 extern void func_L01_00404A10(void *, void *);
 extern void func_L39_00520350(char *);
 
-void func_L39_0051F740(char *obj)
+/* Update of the second kind of multiplayer explosion (class 0x1091): as func_L39_0051E370, but
+   with half the damage radius and no line-of-sight test, and it draws its shock dome. */
+void func_L39_0051F740(char *moby)
 {
-    vu0_v4 pos;
-    vu0_v4 t;
-    Dmg_0051F740 dmg;
+    vu0_v4 center;
+    vu0_v4 tmp;
+    Dmg_0051F740 damage;
     u8 local[16];
-    Data_0051F740 *data = *(Data_0051F740 **)(obj + 0x68);
-    f32 f;
-    f32 k;
-    f32 g;
-    s32 n;
-    s32 id;
+    Data_0051F740 *pvars = *(Data_0051F740 **)(moby + 0x68);
+    f32 fade;
+    f32 radius;
+    f32 time_left;
+    s32 count;
+    s32 player_id;
     s32 i;
-    char *at;
-    u8 *p;
-    Tab_0051F740 *e;
+    char *position;
+    u8 *player;
+    Tab_0051F740 *weapon;
 
-    if (*(u8 *)(obj + 0x20) != 0 &&
-        func_L01_00457458(*(s16 *)(obj + 0xAA), data->i28) == 0) {
-        func_003C2880(obj);
+    if (*(u8 *)(moby + 0x20) != 0 &&
+        func_L01_00457458(*(s16 *)(moby + 0xAA), pvars->i28) == 0) {
+        func_003C2880(moby);
         return;
     }
-    switch (*(u8 *)(obj + 0x20)) {
+    switch (*(u8 *)(moby + 0x20)) {
     case 0:
-        *(u8 *)(obj + 0x20) = 1;
-        data->f10 = 0.0f;
-        data->i14 = 0x11;
-        data->f18 = 0.80000007f;
-        data->i1C = 0x7F;
-        data->i24 = 0x6F;
-        data->i28 = func_L01_004572B0(obj, 0, local);
-        func_L01_00457480(*(s16 *)(obj + 0xAA), data->i28);
-        pos = *(vu0_v4 *)(obj + 0x10);
-        pos.z += 1.0f;
-        func_L39_0051FD90(obj, obj + 0x10);
-        if (data->p30 != 0) {
-            t = pos;
-            t.w = 2.0f;
-            if (func_L39_005BE900(&t, 0, 100.0f) != -1) {
-                (D_L39_0024DE80 + (data->p30)[0x24C9])->f20 = 0.45f;
-                (D_L39_0024DE80 + (data->p30)[0x24C9])->w28 = 0x21;
-                (D_L39_0024DE80 + (data->p30)[0x24C9])->w2C = 0;
+        *(u8 *)(moby + 0x20) = 1;
+        pvars->f10 = 0.0f;
+        pvars->i14 = 0x11;
+        pvars->f18 = 0.80000007f;
+        pvars->i1C = 0x7F;
+        pvars->i24 = 0x6F;
+        pvars->i28 = func_L01_004572B0(moby, 0, local);
+        func_L01_00457480(*(s16 *)(moby + 0xAA), pvars->i28);
+        center = *(vu0_v4 *)(moby + 0x10);
+        center.z += 1.0f;
+        func_L39_0051FD90(moby, moby + 0x10);
+        if (pvars->p30 != 0) {
+            tmp = center;
+            tmp.w = 2.0f;
+            if (func_L39_005BE900(&tmp, 0, 100.0f) != -1) {
+                (D_L39_0024DE80 + (pvars->p30)[0x24C9])->f20 = 0.45f;
+                (D_L39_0024DE80 + (pvars->p30)[0x24C9])->w28 = 0x21;
+                (D_L39_0024DE80 + (pvars->p30)[0x24C9])->w2C = 0;
             }
         }
     case 1:
-        data->i24 -= 5;
-        if (data->i24 < 0)
-            data->i24 = 0;
-        at = obj + 0x10;
-        g = (f32)data->i14 / 17.0f;
-        data->f10 += data->f18;
-        k = (1.0f - g) * 6.0f + 0.001f;
-        id = *(s32 *)(data->p30 + 0x2544);
-        p = D_L39_0024CE20[id];
-        id = p != 0 ? *(s32 *)(p + 0x2548) : -1;
-        func_L39_005FFDF8(id);
-        n = func_003D4D00(at, 0, obj, 0, k);
+        pvars->i24 -= 5;
+        if (pvars->i24 < 0)
+            pvars->i24 = 0;
+        position = moby + 0x10;
+        time_left = (f32)pvars->i14 / 17.0f;
+        pvars->f10 += pvars->f18;
+        radius = (1.0f - time_left) * 6.0f + 0.001f;
+        player_id = *(s32 *)(pvars->p30 + 0x2544);
+        player = D_L39_0024CE20[player_id];
+        player_id = player != 0 ? *(s32 *)(player + 0x2548) : -1;
+        func_L39_005FFDF8(player_id);
+        count = func_003D4D00(position, 0, moby, 0, radius);
         func_L39_005FFE78();
-        for (i = 0; i < n; i++) {
+        for (i = 0; i < count; i++) {
             Tab_0051F740 *tab = D_L39_0049C890;
             Tab_0051F740 *def = &D_L39_0049C890[5];
 
             if (func_00382348(D_L39_002637C0[i]) == 0 && (*(u16 *)(D_L39_002637C0[i] + 0x34) & 0x4000) == 0)
                 continue;
-            if (data->p30 == 0 || D_L39_002637C0[i] == *(u8 **)(data->p30 + 0x2524)) {
+            if (pvars->p30 == 0 || D_L39_002637C0[i] == *(u8 **)(pvars->p30 + 0x2524)) {
                 if (*(s16 *)(D_L39_002637C0[i] + 0xAA) != 0x1068)
                     continue;
             }
             if (*(s16 *)(D_L39_002637C0[i] + 0xAA) == 0xA5A)
                 continue;
-            vec_sub_ba(&t, D_L39_002637C0[i] + 0x10, obj + 0x10);
-            func_0038CF68(&t, &t, 1.0f);
-            func_0038CF68(&dmg, &dmg, 1.0f);
-            if (func_L39_00648AE0(data->p30, 5) != 0)
-                e = &D_L39_0049C890[def->x21];
+            vec_sub_ba(&tmp, D_L39_002637C0[i] + 0x10, moby + 0x10);
+            func_0038CF68(&tmp, &tmp, 1.0f);
+            func_0038CF68(&damage, &damage, 1.0f);
+            if (func_L39_00648AE0(pvars->p30, 5) != 0)
+                weapon = &D_L39_0049C890[def->x21];
             else
-                e = &tab[5];
-            func_L01_00446760(&dmg, obj, 0x1030001, e->f34, &t);
-            dmg.v = t;
-            dmg.w20 = 1;
-            dmg.v.w = 5627.925f;
-            dmg.b18 = 5;
-            dmg.b19 = 3;
-            dmg.h1A = *(u16 *)(D_L39_002637C0[i] + 0xAA);
-            dmg.w28 = data->i2C;
-            func_L01_00446978(D_L39_002637C0[i], &dmg);
+                weapon = &tab[5];
+            func_L01_00446760(&damage, moby, 0x1030001, weapon->f34, &tmp);
+            damage.v = tmp;
+            damage.w20 = 1;
+            damage.v.w = 5627.925f;
+            damage.b18 = 5;
+            damage.b19 = 3;
+            damage.h1A = *(u16 *)(D_L39_002637C0[i] + 0xAA);
+            damage.w28 = pvars->i2C;
+            func_L01_00446978(D_L39_002637C0[i], &damage);
         }
-        if (func_0038CAD0(&data->i14) != 0) {
-            *(u8 *)(obj + 0x20) = 2;
-            data->i14 = 0x21;
+        if (func_0038CAD0(&pvars->i14) != 0) {
+            *(u8 *)(moby + 0x20) = 2;
+            pvars->i14 = 0x21;
         }
         break;
     case 2:
-        data->f10 += data->f18;
-        f = (f32)data->i14 / 40.0f;
-        if (func_0038CAD0(&data->i14) != 0) {
-            if (data->i1C != 0) {
-                data->i1C -= 1;
+        pvars->f10 += pvars->f18;
+        fade = (f32)pvars->i14 / 40.0f;
+        if (func_0038CAD0(&pvars->i14) != 0) {
+            if (pvars->i1C != 0) {
+                pvars->i1C -= 1;
             } else {
-                data->i1C = 0;
-                *(u8 *)(obj + 0x20) = 6;
+                pvars->i1C = 0;
+                *(u8 *)(moby + 0x20) = 6;
             }
         } else {
-            data->i1C = (s32)(f * 127.0f);
+            pvars->i1C = (s32)(fade * 127.0f);
         }
         break;
     case 6:
-        data->f10 += data->f18;
-        func_003C2880(obj);
+        pvars->f10 += pvars->f18;
+        func_003C2880(moby);
         return;
     }
-    func_L01_00404A10(func_L39_00520350, obj);
+    func_L01_00404A10(func_L39_00520350, moby);
 }
 /* localdecomp:end func_L39_0051F740 */

@@ -13,43 +13,46 @@ extern u8 *func_003C24B0(s32, s32);
 extern void func_003C7C38(u8 *);
 extern void func_003C2880(u8 *);
 
-void func_L19_003CDB98(u8 *self) {
-    u8 *d = *(u8 **)(self + 0x68);
-    u8 *n;
-    V4_3CDB98 v;
-    V4_3CDB98 *pv;
+/* Update of a breakable enemy or object with health in pvars+0x30. When the health runs out it
+   throws its bangles as debris, spawns a class 0x1DF4 moby with the same transform in its place
+   and removes itself. */
+void func_L19_003CDB98(u8 *moby) {
+    u8 *pvars = *(u8 **)(moby + 0x68);
+    u8 *wreck;
+    V4_3CDB98 axis;
+    V4_3CDB98 *axis_ptr;
 
-    if (self[0x20] == 0) {
-        u16 a;
-        s32 b;
-        func_L01_00439880(self, &a, &b);
-        *(u16 *)(self + 0x7C) = a;
-        if (*(f32 *)(d + 0x30) <= 0.0f) *(f32 *)(d + 0x30) = 30.0f;
-        if (*(s16 *)(d + 0x34) <= 0) *(f32 *)(d + 0x30) = 30.0f;
-        func_L01_004450F0(self, 1, -1);
+    if (moby[0x20] == 0) {
+        u16 bangle_mask;
+        s32 bangle_count;
+        func_L01_00439880(moby, &bangle_mask, &bangle_count);
+        *(u16 *)(moby + 0x7C) = bangle_mask;
+        if (*(f32 *)(pvars + 0x30) <= 0.0f) *(f32 *)(pvars + 0x30) = 30.0f;
+        if (*(s16 *)(pvars + 0x34) <= 0) *(f32 *)(pvars + 0x30) = 30.0f;
+        func_L01_004450F0(moby, 1, -1);
     }
-    if (func_L01_00452F78(self, 0, 0, 0) != 0) {
-        *(u16 *)(d + 0x36) = *(u16 *)(d + 0x150);
+    if (func_L01_00452F78(moby, 0, 0, 0) != 0) {
+        *(u16 *)(pvars + 0x36) = *(u16 *)(pvars + 0x150);
     }
-    if (*(f32 *)(d + 0x30) <= 0.0f) {
-        pv = &v;
-        *pv = *(V4_3CDB98 *)(self + 0xE0);
-        func_0038CF68(pv, pv, 0.040000003f);
-        func_L01_00451FE0(self, *(u16 *)(self + 0x7C), pv, 0xFF, 0xB4, 0, 0, 0x23, 0, 3,
+    if (*(f32 *)(pvars + 0x30) <= 0.0f) {
+        axis_ptr = &axis;
+        *axis_ptr = *(V4_3CDB98 *)(moby + 0xE0);
+        func_0038CF68(axis_ptr, axis_ptr, 0.040000003f);
+        func_L01_00451FE0(moby, *(u16 *)(moby + 0x7C), axis_ptr, 0xFF, 0xB4, 0, 0, 0x23, 0, 3,
                           3.0f, 6.0f, 3.0f, 6.0f, -1.0f, -1.0f, 1.0f, 1.0f);
-        n = func_003C24B0(0x1DF4, 0x80);
-        *(u128_t_3CDB98 *)(n + 0x10) = *(u128_t_3CDB98 *)(self + 0x10);
-        *(u128_t_3CDB98 *)(n + 0xF0) = *(u128_t_3CDB98 *)(self + 0xF0);
-        *(u128_t_3CDB98 *)(n + 0xC0) = *(u128_t_3CDB98 *)(self + 0xC0);
-        *(u128_t_3CDB98 *)(n + 0xD0) = *(u128_t_3CDB98 *)(self + 0xD0);
-        *(u128_t_3CDB98 *)(n + 0xE0) = *(u128_t_3CDB98 *)(self + 0xE0);
-        n[0x30] = self[0x30];
-        *(u16 *)(n + 0x32) = *(u16 *)(self + 0x32);
-        *(u16 *)(n + 0x34) &= 0xFFFE;
-        n[0x31] = 1;
-        *(s32 *)(n + 0x98) = *(s32 *)(*(u8 **)(n + 0x24) + 0x10);
-        func_003C7C38(n);
-        func_003C2880(self);
+        wreck = func_003C24B0(0x1DF4, 0x80);
+        *(u128_t_3CDB98 *)(wreck + 0x10) = *(u128_t_3CDB98 *)(moby + 0x10);
+        *(u128_t_3CDB98 *)(wreck + 0xF0) = *(u128_t_3CDB98 *)(moby + 0xF0);
+        *(u128_t_3CDB98 *)(wreck + 0xC0) = *(u128_t_3CDB98 *)(moby + 0xC0);
+        *(u128_t_3CDB98 *)(wreck + 0xD0) = *(u128_t_3CDB98 *)(moby + 0xD0);
+        *(u128_t_3CDB98 *)(wreck + 0xE0) = *(u128_t_3CDB98 *)(moby + 0xE0);
+        wreck[0x30] = moby[0x30];
+        *(u16 *)(wreck + 0x32) = *(u16 *)(moby + 0x32);
+        *(u16 *)(wreck + 0x34) &= 0xFFFE;
+        wreck[0x31] = 1;
+        *(s32 *)(wreck + 0x98) = *(s32 *)(*(u8 **)(wreck + 0x24) + 0x10);
+        func_003C7C38(wreck);
+        func_003C2880(moby);
     }
 }
 /* localdecomp:end func_L19_003CDB98 */

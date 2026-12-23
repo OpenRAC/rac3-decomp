@@ -10,8 +10,9 @@ extern void func_L30_00350970(u8 *);
 extern void func_L30_0034DAC0(u8 *p);
 extern void func_003C2880(u8 *p);
 
-void func_L30_00350970(u8 *a) {
-    func_L30_0034DAC0(*(u8 **)(a + 104) + 16);
-    func_003C2880(a);
+/* Releases the shot's light (the handle at pvars +0x10) and removes the moby. */
+void func_L30_00350970(u8 *moby) {
+    func_L30_0034DAC0(*(u8 **)(moby + 104) + 16);
+    func_003C2880(moby);
 }
 /* localdecomp:end func_L30_00350970 */

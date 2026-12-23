@@ -8,7 +8,9 @@ extern void *func_003EEB18();
 extern void func_003EDD40(void);
 extern unsigned char D_001D9738[];
 
-void *func_003EEB18(unsigned char *object) {
+/* Constructs a frame element (a rectangle outline): a base element, half the parent's size, with
+   bars 0.01 thick in color 0x80F00000 and no update callback. Returns it. */
+void *func_003EEB18(unsigned char *element) {
     /* FAKEMATCH: register pins; plain C leaves the vtable in $v0 and the result move after its store (every plain wording tried gave 4-6 differences) */
     register float half __asm__("$f0");
     register float small __asm__("$f1");
@@ -21,18 +23,18 @@ void *func_003EEB18(unsigned char *object) {
     vtable = D_001D9738;
     small = 0.01f;
     color = 0x80F00000;
-    result = object;
+    result = element;
     /* FAKEMATCH: empty asm barrier; keeps the result move before the vtable store */
     __asm__ volatile("" : "+r"(result));
-    *(void **)(object + 8) = vtable;
-    *(int *)(object + 0x30) = color;
-    *(float *)(object + 0x18) = half;
-    *(float *)(object + 0x34) = small;
-    *(float *)(object + 0x1C) = half;
-    *(float *)(object + 0x38) = small;
-    *(int *)(object + 0x2C) = 0;
+    *(void **)(element + 8) = vtable;
+    *(int *)(element + 0x30) = color;
+    *(float *)(element + 0x18) = half;
+    *(float *)(element + 0x34) = small;
+    *(float *)(element + 0x1C) = half;
+    *(float *)(element + 0x38) = small;
+    *(int *)(element + 0x2C) = 0;
     /* FAKEMATCH: empty asm barrier; keeps object live in $s0 to the end */
-    __asm__ volatile("" : "+r"(object));
+    __asm__ volatile("" : "+r"(element));
     return result;
 }
 /* localdecomp:end func_003EEB18 */

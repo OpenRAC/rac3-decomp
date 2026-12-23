@@ -174,56 +174,59 @@ extern void func_00390CC8(void);
 extern void func_00390CA8(void);
 extern void func_00391240_00394620(s32, s32, unsigned long, u8 *, s32, s32, f32);
 
-s32 func_00394620(P_00394620 *p) {
-    s32 col;
+/* Draws the quick-select ring's details for the selected weapon: ammo, XP bar, name (split over
+   two lines at a hyphen or space) and level text, and drives the ring's highlight and alpha.
+   Returns the widget's width. */
+s32 func_00394620(P_00394620 *ring) {
+    s32 color;
     char buf[0x50];
-    u8 *st;
-    T_00394620 t;
+    u8 *fade;
+    T_00394620 weapon_row;
     s32 x;
     s32 y;
-    f32 a;
-    f32 b;
-    f32 ab;
-    s32 w;
+    f32 open_fraction;
+    f32 name_fraction;
+    f32 text_fade;
+    s32 ring_alpha;
     s32 i;
     s32 sel;
     s32 id;
-    s32 saved;
+    s32 saved_font;
     s32 n;
-    s32 cnt;
-    s32 has;
-    f32 fcnt;
-    f32 fcur;
-    f32 frac;
-    s32 base;
-    u32 alpha;
-    u8 *str;
-    u8 *q;
+    s32 xp_needed;
+    s32 has_level;
+    f32 xp_needed_f;
+    f32 xp;
+    f32 xp_fraction;
+    s32 level_start_xp;
+    u32 shadow_color;
+    u8 *name;
+    u8 *second_line;
     s32 j;
-    s32 len;
-    s32 split;
-    s32 yy;
-    s32 msg;
+    s32 name_length;
+    s32 split_at;
+    s32 name_y;
+    s32 level_text;
 
-    st = p->st;
-    a = st[0] * 0.125f;
-    if (a > 1.0f) {
-        a = 1.0f;
-    } else if (a < 0.0f) {
-        a = 0.0f;
+    fade = ring->st;
+    open_fraction = fade[0] * 0.125f;
+    if (open_fraction > 1.0f) {
+        open_fraction = 1.0f;
+    } else if (open_fraction < 0.0f) {
+        open_fraction = 0.0f;
     }
-    b = st[1] * 0.125f;
-    if (b > 1.0f) {
-        b = 1.0f;
-    } else if (b < 0.0f) {
-        b = 0.0f;
+    name_fraction = fade[1] * 0.125f;
+    if (name_fraction > 1.0f) {
+        name_fraction = 1.0f;
+    } else if (name_fraction < 0.0f) {
+        name_fraction = 0.0f;
     }
-    x = p->x;
-    y = p->y;
-    w = a * 128.0f;
-    func_00393620((S_38EDE8 *)p, &x, &y);
+    x = ring->x;
+    y = ring->y;
+    ring_alpha = open_fraction * 128.0f;
+    func_00393620((S_38EDE8 *)ring, &x, &y);
     for (i = 0; i < D_001D9EE8_00394620; i++) {
-        if (p->sel == i && D_001D9EF0_00394620[D_001D5CAC][i].f0 != 0 && D_001D5C78 != 0) {
+        if (ring->sel == i && D_001D9EF0_00394620[D_001D5CAC][i].f0 != 0 && D_001D5C78 != 0) {
             f32 f = i;
             if (f > 7.0f) {
                 f -= 8.0f;
@@ -234,13 +237,13 @@ s32 func_00394620(P_00394620 *p) {
             }
         }
         if (D_001D9EF0_00394620[D_001D5CAC][i].f0 != 0 && D_001D5C78 != 0) {
-            *(s32 *)(D_001D5C78 + 0x24DD4) = func_00397CA8() ? (s32)(w * 0.5f) : 0;
+            *(s32 *)(D_001D5C78 + 0x24DD4) = func_00397CA8() ? (s32)(ring_alpha * 0.5f) : 0;
         }
     }
-    sel = p->sel;
+    sel = ring->sel;
     if (sel >= 0 && D_001D9EF0_00394620[D_001D5CAC][sel].f0 != 0 && D_0031D050[0] == 0) {
         id = D_001D9EF0_00394620[0][sel].id;
-        ab = a * b;
+        text_fade = open_fraction * name_fraction;
         if (D_001DAA40_00394620[D_001425C0[id]].b0 != 0) {
             if (D_001DAA40_00394620[D_001425C0[id]].f84 != 0) {
                 n = D_001427F0[id];
@@ -249,9 +252,9 @@ s32 func_00394620(P_00394620 *p) {
                     s32 c;
                     u32 al;
                     if (n != 0) {
-                        c = func_0038DBD8(0x8066CCFF, 0x8066CCFF, ab);
+                        c = func_0038DBD8(0x8066CCFF, 0x8066CCFF, text_fade);
                     } else {
-                        c = func_0038DBD8(0x004040FF, 0x804040FF, ab);
+                        c = func_0038DBD8(0x004040FF, 0x804040FF, text_fade);
                     }
                     al = c & 0xFF000000;
                     if (al > 0x80000000) {
@@ -262,113 +265,113 @@ s32 func_00394620(P_00394620 *p) {
                 }
             }
             n = D_001DAA40_00394620[D_001425C0[id]].b1;
-            cnt = D_001DAA40_00394620[D_001425C0[id]].f68;
-            has = n != 0;
-            if (cnt != 0 || has) {
-                fcnt = cnt;
-                fcur = D_00142DE0[id] >> 5;
-                frac = 0.0f;
-                if (cnt > 0) {
-                    if (fcnt != 0.0f) {
-                        base = 0;
+            xp_needed = D_001DAA40_00394620[D_001425C0[id]].f68;
+            has_level = n != 0;
+            if (xp_needed != 0 || has_level) {
+                xp_needed_f = xp_needed;
+                xp = D_00142DE0[id] >> 5;
+                xp_fraction = 0.0f;
+                if (xp_needed > 0) {
+                    if (xp_needed_f != 0.0f) {
+                        level_start_xp = 0;
                         if (n != 0) {
                             func_00381D80_00394620(id, n - 1);
-                            base = D_001DAA40_00394620[D_001425C0[id]].f68;
+                            level_start_xp = D_001DAA40_00394620[D_001425C0[id]].f68;
                             func_00381D80_00394620(id, n);
                         }
-                        frac = (fcur - base) / (fcnt - base);
+                        xp_fraction = (xp - level_start_xp) / (xp_needed_f - level_start_xp);
                     }
                 } else {
-                    frac = 1.0f;
+                    xp_fraction = 1.0f;
                 }
                 {
-                    s32 r0 = D_001D5D6C + 0x86;
-                    s32 r1 = D_001D5D74 + 0x86;
-                    s32 r2 = D_001D5D68 + 0x69;
-                    s32 r3 = D_001D5D70 + 0x69;
-                    func_0038AF30(y + r0, y + r1, x + r2, x + r3 + (s32)(frac * 92.0f), 0x706EC8FF);
+                    s32 bar_top = D_001D5D6C + 0x86;
+                    s32 bar_bottom = D_001D5D74 + 0x86;
+                    s32 bar_left = D_001D5D68 + 0x69;
+                    s32 bar_right = D_001D5D70 + 0x69;
+                    func_0038AF30(y + bar_top, y + bar_bottom, x + bar_left, x + bar_right + (s32)(xp_fraction * 92.0f), 0x706EC8FF);
                 }
             }
         }
-        split = 0;
-        col = func_0038DBD8(0x8066CCFF, 0x8066CCFF, ab);
-        t = D_001DAA40_00394620[D_001425C0[D_001D9EF0_00394620[D_001D5CAC][sel].id]];
-        str = (u8 *)func_00381FF0(t.msg);
-        len = func_11B868(str);
-        if (str != 0 && len != 0) {
-            q = str;
-            for (j = 0; j < len; j++) {
-                q++;
-                if (*q == '-') {
-                    q++;
-                    split = j + 2;
+        split_at = 0;
+        color = func_0038DBD8(0x8066CCFF, 0x8066CCFF, text_fade);
+        weapon_row = D_001DAA40_00394620[D_001425C0[D_001D9EF0_00394620[D_001D5CAC][sel].id]];
+        name = (u8 *)func_00381FF0(weapon_row.msg);
+        name_length = func_11B868(name);
+        if (name != 0 && name_length != 0) {
+            second_line = name;
+            for (j = 0; j < name_length; j++) {
+                second_line++;
+                if (*second_line == '-') {
+                    second_line++;
+                    split_at = j + 2;
                     break;
                 }
             }
-            if (split == 0) {
-                q = str;
-                for (j = 0; j < len; j++) {
-                    q++;
-                    if (*q == ' ') {
-                        q++;
-                        split = j + 1;
+            if (split_at == 0) {
+                second_line = name;
+                for (j = 0; j < name_length; j++) {
+                    second_line++;
+                    if (*second_line == ' ') {
+                        second_line++;
+                        split_at = j + 1;
                         break;
                     }
                 }
             }
-            alpha = col & 0xFF000000;
-            if (alpha > 0x80000000) {
-                alpha = 0x80000000;
+            shadow_color = color & 0xFF000000;
+            if (shadow_color > 0x80000000) {
+                shadow_color = 0x80000000;
             }
-            yy = y + 0x50;
-            if (split != 0) {
-                yy = y + 0x40;
+            name_y = y + 0x50;
+            if (split_at != 0) {
+                name_y = y + 0x40;
             }
-            saved = D_001D55E8;
+            saved_font = D_001D55E8;
             func_0038E150(1);
-            msg = -1;
-            if (t.b0 != 0) {
-                switch (t.b1) {
-                case 0: msg = 0x18B8; break;
-                case 1: msg = 0x18B9; break;
-                case 2: msg = 0x18BA; break;
-                case 3: msg = 0x18BB; break;
-                case 4: msg = 0x18BC; break;
-                case 5: msg = 0x18BD; break;
-                case 6: msg = 0x18BE; break;
-                case 7: msg = 0x18BF; break;
+            level_text = -1;
+            if (weapon_row.b0 != 0) {
+                switch (weapon_row.b1) {
+                case 0: level_text = 0x18B8; break;
+                case 1: level_text = 0x18B9; break;
+                case 2: level_text = 0x18BA; break;
+                case 3: level_text = 0x18BB; break;
+                case 4: level_text = 0x18BC; break;
+                case 5: level_text = 0x18BD; break;
+                case 6: level_text = 0x18BE; break;
+                case 7: level_text = 0x18BF; break;
                 }
             }
-            if (msg != -1) {
+            if (level_text != -1) {
                 func_0038E150(0);
-                func_00390DB8_00394620(x + 0x6B, D_001D5D80 + yy - 0xE, alpha, (void *)func_00381FF0(msg), -1);
+                func_00390DB8_00394620(x + 0x6B, D_001D5D80 + name_y - 0xE, shadow_color, (void *)func_00381FF0(level_text), -1);
                 {
                     s32 o = D_001D5D80 - 0x10;
-                    func_00390DB8_00394620(x + 0x69, yy + o, col, (void *)func_00381FF0(msg), -1);
+                    func_00390DB8_00394620(x + 0x69, name_y + o, color, (void *)func_00381FF0(level_text), -1);
                 }
                 func_0038E150(1);
             }
-            if (split != 0) {
-                func_00391308_00394620(str, split, 0x50, 0.8f);
+            if (split_at != 0) {
+                func_00391308_00394620(name, split_at, 0x50, 0.8f);
                 func_00390CC8();
-                func_00391240_00394620(x + 0x6B, yy + D_001D5D80 + 2, alpha, str, split, D_001D5D78, D_001D5D7C);
+                func_00391240_00394620(x + 0x6B, name_y + D_001D5D80 + 2, shadow_color, name, split_at, D_001D5D78, D_001D5D7C);
                 func_00390CA8();
-                func_00391240_00394620(x + 0x69, yy + D_001D5D80, col, str, split, D_001D5D78, D_001D5D7C);
-                yy += 0x10;
-                func_00391308_00394620(q, -1, 0x50, 0.8f);
+                func_00391240_00394620(x + 0x69, name_y + D_001D5D80, color, name, split_at, D_001D5D78, D_001D5D7C);
+                name_y += 0x10;
+                func_00391308_00394620(second_line, -1, 0x50, 0.8f);
                 func_00390CC8();
-                func_00391240_00394620(x + 0x6B, yy + D_001D5D80 + 2, alpha, q, -1, D_001D5D78, D_001D5D7C);
+                func_00391240_00394620(x + 0x6B, name_y + D_001D5D80 + 2, shadow_color, second_line, -1, D_001D5D78, D_001D5D7C);
                 func_00390CA8();
-                func_00391240_00394620(x + 0x69, yy + D_001D5D80, col, q, -1, D_001D5D78, D_001D5D7C);
+                func_00391240_00394620(x + 0x69, name_y + D_001D5D80, color, second_line, -1, D_001D5D78, D_001D5D7C);
             } else {
                 func_00390CC8();
-                func_00391240_00394620(x + 0x6B, yy + D_001D5D80 + 2, alpha, str, -1, D_001D5D78, D_001D5D7C);
+                func_00391240_00394620(x + 0x6B, name_y + D_001D5D80 + 2, shadow_color, name, -1, D_001D5D78, D_001D5D7C);
                 func_00390CA8();
-                func_00391240_00394620(x + 0x69, yy + D_001D5D80, col, str, -1, D_001D5D78, D_001D5D7C);
+                func_00391240_00394620(x + 0x69, name_y + D_001D5D80, color, name, -1, D_001D5D78, D_001D5D7C);
             }
-            func_0038E150(saved);
+            func_0038E150(saved_font);
         }
     }
-    return p->f58;
+    return ring->f58;
 }
 /* localdecomp:end func_00394620 */

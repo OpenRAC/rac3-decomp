@@ -111,47 +111,50 @@ extern s32 func_00125CB8();
 int func_00124920(void);
 int func_00124970(void);
 
+/* Sets an alarm that calls handler with arg after time, using a new counter. Returns the alarm
+   id, 0x80000016 for a null handler, 0x80008005 when no alarm record is free, or the counter
+   allocation error. */
 int func_00125D18(int time, void *handler, void *arg)
 {
-    Alarm_125D18 *p;
-    Alarm_125D18 *q;
-    int di;
-    int id;
+    Alarm_125D18 *alarm;
+    Alarm_125D18 *free_alarm;
+    int interrupts_were_enabled;
+    int counter_id;
 
     if (handler == 0) {
         return 0x80000016;
     }
-    di = func_00124920();
-    q = D_159EC0;
-    if (q) {
-        D_159EC0 = q->next;
+    interrupts_were_enabled = func_00124920();
+    free_alarm = D_159EC0;
+    if (free_alarm) {
+        D_159EC0 = free_alarm->next;
     }
-    p = q;
-    if (p == 0) {
-        if (di) {
+    alarm = free_alarm;
+    if (alarm == 0) {
+        if (interrupts_were_enabled) {
             func_00124970();
         }
         return 0x80008005;
     }
-    id = func_001258E8();
-    if (id < 0) {
-        p->next = D_159EC0;
-        D_159EC0 = p;
-        p->id = 0;
-        if (di) {
+    counter_id = func_001258E8();
+    if (counter_id < 0) {
+        alarm->next = D_159EC0;
+        D_159EC0 = alarm;
+        alarm->id = 0;
+        if (interrupts_were_enabled) {
             func_00124970();
         }
-        return id;
+        return counter_id;
     }
-    p->handler = handler;
-    p->arg = arg;
-    p->id = id;
-    func_00125B68(id, time, func_00125CB8, p);
-    func_001259F0(id);
-    if (di) {
+    alarm->handler = handler;
+    alarm->arg = arg;
+    alarm->id = counter_id;
+    func_00125B68(counter_id, time, func_00125CB8, alarm);
+    func_001259F0(counter_id);
+    if (interrupts_were_enabled) {
         func_00124970();
     }
-    return ((u32)p << 4) | (id & 0xFE) | 1;
+    return ((u32)alarm << 4) | (counter_id & 0xFE) | 1;
 }
 /* localdecomp:end func_00125D18 */
 
@@ -169,41 +172,46 @@ extern void func_00125A70(s32, s32, void *, Node_125E48 *);
 extern s32 func_00125940(s32);
 extern s32 func_00125CB8(void);
 
+/* Pops a record off the free alarm list. Returns 0 when the list is empty. */
 static inline Node_125E48 *alloc_125E48(void) {
-    Node_125E48 *n = D_159EC0_00125E48;
-    if (n != 0) {
-        D_159EC0_00125E48 = n->next;
+    Node_125E48 *alarm = D_159EC0_00125E48;
+    if (alarm != 0) {
+        D_159EC0_00125E48 = alarm->next;
     }
-    return n;
+    return alarm;
 }
 
-static inline void free_125E48(Node_125E48 *n) {
-    n->next = D_159EC0_00125E48;
-    D_159EC0_00125E48 = n;
+/* Pushes an alarm record back onto the free list. */
+static inline void free_125E48(Node_125E48 *alarm) {
+    alarm->next = D_159EC0_00125E48;
+    D_159EC0_00125E48 = alarm;
 }
 
-s32 func_00125E48(s32 a, s32 b, s32 c) {
-    Node_125E48 *n;
-    s32 id;
+/* Sets an alarm that calls a handler with its argument after the given time, for callers that
+   already have interrupts disabled. Returns the alarm id, 0x80000016 for a null handler,
+   0x80008005 when no alarm record is free, or the counter allocation error. */
+s32 func_00125E48(s32 time, s32 handler, s32 arg) {
+    Node_125E48 *alarm;
+    s32 counter_id;
 
-    if (b == 0) {
+    if (handler == 0) {
         return 0x80000016;
     }
-    n = alloc_125E48();
-    if (n == 0) {
+    alarm = alloc_125E48();
+    if (alarm == 0) {
         return 0x80008005;
     }
-    id = func_00125878();
-    if (id < 0) {
-        free_125E48(n);
-        n->id = 0;
-        return id;
+    counter_id = func_00125878();
+    if (counter_id < 0) {
+        free_125E48(alarm);
+        alarm->id = 0;
+        return counter_id;
     }
-    n->x8 = b;
-    n->xC = c;
-    n->id = id;
-    func_00125A70(id, a, func_00125CB8, n);
-    func_00125940(id);
-    return ((s32)n << 4) | (id & 0xFE) | 1;
+    alarm->x8 = handler;
+    alarm->xC = arg;
+    alarm->id = counter_id;
+    func_00125A70(counter_id, time, func_00125CB8, alarm);
+    func_00125940(counter_id);
+    return ((s32)alarm << 4) | (counter_id & 0xFE) | 1;
 }
 /* localdecomp:end func_00125E48 */

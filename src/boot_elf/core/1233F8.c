@@ -344,6 +344,8 @@ extern s32 func_0011A01C();
 extern s32 func_0011A264(s32, s32, s32);
 extern s32 D_0013DC84[];
 extern u8 D_156328[];
+/* Marks the file system as not bound and clears the stored file server version, so the next file
+   call initializes again. Returns 0. */
 s32 func_001233F8(void) {
     D_0013DC84[0] = 0;
     ((void (*)(void *, s32, s32))func_0011A264)(D_156328, 0, 4);

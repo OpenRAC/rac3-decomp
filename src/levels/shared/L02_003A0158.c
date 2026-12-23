@@ -21,11 +21,11 @@ typedef struct {
 } M39E3B8;
 
 typedef struct {
-    s32 f0;
-    s32 f4;
-    s32 f8;
-    s32 fC;
-    s32 f10;
+    s32 item_index;
+    s32 alt_item_index;
+    s32 progress;
+    s32 helix_tighten;
+    s32 helix_angle;
 } V_003A0200;
 typedef struct {
     u8 pad0[0x24];
@@ -54,21 +54,24 @@ typedef struct {
 extern M39E3B8 *D_L02_001DE99C[];
 extern void func_L01_0033D0E8(M39E3B8 *);
 
-void func_L02_003A0158(s32 idx, s32 mode) {
-    M39E3B8 *m = &D_L02_001DE99C[0][idx];
+/* Changes the state of an item moby of the machine: mode 0 brings it into play, mode 2 puts it
+   away, and mode 1 calls func_L01_0033D0E8 on it first and then puts it away. */
+void func_L02_003A0158(s32 item_index, s32 mode) {
+    M39E3B8 *item = &D_L02_001DE99C[0][item_index];
 
     switch (mode) {
     case 0:
-        m->unk34 &= ~0x100;
-        m->unk98 = m->unk24->unk10;
-        m->pVars->unkDC = 8;
+        item->unk34 &= ~0x100;
+        item->unk98 = item->unk24->unk10;
+        item->pVars->unkDC = 8;
         break;
     case 1:
-        func_L01_0033D0E8(m);
+        /* Falls through to case 2. */
+        func_L01_0033D0E8(item);
     case 2:
-        m->unk34 |= 0x100;
-        m->unk98 = 0;
-        m->pVars->unkDC = 2;
+        item->unk34 |= 0x100;
+        item->unk98 = 0;
+        item->pVars->unkDC = 2;
         break;
     }
 }
@@ -80,26 +83,28 @@ extern void func_L02_003A0158(s32, s32);
 extern void func_003C3A10(O_003A0200 *, s32, s32, s32);
 extern void func_L01_004450F0(O_003A0200 *, s32, s32);
 
-void func_L02_003A0200(O_003A0200 *obj) {
-    M39E3B8 *m = D_L02_001DE99C[0];
-    V_003A0200 *v = obj->f68;
-    s32 i;
+/* Initializes the item machine: resets its effect values, scales it from its class, puts away
+   both item mobys, rewinds the animation and enters state 1. */
+void func_L02_003A0200(O_003A0200 *moby) {
+    M39E3B8 *mobys = D_L02_001DE99C[0];
+    V_003A0200 *pvars = moby->f68;
+    s32 alt_index;
 
-    v->f8 = 0;
-    v->fC = 0;
-    v->f10 = 0;
-    obj->f2C = obj->f24->f24 * 2.5f;
-    *(s16 *)((u8 *)m + (v->f0 << 8) + 0x36) = 0x7F80;
-    func_L02_003A0158(v->f0, 1);
-    i = v->f4;
-    if (i != -1) {
+    pvars->progress = 0;
+    pvars->helix_tighten = 0;
+    pvars->helix_angle = 0;
+    moby->f2C = moby->f24->f24 * 2.5f;
+    *(s16 *)((u8 *)mobys + (pvars->item_index << 8) + 0x36) = 0x7F80;
+    func_L02_003A0158(pvars->item_index, 1);
+    alt_index = pvars->alt_item_index;
+    if (alt_index != -1) {
         extern M39E3B8 *D_L02_001DE99C_g;
-        *(s16 *)((u8 *)D_L02_001DE99C_g + (i << 8) + 0x36) = 0x7F80;
-        func_L02_003A0158(v->f4, 1);
+        *(s16 *)((u8 *)D_L02_001DE99C_g + (alt_index << 8) + 0x36) = 0x7F80;
+        func_L02_003A0158(pvars->alt_item_index, 1);
     }
-    if (obj->f43 != 0) {
-        func_003C3A10(obj, 0, 0, 0);
+    if (moby->f43 != 0) {
+        func_003C3A10(moby, 0, 0, 0);
     }
-    func_L01_004450F0(obj, 1, 1);
+    func_L01_004450F0(moby, 1, 1);
 }
 /* localdecomp:end func_L02_003A0200 */

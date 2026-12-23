@@ -32,8 +32,12 @@ extern void func_003BDF60();
 /* localdecomp:start func_003BEF00 */
 __asm__(".extern D_001D8D40, 4");
 extern void func_003BE528();
-void func_003BEF00(s32 a0) {
-    s32 v;
+/* Per-frame update of a front-end screen that plays background scenes: advances the current
+   scene and, when it ends, removes its mobys and starts a random next one, or the closing scene
+   chosen by D_001DA2D0 if the caller asked to leave. Then sets the screen fade, 12 frames at
+   each end of the scene. */
+void func_003BEF00(s32 leave_requested) {
+    s32 next_scene;
     if (D_001DA2D4_003BEF00 != 0) {
         func_003BC768();
         if (func_003BDF10() == 1) {
@@ -43,21 +47,21 @@ void func_003BEF00(s32 a0) {
             func_003BB968();
         }
         if ((&D_001DA2D4_003BEF00)[0x2C] == 0) {
-            v = 0;
-            if (func_003BDF10() > 0 && a0 != 0) {
+            next_scene = 0;
+            if (func_003BDF10() > 0 && leave_requested != 0) {
                 switch (D_001DA2D0) {
                 case 0:
-                    v = D_001D8D28;
+                    next_scene = D_001D8D28;
                     break;
                 case 1:
-                    v = D_001D8D40;
+                    next_scene = D_001D8D40;
                     break;
                 }
                 (&D_001DA2D4_003BEF00)[0x2C] = 1;
             } else {
-                v = func_003BDD38();
+                next_scene = func_003BDD38();
             }
-            func_003BDE60(v);
+            func_003BDE60(next_scene);
             func_003BE308(func_003BE528);
             func_003BDF40();
             func_00387EF0();

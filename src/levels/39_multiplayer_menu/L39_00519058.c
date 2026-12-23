@@ -88,6 +88,12 @@ extern void func_L39_005190C8(void);
 extern void func_00148CF0(void *);
 extern s32 func_00148C20(void *, s32, s32, s32);
 
+/* Returns the calling thread's RPC context, creating it if it has none. A context holds the
+   thread id (the key), the thread's errno word (+0xC), the RPC client record (sub, bound by
+   func_00148C20) and a 0x800-byte reply buffer aligned to 64 bytes. Contexts sit in a list (head
+   D_L39_0046F548, tail D_L39_0046F54C); at most 0x100 are kept, and a new one beyond that evicts
+   the tail. With keep_errno 0 the errno word is cleared. It takes the lock first (net_lock); on
+   success the lock is still held, and on failure it returns 0 and releases it. */
 S_005190E8 *func_L39_005190E8(s32 keep_errno) {
     S_005190E8 *ctx;
     S_005190E8 *old_head;
@@ -174,13 +180,16 @@ extern s32 D_L39_0046F558[];
 extern s32 *func_0011A6E0(void);
 extern void func_L39_005190C8(void);
 
-s32 func_L39_005192A8(u8 *ctx, s32 val) {
+/* Common exit of the socket calls. Stores error in the context's errno word (+0xC), copies it to
+   the global errno when D_L39_0046F558 is set, releases the lock (net_unlock) and returns -1 if
+   error is not 0, else 0. */
+s32 func_L39_005192A8(u8 *ctx, s32 error) {
     s32 set_global = D_L39_0046F558[0];
-    *(s32 *)(ctx + 0xC) = val;
+    *(s32 *)(ctx + 0xC) = error;
     if (set_global != 0) {
-        *func_0011A6E0() = val;
+        *func_0011A6E0() = error;
     }
     func_L39_005190C8();
-    return val != 0 ? -1 : 0;
+    return error != 0 ? -1 : 0;
 }
 /* localdecomp:end func_L39_005192A8 */

@@ -329,51 +329,54 @@ extern void func_003EDD40(void);
 extern u8 D_001D9798[];
 
 /* localdecomp:start func_003F03B0 */
-void func_003F03B0(u8 *p, f32 *a) {
-    *(f32 *)(p + 0x10) = a[0] + (a[2] - a[0]) * 0.5f;
-    *(f32 *)(p + 0x14) = a[1] + (a[3] - a[1]) * 0.5f;
+/* Moves the element to the center of a rectangle. */
+void func_003F03B0(u8 *element, f32 *rect) {
+    *(f32 *)(element + 0x10) = rect[0] + (rect[2] - rect[0]) * 0.5f;
+    *(f32 *)(element + 0x14) = rect[1] + (rect[3] - rect[1]) * 0.5f;
 }
 /* localdecomp:end func_003F03B0 */
 
 /* localdecomp:start func_003F03F0 */
 typedef struct Obj_003F03F0 Obj_003F03F0;
 typedef struct Vtable_003F03F0 { u8 pad[0x20]; void (*bounds)(Obj_003F03F0 *, s32, f32 *, s32); } Vtable_003F03F0;
-struct Obj_003F03F0 { u8 pad0[8]; Vtable_003F03F0 *vt; u8 padC[0x14]; f32 x, y; u32 color; u8 pad2C[0x10]; s32 image; u8 pad40[0x10]; u32 texture; u8 pad54[8]; f32 f5C, f60; };
+struct Obj_003F03F0 { u8 pad0[8]; Vtable_003F03F0 *vt; u8 padC[0x14]; f32 shadow_dx, shadow_dy; u32 shadow_color; u8 pad2C[0x10]; s32 string; u8 pad40[0x10]; u32 text_color; u8 pad54[8]; f32 f5C, f60; };
 extern f32 D_001D96B4;
 extern void func_0038EBC8_003F03F0(f32, f32, f32, f32, unsigned long, s32, s32, s32, s32, unsigned long, f32, f32);
 
-void func_003F03F0(Obj_003F03F0 *p, s32 arg)
+/* Draws a text element's string centered in its rectangle within the parent rectangle, with its
+   drop shadow when flag 0x40 is set. Does nothing without a string. */
+void func_003F03F0(Obj_003F03F0 *element, s32 parent_rect)
 {
-    f32 rect[4];
-    f32 x, y, w, zero, h, scale, adjust;
-    s32 has;
+    f32 bounds[4];
+    f32 x, y, shadow_x, zero, shadow_y, scale, adjust;
+    s32 has_shadow;
     unsigned long texture, color;
     s32 image;
     f32 z;
 
-    if (p->image) {
+    if (element->string) {
         zero = 0.0f;
-        w = zero;
-        h = zero;
-        has = 0;
-        p->vt->bounds(p, arg, rect, 1);
-        func_003EE0A8(p, rect);
-        x = rect[0] + (rect[2] - rect[0]) * 0.5f;
-        y = rect[1] + (rect[3] - rect[1]) * 0.5f;
-        if (func_003EDEB0(p, 0x40)) {
-            w = p->x;
-            h = p->y;
-            has = 1;
+        shadow_x = zero;
+        shadow_y = zero;
+        has_shadow = 0;
+        element->vt->bounds(element, parent_rect, bounds, 1);
+        func_003EE0A8(element, bounds);
+        x = bounds[0] + (bounds[2] - bounds[0]) * 0.5f;
+        y = bounds[1] + (bounds[3] - bounds[1]) * 0.5f;
+        if (func_003EDEB0(element, 0x40)) {
+            shadow_x = element->shadow_dx;
+            shadow_y = element->shadow_dy;
+            has_shadow = 1;
         }
-        scale = p->f60;
+        scale = element->f60;
         adjust = D_001D96B4 * scale;
-        color = p->color;
-        image = p->image;
-        z = p->f5C;
-        texture = p->texture;
-        if (has) {
+        color = element->shadow_color;
+        image = element->string;
+        z = element->f5C;
+        texture = element->text_color;
+        if (has_shadow) {
             func_0038EBC8_003F03F0((f32)(s32)(x * D_001D9698), (f32)(s32)((y - adjust) * D_001D969C), z, scale * 1.076923131942749f,
-                                   texture, image, -1, 1, has, color, w * D_001D9698, h * D_001D969C);
+                                   texture, image, -1, 1, has_shadow, color, shadow_x * D_001D9698, shadow_y * D_001D969C);
         } else {
             func_0038EBC8_003F03F0((f32)(s32)(x * D_001D9698), (f32)(s32)((y - adjust) * D_001D969C), z, scale * 1.076923131942749f,
                                    texture, image, -1, 1, 0, color, zero, zero);

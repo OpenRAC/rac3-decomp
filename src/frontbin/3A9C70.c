@@ -157,9 +157,11 @@ extern void func_11F940_003A9C70(s32);
 
 typedef struct { u32 a, b, c, d; } S_3A4720_003A9C70;
 extern S_3A4720_003A9C70 *D_001DA050_003A9C70_003A9C70;
-void func_003A9C70(u32 x) {
-    S_3A4720_003A9C70 *p = D_001DA050_003A9C70_003A9C70++;
-    p->a = x + 0x90000000;
-    p->b = 0; p->c = 0; p->d = 0;
+/* Appends an empty DMA cnt tag with the interrupt bit set, for `qwords` quadwords of following
+   data. */
+void func_003A9C70(u32 qwords) {
+    S_3A4720_003A9C70 *tag = D_001DA050_003A9C70_003A9C70++;
+    tag->a = qwords + 0x90000000;
+    tag->b = 0; tag->c = 0; tag->d = 0;
 }
 /* localdecomp:end func_003A9C70 */

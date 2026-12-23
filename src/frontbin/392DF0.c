@@ -25,24 +25,26 @@ extern s32 func_0039EC28(s32, s32);
 __asm__(".extern D_001D5B74, 4");
 __asm__(".extern D_001D9D04, 4");
 extern void func_00392EF0(void);
-void func_00392DF0(s32 a, s32 b) {
-    s32 x = a;
-    s32 y;
+/* Requests a change to the given level (after remapping), remembering the current level. A level
+   of -1 also clears some state. With save set, the level is also recorded in the save. */
+void func_00392DF0(s32 level, s32 save) {
+    s32 next_level = level;
+    s32 level_value;
     S_38E5B8 *p;
-    func_00392D40(&x);
-    y = x;
+    func_00392D40(&next_level);
+    level_value = next_level;
     D_001D5B74 = 1;
     D_001D4CF0 = D_001D545C;
-    D_001D9D04 = y;
-    if (y == -1) {
+    D_001D9D04 = level_value;
+    if (level_value == -1) {
         p = D_00142430_00392DF0;
         if (p->x17C != 0) p->x17C = 0;
-        if (p->h18 >= 0) p->h18 = y;
+        if (p->h18 >= 0) p->h18 = level_value;
         D_001D4CEC_00392DF0 &= ~0x200;
     }
-    if (b != 0) {
+    if (save != 0) {
         func_00392EF0();
-        if (x != 0x18) func_0039EC28(0, D_001D9D04);
+        if (next_level != 0x18) func_0039EC28(0, D_001D9D04);
         else func_0039EC28(0, D_001D4CF0);
     }
 }

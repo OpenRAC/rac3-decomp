@@ -90,50 +90,52 @@ extern void func_L31_0034AA20(Moby_0034A740 *, s32);
 extern void func_L01_0044E850(void *, void *, s32, f32, f32);
 extern void func_L31_003473F0(void *, f32, f32);
 
-void func_L31_0034A740(Moby_0034A740 *m) {
-    Vars_0034A740 *v = m->vars;
-    Hit_0034A740 *hit = func_L01_00447490(m, 0x10000, 0);
-    V4_0034A740 push;
+/* Per-frame upkeep of the throwing enemy: applies hits (class 0x15C6 kills at once) with
+   knockback, cancels a held throw, drives its joint layers and pushes the hero out of its body. */
+void func_L31_0034A740(Moby_0034A740 *moby) {
+    Vars_0034A740 *vars = moby->vars;
+    Hit_0034A740 *hit = func_L01_00447490(moby, 0x10000, 0);
+    V4_0034A740 knockback;
 
-    func_0038CAD0(&v->x74);
-    func_L01_0044ABD0(m, v->x40);
+    func_0038CAD0(&vars->x74);
+    func_L01_0044ABD0(moby, vars->x40);
     if (hit != 0) {
-        m->xA8 = 0xFF;
-        if (hit->x2C > 0.0f && m->x20 != 0x42 && m->x20 != 1 && v->x74 == 0) {
-            if (v->x80 != 0) {
-                func_L31_003A1270(v->x80);
-                v->x80 = 0;
+        moby->xA8 = 0xFF;
+        if (hit->x2C > 0.0f && moby->x20 != 0x42 && moby->x20 != 1 && vars->x74 == 0) {
+            if (vars->x80 != 0) {
+                func_L31_003A1270(vars->x80);
+                vars->x80 = 0;
             }
             if (hit->x20 != 0 && hit->x20->xAA == 0x15C6) {
-                v->x0 = 0.0f;
+                vars->x0 = 0.0f;
             } else {
-                v->x0 -= hit->x2C;
+                vars->x0 -= hit->x2C;
             }
-            v->x74 = 12;
-            v->x47 = 0xFF;
-            func_003C4A40(m, v->x40);
-            func_003A52A0(5, 0, m);
-            if (v->x0 <= 0.0f) {
+            vars->x74 = 12;
+            vars->x47 = 0xFF;
+            func_003C4A40(moby, vars->x40);
+            func_003A52A0(5, 0, moby);
+            if (vars->x0 <= 0.0f) {
                 if ((s32)hit->x20 == D_001A71A0[0]) {
-                    func_003A52A0(4, 0, m);
-                    func_0038CF68(&push, &hit->x10, D_L31_001DD150);
-                    vec_add_ab(&v->x60, &v->x60, &push);
+                    func_003A52A0(4, 0, moby);
+                    func_0038CF68(&knockback, &hit->x10, D_L31_001DD150);
+                    vec_add_ab(&vars->x60, &vars->x60, &knockback);
                 }
-                func_L31_0034AA20(m, 1);
+                func_L31_0034AA20(moby, 1);
             } else {
                 if ((s32)hit->x20 == D_001A71A0[0]) {
-                    func_003A52A0(4, 0, m);
-                    func_0038CF68(&push, &hit->x10, D_L31_001DD140);
-                    vec_add_ab(&v->x60, &v->x60, &push);
+                    func_003A52A0(4, 0, moby);
+                    func_0038CF68(&knockback, &hit->x10, D_L31_001DD140);
+                    vec_add_ab(&vars->x60, &vars->x60, &knockback);
                 }
-                func_L31_0034AA20(m, 4);
+                func_L31_0034AA20(moby, 4);
             }
         }
     }
-    func_L01_0044E850(m, v->xA0, 4, D_L31_001DD1A0, D_L31_001DD19C);
-    func_L01_0044E850(m, v->x120, 5, D_L31_001DD164, D_L31_001DD160);
-    if (m->x20 != 0x42 && m->x20 != 1) {
-        func_L31_003473F0(&m->pos, D_L31_001DD178, D_L31_001DD178);
+    func_L01_0044E850(moby, vars->xA0, 4, D_L31_001DD1A0, D_L31_001DD19C);
+    func_L01_0044E850(moby, vars->x120, 5, D_L31_001DD164, D_L31_001DD160);
+    if (moby->x20 != 0x42 && moby->x20 != 1) {
+        func_L31_003473F0(&moby->pos, D_L31_001DD178, D_L31_001DD178);
     }
 }
 /* localdecomp:end func_L31_0034A740 */

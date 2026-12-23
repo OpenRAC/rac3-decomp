@@ -7,32 +7,34 @@ extern void *func_003CD108(int);
 extern int func_19D510(void);
 extern unsigned char *D_L39_0029686C[];
 
-void *func_L39_005C8990(void *a0, void *a1, int a2, int a3, int a4, int a5, float f)
+/* Spawns a type 21 particle with a position, velocity, color, lifetime and size. Returns the
+   particle, or 0 if the lifetime is 0 or none is free. */
+void *func_L39_005C8990(void *position, void *velocity, int color, int a3, int life, int a5, float size)
 {
-    char *p;
-    char *q;
+    char *particle;
+    char *data;
 
-    if (a4 == 0)
+    if (life == 0)
         return 0;
-    p = func_003CD108(0x15);
-    if (p != 0) {
-        *(u128_t *)(p + 0x10) = *(u128_t *)a0;
-        *(int *)(p + 4) = a2;
-        *(unsigned char *)(p + 1) = 0;
-        *(float *)(p + 0xC) = f;
-        *(unsigned char *)(p + 9) = 0xA4;
-        *(unsigned char *)(p + 3) = 0x48;
-        *(unsigned char *)(p + 8) = func_19D510();
-        q = p + 0x20;
-        *(unsigned char *)(p + 2) = **D_L39_0029686C;
-        *(short *)(p + 0xA) = a4;
-        *(short *)(q + 0x18) = a4;
-        *(float *)(q + 0x1C) = f;
-        *(int *)(q + 0x10) = a2;
-        *(int *)(q + 0x14) = a3;
-        *(short *)(q + 0x1A) = a5;
-        *(u128_t *)q = *(u128_t *)a1;
+    particle = func_003CD108(0x15);
+    if (particle != 0) {
+        *(u128_t *)(particle + 0x10) = *(u128_t *)position;
+        *(int *)(particle + 4) = color;
+        *(unsigned char *)(particle + 1) = 0;
+        *(float *)(particle + 0xC) = size;
+        *(unsigned char *)(particle + 9) = 0xA4;
+        *(unsigned char *)(particle + 3) = 0x48;
+        *(unsigned char *)(particle + 8) = func_19D510();
+        data = particle + 0x20;
+        *(unsigned char *)(particle + 2) = **D_L39_0029686C;
+        *(short *)(particle + 0xA) = life;
+        *(short *)(data + 0x18) = life;
+        *(float *)(data + 0x1C) = size;
+        *(int *)(data + 0x10) = color;
+        *(int *)(data + 0x14) = a3;
+        *(short *)(data + 0x1A) = a5;
+        *(u128_t *)data = *(u128_t *)velocity;
     }
-    return p;
+    return particle;
 }
 /* localdecomp:end func_L39_005C8990 */

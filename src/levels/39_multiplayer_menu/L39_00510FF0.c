@@ -11,55 +11,55 @@ extern s32 func_L39_00512948(s32, void *);
 /* bigint_add: Adds two big numbers: r = a + b, with carry propagation over 64 bit words and one more word when the carry runs out.
  * Parameters: a, b the operands, r the result (grown when needed). Returns 0 or the grow error. */
 s32 func_L39_00510FF0(S_00510FF0 *a, S_00510FF0 *b, S_00510FF0 *r) {
-    unsigned long *big;
-    unsigned long *small;
-    unsigned long *out;
+    unsigned long *longer;
+    unsigned long *shorter;
+    unsigned long *dst;
     unsigned long sum;
-    s32 max;
-    s32 min;
+    s32 longer_words;
+    s32 shorter_words;
     s32 i;
     unsigned long carry;
-    s32 e;
+    s32 err;
     unsigned long t;
 
     if (a->n >= b->n) {
-        big = a->d;
-        max = a->n;
-        small = b->d;
-        min = b->n;
+        longer = a->d;
+        longer_words = a->n;
+        shorter = b->d;
+        shorter_words = b->n;
     } else {
-        big = b->d;
-        max = b->n;
-        small = a->d;
-        min = a->n;
+        longer = b->d;
+        longer_words = b->n;
+        shorter = a->d;
+        shorter_words = a->n;
     }
-    if (r->cap >= max || (e = func_L39_00512A40(max + 1, (S_00510EF0 *)r)) == 0) {
-        out = r->d;
+    if (r->cap >= longer_words || (err = func_L39_00512A40(longer_words + 1, (S_00510EF0 *)r)) == 0) {
+        dst = r->d;
         carry = 0;
-        for (i = 0; i < min; i++) {
-            sum = *small + *big++;
+        for (i = 0; i < shorter_words; i++) {
+            sum = *shorter + *longer++;
             t = sum + carry;
             carry = 0;
-            *out++ = t;
-            if (sum < *small++ || t < sum) {
+            *dst++ = t;
+            if (sum < *shorter++ || t < sum) {
                 carry = 1;
             }
         }
-        for (; i < max; i++) {
-            *out = *big + carry;
-            carry = *out++ < *big++;
+        for (; i < longer_words; i++) {
+            *dst = *longer + carry;
+            carry = *dst++ < *longer++;
         }
         r->n = i;
         if (carry == 0) {
             return 0;
         }
         i++;
-        if (r->cap >= i || (e = func_L39_00512948(i, r)) == 0) {
+        if (r->cap >= i || (err = func_L39_00512948(i, r)) == 0) {
             r->n = i;
-            r->d[max] = 1;
+            r->d[longer_words] = 1;
             return 0;
         }
     }
-    return e;
+    return err;
 }
 /* localdecomp:end func_L39_00510FF0 */

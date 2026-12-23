@@ -92,9 +92,17 @@ extern s32 func_L39_0067EB98(void);
 extern void *func_001206F4(void *, void *);
 void func_L39_0067A788(u8 *);
 
+/* Per-frame update of the DNAS authentication screen (Sony's online sign-on check) in the scene
+   built by mp_menu_scene_setup. It first fades the background, then steps a state machine on
+   D_L39_0024D0C0: 0 starts DNAS, 1 sets the proxy, 2 begins the authentication, 3 waits for it
+   (triangle aborts), 4 shows an error until a button is pressed, 5 waits for the abort, 6 and 7
+   take the network down and wait, 8 builds the error text, 9 and 10 start a thread
+   (func_L39_0067A7E0) after success and wait for it for up to 3600 frames, and 11 to 13 leave
+   the screen (13 is success). The rest of the function lays out the on-screen text for the
+   current state. */
 void func_L39_0067ABC8(void) {
-    s32 col;
-    s32 c;
+    s32 tint;
+    s32 base_tint;
     s32 i;
 
     if (D_L39_00242910 == -2) {
@@ -103,10 +111,10 @@ void func_L39_0067ABC8(void) {
         } else {
             func_003C4138(&D_L39_00247A30, 1.0f, 0.07792208f);
         }
-        c = D_L39_00247A38;
-        col = func_0038DBD8(c & 0xFFFFFF, c, D_L39_00247A30);
-        func_L01_005170B8(0x460001, col);
-        func_L01_005170B8(0x460002, col);
+        base_tint = D_L39_00247A38;
+        tint = func_0038DBD8(base_tint & 0xFFFFFF, base_tint, D_L39_00247A30);
+        func_L01_005170B8(0x460001, tint);
+        func_L01_005170B8(0x460002, tint);
         if (D_L39_00247A34) {
             if (D_L39_00247A30 == 0.0f) {
                 if (D_L39_0024D0C0 == 11 || D_L39_0024D0C0 == 12) {
@@ -126,25 +134,25 @@ void func_L39_0067ABC8(void) {
 
     switch (D_L39_0024D0C0) {
     case 0: {
-        SA_0067ABC8 a;
-        SB_0067ABC8 b;
-        s32 r;
+        SA_0067ABC8 init_params;
+        SB_0067ABC8 init_options;
+        s32 result;
         {
         func_0011D534(&D_L39_0024D0C8, 0, 0x10);
         func_0011D534(&D_L39_0024D0D8, 0, 0x10);
-        func_0011D534(&a, 0, 0x14);
-        a.a = 1;
-        a.e = 0x10000;
-        a.c = 8;
-        a.d = D_L39_0049D890;
-        a.b = &D_L39_00246748;
-        func_0011D534(&b, 0, 8);
-        b.a = 0x3C;
-        b.b = 0x20;
-        r = func_L39_004B3910(&a, 0x30, 0, 0, &b);
-        if (r < 0) {
+        func_0011D534(&init_params, 0, 0x14);
+        init_params.a = 1;
+        init_params.e = 0x10000;
+        init_params.c = 8;
+        init_params.d = D_L39_0049D890;
+        init_params.b = &D_L39_00246748;
+        func_0011D534(&init_options, 0, 8);
+        init_options.a = 0x3C;
+        init_options.b = 0x20;
+        result = func_L39_004B3910(&init_params, 0x30, 0, 0, &init_options);
+        if (result < 0) {
             D_L39_0024D0C0 = 8;
-            D_L39_0024D0E8 = r;
+            D_L39_0024D0E8 = result;
             D_L39_0024D0C4 = 0;
             func_L39_004B3B18();
         } else if (D_L39_00246750) {
@@ -159,13 +167,13 @@ void func_L39_0067ABC8(void) {
         u8 buf[0x100];
         u16 len;
         s32 mode;
-        s32 r;
+        s32 result;
 
-        r = func_L39_004B3F88(1, D_L39_0024D0EC, D_L39_0024D0F0);
-        if (r < 0) {
+        result = func_L39_004B3F88(1, D_L39_0024D0EC, D_L39_0024D0F0);
+        if (result < 0) {
             D_L39_0024D0C0 = 8;
             D_L39_0024D0C4 = 1;
-            D_L39_0024D0E8 = r;
+            D_L39_0024D0E8 = result;
         } else {
             func_L39_004B4020(&mode, buf, 0x100, &len);
             D_L39_0024D0C0 = 2;
@@ -173,33 +181,34 @@ void func_L39_0067ABC8(void) {
         break;
     }
     case 2: {
-        s32 r;
+        s32 result;
 
         D_L39_00240500.magic = 0x3C3360AB;
         D_L39_00240500.a = D_L39_00240510;
         D_L39_00240500.b = D_L39_00240530;
         D_L39_00240530[0] = 0;
-        r = func_L39_004B3950(&D_L39_00240500);
-        if (r < 0) {
+        result = func_L39_004B3950(&D_L39_00240500);
+        if (result < 0) {
             D_L39_0024D0C0 = 8;
             D_L39_0024D0C4 = 2;
-            D_L39_0024D0E8 = r;
+            D_L39_0024D0E8 = result;
         } else {
             D_L39_0024D0C0 = 3;
         }
         break;
     }
     case 3: {
-        s32 r;
+        s32 result;
         s32 t;
 
-        r = func_L39_004B3F28(&D_L39_0024D0C8);
-        if (r < 0) {
+        result = func_L39_004B3F28(&D_L39_0024D0C8);
+        if (result < 0) {
             D_L39_0024D0C0 = 8;
             D_L39_0024D0C4 = 2;
-            D_L39_0024D0E8 = r;
+            D_L39_0024D0E8 = result;
             break;
         }
+        /* The DNAS status is only acted on when it differs from the last one seen. */
         if (func_0011D2EC(&D_L39_0024D0D8, &D_L39_0024D0C8, 0x10)) {
             t = D_L39_0024D0C8.type;
             if (t == 5) {
@@ -214,25 +223,25 @@ void func_L39_0067ABC8(void) {
         D_L39_0024D0D8 = D_L39_0024D0C8;
         if (D_L39_0024D0C0 == 3 && (D_L39_00241164->pad_held & 0x10)) {
             func_L39_005F3548(0x17, 0, 0);
-            r = func_L39_004B3E10();
-            if (r < 0) {
+            result = func_L39_004B3E10();
+            if (result < 0) {
                 D_L39_0024D0C0 = 8;
                 D_L39_0024D0C4 = 2;
-                D_L39_0024D0E8 = r;
+                D_L39_0024D0E8 = result;
             }
             D_L39_0024D0C0 = 5;
         }
         break;
     }
     case 5: {
-        s32 r;
+        s32 result;
         s32 t;
 
-        r = func_L39_004B3F28(&D_L39_0024D0C8);
-        if (r < 0) {
+        result = func_L39_004B3F28(&D_L39_0024D0C8);
+        if (result < 0) {
             D_L39_0024D0C0 = 8;
             D_L39_0024D0C4 = 2;
-            D_L39_0024D0E8 = r;
+            D_L39_0024D0E8 = result;
             break;
         }
         if (func_0011D2EC(&D_L39_0024D0D8, &D_L39_0024D0C8, 0x10)) {
@@ -253,14 +262,14 @@ void func_L39_0067ABC8(void) {
         break;
     }
     case 8: {
-        s32 r;
+        s32 result;
 
-        r = D_L39_0024D0E8;
-        if (r >= -0x194 && r < -0x190) {
+        result = D_L39_0024D0E8;
+        if (result >= -0x194 && result < -0x190) {
             D_L39_0024D0C0 = 4;
             D_L39_0024D0C4 = 2;
             D_L39_0024D0C8.type = 6;
-            D_L39_0024D0C8.code = r;
+            D_L39_0024D0C8.code = result;
             func_L39_0067BCA8(&D_L39_0024D0C8, D_L39_0036DBA0);
         } else {
             D_L39_0024D0C0 = 4;
@@ -272,13 +281,13 @@ void func_L39_0067ABC8(void) {
         break;
     }
     case 4: {
-        s32 pad;
+        s32 pressed;
 
-        pad = D_L39_00241164->pad_held;
-        if (pad & 0x40) {
+        pressed = D_L39_00241164->pad_held;
+        if (pressed & 0x40) {
             func_L39_005F3548(4, 0, 0);
             D_L39_0024D0C0 = D_L39_0024D0C4;
-        } else if (pad & 0x10) {
+        } else if (pressed & 0x10) {
             func_L39_005F3548(0x17, 0, 0);
             D_L39_0024D0C0 = 6;
             D_L39_0024D0C4 = 12;
@@ -291,14 +300,14 @@ void func_L39_0067ABC8(void) {
         D_L39_0024D0C0 = 7;
         break;
     case 7: {
-        s32 info[16];
+        s32 net_status[16];
         {
-        func_001375B0(info, D_L39_0024D040, 0x40);
+        func_001375B0(net_status, D_L39_0024D040, 0x40);
         func_L39_0067A788(D_L39_0024D040);
-        if (D_001A58C7 == 5 && info[12] == 4) {
+        if (D_001A58C7 == 5 && net_status[12] == 4) {
             memcpy(D_L39_0024D040, D_L39_00246758, 29);
         }
-        if (info[12] == 5) {
+        if (net_status[12] == 5) {
             D_L39_0024D0C0 = D_L39_0024D0C4;
         } else if (func_L39_0067EBD0() > 30000) {
             D_L39_0024D0C0 = D_L39_0024D0C4;

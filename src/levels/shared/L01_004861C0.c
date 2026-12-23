@@ -5,7 +5,7 @@ typedef struct {
     char pad[64];
 } S_002EA318;
 typedef struct {
-    s32 idx;
+    s32 item;
     u8 pad[0x40];
 } S_482AE0;
 typedef struct Obj Obj;
@@ -85,13 +85,15 @@ extern int func_L01_00485A38(int, int);
 extern void func_L01_00516AA0(s32, s32, s32);
 extern void func_L01_004784C0(s32, s32, f32, f32);
 
+/* Draws the experience bar of the selected weapon in the info panel, or hides it when the item
+   is not owned. */
 void func_L01_004861C0(void) {
-    s32 i;
+    s32 item;
 
-    i = func_L01_00485A38(D_L01_001D855C, D_L01_001D8560);
-    if (D_00142CA0[i] != 0) {
+    item = func_L01_00485A38(D_L01_001D855C, D_L01_001D8560);
+    if (D_00142CA0[item] != 0) {
         func_L01_00516AA0(0xE0009, 1, 1);
-        func_L01_004784C0(i, 0xE0009, D_L01_001D857C, D_L01_001D8580);
+        func_L01_004784C0(item, 0xE0009, D_L01_001D857C, D_L01_001D8580);
     } else {
         func_L01_00516AA0(0xE0009, 1, 0);
     }
@@ -106,26 +108,27 @@ extern int func_L01_00485A38_00486248(int, int);
 extern void func_L01_00516AA0_00486248(s32, s32, s32);
 extern void func_L01_004784C0_00486248(s32, s32, f32, f32);
 
+/* Draws the experience bar under each owned item in the 10 by 2 grid and hides the others. */
 void func_L01_00486248(void) {
-    int i;
-    int j;
-    int a;
-    int base;
-    int h;
+    int row;
+    int column;
+    int item;
+    int first_id;
+    int element_id;
 
-    for (i = 0; i < 2; i++) {
-        base = 0xE004E;
-        if (i == 0) {
-            base = 0xE0043;
+    for (row = 0; row < 2; row++) {
+        first_id = 0xE004E;
+        if (row == 0) {
+            first_id = 0xE0043;
         }
-        for (j = 0; j < 10; j++) {
-            h = base + j;
-            a = func_L01_00485A38_00486248(j, i);
-            if (D_00142CA0[a] != 0) {
-                func_L01_00516AA0_00486248(h, 1, 1);
-                func_L01_004784C0_00486248(a, h, D_L01_001D85A4_00486248, D_L01_001D85A8_00486248);
+        for (column = 0; column < 10; column++) {
+            element_id = first_id + column;
+            item = func_L01_00485A38_00486248(column, row);
+            if (D_00142CA0[item] != 0) {
+                func_L01_00516AA0_00486248(element_id, 1, 1);
+                func_L01_004784C0_00486248(item, element_id, D_L01_001D85A4_00486248, D_L01_001D85A8_00486248);
             } else {
-                func_L01_00516AA0_00486248(h, 1, 0);
+                func_L01_00516AA0_00486248(element_id, 1, 0);
             }
         }
     }
@@ -139,14 +142,15 @@ extern u8 D_00142CA0[];
 extern s32 func_L01_00485A10(s32, s32, s32);
 extern void func_L01_00516AA0(s32, s32, s32);
 
+/* Shows the grid icons of owned items and hides the rest. */
 void func_L01_00486340(void) {
     s32 i;
     for (i = 0; i < 20; i++) {
-        s32 h = func_L01_00485A10(i, 0xE002D, 0xE0038);
-        if (D_00142CA0[((S_482AE0 *)&D_L01_002EA2D8)[i].idx]) {
-            func_L01_00516AA0(h, 1, 1);
+        s32 element_id = func_L01_00485A10(i, 0xE002D, 0xE0038);
+        if (D_00142CA0[((S_482AE0 *)&D_L01_002EA2D8)[i].item]) {
+            func_L01_00516AA0(element_id, 1, 1);
         } else {
-            func_L01_00516AA0(h, 1, 0);
+            func_L01_00516AA0(element_id, 1, 0);
         }
     }
 }

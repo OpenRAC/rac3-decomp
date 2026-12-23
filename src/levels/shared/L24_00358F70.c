@@ -1,42 +1,47 @@
 #include "common.h"
 
 /* localdecomp:start func_L24_00358F70 */
-void func_L24_00358F70(f32 *m, s32 a1, f32 a, f32 b, f32 c, f32 d, f32 e) {
+/* Sets up a four-vertex quad. With set_uv non-zero it writes only the texture coordinates of the
+   rectangle left..right by top..bottom; otherwise it writes the vertex x and z from that
+   rectangle and sets every vertex's y. */
+void func_L24_00358F70(f32 *quad, s32 set_uv, f32 left, f32 right, f32 top, f32 bottom, f32 depth) {
     s32 i;
-    if (a1 != 0) {
-        m[20] = a;
-        m[22] = b;
-        m[21] = c;
-        m[25] = d;
-        m[24] = a;
-        m[26] = b;
-        m[23] = c;
-        m[27] = d;
+    if (set_uv != 0) {
+        quad[20] = left;
+        quad[22] = right;
+        quad[21] = top;
+        quad[25] = bottom;
+        quad[24] = left;
+        quad[26] = right;
+        quad[23] = top;
+        quad[27] = bottom;
         return;
     }
     for (i = 3; i >= 0; i--) {
-        m[i * 4 + 1] = e;
+        quad[i * 4 + 1] = depth;
     }
-    m[0] = a;
-    m[4] = b;
-    m[2] = c;
-    m[10] = d;
-    m[8] = a;
-    m[12] = b;
-    m[6] = c;
-    m[14] = d;
+    quad[0] = left;
+    quad[4] = right;
+    quad[2] = top;
+    quad[10] = bottom;
+    quad[8] = left;
+    quad[12] = right;
+    quad[6] = top;
+    quad[14] = bottom;
 }
 /* localdecomp:end func_L24_00358F70 */
 
 LINKER_REMNANT("asm/levels", func_L24_00358FE0);
 
 /* localdecomp:start func_L24_00358FE8 */
-void func_L24_00358FE8(u8 *a0) {
-    *(unsigned long *)(a0 + 0) = 0x8000000044UL;
-    *(unsigned long *)(a0 + 8) = 0;
-    *(unsigned long *)(a0 + 24) = 0xFF9000000260UL;
-    *(unsigned long *)(a0 + 16) = 13835;
-    *(s32 *)(a0 + 32) = 22;
+/* Fills a quad draw-settings block with its default register values (blend, sampling, test) and
+   texture number 22. */
+void func_L24_00358FE8(u8 *settings) {
+    *(unsigned long *)(settings + 0) = 0x8000000044UL;
+    *(unsigned long *)(settings + 8) = 0;
+    *(unsigned long *)(settings + 24) = 0xFF9000000260UL;
+    *(unsigned long *)(settings + 16) = 13835;
+    *(s32 *)(settings + 32) = 22;
 }
 /* localdecomp:end func_L24_00358FE8 */
 
@@ -44,11 +49,13 @@ void func_L24_00358FE8(u8 *a0) {
 extern long func_00389598(s32);
 extern void func_003A9440(s32, long);
 
-void func_L24_00359020(long *a, u8 *b) {
-    *(long *)(b + 136) = a[0];
-    *(long *)(b + 112) = a[1];
-    *(long *)(b + 120) = func_00389598(*(s32 *)(a + 4));
-    *(long *)(b + 128) = a[3];
-    func_003A9440(71, a[2]);
+/* Copies a draw-settings block into a quad's packet, looking up the texture from its number, and
+   sets GS register 0x47 (the pixel test) from the block. */
+void func_L24_00359020(long *settings, u8 *quad) {
+    *(long *)(quad + 136) = settings[0];
+    *(long *)(quad + 112) = settings[1];
+    *(long *)(quad + 120) = func_00389598(*(s32 *)(settings + 4));
+    *(long *)(quad + 128) = settings[3];
+    func_003A9440(71, settings[2]);
 }
 /* localdecomp:end func_L24_00359020 */

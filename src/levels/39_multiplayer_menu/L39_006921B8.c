@@ -55,7 +55,7 @@ typedef struct {
 } P_006921E0;
 typedef struct {
     u8 pad0[0x110];
-    W_006921E0 *w[5];
+    W_006921E0 *widgets[5];
     u8 pad124[0x2A8 - 0x124];
     P_006921E0 p[3];
 } S_006921E0;
@@ -71,8 +71,8 @@ __asm__(".extern D_L39_0024D760, 16");
 extern G_006921E0 *D_L39_0024D760;
 
 void func_L39_006921E0(S_006921E0 *menu) {
-    s32 text[3];
-    M_006921E0 *mgr;
+    s32 headings[3];
+    M_006921E0 *clan;
 
     func_L39_0067F100(0x260000);
     func_L39_0068A9B8(0);
@@ -81,19 +81,19 @@ void func_L39_006921E0(S_006921E0 *menu) {
     func_L39_00689DB8(menu, func_00381FF0(0xCD5));
     func_L39_0068AAB8(menu);
 
-    text[0] = func_00381FF0(0x1011);
-    menu->w[0]->vt->set(menu->w[0], 1, &text[0]);
-    menu->w[0]->vt->show(menu->w[0], 2, 0);
-    text[1] = func_00381FF0(0x1012);
-    menu->w[1]->vt->set(menu->w[1], 1, &text[1]);
-    menu->w[1]->vt->show(menu->w[1], 2, 0);
-    text[2] = func_00381FF0(0x1013);
-    menu->w[2]->vt->set(menu->w[2], 1, &text[2]);
-    menu->w[2]->vt->show(menu->w[2], 2, 0);
+    headings[0] = func_00381FF0(0x1011);
+    menu->widgets[0]->vt->set(menu->widgets[0], 1, &headings[0]);
+    menu->widgets[0]->vt->show(menu->widgets[0], 2, 0);
+    headings[1] = func_00381FF0(0x1012);
+    menu->widgets[1]->vt->set(menu->widgets[1], 1, &headings[1]);
+    menu->widgets[1]->vt->show(menu->widgets[1], 2, 0);
+    headings[2] = func_00381FF0(0x1013);
+    menu->widgets[2]->vt->set(menu->widgets[2], 1, &headings[2]);
+    menu->widgets[2]->vt->show(menu->widgets[2], 2, 0);
 
-    menu->w[3]->vt->reset(menu->w[3]);
-    menu->w[3]->vt->show(menu->w[3], 0, 0);
-    menu->w[4]->vt->show(menu->w[4], 0, 0);
+    menu->widgets[3]->vt->reset(menu->widgets[3]);
+    menu->widgets[3]->vt->show(menu->widgets[3], 0, 0);
+    menu->widgets[4]->vt->show(menu->widgets[4], 0, 0);
 
     menu->p[0].b = 0;
     menu->p[0].c = 0;
@@ -108,11 +108,11 @@ void func_L39_006921E0(S_006921E0 *menu) {
     menu->p[2].d = 0;
     menu->p[2].a = 0;
 
-    mgr = D_L39_0024D760->mgr;
-    func_L39_006CEA18(mgr, 0);
-    if (mgr->on) {
-        menu->w[3]->vt->show(menu->w[3], 2, 0);
-        menu->w[4]->vt->show(menu->w[4], 2, 0);
+    clan = D_L39_0024D760->mgr;
+    func_L39_006CEA18(clan, 0);
+    if (clan->on) {
+        menu->widgets[3]->vt->show(menu->widgets[3], 2, 0);
+        menu->widgets[4]->vt->show(menu->widgets[4], 2, 0);
     }
     menu->p[0].b = 1;
     menu->p[1].b = 1;
@@ -129,8 +129,8 @@ extern void func_L39_0068ADC8(void *);
 extern void func_L39_006923F0(void *);
 
 extern s32 func_L39_0067F168();
-void func_L39_006923F0(void *p) {
-    func_L39_0067F168(p);
-    func_L39_0068ADC8(p);
+void func_L39_006923F0(void *menu) {
+    func_L39_0067F168(menu);
+    func_L39_0068ADC8(menu);
 }
 /* localdecomp:end func_L39_006923F0 */

@@ -15,6 +15,8 @@ typedef struct { u8 pad0[0x4]; u8 *f4; } S_001DA9B8_003E16B8;
 extern S_001DA9B8_003E16B8 D_001DA938[];
 extern u8 D_0031B750[];
 /* localdecomp:start func_003E6FC0 */
+/* Initializes the GUI manager: points it at its static data block, clears the context table,
+   heap slots, object table and both callback lists, and returns the manager. */
 void *func_003E6FC0() {
     D_001DA938->f4 = D_0031B750;
     func_0038CF58(D_0031B750 + 0x18, 0, 8);

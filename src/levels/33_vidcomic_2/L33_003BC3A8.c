@@ -20,43 +20,49 @@ extern void func_L33_003BC478(u8 *);
 extern void func_L33_003BC500(u8 *);
 extern void func_L01_004450F0(u8 *, s32, s32);
 
-void func_L33_003BC3A8(u8 *a0) {
-    S_003BC3A8 *p = (S_003BC3A8 *)a0;
-    S_003BC3A8_q *q = (S_003BC3A8_q *)p->p68;
-    if (p->b20 == 0) {
-        func_L33_003BC440(a0);
-        func_L01_004450F0(a0, 1, -1);
+/* Update of the level's voice line moby: sets itself up in state 0, picks the next line to play
+   while the voice stream is idle and none is pending, and then watches the stream. */
+void func_L33_003BC3A8(u8 *moby) {
+    S_003BC3A8 *self = (S_003BC3A8 *)moby;
+    S_003BC3A8_q *pvars = (S_003BC3A8_q *)self->p68;
+    if (self->b20 == 0) {
+        func_L33_003BC440(moby);
+        func_L01_004450F0(moby, 1, -1);
     }
-    if (D_001CCFD0.w6C == 0 && D_001CCFD0.w24 == -1 && D_001CCFD0.w94 == 0 && q->w28 == 0) {
-        func_L33_003BC500(a0);
+    if (D_001CCFD0.w6C == 0 && D_001CCFD0.w24 == -1 && D_001CCFD0.w94 == 0 && pvars->w28 == 0) {
+        func_L33_003BC500(moby);
     }
-    func_L33_003BC478(a0);
+    func_L33_003BC478(moby);
 }
 /* localdecomp:end func_L33_003BC3A8 */
 
 /* localdecomp:start func_L33_003BC440 */
 extern s32 func_L30_0034CA78(void);
 
-void func_L33_003BC440(u8 *a0) {
-    s32 *q = *(s32 **)(a0 + 0x68);
-    a0[0x30] = 0xFF;
-    q[0x24 / 4] = func_L30_0034CA78();
-    q[0x28 / 4] = 0;
+/* Sets up the voice line moby: records the current number of set bits in D_00142731 and marks no
+   line as pending. */
+void func_L33_003BC440(u8 *moby) {
+    s32 *pvars = *(s32 **)(moby + 0x68);
+    moby[0x30] = 0xFF;
+    pvars[0x24 / 4] = func_L30_0034CA78();
+    pvars[0x28 / 4] = 0;
 }
 /* localdecomp:end func_L33_003BC440 */
 
 /* localdecomp:start func_L33_003BC478 */
-void func_L33_003BC478(u8 *a0) {
-    S_003BC478_P *p = ((S_003BC478_A *)a0)->f68;
+/* Clears the pending flag once the voice stream is busy with a sound numbered 7000 or higher,
+   and starts a preloaded voice line when one is waiting and ready. */
+void func_L33_003BC478(u8 *moby) {
+    S_003BC478_P *pvars = ((S_003BC478_A *)moby)->f68;
 
     if ((*(S_1CCFD0_003BC478 *)&D_001CCFD0).f70 >= 7000) {
-        if (p->f28 != 0) {
-            p->f28 = 0;
+        if (pvars->f28 != 0) {
+            pvars->f28 = 0;
         }
     }
     if ((*(S_1CCFD0_003BC478 *)&D_001CCFD0).f76 == 0 && (*(S_1CCFD0_003BC478 *)&D_001CCFD0).f9E == 3 && (*(S_1CCFD0_003BC478 *)&D_001CCFD0).f98 < 7000) {
         func_003A1798(&D_001CCFD0);
-        p->f28 = 0;
+        pvars->f28 = 0;
     }
 }
 /* localdecomp:end func_L33_003BC478 */
@@ -70,13 +76,13 @@ typedef struct {
 } G_003BC500;
 
 typedef struct {
-    s32 w0;
-    s32 w4;
-    s32 w8;
+    s32 cuboid_line;
+    s32 first_line;
+    s32 count_line;
     u8 padC[0x14];
-    s32 w20;
-    s32 w24;
-    s32 w28;
+    s32 cuboid;
+    s32 last_count;
+    s32 line_pending;
 } P_003BC500;
 
 extern u8 D_001A4BE0[];
@@ -84,23 +90,26 @@ extern s32 func_00382380(void *, s32, s32);
 extern void func_003A2B68(s32, s32);
 extern s32 func_L30_0034CA78(void);
 
-void func_L33_003BC500(u8 *a0) {
-    P_003BC500 *q = *(P_003BC500 **)(a0 + 0x68);
+/* Requests the next voice line that is due: one when the hero first enters the cuboid at
+   pvars+0x20, one once at the start, and one each time the number of set bits in D_00142731
+   changes. Marks a line as pending. */
+void func_L33_003BC500(u8 *moby) {
+    P_003BC500 *pvars = *(P_003BC500 **)(moby + 0x68);
 
-    if (!(((G_003BC500 *)D_001A4BE0)->f1B38 & 2) && q->w20 != -1 &&
-        func_00382380(D_001A4BE0 + 0x80, q->w20, 0) != 0) {
+    if (!(((G_003BC500 *)D_001A4BE0)->f1B38 & 2) && pvars->cuboid != -1 &&
+        func_00382380(D_001A4BE0 + 0x80, pvars->cuboid, 0) != 0) {
         ((G_003BC500 *)D_001A4BE0)->f1B38 |= 2;
-        func_003A2B68((q->w0 & 0x3FFF) + 0x7D0, 0);
-        q->w28 = 1;
+        func_003A2B68((pvars->cuboid_line & 0x3FFF) + 0x7D0, 0);
+        pvars->line_pending = 1;
     }
     if (((G_003BC500 *)D_001A4BE0)->f1B04 == 4 && ((D_001A4BE0[0x1B38] ^ 1) & 1)) {
         ((G_003BC500 *)D_001A4BE0)->f1B38 |= 1;
-        func_003A2B68((q->w4 & 0x3FFF) + 0x7D0, 0);
-        q->w28 = 1;
-    } else if (q->w24 != func_L30_0034CA78()) {
-        q->w24 = func_L30_0034CA78();
-        func_003A2B68((q->w8 & 0x3FFF) + 0x7D0, 0);
-        q->w28 = 1;
+        func_003A2B68((pvars->first_line & 0x3FFF) + 0x7D0, 0);
+        pvars->line_pending = 1;
+    } else if (pvars->last_count != func_L30_0034CA78()) {
+        pvars->last_count = func_L30_0034CA78();
+        func_003A2B68((pvars->count_line & 0x3FFF) + 0x7D0, 0);
+        pvars->line_pending = 1;
     }
 }
 /* localdecomp:end func_L33_003BC500 */

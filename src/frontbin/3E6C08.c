@@ -15,6 +15,8 @@ typedef struct { u8 pad0[0x4]; u8 *f4; } S_001DA9B8_003E16B8;
 extern S_001DA9B8_003E16B8 D_001DA938[];
 extern u8 D_0031B750[];
 /* localdecomp:start func_003E6C08 */
+/* Initializes the GUI manager at D_001DA938: points it at its data block D_0031B750 and clears
+   the pool, page, object and callback tables. Returns the manager. */
 void *func_003E6C08() {
     D_001DA938->f4 = D_0031B750;
     func_0038CB78(D_0031B750 + 0x18, 0, 8);

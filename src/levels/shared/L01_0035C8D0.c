@@ -74,6 +74,8 @@ extern State_0035CFC8 D_001425C0;
 typedef struct { u8 pad; u8 level; u8 tail[0xEE]; } Row_0035CAD0;
 extern Row_0035CAD0 D_L01_002C5600_0035CAD0[];
 extern u8 D_L01_001D66B0_0035CAD0[8];
+/* Effects where an N60 Storm bullet strikes at pos: eight embers thrown towards the camera's
+   side; from V3 also eight glares, and from V4 five particle bursts. */
 void func_L01_0035CAD0(S_38C110v *pos) {
     extern f32 func_0038D160(f32, f32);
     extern f32 func_003824E0(f32, f32);
@@ -85,25 +87,25 @@ void func_L01_0035CAD0(S_38C110v *pos) {
     extern s32 func_00382498(s32, s32);
     extern void func_L01_00470668(void *, void *, s32, f32);
     extern void func_L01_00470C78(void *, s32, u32, s32, s32, void *, s32, s32, s32, s32, f32, f32);
-    S_38C110v direction, velocity, spawn;
+    S_38C110v to_camera, velocity, position;
     s32 i, j, kind;
-    f32 heading, scale, angle, azimuth, amount;
-    f32 lifetime;
-    vec_sub_ab(&direction, &D_L01_001E29C0_0035CAD0, pos);
-    heading=func_0038D160(direction.x,direction.y);
+    f32 heading, speed, pitch, yaw, size;
+    f32 size_scale;
+    vec_sub_ab(&to_camera, &D_L01_001E29C0_0035CAD0, pos);
+    heading=func_0038D160(to_camera.x,to_camera.y);
     for (i=0;i<8;i++) {
-        scale=func_003824E0(0.5f,1.0f);
+        speed=func_003824E0(0.5f,1.0f);
         kind=(s32)func_L01_00443A18(1.0f,2.0f);
         func_003824E0(0.05f,0.2f);
-        lifetime=210000.0f;
-        angle=func_003824E0(0.0f,1.39626336f);
-        azimuth=func_0038DAB8(heading,func_L01_00443A18(0.0f,1.39626336f));
-        func_00382760(&velocity,scale*0.0200000014f,azimuth,angle);
-        spawn.x=pos->x+func_L01_00443A18(0.0f,0.1f);
-        spawn.y=pos->y+func_L01_00443A18(0.0f,0.1f);
-        spawn.z=pos->z+func_L01_00443A18(0.0f,0.1f);
-        amount=func_003824E0(0.05f,0.2f);
-        func_L01_0046A610(&spawn,&velocity,25,127,0x7F7F7F,kind,amount*lifetime,500.0f,1.0f,0.0f,1.0f);
+        size_scale=210000.0f;
+        pitch=func_003824E0(0.0f,1.39626336f);
+        yaw=func_0038DAB8(heading,func_L01_00443A18(0.0f,1.39626336f));
+        func_00382760(&velocity,speed*0.0200000014f,yaw,pitch);
+        position.x=pos->x+func_L01_00443A18(0.0f,0.1f);
+        position.y=pos->y+func_L01_00443A18(0.0f,0.1f);
+        position.z=pos->z+func_L01_00443A18(0.0f,0.1f);
+        size=func_003824E0(0.05f,0.2f);
+        func_L01_0046A610(&position,&velocity,25,127,0x7F7F7F,kind,size*size_scale,500.0f,1.0f,0.0f,1.0f);
     }
     if (((Row_0035CAD0 *)((u8 *)D_L01_002C5600_0035CAD0+D_001425C0.player*0xF0))->level>=2) {
         vec_sub_ab(&velocity, &D_L01_001E29C0_0035CAD0, pos);
@@ -135,7 +137,10 @@ extern f32 D_001A4EC0[];
 extern Row_0035CFC8 D_L01_002C5600_0035CFC8[];
 extern Tex_0035CFC8 D_L01_00221098;
 extern u8 *D_L01_0022116C;
-void func_L01_0035CFC8(u8 *m, s128 *from, s128 *to) {
+/* Draws an N60 Storm bullet's ordinary trail for one frame: ten sprite particles stepping from
+   its previous position to the current one, and a fire puff at the bullet. The colors depend on
+   the gun's level. */
+void func_L01_0035CFC8(u8 *bullet, s128 *current, s128 *previous) {
     extern f32 func_0038CEA8(void *);
     extern void func_0038CF68(void *,void *,f32);
     extern f32 func_L01_00443A18(f32,f32);
@@ -147,30 +152,30 @@ void func_L01_0035CFC8(u8 *m, s128 *from, s128 *to) {
     extern s32 func_00382468(s32);
     extern void func_003C4C18(void *,f32);
     extern u8 *func_L01_00465738(void *,void *,u32,s32,s32,s32,s32,s32,s32,f32);
-    S_38C110v a,b,vel,pos,step,last;
+    S_38C110v head,tail,velocity,position,step,flame_velocity;
     void *vars;
     f32 size,speed;
     s32 pieces;
     s32 i,tex,life,mode;
     u32 colour;
-    u8 *p;
-    u8 *q;
+    u8 *particle;
+    u8 *puff;
     u8 *origin;
-    *(s128 *)&a=*from;
-    vars=*(void **)(m+0x68);
-    *(s128 *)&b=*to;
+    *(s128 *)&head=*current;
+    vars=*(void **)(bullet+0x68);
+    *(s128 *)&tail=*previous;
     if (!vars) return;
     size=D_L01_001DD6D4*210000.0f;
     speed=func_0038CEA8(vars);
-    origin=m+0x10;
+    origin=bullet+0x10;
     pieces=(s32)(speed/0.1f);
-    *(s128 *)&pos=*(s128 *)&b;
-    vec_sub_ab(&step, &a, &b);
+    *(s128 *)&position=*(s128 *)&tail;
+    vec_sub_ab(&step, &head, &tail);
     func_0038CF68(&step,&step,speed/(f32)pieces);
     for (i=9;i>=0;i--) {
         u32 c;
         tex=(s32)func_L01_00443A18(1.0f,3.0f);
-        func_0038CE20(&vel,D_001A4EC0,-(func_003824E0(0.1f,0.3f)*0.020000001415610313f));
+        func_0038CE20(&velocity,D_001A4EC0,-(func_003824E0(0.1f,0.3f)*0.020000001415610313f));
         life=func_00382498(6,12);
         if (func_0013D3E0()&2) {
             c=0x306fff;
@@ -181,28 +186,30 @@ void func_L01_0035CFC8(u8 *m, s128 *from, s128 *to) {
             if (!((Row_0035CFC8 *)(D_001425C0.player*sizeof(Row_0035CFC8)+(s32)D_L01_002C5600_0035CFC8))->active) c=0x207f7f;
             mode=96;
         }
-        p=func_L01_004713C8(&pos,&vel,(life*5+2)/6,c,tex,mode,0,size,size*0.05f,0.0f,0);
-        vec_add_ab(&pos, &pos, &step);
-        if (p) {
-            if (func_00382468(2)) p[2]=D_L01_00221098.textures[4]; else p[2]=D_L01_00221098.textures[5];
-            if (mode==64) p[3]=72; else p[3]=68;
+        particle=func_L01_004713C8(&position,&velocity,(life*5+2)/6,c,tex,mode,0,size,size*0.05f,0.0f,0);
+        vec_add_ab(&position, &position, &step);
+        if (particle) {
+            if (func_00382468(2)) particle[2]=D_L01_00221098.textures[4]; else particle[2]=D_L01_00221098.textures[5];
+            if (mode==64) particle[3]=72; else particle[3]=68;
         }
     }
-    func_0038CE20(&last,vars,-0.040000002831220627f);
-    func_003C4C18(&last,0.12000000476837158f);
-    last.z+=0.06000000238418579f;
+    func_0038CE20(&flame_velocity,vars,-0.040000002831220627f);
+    func_003C4C18(&flame_velocity,0.12000000476837158f);
+    flame_velocity.z+=0.06000000238418579f;
     colour=func_00382468(2) ? 0x7f407fff : 0x7f80dfff;
     life=func_00382498(8,17);
-    q=func_L01_00465738(origin,&last,colour,255,life,0,-1,-1,0,94500.0f);
-    if (q) {
-        *(f32 *)(q+0x2c)=0.002400000113993883f;
-        q[2]=D_L01_00221098.id[0];
+    puff=func_L01_00465738(origin,&flame_velocity,colour,255,life,0,-1,-1,0,94500.0f);
+    if (puff) {
+        *(f32 *)(puff+0x2c)=0.002400000113993883f;
+        puff[2]=D_L01_00221098.id[0];
     }
 }
 /* localdecomp:end func_L01_0035CFC8 */
 
 /* localdecomp:start func_L01_0035D358 */
-void func_L01_0035D358(u8 *m, s128 *from, s128 *to) {
+/* The trail of an N60 Storm tracer bullet for one frame: ember particles every 0.1 u between its
+   previous and current positions, and from the gun's V2 a fire puff at the bullet. */
+void func_L01_0035D358(u8 *bullet, s128 *current, s128 *previous) {
     extern f32 func_0038CEA8(void *);
     extern void func_0038CF68(void *,void *,f32);
     extern f32 func_L01_00443A18(f32,f32);
@@ -215,31 +222,31 @@ void func_L01_0035D358(u8 *m, s128 *from, s128 *to) {
     extern s32 func_00382468(s32);
     extern void func_003C4C18(void *,f32);
     extern u8 *func_L01_00465738(void *,void *,u32,s32,s32,s32,s32,s32,s32,f32);
-    S_38C110v a,b,vel,pos,step,last;
+    S_38C110v head,tail,velocity,position,step,flame_velocity;
     void *vars;
     f32 speed;
     f32 scale;
     s32 pieces;
     s32 i,tex,life,mode;
     u32 c,colour;
-    s32 type;
+    s32 gun_level;
     s32 off;
-    u8 *p;
-    u8 *q;
+    u8 *particle;
+    u8 *puff;
     S_38C110v *v;
-    *(s128 *)&a=*from;
-    vars=*(void **)(m+0x68);
-    *(s128 *)&b=*to;
+    *(s128 *)&head=*current;
+    vars=*(void **)(bullet+0x68);
+    *(s128 *)&tail=*previous;
     if (!vars) return;
     speed=func_0038CEA8(vars);
     pieces=(s32)(speed/0.1f);
-    *(s128 *)&pos=*(s128 *)&b;
-    vec_sub_ab(&step, &a, &b);
+    *(s128 *)&position=*(s128 *)&tail;
+    vec_sub_ab(&step, &head, &tail);
     func_0038CF68(&step,&step,speed/(f32)pieces);
     for (i=0;i<pieces;i++) {
         tex=(s32)func_L01_00443A18(1.0f,3.0f);
         scale=func_003824E0(0.1f,0.3f);
-        func_0038CE20(&vel,D_001A4EC0,-(scale*0.020000001415610313f));
+        func_0038CE20(&velocity,D_001A4EC0,-(scale*0.020000001415610313f));
         life=func_00382498(3,6);
         if (func_0013D3E0()&2) {
             mode=64;
@@ -249,37 +256,37 @@ void func_L01_0035D358(u8 *m, s128 *from, s128 *to) {
             mode=96;
         }
         off=D_001425C0.player*sizeof(Row_0035CFC8);
-        type=((Row_0035CFC8 *)(off+(s32)D_L01_002C5600_0035CFC8))->active;
-        if (!type) c=0x107f7f;
-        switch (type) {
+        gun_level=((Row_0035CFC8 *)(off+(s32)D_L01_002C5600_0035CFC8))->active;
+        if (!gun_level) c=0x107f7f;
+        switch (gun_level) {
         case 2: c=0x1010af; break;
         case 3: c=0x1010af; break;
         }
-        v=&vel;
+        v=&velocity;
         func_L01_004CAB30(v,v);
-        p=func_L01_0046A610(&pos,v,(life*5+2)/6,mode,c,tex,42000.0f,1000.0f,1.0f,0.0f,0.0f);
-        vec_add_ab(&pos, &pos, &step);
-        if (p) {
-            if (func_00382468(2)) p[2]=D_L01_00221098.textures[4]; else p[2]=D_L01_00221098.textures[5];
-            if (mode==64) p[3]=72; else p[3]=68;
+        particle=func_L01_0046A610(&position,v,(life*5+2)/6,mode,c,tex,42000.0f,1000.0f,1.0f,0.0f,0.0f);
+        vec_add_ab(&position, &position, &step);
+        if (particle) {
+            if (func_00382468(2)) particle[2]=D_L01_00221098.textures[4]; else particle[2]=D_L01_00221098.textures[5];
+            if (mode==64) particle[3]=72; else particle[3]=68;
         }
     }
     if (((Row_0035CFC8 *)(D_001425C0.player*sizeof(Row_0035CFC8)+(s32)D_L01_002C5600_0035CFC8))->active) {
-        func_0038CE20(&last,vars,-0.040000002831220627f);
+        func_0038CE20(&flame_velocity,vars,-0.040000002831220627f);
         colour=0x7f80dfff;
-        func_003C4C18(&last,0.12000000476837158f);
-        last.z+=0.06000000238418579f;
+        func_003C4C18(&flame_velocity,0.12000000476837158f);
+        flame_velocity.z+=0.06000000238418579f;
         if (func_00382468(2)) colour=0x7f407fff;
         switch (((Row_0035CFC8 *)(D_001425C0.player*sizeof(Row_0035CFC8)+(s32)D_L01_002C5600_0035CFC8))->active) {
         case 2: colour=0x7f1010af; break;
         case 3: colour=0x7f1010af; break;
         }
-        func_L01_004CAB30(&last,&last);
+        func_L01_004CAB30(&flame_velocity,&flame_velocity);
         life=func_00382498(8,17);
-        q=func_L01_00465738(m+0x10,&last,colour,255,life,0,-1,-1,0,94500.0f);
-        if (q) {
-            *(f32 *)(q+0x2c)=0.002400000113993883f;
-            q[2]=D_L01_00221098.id[0];
+        puff=func_L01_00465738(bullet+0x10,&flame_velocity,colour,255,life,0,-1,-1,0,94500.0f);
+        if (puff) {
+            *(f32 *)(puff+0x2c)=0.002400000113993883f;
+            puff[2]=D_L01_00221098.id[0];
         }
     }
 }
@@ -341,26 +348,26 @@ extern void func_L01_00404A10_0035D738(void *, void *);
 void func_L01_0035D738(u8 *glove)
 {
     Vars_0035D738 *vars = *(Vars_0035D738 **)(glove + 0x68);
-    f32 v[8];
-    f32 *pos;
+    f32 muzzle_and_velocity[8];
+    f32 *velocity;
     f32 speed;
-    s32 ready;
+    s32 can_throw;
     s32 level;
     s32 i;
     u8 *pod;
 
-    func_003C2F58(glove, 0, &v[0]);
-    pos = &v[4];
+    func_003C2F58(glove, 0, &muzzle_and_velocity[0]);
+    velocity = &muzzle_and_velocity[4];
     speed = 4.5f;
     if ((*(G_0035D738 *)&D_001A4BE0).f16B0 == 2) {
         speed = 11.0f;
     }
-    func_L01_004C7438(pos, &v[0], 0, 0, 1.5f, speed, 0.3f, 0.0044f);
-    ready = 1;
-    vars->w24 = func_L01_004C7A18(0.0044f, &v[0], pos, vars, (u8 *)vars + 0x10, glove, 0, (s32)((u8 *)vars + 0x2C));
+    func_L01_004C7438(velocity, &muzzle_and_velocity[0], 0, 0, 1.5f, speed, 0.3f, 0.0044f);
+    can_throw = 1;
+    vars->w24 = func_L01_004C7A18(0.0044f, &muzzle_and_velocity[0], velocity, vars, (u8 *)vars + 0x10, glove, 0, (s32)((u8 *)vars + 0x2C));
     if ((*(G_0035D738 *)&D_001A4BE0).f25C4 == 0x1D) {
         if (func_0038CAD0(&(*(G_0035D738 *)&D_001A4BE0).f28BC) == 0) {
-            ready = 0;
+            can_throw = 0;
         }
     } else {
         (*(G_0035D738 *)&D_001A4BE0).f28BC = 0x21;
@@ -378,7 +385,7 @@ void func_L01_0035D738(u8 *glove)
     case 1:
         if (((*(s32 *)(D_001D52FC + 0x1A4) & (*(G_0035D738 *)&D_001A4BE0).f1210) ||
              ((*(s32 *)(D_001D52FC + 0x1A4) & 8) && (*(G_0035D738 *)&D_001A4BE0).f25C4 == 0x1D)) &&
-            (*(G_0035D738 *)&D_001A4BE0).b25ED == 0 && ready && vars->armed != 0 && D_L01_001DD6E8 < 8 && vars->delay == 0) {
+            (*(G_0035D738 *)&D_001A4BE0).b25ED == 0 && can_throw && vars->armed != 0 && D_L01_001DD6E8 < 8 && vars->delay == 0) {
             if (func_L01_005119E0(-1)) {
                 func_L01_004EA7D8(-1);
                 glove[0x20] = 2;
@@ -407,10 +414,10 @@ void func_L01_0035D738(u8 *glove)
                 glove[0x20] = 3;
                 vars->timer = 8;
             } else {
-                if (func_0038CEA8(pos) > 0.40000003576278687f) {
-                    func_0038CF68(pos, pos, 0.40000003576278687f);
+                if (func_0038CEA8(velocity) > 0.40000003576278687f) {
+                    func_0038CF68(velocity, velocity, 0.40000003576278687f);
                 }
-                pod = func_L01_0035DEC8((s128 *)&v[0], (s128 *)pos);
+                pod = func_L01_0035DEC8((s128 *)&muzzle_and_velocity[0], (s128 *)velocity);
                 *(u8 **)(pod + 0xB8) = glove;
                 func_L01_004EAA80();
                 glove[0x20] = 3;
@@ -487,7 +494,10 @@ void func_L01_0035DAF0(u8 *glove)
 /* localdecomp:start func_L01_0035DC18 */
 extern s32 D_L01_001DD6E8;
 __asm__(".extern D_L01_001DD6E8, 4");
-void func_L01_0035DC18(u8 *m) {
+/* Updates an Agents of Doom pod: tumbles and flies it (state 0), lets out up to four agents
+   beside it, along the hero's forward and side axes, while fewer than eight are out (state 2),
+   then removes it (state 1). */
+void func_L01_0035DC18(u8 *pod) {
     extern s32 func_L01_004CB2D8(void);
     extern void func_L01_004CAB30(void *, void *);
     extern f32 func_0038DAB8(f32, f32);
@@ -500,48 +510,48 @@ void func_L01_0035DC18(u8 *m) {
     s128 position;
     u8 *agent;
     u8 *hero;
-    if (func_L01_004CB2D8()) func_L01_004CAB30(m+0x10,m+0x10);
-    switch (m[0x20]) {
+    if (func_L01_004CB2D8()) func_L01_004CAB30(pod+0x10,pod+0x10);
+    switch (pod[0x20]) {
     case 0:
-        *(f32 *)(m+0xF0) = func_0038DAB8(*(f32 *)(m+0xF0),0.08377581089735031f);
-        *(f32 *)(m+0xF4) = func_0038DAB8(*(f32 *)(m+0xF4),0.22689281404018402f);
-        func_L01_0035E010(m);
+        *(f32 *)(pod+0xF0) = func_0038DAB8(*(f32 *)(pod+0xF0),0.08377581089735031f);
+        *(f32 *)(pod+0xF4) = func_0038DAB8(*(f32 *)(pod+0xF4),0.22689281404018402f);
+        func_L01_0035E010(pod);
         break;
     case 2:
         if (D_L01_001DD6E8 >= 8) goto finished;
         hero = D_001A4BE0;
         position = *(s128 *)(*(u8 **)(hero+0x25C0)+0xC0);
         func_0038CF68(&position,&position,func_003824E0(0.25f,0.75f));
-        vec_add_ba(&position, m + 0x10, &position);
-        agent = func_L01_003C27E0(m,&position);
-        if (agent) *(s32 *)(agent+0xB8) = *(s32 *)(m+0xB8);
+        vec_add_ba(&position, pod + 0x10, &position);
+        agent = func_L01_003C27E0(pod,&position);
+        if (agent) *(s32 *)(agent+0xB8) = *(s32 *)(pod+0xB8);
         D_L01_001DD6E8++;
         if (D_L01_001DD6E8 >= 8) goto finished;
         position = *(s128 *)(*(u8 **)(hero+0x25C0)+0xC0);
         func_0038CF68(&position,&position,-func_003824E0(0.25f,0.75f));
-        vec_add_ba(&position, m + 0x10, &position);
-        agent = func_L01_003C27E0(m,&position);
-        if (agent) *(s32 *)(agent+0xB8) = *(s32 *)(m+0xB8);
+        vec_add_ba(&position, pod + 0x10, &position);
+        agent = func_L01_003C27E0(pod,&position);
+        if (agent) *(s32 *)(agent+0xB8) = *(s32 *)(pod+0xB8);
         D_L01_001DD6E8++;
         if (D_L01_001DD6E8 >= 8) goto finished;
         position = *(s128 *)(*(u8 **)(hero+0x25C0)+0xD0);
         func_0038CF68(&position,&position,func_003824E0(0.25f,0.75f));
-        vec_add_ba(&position, m + 0x10, &position);
-        agent = func_L01_003C27E0(m,&position);
-        if (agent) *(s32 *)(agent+0xB8) = *(s32 *)(m+0xB8);
+        vec_add_ba(&position, pod + 0x10, &position);
+        agent = func_L01_003C27E0(pod,&position);
+        if (agent) *(s32 *)(agent+0xB8) = *(s32 *)(pod+0xB8);
         D_L01_001DD6E8++;
         if (D_L01_001DD6E8 >= 8) goto finished;
         position = *(s128 *)(*(u8 **)(hero+0x25C0)+0xD0);
         func_0038CF68(&position,&position,-func_003824E0(0.25f,0.75f));
-        vec_add_ba(&position, m + 0x10, &position);
-        agent = func_L01_003C27E0(m,&position);
-        if (agent) *(s32 *)(agent+0xB8) = *(s32 *)(m+0xB8);
+        vec_add_ba(&position, pod + 0x10, &position);
+        agent = func_L01_003C27E0(pod,&position);
+        if (agent) *(s32 *)(agent+0xB8) = *(s32 *)(pod+0xB8);
         D_L01_001DD6E8++;
 finished:
-        func_L01_004450F0(m,1,-1);
+        func_L01_004450F0(pod,1,-1);
         break;
     case 1:
-        func_L01_0035E488(m);
+        func_L01_0035E488(pod);
         break;
     }
 }
@@ -602,6 +612,8 @@ u8 *func_L01_0035DEC8(s128 *pos, s128 *velocity)
 typedef struct { u8 pad[0x1C]; s32 count; u8 pad20[8]; f32 z; } Collision_0035E010;
 extern Collision_0035E010 D_L01_001EAA00;
 
+/* Flies an Agents of Doom pod for one frame. Landing in a liquid splashes and ends it; hitting
+   something, running out of time or nearly stopping makes it let its agents out. */
 void func_L01_0035E010(u8 *pod)
 {
     extern void func_L01_004C8688(s32, void *, s32);
@@ -620,14 +632,14 @@ void func_L01_0035E010(u8 *pod)
     extern s32 func_003D3CB0(void *, void *, s32, void *, s32);
     extern s32 func_0038CAD0(void *);
     extern f32 func_0038CEA8(void *);
-    vu0_v4 old, pos, velocity;
+    vu0_v4 previous_position, splash_position, velocity;
     vu0_v4 *velocity_ptr;
     PodVars_0035DEC8 *vars;
     u8 *particle;
     u32 material;
     s32 i, life, kind;
     f32 angle, speed;
-    old = *(vu0_v4 *)(pod + 0x10);
+    previous_position = *(vu0_v4 *)(pod + 0x10);
     vars = *(PodVars_0035DEC8 **)(pod + 0x68);
     func_L01_004C8688(vars->shadow, vars, 0);
     func_L01_004C7D40(pod + 0x10, vars, 0.0044f);
@@ -638,10 +650,10 @@ void func_L01_0035E010(u8 *pod)
             qzero(vars);
             vars->landed = 1;
             *(f32 *)((u8 *)vars + 8) = -0.030000001192092896f;
-            pos.x = *(f32 *)(pod + 0x10);
-            pos.y = *(f32 *)(pod + 0x14);
-            pos.z = D_L01_001EAA00.z;
-            particle = func_L01_003016B0(&pos, 3, 2.0f, 1.025f);
+            splash_position.x = *(f32 *)(pod + 0x10);
+            splash_position.y = *(f32 *)(pod + 0x14);
+            splash_position.z = D_L01_001EAA00.z;
+            particle = func_L01_003016B0(&splash_position, 3, 2.0f, 1.025f);
             if (particle) particle[0x23] = 0x70;
             velocity_ptr = &velocity;
             for (i = 0; i < 16; i++) {
@@ -652,21 +664,21 @@ void func_L01_0035E010(u8 *pod)
                 velocity.z = func_003824E0(0.06000000238418579f, 0.1300000101327896f);
                 life = func_00382498(90, 120);
                 kind = func_00382468(2);
-                func_L01_00468A68(&pos, velocity_ptr, kind, life);
+                func_L01_00468A68(&splash_position, velocity_ptr, kind, life);
             }
             func_L01_004450F0(pod, 1, -1);
         } else if (*(s32 *)((u8 *)&D_L01_001EAA00 + 0x1C) > 0) {
             func_L01_004450F0(pod, 2, -1);
         }
-    } else if (func_003D3CB0(&old, pod + 0x10, 16, pod, 0)) {
+    } else if (func_003D3CB0(&previous_position, pod + 0x10, 16, pod, 0)) {
         if (func_003D5630() == 0 && *(f32 *)((u8 *)vars + 8) < 0.0f) {
             qzero(vars);
             vars->landed = 1;
             *(f32 *)((u8 *)vars + 8) = -0.030000001192092896f;
-            pos.x = *(f32 *)(pod + 0x10);
-            pos.y = *(f32 *)(pod + 0x14);
-            pos.z = D_L01_001EAA00.z;
-            particle = func_L01_003016B0(&pos, 3, 2.0f, 1.025f);
+            splash_position.x = *(f32 *)(pod + 0x10);
+            splash_position.y = *(f32 *)(pod + 0x14);
+            splash_position.z = D_L01_001EAA00.z;
+            particle = func_L01_003016B0(&splash_position, 3, 2.0f, 1.025f);
             if (particle) particle[0x23] = 0x70;
             velocity_ptr = &velocity;
             for (i = 0; i < 16; i++) {
@@ -677,7 +689,7 @@ void func_L01_0035E010(u8 *pod)
                 velocity.z = func_003824E0(0.06000000238418579f, 0.1300000101327896f);
                 life = func_00382498(90, 120);
                 kind = func_00382468(2);
-                func_L01_00468A68(&pos, velocity_ptr, kind, life);
+                func_L01_00468A68(&splash_position, velocity_ptr, kind, life);
             }
             func_L01_004450F0(pod, 1, -1);
         }

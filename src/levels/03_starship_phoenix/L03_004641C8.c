@@ -3,33 +3,35 @@
 /* localdecomp:start func_L03_004641C8 */
 extern f32 func_0038CF00(void *, void *);
 
-f32 func_L03_004641C8(unsigned char *a0) {
-    unsigned char *s2;
-    unsigned char *q;
-    s32 s0, s1, n;
-    f32 f20;
-    f32 f0;
+/* For a closed path (a point count, then 16-byte points from +0x10), writes the length of each
+   segment into its start point's w and returns the total length; returns -1 for a null path. */
+f32 func_L03_004641C8(unsigned char *path) {
+    unsigned char *points;
+    unsigned char *point;
+    s32 i, next, count;
+    f32 total;
+    f32 length;
 
-    s2 = a0;
-    f20 = 0.0f;
-    if (s2 == 0) {
+    points = path;
+    total = 0.0f;
+    if (points == 0) {
         return -1.0f;
     }
-    n = *(s32 *)s2;
-    if (n <= 0) {
-        return f20;
+    count = *(s32 *)points;
+    if (count <= 0) {
+        return total;
     }
-    s0 = 0;
+    i = 0;
     do {
-        s1 = s0 + 1;
-        f0 = func_0038CF00(s2 + 0x10 + (s0 << 4), s2 + 0x10 + ((s1 % n) << 4));
-        q = s2 + (s0 << 4);
-        *(f32 *)(q + 0x1C) = f0;
-        f20 += f0;
-        s0 = s1;
-        n = *(s32 *)s2;
-    } while (s0 < n);
-    return f20;
+        next = i + 1;
+        length = func_0038CF00(points + 0x10 + (i << 4), points + 0x10 + ((next % count) << 4));
+        point = points + (i << 4);
+        *(f32 *)(point + 0x1C) = length;
+        total += length;
+        i = next;
+        count = *(s32 *)points;
+    } while (i < count);
+    return total;
 }
 /* localdecomp:end func_L03_004641C8 */
 

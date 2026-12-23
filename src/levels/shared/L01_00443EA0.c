@@ -4,16 +4,18 @@
 extern u8 D_L01_001FDBD0[];
 extern u8 *D_L01_001FD180[];
 
-void func_L01_00443EA0(s32 a0, s32 a1) {
+/* Copies the settings of one class's interface data (bytes, several words and a list) from class
+   `src_class` to class `dst_class`; does nothing if they are the same. */
+void func_L01_00443EA0(s32 dst_class, s32 src_class) {
     u8 *src;
     u8 *dst;
     s32 i;
 
-    if (a0 == a1) {
+    if (dst_class == src_class) {
         return;
     }
-    src = D_L01_001FD180[D_L01_001FDBD0[a1]];
-    dst = D_L01_001FD180[D_L01_001FDBD0[a0]];
+    src = D_L01_001FD180[D_L01_001FDBD0[src_class]];
+    dst = D_L01_001FD180[D_L01_001FDBD0[dst_class]];
     dst[0xC] = src[0xC];
     dst[0xA] = src[0xA];
     dst[0xD] = src[0xD];
@@ -22,28 +24,29 @@ void func_L01_00443EA0(s32 a0, s32 a1) {
     *(s32 *)(dst + 0x28) = *(s32 *)(src + 0x28);
     i = 0;
     if (src[0xC] != 0) {
-        s32 *d;
-        s32 *s;
+        s32 *dst_words;
+        s32 *src_words;
 
-        d = (s32 *)(dst + 0x48);
-        s = (s32 *)(src + 0x48);
+        dst_words = (s32 *)(dst + 0x48);
+        src_words = (s32 *)(src + 0x48);
         do {
-            *d = *s;
+            *dst_words = *src_words;
             i++;
-            s++;
-            d++;
+            src_words++;
+            dst_words++;
         } while (i < src[0xC]);
     }
 }
 /* localdecomp:end func_L01_00443EA0 */
 
 /* localdecomp:start func_L01_00443F50 */
-s32 func_L01_00443F50(s32 a0) {
-    s32 r = 0;
-    if (a0 != 22 && a0 != 167 && a0 != 192 && a0 != 193 && a0 != 194 && a0 != 195 && a0 != 196 && a0 != 111 && a0 != 87) {
-        r = a0 != 151;
+/* Returns 0 for the items that ammo crates never supply, else 1. */
+s32 func_L01_00443F50(s32 item) {
+    s32 allowed = 0;
+    if (item != 22 && item != 167 && item != 192 && item != 193 && item != 194 && item != 195 && item != 196 && item != 111 && item != 87) {
+        allowed = item != 151;
     }
-    return r;
+    return allowed;
 }
 /* localdecomp:end func_L01_00443F50 */
 
@@ -57,40 +60,43 @@ extern u8 D_001425C0[];
 extern s32 D_001427F0[];
 extern u8 D_00142CA0[];
 extern u8 D_L01_002C5600[];
-s32 func_L01_00443FB0(s32 unused, s32 *out) {
+/* Picks what an ammo crate gives: a random owned, crate-allowed gun that uses ammo, preferring
+   those not full. Writes the item to `out_item` and returns 1, or 2 one time in five; returns 0
+   if no gun qualifies. */
+s32 func_L01_00443FB0(s32 crate, s32 *out_item) {
     extern s32 func_L01_00443F50(s32 a0);
     extern s32 func_00382468(s32 limit);
     s32 i;
-    s32 count;
-    s32 improved;
+    s32 candidates;
+    s32 not_full;
     s32 result = 1;
-    count = improved = 0;
+    candidates = not_full = 0;
     for (i = 0; i < 156; i++) {
         if (D_00142CA0[i] && ((Entry_00443FB0 *)(D_L01_002C5600 + D_001425C0[i] * 240))->count && func_L01_00443F50(i)) {
-            if (D_001427F0[i] < ((Entry_00443FB0 *)(D_L01_002C5600 + D_001425C0[i] * 240))->count) improved++;
-            count++;
+            if (D_001427F0[i] < ((Entry_00443FB0 *)(D_L01_002C5600 + D_001425C0[i] * 240))->count) not_full++;
+            candidates++;
         }
     }
-    if (!count) return 0;
-    if (improved) {
-        s32 pick = func_00382468(improved);
+    if (!candidates) return 0;
+    if (not_full) {
+        s32 pick = func_00382468(not_full);
         for (i = 0; i < 156; i++) {
             if (D_00142CA0[i] && ((Entry_00443FB0 *)(D_L01_002C5600 + D_001425C0[i] * 240))->count &&
                 D_001427F0[i] < ((Entry_00443FB0 *)(D_L01_002C5600 + D_001425C0[i] * 240))->count && func_L01_00443F50(i)) {
                 if (pick == 0) {
-                    *out = i;
+                    *out_item = i;
                     goto selected;
                 }
                 pick--;
             }
         }
     } else {
-        s32 pick = func_00382468(count);
+        s32 pick = func_00382468(candidates);
         s32 j;
         for (j = 0; j < 156; j++) {
             if (D_00142CA0[j] && ((Entry_00443FB0 *)(D_L01_002C5600 + D_001425C0[j] * 240))->count && func_L01_00443F50(j)) {
                 if (pick == 0) {
-                    *out = j;
+                    *out_item = j;
                     goto selected;
                 }
                 pick--;
@@ -108,18 +114,20 @@ extern s32 func_L01_0041A4F0(void);
 extern void func_003E54E0(s32 a);
 extern u8 D_00142660[];
 
+/* Counts a challenge-mode kill toward the next bolt multiplier step, raising the multiplier
+   (with its HUD display) once enough have been made. The multiplier stops at 20. */
 void func_L01_00444200(void)
 {
-    u8 *q;
+    u8 *record;
 
     if (func_L01_0041A4F0() != 0) {
-        q = D_00142660;
-        if (q[0x5A] + 1 < 0x14) {
-            q[0x5B] = q[0x5B] + 1;
-            if (((q[0x5B] & 0xFF) << 1) >= q[0x5A] + 1) {
+        record = D_00142660;
+        if (record[0x5A] + 1 < 0x14) {
+            record[0x5B] = record[0x5B] + 1;
+            if (((record[0x5B] & 0xFF) << 1) >= record[0x5A] + 1) {
                 func_003E54E0(0x96);
-                q[0x5B] = 0;
-                q[0x5A] = q[0x5A] + 1;
+                record[0x5B] = 0;
+                record[0x5A] = record[0x5A] + 1;
             }
         }
     }
@@ -130,25 +138,27 @@ void func_L01_00444200(void)
 typedef struct { s16 classes[4]; u8 pad[16]; } Row_00444288;
 extern Row_00444288 D_L01_001DA5A8[];
 extern u16 D_001A1F18[][2];
-void func_L01_00444288(u8 *obj,s32 mode) {
-    s32 found=-1;
+/* Adds one to a per-group tally for the moby's class: finds which of 64 four-class groups it
+   belongs to and increments that group's counter 0 or 1 (by `mode`), up to 9999. */
+void func_L01_00444288(u8 *moby,s32 mode) {
+    s32 group=-1;
     s32 i,j;
-    s32 kind=*(s16 *)(obj+0xaa);
+    s32 class_id=*(s16 *)(moby+0xaa);
     for(i=0;i<64;i++) {
         for(j=0;j<4;j++) {
-            if(kind==D_L01_001DA5A8[i].classes[j]) {
-                found=i;
+            if(class_id==D_L01_001DA5A8[i].classes[j]) {
+                group=i;
                 break;
             }
         }
-        if(found!=-1) break;
+        if(group!=-1) break;
     }
-    if(found!=-1) {
-        u16 *counter;
-        if(mode==0) counter=&D_001A1F18[found][0];
-        else if(mode==1) counter=&D_001A1F18[found][mode];
+    if(group!=-1) {
+        u16 *tally;
+        if(mode==0) tally=&D_001A1F18[group][0];
+        else if(mode==1) tally=&D_001A1F18[group][mode];
         else return;
-        if(*counter<9999) ++*counter;
+        if(*tally<9999) ++*tally;
     }
 }
 /* localdecomp:end func_L01_00444288 */
@@ -160,14 +170,16 @@ extern s32 D_001A2018[];
 extern s16 D_L01_002C4F60[];
 extern s16 D_L01_002C4FE8[];
 
+/* Returns the bolts for a kill in the running challenge: a base value per challenge, reduced by
+   a tenth for every so many kills already made, down to a tenth. */
 s32 func_L01_00444350(void) {
-    s32 i = D_L01_001D7BE0;
-    s32 n = D_001A2018[i] / D_L01_002C4F60[i];
+    s32 challenge = D_L01_001D7BE0;
+    s32 step = D_001A2018[challenge] / D_L01_002C4F60[challenge];
 
-    if (n >= 10) {
-        n = 9;
+    if (step >= 10) {
+        step = 9;
     }
-    return (1.0f - n * 0.1f) * D_L01_002C4FE8[i];
+    return (1.0f - step * 0.1f) * D_L01_002C4FE8[challenge];
 }
 /* localdecomp:end func_L01_00444350 */
 
@@ -261,22 +273,22 @@ extern void func_L01_00415C98(s32, s32);
 extern s32 func_003A0EC0(s32, s32, s32, s32, u8 *);
 
 /* from rac2-decomp's func_002A6C58 */
-void func_L01_004443E8(M_004443E8 *moby, s32 hit, s32 killer) {
+void func_L01_004443E8(M_004443E8 *moby, s32 hit_flags, s32 killer) {
     S_004443E8 *bank_p;
-    s32 mult;
+    s32 xp_mult;
     u16 b6;
     s32 f400;
     s32 f100;
     s32 f1000;
-    s32 hero;
+    s32 tracked;
     s32 bolts;
-    s32 bank;
-    s32 bank_cut;
+    s32 banked_bolts;
+    s32 banked_xp;
     s32 flags;
     f32 xp;
     f32 hero_mult;
     s32 i;
-    R_004443E8 *rec;
+    R_004443E8 *damage;
 
     if (moby->id < 0) {
         return;
@@ -285,27 +297,27 @@ void func_L01_004443E8(M_004443E8 *moby, s32 hit, s32 killer) {
         return;
     }
     moby->hits++;
-    mult = 1;
+    xp_mult = 1;
     if (moby->cls != 0 && moby->cls[0x46] == 5) {
-        mult = (D_001426BA[0] + 1) << D_001A4BE0.xp_shift;
+        xp_mult = (D_001426BA[0] + 1) << D_001A4BE0.xp_shift;
         func_L01_00444288((u8 *)moby, 0);
         func_L01_00444200();
     } else if (func_003C4B50(moby) != 0) {
-        mult = (D_001426BA[0] + 1) << D_001A4BE0.xp_shift;
+        xp_mult = (D_001426BA[0] + 1) << D_001A4BE0.xp_shift;
     }
     b6 = moby->b6;
-    f100 = hit & 0x100;
-    hero_mult = mult;
-    hero = 1;
-    f1000 = hit & 0x1000;
-    f400 = hit & 0x400;
-    while (hero >= 0 && moby != D_L01_001E0200[hero]) {
-        hero--;
+    f100 = hit_flags & 0x100;
+    hero_mult = xp_mult;
+    tracked = 1;
+    f1000 = hit_flags & 0x1000;
+    f400 = hit_flags & 0x400;
+    while (tracked >= 0 && moby != D_L01_001E0200[tracked]) {
+        tracked--;
     }
     if (b6 != 0 || D_L01_001D7BE0 != -1) {
         if (D_001A4BE0.mode != 1 && D_001A4BE0.mode != 2) {
-            bank = (((S_004443E8 *)D_00142660)->w38 + 0x31) / 0x32;
-            if (D_L01_001D7BE0 != -1 && hero < 0 && func_003C4B50(moby) == 0) {
+            banked_bolts = (((S_004443E8 *)D_00142660)->w38 + 0x31) / 0x32;
+            if (D_L01_001D7BE0 != -1 && tracked < 0 && func_003C4B50(moby) == 0) {
                 bolts = func_L01_00444350();
             } else {
                 s32 b = D_001BBE90[(moby->id >> 1) + (D_001D545C << 10)];
@@ -326,46 +338,46 @@ void func_L01_004443E8(M_004443E8 *moby, s32 hit, s32 killer) {
                 }
                 bolts = v;
             }
-            rec = func_00382348(moby);
-            if (rec != 0 && rec->b17 != 0xFF &&
-                (func_L01_0041A4F0() != 0 || ((Rec_004443E8 *)D_L01_002C5600)[D_001425C0[rec->b17]].b1 != 4)) {
-                if (hero >= 0) {
-                    s32 sum = 0;
+            damage = func_00382348(moby);
+            if (damage != 0 && damage->b17 != 0xFF &&
+                (func_L01_0041A4F0() != 0 || ((Rec_004443E8 *)D_L01_002C5600)[D_001425C0[damage->b17]].b1 != 4)) {
+                if (tracked >= 0) {
+                    s32 total_damage = 0;
                     for (i = 0; i < 0x9C; i++) {
-                        sum += D_L01_0021FF38[hero][i];
+                        total_damage += D_L01_0021FF38[tracked][i];
                     }
-                    if (sum != 0) {
-                        f32 share = (f32)(bolts + bank) * (1.0f / (f32)sum);
+                    if (total_damage != 0) {
+                        f32 per_damage = (f32)(bolts + banked_bolts) * (1.0f / (f32)total_damage);
                         s32 j;
                         for (j = 0; j < 0x9C; j++) {
-                            f32 v = share * (f32)D_L01_0021FF38[hero][j];
+                            f32 v = per_damage * (f32)D_L01_0021FF38[tracked][j];
                             if (v > 2147483648.0f) {
                                 v = 2147483648.0f;
                             }
                             D_00142DE0[j] += (s32)v;
                         }
                     }
-                    D_L01_001E0200[hero] = 0;
+                    D_L01_001E0200[tracked] = 0;
                 } else {
-                    D_00142DE0[rec->b17] += bolts + bank;
+                    D_00142DE0[damage->b17] += bolts + banked_bolts;
                 }
             }
             bank_p = (S_004443E8 *)D_00142660;
-            bank_p->w38 -= bank;
+            bank_p->w38 -= banked_bolts;
             if (func_L01_0041A4F0() != 0 || bank_p->w8 < 100) {
-                bank_p->w34 += bolts + bank;
+                bank_p->w34 += bolts + banked_bolts;
             }
             func_003E4D10(0x258);
         }
     }
-    bank_cut = 0;
+    banked_xp = 0;
     if (f1000 == 0) {
-        bank_cut = (((S_004443E8 *)D_00142660)->w3C + 0x31) / 0x32;
-        ((S_004443E8 *)D_00142660)->w3C -= bank_cut;
+        banked_xp = (((S_004443E8 *)D_00142660)->w3C + 0x31) / 0x32;
+        ((S_004443E8 *)D_00142660)->w3C -= banked_xp;
     }
     if (D_L01_001D7BE0 != -1) {
         xp = func_00382498(D_L01_001D60E8, D_L01_001D60EA);
-        if (hero >= 0) {
+        if (tracked >= 0) {
             xp *= 10.0f;
         }
     } else {
@@ -399,12 +411,12 @@ void func_L01_004443E8(M_004443E8 *moby, s32 hit, s32 killer) {
         }
     }
     xp *= hero_mult;
-    xp += bank_cut;
+    xp += banked_xp;
     flags = 1;
     if (f100) {
         flags = 5;
     }
-    if (D_001A4BE0.b25F3 != 0 || (hit & 0x200)) {
+    if (D_001A4BE0.b25F3 != 0 || (hit_flags & 0x200)) {
         flags |= 2;
     }
     if (D_001A4BE0.state == 0x10 && func_0038CF00(D_001A4BE0.pos, moby->pos) < 4.0f) {

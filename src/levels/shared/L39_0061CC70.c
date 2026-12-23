@@ -29,26 +29,30 @@ extern s32 func_L39_0061BF68(u8 *);
 extern void func_L39_00666160(u8 *);
 extern void func_L39_0066BE40(void);
 
+/* Runs one frame of the multiplayer match unless it is held (probably paused): waits for all
+   expected players before starting, updates every local hero through its class vtable, then the
+   other multiplayer systems (gubers among them), announces newly joined players and handles
+   players who are no longer present. */
 void func_L39_0061CC70(void) {
     s32 i;
-    s32 j;
-    s32 n;
-    s32 k;
-    long skip;
-    E_0061CC70 *e;
-    u8 **q;
-    u8 **ids;
+    s32 slot;
+    s32 player_count;
+    s32 index;
+    long held;
+    E_0061CC70 *hero;
+    u8 **player_ptr;
+    u8 **players;
 
-    skip = 0;
-    if (D_001A5CD0.f170 == 0) { s32 t = D_001A5CD0.f4 == 0; skip = t; }
-    if (skip & 0xFF) return;
-    ids = D_L39_0024CE20;
+    held = 0;
+    if (D_001A5CD0.f170 == 0) { s32 t = D_001A5CD0.f4 == 0; held = t; }
+    if (held & 0xFF) return;
+    players = D_L39_0024CE20;
     if (D_001DA700_sda == 0) {
-        n = 0;
-        for (j = 0; j < 8; j++) {
-            if (ids[j] != 0) n++;
+        player_count = 0;
+        for (slot = 0; slot < 8; slot++) {
+            if (players[slot] != 0) player_count++;
         }
-        if (n == D_L39_00241640->f178) {
+        if (player_count == D_L39_00241640->f178) {
             func_L39_0066B7C8();
             D_001DA700_sda = 1;
         }
@@ -62,21 +66,21 @@ void func_L39_0061CC70(void) {
     func_L39_00662748();
     func_L39_0066AFA0();
     for (i = 0; i < *D_L39_00241120; i++) {
-        e = D_L39_002FB000 + i;
-        e->f14->fC(e);
+        hero = D_L39_002FB000 + i;
+        hero->f14->fC(hero);
     }
     func_L39_0066EAA8();
     func_L39_0061E330();
     func_L39_0061D628();
     func_L39_00670438();
     if (D_L39_00242A00 != 0) func_L39_00674398();
-    for (k = 0, q = ids; k < 8; q++, k++) {
-        if (D_001A5CD0.f7D5[k] == 1) {
-            D_001A5CD0.f7D5[k] = 2;
-            func_L39_006703B0(D_001A5CD0.f7DD[k]);
+    for (index = 0, player_ptr = players; index < 8; player_ptr++, index++) {
+        if (D_001A5CD0.f7D5[index] == 1) {
+            D_001A5CD0.f7D5[index] = 2;
+            func_L39_006703B0(D_001A5CD0.f7DD[index]);
         }
-        if (*q != 0) {
-            if (func_L39_0061BF68(*q) < 0) func_L39_00666160(*q);
+        if (*player_ptr != 0) {
+            if (func_L39_0061BF68(*player_ptr) < 0) func_L39_00666160(*player_ptr);
         }
     }
     if (D_001DA700_sda != 0) func_L39_0066BE40();

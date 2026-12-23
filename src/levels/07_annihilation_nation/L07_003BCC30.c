@@ -13,14 +13,16 @@ void func_L07_003BB038(s32);
 void func_L07_003BCB10(void *, s32);
 void func_L07_003BCBE8(void *);
 
-void func_L07_003BCC30(void *arg0) {
-    void *handle = *(void **)((u8 *)arg0 + 0x68);
+/* Leaves the attack queue, then follows the path at pvars +0x294 (state 6) or goes back to
+   patrolling. */
+void func_L07_003BCC30(void *moby) {
+    void *vars = *(void **)((u8 *)moby + 0x68);
 
-    func_L07_003BB038((s32)arg0);
-    if (*(s32 *)((u8 *)handle + 0x294) != -1) {
-        func_L07_003BCB10(arg0, 6);
+    func_L07_003BB038((s32)moby);
+    if (*(s32 *)((u8 *)vars + 0x294) != -1) {
+        func_L07_003BCB10(moby, 6);
     } else {
-        func_L07_003BCBE8(arg0);
+        func_L07_003BCBE8(moby);
     }
 }
 /* localdecomp:end func_L07_003BCC30 */
@@ -28,12 +30,14 @@ void func_L07_003BCC30(void *arg0) {
 /* localdecomp:start func_L07_003BCC88 */
 void func_L07_003BCB10(void *, s32);
 
-void func_L07_003BCC88(void *arg0) {
-    if ((*(s32 *)((u8 *)((*(void **)((u8 *)arg0 + 0x68))) + 0x294)) != -1) {
-        func_L07_003BCB10(arg0, 9);
+/* Starts engaging: state 9 if there is a path at pvars +0x294, else state 10, which moves toward
+   the target point. */
+void func_L07_003BCC88(void *moby) {
+    if ((*(s32 *)((u8 *)((*(void **)((u8 *)moby + 0x68))) + 0x294)) != -1) {
+        func_L07_003BCB10(moby, 9);
         return;
     }
-    func_L07_003BCB10(arg0, 0xA);
+    func_L07_003BCB10(moby, 0xA);
 }
 /* localdecomp:end func_L07_003BCC88 */
 
@@ -45,21 +49,23 @@ extern void func_L07_003BCB10(void *, s32);
 extern void func_L07_003BCBE8(void *);
 extern f32 func_00382538(void);
 
-void func_L07_003BCCD0(u8 *self, s32 idx) {
-    u8 *s = *(u8 **)(self + 0x68);
+/* Brings the enemy into play if it is flagged for this challenge: restores its spawn transform,
+   then waits to be emitted by its spawner moby or appears at once. */
+void func_L07_003BCCD0(u8 *moby, s32 challenge) {
+    u8 *vars = *(u8 **)(moby + 0x68);
 
-    if ((s + idx)[0x270] != 0) {
-        func_L07_003BB1A8(self);
-        *(f32 *)(self + 0x2C) = *(f32 *)(*(u8 **)(self + 0x24) + 0x24);
-        *(Quad_003BCCD0 *)(self + 0x10) = *(Quad_003BCCD0 *)(s + 0x240);
-        *(Quad_003BCCD0 *)(self + 0xF0) = *(Quad_003BCCD0 *)(s + 0x250);
-        *(f32 *)(s + 0x2A8) = func_00382538();
-        if (*(s32 *)(s + 0x298) != -1) {
-            func_L07_003BCB10(self, 2);
+    if ((vars + challenge)[0x270] != 0) {
+        func_L07_003BB1A8(moby);
+        *(f32 *)(moby + 0x2C) = *(f32 *)(*(u8 **)(moby + 0x24) + 0x24);
+        *(Quad_003BCCD0 *)(moby + 0x10) = *(Quad_003BCCD0 *)(vars + 0x240);
+        *(Quad_003BCCD0 *)(moby + 0xF0) = *(Quad_003BCCD0 *)(vars + 0x250);
+        *(f32 *)(vars + 0x2A8) = func_00382538();
+        if (*(s32 *)(vars + 0x298) != -1) {
+            func_L07_003BCB10(moby, 2);
         } else {
-            *(u16 *)(self + 0x34) = (*(u16 *)(self + 0x34) & 0xFFBE) | 0x1000;
-            *(s32 *)(self + 0x98) = *(s32 *)(*(u8 **)(self + 0x24) + 0x10);
-            func_L07_003BCBE8(self);
+            *(u16 *)(moby + 0x34) = (*(u16 *)(moby + 0x34) & 0xFFBE) | 0x1000;
+            *(s32 *)(moby + 0x98) = *(s32 *)(*(u8 **)(moby + 0x24) + 0x10);
+            func_L07_003BCBE8(moby);
         }
     }
 }
@@ -68,9 +74,10 @@ void func_L07_003BCCD0(u8 *self, s32 idx) {
 /* localdecomp:start func_L07_003BCD80 */
 void func_L01_004450F0(s32, s32, s32);
 void func_L07_003BB038(s32);
-void func_L07_003BCD80(s32 arg0) {
-    func_L07_003BB1F0((u8 *)arg0);
-    func_L07_003BB038(arg0);
-    func_L01_004450F0(arg0, 1, -1);
+/* Puts the enemy away, leaves the attack queue and returns it to state 1. */
+void func_L07_003BCD80(s32 moby) {
+    func_L07_003BB1F0((u8 *)moby);
+    func_L07_003BB038(moby);
+    func_L01_004450F0(moby, 1, -1);
 }
 /* localdecomp:end func_L07_003BCD80 */

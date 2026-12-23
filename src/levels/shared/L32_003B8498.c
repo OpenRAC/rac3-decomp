@@ -37,41 +37,44 @@ extern u8 *func_003C24B0(s32, s32);
 extern void func_0038CF68(void *, void *, f32);
 extern void func_L01_004450F0(void *, s32, s32);
 
-O_003B8498 *func_L32_003B8498(V4_003B8498 *pos, s32 a1, u8 a2, u8 a3, s16 a4, s16 a5, void *a6,
+/* Spawns a class 0x1C9E moby at pos and fills its pvars; returns it, or 0 if none is free. With
+   a direction (a6) it flies that way for a fixed time; without one the two durations a4 and a5
+   are converted from 60 to 50 frames per second. */
+O_003B8498 *func_L32_003B8498(V4_003B8498 *pos, s32 a1, u8 a2, u8 a3, s16 duration_a, s16 duration_b, void *dir,
                               f32 f0, f32 f1, f32 f2, f32 f3) {
-    O_003B8498 *o;
-    P_003B8498 *p;
-    s32 w = 0x57; /* FRAMES(105) */
+    O_003B8498 *moby;
+    P_003B8498 *pvars;
+    s32 life = 0x57; /* FRAMES(105) */
 
-    o = (O_003B8498 *)func_003C24B0(0x1C9E, 0xC0);
-    if (o == 0) {
+    moby = (O_003B8498 *)func_003C24B0(0x1C9E, 0xC0);
+    if (moby == 0) {
         return 0;
     }
-    o->f30 = 0xFF;
-    o->f32 = 0xFF;
-    o->f20 = 0;
-    p = o->f68;
-    o->f10 = *pos;
-    p->fA0 = f0;
-    p->fA4 = f1;
-    p->fB4 = a1;
-    p->fB8 = f2;
-    p->fBC = a2;
-    p->fBD = a3;
-    p->fA8 = f3;
-    if (a6 != 0) {
-        func_0038CF68(p, a6, 1.0f);
-        p->fBE = 1;
-        p->fAE = w;
-        p->fAC = 0x53;
-        p->fBD = 0;
+    moby->f30 = 0xFF;
+    moby->f32 = 0xFF;
+    moby->f20 = 0;
+    pvars = moby->f68;
+    moby->f10 = *pos;
+    pvars->fA0 = f0;
+    pvars->fA4 = f1;
+    pvars->fB4 = a1;
+    pvars->fB8 = f2;
+    pvars->fBC = a2;
+    pvars->fBD = a3;
+    pvars->fA8 = f3;
+    if (dir != 0) {
+        func_0038CF68(pvars, dir, 1.0f);
+        pvars->fBE = 1;
+        pvars->fAE = life;
+        pvars->fAC = 0x53;
+        pvars->fBD = 0;
     } else {
-        p->fBE = 0;
-        qzero(p);
-        p->fAC = (a4 * 5 + 2) / 6;
-        p->fAE = (a5 * 5 + 2) / 6;
+        pvars->fBE = 0;
+        qzero(pvars);
+        pvars->fAC = (duration_a * 5 + 2) / 6;
+        pvars->fAE = (duration_b * 5 + 2) / 6;
     }
-    func_L01_004450F0(o, 0, -1);
-    return o;
+    func_L01_004450F0(moby, 0, -1);
+    return moby;
 }
 /* localdecomp:end func_L32_003B8498 */

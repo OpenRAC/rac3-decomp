@@ -69,11 +69,11 @@ extern int func_L39_00508128(void *, void *, int, int, int, int, int);
 /* alg_try_descriptors_embedded: Runs alg_try_descriptors on an object using its embedded descriptor area at +0x10 (type 1) and the count at +0x2C, and on success points +8 at that area.
  * Parameters: obj, a, b, c are passed on. Returns the result (0 on success). */
 int func_L39_0050C5A8(char *obj, int arg_a, int arg_b, int arg_c) {
-    int r = func_L39_00508128(obj, obj + 0x10, 1, arg_a, *(int *)(obj + 0x2C), arg_b, arg_c);
-    if (r == 0) {
+    int status = func_L39_00508128(obj, obj + 0x10, 1, arg_a, *(int *)(obj + 0x2C), arg_b, arg_c);
+    if (status == 0) {
         *(char **)(obj + 8) = obj + 0x10;
     }
-    return r;
+    return status;
 }
 /* localdecomp:end func_L39_0050C5A8 */
 
@@ -91,11 +91,11 @@ extern int func_L39_00508128(void *, void *, int, int, int, int, int);
 /* alg_try_descriptors_struct: Same as alg_try_descriptors_embedded but with the descriptor type 0, written with a struct view of the object.
  * Parameters: obj, a, b, c are passed on. Returns the result (0 on success). */
 int func_L39_0050C5F8(S_50C5F8 *obj, int arg_a, int arg_b, int arg_c) {
-    int r = func_L39_00508128(obj, &obj->f10, 0, arg_a, obj->f2C, arg_b, arg_c);
-    if (r == 0) {
+    int status = func_L39_00508128(obj, &obj->f10, 0, arg_a, obj->f2C, arg_b, arg_c);
+    if (status == 0) {
         obj->f8 = &obj->f10;
     }
-    return r;
+    return status;
 }
 /* localdecomp:end func_L39_0050C5F8 */
 
@@ -272,33 +272,36 @@ typedef struct S_0050C8E8 { s32 p0, p4, p8, pC, p10, p14, p18, p1C, p20, p24, p2
 extern void func_L39_004F7538(u8 *, u8 *, s32);
 extern s32 func_L39_00516FD8(void *, u8 *, s32, s32);
 
-/* pkcs1_pad_type2: Adds PKCS#1 block type 2 padding in place: the data (tail bytes at the start of the buffer) is moved to the end, and the front becomes 00 02, then random non zero bytes, then 00. The random bytes come from func_L39_00516FD8.
- * Parameters: p the buffer record (data at +0x30, length at +0x34, data length at +0x38), a1 the random generator state, a2 its argument. Returns 0, 0x20D when the block is too small, or the generator error. */
-s32 func_L39_0050C8E8(S_0050C8E8 *blk, void *rng, s32 rng_arg) {
-    u32 block_len = blk->len;
-    u32 data_len = blk->tail;
+/* pkcs1_pad_type2: Adds PKCS#1 block type 2 padding in place: the data (tail bytes at the start
+   of the buffer) is moved to the end, and the front becomes 00 02, then random non zero bytes,
+   then 00. The random bytes come from func_L39_00516FD8. Parameters: block the buffer record
+   (data at +0x30, length at +0x34, data length at +0x38), rng the random generator state,
+   rng_arg its argument. Returns 0, 0x20D when the block is too small, or the generator error. */
+s32 func_L39_0050C8E8(S_0050C8E8 *block, void *rng, s32 rng_arg) {
+    u32 block_len = block->len;
+    u32 data_len = block->tail;
     u32 i;
     u32 pad_len;
-    s32 r;
-    u8 rnd;
+    s32 status;
+    u8 random_byte;
 
     if (block_len < data_len + 3) {
         return 0x20D;
     }
     pad_len = block_len - data_len - 3;
-    func_L39_004F7538(blk->buf + pad_len + 3, blk->buf, data_len);
-    blk->buf[0] = 0;
-    blk->buf[1] = 2;
+    func_L39_004F7538(block->buf + pad_len + 3, block->buf, data_len);
+    block->buf[0] = 0;
+    block->buf[1] = 2;
     for (i = 2; i < pad_len + 2; i++) {
         do {
-            r = func_L39_00516FD8(rng, &rnd, 1, rng_arg);
-            if (r != 0) {
-                return r;
+            status = func_L39_00516FD8(rng, &random_byte, 1, rng_arg);
+            if (status != 0) {
+                return status;
             }
-        } while (rnd == 0);
-        blk->buf[i] = rnd;
+        } while (random_byte == 0);
+        block->buf[i] = random_byte;
     }
-    blk->buf[pad_len + 2] = 0;
+    block->buf[pad_len + 2] = 0;
     return 0;
 }
 /* localdecomp:end func_L39_0050C8E8 */

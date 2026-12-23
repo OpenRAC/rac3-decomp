@@ -125,9 +125,13 @@ extern s32 func_11EB30();
 extern void func_003B1308();
 extern void func_11F9A8();
 typedef struct { s32 f0; void *f4; s32 f8; s32 fC; void *f10; s32 f14; s32 f18; s32 f1C; s32 f20; s32 pad[3]; } S_3AA828;
-void func_003B0188(s32 a, s32 b, s32 c) {
-    S_3AA828 s;
-    s32 t;
+/* Sets up movie playback: enables the DMA controller, initializes the read ring, MPEG video
+   decoder, audio decoder and video output queue, registers the video and audio stream callbacks,
+   starts the decode thread, opens the disc stream and installs the vertical blank and GIF DMA
+   handlers. */
+void func_003B0188(s32 start_sector, s32 size_bytes, s32 audio_channel) {
+    S_3AA828 thread_params;
+    s32 result_id;
     *(volatile u32 *)0x1000E000 |= 3;
     *(volatile u32 *)0x1000E010 = 4;
     func_003B16C0(D_001DA09C_003B0188);
@@ -135,27 +139,27 @@ void func_003B0188(s32 a, s32 b, s32 c) {
     func_003B2830(D_001DA0B4_003B0188, D_001DA098, 0xEC800, D_001DA0A4, D_001DA094, 0x100, D_001DA0AC, 0x200);
     func_003B0428_003B0188(D_001DA0B8_003B0188, D_001DA0A0, 0xC000, 3);
     func_003B2938_003B0188(D_001DA0B4_003B0188, 0, 0, func_003B13A8_003B0188, D_001DA09C_003B0188);
-    func_003B2938_003B0188(D_001DA0B4_003B0188, 3, c, func_003B14C0_003B0188, D_001DA09C_003B0188);
+    func_003B2938_003B0188(D_001DA0B4_003B0188, 3, audio_channel, func_003B14C0_003B0188, D_001DA09C_003B0188);
     func_003B2FB0(D_001DA088_003B0188, (D_001DA08C & 0xFFFFFFF) | 0x20000000, D_001DA090, 2);
-    s.f4 = func_003B2B80;
-    s.fC = 0x4000;
-    s.f14 = 1;
-    s.f10 = D_001DC8B0;
-    s.f20 = 0;
-    s.f8 = D_001DA0A8;
-    t = func_11EC20(&s);
-    D_001DA0C8_003B0188 = t;
-    func_11FD40(t, D_001DA0B4_003B0188);
-    func_003B17B8_003B0188(D_001DA0B0_003B0188, a, b);
+    thread_params.f4 = func_003B2B80;
+    thread_params.fC = 0x4000;
+    thread_params.f14 = 1;
+    thread_params.f10 = D_001DC8B0;
+    thread_params.f20 = 0;
+    thread_params.f8 = D_001DA0A8;
+    result_id = func_11EC20(&thread_params);
+    D_001DA0C8_003B0188 = result_id;
+    func_11FD40(result_id, D_001DA0B4_003B0188);
+    func_003B17B8_003B0188(D_001DA0B0_003B0188, start_sector, size_bytes);
     func_12D4D8(func_003B1118);
-    t = func_11EB30(2, func_003B1308, 0);
-    *(s32 *)(D_001DA0B4_003B0188 + 0xB0) = t;
+    result_id = func_11EB30(2, func_003B1308, 0);
+    *(s32 *)(D_001DA0B4_003B0188 + 0xB0) = result_id;
     func_11F9A8(2);
 }
 /* localdecomp:end func_003B0188 */
 
 /* localdecomp:start func_003B0360 */
-typedef struct { u8 pad[0xB0]; s32 wB0; } S_AAA00;
+typedef struct { u8 pad[0xB0]; s32 dma_handler_id; } S_AAA00;
 extern void *D_001DA09C;
 extern void *D_001DA088;
 extern void *D_001DA0C8;
@@ -172,13 +176,16 @@ extern void func_12D4D8(u8 *);
 extern s32 func_003B29A0();
 extern s32 func_003B04C0();
 extern s32 func_003B17D0();
+/* Shuts movie playback down: deletes the read ring, output queue, decode thread, DMA handler,
+   vertical blank callback, video decoder, audio decoder and disc stream, then disables the DMA
+   release bit in D_CTRL. */
 void func_003B0360(void) {
     ((void (*)(void *))func_003B16D8)(D_001DA09C);
     ((void (*)(void *))func_003B3008)(D_001DA088);
     func_11EC70(D_001DA0C8);
     func_11EC30(D_001DA0C8);
     ((s32 (*)(s32))func_11F940)(2);  /* s32 return matters: keeps $v0 live */
-    func_11EB50(2, D_001DA0B4->wB0);
+    func_11EB50(2, D_001DA0B4->dma_handler_id);
     func_12D4D8(D_0013D208);
     ((void (*)(void *))func_003B29A0)(D_001DA0B4);
     ((void (*)(void *))func_003B04C0)(D_001DA0B8_003B0360);

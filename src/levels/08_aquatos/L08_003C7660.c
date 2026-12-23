@@ -13,43 +13,47 @@ extern void func_L08_003C73B8(void *, void *, void *);
 extern s32 func_0038CAD0(void *);
 extern void func_003A4F28(s32);
 
-void func_L08_003C7660(u8 *m) {
-    u8 *v = *(u8 **)(m + 0x68);
-    V4_3C7660 a;
-    s32 idx;
-    u8 *e;
+/* Updates a timed emitter: in state 1 it throws spinning sprites along the reverse of its +0xD0
+   axis until its timer of 90 to 170 sixtieths of a second runs out. */
+void func_L08_003C7660(u8 *moby) {
+    u8 *pvars = *(u8 **)(moby + 0x68);
+    V4_3C7660 origin;
+    s32 slot;
+    u8 *sound;
 
-    switch (m[0x20]) {
+    switch (moby[0x20]) {
     case 0:
-        *(f32 *)(v + 0x14) = *(f32 *)(m + 0x2C) / *(f32 *)(*(u8 **)(m + 0x24) + 0x24);
-        func_0038CE20(v, m + 0xD0, -1.0f);
-        *(s32 *)(v + 0x10) = (func_00382498(0x5A, 0xAA) * 5 + 2) / 6;
-        func_L01_004450F0(m, 1, -1);
+        *(f32 *)(pvars + 0x14) = *(f32 *)(moby + 0x2C) / *(f32 *)(*(u8 **)(moby + 0x24) + 0x24);
+        func_0038CE20(pvars, moby + 0xD0, -1.0f);
+        *(s32 *)(pvars + 0x10) = (func_00382498(0x5A, 0xAA) * 5 + 2) / 6;
+        func_L01_004450F0(moby, 1, -1);
         break;
     case 1: {
-        s32 i = *(s32 *)(v + 0x18);
-        if (i == -1 || (e = D_001A30B0 + (i << 7), *(void **)(e + 0xDC) != m) || e[0xD0] == 0) {
-            *(s32 *)(v + 0x18) = func_003A52A0(0, 4, m);
+        s32 i = *(s32 *)(pvars + 0x18);
+        if (i == -1 || (sound = D_001A30B0 + (i << 7), *(void **)(sound + 0xDC) != moby) || sound[0xD0] == 0) {
+            *(s32 *)(pvars + 0x18) = func_003A52A0(0, 4, moby);
         }
-        func_0038CE20(&a, m + 0xD0, *(f32 *)(v + 0x14) * -0.75199997f);
-        vec_add_ba(&a, m + 0x10, &a);
-        func_L08_003C73B8(m, &a, v);
-        if (func_0038CAD0(v + 0x10) != 0) {
-            func_L01_004450F0(m, 2, -1);
+        func_0038CE20(&origin, moby + 0xD0, *(f32 *)(pvars + 0x14) * -0.75199997f);
+        vec_add_ba(&origin, moby + 0x10, &origin);
+        func_L08_003C73B8(moby, &origin, pvars);
+        if (func_0038CAD0(pvars + 0x10) != 0) {
+            func_L01_004450F0(moby, 2, -1);
         }
     }
+    /* State 1 falls through to here, so the sound it has just found or started is stopped in the
+       same frame. */
     case 2:
-        idx = *(s32 *)(v + 0x18);
-        if (idx != -1) {
-            e = D_001A30B0 + (idx << 7);
-            if (*(void **)(e + 0xDC) == m && e[0xD0] != 0) {
-                func_003A4F28(idx);
+        slot = *(s32 *)(pvars + 0x18);
+        if (slot != -1) {
+            sound = D_001A30B0 + (slot << 7);
+            if (*(void **)(sound + 0xDC) == moby && sound[0xD0] != 0) {
+                func_003A4F28(slot);
             }
         }
-        *(s32 *)(v + 0x18) = -1;
+        *(s32 *)(pvars + 0x18) = -1;
         break;
     }
-    m[0xA8] = 0xFF;
+    moby[0xA8] = 0xFF;
 }
 /* localdecomp:end func_L08_003C7660 */
 
@@ -97,38 +101,40 @@ extern s32 func_003A0EC0(s32, s32, s32, s32, u8 *);
 extern void func_L01_004450F0(void *, s32, s32);
 extern s32 func_L01_0041A5B0(s32, s32);
 
-void func_L08_003C7828(u8 *a0) {
-    s32 *p = *(s32 **)(a0 + 0x68);
-    f32 f;
-    vu0_v4 d;
+/* Updates a terminal the hero can use from one side: it shows a prompt, opens a screen on the
+   button press and then, while waiting, shows the first help message not yet seen. */
+void func_L08_003C7828(u8 *moby) {
+    s32 *pvars = *(s32 **)(moby + 0x68);
+    f32 side;
+    vu0_v4 to_hero;
 
-    switch (a0[0x20]) {
+    switch (moby[0x20]) {
     case 0:
-        *(s32 *)(a0 + 0xF8) = 0;
-        func_0038D308(a0 + 0xC0, a0 + 0xF0);
-        func_L01_004450F0(a0, 1, -1);
+        *(s32 *)(moby + 0xF8) = 0;
+        func_0038D308(moby + 0xC0, moby + 0xF0);
+        func_L01_004450F0(moby, 1, -1);
         break;
     case 1:
-        if (func_0038CAD0(p) == 0)
+        if (func_0038CAD0(pvars) == 0)
             break;
-        if (func_L02_003E71A8(4.0f, &D_001A4BE0.pos, a0 + 0x10) == 0)
+        if (func_L02_003E71A8(4.0f, &D_001A4BE0.pos, moby + 0x10) == 0)
             break;
-        D_L08_001E1748 = func_0038CE68(a0 + 0xD0, (u8 *)D_001A4BE0.hero_moby + 0xC0);
-        vec_sub_ab(&d, &D_001A4BE0.pos, a0 + 0x10);
-        func_0038CF68(&d, &d, 1.0f);
-        f = func_0038CE68(a0 + 0xD0, &d);
-        D_L08_001E174C = f;
+        D_L08_001E1748 = func_0038CE68(moby + 0xD0, (u8 *)D_001A4BE0.hero_moby + 0xC0);
+        vec_sub_ab(&to_hero, &D_001A4BE0.pos, moby + 0x10);
+        func_0038CF68(&to_hero, &to_hero, 1.0f);
+        side = func_0038CE68(moby + 0xD0, &to_hero);
+        D_L08_001E174C = side;
         if (D_001A4BE0.body_kind != 0)
             break;
         if (D_001A4BE0.guise_timer != 0)
             break;
-        if (D_L08_001E1748 > 0.25f && f < -0.25f) {
+        if (D_L08_001E1748 > 0.25f && side < -0.25f) {
             if (*(s32 *)((u8 *)&D_001A4BE0 + 0x360) != 0) {
                 func_L01_00452560(0, 1, 0x856, 1, 0, 0, 0);
                 if (*(s32 *)(D_001D52FC + 0x1A4) & 0x10) {
                     func_003A0EC0(5, 1, 6, 0, 0);
-                    p[0] = 0x19;
-                    func_L01_004450F0(a0, 2, -1);
+                    pvars[0] = 0x19;
+                    func_L01_004450F0(moby, 2, -1);
                 }
             }
         }
@@ -137,23 +143,23 @@ void func_L08_003C7828(u8 *a0) {
         if (D_L08_00242140.s68 >= 0 && D_L08_00242140.s774 != 0) {
             if (D_001A7E18.hBF4 == 0) {
                 if (func_L01_0041A5B0(0x13CB, 0xFF) != 0)
-                    p[1] = 1;
+                    pvars[1] = 1;
             } else if (D_001A7E18.hD20 == 0) {
                 if (func_L01_0041A5B0(0x149F, 0x118) != 0)
-                    p[1] = 1;
+                    pvars[1] = 1;
             } else if (D_001A7E18.hC0C == 0) {
                 if (func_L01_0041A5B0(0x13CD, 0x101) != 0)
-                    p[1] = 1;
+                    pvars[1] = 1;
             } else if (D_001A7E18.hC18 == 0) {
                 if (func_L01_0041A5B0(0x13CE, 0x102) != 0)
-                    p[1] = 1;
+                    pvars[1] = 1;
             } else if (D_001A7E18.hC24 == 0) {
                 if (func_L01_0041A5B0(0x13CF, 0x103) != 0)
-                    p[1] = 1;
+                    pvars[1] = 1;
             }
         }
-        if (func_0038CAD0(p) != 0 || p[1] != 0)
-            func_L01_004450F0(a0, 1, -1);
+        if (func_0038CAD0(pvars) != 0 || pvars[1] != 0)
+            func_L01_004450F0(moby, 1, -1);
         break;
     }
 }
@@ -173,34 +179,36 @@ extern void func_L01_00456230(void *, s32);
 extern f32 func_0038CF38(void *, void *);
 extern void func_0038CF68(void *, void *, f32);
 
-void func_L08_003C7AC0(M_003C7AC0 *a0) {
-    vu0_v4 a;
-    vu0_v4 b;
+/* Opens a sliding door: it waits for its group's signal (byte +0xBC), or for the hero to come
+   within 7 units when it has no group, then slides for 30 frames. */
+void func_L08_003C7AC0(M_003C7AC0 *moby) {
+    vu0_v4 lift;
+    vu0_v4 slide;
 
-    if (a0->b20 == 0) {
-        if (a0->b21 != 0xFF) {
-            if (a0->bBC != 0) {
-                if (a0->bBC != 2) {
-                    func_003A52A0(0, 0, a0);
-                    func_L01_00445BE0(a0->b21, 2);
+    if (moby->b20 == 0) {
+        if (moby->b21 != 0xFF) {
+            if (moby->bBC != 0) {
+                if (moby->bBC != 2) {
+                    func_003A52A0(0, 0, moby);
+                    func_L01_00445BE0(moby->b21, 2);
                 }
-                func_L01_004450F0(a0, 1, -1);
-                func_L01_00456230(a0, 1);
+                func_L01_004450F0(moby, 1, -1);
+                func_L01_00456230(moby, 1);
             }
-        } else if (func_0038CF38(&a0->pos, D_001A4C60) < 7.0f) {
-            func_003A52A0(0, 0, a0);
-            func_L01_004450F0(a0, 1, -1);
-            func_L01_00456230(a0, 1);
+        } else if (func_0038CF38(&moby->pos, D_001A4C60) < 7.0f) {
+            func_003A52A0(0, 0, moby);
+            func_L01_004450F0(moby, 1, -1);
+            func_L01_00456230(moby, 1);
         }
     }
-    if (a0->b20 == 1) {
-        a0->h96++;
-        func_0038CF68(&a, &a0->vE0, 0.070000008f);
-        func_0038CF68(&b, &a0->vC0, -0.070000008f);
-        vec_add_ab(&a0->pos, &a0->pos, &a);
-        vec_add_ab(&a0->pos, &a0->pos, &b);
-        if (a0->h96 > 30) {
-            func_L01_004450F0(a0, 2, -1);
+    if (moby->b20 == 1) {
+        moby->h96++;
+        func_0038CF68(&lift, &moby->vE0, 0.070000008f);
+        func_0038CF68(&slide, &moby->vC0, -0.070000008f);
+        vec_add_ab(&moby->pos, &moby->pos, &lift);
+        vec_add_ab(&moby->pos, &moby->pos, &slide);
+        if (moby->h96 > 30) {
+            func_L01_004450F0(moby, 2, -1);
         }
     }
 }

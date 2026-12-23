@@ -1,33 +1,35 @@
 #include "common.h"
 
 /* localdecomp:start func_L39_005181D8 */
-/* ber_node_insert_after: Links a node into a sibling chain right after another one: the new node takes the next sibling of the first, which is marked changed, and then becomes its next sibling.
- * Parameters: arg0 the existing node, arg1 the node inserted. */
-void func_L39_005181D8(void *arg0, void *arg1) {
-    void *temp_v1;
+/* Links a node into a sibling chain right after another one: the new node gets the same parent
+   (which is marked changed) and takes over the next-sibling link, and the existing node then
+   points to it. Parameters: node the existing node, new_node the node inserted. */
+void func_L39_005181D8(void *node, void *new_node) {
+    void *parent;
 
-    temp_v1 = *(void **)((u8 *)arg0 + 0x18);
-    *(void **)((u8 *)arg1 + 0x18) = temp_v1;
-    if (temp_v1 != 0) {
-        *(u8 *)((u8 *)temp_v1 + 0x16) = (u8) ((*(u8 *)((u8 *)temp_v1 + 0x16)) | 8);
+    parent = *(void **)((u8 *)node + 0x18);
+    *(void **)((u8 *)new_node + 0x18) = parent;
+    if (parent != 0) {
+        *(u8 *)((u8 *)parent + 0x16) = (u8) ((*(u8 *)((u8 *)parent + 0x16)) | 8);
     }
-    *(void **)((u8 *)arg1 + 0x1C) = (void *) (*(void **)((u8 *)arg0 + 0x1C));
-    *(void **)((u8 *)arg0 + 0x1C) = arg1;
+    *(void **)((u8 *)new_node + 0x1C) = (void *) (*(void **)((u8 *)node + 0x1C));
+    *(void **)((u8 *)node + 0x1C) = new_node;
 }
 /* localdecomp:end func_L39_005181D8 */
 
 /* localdecomp:start func_L39_00518200 */
-/* ber_node_add_child: Adds a node as the first child of a constructed node (a node with the constructed class bits 0x9000 in its header word) and marks the parent changed. A node that cannot have children gives 4.
- * Parameters: arg0 the parent, arg1 the child. Returns 0 or 4. */
-s32 func_L39_00518200(u8 *arg0, u8 *arg1) {
-    unsigned long w = *(unsigned long *)(arg0 + 0x10);
+/* Adds a node as the first child of another and marks the parent changed. The parent must have
+   the constructed bit or flag bit 0x04 set in its flag byte, otherwise the result is 4.
+   Parameters: parent the parent, child the child. Returns 0 or 4. */
+s32 func_L39_00518200(u8 *parent, u8 *child) {
+    unsigned long header = *(unsigned long *)(parent + 0x10);
     unsigned long mask = 0x9000;
     mask <<= 22;
-    if (w & mask) {
-        *(u8 **)(arg1 + 0x18) = arg0;
-        *(u32 *)(arg1 + 0x1C) = *(u32 *)(arg0 + 0x20);
-        *(u8 **)(arg0 + 0x20) = arg1;
-        arg0[0x16] |= 8;
+    if (header & mask) {
+        *(u8 **)(child + 0x18) = parent;
+        *(u32 *)(child + 0x1C) = *(u32 *)(parent + 0x20);
+        *(u8 **)(parent + 0x20) = child;
+        parent[0x16] |= 8;
         return 0;
     }
     return 4;

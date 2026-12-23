@@ -56,44 +56,47 @@ extern u8 *D_L02_001DEA80;
 extern f32 D_L02_001DCF80;
 __asm__(".extern D_L02_001DCF80, 4");
 
-void func_L02_00352DF0(A_L02_00352C80 *a, B_L02_00352C80 *b) {
-    u8 *o = (u8 *)a;
-    u8 *s = (u8 *)b;
+/* Initializes the effect emitter: orients it, caps the splash pool at 32 and empties it,
+   optionally snaps it to the ground, takes its position from a cuboid if one is set, sets its
+   draw distance and converts the drift speeds to per frame. */
+void func_L02_00352DF0(A_L02_00352C80 *moby, B_L02_00352C80 *pvars) {
+    u8 *o = (u8 *)moby;
+    u8 *s = (u8 *)pvars;
     vu0_v4 vec;
-    f32 x;
+    f32 draw_dist;
     s32 i;
-    u8 *p;
+    u8 *cuboid;
 
     func_0038D308(o + 0xC0, o + 0xF0);
-    if (b->cnt20 > 32) {
-        b->cnt20 = 32;
+    if (pvars->cnt20 > 32) {
+        pvars->cnt20 = 32;
     }
-    b->r2C = 0;
-    b->r4C = 0;
-    b->f58 = 0;
+    pvars->r2C = 0;
+    pvars->r4C = 0;
+    pvars->f58 = 0;
     if (s[9]) {
         *(f32 *)(o + 0x18) = func_003C3D30(o + 0x10, 0, 0, 0.5f);
     }
     if (*(s32 *)(s + 0x10) != -1) {
-        p = D_L02_001DEA80 + (*(s32 *)(s + 0x10) << 7);
-        *(f32 *)(o + 0x10) = *(f32 *)(p + 0x30);
-        *(f32 *)(o + 0x14) = *(f32 *)(p + 0x34);
-        vec_add_ab(&vec, p, p + 0x10);
-        x = func_0038CEA8(&vec) + *(f32 *)(s + 4) + D_L02_001DCF80;
+        cuboid = D_L02_001DEA80 + (*(s32 *)(s + 0x10) << 7);
+        *(f32 *)(o + 0x10) = *(f32 *)(cuboid + 0x30);
+        *(f32 *)(o + 0x14) = *(f32 *)(cuboid + 0x34);
+        vec_add_ab(&vec, cuboid, cuboid + 0x10);
+        draw_dist = func_0038CEA8(&vec) + *(f32 *)(s + 4) + D_L02_001DCF80;
     } else {
-        x = *(f32 *)(s + 4) + *(f32 *)(s + 0x14) + D_L02_001DCF80;
+        draw_dist = *(f32 *)(s + 4) + *(f32 *)(s + 0x14) + D_L02_001DCF80;
     }
-    *(s16 *)(o + 0x32) = (s32)x;
-    if (x > 255.0f) {
-        x = 255.0f;
+    *(s16 *)(o + 0x32) = (s32)draw_dist;
+    if (draw_dist > 255.0f) {
+        draw_dist = 255.0f;
     }
-    o[0x30] = (s32)x;
-    for (i = 0; i < b->cnt20; i++) {
+    o[0x30] = (s32)draw_dist;
+    for (i = 0; i < pvars->cnt20; i++) {
         *(s32 *)(s + 0x74 + i * 0x20) = -1;
     }
     *(f32 *)(s + 0x30) *= 0.020000001f;
     *(f32 *)(s + 0x34) *= 0.020000001f;
-    func_L01_004450F0(a, 1, -1);
+    func_L01_004450F0(moby, 1, -1);
 }
 /* localdecomp:end func_L02_00352DF0 */
 
@@ -104,7 +107,7 @@ typedef struct {
     f32 range;
     u16 flags;
     u8 pad0A[6];
-    s32 rec;
+    s32 cuboid_index;
     f32 radius;
 } S_00352F60;
 typedef struct {
@@ -134,53 +137,56 @@ extern f32 func_003C3D30(void *, s32, s32, f32);
 extern s32 func_003D5630(void);
 extern s32 func_L02_003E6F38(f32, f32, f32);
 
-s32 func_L02_00352F60(A_L02_00352C80 *a, B_L02_00352C80 *b, void *out, f32 scale) {
-    S_00352F60 *s = (S_00352F60 *)b;
-    R_00352F60 *rec;
-    vu0_v4 d;
+/* Picks a random spawn point for the emitter, inside its cuboid or around its own position.
+   Returns 1 with the point, -1 if the point is too far from or outside the view, and 0 if the
+   camera height is out of range or the ground there does not qualify. */
+s32 func_L02_00352F60(A_L02_00352C80 *moby, B_L02_00352C80 *pvars, void *point, f32 range_scale) {
+    S_00352F60 *params = (S_00352F60 *)pvars;
+    R_00352F60 *cuboid;
+    vu0_v4 to_point;
     vu0_v4 tmp;
     f32 range;
-    f32 y;
-    f32 h;
-    s32 r;
+    f32 height_diff;
+    f32 ground_height;
+    s32 material;
 
-    rec = 0;
-    h = 0.0f;
-    range = scale * s->range;
-    if (s->rec != -1) {
-        rec = (R_00352F60 *)(D_L02_001DEA80 + (s->rec << 7));
-        y = fabs_asm(((f32 *)&D_L02_001E1280.pos)[2] - rec->f38);
+    cuboid = 0;
+    ground_height = 0.0f;
+    range = range_scale * params->range;
+    if (params->cuboid_index != -1) {
+        cuboid = (R_00352F60 *)(D_L02_001DEA80 + (params->cuboid_index << 7));
+        height_diff = fabs_asm(((f32 *)&D_L02_001E1280.pos)[2] - cuboid->f38);
     } else {
-        y = fabs_asm(((f32 *)&D_L02_001E1280.pos)[2] - *(f32 *)((u8 *)a + 0x18));
+        height_diff = fabs_asm(((f32 *)&D_L02_001E1280.pos)[2] - *(f32 *)((u8 *)moby + 0x18));
     }
-    if (range < y) {
+    if (range < height_diff) {
         return 0;
     }
-    if (s->rec != -1) {
-        func_0038CE20(out, rec->v00, func_003824E0(-1.0f, 1.0f));
-        func_0038CE20(&tmp, rec->v10, func_003824E0(-1.0f, 1.0f));
-        vec_add_ba(out, &tmp, out);
-        vec_add_ab(out, out, rec->v30);
+    if (params->cuboid_index != -1) {
+        func_0038CE20(point, cuboid->v00, func_003824E0(-1.0f, 1.0f));
+        func_0038CE20(&tmp, cuboid->v10, func_003824E0(-1.0f, 1.0f));
+        vec_add_ba(point, &tmp, point);
+        vec_add_ab(point, point, cuboid->v30);
     } else {
-        ((f32 *)out)[0] = func_0038D098(func_00382538()) * s->radius;
-        ((f32 *)out)[1] = func_0038D0B0(func_00382538()) * s->radius;
-        ((s32 *)out)[2] = 0;
-        vec_add_ab(out, out, (u8 *)a + 0x10);
+        ((f32 *)point)[0] = func_0038D098(func_00382538()) * params->radius;
+        ((f32 *)point)[1] = func_0038D0B0(func_00382538()) * params->radius;
+        ((s32 *)point)[2] = 0;
+        vec_add_ab(point, point, (u8 *)moby + 0x10);
     }
-    vec_sub_ab(&d, out, &D_L02_001E1280.pos);
-    if (func_L01_0040E4C0(&d) > range * range) {
+    vec_sub_ab(&to_point, point, &D_L02_001E1280.pos);
+    if (func_L01_0040E4C0(&to_point) > range * range) {
         return -1;
     }
-    func_0038CF68(&d, &d, 1.0f);
-    if (func_0038CE68(&d, &D_L02_001E1280.dir) < D_L02_001DCF8C) {
+    func_0038CF68(&to_point, &to_point, 1.0f);
+    if (func_0038CE68(&to_point, &D_L02_001E1280.dir) < D_L02_001DCF8C) {
         return -1;
     }
-    if (s->flags != 0) {
-        h = func_003C3D30(out, 0, 0, 0.5f);
+    if (params->flags != 0) {
+        ground_height = func_003C3D30(point, 0, 0, 0.5f);
     }
-    if (((u8 *)&s->flags)[0] != 0) {
-        r = func_003D5630();
-        switch (r) {
+    if (((u8 *)&params->flags)[0] != 0) {
+        material = func_003D5630();
+        switch (material) {
         case 0:
         case 1:
         case 3:
@@ -190,7 +196,7 @@ s32 func_L02_00352F60(A_L02_00352C80 *a, B_L02_00352C80 *b, void *out, f32 scale
             return 0;
         }
     }
-    if (((u8 *)&s->flags)[1] != 0 && func_L02_003E6F38(h, *(f32 *)((u8 *)a + 0x18), 0.01f) == 0) {
+    if (((u8 *)&params->flags)[1] != 0 && func_L02_003E6F38(ground_height, *(f32 *)((u8 *)moby + 0x18), 0.01f) == 0) {
         return 0;
     }
     return 1;

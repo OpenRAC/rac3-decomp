@@ -9,6 +9,10 @@ typedef struct {
     u8 tail[0x20];
 } Poly_310DB8;
 extern vu0_v4 D_L01_001E29C0;
+/* Draws a ribbon trail from `start` through `count` points as two layers, a narrow one and one
+   twice as wide, each segment turned to face the camera and narrowing by 0.7 per segment.
+   `phase` and `step` set the texture coordinate along its length, and the texture is randomly
+   flipped across it. */
 void func_L01_00310DB8(V_310DB8 *start,V_310DB8 *points,u32 color,s32 count,f32 phase,f32 width,f32 step)
 {
     extern void func_003D93B0(void *,s32,s32,s32);

@@ -95,6 +95,8 @@ __asm__(".extern D_L01_001D889C_00489060, 16");
 __asm__(".extern D_L01_001D88B4_00489060, 16");
 __asm__(".extern D_L01_001D88BC_00489060, 16");
 
+/* Moves the quick select page's cursor over the selected cell, showing the cursor element of the
+   current grid and hiding the other. */
 void func_L01_00489060(void) {
     switch (D_L01_001D8848_00489060) {
     case 0:
@@ -130,17 +132,19 @@ extern char D_L01_001D89D0[];
 extern char D_L01_001D89E0[];
 extern char D_L01_001D89F0[];
 
+/* Writes the title and ammo strings for the item under the quick select cursor, with
+   placeholders if it is not owned; the ammo line is hidden on the gadget grid. */
 void func_L01_00489160(void) {
-    s32 i = func_L01_00487F78(D_L01_001D8848, D_L01_001D8838, D_L01_001D883C);
+    s32 item = func_L01_00487F78(D_L01_001D8848, D_L01_001D8838, D_L01_001D883C);
 
     if (D_L01_001D8848 == 1) {
         func_L01_00516D60(0x190007, 0);
     } else {
         func_L01_00516D60(0x190007, 1);
     }
-    if (D_00142CA0[i]) {
-        func_0011B2E8(D_L01_002EAAA8, D_L01_001D89C8, func_00381FF0((((E_4858E8 *)&D_L01_002C5600) + D_001425C0[i])->x4));
-        func_0011B2E8(D_L01_001D87E0, D_L01_001D89D0, func_00381FF0(376), D_001427F0[i], ((E_4858E8 *)&D_L01_002C5600)[D_001425C0[i]].x8A);
+    if (D_00142CA0[item]) {
+        func_0011B2E8(D_L01_002EAAA8, D_L01_001D89C8, func_00381FF0((((E_4858E8 *)&D_L01_002C5600) + D_001425C0[item])->x4));
+        func_0011B2E8(D_L01_001D87E0, D_L01_001D89D0, func_00381FF0(376), D_001427F0[item], ((E_4858E8 *)&D_L01_002C5600)[D_001425C0[item]].x8A);
     } else {
         func_0011B2E8(D_L01_002EAAA8, D_L01_001D89E0);
         func_0011B2E8(D_L01_001D87E0, D_L01_001D89F0);

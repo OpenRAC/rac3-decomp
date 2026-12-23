@@ -9,15 +9,17 @@ extern u128_t D_L30_001E1CC0;
 extern void func_0038CF68(u8 *, u8 *, f32);
 extern void func_0038CE90(u8 *, u8 *, u8 *);
 
-void func_L30_003C2C90(u8 *m) {
-    u8 *p;
+/* Sets a camera's rotation matrix from the two stored direction vectors: row 0 from
+   D_L30_001E1CD0, row 2 from D_L30_001E1CC0, both normalized, and row 1 as their cross product. */
+void func_L30_003C2C90(u8 *matrix) {
+    u8 *row2;
 
-    *(u128_t *)m = D_L30_001E1CD0;
-    func_0038CF68(m, m, 1.0f);
-    p = m + 32;
-    *(u128_t *)p = D_L30_001E1CC0;
-    func_0038CF68(p, p, 1.0f);
-    func_0038CE90(m + 16, m, p);
+    *(u128_t *)matrix = D_L30_001E1CD0;
+    func_0038CF68(matrix, matrix, 1.0f);
+    row2 = matrix + 32;
+    *(u128_t *)row2 = D_L30_001E1CC0;
+    func_0038CF68(row2, row2, 1.0f);
+    func_0038CE90(matrix + 16, matrix, row2);
 }
 /* localdecomp:end func_L30_003C2C90 */
 
@@ -26,18 +28,21 @@ void func_L30_003C2C90(u8 *m) {
 extern u8 *D_L30_001DEF84[];
 extern void func_L30_003A8E10(s32, u128_t *, u128_t *, s32);
 
-void func_L30_003C2D18(u8 *a0) {
-    u128_t out;
-    u128_t tmp;
-    u8 *s = *(u8 **)(D_L30_001DEF84[0] + *(s16 *)(a0 + 132) * 32 + 28);
+/* Vid-comic camera update: runs the camera controller's position function on the camera's
+   position (+0x30) and stores the result. */
+void func_L30_003C2D18(u8 *camera) {
+    u128_t position;
+    u128_t input;
+    u8 *data = *(u8 **)(D_L30_001DEF84[0] + *(s16 *)(camera + 132) * 32 + 28);
 
-    tmp = *(u128_t *)(a0 + 48);
-    func_L30_003A8E10(*(s32 *)(s + 252), &out, &tmp, *(s32 *)(s + 36));
-    *(u128_t *)(a0 + 48) = out;
+    input = *(u128_t *)(camera + 48);
+    func_L30_003A8E10(*(s32 *)(data + 252), &position, &input, *(s32 *)(data + 36));
+    *(u128_t *)(camera + 48) = position;
 }
 /* localdecomp:end func_L30_003C2D18 */
 
 /* localdecomp:start func_L30_003C2D78 */
+/* Always returns -1. */
 s32 func_L30_003C2D78(void) {
     return -1;
 }
@@ -56,60 +61,64 @@ typedef struct {
     u8 f1D;
     char pad1E[2];
     s32 f20;
-    u8 *f24;
+    u8 *override_moby;
     f32 f28;
     u8 *list[52];
-    u8 *fFC;
+    u8 *controller_moby;
 } S_003C2D80;
 
-void func_L30_003C2D80(u128_t *a, u128_t *b, s32 c, f32 f) {
-    u8 *m;
-    S_003C2D80 *s;
-    u8 *p;
+/* Switches to the level's class 0x1E camera: stores the two direction vectors, finds the
+   override moby (class 0x184C), the camera controller (0x1B55) and up to 52 mobys of class
+   0x1667, and starts the camera at the hero's position. The float argument is stored and then
+   overwritten with 15. */
+void func_L30_003C2D80(u128_t *dir_row2, u128_t *dir_row0, s32 c, f32 f) {
+    u8 *camera;
+    S_003C2D80 *data;
+    u8 *moby;
     s32 i;
-    s32 n = 0;
+    s32 found = 0;
 
-    m = func_L01_003F34E0(0, 0x1E);
-    s = *(S_003C2D80 **)(D_L30_001DEF84[0] + *(s16 *)(m + 0x84) * 32 + 0x1C);
-    s->f1D = 0;
-    s->f20 = c;
-    p = D_L30_001DF728;
-    if (p != 0) {
+    camera = func_L01_003F34E0(0, 0x1E);
+    data = *(S_003C2D80 **)(D_L30_001DEF84[0] + *(s16 *)(camera + 0x84) * 32 + 0x1C);
+    data->f1D = 0;
+    data->f20 = c;
+    moby = D_L30_001DF728;
+    if (moby != 0) {
         do {
-            if (*(s16 *)(p + 0xAA) == 0x184C) {
-                s->f24 = p;
+            if (*(s16 *)(moby + 0xAA) == 0x184C) {
+                data->override_moby = moby;
             }
-            p = *(u8 **)(p + 0x28);
-        } while (p != 0);
+            moby = *(u8 **)(moby + 0x28);
+        } while (moby != 0);
     }
-    p = D_L30_001DF728;
-    if (p != 0) {
+    moby = D_L30_001DF728;
+    if (moby != 0) {
         do {
-            if (*(s16 *)(p + 0xAA) == 0x1B55) {
-                s->fFC = p;
+            if (*(s16 *)(moby + 0xAA) == 0x1B55) {
+                data->controller_moby = moby;
             }
-            p = *(u8 **)(p + 0x28);
-        } while (p != 0);
+            moby = *(u8 **)(moby + 0x28);
+        } while (moby != 0);
     }
-    D_L30_001E1CC0 = *a;
-    D_L30_001E1CD0 = *b;
-    s->f28 = f;
+    D_L30_001E1CC0 = *dir_row2;
+    D_L30_001E1CD0 = *dir_row0;
+    data->f28 = f;
     for (i = 0x33; i >= 0; i--) {
-        s->list[i] = 0;
+        data->list[i] = 0;
     }
-    p = D_L30_001DF728;
-    if (p != 0) {
+    moby = D_L30_001DF728;
+    if (moby != 0) {
         do {
-            if (*(s16 *)(p + 0xAA) == 0x1667 && n < 0x34) {
-                s->list[n] = p;
-                n++;
+            if (*(s16 *)(moby + 0xAA) == 0x1667 && found < 0x34) {
+                data->list[found] = moby;
+                found++;
             }
-            p = *(u8 **)(p + 0x28);
-        } while (p != 0);
+            moby = *(u8 **)(moby + 0x28);
+        } while (moby != 0);
     }
-    s->f28 = 15.0f;
-    *(u128_t *)(m + 0x30) = *(u128_t *)D_001A4C60;
-    func_L01_003BE3A0(m);
-    func_00382E10(m, 0);
+    data->f28 = 15.0f;
+    *(u128_t *)(camera + 0x30) = *(u128_t *)D_001A4C60;
+    func_L01_003BE3A0(camera);
+    func_00382E10(camera, 0);
 }
 /* localdecomp:end func_L30_003C2D80 */

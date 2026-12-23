@@ -14,17 +14,19 @@ __asm__(".extern D_001D8C30, 4");
 __asm__(".extern D_001D8C2C, 4");
 extern f32 D_001D8C30;
 extern f32 D_001D8C2C;
+/* Advances the highlight pulse: moves D_001D8C2C between 0 and 1 by 0.05 times D_001D8C30 each
+   call, reversing direction at either end. */
 void func_003BB988(void) {
-    f32 x, a;
+    f32 value, speed;
     D_001D8C2C += D_001D8C30 * 0.05f;
-    a = D_001D8C30;
-    if (D_001D8C2C > 1.0f || D_001D8C2C < 0.0f) a = -a;
-    D_001D8C30 = a;
-    x = (D_001D8C2C > 1.0f) ? 1.0f : D_001D8C2C;
-    D_001D8C2C = x;
+    speed = D_001D8C30;
+    if (D_001D8C2C > 1.0f || D_001D8C2C < 0.0f) speed = -speed;
+    D_001D8C30 = speed;
+    value = (D_001D8C2C > 1.0f) ? 1.0f : D_001D8C2C;
+    D_001D8C2C = value;
     {
         f32 z = 0.0f;
-        if (!(x < z)) z = x;
+        if (!(value < z)) z = value;
         D_001D8C2C = z;
     }
 }

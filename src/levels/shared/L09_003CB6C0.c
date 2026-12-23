@@ -59,22 +59,24 @@ extern void func_0038CE90(void *, void *, void *);
 extern void func_003C48A8(void *, void *);
 extern u8 D_L09_001E9900[];
 
-void func_L09_003CB6C0(u8 *self) {
-    vu0_v4 b;
-    vu0_v4 a;
-    vu0_v4 c;
+/* Tilts the moby to match the ground: casts a ray from one unit up its up axis to one unit down
+   and, on a hit, takes the surface normal as its new up axis and rebuilds its rotation. */
+void func_L09_003CB6C0(u8 *moby) {
+    vu0_v4 normal;
+    vu0_v4 from;
+    vu0_v4 to;
 
-    a = *(vu0_v4 *)(self + 0x10);
-    vec_add_ba(&a, &a, self + 0xE0);
-    c = *(vu0_v4 *)(self + 0x10);
-    func_0038CE20(&b, self + 0xE0, -2.0f);
-    vec_add_ab(&c, &c, &b);
-    if (func_003D3CB0(&a, &c, 4, self, 0) != 0) {
-        func_0038CF68(&b, D_L09_001E9900, 1.0f);
-        *(vu0_v4 *)(self + 0xE0) = b;
-        func_0038CE90(self + 0xD0, self + 0xC0, self + 0xE0);
-        func_0038CE90(self + 0xC0, self + 0xE0, self + 0xD0);
-        func_003C48A8(self + 0xC0, self + 0xF0);
+    from = *(vu0_v4 *)(moby + 0x10);
+    vec_add_ba(&from, &from, moby + 0xE0);
+    to = *(vu0_v4 *)(moby + 0x10);
+    func_0038CE20(&normal, moby + 0xE0, -2.0f);
+    vec_add_ab(&to, &to, &normal);
+    if (func_003D3CB0(&from, &to, 4, moby, 0) != 0) {
+        func_0038CF68(&normal, D_L09_001E9900, 1.0f);
+        *(vu0_v4 *)(moby + 0xE0) = normal;
+        func_0038CE90(moby + 0xD0, moby + 0xC0, moby + 0xE0);
+        func_0038CE90(moby + 0xC0, moby + 0xE0, moby + 0xD0);
+        func_003C48A8(moby + 0xC0, moby + 0xF0);
     }
 }
 /* localdecomp:end func_L09_003CB6C0 */
@@ -225,169 +227,172 @@ extern void func_L01_00459C50(s32);
 extern f32 func_L01_0040E548(void *, void *);
 extern void func_L01_004472C0(void *);
 
-void func_L09_003CB7B0(Moby_003CB7B0 *self) {
-    Sub_003CB7B0 *s;
-    Obj_003CB7B0 *o;
-    Moby_003CB7B0 *m;
-    f32 k;
+/* Update function of the hover vehicle: hides or restores it, sets it up on first run, then by
+   state (parked, driven, coasting after being left, respawning) runs mounting, physics, weapons,
+   the gunner, damage and sounds. */
+void func_L09_003CB7B0(Moby_003CB7B0 *vehicle) {
+    Sub_003CB7B0 *pvars;
+    Obj_003CB7B0 *motion;
+    Moby_003CB7B0 *gunner;
+    f32 health_scale;
     s32 i;
     s32 j;
     s32 n;
     s32 v;
-    void (**fp)(void *);
+    void (**handler)(void *);
 
-    if (func_L01_0044C108(self->pos) == 0) {
+    if (func_L01_0044C108(vehicle->pos) == 0) {
         return;
     }
-    s = self->sub;
-    if (s->b62 == 1) {
-        func_003C2880(self);
+    pvars = vehicle->sub;
+    if (pvars->b62 == 1) {
+        func_003C2880(vehicle);
         return;
     }
     if (D_L09_001D6694_003CB7B0 == 2) {
-        if ((*(u8 *)&self->h34 ^ 1) & 1) {
-            self->w98 = 0;
-            self->h34 = (self->h34 | 0x41) & ~0x1000;
-            func_L01_004AA7E8(self, 1);
-            s->w7D0 = 1;
+        if ((*(u8 *)&vehicle->h34 ^ 1) & 1) {
+            vehicle->w98 = 0;
+            vehicle->h34 = (vehicle->h34 | 0x41) & ~0x1000;
+            func_L01_004AA7E8(vehicle, 1);
+            pvars->w7D0 = 1;
         }
-    } else if (s->w7D0 != 0) {
-        self->h34 &= ~0x41;
-        self->h34 |= self->p24->h44 & 0x1000;
-        self->w98 = self->p24->w10;
-        s->w7D0 = 0;
+    } else if (pvars->w7D0 != 0) {
+        vehicle->h34 &= ~0x41;
+        vehicle->h34 |= vehicle->p24->h44 & 0x1000;
+        vehicle->w98 = vehicle->p24->w10;
+        pvars->w7D0 = 0;
     }
-    o = s->p6D0;
-    switch (self->b20) {
+    motion = pvars->p6D0;
+    switch (vehicle->b20) {
     case 0:
         for (i = 0; i < 7; i++) {
-            if (s->w7B4[i] != -1) {
-                Moby_003CB7B0 *q = &D_L09_001E009C[s->w7B4[i]];
+            if (pvars->w7B4[i] != -1) {
+                Moby_003CB7B0 *q = &D_L09_001E009C[pvars->w7B4[i]];
                 q->w98 = 0;
                 q->h34 |= 0x41;
             }
         }
-        self->p24->b46 = 13;
-        s->p0 = &self->sub->f30;
-        self->h34 |= 0x5020;
-        k = 1.0f;
+        vehicle->p24->b46 = 13;
+        pvars->p0 = &vehicle->sub->f30;
+        vehicle->h34 |= 0x5020;
+        health_scale = 1.0f;
         if (func_L01_0041A4F0()) {
             v = D_001D545C;
             if (v == 7 && D_0014275B != 0) {
-                k = D_L09_001DA9F8;
+                health_scale = D_L09_001DA9F8;
             } else {
-                k = D_L09_002F1F30[v];
+                health_scale = D_L09_002F1F30[v];
             }
         }
         if (D_001D545C == 0x12) {
-            s->f30 = D_L09_001DE8B4 * k;
-            s->h34 = s->f30;
+            pvars->f30 = D_L09_001DE8B4 * health_scale;
+            pvars->h34 = pvars->f30;
         } else if (D_001D545C == 0x14) {
-            s->f30 = 200.0f * k;
-            s->h34 = s->f30;
+            pvars->f30 = 200.0f * health_scale;
+            pvars->h34 = pvars->f30;
         } else {
-            s->f30 = D_L09_001DE8B0 * k;
-            s->h34 = s->f30;
+            pvars->f30 = D_L09_001DE8B0 * health_scale;
+            pvars->h34 = pvars->f30;
         }
-        s->b3E = 3;
-        s->f40 = 0.95f;
-        self->h32 = 0x1FF;
-        self->b30 = 0xFF;
-        if (s->w758 != -1) {
-            m = &D_L09_001E009C[s->w758];
-            func_L01_004450F0((u8 *)m, 1, -1);
-            m->h34 |= 0x100;
-            m->f2C = m->p24->f24 * 0.78f;
+        pvars->b3E = 3;
+        pvars->f40 = 0.95f;
+        vehicle->h32 = 0x1FF;
+        vehicle->b30 = 0xFF;
+        if (pvars->w758 != -1) {
+            gunner = &D_L09_001E009C[pvars->w758];
+            func_L01_004450F0((u8 *)gunner, 1, -1);
+            gunner->h34 |= 0x100;
+            gunner->f2C = gunner->p24->f24 * 0.78f;
         }
-        if (self->pos[2] < 600.0f) {
+        if (vehicle->pos[2] < 600.0f) {
             func_0038CB78(D_L09_002A2E30, 0, 0x140);
-            s->p6D0 = D_L09_002A2E30;
+            pvars->p6D0 = D_L09_002A2E30;
         } else {
             func_0038CB78(D_L09_002A2F70, 0, 0x140);
-            s->p6D0 = D_L09_002A2F70;
+            pvars->p6D0 = D_L09_002A2F70;
         }
-        s->p6D0->h124 = 0;
-        s->p6D0->p100 = self;
-        s->h760 = 0;
-        s->w764[0] = 0;
-        s->w764[1] = 0;
-        s->w764[2] = 0;
-        s->w764[3] = 0;
-        s->w764[4] = 0;
-        s->h762 = 0;
-        s->w778 = -1;
-        s->w77C = -1;
-        s->w780 = -1;
-        s->w784 = -1;
-        s->w788 = 2;
+        pvars->p6D0->h124 = 0;
+        pvars->p6D0->p100 = vehicle;
+        pvars->h760 = 0;
+        pvars->w764[0] = 0;
+        pvars->w764[1] = 0;
+        pvars->w764[2] = 0;
+        pvars->w764[3] = 0;
+        pvars->w764[4] = 0;
+        pvars->h762 = 0;
+        pvars->w778 = -1;
+        pvars->w77C = -1;
+        pvars->w780 = -1;
+        pvars->w784 = -1;
+        pvars->w788 = 2;
         for (n = 3; n >= 0; n--) {
-            s->w790[n] = 0;
+            pvars->w790[n] = 0;
         }
-        s->w75C = 0;
-        s->f6DC = self->pos[2];
+        pvars->w75C = 0;
+        pvars->f6DC = vehicle->pos[2];
         if (D_001D545C == 0x15CC || D_001D545C == 0xBC2 || D_001D545C == 0x18) {
-            s->b715 = 0;
-            s->p720 = D_L09_002BB320;
+            pvars->b715 = 0;
+            pvars->p720 = D_L09_002BB320;
         } else {
-            s->b715 = 1;
-            s->p720 = D_L09_002BB3AC;
+            pvars->b715 = 1;
+            pvars->p720 = D_L09_002BB3AC;
         }
-        func_L09_003C7B78((u8 *)self);
-        func_L09_003CB6C0((u8 *)self);
-        s->p6D0->qE0 = *(Q_003CB7B0 *)self->pos;
-        s->p6D0->qF0 = self->qF0;
-        self->f2C = self->p24->f24 * 0.75f;
+        func_L09_003C7B78((u8 *)vehicle);
+        func_L09_003CB6C0((u8 *)vehicle);
+        pvars->p6D0->qE0 = *(Q_003CB7B0 *)vehicle->pos;
+        pvars->p6D0->qF0 = vehicle->qF0;
+        vehicle->f2C = vehicle->p24->f24 * 0.75f;
         for (j = 0; j < 17; j++) {
-            if ((s->slots + j)->b1 == 0) {
-                func_L01_0043A430(self, j, s->slots + j);
+            if ((pvars->slots + j)->b1 == 0) {
+                func_L01_0043A430(vehicle, j, pvars->slots + j);
             }
         }
-        if (s->w1D0 > 0) {
-            fp = func_L01_0043B548(0x19E1, 0x6C);
-            s->w1D0 = -1;
-            s->b1DE = 5;
-            s->b1DF = 0;
-            (*fp)(self);
+        if (pvars->w1D0 > 0) {
+            handler = func_L01_0043B548(0x19E1, 0x6C);
+            pvars->w1D0 = -1;
+            pvars->b1DE = 5;
+            pvars->b1DF = 0;
+            (*handler)(vehicle);
         } else {
-            if (s->w758 != -1) {
-                func_L09_003C5E78(self);
+            if (pvars->w758 != -1) {
+                func_L09_003C5E78(vehicle);
             }
-            func_L01_004450F0((u8 *)self, 1, -1);
+            func_L01_004450F0((u8 *)vehicle, 1, -1);
         }
         break;
     case 2:
-        func_L09_003CAC70((u8 *)self);
-        func_L09_003C92E0(self);
-        func_L09_003CA998(self);
-        if (s->w758 == -1) {
-            func_L09_003C6D50(self);
+        func_L09_003CAC70((u8 *)vehicle);
+        func_L09_003C92E0(vehicle);
+        func_L09_003CA998(vehicle);
+        if (pvars->w758 == -1) {
+            func_L09_003C6D50(vehicle);
         }
         if (D_001D52FC->w1A4 & 0x10) {
-            func_L09_003C6C38((u8 *)self);
+            func_L09_003C6C38((u8 *)vehicle);
         }
         break;
     case 3:
-        if (__builtin_fabsf(s->p6D0->f138) < 0.001f && __builtin_fabsf(s->f650) < 0.001f
-            && __builtin_fabsf(s->f654) < 0.001f && __builtin_fabsf(s->f658) < 0.001f) {
-            o->f138 = 0.0f;
-            qzero(&o->qC0);
-            func_L01_004450F0((u8 *)self, 1, -1);
+        if (__builtin_fabsf(pvars->p6D0->f138) < 0.001f && __builtin_fabsf(pvars->f650) < 0.001f
+            && __builtin_fabsf(pvars->f654) < 0.001f && __builtin_fabsf(pvars->f658) < 0.001f) {
+            motion->f138 = 0.0f;
+            qzero(&motion->qC0);
+            func_L01_004450F0((u8 *)vehicle, 1, -1);
         } else {
-            func_L09_003C92E0(self);
-            func_L09_003CA998(self);
+            func_L09_003C92E0(vehicle);
+            func_L09_003CA998(vehicle);
         }
     case 1:
-        func_L09_003CACB0((u8 *)self);
+        func_L09_003CACB0((u8 *)vehicle);
         break;
     case 4:
-        if (self->bBC == 0) {
+        if (vehicle->bBC == 0) {
             if (D_001A71A4[0] == 0x31) {
-                func_L09_003C6C38((u8 *)self);
+                func_L09_003C6C38((u8 *)vehicle);
                 func_L01_004EDE10();
             }
-            func_L01_004450F0((u8 *)self, 1, -1);
-            if (s->w758 != -1) {
-                Moby_003CB7B0 *q = &D_L09_001E009C[s->w758];
+            func_L01_004450F0((u8 *)vehicle, 1, -1);
+            if (pvars->w758 != -1) {
+                Moby_003CB7B0 *q = &D_L09_001E009C[pvars->w758];
                 q->h34 &= ~0x41;
                 q->h34 |= q->p24->h44 & 0x1000;
                 q->w98 = q->p24->w10;
@@ -395,28 +400,28 @@ void func_L09_003CB7B0(Moby_003CB7B0 *self) {
         }
         break;
     }
-    if (s->w758 != -1) {
-        if (s->h710 & 4) {
-            func_L09_003C6388(self);
+    if (pvars->w758 != -1) {
+        if (pvars->h710 & 4) {
+            func_L09_003C6388(vehicle);
         }
-        func_L09_003C5E78(self);
+        func_L09_003C5E78(vehicle);
     }
-    func_L09_003C7928(self);
-    self->h96++;
-    if (s->p6D0 != 0) {
-        if (s->p6D0->h12A != 0) {
-            s->p6D0->h12E = s->p6D0->h12A;
+    func_L09_003C7928(vehicle);
+    vehicle->h96++;
+    if (pvars->p6D0 != 0) {
+        if (pvars->p6D0->h12A != 0) {
+            pvars->p6D0->h12E = pvars->p6D0->h12A;
         }
-        if (D_001D545C == 0x12 && s->p6D0->h12A == 0 && s->p6D0->h12E > 100) {
+        if (D_001D545C == 0x12 && pvars->p6D0->h12A == 0 && pvars->p6D0->h12E > 100) {
             func_L01_00459C50(0);
         }
     }
-    if (self->b31 != 0) {
-        if (func_L01_0040E548(D_L09_001E2B80, self->pos) < 484.0f) {
-            func_L01_004472C0(self);
-            self->b6F = 20;
+    if (vehicle->b31 != 0) {
+        if (func_L01_0040E548(D_L09_001E2B80, vehicle->pos) < 484.0f) {
+            func_L01_004472C0(vehicle);
+            vehicle->b6F = 20;
         }
     }
-    func_L09_003CAE68((Self_003CAE68 *)self);
+    func_L09_003CAE68((Self_003CAE68 *)vehicle);
 }
 /* localdecomp:end func_L09_003CB7B0 */

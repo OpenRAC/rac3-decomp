@@ -369,37 +369,40 @@ extern s32 func_0038CEB0();
 extern s32 func_003BE2D0();
 extern void func_003BBD20();
 /* localdecomp:start func_003C0E88 */
-s32 func_003C0E88(s32 a) {
-    S_3BB558 *g = D_002D1FC0;
-    s32 r = 0;
+/* Per-frame update of the text message screen: waits while black, fades the message in over 12
+   frames, holds it for at least 75 frames and until asked to leave, then fades out. Returns 1
+   when the fade out is finished. */
+s32 func_003C0E88(s32 leave_requested) {
+    S_3BB558 *screen = D_002D1FC0;
+    s32 done = 0;
     s32 k;
-    switch (g->w44) {
+    switch (screen->w44) {
     case 0:
-        if (func_0038CEB0(&g->w40) == 1) {
-            g->w40 = 0xC;
-            g->w44 = g->w44 + 1;
+        if (func_0038CEB0(&screen->w40) == 1) {
+            screen->w40 = 0xC;
+            screen->w44 = screen->w44 + 1;
         }
         break;
     case 1:
-        if (func_0038CEB0(&g->w40) == 1) {
-            g->w40 = 0x4B;
-            g->w44 = g->w44 + 1;
+        if (func_0038CEB0(&screen->w40) == 1) {
+            screen->w40 = 0x4B;
+            screen->w44 = screen->w44 + 1;
         }
-        func_003BE3C0((f32)g->w40 / 12.0f);
+        func_003BE3C0((f32)screen->w40 / 12.0f);
         break;
     case 2:
         if (func_003BE2D0()) func_003BBD20();
-        if (func_0038CEB0(&g->w40) == 1 && a != 0) {
-            g->w40 = 0xC;
-            g->w44 = g->w44 + 1;
+        if (func_0038CEB0(&screen->w40) == 1 && leave_requested != 0) {
+            screen->w40 = 0xC;
+            screen->w44 = screen->w44 + 1;
         }
         break;
     case 3:
-        if (func_0038CEB0(&g->w40) == 1) r = 1;
-        func_003BE3C0(1.0f - (f32)g->w40 / 12.0f);
+        if (func_0038CEB0(&screen->w40) == 1) done = 1;
+        func_003BE3C0(1.0f - (f32)screen->w40 / 12.0f);
         break;
     }
-    return r;
+    return done;
 }
 /* localdecomp:end func_003C0E88 */
 
@@ -409,6 +412,7 @@ extern u8 D_002D1FC0_003C0FF8[];
 extern void func_00389620();
 extern void func_00391330(s32, s32, unsigned long, u8 *, s32, f32);
 extern void func_00389750();
+/* Draws the message of the text screen centered horizontally, in white at 1.2 times size. */
 void func_003C0FF8(void) {
     func_00389620(1);
     func_00391330(D_001D4BC0 >> 1, 0xA0, 0x80FFFFFF, D_002D1FC0_003C0FF8, -1, 1.2f);

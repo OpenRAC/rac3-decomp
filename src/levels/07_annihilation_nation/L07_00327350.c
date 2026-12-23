@@ -23,60 +23,64 @@ extern float func_0038D160(float, float);
 extern float func_0038DBA0(float, float);
 extern float func_0038DAB8(float, float);
 
-void func_L07_00327350(u8 *obj) {
-    float v[4];
-    float angle, heading, y;
-    s32 anim;
-    u8 prev;
-    float k = 2.5f;
+/* Update of what is probably an arena spectator. It switches between three states, driven by
+   level values compared with 2.5 (each with a 1 in 60 chance per frame), and picks an idle
+   animation for each. In state 3 it plays animation 4 while a beam rotating about the point
+   (500, 600) passes over it, like a stadium wave. */
+void func_L07_00327350(u8 *moby) {
+    float centre[4];
+    float wave_angle, heading, unused_y;
+    s32 sequence;
+    u8 current_sequence;
+    float threshold = 2.5f;
 
-    switch (obj[0x20]) {
+    switch (moby[0x20]) {
     case 1:
-        if (func_L01_004561B8(obj) != 0) {
-            prev = obj[0x43];
-            if (prev != func_00382468(2)) {
-                anim = func_00382468(2);
-                func_003C3A10(obj, anim, 0, 8);
+        if (func_L01_004561B8(moby) != 0) {
+            current_sequence = moby[0x43];
+            if (current_sequence != func_00382468(2)) {
+                sequence = func_00382468(2);
+                func_003C3A10(moby, sequence, 0, 8);
             }
         }
-        if (D_L07_001DCA10 < k && func_00382468(60) == 0) {
-            func_L01_004450F0(obj, 2, -1);
-        } else if (k < D_L07_001DCA08 && func_00382468(60) == 0) {
-            func_L01_004450F0(obj, 3, -1);
+        if (D_L07_001DCA10 < threshold && func_00382468(60) == 0) {
+            func_L01_004450F0(moby, 2, -1);
+        } else if (threshold < D_L07_001DCA08 && func_00382468(60) == 0) {
+            func_L01_004450F0(moby, 3, -1);
         }
         break;
     case 2:
-        if (func_L01_004561B8(obj) != 0) {
-            prev = obj[0x43];
-            if (prev != func_00382468(2) + 2) {
-                anim = func_00382468(2);
-                func_003C3A10(obj, anim + 2, 0, 8);
+        if (func_L01_004561B8(moby) != 0) {
+            current_sequence = moby[0x43];
+            if (current_sequence != func_00382468(2) + 2) {
+                sequence = func_00382468(2);
+                func_003C3A10(moby, sequence + 2, 0, 8);
             }
-        } else if (k < D_L07_001DCA0C && func_00382468(60) == 0) {
-            func_L01_004450F0(obj, 1, -1);
+        } else if (threshold < D_L07_001DCA0C && func_00382468(60) == 0) {
+            func_L01_004450F0(moby, 1, -1);
         }
         break;
     case 3:
-        v[3] = 1.0f;
-        v[0] = 500.0f;
-        v[1] = 600.0f;
-        v[2] = 500.0f;
-        angle = ((float)(D_L07_001DEF40 % D_L07_001DCA14) * -6.2831855f) / (float)D_L07_001DCA14 + 3.1415927f;
-        heading = func_0038D160(*(float *)(obj + 0x10) - v[0], *(float *)(obj + 0x14) - v[1]);
-        if (func_0038DBA0(heading, angle) < D_L07_001DCA18
-            || func_0038DBA0(heading, func_0038DAB8(angle, 3.1415927f)) < D_L07_001DCA18) {
-            if (obj[0x43] != 4) {
-                func_003C3A10(obj, 4, 0, 8);
+        centre[3] = 1.0f;
+        centre[0] = 500.0f;
+        centre[1] = 600.0f;
+        centre[2] = 500.0f;
+        wave_angle = ((float)(D_L07_001DEF40 % D_L07_001DCA14) * -6.2831855f) / (float)D_L07_001DCA14 + 3.1415927f;
+        heading = func_0038D160(*(float *)(moby + 0x10) - centre[0], *(float *)(moby + 0x14) - centre[1]);
+        if (func_0038DBA0(heading, wave_angle) < D_L07_001DCA18
+            || func_0038DBA0(heading, func_0038DAB8(wave_angle, 3.1415927f)) < D_L07_001DCA18) {
+            if (moby[0x43] != 4) {
+                func_003C3A10(moby, 4, 0, 8);
             }
-        } else if (obj[0x60] & 2) {
-            prev = obj[0x43];
-            if (prev != func_00382468(2)) {
-                anim = func_00382468(2);
-                func_003C3A10(obj, anim, 0, 8);
+        } else if (moby[0x60] & 2) {
+            current_sequence = moby[0x43];
+            if (current_sequence != func_00382468(2)) {
+                sequence = func_00382468(2);
+                func_003C3A10(moby, sequence, 0, 8);
             }
         }
-        if (D_L07_001DCA0C < k && func_00382468(60) == 0) {
-            func_L01_004450F0(obj, 1, -1);
+        if (D_L07_001DCA0C < threshold && func_00382468(60) == 0) {
+            func_L01_004450F0(moby, 1, -1);
         }
         break;
     }

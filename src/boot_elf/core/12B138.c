@@ -66,8 +66,10 @@ extern s32 func_00122A10(void *);
 extern s32 func_0011FC78(s32);
 extern void func_00121760_0012B1A8(const char *, ...);
 
-s32 func_0012B138(s32 flag) {
-    if (flag == 0) {
+/* Waits for or polls the disc S command RPC. With flag 0 it blocks until the call finishes and
+   returns 0; otherwise it returns the RPC's busy status. */
+s32 func_0012B138(s32 poll) {
+    if (poll == 0) {
         if (D_0013F910_0012B138[0] > 0) {
             func_00121760_0012B1A8(D_00151408_0012B138);
         }
@@ -101,17 +103,20 @@ extern s32 func_0012B138(s32);
 extern void func_00121FE8(s32);
 extern s32 func_00122630_0012B1A8(Cd_12B1A8 *, u32, s32);
 
-s32 func_0012B1A8(s32 mode) {
-    s32 i;
+/* Prepares to send a disc S command: takes the S command semaphore, checks that no call is in
+   progress and binds the RPC server on first use. Returns 1 with the semaphore held, or 0 if the
+   library is busy. */
+s32 func_0012B1A8(s32 command) {
+    s32 delay;
 
     func_0012AC40_0012B1A8();
     if (D_0013F92C != func_0011EE70(D_0013F92C)) {
         if (D_0013F910 > 0) {
-            func_00121760_0012B1A8(D_00151418, mode, D_0013F918);
+            func_00121760_0012B1A8(D_00151418, command, D_0013F918);
         }
         return 0;
     }
-    D_0013F918 = mode;
+    D_0013F918 = command;
     if (func_0012B138(1) != 0) {
         func_0011EE40(D_0013F92C);
         return 0;
@@ -125,19 +130,19 @@ s32 func_0012B1A8(s32 mode) {
             if (D_0013F910 > 0) {
                 func_00121760_0012B1A8(D_00151440);
             }
-            i = 0x100000;
+            delay = 0x100000;
             do {
-                i--;
-            } while (i != -1);
+                delay--;
+            } while (delay != -1);
             continue;
         }
         if (D_00141480_0012B1A8.serve != 0) {
             break;
         }
-        i = 0x100000;
+        delay = 0x100000;
         do {
-            i--;
-        } while (i != -1);
+            delay--;
+        } while (delay != -1);
     }
     D_0013F954 = 0;
     return 1;

@@ -55,6 +55,7 @@ extern void func_003CB6B8();
 /* localdecomp:start func_003C39F0 */
 extern void func_0038CF58();
  
+/* Fills 0x3C0 bytes of scratchpad memory at 0x70003A00 with the word 0x40000000 (2.0f). */
 void func_003C39F0(void) {
     func_0038CF58(0x70003A00, 0x40000000, 0x3C0);
 }
@@ -64,6 +65,7 @@ void func_003C39F0(void) {
 extern void func_0038D108();
 extern u8 D_002DA380[];
  
+/* Saves the 0x3C0 bytes of scratchpad memory at 0x70003A00 to D_002DA380. */
 void func_003C3A18(void) {
     func_0038D108((s32)D_002DA380, 0x70003A00, 0x3C0);
 }
@@ -73,6 +75,7 @@ void func_003C3A18(void) {
 extern void func_0038D108();
  extern u8 D_002DA380[];
 
+/* Restores the 0x3C0 bytes of scratchpad memory at 0x70003A00 from D_002DA380. */
 void func_003C3A48(void) {
     func_0038D108(0x70003A00, (s32)D_002DA380, 0x3C0);
 }
@@ -125,23 +128,25 @@ __asm__(".extern D_001D4BB0_003C3A78, 16");
 extern s32 D_001D4BB4_003C3A78;
 extern s32 D_001D4BB0_003C3A78;
 
+/* Starts a frame of moby drawing: sets the GS test register, reserves a slot in the DMA chain,
+   empties the animated texture queue and resets the related buffer pointers. */
 void func_003C3A78(void) {
-    s32 a, b, c, d;
+    s32 dma_cursor, buffer_end, texture_state, buffer_start;
     func_003A96F0_003C3A78(D_00110790_003C3A78, D_00110780_003C3A78[0]);
     D_001D9D1C_003C3A78_003C3A78 = 6;
     func_003A9348_003C3A78(D_00100080_003C3A78);
     func_003A97F8_003C3A78(0x47, 0x5360B);
-    a = D_001DA050_003C3A78_003C3A78;
-    b = D_001D9D38_003C3A78_003C3A78;
-    c = D_001D4BB4_003C3A78;
-    D_001DA490_003C3A78_003C3A78 = a;
-    d = D_001D9D30_003C3A78_003C3A78;
-    D_001D4BB0_003C3A78 = c;
-    a += 0x10;
-    D_001DA050_003C3A78_003C3A78 = a;
+    dma_cursor = D_001DA050_003C3A78_003C3A78;
+    buffer_end = D_001D9D38_003C3A78_003C3A78;
+    texture_state = D_001D4BB4_003C3A78;
+    D_001DA490_003C3A78_003C3A78 = dma_cursor;
+    buffer_start = D_001D9D30_003C3A78_003C3A78;
+    D_001D4BB0_003C3A78 = texture_state;
+    dma_cursor += 0x10;
+    D_001DA050_003C3A78_003C3A78 = dma_cursor;
     D_001DA530_003C3A78_003C3A78 = D_002FC1A0_003C3A78;
-    D_001DA054_003C3A78_003C3A78 = b + 0xFFFF0000;
-    D_001DA498_003C3A78_003C3A78 = d;
+    D_001DA054_003C3A78_003C3A78 = buffer_end + 0xFFFF0000;
+    D_001DA498_003C3A78_003C3A78 = buffer_start;
     D_001DA4E4_003C3A78_003C3A78 = 0;
 }
 /* localdecomp:end func_003C3A78 */

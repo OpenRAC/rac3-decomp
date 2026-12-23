@@ -46,9 +46,9 @@ extern E_0068EA18 D_001FD630[];
 void func_L39_0068EA18(u8 *menu) {
     u8 *help_lines[1];
     s32 i;
-    s32 found;
+    s32 has_entry;
     f32 scale = 1.0f;
-    u8 **widget_ptr;
+    u8 **field_ptr;
     s32 j;
 
     help_lines[0] = D_L39_00247CA0;
@@ -65,22 +65,22 @@ void func_L39_0068EA18(u8 *menu) {
     func_L39_0068A6D0(menu, 2, 0.687f, 0.411f, 0.45f, 0.539f, 0x332299DE);
     func_L39_0068A4A8(menu, 2, 10, 0.687f, 0.203f, 0.047f, 0.4f, 0x332299DE);
     func_L39_0068AAB8(menu);
-    widget_ptr = (u8 **)(menu + 0x124);
-    for (i = 0; i < 11; i++, widget_ptr++) {
+    field_ptr = (u8 **)(menu + 0x124);
+    for (i = 0; i < 11; i++, field_ptr++) {
         {
-            u8 *o = *widget_ptr;
+            u8 *o = *field_ptr;
             (*(void (**)(void *, f32, f32))(*(u8 **)(o + 0x60) + 0x38))(o, scale, scale);
         }
         {
-            u8 *o = *widget_ptr;
+            u8 *o = *field_ptr;
             (*(void (**)(void *, s32))(*(u8 **)(o + 0x60) + 0x40))(o, 1);
         }
         {
-            u8 *o = *widget_ptr;
+            u8 *o = *field_ptr;
             (*(void (**)(void *, s32, s32))(*(u8 **)(o + 0x60) + 0x4C))(o, 0x40, 1);
         }
         {
-            u8 *o = *widget_ptr;
+            u8 *o = *field_ptr;
             (*(void (**)(void *))(*(u8 **)(o + 0x60) + 0xB4))(o);
         }
     }
@@ -161,12 +161,12 @@ void func_L39_0068EA18(u8 *menu) {
         u8 *o = *(u8 **)(menu + 0x110);
         (*(void (**)(void *, s32, s32))(*(u8 **)(o + 0x60) + 0x1C))(o, 2, 0);
     }
-    found = 0;
-    for (j = 0; !found && j < 11; j++) {
-        s32 t = found | (D_001FD630[j].unk0 >= 0);
-        found = t != 0;
+    has_entry = 0;
+    for (j = 0; !has_entry && j < 11; j++) {
+        s32 t = has_entry | (D_001FD630[j].unk0 >= 0);
+        has_entry = t != 0;
     }
-    if (found) {
+    if (has_entry) {
         {
             u8 *o = *(u8 **)(menu + 0x118);
             (*(void (**)(void *, s32, s32))(*(u8 **)(o + 0x60) + 0x1C))(o, 3, 0);

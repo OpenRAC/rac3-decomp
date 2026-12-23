@@ -41,8 +41,12 @@ extern Node_4501E8 D_L01_00220420[];
 extern s16 D_001A4F48[];
 extern s32 D_L01_001D673C;
 
-M_4501E8 *func_L01_004501E8(V4_4501E8 *pos, f32 *dir, f32 fA, f32 fB, f32 fC, f32 fD, f32 fE, s32 *count, M_4501E8 **out, s32 max, M_4501E8 **ign_a,
-                            s32 flag, s32 *ign_b, s16 s0, s16 s1, s16 s2)
+/* The guns' aim assist: returns the best target in a cone around the aim direction, or 0. The
+   yaw and pitch limits ease from the near values to the far values with distance; candidates are
+   sorted by score and the first with a clear line from the firing point wins. When out is given
+   it also receives up to max targets, the best first, ending with 0. */
+M_4501E8 *func_L01_004501E8(V4_4501E8 *from, f32 *aim, f32 far_yaw, f32 far_pitch, f32 range, f32 near_pitch, f32 near_yaw, s32 *count, M_4501E8 **out, s32 max_out, M_4501E8 **skip_mobys,
+                            s32 flag, s32 *skip_classes, s16 s0, s16 use_up_axis, s16 include_bangle_targets)
 {
     V4_4501E8 v00, v10, d, v30, v40, v50, v60, v70, v80;
     s32 raw90, raw94;
@@ -54,104 +58,104 @@ M_4501E8 *func_L01_004501E8(V4_4501E8 *pos, f32 *dir, f32 fA, f32 fB, f32 fC, f3
     M_4501E8 *best;
     M_4501E8 *first;
     f32 bestscore;
-    f32 yawA, pitchB;
-    f32 dist, score, thr, ratio;
+    f32 aim_yaw, aim_pitch;
+    f32 dist, score, limit, ratio;
     f32 f20, f21, f22, f23, zero, dot;
-    f32 *sc;
-    s32 pool;
-    s32 i, k, j, l, isenemy, cone, special;
+    f32 *health;
+    s32 node_count;
+    s32 i, k, j, l, isenemy, has_bangles, boosted;
 
     tail = 0;
     bestscore = 999999.0f;
     best = 0;
-    pool = 0;
+    node_count = 0;
     *count = 0;
     head[0] = 0;
-    if (s1 == -1) {
-        s1 = D_001A4F48[0];
+    if (use_up_axis == -1) {
+        use_up_axis = D_001A4F48[0];
     }
-    if (fA == 0.0f) return 0;
-    if (fB == 0.0f) return 0;
-    if (fC == 0.0f) return 0;
+    if (far_yaw == 0.0f) return 0;
+    if (far_pitch == 0.0f) return 0;
+    if (range == 0.0f) return 0;
 
-    yawA = func_0038D160(dir[0], dir[1]);
-    pitchB = func_0038D160(func_0038CED8(dir), dir[2]);
+    aim_yaw = func_0038D160(aim[0], aim[1]);
+    aim_pitch = func_0038D160(func_0038CED8(aim), aim[2]);
 
     for (i = 0; (m = D_L01_0021E860[i]) != 0; i++) {
         if (s0 != 0 && m->b31 == 0) continue;
-        special = 0;
-        if (m->id == 0x1A90 || m->id == 0x1ADE) special = 1;
-        cone = 0;
+        boosted = 0;
+        if (m->id == 0x1A90 || m->id == 0x1ADE) boosted = 1;
+        has_bangles = 0;
         isenemy = func_003C4B50(m);
         if (m != 0 && m->cls != 0 && m->cls[0x46] == 0x16 && (m->flags & 0x4000) && m->b31 != 0) {
             func_L01_00439880(m, &raw90, &raw94);
             if (raw94 > 0) {
-                special = 1;
-                cone = 1;
+                boosted = 1;
+                has_bangles = 1;
             }
         }
         if (isenemy != 0 && flag == 0) continue;
-        if (cone != 0 && s2 == 0) continue;
-        sc = func_00382348(m);
-        if ((sc == 0 || (sc[0] <= 0.0f && isenemy == 0)) && cone == 0) continue;
-        if (!((m != 0 && m->cls != 0 && m->cls[0x46] == 5) || isenemy != 0 || cone != 0)) continue;
+        if (has_bangles != 0 && include_bangle_targets == 0) continue;
+        health = func_00382348(m);
+        if ((health == 0 || (health[0] <= 0.0f && isenemy == 0)) && has_bangles == 0) continue;
+        if (!((m != 0 && m->cls != 0 && m->cls[0x46] == 5) || isenemy != 0 || has_bangles != 0)) continue;
 
-        if (ign_a != 0) {
-            for (k = 0; ign_a[k] != 0; k++) {
-                if (m == ign_a[k]) break;
+        if (skip_mobys != 0) {
+            for (k = 0; skip_mobys[k] != 0; k++) {
+                if (m == skip_mobys[k]) break;
             }
-            if (ign_a[k] != 0) continue;
+            if (skip_mobys[k] != 0) continue;
         }
-        if (ign_b != 0) {
+        if (skip_classes != 0) {
             s32 jj;
-            for (jj = 0; ign_b[jj] != -1; jj++) {
-                if (m->id == ign_b[jj]) break;
+            for (jj = 0; skip_classes[jj] != -1; jj++) {
+                if (m->id == skip_classes[jj]) break;
             }
-            if (ign_b[jj] != -1) continue;
+            if (skip_classes[jj] != -1) continue;
         }
 
         v10 = *(V4_4501E8 *)((u8 *)m + 0x10);
-        if (sc != 0) {
-            if (D_L01_001D673C != 0 || s1 != 0) {
-                func_0038CE20(&v00, (u8 *)m + 0xE0, sc[4]);
+        if (health != 0) {
+            if (D_L01_001D673C != 0 || use_up_axis != 0) {
+                func_0038CE20(&v00, (u8 *)m + 0xE0, health[4]);
                 vec_add_ab(&v10, &v10, &v00);
             } else {
-                v10.z = v10.z + sc[4];
+                v10.z = v10.z + health[4];
             }
         } else {
-            if (D_L01_001D673C != 0 || s1 != 0) {
+            if (D_L01_001D673C != 0 || use_up_axis != 0) {
                 func_0038CE20(&v00, (u8 *)m + 0xE0, *(f32 *)((u8 *)m + 0xC) * 0.0009765625f);
                 vec_add_ab(&v10, &v10, &v00);
             } else {
                 v10.z = v10.z + *(f32 *)((u8 *)m + 0xC) * 0.0009765625f;
             }
         }
-        vec_sub_ab(&d, &v10, pos);
+        vec_sub_ab(&d, &v10, from);
         dist = func_0038CEA8(&d);
-        if (fC < dist) continue;
+        if (range < dist) continue;
         if (dist < 0.1f) continue;
         zero = 0.0f;
-        ratio = func_L01_004451D0(-2.0f, zero, 1.0f, zero, dist / fC);
+        ratio = func_L01_004451D0(-2.0f, zero, 1.0f, zero, dist / range);
         f23 = zero;
         f22 = f23;
-        if (fA < 3.1415927f || fB < 3.1415927f) {
+        if (far_yaw < 3.1415927f || far_pitch < 3.1415927f) {
             if (D_L01_001D673C == 0) {
-                f22 = func_0038DBA0(func_0038D160(d.x, d.y), yawA);
-                thr = fA;
-                if (zero < fE) thr = fE + (thr - fE) * ratio;
-                if (thr <= f22) continue;
-                f23 = func_0038DBA0(func_0038D160(func_0038CED8(&d), d.z), pitchB);
-                thr = fB;
-                if (zero < fD) thr = fD + (thr - fD) * ratio;
-                if (thr <= f23) continue;
+                f22 = func_0038DBA0(func_0038D160(d.x, d.y), aim_yaw);
+                limit = far_yaw;
+                if (zero < near_yaw) limit = near_yaw + (limit - near_yaw) * ratio;
+                if (limit <= f22) continue;
+                f23 = func_0038DBA0(func_0038D160(func_0038CED8(&d), d.z), aim_pitch);
+                limit = far_pitch;
+                if (zero < near_pitch) limit = near_pitch + (limit - near_pitch) * ratio;
+                if (limit <= f23) continue;
             } else {
-                func_003C5180(pos, &v30, 1);
+                func_003C5180(from, &v30, 1);
                 dot = func_0038CE68(&v30, &d);
                 func_0038CE20(&v40, &v30, dot);
                 vec_sub_ab(&v50, &d, &v40);
-                dot = func_0038CE68(&v30, dir);
+                dot = func_0038CE68(&v30, aim);
                 func_0038CE20(&v60, &v30, dot);
-                vec_sub_ba(&v70, dir, &v60);
+                vec_sub_ba(&v70, aim, &v60);
                 {
                     f32 dot2 = func_0038CE68(&v70, &v50);
                     if (dot2 < 0.0f) continue;
@@ -161,27 +165,27 @@ M_4501E8 *func_L01_004501E8(V4_4501E8 *pos, f32 *dir, f32 fA, f32 fB, f32 fC, f3
                     if (f20 == 0.0f) continue;
                     f22 = 1.5707964f - func_0038D0C8(dot2 / (f21 * f20));
                 }
-                thr = fA;
-                if (zero < fE) thr = fE + (thr - fE) * ratio;
-                if (thr <= f22) continue;
+                limit = far_yaw;
+                if (zero < near_yaw) limit = near_yaw + (limit - near_yaw) * ratio;
+                if (limit <= f22) continue;
                 func_0038CE20(&v80, &v50, f20 / f21);
                 vec_add_ab(&v80, &v80, &v60);
                 {
                     f32 len2 = func_0038CEA8(&v80);
                     f23 = 1.5707964f - func_0038D0C8(func_0038CE68(&v80, &d) / (len2 * dist));
                 }
-                thr = fB;
-                if (zero < fD) thr = fD + (thr - fD) * ratio;
-                if (thr <= f23) continue;
+                limit = far_pitch;
+                if (zero < near_pitch) limit = near_pitch + (limit - near_pitch) * ratio;
+                if (limit <= f23) continue;
             }
         }
         score = f22 * 3.0f + f23 * 0.2f * dist + dist * 0.1f;
-        if (isenemy != 0 || special != 0) {
-            score = score * (fC * 0.8f);
+        if (isenemy != 0 || boosted != 0) {
+            score = score * (range * 0.8f);
         }
-        if (pool < 0x20) {
-            n = &D_L01_00220420[pool];
-            pool++;
+        if (node_count < 0x20) {
+            n = &D_L01_00220420[node_count];
+            node_count++;
         } else {
             n = tail;
             *n->link = 0;
@@ -216,14 +220,14 @@ M_4501E8 *func_L01_004501E8(V4_4501E8 *pos, f32 *dir, f32 fA, f32 fB, f32 fC, f3
     while (head[0] != 0) {
         m = head[0]->m;
         if (head[0]->score < bestscore) {
-            if (func_003D3CB0(pos, &head[0]->pos, 0x12, m, 0) != 0) {
+            if (func_003D3CB0(from, &head[0]->pos, 0x12, m, 0) != 0) {
                 head[0] = head[0]->next;
                 continue;
             }
             best = m;
             bestscore = head[0]->score;
         }
-        if (out != 0 && *count < max) {
+        if (out != 0 && *count < max_out) {
             out[(*count)++] = m;
         }
         head[0] = head[0]->next;
@@ -231,7 +235,7 @@ M_4501E8 *func_L01_004501E8(V4_4501E8 *pos, f32 *dir, f32 fA, f32 fB, f32 fC, f3
 
     if (out == 0) return best;
     if (best != 0) {
-        for (j = 0; j < max; j++) {
+        for (j = 0; j < max_out; j++) {
             if (out[j] == best) {
                 if (j != 0) {
                     first = out[0];
@@ -241,11 +245,11 @@ M_4501E8 *func_L01_004501E8(V4_4501E8 *pos, f32 *dir, f32 fA, f32 fB, f32 fC, f3
                 break;
             }
         }
-        if (j == max) {
+        if (j == max_out) {
             out[0] = best;
         }
     }
-    if (*count < max) {
+    if (*count < max_out) {
         out[*count] = 0;
     }
     return best;

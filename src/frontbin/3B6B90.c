@@ -71,88 +71,90 @@ extern s32 func_00381FF0(s32);
 extern s32 func_003E7A18(s32, s32);
 extern void *func_003B42F8(s32);
 
+/* Builds the four save slot rows (name, date, play time, bolts, picture, panels and counter) and
+   the selection highlight, and attaches them to GUI slot 0x11. */
 void func_003B6B90(void) {
     s32 i;
-    s32 id4, id8, idC;
-    s32 *tp;
-    s32 off;
-    f32 fi;
-    s32 id23, id22, id21, id20, id18, idfp, id19, id17, id16;
+    s32 row_id, name_id, counter_icon_id;
+    s32 *counter_text;
+    s32 text_offset;
+    f32 row;
+    s32 counter_text_id, no_picture_text_id, date_id, time_id, bolts_id, picture_id, panel_id, panel2_id, icon_id;
     f32 w;
     f32 h;
-    f32 *nv = &D_001D8A94;
+    f32 *highlight_x = &D_001D8A94;
     s32 r;
 
     func_003BB180();
     func_003E9450(0x4C003C);
     i = 0;
-    tp = D_001D8AC0;
-    off = 0;
+    counter_text = D_001D8AC0;
+    text_offset = 0;
     for (; i < 4; i++) {
-        fi = i;
-        id4 = 0x4C0034 + i;
-        func_003E9450(id4);
-        id8 = 0x4C0010 + i;
+        row = i;
+        row_id = 0x4C0034 + i;
+        func_003E9450(row_id);
+        name_id = 0x4C0010 + i;
         r = func_003BB118(0);
-        func_003E8FE8(id8, r + off, 0x8066CCFF, D_001D8A70, D_001D8A74 + D_001D8A6C + D_001D8A68 * fi, 1.0f, 1.0f);
-        func_003E7F20(id8, 1);
-        func_003E7AC8(id8, 1);
-        id23 = 0x4C0044 + i;
-        func_003E8FE8(id23, (s32)tp, 0x8066CCFF, 0.66f, D_001D8A8C + D_001D8A6C + D_001D8A68 * fi, 1.0f, 1.0f);
-        func_003E7F20(id23, 1);
-        func_003E7AC8(id23, 1);
-        func_003E7A18(id23, 0);
-        func_003E7928(id23, 1, 3);
-        idC = 0x4C0048 + i;
-        func_003E9138_003B6B90(idC, 0x706EC8FF, 0.638f, D_001D8A90 + D_001D8A68 * fi, 0.033203f, 0.04086523f, 0xEAA6);
-        func_003E7A18(idC, 0);
-        id22 = 0x4C0040 + i;
+        func_003E8FE8(name_id, r + text_offset, 0x8066CCFF, D_001D8A70, D_001D8A74 + D_001D8A6C + D_001D8A68 * row, 1.0f, 1.0f);
+        func_003E7F20(name_id, 1);
+        func_003E7AC8(name_id, 1);
+        counter_text_id = 0x4C0044 + i;
+        func_003E8FE8(counter_text_id, (s32)counter_text, 0x8066CCFF, 0.66f, D_001D8A8C + D_001D8A6C + D_001D8A68 * row, 1.0f, 1.0f);
+        func_003E7F20(counter_text_id, 1);
+        func_003E7AC8(counter_text_id, 1);
+        func_003E7A18(counter_text_id, 0);
+        func_003E7928(counter_text_id, 1, 3);
+        counter_icon_id = 0x4C0048 + i;
+        func_003E9138_003B6B90(counter_icon_id, 0x706EC8FF, 0.638f, D_001D8A90 + D_001D8A68 * row, 0.033203f, 0.04086523f, 0xEAA6);
+        func_003E7A18(counter_icon_id, 0);
+        no_picture_text_id = 0x4C0040 + i;
         r = func_00381FF0(0x238);
-        func_003E8FE8(id22, r, 0x8066CCFF, 0.3475f, D_001D8A6C + 0.2195f + D_001D8A68 * fi, 1.0f, 1.0f);
-        func_003E7F20(id22, 1);
-        func_003E7AC8(id22, 1);
-        func_003E7A18(id22, 0);
-        id21 = 0x4C0014 + i;
+        func_003E8FE8(no_picture_text_id, r, 0x8066CCFF, 0.3475f, D_001D8A6C + 0.2195f + D_001D8A68 * row, 1.0f, 1.0f);
+        func_003E7F20(no_picture_text_id, 1);
+        func_003E7AC8(no_picture_text_id, 1);
+        func_003E7A18(no_picture_text_id, 0);
+        date_id = 0x4C0014 + i;
         r = func_003BB118(1);
-        func_003E8FE8(id21, r + off, 0x8066CCFF, D_001D8A78, D_001D8A7C + D_001D8A6C + D_001D8A68 * fi, 1.0f, 1.0f);
-        func_003E7F20(id21, 1);
-        func_003E7AC8(id21, 1);
-        func_003E7928(id21, 2, 3);
-        id20 = 0x4C0018 + i;
+        func_003E8FE8(date_id, r + text_offset, 0x8066CCFF, D_001D8A78, D_001D8A7C + D_001D8A6C + D_001D8A68 * row, 1.0f, 1.0f);
+        func_003E7F20(date_id, 1);
+        func_003E7AC8(date_id, 1);
+        func_003E7928(date_id, 2, 3);
+        time_id = 0x4C0018 + i;
         r = func_003BB118(2);
-        func_003E8FE8(id20, r + off, 0x8066CCFF, D_001D8A80, D_001D8A84 + D_001D8A6C + D_001D8A68 * fi, 1.0f, 1.0f);
-        func_003E7F20(id20, 1);
-        func_003E7AC8(id20, 1);
-        func_003E7928(id20, 2, 3);
-        id18 = 0x4C001C + i;
+        func_003E8FE8(time_id, r + text_offset, 0x8066CCFF, D_001D8A80, D_001D8A84 + D_001D8A6C + D_001D8A68 * row, 1.0f, 1.0f);
+        func_003E7F20(time_id, 1);
+        func_003E7AC8(time_id, 1);
+        func_003E7928(time_id, 2, 3);
+        bolts_id = 0x4C001C + i;
         r = func_003BB118(3);
-        func_003E8FE8(id18, r + off, 0x8066CCFF, D_001D8A88, D_001D8A8C + D_001D8A6C + D_001D8A68 * fi, 1.0f, 1.0f);
-        func_003E7F20(id18, 1);
-        func_003E7AC8(id18, 1);
-        func_003E7928(id18, 2, 3);
-        idfp = 0x4C0008 + i;
+        func_003E8FE8(bolts_id, r + text_offset, 0x8066CCFF, D_001D8A88, D_001D8A8C + D_001D8A6C + D_001D8A68 * row, 1.0f, 1.0f);
+        func_003E7F20(bolts_id, 1);
+        func_003E7AC8(bolts_id, 1);
+        func_003E7928(bolts_id, 2, 3);
+        picture_id = 0x4C0008 + i;
         w = (D_001D8AD0 + D_001D8AD4) * 0.5f;
         h = D_001D8ADC - 0.007f;
-        func_003E9138_003B6B90(idfp, 0, w, D_001D8A6C + D_001D8A98 + D_001D8A68 * fi + 0.001953f, h, D_001D8AD8 - 0.012f - 0.001953f, 0);
-        func_003E7838(idfp, 0x8000, 1);
-        id19 = 0x4C0000 + i;
-        func_003E9270(id19, 0x331465B7, w, D_001D8A6C + D_001D8A98 + D_001D8A68 * fi, D_001D8ADC, D_001D8AD8, 0.0035f, 0.006f);
-        id17 = 0x4C0004 + i;
-        func_003E9270(id17, 0x331465B7, 0.7618f, D_001D8A6C + D_001D8A98 + D_001D8A68 * fi, D_001D8AE0, D_001D8AD8, 0.0035f, 0.006f);
-        id16 = 0x4C0020 + i;
-        func_003E9138_003B6B90(id16, 0x8066CCFF, 0.883907f, D_001D8A90 + D_001D8A68 * fi, 0.033203f, 0.04086523f, 0);
-        func_003E7E48(id16, 0xED26);
-        func_003E8C68(id4, id8, id21, id20, id18, idfp, id19, id17);
-        func_003E8A58(id4, id16, id22, id23, idC);
-        func_003E8630(0x4C003C, id4);
+        func_003E9138_003B6B90(picture_id, 0, w, D_001D8A6C + D_001D8A98 + D_001D8A68 * row + 0.001953f, h, D_001D8AD8 - 0.012f - 0.001953f, 0);
+        func_003E7838(picture_id, 0x8000, 1);
+        panel_id = 0x4C0000 + i;
+        func_003E9270(panel_id, 0x331465B7, w, D_001D8A6C + D_001D8A98 + D_001D8A68 * row, D_001D8ADC, D_001D8AD8, 0.0035f, 0.006f);
+        panel2_id = 0x4C0004 + i;
+        func_003E9270(panel2_id, 0x331465B7, 0.7618f, D_001D8A6C + D_001D8A98 + D_001D8A68 * row, D_001D8AE0, D_001D8AD8, 0.0035f, 0.006f);
+        icon_id = 0x4C0020 + i;
+        func_003E9138_003B6B90(icon_id, 0x8066CCFF, 0.883907f, D_001D8A90 + D_001D8A68 * row, 0.033203f, 0.04086523f, 0);
+        func_003E7E48(icon_id, 0xED26);
+        func_003E8C68(row_id, name_id, date_id, time_id, bolts_id, picture_id, panel_id, panel2_id);
+        func_003E8A58(row_id, icon_id, no_picture_text_id, counter_text_id, counter_icon_id);
+        func_003E8630(0x4C003C, row_id);
         if (i < 4) {
-            func_003E8710(idfp, (s32)func_003B42F8(i));
-            func_003E7E48(idfp, 0);
+            func_003E8710(picture_id, (s32)func_003B42F8(i));
+            func_003E7E48(picture_id, 0);
         }
-        tp++;
-        off += 0x20;
+        counter_text++;
+        text_offset += 0x20;
     }
-    func_003E9138_003B6B90(0x4C0038, 0x331465B7, *nv, D_001D8A6C + D_001D8A98, 0.2925f, 0.16f, 0);
+    func_003E9138_003B6B90(0x4C0038, 0x331465B7, *highlight_x, D_001D8A6C + D_001D8A98, 0.2925f, 0.16f, 0);
     func_003E8630(0xD000B, 0x4C0038);
     func_003E8348(0x11, 0x4C003C);
 }
@@ -228,32 +230,34 @@ __asm__(".extern D_001D8A18_003B7288_003B7288, 4");
 extern s32 D_001D8A18_003B7288_003B7288;
 extern s32 func_00381FF0_003B7288();
 extern s32 func_003B9298_003B7288(s32, s32, s32, s32, s32, s32, s32, s32, f32, s32, s32, s32, s32, s32, s32);
+/* Builds the save screen's frame, with the title for the screen's mode (D_001D8A18) and two
+   footer texts. */
 void func_003B7288(void) {
-    s32 a = 0;
-    s32 b = 0;
-    s32 c = 0;
+    s32 title_text_id = 0;
+    s32 left_text_id = 0;
+    s32 right_text_id = 0;
     switch (D_001D8A18_003B7288_003B7288) {
     case 0:
-        a = 0x143;
-        b = 0x124;
-        c = 0x100;
+        title_text_id = 0x143;
+        left_text_id = 0x124;
+        right_text_id = 0x100;
         break;
     case 1:
-        a = 0x144;
-        b = 0x124;
-        c = 0x100;
+        title_text_id = 0x144;
+        left_text_id = 0x124;
+        right_text_id = 0x100;
         break;
     case 2:
-        a = 0x14E;
-        b = 0x124;
-        c = 0x100;
+        title_text_id = 0x14E;
+        left_text_id = 0x124;
+        right_text_id = 0x100;
         break;
     case 3:
-        a = 0x1750;
-        b = 0x124;
-        c = 0x100;
+        title_text_id = 0x1750;
+        left_text_id = 0x124;
+        right_text_id = 0x100;
         break;
     }
-    func_003B9298_003B7288(0x10, 0xD000B, 0xD0002, 0xD0003, 0xD0004, 0xD0000, 0xD0001, 0xD0005, 8.7f, 0xD0008, func_00381FF0_003B7288(a), 0xD0006, b, 0xD0007, c);
+    func_003B9298_003B7288(0x10, 0xD000B, 0xD0002, 0xD0003, 0xD0004, 0xD0000, 0xD0001, 0xD0005, 8.7f, 0xD0008, func_00381FF0_003B7288(title_text_id), 0xD0006, left_text_id, 0xD0007, right_text_id);
 }
 /* localdecomp:end func_003B7288 */

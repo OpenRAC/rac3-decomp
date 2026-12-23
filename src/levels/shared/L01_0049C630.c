@@ -35,6 +35,8 @@ extern void func_L01_0049C9A0();
 extern void func_L01_0049C950();
 extern void func_L01_0049C9E8_0049C630(void);
 extern void func_L01_0049CA08_0049C630();
+/* Returns the screen record of the menu titled with text 0x1C3, constructing it with its enter,
+   exit, update, pre-draw and post-draw callbacks on first use. */
 s32 func_L01_0049C630(void) {
     if (D_L01_001E0C10 == 0) {
         func_003E6FA0(D_L01_001E0BF8, (s32)func_L01_0049C688, (s32)func_L01_0049C9A0, (s32)func_L01_0049C950, (s32)func_L01_0049C9E8_0049C630, (s32)func_L01_0049CA08_0049C630);

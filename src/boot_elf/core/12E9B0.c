@@ -456,6 +456,8 @@ extern s32 func_00122810();
 extern void func_0012DC88();
 
 /* localdecomp:start func_0012E9B0 */
+/* Does nothing. Library code passes it error messages, so it is a debug print that is compiled
+   out. */
 void func_0012E9B0(void *a, ...) {
 }
 /* localdecomp:end func_0012E9B0 */
@@ -465,11 +467,13 @@ extern s32 func_00122810();
 extern s32 D_0015BA00[];
 extern s32 D_0015BA40[];
 
-s32 func_0012E9D8(s32 x) {
-    s32 r;
-    D_0015BA40[1] = x;
-    r = func_00122810(D_0015BA00, 6, 0, D_0015BA40, 0x80, D_0015BA40, 0x80, 0, 0);
-    if (r >= 0) {
+/* Sends an address to the multitap module (RPC function 6), probably a buffer for it to fill.
+   Returns the module's reply word, or 0 if the call fails. */
+s32 func_0012E9D8(s32 buffer_addr) {
+    s32 status;
+    D_0015BA40[1] = buffer_addr;
+    status = func_00122810(D_0015BA00, 6, 0, D_0015BA40, 0x80, D_0015BA40, 0x80, 0, 0);
+    if (status >= 0) {
         return D_0015BA40[0];
     }
     return 0;
@@ -492,10 +496,12 @@ extern void func_0012E9B0();
 extern s32 func_0012E9D8();
 extern s32 func_0011A264();
 
+/* Initializes the multitap library: binds to the IOP module, checks that its version is 3.16 to
+   3.31 and hands it the shared buffer. Returns 1 on success, 0 on failure. */
 int func_0012EA38(void)
 {
     int i;
-    int ver;
+    int version;
 
     func_00121FE8(0);
     for (;;) {
@@ -510,10 +516,10 @@ int func_0012EA38(void)
         while (i--) {
         }
     }
-    ver = func_0012EC28();
-    if ((ver >> 4) != 0x31) {
+    version = func_0012EC28();
+    if ((version >> 4) != 0x31) {
         func_00121760(D_00151A28);
-        func_00121760(D_00151A50, 3, 0x10, ver >> 8, ver & 0xFF);
+        func_00121760(D_00151A50, 3, 0x10, version >> 8, version & 0xFF);
         return 0;
     }
     func_0011A264(D_15BAC0, 0, 0x80);

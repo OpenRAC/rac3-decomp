@@ -44,19 +44,21 @@ extern s32 D_001D545C[];
 extern u8 D_001D5571[];
 extern void func_0039E9C0(s32);
 extern void func_0039C2A0(s16);
+/* Run before loading a slot: saves the current game data into the buffer so it can be restored,
+   records whether no game is under way, then requests the read of the chosen slot. */
 void func_003B6A58(void)
 {
-  unsigned long new_var;
-  u8 v;
-  new_var = 0;
+  unsigned long scratch;
+  u8 no_game_running;
+  scratch = 0;
   func_0039E9C0(D_001D8A9C);
-  v = new_var;
-  if (D_001D545C[new_var] < 2)
+  no_game_running = scratch;
+  if (D_001D545C[scratch] < 2)
   {
-    new_var = D_001D5571[0] == new_var;
-    v = new_var;
+    scratch = D_001D5571[0] == scratch;
+    no_game_running = scratch;
   }
-  D_001D8AB9 = v;
+  D_001D8AB9 = no_game_running;
   ((void (*)(s32)) func_0039C2A0)(D_001D8AB4);
 }
 /* localdecomp:end func_003B6A58 */

@@ -40,11 +40,11 @@ extern void func_L40_004910D0(void);
 extern void func_L01_004450F0(u8 *, s32, s32);
 
 typedef struct {
-    s32 a;
-    s32 b;
-    s32 c;
+    s32 path_set;
+    s32 spawn_set;
+    s32 zone_set;
     s32 pad;
-    s32 ids[8];
+    s32 region_sets[8];
 } V_00414C40;
 
 /* nav_network_setup_update: Moby update that builds the bots' navigation network from the map's data. In state 0 it feeds the path lists (D_L40_0028FD80) to nav_paths_init, adds a node for each listed spawn (D_L40_00248500),
@@ -62,38 +62,38 @@ void func_L40_00414C40(u8 *moby) {
         s32 i;
         s32 n;
         moby[0x30] = 0xFF;
-        n = D_L40_0024814C->e[pvar->a].n0;
+        n = D_L40_0024814C->e[pvar->path_set].n0;
         for (i = 0; i < n; i++) {
-            paths[i] = D_L40_0028FD80[(D_L40_0024814C->e + pvar->a)->l0[i]] + 4;
-            counts[i] = *D_L40_0028FD80[(D_L40_0024814C->e + pvar->a)->l0[i]];
+            paths[i] = D_L40_0028FD80[(D_L40_0024814C->e + pvar->path_set)->l0[i]] + 4;
+            counts[i] = *D_L40_0028FD80[(D_L40_0024814C->e + pvar->path_set)->l0[i]];
         }
         func_L40_0048FDE8(paths, counts, n);
     }
     {
         s32 i;
-        s32 n = D_L40_0024814C->e[pvar->b].n1;
+        s32 n = D_L40_0024814C->e[pvar->spawn_set].n1;
         for (i = 0; i < n; i++) {
-            u8 *p = D_L40_00248500 + D_L40_0024814C->e[pvar->b].l1[i] * 128;
-            func_L40_0048FF90(p + 0x30, 0, *(f32 *)(p + 0x28), *(f32 *)(p + 0x28));
+            u8 *spawn = D_L40_00248500 + D_L40_0024814C->e[pvar->spawn_set].l1[i] * 128;
+            func_L40_0048FF90(spawn + 0x30, 0, *(f32 *)(spawn + 0x28), *(f32 *)(spawn + 0x28));
         }
     }
         func_L40_00490080(D_L40_00242930);
-        if (pvar->c >= 0) {
+        if (pvar->zone_set >= 0) {
             s32 i;
-            s32 n = D_L40_0024814C->e[pvar->c].n3;
+            s32 n = D_L40_0024814C->e[pvar->zone_set].n3;
             for (i = 0; i < n; i++) {
-                f32 f;
-                s32 k = D_L40_0024814C->e[pvar->c].l3[i] * 128;
-                f = func_0038CEA8(D_L40_0024852C + k);
-                func_L40_00490E98((u128_00414C40 *)(D_L40_0024852C + k + 0x30), f * 0.2f, f, D_L40_00247510);
+                f32 length;
+                s32 offset = D_L40_0024814C->e[pvar->zone_set].l3[i] * 128;
+                length = func_0038CEA8(D_L40_0024852C + offset);
+                func_L40_00490E98((u128_00414C40 *)(D_L40_0024852C + offset + 0x30), length * 0.2f, length, D_L40_00247510);
             }
         }
     {
         s32 i;
         for (i = 0; i < 8; i++) {
-            if (pvar->ids[i] != -1) {
-                S_00414C40 *e = &D_L40_0024814C->e[pvar->ids[i]];
-                func_L40_00490F48(e, e->n0, e->l0, e->n1, e->l1, e->n2, e->l2, e->n3, e->l3);
+            if (pvar->region_sets[i] != -1) {
+                S_00414C40 *region = &D_L40_0024814C->e[pvar->region_sets[i]];
+                func_L40_00490F48(region, region->n0, region->l0, region->n1, region->l1, region->n2, region->l2, region->n3, region->l3);
             }
         }
     }

@@ -96,7 +96,7 @@ typedef struct M_006862D0 {
 } M_006862D0;
 typedef struct Q_006862D0 {
     u8 pad0[0x14];
-    s32 f14;
+    s32 net_event;
 } Q_006862D0;
 extern G_006862D0 D_001A5CD0;
 extern s32 D_001A5FAC[];
@@ -126,12 +126,12 @@ extern void func_001375B0(u8 *, u8 *, s32);
 
 void func_L39_006862D0(P_006862D0 *self)
 {
-    u8 a[0x40];
-    u8 b[0x40];
-    u8 c[0x40];
+    u8 net_status[0x40];
+    u8 disconnect_message[0x40];
+    u8 status_message[0x40];
     s32 event;
     s32 message;
-    s32 n;
+    s32 notice_len;
     s32 i;
     Obj_006862D0 *screen;
     s32 net_event;
@@ -144,8 +144,8 @@ void func_L39_006862D0(P_006862D0 *self)
         if (D_001A5CD0.f868 != 2) {
             message = (s32)D_001A5CD0.notice_text;
         } else {
-            n = func_00120884(D_001A5CD0.notice_text);
-            func_L39_005958A0(D_L39_00372AC0, D_001A5CD0.notice_text, n < 0x400 ? n : 0x3FF);
+            notice_len = func_00120884(D_001A5CD0.notice_text);
+            func_L39_005958A0(D_L39_00372AC0, D_001A5CD0.notice_text, notice_len < 0x400 ? notice_len : 0x3FF);
             message = (s32)D_L39_00372AC0;
         }
         switch (D_001A5CD0.notice_kind) {
@@ -162,7 +162,7 @@ void func_L39_006862D0(P_006862D0 *self)
         D_001A5CD0.notice_pending = 0;
         func_L39_006872E8(self, (s32)D_L39_002479A0, message, 4, 1, 1.6f);
         if (D_001A5CD0.notice_kind >= 2) {
-            func_L39_00688108(self, a, b);
+            func_L39_00688108(self, net_status, disconnect_message);
             return;
         }
     }
@@ -191,8 +191,8 @@ void func_L39_006862D0(P_006862D0 *self)
     if (D_001DC204_sda == 0) {
         return;
     }
-    net_event = D_001E2050_sda->f14;
-    D_001E2050_sda->f14 = 0;
+    net_event = D_001E2050_sda->net_event;
+    D_001E2050_sda->net_event = 0;
     if (net_event == 0 && D_001A5FAC[0] == 0 && func_001961F8() == 0) {
         self->idle_frames = 0;
     } else if (self->idle_disabled == 0) {
@@ -200,10 +200,10 @@ void func_L39_006862D0(P_006862D0 *self)
             if (++self->idle_frames >= 0x79 && self->popup < 0) {
                 u8 *buf;
                 self->idle_frames = 0;
-                func_001375B0(a, c, 0x40);
+                func_001375B0(net_status, status_message, 0x40);
                 buf = D_L39_002479A0;
                 if (func_L39_006872E8(self, func_00381FF0(0x1189), (s32)buf, 0x20, 0, 0.6f) == 0x20) {
-                    func_L39_00688108(self, a, c);
+                    func_L39_00688108(self, net_status, status_message);
                     return;
                 }
                 D_001A5CD0.f2DC = 0;

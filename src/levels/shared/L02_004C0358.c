@@ -72,17 +72,20 @@ extern void func_0038D000(void *, void *, void *);
 
 
 
+/* Updates the hero's two arm animation layers (weapon sequence, blend weight, removal when
+   done), then recomputes his facing matrix, forward vector and aim angles with the current
+   twist. */
 void func_L02_004C0358(void) {
     s32 i;
-    s32 r;
-    s32 v;
-    s32 s;
-    u8 *t;
-    f32 f20;
-    u8 m[0x30] __attribute__((aligned(16)));
-    V4_004C0358 vec;
-    u8 *q;
-    M3_004C0358 *mp;
+    s32 item;
+    s32 sequence;
+    s32 fire_state;
+    u8 *weapon_row;
+    f32 twist;
+    u8 twist_matrix[0x30] __attribute__((aligned(16)));
+    V4_004C0358 twist_angles;
+    u8 *body_moby;
+    M3_004C0358 *facing;
 
     if (D_001A4BE0.b25E9 != 0 && D_001A4BE0.b25EB != 0 && func_L01_005119E0(-1) == 0) {
         func_L01_004EAA80();
@@ -93,22 +96,22 @@ void func_L02_004C0358(void) {
         }
         D_001A4BE0.objs[i]->p38 = D_L02_002528C0[i].a;
         D_001A4BE0.objs[i]->p3C = D_L02_002528C0[i].b;
-        r = func_L01_004E9238(0);
-        if (r == D_001A4BE0.w2834) {
-            t = D_L02_002C31C0 + D_001425C0[r] * 0xF0;
-            v = *(s32 *)(t + 0x28);
+        item = func_L01_004E9238(0);
+        if (item == D_001A4BE0.w2834) {
+            weapon_row = D_L02_002C31C0 + D_001425C0[item] * 0xF0;
+            sequence = *(s32 *)(weapon_row + 0x28);
             if (D_001A4BE0.w25CC == 12) {
-                v = *(s32 *)(t + 0x2C);
+                sequence = *(s32 *)(weapon_row + 0x2C);
             }
-            if (v != -1 && D_001A4BE0.objs[i]->b23 != v) {
-                D_001A4BE0.w2830 = v;
-                func_L01_0043A1E8(D_001A4BE0.p25C0, D_001A4BE0.objs[i], v, 0, 7, 1);
+            if (sequence != -1 && D_001A4BE0.objs[i]->b23 != sequence) {
+                D_001A4BE0.w2830 = sequence;
+                func_L01_0043A1E8(D_001A4BE0.p25C0, D_001A4BE0.objs[i], sequence, 0, 7, 1);
             }
         }
         func_L01_00439E10(D_001A4BE0.p25C0, D_001A4BE0.objs[i]);
-        s = D_001A4BE0.wE84;
-        if (s != 0) {
-            if (s == 2) {
+        fire_state = D_001A4BE0.wE84;
+        if (fire_state != 0) {
+            if (fire_state == 2) {
                 func_003C4138(&D_001A4BE0.objs[i]->f8, 0.0f, 0.3f);
             } else {
                 func_003C4138(&D_001A4BE0.objs[i]->f8, 0.0f, 0.08400001f);
@@ -129,25 +132,25 @@ void func_L02_004C0358(void) {
             }
         }
     }
-    f20 = 0.0f;
+    twist = 0.0f;
     if (D_001A4BE0.h1434 == 0) {
         if (D_001A4BE0.w16B0 != 1 || func_L01_004606E8(0x28, 2, 0, 0) == 0) {
-            f20 = func_0038DAB8(D_L02_002F1F80.f1A8, D_L02_002F1F80.fF8);
+            twist = func_0038DAB8(D_L02_002F1F80.f1A8, D_L02_002F1F80.fF8);
         }
     }
-    qzero(&vec);
-    vec.z = f20;
-    func_0038D308(m, &vec);
-    mp = &D_001A4BE0.m6C0;
-    func_0038D5F0(mp, mp, m);
-    q = D_001A4BE0.p25C0;
-    *mp = *(M3_004C0358 *)(q + 0xC0);
+    qzero(&twist_angles);
+    twist_angles.z = twist;
+    func_0038D308(twist_matrix, &twist_angles);
+    facing = &D_001A4BE0.m6C0;
+    func_0038D5F0(facing, facing, twist_matrix);
+    body_moby = D_001A4BE0.p25C0;
+    *facing = *(M3_004C0358 *)(body_moby + 0xC0);
     qzero(&D_001A4BE0.v6F0);
     D_001A4BE0.v6F0.x = 1.0f;
     func_0038D000(&D_001A4BE0.v6F0, &D_001A4BE0.v6F0, &D_001A4BE0.m6C0);
     D_001A4BE0.u700.q = D_001A4BE0.q90;
     if (D_001A4BE0.b25F4 == 0) {
-        D_001A4BE0.u700.v.z = func_0038DAB8(D_001A4BE0.u700.v.z, f20);
+        D_001A4BE0.u700.v.z = func_0038DAB8(D_001A4BE0.u700.v.z, twist);
     }
 }
 /* localdecomp:end func_L02_004C0358 */

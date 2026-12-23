@@ -2,39 +2,43 @@
 
 /* localdecomp:start func_L01_004783E0 */
 extern void func_L01_00517538(f32);
-void func_L01_004783E0(s32 a0, s32 a1, s32 a2, f32 f) {
-    f32 r;
-    if (a2 == 0) {
-        a2 = 1;
+/* Sizes a GUI bar element by value / max (at most 1, and 0 for a negative max) times its full
+   width. */
+void func_L01_004783E0(s32 element_id, s32 value, s32 max, f32 full_width) {
+    f32 ratio;
+    if (max == 0) {
+        max = 1;
     }
-    if (a2 > 0) {
-        r = (f32)a1 / (f32)a2;
+    if (max > 0) {
+        ratio = (f32)value / (f32)max;
     } else {
-        r = 0.0f;
+        ratio = 0.0f;
     }
-    if (r > 1.0f) {
-        r = 1.0f;
+    if (ratio > 1.0f) {
+        ratio = 1.0f;
     }
-    func_L01_00517538(f * r);
+    func_L01_00517538(full_width * ratio);
 }
 /* localdecomp:end func_L01_004783E0 */
 
 /* localdecomp:start func_L01_00478450 */
 extern void func_L01_005169C8(f32);
-void func_L01_00478450(s32 a0, s32 a1, s32 a2, f32 f) {
-    f32 r;
-    if (a2 == 0) {
-        a2 = 1;
+/* Sets a GUI model element's frame to value / max (at most 1, and 0 for a negative max) times
+   the full frame. */
+void func_L01_00478450(s32 element_id, s32 value, s32 max, f32 full_frame) {
+    f32 ratio;
+    if (max == 0) {
+        max = 1;
     }
-    if (a2 > 0) {
-        r = (f32)a1 / (f32)a2;
+    if (max > 0) {
+        ratio = (f32)value / (f32)max;
     } else {
-        r = 0.0f;
+        ratio = 0.0f;
     }
-    if (r > 1.0f) {
-        r = 1.0f;
+    if (ratio > 1.0f) {
+        ratio = 1.0f;
     }
-    func_L01_005169C8(f * r);
+    func_L01_005169C8(full_frame * ratio);
 }
 /* localdecomp:end func_L01_00478450 */
 
@@ -50,37 +54,41 @@ extern u8 D_001425C0[];
 extern u8 D_L01_002C5600[];
 extern s32 D_00142DE0[];
 extern void func_L01_004783E0_004784C0(s32, s32, s32, f32, f32);
-void func_L01_004784C0(s32 item,s32 display,f32 a,f32 b) {
+/* Sizes a weapon's XP bar: the XP gathered in its current level over what the level needs, or
+   full when the row has no XP target. */
+void func_L01_004784C0(s32 item,s32 element_id,f32 width,f32 height) {
     extern s32 func_L01_00418DE0(s32,s32);
-    u8 *index = D_001425C0+item;
+    u8 *item_row = D_001425C0+item;
     Row_004784C0 *rows=(Row_004784C0 *)D_L01_002C5600;
-    s32 previous;
-    s32 next;
-    if (rows[*index].xp>0) {
-        previous=0;
-        if (rows[*index].level) {
-            previous=rows[*index].level;
-            func_L01_00418DE0(item,previous-1);
-            next=rows[*index].xp;
-            func_L01_00418DE0(item,previous);
-            previous=next;
+    s32 previous_total;
+    s32 level_total;
+    if (rows[*item_row].xp>0) {
+        previous_total=0;
+        if (rows[*item_row].level) {
+            previous_total=rows[*item_row].level;
+            func_L01_00418DE0(item,previous_total-1);
+            level_total=rows[*item_row].xp;
+            func_L01_00418DE0(item,previous_total);
+            previous_total=level_total;
         }
-        func_L01_004783E0_004784C0(display,(D_00142DE0[item]>>5)-previous,rows[*index].xp-previous,a,b);
+        func_L01_004783E0_004784C0(element_id,(D_00142DE0[item]>>5)-previous_total,rows[*item_row].xp-previous_total,width,height);
     } else {
-        func_L01_004783E0_004784C0(display,1,1,a,b);
+        func_L01_004783E0_004784C0(element_id,1,1,width,height);
     }
 }
 /* localdecomp:end func_L01_004784C0 */
 
 /* localdecomp:start func_L01_004785E8 */
-typedef struct { u8 pad[4648]; s32 w; u8 pad2[9700 - 4652]; u8 b; } S474;
+typedef struct { u8 pad[4648]; s32 held_item; u8 pad2[9700 - 4652]; u8 body_kind; } S474;
 extern S474 D_001A4BE0;
+/* Returns the item in the hero's hand, or 0 when it is the wrench or the hero is not in
+   Ratchet's body. */
 s32 func_L01_004785E8(void) {
-    S474 *p = &D_001A4BE0;
-    s32 v = p->w;
-    if (v == 9) v = 0;
-    if (p->b) v = 0;
-    return v;
+    S474 *hero_block = &D_001A4BE0;
+    s32 item = hero_block->held_item;
+    if (item == 9) item = 0;
+    if (hero_block->body_kind) item = 0;
+    return item;
 }
 /* localdecomp:end func_L01_004785E8 */
 
@@ -89,6 +97,8 @@ extern u8 D_L01_001E15E0[];
 extern u8 D_L01_00221800[], D_L01_00221400[];
 extern s32 D_001D545C;
 __asm__(".extern D_001D545C, 4");
+/* Sets up the GUI: its handler tables, screen metrics, page, object table and two memory pools
+   and, outside Vid-Comic levels, the four HUD screens. Returns 1 when both pools were set up. */
 s32 func_L01_00478608(void)
 {
     extern void func_L01_004CB540_00478608(s32);
@@ -114,37 +124,37 @@ s32 func_L01_00478608(void)
     extern void func_003E8440(void *);
     s32 ok = 1;
     s32 i, r;
-    u8 *p;
-    void *group;
+    u8 *gui;
+    void *manager;
     func_L01_004CB540_00478608(1);
     func_003E9470();
     func_003E72B8(1);
     func_003E6C08();
-    p = D_L01_001E15E0;
-    if (*(s32 *)(p + 4) != 0) {
-        group = p;
+    gui = D_L01_001E15E0;
+    if (*(s32 *)(gui + 4) != 0) {
+        manager = gui;
     } else {
-        group = func_003E6C08();
+        manager = func_003E6C08();
     }
     for (i = 0; i < 1; i++) {
         func_003E5AA0(func_003B2DC8(i), i);
-        func_003E6CD8(group, i, func_003B2DC8(i));
+        func_003E6CD8(manager, i, func_003B2DC8(i));
     }
-    func_003E69B0(group, 0, func_003B42C0());
-    func_003E69B0(group, 1, func_003B42F8(0));
-    func_003E69B0(group, 2, func_003B42F8(1));
-    func_003E69B0(group, 3, func_003B42F8(2));
-    func_003E69B0(group, 4, func_003B42F8(3));
-    func_003E69B0(group, 5, func_003B4380());
-    func_003E69B0(group, 6, func_003B43B0(0));
-    func_003E69B0(group, 7, func_003B43B0(1));
-    func_003E69B0(group, 8, func_003B43B0(1));
-    func_003E69B0(group, 9, func_003B43B0(1));
-    r = func_003E6D10(group, 0, 0x400, D_L01_00221800, 16);
+    func_003E69B0(manager, 0, func_003B42C0());
+    func_003E69B0(manager, 1, func_003B42F8(0));
+    func_003E69B0(manager, 2, func_003B42F8(1));
+    func_003E69B0(manager, 3, func_003B42F8(2));
+    func_003E69B0(manager, 4, func_003B42F8(3));
+    func_003E69B0(manager, 5, func_003B4380());
+    func_003E69B0(manager, 6, func_003B43B0(0));
+    func_003E69B0(manager, 7, func_003B43B0(1));
+    func_003E69B0(manager, 8, func_003B43B0(1));
+    func_003E69B0(manager, 9, func_003B43B0(1));
+    r = func_003E6D10(manager, 0, 0x400, D_L01_00221800, 16);
     ok = (ok != 0) & (r != 0);
-    r = func_003E6D10(group, 1, 0x12000, D_L01_00221400, 100);
+    r = func_003E6D10(manager, 1, 0x12000, D_L01_00221400, 100);
     ok = (ok != 0) & (r != 0);
-    func_003E6E10(group, 0);
+    func_003E6E10(manager, 0);
     if (!func_L01_0041A518(D_001D545C)) {
         func_003E6FE0(func_L01_00479578(0));
         func_003E6FE0(func_L01_0047B638(0));
@@ -166,12 +176,13 @@ extern void *func_003E6C08();
 extern void func_003E69F8(void *);
 extern u8 D_L01_001E15E0[];
  
+/* Calls the method at vtable offset 0x10 of every object in the GUI manager's object table. */
 void func_L01_00478898(void) {
-    void *x = D_L01_001E15E0;
-    if (*(s32 *)((u8 *)x + 0x4) == 0) {
-        x = func_003E6C08();
+    void *manager = D_L01_001E15E0;
+    if (*(s32 *)((u8 *)manager + 0x4) == 0) {
+        manager = func_003E6C08();
     }
-    func_003E69F8(x);
+    func_003E69F8(manager);
 }
 /* localdecomp:end func_L01_00478898 */
 
@@ -259,12 +270,13 @@ extern void *func_003E6C08();
 extern void func_003E6A98(void *);
 extern u8 D_L01_001E15E0[];
  
+/* Runs and clears the callbacks queued at +0x64 of the GUI manager's data. */
 void func_L01_00478AA0(void) {
-    void *x = D_L01_001E15E0;
-    if (*(s32 *)((u8 *)x + 0x4) == 0) {
-        x = func_003E6C08();
+    void *manager = D_L01_001E15E0;
+    if (*(s32 *)((u8 *)manager + 0x4) == 0) {
+        manager = func_003E6C08();
     }
-    func_003E6A98(x);
+    func_003E6A98(manager);
 }
 /* localdecomp:end func_L01_00478AA0 */
 
@@ -275,11 +287,12 @@ extern void *func_003E6C08();
 extern void func_003E6B28(void *);
 extern u8 D_L01_001E15E0[];
  
+/* Runs and clears the callbacks queued at +0x50 of the GUI manager's data. */
 void func_L01_00478AD8(void) {
-    void *x = D_L01_001E15E0;
-    if (*(s32 *)((u8 *)x + 0x4) == 0) {
-        x = func_003E6C08();
+    void *manager = D_L01_001E15E0;
+    if (*(s32 *)((u8 *)manager + 0x4) == 0) {
+        manager = func_003E6C08();
     }
-    func_003E6B28(x);
+    func_003E6B28(manager);
 }
 /* localdecomp:end func_L01_00478AD8 */

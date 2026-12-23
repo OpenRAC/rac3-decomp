@@ -82,14 +82,16 @@ extern void func_003BB468(s32);
 extern void func_L01_00517918(s32);
 extern void func_003A2750(s32);
 
+/* Stop callback of the weapon menu: returns its buffer, releases its GUI slots, shuts down the
+   image loader and waits for disc reads. */
 void func_L01_004868D8(void) {
-    Obj *o;
+    Obj *loader;
     func_003BB468(D_L01_001D8554);
     func_L01_00517918(16);
     func_L01_00517918(17);
     func_L01_00517918(19);
-    o = func_003B42F8(0);
-    o->vt->fn(o);
+    loader = func_003B42F8(0);
+    loader->vt->fn(loader);
     func_003A2750(1);
     func_003A2750(1);
 }
@@ -98,6 +100,7 @@ void func_L01_004868D8(void) {
 /* localdecomp:start func_L01_00486940 */
 extern void func_L01_0047E4B8_00486940();
 
+/* First draw callback of the weapon menu; only calls an empty function. */
 void func_L01_00486940(void) {
     func_L01_0047E4B8_00486940();
 }
@@ -106,6 +109,7 @@ void func_L01_00486940(void) {
 /* localdecomp:start func_L01_00486960 */
 extern void func_L01_0047E520_00486960();
 
+/* Second draw callback of the weapon menu: draws the open popup. */
 void func_L01_00486960(void) {
     func_L01_0047E520_00486960();
 }
@@ -122,6 +126,7 @@ extern void func_L01_004868D8();
 extern void func_L01_004863D8();
 extern void func_L01_00486940_00486980(void);
 extern void func_L01_00486960_00486980();
+/* Returns the weapon menu's screen record, setting up its callbacks on the first call. */
 s32 func_L01_00486980(void) {
     if (D_L01_001E07C8 == 0) {
         func_003E6FA0(D_L01_001E07B0, (s32)func_L01_00484AF8, (s32)func_L01_004868D8, (s32)func_L01_004863D8, (s32)func_L01_00486940_00486980, (s32)func_L01_00486960_00486980);
@@ -134,15 +139,16 @@ s32 func_L01_00486980(void) {
 /* localdecomp:start func_L01_004869D8 */
 typedef struct {
     u8 pad0[8];
-    s32 x8;
+    s32 slot;
     u8 padC[0xF0 - 0xC];
 } E_004869D8;
 extern E_004869D8 D_L01_002C5600_004869D8[];
 extern int func_L01_0047DB70(int);
 
-s32 func_L01_004869D8(int a0, int a1) {
-    int r = func_L01_00485A38(a0, a1);
+/* Returns 1 when the item at this grid cell is the one chosen for its equip slot. */
+s32 func_L01_004869D8(int column, int row) {
+    int item = func_L01_00485A38(column, row);
 
-    return func_L01_0047DB70(((E_004869D8 *)((u8 *)D_L01_002C5600_004869D8 + D_001425C0[r] * 0xF0))->x8) == r;
+    return func_L01_0047DB70(((E_004869D8 *)((u8 *)D_L01_002C5600_004869D8 + D_001425C0[item] * 0xF0))->slot) == item;
 }
 /* localdecomp:end func_L01_004869D8 */

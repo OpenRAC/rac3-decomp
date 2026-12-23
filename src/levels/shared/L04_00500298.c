@@ -49,15 +49,18 @@ extern f32 func_L01_00511408(void *);
 extern void func_L01_00511588(void *, void *, f32);
 extern s32 func_L01_004606E8(s32, s32, s32, s32);
 
-void func_L04_00500298(f32 amount) {
-    vu0_v4 v;
+/* Steers the hero's velocity toward his goal speed and direction, changing it by at most amount
+   per frame, with up to three times that when reversing. Handles normal and tilted gravity
+   separately. */
+void func_L04_00500298(f32 max_change) {
+    vu0_v4 goal;
     vu0_v4 tmp;
-    vu0_v4 v2;
+    vu0_v4 current;
     f32 angle;
     f32 speed;
-    f32 dot;
-    f32 l1;
-    f32 l2;
+    f32 turn_boost;
+    f32 goal_len;
+    f32 current_len;
 
     switch (D_001A4BE0.f25F4) {
     case 0:
@@ -69,36 +72,36 @@ void func_L04_00500298(f32 amount) {
         if (D_001A4BE0.f36A != 0 && D_001A4BE0.f25C4 == 14 && 0.0200000014f < speed) {
             speed = 0.0200000014f;
         }
-        v.x = func_0038D098(angle) * speed;
-        v.y = func_0038D0B0(angle) * speed;
-        v.z = D_001A4BE0.fF0.z;
-        dot = -(D_001A4BE0.fF0.x * v.x + D_001A4BE0.fF0.y * v.y);
-        l1 = func_0038CED8(&v);
-        l2 = func_0038CED8(&D_001A4BE0.fF0);
-        if (l1 == 0.0f || l2 == 0.0f) {
-            dot = 0.0f;
+        goal.x = func_0038D098(angle) * speed;
+        goal.y = func_0038D0B0(angle) * speed;
+        goal.z = D_001A4BE0.fF0.z;
+        turn_boost = -(D_001A4BE0.fF0.x * goal.x + D_001A4BE0.fF0.y * goal.y);
+        goal_len = func_0038CED8(&goal);
+        current_len = func_0038CED8(&D_001A4BE0.fF0);
+        if (goal_len == 0.0f || current_len == 0.0f) {
+            turn_boost = 0.0f;
         } else {
-            dot /= l1;
-            dot /= l2;
+            turn_boost /= goal_len;
+            turn_boost /= current_len;
         }
         if (D_001A4BE0.f25C4 == 0xB0) {
-            dot += 0.5f;
+            turn_boost += 0.5f;
         } else {
-            dot += 1.0f;
-            dot *= 1.5f;
+            turn_boost += 1.0f;
+            turn_boost *= 1.5f;
         }
-        if (3.0f < dot) {
-            dot = 3.0f;
+        if (3.0f < turn_boost) {
+            turn_boost = 3.0f;
         }
-        if (dot < 1.0f) {
-            dot = 1.0f;
+        if (turn_boost < 1.0f) {
+            turn_boost = 1.0f;
         }
-        vec_sub_ab(&v, &v, &D_001A4BE0.fF0);
-        amount *= dot;
-        if (amount < func_0038CED8(&v)) {
-            func_0038CFB8(&v, &v, amount);
+        vec_sub_ab(&goal, &goal, &D_001A4BE0.fF0);
+        max_change *= turn_boost;
+        if (max_change < func_0038CED8(&goal)) {
+            func_0038CFB8(&goal, &goal, max_change);
         }
-        vec_add_ab(&D_001A4BE0.fF0, &D_001A4BE0.fF0, &v);
+        vec_add_ab(&D_001A4BE0.fF0, &D_001A4BE0.fF0, &goal);
         *(vu0_q *)&tmp = *(vu0_q *)&D_001A4BE0.f9E0;
         D_001A4BE0.f1B4 = D_001A4BE0.f178 - func_L01_004F05F0(&tmp);
         if (D_001A4BE0.f1434 != 0 || (D_001A4BE0.f16B0 == 1 && func_L01_004606E8(0x28, 2, 0, 0) != 0)) {
@@ -109,33 +112,33 @@ void func_L04_00500298(f32 amount) {
     case 2:
         *(vu0_q *)&tmp = *(vu0_q *)&D_001A4BE0.f190;
         speed = D_001A4BE0.f1B0;
-        func_L01_00511508(&v, &tmp, 0.0f);
-        func_0038CF68(&v, &v, speed);
-        func_L01_00511508(&v2, &D_001A4BE0.fF0, 0.0f);
-        dot = -func_0038CE68(&v2, &v);
-        l1 = func_L01_00511408(&v);
-        l2 = func_L01_00511408(&D_001A4BE0.fF0);
-        if (l1 == 0.0f || l2 == 0.0f) {
-            dot = 0.0f;
+        func_L01_00511508(&goal, &tmp, 0.0f);
+        func_0038CF68(&goal, &goal, speed);
+        func_L01_00511508(&current, &D_001A4BE0.fF0, 0.0f);
+        turn_boost = -func_0038CE68(&current, &goal);
+        goal_len = func_L01_00511408(&goal);
+        current_len = func_L01_00511408(&D_001A4BE0.fF0);
+        if (goal_len == 0.0f || current_len == 0.0f) {
+            turn_boost = 0.0f;
         } else {
-            dot /= l1;
-            dot /= l2;
+            turn_boost /= goal_len;
+            turn_boost /= current_len;
         }
-        dot += 1.0f;
-        dot *= 1.5f;
-        if (3.0f < dot) {
-            dot = 3.0f;
+        turn_boost += 1.0f;
+        turn_boost *= 1.5f;
+        if (3.0f < turn_boost) {
+            turn_boost = 3.0f;
         }
-        if (dot < 1.0f) {
-            dot = 1.0f;
+        if (turn_boost < 1.0f) {
+            turn_boost = 1.0f;
         }
-        vec_sub_ab(&v, &v, &D_001A4BE0.fF0);
-        func_L01_00511508(&v, &v, 0.0f);
-        amount *= dot;
-        if (amount < func_L01_00511408(&v)) {
-            func_L01_00511588(&v, &v, amount);
+        vec_sub_ab(&goal, &goal, &D_001A4BE0.fF0);
+        func_L01_00511508(&goal, &goal, 0.0f);
+        max_change *= turn_boost;
+        if (max_change < func_L01_00511408(&goal)) {
+            func_L01_00511588(&goal, &goal, max_change);
         }
-        vec_add_ab(&D_001A4BE0.fF0, &D_001A4BE0.fF0, &v);
+        vec_add_ab(&D_001A4BE0.fF0, &D_001A4BE0.fF0, &goal);
         D_001A4BE0.f1B4 = D_001A4BE0.f178;
         if (D_001A4BE0.f1434 != 0 || (D_001A4BE0.f16B0 == 1 && func_L01_004606E8(0x28, 2, 0, 0) != 0)) {
             D_001A4BE0.f1B4 = D_001A4BE0.f174;

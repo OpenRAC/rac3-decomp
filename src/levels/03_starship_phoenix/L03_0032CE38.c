@@ -22,27 +22,29 @@ typedef struct { u8 pad0[0x68]; struct { u8 pad[0xD0]; s32 idx; } *p68; } Obj_32
 void *func_L01_003F2A50(s32, s32);              /* extern */
 void func_L01_003F2AF8(s32, void *);             /* extern */
 
-void func_L03_0032CE38(void *arg0) {
-    void *temp_16;
-    void *temp_2;
-    void *temp_5;
+/* Keeps a camera volume claimed, with its three settings, while the course is in states 5 to 8,
+   and frees it otherwise. */
+void func_L03_0032CE38(void *moby) {
+    void *vars;
+    void *volume;
+    void *old_volume;
 
-    temp_16 = (*(void **)((u8 *)(arg0) + 0x68));
-    if ((u32) ((*(u8 *)((u8 *)(arg0) + 0x20)) - 5) < 4U) {
-        temp_2 = (*(void **)((u8 *)(temp_16) + 0xE8));
-        if (temp_2 == 0) {
-            (*(void **)((u8 *)(temp_16) + 0xE8)) = func_L01_003F2A50(0, 5);
+    vars = (*(void **)((u8 *)(moby) + 0x68));
+    if ((u32) ((*(u8 *)((u8 *)(moby) + 0x20)) - 5) < 4U) {
+        volume = (*(void **)((u8 *)(vars) + 0xE8));
+        if (volume == 0) {
+            (*(void **)((u8 *)(vars) + 0xE8)) = func_L01_003F2A50(0, 5);
             return;
         }
-        (*(f32 *)((u8 *)(temp_2) + 0)) = 8.0f;
-        (*(f32 *)((u8 *)((*(void **)((u8 *)(temp_16) + 0xE8))) + 4)) = 4.0f;
-        (*(f32 *)((u8 *)((*(void **)((u8 *)(temp_16) + 0xE8))) + 8)) = 1.0f;
+        (*(f32 *)((u8 *)(volume) + 0)) = 8.0f;
+        (*(f32 *)((u8 *)((*(void **)((u8 *)(vars) + 0xE8))) + 4)) = 4.0f;
+        (*(f32 *)((u8 *)((*(void **)((u8 *)(vars) + 0xE8))) + 8)) = 1.0f;
         return;
     }
-    temp_5 = (*(void **)((u8 *)(temp_16) + 0xE8));
-    if (temp_5 != 0) {
-        func_L01_003F2AF8(0, temp_5);
-        (*(void **)((u8 *)(temp_16) + 0xE8)) = 0;
+    old_volume = (*(void **)((u8 *)(vars) + 0xE8));
+    if (old_volume != 0) {
+        func_L01_003F2AF8(0, old_volume);
+        (*(void **)((u8 *)(vars) + 0xE8)) = 0;
     }
 }
 /* localdecomp:end func_L03_0032CE38 */

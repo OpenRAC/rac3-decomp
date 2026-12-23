@@ -33,105 +33,108 @@ extern f32 func_003824E0(f32, f32);
 extern s32 func_L03_003B0670();
 extern s32 func_L03_003B06F0();
 
-s32 func_L03_003B0810(A_003B0810 *a) {
-    S_003B0810 *s = a->p;
-    s32 v, i, n, g, h, k, t;
-    s32 buf[6];
-    s32 sel[4];
-    s32 tmp[12];
-    s32 mask, lo, hi, A;
-    s32 fp = 0;
+/* Chooses the next exchange: a speaker and a listener from the present characters, favoring
+   those not used recently, and four unused lines for them. Stores the line ids at pvars+0x190
+   and returns 1, or 0 if it found none. */
+s32 func_L03_003B0810(A_003B0810 *moby) {
+    S_003B0810 *pvars = moby->p;
+    s32 main_count, i, n, speaker, listener, skip, t;
+    s32 candidates[6];
+    s32 picked[4];
+    s32 replies[12];
+    s32 reply_mask, lo, hi, A;
+    s32 between_mains = 0;
 
     {
         s32 enabled = D_001DE858_sda;
         s32 pair = enabled & 2;
-        v = (enabled & 1) + (pair > 0);
+        main_count = (enabled & 1) + (pair > 0);
     }
-    if (v == 1 && func_003824E0(0.0f, 1.0f) < 0.3f || v == 2 && func_003824E0(0.0f, 1.0f) < 0.6f) {
-        if (v == 2) {
-            g = D_L03_001E1D90 == 0;
+    if (main_count == 1 && func_003824E0(0.0f, 1.0f) < 0.3f || main_count == 2 && func_003824E0(0.0f, 1.0f) < 0.6f) {
+        if (main_count == 2) {
+            speaker = D_L03_001E1D90 == 0;
         } else {
-            g = 0 < (D_001DE858_sda & 2);
+            speaker = 0 < (D_001DE858_sda & 2);
         }
-        D_L03_001E1D90 = g;
-        fp = 1;
+        D_L03_001E1D90 = speaker;
+        between_mains = 1;
     } else {
         n = 0;
         for (i = 0; i < 6; i++) {
             if ((D_001DE858_sda >> i) & 1) {
-                buf[n++] = i;
+                candidates[n++] = i;
             }
         }
-        k = func_003824E0(0.0f, 1.0f) < 0.35f;
-        g = func_L03_003B0670(D_001DE830_sda, 4, buf, n, k);
-        if (g == 4) {
+        skip = func_003824E0(0.0f, 1.0f) < 0.35f;
+        speaker = func_L03_003B0670(D_001DE830_sda, 4, candidates, n, skip);
+        if (speaker == 4) {
             if (func_003824E0(0.0f, 1.0f) < 0.35f) {
-                g = func_L03_003B0670(D_001DE830_sda, 4, buf, n, 0);
+                speaker = func_L03_003B0670(D_001DE830_sda, 4, candidates, n, 0);
             }
         }
     }
-    s->f128 = g;
+    pvars->f128 = speaker;
     n = 0;
     for (i = 0; i < 6; i++) {
-        if (D_L03_002BE328[g][i] >= 0 && ((D_001DE858_sda >> i) & 1)) {
+        if (D_L03_002BE328[speaker][i] >= 0 && ((D_001DE858_sda >> i) & 1)) {
             if (i >= 2 || func_003824E0(0.0f, 1.0f) < 0.7f) {
-                buf[n++] = i;
+                candidates[n++] = i;
             }
         }
     }
-    k = func_003824E0(0.0f, 1.0f) < 0.6f;
-    h = func_L03_003B0670(D_001DE840_sda, 6, buf, n, k);
-    if (h == -1) return 0;
-    s->f12C = h;
-    if (fp) {
-        sel[0] = func_L03_003B06F0(D_L03_002A2430[g], 30, D_L03_002BE328[g][h], D_L03_002BE328[g + 6][h], 0);
+    skip = func_003824E0(0.0f, 1.0f) < 0.6f;
+    listener = func_L03_003B0670(D_001DE840_sda, 6, candidates, n, skip);
+    if (listener == -1) return 0;
+    pvars->f12C = listener;
+    if (between_mains) {
+        picked[0] = func_L03_003B06F0(D_L03_002A2430[speaker], 30, D_L03_002BE328[speaker][listener], D_L03_002BE328[speaker + 6][listener], 0);
     } else {
-        sel[0] = D_L03_002BE328[g][h];
+        picked[0] = D_L03_002BE328[speaker][listener];
     }
-    if (sel[0] == -1) goto fail;
-    lo = D_L03_001DE860[h][0];
-    hi = D_L03_001DE864[h][0];
+    if (picked[0] == -1) goto fail;
+    lo = D_L03_001DE860[listener][0];
+    hi = D_L03_001DE864[listener][0];
     t = 0;
-    if (h != 5 && func_003824E0(0.0f, 1.0f) < 0.25f) t = 1;
-    sel[1] = func_L03_003B06F0(D_L03_002A2430[h], 30, lo, hi, t);
-    if (sel[1] == -1) goto fail;
-    if (fp) {
-        A = D_L03_001DE890[g][0];
-        hi = D_L03_001DE894[g][0];
+    if (listener != 5 && func_003824E0(0.0f, 1.0f) < 0.25f) t = 1;
+    picked[1] = func_L03_003B06F0(D_L03_002A2430[listener], 30, lo, hi, t);
+    if (picked[1] == -1) goto fail;
+    if (between_mains) {
+        A = D_L03_001DE890[speaker][0];
+        hi = D_L03_001DE894[speaker][0];
     } else {
-        A = D_L03_001DE8D0[g][0];
-        hi = D_L03_001DE8D4[g][0];
+        A = D_L03_001DE8D0[speaker][0];
+        hi = D_L03_001DE8D4[speaker][0];
     }
-    sel[2] = func_L03_003B06F0(D_L03_002A2430[g], 30, A, hi, 0);
-    if (sel[2] == -1) goto fail;
-    if (fp) {
-        lo = D_L03_001DE8A0[h][0];
-        hi = D_L03_001DE8A4[h][0];
-        sel[3] = func_L03_003B06F0(D_L03_002A2430[h], 30, lo, hi, 0);
+    picked[2] = func_L03_003B06F0(D_L03_002A2430[speaker], 30, A, hi, 0);
+    if (picked[2] == -1) goto fail;
+    if (between_mains) {
+        lo = D_L03_001DE8A0[listener][0];
+        hi = D_L03_001DE8A4[listener][0];
+        picked[3] = func_L03_003B06F0(D_L03_002A2430[listener], 30, lo, hi, 0);
     } else {
-        mask = D_L03_002BA568[g][sel[2] - A];
-        lo = D_L03_001DE900[h][0];
-        hi = D_L03_001DE904[h][0];
+        reply_mask = D_L03_002BA568[speaker][picked[2] - A];
+        lo = D_L03_001DE900[listener][0];
+        hi = D_L03_001DE904[listener][0];
         n = 0;
         for (i = 0; i <= hi - lo; i++) {
-            if (D_L03_002BA4F0[h][i] & mask) {
-                tmp[n++] = lo + i;
+            if (D_L03_002BA4F0[listener][i] & reply_mask) {
+                replies[n++] = lo + i;
             }
         }
-        sel[3] = func_L03_003B0670(D_L03_002A2430[h], 30, tmp, n, 0);
+        picked[3] = func_L03_003B0670(D_L03_002A2430[listener], 30, replies, n, 0);
     }
-    if (sel[3] == -1) {
+    if (picked[3] == -1) {
     fail:
         return 0;
     }
     for (i = 0; i < 4; i++) {
-        switch ((i & 1) ? s->f12C : s->f128) {
-        case 0: s->f190[i] = s->a220[sel[i]]; break;
-        case 1: s->f190[i] = s->a2A0[sel[i]]; break;
-        case 2: s->f190[i] = s->a1A0[sel[i]]; break;
-        case 3: s->f190[i] = s->a310[sel[i]]; break;
-        case 4: s->f190[i] = s->a1E0[sel[i]]; break;
-        case 5: s->f190[i] = s->a360[sel[i]]; break;
+        switch ((i & 1) ? pvars->f12C : pvars->f128) {
+        case 0: pvars->f190[i] = pvars->a220[picked[i]]; break;
+        case 1: pvars->f190[i] = pvars->a2A0[picked[i]]; break;
+        case 2: pvars->f190[i] = pvars->a1A0[picked[i]]; break;
+        case 3: pvars->f190[i] = pvars->a310[picked[i]]; break;
+        case 4: pvars->f190[i] = pvars->a1E0[picked[i]]; break;
+        case 5: pvars->f190[i] = pvars->a360[picked[i]]; break;
         }
     }
     return 1;

@@ -42,7 +42,9 @@ extern f32 func_0038CF38(void *, void *);
 extern f32 func_003C4138(f32 *, f32, f32);
 extern void func_L01_004482A0(f32 *, f32 *, f32, f32, f32, f32);
 
-void func_L02_004C3638(s32 arg0) {
+/* Sets the hero's target collision capsule (top, bottom, radius) for his state and eases the
+   current one toward it; with snap set, or when nothing blocks, the change applies. */
+void func_L02_004C3638(s32 snap) {
     switch (D_001A4BE0.vehicle_mode) {
     case 0:
         D_001A4BE0.top_target = 0.8f;
@@ -73,7 +75,7 @@ void func_L02_004C3638(s32 arg0) {
     } else if (D_001A4BE0.move_state == 80) {
         D_001A4BE0.radius_target = 0.5f;
     }
-    if (arg0) {
+    if (snap) {
         D_001A4BE0.capsule_top = D_001A4BE0.top_target;
         D_001A4BE0.capsule_bottom = D_001A4BE0.bottom_target;
         D_001A4BE0.radius = D_001A4BE0.radius_target;

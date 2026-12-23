@@ -45,29 +45,32 @@ typedef struct {
 extern void *D_L31_0021D740[];
 extern void func_L01_00445208(void *, void *, void *, void *, void *, f32);
 
-void func_L31_0034B850(void *arg0, void *arg1, f32 t) {
-    Moby_0034B850 *m = arg0;
-    u128_0034B850 *out = arg1;
-    Vars_0034B850 *v = m->vars;
-    Curve_0034B850 *c = D_L31_0021D740[v->x80[v->xC8]];
-    u128_0034B850 *q;
-    u128_0034B850 p0 __attribute__((aligned(16)));
-    u128_0034B850 p3 __attribute__((aligned(16)));
-    s32 n;
-    s32 i;
-    f32 f;
+/* Writes to out the point at fraction t (0 to 1) along the moby's current spline, using a cubic
+   through the four surrounding points. The two missing neighbors at the ends of the spline are
+   extrapolated. Writes zero if there is no spline. */
+void func_L31_0034B850(void *moby_ptr, void *out_ptr, f32 t) {
+    Moby_0034B850 *moby = moby_ptr;
+    u128_0034B850 *out = out_ptr;
+    Vars_0034B850 *vars = moby->vars;
+    Curve_0034B850 *spline = D_L31_0021D740[vars->x80[vars->xC8]];
+    u128_0034B850 *points;
+    u128_0034B850 previous_point __attribute__((aligned(16)));
+    u128_0034B850 following_point __attribute__((aligned(16)));
+    s32 point_count;
+    s32 segment;
+    f32 scaled_t;
 
     qzero(out);
-    if (c == 0) {
+    if (spline == 0) {
         return;
     }
-    q = (u128_0034B850 *)c;
-    n = c->count;
-    if (n <= 0) {
+    points = (u128_0034B850 *)spline;
+    point_count = spline->count;
+    if (point_count <= 0) {
         return;
     }
-    if (n == 1) {
-        *out = q[1];
+    if (point_count == 1) {
+        *out = points[1];
         return;
     }
     if (t > 1.0f) {
@@ -75,32 +78,32 @@ void func_L31_0034B850(void *arg0, void *arg1, f32 t) {
     } else if (t < 0.0f) {
         t = 0.0f;
     }
-    i = t * (f32)(n - 1);
-    if (i > n - 2) {
-        *out = q[n];
+    segment = t * (f32)(point_count - 1);
+    if (segment > point_count - 2) {
+        *out = points[point_count];
         return;
     }
-    if (i == 0) {
+    if (segment == 0) {
         vu0_q a, b, x;
-        __asm__("lqc2 %0, %1" : "=j"(b) : "m"(*(vu0_v4 *)&q[2]));
-        __asm__("lqc2 %0, %1" : "=j"(a) : "m"(*(vu0_v4 *)&q[1]));
+        __asm__("lqc2 %0, %1" : "=j"(b) : "m"(*(vu0_v4 *)&points[2]));
+        __asm__("lqc2 %0, %1" : "=j"(a) : "m"(*(vu0_v4 *)&points[1]));
         __asm__("vsub.xyz %0, %1, %2" : "=j"(a) : "j"(a), "j"(b));
-        __asm__("sqc2 %1, %0" : "=m"(*(vu0_v4 *)&p0) : "j"(a));
-        __asm__("lqc2 %0, %1" : "=j"(x) : "m"(*(vu0_v4 *)&p0));
-        __asm__("lqc2 %0, %1" : "=j"(a) : "m"(*(vu0_v4 *)&q[1]));
+        __asm__("sqc2 %1, %0" : "=m"(*(vu0_v4 *)&previous_point) : "j"(a));
+        __asm__("lqc2 %0, %1" : "=j"(x) : "m"(*(vu0_v4 *)&previous_point));
+        __asm__("lqc2 %0, %1" : "=j"(a) : "m"(*(vu0_v4 *)&points[1]));
         __asm__("vadd.xyz %0, %1, %2" : "=j"(x) : "j"(x), "j"(a));
-        __asm__("sqc2 %1, %0" : "=m"(*(vu0_v4 *)&p0) : "j"(x));
+        __asm__("sqc2 %1, %0" : "=m"(*(vu0_v4 *)&previous_point) : "j"(x));
     } else {
-        p0 = q[i];
+        previous_point = points[segment];
     }
-    if (i == c->count - 2) {
-        vec_sub_ba(&p3, &q[c->count], &q[c->count - 1]);
-        vec_add_ab(&p3, &p3, &q[c->count]);
+    if (segment == spline->count - 2) {
+        vec_sub_ba(&following_point, &points[spline->count], &points[spline->count - 1]);
+        vec_add_ab(&following_point, &following_point, &points[spline->count]);
     } else {
-        p3 = q[i + 3];
+        following_point = points[segment + 3];
     }
-    f = t * (f32)(c->count - 1);
-    func_L01_00445208(out, &q[i + 1], &q[i + 2], &p0, &p3, f - cvtsw_asm(cvtws_asm(f)));
+    scaled_t = t * (f32)(spline->count - 1);
+    func_L01_00445208(out, &points[segment + 1], &points[segment + 2], &previous_point, &following_point, scaled_t - cvtsw_asm(cvtws_asm(scaled_t)));
 }
 /* localdecomp:end func_L31_0034B850 */
 
@@ -109,26 +112,29 @@ extern float D_L31_001E12B4;
 extern float D_L31_00284A10[];
 extern void func_L31_0034B850(void *, void *, float);
 
-void func_L31_0034BA10(void *obj, void *out, float t) {
+/* Writes to out the path point at fraction t of the path's length, so equal steps of t cover
+   equal distances. It binary searches the 512-entry table of cumulative lengths and evaluates
+   the spline at the interpolated position. */
+void func_L31_0034BA10(void *moby, void *out, float t) {
     s32 i = 0;
     s32 found = 0;
     s32 lo, hi, mid;
-    float ft;
+    float distance;
 
     if (1.0f < t) {
         t = 1.0f;
     } else if (t < 0.0f) {
         t = 0.0f;
     }
-    ft = t * D_L31_001E12B4;
+    distance = t * D_L31_001E12B4;
     lo = 0;
     mid = 0xFF;
     hi = 0x1FE;
     for (; !found && i < 12; i++) {
-        if (D_L31_00284A10[mid + 1] < ft) {
+        if (D_L31_00284A10[mid + 1] < distance) {
             lo = mid + 1;
             mid = (lo + hi) / 2;
-        } else if (ft < D_L31_00284A10[mid]) {
+        } else if (distance < D_L31_00284A10[mid]) {
             hi = mid - 1;
             mid = (lo + hi) / 2;
         } else {
@@ -136,7 +142,7 @@ void func_L31_0034BA10(void *obj, void *out, float t) {
         }
     }
     if (found) {
-        func_L31_0034B850(obj, out, ((float)mid + (ft - D_L31_00284A10[mid]) / (D_L31_00284A10[mid + 1] - D_L31_00284A10[mid])) / 511.0f);
+        func_L31_0034B850(moby, out, ((float)mid + (distance - D_L31_00284A10[mid]) / (D_L31_00284A10[mid + 1] - D_L31_00284A10[mid])) / 511.0f);
     }
 }
 /* localdecomp:end func_L31_0034BA10 */

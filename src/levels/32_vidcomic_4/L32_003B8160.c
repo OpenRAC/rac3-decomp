@@ -4,50 +4,54 @@
 void func_003C2880(void *);
 void func_L32_003B8230(void *);
 
-void func_L32_003B8160(void *arg0) {
-    u8 *p;
-    s32 *slot;
+/* Update of an enemy flock controller: forgets members that have been removed and counts the
+   rest, removes itself once it is empty and no longer being fed, and otherwise pulls the members
+   together. */
+void func_L32_003B8160(void *moby) {
+    u8 *pvars;
+    s32 *member;
     s32 i;
 
-    p = *(u8 **)((u8 *)arg0 + 0x68);
-    *(s32 *)(p + 0x8C) = 0;
-    slot = (s32 *)p;
+    pvars = *(u8 **)((u8 *)moby + 0x68);
+    *(s32 *)(pvars + 0x8C) = 0;
+    member = (s32 *)pvars;
     i = 31;
     do {
-        if (*slot != 0) {
-            if (*(u8 *)(*(u8 **)slot + 0x20) >= 0xFD) {
-                *slot = 0;
+        if (*member != 0) {
+            if (*(u8 *)(*(u8 **)member + 0x20) >= 0xFD) {
+                *member = 0;
             } else {
-                *(s32 *)(p + 0x8C) = *(s32 *)(p + 0x8C) + 1;
+                *(s32 *)(pvars + 0x8C) = *(s32 *)(pvars + 0x8C) + 1;
             }
         }
         i--;
-        slot++;
+        member++;
     } while (i >= 0);
-    if (*(s32 *)(p + 0x88) == 0 && *(s32 *)(p + 0x8C) == 0) {
-        func_003C2880(arg0);
+    if (*(s32 *)(pvars + 0x88) == 0 && *(s32 *)(pvars + 0x8C) == 0) {
+        func_003C2880(moby);
     } else {
-        func_L32_003B8230(arg0);
+        func_L32_003B8230(moby);
     }
 }
 /* localdecomp:end func_L32_003B8160 */
 
 /* localdecomp:start func_L32_003B81F0 */
-void func_L32_003B81F0(u8 *arg0, s32 arg1) {
+/* Adds a member to the flock in its first free slot of 32; nothing happens if the flock is full. */
+void func_L32_003B81F0(u8 *flock, s32 member) {
     s32 i;
-    s32 done;
-    s32 *p;
+    s32 added;
+    s32 *slot;
 
-    p = *(s32 **)(arg0 + 0x68);
-    done = 0;
+    slot = *(s32 **)(flock + 0x68);
+    added = 0;
     i = 0;
     do {
-        if (*p == 0) {
-            *p = arg1;
-            done = 1;
+        if (*slot == 0) {
+            *slot = member;
+            added = 1;
         }
         i++;
-        p++;
-    } while (i < 32 && done == 0);
+        slot++;
+    } while (i < 32 && added == 0);
 }
 /* localdecomp:end func_L32_003B81F0 */

@@ -21,49 +21,52 @@ extern u8 D_0022E320[];
 /* localdecomp:start func_003B0D08 */
 /* from rac3-uya-decomp's func_003B0B68 */
 extern void func_003B0AE0(u8 *, s32, s32, s32);
+/* Mode 3 refill: while there is room and enough buffered sound, takes 256 bytes for each channel
+   out of the interleaved ring, sets the loop flags at the ends of the 0x1000-byte playback ring
+   and sends each block to that channel's 0x1000-byte area. */
 /* The flag writes reach the buffer at 0x22E3A0 as 0x2264A0 + 0x7F00 in retail. */
-void func_003B0D08(s32 *arg0) {
-    S_3AB3A8 *o = (S_3AB3A8 *)arg0;
-    s32 n = 0;
-    s32 i, j, k;
+void func_003B0D08(s32 *dec_words) {
+    S_3AB3A8 *dec = (S_3AB3A8 *)dec_words;
+    s32 space = 0;
+    s32 channel, byte_index, copied;
     u8 *src, *dst;
-    switch (o->x0) {
+    switch (dec->x0) {
     case 1:
-        if (o->x3C < 0x1000) return;
-        n = 0x1000 - o->x50;
+        if (dec->x3C < 0x1000) return;
+        space = 0x1000 - dec->x50;
         break;
     case 2:
-        n = (func_13D1B0() - o->x60) & 0xFFF;
+        space = (func_13D1B0() - dec->x60) & 0xFFF;
         break;
     case 3:
         return;
     }
-    while (n >= 0x100 && o->x3C >= o->x18 << 8) {
-        s32 m = n - 0x100;
-        for (i = 0; i < o->x18; i++) {
+    while (space >= 0x100 && dec->x3C >= dec->x18 << 8) {
+        s32 space_left = space - 0x100;
+        for (channel = 0; channel < dec->x18; channel++) {
             dst = D_0022E320;
-            k = 0;
-            src = (u8 *)o->x34 + (o->x38 - o->x3C + o->x40) % o->x40;
-            src += i * o->x1C;
+            copied = 0;
+            src = (u8 *)dec->x34 + (dec->x38 - dec->x3C + dec->x40) % dec->x40;
+            src += channel * dec->x1C;
             do {
-                for (j = 0; j < o->x1C; j++) {
+                for (byte_index = 0; byte_index < dec->x1C; byte_index++) {
                     *dst++ = *src++;
-                    k++;
+                    copied++;
                 }
-                src += o->x1C * (o->x18 - 1);
-            } while (k < 0x100);
-            if (o->x60 + 0x100 == 0x1000) D_00226420.buf[0xF1] = 3;
-            if (o->x60 == 0) {
+                src += dec->x1C * (dec->x18 - 1);
+            } while (copied < 0x100);
+            if (dec->x60 + 0x100 == 0x1000) D_00226420.buf[0xF1] = 3;
+            if (dec->x60 == 0) {
                 u8 *h = D_00226420.buf;
                 h[1] = 6;
                 h[0x11] = 2;
             }
-            func_003B0AE0((u8 *)o, (s32)D_0022E320, 0x100, (i << 12) + o->x60);
+            func_003B0AE0((u8 *)dec, (s32)D_0022E320, 0x100, (channel << 12) + dec->x60);
         }
-        o->x60 = (o->x60 + 0x100) % 0x1000;
-        o->x3C -= o->x18 << 8;
-        o->x50 += 0x100;
-        n = m;
+        dec->x60 = (dec->x60 + 0x100) % 0x1000;
+        dec->x3C -= dec->x18 << 8;
+        dec->x50 += 0x100;
+        space = space_left;
     }
 }
 /* localdecomp:end func_003B0D08 */

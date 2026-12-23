@@ -275,14 +275,17 @@ LINKER_REMNANT("asm/boot_elf/remnants", func_0039C298);
 
 /* localdecomp:start func_0039C2A0 */
 extern S_142430 D_00142430;
-void func_0039C2A0(s16 v) {
-    u8 *b = (u8 *)&D_00142430;
-    s32 t = *(s32 *)(b + 0x164);
-    *(s16 *)(b + 0x18) = v;
-    *(s32 *)(b + 0x148) = 0;
-    if (t < 0) {
-        *(s32 *)(b + 0x168) = 0;
-        *(s32 *)(b + 0x164) = 0xD;
+/* Asks the memory card state machine to load the given save file from the first card: stores the
+   number as that card's selected save and queues request 13 unless another request is already
+   pending. */
+void func_0039C2A0(s16 save_file) {
+    u8 *card_state = (u8 *)&D_00142430;
+    s32 pending_request = *(s32 *)(card_state + 0x164);
+    *(s16 *)(card_state + 0x18) = save_file;
+    *(s32 *)(card_state + 0x148) = 0;
+    if (pending_request < 0) {
+        *(s32 *)(card_state + 0x168) = 0;
+        *(s32 *)(card_state + 0x164) = 0xD;
     }
 }
 /* localdecomp:end func_0039C2A0 */

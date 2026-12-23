@@ -10,6 +10,8 @@ extern s32 D_L39_0024BB78;
 extern void func_003CB300(void *, s32);
 extern void func_0038CD28(void *, void *, s32);
 
+/* Flushes the cache, copies 2 KB of data to scratchpad 0x70003800 and runs the moby animation
+   processor over the current list. */
 void func_L39_005ABE58(void) {
     func_001264E0(0);
     func_0038CD28((void *)0x70003800, D_L39_0047FB60, 0x800);

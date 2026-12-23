@@ -3,6 +3,7 @@
 /* localdecomp:start func_L39_005DED10 */
 extern int D_001D8200_sda;
 extern void func_L01_00516AA0(int, int, int);
+/* Counts down the filler screen's timer and hides its container once it has run out. */
 void func_L39_005DED10(void)
 {
     if (D_001D8200_sda != 0) {
@@ -16,6 +17,8 @@ void func_L39_005DED10(void)
 /* localdecomp:start func_L39_005DED48 */
 extern u8 D_L39_00243914;
 extern s32 func_L39_006121B0();
+/* Stop callback of the split-screen filler screen: clears its open flag and releases GUI slot
+   25. */
 void func_L39_005DED48(void) {
     D_L39_00243914 = 0;
     func_L39_006121B0(25);
@@ -29,14 +32,16 @@ extern void func_L39_005DE818(void);
 extern void func_L39_005DED48(void);
 extern u8 func_L04_0051F390[];
 extern s32 func_003E6FA0(void *, void *, void *, void *, s32, s32);
-void *func_L39_005DED68(s32 a0) {
-    void *tbl[1];
+/* Returns the split-screen filler screen record, constructing it with its start, stop and update
+   callbacks on first use. */
+void *func_L39_005DED68(s32 index) {
+    void *screens[1];
     if (D_L39_0024C458 == 0) {
         func_003E6FA0(D_L39_0024C440, func_L39_005DE818, func_L39_005DED48, func_L04_0051F390 + 16, 0, 0);
         D_L39_0024C458 = 1;
     }
-    tbl[0] = D_L39_0024C440;
-    return tbl[a0];
+    screens[0] = D_L39_0024C440;
+    return screens[index];
 }
 /* localdecomp:end func_L39_005DED68 */
 
@@ -44,6 +49,8 @@ void *func_L39_005DED68(s32 a0) {
 extern u8 D_L39_0024392C;
 extern void func_L01_00516AA0(s32, s32, s32);
 
+/* Hides the multiplayer scoreboard's five containers (0x60000 to 0x60004) once the screen has
+   been built. */
 void func_L39_005DEDD8(void) {
     if (D_L39_0024392C != 0) {
         func_L01_00516AA0(0x60000, 1, 0);
@@ -59,6 +66,8 @@ void func_L39_005DEDD8(void) {
 extern u8 D_L39_0024392C;
 extern void func_L01_00516AA0(s32, s32, s32);
 
+/* Shows the multiplayer scoreboard's five containers (0x60000 to 0x60004) once the screen has
+   been built. */
 void func_L39_005DEE58(void) {
     if (D_L39_0024392C != 0) {
         func_L01_00516AA0(0x60000, 1, 1);
@@ -74,12 +83,13 @@ void func_L39_005DEE58(void) {
 extern u8 D_L39_0024C4E8[];
 extern u8 D_L39_0024C4F0[];
 
-s32 func_L39_005DEED8(s32 a0) {
-    s32 r = 0;
-    if (D_L39_0024C4E8[a0] != 0 || D_L39_0024C4F0[a0] != 0) {
-        r = 1;
+/* Returns 1 if either of the player's two scoreboard flags is set, else 0. */
+s32 func_L39_005DEED8(s32 player) {
+    s32 any_set = 0;
+    if (D_L39_0024C4E8[player] != 0 || D_L39_0024C4F0[player] != 0) {
+        any_set = 1;
     }
-    return r;
+    return any_set;
 }
 /* localdecomp:end func_L39_005DEED8 */
 
@@ -90,9 +100,11 @@ extern u8 D_001D821C_sda;
 extern u8 D_L39_0024C4E0[8];
 extern s32 *D_L39_00241120;
 
-void func_L39_005DEF18(s32 i, s32 v) {
+/* Sets whether the scoreboard shows the respawn message for a player. With one local player it
+   also hides the message text until the next update. */
+void func_L39_005DEF18(s32 player, s32 enabled) {
     if (D_001D821C_sda != 0) {
-        D_L39_0024C4E0[i] = v;
+        D_L39_0024C4E0[player] = enabled;
         if (*D_L39_00241120 == 1) {
             func_L01_00516AA0(0x60038, 1, 0);
         }
@@ -102,22 +114,25 @@ void func_L39_005DEF18(s32 i, s32 v) {
 
 /* localdecomp:start func_L39_005DEF78 */
 extern u8 D_L39_0024C4E8[];
-void func_L39_005DEF78(s32 i, u8 v) {
-    D_L39_0024C4E8[i] = v;
+/* Sets the player's first scoreboard flag. */
+void func_L39_005DEF78(s32 player, u8 value) {
+    D_L39_0024C4E8[player] = value;
 }
 /* localdecomp:end func_L39_005DEF78 */
 
 /* localdecomp:start func_L39_005DEF90 */
 extern u8 D_L39_0024C4F0[];
-u8 func_L39_005DEF90(s32 i) {
-    return D_L39_0024C4F0[i];
+/* Returns the player's second scoreboard flag. */
+u8 func_L39_005DEF90(s32 player) {
+    return D_L39_0024C4F0[player];
 }
 /* localdecomp:end func_L39_005DEF90 */
 
 /* localdecomp:start func_L39_005DEFA8 */
 extern u8 D_L39_0024C4F0[];
-void func_L39_005DEFA8(s32 i, u8 v) {
-    D_L39_0024C4F0[i] = v;
+/* Sets the player's second scoreboard flag. */
+void func_L39_005DEFA8(s32 player, u8 value) {
+    D_L39_0024C4F0[player] = value;
 }
 /* localdecomp:end func_L39_005DEFA8 */
 
@@ -131,11 +146,13 @@ extern s32 func_L39_00610490(s32);
 extern void func_L39_005DEE58(void);
 extern void func_L39_005DEDD8(void);
 
-void func_L39_005DEFC0(s32 idx, s32 a1) {
+/* Keeps the player's scoreboard up for the given number of frames if one of its two flags is
+   set, and hides it otherwise. Only acts while the player's scoreboard screen is in state 1. */
+void func_L39_005DEFC0(s32 player, s32 frames) {
     if (func_L39_00610490(((s32 (*)(void))func_L39_005E0310)()) == 1) {
-        if (D_L39_0024C4F0[idx] != 0 || D_L39_0024C4E8[idx] != 0) {
-            D_L39_00243918[idx] = a1;
-            D_L39_00243928[idx] = 0;
+        if (D_L39_0024C4F0[player] != 0 || D_L39_0024C4E8[player] != 0) {
+            D_L39_00243918[player] = frames;
+            D_L39_00243928[player] = 0;
             func_L39_005DEE58();
         } else {
             func_L39_005DEDD8();

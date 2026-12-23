@@ -25,30 +25,32 @@ extern f32 func_0038DAB8(f32, f32);
 extern s32 func_0038CAD0(void *);
 extern s32 func_L01_004AAC98(s32, s32, s32, s32);
 
-void func_L32_003BED60(void *arg) {
-    S_003BED60_arg *arg0 = arg;
-    S_003BED60 *p;
-    u8 *t;
-    f32 a;
-    f32 b;
+/* The warm-up state of the flame jet: spins the base sprites, keeps a sound looping and switches
+   to burning when the timer runs out. */
+void func_L32_003BED60(void *moby_ptr) {
+    S_003BED60_arg *moby = moby_ptr;
+    S_003BED60 *pvars;
+    u8 *sound_slot;
+    f32 angle_a;
+    f32 angle_b;
 
-    p = arg0->f68;
-    a = func_0038DAB8(p->f0C, D_L32_001DF1E0);
-    p->f0C = a;
-    b = func_0038DAB8(p->f10, D_L32_001DF1E4);
-    p->f10 = b;
-    if (p->f3C != -1) {
-        t = D_001A30B0 + p->f3C * 0x80;
-        if (*(void **)(t + 0xDC) == arg0) {
-            if (t[0xD0] != 0) {
+    pvars = moby->f68;
+    angle_a = func_0038DAB8(pvars->f0C, D_L32_001DF1E0);
+    pvars->f0C = angle_a;
+    angle_b = func_0038DAB8(pvars->f10, D_L32_001DF1E4);
+    pvars->f10 = angle_b;
+    if (pvars->f3C != -1) {
+        sound_slot = D_001A30B0 + pvars->f3C * 0x80;
+        if (*(void **)(sound_slot + 0xDC) == moby) {
+            if (sound_slot[0xD0] != 0) {
                 goto skip;
             }
         }
     }
-    p->f3C = func_L01_004AAC98(10, 4, (s32)arg0, 0x19D1);
+    pvars->f3C = func_L01_004AAC98(10, 4, (s32)moby, 0x19D1);
 skip:
-    if (func_0038CAD0(p->f04) != 0) {
-        func_L01_004450F0(arg0, 2, -1);
+    if (func_0038CAD0(pvars->f04) != 0) {
+        func_L01_004450F0(moby, 2, -1);
     }
 }
 /* localdecomp:end func_L32_003BED60 */

@@ -4,32 +4,34 @@
 extern s32 D_L03_001E6834[];
 extern void func_0038CF68(void *, void *, f32);
 
-void func_L03_00411E60(u8 *m, s32 a, s32 b) {
-    s32 lo = (a * 5 + 2) / 6;
-    s32 d = D_L03_001E6834[0];
-    s32 hi;
-    f32 t;
+/* During the sequence frames from a to b (60 Hz), shrinks the first two axes of the moby's
+   matrix from full to nothing while stretching the third from 1 to 2. */
+void func_L03_00411E60(u8 *moby, s32 start, s32 end) {
+    s32 first_frame = (start * 5 + 2) / 6;
+    s32 frame = D_L03_001E6834[0];
+    s32 last_frame;
+    f32 remaining;
     s32 i;
     u8 *p;
     u8 *q;
-    if (d < lo) {
+    if (frame < first_frame) {
         return;
     }
-    hi = (b * 5 + 2) / 6;
-    if (hi < d) {
+    last_frame = (end * 5 + 2) / 6;
+    if (last_frame < frame) {
         return;
     }
-    t = (f32)(hi - d) / (f32)(hi - lo);
-    if (m == 0) {
+    remaining = (f32)(last_frame - frame) / (f32)(last_frame - first_frame);
+    if (moby == 0) {
         return;
     }
-    q = m + 0xE0;
-    p = m + 0xC0;
+    q = moby + 0xE0;
+    p = moby + 0xC0;
     for (i = 0; i < 2; i++) {
-        func_0038CF68(p, p, t);
+        func_0038CF68(p, p, remaining);
         p += 0x10;
     }
-    func_0038CF68(q, q, 1.0f - t + 1.0f);
+    func_0038CF68(q, q, 1.0f - remaining + 1.0f);
 }
 /* localdecomp:end func_L03_00411E60 */
 
@@ -76,30 +78,32 @@ extern s32 func_00382498(s32, s32);
 extern u8 *func_L01_004637C8(void *, void *, s32, s32, s32, s32, s32, s32);
 extern u8 *func_L01_00475C60(void *, void *, s32, s32, s32, s32, f32, f32, f32, s32);
 
-void func_L03_00411F50(u8 *m, s32 a1) {
-    f32 mat[4][4];
+/* For a moby of class 0x1C86 only, emits a smoke puff and a spinning sprite moving down from one
+   of its joints. */
+void func_L03_00411F50(u8 *moby, s32 joint) {
+    f32 matrix[4][4];
     f32 pos[4];
-    f32 v[4];
-    u8 *p;
-    if (*(s16 *)(m + 0xAA) != 0x1C86) {
+    f32 velocity[4];
+    u8 *particle;
+    if (*(s16 *)(moby + 0xAA) != 0x1C86) {
         return;
     }
-    *(u128_00411F50 *)v = 0;
-    v[2] = -1.0f;
-    func_003C2EC0(m, a1, mat);
-    *(u128_00411F50 *)pos = *(u128_00411F50 *)mat[3];
-    func_0038D028(v, v, mat);
-    func_0038CF68(v, v, func_003824E0(D_L03_001D6CBC_00411F50.b, D_L03_001D6CB8_00411F50.b));
-    p = func_L01_004637C8(pos, v, D_L03_001D6CC4, D_L03_001D6CC8, D_L03_001D6CB0 + func_00382468(D_L03_001D6CB2),
+    *(u128_00411F50 *)velocity = 0;
+    velocity[2] = -1.0f;
+    func_003C2EC0(moby, joint, matrix);
+    *(u128_00411F50 *)pos = *(u128_00411F50 *)matrix[3];
+    func_0038D028(velocity, velocity, matrix);
+    func_0038CF68(velocity, velocity, func_003824E0(D_L03_001D6CBC_00411F50.b, D_L03_001D6CB8_00411F50.b));
+    particle = func_L01_004637C8(pos, velocity, D_L03_001D6CC4, D_L03_001D6CC8, D_L03_001D6CB0 + func_00382468(D_L03_001D6CB2),
                           (s32)D_L03_001D6CB8, (s32)D_L03_001D6CB4 + func_00382468(2), 0);
-    if (p != 0) {
-        p[9] = 0x40;
+    if (particle != 0) {
+        particle[9] = 0x40;
     }
-    func_0038CF68(v, v, func_003824E0(D_L03_001D6C9C_00411F50.b, D_L03_001D6C98_00411F50.b));
-    p = func_L01_00475C60(pos, v, func_00382498(D_L03_001D6C92, D_L03_001D6C90), 0, D_L03_001D6CA4, D_L03_001D6CA8,
+    func_0038CF68(velocity, velocity, func_003824E0(D_L03_001D6C9C_00411F50.b, D_L03_001D6C98_00411F50.b));
+    particle = func_L01_00475C60(pos, velocity, func_00382498(D_L03_001D6C92, D_L03_001D6C90), 0, D_L03_001D6CA4, D_L03_001D6CA8,
                           (f32)(s32)(D_L03_001D6C94 * 210000.0f), (f32)(s32)(D_L03_001D6C98 * 210000.0f), 0.0f, 1);
-    if (p != 0) {
-        p[9] = 0x40;
+    if (particle != 0) {
+        particle[9] = 0x40;
     }
 }
 /* localdecomp:end func_L03_00411F50 */

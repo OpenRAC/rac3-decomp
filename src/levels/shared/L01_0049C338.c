@@ -42,49 +42,51 @@ extern s32 func_003B9E30(void *, s32, s32);
 extern void func_0011B2E8(s32, char *, s32);
 extern void func_L01_004986A8(s32 *, s32);
 
+/* Sets up the list widget of the unlockable-entries menu: one row per entry, with locked ones
+   greyed and named by string 0x1C8. If any is locked, row 1 is selected. */
 void func_L01_0049C338(void) {
-    S_0049C338 s;
-    s32 n;
-    s32 i;
-    f32 width;
+    S_0049C338 desc;
+    s32 entry_count;
+    s32 row;
+    f32 list_width;
 
-    for (n = 0; D_L01_002EBED8[n].x0 > 0; n++) {
+    for (entry_count = 0; D_L01_002EBED8[entry_count].x0 > 0; entry_count++) {
     }
-    width = 0.699119985f;
-    s.f0 = func_L01_0047DAE0();
-    s.f4 = func_003BB118(0);
-    s.f8 = 0x14;
-    s.fC = n;
-    s.f10 = n < 6 ? n : 5;
-    s.f14 = 1;
-    s.f18 = 1.0f;
-    s.f1C = width;
-    s.f20 = 0.0635600016f;
-    s.a24[0] = 0.5f;
-    s.a24[1] = 1.0f;
-    s.a24[2] = 1.0f;
-    s.a24[3] = 1.0f;
-    s.a34[0] = 0.79520601f;
-    s.a34[1] = 0.0f;
-    s.a34[2] = 0.0f;
-    s.a34[3] = 0.0f;
-    s.a44[0] = 0.0f;
-    s.a44[1] = 0.0f;
-    s.a44[2] = 0.0f;
-    s.a44[3] = 0.0f;
-    func_003B9C68(func_003B9BD0(0), &s);
+    list_width = 0.699119985f;
+    desc.f0 = func_L01_0047DAE0();
+    desc.f4 = func_003BB118(0);
+    desc.f8 = 0x14;
+    desc.fC = entry_count;
+    desc.f10 = entry_count < 6 ? entry_count : 5;
+    desc.f14 = 1;
+    desc.f18 = 1.0f;
+    desc.f1C = list_width;
+    desc.f20 = 0.0635600016f;
+    desc.a24[0] = 0.5f;
+    desc.a24[1] = 1.0f;
+    desc.a24[2] = 1.0f;
+    desc.a24[3] = 1.0f;
+    desc.a34[0] = 0.79520601f;
+    desc.a34[1] = 0.0f;
+    desc.a34[2] = 0.0f;
+    desc.a34[3] = 0.0f;
+    desc.a44[0] = 0.0f;
+    desc.a44[1] = 0.0f;
+    desc.a44[2] = 0.0f;
+    desc.a44[3] = 0.0f;
+    func_003B9C68(func_003B9BD0(0), &desc);
     func_003BABB0(func_003B9BD0(0), 0.5f, 0.816536009f, 0.0450000018f, 0.0425000004f, 0.349999994f, 0);
     func_003BABD0(func_003B9BD0(0), 0.500369012f, 0.764262974f, 0.816536009f, 0.185586005f);
     func_003BA4E0(func_003B9BD0(0), 1, 0.0329999998f, 0.00665999996f, 0.0299999993f);
     D_L01_001D9400 = 0;
-    for (i = 0; i < n; i++) {
-        if (D_L01_002EBED8[i].x14) {
-            func_L01_00498948(func_003B9BD0(0), i, 0);
-            func_0011B2E8(func_003B9E30(func_003B9BD0(0), 0, i), D_L01_001D9460, func_00381FF0(D_L01_002EBED8[i].x0));
+    for (row = 0; row < entry_count; row++) {
+        if (D_L01_002EBED8[row].x14) {
+            func_L01_00498948(func_003B9BD0(0), row, 0);
+            func_0011B2E8(func_003B9E30(func_003B9BD0(0), 0, row), D_L01_001D9460, func_00381FF0(D_L01_002EBED8[row].x0));
         } else {
             D_L01_001D9400 = 1;
-            func_L01_00498948(func_003B9BD0(0), i, 1);
-            func_0011B2E8(func_003B9E30(func_003B9BD0(0), 0, i), D_L01_001D9460, func_00381FF0(0x1C8));
+            func_L01_00498948(func_003B9BD0(0), row, 1);
+            func_0011B2E8(func_003B9E30(func_003B9BD0(0), 0, row), D_L01_001D9460, func_00381FF0(0x1C8));
         }
     }
     if (D_L01_001D9400) {

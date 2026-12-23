@@ -6,35 +6,37 @@
 s32 func_L07_003BAC00(s32, s32);
 void func_L01_004450F0(void *, s32, s32);
 
-void func_L07_003A70B0(void *arg0) {
-    u8 *p = arg0;
-    u8 *s = *(u8 **)(p + 0x68);
-    s32 f;
+/* Update of a triggered arena object: it waits for its controller's trigger, initializes itself
+   to state 1 and moves to state 2 once it has a key. */
+void func_L07_003A70B0(void *moby_ptr) {
+    u8 *moby = moby_ptr;
+    u8 *vars = *(u8 **)(moby + 0x68);
+    s32 state;
 
-    if (p[0x20] != 0) {
-        if (*(s32 *)(s + 0x74) != 0) {
-            if (func_L07_003BAC00(*(s32 *)(s + 0x74), *(s32 *)(s + 0x70)) == 0) {
+    if (moby[0x20] != 0) {
+        if (*(s32 *)(vars + 0x74) != 0) {
+            if (func_L07_003BAC00(*(s32 *)(vars + 0x74), *(s32 *)(vars + 0x70)) == 0) {
                 return;
             }
         }
     }
-    f = p[0x20];
-    if (f != 1) {
-        if (f >= 2) {
+    state = moby[0x20];
+    if (state != 1) {
+        if (state >= 2) {
             return;
         }
-        if (f != 0) {
+        if (state != 0) {
             return;
         }
-        p[0x30] = 0xFF;
-        *(s16 *)(p + 0x32) = 0x40;
-        p[0x31] = 0;
-        *(s32 *)(s + 0x74) = 0;
-        *(s32 *)(s + 0x70) = -1;
-        func_L01_004450F0(p, 1, -1);
+        moby[0x30] = 0xFF;
+        *(s16 *)(moby + 0x32) = 0x40;
+        moby[0x31] = 0;
+        *(s32 *)(vars + 0x74) = 0;
+        *(s32 *)(vars + 0x70) = -1;
+        func_L01_004450F0(moby, 1, -1);
     } else {
-        if (*(s32 *)(s + 0x70) != -1) {
-            func_L01_004450F0(p, 2, -1);
+        if (*(s32 *)(vars + 0x70) != -1) {
+            func_L01_004450F0(moby, 2, -1);
         }
     }
 }
@@ -43,21 +45,23 @@ void func_L07_003A70B0(void *arg0) {
 /* localdecomp:start func_L07_003A7178 */
 typedef int u128_t __attribute__((mode(TI)));
 
-s32 func_L07_003A7178(u8 *self, u128_t *vec, s32 a2, s32 a3) {
-    u8 *s = *(u8 **)(self + 0x68);
+/* Places an idle triggered object at a position and gives it its controller and key, saving
+   where it was. Returns 0 if it is already in use. */
+s32 func_L07_003A7178(u8 *moby, u128_t *position, s32 controller, s32 key) {
+    u8 *vars = *(u8 **)(moby + 0x68);
 
-    if (*(s32 *)(s + 0x70) != -1) {
+    if (*(s32 *)(vars + 0x70) != -1) {
         return 0;
     }
-    self[0x30] = 0x40;
-    *(s16 *)(self + 0x32) = 0x40;
-    self[0x31] = 1;
-    *(f32 *)(self + 0x2C) = *(f32 *)(*(u8 **)(self + 0x24) + 0x24);
-    *(u128_t *)(s + 0x80) = *(u128_t *)(self + 0x10);
-    *(u128_t *)(self + 0x10) = *vec;
-    *(s32 *)(s + 0x70) = a3;
-    *(s32 *)(s + 0x74) = a2;
-    *(s32 *)(s + 0x6C) |= 1;
+    moby[0x30] = 0x40;
+    *(s16 *)(moby + 0x32) = 0x40;
+    moby[0x31] = 1;
+    *(f32 *)(moby + 0x2C) = *(f32 *)(*(u8 **)(moby + 0x24) + 0x24);
+    *(u128_t *)(vars + 0x80) = *(u128_t *)(moby + 0x10);
+    *(u128_t *)(moby + 0x10) = *position;
+    *(s32 *)(vars + 0x70) = key;
+    *(s32 *)(vars + 0x74) = controller;
+    *(s32 *)(vars + 0x6C) |= 1;
     return 1;
 }
 /* localdecomp:end func_L07_003A7178 */
@@ -66,13 +70,15 @@ s32 func_L07_003A7178(u8 *self, u128_t *vec, s32 a2, s32 a3) {
 typedef int Q_003A71E8 __attribute__((mode(TI)));
 extern u8 D_L07_001D66B0[] __attribute__((section(".sdata")));
 extern void func_L01_004450F0(void *, s32, s32);
-void func_L07_003A71E8(u8 *arg0) {
-    u8 *p = *(u8 **)(arg0 + 0x68);
-    if (*(s32 *)(p + 0x70) != -1) {
-        *(Q_003A71E8 *)(arg0 + 0x10) = *(Q_003A71E8 *)(p + 0x80);
-        *(Q_003A71E8 *)(p + 0x80) = *(Q_003A71E8 *)D_L07_001D66B0;
-        *(s32 *)(p + 0x70) = -1;
-        func_L01_004450F0(arg0, 0, -1);
+/* Switches a triggered object off: moves it back to its saved position, clears the key and
+   returns it to state 0. */
+void func_L07_003A71E8(u8 *moby) {
+    u8 *vars = *(u8 **)(moby + 0x68);
+    if (*(s32 *)(vars + 0x70) != -1) {
+        *(Q_003A71E8 *)(moby + 0x10) = *(Q_003A71E8 *)(vars + 0x80);
+        *(Q_003A71E8 *)(vars + 0x80) = *(Q_003A71E8 *)D_L07_001D66B0;
+        *(s32 *)(vars + 0x70) = -1;
+        func_L01_004450F0(moby, 0, -1);
     }
 }
 /* localdecomp:end func_L07_003A71E8 */
@@ -87,37 +93,40 @@ extern void func_L01_00404808(void *, void *);
 extern void func_L07_003A7E88(void *);
 extern void func_L07_003A7C10(void *);
 
-void func_L07_003A7238(u8 *p) {
-    u8 *s = *(u8 **)(p + 0x68);
-    V4_003A7238 d;
+/* Update of a whip-like rope moby: in state 3 eases its end point to the target it was given,
+   blends between shape presets, simulates the rope, queues its drawing and runs a hit check when
+   one was requested. */
+void func_L07_003A7238(u8 *moby) {
+    u8 *vars = *(u8 **)(moby + 0x68);
+    V4_003A7238 step;
 
-    switch (p[0x20]) {
+    switch (moby[0x20]) {
     case 0:
     case 1:
     case 2:
         break;
     case 3:
-        if (func_0038CB00(s + 0x2B8) != 0) {
-            *(Q_003A7238 *)(s + 0x130) = **(Q_003A7238 **)(s + 0x2B4);
+        if (func_0038CB00(vars + 0x2B8) != 0) {
+            *(Q_003A7238 *)(vars + 0x130) = **(Q_003A7238 **)(vars + 0x2B4);
         } else {
-            vec_sub_ba(&d, *(void **)(s + 0x2B4), s + 0x2A0);
-            func_0038CE20(&d, &d, 1.0f / (f32)*(s16 *)(s + 0x2B8));
-            vec_add_ab(s + 0x2A0, s + 0x2A0, &d);
-            *(Q_003A7238 *)(s + 0x130) = *(Q_003A7238 *)(s + 0x2A0);
+            vec_sub_ba(&step, *(void **)(vars + 0x2B4), vars + 0x2A0);
+            func_0038CE20(&step, &step, 1.0f / (f32)*(s16 *)(vars + 0x2B8));
+            vec_add_ab(vars + 0x2A0, vars + 0x2A0, &step);
+            *(Q_003A7238 *)(vars + 0x130) = *(Q_003A7238 *)(vars + 0x2A0);
         }
         break;
     }
-    if (*(s32 *)(s + 0x290) != *(s32 *)(s + 0x294)) {
-        (*(u16 *)(p + 0x96))++;
-        if (1.0f <= (f32)*(u16 *)(p + 0x96) * *(f32 *)(s + 0x29C)) {
-            *(s32 *)(s + 0x290) = *(s32 *)(s + 0x294);
+    if (*(s32 *)(vars + 0x290) != *(s32 *)(vars + 0x294)) {
+        (*(u16 *)(moby + 0x96))++;
+        if (1.0f <= (f32)*(u16 *)(moby + 0x96) * *(f32 *)(vars + 0x29C)) {
+            *(s32 *)(vars + 0x290) = *(s32 *)(vars + 0x294);
         }
     }
-    func_L07_003A75E0(p);
-    func_L01_00404808(func_L07_003A7E88, p);
-    if (s[0x2BC] != 0) {
-        func_L07_003A7C10(p);
-        s[0x2BC] = 0;
+    func_L07_003A75E0(moby);
+    func_L01_00404808(func_L07_003A7E88, moby);
+    if (vars[0x2BC] != 0) {
+        func_L07_003A7C10(moby);
+        vars[0x2BC] = 0;
     }
 }
 /* localdecomp:end func_L07_003A7238 */
@@ -137,30 +146,32 @@ extern void func_L01_004450F0(void *, s32, s32);
 extern void func_L01_0044FD88(struct Moby *, struct Moby *, s32, s32);
 extern void func_003C7C38(void *);
 extern void func_L07_003A7558(struct Moby *);
-struct Moby *func_L07_003A7378(struct Moby *owner, u8 kind, Q_003A7378 *vector, u8 flags, f32 scale) {
+/* Spawns a whip (class 0x1980) on one of the owner's joints with a vector parameter, damage and
+   a float parameter, and lays out its rope. Returns the moby, or 0 if none was free. */
+struct Moby *func_L07_003A7378(struct Moby *owner, u8 joint, Q_003A7378 *vector, u8 damage, f32 scale) {
     Q_003A7378 copy = *vector;
-    struct Moby *m = func_003C24B0(0x1980, 0x2C0);
-    P_003A7378 *p;
-    if (m) {
-        struct MobyClass *cls = m->pclass;
-        m->pad_30[0] = 0xFF;
-        m->draw_dist = owner->draw_dist;
-        m->scale = cls->scale * 0.3f;
-        m->mode_flags |= 0x100;
-        p = m->pvar;
-        func_L01_004450F0(m, 0, 0);
-        m->parent = owner;
-        func_L01_0044FD88(owner, m, kind, 0);
-        m->mode_flags &= ~2;
-        p->f2BB = flags;
-        p->f2BA = kind;
-        p->f2BC = 0;
-        p->vector = copy;
-        p->f298 = scale;
-        func_003C7C38(m);
-        func_L07_003A7558(m);
+    struct Moby *whip = func_003C24B0(0x1980, 0x2C0);
+    P_003A7378 *vars;
+    if (whip) {
+        struct MobyClass *moby_class = whip->pclass;
+        whip->pad_30[0] = 0xFF;
+        whip->draw_dist = owner->draw_dist;
+        whip->scale = moby_class->scale * 0.3f;
+        whip->mode_flags |= 0x100;
+        vars = whip->pvar;
+        func_L01_004450F0(whip, 0, 0);
+        whip->parent = owner;
+        func_L01_0044FD88(owner, whip, joint, 0);
+        whip->mode_flags &= ~2;
+        vars->f2BB = damage;
+        vars->f2BA = joint;
+        vars->f2BC = 0;
+        vars->vector = copy;
+        vars->f298 = scale;
+        func_003C7C38(whip);
+        func_L07_003A7558(whip);
     }
-    return m;
+    return whip;
 }
 /* localdecomp:end func_L07_003A7378 */
 
@@ -176,36 +187,39 @@ __asm__(".extern D_L07_001DE390_sda, 4");
 __asm__(".extern D_L07_001DE3B0_sda, 4");
 extern void func_L01_004450F0(void *, s32, s32);
 
-void func_L07_003A7488(u8 *a0, s32 a1, s32 a2) {
-    S_003A7488 *s;
+/* Changes the whip's state, and so its shape preset, blending to it over the given number of
+   frames. Does nothing if it is already in that state. */
+void func_L07_003A7488(u8 *moby, s32 state, s32 frames) {
+    S_003A7488 *vars;
 
-    if (a1 == a0[0x20]) {
+    if (state == moby[0x20]) {
         return;
     }
-    s = *(S_003A7488 **)(a0 + 0x68);
-    s->f29C = 1.0f / (f32)a2;
-    switch (a1) {
+    vars = *(S_003A7488 **)(moby + 0x68);
+    vars->f29C = 1.0f / (f32)frames;
+    switch (state) {
     case 0:
-        s->f294 = &D_L07_001DE350_sda;
+        vars->f294 = &D_L07_001DE350_sda;
         break;
     case 1:
-        s->f294 = &D_L07_001DE370_sda;
+        vars->f294 = &D_L07_001DE370_sda;
         break;
     case 2:
-        s->f294 = &D_L07_001DE390_sda;
+        vars->f294 = &D_L07_001DE390_sda;
         break;
     case 4:
-        s->f294 = &D_L07_001DE3B0_sda;
+        vars->f294 = &D_L07_001DE3B0_sda;
         break;
     }
-    func_L01_004450F0(a0, a1, -1);
+    func_L01_004450F0(moby, state, -1);
 }
 /* localdecomp:end func_L07_003A7488 */
 
 /* localdecomp:start func_L07_003A7540 */
-void func_L07_003A7540(void *arg0) {
-    if (arg0 != 0) {
-        *(s8 *)((u8 *)((*(void **)((u8 *)arg0 + 0x68))) + 0x2BC) = 1;
+/* Asks the whip to check for hits on its next update. */
+void func_L07_003A7540(void *moby) {
+    if (moby != 0) {
+        *(s8 *)((u8 *)((*(void **)((u8 *)moby + 0x68))) + 0x2BC) = 1;
     }
 }
 /* localdecomp:end func_L07_003A7540 */
@@ -224,28 +238,30 @@ typedef struct {
 extern void func_003C2EC0(void *, s32, void *);
 extern void func_0038CF68(void *, void *, f32);
 __asm__(".extern D_L07_001DE350_sda, 4");
-void func_L07_003A7558(struct Moby *self) {
+/* Lays the whip's 20 rope points out straight from its owner's joint, with no velocity, using
+   the first shape preset. */
+void func_L07_003A7558(struct Moby *moby) {
     Q_003A7558 matrix[4];
-    Q_003A7558 step;
-    Q_003A7558 translation;
-    State_003A7558 *s = self->pvar;
+    Q_003A7558 segment;
+    Q_003A7558 origin;
+    State_003A7558 *vars = moby->pvar;
     Q_003A7558 *point;
     s32 count;
-    func_003C2EC0(self->parent, s->joint, matrix);
-    translation = matrix[3];
-    s->points[0] = translation;
-    s->previous[0] = translation;
-    func_0038CF68(&step, matrix, *(f32 *)&D_L07_001DE350_sda);
-    point = &s->points[1];
+    func_003C2EC0(moby->parent, vars->joint, matrix);
+    origin = matrix[3];
+    vars->points[0] = origin;
+    vars->previous[0] = origin;
+    func_0038CF68(&segment, matrix, *(f32 *)&D_L07_001DE350_sda);
+    point = &vars->points[1];
     count = 18;
     do {
-        vec_add_ab(point, point - 1, &step);
+        vec_add_ab(point, point - 1, &segment);
         count--;
         point[20] = *point;
         point++;
     } while (count >= 0);
-    s->target = (f32 *)&D_L07_001DE350_sda;
-    s->current = (f32 *)&D_L07_001DE350_sda;
+    vars->target = (f32 *)&D_L07_001DE350_sda;
+    vars->current = (f32 *)&D_L07_001DE350_sda;
 }
 /* localdecomp:end func_L07_003A7558 */
 
@@ -270,11 +286,14 @@ extern void func_L07_003A79F0_003A75E0(void *, void *, s32, s32, f32);
 extern void func_0038D000(void *, void *, void *);
 extern f32 func_L01_0040E4C0(void *);
 
-void func_L07_003A75E0(void *object) {
-    u8 *o = object;
-    u8 *s = *(u8 **)(o + 0x68);
-    R_003A75E0 r;
-    vu0_v4 g;
+/* Simulates one frame of the rope: holds the first points rigid along the joint, moves the rest
+   with damping and gravity, keeps neighbors at segment length and keeps points off the floor and
+   away from the owner. */
+void func_L07_003A75E0(void *moby_ptr) {
+    u8 *moby = moby_ptr;
+    u8 *vars = *(u8 **)(moby + 0x68);
+    R_003A75E0 shape;
+    vu0_v4 gravity;
     vu0_v4 t;
     vu0_v4 p;
     vu0_v4 d;
@@ -287,72 +306,72 @@ void func_L07_003A75E0(void *object) {
     s32 jj;
     s32 k;
     s32 m;
-    f32 len;
+    f32 distance_squared;
     f32 f20;
     f32 x;
     vu0_v4 *q;
     vu0_v4 *q2;
     vu0_v4 *p3;
 
-    func_L07_003A7AC0(&r, (f32)*(u16 *)(o + 0x96) * *(f32 *)(s + 0x29C), *(void **)(s + 0x290), *(void **)(s + 0x294));
-    if (*(u16 *)(o + 0x96) < (D_L07_001DE3D0_sda * 5 + 2) / 6) {
-        r.f8 = D_L07_001DE3D8_sda;
+    func_L07_003A7AC0(&shape, (f32)*(u16 *)(moby + 0x96) * *(f32 *)(vars + 0x29C), *(void **)(vars + 0x290), *(void **)(vars + 0x294));
+    if (*(u16 *)(moby + 0x96) < (D_L07_001DE3D0_sda * 5 + 2) / 6) {
+        shape.f8 = D_L07_001DE3D8_sda;
     }
     *(vu0_q *)&t = 0;
-    t.z = r.f4;
-    w = s + 0x280;
-    g = t;
-    func_L01_0044FD88(*(struct Moby **)(o + 0xB8), object, s[0x2BA], 0);
-    *(u16 *)(o + 0x34) = *(u16 *)(o + 0x34) & 0xFFFD;
-    *(vu0_q *)s = *(vu0_q *)(o + 0x10);
-    *(vu0_q *)(s + 0x140) = *(vu0_q *)(o + 0x10);
-    func_0038CF68(&t, o + 0xC0, r.f0);
+    t.z = shape.f4;
+    w = vars + 0x280;
+    gravity = t;
+    func_L01_0044FD88(*(struct Moby **)(moby + 0xB8), moby_ptr, vars[0x2BA], 0);
+    *(u16 *)(moby + 0x34) = *(u16 *)(moby + 0x34) & 0xFFFD;
+    *(vu0_q *)vars = *(vu0_q *)(moby + 0x10);
+    *(vu0_q *)(vars + 0x140) = *(vu0_q *)(moby + 0x10);
+    func_0038CF68(&t, moby + 0xC0, shape.f0);
     pp = (u8 *)&p;
-    for (a = 1; a < r.b15; a++) {
-        vec_add_ab(s + a * 16, s + a * 16 - 16, &t);
-        *(vu0_q *)(s + a * 16 + 0x140) = *(vu0_q *)(s + a * 16);
+    for (a = 1; a < shape.b15; a++) {
+        vec_add_ab(vars + a * 16, vars + a * 16 - 16, &t);
+        *(vu0_q *)(vars + a * 16 + 0x140) = *(vu0_q *)(vars + a * 16);
     }
-    q = (vu0_v4 *)s + r.b15;
-    q2 = (vu0_v4 *)s + (r.b15 + 20);
-    for (j = r.b15; j < 20; j++, q++, q2++) {
+    q = (vu0_v4 *)vars + shape.b15;
+    q2 = (vu0_v4 *)vars + (shape.b15 + 20);
+    for (j = shape.b15; j < 20; j++, q++, q2++) {
         p = *q;
         vec_sub_ba(&d, q, q2);
-        func_0038CE20(&d, &d, r.f8);
+        func_0038CE20(&d, &d, shape.f8);
         vec_add_ab(q, q, &d);
-        vec_add_ab(q, q, &g);
+        vec_add_ab(q, q, &gravity);
         *(vu0_q *)q2 = *(vu0_q *)&p;
     }
-    for (k = 0; k < r.b14; k++) {
-        for (p3 = (vu0_v4 *)s, jj = 0; jj < 19; p3++, jj++) {
+    for (k = 0; k < shape.b14; k++) {
+        for (p3 = (vu0_v4 *)vars, jj = 0; jj < 19; p3++, jj++) {
             m = 1;
-            if (r.b17 != 0 && jj + 1 < 20) {
+            if (shape.b17 != 0 && jj + 1 < 20) {
                 for (;;) {
                     s32 ok;
-                    f32 dist = (f32)m * r.f0;
-                    func_L07_003A79F0_003A75E0(p3, p3 + m, jj >= r.b15, jj + m >= r.b15, dist * dist);
+                    f32 dist = (f32)m * shape.f0;
+                    func_L07_003A79F0_003A75E0(p3, p3 + m, jj >= shape.b15, jj + m >= shape.b15, dist * dist);
                     m++;
                     ok = (jj + m < 20);
-                    if (m > r.b17 || !ok) {
+                    if (m > shape.b17 || !ok) {
                         break;
                     }
                 }
             }
         }
     }
-    func_0038D000(pp, w, *(u8 **)(o + 0xB8) + 0xC0);
-    vec_add_ab(&p, &p, *(u8 **)(o + 0xB8) + 0x10);
-    for (q = (vu0_v4 *)s, i = 0; i < 20; i++, q++) {
-        f32 minz = r.fC + *(f32 *)(s + 0x298);
+    func_0038D000(pp, w, *(u8 **)(moby + 0xB8) + 0xC0);
+    vec_add_ab(&p, &p, *(u8 **)(moby + 0xB8) + 0x10);
+    for (q = (vu0_v4 *)vars, i = 0; i < 20; i++, q++) {
+        f32 minz = shape.fC + *(f32 *)(vars + 0x298);
         if (q->z < minz) {
             q->z = minz;
         }
-        if (i < r.b16) {
+        if (i < shape.b16) {
             continue;
         }
         vec_sub_ab(&d, &p, q);
-        f20 = r.f10 * r.f10;
-        len = func_L01_0040E4C0(&d);
-        x = f20 / (len + f20) - 0.5f;
+        f20 = shape.f10 * shape.f10;
+        distance_squared = func_L01_0040E4C0(&d);
+        x = f20 / (distance_squared + f20) - 0.5f;
         if (0.0f < x) {
             func_0038CE20(&e, &d, x + x);
             vec_sub_ab(q, q, &e);
@@ -361,8 +380,8 @@ void func_L07_003A75E0(void *object) {
             continue;
         }
         d.z = 0.0f;
-        len = func_L01_0040E4C0(&d);
-        x = f20 / (len + f20) - 0.5f;
+        distance_squared = func_L01_0040E4C0(&d);
+        x = f20 / (distance_squared + f20) - 0.5f;
         if (0.0f < x) {
             func_0038CE20(&e, &d, x + x);
             vec_sub_ab(q, q, &e);
@@ -376,17 +395,19 @@ typedef struct { f32 x, y, z, w; } __attribute__((aligned(16))) V4_003A79F0;
 extern f32 func_L01_0040E4C0(void *);
 extern void func_0038CE20(void *, void *, f32);
 
-void func_L07_003A79F0(V4_003A79F0 *a, V4_003A79F0 *b, s32 movea, s32 moveb, f32 r) {
-    V4_003A79F0 d;
+/* Pulls two rope points towards the given squared rest length, moving whichever ends are marked
+   as free. */
+void func_L07_003A79F0(V4_003A79F0 *first, V4_003A79F0 *second, s32 move_first, s32 move_second, f32 rest_squared) {
+    V4_003A79F0 delta;
 
-    vec_sub_ab(&d, b, a);
-    r = r / (func_L01_0040E4C0(&d) + r);
-    func_0038CE20(&d, &d, r - 0.5f);
-    if (movea != 0) {
-        vec_sub_ab(a, a, &d);
+    vec_sub_ab(&delta, second, first);
+    rest_squared = rest_squared / (func_L01_0040E4C0(&delta) + rest_squared);
+    func_0038CE20(&delta, &delta, rest_squared - 0.5f);
+    if (move_first != 0) {
+        vec_sub_ab(first, first, &delta);
     }
-    if (moveb != 0) {
-        vec_add_ab(b, b, &d);
+    if (move_second != 0) {
+        vec_add_ab(second, second, &delta);
     }
 }
 /* localdecomp:end func_L07_003A79F0 */

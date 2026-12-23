@@ -52,16 +52,16 @@ typedef struct {
 
 typedef struct {
     u8 pad0[0x44];
-    s16 h44;
-    s16 h46;
-    u16 h48;
+    s16 fade_in_frames;
+    s16 fade_out_frames;
+    u16 frames_run;
 } Sub_00573580;
 
 typedef struct {
     u8 pad0[0x34];
-    u16 h34;
+    u16 mode_bits;
     u8 pad36[0xAA - 0x36];
-    s16 hAA;
+    s16 moby_class;
     u8 padAC[0x100 - 0xAC];
 } Ent_00573580;
 
@@ -73,58 +73,60 @@ extern void func_00382810(s32, s32, s32, f32, f32, f32, f32);
 extern void func_0038D328(void *, void *);
 extern void func_0038CC88(void *, void *, s32);
 
-void func_L39_00573580(Obj_00573580 *self) {
-    f32 buf[16];
-    Sub_00573580 *o;
-    Ent_00573580 *p;
-    f32 v;
-    f32 w;
-    if (self->w94 > 0) return;
-    o = (Sub_00573580 *)D_L39_0024B850[self->h84].p1C;
-    for (p = D_L39_0024BF5C; p < D_L39_0024BF64; p++) {
-        s16 h = p->hAA;
-        if (h == 0x171C || h == 0x18CB || h == 0x18CC || h == 0x18CF || h == 0x18CD ||
-            h == 0x1ADC || h == 0x16DB || h == 0x1CFC || h == 0x1E68 || h == 0x1E07 ||
-            h == 0x1CFB || h == 0x1E77 || h == 0x1E78 || h == 0x1CFD || h == 0x1CFE ||
-            h == 0x1E4C || h == 0x1E65 || h == 0x1E4D || h == 0x1E69 || h == 0x1E59 ||
-            h == 0x1E7A || h == 0x1E83 || h == 0x109D || h == 0x109A || h == 0x109E ||
-            h == 0x109F || h == 0x1A1B || h == 0x1A91 || h == 0x1094 || h == 0x1087 ||
-            h == 0x1096 || h == 0x1089 || h == 0x108A || h == 0x18AB || h == 0x18DF ||
-            h == 0x1098 || h == 0x1099 || h == 0x10A4 || h == 0x10A5 || h == 0x10A7 ||
-            h == 0x1BDD || h == 0x1BDE) {
-            p->h34 |= 1;
+/* Update of the class 0x21 camera: hides a fixed list of moby classes (sets mode bit 1), slowly
+   turns, applies the fade-in or fade-out level and rebuilds the camera basis from its angles. */
+void func_L39_00573580(Obj_00573580 *camera_object) {
+    f32 matrix[16];
+    Sub_00573580 *pvars;
+    Ent_00573580 *moby;
+    f32 fade_in;
+    f32 fade_out;
+    if (camera_object->w94 > 0) return;
+    pvars = (Sub_00573580 *)D_L39_0024B850[camera_object->h84].p1C;
+    for (moby = D_L39_0024BF5C; moby < D_L39_0024BF64; moby++) {
+        s16 moby_class = moby->moby_class;
+        if (moby_class == 0x171C || moby_class == 0x18CB || moby_class == 0x18CC || moby_class == 0x18CF || moby_class == 0x18CD ||
+            moby_class == 0x1ADC || moby_class == 0x16DB || moby_class == 0x1CFC || moby_class == 0x1E68 || moby_class == 0x1E07 ||
+            moby_class == 0x1CFB || moby_class == 0x1E77 || moby_class == 0x1E78 || moby_class == 0x1CFD || moby_class == 0x1CFE ||
+            moby_class == 0x1E4C || moby_class == 0x1E65 || moby_class == 0x1E4D || moby_class == 0x1E69 || moby_class == 0x1E59 ||
+            moby_class == 0x1E7A || moby_class == 0x1E83 || moby_class == 0x109D || moby_class == 0x109A || moby_class == 0x109E ||
+            moby_class == 0x109F || moby_class == 0x1A1B || moby_class == 0x1A91 || moby_class == 0x1094 || moby_class == 0x1087 ||
+            moby_class == 0x1096 || moby_class == 0x1089 || moby_class == 0x108A || moby_class == 0x18AB || moby_class == 0x18DF ||
+            moby_class == 0x1098 || moby_class == 0x1099 || moby_class == 0x10A4 || moby_class == 0x10A5 || moby_class == 0x10A7 ||
+            moby_class == 0x1BDD || moby_class == 0x1BDE) {
+            moby->mode_bits |= 1;
         }
     }
-    self->f48 = func_0038DAB8(self->f48, 0.005235988f);
-    o->h48++;
+    camera_object->f48 = func_0038DAB8(camera_object->f48, 0.005235988f);
+    pvars->frames_run++;
     func_00382810(0, 0, 0, 1.2217305f, 0.005f, 0.2f, 0.0f);
-    if (o->h44 >= 0) {
-        v = (f32)o->h44 / 25.0f;
-        if (v > 1.0f) v = 1.0f;
-        if (v < 0.0f) v = 0.0f;
-        D_L39_0024B9D0[0] = v;
-        o->h44--;
+    if (pvars->fade_in_frames >= 0) {
+        fade_in = (f32)pvars->fade_in_frames / 25.0f;
+        if (fade_in > 1.0f) fade_in = 1.0f;
+        if (fade_in < 0.0f) fade_in = 0.0f;
+        D_L39_0024B9D0[0] = fade_in;
+        pvars->fade_in_frames--;
     }
-    if (o->h46 >= 0) {
-        w = (f32)o->h46 / 25.0f;
-        if (w > 1.0f) w = 1.0f;
-        if (w < 0.0f) w = 0.0f;
-        D_L39_0024B9D0[0] = 1.0f - w;
-        o->h46--;
+    if (pvars->fade_out_frames >= 0) {
+        fade_out = (f32)pvars->fade_out_frames / 25.0f;
+        if (fade_out > 1.0f) fade_out = 1.0f;
+        if (fade_out < 0.0f) fade_out = 0.0f;
+        D_L39_0024B9D0[0] = 1.0f - fade_out;
+        pvars->fade_out_frames--;
     }
-    func_0038D328(buf, self->f40);
-    func_0038CC88(self, buf, 0x30);
+    func_0038D328(matrix, camera_object->f40);
+    func_0038CC88(camera_object, matrix, 0x30);
 }
 /* localdecomp:end func_L39_00573580 */
 
 /* localdecomp:start func_L39_00573948 */
 typedef struct {
     u8 pad0[0x7E];
-    s16 h7E;
+    s16 ending;
     u8 pad80[4];
     s16 h84;
     u8 pad86[0xE];
-    s32 w94;
+    s32 player;
 } Obj_00573948;
 
 
@@ -132,34 +134,36 @@ typedef struct {
 extern s32 D_L39_00242914;
 extern f32 D_L39_0024B9D0_00573948;
 
-void func_L39_00573948(Obj_00573948 *self) {
-    Ent_00573580 *p;
-    u8 *t;
+/* Check of the class 0x21 camera: once the game mode is 0 again, restores the field of view,
+   ends the camera with a cut and unhides the moby classes its update hid. */
+void func_L39_00573948(Obj_00573948 *camera_object) {
+    Ent_00573580 *moby;
+    u8 *pvars;
     Ent_00573580 *end;
-    if (self->w94 > 0) return;
+    if (camera_object->player > 0) return;
     if (D_L39_00241128 != 0) return;
-    t = D_L39_0024B850[self->h84].p1C;
+    pvars = D_L39_0024B850[camera_object->h84].p1C;
     if (D_L39_00242914 != 0) {
         D_L39_0024B9D0_00573948 = 0.0f;
     } else {
-        *(s16 *)(t + 0x44) = 0x19;
+        *(s16 *)(pvars + 0x44) = 0x19;
     }
     func_00382810(0, 0, 0, 1.1100293f, 0.005f, 0.2f, 0.0f);
-    self->h7E = 4;
-    (D_L39_0024DE80 + self->w94)->w458 = 3;
-    for (p = D_L39_0024BF5C; p < D_L39_0024BF64; p++) {
-        s32 h = p->hAA;
-        if (h == 0x171C || h == 0x18CB || h == 0x18CC || h == 0x18CF || h == 0x18CD ||
-            h == 0x1ADC || h == 0x16DB || h == 0x1CFC || h == 0x1E68 || h == 0x1E07 ||
-            h == 0x1CFB || h == 0x1E77 || h == 0x1E78 || h == 0x1CFD || h == 0x1CFE ||
-            h == 0x1E4C || h == 0x1E65 || h == 0x1E4D || h == 0x1E69 || h == 0x1E59 ||
-            h == 0x1E7A || h == 0x1E83 || h == 0x109D || h == 0x109A || h == 0x109E ||
-            h == 0x109F || h == 0x1A1B || h == 0x1A91 || h == 0x1094 || h == 0x1087 ||
-            h == 0x1096 || h == 0x1089 || h == 0x108A || h == 0x18AB || h == 0x18DF ||
-            h == 0x1098 || h == 0x1099 || h == 0x10A4 || h == 0x10A5 || h == 0x10A7 ||
-            h == 0x1BDD || h == 0x1BDE) {
-            if ((*(unsigned long *)((u8 *)p + 0x30) & 0x104000000000L) != 0x4000000000L) {
-                p->h34 &= 0xFFFE;
+    camera_object->ending = 4;
+    (D_L39_0024DE80 + camera_object->player)->w458 = 3;
+    for (moby = D_L39_0024BF5C; moby < D_L39_0024BF64; moby++) {
+        s32 moby_class = moby->moby_class;
+        if (moby_class == 0x171C || moby_class == 0x18CB || moby_class == 0x18CC || moby_class == 0x18CF || moby_class == 0x18CD ||
+            moby_class == 0x1ADC || moby_class == 0x16DB || moby_class == 0x1CFC || moby_class == 0x1E68 || moby_class == 0x1E07 ||
+            moby_class == 0x1CFB || moby_class == 0x1E77 || moby_class == 0x1E78 || moby_class == 0x1CFD || moby_class == 0x1CFE ||
+            moby_class == 0x1E4C || moby_class == 0x1E65 || moby_class == 0x1E4D || moby_class == 0x1E69 || moby_class == 0x1E59 ||
+            moby_class == 0x1E7A || moby_class == 0x1E83 || moby_class == 0x109D || moby_class == 0x109A || moby_class == 0x109E ||
+            moby_class == 0x109F || moby_class == 0x1A1B || moby_class == 0x1A91 || moby_class == 0x1094 || moby_class == 0x1087 ||
+            moby_class == 0x1096 || moby_class == 0x1089 || moby_class == 0x108A || moby_class == 0x18AB || moby_class == 0x18DF ||
+            moby_class == 0x1098 || moby_class == 0x1099 || moby_class == 0x10A4 || moby_class == 0x10A5 || moby_class == 0x10A7 ||
+            moby_class == 0x1BDD || moby_class == 0x1BDE) {
+            if ((*(unsigned long *)((u8 *)moby + 0x30) & 0x104000000000L) != 0x4000000000L) {
+                moby->mode_bits &= 0xFFFE;
             }
         }
     }

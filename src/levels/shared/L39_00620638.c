@@ -98,138 +98,144 @@ extern void *func_L39_00556448(void *, void *, s32);
 extern s32 func_L39_00672118(s32);
 extern void func_L39_00629550(void *, void *);
 
-static __inline__ u32 Dec_00620638(u8 *q) {
-    Buf_00620638 buf;
+/* Reads a protected 32-bit value: the byte at `slot` picks a slot in the scattered table
+   D_L39_004997E0, whose bytes are gathered and unscrambled with a key made from the byte's
+   address. A slot of 0 reads as 0. */
+static __inline__ u32 Dec_00620638(u8 *slot) {
+    Buf_00620638 raw;
     u32 a;
     u32 b;
-    s32 n;
-    s32 k;
-    s32 m;
+    s32 index;
+    s32 phase;
+    s32 column;
     s32 i;
-    u8 *d;
+    u8 *dst;
 
-    if (*q == 0) {
+    if (*slot == 0) {
         return 0;
     }
-    n = *q;
-    k = ((u32)q - n) & 7;
-    m = n + 1;
-    d = buf.b;
+    index = *slot;
+    phase = ((u32)slot - index) & 7;
+    column = index + 1;
+    dst = raw.b;
     for (i = 0; i < 40; i += 5) {
-        *d++ = D_L39_004997E0[m + ((k + i) & 7) * 255];
+        *dst++ = D_L39_004997E0[column + ((phase + i) & 7) * 255];
     }
-    a = buf.w[0] ^ (u32)q;
-    b = buf.w[1] ^ a;
-    buf.w[0] = a;
-    buf.w[1] = b;
+    a = raw.w[0] ^ (u32)slot;
+    b = raw.w[1] ^ a;
+    raw.w[0] = a;
+    raw.w[1] = b;
     return b;
 }
 
-void func_L39_00620638(G_00620638 *g, R_00620638 *r) {
-    u8 ba, bb, bc, bd, be, bf;
-    u8 host;
-    u8 *t;
-    s32 tm;
-    s32 z;
+/* Handles a received hero event. Types 5 and 7 (probably the Morph-o-Ray) put a living hero into
+   state 0x31 with a timed effect moby and count the death and the attacker's kill in the weapon
+   statistics; types 6 and 8 end the effect with a result code. */
+void func_L39_00620638(G_00620638 *hero, R_00620638 *event) {
+    u8 attacker, delay_secs, result_a, result_b, result_c, result_d;
+    u8 blocked;
+    u8 *anim_block;
+    s32 end_time;
+    s32 weapon_slot;
 
-    switch (r->w0 & 0xF) {
+    switch (event->w0 & 0xF) {
     case 5:
     case 7:
-        if ((Dec_00620638(&g->b19E6) ^ 0x14) == 0
-            || (host = g->p2530 != 0 ? (g->p2530->b27B != 0 && (Dec_00620638(&g->b19E4) ^ 0x31) == 0) : 0)) {
+        if ((Dec_00620638(&hero->b19E6) ^ 0x14) == 0
+            || (blocked = hero->p2530 != 0 ? (hero->p2530->b27B != 0 && (Dec_00620638(&hero->b19E4) ^ 0x31) == 0) : 0)) {
             return;
         }
-        func_L39_00662B18(r, &ba, 1);
-        func_L39_00662B18(r, &bb, 1);
-        t = func_00382348(g->p2524);
-        t[0xE] = 3;
-        if (g->b1A14 != 0) {
-            V4_00620638 save = g->vA0;
-            func_L01_00511158(g, &g->vA0, &g->vA0, 0.7f);
-            func_L39_00629290(g);
-            g->vA0 = save;
+        func_L39_00662B18(event, &attacker, 1);
+        func_L39_00662B18(event, &delay_secs, 1);
+        anim_block = func_00382348(hero->p2524);
+        anim_block[0xE] = 3;
+        if (hero->b1A14 != 0) {
+            V4_00620638 saved_position = hero->vA0;
+            func_L01_00511158(hero, &hero->vA0, &hero->vA0, 0.7f);
+            func_L39_00629290(hero);
+            hero->vA0 = saved_position;
         }
-        func_L39_00628760(g);
-        g->p14->fn34(g, 0x31, 1, 0, 1);
-        g->p2530->b27B = 1;
-        g->b1A06 = 0;
-        g->w2450 = 0;
-        if (g->b1A14 != 0) {
-            func_L39_0057B4C0(g->b24C9, 1);
+        func_L39_00628760(hero);
+        hero->p14->fn34(hero, 0x31, 1, 0, 1);
+        hero->p2530->b27B = 1;
+        hero->b1A06 = 0;
+        hero->w2450 = 0;
+        if (hero->b1A14 != 0) {
+            func_L39_0057B4C0(hero->b24C9, 1);
         }
-        g->b1A0A = 1;
-        tm = r->w4 + (r->w0 >> 13) + bb * 1000;
-        g->wB0 = 0;
-        g->wB4 = 0;
-        if ((r->w0 & 0xF) == 5) {
-            if (func_L39_00648840(g, 0x18) == 0) {
-                func_L39_00648960(g, 0x18);
+        hero->b1A0A = 1;
+        end_time = event->w4 + (event->w0 >> 13) + delay_secs * 1000;
+        hero->wB0 = 0;
+        hero->wB4 = 0;
+        if ((event->w0 & 0xF) == 5) {
+            if (func_L39_00648840(hero, 0x18) == 0) {
+                func_L39_00648960(hero, 0x18);
             }
-            g->p2458 = func_L39_0051DB38(g->p2524, g, tm);
+            hero->p2458 = func_L39_0051DB38(hero->p2524, hero, end_time);
         } else {
-            if (func_L39_00648840(g, 0x17) == 0) {
-                func_L39_00648960(g, 0x17);
+            if (func_L39_00648840(hero, 0x17) == 0) {
+                func_L39_00648960(hero, 0x17);
             }
-            g->p2458 = func_L39_00556448(g->p2524, g, tm);
+            hero->p2458 = func_L39_00556448(hero->p2524, hero, end_time);
         }
-        t = func_00382348(g->p2524);
-        if (t != 0) {
-            t[0xE] = 3;
+        anim_block = func_00382348(hero->p2524);
+        if (anim_block != 0) {
+            anim_block[0xE] = 3;
         }
-        z = func_L39_00672118(9);
-        D_L39_00352940.t[g->w2544][z].b++;
-        if (ba != 0xFF) {
-            G_00620638 *o;
-            D_L39_00352940.t[ba][z].a++;
-            o = D_L39_0024CE20[ba];
-            if (o != 0 && o->b1A14 != 0) {
-                Msg_00620638 m;
-                m.b1 = 0x39;
-                m.b2 = g->w2544;
-                m.w8 = *(u32 *)o;
-                m.b0 = o->w2544;
-                m.b3 = 9;
-                func_L39_00629550(o, &m);
+        weapon_slot = func_L39_00672118(9);
+        D_L39_00352940.t[hero->w2544][weapon_slot].b++;
+        if (attacker != 0xFF) {
+            G_00620638 *attacker_hero;
+            D_L39_00352940.t[attacker][weapon_slot].a++;
+            attacker_hero = D_L39_0024CE20[attacker];
+            if (attacker_hero != 0 && attacker_hero->b1A14 != 0) {
+                Msg_00620638 message;
+                message.b1 = 0x39;
+                message.b2 = hero->w2544;
+                message.w8 = *(u32 *)attacker_hero;
+                message.b0 = attacker_hero->w2544;
+                message.b3 = 9;
+                func_L39_00629550(attacker_hero, &message);
             }
         }
         break;
     case 6:
-        func_L39_00662B18(r, &bc, 1);
-        func_L39_00662B18(r, &bd, 1);
-        t = func_00382348(g->p2524);
-        if (t != 0) {
-            t[0xE] = 1;
+        func_L39_00662B18(event, &result_a, 1);
+        func_L39_00662B18(event, &result_b, 1);
+        anim_block = func_00382348(hero->p2524);
+        if (anim_block != 0) {
+            anim_block[0xE] = 1;
         }
-        if (g->p2458 != 0) {
-            u8 *q = g->p2458->p68;
-            if (bc) {
+        if (hero->p2458 != 0) {
+            u8 *q = hero->p2458->p68;
+            if (result_a) {
                 *(s32 *)(q + 0x84) = 2;
-            } else if (bd) {
+            } else if (result_b) {
                 *(s32 *)(q + 0x84) = 3;
             } else {
                 *(s32 *)(q + 0x84) = 1;
             }
         }
-        g->p2458 = 0;
+        hero->p2458 = 0;
         break;
     case 8:
-        func_L39_00662B18(r, &be, 1);
-        func_L39_00662B18(r, &bf, 1);
-        t = func_00382348(g->p2524);
-        if (t != 0) {
-            t[0xE] = 1;
+        func_L39_00662B18(event, &result_c, 1);
+        func_L39_00662B18(event, &result_d, 1);
+        anim_block = func_00382348(hero->p2524);
+        if (anim_block != 0) {
+            anim_block[0xE] = 1;
         }
-        if (g->p2458 != 0) {
-            u8 *q = g->p2458->p68;
-            if (be) {
+        if (hero->p2458 != 0) {
+            u8 *q = hero->p2458->p68;
+            if (result_c) {
                 *(s32 *)(q + 0x84) = 2;
-            } else if (bf) {
+            } else if (result_d) {
                 *(s32 *)(q + 0x84) = 3;
             } else {
                 *(s32 *)(q + 0x84) = 1;
             }
         }
-        g->p2458 = 0;
+        hero->p2458 = 0;
         break;
     }
 }

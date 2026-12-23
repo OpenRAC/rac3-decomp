@@ -22,11 +22,11 @@ typedef struct {
 typedef struct M_003B8310 M_003B8310;
 typedef struct {
     u8 pad0[0x10];
-    V4_003B8310 v10;
-    M_003B8310 *w20;
-    s32 w24;
-    void *w28;
-    s32 w2C;
+    V4_003B8310 velocity;
+    M_003B8310 *target;
+    s32 expiry_frame;
+    void *owner;
+    s32 kind;
 } P_003B8310;
 struct M_003B8310 {
     u8 pad0[0x10];
@@ -51,54 +51,57 @@ extern void func_003C2880(void *);
 extern void func_L01_00404808(void *, void *);
 extern void func_L19_003B86E8(void *);
 
-void func_L19_003B8310(M_003B8310 *m) {
-    P_003B8310 *pv = m->p68;
-    V4_003B8310 d;
-    V4_003B8310 e;
-    H_003B8310 h;
+/* Update of the enemy shot. Kind 1 steers toward a point just past its target, kind 2 toward the
+   target's near side, keeping its speed. It explodes and is removed on hitting something,
+   expiring or leaving the level bounds. */
+void func_L19_003B8310(M_003B8310 *moby) {
+    P_003B8310 *pvars = moby->p68;
+    V4_003B8310 offset;
+    V4_003B8310 next_pos;
+    H_003B8310 hit_info;
 
-    switch (pv->w2C) {
+    switch (pvars->kind) {
     case 0:
         break;
     case 1:
-        vec_sub_ba(&d, &pv->w20->pos, &m->pos);
-        func_0038CE20(&d, &d, 1.1f);
-        vec_add_ba(&e, &m->pos, &d);
-        e.z += 0.3f;
-        vec_sub_ba(&d, &e, &m->pos);
-        func_0038CF68(&pv->v10, &d, func_0038CEA8(&pv->v10));
+        vec_sub_ba(&offset, &pvars->target->pos, &moby->pos);
+        func_0038CE20(&offset, &offset, 1.1f);
+        vec_add_ba(&next_pos, &moby->pos, &offset);
+        next_pos.z += 0.3f;
+        vec_sub_ba(&offset, &next_pos, &moby->pos);
+        func_0038CF68(&pvars->velocity, &offset, func_0038CEA8(&pvars->velocity));
         break;
     case 2:
-        vec_sub_ab(&d, &m->pos, &pv->w20->pos);
-        d.z = 0.0f;
-        func_0038CF68(&d, &d, 1.0f);
-        vec_add_ba(&e, &pv->w20->pos, &d);
-        vec_sub_ba(&d, &e, &m->pos);
-        func_0038CF68(&pv->v10, &d, func_0038CEA8(&pv->v10));
+        vec_sub_ab(&offset, &moby->pos, &pvars->target->pos);
+        offset.z = 0.0f;
+        func_0038CF68(&offset, &offset, 1.0f);
+        vec_add_ba(&next_pos, &pvars->target->pos, &offset);
+        vec_sub_ba(&offset, &next_pos, &moby->pos);
+        func_0038CF68(&pvars->velocity, &offset, func_0038CEA8(&pvars->velocity));
         break;
     }
-    *(vu0_q *)&d = *(vu0_q *)&m->pos;
-    vec_add_ab(&e, &d, &pv->v10);
-    func_L01_00446748(&h, m, 0x10001, 10.0f);
-    h.b18 = 1;
-    h.b19 = 1;
-    h.h1A = m->hAA;
-    h.w20 = 1;
-    func_0038CF68(&h, &pv->v10, 1.0f);
-    if (func_003D3CB0(&d, &e, 0, pv->w28, &h) != 0 || func_003D4D00(&e, 0, 0.2f, pv->w28, &h) != 0) {
-        *(vu0_q *)&m->pos = *(vu0_q *)&D_L19_001E8E60;
-        func_L01_0044AF78(m, &pv->v10, 0, 0.0f, 0.0f, 1, 1, 3, 0.0f, 0.0f, 9.0f, 0.3f, -1, 0.0f, 0, 1, -1, 0, 0x1010001);
-        func_003C2880(m);
+    *(vu0_q *)&offset = *(vu0_q *)&moby->pos;
+    vec_add_ab(&next_pos, &offset, &pvars->velocity);
+    func_L01_00446748(&hit_info, moby, 0x10001, 10.0f);
+    hit_info.b18 = 1;
+    hit_info.b19 = 1;
+    hit_info.h1A = moby->hAA;
+    hit_info.w20 = 1;
+    func_0038CF68(&hit_info, &pvars->velocity, 1.0f);
+    if (func_003D3CB0(&offset, &next_pos, 0, pvars->owner, &hit_info) != 0 || func_003D4D00(&next_pos, 0, 0.2f, pvars->owner, &hit_info) != 0) {
+        *(vu0_q *)&moby->pos = *(vu0_q *)&D_L19_001E8E60;
+        func_L01_0044AF78(moby, &pvars->velocity, 0, 0.0f, 0.0f, 1, 1, 3, 0.0f, 0.0f, 9.0f, 0.3f, -1, 0.0f, 0, 1, -1, 0, 0x1010001);
+        func_003C2880(moby);
     } else {
-        *(vu0_q *)&m->pos = *(vu0_q *)&e;
-        if (pv->w24 < D_L19_001DF240
-            || m->pos.x < 2.0f || 1021.0f < m->pos.x
-            || m->pos.y < 2.0f || 1021.0f < m->pos.y
-            || m->pos.z < 2.0f || 1021.0f < m->pos.z) {
-            func_L01_0044AF78(m, &pv->v10, 0, 0.0f, 0.0f, 1, 1, 3, 0.0f, 0.0f, 9.0f, 0.3f, -1, 0.0f, 0, 1, -1, 0, 0x1010001);
-            func_003C2880(m);
+        *(vu0_q *)&moby->pos = *(vu0_q *)&next_pos;
+        if (pvars->expiry_frame < D_L19_001DF240
+            || moby->pos.x < 2.0f || 1021.0f < moby->pos.x
+            || moby->pos.y < 2.0f || 1021.0f < moby->pos.y
+            || moby->pos.z < 2.0f || 1021.0f < moby->pos.z) {
+            func_L01_0044AF78(moby, &pvars->velocity, 0, 0.0f, 0.0f, 1, 1, 3, 0.0f, 0.0f, 9.0f, 0.3f, -1, 0.0f, 0, 1, -1, 0, 0x1010001);
+            func_003C2880(moby);
         } else {
-            func_L01_00404808(func_L19_003B86E8, m);
+            func_L01_00404808(func_L19_003B86E8, moby);
         }
     }
 }

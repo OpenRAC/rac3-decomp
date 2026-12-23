@@ -28,14 +28,14 @@ typedef struct Slf_0066A690 {
     Vec4 q230;
     Vec4 q240;
     u8 pad250[0x2D0 - 0x250];
-    void *o2D0;
+    void *moby;
     u8 pad2D4[4];
-    void *p2D8;
+    void *driver;
     u8 pad2DC[4];
-    s32 w2E0;
+    s32 last_send_time;
     u8 pad2E4[0x2F8 - 0x2E4];
-    s32 w2F8;
-    s16 h2FC;
+    s32 flags;
+    s16 type;
     u8 pad2FE[2];
     u8 b300;
     u8 pad301[0x310 - 0x301];
@@ -51,47 +51,50 @@ extern void func_L39_006670C0(void *, s32, s32, s32, s32);
 extern void func_L39_0061FBC8(void *, void *, s32);
 extern void func_L39_0066A490(void *);
 
-void func_L39_0066A690(Slf_0066A690 *self, s32 arg1) {
-    s32 found = 0;
-    s32 r;
+/* Per-frame movement of a vehicle: when this console drives it, runs the class's drive callback,
+   updates the motion tracker and sends the state when it has moved or turned far enough or a
+   correction is due. Otherwise a remotely driven vehicle (flag 0x20) follows the received state. */
+void func_L39_0066A690(Slf_0066A690 *vehicle, s32 time) {
+    s32 send = 0;
+    s32 local_index;
 
-    if (self->w2F8 & 8) {
+    if (vehicle->flags & 8) {
         return;
     }
-    r = func_L39_0061BF68(self->p2D8);
-    if ((*(unsigned long *)&self->w2F8 & 6) == 6 || r >= 0) {
-        if (D_L39_0033AB08[self->h2FC].b != 0) {
-            ((Ent_0066A690 *)D_L39_0033AB08)[self->h2FC].b(self->o2D0);
+    local_index = func_L39_0061BF68(vehicle->driver);
+    if ((*(unsigned long *)&vehicle->flags & 6) == 6 || local_index >= 0) {
+        if (D_L39_0033AB08[vehicle->type].b != 0) {
+            ((Ent_0066A690 *)D_L39_0033AB08)[vehicle->type].b(vehicle->moby);
         }
-        if ((*(unsigned long *)&self->w2F8 & 0x802) == 0x802 && self->f310 == 0.0f && self->b300 == 0) {
-            self->w2F8 &= 0xFFFFF7F9;
-            func_L39_0061ECE0(self->v20, &self->q230, arg1);
-            found = 1;
-            self->w2F8 |= 8;
+        if ((*(unsigned long *)&vehicle->flags & 0x802) == 0x802 && vehicle->f310 == 0.0f && vehicle->b300 == 0) {
+            vehicle->flags &= 0xFFFFF7F9;
+            func_L39_0061ECE0(vehicle->v20, &vehicle->q230, time);
+            send = 1;
+            vehicle->flags |= 8;
         } else {
-            self->q120 = self->q230;
-            func_L39_0061F3F0(self->v20);
+            vehicle->q120 = vehicle->q230;
+            func_L39_0061F3F0(vehicle->v20);
         }
-        if (arg1 >= self->w2E0 + 0x43) {
-            f32 d = func_L01_0040E548(self->vB0, &self->q230);
-            if (self->p110->f14 < d) {
-                found = 1;
+        if (time >= vehicle->last_send_time + 0x43) {
+            f32 d = func_L01_0040E548(vehicle->vB0, &vehicle->q230);
+            if (vehicle->p110->f14 < d) {
+                send = 1;
             }
-            if (func_0038DBA0(self->q200.f[0], self->q240.f[0]) > 0.1f ||
-                func_0038DBA0(self->q200.f[1], self->q240.f[1]) > 0.1f ||
-                func_0038DBA0(self->q200.f[2], self->q240.f[2]) > 0.1f) {
-                found = 1;
+            if (func_0038DBA0(vehicle->q200.f[0], vehicle->q240.f[0]) > 0.1f ||
+                func_0038DBA0(vehicle->q200.f[1], vehicle->q240.f[1]) > 0.1f ||
+                func_0038DBA0(vehicle->q200.f[2], vehicle->q240.f[2]) > 0.1f) {
+                send = 1;
             }
         }
-        if (found != 0) {
-            func_L39_006670C0(self, arg1, 0, (self->w2F8 >> 3) & 1, 0);
-            self->q1F0 = self->q230;
-            self->w2E0 = arg1;
-            self->q200 = self->q240;
-            func_L39_0061FBC8(self->v20, &self->q1F0, arg1);
+        if (send != 0) {
+            func_L39_006670C0(vehicle, time, 0, (vehicle->flags >> 3) & 1, 0);
+            vehicle->q1F0 = vehicle->q230;
+            vehicle->last_send_time = time;
+            vehicle->q200 = vehicle->q240;
+            func_L39_0061FBC8(vehicle->v20, &vehicle->q1F0, time);
         }
-    } else if (self->w2F8 & 0x20) {
-        func_L39_0066A490(self);
+    } else if (vehicle->flags & 0x20) {
+        func_L39_0066A490(vehicle);
     }
 }
 /* localdecomp:end func_L39_0066A690 */
@@ -108,28 +111,28 @@ extern s32 func_L39_005B43C8(s32, s32);
 extern u8 *func_L01_004669B0(f32, f32, f32, f32, void *, s32, void *, u32, s32);
 
 /* from the shape of func_L01_0040D510 */
-void func_L39_0066A8C8(u8 *a0, u8 *a1) {
-    V_0066A8C8 vel;
-    V_0066A8C8 pt;
+void func_L39_0066A8C8(u8 *vehicle, u8 *moby) {
+    V_0066A8C8 velocity;
+    V_0066A8C8 pos;
     u8 *particle;
     u8 *data;
-    s32 r;
+    s32 size;
 
-    if (a1[0xBC] == 9 && *(s32 *)(a0 + 0x2E8) - 100 >= D_001A5DF8[0]) {
-        pt.q = *(u128_t *)(a1 + 0x10);
-        qzero(&vel);
-        pt.f[2] += 0.75f;
-        vel.f[2] += (func_L39_005B4410(0.0f, 1.25f) + 0.25f) * 0.020000001f;
-        particle = func_L01_004669B0(0.0f, 1.0f, 1.01f, 210000.0f, &pt, 1, &vel, 0x101010, 0);
+    if (moby[0xBC] == 9 && *(s32 *)(vehicle + 0x2E8) - 100 >= D_001A5DF8[0]) {
+        pos.q = *(u128_t *)(moby + 0x10);
+        qzero(&velocity);
+        pos.f[2] += 0.75f;
+        velocity.f[2] += (func_L39_005B4410(0.0f, 1.25f) + 0.25f) * 0.020000001f;
+        particle = func_L01_004669B0(0.0f, 1.0f, 1.01f, 210000.0f, &pos, 1, &velocity, 0x101010, 0);
         if (particle != 0) {
             particle[3] = 0x44;
             *(s16 *)(particle + 0xA) = (func_L39_005B43C8(0x3C, 0xA0) * 5 + 2) / 6;
             particle[9] = 100;
             data = particle + 0x20;
-            r = func_L39_005B43C8(1, 10);
+            size = func_L39_005B43C8(1, 10);
             *(s32 *)(data + 4) = 3;
             data[0xA] = 0x7F;
-            *(f32 *)(data + 0x1C) = (r * 5 + 2) / 6;
+            *(f32 *)(data + 0x1C) = (size * 5 + 2) / 6;
             data[0xB] = particle[0xA];
         }
     }
@@ -153,31 +156,34 @@ extern void func_L01_003D8E60(void *, void *, f32, f32, f32, s32, s32, s32, s32,
 extern void func_L01_003303B8(void *, s32, s32, s32, s32, s32, s32, s32, f32, f32, f32, f32,
                               s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32);
 
-void func_L39_0066AA50(Slf_0066AA50 *self, Obj_0066AA50 *obj, s32 arg2, s32 *arg3) {
+/* While the moby is in state 9 with at least 100 frames left, emits particles at three of its
+   points (ids in arg3), and picks a point for a small extra explosion: none when rand_below(15)
+   is nonzero, else rand_below(arg2). */
+void func_L39_0066AA50(Slf_0066AA50 *vehicle, Obj_0066AA50 *moby, s32 burst_choices, s32 *point_ids) {
     s32 i;
-    s32 idx;
-    f32 v90[4];
-    Vec4 a;
+    s32 burst_index;
+    f32 point[4];
+    Vec4 velocity;
     Vec4 b;
-    f32 d;
+    f32 size;
 
-    if (obj->bBC != 9) {
+    if (moby->bBC != 9) {
         return;
     }
-    if (self->w2E8 - 100 < D_001A5DF8[0]) {
+    if (vehicle->w2E8 - 100 < D_001A5DF8[0]) {
         return;
     }
-    idx = func_L39_005B4398(15) ? -1 : func_L39_005B4398(arg2);
+    burst_index = func_L39_005B4398(15) ? -1 : func_L39_005B4398(burst_choices);
     b.q = 0;
     b.f[2] = D_001DAB08_sda * 0.020000001f;
-    a.q = b.q;
+    velocity.q = b.q;
     for (i = 0; i < 3; i++) {
-        d = func_L39_005B4410(D_001DAB00_sda, D_001DAB00_sda + 0.3f);
-        func_003C2F58(obj, arg3[i], v90);
-        func_L01_003D8E60(v90, &a, -100000.0f, d, D_001DAB04_sda, 10, 2, 0, 2, 0x40, 0);
-        func_L01_003D8E60(v90, &a, -100000.0f, d, D_001DAB04_sda, 20, 2, 0, 2, 0x40, 0);
-        if (idx == i) {
-            func_L01_003303B8(v90, 0, 5, 0, 5, 10, 0, 0, 0.5f, 0.0f, 0.0f, 2.0f,
+        size = func_L39_005B4410(D_001DAB00_sda, D_001DAB00_sda + 0.3f);
+        func_003C2F58(moby, point_ids[i], point);
+        func_L01_003D8E60(point, &velocity, -100000.0f, size, D_001DAB04_sda, 10, 2, 0, 2, 0x40, 0);
+        func_L01_003D8E60(point, &velocity, -100000.0f, size, D_001DAB04_sda, 20, 2, 0, 2, 0x40, 0);
+        if (burst_index == i) {
+            func_L01_003303B8(point, 0, 5, 0, 5, 10, 0, 0, 0.5f, 0.0f, 0.0f, 2.0f,
                               0, 1, 0, 0, 0, 0, 0x1010000, 0, 0x388EF7, 0x63F7, 0x407FFF, 0x20FF, 0x8FFF, 0x3064FF, 0x7F60A0FF, 0x280000FF, 0x3064FF, 0);
         }
     }
@@ -194,31 +200,33 @@ typedef struct {
 } S_0066ACA8;
 extern RGB_0066ACA8 D_L39_002462A8[1];
 extern void func_L01_0043B9E8(void *, s32, s32, s32);
-void func_L39_0066ACA8(S_0066ACA8 *self, s32 idx) {
+/* Tints the vehicle moby for a team: blue or red (teams 0 and 1), or the team color table entry
+   for the others. Type 0 takes the packed color at moby +0x78, other types use moby_set_colour. */
+void func_L39_0066ACA8(S_0066ACA8 *vehicle, s32 team) {
     s32 r, g, b;
-    if (idx == 0) {
-        if (self->h2FC == 0) {
+    if (team == 0) {
+        if (vehicle->h2FC == 0) {
             r = 10; g = 10; b = 250;
         } else {
             r = 60; g = 60; b = 100;
         }
-    } else if (idx == 1) {
-        if (self->h2FC == idx) {
+    } else if (team == 1) {
+        if (vehicle->h2FC == team) {
             r = 120; g = 15; b = 0;
-        } else if (self->h2FC == 0) {
+        } else if (vehicle->h2FC == 0) {
             r = 250; g = 10; b = 10;
         } else {
             r = 100; g = 60; b = 60;
         }
     } else {
-        r = D_L39_002462A8[idx].r;
-        g = D_L39_002462A8[idx].g;
-        b = D_L39_002462A8[idx].b;
+        r = D_L39_002462A8[team].r;
+        g = D_L39_002462A8[team].g;
+        b = D_L39_002462A8[team].b;
     }
-    if (self->h2FC == 0) {
-        *(s32 *)(self->w2D0 + 0x78) = (b << 16) | (g << 8) | r;
+    if (vehicle->h2FC == 0) {
+        *(s32 *)(vehicle->w2D0 + 0x78) = (b << 16) | (g << 8) | r;
     } else {
-        func_L01_0043B9E8(self->w2D0, r, g, b);
+        func_L01_0043B9E8(vehicle->w2D0, r, g, b);
     }
 }
 /* localdecomp:end func_L39_0066ACA8 */

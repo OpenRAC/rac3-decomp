@@ -12,11 +12,13 @@ __asm__(".extern D_L03_001DE824, 16");
 extern f32 D_L03_001DE828[4];
 __asm__(".extern D_L03_001DE828, 16");
 void func_L01_00450DE8(void *q, void *p, f32 a, f32 b, f32 c);
-void func_L03_003AF7F0(void *self) {
-    char *s = (char *)self;
-    char *t = *(char **)(s + 0x68);
-    char *q = D_L03_001DF99C + (*(int *)(t + 0x15C) << 8);
-    *(f32 *)(s + 0xF8) = *(f32 *)(q + 0xF8);
-    func_L01_00450DE8(q, s + 0x10, D_001DE820_sda, D_L03_001DE824[0], D_L03_001DE828[0]);
+/* Keeps the moby attached to the moby indexed at pvars+0x15C: copies its yaw and places this one
+   at a fixed offset in its space. */
+void func_L03_003AF7F0(void *moby_ptr) {
+    char *moby = (char *)moby_ptr;
+    char *pvars = *(char **)(moby + 0x68);
+    char *seat = D_L03_001DF99C + (*(int *)(pvars + 0x15C) << 8);
+    *(f32 *)(moby + 0xF8) = *(f32 *)(seat + 0xF8);
+    func_L01_00450DE8(seat, moby + 0x10, D_001DE820_sda, D_L03_001DE824[0], D_L03_001DE828[0]);
 }
 /* localdecomp:end func_L03_003AF7F0 */

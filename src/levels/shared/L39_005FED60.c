@@ -32,16 +32,20 @@ extern void func_0038CE20(void *, void *, f32);
 extern void func_0038CF68(void *, void *, f32);
 extern void func_L01_004C8668(s32);
 
-s32 func_L39_005FED60(u8 *m, vu0_v4 *from, vu0_v4 *dir, vu0_v4 *out, void *a4, void *a5, s32 a6,
-                      s32 *a7, f32 step, s32 *hitp, s32 n) {
-    vu0_v4 p;
-    vu0_v4 d;
+/* Simulates a projectile from from with velocity dir under gravity step and tests the path for
+   collision, ten steps at a time. On a hit it returns 1 with the impact point in out, the
+   surface normal in a4 and, if asked, the collision's material in hitp; a6 asks for the last
+   position on a miss. */
+s32 func_L39_005FED60(u8 *hero, vu0_v4 *from, vu0_v4 *dir, vu0_v4 *out, void *normal, void *ignore_moby, s32 keep_end_on_miss,
+                      s32 *out_hit_field, f32 step, s32 *out_material, s32 skip_steps) {
+    vu0_v4 pos;
+    vu0_v4 velocity;
     vu0_v4 start;
     Owner_005FED60 owner;
     s32 timer;
     s32 result;
-    s32 id;
-    f32 lim;
+    s32 gravity_slot;
+    f32 max_drop;
     s32 k;
     s32 i;
 
@@ -50,62 +54,62 @@ s32 func_L39_005FED60(u8 *m, vu0_v4 *from, vu0_v4 *dir, vu0_v4 *out, void *a4, v
         return 0;
     }
     owner.pos = *from;
-    id = func_L39_005FF538_005FED60((u8 *)&owner, 0, 1.0f, 1.0f, 1.0f);
-    p = *from;
-    d = *dir;
-    start = p;
-    for (k = 0; k < n; k++) {
-        func_L19_003B1A70(id, &d, 0);
-        vec_add_ab(&p, &p, &d);
-        owner.pos = p;
-        func_L39_005FF060(m, &p, &d, step);
+    gravity_slot = func_L39_005FF538_005FED60((u8 *)&owner, 0, 1.0f, 1.0f, 1.0f);
+    pos = *from;
+    velocity = *dir;
+    start = pos;
+    for (k = 0; k < skip_steps; k++) {
+        func_L19_003B1A70(gravity_slot, &velocity, 0);
+        vec_add_ab(&pos, &pos, &velocity);
+        owner.pos = pos;
+        func_L39_005FF060(hero, &pos, &velocity, step);
     }
     timer = 250;
-    lim = 20.0f;
+    max_drop = 20.0f;
     while (func_0038CAD0(&timer) == 0) {
-        s32 fl;
+        s32 coll_flags;
 
-        start = p;
+        start = pos;
         for (i = 0; i < 10; i++) {
-            func_L19_003B1A70(id, &d, 0);
-            vec_add_ab(&p, &p, &d);
-            owner.pos = p;
-            func_L39_005FF060(m, &p, &d, step);
+            func_L19_003B1A70(gravity_slot, &velocity, 0);
+            vec_add_ab(&pos, &pos, &velocity);
+            owner.pos = pos;
+            func_L39_005FF060(hero, &pos, &velocity, step);
         }
-        fl = 0x10;
+        coll_flags = 0x10;
         if (D_L39_002412DC == 0x30) {
-            fl = 0;
+            coll_flags = 0;
         }
-        if (func_003D3CB0(&start, &p, fl | 2, a5, 0) != 0) {
+        if (func_003D3CB0(&start, &pos, coll_flags | 2, ignore_moby, 0) != 0) {
             s32 r = func_003D5630();
             if (D_L39_0025F740.w1C > 0 || r != -1) {
-                if (hitp != 0) {
-                    *hitp = r;
+                if (out_material != 0) {
+                    *out_material = r;
                 }
                 *out = D_L39_0025F740.v20;
                 goto done;
             }
         }
-        if (fabs_asm(from->z - p.z) > lim) {
+        if (fabs_asm(from->z - pos.z) > max_drop) {
             timer = 0;
             break;
         }
     }
 done:
     if (timer != 0) {
-        func_0038CE20(a4, &D_L39_0025F740.v40, 0.0009765625f);
-        func_0038CF68(a4, a4, 1.0f);
-        if (a7 != 0) {
-            *a7 = D_L39_0025F740.w18;
+        func_0038CE20(normal, &D_L39_0025F740.v40, 0.0009765625f);
+        func_0038CF68(normal, normal, 1.0f);
+        if (out_hit_field != 0) {
+            *out_hit_field = D_L39_0025F740.w18;
         }
-        vec_sub_ab(&start, out, (u8 *)m + 0x23A0);
+        vec_sub_ab(&start, out, (u8 *)hero + 0x23A0);
         func_0038CE20(&start, &start, 0.94f);
         result = 1;
-        vec_add_ab(out, &start, (u8 *)m + 0x23A0);
-    } else if (a6 != 0) {
-        *out = p;
+        vec_add_ab(out, &start, (u8 *)hero + 0x23A0);
+    } else if (keep_end_on_miss != 0) {
+        *out = pos;
     }
-    func_L01_004C8668(id);
+    func_L01_004C8668(gravity_slot);
     return result;
 }
 /* localdecomp:end func_L39_005FED60 */

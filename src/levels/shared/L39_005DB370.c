@@ -11,6 +11,8 @@ extern s32 func_L01_00517538(s32, f32, f32);
 extern void func_L39_005DB618(void);
 extern void func_L39_005DB700(void);
 
+/* Places and sizes the player HUD's elements for the layouts other than two views, then applies
+   the gauge layout for one view or for more. */
 void func_L39_005DB370(void)
 {
     func_L01_00516470(0x20006, 0.076f, 0.08885f);
@@ -66,6 +68,7 @@ extern f32 D_001D8070_sda;
 extern s32 func_L01_00516470(s32, f32, f32);
 extern s32 func_L01_00517538(s32, f32, f32);
 
+/* Places the HUD's label, gauge and bar elements for a single view. */
 void func_L39_005DB618(void) {
     func_L01_00516470(0x2000A, D_001D8044_sda, D_001D8048_sda);
     func_L01_00517538(0x2000A, D_001D804C_sda, D_001D8050_sda);
@@ -108,6 +111,8 @@ extern f32 D_001D80A0_sda;
 extern s32 func_L01_00516470(s32, f32, f32);
 extern s32 func_L01_00517538(s32, f32, f32);
 
+/* Places the HUD's label, gauge and bar elements for the multi-view layout that is not two
+   views. */
 void func_L39_005DB700(void) {
     func_L01_00517538(0x20005, 0.5f, 0.5f);
     func_L01_00516470(0x2000A, D_001D8074_sda, D_001D8078_sda);
@@ -203,6 +208,7 @@ extern f32 D_001D8138_sda;
 extern s32 func_L01_00516470(s32, f32, f32);
 extern s32 func_L01_00517538(s32, f32, f32);
 
+/* Places and sizes all the player HUD's elements for the two-view layout, from tunable globals. */
 void func_L39_005DB800(void)
 {
     func_L01_00516470(0x20004, D_001D80A4_sda, D_001D80A8_sda);

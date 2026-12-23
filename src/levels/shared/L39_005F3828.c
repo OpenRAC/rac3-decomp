@@ -8,15 +8,17 @@ extern u8 D_001FE020[];
 extern Slot D_L39_002B8DA0[12];
 extern void func_L39_005F3B18(Slot *p);
 
+/* Runs the callback of every entry in the sound state's callback table, then updates the active
+   line emitters (12 of them). */
 void func_L39_005F3828(void) {
-    s32 i;
-    for (i = 0; i < ((CallbackGlobals *)D_001FE020)->count; i++) {
-        u8 *entry = (u8 *)(i * 0x90 + (s32)((CallbackGlobals *)D_001FE020)->table);
+    s32 index;
+    for (index = 0; index < ((CallbackGlobals *)D_001FE020)->count; index++) {
+        u8 *entry = (u8 *)(index * 0x90 + (s32)((CallbackGlobals *)D_001FE020)->table);
         void (*callback)(u8 *) = *(void (**)(u8 *))(entry + 4);
         if (callback) callback(entry);
     }
-    for (i = 0; i < 12; i++) {
-        if (D_L39_002B8DA0[i].active) func_L39_005F3B18(&D_L39_002B8DA0[i]);
+    for (index = 0; index < 12; index++) {
+        if (D_L39_002B8DA0[index].active) func_L39_005F3B18(&D_L39_002B8DA0[index]);
     }
 }
 /* localdecomp:end func_L39_005F3828 */
@@ -34,21 +36,23 @@ typedef struct {
 } S_5F38D0;
 
 /* from rac2-decomp's func_L00_0035F8D0 */
-void func_L39_005F38D0(int value60, int selector68, int value64, int axis69, int mode6A)
+/* Records the requested reverb type, depth, delay and feedback in the sound state, marking what
+   changed so the next sound update applies it. */
+void func_L39_005F38D0(int value_b0, int reverb_type, int depth, int delay, int feedback)
 {
     S_5F38D0 *state = (S_5F38D0 *)D_001FE020;
-    state->value_B0 = value60;
-    if (state->selector_40 != selector68) {
-        state->selector_40 = selector68;
+    state->value_B0 = value_b0;
+    if (state->selector_40 != reverb_type) {
+        state->selector_40 = reverb_type;
         state->dirty_43 |= 1;
     }
-    if (state->value_B4 != value64) {
-        state->value_B4 = value64;
+    if (state->value_B4 != depth) {
+        state->value_B4 = depth;
         state->dirty_43 |= 4;
     }
-    if (state->axis_41 != axis69 || state->mode_42 != mode6A) {
-        state->mode_42 = mode6A;
-        state->axis_41 = axis69;
+    if (state->axis_41 != delay || state->mode_42 != feedback) {
+        state->mode_42 = feedback;
+        state->axis_41 = delay;
         state->dirty_43 |= 2;
     }
 }
@@ -66,9 +70,11 @@ extern void func_00193DF0(void);
 extern s32 func_00139E08(s32);
 extern void func_003A5620(void);
 
+/* Stops all sounds, waits up to 180 pumps for the driver, then clears the listener history and
+   every sound slot. */
 void func_L39_005F3948(void) {
     s32 i;
-    u8 *p;
+    u8 *slot;
 
     func_00194670();
     func_00193590();
@@ -84,12 +90,12 @@ void func_L39_005F3948(void) {
     for (i = 3; i >= 0; i--) {
         qzero(D_001FE070 + i * 0x10);
     }
-    p = D_001FE020;
-    *(s32 *)(p + 0x48) = 0;
+    slot = D_001FE020;
+    *(s32 *)(slot + 0x48) = 0;
     for (i = 0x33; i >= 0; i--) {
-        *(s32 *)(p + 0xC0) = 0;
-        p[0xD0] = 0;
-        p += 0x80;
+        *(s32 *)(slot + 0xC0) = 0;
+        slot[0xD0] = 0;
+        slot += 0x80;
     }
     func_003A5620();
 }

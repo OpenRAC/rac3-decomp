@@ -19,34 +19,37 @@ typedef struct {
     u8 b4B;
 } Vars_3B22E0;
 
-u8 *func_L31_003B3D38(s32 n, u8 **arr, s32 unused, f32 x, s32 c, s32 d, f32 y) {
+/* Spawns a class 7383 moby at the first of a list of mobys and stores the count and settings in
+   its pvars; for filled slots, entries of the list are appended to its own list by random
+   chance. Returns it, or 0. */
+u8 *func_L31_003B3D38(s32 count, u8 **list, s32 unused, f32 setting_40, s32 setting_48, s32 setting_49, f32 setting_44) {
     u8 *moby;
-    Vars_3B22E0 *v;
-    s32 lim;
+    Vars_3B22E0 *vars;
+    s32 chance;
     s32 i;
 
     moby = func_003C24B0(7383, 80);
     if (moby == 0) return 0;
-    if (n == 0 || arr == 0) return 0;
-    if (arr[0] == 0) return 0;
-    v = *(Vars_3B22E0 **)(moby + 104);
+    if (count == 0 || list == 0) return 0;
+    if (list[0] == 0) return 0;
+    vars = *(Vars_3B22E0 **)(moby + 104);
     {
         s32 k = 255;
         *(s16 *)(moby + 50) = k;
         moby[48] = k;
     }
-    *(u128_3B22E0 *)(moby + 16) = *(u128_3B22E0 *)(arr[0] + 16);
-    v->b48 = c;
-    v->b49 = d;
-    v->b4A = 1;
-    v->b4B = 0;
-    v->f40 = x;
-    v->f44 = y;
-    lim = D_L31_001DEC74;
-    v->count = n;
-    for (i = 0; i < n; i++) {
-        if (v->list[i] != 0 && func_00382468(100) < lim) {
-            v->list[v->count] = (s32)arr[i];
+    *(u128_3B22E0 *)(moby + 16) = *(u128_3B22E0 *)(list[0] + 16);
+    vars->b48 = setting_48;
+    vars->b49 = setting_49;
+    vars->b4A = 1;
+    vars->b4B = 0;
+    vars->f40 = setting_40;
+    vars->f44 = setting_44;
+    chance = D_L31_001DEC74;
+    vars->count = count;
+    for (i = 0; i < count; i++) {
+        if (vars->list[i] != 0 && func_00382468(100) < chance) {
+            vars->list[vars->count] = (s32)list[i];
         }
     }
     func_L01_004450F0(moby, 0, -1);

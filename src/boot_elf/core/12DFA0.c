@@ -314,38 +314,43 @@ extern s32 func_00122810(void *, s32, s32, void *, s32, void *, s32, void *, voi
 
 /* localdecomp:start func_0012DFA0 */
 typedef struct Pkt_12DFA0 {
-    s32 n0;
-    s32 n1;
-    u8 *d0;
-    u8 *d1;
-    u8 a0[0x40];
-    u8 a1[0x40];
+    s32 head_size;
+    s32 tail_size;
+    u8 *head_dest;
+    u8 *tail_dest;
+    u8 head_bytes[0x40];
+    u8 tail_bytes[0x40];
 } Pkt_12DFA0;
 extern s32 D_00141540;
 
-void func_0012DFA0(u32 p) {
+/* Completion callback for a memory card read. Copies the unaligned leading and trailing bytes
+   returned in the reply block into the destination buffer, then signals that the command has
+   finished. */
+void func_0012DFA0(u32 reply_addr) {
     extern void func_0011EE50(s32);
-    Pkt_12DFA0 *q = (Pkt_12DFA0 *)(p | 0x20000000);
-    u8 *d;
-    u8 *da;
+    /* Bit 29 selects the uncached view of memory, so the data written by the IOP is read
+       directly. */
+    Pkt_12DFA0 *reply = (Pkt_12DFA0 *)(reply_addr | 0x20000000);
+    u8 *dest;
+    u8 *dest_uncached;
     s32 i;
 
-    if (q->n0 != 0) {
-        d = q->d0;
-        da = (u8 *)((u32)d | 0x20000000);
-        for (i = 0; i < q->n0; i++) {
-            u8 c = q->a0[i];
-            *d++ = c;
-            *da++ = c;
+    if (reply->head_size != 0) {
+        dest = reply->head_dest;
+        dest_uncached = (u8 *)((u32)dest | 0x20000000);
+        for (i = 0; i < reply->head_size; i++) {
+            u8 byte = reply->head_bytes[i];
+            *dest++ = byte;
+            *dest_uncached++ = byte;
         }
     }
-    if (q->n1 != 0) {
-        d = q->d1;
-        da = (u8 *)((u32)d | 0x20000000);
-        for (i = 0; i < q->n1; i++) {
-            u8 c = q->a1[i];
-            *d++ = c;
-            *da++ = c;
+    if (reply->tail_size != 0) {
+        dest = reply->tail_dest;
+        dest_uncached = (u8 *)((u32)dest | 0x20000000);
+        for (i = 0; i < reply->tail_size; i++) {
+            u8 byte = reply->tail_bytes[i];
+            *dest++ = byte;
+            *dest_uncached++ = byte;
         }
     }
     func_0011EE50(D_00141540);

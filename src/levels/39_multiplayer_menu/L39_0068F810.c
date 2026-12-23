@@ -48,13 +48,13 @@ typedef struct List_0068F810 {
 
 typedef struct Self_0068F810 {
     u8 pad0[0x110];
-    Obj_0068F810 *menu;
+    Obj_0068F810 *list_widget;
     u8 pad114[0x2A8 - 0x114];
     u8 dirty;
     u8 pad2A9[3];
     s32 stamp;
     s32 count;
-    s32 ids[64];
+    s32 player_ids[64];
 } Self_0068F810;
 
 __asm__(".extern D_L39_0024D760, 16");
@@ -64,54 +64,54 @@ extern void func_L39_005958F8(u8 *, u8 *, s32);
 extern s32 func_00120884(u8 *);
 extern u8 D_L39_004AE3A0[][0x40];
 
-void func_L39_0068F810(Self_0068F810 *self)
+void func_L39_0068F810(Self_0068F810 *menu)
 {
     u8 *names[64];
     List_0068F810 *ignored = ((List_0068F810 **)D_L39_0024D760)[0x40 / 4];
     Entry_0068F810 *entry = 0;
-    s32 selected;
-    s32 cur_id;
+    s32 new_row;
+    s32 selected_id;
     s32 i;
-    s32 row;
+    s32 selected_row;
     Item_0068F810 *item;
     u8 *name;
 
     if (ignored->active && ignored->index >= 0) {
         entry = &ignored->entries[ignored->index];
     }
-    if (self->dirty == 1 && !ignored->busy) {
+    if (menu->dirty == 1 && !ignored->busy) {
         func_L39_006D5D68(ignored);
-        self->stamp = ignored->stamp;
-        self->dirty = 0;
+        menu->stamp = ignored->stamp;
+        menu->dirty = 0;
     }
-    if (entry != 0 && ignored->stamp != self->stamp) {
-        self->stamp = ignored->stamp;
-        self->count = entry->count;
-        if (self->count > 64) {
-            self->count = 64;
+    if (entry != 0 && ignored->stamp != menu->stamp) {
+        menu->stamp = ignored->stamp;
+        menu->count = entry->count;
+        if (menu->count > 64) {
+            menu->count = 64;
         }
-        cur_id = -1;
-        selected = 0;
-        row = self->menu->vt->f8C(self->menu);
-        if (row != -1) {
-            cur_id = self->ids[row];
+        selected_id = -1;
+        new_row = 0;
+        selected_row = menu->list_widget->vt->f8C(menu->list_widget);
+        if (selected_row != -1) {
+            selected_id = menu->player_ids[selected_row];
         }
-        for (i = 0; i < self->count; i++) {
+        for (i = 0; i < menu->count; i++) {
             item = entry->items[i];
             name = item->name;
             func_L39_005958F8(D_L39_004AE3A0[i], name, func_00120884(name));
             names[i] = D_L39_004AE3A0[i];
-            self->ids[i] = item->id;
-            if (cur_id == item->id) {
-                selected = i;
+            menu->player_ids[i] = item->id;
+            if (selected_id == item->id) {
+                new_row = i;
             }
         }
-        self->menu->vt->f6C(self->menu, self->count, names);
-        self->menu->vt->f88(self->menu, selected);
-        if (self->count > 0) {
-            self->menu->vt->f20(self->menu, 3, 0);
+        menu->list_widget->vt->f6C(menu->list_widget, menu->count, names);
+        menu->list_widget->vt->f88(menu->list_widget, new_row);
+        if (menu->count > 0) {
+            menu->list_widget->vt->f20(menu->list_widget, 3, 0);
         } else {
-            self->menu->vt->f20(self->menu, 2, 0);
+            menu->list_widget->vt->f20(menu->list_widget, 2, 0);
         }
     }
 }
@@ -125,16 +125,16 @@ void func_L39_0068F810(Self_0068F810 *self)
  */
 void func_L39_0068FA28(char *menu) {
     char **widgets = (char **)(menu + 0x124);
-    s32 i;
+    s32 remaining;
 
     *(s32 *)(menu + 0x3B8) = -1;
-    i = 5;
+    remaining = 5;
     do {
         char *widget;
-        i--;
+        remaining--;
         widget = *widgets;
         (*(void (**)(char *))((*(char **)(widget + 0x60)) + 0xB4))(widget);
         widgets++;
-    } while (i >= 0);
+    } while (remaining >= 0);
 }
 /* localdecomp:end func_L39_0068FA28 */

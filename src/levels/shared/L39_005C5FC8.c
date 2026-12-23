@@ -6,28 +6,31 @@ typedef int u128_t __attribute__((mode(TI)));
 extern void *func_003CD108(s32);
 extern s32 func_0019D510();
 extern u8 *D_L39_00296828[];
-void *func_L39_005C5FC8(u128_t *a, u128_t *b, s32 c, s32 d, s32 e, s32 f, s32 g, s32 flag) {
-    u8 *p = func_003CD108(4);
-    u8 *s;
-    if (p != 0) {
-        *(u128_t *)(p + 0x10) = *a;
-        p[9] = 0xA4;
-        *(s32 *)(p + 4) = c;
-        p[3] = flag ? 0x48 : 0x44;
-        p[1] = 0;
-        p[2] = D_L39_00296828[0][0];
-        p[8] = func_0019D510();
-        s = p + 0x20;
-        *(s32 *)(p + 0xC) = 0;
-        *(u128_t *)(p + 0x10) = *a;
-        *(u128_t *)(p + 0x20) = *b;
-        *(s16 *)(p + 0xA) = e;
-        *(s32 *)(s + 0x1C) = e;
-        *(s32 *)(s + 0x10) = c;
-        *(s32 *)(s + 0x14) = d;
-        *(s16 *)(s + 0x18) = g;
-        *(s16 *)(s + 0x1A) = f;
+/* Spawns a type 4 particle at a position with a second vector (probably its velocity), color and
+   lifetime; the last argument picks blend 0x48 over 0x44. Returns the particle, or 0 if none is
+   free. */
+void *func_L39_005C5FC8(u128_t *position, u128_t *velocity, s32 color, s32 d, s32 life, s32 f, s32 g, s32 additive) {
+    u8 *particle = func_003CD108(4);
+    u8 *data;
+    if (particle != 0) {
+        *(u128_t *)(particle + 0x10) = *position;
+        particle[9] = 0xA4;
+        *(s32 *)(particle + 4) = color;
+        particle[3] = additive ? 0x48 : 0x44;
+        particle[1] = 0;
+        particle[2] = D_L39_00296828[0][0];
+        particle[8] = func_0019D510();
+        data = particle + 0x20;
+        *(s32 *)(particle + 0xC) = 0;
+        *(u128_t *)(particle + 0x10) = *position;
+        *(u128_t *)(particle + 0x20) = *velocity;
+        *(s16 *)(particle + 0xA) = life;
+        *(s32 *)(data + 0x1C) = life;
+        *(s32 *)(data + 0x10) = color;
+        *(s32 *)(data + 0x14) = d;
+        *(s16 *)(data + 0x18) = g;
+        *(s16 *)(data + 0x1A) = f;
     }
-    return p;
+    return particle;
 }
 /* localdecomp:end func_L39_005C5FC8 */

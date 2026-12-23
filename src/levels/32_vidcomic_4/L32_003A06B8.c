@@ -57,79 +57,82 @@ __asm__(".extern D_L32_001DE698, 8");
 
 typedef struct {
     u8 pad0[0x1C0];
-    vu0_q f1C0;
-    f32 f1D0[3];
+    vu0_q target;
+    f32 ribbon_angles[3];
     u8 pad1DC[0x1EC - 0x1DC];
-    s32 f1EC;
-    f32 f1F0;
-    s32 f1F4;
+    s32 strike_frame;
+    f32 beam_length;
+    s32 sound_slot;
     u8 pad1F8[0x220 - 0x1F8];
-    s32 f220;
+    s32 timer;
 } Vars_003A06B8;
 
-void func_L32_003A06B8(void *arg0) {
-    Vars_003A06B8 *p;
+/* Ring state 2, the beam attack: lengthens the beam towards its target, records where it strikes
+   and spreads the ground wave from there, loops the beam's sound while it lasts and queues the
+   drawing. Goes to ring state 4 when the timer ends after a strike. */
+void func_L32_003A06B8(void *moby) {
+    Vars_003A06B8 *pvars;
     f32 one;
-    f32 f;
-    f32 a;
+    f32 progress;
+    f32 spin;
     s32 i;
-    u8 *q;
-    vu0_v4 tmp;
+    u8 *slot;
+    vu0_v4 beam_end;
 
-    p = *(Vars_003A06B8 **)((u8 *)arg0 + 0x68);
+    pvars = *(Vars_003A06B8 **)((u8 *)moby + 0x68);
     one = 1.0f;
-    f = func_L03_0034B440(1, 0, 0, (f32)p->f220, (f32)D_L32_001DE6E4, one);
-    a = func_003C4088(D_L32_001DE6D0, D_L32_001DE6D4, f);
-    func_L32_003A25B0(arg0, a, func_003C4088(D_L32_001DE6C4, D_L32_001DE6C8, f));
-    func_L32_003A2508(arg0, one, 2);
+    progress = func_L03_0034B440(1, 0, 0, (f32)pvars->timer, (f32)D_L32_001DE6E4, one);
+    spin = func_003C4088(D_L32_001DE6D0, D_L32_001DE6D4, progress);
+    func_L32_003A25B0(moby, spin, func_003C4088(D_L32_001DE6C4, D_L32_001DE6C8, progress));
+    func_L32_003A2508(moby, one, 2);
     for (i = 0; i < 3; i++) {
-        p->f1D0[i] += D_L32_001DE698[i];
-        if (D_L32_001DE688[i] < p->f1D0[i]) {
-            p->f1D0[i] -= D_L32_001DE688[i];
+        pvars->ribbon_angles[i] += D_L32_001DE698[i];
+        if (D_L32_001DE688[i] < pvars->ribbon_angles[i]) {
+            pvars->ribbon_angles[i] -= D_L32_001DE688[i];
         }
     }
-    func_L30_0034C8A8(D_L32_001E2240_003A06B8, arg0);
-    func_L30_0034C8A8(D_L32_001E2240_003A06B8, arg0);
-    p->f1F0 += D_L32_001DE674;
-    if (35.0f < p->f1F0) {
-        p->f1F0 = 35.0f;
+    func_L30_0034C8A8(D_L32_001E2240_003A06B8, moby);
+    func_L30_0034C8A8(D_L32_001E2240_003A06B8, moby);
+    pvars->beam_length += D_L32_001DE674;
+    if (35.0f < pvars->beam_length) {
+        pvars->beam_length = 35.0f;
     }
-    vec_sub_ba(&tmp, &p->f1C0, (u8 *)arg0 + 0x10);
-    func_0038CF68(&tmp, &tmp, p->f1F0);
-    vec_add_ab(&tmp, &tmp, (u8 *)arg0 + 0x10);
-    if (func_003D3CB0((u8 *)arg0 + 0x10, &tmp, 2, arg0, 0) != 0) {
-        if (p->f1EC == 0) {
-            p->f1EC = D_L32_001DF9C0;
-            p->f1C0 = D_L32_001E99A0;
+    vec_sub_ba(&beam_end, &pvars->target, (u8 *)moby + 0x10);
+    func_0038CF68(&beam_end, &beam_end, pvars->beam_length);
+    vec_add_ab(&beam_end, &beam_end, (u8 *)moby + 0x10);
+    if (func_003D3CB0((u8 *)moby + 0x10, &beam_end, 2, moby, 0) != 0) {
+        if (pvars->strike_frame == 0) {
+            pvars->strike_frame = D_L32_001DF9C0;
+            pvars->target = D_L32_001E99A0;
         }
         if (func_0038CAD0(D_L32_001E2224) == 0 && D_L32_001E222C < D_L32_001DE810) {
             D_L32_001E2224[2] = D_L32_001E222C + D_L32_001DE7E4;
         }
-        func_L32_003A2830(arg0);
-        if (func_0038CAD0(&p->f220) != 0) {
-            func_L32_003A14C8(arg0, 4);
+        func_L32_003A2830(moby);
+        if (func_0038CAD0(&pvars->timer) != 0) {
+            func_L32_003A14C8(moby, 4);
         }
     }
-    if (D_L32_001DE6E4 - D_L32_001DE6E0 < p->f220) {
-        s32 idx = p->f1F4;
-        if (idx == -1 || (q = D_001A30B0 + (idx << 7), *(void **)(q + 0xDC) != arg0) || *(u8 *)(q + 0xD0) == 0) {
-            p->f1F4 = func_003A52A0(3, 4, arg0);
+    if (D_L32_001DE6E4 - D_L32_001DE6E0 < pvars->timer) {
+        s32 idx = pvars->sound_slot;
+        if (idx == -1 || (slot = D_001A30B0 + (idx << 7), *(void **)(slot + 0xDC) != moby) || *(u8 *)(slot + 0xD0) == 0) {
+            pvars->sound_slot = func_003A52A0(3, 4, moby);
         }
-        func_L32_003A3420(arg0, func_L03_0034B440(1, 0, 0, (f32)(p->f220 - (D_L32_001DE6E4 - D_L32_001DE6E0)),
+        func_L32_003A3420(moby, func_L03_0034B440(1, 0, 0, (f32)(pvars->timer - (D_L32_001DE6E4 - D_L32_001DE6E0)),
                                                   (f32)D_L32_001DE6E0, 1.0f));
-        if (p->f1EC != 0) {
-            func_L32_003A3CA8(arg0);
+        if (pvars->strike_frame != 0) {
+            func_L32_003A3CA8(moby);
         }
     } else {
-        s32 idx = p->f1F4;
+        s32 idx = pvars->sound_slot;
         if (idx != -1) {
-            q = D_001A30B0 + (idx << 7);
-            if (*(void **)(q + 0xDC) == arg0 && *(u8 *)(q + 0xD0) != 0) {
+            slot = D_001A30B0 + (idx << 7);
+            if (*(void **)(slot + 0xDC) == moby && *(u8 *)(slot + 0xD0) != 0) {
                 func_003A4F28(idx);
             }
         }
-        p->f1F4 = -1;
+        pvars->sound_slot = -1;
     }
-    func_L01_00404A10(func_L32_003A3E70, arg0);
+    func_L01_00404A10(func_L32_003A3E70, moby);
 }
 /* localdecomp:end func_L32_003A06B8 */

@@ -19,6 +19,8 @@ extern void *memcpy(void *, const void *, unsigned int);
 int func_0039E788(char *a0);
 
 /* from rac2-decomp's func_0029B0B0, renamed, constants adapted */
+/* Fills the menu's summary of one save entry (slot, entry) from the save image at src: a damaged
+   flag from the section checksum, four values and an 8-byte time stamp. */
 void func_L39_005A88B0(char *src, int slot, int entry)
 {
     D_001A43E0[slot].entries[entry].invalid = func_0039E788(src) == 0;
@@ -40,57 +42,61 @@ extern s32 func_0039E788();
 extern s32 func_0039E6A8();
 extern s32 func_11D2EC();
 extern void func_0038CC88();
-s32 func_L39_005A8968(u8 *p, u8 *end, s32 idx, E_005A8968 *tab) {
-    s32 fail, total, i, n;
-    u8 *dst, *data;
+/* Restores a save image into memory: after the checksum test, each chunk (id, size, data) is
+   copied to the table entry with the same id, at copy number idx. Returns the number of problems
+   (unknown, missing or resized chunks, or a wrong total), or 1 at once when the checksum fails. */
+s32 func_L39_005A8968(u8 *cursor, u8 *end, s32 copy_index, E_005A8968 *table) {
+    s32 problems, total, i, copy_size;
+    u8 *dest, *chunk_data;
     s32 *slot;
     s32 val;
 
-    if (func_0039E788(p) == 0) return 1;
-    p += 8;
-    fail = 0;
+    if (func_0039E788(cursor) == 0) return 1;
+    cursor += 8;
+    problems = 0;
     total = 8;
-    for (i = 0; tab[i].f0 != 0; i++) tab[i].fC = 0;
-    while (p < end && *(s32 *)p != -1) {
-        for (i = 0; tab[i].f0 != 0; i++) {
-            if (tab[i].f8 == *(s32 *)p) break;
+    for (i = 0; table[i].f0 != 0; i++) table[i].fC = 0;
+    while (cursor < end && *(s32 *)cursor != -1) {
+        for (i = 0; table[i].f0 != 0; i++) {
+            if (table[i].f8 == *(s32 *)cursor) break;
         }
-        if (tab[i].f0 != 0) {
-            dst = tab[i].f0 + idx * tab[i].f4;
-            if (((s32 *)p)[1] == tab[i].f4) {
-                tab[i].fC = 1;
-                n = tab[i].f4;
-            } else if (((s32 *)p)[1] < tab[i].f4) {
-                n = ((s32 *)p)[1];
-                tab[i].fC = -1;
+        if (table[i].f0 != 0) {
+            dest = table[i].f0 + copy_index * table[i].f4;
+            if (((s32 *)cursor)[1] == table[i].f4) {
+                table[i].fC = 1;
+                copy_size = table[i].f4;
+            } else if (((s32 *)cursor)[1] < table[i].f4) {
+                copy_size = ((s32 *)cursor)[1];
+                table[i].fC = -1;
             } else {
-                tab[i].fC = -2;
-                n = tab[i].f4;
+                table[i].fC = -2;
+                copy_size = table[i].f4;
             }
-            data = p + 8;
-            if (func_11D2EC(dst, data, n)) D_001D79B0_sda++;
-            if (tab[i].f8 != 0x1770) {
-                func_0038CC88(dst, data, n);
-                total += 8 + ((n + 3) & ~3);
+            chunk_data = cursor + 8;
+            if (func_11D2EC(dest, chunk_data, copy_size)) D_001D79B0_sda++;
+            /* Chunk 0x1770 is compared but never copied back. */
+            if (table[i].f8 != 0x1770) {
+                func_0038CC88(dest, chunk_data, copy_size);
+                total += 8 + ((copy_size + 3) & ~3);
             } else {
-                total += 8 + ((((s32 *)p)[1] + 3) & ~3);
+                total += 8 + ((((s32 *)cursor)[1] + 3) & ~3);
             }
         } else {
-            fail++;
+            problems++;
         }
-        p += 8 + ((((s32 *)p)[1] + 3) & ~3);
+        cursor += 8 + ((((s32 *)cursor)[1] + 3) & ~3);
     }
     total += 8;
-    if (total != func_0039E6A8(tab)) fail++;
-    p += 8;
-    for (i = 0; tab[i].f0 != 0 && tab[i].f8 != *(s32 *)p; i++) {
-        if (tab[i].fC <= 0) fail++;
+    if (total != func_0039E6A8(table)) problems++;
+    cursor += 8;
+    for (i = 0; table[i].f0 != 0 && table[i].f8 != *(s32 *)cursor; i++) {
+        if (table[i].fC <= 0) problems++;
     }
     slot = &D_1A43E0.c[((SH_005A8968 *)&D_1A43E0)->f14C].f24;
     val = *slot;
-    val += fail;
+    val += problems;
     *slot = val;
-    return fail;
+    return problems;
 }
 /* localdecomp:end func_L39_005A8968 */
 
@@ -103,6 +109,8 @@ extern s32 D_240320;
 extern u8 D_21E260[];
 extern void func_139328(void *);
 extern void func_192418(void *);
+/* Reads the console clock and, when a save is wanted and allowed, builds the save image and
+   posts memory card request 0x22. Returns 1 while that request is the pending one. */
 s32 func_L39_005A8BF8(void) {
     func_139328(&D_240320);
     func_192418(&D_240320);
@@ -125,6 +133,7 @@ __asm__(".extern D_2402A0, 16");
 __asm__(".extern D_2402D0, 16");
 __asm__(".extern D_2402E0, 16");
 extern s32 D_2402A0, D_2402D0, D_2402E0;
+/* Resets five words to -1: D_2402A0, D_2402D0, D_2402E0 and elements 6 and 12 of D_1FC340. */
 void func_L39_005A8CC8(void) {
     D_2402A0 = -1;
     D_2402D0 = -1;

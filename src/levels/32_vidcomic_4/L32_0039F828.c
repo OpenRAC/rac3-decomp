@@ -58,7 +58,7 @@ typedef struct {
     u8 pad20[0x20];
     s32 f40;
     s32 f44;
-    T_0039F828 *f48;
+    T_0039F828 *shapes;
     s32 f4C;
     s32 f50;
     s32 pad54;
@@ -93,42 +93,44 @@ typedef struct {
     S_0039F828 *f68;
 } O_0039F828;
 
-void func_L32_0039F828(O_0039F828 *o, T_0039F828 *src) {
-    S_0039F828 *s = o->f68;
+/* Initializes the variables of a vid-comic enemy: random speeds, timers and size, and, when a
+   pair of path shapes is given, 32 points blended between the two by a random wave. */
+void func_L32_0039F828(O_0039F828 *moby, T_0039F828 *shapes) {
+    S_0039F828 *pvars = moby->f68;
     s32 i;
-    f32 amp;
-    f32 period;
-    f32 t;
-    f32 w;
+    f32 amplitude;
+    f32 wave_period;
+    f32 phase;
+    f32 blend;
 
-    qzero(&s->q0);
-    *(q_0039F828 *)&s->pos = o->pos;
-    s->f40 = 0;
-    s->f44 = 0;
-    s->f50 = 0;
-    s->f4C = 0;
-    s->f58 = 0;
-    s->f5C = func_003824E0(D_L32_001DE484, D_L32_001DE480);
-    s->f60 = func_003824E0(D_L32_001DE48C, D_L32_001DE488);
-    s->fx64 = func_00382498(D_L32_001DE4A8, D_L32_001DE4A4);
-    s->f68 = func_00382498(D_L32_001DE4D4, D_L32_001DE4D0);
-    s->f70 = func_003824E0(D_L32_001DE528, D_L32_001DE524);
-    o->f2C = o->f24->f24 * s->f70;
-    s->f6C = D_L32_001DE53C * s->f70;
-    s->f74 = func_003824E0(D_L32_001DE578, D_L32_001DE574);
-    s->f78 = func_003824E0(D_L32_001DE580, D_L32_001DE57C);
-    s->f48 = src;
-    if (src != 0) {
-        amp = func_003824E0(D_L32_001DE55C / D_L32_001DE558, 1.0f);
-        period = func_003824E0(D_L32_001DE564, D_L32_001DE560) * 32.0f;
+    qzero(&pvars->q0);
+    *(q_0039F828 *)&pvars->pos = moby->pos;
+    pvars->f40 = 0;
+    pvars->f44 = 0;
+    pvars->f50 = 0;
+    pvars->f4C = 0;
+    pvars->f58 = 0;
+    pvars->f5C = func_003824E0(D_L32_001DE484, D_L32_001DE480);
+    pvars->f60 = func_003824E0(D_L32_001DE48C, D_L32_001DE488);
+    pvars->fx64 = func_00382498(D_L32_001DE4A8, D_L32_001DE4A4);
+    pvars->f68 = func_00382498(D_L32_001DE4D4, D_L32_001DE4D0);
+    pvars->f70 = func_003824E0(D_L32_001DE528, D_L32_001DE524);
+    moby->f2C = moby->f24->f24 * pvars->f70;
+    pvars->f6C = D_L32_001DE53C * pvars->f70;
+    pvars->f74 = func_003824E0(D_L32_001DE578, D_L32_001DE574);
+    pvars->f78 = func_003824E0(D_L32_001DE580, D_L32_001DE57C);
+    pvars->shapes = shapes;
+    if (shapes != 0) {
+        amplitude = func_003824E0(D_L32_001DE55C / D_L32_001DE558, 1.0f);
+        wave_period = func_003824E0(D_L32_001DE564, D_L32_001DE560) * 32.0f;
         for (i = 0; i < 32; i++) {
-            t = (f32)i / period;
-            t = t - cvtsw_asm(cvtws_asm(t));
-            w = amp * 0.5f * func_0038D0B0(func_0038DB48(t * 6.2831855f)) + 0.5f;
-            s->a[i] = func_003C4088(src->v[0][0][i], src->v[1][0][i], w);
-            s->b[i] = func_003C4088(src->v[0][1][i], src->v[1][1][i], w);
+            phase = (f32)i / wave_period;
+            phase = phase - cvtsw_asm(cvtws_asm(phase));
+            blend = amplitude * 0.5f * func_0038D0B0(func_0038DB48(phase * 6.2831855f)) + 0.5f;
+            pvars->a[i] = func_003C4088(shapes->v[0][0][i], shapes->v[1][0][i], blend);
+            pvars->b[i] = func_003C4088(shapes->v[0][1][i], shapes->v[1][1][i], blend);
         }
     }
-    s->f180 = 0;
+    pvars->f180 = 0;
 }
 /* localdecomp:end func_L32_0039F828 */

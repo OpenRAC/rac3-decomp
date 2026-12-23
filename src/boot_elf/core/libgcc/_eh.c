@@ -660,6 +660,9 @@ void func_00127050 ()
 /* localdecomp:start func_00127058 */
 void func_00126F40(unsigned reg, frame_state *udata, frame_state *target_udata);
 
+/* Unwinds the stack from pc to find the frame that handles the current exception, restoring the
+   saved registers of the frames passed. Returns the handler address and puts that frame's state
+   in *udata_p; calls terminate if there is none. */
 void *func_00127058(struct eh_context *eh, void *pc, frame_state *my_udata,
 		    frame_state **udata_p)
 {
@@ -777,6 +780,8 @@ extern void *memcpy(void *, const void *, unsigned int);
 extern void *func_00127058(struct eh_context *, void *, frame_state *,
 			   frame_state **);
 
+/* GCC's __throw: finds the handler for the current exception and returns into it through
+   __builtin_eh_return. Terminates if there is no exception or frame information. */
 void func_00127388(void)
 {
   struct eh_context *eh = (struct eh_context *)(*D_0013F2B8) ();
@@ -806,6 +811,8 @@ extern void *memcpy(void *, const void *, unsigned int);
 extern void *func_00127058(struct eh_context *, void *, frame_state *,
 			   frame_state **);
 
+/* GCC's __rethrow: like __throw, but resumes the search from the exception table entry given by
+   index. */
 void func_00127568(void *index)
 {
     extern void func_001267F0(void);

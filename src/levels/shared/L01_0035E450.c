@@ -26,14 +26,13 @@ extern void func_003C2880(void *);
 /* small for gcc (retail builds its address with one la, which Ps2EeAs expands in place) */
 extern S_0035E418 D_L01_001E1A70 __attribute__((section(".sdata")));
 
-/* Takes m out of the 12-slot list at D_L01_001E1A70 (func_L01_0035E418 tests whether it is
- * full): clears the first slot that holds it. */
-void func_L01_0035E450(u8 *m)
+/* Takes a pod out of the 12-slot list of live agent pods: clears the first slot that holds it. */
+void func_L01_0035E450(u8 *pod)
 {
     s32 i;
 
     for (i = 0; i < 12; i++) {
-        if (D_L01_001E1A70.a[i] == (s32)m) {
+        if (D_L01_001E1A70.a[i] == (s32)pod) {
             D_L01_001E1A70.a[i] = 0;
             return;
         }
@@ -48,16 +47,18 @@ extern s32 func_L01_003303B8(u8 *, s32, s32, s32, s32, s32, s32, s32, f32, f32, 
 extern void func_L01_004C8668(s32);
 extern void func_L01_0035E450(u8 *);
 
-void func_L01_0035E488(u8 *m) {
-    u8 *pv = *(u8 **)(m + 0x68);
+/* Removes an Agents of Doom pod: unless it landed in a liquid it explodes, then its curve slot
+   is freed and it leaves the pod list. */
+void func_L01_0035E488(u8 *pod) {
+    u8 *vars = *(u8 **)(pod + 0x68);
 
-    if (*(s32 *)(pv + 0x24) == 0) {
-        func_L01_003303B8(m + 16, 0, 0, 0, 0, 30, 0, 0, 0.75f, 0.0f, 0.0f, 2.0f,
+    if (*(s32 *)(vars + 0x24) == 0) {
+        func_L01_003303B8(pod + 16, 0, 0, 0, 0, 30, 0, 0, 0.75f, 0.0f, 0.0f, 2.0f,
                       0, 0, 0, 0, 0, 0, 0x10000, 0, 0xF78E38, 0xF76300, 0xFF7F40, 0xFF2000, 0xFF8F00, 0xFF6430, 0x7FFFA060, 0x28FF0000, 0xFF6430, 0);
     }
-    func_L01_004C8668(*(s32 *)(pv + 0x2C));
-    func_L01_0035E450(m);
-    ((void (*)(u8 *))func_003C2880)(m);
+    func_L01_004C8668(*(s32 *)(vars + 0x2C));
+    func_L01_0035E450(pod);
+    ((void (*)(u8 *))func_003C2880)(pod);
 }
 /* localdecomp:end func_L01_0035E488 */
 
@@ -67,9 +68,9 @@ extern s32 func_L01_0035E418(void);
 extern s32 func_00382468(s32);
 extern void func_L01_0035E488(u8 *m);
 
-/* Puts m in the 12-slot list at D_L01_001E1A70: in its first free slot, or, when it is full,
- * in a random one, ending what was there (func_L01_0035E488). */
-void func_L01_0035E598(u8 *m)
+/* Puts a new pod in the 12-slot list of live agent pods: in its first free slot, or, when the
+   list is full, in a random one after removing the pod that was there. */
+void func_L01_0035E598(u8 *pod)
 {
     s32 i;
     s32 *slot;
@@ -77,7 +78,7 @@ void func_L01_0035E598(u8 *m)
     if (func_L01_0035E418() == 0) {
         for (i = 0; i < 12; i++) {
             if (D_L01_001E1A70.a[i] == 0) {
-                D_L01_001E1A70.a[i] = (s32)m;
+                D_L01_001E1A70.a[i] = (s32)pod;
                 return;
             }
         }
@@ -85,7 +86,7 @@ void func_L01_0035E598(u8 *m)
     }
     slot = &D_L01_001E1A70.a[func_00382468(12)];
     func_L01_0035E488((u8 *)*slot);
-    *slot = (s32)m;
+    *slot = (s32)pod;
 }
 /* localdecomp:end func_L01_0035E598 */
 
@@ -170,7 +171,10 @@ extern CollHit_35E710 D_L01_001EAA00;
 extern u8 D_00142617[];
 extern Entry_0035F048 D_L01_002C5600[];
 
-void func_L01_0035E710(u8 *obj) {
+/* Updates an agent's small bullet: moves it, damages what it hits (never the hero or its owner),
+   and removes it after a hit, on leaving the level, after 150 frames or more than 80 u from the
+   hero. While in view it queues the bullet and its trail for drawing. */
+void func_L01_0035E710(u8 *bullet) {
     extern s32 func_L01_004CB2D8(void);
     extern void func_L01_004CAB30(void *, void *);
     extern s32 func_003D3CB0(void *, void *, s32, void *, s32);
@@ -187,58 +191,58 @@ void func_L01_0035E710(u8 *obj) {
     extern void func_L01_0035EF20(u8 *);
     extern void func_L01_0035F048(u8 *, s128 *, s128 *);
 
-    S_38C110v previous;
+    S_38C110v previous_position;
     S_38C110v push;
-    DamageInfo_35E710 info;
-    u8 *v = *(u8 **)(obj + 0x68);
-    u8 *h1, *h2;
+    DamageInfo_35E710 damage;
+    u8 *vars = *(u8 **)(bullet + 0x68);
+    u8 *hero, *hero_after;
 
-    switch (obj[0x20]) {
+    switch (bullet[0x20]) {
     case 0:
     {
-        S_38C110v *prev;
-        previous = *(S_38C110v *)(obj + 0x10);
-        prev = &previous;
-        vec_add_ba(obj + 0x10, v, obj + 0x10);
+        S_38C110v *previous_ptr;
+        previous_position = *(S_38C110v *)(bullet + 0x10);
+        previous_ptr = &previous_position;
+        vec_add_ba(bullet + 0x10, vars, bullet + 0x10);
         if (func_L01_004CB2D8()) {
-            func_L01_004CAB30(obj + 0x10, obj + 0x10);
+            func_L01_004CAB30(bullet + 0x10, bullet + 0x10);
         }
-        if (*(f32 *)(obj + 0x10) < 2.0f || *(f32 *)(obj + 0x10) > 1021.0f ||
-            *(f32 *)(obj + 0x14) < 2.0f || *(f32 *)(obj + 0x14) > 1021.0f ||
-            *(f32 *)(obj + 0x18) < 2.0f || *(f32 *)(obj + 0x18) > 1021.0f) {
+        if (*(f32 *)(bullet + 0x10) < 2.0f || *(f32 *)(bullet + 0x10) > 1021.0f ||
+            *(f32 *)(bullet + 0x14) < 2.0f || *(f32 *)(bullet + 0x14) > 1021.0f ||
+            *(f32 *)(bullet + 0x18) < 2.0f || *(f32 *)(bullet + 0x18) > 1021.0f) {
             goto destroy;
         }
-        ++*(s32 *)(v + 0x14);
-        h1 = D_001A4BE0;
-        *(s32 *)(*(u8 **)(h1 + 0x25C0) + 0x98) = 0;
-        if (func_003D3CB0(prev, obj + 0x10, 0x20, obj, 0)) {
+        ++*(s32 *)(vars + 0x14);
+        hero = D_001A4BE0;
+        *(s32 *)(*(u8 **)(hero + 0x25C0) + 0x98) = 0;
+        if (func_003D3CB0(previous_ptr, bullet + 0x10, 0x20, bullet, 0)) {
             u8 *hit = (u8 *)D_L01_001EAA00.moby;
-            if (hit == 0 || hit != *(u8 **)(v + 0x1C)) {
-                *(s128 *)(obj + 0x10) = *(s128 *)((u8 *)&D_L01_001EAA00 + 0x20);
-                obj[0x20] = 1;
-                push = *(S_38C110v *)v;
+            if (hit == 0 || hit != *(u8 **)(vars + 0x1C)) {
+                *(s128 *)(bullet + 0x10) = *(s128 *)((u8 *)&D_L01_001EAA00 + 0x20);
+                bullet[0x20] = 1;
+                push = *(S_38C110v *)vars;
                 func_0038CE20((s128 *)&push, (s128 *)&push, 3.0f);
                 push.w = 5627.9248046875f;
-                func_L01_00446760(&info, obj, *(s32 *)(v + 0x28), *(f32 *)(v + 0x24), &push);
-                info.source_class = *(u16 *)(obj + 0xAA);
-                info.b19 = 1;
-                info.b18 = 0;
+                func_L01_00446760(&damage, bullet, *(s32 *)(vars + 0x28), *(f32 *)(vars + 0x24), &push);
+                damage.source_class = *(u16 *)(bullet + 0xAA);
+                damage.b19 = 1;
+                damage.b18 = 0;
                 if (D_L01_001EAA00.moby != 0) {
-                    if ((u8 *)D_L01_001EAA00.moby != *(u8 **)(v + 0x1C)) {
-                        func_003D4D00((u8 *)&D_L01_001EAA00 + 0x20, 0, 1.0f, obj, &info);
+                    if ((u8 *)D_L01_001EAA00.moby != *(u8 **)(vars + 0x1C)) {
+                        func_003D4D00((u8 *)&D_L01_001EAA00 + 0x20, 0, 1.0f, bullet, &damage);
                     }
                 } else {
-                    func_003D4D00((u8 *)&D_L01_001EAA00 + 0x20, 0, 0.6f, obj, &info);
+                    func_003D4D00((u8 *)&D_L01_001EAA00 + 0x20, 0, 0.6f, bullet, &damage);
                 }
             }
         }
-        h2 = D_001A4BE0;
+        hero_after = D_001A4BE0;
         {
-            u8 *m = *(u8 **)(h2 + 0x25C0);
-            *(s32 *)(m + 0x98) = *(s32 *)(*(u8 **)(m + 0x24) + 0x10);
+            u8 *hero_moby = *(u8 **)(hero_after + 0x25C0);
+            *(s32 *)(hero_moby + 0x98) = *(s32 *)(*(u8 **)(hero_moby + 0x24) + 0x10);
         }
-        if (*(s32 *)(v + 0x14) < 151) {
-            if (!(func_L01_0040E548(obj + 0x10, h2 + 0x80) > 6400.0f)) {
+        if (*(s32 *)(vars + 0x14) < 151) {
+            if (!(func_L01_0040E548(bullet + 0x10, hero_after + 0x80) > 6400.0f)) {
                 break;
             }
         }
@@ -246,9 +250,9 @@ void func_L01_0035E710(u8 *obj) {
     }
     case 1:
         if (((Entry_0035F048 *)((s32)D_L01_002C5600 + D_00142617[0] * 0xF0))->type >= 2) {
-            func_L01_0035EB20((S_38C110v *)(obj + 0x10));
+            func_L01_0035EB20((S_38C110v *)(bullet + 0x10));
         } else {
-            func_L01_003303B8(obj + 0x10, 0, 5, 2, 2, 2, 2, 0, 0.2f, 0.0f, 0.0f, 0.0f,
+            func_L01_003303B8(bullet + 0x10, 0, 5, 2, 2, 2, 2, 0, 0.2f, 0.0f, 0.0f, 0.0f,
                 0, 1, 0, 0, 0, 0, 0x1010000, 0, 0x388EF7, 0x63F7, 0x407FFF, 0x20FF, 0x8FFF, 0x3064FF,
                 0x7F60A0FF, 0x280000FF, 0xFF6430, 0);
         }
@@ -256,15 +260,15 @@ void func_L01_0035E710(u8 *obj) {
     }
     goto draw;
 destroy:
-    func_003C2880(obj);
+    func_003C2880(bullet);
     return;
 draw:
-    push = *(S_38C110v *)(obj + 0x10);
+    push = *(S_38C110v *)(bullet + 0x10);
     push.w = 0.5f;
     if (func_0038DC20(&push, 96.0f) > 0) {
-        func_L01_00404A10(func_L01_0035EF20, obj);
-        *(S_38C110v *)&info = *(S_38C110v *)(obj + 0x10);
-        func_L01_0035F048(obj, (s128 *)&info, (s128 *)&previous);
+        func_L01_00404A10(func_L01_0035EF20, bullet);
+        *(S_38C110v *)&damage = *(S_38C110v *)(bullet + 0x10);
+        func_L01_0035F048(bullet, (s128 *)&damage, (s128 *)&previous_position);
     }
     return;
 }
@@ -413,7 +417,9 @@ extern State_0035F048 D_001425C0;
 extern Runtime_0035F048 D_L01_00221098;
 extern Entry_0035F048 D_L01_002C5600[];
 extern S_38C110v D_001A4EC0;
-void func_L01_0035F048(u8 *moby,s128 *start,s128 *end) {
+/* Draws the trail of an agent's bullet: a short-lived ember particle every 0.1 u from its
+   previous position towards the current one, colored by the gun's level. */
+void func_L01_0035F048(u8 *bullet,s128 *current_position,s128 *previous_position) {
     extern f32 func_0038CEA8(void *);
     extern void func_0038CF68(void *out,void *in,f32 length);
     extern f32 func_L01_00443A18(f32,f32);
@@ -422,21 +428,21 @@ void func_L01_0035F048(u8 *moby,s128 *start,s128 *end) {
     extern s32 func_00382498(s32,s32);
     extern s32 func_0013D3E0(void);
     extern u8 *func_L01_0046A610_0035F048(S_38C110v *,S_38C110v *,s32,s32,u32,s32,f32,f32,f32,f32,f32);
-    S_38C110v a,b,velocity,current,step;
+    S_38C110v head,tail,velocity,position,step;
     s32 i;
     s32 count;
-    s32 kind,life,alpha;
+    s32 kind,life,mode;
     u32 color;
-    u8 type;
+    u8 gun_level;
     u8 *particle;
     f32 length;
     f32 speed;
-    *(s128 *)&a=*start;
-    *(s128 *)&b=*end;
-    length=func_0038CEA8(*(void **)(moby+0x68));
-    current=b;
+    *(s128 *)&head=*current_position;
+    *(s128 *)&tail=*previous_position;
+    length=func_0038CEA8(*(void **)(bullet+0x68));
+    position=tail;
     count=(s32)(length/0.1f);
-    vec_sub_ab(&step, &a, &b);
+    vec_sub_ab(&step, &head, &tail);
     func_0038CF68(&step,&step,length/(f32)count);
     i=0;
     while (i<count-2) {
@@ -444,23 +450,23 @@ void func_L01_0035F048(u8 *moby,s128 *start,s128 *end) {
         speed=func_003824E0(0.1f,0.2f);
         func_0038CE20((s128 *)&velocity,(s128 *)&D_001A4EC0,-(speed*0.0200000014f));
         life=func_00382498(3,6);
-        if (func_0013D3E0()&2) {alpha=0x40;color=0x4080FF;} else {alpha=0x60;color=0x4080FF;}
-        type=((Entry_0035F048 *)(D_001425C0.player*sizeof(Entry_0035F048)+(s32)D_L01_002C5600))->type;
-        if (type>=3) {
-            if (func_0013D3E0()&2) {alpha=0x40;color=0x407FFF;}
-            else {alpha=0x60;color=0x4040FF;}
-        } else if (type==2) {
-            if (func_0013D3E0()&2) {alpha=0x40;color=0x4080FF;}
-            else {alpha=0x60;color=0x4080FF;}
-        } else if (type==1) {
-            if (func_0013D3E0()&2) {alpha=0x40;color=0x407F7F;}
-            else {alpha=0x60;color=0x40AFAF;}
+        if (func_0013D3E0()&2) {mode=0x40;color=0x4080FF;} else {mode=0x60;color=0x4080FF;}
+        gun_level=((Entry_0035F048 *)(D_001425C0.player*sizeof(Entry_0035F048)+(s32)D_L01_002C5600))->type;
+        if (gun_level>=3) {
+            if (func_0013D3E0()&2) {mode=0x40;color=0x407FFF;}
+            else {mode=0x60;color=0x4040FF;}
+        } else if (gun_level==2) {
+            if (func_0013D3E0()&2) {mode=0x40;color=0x4080FF;}
+            else {mode=0x60;color=0x4080FF;}
+        } else if (gun_level==1) {
+            if (func_0013D3E0()&2) {mode=0x40;color=0x407F7F;}
+            else {mode=0x60;color=0x40AFAF;}
         }
-        particle=func_L01_0046A610_0035F048(&current,&velocity,(life*5+2)/6,alpha,color,kind,63000.00390625f,10000.0f,1.0f,0.0f,0.0f);
-        vec_add_ab(&current, &current, &step);
+        particle=func_L01_0046A610_0035F048(&position,&velocity,(life*5+2)/6,mode,color,kind,63000.00390625f,10000.0f,1.0f,0.0f,0.0f);
+        vec_add_ab(&position, &position, &step);
         if (particle) {
             particle[2]=D_L01_00221098.id[0];
-            particle[3]=alpha==0x40?0x48:0x44;
+            particle[3]=mode==0x40?0x48:0x44;
         }
         i++;
     }

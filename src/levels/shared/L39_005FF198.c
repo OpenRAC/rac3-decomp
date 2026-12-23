@@ -6,24 +6,26 @@ extern void func_0038CF68(void *, void *, f32);
 extern s32 func_003D3CB0(void *, void *, s32, void *, s32);
 extern s32 func_003D5630(void);
 
-void func_L39_005FF198(u8 *a0, vu0_v4 *a1, vu0_v4 *a2) {
-    vu0_v4 t0;
-    vu0_v4 t1;
+/* Writes the up direction at a point into a2: the hero's body up while he is on a magnetic
+   surface and that surface is still below the point, otherwise straight up (0, 0, 1). */
+void func_L39_005FF198(u8 *hero, vu0_v4 *point, vu0_v4 *up) {
+    vu0_v4 start;
+    vu0_v4 end;
 
-    if (a0 != 0 && *(s16 *)(a0 + 0x2D8) != 0) {
-        *a2 = *(vu0_v4 *)(*(u8 **)(a0 + 0x2524) + 0xE0);
-        func_0038CF68(&t0, a2, 0.1f);
-        vec_add_ba(&t0, &t0, a1);
-        func_0038CF68(&t1, a2, -6.0f);
-        vec_add_ba(&t1, &t1, a1);
-        if (func_003D3CB0(&t0, &t1, 2, 0, 0) != 0 && func_003D5630() == 2) {
+    if (hero != 0 && *(s16 *)(hero + 0x2D8) != 0) {
+        *up = *(vu0_v4 *)(*(u8 **)(hero + 0x2524) + 0xE0);
+        func_0038CF68(&start, up, 0.1f);
+        vec_add_ba(&start, &start, point);
+        func_0038CF68(&end, up, -6.0f);
+        vec_add_ba(&end, &end, point);
+        if (func_003D3CB0(&start, &end, 2, 0, 0) != 0 && func_003D5630() == 2) {
             return;
         }
     }
     __asm__ __volatile__(
         "vmr32.xyzw $vf1, $vf0\n"
         "sqc2 $vf1, 0(%0)\n"
-        : : "r"(a2) : "memory");
+        : : "r"(up) : "memory");
 }
 /* localdecomp:end func_L39_005FF198 */
 
@@ -53,86 +55,89 @@ extern s32 func_L01_003FB640(f32, void *, s32, u8 *);
 extern s32 func_003D3CB0(void *, void *, s32, void *, s32);
 extern s32 func_003D5630(void);
 
-s32 func_L39_005FF270(u8 *a0, s32 a1)
+/* Moves a projectile's collision test one step and resolves any hit: returns 0 for no hit or an
+   ignored moby class, 1 when it bounced off a steep surface or a type-5 moby, 2 when it came to
+   rest. The hit moby, material and normal are written back into the record. */
+s32 func_L39_005FF270(u8 *shot, s32 a1)
 {
-    vu0_v4 v;
-    vu0_v4 pos;
+    vu0_v4 up;
+    vu0_v4 sweep_end;
     vu0_v4 a;
     vu0_v4 b;
     vu0_v4 *pp;
     vu0_q q1, q2;
-    s32 r = 0;
-    s32 mode;
+    s32 result = 0;
+    s32 hit_kind;
     s32 i;
-    u8 *p;
+    u8 *owner;
     f32 len;
 
-    func_L39_005FF198(D_L39_0024CE20[a1], (vu0_v4 *)(*(u8 **)(a0 + 0x30) + 0x10), &v);
-    if (*(s32 *)(a0 + 0x58) != 0) {
-        func_0038CF68(&pos, *(u8 **)(a0 + 0x30) + 0xE0, *(f32 *)(a0 + 0x5C));
-        pp = &pos;
-        __asm__("lqc2 %0, %1" : "=j"(q2) : "m"(pos));
-        __asm__("lqc2 %0, %1" : "=j"(q1) : "m"(*(vu0_v4 *)(a0 + 0x10)));
+    func_L39_005FF198(D_L39_0024CE20[a1], (vu0_v4 *)(*(u8 **)(shot + 0x30) + 0x10), &up);
+    if (*(s32 *)(shot + 0x58) != 0) {
+        func_0038CF68(&sweep_end, *(u8 **)(shot + 0x30) + 0xE0, *(f32 *)(shot + 0x5C));
+        pp = &sweep_end;
+        __asm__("lqc2 %0, %1" : "=j"(q2) : "m"(sweep_end));
+        __asm__("lqc2 %0, %1" : "=j"(q1) : "m"(*(vu0_v4 *)(shot + 0x10)));
         __asm__("vadd.xyz %0, %1, %2" : "=j"(q1) : "j"(q1), "j"(q2));
-        __asm__("sqc2 %1, %0" : "=m"(pos) : "j"(q1));
+        __asm__("sqc2 %1, %0" : "=m"(sweep_end) : "j"(q1));
     } else {
-        *(q_005FF270 *)&pos = *(q_005FF270 *)(a0 + 0x10);
-        pp = &pos;
+        *(q_005FF270 *)&sweep_end = *(q_005FF270 *)(shot + 0x10);
+        pp = &sweep_end;
     }
-    p = D_L39_0024CE20[a1];
+    owner = D_L39_0024CE20[a1];
     a1 = -1;
-    if (p != 0) {
-        a1 = *(s32 *)(p + 0x2548);
+    if (owner != 0) {
+        a1 = *(s32 *)(owner + 0x2548);
     }
     func_L39_005FFDF8(a1);
-    if (func_L01_003FB640(*(f32 *)(a0 + 0x3C), pp, *(s32 *)(a0 + 0x4C), *(u8 **)(a0 + 0x30))) {
-        mode = 1;
-    } else if (func_003D3CB0(a0, a0 + 0x10, *(s32 *)(a0 + 0x4C), *(void **)(a0 + 0x30), 0) != 0) {
-        mode = 2;
+    if (func_L01_003FB640(*(f32 *)(shot + 0x3C), pp, *(s32 *)(shot + 0x4C), *(u8 **)(shot + 0x30))) {
+        hit_kind = 1;
+    } else if (func_003D3CB0(shot, shot + 0x10, *(s32 *)(shot + 0x4C), *(void **)(shot + 0x30), 0) != 0) {
+        hit_kind = 2;
     } else {
-        mode = 0;
+        hit_kind = 0;
     }
     func_L39_005FFE78();
-    *(u8 **)(a0 + 0x30) = 0;
-    if (mode != 0) {
-        *(s32 *)(a0 + 0x54) = func_003D5630();
+    *(u8 **)(shot + 0x30) = 0;
+    if (hit_kind != 0) {
+        *(s32 *)(shot + 0x54) = func_003D5630();
         if (D_L39_0025F740.f18 != 0) {
-            for (i = 0; i < *(s32 *)(a0 + 0x38); i++) {
-                if (*(s16 *)(D_L39_0025F740.f18 + 0xAA) == (*(s32 **)(a0 + 0x34))[i]) {
+            for (i = 0; i < *(s32 *)(shot + 0x38); i++) {
+                if (*(s16 *)(D_L39_0025F740.f18 + 0xAA) == (*(s32 **)(shot + 0x34))[i]) {
                     return 0;
                 }
             }
-            *(u8 **)(a0 + 0x30) = D_L39_0025F740.f18;
+            *(u8 **)(shot + 0x30) = D_L39_0025F740.f18;
         }
-        if (mode == 1) {
-            *(q_005FF270 *)(a0 + 0x10) = D_L39_0025F770;
+        if (hit_kind == 1) {
+            *(q_005FF270 *)(shot + 0x10) = D_L39_0025F770;
         } else {
-            *(q_005FF270 *)(a0 + 0x10) = D_L39_0025F760;
+            *(q_005FF270 *)(shot + 0x10) = D_L39_0025F760;
         }
-        func_0038CE20(a0, &D_L39_0025F780, 1.0f / 1024.0f);
-        func_0038CF68(a0, a0, 1.0f);
-        if (func_0038CE68(&v, a0) < *(f32 *)(a0 + 0x44)
-            || (*(u8 **)(a0 + 0x30) != 0 && *(*(u8 **)(*(u8 **)(a0 + 0x30) + 0x24) + 0x46) == 5
-                && *(s32 *)(a0 + 0x50) != 0)) {
-            func_L01_0040E790((f32 *)(a0 + 0x20), (f32 *)(a0 + 0x20), (f32 *)a0);
-            r = 1;
-            len = func_0038CE68(a0 + 0x20, a0);
-            func_0038CE20(&a, a0, len);
+        func_0038CE20(shot, &D_L39_0025F780, 1.0f / 1024.0f);
+        func_0038CF68(shot, shot, 1.0f);
+        if (func_0038CE68(&up, shot) < *(f32 *)(shot + 0x44)
+            || (*(u8 **)(shot + 0x30) != 0 && *(*(u8 **)(*(u8 **)(shot + 0x30) + 0x24) + 0x46) == 5
+                && *(s32 *)(shot + 0x50) != 0)) {
+            func_L01_0040E790((f32 *)(shot + 0x20), (f32 *)(shot + 0x20), (f32 *)shot);
+            result = 1;
+            len = func_0038CE68(shot + 0x20, shot);
+            func_0038CE20(&a, shot, len);
             __asm__("lqc2 %0, %1" : "=j"(q2) : "m"(a));
-            __asm__("lqc2 %0, %1" : "=j"(q1) : "m"(*(vu0_v4 *)(a0 + 0x20)));
+            __asm__("lqc2 %0, %1" : "=j"(q1) : "m"(*(vu0_v4 *)(shot + 0x20)));
             __asm__("vsub.xyz %0, %1, %2" : "=j"(q1) : "j"(q1), "j"(q2));
             __asm__("sqc2 %1, %0" : "=m"(b) : "j"(q1));
-            func_0038CE20(a0 + 0x20, &a, *(f32 *)(a0 + 0x40));
-            __asm__("lqc2 %0, %1" : "=j"(q2) : "m"(*(vu0_v4 *)(a0 + 0x20)));
+            func_0038CE20(shot + 0x20, &a, *(f32 *)(shot + 0x40));
+            __asm__("lqc2 %0, %1" : "=j"(q2) : "m"(*(vu0_v4 *)(shot + 0x20)));
             __asm__("lqc2 %0, %1" : "=j"(q1) : "m"(b));
             __asm__("vadd.xyz %0, %1, %2" : "=j"(q1) : "j"(q1), "j"(q2));
-            __asm__("sqc2 %1, %0" : "=m"(*(vu0_v4 *)(a0 + 0x20)) : "j"(q1));
+            __asm__("sqc2 %1, %0" : "=m"(*(vu0_v4 *)(shot + 0x20)) : "j"(q1));
         } else {
-            r = 2;
-            *(q_005FF270 *)(a0 + 0x10) = D_L39_0025F760;
+            result = 2;
+            *(q_005FF270 *)(shot + 0x10) = D_L39_0025F760;
         }
     }
-    return r;
+    return result;
 }
 /* localdecomp:end func_L39_005FF270 */
 

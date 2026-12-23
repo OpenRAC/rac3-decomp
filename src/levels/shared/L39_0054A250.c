@@ -146,7 +146,9 @@ typedef union {
 
 extern u8 D_L39_004997E0[];
 
-static inline u32 Dec_0054A250(u8 *q, Buf_0054A250 *bp) {
+/* Decodes the scrambled byte at field through the key table D_L39_004997E0, using scratch as
+   scratch. */
+static inline u32 Dec_0054A250(u8 *field, Buf_0054A250 *scratch) {
     u32 a;
     u32 b;
     s32 n;
@@ -155,153 +157,158 @@ static inline u32 Dec_0054A250(u8 *q, Buf_0054A250 *bp) {
     s32 i;
     u8 *d;
 
-    if (*q == 0) {
+    if (*field == 0) {
         return 0;
     }
-    n = *q;
-    k = ((u32)q - n) & 7;
+    n = *field;
+    k = ((u32)field - n) & 7;
     m = n + 1;
-    d = bp->b;
+    d = scratch->b;
     for (i = 0; i < 40; i += 5) {
         *d++ = D_L39_004997E0[m + ((k + i) & 7) * 255];
     }
-    a = bp->w[0] ^ (u32)q;
-    b = bp->w[1] ^ a;
-    bp->w[0] = a;
-    bp->w[1] = b;
+    a = scratch->w[0] ^ (u32)field;
+    b = scratch->w[1] ^ a;
+    scratch->w[0] = a;
+    scratch->w[1] = b;
     return b;
 }
 
-static inline s32 DecEq_0054A250(u8 *q, s32 v, Buf_0054A250 *bp) {
-    return Dec_0054A250(q, bp) == v;
+/* Whether the scrambled byte at field decodes to value. */
+static inline s32 DecEq_0054A250(u8 *field, s32 value, Buf_0054A250 *scratch) {
+    return Dec_0054A250(field, scratch) == value;
 }
 
-static inline s32 Busy_0054A250(E_0054A250 *s, Buf_0054A250 *bp) {
-    return DecEq_0054A250(&s->b19E4, 1, bp) || DecEq_0054A250(&s->b19E4, 0x1D, bp) ||
-           s->b24FE != 0 || s->b2500 != 0;
+/* Whether the hero is in state 1 or 0x1D or has +0x24FE or +0x2500 set. */
+static inline s32 Busy_0054A250(E_0054A250 *hero, Buf_0054A250 *scratch) {
+    return DecEq_0054A250(&hero->b19E4, 1, scratch) || DecEq_0054A250(&hero->b19E4, 0x1D, scratch) ||
+           hero->b24FE != 0 || hero->b2500 != 0;
 }
 extern V20_0054A250 D_L39_0024B020;
 extern s32 D_L39_0024D528[8] __attribute__((section(".sdata")));
 extern u8 D_L39_00470580[];
 extern T_0054A250 D_L39_0049C890[];
 
-void func_L39_0054A250(O_0054A250 *obj) {
-    M_0054A250 *m = obj->p68;
-    E_0054A250 *e = m->p40;
-    f32 vec[4];
-    Buf_0054A250 v30;
-    L_0054A250 loc;
-    W_0054A250 w;
-    S_0054A250 sx;
-    u8 flag;
-    s32 r;
+/* Per-frame update of the held bomb launcher: finds a target, shows the throwing arc to the
+   local player, throws a bomb when the shot event arrives and handles rumble and the reload
+   timer. */
+void func_L39_0054A250(O_0054A250 *launcher) {
+    M_0054A250 *pvars = launcher->p68;
+    E_0054A250 *hero = pvars->p40;
+    f32 muzzle_pos[4];
+    Buf_0054A250 throw_velocity;
+    L_0054A250 target_point;
+    W_0054A250 shot_data;
+    S_0054A250 scratch;
+    u8 hero_busy;
+    s32 result;
 
-    if (e != 0) {
-        if (e->b1A14 != 0) {
-            func_003C2F58(obj, 0, vec);
+    if (hero != 0) {
+        if (hero->b1A14 != 0) {
+            func_003C2F58(launcher, 0, muzzle_pos);
         }
     }
-    if (obj->b42 == obj->b43 && (obj->b60 & 2)) {
-        func_L01_00444F38(obj, 1, 0, 2, 0);
+    if (launcher->b42 == launcher->b43 && (launcher->b60 & 2)) {
+        func_L01_00444F38(launcher, 1, 0, 2, 0);
     }
-    m->p44 = 0;
-    if (e != 0) {
-        P_0054A250 *p = e->p3E0;
+    pvars->p44 = 0;
+    if (hero != 0) {
+        P_0054A250 *p = hero->p3E0;
         if (p != 0 && p->b20 != 254 && p->b20 != 253) {
             f32 *q = func_00382348(p);
             if (q != 0 && 0.0f < *q) {
-                m->p44 = e->p3E0;
+                pvars->p44 = hero->p3E0;
             }
         }
-        if (e->b1A14 != 0) {
-            flag = Busy_0054A250(e, &v30);
-            if (flag == 0 && e->w1310 == 0 && m->p44 == 0) {
-                *(V20_0054A250 *)&loc = D_L39_0024B020;
+        if (hero->b1A14 != 0) {
+            hero_busy = Busy_0054A250(hero, &throw_velocity);
+            if (hero_busy == 0 && hero->w1310 == 0 && pvars->p44 == 0) {
+                *(V20_0054A250 *)&target_point = D_L39_0024B020;
 
-                r = func_L39_00647430(e);
-                m->p44 = func_L39_005BAFA8((f32 *)vec, (f32 *)&e->v3B0, 0.3926991f, 0.7853982f, 11.1f, (s32 *)sx.big, 0, 0, 0.0f, 0.0f, (void **)r, 0, (s32 *)&loc, 1, e->h2D8, 0);
+                result = func_L39_00647430(hero);
+                pvars->p44 = func_L39_005BAFA8((f32 *)muzzle_pos, (f32 *)&hero->v3B0, 0.3926991f, 0.7853982f, 11.1f, (s32 *)scratch.big, 0, 0, 0.0f, 0.0f, (void **)result, 0, (s32 *)&target_point, 1, hero->h2D8, 0);
             }
         }
     }
-    if (e != 0) {
-        if (e->b1A14 != 0) {
-            func_L39_005FE6A0(D_L39_0024B014, D_L39_0024B010, D_L39_0024B01C * 0.020000001f, D_L39_0024B018 * 0.00040000002f, e, (u8 *)m + 0x20, vec, m->p44, 0);
-            m->w34 = func_L39_005FED60(e, vec, (u8 *)m + 0x20, m, (u8 *)m + 0x10, obj, 1, 0, 0, 0,
+    if (hero != 0) {
+        if (hero->b1A14 != 0) {
+            func_L39_005FE6A0(D_L39_0024B014, D_L39_0024B010, D_L39_0024B01C * 0.020000001f, D_L39_0024B018 * 0.00040000002f, hero, (u8 *)pvars + 0x20, muzzle_pos, pvars->p44, 0);
+            pvars->w34 = func_L39_005FED60(hero, muzzle_pos, (u8 *)pvars + 0x20, pvars, (u8 *)pvars + 0x10, launcher, 1, 0, 0, 0,
                                        D_L39_0024B018 * 0.00040000002f);
         }
     }
-    switch (obj->b20) {
+    switch (launcher->b20) {
     case 0:
-        func_L39_0061C4D0(obj, &m->p40);
-        e = m->p40;
-        obj->b20 = 1;
-        m->w3C = -1;
+        func_L39_0061C4D0(launcher, &pvars->p40);
+        hero = pvars->p40;
+        launcher->b20 = 1;
+        pvars->w3C = -1;
     case 1:
-        if (e == 0) {
+        if (hero == 0) {
             return;
         }
-        if (e->w30C >= 18) {
-            func_L39_00622288(e);
+        if (hero->w30C >= 18) {
+            func_L39_00622288(hero);
         }
-        r = func_L39_006732D0(e->b1A40, 0, 1, &w);
-        if (r == 8) {
-            if (e->b1A14 == 0) {
-                func_003C2F58(obj, 0, vec);
+        result = func_L39_006732D0(hero->b1A40, 0, 1, &shot_data);
+        if (result == 8) {
+            if (hero->b1A14 == 0) {
+                func_003C2F58(launcher, 0, muzzle_pos);
             }
-            if (w.b86 & 0x80) {
-                v30.f[0] = w.f9C;
-                v30.f[1] = w.fA0;
-                v30.f[2] = w.fA4;
-                v30.f[3] = 0;
+            if (shot_data.b86 & 0x80) {
+                throw_velocity.f[0] = shot_data.f9C;
+                throw_velocity.f[1] = shot_data.fA0;
+                throw_velocity.f[2] = shot_data.fA4;
+                throw_velocity.f[3] = 0;
             } else {
-                loc.pos[0] = w.f90;
-                loc.pos[1] = w.f94;
-                loc.pos[2] = w.f98;
-                loc.w = 0;
-                if (w.w8C != 0xFFFFFFFF) {
-                    R_0054A250 *rr = func_L39_0061D1D8(w.w8C);
+                target_point.pos[0] = shot_data.f90;
+                target_point.pos[1] = shot_data.f94;
+                target_point.pos[2] = shot_data.f98;
+                target_point.w = 0;
+                if (shot_data.w8C != 0xFFFFFFFF) {
+                    R_0054A250 *rr = func_L39_0061D1D8(shot_data.w8C);
                     Z_0054A250 *zz = rr ? rr->vt->fn10(rr) : 0;
                     if (zz != 0) {
-                        *(u128_t *)&loc = zz->q10;
+                        *(u128_t *)&target_point = zz->q10;
                     }
                 }
-                sx.q10 = *(u128_t *)&loc;
-                func_L39_005FE6A0(D_L39_0024B014, D_L39_0024B010, D_L39_0024B01C * 0.020000001f, D_L39_0024B018 * 0.00040000002f, e, &v30, vec, &sx, 0);
+                scratch.q10 = *(u128_t *)&target_point;
+                func_L39_005FE6A0(D_L39_0024B014, D_L39_0024B010, D_L39_0024B01C * 0.020000001f, D_L39_0024B018 * 0.00040000002f, hero, &throw_velocity, muzzle_pos, &scratch, 0);
             }
-            D_L39_0024D528[e->w2544] = 1;
-            func_L39_00621D60(e, -1);
-            m->w3C = func_L01_003F2058(D_L39_00470580, e->p2534);
-            func_L01_00444F38(obj, 2, 0, 2, 0);
-            func_L39_0054CF30(obj, vec, &v30, 0, e->w2524, e);
-            func_L39_005F33E0(0, 0, obj);
+            D_L39_0024D528[hero->w2544] = 1;
+            func_L39_00621D60(hero, -1);
+            pvars->w3C = func_L01_003F2058(D_L39_00470580, hero->p2534);
+            func_L01_00444F38(launcher, 2, 0, 2, 0);
+            func_L39_0054CF30(launcher, muzzle_pos, &throw_velocity, 0, hero->w2524, hero);
+            func_L39_005F33E0(0, 0, launcher);
             {
                 T_0054A250 *t;
-                if (func_L39_00648AE0(e, 5)) {
+                if (func_L39_00648AE0(hero, 5)) {
                     u8 *d = (u8 *)D_L39_0049C890;
                     t = (T_0054A250 *)(d + (((s8 *)d)[0x2A1] << 7));
                 } else {
                     u8 *d = (u8 *)D_L39_0049C890;
                     t = (T_0054A250 *)(d + 0x280);
                 }
-                m->f30 = 1.0f / t->f28;
+                pvars->f30 = 1.0f / t->f28;
             }
-        } else if (r == 4) {
-            if ((e->p2534->w1A4 & e->w460) != 0 || D_L39_0024D528[e->w2544] == 1) {
-                func_L39_005F33E0(1, 0, obj);
-                D_L39_0024D528[e->w2544] = 0;
-            }
-        }
-        if (r != 8 || e->b1A07 == 0) {
-            if (m->w3C >= 0) {
-                func_L01_003F2278(m->w3C, e->p2534);
-                m->w3C = -1;
+        } else if (result == 4) {
+            if ((hero->p2534->w1A4 & hero->w460) != 0 || D_L39_0024D528[hero->w2544] == 1) {
+                func_L39_005F33E0(1, 0, launcher);
+                D_L39_0024D528[hero->w2544] = 0;
             }
         }
-        obj->b20 = 1;
+        if (result != 8 || hero->b1A07 == 0) {
+            if (pvars->w3C >= 0) {
+                func_L01_003F2278(pvars->w3C, hero->p2534);
+                pvars->w3C = -1;
+            }
+        }
+        launcher->b20 = 1;
         break;
     }
-    if (e->b1A14 != 0) {
-        func_L01_00404A10(func_L39_0054A8E0, obj);
+    if (hero->b1A14 != 0) {
+        func_L01_00404A10(func_L39_0054A8E0, launcher);
     }
 }
 /* localdecomp:end func_L39_0054A250 */
@@ -310,34 +317,36 @@ void func_L39_0054A250(O_0054A250 *obj) {
 extern s32 D_L39_00241118;
 extern void func_L39_005FE358(u8 *, u8 *, s32, s32, f32);
 
-void func_L39_0054A8E0(u8 *m) {
-    u8 *p;
-    u8 *q;
+/* Draw callback of the bomb launcher: draws its throwing arc, only for the view of the hero that
+   holds it. */
+void func_L39_0054A8E0(u8 *launcher) {
+    u8 *pvars;
+    u8 *hero;
 
-    if (m == 0) {
+    if (launcher == 0) {
         return;
     }
-    if (m[32] == 254) {
+    if (launcher[32] == 254) {
         return;
     }
-    if (m[32] == 253) {
+    if (launcher[32] == 253) {
         return;
     }
-    p = *(u8 **)(m + 104);
-    if (p == 0) {
+    pvars = *(u8 **)(launcher + 104);
+    if (pvars == 0) {
         return;
     }
-    q = *(u8 **)(p + 64);
-    if (q == 0) {
+    hero = *(u8 **)(pvars + 64);
+    if (hero == 0) {
         return;
     }
-    if (q[9417] != D_L39_00241118) {
+    if (hero[9417] != D_L39_00241118) {
         return;
     }
-    if (*(s32 *)(p + 52) == 0) {
+    if (*(s32 *)(pvars + 52) == 0) {
         return;
     }
-    func_L39_005FE358(p, p + 16, 0, 1, 1.0f);
+    func_L39_005FE358(pvars, pvars + 16, 0, 1, 1.0f);
 }
 /* localdecomp:end func_L39_0054A8E0 */
 
@@ -366,34 +375,37 @@ typedef struct {
 
 extern int func_L39_0061D780(int);
 
-void func_L39_0054A960(Obj0054A040 *obj, Msg0054A040 *msg)
+/* Moby message handler: for message 8, fills in the bomb shot data: the throw velocity, the
+   target's UID (or -1, with flag 0x80 set when the hero's u16 at +0x2D8 is non-zero) and the
+   target point. */
+void func_L39_0054A960(Obj0054A040 *launcher, Msg0054A040 *msg)
 {
-    Src0054A040 *s;
-    float *d;
-    float *p;
+    Src0054A040 *pvars;
+    float *out_velocity;
+    float *velocity;
 
     if (msg->type != 8)
         return;
-    s = obj->src;
-    d = msg->b;
-    p = (float *)((char *)s + 32);
-    d[0] = p[0];
-    d[1] = p[1];
-    d[2] = p[2];
-    if (s->p68) {
-        msg->w8 = func_L39_0061D780(s->p68);
+    pvars = launcher->src;
+    out_velocity = msg->b;
+    velocity = (float *)((char *)pvars + 32);
+    out_velocity[0] = velocity[0];
+    out_velocity[1] = velocity[1];
+    out_velocity[2] = velocity[2];
+    if (pvars->p68) {
+        msg->w8 = func_L39_0061D780(pvars->p68);
     } else {
-        if (s->p64 && s->p64->h) {
+        if (pvars->p64 && pvars->p64->h) {
             msg->flags |= 0x80;
         }
         msg->w8 = 0xFFFFFFFF;
     }
     {
-        float *dd = msg->a;
-        float *pp = s->pos;
-        dd[0] = pp[0];
-        dd[1] = pp[1];
-        dd[2] = pp[2];
+        float *out_point = msg->a;
+        float *point = pvars->pos;
+        out_point[0] = point[0];
+        out_point[1] = point[1];
+        out_point[2] = point[2];
     }
 }
 /* localdecomp:end func_L39_0054A960 */
@@ -411,6 +423,8 @@ extern s32 D_L39_0024B038_0054AA20;
 __asm__(".extern D_L39_0024B038_0054AA20, 4");
 extern s32 D_L39_003BDD20[][24];
 
+/* Returns a free rocket id (0 to 23) for the local player and reserves it for 2000 time units so
+   it is not handed out twice before the rocket exists; -1 when none is free. */
 s32 func_L39_0054AA20(void) {
     s32 i;
     s32 j;
@@ -457,11 +471,12 @@ extern E_0054AB58 D_L39_0024B038;
 __asm__(".extern D_L39_0024B038, 8");
 extern s32 D_L39_0024B03C[] __attribute__((section(".sdata")));
 
-void func_L39_0054AB58(s32 a) {
+/* Drops the reservation of rocket_id if it was made within the last 2000 time units. */
+void func_L39_0054AB58(s32 rocket_id) {
     s32 i;
 
     for (i = 0; i < 8; i++) {
-        if ((&D_L39_0024B038)[i].id == a) {
+        if ((&D_L39_0024B038)[i].id == rocket_id) {
             if (D_001A5CD0.w128 - 2000 < D_L39_0024B03C[i * 2]) {
                 (&D_L39_0024B038)[i].id = -1;
                 return;
@@ -486,12 +501,14 @@ typedef struct {
 
 extern s32 D_L39_003BDD20[][24];
 
-void func_L39_0054ABC0(O_0054ABC0 *o) {
-    S_0054ABC0 *s = o->p68;
+/* Frees the rocket's slot in the per-player rocket table and stores its id in the moby's byte at
+   +0x94. */
+void func_L39_0054ABC0(O_0054ABC0 *rocket) {
+    S_0054ABC0 *pvars = rocket->p68;
 
-    if (s->w64 != -1) {
-        o->b94 = s->w64;
-        D_L39_003BDD20[s->w68][s->w64] = 0;
+    if (pvars->w64 != -1) {
+        rocket->b94 = pvars->w64;
+        D_L39_003BDD20[pvars->w68][pvars->w64] = 0;
     }
 }
 /* localdecomp:end func_L39_0054ABC0 */

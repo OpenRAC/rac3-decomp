@@ -24,38 +24,41 @@ typedef struct Rec_005CDE78 {
 extern u8 *D_L39_002968EC[];
 extern u8 *func_L39_005C4390(s32);
 
-u8 *func_L39_005CDE78(s128_005CDE78 *a0, f32 *a1, s32 a2, s32 a3, u8 t0, s32 t1, s32 t2, s32 t3, f32 f12) {
-    u8 *o;
-    Rec_005CDE78 *e;
-    s128_005CDE78 v;
+/* Spawns a type 60 particle with a position, velocity, color, lifetime, roll and size. In follow
+   mode 1 it also stores its offset from the target moby. Returns the particle, or 0 if none is
+   free. */
+u8 *func_L39_005CDE78(s128_005CDE78 *position, f32 *velocity, s32 color, s32 life, u8 roll, s32 follow_mode, s32 t2, s32 target, f32 size) {
+    u8 *particle;
+    Rec_005CDE78 *data;
+    s128_005CDE78 target_pos;
 
-    o = func_L39_005C4390(0x3C);
-    if (o != 0) {
-        *(s128_005CDE78 *)(o + 16) = *a0;
-        e = (Rec_005CDE78 *)(o + 32);
-        e->f0 = a1[0];
-        e->f4 = a1[1];
-        e->f8 = a1[2];
-        e->pC = (Src_005CDE78 *)t3;
-        e->w1C = t1;
-        if (t1 == 1) {
-            qzero(&v);
-            if (e->pC != 0) {
-                v = e->pC->v10;
+    particle = func_L39_005C4390(0x3C);
+    if (particle != 0) {
+        *(s128_005CDE78 *)(particle + 16) = *position;
+        data = (Rec_005CDE78 *)(particle + 32);
+        data->f0 = velocity[0];
+        data->f4 = velocity[1];
+        data->f8 = velocity[2];
+        data->pC = (Src_005CDE78 *)target;
+        data->w1C = follow_mode;
+        if (follow_mode == 1) {
+            qzero(&target_pos);
+            if (data->pC != 0) {
+                target_pos = data->pC->v10;
             }
-            e->f10 = ((f32 *)(o + 16))[0] - ((f32 *)&v)[0];
-            e->f14 = ((f32 *)(o + 16))[1] - ((f32 *)&v)[1];
-            e->f18 = ((f32 *)(o + 16))[2] - ((f32 *)&v)[2];
+            data->f10 = ((f32 *)(particle + 16))[0] - ((f32 *)&target_pos)[0];
+            data->f14 = ((f32 *)(particle + 16))[1] - ((f32 *)&target_pos)[1];
+            data->f18 = ((f32 *)(particle + 16))[2] - ((f32 *)&target_pos)[2];
         }
-        *(s32 *)(o + 4) = a2;
-        o[9] = ((t2 >> 5) << 4) + 1;
-        o[3] = 0x48;
-        *(f32 *)(o + 12) = f12 * 210000.0f;
-        o[8] = t0;
-        o[1] = 0;
-        o[2] = **D_L39_002968EC;
-        *(s16 *)(o + 10) = a3;
+        *(s32 *)(particle + 4) = color;
+        particle[9] = ((t2 >> 5) << 4) + 1;
+        particle[3] = 0x48;
+        *(f32 *)(particle + 12) = size * 210000.0f;
+        particle[8] = roll;
+        particle[1] = 0;
+        particle[2] = **D_L39_002968EC;
+        *(s16 *)(particle + 10) = life;
     }
-    return o;
+    return particle;
 }
 /* localdecomp:end func_L39_005CDE78 */

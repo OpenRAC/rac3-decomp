@@ -30,7 +30,7 @@ typedef struct {
     u8 pad1[4];
     W_00694C70 *f134;
     u8 pad2[0x3CC - 0x138];
-    s32 f3cc;
+    s32 refresh_frames;
 } S_00694C70;
 typedef struct {
     u8 pad0[0x14];
@@ -50,25 +50,28 @@ extern u8 *func_L39_006D31B8(s32 *, s32, s32);
 extern s32 func_L39_006D6E50(s32, s32, s32, s32 *);
 extern int func_00120048(char *, char *, ...);
 
+/* Refreshes the header of the CLAN MEMBERS and CLAN STATS screen (screen 6) every 750 frames:
+   sets the title to the clan's name, shows the name of the clan being challenged (text 0x1328
+   when there is none) and writes two pairs of clan statistics, probably wins and losses. */
 void func_L39_00694C70(S_00694C70 *menu)
 {
-    s32 *s = D_L39_0024D760_00694C70->f38;
-    s32 a;
-    s32 b;
-    s32 st[100];
-    char buf[16];
+    s32 *clan = D_L39_0024D760_00694C70->f38;
+    s32 opponent_clan_id;
+    s32 opponent_leader_id;
+    s32 stats[100];
+    char stats_text[16];
 
-    func_0038CAD0(&menu->f3cc);
-    if (menu->f3cc > 0) {
+    func_0038CAD0(&menu->refresh_frames);
+    if (menu->refresh_frames > 0) {
         return;
     }
-    func_L39_006CEA18(s, 0);
-    menu->f3cc = 750;
-    func_L39_00689BD8(menu, s + 1);
-    if (func_L39_006D2F18(s, &a, &b)) {
-        u8 *r = func_L39_006D31B8(s, b, a);
-        if (r) {
-            menu->f12c->vt->text(menu->f12c, (char *)(r + 0x20));
+    func_L39_006CEA18(clan, 0);
+    menu->refresh_frames = 750;
+    func_L39_00689BD8(menu, clan + 1);
+    if (func_L39_006D2F18(clan, &opponent_clan_id, &opponent_leader_id)) {
+        u8 *opponent = func_L39_006D31B8(clan, opponent_leader_id, opponent_clan_id);
+        if (opponent) {
+            menu->f12c->vt->text(menu->f12c, (char *)(opponent + 0x20));
             menu->f134->vt->set(menu->f134, 3, 0);
         } else {
             D_L39_0024D760_00694C70->f14 = 0;
@@ -79,11 +82,11 @@ void func_L39_00694C70(S_00694C70 *menu)
         menu->f134->vt->set(menu->f134, 2, 0);
         menu->f12c->vt->text(menu->f12c, (char *)func_00381FF0(0x1328));
     }
-    if (func_L39_006D6E50(D_L39_0024D760_00694C70->f44, *s, 1, st)) {
-        func_00120048(buf, D_L39_00247EF8, st[2], st[3]);
-        menu->f124->vt->text(menu->f124, buf);
-        func_00120048(buf, D_L39_00247EF8, st[0], st[1]);
-        menu->f128->vt->text(menu->f128, buf);
+    if (func_L39_006D6E50(D_L39_0024D760_00694C70->f44, *clan, 1, stats)) {
+        func_00120048(stats_text, D_L39_00247EF8, stats[2], stats[3]);
+        menu->f124->vt->text(menu->f124, stats_text);
+        func_00120048(stats_text, D_L39_00247EF8, stats[0], stats[1]);
+        menu->f128->vt->text(menu->f128, stats_text);
     } else {
         menu->f124->vt->clear(menu->f124);
         menu->f128->vt->clear(menu->f128);
@@ -164,28 +167,28 @@ static __inline__ void text_00694E78(B_00694E78 *it, s32 name, f32 x, f32 y, f32
 
 void *func_L39_00694E78(u8 *menu)
 {
-    A_00694E78 a;
-    B_00694E78 b;
-    C_00694E78 c;
-    C_00694E78 *pc;
+    A_00694E78 heading;
+    B_00694E78 message_box;
+    C_00694E78 page;
+    C_00694E78 *page_ptr;
 
     func_L39_00688388(menu);
     *(u8 **)(menu + 0x60) = D_L39_0047CB68;
     *(u8 **)(menu + 0x2A4) = menu + 0x2BC;
-    label_00694E78(&a, (s32)D_L39_00247F58, 0.5f, 0.27f, 0.8f, 0.25f, 0x24);
-    text_00694E78(&b, (s32)D_L39_00247F60, 0.5f, 0.635f, 0.78f, 0.41f, func_00381FF0(0x1010));
-    pc = &c;
-    item_00694E78(pc, 0, 1.0f, 1.0f, 1.0f, 1.0f);
-    pc->f48 = 0x2E;
-    c.f4C = 0;
-    c.f38 = 0;
-    c.f3C = 0;
-    pc->f40 = 1.0f;
-    pc->f44 = 1.0f;
-    c.f54 = &b;
-    c.f4C = 2;
-    c.f50 = &a;
-    func_L39_00689670(menu, pc);
+    label_00694E78(&heading, (s32)D_L39_00247F58, 0.5f, 0.27f, 0.8f, 0.25f, 0x24);
+    text_00694E78(&message_box, (s32)D_L39_00247F60, 0.5f, 0.635f, 0.78f, 0.41f, func_00381FF0(0x1010));
+    page_ptr = &page;
+    item_00694E78(page_ptr, 0, 1.0f, 1.0f, 1.0f, 1.0f);
+    page_ptr->f48 = 0x2E;
+    page.f4C = 0;
+    page.f38 = 0;
+    page.f3C = 0;
+    page_ptr->f40 = 1.0f;
+    page_ptr->f44 = 1.0f;
+    page.f54 = &message_box;
+    page.f4C = 2;
+    page.f50 = &heading;
+    func_L39_00689670(menu, page_ptr);
     return menu;
 }
 /* localdecomp:end func_L39_00694E78 */

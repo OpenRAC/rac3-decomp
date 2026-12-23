@@ -18,145 +18,148 @@ extern s32 func_L39_00514750(void *, void *, void *, s32 *, s32 *, void *, void 
 extern s32 func_L39_00511268(s32, s32, s32);
 extern s32 func_L39_00510FF0(void *, void *, void *);
 
-/* bigint_ext_gcd: Extended Euclid algorithm: finds c and d so that c * a - d * b (or the sum, by sign) equals the gcd, and the gcd in e. It keeps the signs in x and y and works on copies in the order of the larger first.
- * Parameters: a, b the numbers, c, d the coefficients, e the gcd. Returns 0 or an error. */
-s32 func_L39_005141B0(V_005141B0 *a, V_005141B0 *b, V_005141B0 *c, V_005141B0 *d, V_005141B0 *e) {
-    V_005141B0 v0, v1, v2, v3, v4;
-    s32 y = 1;
-    s32 x = 1;
-    V_005141B0 *big;
-    V_005141B0 *small;
-    s32 flag;
-    s32 r;
-    s32 k;
+/* Extended Euclidean algorithm: finds the greatest common divisor of a and b together with the
+   two coefficients of the Bezout identity, kept as unsigned numbers. It runs on copies with the
+   larger number first, tracks the coefficient signs separately, and swaps the coefficients back
+   when a was the smaller one. Two zero inputs give 0x10A. Parameters: a and b the numbers,
+   a_coef and b_coef receive the coefficients, gcd the divisor. Returns 0 or an error. */
+s32 func_L39_005141B0(V_005141B0 *a, V_005141B0 *b, V_005141B0 *a_coef, V_005141B0 *b_coef, V_005141B0 *gcd) {
+    V_005141B0 dividend, divisor, prev_coef, product, sum;
+    s32 coef_sign = 1;
+    s32 prev_sign = 1;
+    V_005141B0 *larger;
+    V_005141B0 *smaller;
+    s32 a_is_larger;
+    s32 err;
+    s32 last_step;
 
-    func_L39_005128E8((s32 *)&v0);
-    flag = 0;
-    func_L39_005128E8((s32 *)&v1);
-    func_L39_005128E8((s32 *)&v2);
-    func_L39_005128E8((s32 *)&v3);
-    func_L39_005128E8((s32 *)&v4);
+    func_L39_005128E8((s32 *)&dividend);
+    a_is_larger = 0;
+    func_L39_005128E8((s32 *)&divisor);
+    func_L39_005128E8((s32 *)&prev_coef);
+    func_L39_005128E8((s32 *)&product);
+    func_L39_005128E8((s32 *)&sum);
 
     do {
         if (func_L39_00510F60(a, b) >= 0) {
-            big = a;
-            small = b;
-            r = func_L39_00510EF0(big, &v0);
-            if (r != 0) break;
-            r = func_L39_00510EF0(b, &v1);
-            if (r != 0) break;
-            flag = 1;
+            larger = a;
+            smaller = b;
+            err = func_L39_00510EF0(larger, &dividend);
+            if (err != 0) break;
+            err = func_L39_00510EF0(b, &divisor);
+            if (err != 0) break;
+            a_is_larger = 1;
         } else {
-            small = a;
-            big = b;
-            r = func_L39_00510EF0(big, &v0);
-            if (r != 0) break;
-            r = func_L39_00510EF0(a, &v1);
-            if (r != 0) break;
-            flag = 0;
+            smaller = a;
+            larger = b;
+            err = func_L39_00510EF0(larger, &dividend);
+            if (err != 0) break;
+            err = func_L39_00510EF0(a, &divisor);
+            if (err != 0) break;
+            a_is_larger = 0;
         }
 
-        r = func_L39_00512A40(1, &v2);
-        if (r != 0) break;
-        v2.n = 1;
-        v2.d[0] = 1;
-        if (c->cap <= 0) {
-            r = func_L39_00512A40(1, c);
-            if (r != 0) break;
+        err = func_L39_00512A40(1, &prev_coef);
+        if (err != 0) break;
+        prev_coef.n = 1;
+        prev_coef.d[0] = 1;
+        if (a_coef->cap <= 0) {
+            err = func_L39_00512A40(1, a_coef);
+            if (err != 0) break;
         }
-        c->n = 1;
-        c->d[0] = 0;
+        a_coef->n = 1;
+        a_coef->d[0] = 0;
 
-        if (small->d[small->n - 1] == 0) {
-            if (big->d[big->n - 1] == 0) {
-                r = 0x10A;
+        if (smaller->d[smaller->n - 1] == 0) {
+            if (larger->d[larger->n - 1] == 0) {
+                err = 0x10A;
                 break;
             }
-            r = func_L39_00510EF0(big, e);
-            if (r != 0) break;
-            if (d->cap <= 0) {
-                r = func_L39_00512A40(1, d);
-                if (r != 0) break;
+            err = func_L39_00510EF0(larger, gcd);
+            if (err != 0) break;
+            if (b_coef->cap <= 0) {
+                err = func_L39_00512A40(1, b_coef);
+                if (err != 0) break;
             }
-            d->n = 1;
-            d->d[0] = 1;
+            b_coef->n = 1;
+            b_coef->d[0] = 1;
             break;
         }
 
-        r = func_L39_00513470(&v0, &v1, d, e);
-        if (r != 0) break;
-        if (e->d[e->n - 1] == 0) {
-            d->n = 1;
-            d->d[0] = 1;
-            r = func_L39_00510EF0(small, e);
+        err = func_L39_00513470(&dividend, &divisor, b_coef, gcd);
+        if (err != 0) break;
+        if (gcd->d[gcd->n - 1] == 0) {
+            b_coef->n = 1;
+            b_coef->d[0] = 1;
+            err = func_L39_00510EF0(smaller, gcd);
             break;
         }
 
         do {
-            r = func_L39_00514750(&v3, &v4, d, &x, &y, &v2, c);
-            if (r != 0) break;
-            r = func_L39_00513470(&v1, e, d, &v0);
-            k = 1;
-            if (r != 0) break;
-            if (v0.d[v0.n - 1] == 0) break;
-            r = func_L39_00514750(&v3, &v4, d, &x, &y, &v2, c);
-            if (r != 0) break;
-            r = func_L39_00513470(e, &v0, d, &v1);
-            k = 2;
-            if (r != 0) break;
-            if (v1.d[v1.n - 1] == 0) break;
-            r = func_L39_00514750(&v3, &v4, d, &x, &y, &v2, c);
-            if (r != 0) break;
-            r = func_L39_00513470(&v0, &v1, d, e);
-            k = 0;
-            if (r != 0) break;
-        } while (e->d[e->n - 1] != 0);
+            err = func_L39_00514750(&product, &sum, b_coef, &prev_sign, &coef_sign, &prev_coef, a_coef);
+            if (err != 0) break;
+            err = func_L39_00513470(&divisor, gcd, b_coef, &dividend);
+            last_step = 1;
+            if (err != 0) break;
+            if (dividend.d[dividend.n - 1] == 0) break;
+            err = func_L39_00514750(&product, &sum, b_coef, &prev_sign, &coef_sign, &prev_coef, a_coef);
+            if (err != 0) break;
+            err = func_L39_00513470(gcd, &dividend, b_coef, &divisor);
+            last_step = 2;
+            if (err != 0) break;
+            if (divisor.d[divisor.n - 1] == 0) break;
+            err = func_L39_00514750(&product, &sum, b_coef, &prev_sign, &coef_sign, &prev_coef, a_coef);
+            if (err != 0) break;
+            err = func_L39_00513470(&dividend, &divisor, b_coef, gcd);
+            last_step = 0;
+            if (err != 0) break;
+        } while (gcd->d[gcd->n - 1] != 0);
 
-        if (r != 0) break;
-        switch (k) {
+        if (err != 0) break;
+        switch (last_step) {
         case 0:
-            func_L39_00510EF0(&v1, e);
+            func_L39_00510EF0(&divisor, gcd);
             break;
         case 2:
-            func_L39_00510EF0(&v0, e);
+            func_L39_00510EF0(&dividend, gcd);
             break;
         }
-        r = func_L39_00513350(c, big, &v3);
-        if (r != 0) break;
-        if (y > 0) {
-            r = func_L39_00511268((s32)&v3, (s32)e, (s32)&v4);
-            if (r != 0) break;
+        err = func_L39_00513350(a_coef, larger, &product);
+        if (err != 0) break;
+        if (coef_sign > 0) {
+            err = func_L39_00511268((s32)&product, (s32)gcd, (s32)&sum);
+            if (err != 0) break;
         } else {
-            r = func_L39_00510FF0(&v3, e, &v4);
-            if (r != 0) break;
+            err = func_L39_00510FF0(&product, gcd, &sum);
+            if (err != 0) break;
         }
-        r = func_L39_00513470(&v4, small, d, &v3);
-        if (r != 0) break;
-        if (y > 0) {
-            r = func_L39_00511268((s32)big, (s32)d, (s32)&v4);
-            if (r != 0) break;
-            r = func_L39_00510EF0(&v4, d);
+        err = func_L39_00513470(&sum, smaller, b_coef, &product);
+        if (err != 0) break;
+        if (coef_sign > 0) {
+            err = func_L39_00511268((s32)larger, (s32)b_coef, (s32)&sum);
+            if (err != 0) break;
+            err = func_L39_00510EF0(&sum, b_coef);
         } else {
-            r = func_L39_00511268((s32)small, (s32)c, (s32)&v4);
-            if (r != 0) break;
-            r = func_L39_00510EF0(&v4, c);
+            err = func_L39_00511268((s32)smaller, (s32)a_coef, (s32)&sum);
+            if (err != 0) break;
+            err = func_L39_00510EF0(&sum, a_coef);
         }
     } while (0);
 
-    if (flag == 0 && r == 0) {
-        r = func_L39_00510EF0(c, &v3);
-        if (r == 0) {
-            r = func_L39_00510EF0(d, c);
-            if (r == 0) {
-                r = func_L39_00510EF0(&v3, d);
+    if (a_is_larger == 0 && err == 0) {
+        err = func_L39_00510EF0(a_coef, &product);
+        if (err == 0) {
+            err = func_L39_00510EF0(b_coef, a_coef);
+            if (err == 0) {
+                err = func_L39_00510EF0(&product, b_coef);
             }
         }
     }
-    func_L39_005128F8((S_005128F8 *)&v0);
-    func_L39_005128F8((S_005128F8 *)&v1);
-    func_L39_005128F8((S_005128F8 *)&v2);
-    func_L39_005128F8((S_005128F8 *)&v3);
-    func_L39_005128F8((S_005128F8 *)&v4);
-    return r;
+    func_L39_005128F8((S_005128F8 *)&dividend);
+    func_L39_005128F8((S_005128F8 *)&divisor);
+    func_L39_005128F8((S_005128F8 *)&prev_coef);
+    func_L39_005128F8((S_005128F8 *)&product);
+    func_L39_005128F8((S_005128F8 *)&sum);
+    return err;
 }
 /* localdecomp:end func_L39_005141B0 */

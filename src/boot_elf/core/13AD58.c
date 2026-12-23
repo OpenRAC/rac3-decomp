@@ -564,10 +564,12 @@ extern Days_13AB10 D_00152280;
 
 /* localdecomp:start func_0013AD58 */
 extern void func_0013ACC8(void *, s32);
-void func_0013AD58(void *a) {
-    s32 x = func_0013A930();
-    s32 k = func_0013A988();
-    func_0013ACC8(a, x - 0x21C + k * 0x3C);
+/* Converts a clock reading in Japan time (UTC+9), as the real-time clock keeps it, into local
+   time using the console's time zone and summer time settings. */
+void func_0013AD58(void *time) {
+    s32 time_zone = func_0013A930();
+    s32 summer_time = func_0013A988();
+    func_0013ACC8(time, time_zone - 0x21C + summer_time * 0x3C);
 }
 /* localdecomp:end func_0013AD58 */
 TEXT_PADDING(2);

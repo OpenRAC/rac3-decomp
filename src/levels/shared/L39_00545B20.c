@@ -52,13 +52,13 @@ typedef struct {
     u8 pad0[0x384];
     G_00545B20 *f384;
     u8 pad388[0x3AC - 0x388];
-    s32 f3AC;
-    f32 f3B0;
-    f32 f3B4;
-    s32 f3B8;
+    s32 camera_index;
+    f32 reticle_x;
+    f32 reticle_y;
+    s32 cooldown;
     u8 pad3BC[0x3DC - 0x3BC];
-    s32 f3DC;
-    s32 f3E0;
+    s32 ammo;
+    s32 reload_timer;
     s32 f3E4;
     s32 f3E8;
 } E_00545B20;
@@ -151,62 +151,65 @@ extern s32 func_0038CAD0(void *);
 extern void func_L39_00570200(s32, void *, void *, s32, s32, s32);
 extern void func_L39_005455C8(u8 *, u8 *, u32);
 
-void func_L39_00545B20(u8 *a0) {
-    O_00545B20 *o = (O_00545B20 *)a0;
-    E_00545B20 *ex = o->ex;
-    P_00545B20 *pl = ex->f384->f2DC;
-    vu0_v4 v;
+/* Gunner's update of a vehicle for a local player: sets up the scripted camera on the first
+   frame, then orbits it with the stick, moves the bombing reticle, marks whether the point under
+   it can be bombed, and drops bombs (up to 5, one reloaded every 50 frames). */
+void func_L39_00545B20(u8 *moby) {
+    O_00545B20 *o = (O_00545B20 *)moby;
+    E_00545B20 *pvars = o->ex;
+    P_00545B20 *gunner = pvars->f384->f2DC;
+    vu0_v4 point;
     vu0_v4 s;
     vu0_v4 t;
     vu0_v4 w;
     f32 yaw;
     f32 pitch;
-    f32 sx;
-    f32 sy;
+    f32 turn_sign;
+    f32 look_sign;
     f32 f;
-    f32 cx;
-    f32 cy;
+    f32 aim_yaw;
+    f32 aim_pitch;
     s32 b;
     s32 i;
     s32 m;
-    u32 col;
-    s32 sel;
+    u32 color;
+    s32 reticle;
 
-    if (pl->b1A14 != 0 && 0.0f < ex->f384->f308) {
-        if (ex->f3AC == -1) {
-            ex->f3B8 = 0x2D;
-            ex->f3B0 = 0.5f;
-            ex->f3B4 = 0.5f;
-            ex->f3AC = pl->b24C9;
+    if (gunner->b1A14 != 0 && 0.0f < pvars->f384->f308) {
+        if (pvars->camera_index == -1) {
+            pvars->cooldown = 0x2D;
+            pvars->reticle_x = 0.5f;
+            pvars->reticle_y = 0.5f;
+            pvars->camera_index = gunner->b24C9;
             o->b23 = D_L39_0024AF78;
             o->h34 |= 0x800;
-            func_L39_00570200(pl->b24C9, pl->f2530, &pl->f2530->pad0[0x10], 3, 0x3C, 0);
+            func_L39_00570200(gunner->b24C9, gunner->f2530, &gunner->f2530->pad0[0x10], 3, 0x3C, 0);
             D_L39_0024BB90 = 2;
         } else {
-            yaw = func_0038DAB8(pl->f2530->f18, 3.1415927f);
-            pitch = *(f32 *)&pl->f2530->pad0[0x14];
-            i = ex->f384->f2DC->f2544;
+            yaw = func_0038DAB8(gunner->f2530->f18, 3.1415927f);
+            pitch = *(f32 *)&gunner->f2530->pad0[0x14];
+            i = pvars->f384->f2DC->f2544;
             b = D_001A5810.fA4[i];
-            sx = 1.0f;
+            turn_sign = 1.0f;
             if (D_001A5930[b][i] != 0) {
-                sx = -1.0f;
+                turn_sign = -1.0f;
             }
-            sy = 1.0f;
+            look_sign = 1.0f;
             if (D_001A58D0[b][i] != 0) {
-                sy = -1.0f;
+                look_sign = -1.0f;
             }
             if (b == 0) {
-                sy = -sy;
-                sx = 1.0f;
+                look_sign = -look_sign;
+                turn_sign = 1.0f;
             }
             D_L39_0024BB90_00545B20 = 2;
-            f = pl->f2534->f100 * D_L39_0024AF34 * sx;
-            if (pl->h320 > 0) {
+            f = gunner->f2534->f100 * D_L39_0024AF34 * turn_sign;
+            if (gunner->h320 > 0) {
                 f = 0.0f;
             }
             yaw = func_0038DAB8(yaw, f);
-            f = pl->f2534->f104 * D_L39_0024AF38 * sy;
-            if (pl->h320 > 0) {
+            f = gunner->f2534->f104 * D_L39_0024AF38 * look_sign;
+            if (gunner->h320 > 0) {
                 f = 0.0f;
             }
             pitch = func_0038DAB8(pitch, f);
@@ -216,105 +219,105 @@ void func_L39_00545B20(u8 *a0) {
             if (pitch < D_L39_0024AF2C * 0.017453292f) {
                 pitch = D_L39_0024AF2C * 0.017453292f;
             }
-            func_00382760(&v, D_L39_0024AF28, yaw, pitch);
-            vec_add_ab(&v, &v, &o->pos);
-            if (func_003D3CB0(&o->pos, &v, 4, o, 0) != 0) {
-                v = D_L39_0025F760.p;
+            func_00382760(&point, D_L39_0024AF28, yaw, pitch);
+            vec_add_ab(&point, &point, &o->pos);
+            if (func_003D3CB0(&o->pos, &point, 4, o, 0) != 0) {
+                point = D_L39_0025F760.p;
                 func_0038CF68(&w, &D_L39_0025F760.n, 0.02f);
-                vec_add_ab(&v, &v, &w);
+                vec_add_ab(&point, &point, &w);
             }
-            if (func_L01_003FB640(&v, 4, a0, 0.4f) != 0) {
-                v = D_L39_0025F770;
+            if (func_L01_003FB640(&point, 4, moby, 0.4f) != 0) {
+                point = D_L39_0025F770;
             }
-            func_L01_003EB350(ex->f3AC, &v);
-            v.x = 0.0f;
-            v.y = pitch;
-            v.z = func_0038DAB8(yaw, 3.1415927f);
-            func_L01_003EB3C0(ex->f3AC, &v);
+            func_L01_003EB350(pvars->camera_index, &point);
+            point.x = 0.0f;
+            point.y = pitch;
+            point.z = func_0038DAB8(yaw, 3.1415927f);
+            func_L01_003EB3C0(pvars->camera_index, &point);
 
-            f = pl->f110 * D_L39_0024AF3C;
-            if (pl->h320 > 0) {
+            f = gunner->f110 * D_L39_0024AF3C;
+            if (gunner->h320 > 0) {
                 f = 0.0f;
             }
             f *= fabs_asm(f);
-            ex->f3B0 += f;
-            if (D_L39_0024AF44 < ex->f3B0) {
-                ex->f3B0 = D_L39_0024AF44;
+            pvars->reticle_x += f;
+            if (D_L39_0024AF44 < pvars->reticle_x) {
+                pvars->reticle_x = D_L39_0024AF44;
             }
-            if (ex->f3B0 < D_L39_0024AF40) {
-                ex->f3B0 = D_L39_0024AF40;
+            if (pvars->reticle_x < D_L39_0024AF40) {
+                pvars->reticle_x = D_L39_0024AF40;
             }
-            f = -pl->f114 * D_L39_0024AF3C;
-            if (pl->h320 > 0) {
+            f = -gunner->f114 * D_L39_0024AF3C;
+            if (gunner->h320 > 0) {
                 f = 0.0f;
             }
             f *= fabs_asm(f);
-            ex->f3B4 += f;
-            if (D_L39_0024AF4C < ex->f3B4) {
-                ex->f3B4 = D_L39_0024AF4C;
+            pvars->reticle_y += f;
+            if (D_L39_0024AF4C < pvars->reticle_y) {
+                pvars->reticle_y = D_L39_0024AF4C;
             }
-            if (ex->f3B4 < D_L39_0024AF48) {
-                ex->f3B4 = D_L39_0024AF48;
+            if (pvars->reticle_y < D_L39_0024AF48) {
+                pvars->reticle_y = D_L39_0024AF48;
             }
 
-            v.x = ex->f3B0 - 0.5f;
-            v.y = ex->f3B4 - 0.5f;
-            v.z = 0.0f;
-            v.w = 0.0f;
-            f = func_0038CED8(&v);
+            point.x = pvars->reticle_x - 0.5f;
+            point.y = pvars->reticle_y - 0.5f;
+            point.z = 0.0f;
+            point.w = 0.0f;
+            f = func_0038CED8(&point);
             if (D_L39_0024AF50 < f) {
                 f = D_L39_0024AF50 / f;
-                ex->f3B0 = v.x * f + 0.5f;
-                ex->f3B4 = v.y * f + 0.5f;
+                pvars->reticle_x = point.x * f + 0.5f;
+                pvars->reticle_y = point.y * f + 0.5f;
             }
-            yaw = func_0038D098(pl->f2530->f428 * 0.5f);
-            f = -(ex->f3B0 - 0.5f);
-            cx = f * yaw * (*D_L39_00241120 < 3 ? D_L39_0024AF60 : D_L39_0024AF64);
-            f = -(ex->f3B4 - 0.5f);
+            yaw = func_0038D098(gunner->f2530->f428 * 0.5f);
+            f = -(pvars->reticle_x - 0.5f);
+            aim_yaw = f * yaw * (*D_L39_00241120 < 3 ? D_L39_0024AF60 : D_L39_0024AF64);
+            f = -(pvars->reticle_y - 0.5f);
             m = *D_L39_00241120;
-            cy = f * yaw * (m == 2 ? D_L39_0024AF6C : (m == 1 ? D_L39_0024AF68 : D_L39_0024AF70));
-            func_00382760(&v, 1.0f, cx, cy);
-            func_0038D000(&s, &v, pl->f2530->m380);
+            aim_pitch = f * yaw * (m == 2 ? D_L39_0024AF6C : (m == 1 ? D_L39_0024AF68 : D_L39_0024AF70));
+            func_00382760(&point, 1.0f, aim_yaw, aim_pitch);
+            func_0038D000(&s, &point, gunner->f2530->m380);
             func_0038CE20(&t, &s, D_L39_0024AF74);
-            vec_add_ab(&s, &t, pl->f2530);
+            vec_add_ab(&s, &t, gunner->f2530);
             if (s.z < 0.0f) {
                 func_0038CE20(&t, &t, s.z / (D_L39_0024AF74 * 0.67f) + 1.0f);
-                vec_add_ab(&s, &t, pl->f2530);
+                vec_add_ab(&s, &t, gunner->f2530);
             }
-            col = 0x800000FF;
-            sel = D_L39_0024AF54;
-            if (func_003D3CB0(pl->f2530, &s, 2, o, 0) != 0) {
+            color = 0x800000FF;
+            reticle = D_L39_0024AF54;
+            if (func_003D3CB0(gunner->f2530, &s, 2, o, 0) != 0) {
                 if (D_L39_0025F760.p.z < o->pos.z - 0.5f) {
-                    col = 0x8000FF00;
-                    sel = D_L39_0024AF58;
+                    color = 0x8000FF00;
+                    reticle = D_L39_0024AF58;
                 }
             }
-            func_L01_003F6F20(pl->b24C9, o, col, 0, sel, -1, 4, D_L39_0024AF5C, 0.0f, 90.0f,
-                              ex->f3B0, ex->f3B4, 40.0f, 40.0f);
-            if (ex->f3DC > 0) {
-                ex->f3E8++;
-                if (ex->f3E4 > 10) {
-                    ex->f3E4 = 10;
+            func_L01_003F6F20(gunner->b24C9, o, color, 0, reticle, -1, 4, D_L39_0024AF5C, 0.0f, 90.0f,
+                              pvars->reticle_x, pvars->reticle_y, 40.0f, 40.0f);
+            if (pvars->ammo > 0) {
+                pvars->f3E8++;
+                if (pvars->f3E4 > 10) {
+                    pvars->f3E4 = 10;
                 }
             } else {
-                ex->f3E8 = 0;
+                pvars->f3E8 = 0;
             }
-            if (sel == D_L39_0024AF58 && pl->h320 == 0 && (pl->f2534->f1A4 & 0x28) &&
-                ex->f3B8 <= 0 && ex->f3DC > 0 && ex->f3E8 >= 3) {
+            if (reticle == D_L39_0024AF58 && gunner->h320 == 0 && (gunner->f2534->f1A4 & 0x28) &&
+                pvars->cooldown <= 0 && pvars->ammo > 0 && pvars->f3E8 >= 3) {
                 if (*(s8 *)(D_L39_00241640 + 0x19B) == 0) {
-                    ex->f3DC--;
+                    pvars->ammo--;
                 }
-                func_L01_003F1F20(D_L39_0024AEB8, (s32)pl->f2534);
-                func_L39_005455C8(a0, (u8 *)&D_L39_0025F760, 0xFFFFFFFF);
-                ex->f3E0 = 50;
+                func_L01_003F1F20(D_L39_0024AEB8, (s32)gunner->f2534);
+                func_L39_005455C8(moby, (u8 *)&D_L39_0025F760, 0xFFFFFFFF);
+                pvars->reload_timer = 50;
             }
-            ex->f3E0--;
-            if (ex->f3E0 <= 0 && ex->f3DC < 5) {
-                ex->f3DC++;
-                ex->f3E0 = 50;
+            pvars->reload_timer--;
+            if (pvars->reload_timer <= 0 && pvars->ammo < 5) {
+                pvars->ammo++;
+                pvars->reload_timer = 50;
             }
         }
     }
-    func_0038CAD0(&ex->f3B8);
+    func_0038CAD0(&pvars->cooldown);
 }
 /* localdecomp:end func_L39_00545B20 */

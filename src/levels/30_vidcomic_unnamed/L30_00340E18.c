@@ -27,36 +27,38 @@ typedef struct {
     s32 f2C;
 } P_00340E18;
 
-u8 *func_L30_00340E18(void *pos, void *a1, void *a2,
+/* Spawns a class 0x11AC moby (probably a beam) stretched between two points, which it keeps by
+   pointer, with its owner, colors, sizes and random angles. Returns it, or 0. */
+u8 *func_L30_00340E18(void *start, void *owner, void *end,
                       f32 f12, f32 f13, f32 f14, f32 f15,
                       u8 a3, u8 a4, s16 a5, s16 a6, s32 a7, s32 s0, s32 s1, s32 s2, s32 s3) {
-    u8 *m = func_003C24B0(0x11AC, 0x80);
-    if (m != 0) {
-        P_00340E18 *pv = *(P_00340E18 **)(m + 0x68);
-        pv->f4 = s0;
-        pv->b2A = s1;
-        pv->f2C = s2;
-        pv->b28 = a3;
-        pv->b2B = s3;
-        pv->b29 = a4;
-        pv->f10 = f12;
-        pv->f14 = f13;
-        pv->f18 = f14;
-        pv->f1C = f15;
-        pv->hC = a5;
-        pv->hE = a6;
-        pv->f0 = a7;
-        *(void **)(m + 0xB8) = a1;
-        m[0x30] = 0xFF;
-        m[0x20] = 0;
-        pv->f20 = a2;
-        pv->f24 = pos;
-        *(Q_00340E18 *)(m + 0x10) = *(Q_00340E18 *)pos;
-        *(f32 *)(m + 0xF0) = func_00382538();
-        *(f32 *)(m + 0xF4) = func_00382538();
-        *(f32 *)(m + 0xF8) = func_00382538();
-        m[0x20] = 0;
+    u8 *beam = func_003C24B0(0x11AC, 0x80);
+    if (beam != 0) {
+        P_00340E18 *pvars = *(P_00340E18 **)(beam + 0x68);
+        pvars->f4 = s0;
+        pvars->b2A = s1;
+        pvars->f2C = s2;
+        pvars->b28 = a3;
+        pvars->b2B = s3;
+        pvars->b29 = a4;
+        pvars->f10 = f12;
+        pvars->f14 = f13;
+        pvars->f18 = f14;
+        pvars->f1C = f15;
+        pvars->hC = a5;
+        pvars->hE = a6;
+        pvars->f0 = a7;
+        *(void **)(beam + 0xB8) = owner;
+        beam[0x30] = 0xFF;
+        beam[0x20] = 0;
+        pvars->f20 = end;
+        pvars->f24 = start;
+        *(Q_00340E18 *)(beam + 0x10) = *(Q_00340E18 *)start;
+        *(f32 *)(beam + 0xF0) = func_00382538();
+        *(f32 *)(beam + 0xF4) = func_00382538();
+        *(f32 *)(beam + 0xF8) = func_00382538();
+        beam[0x20] = 0;
     }
-    return m;
+    return beam;
 }
 /* localdecomp:end func_L30_00340E18 */

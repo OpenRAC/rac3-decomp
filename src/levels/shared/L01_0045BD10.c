@@ -16,12 +16,14 @@ extern void func_L01_00448890(char *a0, char *a1, int a2, float f12, float f13,
                           float f14, float f15);
 
 /* from rac2-decomp's func_L01_00322288, renamed */
-int func_L01_0045BD10(int a0, float f12) {
-    char *p = func_L01_0045B958(a0);
-    if (p == 0)
+/* Turns the moby's yaw towards yaw at its walker's turn rate and limits. Returns 0 without a
+   walker. */
+int func_L01_0045BD10(int moby, float yaw) {
+    char *walker = func_L01_0045B958(moby);
+    if (walker == 0)
         return 0;
-    func_L01_00448890((char *)a0 + 0xF8, p + 0xB4, 0, f12, *(float *)(p + 0x14),
-                  *(float *)(p + 0x18), *(float *)(p + 0x1C));
+    func_L01_00448890((char *)moby + 0xF8, walker + 0xB4, 0, yaw, *(float *)(walker + 0x14),
+                  *(float *)(walker + 0x18), *(float *)(walker + 0x1C));
     return 1;
 }
 /* localdecomp:end func_L01_0045BD10 */
@@ -30,17 +32,19 @@ LINKER_REMNANT("asm/levels", func_L01_0045BD70);
 
 /* localdecomp:start func_L01_0045BD78 */
 extern S_4574A0 *func_L01_0045B958(M_4574A0 *);
-void func_L01_0045BD78(u8 *a0, f32 a, f32 b, f32 c, f32 d)
+/* Sets the walker's acceleration (also used for braking), top speed, turn acceleration (also
+   used for turn braking) and top turn rate. */
+void func_L01_0045BD78(u8 *moby, f32 acceleration, f32 max_speed, f32 turn_acceleration, f32 max_turn)
 {
-    u8 *p = ((u8 * (*)(u8 *a0))func_L01_0045B958)(a0);
+    u8 *walker = ((u8 * (*)(u8 *moby))func_L01_0045B958)(moby);
 
-    if (p != 0) {
-        *(f32 *)(p + 32) = a;
-        *(f32 *)(p + 36) = a;
-        *(f32 *)(p + 40) = b;
-        *(f32 *)(p + 20) = c;
-        *(f32 *)(p + 24) = c;
-        *(f32 *)(p + 28) = d;
+    if (walker != 0) {
+        *(f32 *)(walker + 32) = acceleration;
+        *(f32 *)(walker + 36) = acceleration;
+        *(f32 *)(walker + 40) = max_speed;
+        *(f32 *)(walker + 20) = turn_acceleration;
+        *(f32 *)(walker + 24) = turn_acceleration;
+        *(f32 *)(walker + 28) = max_turn;
     }
 }
 /* localdecomp:end func_L01_0045BD78 */
@@ -50,12 +54,13 @@ LINKER_REMNANT("asm/levels", func_L01_0045BDE0);
 /* localdecomp:start func_L01_0045BDE8 */
 extern s32 D_L01_0021F6C0[];
 extern s32 func_L01_0045BE38_0045BDE8(void *a0, s32 a1);
-s32 func_L01_0045BDE8(void *a0, s32 a1) {
-    s32 v;
-    if (a1 == -1) return 0;
-    v = D_L01_0021F6C0[a1];
-    if (v == 0) return 0;
-    return func_L01_0045BE38_0045BDE8(a0, v);
+/* Runs walker_follow_path on the path with this index. Returns 0 for index -1 or an empty entry. */
+s32 func_L01_0045BDE8(void *moby, s32 index) {
+    s32 path;
+    if (index == -1) return 0;
+    path = D_L01_0021F6C0[index];
+    if (path == 0) return 0;
+    return func_L01_0045BE38_0045BDE8(moby, path);
 }
 /* localdecomp:end func_L01_0045BDE8 */
 
@@ -63,81 +68,83 @@ s32 func_L01_0045BDE8(void *a0, s32 a1) {
 #include "vu0.h"
 typedef struct { f32 x, y, z, w; } V4;
 typedef struct { s32 n; s32 pad[3]; V4 p[1]; } PathT;
-typedef struct { u8 pad[0x34]; f32 rad; u32 flags; u8 pad2[0x9C - 0x3C]; s32 f9C; u8 pad3[0xC4 - 0xA0]; PathT *path; s16 cur; s16 dst; f32 fCC; } NavT;
+typedef struct { u8 pad[0x34]; f32 radius; u32 flags; u8 pad2[0x9C - 0x3C]; s32 state_flags; u8 pad3[0xC4 - 0xA0]; PathT *path; s16 current; s16 destination; f32 goal_distance; } NavT;
 extern f32 func_0038CE68(void *, void *);
 extern f32 func_0038CF00(void *, void *);
 extern f32 func_0038CF38(void *, void *);
 extern void func_0038CF68(f32 *, f32 *, f32);
 extern s32 func_L01_0045A748(void *, void *);
 extern void func_L01_0045C150_0045BE38(void *, void *, s32, s32);
-s32 func_L01_0045BE38(void *a0, s32 a1) {
-    u8 *self = (u8 *)a0;
-    V4 *path = (V4 *)a1;
-    V4 w __attribute__((aligned(16)));
-    V4 v __attribute__((aligned(16)));
-    V4 *e;
-    f32 lim, dist, thr, dotv;
-    s32 i, j;
-    NavT *s = (NavT *)func_L01_0045B958((M_4574A0 *)self);
-    if (s == 0) {
+/* Steps a walker along a path, steering at a point a little way ahead and advancing to the next
+   point once past the current one. Returns 1 when it has arrived at the end point. */
+s32 func_L01_0045BE38(void *moby, s32 path_address) {
+    u8 *moby_bytes = (u8 *)moby;
+    V4 *points = (V4 *)path_address;
+    V4 aim_point __attribute__((aligned(16)));
+    V4 segment __attribute__((aligned(16)));
+    V4 *previous;
+    f32 lookahead, end_distance, pass_mark, progress;
+    s32 current, destination;
+    NavT *walker = (NavT *)func_L01_0045B958((M_4574A0 *)moby_bytes);
+    if (walker == 0) {
         return 0;
     }
-    if (path != s->path || (s->f9C & 4) != 0) {
-        func_L01_0045C150_0045BE38(self, path, -1, 0);
+    if (points != walker->path || (walker->state_flags & 4) != 0) {
+        func_L01_0045C150_0045BE38(moby_bytes, points, -1, 0);
     }
-    i = s->cur;
-    j = s->dst;
-    if (i == j) {
-        func_L01_0045A748(self, &path[i + 1]);
-        if (s->fCC <= s->rad) {
+    current = walker->current;
+    destination = walker->destination;
+    if (current == destination) {
+        func_L01_0045A748(moby_bytes, &points[current + 1]);
+        if (walker->goal_distance <= walker->radius) {
             return 1;
         }
     } else {
-        if (j < i) {
-            if (i < *(s32 *)path - 1) {
-                vec_sub_ba(&v, &path[i + 1], &path[i + 2]);
+        if (destination < current) {
+            if (current < *(s32 *)points - 1) {
+                vec_sub_ba(&segment, &points[current + 1], &points[current + 2]);
             } else {
-                vec_sub_ba(&v, &path[i + 1], self + 16);
+                vec_sub_ba(&segment, &points[current + 1], moby_bytes + 16);
             }
         } else {
-            if (i > 0) {
-                vec_sub_ba(&v, &path[i + 1], &path[i]);
+            if (current > 0) {
+                vec_sub_ba(&segment, &points[current + 1], &points[current]);
             } else {
-                vec_sub_ba(&v, &path[i + 1], self + 16);
+                vec_sub_ba(&segment, &points[current + 1], moby_bytes + 16);
             }
         }
-        if (s->flags & 0x400) {
-            func_0038CF68(&v.x, &v.x, 1.0f);
-            thr = func_0038CE68(&v, &path[s->cur + 1]) - s->rad;
-            dist = func_0038CF00(self + 16, &path[s->dst + 1]);
+        if (walker->flags & 0x400) {
+            func_0038CF68(&segment.x, &segment.x, 1.0f);
+            pass_mark = func_0038CE68(&segment, &points[walker->current + 1]) - walker->radius;
+            end_distance = func_0038CF00(moby_bytes + 16, &points[walker->destination + 1]);
         } else {
-            v.z = 0.0f;
-            func_0038CF68(&v.x, &v.x, 1.0f);
-            e = &path[s->cur];
-            thr = (v.x * e[1].x + v.y * e[1].y) - s->rad;
-            dist = func_0038CF38(self + 16, &path[s->dst + 1]);
+            segment.z = 0.0f;
+            func_0038CF68(&segment.x, &segment.x, 1.0f);
+            previous = &points[walker->current];
+            pass_mark = (segment.x * previous[1].x + segment.y * previous[1].y) - walker->radius;
+            end_distance = func_0038CF38(moby_bytes + 16, &points[walker->destination + 1]);
         }
-        lim = s->rad * 10.0f + 1.0f;
-        if (dist < lim) {
-            lim = dist;
+        lookahead = walker->radius * 10.0f + 1.0f;
+        if (end_distance < lookahead) {
+            lookahead = end_distance;
         }
-        vec_sub_ba(&w, &path[s->cur + 1], self + 16);
-        if ((s->flags & 0x400) == 0) {
-            w.z = 0.0f;
+        vec_sub_ba(&aim_point, &points[walker->current + 1], moby_bytes + 16);
+        if ((walker->flags & 0x400) == 0) {
+            aim_point.z = 0.0f;
         }
-        func_0038CF68(&w.x, &w.x, lim);
-        vec_add_ab(&w, &w, self + 16);
-        func_L01_0045A748(self, &w);
-        if (s->flags & 0x400) {
-            dotv = func_0038CE68(&v, self + 16);
+        func_0038CF68(&aim_point.x, &aim_point.x, lookahead);
+        vec_add_ab(&aim_point, &aim_point, moby_bytes + 16);
+        func_L01_0045A748(moby_bytes, &aim_point);
+        if (walker->flags & 0x400) {
+            progress = func_0038CE68(&segment, moby_bytes + 16);
         } else {
-            dotv = v.x * ((V4 *)(self + 16))->x + v.y * ((V4 *)(self + 16))->y;
+            progress = segment.x * ((V4 *)(moby_bytes + 16))->x + segment.y * ((V4 *)(moby_bytes + 16))->y;
         }
-        if (thr <= dotv) {
-            if (s->cur > s->dst) {
-                s->cur--;
+        if (pass_mark <= progress) {
+            if (walker->current > walker->destination) {
+                walker->current--;
             } else {
-                s->cur++;
+                walker->current++;
             }
         }
     }
@@ -149,21 +156,23 @@ LINKER_REMNANT("asm/levels", func_L01_0045C148);
 
 /* localdecomp:start func_L01_0045C150 */
 extern S_4574A0 *func_L01_0045B958(M_4574A0 *);
-s32 func_L01_0045C150(void *a0, u16 *a1, s32 a2, s32 a3) {
-    u8 *p;
+/* Gives the moby's walker a path, the point to start from and the point to end at (-1 for the
+   last). Returns 0 without a walker. */
+s32 func_L01_0045C150(void *moby, u16 *path, s32 end_point, s32 start_point) {
+    u8 *walker;
 
-    p = ((u8 * (*)(void *))func_L01_0045B958)(a0);
-    if (p == 0) {
+    walker = ((u8 * (*)(void *))func_L01_0045B958)(moby);
+    if (walker == 0) {
         return 0;
     }
-    *(u16 **)(p + 196) = a1;
-    *(s32 *)(p + 156) &= ~4;
-    if (a2 == -1) {
-        *(s16 *)(p + 202) = *a1 - 1;
+    *(u16 **)(walker + 196) = path;
+    *(s32 *)(walker + 156) &= ~4;
+    if (end_point == -1) {
+        *(s16 *)(walker + 202) = *path - 1;
     } else {
-        *(s16 *)(p + 202) = a2;
+        *(s16 *)(walker + 202) = end_point;
     }
-    *(s16 *)(p + 200) = a3;
+    *(s16 *)(walker + 200) = start_point;
     return 1;
 }
 /* localdecomp:end func_L01_0045C150 */

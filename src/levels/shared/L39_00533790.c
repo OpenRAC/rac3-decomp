@@ -42,40 +42,42 @@ extern f32 func_L39_005B44C8(void);
 extern void func_L39_005F2FF8(void *, s32);
 extern void func_L39_00533600(void *);
 
-O_00533790 *func_L39_00533790(void *a0, s32 *a1, u128_00533790 *a2, u128_00533790 *a3, f32 f, s32 a4, s32 a5) {
-    O_00533790 *o;
-    C_00533790 *c;
+/* Spawns a projectile (class 0x1095) at the given position and velocity for an owner, records
+   its damage and ID and predicts its first impact. Returns the moby, or 0. */
+O_00533790 *func_L39_00533790(void *owner, s32 *owner_id, u128_00533790 *position, u128_00533790 *velocity, f32 damage, s32 damage_flags, s32 variant) {
+    O_00533790 *moby;
+    C_00533790 *pvars;
     s32 ff;
 
-    o = (O_00533790 *)func_003C24B0(0x1095, 0x80);
-    if (o != 0) {
-        o->xB8 = a0;
+    moby = (O_00533790 *)func_003C24B0(0x1095, 0x80);
+    if (moby != 0) {
+        moby->xB8 = owner;
         ff = 0xFF;
-        o->h32 = ff;
-        o->b30 = ff;
-        o->b20 = 0;
-        c = o->x68;
-        o->v10 = *a2;
+        moby->h32 = ff;
+        moby->b30 = ff;
+        moby->b20 = 0;
+        pvars = moby->x68;
+        moby->v10 = *position;
         {
-            u128_00533790 w = *a3;
-            c->x1C = a4;
-            c->v0 = w;
+            u128_00533790 vel = *velocity;
+            pvars->x1C = damage_flags;
+            pvars->v0 = vel;
         }
-        c->f10 = func_L39_005B44C8();
-        c->f18 = f;
-        c->x14 = 0;
-        c->x20 = a5;
-        c->b2C = 0xA0;
-        c->x24 = 0;
-        c->x28 = a1;
-        c->b2D = 0;
-        c->v40 = *a2;
-        o->x98 = 0;
-        o->h34 = (o->h34 | 0x41) & 0xEFFF;
-        func_L39_005F2FF8(o, 1);
-        o->x90 = *a1;
-        func_L39_00533600(o);
+        pvars->f10 = func_L39_005B44C8();
+        pvars->f18 = damage;
+        pvars->x14 = 0;
+        pvars->x20 = variant;
+        pvars->b2C = 0xA0;
+        pvars->x24 = 0;
+        pvars->x28 = owner_id;
+        pvars->b2D = 0;
+        pvars->v40 = *position;
+        moby->x98 = 0;
+        moby->h34 = (moby->h34 | 0x41) & 0xEFFF;
+        func_L39_005F2FF8(moby, 1);
+        moby->x90 = *owner_id;
+        func_L39_00533600(moby);
     }
-    return o;
+    return moby;
 }
 /* localdecomp:end func_L39_00533790 */

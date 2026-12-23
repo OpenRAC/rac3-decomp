@@ -31,16 +31,20 @@ extern void func_003D11E0(s32);
 extern void func_003A9440(s32, unsigned long);
 typedef struct { s32 count; s32 f4; f32 f8; f32 fC; f32 f10; f32 f14; f32 f18; f32 f1C; u8 f20[0x10]; } E_005EC4C0;
 
-void func_L39_005EC4C0(E_005EC4C0 *q) {
-    E_005EC4C0 *p;
+/* Draws a list of groups of shapes as a screen effect (probably stencil-style volumes): for each
+   group it sets up the matrix, transforms two points per shape, clips and appends strips in one
+   of two colors depending on the facing, then fixes up the DMA packet header and restores the GS
+   state. */
+void func_L39_005EC4C0(E_005EC4C0 *data) {
+    E_005EC4C0 *group;
     s32 i;
-    s32 r;
-    s32 a, b;
-    Q_005EC4C0 *base;
+    s32 visible;
+    s32 front_pass, back_pass;
+    Q_005EC4C0 *header;
     f32 v[8];
-    s32 n;
+    s32 packet_qwords;
     func_003D1030();
-    p = q;
+    group = data;
     D_L39_0024CAD0[0] = 0x30000007;
     D_L39_0024CAD0[1] = (u32)D_L39_001A4060;
     D_L39_0024CAD0[2] = 0x13000000;
@@ -52,39 +56,39 @@ void func_L39_005EC4C0(E_005EC4C0 *q) {
     D_L39_0024CAD0[3] = 0x50000003;
     D_L39_0024C8D0 = (f32)((D_L39_00228580.w >> 1) - 0x800);
     D_L39_0024C8D4 = (f32)((D_L39_00228580.h >> 1) - 0x800);
-    base = (Q_005EC4C0 *)(D_L39_0024CAD0 + 4);
+    header = (Q_005EC4C0 *)(D_L39_0024CAD0 + 4);
     D_L39_0024CAD0_005EC4C0 = (Q_005EC4C0 *)(D_L39_0024CAD0 + 8);
-    if (D_L39_002412F7) { b = 1; a = 2; } else { b = 2; a = 1; }
-    while (p->count != 0) {
-        q++;
-        func_003D0EC8(p->f20, 1000.0f);
-        v[4] = v[0] = p->f10;
-        v[5] = v[1] = p->f14;
-        v[6] = v[2] = p->f18;
-        v[3] = -p->f8 - p->fC;
-        v[7] = -p->f8 + p->fC;
-        for (i = 0; i < p->count; i++) {
-            q = func_003D0FD8(q);
+    if (D_L39_002412F7) { back_pass = 1; front_pass = 2; } else { back_pass = 2; front_pass = 1; }
+    while (group->count != 0) {
+        data++;
+        func_003D0EC8(group->f20, 1000.0f);
+        v[4] = v[0] = group->f10;
+        v[5] = v[1] = group->f14;
+        v[6] = v[2] = group->f18;
+        v[3] = -group->f8 - group->fC;
+        v[7] = -group->f8 + group->fC;
+        for (i = 0; i < group->count; i++) {
+            data = func_003D0FD8(data);
             func_003D1E28(v, v + 4);
-            if (p->f4) r = func_003D20B0(0x70000000, D_L39_0024C8E0);
-            else { func_003D1EC0(0x70000000, D_L39_0024C8E0); r = 0; }
-            if (r) {
-                func_003D2520(a, D_L39_00243D80[3]);
-                func_003D2520(b, D_001D8678_sda);
-                if (r & 0x20) func_003D27C0(D_001D8678_sda);
+            if (group->f4) visible = func_003D20B0(0x70000000, D_L39_0024C8E0);
+            else { func_003D1EC0(0x70000000, D_L39_0024C8E0); visible = 0; }
+            if (visible) {
+                func_003D2520(front_pass, D_L39_00243D80[3]);
+                func_003D2520(back_pass, D_001D8678_sda);
+                if (visible & 0x20) func_003D27C0(D_001D8678_sda);
             } else {
-                func_003D2380(a, D_L39_00243D80[3]);
-                func_003D2380(b, D_001D8678_sda);
+                func_003D2380(front_pass, D_L39_00243D80[3]);
+                func_003D2380(back_pass, D_001D8678_sda);
             }
         }
-        p = q;
+        group = data;
     }
-    n = D_L39_0024CAD0_005EC4C0 - base - 1;
-    if (n > 0) {
-        base->w[0] = n | 0x10000000;
-        base->w[1] = 0;
-        base->w[2] = 0;
-        base->w[3] = n | 0x50000000;
+    packet_qwords = D_L39_0024CAD0_005EC4C0 - header - 1;
+    if (packet_qwords > 0) {
+        header->w[0] = packet_qwords | 0x10000000;
+        header->w[1] = 0;
+        header->w[2] = 0;
+        header->w[3] = packet_qwords | 0x50000000;
     } else {
         D_L39_0024CAD0 = (u32 *)(D_L39_0024CAD0_005EC4C0 - 1);
     }

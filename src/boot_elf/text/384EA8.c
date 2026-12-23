@@ -151,17 +151,20 @@ extern f32 D_001D9BD0_00384EA8; __asm__(".extern D_001D9BD0_00384EA8, 16");
 typedef struct { u8 pad[0xC8]; f32 fC8; f32 fCC; u8 fD0[0x460 - 0xD0]; } S_3807F0;
 extern f32 func_003C44F0(f32 *, f32, f32);
 extern s32 func_0038CEB0(void *);
-void func_00384EA8(s32 a) {
-    S_3807F0 *s = (S_3807F0 *)(D_002224E0 + a * 0x460);
-    if (s->fC8 != 0.0f) {
-        func_003C44F0(&D_001D9BD0_00384EA8 + a, s->fCC, s->fC8);
-        if ((&D_001D9BD0_00384EA8)[a] == s->fCC) {
-            if (func_0038CEB0(s->fD0) == 1) {
-                s->fCC = 0.0f;
+/* Moves the player's eased value D_001D9BD0 towards a target (camera+0x12C) by at most the step
+   at camera+0x128. After reaching it, waits out a timer (+0x130) and then sets the target to 0;
+   once both are back to zero or below, the step is cleared. Does nothing while the step is 0. */
+void func_00384EA8(s32 player) {
+    S_3807F0 *track = (S_3807F0 *)(D_002224E0 + player * 0x460);
+    if (track->fC8 != 0.0f) {
+        func_003C44F0(&D_001D9BD0_00384EA8 + player, track->fCC, track->fC8);
+        if ((&D_001D9BD0_00384EA8)[player] == track->fCC) {
+            if (func_0038CEB0(track->fD0) == 1) {
+                track->fCC = 0.0f;
             }
         }
-        if (s->fCC <= 0.0f && (&D_001D9BD0_00384EA8)[a] <= 0.0f) {
-            s->fC8 = 0.0f;
+        if (track->fCC <= 0.0f && (&D_001D9BD0_00384EA8)[player] <= 0.0f) {
+            track->fC8 = 0.0f;
         }
     }
 }
@@ -173,21 +176,23 @@ extern f32 D_001D9BD8_00384F98; __asm__(".extern D_001D9BD8_00384F98, 16");
 typedef struct { u8 pad[0xD4]; f32 fD4; f32 fD8; f32 fDC; u8 fE0[0x460 - 0xE0]; } S_3808E0;
 extern f32 func_003C44F0(f32 *, f32, f32);
 extern s32 func_0038CEB0(void *);
-void func_00384F98(s32 a) {
-    S_3808E0 *s = (S_3808E0 *)(D_002224E0 + a * 0x460);
-    if (s->fD4 != 0.0f) {
-        if (s->fDC != 0.0f) {
-            func_003C44F0(&D_001D9BD8_00384F98 + a, s->fDC, s->fD4);
+/* Like func_00384EA8 for a second value, D_001D9BD8, with separate steps for moving towards a
+   nonzero target (camera+0x134) and back to zero (+0x138). */
+void func_00384F98(s32 player) {
+    S_3808E0 *track = (S_3808E0 *)(D_002224E0 + player * 0x460);
+    if (track->fD4 != 0.0f) {
+        if (track->fDC != 0.0f) {
+            func_003C44F0(&D_001D9BD8_00384F98 + player, track->fDC, track->fD4);
         } else {
-            func_003C44F0(&D_001D9BD8_00384F98 + a, s->fDC, s->fD8);
+            func_003C44F0(&D_001D9BD8_00384F98 + player, track->fDC, track->fD8);
         }
-        if ((&D_001D9BD8_00384F98)[a] == s->fDC) {
-            if (func_0038CEB0(s->fE0) == 1) {
-                s->fDC = 0.0f;
+        if ((&D_001D9BD8_00384F98)[player] == track->fDC) {
+            if (func_0038CEB0(track->fE0) == 1) {
+                track->fDC = 0.0f;
             }
         }
-        if (s->fDC <= 0.0f && (&D_001D9BD8_00384F98)[a] <= 0.0f) {
-            s->fD4 = 0.0f;
+        if (track->fDC <= 0.0f && (&D_001D9BD8_00384F98)[player] <= 0.0f) {
+            track->fD4 = 0.0f;
         }
     }
 }
@@ -198,23 +203,25 @@ typedef struct { u128_t q0; u128_t q1; u8 pad[0x360]; f32 f380[4]; f32 f390[4]; 
 extern E_003809F0 D_00222480_003850A8[];
 extern u128_t D_00222400[];
 extern void func_0038D108();
-void func_003850A8(s32 idx) {
-    E_003809F0 *e = &D_00222480_003850A8[idx];
-    u128_t v;
-    e->f3b0[0] = -e->f390[0];
-    e->f3c0[0] = -e->f390[1];
-    e->f3d0[0] = -e->f390[2];
-    e->f3b0[1] = -e->f3a0[0];
-    e->f3c0[1] = -e->f3a0[1];
-    e->f3d0[1] = -e->f3a0[2];
-    e->f3b0[2] = e->f380[0];
-    e->f3c0[2] = e->f380[1];
-    e->f3d0[2] = e->f380[2];
-    v = e->q0;
-    e->q3e0 = v;
-    D_00222400[0] = v;
-    D_00222400[1] = D_00222480_003850A8[idx].q1;
-    func_0038D108(&D_00222400[2], D_00222480_003850A8[idx].f380, 0x30);
+/* Builds the camera-to-view axis matrix from the player's camera axes, then copies the camera
+   position, angles and three axis rows to the global view record at D_00222400. */
+void func_003850A8(s32 player) {
+    E_003809F0 *camera = &D_00222480_003850A8[player];
+    u128_t position;
+    camera->f3b0[0] = -camera->f390[0];
+    camera->f3c0[0] = -camera->f390[1];
+    camera->f3d0[0] = -camera->f390[2];
+    camera->f3b0[1] = -camera->f3a0[0];
+    camera->f3c0[1] = -camera->f3a0[1];
+    camera->f3d0[1] = -camera->f3a0[2];
+    camera->f3b0[2] = camera->f380[0];
+    camera->f3c0[2] = camera->f380[1];
+    camera->f3d0[2] = camera->f380[2];
+    position = camera->q0;
+    camera->q3e0 = position;
+    D_00222400[0] = position;
+    D_00222400[1] = D_00222480_003850A8[player].q1;
+    func_0038D108(&D_00222400[2], D_00222480_003850A8[player].f380, 0x30);
 }
 /* localdecomp:end func_003850A8 */
 
@@ -241,6 +248,9 @@ extern s32 D_001D5B98 __attribute__((section(".data")));
 extern s32 D_001D90B8 __attribute__((section(".data")));
 extern s32 D_001D90B0;
 extern u8 D_00222480_00385168[];
+/* Per-frame camera update. Zeroes a field (+0x98, probably collision) of the listed mobys for
+   the duration, runs the player's tracking, blend or direct copy from the active camera, shakes,
+   underwater and fog checks, then restores the field and publishes the view. */
 void func_00385168(void) {
     extern void func_00384EA8(s32);
     extern void func_00384F98(s32);
@@ -256,7 +266,7 @@ void func_00385168(void) {
     extern void func_00382CB8(s32);
     extern s32 func_0038CEB0(void *);
     extern void func_003850A8(s32);
-    s32 saved[16];
+    s32 saved_collision[16];
     s32 i;
     {
     s32 j;
@@ -268,51 +278,51 @@ void func_00385168(void) {
             } else if(moby[0x20]==0xFD) {
                 D_001D9B40[j]=0;
             } else {
-                saved[j]=*(s32 *)(moby+0x98);
+                saved_collision[j]=*(s32 *)(moby+0x98);
                 *(s32 *)(moby+0x98)=0;
             }
         }
     }
     }
     for(i=0;i<=0;i++) {
-        u8 *hero=D_00222480_00385168+i*0x460;
-        u8 *state=hero+0x150;
-        u8 *matrix;
-        if(*(s32 *)(state+0x100)==0x31) {
-            u8 *moby=*(u8 **)(state+0xF4);
+        u8 *camera=D_00222480_00385168+i*0x460;
+        u8 *hero_info=camera+0x150;
+        u8 *active_cam;
+        if(*(s32 *)(hero_info+0x100)==0x31) {
+            u8 *moby=*(u8 **)(hero_info+0xF4);
             if(moby) *(s32 *)(moby+0x98)=0;
         }
-        (*(s32 *)(hero+0x454))++;
+        (*(s32 *)(camera+0x454))++;
         func_00384EA8(i);
         func_00384F98(i);
         func_00384CB8(i);
         func_00384878(i,0);
         func_00383760(i);
-        matrix=*(u8 **)(hero+0x50);
-        if(*(s32 *)(hero+0x458)>0) *(s16 *)(hero+0x2A0)=0;
-        if((u32)(*(u16 *)(hero+0x2A0)-1)<2)func_00383C10(*(s32 *)(hero+0x54));
-        if(*(s16 *)(hero+0x2A0)==3) {
-            func_00384598(matrix);
+        active_cam=*(u8 **)(camera+0x50);
+        if(*(s32 *)(camera+0x458)>0) *(s16 *)(camera+0x2A0)=0;
+        if((u32)(*(u16 *)(camera+0x2A0)-1)<2)func_00383C10(*(s32 *)(camera+0x54));
+        if(*(s16 *)(camera+0x2A0)==3) {
+            func_00384598(active_cam);
         } else {
-            *(Q_00385168 *)hero=*(Q_00385168 *)(matrix+0x30);
-            *(Q_00385168 *)(hero+0x380)=*(Q_00385168 *)matrix;
-            *(Q_00385168 *)(hero+0x390)=*(Q_00385168 *)(matrix+0x10);
-            *(Q_00385168 *)(hero+0x3A0)=*(Q_00385168 *)(matrix+0x20);
+            *(Q_00385168 *)camera=*(Q_00385168 *)(active_cam+0x30);
+            *(Q_00385168 *)(camera+0x380)=*(Q_00385168 *)active_cam;
+            *(Q_00385168 *)(camera+0x390)=*(Q_00385168 *)(active_cam+0x10);
+            *(Q_00385168 *)(camera+0x3A0)=*(Q_00385168 *)(active_cam+0x20);
         }
-        func_003C4C60(hero+0x380,hero+0x10);
-        func_00384640(i,hero+0x20,0);
-        func_00384640(i,hero+0x30,1);
-        func_00384640(i,hero+0x40,2);
+        func_003C4C60(camera+0x380,camera+0x10);
+        func_00384640(i,camera+0x20,0);
+        func_00384640(i,camera+0x30,1);
+        func_00384640(i,camera+0x40,2);
         func_00384B58(i);
-        func_003862D0(hero);
+        func_003862D0(camera);
         func_00382CB8(i);
-        qzero(hero+0x410);
-        if(*(s32 *)(state+0x100)==0x31) {
-            u8 *moby=*(u8 **)(state+0xF4);
+        qzero(camera+0x410);
+        if(*(s32 *)(hero_info+0x100)==0x31) {
+            u8 *moby=*(u8 **)(hero_info+0xF4);
             if(moby) *(s32 *)(moby+0x98)=*(s32 *)(*(u8 **)(moby+0x24)+0x10);
         }
-        *(Q_00385168 *)(D_001D9B00+i*4)=*(Q_00385168 *)hero;
-        func_0038CEB0(hero+0x458);
+        *(Q_00385168 *)(D_001D9B00+i*4)=*(Q_00385168 *)camera;
+        func_0038CEB0(camera+0x458);
     }
     if(!D_001D5B98) {
         D_001D90B0=D_001D90B8;
@@ -321,7 +331,7 @@ void func_00385168(void) {
     {
     s32 k;
     for(k=0;k<16;k++) {
-        if(D_001D9B40[k]) *(s32 *)(D_001D9B40[k]+0x98)=saved[k];
+        if(D_001D9B40[k]) *(s32 *)(D_001D9B40[k]+0x98)=saved_collision[k];
     }
     }
 }
@@ -346,14 +356,18 @@ __asm__(".extern D_001D4BC8_00385400, 16");
 __asm__(".extern D_001D4BCC_00385400, 16");
 __asm__(".extern D_001D4BD0_00385400, 16");
 __asm__(".extern D_001D4BD4_00385400, 16");
+/* Draws a lens flare while D_00222900 is active and a strength was requested this frame: 16
+   sprites spaced along the line between the screen center and the source object's screen
+   position, fading near the screen edges and when the camera is close. Clears the request
+   afterwards. */
 void func_00385400(void) {
-    f32 scr[2];
-    f32 ctr[2];
-    f32 d[2];
-    f32 o[2];
-    f32 p[2];
-    f32 dist, a, b, c, half, h;
-    s32 i, size, w, col;
+    f32 source_screen[2];
+    f32 center[2];
+    f32 to_center[2];
+    f32 offset[2];
+    f32 sprite_pos[2];
+    f32 dist, fade, fade_x, fade_y, half, max_alpha;
+    s32 i, size, width, color;
     long tex;
     if (D_00222900.state != 1 || (D_00222900.obj->b20 & 0x80)) {
         D_00222900.state = 0;
@@ -361,37 +375,37 @@ void func_00385400(void) {
     }
     if (D_00222900.f8 <= 0.0f) return;
     dist = func_0038D2E0(D_00222480, D_00222900.obj->pos);
-    ctr[0] = (f32)D_001D4BC8_00385400;
-    ctr[1] = (f32)D_001D4BCC_00385400;
-    func_00386488(scr, D_00222900.obj->pos);
-    scr[0] = (scr[0] - (f32)D_001D4BD0_00385400) * 0.0625f;
-    scr[1] = (scr[1] - (f32)D_001D4BD4_00385400) * 0.0625f;
-    d[0] = ctr[0] - scr[0];
-    d[1] = ctr[1] - scr[1];
+    center[0] = (f32)D_001D4BC8_00385400;
+    center[1] = (f32)D_001D4BCC_00385400;
+    func_00386488(source_screen, D_00222900.obj->pos);
+    source_screen[0] = (source_screen[0] - (f32)D_001D4BD0_00385400) * 0.0625f;
+    source_screen[1] = (source_screen[1] - (f32)D_001D4BD4_00385400) * 0.0625f;
+    to_center[0] = center[0] - source_screen[0];
+    to_center[1] = center[1] - source_screen[1];
     for (i = 0; i < 16; i++) {
         tex = func_00389978(D_00222900.h30[i] + 6);
-        o[0] = d[0] * D_00222900.f90[i];
-        o[1] = d[1] * D_00222900.f90[i];
-        p[0] = ctr[0] + o[0];
-        p[1] = ctr[1] + o[1];
+        offset[0] = to_center[0] * D_00222900.f90[i];
+        offset[1] = to_center[1] * D_00222900.f90[i];
+        sprite_pos[0] = center[0] + offset[0];
+        sprite_pos[1] = center[1] + offset[1];
         size = 0x40;
         if (i != 0) size = 0x20;
-        a = dist - 5.0f;
-        if (a > 1.0f) a = 1.0f;
-        else if (a < 0.0f) a = 0.0f;
-        b = __builtin_fabsf(d[0]) / ctr[0] * -5.0f + 5.5f;
-        if (b > 1.0f) b = 1.0f;
-        else if (b < 0.0f) b = 0.0f;
-        c = __builtin_fabsf(d[1]) / ctr[1] * -5.0f + 5.5f;
-        if (c > 1.0f) c = 1.0f;
-        else if (c < 0.0f) c = 0.0f;
-        a *= b * c;
-        h = (f32)D_00222900.h10[i];
-        col = D_00222900.c50[i] & 0xFFFFFF;
-        w = (s32)((f32)size * D_00222900.fD0[i]);
-        half = (f32)(w >> 1);
-        func_0038B8B0((s32)(p[0] - half), (s32)(p[1] - half), w, w, 0, 0, size, size,
-                      ((s32)(a * h) << 24) | col, tex);
+        fade = dist - 5.0f;
+        if (fade > 1.0f) fade = 1.0f;
+        else if (fade < 0.0f) fade = 0.0f;
+        fade_x = __builtin_fabsf(to_center[0]) / center[0] * -5.0f + 5.5f;
+        if (fade_x > 1.0f) fade_x = 1.0f;
+        else if (fade_x < 0.0f) fade_x = 0.0f;
+        fade_y = __builtin_fabsf(to_center[1]) / center[1] * -5.0f + 5.5f;
+        if (fade_y > 1.0f) fade_y = 1.0f;
+        else if (fade_y < 0.0f) fade_y = 0.0f;
+        fade *= fade_x * fade_y;
+        max_alpha = (f32)D_00222900.h10[i];
+        color = D_00222900.c50[i] & 0xFFFFFF;
+        width = (s32)((f32)size * D_00222900.fD0[i]);
+        half = (f32)(width >> 1);
+        func_0038B8B0((s32)(sprite_pos[0] - half), (s32)(sprite_pos[1] - half), width, width, 0, 0, size, size,
+                      ((s32)(fade * max_alpha) << 24) | color, tex);
     }
     D_00222900.f8 = 0.0f;
 }

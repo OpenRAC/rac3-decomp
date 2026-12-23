@@ -46,30 +46,30 @@ typedef struct {
 void func_L39_0068DDC8(u8 *menu) {
     void *lines[140];
     u8 heading[0x50];
-    u8 *news = (u8 *)D_L39_0024D760[0x54 / 4];
+    u8 *news_record = (u8 *)D_L39_0024D760[0x54 / 4];
     S_0068DDC8 *news_lines = 0;
     u8 *clan;
     S_0068DDC8 *clan_lines;
-    s32 n;
+    s32 line_count;
     s32 i;
-    s32 kept;
+    s32 shown_count;
     s32 no_clan;
-    s32 cnt;
+    s32 entry_count;
     u8 *separator = D_L39_00247C30;
 
-    if (*(s32 *)(news + 0x2F94) >= 0) {
-        news_lines = &((SS_0068DDC8 *)news)->list[((SS_0068DDC8 *)news)->sel];
+    if (*(s32 *)(news_record + 0x2F94) >= 0) {
+        news_lines = &((SS_0068DDC8 *)news_record)->list[((SS_0068DDC8 *)news_record)->sel];
     }
     clan = (u8 *)D_L39_0024D760[0x38 / 4];
     clan_lines = 0;
     if (clan[0x3EC] != 0 && *(s32 *)(clan + 0x3F0) >= 0) {
         clan_lines = &((SD_0068DDC8 *)clan)->list[((SD_0068DDC8 *)clan)->sel];
     }
-    if (menu[0x2A8] != 0 && news[0x2F89] == 0 && clan[0x3F4] == 0) {
-        func_L39_006DD860(news, 1);
+    if (menu[0x2A8] != 0 && news_record[0x2F89] == 0 && clan[0x3F4] == 0) {
+        func_L39_006DD860(news_record, 1);
         menu[0x2A8] = 0;
     }
-    if (menu[0x2B8] != 0 && clan[0x3F4] == 0 && news[0x2F89] == 0) {
+    if (menu[0x2B8] != 0 && clan[0x3F4] == 0 && news_record[0x2F89] == 0) {
         func_L39_006CEA18(clan, 0);
         if (*(s32 *)clan >= 0) {
             func_L39_006D0DD0(clan);
@@ -80,57 +80,57 @@ void func_L39_0068DDC8(u8 *menu) {
     if (*(s32 *)clan < 0) {
         no_clan = 1;
     }
-    if ((no_clan || clan[0x3F4] == 0) && news[0x2F89] == 0) {
-        s32 news_gen = *(s32 *)(news + 0x2F90);
-        s32 changed = *(s32 *)(menu + 0x2AC) != news_gen;
+    if ((no_clan || clan[0x3F4] == 0) && news_record[0x2F89] == 0) {
+        s32 news_serial = *(s32 *)(news_record + 0x2F90);
+        s32 changed = *(s32 *)(menu + 0x2AC) != news_serial;
         s32 clan_changed = 0;
         if (!no_clan) {
-            s32 clan_gen = *(s32 *)(clan + 0x3FC);
-            clan_changed = *(s32 *)(menu + 0x2B4) != clan_gen;
+            s32 clan_serial = *(s32 *)(clan + 0x3FC);
+            clan_changed = *(s32 *)(menu + 0x2B4) != clan_serial;
         }
         changed |= clan_changed;
         if (changed) {
-            n = 0;
+            line_count = 0;
             if (news_lines != 0) {
-                *(s32 *)(menu + 0x2AC) = news_gen;
-                cnt = news_lines->count;
-                *(s32 *)(menu + 0x2B0) = cnt;
-                if (cnt > 0x40) {
+                *(s32 *)(menu + 0x2AC) = news_serial;
+                entry_count = news_lines->count;
+                *(s32 *)(menu + 0x2B0) = entry_count;
+                if (entry_count > 0x40) {
                     *(s32 *)(menu + 0x2B0) = 0x40;
                 }
-                kept = 0;
+                shown_count = 0;
                 for (i = 0; i < *(s32 *)(menu + 0x2B0); i++) {
                     u8 *name = news_lines->items[i >> 1] + 0x20;
                     if (func_00120B70(name, D_L39_00247C38, 5) != 0) {
-                        lines[n++] = name;
-                        lines[n++] = separator;
-                        kept++;
+                        lines[line_count++] = name;
+                        lines[line_count++] = separator;
+                        shown_count++;
                     }
                 }
-                *(s32 *)(menu + 0x2B0) = kept;
+                *(s32 *)(menu + 0x2B0) = shown_count;
             }
             if (*(s32 *)clan >= 0 && clan_lines != 0) {
                 *(s32 *)(menu + 0x2B4) = *(s32 *)(clan + 0x3FC);
-                cnt = clan_lines->count;
-                *(s32 *)(menu + 0x2BC) = cnt;
-                if (cnt > 6) {
+                entry_count = clan_lines->count;
+                *(s32 *)(menu + 0x2BC) = entry_count;
+                if (entry_count > 6) {
                     *(s32 *)(menu + 0x2BC) = 6;
                 }
                 if (*(s32 *)(menu + 0x2BC) > 0) {
                     u8 *name;
-                    lines[n++] = func_00381FF0(0x1608);
+                    lines[line_count++] = func_00381FF0(0x1608);
                     name = clan + 4;
-                    lines[n++] = separator;
+                    lines[line_count++] = separator;
                     if (name != 0) {
                         func_00120048(heading, D_L39_00247C40, name);
                     }
-                    lines[n++] = heading;
-                    lines[n++] = clan_lines->items[0];
+                    lines[line_count++] = heading;
+                    lines[line_count++] = clan_lines->items[0];
                 }
             }
             {
                 u8 *o = *(u8 **)(menu + 0x114);
-                (*(void (**)(void *, s32, void **))(*(u8 **)(o + 0x60) + 0x6C))(o, n, lines);
+                (*(void (**)(void *, s32, void **))(*(u8 **)(o + 0x60) + 0x6C))(o, line_count, lines);
             }
             {
                 u8 *o = *(u8 **)(menu + 0x114);
@@ -245,84 +245,92 @@ extern void *func_L39_00688388(void *);
 extern void func_L39_0068CD28(u8 *arg0, s32 arg1, f32 arg2, f32 arg3, f32 arg4, f32 arg5);
 extern void func_L39_00689670(void *, void *);
 
-static __inline__ void lab_0068E160(H_0068E160 *t, s32 text, f32 x, f32 y, f32 w, f32 h) {
-    t->type = 0;
-    func_L39_0068CD28((u8 *)t, text, x, y, w, h);
+/* Constructs a menu item of type 0 with its text and rectangle (func_L39_0068CD28). */
+static __inline__ void lab_0068E160(H_0068E160 *item, s32 text, f32 x, f32 y, f32 width, f32 height) {
+    item->type = 0;
+    func_L39_0068CD28((u8 *)item, text, x, y, width, height);
 }
 
-static __inline__ void B_init_0068E160(B_0068E160 *t, s32 text, void *help, f32 x, f32 y, f32 w, f32 h, s32 n, s32 sel) {
-    lab_0068E160(&t->h, text, x, y, w, h);
-    t->help = help;
-    t->h.type = 5;
-    t->x48 = 0;
-    t->x4C = 0;
-    t->x54 = n;
-    t->x58 = 0;
-    t->x5C = 0;
-    t->x60 = sel;
-    t->x64 = 0;
+/* Constructs a list box item (type 5): the number of visible rows, the highlighted row and the
+   help text. */
+static __inline__ void B_init_0068E160(B_0068E160 *item, s32 text, void *help, f32 x, f32 y, f32 width, f32 height, s32 visible_rows, s32 selected_row) {
+    lab_0068E160(&item->h, text, x, y, width, height);
+    item->help = help;
+    item->h.type = 5;
+    item->x48 = 0;
+    item->x4C = 0;
+    item->x54 = visible_rows;
+    item->x58 = 0;
+    item->x5C = 0;
+    item->x60 = selected_row;
+    item->x64 = 0;
 }
 
-static __inline__ void A_init_0068E160(A_0068E160 *t, s32 text, f32 x, f32 y, f32 w, f32 h) {
-    lab_0068E160(&t->h, text, x, y, w, h);
-    t->h.type = 1;
+/* Constructs a plain label item (type 1). */
+static __inline__ void A_init_0068E160(A_0068E160 *item, s32 text, f32 x, f32 y, f32 width, f32 height) {
+    lab_0068E160(&item->h, text, x, y, width, height);
+    item->h.type = 1;
 }
 
-static __inline__ void T_init_0068E160(T_0068E160 *t, s32 text, f32 x, f32 y, f32 w, f32 h, s32 n, u8 c0, u8 c1, u8 c2) {
-    lab_0068E160(&t->h, text, x, y, w, h);
-    t->h.type = 8;
-    t->str[0] = 0;
-    t->x114 = c0;
-    t->x110 = n;
-    t->x115 = c1;
-    t->x116 = c2;
+/* Constructs an empty text field item (type 8) with its character limit and three flag bytes. */
+static __inline__ void T_init_0068E160(T_0068E160 *item, s32 text, f32 x, f32 y, f32 width, f32 height, s32 max_chars, u8 flag0, u8 flag1, u8 flag2) {
+    lab_0068E160(&item->h, text, x, y, width, height);
+    item->h.type = 8;
+    item->str[0] = 0;
+    item->x114 = flag0;
+    item->x110 = max_chars;
+    item->x115 = flag1;
+    item->x116 = flag2;
 }
 
-static __inline__ void C_init_0068E160(C_0068E160 *t, s32 text, f32 x, f32 y, f32 w, f32 h, s32 id, s32 col, f32 u0, f32 u1) {
-    lab_0068E160(&t->h, text, x, y, w, h);
-    t->h.type = 0xC;
-    t->x58 = id;
-    t->x48 = u0;
-    t->x50 = u0;
-    t->x4C = u1;
-    t->x54 = u1;
-    t->x5C = col;
+/* Constructs an image bar item (type 0xC) with its image, color and horizontal range (stored
+   twice). */
+static __inline__ void C_init_0068E160(C_0068E160 *item, s32 text, f32 x, f32 y, f32 width, f32 height, s32 image_id, s32 color, f32 start, f32 end) {
+    lab_0068E160(&item->h, text, x, y, width, height);
+    item->h.type = 0xC;
+    item->x58 = image_id;
+    item->x48 = start;
+    item->x50 = start;
+    item->x4C = end;
+    item->x54 = end;
+    item->x5C = color;
 }
 
-static __inline__ void D_init_0068E160(D_0068E160 *t) {
-    lab_0068E160(&t->h, 0, 1.0f, 1.0f, 1.0f, 1.0f);
-    t->x48 = 0x2E;
-    t->x4C = 0;
-    t->h.x = 0;
-    t->h.y = 0;
-    t->h.w = 1.0f;
-    t->h.h = 1.0f;
+/* Constructs the item table: an item of type 0 marked 0x2E, with no entries yet. */
+static __inline__ void D_init_0068E160(D_0068E160 *item) {
+    lab_0068E160(&item->h, 0, 1.0f, 1.0f, 1.0f, 1.0f);
+    item->x48 = 0x2E;
+    item->x4C = 0;
+    item->h.x = 0;
+    item->h.y = 0;
+    item->h.w = 1.0f;
+    item->h.h = 1.0f;
 }
 
-void *func_L39_0068E160(const s32 menu_addr) {
-    u8 *menu = (u8 *)menu_addr;
+void *func_L39_0068E160(const s32 menu_address) {
+    u8 *menu = (u8 *)menu_address;
     B_0068E160 list_item;
     A_0068E160 label0;
-    A_0068E160 lab1;
-    A_0068E160 lab2;
-    A_0068E160 lab3;
+    A_0068E160 label1;
+    A_0068E160 label2;
+    A_0068E160 label3;
     T_0068E160 text0;
-    T_0068E160 txt1;
-    T_0068E160 txt2;
-    T_0068E160 txt3;
+    T_0068E160 text1;
+    T_0068E160 text2;
+    T_0068E160 text3;
     C_0068E160 bar0;
     C_0068E160 bar1;
     C_0068E160 bar2;
     C_0068E160 bar3;
-    T_0068E160 txt4;
-    T_0068E160 txt5;
-    T_0068E160 txt6;
-    T_0068E160 txt7;
-    T_0068E160 txt8;
-    T_0068E160 txt9;
-    T_0068E160 txt10;
+    T_0068E160 text4;
+    T_0068E160 text5;
+    T_0068E160 text6;
+    T_0068E160 text7;
+    T_0068E160 text8;
+    T_0068E160 text9;
+    T_0068E160 text10;
     D_0068E160 item_table;
-    f32 y;
+    f32 field_y;
     f32 label_y;
     f32 text_x = 0.475f;
     f32 text_width = 0.41f;
@@ -336,54 +344,54 @@ void *func_L39_0068E160(const s32 menu_addr) {
     label_y = D_L39_00247C9C;
     A_init_0068E160(&label0, (s32)func_00381FF0(0xF90), 0.687f, label_y, 1.0f, 1.0f);
     label_y += 0.05f;
-    A_init_0068E160(&lab1, (s32)func_00381FF0(0x10ED), 0.687f, label_y, 1.0f, 1.0f);
+    A_init_0068E160(&label1, (s32)func_00381FF0(0x10ED), 0.687f, label_y, 1.0f, 1.0f);
     label_y += 0.05f;
-    A_init_0068E160(&lab2, (s32)func_00381FF0(0xFC1), 0.687f, label_y, 1.0f, 1.0f);
-    A_init_0068E160(&lab3, (s32)func_00381FF0(0xFC2), 0.27f, 0.185f, 1.0f, 1.0f);
-    y = 0.182f;
-    T_init_0068E160(&text0, (s32)func_00381FF0(0xF8A), text_x, y, text_width, 1.0f, 0x20, 0, 0, 0);
-    y += 0.047f;
-    T_init_0068E160(&txt1, (s32)func_00381FF0(0x10FC), text_x, y, text_width, 1.0f, 0x20, 0, 0, 0);
-    y += 0.047f;
-    T_init_0068E160(&txt2, (s32)func_00381FF0(0x1322), 0.48f, y, 0.39f, 1.0f, 0x20, 0, 0, 0);
-    y += 0.047f;
-    T_init_0068E160(&txt3, (s32)func_00381FF0(0x1101), text_x, y, text_width, 1.0f, 0x20, 0, 0, 0);
-    y += 0.047f;
-    C_init_0068E160(&bar0, (s32)D_L39_00247CA0, 0.877f, y, 0.03f, bar_height, 0xED26, 0x706EC8FF, zero, 1.0f);
-    C_init_0068E160(&bar1, (s32)D_L39_00247CA0, 0.877f - bar_height, y, 0.03f, bar_height, 0xED26, 0x706EC8FF, zero, 1.0f);
-    C_init_0068E160(&bar2, (s32)D_L39_00247CA0, 0.877f - 2 * bar_height, y, 0.03f, bar_height, 0xED26, 0x706EC8FF, zero, 1.0f);
-    C_init_0068E160(&bar3, (s32)D_L39_00247CA0, 0.877f - 3 * bar_height, y, 0.03f, bar_height, 0xED26, 0x706EC8FF, zero, 1.0f);
-    T_init_0068E160(&txt4, (s32)func_00381FF0(0x160B), text_x, y, text_width, 1.0f, 0x20, 0, 0, 0);
-    y += 0.047f;
-    T_init_0068E160(&txt5, (s32)func_00381FF0(0x12A4), text_x, y, text_width, 1.0f, 0x20, 0, 0, 0);
-    y += 0.047f;
-    T_init_0068E160(&txt6, (s32)func_00381FF0(0x1334), text_x, y, text_width, 1.0f, 0x20, 0, 0, 0);
-    y += 0.047f;
-    T_init_0068E160(&txt7, (s32)func_00381FF0(0x1335), text_x, y, text_width, 1.0f, 0x20, 0, 0, 0);
-    y += 0.047f;
-    T_init_0068E160(&txt8, (s32)func_00381FF0(0x1336), text_x, y, text_width, 1.0f, 0x20, 0, 0, 0);
-    y += 0.047f;
-    T_init_0068E160(&txt9, (s32)func_00381FF0(0x1337), text_x, y, text_width, 1.0f, 0x20, 0, 0, 0);
-    y += 0.047f;
-    T_init_0068E160(&txt10, (s32)func_00381FF0(0x133E), text_x, y, text_width, 1.0f, 0x20, 0, 0, 0);
+    A_init_0068E160(&label2, (s32)func_00381FF0(0xFC1), 0.687f, label_y, 1.0f, 1.0f);
+    A_init_0068E160(&label3, (s32)func_00381FF0(0xFC2), 0.27f, 0.185f, 1.0f, 1.0f);
+    field_y = 0.182f;
+    T_init_0068E160(&text0, (s32)func_00381FF0(0xF8A), text_x, field_y, text_width, 1.0f, 0x20, 0, 0, 0);
+    field_y += 0.047f;
+    T_init_0068E160(&text1, (s32)func_00381FF0(0x10FC), text_x, field_y, text_width, 1.0f, 0x20, 0, 0, 0);
+    field_y += 0.047f;
+    T_init_0068E160(&text2, (s32)func_00381FF0(0x1322), 0.48f, field_y, 0.39f, 1.0f, 0x20, 0, 0, 0);
+    field_y += 0.047f;
+    T_init_0068E160(&text3, (s32)func_00381FF0(0x1101), text_x, field_y, text_width, 1.0f, 0x20, 0, 0, 0);
+    field_y += 0.047f;
+    C_init_0068E160(&bar0, (s32)D_L39_00247CA0, 0.877f, field_y, 0.03f, bar_height, 0xED26, 0x706EC8FF, zero, 1.0f);
+    C_init_0068E160(&bar1, (s32)D_L39_00247CA0, 0.877f - bar_height, field_y, 0.03f, bar_height, 0xED26, 0x706EC8FF, zero, 1.0f);
+    C_init_0068E160(&bar2, (s32)D_L39_00247CA0, 0.877f - 2 * bar_height, field_y, 0.03f, bar_height, 0xED26, 0x706EC8FF, zero, 1.0f);
+    C_init_0068E160(&bar3, (s32)D_L39_00247CA0, 0.877f - 3 * bar_height, field_y, 0.03f, bar_height, 0xED26, 0x706EC8FF, zero, 1.0f);
+    T_init_0068E160(&text4, (s32)func_00381FF0(0x160B), text_x, field_y, text_width, 1.0f, 0x20, 0, 0, 0);
+    field_y += 0.047f;
+    T_init_0068E160(&text5, (s32)func_00381FF0(0x12A4), text_x, field_y, text_width, 1.0f, 0x20, 0, 0, 0);
+    field_y += 0.047f;
+    T_init_0068E160(&text6, (s32)func_00381FF0(0x1334), text_x, field_y, text_width, 1.0f, 0x20, 0, 0, 0);
+    field_y += 0.047f;
+    T_init_0068E160(&text7, (s32)func_00381FF0(0x1335), text_x, field_y, text_width, 1.0f, 0x20, 0, 0, 0);
+    field_y += 0.047f;
+    T_init_0068E160(&text8, (s32)func_00381FF0(0x1336), text_x, field_y, text_width, 1.0f, 0x20, 0, 0, 0);
+    field_y += 0.047f;
+    T_init_0068E160(&text9, (s32)func_00381FF0(0x1337), text_x, field_y, text_width, 1.0f, 0x20, 0, 0, 0);
+    field_y += 0.047f;
+    T_init_0068E160(&text10, (s32)func_00381FF0(0x133E), text_x, field_y, text_width, 1.0f, 0x20, 0, 0, 0);
     D_init_0068E160(&item_table);
     item_table.x4C = 20;
     item_table.items[0] = &list_item;
     item_table.items[1] = &label0;
-    item_table.items[2] = &lab1;
-    item_table.items[3] = &lab2;
-    item_table.items[4] = &lab3;
+    item_table.items[2] = &label1;
+    item_table.items[3] = &label2;
+    item_table.items[4] = &label3;
     item_table.items[5] = &text0;
-    item_table.items[6] = &txt1;
-    item_table.items[7] = &txt2;
-    item_table.items[8] = &txt3;
-    item_table.items[9] = &txt4;
-    item_table.items[10] = &txt5;
-    item_table.items[11] = &txt6;
-    item_table.items[12] = &txt7;
-    item_table.items[13] = &txt8;
-    item_table.items[14] = &txt9;
-    item_table.items[15] = &txt10;
+    item_table.items[6] = &text1;
+    item_table.items[7] = &text2;
+    item_table.items[8] = &text3;
+    item_table.items[9] = &text4;
+    item_table.items[10] = &text5;
+    item_table.items[11] = &text6;
+    item_table.items[12] = &text7;
+    item_table.items[13] = &text8;
+    item_table.items[14] = &text9;
+    item_table.items[15] = &text10;
     item_table.items[16] = &bar0;
     item_table.items[17] = &bar1;
     item_table.items[18] = &bar2;

@@ -14,8 +14,8 @@ typedef struct {
 __asm__(".extern D_L39_0024B3B0, 4");
 
 typedef struct {
-    s16 sel[4];
-    s32 col[4][4];
+    s16 key_rows[4];
+    s32 key_colours[4][4];
     f32 rate;
     V_0055A880 *verts;
     s16 (*quads)[4][2];
@@ -43,92 +43,96 @@ extern unsigned long func_L39_00589890(s32);
 extern void func_0038CE20(void *, void *, f32);
 extern void func_003D2DA0(void *, void *, s32);
 
-void func_L39_0055A880(u8 *a0)
+/* Draws the glowing swing trail of the multiplayer wrench (class 0x18AB) as textured quads from
+   the table for the current swing sequence (hero animation 0x17 to 0x19 or 0x27). The trail age
+   at pvars +0x70 advances with the frame count and the effect stops when it runs out or the
+   swing is interrupted. */
+void func_L39_0055A880(u8 *wrench)
 {
     S_0055A880 s;
-    u8 *v;
-    u8 *g;
-    E_0055A880 *e;
-    s32 st;
+    u8 *vars;
+    u8 *hero;
+    E_0055A880 *trail;
+    s32 swing_anim;
     s32 idx = 0;
     s32 n;
     s32 shift;
-    s32 s0, s1, s2, s3;
-    s32 col;
-    f32 alpha;
-    f32 size;
-    f32 time;
-    s32 t;
-    s32 d;
+    s32 key_row_0, key_row_1, key_row_2, key_row_3;
+    s32 rgb;
+    f32 alpha_scale;
+    f32 scale;
+    f32 age;
+    s32 now;
+    s32 frames;
     s32 i = 0;
     s32 j = 0;
 
-    if (a0 == 0) return;
-    if (*(s16 *)(a0 + 0xAA) != 0x18AB) return;
-    if (a0[0x20] == 0xFE) return;
-    if (a0[0x20] == 0xFD) return;
-    v = *(u8 **)(a0 + 0x68);
-    if (v == 0) return;
-    if (*(f32 *)(v + 0x70) == 0.0f) return;
-    g = func_L39_0061D1D8(*(s32 *)(a0 + 0x90));
-    if (g == 0) return;
-    if (*(f32 *)(v + 0x70) == 1.0f) {
-        long a = (*(u8 **)(g + 0x2524))[0x42];
-        if (a != (*(u8 **)(g + 0x2524))[0x43] || a == 0xFF) {
-            *(f32 *)(v + 0x70) = 0.0f;
+    if (wrench == 0) return;
+    if (*(s16 *)(wrench + 0xAA) != 0x18AB) return;
+    if (wrench[0x20] == 0xFE) return;
+    if (wrench[0x20] == 0xFD) return;
+    vars = *(u8 **)(wrench + 0x68);
+    if (vars == 0) return;
+    if (*(f32 *)(vars + 0x70) == 0.0f) return;
+    hero = func_L39_0061D1D8(*(s32 *)(wrench + 0x90));
+    if (hero == 0) return;
+    if (*(f32 *)(vars + 0x70) == 1.0f) {
+        long a = (*(u8 **)(hero + 0x2524))[0x42];
+        if (a != (*(u8 **)(hero + 0x2524))[0x43] || a == 0xFF) {
+            *(f32 *)(vars + 0x70) = 0.0f;
             return;
         }
     }
-    st = (*(u8 **)(g + 0x2524))[0x42];
+    swing_anim = (*(u8 **)(hero + 0x2524))[0x42];
     n = 0x14;
     shift = 1;
-    col = 0x808080;
-    size = 1.0f;
-    alpha = 1.0f;
-    if ((u32)(st - 0x17) >= 3 && st != 0x27) {
-        st = *(s16 *)(v + 0x78);
+    rgb = 0x808080;
+    scale = 1.0f;
+    alpha_scale = 1.0f;
+    if ((u32)(swing_anim - 0x17) >= 3 && swing_anim != 0x27) {
+        swing_anim = *(s16 *)(vars + 0x78);
     } else {
-        st = (*(u8 **)(g + 0x2524))[0x42];
+        swing_anim = (*(u8 **)(hero + 0x2524))[0x42];
     }
-    if (st == 0x17) {
-        *(s16 *)(v + 0x78) = st;
+    if (swing_anim == 0x17) {
+        *(s16 *)(vars + 0x78) = swing_anim;
         idx = 0;
-    } else if (st == 0x18) {
-        *(s16 *)(v + 0x78) = st;
+    } else if (swing_anim == 0x18) {
+        *(s16 *)(vars + 0x78) = swing_anim;
         idx = 1;
-    } else if (st == 0x19) {
-        *(s16 *)(v + 0x78) = st;
+    } else if (swing_anim == 0x19) {
+        *(s16 *)(vars + 0x78) = swing_anim;
         idx = 2;
     } else {
-        *(s16 *)(v + 0x78) = 0x27;
-        alpha = 0.7f;
+        *(s16 *)(vars + 0x78) = 0x27;
+        alpha_scale = 0.7f;
         idx = 3;
-        size = 1.25f;
+        scale = 1.25f;
         n = 0xC;
-        col = 0x408080;
+        rgb = 0x408080;
         shift = 2;
     }
-    e = &D_L39_00472488[idx];
-    s0 = e->sel[0];
-    s1 = e->sel[1];
-    s2 = e->sel[2];
-    s3 = e->sel[3];
-    if (*(f32 *)(v + 0x70) == 1.0f) {
-        *(Q_0055A880 *)(v + 0x00) = *(Q_0055A880 *)(*(u8 **)(g + 0x2524) + 0xC0);
-        *(Q_0055A880 *)(v + 0x10) = *(Q_0055A880 *)(*(u8 **)(g + 0x2524) + 0xD0);
-        *(Q_0055A880 *)(v + 0x20) = *(Q_0055A880 *)(*(u8 **)(g + 0x2524) + 0xE0);
+    trail = &D_L39_00472488[idx];
+    key_row_0 = trail->key_rows[0];
+    key_row_1 = trail->key_rows[1];
+    key_row_2 = trail->key_rows[2];
+    key_row_3 = trail->key_rows[3];
+    if (*(f32 *)(vars + 0x70) == 1.0f) {
+        *(Q_0055A880 *)(vars + 0x00) = *(Q_0055A880 *)(*(u8 **)(hero + 0x2524) + 0xC0);
+        *(Q_0055A880 *)(vars + 0x10) = *(Q_0055A880 *)(*(u8 **)(hero + 0x2524) + 0xD0);
+        *(Q_0055A880 *)(vars + 0x20) = *(Q_0055A880 *)(*(u8 **)(hero + 0x2524) + 0xE0);
         D_L39_0024D5D0 = D_L39_0024112C;
     }
-    t = D_L39_0024112C;
-    d = t - D_L39_0024D5D0;
-    if (d <= 0) d = 1;
-    time = *(f32 *)(v + 0x70) + (f32)d * e->rate;
-    *(f32 *)(v + 0x70) = time;
-    D_L39_0024D5D0 = t;
-    if ((f32)(e->count * 2) <= time) {
-        st = (*(u8 **)(g + 0x2524))[0x42];
-        if ((u32)(st - 0x17) >= 3 && st != 0x27) {
-            *(f32 *)(v + 0x70) = 0.0f;
+    now = D_L39_0024112C;
+    frames = now - D_L39_0024D5D0;
+    if (frames <= 0) frames = 1;
+    age = *(f32 *)(vars + 0x70) + (f32)frames * trail->rate;
+    *(f32 *)(vars + 0x70) = age;
+    D_L39_0024D5D0 = now;
+    if ((f32)(trail->count * 2) <= age) {
+        swing_anim = (*(u8 **)(hero + 0x2524))[0x42];
+        if ((u32)(swing_anim - 0x17) >= 3 && swing_anim != 0x27) {
+            *(f32 *)(vars + 0x70) = 0.0f;
         }
         return;
     }
@@ -136,37 +140,37 @@ void func_L39_0055A880(u8 *a0)
     s.x80 = 0xFF9000000260L;
     s.x70 = 5;
     s.x88 = ((long)shift << 2) | 0x8000000040L;
-    *(Q_0055A880 *)(v + 0x30) = *(Q_0055A880 *)(*(u8 **)(g + 0x2524) + 0x10);
-    for (i = 0; i < e->count; i++) {
+    *(Q_0055A880 *)(vars + 0x30) = *(Q_0055A880 *)(*(u8 **)(hero + 0x2524) + 0x10);
+    for (i = 0; i < trail->count; i++) {
         for (j = 0; j < 4; j++) {
-            s32 k2;
-            s32 vi;
+            s32 quad_alpha;
+            s32 vertex;
             f32 *uv;
-            f32 k;
-            f32 off;
-            vi = e->quads[i][j][0];
-            if (i == s0) {
-                s.c[j] = e->col[0][j];
-            } else if (i == s1) {
-                s.c[j] = e->col[1][j];
-            } else if (i == s2) {
-                s.c[j] = e->col[2][j];
-            } else if (i == s3) {
-                s.c[j] = e->col[3][j];
+            f32 uv_scale;
+            f32 uv_scroll;
+            vertex = trail->quads[i][j][0];
+            if (i == key_row_0) {
+                s.c[j] = trail->key_colours[0][j];
+            } else if (i == key_row_1) {
+                s.c[j] = trail->key_colours[1][j];
+            } else if (i == key_row_2) {
+                s.c[j] = trail->key_colours[2][j];
+            } else if (i == key_row_3) {
+                s.c[j] = trail->key_colours[3][j];
             } else {
                 s.c[j] = 0x50808080;
             }
-            k2 = (s8)(s.c[j] >> 24);
-            k2 = k2 * alpha;
-            s.c[j] = (k2 << 24) | col;
-            func_0038CE20(&s.m[j], &e->verts[vi], size);
-            uv = (f32 *)(e->quads[i][j][1] * 8 + (s32)e->uvs);
-            k = D_L39_0024B3B0;
-            off = 1.0f - *(f32 *)(v + 0x70) * e->scroll;
-            s.uv[j][0] = (uv[0] - 0.5f) * k + 0.5f;
-            s.uv[j][1] = (uv[1] - 0.5f) * k + 0.5f + off;
+            quad_alpha = (s8)(s.c[j] >> 24);
+            quad_alpha = quad_alpha * alpha_scale;
+            s.c[j] = (quad_alpha << 24) | rgb;
+            func_0038CE20(&s.m[j], &trail->verts[vertex], scale);
+            uv = (f32 *)(trail->quads[i][j][1] * 8 + (s32)trail->uvs);
+            uv_scale = D_L39_0024B3B0;
+            uv_scroll = 1.0f - *(f32 *)(vars + 0x70) * trail->scroll;
+            s.uv[j][0] = (uv[0] - 0.5f) * uv_scale + 0.5f;
+            s.uv[j][1] = (uv[1] - 0.5f) * uv_scale + 0.5f + uv_scroll;
         }
-        func_003D2DA0(&s, v, 0);
+        func_003D2DA0(&s, vars, 0);
     }
 }
 /* localdecomp:end func_L39_0055A880 */

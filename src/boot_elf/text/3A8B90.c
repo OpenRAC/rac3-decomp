@@ -261,15 +261,17 @@ extern s32 D_001D8008;
 extern s32 D_001D800C;
 extern s32 D_001D8010;
 extern void func_0038CFA8(s32, s32);
-void func_003A8B90(s32 a, s32 b, s32 c, s32 d) {
-    a = (a + 63) & ~63;
-    c = (c + 63) & ~63;
-    D_001D8008 = c;
-    D_001D800C = d;
-    D_001D8000 = a;
-    D_001D8004 = b;
+/* Sets up the movie player's two-part ring buffer from two memory areas, aligning each start to
+   64 bytes, clearing both and resetting the allocation offset. */
+void func_003A8B90(s32 first_start, s32 first_size, s32 second_start, s32 second_size) {
+    first_start = (first_start + 63) & ~63;
+    second_start = (second_start + 63) & ~63;
+    D_001D8008 = second_start;
+    D_001D800C = second_size;
+    D_001D8000 = first_start;
+    D_001D8004 = first_size;
     D_001D8010 = 0;
-    func_0038CFA8(a, b);
+    func_0038CFA8(first_start, first_size);
     func_0038CFA8(D_001D8008, D_001D800C);
 }
 /* localdecomp:end func_003A8B90 */
@@ -279,37 +281,40 @@ extern u32 D_001D8010_003A8BE8;
 extern u32 D_001D8004_003A8BE8;
 extern s32 D_001D8000;
 extern s32 D_001D8008;
-u32 func_003A8BE8(s32 arg0, u32 arg1) {
-    s32 temp_4;
-    u32 temp_2;
-    u32 temp_2_2;
-    u32 temp_6;
-    u32 var_2;
-    u32 var_3;
-    temp_2 = D_001D8010_003A8BE8;
-    temp_6 = D_001D8004_003A8BE8;
-    temp_4 = (arg0 + 0x3F) & 0xFFFFFFC0;
-    if (temp_2 < temp_6) {
-        if (temp_6 < (u32) (temp_2 + temp_4)) {
-            D_001D8010_003A8BE8 = temp_6;
+/* Ring allocator over the two movie buffer areas: returns an address for size bytes (rounded up
+   to 64) aligned to align. A block that would cross the end of the first area starts in the
+   second. */
+u32 func_003A8BE8(s32 size, u32 align) {
+    s32 rounded_size;
+    u32 offset;
+    u32 new_offset;
+    u32 first_size;
+    u32 address;
+    u32 padding;
+    offset = D_001D8010_003A8BE8;
+    first_size = D_001D8004_003A8BE8;
+    rounded_size = (size + 0x3F) & 0xFFFFFFC0;
+    if (offset < first_size) {
+        if (first_size < (u32) (offset + rounded_size)) {
+            D_001D8010_003A8BE8 = first_size;
         }
-        temp_2_2 = D_001D8010_003A8BE8;
-        if (temp_2_2 < temp_6) {
+        new_offset = D_001D8010_003A8BE8;
+        if (new_offset < first_size) {
             goto A;
         }
     }
-    var_2 = (D_001D8010_003A8BE8 - D_001D8004_003A8BE8) + D_001D8008;
+    address = (D_001D8010_003A8BE8 - D_001D8004_003A8BE8) + D_001D8008;
     goto done;
 A:
-    var_2 = temp_2_2 + D_001D8000;
+    address = new_offset + D_001D8000;
 done:
-    var_3 = var_2 % arg1;
-    if (var_3 != 0) {
-        var_3 = arg1 - var_3;
-        var_2 += var_3;
+    padding = address % align;
+    if (padding != 0) {
+        padding = align - padding;
+        address += padding;
     }
-    D_001D8010_003A8BE8 = (u32) (D_001D8010_003A8BE8 + (temp_4 + var_3));
-    return var_2;
+    D_001D8010_003A8BE8 = (u32) (D_001D8010_003A8BE8 + (rounded_size + padding));
+    return address;
 }
 /* localdecomp:end func_003A8BE8 */
 
@@ -322,30 +327,32 @@ extern u8 D_00143A07[];
 extern u8 D_00160C40_003A8C70[];
 extern void func_00392F98(s32 *);
 extern void func_003A8D38(s32, s32, s32, s32, s32);
-void func_003A8C70(s32 arg) {
-    u32 *p;
-    s32 idx;
-    s32 v;
-    s32 d;
-    s32 x;
-    s32 arr;
-    u8 *q;
-    s32 f;
-    if (arg < 0) {
+/* Queues movie movie_id to be played: marks it as seen and records its disc location, language
+   and whether it is movie 0x1F. A negative id clears the queued movie. */
+void func_003A8C70(s32 movie_id) {
+    u32 *seen_word;
+    s32 movie_index;
+    s32 movie_sector;
+    s32 language;
+    s32 entry_offset;
+    s32 movie_table;
+    u8 *disc_toc;
+    s32 is_movie_1f;
+    if (movie_id < 0) {
         D_001DA034 = 0;
         return;
     }
-    idx = func_003A8B28(arg);
-    p = (u32 *)(D_00142BA0 + (((u32)arg >> 2) << 2));
-    *p |= 1 << (arg & 0x1F);
+    movie_index = func_003A8B28(movie_id);
+    seen_word = (u32 *)(D_00142BA0 + (((u32)movie_id >> 2) << 2));
+    *seen_word |= 1 << (movie_id & 0x1F);
     func_00392F98(D_00227400);
-    q = D_00160C40_003A8C70;
-    arr = (s32)q + 8;
-    x = (idx * 4 + 2) << 2;
-    v = *(s32 *)(x + arr);
-    d = D_00143A07[0];
-    if (D_00227400[0]) d = 0;
-    f = idx == 0x1F;
-    func_003A8D38(v + *(s32 *)(q + 4), *(s32 *)(D_00160C40_003A8C70 + x + 0xC), (idx << 4) + arr, d, f);
+    disc_toc = D_00160C40_003A8C70;
+    movie_table = (s32)disc_toc + 8;
+    entry_offset = (movie_index * 4 + 2) << 2;
+    movie_sector = *(s32 *)(entry_offset + movie_table);
+    language = D_00143A07[0];
+    if (D_00227400[0]) language = 0;
+    is_movie_1f = movie_index == 0x1F;
+    func_003A8D38(movie_sector + *(s32 *)(disc_toc + 4), *(s32 *)(D_00160C40_003A8C70 + entry_offset + 0xC), (movie_index << 4) + movie_table, language, is_movie_1f);
 }
 /* localdecomp:end func_003A8C70 */

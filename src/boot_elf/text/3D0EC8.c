@@ -29,28 +29,31 @@ extern f32 func_0038D2E0(void *, void *);
 __asm__(".extern D_001D9310, 8");
 extern void func_003D1070(void *);
 extern void func_003D1188(void *);
+/* Per-frame update of the point lights: copies the quadword at D_001D9310 and a direction turned
+   0.8 radians from the camera's yaw into D_002FF200 (probably a camera-following light), then
+   regathers the pieces of each of the 8 lights that moved or changed radius by more than 1. */
 void func_003D0ED8(void) {
-    L_3CB5B0 *l;
-    f32 r;
+    L_3CB5B0 *light_block;
+    f32 yaw;
     s32 i;
     *(u128_3CB5B0 *)(D_002FF200 + 0x340) = *(u128_3CB5B0 *)D_001D9310;
-    r = ((f32 (*)(f32, f32))func_0038DE98)(D_00222418[0], -0.8f);
-    l = (L_3CB5B0 *)D_002FF200;
-    l->f350 = func_0038D478(r) * 0.866f;
-    l->f354 = func_0038D490(r) * 0.866f;
-    l->f358 = -0.5f;
-    l->x35C = 0;
+    yaw = ((f32 (*)(f32, f32))func_0038DE98)(D_00222418[0], -0.8f);
+    light_block = (L_3CB5B0 *)D_002FF200;
+    light_block->f350 = func_0038D478(yaw) * 0.866f;
+    light_block->f354 = func_0038D490(yaw) * 0.866f;
+    light_block->f358 = -0.5f;
+    light_block->x35C = 0;
     for (i = 0; i < 8; i++) {
-        B_3CB5B0 *b = &D_002FF600[i];
-        E_3CB5B0 *e = &D_002FF700[i];
-        if (e->state != 0) {
-            if (1.0f < func_0038D2E0(&b->q10, &e->q20) ||
-                1.0f < fabsf(*(f32 *)((u8 *)b + 0x1C) - *(f32 *)((u8 *)e + 0x2C))) {
-                e->q20 = b->q10;
-                if (e->state == 1) {
+        B_3CB5B0 *light = &D_002FF600[i];
+        E_3CB5B0 *cache = &D_002FF700[i];
+        if (cache->state != 0) {
+            if (1.0f < func_0038D2E0(&light->q10, &cache->q20) ||
+                1.0f < fabsf(*(f32 *)((u8 *)light + 0x1C) - *(f32 *)((u8 *)cache + 0x2C))) {
+                cache->q20 = light->q10;
+                if (cache->state == 1) {
                     func_003D1070((void *)i);
-                    e->state = 2;
-                } else if (e->state == 2) {
+                    cache->state = 2;
+                } else if (cache->state == 2) {
                     func_003D1188((void *)i);
                 }
             }
@@ -65,28 +68,31 @@ typedef struct { s16 h0, h2, h4, h6, h8, hA; u32 w; u8 pad[0x20]; } S_3CB748;
 extern u32 func_003DEC38(u32, u32, s32, void *);
 extern u32 func_003E1478(u32, u32, s32, void *);
 extern u32 func_003D0C38(u32, u32, s32, void *);
-void func_003D1070(void *arg) {
-    s32 idx = (s32)arg;
-    S_3CB748 *s = (S_3CB748 *)&D_002FF700[idx];
-    u8 *b = (u8 *)&D_002FF600[idx];
-    u8 *q = b + 0x10;
-    u32 cur = s->w;
-    u32 end = cur + 0x400;
-    s32 x;
-    V_3CB748 v = *(V_3CB748 *)(b + 0x10);
-    if (cur < end) {
-        s->h0 = 0;
-        cur = func_003DEC38(cur, end, idx, q);
-        x = (s32)(cur - s->w) >> 1;
-        s->h2 = x;
-        if (cur < end) {
-            s->h4 = x;
-            cur = func_003E1478(cur, end, idx, q);
-            x = (s32)(cur - s->w) >> 1;
-            s->h6 = x - (u16)s->h4;
-            if (cur < end) {
-                s->h8 = x;
-                s->hA = ((s32)(func_003D0C38(cur, end, idx, q) - s->w) >> 1) - (u16)s->h8;
+/* Lists the pieces of the world within reach of one point light into the light's buffer, in
+   three consecutive runs, and records the start and length (in 16-bit entries) of each run.
+   Stops when the 0x400-byte buffer is full. */
+void func_003D1070(void *light_index_arg) {
+    s32 light_index = (s32)light_index_arg;
+    S_3CB748 *cache = (S_3CB748 *)&D_002FF700[light_index];
+    u8 *light = (u8 *)&D_002FF600[light_index];
+    u8 *light_sphere = light + 0x10;
+    u32 cursor = cache->w;
+    u32 buffer_end = cursor + 0x400;
+    s32 offset;
+    V_3CB748 unused_copy = *(V_3CB748 *)(light + 0x10);
+    if (cursor < buffer_end) {
+        cache->h0 = 0;
+        cursor = func_003DEC38(cursor, buffer_end, light_index, light_sphere);
+        offset = (s32)(cursor - cache->w) >> 1;
+        cache->h2 = offset;
+        if (cursor < buffer_end) {
+            cache->h4 = offset;
+            cursor = func_003E1478(cursor, buffer_end, light_index, light_sphere);
+            offset = (s32)(cursor - cache->w) >> 1;
+            cache->h6 = offset - (u16)cache->h4;
+            if (cursor < buffer_end) {
+                cache->h8 = offset;
+                cache->hA = ((s32)(func_003D0C38(cursor, buffer_end, light_index, light_sphere) - cache->w) >> 1) - (u16)cache->h8;
             }
         }
     }
@@ -96,8 +102,9 @@ void func_003D1070(void *arg) {
 /* localdecomp:start func_003D1188 */
 extern void func_003D11B8();
 extern void func_003D1070(void *);
-void func_003D1188(void *p) {
-    func_003D11B8(p);
-    func_003D1070(p);
+/* Refreshes one point light: releases the pieces it had listed, then gathers them again. */
+void func_003D1188(void *light_index) {
+    func_003D11B8(light_index);
+    func_003D1070(light_index);
 }
 /* localdecomp:end func_003D1188 */

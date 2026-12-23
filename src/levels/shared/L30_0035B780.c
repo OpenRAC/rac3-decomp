@@ -35,8 +35,8 @@ extern f32 D_L30_001E1420;
 __asm__(".extern D_L30_001E1420, 16");
 extern f32 D_L30_001E1424;
 __asm__(".extern D_L30_001E1424, 16");
-typedef struct { u8 p0[0xE4]; s32 wE4; s32 wE8; u8 pEC[0x24]; s32 w110; s32 w114; s32 w118; s32 w11C; s32 w120; s32 w124; s32 w128; s32 w12C; } S_35B780;
-typedef struct { u8 p0[0x1B04]; s32 w1B04; s32 w1B08; u8 p1B0C[0xD44]; s32 w2850; } G_35B780;
+typedef struct { u8 p0[0xE4]; s32 tokens_collected; s32 tokens_total; u8 pEC[0x24]; s32 w110; s32 w114; s32 w118; s32 w11C; s32 w120; s32 w124; s32 w128; s32 w12C; } S_35B780;
+typedef struct { u8 p0[0x1B04]; s32 weapon; s32 ammo; u8 p1B0C[0xD44]; s32 health; } G_35B780;
 extern G_35B780 D_L30_001A4BE0[];
 extern f32 D_L30_001DDAD8;
 __asm__(".extern D_L30_001DDAD8, 4");
@@ -123,47 +123,50 @@ __asm__(".extern D_L30_001DDC14, 4");
 extern s32 D_L30_001DDC44;
 __asm__(".extern D_L30_001DDC44, 4");
 
-void func_L30_0035B780(u8 *a0) {
-    S_35B780 *s;
-    G_35B780 *g;
-    G_35B780 *h;
-    G_35B780 *h2;
-    s32 w;
+/* Refreshes the vid-comic HUD from the current state: weapon icon and ammo, token counts, the
+   three bars, health segments and the level time, with short pop animations when ammo or the
+   token count changes and time colored against the level's targets. */
+void func_L30_0035B780(u8 *controller) {
+    S_35B780 *vars;
+    G_35B780 *hero;
+    G_35B780 *hero_for_health;
+    G_35B780 *hero_for_bar;
+    s32 ammo;
     f32 t;
-    f32 r;
+    f32 health_fraction;
     s32 v;
     s32 v2;
     s32 v3;
     s32 q1;
     s32 q2;
     s32 q3;
-    s32 n;
+    s32 segment_count;
     s32 i;
     s32 k;
-    s32 c0;
-    s32 c1;
+    s32 seconds;
+    s32 fastest_target_seconds;
     f32 pos[2];
 
-    s = *(S_35B780 **)(a0 + 0x68);
+    vars = *(S_35B780 **)(controller + 0x68);
     func_L01_00516AA0(0x100012, 1, 1);
     if (D_L30_001DDC44 != 0) {
-        func_L30_0035ADB8(a0);
+        func_L30_0035ADB8(controller);
     }
-    g = D_L30_001A4BE0;
-    w = g->w1B08;
-    if (s->w128 != w) {
-        s->w128 = w;
-        s->w12C = D_L30_001DDB54;
+    hero = D_L30_001A4BE0;
+    ammo = hero->ammo;
+    if (vars->w128 != ammo) {
+        vars->w128 = ammo;
+        vars->w12C = D_L30_001DDB54;
     }
-    if (g->w1B04 != 0) {
+    if (hero->weapon != 0) {
         func_L01_00516AA0(0x100013, 1, 1);
-        t = func_0038D0B0((f32)s->w12C * 1.5707964f / (f32)D_L30_001DDB54);
+        t = func_0038D0B0((f32)vars->w12C * 1.5707964f / (f32)D_L30_001DDB54);
         v = func_0038DBD8(D_L30_001DDB1C, D_L30_001DDB20, t);
-        func_0011B2E8(D_L30_001E1460, D_L30_001DDC68, g->w1B08);
+        func_0011B2E8(D_L30_001E1460, D_L30_001DDC68, hero->ammo);
         func_L01_00516FD8(0x100019, D_L30_001E1460);
         func_L01_005170B8(0x100019, v);
         func_L01_00517538(0x100019, D_L30_001DDB6C + D_L30_001DDB50 * t, D_L30_001DDB70 + D_L30_001DDB50 * t);
-        switch (g->w1B04) {
+        switch (hero->weapon) {
         case 1:
             func_L01_00516470(0x100015, D_L30_001DDB2C + D_L30_001DDB4C * 0.5f + D_L30_001DDB40, 1.0f - D_L30_001DDB30 - D_L30_001DDB48 * 0.5f);
             func_L01_00517538(0x100015, D_L30_001DDB3C + (D_L30_001DDB44 - D_L30_001DDB3C) * t, D_L30_001DDAD8 * (D_L30_001DDB3C + (D_L30_001DDB44 - D_L30_001DDB3C) * t));
@@ -188,23 +191,23 @@ void func_L30_0035B780(u8 *a0) {
     } else {
         func_L01_00516AA0(0x100013, 1, 0);
     }
-    func_0038CAD0(&s->w12C);
-    if (s->w120 != s->wE4) {
-        s->w120 = s->wE4;
-        s->w124 = D_L30_001DDB8C;
+    func_0038CAD0(&vars->w12C);
+    if (vars->w120 != vars->tokens_collected) {
+        vars->w120 = vars->tokens_collected;
+        vars->w124 = D_L30_001DDB8C;
     }
-    t = func_0038D0B0((f32)s->w124 * 1.5707964f / (f32)D_L30_001DDB8C);
+    t = func_0038D0B0((f32)vars->w124 * 1.5707964f / (f32)D_L30_001DDB8C);
     v2 = func_0038DBD8(D_L30_001DDB1C, D_L30_001DDB18, t);
-    func_0011B2E8(D_L30_001E1468, D_L30_001DDC68, s->wE4);
+    func_0011B2E8(D_L30_001E1468, D_L30_001DDC68, vars->tokens_collected);
     func_L01_00516FD8(0x100021, D_L30_001E1468);
     func_L01_005170B8(0x100021, v2);
     func_L01_00517538(0x100021, D_L30_001DDBAC + D_L30_001DDB88 * t, D_L30_001DDBB0 + D_L30_001DDB88 * t);
-    func_0011B2E8(D_L30_001E1470, D_L30_001DDC68, s->wE8);
+    func_0011B2E8(D_L30_001E1470, D_L30_001DDC68, vars->tokens_total);
     func_L01_00516FD8(0x100022, D_L30_001E1470);
     func_L01_005170B8(0x100022, v2);
     func_L01_00517538(0x100022, D_L30_001DDBAC + D_L30_001DDB88 * t, D_L30_001DDBB0 + D_L30_001DDB88 * t);
     func_L01_00517538(0x10001C, D_L30_001DDB9C + (D_L30_001DDB7C - D_L30_001DDB9C) * t, D_L30_001DDAD8 * (D_L30_001DDB9C + (D_L30_001DDB7C - D_L30_001DDB9C) * t));
-    func_0038CAD0(&s->w124);
+    func_0038CAD0(&vars->w124);
     if (D_L30_001E1414 <= 0.0f) {
         func_L01_00516AA0(0x100023, 1, 0);
     } else {
@@ -219,43 +222,43 @@ void func_L30_0035B780(u8 *a0) {
         q3 = func_0038DBD8(D_L30_001DDBC8, D_L30_001DDBD4, D_L30_001E1420 / D_L30_001E1424);
         func_L01_00517340(0x100028, q3, D_L30_001DDBC8, q3, D_L30_001DDBC8);
     }
-    n = func_L30_0034CA78() + 5;
+    segment_count = func_L30_0034CA78() + 5;
     k = func_L30_0034CA78();
-    h = D_L30_001A4BE0;
-    r = (f32)h->w2850 / ((f32)k * 20.0f + 100.0f);
-    v3 = func_0038DBD8(D_L30_001DDBEC, D_L30_001DDBF0, r);
+    hero_for_health = D_L30_001A4BE0;
+    health_fraction = (f32)hero_for_health->health / ((f32)k * 20.0f + 100.0f);
+    v3 = func_0038DBD8(D_L30_001DDBEC, D_L30_001DDBF0, health_fraction);
     for (i = 0; i < 10; i++) {
-        func_L01_00516AA0(0x10002E + i, 1, i < n);
+        func_L01_00516AA0(0x10002E + i, 1, i < segment_count);
     }
     func_L01_00516558(0x100038, &pos[0], &pos[1]);
-    func_L01_00516470(0x100038, D_L30_001DDB2C + D_L30_001DDBF4 + D_L30_001DDC00 + (f32)n * D_L30_001DDC14, pos[1]);
-    h2 = D_L30_001A4BE0;
-    func_L01_00517538(0x10002D, (f32)h2->w2850 / 200.0f * 10.0f * D_L30_001DDC14, D_L30_001DDC04);
+    func_L01_00516470(0x100038, D_L30_001DDB2C + D_L30_001DDBF4 + D_L30_001DDC00 + (f32)segment_count * D_L30_001DDC14, pos[1]);
+    hero_for_bar = D_L30_001A4BE0;
+    func_L01_00517538(0x10002D, (f32)hero_for_bar->health / 200.0f * 10.0f * D_L30_001DDC14, D_L30_001DDC04);
     func_L01_00517340(0x10002D, D_L30_001DDBEC, v3, D_L30_001DDBEC, v3);
-    if (0.8f < r) {
+    if (0.8f < health_fraction) {
         func_L01_00517190(0x10002B, 0xED8E);
-    } else if (0.6f < r) {
+    } else if (0.6f < health_fraction) {
         func_L01_00517190(0x10002B, 0xED8F);
-    } else if (0.4f < r) {
+    } else if (0.4f < health_fraction) {
         func_L01_00517190(0x10002B, 0xED90);
-    } else if (0.2f < r) {
+    } else if (0.2f < health_fraction) {
         func_L01_00517190(0x10002B, 0xED91);
     } else {
         func_L01_00517190(0x10002B, 0xED92);
     }
-    k = func_L30_00358360(a0);
-    c1 = s->w11C;
-    c0 = k / 50;
-    if (c0 < c1) {
-        func_L01_005170B8(0x10003D, func_0038DBD8(D_L30_001DDB28, D_L30_001DDB1C, (f32)(c1 - c0) / (f32)c1));
-    } else if (c0 < s->w118) {
-        func_L01_005170B8(0x10003D, func_0038DBD8(D_L30_001DDB14, D_L30_001DDB28, (f32)(s->w118 - c0) / (f32)(s->w118 - c1)));
-    } else if (c0 < s->w114) {
-        func_L01_005170B8(0x10003D, func_0038DBD8(D_L30_001DDB24, D_L30_001DDB14, (f32)(s->w114 - c0) / (f32)(s->w114 - s->w118)));
-    } else if (c0 < s->w110) {
-        func_L01_005170B8(0x10003D, func_0038DBD8(D_L30_001DDB10, D_L30_001DDB24, (f32)(s->w110 - c0) / (f32)(s->w110 - s->w114)));
+    k = func_L30_00358360(controller);
+    fastest_target_seconds = vars->w11C;
+    seconds = k / 50;
+    if (seconds < fastest_target_seconds) {
+        func_L01_005170B8(0x10003D, func_0038DBD8(D_L30_001DDB28, D_L30_001DDB1C, (f32)(fastest_target_seconds - seconds) / (f32)fastest_target_seconds));
+    } else if (seconds < vars->w118) {
+        func_L01_005170B8(0x10003D, func_0038DBD8(D_L30_001DDB14, D_L30_001DDB28, (f32)(vars->w118 - seconds) / (f32)(vars->w118 - fastest_target_seconds)));
+    } else if (seconds < vars->w114) {
+        func_L01_005170B8(0x10003D, func_0038DBD8(D_L30_001DDB24, D_L30_001DDB14, (f32)(vars->w114 - seconds) / (f32)(vars->w114 - vars->w118)));
+    } else if (seconds < vars->w110) {
+        func_L01_005170B8(0x10003D, func_0038DBD8(D_L30_001DDB10, D_L30_001DDB24, (f32)(vars->w110 - seconds) / (f32)(vars->w110 - vars->w114)));
     } else {
-        func_L01_005170B8(0x10003D, func_0038DBD8(D_L30_001DDB20, D_L30_001DDB10, (f32)(600 - c0) / (f32)(600 - s->w110)));
+        func_L01_005170B8(0x10003D, func_0038DBD8(D_L30_001DDB20, D_L30_001DDB10, (f32)(600 - seconds) / (f32)(600 - vars->w110)));
     }
     if (k <= 0x8C9E) {
         func_0011B2E8(D_L30_001E1478, D_L30_001DDC70, k / 3000, k / 50 % 60);

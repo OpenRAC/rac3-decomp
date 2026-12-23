@@ -20,36 +20,39 @@ extern s32 func_00382468(s32);
 extern void func_L01_00404808(void *, void *);
 extern void func_L10_004076F8(void);
 
-void func_L10_004079E0(s32 *c) {
-    void *obj;
+/* Runs the scripted spark and lightning effect on a scene moby according to the scene's frame
+   counter. timing[0] is the moby's class, timing[1] to [6] are frame numbers in 60 Hz units, and
+   timing[7] to [9] are one-in-n chances for the random bursts. */
+void func_L10_004079E0(s32 *timing) {
+    void *moby;
     s32 i;
 
-    obj = func_L10_00406780(c[0]);
-    if (obj == 0) {
+    moby = func_L10_00406780(timing[0]);
+    if (moby == 0) {
         return;
     }
-    if (D_L10_001E5F00.frame == (c[1] * 5 + 2) / 6) {
-        func_L10_00407668(obj);
+    if (D_L10_001E5F00.frame == (timing[1] * 5 + 2) / 6) {
+        func_L10_00407668(moby);
     }
-    if (D_L10_001E5F00.frame >= (c[5] * 5 + 2) / 6 && D_L10_001E5F00.frame <= (c[1] * 5 + 2) / 6) {
-        func_L10_004077E0(obj);
-    } else if (D_L10_001E5F00.frame >= (c[3] * 5 + 2) / 6 && D_L10_001E5F00.frame <= (c[6] * 5 + 2) / 6) {
-        if (func_00382468(c[7]) == 0) {
-            func_L10_004077E0(obj);
+    if (D_L10_001E5F00.frame >= (timing[5] * 5 + 2) / 6 && D_L10_001E5F00.frame <= (timing[1] * 5 + 2) / 6) {
+        func_L10_004077E0(moby);
+    } else if (D_L10_001E5F00.frame >= (timing[3] * 5 + 2) / 6 && D_L10_001E5F00.frame <= (timing[6] * 5 + 2) / 6) {
+        if (func_00382468(timing[7]) == 0) {
+            func_L10_004077E0(moby);
         }
-    } else if (D_L10_001E5F00.frame >= (c[1] * 5 + 2) / 6 && D_L10_001E5F00.frame <= (c[4] * 5 + 2) / 6) {
-        if (func_00382468(c[8]) == 0) {
-            func_L10_004077E0(obj);
+    } else if (D_L10_001E5F00.frame >= (timing[1] * 5 + 2) / 6 && D_L10_001E5F00.frame <= (timing[4] * 5 + 2) / 6) {
+        if (func_00382468(timing[8]) == 0) {
+            func_L10_004077E0(moby);
             for (i = 0; i < 3; i++) {
-                func_L10_00407750(obj, &((S_Rec *)D_L10_001EE410)[i]);
+                func_L10_00407750(moby, &((S_Rec *)D_L10_001EE410)[i]);
                 func_L01_00404808(func_L10_004076F8, 0);
             }
         }
     }
-    if ((D_L10_001E5F00.frame >= (c[1] * 5 + 2) / 6 && D_L10_001E5F00.frame <= (c[2] * 5 + 2) / 6) || (D_L10_001E5F00.frame >= (c[3] * 5 + 2) / 6 && D_L10_001E5F00.frame <= (c[4] * 5 + 2) / 6)) {
-        if (func_00382468(c[9]) == 0) {
+    if ((D_L10_001E5F00.frame >= (timing[1] * 5 + 2) / 6 && D_L10_001E5F00.frame <= (timing[2] * 5 + 2) / 6) || (D_L10_001E5F00.frame >= (timing[3] * 5 + 2) / 6 && D_L10_001E5F00.frame <= (timing[4] * 5 + 2) / 6)) {
+        if (func_00382468(timing[9]) == 0) {
             for (i = 0; i < 3; i++) {
-                func_L10_00407750(obj, &((S_Rec *)D_L10_001EE410)[i]);
+                func_L10_00407750(moby, &((S_Rec *)D_L10_001EE410)[i]);
                 func_L01_00404808(func_L10_004076F8, 0);
             }
         }

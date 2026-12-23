@@ -47,83 +47,86 @@ extern void func_L01_003EE650(s32);
 extern s32 func_L01_003B3548(u8 *);
 
 /* localdecomp:start func_L01_003B5C80 */
-f32 func_L01_003B5C80(u8 *a0, s32 a1, s32 a2, f32 *a3, f32 *a4) {
-    u8 *s = *(u8 **)(a0 + 0x68);
-    f32 r;
-    f32 k;
+/* Returns the spawner's progress toward its kill goal, 1.0 being complete, or -1 for an endless
+   spawner with no measurable goal unless allow_endless is set. When done_out is non-null it also
+   stores the current and required counts in done_out and total_out. */
+f32 func_L01_003B5C80(u8 *self, s32 a1, s32 allow_endless, f32 *done_out, f32 *total_out) {
+    u8 *spawner = *(u8 **)(self + 0x68);
+    f32 progress;
+    f32 required_share;
 
-    if (*(s32 *)(s + 0x3C) != 0) {
-        if (a3 != 0) {
-            *a4 = (f32)*(s32 *)(s + 0x3C);
-            if (*(s32 *)(s + 0xC4) >= *(s32 *)(s + 0x3C)) {
-                *a3 = (f32)*(s32 *)(s + 0x3C);
+    if (*(s32 *)(spawner + 0x3C) != 0) {
+        if (done_out != 0) {
+            *total_out = (f32)*(s32 *)(spawner + 0x3C);
+            if (*(s32 *)(spawner + 0xC4) >= *(s32 *)(spawner + 0x3C)) {
+                *done_out = (f32)*(s32 *)(spawner + 0x3C);
             } else {
-                *a3 = (f32)*(s32 *)(s + 0xC4);
+                *done_out = (f32)*(s32 *)(spawner + 0xC4);
             }
         }
-        r = (f32)*(s32 *)(s + 0xC4) / (f32)*(s32 *)(s + 0x3C);
-        if (r > 1.0f) {
-            r = 1.0f;
+        progress = (f32)*(s32 *)(spawner + 0xC4) / (f32)*(s32 *)(spawner + 0x3C);
+        if (progress > 1.0f) {
+            progress = 1.0f;
         }
-        return r;
+        return progress;
     }
-    if (*(s32 *)(s + 0xBC) < 0) {
-        if (*(s32 *)(s + 0x88) != 0) {
-            if (*(s32 *)(s + 0x8C) < *(s32 *)(s + 0x88)) {
-                if (a3 != 0) {
-                    *a3 = (f32)*(s32 *)(s + 0x8C);
-                    *a4 = (f32)*(s32 *)(s + 0x88);
+    if (*(s32 *)(spawner + 0xBC) < 0) {
+        if (*(s32 *)(spawner + 0x88) != 0) {
+            if (*(s32 *)(spawner + 0x8C) < *(s32 *)(spawner + 0x88)) {
+                if (done_out != 0) {
+                    *done_out = (f32)*(s32 *)(spawner + 0x8C);
+                    *total_out = (f32)*(s32 *)(spawner + 0x88);
                 }
-                return (f32)*(s32 *)(s + 0x8C) / (f32)*(s32 *)(s + 0x88);
+                return (f32)*(s32 *)(spawner + 0x8C) / (f32)*(s32 *)(spawner + 0x88);
             }
-            if (a3 != 0) {
-                *a3 = (f32)*(s32 *)(s + 0xC4);
-                *a4 = (f32)*(s32 *)(s + 0xC0);
+            if (done_out != 0) {
+                *done_out = (f32)*(s32 *)(spawner + 0xC4);
+                *total_out = (f32)*(s32 *)(spawner + 0xC0);
             }
-            k = *(f32 *)(s + 0x38);
-            r = (f32)*(s32 *)(s + 0xC4) / (f32)*(s32 *)(s + 0xC0);
-            if (k > 0.0f) {
-                if (a3 != 0) {
-                    *a3 = *a3 * k;
-                    *a4 = *a4 * *(f32 *)(s + 0x38);
-                    if (*a4 < *a3) {
-                        *a3 = *a4;
+            required_share = *(f32 *)(spawner + 0x38);
+            progress = (f32)*(s32 *)(spawner + 0xC4) / (f32)*(s32 *)(spawner + 0xC0);
+            if (required_share > 0.0f) {
+                if (done_out != 0) {
+                    *done_out = *done_out * required_share;
+                    *total_out = *total_out * *(f32 *)(spawner + 0x38);
+                    if (*total_out < *done_out) {
+                        *done_out = *total_out;
                     }
                 }
-                return r / *(f32 *)(s + 0x38);
+                return progress / *(f32 *)(spawner + 0x38);
             }
-            return r;
+            return progress;
         }
-        if (a2 == 0) {
+        if (allow_endless == 0) {
             return -1.0f;
         }
     }
-    if (a2 != 0) {
-        if (a3 != 0) {
-            *a3 = (f32)*(s32 *)(s + 0xC4);
-            *a4 = (f32)*(s32 *)(s + 0xC0);
+    if (allow_endless != 0) {
+        if (done_out != 0) {
+            *done_out = (f32)*(s32 *)(spawner + 0xC4);
+            *total_out = (f32)*(s32 *)(spawner + 0xC0);
         }
-        r = (f32)*(s32 *)(s + 0xC4) / (f32)*(s32 *)(s + 0xC0);
+        progress = (f32)*(s32 *)(spawner + 0xC4) / (f32)*(s32 *)(spawner + 0xC0);
     } else {
-        if (a3 != 0) {
-            *a3 = (f32)*(s32 *)(s + 0xC4);
-            *a4 = (f32)*(s32 *)(s + 0xBC);
+        if (done_out != 0) {
+            *done_out = (f32)*(s32 *)(spawner + 0xC4);
+            *total_out = (f32)*(s32 *)(spawner + 0xBC);
         }
-        r = (f32)*(s32 *)(s + 0xC4) / (f32)*(s32 *)(s + 0xBC);
+        progress = (f32)*(s32 *)(spawner + 0xC4) / (f32)*(s32 *)(spawner + 0xBC);
     }
     {
-    f32 k2 = *(f32 *)(s + 0x38);
-    if (k2 > 0.0f) {
-        if (a3 != 0) {
-            *a3 = *a3 * k2;
-            *a4 = *a4 * *(f32 *)(s + 0x38);
-            if (*a4 < *a3) {
-                *a3 = *a4;
+    f32 share = *(f32 *)(spawner + 0x38);
+    if (share > 0.0f) {
+        if (done_out != 0) {
+            *done_out = *done_out * share;
+            *total_out = *total_out * *(f32 *)(spawner + 0x38);
+            if (*total_out < *done_out) {
+                *done_out = *total_out;
             }
         }
-        return r / *(f32 *)(s + 0x38);
+        return progress / *(f32 *)(spawner + 0x38);
     }
     }
-    return r;
+    return progress;
 }
 /* localdecomp:end func_L01_003B5C80 */

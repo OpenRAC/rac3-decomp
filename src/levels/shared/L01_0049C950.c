@@ -31,10 +31,12 @@ extern void func_L01_004990A8(s32 a, s32 b);
 extern void func_L01_0049D200(void);
 extern void func_L01_0049D190(void *p);
 
-void func_L01_0049C950(void *p) {
+/* Update callback of the menu titled with text 0x1C3: passes the pad's newly pressed buttons to
+   the list, follows the selection and handles confirm and back. */
+void func_L01_0049C950(void *screen) {
     func_L01_004990A8(func_L01_00498610(0), D_001D52FC[0]->w1C4);
     func_L01_0049D200();
-    func_L01_0049D190(p);
+    func_L01_0049D190(screen);
 }
 /* localdecomp:end func_L01_0049C950 */
 
@@ -43,6 +45,8 @@ extern s32 func_L01_00517918();
 extern s32 D_L01_001D946C;
 extern void func_L01_0049D150(void);
 extern s32 func_003A2750(s32);
+/* Exit callback of the menu titled with text 0x1C3: frees its GUI slots and image loader, then
+   waits for any pending disc read. */
 void func_L01_0049C9A0(void) {
     func_L01_00517918(0x10);
     func_L01_00517918(0x11);
@@ -57,6 +61,8 @@ void func_L01_0049C9A0(void) {
 /* localdecomp:start func_L01_0049C9E8 */
 extern void func_L01_0047E4B8_0049C9E8();
 
+/* Pre-draw callback of the menu screen: calls the shared pause menu hook func_L01_0047E4B8,
+   which is empty. */
 void func_L01_0049C9E8(void) {
     func_L01_0047E4B8_0049C9E8();
 }
@@ -65,6 +71,7 @@ void func_L01_0049C9E8(void) {
 /* localdecomp:start func_L01_0049CA08 */
 extern void func_L01_0047E520_0049CA08();
 
+/* Post-draw callback of the menu screen: calls the shared pause menu hook func_L01_0047E520. */
 void func_L01_0049CA08(void) {
     func_L01_0047E520_0049CA08();
 }

@@ -16,11 +16,12 @@ struct S_3738B0 {
 extern S_3738B0 *D_L01_001E10E0;
 
 /* localdecomp:start func_L01_003778D0 */
-void func_L01_003778D0(S_3738B0 *a0) {
+/* Records a rift in the first free of the six open-rift slots; does nothing when all are taken. */
+void func_L01_003778D0(S_3738B0 *rift) {
     s32 i;
     for (i = 0; i < 6; i++) {
         if ((&D_L01_001E10E0)[i] == 0) {
-            (&D_L01_001E10E0)[i] = a0;
+            (&D_L01_001E10E0)[i] = rift;
             return;
         }
     }
@@ -29,6 +30,7 @@ void func_L01_003778D0(S_3738B0 *a0) {
 
 /* localdecomp:start func_L01_00377908 */
 extern S_3738B0 *D_L01_001E10E0;
+/* Returns 1 when all six open-rift slots are in use, else 0. */
 s32 func_L01_00377908(void) {
     s32 i;
     for (i = 0; i < 6; i++) {
@@ -41,20 +43,23 @@ s32 func_L01_00377908(void) {
 /* localdecomp:start func_L01_00377940 */
 extern S_3738B0 *D_L01_001E10E0;
 extern s32 func_00382468(s32 a0);
+/* Closes one open rift to free a slot: a random one of the first four, or else the first
+   occupied of all six. The rift is put into state 3. Returns 1 if one was closed, 0 if the slots
+   were empty. */
 s32 func_L01_00377940(void) {
     s32 i;
-    u8 *e;
+    u8 *rift;
     i = func_00382468(4);
-    e = ((u8 * *)&D_L01_001E10E0)[i];
-    if (e != 0) {
-        e[32] = 3;
+    rift = ((u8 * *)&D_L01_001E10E0)[i];
+    if (rift != 0) {
+        rift[32] = 3;
         ((u8 * *)&D_L01_001E10E0)[i] = 0;
         return 1;
     }
     for (i = 0; i < 6; i++) {
-        e = ((u8 * *)&D_L01_001E10E0)[i];
-        if (e != 0) {
-            e[32] = 3;
+        rift = ((u8 * *)&D_L01_001E10E0)[i];
+        if (rift != 0) {
+            rift[32] = 3;
             ((u8 * *)&D_L01_001E10E0)[i] = 0;
             return 1;
         }
@@ -65,11 +70,12 @@ s32 func_L01_00377940(void) {
 
 /* localdecomp:start func_L01_003779C8 */
 extern S_3738B0 *D_L01_001E10E0;
-int func_L01_003779C8(int a)
+/* Removes a rift from the open-rift slots. Returns 1 if it was there, else 0. */
+int func_L01_003779C8(int rift)
 {
     int i;
     for (i = 0; i < 6; i++) {
-        if (((int *)&D_L01_001E10E0)[i] == a) {
+        if (((int *)&D_L01_001E10E0)[i] == rift) {
             ((int *)&D_L01_001E10E0)[i] = 0;
             return 1;
         }
@@ -141,51 +147,51 @@ extern Hw_374790 D_001A4BE0; /* the hero, as rift_spawn above declares it */
 
 /* holo_shield_spawn: make the shield (class 0x186D) as it leaves the glove */
 M_377A10 *func_L01_00377A10(void *owner, u128_377A10 *pos, u128_377A10 *dir, f32 size) {
-    M_377A10 *m = (M_377A10 *)func_003C24B0(0x186D, 0x900);
-    P_377A10 *p;
-    u128_377A10 *up;
+    M_377A10 *shield = (M_377A10 *)func_003C24B0(0x186D, 0x900);
+    P_377A10 *vars;
+    u128_377A10 *up_row;
 
-    if (m != 0) {
-        m->x20 = 0;
-        m->x32 = 0xFF;
-        m->x30 = 0xFF;
-        p = m->state;
-        m->pos = *pos;
-        p->dir_pos = *dir;
-        p->f10 = func_00382538();
-        p->x28 = -1;
-        p->size = size;
-        p->x30 = 25;
-        p->x14 = 0;
-        p->width = 0.05f;
-        p->height = 0.05f;
+    if (shield != 0) {
+        shield->x20 = 0;
+        shield->x32 = 0xFF;
+        shield->x30 = 0xFF;
+        vars = shield->state;
+        shield->pos = *pos;
+        vars->dir_pos = *dir;
+        vars->f10 = func_00382538();
+        vars->x28 = -1;
+        vars->size = size;
+        vars->x30 = 25;
+        vars->x14 = 0;
+        vars->width = 0.05f;
+        vars->height = 0.05f;
         if (D_001425C0[0xD2] != 0) {
-            p->life = (s16)((f32)D_001D60EC * 0.75f * D_L01_002F16F0[D_001D545C]);
+            vars->life = (s16)((f32)D_001D60EC * 0.75f * D_L01_002F16F0[D_001D545C]);
         } else {
-            p->life = (s16)((f32)D_001D60EC * 0.75f);
+            vars->life = (s16)((f32)D_001D60EC * 0.75f);
         }
-        p->x54 = 1;
-        if (p->life == 0) {
-            p->life = 4;
+        vars->x54 = 1;
+        if (vars->life == 0) {
+            vars->life = 4;
         }
-        p->owner = owner;
-        p->x20 = 0x25;
-        p->x64 = 150;
-        p->s24 = 0;
-        up = &m->rows[2];
-        m->scale = m->cls->scale * 3.25f;
-        m->alpha = 0x14;
-        m->flags |= 0x100;
-        m->rows[3] = *(u128_377A10 *)((u8 *)D_001A4BE0.w[0x25C0 / 4] + 0xF0);
-        m->rows[0] = *(u128_377A10 *)((u8 *)D_001A4BE0.w[0x25C0 / 4] + 0xC0);
-        m->rows[1] = *(u128_377A10 *)((u8 *)D_001A4BE0.w[0x25C0 / 4] + 0xD0);
-        m->rows[2] = *(u128_377A10 *)((u8 *)D_001A4BE0.w[0x25C0 / 4] + 0xE0);
-        func_0038CF68(p->width, &m->rows[1], &m->rows[1]);
-        func_0038CF68(p->height, up, up);
-        p->x60 = func_L01_004C85C8(m, 1.0f, 1.0f, 1.0f, 0);
-        m->x98 = 0;
-        m->flags |= 4;
+        vars->owner = owner;
+        vars->x20 = 0x25;
+        vars->x64 = 150;
+        vars->s24 = 0;
+        up_row = &shield->rows[2];
+        shield->scale = shield->cls->scale * 3.25f;
+        shield->alpha = 0x14;
+        shield->flags |= 0x100;
+        shield->rows[3] = *(u128_377A10 *)((u8 *)D_001A4BE0.w[0x25C0 / 4] + 0xF0);
+        shield->rows[0] = *(u128_377A10 *)((u8 *)D_001A4BE0.w[0x25C0 / 4] + 0xC0);
+        shield->rows[1] = *(u128_377A10 *)((u8 *)D_001A4BE0.w[0x25C0 / 4] + 0xD0);
+        shield->rows[2] = *(u128_377A10 *)((u8 *)D_001A4BE0.w[0x25C0 / 4] + 0xE0);
+        func_0038CF68(vars->width, &shield->rows[1], &shield->rows[1]);
+        func_0038CF68(vars->height, up_row, up_row);
+        vars->x60 = func_L01_004C85C8(shield, 1.0f, 1.0f, 1.0f, 0);
+        shield->x98 = 0;
+        shield->flags |= 4;
     }
-    return m;
+    return shield;
 }
 /* localdecomp:end func_L01_00377A10 */

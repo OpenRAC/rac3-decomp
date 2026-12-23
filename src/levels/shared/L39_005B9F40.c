@@ -4,6 +4,8 @@
 extern u8 D_002413B0[] __attribute__((section(".sdata")));
 extern int D_001A5000[];
 
+/* Sets flag index (of 60) if it is not set yet and, for indices below 30 other than 24, appends
+   the index to the list at D_001A5000. */
 void func_L39_005B9F40(int index)
 {
     int i;
@@ -12,6 +14,7 @@ void func_L39_005B9F40(int index)
     int count;
     if (D_002413B0[index] != 0)
         return;
+    /* The sum is never used. */
     sum = 0;
     for (j = 0; j < 60; j++)
         if (D_002413B0[j] != 0)
@@ -51,10 +54,13 @@ typedef struct T_005B9FD8 {
 extern P_005B9FD8 *D_L39_0024CE20[] __attribute__((section(".sdata")));
 extern T_005B9FD8 D_L39_0049C890[];
 
+/* Returns a small id for the weapon or source behind a moby: fixed values for some class ids,
+   the value stored in a hero record that holds the moby, or the matching row of a 16-entry class
+   table; 0xFF if none matches. */
 s32 func_L39_005B9FD8(Moby_005B9FD8 *moby) {
     s32 i;
     s32 j;
-    P_005B9FD8 *p;
+    P_005B9FD8 *hero;
 
     switch (moby->oClass) {
     case 0x1095: return 1;
@@ -68,10 +74,10 @@ s32 func_L39_005B9FD8(Moby_005B9FD8 *moby) {
     case 0x10A4: return 7;
     }
     for (i = 0; i < 8; i++) {
-        p = D_L39_0024CE20[i];
-        if (p != 0) {
-            if (moby == p->f450) return p->f478;
-            if (moby->fB8 != 0 && moby->fB8 == p->f450) return p->f478;
+        hero = D_L39_0024CE20[i];
+        if (hero != 0) {
+            if (moby == hero->f450) return hero->f478;
+            if (moby->fB8 != 0 && moby->fB8 == hero->f450) return hero->f478;
         }
     }
     for (j = 0; j < 16; j++) {

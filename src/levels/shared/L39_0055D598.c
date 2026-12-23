@@ -25,33 +25,36 @@ typedef struct S_0055D598 {
     s32 f78;
 } S_0055D598;
 
-S_0055D598 *func_L39_0055D598(u8 *a0) {
-    S_0055D598 *p;
-    if (D_L39_00242914[0] == 0 && a0[0x1A14] != 0) {
+/* Spawns a marker moby (class 0x1935) for a hero, colored by his team, and returns it; returns 0
+   for a local hero when D_L39_00242914 is 0, or when no moby is free. It also caches, once, a
+   height 10 above the first moby of class 0x1C57. */
+S_0055D598 *func_L39_0055D598(u8 *hero) {
+    S_0055D598 *marker;
+    if (D_L39_00242914[0] == 0 && hero[0x1A14] != 0) {
         return 0;
     }
-    p = (S_0055D598 *)func_003C24B0(0x1935, 0x80);
-    if (p != 0) {
-        u8 **owner = p->f68;
+    marker = (S_0055D598 *)func_003C24B0(0x1935, 0x80);
+    if (marker != 0) {
+        u8 **owner_slot = marker->f68;
         if (D_L39_0024B3C0 == 0.0f) {
-            u8 *q;
-            for (q = D_L39_0024BF5C; q < D_L39_0024BF64; q += 0x100) {
-                if (*(s16 *)(q + 0xAA) == 0x1C57) {
-                    D_L39_0024B3C0 = *(f32 *)(q + 0x18) + 10.0f;
+            u8 *moby;
+            for (moby = D_L39_0024BF5C; moby < D_L39_0024BF64; moby += 0x100) {
+                if (*(s16 *)(moby + 0xAA) == 0x1C57) {
+                    D_L39_0024B3C0 = *(f32 *)(moby + 0x18) + 10.0f;
                     break;
                 }
             }
         }
-        p->f30 = 0xFF;
-        p->f31 = 1;
-        p->f34 |= 0x110;
-        p->f32 = 0;
-        p->f20 = 0;
-        p->f78 = ((s32 *)D_L39_0024B3B8)[*(s32 *)(a0 + 0x2548)];
-        *owner = a0;
-        p->f34 |= 0x41;
-        func_003C7C38(p);
+        marker->f30 = 0xFF;
+        marker->f31 = 1;
+        marker->f34 |= 0x110;
+        marker->f32 = 0;
+        marker->f20 = 0;
+        marker->f78 = ((s32 *)D_L39_0024B3B8)[*(s32 *)(hero + 0x2548)];
+        *owner_slot = hero;
+        marker->f34 |= 0x41;
+        func_003C7C38(marker);
     }
-    return p;
+    return marker;
 }
 /* localdecomp:end func_L39_0055D598 */

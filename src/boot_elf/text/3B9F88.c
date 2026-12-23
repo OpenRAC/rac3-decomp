@@ -30,13 +30,14 @@ extern E_3B46F0 D_00280CF0[];
 __asm__(".extern D_001DA1A8, 4");
 extern s32 D_001DA1A8;
 extern void func_003B9E48(E_3B46F0 *);
+/* Returns list menu idx (0 to 3), initializing all four on the first call. */
 s32 *func_003B9F88(s32 idx) {
     s32 i;
-    E_3B46F0 *p;
+    E_3B46F0 *list;
     if (D_001DA1A8 == 0) {
-        p = D_00280CF0;
+        list = D_00280CF0;
         i = 3;
-        do { func_003B9E48(p); i--; p++; } while (i != -1);
+        do { func_003B9E48(list); i--; list++; } while (i != -1);
         D_001DA1A8 = 1;
     }
     return (s32 *)&D_00280CF0[idx];
@@ -44,94 +45,105 @@ s32 *func_003B9F88(s32 idx) {
 /* localdecomp:end func_003B9F88 */
 
 /* localdecomp:start func_003BA010 */
-s32 func_003BA010(s32 *p) {
-    return p[1] + p[2];
+/* Returns the selected row of the list: top row plus cursor row. */
+s32 func_003BA010(s32 *list) {
+    return list[1] + list[2];
 }
 /* localdecomp:end func_003BA010 */
 
 /* localdecomp:start func_003BA020 */
-typedef struct { s32 f0; s32 f4; s32 f8; s32 fC; s32 f10; s32 f14; f32 f18; f32 f1C; f32 f20; f32 a24[4]; f32 a34[4]; f32 a44[4]; } S_3B4788;
+typedef struct { s32 buffer_size; s32 cell_buffer; s32 parent_id; s32 row_count; s32 visible_rows; s32 column_count; f32 text_scale; f32 top_y; f32 row_spacing; f32 a24[4]; f32 a34[4]; f32 a44[4]; } S_3B4788;
 typedef struct { u8 f0; u8 p1[3]; s32 f4; s32 f8; s32 fC; s32 f10; s32 f14; s32 f18; s32 f1C; f32 a20[4]; f32 a30[4]; f32 a40[4]; f32 f50; f32 f54; s32 f58; u8 p5C[0x4C]; u8 fA8; u8 fA9; u8 pAA[2]; f32 fAC; s32 fB0; } O_3B4788;
 extern void func_003BA280();
 extern void func_0038CF58();
 extern void func_003BA6F8();
-s32 func_003BA020(O_3B4788 *o, S_3B4788 *s) {
-    s32 size;
-    s32 ret = 1;
-    s32 i, j, k;
-    o->fA8 = 0;
-    o->fA9 = 0;
-    { s32 t = s->fC * 0x44; size = s->f14 * t; }
-    if (size >= s->f0) {
-        ret = 0;
+/* Sets up a list from a description: size, position, text scale and column layout, then builds
+   its widgets, clears the cell buffer and sets every cell's state to 0 with the default colors.
+   Returns 0 without building if the cells do not fit the buffer (it still clears rows x columns
+   bytes at the list's current buffer). */
+s32 func_003BA020(O_3B4788 *list, S_3B4788 *desc) {
+    s32 cell_bytes;
+    s32 ok = 1;
+    s32 column, row, k;
+    list->fA8 = 0;
+    list->fA9 = 0;
+    { s32 t = desc->row_count * 0x44; cell_bytes = desc->column_count * t; }
+    if (cell_bytes >= desc->buffer_size) {
+        ok = 0;
     } else {
-        o->f4 = 0;
-        o->f8 = 0;
-        o->fC = s->fC;
-        o->f10 = s->f10;
-        o->f14 = s->f14;
-        o->f18 = s->f8;
-        o->f1C = 0;
+        list->f4 = 0;
+        list->f8 = 0;
+        list->fC = desc->row_count;
+        list->f10 = desc->visible_rows;
+        list->f14 = desc->column_count;
+        list->f18 = desc->parent_id;
+        list->f1C = 0;
         for (k = 0; k < 4; k++) {
-            o->a20[k] = s->a24[k];
-            o->a30[k] = s->a44[k];
-            o->a40[k] = s->a34[k];
+            list->a20[k] = desc->a24[k];
+            list->a30[k] = desc->a44[k];
+            list->a40[k] = desc->a34[k];
         }
-        o->f50 = s->f1C;
-        o->f54 = s->f20;
-        o->fAC = s->f18;
-        o->fB0 = s->f4;
-        func_003BA280(o);
-        o->f0 = 1;
+        list->f50 = desc->top_y;
+        list->f54 = desc->row_spacing;
+        list->fAC = desc->text_scale;
+        list->fB0 = desc->cell_buffer;
+        func_003BA280(list);
+        list->f0 = 1;
     }
-    func_0038CF58(o->fB0, 0, size);
-    for (i = 0; i < o->f14; i++) {
-        for (j = 0; j < o->fC; j++) {
-            *(s32 *)((u8 *)func_003BA1E8(o, i, j) + 0x40) = 0;
+    func_0038CF58(list->fB0, 0, cell_bytes);
+    for (column = 0; column < list->f14; column++) {
+        for (row = 0; row < list->fC; row++) {
+            *(s32 *)((u8 *)func_003BA1E8(list, column, row) + 0x40) = 0;
         }
     }
-    func_003BA6F8(o, 0x8066CCFF, 0x80808080, 0x666690CC, 0x80FFFFFF);
-    o->f58 = 0;
-    return ret;
+    func_003BA6F8(list, 0x8066CCFF, 0x80808080, 0x666690CC, 0x80FFFFFF);
+    list->f58 = 0;
+    return ok;
 }
 /* localdecomp:end func_003BA020 */
 
 /* localdecomp:start func_003BA1E8 */
-s32 func_003BA1E8(void *p, s32 x, s32 y) {
-    return *(s32 *)((u8 *)p + 0xB0) + (*(s32 *)((u8 *)p + 0x14) * y + x) * 0x44;
+/* Returns the address of the cell at (column, row): 0x44 bytes holding the text and, at +0x40,
+   the cell state. */
+s32 func_003BA1E8(void *list, s32 column, s32 row) {
+    return *(s32 *)((u8 *)list + 0xB0) + (*(s32 *)((u8 *)list + 0x14) * row + column) * 0x44;
 }
 /* localdecomp:end func_003BA1E8 */
 
 /* localdecomp:start func_003BA208 */
-s32 func_003BA208(void *p, s32 x, s32 y) {
-    y += 0x4F0000;
-    return x * (*(s32 *)((u8 *)p + 0x14) * *(s32 *)((u8 *)p + 0x10)) + y;
+/* Returns the widget id of the text in the given column and on-screen row slot. */
+s32 func_003BA208(void *list, s32 column, s32 slot) {
+    slot += 0x4F0000;
+    return column * (*(s32 *)((u8 *)list + 0x14) * *(s32 *)((u8 *)list + 0x10)) + slot;
 }
 /* localdecomp:end func_003BA208 */
 
 /* localdecomp:start func_003BA228 */
-s32 func_003BA228(s32 a0, s32 a1) {
-    return a1 + 0x4F0048;
+/* Returns the widget id of the bar behind on-screen row slot a1. */
+s32 func_003BA228(s32 list, s32 slot) {
+    return slot + 0x4F0048;
 }
 /* localdecomp:end func_003BA228 */
 
 /* localdecomp:start func_003BA238 */
-s32 func_003BA238(s32 a0, s32 a1) {
-    return a1 + 0x4F00A9;
+/* Returns the widget id of the container for column a1. */
+s32 func_003BA238(s32 list, s32 column) {
+    return column + 0x4F00A9;
 }
 /* localdecomp:end func_003BA238 */
 
 /* localdecomp:start func_003BA248 */
 extern s32 func_003E8960();
  
-s32 func_003BA248(u8 *p) {
-    s32 r = 0;
-    if (p[0] != 0) {
-        p[0] = 0;
-        func_003E8960(*(s32 *)(p + 0x18));
-        r = 1;
+/* Removes the list's widgets if they are built. Returns 1 if it did. */
+s32 func_003BA248(u8 *list) {
+    s32 removed = 0;
+    if (list[0] != 0) {
+        list[0] = 0;
+        func_003E8960(*(s32 *)(list + 0x18));
+        removed = 1;
     }
-    return r;
+    return removed;
 }
 /* localdecomp:end func_003BA248 */
 
@@ -150,54 +162,58 @@ extern s32 func_003E8DC0(s32, s32, s32);
 extern s32 func_003E7DD0(s32, s32);
 extern s32 func_003E8700(s32, s32);
 /* localdecomp:start func_003BA280 */
-void func_003BA280(S_3B49E8 *o) {
-    s32 j, i;
-    u32 k;
-    f32 t;
-    func_003BA248((u8 *)o);
+/* Builds the list's widgets under its parent: a root panel, one container per column with a text
+   widget per row slot (two more than are visible, for scrolling), the row bars, the highlight
+   bar, two mirrored arrow images and a dim backdrop. */
+void func_003BA280(S_3B49E8 *list) {
+    s32 column, slot;
+    u32 bar;
+    f32 bar_width;
+    func_003BA248((u8 *)list);
     func_003E9808(0x4F00A8);
     func_003E85A8(0x4F00A8, 0.5f, 0.5f);
     func_003E91D0_003BA280(0x4F00A8, 1);
     func_003E9808(0x4F00AE);
     func_003E89E8(0x4F00A8, 0x4F00AE);
-    for (j = 0; j < o->f14; j++) {
-        func_003E9808(func_003BA238((s32)o, j));
-        func_003E89E8(0x4F00A8, func_003BA238((s32)o, j));
-        for (i = 0; i < o->f10 + 2; i++) {
-            func_003E93A0(func_003BA208(o, j, i), func_003BA1E8(o, j, i), 0x8066CCFF, o->a20[j], o->f50 + (f32)i * o->f54, o->fAC, o->fAC);
-            func_003E8C50(func_003BA208(o, j, i), o->a40[j], o->a30[j]);
-            func_003E8D10(func_003BA208(o, j, i), 1);
-            func_003E7E80(func_003BA208(o, j, i), 1);
-            func_003E89E8(func_003BA238((s32)o, j), func_003BA208(o, j, i));
+    for (column = 0; column < list->f14; column++) {
+        func_003E9808(func_003BA238((s32)list, column));
+        func_003E89E8(0x4F00A8, func_003BA238((s32)list, column));
+        for (slot = 0; slot < list->f10 + 2; slot++) {
+            func_003E93A0(func_003BA208(list, column, slot), func_003BA1E8(list, column, slot), 0x8066CCFF, list->a20[column], list->f50 + (f32)slot * list->f54, list->fAC, list->fAC);
+            func_003E8C50(func_003BA208(list, column, slot), list->a40[column], list->a30[column]);
+            func_003E8D10(func_003BA208(list, column, slot), 1);
+            func_003E7E80(func_003BA208(list, column, slot), 1);
+            func_003E89E8(func_003BA238((s32)list, column), func_003BA208(list, column, slot));
         }
     }
-    t = o->f60 - o->fA0;
-    if (t < 0.0f) t = 0.0f;
+    bar_width = list->f60 - list->fA0;
+    if (bar_width < 0.0f) bar_width = 0.0f;
     func_003E9808(0x4F00AD);
     func_003E89E8(0x4F00A8, 0x4F00AD);
-    o->f9C = o->f10 + 3;
-    for (k = 0; k < o->f9C; k++) {
-        func_003E94F0_003BA280(func_003BA228((s32)o, k), 0x331465B7, o->f5C, o->f50 + (f32)(k - 1) * o->f54 + o->f70, t, o->fA4, 0);
-        func_003E89E8(0x4F00AD, func_003BA228((s32)o, k));
+    list->f9C = list->f10 + 3;
+    for (bar = 0; bar < list->f9C; bar++) {
+        func_003E94F0_003BA280(func_003BA228((s32)list, bar), 0x331465B7, list->f5C, list->f50 + (f32)(bar - 1) * list->f54 + list->f70, bar_width, list->fA4, 0);
+        func_003E89E8(0x4F00AD, func_003BA228((s32)list, bar));
     }
     func_003E94F0_003BA280(0x4F00AF, 0x706EC8FF, 0.5f, 0.5f, 1.0f, 0.1f, 0);
     func_003E89E8(0x4F00AE, 0x4F00AF);
-    func_003E92A8(0x4F00B0, 0x80, 0x331465B7, 0.5f, 0.5f, 1.0f, 0.6f, o->f6C);
-    func_003E92A8(0x4F00B1, 0x80, 0x331465B7, 0.5f, 0.5f, 1.0f, -0.6f, o->f6C);
+    func_003E92A8(0x4F00B0, 0x80, 0x331465B7, 0.5f, 0.5f, 1.0f, 0.6f, list->f6C);
+    func_003E92A8(0x4F00B1, 0x80, 0x331465B7, 0.5f, 0.5f, 1.0f, -0.6f, list->f6C);
     func_003E8DC0(0x4F00AE, 0x4F00B0, 0x4F00B1);
     func_003E94F0_003BA280(0x4F00B3, 0x70000000, 0.5f, 0.5f, 0.25f, 0.25f, 0);
     func_003E7DD0(0x4F00B3, 0);
     func_003E89E8(0x4F00A8, 0x4F00B3);
-    func_003E8700(o->f18, 0x4F00A8);
+    func_003E8700(list->f18, 0x4F00A8);
 }
 /* localdecomp:end func_003BA280 */
 
 /* localdecomp:start func_003BA6F8 */
-void func_003BA6F8(void *a0, s32 a1, s32 a2, s32 a3, s32 a4) {
-    *(s32 *)((u8 *)a0 + 0x8c) = a1;
-    *(s32 *)((u8 *)a0 + 0x90) = a2;
-    *(s32 *)((u8 *)a0 + 0x94) = a3;
-    *(s32 *)((u8 *)a0 + 0x98) = a4;
+/* Sets the four text colors used for cell states 0 to 3. */
+void func_003BA6F8(void *list, s32 color0, s32 color1, s32 color2, s32 color3) {
+    *(s32 *)((u8 *)list + 0x8c) = color0;
+    *(s32 *)((u8 *)list + 0x90) = color1;
+    *(s32 *)((u8 *)list + 0x94) = color2;
+    *(s32 *)((u8 *)list + 0x98) = color3;
 }
 /* localdecomp:end func_003BA6F8 */
 
@@ -205,13 +221,15 @@ void func_003BA6F8(void *a0, s32 a1, s32 a2, s32 a3, s32 a4) {
 extern s32 func_003BA208(void *, s32, s32);
 extern s32 func_003E7CE0(s32, s32, s32);
 typedef struct { u8 p[0x10]; s32 n; } S_B4E78;
-void func_003BA710(S_B4E78 *s) {
-    s32 i, t;
+/* Calls func_003E7CE0 with (1, 3) on every row slot of column 0 and (2, 3) on every row slot of
+   column 1, probably setting their text alignment. */
+void func_003BA710(S_B4E78 *list) {
+    s32 i, slot_count;
     for (i = 0; ; ) {
-        t = s->n + 2;
-        if (i >= t) break;
-        func_003E7CE0(func_003BA208(s, 0, i), 1, 3);
-        func_003E7CE0(func_003BA208(s, 1, i), 2, 3);
+        slot_count = list->n + 2;
+        if (i >= slot_count) break;
+        func_003E7CE0(func_003BA208(list, 0, i), 1, 3);
+        func_003E7CE0(func_003BA208(list, 1, i), 2, 3);
         i++;
     }
 }
@@ -221,9 +239,10 @@ LINKER_REMNANT("asm/boot_elf/remnants", func_003BA7A0);
 
 /* localdecomp:start func_003BA7A8 */
 extern s32 func_003E7DD0(s32 arg0, s32 arg1);
-void func_003BA7A8(u8 *p) {
-    func_003E7DD0(0x4F00B0, p[0xA8]);
-    func_003E7DD0(0x4F00B1, p[0xA8]);
+/* Applies the list's arrows-visible byte (+0xA8) to both arrow images. */
+void func_003BA7A8(u8 *list) {
+    func_003E7DD0(0x4F00B0, list[0xA8]);
+    func_003E7DD0(0x4F00B1, list[0xA8]);
 }
 /* localdecomp:end func_003BA7A8 */
 
@@ -232,23 +251,25 @@ extern s32 func_003BA228(s32, s32);
 extern s32 func_003E85A8(s32, f32, f32);
 extern s32 func_003E7DD0(s32, s32);
 typedef struct { u8 p0[0x10]; s32 x10; u8 p14[0x4C]; f32 x60; u8 p64[0x10]; u8 x74; u8 p75[0x2B]; f32 xA0; f32 xA4; } S_4F;
-void func_003BA7E8(S_4F *a0) {
-    f32 t = a0->x60 - a0->xA0;
+/* Resizes the row bars (width is the highlight width less the inset) and shows or hides them. */
+void func_003BA7E8(S_4F *list) {
+    f32 bar_width = list->x60 - list->xA0;
     s32 i;
-    if (t < 0.0f) t = 0.0f;
-    for (i = 0; i < a0->x10 + 2; i++) {
-        func_003E85A8(func_003BA228((s32)a0, i), t, a0->xA4);
-        func_003E7DD0(func_003BA228((s32)a0, i), a0->x74);
+    if (bar_width < 0.0f) bar_width = 0.0f;
+    for (i = 0; i < list->x10 + 2; i++) {
+        func_003E85A8(func_003BA228((s32)list, i), bar_width, list->xA4);
+        func_003E7DD0(func_003BA228((s32)list, i), list->x74);
     }
 }
 /* localdecomp:end func_003BA7E8 */
 
 /* localdecomp:start func_003BA898 */
-void func_003BA898(void *a0, s32 a1, f32 a2, f32 a3, f32 a4) {
-    *(f32 *)((u8 *)a0 + 0x70) = a2;
-    *(f32 *)((u8 *)a0 + 0xa4) = a3;
-    *(f32 *)((u8 *)a0 + 0xa0) = a4;
-    *((u8 *)a0 + 0x74) = a1;
+/* Sets the row bar style: whether they show, their x offset, height and width inset. */
+void func_003BA898(void *list, s32 visible, f32 x_offset, f32 height, f32 inset) {
+    *(f32 *)((u8 *)list + 0x70) = x_offset;
+    *(f32 *)((u8 *)list + 0xa4) = height;
+    *(f32 *)((u8 *)list + 0xa0) = inset;
+    *((u8 *)list + 0x74) = visible;
 }
 /* localdecomp:end func_003BA898 */
 
@@ -264,130 +285,140 @@ extern s32 func_003E7B18(s32, f32);
 extern s32 func_003E7DD0(s32 arg0, s32 arg1);
 extern s32 func_003E85A8(s32, f32, f32);
 
-void func_003BA8B0(void *arg0, s32 arg1) {
-    func_003BA7A8(arg0);
-    func_003BA9C0(arg0);
-    func_003BAA88(arg0);
-    func_003BAB48(arg0);
-    func_003BB090(arg0);
-    func_003BA7E8(arg0);
+/* Updates the list each frame: advances the scroll animation, lays out and refreshes the cells
+   and row bars, takes pad input when not scrolling, and applies the panel, backdrop, arrow and
+   highlight placement. */
+void func_003BA8B0(void *list, s32 buttons) {
+    func_003BA7A8(list);
+    func_003BA9C0(list);
+    func_003BAA88(list);
+    func_003BAB48(list);
+    func_003BB090(list);
+    func_003BA7E8(list);
     func_003BB988();
-    if ((*(s32 *)((u8 *)(arg0) + 0x1C)) == 0) {
-        func_003BACD8(arg0, arg1);
+    if ((*(s32 *)((u8 *)(list) + 0x1C)) == 0) {
+        func_003BACD8(list, buttons);
     }
-    func_003E7770(0x4F00A8, (*(f32 *)((u8 *)(arg0) + 0x7C)), (*(f32 *)((u8 *)(arg0) + 0x80)));
-    func_003E85A8(0x4F00A8, (*(f32 *)((u8 *)(arg0) + 0x84)), (*(f32 *)((u8 *)(arg0) + 0x88)));
-    func_003E7770(0x4F00B3, (*(f32 *)((u8 *)(arg0) + 0x7C)), (*(f32 *)((u8 *)(arg0) + 0x80)));
-    func_003E85A8(0x4F00B3, (*(f32 *)((u8 *)(arg0) + 0x84)), (*(f32 *)((u8 *)(arg0) + 0x88)));
-    func_003E7DD0(0x4F00B3, (*(u8 *)((u8 *)(arg0) + 0xA9)));
-    func_003E7B18(0x4F00B0, (*(f32 *)((u8 *)(arg0) + 0x6C)));
-    func_003E7B18(0x4F00B1, (*(f32 *)((u8 *)(arg0) + 0x6C)));
-    func_003E85A8(0x4F00AF, (*(f32 *)((u8 *)(arg0) + 0x60)), (*(f32 *)((u8 *)(arg0) + 0x64)));
+    func_003E7770(0x4F00A8, (*(f32 *)((u8 *)(list) + 0x7C)), (*(f32 *)((u8 *)(list) + 0x80)));
+    func_003E85A8(0x4F00A8, (*(f32 *)((u8 *)(list) + 0x84)), (*(f32 *)((u8 *)(list) + 0x88)));
+    func_003E7770(0x4F00B3, (*(f32 *)((u8 *)(list) + 0x7C)), (*(f32 *)((u8 *)(list) + 0x80)));
+    func_003E85A8(0x4F00B3, (*(f32 *)((u8 *)(list) + 0x84)), (*(f32 *)((u8 *)(list) + 0x88)));
+    func_003E7DD0(0x4F00B3, (*(u8 *)((u8 *)(list) + 0xA9)));
+    func_003E7B18(0x4F00B0, (*(f32 *)((u8 *)(list) + 0x6C)));
+    func_003E7B18(0x4F00B1, (*(f32 *)((u8 *)(list) + 0x6C)));
+    func_003E85A8(0x4F00AF, (*(f32 *)((u8 *)(list) + 0x60)), (*(f32 *)((u8 *)(list) + 0x64)));
 }
 /* localdecomp:end func_003BA8B0 */
 
 /* localdecomp:start func_003BA9C0 */
-void func_003BA9C0(void *arg0) {
-    f32 var_f0;
-    f32 var_f1;
-    s32 temp_v1;
+/* Moves the scroll offset by one frame's step: down for states 1 and 3, up for 2 and 4, with 3
+   and 4 four times faster. */
+void func_003BA9C0(void *list) {
+    f32 step;
+    f32 direction;
+    s32 scroll_state;
 
-    temp_v1 = (*(s32 *)((u8 *)(arg0) + 0x1C));
-    var_f0 = 0.0048076925f;
-    switch (temp_v1) {                              /* irregular */
+    scroll_state = (*(s32 *)((u8 *)(list) + 0x1C));
+    step = 0.0048076925f;
+    switch (scroll_state) {                              /* irregular */
     case 1:
-        var_f1 = -1.0f;
+        direction = -1.0f;
         break;
     case 3:
-        var_f1 = -1.0f;
-        var_f0 = 0.01923077f;
+        direction = -1.0f;
+        step = 0.01923077f;
         break;
     case 2:
-        var_f1 = 1.0f;
+        direction = 1.0f;
         break;
     case 4:
-        var_f1 = 1.0f;
-        var_f0 = 0.01923077f;
+        direction = 1.0f;
+        step = 0.01923077f;
         break;
     default:
-        var_f1 = 0.0f;
+        direction = 0.0f;
         break;
     }
-    (*(f32 *)((u8 *)(arg0) + 0x58)) = (f32) ((*(f32 *)((u8 *)(arg0) + 0x58)) + (var_f1 * var_f0));
+    (*(f32 *)((u8 *)(list) + 0x58)) = (f32) ((*(f32 *)((u8 *)(list) + 0x58)) + (direction * step));
 }
 /* localdecomp:end func_003BA9C0 */
 
 /* localdecomp:start func_003BAA88 */
-void func_003BAA88(void *arg0)
+/* Ends a scroll once the offset exceeds one row spacing: moves the top row by one in the scroll
+   direction, keeps it in range and resets the offset and state. */
+void func_003BAA88(void *list)
 {
-  f32 temp_f0;
-  f32 temp_f1;
-  s32 temp_2_2;
-  s32 temp_2;
-  s32 temp_3;
-  s32 temp_4;
-  s32 temp_5;
-  s32 var_3;
-  temp_f1 = *((f32 *) (((u8 *) arg0) + 0x58));
-  temp_f0 = *((f32 *) (((u8 *) arg0) + 0x54));
-  if ((temp_f0 < temp_f1) || (temp_f1 < (-temp_f0)))
+  f32 row_spacing;
+  f32 offset;
+  s32 prev_top;
+  s32 next_top;
+  s32 scroll_state;
+  s32 row_count;
+  s32 clamped_top;
+  s32 new_top;
+  offset = *((f32 *) (((u8 *) list) + 0x58));
+  row_spacing = *((f32 *) (((u8 *) list) + 0x54));
+  if ((row_spacing < offset) || (offset < (-row_spacing)))
   {
-    temp_3 = *((s32 *) (((u8 *) arg0) + 0x1C));
-    switch (temp_3)
+    scroll_state = *((s32 *) (((u8 *) list) + 0x1C));
+    switch (scroll_state)
     {
       case 3:
 
       case 1:
-        temp_2 = (*((s32 *) (((u8 *) arg0) + 4))) + 1;
-        *((s32 *) (((u8 *) arg0) + 4)) = temp_2;
-        var_3 = temp_2;
+        next_top = (*((s32 *) (((u8 *) list) + 4))) + 1;
+        *((s32 *) (((u8 *) list) + 4)) = next_top;
+        new_top = next_top;
         break;
 
       default:
-        temp_2_2 = (*((s32 *) (((u8 *) arg0) + 4))) - 1;
-        *((s32 *) (((u8 *) arg0) + 4)) = temp_2_2;
-        var_3 = temp_2_2;
+        prev_top = (*((s32 *) (((u8 *) list) + 4))) - 1;
+        *((s32 *) (((u8 *) list) + 4)) = prev_top;
+        new_top = prev_top;
         break;
 
     }
 
-    temp_4 = *((s32 *) (((u8 *) arg0) + 0xC));
-    temp_5 = (var_3 > (-1)) ? (var_3) : (0);
-    *((f32 *) (((u8 *) arg0) + 0x58)) = 0.0f;
-    *((s32 *) (((u8 *) arg0) + 0x1C)) = 0;
-    *((s32 *) (((u8 *) arg0) + 4)) = (s32) ((temp_5 < temp_4) ? (temp_5) : (temp_4 - 1));
+    row_count = *((s32 *) (((u8 *) list) + 0xC));
+    clamped_top = (new_top > (-1)) ? (new_top) : (0);
+    *((f32 *) (((u8 *) list) + 0x58)) = 0.0f;
+    *((s32 *) (((u8 *) list) + 0x1C)) = 0;
+    *((s32 *) (((u8 *) list) + 4)) = (s32) ((clamped_top < row_count) ? (clamped_top) : (row_count - 1));
   }
 }
 /* localdecomp:end func_003BAA88 */
 
 /* localdecomp:start func_003BAB28 */
-void func_003BAB28(s32 *p) {
-    s32 c = p[3];
-    if (p[1] >= c) {
-        p[1] = c - 1;
+/* Keeps the top row below the row count. */
+void func_003BAB28(s32 *list) {
+    s32 row_count = list[3];
+    if (list[1] >= row_count) {
+        list[1] = row_count - 1;
     }
 }
 /* localdecomp:end func_003BAB28 */
 
 /* localdecomp:start func_003BAB48 */
 typedef struct {
-    u8 p0[0x10]; s32 f10; s32 f14; u8 p18[8]; f32 f20[12];
-    f32 f50; f32 f54; f32 f58; f32 f5C; u8 p60[0x10]; f32 f70; u8 p74[4]; f32 f78; u8 p7C[0x20]; u32 f9C;
+    u8 p0[0x10]; s32 visible_rows; s32 column_count; u8 p18[8]; f32 column_x[12];
+    f32 top_y; f32 row_spacing; f32 scroll_offset; f32 highlight_x; u8 p60[0x10]; f32 bar_x_offset; u8 p74[4]; f32 highlight_y_offset; u8 p7C[0x20]; u32 bar_count;
 } S_3B52B0;
-void func_003BAB48(void *arg0) {
-    S_3B52B0 *o = arg0;
-    s32 i;
-    s32 j;
-    u32 k;
+/* Positions every cell text widget, and the row bars, from the list's top y, scroll offset and
+   row spacing. */
+void func_003BAB48(void *list) {
+    S_3B52B0 *menu = list;
+    s32 column;
+    s32 slot;
+    u32 bar;
     f32 y;
-    for (i = 0; i < o->f14; i++) {
-        y = o->f50 + o->f58 - o->f54;
-        for (j = 0; j < o->f10 + 2; j++) {
-            func_003E7770(func_003BA208(o, i, j), o->f20[i], y + o->f54 * j - o->f78);
+    for (column = 0; column < menu->column_count; column++) {
+        y = menu->top_y + menu->scroll_offset - menu->row_spacing;
+        for (slot = 0; slot < menu->visible_rows + 2; slot++) {
+            func_003E7770(func_003BA208(menu, column, slot), menu->column_x[column], y + menu->row_spacing * slot - menu->highlight_y_offset);
         }
-        if (i == 0) {
-            for (k = 0; k < o->f9C; k++) {
-                func_003E7770(func_003BA228((s32)o, k), o->f5C, y + (f32)(k - 1) * o->f54 + o->f70);
+        if (column == 0) {
+            for (bar = 0; bar < menu->bar_count; bar++) {
+                func_003E7770(func_003BA228((s32)menu, bar), menu->highlight_x, y + (f32)(bar - 1) * menu->row_spacing + menu->bar_x_offset);
             }
         }
     }
@@ -398,67 +429,70 @@ void func_003BAB48(void *arg0) {
 extern void func_003A5748(s32, s32, s32);
 extern void func_003BB948(s32);
 typedef struct {
-    u8 p0[4]; s32 f4; s32 f8; s32 fC; s32 f10; u8 p14[8]; s32 f1C; u8 p20[0x30];
-    f32 f50; f32 f54; u8 p58[4]; f32 f5C; u8 p60[8]; f32 f68; u8 p6C[0xC]; f32 f78;
+    u8 p0[4]; s32 top_row; s32 cursor; s32 row_count; s32 visible_rows; u8 p14[8]; s32 scroll_state; u8 p20[0x30];
+    f32 f50; f32 f54; u8 p58[4]; f32 highlight_x; u8 p60[8]; f32 arrow_offset; u8 p6C[0xC]; f32 highlight_y_offset;
 } S_3B5440;
-typedef struct { u8 p[0x40]; s32 f40; } E_3B5440;
-void func_003BACD8(void *arg0, s32 b) {
-    S_3B5440 *o = arg0;
-    f32 base = o->f50;
-    f32 step = o->f54;
+typedef struct { u8 p[0x40]; s32 state; } E_3B5440;
+/* Handles up (0x1000) and down (0x4000): moves the cursor past cells in state 4, starts a scroll
+   when it leaves the visible rows, plays a sound, then moves the highlight and arrows to the
+   cursor. */
+void func_003BACD8(void *list, s32 buttons) {
+    S_3B5440 *menu = list;
+    f32 top_y = menu->f50;
+    f32 row_spacing = menu->f54;
     f32 y;
-    if (b & 0x1000) {
+    if (buttons & 0x1000) {
         s32 n, j, d;
-        n = o->f4 + o->f8;
+        n = menu->top_row + menu->cursor;
         j = n - 1;
         if (n > 0) {
-            while (j > 0 && ((E_3B5440 *)func_003BA1E8(o, 0, j))->f40 == 4) j--;
-            if (((E_3B5440 *)func_003BA1E8(o, 0, j))->f40 != 4) {
+            while (j > 0 && ((E_3B5440 *)func_003BA1E8(menu, 0, j))->state == 4) j--;
+            if (((E_3B5440 *)func_003BA1E8(menu, 0, j))->state != 4) {
                 d = n - j;
-                if (d <= o->f8 + 1) {
-                    o->f8 = j - o->f4;
+                if (d <= menu->cursor + 1) {
+                    menu->cursor = j - menu->top_row;
                 } else {
                     s32 t;
-                    t = o->f4 + 1;
-                    o->f4 = t - (d - o->f8);
-                    o->f8 = -1;
+                    t = menu->top_row + 1;
+                    menu->top_row = t - (d - menu->cursor);
+                    menu->cursor = -1;
                 }
             }
         }
         ((s32 (*)(s32, s32, s32))func_003A5748)(3, 0, 0);
-        if (o->f8 < 0) {
-            o->f8 = 0;
-            if (o->f4 - 1 >= 0) o->f1C = 2;
+        if (menu->cursor < 0) {
+            menu->cursor = 0;
+            if (menu->top_row - 1 >= 0) menu->scroll_state = 2;
         }
-    } else if (b & 0x4000) {
+    } else if (buttons & 0x4000) {
         s32 n, j, d;
-        n = o->f4 + o->f8;
+        n = menu->top_row + menu->cursor;
         j = n + 1;
-        if (n < o->fC - 1) {
-            while (j < o->fC - 1 && ((E_3B5440 *)func_003BA1E8(o, 0, j))->f40 == 4) j++;
-            if (((E_3B5440 *)func_003BA1E8(o, 0, j))->f40 != 4) {
+        if (n < menu->row_count - 1) {
+            while (j < menu->row_count - 1 && ((E_3B5440 *)func_003BA1E8(menu, 0, j))->state == 4) j++;
+            if (((E_3B5440 *)func_003BA1E8(menu, 0, j))->state != 4) {
                 d = j - n;
-                if (d <= o->f10 - o->f8) {
-                    o->f8 = j - o->f4;
+                if (d <= menu->visible_rows - menu->cursor) {
+                    menu->cursor = j - menu->top_row;
                 } else {
-                    o->f8 = o->f10;
-                    o->f4 = j - o->f10;
+                    menu->cursor = menu->visible_rows;
+                    menu->top_row = j - menu->visible_rows;
                 }
             }
         }
         ((s32 (*)(s32, s32, s32))func_003A5748)(3, 0, 0);
-        if (o->f10 - 1 < o->f8) {
-            o->f8 = o->f10 - 1;
+        if (menu->visible_rows - 1 < menu->cursor) {
+            menu->cursor = menu->visible_rows - 1;
             {
-                s32 t = o->f4 + 1;
-                if (!(o->fC - o->f10 < t)) o->f1C = 1;
+                s32 t = menu->top_row + 1;
+                if (!(menu->row_count - menu->visible_rows < t)) menu->scroll_state = 1;
             }
         }
     }
-    y = base + (f32)o->f8 * step;
-    func_003E7770(0x4F00B0, o->f5C, y - o->f68);
-    func_003E7770(0x4F00AF, o->f5C, y - o->f78);
-    func_003E7770(0x4F00B1, o->f5C, y + o->f68);
+    y = top_y + (f32)menu->cursor * row_spacing;
+    func_003E7770(0x4F00B0, menu->highlight_x, y - menu->arrow_offset);
+    func_003E7770(0x4F00AF, menu->highlight_x, y - menu->highlight_y_offset);
+    func_003E7770(0x4F00B1, menu->highlight_x, y + menu->arrow_offset);
     func_003BB948(0x4F00AF);
 }
 /* localdecomp:end func_003BACD8 */
@@ -466,25 +500,28 @@ void func_003BACD8(void *arg0, s32 b) {
 LINKER_REMNANT("asm/boot_elf/remnants", func_003BAF60);
 
 /* localdecomp:start func_003BAF68 */
-void func_003BAF68(s32 *arg0, float float1, float float2, float float3, float float4, float float5) {
-    float *floatPtr = (float *)arg0;
+/* Sets the highlight bar's x, width and height and the arrows' offset and func_003E7B18 value,
+   and resets the highlight's y offset. */
+void func_003BAF68(s32 *list, float x, float width, float height, float arrow_offset, float arrow_value) {
+    float *floatPtr = (float *)list;
     
-    floatPtr[24] = float2; // $f13 -> 0x60
-    floatPtr[25] = float3; // $f14 -> 0x64
-    floatPtr[26] = float4; // $f15 -> 0x68
-    floatPtr[27] = float5; // $f16 -> 0x6c
-    floatPtr[23] = float1; // $f12 -> 0x5c
+    floatPtr[24] = width; // $f13 -> 0x60
+    floatPtr[25] = height; // $f14 -> 0x64
+    floatPtr[26] = arrow_offset; // $f15 -> 0x68
+    floatPtr[27] = arrow_value; // $f16 -> 0x6c
+    floatPtr[23] = x; // $f12 -> 0x5c
     
-    arg0[30] = 0;          // $zero -> 0x78
+    list[30] = 0;          // $zero -> 0x78
 }
 /* localdecomp:end func_003BAF68 */
 
 /* localdecomp:start func_003BAF88 */
-void func_003BAF88(void *a0, f32 a1, f32 a2, f32 a3, f32 a4) {
-    *(f32 *)((u8 *)a0 + 0x7c) = a1;
-    *(f32 *)((u8 *)a0 + 0x80) = a2;
-    *(f32 *)((u8 *)a0 + 0x84) = a3;
-    *(f32 *)((u8 *)a0 + 0x88) = a4;
+/* Sets the list panel's position and size. */
+void func_003BAF88(void *list, f32 x, f32 y, f32 width, f32 height) {
+    *(f32 *)((u8 *)list + 0x7c) = x;
+    *(f32 *)((u8 *)list + 0x80) = y;
+    *(f32 *)((u8 *)list + 0x84) = width;
+    *(f32 *)((u8 *)list + 0x88) = height;
 }
 /* localdecomp:end func_003BAF88 */
 
@@ -493,28 +530,30 @@ typedef struct { u8 p0[0x8C]; s32 f8C; s32 f90; s32 f94; s32 f98; } R_3B5708;
 extern s32 func_003E8128();
 /* localdecomp:start func_003BAFA0 */
 extern s32 func_003BA208();
-void func_003BAFA0(R_3B5708 *a, s32 b, s32 c, s32 d) {
-    s32 r;
-    switch (((Q_3B5708 *)func_003BA1E8(a, b, d))->f40) {
+/* Colors the text widget at (column b, slot c) according to the state of the cell at (column b,
+   row d): states 1 and 4 share a color. */
+void func_003BAFA0(R_3B5708 *list, s32 column, s32 slot, s32 row) {
+    s32 widget_id;
+    switch (((Q_3B5708 *)func_003BA1E8(list, column, row))->f40) {
     case 0:
-        r = func_003BA208(a, b, c);
-        func_003E8128(r, a->f8C);
+        widget_id = func_003BA208(list, column, slot);
+        func_003E8128(widget_id, list->f8C);
         break;
     case 1:
-        r = func_003BA208(a, b, c);
-        func_003E8128(r, a->f90);
+        widget_id = func_003BA208(list, column, slot);
+        func_003E8128(widget_id, list->f90);
         break;
     case 2:
-        r = func_003BA208(a, b, c);
-        func_003E8128(r, a->f94);
+        widget_id = func_003BA208(list, column, slot);
+        func_003E8128(widget_id, list->f94);
         break;
     case 3:
-        r = func_003BA208(a, b, c);
-        func_003E8128(r, a->f98);
+        widget_id = func_003BA208(list, column, slot);
+        func_003E8128(widget_id, list->f98);
         break;
     case 4:
-        r = func_003BA208(a, b, c);
-        func_003E8128(r, a->f90);
+        widget_id = func_003BA208(list, column, slot);
+        func_003E8128(widget_id, list->f90);
         break;
     }
 }
@@ -525,52 +564,55 @@ typedef struct { u8 p0[4]; s32 f4; u8 p8[4]; s32 fC; s32 f10; s32 f14; } O_3B57F
 extern s32 func_003E7BF0();
 extern s32 func_003E8048();
 extern void func_003BAB28(s32 *);
-void func_003BB090(void *op) {
-    O_3B57F8 *o = (O_3B57F8 *)op;
-    s32 i;
-    s32 a;
-    s32 n;
-    s32 j;
+/* Refreshes the cell widgets after scrolling: each column's slots get the text and color of the
+   rows from one above the top row to one below the last visible, and slots with no row are
+   hidden. */
+void func_003BB090(void *list) {
+    O_3B57F8 *menu = (O_3B57F8 *)list;
+    s32 column;
+    s32 row;
+    s32 rows_left;
+    s32 slot;
     s32 t;
-    func_003BAB28((s32 *)o);
-    for (i = 0; i < o->f14; i++) {
+    func_003BAB28((s32 *)menu);
+    for (column = 0; column < menu->f14; column++) {
         {
-            a = o->f4;
-            t = a - 1;
-            n = o->f10;
+            row = menu->f4;
+            t = row - 1;
+            rows_left = menu->f10;
             if (t <= -1) t = 0;
-            j = func_003BA208(o, i, 0);
-            func_003E8048(j, func_003BA1E8(o, i, t));
-            func_003BAFA0(o, i, 0, t);
-            if (a != 0) {
-                func_003E7BF0(func_003BA208(o, i, 0), 1, 1);
+            slot = func_003BA208(menu, column, 0);
+            func_003E8048(slot, func_003BA1E8(menu, column, t));
+            func_003BAFA0(menu, column, 0, t);
+            if (row != 0) {
+                func_003E7BF0(func_003BA208(menu, column, 0), 1, 1);
             } else {
-                func_003E7BF0(func_003BA208(o, i, 0), 1, 0);
+                func_003E7BF0(func_003BA208(menu, column, 0), 1, 0);
             }
-            j = 1;
-            if (n > 0) {
+            slot = 1;
+            if (rows_left > 0) {
                 do {
-                    if (a >= 0 && a < o->fC) {
-                        func_003E7BF0(func_003BA208(o, i, j), 1, 1);
-                        t = func_003BA208(o, i, j);
-                        func_003E8048(t, func_003BA1E8(o, i, a));
-                        func_003BAFA0(o, i, j, a);
+                    if (row >= 0 && row < menu->fC) {
+                        func_003E7BF0(func_003BA208(menu, column, slot), 1, 1);
+                        t = func_003BA208(menu, column, slot);
+                        func_003E8048(t, func_003BA1E8(menu, column, row));
+                        func_003BAFA0(menu, column, slot, row);
                     } else {
-                        func_003E7BF0(func_003BA208(o, i, j), 1, 0);
+                        func_003E7BF0(func_003BA208(menu, column, slot), 1, 0);
                     }
-                    j++;
-                    n--;
-                    a++;
-                } while (n > 0);
+                    slot++;
+                    rows_left--;
+                    row++;
+                } while (rows_left > 0);
             }
-            if (a != o->fC) {
-                func_003E7BF0(func_003BA208(o, i, j), 1, 1);
-                if (a >= o->fC) a--;
-                t = func_003BA208(o, i, j);
-                func_003E8048(t, func_003BA1E8(o, i, a));
-                func_003BAFA0(o, i, j, a);
+            if (row != menu->fC) {
+                func_003E7BF0(func_003BA208(menu, column, slot), 1, 1);
+                if (row >= menu->fC) row--;
+                t = func_003BA208(menu, column, slot);
+                func_003E8048(t, func_003BA1E8(menu, column, row));
+                func_003BAFA0(menu, column, slot, row);
             } else {
-                func_003E7BF0(func_003BA208(o, i, j), 1, 0);
+                func_003E7BF0(func_003BA208(menu, column, slot), 1, 0);
             }
         }
     }
@@ -580,8 +622,9 @@ void func_003BB090(void *op) {
 /* localdecomp:start func_003BB308 */
 extern s32 func_003823D0(s32);
 extern void func_003BB348(s32, s32, s32);
-void func_003BB308(s32 a, s32 b, s32 c) {
-    func_003BB348(func_003823D0(a), b, c);
+/* Looks up string a and passes it to func_003BB348 to get a text scale and width value. */
+void func_003BB308(s32 string_id, s32 scale_out, s32 value_out) {
+    func_003BB348(func_003823D0(string_id), scale_out, value_out);
 }
 /* localdecomp:end func_003BB308 */
 
@@ -592,33 +635,36 @@ extern f32 D_001D9698;
 extern s32 func_0038E928(f32, s32, s32);
 extern f32 func_003C4440(f32, f32, f32);
 extern f32 D_001D9698;
-void func_003BB348(s32 a, s32 pp, s32 qq) {
-    f32 *p = (f32 *)pp;
-    f32 *q = (f32 *)qq;
+/* For a string, writes a text scale of 1.2, reduced if the text would be wider than 0.49 of the
+   screen, and a second value from 6 to 11 interpolated from that width. Does nothing for a null
+   string. */
+void func_003BB348(s32 text, s32 pp, s32 qq) {
+    f32 *scale_out = (f32 *)pp;
+    f32 *value_out = (f32 *)qq;
     f32 r;
-    f32 t;
-    f32 k;
-    f32 c;
+    f32 width_ratio;
+    f32 scale;
+    f32 max_ratio;
     f32 lo;
     f32 hi;
-    if (a != 0) {
-        c = 0.49f;
-        t = (f32)func_0038E928(1.2f, a, -1) / D_001D9698;
-        k = 1.2f;
+    if (text != 0) {
+        max_ratio = 0.49f;
+        width_ratio = (f32)func_0038E928(1.2f, text, -1) / D_001D9698;
+        scale = 1.2f;
         lo = 6.0f;
         hi = 11.0f;
-        if (c < t) {
-            k = 0.588000059f / t;
-            t = c;
+        if (max_ratio < width_ratio) {
+            scale = 0.588000059f / width_ratio;
+            width_ratio = max_ratio;
         }
-        r = func_003C4440(lo, hi, (t - 0.0f) / c);
-        *q = r;
+        r = func_003C4440(lo, hi, (width_ratio - 0.0f) / max_ratio);
+        *value_out = r;
         if (hi < r) {
-            *q = hi;
+            *value_out = hi;
         } else if (r < lo) {
-            *q = lo;
+            *value_out = lo;
         }
-        *p = k;
+        *scale_out = scale;
     }
 }
 /* localdecomp:end func_003BB348 */
@@ -627,6 +673,7 @@ extern s32 D_001D8BE8[];
 
 /* localdecomp:start func_003BB468 */
 extern s32 D_001D8BE8_003BB468;
+/* Sets the byte flag D_001D8BE8. */
 void func_003BB468(void) {
     *(u8 *)&D_001D8BE8_003BB468 = 1;
 }
@@ -634,6 +681,7 @@ void func_003BB468(void) {
 
 /* localdecomp:start func_003BB478 */
 extern u8 D_001D8BE8_003BB478;
+/* Returns the byte flag D_001D8BE8. */
 s32 func_003BB478(void) {
     return D_001D8BE8_003BB478;
 }
@@ -641,6 +689,7 @@ s32 func_003BB478(void) {
 
 /* localdecomp:start func_003BB480 */
 extern u8 D_001D8BE8_003BB480;
+/* Clears the byte flag D_001D8BE8. */
 void func_003BB480(void) {
     D_001D8BE8_003BB480 = 0;
 }

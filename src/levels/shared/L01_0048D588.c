@@ -58,34 +58,37 @@ extern s32 func_L01_0047DAB0(void);
 extern void func_L01_0047DAC8(void);
 extern u8 D_L01_001D672C_0048D588[] __attribute__((section(".sdata")));
 
-void func_L01_0048D588(void *a0) {
-    s32 old;
-    u32 pad;
-    u32 color;
+/* Update callback of a screen with a cursor over two rows of five entries (D_L01_001D8BE0, 0-9).
+   The d-pad moves the cursor with wrapping inside its column or row; Start, Triangle, L2 and R2
+   leave for other screens. */
+void func_L01_0048D588(void *screen) {
+    s32 previous_selection;
+    u32 buttons;
+    u32 colour;
 
     func_L01_0047EC88();
-    pad = *(u32 *)(D_001D52FC[0] + 0x1C4);
-    old = D_L01_001D8BE0;
-    if (pad & 0x800) {
+    buttons = *(u32 *)(D_001D52FC[0] + 0x1C4);
+    previous_selection = D_L01_001D8BE0;
+    if (buttons & 0x800) {
         func_L01_00517748(func_L01_0047EBE0());
-        func_L01_00516090_0048D588(a0);
-    } else if (pad & 0x10) {
+        func_L01_00516090_0048D588(screen);
+    } else if (buttons & 0x10) {
         func_003A5348(4, 0, 0);
         func_L01_00517748(func_L01_0047FE28());
-        func_L01_00516090_0048D588(a0);
-    } else if (pad & 0x1000) {
+        func_L01_00516090_0048D588(screen);
+    } else if (buttons & 0x1000) {
         func_003A5348(3, 0, 0);
         D_L01_001D8BE0 -= 5;
         if (D_L01_001D8BE0 < 0) {
             D_L01_001D8BE0 += 10;
         }
-    } else if (pad & 0x4000) {
+    } else if (buttons & 0x4000) {
         func_003A5348(3, 0, 0);
         D_L01_001D8BE0 += 5;
         if (D_L01_001D8BE0 >= 10) {
             D_L01_001D8BE0 -= 10;
         }
-    } else if (pad & 0x8000) {
+    } else if (buttons & 0x8000) {
         func_003A5348(3, 0, 0);
         D_L01_001D8BE0--;
         if (D_L01_001D8BE0 < 0) {
@@ -93,7 +96,7 @@ void func_L01_0048D588(void *a0) {
         } else if (D_L01_001D8BE0 == 4) {
             D_L01_001D8BE0 = 9;
         }
-    } else if (pad & 0x2000) {
+    } else if (buttons & 0x2000) {
         func_003A5348(3, 0, 0);
         D_L01_001D8BE0++;
         if (D_L01_001D8BE0 >= 10) {
@@ -101,25 +104,25 @@ void func_L01_0048D588(void *a0) {
         } else if (D_L01_001D8BE0 == 5) {
             D_L01_001D8BE0 = 0;
         }
-    } else if (pad & 1) {
+    } else if (buttons & 1) {
         func_003A5348(4, 0, 0);
         func_L01_00517748(func_L01_00489FD0());
-        func_L01_00516090_0048D588(a0);
-    } else if (pad & 2) {
+        func_L01_00516090_0048D588(screen);
+    } else if (buttons & 2) {
         func_003A5348(4, 0, 0);
         func_L01_00517748(func_L01_004914D0(0));
-        func_L01_00516090_0048D588(a0);
+        func_L01_00516090_0048D588(screen);
     }
-    if (D_L01_001D8BE0 != old) {
-        func_L01_005170B8(old + 0x25, 0x332299DE);
+    if (D_L01_001D8BE0 != previous_selection) {
+        func_L01_005170B8(previous_selection + 0x25, 0x332299DE);
         func_003825F8(0x332299DE, 0x8066CCFF, 40, 0, 1, 1);
     }
-    color = func_003825F8(0x332299DE, 0x8066CCFF, 40, 0, 0, 1);
-    func_L01_005170B8(D_L01_001D8BE0 + 0x25, color);
+    colour = func_003825F8(0x332299DE, 0x8066CCFF, 40, 0, 0, 1);
+    func_L01_005170B8(D_L01_001D8BE0 + 0x25, colour);
     func_L01_0048BFC8();
     if (func_L01_0047DAB0() != 0) {
         func_L01_0047DAC8();
-        func_L01_00516090_0048D588(a0);
+        func_L01_00516090_0048D588(screen);
         if (D_L01_001D672C_0048D588[0] == 0) {
             func_L01_00517748(func_L01_0047EBE0());
         }
@@ -135,11 +138,13 @@ extern O_00489FA8 *func_003B42F8(s32);
 extern void func_003A2750(s32);
 extern void func_L01_00517918(s32);
 
+/* Stop callback of the two-row cursor screen: returns its buffer to the pool, shuts down image
+   loader 0 and releases GUI slots 15 to 20. */
 void func_L01_0048D820(void) {
-    O_00489FA8 *o;
+    O_00489FA8 *loader;
     func_003BB468(D_L01_001D8BB8);
-    o = func_003B42F8(0);
-    o->vt->f12(o);
+    loader = func_003B42F8(0);
+    loader->vt->f12(loader);
     func_003A2750(1);
     func_L01_00517918(15);
     func_L01_00517918(16);
@@ -153,6 +158,8 @@ void func_L01_0048D820(void) {
 /* localdecomp:start func_L01_0048D898 */
 extern void func_L01_0047E4B8_0048D898();
 
+/* Pre-draw callback of the two-row cursor screen; only calls the shared pause-menu one, which is
+   empty. */
 void func_L01_0048D898(void) {
     func_L01_0047E4B8_0048D898();
 }
@@ -161,6 +168,7 @@ void func_L01_0048D898(void) {
 /* localdecomp:start func_L01_0048D8B8 */
 extern void func_L01_0047E520_0048D8B8();
 
+/* Post-draw callback of the two-row cursor screen; only calls the shared pause-menu one. */
 void func_L01_0048D8B8(void) {
     func_L01_0047E520_0048D8B8();
 }
@@ -177,6 +185,8 @@ extern void func_L01_0048D820();
 extern void func_L01_0048D588();
 extern void func_L01_0048D898_0048D8D8(void);
 extern void func_L01_0048D8B8_0048D8D8();
+/* Returns the screen record of the two-row cursor screen, constructing it with its five
+   callbacks on first use. */
 s32 func_L01_0048D8D8(void) {
     if (D_L01_001E08F8 == 0) {
         func_003E6FA0(D_L01_001E08E0, (s32)func_L01_0048C4A0, (s32)func_L01_0048D820, (s32)func_L01_0048D588, (s32)func_L01_0048D898_0048D8D8, (s32)func_L01_0048D8B8_0048D8D8);
@@ -191,7 +201,10 @@ extern void func_L01_0048D930(s32, s32);
 extern s32 D_L01_001D8C30;
 extern s32 D_L01_001D8C34;
 
-void func_L01_0048D930(s32 a, s32 b) { D_L01_001D8C30 = a; D_L01_001D8C34 = b; }
+/* Stores the mode and the level filter of the mission screen (probably a mission log). Mode 0 is
+   the pause menu page; other modes leave the screen differently. A filter of -1 lists every
+   level. */
+void func_L01_0048D930(s32 mode, s32 level_filter) { D_L01_001D8C30 = mode; D_L01_001D8C34 = level_filter; }
 /* localdecomp:end func_L01_0048D930 */
 
 /* localdecomp:start func_L01_0048D940 */
@@ -201,6 +214,8 @@ extern s32 D_L01_001D8C7C;
 extern void func_L01_0047DE68(void);
 extern s32 func_003BB118(s32);
 
+/* Prepares the mission list: clears the pause menu's buffers, points the list at save screen
+   text buffer 0 (used here as scratch) and resets the entry count and first visible row. */
 void func_L01_0048D940(void) {
     func_L01_0047DE68();
     D_L01_001D8C84 = func_003BB118(0);
@@ -216,12 +231,14 @@ extern s32 D_L01_001D8C84;
 extern s32 func_003BB118(s32);
 extern s32 func_L01_00437B68(s32, s32 *, s32, s32);
 
+/* Gathers up to 409 mission entries that pass the level filter into the list buffer and stores
+   their count, or 0 if none were found. */
 void func_L01_0048D970(void) {
-    s32 v;
+    s32 list;
     D_L01_001D8C78 = 0;
-    v = func_003BB118(0);
-    D_L01_001D8C84 = v;
-    if (func_L01_00437B68(v, &D_L01_001D8C78, 409, D_L01_001D8C34) == 0) {
+    list = func_003BB118(0);
+    D_L01_001D8C84 = list;
+    if (func_L01_00437B68(list, &D_L01_001D8C78, 409, D_L01_001D8C34) == 0) {
         D_L01_001D8C78 = 0;
     }
 }
@@ -232,6 +249,7 @@ extern void func_L01_0048D970(void);
 extern s32 D_L01_001D8C78;
 extern s32 D_L01_001D8C7C;
 
+/* Gathers the mission list again and keeps the first visible row below the entry count. */
 void func_L01_0048D9B0(void) {
     func_L01_0048D970();
     if (D_L01_001D8C7C >= D_L01_001D8C78) {
@@ -288,20 +306,24 @@ static __inline__ s32 name_a_0048D9E8(s32 n) {
     return n > 0 ? D_L01_002E9DC0[n % 60].w0 : D_L01_002E9DC0[1].w0;
 }
 
+/* Refreshes the mission screen's four visible rows: name, color by state (completed, flag b5,
+   other) and visibility of the separators. For the highlighted row it also fills the detail
+   pane: title, description, planet image and names, and after a short delay the picture. */
 void func_L01_0048D9E8(void) {
-    s32 i = 0;
-    s32 k;
-    s32 idx;
-    s32 show;
-    s32 a;
-    s32 b;
+    s32 row = 0;
+    s32 rows_left;
+    s32 entry_index;
+    s32 show_separator;
+    s32 second_name_id;
+    s32 first_name_id;
     s32 n;
 
     func_L01_0048D9B0();
-    k = 4;
-    idx = D_L01_001D8C7C;
+    rows_left = 4;
+    entry_index = D_L01_001D8C7C;
+    /* In scroll states 1 and 3 (moving down the list) the four rows start one entry earlier. */
     if (D_L01_001E0958[0] == 1 || D_L01_001E0958[0] == 3) {
-        idx--;
+        entry_index--;
     }
     func_L01_00516D60_0048D9E8(0x160003, 0);
     func_L01_00516D60_0048D9E8(0x160006, 0);
@@ -313,48 +335,48 @@ void func_L01_0048D9E8(void) {
     case 0:
     case 1:
         if (D_001D545C_0048D9E8 == 0) {
-            show = 1;
+            show_separator = 1;
         } else {
             n = 1;
         }
         func_L01_00516D60_0048D9E8(0x160007, 0);
         break;
     }
-    for (; k > 0; k--, i++, idx++) {
-        if (idx >= 0 && idx < D_L01_001D8C78) {
-            func_L01_00516AA0(i + 0x160011, 1, 1);
+    for (; rows_left > 0; rows_left--, row++, entry_index++) {
+        if (entry_index >= 0 && entry_index < D_L01_001D8C78) {
+            func_L01_00516AA0(row + 0x160011, 1, 1);
             n = D_L01_001D8C78;
-            show = 0;
+            show_separator = 0;
             if (n == 0 || n == 1) {
             } else if (n == 2) {
-                if (i == 0) show = 1;
+                if (row == 0) show_separator = 1;
             }
-            if (n >= 3 && i < 2) show = 1;
-            func_L01_00516AA0(i + 0x160016, 1, show);
-            func_L01_00516FD8_0048D9E8(i + 0x160011, func_00381FF0(D_L01_001D8C84_0048D9E8[idx].w0));
-            if (D_L01_001D8C84_0048D9E8[idx].w8 == 0x8D4) {
-                func_L01_005170B8(i + 0x160011, 0x80808080);
-            } else if (D_L01_001D8C84_0048D9E8[idx].b5 == 1) {
-                func_L01_005170B8(i + 0x160011, 0x8066CCFF);
+            if (n >= 3 && row < 2) show_separator = 1;
+            func_L01_00516AA0(row + 0x160016, 1, show_separator);
+            func_L01_00516FD8_0048D9E8(row + 0x160011, func_00381FF0(D_L01_001D8C84_0048D9E8[entry_index].w0));
+            if (D_L01_001D8C84_0048D9E8[entry_index].w8 == 0x8D4) {
+                func_L01_005170B8(row + 0x160011, 0x80808080);
+            } else if (D_L01_001D8C84_0048D9E8[entry_index].b5 == 1) {
+                func_L01_005170B8(row + 0x160011, 0x8066CCFF);
             } else {
-                func_L01_005170B8(i + 0x160011, 0x666690CC);
+                func_L01_005170B8(row + 0x160011, 0x666690CC);
             }
-            if (i == D_L01_001D8C80 && D_L01_001E0958[0] == 0) {
-                func_L01_00516FD8_0048D9E8(0x160006, func_00381FF0(D_L01_001D8C84_0048D9E8[idx].w0));
+            if (row == D_L01_001D8C80 && D_L01_001E0958[0] == 0) {
+                func_L01_00516FD8_0048D9E8(0x160006, func_00381FF0(D_L01_001D8C84_0048D9E8[entry_index].w0));
                 func_L01_00516AA0(0x160006, 1, 1);
-                func_L01_00516FD8_0048D9E8(0x160003, func_00381FF0(D_L01_001D8C84_0048D9E8[idx].w8));
+                func_L01_00516FD8_0048D9E8(0x160003, func_00381FF0(D_L01_001D8C84_0048D9E8[entry_index].w8));
                 func_L01_00516AA0(0x160003, 1, 1);
-                func_L01_00517190(0x160010, func_003BB148(D_L01_001D8C84_0048D9E8[idx].b10));
+                func_L01_00517190(0x160010, func_003BB148(D_L01_001D8C84_0048D9E8[entry_index].b10));
                 func_L01_00516D60_0048D9E8(0x160010, 1);
                 switch (D_L01_001D8C30) {
                 case 0:
                 case 1:
                 case 2:
-                    a = name_b_0048D9E8(D_L01_001D8C84_0048D9E8[idx].b10);
-                    b = name_a_0048D9E8(D_L01_001D8C84_0048D9E8[idx].b10);
-                    if (a >= 0 && b >= 0) {
-                        char *sb = func_00381FF0(b);
-                        func_0011B2E8_0048D9E8(D_L01_001D8C38, D_L01_001D8CD8, sb, func_00381FF0(a));
+                    second_name_id = name_b_0048D9E8(D_L01_001D8C84_0048D9E8[entry_index].b10);
+                    first_name_id = name_a_0048D9E8(D_L01_001D8C84_0048D9E8[entry_index].b10);
+                    if (second_name_id >= 0 && first_name_id >= 0) {
+                        char *first_name = func_00381FF0(first_name_id);
+                        func_0011B2E8_0048D9E8(D_L01_001D8C38, D_L01_001D8CD8, first_name, func_00381FF0(second_name_id));
                     } else {
                         func_0011B2E8_0048D9E8(D_L01_001D8C38, D_L01_001D8CD0);
                     }
@@ -367,15 +389,15 @@ void func_L01_0048D9E8(void) {
                 func_L01_00516FD8_0048D9E8(0x160007, D_L01_001D8C38);
                 if ((D_L01_001E0954_0048D9E8 = D_L01_001E0954 - 1) <= 0) {
                     D_L01_001E0954 = 0;
-                    func_L01_00517190(0x160004, D_L01_001D8C84_0048D9E8[idx].wC);
+                    func_L01_00517190(0x160004, D_L01_001D8C84_0048D9E8[entry_index].wC);
                     func_L01_00516AA0(0x160004, 1, 1);
                 }
             }
         } else {
-            func_L01_00516AA0(i + 0x160011, 1, 0);
-            func_L01_00516AA0(i + 0x160016, 1, 0);
+            func_L01_00516AA0(row + 0x160011, 1, 0);
+            func_L01_00516AA0(row + 0x160016, 1, 0);
         }
-        if (D_L01_001D8C78 == 0 && i == 1) {
+        if (D_L01_001D8C78 == 0 && row == 1) {
             func_L01_00516FD8_0048D9E8(0x160012, func_00381FF0(0x15C7));
             func_L01_00516AA0(0x160012, 1, 1);
             func_L01_00516AA0(0x160017, 1, 1);
@@ -402,6 +424,8 @@ extern f32 D_L01_001D8CCC;
 extern f32 D_L01_001D8CE0;
 extern s32 func_L01_00516470(s32, f32, f32);
 
+/* Positions the four mission rows and their separators, shifted by the current scroll offset
+   (and by one row height while scrolling down). */
 void func_L01_0048DE98(void) {
     f32 y;
     s32 i;

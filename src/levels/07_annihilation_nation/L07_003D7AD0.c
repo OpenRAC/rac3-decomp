@@ -18,11 +18,13 @@ extern void func_00382760(void *, f32, f32, f32);
 extern void func_003C4C18(void *, f32);
 extern u8 *func_L01_0046FB40(void *, void *, s32, s32, s32, s32, s32, f32, f32, f32, s32);
 
-void func_L07_003D7AD0(void *arg) {
-    V4_003A1EB0 *origin = arg;
+/* Throws one or two short-lived spark particles from a point in random upward directions, each
+   drawn as a colored particle with a smaller white one over it. */
+void func_L07_003D7AD0(void *point) {
+    V4_003A1EB0 *origin = point;
     V4_003A1EB0 pos;
-    V4_003A1EB0 vel;
-    s32 n;
+    V4_003A1EB0 velocity;
+    s32 count;
     s32 i;
     s32 spin;
     s32 life;
@@ -31,30 +33,30 @@ void func_L07_003D7AD0(void *arg) {
     f32 heading;
     f32 elevation;
     f32 size;
-    u8 *p;
+    u8 *particle;
 
-    n = func_00382498(1, 3);
-    for (i = 0; i < n; i++) {
+    count = func_00382498(1, 3);
+    for (i = 0; i < count; i++) {
         pos = *origin;
         func_003C4C18(&pos, 0.3f);
         tint = 0;
         speed = func_003824E0(3.0f, 5.5f) * 0.020000001f;
         heading = func_00382538();
         elevation = func_003824E0(1.0471976f, 3.1415927f);
-        func_00382760(&vel, speed, heading, elevation);
+        func_00382760(&velocity, speed, heading, elevation);
         spin = func_00382468(2) == 0 ? 3 : 0xFD;
         life = (func_00382498(20, 40) * 5 + 2) / 6;
         size = func_003824E0(0.25f, 0.75f) * 210000.0f;
-        p = func_L01_0046FB40(&pos, &vel, life, 0xFF8020, spin, 0x7F, 0, size, size, 0.00392f, 0);
-        if (p != 0) {
-            p[2] = D_L03_0021F298.sounds[0];
-            tint = p[8] + 0x20;
+        particle = func_L01_0046FB40(&pos, &velocity, life, 0xFF8020, spin, 0x7F, 0, size, size, 0.00392f, 0);
+        if (particle != 0) {
+            particle[2] = D_L03_0021F298.sounds[0];
+            tint = particle[8] + 0x20;
         }
         size *= 0.3f;
-        p = func_L01_0046FB40(&pos, &vel, life, 0xFFFFFF, spin, 0x7F, 0x40, size, size, 0.00392f, 0);
-        if (p != 0) {
-            p[8] = tint;
-            p[2] = D_L03_0021F298.sounds[0];
+        particle = func_L01_0046FB40(&pos, &velocity, life, 0xFFFFFF, spin, 0x7F, 0x40, size, size, 0.00392f, 0);
+        if (particle != 0) {
+            particle[8] = tint;
+            particle[2] = D_L03_0021F298.sounds[0];
         }
     }
 }

@@ -84,55 +84,58 @@ extern V2_3BA9A0 D_001DA390_003BFEB0v[4] __attribute__((section(".sdata")));
 __asm__(".extern D_001DA390_003BFEB0v, 16");
 extern void func_003C2EC0(u8 *, s32, u8 *);
 extern void func_00389478(void *, f32 *, f32 *);
-void func_003BFEB0(void *obj) {
-    V4_3BA9A0 m0, m10, m20, m30;
-    V4_3BA9A0 m40[4];
-    V4_3BA9A0 m80[4];
-    s32 base;
-    V4_3BA9A0 *e;
+/* Draws the exhaust of a moby's six engine nozzles: a series of puffs per nozzle drifting along
+   the jet, each drawn as a colored quad and then as a second quad with screen-space texture
+   coordinates, probably a heat haze. Also gives each glow particle a random rotation. */
+void func_003BFEB0(void *moby) {
+    V4_3BA9A0 nozzle_pos, m10, m20, puff_pos;
+    V4_3BA9A0 corners[4];
+    V4_3BA9A0 moby_matrix[4];
+    s32 phase_frame;
+    V4_3BA9A0 *nozzle;
     V2_3BA9A0 *dst;
-    f32 lim;
-    s32 n;
-    f32 u;
+    f32 max_shift;
+    s32 frames_per_puff;
+    f32 shift;
     s32 i;
     s32 j;
     s32 k;
     f32 s;
-    s32 col;
-    f32 t;
-    T_003BFEB0 *tab;
-    tab = &D_001DA318_003BFEB0v;
+    s32 color;
+    f32 age;
+    T_003BFEB0 *glow_table;
+    glow_table = &D_001DA318_003BFEB0v;
     func_003A9440(8, 5);
     func_003A9440(0x14, 0xFF9000000260UL);
     func_003A9440(0x47, 0x513F1);
     func_0038C750();
-    n = D_001D8ED8 / D_001D8EDC;
-    base = (D_001D9D00 + n) % D_001D8ED8;
-    base = D_001D9D00 + base / n * n;
-    func_003C2EC0((u8 *)obj, 0, (u8 *)m80);
+    frames_per_puff = D_001D8ED8 / D_001D8EDC;
+    phase_frame = (D_001D9D00 + frames_per_puff) % D_001D8ED8;
+    phase_frame = D_001D9D00 + phase_frame / frames_per_puff * frames_per_puff;
+    func_003C2EC0((u8 *)moby, 0, (u8 *)moby_matrix);
     for (i = 0; i < 6; i++) {
-        tab->obj[i]->b8 = func_00382468(0xFF);
-        func_0038D028(&m0, &D_003800C0[i], m80);
+        glow_table->obj[i]->b8 = func_00382468(0xFF);
+        func_0038D028(&nozzle_pos, &D_003800C0[i], moby_matrix);
         for (j = 0; j < D_001D8EDC; j++) {
-            e = &D_003800C0[i];
-            t = (f32)((base + D_001D8ED8 / D_001D8EDC * j) % D_001D8ED8) / (f32)D_001D8ED8;
-            if (0.0f < e->y) func_0038D000(&m10, &D_001D8EF0_003BFEB0v, m80);
-            else func_0038D000(&m10, &D_001D8F00_003BFEB0v, m80);
-            func_0038CE20((f32 *)&m10, &m10, t);
-            vec_add_ab(&m30, &m0, &m10);
-            u = 1.0f;
-            col = func_0038DBD8(D_001D8EC0, D_001D8EC4, t);
+            nozzle = &D_003800C0[i];
+            age = (f32)((phase_frame + D_001D8ED8 / D_001D8EDC * j) % D_001D8ED8) / (f32)D_001D8ED8;
+            if (0.0f < nozzle->y) func_0038D000(&m10, &D_001D8EF0_003BFEB0v, moby_matrix);
+            else func_0038D000(&m10, &D_001D8F00_003BFEB0v, moby_matrix);
+            func_0038CE20((f32 *)&m10, &m10, age);
+            vec_add_ab(&puff_pos, &nozzle_pos, &m10);
+            shift = 1.0f;
+            color = func_0038DBD8(D_001D8EC0, D_001D8EC4, age);
             for (k = 0; k < 4; k++) {
                 V3_3BA9A0 *pc = &D_001DA348_003BFEB0v[k];
-                D_001DA378_003BFEB0v[k] = col;
+                D_001DA378_003BFEB0v[k] = color;
                 m20 = D_001D8F10_003BFEB0v[k];
-                s = D_001D8EE0 * t + u;
+                s = D_001D8EE0 * age + shift;
                 m20.y *= s;
                 m20.z *= s;
-                func_0038D000(&m40[k], &m20, D_00222420);
-                func_0038CE20((f32 *)&m40[k], &m40[k], D_001DA340);
-                vec_add_ab(&m40[k], &m40[k], &m30);
-                func_0038CC88(pc, &m40[k], 0xC);
+                func_0038D000(&corners[k], &m20, D_00222420);
+                func_0038CE20((f32 *)&corners[k], &corners[k], D_001DA340);
+                vec_add_ab(&corners[k], &corners[k], &puff_pos);
+                func_0038CC88(pc, &corners[k], 0xC);
                 dst = &D_001DA390_003BFEB0v[k];
                 {
                     f32 *a = &D_001D8F50_003BFEB0v[k].x;
@@ -144,16 +147,16 @@ void func_003BFEB0(void *obj) {
             func_003A9440(6, func_00389598(0x16));
             func_003A9440(0x42, 0x800000006AUL);
             func_003D3A24(4, D_001DA348_003BFEB0v, D_001DA378_003BFEB0v, D_001DA390_003BFEB0v, 1);
-            u = D_001D8ED0 * (1.0f / (func_0038CF00(&m30, D_00222400) + 1.0f));
-            lim = D_001D8ED4;
-            if (lim < u) u = lim;
-            else if (u < -lim) u = -lim;
-            col = func_0038DBD8(D_001D8EC8, D_001D8ECC, t);
+            shift = D_001D8ED0 * (1.0f / (func_0038CF00(&puff_pos, D_00222400) + 1.0f));
+            max_shift = D_001D8ED4;
+            if (max_shift < shift) shift = max_shift;
+            else if (shift < -max_shift) shift = -max_shift;
+            color = func_0038DBD8(D_001D8EC8, D_001D8ECC, age);
             for (k = 0; k < 4; k++) {
-                D_001DA378_003BFEB0v[k] = col;
-                func_00389478(&m40[k], &D_001DA390_003BFEB0v[k].x, &D_001DA390_003BFEB0v[k].y);
-                D_001DA390_003BFEB0v[k].x += D_001D8F70_003BFEB0v[k].x * u;
-                D_001DA390_003BFEB0v[k].y += D_001D8F70_003BFEB0v[k].y * u;
+                D_001DA378_003BFEB0v[k] = color;
+                func_00389478(&corners[k], &D_001DA390_003BFEB0v[k].x, &D_001DA390_003BFEB0v[k].y);
+                D_001DA390_003BFEB0v[k].x += D_001D8F70_003BFEB0v[k].x * shift;
+                D_001DA390_003BFEB0v[k].y += D_001D8F70_003BFEB0v[k].y * shift;
             }
             func_003A9440(6, func_00389598(-1));
             func_003A9440(0x42, 0x8000000054UL);

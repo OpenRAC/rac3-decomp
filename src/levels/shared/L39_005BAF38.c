@@ -46,11 +46,14 @@ __asm__(".extern D_L39_002429BC, 16");
 extern s32 D_001D72AC_sda;
 __asm__(".extern D_001D72AC_sda, 4");
 
-void *func_L39_005BAFA8(f32 *pos, f32 *dir, f32 fA, f32 fB, f32 fC, s32 *count, void **out, s32 max, f32 fD, f32 fE, void **ign_a, s32 flag, s32 *ign_b, s16 s0, s16 s1, s16 s2)
+/* The multiplayer levels' gun aim assist: collects mobys inside a yaw and pitch cone and within
+   range, scores them by angle and distance and returns the best one with a clear line of sight.
+   Optionally fills out with up to max candidates, best first. */
+void *func_L39_005BAFA8(f32 *pos, f32 *dir, f32 far_yaw, f32 far_pitch, f32 range, s32 *count, void **out, s32 max_count, f32 near_pitch, f32 near_yaw, void **excluded_mobys, s32 include_type_9, s32 *excluded_classes, s16 require_b31, s16 use_moby_up, s16 include_bangled)
 {
     V4_5BAFA8 v00, v10, d, v30, v40, v50, v60, v70, v80;
     s32 raw90, raw94;
-    Node_5BAFA8 *head[1];
+    Node_5BAFA8 *list_head[1];
     Node_5BAFA8 *tail;
     Node_5BAFA8 *n;
     Node_5BAFA8 *p;
@@ -58,68 +61,68 @@ void *func_L39_005BAFA8(f32 *pos, f32 *dir, f32 fA, f32 fB, f32 fC, s32 *count, 
     M_5BAFA8 *best = 0;
     M_5BAFA8 *first;
     f32 bestscore;
-    f32 yawA, pitchB;
+    f32 aim_yaw, aim_pitch;
     f32 dist, score, thr, ratio;
     f32 f20, f21, f22, f23, zero, dot;
-    f32 *sc;
-    s32 pool;
-    s32 i, k, j, l, isenemy, cone, special;
+    f32 *damage_record;
+    s32 nodes_used;
+    s32 i, k, j, l, is_type_9, bangle_target, special;
 
     tail = 0;
     bestscore = 999999.0f;
-    pool = 0;
+    nodes_used = 0;
     *count = 0;
-    head[0] = 0;
-    if (fA == 0.0f) return 0;
-    if (fB == 0.0f) return 0;
-    if (fC == 0.0f) return 0;
+    list_head[0] = 0;
+    if (far_yaw == 0.0f) return 0;
+    if (far_pitch == 0.0f) return 0;
+    if (range == 0.0f) return 0;
 
-    yawA = func_0038D160(dir[0], dir[1]);
-    pitchB = func_0038D160(func_0038CED8(dir), dir[2]);
+    aim_yaw = func_0038D160(dir[0], dir[1]);
+    aim_pitch = func_0038D160(func_0038CED8(dir), dir[2]);
 
     for (i = 0; (m = D_L39_00292C20[i]) != 0; i++) {
-        if (s0 != 0 && m->b31 == 0) continue;
+        if (require_b31 != 0 && m->b31 == 0) continue;
         special = 0;
         if (m->id == 0x1A90 || m->id == 0x1ADE) special = 1;
-        cone = 0;
-        isenemy = func_L39_005B8928(m);
+        bangle_target = 0;
+        is_type_9 = func_L39_005B8928(m);
         if (m != 0 && m->cls != 0 && m->cls[0x46] == 0x16 && (m->flags & 0x4000) && m->b31 != 0) {
             func_L01_00439880(m, &raw90, &raw94);
             if (raw94 > 0) {
                 special = 1;
-                cone = 1;
+                bangle_target = 1;
             }
         }
-        if (isenemy != 0 && flag == 0) continue;
-        if (cone != 0 && s2 == 0) continue;
-        sc = func_00382348(m);
-        if ((sc == 0 || (sc[0] <= 0.0f && isenemy == 0)) && cone == 0) continue;
-        if (!((m != 0 && m->cls != 0 && m->cls[0x46] == 5) || isenemy != 0 || cone != 0)) continue;
+        if (is_type_9 != 0 && include_type_9 == 0) continue;
+        if (bangle_target != 0 && include_bangled == 0) continue;
+        damage_record = func_00382348(m);
+        if ((damage_record == 0 || (damage_record[0] <= 0.0f && is_type_9 == 0)) && bangle_target == 0) continue;
+        if (!((m != 0 && m->cls != 0 && m->cls[0x46] == 5) || is_type_9 != 0 || bangle_target != 0)) continue;
 
-        if (ign_a != 0) {
-            for (k = 0; ign_a[k] != 0; k++) {
-                if (m == ign_a[k]) break;
+        if (excluded_mobys != 0) {
+            for (k = 0; excluded_mobys[k] != 0; k++) {
+                if (m == excluded_mobys[k]) break;
             }
-            if (ign_a[k] != 0) continue;
+            if (excluded_mobys[k] != 0) continue;
         }
-        if (ign_b != 0) {
+        if (excluded_classes != 0) {
             s32 jj;
-            for (jj = 0; ign_b[jj] != -1; jj++) {
-                if (m->id == ign_b[jj]) break;
+            for (jj = 0; excluded_classes[jj] != -1; jj++) {
+                if (m->id == excluded_classes[jj]) break;
             }
-            if (ign_b[jj] != -1) continue;
+            if (excluded_classes[jj] != -1) continue;
         }
 
         v10 = *(V4_5BAFA8 *)((u8 *)m + 0x10);
-        if (sc != 0) {
-            if (D_L39_002429BC != 0 || s1 != 0) {
-                func_0038CE20(&v00, (u8 *)m + 0xE0, sc[4]);
+        if (damage_record != 0) {
+            if (D_L39_002429BC != 0 || use_moby_up != 0) {
+                func_0038CE20(&v00, (u8 *)m + 0xE0, damage_record[4]);
                 vec_add_ab(&v10, &v10, &v00);
             } else {
-                v10.z = v10.z + sc[4];
+                v10.z = v10.z + damage_record[4];
             }
         } else {
-            if (D_L39_002429BC != 0 || s1 != 0) {
+            if (D_L39_002429BC != 0 || use_moby_up != 0) {
                 func_0038CE20(&v00, (u8 *)m + 0xE0, *(f32 *)((u8 *)m + 0xC) * 0.0009765625f);
                 vec_add_ab(&v10, &v10, &v00);
             } else {
@@ -128,21 +131,21 @@ void *func_L39_005BAFA8(f32 *pos, f32 *dir, f32 fA, f32 fB, f32 fC, s32 *count, 
         }
         vec_sub_ab(&d, &v10, pos);
         dist = func_0038CEA8(&d);
-        if (fC < dist) continue;
+        if (range < dist) continue;
         if (dist < 0.1f) continue;
         zero = 0.0f;
-        ratio = func_L01_004451D0(-2.0f, zero, 1.0f, zero, dist / fC);
+        ratio = func_L01_004451D0(-2.0f, zero, 1.0f, zero, dist / range);
         f23 = zero;
         f22 = f23;
-        if (fA < 3.1415927f || fB < 3.1415927f) {
+        if (far_yaw < 3.1415927f || far_pitch < 3.1415927f) {
             if (D_001D72AC_sda == 0) {
-                f22 = func_0038DBA0(func_0038D160(d.x, d.y), yawA);
-                thr = fA;
-                if (zero < fE) thr = fE + (thr - fE) * ratio;
+                f22 = func_0038DBA0(func_0038D160(d.x, d.y), aim_yaw);
+                thr = far_yaw;
+                if (zero < near_yaw) thr = near_yaw + (thr - near_yaw) * ratio;
                 if (thr <= f22) continue;
-                f23 = func_0038DBA0(func_0038D160(func_0038CED8(&d), d.z), pitchB);
-                thr = fB;
-                if (zero < fD) thr = fD + (thr - fD) * ratio;
+                f23 = func_0038DBA0(func_0038D160(func_0038CED8(&d), d.z), aim_pitch);
+                thr = far_pitch;
+                if (zero < near_pitch) thr = near_pitch + (thr - near_pitch) * ratio;
                 if (thr <= f23) continue;
             } else {
                 func_L39_005BC330(pos, &v30, 1);
@@ -161,8 +164,8 @@ void *func_L39_005BAFA8(f32 *pos, f32 *dir, f32 fA, f32 fB, f32 fC, s32 *count, 
                     if (f20 == 0.0f) continue;
                     f22 = 1.5707964f - func_0038D0C8(dot2 / (f21 * f20));
                 }
-                thr = fA;
-                if (zero < fE) thr = fE + (thr - fE) * ratio;
+                thr = far_yaw;
+                if (zero < near_yaw) thr = near_yaw + (thr - near_yaw) * ratio;
                 if (thr <= f22) continue;
                 func_0038CE20(&v80, &v50, f20 / f21);
                 vec_add_ab(&v80, &v80, &v60);
@@ -170,18 +173,18 @@ void *func_L39_005BAFA8(f32 *pos, f32 *dir, f32 fA, f32 fB, f32 fC, s32 *count, 
                     f32 len2 = func_0038CEA8(&v80);
                     f23 = 1.5707964f - func_0038D0C8(func_0038CE68(&v80, &d) / (len2 * dist));
                 }
-                thr = fB;
-                if (zero < fD) thr = fD + (thr - fD) * ratio;
+                thr = far_pitch;
+                if (zero < near_pitch) thr = near_pitch + (thr - near_pitch) * ratio;
                 if (thr <= f23) continue;
             }
         }
         score = f22 * 3.0f + f23 * 0.2f * dist + dist * 0.1f;
-        if (isenemy != 0 || special != 0) {
-            score = score * (fC * 0.8f);
+        if (is_type_9 != 0 || special != 0) {
+            score = score * (range * 0.8f);
         }
-        if (pool < 0x20) {
-            n = &D_L39_002943C0[pool];
-            pool++;
+        if (nodes_used < 0x20) {
+            n = &D_L39_002943C0[nodes_used];
+            nodes_used++;
         } else {
             n = tail;
             *n->link = 0;
@@ -189,8 +192,8 @@ void *func_L39_005BAFA8(f32 *pos, f32 *dir, f32 fA, f32 fB, f32 fC, s32 *count, 
         n->pos = v10;
         n->m = m;
         n->score = score;
-        if (head[0] != 0) {
-            p = head[0];
+        if (list_head[0] != 0) {
+            p = list_head[0];
             while (p != 0) {
                 if (n->score < p->score) break;
                 p = p->next;
@@ -207,31 +210,31 @@ void *func_L39_005BAFA8(f32 *pos, f32 *dir, f32 fA, f32 fB, f32 fC, s32 *count, 
             }
         } else {
             tail = n;
-            head[0] = n;
-            n->link = head;
+            list_head[0] = n;
+            n->link = list_head;
             n->next = 0;
         }
     }
 
-    while (head[0] != 0) {
-        m = head[0]->m;
-        if (head[0]->score < bestscore) {
-            if (func_003D3CB0(pos, &head[0]->pos, 0x12, m, 0) != 0) {
-                head[0] = head[0]->next;
+    while (list_head[0] != 0) {
+        m = list_head[0]->m;
+        if (list_head[0]->score < bestscore) {
+            if (func_003D3CB0(pos, &list_head[0]->pos, 0x12, m, 0) != 0) {
+                list_head[0] = list_head[0]->next;
                 continue;
             }
             best = m;
-            bestscore = head[0]->score;
+            bestscore = list_head[0]->score;
         }
-        if (out != 0 && *count < max) {
+        if (out != 0 && *count < max_count) {
             out[(*count)++] = m;
         }
-        head[0] = head[0]->next;
+        list_head[0] = list_head[0]->next;
     }
 
     if (out == 0) return best;
     if (best != 0) {
-        for (j = 0; j < max; j++) {
+        for (j = 0; j < max_count; j++) {
             if (out[j] == best) {
                 if (j != 0) {
                     first = out[0];
@@ -241,11 +244,11 @@ void *func_L39_005BAFA8(f32 *pos, f32 *dir, f32 fA, f32 fB, f32 fC, s32 *count, 
                 break;
             }
         }
-        if (j == max) {
+        if (j == max_count) {
             out[0] = best;
         }
     }
-    if (*count < max) {
+    if (*count < max_count) {
         out[*count] = 0;
     }
     return best;
@@ -306,8 +309,11 @@ static __inline__ u32 decode_005BB950(u8 *p) {
     return buf.w[1];
 }
 
-u8 *func_L39_005BB950(f32 *org, f32 *dir, s32 mode, s32 *count, u8 **out, s32 max, u8 **excl, s32 flag,
-                      s32 *ids, s16 req, f32 aLim, f32 bLim, f32 maxDist, f32 bMin, f32 aMin) {
+/* A second target search over the 256-entry moby list: filters by flags, team-like mode bits and
+   exclusions, scores those in the aim cone by distance and angle, and returns the best with a
+   clear line of sight, filling out with candidates. */
+u8 *func_L39_005BB950(f32 *from, f32 *dir, s32 filter_mode, s32 *count, u8 **out, s32 max_count, u8 **excluded_mobys, s32 include_type_9,
+                      s32 *excluded_classes, s16 require_b31, f32 far_yaw, f32 far_pitch, f32 range, f32 near_pitch, f32 near_yaw) {
     extern f32 func_0038D160(f32, f32);
     extern f32 func_0038CED8(void *);
     extern f32 func_0038CEA8(void *);
@@ -326,40 +332,40 @@ u8 *func_L39_005BB950(f32 *org, f32 *dir, s32 mode, s32 *count, u8 **out, s32 ma
     u8 *best;
     u8 *obj;
     u8 *m;
-    T_005BB950 *t;
-    f32 *r;
-    f32 heading, pitch, dist, w, angA, angB, score, thr, lim;
-    s32 poolUsed;
-    s32 i, s18, s19, extra;
+    T_005BB950 *guber;
+    f32 *damage_record;
+    f32 aim_yaw, aim_pitch, dist, w, yaw_error, pitch_error, score, best_score, lim;
+    s32 nodes_used;
+    s32 i, is_type_9, s19, extra;
 
     fallback[0] = 1.0f;
     fallback[4] = 0.0f;
     best = 0;
-    poolUsed = 0;
+    nodes_used = 0;
     tail = 0;
     *count = 0;
     head[0] = 0;
-    thr = 999999.0f;
+    best_score = 999999.0f;
 
-    if (aLim == 0.0f) {
+    if (far_yaw == 0.0f) {
         return 0;
     }
-    if (bLim == 0.0f) {
+    if (far_pitch == 0.0f) {
         return 0;
     }
-    if (maxDist == 0.0f) {
+    if (range == 0.0f) {
         return 0;
     }
 
-    heading = func_0038D160(dir[0], dir[1]);
-    pitch = func_0038D160(func_0038CED8(dir), dir[2]);
+    aim_yaw = func_0038D160(dir[0], dir[1]);
+    aim_pitch = func_0038D160(func_0038CED8(dir), dir[2]);
 
     for (i = 0; i < 0x100; i++) {
         obj = D_L39_00264D68[i];
         if (obj == 0) {
             continue;
         }
-        if (req != 0) {
+        if (require_b31 != 0) {
             if (obj[0x31] == 0) {
                 continue;
             }
@@ -367,79 +373,79 @@ u8 *func_L39_005BB950(f32 *org, f32 *dir, s32 mode, s32 *count, u8 **out, s32 ma
         if (!(*(u16 *)(obj + 0x34) & 0x1000)) {
             continue;
         }
-        if (mode == 0) {
+        if (filter_mode == 0) {
             if (obj[0xBE] & 0x10) {
                 continue;
             }
-        } else if (mode == 1) {
+        } else if (filter_mode == 1) {
             if (obj[0xBE] & 0x8) {
                 continue;
             }
         }
-        s18 = func_L39_005B8928(obj);
+        is_type_9 = func_L39_005B8928(obj);
         s19 = (*(s16 *)(obj + 0xAA) == 0x1099);
-        if (s18 != 0) {
-            if (flag == 0) {
+        if (is_type_9 != 0) {
+            if (include_type_9 == 0) {
                 continue;
             }
         }
-        t = func_L39_0061D7B0(obj);
+        guber = func_L39_0061D7B0(obj);
         extra = 0;
-        if (t != 0) {
-            if ((t->b3 & 0xF) == 0) {
-                if ((decode_005BB950(&t->b19E6) ^ 0x14) == 0) {
+        if (guber != 0) {
+            if ((guber->b3 & 0xF) == 0) {
+                if ((decode_005BB950(&guber->b19E6) ^ 0x14) == 0) {
                     continue;
                 }
                 extra = 1;
             }
-            if (t->vt->f1C(t, mode) != 0) {
+            if (guber->vt->f1C(guber, filter_mode) != 0) {
                 continue;
             }
             if (*(s16 *)(obj + 0xAA) == 0x109D) {
-                if (t->vt->f1C(t, -1) != 0) {
+                if (guber->vt->f1C(guber, -1) != 0) {
                     continue;
                 }
             }
         }
         if (s19 == 0) {
-            r = func_00382348((M_5BAFA8 *)obj);
+            damage_record = func_00382348((M_5BAFA8 *)obj);
         } else {
-            r = fallback;
+            damage_record = fallback;
         }
-        if (r == 0) {
+        if (damage_record == 0) {
             continue;
         }
-        if (r[0] <= 0.0f) {
-            if (s18 == 0) {
+        if (damage_record[0] <= 0.0f) {
+            if (is_type_9 == 0) {
                 continue;
             }
         }
         if (!(obj != 0 && *(u8 **)(obj + 0x24) != 0 && (*(u8 **)(obj + 0x24))[0x46] == 5)) {
-            if (s18 == 0) {
+            if (is_type_9 == 0) {
                 if (s19 == 0) {
                     continue;
                 }
             }
         }
-        if (excl != 0) {
+        if (excluded_mobys != 0) {
             s32 n;
-            for (n = 0; excl[n] != 0; n++) {
-                if (obj == excl[n]) {
+            for (n = 0; excluded_mobys[n] != 0; n++) {
+                if (obj == excluded_mobys[n]) {
                     break;
                 }
             }
-            if (excl[n] != 0) {
+            if (excluded_mobys[n] != 0) {
                 continue;
             }
         }
-        if (ids != 0) {
+        if (excluded_classes != 0) {
             s32 n;
-            for (n = 0; ids[n] != -1; n++) {
-                if (*(s16 *)(obj + 0xAA) == ids[n]) {
+            for (n = 0; excluded_classes[n] != -1; n++) {
+                if (*(s16 *)(obj + 0xAA) == excluded_classes[n]) {
                     break;
                 }
             }
-            if (ids[n] != -1) {
+            if (excluded_classes[n] != -1) {
                 continue;
             }
         }
@@ -448,50 +454,50 @@ u8 *func_L39_005BB950(f32 *org, f32 *dir, s32 mode, s32 *count, u8 **out, s32 ma
             f32 d[4] __attribute__((aligned(16)));
             *(vu0_q *)pos = *(vu0_q *)(obj + 0x10);
             if (*(f32 *)(obj + 0xE8) < 0.95f) {
-                func_0038CE20(d, obj + 0xE0, r[4]);
+                func_0038CE20(d, obj + 0xE0, damage_record[4]);
                 vec_add_ab(pos, pos, d);
             } else {
-                pos[2] += r[4];
+                pos[2] += damage_record[4];
             }
-            vec_sub_ab(d, pos, org);
+            vec_sub_ab(d, pos, from);
             dist = func_0038CEA8(d);
-            if (maxDist < dist) {
+            if (range < dist) {
                 continue;
             }
             if (dist < 0.1f) {
                 continue;
             }
-            w = func_L01_004451D0(-2.0f, 0.0f, 1.0f, 0.0f, dist / maxDist);
-            angA = 0.0f;
-            angB = 0.0f;
-            if (aLim < 3.1415927f || bLim < 3.1415927f) {
-                angA = func_0038DBA0(func_0038D160(d[0], d[1]), heading);
-                lim = aLim;
-                if (0.0f < aMin) {
-                    lim = aMin + (aLim - aMin) * w;
+            w = func_L01_004451D0(-2.0f, 0.0f, 1.0f, 0.0f, dist / range);
+            yaw_error = 0.0f;
+            pitch_error = 0.0f;
+            if (far_yaw < 3.1415927f || far_pitch < 3.1415927f) {
+                yaw_error = func_0038DBA0(func_0038D160(d[0], d[1]), aim_yaw);
+                lim = far_yaw;
+                if (0.0f < near_yaw) {
+                    lim = near_yaw + (far_yaw - near_yaw) * w;
                 }
-                if (lim <= angA) {
+                if (lim <= yaw_error) {
                     continue;
                 }
-                angB = func_0038DBA0(func_0038D160(func_0038CED8(d), d[2]), pitch);
-                lim = bLim;
-                if (0.0f < bMin) {
-                    lim = bMin + (bLim - bMin) * w;
+                pitch_error = func_0038DBA0(func_0038D160(func_0038CED8(d), d[2]), aim_pitch);
+                lim = far_pitch;
+                if (0.0f < near_pitch) {
+                    lim = near_pitch + (far_pitch - near_pitch) * w;
                 }
-                if (lim <= angB) {
+                if (lim <= pitch_error) {
                     continue;
                 }
             }
-            score = dist + angA * dist + angB * dist;
-            if (s18 != 0) {
+            score = dist + yaw_error * dist + pitch_error * dist;
+            if (is_type_9 != 0) {
                 score += 8.0f;
             }
             if (extra != 0) {
                 score += -8.0f;
             }
-            if (poolUsed < 32) {
-                e = &D_L39_002943C0_005BB950[poolUsed];
-                poolUsed++;
+            if (nodes_used < 32) {
+                e = &D_L39_002943C0_005BB950[nodes_used];
+                nodes_used++;
             } else {
                 e = tail;
                 *e->prev = 0;
@@ -528,14 +534,14 @@ u8 *func_L39_005BB950(f32 *org, f32 *dir, s32 mode, s32 *count, u8 **out, s32 ma
 
     while (head[0] != 0) {
         m = head[0]->obj;
-        if (head[0]->score < thr) {
-            if (func_003D3CB0(org, &head[0]->pos, 0x12, m, 0) != 0) {
+        if (head[0]->score < best_score) {
+            if (func_003D3CB0(from, &head[0]->pos, 0x12, m, 0) != 0) {
                 head[0] = head[0]->next;
                 continue;
             }
             best = m;
-            thr = head[0]->score;
-            if (out != 0 && *count < max) {
+            best_score = head[0]->score;
+            if (out != 0 && *count < max_count) {
                 out[(*count)++] = m;
             }
         }
@@ -545,7 +551,7 @@ u8 *func_L39_005BB950(f32 *org, f32 *dir, s32 mode, s32 *count, u8 **out, s32 ma
     if (out != 0) {
         if (best != 0) {
             s32 idx;
-            for (idx = 0; idx < max; idx++) {
+            for (idx = 0; idx < max_count; idx++) {
                 if (out[idx] == best) {
                     if (idx != 0) {
                         u8 *tmp = out[0];
@@ -555,11 +561,11 @@ u8 *func_L39_005BB950(f32 *org, f32 *dir, s32 mode, s32 *count, u8 **out, s32 ma
                     break;
                 }
             }
-            if (idx == max) {
+            if (idx == max_count) {
                 out[0] = best;
             }
         }
-        if (*count < max) {
+        if (*count < max_count) {
             out[*count] = 0;
         }
     }

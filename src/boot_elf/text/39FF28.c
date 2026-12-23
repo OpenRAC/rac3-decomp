@@ -470,29 +470,32 @@ extern s32 func_0038E100();
 typedef struct { u8 b[0x40]; } T_39ABB0;
 extern T_39ABB0 D_001D6CF8;
 extern u8 *D_0022CF8C[];
+/* Builds the 0x800-byte, one-bit map coverage mask in out from the 4-bit coverage image behind
+   D_0022CF8C: each output bit is set when four source rows add up to at least 8 at that column.
+   The first bit is always left clear. */
 void func_0039FF28(u8 *out) {
-    s32 acc[0x80];
-    s32 tbl2[16];
-    u8 *src;
-    u8 *o;
+    s32 column_sums[0x80];
+    s32 nibble_weights[16];
+    u8 *coverage;
+    u8 *mask;
     s32 i, j, k, m;
-    src = D_0022CF8C[0];
-    o = out;
-    *(T_39ABB0 *)tbl2 = D_001D6CF8;
+    coverage = D_0022CF8C[0];
+    mask = out;
+    *(T_39ABB0 *)nibble_weights = D_001D6CF8;
     for (i = 0; i < 0x200; i++) {
-        if (i % 4 == 0) func_0038CF58(acc, 0, 0x200);
+        if (i % 4 == 0) func_0038CF58(column_sums, 0, 0x200);
         for (k = 0; k < 0x80; k += 2) {
-            u8 b = *src++;
-            acc[k] += tbl2[b & 0xF];
-            acc[k + 1] += tbl2[b >> 4];
+            u8 pixels = *coverage++;
+            column_sums[k] += nibble_weights[pixels & 0xF];
+            column_sums[k + 1] += nibble_weights[pixels >> 4];
         }
         if (i % 4 == 3) {
             for (j = 0; j < 0x80; j++) {
-                if (acc[j] < 8) acc[j] = 0;
-                else acc[j] = 1 << (j % 8);
+                if (column_sums[j] < 8) column_sums[j] = 0;
+                else column_sums[j] = 1 << (j % 8);
             }
             for (m = 0; m < 0x80; m += 8) {
-                *o++ = (u8)acc[m] | (u8)acc[m + 1] | (u8)acc[m + 2] | (u8)acc[m + 3] | (u8)acc[m + 4] | (u8)acc[m + 5] | (u8)acc[m + 6] | (u8)acc[m + 7];
+                *mask++ = (u8)column_sums[m] | (u8)column_sums[m + 1] | (u8)column_sums[m + 2] | (u8)column_sums[m + 3] | (u8)column_sums[m + 4] | (u8)column_sums[m + 5] | (u8)column_sums[m + 6] | (u8)column_sums[m + 7];
             }
         }
     }

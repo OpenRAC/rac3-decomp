@@ -13,16 +13,18 @@ extern s32 D_L13_001DF5D8;
 __asm__(".extern D_L13_001DF5D8, 16");
 extern M_003AF7F0 *D_L13_001DF59C;
 __asm__(".extern D_L13_001DF59C, 16");
-M_003AF7F0 *func_L13_003AF7F0(s32 g) {
-    s16 *q = D_L13_0021C2A0[g];
+/* Returns the first class 0x1B39 moby in group g that is in the dormant state 0x25, or 0 if
+   there is none. */
+M_003AF7F0 *func_L13_003AF7F0(s32 group) {
+    s16 *member = D_L13_0021C2A0[group];
 
-    while ((g & 0xFF) != 0xFF && g <= D_L13_001DF5D8 && q != 0 && (q[-1] >= 0 || q == D_L13_0021C2A0[g])) {
-        M_003AF7F0 *r = &D_L13_001DF59C[*q & 0x7FFF];
-        if (r == 0) break;
-        if (r->hAA == 0x1B39 && r->b20 == 0x25) {
-            return r;
+    while ((group & 0xFF) != 0xFF && group <= D_L13_001DF5D8 && member != 0 && (member[-1] >= 0 || member == D_L13_0021C2A0[group])) {
+        M_003AF7F0 *moby = &D_L13_001DF59C[*member & 0x7FFF];
+        if (moby == 0) break;
+        if (moby->hAA == 0x1B39 && moby->b20 == 0x25) {
+            return moby;
         }
-        q++;
+        member++;
     }
     return 0;
 }
@@ -65,26 +67,28 @@ extern void func_0038D308(void *, void *);
 extern void func_0038CE20(void *, void *, f32);
 extern void func_L01_004450F0(void *, s32, s32);
 
-void func_L13_003AF8C0(Q_003AF8C0 *a0, W4_003AF8C0 *a1, f32 f, s32 a2) {
-    W4_003AF8C0 v;
-    P_003AF8C0 *p;
+/* Brings a dormant Tyhrranoid in at the given position and yaw: restores collision, starts it
+   small and transparent with a forward velocity, and enters the appearing state 0x26. */
+void func_L13_003AF8C0(Q_003AF8C0 *moby, W4_003AF8C0 *position, f32 yaw, s32 value) {
+    W4_003AF8C0 rotation;
+    P_003AF8C0 *pvars;
 
-    qzero(&v);
-    p = (P_003AF8C0 *)a0->f68;
-    v.z = f;
-    ((R_003AF8C0 *)a0)->f10 = *a1;
-    ((R_003AF8C0 *)a0)->fF0 = v;
-    func_0038D308((char *)a0 + 0xC0, &v);
-    a0->f34 = (a0->f34 & 0xFFBE);
-    a0->f34 |= a0->f24->f44 & 0x1000;
-    a0->f98 = a0->f24->f10;
-    p->f3DC = D_L13_001DE6F4;
-    a0->f2c = a0->f24->f24 * p->f3DC;
-    p->f3D8 = a2;
-    func_0038CE20((char *)p + 0x1F0, (char *)a0 + 0xC0, D_L13_001DE6F0 * 0.020000001f);
-    p->f200 = D_L13_001DE6F0 * 0.020000001f;
-    a0->b23 = (s32)(D_L13_001DE6FC * 0.020000001f * 127.0f);
-    a0->f34 |= 0x2800;
-    func_L01_004450F0(a0, 0x26, 0);
+    qzero(&rotation);
+    pvars = (P_003AF8C0 *)moby->f68;
+    rotation.z = yaw;
+    ((R_003AF8C0 *)moby)->f10 = *position;
+    ((R_003AF8C0 *)moby)->fF0 = rotation;
+    func_0038D308((char *)moby + 0xC0, &rotation);
+    moby->f34 = (moby->f34 & 0xFFBE);
+    moby->f34 |= moby->f24->f44 & 0x1000;
+    moby->f98 = moby->f24->f10;
+    pvars->f3DC = D_L13_001DE6F4;
+    moby->f2c = moby->f24->f24 * pvars->f3DC;
+    pvars->f3D8 = value;
+    func_0038CE20((char *)pvars + 0x1F0, (char *)moby + 0xC0, D_L13_001DE6F0 * 0.020000001f);
+    pvars->f200 = D_L13_001DE6F0 * 0.020000001f;
+    moby->b23 = (s32)(D_L13_001DE6FC * 0.020000001f * 127.0f);
+    moby->f34 |= 0x2800;
+    func_L01_004450F0(moby, 0x26, 0);
 }
 /* localdecomp:end func_L13_003AF8C0 */

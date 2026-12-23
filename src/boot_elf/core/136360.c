@@ -334,13 +334,13 @@ int func_00124970(void);
 /* libmpeg: frame picture done (time stamps, flags, buffer size check, output); 2.9-ee-991111 */
 typedef struct {
     u8 pad0[4];
-    int f4;
-    int f8;
-    int fC;
-    int f10;
+    int width;
+    int height;
+    int mb_width;
+    int mb_height;
     u8 pad14[4];
-    long f18;
-    long f20;
+    long pts;
+    long dts;
     int f28;
     int f2C;
     int f30;
@@ -401,79 +401,87 @@ typedef struct {
     Out_136360 *f868;
 } S_136360;
 
-static __inline__ void ts_136360(S_136360 *s, long *pa, long *pb, long *pc, In_136360 *in)
+/* Works out the timestamps and flags to report for a decoded picture. A picture with no PTS may
+   get one extrapolated from the previous picture and its field count, and a pending forced PTS
+   overrides both. */
+static __inline__ void ts_136360(S_136360 *work, long *pts, long *dts, long *flags, In_136360 *picture)
 {
-    int n;
-    int odd;
-    int b;
+    int field_count;
+    int carry;
+    int odd_count;
 
-    if (s->f8C && in->f18 < 0 && s->f98 >= 0) {
-            n = s->fA0;
-            b = n & 1;
-            { long q = s->f90 & 1; long r = s->f9C & 1; odd = b & r & q; }
-            *pa = s->f98 + ((int)((s->f90 * n) >> 1) + odd);
-            if (b & s->f90) {
-                s->f9C++;
+    if (work->f8C && picture->pts < 0 && work->f98 >= 0) {
+            field_count = work->fA0;
+            odd_count = field_count & 1;
+            { long q = work->f90 & 1; long r = work->f9C & 1; carry = odd_count & r & q; }
+            *pts = work->f98 + ((int)((work->f90 * field_count) >> 1) + carry);
+            if (odd_count & work->f90) {
+                work->f9C++;
             }
     } else {
-        *pa = in->f18;
+        *pts = picture->pts;
     }
-    if (s->f108 == 2 && s->f100 >= 0) {
-        *pa = s->f100;
-        s->f108 = 0;
-        s->f100 = -1;
+    if (work->f108 == 2 && work->f100 >= 0) {
+        *pts = work->f100;
+        work->f108 = 0;
+        work->f100 = -1;
     }
-    *pb = in->f20;
-    *pc = (long)in->f34 << 8 | (long)in->f38 << 7 | (long)in->f3C << 6 | (long)in->f40 << 5 | (long)in->f30 << 3 | in->f2C;
+    *dts = picture->dts;
+    *flags = (long)picture->f34 << 8 | (long)picture->f38 << 7 | (long)picture->f3C << 6 | (long)picture->f40 << 5 | (long)picture->f30 << 3 | picture->f2C;
 }
 
-static __inline__ int chk_136360(S_136360 *s, In_136360 *a1)
+/* Checks that the picture fits the output buffer (by width and height, or by macroblock count)
+   and reports an error if not. Returns nonzero if it fits. */
+static __inline__ int chk_136360(S_136360 *work, In_136360 *picture)
 {
     extern s32 func_00121718();
     extern char D_00152198[];
     char buf[0x100];
-    int ok;
+    int fits;
 
-    if (s->fF4) {
-        ok = s->fF0 >= a1->f4 && s->fF4 >= a1->f8;
+    if (work->fF4) {
+        fits = work->fF0 >= picture->width && work->fF4 >= picture->height;
     } else {
-        ok = s->fF8 >= a1->fC * a1->f10;
+        fits = work->fF8 >= picture->mb_width * picture->mb_height;
     }
-    if (!ok) {
-        func_00121718(buf, 0x100, D_00152198, a1->f4, a1->f8);
-        func_0013A0F8(s, buf);
+    if (!fits) {
+        func_00121718(buf, 0x100, D_00152198, picture->width, picture->height);
+        func_0013A0F8(work, buf);
     }
-    return ok;
+    return fits;
 }
 
-void func_00136360(S_136360 *s, In_136360 *a1)
+/* Outputs a decoded frame picture: fills in its timestamps, flags and display fields and, if it
+   fits the output buffer, converts or copies it there and records the sequence's first frame
+   number. */
+void func_00136360(S_136360 *work, In_136360 *picture)
 {
     extern void func_00136D50();
     extern void func_001360D0();
     extern u32 D_001416C0[];
 
-    ts_136360(s, &s->f868->ts[0].a, &s->f868->ts[0].b, &s->f868->ts[0].c, a1);
-    s->f98 = s->f868->ts[0].a;
-    s->fA0 = D_001416C0[(int)(s->f868->ts[0].c >> 5) & 0xF];
-    s->fE0 = a1->f5C;
-    s->fE4 = a1->f60;
-    s->fC8 = a1->f44;
-    s->fCC = a1->f48;
-    s->fD0 = a1->f4C;
-    s->fD4 = a1->f50;
-    s->fD8 = a1->f54;
-    s->fDC = a1->f58;
-    if (chk_136360(s, a1) && a1->f28 == 1) {
-        if (s->fC4) {
-            func_00136D50(s, a1);
+    ts_136360(work, &work->f868->ts[0].a, &work->f868->ts[0].b, &work->f868->ts[0].c, picture);
+    work->f98 = work->f868->ts[0].a;
+    work->fA0 = D_001416C0[(int)(work->f868->ts[0].c >> 5) & 0xF];
+    work->fE0 = picture->f5C;
+    work->fE4 = picture->f60;
+    work->fC8 = picture->f44;
+    work->fCC = picture->f48;
+    work->fD0 = picture->f4C;
+    work->fD4 = picture->f50;
+    work->fD8 = picture->f54;
+    work->fDC = picture->f58;
+    if (chk_136360(work, picture) && picture->f28 == 1) {
+        if (work->fC4) {
+            func_00136D50(work, picture);
         } else {
-            func_001360D0(s, a1);
+            func_001360D0(work, picture);
         }
-        if (s->f8 != 2) {
-            s->f8 = 2;
-            s->fC0 = s->f128;
+        if (work->f8 != 2) {
+            work->f8 = 2;
+            work->fC0 = work->f128;
         }
-        s->f834 = 1;
+        work->f834 = 1;
     }
 }
 /* localdecomp:end func_00136360 */

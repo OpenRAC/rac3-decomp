@@ -76,18 +76,20 @@ extern s32 func_003E8710(s32, void *);
 extern s32 func_L01_00518480(s32, s32, s32, s32, s32, s32, s32, s32, s32);
 extern S_0048EEC8 D_00160C40_0048EEC8;
 
+/* Start callback of the map screen: builds the frame, button legends, planet name, map image and
+   outlines, and gives an image loader its buffers for the planet picture. */
 void func_L01_0048EEC8(void) {
     f32 scale = 0.8f;
     f32 left = 0.1f;
     f32 top = 0.785f;
     f32 right = 0.9f;
     f32 bottom = 0.825f;
-    f32 barX = 0.5f;
-    f32 barY = 0.827f;
-    f32 barW = 0.0035f;
-    f32 barH = 0.006f;
-    s32 p;
-    s32 q;
+    f32 box_x = 0.5f;
+    f32 box_width = 0.827f;
+    f32 bar_width = 0.0035f;
+    f32 bar_height = 0.006f;
+    s32 load_buffer;
+    s32 unpack_buffer;
 
     func_003B9298(0x10, 0xD000B, 0xD0002, 0xD0003, 0xD0004, 0xD0000, 0xD0001, 0xD0005,
         0xD0008, func_00381FF0(0x116), 0xD0006, 0x15C6, 0xD0007, 0x177, 7.5f);
@@ -111,13 +113,13 @@ void func_L01_0048EEC8(void) {
     func_003E7AC8(0x180007, 1);
     func_L01_00516B90(0x180007, 2, 3);
     func_003E7F20(0x180007, 1);
-    func_003E9270(0x180004, 0x332299DE, barX, 0.25f, barY, 0.225f, barW, barH);
-    func_003E9270(0x180005, 0x332299DE, barX, 0.615f, barY, 0.4935f, barW, barH);
+    func_003E9270(0x180004, 0x332299DE, box_x, 0.25f, box_width, 0.225f, bar_width, bar_height);
+    func_003E9270(0x180005, 0x332299DE, box_x, 0.615f, box_width, 0.4935f, bar_width, bar_height);
     func_003E9138(0x180006, 0x80808080, 0, 0.5025f, 0.251f, 0.818f, 0.21225f);
     func_L01_00516AA0(0x180006, 0x8000, 1);
-    p = (D_L01_001D8D08 + 15) & 0xFFFFFFF0;
-    q = (p + 0x8000 + 15) & 0xFFFFFFF0;
-    func_003B4528(func_003B42F8(0), p, q, D_00160C40_0048EEC8.f4954, (s32)D_00160C40_0048EEC8.f7080);
+    load_buffer = (D_L01_001D8D08 + 15) & 0xFFFFFFF0;
+    unpack_buffer = (load_buffer + 0x8000 + 15) & 0xFFFFFFF0;
+    func_003B4528(func_003B42F8(0), load_buffer, unpack_buffer, D_00160C40_0048EEC8.f4954, (s32)D_00160C40_0048EEC8.f7080);
     func_003E8710(0x180006, func_003B42F8(0));
     func_L01_00518480(0x180001, 0x180002, 0x180003, 0x180008, 0x180009, 0x180006, 0x180007, 0x180004, 0x180005);
 }
@@ -128,17 +130,20 @@ extern s16 D_001CCFD4[];
 extern u8 *D_001D52FC_0048F390;
 extern void func_L01_0048F4E0(void);
 extern void func_L01_00516090_0048F390(void *);
-void func_L01_0048F390(void *a0) {
+/* Update callback of the map screen: refreshes the map, then leaves on Start, Select or Triangle
+   when D_001CCFD4 is zero (probably no disc read pending), or goes to the mission screen on
+   Square. */
+void func_L01_0048F390(void *screen) {
     func_L01_0047EC88();
     func_L01_0048F4E0();
     if ((*(s32 *)(D_001D52FC_0048F390 + 0x1C4) & 0xD10) && D_001CCFD4[0] == 0) {
         func_L01_00517748(func_L01_0047EBE0());
-        func_L01_00516090_0048F390(a0);
+        func_L01_00516090_0048F390(screen);
         return;
     }
     if (*(s32 *)(D_001D52FC_0048F390 + 0x1C4) & 0x80) {
         func_L01_00517748((void *)func_L01_0048EE70());
-        func_L01_00516090_0048F390(a0);
+        func_L01_00516090_0048F390(screen);
     }
 }
 /* localdecomp:end func_L01_0048F390 */

@@ -311,17 +311,20 @@ extern s32 func_003A2B50();
 extern s32 func_003A2AF0();
 extern void func_0038D068();
 extern void func_0039C600();
+/* Resets progress for a new game: reads the initial save image from disc and unpacks it, keeping
+   the 0xBC bytes at D_00143950 (probably the player's settings). Then sets the current level to
+   1 and clears assorted state. */
 void func_0039C6E0(void) {
-    u8 buf[0xBC];
-    u8 *p;
-    u8 *q;
-    func_003932E8(D_160C40_0039C6E0.f664 << 11, &p);
+    u8 kept_settings[0xBC];
+    u8 *disc_data;
+    u8 *initial_save;
+    func_003932E8(D_160C40_0039C6E0.f664 << 11, &disc_data);
     func_003A2B50(1);
-    func_003A2AF0(p, D_160C40_0039C6E0.f660 + D_160C40_0039C6E0.f64C, D_160C40_0039C6E0.f664);
-    q = p + *(s32 *)(p + 0x10);
-    func_0038D068(buf, D_00143950_0039C6E0, 0xBC);
-    func_0039C600(q);
-    func_0038D068(D_00143950_0039C6E0, buf, 0xBC);
+    func_003A2AF0(disc_data, D_160C40_0039C6E0.f660 + D_160C40_0039C6E0.f64C, D_160C40_0039C6E0.f664);
+    initial_save = disc_data + *(s32 *)(disc_data + 0x10);
+    func_0038D068(kept_settings, D_00143950_0039C6E0, 0xBC);
+    func_0039C600(initial_save);
+    func_0038D068(D_00143950_0039C6E0, kept_settings, 0xBC);
     D_001D545C_0039C6E0 = 1;
     if (D_142430_0039C6E0.f17C != 0) D_142430_0039C6E0.f17C = 0;
     if (D_142430_0039C6E0.f18 >= 0) D_142430_0039C6E0.f18 = -1;

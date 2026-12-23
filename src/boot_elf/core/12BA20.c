@@ -147,12 +147,15 @@ extern s32 D_00140AC0;
 extern char D_001514F0[];
 extern char D_00151508[];
 
+/* Starts reading sectors from the disc, beginning at sector lsn, into buf. mode holds the retry
+   count, spindle control and data pattern; the pattern sets the sector size (2048, 2328 or 2340
+   bytes). Returns 1 if the read was queued and 0 otherwise. */
 s32 func_0012BA20(s32 lsn, s32 sectors, s32 buf, u8 *mode)
 {
     extern s32 func_0012B000();
     extern s32 func_0012AEA8();
     extern void func_0012AB88();
-    Cmd_0012BA20 *c = &D_0013FA00;
+    Cmd_0012BA20 *cmd = &D_0013FA00;
     s32 size;
 
     if (!(D_0013F938 & 1)) {
@@ -163,14 +166,14 @@ s32 func_0012BA20(s32 lsn, s32 sectors, s32 buf, u8 *mode)
     if (!func_0012AEA8(4)) {
         return 0;
     }
-    c->lsn = lsn;
-    c->sectors = sectors;
-    c->buf = buf;
-    c->mode[0] = mode[0];
-    c->mode[1] = mode[1];
-    c->mode[2] = mode[2];
-    c->dma = D_00140A00;
-    c->result = &D_00140AC0;
+    cmd->lsn = lsn;
+    cmd->sectors = sectors;
+    cmd->buf = buf;
+    cmd->mode[0] = mode[0];
+    cmd->mode[1] = mode[1];
+    cmd->mode[2] = mode[2];
+    cmd->dma = D_00140A00;
+    cmd->result = &D_00140AC0;
     switch (mode[2]) {
     case 1:
         size = sectors * 0x918;
@@ -188,14 +191,14 @@ s32 func_0012BA20(s32 lsn, s32 sectors, s32 buf, u8 *mode)
         func_00121F38(buf, size);
     }
     func_00121F38(D_00140A00, 0x90);
-    func_00121F38(c, 0x18);
+    func_00121F38(cmd, 0x18);
     func_00121F38(&D_00140AC0, 4);
     if (D_0013F910 > 0) {
         func_00121760(D_001514F0);
     }
     D_0013F960 = 1;
     D_0013F934 = 1;
-    if (func_00122810(&D_00140AD0, 1, 1, c, 0x18, 0, 0, func_0012AB88, D_00140A00) < 0) {
+    if (func_00122810(&D_00140AD0, 1, 1, cmd, 0x18, 0, 0, func_0012AB88, D_00140A00) < 0) {
         D_0013F960 = 0;
         D_0013F934 = 0;
         func_0011EE40(D_0013F928);

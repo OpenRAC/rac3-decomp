@@ -22,78 +22,81 @@ static __inline__ s32 nearest_003BD560(VList_003BD560 *l) {
     return func_L06_004591F8(&v, l, 0);
 }
 
-s32 func_L09_003BD560(u8 *a0, s32 a1, s32 a2, s32 a3, s32 a4) {
-    s32 *list = (s32 *)a1;
+/* Sends the boss along the next leg of its stored route, replanning first if the hero has moved
+   so that another path is now the right destination (mode 0: nearest to him, mode 1: farthest).
+   Returns 1 only in mode 2 when the route is used up. */
+s32 func_L09_003BD560(u8 *boss, s32 path_ids, s32 path_count, s32 links, s32 mode) {
+    s32 *list = (s32 *)path_ids;
 
-    if (a4 == 0) {
-        VList_003BD560 *l;
+    if (mode == 0) {
+        VList_003BD560 *path;
         s32 i;
         s32 best;
-        f32 bd;
-        f32 d;
-        bd = 1e11f;
+        f32 best_distance;
+        f32 distance;
+        best_distance = 1e11f;
         best = -1;
-        for (i = 0; i < a2; i++) {
-            l = (VList_003BD560 *)D_L09_0021E640[list[i]];
-            d = func_0038CF38(&D_001A4C60, &l->v[nearest_003BD560(l)]);
-            if (d < bd) {
-                bd = d;
+        for (i = 0; i < path_count; i++) {
+            path = (VList_003BD560 *)D_L09_0021E640[list[i]];
+            distance = func_0038CF38(&D_001A4C60, &path->v[nearest_003BD560(path)]);
+            if (distance < best_distance) {
+                best_distance = distance;
                 best = i;
             }
         }
         if (D_L09_002A29E0[0].node != best) {
-            func_L09_003BC450(a0, a1, a2, a3, a4);
+            func_L09_003BC450(boss, path_ids, path_count, links, mode);
             return 0;
         }
-    } else if (a4 == 1) {
-        VList_003BD560 *l;
+    } else if (mode == 1) {
+        VList_003BD560 *path;
         s32 i;
         s32 j;
         s32 best;
-        f32 bd;
-        f32 d;
-        f32 m;
-        bd = 0.0f;
+        f32 best_distance;
+        f32 distance;
+        f32 farthest;
+        best_distance = 0.0f;
         best = -1;
-        for (i = 0; i < a2; i++) {
-            l = (VList_003BD560 *)D_L09_0021E640[list[i]];
-            m = 0.0f;
-            for (j = 0; j < l->count; j++) {
-                d = func_0038CF38(&D_001A4C60, &l->v[j]);
-                if (m < d) {
-                    m = d;
+        for (i = 0; i < path_count; i++) {
+            path = (VList_003BD560 *)D_L09_0021E640[list[i]];
+            farthest = 0.0f;
+            for (j = 0; j < path->count; j++) {
+                distance = func_0038CF38(&D_001A4C60, &path->v[j]);
+                if (farthest < distance) {
+                    farthest = distance;
                 }
             }
-            if (bd < m) {
+            if (best_distance < farthest) {
                 best = i;
-                bd = m;
+                best_distance = farthest;
             }
         }
         if (D_L09_002A29E0[0].node != best) {
-            func_L09_003BC450(a0, a1, a2, a3, a4);
+            func_L09_003BC450(boss, path_ids, path_count, links, mode);
             return 0;
         }
     }
     {
-        PathSearchEntry tmp;
+        PathSearchEntry leg;
         s32 k;
 
         for (k = 0; k < 10; k++) {
             if (D_L09_002A29E0[k].node == -1) {
                 if (k != 0) {
                     PathSearchEntry *prev = &D_L09_002A29E0[k - 1];
-                    tmp = *prev;
+                    leg = *prev;
                     D_L09_002A29E0[k - 1].node = -1;
                     break;
                 }
-                if (a4 == 2) {
+                if (mode == 2) {
                     return 1;
                 }
-                func_L09_003BC450(a0, a1, a2, a3, a4);
+                func_L09_003BC450(boss, path_ids, path_count, links, mode);
                 return 0;
             }
         }
-        func_L03_00449C30(a0, list[tmp.node], tmp.exit, tmp.entry);
+        func_L03_00449C30(boss, list[leg.node], leg.exit, leg.entry);
         return 0;
     }
 }

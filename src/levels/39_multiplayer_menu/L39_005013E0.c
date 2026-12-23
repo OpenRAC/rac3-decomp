@@ -190,92 +190,93 @@ typedef struct DSA_005017A0 {
     void *pub_key;
 } DSA_005017A0;
 
-/* OpenSSL's d2i_DSAPublicKey (its p/pub_key mix-up included) */
-/* d2i_DSAPublicKey: Decodes a DER DSA public key: a SEQUENCE of the INTEGERs public value, p, q and g (with OpenSSL's own p and public value mix-up kept).
- * Parameters: arg0 an optional in/out DSA object, arg1 the in/out read pointer, arg2 the bytes available.
- * Returns the DSA object, or 0 on error. */
-s32 func_L39_005017A0(s32 arg0, s32 arg1, s32 arg2) {
-    DSA_005017A0 **a = (DSA_005017A0 **)arg0;
-    s64 length = arg2;
-    s32 i = 0x82;
-    ASN1_STRING_005013E0 *bs;
-    DSA_005017A0 *ret = 0;
-    ASN1_CTX_005013E0 c;
+/* d2i_DSAPublicKey: decodes a DER DSA public key into a DSA object. Input starting with an
+   INTEGER tag holds only the public value; otherwise it is a SEQUENCE of the INTEGERs public
+   value, p, q and g (with OpenSSL's own mix-up of p and the public value kept). Parameters:
+   key_addr an optional in/out DSA object, read_ptr_addr the in/out read pointer, available the
+   bytes left. Returns the DSA object, or 0 on error. */
+s32 func_L39_005017A0(s32 key_addr, s32 read_ptr_addr, s32 available) {
+    DSA_005017A0 **key_ref = (DSA_005017A0 **)key_addr;
+    s64 length = available;
+    s32 reason = 0x82;
+    ASN1_STRING_005013E0 *integer;
+    DSA_005017A0 *dsa = 0;
+    ASN1_CTX_005013E0 asn1;
 
-    c.error = 4;
-    bs = 0;
-    c.pp = (u8 **)arg1;
-    c.q = *(u8 **)arg1;
-    if (a == 0 || *a == 0) {
-        if ((ret = (DSA_005017A0 *)func_L39_004DD808()) == 0) {
-            c.line = 0x24;
+    asn1.error = 4;
+    integer = 0;
+    asn1.pp = (u8 **)read_ptr_addr;
+    asn1.q = *(u8 **)read_ptr_addr;
+    if (key_ref == 0 || *key_ref == 0) {
+        if ((dsa = (DSA_005017A0 *)func_L39_004DD808()) == 0) {
+            asn1.line = 0x24;
             goto err;
         }
     } else {
-        ret = *a;
+        dsa = *key_ref;
     }
-    c.p = *(u8 **)arg1;
-    c.max = (length == 0) ? 0 : c.p + length;
-    if (length != 0 && (*c.p & ~0x20) == 2) {
-        c.slen = length;
-        c.q = c.p;
-        if (func_L39_004F94F0(&bs, &c.p, c.slen) == 0) {
-            c.line = 0x2B;
+    asn1.p = *(u8 **)read_ptr_addr;
+    asn1.max = (length == 0) ? 0 : asn1.p + length;
+    if (length != 0 && (*asn1.p & ~0x20) == 2) {
+        asn1.slen = length;
+        asn1.q = asn1.p;
+        if (func_L39_004F94F0(&integer, &asn1.p, asn1.slen) == 0) {
+            asn1.line = 0x2B;
             goto err;
         }
-        c.slen -= (c.p - c.q);
-        if ((ret->pub_key = func_L39_004FC780(bs->data, bs->length, ret->pub_key)) == 0) goto err_bn;
-        ret->write_params = 0;
+        asn1.slen -= (asn1.p - asn1.q);
+        if ((dsa->pub_key = func_L39_004FC780(integer->data, integer->length, dsa->pub_key)) == 0) goto err_bn;
+        dsa->write_params = 0;
     } else {
-        if (!func_L39_004FA2A8(&c, &length)) {
-            c.line = 0x32;
+        if (!func_L39_004FA2A8(&asn1, &length)) {
+            asn1.line = 0x32;
             goto err;
         }
-        c.q = c.p;
-        if (func_L39_004F94F0(&bs, &c.p, c.slen) == 0) {
-            c.line = 0x33;
+        asn1.q = asn1.p;
+        if (func_L39_004F94F0(&integer, &asn1.p, asn1.slen) == 0) {
+            asn1.line = 0x33;
             goto err;
         }
-        c.slen -= (c.p - c.q);
-        if ((ret->pub_key = func_L39_004FC780(bs->data, bs->length, ret->p)) == 0) goto err_bn;
-        c.q = c.p;
-        if (func_L39_004F94F0(&bs, &c.p, c.slen) == 0) {
-            c.line = 0x38;
+        asn1.slen -= (asn1.p - asn1.q);
+        if ((dsa->pub_key = func_L39_004FC780(integer->data, integer->length, dsa->p)) == 0) goto err_bn;
+        asn1.q = asn1.p;
+        if (func_L39_004F94F0(&integer, &asn1.p, asn1.slen) == 0) {
+            asn1.line = 0x38;
             goto err;
         }
-        c.slen -= (c.p - c.q);
-        if ((ret->p = func_L39_004FC780(bs->data, bs->length, ret->p)) == 0) goto err_bn;
-        c.q = c.p;
-        if (func_L39_004F94F0(&bs, &c.p, c.slen) == 0) {
-            c.line = 0x3B;
+        asn1.slen -= (asn1.p - asn1.q);
+        if ((dsa->p = func_L39_004FC780(integer->data, integer->length, dsa->p)) == 0) goto err_bn;
+        asn1.q = asn1.p;
+        if (func_L39_004F94F0(&integer, &asn1.p, asn1.slen) == 0) {
+            asn1.line = 0x3B;
             goto err;
         }
-        c.slen -= (c.p - c.q);
-        if ((ret->q = func_L39_004FC780(bs->data, bs->length, ret->q)) == 0) goto err_bn;
-        c.q = c.p;
-        if (func_L39_004F94F0(&bs, &c.p, c.slen) == 0) {
-            c.line = 0x3E;
+        asn1.slen -= (asn1.p - asn1.q);
+        if ((dsa->q = func_L39_004FC780(integer->data, integer->length, dsa->q)) == 0) goto err_bn;
+        asn1.q = asn1.p;
+        if (func_L39_004F94F0(&integer, &asn1.p, asn1.slen) == 0) {
+            asn1.line = 0x3E;
             goto err;
         }
-        c.slen -= (c.p - c.q);
-        if ((ret->g = func_L39_004FC780(bs->data, bs->length, ret->g)) == 0) goto err_bn;
-        ret->write_params = 1;
+        asn1.slen -= (asn1.p - asn1.q);
+        if ((dsa->g = func_L39_004FC780(integer->data, integer->length, dsa->g)) == 0) goto err_bn;
+        dsa->write_params = 1;
     }
-    func_L39_004FA4E8(bs);
-    bs = 0;
-    if (!func_L39_004FA228(&c)) {
-        c.line = 0x46;
+    func_L39_004FA4E8(integer);
+    integer = 0;
+    if (!func_L39_004FA228(&asn1)) {
+        asn1.line = 0x46;
         goto err;
     }
-    *(u8 **)arg1 = c.p;
-    if (a != 0) *a = ret;
-    return (s32)ret;
+    *(u8 **)read_ptr_addr = asn1.p;
+    if (key_ref != 0) *key_ref = dsa;
+    return (s32)dsa;
 err_bn:
-    i = 0x803;
+    reason = 0x803;
 err:
-    func_L39_004BC6C8(0xD, 0x8B, i, 0, 0);
-    if (ret != 0 && (a == 0 || *a != ret)) func_L39_004DDA88((DSA_005013E0 *)ret);
-    if (bs != 0) func_L39_004FA4E8(bs);
+    func_L39_004BC6C8(0xD, 0x8B, reason, 0, 0);
+    if (dsa != 0 && (key_ref == 0 || *key_ref != dsa)) func_L39_004DDA88((DSA_005013E0 *)dsa);
+    if (integer != 0) func_L39_004FA4E8(integer);
     return 0;
 }
 /* localdecomp:end func_L39_005017A0 */
@@ -288,107 +289,111 @@ typedef struct S_00501B08 {
 
 extern S_00501B08 *func_L39_004DBA08(void);
 
+/* des_encrypt: encrypts or decrypts one 64-bit DES block in place with the key schedule, using
+   the eight SP tables; enc only chooses the order of the subkeys. Parameters: data the block, ks
+   the key schedule, enc 1 to encrypt, 0 to decrypt. */
 /* OpenSSL's DES_encrypt1 (DES_LONG is 64-bit here) */
 /* des_encrypt: One DES block pass over a 64-bit block with the key schedule, in place. enc selects encryption or decryption (the subkey order). Uses the eight SP tables.
  * Parameters: data the block, ks the key schedule, enc 1 to encrypt, 0 to decrypt. */
 void func_L39_00501B08(u64 *data, u64 *ks, s32 enc) {
-    u64 l, r, tt, u, t;
-    u64 *s;
+    u64 left, right, swap, even_word, odd_word;
+    u64 *subkeys;
     s32 i;
 
-    l = data[0];
-    r = data[1];
-    tt = ((r >> 4) ^ l) & 0x0F0F0F0F; l ^= tt; r ^= tt << 4;
-    tt = ((l >> 16) ^ r) & 0x0000FFFF; r ^= tt; l ^= tt << 16;
-    tt = ((r >> 2) ^ l) & 0x33333333; l ^= tt; r ^= tt << 2;
-    tt = ((l >> 8) ^ r) & 0x00FF00FF; r ^= tt; l ^= tt << 8;
-    tt = ((r >> 1) ^ l) & 0x55555555; l ^= tt; r ^= tt << 1;
-    l = ((l >> 29) + (l << 3)) & 0xFFFFFFFF;
-    r = ((r >> 29) + (r << 3)) & 0xFFFFFFFF;
+    left = data[0];
+    right = data[1];
+    /* Initial permutation as five bit-group swaps; the mirror image at the end undoes it. */
+    swap = ((right >> 4) ^ left) & 0x0F0F0F0F; left ^= swap; right ^= swap << 4;
+    swap = ((left >> 16) ^ right) & 0x0000FFFF; right ^= swap; left ^= swap << 16;
+    swap = ((right >> 2) ^ left) & 0x33333333; left ^= swap; right ^= swap << 2;
+    swap = ((left >> 8) ^ right) & 0x00FF00FF; right ^= swap; left ^= swap << 8;
+    swap = ((right >> 1) ^ left) & 0x55555555; left ^= swap; right ^= swap << 1;
+    left = ((left >> 29) + (left << 3)) & 0xFFFFFFFF;
+    right = ((right >> 29) + (right << 3)) & 0xFFFFFFFF;
     if (enc) {
-        s = ks;
+        subkeys = ks;
         for (i = 0; i < 32; i += 8) {
         {
         S_00501B08 *sp = func_L39_004DBA08();
-        u = l ^ s[0];
-        t = l ^ s[1];
-        t = (t >> 4) + (t << 28);
-        r ^= sp->sp[0][(s32)((u >> 2) & 0x3F)] ^ sp->sp[2][(s32)((u >> 10) & 0x3F)] ^ sp->sp[4][(s32)((u >> 18) & 0x3F)] ^ sp->sp[6][(s32)((u >> 26) & 0x3F)]
-            ^ sp->sp[1][(s32)((t >> 2) & 0x3F)] ^ sp->sp[3][(s32)((t >> 10) & 0x3F)] ^ sp->sp[5][(s32)((t >> 18) & 0x3F)] ^ sp->sp[7][(s32)((t >> 26) & 0x3F)];
+        even_word = left ^ subkeys[0];
+        odd_word = left ^ subkeys[1];
+        odd_word = (odd_word >> 4) + (odd_word << 28);
+        right ^= sp->sp[0][(s32)((even_word >> 2) & 0x3F)] ^ sp->sp[2][(s32)((even_word >> 10) & 0x3F)] ^ sp->sp[4][(s32)((even_word >> 18) & 0x3F)] ^ sp->sp[6][(s32)((even_word >> 26) & 0x3F)]
+            ^ sp->sp[1][(s32)((odd_word >> 2) & 0x3F)] ^ sp->sp[3][(s32)((odd_word >> 10) & 0x3F)] ^ sp->sp[5][(s32)((odd_word >> 18) & 0x3F)] ^ sp->sp[7][(s32)((odd_word >> 26) & 0x3F)];
         }
         {
         S_00501B08 *sp = func_L39_004DBA08();
-        u = r ^ s[2];
-        t = r ^ s[3];
-        t = (t >> 4) + (t << 28);
-        l ^= sp->sp[0][(s32)((u >> 2) & 0x3F)] ^ sp->sp[2][(s32)((u >> 10) & 0x3F)] ^ sp->sp[4][(s32)((u >> 18) & 0x3F)] ^ sp->sp[6][(s32)((u >> 26) & 0x3F)]
-            ^ sp->sp[1][(s32)((t >> 2) & 0x3F)] ^ sp->sp[3][(s32)((t >> 10) & 0x3F)] ^ sp->sp[5][(s32)((t >> 18) & 0x3F)] ^ sp->sp[7][(s32)((t >> 26) & 0x3F)];
+        even_word = right ^ subkeys[2];
+        odd_word = right ^ subkeys[3];
+        odd_word = (odd_word >> 4) + (odd_word << 28);
+        left ^= sp->sp[0][(s32)((even_word >> 2) & 0x3F)] ^ sp->sp[2][(s32)((even_word >> 10) & 0x3F)] ^ sp->sp[4][(s32)((even_word >> 18) & 0x3F)] ^ sp->sp[6][(s32)((even_word >> 26) & 0x3F)]
+            ^ sp->sp[1][(s32)((odd_word >> 2) & 0x3F)] ^ sp->sp[3][(s32)((odd_word >> 10) & 0x3F)] ^ sp->sp[5][(s32)((odd_word >> 18) & 0x3F)] ^ sp->sp[7][(s32)((odd_word >> 26) & 0x3F)];
         }
         {
         S_00501B08 *sp = func_L39_004DBA08();
-        u = l ^ s[4];
-        t = l ^ s[5];
-        t = (t >> 4) + (t << 28);
-        r ^= sp->sp[0][(s32)((u >> 2) & 0x3F)] ^ sp->sp[2][(s32)((u >> 10) & 0x3F)] ^ sp->sp[4][(s32)((u >> 18) & 0x3F)] ^ sp->sp[6][(s32)((u >> 26) & 0x3F)]
-            ^ sp->sp[1][(s32)((t >> 2) & 0x3F)] ^ sp->sp[3][(s32)((t >> 10) & 0x3F)] ^ sp->sp[5][(s32)((t >> 18) & 0x3F)] ^ sp->sp[7][(s32)((t >> 26) & 0x3F)];
+        even_word = left ^ subkeys[4];
+        odd_word = left ^ subkeys[5];
+        odd_word = (odd_word >> 4) + (odd_word << 28);
+        right ^= sp->sp[0][(s32)((even_word >> 2) & 0x3F)] ^ sp->sp[2][(s32)((even_word >> 10) & 0x3F)] ^ sp->sp[4][(s32)((even_word >> 18) & 0x3F)] ^ sp->sp[6][(s32)((even_word >> 26) & 0x3F)]
+            ^ sp->sp[1][(s32)((odd_word >> 2) & 0x3F)] ^ sp->sp[3][(s32)((odd_word >> 10) & 0x3F)] ^ sp->sp[5][(s32)((odd_word >> 18) & 0x3F)] ^ sp->sp[7][(s32)((odd_word >> 26) & 0x3F)];
         }
         {
         S_00501B08 *sp = func_L39_004DBA08();
-        u = r ^ s[6];
-        t = r ^ s[7];
-        t = (t >> 4) + (t << 28);
-        l ^= sp->sp[0][(s32)((u >> 2) & 0x3F)] ^ sp->sp[2][(s32)((u >> 10) & 0x3F)] ^ sp->sp[4][(s32)((u >> 18) & 0x3F)] ^ sp->sp[6][(s32)((u >> 26) & 0x3F)]
-            ^ sp->sp[1][(s32)((t >> 2) & 0x3F)] ^ sp->sp[3][(s32)((t >> 10) & 0x3F)] ^ sp->sp[5][(s32)((t >> 18) & 0x3F)] ^ sp->sp[7][(s32)((t >> 26) & 0x3F)];
+        even_word = right ^ subkeys[6];
+        odd_word = right ^ subkeys[7];
+        odd_word = (odd_word >> 4) + (odd_word << 28);
+        left ^= sp->sp[0][(s32)((even_word >> 2) & 0x3F)] ^ sp->sp[2][(s32)((even_word >> 10) & 0x3F)] ^ sp->sp[4][(s32)((even_word >> 18) & 0x3F)] ^ sp->sp[6][(s32)((even_word >> 26) & 0x3F)]
+            ^ sp->sp[1][(s32)((odd_word >> 2) & 0x3F)] ^ sp->sp[3][(s32)((odd_word >> 10) & 0x3F)] ^ sp->sp[5][(s32)((odd_word >> 18) & 0x3F)] ^ sp->sp[7][(s32)((odd_word >> 26) & 0x3F)];
         }
-            s += 8;
+            subkeys += 8;
         }
     } else {
-        s = ks + 30;
+        subkeys = ks + 30;
         for (i = 30; i > 0; i -= 8) {
         {
         S_00501B08 *sp = func_L39_004DBA08();
-        u = l ^ s[0];
-        t = l ^ s[1];
-        t = (t >> 4) + (t << 28);
-        r ^= sp->sp[0][(s32)((u >> 2) & 0x3F)] ^ sp->sp[2][(s32)((u >> 10) & 0x3F)] ^ sp->sp[4][(s32)((u >> 18) & 0x3F)] ^ sp->sp[6][(s32)((u >> 26) & 0x3F)]
-            ^ sp->sp[1][(s32)((t >> 2) & 0x3F)] ^ sp->sp[3][(s32)((t >> 10) & 0x3F)] ^ sp->sp[5][(s32)((t >> 18) & 0x3F)] ^ sp->sp[7][(s32)((t >> 26) & 0x3F)];
+        even_word = left ^ subkeys[0];
+        odd_word = left ^ subkeys[1];
+        odd_word = (odd_word >> 4) + (odd_word << 28);
+        right ^= sp->sp[0][(s32)((even_word >> 2) & 0x3F)] ^ sp->sp[2][(s32)((even_word >> 10) & 0x3F)] ^ sp->sp[4][(s32)((even_word >> 18) & 0x3F)] ^ sp->sp[6][(s32)((even_word >> 26) & 0x3F)]
+            ^ sp->sp[1][(s32)((odd_word >> 2) & 0x3F)] ^ sp->sp[3][(s32)((odd_word >> 10) & 0x3F)] ^ sp->sp[5][(s32)((odd_word >> 18) & 0x3F)] ^ sp->sp[7][(s32)((odd_word >> 26) & 0x3F)];
         }
         {
         S_00501B08 *sp = func_L39_004DBA08();
-        u = r ^ s[-2];
-        t = r ^ s[-1];
-        t = (t >> 4) + (t << 28);
-        l ^= sp->sp[0][(s32)((u >> 2) & 0x3F)] ^ sp->sp[2][(s32)((u >> 10) & 0x3F)] ^ sp->sp[4][(s32)((u >> 18) & 0x3F)] ^ sp->sp[6][(s32)((u >> 26) & 0x3F)]
-            ^ sp->sp[1][(s32)((t >> 2) & 0x3F)] ^ sp->sp[3][(s32)((t >> 10) & 0x3F)] ^ sp->sp[5][(s32)((t >> 18) & 0x3F)] ^ sp->sp[7][(s32)((t >> 26) & 0x3F)];
+        even_word = right ^ subkeys[-2];
+        odd_word = right ^ subkeys[-1];
+        odd_word = (odd_word >> 4) + (odd_word << 28);
+        left ^= sp->sp[0][(s32)((even_word >> 2) & 0x3F)] ^ sp->sp[2][(s32)((even_word >> 10) & 0x3F)] ^ sp->sp[4][(s32)((even_word >> 18) & 0x3F)] ^ sp->sp[6][(s32)((even_word >> 26) & 0x3F)]
+            ^ sp->sp[1][(s32)((odd_word >> 2) & 0x3F)] ^ sp->sp[3][(s32)((odd_word >> 10) & 0x3F)] ^ sp->sp[5][(s32)((odd_word >> 18) & 0x3F)] ^ sp->sp[7][(s32)((odd_word >> 26) & 0x3F)];
         }
         {
         S_00501B08 *sp = func_L39_004DBA08();
-        u = l ^ s[-4];
-        t = l ^ s[-3];
-        t = (t >> 4) + (t << 28);
-        r ^= sp->sp[0][(s32)((u >> 2) & 0x3F)] ^ sp->sp[2][(s32)((u >> 10) & 0x3F)] ^ sp->sp[4][(s32)((u >> 18) & 0x3F)] ^ sp->sp[6][(s32)((u >> 26) & 0x3F)]
-            ^ sp->sp[1][(s32)((t >> 2) & 0x3F)] ^ sp->sp[3][(s32)((t >> 10) & 0x3F)] ^ sp->sp[5][(s32)((t >> 18) & 0x3F)] ^ sp->sp[7][(s32)((t >> 26) & 0x3F)];
+        even_word = left ^ subkeys[-4];
+        odd_word = left ^ subkeys[-3];
+        odd_word = (odd_word >> 4) + (odd_word << 28);
+        right ^= sp->sp[0][(s32)((even_word >> 2) & 0x3F)] ^ sp->sp[2][(s32)((even_word >> 10) & 0x3F)] ^ sp->sp[4][(s32)((even_word >> 18) & 0x3F)] ^ sp->sp[6][(s32)((even_word >> 26) & 0x3F)]
+            ^ sp->sp[1][(s32)((odd_word >> 2) & 0x3F)] ^ sp->sp[3][(s32)((odd_word >> 10) & 0x3F)] ^ sp->sp[5][(s32)((odd_word >> 18) & 0x3F)] ^ sp->sp[7][(s32)((odd_word >> 26) & 0x3F)];
         }
         {
         S_00501B08 *sp = func_L39_004DBA08();
-        u = r ^ s[-6];
-        t = r ^ s[-5];
-        t = (t >> 4) + (t << 28);
-        l ^= sp->sp[0][(s32)((u >> 2) & 0x3F)] ^ sp->sp[2][(s32)((u >> 10) & 0x3F)] ^ sp->sp[4][(s32)((u >> 18) & 0x3F)] ^ sp->sp[6][(s32)((u >> 26) & 0x3F)]
-            ^ sp->sp[1][(s32)((t >> 2) & 0x3F)] ^ sp->sp[3][(s32)((t >> 10) & 0x3F)] ^ sp->sp[5][(s32)((t >> 18) & 0x3F)] ^ sp->sp[7][(s32)((t >> 26) & 0x3F)];
+        even_word = right ^ subkeys[-6];
+        odd_word = right ^ subkeys[-5];
+        odd_word = (odd_word >> 4) + (odd_word << 28);
+        left ^= sp->sp[0][(s32)((even_word >> 2) & 0x3F)] ^ sp->sp[2][(s32)((even_word >> 10) & 0x3F)] ^ sp->sp[4][(s32)((even_word >> 18) & 0x3F)] ^ sp->sp[6][(s32)((even_word >> 26) & 0x3F)]
+            ^ sp->sp[1][(s32)((odd_word >> 2) & 0x3F)] ^ sp->sp[3][(s32)((odd_word >> 10) & 0x3F)] ^ sp->sp[5][(s32)((odd_word >> 18) & 0x3F)] ^ sp->sp[7][(s32)((odd_word >> 26) & 0x3F)];
         }
-            s -= 8;
+            subkeys -= 8;
         }
     }
-    r = ((r >> 3) + (r << 29)) & 0xFFFFFFFF;
-    l = ((l >> 3) + (l << 29)) & 0xFFFFFFFF;
-    tt = ((l >> 1) ^ r) & 0x55555555; r ^= tt; l ^= tt << 1;
-    tt = ((r >> 8) ^ l) & 0x00FF00FF; l ^= tt; r ^= tt << 8;
-    tt = ((l >> 2) ^ r) & 0x33333333; r ^= tt; l ^= tt << 2;
-    tt = ((r >> 16) ^ l) & 0x0000FFFF; l ^= tt; r ^= tt << 16;
-    tt = ((l >> 4) ^ r) & 0x0F0F0F0F; r ^= tt; l ^= tt << 4;
-    data[0] = r;
-    data[1] = l;
+    right = ((right >> 3) + (right << 29)) & 0xFFFFFFFF;
+    left = ((left >> 3) + (left << 29)) & 0xFFFFFFFF;
+    swap = ((left >> 1) ^ right) & 0x55555555; right ^= swap; left ^= swap << 1;
+    swap = ((right >> 8) ^ left) & 0x00FF00FF; left ^= swap; right ^= swap << 8;
+    swap = ((left >> 2) ^ right) & 0x33333333; right ^= swap; left ^= swap << 2;
+    swap = ((right >> 16) ^ left) & 0x0000FFFF; left ^= swap; right ^= swap << 16;
+    swap = ((left >> 4) ^ right) & 0x0F0F0F0F; right ^= swap; left ^= swap << 4;
+    data[0] = right;
+    data[1] = left;
 }
 /* localdecomp:end func_L39_00501B08 */
 
@@ -398,87 +403,87 @@ void func_L39_00501B08(u64 *data, u64 *ks, s32 enc) {
 /* des_encrypt2: The variant of des_encrypt used inside triple DES: the same rounds without the initial and final permutations.
  * Parameters: data the block, ks the key schedule, enc 1 to encrypt, 0 to decrypt. */
 void func_L39_00502618(u64 *data, void *ks, s32 enc) {
-    u64 l, r, u, t;
+    u64 left, right, even_word, odd_word;
     s32 i;
-    u64 *s = ks;
+    u64 *subkeys = ks;
 
-    r = data[0];
-    l = data[1];
-    r = ((r >> 29) + (r << 3)) & 0xffffffffL;
-    l = ((l >> 29) + (l << 3)) & 0xffffffffL;
+    right = data[0];
+    left = data[1];
+    right = ((right >> 29) + (right << 3)) & 0xffffffffL;
+    left = ((left >> 29) + (left << 3)) & 0xffffffffL;
     if (enc) {
         for (i = 0; i < 32; i += 8) {
             {
-                S_00501B08 *g = func_L39_004DBA08();
-                u = r ^ s[i + 0];
-                t = r ^ s[i + 0 + 1];
-                t = (t >> 4) + (t << 28);
-                l ^= g->sp[0][(u >> 2) & 0x3f] ^ g->sp[2][(u >> 10) & 0x3f] ^ g->sp[4][(u >> 18) & 0x3f] ^ g->sp[6][(u >> 26) & 0x3f]
-                    ^ g->sp[1][(t >> 2) & 0x3f] ^ g->sp[3][(t >> 10) & 0x3f] ^ g->sp[5][(t >> 18) & 0x3f] ^ g->sp[7][(t >> 26) & 0x3f];
+                S_00501B08 *tables = func_L39_004DBA08();
+                even_word = right ^ subkeys[i + 0];
+                odd_word = right ^ subkeys[i + 0 + 1];
+                odd_word = (odd_word >> 4) + (odd_word << 28);
+                left ^= tables->sp[0][(even_word >> 2) & 0x3f] ^ tables->sp[2][(even_word >> 10) & 0x3f] ^ tables->sp[4][(even_word >> 18) & 0x3f] ^ tables->sp[6][(even_word >> 26) & 0x3f]
+                    ^ tables->sp[1][(odd_word >> 2) & 0x3f] ^ tables->sp[3][(odd_word >> 10) & 0x3f] ^ tables->sp[5][(odd_word >> 18) & 0x3f] ^ tables->sp[7][(odd_word >> 26) & 0x3f];
             }
             {
-                S_00501B08 *g = func_L39_004DBA08();
-                u = l ^ s[i + 2];
-                t = l ^ s[i + 2 + 1];
-                t = (t >> 4) + (t << 28);
-                r ^= g->sp[0][(u >> 2) & 0x3f] ^ g->sp[2][(u >> 10) & 0x3f] ^ g->sp[4][(u >> 18) & 0x3f] ^ g->sp[6][(u >> 26) & 0x3f]
-                    ^ g->sp[1][(t >> 2) & 0x3f] ^ g->sp[3][(t >> 10) & 0x3f] ^ g->sp[5][(t >> 18) & 0x3f] ^ g->sp[7][(t >> 26) & 0x3f];
+                S_00501B08 *tables = func_L39_004DBA08();
+                even_word = left ^ subkeys[i + 2];
+                odd_word = left ^ subkeys[i + 2 + 1];
+                odd_word = (odd_word >> 4) + (odd_word << 28);
+                right ^= tables->sp[0][(even_word >> 2) & 0x3f] ^ tables->sp[2][(even_word >> 10) & 0x3f] ^ tables->sp[4][(even_word >> 18) & 0x3f] ^ tables->sp[6][(even_word >> 26) & 0x3f]
+                    ^ tables->sp[1][(odd_word >> 2) & 0x3f] ^ tables->sp[3][(odd_word >> 10) & 0x3f] ^ tables->sp[5][(odd_word >> 18) & 0x3f] ^ tables->sp[7][(odd_word >> 26) & 0x3f];
             }
             {
-                S_00501B08 *g = func_L39_004DBA08();
-                u = r ^ s[i + 4];
-                t = r ^ s[i + 4 + 1];
-                t = (t >> 4) + (t << 28);
-                l ^= g->sp[0][(u >> 2) & 0x3f] ^ g->sp[2][(u >> 10) & 0x3f] ^ g->sp[4][(u >> 18) & 0x3f] ^ g->sp[6][(u >> 26) & 0x3f]
-                    ^ g->sp[1][(t >> 2) & 0x3f] ^ g->sp[3][(t >> 10) & 0x3f] ^ g->sp[5][(t >> 18) & 0x3f] ^ g->sp[7][(t >> 26) & 0x3f];
+                S_00501B08 *tables = func_L39_004DBA08();
+                even_word = right ^ subkeys[i + 4];
+                odd_word = right ^ subkeys[i + 4 + 1];
+                odd_word = (odd_word >> 4) + (odd_word << 28);
+                left ^= tables->sp[0][(even_word >> 2) & 0x3f] ^ tables->sp[2][(even_word >> 10) & 0x3f] ^ tables->sp[4][(even_word >> 18) & 0x3f] ^ tables->sp[6][(even_word >> 26) & 0x3f]
+                    ^ tables->sp[1][(odd_word >> 2) & 0x3f] ^ tables->sp[3][(odd_word >> 10) & 0x3f] ^ tables->sp[5][(odd_word >> 18) & 0x3f] ^ tables->sp[7][(odd_word >> 26) & 0x3f];
             }
             {
-                S_00501B08 *g = func_L39_004DBA08();
-                u = l ^ s[i + 6];
-                t = l ^ s[i + 6 + 1];
-                t = (t >> 4) + (t << 28);
-                r ^= g->sp[0][(u >> 2) & 0x3f] ^ g->sp[2][(u >> 10) & 0x3f] ^ g->sp[4][(u >> 18) & 0x3f] ^ g->sp[6][(u >> 26) & 0x3f]
-                    ^ g->sp[1][(t >> 2) & 0x3f] ^ g->sp[3][(t >> 10) & 0x3f] ^ g->sp[5][(t >> 18) & 0x3f] ^ g->sp[7][(t >> 26) & 0x3f];
+                S_00501B08 *tables = func_L39_004DBA08();
+                even_word = left ^ subkeys[i + 6];
+                odd_word = left ^ subkeys[i + 6 + 1];
+                odd_word = (odd_word >> 4) + (odd_word << 28);
+                right ^= tables->sp[0][(even_word >> 2) & 0x3f] ^ tables->sp[2][(even_word >> 10) & 0x3f] ^ tables->sp[4][(even_word >> 18) & 0x3f] ^ tables->sp[6][(even_word >> 26) & 0x3f]
+                    ^ tables->sp[1][(odd_word >> 2) & 0x3f] ^ tables->sp[3][(odd_word >> 10) & 0x3f] ^ tables->sp[5][(odd_word >> 18) & 0x3f] ^ tables->sp[7][(odd_word >> 26) & 0x3f];
             }
         }
     } else {
         for (i = 30; i > 0; i -= 8) {
             {
-                S_00501B08 *g = func_L39_004DBA08();
-                u = r ^ s[i - 0];
-                t = r ^ s[i - 0 + 1];
-                t = (t >> 4) + (t << 28);
-                l ^= g->sp[0][(u >> 2) & 0x3f] ^ g->sp[2][(u >> 10) & 0x3f] ^ g->sp[4][(u >> 18) & 0x3f] ^ g->sp[6][(u >> 26) & 0x3f]
-                    ^ g->sp[1][(t >> 2) & 0x3f] ^ g->sp[3][(t >> 10) & 0x3f] ^ g->sp[5][(t >> 18) & 0x3f] ^ g->sp[7][(t >> 26) & 0x3f];
+                S_00501B08 *tables = func_L39_004DBA08();
+                even_word = right ^ subkeys[i - 0];
+                odd_word = right ^ subkeys[i - 0 + 1];
+                odd_word = (odd_word >> 4) + (odd_word << 28);
+                left ^= tables->sp[0][(even_word >> 2) & 0x3f] ^ tables->sp[2][(even_word >> 10) & 0x3f] ^ tables->sp[4][(even_word >> 18) & 0x3f] ^ tables->sp[6][(even_word >> 26) & 0x3f]
+                    ^ tables->sp[1][(odd_word >> 2) & 0x3f] ^ tables->sp[3][(odd_word >> 10) & 0x3f] ^ tables->sp[5][(odd_word >> 18) & 0x3f] ^ tables->sp[7][(odd_word >> 26) & 0x3f];
             }
             {
-                S_00501B08 *g = func_L39_004DBA08();
-                u = l ^ s[i - 2];
-                t = l ^ s[i - 2 + 1];
-                t = (t >> 4) + (t << 28);
-                r ^= g->sp[0][(u >> 2) & 0x3f] ^ g->sp[2][(u >> 10) & 0x3f] ^ g->sp[4][(u >> 18) & 0x3f] ^ g->sp[6][(u >> 26) & 0x3f]
-                    ^ g->sp[1][(t >> 2) & 0x3f] ^ g->sp[3][(t >> 10) & 0x3f] ^ g->sp[5][(t >> 18) & 0x3f] ^ g->sp[7][(t >> 26) & 0x3f];
+                S_00501B08 *tables = func_L39_004DBA08();
+                even_word = left ^ subkeys[i - 2];
+                odd_word = left ^ subkeys[i - 2 + 1];
+                odd_word = (odd_word >> 4) + (odd_word << 28);
+                right ^= tables->sp[0][(even_word >> 2) & 0x3f] ^ tables->sp[2][(even_word >> 10) & 0x3f] ^ tables->sp[4][(even_word >> 18) & 0x3f] ^ tables->sp[6][(even_word >> 26) & 0x3f]
+                    ^ tables->sp[1][(odd_word >> 2) & 0x3f] ^ tables->sp[3][(odd_word >> 10) & 0x3f] ^ tables->sp[5][(odd_word >> 18) & 0x3f] ^ tables->sp[7][(odd_word >> 26) & 0x3f];
             }
             {
-                S_00501B08 *g = func_L39_004DBA08();
-                u = r ^ s[i - 4];
-                t = r ^ s[i - 4 + 1];
-                t = (t >> 4) + (t << 28);
-                l ^= g->sp[0][(u >> 2) & 0x3f] ^ g->sp[2][(u >> 10) & 0x3f] ^ g->sp[4][(u >> 18) & 0x3f] ^ g->sp[6][(u >> 26) & 0x3f]
-                    ^ g->sp[1][(t >> 2) & 0x3f] ^ g->sp[3][(t >> 10) & 0x3f] ^ g->sp[5][(t >> 18) & 0x3f] ^ g->sp[7][(t >> 26) & 0x3f];
+                S_00501B08 *tables = func_L39_004DBA08();
+                even_word = right ^ subkeys[i - 4];
+                odd_word = right ^ subkeys[i - 4 + 1];
+                odd_word = (odd_word >> 4) + (odd_word << 28);
+                left ^= tables->sp[0][(even_word >> 2) & 0x3f] ^ tables->sp[2][(even_word >> 10) & 0x3f] ^ tables->sp[4][(even_word >> 18) & 0x3f] ^ tables->sp[6][(even_word >> 26) & 0x3f]
+                    ^ tables->sp[1][(odd_word >> 2) & 0x3f] ^ tables->sp[3][(odd_word >> 10) & 0x3f] ^ tables->sp[5][(odd_word >> 18) & 0x3f] ^ tables->sp[7][(odd_word >> 26) & 0x3f];
             }
             {
-                S_00501B08 *g = func_L39_004DBA08();
-                u = l ^ s[i - 6];
-                t = l ^ s[i - 6 + 1];
-                t = (t >> 4) + (t << 28);
-                r ^= g->sp[0][(u >> 2) & 0x3f] ^ g->sp[2][(u >> 10) & 0x3f] ^ g->sp[4][(u >> 18) & 0x3f] ^ g->sp[6][(u >> 26) & 0x3f]
-                    ^ g->sp[1][(t >> 2) & 0x3f] ^ g->sp[3][(t >> 10) & 0x3f] ^ g->sp[5][(t >> 18) & 0x3f] ^ g->sp[7][(t >> 26) & 0x3f];
+                S_00501B08 *tables = func_L39_004DBA08();
+                even_word = left ^ subkeys[i - 6];
+                odd_word = left ^ subkeys[i - 6 + 1];
+                odd_word = (odd_word >> 4) + (odd_word << 28);
+                right ^= tables->sp[0][(even_word >> 2) & 0x3f] ^ tables->sp[2][(even_word >> 10) & 0x3f] ^ tables->sp[4][(even_word >> 18) & 0x3f] ^ tables->sp[6][(even_word >> 26) & 0x3f]
+                    ^ tables->sp[1][(odd_word >> 2) & 0x3f] ^ tables->sp[3][(odd_word >> 10) & 0x3f] ^ tables->sp[5][(odd_word >> 18) & 0x3f] ^ tables->sp[7][(odd_word >> 26) & 0x3f];
             }
         }
     }
-    data[0] = ((l >> 3) + (l << 29)) & 0xffffffffL;
-    data[1] = ((r >> 3) + (r << 29)) & 0xffffffffL;
+    data[0] = ((left >> 3) + (left << 29)) & 0xffffffffL;
+    data[1] = ((right >> 3) + (right << 29)) & 0xffffffffL;
 }
 /* localdecomp:end func_L39_00502618 */
 

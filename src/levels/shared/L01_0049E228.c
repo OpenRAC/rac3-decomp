@@ -80,38 +80,41 @@ extern void *func_L01_0049B550(void);
 extern void func_L01_00517748(void *);
 extern void func_L01_00516090_0049E228(void *);
 
-void func_L01_0049E228(void *a0) {
-    s32 cont = 1;
-    s32 old = D_L01_001D94C8;
+/* Input handling of the menu titled with text 0x1C4: left or L1 and right or R1 step to the
+   previous or next row, skipping locked rows unless D_L01_001D94C4 is set; cross activates the
+   row; triangle, select or start goes back. */
+void func_L01_0049E228(void *screen) {
+    s32 searching = 1;
+    s32 previous_row = D_L01_001D94C8;
 
-    if (old >= 0) {
+    if (previous_row >= 0) {
         if (*(unsigned long *)(D_001D52FC + 0x1C0) & 0x800400000000UL) {
             do {
                 D_L01_001D94C8--;
                 if (D_L01_001D94C8 < 0) {
-                    D_L01_001D94C8 = old;
-                    cont = 0;
+                    D_L01_001D94C8 = previous_row;
+                    searching = 0;
                 } else if (D_L01_002EC758[D_L01_001D94C8].x14 != 0 || D_L01_001D94C4 != 0) {
-                    cont = 0;
+                    searching = 0;
                 }
-            } while (cont);
+            } while (searching);
         } else if (*(unsigned long *)(D_001D52FC + 0x1C0) & 0x200800000000UL) {
             do {
                 D_L01_001D94C8++;
                 if (D_L01_002EC758[D_L01_001D94C8].x0 == 0) {
-                    D_L01_001D94C8 = old;
-                    cont = 0;
+                    D_L01_001D94C8 = previous_row;
+                    searching = 0;
                 } else if (D_L01_002EC758[D_L01_001D94C8].x14 != 0 || D_L01_001D94C4 != 0) {
-                    cont = 0;
+                    searching = 0;
                 }
-            } while (cont);
+            } while (searching);
         } else if (*(s32 *)(D_001D52FC + 0x1C4) & 0x40) {
-            func_L01_0049E000(a0);
+            func_L01_0049E000(screen);
         }
     }
     if (*(s32 *)(D_001D52FC + 0x1C4) & 0x910) {
         func_L01_00517748(func_L01_0049B550());
-        func_L01_00516090_0049E228(a0);
+        func_L01_00516090_0049E228(screen);
     }
 }
 /* localdecomp:end func_L01_0049E228 */

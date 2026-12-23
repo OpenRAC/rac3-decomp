@@ -18,38 +18,41 @@ extern void func_L01_00456BD0(void *, s32);
 extern void func_L01_00456C98(void *, s32, s32, s32, s32, s32, s32, s32, s32, s32, f32, f32, f32);
 extern void func_L01_00451DF8(u8 *, void *, s32, s32, f32);
 
-void func_L21_003AF988(u8 *m)
+/* Per-frame senses and damage of the enemy: probes the ground when near the camera or hero,
+   updates infection and damage, joins the enemy roster while alive (team 5 when infected, else
+   3) and in state 4 looks for a target every eighth frame. */
+void func_L21_003AF988(u8 *moby)
 {
-    u8 *p = *(u8 **)(m + 0x68);
+    u8 *pvars = *(u8 **)(moby + 0x68);
 
-    if (m[0x31] != 0) {
-        if (func_L01_0040E548(D_L21_001E1700, m + 0x10) < 1024.0f) {
-            func_L01_004472C0(m);
-            m[0x6F] = 0x1E;
+    if (moby[0x31] != 0) {
+        if (func_L01_0040E548(D_L21_001E1700, moby + 0x10) < 1024.0f) {
+            func_L01_004472C0(moby);
+            moby[0x6F] = 0x1E;
         }
     }
-    func_L01_00452860(m, p + 0x30, 0);
-    func_L01_00452FB0(m, p + 0xD0, 0, 0, 0);
-    if (p[0x3E] == 2) {
-        func_L21_003AFBA8(m);
+    func_L01_00452860(moby, pvars + 0x30, 0);
+    func_L01_00452FB0(moby, pvars + 0xD0, 0, 0, 0);
+    if (pvars[0x3E] == 2) {
+        func_L21_003AFBA8(moby);
     }
-    if ((*(unsigned long *)(m + 0x30) & ((unsigned long)0x8208 << 29)) != ((unsigned long)0x8200 << 23) || *(s32 *)(m + 0x98) != 0) {
-        if (0.0f < *(f32 *)(p + 0x30)) {
-            if (p[0x5F] != 0) {
-                func_L01_00456BD0(m, 5);
+    if ((*(unsigned long *)(moby + 0x30) & ((unsigned long)0x8208 << 29)) != ((unsigned long)0x8200 << 23) || *(s32 *)(moby + 0x98) != 0) {
+        if (0.0f < *(f32 *)(pvars + 0x30)) {
+            if (pvars[0x5F] != 0) {
+                func_L01_00456BD0(moby, 5);
             } else {
-                func_L01_00456BD0(m, 3);
+                func_L01_00456BD0(moby, 3);
             }
         }
     }
-    if (m[0x20] == 4 && (*(s16 *)(m + 0xB2) + 8) % 8 == D_L21_001DE8C0 % 8) {
-        if (p[0x5F] != 0) {
-            func_L01_00456C98(m, -1, (s32)&D_L21_001DCF40, 0, 0, 0, 3, 0, 0, 0, D_L21_001DCF50, 10.0f, 1.0f);
+    if (moby[0x20] == 4 && (*(s16 *)(moby + 0xB2) + 8) % 8 == D_L21_001DE8C0 % 8) {
+        if (pvars[0x5F] != 0) {
+            func_L01_00456C98(moby, -1, (s32)&D_L21_001DCF40, 0, 0, 0, 3, 0, 0, 0, D_L21_001DCF50, 10.0f, 1.0f);
         } else {
-            func_L01_00456C98(m, -1, (s32)&D_L21_001DCF40, 0, 0, 0, 2, 0, 0, 0, D_L21_001DCF50, 10.0f, 1.0f);
+            func_L01_00456C98(moby, -1, (s32)&D_L21_001DCF40, 0, 0, 0, 2, 0, 0, 0, D_L21_001DCF50, 10.0f, 1.0f);
         }
     }
-    func_L01_00451DF8(m, p + 0x280, 2, 1, 2.5f);
+    func_L01_00451DF8(moby, pvars + 0x280, 2, 1, 2.5f);
 }
 /* localdecomp:end func_L21_003AF988 */
 
@@ -63,37 +66,39 @@ extern void func_L01_004443E8(void *, s32, s32);
 extern void func_L01_004450F0(void *, s32, s32);
 extern void func_L21_003B00A0(void *, s8);
 extern void func_L21_003B00C0(void *, s8);
-void func_L21_003AFBA8(void *arg) {
-    u8 *a0 = arg;
-    u8 *p;
-    u8 *r;
+/* Resets the enemy: restores full health, clears its targeting, hides it without collision,
+   stops its sounds, then puts it in state 1, substate 4. */
+void func_L21_003AFBA8(void *moby_ptr) {
+    u8 *moby = moby_ptr;
+    u8 *damage_record;
+    u8 *target_record;
     s32 i;
-    a0[0x7F] = 0;
-    p = func_00382348(a0);
-    *(f32 *)(p + 0) = (f32)*(s16 *)(p + 4);
-    r = func_L01_00448FF0(a0);
-    *(s16 *)(r + 0x38) = 0;
-    r[0x7] = 0;
-    r[0x9] = 0;
-    r[0x8] = 0;
-    p[0xE] = 1;
-    p[0x2F] = 0;
-    ((s32 (*)(void *, s32, s32, s32, s32, s32, s32, s32, s32, s32, f32, f32, f32))func_L01_00456C98)(a0, -1, 0, 0, 0, 0, 3, 0, 0, 0, 0.0f, 0.0f, 1.0f);
-    *(s32 *)(a0 + 0x98) = 0;
-    a0[0xA8] = 0xFF;
-    *(u16 *)(a0 + 0x34) = (*(u16 *)(a0 + 0x34) | 0x41) & 0xEFFF;
-    func_L01_004AA7E8(a0, 1);
+    moby[0x7F] = 0;
+    damage_record = func_00382348(moby);
+    *(f32 *)(damage_record + 0) = (f32)*(s16 *)(damage_record + 4);
+    target_record = func_L01_00448FF0(moby);
+    *(s16 *)(target_record + 0x38) = 0;
+    target_record[0x7] = 0;
+    target_record[0x9] = 0;
+    target_record[0x8] = 0;
+    damage_record[0xE] = 1;
+    damage_record[0x2F] = 0;
+    ((s32 (*)(void *, s32, s32, s32, s32, s32, s32, s32, s32, s32, f32, f32, f32))func_L01_00456C98)(moby, -1, 0, 0, 0, 0, 3, 0, 0, 0, 0.0f, 0.0f, 1.0f);
+    *(s32 *)(moby + 0x98) = 0;
+    moby[0xA8] = 0xFF;
+    *(u16 *)(moby + 0x34) = (*(u16 *)(moby + 0x34) | 0x41) & 0xEFFF;
+    func_L01_004AA7E8(moby, 1);
     for (i = 0; i < 0x34; i++) {
-        if (func_L01_004AA710(a0, i) != 0) {
+        if (func_L01_004AA710(moby, i) != 0) {
             func_003A4F28(i);
         }
     }
-    func_L21_003B00A0(a0, 0);
-    func_L21_003B00C0(a0, -1);
-    if (a0[0x20] != 0) {
-        func_L01_004443E8(a0, 0, 3);
-        a0[0x7F] = 0;
+    func_L21_003B00A0(moby, 0);
+    func_L21_003B00C0(moby, -1);
+    if (moby[0x20] != 0) {
+        func_L01_004443E8(moby, 0, 3);
+        moby[0x7F] = 0;
     }
-    func_L01_004450F0(a0, 1, 4);
+    func_L01_004450F0(moby, 1, 4);
 }
 /* localdecomp:end func_L21_003AFBA8 */

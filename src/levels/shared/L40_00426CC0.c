@@ -61,104 +61,104 @@ u32 func_L40_00426CC0(A426250 *turret, s32 force) {
     B426250 *vars = *(B426250 **)((u8 *)turret + 0x68);
     u32 old_target = *(u32 *)((u8 *)vars + 0x220);
     s32 team = vars->team;
-    Vec4_00426CC0 v0;
-    Vec4_00426CC0 v1;
-    f32 *target_pos;
-    Vec4_00426CC0 *pos;
+    Vec4_00426CC0 gravity_up;
+    Vec4_00426CC0 muzzle_position;
+    f32 *target_moby;
+    Vec4_00426CC0 *muzzle_point;
     u32 target_uid;
-    u8 *r;
+    u8 *target_guber;
 
-    func_L39_005FF198(0, (u8 *)turret + 0x10, &v0.x);
-    func_003C2F58(turret, 3, &v1);
-    pos = &v1;
+    func_L39_005FF198(0, (u8 *)turret + 0x10, &gravity_up.x);
+    func_003C2F58(turret, 3, &muzzle_position);
+    muzzle_point = &muzzle_position;
     if (force == 0 && old_target != 0xFFFFFFFF) {
         return 0xFFFFFFFF;
     }
     turret->f98 = 0;
-    target_pos = func_L40_00426B60(turret, vars, pos);
+    target_moby = func_L40_00426B60(turret, vars, muzzle_point);
     turret->f98 = turret->v->f10;
-    if (target_pos == 0) {
+    if (target_moby == 0) {
         return 0xFFFFFFFF;
     }
-    target_uid = func_L39_0061D780(target_pos);
-    r = func_L39_0061D7B0(target_pos);
-    if (r == 0) {
+    target_uid = func_L39_0061D780(target_moby);
+    target_guber = func_L39_0061D7B0(target_moby);
+    if (target_guber == 0) {
         return 0xFFFFFFFF;
     }
-    switch (r[3] & 0xF) {
+    switch (target_guber[3] & 0xF) {
     case 0: {
-        u32 v;
+        u32 state;
 
         if (target_uid == 0xFFFFFFFF) {
             return 0xFFFFFFFF;
         }
-        if (*(s32 *)(r + 0x2548) == team) {
+        if (*(s32 *)(target_guber + 0x2548) == team) {
             return 0xFFFFFFFF;
         }
         {
-            u8 *q = r + 0x19E6;
-            if (*q == 0) {
-                v = 0;
+            u8 *state_byte = target_guber + 0x19E6;
+            if (*state_byte == 0) {
+                state = 0;
             } else {
                 Buf_00426CC0 buf;
                 u32 x;
-                s32 n = *q;
-                s32 k = ((u32)q - n) & 7;
-                s32 m = n + 1;
+                s32 key_index_byte = *state_byte;
+                s32 key_offset = ((u32)state_byte - key_index_byte) & 7;
+                s32 key_index = key_index_byte + 1;
                 s32 i;
                 u8 *d = buf.b;
                 for (i = 0; i < 40; i += 5) {
-                    *d++ = D_L40_003BFE20[m + ((k + i) & 7) * 255];
+                    *d++ = D_L40_003BFE20[key_index + ((key_offset + i) & 7) * 255];
                 }
-                x = buf.w[0] ^ (u32)q;
+                x = buf.w[0] ^ (u32)state_byte;
                 buf.w[0] = x;
                 buf.w[1] ^= x;
-                v = buf.w[1];
+                state = buf.w[1];
             }
         }
-        if ((v ^ 0x14) == 0) {
+        if ((state ^ 0x14) == 0) {
             return 0xFFFFFFFF;
         }
         {
-            u8 *q = r + 0x19E4;
-            if (*q == 0) {
-                v = 0;
+            u8 *state_byte = target_guber + 0x19E4;
+            if (*state_byte == 0) {
+                state = 0;
             } else {
                 Buf_00426CC0 buf;
                 u32 x;
-                s32 n = *q;
-                s32 k = ((u32)q - n) & 7;
-                s32 m = n + 1;
+                s32 key_index_byte = *state_byte;
+                s32 key_offset = ((u32)state_byte - key_index_byte) & 7;
+                s32 key_index = key_index_byte + 1;
                 s32 i;
                 u8 *d = buf.b;
                 for (i = 0; i < 40; i += 5) {
-                    *d++ = D_L40_003BFE20[m + ((k + i) & 7) * 255];
+                    *d++ = D_L40_003BFE20[key_index + ((key_offset + i) & 7) * 255];
                 }
-                x = buf.w[0] ^ (u32)q;
+                x = buf.w[0] ^ (u32)state_byte;
                 buf.w[0] = x;
                 buf.w[1] ^= x;
-                v = buf.w[1];
+                state = buf.w[1];
             }
         }
-        if ((v ^ 0x31) == 0) {
+        if ((state ^ 0x31) == 0) {
             return 0xFFFFFFFF;
         }
-        return *(s32 *)r;
+        return *(s32 *)target_guber;
     }
     case 3: {
-        u8 *o = func_L39_00668620(target_pos);
+        u8 *vehicle = func_L39_00668620(target_moby);
 
-        if ((*(u8 **)(o + 0x2D0))[0xBC] == 7 || (*(u8 **)(o + 0x2D0))[0xBC] == 10) {
+        if ((*(u8 **)(vehicle + 0x2D0))[0xBC] == 7 || (*(u8 **)(vehicle + 0x2D0))[0xBC] == 10) {
             return 0xFFFFFFFF;
         }
-        if (*(u8 **)(o + 0x2D8) != 0 || *(u8 **)(o + 0x2DC) != 0) {
-            if (*(u8 **)(o + 0x2D8) != 0 && *(s32 *)(*(u8 **)(o + 0x2D8) + 0x2548) == team) {
+        if (*(u8 **)(vehicle + 0x2D8) != 0 || *(u8 **)(vehicle + 0x2DC) != 0) {
+            if (*(u8 **)(vehicle + 0x2D8) != 0 && *(s32 *)(*(u8 **)(vehicle + 0x2D8) + 0x2548) == team) {
                 return 0xFFFFFFFF;
             }
-            if (*(u8 **)(o + 0x2DC) != 0 && *(s32 *)(*(u8 **)(o + 0x2DC) + 0x2548) == team) {
+            if (*(u8 **)(vehicle + 0x2DC) != 0 && *(s32 *)(*(u8 **)(vehicle + 0x2DC) + 0x2548) == team) {
                 return 0xFFFFFFFF;
             }
-            return *(s32 *)o;
+            return *(s32 *)vehicle;
         }
         break;
     }
@@ -239,80 +239,80 @@ typedef union {
  * @return the target UID to keep, a new one, or -1 */
 s32 func_L40_00426F68(A_00426F68 *turret) {
     C_00426F68 *vars = turret->f68;
-    Vec4_426250 pos;
+    Vec4_426250 muzzle_position;
     T_00426F68 tmp;
-    O_00426F68 *obj = 0;
+    O_00426F68 *target_body = 0;
     u32 target_uid = vars->f220;
     s32 type;
 
-    func_003C2F58(turret, 3, &pos);
+    func_003C2F58(turret, 3, &muzzle_position);
     type = (target_uid >> 24) & 0xF;
     if (type == 3) {
-        E_00426F68 *e = func_L39_006685D8(target_uid);
-        s32 a = func_L39_006481F8(e->f2D8);
-        s32 b = func_L39_006481F8(e->f2DC);
-        if (e->f2D0->bBC == 7 || e->f2D0->bBC == 10 || (e->f2D8 == 0 && e->f2DC == 0) || (a == 0 && b == 0)) {
+        E_00426F68 *vehicle = func_L39_006685D8(target_uid);
+        s32 first_rider_ok = func_L39_006481F8(vehicle->f2D8);
+        s32 second_rider_ok = func_L39_006481F8(vehicle->f2DC);
+        if (vehicle->f2D0->bBC == 7 || vehicle->f2D0->bBC == 10 || (vehicle->f2D8 == 0 && vehicle->f2DC == 0) || (first_rider_ok == 0 && second_rider_ok == 0)) {
             target_uid = -1;
-            obj = 0;
+            target_body = 0;
         } else {
-            obj = e->f2D0;
+            target_body = vehicle->f2D0;
         }
     } else {
-        O2_00426F68 *q = func_L39_0061D1D8(vars->f220);
-        U_00426F68 *u;
-        s32 cur;
-        u8 *p;
-        u32 v;
-        if (q != 0) {
-            obj = q->vt->fn(q);
+        O2_00426F68 *target_guber = func_L39_0061D1D8(vars->f220);
+        U_00426F68 *target_player;
+        s32 own_team;
+        u8 *state_byte;
+        u32 state;
+        if (target_guber != 0) {
+            target_body = target_guber->vt->fn(target_guber);
         }
-        if (obj == 0 || type != 0) {
+        if (target_body == 0 || type != 0) {
             goto fail;
         }
-        u = obj->f90;
-        cur = vars->f27C;
-        if (u == 0) {
+        target_player = target_body->f90;
+        own_team = vars->f27C;
+        if (target_player == 0) {
             goto fail;
         }
-        p = &u->b19E6;
-        if (u->b19E6 == 0) {
-            v = 0;
+        state_byte = &target_player->b19E6;
+        if (target_player->b19E6 == 0) {
+            state = 0;
         } else {
             u8 *dst = tmp.b;
             s32 i;
-            s32 x;
-            s32 k;
-            k = u->b19E6 + 1;
-            v = u->b19E6;
-            x = ((s32)p - v) & 7;
+            s32 key_offset;
+            s32 key_index;
+            key_index = target_player->b19E6 + 1;
+            state = target_player->b19E6;
+            key_offset = ((s32)state_byte - state) & 7;
             for (i = 0; i < 40; i += 5) {
-                *dst++ = D_L40_003BFE20[k + ((x + i) & 7) * 255];
+                *dst++ = D_L40_003BFE20[key_index + ((key_offset + i) & 7) * 255];
             }
-            tmp.w[0] ^= (u32)p;
+            tmp.w[0] ^= (u32)state_byte;
             tmp.w[1] ^= tmp.w[0];
-            v = tmp.w[1];
+            state = tmp.w[1];
         }
-        if ((v ^ 0x14) != 0 && u->f2548 != cur && func_L39_006481F8((P426250 *)u) != 0) {
+        if ((state ^ 0x14) != 0 && target_player->f2548 != own_team && func_L39_006481F8((P426250 *)target_player) != 0) {
             goto done;
         }
 fail:
         target_uid = -1;
-        obj = 0;
+        target_body = 0;
 done:;
     }
-    if (obj != 0) {
-        f32 d = func_L01_0040E548(&obj->pos, &pos);
-        if (vars->f258 < d) {
+    if (target_body != 0) {
+        f32 distance = func_L01_0040E548(&target_body->pos, &muzzle_position);
+        if (vars->f258 < distance) {
             target_uid = -1;
         } else {
-            tmp.v.x = obj->f0[0] * 0.0009765625f;
-            tmp.v.y = obj->f0[1] * 0.0009765625f;
-            tmp.v.z = obj->f0[2] * 0.0009765625f;
+            tmp.v.x = target_body->f0[0] * 0.0009765625f;
+            tmp.v.y = target_body->f0[1] * 0.0009765625f;
+            tmp.v.z = target_body->f0[2] * 0.0009765625f;
             tmp.v.w = 0.0f;
             turret->f98 = 0;
-            if (func_L40_00424BA0(&pos, &tmp.v, (f32 *)obj) != 0) {
+            if (func_L40_00424BA0(&muzzle_position, &tmp.v, (f32 *)target_body) != 0) {
                 target_uid = -1;
-                obj = 0;
+                target_body = 0;
             }
             turret->f98 = turret->v->f10;
         }

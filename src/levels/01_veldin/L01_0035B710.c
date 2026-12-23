@@ -25,76 +25,81 @@ extern s32 func_L01_00459590(void *, s32, f32);
 extern void func_L01_00404A10(void *, void *);
 extern void func_L01_0035BB00();
 extern void func_L01_0035BC18();
-void func_L01_0035B710(M_5B710 *m) {
-    s32 st = m->b20;
-    P_5B710 *p = (P_5B710 *)m->p68;
-    vu0_v4 v90;
-    vu0_v4 vA0;
-    S_5B710 sB0;
-    switch (st) {
+/* Update of a fiery shot moby: state 1 moves it by its velocity and frees it past the map edge
+   or after 150 frames; on a hit it moves to the hit point and damages what it touched; state 2
+   spawns the explosion; state 4 waits a few frames and removes it. While visible it also draws
+   the shot and leaves embers. */
+void func_L01_0035B710(M_5B710 *moby) {
+    s32 state = moby->b20;
+    P_5B710 *pvars = (P_5B710 *)moby->p68;
+    vu0_v4 previous_pos;
+    vu0_v4 scratch;
+    S_5B710 damage;
+    switch (state) {
     case 1: {
-        s32 save;
-        vu0_v4 *pv = &v90;
-        *pv = m->pos;
-        vec_add_ba(&m->pos, &p->vel, &m->pos);
-        if (m->pos.x < 2.0f || 1021.0f < m->pos.x || m->pos.y < 2.0f || 1021.0f < m->pos.y ||
-            m->pos.z < 2.0f || 1021.0f < m->pos.z) goto kill;
-        p->w14++;
-        save = p->q1C->w98;
-        p->q1C->w98 = 0;
+        s32 saved_collision;
+        vu0_v4 *old_pos = &previous_pos;
+        *old_pos = moby->pos;
+        vec_add_ba(&moby->pos, &pvars->vel, &moby->pos);
+        if (moby->pos.x < 2.0f || 1021.0f < moby->pos.x || moby->pos.y < 2.0f || 1021.0f < moby->pos.y ||
+            moby->pos.z < 2.0f || 1021.0f < moby->pos.z) goto kill;
+        pvars->w14++;
+        /* The shooter's collision is switched off so the line test cannot hit it. */
+        saved_collision = pvars->q1C->w98;
+        pvars->q1C->w98 = 0;
         func_L01_004CB320();
-        if (func_003D3CB0(pv, &m->pos, 0, m, 0)) {
-            T_5B710 *t = &D_L01_001EAA00;
-            if (t->w18 == 0 || t->w18 != p->q1C) {
-                vu0_v4 *tv;
-                tv = &t->v20;
-                m->pos = *tv;
-                m->b20 = 2;
-                vA0 = p->vel;
-                func_0038CE20(&vA0, &vA0, 3.0f);
-                vA0.w = 5627.925f;
-                func_L01_00446760(&sB0, m, p->w28, p->f24, &vA0);
-                sB0.b19 = st;
-                sB0.h1A = m->hAA;
-                sB0.b18 = 0;
-                if (t->w18 != 0) {
-                    if (t->w18 != p->q1C) func_003D4D00(tv, 0, m, &sB0, 1.0f);
+        if (func_003D3CB0(old_pos, &moby->pos, 0, moby, 0)) {
+            T_5B710 *hit = &D_L01_001EAA00;
+            if (hit->w18 == 0 || hit->w18 != pvars->q1C) {
+                vu0_v4 *hit_point;
+                hit_point = &hit->v20;
+                moby->pos = *hit_point;
+                moby->b20 = 2;
+                scratch = pvars->vel;
+                func_0038CE20(&scratch, &scratch, 3.0f);
+                scratch.w = 5627.925f;
+                func_L01_00446760(&damage, moby, pvars->w28, pvars->f24, &scratch);
+                damage.b19 = state;
+                damage.h1A = moby->hAA;
+                damage.b18 = 0;
+                if (hit->w18 != 0) {
+                    if (hit->w18 != pvars->q1C) func_003D4D00(hit_point, 0, moby, &damage, 1.0f);
                 } else {
-                    func_003D4D00(tv, 0, m, &sB0, 0.6f);
+                    func_003D4D00(hit_point, 0, moby, &damage, 0.6f);
                 }
             }
         }
         func_L01_004CB358();
-        p->q1C->w98 = save;
-        if (p->w14 < 0x97) break;
+        pvars->q1C->w98 = saved_collision;
+        if (pvars->w14 < 0x97) break;
         goto kill;
     }
     case 2:
-        func_L01_003303B8((u8 *)&m->pos, 0, 5, 2, 2, 2, 0, 0, 0.25f, 1.0f, 0.0f, 2.0f, 0, 1, 0, 0, 1, 0,
+        func_L01_003303B8((u8 *)&moby->pos, 0, 5, 2, 2, 2, 0, 0, 0.25f, 1.0f, 0.0f, 2.0f, 0, 1, 0, 0, 1, 0,
                           0x1010000, 0, 0x388EF7, 0x63F7, 0x407FFF, 0x20FF, 0x8FFF, 0x3064FF, 0x7F60A0FF,
                           0x280000FF, 0x3064FF, 0);
-        func_L01_004450F0(m, 4, -1);
+        func_L01_004450F0(moby, 4, -1);
         break;
     case 4:
-        if (func_L01_004561B8(m)) {
-            m->w98 = 0;
-            m->h34 |= 1;
-            m->b31 = 0;
+        if (func_L01_004561B8(moby)) {
+            moby->w98 = 0;
+            moby->h34 |= 1;
+            moby->b31 = 0;
         }
-        if (m->h96 >= 9) {
+        if (moby->h96 >= 9) {
         kill:
-            func_003C2880(m);
+            func_003C2880(moby);
             return;
         }
-        m->h96++;
+        moby->h96++;
         break;
     }
-    vA0 = m->pos;
-    vA0.w = 0.5f;
-    if (func_L01_00459590(&vA0, 0, 96.0f) > 0) {
-        func_L01_00404A10(func_L01_0035BB00, m);
-        sB0.v = m->pos;
-        func_L01_0035BC18(m, &sB0.v, &v90);
+    scratch = moby->pos;
+    scratch.w = 0.5f;
+    if (func_L01_00459590(&scratch, 0, 96.0f) > 0) {
+        func_L01_00404A10(func_L01_0035BB00, moby);
+        damage.v = moby->pos;
+        func_L01_0035BC18(moby, &damage.v, &previous_pos);
     }
 }
 /* localdecomp:end func_L01_0035B710 */
@@ -118,18 +123,20 @@ extern f32 func_0040F3F8(f32 a, f32 b);
 extern f32 func_00443A78(void);
 extern void func_0040A6C0(void *p, s32 a, s32 b, s32 c, f32 d, f32 e, f32 f);
 
-void func_L01_0035BB00(H *a0) {
-    S *s;
-    f32 r;
-    if (a0 != 0 && a0->kind != 0xFE && a0->kind != 0xFD) {
-        s = a0->s;
-        r = func_0040F3F8(s->x, D_001DD6B4_sda * 0.01745329238474369f);
-        s->x = r;
-        r = func_0040F3F8(-r * 1.5f, 0.0f);
-        func_0040A6C0(a0->p10, D_001DD6AC_sda, D_001DD6B0_sda, 1, D_001DD6BC_sda, 0.0799999982118f, r);
-        func_0040A6C0(a0->p10, 0x31, 0x10007FFF, 1, 0.36000001430511475f, 0.0799999982118f, s->x * 0.5f);
-        r = func_00443A78();
-        func_0040A6C0(a0->p10, 0x2F, 0x507F7F7F, 1, D_001DD6B8_sda, 0.0799999982118f, r);
+/* Draw callback of the fiery shot: advances its spin and draws three sprites at its position,
+   one of them at a random angle. */
+void func_L01_0035BB00(H *moby) {
+    S *pvars;
+    f32 angle;
+    if (moby != 0 && moby->kind != 0xFE && moby->kind != 0xFD) {
+        pvars = moby->s;
+        angle = func_0040F3F8(pvars->x, D_001DD6B4_sda * 0.01745329238474369f);
+        pvars->x = angle;
+        angle = func_0040F3F8(-angle * 1.5f, 0.0f);
+        func_0040A6C0(moby->p10, D_001DD6AC_sda, D_001DD6B0_sda, 1, D_001DD6BC_sda, 0.0799999982118f, angle);
+        func_0040A6C0(moby->p10, 0x31, 0x10007FFF, 1, 0.36000001430511475f, 0.0799999982118f, pvars->x * 0.5f);
+        angle = func_00443A78();
+        func_0040A6C0(moby->p10, 0x2F, 0x507F7F7F, 1, D_001DD6B8_sda, 0.0799999982118f, angle);
     }
 }
 /* localdecomp:end func_L01_0035BB00 */
@@ -150,35 +157,37 @@ extern u8 *func_L01_0046A610(void *, void *, s32, s32, s32, s32, f32, f32, f32, 
 extern s32 func_00382468(s32);
 extern void func_003C4C18(f32 *, f32);
 extern u8 *func_L01_00465738(void *, void *, s32, s32, s32, s32, s32, s32, s32, f32);
-void func_L01_0035BC18(M_5BC18 *m, vu0_v4 *pa, vu0_v4 *pb) {
-    vu0_v4 a;
-    vu0_v4 b;
-    vu0_v4 v30;
-    vu0_v4 c;
-    vu0_v4 d;
-    vu0_v4 v60;
-    vu0_v4 v70;
-    vu0_v4 *vel;
-    f32 len;
-    s32 n;
+/* Leaves the fiery shot's trail between its previous and current positions: ember particles
+   spaced along the segment and, at random, a smoke puff. */
+void func_L01_0035BC18(M_5BC18 *moby, vu0_v4 *to_pos, vu0_v4 *from_pos) {
+    vu0_v4 to;
+    vu0_v4 from;
+    vu0_v4 drift;
+    vu0_v4 spawn_pos;
+    vu0_v4 step;
+    vu0_v4 gravity;
+    vu0_v4 smoke_velocity;
+    vu0_v4 *velocity;
+    f32 speed;
+    s32 segments;
     s32 i;
-    a = *pa;
-    vel = m->vel;
-    b = *pb;
-    len = func_0038CEA8(vel);
-    n = (s32)(len / 0.1f);
-    c = b;
-    vec_sub_ab(&d, &a, &b);
-    func_0038CF68(&d, &d, len / (f32)n);
-    func_003C5180(&m->pos, &v60, 1);
-    for (i = 0; i < n / 2; i++) {
+    to = *to_pos;
+    velocity = moby->vel;
+    from = *from_pos;
+    speed = func_0038CEA8(velocity);
+    segments = (s32)(speed / 0.1f);
+    spawn_pos = from;
+    vec_sub_ab(&step, &to, &from);
+    func_0038CF68(&step, &step, speed / (f32)segments);
+    func_003C5180(&moby->pos, &gravity, 1);
+    for (i = 0; i < segments / 2; i++) {
         s32 life = (s32)func_L01_00443A18(1.0f, 3.0f);
         s32 r;
         s32 size;
         s32 color;
-        u8 *p;
-        f32 s = func_003824E0(0.1f, 0.2f) * 0.020000001f;
-        func_0038CE20(&v30, &v60, -s);
+        u8 *particle;
+        f32 drift_speed = func_003824E0(0.1f, 0.2f) * 0.020000001f;
+        func_0038CE20(&drift, &gravity, -drift_speed);
         r = func_00382498(3, 6);
         if (func_0013D3E0() & 2) {
             size = 0x40;
@@ -187,27 +196,27 @@ void func_L01_0035BC18(M_5BC18 *m, vu0_v4 *pa, vu0_v4 *pb) {
             size = 0x60;
             color = 0x4040FF;
         }
-        p = func_L01_0046A610(&c, &v30, (r * 5 + 2) / 6, size, color, life, 63000.004f, 10000.0f, 1.0f, 0.0f, 0.0f);
-        vec_add_ab(&c, &c, &d);
-        if (p != 0) {
-            p[2] = *D_L01_00221098[0x5C / 4];
-            p[3] = (size == 0x40) ? 0x48 : 0x44;
+        particle = func_L01_0046A610(&spawn_pos, &drift, (r * 5 + 2) / 6, size, color, life, 63000.004f, 10000.0f, 1.0f, 0.0f, 0.0f);
+        vec_add_ab(&spawn_pos, &spawn_pos, &step);
+        if (particle != 0) {
+            particle[2] = *D_L01_00221098[0x5C / 4];
+            particle[3] = (size == 0x40) ? 0x48 : 0x44;
         }
     }
     if (func_00382468(2)) {
         s32 color;
         s32 x;
-        u8 *p;
-        func_0038CE20(&v70, vel, -0.040000003f);
+        u8 *particle;
+        func_0038CE20(&smoke_velocity, velocity, -0.040000003f);
         color = 0x7F80DFFF;
-        func_003C4C18(&v70.x, 0.120000005f);
-        v70.z += 0.060000002f;
+        func_003C4C18(&smoke_velocity.x, 0.120000005f);
+        smoke_velocity.z += 0.060000002f;
         if (func_00382468(2)) color = 0x7F407FFF;
         x = func_00382498(8, 0x11);
-        p = func_L01_00465738(&m->pos, &v70, color, 0xFF, x, 0, -1, -1, 0, 94500.0f);
-        if (p != 0) {
-            *(f32 *)(p + 0x2C) = 0.0024f;
-            p[2] = *D_L01_00221098[0xD4 / 4];
+        particle = func_L01_00465738(&moby->pos, &smoke_velocity, color, 0xFF, x, 0, -1, -1, 0, 94500.0f);
+        if (particle != 0) {
+            *(f32 *)(particle + 0x2C) = 0.0024f;
+            particle[2] = *D_L01_00221098[0xD4 / 4];
         }
     }
 }

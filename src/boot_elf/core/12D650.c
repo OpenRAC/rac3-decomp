@@ -224,10 +224,11 @@ extern void func_0011F8D8();
 
 /* localdecomp:start func_0012D650 */
 extern s32 D_00141500[];
-s32 func_0012D650(u32 i) {
-    if (i >= 10) {
+/* Returns the register base of DMA channel i, or 0 if i is not below 10. */
+s32 func_0012D650(u32 channel) {
+    if (channel >= 10) {
         return 0;
     }
-    return D_00141500[i];
+    return D_00141500[channel];
 }
 /* localdecomp:end func_0012D650 */

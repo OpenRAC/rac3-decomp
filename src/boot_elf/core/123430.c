@@ -385,19 +385,23 @@ extern s32 func_0011EE40(s32);
 extern s32 func_0011EE60_00123430(s32);
 extern s32 func_00122B68(void *, s32, s32, void *, s32, void *, s32, void *, void *, s32);
 
+/* Opens the file name on the IOP file server, initializing file I/O if needed; a third argument
+   gives the mode. Waits for the reply and returns a descriptor (the file slot index) or a
+   negative error: 0xFFFEFFFC for a server version mismatch, -0x13 with no free slot, -0xB if the
+   request fails, or the server's own error. */
 s32 func_00123430(const char *name, s32 flags, ...) {
-    char *ap;
-    OpenArg_123430 *arg;
-    Fd_123430 *fd;
-    s32 idx;
+    char *args;
+    OpenArg_123430 *request;
+    Fd_123430 *file;
+    s32 slot;
     s32 i;
-    s32 s;
-    s32 ok;
+    s32 sema;
+    s32 result;
     s32 mode;
-    Sema_123430 sp;
-    s32 res[4];
+    Sema_123430 sema_param;
+    s32 reply[4];
 
-    arg = &D_154C00;
+    request = &D_154C00;
     ((s32 (*)(s32))func_001230D8)(0);
     if (D_0013DC84[0] == 0) {
         func_00123160();
@@ -406,59 +410,59 @@ s32 func_00123430(const char *name, s32 flags, ...) {
         func_00123108();
         return 0xFFFEFFFC;
     }
-    fd = func_00122AE0();
-    if (fd == 0) {
+    file = func_00122AE0();
+    if (file == 0) {
         func_00123108();
         return -0x13;
     }
-    ap = (char *)__builtin_next_arg(flags)
+    args = (char *)__builtin_next_arg(flags)
          - (__builtin_args_info(2) >= 8 ? 0 : (8 - __builtin_args_info(2)) * 8);
-    mode = *(s32 *)ap;
+    mode = *(s32 *)args;
     i = 0;
-    if ((arg->name[0] = name[0]) != 0) {
+    if ((request->name[0] = name[0]) != 0) {
         while (++i < 0x400) {
-            if ((arg->name[i] = name[i]) == 0) break;
+            if ((request->name[i] = name[i]) == 0) break;
         }
     }
     if (i == 0x400) {
-        arg->name[0x3FF] = 0;
+        request->name[0x3FF] = 0;
     }
-    idx = ((u8 *)fd - D_156100) >> 4;
-    arg->flags = flags & 0x7FFFFFFF;
-    arg->mode = mode;
-    sp.option = 1;
-    sp.name = D_00150AF0;
-    arg->fd = idx;
-    sp.init_count = 0;
-    s = func_0011EE20_00123430(&sp);
-    arg->res = res;
-    arg->sema = s;
-    arg->x8 = 4;
+    slot = ((u8 *)file - D_156100) >> 4;
+    request->flags = flags & 0x7FFFFFFF;
+    request->mode = mode;
+    sema_param.option = 1;
+    sema_param.name = D_00150AF0;
+    request->fd = slot;
+    sema_param.init_count = 0;
+    sema = func_0011EE20_00123430(&sema_param);
+    request->res = reply;
+    request->sema = sema;
+    request->x8 = 4;
     if (func_00122B68(D_156300, 0, 0, &D_154C00, 0x418, D_155840, 4, 0, 0, 0) < 0) {
-        func_0011EE30(s);
+        func_0011EE30(sema);
         func_00123108();
         return -0xB;
     }
-    ok = *(s32 *)((u32)D_155840 | 0x20000000);
+    result = *(s32 *)((u32)D_155840 | 0x20000000);
     func_00123108();
-    if (ok == 0) {
-        func_0011EE30(s);
+    if (result == 0) {
+        func_0011EE30(sema);
         return -0xB;
     }
-    func_0011EE60_00123430(s);
-    func_0011EE30(s);
-    if (res[0] < 0) {
+    func_0011EE60_00123430(sema);
+    func_0011EE30(sema);
+    if (reply[0] < 0) {
         func_0011EE60_00123430(D_0013DC90);
-        fd->flags = 0;
+        file->flags = 0;
         func_0011EE40(D_0013DC90);
-        return res[0];
+        return reply[0];
     }
-    ok = idx;
+    result = slot;
     func_0011EE60_00123430(D_0013DC90);
-    fd->res = res[0];
-    fd->flags |= flags;
+    file->res = reply[0];
+    file->flags |= flags;
     func_0011EE40(D_0013DC90);
-    return ok;
+    return result;
 }
 /* localdecomp:end func_00123430 */
 
@@ -480,45 +484,48 @@ extern u8 D_156300[];
 extern s32 D_155840_001236C0[];
 extern char D_00150B08[];
 
+/* Closes descriptor fd: sends the request to the file server, waits for the reply and frees the
+   file slot. Returns 0, -9 if the descriptor is not open, -11 if the request fails, or the
+   server's negative result. */
 s32 func_001236C0(s32 fd) {
-    F_1236C0 *f;
-    Q_1236C0 q;
-    s32 res;
-    s32 s;
-    s32 r;
-    P_1236C0 *p = &D_154C00_001236C0;
+    F_1236C0 *file;
+    Q_1236C0 sema_param;
+    s32 reply;
+    s32 sema;
+    s32 accepted;
+    P_1236C0 *request = &D_154C00_001236C0;
 
-    f = func_00122C58(fd);
+    file = func_00122C58(fd);
     func_001230D8_001236C0(1);
-    if (D_0013DC84[0] == 0 || f == 0 || f->x4 == 0) {
+    if (D_0013DC84[0] == 0 || file == 0 || file->x4 == 0) {
         func_00123108();
         return -9;
     }
-    p->xC = f->x0;
-    p->x10 = f - D_156100_001236C0;
-    q.max = 1;
-    q.init = 0;
-    q.option = D_00150B08;
-    s = func_0011EE20_001236C0(&q);
-    p->x0 = s;
-    p->x4 = &res;
-    p->x8 = 4;
-    if (func_00122B68(D_156300, 1, 0, p, 0x14, D_155840_001236C0, 4, 0, 0, 0) < 0) {
-        func_0011EE30(s);
+    request->xC = file->x0;
+    request->x10 = file - D_156100_001236C0;
+    sema_param.max = 1;
+    sema_param.init = 0;
+    sema_param.option = D_00150B08;
+    sema = func_0011EE20_001236C0(&sema_param);
+    request->x0 = sema;
+    request->x4 = &reply;
+    request->x8 = 4;
+    if (func_00122B68(D_156300, 1, 0, request, 0x14, D_155840_001236C0, 4, 0, 0, 0) < 0) {
+        func_0011EE30(sema);
         func_00123108();
         return -11;
     }
-    f->x4 = 0;
-    r = *(s32 *)((u32)D_155840_001236C0 | 0x20000000);
+    file->x4 = 0;
+    accepted = *(s32 *)((u32)D_155840_001236C0 | 0x20000000);
     func_00123108();
-    if (r == 0) {
-        func_0011EE30(s);
+    if (accepted == 0) {
+        func_0011EE30(sema);
         return -11;
     }
-    func_0011EE60(s);
-    func_0011EE30(s);
-    if (res < 0) {
-        return res;
+    func_0011EE60(sema);
+    func_0011EE30(sema);
+    if (reply < 0) {
+        return reply;
     }
     return 0;
 }

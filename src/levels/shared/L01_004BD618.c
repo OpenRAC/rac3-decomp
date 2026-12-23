@@ -122,17 +122,21 @@ extern void func_L01_0047B798(s32, s32);
 extern void func_L01_0047B820(s32, s32);
 extern void func_L01_0047B9B8(s32);
 
+/* Handles buttons on the vendor list in the weapons, Ship Upgrades and armor modes: Right and
+   Left move the selection (repeating while held), Cross starts a purchase if it is affordable,
+   Square on some weapon rows closes the vendor with a follow-up request, and Triangle leaves.
+   Also shows the ammo readout for a rounds row. */
 void func_L01_004BD618(void) {
     s32 changed;
     s32 changed2;
-    s32 r;
+    s32 held_frames;
     s32 id;
-    s32 buy;
-    E_4BD618 *e;
+    s32 item_id;
+    E_4BD618 *row;
 
     if (((M_4BD618 *)D_L01_002446C0)->f84 == 0 && D_L01_001E0F60 < 2) {
         if ((*(s32 *)(D_001D52FC + 0x1C4) & 0x2000) ||
-            ((r = D_L01_001E0F8C) >= 16 && r % 10 == 1)) {
+            ((held_frames = D_L01_001E0F8C) >= 16 && held_frames % 10 == 1)) {
             if (((M_4BD618 *)D_L01_002446C0)->f6C < 57) {
                 changed = 0;
                 if (((M_4BD618 *)D_L01_002446C0)->cur < ((M_4BD618 *)D_L01_002446C0)->count - 1) {
@@ -154,7 +158,7 @@ void func_L01_004BD618(void) {
             }
         }
         if ((*(s32 *)(D_001D52FC + 0x1C4) & 0x8000) ||
-            ((r = D_L01_001E0F88) >= 16 && r % 10 == 1)) {
+            ((held_frames = D_L01_001E0F88) >= 16 && held_frames % 10 == 1)) {
             if (((M_4BD618 *)D_L01_002446C0)->f6C >= -56) {
                 changed2 = 0;
                 if (((M_4BD618 *)D_L01_002446C0)->cur > 0) {
@@ -188,9 +192,9 @@ void func_L01_004BD618(void) {
                         goto accept;
                     }
                     if (((M_4BD618 *)D_L01_002446C0)->u.e[((M_4BD618 *)D_L01_002446C0)->cur].b4 == 1) {
-                        buy = ((M_4BD618 *)D_L01_002446C0)->u.e[((M_4BD618 *)D_L01_002446C0)->cur].id;
-                        if (D_001427F0[buy] < ((G_4BD618 *)D_L01_002C5600)[D_001425C0[buy]].h8A &&
-                            D_00142660[0] >= ((G_4BD618 *)D_L01_002C5600)[D_001425C0[buy]].h84) {
+                        item_id = ((M_4BD618 *)D_L01_002446C0)->u.e[((M_4BD618 *)D_L01_002446C0)->cur].id;
+                        if (D_001427F0[item_id] < ((G_4BD618 *)D_L01_002C5600)[D_001425C0[item_id]].h8A &&
+                            D_00142660[0] >= ((G_4BD618 *)D_L01_002C5600)[D_001425C0[item_id]].h84) {
                             goto accept;
                         }
                     }
@@ -211,12 +215,12 @@ void func_L01_004BD618(void) {
         if (D_001D545C == 3 && ((M_4BD618 *)D_L01_002446C0)->f5C == 0 &&
             !((M_4BD618 *)D_L01_002446C0)->u.e[((M_4BD618 *)D_L01_002446C0)->cur].b18 &&
             !((M_4BD618 *)D_L01_002446C0)->u.e[((M_4BD618 *)D_L01_002446C0)->cur].b19) {
-            e = &((M_4BD618 *)D_L01_002446C0)->u.e[((M_4BD618 *)D_L01_002446C0)->cur];
-            if (e->id != 0x67 && e->id != 0x16 && ((M_4BD618 *)D_L01_002446C0)->f50 == 0 &&
+            row = &((M_4BD618 *)D_L01_002446C0)->u.e[((M_4BD618 *)D_L01_002446C0)->cur];
+            if (row->id != 0x67 && row->id != 0x16 && ((M_4BD618 *)D_L01_002446C0)->f50 == 0 &&
                 (*(s32 *)(D_001D52FC + 0x1C4) & 0x80)) {
                 ((M_4BD618 *)D_L01_002446C0)->f758 = 1;
-                ((M_4BD618 *)D_L01_002446C0)->f760 = e->id;
-                ((M_4BD618 *)D_L01_002446C0)->f75C = e->id;
+                ((M_4BD618 *)D_L01_002446C0)->f760 = row->id;
+                ((M_4BD618 *)D_L01_002446C0)->f75C = row->id;
                 if (D_L01_001DABD8) {
                     D_L01_001DABDC = 1;
                 }
@@ -270,19 +274,22 @@ extern s32 D_L01_001DABD8;
 extern u8 D_00142CA0[];
 extern s32 D_001427F0[];
 
+/* Handles buttons on the skin list: moves the selection through the list widget, Cross equips an
+   unlocked skin or starts buying a locked one, Square is handled as on the other lists, and
+   Triangle leaves. */
 void func_L01_004BDBA0(void) {
     s32 changed;
-    s32 prev;
-    s32 cur;
-    s32 id;
+    s32 old_row;
+    s32 new_row;
+    s32 item_id;
 
     if (((M_4BDBA0 *)D_L01_002446C0)->f84 == 0) {
         changed = 0;
-        prev = func_L01_00498698(func_L01_00498610(0));
+        old_row = func_L01_00498698(func_L01_00498610(0));
         func_L01_004990A8(func_L01_00498610(0), *(s32 *)(D_001D52FC + 0x1C4));
-        cur = func_L01_00498698(func_L01_00498610(0));
-        if (prev != cur) {
-            ((M_4BDBA0 *)D_L01_002446C0)->cur = cur;
+        new_row = func_L01_00498698(func_L01_00498610(0));
+        if (old_row != new_row) {
+            ((M_4BDBA0 *)D_L01_002446C0)->cur = new_row;
             changed = 1;
         }
         if (changed) {
@@ -320,13 +327,13 @@ void func_L01_004BDBA0(void) {
         if (D_001D545C == 3 && ((M_4BDBA0 *)D_L01_002446C0)->f5C == 0 &&
             !((M_4BDBA0 *)D_L01_002446C0)->u.e[((M_4BDBA0 *)D_L01_002446C0)->cur].b18 &&
             !((M_4BDBA0 *)D_L01_002446C0)->u.e[((M_4BDBA0 *)D_L01_002446C0)->cur].b19) {
-            E_4BDBA0 *e = &((M_4BDBA0 *)D_L01_002446C0)->u.e[((M_4BDBA0 *)D_L01_002446C0)->cur];
-            if (e->id != 0x67 && e->id != 0x16 && ((M_4BDBA0 *)D_L01_002446C0)->f50 == 0 &&
+            E_4BDBA0 *row = &((M_4BDBA0 *)D_L01_002446C0)->u.e[((M_4BDBA0 *)D_L01_002446C0)->cur];
+            if (row->id != 0x67 && row->id != 0x16 && ((M_4BDBA0 *)D_L01_002446C0)->f50 == 0 &&
                 (*(s32 *)(D_001D52FC + 0x1C4) & 0x80)) {
                 D_L01_001DABD8 = 0;
                 ((M_4BDBA0 *)D_L01_002446C0)->f758 = 1;
-                ((M_4BDBA0 *)D_L01_002446C0)->f760 = e->id;
-                ((M_4BDBA0 *)D_L01_002446C0)->f75C = e->id;
+                ((M_4BDBA0 *)D_L01_002446C0)->f760 = row->id;
+                ((M_4BDBA0 *)D_L01_002446C0)->f75C = row->id;
                 func_L01_004BD170();
             }
         }
@@ -335,11 +342,11 @@ void func_L01_004BDBA0(void) {
         }
     }
     if (((M_4BDBA0 *)D_L01_002446C0)->u.e[((M_4BDBA0 *)D_L01_002446C0)->cur].b4 == 1) {
-        id = ((M_4BDBA0 *)D_L01_002446C0)->u.e[((M_4BDBA0 *)D_L01_002446C0)->cur].id;
-        if (((G_4BDBA0 *)D_L01_002C5600)[D_001425C0[id]].b0 && D_00142CA0[id]) {
-            func_L01_0047B798(((G_4BDBA0 *)D_L01_002C5600)[D_001425C0[id]].h38, 0);
-            func_L01_0047B820(D_001427F0[id], ((G_4BDBA0 *)D_L01_002C5600)[D_001425C0[id]].h8A);
-            func_L01_0047B9B8(id);
+        item_id = ((M_4BDBA0 *)D_L01_002446C0)->u.e[((M_4BDBA0 *)D_L01_002446C0)->cur].id;
+        if (((G_4BDBA0 *)D_L01_002C5600)[D_001425C0[item_id]].b0 && D_00142CA0[item_id]) {
+            func_L01_0047B798(((G_4BDBA0 *)D_L01_002C5600)[D_001425C0[item_id]].h38, 0);
+            func_L01_0047B820(D_001427F0[item_id], ((G_4BDBA0 *)D_L01_002C5600)[D_001425C0[item_id]].h8A);
+            func_L01_0047B9B8(item_id);
         }
     }
 }

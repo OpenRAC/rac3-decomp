@@ -31,16 +31,18 @@ typedef struct {
 } ChunkSlot;
 extern int D_001DA1B4[] __attribute__((section(".sdata")));
 
-int func_003BB530(int key)
+/* Returns the size of the pooled buffer at the given address (0x4F000 or 0x12C00), or -1 if it
+   is not in the pool. */
+int func_003BB530(int address)
 {
     int count = 0;
-    unsigned int large = 0x4F000;
+    unsigned int large_size = 0x4F000;
     int *flags = D_001DA1B4;
     int *keys = D_001DA1B0;
     do {
         count++;
-        if (*keys == key)
-            return (*flags & 1) ? large : 0x12C00;
+        if (*keys == address)
+            return (*flags & 1) ? large_size : 0x12C00;
         flags += 2;
         keys += 2;
     } while (count < 7);
@@ -52,7 +54,8 @@ int func_003BB530(int key)
 extern f32 D_001D8C2C;
 extern s32 func_0038DBD8(f32, s32, s32);
 extern s32 func_003E7D70(s32, s32);
-void func_003BB590(s32 a) {
-    func_003E7D70(a, ((s32 (*)(s32, s32, f32))func_0038DBD8)(0x20000000, 0x402299DE, D_001D8C2C));
+/* Gives the element the current pulsing highlight color. */
+void func_003BB590(s32 element) {
+    func_003E7D70(element, ((s32 (*)(s32, s32, f32))func_0038DBD8)(0x20000000, 0x402299DE, D_001D8C2C));
 }
 /* localdecomp:end func_003BB590 */

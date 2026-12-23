@@ -11,19 +11,21 @@ s32 func_L05_00328FF8(void *);
 void func_L32_003B5F58();
 extern u8 D_001A30B0[];
 
-void func_L32_003B70F8(void *arg0) {
-    s32 temp_a0;
-    void *temp_a0_2;
-    void *temp_s1;
+/* State 5 of the platform: it bobs in place with its idle sound and starts off (state 2) when
+   the hero stands on it. */
+void func_L32_003B70F8(void *moby) {
+    s32 slot;
+    void *sound_slot;
+    void *pvars;
 
-    temp_s1 = *(void **)((u8 *)arg0 + 0x68);
+    pvars = *(void **)((u8 *)moby + 0x68);
     func_L32_003B5F58();
-    temp_a0 = *(s32 *)((u8 *)temp_s1 + 0x258);
-    if ((temp_a0 == -1) || (temp_a0_2 = (temp_a0 << 7) + D_001A30B0, ((*(s32 *)((u8 *)temp_a0_2 + 0xDC)) != arg0)) || ((*(u8 *)((u8 *)temp_a0_2 + 0xD0)) == 0)) {
-        *(s32 *)((u8 *)temp_s1 + 0x258) = func_003A52A0(5, 4, arg0);
+    slot = *(s32 *)((u8 *)pvars + 0x258);
+    if ((slot == -1) || (sound_slot = (slot << 7) + D_001A30B0, ((*(s32 *)((u8 *)sound_slot + 0xDC)) != moby)) || ((*(u8 *)((u8 *)sound_slot + 0xD0)) == 0)) {
+        *(s32 *)((u8 *)pvars + 0x258) = func_003A52A0(5, 4, moby);
     }
-    if (func_L05_00328FF8(arg0) != 0) {
-        func_L01_004450F0(arg0, 2, -1);
+    if (func_L05_00328FF8(moby) != 0) {
+        func_L01_004450F0(moby, 2, -1);
     }
 }
 /* localdecomp:end func_L32_003B70F8 */

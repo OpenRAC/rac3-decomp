@@ -6,28 +6,29 @@ extern void func_L01_004C7D98(void *, void *);
 extern void func_0038CE20(void *, void *, f32);
 extern void func_L01_0040A8C0(void *, void *, s32, s32, f32, f32, f32, u32, u32, u32, u32);
 
-void func_L19_003D7AE8(u8 *self) {
-    u8 *d = *(u8 **)(self + 0x68);
-    vu0_v4 a;
-    vu0_v4 b;
-    f32 f;
+/* Draw callback of the pad: two scrolling beams rising from it along the level's up direction. */
+void func_L19_003D7AE8(u8 *moby) {
+    u8 *pvars = *(u8 **)(moby + 0x68);
+    vu0_v4 top;
+    vu0_v4 base;
+    f32 scroll;
 
-    if (d == 0)
+    if (pvars == 0)
         return;
-    f = *(f32 *)(d + 0x10) - 0.021f;
-    *(f32 *)(d + 0x10) = f;
-    if (f <= -8.0f)
-        *(f32 *)(d + 0x10) = f + 8.0f;
-    func_L01_004C7D98(self + 0x10, &a);
-    func_0038CE20(&a, &a, 1.9f);
-    vec_add_ba(&a, self + 0x10, &a);
-    b = *(vu0_v4 *)(self + 0x10);
-    func_L01_0040A8C0(&b, &a, 0x1A, 1, 0.55f, 1.0f, *(f32 *)(d + 0x10), 0x53FF7F40, 0x53FF7F40, 0xFF7F40, 0xFF7F40);
-    func_L01_004C7D98(self + 0x10, &a);
-    func_0038CE20(&a, &a, 2.5f);
-    vec_add_ba(&a, self + 0x10, &a);
-    b = *(vu0_v4 *)(self + 0x10);
-    func_L01_0040A8C0(&b, &a, 0x1A, 1, 0.65f, 1.0f, *(f32 *)(d + 0x10), 0x53FF7F40, 0x53FF7F40, 0xFF7F40, 0xFF7F40);
+    scroll = *(f32 *)(pvars + 0x10) - 0.021f;
+    *(f32 *)(pvars + 0x10) = scroll;
+    if (scroll <= -8.0f)
+        *(f32 *)(pvars + 0x10) = scroll + 8.0f;
+    func_L01_004C7D98(moby + 0x10, &top);
+    func_0038CE20(&top, &top, 1.9f);
+    vec_add_ba(&top, moby + 0x10, &top);
+    base = *(vu0_v4 *)(moby + 0x10);
+    func_L01_0040A8C0(&base, &top, 0x1A, 1, 0.55f, 1.0f, *(f32 *)(pvars + 0x10), 0x53FF7F40, 0x53FF7F40, 0xFF7F40, 0xFF7F40);
+    func_L01_004C7D98(moby + 0x10, &top);
+    func_0038CE20(&top, &top, 2.5f);
+    vec_add_ba(&top, moby + 0x10, &top);
+    base = *(vu0_v4 *)(moby + 0x10);
+    func_L01_0040A8C0(&base, &top, 0x1A, 1, 0.65f, 1.0f, *(f32 *)(pvars + 0x10), 0x53FF7F40, 0x53FF7F40, 0xFF7F40, 0xFF7F40);
 }
 /* localdecomp:end func_L19_003D7AE8 */
 
@@ -55,53 +56,55 @@ extern void func_0038D328(void *, void *);
 extern void func_0038CE20(void *, void *, f32);
 extern void func_003D9740(void *, s32, s32, s32, s32, f32);
 
-void func_L19_003D7C88(M_3D7C88 *self) {
-    vu0_v4 m[4];
+/* Draws two counter-turning fans of strips around the pad, brighter the longer it has been
+   active. */
+void func_L19_003D7C88(M_3D7C88 *moby) {
+    vu0_v4 matrix[4];
     vu0_v4 pos;
-    vu0_v4 u;
-    vu0_v4 r;
-    vu0_v4 t;
-    D_3D7C88 *d;
+    vu0_v4 up;
+    vu0_v4 angles;
+    vu0_v4 offset;
+    D_3D7C88 *pvars;
 
-    d = self->x68;
-    if (d == 0)
+    pvars = moby->x68;
+    if (pvars == 0)
         return;
-    pos = self->pos;
+    pos = moby->pos;
     pos.z = pos.z - 0.25f;
-    u = self->xE0;
-    d->x28 = func_0038DAB8(d->x28, 0.017453292f);
-    r.x = 0.0f;
-    r.y = -func_0038D160(func_0038CED8(&u), u.z) + -1.5707964f;
-    r.z = d->x28;
-    r.w = 1.0f;
-    func_0038D328(m, &r);
-    t = self->xE0;
-    func_0038CE20(&t, &t, D_L19_001DECE0);
-    vec_add_ab(&pos, &pos, &t);
-    m[3] = pos;
-    func_0038CE20(&m[0], &m[0], D_L19_001DECE8);
-    func_0038CE20(&m[1], &m[1], D_L19_001DECE4);
-    func_0038CE20(&m[2], &m[2], D_L19_001DECE0);
+    up = moby->xE0;
+    pvars->x28 = func_0038DAB8(pvars->x28, 0.017453292f);
+    angles.x = 0.0f;
+    angles.y = -func_0038D160(func_0038CED8(&up), up.z) + -1.5707964f;
+    angles.z = pvars->x28;
+    angles.w = 1.0f;
+    func_0038D328(matrix, &angles);
+    offset = moby->xE0;
+    func_0038CE20(&offset, &offset, D_L19_001DECE0);
+    vec_add_ab(&pos, &pos, &offset);
+    matrix[3] = pos;
+    func_0038CE20(&matrix[0], &matrix[0], D_L19_001DECE8);
+    func_0038CE20(&matrix[1], &matrix[1], D_L19_001DECE4);
+    func_0038CE20(&matrix[2], &matrix[2], D_L19_001DECE0);
     D_L19_001E1B0C = D_L19_001E1B0C + 0.05f;
     if (7.0f <= D_L19_001E1B0C)
         D_L19_001E1B0C = D_L19_001E1B0C - 7.0f;
-    func_003D9740(m, D_L19_001DECEC, ((D_L19_001E1B08 * 3) << 24) | 0xFF8080, 5, 1, D_L19_001E1B0C);
+    func_003D9740(matrix, D_L19_001DECEC, ((D_L19_001E1B08 * 3) << 24) | 0xFF8080, 5, 1, D_L19_001E1B0C);
 
-    u = self->xE0;
-    d->x2C = func_0038DAB8(d->x2C, -0.0130899697f);
-    r.x = 0.0f;
-    r.y = -func_0038D160(func_0038CED8(&u), u.z) + -1.5707964f;
-    r.z = d->x2C;
-    r.w = 1.0f;
-    func_0038D328(m, &r);
-    m[3] = pos;
-    func_0038CE20(&m[0], &m[0], D_L19_001DECE8 * 1.25f);
-    func_0038CE20(&m[1], &m[1], D_L19_001DECE4 * 1.25f);
-    func_0038CE20(&m[2], &m[2], D_L19_001DECE0);
+    up = moby->xE0;
+    pvars->x2C = func_0038DAB8(pvars->x2C, -0.0130899697f);
+    angles.x = 0.0f;
+    angles.y = -func_0038D160(func_0038CED8(&up), up.z) + -1.5707964f;
+    angles.z = pvars->x2C;
+    angles.w = 1.0f;
+    func_0038D328(matrix, &angles);
+    matrix[3] = pos;
+    func_0038CE20(&matrix[0], &matrix[0], D_L19_001DECE8 * 1.25f);
+    func_0038CE20(&matrix[1], &matrix[1], D_L19_001DECE4 * 1.25f);
+    func_0038CE20(&matrix[2], &matrix[2], D_L19_001DECE0);
     D_L19_001DECF4 = D_L19_001DECF4 + 0.03f;
     if (7.0f <= D_L19_001DECF4)
         D_L19_001DECF4 = D_L19_001DECF4 - 7.0f;
-    func_003D9740(m, D_L19_001DECF0, ((D_L19_001E1B08 * 3) << 24) | 0xFF8080, 4, 1, D_L19_001DECF4);
+    func_003D9740(matrix, D_L19_001DECF0, ((D_L19_001E1B08 * 3) << 24) | 0xFF8080, 4, 1, D_L19_001DECF4);
 }
 /* localdecomp:end func_L19_003D7C88 */
 
@@ -123,27 +126,29 @@ extern void func_0038D000(void *, void *, void *);
 extern void func_L01_00451E78(void *, s32, f32);
 extern void func_003C2880(void *);
 
-void func_L19_003D7F80(u8 *a0) {
-    vu0_v4 b;
-    vu0_v4 a;
-    f32 t;
+/* When the moby takes a hit it plays its sound, throws debris and particles, sets off a small
+   explosion and is removed. */
+void func_L19_003D7F80(u8 *moby) {
+    vu0_v4 point;
+    vu0_v4 gravity;
+    f32 inverse_scale;
 
-    if (func_L01_00447490(a0, -1, 0) != 0) {
-        func_003A52A0(0, 0, a0);
-        func_L01_00451FE0(a0, 0x1F, &D_L19_001D66F0, 3.0f, 6.0f, 3.0f, 6.0f, 0xFF, -1.0f, -1.0f, 0xB4, 0, 0, 0x23, 1.0f, 1.0f, 0, 3);
-        t = 1.0f / *(f32 *)(*(u8 **)(a0 + 0x24) + 0x24);
-        *(u128_t_3D7F80 *)&b = 0;
-        func_0038CE20(&b, &b, t);
-        *(u128_t_3D7F80 *)&a = 0;
-        a.z = -0.14000002f;
-        func_L02_003E2E38(a0, &b, 0.1f, &a, 0x14, 0, 0.18f, D_L19_001DECFC * t * *(f32 *)(a0 + 0x2C), 20.0f, 1.0f, 0);
-        func_0038CE20(&b, &b, *(f32 *)(a0 + 0x2C));
-        func_0038D000(&b, &b, a0 + 0xC0);
-        vec_add_ab(&b, &b, a0 + 0x10);
-        func_L01_003303B8(&b, 0, 0, 0, 0, 2, 5, 0, D_L19_001DECF8 * t * *(f32 *)(a0 + 0x2C), 0.0f, 0.0f, 0.0f,
+    if (func_L01_00447490(moby, -1, 0) != 0) {
+        func_003A52A0(0, 0, moby);
+        func_L01_00451FE0(moby, 0x1F, &D_L19_001D66F0, 3.0f, 6.0f, 3.0f, 6.0f, 0xFF, -1.0f, -1.0f, 0xB4, 0, 0, 0x23, 1.0f, 1.0f, 0, 3);
+        inverse_scale = 1.0f / *(f32 *)(*(u8 **)(moby + 0x24) + 0x24);
+        *(u128_t_3D7F80 *)&point = 0;
+        func_0038CE20(&point, &point, inverse_scale);
+        *(u128_t_3D7F80 *)&gravity = 0;
+        gravity.z = -0.14000002f;
+        func_L02_003E2E38(moby, &point, 0.1f, &gravity, 0x14, 0, 0.18f, D_L19_001DECFC * inverse_scale * *(f32 *)(moby + 0x2C), 20.0f, 1.0f, 0);
+        func_0038CE20(&point, &point, *(f32 *)(moby + 0x2C));
+        func_0038D000(&point, &point, moby + 0xC0);
+        vec_add_ab(&point, &point, moby + 0x10);
+        func_L01_003303B8(&point, 0, 0, 0, 0, 2, 5, 0, D_L19_001DECF8 * inverse_scale * *(f32 *)(moby + 0x2C), 0.0f, 0.0f, 0.0f,
                           0, 1, 0, 0, 0, 0, 0x1000000, 0, 0x27B2F3, 0xBDFFF, 0, 0, 0, 0, 0x7F27B2F3, 0x280BDFFF, 0, 0);
-        func_L01_00451E78(a0, 1, 0.0f);
-        func_003C2880(a0);
+        func_L01_00451E78(moby, 1, 0.0f);
+        func_003C2880(moby);
     }
 }
 /* localdecomp:end func_L19_003D7F80 */
@@ -155,17 +160,19 @@ extern void func_0038CE20(void *, void *, f32);
 extern void func_0038CE90(void *, void *, void *);
 extern void func_L19_004044B0(void *, void *, void *);
 
-void func_L19_003D81D0(u8 *a0) {
-    f32 v[4];
-    f32 ang;
+/* Rebuilds the moby's matrix axes by turning the direction at +0xF0 about its up axis by the
+   yaw, in degrees, at +0xFC. */
+void func_L19_003D81D0(u8 *moby) {
+    f32 quaternion[4];
+    f32 half_angle;
 
-    ang = *(f32 *)(a0 + 0xFC) * 0.5f * 0.017453292f;
-    func_0038CE20(v, a0 + 0xE0, func_0038D0B0(ang));
-    v[3] = func_0038D098(ang);
-    func_L19_004044B0(a0 + 0xC0, a0 + 0xF0, v);
-    func_0038CE90(a0 + 0xD0, a0 + 0xE0, a0 + 0xC0);
-    *(s32 *)(a0 + 0xCC) = 0;
-    *(s32 *)(a0 + 0xDC) = 0;
+    half_angle = *(f32 *)(moby + 0xFC) * 0.5f * 0.017453292f;
+    func_0038CE20(quaternion, moby + 0xE0, func_0038D0B0(half_angle));
+    quaternion[3] = func_0038D098(half_angle);
+    func_L19_004044B0(moby + 0xC0, moby + 0xF0, quaternion);
+    func_0038CE90(moby + 0xD0, moby + 0xE0, moby + 0xC0);
+    *(s32 *)(moby + 0xCC) = 0;
+    *(s32 *)(moby + 0xDC) = 0;
 }
 /* localdecomp:end func_L19_003D81D0 */
 
@@ -213,173 +220,176 @@ extern void func_003A4F28(s32);
 extern void func_L01_0040EE50(void *, void *);
 extern s32 func_L02_003E6F38(f32, f32, f32);
 
-void func_L19_003D8280(M_3D8280 *self) {
-    vu0_v4 d;
-    vu0_v4 e;
-    vu0_v4 f;
-    vu0_v4 g;
-    vu0_v4 h;
-    f32 ft, a, old, dist, t, r;
-    s32 *tp;
-    u8 *o;
+/* Update of a swiveling moby: it sweeps left and right within a limit, and while the hero is
+   near turns to face him as far as the limit allows, looping a sound whenever it turns. A hit
+   destroys it with debris and an explosion. */
+void func_L19_003D8280(M_3D8280 *moby) {
+    vu0_v4 to_hero;
+    vu0_v4 base;
+    vu0_v4 side;
+    vu0_v4 up;
+    vu0_v4 local;
+    f32 bearing, goal_yaw, old_yaw, hero_distance, inverse_scale, start_yaw;
+    s32 *sound_slot;
+    u8 *sound_entry;
 
-    tp = (s32 *)((u8 *)self + 0x48);
-    vec_sub_ab(&d, &D_L19_001A4C60, &self->pos);
-    switch (self->state) {
+    sound_slot = (s32 *)((u8 *)moby + 0x48);
+    vec_sub_ab(&to_hero, &D_L19_001A4C60, &moby->pos);
+    switch (moby->state) {
     case 0:
-        *(s32 *)((u8 *)self + 0x48) = -1;
-        self->flags |= 0x100;
-        self->aim = self->rot;
-        r = func_003824E0(-D_L19_001DED0C, D_L19_001DED0C);
-        self->aim.w = r;
-        if (r < 0.0f)
-            func_L01_004450F0(self, 2, -1);
+        *(s32 *)((u8 *)moby + 0x48) = -1;
+        moby->flags |= 0x100;
+        moby->aim = moby->rot;
+        start_yaw = func_003824E0(-D_L19_001DED0C, D_L19_001DED0C);
+        moby->aim.w = start_yaw;
+        if (start_yaw < 0.0f)
+            func_L01_004450F0(moby, 2, -1);
         else
-            func_L01_004450F0(self, 1, -1);
+            func_L01_004450F0(moby, 1, -1);
         break;
     case 1:
-        if ((D_L19_001DED08 * 5 + 2) / 6 < self->timer) {
-            f32 lim, fc;
-            if (*tp == -1 || *(u8 **)((o = D_L19_001A30B0 + (*tp << 7)) + 0xDC) != (void *)self || !o[0xD0])
-                *tp = func_003A52A0(1, 4, self);
-            fc = self->aim.w - (D_L19_001DED10 * 5.0f + 2.0f) / 6.0f;
-            lim = -D_L19_001DED0C;
-            self->aim.w = fc;
-            if (fc < lim) {
-                if (*tp != -1) {
-                    o = D_L19_001A30B0 + (*tp << 7);
-                    if (*(u8 **)(o + 0xDC) == (void *)self && o[0xD0])
-                        func_003A4F28(*tp);
+        if ((D_L19_001DED08 * 5 + 2) / 6 < moby->timer) {
+            f32 limit, yaw;
+            if (*sound_slot == -1 || *(u8 **)((sound_entry = D_L19_001A30B0 + (*sound_slot << 7)) + 0xDC) != (void *)moby || !sound_entry[0xD0])
+                *sound_slot = func_003A52A0(1, 4, moby);
+            yaw = moby->aim.w - (D_L19_001DED10 * 5.0f + 2.0f) / 6.0f;
+            limit = -D_L19_001DED0C;
+            moby->aim.w = yaw;
+            if (yaw < limit) {
+                if (*sound_slot != -1) {
+                    sound_entry = D_L19_001A30B0 + (*sound_slot << 7);
+                    if (*(u8 **)(sound_entry + 0xDC) == (void *)moby && sound_entry[0xD0])
+                        func_003A4F28(*sound_slot);
                 }
-                *tp = -1;
-                self->aim.w = -D_L19_001DED0C;
-                func_L01_004450F0(self, 2, -1);
+                *sound_slot = -1;
+                moby->aim.w = -D_L19_001DED0C;
+                func_L01_004450F0(moby, 2, -1);
             }
         }
         break;
     case 2:
-        if ((D_L19_001DED08 * 5 + 2) / 6 < self->timer) {
-            f32 lim, fc;
-            if (*tp == -1 || *(u8 **)((o = D_L19_001A30B0 + (*tp << 7)) + 0xDC) != (void *)self || !o[0xD0])
-                *tp = func_003A52A0(1, 4, self);
-            lim = D_L19_001DED0C;
-            fc = self->aim.w + (D_L19_001DED10 * 5.0f + 2.0f) / 6.0f;
-            self->aim.w = fc;
-            if (lim < fc) {
-                if (*tp != -1) {
-                    o = D_L19_001A30B0 + (*tp << 7);
-                    if (*(u8 **)(o + 0xDC) == (void *)self && o[0xD0])
-                        func_003A4F28(*tp);
+        if ((D_L19_001DED08 * 5 + 2) / 6 < moby->timer) {
+            f32 limit, yaw;
+            if (*sound_slot == -1 || *(u8 **)((sound_entry = D_L19_001A30B0 + (*sound_slot << 7)) + 0xDC) != (void *)moby || !sound_entry[0xD0])
+                *sound_slot = func_003A52A0(1, 4, moby);
+            limit = D_L19_001DED0C;
+            yaw = moby->aim.w + (D_L19_001DED10 * 5.0f + 2.0f) / 6.0f;
+            moby->aim.w = yaw;
+            if (limit < yaw) {
+                if (*sound_slot != -1) {
+                    sound_entry = D_L19_001A30B0 + (*sound_slot << 7);
+                    if (*(u8 **)(sound_entry + 0xDC) == (void *)moby && sound_entry[0xD0])
+                        func_003A4F28(*sound_slot);
                 }
-                *tp = -1;
-                self->aim.w = D_L19_001DED0C;
-                func_L01_004450F0(self, 1, -1);
+                *sound_slot = -1;
+                moby->aim.w = D_L19_001DED0C;
+                func_L01_004450F0(moby, 1, -1);
             }
         }
         break;
     case 3:
-        if ((D_L19_001DED08 * 5 + 2) / 6 < self->timer) {
-            g = self->axis;
-            e = self->aim;
-            old = self->aim.w;
-            func_0038CE90(&f, &g, &e);
-            func_L01_0040EE50(&e, &e);
-            func_0038D000(&h, &d, &e);
-            h.z = 0.0f;
-            func_0038CF68(&h, &h, 1.0f);
-            a = 0.0f;
-            if (h.x < a) {
-                if (h.y < a)
-                    a = -D_L19_001DED0C;
+        if ((D_L19_001DED08 * 5 + 2) / 6 < moby->timer) {
+            up = moby->axis;
+            base = moby->aim;
+            old_yaw = moby->aim.w;
+            func_0038CE90(&side, &up, &base);
+            func_L01_0040EE50(&base, &base);
+            func_0038D000(&local, &to_hero, &base);
+            local.z = 0.0f;
+            func_0038CF68(&local, &local, 1.0f);
+            goal_yaw = 0.0f;
+            if (local.x < goal_yaw) {
+                if (local.y < goal_yaw)
+                    goal_yaw = -D_L19_001DED0C;
                 else
-                    a = D_L19_001DED0C;
+                    goal_yaw = D_L19_001DED0C;
             } else {
-                ft = h.y * 180.0f / 3.1415927f;
-                if (ft < -D_L19_001DED0C)
-                    a = -D_L19_001DED0C;
-                else if (D_L19_001DED0C < ft)
-                    a = D_L19_001DED0C;
+                bearing = local.y * 180.0f / 3.1415927f;
+                if (bearing < -D_L19_001DED0C)
+                    goal_yaw = -D_L19_001DED0C;
+                else if (D_L19_001DED0C < bearing)
+                    goal_yaw = D_L19_001DED0C;
                 else
-                    a = ft;
+                    goal_yaw = bearing;
             }
-            if (a < self->aim.w) {
-                self->aim.w -= (D_L19_001DED10 * 5.0f + 2.0f) / 6.0f;
-                if (self->aim.w < a)
-                    self->aim.w = a;
+            if (goal_yaw < moby->aim.w) {
+                moby->aim.w -= (D_L19_001DED10 * 5.0f + 2.0f) / 6.0f;
+                if (moby->aim.w < goal_yaw)
+                    moby->aim.w = goal_yaw;
             } else {
-                self->aim.w += (D_L19_001DED10 * 5.0f + 2.0f) / 6.0f;
-                if (a < self->aim.w)
-                    self->aim.w = a;
+                moby->aim.w += (D_L19_001DED10 * 5.0f + 2.0f) / 6.0f;
+                if (goal_yaw < moby->aim.w)
+                    moby->aim.w = goal_yaw;
             }
-            if (func_L02_003E6F38(old, self->aim.w, 0.01f)) {
-                if (*tp != -1) {
-                    o = D_L19_001A30B0 + (*tp << 7);
-                    if (*(u8 **)(o + 0xDC) == (void *)self && o[0xD0])
-                        func_003A4F28(*tp);
+            if (func_L02_003E6F38(old_yaw, moby->aim.w, 0.01f)) {
+                if (*sound_slot != -1) {
+                    sound_entry = D_L19_001A30B0 + (*sound_slot << 7);
+                    if (*(u8 **)(sound_entry + 0xDC) == (void *)moby && sound_entry[0xD0])
+                        func_003A4F28(*sound_slot);
                 }
-                *tp = -1;
+                *sound_slot = -1;
             } else {
-                if (*tp == -1 || *(u8 **)((o = D_L19_001A30B0 + (*tp << 7)) + 0xDC) != (void *)self || !o[0xD0])
-                    *tp = func_003A52A0(1, 4, self);
+                if (*sound_slot == -1 || *(u8 **)((sound_entry = D_L19_001A30B0 + (*sound_slot << 7)) + 0xDC) != (void *)moby || !sound_entry[0xD0])
+                    *sound_slot = func_003A52A0(1, 4, moby);
             }
         }
         break;
     default:
         break;
     }
-    d.z = 0.0f;
-    dist = func_0038CE68(&d, &d);
-    if (self->state != 3) {
-        if (dist < D_L19_001DED14) {
-            func_L01_004450F0(self, 3, -1);
-            if (*tp != -1) {
-                o = D_L19_001A30B0 + (*tp << 7);
-                if (*(u8 **)(o + 0xDC) == (void *)self && o[0xD0])
-                    func_003A4F28(*tp);
+    to_hero.z = 0.0f;
+    hero_distance = func_0038CE68(&to_hero, &to_hero);
+    if (moby->state != 3) {
+        if (hero_distance < D_L19_001DED14) {
+            func_L01_004450F0(moby, 3, -1);
+            if (*sound_slot != -1) {
+                sound_entry = D_L19_001A30B0 + (*sound_slot << 7);
+                if (*(u8 **)(sound_entry + 0xDC) == (void *)moby && sound_entry[0xD0])
+                    func_003A4F28(*sound_slot);
             }
-            *tp = -1;
+            *sound_slot = -1;
         }
     } else {
-        if (D_L19_001DED18 < dist) {
-            if (*tp != -1) {
-                o = D_L19_001A30B0 + (*tp << 7);
-                if (*(u8 **)(o + 0xDC) == (void *)self && o[0xD0])
-                    func_003A4F28(*tp);
+        if (D_L19_001DED18 < hero_distance) {
+            if (*sound_slot != -1) {
+                sound_entry = D_L19_001A30B0 + (*sound_slot << 7);
+                if (*(u8 **)(sound_entry + 0xDC) == (void *)moby && sound_entry[0xD0])
+                    func_003A4F28(*sound_slot);
             }
-            *tp = -1;
-            if (0.0f < self->aim.w)
-                func_L01_004450F0(self, 1, -1);
+            *sound_slot = -1;
+            if (0.0f < moby->aim.w)
+                func_L01_004450F0(moby, 1, -1);
             else
-                func_L01_004450F0(self, 2, -1);
+                func_L01_004450F0(moby, 2, -1);
         }
     }
-    func_L19_003D81D0((u8 *)self);
-    if (self->timer <= 0xFFFE)
-        self->timer = self->timer + 1;
-    if (func_L01_00447490(self, -1, 0) != 0) {
-        if (*tp != -1) {
-            o = D_L19_001A30B0 + (*tp << 7);
-            if (*(u8 **)(o + 0xDC) == (void *)self && o[0xD0])
-                func_003A4F28(*tp);
+    func_L19_003D81D0((u8 *)moby);
+    if (moby->timer <= 0xFFFE)
+        moby->timer = moby->timer + 1;
+    if (func_L01_00447490(moby, -1, 0) != 0) {
+        if (*sound_slot != -1) {
+            sound_entry = D_L19_001A30B0 + (*sound_slot << 7);
+            if (*(u8 **)(sound_entry + 0xDC) == (void *)moby && sound_entry[0xD0])
+                func_003A4F28(*sound_slot);
         }
-        *tp = -1;
-        func_003A52A0(0, 0, self);
-        func_L01_00451FE0(self, 0x1F, &D_L19_001D66F0, 3.0f, 6.0f, 3.0f, 6.0f, 0xFF, -1.0f, -1.0f, 0xB4, 0, 0, 0x23, 1.0f, 1.0f, 0, 3);
-        t = 1.0f / self->info->scale;
-        *(u128_t_3D7F80 *)&e = 0;
-        e.x = 0.1f;
-        e.z = 0.4f;
-        func_0038CE20(&e, &e, t);
-        *(u128_t_3D7F80 *)&f = 0;
-        f.z = -0.14000002f;
-        func_L02_003E2E38(self, &e, 0.1f, &f, 0x14, 0, 0.18f, D_L19_001DED04 * t * self->x2C, 20.0f, 1.0f, 0);
-        func_0038CE20(&e, &e, self->x2C);
-        func_0038D000(&e, &e, &self->rot);
-        vec_add_ab(&e, &e, &self->pos);
-        func_L01_003303B8(&e, 0, 0, 0, 0, 2, 5, 0, D_L19_001DED00 * t * self->x2C, 0.0f, 0.0f, 0.0f,
+        *sound_slot = -1;
+        func_003A52A0(0, 0, moby);
+        func_L01_00451FE0(moby, 0x1F, &D_L19_001D66F0, 3.0f, 6.0f, 3.0f, 6.0f, 0xFF, -1.0f, -1.0f, 0xB4, 0, 0, 0x23, 1.0f, 1.0f, 0, 3);
+        inverse_scale = 1.0f / moby->info->scale;
+        *(u128_t_3D7F80 *)&base = 0;
+        base.x = 0.1f;
+        base.z = 0.4f;
+        func_0038CE20(&base, &base, inverse_scale);
+        *(u128_t_3D7F80 *)&side = 0;
+        side.z = -0.14000002f;
+        func_L02_003E2E38(moby, &base, 0.1f, &side, 0x14, 0, 0.18f, D_L19_001DED04 * inverse_scale * moby->x2C, 20.0f, 1.0f, 0);
+        func_0038CE20(&base, &base, moby->x2C);
+        func_0038D000(&base, &base, &moby->rot);
+        vec_add_ab(&base, &base, &moby->pos);
+        func_L01_003303B8(&base, 0, 0, 0, 0, 2, 5, 0, D_L19_001DED00 * inverse_scale * moby->x2C, 0.0f, 0.0f, 0.0f,
                           0, 1, 0, 0, 0, 0, 0x1000000, 0, 0x27B2F3, 0xBDFFF, 0, 0, 0, 0, 0x7F27B2F3, 0x280BDFFF, 0, 0);
-        func_L01_00451E78(self, 1, 0.0f);
-        func_003C2880(self);
+        func_L01_00451E78(moby, 1, 0.0f);
+        func_003C2880(moby);
     }
 }
 /* localdecomp:end func_L19_003D8280 */
@@ -403,29 +413,31 @@ extern void func_L01_00451E78(void *, s32, f32);
 extern void func_003C2880(void *);
 extern u8 *func_L01_00452460(void *, s32, s32);
 
-void func_L19_003D8BC0(u8 *a0) {
-    vu0_v4 b;
-    vu0_v4 a;
-    f32 t;
+/* When the moby takes a hit it plays its sound, throws debris and particles, leaves a class
+   0x1EEE moby behind, sets off a small explosion and is removed. */
+void func_L19_003D8BC0(u8 *moby) {
+    vu0_v4 point;
+    vu0_v4 gravity;
+    f32 inverse_scale;
 
-    if (func_L01_00447490(a0, -1, 0) != 0) {
-        func_003A52A0(0, 0, a0);
-        func_L01_00451FE0(a0, 0xF, &D_L19_001D66F0, 3.0f, 6.0f, 3.0f, 6.0f, 0xFF, -1.0f, -1.0f, 0xB4, 0, 0, 0x23, 1.0f, 1.0f, 0, 3);
-        func_L01_00452460(a0, 0x1EEE, 0);
-        t = 1.0f / *(f32 *)(*(u8 **)(a0 + 0x24) + 0x24);
-        *(u128_t_3D8BC0 *)&b = 0;
-        b.z = 0.53f;
-        func_0038CE20(&b, &b, t);
-        *(u128_t_3D8BC0 *)&a = 0;
-        a.z = 0.14000002f;
-        func_L02_003E2E38(a0, &b, 0.1f, &a, 0x14, 0, 0.18f, D_L19_001DED20 * t * *(f32 *)(a0 + 0x2C), 20.0f, 1.0f, 0);
-        func_0038CE20(&b, &b, *(f32 *)(a0 + 0x2C));
-        func_0038D000(&b, &b, a0 + 0xC0);
-        vec_add_ab(&b, &b, a0 + 0x10);
-        func_L01_003303B8(&b, 0, 0, 0, 0, 2, 5, 0, D_L19_001DED1C * t * *(f32 *)(a0 + 0x2C), 0.0f, 0.0f, 0.0f,
+    if (func_L01_00447490(moby, -1, 0) != 0) {
+        func_003A52A0(0, 0, moby);
+        func_L01_00451FE0(moby, 0xF, &D_L19_001D66F0, 3.0f, 6.0f, 3.0f, 6.0f, 0xFF, -1.0f, -1.0f, 0xB4, 0, 0, 0x23, 1.0f, 1.0f, 0, 3);
+        func_L01_00452460(moby, 0x1EEE, 0);
+        inverse_scale = 1.0f / *(f32 *)(*(u8 **)(moby + 0x24) + 0x24);
+        *(u128_t_3D8BC0 *)&point = 0;
+        point.z = 0.53f;
+        func_0038CE20(&point, &point, inverse_scale);
+        *(u128_t_3D8BC0 *)&gravity = 0;
+        gravity.z = 0.14000002f;
+        func_L02_003E2E38(moby, &point, 0.1f, &gravity, 0x14, 0, 0.18f, D_L19_001DED20 * inverse_scale * *(f32 *)(moby + 0x2C), 20.0f, 1.0f, 0);
+        func_0038CE20(&point, &point, *(f32 *)(moby + 0x2C));
+        func_0038D000(&point, &point, moby + 0xC0);
+        vec_add_ab(&point, &point, moby + 0x10);
+        func_L01_003303B8(&point, 0, 0, 0, 0, 2, 5, 0, D_L19_001DED1C * inverse_scale * *(f32 *)(moby + 0x2C), 0.0f, 0.0f, 0.0f,
                           0, 1, 0, 0, 0, 0, 0x1000000, 0, 0x27B2F3, 0xBDFFF, 0, 0, 0, 0, 0x7F27B2F3, 0x280BDFFF, 0, 0);
-        func_L01_00451E78(a0, 1, 0.0f);
-        func_003C2880(a0);
+        func_L01_00451E78(moby, 1, 0.0f);
+        func_003C2880(moby);
     }
 }
 /* localdecomp:end func_L19_003D8BC0 */
@@ -439,34 +451,37 @@ extern void func_0038CF68(void *, void *, f32);
 extern s32 func_00382498(s32, s32);
 extern void func_L02_003E2E38(void *, void *, f32, void *, s32, s32, f32, f32, f32, f32, s32);
 
-void func_L19_003D8E30(u8 *m) {
-    s32 *v = *(s32 **)(m + 0x68);
-    V4_3D8E30 b;
-    V4_3D8E30 c;
-    V4_3D8E30 w;
-    f32 s;
-    f32 t;
+/* Sprays two bursts of particles from a point of the moby in random directions below its up
+   axis, counts down pvars+4 and sets a new random delay of 90 to 180 ticks (at 60 a second) in
+   pvars+0. */
+void func_L19_003D8E30(u8 *moby) {
+    s32 *pvars = *(s32 **)(moby + 0x68);
+    V4_3D8E30 point;
+    V4_3D8E30 velocity;
+    V4_3D8E30 random;
+    f32 inverse_scale;
+    f32 spread;
     s32 i;
-    s32 r;
+    s32 count;
 
-    s = 1.0f / *(f32 *)(*(u8 **)(m + 0x24) + 0x24);
-    *(u128_t_3D8E30 *)&b = 0;
-    b.z = 0.28f;
-    t = s * *(f32 *)(m + 0x2C);
-    func_0038CE20(&b, &b, s);
+    inverse_scale = 1.0f / *(f32 *)(*(u8 **)(moby + 0x24) + 0x24);
+    *(u128_t_3D8E30 *)&point = 0;
+    point.z = 0.28f;
+    spread = inverse_scale * *(f32 *)(moby + 0x2C);
+    func_0038CE20(&point, &point, inverse_scale);
     for (i = 0; i < 2; i++) {
-        *(u128_t_3D8E30 *)&w = 0;
-        w.x = func_003824E0(-1.0f, 1.0f);
-        w.y = func_003824E0(-1.0f, 1.0f);
-        w.z = func_003824E0(0.0f, 2.0f);
-        c = w;
-        func_0038CE20(&w, m + 0xE0, -1.0f);
-        vec_add_ab(&c, &w, &c);
-        func_0038CF68(&c, &c, func_003824E0(1.5f, 3.0f) * 0.020000001f);
-        r = func_00382498(3, 6);
-        func_L02_003E2E38(m, &b, 0.0f, &c, r, (i & 1) ? 3 : 0, 0.040000003f, t, 15.0f, 1.0f, 0);
+        *(u128_t_3D8E30 *)&random = 0;
+        random.x = func_003824E0(-1.0f, 1.0f);
+        random.y = func_003824E0(-1.0f, 1.0f);
+        random.z = func_003824E0(0.0f, 2.0f);
+        velocity = random;
+        func_0038CE20(&random, moby + 0xE0, -1.0f);
+        vec_add_ab(&velocity, &random, &velocity);
+        func_0038CF68(&velocity, &velocity, func_003824E0(1.5f, 3.0f) * 0.020000001f);
+        count = func_00382498(3, 6);
+        func_L02_003E2E38(moby, &point, 0.0f, &velocity, count, (i & 1) ? 3 : 0, 0.040000003f, spread, 15.0f, 1.0f, 0);
     }
-    v[1] = v[1] - 1;
-    *v = (func_00382498(0x5A, 0xB4) * 5 + 2) / 6;
+    pvars[1] = pvars[1] - 1;
+    *pvars = (func_00382498(0x5A, 0xB4) * 5 + 2) / 6;
 }
 /* localdecomp:end func_L19_003D8E30 */

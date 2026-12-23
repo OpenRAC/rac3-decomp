@@ -49,10 +49,10 @@ extern void func_L39_0068CD28(u8 *arg0, s32 arg1, f32 arg2, f32 arg3, f32 arg4, 
 extern void func_L39_00689670(void *, void *);
 
 /* construct a label with its text and colour */
-static __inline__ void label_init_0068D808(Label_0068D808 *l, u8 *text, f32 r, f32 g, f32 b, f32 a)
+static __inline__ void label_init_0068D808(Label_0068D808 *item, u8 *text, f32 r, f32 g, f32 b, f32 a)
 {
-    l->type = 0;
-    func_L39_0068CD28((u8 *)l, (s32)text, r, g, b, a);
+    item->type = 0;
+    func_L39_0068CD28((u8 *)item, (s32)text, r, g, b, a);
 }
 
 void *func_L39_0068D808(u8 *menu) {
@@ -62,8 +62,8 @@ void *func_L39_0068D808(u8 *menu) {
     S2_0068D808 *list;
     S3_0068D808 *table;
     s32 image;
-    s32 r2;
-    s32 rows = 8;
+    s32 list_text;
+    s32 visible_rows = 8;
     s32 first_row = -1;
 
     func_L39_00688388(menu);
@@ -74,15 +74,15 @@ void *func_L39_0068D808(u8 *menu) {
     image_item.base.type = 4;
     image_item.f4C = image;
     image_item.f48 = 0;
-    r2 = func_00381FF0(0x1020);
+    list_text = func_00381FF0(0x1020);
     list = &list_item;
     list_item.base.type = 0;
     func_L39_0068CD28((u8 *)list, (s32)D_L39_00247C28, 0.5f, 0.635f, 0.78f, 0.37f);
     list_item.base.type = 5;
-    list_item.f50 = r2;
+    list_item.f50 = list_text;
     list_item.f48 = 0;
     list_item.f4C = 0;
-    list->f54 = rows;
+    list->f54 = visible_rows;
     list_item.f58 = 0;
     list_item.f5C = 0;
     list->f60 = first_row;

@@ -80,15 +80,17 @@ extern S_00244740 D_L01_002446C0[];
 /* localdecomp:start func_L01_004BAE90 */
 extern u8 D_001426E0[];
 extern void func_0039EF28(void);
-void func_L01_004BAE90(u32 a0) {
-    if (a0 >= 8) {
-        a0 -= 8;
-        if (a0 < 8) {
-            D_001426E0[200] |= 1 << a0;
+/* Sets the unlocked bit of a skin entry: entries 0-7 and 8-15 are kept in two separate bytes.
+   Entries 16 and above set nothing. */
+void func_L01_004BAE90(u32 entry) {
+    if (entry >= 8) {
+        entry -= 8;
+        if (entry < 8) {
+            D_001426E0[200] |= 1 << entry;
         }
         func_0039EF28();
     } else {
-        D_001426E0[62] |= 1 << a0;
+        D_001426E0[62] |= 1 << entry;
         func_0039EF28();
     }
 }
@@ -97,15 +99,16 @@ void func_L01_004BAE90(u32 a0) {
 /* localdecomp:start func_L01_004BAF08 */
 extern u8 D_0014271E[];
 extern u8 D_001427A8[];
-s32 func_L01_004BAF08(u32 i) {
-    if (i >= 8) {
-        i -= 8;
-        if (i < 8) {
-            return (D_001427A8[0] >> i) & 1;
+/* Returns the unlocked bit of a skin entry (0-15), or 0 for any higher number. */
+s32 func_L01_004BAF08(u32 entry) {
+    if (entry >= 8) {
+        entry -= 8;
+        if (entry < 8) {
+            return (D_001427A8[0] >> entry) & 1;
         }
         return 0;
     }
-    return (D_0014271E[0] >> i) & 1;
+    return (D_0014271E[0] >> entry) & 1;
 }
 /* localdecomp:end func_L01_004BAF08 */
 
@@ -114,6 +117,7 @@ extern u8 D_00142CC1[];
 extern u8 D_00142700[];
 extern u8 D_001D5570[] __attribute__((section(".sdata")));
 extern void func_L01_004BAE90(u32 a0);
+/* Unlocks skin 1, and skins 2, 3 and 4 when their respective saved flags are set. */
 void func_L01_004BAF50(void) {
     func_L01_004BAE90(1);
     if (D_00142CC1[0] != 0) {
@@ -139,22 +143,25 @@ extern u8 D_L01_001DABC8;
 extern Tbl_004B7420 D_L01_001DAC78;
 extern s32 func_L01_0041A4F0(void);
 
+/* Fills the vendor's list with the armors numbered above the one worn (below 5), each with its
+   price and text id. An armor is listed when its unlocked bit is set or challenge mode is
+   active. */
 void func_L01_004BAFB8(void) {
-    Tbl_004B7420 tbl;
-    s32 i;
+    Tbl_004B7420 prices;
+    s32 armor;
 
     (*(List_004B7420 *)&D_L01_002446C0).count = 0;
-    i = 1;
+    armor = 1;
     if (D_L01_001DABD4 != 0) {
-        i = D_L01_001DABD4 + 1;
+        armor = D_L01_001DABD4 + 1;
     }
     D_L01_001DABC8 = 0;
-    tbl = D_L01_001DAC78;
-    for (; i < 5; i++) {
-        if (((s32 (*)(s32))func_L01_004BAF08)(i) != 0 || func_L01_0041A4F0() != 0) {
-            (*(List_004B7420 *)&D_L01_002446C0).items[(*(List_004B7420 *)&D_L01_002446C0).count].idx = i;
-            (*(List_004B7420 *)&D_L01_002446C0).items[(*(List_004B7420 *)&D_L01_002446C0).count].val = tbl.v[i];
-            (*(List_004B7420 *)&D_L01_002446C0).items[(*(List_004B7420 *)&D_L01_002446C0).count].id = i + 0xEA92;
+    prices = D_L01_001DAC78;
+    for (; armor < 5; armor++) {
+        if (((s32 (*)(s32))func_L01_004BAF08)(armor) != 0 || func_L01_0041A4F0() != 0) {
+            (*(List_004B7420 *)&D_L01_002446C0).items[(*(List_004B7420 *)&D_L01_002446C0).count].idx = armor;
+            (*(List_004B7420 *)&D_L01_002446C0).items[(*(List_004B7420 *)&D_L01_002446C0).count].val = prices.v[armor];
+            (*(List_004B7420 *)&D_L01_002446C0).items[(*(List_004B7420 *)&D_L01_002446C0).count].id = armor + 0xEA92;
             (*(List_004B7420 *)&D_L01_002446C0).count++;
         }
     }
@@ -163,17 +170,19 @@ void func_L01_004BAFB8(void) {
 
 /* localdecomp:start func_L01_004BB0F0 */
 extern s32 func_L01_004BAF08(u32 i);
-s32 func_L01_004BB0F0(s32 a0) {
-    if (a0 == -1) {
+/* Returns 1 for entry -1, otherwise the entry's skin unlocked bit. */
+s32 func_L01_004BB0F0(s32 entry) {
+    if (entry == -1) {
         return 1;
     }
-    return ((s32 (*)(s32))func_L01_004BAF08)(a0);
+    return ((s32 (*)(s32))func_L01_004BAF08)(entry);
 }
 /* localdecomp:end func_L01_004BB0F0 */
 
 /* localdecomp:start func_L01_004BB120 */
 extern void func_L01_004BAE90_004BB120(u32 a0);
-void func_L01_004BB120(u32 a0) {
-    func_L01_004BAE90_004BB120(a0);
+/* Unlocks a skin entry; forwards to skin_unlock. */
+void func_L01_004BB120(u32 entry) {
+    func_L01_004BAE90_004BB120(entry);
 }
 /* localdecomp:end func_L01_004BB120 */

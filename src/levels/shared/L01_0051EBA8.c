@@ -1,8 +1,9 @@
 #include "common.h"
 
 /* localdecomp:start func_L01_0051EBA8 */
-void func_L01_0051EBA8(u8 *p, f32 *a) {
-    *(f32 *)(p + 0x10) = a[0] + (a[2] - a[0]) * 0.5f;
-    *(f32 *)(p + 0x14) = a[1] + (a[3] - a[1]) * 0.5f;
+/* Sets the element's position to the center of a rectangle given as left, top, right, bottom. */
+void func_L01_0051EBA8(u8 *element, f32 *rect) {
+    *(f32 *)(element + 0x10) = rect[0] + (rect[2] - rect[0]) * 0.5f;
+    *(f32 *)(element + 0x14) = rect[1] + (rect[3] - rect[1]) * 0.5f;
 }
 /* localdecomp:end func_L01_0051EBA8 */

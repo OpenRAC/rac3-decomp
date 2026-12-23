@@ -23,6 +23,8 @@ extern void func_L01_004E2ED0(void);
 extern void func_L01_00430118(void *);
 extern void func_L01_004E48C8(void);
 extern void func_L01_004436F4(u8 *);
+/* Per-frame hero update while he controls another body: runs the usual animation, camera, sound
+   and scale updates on it, stopping early if the body is left. */
 void func_L02_004B7370(void) {
     func_L01_0050FF00();
     func_L01_004EE4E0();

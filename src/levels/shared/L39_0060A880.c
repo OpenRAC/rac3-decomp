@@ -2,11 +2,11 @@
 
 /* localdecomp:start func_L39_0060A880 */
 typedef struct {
-    s32 f0;
-    u8 *f4;
+    s32 frames;
+    u8 *tags;
     s32 f8;
     s32 fC;
-    s32 f10;
+    s32 capacity;
 } G_0060A880;
 
 typedef struct {
@@ -31,35 +31,38 @@ extern void func_L39_0060ACD0(void *);
 extern void func_001432E0(void *);
 extern void func_0011E718(void *, s32);
 
-s32 func_L39_0060A880(A_0060A880 *a0) {
-    s32 result = 1;
-    s32 r;
+/* Decodes pictures into free frames of the output queue until the stream ends, building every
+   frame's upload packets when the first picture gives the movie's size. Returns -1 if aborted,
+   else 1, and resets the decoder. */
+s32 func_L39_0060A880(A_0060A880 *mpeg) {
+    s32 status = 1;
+    s32 frame;
     s32 i;
 
-    while (func_00143360(a0) == 0) {
-        if (func_003B2630(a0) == 1) {
-            result = -1;
+    while (func_00143360(mpeg) == 0) {
+        if (func_003B2630(mpeg) == 1) {
+            status = -1;
             ((void (*)(void *))func_0011E718)(D_L39_002457C0);
             break;
         }
-        while ((r = func_003B2CF0(D_L39_0024CBE0_0060A880)) == 0) {
+        while ((frame = func_003B2CF0(D_L39_0024CBE0_0060A880)) == 0) {
             func_L39_00607DD8();
         }
-        if (func_00143290(a0, r, 0x340) < 0) {
+        if (func_00143290(mpeg, frame, 0x340) < 0) {
             func_L01_004BF5A8_0060A880(D_L39_002457D8);
         }
-        if (a0->f8 == 0) {
-            s32 x = a0->f0;
-            s32 y = a0->f4;
-            for (i = 0; i < D_L39_0024CBE0->f10; i++) {
-                func_L39_00608C08(D_L39_0024CBE0->f4 + i * 0x27E40 + 0x40, D_L39_0024CBE0->f0 + i * 0xD0000, 0, x, y);
-                func_L39_00608C08(D_L39_0024CBE0->f4 + i * 0x27E40 + 0x13F40, D_L39_0024CBE0->f0 + i * 0xD0000, 1, x, y);
+        if (mpeg->f8 == 0) {
+            s32 width = mpeg->f0;
+            s32 height = mpeg->f4;
+            for (i = 0; i < D_L39_0024CBE0->capacity; i++) {
+                func_L39_00608C08(D_L39_0024CBE0->tags + i * 0x27E40 + 0x40, D_L39_0024CBE0->frames + i * 0xD0000, 0, width, height);
+                func_L39_00608C08(D_L39_0024CBE0->tags + i * 0x27E40 + 0x13F40, D_L39_0024CBE0->frames + i * 0xD0000, 1, width, height);
             }
         }
         func_L39_0060ACD0(D_L39_0024CBE0);
         func_L39_00607DD8();
     }
-    func_001432E0(a0);
-    return result;
+    func_001432E0(mpeg);
+    return status;
 }
 /* localdecomp:end func_L39_0060A880 */

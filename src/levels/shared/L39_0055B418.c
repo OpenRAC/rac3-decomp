@@ -8,11 +8,13 @@ extern f32 func_0038D160(f32, f32);
 extern f32 func_0038DBA0(f32, f32);
 extern f32 func_0038CEA8(void *);
 extern void func_0038CF68(void *, void *, f32);
-void func_L39_0055B418(u8 *a0, f32 *a1) {
-    f32 t = func_0038DBA0(*(f32 *)(a0 + 0xB8), func_0038D160(a1[0], a1[1]));
-    if (1.8325957f < t) {
-        t = 1.8325957f;
+/* Shortens a wrench hit vector by its angle off the hero's facing: full length straight ahead,
+   falling evenly to 70% at 105 degrees and beyond. */
+void func_L39_0055B418(u8 *hero, f32 *offset) {
+    f32 angle_off = func_0038DBA0(*(f32 *)(hero + 0xB8), func_0038D160(offset[0], offset[1]));
+    if (1.8325957f < angle_off) {
+        angle_off = 1.8325957f;
     }
-    func_0038CF68(a1, a1, func_0038CEA8(a1) * ((1.8325957f - t) / 1.8325957f * 0.3f + 0.7f));
+    func_0038CF68(offset, offset, func_0038CEA8(offset) * ((1.8325957f - angle_off) / 1.8325957f * 0.3f + 0.7f));
 }
 /* localdecomp:end func_L39_0055B418 */

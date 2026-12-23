@@ -88,13 +88,15 @@ extern void func_003914C0(T_3DBEC8 *, s32, void *, s32, long, void *);
 extern void func_003914A0(T_3DBEC8 *, s32, s32, s32, s32, s32, s32, s32, s32);
 extern void func_00389750(void);
 
+/* Draws the current overlay over the screen according to its state: message and confirmation
+   boxes chosen by D_001D4CE8, prompts, and boxes with a percentage from D_001DA074. */
 void func_003E17D0(void) {
-    char buf[0x200];
-    T_3DBEC8 s210;
-    T_3DBEC8 s230;
-    T_3DBEC8 s250;
-    char buf2[0x100];
-    s32 tmp;
+    char message[0x200];
+    T_3DBEC8 box;
+    T_3DBEC8 box_template;
+    T_3DBEC8 box_template_2;
+    char message_2[0x100];
+    s32 scratch;
     T_3DBEC8 *ps;
 
     if (D_00306D00_003E17D0.f7E == 0) {
@@ -115,15 +117,15 @@ void func_003E17D0(void) {
         char *str;
         f32 a, fx;
         unsigned long r;
-        s210 = D_001D94D0;
+        box = D_001D94D0;
         func_11BB58(s, func_00382468(0xB75), 0x400);
         p = s;
         while (*p >= 2) p++;
         while (*p == 1) { *p = 0; p++; }
-        s210.f12 |= 4;
-        func_0038FDF8(&s210, 0x80000000UL, s, -1, 0x80000000UL, 1.0f, 1.0f);
-        s210.f12 ^= 4;
-        tmp = s210.fE;
+        box.f12 |= 4;
+        func_0038FDF8(&box, 0x80000000UL, s, -1, 0x80000000UL, 1.0f, 1.0f);
+        box.f12 ^= 4;
+        scratch = box.fE;
         n = func_11B868(s);
         for (k = 4; k >= 0; k--) s[n + k] = 1;
         s[n + 5] = 0;
@@ -133,8 +135,8 @@ void func_003E17D0(void) {
             str = D_001D94F0;
         }
         w = 272.0f;
-        func_003AF7C0(&s210, 0x8066CCFF, s, 1, 1, -1, 1, str, 0, 0);
-        x = s210.f0 + tmp;
+        func_003AF7C0(&box, 0x8066CCFF, s, 1, 1, -1, 1, str, 0, 0);
+        x = box.f0 + scratch;
         func_003A97F8(0x47, 0x3004B);
         y = x + 8;
         func_00397040(func_00396D48(0x755D, 0), 0xE0, y, 0x40, 0x40, 0x80);
@@ -155,18 +157,18 @@ void func_003E17D0(void) {
         while (*p >= 2) p++;
         while (*p == 1) { *p = 0; p++; }
         id = D_00306D00_003E17D0.f44 ? 0 : 0x8DE;
-        func_0011A264(&s230, 0, 0x1C);
-        s230.f2 = D_001D4BC4;
-        s230.f4 = 0x4C;
-        s230.f6 = 0x1B4;
-        s230.f8 = 0x100;
-        s230.fA = 0x68;
-        s230.f10 = 0x10;
-        s230.f12 = 1;
-        s210 = s230;
+        func_0011A264(&box_template, 0, 0x1C);
+        box_template.f2 = D_001D4BC4;
+        box_template.f4 = 0x4C;
+        box_template.f6 = 0x1B4;
+        box_template.f8 = 0x100;
+        box_template.fA = 0x68;
+        box_template.f10 = 0x10;
+        box_template.f12 = 1;
+        box = box_template;
         str = id ? func_00382468(id) : 0;
         func_0038E530(1);
-        func_003AF7C0(&s210, 0x8066CCFF, p, 1, 1, -1, 0, str, 0, 0);
+        func_003AF7C0(&box, 0x8066CCFF, p, 1, 1, -1, 0, str, 0, 0);
         break;
     }
     case 5: {
@@ -176,18 +178,18 @@ void func_003E17D0(void) {
         if (D_00306D00_003E17D0.f5C <= 0) break;
         t = func_00382468(D_00306D00_003E17D0.f80 ? 0x1B3 : 0x1B2);
         id = D_00306D00_003E17D0.f44 ? 0 : 0x8DE;
-        func_0011A264(&s250, 0, 0x1C);
-        s250.f2 = D_001D4BC4;
-        s250.f4 = 0x4C;
-        s250.f6 = 0x1B4;
-        s250.f8 = 0x100;
-        s250.fA = 0x68;
-        s250.f10 = 0x10;
-        s250.f12 = 1;
-        s210 = s250;
+        func_0011A264(&box_template_2, 0, 0x1C);
+        box_template_2.f2 = D_001D4BC4;
+        box_template_2.f4 = 0x4C;
+        box_template_2.f6 = 0x1B4;
+        box_template_2.f8 = 0x100;
+        box_template_2.fA = 0x68;
+        box_template_2.f10 = 0x10;
+        box_template_2.f12 = 1;
+        box = box_template_2;
         str = id ? func_00382468(id) : 0;
         func_0038E530(1);
-        func_003AF7C0(&s210, 0x8066CCFF, t, 1, 1, -1, 0, str, 0, 0);
+        func_003AF7C0(&box, 0x8066CCFF, t, 1, 1, -1, 0, str, 0, 0);
         break;
     }
     case 1: {
@@ -266,15 +268,15 @@ void func_003E17D0(void) {
                 text = func_00382468(0x199);
                 id2 = 0x8E2;
                 id3 = 0x8DF;
-                func_11B2E8(buf, fmt, text, 1, 1, func_00382468(0x19A));
-                text = buf;
+                func_11B2E8(message, fmt, text, 1, 1, func_00382468(0x19A));
+                text = message;
                 break;
             } else {
                 char *fmt = D_001D9500;
                 text = func_00382468(0x199);
                 id2 = 0x8E2;
-                func_11B2E8(buf, fmt, text, 1, 1, func_00382468(0x19A));
-                text = buf;
+                func_11B2E8(message, fmt, text, 1, 1, func_00382468(0x19A));
+                text = message;
                 break;
             }
         case 24:
@@ -290,8 +292,8 @@ void func_003E17D0(void) {
             text = func_00382468(0x1A2);
             id2 = 0x8E2;
             id3 = 0x8DF;
-            func_11B2E8(buf, fmt, text, 1, 1, func_00382468(0x11E8));
-            text = buf;
+            func_11B2E8(message, fmt, text, 1, 1, func_00382468(0x11E8));
+            text = message;
             break;
         }
         case 26:
@@ -328,26 +330,26 @@ void func_003E17D0(void) {
             break;
         }
         if (!ok) break;
-        func_0011A264(&s230, 0, 0x1C);
-        s230.f2 = D_001D4BC4;
-        s230.f4 = 0x4C;
-        s230.f6 = 0x1B4;
-        s230.f8 = 0x100;
-        s230.fA = 0x68;
-        s230.f10 = 0x10;
-        s230.f12 = 1;
-        s210 = s230;
+        func_0011A264(&box_template, 0, 0x1C);
+        box_template.f2 = D_001D4BC4;
+        box_template.f4 = 0x4C;
+        box_template.f6 = 0x1B4;
+        box_template.f8 = 0x100;
+        box_template.fA = 0x68;
+        box_template.f10 = 0x10;
+        box_template.f12 = 1;
+        box = box_template;
         t2 = id2 ? func_00382468(id2) : 0;
         t3 = id3 ? func_00382468(id3) : 0;
         func_0038E530(1);
-        func_003AF7C0(&s210, 0x8066CCFF, text, 1, 1, -1, 0, t2, t3, 1);
+        func_003AF7C0(&box, 0x8066CCFF, text, 1, 1, -1, 0, t2, t3, 1);
         break;
     }
     case 3: {
         f32 t;
         s32 c1, id, col;
         t = 1.0f - (f32)D_00306D00_003E17D0.f44 / 25.0f;
-        s210 = D_001D9510;
+        box = D_001D9510;
         func_0038C790(0x64, 0x12C, 0x60, 0x1A0, (s32)(t * 80.0f), 0x40404);
         c1 = func_0038DFB8(D_001D94BC, D_001D94C0, t);
         id = func_0038DFB8(0x20FFFF, 0x8020FFFF, t);
@@ -374,7 +376,7 @@ void func_003E17D0(void) {
             id = 0;
             break;
         }
-        ps = &s210;
+        ps = &box;
         if (id == 0) break;
         col = c1;
         c1 = (s32)func_00382468(id);
@@ -385,20 +387,20 @@ void func_003E17D0(void) {
         s32 v;
         char *a, *b, *c;
         { f32 z0 = 0.0f, z1 = 0.0f; v = (s32)(D_001DA074 * 100.0f + 0.5f + (D_001DA070 == 1 ? z0 : z1)); }
-        tmp = (s32)&s210;
-        func_003914A0((T_3DBEC8 *)tmp, 0xF0, 0x1E0, 0x4C, 0x1B4, 0x100, v, 0x10, 3);
+        scratch = (s32)&box;
+        func_003914A0((T_3DBEC8 *)scratch, 0xF0, 0x1E0, 0x4C, 0x1B4, 0x100, v, 0x10, 3);
         if ((a = D_001D949C) == 0) a = func_00382468(0x8E2);
         if ((b = D_001D94A0) == 0) b = func_00382468(0x8DF);
         if ((c = D_001D94A4) == 0) c = func_00382468(0x17C);
         func_0038E530(1);
-        func_003AF7C0((T_3DBEC8 *)tmp, 0x80F0F0F0, c, 1, 1, -1, 0, a, b, D_001D94A8);
+        func_003AF7C0((T_3DBEC8 *)scratch, 0x80F0F0F0, c, 1, 1, -1, 0, a, b, D_001D94A8);
         break;
     }
     case 10: {
         s32 v;
         char *a, *c;
         { f32 z0 = 0.0f, z1 = 0.0f; v = (s32)(D_001DA074 * 100.0f + 0.5f + (D_001DA070 == 1 ? z0 : z1)); }
-        ps = &s210;
+        ps = &box;
         func_003914A0(ps, 0xF0, 0x1E0, 0x4C, 0x1B4, 0x100, v, 0x10, 3);
         if ((a = D_001D949C) == 0) a = func_00382468(0x8E2);
         if ((c = D_001D94A4) == 0) c = func_00382468(0x17C);
@@ -409,7 +411,7 @@ void func_003E17D0(void) {
     case 11: {
         s32 v;
         { f32 z0 = 0.0f, z1 = 0.0f; v = (s32)(D_001DA074 * 100.0f + 0.5f + (D_001DA070 == 1 ? z0 : z1)); }
-        func_003914A0(&s210, 0xF0, 0x1E0, 0x4C, 0x1B4, 0x100, v, 0x10, 3);
+        func_003914A0(&box, 0xF0, 0x1E0, 0x4C, 0x1B4, 0x100, v, 0x10, 3);
         switch (D_00306D00_003E17D0.f58) {
         case 0:
             break;
@@ -417,9 +419,9 @@ void func_003E17D0(void) {
             char *t1, *t2;
             t1 = func_00382468(0x8DE);
             t2 = func_00382468(0x8C1);
-            func_11B2E8(buf2, func_00382468(0x50A), 0xF);
+            func_11B2E8(message_2, func_00382468(0x50A), 0xF);
             func_0038E530(1);
-            func_003AF7C0(&s210, 0x8066CCFF, buf2, 1, 1, -1, 0, t1, t2, 0);
+            func_003AF7C0(&box, 0x8066CCFF, message_2, 1, 1, -1, 0, t1, t2, 0);
             break;
         }
         case 2:
@@ -427,16 +429,16 @@ void func_003E17D0(void) {
         case 3: {
             char *t1, *t2, *t3;
             char *fmt = D_001D9530;
-            tmp = (s32)buf2;
+            scratch = (s32)message_2;
             D_00306D00_003E17D0.f60 = D_00306D00_003E17D0.f5C / 50 + 1;
             t1 = func_00382468(0x511);
             t2 = func_00382468(0x512);
             t3 = func_00382468(0x513);
-            func_11B2E8((char *)tmp, fmt, t1, t2, D_00306D00_003E17D0.f60, t3);
+            func_11B2E8((char *)scratch, fmt, t1, t2, D_00306D00_003E17D0.f60, t3);
             t1 = func_00382468(0x8E3);
             t2 = func_00382468(0x8DF);
             func_0038E530(1);
-            func_003AF7C0(&s210, 0x8066CCFF, (char *)tmp, 1, 1, -1, 0, t1, t2, 0);
+            func_003AF7C0(&box, 0x8066CCFF, (char *)scratch, 1, 1, -1, 0, t1, t2, 0);
             break;
         }
         }
@@ -595,12 +597,15 @@ extern void func_003E50C8(s32);
 extern void func_003E5898(s32);
 extern void func_003E41D8(void);
 
+/* Per-frame update of the overlay state machine: counts down its timers and, by state, handles
+   button presses on dialogs, moves the camera for the look-around state, runs the quick-select
+   pause and the display mode confirmation. */
 void func_003E2610(void) {
-    f32 delta[4] __attribute__((aligned(16)));
-    f32 target[4] __attribute__((aligned(16)));
-    f32 transform[16];
+    f32 offset[4] __attribute__((aligned(16)));
+    f32 goal[4] __attribute__((aligned(16)));
+    f32 rotation[16];
     f32 distance;
-    S_003E2258 *dlg, *dlg3;
+    S_003E2258 *dialog, *dialog_2;
 
     func_003A4688();
     D_001D9D50_003E2258 = D_00306D00.f94;
@@ -876,12 +881,12 @@ void func_003E2610(void) {
             break;
         case 26:
         case 27:
-            dlg = &D_00306D00;
-            if (dlg->f60)
+            dialog = &D_00306D00;
+            if (dialog->f60)
                 break;
             if (D_001D52FC_003E2258->f1A4 & 0x40) {
                 func_0039C6E0();
-                dlg->f84 = 2;
+                dialog->f84 = 2;
                 D_001D4CEC_003E2258 &= ~2;
                 D_001D4CEC_003E2258 &= ~4;
                 D_001D4CEC_003E2258 |= 0x20;
@@ -889,7 +894,7 @@ void func_003E2610(void) {
                 break;
             }
             if (D_001D52FC_003E2258->f1A4 & 0x10) {
-                dlg->f84 = 1;
+                dialog->f84 = 1;
                 D_001D4CEC_003E2258 |= 0x20;
                 func_003A1398(0, 0);
             }
@@ -897,18 +902,18 @@ void func_003E2610(void) {
         case 6:
             if (D_001D5BDC_003E2258) {
                 if (!D_001D9FA0_003E2258) {
-                    dlg3 = &D_00306D00;
-                    if (dlg3->f60)
+                    dialog_2 = &D_00306D00;
+                    if (dialog_2->f60)
                         break;
                     if (D_001D52FC_003E2258->f1A4 & 0x40) {
                         func_0039C6E0();
-                        dlg3->f84 = 2;
+                        dialog_2->f84 = 2;
                         D_001D4CEC_003E2258 &= ~2;
                         D_001D4CEC_003E2258 &= ~4;
                         func_003A9308();
                     }
-                    if (!dlg3->f60 && (D_001D52FC_003E2258->f1A4 & 0x10)) {
-                        dlg3->f84 = 1;
+                    if (!dialog_2->f60 && (D_001D52FC_003E2258->f1A4 & 0x10)) {
+                        dialog_2->f84 = 1;
                         D_001D4CEC_003E2258 |= 0x20;
                         D_001D4CEC_003E2258 &= ~2;
                         D_001D4CEC_003E2258 &= ~4;
@@ -937,6 +942,8 @@ void func_003E2610(void) {
             break;
         }
         break;
+    /* Camera state: move out to a set distance from the focus point, orbit it under stick
+       control, then ease back to the saved camera. */
     case 6:
         switch (D_00306D00.f58) {
         case 0:
@@ -954,12 +961,12 @@ void func_003E2610(void) {
             if (D_001D545C_003E2258 != 0xB)
                 D_001D9D50_003E2258 = 3;
             /* VU0 in retail: vsub.xyz */
-            vec_sub_ab(delta, &D_00222400_003E2258.position, &D_001D9E10_003E2258);
-            distance = func_0038D288(delta);
+            vec_sub_ab(offset, &D_00222400_003E2258.position, &D_001D9E10_003E2258);
+            distance = func_0038D288(offset);
             func_003C4558(&distance, &D_00306D00.f6C, (f32)D_001D94C4, 0.060000002f, 0.060000002f, 6.0000005f);
-            func_0038D348(delta, delta, distance);
+            func_0038D348(offset, offset, distance);
             /* VU0 in retail: vadd.xyz */
-            vec_add_ab(&D_00222400_003E2258.position, delta, &D_001D9E10_003E2258);
+            vec_add_ab(&D_00222400_003E2258.position, offset, &D_001D9E10_003E2258);
             func_003E3B68(&D_00306D00.f70, 0);
             if ((f32)D_001D94C4 <= distance)
                 D_00306D00.f58 = 2;
@@ -968,14 +975,14 @@ void func_003E2610(void) {
             if (D_001D545C_003E2258 != 0xB)
                 D_001D9D50_003E2258 = 3;
             if (D_001D52FC_003E2258->f148 != 0.0f || D_001D52FC_003E2258->f14C != 0.0f) {
-                *(vu0_q *)target = 0;
-                target[1] = D_001D52FC_003E2258->f148;
-                target[2] = D_001D52FC_003E2258->f14C;
-                *(vu0_q *)delta = *(vu0_q *)target;
-                func_0038D3E0(delta, delta, D_00222400_003E2258.matrix);
-                func_003C4F68(delta, 1.0f);
-                func_0038D200(delta, delta, (f32)-D_001D94C4 * (D_001D94C8 * 0.017453292f * 0.020000001f));
-                func_003E3D38(delta);
+                *(vu0_q *)goal = 0;
+                goal[1] = D_001D52FC_003E2258->f148;
+                goal[2] = D_001D52FC_003E2258->f14C;
+                *(vu0_q *)offset = *(vu0_q *)goal;
+                func_0038D3E0(offset, offset, D_00222400_003E2258.matrix);
+                func_003C4F68(offset, 1.0f);
+                func_0038D200(offset, offset, (f32)-D_001D94C4 * (D_001D94C8 * 0.017453292f * 0.020000001f));
+                func_003E3D38(offset);
             }
             func_003E3B68(&D_00306D00.f70, 1);
             func_003E3CB0((f32 *)((u8 *)D_001D52FC_003E2258 + 0x100));
@@ -986,21 +993,21 @@ void func_003E2610(void) {
                 D_001D9D50_003E2258 = 3;
             speed = (f32)D_001D94C4 * (D_001D94C8 * 0.017453292f * 0.020000001f);
             /* VU0 in retail: vsub.xyz */
-            vec_sub_ab(target, &D_00306D00, &D_001D9E10_003E2258);
-            func_0038D348(target, target, (f32)D_001D94C4);
+            vec_sub_ab(goal, &D_00306D00, &D_001D9E10_003E2258);
+            func_0038D348(goal, goal, (f32)D_001D94C4);
             /* vadd.xyz, vsub.xyz */
-            vec_add_ab(target, target, &D_001D9E10_003E2258);
-            vec_sub_ab(delta, target, &D_00222400_003E2258.position);
-            func_0038D990(transform, D_00222400_003E2258.matrix);
-            func_0038D3E0(delta, delta, transform);
-            delta[0] = 0.0f;
-            if (delta[1] == 0.0f && delta[2] == 0.0f)
-                delta[1] = 1.0f;
-            func_003C4F68(delta, speed);
-            func_0038D3E0(delta, delta, D_00222400_003E2258.matrix);
-            func_003E3D38(delta);
+            vec_add_ab(goal, goal, &D_001D9E10_003E2258);
+            vec_sub_ab(offset, goal, &D_00222400_003E2258.position);
+            func_0038D990(rotation, D_00222400_003E2258.matrix);
+            func_0038D3E0(offset, offset, rotation);
+            offset[0] = 0.0f;
+            if (offset[1] == 0.0f && offset[2] == 0.0f)
+                offset[1] = 1.0f;
+            func_003C4F68(offset, speed);
+            func_0038D3E0(offset, offset, D_00222400_003E2258.matrix);
+            func_003E3D38(offset);
             func_003E3B68(&D_00306D00.f70, 1);
-            if (func_0038D288(delta) < speed - 0.01f) {
+            if (func_0038D288(offset) < speed - 0.01f) {
                 D_001D9D54_003E2258 = 2;
                 *(vu0_q *)&D_00306D00.v20 = *(vu0_q *)&D_00222400_003E2258.position;
                 func_003C4C60(D_00222400_003E2258.matrix, &D_00306D00.v30);
@@ -1013,10 +1020,10 @@ void func_003E2610(void) {
                 D_001D9D50_003E2258 = 3;
             func_003C4558(&D_00306D00.f6C, &D_00306D00.f70, 1.0f, 0.00080000004f, 0.00080000004f, 0.030000001f);
             func_0038D1D8(&D_00222400_003E2258, &D_00306D00.v20, &D_00306D00, D_00306D00.f6C);
-            func_003C4378(delta, &D_00306D00.v30);
-            func_003C4378(target, &D_00306D00.v10);
-            func_0038DAA8(transform, delta, target, D_00306D00.f6C);
-            func_0038DBF0(transform, D_00222400_003E2258.matrix);
+            func_003C4378(offset, &D_00306D00.v30);
+            func_003C4378(goal, &D_00306D00.v10);
+            func_0038DAA8(rotation, offset, goal, D_00306D00.f6C);
+            func_0038DBF0(rotation, D_00222400_003E2258.matrix);
             if (D_00306D00.f6C >= 1.0f)
                 func_003A1398(0, 0);
             break;
@@ -1110,27 +1117,27 @@ void func_003E2610(void) {
         }
         break;
     case 8:
-        dlg = &D_00306D00;
-        if (dlg->f58 != 2) {
-            if (dlg->f58 >= 3)
+        dialog = &D_00306D00;
+        if (dialog->f58 != 2) {
+            if (dialog->f58 >= 3)
                 break;
-            if (dlg->f58 < 0)
+            if (dialog->f58 < 0)
                 break;
-            ++dlg->f58;
+            ++dialog->f58;
             break;
         }
-        func_003A12C0(3, 2, dlg->f54, 0, 0);
+        func_003A12C0(3, 2, dialog->f54, 0, 0);
         func_003A12A0(3);
         goto advance;
     case 9:
-        dlg = &D_00306D00;
-        switch (dlg->f58) {
+        dialog = &D_00306D00;
+        switch (dialog->f58) {
         case 1:
-            if (D_001D52FC_003E2258->f1C4 & dlg->f8C) {
-                dlg->f84 = 2;
+            if (D_001D52FC_003E2258->f1C4 & dialog->f8C) {
+                dialog->f84 = 2;
                 func_003A1398(0, 0);
-            } else if (D_001D52FC_003E2258->f1C4 & dlg->f90) {
-                dlg->f84 = 1;
+            } else if (D_001D52FC_003E2258->f1C4 & dialog->f90) {
+                dialog->f84 = 1;
                 func_003A1398(0, 0);
             }
             break;
@@ -1139,17 +1146,17 @@ void func_003E2610(void) {
         }
         break;
     case 10:
-        dlg = &D_00306D00;
-        switch (dlg->f58) {
+        dialog = &D_00306D00;
+        switch (dialog->f58) {
         case 0:
 initialize:
             func_003E41D8();
 advance:
-            ++dlg->f58;
+            ++dialog->f58;
             break;
         case 1:
-            if (D_001D52FC_003E2258->f1C4 & dlg->f8C) {
-                dlg->f84 = 2;
+            if (D_001D52FC_003E2258->f1C4 & dialog->f8C) {
+                dialog->f84 = 2;
                 func_003A5748(0x12, 0, 0);
                 func_003A1398(0, 0);
             }
@@ -1240,28 +1247,30 @@ extern void func_003C50A0(void *, void *, f32);
 extern void func_003C4718(void *, f32, f32, f32, f32);
 extern void func_0038DBF0(void *, void *);
 
-void func_003E3B68(f32 *arg0, s32 arg1)
+/* Turns the camera to face the focus point at D_001D9E10: takes half the angle between its view
+   axis and the direction to the point and rotates by it, either at once or eased through speed. */
+void func_003E3B68(f32 *speed, s32 immediate)
 {
-    Block48_003E37B0 a;
+    Block48_003E37B0 rotation;
     Block48_003E37B0 b;
-    Block48_003E37B0 c;
-    Block16_003E37B0 d;
-    Block16_003E37B0 e;
-    f32 v;
-    vec_sub_ba(&e, D_00222400_003E37B0, &D_001D9E10);
-    func_0038D348(&e, &e, 1.0f);
-    func_0038D6E8(&c, &D_001D9540);
-    func_0038D9D0(&b, D_00222400_003E37B0 + 8, &c);
-    func_0038D270(&d, &b, &e);
-    v = func_0038D288(&d) * 0.5f;
-    if (arg1 != 0) {
-        func_003C50A0(&d, &d, -v);
+    Block48_003E37B0 basis;
+    Block16_003E37B0 axis;
+    Block16_003E37B0 to_focus;
+    f32 half_angle;
+    vec_sub_ba(&to_focus, D_00222400_003E37B0, &D_001D9E10);
+    func_0038D348(&to_focus, &to_focus, 1.0f);
+    func_0038D6E8(&basis, &D_001D9540);
+    func_0038D9D0(&b, D_00222400_003E37B0 + 8, &basis);
+    func_0038D270(&axis, &b, &to_focus);
+    half_angle = func_0038D288(&axis) * 0.5f;
+    if (immediate != 0) {
+        func_003C50A0(&axis, &axis, -half_angle);
     } else {
-        func_003C4718(arg0, v, 0.00083775812f, 0.00083775812f, 0.062831856f);
-        func_003C50A0(&d, &d, -*arg0);
+        func_003C4718(speed, half_angle, 0.00083775812f, 0.00083775812f, 0.062831856f);
+        func_003C50A0(&axis, &axis, -*speed);
     }
-    func_0038DBF0(&d, &a);
-    func_0038D9D0(D_00222420, &a, D_00222420);
+    func_0038DBF0(&axis, &rotation);
+    func_0038D9D0(D_00222420, &rotation, D_00222420);
 }
 /* localdecomp:end func_003E3B68 */
 
@@ -1314,12 +1323,13 @@ extern f32 D_00222420[];
 extern void func_003C50A0();
 extern void func_0038DBF0();
 extern void func_0038D9D0();
-void func_003E3CB0(f32 *arg0) {
-    f32 a[4];
-    f32 b[12];
-    ((void (*)(f32 *, f32 *, f32))func_003C50A0)(a, D_00222420, *arg0 * (D_001D94CC * 0.017453292f * 0.020000001f));
-    func_0038DBF0(a, b);
-    func_0038D9D0(D_00222420, b, D_00222420);
+/* Rolls the camera about its view axis by the input value times D_001D94CC degrees times 0.02. */
+void func_003E3CB0(f32 *input) {
+    f32 rotation_quat[4];
+    f32 rotation[12];
+    ((void (*)(f32 *, f32 *, f32))func_003C50A0)(rotation_quat, D_00222420, *input * (D_001D94CC * 0.017453292f * 0.020000001f));
+    func_0038DBF0(rotation_quat, rotation);
+    func_0038D9D0(D_00222420, rotation, D_00222420);
 }
 /* localdecomp:end func_003E3CB0 */
 
@@ -1330,6 +1340,8 @@ extern f32 D_00222400_003E37B0[];
 extern s32 D_001D94C4;
 __asm__(".extern D_001D9E10, 16");
 __asm__(".extern D_001D94C4, 4");
+/* Moves the camera by offset while keeping it D_001D94C4 units from the focus point at
+   D_001D9E10. */
 void func_003E3D38(f32 *offset) {
     extern void func_0038D348(void *, void *, f32);
     vec_sub_ba(D_00222400_003E37B0, D_00222400_003E37B0, &D_001D9E10);
@@ -1343,12 +1355,14 @@ void func_003E3D38(f32 *offset) {
 #include "vu0.h"
 extern f32 D_00222400_003E37B0[];
 extern f32 D_00306DD0[];
+/* Points the camera at position: rebuilds the three axes of its matrix from the view direction
+   and the up vector at D_00306DD0. */
 void func_003E3DA8(f32 *position) {
     extern void func_0038D348(void *, void *, f32);
     extern void func_0038D270(void *, void *, void *);
-    vu0_v4 delta;
-    vec_sub_ba(&delta, position, D_00222400_003E37B0);
-    func_0038D348(D_00222400_003E37B0 + 8, &delta, 1.0f);
+    vu0_v4 direction;
+    vec_sub_ba(&direction, position, D_00222400_003E37B0);
+    func_0038D348(D_00222400_003E37B0 + 8, &direction, 1.0f);
     func_0038D270(D_00222400_003E37B0 + 12, D_00222400_003E37B0 + 8, D_00306DD0);
     func_0038D348(D_00222400_003E37B0 + 12, D_00222400_003E37B0 + 12, 1.0f);
     func_0038D270(D_00222400_003E37B0 + 16, D_00222400_003E37B0 + 8, D_00222400_003E37B0 + 12);
@@ -1381,48 +1395,52 @@ extern f32 func_0038DF28(f32);
 extern void func_0038DC70(void *, void *, void *, f32);
 extern s32 func_003E41A8(void);
 
+/* Per-frame camera motion of the quick-select pause: when D_001D5474 is set, the camera eases
+   its distance and orbits the pivot, speeding up to 0.031 radians a frame, while looking toward
+   D_001A4C60 (the hero). */
 void func_003E3E68(void) {
-    vu0_v4 dir;
+    vu0_v4 radius_vector;
     vu0_v4 b;
     vu0_v4 a;
-    f32 scale;
+    f32 rate;
     s32 i;
-    S_003E3E68 *p;
-    f32 d;
+    S_003E3E68 *orbit;
+    f32 radius_error;
 
     if (D_001D9D0C > 1.0f || D_001D9D10 > 1.0f) {
-        scale = 2.0f;
+        rate = 2.0f;
     } else {
-        scale = 1.0f;
+        rate = 1.0f;
     }
-    vec_sub_ab(&dir, D_00222400_003E37B0, &D_00306DA0.v10);
-    func_0038D348(&dir, &dir, D_00306DA0.f54);
+    vec_sub_ab(&radius_vector, D_00222400_003E37B0, &D_00306DA0.v10);
+    func_0038D348(&radius_vector, &radius_vector, D_00306DA0.f54);
+    /* The ten circle points computed here are not used. */
     for (i = 0; i < 10; i++) {
-        func_0038DC70(&a, &dir, &D_00306DA0.v30, func_0038DF28(i * 6.2831855f / 10.0f));
+        func_0038DC70(&a, &radius_vector, &D_00306DA0.v30, func_0038DF28(i * 6.2831855f / 10.0f));
         vec_add_ba(&a, &a, &D_00306DA0.v10);
-        func_0038DC70(&b, &dir, &D_00306DA0.v30, func_0038DF28((i + 1) * 6.2831855f / 10.0f));
+        func_0038DC70(&b, &radius_vector, &D_00306DA0.v30, func_0038DF28((i + 1) * 6.2831855f / 10.0f));
         vec_add_ab(&b, &b, &D_00306DA0.v10);
     }
     if (func_003E41A8() != 0 && D_001D5471[3] != 0 && D_00306DA0.f50 == 0) {
         if (D_00306DA0.f48 < 0.031415928f) {
-            D_00306DA0.f48 = D_00306DA0.f48 + scale * 0.00020943953f;
+            D_00306DA0.f48 = D_00306DA0.f48 + rate * 0.00020943953f;
         } else {
             D_00306DA0.f48 = 0.031415928f;
         }
-        p = &D_00306DA0;
-        p->f4C = p->f48 / 0.031415928f;
-        d = p->f54 - p->f40;
-        if (fabs_asm(d) > 0.1f) {
-            vec_sub_ba(D_00222400_003E37B0, D_00222400_003E37B0, &p->v10);
-            p->f40 = p->f40 + p->f4C * 0.042000055f * d;
-            func_0038D348(D_00222400_003E37B0, D_00222400_003E37B0, p->f40);
-            vec_add_ab(D_00222400_003E37B0, D_00222400_003E37B0, &p->v10);
+        orbit = &D_00306DA0;
+        orbit->f4C = orbit->f48 / 0.031415928f;
+        radius_error = orbit->f54 - orbit->f40;
+        if (fabs_asm(radius_error) > 0.1f) {
+            vec_sub_ba(D_00222400_003E37B0, D_00222400_003E37B0, &orbit->v10);
+            orbit->f40 = orbit->f40 + orbit->f4C * 0.042000055f * radius_error;
+            func_0038D348(D_00222400_003E37B0, D_00222400_003E37B0, orbit->f40);
+            vec_add_ab(D_00222400_003E37B0, D_00222400_003E37B0, &orbit->v10);
         }
-        vec_sub_ba(D_00222400_003E37B0, D_00222400_003E37B0, &p->v10);
-        func_0038DC70(D_00222400_003E37B0, D_00222400_003E37B0, &p->v30, scale * p->f48 * p->f44);
-        vec_add_ab(D_00222400_003E37B0, D_00222400_003E37B0, &p->v10);
-        func_0038D1D8(p, p, D_001A4C60, p->f4C * 0.023999989f);
-        func_003E3DA8((f32 *)p);
+        vec_sub_ba(D_00222400_003E37B0, D_00222400_003E37B0, &orbit->v10);
+        func_0038DC70(D_00222400_003E37B0, D_00222400_003E37B0, &orbit->v30, rate * orbit->f48 * orbit->f44);
+        vec_add_ab(D_00222400_003E37B0, D_00222400_003E37B0, &orbit->v10);
+        func_0038D1D8(orbit, orbit, D_001A4C60, orbit->f4C * 0.023999989f);
+        func_003E3DA8((f32 *)orbit);
     }
 }
 /* localdecomp:end func_003E3E68 */

@@ -99,16 +99,18 @@ extern u8 D_00306DD0[];
 typedef struct { u8 pad[0x40]; s32 f40; u8 pad2[0x14]; s32 f58; } S_302D80;
 extern S_302D80 D_00306D00;
  
+/* If the overlay is the quick-select pause and at its first step, moves it to the closing step. */
 void func_003E4178(void) {
-    S_302D80 *s = &D_00306D00;
-    if (s->f40 == 7 && s->f58 == 1) {
-        s->f58 = 2;
+    S_302D80 *overlay = &D_00306D00;
+    if (overlay->f40 == 7 && overlay->f58 == 1) {
+        overlay->f58 = 2;
     }
 }
 /* localdecomp:end func_003E4178 */
 
 /* localdecomp:start func_003E41A8 */
 extern s32 D_00306D40[];
+/* Returns 1 while the overlay state is 7, the quick-select pause. */
 s32 func_003E41A8(void) {
     return D_00306D40[0] == 7;
 }
@@ -116,6 +118,7 @@ s32 func_003E41A8(void) {
 
 /* localdecomp:start func_003E41C0 */
 extern s32 D_001D94B0;
+/* Sets the quick-select pause's closing countdown, D_001D94B0, to 3 frames. */
 void func_003E41C0(void) {
     D_001D94B0 = 3;
 }
@@ -126,13 +129,15 @@ LINKER_REMNANT("asm/boot_elf/remnants", func_003E41D0);
 /* localdecomp:start func_003E41D8 */
 extern s16 D_00306D84[];
  
+/* Clears the overlay's chosen result (the halfword at D_00306D00 + 0x84). */
 void func_003E41D8(void) {
     D_00306D84[0] = 0;
 }
 /* localdecomp:end func_003E41D8 */
 
 /* localdecomp:start func_003E41E8 */
-void *func_003E41E8(void *p) {
-    return (u8 *)p + 0xED1C;
+/* Returns the HUD sprite or text id of a digit: the digit plus 0xED1C. */
+void *func_003E41E8(void *digit) {
+    return (u8 *)digit + 0xED1C;
 }
 /* localdecomp:end func_003E41E8 */

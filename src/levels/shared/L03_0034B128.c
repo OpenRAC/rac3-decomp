@@ -1,31 +1,33 @@
 #include "common.h"
 
 typedef struct {
-    s16 h0;
-    s16 h2;
-    f32 f4;
-    f32 f8;
-    int wC;
+    s16 max_life;
+    s16 min_life;
+    f32 rate;
+    f32 accumulator;
+    int texture;
 } Unk34A688;
 
 LINKER_REMNANT("asm/levels", func_L03_0034B128);
 
 /* localdecomp:start func_L03_0034B148 */
-f32 func_L03_0034B148(s32 a0, s32 a1, f32 f) {
+/* Returns how far n has counted down from total as a 0..1 fraction, eased by k (at most 2):
+   linear for k = 0. */
+f32 func_L03_0034B148(s32 n, s32 total, f32 k) {
     f32 t;
-    if (a1 <= 0) {
+    if (total <= 0) {
         return 0.0f;
     }
-    t = 1.0f - (f32)a0 / (f32)a1;
+    t = 1.0f - (f32)n / (f32)total;
     if (1.0f < t) {
         t = 1.0f;
     } else if (t < 0.0f) {
         t = 0.0f;
     }
-    if (2.0f < f) {
-        f = 2.0f;
+    if (2.0f < k) {
+        k = 2.0f;
     }
-    return t * (1.0f - f * 0.5f * (1.0f - t));
+    return t * (1.0f - k * 0.5f * (1.0f - t));
 }
 /* localdecomp:end func_L03_0034B148 */
 
@@ -33,24 +35,26 @@ LINKER_REMNANT("asm/levels", func_L03_0034B1F8);
 
 /* localdecomp:start func_L03_0034B218 */
 typedef struct {
-    s16 h0;
-    s16 h2;
-    f32 f4;
-    s32 w8;
-    s32 wC;
+    s16 max_life;
+    s16 min_life;
+    f32 rate;
+    s32 accumulator;
+    s32 texture;
     s32 w10;
-    s32 w14;
+    s32 update;
 } S_34B218;
 
-void func_L03_0034B218(S_34B218 *p, s32 a, s32 b, f32 f, s32 c, s32 d) {
-    if (p != 0) {
-        p->w14 = d;
-        p->h0 = a;
-        p->h2 = b;
-        p->f4 = f;
-        p->wC = c;
-        p->w10 = 0x48;
-        p->w8 = 0;
+/* Fills a particle emitter record: particle life range, spawn rate, texture index and update
+   function, with the accumulator zeroed. Does nothing for a null record. */
+void func_L03_0034B218(S_34B218 *emitter, s32 max_life, s32 min_life, f32 rate, s32 texture, s32 update) {
+    if (emitter != 0) {
+        emitter->update = update;
+        emitter->max_life = max_life;
+        emitter->min_life = min_life;
+        emitter->rate = rate;
+        emitter->texture = texture;
+        emitter->w10 = 0x48;
+        emitter->accumulator = 0;
     }
 }
 /* localdecomp:end func_L03_0034B218 */
@@ -60,14 +64,16 @@ void func_L03_0034B218(S_34B218 *p, s32 a, s32 b, f32 f, s32 c, s32 d) {
 extern int func_00382498(int, int);
 extern void func_L03_00461E88_0034B248(void *, Unk34A688 *, int, int);
 
-void func_L03_0034B248(Unk34A688 *s, void *a1) {
-    if (s == 0) {
+/* Adds the emitter's rate to its accumulator and spawns one particle, with a random life in its
+   range, for each whole unit. */
+void func_L03_0034B248(Unk34A688 *emitter, void *owner) {
+    if (emitter == 0) {
         return;
     }
-    s->f8 += s->f4;
-    while (s->f8 > 1.0f) {
-        s->f8 -= 1.0f;
-        func_L03_00461E88_0034B248(a1, s, func_00382498(s->h2, s->h0), s->wC);
+    emitter->accumulator += emitter->rate;
+    while (emitter->accumulator > 1.0f) {
+        emitter->accumulator -= 1.0f;
+        func_L03_00461E88_0034B248(owner, emitter, func_00382498(emitter->min_life, emitter->max_life), emitter->texture);
     }
 }
 /* localdecomp:end func_L03_0034B248 */

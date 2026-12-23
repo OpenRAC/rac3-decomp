@@ -7,30 +7,33 @@ extern void func_L01_0043B9E8(u8 *, s32, s32, s32);
 extern void func_003C2F58(s32, s32, void *);
 extern void func_003C3A10(u8 *, s32, s32, s32);
 extern void func_003C7C38(u8 *);
-u8 *func_L39_0052B400(u8 *a0, f32 f) {
-    u8 *m;
-    u8 *pv;
-    m = func_003C24B0(6369, 128);
-    if (m != 0) {
-        pv = *(u8 **)(m + 104);
-        *(f32 *)(pv + 4) = f;
-        *(u8 **)pv = a0;
-        m[48] = 255;
-        *(s16 *)(m + 50) = 255;
-        m[49] = 1;
-        func_L01_0043B9E8(m, 128, 128, 128);
-        func_003C2F58((s32)a0, 0, m + 16);
-        *(u128_t *)(m + 192) = *(u128_t *)(a0 + 192);
-        *(u128_t *)(m + 208) = *(u128_t *)(a0 + 208);
-        *(u128_t *)(m + 224) = *(u128_t *)(a0 + 224);
-        if (m[67] != 0) {
-            func_003C3A10(m, 0, 0, 8);
+/* Spawns the swingshot's claw moby (class 6369) for the weapon, at its attach point 0 and with
+   its orientation, storing the weapon and f in the pvars. Returns the claw, or 0 when none is
+   free. */
+u8 *func_L39_0052B400(u8 *weapon, f32 f) {
+    u8 *claw;
+    u8 *pvars;
+    claw = func_003C24B0(6369, 128);
+    if (claw != 0) {
+        pvars = *(u8 **)(claw + 104);
+        *(f32 *)(pvars + 4) = f;
+        *(u8 **)pvars = weapon;
+        claw[48] = 255;
+        *(s16 *)(claw + 50) = 255;
+        claw[49] = 1;
+        func_L01_0043B9E8(claw, 128, 128, 128);
+        func_003C2F58((s32)weapon, 0, claw + 16);
+        *(u128_t *)(claw + 192) = *(u128_t *)(weapon + 192);
+        *(u128_t *)(claw + 208) = *(u128_t *)(weapon + 208);
+        *(u128_t *)(claw + 224) = *(u128_t *)(weapon + 224);
+        if (claw[67] != 0) {
+            func_003C3A10(claw, 0, 0, 8);
         }
-        func_003C7C38(m);
-        m[32] = 0;
-        *(u16 *)(m + 52) |= 5;
+        func_003C7C38(claw);
+        claw[32] = 0;
+        *(u16 *)(claw + 52) |= 5;
     }
-    return m;
+    return claw;
 }
 /* localdecomp:end func_L39_0052B400 */
 
@@ -68,89 +71,91 @@ typedef struct O_0052B4E0 {
 extern void func_003C2880(void *);
 extern void func_003C7DD8(void *);
 
-void func_L39_0052B4E0(O_0052B4E0 *p) {
-    S_0052B4E0 *s;
+/* Update of the claw: removes it when its weapon (class 0x18DF) is gone or no longer owns it,
+   and otherwise switches its animation to follow the weapon's state. */
+void func_L39_0052B4E0(O_0052B4E0 *claw) {
+    S_0052B4E0 *pvars;
 
-    if (p != 0) {
-        s = p->f68;
-        if (s != 0) {
-            if (s->f0 == 0 || s->f0->hAA != 0x18DF || s->f0->b20 == 0xFE || s->f0->b20 == 0xFD ||
-                s->f0->f68->f14 != p) {
-                func_003C2880(p);
-            } else if (s->f0->f68->f24 != 0) {
-                switch (p->b20) {
+    if (claw != 0) {
+        pvars = claw->f68;
+        if (pvars != 0) {
+            if (pvars->f0 == 0 || pvars->f0->hAA != 0x18DF || pvars->f0->b20 == 0xFE || pvars->f0->b20 == 0xFD ||
+                pvars->f0->f68->f14 != claw) {
+                func_003C2880(claw);
+            } else if (pvars->f0->f68->f24 != 0) {
+                switch (claw->b20) {
                 case 0:
-                    if (p->b60 & 2) {
-                        if (p->b43 != 1) {
-                            func_003C3A10((u8 *)p, 1, 0, 8);
+                    if (claw->b60 & 2) {
+                        if (claw->b43 != 1) {
+                            func_003C3A10((u8 *)claw, 1, 0, 8);
                         }
-                        p->b20 = 1;
-                        p->f48 = 1.0f;
+                        claw->b20 = 1;
+                        claw->f48 = 1.0f;
                     }
                     break;
                 case 1:
-                    if (s->f0->b20 == 2) {
-                        if (p->b43 != 3) {
-                            func_003C3A10((u8 *)p, 3, 0, 8);
+                    if (pvars->f0->b20 == 2) {
+                        if (claw->b43 != 3) {
+                            func_003C3A10((u8 *)claw, 3, 0, 8);
                         }
-                        p->b20 = 3;
-                        p->f48 = 1.0f;
-                    } else if (s->f0->b20 == 8) {
-                        if (p->b43 != 2) {
-                            func_003C3A10((u8 *)p, 2, 0, 8);
+                        claw->b20 = 3;
+                        claw->f48 = 1.0f;
+                    } else if (pvars->f0->b20 == 8) {
+                        if (claw->b43 != 2) {
+                            func_003C3A10((u8 *)claw, 2, 0, 8);
                         }
-                        p->b20 = 2;
-                        p->f48 = 1.0f;
+                        claw->b20 = 2;
+                        claw->f48 = 1.0f;
                     }
                     break;
                 case 2:
-                    if (p->b60 & 2) {
-                        func_003C2880(p);
+                    if (claw->b60 & 2) {
+                        func_003C2880(claw);
                         return;
                     }
                     break;
                 case 3:
-                    if (p->b60 & 2) {
-                        if (p->b43 != 4) {
-                            func_003C3A10((u8 *)p, 4, 0, 8);
+                    if (claw->b60 & 2) {
+                        if (claw->b43 != 4) {
+                            func_003C3A10((u8 *)claw, 4, 0, 8);
                         }
-                        p->b20 = 4;
+                        claw->b20 = 4;
                     }
                     break;
                 case 4:
-                    if (s->f0->b20 >= 3 && s->f0->b20 <= 5) {
-                        if (p->b43 != 5) {
-                            func_003C3A10((u8 *)p, 5, 0, 8);
+                    if (pvars->f0->b20 >= 3 && pvars->f0->b20 <= 5) {
+                        if (claw->b43 != 5) {
+                            func_003C3A10((u8 *)claw, 5, 0, 8);
                         }
-                        p->b20 = 5;
+                        claw->b20 = 5;
                     }
                     break;
                 case 5:
-                    if (p->b60 & 2) {
-                        p->f48 = 0.0f;
+                    if (claw->b60 & 2) {
+                        claw->f48 = 0.0f;
                     }
-                    if (s->f0->b20 >= 6 && s->f0->b20 <= 7) {
-                        p->f48 = 1.0f;
-                        if (p->b43 != 7) {
-                            func_003C3A10((u8 *)p, 7, 0, 8);
+                    if (pvars->f0->b20 >= 6 && pvars->f0->b20 <= 7) {
+                        claw->f48 = 1.0f;
+                        if (claw->b43 != 7) {
+                            func_003C3A10((u8 *)claw, 7, 0, 8);
                         }
-                        p->b20 = 7;
+                        claw->b20 = 7;
                     }
                     break;
                 case 6:
                     break;
                 case 7:
-                    if (!(p->b60 & 2)) {
+                    if (!(claw->b60 & 2)) {
                         break;
                     }
                 default:
-                    if (p->b43 != 1) {
-                        func_003C3A10((u8 *)p, 1, 0, 8);
+                    if (claw->b43 != 1) {
+                        func_003C3A10((u8 *)claw, 1, 0, 8);
                     }
-                    p->b20 = 1;
+                    claw->b20 = 1;
                     break;
                 }
-                func_003C7DD8(p);
+                func_003C7DD8(claw);
             }
         }
     }

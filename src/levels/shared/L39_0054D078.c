@@ -79,107 +79,109 @@ extern void func_003C2880(void *);
 extern f32 func_0038DAB8(f32, f32);
 extern void func_L01_004471A8(void *, f32);
 
-void func_L39_0054D078(M_0054D078 *obj) {
-    S_0054D078 *st = obj->f68;
+/* Per-frame update of a lobbed canister: moves it under gravity and tests for collisions; in
+   state 2 it spawns the class 0x1091 moby where it landed and removes itself. */
+void func_L39_0054D078(M_0054D078 *canister) {
+    S_0054D078 *pvars = canister->f68;
     vu0_v4 start;
     F_0054D078 filter;
-    vu0_v4 out;
-    C_0054D078 c;
-    vu0_v4 d;
-    vu0_v4 a;
-    vu0_v4 b;
+    vu0_v4 up;
+    C_0054D078 sweep;
+    vu0_v4 splash_from;
+    vu0_v4 normal;
+    vu0_v4 height_offset;
     s32 r;
-    void *t;
-    M_0054D078 *m;
+    void *damage_record;
+    M_0054D078 *deployed;
 
-    switch (obj->state) {
+    switch (canister->state) {
     case 0:
-        obj->state = 1;
+        canister->state = 1;
     case 1:
-        *(u128_t *)&start = obj->pos;
-        func_L39_005BC330(&start, &out, 1);
-        vec_add_ba(&obj->pos, &obj->pos, st);
-        func_L19_003B1A70(st->f34, st, 0);
-        func_L39_005FF060(st->f40, &obj->pos, st, 0.008f);
+        *(u128_t *)&start = canister->pos;
+        func_L39_005BC330(&start, &up, 1);
+        vec_add_ba(&canister->pos, &canister->pos, pvars);
+        func_L19_003B1A70(pvars->f34, pvars, 0);
+        func_L39_005FF060(pvars->f40, &canister->pos, pvars, 0.008f);
         filter.b = 0x107F;
-        c.q0 = *(u128_t *)&start;
-        c.q1 = obj->pos;
+        sweep.q0 = *(u128_t *)&start;
+        sweep.q1 = canister->pos;
         filter.a = 0;
-        c.q2 = st->vel;
-        c.f40 = D_L39_0024B088;
-        c.f44 = D_L39_0024B08C;
-        c.hit = obj;
-        c.filter = &filter;
-        c.f38 = 2;
-        c.f3C = 0.25f;
-        c.f48 = 0;
-        c.f4C = 0;
-        c.f58 = 0;
-        r = func_L39_005FF270(&c, st->f40->f2544);
-        if (c.hit != 0 && c.hit == st->f3C) {
-            c.q0 = *(u128_t *)&start;
-            c.q1 = obj->pos;
-            c.q2 = st->vel;
-            c.filter = &filter;
-            c.f38 = 2;
-            c.f3C = 0.25f;
-            c.f40 = D_L39_0024B088;
-            c.f44 = D_L39_0024B08C;
-            c.hit = 0;
-            c.f48 = 0;
-            c.f4C = 0;
-            c.f58 = 0;
+        sweep.q2 = pvars->vel;
+        sweep.f40 = D_L39_0024B088;
+        sweep.f44 = D_L39_0024B08C;
+        sweep.hit = canister;
+        sweep.filter = &filter;
+        sweep.f38 = 2;
+        sweep.f3C = 0.25f;
+        sweep.f48 = 0;
+        sweep.f4C = 0;
+        sweep.f58 = 0;
+        r = func_L39_005FF270(&sweep, pvars->f40->f2544);
+        if (sweep.hit != 0 && sweep.hit == pvars->f3C) {
+            sweep.q0 = *(u128_t *)&start;
+            sweep.q1 = canister->pos;
+            sweep.q2 = pvars->vel;
+            sweep.filter = &filter;
+            sweep.f38 = 2;
+            sweep.f3C = 0.25f;
+            sweep.f40 = D_L39_0024B088;
+            sweep.f44 = D_L39_0024B08C;
+            sweep.hit = 0;
+            sweep.f48 = 0;
+            sweep.f4C = 0;
+            sweep.f58 = 0;
         } else if (r == 2) {
-            obj->state = r;
+            canister->state = r;
         }
-        obj->pos = c.q1;
-        st->vel = c.q2;
-        st->f20 = c.q0;
-        if (c.hit != 0 && c.hit != st->f3C) {
-            if (c.hit->f24->f46 == 5 || c.hit->f24->f46 == 9 || (c.hit->f34 & 0x4000)) {
-                t = (void *)func_00382348(c.hit);
-                func_L39_005FF198(st->f40, &c.hit->pos, &a);
-                *(u128_t *)&d = obj->pos;
-                if (t != 0) {
-                    func_0038CE20(&b, &a, *(f32 *)((u8 *)t + 0x10));
-                    vec_add_ab(&d, &d, &b);
+        canister->pos = sweep.q1;
+        pvars->vel = sweep.q2;
+        pvars->f20 = sweep.q0;
+        if (sweep.hit != 0 && sweep.hit != pvars->f3C) {
+            if (sweep.hit->f24->f46 == 5 || sweep.hit->f24->f46 == 9 || (sweep.hit->f34 & 0x4000)) {
+                damage_record = (void *)func_00382348(sweep.hit);
+                func_L39_005FF198(pvars->f40, &sweep.hit->pos, &normal);
+                *(u128_t *)&splash_from = canister->pos;
+                if (damage_record != 0) {
+                    func_0038CE20(&height_offset, &normal, *(f32 *)((u8 *)damage_record + 0x10));
+                    vec_add_ab(&splash_from, &splash_from, &height_offset);
                 }
-                func_0038CE20(&a, &a, -3.0f);
-                obj->state = 2;
-                vec_add_ab(&a, &a, &d);
-                obj->pos = D_L39_0025F760.q0;
-                st->f20 = D_L39_0025F760.q2;
-                func_0038CF68(&st->f20, &st->f20, 1.0f);
-                if (func_003D3CB0(&d, &a, 6, c.hit, 0) != 0) {
-                    obj->pos = D_L39_0025F760.q0;
-                    st->f20 = D_L39_0025F760.q2;
-                    func_0038CF68(&st->f20, &st->f20, 1.0f);
+                func_0038CE20(&normal, &normal, -3.0f);
+                canister->state = 2;
+                vec_add_ab(&normal, &normal, &splash_from);
+                canister->pos = D_L39_0025F760.q0;
+                pvars->f20 = D_L39_0025F760.q2;
+                func_0038CF68(&pvars->f20, &pvars->f20, 1.0f);
+                if (func_003D3CB0(&splash_from, &normal, 6, sweep.hit, 0) != 0) {
+                    canister->pos = D_L39_0025F760.q0;
+                    pvars->f20 = D_L39_0025F760.q2;
+                    func_0038CF68(&pvars->f20, &pvars->f20, 1.0f);
                 }
             }
         }
         break;
     case 2:
-        func_L39_005F33E0(0, 0, obj);
-        m = func_L39_0051FC18(&obj->pos, &st->f20, st->f38, st->f40);
-        if (func_L39_00577818() != 0 && m != 0) {
-            P_0054D078 *p = func_L39_0066E338(st->f38);
+        func_L39_005F33E0(0, 0, canister);
+        deployed = func_L39_0051FC18(&canister->pos, &pvars->f20, pvars->f38, pvars->f40);
+        if (func_L39_00577818() != 0 && deployed != 0) {
+            P_0054D078 *p = func_L39_0066E338(pvars->f38);
             if (p != 0) {
-                p->f28 = m;
+                p->f28 = deployed;
             }
         }
-        m->fB8 = st->f30;
-        func_L01_004C8668(st->f34);
-        func_003C2880(obj);
+        deployed->fB8 = pvars->f30;
+        func_L01_004C8668(pvars->f34);
+        func_003C2880(canister);
         return;
     }
-    obj->fF0 = func_0038DAB8(obj->fF0, st->f10);
-    obj->fF4 = func_0038DAB8(obj->fF4, st->f14);
-    func_L01_004471A8(obj, 0.2f);
-    if (((f32 *)&obj->pos)[0] < 2.0f || 1021.0f < ((f32 *)&obj->pos)[0] ||
-        ((f32 *)&obj->pos)[1] < 2.0f || 1021.0f < ((f32 *)&obj->pos)[1] ||
-        ((f32 *)&obj->pos)[2] < 2.0f || 1021.0f < ((f32 *)&obj->pos)[2]) {
-        func_L01_004C8668(st->f34);
-        func_003C2880(obj);
+    canister->fF0 = func_0038DAB8(canister->fF0, pvars->f10);
+    canister->fF4 = func_0038DAB8(canister->fF4, pvars->f14);
+    func_L01_004471A8(canister, 0.2f);
+    if (((f32 *)&canister->pos)[0] < 2.0f || 1021.0f < ((f32 *)&canister->pos)[0] ||
+        ((f32 *)&canister->pos)[1] < 2.0f || 1021.0f < ((f32 *)&canister->pos)[1] ||
+        ((f32 *)&canister->pos)[2] < 2.0f || 1021.0f < ((f32 *)&canister->pos)[2]) {
+        func_L01_004C8668(pvars->f34);
+        func_003C2880(canister);
     }
 }
 /* localdecomp:end func_L39_0054D078 */

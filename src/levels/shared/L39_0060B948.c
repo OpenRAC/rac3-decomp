@@ -4,9 +4,9 @@
 #include "vu0.h"
 
 typedef struct {
-    s16 key;
-    s16 mode;
-    s32 idx;
+    s16 from_level;
+    s16 to_level;
+    s32 type_index;
     s32 a;
     s32 b;
 } E_0060B948;
@@ -112,15 +112,18 @@ extern void func_003BE0C0(void);
 extern void func_L01_004CEA60_0060B948(void);
 extern void func_L39_0060B560(void);
 
+/* Starts a level transition: stops sound and banks, picks the transition type for the (from, to)
+   level pair from a rule table, installs its callbacks, resets fog and view defaults, loads the
+   destination's table of contents and calls the type's init callback. Returns 1. */
 s32 func_L39_0060B948(void) {
     s32 i;
-    E_0060B948 *e;
-    F_0060B948 *g;
-    s32 mode;
-    s32 saved;
-    s32 v;
-    s32 key;
-    s32 m;
+    E_0060B948 *rule;
+    F_0060B948 *type;
+    s32 type_index;
+    s32 destination;
+    s32 type_id;
+    s32 from_level;
+    s32 to_level;
 
     func_0038CB78(D_L39_0025F580, -1, 0x80);
     func_L39_005BF798(6, 2, 0, 0, 0);
@@ -147,42 +150,42 @@ s32 func_L39_0060B948(void) {
     D_001FC340.f2C = 0;
     D_001FC340.f64 = -1;
     D_L39_00243E90 = 0;
-    key = D_002412DC;
-    m = D_L39_0024BB40;
-    D_001DA138_sda = key;
-    D_001DA13C_sda = m;
-    e = D_L39_0049C228;
+    from_level = D_002412DC;
+    to_level = D_L39_0024BB40;
+    D_001DA138_sda = from_level;
+    D_001DA13C_sda = to_level;
+    rule = D_L39_0049C228;
     i = 0;
     do {
-        if (e->key == -1) {
-            if (e->mode == m) break;
+        if (rule->from_level == -1) {
+            if (rule->to_level == to_level) break;
         }
-        if (e->key == key) {
-            if (e->mode == -1) break;
-            if (e->mode == m) break;
+        if (rule->from_level == from_level) {
+            if (rule->to_level == -1) break;
+            if (rule->to_level == to_level) break;
         }
         i++;
-        e++;
+        rule++;
     } while (i < 17);
-    mode = 2;
+    type_index = 2;
     D_001DA11C_sda = 0;
     D_001DA118_sda = 0;
     if (i < 17) {
-        D_001DA11C_sda = e->b;
-        D_001DA118_sda = e->a;
-        mode = e->idx;
+        D_001DA11C_sda = rule->b;
+        D_001DA118_sda = rule->a;
+        type_index = rule->type_index;
     }
-    g = &D_L39_0049C1E0[mode];
+    type = &D_L39_0049C1E0[type_index];
     D_001DA110_sda = func_L39_0060B560;
     D_001DA104_sda = 0;
     D_001DA108_sda = 0;
     D_001DA10C_sda = 0;
     D_001DA114_sda = 0;
-    if (g->f4) D_001DA104_sda = g->f4;
-    if (g->f8) D_001DA108_sda = g->f8;
-    if (g->fC) D_001DA10C_sda = g->fC;
-    if (g->f10) D_001DA110_sda = g->f10;
-    if (g->f14) D_001DA114_sda = g->f14;
+    if (type->f4) D_001DA104_sda = type->f4;
+    if (type->f8) D_001DA108_sda = type->f8;
+    if (type->fC) D_001DA10C_sda = type->fC;
+    if (type->f10) D_001DA110_sda = type->f10;
+    if (type->f14) D_001DA114_sda = type->f14;
     D_L39_0025D6C0.f22C = 524288.0f;
     D_L39_0025D6C0.f238 = 255.0f;
     D_L39_0025D6C0.f23C = 128.0f;
@@ -190,8 +193,8 @@ s32 func_L39_0060B948(void) {
     D_L39_0025D6C0.f250 = 0;
     D_L39_0025D6C0.f254 = 0;
     D_L39_0025D6C0.f228 = 0.0f;
-    v = g->f0;
-    D_001FC340.f2E = v;
+    type_id = type->f0;
+    D_001FC340.f2E = type_id;
     D_L39_0024BA64 = D_L39_0025D6C0.f250;
     D_L39_0024BA65 = D_L39_0025D6C0.f254;
     D_L39_0024BA66 = D_L39_0025D6C0.f258;
@@ -200,14 +203,14 @@ s32 func_L39_0060B948(void) {
     D_L39_0024BA70 = 255.0f;
     D_L39_0024BA74 = 128.0f;
     func_00392260(0, 0, 0);
-    saved = D_L39_0024BB40;
+    destination = D_L39_0024BB40;
     D_L39_0025F740.f10 |= 0x80000000;
     qzero(D_L39_0024E050);
     D_L39_0024E050[2] = -1.0f;
-    D_002412DC = saved;
+    D_002412DC = destination;
     D_00240288 = 0;
     (&D_00240288)[1] = 0;
-    func_00194F58(saved, D_L39_00269500);
+    func_00194F58(destination, D_L39_00269500);
     func_001959F8();
     func_003BE0C0();
     func_L01_004CEA60_0060B948();
@@ -242,6 +245,8 @@ extern s32 func_L39_00194A38(s32);
 extern void func_L39_005FD6F8(void);
 extern void func_00387EF0(void);
 
+/* Ends a level transition: waits for loading and the memory card to finish, unloads the first
+   sound bank, removes the interrupt handlers and calls the transition's finish callback. */
 void func_L39_0060BCC0(void) {
     (&D_00240288)[1] = 0;
     if (D_001DA121_sda == 0) {
@@ -319,6 +324,9 @@ extern void func_00392350(s32);
 extern void func_L39_0058A5D0(s32);
 extern void func_L39_0060BCC0(void);
 
+/* Runs a whole level transition: begins it, then draws and updates frame by frame until the step
+   callback reports done, fades out and ends it. If the destination level is negative it only
+   shuts down. Returns 1. */
 s32 func_L39_0060BE00(void) {
     s32 done;
 

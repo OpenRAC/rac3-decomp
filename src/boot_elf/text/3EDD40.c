@@ -19,32 +19,36 @@ extern void func_003EDE88(void *, s32, s32);
 extern void func_003EDEC0(void *, s32, s32);
 extern void func_003EDF20(void *, f32, f32);
 extern void func_003EDF48(void *, f32, f32);
-O_3E8420 *func_003EDD40(O_3E8420 *p) {
-    func_003E74A0(p);
-    p->f8 = D_001D96D8;
-    p->f28 = 0x80808080;
-    p->f10 = 0;
-    p->f14 = 0;
-    p->f18 = 0;
-    p->f1C = 0;
-    p->f20 = 0;
-    p->f24 = 0;
-    func_003EDE88(p, 1, 1);
-    func_003EDE88(p, 2, 0);
-    func_003EDE88(p, 4, 1);
-    func_003EDE88(p, 8, 1);
-    func_003EDE88(p, 0x20, 0);
-    func_003EDE88(p, 0x10, 0);
-    func_003EDE88(p, 0x40, 0);
-    func_003EDE88(p, 0x80, 0);
-    func_003EDE88(p, 0x100, 0);
-    func_003EDEC0(p, 3, 3);
-    func_003EDF20(p, 0.5f, 0.5f);
-    func_003EDF48(p, 1.0f, 1.0f);
-    p->f28 = 0x40000000;
-    p->f20 = 0.005f;
-    p->f24 = 0.005f;
-    return p;
+/* Constructs a GUI element with the defaults: visible, centered in its parent at full size,
+   alignment 3 on both axes, and a translucent black drop shadow offset by 0.005 that starts
+   switched off. Returns the element. */
+O_3E8420 *func_003EDD40(O_3E8420 *element) {
+    func_003E74A0(element);
+    element->f8 = D_001D96D8;
+    element->f28 = 0x80808080;
+    element->f10 = 0;
+    element->f14 = 0;
+    element->f18 = 0;
+    element->f1C = 0;
+    element->f20 = 0;
+    element->f24 = 0;
+    /* Flag 1 is visible, 0x40 (cleared below) draws the drop shadow. */
+    func_003EDE88(element, 1, 1);
+    func_003EDE88(element, 2, 0);
+    func_003EDE88(element, 4, 1);
+    func_003EDE88(element, 8, 1);
+    func_003EDE88(element, 0x20, 0);
+    func_003EDE88(element, 0x10, 0);
+    func_003EDE88(element, 0x40, 0);
+    func_003EDE88(element, 0x80, 0);
+    func_003EDE88(element, 0x100, 0);
+    func_003EDEC0(element, 3, 3);
+    func_003EDF20(element, 0.5f, 0.5f);
+    func_003EDF48(element, 1.0f, 1.0f);
+    element->f28 = 0x40000000;
+    element->f20 = 0.005f;
+    element->f24 = 0.005f;
+    return element;
 }
 /* localdecomp:end func_003EDD40 */
 

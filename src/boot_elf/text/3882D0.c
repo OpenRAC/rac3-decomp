@@ -299,6 +299,8 @@ extern s32 D_001D9C08[], D_001D9C10[], D_001D9C14[], D_001D9C0C[], D_001D9C38[],
 extern s32 D_001D9D50[], D_001D99D4[], D_001D99D8[], D_001D99C0[];
 extern u8 D_001D5884, D_001D58C0, D_001D58D0;
 extern s32 D_001D99A8;
+/* Zeroes the draw callback counts, the flags of the optional screen overlays and a few related
+   frame globals. */
 void func_003882D0(void) {
     D_001D9C08[0] = 0;
     D_001D9C10[0] = 0;

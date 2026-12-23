@@ -17,78 +17,80 @@ extern s32 func_00382468(s32);
 extern u8 *func_L01_0046A610(void *, void *, s32, s32, s32, s32, f32, f32, f32, f32, f32);
 extern u8 *func_L01_00465738(void *, void *, u32, s32, s32, s32, s32, s32, s32, f32);
 
-void func_L01_0037C3C8(u8 *self, vu0_v4 *a1, vu0_v4 *a2) {
+/* Emits the Holo Shield's particles: embers every 0.1 units between its old and new positions
+   and, in its first 50 frames, an occasional fire puff. */
+void func_L01_0037C3C8(u8 *shield, vu0_v4 *new_position, vu0_v4 *old_position) {
     vu0_v4 from;
     vu0_v4 to;
-    vu0_v4 off;
+    vu0_v4 drift;
     vu0_v4 pos;
     vu0_v4 step;
-    vu0_v4 p;
-    u8 *m;
-    f32 len;
-    f32 spd;
-    s32 n;
+    vu0_v4 puff_velocity;
+    u8 *pvars;
+    f32 travelled;
+    f32 drift_speed;
+    s32 steps;
     s32 i;
-    s32 life;
-    s32 r;
-    s32 size;
-    s32 col;
-    u32 c;
-    u8 *e;
+    s32 spin;
+    s32 life_roll;
+    s32 alpha;
+    s32 colour;
+    u32 puff_colour;
+    u8 *particle;
     vu0_q qa, qb;
     vu0_v4 *po;
 
-    from = *a1;
-    m = *(u8 **)(self + 0x68);
-    to = *a2;
-    len = func_0038CEA8(m);
-    n = len / 0.1f;
+    from = *new_position;
+    pvars = *(u8 **)(shield + 0x68);
+    to = *old_position;
+    travelled = func_0038CEA8(pvars);
+    steps = travelled / 0.1f;
     pos = to;
     __asm__("lqc2 %0, %1" : "=j"(qa) : "m"(from));
     __asm__("lqc2 %0, %1" : "=j"(qb) : "m"(to));
     __asm__("vsub.xyz %0, %1, %2" : "=j"(qa) : "j"(qa), "j"(qb));
     __asm__("sqc2 %1, %0" : "=m"(step) : "j"(qa));
-    func_0038CF68(&step, &step, len / (f32)n);
-    for (i = 0; i < n; i++) {
-        u8 *g = D_L01_00221098;
+    func_0038CF68(&step, &step, travelled / (f32)steps);
+    for (i = 0; i < steps; i++) {
+        u8 *textures = D_L01_00221098;
 
 
-        life = func_L01_00443A18(1.0f, 3.0f);
-        spd = func_003824E0(0.1f, 0.2f);
-        func_0038CE20(&off, &D_001A4EC0, -(spd * 0.020000001f));
-        r = func_00382498(3, 6);
+        spin = func_L01_00443A18(1.0f, 3.0f);
+        drift_speed = func_003824E0(0.1f, 0.2f);
+        func_0038CE20(&drift, &D_001A4EC0, -(drift_speed * 0.020000001f));
+        life_roll = func_00382498(3, 6);
         if (func_0013D3E0() & 2) {
-            size = 0x40;
-            col = 0xFF7F40;
+            alpha = 0x40;
+            colour = 0xFF7F40;
         } else {
-            size = 0x60;
-            col = 0xFF4040;
+            alpha = 0x60;
+            colour = 0xFF4040;
         }
-        e = func_L01_0046A610(&pos, &off, (r * 5 + 2) / 6, size, col, life, 63000.004f, 10000.0f, 1.0f, 0.0f, 0.0f);
+        particle = func_L01_0046A610(&pos, &drift, (life_roll * 5 + 2) / 6, alpha, colour, spin, 63000.004f, 10000.0f, 1.0f, 0.0f, 0.0f);
         __asm__("lqc2 %0, %1" : "=j"(qa) : "m"(pos));
         __asm__("lqc2 %0, %1" : "=j"(qb) : "m"(step));
         __asm__("vadd.xyz %0, %1, %2" : "=j"(qa) : "j"(qa), "j"(qb));
         __asm__("sqc2 %1, %0" : "=m"(pos) : "j"(qa));
-        if (e != 0) {
-            e[2] = **(u8 **)(g + 0x5C);
-            e[3] = size == 0x40 ? 0x48 : 0x44;
+        if (particle != 0) {
+            particle[2] = **(u8 **)(textures + 0x5C);
+            particle[3] = alpha == 0x40 ? 0x48 : 0x44;
         }
     }
-    if (*(s32 *)(m + 0x14) >= 0x32) {
+    if (*(s32 *)(pvars + 0x14) >= 0x32) {
         return;
     }
     if (func_00382468(2) != 0) {
-        func_0038CE20(&p, m, -0.040000003f);
-        func_003C4C18(&p, 0.120000005f);
-        p.z += 0.060000002f;
-        c = 0x7F80DFFF;
+        func_0038CE20(&puff_velocity, pvars, -0.040000003f);
+        func_003C4C18(&puff_velocity, 0.120000005f);
+        puff_velocity.z += 0.060000002f;
+        puff_colour = 0x7F80DFFF;
         if (func_00382468(2) != 0) {
-            c = 0x7F407FFF;
+            puff_colour = 0x7F407FFF;
         }
-        e = func_L01_00465738(self + 0x10, &p, c, 0xFF, func_00382498(8, 0x11), 0, -1, -1, 0, 94500.0f);
-        if (e != 0) {
-            *(f32 *)(e + 0x2C) = 0.0024f;
-            e[2] = *D_L01_0022116C;
+        particle = func_L01_00465738(shield + 0x10, &puff_velocity, puff_colour, 0xFF, func_00382498(8, 0x11), 0, -1, -1, 0, 94500.0f);
+        if (particle != 0) {
+            *(f32 *)(particle + 0x2C) = 0.0024f;
+            particle[2] = *D_L01_0022116C;
         }
     }
 }

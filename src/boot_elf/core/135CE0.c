@@ -280,15 +280,19 @@ typedef struct {
 extern void func_001352E0(S_135C60 *);
 
 /* localdecomp:start func_00135CE0 */
-s32 func_00135CE0(u8 *p) {
-    return *(s32 *)(*(u8 **)(p + 0x40));
+/* Returns the first word of the decoder's work area, which the decode loop sets to 1 when the
+   sequence has ended. */
+s32 func_00135CE0(u8 *mpeg) {
+    return *(s32 *)(*(u8 **)(mpeg + 0x40));
 }
 /* localdecomp:end func_00135CE0 */
 
 /* localdecomp:start func_00135CF0 */
-s32 func_00135CF0(void *a) {
-    u8 *p = *(u8 **)((u8 *)a + 0x40);
-    return *(s32 *)(p + 4) == 0;
+/* Returns 1 when the work area's count of decoded pictures is zero, that is, no reference
+   picture is held yet. */
+s32 func_00135CF0(void *mpeg) {
+    u8 *work = *(u8 **)((u8 *)mpeg + 0x40);
+    return *(s32 *)(work + 4) == 0;
 }
 /* localdecomp:end func_00135CF0 */
 
@@ -311,6 +315,8 @@ typedef struct {
     Table_135D08 *table;
 } Handle_135D08;
 
+/* Installs a callback and its argument in the decoder's callback slot `index`, saving the
+   current $gp to run it with. Returns the callback that was there before. */
 CallbackFn_135D08 func_00135D08(Handle_135D08 *handle, s32 index, CallbackFn_135D08 callback, s32 arg) {
     Table_135D08 *table = handle->table;
     CallbackFn_135D08 old = table->callbacks[index].fn;
@@ -341,26 +347,28 @@ typedef struct {
     T_135D50_00135D50 *x40;
 } S_135D50_00135D50;
 
-s32 func_00135D50(s32 h, s32 *idx)
+/* Calls the callback registered for the event type in the first word of `callback_data`, with
+   the $gp it was registered with. Returns the callback's result, or 0 if there is none. */
+s32 func_00135D50(s32 mpeg, s32 *callback_data)
 {
-    S_135D50_00135D50 *s = (S_135D50_00135D50 *)h;
-    T_135D50_00135D50 *t;
-    void *org;
-    s32 (*fn)();
-    s32 r = 0;
+    S_135D50_00135D50 *handle = (S_135D50_00135D50 *)mpeg;
+    T_135D50_00135D50 *work;
+    void *saved_gp;
+    s32 (*callback)();
+    s32 result = 0;
 
-    if (s != 0) {
-        t = s->x40;
-        if (t != 0) {
-            fn = t->e[*idx].fn;
-            if (fn != 0) {
-                org = CpuSwapGp(t->e[*idx].gp);
-                r = fn(h, idx, t->e[*idx].arg);
-                CpuSwapGp(org);
+    if (handle != 0) {
+        work = handle->x40;
+        if (work != 0) {
+            callback = work->e[*callback_data].fn;
+            if (callback != 0) {
+                saved_gp = CpuSwapGp(work->e[*callback_data].gp);
+                result = callback(mpeg, callback_data, work->e[*callback_data].arg);
+                CpuSwapGp(saved_gp);
             }
         }
     }
-    return r;
+    return result;
 }
 /* localdecomp:end func_00135D50 */
 
@@ -373,20 +381,22 @@ typedef struct {
     s32 gp;
 } T_135DC8_00135DC8;
 
-int func_00135DC8(int x) {
-    s32 loc[8];
-    loc[0] = 1;
-    if (x != 0) {
-        T_135DC8_00135DC8 *t = *(T_135DC8_00135DC8 **)(x + 0x40);
-        if (t != 0) {
-            s32 (*fn)(int, s32 *, s32) = t->fn;
-            if (fn != 0) {
-                void *old;
-                s32 r;
-                void *cur;
-                old = CpuSwapGp((void *)t->gp);
-                r = fn(x, loc, *(s32 *)((u8 *)t + loc[0] * 12 + 0x10));
-                cur = CpuSwapGp(old);
+/* Calls the callback in slot 1 with an event of type 1; the decoder does this when the IPU is
+   waiting for more input. Always returns 1. */
+int func_00135DC8(int mpeg) {
+    s32 callback_data[8];
+    callback_data[0] = 1;
+    if (mpeg != 0) {
+        T_135DC8_00135DC8 *work = *(T_135DC8_00135DC8 **)(mpeg + 0x40);
+        if (work != 0) {
+            s32 (*callback)(int, s32 *, s32) = work->fn;
+            if (callback != 0) {
+                void *saved_gp;
+                s32 result;
+                void *previous_gp;
+                saved_gp = CpuSwapGp((void *)work->gp);
+                result = callback(mpeg, callback_data, *(s32 *)((u8 *)work + callback_data[0] * 12 + 0x10));
+                previous_gp = CpuSwapGp(saved_gp);
             }
         }
     }

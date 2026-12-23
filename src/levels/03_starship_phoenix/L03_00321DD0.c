@@ -32,25 +32,28 @@ extern s32 func_0038CB00(void *);
 extern s32 func_00382380(void *, s32, s32);
 extern Obj_00322548 *D_L03_001DF99C;
 
-void func_L03_00321DD0(u8 *a) {
-    S_00321DD0 *s = *(S_00321DD0 **)(a + 0x68);
-    s32 v;
+/* Update of a Starship Phoenix controller, probably its story director. In state 0 it picks one
+   of the mobys named in its pvars by story progress and starts it; in states 1 to 3 it plays
+   help messages and triggers a moby as the hero enters cuboids. */
+void func_L03_00321DD0(u8 *moby) {
+    S_00321DD0 *vars = *(S_00321DD0 **)(moby + 0x68);
+    s32 chosen_index;
 
-    func_L03_003220D8(a);
-    func_L03_00322160(a);
-    switch (a[0x20]) {
+    func_L03_003220D8(moby);
+    func_L03_00322160(moby);
+    switch (moby[0x20]) {
     case 0:
         func_L01_004BAF50();
         if (D_00142CA0[0x22] != 0) {
-            v = s->f40;
+            chosen_index = vars->f40;
         } else if (D_001426E0[0x28] != 0) {
-            v = s->f3C;
+            chosen_index = vars->f3C;
         } else if (D_001426E0[0x20] != 0) {
-            v = s->f38;
+            chosen_index = vars->f38;
         } else if (D_001426E0[0x3D] != 0) {
-            v = s->f34;
+            chosen_index = vars->f34;
         } else if (D_001426E0[0x74] != 0) {
-            v = s->f30;
+            chosen_index = vars->f30;
         } else if (D_00142CA0[0x1E] == 0) {
             goto L24;
         } else {
@@ -60,18 +63,18 @@ void func_L03_00321DD0(u8 *a) {
                 D_001426E0[0x16] = 1;
                 func_0039EF28();
             }
-            v = s->f28;
+            chosen_index = vars->f28;
         }
-        func_L03_00322548(a, v);
+        func_L03_00322548(moby, chosen_index);
         break;
     L24:
-        func_L03_00322548(a, s->f24);
-        s->f6C = 0xFF;
-        func_L01_004450F0(a, 1, -1);
+        func_L03_00322548(moby, vars->f24);
+        vars->f6C = 0xFF;
+        func_L01_004450F0(moby, 1, -1);
         break;
     case 1:
         if (D_001426E0[8] != 0) {
-            func_L01_004450F0(a, 2, -1);
+            func_L01_004450F0(moby, 2, -1);
             break;
         }
         if (func_L01_004BA800() == 0) {
@@ -81,28 +84,28 @@ void func_L03_00321DD0(u8 *a) {
                 func_L01_0041A5B0(0xB9C, 0x3F);
             }
         }
-        if (s->f6C == 0xFF) {
-            if (func_00382380(D_001A4C60, s->fC, 0) != 0) {
-                s->f6C = 0;
-                s->f6A = 3000;
+        if (vars->f6C == 0xFF) {
+            if (func_00382380(D_001A4C60, vars->fC, 0) != 0) {
+                vars->f6C = 0;
+                vars->f6A = 3000;
                 func_L01_0041A5B0(0xA1C, 9);
             }
-        } else if (func_0038CB00(&s->f6A) != 0) {
-            s->f6A = 3000;
-            if (func_00382380(D_001A4C60, s->f0, 0) != 0) {
-                s->f6C = (s->f6C + 1) % 3;
-                func_L01_0041A5B0(0xA1C + s->f6C, 9 + s->f6C);
+        } else if (func_0038CB00(&vars->f6A) != 0) {
+            vars->f6A = 3000;
+            if (func_00382380(D_001A4C60, vars->f0, 0) != 0) {
+                vars->f6C = (vars->f6C + 1) % 3;
+                func_L01_0041A5B0(0xA1C + vars->f6C, 9 + vars->f6C);
             }
         }
         break;
     case 2:
         if (D_001426E0[9] != 0) {
-            func_L01_004450F0(a, 4, -1);
-        } else if (func_00382380(D_001A4C60, s->f4, 0) != 0) {
+            func_L01_004450F0(moby, 4, -1);
+        } else if (func_00382380(D_001A4C60, vars->f4, 0) != 0) {
             D_001426E0[9] = 1;
             func_0039EF28();
-            func_L01_00456230((u8 *)(D_L03_001DF99C + s->f2C), 1);
-            func_L01_004450F0(a, 3, -1);
+            func_L01_00456230((u8 *)(D_L03_001DF99C + vars->f2C), 1);
+            func_L01_004450F0(moby, 3, -1);
         }
         break;
     case 3:
@@ -113,7 +116,7 @@ void func_L03_00321DD0(u8 *a) {
                 if (!(m & bit)) {
                     func_L01_0041A5B0(0xCB8, 0x6A);
                 }
-                func_L01_004450F0(a, 4, -1);
+                func_L01_004450F0(moby, 4, -1);
             }
         }
         break;
@@ -132,16 +135,19 @@ extern s16 D_001CD018[];
 extern s32 func_L03_0032F660(void *);
 extern s32 func_00382380(void *, s32, s32);
 extern void func_L01_0045F1E8(s32, s32);
-void func_L03_003220D8(void *a) {
-    S_003220D8 *s = *(S_003220D8 **)((u8 *)a + 0x68);
-    s32 v = s->f54;
-    if (func_L03_0032F660(D_L03_001DF99C + s->f20) != 0) {
-        v = s->f58;
-    } else if (func_00382380(D_001A4C60, s->f60, 0) != 0) {
-        v = s->f5C;
+/* Picks the music track from the controller's pvars (one while a course is running, another
+   while the hero is in a cuboid, else the default) and requests it if it is not already the
+   wanted one. */
+void func_L03_003220D8(void *moby) {
+    S_003220D8 *vars = *(S_003220D8 **)((u8 *)moby + 0x68);
+    s32 track = vars->f54;
+    if (func_L03_0032F660(D_L03_001DF99C + vars->f20) != 0) {
+        track = vars->f58;
+    } else if (func_00382380(D_001A4C60, vars->f60, 0) != 0) {
+        track = vars->f5C;
     }
-    if (D_001CD018[0] != v) {
-        func_L01_0045F1E8(v, -1);
+    if (D_001CD018[0] != track) {
+        func_L01_0045F1E8(track, -1);
     }
 }
 /* localdecomp:end func_L03_003220D8 */
@@ -198,51 +204,53 @@ extern void func_L01_0041BE28(s32, s32);
 extern s32 func_00382380(void *, s32, s32);
 extern void func_0039EF28(void);
 
-void func_L03_00322160(void *arg) {
-    A_00322160 *a = arg;
-    S_00322160 *p = a->f68;
+/* Shows the area help messages: each plays when the hero is inside its cuboid and its help slot
+   has not been shown yet. Also shows one-time messages kept as flag bits. */
+void func_L03_00322160(void *moby_arg) {
+    A_00322160 *moby = moby_arg;
+    S_00322160 *vars = moby->f68;
     s32 i;
-    u8 *q;
+    u8 *pending;
 
     if (D_00142C10[0] & 0x10000) {
-        p->f68++;
-        if ((s16)p->f68 >= 0x2EF) {
+        vars->f68++;
+        if ((s16)vars->f68 >= 0x2EF) {
             if (!(D_001A7E18.f200 & (1 << D_001D545C)) && D_001A7D00[0] == 0) {
                 func_L01_0041A5B0(0xB87, 0x2A);
             }
         }
         if (D_001A7E18.f90 == 0 && D_001D554F == 0) {
-            if (func_00382380(D_001A4C60, p->f10, 0)) func_L01_0041A5B0(0xA1F, 0xC);
+            if (func_00382380(D_001A4C60, vars->f10, 0)) func_L01_0041A5B0(0xA1F, 0xC);
         }
         if (D_001A7E18.fA8 == 0) {
-            if (func_00382380(D_001A4C60, p->f48, 0)) func_L01_0041A5B0(0xA21, 0xE);
+            if (func_00382380(D_001A4C60, vars->f48, 0)) func_L01_0041A5B0(0xA21, 0xE);
         }
     }
     if (D_001A7E18.f834 == 0) {
-        if (func_00382380(D_001A4C60, p->f44, 0)) func_L01_0041A5B0(0xEF5, 0xAF);
+        if (func_00382380(D_001A4C60, vars->f44, 0)) func_L01_0041A5B0(0xEF5, 0xAF);
     }
     if (D_001A7E18.f9C == 0) {
-        if (func_00382380(D_001A4C60, p->f8, 0)) func_L01_0041A5B0(0xA20, 0xD);
+        if (func_00382380(D_001A4C60, vars->f8, 0)) func_L01_0041A5B0(0xA20, 0xD);
     }
     if (D_001A7E18.f54 == 0) {
-        if (func_00382380(D_001A4C60, p->f14, 0)) func_L01_0041A5B0(0xA1A, 7);
+        if (func_00382380(D_001A4C60, vars->f14, 0)) func_L01_0041A5B0(0xA1A, 7);
     }
     if (D_001A7E18.f48 == 0) {
-        if (func_00382380(D_001A4C60, p->f18, 0)) func_L01_0041A5B0(0xA19, 6);
+        if (func_00382380(D_001A4C60, vars->f18, 0)) func_L01_0041A5B0(0xA19, 6);
     }
     if (D_001A7E18.f30 == 0) {
-        if (func_00382380(D_001A4C60, p->f1C, 0)) func_L01_0041A5B0(0xA17, 4);
+        if (func_00382380(D_001A4C60, vars->f1C, 0)) func_L01_0041A5B0(0xA17, 4);
     }
-    if (func_00382380(D_001A4C60, p->f50, 0)) {
+    if (func_00382380(D_001A4C60, vars->f50, 0)) {
         for (i = 0; i < 3; i++) {
-            s32 u = (u32)i < 8;
+            s32 has_seen_bit = (u32)i < 8;
 
-            q = (u8 *)((s32)D_001D5550 + i);
-            if (!u) {
-                if (!*q) continue;
+            pending = (u8 *)((s32)D_001D5550 + i);
+            if (!has_seen_bit) {
+                if (!*pending) continue;
             } else {
                 if (!(((D_001426E0[0x76] >> i) ^ 1) & 1)) continue;
-                if (!*q) continue;
+                if (!*pending) continue;
             }
             do {
                 switch (i) {
@@ -256,13 +264,13 @@ void func_L03_00322160(void *arg) {
                     break;
                 }
             } while (0);
-            if (u) D_001426E0[0x76] |= 1 << i;
+            if (has_seen_bit) D_001426E0[0x76] |= 1 << i;
             func_0039EF28();
         }
     }
     if ((D_001426E0[0x3E] & 8) && !(D_001426E0[0x75] & 8) && D_001426A0[0] < 3) {
         if ((&D_001D5588)[8]) {
-            if (func_00382380(D_001A4C60, p->f4C, 0)) {
+            if (func_00382380(D_001A4C60, vars->f4C, 0)) {
                 D_001426E0[0x75] |= 8;
                 func_0039EF28();
                 func_L01_0041A5B0(0xC9A, 0x5D);
@@ -272,7 +280,7 @@ void func_L03_00322160(void *arg) {
     }
     if (D_001426E0[9]) {
         if (D_001A7E18.f60 == 0) {
-            if (func_00382380(D_001A4C60, p->f64, 0)) func_L01_0041A5B0(0xA1B, 8);
+            if (func_00382380(D_001A4C60, vars->f64, 0)) func_L01_0041A5B0(0xA1B, 8);
         }
     }
 }
@@ -284,12 +292,14 @@ extern void func_L01_004450F0(u8 *, s32, s32);
 
 extern Obj_00322548 *D_L03_001DF99C;
 
-void func_L03_00322548(u8 *a, s32 b) {
-    Obj_00322548 *p = D_L03_001DF99C + b;
+/* Starts the moby at the given index: marks it triggered, sets its byte +0x30 to 0xFF (probably
+   so it always updates), runs its update once, then puts the controller in state 4. */
+void func_L03_00322548(u8 *controller, s32 moby_index) {
+    Obj_00322548 *target = D_L03_001DF99C + moby_index;
 
-    func_L01_00456230((u8 *)p, 1);
-    p->f30 = 0xFF;
-    p->f64(p);
-    func_L01_004450F0(a, 4, -1);
+    func_L01_00456230((u8 *)target, 1);
+    target->f30 = 0xFF;
+    target->f64(target);
+    func_L01_004450F0(controller, 4, -1);
 }
 /* localdecomp:end func_L03_00322548 */

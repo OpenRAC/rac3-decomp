@@ -15,12 +15,14 @@ extern s32 func_003D6A20(s32 *, s32);
 extern void func_003D8FC0(void);
 extern void func_003D9100(void);
 
+/* Sets up the depth blur: assigns its two video memory buffers, builds both DMA chains and sets
+   bit 1 of D_L39_00241474. */
 void func_L39_0060EBF8(void) {
-    s32 spv[4];
+    s32 vram_next[4];
 
-    spv[0] = 0x37C000;
-    D_001D5DAC_sda = func_003D6A20(spv, 0x40000);
-    D_L39_002414B0 = func_003D6A20(spv, 0x40000);
+    vram_next[0] = 0x37C000;
+    D_001D5DAC_sda = func_003D6A20(vram_next, 0x40000);
+    D_L39_002414B0 = func_003D6A20(vram_next, 0x40000);
     D_001D5DA8_sda = D_001FC454[0];
     func_003D8FC0();
     func_003D9100();

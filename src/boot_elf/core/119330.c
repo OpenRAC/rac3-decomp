@@ -144,15 +144,17 @@ extern void *D_0013D770[];
 extern void *func_001192F8(void *);
 
 /* localdecomp:start func_00119330 */
-long func_00119330(void *ptr, s32 fd, s32 off, s32 whence) {
+/* Moves the position of file descriptor fd and returns the new offset, or -1. On failure copies
+   any error number into reent. */
+long func_00119330(void *reent, s32 fd, s32 offset, s32 whence) {
     extern long func_0011F4E8();
-    long r;
+    long result;
     D_1D48C0[0] = 0;
-    r = func_0011F4E8(fd, off, whence);
-    if (r == -1 && D_1D48C0[0] != 0) {
-        *(s32 *)ptr = D_1D48C0[0];
+    result = func_0011F4E8(fd, offset, whence);
+    if (result == -1 && D_1D48C0[0] != 0) {
+        *(s32 *)reent = D_1D48C0[0];
     }
-    return r;
+    return result;
 }
 /* localdecomp:end func_00119330 */
 
@@ -195,12 +197,15 @@ extern void *func_001197E0();
 extern void func_00118898();
 extern s32 func_0011F5A0();
 
+/* Gives stream fp its buffer. Unbuffered streams, and streams for which allocation fails, use
+   the one-byte internal buffer; regular files are marked as seek-optimizable and terminals
+   become line buffered. */
 void func_00119390(F_119390 *fp)
 {
     St_119390 st;
     s32 size;
-    s32 couldbetty;
-    u8 *p;
+    s32 could_be_tty;
+    u8 *buffer;
 
     if (fp->flags & 2) {
         fp->base = fp->p = fp->nbuf;
@@ -208,11 +213,11 @@ void func_00119390(F_119390 *fp)
         return;
     }
     if (fp->file < 0 || func_00118E18(fp->data, fp->file, &st) < 0) {
-        couldbetty = 0;
+        could_be_tty = 0;
         size = 0x400;
         fp->flags |= 0x800;
     } else {
-        couldbetty = (st.st_mode & 0xF000) == 0x2000;
+        could_be_tty = (st.st_mode & 0xF000) == 0x2000;
         size = 0x400;
         if ((st.st_mode & 0xF000) == 0x8000 && fp->seek == (void *)func_0011B460) {
             fp->flags |= 0x400;
@@ -221,17 +226,17 @@ void func_00119390(F_119390 *fp)
             fp->flags |= 0x800;
         }
     }
-    p = func_001197E0(fp->data, size);
-    if (p == 0) {
+    buffer = func_001197E0(fp->data, size);
+    if (buffer == 0) {
         fp->flags |= 2;
         fp->base = fp->p = fp->nbuf;
         fp->size = 1;
     } else {
         fp->data->cleanup = func_00118898;
         fp->flags |= 0x80;
-        fp->base = fp->p = p;
+        fp->base = fp->p = buffer;
         fp->size = size;
-        if (couldbetty && func_0011F5A0(fp->file)) {
+        if (could_be_tty && func_0011F5A0(fp->file)) {
             fp->flags |= 1;
         }
     }

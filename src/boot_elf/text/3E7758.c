@@ -74,19 +74,22 @@ extern void func_003E7620();
 extern void func_00391068(f32 *, f32 *, s32);
 /* localdecomp:start func_003E7758 */
 extern s32 D_001D96B8;
-void func_003E7758(s32 a) {
-    D_001D96B8 = a;
+/* Records the byte size of the next GUI allocation. */
+void func_003E7758(s32 bytes) {
+    D_001D96B8 = bytes;
 }
 /* localdecomp:end func_003E7758 */
 
 /* localdecomp:start func_003E7760 */
 extern s32 D_001D96B8;
+/* Returns the byte size recorded for the next GUI allocation. */
 s32 func_003E7760(void) {
     return D_001D96B8;
 }
 /* localdecomp:end func_003E7760 */
 
 /* localdecomp:start func_003E7768 */
+/* Empty function; returns nothing meaningful. */
 s32 func_003E7768(void) {
 }
 /* localdecomp:end func_003E7768 */
@@ -100,33 +103,35 @@ extern s32 D_001D9668;
 typedef struct { s32 f0; s32 f4; s32 f8[4]; } S_003E1E50;
 extern S_003E1E50 D_001DA938;
 extern u8 D_0031B7C8[];
-s32 func_003E7770(s32 arg0, f32 fa, f32 fb) {
-    s32 *base;
-    s32 (*cb)(void *, f32, f32);
-    s32 r;
-    s32 t;
-    void *p;
-    S_003E1E50 *q;
+/* Sets the position of GUI element id, through the handler registered for its type. Returns the
+   handler's result, or 0 if there is no such element or handler. */
+s32 func_003E7770(s32 id, f32 x, f32 y) {
+    s32 *manager;
+    s32 (*handler)(void *, f32, f32);
+    s32 result;
+    s32 type_id;
+    void *element;
+    S_003E1E50 *gui;
 
-    r = 0;
-    q = &D_001DA938;
-    if (q->f4 != 0) {
-        base = (s32 *)q;
+    result = 0;
+    gui = &D_001DA938;
+    if (gui->f4 != 0) {
+        manager = (s32 *)gui;
     } else {
-        base = (s32 *)func_003E6FC0(q);
+        manager = (s32 *)func_003E6FC0(gui);
     }
-    p = (void *)func_003E6730(func_003E71A0(base), arg0);
-    if ((p == 0) || ((*(s32 (**)(void *, s32))((u8 *)(*(void **)((u8 *)p + 8)) + 0x10))(p, D_001D9668) == 0)) {
-        p = 0;
+    element = (void *)func_003E6730(func_003E71A0(manager), id);
+    if ((element == 0) || ((*(s32 (**)(void *, s32))((u8 *)(*(void **)((u8 *)element + 8)) + 0x10))(element, D_001D9668) == 0)) {
+        element = 0;
     }
-    if (p != 0) {
-        t = (*(s32 (**)(void *))((u8 *)(*(void **)((u8 *)p + 8)) + 0xC))(p);
-        cb = (void *)((void *(*)(void *, s32))func_003EA0B0_003E7770)(D_0031B7C8, t);
-        if (cb != 0) {
-            r = cb(p, fa, fb);
+    if (element != 0) {
+        type_id = (*(s32 (**)(void *))((u8 *)(*(void **)((u8 *)element + 8)) + 0xC))(element);
+        handler = (void *)((void *(*)(void *, s32))func_003EA0B0_003E7770)(D_0031B7C8, type_id);
+        if (handler != 0) {
+            result = handler(element, x, y);
         }
     }
-    return r;
+    return result;
 }
 /* localdecomp:end func_003E7770 */
 
@@ -144,33 +149,35 @@ extern s32 D_001DA9C8[2];
 /* from frontbin's twin func_003E74A8 */
 /* declarations are above the marker in 3E7758.c */
 __asm__(".extern D_001DA9C8, 32");
-s32 func_003E7860(s32 arg0, f32 fa, f32 fb) {
-    s32 *base;
-    s32 (*cb)(void *, f32, f32);
-    s32 r;
-    s32 t;
-    void *p;
-    S_003E1F40 *q;
+/* Sets the bar thickness of frame element id, through the handler registered for its type.
+   Returns the handler's result, or 0 if there is no such element or handler. */
+s32 func_003E7860(s32 id, f32 width, f32 height) {
+    s32 *manager;
+    s32 (*handler)(void *, f32, f32);
+    s32 result;
+    s32 type_id;
+    void *element;
+    S_003E1F40 *gui;
 
-    r = 0;
-    q = &D_001DA938_003E7860;
-    if (q->f4 != 0) {
-        base = (s32 *)q;
+    result = 0;
+    gui = &D_001DA938_003E7860;
+    if (gui->f4 != 0) {
+        manager = (s32 *)gui;
     } else {
-        base = (s32 *)func_003E6FC0(q);
+        manager = (s32 *)func_003E6FC0(gui);
     }
-    p = (void *)func_003E6730(func_003E71A0(base), arg0);
-    if ((p == 0) || ((*(s32 (**)(void *, s32))((u8 *)(*(void **)((u8 *)p + 8)) + 0x10))(p, D_001D9668) == 0)) {
-        p = 0;
+    element = (void *)func_003E6730(func_003E71A0(manager), id);
+    if ((element == 0) || ((*(s32 (**)(void *, s32))((u8 *)(*(void **)((u8 *)element + 8)) + 0x10))(element, D_001D9668) == 0)) {
+        element = 0;
     }
-    if (p != 0) {
-        t = (*(s32 (**)(void *))((u8 *)(*(void **)((u8 *)p + 8)) + 0xC))(p);
-        cb = (void *)((void *(*)(void *, s32))func_003EA1B0_003E7860)(D_001DA9C8, t);
-        if (cb != 0) {
-            r = cb(p, fa, fb);
+    if (element != 0) {
+        type_id = (*(s32 (**)(void *))((u8 *)(*(void **)((u8 *)element + 8)) + 0xC))(element);
+        handler = (void *)((void *(*)(void *, s32))func_003EA1B0_003E7860)(D_001DA9C8, type_id);
+        if (handler != 0) {
+            result = handler(element, width, height);
         }
     }
-    return r;
+    return result;
 }
 /* localdecomp:end func_003E7860 */
 
@@ -183,33 +190,35 @@ extern s32 D_001D9668;
 typedef struct { s32 f0; s32 f4; s32 f8[4]; } S_003E2028;
 extern S_003E2028 D_001DA938_003E7948;
 extern u8 D_0031B978[];
-s32 func_003E7948(s32 arg0, f32 fa, f32 fb) {
-    s32 *base;
-    s32 (*cb)(void *, f32, f32);
-    s32 r;
-    s32 t;
-    void *p;
-    S_003E2028 *q;
+/* Sets the drop shadow offset of GUI element id, through the handler registered for its type.
+   Returns the handler's result, or 0 if there is no such element or handler. */
+s32 func_003E7948(s32 id, f32 x, f32 y) {
+    s32 *manager;
+    s32 (*handler)(void *, f32, f32);
+    s32 result;
+    s32 type_id;
+    void *element;
+    S_003E2028 *gui;
 
-    r = 0;
-    q = &D_001DA938_003E7948;
-    if (q->f4 != 0) {
-        base = (s32 *)q;
+    result = 0;
+    gui = &D_001DA938_003E7948;
+    if (gui->f4 != 0) {
+        manager = (s32 *)gui;
     } else {
-        base = (s32 *)func_003E6FC0(q);
+        manager = (s32 *)func_003E6FC0(gui);
     }
-    p = (void *)func_003E6730(func_003E71A0(base), arg0);
-    if ((p == 0) || ((*(s32 (**)(void *, s32))((u8 *)(*(void **)((u8 *)p + 8)) + 0x10))(p, D_001D9668) == 0)) {
-        p = 0;
+    element = (void *)func_003E6730(func_003E71A0(manager), id);
+    if ((element == 0) || ((*(s32 (**)(void *, s32))((u8 *)(*(void **)((u8 *)element + 8)) + 0x10))(element, D_001D9668) == 0)) {
+        element = 0;
     }
-    if (p != 0) {
-        t = (*(s32 (**)(void *))((u8 *)(*(void **)((u8 *)p + 8)) + 0xC))(p);
-        cb = (void *)((void *(*)(void *, s32))func_003EA0B0_003E7948)(D_0031B978, t);
-        if (cb != 0) {
-            r = cb(p, fa, fb);
+    if (element != 0) {
+        type_id = (*(s32 (**)(void *))((u8 *)(*(void **)((u8 *)element + 8)) + 0xC))(element);
+        handler = (void *)((void *(*)(void *, s32))func_003EA0B0_003E7948)(D_0031B978, type_id);
+        if (handler != 0) {
+            result = handler(element, x, y);
         }
     }
-    return r;
+    return result;
 }
 /* localdecomp:end func_003E7948 */
 
@@ -223,42 +232,45 @@ extern s32 D_001D9668;
 typedef struct { s32 f0; s32 f4; s32 f8[4]; } S_003E2118;
 extern S_003E2118 D_001DA938_003E7A38;
 extern u8 D_001DA968[];
-s32 func_003E7A38(s32 arg0, f32 fa)
+/* Sets the value at +0x28 of the data of text box id (1.0 when new), through the handler
+   registered for its type. Returns the handler's result, or 0 if there is no such element or
+   handler. */
+s32 func_003E7A38(s32 id, f32 value)
 {
-  s32 *base;
+  s32 *manager;
   unsigned char new_var;
-  s32 (*cb)(void *, f32);
-  s32 r;
-  s32 t;
-  void *p;
-  S_003E2118 *q;
-  r = 0;
-  q = &D_001DA938_003E7A38;
-  if (q->f4 != 0)
+  s32 (*handler)(void *, f32);
+  s32 result;
+  s32 type_id;
+  void *element;
+  S_003E2118 *gui;
+  result = 0;
+  gui = &D_001DA938_003E7A38;
+  if (gui->f4 != 0)
   {
-    base = (s32 *) q;
+    manager = (s32 *) gui;
   }
   else
   {
-    base = (s32 *) func_003E6FC0(q);
+    manager = (s32 *) func_003E6FC0(gui);
   }
-  p = (void *) func_003E6730(func_003E71A0(base), arg0);
-  new_var = p == 0;
-  if (new_var || ((*((s32 (**)(void *, s32)) (((u8 *) (*((void **) (((u8 *) p) + 8)))) + 0x10)))(p, D_001D9668) == 0))
+  element = (void *) func_003E6730(func_003E71A0(manager), id);
+  new_var = element == 0;
+  if (new_var || ((*((s32 (**)(void *, s32)) (((u8 *) (*((void **) (((u8 *) element) + 8)))) + 0x10)))(element, D_001D9668) == 0))
   {
-    p = 0;
+    element = 0;
   }
-  if (p != 0)
+  if (element != 0)
   {
-    t = (*((s32 (**)(void *)) (((u8 *) (*((void **) (((u8 *) p) + 8)))) + 0xC)))(p);
+    type_id = (*((s32 (**)(void *)) (((u8 *) (*((void **) (((u8 *) element) + 8)))) + 0xC)))(element);
  do { } while (0);
-    cb = (void *) func_003EA238(D_001DA968, t);
-    if (cb != 0)
+    handler = (void *) func_003EA238(D_001DA968, type_id);
+    if (handler != 0)
     {
-      r = cb(p, fa);
+      result = handler(element, value);
     }
   }
-  return r;
+  return result;
 }
 /* localdecomp:end func_003E7A38 */
 
@@ -273,33 +285,35 @@ extern s32 D_001D9668;
 typedef struct { s32 f0; s32 f4; s32 f8[4]; } S_003E21F8;
 extern S_003E21F8 D_001DA938_003E7B18;
 extern u8 D_0031BBB8[];
-s32 func_003E7B18(s32 arg0, f32 fa) {
-    s32 *base;
-    s32 (*cb)(void *, f32);
-    s32 r;
-    s32 t;
-    void *p;
-    S_003E21F8 *q;
+/* Sets the animation frame of model element id, through the handler registered for its type.
+   Returns the handler's result, or 0 if there is no such element or handler. */
+s32 func_003E7B18(s32 id, f32 frame) {
+    s32 *manager;
+    s32 (*handler)(void *, f32);
+    s32 result;
+    s32 type_id;
+    void *element;
+    S_003E21F8 *gui;
 
-    r = 0;
-    q = &D_001DA938_003E7B18;
-    if (q->f4 != 0) {
-        base = (s32 *)q;
+    result = 0;
+    gui = &D_001DA938_003E7B18;
+    if (gui->f4 != 0) {
+        manager = (s32 *)gui;
     } else {
-        base = (s32 *)func_003E6FC0(q);
+        manager = (s32 *)func_003E6FC0(gui);
     }
-    p = (void *)func_003E6730(func_003E71A0(base), arg0);
-    if ((p == 0) || ((*(s32 (**)(void *, s32))((u8 *)(*(void **)((u8 *)p + 8)) + 0x10))(p, D_001D9668) == 0)) {
-        p = 0;
+    element = (void *)func_003E6730(func_003E71A0(manager), id);
+    if ((element == 0) || ((*(s32 (**)(void *, s32))((u8 *)(*(void **)((u8 *)element + 8)) + 0x10))(element, D_001D9668) == 0)) {
+        element = 0;
     }
-    if (p != 0) {
-        t = (*(s32 (**)(void *))((u8 *)(*(void **)((u8 *)p + 8)) + 0xC))(p);
-        cb = (void *)((void *(*)(void *, s32))func_003EA2C0_003E7B18)(D_0031BBB8, t);
-        if (cb != 0) {
-            r = cb(p, fa);
+    if (element != 0) {
+        type_id = (*(s32 (**)(void *))((u8 *)(*(void **)((u8 *)element + 8)) + 0xC))(element);
+        handler = (void *)((void *(*)(void *, s32))func_003EA2C0_003E7B18)(D_0031BBB8, type_id);
+        if (handler != 0) {
+            result = handler(element, frame);
         }
     }
-    return r;
+    return result;
 }
 /* localdecomp:end func_003E7B18 */
 
@@ -312,33 +326,36 @@ extern s32 D_001D9668;
 typedef struct { s32 f0; s32 f4; s32 f8[4]; } S_003E22D0;
 extern S_003E22D0 D_001DA938_003E7BF0;
 extern u8 D_0031BC00[];
-s32 func_003E7BF0(s32 arg0, s32 a1, s32 a2) {
-    s32 *base;
-    s32 (*cb)(void *, s32, s32);
-    s32 r;
-    s32 t;
-    void *p;
-    S_003E22D0 *q;
+/* Sets or clears flag bits of GUI element id (the bits in mask; on non-zero sets them), through
+   the handler registered for its type. Returns the handler's result, or 0 if there is no such
+   element or handler. */
+s32 func_003E7BF0(s32 id, s32 mask, s32 on) {
+    s32 *manager;
+    s32 (*handler)(void *, s32, s32);
+    s32 result;
+    s32 type_id;
+    void *element;
+    S_003E22D0 *gui;
 
-    r = 0;
-    q = &D_001DA938_003E7BF0;
-    if (q->f4 != 0) {
-        base = (s32 *)q;
+    result = 0;
+    gui = &D_001DA938_003E7BF0;
+    if (gui->f4 != 0) {
+        manager = (s32 *)gui;
     } else {
-        base = (s32 *)func_003E6FC0(q);
+        manager = (s32 *)func_003E6FC0(gui);
     }
-    p = (void *)func_003E6730(func_003E71A0(base), arg0);
-    if ((p == 0) || ((*(s32 (**)(void *, s32))((u8 *)(*(void **)((u8 *)p + 8)) + 0x10))(p, D_001D9668) == 0)) {
-        p = 0;
+    element = (void *)func_003E6730(func_003E71A0(manager), id);
+    if ((element == 0) || ((*(s32 (**)(void *, s32))((u8 *)(*(void **)((u8 *)element + 8)) + 0x10))(element, D_001D9668) == 0)) {
+        element = 0;
     }
-    if (p != 0) {
-        t = (*(s32 (**)(void *))((u8 *)(*(void **)((u8 *)p + 8)) + 0xC))(p);
-        cb = (void *)((void *(*)(void *, s32))func_003EA340_003E7BF0)(D_0031BC00, t);
-        if (cb != 0) {
-            r = cb(p, a1, a2);
+    if (element != 0) {
+        type_id = (*(s32 (**)(void *))((u8 *)(*(void **)((u8 *)element + 8)) + 0xC))(element);
+        handler = (void *)((void *(*)(void *, s32))func_003EA340_003E7BF0)(D_0031BC00, type_id);
+        if (handler != 0) {
+            result = handler(element, mask, on);
         }
     }
-    return r;
+    return result;
 }
 /* localdecomp:end func_003E7BF0 */
 
@@ -353,33 +370,36 @@ extern s32 D_001D9668;
 typedef struct { s32 f0; s32 f4; s32 f8[4]; } S_003E23C0;
 extern S_003E23C0 D_001DA938_003E7CE0;
 extern u8 D_0031BC90[];
-s32 func_003E7CE0(s32 arg0, s32 a1, s32 a2) {
-    s32 *base;
-    s32 (*cb)(void *, s32, s32);
-    s32 r;
-    s32 t;
-    void *p;
-    S_003E23C0 *q;
+/* Sets the two 2-bit alignment fields in the flags of GUI element id, through the handler
+   registered for its type. Returns the handler's result, or 0 if there is no such element or
+   handler. */
+s32 func_003E7CE0(s32 id, s32 align_x, s32 align_y) {
+    s32 *manager;
+    s32 (*handler)(void *, s32, s32);
+    s32 result;
+    s32 type_id;
+    void *element;
+    S_003E23C0 *gui;
 
-    r = 0;
-    q = &D_001DA938_003E7CE0;
-    if (q->f4 != 0) {
-        base = (s32 *)q;
+    result = 0;
+    gui = &D_001DA938_003E7CE0;
+    if (gui->f4 != 0) {
+        manager = (s32 *)gui;
     } else {
-        base = (s32 *)func_003E6FC0(q);
+        manager = (s32 *)func_003E6FC0(gui);
     }
-    p = (void *)func_003E6730(func_003E71A0(base), arg0);
-    if ((p == 0) || ((*(s32 (**)(void *, s32))((u8 *)(*(void **)((u8 *)p + 8)) + 0x10))(p, D_001D9668) == 0)) {
-        p = 0;
+    element = (void *)func_003E6730(func_003E71A0(manager), id);
+    if ((element == 0) || ((*(s32 (**)(void *, s32))((u8 *)(*(void **)((u8 *)element + 8)) + 0x10))(element, D_001D9668) == 0)) {
+        element = 0;
     }
-    if (p != 0) {
-        t = (*(s32 (**)(void *))((u8 *)(*(void **)((u8 *)p + 8)) + 0xC))(p);
-        cb = (void *)((void *(*)(void *, s32))func_003EA340_003E7CE0)(D_0031BC90, t);
-        if (cb != 0) {
-            r = cb(p, a1, a2);
+    if (element != 0) {
+        type_id = (*(s32 (**)(void *))((u8 *)(*(void **)((u8 *)element + 8)) + 0xC))(element);
+        handler = (void *)((void *(*)(void *, s32))func_003EA340_003E7CE0)(D_0031BC90, type_id);
+        if (handler != 0) {
+            result = handler(element, align_x, align_y);
         }
     }
-    return r;
+    return result;
 }
 /* localdecomp:end func_003E7CE0 */
 
@@ -393,22 +413,23 @@ extern s32 func_003E71A0();
 extern s32 func_003E6730();
 extern s32 D_001D96D0;
 extern void func_003EDE88(void *p, s32, s32);
-s32 func_003E7DD0(s32 arg0, s32 arg1) {
-    S_003E24B0 *q;
-    S_003E24B0 *p;
-    void *t;
-    void *v;
-    s32 r = 0;
-    p = D_001DA938_003E7DD0;
-    if (p->x4) q = p;
-    else q = func_003E6FC0(p);
-    t = (void *)func_003E6730(func_003E71A0(q), arg0);
-    v = (t != 0 && (*(s32 (**)(void *, s32))((u8 *)(*(void **)((u8 *)t + 8)) + 0x10))(t, D_001D96D0) != 0) ? t : 0;
-    if (v != 0) {
-        r = 1;
-        func_003EDE88(v, 1, arg1);
+/* Shows or hides GUI element id (flag 1). Returns 1 if the element exists. */
+s32 func_003E7DD0(s32 id, s32 visible) {
+    S_003E24B0 *gui;
+    S_003E24B0 *manager;
+    void *found;
+    void *element;
+    s32 ok = 0;
+    manager = D_001DA938_003E7DD0;
+    if (manager->x4) gui = manager;
+    else gui = func_003E6FC0(manager);
+    found = (void *)func_003E6730(func_003E71A0(gui), id);
+    element = (found != 0 && (*(s32 (**)(void *, s32))((u8 *)(*(void **)((u8 *)found + 8)) + 0x10))(found, D_001D96D0) != 0) ? found : 0;
+    if (element != 0) {
+        ok = 1;
+        func_003EDE88(element, 1, visible);
     }
-    return r;
+    return ok;
 }
 /* localdecomp:end func_003E7DD0 */
 
@@ -420,22 +441,24 @@ extern s32 func_003E71A0();
 extern s32 func_003E6730();
 extern s32 D_001D96D0;
 extern void func_003EDE88(void *p, s32, s32);
-s32 func_003E7E80(s32 arg0, s32 arg1) {
-    S_003E2560 *q;
-    S_003E2560 *p;
-    void *t;
-    void *v;
-    s32 r = 0;
-    p = D_001DA938_003E7E80;
-    if (p->x4) q = p;
-    else q = func_003E6FC0(p);
-    t = (void *)func_003E6730(func_003E71A0(q), arg0);
-    v = (t != 0 && (*(s32 (**)(void *, s32))((u8 *)(*(void **)((u8 *)t + 8)) + 0x10))(t, D_001D96D0) != 0) ? t : 0;
-    if (v != 0) {
-        r = 1;
-        func_003EDE88(v, 0x40, arg1);
+/* Turns the drop shadow of GUI element id on or off (flag 0x40). Returns 1 if the element
+   exists. */
+s32 func_003E7E80(s32 id, s32 on) {
+    S_003E2560 *gui;
+    S_003E2560 *manager;
+    void *found;
+    void *element;
+    s32 ok = 0;
+    manager = D_001DA938_003E7E80;
+    if (manager->x4) gui = manager;
+    else gui = func_003E6FC0(manager);
+    found = (void *)func_003E6730(func_003E71A0(gui), id);
+    element = (found != 0 && (*(s32 (**)(void *, s32))((u8 *)(*(void **)((u8 *)found + 8)) + 0x10))(found, D_001D96D0) != 0) ? found : 0;
+    if (element != 0) {
+        ok = 1;
+        func_003EDE88(element, 0x40, on);
     }
-    return r;
+    return ok;
 }
 /* localdecomp:end func_003E7E80 */
 
@@ -450,33 +473,36 @@ extern s32 D_001D9668;
 typedef struct { s32 f0; s32 f4; s32 f8[4]; } S_003E2618;
 extern S_003E2618 D_001DA938_003E7F38;
 extern u8 D_0031BD20[];
-s32 func_003E7F38(s32 arg0, s32 a1, s32 a2, s32 a3, s32 a4) {
-    s32 *base;
-    s32 (*cb)(void *, s32, s32, s32, s32);
-    s32 r;
-    s32 t;
-    void *p;
-    S_003E2618 *q;
+/* Writes the four bounds values of GUI element id through the pointers, through the handler
+   registered for its type. Returns the handler's result, or 0 if there is no such element or
+   handler. */
+s32 func_003E7F38(s32 id, s32 x0, s32 y0, s32 x1, s32 y1) {
+    s32 *manager;
+    s32 (*handler)(void *, s32, s32, s32, s32);
+    s32 result;
+    s32 type_id;
+    void *element;
+    S_003E2618 *gui;
 
-    r = 0;
-    q = &D_001DA938_003E7F38;
-    if (q->f4 != 0) {
-        base = (s32 *)q;
+    result = 0;
+    gui = &D_001DA938_003E7F38;
+    if (gui->f4 != 0) {
+        manager = (s32 *)gui;
     } else {
-        base = (s32 *)func_003E6FC0(q);
+        manager = (s32 *)func_003E6FC0(gui);
     }
-    p = (void *)func_003E6730(func_003E71A0(base), arg0);
-    if ((p == 0) || ((*(s32 (**)(void *, s32))((u8 *)(*(void **)((u8 *)p + 8)) + 0x10))(p, D_001D9668) == 0)) {
-        p = 0;
+    element = (void *)func_003E6730(func_003E71A0(manager), id);
+    if ((element == 0) || ((*(s32 (**)(void *, s32))((u8 *)(*(void **)((u8 *)element + 8)) + 0x10))(element, D_001D9668) == 0)) {
+        element = 0;
     }
-    if (p != 0) {
-        t = (*(s32 (**)(void *))((u8 *)(*(void **)((u8 *)p + 8)) + 0xC))(p);
-        cb = (void *)((void *(*)(void *, s32))func_003EA4C0_003E7F38)(D_0031BD20, t);
-        if (cb != 0) {
-            r = cb(p, a1, a2, a3, a4);
+    if (element != 0) {
+        type_id = (*(s32 (**)(void *))((u8 *)(*(void **)((u8 *)element + 8)) + 0xC))(element);
+        handler = (void *)((void *(*)(void *, s32))func_003EA4C0_003E7F38)(D_0031BD20, type_id);
+        if (handler != 0) {
+            result = handler(element, x0, y0, x1, y1);
         }
     }
-    return r;
+    return result;
 }
 /* localdecomp:end func_003E7F38 */
 
@@ -491,33 +517,35 @@ extern s32 D_001D9668;
 typedef struct { s32 f0; s32 f4; s32 f8[4]; } S_3E2728;
 extern S_3E2728 D_001DA938_003E8048;
 extern u8 D_0031B8A0[];
-s32 func_003E8048(s32 arg0, s32 arg1) {
-    s32 *base;
-    s32 (*cb)(void *, s32);
-    s32 r;
-    s32 t;
-    void *p;
-    S_3E2728 *q;
+/* Sets the string of a text or text box element, through the handler registered for its type.
+   Returns the handler's result, or 0 if there is no such element or handler. */
+s32 func_003E8048(s32 id, s32 text) {
+    s32 *manager;
+    s32 (*handler)(void *, s32);
+    s32 result;
+    s32 type_id;
+    void *element;
+    S_3E2728 *gui;
 
-    r = 0;
-    q = &D_001DA938_003E8048;
-    if (q->f4 != 0) {
-        base = (s32 *)q;
+    result = 0;
+    gui = &D_001DA938_003E8048;
+    if (gui->f4 != 0) {
+        manager = (s32 *)gui;
     } else {
-        base = (s32 *)func_003E6FC0(q);
+        manager = (s32 *)func_003E6FC0(gui);
     }
-    p = (void *)func_003E6730(func_003E71A0(base), arg0);
-    if ((p == 0) || ((*(s32 (**)(void *, s32))((u8 *)(*(void **)((u8 *)p + 8)) + 0x10))(p, D_001D9668) == 0)) {
-        p = 0;
+    element = (void *)func_003E6730(func_003E71A0(manager), id);
+    if ((element == 0) || ((*(s32 (**)(void *, s32))((u8 *)(*(void **)((u8 *)element + 8)) + 0x10))(element, D_001D9668) == 0)) {
+        element = 0;
     }
-    if (p != 0) {
-        t = (*(s32 (**)(void *))((u8 *)(*(void **)((u8 *)p + 8)) + 0xC))(p);
-        cb = (void *)((void *(*)(void *, s32))func_003EA540_003E8048)(D_0031B8A0, t);
-        if (cb != 0) {
-            r = cb(p, arg1);
+    if (element != 0) {
+        type_id = (*(s32 (**)(void *))((u8 *)(*(void **)((u8 *)element + 8)) + 0xC))(element);
+        handler = (void *)((void *(*)(void *, s32))func_003EA540_003E8048)(D_0031B8A0, type_id);
+        if (handler != 0) {
+            result = handler(element, text);
         }
     }
-    return r;
+    return result;
 }
 /* localdecomp:end func_003E8048 */
 
@@ -532,33 +560,35 @@ extern s32 D_001D9668;
 typedef struct { s32 f0; s32 f4; s32 f8[4]; } S_003E2808;
 extern S_003E2808 D_001DA938_003E8128;
 extern u8 D_0031B930[];
-s32 func_003E8128(s32 arg0, s32 arg1) {
-    s32 *base;
-    s32 (*cb)(void *, s32);
-    s32 r;
-    s32 t;
-    void *p;
-    S_003E2808 *q;
+/* Sets the color of GUI element id, through the handler registered for its type. Returns the
+   handler's result, or 0 if there is no such element or handler. */
+s32 func_003E8128(s32 id, s32 color) {
+    s32 *manager;
+    s32 (*handler)(void *, s32);
+    s32 result;
+    s32 type_id;
+    void *element;
+    S_003E2808 *gui;
 
-    r = 0;
-    q = &D_001DA938_003E8128;
-    if (q->f4 != 0) {
-        base = (s32 *)q;
+    result = 0;
+    gui = &D_001DA938_003E8128;
+    if (gui->f4 != 0) {
+        manager = (s32 *)gui;
     } else {
-        base = (s32 *)func_003E6FC0(q);
+        manager = (s32 *)func_003E6FC0(gui);
     }
-    p = (void *)func_003E6730(func_003E71A0(base), arg0);
-    if ((p == 0) || ((*(s32 (**)(void *, s32))((u8 *)(*(void **)((u8 *)p + 8)) + 0x10))(p, D_001D9668) == 0)) {
-        p = 0;
+    element = (void *)func_003E6730(func_003E71A0(manager), id);
+    if ((element == 0) || ((*(s32 (**)(void *, s32))((u8 *)(*(void **)((u8 *)element + 8)) + 0x10))(element, D_001D9668) == 0)) {
+        element = 0;
     }
-    if (p != 0) {
-        t = (*(s32 (**)(void *))((u8 *)(*(void **)((u8 *)p + 8)) + 0xC))(p);
-        cb = (void *)((void *(*)(void *, s32))func_003EA640_003E8128)(D_0031B930, t);
-        if (cb != 0) {
-            r = cb(p, arg1);
+    if (element != 0) {
+        type_id = (*(s32 (**)(void *))((u8 *)(*(void **)((u8 *)element + 8)) + 0xC))(element);
+        handler = (void *)((void *(*)(void *, s32))func_003EA640_003E8128)(D_0031B930, type_id);
+        if (handler != 0) {
+            result = handler(element, color);
         }
     }
-    return r;
+    return result;
 }
 /* localdecomp:end func_003E8128 */
 
@@ -571,33 +601,35 @@ extern s32 D_001D9668;
 typedef struct { s32 f0; s32 f4; s32 f8[4]; } S_003E28E0;
 extern S_003E28E0 D_001DA938_003E8200;
 extern u8 D_0031BA50[];
-s32 func_003E8200(s32 arg0, s32 arg1) {
-    s32 *base;
-    s32 (*cb)(void *, s32);
-    s32 r;
-    s32 t;
-    void *p;
-    S_003E28E0 *q;
+/* Sets the image of sprite element id, through the handler registered for its type. Returns the
+   handler's result, or 0 if there is no such element or handler. */
+s32 func_003E8200(s32 id, s32 image) {
+    s32 *manager;
+    s32 (*handler)(void *, s32);
+    s32 result;
+    s32 type_id;
+    void *element;
+    S_003E28E0 *gui;
 
-    r = 0;
-    q = &D_001DA938_003E8200;
-    if (q->f4 != 0) {
-        base = (s32 *)q;
+    result = 0;
+    gui = &D_001DA938_003E8200;
+    if (gui->f4 != 0) {
+        manager = (s32 *)gui;
     } else {
-        base = (s32 *)func_003E6FC0(q);
+        manager = (s32 *)func_003E6FC0(gui);
     }
-    p = (void *)func_003E6730(func_003E71A0(base), arg0);
-    if ((p == 0) || ((*(s32 (**)(void *, s32))((u8 *)(*(void **)((u8 *)p + 8)) + 0x10))(p, D_001D9668) == 0)) {
-        p = 0;
+    element = (void *)func_003E6730(func_003E71A0(manager), id);
+    if ((element == 0) || ((*(s32 (**)(void *, s32))((u8 *)(*(void **)((u8 *)element + 8)) + 0x10))(element, D_001D9668) == 0)) {
+        element = 0;
     }
-    if (p != 0) {
-        t = (*(s32 (**)(void *))((u8 *)(*(void **)((u8 *)p + 8)) + 0xC))(p);
-        cb = (void *)((void *(*)(void *, s32))func_003EA640_003E8200)(D_0031BA50, t);
-        if (cb != 0) {
-            r = cb(p, arg1);
+    if (element != 0) {
+        type_id = (*(s32 (**)(void *))((u8 *)(*(void **)((u8 *)element + 8)) + 0xC))(element);
+        handler = (void *)((void *(*)(void *, s32))func_003EA640_003E8200)(D_0031BA50, type_id);
+        if (handler != 0) {
+            result = handler(element, image);
         }
     }
-    return r;
+    return result;
 }
 /* localdecomp:end func_003E8200 */
 
@@ -610,39 +642,42 @@ extern s32 D_001D9668;
 typedef struct { s32 f0; s32 f4; s32 f8[4]; } S_003E29B8;
 extern S_003E29B8 D_001DA938_003E82D8;
 extern u8 D_001DA9E8[];
-s32 func_003E82D8(s32 arg0, s32 arg1)
+/* Passes a value to the handler in table D_001DA9E8 for element id; for text elements it is
+   stored at +0x58, through the handler registered for its type. Returns the handler's result, or
+   0 if there is no such element or handler. */
+s32 func_003E82D8(s32 id, s32 value)
 {
-  s32 *base;
-  s32 (*cb)(void *, s32);
-  s32 r;
-  s32 t;
-  void *p;
-  S_003E29B8 *q;
-  r = 0;
-  q = &D_001DA938_003E82D8;
-  if (q->f4 != 0)
+  s32 *manager;
+  s32 (*handler)(void *, s32);
+  s32 result;
+  s32 type_id;
+  void *element;
+  S_003E29B8 *gui;
+  result = 0;
+  gui = &D_001DA938_003E82D8;
+  if (gui->f4 != 0)
   {
-    base = (s32 *) q;
+    manager = (s32 *) gui;
   }
   else
   {
-    base = (s32 *) func_003E6FC0(q);
+    manager = (s32 *) func_003E6FC0(gui);
   }
-  p = (void *) func_003E6730(func_003E71A0(base), arg0);
-  if ((p == 0) || ((*((s32 (**)(void *, s32)) (((u8 *) (*((void **) (((u8 *) p) + 8)))) + 0x10)))(p, D_001D9668) == 0))
+  element = (void *) func_003E6730(func_003E71A0(manager), id);
+  if ((element == 0) || ((*((s32 (**)(void *, s32)) (((u8 *) (*((void **) (((u8 *) element) + 8)))) + 0x10)))(element, D_001D9668) == 0))
   {
-    p = 0;
+    element = 0;
   }
-  if (p != 0)
+  if (element != 0)
   {
- do { t = (*((s32 (**)(void *)) (((u8 *) (*((void **) (((u8 *) p) + 8)))) + 0xC)))(p); } while (0);
-    cb = (void *) func_003EA6C0(D_001DA9E8, t);
-    if (cb != 0)
+ do { type_id = (*((s32 (**)(void *)) (((u8 *) (*((void **) (((u8 *) element) + 8)))) + 0xC)))(element); } while (0);
+    handler = (void *) func_003EA6C0(D_001DA9E8, type_id);
+    if (handler != 0)
     {
-      r = cb(p, arg1);
+      result = handler(element, value);
     }
   }
-  return r;
+  return result;
 }
 /* localdecomp:end func_003E82D8 */
 
@@ -655,33 +690,35 @@ extern s32 D_001D9668;
 typedef struct { s32 f0; s32 f4; s32 f8[4]; } S_003E2A90;
 extern S_003E2A90 D_001DA938_003E83B0;
 extern u8 D_0031BD68[];
-s32 func_003E83B0(s32 arg0, s32 a1, s32 a2, s32 a3, s32 a4) {
-    s32 *base;
-    s32 (*cb)(void *, s32, s32, s32, s32);
-    s32 r;
-    s32 t;
-    void *p;
-    S_003E2A90 *q;
+/* Sets the four corner colors of sprite element id, through the handler registered for its type.
+   Returns the handler's result, or 0 if there is no such element or handler. */
+s32 func_003E83B0(s32 id, s32 color0, s32 color1, s32 color2, s32 color3) {
+    s32 *manager;
+    s32 (*handler)(void *, s32, s32, s32, s32);
+    s32 result;
+    s32 type_id;
+    void *element;
+    S_003E2A90 *gui;
 
-    r = 0;
-    q = &D_001DA938_003E83B0;
-    if (q->f4 != 0) {
-        base = (s32 *)q;
+    result = 0;
+    gui = &D_001DA938_003E83B0;
+    if (gui->f4 != 0) {
+        manager = (s32 *)gui;
     } else {
-        base = (s32 *)func_003E6FC0(q);
+        manager = (s32 *)func_003E6FC0(gui);
     }
-    p = (void *)func_003E6730(func_003E71A0(base), arg0);
-    if ((p == 0) || ((*(s32 (**)(void *, s32))((u8 *)(*(void **)((u8 *)p + 8)) + 0x10))(p, D_001D9668) == 0)) {
-        p = 0;
+    element = (void *)func_003E6730(func_003E71A0(manager), id);
+    if ((element == 0) || ((*(s32 (**)(void *, s32))((u8 *)(*(void **)((u8 *)element + 8)) + 0x10))(element, D_001D9668) == 0)) {
+        element = 0;
     }
-    if (p != 0) {
-        t = (*(s32 (**)(void *))((u8 *)(*(void **)((u8 *)p + 8)) + 0xC))(p);
-        cb = (void *)((void *(*)(void *, s32))func_003EA748_003E83B0)(D_0031BD68, t);
-        if (cb != 0) {
-            r = cb(p, a1, a2, a3, a4);
+    if (element != 0) {
+        type_id = (*(s32 (**)(void *))((u8 *)(*(void **)((u8 *)element + 8)) + 0xC))(element);
+        handler = (void *)((void *(*)(void *, s32))func_003EA748_003E83B0)(D_0031BD68, type_id);
+        if (handler != 0) {
+            result = handler(element, color0, color1, color2, color3);
         }
     }
-    return r;
+    return result;
 }
 /* localdecomp:end func_003E83B0 */
 
@@ -694,33 +731,36 @@ extern s32 D_001D9668;
 typedef struct { s32 f0; s32 f4; s32 f8[4]; } S_003E2B98;
 extern S_003E2B98 D_001DA938_003E84B8;
 extern u8 D_0031BB70[];
-s32 func_003E84B8(s32 arg0, s32 a1, s32 a2) {
-    s32 *base;
-    s32 (*cb)(void *, s32, s32);
-    s32 r;
-    s32 t;
-    void *p;
-    S_003E2B98 *q;
+/* Sets the two model source words (+0x40, +0x44) of model element id, through the handler
+   registered for its type. Returns the handler's result, or 0 if there is no such element or
+   handler. */
+s32 func_003E84B8(s32 id, s32 class_data, s32 model) {
+    s32 *manager;
+    s32 (*handler)(void *, s32, s32);
+    s32 result;
+    s32 type_id;
+    void *element;
+    S_003E2B98 *gui;
 
-    r = 0;
-    q = &D_001DA938_003E84B8;
-    if (q->f4 != 0) {
-        base = (s32 *)q;
+    result = 0;
+    gui = &D_001DA938_003E84B8;
+    if (gui->f4 != 0) {
+        manager = (s32 *)gui;
     } else {
-        base = (s32 *)func_003E6FC0(q);
+        manager = (s32 *)func_003E6FC0(gui);
     }
-    p = (void *)func_003E6730(func_003E71A0(base), arg0);
-    if ((p == 0) || ((*(s32 (**)(void *, s32))((u8 *)(*(void **)((u8 *)p + 8)) + 0x10))(p, D_001D9668) == 0)) {
-        p = 0;
+    element = (void *)func_003E6730(func_003E71A0(manager), id);
+    if ((element == 0) || ((*(s32 (**)(void *, s32))((u8 *)(*(void **)((u8 *)element + 8)) + 0x10))(element, D_001D9668) == 0)) {
+        element = 0;
     }
-    if (p != 0) {
-        t = (*(s32 (**)(void *))((u8 *)(*(void **)((u8 *)p + 8)) + 0xC))(p);
-        cb = (void *)((void *(*)(void *, s32))func_003EA7C8_003E84B8)(D_0031BB70, t);
-        if (cb != 0) {
-            r = cb(p, a1, a2);
+    if (element != 0) {
+        type_id = (*(s32 (**)(void *))((u8 *)(*(void **)((u8 *)element + 8)) + 0xC))(element);
+        handler = (void *)((void *(*)(void *, s32))func_003EA7C8_003E84B8)(D_0031BB70, type_id);
+        if (handler != 0) {
+            result = handler(element, class_data, model);
         }
     }
-    return r;
+    return result;
 }
 /* localdecomp:end func_003E84B8 */
 
@@ -735,33 +775,35 @@ extern s32 D_001D9668;
 typedef struct { s32 f0; s32 f4; s32 f8[4]; } S_003E2C88;
 extern S_003E2C88 D_001DA938_003E85A8;
 extern u8 D_0031B858[];
-s32 func_003E85A8(s32 arg0, f32 fa, f32 fb) {
-    s32 *base;
-    s32 (*cb)(void *, f32, f32);
-    s32 r;
-    s32 t;
-    void *p;
-    S_003E2C88 *q;
+/* Sets the size (for text, the scale) of GUI element id, through the handler registered for its
+   type. Returns the handler's result, or 0 if there is no such element or handler. */
+s32 func_003E85A8(s32 id, f32 width, f32 height) {
+    s32 *manager;
+    s32 (*handler)(void *, f32, f32);
+    s32 result;
+    s32 type_id;
+    void *element;
+    S_003E2C88 *gui;
 
-    r = 0;
-    q = &D_001DA938_003E85A8;
-    if (q->f4 != 0) {
-        base = (s32 *)q;
+    result = 0;
+    gui = &D_001DA938_003E85A8;
+    if (gui->f4 != 0) {
+        manager = (s32 *)gui;
     } else {
-        base = (s32 *)func_003E6FC0(q);
+        manager = (s32 *)func_003E6FC0(gui);
     }
-    p = (void *)func_003E6730(func_003E71A0(base), arg0);
-    if ((p == 0) || ((*(s32 (**)(void *, s32))((u8 *)(*(void **)((u8 *)p + 8)) + 0x10))(p, D_001D9668) == 0)) {
-        p = 0;
+    element = (void *)func_003E6730(func_003E71A0(manager), id);
+    if ((element == 0) || ((*(s32 (**)(void *, s32))((u8 *)(*(void **)((u8 *)element + 8)) + 0x10))(element, D_001D9668) == 0)) {
+        element = 0;
     }
-    if (p != 0) {
-        t = (*(s32 (**)(void *))((u8 *)(*(void **)((u8 *)p + 8)) + 0xC))(p);
-        cb = (void *)((void *(*)(void *, s32))func_003EA0B0_003E85A8)(D_0031B858, t);
-        if (cb != 0) {
-            r = cb(p, fa, fb);
+    if (element != 0) {
+        type_id = (*(s32 (**)(void *))((u8 *)(*(void **)((u8 *)element + 8)) + 0xC))(element);
+        handler = (void *)((void *(*)(void *, s32))func_003EA0B0_003E85A8)(D_0031B858, type_id);
+        if (handler != 0) {
+            result = handler(element, width, height);
         }
     }
-    return r;
+    return result;
 }
 /* localdecomp:end func_003E85A8 */
 
@@ -772,11 +814,12 @@ typedef struct { s32 x0; s32 x4; s32 x8; s32 xC; } S_3E2D90;
 extern S_3E2D90 D_001DA938_003E86B0;
 extern void *func_003E6FC0();
 extern void func_003E71C8();
-void func_003E86B0(s32 a) {
-    S_3E2D90 *q;
-    if (D_001DA938_003E86B0.x4) q = &D_001DA938_003E86B0;
-    else q = func_003E6FC0(&D_001DA938_003E86B0);
-    func_003E71C8(q, a);
+/* Makes GUI context a current, initializing the manager first if needed. */
+void func_003E86B0(s32 index) {
+    S_3E2D90 *manager;
+    if (D_001DA938_003E86B0.x4) manager = &D_001DA938_003E86B0;
+    else manager = func_003E6FC0(&D_001DA938_003E86B0);
+    func_003E71C8(manager, index);
 }
 /* localdecomp:end func_003E86B0 */
 
@@ -788,15 +831,17 @@ extern S_3E2DE0 D_001DA938_003E8700;
 extern void *func_003E6FC0();
 extern s32 func_003E71A0();
 extern s32 func_003E60A0(s32, s32, s32);
-s32 func_003E8700(s32 a, s32 b) {
-    S_3E2DE0 *q;
-    s32 r = 0;
-    s32 t;
-    if (D_001DA938_003E8700.x4) q = &D_001DA938_003E8700;
-    else q = func_003E6FC0(&D_001DA938_003E8700);
-    t = func_003E71A0(q);
-    if (t) r = func_003E60A0(t, a, b);
-    return r;
+/* Puts the element with the given id into the given root slot of the current context. Returns 0
+   on failure. */
+s32 func_003E8700(s32 slot, s32 id) {
+    S_3E2DE0 *manager;
+    s32 ok = 0;
+    s32 context;
+    if (D_001DA938_003E8700.x4) manager = &D_001DA938_003E8700;
+    else manager = func_003E6FC0(&D_001DA938_003E8700);
+    context = func_003E71A0(manager);
+    if (context) ok = func_003E60A0(context, slot, id);
+    return ok;
 }
 /* localdecomp:end func_003E8700 */
 
@@ -806,15 +851,17 @@ extern S_3E2E60 D_001DA938_003E8780;
 extern void *func_003E6FC0();
 extern s32 func_003E71A0();
 extern s32 func_003E6680();
-s32 func_003E8780(s32 a) {
-    S_3E2E60 *q;
-    s32 r = 0;
-    s32 t;
-    if (D_001DA938_003E8780.x4) q = &D_001DA938_003E8780;
-    else q = func_003E6FC0(&D_001DA938_003E8780);
-    t = func_003E71A0(q);
-    if (t) r = func_003E6680(t, a);
-    return r;
+/* Queues the screen to follow the one currently running in the current context. Returns 1 if it
+   was queued. */
+s32 func_003E8780(s32 screen) {
+    S_3E2E60 *manager;
+    s32 ok = 0;
+    s32 context;
+    if (D_001DA938_003E8780.x4) manager = &D_001DA938_003E8780;
+    else manager = func_003E6FC0(&D_001DA938_003E8780);
+    context = func_003E71A0(manager);
+    if (context) ok = func_003E6680(context, screen);
+    return ok;
 }
 /* localdecomp:end func_003E8780 */
 
@@ -827,22 +874,23 @@ s32 func_003E71A0_003E87F8(s32 *);                       /* extern */
 typedef struct { u8 pad0[0x4]; s32 f4; } S_001DA9B8_003E2ED8;
 extern S_001DA9B8_003E2ED8 D_001DA938_003E87F8[];
 
-s32 func_003E87F8(s32 arg0) {
-    s32 *var_v0;
-    s32 temp_v0;
-    s32 var_s1;
+/* Queues a screen in a free place of the current context. Returns the place's index, or -1. */
+s32 func_003E87F8(s32 screen) {
+    s32 *manager;
+    s32 context;
+    s32 place;
 
-    var_s1 = -1;
+    place = -1;
     if (D_001DA938_003E87F8->f4 != 0) {
-        var_v0 = D_001DA938_003E87F8;
+        manager = D_001DA938_003E87F8;
     } else {
-        var_v0 = func_003E6FC0_003E87F8(D_001DA938_003E87F8);
+        manager = func_003E6FC0_003E87F8(D_001DA938_003E87F8);
     }
-    temp_v0 = func_003E71A0_003E87F8(var_v0);
-    if (temp_v0 != 0) {
-        var_s1 = func_003E65C8(temp_v0, arg0);
+    context = func_003E71A0_003E87F8(manager);
+    if (context != 0) {
+        place = func_003E65C8(context, screen);
     }
-    return var_s1;
+    return place;
 }
 /* localdecomp:end func_003E87F8 */
 
@@ -857,11 +905,12 @@ static inline S_3E2F48 *get_3E2F48(void) {
     if (p->b != 0) return p;
     return func_003E6FC0();
 }
-s32 func_003E8868(s32 a) {
-    s32 r = 0;
-    void *q = func_003E71A0(get_3E2F48());
-    if (q != 0) r = func_003E6750(q, a);
-    return r;
+/* Closes the screen in the given place of the current context. Returns 1 if it did. */
+s32 func_003E8868(s32 place) {
+    s32 closed = 0;
+    void *context = func_003E71A0(get_3E2F48());
+    if (context != 0) closed = func_003E6750(context, place);
+    return closed;
 }
 /* localdecomp:end func_003E8868 */
 
@@ -874,23 +923,25 @@ s32 func_003E71A0_003E88E0(s32 *);                       /* extern */
 typedef struct { u8 pad0[0x4]; s32 f4; } S_001DA9B8_003E2FC0;
 extern S_001DA9B8_003E2FC0 D_001DA938_003E88E0[];
 
-s32 func_003E88E0(s32 arg0, s32 *arg1) {
-    s32 *var_v0;
-    s32 temp_v0;
-    s32 var_s2;
+/* Writes the screen running in the given place of the current context to *screen_out. Returns 0
+   only when there is no context. */
+s32 func_003E88E0(s32 place, s32 *screen_out) {
+    s32 *manager;
+    s32 context;
+    s32 ok;
 
-    var_s2 = 0;
+    ok = 0;
     if (D_001DA938_003E88E0->f4 != 0) {
-        var_v0 = D_001DA938_003E88E0;
+        manager = D_001DA938_003E88E0;
     } else {
-        var_v0 = func_003E6FC0_003E88E0(D_001DA938_003E88E0);
+        manager = func_003E6FC0_003E88E0(D_001DA938_003E88E0);
     }
-    temp_v0 = func_003E71A0_003E88E0(var_v0);
-    if (temp_v0 != 0) {
-        var_s2 = 1;
-        *arg1 = func_003E6088(temp_v0, arg0);
+    context = func_003E71A0_003E88E0(manager);
+    if (context != 0) {
+        ok = 1;
+        *screen_out = func_003E6088(context, place);
     }
-    return var_s2;
+    return ok;
 }
 /* localdecomp:end func_003E88E0 */
 
@@ -900,13 +951,14 @@ extern S_3E3040 D_001DA938_003E8960[];
 extern void *func_003E6FC0();
 extern s32 func_003E71A0();
 extern void func_003E6178(void *, s32);
-s32 func_003E8960(s32 a) {
-    S_3E3040 *p = D_001DA938_003E8960;
-    void *q;
-    s32 r = 0;
-    { S_3E3040 *t; if (p->b != 0) t = p; else t = func_003E6FC0(); q = func_003E71A0(t); }
-    if (q) { func_003E6178(q, a); r = 1; }
-    return r;
+/* Releases the given root slot of the current context. Returns 1 if there is a context. */
+s32 func_003E8960(s32 slot) {
+    S_3E3040 *manager = D_001DA938_003E8960;
+    void *context;
+    s32 ok = 0;
+    { S_3E3040 *ready; if (manager->b != 0) ready = manager; else ready = func_003E6FC0(); context = func_003E71A0(ready); }
+    if (context) { func_003E6178(context, slot); ok = 1; }
+    return ok;
 }
 /* localdecomp:end func_003E8960 */
 
@@ -921,35 +973,37 @@ extern s32 D_001D9668;
 typedef struct { s32 f0; s32 f4; s32 f8[4]; } S_003E30C8;
 extern S_003E30C8 D_001DA938_003E89E8;
 extern u8 D_0031BA98[];
-s32 func_003E89E8(s32 arg0, s32 arg1) {
-    s32 *base;
-    s32 (*cb)(void *, s32);
-    s32 r;
-    s32 t;
-    void *p;
-    S_003E30C8 *q;
+/* Adds element child_id to container element id, through the handler registered for its type.
+   Returns the handler's result, or 0 if there is no such element or handler. */
+s32 func_003E89E8(s32 id, s32 child_id) {
+    s32 *manager;
+    s32 (*handler)(void *, s32);
+    s32 result;
+    s32 type_id;
+    void *element;
+    S_003E30C8 *gui;
 
-    r = 0;
-    q = &D_001DA938_003E89E8;
-    if (q->f4 != 0) {
-        base = (s32 *)q;
+    result = 0;
+    gui = &D_001DA938_003E89E8;
+    if (gui->f4 != 0) {
+        manager = (s32 *)gui;
     } else {
-        base = (s32 *)func_003E6FC0(q);
+        manager = (s32 *)func_003E6FC0(gui);
     }
-    p = (void *)func_003E6730(func_003E71A0(base), arg0);
-    if ((p == 0) || ((*(s32 (**)(void *, s32))((u8 *)(*(void **)((u8 *)p + 8)) + 0x10))(p, D_001D9668) == 0)) {
-        p = 0;
+    element = (void *)func_003E6730(func_003E71A0(manager), id);
+    if ((element == 0) || ((*(s32 (**)(void *, s32))((u8 *)(*(void **)((u8 *)element + 8)) + 0x10))(element, D_001D9668) == 0)) {
+        element = 0;
     }
-    if (p != 0) {
-        t = (*(s32 (**)(void *))((u8 *)(*(void **)((u8 *)p + 8)) + 0xC))(p);
-        cb = (void *)((void *(*)(void *, s32))func_003EA640_003E89E8)(D_0031BA98, t);
-        if (cb != 0) {
-            r = cb(p, arg1);
+    if (element != 0) {
+        type_id = (*(s32 (**)(void *))((u8 *)(*(void **)((u8 *)element + 8)) + 0xC))(element);
+        handler = (void *)((void *(*)(void *, s32))func_003EA640_003E89E8)(D_0031BA98, type_id);
+        if (handler != 0) {
+            result = handler(element, child_id);
         } else {
-            r = 0;
+            result = 0;
         }
     }
-    return r;
+    return result;
 }
 /* localdecomp:end func_003E89E8 */
 
@@ -960,27 +1014,28 @@ extern void *func_003E6FC0();
 extern s32 D_001D9760;
 typedef struct { s32 f0; s32 f4; s32 f8[4]; } S_003E31A8;
 extern S_003E31A8 D_001DA938_003E8AC8;
-s32 func_003E8AC8(s32 arg0, s32 arg1) {
-    s32 *base;
-    s32 r;
-    void *p;
-    void *o;
-    S_003E31A8 *q;
+/* Stores value at +0x50 of sprite element id. Returns 1 if the sprite exists. */
+s32 func_003E8AC8(s32 id, s32 value) {
+    s32 *manager;
+    s32 ok;
+    void *found;
+    void *sprite;
+    S_003E31A8 *gui;
 
-    r = 0;
-    q = &D_001DA938_003E8AC8;
-    if (q->f4 != 0) {
-        base = (s32 *)q;
+    ok = 0;
+    gui = &D_001DA938_003E8AC8;
+    if (gui->f4 != 0) {
+        manager = (s32 *)gui;
     } else {
-        base = (s32 *)func_003E6FC0(q);
+        manager = (s32 *)func_003E6FC0(gui);
     }
-    p = (void *)func_003E6730(func_003E71A0(base), arg0);
-    o = (p != 0 && (*(s32 (**)(void *, s32))((u8 *)(*(void **)((u8 *)p + 8)) + 0x10))(p, D_001D9760) != 0) ? p : 0;
-    if (o != 0) {
-        *(s32 *)((u8 *)o + 0x50) = arg1;
-        r = 1;
+    found = (void *)func_003E6730(func_003E71A0(manager), id);
+    sprite = (found != 0 && (*(s32 (**)(void *, s32))((u8 *)(*(void **)((u8 *)found + 8)) + 0x10))(found, D_001D9760) != 0) ? found : 0;
+    if (sprite != 0) {
+        *(s32 *)((u8 *)sprite + 0x50) = value;
+        ok = 1;
     }
-    return r;
+    return ok;
 }
 /* localdecomp:end func_003E8AC8 */
 
@@ -994,27 +1049,29 @@ extern s32 D_001D9760;
 typedef struct { u8 pad0[0x4]; s32 f4; } S_001DA9B8_003E3250;
 extern S_001DA9B8_003E3250 D_001DA938_003E8B70[];
 
-s32 func_003E8B70(s32 arg0, s32 arg1, s32 arg2) {
-    s32 *var_v0;
-    s32 var_s4;
-    void *var_s0;
+/* For sprite element id, sets or clears flag 0x8000 from on and stores value (0 becomes 1) in
+   its byte at +0x4C. Returns 1 if the sprite exists. */
+s32 func_003E8B70(s32 id, s32 on, s32 value) {
+    s32 *manager;
+    s32 ok;
+    void *sprite;
 
-    var_s4 = 0;
+    ok = 0;
     if (D_001DA938_003E8B70->f4 != 0) {
-        var_v0 = D_001DA938_003E8B70;
+        manager = D_001DA938_003E8B70;
     } else {
-        var_v0 = func_003E6FC0_003E8B70(D_001DA938_003E8B70);
+        manager = func_003E6FC0_003E8B70(D_001DA938_003E8B70);
     }
-    var_s0 = func_003E6730_003E8B70(func_003E71A0_003E8B70(var_v0), arg0);
-    if ((var_s0 == 0) || ((*(s32 (**)(void *, s32))((u8 *)((*(void **)((u8 *)(var_s0) + 8))) + 0x10))(var_s0, D_001D9760) == 0)) {
-        var_s0 = 0;
+    sprite = func_003E6730_003E8B70(func_003E71A0_003E8B70(manager), id);
+    if ((sprite == 0) || ((*(s32 (**)(void *, s32))((u8 *)((*(void **)((u8 *)(sprite) + 8))) + 0x10))(sprite, D_001D9760) == 0)) {
+        sprite = 0;
     }
-    if (var_s0 != 0) {
-        var_s4 = 1;
-        func_003E7BF0(arg0, 0x8000, arg1);
-        func_003F0250(var_s0, arg2);
+    if (sprite != 0) {
+        ok = 1;
+        func_003E7BF0(id, 0x8000, on);
+        func_003F0250(sprite, value);
     }
-    return var_s4;
+    return ok;
 }
 /* localdecomp:end func_003E8B70 */
 
@@ -1028,22 +1085,24 @@ extern s32 func_003E71A0();
 extern s32 func_003E6730();
 extern s32 D_001D9790;
 extern void func_003F03A0(void *p, f32, f32);
-s32 func_003E8C50(s32 arg0, f32 fparg0, f32 fparg1) {
-    S_003E3330 *q;
-    S_003E3330 *p;
-    void *t;
-    void *v;
-    s32 r = 0;
-    p = D_001DA938_003E8C50;
-    if (p->x4) q = p;
-    else q = func_003E6FC0(p);
-    t = (void *)func_003E6730(func_003E71A0(q), arg0);
-    v = (t != 0 && (*(s32 (**)(void *, s32))((u8 *)(*(void **)((u8 *)t + 8)) + 0x10))(t, D_001D9790) != 0) ? t : 0;
-    if (v != 0) {
-        r = 1;
-        func_003F03A0(v, fparg0, fparg1);
+/* Sets the width limit and the minimum scale used to shrink the text of text element id to fit.
+   Returns 1 if the element exists. */
+s32 func_003E8C50(s32 id, f32 max_width, f32 min_scale) {
+    S_003E3330 *gui;
+    S_003E3330 *manager;
+    void *found;
+    void *element;
+    s32 ok = 0;
+    manager = D_001DA938_003E8C50;
+    if (manager->x4) gui = manager;
+    else gui = func_003E6FC0(manager);
+    found = (void *)func_003E6730(func_003E71A0(gui), id);
+    element = (found != 0 && (*(s32 (**)(void *, s32))((u8 *)(*(void **)((u8 *)found + 8)) + 0x10))(found, D_001D9790) != 0) ? found : 0;
+    if (element != 0) {
+        ok = 1;
+        func_003F03A0(element, max_width, min_scale);
     }
-    return r;
+    return ok;
 }
 /* localdecomp:end func_003E8C50 */
 
@@ -1057,98 +1116,104 @@ extern s32 func_003E71A0();
 extern s32 func_003E6730();
 extern s32 D_001D9790;
 extern void func_003F0358(u8 *p, u8, s32);
-s32 func_003E8D10(s32 arg0, s32 arg1) {
-    S_003E33F0 *q;
-    S_003E33F0 *p;
-    void *t;
-    void *v;
-    s32 r = 0;
-    p = D_001DA938_003E8D10;
-    if (p->x4) q = p;
-    else q = func_003E6FC0(p);
-    t = (void *)func_003E6730(func_003E71A0(q), arg0);
-    v = (t != 0 && (*(s32 (**)(void *, s32))((u8 *)(*(void **)((u8 *)t + 8)) + 0x10))(t, D_001D9790) != 0) ? t : 0;
-    if (v != 0) {
-        r = 1;
-        func_003F0358(v, 1, arg1);
+/* Turns shrink-to-fit on or off for text element id. Returns 1 if the element exists. */
+s32 func_003E8D10(s32 id, s32 on) {
+    S_003E33F0 *gui;
+    S_003E33F0 *manager;
+    void *found;
+    void *element;
+    s32 ok = 0;
+    manager = D_001DA938_003E8D10;
+    if (manager->x4) gui = manager;
+    else gui = func_003E6FC0(manager);
+    found = (void *)func_003E6730(func_003E71A0(gui), id);
+    element = (found != 0 && (*(s32 (**)(void *, s32))((u8 *)(*(void **)((u8 *)found + 8)) + 0x10))(found, D_001D9790) != 0) ? found : 0;
+    if (element != 0) {
+        ok = 1;
+        func_003F0358(element, 1, on);
     }
-    return r;
+    return ok;
 }
 /* localdecomp:end func_003E8D10 */
 
 /* localdecomp:start func_003E8DC0 */
 s32 func_003E89E8(s32, s32);
-s32 func_003E8DC0(s32 a, s32 b, s32 c) {
-    s32 x = func_003E89E8(a, b) != 0;
-    s32 y = func_003E89E8(a, c) != 0;
+/* Adds two elements to a container. Every add is attempted; returns 1 only if all succeeded. */
+s32 func_003E8DC0(s32 container_id, s32 child1, s32 child2) {
+    s32 x = func_003E89E8(container_id, child1) != 0;
+    s32 y = func_003E89E8(container_id, child2) != 0;
     return x & y;
 }
 /* localdecomp:end func_003E8DC0 */
 
 /* localdecomp:start func_003E8E10 */
 extern s32 func_003E89E8();
-s32 func_003E8E10(s32 a, s32 b, s32 c, s32 d, s32 e) {
-    s32 r;
-    s32 t;
-    r = func_003E89E8(a, b) != 0;
-    t = func_003E89E8(a, c) != 0;
-    r = r & t;
-    t = func_003E89E8(a, d) != 0;
-    r = r & t;
-    t = func_003E89E8(a, e) != 0;
-    return r & t;
+/* Adds four elements to a container. Every add is attempted; returns 1 only if all succeeded. */
+s32 func_003E8E10(s32 container_id, s32 child1, s32 child2, s32 child3, s32 child4) {
+    s32 ok;
+    s32 added;
+    ok = func_003E89E8(container_id, child1) != 0;
+    added = func_003E89E8(container_id, child2) != 0;
+    ok = ok & added;
+    added = func_003E89E8(container_id, child3) != 0;
+    ok = ok & added;
+    added = func_003E89E8(container_id, child4) != 0;
+    return ok & added;
 }
 /* localdecomp:end func_003E8E10 */
 
 /* localdecomp:start func_003E8EA0 */
 extern s32 func_003E89E8();
-s32 func_003E8EA0(s32 a, s32 b, s32 c, s32 d, s32 e, s32 f) {
-    s32 r;
-    s32 t;
-    r = func_003E89E8(a, b) != 0;
-    t = func_003E89E8(a, c) != 0;
-    r = r & t;
-    t = func_003E89E8(a, d) != 0;
-    r = r & t;
-    t = func_003E89E8(a, e) != 0;
-    r = r & t;
-    t = func_003E89E8(a, f) != 0;
-    return r & t;
+/* Adds five elements to a container. Every add is attempted; returns 1 only if all succeeded. */
+s32 func_003E8EA0(s32 container_id, s32 child1, s32 child2, s32 child3, s32 child4, s32 child5) {
+    s32 ok;
+    s32 added;
+    ok = func_003E89E8(container_id, child1) != 0;
+    added = func_003E89E8(container_id, child2) != 0;
+    ok = ok & added;
+    added = func_003E89E8(container_id, child3) != 0;
+    ok = ok & added;
+    added = func_003E89E8(container_id, child4) != 0;
+    ok = ok & added;
+    added = func_003E89E8(container_id, child5) != 0;
+    return ok & added;
 }
 /* localdecomp:end func_003E8EA0 */
 
 /* localdecomp:start func_003E8F50 */
 extern s32 func_003E89E8();
-s32 func_003E8F50(s32 a, s32 b, s32 c, s32 d, s32 e, s32 f, s32 g) {
-    s32 r;
-    s32 t;
-    r = func_003E89E8(a, b) != 0;
-    t = func_003E89E8(a, c) != 0;
-    r = r & t;
-    t = func_003E89E8(a, d) != 0;
-    r = r & t;
-    t = func_003E89E8(a, e) != 0;
-    r = r & t;
-    t = func_003E89E8(a, f) != 0;
-    r = r & t;
-    t = func_003E89E8(a, g) != 0;
-    return r & t;
+/* Adds six elements to a container. Every add is attempted; returns 1 only if all succeeded. */
+s32 func_003E8F50(s32 container_id, s32 child1, s32 child2, s32 child3, s32 child4, s32 child5, s32 child6) {
+    s32 ok;
+    s32 added;
+    ok = func_003E89E8(container_id, child1) != 0;
+    added = func_003E89E8(container_id, child2) != 0;
+    ok = ok & added;
+    added = func_003E89E8(container_id, child3) != 0;
+    ok = ok & added;
+    added = func_003E89E8(container_id, child4) != 0;
+    ok = ok & added;
+    added = func_003E89E8(container_id, child5) != 0;
+    ok = ok & added;
+    added = func_003E89E8(container_id, child6) != 0;
+    return ok & added;
 }
 /* localdecomp:end func_003E8F50 */
 
 /* localdecomp:start func_003E9020 */
 extern s32 func_003E89E8(s32, s32);
-s32 func_003E9020(s32 a0, s32 a1, s32 a2, s32 a3, s32 a4, s32 a5, s32 a6, s32 a7) {
-    s32 r;
-    s32 t;
-    r = func_003E89E8(a0, a1) != 0;
-    t = func_003E89E8(a0, a2) != 0; r = r & t;
-    t = func_003E89E8(a0, a3) != 0; r = r & t;
-    t = func_003E89E8(a0, a4) != 0; r = r & t;
-    t = func_003E89E8(a0, a5) != 0; r = r & t;
-    t = func_003E89E8(a0, a6) != 0; r = r & t;
-    t = func_003E89E8(a0, a7) != 0; r = r & t;
-    return r;
+/* Adds seven elements to a container. Every add is attempted; returns 1 only if all succeeded. */
+s32 func_003E9020(s32 container_id, s32 child1, s32 child2, s32 child3, s32 child4, s32 child5, s32 child6, s32 child7) {
+    s32 ok;
+    s32 added;
+    ok = func_003E89E8(container_id, child1) != 0;
+    added = func_003E89E8(container_id, child2) != 0; ok = ok & added;
+    added = func_003E89E8(container_id, child3) != 0; ok = ok & added;
+    added = func_003E89E8(container_id, child4) != 0; ok = ok & added;
+    added = func_003E89E8(container_id, child5) != 0; ok = ok & added;
+    added = func_003E89E8(container_id, child6) != 0; ok = ok & added;
+    added = func_003E89E8(container_id, child7) != 0; ok = ok & added;
+    return ok;
 }
 /* localdecomp:end func_003E9020 */
 
@@ -1160,22 +1225,24 @@ extern s32 func_003E71A0();
 extern s32 func_003E6730();
 extern s32 D_001D9700;
 extern void func_003EE518(void *p, s32, s32);
-s32 func_003E9110(s32 arg0, s32 arg1, s32 arg2) {
-    S_003E37F0 *q;
-    S_003E37F0 *p;
-    void *t;
-    void *v;
-    s32 r = 0;
-    p = D_001DA938_003E9110;
-    if (p->x4) q = p;
-    else q = func_003E6FC0(p);
-    t = (void *)func_003E6730(func_003E71A0(q), arg0);
-    v = (t != 0 && (*(s32 (**)(void *, s32))((u8 *)(*(void **)((u8 *)t + 8)) + 0x10))(t, D_001D9700) != 0) ? t : 0;
-    if (v != 0) {
-        r = 1;
-        func_003EE518(v, arg1, arg2);
+/* Sets or clears the bits in mask in the flag byte of container element id (set when on is
+   non-zero). Returns 1 if the container exists. */
+s32 func_003E9110(s32 id, s32 mask, s32 on) {
+    S_003E37F0 *gui;
+    S_003E37F0 *manager;
+    void *found;
+    void *element;
+    s32 ok = 0;
+    manager = D_001DA938_003E9110;
+    if (manager->x4) gui = manager;
+    else gui = func_003E6FC0(manager);
+    found = (void *)func_003E6730(func_003E71A0(gui), id);
+    element = (found != 0 && (*(s32 (**)(void *, s32))((u8 *)(*(void **)((u8 *)found + 8)) + 0x10))(found, D_001D9700) != 0) ? found : 0;
+    if (element != 0) {
+        ok = 1;
+        func_003EE518(element, mask, on);
     }
-    return r;
+    return ok;
 }
 /* localdecomp:end func_003E9110 */
 
@@ -1184,8 +1251,9 @@ LINKER_REMNANT("asm/boot_elf/remnants", func_003E91C8);
 /* localdecomp:start func_003E91D0 */
 extern s32 func_003E9110(s32 arg0, s32 arg1, s32 arg2);
  
-void func_003E91D0(void *p, s32 arg1) {
-    func_003E9110(p, 1, arg1);
+/* Turns flag 1 of a container on or off, which probably clips its children to its rectangle. */
+void func_003E91D0(void *id, s32 on) {
+    func_003E9110(id, 1, on);
 }
 /* localdecomp:end func_003E91D0 */
 
@@ -1197,22 +1265,24 @@ extern s32 func_003E71A0();
 extern s32 func_003E6730();
 extern s32 D_001D97C0;
 extern s32 func_003F0FA0(u8 *arg0, s32, s32);
-s32 func_003E91F0(s32 arg0, s32 arg1, s32 arg2) {
-    S_003E38D0 *q;
-    S_003E38D0 *p;
-    void *t;
-    void *v;
-    s32 r = 0;
-    p = D_001DA938_003E91F0;
-    if (p->x4) q = p;
-    else q = func_003E6FC0(p);
-    t = (void *)func_003E6730(func_003E71A0(q), arg0);
-    v = (t != 0 && (*(s32 (**)(void *, s32))((u8 *)(*(void **)((u8 *)t + 8)) + 0x10))(t, D_001D97C0) != 0) ? t : 0;
-    if (v != 0) {
-        r = 1;
-        func_003F0FA0(v, arg1, arg2);
+/* Sets the two options of text box id (each 0 or 1). Returns 1 if the element exists; the
+   handler's own result is ignored. */
+s32 func_003E91F0(s32 id, s32 option1, s32 option2) {
+    S_003E38D0 *gui;
+    S_003E38D0 *manager;
+    void *found;
+    void *element;
+    s32 ok = 0;
+    manager = D_001DA938_003E91F0;
+    if (manager->x4) gui = manager;
+    else gui = func_003E6FC0(manager);
+    found = (void *)func_003E6730(func_003E71A0(gui), id);
+    element = (found != 0 && (*(s32 (**)(void *, s32))((u8 *)(*(void **)((u8 *)found + 8)) + 0x10))(found, D_001D97C0) != 0) ? found : 0;
+    if (element != 0) {
+        ok = 1;
+        func_003F0FA0(element, option1, option2);
     }
-    return r;
+    return ok;
 }
 /* localdecomp:end func_003E91F0 */
 
@@ -1224,19 +1294,21 @@ extern s32 func_003E8128(s32, s32);
 extern s32 func_003E85A8(s32, f32, f32);
 extern s32 func_003E7770(s32, f32, f32);
 extern s32 func_003E7B18(s32, f32);
-s32 func_003E92A8(s32 a, s32 b, s32 c, f32 x, f32 y, f32 z, f32 w, f32 u) {
-    s32 f = func_003E5448(a);
-    s32 ok = func_003E84B8(a, func_00392DF8(), b) != 0;
-    s32 t;
-    if (!f) ok = 0;
-    t = func_003E8128(a, c) != 0;
-    ok = ok & t;
-    t = func_003E85A8(a, z, w) != 0;
-    ok = ok & t;
-    t = func_003E7770(a, x, y) != 0;
-    ok = ok & t;
-    t = func_003E7B18(a, u) != 0;
-    return ok & t;
+/* Creates a model element with the given model, color, position, size and animation frame.
+   Returns 1 only if creation and every setting succeeded. */
+s32 func_003E92A8(s32 id, s32 model, s32 color, f32 x, f32 y, f32 width, f32 height, f32 frame) {
+    s32 created = func_003E5448(id);
+    s32 success = func_003E84B8(id, func_00392DF8(), model) != 0;
+    s32 step;
+    if (!created) success = 0;
+    step = func_003E8128(id, color) != 0;
+    success = success & step;
+    step = func_003E85A8(id, width, height) != 0;
+    success = success & step;
+    step = func_003E7770(id, x, y) != 0;
+    success = success & step;
+    step = func_003E7B18(id, frame) != 0;
+    return success & step;
 }
 /* localdecomp:end func_003E92A8 */
 
@@ -1246,32 +1318,37 @@ extern s32 func_003E8048(s32, s32);
 extern s32 func_003E8128(s32, s32);
 extern s32 func_003E85A8(s32, f32, f32);
 extern s32 func_003E7770(s32, f32, f32);
-s32 func_003E93A0(s32 a, s32 b, s32 c, f32 x, f32 y, f32 z, f32 w) {
-    s32 f = func_003E5718(a);
-    s32 ok = func_003E8048(a, b) != 0;
-    s32 t;
-    if (!f) ok = 0;
-    t = func_003E8128(a, c) != 0;
-    ok = ok & t;
-    t = func_003E85A8(a, z, w) != 0;
-    ok = ok & t;
-    t = func_003E7770(a, x, y) != 0;
-    return ok & t;
+/* Creates a text element with the given string, color, position and scale. Returns 1 only if
+   everything succeeded. */
+s32 func_003E93A0(s32 id, s32 text, s32 color, f32 x, f32 y, f32 width, f32 height) {
+    s32 created = func_003E5718(id);
+    s32 success = func_003E8048(id, text) != 0;
+    s32 step;
+    if (!created) success = 0;
+    step = func_003E8128(id, color) != 0;
+    success = success & step;
+    step = func_003E85A8(id, width, height) != 0;
+    success = success & step;
+    step = func_003E7770(id, x, y) != 0;
+    return success & step;
 }
 /* localdecomp:end func_003E93A0 */
 
 /* localdecomp:start func_003E9470 */
 extern s32 func_003E93A0(s32, s32, s32, f32, f32, f32, f32);
 extern s32 func_003E7948(s32, f32, f32);
-s32 func_003E9470(s32 a, s32 b, s32 c, f32 d, f32 e, f32 f, f32 g, f32 h, f32 i) {
-    s32 r;
-    s32 t;
-    s32 u;
-    u = func_003E93A0(a, b, c, d, e, f, g);
-    r = func_003E7948(a, h, i) != 0;
-    if (u == 0) r = 0;
-    t = ((s32 (*)(s32, s32, s32))func_003E7BF0)(a, 0x40, 1) != 0;
-    return r & t;
+/* Creates a text element as func_003E93A0 does, then sets its drop shadow offset (shadow_x,
+   shadow_y) and turns the shadow on. The result covers the offset and shadow flag but only
+   forces 0 when the text itself failed. */
+s32 func_003E9470(s32 id, s32 text, s32 color, f32 x, f32 y, f32 width, f32 height, f32 shadow_x, f32 shadow_y) {
+    s32 success;
+    s32 step;
+    s32 created;
+    created = func_003E93A0(id, text, color, x, y, width, height);
+    success = func_003E7948(id, shadow_x, shadow_y) != 0;
+    if (created == 0) success = 0;
+    step = ((s32 (*)(s32, s32, s32))func_003E7BF0)(id, 0x40, 1) != 0;
+    return success & step;
 }
 /* localdecomp:end func_003E9470 */
 
@@ -1283,30 +1360,32 @@ extern s32 func_003E71A0();
 extern s32 func_003E6730();
 extern s32 func_003E55B0(s32);
 extern s32 D_001D9760;
-s32 func_003E94F0(s32 a, s32 b, s32 c, f32 x, f32 y, f32 z, f32 w) {
-    S_003E3BD0 *p;
-    S_003E3BD0 *q;
-    void *t;
-    void *v;
-    s32 ok;
-    s32 u;
-    ok = func_003E55B0(a);
-    u = func_003E7770(a, x, y) != 0;
-    if (!ok) u = 0;
-    ok = u;
-    u = func_003E8128(a, b) != 0;
-    ok = ok & u;
-    u = func_003E85A8(a, z, w) != 0;
-    ok = ok & u;
-    u = func_003E8200(a, c) != 0;
-    ok = ok & u;
-    p = D_001DA938_003E94F0;
-    if (p->x4) q = p;
-    else q = func_003E6FC0(p);
-    t = (void *)func_003E6730(func_003E71A0(q), a);
-    v = (t != 0 && (*(s32 (**)(void *, s32))((u8 *)(*(void **)((u8 *)t + 8)) + 0x10))(t, D_001D9760) != 0) ? t : 0;
-    *(s16 *)((u8 *)v + 0x4A) = 0;
-    return ok;
+/* Creates a sprite element with the given color, image, position and size and clears its
+   halfword at +0x4A. Returns 1 only if everything succeeded. */
+s32 func_003E94F0(s32 id, s32 color, s32 image, f32 x, f32 y, f32 width, f32 height) {
+    S_003E3BD0 *manager;
+    S_003E3BD0 *gui;
+    void *found;
+    void *element;
+    s32 success;
+    s32 step;
+    success = func_003E55B0(id);
+    step = func_003E7770(id, x, y) != 0;
+    if (!success) step = 0;
+    success = step;
+    step = func_003E8128(id, color) != 0;
+    success = success & step;
+    step = func_003E85A8(id, width, height) != 0;
+    success = success & step;
+    step = func_003E8200(id, image) != 0;
+    success = success & step;
+    manager = D_001DA938_003E94F0;
+    if (manager->x4) gui = manager;
+    else gui = func_003E6FC0(manager);
+    found = (void *)func_003E6730(func_003E71A0(gui), id);
+    element = (found != 0 && (*(s32 (**)(void *, s32))((u8 *)(*(void **)((u8 *)found + 8)) + 0x10))(found, D_001D9760) != 0) ? found : 0;
+    *(s16 *)((u8 *)element + 0x4A) = 0;
+    return success;
 }
 /* localdecomp:end func_003E94F0 */
 
@@ -1316,17 +1395,19 @@ extern s32 func_003E7770(s32, f32, f32);
 extern s32 func_003E8128(s32, s32);
 extern s32 func_003E85A8(s32, f32, f32);
 extern s32 func_003E7860(s32, f32, f32);
-s32 func_003E9628(s32 a, s32 b, f32 x, f32 y, f32 z, f32 w, f32 u, f32 v) {
-    s32 f = func_003EA9C8(a);
-    s32 ok = func_003E7770(a, x, y) != 0;
-    s32 t;
-    if (!f) ok = 0;
-    t = func_003E8128(a, b) != 0;
-    ok = ok & t;
-    t = func_003E85A8(a, z, w) != 0;
-    ok = ok & t;
-    t = func_003E7860(a, u, v) != 0;
-    return ok & t;
+/* Creates a frame element with the given color, position, size and bar thickness. Returns 1 only
+   if everything succeeded. */
+s32 func_003E9628(s32 id, s32 color, f32 x, f32 y, f32 width, f32 height, f32 bar_width, f32 bar_height) {
+    s32 created = func_003EA9C8(id);
+    s32 success = func_003E7770(id, x, y) != 0;
+    s32 step;
+    if (!created) success = 0;
+    step = func_003E8128(id, color) != 0;
+    success = success & step;
+    step = func_003E85A8(id, width, height) != 0;
+    success = success & step;
+    step = func_003E7860(id, bar_width, bar_height) != 0;
+    return success & step;
 }
 /* localdecomp:end func_003E9628 */
 
@@ -1337,25 +1418,28 @@ extern s32 func_003E8128(s32, s32);
 extern s32 func_003E85A8(s32, f32, f32);
 extern s32 func_003E8048(s32, s32);
 extern s32 func_003E7A38(s32, f32);
-s32 func_003E9710(s32 a, s32 b, s32 c, f32 x, f32 y, f32 z, f32 w, f32 u) {
-    s32 f = func_003EAB30(a);
-    s32 ok = func_003E7770(a, x, y) != 0;
-    s32 t;
-    if (!f) ok = 0;
-    t = func_003E8128(a, c) != 0;
-    ok = ok & t;
-    t = func_003E85A8(a, z, w) != 0;
-    ok = ok & t;
-    t = func_003E8048(a, b) != 0;
-    ok = ok & t;
-    t = func_003E7A38(a, u) != 0;
-    return ok & t;
+/* Creates a text box element with the given string, color, position, size and +0x28 value.
+   Returns 1 only if everything succeeded. */
+s32 func_003E9710(s32 id, s32 text, s32 color, f32 x, f32 y, f32 width, f32 height, f32 value) {
+    s32 created = func_003EAB30(id);
+    s32 success = func_003E7770(id, x, y) != 0;
+    s32 step;
+    if (!created) success = 0;
+    step = func_003E8128(id, color) != 0;
+    success = success & step;
+    step = func_003E85A8(id, width, height) != 0;
+    success = success & step;
+    step = func_003E8048(id, text) != 0;
+    success = success & step;
+    step = func_003E7A38(id, value) != 0;
+    return success & step;
 }
 /* localdecomp:end func_003E9710 */
 
 /* localdecomp:start func_003E9808 */
 extern void func_003B5418();
  
+/* Creates a container element; the id passes straight through in the argument register. */
 void func_003E9808(void) {
     func_003B5418();
 }
@@ -1507,6 +1591,8 @@ __asm__(".extern D_001DA9A8, 32");
 __asm__(".extern D_001DA9C8, 32");
 __asm__(".extern D_001DA9E8_003E9828, 32");
 
+/* On the first call registers, for each property setter, the handler of every element type that
+   supports it. Always returns 1. */
 s32 func_003E9828(void) {
     if (D_001D96BC == 0) {
         D_001D96BC = 1;
@@ -1599,13 +1685,15 @@ LINKER_REMNANT("asm/boot_elf/remnants", func_003EA0A8);
 typedef struct { u32 key; void *val; } HE_8;
 typedef struct { s32 f0; s32 n; HE_8 e[8]; } HT_8;
 extern u8 D_001DAA09;
-void *func_003EA0B0(HT_8 *t, u32 key) {
+/* Returns the handler stored for element type id key in a 8-entry open-addressed table, or 0 if
+   there is none. */
+void *func_003EA0B0(HT_8 *table, u32 type_id) {
     s32 i;
     for (i = 0; i < 8; i++) {
-        s32 h = ((key & 7) + ((key % 7) * i + i)) & 7;
-        void *v = t->e[h].val;
-        if (v == 0) return 0;
-        if (t->e[h].key == key && v != &D_001DAA09) return v;
+        s32 slot = ((type_id & 7) + ((type_id % 7) * i + i)) & 7;
+        void *handler = table->e[slot].val;
+        if (handler == 0) return 0;
+        if (table->e[slot].key == type_id && handler != &D_001DAA09) return handler;
     }
     return 0;
 }
@@ -1613,13 +1701,15 @@ void *func_003EA0B0(HT_8 *t, u32 key) {
 
 /* localdecomp:start func_003EA130 */
 extern u8 D_001DAA0A;
-void *func_003EA130(HT_8 *t, u32 key) {
+/* Returns the handler stored for element type id key in a 8-entry open-addressed table, or 0 if
+   there is none. */
+void *func_003EA130(HT_8 *table, u32 type_id) {
     s32 i;
     for (i = 0; i < 8; i++) {
-        s32 h = ((key & 7) + ((key % 7) * i + i)) & 7;
-        void *v = t->e[h].val;
-        if (v == 0) return 0;
-        if (t->e[h].key == key && v != &D_001DAA0A) return v;
+        s32 slot = ((type_id & 7) + ((type_id % 7) * i + i)) & 7;
+        void *handler = table->e[slot].val;
+        if (handler == 0) return 0;
+        if (table->e[slot].key == type_id && handler != &D_001DAA0A) return handler;
     }
     return 0;
 }
@@ -1629,25 +1719,27 @@ void *func_003EA130(HT_8 *t, u32 key) {
 typedef struct { u32 key; void *val; } HE_003E4890;
 typedef struct { s32 f0; s32 n; HE_003E4890 e[3]; } HT_003E4890;
 extern u8 D_001DAA0B;
-void *func_003EA1B0(HT_003E4890 *t, u32 key) {
-    s32 off;
-    s32 three;
-    void *sent;
+/* Returns the handler stored for element type id key in a 3-entry open-addressed table, or 0 if
+   there is none. */
+void *func_003EA1B0(HT_003E4890 *table, u32 type_id) {
+    s32 probe_offset;
+    s32 size;
+    void *removed;
     s32 i;
-    s32 h;
-    void * v;
-    s32 u;
+    s32 slot;
+    void * handler;
+    s32 next_offset;
     i = 0;
-    three = 3;
-    sent = &D_001DAA0B;
-    off = 0;
+    size = 3;
+    removed = &D_001DAA0B;
+    probe_offset = 0;
     for (; i < 3; i++) {
-        h = ((key % three) + off) % three;
-        v = t->e[h].val;
-        if (v == 0) return 0;
-        if (t->e[h].key == key && v != sent) return v;
-        u = off + 1;
-        off = (key & 1) + u;
+        slot = ((type_id % size) + probe_offset) % size;
+        handler = table->e[slot].val;
+        if (handler == 0) return 0;
+        if (table->e[slot].key == type_id && handler != removed) return handler;
+        next_offset = probe_offset + 1;
+        probe_offset = (type_id & 1) + next_offset;
     }
     return 0;
 }
@@ -1657,25 +1749,27 @@ void *func_003EA1B0(HT_003E4890 *t, u32 key) {
 typedef struct { u32 key; void *val; } HE_003E4918;
 typedef struct { s32 f0; s32 n; HE_003E4918 e[3]; } HT_003E4918;
 extern u8 D_001DAA0C;
-void *func_003EA238(HT_003E4918 *t, u32 key) {
-    s32 off;
-    s32 three;
-    void *sent;
+/* Returns the handler stored for element type id key in a 3-entry open-addressed table, or 0 if
+   there is none. */
+void *func_003EA238(HT_003E4918 *table, u32 type_id) {
+    s32 probe_offset;
+    s32 size;
+    void *removed;
     s32 i;
-    s32 h;
-    void * v;
-    s32 u;
+    s32 slot;
+    void * handler;
+    s32 next_offset;
     i = 0;
-    three = 3;
-    sent = &D_001DAA0C;
-    off = 0;
+    size = 3;
+    removed = &D_001DAA0C;
+    probe_offset = 0;
     for (; i < 3; i++) {
-        h = ((key % three) + off) % three;
-        v = t->e[h].val;
-        if (v == 0) return 0;
-        if (t->e[h].key == key && v != sent) return v;
-        u = off + 1;
-        off = (key & 1) + u;
+        slot = ((type_id % size) + probe_offset) % size;
+        handler = table->e[slot].val;
+        if (handler == 0) return 0;
+        if (table->e[slot].key == type_id && handler != removed) return handler;
+        next_offset = probe_offset + 1;
+        probe_offset = (type_id & 1) + next_offset;
     }
     return 0;
 }
@@ -1683,13 +1777,15 @@ void *func_003EA238(HT_003E4918 *t, u32 key) {
 
 /* localdecomp:start func_003EA2C0 */
 extern u8 D_001DAA0D;
-void *func_003EA2C0(HT_8 *t, u32 key) {
+/* Returns the handler stored for element type id key in a 8-entry open-addressed table, or 0 if
+   there is none. */
+void *func_003EA2C0(HT_8 *table, u32 type_id) {
     s32 i;
     for (i = 0; i < 8; i++) {
-        s32 h = ((key & 7) + ((key % 7) * i + i)) & 7;
-        void *v = t->e[h].val;
-        if (v == 0) return 0;
-        if (t->e[h].key == key && v != &D_001DAA0D) return v;
+        s32 slot = ((type_id & 7) + ((type_id % 7) * i + i)) & 7;
+        void *handler = table->e[slot].val;
+        if (handler == 0) return 0;
+        if (table->e[slot].key == type_id && handler != &D_001DAA0D) return handler;
     }
     return 0;
 }
@@ -1697,13 +1793,15 @@ void *func_003EA2C0(HT_8 *t, u32 key) {
 
 /* localdecomp:start func_003EA340 */
 extern u8 D_001DAA0E;
-void *func_003EA340(HT_8 *t, u32 key) {
+/* Returns the handler stored for element type id key in a 8-entry open-addressed table, or 0 if
+   there is none. */
+void *func_003EA340(HT_8 *table, u32 type_id) {
     s32 i;
     for (i = 0; i < 8; i++) {
-        s32 h = ((key & 7) + ((key % 7) * i + i)) & 7;
-        void *v = t->e[h].val;
-        if (v == 0) return 0;
-        if (t->e[h].key == key && v != &D_001DAA0E) return v;
+        s32 slot = ((type_id & 7) + ((type_id % 7) * i + i)) & 7;
+        void *handler = table->e[slot].val;
+        if (handler == 0) return 0;
+        if (table->e[slot].key == type_id && handler != &D_001DAA0E) return handler;
     }
     return 0;
 }
@@ -1711,13 +1809,15 @@ void *func_003EA340(HT_8 *t, u32 key) {
 
 /* localdecomp:start func_003EA3C0 */
 extern u8 D_001DAA0F;
-void *func_003EA3C0(HT_8 *t, u32 key) {
+/* Returns the handler stored for element type id key in a 8-entry open-addressed table, or 0 if
+   there is none. */
+void *func_003EA3C0(HT_8 *table, u32 type_id) {
     s32 i;
     for (i = 0; i < 8; i++) {
-        s32 h = ((key & 7) + ((key % 7) * i + i)) & 7;
-        void *v = t->e[h].val;
-        if (v == 0) return 0;
-        if (t->e[h].key == key && v != &D_001DAA0F) return v;
+        s32 slot = ((type_id & 7) + ((type_id % 7) * i + i)) & 7;
+        void *handler = table->e[slot].val;
+        if (handler == 0) return 0;
+        if (table->e[slot].key == type_id && handler != &D_001DAA0F) return handler;
     }
     return 0;
 }
@@ -1725,13 +1825,15 @@ void *func_003EA3C0(HT_8 *t, u32 key) {
 
 /* localdecomp:start func_003EA440 */
 extern u8 D_001DAA10;
-void *func_003EA440(HT_8 *t, u32 key) {
+/* Returns the handler stored for element type id key in a 8-entry open-addressed table, or 0 if
+   there is none. */
+void *func_003EA440(HT_8 *table, u32 type_id) {
     s32 i;
     for (i = 0; i < 8; i++) {
-        s32 h = ((key & 7) + ((key % 7) * i + i)) & 7;
-        void *v = t->e[h].val;
-        if (v == 0) return 0;
-        if (t->e[h].key == key && v != &D_001DAA10) return v;
+        s32 slot = ((type_id & 7) + ((type_id % 7) * i + i)) & 7;
+        void *handler = table->e[slot].val;
+        if (handler == 0) return 0;
+        if (table->e[slot].key == type_id && handler != &D_001DAA10) return handler;
     }
     return 0;
 }
@@ -1739,13 +1841,15 @@ void *func_003EA440(HT_8 *t, u32 key) {
 
 /* localdecomp:start func_003EA4C0 */
 extern u8 D_001DAA11;
-void *func_003EA4C0(HT_8 *t, u32 key) {
+/* Returns the handler stored for element type id key in a 8-entry open-addressed table, or 0 if
+   there is none. */
+void *func_003EA4C0(HT_8 *table, u32 type_id) {
     s32 i;
     for (i = 0; i < 8; i++) {
-        s32 h = ((key & 7) + ((key % 7) * i + i)) & 7;
-        void *v = t->e[h].val;
-        if (v == 0) return 0;
-        if (t->e[h].key == key && v != &D_001DAA11) return v;
+        s32 slot = ((type_id & 7) + ((type_id % 7) * i + i)) & 7;
+        void *handler = table->e[slot].val;
+        if (handler == 0) return 0;
+        if (table->e[slot].key == type_id && handler != &D_001DAA11) return handler;
     }
     return 0;
 }
@@ -1753,13 +1857,15 @@ void *func_003EA4C0(HT_8 *t, u32 key) {
 
 /* localdecomp:start func_003EA540 */
 extern u8 D_001DAA12;
-void *func_003EA540(HT_8 *t, u32 key) {
+/* Returns the handler stored for element type id key in a 8-entry open-addressed table, or 0 if
+   there is none. */
+void *func_003EA540(HT_8 *table, u32 type_id) {
     s32 i;
     for (i = 0; i < 8; i++) {
-        s32 h = ((key & 7) + ((key % 7) * i + i)) & 7;
-        void *v = t->e[h].val;
-        if (v == 0) return 0;
-        if (t->e[h].key == key && v != &D_001DAA12) return v;
+        s32 slot = ((type_id & 7) + ((type_id % 7) * i + i)) & 7;
+        void *handler = table->e[slot].val;
+        if (handler == 0) return 0;
+        if (table->e[slot].key == type_id && handler != &D_001DAA12) return handler;
     }
     return 0;
 }
@@ -1767,13 +1873,15 @@ void *func_003EA540(HT_8 *t, u32 key) {
 
 /* localdecomp:start func_003EA5C0 */
 extern u8 D_001DAA13;
-void *func_003EA5C0(HT_8 *t, u32 key) {
+/* Returns the handler stored for element type id key in a 8-entry open-addressed table, or 0 if
+   there is none. */
+void *func_003EA5C0(HT_8 *table, u32 type_id) {
     s32 i;
     for (i = 0; i < 8; i++) {
-        s32 h = ((key & 7) + ((key % 7) * i + i)) & 7;
-        void *v = t->e[h].val;
-        if (v == 0) return 0;
-        if (t->e[h].key == key && v != &D_001DAA13) return v;
+        s32 slot = ((type_id & 7) + ((type_id % 7) * i + i)) & 7;
+        void *handler = table->e[slot].val;
+        if (handler == 0) return 0;
+        if (table->e[slot].key == type_id && handler != &D_001DAA13) return handler;
     }
     return 0;
 }
@@ -1781,13 +1889,15 @@ void *func_003EA5C0(HT_8 *t, u32 key) {
 
 /* localdecomp:start func_003EA640 */
 extern u8 D_001DAA14;
-void *func_003EA640(HT_8 *t, u32 key) {
+/* Returns the handler stored for element type id key in a 8-entry open-addressed table, or 0 if
+   there is none. */
+void *func_003EA640(HT_8 *table, u32 type_id) {
     s32 i;
     for (i = 0; i < 8; i++) {
-        s32 h = ((key & 7) + ((key % 7) * i + i)) & 7;
-        void *v = t->e[h].val;
-        if (v == 0) return 0;
-        if (t->e[h].key == key && v != &D_001DAA14) return v;
+        s32 slot = ((type_id & 7) + ((type_id % 7) * i + i)) & 7;
+        void *handler = table->e[slot].val;
+        if (handler == 0) return 0;
+        if (table->e[slot].key == type_id && handler != &D_001DAA14) return handler;
     }
     return 0;
 }
@@ -1797,25 +1907,27 @@ void *func_003EA640(HT_8 *t, u32 key) {
 typedef struct { u32 key; void *val; } HE_003E4DA0;
 typedef struct { s32 f0; s32 n; HE_003E4DA0 e[3]; } HT_003E4DA0;
 extern u8 D_001DAA15;
-void *func_003EA6C0(HT_003E4DA0 *t, u32 key) {
-    s32 off;
-    s32 three;
-    void *sent;
+/* Returns the handler stored for element type id key in a 3-entry open-addressed table, or 0 if
+   there is none. */
+void *func_003EA6C0(HT_003E4DA0 *table, u32 type_id) {
+    s32 probe_offset;
+    s32 size;
+    void *removed;
     s32 i;
-    s32 h;
-    void * v;
-    s32 u;
+    s32 slot;
+    void * handler;
+    s32 next_offset;
     i = 0;
-    three = 3;
-    sent = &D_001DAA15;
-    off = 0;
+    size = 3;
+    removed = &D_001DAA15;
+    probe_offset = 0;
     for (; i < 3; i++) {
-        h = ((key % three) + off) % three;
-        v = t->e[h].val;
-        if (v == 0) return 0;
-        if (t->e[h].key == key && v != sent) return v;
-        u = off + 1;
-        off = (key & 1) + u;
+        slot = ((type_id % size) + probe_offset) % size;
+        handler = table->e[slot].val;
+        if (handler == 0) return 0;
+        if (table->e[slot].key == type_id && handler != removed) return handler;
+        next_offset = probe_offset + 1;
+        probe_offset = (type_id & 1) + next_offset;
     }
     return 0;
 }
@@ -1823,13 +1935,15 @@ void *func_003EA6C0(HT_003E4DA0 *t, u32 key) {
 
 /* localdecomp:start func_003EA748 */
 extern u8 D_001DAA16;
-void *func_003EA748(HT_8 *t, u32 key) {
+/* Returns the handler stored for element type id key in a 8-entry open-addressed table, or 0 if
+   there is none. */
+void *func_003EA748(HT_8 *table, u32 type_id) {
     s32 i;
     for (i = 0; i < 8; i++) {
-        s32 h = ((key & 7) + ((key % 7) * i + i)) & 7;
-        void *v = t->e[h].val;
-        if (v == 0) return 0;
-        if (t->e[h].key == key && v != &D_001DAA16) return v;
+        s32 slot = ((type_id & 7) + ((type_id % 7) * i + i)) & 7;
+        void *handler = table->e[slot].val;
+        if (handler == 0) return 0;
+        if (table->e[slot].key == type_id && handler != &D_001DAA16) return handler;
     }
     return 0;
 }
@@ -1837,13 +1951,15 @@ void *func_003EA748(HT_8 *t, u32 key) {
 
 /* localdecomp:start func_003EA7C8 */
 extern u8 D_001DAA17;
-void *func_003EA7C8(HT_8 *t, u32 key) {
+/* Returns the handler stored for element type id key in a 8-entry open-addressed table, or 0 if
+   there is none. */
+void *func_003EA7C8(HT_8 *table, u32 type_id) {
     s32 i;
     for (i = 0; i < 8; i++) {
-        s32 h = ((key & 7) + ((key % 7) * i + i)) & 7;
-        void *v = t->e[h].val;
-        if (v == 0) return 0;
-        if (t->e[h].key == key && v != &D_001DAA17) return v;
+        s32 slot = ((type_id & 7) + ((type_id % 7) * i + i)) & 7;
+        void *handler = table->e[slot].val;
+        if (handler == 0) return 0;
+        if (table->e[slot].key == type_id && handler != &D_001DAA17) return handler;
     }
     return 0;
 }
@@ -1851,13 +1967,15 @@ void *func_003EA7C8(HT_8 *t, u32 key) {
 
 /* localdecomp:start func_003EA848 */
 extern u8 D_001DAA18;
-void *func_003EA848(HT_8 *t, u32 key) {
+/* Returns the handler stored for element type id key in a 8-entry open-addressed table, or 0 if
+   there is none. */
+void *func_003EA848(HT_8 *table, u32 type_id) {
     s32 i;
     for (i = 0; i < 8; i++) {
-        s32 h = ((key & 7) + ((key % 7) * i + i)) & 7;
-        void *v = t->e[h].val;
-        if (v == 0) return 0;
-        if (t->e[h].key == key && v != &D_001DAA18) return v;
+        s32 slot = ((type_id & 7) + ((type_id % 7) * i + i)) & 7;
+        void *handler = table->e[slot].val;
+        if (handler == 0) return 0;
+        if (table->e[slot].key == type_id && handler != &D_001DAA18) return handler;
     }
     return 0;
 }
@@ -1865,13 +1983,15 @@ void *func_003EA848(HT_8 *t, u32 key) {
 
 /* localdecomp:start func_003EA8C8 */
 extern u8 D_001DAA19;
-void *func_003EA8C8(HT_8 *t, u32 key) {
+/* Returns the handler stored for element type id key in a 8-entry open-addressed table, or 0 if
+   there is none. */
+void *func_003EA8C8(HT_8 *table, u32 type_id) {
     s32 i;
     for (i = 0; i < 8; i++) {
-        s32 h = ((key & 7) + ((key % 7) * i + i)) & 7;
-        void *v = t->e[h].val;
-        if (v == 0) return 0;
-        if (t->e[h].key == key && v != &D_001DAA19) return v;
+        s32 slot = ((type_id & 7) + ((type_id % 7) * i + i)) & 7;
+        void *handler = table->e[slot].val;
+        if (handler == 0) return 0;
+        if (table->e[slot].key == type_id && handler != &D_001DAA19) return handler;
     }
     return 0;
 }
@@ -1879,13 +1999,15 @@ void *func_003EA8C8(HT_8 *t, u32 key) {
 
 /* localdecomp:start func_003EA948 */
 extern u8 D_001DAA1A;
-void *func_003EA948(HT_8 *t, u32 key) {
+/* Returns the handler stored for element type id key in a 8-entry open-addressed table, or 0 if
+   there is none. */
+void *func_003EA948(HT_8 *table, u32 type_id) {
     s32 i;
     for (i = 0; i < 8; i++) {
-        s32 h = ((key & 7) + ((key % 7) * i + i)) & 7;
-        void *v = t->e[h].val;
-        if (v == 0) return 0;
-        if (t->e[h].key == key && v != &D_001DAA1A) return v;
+        s32 slot = ((type_id & 7) + ((type_id % 7) * i + i)) & 7;
+        void *handler = table->e[slot].val;
+        if (handler == 0) return 0;
+        if (table->e[slot].key == type_id && handler != &D_001DAA1A) return handler;
     }
     return 0;
 }
@@ -1903,43 +2025,46 @@ extern void *func_003EEB18();
 extern s32 func_003F2740();
 extern void func_003E7758(s32);
 extern s32 func_003E7760();
-s32 func_003EA9C8(s32 a) {
+/* Creates a frame element (0x3C bytes, from GUI heap 1) and adds it to the current context under
+   the given id. Does nothing if the id is taken; frees the element again if it cannot be added.
+   Returns 1 on success. */
+s32 func_003EA9C8(s32 id) {
     S_003E50A8 *p;
     S_003E50A8 *q;
-    s32 r = 0;
-    s32 obj;
-    s32 e;
-    s32 d;
-    s32 vv;
-    s32 w;
-    s32 t1;
+    s32 created = 0;
+    s32 context;
+    s32 memory;
+    s32 element;
+    s32 bytes;
+    s32 heap;
+    s32 heap_for_alloc;
     q = D_001DA938_003EA9C8;
     if (!q->x4) q = func_003E6FC0();
-    obj = func_003E71A0(q);
+    context = func_003E71A0(q);
     func_003E7758(0x3C);
-    vv = func_003E7760();
-    if (obj != 0) {
-        if (func_003E5CB0(obj, a) == 0) {
+    bytes = func_003E7760();
+    if (context != 0) {
+        if (func_003E5CB0(context, id) == 0) {
             p = D_001DA938_003EA9C8;
             if (p->x4) q = p;
             else q = func_003E6FC0(p);
-            t1 = func_003E7078(q, 1);
-            e = (*(s32 (**)(s32, s32))(*(s32 *)t1 + 8))(t1, vv);
-            if (e != 0) {
-                d = (s32)func_003EEB18(func_003F2740(0x3C, e));
-                r = func_003E6700(obj, d, a) != 0;
-                if (r == 0) {
-                    (*(void (**)(s32, s32))(*(s32 *)(d + 8) + 8))(d, 2);
+            heap_for_alloc = func_003E7078(q, 1);
+            memory = (*(s32 (**)(s32, s32))(*(s32 *)heap_for_alloc + 8))(heap_for_alloc, bytes);
+            if (memory != 0) {
+                element = (s32)func_003EEB18(func_003F2740(0x3C, memory));
+                created = func_003E6700(context, element, id) != 0;
+                if (created == 0) {
+                    (*(void (**)(s32, s32))(*(s32 *)(element + 8) + 8))(element, 2);
                     p = D_001DA938_003EA9C8;
                     if (p->x4) q = p;
                     else q = func_003E6FC0(p);
-                    w = func_003E7078(q, 1);
-                    (*(s32 (**)(s32, s32))(*(s32 *)w + 0xC))(w, e);
+                    heap = func_003E7078(q, 1);
+                    (*(s32 (**)(s32, s32))(*(s32 *)heap + 0xC))(heap, memory);
                 }
             }
         }
     }
-    return r;
+    return created;
 }
 /* localdecomp:end func_003EA9C8 */
 
@@ -1955,42 +2080,45 @@ extern void *func_003F0AC0();
 extern s32 func_003F2740();
 extern void func_003E7758(s32);
 extern s32 func_003E7760();
-s32 func_003EAB30(s32 a) {
+/* Creates a text box element (0x38 bytes, from GUI heap 1) and adds it to the current context
+   under the given id. Does nothing if the id is taken; frees the element again if it cannot be
+   added. Returns 1 on success. */
+s32 func_003EAB30(s32 id) {
     S_003E5210 *p;
     S_003E5210 *q;
-    s32 r = 0;
-    s32 obj;
-    s32 e;
-    s32 d;
-    s32 vv;
-    s32 w;
-    s32 t1;
+    s32 created = 0;
+    s32 context;
+    s32 memory;
+    s32 element;
+    s32 bytes;
+    s32 heap;
+    s32 heap_for_alloc;
     q = D_001DA938_003EAB30;
     if (!q->x4) q = func_003E6FC0();
-    obj = func_003E71A0(q);
+    context = func_003E71A0(q);
     func_003E7758(0x38);
-    vv = func_003E7760();
-    if (obj != 0) {
-        if (func_003E5CB0(obj, a) == 0) {
+    bytes = func_003E7760();
+    if (context != 0) {
+        if (func_003E5CB0(context, id) == 0) {
             p = D_001DA938_003EAB30;
             if (p->x4) q = p;
             else q = func_003E6FC0(p);
-            t1 = func_003E7078(q, 1);
-            e = (*(s32 (**)(s32, s32))(*(s32 *)t1 + 8))(t1, vv);
-            if (e != 0) {
-                d = (s32)func_003F0AC0(func_003F2740(0x38, e));
-                r = func_003E6700(obj, d, a) != 0;
-                if (r == 0) {
-                    (*(void (**)(s32, s32))(*(s32 *)(d + 8) + 8))(d, 2);
+            heap_for_alloc = func_003E7078(q, 1);
+            memory = (*(s32 (**)(s32, s32))(*(s32 *)heap_for_alloc + 8))(heap_for_alloc, bytes);
+            if (memory != 0) {
+                element = (s32)func_003F0AC0(func_003F2740(0x38, memory));
+                created = func_003E6700(context, element, id) != 0;
+                if (created == 0) {
+                    (*(void (**)(s32, s32))(*(s32 *)(element + 8) + 8))(element, 2);
                     p = D_001DA938_003EAB30;
                     if (p->x4) q = p;
                     else q = func_003E6FC0(p);
-                    w = func_003E7078(q, 1);
-                    (*(s32 (**)(s32, s32))(*(s32 *)w + 0xC))(w, e);
+                    heap = func_003E7078(q, 1);
+                    (*(s32 (**)(s32, s32))(*(s32 *)heap + 0xC))(heap, memory);
                 }
             }
         }
     }
-    return r;
+    return created;
 }
 /* localdecomp:end func_003EAB30 */

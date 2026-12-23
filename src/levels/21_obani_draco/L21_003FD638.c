@@ -16,10 +16,10 @@ typedef struct O_003FD638 {
 } O_003FD638;
 typedef struct G_003FD638 {
     u8 pad0[0x30];
-    s32 v30;
-    s32 v34;
+    s32 scene_index;
+    s32 frame;
     u8 pad38[0xC];
-    s16 n;
+    s16 moby_count;
     u8 pad46[0x15A];
     O_003FD638 *list[2];
     O_003FD638 *l1A8;
@@ -72,42 +72,45 @@ extern s32 func_00382468(s32);
 extern void func_0038CE20(void *, void *, f32);
 extern s32 func_L01_0046C470(void *, void *, s32, f32, s32, s32, s32, s32, s32);
 
+/* Per-frame update of the level's cutscenes: adjusts flags and lighting pulses of particular
+   moby classes in the scene's moby list, then runs level 21's timed particle and sparkle effects
+   according to the scene number and frame. */
 void func_L21_003FD638(void) {
     int i;
-    O_003FD638 *o;
+    O_003FD638 *moby;
     int j;
 
     func_L01_00423AB8();
-    for (i = 0; i < D_L21_001E5A40.n; i++) {
-        o = D_L21_001E5A40.list[i];
-        if (o != 0 && o->id == 0xE29) o->flags |= 0x800;
-        if (o->id == 0xD54) {
-            o->b63 = 0;
+    for (i = 0; i < D_L21_001E5A40.moby_count; i++) {
+        moby = D_L21_001E5A40.list[i];
+        if (moby != 0 && moby->id == 0xE29) moby->flags |= 0x800;
+        if (moby->id == 0xD54) {
+            moby->b63 = 0;
             for (j = 0; D_L21_002380B0[j] != 0; j++) {
                 if (D_L21_002380B0[j]->b63 != 0) D_L21_002380B0[j]->b63 = 1;
             }
-            func_003A58C0(o, 0);
-            func_L01_00404A10(func_003A7AF8, o);
+            func_003A58C0(moby, 0);
+            func_L01_00404A10(func_003A7AF8, moby);
         }
-        if (o != 0) {
-            if (o->id == 0xFA0) {
-                if (o->p68 != 0)
-                    func_L01_00451DB8(o, (void *)(o->p68 + 12), 0x80AAAAD2, 0x80396464, 0.0733038336f);
-            } else if (o->id == 0x1DEE || o->id == 0x19BC) {
-                func_L01_00451DB8(o, D_L21_001D6AE0, 0x80505080, 0x80404038, 0.0383972451f);
-            } else if (o->id == 0x1977) {
-                func_L01_00451DB8(o, &D_L21_001D6AE4, 0x8080AAAA, 0x80464646, 0.0453785658f);
-            } else if (o->id == 0x1766) {
-                func_L01_00451DB8(o, &D_L21_001D6AE8, 0x80AAAAFF, 0x80646496, 0.132645041f);
-            } else if (o->id == 0x195B || o->id == 0x1B58 || o->id == 0x195C || o->id == 0x175A) {
-                func_L01_00404808(func_L01_00424168, o);
+        if (moby != 0) {
+            if (moby->id == 0xFA0) {
+                if (moby->p68 != 0)
+                    func_L01_00451DB8(moby, (void *)(moby->p68 + 12), 0x80AAAAD2, 0x80396464, 0.0733038336f);
+            } else if (moby->id == 0x1DEE || moby->id == 0x19BC) {
+                func_L01_00451DB8(moby, D_L21_001D6AE0, 0x80505080, 0x80404038, 0.0383972451f);
+            } else if (moby->id == 0x1977) {
+                func_L01_00451DB8(moby, &D_L21_001D6AE4, 0x8080AAAA, 0x80464646, 0.0453785658f);
+            } else if (moby->id == 0x1766) {
+                func_L01_00451DB8(moby, &D_L21_001D6AE8, 0x80AAAAFF, 0x80646496, 0.132645041f);
+            } else if (moby->id == 0x195B || moby->id == 0x1B58 || moby->id == 0x195C || moby->id == 0x175A) {
+                func_L01_00404808(func_L01_00424168, moby);
             }
         }
     }
     if (D_001D545C == 0x15) {
-        G_003FD638 *g = &D_L21_001E5A40;
+        G_003FD638 *scene = &D_L21_001E5A40;
         vu0_v4 q;
-        if (g->v30 == 0) {
+        if (scene->scene_index == 0) {
             vu0_v4 w;
             vu0_v4 c;
             vu0_v4 t;
@@ -123,17 +126,17 @@ void func_L21_003FD638(void) {
             p.a4 = 0.15f;
             p.a8 = 0.005f;
             p.ac = 0.008f;
-            if (g->v34 == 0x7C7) {
+            if (scene->frame == 0x7C7) {
                 vu0_v4 u;
                 *(vu0_q *)&u = 0;
                 u.z = 1.0f;
                 func_L08_004070C0(0, &u, 0xF, 5, 0x3C, 0x1E, 0x20208000, 0x20408020, 0x50408020, 1.0f, 1.0f);
             }
-            if ((u32)(g->v34 - 0x183) < 0x379) {
+            if ((u32)(scene->frame - 0x183) < 0x379) {
                 func_L01_00404808(func_L21_003FC9A8, 0);
             }
             {
-                s32 n = abs_asm(g->v34 - 0x43B);
+                s32 n = abs_asm(scene->frame - 0x43B);
                 if (n < 5) {
                     f32 r = (f32)n * 0.25f;
                     if (1.0f < r) {
@@ -160,7 +163,7 @@ void func_L21_003FD638(void) {
             }
             {
             G_003FD638 *h = &D_L21_001E5A40;
-            if (h->v34 == 0x43E) {
+            if (h->frame == 0x43E) {
                 int a;
                 int b;
                 int nx;
@@ -182,11 +185,11 @@ void func_L21_003FD638(void) {
             }
             {
             G_003FD638 *h = &D_L21_001E5A40;
-            if ((u32)(h->v34 - 0x383) < 0x6D && func_00382468(0x514) > 0x514 - h->v34) {
+            if ((u32)(h->frame - 0x383) < 0x6D && func_00382468(0x514) > 0x514 - h->frame) {
                 s = func_L10_00406780(0x1BD2);
                 if (s != 0 && func_00382468(2) == 0) {
                     int k;
-                    p.bc = h->v34 >> 7;
+                    p.bc = h->frame >> 7;
                     for (k = 0; k < p.bc; k++) {
                         qzero(&w);
                         func_003C4C18(&w, p.ac);
@@ -202,16 +205,16 @@ void func_L21_003FD638(void) {
             }
             }
             func_L03_00411778(0x74C, 0x8CE);
-        } else if (g->v30 == 1) {
-            if (g->v34 == 0x3D) {
+        } else if (scene->scene_index == 1) {
+            if (scene->frame == 0x3D) {
                 *(vu0_q *)&q = 0;
                 q.z = 1.0f;
                 func_L08_004070C0(0, &q, 0xF, 5, 0x64, 0x32, 0x20208000, 0x20408020, 0x50408020, 1.0f, 1.0f);
             }
-        } else if (g->v30 == 2) {
+        } else if (scene->scene_index == 2) {
             func_L03_00411778(0xF8, 0x184);
-            if (g->v34 >= 0) {
-                O_003FD638 *s = g->l1B0;
+            if (scene->frame >= 0) {
+                O_003FD638 *s = scene->l1B0;
                 if (s != 0) {
                     func_L03_00411F50(s, 0);
                     func_L03_00411F50(s, 1);

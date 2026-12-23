@@ -77,94 +77,97 @@ extern s32 func_L30_0034DBA0(s32, s32);
 extern s32 func_00382498(s32, s32);
 extern u8 *func_L01_004713C8(void *, void *, s32, u32, s32, s32, s32, f32, f32, f32, s32);
 
-void func_L31_003A0D30(u8 *a0) {
-    V_003A0D30 *v = *(V_003A0D30 **)(a0 + 0x68);
-    vu0_v4 d;
-    vu0_v4 p;
-    vu0_v4 q;
+/* Emits the shot's two particle streams while it is in view: sparks scattered along and across
+   its path, and a second puff around it that drifts with its velocity. Secondary shots emit
+   smaller particles that fade with age. */
+void func_L31_003A0D30(u8 *moby) {
+    V_003A0D30 *vars = *(V_003A0D30 **)(moby + 0x68);
+    vu0_v4 offset;
+    vu0_v4 spawn_pos;
+    vu0_v4 velocity;
     f32 scale;
-    f32 alpha;
-    f32 t;
-    f32 r;
-    f32 rnd;
+    f32 opacity;
+    f32 swap;
+    f32 size;
+    f32 side_random;
     s32 life;
-    s32 col;
-    u8 *e;
+    s32 color;
+    u8 *particle;
 
-    if (v->x3C == 0) {
-        scale = v->scale;
+    if (vars->x3C == 0) {
+        scale = vars->scale;
     } else {
         scale = 1.0f;
     }
-    if (v->x3C == 0) {
-        alpha = (f32)*(u16 *)(a0 + 0x96) / (f32)D_L31_001DE6EC;
-        if (1.0f < alpha) {
-            alpha = 1.0f;
+    if (vars->x3C == 0) {
+        opacity = (f32)*(u16 *)(moby + 0x96) / (f32)D_L31_001DE6EC;
+        if (1.0f < opacity) {
+            opacity = 1.0f;
         }
-        alpha = 1.0f - alpha;
-        alpha *= 128.0f;
+        opacity = 1.0f - opacity;
+        opacity *= 128.0f;
     } else {
-        alpha = 128.0f;
+        opacity = 128.0f;
     }
-    if (a0[0x20] == 3) {
-        alpha = 0.0f;
+    if (moby[0x20] == 3) {
+        opacity = 0.0f;
     }
-    if (func_L01_00456250(a0) == 0) {
+    if (func_L01_00456250(moby) == 0) {
         scale *= 0.5f;
     }
-    if (func_L30_0034D8D8(a0 + 0x10, 1.1f) == 0) {
+    if (func_L30_0034D8D8(moby + 0x10, 1.1f) == 0) {
         return;
     }
-    v->acc0 += D_L31_001DE72C * scale;
-    while (1.0f < v->acc0) {
-        v->acc0 -= 1.0f;
-        *(u128_003A0D30 *)&p = *(u128_003A0D30 *)(a0 + 0x10);
-        func_0038CF68(&d, &v->vel, 1.0f);
-        func_0038CE20(&d, &d, func_003824E0(-D_L31_001DE710 * scale, D_L31_001DE710 * scale));
-        vec_add_ab(&p, &d, &p);
-        func_0038CF68(&d, &v->vel, 1.0f);
-        t = d.x;
-        d.x = -d.z;
-        d.z = t;
-        d.y = 0.0f;
-        rnd = func_003824E0(-1.0f, 1.0f);
-        func_0038CE20(&d, &d, D_L31_001DE714 * rnd * scale);
-        vec_add_ab(&p, &d, &p);
-        qzero(&q);
-        life = D_L31_001DE71C + (s32)((f32)(D_L31_001DE720 - D_L31_001DE71C) * fabs_asm(rnd));
+    vars->acc0 += D_L31_001DE72C * scale;
+    while (1.0f < vars->acc0) {
+        vars->acc0 -= 1.0f;
+        *(u128_003A0D30 *)&spawn_pos = *(u128_003A0D30 *)(moby + 0x10);
+        func_0038CF68(&offset, &vars->vel, 1.0f);
+        func_0038CE20(&offset, &offset, func_003824E0(-D_L31_001DE710 * scale, D_L31_001DE710 * scale));
+        vec_add_ab(&spawn_pos, &offset, &spawn_pos);
+        func_0038CF68(&offset, &vars->vel, 1.0f);
+        swap = offset.x;
+        offset.x = -offset.z;
+        offset.z = swap;
+        offset.y = 0.0f;
+        side_random = func_003824E0(-1.0f, 1.0f);
+        func_0038CE20(&offset, &offset, D_L31_001DE714 * side_random * scale);
+        vec_add_ab(&spawn_pos, &offset, &spawn_pos);
+        qzero(&velocity);
+        life = D_L31_001DE71C + (s32)((f32)(D_L31_001DE720 - D_L31_001DE71C) * fabs_asm(side_random));
         if (D_L31_001DE764 != 0) {
-            col = func_0038DBD8(func_003824E0(0.0f, 1.0f), v->col0a, v->col0b);
+            color = func_0038DBD8(func_003824E0(0.0f, 1.0f), vars->col0a, vars->col0b);
         } else {
-            col = func_L30_0034DBA0(v->col0a, v->col0b);
+            color = func_L30_0034DBA0(vars->col0a, vars->col0b);
         }
-        r = func_003824E0(D_L31_001DE724 * scale, D_L31_001DE728 * scale);
-        e = func_L01_004713C8(&p, &q, life, col, func_00382498(-4, 4), alpha < 64.0f ? 64 : (s32)alpha, 0, r, 0.0f, D_L31_001DE718, D_L31_001DE730);
-        if (e != 0) {
-            e[3] = D_L31_001DE75C;
+        size = func_003824E0(D_L31_001DE724 * scale, D_L31_001DE728 * scale);
+        particle = func_L01_004713C8(&spawn_pos, &velocity, life, color, func_00382498(-4, 4), opacity < 64.0f ? 64 : (s32)opacity, 0, size, 0.0f, D_L31_001DE718, D_L31_001DE730);
+        if (particle != 0) {
+            particle[3] = D_L31_001DE75C;
         }
     }
-    v->acc1 += D_L31_001DE704;
-    while (1.0f < v->acc1) {
-        v->acc1 -= 1.0f;
-        qzero(&p);
-        p.x = func_003824E0(-D_L31_001DE6F0 * scale, D_L31_001DE6F0 * scale);
-        p.y = D_L31_001DE6E8;
-        p.z = func_003824E0(-D_L31_001DE6F0 * scale, D_L31_001DE6F0 * scale);
-        vec_add_ba(&p, &p, a0 + 0x10);
-        *(u128_003A0D30 *)&q = *(u128_003A0D30 *)&v->vel;
-        func_0038CE20(&q, &q, D_L31_001DE70C);
-        if (a0[0x20] == 3) {
-            qzero(&q);
+    vars->acc1 += D_L31_001DE704;
+    while (1.0f < vars->acc1) {
+        vars->acc1 -= 1.0f;
+        qzero(&spawn_pos);
+        spawn_pos.x = func_003824E0(-D_L31_001DE6F0 * scale, D_L31_001DE6F0 * scale);
+        spawn_pos.y = D_L31_001DE6E8;
+        spawn_pos.z = func_003824E0(-D_L31_001DE6F0 * scale, D_L31_001DE6F0 * scale);
+        vec_add_ba(&spawn_pos, &spawn_pos, moby + 0x10);
+        *(u128_003A0D30 *)&velocity = *(u128_003A0D30 *)&vars->vel;
+        func_0038CE20(&velocity, &velocity, D_L31_001DE70C);
+        if (moby[0x20] == 3) {
+            qzero(&velocity);
         }
         if (D_L31_001DE768 != 0) {
-            col = func_0038DBD8(func_003824E0(0.0f, 1.0f), v->col1a, v->col1b);
+            color = func_0038DBD8(func_003824E0(0.0f, 1.0f), vars->col1a, vars->col1b);
         } else {
-            col = func_L30_0034DBA0(v->col1a, v->col1b);
+            color = func_L30_0034DBA0(vars->col1a, vars->col1b);
         }
-        r = func_003824E0(D_L31_001DE700 * scale, D_L31_001DE6FC * scale);
-        e = func_L01_004713C8(&p, &q, D_L31_001DE6F8, col, func_00382498(-4, 4), (s32)alpha, 0, r, 0.0f, D_L31_001DE6F4, D_L31_001DE708);
-        if (e != 0) {
-            e[3] = D_L31_001DE760;
+        size = func_003824E0(D_L31_001DE700 * scale, D_L31_001DE6FC * scale);
+        particle = func_L01_004713C8(&spawn_pos, &velocity, D_L31_001DE6F8, color, func_00382498(-4, 4), (s32)opacity, 0, size, 0.0f, D_L31_001DE6F4, D_L31_001DE708);
+        if (particle != 0) {
+            particle[3] = D_L31_001DE760;
         }
     }
 }

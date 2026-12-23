@@ -11,16 +11,18 @@ extern s32 D_L23_001E5DB0[];
 extern u32 D_001D545C_00406898;
 __asm__(".extern D_001D545C_00406898, 16");
 extern void func_L01_00423068(void *, s32, s32, s32, s32, s32, s32);
+/* Sets up cutscene globals; in level 23, when the word at D_L23_001E5DB0 is 0, it also calls
+   func_L01_00423068 on the data at D_L23_002E7A70. */
 void func_L23_00406898(void) {
-    u8 *q;
+    u8 *data;
     D_L23_001D6B64 = 1.0f;
     D_L23_002E7A20.f20 = &D_L23_001D6AD0;
     D_L23_002E7A20.f30 = 1;
-    q = 0;
+    data = 0;
     D_L23_001D6AC5 = 0;
     if (D_001D545C_00406898 == 23 && D_L23_001E5DB0[0] == 0) {
-        q = D_L23_002E7A70;
+        data = D_L23_002E7A70;
     }
-    if (q != 0) func_L01_00423068(q, 0, 0, 0, 0, 1, 0);
+    if (data != 0) func_L01_00423068(data, 0, 0, 0, 0, 1, 0);
 }
 /* localdecomp:end func_L23_00406898 */

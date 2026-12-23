@@ -224,14 +224,16 @@ extern void func_0011F8D8();
 
 /* localdecomp:start func_0012D578 */
 extern char D_001518F0[];
-void func_0012D578(volatile s32 *p) {
+/* Waits for a DMA channel to finish, given its control register. If it stays busy too long,
+   prints a message and pauses the channel. */
+void func_0012D578(volatile s32 *chcr) {
     extern int func_00121760();
     extern u32 func_0012D9C0(volatile s32 *);
-    s32 n = 0x1000000;
-    while (*p & 0x100) {
-        if (--n < 0) {
+    s32 spins_left = 0x1000000;
+    while (*chcr & 0x100) {
+        if (--spins_left < 0) {
             func_00121760(D_001518F0);
-            func_0012D9C0(p);
+            func_0012D9C0(chcr);
         }
     }
 }
@@ -240,22 +242,25 @@ void func_0012D578(volatile s32 *p) {
 LINKER_REMNANT("asm/boot_elf/remnants", func_0012D5E8);
 
 /* localdecomp:start func_0012D5F0 */
-u32 func_0012D5F0(u32 a) {
-    if ((a >> 28) == 7) {
-        a &= 0x0FFFFFFF;
-        a |= 0x80000000;
+/* Converts a scratchpad address (0x7xxxxxxx) into the form the DMA controller expects, with the
+   top bit set; other addresses are returned unchanged. */
+u32 func_0012D5F0(u32 address) {
+    if ((address >> 28) == 7) {
+        address &= 0x0FFFFFFF;
+        address |= 0x80000000;
     }
-    return a;
+    return address;
 }
 /* localdecomp:end func_0012D5F0 */
 
 /* localdecomp:start func_0012D618 */
+/* Zeroes n bytes starting at dst. */
 void func_0012D618(void *dst, s32 n)
 {
-    char *p = dst;
+    char *cursor = dst;
 
     while (--n != -1) {
-        *p++ = 0;
+        *cursor++ = 0;
     }
 }
 /* localdecomp:end func_0012D618 */

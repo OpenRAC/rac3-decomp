@@ -46,53 +46,56 @@ extern void func_0038D5F0(void *, void *, void *);
 extern void func_0038D000(f32 *, f32 *, u8 *);
 extern f32 func_003C4138(f32 *, f32, f32);
 
-void func_L39_00631E90(u8 *s) {
-    M_00631E90 m;
-    Vec4 t;
-    M_00631E90 r;
-    Vec4 d;
+/* While the flag at +0x2488 is set, applies the hero's scale vector (+0xF0) in his own frame to
+   his body moby and his attached mobys, then eases the scale back to 1 and clears the flag once
+   it arrives. */
+void func_L39_00631E90(u8 *hero) {
+    M_00631E90 scale_matrix;
+    Vec4 scale;
+    M_00631E90 world_scale;
+    Vec4 offset;
     s32 i;
     s32 j;
 
-    if (*(s16 *)(s + 0x2488) == 0) {
+    if (*(s16 *)(hero + 0x2488) == 0) {
         return;
     }
-    func_0038D278(&m);
-    t.q = *(u128_t *)(s + 0xF0);
-    if (t.f[0] < 0.0f) {
-        t.f[0] = 0.0f;
+    func_0038D278(&scale_matrix);
+    scale.q = *(u128_t *)(hero + 0xF0);
+    if (scale.f[0] < 0.0f) {
+        scale.f[0] = 0.0f;
     }
-    if (t.f[1] < 0.0f) {
-        t.f[1] = 0.0f;
+    if (scale.f[1] < 0.0f) {
+        scale.f[1] = 0.0f;
     }
-    if (t.f[2] < 0.0f) {
-        t.f[2] = 0.0f;
+    if (scale.f[2] < 0.0f) {
+        scale.f[2] = 0.0f;
     }
-    func_0038CF68(m.m[0], m.m[0], t.f[0]);
-    func_0038CF68(m.m[1], m.m[1], t.f[1]);
-    func_0038CF68(m.m[2], m.m[2], t.f[2]);
-    func_0038D5F0(&r, &m, s + 0x60);
-    func_0038D5F0(&r, s + 0x20, &r);
-    func_0038D5F0((u8 *)*(s32 *)(s + 0x2524) + 0xC0, (u8 *)*(s32 *)(s + 0x2524) + 0xC0, &m);
+    func_0038CF68(scale_matrix.m[0], scale_matrix.m[0], scale.f[0]);
+    func_0038CF68(scale_matrix.m[1], scale_matrix.m[1], scale.f[1]);
+    func_0038CF68(scale_matrix.m[2], scale_matrix.m[2], scale.f[2]);
+    func_0038D5F0(&world_scale, &scale_matrix, hero + 0x60);
+    func_0038D5F0(&world_scale, hero + 0x20, &world_scale);
+    func_0038D5F0((u8 *)*(s32 *)(hero + 0x2524) + 0xC0, (u8 *)*(s32 *)(hero + 0x2524) + 0xC0, &scale_matrix);
     for (i = 0; i < 6; i++) {
         for (j = 0; j < 2; j++) {
-            u8 *o = *(u8 **)(s + i * 0x50 + 0x450);
+            u8 *moby = *(u8 **)(hero + i * 0x50 + 0x450);
             if (j == 1) {
-                o = *(u8 **)(s + i * 0x50 + 0x454);
+                moby = *(u8 **)(hero + i * 0x50 + 0x454);
             }
-            if (o != 0) {
-                func_0038D5F0(o + 0xC0, &r, o + 0xC0);
-                vec_sub_ba(&d, o + 0x10, s + 0xA0);
-                func_0038D000(d.f, d.f, (u8 *)&r);
-                vec_add_ab(o + 0x10, &d, s + 0xA0);
+            if (moby != 0) {
+                func_0038D5F0(moby + 0xC0, &world_scale, moby + 0xC0);
+                vec_sub_ba(&offset, moby + 0x10, hero + 0xA0);
+                func_0038D000(offset.f, offset.f, (u8 *)&world_scale);
+                vec_add_ab(moby + 0x10, &offset, hero + 0xA0);
             }
         }
     }
-    if (*(f32 *)(s + 0xF0) == 1.0f && *(f32 *)(s + 0xF4) == 1.0f && *(f32 *)(s + 0xF8) == 1.0f) {
-        *(s16 *)(s + 0x2488) = 0;
+    if (*(f32 *)(hero + 0xF0) == 1.0f && *(f32 *)(hero + 0xF4) == 1.0f && *(f32 *)(hero + 0xF8) == 1.0f) {
+        *(s16 *)(hero + 0x2488) = 0;
     }
-    func_003C4138((f32 *)(s + 0xF0), 1.0f, 0.0800000057f);
-    func_003C4138((f32 *)(s + 0xF4), 1.0f, 0.0800000057f);
-    func_003C4138((f32 *)(s + 0xF8), 1.0f, 0.0800000057f);
+    func_003C4138((f32 *)(hero + 0xF0), 1.0f, 0.0800000057f);
+    func_003C4138((f32 *)(hero + 0xF4), 1.0f, 0.0800000057f);
+    func_003C4138((f32 *)(hero + 0xF8), 1.0f, 0.0800000057f);
 }
 /* localdecomp:end func_L39_00631E90 */

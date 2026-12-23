@@ -35,45 +35,48 @@ extern void func_L01_004AA7E8(void *, s32);
 extern void func_L01_00456230(void *, s32);
 extern void func_L01_004F50C8(void *, void *, s32, s32);
 
-void func_L20_003F09D0(M_003F09D0 *a0) {
-    s32 *v = a0->pvar;
+/* Controller for a scripted change in the level. On its first update it hides two mobys named by
+   its pvars (no collision or sounds); once a third moby is gone it triggers another, teleports
+   the hero to a cuboid and brings the two hidden mobys back. */
+void func_L20_003F09D0(M_003F09D0 *moby) {
+    s32 *pvars = moby->pvar;
 
-    if (a0->state == 0) {
-        M_003F09D0 *a;
-        M_003F09D0 *b;
-        a0->f30 = 0xFF;
-        a = &D_L20_001E029C[v[3]];
-        a->f98 = 0;
-        a->flags = (a->flags | 0x41) & ~0x1000;
-        func_L01_004AA7E8(a, 1);
-        a->flags |= 2;
-        b = &D_L20_001E029C[v[4]];
-        b->f98 = 0;
-        b->flags = (b->flags | 0x41) & ~0x1000;
-        func_L01_004AA7E8(b, 1);
-        b->flags |= 2;
-        a0->state = 1;
+    if (moby->state == 0) {
+        M_003F09D0 *first_hidden;
+        M_003F09D0 *second_hidden;
+        moby->f30 = 0xFF;
+        first_hidden = &D_L20_001E029C[pvars[3]];
+        first_hidden->f98 = 0;
+        first_hidden->flags = (first_hidden->flags | 0x41) & ~0x1000;
+        func_L01_004AA7E8(first_hidden, 1);
+        first_hidden->flags |= 2;
+        second_hidden = &D_L20_001E029C[pvars[4]];
+        second_hidden->f98 = 0;
+        second_hidden->flags = (second_hidden->flags | 0x41) & ~0x1000;
+        func_L01_004AA7E8(second_hidden, 1);
+        second_hidden->flags |= 2;
+        moby->state = 1;
     }
-    if (a0->state == 1) {
-        M_003F09D0 *m = &D_L20_001E029C[v[0]];
-        if (m == 0 || m->state == 0xFE || m->state == 0xFD) {
-            M_003F09D0 *a;
-            M_003F09D0 *b;
-            R_003F09D0 *c;
-            func_L01_00456230(&D_L20_001E029C[v[1]], 1);
-            c = &D_L20_001E0380[v[2]];
-            func_L01_004F50C8(c->a, c->b, 0, 1);
-            a = &D_L20_001E029C[v[3]];
-            a->flags &= ~0x41;
-            a->flags |= a->pclass->f44 & 0x1000;
-            a->f98 = a->pclass->f10;
-            a->flags &= ~2;
-            b = &D_L20_001E029C[v[4]];
-            b->flags &= ~0x41;
-            b->flags |= b->pclass->f44 & 0x1000;
-            b->f98 = b->pclass->f10;
-            b->flags &= ~2;
-            a0->state = 2;
+    if (moby->state == 1) {
+        M_003F09D0 *watched = &D_L20_001E029C[pvars[0]];
+        if (watched == 0 || watched->state == 0xFE || watched->state == 0xFD) {
+            M_003F09D0 *first_hidden;
+            M_003F09D0 *second_hidden;
+            R_003F09D0 *cuboid;
+            func_L01_00456230(&D_L20_001E029C[pvars[1]], 1);
+            cuboid = &D_L20_001E0380[pvars[2]];
+            func_L01_004F50C8(cuboid->a, cuboid->b, 0, 1);
+            first_hidden = &D_L20_001E029C[pvars[3]];
+            first_hidden->flags &= ~0x41;
+            first_hidden->flags |= first_hidden->pclass->f44 & 0x1000;
+            first_hidden->f98 = first_hidden->pclass->f10;
+            first_hidden->flags &= ~2;
+            second_hidden = &D_L20_001E029C[pvars[4]];
+            second_hidden->flags &= ~0x41;
+            second_hidden->flags |= second_hidden->pclass->f44 & 0x1000;
+            second_hidden->f98 = second_hidden->pclass->f10;
+            second_hidden->flags &= ~2;
+            moby->state = 2;
         }
     }
 }

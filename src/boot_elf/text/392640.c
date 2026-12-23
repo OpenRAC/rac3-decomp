@@ -13,7 +13,9 @@ extern void (*D_00226A00[])(s32);
 extern unsigned long D_001D07E8[];
 /* localdecomp:start func_00392640 */
 extern unsigned long D_001D07E8[];
-void func_00392640(s32 arg0, long arg1, long arg2) {
-    D_001D07E8[0] = arg0 | (arg1 << 8) | (arg2 << 0x10) | (unsigned long)0x80000000;
+/* Sets the color of the full-screen fill packet (D_001D07B0): red, green and blue, with alpha
+   fixed at 0x80. */
+void func_00392640(s32 red, long green, long blue) {
+    D_001D07E8[0] = red | (green << 8) | (blue << 0x10) | (unsigned long)0x80000000;
 }
 /* localdecomp:end func_00392640 */

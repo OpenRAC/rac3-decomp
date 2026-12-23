@@ -175,42 +175,45 @@ extern u32 func_00132888();
 /* localdecomp:start func_00134FD8 */
 typedef struct {
     u8 pad0[0x5A0];
-    u32 f5A0;
-    u32 f5A4;
+    u32 ref_buffer0;
+    u32 idct_buffer0;
     u8 pad5A8[0x6E0 - 0x5A8];
-    u32 f6E0;
-    u32 f6E4;
+    u32 ref_buffer1;
+    u32 idct_buffer1;
     u8 pad6E8[0x820 - 0x6E8];
-    u32 f820;
+    u32 cur_buffer;
     u8 pad824[0x830 - 0x824];
-    u32 f830;
+    u32 pred_buffer;
     u8 pad834[0x87C - 0x834];
-    s32 f87C;
+    s32 buffer_type;
 } O_134FD8;
 extern char D_00151FF0[];
 extern s32 func_0013A0F8();
 
-void func_00134FD8(O_134FD8 *o)
+/* Marks the IPU as MPEG-1 and assigns the reference, IDCT and prediction buffers, either at
+   fixed scratchpad addresses (type 0) or inside the decoder's work area through uncached
+   addresses (type 1). Other types are reported as errors. */
+void func_00134FD8(O_134FD8 *dec)
 {
     *(volatile u32 *)0x10002010 = (*(volatile u32 *)0x10002010 & 0xFF7FFFFF) | 0x800000;
-    if (o->f87C == 0) {
-        u32 a = 0x70000000;
-        u32 b = 0x70003600;
-        o->f830 = b;
-        o->f5A0 = a;
-        o->f5A4 = 0x70001800;
-        o->f6E0 = 0x70001B00;
-        o->f6E4 = 0x70003300;
-        o->f820 = 0;
-    } else if (o->f87C == 1) {
-        o->f830 = (u32)o + 0xE80;
-        o->f5A4 = (((u32)o + 0x880) & 0xFFFFFFF) | 0x30000000;
-        o->f6E4 = (((u32)o + 0xB80) & 0xFFFFFFF) | 0x30000000;
-        o->f5A0 = 0;
-        o->f6E0 = 0;
-        o->f820 = 0;
+    if (dec->buffer_type == 0) {
+        u32 ref_buffer = 0x70000000;
+        u32 pred_buffer = 0x70003600;
+        dec->pred_buffer = pred_buffer;
+        dec->ref_buffer0 = ref_buffer;
+        dec->idct_buffer0 = 0x70001800;
+        dec->ref_buffer1 = 0x70001B00;
+        dec->idct_buffer1 = 0x70003300;
+        dec->cur_buffer = 0;
+    } else if (dec->buffer_type == 1) {
+        dec->pred_buffer = (u32)dec + 0xE80;
+        dec->idct_buffer0 = (((u32)dec + 0x880) & 0xFFFFFFF) | 0x30000000;
+        dec->idct_buffer1 = (((u32)dec + 0xB80) & 0xFFFFFFF) | 0x30000000;
+        dec->ref_buffer0 = 0;
+        dec->ref_buffer1 = 0;
+        dec->cur_buffer = 0;
     } else {
-        func_0013A0F8(o, D_00151FF0);
+        func_0013A0F8(dec, D_00151FF0);
     }
 }
 /* localdecomp:end func_00134FD8 */

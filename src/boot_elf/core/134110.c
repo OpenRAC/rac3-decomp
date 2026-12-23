@@ -79,17 +79,17 @@ typedef struct {
     u8 pad0[0xE8];
     s32 xE8;            /* 0xE8 */
     u8 padEC[0x134 - 0xEC];
-    u32 x134;           /* 0x134 horizontal size */
-    s32 x138;           /* 0x138 vertical size */
+    u32 width;          /* 0x134 horizontal size */
+    s32 height;         /* 0x138 vertical size */
     u8 pad13C[0x144 - 0x13C];
-    u32 x144;           /* 0x144 bit rate */
-    u32 x148;           /* 0x148 vbv buffer size */
+    u32 bit_rate;        /* 0x144 bit rate */
+    u32 vbv_buffer_size; /* 0x148 vbv buffer size */
     u8 pad14C[0x828 - 0x14C];
     s32 x828;           /* 0x828 */
     u32 x82C;           /* 0x82C */
     u8 pad830[0x850 - 0x830];
-    u32 x850;           /* 0x850 load intra matrix */
-    u32 x854;           /* 0x854 load non-intra matrix */
+    u32 load_intra_matrix;     /* 0x850 load intra matrix */
+    u32 load_non_intra_matrix; /* 0x854 load non-intra matrix */
     u8 pad858[0x868 - 0x858];
     void *x868;         /* 0x868 */
 } S_134110;
@@ -97,45 +97,51 @@ typedef struct {
 typedef struct {
     s32 type;
     s32 pad4;
-    long f8;
-    long f10;
+    long pts;
+    long dts;
 } Cb_134110;
 
-static __inline__ void cmd_134110(S_134110 *p, u32 cmd) {
+/* Sends a command to the IPU and records its type, noting whether it leaves look-ahead bits to
+   be fetched again. */
+static __inline__ void cmd_134110(S_134110 *dec, u32 cmd) {
     *(volatile u32 *)0x10002000 = cmd;
-    p->x82C = cmd & 0xF0000000;
-    if (p->x82C == 0x20000000 || p->x82C == 0x30000000 || p->x82C == 0x40000000) {
-        p->x828 = 0;
+    dec->x82C = cmd & 0xF0000000;
+    if (dec->x82C == 0x20000000 || dec->x82C == 0x30000000 || dec->x82C == 0x40000000) {
+        dec->x828 = 0;
     } else {
-        p->x828 = 1;
+        dec->x828 = 1;
     }
 }
 
-static __inline__ void defmat_134110(S_134110 *p, u8 *mat, u32 cmd) {
+/* Loads a default quantizer matrix into the IPU: stops the stream DMA callback, sends the 64
+   bytes at mat through the input FIFO, issues cmd, then restarts the callback. */
+static __inline__ void defmat_134110(S_134110 *dec, u8 *matrix, u32 cmd) {
     extern s32 func_00135D50();
     extern void func_00134BC8();
-    Cb_134110 cb;
-    s32 r;
+    Cb_134110 event;
+    s32 interrupts_were_on;
 
-    cb.type = 2;
-    func_00135D50(p->x868, &cb);
-    func_00134BC8(p);
+    event.type = 2;
+    func_00135D50(dec->x868, &event);
+    func_00134BC8(dec);
     *(volatile u32 *)0x10002000 = 0;
-    func_00134BC8(p);
-    r = func_00124920();
-    *(volatile u32 *)0x1000B410 = (u32)mat & 0x0FFFFFFF;
+    func_00134BC8(dec);
+    interrupts_were_on = func_00124920();
+    *(volatile u32 *)0x1000B410 = (u32)matrix & 0x0FFFFFFF;
     *(volatile u32 *)0x1000B420 = 4;
     *(volatile u32 *)0x1000B400 = 0x101;
-    if (r) {
+    if (interrupts_were_on) {
         func_00124970_00133BB8();
     }
-    cmd_134110(p, cmd);
-    func_00134BC8(p);
-    cb.type = 3;
-    func_00135D50(p->x868, &cb);
+    cmd_134110(dec, cmd);
+    func_00134BC8(dec);
+    event.type = 3;
+    func_00135D50(dec->x868, &event);
 }
 
-void func_00134110(S_134110 *p) {
+/* Parses a sequence header: picture size, bit rate, buffer size and the two quantizer matrices
+   (loading the defaults when absent), then the extensions, and sizes the frame buffers. */
+void func_00134110(S_134110 *dec) {
     extern u32 func_00132888();
     extern void func_00134BC8();
     extern void func_001349F8();
@@ -143,33 +149,33 @@ void func_00134110(S_134110 *p) {
     extern char D_00151E48[];
     extern u8 D_00141640[];
     extern u8 D_00141680[];
-    u32 v;
+    u32 bits;
 
-    p->xE8 = 0;
-    v = func_00132888(p, 32);
-    p->x134 = v >> 20;
-    p->x138 = (v >> 8) & 0xFFF;
-    if (p->x138 > 2800) {
-        func_0013A0F8(p, D_00151E48);
+    dec->xE8 = 0;
+    bits = func_00132888(dec, 32);
+    dec->width = bits >> 20;
+    dec->height = (bits >> 8) & 0xFFF;
+    if (dec->height > 2800) {
+        func_0013A0F8(dec, D_00151E48);
     }
-    v = func_00132888(p, 30);
-    p->x144 = v >> 12;
-    p->x148 = (v >> 1) & 0x3FF;
-    if ((p->x850 = func_00132888(p, 1)) != 0) {
-        func_00134BC8(p);
-        cmd_134110(p, 0x50000000);
-        func_00134BC8(p);
+    bits = func_00132888(dec, 30);
+    dec->bit_rate = bits >> 12;
+    dec->vbv_buffer_size = (bits >> 1) & 0x3FF;
+    if ((dec->load_intra_matrix = func_00132888(dec, 1)) != 0) {
+        func_00134BC8(dec);
+        cmd_134110(dec, 0x50000000);
+        func_00134BC8(dec);
     } else {
-        defmat_134110(p, D_00141640, 0x50000000);
+        defmat_134110(dec, D_00141640, 0x50000000);
     }
-    if ((p->x854 = func_00132888(p, 1)) != 0) {
-        func_00134BC8(p);
-        cmd_134110(p, 0x58000000);
-        func_00134BC8(p);
+    if ((dec->load_non_intra_matrix = func_00132888(dec, 1)) != 0) {
+        func_00134BC8(dec);
+        cmd_134110(dec, 0x58000000);
+        func_00134BC8(dec);
     } else {
-        defmat_134110(p, D_00141680, 0x58000000);
+        defmat_134110(dec, D_00141680, 0x58000000);
     }
-    func_001349F8(p);
-    func_00133DF8(p->x868);
+    func_001349F8(dec);
+    func_00133DF8(dec->x868);
 }
 /* localdecomp:end func_00134110 */

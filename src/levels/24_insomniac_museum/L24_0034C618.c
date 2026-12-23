@@ -13,43 +13,45 @@ extern f32 func_0038CF38(void *, void *);
 extern void func_0038D308(void *, void *);
 extern void func_003C7DD8(char *);
 
-void func_L24_0034C618(char *a0, char *a1, s32 a2, u128_t *a3, s32 flags)
+/* Puts an arm link at the given position and turns it to line up with a joint of the previous
+   link; bits of flags negate the joint's axes. The link copies the previous link's hidden state. */
+void func_L24_0034C618(char *parent, char *link, s32 joint, u128_t *position, s32 flags)
 {
-    u128_t w[5];
-    f32 *v = (f32 *)w;
+    u128_t work[5];
+    f32 *values = (f32 *)work;
     f32 dist;
-    char *pp;
+    char *link_position;
 
-    w[0] = *a3;
-    func_003C2EC0(a0, a2, &v[4]);
-    pp = a1 + 0x10;
-    *(u128_t *)(a1 + 0x10) = w[0];
+    work[0] = *position;
+    func_003C2EC0(parent, joint, &values[4]);
+    link_position = link + 0x10;
+    *(u128_t *)(link + 0x10) = work[0];
     if (flags & 1) {
-        func_0038CE20(&v[4], &v[4], -1.0f);
+        func_0038CE20(&values[4], &values[4], -1.0f);
     }
     if (flags & 2) {
-        func_0038CE20(&v[8], &v[8], -1.0f);
+        func_0038CE20(&values[8], &values[8], -1.0f);
     }
     if (flags & 4) {
-        func_0038CE20(&v[12], &v[12], -1.0f);
+        func_0038CE20(&values[12], &values[12], -1.0f);
     }
-    func_003C6FE0(a1);
-    if ((*(u16 *)(a1 + 0x34) & 4) == 0) {
-        func_003C7C38(a1);
+    func_003C6FE0(link);
+    if ((*(u16 *)(link + 0x34) & 4) == 0) {
+        func_003C7C38(link);
     }
-    *(f32 *)(a1 + 0xF8) = func_0038D160(v[16] - *(f32 *)(a1 + 0x10), v[17] - *(f32 *)(a1 + 0x14));
-    *(f32 *)(a1 + 0xF8) = func_0038DAB8(*(f32 *)(a1 + 0xF8), 3.1415927f);
-    dist = func_0038CF38(pp, &v[16]);
-    *(f32 *)(a1 + 0xF4) = func_0038D160(dist, v[18] - *(f32 *)(a1 + 0x18));
-    *(f32 *)(a1 + 0xF0) = 1.5707964f;
-    func_0038D308(a1 + 0xC0, a1 + 0xF0);
-    func_003C7DD8(a1);
-    if (*(u16 *)(a0 + 0x34) & 1) {
-        *(u16 *)(a1 + 0x34) |= 0x41;
+    *(f32 *)(link + 0xF8) = func_0038D160(values[16] - *(f32 *)(link + 0x10), values[17] - *(f32 *)(link + 0x14));
+    *(f32 *)(link + 0xF8) = func_0038DAB8(*(f32 *)(link + 0xF8), 3.1415927f);
+    dist = func_0038CF38(link_position, &values[16]);
+    *(f32 *)(link + 0xF4) = func_0038D160(dist, values[18] - *(f32 *)(link + 0x18));
+    *(f32 *)(link + 0xF0) = 1.5707964f;
+    func_0038D308(link + 0xC0, link + 0xF0);
+    func_003C7DD8(link);
+    if (*(u16 *)(parent + 0x34) & 1) {
+        *(u16 *)(link + 0x34) |= 0x41;
     } else {
-        *(u16 *)(a1 + 0x34) &= 0xFFBE;
+        *(u16 *)(link + 0x34) &= 0xFFBE;
     }
-    *(u16 *)(a1 + 0x34) |= 6;
+    *(u16 *)(link + 0x34) |= 6;
 }
 /* localdecomp:end func_L24_0034C618 */
 
@@ -57,32 +59,34 @@ void func_L24_0034C618(char *a0, char *a1, s32 a2, u128_t *a3, s32 flags)
 extern void func_003C2F58(void *, s32, void *);
 extern void func_L24_0034C8D0(void *, void *, void *);
 
-void func_L24_0034C7A8(u8 *obj) {
-    u8 a[16];
-    u8 b[16];
-    u8 *s = *(u8 **)(obj + 0x68);
+/* Draw callback of the chain-arm walker: scrolls the beam texture and draws a beam between each
+   pair of neighboring links of both arms. */
+void func_L24_0034C7A8(u8 *moby) {
+    u8 from[16];
+    u8 to[16];
+    u8 *pvars = *(u8 **)(moby + 0x68);
     s32 i;
     s32 j;
-    void **pa;
-    void **pb;
-    f32 f;
+    void **left_links;
+    void **right_links;
+    f32 scroll;
 
-    f = *(f32 *)(s + 0x580) + 0.1f;
-    *(f32 *)(s + 0x580) = f;
-    if (f >= 4.0f) {
-        *(f32 *)(s + 0x580) = f - 4.0f;
+    scroll = *(f32 *)(pvars + 0x580) + 0.1f;
+    *(f32 *)(pvars + 0x580) = scroll;
+    if (scroll >= 4.0f) {
+        *(f32 *)(pvars + 0x580) = scroll - 4.0f;
     }
-    pa = (void **)(s + 0x540);
-    pb = (void **)(s + 0x560);
+    left_links = (void **)(pvars + 0x540);
+    right_links = (void **)(pvars + 0x560);
     for (i = 1; i < 5; i++) {
-        func_003C2F58(pa[i - 1], 0, a);
-        func_003C2F58(pa[i], 1, b);
-        func_L24_0034C8D0(obj, a, b);
+        func_003C2F58(left_links[i - 1], 0, from);
+        func_003C2F58(left_links[i], 1, to);
+        func_L24_0034C8D0(moby, from, to);
     }
     for (j = 1; j < 5; j++) {
-        func_003C2F58(pb[j - 1], 0, a);
-        func_003C2F58(pb[j], 1, b);
-        func_L24_0034C8D0(obj, a, b);
+        func_003C2F58(right_links[j - 1], 0, from);
+        func_003C2F58(right_links[j], 1, to);
+        func_L24_0034C8D0(moby, from, to);
     }
 }
 /* localdecomp:end func_L24_0034C7A8 */
@@ -106,115 +110,119 @@ extern void func_003D2DA0(void *, s32, s32);
 extern void func_0038CF68(void *, void *, f32);
 extern void func_0038CE90(void *, void *, void *);
 
+/* Returns the VU0 difference of the two vectors (vec_sub_ba). */
 static __inline__ V_34C8D0 vsub_34C8D0(V_34C8D0 *a, V_34C8D0 *b) {
-    V_34C8D0 r;
-    vec_sub_ba(&r, a, b);
-    return r;
+    V_34C8D0 result;
+    vec_sub_ba(&result, a, b);
+    return result;
 }
 
+/* Returns the VU0 sum of the two vectors (vec_add_ba). */
 static __inline__ V_34C8D0 vadd_34C8D0(V_34C8D0 *a, V_34C8D0 *b) {
-    V_34C8D0 r;
-    vec_add_ba(&r, a, b);
-    return r;
+    V_34C8D0 result;
+    vec_add_ba(&result, a, b);
+    return result;
 }
 
-void func_L24_0034C8D0(void *obj, void *pa, void *pb) {
-    V_34C8D0 a = *(V_34C8D0 *)pa;
-    V_34C8D0 b = *(V_34C8D0 *)pb;
-    Q_34C8D0 q;
+/* Draws one beam segment between two points as two camera-facing textured strips, the second
+   half as wide in its own color, with the texture scrolled by pvars+0x580. */
+void func_L24_0034C8D0(void *moby, void *start, void *end) {
+    V_34C8D0 from = *(V_34C8D0 *)start;
+    V_34C8D0 to = *(V_34C8D0 *)end;
+    Q_34C8D0 quad;
     char buf[32];
-    V_34C8D0 e;
-    V_34C8D0 f;
-    V_34C8D0 d;
-    V_34C8D0 *ap = &a;
-    V_34C8D0 *bp = &b;
-    u8 *s = *(u8 **)((u8 *)obj + 0x68);
-    s32 c;
+    V_34C8D0 from_side;
+    V_34C8D0 to_side;
+    V_34C8D0 along;
+    V_34C8D0 *from_ptr = &from;
+    V_34C8D0 *to_ptr = &to;
+    u8 *pvars = *(u8 **)((u8 *)moby + 0x68);
+    s32 color;
     s32 i;
 
-    func_003D93B0(&q, 0xE, 1, 0x80);
-    c = D_L24_001DD3A8;
-    q.c[3] = c;
-    q.c[2] = c;
-    q.c[1] = c;
-    q.c[0] = c;
-    q.uv[0].u = 0.0f;
-    q.uv[0].v = 0.0f;
-    q.uv[1].u = 0.0f;
-    q.uv[1].v = 1.0f;
-    q.uv[2].u = 1.0f;
-    q.uv[2].v = 0.0f;
-    q.uv[3].u = 1.0f;
-    q.uv[3].v = 1.0f;
+    func_003D93B0(&quad, 0xE, 1, 0x80);
+    color = D_L24_001DD3A8;
+    quad.c[3] = color;
+    quad.c[2] = color;
+    quad.c[1] = color;
+    quad.c[0] = color;
+    quad.uv[0].u = 0.0f;
+    quad.uv[0].v = 0.0f;
+    quad.uv[1].u = 0.0f;
+    quad.uv[1].v = 1.0f;
+    quad.uv[2].u = 1.0f;
+    quad.uv[2].v = 0.0f;
+    quad.uv[3].u = 1.0f;
+    quad.uv[3].v = 1.0f;
     for (i = 0; i < 4; i++) {
-        q.uv[i].u -= *(f32 *)(s + 0x580);
-        if (q.uv[i].u <= 7.0f) {
-            q.uv[i].u += 7.0f;
+        quad.uv[i].u -= *(f32 *)(pvars + 0x580);
+        if (quad.uv[i].u <= 7.0f) {
+            quad.uv[i].u += 7.0f;
         }
     }
-    vec_sub_ba(&d, ap, bp);
-    func_0038CF68(&d, &d, 1.0f);
-    vec_sub_ba(&e, ap, &D_L24_001E2180);
-    vec_sub_ba(&f, bp, &D_L24_001E2180);
-    func_0038CE90(&e, &e, &d);
-    func_0038CF68(&e, &e, D_L24_001DD3B0);
-    func_0038CE90(&f, &f, &d);
-    func_0038CF68(&f, &f, D_L24_001DD3B4);
+    vec_sub_ba(&along, from_ptr, to_ptr);
+    func_0038CF68(&along, &along, 1.0f);
+    vec_sub_ba(&from_side, from_ptr, &D_L24_001E2180);
+    vec_sub_ba(&to_side, to_ptr, &D_L24_001E2180);
+    func_0038CE90(&from_side, &from_side, &along);
+    func_0038CF68(&from_side, &from_side, D_L24_001DD3B0);
+    func_0038CE90(&to_side, &to_side, &along);
+    func_0038CF68(&to_side, &to_side, D_L24_001DD3B4);
     {
-        q.p[0] = vsub_34C8D0(ap, &e);
+        quad.p[0] = vsub_34C8D0(from_ptr, &from_side);
     }
     {
-        q.p[1] = vadd_34C8D0(ap, &e);
+        quad.p[1] = vadd_34C8D0(from_ptr, &from_side);
     }
     {
-        q.p[2] = vsub_34C8D0(bp, &f);
+        quad.p[2] = vsub_34C8D0(to_ptr, &to_side);
     }
     {
-        q.p[3] = vadd_34C8D0(bp, &f);
+        quad.p[3] = vadd_34C8D0(to_ptr, &to_side);
     }
-    func_003D2DA0(&q, 0, 0);
+    func_003D2DA0(&quad, 0, 0);
 
-    func_003D93B0(&q, 0xE, 1, 0x80);
-    c = D_L24_001DD3AC;
-    q.c[3] = c;
-    q.c[2] = c;
-    q.c[1] = c;
-    q.c[0] = c;
-    q.uv[0].u = 0.0f;
-    q.uv[0].v = 0.0f;
-    q.uv[1].u = 0.0f;
-    q.uv[1].v = 1.0f;
-    q.uv[2].u = 1.0f;
-    q.uv[2].v = 0.0f;
-    q.uv[3].u = 1.0f;
-    q.uv[3].v = 1.0f;
+    func_003D93B0(&quad, 0xE, 1, 0x80);
+    color = D_L24_001DD3AC;
+    quad.c[3] = color;
+    quad.c[2] = color;
+    quad.c[1] = color;
+    quad.c[0] = color;
+    quad.uv[0].u = 0.0f;
+    quad.uv[0].v = 0.0f;
+    quad.uv[1].u = 0.0f;
+    quad.uv[1].v = 1.0f;
+    quad.uv[2].u = 1.0f;
+    quad.uv[2].v = 0.0f;
+    quad.uv[3].u = 1.0f;
+    quad.uv[3].v = 1.0f;
     for (i = 0; i < 4; i++) {
-        q.uv[i].u -= *(f32 *)(s + 0x580);
-        if (q.uv[i].u <= 7.0f) {
-            q.uv[i].u += 7.0f;
+        quad.uv[i].u -= *(f32 *)(pvars + 0x580);
+        if (quad.uv[i].u <= 7.0f) {
+            quad.uv[i].u += 7.0f;
         }
     }
-    vec_sub_ba(&d, ap, bp);
-    func_0038CF68(&d, &d, 1.0f);
-    vec_sub_ba(&e, ap, &D_L24_001E2180);
-    vec_sub_ba(&f, bp, &D_L24_001E2180);
-    func_0038CE90(&e, &e, &d);
-    func_0038CF68(&e, &e, D_L24_001DD3B0 * 0.5f);
-    func_0038CE90(&f, &f, &d);
-    func_0038CF68(&f, &f, D_L24_001DD3B4 * 0.5f);
+    vec_sub_ba(&along, from_ptr, to_ptr);
+    func_0038CF68(&along, &along, 1.0f);
+    vec_sub_ba(&from_side, from_ptr, &D_L24_001E2180);
+    vec_sub_ba(&to_side, to_ptr, &D_L24_001E2180);
+    func_0038CE90(&from_side, &from_side, &along);
+    func_0038CF68(&from_side, &from_side, D_L24_001DD3B0 * 0.5f);
+    func_0038CE90(&to_side, &to_side, &along);
+    func_0038CF68(&to_side, &to_side, D_L24_001DD3B4 * 0.5f);
     {
-        q.p[0] = vsub_34C8D0(ap, &e);
+        quad.p[0] = vsub_34C8D0(from_ptr, &from_side);
     }
     {
-        q.p[1] = vadd_34C8D0(ap, &e);
+        quad.p[1] = vadd_34C8D0(from_ptr, &from_side);
     }
     {
-        q.p[2] = vsub_34C8D0(bp, &f);
+        quad.p[2] = vsub_34C8D0(to_ptr, &to_side);
     }
     {
-        q.p[3] = vadd_34C8D0(bp, &f);
+        quad.p[3] = vadd_34C8D0(to_ptr, &to_side);
     }
-    func_003D2DA0(&q, 0, 0);
+    func_003D2DA0(&quad, 0, 0);
 }
 /* localdecomp:end func_L24_0034C8D0 */
 
@@ -222,16 +230,18 @@ void func_L24_0034C8D0(void *obj, void *pa, void *pb) {
 void func_0038CAD0(s32);
 void func_0038CB00(s32);
 
-void func_L24_0034CCA0(void *arg0) {
-    s32 temp_s0;
-    u16 temp_v1;
+/* Ticks the two timers at pvars+0x4B0 and +0x4B4 and counts frames in moby+0x96, stopping at
+   0xFFFF. */
+void func_L24_0034CCA0(void *moby) {
+    s32 pvars;
+    u16 frames;
 
-    temp_s0 = *(s32 *)((u8 *)arg0 + 0x68);
-    func_0038CAD0(temp_s0 + 0x4B0);
-    func_0038CB00(temp_s0 + 0x4B4);
-    temp_v1 = *(u16 *)((u8 *)arg0 + 0x96);
-    if (temp_v1 <= 0xFFFEU) {
-        *(u16 *)((u8 *)arg0 + 0x96) = (u16) (temp_v1 + 1);
+    pvars = *(s32 *)((u8 *)moby + 0x68);
+    func_0038CAD0(pvars + 0x4B0);
+    func_0038CB00(pvars + 0x4B4);
+    frames = *(u16 *)((u8 *)moby + 0x96);
+    if (frames <= 0xFFFEU) {
+        *(u16 *)((u8 *)moby + 0x96) = (u16) (frames + 1);
     }
 }
 /* localdecomp:end func_L24_0034CCA0 */

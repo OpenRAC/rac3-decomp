@@ -54,127 +54,131 @@ __asm__(".extern D_L33_001DDC5C, 4");
 extern f32 D_L33_001DDC60;
 __asm__(".extern D_L33_001DDC60, 4");
 
-void func_L33_00353970(u8 *p, u8 *q) {
-    vu0_v4 v;
-    vu0_v4 a;
-    vu0_v4 b;
-    u8 *m;
-    u8 *pv;
-    u8 *r;
-    s32 n;
-    s32 on;
+/* Particle update for goo thrown off a splitting blob: flies with gravity until it hits
+   something, then sticks, shrinks and fades, follows the moby it stuck to and creeps towards a
+   point above its origin. */
+void func_L33_00353970(u8 *particle, u8 *data) {
+    vu0_v4 color;
+    vu0_v4 target;
+    vu0_v4 step;
+    u8 *owner;
+    u8 *pvars;
+    u8 *stuck_to;
+    s32 frames_left;
+    s32 active;
 
-    if (q == 0) return;
-    m = *(u8 **)(q + 0);
-    pv = *(u8 **)(m + 0x68);
-    on = *(s32 *)(q + 4);
-    if (m == 0) return;
-    if (on == 0) return;
+    if (data == 0) return;
+    owner = *(u8 **)(data + 0);
+    pvars = *(u8 **)(owner + 0x68);
+    active = *(s32 *)(data + 4);
+    if (owner == 0) return;
+    if (active == 0) return;
 
-    if (*(u16 *)(q + 0xA) & 1) {
-        f32 ang;
-        f32 s;
-        u8 t;
+    if (*(u16 *)(data + 0xA) & 1) {
+        f32 angle;
+        f32 radius;
+        u8 state;
 
-        ang = func_0038DB48(func_003824E0(0.0f, 6.2831855f));
-        s = D_L33_001DDC14 * *(f32 *)(m + 0xC) * func_003824E0(0.0f, 1.0f) * 0.0009765625f;
-        func_003C2F58(m, 2, p + 0x10);
-        v.x = func_0038D098(ang) * s;
-        v.z = func_0038D0B0(ang) * s;
-        v.y = 0.0f;
-        vec_add_ab(p + 0x10, p + 0x10, &v);
-        t = m[0x20];
-        if (t == 2 || t == 4) {
-            qzero(&a);
-            a.x = *(f32 *)(pv + 0x60) * D_L33_001DDC18;
-            a.z = *(f32 *)(pv + 0x68) * D_L33_001DDC18;
-            func_0038CE20(&a, &a, func_003824E0(1.0f - D_L33_001DDC60, D_L33_001DDC60 + 1.0f));
-            func_0038D890(&a, &a, D_L33_001E2720, func_003824E0(-D_L33_001DDC5C, D_L33_001DDC5C));
-            *(f32 *)(q + 0x10) = a.x;
-            *(f32 *)(q + 0x14) = a.z;
-        } else if (t == 0x42) {
+        angle = func_0038DB48(func_003824E0(0.0f, 6.2831855f));
+        radius = D_L33_001DDC14 * *(f32 *)(owner + 0xC) * func_003824E0(0.0f, 1.0f) * 0.0009765625f;
+        func_003C2F58(owner, 2, particle + 0x10);
+        color.x = func_0038D098(angle) * radius;
+        color.z = func_0038D0B0(angle) * radius;
+        color.y = 0.0f;
+        vec_add_ab(particle + 0x10, particle + 0x10, &color);
+        state = owner[0x20];
+        if (state == 2 || state == 4) {
+            qzero(&target);
+            target.x = *(f32 *)(pvars + 0x60) * D_L33_001DDC18;
+            target.z = *(f32 *)(pvars + 0x68) * D_L33_001DDC18;
+            func_0038CE20(&target, &target, func_003824E0(1.0f - D_L33_001DDC60, D_L33_001DDC60 + 1.0f));
+            func_0038D890(&target, &target, D_L33_001E2720, func_003824E0(-D_L33_001DDC5C, D_L33_001DDC5C));
+            *(f32 *)(data + 0x10) = target.x;
+            *(f32 *)(data + 0x14) = target.z;
+        } else if (state == 0x42) {
             f32 k;
-            func_0038CF68(&b, &v, D_L33_001DDAE0[0x1761 - *(s16 *)(m + 0xAA)]
+            func_0038CF68(&step, &color, D_L33_001DDAE0[0x1761 - *(s16 *)(owner + 0xAA)]
                 * func_003824E0(1.0f - D_L33_001DDC60, D_L33_001DDC60 + 1.0f));
             k = D_L33_001DD964;
-            *(f32 *)(q + 0x10) = b.x + k * *(f32 *)(pv + 0x60);
-            *(f32 *)(q + 0x14) = b.z + k * *(f32 *)(pv + 0x68);
+            *(f32 *)(data + 0x10) = step.x + k * *(f32 *)(pvars + 0x60);
+            *(f32 *)(data + 0x14) = step.z + k * *(f32 *)(pvars + 0x68);
         }
-        if (*(s32 *)(pv + 0xA8) != 0) {
-            *(s32 *)(p + 4) = 0x80000000;
+        if (*(s32 *)(pvars + 0xA8) != 0) {
+            *(s32 *)(particle + 4) = 0x80000000;
         } else {
-            *(s32 *)(p + 4) = func_L30_0034DBA0(D_L33_001DDC1C, D_L33_001DDC20);
+            *(s32 *)(particle + 4) = func_L30_0034DBA0(D_L33_001DDC1C, D_L33_001DDC20);
         }
-        *(f32 *)(p + 0xC) = func_003824E0(D_L33_001DDC2C, D_L33_001DDC28);
-        *(s16 *)(q + 0xC) = 0;
+        *(f32 *)(particle + 0xC) = func_003824E0(D_L33_001DDC2C, D_L33_001DDC28);
+        *(s16 *)(data + 0xC) = 0;
     }
 
-    if ((D_L33_001DF6C0 & D_L33_001DDC54) == (((s32)p >> 8) & D_L33_001DDC54)) {
-        if (func_L30_0034D8D8(p + 0x10, 1.1f) == 0) {
-            *(s16 *)(p + 0xA) = 0;
+    /* The screen and collision tests are spread over frames by the particle's address. */
+    if ((D_L33_001DF6C0 & D_L33_001DDC54) == (((s32)particle >> 8) & D_L33_001DDC54)) {
+        if (func_L30_0034D8D8(particle + 0x10, 1.1f) == 0) {
+            *(s16 *)(particle + 0xA) = 0;
         }
-        v = *(vu0_v4 *)(p + 0x10);
-        v.x += *(f32 *)(q + 0x10);
-        v.z += *(f32 *)(q + 0x14);
-        if (*(s16 *)(q + 0xC) == 0 && func_L01_003FB640(p + 0x10, 0, m, D_L33_001DDC58) != 0) {
-            qzero(&b);
-            b.x = *(f32 *)(q + 0x10);
-            b.z = *(f32 *)(q + 0x14);
-            vec_sub_ab(&a, D_L33_001E9600 + 0x20, p + 0x10);
-            if (0.0f < func_0038CE68(&a, &b)) {
-                u8 *o;
-                *(s16 *)(q + 0xC) = 1;
-                p[8] = q[0xE];
-                p[2] = D_L33_0021F76C[D_L33_001DDC44];
-                o = *(u8 **)(D_L33_001E9600 + 0x18);
-                *(u8 **)(q + 0x1C) = o;
-                if (o != 0) {
-                    *(f32 *)(q + 0x10) = *(f32 *)(o + 0x10);
-                    *(f32 *)(q + 0x14) = *(f32 *)(o + 0x18);
+        color = *(vu0_v4 *)(particle + 0x10);
+        color.x += *(f32 *)(data + 0x10);
+        color.z += *(f32 *)(data + 0x14);
+        if (*(s16 *)(data + 0xC) == 0 && func_L01_003FB640(particle + 0x10, 0, owner, D_L33_001DDC58) != 0) {
+            qzero(&step);
+            step.x = *(f32 *)(data + 0x10);
+            step.z = *(f32 *)(data + 0x14);
+            vec_sub_ab(&target, D_L33_001E9600 + 0x20, particle + 0x10);
+            if (0.0f < func_0038CE68(&target, &step)) {
+                u8 *hit_moby;
+                *(s16 *)(data + 0xC) = 1;
+                particle[8] = data[0xE];
+                particle[2] = D_L33_0021F76C[D_L33_001DDC44];
+                hit_moby = *(u8 **)(D_L33_001E9600 + 0x18);
+                *(u8 **)(data + 0x1C) = hit_moby;
+                if (hit_moby != 0) {
+                    *(f32 *)(data + 0x10) = *(f32 *)(hit_moby + 0x10);
+                    *(f32 *)(data + 0x14) = *(f32 *)(hit_moby + 0x18);
                 }
             }
         }
     }
 
-    if (*(s16 *)(q + 0xC) == 0) {
-        *(f32 *)(q + 0x14) += D_L33_001DDC50;
-        *(f32 *)(p + 0x10) += *(f32 *)(q + 0x10);
-        *(f32 *)(p + 0x18) += *(f32 *)(q + 0x14);
+    if (*(s16 *)(data + 0xC) == 0) {
+        *(f32 *)(data + 0x14) += D_L33_001DDC50;
+        *(f32 *)(particle + 0x10) += *(f32 *)(data + 0x10);
+        *(f32 *)(particle + 0x18) += *(f32 *)(data + 0x14);
         {
-            f32 ang = func_0038D160(*(f32 *)(q + 0x10), *(f32 *)(q + 0x14));
-            *(u16 *)(p + 0xA) += 1;
-            p[8] = (1.0f - ang / 6.2831855f) * 256.0f;
+            f32 angle = func_0038D160(*(f32 *)(data + 0x10), *(f32 *)(data + 0x14));
+            *(u16 *)(particle + 0xA) += 1;
+            particle[8] = (1.0f - angle / 6.2831855f) * 256.0f;
         }
         return;
     }
 
-    r = *(u8 **)(q + 0x1C);
-    if ((*(s32 *)(p + 4) & 0xFFFFFF) == 0) {
-        *(s16 *)(p + 0xA) = 0;
+    stuck_to = *(u8 **)(data + 0x1C);
+    if ((*(s32 *)(particle + 4) & 0xFFFFFF) == 0) {
+        *(s16 *)(particle + 0xA) = 0;
     }
-    n = *(s16 *)(p + 0xA);
-    *(f32 *)(p + 0xC) *= (f32)n / (f32)(n + 1);
-    func_L33_00344F88(&v, *(s32 *)(p + 4));
-    n = *(s16 *)(p + 0xA);
-    func_0038CE20(&v, &v, (f32)n / (f32)(n + 1));
-    func_L33_003453C8(p + 4, &v);
-    if (r == 0) return;
-    *(f32 *)(p + 0x10) += *(f32 *)(r + 0x10) - *(f32 *)(q + 0x10);
-    *(f32 *)(q + 0x10) = *(f32 *)(r + 0x10);
-    *(f32 *)(p + 0x18) += *(f32 *)(r + 0x18) - *(f32 *)(q + 0x14);
-    *(f32 *)(q + 0x14) = *(f32 *)(r + 0x18);
-    if (r[0x20] >= 0xFD) {
-        *(s16 *)(p + 0xA) = 0;
+    frames_left = *(s16 *)(particle + 0xA);
+    *(f32 *)(particle + 0xC) *= (f32)frames_left / (f32)(frames_left + 1);
+    func_L33_00344F88(&color, *(s32 *)(particle + 4));
+    frames_left = *(s16 *)(particle + 0xA);
+    func_0038CE20(&color, &color, (f32)frames_left / (f32)(frames_left + 1));
+    func_L33_003453C8(particle + 4, &color);
+    if (stuck_to == 0) return;
+    *(f32 *)(particle + 0x10) += *(f32 *)(stuck_to + 0x10) - *(f32 *)(data + 0x10);
+    *(f32 *)(data + 0x10) = *(f32 *)(stuck_to + 0x10);
+    *(f32 *)(particle + 0x18) += *(f32 *)(stuck_to + 0x18) - *(f32 *)(data + 0x14);
+    *(f32 *)(data + 0x14) = *(f32 *)(stuck_to + 0x18);
+    if (stuck_to[0x20] >= 0xFD) {
+        *(s16 *)(particle + 0xA) = 0;
     }
-    a = *(vu0_v4 *)(r + 0x10);
-    a.z += func_L30_0034CE78(r);
-    vec_sub_ba(&b, &a, p + 0x10);
-    if (func_0038CEA8(&b) < D_L33_001DDC38) {
-        *(vu0_v4 *)(p + 0x10) = a;
+    target = *(vu0_v4 *)(stuck_to + 0x10);
+    target.z += func_L30_0034CE78(stuck_to);
+    vec_sub_ba(&step, &target, particle + 0x10);
+    if (func_0038CEA8(&step) < D_L33_001DDC38) {
+        *(vu0_v4 *)(particle + 0x10) = target;
         return;
     }
-    func_0038CF68(&b, &b, D_L33_001DDC38);
-    vec_add_ab(p + 0x10, p + 0x10, &b);
+    func_0038CF68(&step, &step, D_L33_001DDC38);
+    vec_add_ab(particle + 0x10, particle + 0x10, &step);
 }
 /* localdecomp:end func_L33_00353970 */
 
@@ -190,21 +194,21 @@ typedef struct {
 typedef struct {
     u8 pad0[3];
     u8 f3;
-    s32 f4;
+    s32 color;
     u8 pad8[2];
-    s16 fA;
-    s32 fC;
-    V_00353EF0 a;
-    V_00353EF0 b;
+    s16 frames_left;
+    s32 end_color;
+    V_00353EF0 tail;
+    V_00353EF0 head;
 } B_00353EF0;
 
 typedef struct {
     u8 *moby;
     u8 pad4[4];
-    u8 f8;
+    u8 lifetime;
     u8 flags;
     u8 padA[2];
-    f32 fC;
+    f32 last_x;
 } C_00353EF0;
 
 extern u8 D_L33_001E18B8[] __attribute__((section(".sdata")));
@@ -231,112 +235,115 @@ __asm__(".extern D_L33_001DDCAC, 4");
 extern u8 D_L33_001DDCB0;
 __asm__(".extern D_L33_001DDCB0, 1");
 
-void func_L33_00353EF0(B_00353EF0 *b, C_00353EF0 *c) {
-    u8 *m;
-    u8 *t;
-    s32 col;
-    u8 st;
+/* Particle update for the slime trail a moving splitting blob leaves (probably): a two-ended
+   strip on the floor that stretches behind the blob until it is too long or the blob stops, then
+   settles and narrows. */
+void func_L33_00353EF0(B_00353EF0 *trail, C_00353EF0 *data) {
+    u8 *owner;
+    u8 *emitter;
+    s32 color;
+    u8 state;
 
-    if (c == 0) {
+    if (data == 0) {
         return;
     }
-    m = c->moby;
-    t = D_L33_001E18B8;
-    if (m == 0) {
+    owner = data->moby;
+    emitter = D_L33_001E18B8;
+    if (owner == 0) {
         return;
     }
-    if (*(s16 *)(m + 0xAA) < 0x175F) {
+    if (*(s16 *)(owner + 0xAA) < 0x175F) {
         return;
     }
-    if (*(s16 *)(m + 0xAA) >= 0x1762) {
+    if (*(s16 *)(owner + 0xAA) >= 0x1762) {
         return;
     }
-    if (t == 0) {
+    if (emitter == 0) {
         return;
     }
-    if (c->flags & 1) {
-        f32 x;
-        f32 h;
-        f32 d;
-        f32 w;
-        s32 n;
+    if (data->flags & 1) {
+        f32 edge_x;
+        f32 owner_scale;
+        f32 start_x;
+        f32 width;
+        s32 lifetime;
 
-        b->a = *(V_00353EF0 *)(m + 0x10);
-        h = *(f32 *)(m + 0xC);
-        x = b->a.x;
-        if (func_L33_003534E0(m)) {
-            d = x + h * 0.00024414062f;
+        trail->tail = *(V_00353EF0 *)(owner + 0x10);
+        owner_scale = *(f32 *)(owner + 0xC);
+        edge_x = trail->tail.x;
+        if (func_L33_003534E0(owner)) {
+            start_x = edge_x + owner_scale * 0.00024414062f;
         } else {
-            d = x + -h * 0.00024414062f;
+            start_x = edge_x + -owner_scale * 0.00024414062f;
         }
-        b->a.x = d;
-        *(vu0_q *)&b->b = *(vu0_q *)&b->a;
-        c->fC = *(f32 *)(m + 0x10);
-        w = D_L33_001DDC98[0x1761 - *(s16 *)(m + 0xAA)];
-        b->a.w = w;
-        n = w / D_L33_001DDCA8;
-        b->a.z += w * 0.5f;
-        b->b.z += w * 0.5f;
-        c->f8 = D_L33_001DDCB0 + n / 4;
-        b->fA = c->f8 * 4;
-        b->f3 = t[0x10];
+        trail->tail.x = start_x;
+        *(vu0_q *)&trail->head = *(vu0_q *)&trail->tail;
+        data->last_x = *(f32 *)(owner + 0x10);
+        width = D_L33_001DDC98[0x1761 - *(s16 *)(owner + 0xAA)];
+        trail->tail.w = width;
+        lifetime = width / D_L33_001DDCA8;
+        trail->tail.z += width * 0.5f;
+        trail->head.z += width * 0.5f;
+        data->lifetime = D_L33_001DDCB0 + lifetime / 4;
+        trail->frames_left = data->lifetime * 4;
+        trail->f3 = emitter[0x10];
     }
-    col = func_0038DBD8(D_L33_001DDC64, D_L33_001DDC68, 1.0f - (b->fA * 0.25f) / c->f8);
-    b->fC = col;
-    b->f4 = col;
-    b->a.y += D_L33_001DDC84;
-    b->b.y += D_L33_001DDC84;
-    if (!(c->flags & 2)) {
-        f32 dist;
+    color = func_0038DBD8(D_L33_001DDC64, D_L33_001DDC68, 1.0f - (trail->frames_left * 0.25f) / data->lifetime);
+    trail->end_color = color;
+    trail->color = color;
+    trail->tail.y += D_L33_001DDC84;
+    trail->head.y += D_L33_001DDC84;
+    if (!(data->flags & 2)) {
+        f32 length;
 
-        f32 x = *(f32 *)(m + 0x10);
-        if (c->fC < x) {
-            b->b.x += x - c->fC;
+        f32 edge_x = *(f32 *)(owner + 0x10);
+        if (data->last_x < edge_x) {
+            trail->head.x += edge_x - data->last_x;
         } else {
-            b->a.x += x - c->fC;
+            trail->tail.x += edge_x - data->last_x;
         }
-        c->fC = *(f32 *)(m + 0x10);
-        dist = func_0038CF00(&b->a, &b->b);
-        if (D_L33_001DDC78 * b->a.w < dist) {
-            c->fC = 0.0f;
-            c->flags |= 2;
+        data->last_x = *(f32 *)(owner + 0x10);
+        length = func_0038CF00(&trail->tail, &trail->head);
+        if (D_L33_001DDC78 * trail->tail.w < length) {
+            data->last_x = 0.0f;
+            data->flags |= 2;
         } else {
-            st = m[0x20];
-            if (st != 1 && st != 5 && st != 6 && st != 12 && st != 13 && st != 14) {
-                c->fC = 0.0f;
-                c->flags |= 2;
+            state = owner[0x20];
+            if (state != 1 && state != 5 && state != 6 && state != 12 && state != 13 && state != 14) {
+                data->last_x = 0.0f;
+                data->flags |= 2;
             }
         }
-        b->b.w = D_L33_001DDC6C;
+        trail->head.w = D_L33_001DDC6C;
     } else {
-        f32 a;
+        f32 age;
 
-        f32 r;
-        a = c->fC + D_L33_001DDC88;
-        if (1.0f < a) {
-            r = 1.0f;
+        f32 settle;
+        age = data->last_x + D_L33_001DDC88;
+        if (1.0f < age) {
+            settle = 1.0f;
         } else {
-            r = a;
+            settle = age;
         }
-        c->fC = r;
-        b->b.w = func_003C4088(D_L33_001DDC6C, D_L33_001DDC70, r);
+        data->last_x = settle;
+        trail->head.w = func_003C4088(D_L33_001DDC6C, D_L33_001DDC70, settle);
     }
     {
-        f32 w;
-        f32 t2;
-        f32 nw;
+        f32 width;
+        f32 narrowed;
+        f32 new_width;
 
-        if (b->a.w > D_L33_001DDCAC || b->fA * D_L33_001DDCA8 <= b->a.w) {
-            t2 = b->a.w - D_L33_001DDCA8;
-            if (t2 < 0.0f) {
-                nw = 0.0f;
+        if (trail->tail.w > D_L33_001DDCAC || trail->frames_left * D_L33_001DDCA8 <= trail->tail.w) {
+            narrowed = trail->tail.w - D_L33_001DDCA8;
+            if (narrowed < 0.0f) {
+                new_width = 0.0f;
             } else {
-                nw = t2;
+                new_width = narrowed;
             }
-            w = (b->a.w - nw) * 0.5f;
-            b->a.w = nw;
-            b->a.z -= w;
-            b->b.z -= w;
+            width = (trail->tail.w - new_width) * 0.5f;
+            trail->tail.w = new_width;
+            trail->tail.z -= width;
+            trail->head.z -= width;
         }
     }
 }

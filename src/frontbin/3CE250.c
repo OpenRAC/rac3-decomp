@@ -26,17 +26,19 @@ extern int D_001D4BB4;
 extern int D_001D4BB0;
 extern int D_001D9BFC;
 /* localdecomp:start func_003CE250 */
+/* Begins sky drawing: reserves a quadword at the DMA write position (remembered in D_001DA600)
+   and clears the first 8 bytes of each of the sky's 16-byte entries. */
 void func_003CE250(void) {
     s32 i;
-    s32 v = D_001DA050;
-    Config_003C8CE0 *c = D_001DA5F0_003CE250;
-    D_001DA600 = v;
-    v += 0x10;
-    D_001DA050 = v;
+    s32 dma_ptr = D_001DA050;
+    Config_003C8CE0 *sky = D_001DA5F0_003CE250;
+    D_001DA600 = dma_ptr;
+    dma_ptr += 0x10;
+    D_001DA050 = dma_ptr;
     D_001D4BB0 = D_001D4BB4;
     D_001D9BFC = 0;
-    for (i = 0; i < c->count; i++) {
-        *(unsigned long *)(c->buffer + i * 16) = 0;
+    for (i = 0; i < sky->count; i++) {
+        *(unsigned long *)(sky->buffer + i * 16) = 0;
     }
 }
 /* localdecomp:end func_003CE250 */

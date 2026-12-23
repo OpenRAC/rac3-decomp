@@ -120,23 +120,26 @@ extern char D_153000[];
 extern s32 func_00120010();
 
 /* localdecomp:start func_00121620 */
-s32 func_00121620(char **pp, s32 *cnt, s32 x) {
-    char *p;
-    if (*cnt == 0) {
+/* Character callback that writes into a bounded string. Stores ch and advances the cursor while
+   room remains, always using the last slot for the terminating zero; a value of 0x100 or more
+   terminates the string and returns 0, otherwise returns 1. */
+s32 func_00121620(char **cursor, s32 *room, s32 ch) {
+    char *dest;
+    if (*room == 0) {
         return 1;
     }
-    if (x < 0x100) {
-        if (*cnt == 1) {
-            x = 0;
+    if (ch < 0x100) {
+        if (*room == 1) {
+            ch = 0;
         }
-        p = *pp;
-        *p = x;
-        p++;
-        *pp = p;
-        *cnt = *cnt - 1;
+        dest = *cursor;
+        *dest = ch;
+        dest++;
+        *cursor = dest;
+        *room = *room - 1;
         return 1;
     }
-    *(*pp) = 0;
+    *(*cursor) = 0;
     return 0;
 }
 /* localdecomp:end func_00121620 */

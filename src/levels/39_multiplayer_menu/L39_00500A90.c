@@ -215,72 +215,75 @@ extern long func_L39_004F1800(void *);
 extern s32 func_L39_00501200(S_00500EC8 *, char *, s32);
 extern s32 func_L39_004BECC0(s32, s32, char *, s32);
 extern s32 *func_L39_004BCDE0(s32, C_00500EC8 *);
-/* get_cert_by_subject: Looks up a certificate or CRL by subject name in the lookup directories: it builds the hashed file names "<hash>.<n>" for each directory, loads each existing file, and then searches the store for the subject.
- * Parameters: self the lookup, mode the object type (1 certificate, 2 CRL), arg the subject name, out receives the found object (two words). Returns 1 when found, else 0. */
+/* get_cert_by_subject: looks up a certificate or CRL by subject name through the lookup's
+   directories: for each directory it tries the hashed file names "<hash>.<n>" in turn until one
+   is missing (certificate files are loaded as they are found), then searches the store for the
+   subject. Parameters: self the lookup, type the object type (1 certificate, 2 CRL), name the
+   subject name, ret_obj receives the found object (two words). Returns 1 when found, else 0. */
 s32 func_L39_00500EC8(S_00500EC8 *self, s32 type, void *name, s32 *ret_obj) {
-    A_00500EC8 a;
-    char st[0x70];
-    C_00500EC8 c;
+    A_00500EC8 stub_cert;
+    char file_stat[0x70];
+    C_00500EC8 wanted;
     s32 result;
     long hash;
-    S_004DB110_00500EC8 *buf_state;
+    S_004DB110_00500EC8 *path_buf;
     L_00500EC8 *dirs;
     s32 i;
-    s32 j;
-    s32 *r;
+    s32 suffix;
+    s32 *found;
 
-    buf_state = 0;
+    path_buf = 0;
     result = 0;
     if (name == 0) {
         return 0;
     }
-    c.mode = type;
+    wanted.mode = type;
     if (type == 1) {
-        a.unk30 = name;
-        a.unk4 = a.unk1C;
-        c.arg = &a;
+        stub_cert.unk30 = name;
+        stub_cert.unk4 = stub_cert.unk1C;
+        wanted.arg = &stub_cert;
     } else if (type != 2) {
         func_L39_004BC6C8(0xB, 0xD8, 0xA5, 0, 0);
         goto end;
     }
-    buf_state = (S_004DB110_00500EC8 *)func_L39_004DB110();
-    if (buf_state == 0) {
+    path_buf = (S_004DB110_00500EC8 *)func_L39_004DB110();
+    if (path_buf == 0) {
         func_L39_004BC6C8(0xB, 0xD8, 0x807, 0, 0);
         goto end;
     }
     dirs = self->list;
     hash = func_L39_004F1800(name);
     for (i = 0; i < dirs->count; i++) {
-        if (func_L39_004DB1C0(buf_state, func_120884(dirs->names[i]) + 0x11) == 0) {
+        if (func_L39_004DB1C0(path_buf, func_120884(dirs->names[i]) + 0x11) == 0) {
             func_L39_004BC6C8(0xB, 0xD8, 0x21, 0, 0);
             goto end;
         }
-        j = 0;
+        suffix = 0;
         for (;;) {
-            func_120048(buf_state->buf, D_L39_004794A8, dirs->names[i], hash, D_L39_004794A0, j);
-            j++;
-            if (func_126A58(buf_state->buf, st) < 0) {
+            func_120048(path_buf->buf, D_L39_004794A8, dirs->names[i], hash, D_L39_004794A0, suffix);
+            suffix++;
+            if (func_126A58(path_buf->buf, file_stat) < 0) {
                 break;
             }
             if (type == 1) {
-                if (func_L39_00501200(self, buf_state->buf, dirs->values[i]) == 0) {
+                if (func_L39_00501200(self, path_buf->buf, dirs->values[i]) == 0) {
                     break;
                 }
             }
         }
         func_L39_004BECC0(5, 0xB, D_L39_004794B8, 0x135);
-        r = func_L39_004BCDE0(self->unk10->unk4, &c);
+        found = func_L39_004BCDE0(self->unk10->unk4, &wanted);
         func_L39_004BECC0(6, 0xB, D_L39_004794B8, 0x138);
-        if (r != 0) {
+        if (found != 0) {
             result = 1;
-            ret_obj[0] = r[0];
-            ret_obj[1] = r[1];
+            ret_obj[0] = found[0];
+            ret_obj[1] = found[1];
             goto end;
         }
     }
 end:
-    if (buf_state != 0) {
-        func_L39_004DB168(buf_state);
+    if (path_buf != 0) {
+        func_L39_004DB168(path_buf);
     }
     return result;
 }

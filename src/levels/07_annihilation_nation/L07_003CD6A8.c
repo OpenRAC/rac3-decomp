@@ -16,30 +16,34 @@ s32 func_L07_003CE858(void *);
 s32 func_L07_003CEA38(void *);
 void func_L07_003CD2E8(void *, s32);
 
-void func_L07_003CD6A8(void *arg0, f32 f1) {
-    void *s = *(void **)((u8 *)arg0 + 0x68);
-    f32 v;
+/* Circles toward the target and, once within the chosen attack's range, joins the group's queue
+   and attacks when first. A positive margin starts the attack directly and makes the robot
+   switch to state 9 if the target gets that much farther out; otherwise it goes through state 11
+   first. */
+void func_L07_003CD6A8(void *moby, f32 margin) {
+    void *vars = *(void **)((u8 *)moby + 0x68);
+    f32 distance;
 
-    func_L07_003CD610(arg0);
-    v = func_L07_003CE2F8(arg0);
-    if (0.0f < f1) {
-        if (v < D_L07_001DE6F4_sdata[*(u8 *)((u8 *)s + 0x404)].f0) {
-            if (*(s32 *)((u8 *)s + 0x418) == -1) {
-                *(s32 *)((u8 *)s + 0x418) = func_L07_003CE858(arg0);
+    func_L07_003CD610(moby);
+    distance = func_L07_003CE2F8(moby);
+    if (0.0f < margin) {
+        if (distance < D_L07_001DE6F4_sdata[*(u8 *)((u8 *)vars + 0x404)].f0) {
+            if (*(s32 *)((u8 *)vars + 0x418) == -1) {
+                *(s32 *)((u8 *)vars + 0x418) = func_L07_003CE858(moby);
             }
-            if (func_L07_003CEA38(arg0)) {
-                func_L07_003CD2E8(arg0, *(u8 *)((u8 *)s + 0x404) + 0xC);
+            if (func_L07_003CEA38(moby)) {
+                func_L07_003CD2E8(moby, *(u8 *)((u8 *)vars + 0x404) + 0xC);
             }
-        } else if (f1 + D_L07_001DE6F4_sdata[*(u8 *)((u8 *)s + 0x404)].f0 < v) {
-            func_L07_003CD2E8(arg0, 9);
+        } else if (margin + D_L07_001DE6F4_sdata[*(u8 *)((u8 *)vars + 0x404)].f0 < distance) {
+            func_L07_003CD2E8(moby, 9);
         }
     } else {
-        if (v < D_L07_001DE6F4_sdata[*(u8 *)((u8 *)s + 0x404)].f0) {
-            if (*(s32 *)((u8 *)s + 0x418) == -1) {
-                *(s32 *)((u8 *)s + 0x418) = func_L07_003CE858(arg0);
+        if (distance < D_L07_001DE6F4_sdata[*(u8 *)((u8 *)vars + 0x404)].f0) {
+            if (*(s32 *)((u8 *)vars + 0x418) == -1) {
+                *(s32 *)((u8 *)vars + 0x418) = func_L07_003CE858(moby);
             }
-            if (func_L07_003CEA38(arg0)) {
-                func_L07_003CD2E8(arg0, 0xB);
+            if (func_L07_003CEA38(moby)) {
+                func_L07_003CD2E8(moby, 0xB);
             }
         }
     }

@@ -57,32 +57,35 @@ extern u8 D_001A64A4[];
 extern u8 D_001A5D8C[];
 extern void func_L39_00670D90(s32);
 
-void func_L39_0066FA90(P_0066FA90 *pkt) {
+/* Handles a match message: 0x82 is the final state, which is copied in before the match is
+   ended; 0x80 sets a byte in D_001A64A4; 0x81 is ignored; anything else is the current match
+   state to adopt. */
+void func_L39_0066FA90(P_0066FA90 *msg) {
     s32 i;
-    if (pkt->bC == 0x81) {
+    if (msg->bC == 0x81) {
         return;
     }
-    if (pkt->bC == 0x80) {
+    if (msg->bC == 0x80) {
         D_001A64A4[0] = 0x40;
-    } else if (pkt->bC == 0x82) {
-        Q_0066FA90 *q = &D_L39_00352940.q;
-        q->c0 = pkt->c20;
-        q->c180 = pkt->c40;
-        q->c20 = pkt->c50;
-        q->c30 = pkt->c58;
-        q->c38 = pkt->c60;
-        D_L39_00352940.p210->wC = pkt->h10;
-        D_L39_00352940.p210->w8 = pkt->hE;
-        D_L39_00352940.w10 = pkt->w1C;
-        func_L39_00670D90(pkt->b0);
+    } else if (msg->bC == 0x82) {
+        Q_0066FA90 *stats = &D_L39_00352940.q;
+        stats->c0 = msg->c20;
+        stats->c180 = msg->c40;
+        stats->c20 = msg->c50;
+        stats->c30 = msg->c58;
+        stats->c38 = msg->c60;
+        D_L39_00352940.p210->wC = msg->h10;
+        D_L39_00352940.p210->w8 = msg->hE;
+        D_L39_00352940.w10 = msg->w1C;
+        func_L39_00670D90(msg->b0);
     } else {
-        D_L39_00352940.w8 = pkt->bC;
-        D_L39_00352940.wC = pkt->bD;
-        D_L39_00352940.w0 = pkt->w4;
-        D_L39_00352940.w4 = pkt->w8;
+        D_L39_00352940.w8 = msg->bC;
+        D_L39_00352940.wC = msg->bD;
+        D_L39_00352940.w0 = msg->w4;
+        D_L39_00352940.w4 = msg->w8;
         D_001A5D8C[0] = 0;
         for (i = 0; i < 8; i++) {
-            D_L39_00352940.p20C->arr[i] = pkt->b12[i];
+            D_L39_00352940.p20C->arr[i] = msg->b12[i];
         }
     }
 }

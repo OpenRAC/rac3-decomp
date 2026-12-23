@@ -37,19 +37,22 @@ extern void func_003EDCF0(void *a, f32 *b);
 extern void func_003EDD40(f32 a, f32 b, f32 c, f32 d);
 
 /* localdecomp:start func_003EE160 */
-void func_003EE160(void *p, s32 m, s32 set) {
+/* Sets or clears the mask bits in the container widget's own flag byte (in its child block at
+   +0x2C). */
+void func_003EE160(void *widget, s32 mask, s32 set) {
     if (set != 0) {
-        *(*(u8 **)((u8 *)p + 0x2C) + 0x4C) |= m;
+        *(*(u8 **)((u8 *)widget + 0x2C) + 0x4C) |= mask;
     } else {
-        *(*(u8 **)((u8 *)p + 0x2C) + 0x4C) &= ~m;
+        *(*(u8 **)((u8 *)widget + 0x2C) + 0x4C) &= ~mask;
     }
 }
 /* localdecomp:end func_003EE160 */
 
 /* localdecomp:start func_003EE190 */
-s32 func_003EE190(void *a0, s32 a1) {
-    void *p = *(void **)((u8 *)a0 + 0x2c);
-    return (*(u8 *)((u8 *)p + 0x4c) & a1) != 0;
+/* Returns whether any of the mask bits are set in the container widget's flag byte. */
+s32 func_003EE190(void *widget, s32 mask) {
+    void *children = *(void **)((u8 *)widget + 0x2c);
+    return (*(u8 *)((u8 *)children + 0x4c) & mask) != 0;
 }
 /* localdecomp:end func_003EE190 */
 
@@ -60,19 +63,23 @@ extern s32 func_0011A264(void *, s32, s32);
 /* log: from boot_elf's func_003EE560 (its twin), callees renamed, body externs moved to file scope */
 extern void func_003EDB40(void *, s32 *, s32 *);
 extern s32 func_003EDAF8(void *, s32);
-void func_003EE1A8(O_3E8C40 *o, f32 *rect, f32 *out, s32 align)
+/* Computes a container widget's rectangle (left, top, right, bottom) inside parent_rect: the
+   position is a fraction of the parent, the size is taken as is. With use_alignment set the
+   widget's alignment bits say which edge the position refers to, else it is the center; with a
+   drop shadow (flag 0x40) the rectangle grows to cover the shadow. */
+void func_003EE1A8(O_3E8C40 *widget, f32 *parent_rect, f32 *bounds, s32 use_alignment)
 {
     f32 vertical_scale = 2.0f;
     f32 vertical_anchor = 0.0f;
     f32 horizontal_scale = 2.0f;
     f32 horizontal_anchor = 0.0f;
     s32 horizontal, vertical;
-    f32 temporary[4];
+    f32 shadow_bounds[4];
     f32 x, y, height, dx, dy;
-    if (align) do {
+    if (use_alignment) do {
         horizontal = 0;
         vertical = 0;
-        func_003EDB40(o, &horizontal, &vertical);
+        func_003EDB40(widget, &horizontal, &vertical);
         if (horizontal != 3) {
             if (horizontal == 1) {
                 horizontal_anchor = 1.0f;
@@ -91,39 +98,41 @@ void func_003EE1A8(O_3E8C40 *o, f32 *rect, f32 *out, s32 align)
             }
         }
     } while (0);
-    x = o->f10;
-    x = (rect[2] - rect[0]) * x + rect[0];
-    y = o->f14;
-    y = (rect[3] - rect[1]) * y + rect[1];
-    out[0] = x - o->f18 * ((horizontal_anchor + 1.0f) / horizontal_scale);
-    height = o->f1C;
-    out[1] = (y - height / vertical_scale) + (vertical_anchor * height) / vertical_scale;
-    out[2] = out[0] + o->f18;
-    out[3] = out[1] + o->f1C;
-    if (func_003EDAF8(o, 0x40)) {
-        dx = o->f20;
-        dy = o->f24;
-        func_0011A264(temporary, 0, 16);
-        *(B16_3E8C40 *)temporary = *(B16_3E8C40 *)out;
-        temporary[0] += dx;
-        temporary[2] += dx;
-        temporary[1] += dy;
-        temporary[3] += dy;
-        out[0] = temporary[0] < out[0] ? temporary[0] : out[0];
-        out[2] = out[2] < temporary[2] ? temporary[2] : out[2];
-        out[3] = out[3] < temporary[3] ? temporary[3] : out[3];
-        out[1] = temporary[1] < out[1] ? temporary[1] : out[1];
+    x = widget->f10;
+    x = (parent_rect[2] - parent_rect[0]) * x + parent_rect[0];
+    y = widget->f14;
+    y = (parent_rect[3] - parent_rect[1]) * y + parent_rect[1];
+    bounds[0] = x - widget->f18 * ((horizontal_anchor + 1.0f) / horizontal_scale);
+    height = widget->f1C;
+    bounds[1] = (y - height / vertical_scale) + (vertical_anchor * height) / vertical_scale;
+    bounds[2] = bounds[0] + widget->f18;
+    bounds[3] = bounds[1] + widget->f1C;
+    if (func_003EDAF8(widget, 0x40)) {
+        dx = widget->f20;
+        dy = widget->f24;
+        func_0011A264(shadow_bounds, 0, 16);
+        *(B16_3E8C40 *)shadow_bounds = *(B16_3E8C40 *)bounds;
+        shadow_bounds[0] += dx;
+        shadow_bounds[2] += dx;
+        shadow_bounds[1] += dy;
+        shadow_bounds[3] += dy;
+        bounds[0] = shadow_bounds[0] < bounds[0] ? shadow_bounds[0] : bounds[0];
+        bounds[2] = bounds[2] < shadow_bounds[2] ? shadow_bounds[2] : bounds[2];
+        bounds[3] = bounds[3] < shadow_bounds[3] ? shadow_bounds[3] : bounds[3];
+        bounds[1] = shadow_bounds[1] < bounds[1] ? shadow_bounds[1] : bounds[1];
     }
 }
 /* localdecomp:end func_003EE1A8 */
 TEXT_PADDING(2);
 
 /* localdecomp:start func_003EE408 */
-void func_003EE408(u8 *p, f32 a, f32 b, f32 c, f32 d) {
-    *(f32 *)(*(u8 **)(p + 0x2C) + 0x50) = a;
-    *(f32 *)(*(u8 **)(p + 0x2C) + 0x58) = b;
-    *(f32 *)(*(u8 **)(p + 0x2C) + 0x54) = c;
-    *(f32 *)(*(u8 **)(p + 0x2C) + 0x5C) = d;
+/* Sets the part of the container that its children are laid out in, as fractions of the
+   container's rectangle. */
+void func_003EE408(u8 *widget, f32 left, f32 right, f32 top, f32 bottom) {
+    *(f32 *)(*(u8 **)(widget + 0x2C) + 0x50) = left;
+    *(f32 *)(*(u8 **)(widget + 0x2C) + 0x58) = right;
+    *(f32 *)(*(u8 **)(widget + 0x2C) + 0x54) = top;
+    *(f32 *)(*(u8 **)(widget + 0x2C) + 0x5C) = bottom;
 }
 /* localdecomp:end func_003EE408 */
 
@@ -136,18 +145,20 @@ extern void func_003EDCF0();
 extern void func_003EDD40(f32, f32, f32, f32);
 /* localdecomp:start func_003EE430 */
 extern s32 func_003EE190();
-void func_003EE430(O_3E8EC8 *self, s32 b) {
-    f32 v[4];
+/* Draws a container widget: every child in turn. With container flag 1 set, drawing is scissored
+   to the container's rectangle and the full screen is restored afterwards. */
+void func_003EE430(O_3E8EC8 *widget, s32 parent_rect) {
+    f32 bounds[4];
     s32 i;
-    self->f8->f20(self, b, v, 1);
-    func_003EDCF0(self, v);
-    if (func_003EE190(self, 1)) {
-        func_003EDD40(v[0], v[1], v[2], v[3]);
+    widget->f8->f20(widget, parent_rect, bounds, 1);
+    func_003EDCF0(widget, bounds);
+    if (func_003EE190(widget, 1)) {
+        func_003EDD40(bounds[0], bounds[1], bounds[2], bounds[3]);
     }
-    for (i = 0; i < self->f2C->n; i++) {
-        func_003EDC80(((s32 **)self->f2C)[i], b);
+    for (i = 0; i < widget->f2C->n; i++) {
+        func_003EDC80(((s32 **)widget->f2C)[i], parent_rect);
     }
-    if (func_003EE190(self, 1)) {
+    if (func_003EE190(widget, 1)) {
         func_003EDD40(0.0f, 0.0f, 1.0f, 1.0f);
     }
 }
@@ -159,24 +170,26 @@ typedef struct { u8 p0[8]; s32 (**vt)(); } C_3E8FB0;
 typedef struct { s32 *e[1]; u8 p0[0x40]; C_3E8FB0 *f44; s32 n; s32 p1; f32 f50, f54, f58, f5C; } S_3E8FB0;
 typedef struct { u8 p0[0x2C]; S_3E8FB0 *f2C; } O_3E8FB0;
 extern s32 func_003EDBD8();
-s32 func_003EE518(O_3E8FB0 *self, f32 *b) {
-    B16_3E8FB0 t;
-    S_3E8FB0 *s;
+/* Updates a container widget. It works out the child area inside rect and passes it to the
+   layout object if there is one; otherwise each child is updated with rect itself. Returns 1. */
+s32 func_003EE518(O_3E8FB0 *widget, f32 *rect) {
+    B16_3E8FB0 child_rect;
+    S_3E8FB0 *children;
     f32 dx, dy;
     s32 i;
-    s = self->f2C;
-    t = *(B16_3E8FB0 *)b;
-    dx = b[2] - b[0];
-    dy = b[3] - b[1];
-    ((f32 *)&t)[0] = dx * s->f50 + b[0];
-    ((f32 *)&t)[1] = dy * s->f54 + b[1];
-    ((f32 *)&t)[2] = dx * s->f58 + b[0];
-    ((f32 *)&t)[3] = dy * s->f5C + b[1];
-    if (s->f44 != 0) {
-        ((s32 (*)())(s->f44->vt[0x14 / 4]))(s->f44, &t, s);
+    children = widget->f2C;
+    child_rect = *(B16_3E8FB0 *)rect;
+    dx = rect[2] - rect[0];
+    dy = rect[3] - rect[1];
+    ((f32 *)&child_rect)[0] = dx * children->f50 + rect[0];
+    ((f32 *)&child_rect)[1] = dy * children->f54 + rect[1];
+    ((f32 *)&child_rect)[2] = dx * children->f58 + rect[0];
+    ((f32 *)&child_rect)[3] = dy * children->f5C + rect[1];
+    if (children->f44 != 0) {
+        ((s32 (*)())(children->f44->vt[0x14 / 4]))(children->f44, &child_rect, children);
     } else {
-        for (i = 0; i < self->f2C->n; i++) {
-            func_003EDBD8(((s32 **)self->f2C)[i], b);
+        for (i = 0; i < widget->f2C->n; i++) {
+            func_003EDBD8(((s32 **)widget->f2C)[i], rect);
         }
     }
     return 1;
@@ -188,37 +201,42 @@ typedef struct { u8 b[16]; } B16_3E90C8;
 typedef struct { s32 *e[1]; u8 p0[0x44]; s32 n; s32 p1; f32 f50, f54, f58, f5C; } S_3E90C8;
 typedef struct { u8 p0[0x2C]; S_3E90C8 *f2C; } O_3E90C8;
 extern void func_003EDC30();
-void func_003EE630(O_3E90C8 *self, f32 *b) {
-    B16_3E90C8 t;
-    S_3E90C8 *s;
+/* Passes rect on to each child of a container through the child's second per-frame method
+   (vtable +0x18). A child area is computed but not used. */
+void func_003EE630(O_3E90C8 *widget, f32 *rect) {
+    B16_3E90C8 child_rect;
+    S_3E90C8 *children;
     f32 dx, dy;
     s32 i;
-    s = self->f2C;
-    t = *(B16_3E90C8 *)b;
-    dx = b[2] - b[0];
-    dy = b[3] - b[1];
-    ((f32 *)&t)[0] = dx * s->f50 + b[0];
-    ((f32 *)&t)[1] = dy * s->f54 + b[1];
-    ((f32 *)&t)[2] = dx * s->f58 + b[0];
-    ((f32 *)&t)[3] = dy * s->f5C + b[1];
-    for (i = 0; i < self->f2C->n; i++) {
-        func_003EDC30(((s32 **)self->f2C)[i], b);
+    children = widget->f2C;
+    child_rect = *(B16_3E90C8 *)rect;
+    dx = rect[2] - rect[0];
+    dy = rect[3] - rect[1];
+    ((f32 *)&child_rect)[0] = dx * children->f50 + rect[0];
+    ((f32 *)&child_rect)[1] = dy * children->f54 + rect[1];
+    ((f32 *)&child_rect)[2] = dx * children->f58 + rect[0];
+    ((f32 *)&child_rect)[3] = dy * children->f5C + rect[1];
+    for (i = 0; i < widget->f2C->n; i++) {
+        func_003EDC30(((s32 **)widget->f2C)[i], rect);
     }
 }
 /* localdecomp:end func_003EE630 */
 
 /* localdecomp:start func_003EE720 */
+/* Returns 7, the type id of the container widget. */
 s32 func_003EE720(void) {
     return 7;
 }
 /* localdecomp:end func_003EE720 */
 
 /* localdecomp:start func_003EE728 */
-s32 func_003EE728(s32 p, s32 k) {
-    if (k == 7) {
+/* Returns whether the container widget is of type id k: its own id 7, or one its base class
+   accepts. */
+s32 func_003EE728(s32 widget, s32 type_id) {
+    if (type_id == 7) {
         return 1;
     }
-    return func_003EDBA8(p, k);
+    return func_003EDBA8(widget, type_id);
 }
 /* localdecomp:end func_003EE728 */
 
@@ -228,7 +246,9 @@ LINKER_REMNANT("asm/remnants", func_003EE758);
 extern void func_003ED988(void);
 extern unsigned char D_001D9738[];
 
-void *func_003EE760(unsigned char *object) {
+/* Constructs a frame widget (a rectangular border) over the base widget: blue color, size 0.5 by
+   0.5, bars 0.01 thick and no update callback. Returns object. */
+void *func_003EE760(unsigned char *widget) {
     /* FAKEMATCH: register pins; plain C leaves the vtable in $v0 and the result move after its store (every plain wording tried gave 4-6 differences) */
     register float half __asm__("$f0");
     register float small __asm__("$f1");
@@ -241,18 +261,18 @@ void *func_003EE760(unsigned char *object) {
     vtable = D_001D9738;
     small = 0.01f;
     color = 0x80F00000;
-    result = object;
+    result = widget;
     /* FAKEMATCH: empty asm barrier; keeps the result move before the vtable store */
     __asm__ volatile("" : "+r"(result));
-    *(void **)(object + 8) = vtable;
-    *(int *)(object + 0x30) = color;
-    *(float *)(object + 0x18) = half;
-    *(float *)(object + 0x34) = small;
-    *(float *)(object + 0x1C) = half;
-    *(float *)(object + 0x38) = small;
-    *(int *)(object + 0x2C) = 0;
+    *(void **)(widget + 8) = vtable;
+    *(int *)(widget + 0x30) = color;
+    *(float *)(widget + 0x18) = half;
+    *(float *)(widget + 0x34) = small;
+    *(float *)(widget + 0x1C) = half;
+    *(float *)(widget + 0x38) = small;
+    *(int *)(widget + 0x2C) = 0;
     /* FAKEMATCH: empty asm barrier; keeps object live in $s0 to the end */
-    __asm__ volatile("" : "+r"(object));
+    __asm__ volatile("" : "+r"(widget));
     return result;
 }
 /* localdecomp:end func_003EE760 */
@@ -261,21 +281,24 @@ void *func_003EE760(unsigned char *object) {
 __asm__(".extern D_001D9730_g, 4");
 extern s32 D_001D9730_g;
 extern s32 func_003EDBA8(s32, s32);
-s32 func_003EE7C8(s32 p, s32 k) {
-    if (k != D_001D9730_g) return func_003EDBA8(p, k);
+/* Returns whether the frame widget is of type id k: its own id, or one its base class accepts. */
+s32 func_003EE7C8(s32 widget, s32 type_id) {
+    if (type_id != D_001D9730_g) return func_003EDBA8(widget, type_id);
     return 1;
 }
 /* localdecomp:end func_003EE7C8 */
 
 /* localdecomp:start func_003EE7F8 */
 extern s32 D_001D9730_g;
+/* Returns the type id of the frame widget. */
 s32 func_003EE7F8(void) { return D_001D9730_g; }
 /* localdecomp:end func_003EE7F8 */
 
 /* localdecomp:start func_003EE800 */
-void func_003EE800(u8 *p, f32 *a) {
-    *(f32 *)(p + 0x10) = a[0] + (a[2] - a[0]) * 0.5f;
-    *(f32 *)(p + 0x14) = a[1] + (a[3] - a[1]) * 0.5f;
+/* Moves the frame widget's position to the center of rect (left, top, right, bottom). */
+void func_003EE800(u8 *widget, f32 *rect) {
+    *(f32 *)(widget + 0x10) = rect[0] + (rect[2] - rect[0]) * 0.5f;
+    *(f32 *)(widget + 0x14) = rect[1] + (rect[3] - rect[1]) * 0.5f;
 }
 /* localdecomp:end func_003EE800 */
 
@@ -302,75 +325,80 @@ extern f32 D_001D969C __attribute__((section(".rodata")));
 /* func_0038C310 with its last parameter as the by-value colours it is (EABI passes them by reference) */
 extern void func_0038C310_003EE840(s32, s32, s32, s32, unsigned long, Colors_003EE840);
 
-static __inline__ Colors_003EE840 colors_003EE840(u32 c) {
-    return (Colors_003EE840){ c, c, c, c };
+/* Returns a four-corner color set with every corner set to c. */
+static __inline__ Colors_003EE840 colors_003EE840(u32 color) {
+    return (Colors_003EE840){ color, color, color, color };
 }
 
-static __inline__ void fill_003EE840(Colors_003EE840 c, f32 x0, f32 y0, f32 x1, f32 y1) {
+/* Draws a rectangle given in screen fractions, with one color per corner. */
+static __inline__ void fill_003EE840(Colors_003EE840 colors, f32 x0, f32 y0, f32 x1, f32 y1) {
     func_0038C310_003EE840((s32)(x0 * D_001D9698), (s32)(y0 * D_001D969C),
-                           (s32)(x1 * D_001D9698), (s32)(y1 * D_001D969C), 0, c);
+                           (s32)(x1 * D_001D9698), (s32)(y1 * D_001D969C), 0, colors);
 }
 
-void func_003EE840(O_003EE840 *o, s32 a) {
-    f32 v[4];
+/* Draws a frame widget as four bars (left, right, top, bottom) along the edges of its rectangle.
+   No bar reaches past the widget's position, and with flag 0x40 each bar first gets a drop
+   shadow. */
+void func_003EE840(O_003EE840 *widget, s32 parent_rect) {
+    f32 bounds[4];
 
-    o->vt->rect(o, a, v, 1);
-    func_003EDCF0(o, v);
+    widget->vt->rect(widget, parent_rect, bounds, 1);
+    func_003EDCF0(widget, bounds);
     {
-        f32 x0 = v[0];
-        f32 y0 = v[1] + o->height;
-        f32 x1 = x0 + o->width;
-        f32 y1 = v[3] - o->height;
-        func_003E58C0(&y0, v[1], o->mid_y);
-        func_003E58C0(&x1, v[0], o->mid_x);
-        func_003E58C0(&y1, o->mid_y, v[3]);
-        if (func_003EDAF8(o, 0x40)) {
-            f32 dx = o->shadow_dx;
-            f32 dy = o->shadow_dy;
-            fill_003EE840(colors_003EE840(o->shadow_color), x0 + dx, y0 + dy, x1 + dx, y1 + dy);
+        f32 x0 = bounds[0];
+        f32 y0 = bounds[1] + widget->height;
+        f32 x1 = x0 + widget->width;
+        f32 y1 = bounds[3] - widget->height;
+        func_003E58C0(&y0, bounds[1], widget->mid_y);
+        func_003E58C0(&x1, bounds[0], widget->mid_x);
+        func_003E58C0(&y1, widget->mid_y, bounds[3]);
+        if (func_003EDAF8(widget, 0x40)) {
+            f32 dx = widget->shadow_dx;
+            f32 dy = widget->shadow_dy;
+            fill_003EE840(colors_003EE840(widget->shadow_color), x0 + dx, y0 + dy, x1 + dx, y1 + dy);
         }
-        fill_003EE840((Colors_003EE840){ o->color, o->color, o->color, o->color }, x0, y0, x1, y1);
+        fill_003EE840((Colors_003EE840){ widget->color, widget->color, widget->color, widget->color }, x0, y0, x1, y1);
     }
     {
-        f32 x0 = v[2] - o->width;
-        f32 y0 = v[1] + o->height;
-        f32 x1 = v[2];
-        f32 y1 = v[3] - o->height;
-        func_003E58C0(&y0, v[1], o->mid_y);
-        func_003E58C0(&x0, o->mid_x, v[2]);
-        func_003E58C0(&y1, o->mid_y, v[3]);
-        if (func_003EDAF8(o, 0x40)) {
-            f32 dx = o->shadow_dx;
-            f32 dy = o->shadow_dy;
-            fill_003EE840(colors_003EE840(o->shadow_color), x0 + dx, y0 + dy, x1 + dx, y1 + dy);
+        f32 x0 = bounds[2] - widget->width;
+        f32 y0 = bounds[1] + widget->height;
+        f32 x1 = bounds[2];
+        f32 y1 = bounds[3] - widget->height;
+        func_003E58C0(&y0, bounds[1], widget->mid_y);
+        func_003E58C0(&x0, widget->mid_x, bounds[2]);
+        func_003E58C0(&y1, widget->mid_y, bounds[3]);
+        if (func_003EDAF8(widget, 0x40)) {
+            f32 dx = widget->shadow_dx;
+            f32 dy = widget->shadow_dy;
+            fill_003EE840(colors_003EE840(widget->shadow_color), x0 + dx, y0 + dy, x1 + dx, y1 + dy);
         }
-        fill_003EE840((Colors_003EE840){ o->color, o->color, o->color, o->color }, x0, y0, x1, y1);
+        fill_003EE840((Colors_003EE840){ widget->color, widget->color, widget->color, widget->color }, x0, y0, x1, y1);
     }
     {
-        f32 x0 = v[0];
-        f32 y0 = v[1];
-        f32 x1 = v[2];
-        f32 y1 = y0 + o->height;
-        func_003E58C0(&y1, y0, o->mid_y);
-        if (func_003EDAF8(o, 0x40)) {
-            f32 dx = o->shadow_dx;
-            f32 dy = o->shadow_dy;
-            fill_003EE840(colors_003EE840(o->shadow_color), x0 + dx, y0 + dy, x1 + dx, y1 + dy);
+        f32 x0 = bounds[0];
+        f32 y0 = bounds[1];
+        f32 x1 = bounds[2];
+        f32 y1 = y0 + widget->height;
+        func_003E58C0(&y1, y0, widget->mid_y);
+        if (func_003EDAF8(widget, 0x40)) {
+            f32 dx = widget->shadow_dx;
+            f32 dy = widget->shadow_dy;
+            fill_003EE840(colors_003EE840(widget->shadow_color), x0 + dx, y0 + dy, x1 + dx, y1 + dy);
         }
-        fill_003EE840((Colors_003EE840){ o->color, o->color, o->color, o->color }, x0, y0, x1, y1);
+        fill_003EE840((Colors_003EE840){ widget->color, widget->color, widget->color, widget->color }, x0, y0, x1, y1);
     }
     {
-        f32 x0 = v[0];
-        f32 y0 = v[3] - o->height;
-        f32 x1 = v[2];
-        f32 y1 = v[3];
-        func_003E58C0(&y0, o->mid_y, v[3]);
-        if (func_003EDAF8(o, 0x40)) {
-            f32 dx = o->shadow_dx;
-            f32 dy = o->shadow_dy;
-            fill_003EE840(colors_003EE840(o->shadow_color), x0 + dx, y0 + dy, x1 + dx, y1 + dy);
+        f32 x0 = bounds[0];
+        f32 y0 = bounds[3] - widget->height;
+        f32 x1 = bounds[2];
+        f32 y1 = bounds[3];
+        func_003E58C0(&y0, widget->mid_y, bounds[3]);
+        if (func_003EDAF8(widget, 0x40)) {
+            f32 dx = widget->shadow_dx;
+            f32 dy = widget->shadow_dy;
+            fill_003EE840(colors_003EE840(widget->shadow_color), x0 + dx, y0 + dy, x1 + dx, y1 + dy);
         }
-        fill_003EE840((Colors_003EE840){ o->color, o->color, o->color, o->color }, x0, y0, x1, y1);
+        fill_003EE840((Colors_003EE840){ widget->color, widget->color, widget->color, widget->color }, x0, y0, x1, y1);
     }
 }
 /* localdecomp:end func_003EE840 */
@@ -386,67 +414,70 @@ extern s32 func_0011A264(void *, s32, s32);
 typedef struct { u8 b[16]; } B16_3E98B8_3EEE20;
 typedef struct { u8 pad[0x10]; f32 f10, f14, f18, f1C, f20, f24; } O_3E98B8_3EEE20;
 extern s32 func_0011A264(void *, s32, s32);
-void func_003EEE20(O_3E98B8_3EEE20 *o, f32 *p, f32 *out, s32 flag) {
-    f32 sy = 2.0f;
-    f32 ay = 0.0f;
-    f32 sx = 2.0f;
-    f32 ax = 0.0f;
-    f32 t[4];
-    f32 x0, y0, h, dx, dy;
-    s32 k1, k2;
-    if (flag) do {
-        k1 = 0;
-        k2 = 0;
-        func_003EDB40(o, &k1, &k2);
-        if (k1 != 3) {
-            if (k1 == 1) {
-                ax = 1.0f;
+/* Computes a frame widget's rectangle inside parent_rect from its position, size and alignment,
+   growing it to cover the drop shadow if flag 0x40 is set. */
+void func_003EEE20(O_3E98B8_3EEE20 *widget, f32 *parent_rect, f32 *bounds, s32 use_alignment) {
+    f32 divisor_y = 2.0f;
+    f32 anchor_y = 0.0f;
+    f32 divisor_x = 2.0f;
+    f32 anchor_x = 0.0f;
+    f32 shadow_bounds[4];
+    f32 x, y, height, shadow_dx, shadow_dy;
+    s32 align_x, align_y;
+    if (use_alignment) do {
+        align_x = 0;
+        align_y = 0;
+        func_003EDB40(widget, &align_x, &align_y);
+        if (align_x != 3) {
+            if (align_x == 1) {
+                anchor_x = 1.0f;
             } else {
-                sx = 2.0f;
-                ax = -1.0f;
+                divisor_x = 2.0f;
+                anchor_x = -1.0f;
             }
         }
-        if (k2 != 3) {
-            if (k2 == 2) {
-                sy = 2.0f;
-                ay = -1.0f;
+        if (align_y != 3) {
+            if (align_y == 2) {
+                divisor_y = 2.0f;
+                anchor_y = -1.0f;
             } else {
-                sy = 2.0f;
-                ay = 1.0f;
+                divisor_y = 2.0f;
+                anchor_y = 1.0f;
             }
         }
     } while (0);
-    x0 = o->f10;
-    x0 = (p[2] - p[0]) * x0 + p[0];
-    y0 = o->f14;
-    y0 = (p[3] - p[1]) * y0 + p[1];
-    out[0] = (x0 - o->f18 / sx) + (ax * o->f18) / sx;
-    h = o->f1C;
-    out[1] = (y0 - h / sy) + (ay * h) / sy;
-    out[2] = out[0] + o->f18;
-    out[3] = out[1] + o->f1C;
-    if (func_003EDAF8(o, 0x40)) {
-        dx = o->f20;
-        dy = o->f24;
-        func_0011A264(t, 0, 0x10);
-        *(B16_3E98B8_3EEE20 *)t = *(B16_3E98B8_3EEE20 *)out;
-        t[0] += dx;
-        t[2] += dx;
-        t[1] += dy;
-        t[3] += dy;
-        out[0] = (t[0] < out[0]) ? t[0] : out[0];
-        out[2] = (out[2] < t[2]) ? t[2] : out[2];
-        out[3] = (out[3] < t[3]) ? t[3] : out[3];
-        out[1] = (t[1] < out[1]) ? t[1] : out[1];
+    x = widget->f10;
+    x = (parent_rect[2] - parent_rect[0]) * x + parent_rect[0];
+    y = widget->f14;
+    y = (parent_rect[3] - parent_rect[1]) * y + parent_rect[1];
+    bounds[0] = (x - widget->f18 / divisor_x) + (anchor_x * widget->f18) / divisor_x;
+    height = widget->f1C;
+    bounds[1] = (y - height / divisor_y) + (anchor_y * height) / divisor_y;
+    bounds[2] = bounds[0] + widget->f18;
+    bounds[3] = bounds[1] + widget->f1C;
+    if (func_003EDAF8(widget, 0x40)) {
+        shadow_dx = widget->f20;
+        shadow_dy = widget->f24;
+        func_0011A264(shadow_bounds, 0, 0x10);
+        *(B16_3E98B8_3EEE20 *)shadow_bounds = *(B16_3E98B8_3EEE20 *)bounds;
+        shadow_bounds[0] += shadow_dx;
+        shadow_bounds[2] += shadow_dx;
+        shadow_bounds[1] += shadow_dy;
+        shadow_bounds[3] += shadow_dy;
+        bounds[0] = (shadow_bounds[0] < bounds[0]) ? shadow_bounds[0] : bounds[0];
+        bounds[2] = (bounds[2] < shadow_bounds[2]) ? shadow_bounds[2] : bounds[2];
+        bounds[3] = (bounds[3] < shadow_bounds[3]) ? shadow_bounds[3] : bounds[3];
+        bounds[1] = (shadow_bounds[1] < bounds[1]) ? shadow_bounds[1] : bounds[1];
     }
 }
 /* localdecomp:end func_003EEE20 */
 
 /* localdecomp:start func_003EF080 */
-s32 func_003EF080(void *p, s32 a) {
-    void (*fn)(s32) = *(void (**)(s32))((u8 *)p + 0x2C);
-    if (fn != 0) {
-        fn(a);
+/* Updates a frame widget: calls its callback, if it has one, with a. Returns 0. */
+s32 func_003EF080(void *widget, s32 arg) {
+    void (*callback)(s32) = *(void (**)(s32))((u8 *)widget + 0x2C);
+    if (callback != 0) {
+        callback(arg);
     }
     return 0;
 }
@@ -457,9 +488,10 @@ LINKER_REMNANT("asm/remnants", func_003EF0B0);
 /* localdecomp:start func_003EF0B8 */
 extern char D_001D9670[];
 extern s32 func_003F2380();
-void func_003EF0B8(u8 *p, s32 f) {
-    *(void **)(p + 8) = D_001D9670;
-    if (f & 1) func_003F2380(p);
+/* Destroys a frame widget: restores the root vtable and frees it if bit 0 of f is set. */
+void func_003EF0B8(u8 *widget, s32 flags) {
+    *(void **)(widget + 8) = D_001D9670;
+    if (flags & 1) func_003F2380(widget);
 }
 /* localdecomp:end func_003EF0B8 */
 
@@ -470,28 +502,31 @@ extern void func_003EF1B8();
 extern void func_003EF288(void *, s32, s32, s32, s32);
 extern void func_003ED988_003EF110(void);
 extern u8 D_001D9768[];
-void *func_003EF110(void *arg0)
+/* Constructs an image widget over the base widget: no image or loader, white corner colors in
+   one set and blue in the one set by the color setter, size 0.5 by 0.5 and a fade of 10 frames.
+   Returns arg0. */
+void *func_003EF110(void *widget)
 {
-  void **new_var;
+  void **widget_ref;
   func_003ED988_003EF110();
-  *((s32 *) (((u8 *) arg0) + 0x2C)) = 0;
-  *((s32 **) (((u8 *) arg0) + 8)) = D_001D9768;
-  *((s32 *) (((u8 *) arg0) + 0x30)) = 0;
-  *((s32 *) (((u8 *) arg0) + 0x38)) = 0x80808080;
-  *((s32 *) (((u8 *) arg0) + 0x3C)) = 0x80808080;
-  *((s32 *) (((u8 *) arg0) + 0x40)) = 0x80808080;
-  *((s32 *) (((u8 *) arg0) + 0x44)) = 0x80808080;
-  func_003EF288(arg0, 0x80F00000, 0x80F00000, 0x80F00000, 0x80F00000);
-  *((s32 *) (((u8 *) arg0) + 0x50)) = 0;
-  *((f32 *) (((u8 *) arg0) + 0x18)) = 0.5f;
-  *((f32 *) (((u8 *) arg0) + 0x1C)) = 0.5f;
-  func_003EF1B8(arg0, 0);
-  new_var = &arg0;
-  *((s8 *) (((u8 *) (*new_var)) + 0x4C)) = 0xA;
-  *((s16 *) (((u8 *) (*new_var)) + 0x4A)) = 0;
-  *((s32 *) (((u8 *) (*new_var)) + 0x34)) = 0;
-  *((s8 *) (((u8 *) (*new_var)) + 0x4E)) = 0;
-  *((s8 *) (((u8 *) (*new_var)) + 0x4D)) = 0;
-  return *new_var;
+  *((s32 *) (((u8 *) widget) + 0x2C)) = 0;
+  *((s32 **) (((u8 *) widget) + 8)) = D_001D9768;
+  *((s32 *) (((u8 *) widget) + 0x30)) = 0;
+  *((s32 *) (((u8 *) widget) + 0x38)) = 0x80808080;
+  *((s32 *) (((u8 *) widget) + 0x3C)) = 0x80808080;
+  *((s32 *) (((u8 *) widget) + 0x40)) = 0x80808080;
+  *((s32 *) (((u8 *) widget) + 0x44)) = 0x80808080;
+  func_003EF288(widget, 0x80F00000, 0x80F00000, 0x80F00000, 0x80F00000);
+  *((s32 *) (((u8 *) widget) + 0x50)) = 0;
+  *((f32 *) (((u8 *) widget) + 0x18)) = 0.5f;
+  *((f32 *) (((u8 *) widget) + 0x1C)) = 0.5f;
+  func_003EF1B8(widget, 0);
+  widget_ref = &widget;
+  *((s8 *) (((u8 *) (*widget_ref)) + 0x4C)) = 0xA;
+  *((s16 *) (((u8 *) (*widget_ref)) + 0x4A)) = 0;
+  *((s32 *) (((u8 *) (*widget_ref)) + 0x34)) = 0;
+  *((s8 *) (((u8 *) (*widget_ref)) + 0x4E)) = 0;
+  *((s8 *) (((u8 *) (*widget_ref)) + 0x4D)) = 0;
+  return *widget_ref;
 }
 /* localdecomp:end func_003EF110 */

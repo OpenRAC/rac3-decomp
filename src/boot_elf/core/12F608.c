@@ -525,53 +525,56 @@ extern void func_0011F698(void *, void *);
 /* localdecomp:start func_0012F608 */
 typedef struct {
     u8 pad[0x30];
-    u8 act[8][4];
+    u8 actuator_info[8][4];
     u8 pad50[0x14];
-    u8 x64;
+    u8 model;
     u8 pad65[5];
-    u8 x6A;
+    u8 actuator_count;
     u8 pad6B[7];
-    u8 x72;
+    u8 info_ready;
     u8 pad73[0xD];
 } Info_12F608;
 
 typedef struct {
     u8 pad[0x10];
-    s32 x10;
+    s32 open;
     u8 pad2[0x8];
 } Slot_12F608;
 
 extern Slot_12F608 D_15BB90_0012F608[][4];
 extern void *func_0012F2A0_0012F608(s32, s32, void *);
 
-s32 func_0012F608(s32 port, s32 slot, s32 actno, s32 term) {
-    Info_12F608 info;
+/* Queries the actuators (vibration motors) of an open pad. With actuator -1 returns how many
+   there are; otherwise returns field 1 to 4 of that actuator's 4-byte entry. Returns 0 when the
+   information is not available. */
+s32 func_0012F608(s32 port, s32 slot, s32 actuator, s32 field) {
+    Info_12F608 data;
 
-    if (D_15BB90_0012F608[port][slot].x10 == 0) {
+    if (D_15BB90_0012F608[port][slot].open == 0) {
         return 0;
     }
-    func_0012F2A0_0012F608(port, slot, &info);
-    if (info.x72 != 1) {
+    func_0012F2A0_0012F608(port, slot, &data);
+    if (data.info_ready != 1) {
         return 0;
     }
-    if (info.x64 < 2) {
+    if (data.model < 2) {
         return 0;
     }
-    if (actno >= info.x6A) {
+    if (actuator >= data.actuator_count) {
         return 0;
     }
-    if (actno == -1) {
-        return info.x6A;
+    if (actuator == -1) {
+        return data.actuator_count;
     }
-    switch (term) {
+    switch (field) {
     case 1:
-        return info.act[actno][0];
+        return data.actuator_info[actuator][0];
     case 2:
-        return info.act[actno][1];
+        return data.actuator_info[actuator][1];
     case 3:
-        return info.act[actno][2];
+        return data.actuator_info[actuator][2];
     case 4:
-        return info.act[actno][3];
+        return data.actuator_info[actuator][3];
     }
     return 0;
 }

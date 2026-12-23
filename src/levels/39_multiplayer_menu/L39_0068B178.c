@@ -44,11 +44,11 @@ s32 func_L39_0068B1E0(L_0068B1E0 *menu, s32 start) {
     s32 found = -1;
     s32 i;
     s32 index;
-    s32 n;
+    s32 count;
     if (start == -1) start = *(s32 *)((u8 *)menu + 0x290);
     for (i = 0; i < menu->count; i++) {
-        n = menu->count;
-        index = (start + 1 + i) % n;
+        count = menu->count;
+        index = (start + 1 + i) % count;
         if (menu->items[index]->state >= 3) { found = index; break; }
     }
     return found;
@@ -73,9 +73,9 @@ s32 func_L39_0068B260(S_0068B260 *menu, s32 start) {
         start = 0;
     }
     for (i = 0; i < menu->widget_count; i++) {
-        s32 idx = (start - 1 - i + menu->widget_count) % menu->widget_count;
-        if (menu->widgets[idx]->state >= 3) {
-            found = idx;
+        s32 index = (start - 1 - i + menu->widget_count) % menu->widget_count;
+        if (menu->widgets[index]->state >= 3) {
+            found = index;
             break;
         }
     }
@@ -96,12 +96,12 @@ struct E_0068B2F8 { u8 pad0[4]; s32 state; u8 pad8[0x58]; V_0068B2F8 *vt; };
 typedef struct { u8 pad0[0x110]; E_0068B2F8 *items[1]; } L_0068B2F8;
 extern void func_L01_0041BE20(s32);
 
-s32 func_L39_0068B2F8(L_0068B2F8 *menu, s32 index, s32 arg) {
-    s32 old = *(s32 *)((u8 *)menu + 0x290);
+s32 func_L39_0068B2F8(L_0068B2F8 *menu, s32 index, s32 message_arg) {
+    s32 old_index = *(s32 *)((u8 *)menu + 0x290);
     E_0068B2F8 *widget;
 
-    if (old >= 0) {
-        widget = menu->items[old];
+    if (old_index >= 0) {
+        widget = menu->items[old_index];
         if (widget->state >= 3) {
             widget->vt->message(widget, 3, 0);
         }
@@ -110,13 +110,13 @@ s32 func_L39_0068B2F8(L_0068B2F8 *menu, s32 index, s32 arg) {
     if (index >= 0) {
         widget = menu->items[index];
         if (widget->state >= 3) {
-            widget->vt->message(widget, 4, arg);
+            widget->vt->message(widget, 4, message_arg);
         } else {
             *(s32 *)((u8 *)menu + 0x290) = -1;
         }
     }
     func_L01_0041BE20(1);
-    return old;
+    return old_index;
 }
 /* localdecomp:end func_L39_0068B2F8 */
 
@@ -128,7 +128,7 @@ s32 func_L39_0068B2F8(L_0068B2F8 *menu, s32 index, s32 arg) {
  */
 typedef struct {
     s32 pad0;
-    s32 state_field;
+    s32 state;
 } S1_68B3C0;
 typedef struct {
     u8 pad0[0x110];
@@ -140,22 +140,22 @@ s32 func_L39_0068B2F8();
 
 /* from rac4-decomp's func_L00_0071B9B0 */
 s32 func_L39_0068B3C0(S0_68B3C0 *menu) {
-    s32 old;
+    s32 old_index;
     s32 state;
     s32 index;
-    old = menu->highlighted;
-    if (old == -1) {
+    old_index = menu->highlighted;
+    if (old_index == -1) {
         index = func_L39_0068B178((S_68B178_A *)menu);
         goto block_4;
     }
-    state = menu->widgets[old]->state_field;
+    state = menu->widgets[old_index]->state;
     if (state < 3) {
         index = func_L39_0068B1E0(menu, -1);
 block_4:
         func_L39_0068B2F8(menu, index, 0);
-        return old;
+        return old_index;
     }
-    if (state < 4) func_L39_0068B2F8(menu, old, 0);
-    return old;
+    if (state < 4) func_L39_0068B2F8(menu, old_index, 0);
+    return old_index;
 }
 /* localdecomp:end func_L39_0068B3C0 */

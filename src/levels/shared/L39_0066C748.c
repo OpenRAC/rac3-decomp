@@ -12,6 +12,8 @@ typedef struct {
 
 extern S_0066C748 D_L39_00343318[];
 
+/* Resets an entry of the 0x48-byte table at D_L39_00343318: stores its own index, zeroes two
+   words and sets +0x44 to -1. */
 void func_L39_0066C748(S_0066C748 *entry) {
     s32 index = entry - D_L39_00343318;
     entry->f44 = -1;

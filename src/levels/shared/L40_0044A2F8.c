@@ -19,67 +19,68 @@ extern R_0044A2F8 D_L40_00242448;
 extern s32 D_L40_0024243C;
 extern s32 D_L40_00242438;
 
-static __inline__ s32 wrap_0044A2F8(s32 r, s32 *z)
+/* Carries a position that runs past the end of a segment of the table D_L40_00242448 into the
+   following segments and stores the segment reached. */
+static __inline__ s32 wrap_0044A2F8(s32 position, s32 *segment)
 {
-    R_0044A2F8 *t = &D_L40_00242448;
+    R_0044A2F8 *table = &D_L40_00242448;
     s32 i;
     s32 n;
 
-    if (r >= t[*z].hi) {
+    if (position >= table[*segment].hi) {
         i = 0;
         do {
             n = 0;
-            r += t[n].lo - t[i].hi;
+            position += table[n].lo - table[i].hi;
             i = n;
-        } while (r >= t[i].hi);
-        *z = i;
+        } while (position >= table[i].hi);
+        *segment = i;
     }
-    return r;
+    return position;
 }
 
-static __inline__ void decode_0044A2F8(s32 h, s16 *v, s32 *k)
+/* Splits a second-kind request code into a position and a size: an odd code holds both directly,
+   an even one is scaled into the segmented data. */
+static __inline__ void decode_0044A2F8(s32 code, s16 *size, s32 *position)
 {
-    s32 z;
+    s32 segment;
     s32 x;
 
-    if (h & 1) {
-        *k = (h >> 1) & 0x3FFFFF;
-        *v = (h >> 23) << 2;
+    if (code & 1) {
+        *position = (code >> 1) & 0x3FFFFF;
+        *size = (code >> 23) << 2;
     } else {
-        x = (s32)(((long)D_L40_00242440 * (long)(h >> 12)) >> 20) + D_L40_00242448.lo;
-        z = 0;
-        *v = (h >> 1) & 0x7FF;
-        x = wrap_0044A2F8(x, &z);
-        *k = x;
+        x = (s32)(((long)D_L40_00242440 * (long)(code >> 12)) >> 20) + D_L40_00242448.lo;
+        segment = 0;
+        *size = (code >> 1) & 0x7FF;
+        x = wrap_0044A2F8(x, &segment);
+        *position = x;
     }
 }
 
-/* check_value_is_new: Decodes a request code of the second kind into a value position and size, and tells whether it is not already in the 16-entry table D_L40_00257F40. Returns 0 when the ring is full.
- * @param a0 the code.
- * @param a1 receives the position.
- * @param a2 receives the size.
- * @return 1 when new.
- */
+/* check_value_is_new: decodes a second-kind request code into a position and size and checks
+   that it is not already in the 16-entry ring D_L40_00257F40. Also returns 0 when the ring is
+   full. Returns 1 when new, filling in the position and size. */
 s32 func_L40_0044A2F8(s32 code, s32 *pos_out, s16 *size_out)
 {
-    s16 v;
-    s32 k;
+    s16 size;
+    s32 position;
     s32 i;
     Ent00449588 *row;
 
-    decode_0044A2F8(code, &v, &k);
+    decode_0044A2F8(code, &size, &position);
     if (((D_L40_0024243C + 1) & 0xF) == D_L40_00242438) {
         return 0;
     }
     row = D_L40_00257F40;
     for (i = 0; i < 16; i++) {
-        if (k == row->a && v == row->b) {
+        if (position == row->a && size == row->b) {
             return 0;
         }
         row++;
     }
-    *pos_out = k;
-    *size_out = v;
+    *pos_out = position;
+    *size_out = size;
     return 1;
 }
 /* localdecomp:end func_L40_0044A2F8 */
@@ -107,10 +108,8 @@ s32 func_L40_0044A430(s32 code) {
 /* localdecomp:end func_L40_0044A430 */
 
 /* localdecomp:start func_L40_0044A4C8 */
-/* check_value_lookup: Looks a second-kind request id up and, when it has been answered (+0xA is -1), writes the answer to the output and returns 1.
- * @param a0 the id.
- * @param a1 receives the answer.
- */
+/* check_value_lookup: looks a second-kind request id up and, when it has been answered (+0x6 is
+   -1), writes the answer to the output and returns 1. */
 s32 func_L40_0044A4C8(s32 id, u8 *out) {
     if (D_L40_00257F40[id & 0x2F].id == id && D_L40_00257F40[id & 0x2F].c == -1) {
         *(s32 *)out = D_L40_00257F40[id & 0x2F].pad;

@@ -67,29 +67,32 @@ extern void func_0038CF68(s32 a, s32 b, f32 x);
 extern void func_L39_005BA418(void *, void *);
 extern void func_0038D308(void *, void *);
 
-void func_L39_00661488(S_00661488 *s) {
-    Buf_00661488 buf;
-    s32 d;
-    s32 base;
-    s32 idx;
-    f32 a;
-    f32 b;
+/* Places the camera pivot above the hero and its aim from the aim history, taking the entry as
+   many frames old as the pad's input delay. The pivot height depends on the hero's state and
+   state type, and in some cases it is pushed back along the aim. Does nothing in camera mode 33. */
+void func_L39_00661488(S_00661488 *hero) {
+    Buf_00661488 work;
+    s32 lag_index;
+    s32 delay_base;
+    s32 history_index;
+    f32 height;
+    f32 back_offset;
     f32 z;
 
-    if (s->p2530->p50->h86 != 0x21) {
-        base = s->p2534->s568 - 7;
-        d = s->s2398 - base;
-        idx = d % 8;
-        if (idx > s->s239C - 1) {
-            idx = 0;
+    if (hero->p2530->p50->h86 != 0x21) {
+        delay_base = hero->p2534->s568 - 7;
+        lag_index = hero->s2398 - delay_base;
+        history_index = lag_index % 8;
+        if (history_index > hero->s239C - 1) {
+            history_index = 0;
         }
-        if (s->s1310 < 2) {
-            a = 2.0f;
-            b = -3.0f;
+        if (hero->s1310 < 2) {
+            height = 2.0f;
+            back_offset = -3.0f;
         } else {
             if (((({
                     u32 r;
-                    u8 *q = &s->b19E4;
+                    u8 *q = &hero->b19E4;
                     if (*q == 0) {
                         r = 0;
                     } else {
@@ -98,21 +101,21 @@ void func_L39_00661488(S_00661488 *s) {
                         s32 k = ((u32)q - n) & 7;
                         s32 m = n + 1;
                         s32 i;
-                        u8 *dd = buf.b;
+                        u8 *dd = work.b;
                         for (i = 0; i < 40; i += 5) {
                             *dd++ = D_L39_004997E0[m + ((k + i) & 7) * 255];
                         }
-                        x = buf.w[0] ^ (u32)q;
-                        y = buf.w[1] ^ x;
-                        buf.w[0] = x;
-                        buf.w[1] = y;
+                        x = work.w[0] ^ (u32)q;
+                        y = work.w[1] ^ x;
+                        work.w[0] = x;
+                        work.w[1] = y;
                         r = y;
                     }
                     r == 4;
                 }) ||
                   ({
                     u32 r;
-                    u8 *q = &s->b19E4;
+                    u8 *q = &hero->b19E4;
                     if (*q == 0) {
                         r = 0;
                     } else {
@@ -121,27 +124,27 @@ void func_L39_00661488(S_00661488 *s) {
                         s32 k = ((u32)q - n) & 7;
                         s32 m = n + 1;
                         s32 i;
-                        u8 *dd = buf.b;
+                        u8 *dd = work.b;
                         for (i = 0; i < 40; i += 5) {
                             *dd++ = D_L39_004997E0[m + ((k + i) & 7) * 255];
                         }
-                        x = buf.w[0] ^ (u32)q;
-                        y = buf.w[1] ^ x;
-                        buf.w[0] = x;
-                        buf.w[1] = y;
+                        x = work.w[0] ^ (u32)q;
+                        y = work.w[1] ^ x;
+                        work.w[0] = x;
+                        work.w[1] = y;
                         r = y;
                     }
                     r == 0x15;
                 })) &&
-                 s->s1310 == 2) ||
-                s->b24FD != 0) {
-                a = 0.6f;
+                 hero->s1310 == 2) ||
+                hero->b24FD != 0) {
+                height = 0.6f;
             } else {
-                a = 1.15f;
+                height = 1.15f;
             }
             if (({
                     u32 r;
-                    u8 *q = &s->b19E6;
+                    u8 *q = &hero->b19E6;
                     if (*q == 0) {
                         r = 0;
                     } else {
@@ -150,32 +153,32 @@ void func_L39_00661488(S_00661488 *s) {
                         s32 k = ((u32)q - n) & 7;
                         s32 m = n + 1;
                         s32 i;
-                        u8 *dd = buf.b;
+                        u8 *dd = work.b;
                         for (i = 0; i < 40; i += 5) {
                             *dd++ = D_L39_004997E0[m + ((k + i) & 7) * 255];
                         }
-                        x = buf.w[0] ^ (u32)q;
-                        y = buf.w[1] ^ x;
-                        buf.w[0] = x;
-                        buf.w[1] = y;
+                        x = work.w[0] ^ (u32)q;
+                        y = work.w[1] ^ x;
+                        work.w[0] = x;
+                        work.w[1] = y;
                         r = y;
                     }
                     r == 3;
                 })) {
-                a = 1.75f;
+                height = 1.75f;
             }
-            b = 0.0f;
+            back_offset = 0.0f;
         }
         z = 0.0f;
-        func_0038CF68((s32)s->v23A0, (s32)s->v40, a);
-        vec_add_ab(s->v23A0, s->v23A0, s->vA0);
-        if (b != z) {
-            func_0038CF68((s32)&buf, (s32)s->v23C0, b);
-            vec_add_ab(s->v23A0, s->v23A0, &buf);
+        func_0038CF68((s32)hero->v23A0, (s32)hero->v40, height);
+        vec_add_ab(hero->v23A0, hero->v23A0, hero->vA0);
+        if (back_offset != z) {
+            func_0038CF68((s32)&work, (s32)hero->v23C0, back_offset);
+            vec_add_ab(hero->v23A0, hero->v23A0, &work);
         }
-        func_L39_005BA418(s->v23B0, &s->a2378[idx]);
-        s->f23BC = z;
-        func_0038D308(s->v23C0, s->v23B0);
+        func_L39_005BA418(hero->v23B0, &hero->a2378[history_index]);
+        hero->f23BC = z;
+        func_0038D308(hero->v23C0, hero->v23B0);
     }
 }
 /* localdecomp:end func_L39_00661488 */

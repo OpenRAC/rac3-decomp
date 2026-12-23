@@ -41,97 +41,101 @@ extern void func_003C3A10(void *, s32, s32, s32);
 typedef struct {
     u8 pad0[0x150];
     vu0_v4 v150;
-    vu0_v4 v160;
+    vu0_v4 target_point;
     vu0_v4 v170;
     u8 pad180[0x198 - 0x180];
     u8 b198;
     u8 pad199[0x1BC - 0x199];
     f32 f1BC;
     u8 spring[0x228 - 0x1C0];
-    s32 sound;
+    s32 sound_slot;
 } S_0035ACB0;
 
-s32 func_L24_0035ACB0(void *arg0, s32 arg1, s32 arg2) {
-    u8 *a = arg0;
-    S_0035ACB0 *s = *(S_0035ACB0 **)(a + 0x68);
+/* Puts the moby in a behavior state (its state byte) and, unless the sub-state is -1 or it is
+   already in sub-state 5, sets the sub-state too. Each state picks its animation and the
+   movement limits of the mover in its pvars; some also start or stop a looping sound or pick a
+   new facing target. */
+s32 func_L24_0035ACB0(void *moby_ptr, s32 state, s32 sub_state) {
+    u8 *moby = moby_ptr;
+    S_0035ACB0 *pvars = *(S_0035ACB0 **)(moby + 0x68);
     s32 anim = -1;
     s32 mode = 0;
-    s32 idx;
-    u8 *e;
+    s32 slot;
+    u8 *sound_slot;
 
-    switch (arg1) {
+    switch (state) {
     case 1:
-        func_L24_003A53E8(s->spring, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f);
+        func_L24_003A53E8(pvars->spring, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f);
         anim = 1;
         break;
     case 2:
     case 5:
-        func_L24_003A53E8(s->spring, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f);
+        func_L24_003A53E8(pvars->spring, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f);
         anim = 2;
         break;
     case 3:
         anim = 10;
-        func_L24_003A53E8(s->spring, D_L24_001DD5DC * 0.020000001f, D_L24_001DD5D8 * 0.00040000002f, D_L24_001DD5D8 * 0.00040000002f,
+        func_L24_003A53E8(pvars->spring, D_L24_001DD5DC * 0.020000001f, D_L24_001DD5D8 * 0.00040000002f, D_L24_001DD5D8 * 0.00040000002f,
                       D_L24_001DD5E8 * 0.017453292f * 0.020000001f, D_L24_001DD5E0 * 0.017453292f * 0.00040000002f, D_L24_001DD5E4 * 0.017453292f * 0.00040000002f);
-        s->v160 = s->v150;
-        func_003C4C18(&s->v160, D_L24_001DD5F0[0]);
-        s->v160.z = s->v150.z;
+        pvars->target_point = pvars->v150;
+        func_003C4C18(&pvars->target_point, D_L24_001DD5F0[0]);
+        pvars->target_point.z = pvars->v150.z;
         break;
     case 4:
         anim = 11;
-        func_L24_003A53E8(s->spring, D_L24_001DD5F8 * 0.020000001f, D_L24_001DD5F4 * 0.00040000002f, D_L24_001DD5F4 * 0.00040000002f,
+        func_L24_003A53E8(pvars->spring, D_L24_001DD5F8 * 0.020000001f, D_L24_001DD5F4 * 0.00040000002f, D_L24_001DD5F4 * 0.00040000002f,
                       D_L24_001DD604 * 0.017453292f * 0.020000001f, D_L24_001DD5FC * 0.017453292f * 0.00040000002f, D_L24_001DD600 * 0.017453292f * 0.00040000002f);
-        s->v160 = s->v150;
-        func_003C4C18(&s->v160, D_L24_001DD5F0[0]);
-        s->v160.z = s->v150.z;
+        pvars->target_point = pvars->v150;
+        func_003C4C18(&pvars->target_point, D_L24_001DD5F0[0]);
+        pvars->target_point.z = pvars->v150.z;
         break;
     case 6:
     case 7:
-        func_L24_003A53E8(s->spring, D_L24_001DD610 * 0.020000001f, D_L24_001DD614 * 0.00040000002f, D_L24_001DD618 * 0.00040000002f,
+        func_L24_003A53E8(pvars->spring, D_L24_001DD610 * 0.020000001f, D_L24_001DD614 * 0.00040000002f, D_L24_001DD618 * 0.00040000002f,
                       D_L24_001DD61C * 0.017453292f * 0.020000001f, D_L24_001DD620 * 0.017453292f * 0.00040000002f, D_L24_001DD624 * 0.017453292f * 0.00040000002f);
         anim = 3;
         break;
     case 8:
-        func_L24_003A53E8(s->spring, 0.0f, 0.0f, 0.0f,
+        func_L24_003A53E8(pvars->spring, 0.0f, 0.0f, 0.0f,
                       D_L24_001DD61C * 0.017453292f * 0.020000001f, D_L24_001DD620 * 0.017453292f * 0.00040000002f, D_L24_001DD624 * 0.017453292f * 0.00040000002f);
         anim = 9;
         break;
     case 9:
-        if (s->sound == -1 || (e = D_001A30B0 + (s->sound << 7), *(void **)(e + 0xDC) != a) || e[0xD0] == 0) {
-            s->sound = func_003A52A0(1, 4, a);
+        if (pvars->sound_slot == -1 || (sound_slot = D_001A30B0 + (pvars->sound_slot << 7), *(void **)(sound_slot + 0xDC) != moby) || sound_slot[0xD0] == 0) {
+            pvars->sound_slot = func_003A52A0(1, 4, moby);
         }
-        qzero(&s->v170);
+        qzero(&pvars->v170);
         anim = 5;
-        func_L24_0035A550(a, -s->f1BC);
-        func_L24_003A53E8(s->spring, D_L24_001DD628 * 0.020000001f, D_L24_001DD62C * 0.00040000002f, D_L24_001DD62C * 0.00040000002f, 0.0f, 0.0f, 0.0f);
+        func_L24_0035A550(moby, -pvars->f1BC);
+        func_L24_003A53E8(pvars->spring, D_L24_001DD628 * 0.020000001f, D_L24_001DD62C * 0.00040000002f, D_L24_001DD62C * 0.00040000002f, 0.0f, 0.0f, 0.0f);
         break;
     case 10:
         anim = 5;
-        func_L24_003A53E8(s->spring, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f);
+        func_L24_003A53E8(pvars->spring, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f);
         break;
     case 11:
-        idx = s->sound;
-        if (idx != -1) {
-            e = D_001A30B0 + (idx << 7);
-            if (*(void **)(e + 0xDC) == a && e[0xD0] != 0) {
-                func_003A4F28(idx);
+        slot = pvars->sound_slot;
+        if (slot != -1) {
+            sound_slot = D_001A30B0 + (slot << 7);
+            if (*(void **)(sound_slot + 0xDC) == moby && sound_slot[0xD0] != 0) {
+                func_003A4F28(slot);
             }
         }
         anim = 6;
         mode = 2;
-        s->sound = -1;
-        func_L24_003A53E8(s->spring, 0.0f, 0.0f, 0.0f,
+        pvars->sound_slot = -1;
+        func_L24_003A53E8(pvars->spring, 0.0f, 0.0f, 0.0f,
                       D_L24_001DD61C * 0.017453292f * 0.020000001f, D_L24_001DD620 * 0.017453292f * 0.00040000002f, D_L24_001DD624 * 0.017453292f * 0.00040000002f);
         break;
     }
-    if (anim != -1 && a[0x43] != anim) {
-        func_003C3A10(a, anim, mode, 2);
+    if (anim != -1 && moby[0x43] != anim) {
+        func_003C3A10(moby, anim, mode, 2);
     }
-    a[0x20] = arg1;
-    if (arg2 != -1 && a[0x95] != 5) {
-        a[0x95] = arg2;
-        a[0xBE] &= ~2;
-        s->b198 = arg2;
+    moby[0x20] = state;
+    if (sub_state != -1 && moby[0x95] != 5) {
+        moby[0x95] = sub_state;
+        moby[0xBE] &= ~2;
+        pvars->b198 = sub_state;
     }
 }
 /* localdecomp:end func_L24_0035ACB0 */

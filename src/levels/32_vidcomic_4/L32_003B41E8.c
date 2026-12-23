@@ -6,31 +6,34 @@ typedef int u128_t __attribute__((mode(TI)));
 /* localdecomp:start func_L32_003B41E8 */
 void func_003C4098(void *, void *, void *, f32);
 
-void func_L32_003B41E8(void *arg0, void *arg1, f32 arg2, f32 arg3, f32 *arg4) {
-    u8 *v;
-    u128_t loc0;
-    u128_t loc1;
+/* Writes the point of the projectile's arc at *progress: a straight line from start to end plus
+   a parabolic rise in y and z. If *progress is closer than min_step to previous_t it is first
+   pushed that far away, clamped to 0..1. */
+void func_L32_003B41E8(void *moby, void *out_pos, f32 previous_t, f32 min_step, f32 *progress) {
+    u8 *pvars;
+    u128_t start;
+    u128_t end;
     f32 t;
 
-    v = *(u8 **)((u8 *)arg0 + 0x68);
-    if (fabs_asm(*arg4 - arg2) < arg3) {
-        if (*arg4 < arg2) {
-            t = arg2 - arg3;
+    pvars = *(u8 **)((u8 *)moby + 0x68);
+    if (fabs_asm(*progress - previous_t) < min_step) {
+        if (*progress < previous_t) {
+            t = previous_t - min_step;
         } else {
-            t = arg2 + arg3;
+            t = previous_t + min_step;
         }
-        *arg4 = t;
+        *progress = t;
         if (1.0f < t) {
-            *arg4 = 1.0f;
+            *progress = 1.0f;
         } else if (t < 0.0f) {
-            *arg4 = 0.0f;
+            *progress = 0.0f;
         }
     }
-    loc0 = *(u128_t *)v;
-    loc1 = *(u128_t *)(v + 0x10);
-    func_003C4098(arg1, &loc0, &loc1, *arg4);
-    *(f32 *)((u8 *)arg1 + 4) = *(f32 *)((u8 *)arg1 + 4) + *(f32 *)(v + 0x30) * 4.0f * *arg4 * (1.0f - *arg4);
-    *(f32 *)((u8 *)arg1 + 8) = *(f32 *)((u8 *)arg1 + 8) + *(f32 *)(v + 0x30) * 8.0f * *arg4 * (1.0f - *arg4);
+    start = *(u128_t *)pvars;
+    end = *(u128_t *)(pvars + 0x10);
+    func_003C4098(out_pos, &start, &end, *progress);
+    *(f32 *)((u8 *)out_pos + 4) = *(f32 *)((u8 *)out_pos + 4) + *(f32 *)(pvars + 0x30) * 4.0f * *progress * (1.0f - *progress);
+    *(f32 *)((u8 *)out_pos + 8) = *(f32 *)((u8 *)out_pos + 8) + *(f32 *)(pvars + 0x30) * 8.0f * *progress * (1.0f - *progress);
 }
 /* localdecomp:end func_L32_003B41E8 */
 
@@ -55,18 +58,20 @@ extern void func_L03_0034B218(u8 *, s32, s32, f32, s32, void *);
 extern void func_L32_003B43F8(u8 *, u8 *);
 extern void func_L32_003B4850(u8 *, u8 *);
 
-void func_L32_003B4310(u8 *a0) {
-    f32 f = D_L32_001DED24;
-    u8 *v = *(u8 **)(a0 + 0x68);
+/* Initializes the projectile: resets progress and spin, picks one of two colors at random, hides
+   and silences the moby, and sets up the two shared particle emitters the first time. */
+void func_L32_003B4310(u8 *moby) {
+    f32 trail_time = D_L32_001DED24;
+    u8 *pvars = *(u8 **)(moby + 0x68);
 
-    *(s32 *)(v + 0x34) = 0;
-    *(f32 *)(v + 0x3C) = f;
-    *(s32 *)(v + 0x40) = func_00382498(0, 1);
-    *(s32 *)(v + 0x44) = 0;
-    *(s32 *)(v + 0x48) = 0;
-    *(s32 *)(a0 + 0x98) = 0;
-    *(u16 *)(a0 + 0x34) = (*(u16 *)(a0 + 0x34) | 0x41) & ~0x1000;
-    func_L01_004AA7E8(a0, 1);
+    *(s32 *)(pvars + 0x34) = 0;
+    *(f32 *)(pvars + 0x3C) = trail_time;
+    *(s32 *)(pvars + 0x40) = func_00382498(0, 1);
+    *(s32 *)(pvars + 0x44) = 0;
+    *(s32 *)(pvars + 0x48) = 0;
+    *(s32 *)(moby + 0x98) = 0;
+    *(u16 *)(moby + 0x34) = (*(u16 *)(moby + 0x34) | 0x41) & ~0x1000;
+    func_L01_004AA7E8(moby, 1);
     if (D_L32_001DECEC == 0) {
         D_L32_001DECEC = 1;
         func_L03_0034B218(D_L32_001E2440, D_L32_001DED58, D_L32_001DED5C, D_L32_001DED64, D_L32_001DED68, (void *)func_L32_003B43F8);

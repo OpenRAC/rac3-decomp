@@ -2,29 +2,31 @@
 
 typedef struct Obj_003A88E8 {
     u8 pad0[0x94C];
-    s16 f94C;
+    s16 charge_timer;
     u8 pad94E[0x0E];
-    s32 f95C;
+    s32 charge;
     u8 pad960[0x20];
-    s32 f980;
-    s32 f984;
+    s32 power_level;
+    s32 power_frames;
 } Obj_003A88E8;
 
 
 typedef struct {
     u8 pad0[0x954];
-    s32 f0;
-    f32 f4;
+    s32 anim;
+    f32 use_radius;
 } S_3A8998;
 
 /* localdecomp:start func_L24_003A8898 */
 extern s32 func_L01_00452FB0(void *, void *, s32, s32, s32);
 
-s32 func_L24_003A8898(u8 *a0) {
-    if (a0[0x20] != 10 && a0[0x20] != 11) {
-        func_L01_00452FB0(a0, *(u8 **)(a0 + 0x68) + 0x160, 0, 0, 0);
+/* Handles hits on the exhibit: runs the shared enemy hit reaction, except in states 10 and 11
+   where the pending damage is discarded. Always returns 0. */
+s32 func_L24_003A8898(u8 *moby) {
+    if (moby[0x20] != 10 && moby[0x20] != 11) {
+        func_L01_00452FB0(moby, *(u8 **)(moby + 0x68) + 0x160, 0, 0, 0);
     } else {
-        a0[0xA8] = 0xFF;
+        moby[0xA8] = 0xFF;
     }
     return 0;
 }
@@ -35,31 +37,34 @@ extern void func_003C2F58(void *, s32, void *);
 extern void func_L01_00404808(void (*)(void), void *);
 extern void func_L24_003A7F58(void);
 
-void func_L24_003A88E8(u8 *a0) {
-    Obj_003A88E8 *obj;
-    s32 c;
+/* Per-frame housekeeping: the power level expires after 500 frames, the beam charge drops one
+   step every 10 frames down to 1, point 2 is stored in pvars+0x960 and the glow is queued for
+   drawing. */
+void func_L24_003A88E8(u8 *moby) {
+    Obj_003A88E8 *pvars;
+    s32 charge;
 
-    obj = *(Obj_003A88E8 **)(a0 + 0x68);
-    if (obj->f980 != 0) {
-        obj->f984++;
-        if (obj->f984 >= 0x1F5) {
-            obj->f984 = 0;
-            obj->f980 = 0;
+    pvars = *(Obj_003A88E8 **)(moby + 0x68);
+    if (pvars->power_level != 0) {
+        pvars->power_frames++;
+        if (pvars->power_frames >= 0x1F5) {
+            pvars->power_frames = 0;
+            pvars->power_level = 0;
         }
     }
-    if (obj->f94C > 0) {
-        obj->f94C--;
-        c = obj->f95C;
-        if (c >= 2) {
-            if (obj->f94C == 0) {
-                c--;
-                obj->f95C = c;
-                obj->f94C = 10;
+    if (pvars->charge_timer > 0) {
+        pvars->charge_timer--;
+        charge = pvars->charge;
+        if (charge >= 2) {
+            if (pvars->charge_timer == 0) {
+                charge--;
+                pvars->charge = charge;
+                pvars->charge_timer = 10;
             }
         }
     }
-    func_003C2F58(a0, 2, *(u8 **)(a0 + 0x68) + 0x960);
-    func_L01_00404808(func_L24_003A7F58, a0);
+    func_003C2F58(moby, 2, *(u8 **)(moby + 0x68) + 0x960);
+    func_L01_00404808(func_L24_003A7F58, moby);
 }
 /* localdecomp:end func_L24_003A88E8 */
 
@@ -71,30 +76,32 @@ extern void func_L01_00452560(s32, s32, s32, s32, s32, s32, s32);
 extern void func_L01_004450F0(void *, s32, s32);
 extern void func_003C3A10(void *, s32, s32, s32);
 
-void func_L24_003A8998(u8 *a0) {
-    S_3A8998 *p = *(S_3A8998 **)(a0 + 0x68);
-    switch (a0[0x20]) {
+/* Static display mode: when the hero is within pvars+0x958 of it, shows a prompt, and pressing
+   triangle steps to the next of its class's animations. */
+void func_L24_003A8998(u8 *moby) {
+    S_3A8998 *pvars = *(S_3A8998 **)(moby + 0x68);
+    switch (moby[0x20]) {
     case 0:
-        p->f0 = 0;
-        func_L01_004450F0(a0, 1, -1);
+        pvars->anim = 0;
+        func_L01_004450F0(moby, 1, -1);
         break;
     case 1:
-        if (func_0038CF38(D_001A4C60, a0 + 0x10) <= p->f4) {
+        if (func_0038CF38(D_001A4C60, moby + 0x10) <= pvars->use_radius) {
             func_L01_00452560(0, 1, 0x16BE, 1, 0, 0, 0);
             if (*(u32 *)(D_001D52FC + 0x1A4) & 0x10) {
-                p->f0++;
-                if (p->f0 >= *(u8 *)(*(u8 **)(a0 + 0x24) + 0xC)) {
-                    p->f0 = 0;
+                pvars->anim++;
+                if (pvars->anim >= *(u8 *)(*(u8 **)(moby + 0x24) + 0xC)) {
+                    pvars->anim = 0;
                 }
-                func_L01_004450F0(a0, 2, -1);
+                func_L01_004450F0(moby, 2, -1);
             }
         }
         break;
     case 2:
-        if (a0[0x43] != p->f0) {
-            func_003C3A10(a0, p->f0, 0, 10);
+        if (moby[0x43] != pvars->anim) {
+            func_003C3A10(moby, pvars->anim, 0, 10);
         }
-        func_L01_004450F0(a0, 1, -1);
+        func_L01_004450F0(moby, 1, -1);
         break;
     }
 }

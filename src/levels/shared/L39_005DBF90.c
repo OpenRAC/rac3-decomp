@@ -6,13 +6,15 @@ extern s32 func_L01_00517688(void);
 extern void func_003E82F8(s32);
 extern s32 func_L01_00516AA0(s32, s32, s32);
 
-void func_L39_005DBF90(s32 a0) {
-    s32 prev;
+/* Hides the multiplayer map screen's six containers (0x50000 to 0x50005) in the given GUI
+   context, -1 meaning the current one. Does nothing until the screen has been built. */
+void func_L39_005DBF90(s32 context) {
+    s32 previous_context;
 
     if (D_001D81DC_sda != 0) {
-        prev = func_L01_00517688();
-        if (a0 != -1) {
-            func_003E82F8(a0);
+        previous_context = func_L01_00517688();
+        if (context != -1) {
+            func_003E82F8(context);
         }
         func_L01_00516AA0(0x50000, 1, 0);
         func_L01_00516AA0(0x50001, 1, 0);
@@ -20,8 +22,8 @@ void func_L39_005DBF90(s32 a0) {
         func_L01_00516AA0(0x50003, 1, 0);
         func_L01_00516AA0(0x50004, 1, 0);
         func_L01_00516AA0(0x50005, 1, 0);
-        if (a0 != -1) {
-            func_003E82F8(prev);
+        if (context != -1) {
+            func_003E82F8(previous_context);
         }
     }
 }
@@ -33,13 +35,15 @@ extern s32 func_L01_00517688(void);
 extern void func_003E82F8(s32);
 extern s32 func_L01_00516AA0(s32, s32, s32);
 
-void func_L39_005DC068(s32 a0) {
-    s32 prev;
+/* Shows the multiplayer map screen's six containers (0x50000 to 0x50005) in the given GUI
+   context, -1 meaning the current one. Does nothing until the screen has been built. */
+void func_L39_005DC068(s32 context) {
+    s32 previous_context;
 
     if (D_001D81DC_sda != 0) {
-        prev = func_L01_00517688();
-        if (a0 != -1) {
-            func_003E82F8(a0);
+        previous_context = func_L01_00517688();
+        if (context != -1) {
+            func_003E82F8(context);
         }
         func_L01_00516AA0(0x50000, 1, 1);
         func_L01_00516AA0(0x50001, 1, 1);
@@ -47,8 +51,8 @@ void func_L39_005DC068(s32 a0) {
         func_L01_00516AA0(0x50003, 1, 1);
         func_L01_00516AA0(0x50004, 1, 1);
         func_L01_00516AA0(0x50005, 1, 1);
-        if (a0 != -1) {
-            func_003E82F8(prev);
+        if (context != -1) {
+            func_003E82F8(previous_context);
         }
     }
 }
@@ -58,12 +62,13 @@ void func_L39_005DC068(s32 a0) {
 extern u8 D_L39_0024C410[];
 extern u8 D_L39_0024C418[];
 
-s32 func_L39_005DC140(s32 a0) {
-    s32 r = 0;
-    if (D_L39_0024C410[a0] != 0 || D_L39_0024C418[a0] != 0) {
-        r = 1;
+/* Returns 1 if either of the player's two map screen flags is set, else 0. */
+s32 func_L39_005DC140(s32 player) {
+    s32 any_set = 0;
+    if (D_L39_0024C410[player] != 0 || D_L39_0024C418[player] != 0) {
+        any_set = 1;
     }
-    return r;
+    return any_set;
 }
 /* localdecomp:end func_L39_005DC140 */
 
@@ -83,15 +88,17 @@ extern s32 *D_L39_00241120;
 extern S_005DC180 *D_001D5F30_sda;
 extern s32 func_L01_00516AA0(s32, s32, s32);
 
-void func_L39_005DC180(s32 a0, s32 a1)
+/* Sets whether the player may choose a destination on the map, starting a 25 frame input delay
+   when it turns on. With one local player it also shows or hides the two message texts to match. */
+void func_L39_005DC180(s32 player, s32 choosing)
 {
     if (D_001D81DC_sda != 0) {
-        if (a1 != 0 && D_L39_0024C3F8[a0] == 0) {
-            D_L39_0024C400[a0] = 0x19;
+        if (choosing != 0 && D_L39_0024C3F8[player] == 0) {
+            D_L39_0024C400[player] = 0x19;
         }
-        D_L39_0024C3F8[a0] = a1;
+        D_L39_0024C3F8[player] = choosing;
         if (*D_L39_00241120 == 1) {
-            if (a1 != 0 && D_001D5F30_sda->f18F != 0) {
+            if (choosing != 0 && D_001D5F30_sda->f18F != 0) {
                 func_L01_00516AA0(0x50024, 1, 1);
             } else {
                 func_L01_00516AA0(0x50024, 1, 0);
@@ -104,22 +111,25 @@ void func_L39_005DC180(s32 a0, s32 a1)
 
 /* localdecomp:start func_L39_005DC248 */
 extern u8 D_L39_0024C410[];
-void func_L39_005DC248(s32 i, u8 v) {
-    D_L39_0024C410[i] = v;
+/* Sets the player's first map screen flag. */
+void func_L39_005DC248(s32 player, u8 value) {
+    D_L39_0024C410[player] = value;
 }
 /* localdecomp:end func_L39_005DC248 */
 
 /* localdecomp:start func_L39_005DC260 */
 extern u8 D_L39_0024C418[];
-u8 func_L39_005DC260(s32 i) {
-    return D_L39_0024C418[i];
+/* Returns the player's second map screen flag. */
+u8 func_L39_005DC260(s32 player) {
+    return D_L39_0024C418[player];
 }
 /* localdecomp:end func_L39_005DC260 */
 
 /* localdecomp:start func_L39_005DC278 */
 extern u8 D_L39_0024C418[];
-void func_L39_005DC278(s32 i, u8 v) {
-    D_L39_0024C418[i] = v;
+/* Sets the player's second map screen flag. */
+void func_L39_005DC278(s32 player, u8 value) {
+    D_L39_0024C418[player] = value;
 }
 /* localdecomp:end func_L39_005DC278 */
 
@@ -131,11 +141,13 @@ extern u8 D_001D81D8_sda[8];
 extern s32 func_L01_0047C368(s32);
 extern s32 func_L39_00610490(s32);
 
-void func_L39_005DC290(s32 i, s32 v) {
-    if (func_L39_00610490(func_L01_0047C368(i)) == 1) {
-        if (D_L39_0024C418_005DC290[i] != 0 || D_L39_0024C410_005DC290[i] != 0) {
-            D_001D81C8_sda[i] = v;
-            D_001D81D8_sda[i] = 0;
+/* Keeps the player's map screen up for the given number of frames if one of its two flags is
+   set, and hides it otherwise. Only acts while the player's weapon HUD screen is in state 1. */
+void func_L39_005DC290(s32 player, s32 frames) {
+    if (func_L39_00610490(func_L01_0047C368(player)) == 1) {
+        if (D_L39_0024C418_005DC290[player] != 0 || D_L39_0024C410_005DC290[player] != 0) {
+            D_001D81C8_sda[player] = frames;
+            D_001D81D8_sda[player] = 0;
             func_L39_005DC068(-1);
         } else {
             func_L39_005DBF90(-1);

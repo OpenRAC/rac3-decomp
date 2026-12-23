@@ -32,6 +32,9 @@ extern V_003C1660 D_001D8FD0_003C1660[] __attribute__((section(".sdata")));
 extern u8 D_001D9010_003C1660[] __attribute__((section(".sdata")));
 __asm__(".extern D_001D8FD0_003C1660, 4");
 __asm__(".extern D_001D9010_003C1660, 4");
+/* While the D_002D2008 record is active (+0x51), draws a gray textured quad at the moby, turned
+   to face the camera position in D_00222400. Then runs func_003C1848 on the moby held by
+   D_00225700. */
 void func_003C1660(u8 *moby)
 {
     extern void func_003BCA28_003C1558(s32, void *);
@@ -43,38 +46,38 @@ void func_003C1660(u8 *moby)
     extern void func_0038D408_003C1558();
     extern void func_003D3158_003C1558();
     extern void func_003C1848(u8 *);
-    L_003C1660 s;
+    L_003C1660 draw;
     s32 i;
-    u8 *g = D_002D2008_003C1660;
-    if (g[0x51] != 0) {
-        func_003BCA28_003C1558(*(s32 *)g, g + 8);
-        s.l0 = *(V_003C1660 *)(moby + 0x10);
-        s.g[1] = *(unsigned long *)(g + 8);
-        s.g[2] = 0xFF9000000260UL;
-        s.g[3] = (0x8000UL << 24) | 0x44;
-        s.g[0] = 0;
-        func_0038D108_003C1558(s.pk, D_001D9010_003C1660, 0x20);
+    u8 *record = D_002D2008_003C1660;
+    if (record[0x51] != 0) {
+        func_003BCA28_003C1558(*(s32 *)record, record + 8);
+        draw.l0 = *(V_003C1660 *)(moby + 0x10);
+        draw.g[1] = *(unsigned long *)(record + 8);
+        draw.g[2] = 0xFF9000000260UL;
+        draw.g[3] = (0x8000UL << 24) | 0x44;
+        draw.g[0] = 0;
+        func_0038D108_003C1558(draw.pk, D_001D9010_003C1660, 0x20);
         func_003A97F8_003C1558(0x47, 0x5360B);
-        vec_sub_ba(&s.v120, &D_00222400[0], &s.l0);
-        func_0038D348((s32)&s.v120, (s32)&s.v120, 1.0f);
-        s.v130.x = 0;
-        s.v130.y = 0;
-        s.v130.z = -1.0f;
-        s.v130.w = 0;
-        func_0038D270_003C1558(&s.v140, &s.v130, &s.v120);
-        s.b0 = s.v120;
-        s.c0 = s.v140;
-        s.a0 = s.v130;
-        s.e0 = s.v140;
-        s.f0 = s.v120;
-        func_0038D200((f32 *)&s.o100, &s.a0, -1.0f);
-        s.c110 = s.l0;
+        vec_sub_ba(&draw.v120, &D_00222400[0], &draw.l0);
+        func_0038D348((s32)&draw.v120, (s32)&draw.v120, 1.0f);
+        draw.v130.x = 0;
+        draw.v130.y = 0;
+        draw.v130.z = -1.0f;
+        draw.v130.w = 0;
+        func_0038D270_003C1558(&draw.v140, &draw.v130, &draw.v120);
+        draw.b0 = draw.v120;
+        draw.c0 = draw.v140;
+        draw.a0 = draw.v130;
+        draw.e0 = draw.v140;
+        draw.f0 = draw.v120;
+        func_0038D200((f32 *)&draw.o100, &draw.a0, -1.0f);
+        draw.c110 = draw.l0;
         for (i = 0; i < 4; i++) {
-            s.col[i] = 0x80808080;
-            func_0038D200((f32 *)&s.v[i], &D_001D8FD0_003C1660[i], 25.0f);
-            func_0038D408_003C1558(&s.v[i], &s.v[i], &s.e0);
+            draw.col[i] = 0x80808080;
+            func_0038D200((f32 *)&draw.v[i], &D_001D8FD0_003C1660[i], 25.0f);
+            func_0038D408_003C1558(&draw.v[i], &draw.v[i], &draw.e0);
         }
-        func_003D3158_003C1558(s.v, 0, 0);
+        func_003D3158_003C1558(draw.v, 0, 0);
         func_003A97F8_003C1558(0x47, 0x5360B);
     }
     func_003C1848(D_00225700_003C1660.moby);

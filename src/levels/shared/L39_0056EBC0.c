@@ -10,13 +10,15 @@ typedef struct { u8 pad0[0x80]; u8 v80[0x24]; f32 fA4; u8 padA8[0xF0 - 0xA8]; F_
 extern E_0056EBC0 D_L39_0024DEE0_0056EBC0[];
 extern f32 func_0038CE68(void *, void *);
 extern void func_L01_003E8BD0(s32, s32, f32, f32);
-void func_L39_0056EBC0(u8 *arg, f32 *out1, f32 *out2) {
-    A_0056EBC0 *a = (A_0056EBC0 *)arg;
-    s32 idx = a->i94;
+/* Chooses the camera spring rates (out1, out2) and, for a while after the hero moves toward the
+   camera, a longer camera distance. */
+void func_L39_0056EBC0(u8 *camera, f32 *stiffness, f32 *damping) {
+    A_0056EBC0 *a = (A_0056EBC0 *)camera;
+    s32 player = a->i94;
     Q_0056EBC0 *q = (Q_0056EBC0 *)(a->p70 + 0x260);
     R_0056EBC0 *r = (R_0056EBC0 *)(a->p70 + 0x180);
-    E_0056EBC0 *e = &D_L39_0024DEE0_0056EBC0[idx];
-    F_0056EBC0 *g = &D_L39_0024DEE0_0056EBC0[idx].b;
+    E_0056EBC0 *e = &D_L39_0024DEE0_0056EBC0[player];
+    F_0056EBC0 *g = &D_L39_0024DEE0_0056EBC0[player].b;
     f32 t;
     if (q->h6 == 0 && ((q->h4 != 0 && e->fA4 == 0.0f && func_0038CE68(g->pF0 + 0xC0, a) <= -0.3f)
                        || (fabs_asm(e->fA4) > 0.0001f && func_0038CE68(e->v80, a) <= -0.3f))) {
@@ -28,19 +30,19 @@ void func_L39_0056EBC0(u8 *arg, f32 *out1, f32 *out2) {
             if (q->f8 < v) q->f8 = v;
         }
         func_L01_003E8BD0(a->i94, 0, q->f8, 0.003f);
-        *out1 = t * 0.02f + 0.02f;
-        *out2 = t * 0.100000009f + 0.2f;
+        *stiffness = t * 0.02f + 0.02f;
+        *damping = t * 0.100000009f + 0.2f;
     } else {
         if (q->h4 != 0) {
             q->h4 = 0;
             q->f8 = r->f58;
         }
         if (g->i100 == 0x86) {
-            *out1 = 0.04f;
-            *out2 = 0.2f;
+            *stiffness = 0.04f;
+            *damping = 0.2f;
         } else {
-            *out1 = 0.02f;
-            *out2 = 0.2f;
+            *stiffness = 0.02f;
+            *damping = 0.2f;
         }
     }
 }
@@ -68,7 +70,10 @@ extern f32 func_L39_00578EA0(f32, f32 *, f32, f32, f32, f32);
 extern f32 func_00382C58(f32 *, f32, f32, f32, f32, f32);
 extern s32 func_L01_003FB640(void *, s32, u8 *, f32);
 
-void func_L39_0056EE00(u8 *a)
+/* Moves the camera position: springs the arm length, keeps the arm's angle to the up axis and
+   its sideways swing smooth, then pushes the camera out of collisions and shifts the follow
+   state by the same amount. */
+void func_L39_0056EE00(u8 *camera)
 {
     V4_0056EE00 v0;
     V4_0056EE00 v10;
@@ -82,12 +87,12 @@ void func_L39_0056EE00(u8 *a)
     V4_0056EE00 d;
     f32 fa;
     f32 fb;
-    u8 *ent = (u8 *)&D_L39_0024DEE0[*(s32 *)(a + 0x94)];
-    u8 *st = (u8 *)D_L39_0024DEE0 + 0xF0 + *(s32 *)(a + 0x94) * 0x460;
-    u8 *cam = *(u8 **)(a + 0x70);
+    u8 *ent = (u8 *)&D_L39_0024DEE0[*(s32 *)(camera + 0x94)];
+    u8 *st = (u8 *)D_L39_0024DEE0 + 0xF0 + *(s32 *)(camera + 0x94) * 0x460;
+    u8 *cam = *(u8 **)(camera + 0x70);
     u8 *c180;
     u8 *c60;
-    f32 len1, len2, dot1, dot2;
+    f32 arm_length, view_length, dot1, dot2;
     f32 ang1 = 0.0f;
     f32 ang2;
     f32 r2;
@@ -97,7 +102,7 @@ void func_L39_0056EE00(u8 *a)
     f32 dd, ll, ang3;
     f32 side;
     s32 i;
-    s32 hit;
+    s32 pushed;
 
     c180 = cam + 0x180;
     {
@@ -108,13 +113,13 @@ void func_L39_0056EE00(u8 *a)
         __asm__("sqc2 %1, %0" : "=m"(*(V4_0056EE00 *)(cam + 0x0)) : "j"(qt));
     }
     c60 = cam + 0x60;
-    len1 = func_0038CEA8(c180);
-    len2 = func_0038CEA8(cam + 0x190);
-    func_L39_0056EBC0(a, &fa, &fb);
-    len2 = func_L39_00578EA0(len2, (f32 *)(cam + 0x1A8), len1, fa, fb, ang1);
+    arm_length = func_0038CEA8(c180);
+    view_length = func_0038CEA8(cam + 0x190);
+    func_L39_0056EBC0(camera, &fa, &fb);
+    view_length = func_L39_00578EA0(view_length, (f32 *)(cam + 0x1A8), arm_length, fa, fb, ang1);
     dot1 = func_0038CE68(c180, (ent + 0x20));
-    if (!(fabs_asm(len1) < 0.0001f)) {
-        t = dot1 / len1;
+    if (!(fabs_asm(arm_length) < 0.0001f)) {
+        t = dot1 / arm_length;
         if (t > 1.0f) {
             t = 1.0f;
         } else if (t < -1.0f) {
@@ -123,10 +128,10 @@ void func_L39_0056EE00(u8 *a)
         ang1 = func_0038D0C8(t);
     }
     dot2 = func_0038CE68(c180 + 0x10, (ent + 0x20));
-    if (fabs_asm(len2) < 0.0001f) {
+    if (fabs_asm(view_length) < 0.0001f) {
         ang2 = 0.0f;
     } else {
-        t = dot2 / len2;
+        t = dot2 / view_length;
         if (t > 1.0f) {
             t = 1.0f;
         } else if (t < -1.0f) {
@@ -159,24 +164,24 @@ void func_L39_0056EE00(u8 *a)
         sgn = 1.0f;
     }
     func_0038D890(&v50, &v30, (ent + 0x20), r2 * sgn);
-    hit = 0;
+    pushed = 0;
     func_0038CE90(&v40, (ent + 0x20), &v50);
     func_0038D890(&v50, &v50, &v40, ang2);
-    func_0038CF68(c180 + 0x10, &v50, len2);
+    func_0038CF68(c180 + 0x10, &v50, view_length);
     func_0038CE20(&v60, (ent + 0x20), *(f32 *)(c180 + 0x30));
     vec_add_ba(&v70, &v60, c60 + 0x60);
-    vec_add_ba(a + 0x30, &v70, c180 + 0x10);
-    old = *(V4_0056EE00 *)(a + 0x30);
+    vec_add_ba(camera + 0x30, &v70, c180 + 0x10);
+    old = *(V4_0056EE00 *)(camera + 0x30);
     for (i = 0; i < 3; i++) {
-        if (func_L01_003FB640(a + 0x30, 0x36, 0, 0.25f)) {
-            *(V4_0056EE00 *)(a + 0x30) = D_L39_0025F770;
-            hit = 1;
+        if (func_L01_003FB640(camera + 0x30, 0x36, 0, 0.25f)) {
+            *(V4_0056EE00 *)(camera + 0x30) = D_L39_0025F770;
+            pushed = 1;
         } else {
             break;
         }
     }
-    if (hit) {
-        vec_sub_ba(&d, a + 0x30, &old);
+    if (pushed) {
+        vec_sub_ba(&d, camera + 0x30, &old);
         {
             Q_0056EE00 qt, qd;
             __asm__("lqc2 %0, %1" : "=j"(qt) : "m"(*(V4_0056EE00 *)(c60 + 0x0)));

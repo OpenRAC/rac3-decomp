@@ -12,7 +12,7 @@ typedef struct {
     f32 f4;
     f32 f8;
     f32 fC;
-    f32 v10[4];
+    f32 sphere[4];
 } Info_59EBC8;
 
 /* localdecomp:start func_L39_0059EA90 */
@@ -23,11 +23,14 @@ extern Info_59EBC8 D_L39_002667C0[];
 extern char D_L39_00266A40[][0x400];
 extern void func_0038CBA0(void *, s32);
 
-s32 func_L39_0059EA90(void *pos, s32 color, f32 a, f32 b)
+/* Adds a point light at pos with the given radius, its color taken from the packed bytes of
+   color (128 is 1.0). Returns the light's index, or -1 with more than one player or when all 8
+   are in use. */
+s32 func_L39_0059EA90(void *pos, s32 color, f32 radius, f32 intensity)
 {
     s32 i;
-    Info_59EBC8 *in;
-    Slot_59EBC8 *s;
+    Info_59EBC8 *light;
+    Slot_59EBC8 *slot;
 
     if (*D_00241120 >= 2)
         return -1;
@@ -37,17 +40,17 @@ s32 func_L39_0059EA90(void *pos, s32 color, f32 a, f32 b)
     }
     if (i == 8)
         return -1;
-    s = &D_L39_002668C0[i];
-    in = &D_L39_002667C0[i];
-    *(u128_t *)in->v10 = *(u128_t *)pos;
-    in->v10[3] = a;
-    in->f0 = (f32)(color & 0xFF) / 128.0f;
-    in->f4 = (f32)((color >> 8) & 0xFF) / 128.0f;
-    in->f8 = (f32)((color >> 16) & 0xFF) / 128.0f;
-    in->fC = b;
-    func_0038CBA0(s, 0x30);
-    s->used = 1;
-    s->buf = D_L39_00266A40[i];
+    slot = &D_L39_002668C0[i];
+    light = &D_L39_002667C0[i];
+    *(u128_t *)light->sphere = *(u128_t *)pos;
+    light->sphere[3] = radius;
+    light->f0 = (f32)(color & 0xFF) / 128.0f;
+    light->f4 = (f32)((color >> 8) & 0xFF) / 128.0f;
+    light->f8 = (f32)((color >> 16) & 0xFF) / 128.0f;
+    light->fC = intensity;
+    func_0038CBA0(slot, 0x30);
+    slot->used = 1;
+    slot->buf = D_L39_00266A40[i];
     return i;
 }
 /* localdecomp:end func_L39_0059EA90 */
@@ -60,11 +63,13 @@ extern Info_59EBC8 D_L39_002667C0[];
 extern char D_L39_00266A40[][0x400];
 extern void func_0038CBA0(void *, s32);
 
-s32 func_L39_0059EBC8(void *pos, f32 a, f32 b, f32 c, f32 d, f32 e)
+/* Adds a point light at pos with radius a and color components c, d and e. Returns the light's
+   index, or -1 with more than one player or when all 8 are in use. */
+s32 func_L39_0059EBC8(void *pos, f32 radius, f32 intensity, f32 red, f32 green, f32 blue)
 {
     s32 i;
-    Info_59EBC8 *in;
-    Slot_59EBC8 *s;
+    Info_59EBC8 *light;
+    Slot_59EBC8 *slot;
 
     if (*D_00241120 >= 2)
         return -1;
@@ -74,17 +79,17 @@ s32 func_L39_0059EBC8(void *pos, f32 a, f32 b, f32 c, f32 d, f32 e)
     }
     if (i == 8)
         return -1;
-    s = &D_L39_002668C0[i];
-    in = &D_L39_002667C0[i];
-    *(u128_t *)in->v10 = *(u128_t *)pos;
-    in->v10[3] = a;
-    in->f0 = c;
-    in->f4 = d;
-    in->f8 = e;
-    in->fC = b;
-    func_0038CBA0(s, 0x30);
-    s->used = 1;
-    s->buf = D_L39_00266A40[i];
+    slot = &D_L39_002668C0[i];
+    light = &D_L39_002667C0[i];
+    *(u128_t *)light->sphere = *(u128_t *)pos;
+    light->sphere[3] = radius;
+    light->f0 = red;
+    light->f4 = green;
+    light->f8 = blue;
+    light->fC = intensity;
+    func_0038CBA0(slot, 0x30);
+    slot->used = 1;
+    slot->buf = D_L39_00266A40[i];
     return i;
 }
 /* localdecomp:end func_L39_0059EBC8 */

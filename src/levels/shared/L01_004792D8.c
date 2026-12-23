@@ -3,18 +3,20 @@
 /* localdecomp:start func_L01_004792D8 */
 extern s32 D_L01_001D8054;
 
-void func_L01_004792D8(s32 a) {
-    D_L01_001D8054 = a;
+/* Sets the pointer to the number the bolt HUD prints. */
+void func_L01_004792D8(s32 value_address) {
+    D_L01_001D8054 = value_address;
 }
 /* localdecomp:end func_L01_004792D8 */
 
 /* localdecomp:start func_L01_004792E0 */
-s32 func_L01_004792E0(s32 a) {
-    s32 r = 0x10006;
-    if (a == 0) {
-        r = 0x10005;
+/* Returns the GUI element id of bolt tally 0 (0x10005) or tally 1 (0x10006). */
+s32 func_L01_004792E0(s32 tally) {
+    s32 element_id = 0x10006;
+    if (tally == 0) {
+        element_id = 0x10005;
     }
-    return r;
+    return element_id;
 }
 /* localdecomp:end func_L01_004792E0 */
 
@@ -23,20 +25,22 @@ __asm__(".extern D_L01_001D805C, 4");
 extern s32 D_L01_001D805C;
 extern s32 func_L01_005169C8(s32, f32);
 
+/* Sets the frame of the two background models of the bolt HUD to the printed digit count over 7,
+   clamped to 0..1. */
 void func_L01_004792F8(void) {
-    f32 t;
+    f32 frame;
     if (D_L01_001D805C == 0) {
         D_L01_001D805C = 1;
     }
-    t = (f32)D_L01_001D805C / 7.0f;
-    if (t < 0.0f) {
-        t = 0.0f;
+    frame = (f32)D_L01_001D805C / 7.0f;
+    if (frame < 0.0f) {
+        frame = 0.0f;
     }
-    if (t > 1.0f) {
-        t = 1.0f;
+    if (frame > 1.0f) {
+        frame = 1.0f;
     }
-    func_L01_005169C8(0x10001, t);
-    func_L01_005169C8(0x10002, t);
+    func_L01_005169C8(0x10001, frame);
+    func_L01_005169C8(0x10002, frame);
 }
 /* localdecomp:end func_L01_004792F8 */
 
@@ -119,6 +123,7 @@ void func_L01_00479390(void) {
 /* localdecomp:start func_L01_00479558 */
 extern u8 D_L01_001D8058;
 extern s32 func_L01_00517918();
+/* Stop callback of the bolt HUD screen: marks it as not built and releases root slot 5. */
 void func_L01_00479558(void) {
     D_L01_001D8058 = 0;
     func_L01_00517918(5);
@@ -152,8 +157,10 @@ extern s32 D_L01_001E0310[2];
 extern s32 D_L01_001E0330[2];
 extern s32 D_L01_001E0350[2];
 extern V16_3DF9E0 D_L01_001D8090[];
-s32 func_L01_00479578(s32 idx) {
-    V16_3DF9E0 v;
+/* Returns the bolt HUD screen record for index idx, constructing the four records with their
+   start, stop and update callbacks on first use. */
+s32 func_L01_00479578(s32 index) {
+    V16_3DF9E0 screens;
     if (D_L01_001E0308 == 0) {
         func_003E6FA0(D_L01_001E02F0, (s32)func_L01_00478BD0, (s32)func_L01_00479558, (s32)func_L01_00479390, 0, 0);
         D_L01_001E0308 = 1;
@@ -170,14 +177,16 @@ s32 func_L01_00479578(s32 idx) {
         func_003E6FA0(D_L01_001E0350, (s32)func_L01_00478BD0, (s32)func_L01_00479558, (s32)func_L01_00479390, 0, 0);
         D_L01_001E0368 = 1;
     }
-    v = D_L01_001D8090[0];
-    return *(s32 *)(v.b + (idx << 2));
+    screens = D_L01_001D8090[0];
+    return *(s32 *)(screens.b + (index << 2));
 }
 /* localdecomp:end func_L01_00479578 */
 
 /* localdecomp:start func_L01_004796B8 */
 extern u8 D_00142660[];
 extern s32 D_L01_001E03E0, D_L01_001E03E4, D_L01_001E03EC, D_L01_001E03F0;
+/* Resets the bolt counter: the shown and previous counts to the current bolts, nothing pending
+   and both tallies empty. */
 void func_L01_004796B8(void) {
     extern void func_L01_004792D8(s32);
     s32 i;
@@ -314,10 +323,10 @@ void func_L01_00479AB0(void)
     u32 base = 0x70000000;
     u32 colour = (((&D_L01_001D8068)[2] << 16) | (((&D_L01_001D8068)[1] << 8) | base)) | D_L01_001D8068;
     u8 *hero = D_001A4BE0;
-    s32 t = *(s32 *)(hero + 0x230);
+    s32 timer = *(s32 *)(hero + 0x230);
 
-    if (t != 0) {
-        if (t < 4) {
+    if (timer != 0) {
+        if (timer < 4) {
             D_L01_001D8060 -= 0.3f;
         } else if (*(s32 *)(hero + 0x230) == 51) {
             (&D_L01_001D8068)[1] += 30;

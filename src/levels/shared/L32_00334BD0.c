@@ -8,9 +8,9 @@ typedef struct {
     s32 f6C;
     vu0_v4 home;
     u8 pad80[0x10];
-    s32 f90;
+    s32 at_far_end;
     s32 f94;
-    s32 snd;
+    s32 sound_slot;
     f32 f9C;
     s32 fA0;
     f32 fA4;
@@ -55,133 +55,136 @@ static __inline__ f32 heroZ_00334BD0(void) {
     return *(f32 *)(hero + 0x88);
 }
 
-void func_L32_00334BD0(M_00334BD0 *self) {
-    V_00334BD0 *v = self->v;
-    vu0_v4 *pp;
-    vu0_v4 pos, rot, t;
-    s32 s;
-    u8 *p;
+/* Update of an elevator that travels between two heights: it sets off when the hero stands on
+   it, counting the use in the saved counters, and can be called over when the hero is at the
+   other end. It plays a sound while moving and records its motion so riders are carried. */
+void func_L32_00334BD0(M_00334BD0 *moby) {
+    V_00334BD0 *vars = moby->v;
+    vu0_v4 *position;
+    vu0_v4 old_pos, old_angles, goal;
+    s32 sound_slot;
+    u8 *slot;
 
-    pp = &self->pos;
-    pos = *pp;
-    rot = self->rot;
-    switch (self->state) {
+    position = &moby->pos;
+    old_pos = *position;
+    old_angles = moby->rot;
+    switch (moby->state) {
     case 0:
-        v->fAC = 0;
-        v->f6C |= 1;
-        v->home = self->pos;
-        self->state = 1;
-        if (v->fA0 == 0) {
-            v->fA4 = v->home.z;
-            v->fA8 = v->f9C;
-            v->f90 = 0;
+        vars->fAC = 0;
+        vars->f6C |= 1;
+        vars->home = moby->pos;
+        moby->state = 1;
+        if (vars->fA0 == 0) {
+            vars->fA4 = vars->home.z;
+            vars->fA8 = vars->f9C;
+            vars->at_far_end = 0;
         } else {
-            v->f90 = 1;
-            v->fA4 = v->f9C;
-            v->fA8 = v->home.z;
+            vars->at_far_end = 1;
+            vars->fA4 = vars->f9C;
+            vars->fA8 = vars->home.z;
         }
-        v->f94 = 0;
-        v->snd = -1;
+        vars->f94 = 0;
+        vars->sound_slot = -1;
         break;
     case 1: {
-        s32 b;
-        if (func_L05_00328FF8(self)) {
-            v->fAC = 1;
-            if (self->fB2 & 1) {
-                p = &D_001BBE90[((s16)self->fB2 >> 1) + D_001D545C * 1024];
-                if (((*p >> 4) & 7) != 7) *p += 0x10;
+        s32 uses;
+        if (func_L05_00328FF8(moby)) {
+            vars->fAC = 1;
+            if (moby->fB2 & 1) {
+                slot = &D_001BBE90[((s16)moby->fB2 >> 1) + D_001D545C * 1024];
+                if (((*slot >> 4) & 7) != 7) *slot += 0x10;
             } else {
-                p = &D_001BBE90[((s16)self->fB2 >> 1) + D_001D545C * 1024];
-                if ((*p & 7) != 7) *p += 1;
+                slot = &D_001BBE90[((s16)moby->fB2 >> 1) + D_001D545C * 1024];
+                if ((*slot & 7) != 7) *slot += 1;
             }
-            if (v->f90 == 0) {
-                func_L01_004450F0(self, 3, -1);
-                if (!func_L01_004AA710(self, v->snd)) {
-                    v->snd = func_003A52A0(0, 4, self);
+            if (vars->at_far_end == 0) {
+                func_L01_004450F0(moby, 3, -1);
+                if (!func_L01_004AA710(moby, vars->sound_slot)) {
+                    vars->sound_slot = func_003A52A0(0, 4, moby);
                 }
             } else {
-                func_L01_004450F0(self, 2, -1);
-                if (!func_L01_004AA710(self, v->snd)) {
-                    v->snd = func_003A52A0(0, 4, self);
+                func_L01_004450F0(moby, 2, -1);
+                if (!func_L01_004AA710(moby, vars->sound_slot)) {
+                    vars->sound_slot = func_003A52A0(0, 4, moby);
                 }
             }
         }
-        if (fabs_asm(self->pos.z - heroZ_00334BD0()) > 3.0f && v->f90 == 0 && heroZ_00334BD0() < self->pos.z && (v->fAC == 1 || (D_001BBC40[self->fB0 + D_001D545C * 16] & 0x80)
-                || D_L32_00236080.f464[(s16)self->fB2] != 0 || (b = D_001BBE90[((s16)self->fB2 >> 1) + D_001D545C * 1024], (self->fB2 & 1) ? ((b >> 4) & 7) : (b & 7)))) {
-            if (!func_L01_004AA710(self, v->snd)) {
-                v->snd = func_003A52A0(0, 4, self);
+        if (fabs_asm(moby->pos.z - heroZ_00334BD0()) > 3.0f && vars->at_far_end == 0 && heroZ_00334BD0() < moby->pos.z && (vars->fAC == 1 || (D_001BBC40[moby->fB0 + D_001D545C * 16] & 0x80)
+                || D_L32_00236080.f464[(s16)moby->fB2] != 0 || (uses = D_001BBE90[((s16)moby->fB2 >> 1) + D_001D545C * 1024], (moby->fB2 & 1) ? ((uses >> 4) & 7) : (uses & 7)))) {
+            if (!func_L01_004AA710(moby, vars->sound_slot)) {
+                vars->sound_slot = func_003A52A0(0, 4, moby);
             }
-            func_L01_004450F0(self, 3, -1);
-        } else if (fabs_asm(self->pos.z - heroZ_00334BD0()) > 3.0f && v->f90 == 1 && self->pos.z < heroZ_00334BD0() && (v->fAC == 1 || (D_001BBC40[self->fB0 + D_001D545C * 16] & 0x80)
-                || D_L32_00236080.f464[(s16)self->fB2] != 0 || (b = D_001BBE90[((s16)self->fB2 >> 1) + D_001D545C * 1024], (self->fB2 & 1) ? ((b >> 4) & 7) : (b & 7)))) {
-            if (!func_L01_004AA710(self, v->snd)) {
-                v->snd = func_003A52A0(0, 4, self);
+            func_L01_004450F0(moby, 3, -1);
+        } else if (fabs_asm(moby->pos.z - heroZ_00334BD0()) > 3.0f && vars->at_far_end == 1 && moby->pos.z < heroZ_00334BD0() && (vars->fAC == 1 || (D_001BBC40[moby->fB0 + D_001D545C * 16] & 0x80)
+                || D_L32_00236080.f464[(s16)moby->fB2] != 0 || (uses = D_001BBE90[((s16)moby->fB2 >> 1) + D_001D545C * 1024], (moby->fB2 & 1) ? ((uses >> 4) & 7) : (uses & 7)))) {
+            if (!func_L01_004AA710(moby, vars->sound_slot)) {
+                vars->sound_slot = func_003A52A0(0, 4, moby);
             }
-            func_L01_004450F0(self, 2, -1);
+            func_L01_004450F0(moby, 2, -1);
         }
         break;
     }
     case 2:
-        t = pos;
-        t.z = v->fA4;
-        if (func_0038CF00(pp, &t) > 0.04f) {
-            func_003C41A0(&self->pos.z, v->bB0, t.z, 0.00280000013f, 0.0024f, 0.120000005f);
-            v->f94++;
-        } else if (!func_L05_00328FF8(self)) {
-            v->f90 = 0;
-            s = v->snd;
-            if (s != -1) {
-                p = D_001A30B0 + (s << 7);
-                if (*(void **)(p + 0xDC) == self && p[0xD0] != 0) func_003A4F28(s);
+        goal = old_pos;
+        goal.z = vars->fA4;
+        if (func_0038CF00(position, &goal) > 0.04f) {
+            func_003C41A0(&moby->pos.z, vars->bB0, goal.z, 0.00280000013f, 0.0024f, 0.120000005f);
+            vars->f94++;
+        } else if (!func_L05_00328FF8(moby)) {
+            vars->at_far_end = 0;
+            sound_slot = vars->sound_slot;
+            if (sound_slot != -1) {
+                slot = D_001A30B0 + (sound_slot << 7);
+                if (*(void **)(slot + 0xDC) == moby && slot[0xD0] != 0) func_003A4F28(sound_slot);
             }
-            v->snd = -1;
-            func_L01_004450F0(self, 1, -1);
-            self->pos = t;
-            v->f94 = 0;
+            vars->sound_slot = -1;
+            func_L01_004450F0(moby, 1, -1);
+            moby->pos = goal;
+            vars->f94 = 0;
         } else {
-            s = v->snd;
-            if (s != -1) {
-                p = D_001A30B0 + (s << 7);
-                if (*(void **)(p + 0xDC) == self && p[0xD0] != 0) func_003A4F28(s);
+            sound_slot = vars->sound_slot;
+            if (sound_slot != -1) {
+                slot = D_001A30B0 + (sound_slot << 7);
+                if (*(void **)(slot + 0xDC) == moby && slot[0xD0] != 0) func_003A4F28(sound_slot);
             }
-            v->snd = -1;
+            vars->sound_slot = -1;
         }
         break;
     case 3:
-        func_L01_004561B8(self);
-        if (v->fA8 < self->pos.z) {
+        func_L01_004561B8(moby);
+        if (vars->fA8 < moby->pos.z) {
             u8 *hero = D_001A4BE0;
-            f32 hz = *(f32 *)(hero + 0x88);
-            if (self->pos.z - hz < 2.8f && hz < self->pos.z) {
-                if (func_00382380(hero + 0x80, v->fB4, 0) == 0) {
-                    func_003C41A0(&self->pos.z, v->bB0, v->fA8, 0.00280000013f, 0.0024f, 0.120000005f);
-                    v->f94++;
+            f32 hero_z = *(f32 *)(hero + 0x88);
+            if (moby->pos.z - hero_z < 2.8f && hero_z < moby->pos.z) {
+                if (func_00382380(hero + 0x80, vars->fB4, 0) == 0) {
+                    func_003C41A0(&moby->pos.z, vars->bB0, vars->fA8, 0.00280000013f, 0.0024f, 0.120000005f);
+                    vars->f94++;
                 }
             } else {
-                func_003C41A0(&self->pos.z, v->bB0, v->fA8, 0.00280000013f, 0.0024f, 0.120000005f);
-                v->f94++;
+                func_003C41A0(&moby->pos.z, vars->bB0, vars->fA8, 0.00280000013f, 0.0024f, 0.120000005f);
+                vars->f94++;
             }
-        } else if (!func_L05_00328FF8(self) && self->pos.z <= v->fA8) {
-            s = v->snd;
-            v->f90 = 1;
-            if (s != -1) {
-                p = D_001A30B0 + (s << 7);
-                if (*(void **)(p + 0xDC) == self && p[0xD0] != 0) func_003A4F28(s);
+        } else if (!func_L05_00328FF8(moby) && moby->pos.z <= vars->fA8) {
+            sound_slot = vars->sound_slot;
+            vars->at_far_end = 1;
+            if (sound_slot != -1) {
+                slot = D_001A30B0 + (sound_slot << 7);
+                if (*(void **)(slot + 0xDC) == moby && slot[0xD0] != 0) func_003A4F28(sound_slot);
             }
-            v->snd = -1;
-            func_L01_004450F0(self, 1, -1);
-            v->f94 = 0;
+            vars->sound_slot = -1;
+            func_L01_004450F0(moby, 1, -1);
+            vars->f94 = 0;
         } else {
-            s = v->snd;
-            if (s != -1) {
-                p = D_001A30B0 + (s << 7);
-                if (*(void **)(p + 0xDC) == self && p[0xD0] != 0) func_003A4F28(s);
+            sound_slot = vars->sound_slot;
+            if (sound_slot != -1) {
+                slot = D_001A30B0 + (sound_slot << 7);
+                if (*(void **)(slot + 0xDC) == moby && slot[0xD0] != 0) func_003A4F28(sound_slot);
             }
-            v->snd = -1;
+            vars->sound_slot = -1;
         }
         break;
     }
-    vec_sub_ba(&t, &self->pos, &pos);
-    func_003C4DA8(v->b30, &t, &rot, &self->rot);
+    vec_sub_ba(&goal, &moby->pos, &old_pos);
+    func_003C4DA8(vars->b30, &goal, &old_angles, &moby->rot);
 }
 /* localdecomp:end func_L32_00334BD0 */

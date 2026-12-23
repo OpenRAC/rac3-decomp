@@ -367,11 +367,11 @@ typedef struct {
     s32 f0;
     s32 port;
     s32 slot;
-    s32 fC;
-    s32 f10;
-    s32 f14;
+    s32 want_format;
+    s32 want_free;
+    s32 want_type;
     s32 f18;
-    void *f1C;
+    void *reply;
 } Rpc_12E400;
 
 extern Cd_12E400 D_15A400_0012E400;
@@ -389,6 +389,9 @@ extern void func_00121F38(void *, s32);
 extern s32 func_00122810();
 extern void func_0012E3A8();
 
+/* Starts an asynchronous query of the card in a port and slot. Only the outputs with non-null
+   pointers are requested; they are filled in when the command completes. Returns 0 if sent,
+   -100, -200 or -91 on failure. */
 s32 func_0012E400(s32 port, s32 slot, s32 *type, s32 *free, s32 *format)
 {
     if (D_15A400_0012E400.server == 0) {
@@ -399,21 +402,21 @@ s32 func_0012E400(s32 port, s32 slot, s32 *type, s32 *free, s32 *format)
     }
     D_15A480_0012E400.port = port;
     D_15A480_0012E400.slot = slot;
-    D_15A480_0012E400.f1C = D_15A900;
+    D_15A480_0012E400.reply = D_15A900;
     if (type != 0) {
-        D_15A480_0012E400.f14 = 1;
+        D_15A480_0012E400.want_type = 1;
     } else {
-        D_15A480_0012E400.f14 = 0;
+        D_15A480_0012E400.want_type = 0;
     }
     if (free != 0) {
-        D_15A480_0012E400.f10 = 1;
+        D_15A480_0012E400.want_free = 1;
     } else {
-        D_15A480_0012E400.f10 = 0;
+        D_15A480_0012E400.want_free = 0;
     }
     if (format != 0) {
-        D_15A480_0012E400.fC = 1;
+        D_15A480_0012E400.want_format = 1;
     } else {
-        D_15A480_0012E400.fC = 0;
+        D_15A480_0012E400.want_format = 0;
     }
     D_15A428 = type;
     D_15A42C = free;
@@ -443,6 +446,8 @@ extern int func_0011BB58_0012E580();
 extern void func_00121F38();
 extern void func_0012DC88();
 
+/* Starts an asynchronous directory listing of up to maxent 64-byte entries matching name into
+   table. Returns 0 if sent, -210 for an empty name, -100, -200 or -91 on other failures. */
 int func_0012E580(int port, int slot, char *name, int mode, int maxent, void *table)
 {
     if (D_15A400.serve == 0) {

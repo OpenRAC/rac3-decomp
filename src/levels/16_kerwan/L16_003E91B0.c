@@ -15,16 +15,18 @@ extern u8 D_L16_001DF64B;
 __asm__(".extern D_L16_001DF64C, 4");
 extern s32 D_L16_001DF64C;
 
-void func_L16_003E91B0(void *arg0, u8 *p, f32 *t) {
-    u8 *m = *(u8 **)((u8 *)arg0 + 0x68);
+/* Draws the two layers of a steady beam at a point and scrolls its texture offset downward,
+   wrapping from -10 back to 10. */
+void func_L16_003E91B0(void *moby, u8 *point, f32 *tex_offset) {
+    u8 *pvars = *(u8 **)((u8 *)moby + 0x68);
 
-    *t -= D_L16_001DF644;
-    if (*t <= -10.0f) {
-        *t = 10.0f;
+    *tex_offset -= D_L16_001DF644;
+    if (*tex_offset <= -10.0f) {
+        *tex_offset = 10.0f;
     }
-    func_L16_003E9068(p, m + 0x40, 0.0f, *(f32 *)(p + 0xC), 1.0f, *(f32 *)(m + 0x64), *t, 0x3ED8FF, 0x446876,
+    func_L16_003E9068(point, pvars + 0x40, 0.0f, *(f32 *)(point + 0xC), 1.0f, *(f32 *)(pvars + 0x64), *tex_offset, 0x3ED8FF, 0x446876,
                       D_L16_001DF648, D_L16_001DF649, D_L16_001DF64C);
-    func_L16_003E9068(p, m + 0x40, 1.0f, *(f32 *)(p + 0xC), 1.0f, *(f32 *)(m + 0x64), *t * 3.0f, 0x54AB, 0x9099,
-                      D_L16_001DF64A, D_L16_001DF64B, m[0x6F]);
+    func_L16_003E9068(point, pvars + 0x40, 1.0f, *(f32 *)(point + 0xC), 1.0f, *(f32 *)(pvars + 0x64), *tex_offset * 3.0f, 0x54AB, 0x9099,
+                      D_L16_001DF64A, D_L16_001DF64B, pvars[0x6F]);
 }
 /* localdecomp:end func_L16_003E91B0 */

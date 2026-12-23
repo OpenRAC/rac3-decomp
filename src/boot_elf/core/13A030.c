@@ -501,26 +501,28 @@ extern s32 func_00124970(void);
 
 /* localdecomp:start func_0013A030 */
 extern char D_00152240[];
-typedef struct { u8 pad[0x868]; void *x868; } S_0013A030;
+typedef struct { u8 pad[0x868]; void *mpeg; } S_0013A030;
 
 typedef struct { s32 type; s32 pad4; long f8; long f10; } Cb_0013A030;
 
-void func_0013A030(void *s) {
-    S_0013A030 *p = s;
-    Cb_0013A030 cb;
-    s32 r;
+/* Recovers from a video bitstream (BDEC) decoding error: reports it, runs the decoder's
+   callbacks of type 2 and then 3, resets the IPU between them, and stops both IPU DMA channels. */
+void func_0013A030(void *decoder) {
+    S_0013A030 *state = decoder;
+    Cb_0013A030 event;
+    s32 interrupts_were_enabled;
 
-    ((void (*)(void *, char *))func_0013A0F8)(p, D_00152240);
-    cb.type = 2;
-    func_00135D50((s32)p->x868, (s32 *)&cb);
+    ((void (*)(void *, char *))func_0013A0F8)(state, D_00152240);
+    event.type = 2;
+    func_00135D50((s32)state->mpeg, (s32 *)&event);
     *(volatile s32 *)0x10002010 = 0x40000000;   /* IPU_CTRL */
-    cb.type = 3;
-    func_00135D50((s32)p->x868, (s32 *)&cb);
-    r = func_00124920();
+    event.type = 3;
+    func_00135D50((s32)state->mpeg, (s32 *)&event);
+    interrupts_were_enabled = func_00124920();
     *(volatile s32 *)0x1000F590 = *(volatile s32 *)0x1000F520 | 0x10000;   /* D_ENABLEW = D_ENABLER | ... */
     *(volatile s32 *)0x1000B000 = 0;            /* D3_CHCR */
     *(volatile s32 *)0x1000F590 = *(volatile s32 *)0x1000F520 & 0xFFFEFFFF;
-    if (r != 0) {
+    if (interrupts_were_enabled != 0) {
         func_00124970();
     }
     *(volatile s32 *)0x1000B020 = 0;            /* D4_CHCR */
@@ -528,17 +530,19 @@ void func_0013A030(void *s) {
 /* localdecomp:end func_0013A030 */
 
 /* localdecomp:start func_0013A0F8 */
-typedef struct { u8 pad[0xC]; s32 xC; u8 pad2[0x858]; s32 x868; } S_13A0F8;
+typedef struct { u8 pad[0xC]; s32 xC; u8 pad2[0x858]; s32 mpeg; } S_13A0F8;
 extern s32 func_00135D50(s32, s32 *);
 extern s32 func_00139F80(s32);
-s32 func_0013A0F8(S_13A0F8 *p, s32 b) {
-    s32 q = p->x868;
-    if (q != 0 && p != 0 && p->xC != 0) {
-        s32 buf[2];
-        buf[1] = b;
-        buf[0] = 0;
-        return func_00135D50(q, buf);
+/* Reports an MPEG error. When the decoder has a callback object and its field at 0xC is set,
+   passes the message to the type 0 (error) callback and returns its result; otherwise prints it. */
+s32 func_0013A0F8(S_13A0F8 *decoder, s32 message) {
+    s32 mpeg = decoder->mpeg;
+    if (mpeg != 0 && decoder != 0 && decoder->xC != 0) {
+        s32 event[2];
+        event[1] = message;
+        event[0] = 0;
+        return func_00135D50(mpeg, event);
     }
-    return func_00139F80(b);
+    return func_00139F80(message);
 }
 /* localdecomp:end func_0013A0F8 */

@@ -12,49 +12,52 @@ extern u32 D_L01_001DFB40;
 __asm__(".extern D_L01_001DFB40, 16");
 /* EE Timer 0 count register, reset in the first phase. */
 extern volatile u32 D_L01_10000000[];
-void func_L01_00463538(u8 *self) {
+/* Update for particle type 2: runs the fade-in, blend and fade-out phases of
+   particle_spawn_three_phase, then frees the particle. */
+void func_L01_00463538(u8 *particle) {
     extern void func_L01_0044E130(void *, void *);
     extern u32 func_0038DBD8(u32, u32, f32);
     extern void func_0038CDF8(void *, void *, void *, f32);
     extern s32 func_0038CB00(u8 *);
     extern void func_003CD250(u8 *);
-    S_00463538 *s = (S_00463538 *)(self + 0x20);
-    vu0_v4 delta, first, second;
-    f32 factor;
-    if (D_L01_001DFB40 & 1) self[8]++;
-    if (s->duration0 != 0) {
+    S_00463538 *phases = (S_00463538 *)(particle + 0x20);
+    vu0_v4 step, start_velocity, end_velocity;
+    f32 remaining;
+    if (D_L01_001DFB40 & 1) particle[8]++;
+    if (phases->duration0 != 0) {
         D_L01_10000000[0] = 0;
-        func_L01_0044E130(&delta, s);
-        vec_add_ab(self + 0x10, self + 0x10, &delta);
-        *(u32 *)(self + 4) = func_0038DBD8(s->color0 & 0xFFFFFF, s->color0, 1.0f - (f32)*(s16 *)(self + 0xA) / (f32)s->duration0);
-        *(f32 *)(self + 0xC) = s->size0 * 1000;
-        if (func_0038CB00(self + 0xA)) {
-            s->duration0 = 0;
-            *(s16 *)(self + 0xA) = s->duration1;
+        func_L01_0044E130(&step, phases);
+        vec_add_ab(particle + 0x10, particle + 0x10, &step);
+        *(u32 *)(particle + 4) = func_0038DBD8(phases->color0 & 0xFFFFFF, phases->color0, 1.0f - (f32)*(s16 *)(particle + 0xA) / (f32)phases->duration0);
+        *(f32 *)(particle + 0xC) = phases->size0 * 1000;
+        if (func_0038CB00(particle + 0xA)) {
+            phases->duration0 = 0;
+            *(s16 *)(particle + 0xA) = phases->duration1;
         }
-    } else if (s->duration1 != 0) {
-        func_L01_0044E130(&first, s);
-        func_L01_0044E130(&second, &s->velocity1);
-        factor = (f32)*(s16 *)(self + 0xA) / (f32)s->duration1;
-        func_0038CDF8(&delta, &second, &first, factor);
-        vec_add_ab(self + 0x10, self + 0x10, &delta);
-        *(f32 *)(self + 0xC) = ((s->size0 - s->size1) * factor + s->size1) * 1000.0f;
-        *(u32 *)(self + 4) = func_0038DBD8(s->color1, s->color0, factor);
-        if (func_0038CB00(self + 0xA)) {
-            s->duration1 = 0;
-            *(s16 *)(self + 0xA) = s->duration2;
+    } else if (phases->duration1 != 0) {
+        func_L01_0044E130(&start_velocity, phases);
+        func_L01_0044E130(&end_velocity, &phases->velocity1);
+        remaining = (f32)*(s16 *)(particle + 0xA) / (f32)phases->duration1;
+        func_0038CDF8(&step, &end_velocity, &start_velocity, remaining);
+        vec_add_ab(particle + 0x10, particle + 0x10, &step);
+        *(f32 *)(particle + 0xC) = ((phases->size0 - phases->size1) * remaining + phases->size1) * 1000.0f;
+        *(u32 *)(particle + 4) = func_0038DBD8(phases->color1, phases->color0, remaining);
+        if (func_0038CB00(particle + 0xA)) {
+            phases->duration1 = 0;
+            *(s16 *)(particle + 0xA) = phases->duration2;
         }
     } else {
-        func_L01_0044E130(&delta, &s->velocity1);
-        vec_add_ab(self + 0x10, self + 0x10, &delta);
-        *(u32 *)(self + 4) = func_0038DBD8(s->color1 & 0xFFFFFF, s->color1, (f32)*(s16 *)(self + 0xA) / (f32)s->duration2);
-        *(f32 *)(self + 0xC) = s->size1 * 1000;
-        if (func_0038CB00(self + 0xA)) func_003CD250(self);
+        func_L01_0044E130(&step, &phases->velocity1);
+        vec_add_ab(particle + 0x10, particle + 0x10, &step);
+        *(u32 *)(particle + 4) = func_0038DBD8(phases->color1 & 0xFFFFFF, phases->color1, (f32)*(s16 *)(particle + 0xA) / (f32)phases->duration2);
+        *(f32 *)(particle + 0xC) = phases->size1 * 1000;
+        if (func_0038CB00(particle + 0xA)) func_003CD250(particle);
     }
 }
 /* localdecomp:end func_L01_00463538 */
 
 /* localdecomp:start func_L01_004637C0 */
+/* Update for particle type 3; does nothing. */
 void func_L01_004637C0(void) {
 
 }
@@ -65,9 +68,9 @@ typedef int Quad_4637C8 __attribute__((mode(TI)));
 typedef struct {
     Quad_4637C8 velocity;          /* 0x20 */
     u32 rgba;                      /* 0x30: the colour it fades from */
-    s32 spin_step;                 /* 0x34 */
-    s16 size_start;                /* 0x38: x 1000 */
-    s16 size_grow;                 /* 0x3A: x 1000, over its life */
+    s32 end_rgba;                  /* 0x34 */
+    s16 size_growth;               /* 0x38: x 1000 */
+    s16 size_base;                 /* 0x3A: x 1000, over its life */
     s32 life_start;                /* 0x3C */
 } Puff_4637C8;
 typedef struct {
@@ -90,10 +93,10 @@ extern u8 *func_L01_004618E0(s32);
 extern u8 func_0013D3E0(void);
 
 /* particle_spawn_smoke_puff: a type 4 particle, a smoke puff at position drifting at velocity,
- * growing from size_start to size_start + size_grow (x 1000) over its life and fading from
- * rgba to nothing; added if added is set, else blended. */
-Particle_4637C8 *func_L01_004637C8(Quad_4637C8 *position, Quad_4637C8 *velocity, u32 rgba, s32 spin_step,
-                                   s32 life, s32 size_grow, s32 size_start, s32 added) {
+   growing from base_size to base_size + size_growth (x 1000) over its life and fading from rgba
+   to end_rgba; added if added is set, else blended. */
+Particle_4637C8 *func_L01_004637C8(Quad_4637C8 *position, Quad_4637C8 *velocity, u32 rgba, s32 end_rgba,
+                                   s32 life, s32 base_size, s32 size_growth, s32 added) {
     Particle_4637C8 *p = (Particle_4637C8 *)func_L01_004618E0(4);
 
     if (p != 0) {
@@ -113,9 +116,9 @@ Particle_4637C8 *func_L01_004637C8(Quad_4637C8 *position, Quad_4637C8 *velocity,
         p->life = life;
         puff->life_start = life;
         puff->rgba = rgba;
-        puff->spin_step = spin_step;
-        puff->size_start = size_start;
-        puff->size_grow = size_grow;
+        puff->end_rgba = end_rgba;
+        puff->size_growth = size_growth;
+        puff->size_base = base_size;
     }
     return p;
 }
@@ -125,25 +128,27 @@ Particle_4637C8 *func_L01_004637C8(Quad_4637C8 *position, Quad_4637C8 *velocity,
 #include "vu0.h"
 extern vu0_v4 D_L01_001D7EA0_004638C8 __attribute__((section(".sdata")));
 __asm__(".extern D_L01_001D7EA0_004638C8, 0");
-void func_L01_004638C8(u8 *self) {
+/* Update for the smoke puff (type 4): grows it, damps and applies its drift plus a constant
+   offset, spins it and blends its color over its life, then frees it. */
+void func_L01_004638C8(u8 *particle) {
     extern void func_0038CE20(void *, void *, f32);
     extern s32 func_L01_00447470_004638C8(s32, s32, f32);
     extern s32 func_0038CB00(u8 *);
     extern void func_003CD250(u8 *);
-    u8 *vars = self + 0x20;
+    u8 *vars = particle + 0x20;
     vu0_v4 position;
-    *(f32 *)(self + 0xC) = (*(s16 *)(vars + 0x18) * (*(s32 *)(vars + 0x1C) - *(s16 *)(self + 0xA)) / *(s32 *)(vars + 0x1C) + *(s16 *)(vars + 0x1A)) * 1000.0f;
+    *(f32 *)(particle + 0xC) = (*(s16 *)(vars + 0x18) * (*(s32 *)(vars + 0x1C) - *(s16 *)(particle + 0xA)) / *(s32 *)(vars + 0x1C) + *(s16 *)(vars + 0x1A)) * 1000.0f;
     func_0038CE20(vars, vars, 0.976f);
-    vec_add_ba(self + 0x10, self + 0x10, vars);
+    vec_add_ba(particle + 0x10, particle + 0x10, vars);
     {
         vu0_q a, b;
         __asm__("lqc2 %1, %4\n\tlqc2 %0, %5\n\tvadd.xyz %1, %1, %0\n\tsqc2 %1, %2\n\tsqc2 %1, %3"
-                : "=&j"(a), "=&j"(b), "=m"(*(vu0_v4 *)(self + 0x10)), "=m"(position)
-                : "m"(*(vu0_v4 *)(self + 0x10)), "m"(D_L01_001D7EA0_004638C8));
+                : "=&j"(a), "=&j"(b), "=m"(*(vu0_v4 *)(particle + 0x10)), "=m"(position)
+                : "m"(*(vu0_v4 *)(particle + 0x10)), "m"(D_L01_001D7EA0_004638C8));
     }
-    self[8]++;
-    *(s32 *)(self + 4) = func_L01_00447470_004638C8(*(s32 *)(vars + 0x14), *(s32 *)(vars + 0x10), (f32)*(s16 *)(self + 0xA) / (f32)*(s32 *)(vars + 0x1C));
-    if (func_0038CB00(self + 0xA)) func_003CD250(self);
+    particle[8]++;
+    *(s32 *)(particle + 4) = func_L01_00447470_004638C8(*(s32 *)(vars + 0x14), *(s32 *)(vars + 0x10), (f32)*(s16 *)(particle + 0xA) / (f32)*(s32 *)(vars + 0x1C));
+    if (func_0038CB00(particle + 0xA)) func_003CD250(particle);
 }
 /* localdecomp:end func_L01_004638C8 */
 
@@ -152,19 +157,20 @@ LINKER_REMNANT("asm/levels", func_L01_004639C0);
 /* localdecomp:start func_L01_004639C8 */
 extern s32 func_0038CAD0(void *);
 extern void func_L01_004CAB30(void *, void *);
-void func_L01_004639C8(u8 *a0) {
-    u8 *s1 = a0 + 0x20;
-    s32 n;
+/* Update for particle type 5: grows it and fades it out over its last 5 frames, then frees it. */
+void func_L01_004639C8(u8 *particle) {
+    u8 *vars = particle + 0x20;
+    s32 frames_left;
 
-    if (func_0038CAD0(s1) != 0) {
-        func_003CD250(a0);
+    if (func_0038CAD0(vars) != 0) {
+        func_003CD250(particle);
         return;
     }
-    func_L01_004CAB30(a0 + 0x10, a0 + 0x10);
-    *(f32 *)(a0 + 0xC) = *(f32 *)(a0 + 0xC) + *(f32 *)(s1 + 4);
-    n = *(s32 *)(a0 + 0x20);
-    if (n < 5) {
-        *(u32 *)(a0 + 4) = (*(u32 *)(a0 + 4) & 0xFFFFFF) | (u32)((n * 127) / 5) << 24;
+    func_L01_004CAB30(particle + 0x10, particle + 0x10);
+    *(f32 *)(particle + 0xC) = *(f32 *)(particle + 0xC) + *(f32 *)(vars + 4);
+    frames_left = *(s32 *)(particle + 0x20);
+    if (frames_left < 5) {
+        *(u32 *)(particle + 4) = (*(u32 *)(particle + 4) & 0xFFFFFF) | (u32)((frames_left * 127) / 5) << 24;
     }
 }
 /* localdecomp:end func_L01_004639C8 */
@@ -203,7 +209,7 @@ extern u8 D_L01_001EAA00[];
 /* Effect particle step: move (bouncing off the collision when the config asks), cycle the colour and alpha
  * between their limits, grow and spin. Each colour channel is a 16-bit fraction: the high byte lives in the
  * packed colour, the low byte in frac[], so red is scaled up by 256 and blue down by 256 to line up. */
-void func_L01_00463A70(Part_00463A70 *p) {
+void func_L01_00463A70(Part_00463A70 *particle) {
     extern s32 func_003D3CB0(void *, void *, s32, void *, s32);
     extern void func_L01_00448F30(void *, void *, void *, f32);
     extern void func_0038CF68(void *, void *, f32);
@@ -217,102 +223,102 @@ void func_L01_00463A70(Part_00463A70 *p) {
     f32 tmp[4];
     f32 off[4];
     f32 mat[16];
-    Motion_00463A70 *v = &p->m;
-    Cfg_00463A70 *cfg = v->config;
-    f32 r, g, b, k, a;
+    Motion_00463A70 *motion = &particle->m;
+    Cfg_00463A70 *cfg = motion->config;
+    f32 r, g, b, new_size, new_spin;
 
-    pos[0] = p->pos[0] + v->velocity[0];
-    pos[1] = p->pos[1] + v->velocity[1];
-    pos[2] = p->pos[2] + v->velocity[2];
+    pos[0] = particle->pos[0] + motion->velocity[0];
+    pos[1] = particle->pos[1] + motion->velocity[1];
+    pos[2] = particle->pos[2] + motion->velocity[2];
 
-    if ((cfg->flags & 1) && func_003D3CB0(p->pos, pos, 4, p, 0) != 0) {
-        tmp[0] = v->velocity[0];
-        tmp[1] = v->velocity[1];
-        tmp[2] = v->velocity[2];
+    if ((cfg->flags & 1) && func_003D3CB0(particle->pos, pos, 4, particle, 0) != 0) {
+        tmp[0] = motion->velocity[0];
+        tmp[1] = motion->velocity[1];
+        tmp[2] = motion->velocity[2];
         func_L01_00448F30(hit, tmp, D_L01_001EAA00 + 0x40, cfg->bounce);
-        v->velocity[0] = hit[0];
-        v->velocity[1] = hit[1];
-        v->velocity[2] = hit[2];
+        motion->velocity[0] = hit[0];
+        motion->velocity[1] = hit[1];
+        motion->velocity[2] = hit[2];
         func_0038CF68(off, D_L01_001EAA00 + 0x40, 0.055f);
-        vec_add_ab(p->pos, D_L01_001EAA00 + 0x20, off);
+        vec_add_ab(particle->pos, D_L01_001EAA00 + 0x20, off);
     } else {
-        *(vu0_q *)p->pos = *(vu0_q *)pos;
+        *(vu0_q *)particle->pos = *(vu0_q *)pos;
     }
 
     if (cfg->flags & 2) {
-        r = (f32)(((p->color & 0xFF) * 256) | v->frac[0]) / 65535.0f;
-        g = (f32)((p->color & 0xFF00) | v->frac[1]) / 65535.0f;
-        b = (f32)(((p->color & 0xFF0000) / 256) | v->frac[2]) / 65535.0f;
-        if (v->dir & 0x10) {
+        r = (f32)(((particle->color & 0xFF) * 256) | motion->frac[0]) / 65535.0f;
+        g = (f32)((particle->color & 0xFF00) | motion->frac[1]) / 65535.0f;
+        b = (f32)(((particle->color & 0xFF0000) / 256) | motion->frac[2]) / 65535.0f;
+        if (motion->dir & 0x10) {
             r = r - cfg->colorStep[0] * 1.2f;
         } else {
             r = r + cfg->colorStep[0] * 1.2f;
         }
-        if (v->dir & 0x20) {
+        if (motion->dir & 0x20) {
             g = g - cfg->colorStep[1] * 1.2f;
         } else {
             g = g + cfg->colorStep[1] * 1.2f;
         }
-        if (v->dir & 0x40) {
+        if (motion->dir & 0x40) {
             b = b - cfg->colorStep[2] * 1.2f;
         } else {
             b = b + cfg->colorStep[2] * 1.2f;
         }
         if (cfg->colorMax[0] < r) {
             r = cfg->colorMax[0];
-            if (cfg->flags & 0x100) v->dir ^= 0x10;
+            if (cfg->flags & 0x100) motion->dir ^= 0x10;
         }
         if (r < cfg->colorMin[0]) {
             r = cfg->colorMin[0];
-            if (cfg->flags & 0x10) v->dir ^= 0x10;
+            if (cfg->flags & 0x10) motion->dir ^= 0x10;
         }
         if (cfg->colorMax[1] < g) {
             g = cfg->colorMax[1];
-            if (cfg->flags & 0x200) v->dir ^= 0x20;
+            if (cfg->flags & 0x200) motion->dir ^= 0x20;
         }
         if (g < cfg->colorMin[1]) {
             g = cfg->colorMin[1];
-            if (cfg->flags & 0x20) v->dir ^= 0x20;
+            if (cfg->flags & 0x20) motion->dir ^= 0x20;
         }
         if (cfg->colorMax[2] < b) {
             b = cfg->colorMax[2];
-            if (cfg->flags & 0x400) v->dir ^= 0x40;
+            if (cfg->flags & 0x400) motion->dir ^= 0x40;
         }
         if (b < cfg->colorMin[2]) {
             b = cfg->colorMin[2];
-            if (cfg->flags & 0x40) v->dir ^= 0x40;
+            if (cfg->flags & 0x40) motion->dir ^= 0x40;
         }
-        v->frac[0] = (s32)(r * 65535.0f) % 256;
-        v->frac[1] = (s32)(g * 65535.0f) % 256;
-        v->frac[2] = (s32)(b * 65535.0f) % 256;
-        p->color = ((s32)(r * 255.0f) & 0xFF) | (((s32)(g * 255.0f) & 0xFF) << 8) |
-                   (((s32)(b * 255.0f) & 0xFF) << 16) | ((s32)(v->alpha * 255.0f) << 24);
+        motion->frac[0] = (s32)(r * 65535.0f) % 256;
+        motion->frac[1] = (s32)(g * 65535.0f) % 256;
+        motion->frac[2] = (s32)(b * 65535.0f) % 256;
+        particle->color = ((s32)(r * 255.0f) & 0xFF) | (((s32)(g * 255.0f) & 0xFF) << 8) |
+                   (((s32)(b * 255.0f) & 0xFF) << 16) | ((s32)(motion->alpha * 255.0f) << 24);
     } else if (cfg->flags & 4) {
-        p->color = (p->color & 0xFFFFFF) | ((s32)(v->alpha * 255.0f) << 24);
+        particle->color = (particle->color & 0xFFFFFF) | ((s32)(motion->alpha * 255.0f) << 24);
     }
 
     if (cfg->flags & 4) {
-        if (v->dir & 0x80) {
-            v->alpha = v->alpha - cfg->alphaStep * 1.2f;
+        if (motion->dir & 0x80) {
+            motion->alpha = motion->alpha - cfg->alphaStep * 1.2f;
         } else {
-            v->alpha = v->alpha + cfg->alphaStep * 1.2f;
+            motion->alpha = motion->alpha + cfg->alphaStep * 1.2f;
         }
-        if (v->alpha > cfg->alphaMax) {
-            v->alpha = cfg->alphaMax;
-            if (cfg->flags & 0x800) v->dir ^= 0x80;
+        if (motion->alpha > cfg->alphaMax) {
+            motion->alpha = cfg->alphaMax;
+            if (cfg->flags & 0x800) motion->dir ^= 0x80;
         }
-        if (v->alpha < cfg->alphaMin) {
-            v->alpha = cfg->alphaMin;
-            if (cfg->flags & 0x80) v->dir ^= 0x80;
+        if (motion->alpha < cfg->alphaMin) {
+            motion->alpha = cfg->alphaMin;
+            if (cfg->flags & 0x80) motion->dir ^= 0x80;
         }
     }
 
-    p->spin = (s32)(v->spin * 255.0f);
+    particle->spin = (s32)(motion->spin * 255.0f);
 
     if (cfg->flags & 8) {
-        pos[0] = v->velocity[0];
-        pos[1] = v->velocity[1];
-        pos[2] = v->velocity[2];
+        pos[0] = motion->velocity[0];
+        pos[1] = motion->velocity[1];
+        pos[2] = motion->velocity[2];
         if (cfg->flags & 0x8000) {
             func_0038D328(mat, cfg->owner + 0xF0);
             func_0038D028(hit, cfg, mat);
@@ -321,26 +327,26 @@ void func_L01_00463A70(Part_00463A70 *p) {
         }
         vec_add_ab(pos, pos, hit);
         func_L01_0040E6B8(pos, pos, cfg->damping);
-        v->velocity[0] = pos[0];
-        v->velocity[1] = pos[1];
-        v->velocity[2] = pos[2];
+        motion->velocity[0] = pos[0];
+        motion->velocity[1] = pos[1];
+        motion->velocity[2] = pos[2];
     }
 
-    k = p->size + cfg->sizeStep * 1.2f;
-    p->size = k;
-    if (k < cfg->sizeMin) {
-        p->size = cfg->sizeMin;
+    new_size = particle->size + cfg->sizeStep * 1.2f;
+    particle->size = new_size;
+    if (new_size < cfg->sizeMin) {
+        particle->size = cfg->sizeMin;
     }
-    if (p->size > cfg->sizeMax) {
-        p->size = cfg->sizeMax;
+    if (particle->size > cfg->sizeMax) {
+        particle->size = cfg->sizeMax;
     }
 
-    a = v->spin + cfg->spinStep * 1.2f;
-    v->spin = a;
-    if (v->alpha <= 0.0f || func_0038CB00((u8 *)&p->life) != 0 ||
-        p->pos[0] < cfg->minimum[0] || p->pos[1] < cfg->minimum[1] || p->pos[2] < cfg->minimum[2] ||
-        cfg->maximum[0] < p->pos[0] || cfg->maximum[1] < p->pos[1] || cfg->maximum[2] < p->pos[2]) {
-        func_003CD250((u8 *)p);
+    new_spin = motion->spin + cfg->spinStep * 1.2f;
+    motion->spin = new_spin;
+    if (motion->alpha <= 0.0f || func_0038CB00((u8 *)&particle->life) != 0 ||
+        particle->pos[0] < cfg->minimum[0] || particle->pos[1] < cfg->minimum[1] || particle->pos[2] < cfg->minimum[2] ||
+        cfg->maximum[0] < particle->pos[0] || cfg->maximum[1] < particle->pos[1] || cfg->maximum[2] < particle->pos[2]) {
+        func_003CD250((u8 *)particle);
     }
 }
 /* localdecomp:end func_L01_00463A70 */
@@ -348,16 +354,17 @@ void func_L01_00463A70(Part_00463A70 *p) {
 /* localdecomp:start func_L01_00464178 */
 extern s32 func_0038CAD0(void *);
 
-void func_L01_00464178(u8 *a0) {
-    u8 *p = a0 + 0x20;
+/* Update for particle type 7: grows it and fades it out over its last 5 frames, then frees it. */
+void func_L01_00464178(u8 *particle) {
+    u8 *vars = particle + 0x20;
 
-    if (func_0038CAD0(p) != 0) {
-        func_003CD250(a0);
+    if (func_0038CAD0(vars) != 0) {
+        func_003CD250(particle);
         return;
     }
-    *(f32 *)(a0 + 0xC) += *(f32 *)(p + 4);
-    if (*(s32 *)(a0 + 0x20) < 5) {
-        *(u32 *)(a0 + 4) = (*(u32 *)(a0 + 4) & 0xFFFFFF) | ((*(s32 *)(a0 + 0x20) * 127 / 5) << 24);
+    *(f32 *)(particle + 0xC) += *(f32 *)(vars + 4);
+    if (*(s32 *)(particle + 0x20) < 5) {
+        *(u32 *)(particle + 4) = (*(u32 *)(particle + 4) & 0xFFFFFF) | ((*(s32 *)(particle + 0x20) * 127 / 5) << 24);
     }
 }
 /* localdecomp:end func_L01_00464178 */
@@ -366,33 +373,35 @@ void func_L01_00464178(u8 *a0) {
 typedef int Quad_00464210 __attribute__((mode(TI)));
 typedef struct {
     Quad_00464210 velocity;
-    s32 colour, value, life;
-    f32 fade;
+    s32 start_color, end_color, life;
+    f32 size_step;
 } Vars_00464210;
 extern u8 *D_L01_002210B8[];
-void func_L01_00464210(Quad_00464210 *position, Quad_00464210 *velocity, s32 colour, s32 value, s32 life, f32 fade)
+/* Spawns an additive type 8 particle that drifts at velocity, grows by growth over its life and
+   blends from start_color to end_color. Does nothing for a life of 0. */
+void func_L01_00464210(Quad_00464210 *position, Quad_00464210 *velocity, s32 start_color, s32 end_color, s32 life, f32 growth)
 {
     extern u8 *func_L01_004618E0(s32);
-    u8 *p;
+    u8 *particle;
     Vars_00464210 *vars;
     if (life == 0) return;
-    p = func_L01_004618E0(8);
-    if (p != 0) {
-        *(Quad_00464210 *)(p + 0x10) = *position;
-        *(s32 *)(p + 4) = colour;
-        p[1] = 0;
-        *(s32 *)(p + 0xC) = 0;
-        p[9] = 0xA4;
-        p[3] = 0x48;
-        p[8] = 0;
-        p[2] = *D_L01_002210B8[0];
-        vars = (Vars_00464210 *)(p + 0x20);
+    particle = func_L01_004618E0(8);
+    if (particle != 0) {
+        *(Quad_00464210 *)(particle + 0x10) = *position;
+        *(s32 *)(particle + 4) = start_color;
+        particle[1] = 0;
+        *(s32 *)(particle + 0xC) = 0;
+        particle[9] = 0xA4;
+        particle[3] = 0x48;
+        particle[8] = 0;
+        particle[2] = *D_L01_002210B8[0];
+        vars = (Vars_00464210 *)(particle + 0x20);
         vars->velocity = *velocity;
-        *(s16 *)(p + 0xA) = life;
+        *(s16 *)(particle + 0xA) = life;
         vars->life = life;
-        vars->fade = fade / life;
-        vars->colour = colour;
-        vars->value = value;
+        vars->size_step = growth / life;
+        vars->start_color = start_color;
+        vars->end_color = end_color;
     }
 }
 /* localdecomp:end func_L01_00464210 */
@@ -400,26 +409,28 @@ void func_L01_00464210(Quad_00464210 *position, Quad_00464210 *velocity, s32 col
 /* localdecomp:start func_L01_004642F0 */
 #include "vu0.h"
 extern u8 *D_L01_002210B8[];
-void func_L01_004642F0(u8 *p) {
+/* Update for particle type 8: moves and grows it, blends its color, fades it over the last 5
+   frames and steps through 10 texture frames. */
+void func_L01_004642F0(u8 *particle) {
     extern s32 func_0038CB00(u8 *);
     extern void func_003CD250(u8 *);
     extern u32 func_0038DBD8(u32, u32, f32);
-    u8 *v = p + 0x20;
+    u8 *vars = particle + 0x20;
     u32 color;
-    s32 life;
-    vec_add_ab(p + 0x10, p + 0x10, v);
-    if (func_0038CB00(p + 0xA)) {
-        func_003CD250(p);
+    s32 frames_left;
+    vec_add_ab(particle + 0x10, particle + 0x10, vars);
+    if (func_0038CB00(particle + 0xA)) {
+        func_003CD250(particle);
     } else {
-        *(f32 *)(p + 0xC) += *(f32 *)(v + 0x1C);
-        color = func_0038DBD8(*(u32 *)(v + 0x14), *(u32 *)(v + 0x10),
-                             (f32)*(s16 *)(p + 0xA) / (f32)*(s32 *)(v + 0x18));
-        *(u32 *)(p + 4) = color;
-        life = *(s16 *)(p + 0xA);
-        if (life < 5) {
-            *(u32 *)(p + 4) = (color & 0xFFFFFF) | ((life * (s32)(color >> 24) / 5) << 24);
+        *(f32 *)(particle + 0xC) += *(f32 *)(vars + 0x1C);
+        color = func_0038DBD8(*(u32 *)(vars + 0x14), *(u32 *)(vars + 0x10),
+                             (f32)*(s16 *)(particle + 0xA) / (f32)*(s32 *)(vars + 0x18));
+        *(u32 *)(particle + 4) = color;
+        frames_left = *(s16 *)(particle + 0xA);
+        if (frames_left < 5) {
+            *(u32 *)(particle + 4) = (color & 0xFFFFFF) | ((frames_left * (s32)(color >> 24) / 5) << 24);
         }
-        p[2] = D_L01_002210B8[0][(*(s32 *)(v + 0x18) - *(s16 *)(p + 0xA)) * 10 / *(s32 *)(v + 0x18)];
+        particle[2] = D_L01_002210B8[0][(*(s32 *)(vars + 0x18) - *(s16 *)(particle + 0xA)) * 10 / *(s32 *)(vars + 0x18)];
     }
 }
 /* localdecomp:end func_L01_004642F0 */
@@ -429,30 +440,32 @@ LINKER_REMNANT("asm/levels", func_L01_004643F8);
 /* localdecomp:start func_L01_00464400 */
 __asm__(".extern D_L01_001D7EB4, 4");
 extern s32 D_L01_001D7EB4 __attribute__((section(".sdata")));
-void func_L01_00464400(u8 *self) {
+/* Update for particle type 9: spins it and fades its alpha in over the first quarter of the
+   countdown period and out over the last quarter, in gray. */
+void func_L01_00464400(u8 *particle) {
     extern s32 func_0038CAD0(void *);
     extern void func_003CD250(u8 *);
     extern f32 func_0038DAB8(f32, f32);
-    u8 *vars = self + 0x20;
-    s32 ticks, life, alpha;
+    u8 *vars = particle + 0x20;
+    s32 scaled_frames, period, alpha;
     f32 angle;
     if (func_0038CAD0(vars)) {
-        func_003CD250(self);
+        func_003CD250(particle);
         return;
     }
     angle = func_0038DAB8(*(f32 *)(vars + 0xC), *(f32 *)(vars + 8));
     *(f32 *)(vars + 0xC) = angle;
-    self[8] = (s32)(angle * 128.0f / 3.1415927f) - 128;
-    ticks = D_L01_001D7EB4 * 5 + 2;
-    life = ticks / 6;
-    if (*(s32 *)(self + 0x20) > life * 3 / 4) {
-        alpha = *(s32 *)(vars + 0x10) * (life - *(s32 *)(self + 0x20)) / (ticks / 24);
-    } else if (*(s32 *)(self + 0x20) < ticks / 24) {
-        alpha = *(s32 *)(vars + 0x10) * *(s32 *)(self + 0x20) / (ticks / 24);
+    particle[8] = (s32)(angle * 128.0f / 3.1415927f) - 128;
+    scaled_frames = D_L01_001D7EB4 * 5 + 2;
+    period = scaled_frames / 6;
+    if (*(s32 *)(particle + 0x20) > period * 3 / 4) {
+        alpha = *(s32 *)(vars + 0x10) * (period - *(s32 *)(particle + 0x20)) / (scaled_frames / 24);
+    } else if (*(s32 *)(particle + 0x20) < scaled_frames / 24) {
+        alpha = *(s32 *)(vars + 0x10) * *(s32 *)(particle + 0x20) / (scaled_frames / 24);
     } else {
         alpha = *(s32 *)(vars + 0x10);
     }
-    *(u32 *)(self + 4) = (alpha << 24) + (self[3] == 0x48 ? 0x4F4F4F : 0x7F7F7F);
+    *(u32 *)(particle + 4) = (alpha << 24) + (particle[3] == 0x48 ? 0x4F4F4F : 0x7F7F7F);
 }
 /* localdecomp:end func_L01_00464400 */
 
@@ -460,26 +473,28 @@ LINKER_REMNANT("asm/levels", func_L01_00464550);
 
 /* localdecomp:start func_L01_00464558 */
 #include "vu0.h"
-void func_L01_00464558(u8 *p)
+/* Update for particle type 10: moves it with drag, grows it, raises its blue channel and lowers
+   its alpha, and frees it when faded or expired. */
+void func_L01_00464558(u8 *particle)
 {
     extern s32 func_0038CB00(u8 *);
     extern void func_003CD250(u8 *);
     extern void func_0038CE20(void *, void *, f32);
-    u8 *s=p+0x20;
-    *(f32 *)(s+0x1C) += -0.04800000041723251f;
-    if (*(f32 *)(s+0x1C)<=0.0f || func_0038CB00(p+0xA)) {
-        func_003CD250(p);
+    u8 *vars=particle+0x20;
+    *(f32 *)(vars+0x1C) += -0.04800000041723251f;
+    if (*(f32 *)(vars+0x1C)<=0.0f || func_0038CB00(particle+0xA)) {
+        func_003CD250(particle);
     } else {
-        *(f32 *)(p+0xC) += 14400.0009765625f;
-        if (*(f32 *)(s+0x18)<0.225f) {
-            *(f32 *)(s+0x18) += 0.058080002665519714f;
+        *(f32 *)(particle+0xC) += 14400.0009765625f;
+        if (*(f32 *)(vars+0x18)<0.225f) {
+            *(f32 *)(vars+0x18) += 0.058080002665519714f;
         }
-        *(u32 *)(p+4) = (*(u32 *)(p+4) & 0xFFFF) |
-            (((s32)(*(f32 *)(s+0x18)*255.0f) & 255)<<16) |
-            ((s32)(*(f32 *)(s+0x1C)*255.0f)<<24);
-        vec_add_ab(p+0x10,p+0x10,p+0x20);
-        func_0038CE20(s,s,0.88f);
-        p[8]--;
+        *(u32 *)(particle+4) = (*(u32 *)(particle+4) & 0xFFFF) |
+            (((s32)(*(f32 *)(vars+0x18)*255.0f) & 255)<<16) |
+            ((s32)(*(f32 *)(vars+0x1C)*255.0f)<<24);
+        vec_add_ab(particle+0x10,particle+0x10,particle+0x20);
+        func_0038CE20(vars,vars,0.88f);
+        particle[8]--;
     }
 }
 /* localdecomp:end func_L01_00464558 */
@@ -493,9 +508,9 @@ typedef struct {
     V_005C6E90 v;
     s32 color;
     s32 endcolor;
-    u8 a;
-    u8 c;
-    u8 b;
+    u8 spin;
+    u8 flags;
+    u8 generation;
     u8 life;
     f32 size;
 } Q_005C6E90;
@@ -524,12 +539,15 @@ extern f32 func_003824E0_00464690(f32, f32);
 extern void func_0038CF68_00464690(void *, void *, f32);
 
 /* from rac2-decomp's func_002BBCB0 */
-void *func_L01_00464690(V_005C6E90 *pos, V_005C6E90 *vel, s32 color, s32 endcolor, s32 life, s32 a,
-                        s32 b, f32 size, f32 jitter, s32 c) {
-    P_005C6E90 *p;
-    Q_005C6E90 *q;
-    V_005C6E90 u;
-    V_005C6E90 t;
+/* Spawns a type 11 fireball at pos with vel plus a random kick of length jitter, blending from
+   color to endcolor. Returns 0 when life is 0 or when the load measures are high and a random
+   roll drops it. */
+void *func_L01_00464690(V_005C6E90 *pos, V_005C6E90 *vel, s32 color, s32 endcolor, s32 life, s32 spin_rate,
+                        s32 generation, f32 size, f32 jitter, s32 flags) {
+    P_005C6E90 *particle;
+    Q_005C6E90 *vars;
+    V_005C6E90 kick;
+    V_005C6E90 random;
 
     if (life == 0) {
         return 0;
@@ -543,35 +561,35 @@ void *func_L01_00464690(V_005C6E90 *pos, V_005C6E90 *vel, s32 color, s32 endcolo
     if ((1.0f < D_L01_001DFB4C_00464690 || 1.0f < D_L01_001DFB50_00464690) && func_00382468_00464690(1) == 0) {
         return 0;
     }
-    p = func_L01_004618E0_00464690(0xB);
-    if (p != 0) {
-        p->pos = *pos;
-        p->color = color;
-        p->f9 = 0xA4;
-        p->f3 = func_00382468_00464690(100) < 20 ? 0x44 : 0x48;
-        p->f1 = 0;
-        p->fC = 0;
-        p->f8 = func_0013D3E0_00464690();
-        p->f2 = *D_L01_002210C4_00464690[0];
-        q = &p->q;
-        t = (V_005C6E90){0};
-        t.x = func_003824E0_00464690(-1.0f, 1.0f);
-        t.y = func_003824E0_00464690(-1.0f, 1.0f);
-        t.z = func_003824E0_00464690(-1.0f, 1.0f);
-        u = t;
-        func_0038CF68_00464690(&u, &u, jitter);
-        vec_add_ab(&q->v, vel, &u);
-        q->v.w = jitter * 0.75f;
-        p->life = life;
-        q->life = life;
-        q->a = a;
-        q->size = size;
-        q->color = color;
-        q->endcolor = endcolor;
-        q->b = b;
-        q->c = c;
+    particle = func_L01_004618E0_00464690(0xB);
+    if (particle != 0) {
+        particle->pos = *pos;
+        particle->color = color;
+        particle->f9 = 0xA4;
+        particle->f3 = func_00382468_00464690(100) < 20 ? 0x44 : 0x48;
+        particle->f1 = 0;
+        particle->fC = 0;
+        particle->f8 = func_0013D3E0_00464690();
+        particle->f2 = *D_L01_002210C4_00464690[0];
+        vars = &particle->q;
+        random = (V_005C6E90){0};
+        random.x = func_003824E0_00464690(-1.0f, 1.0f);
+        random.y = func_003824E0_00464690(-1.0f, 1.0f);
+        random.z = func_003824E0_00464690(-1.0f, 1.0f);
+        kick = random;
+        func_0038CF68_00464690(&kick, &kick, jitter);
+        vec_add_ab(&vars->v, vel, &kick);
+        vars->v.w = jitter * 0.75f;
+        particle->life = life;
+        vars->life = life;
+        vars->spin = spin_rate;
+        vars->size = size;
+        vars->color = color;
+        vars->endcolor = endcolor;
+        vars->generation = generation;
+        vars->flags = flags;
     }
-    return p;
+    return particle;
 }
 /* localdecomp:end func_L01_00464690 */
 
@@ -594,7 +612,10 @@ typedef struct {
 extern vu0_v4 D_L01_001E29C0;
 __asm__(".extern D_L01_001DFB4C, 16");
 extern f32 D_L01_001DFB4C;
-void func_L01_00464910(u8 *self) {
+/* Update for the fireball (type 11): moves it with drag, sizes it on a curve and shrinks it near
+   the camera, splits off children at 85% of its life, then turns into longer-lived smoke before
+   being freed. */
+void func_L01_00464910(u8 *particle) {
     extern void func_0038CE20(void *, void *, f32);
     extern f32 func_003824E0(f32, f32);
     extern s32 func_00382498(s32, s32);
@@ -603,91 +624,91 @@ void func_L01_00464910(u8 *self) {
     extern u32 func_0038DBD8(u32, u32, f32);
     extern void func_L01_0040E020(void *);
     extern void func_0038CF68(void *, void *, f32);
-    Particle_00464910 *p = (Particle_00464910 *)self;
-    Vars_00464910 *s = &p->vars;
-    s32 i, second, first;
+    Particle_00464910 *p = (Particle_00464910 *)particle;
+    Vars_00464910 *vars = &p->vars;
+    s32 i, fade_mark, fade_frames;
     u8 *life_pointer;
     u8 *spin_pointer;
-    f32 a, b, c, age, root1, root0, discriminant, distance;
+    f32 a, b, c, elapsed, root1, root0, discriminant, camera_distance;
     p->spin++;
-    if (((s->flags ^ 1) & 1)) {
+    if (((vars->flags ^ 1) & 1)) {
         __asm__("lqc2 $vf1, %0\n\tlqc2 $vf2, %1\n\tvadd.xyz $vf1, $vf1, $vf2\n\tsqc2 $vf1, %0"
-            : "+m"(p->position) : "m"(s->velocity) : "vf1", "vf2");
-        if (s->flags & 4) s->velocity.z += 0.00392000004649f;
-        func_0038CE20(s, s, (s->flags & 2) ? 0.6f : 0.8f);
-        spin_pointer = &s->spin;
+            : "+m"(p->position) : "m"(vars->velocity) : "vf1", "vf2");
+        if (vars->flags & 4) vars->velocity.z += 0.00392000004649f;
+        func_0038CE20(vars, vars, (vars->flags & 2) ? 0.6f : 0.8f);
+        spin_pointer = &vars->spin;
         life_pointer = (u8 *)&p->life;
-        if (p->life == (s32)(s->duration * 0.85f) && s->generation < 2 && !(s->flags & 4)) {
+        if (p->life == (s32)(vars->duration * 0.85f) && vars->generation < 2 && !(vars->flags & 4)) {
             vu0_v4 *position = &p->position;
             for (i = 4; i >= 0; i--) {
                 s32 life, spin;
                 f32 scale, size;
                 u8 flags;
-                life = (s32)(s->duration * func_003824E0(0.9f, 1.1f));
-                spin = s->spin;
+                life = (s32)(vars->duration * func_003824E0(0.9f, 1.1f));
+                spin = vars->spin;
                 scale = func_003824E0(0.85f, 1.0f);
-                size = s->endsize;
-                flags = s->flags;
-                func_L01_00464690_00464910(position, s, s->color0, s->color1, life, spin,
-                    s->generation + 1, size, flags, s->velocity.w * scale);
+                size = vars->endsize;
+                flags = vars->flags;
+                func_L01_00464690_00464910(position, vars, vars->color0, vars->color1, life, spin,
+                    vars->generation + 1, size, flags, vars->velocity.w * scale);
             }
         }
-        if (!(s->flags & 4)) {
-            f32 size = s->endsize;
-            f32 duration = s->duration;
+        if (!(vars->flags & 4)) {
+            f32 size = vars->endsize;
+            f32 duration = vars->duration;
             b = (duration * 8.0f - duration * 3.0f * size) / ((size * 8.0f) * size + size * 8.0f);
             a = (duration * 3.0f + b * 8.0f * size) / (size * -8.0f);
-            age = duration - p->life;
-            discriminant = sqrt_asm(b * b - a * 4.0f * age);
+            elapsed = duration - p->life;
+            discriminant = sqrt_asm(b * b - a * 4.0f * elapsed);
             root1 = -b + discriminant;
             root0 = -b - discriminant;
             root0 /= a + a;
             root1 /= a + a;
             if (root0 < root1) p->size = root1;
             else p->size = root0;
-            distance = func_0038CF00(&p->position, &D_L01_001E29C0);
-            if (distance < 10.0f) p->size *= distance * 0.075f + 0.25f;
+            camera_distance = func_0038CF00(&p->position, &D_L01_001E29C0);
+            if (camera_distance < 10.0f) p->size *= camera_distance * 0.075f + 0.25f;
         }
-        if (s->flags & 2) {
-            p->color = func_0038DBD8(s->color0, 0x0FFFFFFF, (f32)p->life / (f32)s->duration);
+        if (vars->flags & 2) {
+            p->color = func_0038DBD8(vars->color0, 0x0FFFFFFF, (f32)p->life / (f32)vars->duration);
         } else {
-            p->color = func_0038DBD8(s->color1, s->color0, (f32)p->life / (f32)s->duration);
+            p->color = func_0038DBD8(vars->color1, vars->color0, (f32)p->life / (f32)vars->duration);
         }
         func_L01_0040E020(spin_pointer);
         if (func_0038CB00(life_pointer)) {
-            if (s->flags & 2) {
-                s32 duration = s->duration * 3;
+            if (vars->flags & 2) {
+                s32 duration = vars->duration * 3;
                 p->life = duration;
-                s->duration = duration;
-                s->flags = (s->flags & ~2) | 4;
-                func_0038CF68(s, s, s->velocity.w * func_003824E0(1.6f, 2.0f));
+                vars->duration = duration;
+                vars->flags = (vars->flags & ~2) | 4;
+                func_0038CF68(vars, vars, vars->velocity.w * func_003824E0(1.6f, 2.0f));
             } else {
                 s32 life;
-                s->color0 = s->color1;
-                s->color1 = p->render == 0x48 ? 0 : 0x0F2F3F3F;
-                s->flags |= 1;
-                life = func_00382498(s->duration * 2, s->duration * 3);
-                if (s->flags & 8) life *= 5;
-                s->duration = life;
+                vars->color0 = vars->color1;
+                vars->color1 = p->render == 0x48 ? 0 : 0x0F2F3F3F;
+                vars->flags |= 1;
+                life = func_00382498(vars->duration * 2, vars->duration * 3);
+                if (vars->flags & 8) life *= 5;
+                vars->duration = life;
                 p->life = (u8)life;
             }
         }
     } else {
-        second = (s32)(s->duration * 0.75f) + 1;
-        first = (s32)(s->duration * 0.25f) + 1;
-        s->velocity.z += 0.0012f;
-        vec_add_ab(&p->position, &p->position, &s->velocity);
-        func_0038CE20(s, s, 0.9800000190734863f);
-        if (second < p->life) {
-            p->color = func_0038DBD8(s->color1, s->color0, (f32)(p->life - second) / (f32)first);
+        fade_mark = (s32)(vars->duration * 0.75f) + 1;
+        fade_frames = (s32)(vars->duration * 0.25f) + 1;
+        vars->velocity.z += 0.0012f;
+        vec_add_ab(&p->position, &p->position, &vars->velocity);
+        func_0038CE20(vars, vars, 0.9800000190734863f);
+        if (fade_mark < p->life) {
+            p->color = func_0038DBD8(vars->color1, vars->color0, (f32)(p->life - fade_mark) / (f32)fade_frames);
         } else if (p->render == 0x48) {
             p->life = 0;
         } else {
-            p->color = (p->color & 0xFFFFFF) | ((p->life * 15 / second) << 24);
+            p->color = (p->color & 0xFFFFFF) | ((p->life * 15 / fade_mark) << 24);
         }
         life_pointer = (u8 *)&p->life;
         if (D_L01_001DFB4C > 1.0f) func_0038CB00(life_pointer);
-        if (func_0038CB00(life_pointer)) func_003CD250(self);
+        if (func_0038CB00(life_pointer)) func_003CD250(particle);
     }
 }
 /* localdecomp:end func_L01_00464910 */
@@ -724,59 +745,61 @@ extern u32 D_L01_001D7EC4;
 __asm__(".extern D_L01_001D7EC4, 4");
 extern u8 *D_L01_002210F8[];
 extern u8 *D_L01_002210C8[];
+/* Spawns a type 12 sprite at pos with velocity vel, with color, size and life drawn from one of
+   two tuning sets: additive when flags bit 0 is set, else blended. */
 u8 *func_L01_00464EC8(Q_00464EC8 *pos, Q_00464EC8 *vel, u8 flags, f32 size) {
     extern u8 *func_L01_004618E8(s32, s32);
     extern f32 func_003824E0(f32, f32);
     extern u32 func_0038DBD8(u32, u32, f32);
     extern s32 func_00382468(s32);
     extern f32 func_L01_00443A18(f32, f32);
-    u8 *p = func_L01_004618E8(12, 0);
+    u8 *particle = func_L01_004618E8(12, 0);
     u8 *vars;
-    if (p) {
-        *(Q_00464EC8 *)(p + 0x10) = *pos;
-        vars = p + 0x20;
-        *(Q_00464EC8 *)(p + 0x20) = *vel;
+    if (particle) {
+        *(Q_00464EC8 *)(particle + 0x10) = *pos;
+        vars = particle + 0x20;
+        *(Q_00464EC8 *)(particle + 0x20) = *vel;
         if (flags & 1) {
             f32 one = 1.0f, zero = 0.0f;
-            f32 initialSize = D_L01_001D7EE8;
-            f32 low = (f32)D_L01_001D7EF0;
-            f32 high = (f32)D_L01_001D7EF4;
-            *(u32 *)(p + 4) = D_L01_001D7ED8;
-            *(f32 *)(p + 0xC) = initialSize * 210000.0f;
-            *(s16 *)(p + 0xA) = (func_003824E0(low, high) * 5.0f + 2.0f) / 6.0f;
+            f32 start_size = D_L01_001D7EE8;
+            f32 min_life = (f32)D_L01_001D7EF0;
+            f32 max_life = (f32)D_L01_001D7EF4;
+            *(u32 *)(particle + 4) = D_L01_001D7ED8;
+            *(f32 *)(particle + 0xC) = start_size * 210000.0f;
+            *(s16 *)(particle + 0xA) = (func_003824E0(min_life, max_life) * 5.0f + 2.0f) / 6.0f;
             *(u32 *)(vars + 0x14) = func_0038DBD8(D_L01_001D7ED8, D_L01_001D7EDC, func_003824E0(zero, one));
             *(u32 *)(vars + 0x18) = func_0038DBD8(D_L01_001D7EE0, D_L01_001D7EE4, func_003824E0(zero, one));
             {
                 u8 texture = D_L01_002210F8[0][0];
-                p[3] = 0x48;
-                p[2] = texture;
+                particle[3] = 0x48;
+                particle[2] = texture;
             }
         } else {
             f32 zero = 0.0f, one = 1.0f;
-            f32 initialSize = D_L01_001D7EC8;
-            f32 low = (f32)D_L01_001D7ED0;
-            f32 high = (f32)D_L01_001D7ED4;
-            *(u32 *)(p + 4) = D_L01_001D7EB8;
-            *(f32 *)(p + 0xC) = initialSize * 210000.0f;
-            *(s16 *)(p + 0xA) = (func_003824E0(low, high) * 5.0f + 2.0f) / 6.0f;
+            f32 start_size = D_L01_001D7EC8;
+            f32 min_life = (f32)D_L01_001D7ED0;
+            f32 max_life = (f32)D_L01_001D7ED4;
+            *(u32 *)(particle + 4) = D_L01_001D7EB8;
+            *(f32 *)(particle + 0xC) = start_size * 210000.0f;
+            *(s16 *)(particle + 0xA) = (func_003824E0(min_life, max_life) * 5.0f + 2.0f) / 6.0f;
             *(u32 *)(vars + 0x14) = func_0038DBD8(D_L01_001D7EB8, D_L01_001D7EBC, func_003824E0(zero, one));
             *(u32 *)(vars + 0x18) = func_0038DBD8(D_L01_001D7EC0, D_L01_001D7EC4, func_003824E0(zero, one));
             {
                 u8 texture = D_L01_002210C8[0][func_00382468(8)];
-                p[3] = 0x44;
-                p[2] = texture;
+                particle[3] = 0x44;
+                particle[2] = texture;
             }
         }
-        p[1] = 0;
-        p[9] = 0x44;
-        p[8] = func_00382468(255);
+        particle[1] = 0;
+        particle[9] = 0x44;
+        particle[8] = func_00382468(255);
         vars[0x1E] = func_L01_00443A18(1.0f, 4.0f);
         *(f32 *)(vars + 0x10) = size;
         vars[0x1F] = flags;
-        if (flags & 4) *(s16 *)(p + 0xA) /= 2;
-        vars[0x1D] = p[0xA];
+        if (flags & 4) *(s16 *)(particle + 0xA) /= 2;
+        vars[0x1D] = particle[0xA];
     }
-    return p;
+    return particle;
 }
 /* localdecomp:end func_L01_00464EC8 */
 
@@ -794,42 +817,44 @@ extern f32 D_L01_001D7ECC __attribute__((section(".sdata")));
 __asm__(".extern D_L01_001D7ECC, 4");
 extern f32 D_L01_001D7EC8 __attribute__((section(".sdata")));
 __asm__(".extern D_L01_001D7EC8, 4");
-void func_L01_00465168(u8 *self) {
+/* Update for particle type 12: moves and slows it, shifts its height, blends size and color over
+   its life, fades the last 12 frames and frees it at the end or outside the level. */
+void func_L01_00465168(u8 *particle) {
     extern f32 func_0038CEA8(void *);
     extern void func_003C41A0(void *, f32 *, f32, f32, f32, f32);
     extern void func_0038CF68(f32 *, f32 *, f32);
     extern u32 func_0038DBD8(u32, u32, f32);
     extern s32 func_0038CB00(u8 *);
     extern void func_003CD250(u8 *);
-    u8 *vars = self + 0x20;
+    u8 *vars = particle + 0x20;
     f32 drag;
-    register f32 ratio;
-    self[8] += vars[0x1E];
-    vec_add_ab(self + 0x10, self + 0x10, vars);
+    register f32 remaining;
+    particle[8] += vars[0x1E];
+    vec_add_ab(particle + 0x10, particle + 0x10, vars);
     drag = -func_0038CEA8(vars);
-    func_003C41A0(self + 0x30, &drag, 0.0f, 0.0f, D_L01_001D7EF8 * 0.0004000000189989805f, drag);
+    func_003C41A0(particle + 0x30, &drag, 0.0f, 0.0f, D_L01_001D7EF8 * 0.0004000000189989805f, drag);
     func_0038CF68((f32 *)vars, (f32 *)vars, -drag);
-    *(f32 *)(self + 0x18) += D_L01_001D7EFC * 0.020000001415610313f;
-    ratio = (f32)*(s16 *)(self + 0xA) / (f32)vars[0x1D];
+    *(f32 *)(particle + 0x18) += D_L01_001D7EFC * 0.020000001415610313f;
+    remaining = (f32)*(s16 *)(particle + 0xA) / (f32)vars[0x1D];
     if (vars[0x1F] & 1) {
         f32 start = D_L01_001D7EEC;
         f32 end = D_L01_001D7EE8;
-        *(f32 *)(self + 0xC) = ((end - start) * ratio + start) * 210000.0f;
+        *(f32 *)(particle + 0xC) = ((end - start) * remaining + start) * 210000.0f;
     } else {
         f32 start = D_L01_001D7ECC;
         f32 end = D_L01_001D7EC8;
-        *(f32 *)(self + 0xC) = ((end - start) * ratio + start) * 210000.0f;
+        *(f32 *)(particle + 0xC) = ((end - start) * remaining + start) * 210000.0f;
     }
-    *(u32 *)(self + 4) = func_0038DBD8(*(u32 *)(vars + 0x18), *(u32 *)(vars + 0x14), ratio);
-    if (*(s16 *)(self + 0xA) < 12) {
-        *(u32 *)(self + 4) = func_0038DBD8(*(u32 *)(self + 4) & 0xFFFFFF, *(u32 *)(self + 4), *(s16 *)(self + 0xA) * 0.125f);
+    *(u32 *)(particle + 4) = func_0038DBD8(*(u32 *)(vars + 0x18), *(u32 *)(vars + 0x14), remaining);
+    if (*(s16 *)(particle + 0xA) < 12) {
+        *(u32 *)(particle + 4) = func_0038DBD8(*(u32 *)(particle + 4) & 0xFFFFFF, *(u32 *)(particle + 4), *(s16 *)(particle + 0xA) * 0.125f);
     }
-    if (*(f32 *)(self + 0x10) < 2.0f || *(f32 *)(self + 0x10) > 1021.0f ||
-        *(f32 *)(self + 0x14) < 2.0f || *(f32 *)(self + 0x14) > 1021.0f ||
-        *(f32 *)(self + 0x18) < 2.0f || *(f32 *)(self + 0x18) > 1021.0f || func_0038CB00(self + 0xA)) {
-        func_003CD250(self);
+    if (*(f32 *)(particle + 0x10) < 2.0f || *(f32 *)(particle + 0x10) > 1021.0f ||
+        *(f32 *)(particle + 0x14) < 2.0f || *(f32 *)(particle + 0x14) > 1021.0f ||
+        *(f32 *)(particle + 0x18) < 2.0f || *(f32 *)(particle + 0x18) > 1021.0f || func_0038CB00(particle + 0xA)) {
+        func_003CD250(particle);
     } else if (*(f32 *)(vars + 0x10) < 0.009999999776482582f) {
-        (*(s16 *)(self + 0xA))--;
+        (*(s16 *)(particle + 0xA))--;
     }
 }
 /* localdecomp:end func_L01_00465168 */
@@ -837,60 +862,64 @@ void func_L01_00465168(u8 *self) {
 /* localdecomp:start func_L01_004653B8 */
 typedef int Q_004653B8 __attribute__((mode(TI)));
 extern u8 *D_L01_002210CC[];
-u8 *func_L01_004653B8(Q_004653B8 *pos, s32 spin, s32 color, f32 jitter, f32 low, f32 high, f32 rate, f32 size) {
+/* Spawns a type 13 particle scattered around pos, with a random spin direction and a random
+   per-frame size factor between low and high. */
+u8 *func_L01_004653B8(Q_004653B8 *pos, s32 spin_step, s32 color, f32 jitter, f32 min_growth, f32 max_growth, f32 rise_speed, f32 size) {
     extern u8 *func_L01_004618E0(s32);
     extern f32 func_L01_00443A18(f32, f32);
     extern s32 func_00382468(s32);
     extern f32 func_003824E0(f32, f32);
-    u8 *p = func_L01_004618E0(13);
-    if (p != 0) {
+    u8 *particle = func_L01_004618E0(13);
+    if (particle != 0) {
         u8 *vars;
-        *(Q_004653B8 *)(p + 0x10) = *pos;
-        p[9] = 0x44;
-        p[3] = 0x48;
-        *(f32 *)(p + 0xC) = size;
-        *(s32 *)(p + 4) = color;
-        p[1] = 0;
-        p[8] = 0;
-        p[2] = *D_L01_002210CC[0];
-        vars = p + 0x20;
-        *(f32 *)(p + 0x10) += func_L01_00443A18(0.0f, jitter);
-        *(f32 *)(p + 0x14) += func_L01_00443A18(0.0f, jitter);
-        *(f32 *)(p + 0x18) += func_L01_00443A18(0.0f, jitter);
-        *(s16 *)(p + 0xA) = 8;
+        *(Q_004653B8 *)(particle + 0x10) = *pos;
+        particle[9] = 0x44;
+        particle[3] = 0x48;
+        *(f32 *)(particle + 0xC) = size;
+        *(s32 *)(particle + 4) = color;
+        particle[1] = 0;
+        particle[8] = 0;
+        particle[2] = *D_L01_002210CC[0];
+        vars = particle + 0x20;
+        *(f32 *)(particle + 0x10) += func_L01_00443A18(0.0f, jitter);
+        *(f32 *)(particle + 0x14) += func_L01_00443A18(0.0f, jitter);
+        *(f32 *)(particle + 0x18) += func_L01_00443A18(0.0f, jitter);
+        *(s16 *)(particle + 0xA) = 8;
         *(s32 *)(vars + 4) = 0;
-        if (func_00382468(2)) *(s32 *)(vars + 8) = spin;
-        else *(s32 *)(vars + 8) = -spin;
+        if (func_00382468(2)) *(s32 *)(vars + 8) = spin_step;
+        else *(s32 *)(vars + 8) = -spin_step;
         *(s32 *)(vars + 0x14) = color & 0xFFFFFF;
-        *(f32 *)(vars + 0xC) = func_003824E0(low, high);
-        *(f32 *)(vars + 0x10) = rate;
+        *(f32 *)(vars + 0xC) = func_003824E0(min_growth, max_growth);
+        *(f32 *)(vars + 0x10) = rise_speed;
     }
-    return p;
+    return particle;
 }
 /* localdecomp:end func_L01_004653B8 */
 
 /* localdecomp:start func_L01_00465520 */
-void func_L01_00465520(u8 *p) {
+/* Update for particle type 13: spins, rises and resizes it, fading in for 8 frames and then out
+   over 25. */
+void func_L01_00465520(u8 *particle) {
     extern s32 func_0038CB00(u8 *);
     extern void func_003CD250(u8 *);
-    u8 *v = p + 0x20;
-    p[8] += v[8];
-    *(f32 *)(p + 0x18) += *(f32 *)(v + 0x10);
-    *(f32 *)(p + 0xC) *= *(f32 *)(v + 0xC);
-    if (*(s32 *)(v + 4) == 0) {
-        if (func_0038CB00(p + 0xA)) {
-            *(s32 *)(v + 4) = 1;
-            *(s16 *)(p + 0xA) = 25;
-            *(u32 *)(p + 4) = *(u32 *)(v + 0x14) | 0x7F000000;
+    u8 *vars = particle + 0x20;
+    particle[8] += vars[8];
+    *(f32 *)(particle + 0x18) += *(f32 *)(vars + 0x10);
+    *(f32 *)(particle + 0xC) *= *(f32 *)(vars + 0xC);
+    if (*(s32 *)(vars + 4) == 0) {
+        if (func_0038CB00(particle + 0xA)) {
+            *(s32 *)(vars + 4) = 1;
+            *(s16 *)(particle + 0xA) = 25;
+            *(u32 *)(particle + 4) = *(u32 *)(vars + 0x14) | 0x7F000000;
         } else {
-            *(u32 *)(p + 4) = (((s32)((8 - *(s16 *)(p + 0xA)) * 12.0f) + 32) << 24) | *(u32 *)(v + 0x14);
+            *(u32 *)(particle + 4) = (((s32)((8 - *(s16 *)(particle + 0xA)) * 12.0f) + 32) << 24) | *(u32 *)(vars + 0x14);
         }
     } else {
-        if (func_0038CB00(p + 0xA)) {
-            func_003CD250(p);
+        if (func_0038CB00(particle + 0xA)) {
+            func_003CD250(particle);
             return;
         }
-        *(u32 *)(p + 4) = ((s32)(*(s16 *)(p + 0xA) * 5.08f) << 24) | *(u32 *)(v + 0x14);
+        *(u32 *)(particle + 4) = ((s32)(*(s16 *)(particle + 0xA) * 5.08f) << 24) | *(u32 *)(vars + 0x14);
     }
 }
 /* localdecomp:end func_L01_00465520 */
@@ -900,22 +929,24 @@ LINKER_REMNANT("asm/levels", func_L01_00465648);
 /* localdecomp:start func_L01_00465650 */
 #include "vu0.h"
 extern vu0_v4 D_L01_001E29C0;
-void func_L01_00465650(u8 *self) {
+/* Update for particle type 14: while its phase is 0 it sits just in front of the moby it
+   follows, towards the camera; afterwards it fades out and is freed. */
+void func_L01_00465650(u8 *particle) {
     extern s32 func_0038CB00(u8 *);
     extern void func_003CD250(u8 *);
     extern void func_0038CF68(void *, void *, f32);
-    u8 *state = self + 0x20;
-    vu0_v4 delta;
-    self[8] += state[0];
-    if (*(s32 *)(state + 4) == 0) {
-        *(vu0_q *)(self + 0x10) = *(vu0_q *)(*(u8 **)(state + 8) + 0x10);
-        vec_sub_ba(&delta, &D_L01_001E29C0, self + 0x10);
-        func_0038CF68(&delta, &delta, 0.01f);
-        vec_add_ab(self + 0x10, self + 0x10, &delta);
-    } else if (func_0038CB00(self + 0xA)) {
-        func_003CD250(self);
+    u8 *vars = particle + 0x20;
+    vu0_v4 to_camera;
+    particle[8] += vars[0];
+    if (*(s32 *)(vars + 4) == 0) {
+        *(vu0_q *)(particle + 0x10) = *(vu0_q *)(*(u8 **)(vars + 8) + 0x10);
+        vec_sub_ba(&to_camera, &D_L01_001E29C0, particle + 0x10);
+        func_0038CF68(&to_camera, &to_camera, 0.01f);
+        vec_add_ab(particle + 0x10, particle + 0x10, &to_camera);
+    } else if (func_0038CB00(particle + 0xA)) {
+        func_003CD250(particle);
     } else {
-        *(s32 *)(self + 4) = ((s32)(*(s16 *)(self + 0xA) * 25.4f) << 24) | 0xFFFFFF;
+        *(s32 *)(particle + 4) = ((s32)(*(s16 *)(particle + 0xA) * 25.4f) << 24) | 0xFFFFFF;
     }
 }
 /* localdecomp:end func_L01_00465650 */

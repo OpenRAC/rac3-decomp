@@ -46,43 +46,46 @@ extern s32 D_0022CC50[];
 extern f32 D_001A4C60[];
 extern u8 D_001A71C4[];
 extern S_39AE08 D_1A4BE0;
-R_39AE08 *func_0039FDA0(s32 lvl, s32 sub) {
-    s32 k;
+/* Returns the 32-byte map calibration record (two pairs of world points and their map points)
+   for a level. Some levels pick a different record by area (-1 for the current area) or by where
+   the hero is. */
+R_39AE08 *func_0039FDA0(s32 level, s32 area) {
+    s32 area_index;
     f32 x, y;
-    if (sub == -1) k = D_0022CC50[0] - 1; else k = sub;
-    if (sub == -1) sub = D_0022CC50[0];
-    switch (lvl) {
+    if (area == -1) area_index = D_0022CC50[0] - 1; else area_index = area;
+    if (area == -1) area = D_0022CC50[0];
+    switch (level) {
     case 1:
         if (D_001A4C60[0] <= 300.0f) return (R_39AE08 *)D_001D68E0;
-        return &D_00333BB8[lvl];
+        return &D_00333BB8[level];
     case 2:
         x = D_1A4BE0.f80;
         if (116.91f <= x) {
             y = D_1A4BE0.f84;
             if (y <= 331.38f && x <= 276.94f && 155.16f <= y) return (R_39AE08 *)D_001D6900;
         }
-        return &D_00333BB8[lvl];
+        return &D_00333BB8[level];
     case 3:
         x = D_001A4C60[0];
         if (452.0f < x) return &D_00334398;
         if (261.0f < x) return &D_00334378;
         return &D_00334358;
     case 4:
-        if (sub > 0) return (R_39AE08 *)D_001D6920 + k;
+        if (area > 0) return (R_39AE08 *)D_001D6920 + area_index;
         break;
     case 7:
         if (D_1A4BE0.f88 < 130.0f) return (R_39AE08 *)D_001D6980;
         if (600.0f < D_1A4BE0.f84) return (R_39AE08 *)D_001D6960;
-        return &D_00333BB8[lvl];
+        return &D_00333BB8[level];
     case 9:
-        if (sub == 2) return (R_39AE08 *)D_001D69A0;
-        if (sub == 1) return (R_39AE08 *)D_001D69C0;
+        if (area == 2) return (R_39AE08 *)D_001D69A0;
+        if (area == 1) return (R_39AE08 *)D_001D69C0;
         return &D_00333CD8;
     case 10:
-        if (sub > 0) return (R_39AE08 *)D_001D6A00;
+        if (area > 0) return (R_39AE08 *)D_001D6A00;
         return (R_39AE08 *)D_001D69E0;
     case 19:
-        if (sub > 0) return (R_39AE08 *)D_001D6A20;
+        if (area > 0) return (R_39AE08 *)D_001D6A20;
         return &D_00333E18;
     case 21:
         if (525.0f < D_001A4C60[0]) return (R_39AE08 *)D_001D6A40;
@@ -93,7 +96,7 @@ R_39AE08 *func_0039FDA0(s32 lvl, s32 sub) {
     case 5: case 6: case 8: case 11: case 12: case 13: case 14: case 15: case 16: case 17: case 18: case 20: case 22:
         break;
     }
-    return &D_00333BB8[lvl];
+    return &D_00333BB8[level];
 }
 /* localdecomp:end func_0039FDA0 */
 
@@ -113,16 +116,18 @@ typedef struct { f32 x, y, z, w; } V_39B0F8;
 extern s32 D_003374F0[];
 extern O_39B0F8 *D_0022C8E0[];
 extern V_39B0F8 D_143230[];
+/* For levels below 19, copies the current position of each of the level's mobys listed for it
+   into the point table at D_00143230, probably the map markers. */
 void func_003A0090(void) {
-    u32 idx = D_001D545C_003A0090;
+    u32 level = D_001D545C_003A0090;
     s32 i;
-    if (idx < 0x13) {
-        for (i = D_003374F0[idx]; i < D_003374F0[idx + 1]; i++) {
-            O_39B0F8 *o = D_0022C8E0[i];
-            if (o) {
-                D_143230[i].x = o->f10;
-                D_143230[i].y = o->f14;
-                D_143230[i].z = o->fF8;
+    if (level < 0x13) {
+        for (i = D_003374F0[level]; i < D_003374F0[level + 1]; i++) {
+            O_39B0F8 *moby = D_0022C8E0[i];
+            if (moby) {
+                D_143230[i].x = moby->f10;
+                D_143230[i].y = moby->f14;
+                D_143230[i].z = moby->fF8;
             }
         }
     }

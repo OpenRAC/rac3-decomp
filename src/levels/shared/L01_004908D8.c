@@ -56,6 +56,7 @@ extern void *D_L01_001D8D74;
 extern void *D_L01_001D8D78;
 extern void *func_003BB3A8(s32);
 extern s32 func_003B4528(void *, s32, s32, s32, s32);
+/* Takes two pool buffers and gives them to image loader 1 for the options screen. */
 void func_L01_004908D8(void) {
     D_L01_001D8D74 = func_003BB3A8(0);
     D_L01_001D8D78 = func_003BB3A8(0);
@@ -70,9 +71,10 @@ extern void *D_L01_001D8D74;
 
 extern void func_003BB468(s32);
 
+/* Shuts down image loader 1 and returns its two buffers to the pool. */
 void func_L01_00490930(void) {
-    Obj *o = ((Obj * (*)(s32))func_003B42F8)(1);
-    o->vt->fn(o);
+    Obj *loader = ((Obj * (*)(s32))func_003B42F8)(1);
+    loader->vt->fn(loader);
     func_003BB468((*(s32 *)&D_L01_001D8D74));
     func_003BB468((*(s32 *)&D_L01_001D8D78));
 }
@@ -90,20 +92,22 @@ extern void *func_L01_0047EBE0(void);
 extern void func_L01_00517748(void *);
 extern void func_L01_00516090_00490970(void *);
 
-void func_L01_00490970(void *a0, u32 a1) {
-    if (a1 & 0xA040) {
+/* Handles the options list's buttons: left, right or Cross run the row's handler, Triangle
+   returns to the pause options menu, Start or Select closes the pause menu. */
+void func_L01_00490970(void *screen, u32 buttons) {
+    if (buttons & 0xA040) {
         if (D_L01_002EB038[D_L01_001D8D64].fn != 0) {
-            (D_L01_001D8D64)[D_L01_002EB038].fn(a1);
+            (D_L01_001D8D64)[D_L01_002EB038].fn(buttons);
         }
-    } else if (a1 & 0x10) {
+    } else if (buttons & 0x10) {
         func_003A5348(4, 0, 0);
         func_L01_00517748(func_L01_004914D0(func_L01_00517688()));
-        func_L01_00516090_00490970(a0);
-    } else if (a1 & 0x900) {
+        func_L01_00516090_00490970(screen);
+    } else if (buttons & 0x900) {
         if (D_L01_001D672C == 0) {
             func_003A5348(4, 0, 0);
             func_L01_00517748(func_L01_0047EBE0());
-            func_L01_00516090_00490970(a0);
+            func_L01_00516090_00490970(screen);
         }
     }
 }
@@ -139,6 +143,8 @@ extern void func_L01_00517190_00490A50(s32 id, s32 v);
 extern void func_L01_00516D60_00490A50(s32 id, s32 v);
 extern void func_0011B2E8_00490A50(char *dst, char *fmt, ...);
 
+/* Writes the label and value text of each options row, and half a second (30 frames) after the
+   selection changes shows the selected row's help picture. */
 void func_L01_00490A50(void) {
     s32 i;
 

@@ -70,54 +70,57 @@ extern void func_0038D028();
 extern s32 func_0038DBD8(s32, s32, f32);
 extern void func_0038CE20(f32 *, void *, f32);
 extern void func_003D9740(void *, s32, s32, s32, s32, f32);
-void func_003C03A8(void *p) {
+/* When the flame strength is above a threshold, draws the animated flames at four points of a
+   moby: layered textured shapes whose length, width, color and alpha change as they travel. The
+   two points with odd index run half a cycle out of step. */
+void func_003C03A8(void *moby) {
     V4_3BAE98 m0[3];
-    V4_3BAE98 m30;
+    V4_3BAE98 nozzle_pos;
     V4_3BAE98 m40[3];
     V4_3BAE98 m70;
-    V4_3BAE98 m80[4];
-    f32 k, ph, t, s, w;
-    s32 i, j, n, col, al, lo;
-    u8 ob;
-    k = D_001DA334 / (D_001D8E60 * 0.020000001f);
-    if (D_001D8FC8 < k) {
-        func_003C2EC0(p, 0, m80);
-        k = 1.0f;
-        ph = (f32)(D_001D9D00 % D_001D8F94) / (f32)D_001D8F94;
+    V4_3BAE98 moby_matrix[4];
+    f32 strength, scroll, age, side_scale, length_scale;
+    s32 i, j, n, color, alpha, lo;
+    u8 odd;
+    strength = D_001DA334 / (D_001D8E60 * 0.020000001f);
+    if (D_001D8FC8 < strength) {
+        func_003C2EC0(moby, 0, moby_matrix);
+        strength = 1.0f;
+        scroll = (f32)(D_001D9D00 % D_001D8F94) / (f32)D_001D8F94;
         func_003A9440(8, 0);
         func_003A9440(0x14, 0xFF9000000260UL);
         func_003A9440(0x47, 0x533F1);
         func_0038C750();
         for (i = 0; i < 4; i++) {
-            m0[0] = m80[1];
-            m0[1] = m80[2];
-            m0[2] = m80[0];
-            func_0038D028(&m30, (V4_3BAE98 *)&D_001D8E80 + i, m80);
+            m0[0] = moby_matrix[1];
+            m0[1] = moby_matrix[2];
+            m0[2] = moby_matrix[0];
+            func_0038D028(&nozzle_pos, (V4_3BAE98 *)&D_001D8E80 + i, moby_matrix);
             for (j = 0; j < D_001D8F9C; j++) {
                 n = D_001D8F98;
-                t = (f32)((D_001DA338 + n / D_001D8F9C * j) % n) / (f32)n;
-                ob = i & 1;
-                if (ob) {
-                    t += 0.5f;
-                    if (1.0f < t) t -= 1.0f;
+                age = (f32)((D_001DA338 + n / D_001D8F9C * j) % n) / (f32)n;
+                odd = i & 1;
+                if (odd) {
+                    age += 0.5f;
+                    if (1.0f < age) age -= 1.0f;
                 }
-                t = t * t;
+                age = age * age;
                 if (i < 2) {
-                    w = (D_001D8FA4 - D_001D8FA0) * t * k + D_001D8FA0;
-                    s = (D_001D8FAC - D_001D8FA8) * t + D_001D8FA8;
+                    length_scale = (D_001D8FA4 - D_001D8FA0) * age * strength + D_001D8FA0;
+                    side_scale = (D_001D8FAC - D_001D8FA8) * age + D_001D8FA8;
                 } else {
-                    w = (D_001D8FBC - D_001D8FB8) * t * k + D_001D8FB8;
-                    s = (D_001D8FC4 - D_001D8FC0) * t + D_001D8FC0;
+                    length_scale = (D_001D8FBC - D_001D8FB8) * age * strength + D_001D8FB8;
+                    side_scale = (D_001D8FC4 - D_001D8FC0) * age + D_001D8FC0;
                 }
-                col = func_0038DBD8(D_001D8FB0, D_001D8FB4, t);
-                lo = col & 0xFFFFFF;
-                al = (s32)((f32)((u32)(col & 0xFF000000) >> 24) * k);
-                col = lo | (al << 24);
-                func_0038CE20((f32 *)&m40[0], &m0[0], s);
-                func_0038CE20((f32 *)&m40[1], &m0[1], s);
-                func_0038CE20((f32 *)&m40[2], &m0[2], w);
-                vec_sub_ab(&m70, &m30, &m40[2]);
-                func_003D9740(m40, D_001D8F90, col, 4, 1, ph + t + (f32)(i & 1) * 0.5f);
+                color = func_0038DBD8(D_001D8FB0, D_001D8FB4, age);
+                lo = color & 0xFFFFFF;
+                alpha = (s32)((f32)((u32)(color & 0xFF000000) >> 24) * strength);
+                color = lo | (alpha << 24);
+                func_0038CE20((f32 *)&m40[0], &m0[0], side_scale);
+                func_0038CE20((f32 *)&m40[1], &m0[1], side_scale);
+                func_0038CE20((f32 *)&m40[2], &m0[2], length_scale);
+                vec_sub_ab(&m70, &nozzle_pos, &m40[2]);
+                func_003D9740(m40, D_001D8F90, color, 4, 1, scroll + age + (f32)(i & 1) * 0.5f);
             }
         }
         func_003A9440(0x47, 0x5360B);
@@ -139,33 +142,36 @@ extern void func_003C2EC0();
 extern f32 func_0038CEA8(void *);
 extern f32 func_003824E0(f32, f32);
 extern void func_003BF988(void *, void *, void *);
-void func_003C0720(u8 *obj) {
-    vu0_v4 mat[4], d, p, v;
-    vu0_v4 *table;
+/* Update function of the class 0x1E01 moby: queues its effect drawing, computes a fade for when
+   it is far from the camera relative to its size, and spawns two exhaust particles. */
+void func_003C0720(u8 *moby) {
+    vu0_v4 matrix[4], to_camera, exhaust_position, exhaust_velocity;
+    vu0_v4 *exhaust_offsets;
     vu0_v4 *velocity, *position;
-    f32 base, ratio;
+    f32 scale, relative_distance;
     s32 i;
-    func_00389D60(func_003C09E8,(s32)obj);
-    func_003C2EC0(obj,0,(u8 *)mat);
+    func_00389D60(func_003C09E8,(s32)moby);
+    func_003C2EC0(moby,0,(u8 *)matrix);
     D_001DA33C=0;
     *(f32 *)(&D_001DA33C+4)=1.0f;
-    base=func_0038CEA8(mat);
-    vec_sub_ab(&d,obj+0x10,D_00222400);
-    ratio=func_0038CEA8(&d)/base;
-    if(ratio>20.0f) {
+    scale=func_0038CEA8(matrix);
+    vec_sub_ab(&to_camera,moby+0x10,D_00222400);
+    relative_distance=func_0038CEA8(&to_camera)/scale;
+    /* The fade goes from 1 at a ratio of 20 down to 0 at 60. */
+    if(relative_distance>20.0f) {
         D_001DA33C=1;
-        *(f32 *)(&D_001DA33C+4)=1.0f-(ratio-20.0f)/40.0f;
+        *(f32 *)(&D_001DA33C+4)=1.0f-(relative_distance-20.0f)/40.0f;
         if(*(f32 *)(&D_001DA33C+4)<0.0f) *(f32 *)(&D_001DA33C+4)=0.0f;
     }
-    velocity=&v;
-    position=&p;
-    table=(vu0_v4 *)&D_001D8E40;
+    velocity=&exhaust_velocity;
+    position=&exhaust_position;
+    exhaust_offsets=(vu0_v4 *)&D_001D8E40;
     for(i=1;i>=0;i--) {
-        func_0038D028(position,table++,mat);
-        v.x=0;
-        v.y=0;
-        v.z=func_003824E0(0.007f,0.015f);
-        func_003BF988(obj,position,velocity);
+        func_0038D028(position,exhaust_offsets++,matrix);
+        exhaust_velocity.x=0;
+        exhaust_velocity.y=0;
+        exhaust_velocity.z=func_003824E0(0.007f,0.015f);
+        func_003BF988(moby,position,velocity);
     }
 }
 /* localdecomp:end func_003C0720 */

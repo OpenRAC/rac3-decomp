@@ -105,6 +105,8 @@ extern u32 *D_001DA050_003922B8;
 extern s32 D_001D4CF8_003922B8_003922B8; 
 extern void func_12C820_003922B8(s32);
 
+/* Applies the first draw environment: appends a reference to it to the DMA chain, or sends it
+   directly when there is no chain. */
 void func_003922B8(void) {
     if (D_001DA050_003922B8 != 0) {
         D_001DA050_003922B8[0] = 0x30000009;
@@ -124,13 +126,15 @@ extern u8 D_1D07B0[], D_1D0900[];
 extern char D_001D07B0[];
 extern char D_001D0900[];
 
-void func_00392350(int a0)
+/* Appends a reference to the prebuilt 21-quadword packet at D_001D07B0, or with use_copy set its
+   copy at D_001D0900, to the DMA chain if there is one. */
+void func_00392350(int use_copy)
 {
-    int *p = (int *)D_001DA050;
-    if (p == 0)
+    int *chain = (int *)D_001DA050;
+    if (chain == 0)
         return;
-    p[0] = 0x30000015;
-    if (a0 == 0)
+    chain[0] = 0x30000015;
+    if (use_copy == 0)
         D_001DA050[1] = (int)D_001D07B0;
     else
         D_001DA050[1] = (int)D_001D0900;
@@ -145,6 +149,7 @@ extern s32 D_001D4CF8_003923D0;
 /* localdecomp:start func_003923D0 */
 extern u32 *D_001DA050_003923D0;
 extern s32 D_001D4CF8_003923D0_003923D0;
+/* Appends a reference to the second draw environment to the DMA chain. */
 void func_003923D0(void) {
     D_001DA050_003923D0[0] = 0x30000009;
     D_001DA050_003923D0[1] = (D_001D4CF8_003923D0_003923D0 + 0xC0) & 0xFFFFFFF;
@@ -179,53 +184,56 @@ extern u32 *D_001DA050_00392440_b;
 __asm__(".extern D_001DA050_00392440_b, 4");
 extern void func_0038CBA0();
 
-void func_00392440(s32 a, s32 b, s32 c, s32 flag) {
-    s32 x;
-    unsigned long *d;
-    unsigned long *r;
+/* Redirects drawing to an off-screen buffer of 2^width_log2 by 2^height_log2 pixels at video
+   memory address vram_addr and clears it, leaving its texture register value in D_001D4C30. A
+   zero own_depth keeps the main depth buffer; otherwise one just below the buffer is used. */
+void func_00392440(s32 width_log2, s32 height_log2, s32 vram_addr, s32 own_depth) {
+    s32 buffer_width_log2;
+    unsigned long *draw_env;
+    unsigned long *packet;
 
-    x = a - 6;
-    if (x <= 0) {
-        x = 1;
+    buffer_width_log2 = width_log2 - 6;
+    if (buffer_width_log2 <= 0) {
+        buffer_width_log2 = 1;
     }
-    D_001CFEC0_00392440[0].h166 = c >> 13;
-    D_001CFEC0_00392440[0].h160 = 1 << a;
-    D_001CFEC0_00392440[0].h162 = 1 << b;
-    D_001D4C30 = (unsigned long)(c >> 8) | ((unsigned long)(1 << x) << 14) | ((unsigned long)a << 26) | ((unsigned long)b << 30) | ((unsigned long)1 << 34);
+    D_001CFEC0_00392440[0].h166 = vram_addr >> 13;
+    D_001CFEC0_00392440[0].h160 = 1 << width_log2;
+    D_001CFEC0_00392440[0].h162 = 1 << height_log2;
+    D_001D4C30 = (unsigned long)(vram_addr >> 8) | ((unsigned long)(1 << buffer_width_log2) << 14) | ((unsigned long)width_log2 << 26) | ((unsigned long)height_log2 << 30) | ((unsigned long)1 << 34);
     func_0038CBA0(D_001DA050_00392440_a, 0xF0);
     D_001DA050_00392440_a[0] = 0x1000000E;
     D_001DA050_00392440_a[1] = 0;
     D_001DA050_00392440_a[2] = 0;
     D_001DA050_00392440_a[3] = 0x5000000E;
     D_001DA050_00392440_a += 4;
-    r = (unsigned long *)D_001DA050_00392440_a;
-    r[0] = 0x1000000000000008L;
-    r[1] = 0xE;
+    packet = (unsigned long *)D_001DA050_00392440_a;
+    packet[0] = 0x1000000000000008L;
+    packet[1] = 0xE;
     D_001DA050_00392440_b = D_001DA050_00392440_a + 4;
-    d = (unsigned long *)D_001DA050_00392440_b;
-    func_0012C638((s32)d, D_001CFEC0_00392440[0].h164, D_001CFEC0_00392440[0].h160, D_001CFEC0_00392440[0].h162, 3, 0);
-    ((GsFrame_00392440 *)d)->FBP = D_001CFEC0_00392440[0].h166;
-    if (flag == 0) {
-        d[2] = (unsigned long)D_001CFEC0_00392440[0].h16E | ((unsigned long)(D_001CFEC0_00392440[0].h16C & 0xF) << 24);
+    draw_env = (unsigned long *)D_001DA050_00392440_b;
+    func_0012C638((s32)draw_env, D_001CFEC0_00392440[0].h164, D_001CFEC0_00392440[0].h160, D_001CFEC0_00392440[0].h162, 3, 0);
+    ((GsFrame_00392440 *)draw_env)->FBP = D_001CFEC0_00392440[0].h166;
+    if (own_depth == 0) {
+        draw_env[2] = (unsigned long)D_001CFEC0_00392440[0].h16E | ((unsigned long)(D_001CFEC0_00392440[0].h16C & 0xF) << 24);
     } else {
-        s32 t = a + b;
+        s32 t = width_log2 + height_log2;
         if (t > 16) {
             t = 16;
         }
-        d[2] = (unsigned long)((c - (4 << t)) >> 13) | ((unsigned long)(D_001CFEC0_00392440[0].h16C & 0xF) << 24);
+        draw_env[2] = (unsigned long)((vram_addr - (4 << t)) >> 13) | ((unsigned long)(D_001CFEC0_00392440[0].h16C & 0xF) << 24);
     }
     D_001DA050_00392440_a += 0x20;
-    r = (unsigned long *)D_001DA050_00392440_a;
-    r[0] = 0x1000000000000001L;
-    r[1] = 0xE;
-    r[2] = 0x30003;
-    r[3] = 0x47;
-    r[4] = 0x4400000000008001L;
-    r[5] = 0x4410;
-    r[6] = 0x106;
-    r[7] = 0;
-    r[8] = (unsigned long)(0x8000 - D_001CFEC0_00392440[0].h160 * 8) | ((unsigned long)(0x8000 - D_001CFEC0_00392440[0].h162 * 8) << 16);
-    r[9] = (unsigned long)(D_001CFEC0_00392440[0].h160 * 8 + 0x8000) | ((unsigned long)(D_001CFEC0_00392440[0].h162 * 8 + 0x7FF0) << 16);
+    packet = (unsigned long *)D_001DA050_00392440_a;
+    packet[0] = 0x1000000000000001L;
+    packet[1] = 0xE;
+    packet[2] = 0x30003;
+    packet[3] = 0x47;
+    packet[4] = 0x4400000000008001L;
+    packet[5] = 0x4410;
+    packet[6] = 0x106;
+    packet[7] = 0;
+    packet[8] = (unsigned long)(0x8000 - D_001CFEC0_00392440[0].h160 * 8) | ((unsigned long)(0x8000 - D_001CFEC0_00392440[0].h162 * 8) << 16);
+    packet[9] = (unsigned long)(D_001CFEC0_00392440[0].h160 * 8 + 0x8000) | ((unsigned long)(D_001CFEC0_00392440[0].h162 * 8 + 0x7FF0) << 16);
     D_001DA050_00392440_a += 0x14;
 }
 /* localdecomp:end func_00392440 */
@@ -233,6 +241,7 @@ void func_00392440(s32 a, s32 b, s32 c, s32 flag) {
 extern u32 *D_001DA050;
 extern u8 D_001D0070[];
 /* localdecomp:start func_003926E8 */
+/* Appends a reference to the prebuilt 38-quadword packet at D_001D0070 to the DMA chain. */
 void func_003926E8(void)
 {
     *(int *)(*(char * *)&D_001DA050 + 0) = 0x30000026;
@@ -252,6 +261,8 @@ extern u8 D_001D7300[];
 extern u32 *D_001DA050;
 extern u8 D_001D7370[], D_001D7390[], D_001D02D0[], D_001D7300[];
 /* from rac4-decomp's func_004597B8 */
+/* Appends three prebuilt packets to the DMA chain: one of D_001D7370 or D_001D7390 (chosen by
+   alternate), then D_001D02D0 and D_001D7300. */
 void func_00392748(s32 alternate)
 {
     D_001DA050[0] = 0x30000002;
@@ -278,54 +289,56 @@ void func_00392748(s32 alternate)
 extern u32 *D_001DA050_00392868;
 extern void func_003A9440(s32, unsigned long);
 /* localdecomp:start func_00392868 */
-void func_00392868(int w, int h) {
+/* Queues a blended rectangle of width by height pixels centered on the screen, drawn as 32-pixel
+   wide strips. The blend keeps the existing color, so it probably only writes alpha or depth. */
+void func_00392868(int width, int height) {
     int *tag;
-    long *q;
-    long *c;
-    int n;
+    long *packet;
+    long *vertex;
+    int strips;
     int i;
     int zero;
     int step;
     int x;
     int y;
-    long lo;
-    long hi;
-    n = w / 32;
+    long top_bits;
+    long bottom_bits;
+    strips = width / 32;
     func_003A9440(0x42, 0x800000004AL);
-    *(int *)((char *)D_001DA050 + 0) = (n + 5) | 0x10000000;
+    *(int *)((char *)D_001DA050 + 0) = (strips + 5) | 0x10000000;
     *(int *)((char *)D_001DA050 + 4) = 0;
     *(int *)((char *)D_001DA050 + 8) = 0;
-    *(int *)((char *)D_001DA050 + 12) = (n + 5) | 0x50000000;
+    *(int *)((char *)D_001DA050 + 12) = (strips + 5) | 0x50000000;
     tag = D_001DA050;
-    q = (long *)(tag + 4);
+    packet = (long *)(tag + 4);
     D_001DA050 = tag + 4;
     zero = 0;
-    q[zero] = 0x1000000000000001L;
-    q[1] = 0xE;
-    q[2] = 0x32003;
-    q[3] = 0x47;
-    q[4] = 0x2400000000000001L;
-    q[5] = 0x10;
-    q[6] = 0x146;
-    q[7] = 0x80008080L;
-    q[8] = (long)(n | 0x8000) | 0x2400000000000000L;
-    q[9] = 0x44;
+    packet[zero] = 0x1000000000000001L;
+    packet[1] = 0xE;
+    packet[2] = 0x32003;
+    packet[3] = 0x47;
+    packet[4] = 0x2400000000000001L;
+    packet[5] = 0x10;
+    packet[6] = 0x146;
+    packet[7] = 0x80008080L;
+    packet[8] = (long)(strips | 0x8000) | 0x2400000000000000L;
+    packet[9] = 0x44;
     i = zero;
-    if (n > zero) {
-        lo = (long)(0x8000 - h * 8) << 16;
-        x = 0x8000 + -(w * 8);
-        c = (long *)((char *)tag + 0x60);
-        y = 0x8200 + -(w * 8);
-        hi = (long)(h * 8 + 0x7FF0) << 16;
+    if (strips > zero) {
+        top_bits = (long)(0x8000 - height * 8) << 16;
+        x = 0x8000 + -(width * 8);
+        vertex = (long *)((char *)tag + 0x60);
+        y = 0x8200 + -(width * 8);
+        bottom_bits = (long)(height * 8 + 0x7FF0) << 16;
         do {
             step = 0x200;
-            *c++ = x | lo;
-            *c++ = y | hi;
+            *vertex++ = x | top_bits;
+            *vertex++ = y | bottom_bits;
             y += step;
             x += step;
             i++;
-        } while (i < n);
+        } while (i < strips);
     }
-    D_001DA050 = D_001DA050 + (n * 4 + 20);
+    D_001DA050 = D_001DA050 + (strips * 4 + 20);
 }
 /* localdecomp:end func_00392868 */

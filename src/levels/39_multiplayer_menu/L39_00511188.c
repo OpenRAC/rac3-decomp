@@ -14,28 +14,28 @@ extern s32 func_L39_00512948(s32, S_00511188_Big *);
 s32 func_L39_00511188(unsigned long addend, S_00511188_Big *b) {
     unsigned long *words = b->words;
     s32 i;
-    s32 n;
-    s32 ret;
+    s32 num_words;
+    s32 status;
 
     words[0] += addend;
     if (words[0] >= addend) {
         return 0;
     }
-    n = b->count;
-    for (i = 1; i < n; i++) {
+    num_words = b->count;
+    for (i = 1; i < num_words; i++) {
         if (++words[i] != 0) {
             return 0;
         }
     }
-    n++;
-    if (b->cap < n) {
-        ret = func_L39_00512948(n + 1, b);
-        if (ret != 0) {
-            return ret;
+    num_words++;
+    if (b->cap < num_words) {
+        status = func_L39_00512948(num_words + 1, b);
+        if (status != 0) {
+            return status;
         }
     }
     b->words[i] = 1;
-    b->count = n;
+    b->count = num_words;
     return 0;
 }
 /* localdecomp:end func_L39_00511188 */
@@ -55,61 +55,61 @@ extern void func_L39_004F7510(void *, void *, s32);
  * Parameters: a, b the operands, r the result. */
 s32 func_L39_00511268(S_00511268 *a, S_00511268 *b, S_00511268 *r)
 {
-    s32 max, min, i, j, carry, ret;
-    unsigned long *ap, *bp, *rp;
+    s32 a_words, b_words, i, j, borrow, status;
+    unsigned long *a_digits, *b_digits, *r_digits;
     unsigned long t1, t2, t3;
 
-    min = b->n;
-    max = a->n;
-    bp = b->d;
-    ap = a->d;
-    if (max < min) {
+    b_words = b->n;
+    a_words = a->n;
+    b_digits = b->d;
+    a_digits = a->d;
+    if (a_words < b_words) {
         return 0x109;
     }
-    if (r->cap < max) {
-        ret = func_L39_00512A40(max + 1, r);
-        if (ret != 0) {
-            return ret;
+    if (r->cap < a_words) {
+        status = func_L39_00512A40(a_words + 1, r);
+        if (status != 0) {
+            return status;
         }
     }
-    rp = r->d;
-    t1 = ap[0] - bp[0];
-    rp[0] = t1;
-    carry = ap[0] < t1;
-    for (i = 1; i < min; i++) {
-        t1 = ap[i] - bp[i];
-        rp[i] = t1;
-        if (!carry) {
-            carry = ap[i] < t1;
+    r_digits = r->d;
+    t1 = a_digits[0] - b_digits[0];
+    r_digits[0] = t1;
+    borrow = a_digits[0] < t1;
+    for (i = 1; i < b_words; i++) {
+        t1 = a_digits[i] - b_digits[i];
+        r_digits[i] = t1;
+        if (!borrow) {
+            borrow = a_digits[i] < t1;
         } else {
             t2 = t1 - 1;
-            rp[i] = t2;
-            carry = ap[i] <= t2;
+            r_digits[i] = t2;
+            borrow = a_digits[i] <= t2;
         }
     }
-    if (i == max) {
-        if (carry) {
+    if (i == a_words) {
+        if (borrow) {
             return 0x109;
         }
-        return func_L39_00515180(max - 1, r);
+        return func_L39_00515180(a_words - 1, r);
     }
-    if (!carry) {
-        func_L39_004F7510(rp + i, ap + i, (max - i) * 8);
-        r->n = max;
+    if (!borrow) {
+        func_L39_004F7510(r_digits + i, a_digits + i, (a_words - i) * 8);
+        r->n = a_words;
         return 0;
     }
-    for (j = i; j < max; j++) {
-        t3 = ap[j] - carry;
-        rp[j] = t3;
-        carry = ap[j] < t3;
+    for (j = i; j < a_words; j++) {
+        t3 = a_digits[j] - borrow;
+        r_digits[j] = t3;
+        borrow = a_digits[j] < t3;
     }
-    if (carry) {
+    if (borrow) {
         return 0x109;
     }
-    while (r->d[max - 1] == 0 && max >= 2) {
-        max--;
+    while (r->d[a_words - 1] == 0 && a_words >= 2) {
+        a_words--;
     }
-    r->n = max;
+    r->n = a_words;
     return 0;
 }
 /* localdecomp:end func_L39_00511268 */
@@ -126,28 +126,28 @@ typedef struct {
 s32 func_L39_00511480(unsigned long subtrahend, S_00511480_Big *num) {
     unsigned long *words = num->words;
     s32 i;
-    s32 n;
+    s32 top_index;
 
     if (words[0] >= subtrahend) {
         words[0] -= subtrahend;
         return 0;
     }
     words[0] -= subtrahend;
-    n = num->count - 1;
+    top_index = num->count - 1;
     i = 1;
-    if (i <= n) {
+    if (i <= top_index) {
         if (--words[i] == (unsigned long)-1) {
-            while (++i <= n) {
+            while (++i <= top_index) {
                 if (--words[i] != (unsigned long)-1) {
                     break;
                 }
             }
         }
     }
-    if (i < n) {
+    if (i < top_index) {
         return 0;
     }
-    if (i > n) {
+    if (i > top_index) {
         return 0x109;
     }
     if (words[i] == 0) {

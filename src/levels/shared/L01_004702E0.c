@@ -136,24 +136,24 @@ typedef struct {
     s128 pos;
     s8 state;
     u8 pad21[0xC0 - 0x21];
-    s128 x;
-    s128 y;
-    s128 z;
+    s128 axis_x;
+    s128 axis_y;
+    s128 axis_z;
 } M_004702E0;
 typedef struct {
-    M_004702E0 *owner;
+    M_004702E0 *moby;
     s32 joint;
-    f32 speed;
-    u8 face;
+    f32 camera_pull;
+    u8 face_mode;
     u8 spin;
-    u8 glow;
-    u8 keep;
-    s128 off;
+    u8 view_roll;
+    u8 scale_alpha;
+    s128 offset;
 } A_004702E0;
 typedef struct {
     u8 pad0[4];
     u32 color;
-    u8 b8;
+    u8 roll;
     u8 pad9;
     s16 timer;
     f32 size;
@@ -169,93 +169,96 @@ extern f32 func_0038CE68(void *, void *);
 extern void func_0038CF68(void *, void *, f32);
 extern vu0_v4 D_L01_001E29C0_004702E0;
 
-void func_L01_004702E0(P_004702E0 *p)
+/* Update of the sprite on a moby (particle type 0x59): keeps it at its offset from the moby or
+   joint, fades it by how much the chosen axis faces the camera, applies its size rate and spin,
+   and pulls it toward the camera. Frees it with the moby or when a non-negative timer runs out. */
+void func_L01_004702E0(P_004702E0 *particle)
 {
-    A_004702E0 *a = &p->a;
-    M_004702E0 *m;
-    vu0_v4 w[4];
-    f32 d;
-    f32 max = 255.0f;
+    A_004702E0 *data = &particle->a;
+    M_004702E0 *moby;
+    vu0_v4 vecs[4];
+    f32 facing;
+    f32 max_alpha = 255.0f;
 
-    if (p->timer >= 0 && func_0038CB00(&p->timer) != 0) {
-        func_003CD250((Obj *)p);
+    if (particle->timer >= 0 && func_0038CB00(&particle->timer) != 0) {
+        func_003CD250((Obj *)particle);
         return;
     }
-    m = a->owner;
-    if (m != 0) {
-        if (m->state < 0) {
-            func_003CD250((Obj *)p);
+    moby = data->moby;
+    if (moby != 0) {
+        if (moby->state < 0) {
+            func_003CD250((Obj *)particle);
             return;
         }
-        if (a->joint >= 0) {
-            func_003C2EC0(m, a->joint, w);
-            func_0038D000(&p->pos, &a->off, w);
-            vec_add_ab(&p->pos, &p->pos, &w[3]);
-            ((f32 *)&p->pos)[3] = 0.0f;
+        if (data->joint >= 0) {
+            func_003C2EC0(moby, data->joint, vecs);
+            func_0038D000(&particle->pos, &data->offset, vecs);
+            vec_add_ab(&particle->pos, &particle->pos, &vecs[3]);
+            ((f32 *)&particle->pos)[3] = 0.0f;
         } else {
-            p->pos = m->pos;
-            func_0038D000(w, &a->off, &m->x);
-            vec_add_ab(&p->pos, &p->pos, w);
-            if (a->glow) {
-                vec_sub_ba(&w[1], &p->pos, &D_L01_001E29C0_004702E0);
-                p->b8 = func_0038CE68(&w[1], (u8 *)&D_L01_001E29C0_004702E0 + 0x20) * 6.0f;
+            particle->pos = moby->pos;
+            func_0038D000(vecs, &data->offset, &moby->axis_x);
+            vec_add_ab(&particle->pos, &particle->pos, vecs);
+            if (data->view_roll) {
+                vec_sub_ba(&vecs[1], &particle->pos, &D_L01_001E29C0_004702E0);
+                particle->roll = func_0038CE68(&vecs[1], (u8 *)&D_L01_001E29C0_004702E0 + 0x20) * 6.0f;
             }
-            if (a->face) {
-                switch (a->face) {
+            if (data->face_mode) {
+                switch (data->face_mode) {
                 case 1:
-                    vec_sub_ba(&w[2], &p->pos, &m->pos);
-                    func_0038CF68(&w[2], &w[2], 1.0f);
+                    vec_sub_ba(&vecs[2], &particle->pos, &moby->pos);
+                    func_0038CF68(&vecs[2], &vecs[2], 1.0f);
                     break;
                 case 2:
-                    *(s128 *)&w[2] = m->x;
+                    *(s128 *)&vecs[2] = moby->axis_x;
                     break;
                 case 3:
-                    *(s128 *)&w[2] = m->x;
-                    vec_neg(&w[2], &w[2]);
+                    *(s128 *)&vecs[2] = moby->axis_x;
+                    vec_neg(&vecs[2], &vecs[2]);
                     break;
                 case 4:
-                    *(s128 *)&w[2] = m->y;
+                    *(s128 *)&vecs[2] = moby->axis_y;
                     break;
                 case 5:
-                    *(s128 *)&w[2] = m->y;
-                    vec_neg(&w[2], &w[2]);
+                    *(s128 *)&vecs[2] = moby->axis_y;
+                    vec_neg(&vecs[2], &vecs[2]);
                     break;
                 case 6:
-                    *(s128 *)&w[2] = m->z;
+                    *(s128 *)&vecs[2] = moby->axis_z;
                     break;
                 case 7:
-                    *(s128 *)&w[2] = m->z;
-                    vec_neg(&w[2], &w[2]);
+                    *(s128 *)&vecs[2] = moby->axis_z;
+                    vec_neg(&vecs[2], &vecs[2]);
                     break;
                 }
-                vec_sub_ba(&w[1], &p->pos, &D_L01_001E29C0_004702E0);
-                func_0038CF68(&w[1], &w[1], 1.0f);
-                d = -func_0038CE68(&w[1], &w[2]);
-                d = d * 1.25f + 0.05f;
-                if (d < 0.0f) {
-                    p->color &= 0x5FFFFFF;
+                vec_sub_ba(&vecs[1], &particle->pos, &D_L01_001E29C0_004702E0);
+                func_0038CF68(&vecs[1], &vecs[1], 1.0f);
+                facing = -func_0038CE68(&vecs[1], &vecs[2]);
+                facing = facing * 1.25f + 0.05f;
+                if (facing < 0.0f) {
+                    particle->color &= 0x5FFFFFF;
                 } else {
-                    if (d > 1.0f) {
-                        d = 1.0f;
+                    if (facing > 1.0f) {
+                        facing = 1.0f;
                     }
-                    if (a->keep) {
-                        s32 t = (f32)((p->color & 0xFF000000) >> 24) * d;
-                        p->color = (p->color & 0xFFFFFF) | (t << 24);
+                    if (data->scale_alpha) {
+                        s32 alpha = (f32)((particle->color & 0xFF000000) >> 24) * facing;
+                        particle->color = (particle->color & 0xFFFFFF) | (alpha << 24);
                     } else {
-                        s32 t = d * max;
-                        p->color = (p->color & 0xFFFFFF) | (t << 24);
+                        s32 alpha = facing * max_alpha;
+                        particle->color = (particle->color & 0xFFFFFF) | (alpha << 24);
                     }
                 }
             }
         }
     } else {
-        p->pos = a->off;
+        particle->pos = data->offset;
     }
-    p->size *= ((f32 *)&a->off)[3];
-    p->b8 += a->spin;
-    vec_sub_ba(w, &D_L01_001E29C0_004702E0, &p->pos);
-    func_0038CF68(w, w, a->speed);
-    vec_add_ab(&p->pos, &p->pos, w);
+    particle->size *= ((f32 *)&data->offset)[3];
+    particle->roll += data->spin;
+    vec_sub_ba(vecs, &D_L01_001E29C0_004702E0, &particle->pos);
+    func_0038CF68(vecs, vecs, data->camera_pull);
+    vec_add_ab(&particle->pos, &particle->pos, vecs);
 }
 /* localdecomp:end func_L01_004702E0 */
 
@@ -266,44 +269,46 @@ typedef struct {
     s8 flags;
     u8 texture;
     u8 render;
-    s32 rgba;
-    u8 spin;
+    s32 color;
+    u8 fade_frames;
     u8 render2;
     s16 life;
-    s32 end_rgba;
-    Quad_470668 head;
-    vu0_v4 vel;
-    Quad_470668 tail;
+    s32 tail_color;
+    Quad_470668 pos;
+    vu0_v4 tail_pos;
+    Quad_470668 velocity;
 } Spark_470668;
 
 extern u8 *D_L01_00221200[];
 extern void func_0038CF68(void *, void *, f32);
 
-Spark_470668 *func_L01_00470668(Quad_470668 *head, Quad_470668 *tail, s32 life, f32 w)
+/* Spawns a glare (particle type 0x5A), a white two-ended streak flying with the given velocity;
+   w is the gravity. It fades out over its last (life - 12) frames. Returns the particle, or 0. */
+Spark_470668 *func_L01_00470668(Quad_470668 *pos, Quad_470668 *velocity, s32 life, f32 gravity)
 {
-    Spark_470668 *s = ((Spark_470668 * (*)(s32))func_L01_004618E0)(0x5A);
-    vu0_v4 tmp;
-    Quad_470668 *q;
+    Spark_470668 *particle = ((Spark_470668 * (*)(s32))func_L01_004618E0)(0x5A);
+    vu0_v4 step;
+    Quad_470668 *data_velocity;
 
-    if (s != 0) {
-        s->rgba = 0x7FFFFFFF;
-        s->end_rgba = 0x7FFFFFFF;
-        s->render2 = 0x22;
-        s->render = 0x48;
-        s->flags = 3;
-        q = &s->tail;
-        s->texture = *D_L01_00221200[0];
-        *q = *tail;
-        ((f32 *)q)[3] = w;
-        s->head = *head;
-        func_0038CF68(&tmp, q, 0.9f);
-        vec_sub_ab(&s->vel, head, &tmp);
-        s->life = life;
-        ((f32 *)&s->head)[3] = 0.05f;
-        ((f32 *)&s->vel)[3] = 2.0f;
-        s->spin = (u8)s->life - 12;
+    if (particle != 0) {
+        particle->color = 0x7FFFFFFF;
+        particle->tail_color = 0x7FFFFFFF;
+        particle->render2 = 0x22;
+        particle->render = 0x48;
+        particle->flags = 3;
+        data_velocity = &particle->velocity;
+        particle->texture = *D_L01_00221200[0];
+        *data_velocity = *velocity;
+        ((f32 *)data_velocity)[3] = gravity;
+        particle->pos = *pos;
+        func_0038CF68(&step, data_velocity, 0.9f);
+        vec_sub_ab(&particle->tail_pos, pos, &step);
+        particle->life = life;
+        ((f32 *)&particle->pos)[3] = 0.05f;
+        ((f32 *)&particle->tail_pos)[3] = 2.0f;
+        particle->fade_frames = (u8)particle->life - 12;
     }
-    return s;
+    return particle;
 }
 /* localdecomp:end func_L01_00470668 */
 
@@ -312,12 +317,14 @@ Spark_470668 *func_L01_00470668(Quad_470668 *head, Quad_470668 *tail, s32 life, 
 /* vu0_s: a 128-bit struct with TImode, so its "m" operands are TImode MEMs (dependences tracked per offset). */
 typedef struct { vu0_q q; } vu0_s;
 
+/* Sets d's x, y and z to a + b. */
 /* vec_add_ba4yv(): d = a + b as one statement: lqc2 b, lqc2 a, vadd into a's register, sqc2 (vu0_v4 operands) */
 static __inline__ void vec_add_ba4yv(void *d, void *a, void *b) {
     vu0_q qa, qb;
     __asm__("lqc2 %1, %4\n\tlqc2 %2, %3\n\tvadd.xyz %2, %2, %1\n\tsqc2 %2, %0" : "=m"(*(vu0_v4 *)d), "=&j"(qb), "=&j"(qa) : "m"(*(vu0_v4 *)a), "m"(*(vu0_v4 *)b));
 }
 
+/* Sets d's x, y and z to a - b. */
 /* vec_sub_ba4y(): d = a - b as one statement: lqc2 b, lqc2 a, vsub into a's register, sqc2 (vu0_s operands) */
 static __inline__ void vec_sub_ba4y(void *d, void *a, void *b) {
     vu0_q qa, qb;
@@ -329,35 +336,38 @@ extern void func_0038CF68(void *, void *, f32);
 extern u8 *D_L01_00221200[];
 typedef struct {
     u8 b0, b1, b2, b3;
-    u32 w4;
-    u8 b8, b9;
-    s16 hA;
-    u32 wC;
-    vu0_v4 v10;
-    vu0_v4 v20;
-    vu0_v4 v30;
+    u32 color;
+    u8 fade_frames, b9;
+    s16 life;
+    u32 tail_color;
+    vu0_v4 pos;
+    vu0_v4 tail_pos;
+    vu0_v4 velocity;
 } P_470770;
-void func_L01_00470770(P_470770 *p) {
-    vu0_v4 old, d, prev;
-    f32 *q = (f32 *)&p->v30;
-    s32 a;
-    if (func_0038CB00(&p->hA)) {
-        func_003CD250((Obj *)p);
+/* Update of the glare (particle type 0x5A): picks one of two textures, moves the head by the
+   velocity under gravity, trails the tail 0.9 units behind and fades both ends near the end of
+   its life. */
+void func_L01_00470770(P_470770 *particle) {
+    vu0_v4 old_pos, trail, prev_pos;
+    f32 *velocity = (f32 *)&particle->velocity;
+    s32 alpha;
+    if (func_0038CB00(&particle->life)) {
+        func_003CD250((Obj *)particle);
         return;
     }
-    p->b2 = D_L01_00221200[0][func_00382468(2)];
-    old = p->v10;
-    vec_copy(&prev, &old);
-    vec_add_ba4yv(&p->v10, &p->v10, &p->v30);
-    vec_sub_ba4y(&d, &p->v10, &prev);
-    func_0038CF68(&d, &d, 0.9f);
-    vec_sub_ab(&p->v20, &p->v10, &d);
-    p->v20.w = 2.0f;
-    q[2] -= q[3];
-    if (p->hA < p->b8) {
-        a = (s32)((f32)p->hA / (f32)p->b8 * 127.0f);
-        p->w4 = (a << 24) | (p->w4 & 0xFFFFFF);
-        p->wC = (a << 24) | (p->wC & 0xFFFFFF);
+    particle->b2 = D_L01_00221200[0][func_00382468(2)];
+    old_pos = particle->pos;
+    vec_copy(&prev_pos, &old_pos);
+    vec_add_ba4yv(&particle->pos, &particle->pos, &particle->velocity);
+    vec_sub_ba4y(&trail, &particle->pos, &prev_pos);
+    func_0038CF68(&trail, &trail, 0.9f);
+    vec_sub_ab(&particle->tail_pos, &particle->pos, &trail);
+    particle->tail_pos.w = 2.0f;
+    velocity[2] -= velocity[3];
+    if (particle->life < particle->fade_frames) {
+        alpha = (s32)((f32)particle->life / (f32)particle->fade_frames * 127.0f);
+        particle->color = (alpha << 24) | (particle->color & 0xFFFFFF);
+        particle->tail_color = (alpha << 24) | (particle->tail_color & 0xFFFFFF);
     }
 }
 /* localdecomp:end func_L01_00470770 */

@@ -406,6 +406,7 @@ extern void func_00391A58(s32, s32, s32, s32, s32, s32);
 /* localdecomp:start func_003B6860 */
 /* First C switch: its jump table comes from gcc now (tools/migrate_jtbls.py). */
 extern u8 D_00143A07[];
+/* Returns the text id of the current language's name. */
 s32 func_003B6860(void) {
     switch (D_00143A07[0]) {
     case 2: return 0x151;
@@ -420,13 +421,17 @@ s32 func_003B6860(void) {
 
 /* localdecomp:start func_003B68C0 */
 extern s32 D_001D8A18;
-void func_003B68C0(s32 a) { D_001D8A18 = a; }
+/* Sets the mode (0 to 3) of the save slot screen, which picks its title and what choosing a slot
+   does. */
+void func_003B68C0(s32 mode) { D_001D8A18 = mode; }
 /* localdecomp:end func_003B68C0 */
 
 /* localdecomp:start func_003B68C8 */
 extern s32 func_0039C428(void);
 extern void func_0013D3C0(s32);
 extern s32 D_001D8A40_g;
+/* Completion callback of the mode 2 slot action: moves the screen to state 5 if the memory card
+   error flag is set, else calls func_0013D3C0(1). */
 void func_003B68C8(void) {
     if (func_0039C428()) D_001D8A40_g = 5;
     else func_0013D3C0(1);

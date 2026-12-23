@@ -45,37 +45,39 @@ typedef struct {
     f32 xD60;
 } S_003F3FF8;
 
-void func_L20_003F3FF8(u8 *obj) {
-    S_003F3FF8 *s = *(S_003F3FF8 **)(obj + 0x68);
-    f32 d[4] __attribute__((aligned(16)));
-    f32 a[4] __attribute__((aligned(16)));
-    f32 b[4] __attribute__((aligned(16)));
-    u32 col;
+/* Draws the orb's glow: several camera-facing quads in a pulsing color, and twelve beams from
+   its center to ray ends that turn and grow to length 2.5. */
+void func_L20_003F3FF8(u8 *moby) {
+    S_003F3FF8 *pvars = *(S_003F3FF8 **)(moby + 0x68);
+    f32 axis[4] __attribute__((aligned(16)));
+    f32 beam_end[4] __attribute__((aligned(16)));
+    f32 beam_start[4] __attribute__((aligned(16)));
+    u32 color;
     s32 i;
 
-    col = func_0038DBD8(D_L20_001DF410, D_L20_001DF414, func_0038D0B0(D_L20_001DF418) * 0.5f + 0.5f);
+    color = func_0038DBD8(D_L20_001DF410, D_L20_001DF414, func_0038D0B0(D_L20_001DF418) * 0.5f + 0.5f);
     D_L20_001DF418 = func_0038DAB8(D_L20_001DF418, func_003824E0(D_L20_001DF41C, D_L20_001DF420) * 0.017453292f * 0.020000001f);
-    func_003D9508(obj + 0x10, 0x43, col, 1, 2.25f, -0.1f, s->x20);
-    func_003D9508(obj + 0x10, 0x4B, 0x7FFFFFFF, 3, 2.0f, 0.025f, -s->x20);
-    func_003D9508(obj + 0x10, 0x31, 0x7FFFFFFF, 3, 4.0f, 0.0f, -s->x24);
-    func_003D9508(obj + 0x10, 0x31, 0x4FFFFFFF, 1, 4.0f, 0.08f, s->x24);
-    func_003D9508(obj + 0x10, 0x31, 0x7FFFFFFF, 3, 4.0f, 0.0f, func_00382538());
-    func_003D9508(obj + 0x10, 0x31, 0x4FFFFFFF, 1, 4.0f, 0.0f, func_00382538());
+    func_003D9508(moby + 0x10, 0x43, color, 1, 2.25f, -0.1f, pvars->x20);
+    func_003D9508(moby + 0x10, 0x4B, 0x7FFFFFFF, 3, 2.0f, 0.025f, -pvars->x20);
+    func_003D9508(moby + 0x10, 0x31, 0x7FFFFFFF, 3, 4.0f, 0.0f, -pvars->x24);
+    func_003D9508(moby + 0x10, 0x31, 0x4FFFFFFF, 1, 4.0f, 0.08f, pvars->x24);
+    func_003D9508(moby + 0x10, 0x31, 0x7FFFFFFF, 3, 4.0f, 0.0f, func_00382538());
+    func_003D9508(moby + 0x10, 0x31, 0x4FFFFFFF, 1, 4.0f, 0.0f, func_00382538());
     for (i = 0; i < 12; i++) {
-        vec_sub_ab(d, D_L20_001E2E00, obj + 0x10);
-        func_0038D890(s->xC70[i], s->xC70[i], d, s->xD30[i]);
-        s->x4C = s->x4C + 0.03f;
-        if (2.5f < s->x4C) {
-            s->x4C = 2.5f;
+        vec_sub_ab(axis, D_L20_001E2E00, moby + 0x10);
+        func_0038D890(pvars->xC70[i], pvars->xC70[i], axis, pvars->xD30[i]);
+        pvars->x4C = pvars->x4C + 0.03f;
+        if (2.5f < pvars->x4C) {
+            pvars->x4C = 2.5f;
         }
-        func_0038CF68(s->xC70[i], s->xC70[i], s->x4C);
-        vec_add_ab(a, s->xC70[i], obj + 0x10);
-        *(q_003F3FF8 *)b = *(q_003F3FF8 *)(obj + 0x10);
-        func_L01_0040A8C0(a, b, 0x12, 1, D_L20_001DF424, 3.0f, s->xD60, D_L20_001DF428, D_L20_001DF428, D_L20_001DF42C, D_L20_001DF42C);
+        func_0038CF68(pvars->xC70[i], pvars->xC70[i], pvars->x4C);
+        vec_add_ab(beam_end, pvars->xC70[i], moby + 0x10);
+        *(q_003F3FF8 *)beam_start = *(q_003F3FF8 *)(moby + 0x10);
+        func_L01_0040A8C0(beam_end, beam_start, 0x12, 1, D_L20_001DF424, 3.0f, pvars->xD60, D_L20_001DF428, D_L20_001DF428, D_L20_001DF42C, D_L20_001DF42C);
     }
-    s->xD60 = s->xD60 - func_003824E0(0.025f, 0.035f);
-    if (s->xD60 <= -8.0f) {
-        s->xD60 = s->xD60 + 8.0f;
+    pvars->xD60 = pvars->xD60 - func_003824E0(0.025f, 0.035f);
+    if (pvars->xD60 <= -8.0f) {
+        pvars->xD60 = pvars->xD60 + 8.0f;
     }
 }
 /* localdecomp:end func_L20_003F3FF8 */

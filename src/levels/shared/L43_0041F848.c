@@ -26,17 +26,17 @@ extern s32 func_L01_004461B8(f32 *, f32 *, f32, f32, f32);
 
 typedef struct {
     u8 pad00[0x80];
-    s32 f80;
+    s32 turn_left;
     u8 pad84[4];
-    f32 f88;
-    s32 f8C;
-    vu0_q q90;
-    vu0_q qA0;
-    f32 fB0;
-    f32 fB4;
-    f32 fB8;
-    f32 fBC;
-    s32 fC0;
+    f32 travel;
+    s32 crank_index;
+    vu0_q end_pos;
+    vu0_q start_pos;
+    f32 acceleration;
+    f32 velocity;
+    f32 max_speed;
+    f32 length;
+    s32 sound;
 } O_0041F848;
 
 /* crank_platform_update: update of a moving platform driven by a crank: state 0 sets its two end points (its start, and a point pVar +0xBC away along its heading, turned 90 or 270 degrees) and the starting fraction from the crank moby's progress (the crank's pVar +0x4);
@@ -44,99 +44,99 @@ typedef struct {
  * @param moby the platform */
 void func_L43_0041F848(u8 *moby) {
     O_0041F848 *vars = *(O_0041F848 **)(moby + 0x68);
-    vu0_v4 v;
-    f32 r0;
-    f32 r1;
-    f32 ang;
+    vu0_v4 offset;
+    f32 root_low;
+    f32 root_high;
+    f32 heading;
     f32 target;
-    f32 step;
-    f32 a;
-    f32 b;
-    f32 ratio;
+    f32 accel;
+    f32 distance_left;
+    f32 speed;
+    f32 frames_left;
     s32 i;
-    s32 idx;
-    u8 *pos;
-    u8 *dst;
-    u8 *prev;
+    s32 old_slot;
+    u8 *position;
+    u8 *start_point;
+    u8 *end_point;
 
     switch (*(u8 *)(moby + 0x20)) {
     case 0:
-        vars->fB4 = 0.0f;
-        vars->fC0 = -1;
-        dst = (u8 *)&vars->qA0;
-        pos = moby + 0x10;
-        *(vu0_q *)dst = *(vu0_q *)pos;
-        ang = func_0038DAB8(*(f32 *)(moby + 0xF8), vars->f80 != 0 ? 4.712389f : 1.5707964f);
-        v.x = func_0038D098(ang) * vars->fBC;
-        v.y = func_0038D0B0(ang) * vars->fBC;
-        v.z = 0.0f;
-        prev = (u8 *)&vars->q90;
-        vec_add_ab(moby + 0x10, moby + 0x10, &v);
-        *(vu0_q *)prev = *(vu0_q *)(moby + 0x10);
-        vars->fB8 = vars->fB8 * 0.020000001f;
-        vars->fB0 = vars->fB0 * 0.020000001f;
+        vars->velocity = 0.0f;
+        vars->sound = -1;
+        start_point = (u8 *)&vars->start_pos;
+        position = moby + 0x10;
+        *(vu0_q *)start_point = *(vu0_q *)position;
+        heading = func_0038DAB8(*(f32 *)(moby + 0xF8), vars->turn_left != 0 ? 4.712389f : 1.5707964f);
+        offset.x = func_0038D098(heading) * vars->length;
+        offset.y = func_0038D0B0(heading) * vars->length;
+        offset.z = 0.0f;
+        end_point = (u8 *)&vars->end_pos;
+        vec_add_ab(moby + 0x10, moby + 0x10, &offset);
+        *(vu0_q *)end_point = *(vu0_q *)(moby + 0x10);
+        vars->max_speed = vars->max_speed * 0.020000001f;
+        vars->acceleration = vars->acceleration * 0.020000001f;
         *(u8 *)(moby + 0x30) = 0xFF;
-        vars->f88 = 0.0f;
-        if (vars->f8C >= 0) {
-            vars->f88 = *(f32 *)(D_001DCCCC_sda[vars->f8C].p68 + 4) * vars->fBC;
+        vars->travel = 0.0f;
+        if (vars->crank_index >= 0) {
+            vars->travel = *(f32 *)(D_001DCCCC_sda[vars->crank_index].p68 + 4) * vars->length;
         }
-        func_L01_00445438(pos, prev, dst, vars->f88 / vars->fBC);
+        func_L01_00445438(position, end_point, start_point, vars->travel / vars->length);
         func_L01_004450F0(moby, 1, -1);
         break;
     case 1:
-        if (vars->f8C == -1) {
+        if (vars->crank_index == -1) {
             break;
         }
-        target = *(f32 *)(D_001DCCCC_sda[vars->f8C].p68 + 4) * vars->fBC;
-        if (vars->f88 != target) {
+        target = *(f32 *)(D_001DCCCC_sda[vars->crank_index].p68 + 4) * vars->length;
+        if (vars->travel != target) {
         {
-        s32 snd = vars->fC0;
-        if (snd == -1 || ((Slot_0041F848 *)(D_001FE020 + (snd << 7)))->wDC != moby || ((Slot_0041F848 *)(D_001FE020 + (snd << 7)))->bD0 == 0) {
-            vars->fC0 = func_L39_005F33E0(0, 4, moby);
+        s32 sound_slot = vars->sound;
+        if (sound_slot == -1 || ((Slot_0041F848 *)(D_001FE020 + (sound_slot << 7)))->wDC != moby || ((Slot_0041F848 *)(D_001FE020 + (sound_slot << 7)))->bD0 == 0) {
+            vars->sound = func_L39_005F33E0(0, 4, moby);
         }
         }
-        step = vars->fB0;
-        if (target < vars->f88) {
-            step = -step;
+        accel = vars->acceleration;
+        if (target < vars->travel) {
+            accel = -accel;
         }
-        if (vars->fB4 != 0.0f) {
-            a = fabs_asm(target - vars->f88);
-            b = fabs_asm(vars->fB4);
-            ratio = a / b;
-            r0 = 0.0f;
-            r1 = 0.0f;
-            if (func_L01_004461B8(&r0, &r1, vars->fB0 * -0.5f, b, -a) > 0) {
-                if (r0 > 0.0f && ratio < r0) {
-                    step = -step;
+        if (vars->velocity != 0.0f) {
+            distance_left = fabs_asm(target - vars->travel);
+            speed = fabs_asm(vars->velocity);
+            frames_left = distance_left / speed;
+            root_low = 0.0f;
+            root_high = 0.0f;
+            if (func_L01_004461B8(&root_low, &root_high, vars->acceleration * -0.5f, speed, -distance_left) > 0) {
+                if (root_low > 0.0f && frames_left < root_low) {
+                    accel = -accel;
                 }
             }
         }
-        vars->fB4 = vars->fB4 + step;
-        if (vars->fB4 > vars->fB8) {
-            vars->fB4 = vars->fB8;
+        vars->velocity = vars->velocity + accel;
+        if (vars->velocity > vars->max_speed) {
+            vars->velocity = vars->max_speed;
         }
-        if (vars->fB4 < -vars->fB8) {
-            vars->fB4 = -vars->fB8;
+        if (vars->velocity < -vars->max_speed) {
+            vars->velocity = -vars->max_speed;
         }
-        vars->f88 = vars->f88 + vars->fB4;
-        if (vars->f88 > vars->fBC) {
-            vars->f88 = vars->fBC;
+        vars->travel = vars->travel + vars->velocity;
+        if (vars->travel > vars->length) {
+            vars->travel = vars->length;
         }
-        if (vars->f88 < 0.0f) {
-            vars->f88 = 0.0f;
+        if (vars->travel < 0.0f) {
+            vars->travel = 0.0f;
         }
-        if ((vars->fB4 < 0.0f && vars->f88 < target) ||
-            (vars->fB4 > 0.0f && vars->f88 > target)) {
-            vars->f88 = target;
+        if ((vars->velocity < 0.0f && vars->travel < target) ||
+            (vars->velocity > 0.0f && vars->travel > target)) {
+            vars->travel = target;
         }
-        func_L01_00445438(moby + 0x10, &vars->q90, &vars->qA0, vars->f88 / vars->fBC);
+        func_L01_00445438(moby + 0x10, &vars->end_pos, &vars->start_pos, vars->travel / vars->length);
         } else {
-            vars->fB4 = 0.0f;
-            idx = vars->fC0;
-            if (idx != -1 && ((Slot_0041F848 *)(D_001FE020 + (idx << 7)))->wDC == moby && ((Slot_0041F848 *)(D_001FE020 + (idx << 7)))->bD0 != 0) {
-                func_L39_005F3088(idx);
+            vars->velocity = 0.0f;
+            old_slot = vars->sound;
+            if (old_slot != -1 && ((Slot_0041F848 *)(D_001FE020 + (old_slot << 7)))->wDC == moby && ((Slot_0041F848 *)(D_001FE020 + (old_slot << 7)))->bD0 != 0) {
+                func_L39_005F3088(old_slot);
             }
-            vars->fC0 = -1;
+            vars->sound = -1;
         }
         break;
     }

@@ -31,7 +31,7 @@ extern void func_L01_0049C688();
 
 /* localdecomp:start func_L01_0049C688 */
 typedef struct MenuRow_0049C688 {
-    s32 text;
+    s32 label_id;
     u8 pad[16];
     u8 enabled;
     u8 tail[3];
@@ -57,32 +57,35 @@ extern void func_L01_0049D2E8(void);
 extern void func_L01_004986A8(s32 *, s32);
 extern void func_003E87B8(s32, s32, s32);
 
+/* Enter callback of the menu titled with text 0x1C3: builds the frame (shrinking a title that is
+   too wide), the layout and the list of unlocked rows, selects a first row and restores the list
+   position saved on the last visit. */
 void func_L01_0049C688(void) {
     s32 i = 0;
-    s32 scale = 0;
-    f32 width;
-    f32 ratio;
-    f32 maxWidth = 0.49f;
-    f32 low = 6.0f;
-    f32 high = 11.0f;
-    f32 zoom = 0.0f;
+    s32 title_shrunk = 0;
+    f32 frame_width;
+    f32 title_width;
+    f32 max_title_width = 0.49f;
+    f32 min_frame_width = 6.0f;
+    f32 max_frame_width = 11.0f;
+    f32 title_scale = 0.0f;
     f32 zero = 0.0f;
-    s32 selected;
+    s32 first_enabled;
     MenuRow_0049C688 *row;
-    MenuRow_0049C688 *first;
+    MenuRow_0049C688 *first_row;
     func_L01_0049D0F8();
-    ratio = (f32)func_0038E548(func_00381FF0(0x1C3), -1, 1.2f) / D_L01_001DC0E8;
-    if (ratio > maxWidth) {
-        scale = 1;
-        zoom = 0.58800006f / ratio;
-        ratio = maxWidth;
+    title_width = (f32)func_0038E548(func_00381FF0(0x1C3), -1, 1.2f) / D_L01_001DC0E8;
+    if (title_width > max_title_width) {
+        title_shrunk = 1;
+        title_scale = 0.58800006f / title_width;
+        title_width = max_title_width;
     }
-    width = func_003C4088(low, high, (ratio - zero) / maxWidth);
-    if (width > high) width = high;
-    else if (width < low) width = low;
+    frame_width = func_003C4088(min_frame_width, max_frame_width, (title_width - zero) / max_title_width);
+    if (frame_width > max_frame_width) frame_width = max_frame_width;
+    else if (frame_width < min_frame_width) frame_width = min_frame_width;
     func_003B9298(0x10, 0xD000B, 0xD0000, 0xD0001, 0xD0002, 0xD0003, 0xD0004, 0xD0005,
-        0xD0008, func_00381FF0(0x1C3), 0xD0006, 0x124, 0xD0007, 0xCD5, width);
-    if (scale) func_L01_00517538(0xD0005, zoom, zoom);
+        0xD0008, func_00381FF0(0x1C3), 0xD0006, 0x124, 0xD0007, 0xCD5, frame_width);
+    if (title_shrunk) func_L01_00517538(0xD0005, title_scale, title_scale);
     func_L01_0049CA28(D_L01_002EC5D8);
     func_003E8348(0x11, 0x4E0000);
     func_003E8710(0x4E0003, func_003B42F8(1));
@@ -90,16 +93,16 @@ void func_L01_0049C688(void) {
     func_L01_0049CD08();
     func_L01_0049D2E8();
     D_L01_001D9478 = -1;
-    first = &D_L01_002EC368[i];
-    if (first->text) {
-        row = first;
-        selected = -1;
-        while (row->text && selected < 0) {
-            if (row->enabled) selected = i;
+    first_row = &D_L01_002EC368[i];
+    if (first_row->label_id) {
+        row = first_row;
+        first_enabled = -1;
+        while (row->label_id && first_enabled < 0) {
+            if (row->enabled) first_enabled = i;
             row++;
             i++;
         }
-        D_L01_001D9478 = selected;
+        D_L01_001D9478 = first_enabled;
     }
     if (D_L01_001D9478 < 0 && D_L01_001D9470 != 0) D_L01_001D9478 = 0;
     if (D_L01_001D9474 >= 0) func_L01_004986A8(func_003B9BD0(0), D_L01_001D9474);

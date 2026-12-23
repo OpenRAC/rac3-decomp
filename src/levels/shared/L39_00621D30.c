@@ -4,20 +4,21 @@
 extern u8 D_L39_004997E0[];
 
 /* localdecomp:start func_L39_00621D30 */
-void func_L39_00621D30(void *arg0) {
-    s32 var_v1;
-    void *var_v0;
+/* Clears the two words at +0x1094 and the four pairs at +0x10B4 (16 bytes apart) of the hero. */
+void func_L39_00621D30(void *hero) {
+    s32 remaining;
+    void *entry;
 
-    *(s32 *)((u8 *)arg0 + 0x1094) = 0;
-    var_v1 = 3;
-    *(s32 *)((u8 *)arg0 + 0x1098) = 0;
-    var_v0 = arg0;
+    *(s32 *)((u8 *)hero + 0x1094) = 0;
+    remaining = 3;
+    *(s32 *)((u8 *)hero + 0x1098) = 0;
+    entry = hero;
     do {
-        *(s32 *)((u8 *)var_v0 + 0x10B4) = 0;
-        var_v1 -= 1;
-        *(s32 *)((u8 *)var_v0 + 0x10B8) = 0;
-        var_v0 += 0x10;
-    } while (var_v1 >= 0);
+        *(s32 *)((u8 *)entry + 0x10B4) = 0;
+        remaining -= 1;
+        *(s32 *)((u8 *)entry + 0x10B8) = 0;
+        entry += 0x10;
+    } while (remaining >= 0);
 }
 /* localdecomp:end func_L39_00621D30 */
 
@@ -87,168 +88,180 @@ extern N_00621D60 *func_L39_005AAD08(s32, s32, void *, s32);
 extern void func_L01_0043A1E8(s32, void *, s32, s32, s32, s32);
 
 /* the weapon table entry of idx (its upgraded row when func_L39_00648AE0 says so) */
-static __inline__ E_00621D60 *ent_00621D60(O_00621D60 *o, s32 idx) {
-    if (func_L39_00648AE0((u8 *)o, idx)) {
-        return &D_L39_0049C890_00621D60[((E_00621D60 *)((u8 *)D_L39_0049C890_00621D60 + (idx << 7)))->b21];
+static __inline__ E_00621D60 *ent_00621D60(O_00621D60 *hero, s32 item) {
+    if (func_L39_00648AE0((u8 *)hero, item)) {
+        return &D_L39_0049C890_00621D60[((E_00621D60 *)((u8 *)D_L39_0049C890_00621D60 + (item << 7)))->b21];
     }
-    return (E_00621D60 *)((u8 *)D_L39_0049C890_00621D60 + (idx << 7));
+    return (E_00621D60 *)((u8 *)D_L39_0049C890_00621D60 + (item << 7));
 }
 
-static __inline__ u32 Dec_00621D60(u8 *p) {
-    B_00621D60 buf;
-    u8 *d;
-    s32 x;
+/* Reads a protected 32-bit value: the byte at `slot` picks a slot in the scattered table
+   D_L39_004997E0, whose bytes are gathered and unscrambled with a key made from the byte's
+   address. A slot of 0 reads as 0. */
+static __inline__ u32 Dec_00621D60(u8 *slot) {
+    B_00621D60 raw;
+    u8 *dst;
+    s32 value;
     long t;
     s32 i;
 
-    t = *p;
+    t = *slot;
     if (t == 0) {
-        x = 0;
+        value = 0;
     } else {
-        s32 m;
-        s32 kk;
-        s32 n = *p;
-        m = n + 1;
-        kk = ((s32)p - n) & 7;
-        d = buf.b;
+        s32 column;
+        s32 phase;
+        s32 index = *slot;
+        column = index + 1;
+        phase = ((s32)slot - index) & 7;
+        dst = raw.b;
         for (i = 0; i < 40; i += 5) {
-            *d++ = D_L39_004997E0[m + ((kk + i) & 7) * 255];
+            *dst++ = D_L39_004997E0[column + ((phase + i) & 7) * 255];
         }
-        buf.w[0] ^= (u32)p;
-        buf.w[1] ^= buf.w[0];
-        x = buf.w[1];
+        raw.w[0] ^= (u32)slot;
+        raw.w[1] ^= raw.w[0];
+        value = raw.w[1];
     }
-    return x;
+    return value;
 }
 
-static __inline__ u32 DecB_00621D60(u8 *p) {
-    B_00621D60 buf;
-    u32 z;
+/* Reads a protected 32-bit value: the byte at `slot` picks a slot in the scattered table
+   D_L39_004997E0, whose bytes are gathered and unscrambled with a key made from the byte's
+   address. A slot of 0 reads as 0. */
+static __inline__ u32 DecB_00621D60(u8 *slot) {
+    B_00621D60 raw;
+    u32 value;
 
-    if (*p == 0) {
-        z = 0;
+    if (*slot == 0) {
+        value = 0;
     } else {
-        s32 n = *p;
-        s32 m = n + 1;
-        s32 kk = ((s32)p - n) & 7;
-        u8 *d = buf.b;
+        s32 index = *slot;
+        s32 column = index + 1;
+        s32 phase = ((s32)slot - index) & 7;
+        u8 *dst = raw.b;
         s32 i;
         for (i = 0; i < 40; i += 5) {
-            *d++ = D_L39_004997E0[m + ((kk + i) & 7) * 255];
+            *dst++ = D_L39_004997E0[column + ((phase + i) & 7) * 255];
         }
-        buf.w[0] ^= (u32)p;
-        buf.w[1] ^= buf.w[0];
-        z = buf.w[1];
+        raw.w[0] ^= (u32)slot;
+        raw.w[1] ^= raw.w[0];
+        value = raw.w[1];
     }
-    return z;
+    return value;
 }
 
-static __inline__ u32 DecC_00621D60(u8 *p2) {
-    B_00621D60 buf;
-    u32 r;
+/* Reads a protected byte: the byte at `slot` picks a slot in the scattered table D_L39_004997E0,
+   whose bytes are gathered and unscrambled with a key made from the byte's address. A slot of 0
+   reads as 0. */
+static __inline__ u32 DecC_00621D60(u8 *slot) {
+    B_00621D60 raw;
+    u32 value;
 
-    if (*p2 == 0) {
-        r = 0;
+    if (*slot == 0) {
+        value = 0;
     } else {
         u32 aa;
         u32 bb;
-        s32 n = *p2;
-        s32 m = n + 1;
-        s32 kk = ((u32)p2 - n) & 7;
-        u8 *d = buf.b;
+        s32 index = *slot;
+        s32 column = index + 1;
+        s32 phase = ((u32)slot - index) & 7;
+        u8 *dst = raw.b;
         s32 i;
         for (i = 0; i < 24; i += 3) {
-            *d++ = D_L39_004997E0[m + ((kk + i) & 7) * 255];
+            *dst++ = D_L39_004997E0[column + ((phase + i) & 7) * 255];
         }
-        aa = buf.w[0] ^ (u32)p2;
-        bb = buf.w[1] ^ aa;
-        buf.w[0] = aa;
-        buf.w[1] = (bb >> 16) / (((bb ^ (bb >> 16)) << 16) + 1);
-        r = buf.b[4];
+        aa = raw.w[0] ^ (u32)slot;
+        bb = raw.w[1] ^ aa;
+        raw.w[0] = aa;
+        raw.w[1] = (bb >> 16) / (((bb ^ (bb >> 16)) << 16) + 1);
+        value = raw.b[4];
     }
-    return r;
+    return value;
 }
 
-void func_L39_00621D60(void *self, s32 idx) {
-    O_00621D60 *o = self;
-    s32 stk;
-    s32 x;
-    s32 z;
-    s32 a;
-    s32 b;
-    s32 h12;
-    s32 h14;
-    s32 k;
+/* Starts the firing animation of an item (-1 means the held one) from its weapon table row: on
+   the whole body when the hero is standing freely, otherwise layered on the upper body, on a
+   second layer too for one item kind. */
+void func_L39_00621D60(void *self, s32 item) {
+    O_00621D60 *hero = self;
+    s32 start_frame;
+    s32 state2;
+    s32 state;
+    s32 blend;
+    s32 layer_blend;
+    s32 body_sequence;
+    s32 layer_sequence;
+    s32 i;
 
-    if (idx == -1) {
+    if (item == -1) {
         s32 r;
-        if (o->f474 == 2) {
-            r = o->f478;
+        if (hero->f474 == 2) {
+            r = hero->f478;
         } else {
             r = -1;
         }
-        idx = r;
+        item = r;
     }
-    if (idx == -1 || idx == 0) {
+    if (item == -1 || item == 0) {
         return;
     }
-    o->f244C = idx;
-    h12 = ent_00621D60(o, idx)->h0C;
-    h14 = ent_00621D60(o, idx)->h0E;
-    x = Dec_00621D60((u8 *)o + 0x19E6);
-    if ((x ^ 0xC) == 0 || o->b24FD != 0) {
-        h14 = ent_00621D60(o, idx)->h10;
+    hero->f244C = item;
+    body_sequence = ent_00621D60(hero, item)->h0C;
+    layer_sequence = ent_00621D60(hero, item)->h0E;
+    state2 = Dec_00621D60((u8 *)hero + 0x19E6);
+    if ((state2 ^ 0xC) == 0 || hero->b24FD != 0) {
+        layer_sequence = ent_00621D60(hero, item)->h10;
     }
-    o->b1A05 = ent_00621D60(o, idx)->b20;
-    o->b1A07 = 1;
-    stk = 0;
-    a = -1;
-    if (ent_00621D60(o, idx)->bB == 0) {
-        a = 7;
-        stk = 7;
-    } else if (h12 == 0x2E || idx == 2) {
-        a = 2;
-    } else if (idx == 1) {
-        a = 4;
+    hero->b1A05 = ent_00621D60(hero, item)->b20;
+    hero->b1A07 = 1;
+    start_frame = 0;
+    blend = -1;
+    if (ent_00621D60(hero, item)->bB == 0) {
+        blend = 7;
+        start_frame = 7;
+    } else if (body_sequence == 0x2E || item == 2) {
+        blend = 2;
+    } else if (item == 1) {
+        blend = 4;
     }
-    b = a;
-    if (a < 0) {
-        b = 9;
+    layer_blend = blend;
+    if (blend < 0) {
+        layer_blend = 9;
     }
-    func_L39_00621D30(o);
-    o->f10A0 = func_L39_005B43C8(0x4B, 0x64);
-    z = DecB_00621D60((u8 *)o + 0x19E6);
-    if (z == 0 && o->b1A08 == 0 && o->b24FD == 0) {
-        o->f2448 = h12;
-        func_L39_0062B4A8(o, h12, stk, 0, (f32)a);
-        o->f754 = 1;
+    func_L39_00621D30(hero);
+    hero->f10A0 = func_L39_005B43C8(0x4B, 0x64);
+    state = DecB_00621D60((u8 *)hero + 0x19E6);
+    if (state == 0 && hero->b1A08 == 0 && hero->b24FD == 0) {
+        hero->f2448 = body_sequence;
+        func_L39_0062B4A8(hero, body_sequence, start_frame, 0, (f32)blend);
+        hero->f754 = 1;
         return;
     }
-    if (h14 == -1) {
-        for (k = 0; k < 2; k++) {
-            if (o->f748[k] != 0) {
-                func_L01_00439D70(o->f2524, &o->f748[k]);
+    if (layer_sequence == -1) {
+        for (i = 0; i < 2; i++) {
+            if (hero->f748[i] != 0) {
+                func_L01_00439D70(hero->f2524, &hero->f748[i]);
             }
         }
         return;
     }
-    for (k = 0; k < 2; k++) {
-        N_00621D60 *q;
-        if (k == 1) {
-            if ((DecC_00621D60(&o->b1A17) ^ 2) != 0) {
+    for (i = 0; i < 2; i++) {
+        N_00621D60 *layer;
+        if (i == 1) {
+            if ((DecC_00621D60(&hero->b1A17) ^ 2) != 0) {
                 return;
             }
         }
-        if (o->f748[k] != 0) {
-            func_L01_00439D70(o->f2524, &o->f748[k]);
+        if (hero->f748[i] != 0) {
+            func_L01_00439D70(hero->f2524, &hero->f748[i]);
         }
-        q = func_L39_005AAD08(o->f2524, D_L39_002460E8[k], &o->b2580[k * 0x3C0], 0x3C0);
-        o->f748[k] = q;
-        if (q != 0) {
-            o->f2448 = h14;
-            o->f754 = 0;
-            q->f8 = 1.0f;
-            func_L01_0043A1E8(o->f2524, q, o->f2448, 0, b, 1);
+        layer = func_L39_005AAD08(hero->f2524, D_L39_002460E8[i], &hero->b2580[i * 0x3C0], 0x3C0);
+        hero->f748[i] = layer;
+        if (layer != 0) {
+            hero->f2448 = layer_sequence;
+            hero->f754 = 0;
+            layer->f8 = 1.0f;
+            func_L01_0043A1E8(hero->f2524, layer, hero->f2448, 0, layer_blend, 1);
         }
     }
 }
@@ -281,44 +294,47 @@ extern u8 D_L39_004997E0[];
 extern void func_L39_0062B4A8(void *, s32, s32, s32, f32);
 extern s32 func_L39_006223B0(u8 *, s32);
 
-void func_L39_00622288(Self_00622288 *s) {
-    u32 buf[2];
-    u8 *q;
-    u8 *d;
-    u32 x;
-    s32 n, k, m, i;
+/* Ends a firing animation: clears its flags, marks the layer (+0x754) when one is playing, and
+   otherwise, if the body is still in the firing sequence and in state 0, returns it to its idle
+   sequence. */
+void func_L39_00622288(Self_00622288 *hero) {
+    u32 raw[2];
+    u8 *slot;
+    u8 *dst;
+    u32 state;
+    s32 index, phase, column, i;
     long t;
 
-    if (s->b1A07 != 0) {
-        if (s->s2448 == 0x32 && s->s748 != 0) {
+    if (hero->b1A07 != 0) {
+        if (hero->s2448 == 0x32 && hero->s748 != 0) {
             return;
         }
-        s->b1A07 = 0;
-        s->b1A05 = 0;
-        if (s->s748 != 0) {
-            s->s754 = 1;
+        hero->b1A07 = 0;
+        hero->b1A05 = 0;
+        if (hero->s748 != 0) {
+            hero->s754 = 1;
         } else {
-            q = &s->b19E4;
-            x = 0;
-            t = *q;
+            slot = &hero->b19E4;
+            state = 0;
+            t = *slot;
             if (t != 0) {
-                n = *q;
-                k = ((u32)q - n) & 7;
-                m = n + 1;
-                d = (u8 *)buf;
+                index = *slot;
+                phase = ((u32)slot - index) & 7;
+                column = index + 1;
+                dst = (u8 *)raw;
                 for (i = 0; i < 40; i += 5) {
-                    *d++ = D_L39_004997E0[m + ((k + i) & 7) * 255];
+                    *dst++ = D_L39_004997E0[column + ((phase + i) & 7) * 255];
                 }
-                buf[0] ^= (u32)q;
-                buf[1] ^= buf[0];
-                x = buf[1];
+                raw[0] ^= (u32)slot;
+                raw[1] ^= raw[0];
+                state = raw[1];
             }
-            if (x == 0 && s->p2524->b43 == s->s2448) {
-                func_L39_0062B4A8(s, func_L39_006223B0((u8 *)s, 0), 0, 0, -2.0f);
+            if (state == 0 && hero->p2524->b43 == hero->s2448) {
+                func_L39_0062B4A8(hero, func_L39_006223B0((u8 *)hero, 0), 0, 0, -2.0f);
             }
         }
-        s->b1A07 = 0;
-        s->b1A05 = 0;
+        hero->b1A07 = 0;
+        hero->b1A05 = 0;
     }
 }
 /* localdecomp:end func_L39_00622288 */
@@ -333,21 +349,23 @@ typedef struct {
 } Ent_0061FC10;
 extern Ent_0061FC10 D_L39_0049C890[];
 extern s32 func_L39_00648AE0(u8 *, s32);
-s32 func_L39_006223B0(u8 *p, s32 a) {
-    s32 i;
-    Ent_0061FC10 *e;
-    if (a != 0) {
-        if (p[6661] == 0) return 0;
-        if (p[6664] != 0) return 0;
-        i = -1;
-        if (*(s32 *)(p + 1140) == 2) i = *(s32 *)(p + 1144);
-        if (i == -1) return 0;
-        if (func_L39_00648AE0(p, i)) {
-            e = &D_L39_0049C890[D_L39_0049C890[i].b33];
+/* When `active` is set and a firing animation is on the body, returns the held item's body
+   sequence from its weapon table row; otherwise 0. */
+s32 func_L39_006223B0(u8 *hero, s32 active) {
+    s32 item;
+    Ent_0061FC10 *row;
+    if (active != 0) {
+        if (hero[6661] == 0) return 0;
+        if (hero[6664] != 0) return 0;
+        item = -1;
+        if (*(s32 *)(hero + 1140) == 2) item = *(s32 *)(hero + 1144);
+        if (item == -1) return 0;
+        if (func_L39_00648AE0(hero, item)) {
+            row = &D_L39_0049C890[D_L39_0049C890[item].b33];
         } else {
-            e = &D_L39_0049C890[i];
+            row = &D_L39_0049C890[item];
         }
-        return e->h12;
+        return row->h12;
     }
     return 0;
 }

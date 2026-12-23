@@ -13,17 +13,19 @@ extern S_1A30B0 D_001A30B0[];
 extern s32 D_001A71A0[];
 extern void func_003A4F28(s32);
 
-void func_L30_003514D8(u8 *m) {
-    u8 *v = *(u8 **)(m + 0x68);
-    s32 i = *(s32 *)(v + 0x20);
+/* Shuts the flamethrower down: stops its sound if the slot still belongs to the hero and is
+   playing, then removes the moby. */
+void func_L30_003514D8(u8 *moby) {
+    u8 *vars = *(u8 **)(moby + 0x68);
+    s32 sound_slot = *(s32 *)(vars + 0x20);
 
-    if (i != -1) {
-        u8 *p = (u8 *)&D_001A30B0[i];
-        if (*(s32 *)(p + 0xDC) == D_001A71A0[0] && *(p + 0xD0) != 0) {
-            func_003A4F28(i);
+    if (sound_slot != -1) {
+        u8 *slot = (u8 *)&D_001A30B0[sound_slot];
+        if (*(s32 *)(slot + 0xDC) == D_001A71A0[0] && *(slot + 0xD0) != 0) {
+            func_003A4F28(sound_slot);
         }
     }
-    *(s32 *)(v + 0x20) = -1;
-    ((void (*)(void *))func_003C2880)(m);
+    *(s32 *)(vars + 0x20) = -1;
+    ((void (*)(void *))func_003C2880)(moby);
 }
 /* localdecomp:end func_L30_003514D8 */

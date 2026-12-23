@@ -75,15 +75,18 @@ extern void func_00389370(void);
 extern void *func_0011D534(void *, s32, s32);
 extern s32 func_00120048(char *, char *, ...);
 
+/* Draws the overlay: dims the screen, then for a message state picks the text and button labels
+   from the current prompt step (D_L39_002403F8), and for states 9 and 10 draws a confirmation
+   box with default labels where none were supplied. */
 void func_L39_005988B0(void) {
-    char buf[0x200];
-    Box_005988B0 box;
+    char message[0x200];
+    Box_005988B0 text_box;
     char *text;
-    char *a;
-    char *b;
-    s32 id1;
-    s32 id2;
-    s32 flag;
+    char *confirm_label;
+    char *cancel_label;
+    s32 confirm_text_id;
+    s32 cancel_text_id;
+    s32 show_box;
     u8 v;
     f32 z0, z1;
 
@@ -99,18 +102,18 @@ void func_L39_005988B0(void) {
     switch (D_L39_0025F440.f40) {
     case 1:
         if (D_001D7200_sda == -2) {
-            flag = 1;
+            show_box = 1;
             if (D_L39_0025F440.a5C[0] <= 0) {
                 break;
             }
-            id1 = 0;
+            confirm_text_id = 0;
             text = D_L39_002428C0;
-            id2 = 0;
+            cancel_text_id = 0;
             func_L01_003B84E8_005988B0();
             switch (D_L39_002403F8) {
             case 8:
-                id1 = 0x8E3;
-                id2 = 0x8DF;
+                confirm_text_id = 0x8E3;
+                cancel_text_id = 0x8DF;
                 text = func_L01_0047F3D8(0x1A3);
                 break;
             case 14:
@@ -118,13 +121,13 @@ void func_L39_005988B0(void) {
                     break;
                 }
             case 15:
-                id1 = 0x8E3;
-                id2 = 0x8DF;
+                confirm_text_id = 0x8E3;
+                cancel_text_id = 0x8DF;
                 text = func_L01_0047F3D8(0x1A0);
                 break;
             case 33:
-                id1 = 0x8E3;
-                id2 = 0x8DF;
+                confirm_text_id = 0x8E3;
+                cancel_text_id = 0x8DF;
                 text = func_L01_0047F3D8(0x11E9);
                 break;
             case 12:
@@ -154,153 +157,153 @@ void func_L39_005988B0(void) {
                 text = func_L01_0047F3D8(0x1AC);
                 break;
             case 19:
-                id1 = 0x8DE;
+                confirm_text_id = 0x8DE;
                 text = func_L01_0047F3D8(0x1B0);
                 break;
             case 20:
-                id1 = 0x8DE;
+                confirm_text_id = 0x8DE;
                 text = func_L01_0047F3D8(0x1B2);
                 break;
             case 3:
-                id1 = 0x8DE;
+                confirm_text_id = 0x8DE;
                 text = func_L01_0047F3D8(0x194);
                 if (((S_005988B0 *)&D_L39_0025F440)->f44) {
-                    id1 = 0;
+                    confirm_text_id = 0;
                 }
                 break;
             case 21:
                 if (D_L39_0024BE70) {
-                    id1 = 0x11E8;
+                    confirm_text_id = 0x11E8;
                     text = func_L01_0047F3D8(0x196);
                 } else if (D_L39_002429AC) {
                     char *fmt = D_L39_002428C8;
-                    id1 = 0x8E2;
-                    id2 = 0x8DF;
-                    b = func_L01_0047F3D8(0x199);
-                    func_00120048(buf, fmt, b, 1, 1, func_L01_0047F3D8(0x19A));
-                    text = buf;
+                    confirm_text_id = 0x8E2;
+                    cancel_text_id = 0x8DF;
+                    cancel_label = func_L01_0047F3D8(0x199);
+                    func_00120048(message, fmt, cancel_label, 1, 1, func_L01_0047F3D8(0x19A));
+                    text = message;
                 } else {
-                    id1 = 0x11E8;
+                    confirm_text_id = 0x11E8;
                     text = func_L01_0047F3D8(0x199);
                 }
                 break;
             case 24:
-                id1 = 0x8DE;
+                confirm_text_id = 0x8DE;
                 text = func_L01_0047F3D8(0x1B2);
                 break;
             case 22:
-                id1 = 0x8DE;
+                confirm_text_id = 0x8DE;
                 text = func_L01_0047F3D8(0x1B1);
                 break;
             case 27: {
                 char *fmt = D_L39_002428C8;
-                id1 = 0x8E2;
-                id2 = 0x8DF;
-                b = func_L01_0047F3D8(0x1A2);
-                func_00120048(buf, fmt, b, 1, 1, func_L01_0047F3D8(0x11E8));
-                text = buf;
+                confirm_text_id = 0x8E2;
+                cancel_text_id = 0x8DF;
+                cancel_label = func_L01_0047F3D8(0x1A2);
+                func_00120048(message, fmt, cancel_label, 1, 1, func_L01_0047F3D8(0x11E8));
+                text = message;
                 break;
             }
             case 26:
-                id1 = 0x8E2;
-                id2 = 0x8DF;
+                confirm_text_id = 0x8E2;
+                cancel_text_id = 0x8DF;
                 text = func_L01_0047F3D8(0x1A5);
                 break;
             case 4:
             case 5:
             case 6:
                 if (D_L39_002429AC && !D_L39_0024BE70_005988B0) {
-                    id1 = 0x8E2;
-                    id2 = 0x8DF;
+                    confirm_text_id = 0x8E2;
+                    cancel_text_id = 0x8DF;
                     text = func_L01_0047F3D8(0x19C);
                 } else {
                     v = D_L39_002429AC ? D_001D729D_sda : D_L39_002429AD;
                     if (v) {
-                        id1 = 0x8E2;
+                        confirm_text_id = 0x8E2;
                         text = func_L01_0047F3D8(0x19C);
                     } else if (D_L39_0024BE70) {
-                        id1 = 0x11E8;
+                        confirm_text_id = 0x11E8;
                         text = func_L01_0047F3D8(0x196);
                     } else {
-                        id1 = 0x254;
-                        id2 = 0x194A;
+                        confirm_text_id = 0x254;
+                        cancel_text_id = 0x194A;
                         text = func_L01_0047F3D8(0x19E);
                     }
                 }
                 break;
             case 7:
-                id1 = 0x11E8;
+                confirm_text_id = 0x11E8;
                 text = func_L01_0047F3D8(0x196);
                 break;
             default:
-                flag = 0;
+                show_box = 0;
                 break;
             }
-            if (flag) {
-                Box_005988B0 t;
-                func_0011D534(&t, 0, sizeof(t));
-                t.h[1] = D_L39_00240304;
-                t.h[2] = 0x4C;
-                t.h[3] = 0x1B4;
-                t.h[4] = 0x100;
-                t.h[5] = 0x68;
-                t.h[8] = 0x10;
-                t.h[9] = 1;
-                box = t;
-                a = id1 ? func_L01_0047F3D8(id1) : 0;
-                b = id2 ? func_L01_0047F3D8(id2) : 0;
+            if (show_box) {
+                Box_005988B0 new_box;
+                func_0011D534(&new_box, 0, sizeof(new_box));
+                new_box.h[1] = D_L39_00240304;
+                new_box.h[2] = 0x4C;
+                new_box.h[3] = 0x1B4;
+                new_box.h[4] = 0x100;
+                new_box.h[5] = 0x68;
+                new_box.h[8] = 0x10;
+                new_box.h[9] = 1;
+                text_box = new_box;
+                confirm_label = confirm_text_id ? func_L01_0047F3D8(confirm_text_id) : 0;
+                cancel_label = cancel_text_id ? func_L01_0047F3D8(cancel_text_id) : 0;
                 func_0038E150(1);
-                func_003AF408(&box, 0x8066CCFF, text, 1, 1, -1, 0, a, b, 0);
+                func_003AF408(&text_box, 0x8066CCFF, text, 1, 1, -1, 0, confirm_label, cancel_label, 0);
             }
         }
         break;
     case 9: {
-        u16 *bp;
-        s32 alpha;
-        char *a;
-        char *b;
+        u16 *box_fields;
+        s32 box_param;
+        char *confirm_label;
+        char *cancel_label;
 
         z0 = 0.0f;
         z1 = 0.0f;
-        alpha = D_L39_0024CBD4 * 100.0f + 0.5f + (D_L39_0024CBD0 == 1 ? z0 : z1);
-        bp = box.h;
-        func_003910C0(bp, 0xF0, 0x1E0, 0x4C, 0x1B4, 0x100, alpha, 0x10, 3);
-        a = D_001D717C_sda;
-        if (!a) {
-            a = func_L01_0047F3D8(0x8E2);
+        box_param = D_L39_0024CBD4 * 100.0f + 0.5f + (D_L39_0024CBD0 == 1 ? z0 : z1);
+        box_fields = text_box.h;
+        func_003910C0(box_fields, 0xF0, 0x1E0, 0x4C, 0x1B4, 0x100, box_param, 0x10, 3);
+        confirm_label = D_001D717C_sda;
+        if (!confirm_label) {
+            confirm_label = func_L01_0047F3D8(0x8E2);
         }
-        b = D_001D7180_sda;
-        if (!b) {
-            b = func_L01_0047F3D8(0x8DF);
+        cancel_label = D_001D7180_sda;
+        if (!cancel_label) {
+            cancel_label = func_L01_0047F3D8(0x8DF);
         }
         text = D_001D7184_sda;
         if (!text) {
             text = func_L01_0047F3D8(0x17C);
         }
         func_0038E150(1);
-        func_003AF408(bp, 0x80F0F0F0, text, 1, 1, -1, 0, a, b, D_001D7188_sda);
+        func_003AF408(box_fields, 0x80F0F0F0, text, 1, 1, -1, 0, confirm_label, cancel_label, D_001D7188_sda);
         break;
     }
     case 10: {
-        u16 *bp;
-        s32 alpha;
-        char *a;
+        u16 *box_fields;
+        s32 box_param;
+        char *confirm_label;
 
         z0 = 0.0f;
         z1 = 0.0f;
-        alpha = D_L39_0024CBD4 * 100.0f + 0.5f + (D_L39_0024CBD0 == 1 ? z0 : z1);
-        bp = box.h;
-        func_003910C0(bp, 0xF0, 0x1E0, 0x4C, 0x1B4, 0x100, alpha, 0x10, 3);
-        a = D_001D717C_sda;
-        if (!a) {
-            a = func_L01_0047F3D8(0x8E2);
+        box_param = D_L39_0024CBD4 * 100.0f + 0.5f + (D_L39_0024CBD0 == 1 ? z0 : z1);
+        box_fields = text_box.h;
+        func_003910C0(box_fields, 0xF0, 0x1E0, 0x4C, 0x1B4, 0x100, box_param, 0x10, 3);
+        confirm_label = D_001D717C_sda;
+        if (!confirm_label) {
+            confirm_label = func_L01_0047F3D8(0x8E2);
         }
         text = D_001D7184_sda;
         if (!text) {
             text = func_L01_0047F3D8(0x17C);
         }
         func_0038E150(1);
-        func_003AF408(bp, 0x80F0F0F0, text, 1, 1, -1, 0, a, 0, D_001D7188_sda);
+        func_003AF408(box_fields, 0x80F0F0F0, text, 1, 1, -1, 0, confirm_label, 0, D_001D7188_sda);
         break;
     }
     }

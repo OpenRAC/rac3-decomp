@@ -321,17 +321,19 @@ typedef struct Obj_00135560 {
 } Obj_00135560;
 
 /* localdecomp:start func_00135C10 */
-typedef struct { u8 pad[0xC4]; s32 xC4; u8 pad2[0x24]; s32 xEC; s32 xF0; s32 xF4; s32 xF8; } T_135C10;
+typedef struct { u8 pad[0xC4]; s32 xC4; u8 pad2[0x24]; s32 image_address; s32 xF0; s32 xF4; s32 xF8; } T_135C10;
 typedef struct { u8 pad[0x40]; T_135C10 *x40; } S_135C10;
 extern s32 func_001353A8(S_135C10 *);
-void func_00135C10(S_135C10 *p, u32 a, s32 b) {
-    T_135C10 *q = p->x40;
-    q->xC4 = 1;
-    q->xEC = (a & 0x0FFFFFFF) | 0x20000000;
-    q->xF8 = b;
-    q->xF4 = 0;
-    q->xF0 = 0;
-    func_001353A8(p);
+/* Gets the next picture: records the output image address (through the uncached mirror) and b,
+   probably the buffer's size in macroblocks, then runs the decode loop. */
+void func_00135C10(S_135C10 *mpeg, u32 image, s32 capacity) {
+    T_135C10 *dec = mpeg->x40;
+    dec->xC4 = 1;
+    dec->image_address = (image & 0x0FFFFFFF) | 0x20000000;
+    dec->xF8 = capacity;
+    dec->xF4 = 0;
+    dec->xF0 = 0;
+    func_001353A8(mpeg);
 }
 /* localdecomp:end func_00135C10 */
 

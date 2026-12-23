@@ -10,7 +10,7 @@ typedef struct {
 } S_6601C8;
 
 /* localdecomp:start func_L39_00666E48 */
-typedef struct { u8 pad0[0x1A14]; u8 b1A14; u8 pad1[0x2524 - 0x1A15]; s32 x2524; u8 pad2[0x2558 - 0x2528]; s32 x2558; } P_00666E48;
+typedef struct { u8 pad0[0x1A14]; u8 is_local; u8 pad1[0x2524 - 0x1A15]; s32 hero_moby; u8 pad2[0x2558 - 0x2528]; s32 client; } P_00666E48;
 extern P_00666E48 *D_L39_0024CE20_00666E48[8] __attribute__((section(".sdata")));
 __asm__(".extern D_L39_0024CE20_00666E48, 32");
 extern u8 D_001A5CD0[];
@@ -23,28 +23,31 @@ extern void func_L39_006683F8_00666E48(void *, s32);
 extern void func_L39_0066C5B0_00666E48(void);
 extern void func_L39_0066D3A8_00666E48(s32, s32);
 
-void func_L39_00666E48(s32 *a0) {
+/* Removes the multiplayer player who belongs to a departing client: marks his slot, shows a
+   message with the client's name, frees his hero and attachments, releases his vehicle seat and
+   hands over the units and level gubers that console owned. */
+void func_L39_00666E48(s32 *client) {
     s32 i;
-    P_00666E48 *p;
+    P_00666E48 *player;
     for (i = 0; i < 8; i++) {
         if (D_L39_0024CE20_00666E48[i] == 0) continue;
-        if (D_L39_0024CE20_00666E48[i]->x2558 == 0) continue;
-        if (D_L39_0024CE20_00666E48[i]->x2558 != (s32)a0) continue;
-        if (D_L39_0024CE20_00666E48[i]->b1A14 != 0 && func_00197548() != 0) continue;
-        p = D_L39_0024CE20_00666E48[i];
+        if (D_L39_0024CE20_00666E48[i]->client == 0) continue;
+        if (D_L39_0024CE20_00666E48[i]->client != (s32)client) continue;
+        if (D_L39_0024CE20_00666E48[i]->is_local != 0 && func_00197548() != 0) continue;
+        player = D_L39_0024CE20_00666E48[i];
         if (D_001A5CD0[0x7D5 + i] != 2) {
             D_001A5CD0[0x7D5 + i] = 2;
-            func_L39_006703B0_00666E48((s32)a0 + 0x1B0);
+            func_L39_006703B0_00666E48((s32)client + 0x1B0);
         }
-        func_L39_00640698_00666E48(p);
-        func_L39_0061C258_00666E48(p->x2524);
-        func_003C2880(p->x2524);
-        p->x2524 = 0;
-        p->x2558 = 0;
+        func_L39_00640698_00666E48(player);
+        func_L39_0061C258_00666E48(player->hero_moby);
+        func_003C2880(player->hero_moby);
+        player->hero_moby = 0;
+        player->client = 0;
         D_L39_0024CE20_00666E48[i] = 0;
-        func_L39_006683F8_00666E48(p, *a0);
+        func_L39_006683F8_00666E48(player, *client);
         func_L39_0066C5B0_00666E48();
-        func_L39_0066D3A8_00666E48(i, *a0);
+        func_L39_0066D3A8_00666E48(i, *client);
         return;
     }
 }
@@ -53,13 +56,16 @@ void func_L39_00666E48(s32 *a0) {
 LINKER_REMNANT("asm/levels", func_L39_00666F58);
 
 /* localdecomp:start func_L39_00666F68 */
+/* Always returns 0. */
 s32 func_L39_00666F68(void) {
     return 0;
 }
 /* localdecomp:end func_L39_00666F68 */
 
 /* localdecomp:start func_L39_00666F70 */
-s32 func_L39_00666F70(u8 *a0, s32 a1) {
-    return *(s32 *)(a0 + 0x32C) == a1;
+/* Returns 1 when the word at vehicle+0x32C, the team whose color the vehicle shows (-1 for
+   none), equals the given team. */
+s32 func_L39_00666F70(u8 *vehicle, s32 team) {
+    return *(s32 *)(vehicle + 0x32C) == team;
 }
 /* localdecomp:end func_L39_00666F70 */

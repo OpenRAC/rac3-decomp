@@ -10,6 +10,7 @@ extern void (*D_00226A00[])(s32);
 /* --- end of declarations from other files --- */
 
 /* localdecomp:start func_003AD270 */
+/* Does nothing (the draw routine for message boxes of kind 2). */
 s32 func_003AD270(void) {
 }
 /* localdecomp:end func_003AD270 */
@@ -21,24 +22,26 @@ extern S_00225980_003A7CD0_003A7CD0 D_00225900[];
 /* localdecomp:start func_003AD278 */
 /* from boot_elf's func_003AD630 */
 extern s32 func_003AD270();
-void func_003AD278(void *arg0) {
-    f32 temp_f20;
-    s32 temp_v1;
+/* Draws a visible message box according to its kind, with the view's field of view set to 0.62
+   while drawing. */
+void func_003AD278(void *box) {
+    f32 saved_fov;
+    s32 kind;
 
-    if (*(*(f32 **)((u8 *)(arg0) + 4)) != 0.0f) {
-        temp_f20 = D_00225900->fB0;
+    if (*(*(f32 **)((u8 *)(box) + 4)) != 0.0f) {
+        saved_fov = D_00225900->fB0;
         D_00225900->fB0 = 0.62f;
         func_003873C0();
-        temp_v1 = (*(s32 *)((u8 *)(arg0) + 0x1A8));
-        switch (temp_v1) {                          /* irregular */
+        kind = (*(s32 *)((u8 *)(box) + 0x1A8));
+        switch (kind) {                          /* irregular */
         case 0:
-            func_003ACC38(arg0);
+            func_003ACC38(box);
             break;
         case 2:
-            ((void (*)(void *))func_003AD270)(arg0);
+            ((void (*)(void *))func_003AD270)(box);
             break;
         }
-        D_00225900->fB0 = temp_f20;
+        D_00225900->fB0 = saved_fov;
         func_003873C0();
     }
 }

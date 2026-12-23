@@ -70,63 +70,66 @@ extern s16 *D_L01_0021DE20[];
 extern u8 *D_L01_001E001C_003B4D80;
 __asm__(".extern D_L01_001E001C_003B4D80, 16");
 
-void func_L01_003B4D80(u8 *a0, u8 *a1) {
-    s32 t;
-    s32 rem;
-    s32 mins;
-    s32 secs;
-    s32 diff;
-    u8 *n;
-    u8 *s;
-    s16 *q;
+/* Refreshes a timed round's HUD: writes the time left as minutes and seconds, rounding up, and
+   on level 26 also the remaining count (total minus done) of the member that spawns class
+   0x1D75. */
+void func_L01_003B4D80(u8 *moby, u8 *vars) {
+    s32 time_limit;
+    s32 frames_left;
+    s32 minutes;
+    s32 seconds;
+    s32 remaining;
+    u8 *node;
+    u8 *node_vars;
+    s16 *member;
 
-    t = *(s32 *)(a1 + 0x24);
-    if (t == 0) {
+    time_limit = *(s32 *)(vars + 0x24);
+    if (time_limit == 0) {
         return;
     }
-    rem = t * 50 - (D_L01_001DFB40_003B4D80 - *(s32 *)(*(u8 **)(*(u8 **)(a1 + 8) + 0x68) + 0x60));
-    if (rem < 0) {
-        rem = 0;
+    frames_left = time_limit * 50 - (D_L01_001DFB40_003B4D80 - *(s32 *)(*(u8 **)(*(u8 **)(vars + 8) + 0x68) + 0x60));
+    if (frames_left < 0) {
+        frames_left = 0;
     }
-    secs = rem / 50 % 60;
-    mins = rem / 3000;
-    if (rem % 50 != 0) {
-        secs++;
-        if (secs >= 60) {
-            mins++;
-            secs = 0;
+    seconds = frames_left / 50 % 60;
+    minutes = frames_left / 3000;
+    if (frames_left % 50 != 0) {
+        seconds++;
+        if (seconds >= 60) {
+            minutes++;
+            seconds = 0;
         }
     }
-    func_0011B2E8(D_L01_001E2130, D_L01_001DE728, mins < 10 ? D_L01_001DE738 : D_L01_001DE720, mins,
-                  secs < 10 ? D_L01_001DE738 : D_L01_001DE720, secs);
+    func_0011B2E8(D_L01_001E2130, D_L01_001DE728, minutes < 10 ? D_L01_001DE738 : D_L01_001DE720, minutes,
+                  seconds < 10 ? D_L01_001DE738 : D_L01_001DE720, seconds);
     func_L01_00516FD8(0x140004, D_L01_001E2130);
-    if (func_L01_003B4818(a0, a1) == 0) {
+    if (func_L01_003B4818(moby, vars) == 0) {
         return;
     }
     if ((u8 *)D_L01_001DE634 != 0) {
-        diff = 0;
-        for (n = (u8 *)D_L01_001DE634; n != 0; n = *(u8 **)(s + 0x58)) {
-            s = *(u8 **)(n + 0x68);
-            if (*(s32 *)s == 0x1D75) {
-                diff = *(s32 *)(s + 0xC0) - *(s32 *)(s + 0xC4);
+        remaining = 0;
+        for (node = (u8 *)D_L01_001DE634; node != 0; node = *(u8 **)(node_vars + 0x58)) {
+            node_vars = *(u8 **)(node + 0x68);
+            if (*(s32 *)node_vars == 0x1D75) {
+                remaining = *(s32 *)(node_vars + 0xC0) - *(s32 *)(node_vars + 0xC4);
                 break;
             }
         }
-        func_0011B2E8(D_L01_001E2170, D_L01_001DE740, diff);
+        func_0011B2E8(D_L01_001E2170, D_L01_001DE740, remaining);
         func_L01_00516FD8(0x140007, D_L01_001E2170);
     } else {
-        if (*(s32 *)(a1 + 0xC) != -1) {
-            diff = 0;
-            for (q = D_L01_0021DE20[*(s32 *)(a1 + 0xC)]; (*(s32 *)(a1 + 0xC) & 0xFF) != 0xFF && *(s32 *)(a1 + 0xC) <= D_L01_001E0058 && q != 0 && (q[-1] >= 0 || q == D_L01_0021DE20[*(s32 *)(a1 + 0xC)]); q++) {
-                n = D_L01_001E001C_003B4D80 + ((*(u16 *)q & 0x7FFF) << 8);
-                if (n == 0) break;
-                s = *(u8 **)(n + 0x68);
-                if (*(s32 *)s == 0x1D75) {
-                    diff = *(s32 *)(s + 0xC0) - *(s32 *)(s + 0xC4);
+        if (*(s32 *)(vars + 0xC) != -1) {
+            remaining = 0;
+            for (member = D_L01_0021DE20[*(s32 *)(vars + 0xC)]; (*(s32 *)(vars + 0xC) & 0xFF) != 0xFF && *(s32 *)(vars + 0xC) <= D_L01_001E0058 && member != 0 && (member[-1] >= 0 || member == D_L01_0021DE20[*(s32 *)(vars + 0xC)]); member++) {
+                node = D_L01_001E001C_003B4D80 + ((*(u16 *)member & 0x7FFF) << 8);
+                if (node == 0) break;
+                node_vars = *(u8 **)(node + 0x68);
+                if (*(s32 *)node_vars == 0x1D75) {
+                    remaining = *(s32 *)(node_vars + 0xC0) - *(s32 *)(node_vars + 0xC4);
                     break;
                 }
             }
-            func_0011B2E8(D_L01_001E2170, D_L01_001DE740, diff);
+            func_0011B2E8(D_L01_001E2170, D_L01_001DE740, remaining);
             func_L01_00516FD8(0x140007, D_L01_001E2170);
         } else {
             func_L01_00516FD8(0x140007, D_L01_001DE738);

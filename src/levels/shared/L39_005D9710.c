@@ -3,6 +3,7 @@
 /* localdecomp:start func_L39_005D9710 */
 extern u8 D_L39_0024362C;
 extern s32 func_L39_006121B0();
+/* Closes the match HUD: clears its open flag and releases GUI slot 25. */
 void func_L39_005D9710(void) {
     D_L39_0024362C = 0;
     func_L39_006121B0(25);
@@ -17,6 +18,8 @@ extern void func_L39_005D8E18();
 extern s32 D_L39_0024C288[2];
 extern s32 D_L39_0024C2A0;
 
+/* Returns the match HUD's screen record, setting up its open, close and update callbacks on
+   first use. */
 s32 func_L39_005D9730(s32 idx)
 {
     s32 *list[1];

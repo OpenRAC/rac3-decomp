@@ -47,78 +47,82 @@ extern void func_L01_004AA760(s32, void *);
 extern void func_003A56A0(void);
 extern void func_003A0EC0(s32, s32, s32, s32, s32);
 extern void func_L01_004450F0(void *, s32, s32);
-void func_L01_0032ADF0(M_32ADF0 *m) {
-    P_32ADF0 *p = (P_32ADF0 *)m->p68;
-    switch (m->b20) {
+/* Update for a moby that runs a ship flying along a spline during a camera flythrough: spawns
+   the ship moby and its parts, steers it from point to point while easing yaw and pitch, then
+   ends the sequence, changes screen and removes itself. Only one instance survives
+   (D_L01_001DCE20). */
+void func_L01_0032ADF0(M_32ADF0 *moby) {
+    P_32ADF0 *pvars = (P_32ADF0 *)moby->p68;
+    switch (moby->b20) {
     case 0:
     case 1: {
-        B_32ADF0 *b;
-        m->b30 = 0xFF;
+        B_32ADF0 *path;
+        moby->b30 = 0xFF;
         if (D_L01_001DCE20 != 0) {
-            func_003C2880(m);
+            func_003C2880(moby);
             return;
         }
         D_L01_001DCE20 = 1;
-        p->child = func_003C24B0(0xD54, 0x80);
-        func_L01_00456160(p->child, m);
-        func_003A56F8(p->child);
-        p->child->h32 = 0x28F;
-        b = D_L01_0021F6C0[p->w4];
-        p->child->pos = b->pts[0];
-        p->child->fF8 = func_0038D160(b->pts[1].x - m->pos.x, b->pts[1].y - m->pos.y);
-        func_0038D308(p->child->mC0, &p->child->fF0);
-        p->w10 = 1;
+        pvars->child = func_003C24B0(0xD54, 0x80);
+        func_L01_00456160(pvars->child, moby);
+        func_003A56F8(pvars->child);
+        pvars->child->h32 = 0x28F;
+        path = D_L01_0021F6C0[pvars->w4];
+        pvars->child->pos = path->pts[0];
+        pvars->child->fF8 = func_0038D160(path->pts[1].x - moby->pos.x, path->pts[1].y - moby->pos.y);
+        func_0038D308(pvars->child->mC0, &pvars->child->fF0);
+        pvars->w10 = 1;
         func_003A8220(D_L01_001EA954[0] + 0xF0000);
-        func_L01_004450F0(m, 2, -1);
+        func_L01_004450F0(moby, 2, -1);
         break;
     }
     case 2: {
-        B_32ADF0 *b;
-        f32 a, y, cy;
-        vu0_v4 d;
+        B_32ADF0 *path;
+        f32 reverse_yaw, pitch, cos_pitch;
+        vu0_v4 step;
         if (D_L01_001D6694 != 0) break;
-        if (func_L01_004561B8(m)) {
+        if (func_L01_004561B8(moby)) {
             func_L01_0045F328(0);
-            func_003A52A0(0, 0x35, m);
-            func_003A52A0(1, 4, m);
-            func_L01_003EC9E0(p->w0);
+            func_003A52A0(0, 0x35, moby);
+            func_003A52A0(1, 4, moby);
+            func_L01_003EC9E0(pvars->w0);
             D_L01_001DF950 = 1.5f;
         }
         func_L01_00452560(0, 5, 0, 1, 0, 0, 0);
         if (D_0016C580 != 0) D_0016C580->h34 |= 1;
-        a = func_0038DAB8(p->child->fF8, 3.1415927f);
-        y = p->child->fF4;
-        cy = func_0038D098(y);
-        D_L01_001E0E70.x = func_0038D098(a) * cy * 0.72f;
-        D_L01_001E0E70.y = func_0038D0B0(a) * cy * 0.72f;
-        D_L01_001E0E78[0] = func_0038D0B0(y) * 0.72f;
-        p->child->b95 = 0xFF;
-        func_L01_00404808(func_L01_004AD7A8, p->child);
-        b = D_L01_0021F6C0[p->w4];
-        if (func_0038CF38(&p->child->pos, &b->pts[p->w10]) < 0.75f) p->w10++;
-        if (b->n - 1 < p->w10) p->w10 = b->n - 1;
-        vec_sub_ba(&d, &b->pts[p->w10], &p->child->pos);
-        func_0038CF68(&d, &d, p->fC * 0.020000001f);
-        vec_add_ba(&p->child->pos, &p->child->pos, &d);
+        reverse_yaw = func_0038DAB8(pvars->child->fF8, 3.1415927f);
+        pitch = pvars->child->fF4;
+        cos_pitch = func_0038D098(pitch);
+        D_L01_001E0E70.x = func_0038D098(reverse_yaw) * cos_pitch * 0.72f;
+        D_L01_001E0E70.y = func_0038D0B0(reverse_yaw) * cos_pitch * 0.72f;
+        D_L01_001E0E78[0] = func_0038D0B0(pitch) * 0.72f;
+        pvars->child->b95 = 0xFF;
+        func_L01_00404808(func_L01_004AD7A8, pvars->child);
+        path = D_L01_0021F6C0[pvars->w4];
+        if (func_0038CF38(&pvars->child->pos, &path->pts[pvars->w10]) < 0.75f) pvars->w10++;
+        if (path->n - 1 < pvars->w10) pvars->w10 = path->n - 1;
+        vec_sub_ba(&step, &path->pts[pvars->w10], &pvars->child->pos);
+        func_0038CF68(&step, &step, pvars->fC * 0.020000001f);
+        vec_add_ba(&pvars->child->pos, &pvars->child->pos, &step);
         {
-            f32 *r = &p->child->fF8;
-            f32 t = func_0038D160(d.x, d.y);
-            func_L01_00448890(r, &p->f14, t, 0.0050265486f, 0.0050265486f, 0.25132743f, 0);
+            f32 *r = &pvars->child->fF8;
+            f32 t = func_0038D160(step.x, step.y);
+            func_L01_00448890(r, &pvars->f14, t, 0.0050265486f, 0.0050265486f, 0.25132743f, 0);
         }
         {
-            f32 *r = &p->child->fF4;
-            f32 t = -func_0038D160(func_0038CED8(&d), d.z);
-            func_L01_00448890(r, &p->f18, t, 0.0050265486f, 0.0050265486f, 0.25132743f, 0);
+            f32 *r = &pvars->child->fF4;
+            f32 t = -func_0038D160(func_0038CED8(&step), step.z);
+            func_L01_00448890(r, &pvars->f18, t, 0.0050265486f, 0.0050265486f, 0.25132743f, 0);
         }
-        func_003C7C38(p->child);
-        func_L01_0032B2C8((u8 *)p->child);
-        if (++m->h96 >= 0xB && func_L01_003ECA10(p->w0)) {
-            func_L01_004AA760(0, m);
-            func_L01_004AA760(1, m);
-            func_003C2880(p->child);
-            p->child = 0;
+        func_003C7C38(pvars->child);
+        func_L01_0032B2C8((u8 *)pvars->child);
+        if (++moby->h96 >= 0xB && func_L01_003ECA10(pvars->w0)) {
+            func_L01_004AA760(0, moby);
+            func_L01_004AA760(1, moby);
+            func_003C2880(pvars->child);
+            pvars->child = 0;
             func_003A56A0();
-            func_L01_004450F0(m, 3, -1);
+            func_L01_004450F0(moby, 3, -1);
         }
         break;
     }
@@ -127,13 +131,13 @@ void func_L01_0032ADF0(M_32ADF0 *m) {
         if (D_0016C580 != 0) D_0016C580->h34 &= ~1;
         D_L01_001DF950 = 1.5f;
         func_003A0EC0(6, 1, 3, 0, 0);
-        func_L01_004450F0(m, 4, -1);
+        func_L01_004450F0(moby, 4, -1);
         break;
     case 4:
-        func_003C2880(m);
+        func_003C2880(moby);
         break;
     }
-    if (p->child != 0) m->pos = p->child->pos;
+    if (pvars->child != 0) moby->pos = pvars->child->pos;
 }
 /* localdecomp:end func_L01_0032ADF0 */
 
@@ -144,23 +148,26 @@ extern S_A *D_L01_0023AC70[];
 extern void func_003C2EC0(void *, s32, f32 *);
 extern void func_003C48A8(void *, void *);
 extern void func_003C7DD8(void *);
-void func_L01_0032B2C8(u8 *a0) {
-    f32 v[16];
+/* Moves every part moby in the list D_L01_0023AC70 onto the given ship: copies its position and
+   joint 0's orientation, takes visibility and collision settings from each part's class, and
+   refreshes angles and bounds. */
+void func_L01_0032B2C8(u8 *ship) {
+    f32 joint_matrix[16];
     s32 i = 0;
     s32 j;
-    f32 *q;
+    f32 *row;
     if (D_L01_0023AC70[0] != 0) {
         do {
             D_L01_0023AC70[i]->h34 &= 0xffbe;
             D_L01_0023AC70[i]->h34 |= *(u16 *)(D_L01_0023AC70[i]->p24 + 0x44) & 0x1000;
             D_L01_0023AC70[i]->f98 = *(s32 *)(D_L01_0023AC70[i]->p24 + 0x10);
-            *(u128_t *)D_L01_0023AC70[i]->q10 = *(u128_t *)(a0 + 0x10);
-            func_003C2EC0(a0, 0, v);
-            for (j = 0, q = v; j < 3; j++) {
-                *(f32 *)((u8 *)D_L01_0023AC70[i] + (j << 4) + 0xc0) = q[0];
-                *(f32 *)((u8 *)D_L01_0023AC70[i] + (j << 4) + 0xc4) = q[1];
-                *(f32 *)((u8 *)D_L01_0023AC70[i] + (j << 4) + 0xc8) = q[2];
-                q += 4;
+            *(u128_t *)D_L01_0023AC70[i]->q10 = *(u128_t *)(ship + 0x10);
+            func_003C2EC0(ship, 0, joint_matrix);
+            for (j = 0, row = joint_matrix; j < 3; j++) {
+                *(f32 *)((u8 *)D_L01_0023AC70[i] + (j << 4) + 0xc0) = row[0];
+                *(f32 *)((u8 *)D_L01_0023AC70[i] + (j << 4) + 0xc4) = row[1];
+                *(f32 *)((u8 *)D_L01_0023AC70[i] + (j << 4) + 0xc8) = row[2];
+                row += 4;
             }
             func_003C48A8(&D_L01_0023AC70[i]->m[0], &D_L01_0023AC70[i]->m[12]);
             func_003C7DD8(D_L01_0023AC70[i]);

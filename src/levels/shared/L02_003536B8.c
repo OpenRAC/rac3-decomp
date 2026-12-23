@@ -48,7 +48,8 @@ extern void func_L02_003536B8(u8 *);
 
 /* localdecomp:start func_L02_003536B8 */
 extern void func_L02_003536D8(s32);
-void func_L02_003536B8(u8 *p) {
-    func_L02_003536D8(*(s32 *)(p + 0x68));
+/* Draw callback of the effect emitter: draws the splashes held in the moby's pvars. */
+void func_L02_003536B8(u8 *moby) {
+    func_L02_003536D8(*(s32 *)(moby + 0x68));
 }
 /* localdecomp:end func_L02_003536B8 */

@@ -20,80 +20,84 @@ extern f32 func_0038D160(f32, f32);
 extern f32 func_0038DBA0(f32, f32);
 extern s32 func_L39_005B8928(void *);
 
-/* reads an obfuscated 32-bit state stored as an index byte at q */
-static __inline__ s32 get_state_00639350(u8 *q) {
+/* Reads the protected state word whose one-byte handle is given (0 for an empty handle). */
+static __inline__ s32 get_state_00639350(u8 *handle) {
     Buf_00639350 buf;
-    u8 *b;
+    u8 *dst;
     s32 m;
     s32 k;
     s32 n;
     s32 i;
     long t;
 
-    t = *q;
+    t = *handle;
     if (t == 0) {
         return 0;
     }
-    n = *q;
+    n = *handle;
     m = n + 1;
-    k = ((s32)q - n) & 7;
-    b = buf.b;
+    k = ((s32)handle - n) & 7;
+    dst = buf.b;
     for (i = 0; i < 40; i += 5) {
-        *b++ = D_L39_004997E0[m + ((k + i) & 7) * 255];
+        *dst++ = D_L39_004997E0[m + ((k + i) & 7) * 255];
     }
-    buf.w[0] ^= (u32)q;
+    buf.w[0] ^= (u32)handle;
     buf.w[1] ^= buf.w[0];
     return buf.w[1];
 }
 
-f32 func_L39_00639350(u8 *o, void *pv, f32 a, f32 range, f32 hlim, f32 vlim, s32 *out) {
-    u8 *p = pv;
-    Vec_00639350 v;
+/* Scores a moby as a target for the hero; lower is better. The score is the distance, weighted
+   by the angle off the given yaw (the camera's in states 1 and 0x1D or with +0x24FE set), plus a
+   penalty for class category 9 or 0x16. rejected is set to 1 when the target is beyond range or
+   the angle limits. */
+f32 func_L39_00639350(u8 *hero, void *target_ptr, f32 yaw, f32 range, f32 max_angle, f32 max_pitch, s32 *rejected) {
+    u8 *target = target_ptr;
+    Vec_00639350 origin;
     f32 dist;
-    f32 h;
-    f32 vv;
-    f32 m;
-    f32 t;
-    f32 r;
+    f32 yaw_off;
+    f32 pitch_off;
+    f32 angle_off;
+    f32 cam_yaw_off;
+    f32 score;
 
-    *out = 0;
-    v.q = *(u128_00639350 *)(o + 0xA0);
-    if ((get_state_00639350(o + 0x19E4) ^ 0x14) == 0) {
-        v.f[2] = *(f32 *)(o + 0x2A8);
+    *rejected = 0;
+    origin.q = *(u128_00639350 *)(hero + 0xA0);
+    if ((get_state_00639350(hero + 0x19E4) ^ 0x14) == 0) {
+        origin.f[2] = *(f32 *)(hero + 0x2A8);
     }
-    dist = func_0038CF00(&v, p + 0x10);
+    dist = func_0038CF00(&origin, target + 0x10);
     if (range < dist) {
-        *out = 1;
+        *rejected = 1;
     }
-    h = func_0038DBA0(func_0038D160(*(f32 *)(p + 0x10) - v.f[0], *(f32 *)(p + 0x14) - v.f[1]), a);
-    m = h;
-    vv = func_0038DBA0(func_0038D160(func_0038CF38(&v, p + 0x10), *(f32 *)(p + 0x18) - v.f[2]), 0.0f);
-    if ((get_state_00639350(o + 0x19E4) ^ 1) == 0 || (get_state_00639350(o + 0x19E4) ^ 0x1D) == 0 || o[0x24FE] != 0) {
-        t = func_0038DBA0(func_0038D160(*(f32 *)(p + 0x10) - *(f32 *)(o + 0x23A0),
-                                        *(f32 *)(p + 0x14) - *(f32 *)(o + 0x23A4)),
-                          *(f32 *)(o + 0x23B8));
-        vv = func_0038DBA0(func_0038D160(func_0038CF38(o + 0x23A0, p + 0x10),
-                                         *(f32 *)(p + 0x18) - *(f32 *)(o + 0x23A8)),
-                           -*(f32 *)(o + 0x23B4));
-        m = vv;
-        h = t + vv;
-        if (vv < t) {
-            m = t;
+    yaw_off = func_0038DBA0(func_0038D160(*(f32 *)(target + 0x10) - origin.f[0], *(f32 *)(target + 0x14) - origin.f[1]), yaw);
+    angle_off = yaw_off;
+    pitch_off = func_0038DBA0(func_0038D160(func_0038CF38(&origin, target + 0x10), *(f32 *)(target + 0x18) - origin.f[2]), 0.0f);
+    if ((get_state_00639350(hero + 0x19E4) ^ 1) == 0 || (get_state_00639350(hero + 0x19E4) ^ 0x1D) == 0 || hero[0x24FE] != 0) {
+        cam_yaw_off = func_0038DBA0(func_0038D160(*(f32 *)(target + 0x10) - *(f32 *)(hero + 0x23A0),
+                                        *(f32 *)(target + 0x14) - *(f32 *)(hero + 0x23A4)),
+                          *(f32 *)(hero + 0x23B8));
+        pitch_off = func_0038DBA0(func_0038D160(func_0038CF38(hero + 0x23A0, target + 0x10),
+                                         *(f32 *)(target + 0x18) - *(f32 *)(hero + 0x23A8)),
+                           -*(f32 *)(hero + 0x23B4));
+        angle_off = pitch_off;
+        yaw_off = cam_yaw_off + pitch_off;
+        if (pitch_off < cam_yaw_off) {
+            angle_off = cam_yaw_off;
         }
     }
-    if (0.0f < hlim && hlim < m) {
-        *out = 1;
+    if (0.0f < max_angle && max_angle < angle_off) {
+        *rejected = 1;
     }
-    if (0.0f < vlim && vlim < vv) {
-        *out = 1;
+    if (0.0f < max_pitch && max_pitch < pitch_off) {
+        *rejected = 1;
     }
-    r = dist + h * dist;
-    if (func_L39_005B8928(p) != 0) {
-        r += range * 0.8f;
-    } else if (p != 0 && *(u8 **)(p + 0x24) != 0 && (*(u8 **)(p + 0x24))[0x46] == 0x16) {
-        r += range * 0.8f;
+    score = dist + yaw_off * dist;
+    if (func_L39_005B8928(target) != 0) {
+        score += range * 0.8f;
+    } else if (target != 0 && *(u8 **)(target + 0x24) != 0 && (*(u8 **)(target + 0x24))[0x46] == 0x16) {
+        score += range * 0.8f;
     }
-    return r;
+    return score;
 }
 /* localdecomp:end func_L39_00639350 */
 
@@ -120,86 +124,89 @@ extern f32 func_0038D160(f32, f32);
 extern f32 func_0038DBA0(f32, f32);
 extern s32 func_L39_005B8928(void *);
 
-/* reads an obfuscated 32-bit state stored as an index byte at q */
-static __inline__ s32 get_state_00639740(u8 *q) {
+/* Reads the protected state word whose one-byte handle is given (0 for an empty handle). */
+static __inline__ s32 get_state_00639740(u8 *handle) {
     Buf_00639740 buf;
-    u8 *b;
+    u8 *dst;
     s32 m;
     s32 k;
     s32 n;
     s32 i;
     long t;
 
-    t = *q;
+    t = *handle;
     if (t == 0) {
         return 0;
     }
-    n = *q;
+    n = *handle;
     m = n + 1;
-    k = ((s32)q - n) & 7;
-    b = buf.b;
+    k = ((s32)handle - n) & 7;
+    dst = buf.b;
     for (i = 0; i < 40; i += 5) {
-        *b++ = D_L39_004997E0[m + ((k + i) & 7) * 255];
+        *dst++ = D_L39_004997E0[m + ((k + i) & 7) * 255];
     }
-    buf.w[0] ^= (u32)q;
+    buf.w[0] ^= (u32)handle;
     buf.w[1] ^= buf.w[0];
     return buf.w[1];
 }
 
-f32 func_L39_00639740(u8 *o, u8 *p, void *dir, f32 range, f32 hlim, f32 vlim, s32 *out, void *mtx) {
-    Vec_00639740 v;
+/* Gravity-frame form of func_L39_00639350: angles are measured in the hero's local frame (+0x60)
+   against a direction, or in the camera's frame (mtx) in the camera-aimed states. Returns the
+   score and sets rejected when out of range or angle. */
+f32 func_L39_00639740(u8 *hero, u8 *target, void *direction, f32 range, f32 max_angle, f32 max_pitch, s32 *rejected, void *mtx) {
+    Vec_00639740 origin;
     f32 dist;
-    f32 h;
-    f32 vv;
-    f32 m;
+    f32 yaw_off;
+    f32 pitch_off;
+    f32 angle_off;
     f32 t;
-    f32 r;
+    f32 score;
 
-    *out = 0;
-    v.q = *(u128_00639740 *)(o + 0xA0);
-    if ((get_state_00639740(o + 0x19E4) ^ 0x14) == 0 && 0.0f < *(f32 *)(o + 0x2A8)) {
-        v.q = *(u128_00639740 *)(o + 0x260);
+    *rejected = 0;
+    origin.q = *(u128_00639740 *)(hero + 0xA0);
+    if ((get_state_00639740(hero + 0x19E4) ^ 0x14) == 0 && 0.0f < *(f32 *)(hero + 0x2A8)) {
+        origin.q = *(u128_00639740 *)(hero + 0x260);
     }
-    dist = func_0038CF00(&v, p + 0x10);
+    dist = func_0038CF00(&origin, target + 0x10);
     if (range < dist) {
-        *out = 1;
+        *rejected = 1;
     }
     {
         Vec_00639740 d;
         Vec_00639740 e;
-        vec_sub_ba(&d, p + 0x10, &v);
-        func_0038D028(&d, &d, o + 0x60);
-        e.q = *(u128_00639740 *)dir;
-        func_0038D028(&e, &e, o + 0x60);
+        vec_sub_ba(&d, target + 0x10, &origin);
+        func_0038D028(&d, &d, hero + 0x60);
+        e.q = *(u128_00639740 *)direction;
+        func_0038D028(&e, &e, hero + 0x60);
         t = func_0038D160(d.f[0], d.f[1]);
-        h = func_0038DBA0(t, func_0038D160(e.f[0], e.f[1]));
-        m = h;
-        vv = func_0038D160(func_0038CED8(&d), d.f[2]);
+        yaw_off = func_0038DBA0(t, func_0038D160(e.f[0], e.f[1]));
+        angle_off = yaw_off;
+        pitch_off = func_0038D160(func_0038CED8(&d), d.f[2]);
     }
-    if ((get_state_00639740(o + 0x19E4) ^ 1) == 0 || (get_state_00639740(o + 0x19E4) ^ 0x1D) == 0 ||
-        o[0x24FE] != 0) {
+    if ((get_state_00639740(hero + 0x19E4) ^ 1) == 0 || (get_state_00639740(hero + 0x19E4) ^ 0x1D) == 0 ||
+        hero[0x24FE] != 0) {
         Vec_00639740 w;
-        vec_sub_ba(&w, p + 0x10, o + 0x23A0);
+        vec_sub_ba(&w, target + 0x10, hero + 0x23A0);
         func_0038D028(&w, &w, mtx);
         t = func_0038D160(w.f[0], w.f[1]);
-        vv = func_0038D160(func_0038CED8(&w), w.f[2]);
-        m = vv;
-        h = t + vv;
-        if (vv < t) {
-            m = t;
+        pitch_off = func_0038D160(func_0038CED8(&w), w.f[2]);
+        angle_off = pitch_off;
+        yaw_off = t + pitch_off;
+        if (pitch_off < t) {
+            angle_off = t;
         }
     }
-    if (0.0f < hlim && hlim < m) {
-        *out = 1;
+    if (0.0f < max_angle && max_angle < angle_off) {
+        *rejected = 1;
     }
-    if (0.0f < vlim && vlim < vv) {
-        *out = 1;
+    if (0.0f < max_pitch && max_pitch < pitch_off) {
+        *rejected = 1;
     }
-    r = dist + h * dist;
-    if (func_L39_005B8928(p) != 0) {
-        r += range * 0.8f;
+    score = dist + yaw_off * dist;
+    if (func_L39_005B8928(target) != 0) {
+        score += range * 0.8f;
     }
-    return r;
+    return score;
 }
 /* localdecomp:end func_L39_00639740 */
 
@@ -214,56 +221,59 @@ extern s32 func_003D3CB0(void *, void *, s32, void *, s32);
 extern f32 func_L39_00639740(u8 *, u8 *, void *, f32, f32, f32, s32 *, void *);
 extern f32 func_L39_00639350(u8 *, void *, f32, f32, f32, f32, s32 *);
 
-u8 *func_L39_00639B70(u8 *obj, f32 a, f32 b, f32 c, f32 d, void *v, s32 key, s32 flag) {
+/* Returns the best target for the hero among the targetable mobys (flag 0x1000), or 0: keeps the
+   lowest score within the range and angle limits, optionally only one class category (key;
+   category 5 also needs a nonzero damage record) and only targets in line of sight. */
+u8 *func_L39_00639B70(u8 *hero, f32 range, f32 yaw, f32 max_angle, f32 max_pitch, void *direction, s32 category, s32 need_sight) {
     u8 buf[0x40];
     vu0_v4 from;
     vu0_v4 to;
     s32 out;
     u8 *best;
-    f32 bestd;
-    f32 dist;
-    u8 *m;
-    u8 **pp;
+    f32 best_score;
+    f32 score;
+    u8 *moby;
+    u8 **list;
 
     best = 0;
-    bestd = 1.0e8f;
-    if (obj[0x1A06] != 0) {
-        func_0038D5B0(buf, obj + 0x23C0);
+    best_score = 1.0e8f;
+    if (hero[0x1A06] != 0) {
+        func_0038D5B0(buf, hero + 0x23C0);
     }
-    for (pp = D_L39_00292C20; (m = *pp) != 0; pp++) {
-        if (key != -1 && (*(u8 **)(m + 0x24))[0x46] != key) {
+    for (list = D_L39_00292C20; (moby = *list) != 0; list++) {
+        if (category != -1 && (*(u8 **)(moby + 0x24))[0x46] != category) {
             continue;
         }
-        if (key == 5) {
-            f32 *h = func_00382348(m);
+        if (category == 5) {
+            f32 *h = func_00382348(moby);
             if (h == 0 || *h == 0.0f) {
                 continue;
             }
         }
-        if (!(*(u16 *)(m + 0x34) & 0x1000)) {
+        if (!(*(u16 *)(moby + 0x34) & 0x1000)) {
             continue;
         }
-        if (obj[0x1A06] != 0) {
-            dist = func_L39_00639740(obj, m, v, a, c, d, &out, buf);
+        if (hero[0x1A06] != 0) {
+            score = func_L39_00639740(hero, moby, direction, range, max_angle, max_pitch, &out, buf);
         } else {
-            dist = func_L39_00639350(obj, m, b, a, c, d, &out);
+            score = func_L39_00639350(hero, moby, yaw, range, max_angle, max_pitch, &out);
         }
         if (out != 0) {
             continue;
         }
-        if (!(dist < bestd)) {
+        if (!(score < best_score)) {
             continue;
         }
-        if (flag != 0) {
-            from = *(vu0_v4 *)(obj + 0xE0);
-            func_0038CF68(&to, m + 0xE0, 1.0f);
-            vec_add_ab(&to, &to, m + 0x10);
+        if (need_sight != 0) {
+            from = *(vu0_v4 *)(hero + 0xE0);
+            func_0038CF68(&to, moby + 0xE0, 1.0f);
+            vec_add_ab(&to, &to, moby + 0x10);
             if (func_003D3CB0(&from, &to, 2, 0, 0) != 0) {
                 continue;
             }
         }
-        bestd = dist;
-        best = m;
+        best_score = score;
+        best = moby;
     }
     return best;
 }
@@ -284,62 +294,65 @@ extern G_00639D90 D_001A5810;
 extern s32 D_L39_00241128;
 __asm__(".extern D_L39_00241128, 16");
 
-/* reads an obfuscated 32-bit state stored as an index byte at q */
-static __inline__ s32 get_state_00639D90(u8 *q) {
+/* Reads the protected state word whose one-byte handle is given (0 for an empty handle). */
+static __inline__ s32 get_state_00639D90(u8 *handle) {
     Buf_00639D90 buf;
-    u8 *b;
+    u8 *dst;
     s32 m;
     s32 k;
     s32 n;
     s32 i;
     long t;
 
-    t = *q;
+    t = *handle;
     if (t == 0) {
         return 0;
     }
-    n = *q;
+    n = *handle;
     m = n + 1;
-    k = ((s32)q - n) & 7;
-    b = buf.b;
+    k = ((s32)handle - n) & 7;
+    dst = buf.b;
     for (i = 0; i < 40; i += 5) {
-        *b++ = D_L39_004997E0[m + ((k + i) & 7) * 255];
+        *dst++ = D_L39_004997E0[m + ((k + i) & 7) * 255];
     }
-    buf.w[0] ^= (u32)q;
+    buf.w[0] ^= (u32)handle;
     buf.w[1] ^= buf.w[0];
     return buf.w[1];
 }
 
-s32 func_L39_00639D90(void *obj) {
-    u8 *o = (u8 *)obj;
-    u8 *e;
+/* Returns the player's setting byte at D_001A5810+0xA4 (probably the camera or strafe control
+   option), or 0 when it cannot apply now: +0x35C set, game mode 2 or 6, a camera target of type
+   5, or hero states 0x71, 0x31, 0x1C and 0x8E. */
+s32 func_L39_00639D90(void *hero_ptr) {
+    u8 *hero = (u8 *)hero_ptr;
+    u8 *cam_target;
 
-    if (D_001A5810.bA4[*(s32 *)(o + 0x2544)] == 0) {
+    if (D_001A5810.bA4[*(s32 *)(hero + 0x2544)] == 0) {
         return 0;
     }
-    if (*(s32 *)(o + 0x35C) != 0) {
+    if (*(s32 *)(hero + 0x35C) != 0) {
         return 0;
     }
     if (D_L39_00241128 == 2 || D_L39_00241128 == 6) {
         return 0;
     }
-    if (o[0x1A14] != 0) {
-        e = *(u8 **)(*(u8 **)(o + 0x2530) + 0x50);
-        if (e != 0 && *(s16 *)(e + 0x86) == 5) {
+    if (hero[0x1A14] != 0) {
+        cam_target = *(u8 **)(*(u8 **)(hero + 0x2530) + 0x50);
+        if (cam_target != 0 && *(s16 *)(cam_target + 0x86) == 5) {
             return 0;
         }
     }
-    if ((get_state_00639D90(o + 0x19E4) ^ 0x71) == 0) {
+    if ((get_state_00639D90(hero + 0x19E4) ^ 0x71) == 0) {
         return 0;
     }
-    if ((get_state_00639D90(o + 0x19E4) ^ 0x31) == 0) {
+    if ((get_state_00639D90(hero + 0x19E4) ^ 0x31) == 0) {
         return 0;
     }
-    if ((get_state_00639D90(o + 0x19E4) ^ 0x1C) == 0) {
+    if ((get_state_00639D90(hero + 0x19E4) ^ 0x1C) == 0) {
         return 0;
     }
-    if ((get_state_00639D90(o + 0x19E4) ^ 0x8E) != 0) {
-        return D_001A5810.bA4[*(s32 *)(o + 0x2544)];
+    if ((get_state_00639D90(hero + 0x19E4) ^ 0x8E) != 0) {
+        return D_001A5810.bA4[*(s32 *)(hero + 0x2544)];
     } else {
         return 0;
     }

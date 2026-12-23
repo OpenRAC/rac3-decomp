@@ -11,6 +11,9 @@ extern u8 D_00142693[];
 extern s32 D_L06_001D9358;
 __asm__(".extern D_L06_001D9358, 4");
 
+/* Recomputes the flag of every entry in the table D_L06_002EA8D8: a bit of D_142BA0 (kinds 0 and
+   2), all bits of a zero-ended list (kind 1), D_00142693 (kind 3) or always (others).
+   D_L06_001D9358, when nonzero, also sets it. */
 void func_L06_00480FA8(void) {
     s32 i = 0;
     s32 n;

@@ -81,97 +81,100 @@ typedef struct {
 extern s16 *D_L01_0021DE20[];
 extern s32 D_L01_001E0058;
 
-void func_L01_003B56B8(u8 *a0, u8 *a1) {
-    V_003B56B8 *s = (V_003B56B8 *)a1;
-    s16 *q;
-    u8 *m;
-    s32 n;
-    s32 total;
+/* Sets up an enemy spawner from its placement data: computes the total spawn budget (-1 for
+   endless), counts and compacts its two sets of spawn points, fills in default shares for the
+   first set and enters state 1. */
+void func_L01_003B56B8(u8 *self, u8 *pvars) {
+    V_003B56B8 *spawner = (V_003B56B8 *)pvars;
+    s16 *entry;
+    u8 *member;
+    s32 first_set_count;
+    s32 second_set_count;
     s32 i;
 
-    a0[0x30] = 0xFF;
-    s->wBC = s->w10;
-    if (s->w30 < 0) {
-        s->wBC = -1;
+    self[0x30] = 0xFF;
+    spawner->wBC = spawner->w10;
+    if (spawner->w30 < 0) {
+        spawner->wBC = -1;
     } else {
-        s->wBC += s->w30;
+        spawner->wBC += spawner->w30;
     }
-    n = 0;
-    if (s->w4 != -1) {
-        q = D_L01_0021DE20[s->w4];
-        while ((s->w4 & 0xFF) != 0xFF && s->w4 <= D_L01_001E0058 && q != 0 && (q[-1] >= 0 || q == D_L01_0021DE20[s->w4])) {
-            m = D_L01_001E001C + ((*(u16 *)q & 0x7FFF) << 8);
-            if (m == 0) break;
-            n++;
-            q++;
+    first_set_count = 0;
+    if (spawner->w4 != -1) {
+        entry = D_L01_0021DE20[spawner->w4];
+        while ((spawner->w4 & 0xFF) != 0xFF && spawner->w4 <= D_L01_001E0058 && entry != 0 && (entry[-1] >= 0 || entry == D_L01_0021DE20[spawner->w4])) {
+            member = D_L01_001E001C + ((*(u16 *)entry & 0x7FFF) << 8);
+            if (member == 0) break;
+            first_set_count++;
+            entry++;
         }
     }
-    s->wB0 = n;
-    if (s->w8 != -1) n++;
-    s->wB4 = n;
-    total = 0;
-    s->wC8 = 0;
-    s->wCC = 0;
+    spawner->wB0 = first_set_count;
+    if (spawner->w8 != -1) first_set_count++;
+    spawner->wB4 = first_set_count;
+    second_set_count = 0;
+    spawner->wC8 = 0;
+    spawner->wCC = 0;
     for (i = 0; i < 4; i++) {
-        s->a100[i] = 0;
-        if (s->aD0[i] != -1) {
-            q = D_L01_0021DE20[s->aD0[i]];
-            while ((s->aD0[i] & 0xFF) != 0xFF && s->aD0[i] <= D_L01_001E0058 && q != 0 && (q[-1] >= 0 || q == D_L01_0021DE20[s->aD0[i]])) {
-                m = D_L01_001E001C + ((*(u16 *)q & 0x7FFF) << 8);
-                if (m == 0) break;
-                s->a100[i]++;
-                q++;
+        spawner->a100[i] = 0;
+        if (spawner->aD0[i] != -1) {
+            entry = D_L01_0021DE20[spawner->aD0[i]];
+            while ((spawner->aD0[i] & 0xFF) != 0xFF && spawner->aD0[i] <= D_L01_001E0058 && entry != 0 && (entry[-1] >= 0 || entry == D_L01_0021DE20[spawner->aD0[i]])) {
+                member = D_L01_001E001C + ((*(u16 *)entry & 0x7FFF) << 8);
+                if (member == 0) break;
+                spawner->a100[i]++;
+                entry++;
             }
-            total += s->a100[i];
-            if (s->wC8 < i) {
-                s->aD0[s->wC8] = s->aD0[i];
-                s->aD0[i] = -1;
-                s->a100[s->wC8] = s->a100[i];
-                s->a100[i] = 0;
+            second_set_count += spawner->a100[i];
+            if (spawner->wC8 < i) {
+                spawner->aD0[spawner->wC8] = spawner->aD0[i];
+                spawner->aD0[i] = -1;
+                spawner->a100[spawner->wC8] = spawner->a100[i];
+                spawner->a100[i] = 0;
             }
-            s->wC8++;
+            spawner->wC8++;
         }
-        if (s->aE0[i] != -1) {
-            total++;
-            if (s->wCC < i) {
-                s->aE0[s->wCC] = s->aE0[i];
-                s->aE0[i] = -1;
+        if (spawner->aE0[i] != -1) {
+            second_set_count++;
+            if (spawner->wCC < i) {
+                spawner->aE0[spawner->wCC] = spawner->aE0[i];
+                spawner->aE0[i] = -1;
             }
-            s->wCC++;
+            spawner->wCC++;
         }
     }
-    s->wB8 = total;
-    if (s->fC < 0.0f) {
-        if (total == 0) {
-            s->fC = 1.0f;
+    spawner->wB8 = second_set_count;
+    if (spawner->fC < 0.0f) {
+        if (second_set_count == 0) {
+            spawner->fC = 1.0f;
         } else {
-            s->fC = (f32)n / (f32)(n + total);
-            if (s->fC > 1.0f) {
-                s->fC = 1.0f;
-            } else if (s->fC < 0.0f) {
-                s->fC = 0.0f;
+            spawner->fC = (f32)first_set_count / (f32)(first_set_count + second_set_count);
+            if (spawner->fC > 1.0f) {
+                spawner->fC = 1.0f;
+            } else if (spawner->fC < 0.0f) {
+                spawner->fC = 0.0f;
             }
         }
-    } else if (s->fC > 1.0f) {
-        s->fC = 1.0f;
+    } else if (spawner->fC > 1.0f) {
+        spawner->fC = 1.0f;
     }
-    if (s->f14 < 0.0f) {
-        if (total == 0) {
-            s->f14 = 1.0f;
+    if (spawner->f14 < 0.0f) {
+        if (second_set_count == 0) {
+            spawner->f14 = 1.0f;
         } else {
-            s->f14 = (f32)n / (f32)(n + total);
-            if (s->f14 > 1.0f) {
-                s->f14 = 1.0f;
-            } else if (s->f14 < 0.0f) {
-                s->f14 = 0.0f;
+            spawner->f14 = (f32)first_set_count / (f32)(first_set_count + second_set_count);
+            if (spawner->f14 > 1.0f) {
+                spawner->f14 = 1.0f;
+            } else if (spawner->f14 < 0.0f) {
+                spawner->f14 = 0.0f;
             }
         }
-    } else if (s->f14 > 1.0f) {
-        s->f14 = 1.0f;
+    } else if (spawner->f14 > 1.0f) {
+        spawner->f14 = 1.0f;
     }
-    s->w54 = 0;
-    s->w58 = 0;
-    s->w78 = 0;
-    ((void (*)(u8 *, s32, s32))func_L01_004450F0)(a0, 1, -1);
+    spawner->w54 = 0;
+    spawner->w58 = 0;
+    spawner->w78 = 0;
+    ((void (*)(u8 *, s32, s32))func_L01_004450F0)(self, 1, -1);
 }
 /* localdecomp:end func_L01_003B56B8 */

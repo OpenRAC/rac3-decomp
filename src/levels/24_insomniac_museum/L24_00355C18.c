@@ -22,90 +22,93 @@ extern f32 D_L24_001DD57C;
 extern f32 D_L24_001DD588;
 extern f32 D_L24_001DD58C;
 
-void func_L24_00355C18(u8 *obj, s32 anim, s32 idle, u8 **slots, s32 n, f32 size) {
-    f32 v[4];
-    s32 i;
-    s32 p;
-    s32 j;
-    u32 btn;
-    u8 *m;
-    f32 fx;
-    f32 fy;
-    f32 rx;
-    f32 ry;
-    s32 ix;
-    s32 iy;
+/* Lets a controller drive a minigame character: the d-pad moves and turns it, playing the walk
+   or idle animation, and cross spawns an item into a free slot, snapped to the nearest grid
+   cell. The character's class selects which player's controller is read. */
+void func_L24_00355C18(u8 *moby, s32 walk_anim, s32 idle_anim, u8 **items, s32 max_items, f32 item_value) {
+    f32 move[4];
+    s32 player;
+    s32 port;
+    s32 slot;
+    u32 held;
+    u8 *item;
+    f32 grid_x;
+    f32 grid_y;
+    f32 frac_x;
+    f32 frac_y;
+    s32 cell_x;
+    s32 cell_y;
 
-    i = 0;
-    if (obj == 0) {
+    player = 0;
+    if (moby == 0) {
         return;
     }
-    qzero(v);
-    switch (*(s16 *)(obj + 0xAA)) {
+    qzero(move);
+    switch (*(s16 *)(moby + 0xAA)) {
     case 0x1B95:
-        i = 0;
+        player = 0;
         break;
     case 0x1B96:
-        i = 1;
+        player = 1;
         break;
     case 0x1B97:
-        i = 2;
+        player = 2;
         break;
     case 0x1B9A:
-        i = 3;
+        player = 3;
         break;
     }
-    p = D_L24_001E0FD0[i];
-    if (p == -1) {
+    port = D_L24_001E0FD0[player];
+    if (port == -1) {
         return;
     }
-    i = p;
-    btn = (D_001CD0C0 + i)->held;
-    if (btn & 0x1000) {
-        v[1] = v[1] - D_L24_001DD57C;
-        *(f32 *)(obj + 0xF8) = -1.5707964f;
-    } else if (btn & 0x4000) {
-        v[1] = v[1] + D_L24_001DD57C;
-        *(f32 *)(obj + 0xF8) = 1.5707964f;
-    } else if (btn & 0x8000) {
-        v[0] = v[0] + D_L24_001DD57C;
-        *(f32 *)(obj + 0xF8) = 0.0f;
-    } else if (btn & 0x2000) {
-        v[0] = v[0] - D_L24_001DD57C;
-        *(f32 *)(obj + 0xF8) = 3.1415927f;
+    player = port;
+    held = (D_001CD0C0 + player)->held;
+    if (held & 0x1000) {
+        move[1] = move[1] - D_L24_001DD57C;
+        *(f32 *)(moby + 0xF8) = -1.5707964f;
+    } else if (held & 0x4000) {
+        move[1] = move[1] + D_L24_001DD57C;
+        *(f32 *)(moby + 0xF8) = 1.5707964f;
+    } else if (held & 0x8000) {
+        move[0] = move[0] + D_L24_001DD57C;
+        *(f32 *)(moby + 0xF8) = 0.0f;
+    } else if (held & 0x2000) {
+        move[0] = move[0] - D_L24_001DD57C;
+        *(f32 *)(moby + 0xF8) = 3.1415927f;
     }
-    if ((D_001CD0C0 + i)->held & 0xF000) {
-        if (obj[0x43] != anim) {
-            func_003C3A10(obj, anim, 0, 3);
+    if ((D_001CD0C0 + player)->held & 0xF000) {
+        if (moby[0x43] != walk_anim) {
+            func_003C3A10(moby, walk_anim, 0, 3);
         }
-        func_L01_0045AA30(obj, v);
-    } else if (obj[0x43] != idle) {
-        func_003C3A10(obj, idle, 0, 3);
+        func_L01_0045AA30(moby, move);
+    } else if (moby[0x43] != idle_anim) {
+        func_003C3A10(moby, idle_anim, 0, 3);
     }
-    if ((D_001CD0C0 + i)->pressed & 0x40) {
-        for (j = 0; j < n; j++) {
-            if (slots[j] == 0) {
-                slots[j] = func_L24_003B87F0(obj, size);
-                if (slots[j] != 0) {
-                    fx = (*(f32 *)(slots[j] + 0x10) - D_L24_001DD588) / D_L24_001DD578;
-                    fy = (*(f32 *)(slots[j] + 0x14) - D_L24_001DD58C) / D_L24_001DD578;
-                    rx = fx - cvtsw_asm(cvtws_asm(fx));
-                    ry = fy - cvtsw_asm(cvtws_asm(fy));
-                    ix = (s32)((fx - rx) + 0.0001f);
-                    iy = (s32)((fy - ry) + 0.0001f);
-                    if (0.5f < rx) {
-                        *(f32 *)(slots[j] + 0x10) = D_L24_001DD588 + D_L24_001DD578 * (f32)(ix + 1);
+    if ((D_001CD0C0 + player)->pressed & 0x40) {
+        for (slot = 0; slot < max_items; slot++) {
+            if (items[slot] == 0) {
+                items[slot] = func_L24_003B87F0(moby, item_value);
+                if (items[slot] != 0) {
+                    grid_x = (*(f32 *)(items[slot] + 0x10) - D_L24_001DD588) / D_L24_001DD578;
+                    grid_y = (*(f32 *)(items[slot] + 0x14) - D_L24_001DD58C) / D_L24_001DD578;
+                    frac_x = grid_x - cvtsw_asm(cvtws_asm(grid_x));
+                    frac_y = grid_y - cvtsw_asm(cvtws_asm(grid_y));
+                    cell_x = (s32)((grid_x - frac_x) + 0.0001f);
+                    cell_y = (s32)((grid_y - frac_y) + 0.0001f);
+                    if (0.5f < frac_x) {
+                        *(f32 *)(items[slot] + 0x10) = D_L24_001DD588 + D_L24_001DD578 * (f32)(cell_x + 1);
                     } else {
-                        *(f32 *)(slots[j] + 0x10) = D_L24_001DD588 + D_L24_001DD578 * (f32)ix;
+                        *(f32 *)(items[slot] + 0x10) = D_L24_001DD588 + D_L24_001DD578 * (f32)cell_x;
                     }
-                    m = slots[j];
-                    if (0.5f < ry) {
-                        *(f32 *)(m + 0x14) = D_L24_001DD58C + D_L24_001DD578 * (f32)(iy + 1);
+                    item = items[slot];
+                    if (0.5f < frac_y) {
+                        *(f32 *)(item + 0x14) = D_L24_001DD58C + D_L24_001DD578 * (f32)(cell_y + 1);
                     } else {
-                        *(f32 *)(m + 0x14) = D_L24_001DD58C + D_L24_001DD578 * (f32)iy;
+                        *(f32 *)(item + 0x14) = D_L24_001DD58C + D_L24_001DD578 * (f32)cell_y;
                     }
-                    *(s32 *)(slots[j] + 0x98) = 0;
-                    j = n;
+                    *(s32 *)(items[slot] + 0x98) = 0;
+                    slot = max_items;
                 }
             }
         }

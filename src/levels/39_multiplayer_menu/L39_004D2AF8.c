@@ -14,40 +14,40 @@ extern s32 func_L39_004D0C78(void);
 /* dnas_build_challenge_reply: Build the reply from input, report and challenge. Write the
  * response and its tag. Return zero or -1. */
 s32 func_L39_004D2AF8(u8 *input, u8 *report, u8 *challenge, u8 *response, u8 *tag) {
-    u8 iv[16];
-    u8 msg[128];
-    u8 data[1024];
-    u8 key[32];
-    u8 key2[32];
-    u32 len;
-    u32 len2;
+    u8 challenge_data[16];
+    u8 reply_block[128];
+    u8 record[1024];
+    u8 report_digest[32];
+    u8 record_key[32];
+    u32 record_size;
+    u32 reply_size;
     s32 ret = -1;
     u32 i;
     u32 j;
     u32 k;
-    u8 *enc;
-    u8 *kp;
+    u8 *challenge_block;
+    u8 *wrapped_key;
 
     DNAS_BEGIN(func_L39_004D2AF8, 0, func_L39_004F7890);
-    enc = challenge + 0x20;
-    kp = challenge + 0xA0;
-    if (func_L39_004D2828(0x10000, input, challenge, iv) < 0) {
+    challenge_block = challenge + 0x20;
+    wrapped_key = challenge + 0xA0;
+    if (func_L39_004D2828(0x10000, input, challenge, challenge_data) < 0) {
         ret = -1;
         goto wipe;
     }
-    if (func_L39_004D3408(report, key) < 0) {
+    if (func_L39_004D3408(report, report_digest) < 0) {
         ret = -1;
         goto wipe;
     }
-    if (func_L39_004D1FB8((s32)kp, (s32)key, (s32)(key + 8), (s32)(key + 16), (s32)key2, (s32)(key + 24), 4) < 0) {
+    if (func_L39_004D1FB8((s32)wrapped_key, (s32)report_digest, (s32)(report_digest + 8), (s32)(report_digest + 16), (s32)record_key, (s32)(report_digest + 24), 4) < 0) {
         ret = -1;
         goto wipe;
     }
-    if (func_L39_004D3678(input, key2, data, &len) < 0) {
+    if (func_L39_004D3678(input, record_key, record, &record_size) < 0) {
         ret = -1;
         goto wipe;
     }
-    if (func_L39_004F88C8(enc, 0x80, data, len, msg, 0x80, &len2) < 0) {
+    if (func_L39_004F88C8(challenge_block, 0x80, record, record_size, reply_block, 0x80, &reply_size) < 0) {
         ret = -1;
         goto wipe;
     }
@@ -55,54 +55,54 @@ s32 func_L39_004D2AF8(u8 *input, u8 *report, u8 *challenge, u8 *response, u8 *ta
         response[k] = 0;
     }
     {
-        u8 *s = iv;
+        u8 *src = challenge_data;
         for (j = 0; j < 16; j++) {
-            response[j] = s[j];
+            response[j] = src[j];
         }
     }
     {
-        u8 *d = response + 16;
-        u8 *s = msg;
-        for (j = 0; j < len2; j++) {
-            d[j] = s[j];
+        u8 *dst = response + 16;
+        u8 *src = reply_block;
+        for (j = 0; j < reply_size; j++) {
+            dst[j] = src[j];
         }
     }
     {
-        u8 *s = iv;
+        u8 *src = challenge_data;
         for (j = 0; j < 16; j++) {
-            tag[j] = s[j];
+            tag[j] = src[j];
         }
     }
     ret = 0;
 wipe:
     {
-        u8 *q = iv;
+        u8 *scrub = challenge_data;
         for (i = 0; i < 16; i++) {
-            q[i] = (u32)((f32)func_L39_004D0C78() / 2147483520.0f * 256.0f);
+            scrub[i] = (u32)((f32)func_L39_004D0C78() / 2147483520.0f * 256.0f);
         }
     }
     {
-        u8 *q = msg;
+        u8 *scrub = reply_block;
         for (i = 0; i < 128; i++) {
-            q[i] = (u32)((f32)func_L39_004D0C78() / 2147483520.0f * 256.0f);
+            scrub[i] = (u32)((f32)func_L39_004D0C78() / 2147483520.0f * 256.0f);
         }
     }
     {
-        u8 *q = data;
+        u8 *scrub = record;
         for (i = 0; i < 1024; i++) {
-            q[i] = (u32)((f32)func_L39_004D0C78() / 2147483520.0f * 256.0f);
+            scrub[i] = (u32)((f32)func_L39_004D0C78() / 2147483520.0f * 256.0f);
         }
     }
     {
-        u8 *q = key;
+        u8 *scrub = report_digest;
         for (i = 0; i < 32; i++) {
-            q[i] = (u32)((f32)func_L39_004D0C78() / 2147483520.0f * 256.0f);
+            scrub[i] = (u32)((f32)func_L39_004D0C78() / 2147483520.0f * 256.0f);
         }
     }
     {
-        u8 *q = key2;
+        u8 *scrub = record_key;
         for (i = 0; i < 32; i++) {
-            q[i] = (u32)((f32)func_L39_004D0C78() / 2147483520.0f * 256.0f);
+            scrub[i] = (u32)((f32)func_L39_004D0C78() / 2147483520.0f * 256.0f);
         }
     }
     DNAS_END(func_L39_004D2AF8, 0, func_L39_004F7890);
@@ -158,17 +158,17 @@ s32 func_L39_004D3160(s32 size, u8 *input, s32 selector, u32 lengths, u32 offset
 
     DNAS_BEGIN(func_L39_004D3160, 0, func_L39_004F7890);
     {
-        u8 *d = combined;
+        u8 *zero = combined;
         u32 j;
         for (j = 0; j < 0x14; j++) {
-            d[j] = 0;
+            zero[j] = 0;
         }
     }
     {
-        u8 *d = digest;
+        u8 *zero = digest;
         u32 j;
         for (j = 0; j < 0x14; j++) {
-            d[j] = 0;
+            zero[j] = 0;
         }
     }
     quotient = selector / divisor;
@@ -225,25 +225,25 @@ s32 func_L39_004D3408(u8 *report, u8 *output) {
         }
     }
     {
-        u8 *d = output + 0x14;
-        u8 *p = full_digest;
+        u8 *dst = output + 0x14;
+        u8 *src = full_digest;
         s32 i;
         for (i = 0; i < 0xC; i++) {
-            d[i] = p[i];
+            dst[i] = src[i];
         }
     }
     {
-        u8 *d = full_digest;
+        u8 *dst = full_digest;
         s32 i;
         for (i = 0; i < 0x14; i++) {
-            d[i] = (u32)((f32)func_L39_004D0C78() / 2147483647.0f * 256.0f);
+            dst[i] = (u32)((f32)func_L39_004D0C78() / 2147483647.0f * 256.0f);
         }
     }
     {
-        u8 *d = cursor;
+        u8 *dst = cursor;
         s32 i;
         for (i = 0; i < 0x14; i++) {
-            d[i] = (u32)((f32)func_L39_004D0C78() / 2147483647.0f * 256.0f);
+            dst[i] = (u32)((f32)func_L39_004D0C78() / 2147483647.0f * 256.0f);
         }
     }
     DNAS_END(func_L39_004D3408, 0, func_L39_004F7890);
@@ -274,10 +274,10 @@ s32 func_L39_004D3678(u8 *input, u8 *material, u8 *output, u32 *output_size) {
 
     DNAS_BEGIN(func_L39_004D3678, 0, func_L39_004F7890);
     {
-        u8 *d = D_L39_00443B28;
+        u8 *dst = D_L39_00443B28;
         s32 i;
         for (i = 0; i < 0x10000; i++) {
-            d[i] = input[i];
+            dst[i] = input[i];
         }
     }
     if (func_L39_004D3010(key) < 0) {
@@ -293,11 +293,11 @@ s32 func_L39_004D3678(u8 *input, u8 *material, u8 *output, u32 *output_size) {
         goto wipe;
     }
     {
-        u8 *d = D_L39_00443B28;
+        u8 *dst = D_L39_00443B28;
         u8 *src = msg + 0x20;
         s32 i;
         for (i = 0; i < 0x50; i++) {
-            d[i] = src[i];
+            dst[i] = src[i];
         }
     }
     if (func_L39_004D1FB8((s32)D_L39_00443B28, (s32)msg, (s32)(msg + 8), (s32)(msg + 16), (s32)D_L39_00443B28, (s32)(msg + 24), 0x1F80) < 0) {
@@ -311,24 +311,24 @@ s32 func_L39_004D3678(u8 *input, u8 *material, u8 *output, u32 *output_size) {
     ret = 0;
 wipe:
     {
-        u8 *q = D_L39_00443B28;
+        u8 *scrub = D_L39_00443B28;
         s32 i;
         for (i = 0; i < 0x10000; i++) {
-            q[i] = (u32)((f32)func_L39_004D0C78() / 2147483520.0f * 256.0f);
+            scrub[i] = (u32)((f32)func_L39_004D0C78() / 2147483520.0f * 256.0f);
         }
     }
     {
-        u8 *q = msg;
+        u8 *scrub = msg;
         s32 i;
         for (i = 0; i < 0x80; i++) {
-            q[i] = (u32)((f32)func_L39_004D0C78() / 2147483520.0f * 256.0f);
+            scrub[i] = (u32)((f32)func_L39_004D0C78() / 2147483520.0f * 256.0f);
         }
     }
     {
-        u8 *q = key;
+        u8 *scrub = key;
         u32 i;
         for (i = 0; i < 0xA2; i++) {
-            q[i] = (u32)((f32)func_L39_004D0C78() / 2147483520.0f * 256.0f);
+            scrub[i] = (u32)((f32)func_L39_004D0C78() / 2147483520.0f * 256.0f);
         }
     }
     DNAS_END(func_L39_004D3678, 0, func_L39_004F7890);
@@ -383,56 +383,57 @@ extern u8 D_L39_0046A198[];
  * a mismatch or -1 for a processing error. */
 s32 func_L39_004D3B58(u8 *input) {
     u8 hash[0x14];
-    u8 sig[0x80];
+    u8 recovered_buffer[0x80];
     u8 key[0xA2];
     u32 len;
     s32 ret;
-    u8 *k;
-    u8 *s;
-    u8 *h;
+    u8 *key_ptr;
+    u8 *recovered;
+    u8 *hash_ptr;
 
     DNAS_BEGIN(func_L39_004D3B58, 0, func_L39_004F7890);
-    k = key;
-    h = hash;
+    key_ptr = key;
+    hash_ptr = hash;
     {
         u8 *src = D_L39_0046A198;
         u32 i;
         for (i = 0; i < 0xA2; i++) {
-            k[i] = src[i];
+            key_ptr[i] = src[i];
         }
     }
-    if (func_L39_004D1CA0(k, D_L39_0046A190, k, 6) < 0) {
+    if (func_L39_004D1CA0(key_ptr, D_L39_0046A190, key_ptr, 6) < 0) {
         ret = -1;
-        s = sig;
+        recovered = recovered_buffer;
         goto wipe;
     }
-    func_L39_004D2468(input, 0xFCC0, h);
+    /* The 128-byte signature follows the 0xFCC0 bytes it covers. */
+    func_L39_004D2468(input, 0xFCC0, hash_ptr);
     ret = -1;
-    s = sig;
-    if (func_L39_004F88C8(input + 0xFCC0, 0x80, k, 0xA2, s, 0x80, &len) < 0) {
+    recovered = recovered_buffer;
+    if (func_L39_004F88C8(input + 0xFCC0, 0x80, key_ptr, 0xA2, recovered, 0x80, &len) < 0) {
         goto wipe;
     }
     if (len == 0x14) {
-        ret = func_L39_004D3A20(hash, s, 0x14) == 0;
+        ret = func_L39_004D3A20(hash, recovered, 0x14) == 0;
     }
 wipe:
     {
-        u8 *q = hash;
+        u8 *scrub = hash;
         s32 j;
         for (j = 0; j < 0x14; j++) {
-            q[j] = (u32)((f32)func_L39_004D0C78() / 2147483520.0f * 256.0f);
+            scrub[j] = (u32)((f32)func_L39_004D0C78() / 2147483520.0f * 256.0f);
         }
     }
     {
         s32 j;
         for (j = 0; j < 0x80; j++) {
-            s[j] = (u32)((f32)func_L39_004D0C78() / 2147483520.0f * 256.0f);
+            recovered[j] = (u32)((f32)func_L39_004D0C78() / 2147483520.0f * 256.0f);
         }
     }
     {
         u32 j;
         for (j = 0; j < 0xA2; j++) {
-            k[j] = (u32)((f32)func_L39_004D0C78() / 2147483520.0f * 256.0f);
+            key_ptr[j] = (u32)((f32)func_L39_004D0C78() / 2147483520.0f * 256.0f);
         }
     }
     DNAS_END(func_L39_004D3B58, 0, func_L39_004F7890);
@@ -505,11 +506,11 @@ s32 func_L39_004D40A8(u8 *input, u8 *short_field, u8 *long_field) {
 
     DNAS_BEGIN(func_L39_004D40A8, 0, func_L39_004F7890);
     {
-        u8 *d = data;
-        u8 *p = input;
+        u8 *dst = data;
+        u8 *src = input;
         u32 i;
         for (i = 0; i < 0x400; i++) {
-            d[i] = p[i];
+            dst[i] = src[i];
         }
     }
     ret = -1;
@@ -517,53 +518,53 @@ s32 func_L39_004D40A8(u8 *input, u8 *short_field, u8 *long_field) {
         && func_L39_004F88C8(input + 0xFC00, 0x80, key, 0xA2, message, 0x80, &len) >= 0
         && len == 0x70) {
         {
-            u8 *d = data;
-            u8 *p = message + 0x20;
+            u8 *dst = data;
+            u8 *src = message + 0x20;
             s32 i;
             for (i = 0; i < 0x50; i++) {
-                d[i] = p[i];
+                dst[i] = src[i];
             }
         }
         ret = -1;
         if (func_L39_004D1FB8((s32)data, (s32)message, (s32)(message + 8), (s32)(message + 0x10), (s32)data, (s32)(message + 0x18), 0x80) >= 0) {
             {
-                u8 *d = long_field;
-                u8 *p = data + 0x80;
+                u8 *dst = long_field;
+                u8 *src = data + 0x80;
                 u32 i;
                 for (i = 0; i < 0x28; i++) {
-                    d[i] = p[i];
+                    dst[i] = src[i];
                 }
             }
             {
-                u8 *d = short_field;
-                u8 *p = data + 0xA8;
+                u8 *dst = short_field;
+                u8 *src = data + 0xA8;
                 u32 i;
                 for (i = 0; i < 0x20; i++) {
-                    d[i] = p[i];
+                    dst[i] = src[i];
                 }
             }
             ret = 0;
         }
     }
     {
-        u8 *d = message;
+        u8 *dst = message;
         u32 i;
         for (i = 0; i < 0x80; i++) {
-            d[i] = (u32)((f32)func_L39_004D0C78() / 2147483647.0f * 256.0f);
+            dst[i] = (u32)((f32)func_L39_004D0C78() / 2147483647.0f * 256.0f);
         }
     }
     {
-        u8 *d = data;
+        u8 *dst = data;
         u32 i;
         for (i = 0; i < 0x400; i++) {
-            d[i] = (u32)((f32)func_L39_004D0C78() / 2147483647.0f * 256.0f);
+            dst[i] = (u32)((f32)func_L39_004D0C78() / 2147483647.0f * 256.0f);
         }
     }
     {
-        u8 *d = key;
+        u8 *dst = key;
         u32 i;
         for (i = 0; i < 0xA2; i++) {
-            d[i] = (u32)((f32)func_L39_004D0C78() / 2147483647.0f * 256.0f);
+            dst[i] = (u32)((f32)func_L39_004D0C78() / 2147483647.0f * 256.0f);
         }
     }
     DNAS_END(func_L39_004D40A8, 0, func_L39_004F7890);

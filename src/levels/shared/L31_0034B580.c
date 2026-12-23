@@ -26,11 +26,11 @@ extern void func_L30_0034CB68(s32, u8 *, s32, s32, s32, s32, float, float);
 /* localdecomp:start func_L31_0034B580 */
 typedef struct {
     u8 pad[0xC0];
-    s32 start;
-    s32 count;
-    s32 cur;
-    s32 prev;
-    s32 step;
+    s32 first_group_count;
+    s32 second_group_count;
+    s32 spline_slot;
+    s32 previous_spline_slot;
+    s32 cycle_step;
 } Vars_0034B580;
 
 typedef struct {
@@ -44,28 +44,31 @@ extern s32 func_00382498(s32, s32);
 extern void func_L01_004450F0(void *, s32, s32);
 extern void func_L31_0034CD18(Moby_0034B580 *);
 
-void func_L31_0034B580(Moby_0034B580 *m) {
-    Vars_0034B580 *v = m->vars;
+/* Picks the boss's next path from one of two groups of splines, alternating between the groups:
+   a random one, or the group's last one on the final pass of the cycle. Sets the matching state
+   (2, or 3 for the last one) and restarts the path. */
+void func_L31_0034B580(Moby_0034B580 *moby) {
+    Vars_0034B580 *vars = moby->vars;
 
-    v->prev = v->cur;
-    if (v->cur >= v->start) {
-        if (v->step == D_L31_001DD21C - 1) {
-            v->cur = v->start - 1;
-            func_L01_004450F0(m, 3, -1);
+    vars->previous_spline_slot = vars->spline_slot;
+    if (vars->spline_slot >= vars->first_group_count) {
+        if (vars->cycle_step == D_L31_001DD21C - 1) {
+            vars->spline_slot = vars->first_group_count - 1;
+            func_L01_004450F0(moby, 3, -1);
         } else {
-            v->cur = func_00382498(0, v->start - 2);
-            func_L01_004450F0(m, 2, -1);
+            vars->spline_slot = func_00382498(0, vars->first_group_count - 2);
+            func_L01_004450F0(moby, 2, -1);
         }
     } else {
-        if (v->step == D_L31_001DD21C - 1) {
-            v->cur = v->start + v->count - 1;
-            func_L01_004450F0(m, 3, -1);
+        if (vars->cycle_step == D_L31_001DD21C - 1) {
+            vars->spline_slot = vars->first_group_count + vars->second_group_count - 1;
+            func_L01_004450F0(moby, 3, -1);
         } else {
-            v->cur = func_00382498(v->start, v->start + v->count - 2);
-            func_L01_004450F0(m, 2, -1);
+            vars->spline_slot = func_00382498(vars->first_group_count, vars->first_group_count + vars->second_group_count - 2);
+            func_L01_004450F0(moby, 2, -1);
         }
     }
-    v->step = (v->step + 1) % D_L31_001DD21C;
-    func_L31_0034CD18(m);
+    vars->cycle_step = (vars->cycle_step + 1) % D_L31_001DD21C;
+    func_L31_0034CD18(moby);
 }
 /* localdecomp:end func_L31_0034B580 */

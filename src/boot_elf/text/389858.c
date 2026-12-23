@@ -17,27 +17,29 @@ extern void func_0038D408();
 /* localdecomp:start func_00389858 */
 #include "vu0.h"
 
-void func_00389858(f32 *arg0, f32 *arg1, f32 *arg2) {
+/* Projects a world position to the screen through the camera and stores its horizontal and
+   vertical position as fractions of the screen size. */
+void func_00389858(f32 *world_pos, f32 *out_x, f32 *out_y) {
     extern s8 D_225B20[];
     extern s32 D_001D4BC4;
-    f32 sp[4];
-    s8 *base = (s8 *)D_00222400;
-    f32 den;
-    f32 temp_f1;
-    f32 temp_f2;
+    f32 clip[4];
+    s8 *camera_pos = (s8 *)D_00222400;
+    f32 w;
+    f32 screen_x;
+    f32 screen_y;
 
-    vec_sub_ba(sp, arg0, base);
-    func_0038D200(sp, sp, 1024.0f);
-    sp[3] = 1.0f;
-    func_0038D408(sp, sp, base - 0x100);
-    den = sp[3];
-    func_0038D200(sp, sp, *(f32 *)D_225B20 / den);
-    temp_f1 = sp[0] + (f32)(D_001D4BC0 >> 1);
-    *arg1 = temp_f1;
-    *arg1 = temp_f1 / (f32)D_001D4BC0;
-    temp_f2 = sp[1] + (f32)(D_001D4BC4 >> 1);
-    *arg2 = temp_f2;
-    *arg2 = temp_f2 / (f32)D_001D4BC4;
+    vec_sub_ba(clip, world_pos, camera_pos);
+    func_0038D200(clip, clip, 1024.0f);
+    clip[3] = 1.0f;
+    func_0038D408(clip, clip, camera_pos - 0x100);
+    w = clip[3];
+    func_0038D200(clip, clip, *(f32 *)D_225B20 / w);
+    screen_x = clip[0] + (f32)(D_001D4BC0 >> 1);
+    *out_x = screen_x;
+    *out_x = screen_x / (f32)D_001D4BC0;
+    screen_y = clip[1] + (f32)(D_001D4BC4 >> 1);
+    *out_y = screen_y;
+    *out_y = screen_y / (f32)D_001D4BC4;
 }
 /* localdecomp:end func_00389858 */
 TEXT_PADDING(2);

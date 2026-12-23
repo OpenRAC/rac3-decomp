@@ -7,20 +7,23 @@ extern u8 *D_L02_001DE99C;
 __asm__(".extern D_L02_001DE99C, 16");
 extern s32 D_L02_001DE9D8;
 
-void func_L02_00351780(u8 *object) {
-    u16 *p;
-    u8 *entity;
-    if (object[0x21] == 0xFF)
+/* Walks the moby's group list and sets the word at pvars +0x2D8 to 1 on every member of the same
+   class as the moby. */
+void func_L02_00351780(u8 *moby) {
+    u16 *entry;
+    u8 *member;
+    if (moby[0x21] == 0xFF)
         return;
-    p = D_L02_0021B460[object[0x21]];
-    while (object[0x21] != 0xFF && object[0x21] <= D_L02_001DE9D8 && p != 0 &&
-           ((s16)p[-1] >= 0 || p == D_L02_0021B460[object[0x21]])) {
-        entity = D_L02_001DE99C + ((*p & 0x7FFF) << 8);
-        if (entity == 0)
+    entry = D_L02_0021B460[moby[0x21]];
+    /* An entry with the top bit set is the last one of the list. */
+    while (moby[0x21] != 0xFF && moby[0x21] <= D_L02_001DE9D8 && entry != 0 &&
+           ((s16)entry[-1] >= 0 || entry == D_L02_0021B460[moby[0x21]])) {
+        member = D_L02_001DE99C + ((*entry & 0x7FFF) << 8);
+        if (member == 0)
             break;
-        if (*(s16 *)(entity + 0xAA) == *(s16 *)(object + 0xAA))
-            *(s32 *)(*(u8 **)(entity + 0x68) + 0x2D8) = 1;
-        p++;
+        if (*(s16 *)(member + 0xAA) == *(s16 *)(moby + 0xAA))
+            *(s32 *)(*(u8 **)(member + 0x68) + 0x2D8) = 1;
+        entry++;
     }
 }
 /* localdecomp:end func_L02_00351780 */
@@ -29,24 +32,26 @@ void func_L02_00351780(u8 *object) {
 extern void func_0038CF68(void *, void *, f32);
 extern void func_L01_00408C98(void *, s32, void *, void *, s32, s32, s32, s32, f32, s32);
 
-void func_L02_00351838(u8 *self) {
-    u8 *m = *(u8 **)(self + 0x68);
-    u8 *p = *(u8 **)(*(u8 **)(self + 0xB8) + 0x68);
-    vu0_v4 v;
-    vec_sub_ba(&v, m + 0x30, self + 0x10);
-    v.z = 0.0f;
-    func_0038CF68(&v, &v, 1.0f);
-    func_0038CF68(&v, &v, 1.5f);
-    *(vu0_v4 *)(p + 0x720) = v;
-    *(f32 *)(p + 0x72C) = 1.0f;
-    vec_sub_ba(&v, m + 0x30, self + 0x10);
-    v.z = 0.0f;
-    func_0038CF68(&v, &v, 1.0f);
-    func_0038CF68(&v, &v, -1.5f);
-    *(vu0_v4 *)(p + 0x710) = v;
-    *(f32 *)(p + 0x71C) = 1.0f;
-    func_L01_00408C98(p + 0x710, 0x1E, p + 0x310, p + 0x510, *(s32 *)(p + 0x914), *(s32 *)(p + 0x918),
-                      0x2096006B, 0x450030, *(f32 *)(p + 0x910), 5);
+/* Draw callback of the thrown projectile: sets the two edges of its trail 1.5 units to either
+   side, horizontally, and draws the trail from the recorded history. */
+void func_L02_00351838(u8 *moby) {
+    u8 *pvars = *(u8 **)(moby + 0x68);
+    u8 *owner_pvars = *(u8 **)(*(u8 **)(moby + 0xB8) + 0x68);
+    vu0_v4 side;
+    vec_sub_ba(&side, pvars + 0x30, moby + 0x10);
+    side.z = 0.0f;
+    func_0038CF68(&side, &side, 1.0f);
+    func_0038CF68(&side, &side, 1.5f);
+    *(vu0_v4 *)(owner_pvars + 0x720) = side;
+    *(f32 *)(owner_pvars + 0x72C) = 1.0f;
+    vec_sub_ba(&side, pvars + 0x30, moby + 0x10);
+    side.z = 0.0f;
+    func_0038CF68(&side, &side, 1.0f);
+    func_0038CF68(&side, &side, -1.5f);
+    *(vu0_v4 *)(owner_pvars + 0x710) = side;
+    *(f32 *)(owner_pvars + 0x71C) = 1.0f;
+    func_L01_00408C98(owner_pvars + 0x710, 0x1E, owner_pvars + 0x310, owner_pvars + 0x510, *(s32 *)(owner_pvars + 0x914), *(s32 *)(owner_pvars + 0x918),
+                      0x2096006B, 0x450030, *(f32 *)(owner_pvars + 0x910), 5);
 }
 /* localdecomp:end func_L02_00351838 */
 
@@ -62,8 +67,8 @@ typedef struct {
     u128_350840 hist[32];
     S_350840_V slots[64];
     s32 w910;
-    s32 w914;
-    s32 w918;
+    s32 head;
+    s32 count;
 } S_350840_Vars;
 
 typedef struct {
@@ -80,19 +85,21 @@ typedef struct {
 
 extern void func_003C3FC0(S_350840_V *, S_350840_V *);
 
-void func_L02_00351950(S_350840 *self) {
-    S_350840_Vars *v = self->pv->vars;
-    S_350840_V z;
-    v->w910 = 0;
-    v->w914 = (v->w914 + 1) % 30;
-    if (v->w918 < 30) {
-        v->w918++;
+/* Records the projectile's position in the next slot of its 30-entry trail history, clears that
+   slot's matrix angles and counts the entry, up to 30. */
+void func_L02_00351950(S_350840 *moby) {
+    S_350840_Vars *trail = moby->pv->vars;
+    S_350840_V angles;
+    trail->w910 = 0;
+    trail->head = (trail->head + 1) % 30;
+    if (trail->count < 30) {
+        trail->count++;
     }
-    z.w[0] = 0;
-    z.w[1] = 0;
-    z.w[2] = 0;
-    z.w[3] = 0;
-    func_003C3FC0(&v->slots[v->w914], &z);
-    *(v->hist + v->w914) = self->pos;
+    angles.w[0] = 0;
+    angles.w[1] = 0;
+    angles.w[2] = 0;
+    angles.w[3] = 0;
+    func_003C3FC0(&trail->slots[trail->head], &angles);
+    *(trail->hist + trail->head) = moby->pos;
 }
 /* localdecomp:end func_L02_00351950 */

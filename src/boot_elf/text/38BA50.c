@@ -545,36 +545,39 @@ extern u8 D_001D76C0[];
 /* localdecomp:start func_0038BA50 */
 extern s32 D_001D4BD0_0038BA50, D_001D4BD4_0038BA50;
 extern s32 D_001DA050;
-s32 func_0038BA50(s32 u, s32 v, s32 w, s32 h, long t0, long t1, s32 flag, f32 x, f32 y, f32 fw, f32 fh) {
-    s32 u1 = u + w;
-    s32 v1 = v + h;
-    s32 x0 = (s32)(x * 16.0f) + D_001D4BD0_0038BA50 - 8;
-    s32 x1 = (s32)((x + fw) * 16.0f) + D_001D4BD0_0038BA50 - 9;
-    s32 y0 = (s32)(y * 16.0f) + D_001D4BD4_0038BA50 - 8;
-    s32 y1 = (s32)((y + fh) * 16.0f) + D_001D4BD4_0038BA50 - 9;
-    s32 u4 = u << 4;
-    s32 uw4 = u1 << 4;
-    long *p;
-    if (x0 > 0x9000 || x1 < 0x7000 || y0 > 0x9000 || y1 < 0x7000) return 0;
-    if (flag) {
-        x0 = (x0 & 0xFFF0) + 8;
-        x1 = (x1 & 0xFFF0) + 8;
-        y0 = (y0 & 0xFFF0) + 8;
-        y1 = (y1 & 0xFFF0) + 8;
+/* Appends a textured sprite at a fractional screen position to the current packet, clamping
+   sampling to its texel rectangle. With snap_to_pixel set the corners are aligned to pixels.
+   Returns 0 without drawing if it is off screen, else 1. */
+s32 func_0038BA50(s32 u, s32 v, s32 tex_width, s32 tex_height, long color, long tex0, s32 snap_to_pixel, f32 x, f32 y, f32 width, f32 height) {
+    s32 u_end = u + tex_width;
+    s32 v_end = v + tex_height;
+    s32 left = (s32)(x * 16.0f) + D_001D4BD0_0038BA50 - 8;
+    s32 right = (s32)((x + width) * 16.0f) + D_001D4BD0_0038BA50 - 9;
+    s32 top = (s32)(y * 16.0f) + D_001D4BD4_0038BA50 - 8;
+    s32 bottom = (s32)((y + height) * 16.0f) + D_001D4BD4_0038BA50 - 9;
+    s32 u_fixed = u << 4;
+    s32 u_end_fixed = u_end << 4;
+    long *data;
+    if (left > 0x9000 || right < 0x7000 || top > 0x9000 || bottom < 0x7000) return 0;
+    if (snap_to_pixel) {
+        left = (left & 0xFFF0) + 8;
+        right = (right & 0xFFF0) + 8;
+        top = (top & 0xFFF0) + 8;
+        bottom = (bottom & 0xFFF0) + 8;
     }
-    p = (long *)D_001DA050;
-    p[0] = t1;
-    p[1] = 0x154;
-    p[2] = 0xA | (long)u << 4 | (long)(u1 - 1) << 14 | (long)v << 24 | (long)(v1 - 1) << 34;
-    p[3] = t0;
-    p[4] = (v << 20) + u4;
-    p[5] = (long)x0 | (long)y0 << 16;
-    p[6] = (v << 20) + uw4;
-    p[7] = (long)x1 | (long)y0 << 16;
-    p[8] = (v1 << 20) + u4;
-    p[9] = (long)x0 | (long)y1 << 16;
-    p[10] = (v1 << 20) + uw4;
-    p[11] = (long)x1 | (long)y1 << 16;
+    data = (long *)D_001DA050;
+    data[0] = tex0;
+    data[1] = 0x154;
+    data[2] = 0xA | (long)u << 4 | (long)(u_end - 1) << 14 | (long)v << 24 | (long)(v_end - 1) << 34;
+    data[3] = color;
+    data[4] = (v << 20) + u_fixed;
+    data[5] = (long)left | (long)top << 16;
+    data[6] = (v << 20) + u_end_fixed;
+    data[7] = (long)right | (long)top << 16;
+    data[8] = (v_end << 20) + u_fixed;
+    data[9] = (long)left | (long)bottom << 16;
+    data[10] = (v_end << 20) + u_end_fixed;
+    data[11] = (long)right | (long)bottom << 16;
     D_001DA050 += 0x60;
     return 1;
 }
@@ -583,40 +586,42 @@ s32 func_0038BA50(s32 u, s32 v, s32 w, s32 h, long t0, long t1, s32 flag, f32 x,
 /* localdecomp:start func_0038BC30 */
 extern s32 D_001D4BD0_0038BC30, D_001D4BD4_0038BC30;
 extern s32 D_001DA050;
-s32 func_0038BC30(f32 x, f32 y, f32 fw, f32 fh, s32 u, s32 v, s32 w, s32 h, long *c, long t1, s32 flag) {
-    s32 u1 = u + w;
-    s32 v1 = v + h;
-    s32 x0 = (s32)(x * 16.0f) + D_001D4BD0_0038BC30 - 8;
-    s32 x1 = (s32)((x + fw) * 16.0f) + D_001D4BD0_0038BC30 - 9;
-    s32 y0 = (s32)(y * 16.0f) + D_001D4BD4_0038BC30 - 8;
-    s32 y1 = (s32)((y + fh) * 16.0f) + D_001D4BD4_0038BC30 - 9;
-    s32 u4 = u << 4;
-    s32 uw4 = u1 << 4;
-    long *p;
-    if (x0 > 0x9000 || x1 < 0x7000 || y0 > 0x9000 || y1 < 0x7000) return 0;
-    if (flag) {
-        x0 = (x0 & 0xFFF0) + 8;
-        x1 = (x1 & 0xFFF0) + 8;
-        y0 = (y0 & 0xFFF0) + 8;
-        y1 = (y1 & 0xFFF0) + 8;
+/* Like the single-color textured sprite above, but takes a separate color for each of the four
+   corners. Returns 0 if it is off screen, else 1. */
+s32 func_0038BC30(f32 x, f32 y, f32 width, f32 height, s32 u, s32 v, s32 tex_width, s32 tex_height, long *colors, long tex0, s32 snap_to_pixel) {
+    s32 u_end = u + tex_width;
+    s32 v_end = v + tex_height;
+    s32 left = (s32)(x * 16.0f) + D_001D4BD0_0038BC30 - 8;
+    s32 right = (s32)((x + width) * 16.0f) + D_001D4BD0_0038BC30 - 9;
+    s32 top = (s32)(y * 16.0f) + D_001D4BD4_0038BC30 - 8;
+    s32 bottom = (s32)((y + height) * 16.0f) + D_001D4BD4_0038BC30 - 9;
+    s32 u_fixed = u << 4;
+    s32 u_end_fixed = u_end << 4;
+    long *data;
+    if (left > 0x9000 || right < 0x7000 || top > 0x9000 || bottom < 0x7000) return 0;
+    if (snap_to_pixel) {
+        left = (left & 0xFFF0) + 8;
+        right = (right & 0xFFF0) + 8;
+        top = (top & 0xFFF0) + 8;
+        bottom = (bottom & 0xFFF0) + 8;
     }
-    p = (long *)D_001DA050;
-    p[0] = t1;
-    p[1] = 0x154;
-    p[2] = 0xA | (long)u << 4 | (long)(u1 - 1) << 14 | (long)v << 24 | (long)(v1 - 1) << 34;
-    p[3] = c[0];
-    p[4] = (v << 20) + u4;
-    p[5] = (long)x0 | (long)y0 << 16;
-    p[6] = c[1];
-    p[7] = (v << 20) + uw4;
-    p[8] = (long)x1 | (long)y0 << 16;
-    p[9] = c[2];
-    p[10] = (v1 << 20) + u4;
-    p[11] = (long)x0 | (long)y1 << 16;
-    p[12] = c[3];
-    p[13] = (v1 << 20) + uw4;
-    p[14] = (long)x1 | (long)y1 << 16;
-    p[15] = 0;
+    data = (long *)D_001DA050;
+    data[0] = tex0;
+    data[1] = 0x154;
+    data[2] = 0xA | (long)u << 4 | (long)(u_end - 1) << 14 | (long)v << 24 | (long)(v_end - 1) << 34;
+    data[3] = colors[0];
+    data[4] = (v << 20) + u_fixed;
+    data[5] = (long)left | (long)top << 16;
+    data[6] = colors[1];
+    data[7] = (v << 20) + u_end_fixed;
+    data[8] = (long)right | (long)top << 16;
+    data[9] = colors[2];
+    data[10] = (v_end << 20) + u_fixed;
+    data[11] = (long)left | (long)bottom << 16;
+    data[12] = colors[3];
+    data[13] = (v_end << 20) + u_end_fixed;
+    data[14] = (long)right | (long)bottom << 16;
+    data[15] = 0;
     D_001DA050 += 0x80;
     return 1;
 }
@@ -625,72 +630,75 @@ s32 func_0038BC30(f32 x, f32 y, f32 fw, f32 fh, s32 u, s32 v, s32 w, s32 h, long
 /* localdecomp:start func_0038BE10 */
 extern s32 D_001D4BD0_0038BE10;
 extern s32 D_001D4BD4_0038BE10;
-s32 func_0038BE10(f32 sx, f32 sy, f32 sw, f32 sh, f32 dx, f32 dy, s32 x, s32 y, s32 w, s32 h,
-                  long t0, long t1, long t2, s32 snap) {
-    s32 x2, y2;
-    s32 U0, U1, V0, V1, U0d, U1d, V0d, V1d;
+/* Appends a textured sprite with a drop shadow: first a copy offset by (shadow_dx, shadow_dy)
+   pixels in the shadow color, then the sprite itself on top. Returns 0 if the unshifted sprite
+   is off screen, else 1. */
+s32 func_0038BE10(f32 screen_x, f32 screen_y, f32 width, f32 height, f32 shadow_dx, f32 shadow_dy, s32 u, s32 v, s32 tex_width, s32 tex_height,
+                  long color, long shadow_color, long tex0, s32 snap_to_pixel) {
+    s32 u_end, v_end;
+    s32 left, right, top, bottom, shadow_left, shadow_right, shadow_top, shadow_bottom;
     long clamp;
-    long *p;
-    s32 ox, oy, ddx, ddy;
-    s32 tx0, tx1;
-    f32 ex, ey;
-    ex = sx + sw;
-    dy = dy * 16.0f;
-    dx = dx * 16.0f;
-    ox = D_001D4BD0_0038BE10;
-    U0 = (s32)(sx * 16.0f) + ox - 8;
-    ddx = (s32)dx;
-    tx0 = x << 4;
-    U0d = U0 + ddx;
-    U1 = (s32)(ex * 16.0f) + ox - 8;
-    oy = D_001D4BD4_0038BE10;
-    U1d = U1 + ddx;
-    ddy = (s32)dy;
-    x2 = x + w;
-    ey = sy + sh;
-    V0 = (s32)(sy * 16.0f) + oy - 8;
-    y2 = y + h;
-    V1 = (s32)(ey * 16.0f) + oy - 8;
-    V0d = V0 + ddy;
-    V1d = V1 + ddy;
-    tx1 = x2 << 4;
-    if (U0 > 0x9000 || U1 < 0x7000 || V0 > 0x9000 || V1 < 0x7000) return 0;
-    if (snap) {
-        U0 = (U0 & 0xFFF0) + 8;
-        U1 = (U1 & 0xFFF0) + 8;
-        V0 = (V0 & 0xFFF0) + 8;
-        V1 = (V1 & 0xFFF0) + 8;
-        U0d = (U0d & 0xFFF0) + 8;
-        U1d = (U1d & 0xFFF0) + 8;
-        V0d = (V0d & 0xFFF0) + 8;
-        V1d = (V1d & 0xFFF0) + 8;
+    long *data;
+    s32 origin_x, origin_y, shadow_offset_x, shadow_offset_y;
+    s32 u_fixed, u_end_fixed;
+    f32 x_end, y_end;
+    x_end = screen_x + width;
+    shadow_dy = shadow_dy * 16.0f;
+    shadow_dx = shadow_dx * 16.0f;
+    origin_x = D_001D4BD0_0038BE10;
+    left = (s32)(screen_x * 16.0f) + origin_x - 8;
+    shadow_offset_x = (s32)shadow_dx;
+    u_fixed = u << 4;
+    shadow_left = left + shadow_offset_x;
+    right = (s32)(x_end * 16.0f) + origin_x - 8;
+    origin_y = D_001D4BD4_0038BE10;
+    shadow_right = right + shadow_offset_x;
+    shadow_offset_y = (s32)shadow_dy;
+    u_end = u + tex_width;
+    y_end = screen_y + height;
+    top = (s32)(screen_y * 16.0f) + origin_y - 8;
+    v_end = v + tex_height;
+    bottom = (s32)(y_end * 16.0f) + origin_y - 8;
+    shadow_top = top + shadow_offset_y;
+    shadow_bottom = bottom + shadow_offset_y;
+    u_end_fixed = u_end << 4;
+    if (left > 0x9000 || right < 0x7000 || top > 0x9000 || bottom < 0x7000) return 0;
+    if (snap_to_pixel) {
+        left = (left & 0xFFF0) + 8;
+        right = (right & 0xFFF0) + 8;
+        top = (top & 0xFFF0) + 8;
+        bottom = (bottom & 0xFFF0) + 8;
+        shadow_left = (shadow_left & 0xFFF0) + 8;
+        shadow_right = (shadow_right & 0xFFF0) + 8;
+        shadow_top = (shadow_top & 0xFFF0) + 8;
+        shadow_bottom = (shadow_bottom & 0xFFF0) + 8;
     }
-    clamp = 0xA | ((long)x << 4) | ((long)(x2 - 1) << 14) | ((long)y << 24) | ((long)(y2 - 1) << 34);
-    p = (long *)D_001DA050;
-    p[0] = t2;
-    p[1] = 0x154;
-    p[2] = clamp;
-    p[3] = t1;
-    p[4] = (y << 20) + tx0;
-    p[5] = (long)U0d | ((long)V0d << 16);
-    p[6] = (y << 20) + tx1;
-    p[7] = (long)U1d | ((long)V0d << 16);
-    p[8] = (y2 << 20) + tx0;
-    p[9] = (long)U0d | ((long)V1d << 16);
-    p[10] = (y2 << 20) + tx1;
-    p[11] = (long)U1d | ((long)V1d << 16);
-    p[12] = t2;
-    p[13] = 0x154;
-    p[14] = clamp;
-    p[15] = t0;
-    p[16] = (y << 20) + tx0;
-    p[17] = (long)U0 | ((long)V0 << 16);
-    p[18] = (y << 20) + tx1;
-    p[19] = (long)U1 | ((long)V0 << 16);
-    p[20] = (y2 << 20) + tx0;
-    p[21] = (long)U0 | ((long)V1 << 16);
-    p[22] = (y2 << 20) + tx1;
-    p[23] = (long)U1 | ((long)V1 << 16);
+    clamp = 0xA | ((long)u << 4) | ((long)(u_end - 1) << 14) | ((long)v << 24) | ((long)(v_end - 1) << 34);
+    data = (long *)D_001DA050;
+    data[0] = tex0;
+    data[1] = 0x154;
+    data[2] = clamp;
+    data[3] = shadow_color;
+    data[4] = (v << 20) + u_fixed;
+    data[5] = (long)shadow_left | ((long)shadow_top << 16);
+    data[6] = (v << 20) + u_end_fixed;
+    data[7] = (long)shadow_right | ((long)shadow_top << 16);
+    data[8] = (v_end << 20) + u_fixed;
+    data[9] = (long)shadow_left | ((long)shadow_bottom << 16);
+    data[10] = (v_end << 20) + u_end_fixed;
+    data[11] = (long)shadow_right | ((long)shadow_bottom << 16);
+    data[12] = tex0;
+    data[13] = 0x154;
+    data[14] = clamp;
+    data[15] = color;
+    data[16] = (v << 20) + u_fixed;
+    data[17] = (long)left | ((long)top << 16);
+    data[18] = (v << 20) + u_end_fixed;
+    data[19] = (long)right | ((long)top << 16);
+    data[20] = (v_end << 20) + u_fixed;
+    data[21] = (long)left | ((long)bottom << 16);
+    data[22] = (v_end << 20) + u_end_fixed;
+    data[23] = (long)right | ((long)bottom << 16);
     D_001DA050 += 0xC0;
     return 1;
 }
@@ -704,108 +712,112 @@ extern s32 D_001D4BD4_0038C0B8;
 extern f32 func_0038D478(f32);
 extern f32 func_0038D490(f32);
 extern void func_0038D200(f32 *, void *, f32);
-void func_0038C0B8(f32 px, f32 py, f32 sx, f32 sy, f32 ang, s32 w, s32 h, long tex, s32 z, s32 rgba,
-                   s32 fx, s32 fy, f32 ax, f32 ay) {
-    V4_3875A0 a, b, c, t, p0, p1, p2, p3;
+/* Draws a textured sprite of size width by height rotated by angle about the point (px, py),
+   optionally mirrored, at the given depth. pivot_x is the fraction of the width on the +x side
+   of the point and pivot_y the fraction of the height on the -y side (before rotation); 0.5 for
+   both centers it. */
+void func_0038C0B8(f32 px, f32 py, f32 width, f32 height, f32 angle, s32 tex_width, s32 tex_height, long tex0, s32 depth, s32 color,
+                   s32 flip_x, s32 flip_y, f32 pivot_x, f32 pivot_y) {
+    V4_3875A0 height_axis, width_axis, pivot, scaled, corner0, corner1, corner2, corner3;
     s32 u0, u1, v0, v1;
-    f32 bx, by, sn;
-    long zz;
-    u8 bfx = fx;
-    u8 bfy = fy;
-    if (bfx) {
-        u0 = w << 4;
+    f32 rest_x, rest_y, sin_angle;
+    long depth_bits;
+    u8 mirror_x = flip_x;
+    u8 mirror_y = flip_y;
+    if (mirror_x) {
+        u0 = tex_width << 4;
         u1 = 0x10;
     } else {
-        u1 = w << 4;
+        u1 = tex_width << 4;
         u0 = 0x10;
     }
-    if (bfy) {
-        v0 = h << 20;
+    if (mirror_y) {
+        v0 = tex_height << 20;
         v1 = 0x100000;
     } else {
-        v1 = h << 20;
+        v1 = tex_height << 20;
         v0 = 0x100000;
     }
-    c.x = px;
-    c.y = py;
-    sn = func_0038D490(ang);
-    bx = 1.0f;
-    by = bx - ay;
-    bx = bx - ax;
-    a.x = sy * sn;
-    a.y = sy * func_0038D478(ang);
-    b.x = sx * func_0038D478(ang);
-    b.y = -sx * func_0038D490(ang);
-    func_0038D200(&t.x, &a, by);
+    pivot.x = px;
+    pivot.y = py;
+    sin_angle = func_0038D490(angle);
+    rest_x = 1.0f;
+    rest_y = rest_x - pivot_y;
+    rest_x = rest_x - pivot_x;
+    height_axis.x = height * sin_angle;
+    height_axis.y = height * func_0038D478(angle);
+    width_axis.x = width * func_0038D478(angle);
+    width_axis.y = -width * func_0038D490(angle);
+    func_0038D200(&scaled.x, &height_axis, rest_y);
     { Q_3875A0 r1, r2;
-      __asm__("lqc2 %0, %1" : "=j"(r2) : "m"(t));
-      __asm__("lqc2 %0, %1" : "=j"(r1) : "m"(c));
+      __asm__("lqc2 %0, %1" : "=j"(r2) : "m"(scaled));
+      __asm__("lqc2 %0, %1" : "=j"(r1) : "m"(pivot));
       __asm__("vadd.xyz %0, %1, %2" : "=j"(r1) : "j"(r1), "j"(r2));
-      __asm__("sqc2 %1, %0" : "=m"(p0) : "j"(r1)); }
-    func_0038D200(&t.x, &b, bx);
+      __asm__("sqc2 %1, %0" : "=m"(corner0) : "j"(r1)); }
+    func_0038D200(&scaled.x, &width_axis, rest_x);
     { Q_3875A0 r1, r2;
-      __asm__("lqc2 %0, %1" : "=j"(r2) : "m"(t));
-      __asm__("lqc2 %0, %1" : "=j"(r1) : "m"(p0));
+      __asm__("lqc2 %0, %1" : "=j"(r2) : "m"(scaled));
+      __asm__("lqc2 %0, %1" : "=j"(r1) : "m"(corner0));
       __asm__("vsub.xyz %0, %1, %2" : "=j"(r1) : "j"(r1), "j"(r2));
-      __asm__("sqc2 %1, %0" : "=m"(p0) : "j"(r1)); }
-    func_0038D200(&t.x, &a, by);
+      __asm__("sqc2 %1, %0" : "=m"(corner0) : "j"(r1)); }
+    func_0038D200(&scaled.x, &height_axis, rest_y);
     { Q_3875A0 r1, r2;
-      __asm__("lqc2 %0, %1" : "=j"(r2) : "m"(t));
-      __asm__("lqc2 %0, %1" : "=j"(r1) : "m"(c));
+      __asm__("lqc2 %0, %1" : "=j"(r2) : "m"(scaled));
+      __asm__("lqc2 %0, %1" : "=j"(r1) : "m"(pivot));
       __asm__("vadd.xyz %0, %1, %2" : "=j"(r1) : "j"(r1), "j"(r2));
-      __asm__("sqc2 %1, %0" : "=m"(p1) : "j"(r1)); }
-    func_0038D200(&t.x, &b, ax);
+      __asm__("sqc2 %1, %0" : "=m"(corner1) : "j"(r1)); }
+    func_0038D200(&scaled.x, &width_axis, pivot_x);
     { Q_3875A0 r1, r2;
-      __asm__("lqc2 %0, %1" : "=j"(r2) : "m"(t));
-      __asm__("lqc2 %0, %1" : "=j"(r1) : "m"(p1));
+      __asm__("lqc2 %0, %1" : "=j"(r2) : "m"(scaled));
+      __asm__("lqc2 %0, %1" : "=j"(r1) : "m"(corner1));
       __asm__("vadd.xyz %0, %1, %2" : "=j"(r1) : "j"(r1), "j"(r2));
-      __asm__("sqc2 %1, %0" : "=m"(p1) : "j"(r1)); }
-    func_0038D200(&t.x, &a, ay);
+      __asm__("sqc2 %1, %0" : "=m"(corner1) : "j"(r1)); }
+    func_0038D200(&scaled.x, &height_axis, pivot_y);
     { Q_3875A0 r1, r2;
-      __asm__("lqc2 %0, %1" : "=j"(r2) : "m"(t));
-      __asm__("lqc2 %0, %1" : "=j"(r1) : "m"(c));
+      __asm__("lqc2 %0, %1" : "=j"(r2) : "m"(scaled));
+      __asm__("lqc2 %0, %1" : "=j"(r1) : "m"(pivot));
       __asm__("vsub.xyz %0, %1, %2" : "=j"(r1) : "j"(r1), "j"(r2));
-      __asm__("sqc2 %1, %0" : "=m"(p2) : "j"(r1)); }
-    func_0038D200(&t.x, &b, bx);
+      __asm__("sqc2 %1, %0" : "=m"(corner2) : "j"(r1)); }
+    func_0038D200(&scaled.x, &width_axis, rest_x);
     { Q_3875A0 r1, r2;
-      __asm__("lqc2 %0, %1" : "=j"(r2) : "m"(t));
-      __asm__("lqc2 %0, %1" : "=j"(r1) : "m"(p2));
+      __asm__("lqc2 %0, %1" : "=j"(r2) : "m"(scaled));
+      __asm__("lqc2 %0, %1" : "=j"(r1) : "m"(corner2));
       __asm__("vsub.xyz %0, %1, %2" : "=j"(r1) : "j"(r1), "j"(r2));
-      __asm__("sqc2 %1, %0" : "=m"(p2) : "j"(r1)); }
-    func_0038D200(&t.x, &a, ay);
+      __asm__("sqc2 %1, %0" : "=m"(corner2) : "j"(r1)); }
+    func_0038D200(&scaled.x, &height_axis, pivot_y);
     { Q_3875A0 r1, r2;
-      __asm__("lqc2 %0, %1" : "=j"(r2) : "m"(t));
-      __asm__("lqc2 %0, %1" : "=j"(r1) : "m"(c));
+      __asm__("lqc2 %0, %1" : "=j"(r2) : "m"(scaled));
+      __asm__("lqc2 %0, %1" : "=j"(r1) : "m"(pivot));
       __asm__("vsub.xyz %0, %1, %2" : "=j"(r1) : "j"(r1), "j"(r2));
-      __asm__("sqc2 %1, %0" : "=m"(p3) : "j"(r1)); }
-    func_0038D200(&t.x, &b, ax);
+      __asm__("sqc2 %1, %0" : "=m"(corner3) : "j"(r1)); }
+    func_0038D200(&scaled.x, &width_axis, pivot_x);
     { Q_3875A0 r1, r2;
-      __asm__("lqc2 %0, %1" : "=j"(r2) : "m"(p3));
-      __asm__("lqc2 %0, %1" : "=j"(r1) : "m"(t));
+      __asm__("lqc2 %0, %1" : "=j"(r2) : "m"(corner3));
+      __asm__("lqc2 %0, %1" : "=j"(r1) : "m"(scaled));
       __asm__("vadd.xyz %0, %1, %2" : "=j"(r2) : "j"(r2), "j"(r1));
-      __asm__("sqc2 %1, %0" : "=m"(p3) : "j"(r2)); }
+      __asm__("sqc2 %1, %0" : "=m"(corner3) : "j"(r2)); }
     *(u32 *)(D_001DA050 + 0) = 0x10000007;
     *(u32 *)(D_001DA050 + 4) = 0;
     *(u32 *)(D_001DA050 + 8) = 0;
     *(u32 *)(D_001DA050 + 0xC) = 0x50000007;
-    zz = (long)z << 32;
+    depth_bits = (long)depth << 32;
     {
-        long *t2 = (long *)(D_001DA050 + 0x10);
-        D_001DA050 = (s32)t2;
-        t2[0] = 0xB400000000008001UL;
-        t2[2] = tex;
-        t2[1] = (0xA6A6A6A6UL << 11) | 0x106;
-        t2[4] = rgba;
-        t2[3] = 0x154;
-        t2[5] = u0 | v0;
-        t2[6] = ((s32)(p0.x * 16.0f) + D_001D4BD0_0038C0B8 - 8) | ((long)((s32)(p0.y * 16.0f) + D_001D4BD4_0038C0B8 - 8) << 16) | zz;
-        t2[7] = u1 | v0;
-        t2[8] = ((s32)(p1.x * 16.0f) + D_001D4BD0_0038C0B8 - 8) | ((long)((s32)(p1.y * 16.0f) + D_001D4BD4_0038C0B8 - 8) << 16) | zz;
-        t2[9] = u0 | v1;
-        t2[10] = ((s32)(p2.x * 16.0f) + D_001D4BD0_0038C0B8 - 8) | ((long)((s32)(p2.y * 16.0f) + D_001D4BD4_0038C0B8 - 8) << 16) | zz;
-        t2[11] = u1 | v1;
-        t2[12] = ((s32)(p3.x * 16.0f) + D_001D4BD0_0038C0B8 - 8) | ((long)((s32)(p3.y * 16.0f) + D_001D4BD4_0038C0B8 - 8) << 16) | zz;
-        t2[13] = 0;
+        long *data = (long *)(D_001DA050 + 0x10);
+        D_001DA050 = (s32)data;
+        data[0] = 0xB400000000008001UL;
+        data[2] = tex0;
+        data[1] = (0xA6A6A6A6UL << 11) | 0x106;
+        data[4] = color;
+        data[3] = 0x154;
+        data[5] = u0 | v0;
+        data[6] = ((s32)(corner0.x * 16.0f) + D_001D4BD0_0038C0B8 - 8) | ((long)((s32)(corner0.y * 16.0f) + D_001D4BD4_0038C0B8 - 8) << 16) | depth_bits;
+        data[7] = u1 | v0;
+        data[8] = ((s32)(corner1.x * 16.0f) + D_001D4BD0_0038C0B8 - 8) | ((long)((s32)(corner1.y * 16.0f) + D_001D4BD4_0038C0B8 - 8) << 16) | depth_bits;
+        data[9] = u0 | v1;
+        data[10] = ((s32)(corner2.x * 16.0f) + D_001D4BD0_0038C0B8 - 8) | ((long)((s32)(corner2.y * 16.0f) + D_001D4BD4_0038C0B8 - 8) << 16) | depth_bits;
+        data[11] = u1 | v1;
+        data[12] = ((s32)(corner3.x * 16.0f) + D_001D4BD0_0038C0B8 - 8) | ((long)((s32)(corner3.y * 16.0f) + D_001D4BD4_0038C0B8 - 8) << 16) | depth_bits;
+        data[13] = 0;
     }
     D_001DA050 += 0x70;
 }
@@ -815,40 +827,42 @@ void func_0038C0B8(f32 px, f32 py, f32 sx, f32 sy, f32 ang, s32 w, s32 h, long t
 typedef int u128_387A00 __attribute__((mode(TI)));
 extern s32 D_001DA050;
 extern u8 D_001D7770[];
-void func_0038C518(long *a, s32 *b, s32 *c, long d, s32 e) {
-    u8 *r;
-    u8 *p;
-    u8 *q;
+/* Writes a textured, per-vertex colored quad into the packet from four positions, texture
+   coordinates and colors, using texture tex0. A nonzero clamp turns on texture clamping. */
+void func_0038C518(long *positions, s32 *uvs, s32 *colors, long tex0, s32 clamp) {
+    u8 *dma_tag;
+    u8 *data_tag;
+    u8 *data;
     *(s32 *)(D_001DA050 + 0) = 0x10000009;
     *(s32 *)(D_001DA050 + 4) = 0;
     *(s32 *)(D_001DA050 + 8) = 0;
     *(s32 *)(D_001DA050 + 0xC) = 0x50000009;
-    r = (u8 *)D_001DA050;
-    D_001DA050 = (s32)r + 0x10;
-    *(u128_387A00 *)(r + 0x10) = *(u128_387A00 *)D_001D7770;
-    p = (u8 *)D_001DA050;
-    q = p + 0x10;
-    D_001DA050 = (s32)q;
-    if (e) {
-        *(long *)(p + 0x10) = 5;
+    dma_tag = (u8 *)D_001DA050;
+    D_001DA050 = (s32)dma_tag + 0x10;
+    *(u128_387A00 *)(dma_tag + 0x10) = *(u128_387A00 *)D_001D7770;
+    data_tag = (u8 *)D_001DA050;
+    data = data_tag + 0x10;
+    D_001DA050 = (s32)data;
+    if (clamp) {
+        *(long *)(data_tag + 0x10) = 5;
     } else {
-        *(long *)(p + 0x10) = 0;
+        *(long *)(data_tag + 0x10) = 0;
     }
-    *(long *)(q + 8) = d;
-    *(long *)(q + 0x10) = 0x154;
-    *(long *)(q + 0x18) = c[0];
-    *(long *)(q + 0x20) = b[0];
-    *(long *)(q + 0x28) = a[0];
-    *(long *)(q + 0x30) = c[1];
-    *(long *)(q + 0x38) = b[1];
-    *(long *)(q + 0x40) = a[1];
-    *(long *)(q + 0x48) = c[2];
-    *(long *)(q + 0x50) = b[2];
-    *(long *)(q + 0x58) = a[2];
-    *(long *)(q + 0x60) = c[3];
-    *(long *)(q + 0x68) = b[3];
-    *(long *)(q + 0x70) = a[3];
-    *(long *)(q + 0x78) = 0;
+    *(long *)(data + 8) = tex0;
+    *(long *)(data + 0x10) = 0x154;
+    *(long *)(data + 0x18) = colors[0];
+    *(long *)(data + 0x20) = uvs[0];
+    *(long *)(data + 0x28) = positions[0];
+    *(long *)(data + 0x30) = colors[1];
+    *(long *)(data + 0x38) = uvs[1];
+    *(long *)(data + 0x40) = positions[1];
+    *(long *)(data + 0x48) = colors[2];
+    *(long *)(data + 0x50) = uvs[2];
+    *(long *)(data + 0x58) = positions[2];
+    *(long *)(data + 0x60) = colors[3];
+    *(long *)(data + 0x68) = uvs[3];
+    *(long *)(data + 0x70) = positions[3];
+    *(long *)(data + 0x78) = 0;
     D_001DA050 = D_001DA050 + 0x80;
 }
 /* localdecomp:end func_0038C518 */
@@ -857,28 +871,30 @@ void func_0038C518(long *a, s32 *b, s32 *c, long d, s32 e) {
 typedef int u128_387B10 __attribute__((mode(TI)));
 extern s32 D_001DA050;
 extern u8 D_001D7740[];
-void func_0038C628(long *a, s32 *b) {
-    u8 *p;
-    u8 *q;
-    u8 *r;
+/* Writes an untextured, blended quad from four packed positions and two colors: colors[0] goes
+   to vertices 0 and 2, colors[1] to vertices 1 and 3. */
+void func_0038C628(long *positions, s32 *colors) {
+    u8 *data_tag;
+    u8 *data;
+    u8 *dma_tag;
     *(s32 *)(D_001DA050 + 0) = 0x10000005;
     *(s32 *)(D_001DA050 + 4) = 0;
     *(s32 *)(D_001DA050 + 8) = 0;
     *(s32 *)(D_001DA050 + 0xC) = 0x50000005;
-    r = (u8 *)D_001DA050;
-    D_001DA050 = (s32)r + 0x10;
-    *(u128_387B10 *)(r + 0x10) = *(u128_387B10 *)D_001D7740;
-    p = (u8 *)D_001DA050;
-    q = p + 0x10;
-    D_001DA050 = (s32)q;
-    *(long *)(p + 0x10) = 0x4C;
-    *(long *)(q + 8) = b[0];
-    *(long *)(q + 0x10) = a[0];
-    *(long *)(q + 0x18) = a[2];
-    *(long *)(q + 0x20) = b[1];
-    *(long *)(q + 0x28) = a[1];
-    *(long *)(q + 0x30) = a[3];
-    *(long *)(q + 0x38) = 0;
+    dma_tag = (u8 *)D_001DA050;
+    D_001DA050 = (s32)dma_tag + 0x10;
+    *(u128_387B10 *)(dma_tag + 0x10) = *(u128_387B10 *)D_001D7740;
+    data_tag = (u8 *)D_001DA050;
+    data = data_tag + 0x10;
+    D_001DA050 = (s32)data;
+    *(long *)(data_tag + 0x10) = 0x4C;
+    *(long *)(data + 8) = colors[0];
+    *(long *)(data + 0x10) = positions[0];
+    *(long *)(data + 0x18) = positions[2];
+    *(long *)(data + 0x20) = colors[1];
+    *(long *)(data + 0x28) = positions[1];
+    *(long *)(data + 0x30) = positions[3];
+    *(long *)(data + 0x38) = 0;
     D_001DA050 = D_001DA050 + 0x40;
 }
 /* localdecomp:end func_0038C628 */

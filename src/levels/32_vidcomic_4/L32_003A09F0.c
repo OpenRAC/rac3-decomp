@@ -32,28 +32,31 @@ extern f32 D_L32_001E2284[];
 extern u8 D_L32_001E2280[];
 extern u8 D_L32_001E2240[];
 
-static __inline__ void emitter_003A09F0(void *a) {
-    func_L30_0034C8A8(D_L32_001E2240, a);
+/* Updates the ring boss's particle emitter for the given moby. */
+static __inline__ void emitter_003A09F0(void *moby) {
+    func_L30_0034C8A8(D_L32_001E2240, moby);
 }
 
-void func_L32_003A09F0(void *arg0) {
-    void *p;
+/* Ring state 3: over the state timer, moves the ring's spin and radius towards the beam attack's
+   settings, updates the emitters and then starts ring state 2. */
+void func_L32_003A09F0(void *moby) {
+    void *pvars;
     f32 one;
-    f32 f;
-    f32 a;
+    f32 progress;
+    f32 spin;
 
-    p = *(void **)((u8 *)arg0 + 0x68);
+    pvars = *(void **)((u8 *)moby + 0x68);
     one = 1.0f;
-    f = func_L03_0034B440(1, 0, 0, (f32)*(s32 *)((u8 *)p + 0x220), (f32)D_L32_001DE6E8, one);
-    a = func_003C4088(D_L32_001DE6CC, D_L32_001DE6D0, f);
-    func_L32_003A25B0(arg0, a, func_003C4088(D_L32_001DE6C8, D_L32_001DE6C4, f));
-    func_L32_003A2508(arg0, one, 2);
+    progress = func_L03_0034B440(1, 0, 0, (f32)*(s32 *)((u8 *)pvars + 0x220), (f32)D_L32_001DE6E8, one);
+    spin = func_003C4088(D_L32_001DE6CC, D_L32_001DE6D0, progress);
+    func_L32_003A25B0(moby, spin, func_003C4088(D_L32_001DE6C8, D_L32_001DE6C4, progress));
+    func_L32_003A2508(moby, one, 2);
     D_L32_001E2284[0] = D_L32_001DE784;
-    func_L03_0034B248(D_L32_001E2280, arg0);
-    emitter_003A09F0(arg0);
-    emitter_003A09F0(arg0);
-    if (func_0038CAD0((u8 *)p + 0x220) != 0) {
-        func_L32_003A14C8(arg0, 2);
+    func_L03_0034B248(D_L32_001E2280, moby);
+    emitter_003A09F0(moby);
+    emitter_003A09F0(moby);
+    if (func_0038CAD0((u8 *)pvars + 0x220) != 0) {
+        func_L32_003A14C8(moby, 2);
     }
 }
 /* localdecomp:end func_L32_003A09F0 */

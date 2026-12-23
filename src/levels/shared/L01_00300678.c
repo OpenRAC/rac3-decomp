@@ -12,10 +12,12 @@ typedef int s128 __attribute__((mode(TI)));
 extern s32 D_001A71A4[];
 extern void func_003C3A10(void *, s32, s32, s32);
 
-void func_L01_00300678(u8 *a0) {
+/* Update of the heli-pack moby: while the hero is in state 8 (the glide) it blends into sequence
+   6, the spinning rotor. */
+void func_L01_00300678(u8 *moby) {
     if (D_001A71A4[0] == 8) {
-        if (a0[0x43] != 6) {
-            func_003C3A10(a0, 6, 0, 8);
+        if (moby[0x43] != 6) {
+            func_003C3A10(moby, 6, 0, 8);
         }
     }
 }

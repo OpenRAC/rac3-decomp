@@ -31,27 +31,30 @@ extern Struct_001F3FC0 D_L01_001F3F40;
 extern u8 *D_L01_001E0E90;
 extern s32 D_L01_001E0E94;
 
+/* Sets each terrain fragment's occlusion index: translates it through the occlusion state's
+   table, or, when the state's flag at +0x1C is clear, sets every fragment to 0x7F80 (probably
+   always visible). */
 void func_L01_0042AE30(void) {
-    s32 n;
+    s32 count;
     s32 i;
-    S_42AE30e *e;
-    s16 *p;
+    S_42AE30e *tfrag;
+    s16 *index;
 
     if (D_L01_001F3F40.w1C == 0) {
-        n = D_L01_001E0E94;
-        if (n > 0) {
-            p = (s16 *)(D_L01_001E0E90 + 0x3A);
+        count = D_L01_001E0E94;
+        if (count > 0) {
+            index = (s16 *)(D_L01_001E0E90 + 0x3A);
             do {
-                *p = 0x7F80;
-                p += 0x20;
-            } while (--n);
+                *index = 0x7F80;
+                index += 0x20;
+            } while (--count);
         }
     } else {
-        n = D_L01_001E0E94;
-        e = (S_42AE30e *)D_L01_001E0E90;
-        for (i = 0; i < n; i++) {
-            e->h3A = D_L01_001F3F40.p14[e->h3A];
-            e++;
+        count = D_L01_001E0E94;
+        tfrag = (S_42AE30e *)D_L01_001E0E90;
+        for (i = 0; i < count; i++) {
+            tfrag->h3A = D_L01_001F3F40.p14[tfrag->h3A];
+            tfrag++;
         }
     }
 }
@@ -60,12 +63,14 @@ void func_L01_0042AE30(void) {
 /* localdecomp:start func_L01_0042AEC0 */
 extern s32 func_L01_0040F5B8(s32, void *, void *);
 
-s32 func_L01_0042AEC0(s32 a0)
+/* Returns which level chunk a position is in: the number of the last chunk plane it passes,
+   counting from 1, or 0 when it passes none. */
+s32 func_L01_0042AEC0(s32 position)
 {
     s32 i;
 
     for (i = D_L01_001F3F40.count - 1; i >= 0; i--) {
-        if (func_L01_0040F5B8(a0, D_L01_001F3F40.entries[i], D_L01_001F3F40.entries[i + 2])) {
+        if (func_L01_0040F5B8(position, D_L01_001F3F40.entries[i], D_L01_001F3F40.entries[i + 2])) {
             return i + 1;
         }
     }
@@ -82,24 +87,26 @@ extern unsigned char *D_L01_001E001C;
 extern unsigned char *D_L01_001E0020;
 
 /* from rac2-decomp's func_L00_00303418, renamed */
-void func_L01_0042AF50(int selected)
+/* Hides the ties, shrubs and mobys that are outside the given chunk and unhides those inside it,
+   by setting or clearing a flag on each. */
+void func_L01_0042AF50(int chunk)
 {
     unsigned char *entry;
     for (entry = D_L01_001E0ED4; entry != D_L01_001E0ED8; entry += 0x20) {
-        if (func_L01_0042AEC0((s32)entry) != selected)
+        if (func_L01_0042AEC0((s32)entry) != chunk)
             entry[0x1E] |= 4;
         else
             entry[0x1E] &= 0xFB;
     }
     for (entry = D_L01_001E0DC8; entry != D_L01_001E0DCC; entry += 0x20) {
-        if (func_L01_0042AEC0((s32)entry) != selected)
+        if (func_L01_0042AEC0((s32)entry) != chunk)
             entry[0x16] |= 1;
         else
             entry[0x16] &= 0xFE;
     }
     for (entry = D_L01_001E001C; entry != D_L01_001E0020; entry += 0x100) {
         if (*(s16 *)(entry + 0xAA) != 0) {
-            if (func_L01_0042AEC0((s32)(entry + 0x10)) != selected)
+            if (func_L01_0042AEC0((s32)(entry + 0x10)) != chunk)
                 *(u16 *)(entry + 0x34) |= 0x80;
             else
                 *(u16 *)(entry + 0x34) &= 0xFF7F;
@@ -135,13 +142,16 @@ extern void func_003A1930(s32, s32, s32);
 extern s32 func_003A0EA8(s32);
 extern void func_L01_0045F328(s32);
 
-void func_L01_0042B068(s32 index, s32 argument)
+/* Switches to another level chunk unless it is already current: fades out, reads the chunk from
+   disc, unpacks its terrain and collision, rebuilds the terrain and occlusion state and updates
+   which objects are hidden. */
+void func_L01_0042B068(s32 chunk, s32 argument)
 {
-    s32 *root;
-    s32 *block, *first, *second;
+    s32 *chunk_state;
+    s32 *chunk_data, *terrain_data, *collision_data;
     s32 i;
 
-    if (D_L01_001F3F40.cur == index) {
+    if (D_L01_001F3F40.cur == chunk) {
         return;
     }
     func_L01_004AB188(0, 0, 0, 0, 0);
@@ -152,20 +162,20 @@ void func_L01_0042B068(s32 index, s32 argument)
     } else {
         func_003A92F0(1);
     }
-    D_L01_001F3F40.cur = index;
-    root = (s32 *)&D_L01_001F3F40;
-    block = (s32 *)D_L01_001E1060[0];
+    D_L01_001F3F40.cur = chunk;
+    chunk_state = (s32 *)&D_L01_001F3F40;
+    chunk_data = (s32 *)D_L01_001E1060[0];
     D_L01_001E1068 = D_L01_001E1060[D_L01_001E1074];
     func_L01_00425198();
-    func_003A26F0(block, D_00160C40.entries[index].sector + D_00160C40.base, D_00160C40.entries[index].size);
-    first = (s32 *)((u8 *)block + block[0]);
-    second = (s32 *)((u8 *)block + block[1]);
+    func_003A26F0(chunk_data, D_00160C40.entries[chunk].sector + D_00160C40.base, D_00160C40.entries[chunk].size);
+    terrain_data = (s32 *)((u8 *)chunk_data + chunk_data[0]);
+    collision_data = (s32 *)((u8 *)chunk_data + chunk_data[1]);
     func_11F0A0(0);
-    func_003A0760(first, root[2]);
-    func_003A0760(second, root[1]);
+    func_003A0760(terrain_data, chunk_state[2]);
+    func_003A0760(collision_data, chunk_state[1]);
     func_11F0A0(0);
-    func_00399E80(root[2], root[4]);
-    func_L01_00427E58(root[1]);
+    func_00399E80(chunk_state[2], chunk_state[4]);
+    func_L01_00427E58(chunk_state[1]);
     {
         s32 count = D_L01_001E0E94;
         if (count > 0) {
@@ -190,8 +200,8 @@ void func_L01_0042B068(s32 index, s32 argument)
     }
     func_003D9DA8();
     func_L01_0042AE30();
-    func_L01_0045E798(index);
-    func_L01_0042AF50(index);
+    func_L01_0045E798(chunk);
+    func_L01_0042AF50(chunk);
     func_003A1930(argument, 1, 1024);
     if (func_003A0EA8(2)) {
         func_L01_0045F328(0);

@@ -576,6 +576,8 @@ static __inline__ void fill_139A70(BS_139A70 *bs) {
     }
 }
 
+/* Points the bit reader at `start` inside the ring buffer, fills it and sets the bit position to
+   0. */
 static __inline__ void init_139A70(BS_139A70 *bs, u8 *start, u8 *bufstart, s32 bufsize) {
     bs->size = bufsize;
     bs->base = start;
@@ -589,40 +591,47 @@ static __inline__ void init_139A70(BS_139A70 *bs, u8 *start, u8 *bufstart, s32 b
     bs->pos = 0;
 }
 
-static __inline__ u32 show_139A70(BS_139A70 *bs, s32 n) {
-    return bs->buf >> (64 - n);
+/* Returns the next `bit_count` bits without consuming them. */
+static __inline__ u32 show_139A70(BS_139A70 *bs, s32 bit_count) {
+    return bs->buf >> (64 - bit_count);
 }
 
-static __inline__ u8 *pointer_139A70(BS_139A70 *bs, s32 pos) {
-    u8 *p = bs->base + (pos >> 3);
-    if (p >= bs->end) p -= bs->size;
-    return p;
+/* Returns the ring buffer address of the byte at bit position `bit_pos`, wrapped at the end of
+   the buffer. */
+static __inline__ u8 *pointer_139A70(BS_139A70 *bs, s32 bit_pos) {
+    u8 *ptr = bs->base + (bit_pos >> 3);
+    if (ptr >= bs->end) ptr -= bs->size;
+    return ptr;
 }
 
-s32 func_00139A70(Mpeg_139A70 *mp, u8 *start, s32 available_bytes, u8 *bufstart, s32 bufsize) {
+/* Demultiplexes a program stream held in a ring buffer: parses packs and PES packets and hands
+   each packet to the callback registered for its stream, or to the callback for any private
+   stream. Returns how many bytes were consumed, counting up to the last packet whose callback
+   returned nonzero. */
+s32 func_00139A70(Mpeg_139A70 *mpeg, u8 *start, s32 available_bytes, u8 *bufstart, s32 bufsize) {
     BS_139A70 bs;
     PSS_139A70 hdr;
     BS_139A70 *bitstream;
     PSS_139A70 *pss_header;
-    CbStr_139A70 cb;
-    s32 (*cbfunc)(void *, void *, s32) = 0;
-    s32 cbdata = 0;
-    StrCb_139A70 *tbl;
+    CbStr_139A70 packet;
+    s32 (*fallback_func)(void *, void *, s32) = 0;
+    s32 fallback_data = 0;
+    StrCb_139A70 *callbacks;
     s32 consumed_bytes;
-    void *cbgp;
+    void *fallback_gp;
     s32 i;
-    s32 cont;
+    s32 keep_going;
     MpegSys_139A70 *sys;
 
     /* Retail stores consumed_bytes and cbgp in the first block, between the reader setup's stores
      * (sched1 pairs each constant set with a store, in source order); consumed_bytes before the
      * setup, as its refill loop would otherwise put the store after the loop. */
-    cont = 1;
+    keep_going = 1;
     consumed_bytes = 0;
     pss_header = &hdr;
-    cbgp = 0;
-    sys = mp->sys;
-    tbl = sys->tbl;
+    fallback_gp = 0;
+    sys = mpeg->sys;
+    callbacks = sys->tbl;
     init_139A70(&bs, start, bufstart, bufsize);
     bitstream = &bs;
     i = 0;
@@ -630,12 +639,12 @@ s32 func_00139A70(Mpeg_139A70 *mp, u8 *start, s32 available_bytes, u8 *bufstart,
      * doubles i's live length, and global-alloc gives pss_header $s2 before i, as retail. */
     if (sys->n > 0) {
         do {
-            if (tbl[i].id == 0xBDFF000000ULL) {
-                cbfunc = tbl[i].func;
-                cbdata = tbl[i].data;
-                cbgp = tbl[i].gp;
+            if (callbacks[i].id == 0xBDFF000000ULL) {
+                fallback_func = callbacks[i].func;
+                fallback_data = callbacks[i].data;
+                fallback_gp = callbacks[i].gp;
             }
-            if (cbfunc != 0) {
+            if (fallback_func != 0) {
                 break;
             }
             i++;
@@ -646,43 +655,43 @@ s32 func_00139A70(Mpeg_139A70 *mp, u8 *start, s32 available_bytes, u8 *bufstart,
             func_00137620(bitstream, pss_header);
         }
         while (show_139A70(bitstream, 24) == 1 && show_139A70(bitstream, 32) != 0x1BA &&
-               show_139A70(bitstream, 32) != 0x1B9 && (s32)bitstream->pos < available_bytes * 8 && cont) {
+               show_139A70(bitstream, 32) != 0x1B9 && (s32)bitstream->pos < available_bytes * 8 && keep_going) {
             func_00137CC8(sys, bitstream, &pss_header->pes);
             if ((s32)bitstream->pos > available_bytes * 8) {
                 continue;
             }
             for (i = 0; i < sys->n; i++) {
-                if (tbl[i].id == (pss_header->pes.id & tbl[i].mask)) {
+                if (callbacks[i].id == (pss_header->pes.id & callbacks[i].mask)) {
                     /* headerpos local to each block: one function-wide pseudo would be a global
                      * allocno preferring $v1, and the header pointer would follow it ($a0 in retail). */
                     void *gp;
                     s32 headerpos = pss_header->pes.pktpos;
-                    cb.type = 6;
-                    cb.header = pointer_139A70(bitstream, headerpos);
-                    cb.data = pointer_139A70(bitstream, pss_header->pes.datapos);
-                    cb.len = pss_header->pes.datalen;
-                    cb.pts = pss_header->pes.pts;
-                    cb.dts = pss_header->pes.dts;
-                    gp = CpuSwapGp(tbl[i].gp);
-                    cont = tbl[i].func(mp, &cb, tbl[i].data);
+                    packet.type = 6;
+                    packet.header = pointer_139A70(bitstream, headerpos);
+                    packet.data = pointer_139A70(bitstream, pss_header->pes.datapos);
+                    packet.len = pss_header->pes.datalen;
+                    packet.pts = pss_header->pes.pts;
+                    packet.dts = pss_header->pes.dts;
+                    gp = CpuSwapGp(callbacks[i].gp);
+                    keep_going = callbacks[i].func(mpeg, &packet, callbacks[i].data);
                     CpuSwapGp(gp);
                     break;
                 }
             }
-            if (i == sys->n && cbfunc != 0) {
+            if (i == sys->n && fallback_func != 0) {
                 void *gp;
                 s32 headerpos = pss_header->pes.pktpos;
-                cb.type = 6;
-                cb.header = pointer_139A70(bitstream, headerpos);
-                cb.data = pointer_139A70(bitstream, pss_header->pes.datapos);
-                cb.len = pss_header->pes.datalen;
-                cb.pts = pss_header->pes.pts;
-                cb.dts = pss_header->pes.dts;
-                gp = CpuSwapGp(cbgp);
-                cont = cbfunc(mp, &cb, cbdata);
+                packet.type = 6;
+                packet.header = pointer_139A70(bitstream, headerpos);
+                packet.data = pointer_139A70(bitstream, pss_header->pes.datapos);
+                packet.len = pss_header->pes.datalen;
+                packet.pts = pss_header->pes.pts;
+                packet.dts = pss_header->pes.dts;
+                gp = CpuSwapGp(fallback_gp);
+                keep_going = fallback_func(mpeg, &packet, fallback_data);
                 CpuSwapGp(gp);
             }
-            if (cont) {
+            if (keep_going) {
                 consumed_bytes = bitstream->pos >> 3;
             }
         }
@@ -701,7 +710,9 @@ typedef struct { u8 pad[0x60]; CallbackRecord *records; s32 count; } CallbackSta
 typedef struct { u8 pad[0x40]; CallbackState *state; } CallbackOwner;
 typedef struct { u64 key; u64 mask; } CallbackDescriptor;
 extern CallbackDescriptor D_00141700[];
-static __inline__ u64 callback_key(s32 type, s32 data) {
+/* Builds the stream id that a callback of the given stream type and channel matches, or 0 for an
+   unknown type. */
+static __inline__ u64 callback_key(s32 type, s32 channel) {
     u64 key = 0;
     s32 shift = 0;
     if ((u32)type < 10) {
@@ -711,11 +722,13 @@ static __inline__ u64 callback_key(s32 type, s32 data) {
         case 0xFF00000000ULL: shift = 32; break;
         default: return 0;
         }
-        key = D_00141700[type].key | ((u64)data << shift);
+        key = D_00141700[type].key | ((u64)channel << shift);
     }
     return key;
 }
 /* localdecomp:start func_00139E50 */
+/* Registers a stream callback for a stream type and channel, replacing any with the same id, and
+   saves $gp to call it with. Returns the previous handler, or 0. */
 s32 func_00139E50(CallbackOwner *owner, s32 type, s32 data, s32 handler, s32 argument) {
     CallbackState *state = owner->state;
     CallbackRecord *records = state->records;
@@ -731,6 +744,7 @@ s32 func_00139E50(CallbackOwner *owner, s32 type, s32 data, s32 handler, s32 arg
         records[i].argument = argument;
         records[i].mask = D_00141700[type].mask;
         records[i].gp = CpuGetGp();
+        /* The count also grows when an existing entry is replaced. */
         state->count++;
     }
     return previous;
@@ -740,7 +754,8 @@ s32 func_00139E50(CallbackOwner *owner, s32 type, s32 data, s32 handler, s32 arg
 /* localdecomp:start func_00139F80 */
 extern u8 D_00152260[];
 extern void func_00121760(void *, s32);
-void func_00139F80(s32 a) {
-    func_00121760(D_00152260, a);
+/* Prints an MPEG error message; used when no error callback is registered. */
+void func_00139F80(s32 message) {
+    func_00121760(D_00152260, message);
 }
 /* localdecomp:end func_00139F80 */

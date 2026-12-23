@@ -2,9 +2,11 @@
 
 /* localdecomp:start func_L39_00662510 */
 extern u8 D_L39_0047AA10[];
-void *func_L39_00662510(u8 *p) {
-    *(void **)(p + 20) = D_L39_0047AA10;
-    return p;
+/* Base constructor shared by the hero records: installs the base method table and returns the
+   record. */
+void *func_L39_00662510(u8 *hero) {
+    *(void **)(hero + 20) = D_L39_0047AA10;
+    return hero;
 }
 /* localdecomp:end func_L39_00662510 */
 
@@ -20,6 +22,7 @@ extern S_65FC50 D_L39_0030C400[];
 extern S_65FC50 *D_L39_002461F0;
 extern void func_L39_00662A48(S_65FC50 *);
 
+/* Clears all 192 guber event records and chains them into the free list. */
 void func_L39_00662528(void) {
     s32 i;
 
@@ -40,16 +43,19 @@ extern void func_L39_00662B68(Type1 *, int, int);
 extern int D_001A5CD8[];
 
 /* from rac4-decomp's func_0053C920 */
+/* Takes a new event for the guber whose id is at arg0, of type arg1: marks it unsent with no
+   target client, records the local client as sender and sets its send and run times from arg2
+   and arg3. Returns the event. */
 Type1 *func_L39_006625A8(int *arg0, int arg1, int arg2, int arg3) {
- Type1 *p = func_L39_006629F8();
- p->a = arg1;
- p->f8 = *arg0;
- p->b = 0;
- p->c = D_001A5CD8[0];
- p->f54 = 0;
- p->f50 = -1;
- p->f55 = 1;
- func_L39_00662B68(p, arg2, arg3);
- return p;
+ Type1 *event = func_L39_006629F8();
+ event->a = arg1;
+ event->f8 = *arg0;
+ event->b = 0;
+ event->c = D_001A5CD8[0];
+ event->f54 = 0;
+ event->f50 = -1;
+ event->f55 = 1;
+ func_L39_00662B68(event, arg2, arg3);
+ return event;
 }
 /* localdecomp:end func_L39_006625A8 */

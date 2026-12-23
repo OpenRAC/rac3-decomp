@@ -13,6 +13,8 @@ struct S_00519388 {
 };
 extern S_00519388 *D_0046F550 __attribute__((section(".data")));
 
+/* Returns the socket record with descriptor fd from the socket list (head D_0046F550), or 0 if
+   there is none. */
 S_00519388 *func_L39_00519388(s32 fd) {
     S_00519388 *sock;
     for (sock = D_0046F550; sock != 0; sock = sock->next) {

@@ -22,11 +22,13 @@ typedef struct LookupEntry_38E730 {
     u8 reserved[6];
 } LookupEntry_38E730;
 extern LookupEntry_38E730 *D_001D9EA4_00392F68[];
+/* Finds key in the 0xFFFF-terminated HUD animation table and returns its index; a missing key
+   gives the terminator's index. Returns -1 past entry 0x3FF. */
 s32 func_00392F68(s32 key) {
-    LookupEntry_38E730 *entry = *D_001D9EA4_00392F68;
+    LookupEntry_38E730 *first = *D_001D9EA4_00392F68;
     s32 index = 0;
-    if (entry->key != 0xFFFF && entry->key != key) {
-        LookupEntry_38E730 *cursor = entry;
+    if (first->key != 0xFFFF && first->key != key) {
+        LookupEntry_38E730 *cursor = first;
         s32 current;
         for (;;) {
             cursor++;
@@ -47,24 +49,26 @@ typedef struct { u32 w; u32 x; } E_0038E798;
 extern S_0038E798 *D_001D9EA0_00392FD0[];
 extern E_0038E798 *D_001D9EAC_00392FD0[];
 extern E_0038E798 *D_001D9EB0_00392FD0[];
-void func_00392FD0(s32 n, s32 size) {
-    s32 i;
+/* Links HUD texture bank to its data at address base, unless already linked: rounds base up to
+   16 bytes and adds it to the data offset of every palette and image in the bank. */
+void func_00392FD0(s32 bank, s32 base) {
+    s32 first;
     s32 j;
     s32 end;
-    if (D_001D9EA0_00392FD0[0]->c[n] == 0) {
-        size = (size + 0xF) & 0xFFFFFFF0;
-        D_001D9EA0_00392FD0[0]->c[n] = size;
-        i = (n != 0) ? D_001D9EA0_00392FD0[0]->a[n - 1] : 0;
-        end = D_001D9EA0_00392FD0[0]->a[n];
-        for (j = i; j < end; j++) {
+    if (D_001D9EA0_00392FD0[0]->c[bank] == 0) {
+        base = (base + 0xF) & 0xFFFFFFF0;
+        D_001D9EA0_00392FD0[0]->c[bank] = base;
+        first = (bank != 0) ? D_001D9EA0_00392FD0[0]->a[bank - 1] : 0;
+        end = D_001D9EA0_00392FD0[0]->a[bank];
+        for (j = first; j < end; j++) {
             D_001D9EB0_00392FD0[0][j].w &= 0x7FFFFFFF;
-            D_001D9EB0_00392FD0[0][j].w += size;
+            D_001D9EB0_00392FD0[0][j].w += base;
         }
-        i = (n != 0) ? D_001D9EA0_00392FD0[0]->b[n - 1] : 0;
-        end = D_001D9EA0_00392FD0[0]->b[n];
-        for (j = i; j < end; j++) {
+        first = (bank != 0) ? D_001D9EA0_00392FD0[0]->b[bank - 1] : 0;
+        end = D_001D9EA0_00392FD0[0]->b[bank];
+        for (j = first; j < end; j++) {
             D_001D9EAC_00392FD0[0][j].w &= 0x7FFFFFFF;
-            D_001D9EAC_00392FD0[0][j].w += size;
+            D_001D9EAC_00392FD0[0][j].w += base;
         }
     }
 }
@@ -74,10 +78,12 @@ LINKER_REMNANT("asm/remnants", func_00393130);
 
 /* localdecomp:start func_00393138 */
 extern u32 D_001D5D50;
+/* Returns the video memory left below 0x1D0000 after the HUD textures, divided by 4 (probably
+   the number of 32-bit texels that still fit). */
 u32 func_00393138(void) {
-    u32 v = D_001D5D50;
-    u32 r = 0;
-    if (v <= 0x1CFFFF) r = (0x1D0000 - v) >> 2;
-    return r;
+    u32 next_addr = D_001D5D50;
+    u32 free = 0;
+    if (next_addr <= 0x1CFFFF) free = (0x1D0000 - next_addr) >> 2;
+    return free;
 }
 /* localdecomp:end func_00393138 */

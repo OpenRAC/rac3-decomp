@@ -35,146 +35,149 @@ extern void func_L01_004AA7E8(void *, s32);
 extern void func_L31_003A0C88(u8 *);
 extern s32 func_L31_003A12B0(void *m, void *a, void *b, void *c, s32 i4, s32 i5, s32 i6, s32 i7, s32 i8, f32 x, f32 y, f32 z);
 
-void func_L31_003A06D0(u8 *m) {
-    u8 *s = *(u8 **)(m + 0x68);
-    vu0_v4 v10;
-    f32 a = D_L31_001DE740;
-    f32 b;
-    if (*(s32 *)(s + 0x3C) == 0) {
-        a *= *(f32 *)(s + 0x60);
+/* Update of the vid-comic shot (class 0x18C5): flies under its acceleration, damaging what it
+   passes, and bursts when it hits something or its timer runs out. A primary shot then throws
+   off a fan of small shots before the moby is removed. */
+void func_L31_003A06D0(u8 *moby) {
+    u8 *vars = *(u8 **)(moby + 0x68);
+    vu0_v4 next_pos;
+    f32 radius = D_L31_001DE740;
+    f32 end_radius;
+    if (*(s32 *)(vars + 0x3C) == 0) {
+        radius *= *(f32 *)(vars + 0x60);
     }
-    b = D_L31_001DE744;
-    if (*(s32 *)(s + 0x3C) == 0) {
-        b *= *(f32 *)(s + 0x60);
+    end_radius = D_L31_001DE744;
+    if (*(s32 *)(vars + 0x3C) == 0) {
+        end_radius *= *(f32 *)(vars + 0x60);
     }
-    switch (m[0x20]) {
+    switch (moby[0x20]) {
     case 0:
-        func_L31_003A11E0(m);
-        func_L01_004450F0(m, 1, -1);
+        func_L31_003A11E0(moby);
+        func_L01_004450F0(moby, 1, -1);
         break;
     case 1: {
-        s32 k;
-        u8 *e;
-        if (func_L01_00456250(m)) {
-            func_L01_004450F0(m, 2, -1);
+        s32 sound_slot;
+        u8 *sound;
+        if (func_L01_00456250(moby)) {
+            func_L01_004450F0(moby, 2, -1);
         }
-        func_L31_003A0D30(m);
-        *(f32 *)(m + 0xF0) = func_0038DB48(0.0f);
-        *(f32 *)(m + 0xF8) = -1.5707964f;
-        func_L01_0043B9E8(m, 0xFF, 0xFF, 0xFF);
-        k = *(s32 *)(s + 0x34);
-        if (k == -1 || *(u8 **)((e = D_001A30B0 + (k << 7)) + 0xDC) != m || e[0xD0] == 0) {
-            *(s32 *)(s + 0x34) = func_003A52A0(1, 4, m);
+        func_L31_003A0D30(moby);
+        *(f32 *)(moby + 0xF0) = func_0038DB48(0.0f);
+        *(f32 *)(moby + 0xF8) = -1.5707964f;
+        func_L01_0043B9E8(moby, 0xFF, 0xFF, 0xFF);
+        sound_slot = *(s32 *)(vars + 0x34);
+        if (sound_slot == -1 || *(u8 **)((sound = D_001A30B0 + (sound_slot << 7)) + 0xDC) != moby || sound[0xD0] == 0) {
+            *(s32 *)(vars + 0x34) = func_003A52A0(1, 4, moby);
         }
         break;
     }
     case 2: {
-        s32 k;
-        u8 *e;
-        if (func_L01_004561B8(m) && m[0x43] != 1) {
-            func_003C3A10(m, 1, 0, 4);
+        s32 sound_slot;
+        u8 *sound;
+        if (func_L01_004561B8(moby) && moby[0x43] != 1) {
+            func_003C3A10(moby, 1, 0, 4);
         }
-        *(u16 *)(m + 0x96) += 1;
-        *(f32 *)(s + 0x10) += *(f32 *)(s + 0x20);
-        *(f32 *)(s + 0x18) += *(f32 *)(s + 0x24);
-        vec_add_ba(&v10, m + 0x10, s + 0x10);
-        if (func_L01_003FB640(&v10, a, 0x12, m) != 0 || func_0038CAD0(s + 0x28) != 0) {
+        *(u16 *)(moby + 0x96) += 1;
+        *(f32 *)(vars + 0x10) += *(f32 *)(vars + 0x20);
+        *(f32 *)(vars + 0x18) += *(f32 *)(vars + 0x24);
+        vec_add_ba(&next_pos, moby + 0x10, vars + 0x10);
+        if (func_L01_003FB640(&next_pos, radius, 0x12, moby) != 0 || func_0038CAD0(vars + 0x28) != 0) {
             u8 *g = D_L31_001E9180;
             if (*(s32 *)(g + 0x18) != 0) {
-                *(s32 *)(s + 0x40) = *(s32 *)(g + 0x18);
+                *(s32 *)(vars + 0x40) = *(s32 *)(g + 0x18);
             }
-            *(vu0_q *)(m + 0x10) = *(vu0_q *)(g + 0x20);
-            func_L01_004450F0(m, 3, -1);
+            *(vu0_q *)(moby + 0x10) = *(vu0_q *)(g + 0x20);
+            func_L01_004450F0(moby, 3, -1);
         } else {
-            *(vu0_q *)(m + 0x10) = *(vu0_q *)&v10;
+            *(vu0_q *)(moby + 0x10) = *(vu0_q *)&next_pos;
         }
-        if (*(s32 *)(s + 0x3C) != 0) {
-            func_L01_00446780(m, m + 0x10, 1, 0, 1, 0, a, *(f32 *)(s + 0x2C), 1.0f);
+        if (*(s32 *)(vars + 0x3C) != 0) {
+            func_L01_00446780(moby, moby + 0x10, 1, 0, 1, 0, radius, *(f32 *)(vars + 0x2C), 1.0f);
         }
-        func_L31_003A0D30(m);
-        if (*(f32 *)(s + 0x18) == 0.0f) {
+        func_L31_003A0D30(moby);
+        if (*(f32 *)(vars + 0x18) == 0.0f) {
             break;
         }
-        if (*(f32 *)(s + 0x10) == 0.0f) {
-            *(f32 *)(m + 0xF0) = 0.0f;
+        if (*(f32 *)(vars + 0x10) == 0.0f) {
+            *(f32 *)(moby + 0xF0) = 0.0f;
         } else {
-            *(f32 *)(m + 0xF0) = func_0038D160(*(f32 *)(s + 0x10), *(f32 *)(s + 0x18));
-            *(f32 *)(m + 0xF0) = func_0038DAB8(*(f32 *)(m + 0xF0),
-                                               *(f32 *)(s + 0x10) < 0.0f ? D_L31_001DE754 : D_L31_001DE758);
+            *(f32 *)(moby + 0xF0) = func_0038D160(*(f32 *)(vars + 0x10), *(f32 *)(vars + 0x18));
+            *(f32 *)(moby + 0xF0) = func_0038DAB8(*(f32 *)(moby + 0xF0),
+                                               *(f32 *)(vars + 0x10) < 0.0f ? D_L31_001DE754 : D_L31_001DE758);
         }
-        *(f32 *)(m + 0xF8) = -1.5707964f;
-        func_L01_0043B9E8(m, 0xFF, 0xFF, 0xFF);
-        k = *(s32 *)(s + 0x34);
-        if (k == -1 || *(u8 **)((e = D_001A30B0 + (k << 7)) + 0xDC) != m || e[0xD0] == 0) {
-            *(s32 *)(s + 0x34) = func_003A52A0(1, 4, m);
+        *(f32 *)(moby + 0xF8) = -1.5707964f;
+        func_L01_0043B9E8(moby, 0xFF, 0xFF, 0xFF);
+        sound_slot = *(s32 *)(vars + 0x34);
+        if (sound_slot == -1 || *(u8 **)((sound = D_001A30B0 + (sound_slot << 7)) + 0xDC) != moby || sound[0xD0] == 0) {
+            *(s32 *)(vars + 0x34) = func_003A52A0(1, 4, moby);
         }
         break;
     }
     case 3: {
-        vu0_v4 v20, v30, v40;
-        u8 *t = 0;
-        u8 *o = *(u8 **)(s + 0x40);
+        vu0_v4 spread_velocity, spread_accel, up_axis;
+        u8 *carrier_motion = 0;
+        u8 *hit_moby = *(u8 **)(vars + 0x40);
         s32 i;
-        f32 f;
-        if (o != 0 && (*(u16 *)(o + 0x34) & 0x20)) {
-            t = *(u8 **)(*(u8 **)(o + 0x68) + 8);
+        f32 blend;
+        if (hit_moby != 0 && (*(u16 *)(hit_moby + 0x34) & 0x20)) {
+            carrier_motion = *(u8 **)(*(u8 **)(hit_moby + 0x68) + 8);
         }
-        if (func_L01_004561B8(m)) {
-            if (*(s32 *)(s + 0x3C) != 0) {
-                func_003A52A0(0, 0, m);
+        if (func_L01_004561B8(moby)) {
+            if (*(s32 *)(vars + 0x3C) != 0) {
+                func_003A52A0(0, 0, moby);
             }
-            *(s32 *)(m + 0x98) = 0;
-            *(u16 *)(m + 0x34) = (*(u16 *)(m + 0x34) | 0x41) & 0xEFFF;
-            func_L01_004AA7E8(m, 1);
-            *(s32 *)(s + 0x28) = D_L31_001DE6E4;
-            if (*(s32 *)(s + 0x3C) != 0) {
+            *(s32 *)(moby + 0x98) = 0;
+            *(u16 *)(moby + 0x34) = (*(u16 *)(moby + 0x34) | 0x41) & 0xEFFF;
+            func_L01_004AA7E8(moby, 1);
+            *(s32 *)(vars + 0x28) = D_L31_001DE6E4;
+            if (*(s32 *)(vars + 0x3C) != 0) {
                 for (i = 0; i < D_L31_001DE6E0; i++) {
-                    vu0_v4 *pv = &v20;
-                    vu0_v4 *up = &v40;
-                    *(vu0_q *)&v40 = 0;
-                    v40.y = 1.0f;
-                    v40.w = 1.0f;
-                    func_0038CF68(pv, s + 0x10, *(f32 *)(s + 0x38));
-                    f = func_003C4088(2.0420351f, 4.2411504f, (f32)i / (f32)D_L31_001DE6E0);
-                    func_0038D890(pv, pv, up, f);
-                    if (t != 0) {
-                        vec_add_ab(pv, pv, t + 0x10);
+                    vu0_v4 *velocity = &spread_velocity;
+                    vu0_v4 *axis = &up_axis;
+                    *(vu0_q *)&up_axis = 0;
+                    up_axis.y = 1.0f;
+                    up_axis.w = 1.0f;
+                    func_0038CF68(velocity, vars + 0x10, *(f32 *)(vars + 0x38));
+                    blend = func_003C4088(2.0420351f, 4.2411504f, (f32)i / (f32)D_L31_001DE6E0);
+                    func_0038D890(velocity, velocity, axis, blend);
+                    if (carrier_motion != 0) {
+                        vec_add_ab(velocity, velocity, carrier_motion + 0x10);
                     }
-                    func_0038CE20(&v10, pv, D_L31_001DE74C);
-                    vec_add_ba(&v10, m + 0x10, &v10);
-                    qzero(&v30);
-                    v30.x = *(f32 *)(s + 0x20);
-                    v30.z = *(f32 *)(s + 0x24);
-                    func_L01_00456230((void *)func_L31_003A12B0(*(void **)(s + 0x30), pv, &v10, &v30,
-                                                        *(s32 *)(s + 0x44), *(s32 *)(s + 0x48),
-                                                        *(s32 *)(s + 0x4C), *(s32 *)(s + 0x50), 0,
-                                                        1.0f, *(f32 *)(s + 0x38), *(f32 *)(s + 0x60)), 1);
+                    func_0038CE20(&next_pos, velocity, D_L31_001DE74C);
+                    vec_add_ba(&next_pos, moby + 0x10, &next_pos);
+                    qzero(&spread_accel);
+                    spread_accel.x = *(f32 *)(vars + 0x20);
+                    spread_accel.z = *(f32 *)(vars + 0x24);
+                    func_L01_00456230((void *)func_L31_003A12B0(*(void **)(vars + 0x30), velocity, &next_pos, &spread_accel,
+                                                        *(s32 *)(vars + 0x44), *(s32 *)(vars + 0x48),
+                                                        *(s32 *)(vars + 0x4C), *(s32 *)(vars + 0x50), 0,
+                                                        1.0f, *(f32 *)(vars + 0x38), *(f32 *)(vars + 0x60)), 1);
                 }
             }
         }
-        if (t != 0) {
-            vec_add_ab(m + 0x10, m + 0x10, t + 0x10);
-            if (*(f32 *)(t + 0x18) < 0.0f) {
-                *(f32 *)(m + 0x18) -= *(f32 *)(t + 0x18);
+        if (carrier_motion != 0) {
+            vec_add_ab(moby + 0x10, moby + 0x10, carrier_motion + 0x10);
+            if (*(f32 *)(carrier_motion + 0x18) < 0.0f) {
+                *(f32 *)(moby + 0x18) -= *(f32 *)(carrier_motion + 0x18);
             }
         }
-        f = (f32)(D_L31_001DE6E4 - *(s32 *)(s + 0x28)) / (f32)D_L31_001DE6E4;
-        func_L31_003A0D30(m);
-        if (*(s32 *)(s + 0x3C) != 0) {
-            f = func_003C4088(a, b, 1.0f - f);
-            func_L01_00446780(m, m + 0x10, 1, 0, 1, 0, f, 20.0f, 1.0f);
+        blend = (f32)(D_L31_001DE6E4 - *(s32 *)(vars + 0x28)) / (f32)D_L31_001DE6E4;
+        func_L31_003A0D30(moby);
+        if (*(s32 *)(vars + 0x3C) != 0) {
+            blend = func_003C4088(radius, end_radius, 1.0f - blend);
+            func_L01_00446780(moby, moby + 0x10, 1, 0, 1, 0, blend, 20.0f, 1.0f);
         }
-        if (func_0038CAD0(s + 0x28)) {
-            func_L01_004450F0(m, 4, -1);
+        if (func_0038CAD0(vars + 0x28)) {
+            func_L01_004450F0(moby, 4, -1);
         }
         break;
     }
     case 4:
-        func_L31_003A1270(m);
+        func_L31_003A1270(moby);
         return;
     }
-    if (*(s32 *)(s + 0x3C) > 0) {
-        func_L31_003A0C88(m);
+    if (*(s32 *)(vars + 0x3C) > 0) {
+        func_L31_003A0C88(moby);
     }
 }
 /* localdecomp:end func_L31_003A06D0 */

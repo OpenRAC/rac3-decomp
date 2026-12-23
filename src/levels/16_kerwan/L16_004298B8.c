@@ -13,13 +13,15 @@ extern unsigned char D_0014271D[];
 __asm__(".extern D_0014271D, 16");
 extern int func_L01_0041A4F0(int a0, int a1);
 
-int func_L16_004298B8(int a0, int a1) {
+/* Returns whether an id counts as available for an index: true if func_L01_0041A4F0 says so, if
+   id 0x67 has its flag set, or if the id's table entry names that index or has its flag set. */
+int func_L16_004298B8(int id, int index) {
     int i;
-    if (func_L01_0041A4F0(a0, a1) != 0) return 1;
-    if (a0 == 0x67) return D_0014271D[0] != 0;
+    if (func_L01_0041A4F0(id, index) != 0) return 1;
+    if (id == 0x67) return D_0014271D[0] != 0;
     for (i = 0; D_L16_002DCFC0[i].key != 0; i++) {
-        if (a0 == D_L16_002DCFC0[i].key) {
-            if (D_L16_002DCFC0[i].off == a1 || D_1D5570[D_L16_002DCFC0[i].off] != 0) return 1;
+        if (id == D_L16_002DCFC0[i].key) {
+            if (D_L16_002DCFC0[i].off == index || D_1D5570[D_L16_002DCFC0[i].off] != 0) return 1;
             return 0;
         }
     }

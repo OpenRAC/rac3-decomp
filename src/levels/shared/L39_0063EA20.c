@@ -26,28 +26,31 @@ extern void func_L01_0043A430(s32, s32, void *);
 extern f32 func_L01_00448728(f32 *, f32, f32 *, f32, f32, f32, s32);
 extern void func_003C3FC0(void *, void *);
 
-void func_L39_0063EA20(u8 *a0, u8 *p) {
-    S_0063EA20 *s = (S_0063EA20 *)p;
-    s32 r = func_L39_0063E9E8(a0, s->sA2);
+/* Updates one joint spring of the hero: eases its rotation towards the target and applies it and
+   the scale to the joint of its moby, or detaches it once it is back at rest; then resets the
+   target and scale. */
+void func_L39_0063EA20(u8 *hero, u8 *spring_ptr) {
+    S_0063EA20 *spring = (S_0063EA20 *)spring_ptr;
+    s32 moby = func_L39_0063E9E8(hero, spring->sA2);
 
-    if (r != 0) {
-        if (s->f60 == 0.0f && s->f64 == 0.0f && s->f68 == 0.0f && s->fAC == 1.0f
-            && fabs_asm(s->f40) < 0.005f && fabs_asm(s->f44) < 0.005f && fabs_asm(s->f48) < 0.005f) {
-            if (s->flag != 0) {
-                func_003C2C98((void *)r, s);
+    if (moby != 0) {
+        if (spring->f60 == 0.0f && spring->f64 == 0.0f && spring->f68 == 0.0f && spring->fAC == 1.0f
+            && fabs_asm(spring->f40) < 0.005f && fabs_asm(spring->f44) < 0.005f && fabs_asm(spring->f48) < 0.005f) {
+            if (spring->flag != 0) {
+                func_003C2C98((void *)moby, spring);
             }
         } else {
-            func_L01_00448728(&s->f40, s->f60, &s->f50, s->fA4 * 1.44f, s->fA8 * 1.44f, 0.0f, 2);
-            func_L01_00448728(&s->f44, s->f64, &s->f54, s->fA4 * 1.44f, s->fA8 * 1.44f, 0.0f, 2);
-            func_L01_00448728(&s->f48, s->f68, &s->f58, s->fA4 * 1.44f, s->fA8 * 1.44f, 0.0f, 2);
-            if (s->flag == 0) {
-                func_L01_0043A430(r, s->sA0, s);
+            func_L01_00448728(&spring->f40, spring->f60, &spring->f50, spring->fA4 * 1.44f, spring->fA8 * 1.44f, 0.0f, 2);
+            func_L01_00448728(&spring->f44, spring->f64, &spring->f54, spring->fA4 * 1.44f, spring->fA8 * 1.44f, 0.0f, 2);
+            func_L01_00448728(&spring->f48, spring->f68, &spring->f58, spring->fA4 * 1.44f, spring->fA8 * 1.44f, 0.0f, 2);
+            if (spring->flag == 0) {
+                func_L01_0043A430(moby, spring->sA0, spring);
             }
-            func_003C3FC0(p + 0x10, &s->f40);
-            s->f28 = s->f24 = s->f20 = s->fAC;
+            func_003C3FC0(spring_ptr + 0x10, &spring->f40);
+            spring->f28 = spring->f24 = spring->f20 = spring->fAC;
         }
-        qzero(&s->f60);
-        s->fAC = 1.0f;
+        qzero(&spring->f60);
+        spring->fAC = 1.0f;
     }
 }
 /* localdecomp:end func_L39_0063EA20 */

@@ -21,20 +21,20 @@ typedef struct O_L02_003532F0 {
 } O_L02_003532F0;
 
 typedef struct B_L02_00352C80 {
-    s32 id;
+    s32 chunk;
     u8 pad04[0x1C];
-    s32 cnt20;
-    s32 a24;
-    s32 a28;
-    s32 r2C;
+    s32 splash_max;
+    s32 splash_delay_min;
+    s32 splash_delay_max;
+    s32 splash_timer;
     u8 pad30[0x10];
-    s32 cnt40;
-    s32 a44;
-    s32 a48;
-    s32 r4C;
-    s32 flag50;
-    f32 f54;
-    f32 f58;
+    s32 debris_max;
+    s32 debris_delay_min;
+    s32 debris_delay_max;
+    s32 debris_timer;
+    s32 flames_enabled;
+    f32 flame_rate;
+    f32 flame_accum;
 } B_L02_00352C80;
 typedef struct A_L02_00352C80 {
     u8 pad00[0x20];
@@ -55,42 +55,45 @@ extern s32 func_L02_003534D8(A_L02_00352C80 *, B_L02_00352C80 *);
 extern void func_L02_003536B8(u8 *);
 extern void func_L01_004048D0(void (*)(u8 *), void *);
 
-void func_L02_00352C80(A_L02_00352C80 *a) {
-    B_L02_00352C80 *b = a->sub;
+/* Update function of an effect emitter (probably splashes on a liquid surface). While its level
+   chunk is current it spawns splashes and thrown debris on random delays and flame particles at
+   a steady rate, and queues the splash drawing. */
+void func_L02_00352C80(A_L02_00352C80 *moby) {
+    B_L02_00352C80 *pvars = moby->sub;
 
-    if (a->b20 == 0) {
-        func_L02_00352DF0(a, b);
+    if (moby->b20 == 0) {
+        func_L02_00352DF0(moby, pvars);
     }
-    if (D_L02_001F1580[0] != b->id) {
+    if (D_L02_001F1580[0] != pvars->chunk) {
         return;
     }
-    if (b->cnt20 > 0) {
-        if (func_0038CAD0((u8 *)b + 0x2C) != 0) {
-            if (func_L02_00353208(a, b) != 0) {
-                b->r2C = func_00382498(b->a24, b->a28);
+    if (pvars->splash_max > 0) {
+        if (func_0038CAD0((u8 *)pvars + 0x2C) != 0) {
+            if (func_L02_00353208(moby, pvars) != 0) {
+                pvars->splash_timer = func_00382498(pvars->splash_delay_min, pvars->splash_delay_max);
             }
         }
-        func_L02_003532F0(a, b);
+        func_L02_003532F0(moby, pvars);
     }
-    if (b->cnt40 > 0) {
-        if (func_0038CAD0((u8 *)b + 0x4C) != 0) {
-            if (func_L02_00353398(a, b) != 0) {
-                b->r4C = func_00382498(b->a44, b->a48);
+    if (pvars->debris_max > 0) {
+        if (func_0038CAD0((u8 *)pvars + 0x4C) != 0) {
+            if (func_L02_00353398(moby, pvars) != 0) {
+                pvars->debris_timer = func_00382498(pvars->debris_delay_min, pvars->debris_delay_max);
             }
         }
     }
-    if (b->flag50 != 0) {
-        b->f58 = b->f58 + b->f54;
-        if (b->f58 > 1.0f) {
+    if (pvars->flames_enabled != 0) {
+        pvars->flame_accum = pvars->flame_accum + pvars->flame_rate;
+        if (pvars->flame_accum > 1.0f) {
             do {
-                if (func_L02_003534D8(a, b) != 0) {
-                    b->f58 = b->f58 - 1.0f;
+                if (func_L02_003534D8(moby, pvars) != 0) {
+                    pvars->flame_accum = pvars->flame_accum - 1.0f;
                 } else {
-                    b->f58 = b->f58 - 0.25f;
+                    pvars->flame_accum = pvars->flame_accum - 0.25f;
                 }
-            } while (b->f58 > 1.0f);
+            } while (pvars->flame_accum > 1.0f);
         }
     }
-    func_L01_004048D0(func_L02_003536B8, a);
+    func_L01_004048D0(func_L02_003536B8, moby);
 }
 /* localdecomp:end func_L02_00352C80 */

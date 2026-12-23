@@ -16,11 +16,11 @@ typedef struct M_0043C3B0 {
 } M_0043C3B0;
 
 typedef struct T_0043C3B0 {
-    q_0043C3B0 q0;
-    M_0043C3B0 *p10;
-    s16 h14;
+    q_0043C3B0 point;
+    M_0043C3B0 *target;
+    s16 found;
     u8 pad16[0x1C - 0x16];
-    s16 h1C;
+    s16 kind;
 } T_0043C3B0;
 
 typedef struct H_0043C3B0 {
@@ -52,31 +52,35 @@ extern D_0043C3B0 *func_00382348(M_0043C3B0 *m);
 extern void func_L01_00450E48(void *, void *, f32, f32, f32);
 
 /* from rac2-decomp's func_002B3BA8 */
-s32 func_L24_0043C3B0(M_0043C3B0 *m, f32 range, f32 height, s32 mode, q_0043C3B0 *pos, s32 force) {
+/* Chooses what a shooter aims at and records it in the target block its pvars point to. With
+   mode -1 it takes the nearest of four kinds within range and height (the hero, class 0xCB
+   mobys, listed mobys, class 0x1BC3 mobys); otherwise it asks for a target in its zone. Returns
+   non-zero when there is one. */
+s32 func_L24_0043C3B0(M_0043C3B0 *moby, f32 range, f32 height, s32 mode, q_0043C3B0 *pos, s32 force) {
     f32 at[4] __attribute__((aligned(16)));
     s32 kind;
-    T_0043C3B0 *t;
-    M_0043C3B0 *e;
+    T_0043C3B0 *aim;
+    M_0043C3B0 *candidate;
     M_0043C3B0 *best;
-    s32 bestKind;
-    f32 bestDist;
-    f32 d;
+    s32 best_kind;
+    f32 best_dist;
+    f32 score;
     s32 i;
     D_0043C3B0 *dmg;
 
-    if (!(m->h34 & 0x20)) {
+    if (!(moby->h34 & 0x20)) {
         return 0;
     }
-    t = *(T_0043C3B0 **)(m->p68 + 0xC);
+    aim = *(T_0043C3B0 **)(moby->p68 + 0xC);
     if (pos != 0) {
         *(q_0043C3B0 *)at = *pos;
     } else {
-        *(q_0043C3B0 *)at = m->q10;
+        *(q_0043C3B0 *)at = moby->q10;
     }
-    t->p10 = D_001A4BE0.x25C0;
-    t->q0 = D_001A4BE0.qD0;
-    t->h1C = 0;
-    t->h14 = 0;
+    aim->target = D_001A4BE0.x25C0;
+    aim->point = D_001A4BE0.qD0;
+    aim->kind = 0;
+    aim->found = 0;
     if (force == 0) {
         if (D_L24_001D6694 != 0) {
             return 0;
@@ -86,96 +90,96 @@ s32 func_L24_0043C3B0(M_0043C3B0 *m, f32 range, f32 height, s32 mode, q_0043C3B0
         }
     }
     if (mode != -1) {
-        e = func_L01_00456910(m, mode, &kind, 0, 0, 0, 0, 0, 1.0f);
-        if (e == 0) {
-            return t->h14;
+        candidate = func_L01_00456910(moby, mode, &kind, 0, 0, 0, 0, 0, 1.0f);
+        if (candidate == 0) {
+            return aim->found;
         }
-        t->p10 = e;
-        t->h14 = 1;
-        t->h1C = kind;
-        if (e != D_001A4BE0.x25C0) {
-            t->q0 = e->q10;
-            dmg = func_00382348(e);
+        aim->target = candidate;
+        aim->found = 1;
+        aim->kind = kind;
+        if (candidate != D_001A4BE0.x25C0) {
+            aim->point = candidate->q10;
+            dmg = func_00382348(candidate);
             if (dmg != 0) {
                 if (D_L24_001D673C == 0) {
-                    *(f32 *)((u8 *)t + 8) += dmg->f10;
+                    *(f32 *)((u8 *)aim + 8) += dmg->f10;
                 } else {
-                    func_L01_00450E48(e, t, 0.0f, 0.0f, dmg->f10);
+                    func_L01_00450E48(candidate, aim, 0.0f, 0.0f, dmg->f10);
                 }
             }
         }
-        return t->h14;
+        return aim->found;
     }
 
-    bestDist = 9999999.0f;
+    best_dist = 9999999.0f;
     best = 0;
-    bestKind = 0;
-    e = D_001A4BE0.x25C0;
-    if (func_L01_00456B40((u8 *)e, (u8 *)at, range, height)) {
-        d = func_L01_004566F8(m, e, 0, 0, 0, 0, 1.0f);
-        if (d < bestDist) {
-            best = e;
-            bestDist = d;
-            bestKind = 1;
+    best_kind = 0;
+    candidate = D_001A4BE0.x25C0;
+    if (func_L01_00456B40((u8 *)candidate, (u8 *)at, range, height)) {
+        score = func_L01_004566F8(moby, candidate, 0, 0, 0, 0, 1.0f);
+        if (score < best_dist) {
+            best = candidate;
+            best_dist = score;
+            best_kind = 1;
         }
     }
     for (i = 1; i <= D_L24_001DF680[0]; i++) {
-        e = (M_0043C3B0 *)(D_L24_001DF51C + (D_L24_001DF680[i] << 8));
-        if (e != 0 && e->hAA == 0xCB && e->b20 != 0xFE && e->b20 != 0xFD && e->b20 == 3) {
-            if (func_L01_00456B40((u8 *)e, (u8 *)at, range, height)) {
-                d = func_L01_004566F8(m, e, 0, 0, 0, 0, 1.0f);
-                if (d < bestDist) {
-                    best = e;
-                    bestDist = d;
-                    bestKind = 2;
+        candidate = (M_0043C3B0 *)(D_L24_001DF51C + (D_L24_001DF680[i] << 8));
+        if (candidate != 0 && candidate->hAA == 0xCB && candidate->b20 != 0xFE && candidate->b20 != 0xFD && candidate->b20 == 3) {
+            if (func_L01_00456B40((u8 *)candidate, (u8 *)at, range, height)) {
+                score = func_L01_004566F8(moby, candidate, 0, 0, 0, 0, 1.0f);
+                if (score < best_dist) {
+                    best = candidate;
+                    best_dist = score;
+                    best_kind = 2;
                 }
             }
         }
     }
     for (i = 0; i < D_L24_001D6774; i++) {
-        e = D_L24_001EE528[i];
-        if (func_L01_00456B40((u8 *)e, (u8 *)at, range, height)) {
-            if (e != 0 && e->b20 != 0xFE && e->b20 != 0xFD && e != m) {
-                d = func_L01_004566F8(m, e, 0, 0, 0, 0, 1.0f);
-                if (d < bestDist) {
-                    best = e;
-                    bestDist = d;
-                    bestKind = 3;
+        candidate = D_L24_001EE528[i];
+        if (func_L01_00456B40((u8 *)candidate, (u8 *)at, range, height)) {
+            if (candidate != 0 && candidate->b20 != 0xFE && candidate->b20 != 0xFD && candidate != moby) {
+                score = func_L01_004566F8(moby, candidate, 0, 0, 0, 0, 1.0f);
+                if (score < best_dist) {
+                    best = candidate;
+                    best_dist = score;
+                    best_kind = 3;
                 }
             }
         }
     }
     for (i = 1; i <= D_L24_001DF6C0[0]; i++) {
-        e = (M_0043C3B0 *)(D_L24_001DF51C + (D_L24_001DF6C0[i] << 8));
-        if (e != 0 && e->hAA == 0x1BC3 && e->b20 != 0xFE && e->b20 != 0xFD) {
-            if (func_L01_00456B40((u8 *)e, (u8 *)at, range, height)) {
-                d = func_L01_004566F8(m, e, 0, 0, 0, 0, 1.0f);
-                if (d < bestDist) {
-                    best = e;
-                    bestDist = d;
-                    bestKind = 4;
+        candidate = (M_0043C3B0 *)(D_L24_001DF51C + (D_L24_001DF6C0[i] << 8));
+        if (candidate != 0 && candidate->hAA == 0x1BC3 && candidate->b20 != 0xFE && candidate->b20 != 0xFD) {
+            if (func_L01_00456B40((u8 *)candidate, (u8 *)at, range, height)) {
+                score = func_L01_004566F8(moby, candidate, 0, 0, 0, 0, 1.0f);
+                if (score < best_dist) {
+                    best = candidate;
+                    best_dist = score;
+                    best_kind = 4;
                 }
             }
         }
     }
     if (best != 0) {
-        t->h1C = bestKind;
-        t->h14 = 1;
-        t->p10 = best;
+        aim->kind = best_kind;
+        aim->found = 1;
+        aim->target = best;
         if (best == D_001A4BE0.x25C0) {
-            t->q0 = D_001A4BE0.qD0;
+            aim->point = D_001A4BE0.qD0;
         } else {
-            t->q0 = best->q10;
+            aim->point = best->q10;
             dmg = func_00382348(best);
             if (dmg != 0) {
                 if (D_L24_001D673C != 0) {
-                    func_L01_00450E48(best, t, 0.0f, 0.0f, dmg->f10);
+                    func_L01_00450E48(best, aim, 0.0f, 0.0f, dmg->f10);
                 } else {
-                    *(f32 *)((u8 *)t + 8) += dmg->f10;
+                    *(f32 *)((u8 *)aim + 8) += dmg->f10;
                 }
             }
         }
     }
-    return t->h14;
+    return aim->found;
 }
 /* localdecomp:end func_L24_0043C3B0 */

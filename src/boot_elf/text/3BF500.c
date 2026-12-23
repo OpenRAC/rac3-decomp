@@ -145,10 +145,10 @@ typedef int Q_3B9C50 __attribute__((mode(TI)));
 typedef struct { f32 x, y, z, w; } __attribute__((aligned(16))) V4_3B9C50;
 typedef struct {
     u8 b0, b1, b2, b3;
-    s32 w4;
+    s32 color;
     u8 b8, b9;
     u8 padA[2];
-    s32 wC;
+    s32 color2;
     Q_3B9C50 q10;
     V4_3B9C50 v20;
     Q_3B9C50 q30;
@@ -181,38 +181,41 @@ extern void *func_003CD4C0(s32);
 extern f32 func_003828C0(f32, f32);
 extern s32 func_00382878(s32, s32);
 extern void func_0038D348(s32, s32, f32);
-S_3B9C50 *func_003BF500(V4_3B9C50 *a, V4_3B9C50 *b) {
-    S_3B9C50 *p = func_003CD4C0(0);
-    V4_3B9C50 v, w, t;
-    f32 f, k, z;
-    s32 r1, r2;
+/* Spawns a streak particle at a position, moving with the given velocity; its second end is
+   offset along the velocity by a random factor, and it is removed once it climbs 5 units above
+   where it started. Returns the particle, or 0 if none is free. */
+S_3B9C50 *func_003BF500(V4_3B9C50 *position, V4_3B9C50 *velocity) {
+    S_3B9C50 *particle = func_003CD4C0(0);
+    V4_3B9C50 tail_offset, w, t;
+    f32 tail_scale, width, ceiling_height;
+    s32 alpha, alpha2;
     Q_3B9C50 x, y;
-    if (p == 0) return 0;
-    k = D_001D8E20;
-    f = func_003828C0(D_001D8E00, D_001D8E04);
-    r1 = func_00382878(D_001D8E0C, D_001D8E10);
-    r2 = func_00382878(D_001D8E18, D_001D8E1C);
-    *(Q_3B9C50 *)&v = *(Q_3B9C50 *)b;
-    func_0038D348((s32)&v, (s32)&v, f);
-    p->w4 = D_001D8E08 | (r1 << 24);
-    p->wC = D_001D8E14 | (r2 << 24);
-    p->b9 = 0x64;
-    p->b3 = D_001D8E28;
-    p->b1 = D_001D8E24;
-    p->b2 = D_002FD004[0]->b4;
-    p->q10 = *(Q_3B9C50 *)a;
-    __asm__("lqc2 %0, %1" : "=j"(y) : "m"(v));
-    __asm__("lqc2 %0, %1" : "=j"(x) : "m"(*a));
+    if (particle == 0) return 0;
+    width = D_001D8E20;
+    tail_scale = func_003828C0(D_001D8E00, D_001D8E04);
+    alpha = func_00382878(D_001D8E0C, D_001D8E10);
+    alpha2 = func_00382878(D_001D8E18, D_001D8E1C);
+    *(Q_3B9C50 *)&tail_offset = *(Q_3B9C50 *)velocity;
+    func_0038D348((s32)&tail_offset, (s32)&tail_offset, tail_scale);
+    particle->color = D_001D8E08 | (alpha << 24);
+    particle->color2 = D_001D8E14 | (alpha2 << 24);
+    particle->b9 = 0x64;
+    particle->b3 = D_001D8E28;
+    particle->b1 = D_001D8E24;
+    particle->b2 = D_002FD004[0]->b4;
+    particle->q10 = *(Q_3B9C50 *)position;
+    __asm__("lqc2 %0, %1" : "=j"(y) : "m"(tail_offset));
+    __asm__("lqc2 %0, %1" : "=j"(x) : "m"(*position));
     __asm__("vadd.xyz %0, %1, %2" : "=j"(x) : "j"(x), "j"(y));
     __asm__("sqc2 %1, %0" : "=m"(t) : "j"(x));
     w = t;
-    p->v20 = w;
-    *(f32 *)((u8 *)p + 0x1C) = k;
-    p->v20.w = 1.0f;
-    z = a->z + 5.0f;
-    p->q30 = *(Q_3B9C50 *)b;
-    *(f32 *)((u8 *)p + 0x3C) = z;
-    return p;
+    particle->v20 = w;
+    *(f32 *)((u8 *)particle + 0x1C) = width;
+    particle->v20.w = 1.0f;
+    ceiling_height = position->z + 5.0f;
+    particle->q30 = *(Q_3B9C50 *)velocity;
+    *(f32 *)((u8 *)particle + 0x3C) = ceiling_height;
+    return particle;
 }
 /* localdecomp:end func_003BF500 */
 
@@ -236,27 +239,29 @@ typedef struct {
 } S_003BF658;
 extern void func_003CD608(s32);
 /* from frontbin's func_003BF2A0, its twin (config/frontend_pairs.tsv) */
-void func_003BF658(S_003BF658 *p) {
-    V4_003BF658 *q = &p->v30;
-    f32 w = q->w;
-    V4_003BF658 v;
+void func_003BF658(S_003BF658 *particle) {
+    V4_003BF658 *velocity = &particle->v30;
+    f32 ceiling_height = velocity->w;
+    V4_003BF658 step;
     Q_003BF658 a20, a10, b1, b2, r1, r2;
-    if (w < p->v10.z || p->v10.x < 0.0f || p->v10.y < 0.0f || 1024.0f < p->v10.x || 1024.0f < p->v10.y) {
-        func_003CD608((s32)p);
+    if (ceiling_height < particle->v10.z || particle->v10.x < 0.0f || particle->v10.y < 0.0f || 1024.0f < particle->v10.x || 1024.0f < particle->v10.y) {
+        func_003CD608((s32)particle);
         return;
     }
-    v = *q;
-    v.w = 0.0f;
-    __asm__("lqc2 %0, %1" : "=j"(a20) : "m"(p->v20));
-    __asm__("lqc2 %0, %1" : "=j"(b1) : "m"(v));
-    __asm__("lqc2 %0, %1" : "=j"(b2) : "m"(v));
+    /* Both ends of the streak move by the velocity (its w, the ceiling height, is cleared for
+       the add); gravity then lowers the velocity. */
+    step = *velocity;
+    step.w = 0.0f;
+    __asm__("lqc2 %0, %1" : "=j"(a20) : "m"(particle->v20));
+    __asm__("lqc2 %0, %1" : "=j"(b1) : "m"(step));
+    __asm__("lqc2 %0, %1" : "=j"(b2) : "m"(step));
     __asm__("vadd.xyz %0, %1, %2" : "=j"(r1) : "j"(a20), "j"(b2));
-    __asm__("sqc2 %1, %0" : "=m"(p->v20) : "j"(r1));
-    __asm__("lqc2 %0, %1" : "=j"(a10) : "m"(p->v10));
+    __asm__("sqc2 %1, %0" : "=m"(particle->v20) : "j"(r1));
+    __asm__("lqc2 %0, %1" : "=j"(a10) : "m"(particle->v10));
     __asm__("vadd.xyz %0, %1, %2" : "=j"(r2) : "j"(a10), "j"(b1));
-    __asm__("sqc2 %1, %0" : "=m"(p->v10) : "j"(r2));
-    q->z -= 0.00392f;
-    q->w = w;
+    __asm__("sqc2 %1, %0" : "=m"(particle->v10) : "j"(r2));
+    velocity->z -= 0.00392f;
+    velocity->w = ceiling_height;
 }
 /* localdecomp:end func_003BF658 */
 
@@ -268,44 +273,49 @@ extern S_3B9C50 *func_003BF500(V4_3B9C50 *, V4_3B9C50 *);
 extern void func_00382960(V4_3B9C50 *, f32, f32);
 extern f32 func_003828C0(f32, f32);
 extern void func_0038D1D8(void *, void *, void *, f32);
-void func_003BF748(void *a) {
-    V4_3B9C50 v;
-    V4_3B9C50 w;
-    V4_3B9C50 t;
+/* Emits rising streak particles over a moby: four at points of particular collision shapes that
+   it first nudges in place, then one at a random point inside each sphere or capsule of the
+   moby. */
+void func_003BF748(void *moby) {
+    V4_3B9C50 velocity;
+    V4_3B9C50 point;
+    V4_3B9C50 jitter;
     Q_3B9E98 x, y;
-    E_3B9E98 *e;
-    s32 n;
+    E_3B9E98 *shape;
+    s32 shape_count;
     s32 i;
-    e = (E_3B9E98 *)0x70000000;
-    n = func_003C2F40_003BF748(a, 0);
-    *(Q_3B9E98 *)&v = 0;
-    v.z = 0.2f;
-    *(f32 *)((u8 *)e + 0x1D4) += 1.32f;
-    *(f32 *)((u8 *)e + 0x204) += -1.32f;
-    func_003BF500((V4_3B9C50 *)0x700001D0, &v);
-    func_003BF500((V4_3B9C50 *)0x70000200, &v);
-    *(f32 *)((u8 *)e + 0x180) += -0.2f;
-    *(f32 *)((u8 *)e + 0x188) += -0.15f;
-    *(f32 *)((u8 *)e + 0x120) += -0.2f;
-    *(f32 *)((u8 *)e + 0x128) += -0.15f;
-    func_003BF500((V4_3B9C50 *)0x70000180, &v);
-    func_003BF500((V4_3B9C50 *)0x70000120, &v);
-    for (i = 0; i < n; i++, e++) {
-        if (e->b.w == 0.0f) {
-            *(Q_3B9E98 *)&w = *(Q_3B9E98 *)&e->a;
-            w.w = 1.0f;
-            func_00382960(&t, 0.0f, e->a.w);
-            __asm__("lqc2 %0, %1" : "=j"(x) : "m"(w));
-            __asm__("lqc2 %0, %1" : "=j"(y) : "m"(t));
+    shape = (E_3B9E98 *)0x70000000;
+    shape_count = func_003C2F40_003BF748(moby, 0);
+    *(Q_3B9E98 *)&velocity = 0;
+    velocity.z = 0.2f;
+    *(f32 *)((u8 *)shape + 0x1D4) += 1.32f;
+    *(f32 *)((u8 *)shape + 0x204) += -1.32f;
+    func_003BF500((V4_3B9C50 *)0x700001D0, &velocity);
+    func_003BF500((V4_3B9C50 *)0x70000200, &velocity);
+    *(f32 *)((u8 *)shape + 0x180) += -0.2f;
+    *(f32 *)((u8 *)shape + 0x188) += -0.15f;
+    *(f32 *)((u8 *)shape + 0x120) += -0.2f;
+    *(f32 *)((u8 *)shape + 0x128) += -0.15f;
+    func_003BF500((V4_3B9C50 *)0x70000180, &velocity);
+    func_003BF500((V4_3B9C50 *)0x70000120, &velocity);
+    for (i = 0; i < shape_count; i++, shape++) {
+        /* A zero here marks a sphere (center and radius); otherwise the entry is a capsule from
+           a to b. */
+        if (shape->b.w == 0.0f) {
+            *(Q_3B9E98 *)&point = *(Q_3B9E98 *)&shape->a;
+            point.w = 1.0f;
+            func_00382960(&jitter, 0.0f, shape->a.w);
+            __asm__("lqc2 %0, %1" : "=j"(x) : "m"(point));
+            __asm__("lqc2 %0, %1" : "=j"(y) : "m"(jitter));
             __asm__("vadd.xyz %0, %1, %2" : "=j"(x) : "j"(x), "j"(y));
-            __asm__("sqc2 %1, %0" : "=m"(w) : "j"(x));
+            __asm__("sqc2 %1, %0" : "=m"(point) : "j"(x));
         } else {
-            func_0038D1D8(&w, &e->a, &e->b, func_003828C0(0.0f, 0.9f));
-            w.x += func_003828C0(-e->a.w * 0.4f, e->a.w * 0.4f);
-            w.y += func_003828C0(-e->a.w * 0.4f, e->a.w * 0.4f);
-            w.w = 1.0f;
+            func_0038D1D8(&point, &shape->a, &shape->b, func_003828C0(0.0f, 0.9f));
+            point.x += func_003828C0(-shape->a.w * 0.4f, shape->a.w * 0.4f);
+            point.y += func_003828C0(-shape->a.w * 0.4f, shape->a.w * 0.4f);
+            point.w = 1.0f;
         }
-        func_003BF500(&w, &v);
+        func_003BF500(&point, &velocity);
     }
 }
 /* localdecomp:end func_003BF748 */

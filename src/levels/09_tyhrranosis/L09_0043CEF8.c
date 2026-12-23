@@ -14,27 +14,29 @@ extern s32 D_001D545C;
 __asm__(".extern D_001D545C, 16");
 extern void func_L01_00423068(void *, s32, s32, s32, s32, s32, s32);
 
+/* Resets some cutscene-related settings and, on level 9, passes func_L01_00423068 one of three
+   data blocks chosen by the cutscene's scene number and frame. */
 void func_L09_0043CEF8(void) {
-    u8 *q;
+    u8 *block;
     D_L09_001D6B44 = 1.0f;
     D_L09_002E7120.f20 = &D_L09_001D6AB0;
     D_L09_002E7120.f30 = 1;
-    q = 0;
+    block = 0;
     D_L09_001D6AA5 = 0;
     if (D_001D545C == 9) {
         switch (D_L09_001E6EC0[12]) {
         case 0:
             if (D_L09_001E6EC0[13] < 0xCC) {
-                q = D_L09_002E7170;
+                block = D_L09_002E7170;
             } else {
-                q = D_L09_002E71D0;
+                block = D_L09_002E71D0;
             }
             break;
         case 1:
-            q = D_L09_002E7230;
+            block = D_L09_002E7230;
             break;
         }
     }
-    if (q != 0) func_L01_00423068(q, 0, 0, 0, 0, 1, 0);
+    if (block != 0) func_L01_00423068(block, 0, 0, 0, 0, 1, 0);
 }
 /* localdecomp:end func_L09_0043CEF8 */

@@ -44,43 +44,46 @@ typedef struct { unsigned long z; s16 h8; s16 hA; s16 hC; s16 hE; } E_393878;
 typedef struct { s16 h0; s16 h2; s16 h4; u8 p6[0x1A]; s32 f20; } F_393878;
 typedef struct { u8 p0[4]; s16 h4; s16 h6; u8 p8[4]; s16 hC; u8 pE[2]; s32 f10; s32 f14; s32 f18; s32 f1C; s32 f20[1]; } H_393878;
 extern H_393878 *D_001DA5F0;
-void func_00398A48(H_393878 *p) {
-    H_393878 *q;
-    s32 i, k;
-    D_001DA5F0 = p;
-    p->h4 = 1;
-    p->f10 += (s32)p;
-    p->f14 += (s32)p;
-    p->f18 += (s32)p;
-    if (p->f1C) p->f1C += (s32)p;
-    q = D_001DA5F0;
+/* Prepares a loaded sky: turns its offsets into pointers, rewrites each 16-byte texture entry
+   (two words shifted down by 4, then the log2 of two sizes) with its cached TEX0 cleared, and
+   relocates every layer and the layer's batches. */
+void func_00398A48(H_393878 *sky) {
+    H_393878 *loaded;
+    s32 tex_index, layer_index;
+    D_001DA5F0 = sky;
+    sky->h4 = 1;
+    sky->f10 += (s32)sky;
+    sky->f14 += (s32)sky;
+    sky->f18 += (s32)sky;
+    if (sky->f1C) sky->f1C += (s32)sky;
+    loaded = D_001DA5F0;
     {
-        s32 *src = (s32 *)q->f10;
-        for (i = 0; i < q->hC; i++) {
+        s32 *src = (s32 *)loaded->f10;
+        for (tex_index = 0; tex_index < loaded->hC; tex_index++) {
             s32 a = *src++ >> 4;
             s32 b = *src++ >> 4;
             s32 c, d;
             c = 30 - plzcw_asm(*src++);
             d = 30 - plzcw_asm(*src++);
-            ((E_393878 *)q->f10)[i].hA = a;
-            ((E_393878 *)q->f10)[i].h8 = b;
-            ((E_393878 *)q->f10)[i].hC = c;
-            ((E_393878 *)q->f10)[i].hE = d;
-            ((E_393878 *)q->f10)[i].z = 0;
+            ((E_393878 *)loaded->f10)[tex_index].hA = a;
+            ((E_393878 *)loaded->f10)[tex_index].h8 = b;
+            ((E_393878 *)loaded->f10)[tex_index].hC = c;
+            ((E_393878 *)loaded->f10)[tex_index].hE = d;
+            ((E_393878 *)loaded->f10)[tex_index].z = 0;
         }
     }
-    for (k = 0; k < D_001DA5F0->h6; k++) {
-        F_393878 *e = (F_393878 *)(D_001DA5F0->f20[k] + (s32)p);
-        s32 j;
-        if (!(e->h2 & 1)) {
-            if (e->h4) {
-                e->h2 = e->h4;
-                e->h4 = 0;
+    for (layer_index = 0; layer_index < D_001DA5F0->h6; layer_index++) {
+        F_393878 *layer = (F_393878 *)(D_001DA5F0->f20[layer_index] + (s32)sky);
+        s32 batch;
+        if (!(layer->h2 & 1)) {
+            if (layer->h4) {
+                layer->h2 = layer->h4;
+                layer->h4 = 0;
             }
         }
-        D_001DA5F0->f20[k] = (s32)e;
-        for (j = 0; j < e->h0; j++) {
-            ((F_393878 *)((u8 *)e + j * 0x20))->f20 += (s32)p;
+        D_001DA5F0->f20[layer_index] = (s32)layer;
+        for (batch = 0; batch < layer->h0; batch++) {
+            ((F_393878 *)((u8 *)layer + batch * 0x20))->f20 += (s32)sky;
         }
     }
 }
@@ -101,55 +104,58 @@ extern void func_12C9A0(void *, s16, s16, s32, s32, s32, s16, s16);
 extern void func_11F0A0(s32);
 extern void func_12CCC8(void *, void *);
 extern s32 func_12A9F0(s32, s32);
-void func_00398BE8(s32 n0) {
-    s32 n;
+/* Loads an armor: reads its textures from disc into the armor buffer, sends each one's palette
+   and pixels to the GS and records its TEX0 value in D_1D4B70, then reads the armor's model over
+   them. A non-zero func_00381BC0 overrides the armor asked for. */
+void func_00398BE8(s32 requested_armor) {
+    s32 armor;
     u8 buf[0x60];
-    u8 *p;
-    s32 *list;
-    S_160C40_00393A18 *b;
-    S_1A1ED0_00393A18 *r;
-    s32 i, a, c;
+    u8 *buffer;
+    s32 *texture_offset;
+    S_160C40_00393A18 *disc_toc;
+    S_1A1ED0_00393A18 *vram;
+    s32 tex_index, tex_addr, clut_addr;
     func_003A96A8(1);
-    n = n0;
-    p = *(u8 **)0x1D4B64;
+    armor = requested_armor;
+    buffer = *(u8 **)0x1D4B64;
     func_003A2B50(1);
-    if (func_00381BC0() > 0) n = func_00381BC0();
-    b = &D_160C40_00398BE8;
-    func_003A2AF0((s32)p, b->e[n].c + b->x1EB4, b->e[n].d);
-    list = (s32 *)(p + 4);
-    r = &D_1A1ED0_00398BE8;
-    c = r->x24;
-    a = r->x10;
-    *(s32 *)0x1D4B68 = *(s32 *)p;
-    for (i = 0; i < *(s32 *)0x1D4B68; i++) {
+    if (func_00381BC0() > 0) armor = func_00381BC0();
+    disc_toc = &D_160C40_00398BE8;
+    func_003A2AF0((s32)buffer, disc_toc->e[armor].c + disc_toc->x1EB4, disc_toc->e[armor].d);
+    texture_offset = (s32 *)(buffer + 4);
+    vram = &D_1A1ED0_00398BE8;
+    clut_addr = vram->x24;
+    tex_addr = vram->x10;
+    *(s32 *)0x1D4B68 = *(s32 *)buffer;
+    for (tex_index = 0; tex_index < *(s32 *)0x1D4B68; tex_index++) {
         {
-            s32 tbp = a >> 8;
-            u8 *q = p + *list;
-            u8 *q20 = q + 0x20;
-            s32 cbp, w, h, k, lz;
-            func_12C9A0(buf, tbp, 1, 0, 0, 0, 0x10, 0x10);
-            cbp = c >> 8;
-            a += 0x400;
+            s32 tex_block = tex_addr >> 8;
+            u8 *image = buffer + *texture_offset;
+            u8 *q20 = image + 0x20;
+            s32 clut_block, width, buffer_width, width_log2, lz;
+            func_12C9A0(buf, tex_block, 1, 0, 0, 0, 0x10, 0x10);
+            clut_block = clut_addr >> 8;
+            tex_addr += 0x400;
             func_11F0A0(0);
-            list++;
+            texture_offset++;
             func_12CCC8(buf, q20);
             func_12A9F0(0, 0);
-            w = *(s32 *)(q + 8);
-            lz = plzcw_asm(w);
-            k = 30 - lz;
-            h = w >> 6;
-            if (h <= 0) h = 1;
-            func_12C9A0(buf, cbp, h, 0x1B, 0, 0, ((T_00393A18 *)q)->h8, ((T_00393A18 *)q)->hC);
+            width = *(s32 *)(image + 8);
+            lz = plzcw_asm(width);
+            width_log2 = 30 - lz;
+            buffer_width = width >> 6;
+            if (buffer_width <= 0) buffer_width = 1;
+            func_12C9A0(buf, clut_block, buffer_width, 0x1B, 0, 0, ((T_00393A18 *)image)->h8, ((T_00393A18 *)image)->hC);
             func_11F0A0(0);
-            func_12CCC8(buf, q + 0x420);
+            func_12CCC8(buf, image + 0x420);
             func_12A9F0(0, 0);
-            D_1D4B70[i] = (unsigned long)cbp | ((unsigned long)h << 14) | ((unsigned long)0x1B << 20)
-                | ((unsigned long)k << 26) | ((unsigned long)k << 30) | ((unsigned long)1 << 34)
-                | ((unsigned long)tbp << 37) | ((unsigned long)4 << 61);
-            c += *(s32 *)(q + 8) * *(s32 *)(q + 0xC) * 4;
+            D_1D4B70[tex_index] = (unsigned long)clut_block | ((unsigned long)buffer_width << 14) | ((unsigned long)0x1B << 20)
+                | ((unsigned long)width_log2 << 26) | ((unsigned long)width_log2 << 30) | ((unsigned long)1 << 34)
+                | ((unsigned long)tex_block << 37) | ((unsigned long)4 << 61);
+            clut_addr += *(s32 *)(image + 8) * *(s32 *)(image + 0xC) * 4;
         }
     }
-    func_003A2AF0((s32)p, D_160C40_00398BE8.e[n].a + D_160C40_00398BE8.x1EB4, D_160C40_00398BE8.e[n].b);
+    func_003A2AF0((s32)buffer, D_160C40_00398BE8.e[armor].a + D_160C40_00398BE8.x1EB4, D_160C40_00398BE8.e[armor].b);
 }
 /* localdecomp:end func_00398BE8 */
 
@@ -170,14 +176,17 @@ extern void func_00399D08();
 extern void func_0038CF58();
 extern s32 func_00381BC0();
 extern void func_0038D108();
-void func_00398E68(s32 a) {
-    s32 i, n;
+/* Installs the loaded armor: copies its textures' TEX0 values into the preset texture table,
+   relocates the model, sets up class 0's texture remap and copies the armor's D_00337480 block
+   in front of the class's data at +0x14. */
+void func_00398E68(s32 armor) {
+    s32 tex_index, texture_count;
     S_393C98 *p;
-    n = D_001D4B68;
-    for (i = 0; i < n; i++) {
-        D_0022CAD0[i * 3] = D_001D4B70[i];
-        D_0022CAD0[i * 3 + 1] = 0xFFA0000000E0;
-        D_0022CAD0[i * 3 + 2] = 0x40000400004000;
+    texture_count = D_001D4B68;
+    for (tex_index = 0; tex_index < texture_count; tex_index++) {
+        D_0022CAD0[tex_index * 3] = D_001D4B70[tex_index];
+        D_0022CAD0[tex_index * 3 + 1] = 0xFFA0000000E0;
+        D_0022CAD0[tex_index * 3 + 2] = 0x40000400004000;
     }
     func_00399D08(D_001D4B64, 0, &D_001D5F40);
     D_002DDC30[0] = 0xFFFC0000;
@@ -186,9 +195,9 @@ void func_00398E68(s32 a) {
         S_393C98 *p1 = ((S_393C98 **)D_002DA740)[0];
         p1->f9 = p1->f8;
     }
-    if (func_00381BC0() > 0) a = func_00381BC0();
+    if (func_00381BC0() > 0) armor = func_00381BC0();
     p = ((S_393C98 **)D_002DA740)[0];
-    func_0038D108(p->f14 - (p->fF << 4), D_00337480[a].a, D_00337480[a].b);
+    func_0038D108(p->f14 - (p->fF << 4), D_00337480[armor].a, D_00337480[armor].b);
 }
 /* localdecomp:end func_00398E68 */
 
@@ -206,18 +215,20 @@ extern s32 D_001D5F30;
 extern void func_003A96A8(s32);
 extern s32 func_003A2AF0(s32, s32, s32);
 extern void func_00399E28(s32, s32, void *, s32);
-void func_00398F98(s32 n) {
-    S_160C40_00393DC8 *b;
-    s32 h;
-    D_16C580.f18 = n;
+/* Loads ship hull n: reads its moby class from disc, gives it the current paint's TEX0 as its
+   preset texture and relocates it. The number is kept in D_16C580. */
+void func_00398F98(s32 hull) {
+    S_160C40_00393DC8 *disc_toc;
+    s32 buffer;
+    D_16C580.f18 = hull;
     func_003A96A8(1);
-    b = &D_160C40;
-    h = D_002275F0[0];
-    func_003A2AF0(h, b->e[n].a + b->f1284, b->e[n].b);
+    disc_toc = &D_160C40;
+    buffer = D_002275F0[0];
+    func_003A2AF0(buffer, disc_toc->e[hull].a + disc_toc->f1284, disc_toc->e[hull].b);
     D_0022CAD0[0] = D_16C580.f38;
     D_0022CAD0[1] = 0xFFA0000000E0;
     D_0022CAD0[2] = 0x40000400004000;
-    func_00399E28(h, 0, &D_001D5F30, -1);
+    func_00399E28(buffer, 0, &D_001D5F30, -1);
 }
 /* localdecomp:end func_00398F98 */
 
@@ -239,37 +250,39 @@ extern void func_12C9A0(void *, s16, s16, s32, s32, s32, s16, s16);
 extern void func_11F0A0(s32);
 extern void func_12CCC8(void *, void *);
 extern s32 func_12A9F0(s32, s32);
-void func_00399060(s32 n) {
+/* Loads ship paint job n: reads the image from disc into the spare buffer, sends its palette and
+   pixels to the paint's GS slot and keeps its TEX0 value. The number is kept in D_16C580. */
+void func_00399060(s32 paint_job) {
     u8 buf[0x60];
-    S_16C580_00393E90 *g = &D_16C580_00399060;
-    S_160C40_00393E90 *b;
-    S_1A1ED0_00393E90 *r;
-    u8 *t;
-    u8 *q;
-    s32 w, h, k, lz;
-    g->x30 = n;
+    S_16C580_00393E90 *ship = &D_16C580_00399060;
+    S_160C40_00393E90 *disc_toc;
+    S_1A1ED0_00393E90 *vram;
+    u8 *buffer;
+    u8 *pixels;
+    s32 width, buffer_width, width_log2, lz;
+    ship->x30 = paint_job;
     func_003A96A8(1);
-    t = (u8 *)D_001DA048[1 - D_001DA05C];
+    buffer = (u8 *)D_001DA048[1 - D_001DA05C];
     func_003A2B50(1);
-    b = &D_160C40_00399060;
-    q = t + 0x20;
-    func_003A2AF0((s32)t, b->e[n].a + b->f1284, b->e[n].b);
-    r = &D_1A1ED0_00399060;
-    func_12C9A0(buf, r->x18 >> 8, 1, 0, 0, 0, 0x10, 0x10);
+    disc_toc = &D_160C40_00399060;
+    pixels = buffer + 0x20;
+    func_003A2AF0((s32)buffer, disc_toc->e[paint_job].a + disc_toc->f1284, disc_toc->e[paint_job].b);
+    vram = &D_1A1ED0_00399060;
+    func_12C9A0(buf, vram->x18 >> 8, 1, 0, 0, 0, 0x10, 0x10);
     func_11F0A0(0);
-    func_12CCC8(buf, q);
+    func_12CCC8(buf, pixels);
     func_12A9F0(0, 0);
-    w = *(s32 *)(t + 8);
-    lz = plzcw_asm(w);
-    k = 30 - lz;
-    h = w >> 6;
-    if (h <= 0) h = 1;
-    func_12C9A0(buf, r->x2C >> 8, h, 0x1B, 0, 0, ((T_00393E90 *)t)->h8, ((T_00393E90 *)t)->hC);
+    width = *(s32 *)(buffer + 8);
+    lz = plzcw_asm(width);
+    width_log2 = 30 - lz;
+    buffer_width = width >> 6;
+    if (buffer_width <= 0) buffer_width = 1;
+    func_12C9A0(buf, vram->x2C >> 8, buffer_width, 0x1B, 0, 0, ((T_00393E90 *)buffer)->h8, ((T_00393E90 *)buffer)->hC);
     func_11F0A0(0);
-    func_12CCC8(buf, t + 0x420);
+    func_12CCC8(buf, buffer + 0x420);
     func_12A9F0(0, 0);
-    g->x38 = (unsigned long)(r->x2C >> 8) | ((unsigned long)h << 14) | ((unsigned long)0x1B << 20)
-           | ((unsigned long)k << 26) | ((unsigned long)k << 30) | ((unsigned long)1 << 34)
-           | ((unsigned long)(r->x18 >> 8) << 37) | ((unsigned long)4 << 61);
+    ship->x38 = (unsigned long)(vram->x2C >> 8) | ((unsigned long)buffer_width << 14) | ((unsigned long)0x1B << 20)
+           | ((unsigned long)width_log2 << 26) | ((unsigned long)width_log2 << 30) | ((unsigned long)1 << 34)
+           | ((unsigned long)(vram->x18 >> 8) << 37) | ((unsigned long)4 << 61);
 }
 /* localdecomp:end func_00399060 */

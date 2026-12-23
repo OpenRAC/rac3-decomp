@@ -67,10 +67,14 @@ extern s32 func_0039E788();
 extern void func_0039E8E0();
 extern s32 func_0039E998();
 
+/* Per-frame memory card state machine. While a card command is pending it only polls it;
+   otherwise it advances the current operation (card polling, format, unformat, directory check,
+   create, delete, load, save and the scan for other games' saves) by one step and records an
+   error code on failure. */
 void func_0039C410(void) {
-    s32 found[4];
+    s32 scratch[4];
     char path[0x40];
-    s32 t;
+    s32 total_size;
 
     if (D_142430_0039C410.f154 != 0) {
         D_142430_0039C410.f154 = func_12E2E0(1, &D_142430_0039C410.f140, &D_142430_0039C410.f144) == 0;
@@ -178,7 +182,7 @@ void func_0039C410(void) {
             if (D_142430_0039C410.f144 > 0) {
                 s32 i, total, fa, fb, fc, fd, n, total2;
                 fa = 0;
-                func_0011A264((s32)found, 0, 0x10);
+                func_0011A264((s32)scratch, 0, 0x10);
                 fb = 0;
                 fc = 0;
                 fd = 0;
@@ -194,14 +198,14 @@ void func_0039C410(void) {
                     if (func_11B9A0(D_0022CCC0[i].name, D_001D6348, 4) == 0 && func_11B9A0(D_0022CCC0[i].name + 5, D_001D6350, 4) == 0) {
                         n = de->name[4] - '0';
                         if (n >= 0) {
-                            if (n < 4) found[n] = 1;
+                            if (n < 4) scratch[n] = 1;
                         }
                     }
                 }
                 total2 = total + 1;
                 total = total2 + (D_142430_0039C410.f144 + 1) / 2;
                 if ((total == 0x257 || total == 0x258) && D_142430_0039C410.f144 == 10 && fa && fb && fc && fd
-                    && found[0] && found[1] && found[2] && found[3]) {
+                    && scratch[0] && scratch[1] && scratch[2] && scratch[3]) {
                     D_142430_0039C410.c[D_142430_0039C410.f14C].f20 = 0;
                     D_142430_0039C410.c[D_142430_0039C410.f14C].f18 = -1;
                     D_142430_0039C410.f160 = 1;
@@ -337,13 +341,13 @@ void func_0039C410(void) {
             break;
         case 5: case 9: case 13: case 17: case 22:
             switch (D_142430_0039C410.f160) {
-            case 5: func_11B754(found, D_001D53A8); break;
-            case 9: func_11B754(found, D_001D53C8); break;
-            case 22: func_11B754(found, D_001D53E8); break;
-            case 13: func_11B754(found, D_001D5418); break;
-            case 17: func_11B2E8(found, D_001D5438, D_142430_0039C410.c[D_142430_0039C410.f14C].f18); break;
+            case 5: func_11B754(scratch, D_001D53A8); break;
+            case 9: func_11B754(scratch, D_001D53C8); break;
+            case 22: func_11B754(scratch, D_001D53E8); break;
+            case 13: func_11B754(scratch, D_001D5418); break;
+            case 17: func_11B2E8(scratch, D_001D5438, D_142430_0039C410.c[D_142430_0039C410.f14C].f18); break;
             }
-            if (func_12DCA0(D_142430_0039C410.c[D_142430_0039C410.f14C].port, D_142430_0039C410.c[D_142430_0039C410.f14C].slot, (char *)found, 0x203) == 0) {
+            if (func_12DCA0(D_142430_0039C410.c[D_142430_0039C410.f14C].port, D_142430_0039C410.c[D_142430_0039C410.f14C].slot, (char *)scratch, 0x203) == 0) {
                 D_142430_0039C410.f158 = -1;
                 D_142430_0039C410.f160++;
             }
@@ -453,8 +457,8 @@ void func_0039C410(void) {
             break;
         case 1:
             if (D_142430_0039C410.f144 == 1) {
-                func_11B2E8(found, D_001D6358, D_001D5378, D_0022CCE0);
-                if (func_12E7A8(D_142430_0039C410.c[D_142430_0039C410.f14C].port, D_142430_0039C410.c[D_142430_0039C410.f14C].slot, (char *)found) == 0) D_142430_0039C410.f160 = 2;
+                func_11B2E8(scratch, D_001D6358, D_001D5378, D_0022CCE0);
+                if (func_12E7A8(D_142430_0039C410.c[D_142430_0039C410.f14C].port, D_142430_0039C410.c[D_142430_0039C410.f14C].slot, (char *)scratch) == 0) D_142430_0039C410.f160 = 2;
                 break;
             }
             if (D_142430_0039C410.f144 == 0) {
@@ -522,9 +526,9 @@ void func_0039C410(void) {
     case 23:
         switch (D_142430_0039C410.f160) {
         case 0:
-            if (D_142430_0039C410.f15C == 0x17) func_11B2E8(found, D_001D5438, D_142430_0039C410.c[D_142430_0039C410.f14C].f1A);
-            else func_11B2E8(found, D_001D5438, D_142430_0039C410.c[D_142430_0039C410.f14C].f18);
-            if (func_12DCA0(D_142430_0039C410.c[D_142430_0039C410.f14C].port, D_142430_0039C410.c[D_142430_0039C410.f14C].slot, (char *)found, 1) == 0) D_142430_0039C410.f160++;
+            if (D_142430_0039C410.f15C == 0x17) func_11B2E8(scratch, D_001D5438, D_142430_0039C410.c[D_142430_0039C410.f14C].f1A);
+            else func_11B2E8(scratch, D_001D5438, D_142430_0039C410.c[D_142430_0039C410.f14C].f18);
+            if (func_12DCA0(D_142430_0039C410.c[D_142430_0039C410.f14C].port, D_142430_0039C410.c[D_142430_0039C410.f14C].slot, (char *)scratch, 1) == 0) D_142430_0039C410.f160++;
             break;
         case 1:
             if (D_142430_0039C410.f144 >= 0) {
@@ -674,8 +678,8 @@ void func_0039C410(void) {
     case 16:
         switch (D_142430_0039C410.f160) {
         case 0:
-            func_11B2E8(found, D_001D5438, D_142430_0039C410.c[D_142430_0039C410.f14C].f18);
-            if (func_12DCA0(D_142430_0039C410.c[D_142430_0039C410.f14C].port, D_142430_0039C410.c[D_142430_0039C410.f14C].slot, (char *)found, 2) == 0) D_142430_0039C410.f160 = 1;
+            func_11B2E8(scratch, D_001D5438, D_142430_0039C410.c[D_142430_0039C410.f14C].f18);
+            if (func_12DCA0(D_142430_0039C410.c[D_142430_0039C410.f14C].port, D_142430_0039C410.c[D_142430_0039C410.f14C].slot, (char *)scratch, 2) == 0) D_142430_0039C410.f160 = 1;
             break;
         case 1:
             if (D_142430_0039C410.f144 >= 0) {
@@ -819,15 +823,15 @@ void func_0039C410(void) {
     case 20:
         switch (D_142430_0039C410.f160) {
         case 0:
-            func_11B2E8(found, D_001D5438, D_142430_0039C410.c[D_142430_0039C410.f14C].f18);
-            if (func_12DCA0(D_142430_0039C410.c[D_142430_0039C410.f14C].port, D_142430_0039C410.c[D_142430_0039C410.f14C].slot, (char *)found, 2) == 0) D_142430_0039C410.f160 = 1;
+            func_11B2E8(scratch, D_001D5438, D_142430_0039C410.c[D_142430_0039C410.f14C].f18);
+            if (func_12DCA0(D_142430_0039C410.c[D_142430_0039C410.f14C].port, D_142430_0039C410.c[D_142430_0039C410.f14C].slot, (char *)scratch, 2) == 0) D_142430_0039C410.f160 = 1;
             break;
         case 1:
             if (D_142430_0039C410.f144 >= 0) {
                 D_142430_0039C410.f158 = D_142430_0039C410.f144;
-                t = func_0039E6A8(D_00332388);
-                t += func_0039E6A8(D_00332618) * 0x25;
-                D_142430_0039C410.f178 = t + 8;
+                total_size = func_0039E6A8(D_00332388);
+                total_size += func_0039E6A8(D_00332618) * 0x25;
+                D_142430_0039C410.f178 = total_size + 8;
                 if (func_12E168(D_142430_0039C410.f158, (void *)D_142430_0039C410.f174, D_142430_0039C410.f178) == 0) D_142430_0039C410.f160 = 2;
             } else {
                 D_142430_0039C410.f16C = 0x2B;
@@ -879,15 +883,15 @@ void func_0039C410(void) {
         s32 q = D_142430_0039C410.f160 / 5;
         s32 m = D_142430_0039C410.f160 % 5;
         switch (q) {
-        case 0: func_11B2E8(found, D_001D6360, m); break;
-        case 1: func_11B2E8(found, D_001D6380, m); break;
-        case 2: func_11B2E8(found, D_001D63A0, m); break;
-        case 3: *(u8 *)found = 0; break;
+        case 0: func_11B2E8(scratch, D_001D6360, m); break;
+        case 1: func_11B2E8(scratch, D_001D6380, m); break;
+        case 2: func_11B2E8(scratch, D_001D63A0, m); break;
+        case 3: *(u8 *)scratch = 0; break;
         }
-        if (*(u8 *)found == 0) {
+        if (*(u8 *)scratch == 0) {
             D_142430_0039C410.f15C = 0x1C;
             D_142430_0039C410.f154 = 0;
-        } else if (func_12DCA0(D_142430_0039C410.c[D_142430_0039C410.f14C].port, D_142430_0039C410.c[D_142430_0039C410.f14C].slot, (char *)found, 1) == 0) {
+        } else if (func_12DCA0(D_142430_0039C410.c[D_142430_0039C410.f14C].port, D_142430_0039C410.c[D_142430_0039C410.f14C].slot, (char *)scratch, 1) == 0) {
             D_142430_0039C410.f15C = 0x1A;
         }
         break;
@@ -933,17 +937,17 @@ void func_0039C410(void) {
         D_142430_0039C410.c[D_142430_0039C410.f14C].f1C++;
     case 29:
         switch (D_142430_0039C410.f160 / 5) {
-        case 0: func_11B2E8(found, D_001D63C0, D_142430_0039C410.f160 % 4); break;
-        case 1: func_11B2E8(found, D_001D63E0, D_142430_0039C410.f160 % 4); break;
-        case 2: func_11B2E8(found, D_001D6400, D_142430_0039C410.f160 % 4); break;
-        case 3: func_11B2E8(found, D_001D6420, D_142430_0039C410.f160 % 4); break;
-        case 4: *(u8 *)found = 0; break;
+        case 0: func_11B2E8(scratch, D_001D63C0, D_142430_0039C410.f160 % 4); break;
+        case 1: func_11B2E8(scratch, D_001D63E0, D_142430_0039C410.f160 % 4); break;
+        case 2: func_11B2E8(scratch, D_001D6400, D_142430_0039C410.f160 % 4); break;
+        case 3: func_11B2E8(scratch, D_001D6420, D_142430_0039C410.f160 % 4); break;
+        case 4: *(u8 *)scratch = 0; break;
         }
-        if (*(u8 *)found == 0) {
+        if (*(u8 *)scratch == 0) {
             D_142430_0039C410.f15C = 0;
             D_142430_0039C410.f14C = 0;
             D_142430_0039C410.f154 = 0;
-        } else if (func_12DCA0(D_142430_0039C410.c[D_142430_0039C410.f14C].port, D_142430_0039C410.c[D_142430_0039C410.f14C].slot, (char *)found, 1) == 0) {
+        } else if (func_12DCA0(D_142430_0039C410.c[D_142430_0039C410.f14C].port, D_142430_0039C410.c[D_142430_0039C410.f14C].slot, (char *)scratch, 1) == 0) {
             D_142430_0039C410.f15C = 0x1E;
         }
         break;

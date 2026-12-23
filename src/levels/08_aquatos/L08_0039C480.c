@@ -27,36 +27,38 @@ extern void func_L08_0039E658(void *);
 extern void func_003C3938(void *, s32, s32);
 extern void func_L01_004443E8(void *, s32, s32);
 
-void func_L08_0039C480(u8 *self) {
-    vu0_v4 vec;
-    u8 *s3;
-    u8 *s0;
-    u8 *obj;
+/* Splits the large enemy: plays two sounds and spawns two mobys of class 0x1968 to either side,
+   passing on its target settings, then counts the kill. */
+void func_L08_0039C480(u8 *moby) {
+    vu0_v4 side_offset;
+    u8 *pvars;
+    u8 *child_pvars;
+    u8 *child;
     f32 f;
     f32 g;
     s32 i;
 
-    s3 = *(u8 **)(self + 0x68);
-    func_003A52A0(0, 0, self);
-    func_003A52A0(1, 0, self);
+    pvars = *(u8 **)(moby + 0x68);
+    func_003A52A0(0, 0, moby);
+    func_003A52A0(1, 0, moby);
     for (i = 0; i < 2; i++) {
-        obj = func_003C24B0(0x1968, 0x260);
-        if (obj != 0) {
-            *(s128_0039AA50 *)(obj + 0xF0) = *(s128_0039AA50 *)(self + 0xF0);
-            func_L01_00456160(obj, self);
-            *(u16 *)(obj + 0x34) = *(u16 *)(obj + 0x34) | 0x20;
-            func_L01_0044A7D0(obj);
-            obj[0xB0] = self[0xB0];
-            s0 = *(u8 **)(obj + 0x68);
-            *(s32 *)(s0 + 0x180) = *(s32 *)(s3 + 0x2C0);
-            *(s32 *)(s0 + 0x188) = *(s32 *)(s3 + 0x2C8);
-            *(f32 *)(s0 + 0x18C) = *(f32 *)(s3 + 0x2CC);
-            *(f32 *)(s0 + 0x184) = *(f32 *)(s3 + 0x2C4);
-            *(u8 **)(s0 + 0x1C) = s0 + 0x70;
-            *(u8 **)(s0 + 0xC) = s0 + 0x160;
-            *(u8 **)(s0 + 0x0) = s0 + 0x30;
-            *(s16 *)(s0 + 0x36) = 25;
-            f = (f32)s0[0x44];
+        child = func_003C24B0(0x1968, 0x260);
+        if (child != 0) {
+            *(s128_0039AA50 *)(child + 0xF0) = *(s128_0039AA50 *)(moby + 0xF0);
+            func_L01_00456160(child, moby);
+            *(u16 *)(child + 0x34) = *(u16 *)(child + 0x34) | 0x20;
+            func_L01_0044A7D0(child);
+            child[0xB0] = moby[0xB0];
+            child_pvars = *(u8 **)(child + 0x68);
+            *(s32 *)(child_pvars + 0x180) = *(s32 *)(pvars + 0x2C0);
+            *(s32 *)(child_pvars + 0x188) = *(s32 *)(pvars + 0x2C8);
+            *(f32 *)(child_pvars + 0x18C) = *(f32 *)(pvars + 0x2CC);
+            *(f32 *)(child_pvars + 0x184) = *(f32 *)(pvars + 0x2C4);
+            *(u8 **)(child_pvars + 0x1C) = child_pvars + 0x70;
+            *(u8 **)(child_pvars + 0xC) = child_pvars + 0x160;
+            *(u8 **)(child_pvars + 0x0) = child_pvars + 0x30;
+            *(s16 *)(child_pvars + 0x36) = 25;
+            f = (f32)child_pvars[0x44];
             if (func_L01_0041A4F0() != 0) {
                 if (D_001D545C != 7 || D_1426E0[0x7B] == 0) {
                     g = f * D_L08_002F0F30[D_001D545C];
@@ -66,8 +68,8 @@ void func_L08_0039C480(u8 *self) {
             } else {
                 g = f;
             }
-            s0[0x44] = (s32)g;
-            f = (f32)s0[0x45];
+            child_pvars[0x44] = (s32)g;
+            f = (f32)child_pvars[0x45];
             if (func_L01_0041A4F0() != 0) {
                 if (D_001D545C != 7 || D_1426E0[0x7B] == 0) {
                     g = f * D_L08_002F0F30[D_001D545C];
@@ -77,31 +79,31 @@ void func_L08_0039C480(u8 *self) {
             } else {
                 g = f;
             }
-            s0[0x45] = (s32)g;
-            func_L08_0039E658(obj);
-            *(f32 *)(obj + 0x18) = *(f32 *)(obj + 0x18) + 0.5f;
-            func_L01_004450F0(obj, 2, 1);
-            *(s128_0039AA50 *)(s0 + 0x1E0) = *(s128_0039AA50 *)(s3 + 0x330);
-            func_003C3938(obj, 6, 0);
-            *(s32 *)(s0 + 0x1DC) = i;
-            *(s32 *)(s0 + 0x190) = 500;
+            child_pvars[0x45] = (s32)g;
+            func_L08_0039E658(child);
+            *(f32 *)(child + 0x18) = *(f32 *)(child + 0x18) + 0.5f;
+            func_L01_004450F0(child, 2, 1);
+            *(s128_0039AA50 *)(child_pvars + 0x1E0) = *(s128_0039AA50 *)(pvars + 0x330);
+            func_003C3938(child, 6, 0);
+            *(s32 *)(child_pvars + 0x1DC) = i;
+            *(s32 *)(child_pvars + 0x190) = 500;
             if (i == 0) {
                 if (D_001D545C == 0x1C) {
-                    func_0038CF68(1.0f, &vec, self + 0xD0);
+                    func_0038CF68(1.0f, &side_offset, moby + 0xD0);
                 } else {
-                    func_0038CF68(0.57f, &vec, self + 0xD0);
+                    func_0038CF68(0.57f, &side_offset, moby + 0xD0);
                 }
             } else {
                 if (D_001D545C == 0x1C) {
-                    func_0038CF68(-1.0f, &vec, self + 0xD0);
+                    func_0038CF68(-1.0f, &side_offset, moby + 0xD0);
                 } else {
-                    func_0038CF68(-0.57f, &vec, self + 0xD0);
+                    func_0038CF68(-0.57f, &side_offset, moby + 0xD0);
                 }
             }
-            vec_add_ab(obj + 0x10, &vec, self + 0x10);
-            *(s16 *)(obj + 0xB6) = 0x14;
+            vec_add_ab(child + 0x10, &side_offset, moby + 0x10);
+            *(s16 *)(child + 0xB6) = 0x14;
         }
     }
-    func_L01_004443E8(self, 0, 3);
+    func_L01_004443E8(moby, 0, 3);
 }
 /* localdecomp:end func_L08_0039C480 */

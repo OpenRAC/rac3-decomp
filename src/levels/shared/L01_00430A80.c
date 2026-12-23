@@ -5,13 +5,16 @@ extern void func_L01_00430D28(u8 *dst, u8 *src);
 extern s32 D_L01_001F3FC8[];
 extern void func_L01_00431808_00430A80(s32 a0, u8 *a1, s32 a2);
 extern void func_L01_00430AF8(s32 a0, u8 *a1, s32 a2);
-void func_L01_00430A80(s32 a0, u8 *a1, s32 a2) {
-    func_L01_00431808_00430A80(a0, a1, a2);
+/* Restores a level's saved exploration into the fog mask, using the compressed or the plain
+   low-resolution form according to the first byte of the save. Does nothing when no map is
+   loaded. */
+void func_L01_00430A80(s32 fog_mask, u8 *saved, s32 spans) {
+    func_L01_00431808_00430A80(fog_mask, saved, spans);
     if (D_L01_001F3FC8[0] != 0) {
-        if (a1[0] & 1) {
-            func_L01_00430AF8(a0, a1, a2);
+        if (saved[0] & 1) {
+            func_L01_00430AF8(fog_mask, saved, spans);
         } else {
-            ((void (*)(s32 a0, u8 *a1))func_L01_00430D28)(a0, a1);
+            ((void (*)(s32 fog_mask, u8 *saved))func_L01_00430D28)(fog_mask, saved);
         }
     }
 }
@@ -21,80 +24,83 @@ void func_L01_00430A80(s32 a0, u8 *a1, s32 a2) {
 extern void func_0038CB78(void *, s32, s32);
 extern void func_0038CD28(u8 *, u32 *, s32);
 
-void func_L01_00430AF8(s32 a0, u8 *ctrl, s32 a2) {
-    u8 *dst = (u8 *)a0;
-    u8 *spans = (u8 *)a2;
-    u8 *dst_end;
-    u8 *end;
-    u8 *cursor;
-    u8 *next_dst;
+/* Unpacks a run-length coded exploration save into the 512x512 fog mask. The spans table lists
+   which pixels are stored (skip, length pairs); the runs in the save alternate between clear and
+   set. Works in scratchpad, 16 map rows at a time. */
+void func_L01_00430AF8(s32 out_mask, u8 *packed, s32 spans_ptr) {
+    u8 *dst = (u8 *)out_mask;
+    u8 *spans = (u8 *)spans_ptr;
+    u8 *mask_end;
+    u8 *chunk_end;
+    u8 *pixel;
+    u8 *next_out;
     u8 *next;
-    u8 *wrapped;
-    u8 *r;
-    u8 *w;
+    u8 *carried;
+    u8 *read;
+    u8 *write;
     u8 *from;
     u8 *to;
-    s32 count;
-    s32 n;
-    s32 bit;
+    s32 run_left;
+    s32 span_len;
+    s32 value;
 
-    dst_end = dst + 0x8000;
-    end = (u8 *)0x70002000;
-    count = *ctrl >> 1;
-    ctrl++;
+    mask_end = dst + 0x8000;
+    chunk_end = (u8 *)0x70002000;
+    run_left = *packed >> 1;
+    packed++;
     func_0038CB78((void *)0x70000000, 0, 0x2400);
-    bit = 1;
-    cursor = (u8 *)0x70000000;
+    value = 1;
+    pixel = (u8 *)0x70000000;
     for (;;) {
-        next_dst = dst + 0x400;
+        next_out = dst + 0x400;
         do {
-            cursor += *spans++;
-            n = *spans++;
-            if (n != 0) {
+            pixel += *spans++;
+            span_len = *spans++;
+            if (span_len != 0) {
                 do {
-                    n--;
-                    next = cursor + 1;
-                    if (count == 0) {
+                    span_len--;
+                    next = pixel + 1;
+                    if (run_left == 0) {
                         do {
-                            count = *ctrl++;
-                            bit = !bit;
-                        } while (count == 0);
+                            run_left = *packed++;
+                            value = !value;
+                        } while (run_left == 0);
                     }
-                    *cursor = bit;
-                    count--;
-                    cursor = next;
-                } while (n != 0);
+                    *pixel = value;
+                    run_left--;
+                    pixel = next;
+                } while (span_len != 0);
             }
-        } while (cursor < end);
-        r = (u8 *)0x70000000;
-        w = (u8 *)0x70000000;
+        } while (pixel < chunk_end);
+        read = (u8 *)0x70000000;
+        write = (u8 *)0x70000000;
         do {
-            *w = *r++;
-            *w |= *r++ << 1;
-            *w |= *r++ << 2;
-            *w |= *r++ << 3;
-            *w |= *r++ << 4;
-            *w |= *r++ << 5;
-            *w |= *r++ << 6;
-            *w |= *r++ << 7;
-            w++;
-        } while (r < end);
+            *write = *read++;
+            *write |= *read++ << 1;
+            *write |= *read++ << 2;
+            *write |= *read++ << 3;
+            *write |= *read++ << 4;
+            *write |= *read++ << 5;
+            *write |= *read++ << 6;
+            *write |= *read++ << 7;
+            write++;
+        } while (read < chunk_end);
         func_0038CD28(dst, (u32 *)0x70000000, 0x400);
-        dst = next_dst;
-        if (next_dst == dst_end) {
+        dst = next_out;
+        if (next_out == mask_end) {
             return;
         }
         func_0038CB78((void *)0x70000000, 0, 0x2000);
-        wrapped = cursor - 0x2000;
+        carried = pixel - 0x2000;
         from = (u8 *)0x70002000;
         to = (u8 *)0x70000000;
-        if (cursor > end) {
+        if (pixel > chunk_end) {
             do {
                 *to++ = *from++;
-            } while (from < cursor);
+            } while (from < pixel);
         }
         func_0038CB78((void *)0x70002000, 0, 0x400);
-        cursor = wrapped;
+        pixel = carried;
     }
 }
 /* localdecomp:end func_L01_00430AF8 */
@@ -102,37 +108,39 @@ void func_L01_00430AF8(s32 a0, u8 *ctrl, s32 a2) {
 /* localdecomp:start func_L01_00430D28 */
 extern void func_0038CD28(u8 *, u32 *, s32);
 
-void func_L01_00430D28(u8 *dst, u8 *src) {
-    u32 table[256];
-    u32 buf[16];
-    s32 k;
+/* Expands a 2048-byte, 128x128 one-bit exploration save into the 512x512 fog mask, each saved
+   bit becoming a 4x4 block. */
+void func_L01_00430D28(u8 *mask, u8 *saved) {
+    u32 nibble_table[256];
+    u32 row[16];
+    s32 line;
     s32 i;
     s32 j;
 
     for (i = 0; i < 256; i++) {
-        table[i] = 0;
-        if (i & 1) table[i] = 0xF;
-        if (i & 2) table[i] |= 0xF0;
-        if (i & 4) table[i] |= 0xF00;
-        if (i & 8) table[i] |= 0xF000;
-        if (i & 0x10) table[i] |= 0xF0000;
-        if (i & 0x20) table[i] |= 0xF00000;
-        if (i & 0x40) table[i] |= 0xF000000;
-        if (i & 0x80) table[i] |= 0xF0000000;
+        nibble_table[i] = 0;
+        if (i & 1) nibble_table[i] = 0xF;
+        if (i & 2) nibble_table[i] |= 0xF0;
+        if (i & 4) nibble_table[i] |= 0xF00;
+        if (i & 8) nibble_table[i] |= 0xF000;
+        if (i & 0x10) nibble_table[i] |= 0xF0000;
+        if (i & 0x20) nibble_table[i] |= 0xF00000;
+        if (i & 0x40) nibble_table[i] |= 0xF000000;
+        if (i & 0x80) nibble_table[i] |= 0xF0000000;
     }
-    for (k = 0; k < 128; k++) {
-        u32 *q = buf;
+    for (line = 0; line < 128; line++) {
+        u32 *q = row;
         for (j = 0; j < 16; j++) {
-            *q++ = table[*src++];
+            *q++ = nibble_table[*saved++];
         }
-        func_0038CD28(dst, buf, 64);
-        dst += 64;
-        func_0038CD28(dst, buf, 64);
-        dst += 64;
-        func_0038CD28(dst, buf, 64);
-        dst += 64;
-        func_0038CD28(dst, buf, 64);
-        dst += 64;
+        func_0038CD28(mask, row, 64);
+        mask += 64;
+        func_0038CD28(mask, row, 64);
+        mask += 64;
+        func_0038CD28(mask, row, 64);
+        mask += 64;
+        func_0038CD28(mask, row, 64);
+        mask += 64;
     }
 }
 /* localdecomp:end func_L01_00430D28 */

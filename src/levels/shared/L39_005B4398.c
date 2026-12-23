@@ -3,39 +3,43 @@
 /* localdecomp:start func_L39_005B4398 */
 s32 func_0019D510();
 
-s32 func_L39_005B4398(s32 arg0) {
-    return func_0019D510() % arg0;
+/* Returns a random integer from 0 to n - 1. */
+s32 func_L39_005B4398(s32 n) {
+    return func_0019D510() % n;
 }
 /* localdecomp:end func_L39_005B4398 */
 
 /* localdecomp:start func_L39_005B43C8 */
 s32 func_0019D510();
 
-s32 func_L39_005B43C8(s32 arg0, s32 arg1) {
-    return (func_0019D510() % (s32) ((arg1 - arg0) + 1)) + arg0;
+/* Returns a random integer from min to max, both included. */
+s32 func_L39_005B43C8(s32 min, s32 max) {
+    return (func_0019D510() % (s32) ((max - min) + 1)) + min;
 }
 /* localdecomp:end func_L39_005B43C8 */
 
 /* localdecomp:start func_L39_005B4410 */
 s32 func_0019D510();
 
-f32 func_L39_005B4410(f32 fparg0, f32 fparg1) {
-    return fparg0 + ((f32) func_0019D510() * (fparg1 - fparg0) * 0.000030517578f);
+/* Returns a random float from min up to max. */
+f32 func_L39_005B4410(f32 min, f32 max) {
+    return min + ((f32) func_0019D510() * (max - min) * 0.000030517578f);
 }
 /* localdecomp:end func_L39_005B4410 */
 
 /* localdecomp:start func_L39_005B4468 */
 s32 func_0019D510();
 
-f32 func_L39_005B4468(f32 fparg0, f32 fparg1) {
-    f32 var_f0;
-    s32 temp_v0;
+/* Returns a random float from min up to max, negated when the random draw is odd. */
+f32 func_L39_005B4468(f32 min, f32 max) {
+    f32 result;
+    s32 draw;
 
-    temp_v0 = func_0019D510();
-    var_f0 = fparg0 + ((f32) temp_v0 * (fparg1 - fparg0) * 0.000030517578f);
-    if (temp_v0 & 1) {
-        var_f0 = -var_f0;
+    draw = func_0019D510();
+    result = min + ((f32) draw * (max - min) * 0.000030517578f);
+    if (draw & 1) {
+        result = -result;
     }
-    return var_f0;
+    return result;
 }
 /* localdecomp:end func_L39_005B4468 */

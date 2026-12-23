@@ -22,35 +22,37 @@ extern O_3E8420 *func_003EDD40(O_3E8420 *);
 extern void *func_003E6FC0();
 extern s32 func_003E7078(void *, s32);
 extern void func_003EE518(void *p, s32, s32);
-s32 func_003EE310(T_3E89F0 *p) {
+/* Constructs a container element: a base element with an empty 16-slot child block, the whole of
+   its rectangle as inner rectangle, and clipping off. Returns it. */
+s32 func_003EE310(T_3E89F0 *container) {
     /* func_003F2740 is operator new, which gcc treats as malloc: naming it
      * malloc lets the object's stores move past p->x2C, as in retail. */
     extern void *malloc(s32, s32) __asm__("func_003F2740");
     S_003E8838 *q;
-    void **t;
-    O_3E89F0 *o;
+    void **allocator;
+    O_3E89F0 *block;
     s32 i;
-    s32 **w;
-    func_003EDD40((O_3E8420 *)p);
-    p->f8 = &D_001D9708;
+    s32 **slot;
+    func_003EDD40((O_3E8420 *)container);
+    container->f8 = &D_001D9708;
     if (D_001DA938_003EE158->x4 != 0) q = D_001DA938_003EE158;
     else q = (S_003E8838 *)func_003E6FC0(D_001DA938_003EE158);
-    t = (void **)func_003E7078(q, 1);
-    if (t != 0) {
-        o = (O_3E89F0 *)malloc(0x60, ((VT_3E89F0 *)*t)->f8(t, 0x60));
-        w = o->arr;
+    allocator = (void **)func_003E7078(q, 1);
+    if (allocator != 0) {
+        block = (O_3E89F0 *)malloc(0x60, ((VT_3E89F0 *)*allocator)->f8(allocator, 0x60));
+        slot = block->arr;
         i = 15;
-        do { *w++ = 0; } while (--i != -1);
-        p->x2C = o;
-        o->x40 = 0;
-        o->x54 = 0;
-        o->x5C = 1.0f;
-        o->x50 = 0;
-        o->x44 = 0;
-        o->x58 = 1.0f;
-        o->x48 = 0;
-        func_003EE518(p, 1, 0);
+        do { *slot++ = 0; } while (--i != -1);
+        container->x2C = block;
+        block->x40 = 0;
+        block->x54 = 0;
+        block->x5C = 1.0f;
+        block->x50 = 0;
+        block->x44 = 0;
+        block->x58 = 1.0f;
+        block->x48 = 0;
+        func_003EE518(container, 1, 0);
     }
-    return (s32)p;
+    return (s32)container;
 }
 /* localdecomp:end func_003EE310 */

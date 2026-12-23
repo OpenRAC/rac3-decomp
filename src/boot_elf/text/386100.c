@@ -226,10 +226,14 @@ extern void func_00385A98(void);
 extern void func_00386488(f32 *, void *);
 extern void func_00385778(void *, f32, f32);
 /* localdecomp:start func_00386108 */
-void func_00386108(s32 a) {
-    f32 v[2];
+/* Draws the reticle, then the queued HUD sprites that belong to view a and whose owner object is
+   still alive; each is placed either at a projected world position or at a fraction of the
+   screen size. Hero state 0x74 discards the queue instead. The queue is emptied afterwards
+   unless D_001D5B98 is set. */
+void func_00386108(s32 view) {
+    f32 screen_pos[2];
     s32 i;
-    E_381A50 *p;
+    E_381A50 *sprite;
     if (D_001A71A4_00386108[0] == 0x74) {
         D_00224BC0_00386108.n = 0;
         return;
@@ -237,18 +241,18 @@ void func_00386108(s32 a) {
     func_00385A98();
     if (D_00224BC0_00386108.n == 0) return;
     for (i = 0; i < D_00224BC0_00386108.n; i++) {
-        p = &D_00224BC0_00386108.e[i];
-        if (p->b25 != a || p->f20 == 0 || p->f20->b20 == 0xFE || p->f20->b20 == 0xFD) continue;
-        if (p->b24 != 0) {
-            func_00386488(v, p);
-            v[0] = (v[0] - (f32)D_001D4BD0_00386108) * 0.0625f;
-            v[1] = (v[1] - (f32)D_001D4BD4_00386108) * 0.0625f;
+        sprite = &D_00224BC0_00386108.e[i];
+        if (sprite->b25 != view || sprite->f20 == 0 || sprite->f20->b20 == 0xFE || sprite->f20->b20 == 0xFD) continue;
+        if (sprite->b24 != 0) {
+            func_00386488(screen_pos, sprite);
+            screen_pos[0] = (screen_pos[0] - (f32)D_001D4BD0_00386108) * 0.0625f;
+            screen_pos[1] = (screen_pos[1] - (f32)D_001D4BD4_00386108) * 0.0625f;
         } else {
-            v[0] = (f32)D_001D4BC0_00386108 * p->f30;
-            v[1] = (f32)D_001D4BC4_00386108 * p->f34;
+            screen_pos[0] = (f32)D_001D4BC0_00386108 * sprite->f30;
+            screen_pos[1] = (f32)D_001D4BC4_00386108 * sprite->f34;
         }
-        if (D_001D5B98 != 0) p->f10 *= 0.75f;
-        func_00385778(p, v[0], v[1]);
+        if (D_001D5B98 != 0) sprite->f10 *= 0.75f;
+        func_00385778(sprite, screen_pos[0], screen_pos[1]);
     }
     if (D_001D5B98 == 0) D_00224BC0_00386108.n = 0;
 }
@@ -283,46 +287,49 @@ __asm__(".extern D_001D9C4C, 16");
 __asm__(".extern D_001D9C50, 16");
 __asm__(".extern D_001D9C54, 16");
 
+/* Sets the fog color, distances and intensities for position pos: if it lies in an environment
+   volume that has fog, blends that volume's two fog settings by how far through it pos is.
+   Otherwise the current values are kept. */
 void func_003862D0(void *pos) {
-    f32 t;
+    f32 blend;
     s32 idx;
-    R_381C18 *r;
-    u32 w1, w0;
+    R_381C18 *volume;
+    u32 weight1, weight0;
     s32 c0, c1;
-    f32 u;
+    f32 inv_blend;
     u32 a, b;
     u32 r1, r0, g1, g0, b1, b0;
     f32 p6C, p5C, p74, p64, p70, p60, p78, p68;
 
-    if (func_003CD1D8_003862D0_003862D0(pos, &t, &idx) == 0) {
+    if (func_003CD1D8_003862D0_003862D0(pos, &blend, &idx) == 0) {
         return;
     }
-    r = &D_002FE200_003862D0[idx];
-    if (!(r->f50 & 2)) {
+    volume = &D_002FE200_003862D0[idx];
+    if (!(volume->f50 & 2)) {
         return;
     }
-    w1 = (s32)(t * 255.0f);
-    w0 = 255 - w1;
-    u = 1.0f - t;
-    c1 = r->c1;
-    c0 = r->c0;
-    r1 = (c1 & 0xFF) * w1;
-    g1 = ((c1 >> 8) & 0xFF) * w1;
+    weight1 = (s32)(blend * 255.0f);
+    weight0 = 255 - weight1;
+    inv_blend = 1.0f - blend;
+    c1 = volume->c1;
+    c0 = volume->c0;
+    r1 = (c1 & 0xFF) * weight1;
+    g1 = ((c1 >> 8) & 0xFF) * weight1;
     b1 = (c1 >> 16) & 0xFF;
-    r0 = (c0 & 0xFF) * w0;
-    g0 = ((c0 >> 8) & 0xFF) * w0;
+    r0 = (c0 & 0xFF) * weight0;
+    g0 = ((c0 >> 8) & 0xFF) * weight0;
     b0 = (c0 >> 16) & 0xFF;
-    p6C = r->f6C * t;
-    p5C = r->f5C * u;
-    p74 = r->f74 * t;
-    p64 = r->f64 * u;
-    p70 = r->f70 * t;
-    p60 = r->f60 * u;
-    p78 = r->f78 * t;
-    p68 = r->f68 * u;
+    p6C = volume->f6C * blend;
+    p5C = volume->f5C * inv_blend;
+    p74 = volume->f74 * blend;
+    p64 = volume->f64 * inv_blend;
+    p70 = volume->f70 * blend;
+    p60 = volume->f60 * inv_blend;
+    p78 = volume->f78 * blend;
+    p68 = volume->f68 * inv_blend;
     a = (s32)(r1 + r0) >> 8;
     b = (s32)(g1 + g0) >> 8;
-    D_001D9C46 = (s32)(b1 * w1 + b0 * w0) >> 8;
+    D_001D9C46 = (s32)(b1 * weight1 + b0 * weight0) >> 8;
     D_001D9C44_003862D0 = a;
     D_001D9C45 = b;
     D_001D9C48_003862D0 = (p6C + p5C) * 1024.0f;
@@ -365,6 +372,8 @@ typedef struct {
 } Locals279BD8_386488;
 
 
+/* Projects a world position to the screen: writes x and y in 1/16 pixel units and the depth
+   divided by 1024 into the three floats at the first argument. */
 void func_00386488(f32 *screen_out_f, void *world_pos)
 {
     ScreenPoint279BD8_386488 *screen_out = (ScreenPoint279BD8_386488 *)screen_out_f;

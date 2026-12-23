@@ -16,10 +16,10 @@ extern void func_L39_00662AA0(s32 a0, void *a1, s32 a2);
  * @param flag the flag moby
  * @param player_index the taker's slot */
 void func_L40_00430090(s32 flag, s32 player_index) {
-    s32 x;
+    s32 payload;
     s32 event = func_L39_0066DCC8(flag, 0, 0, 250);
-    x = player_index;
-    func_L39_00662AA0(event, &x, 4);
+    payload = player_index;
+    func_L39_00662AA0(event, &payload, 4);
 }
 /* localdecomp:end func_L40_00430090 */
 
@@ -40,12 +40,12 @@ extern s32 func_L39_0066DCC8(s32, s32, s32, s32);
  * @param scored 1 for a capture
  * @param player_index slot of the player, or 255 */
 void func_L40_00430100(s32 flag, s32 scored, u8 player_index) {
-    u8 buf[4];
+    u8 payload[4];
     s32 event = func_L39_0066DCC8(flag, 1, 0, 0);
-    buf[0] = scored;
-    ((void (*)(s32, u8 *, s32))func_L39_00662AA0)(event, buf, 1);
-    buf[0] = player_index;
-    ((void (*)(s32, u8 *, s32))func_L39_00662AA0)(event, buf, 1);
+    payload[0] = scored;
+    ((void (*)(s32, u8 *, s32))func_L39_00662AA0)(event, payload, 1);
+    payload[0] = player_index;
+    ((void (*)(s32, u8 *, s32))func_L39_00662AA0)(event, payload, 1);
 }
 /* localdecomp:end func_L40_00430100 */
 
@@ -109,22 +109,22 @@ void func_L40_004301D8(u8 *flag, u8 *event)
     struct {
         u8 a;
         u8 b;
-    } ab;
-    V_004301D8 tmp;
-    V_004301D8 tmp2;
-    s32 id;
+    } flags;
+    V_004301D8 rotation_or_position;
+    V_004301D8 home_rotation;
+    s32 player_slot;
     s32 msg = -1;
     s32 snd = -1;
-    u8 *h;
+    u8 *carrier;
     s32 i;
 
     switch (*(u32 *)event & 0xF) {
     case 0:
-        read_004301D8(event, &id, 4);
+        read_004301D8(event, &player_slot, 4);
         func_L01_004450F0(flag, 2, -1);
-        *(s32 *)(vars + 0x10) = id;
+        *(s32 *)(vars + 0x10) = player_slot;
         {
-            u8 *e = D_L40_00249330[id];
+            u8 *e = D_L40_00249330[player_slot];
 
             if (e != 0) {
                 e[0x1A0E] = 1;
@@ -138,8 +138,8 @@ void func_L40_004301D8(u8 *flag, u8 *event)
         snd = 0;
         break;
     case 1:
-        read_004301D8(event, &ab.a, 1);
-        read_004301D8(event, &ab.b, 1);
+        read_004301D8(event, &flags.a, 1);
+        read_004301D8(event, &flags.b, 1);
         *(V_004301D8 *)(flag + 0x10) = *(V_004301D8 *)(vars + 0x0);
         *(V_004301D8 *)(flag + 0xF0) = *(V_004301D8 *)(vars + 0x20);
         if (*(s32 *)(vars + 0x10) >= 0) {
@@ -150,12 +150,12 @@ void func_L40_004301D8(u8 *flag, u8 *event)
             }
         }
         *(s32 *)(vars + 0x10) = -1;
-        if (ab.a != 0) {
+        if (flags.a != 0) {
             snd = 3;
-            if (ab.b != 0xFF) {
+            if (flags.b != 0xFF) {
                 S_004301D8 *d = &D_L40_00357260;
                 u8 *q = d->a48;
-                u8 *p = &q[ab.b];
+                u8 *p = &q[flags.b];
                 if (*p < 0xFE) {
                     (*p)++;
                 }
@@ -168,10 +168,10 @@ void func_L40_004301D8(u8 *flag, u8 *event)
                 D_L40_00357260.p210[2]++;
             }
         } else {
-            if (ab.b != 0xFF) {
+            if (flags.b != 0xFF) {
                 S_004301D8 *d = &D_L40_00357260;
                 u8 *q = d->a50;
-                u8 *p = &q[ab.b];
+                u8 *p = &q[flags.b];
                 snd = 2;
                 if (*p < 0xFE) {
                     (*p)++;
@@ -182,26 +182,26 @@ void func_L40_004301D8(u8 *flag, u8 *event)
                 msg = 0x1415;
             }
         }
-        tmp = *(V_004301D8 *)(vars + 0x20);
-        tmp.y += -1.5707964f;
-        func_0038D308(flag + 0xC0, &tmp);
+        rotation_or_position = *(V_004301D8 *)(vars + 0x20);
+        rotation_or_position.y += -1.5707964f;
+        func_0038D308(flag + 0xC0, &rotation_or_position);
         *(s32 *)(vars + 0x1C) = D_001A5DF8[0];
         func_L01_004450F0(flag, 1, -1);
         break;
     case 2: {
         s32 snap = 1;
 
-        read_004301D8(event, &tmp, 0x10);
+        read_004301D8(event, &rotation_or_position, 0x10);
         snd = 1;
         func_L01_004450F0(flag, 1, -1);
-        *(V_004301D8 *)(flag + 0x10) = tmp;
-        if (*(s32 *)(vars + 0x10) >= 0 && (h = D_L40_00249330[*(s32 *)(vars + 0x10)]) != 0) {
-            func_L39_0063D240(h, 1);
-            if (func_0038CEA8(*(u8 **)(h + 0x2524) + 0xC0) > 0.99f && func_0038CEA8(*(u8 **)(h + 0x2524) + 0xD0) > 0.99f) {
+        *(V_004301D8 *)(flag + 0x10) = rotation_or_position;
+        if (*(s32 *)(vars + 0x10) >= 0 && (carrier = D_L40_00249330[*(s32 *)(vars + 0x10)]) != 0) {
+            func_L39_0063D240(carrier, 1);
+            if (func_0038CEA8(*(u8 **)(carrier + 0x2524) + 0xC0) > 0.99f && func_0038CEA8(*(u8 **)(carrier + 0x2524) + 0xD0) > 0.99f) {
                 snap = 0;
-                *(V_004301D8 *)(flag + 0xC0) = *(V_004301D8 *)(*(u8 **)(h + 0x2524) + 0xE0);
-                *(V_004301D8 *)(flag + 0xD0) = *(V_004301D8 *)(*(u8 **)(h + 0x2524) + 0xD0);
-                *(V_004301D8 *)(flag + 0xE0) = *(V_004301D8 *)(*(u8 **)(h + 0x2524) + 0xC0);
+                *(V_004301D8 *)(flag + 0xC0) = *(V_004301D8 *)(*(u8 **)(carrier + 0x2524) + 0xE0);
+                *(V_004301D8 *)(flag + 0xD0) = *(V_004301D8 *)(*(u8 **)(carrier + 0x2524) + 0xD0);
+                *(V_004301D8 *)(flag + 0xE0) = *(V_004301D8 *)(*(u8 **)(carrier + 0x2524) + 0xC0);
             }
         }
         msg = 0x1413;
@@ -209,9 +209,9 @@ void func_L40_004301D8(u8 *flag, u8 *event)
             msg = 0x1414;
         }
         if (snap) {
-            tmp2 = *(V_004301D8 *)(vars + 0x20);
-            tmp2.y += -1.5707964f;
-            func_0038D308(flag + 0xC0, &tmp2);
+            home_rotation = *(V_004301D8 *)(vars + 0x20);
+            home_rotation.y += -1.5707964f;
+            func_0038D308(flag + 0xC0, &home_rotation);
         }
         *(s32 *)(vars + 0x1C) = D_001A5DF8[0];
         *(s32 *)(vars + 0x10) = -1;
@@ -235,15 +235,15 @@ f32 func_L01_0040E548(void *, void *);
 /* flag_is_at_home: 1 when the flag has no carrier (pVar +0x10 is -1) and sits within 2 of its home position (pVar +0x00).
  * @return 1 or 0 */
 s32 func_L40_004305B0(void *flag) {
-    s32 result;
+    s32 at_home;
     void *vars;
 
     vars = *(void **)((u8 *)flag + 0x68);
-    result = 0;
+    at_home = 0;
     if (((*(s32 *)((u8 *)vars + 0x10)) == -1) && (func_L01_0040E548(flag + 0x10, vars) < 4.0f)) {
-        result = 1;
+        at_home = 1;
     }
-    return result;
+    return at_home;
 }
 /* localdecomp:end func_L40_004305B0 */
 
@@ -259,46 +259,50 @@ extern u8 *D_L40_00249330[8] __attribute__((section(".sdata")));
 extern s32 D_001A5DF8[];
 extern f32 D_L40_002479D0;
 
-static __inline__ s32 decode_00430608(u8 *key)
+/* Returns the 32-bit value hidden behind a scrambled byte: the byte selects eight entries of the
+   key table D_L40_003BFE20, which are then XORed with the byte's address. A zero byte means 0. */
+static __inline__ s32 decode_00430608(u8 *scrambled)
 {
     union {
         u8 bytes[8];
         u32 words[2];
-    } value;
+    } decoded;
     u8 *out;
     s32 step;
-    s32 index;
-    s32 base;
+    s32 key_index;
+    s32 key_offset;
 
-    if (*key == 0) {
+    if (*scrambled == 0) {
         return 0;
     }
-    out = value.bytes;
+    out = decoded.bytes;
     step = 0;
-    index = *key + 1;
-    base = ((s32)key - *key) & 7;
+    key_index = *scrambled + 1;
+    key_offset = ((s32)scrambled - *scrambled) & 7;
     do {
-        *out++ = D_L40_003BFE20[index + ((base + step) & 7) * 255];
+        *out++ = D_L40_003BFE20[key_index + ((key_offset + step) & 7) * 255];
         step += 5;
     } while (step < 40);
-    value.words[0] ^= (u32)key;
-    value.words[1] ^= value.words[0];
-    return value.words[1];
+    decoded.words[0] ^= (u32)scrambled;
+    decoded.words[1] ^= decoded.words[0];
+    return decoded.words[1];
 }
 
-static __inline__ s32 ignored_00430608(u8 *o, u32 st)
+/* Returns 1 when the player should not touch the flag: he has an object at +0x2530 whose byte
+   +0x27B is set and his state is the given one. */
+static __inline__ s32 ignored_00430608(u8 *player, u32 state)
 {
-    u8 r;
+    u8 ignored;
 
-    if (*(u8 **)(o + 0x2530) != 0) {
-        r = 0;
-        if ((*(u8 **)(o + 0x2530))[0x27B] != 0 && (decode_00430608(o + 0x19E4) ^ st) == 0) {
-            r |= 1;
+    if (*(u8 **)(player + 0x2530) != 0) {
+        ignored = 0;
+        if ((*(u8 **)(player + 0x2530))[0x27B] != 0 && (decode_00430608(player + 0x19E4) ^ state) == 0) {
+            ignored |= 1;
         }
     } else {
-        r = 0;
+        ignored = 0;
     }
-    return r;
+    return ignored;
 }
 
 /* flag_think_touch: the flag's touch check, run in state 1 (on the ground or at home) when skip is 0: once 1500 ms have passed since its last event (and 40000 ms away from home returns it by flag_event_send_return) it scans the eight players:
@@ -310,10 +314,10 @@ static __inline__ s32 ignored_00430608(u8 *o, u32 st)
 s32 func_L40_00430608(u8 *flag, s32 skip)
 {
     u8 *vars = *(u8 **)(flag + 0x68);
-    u8 *hero;
-    u8 *rider;
-    s32 x;
-    s32 ok;
+    u8 *player;
+    u8 *ridden_moby;
+    s32 player_slot;
+    s32 may_scan;
     u8 ignore;
     f32 range;
 
@@ -322,43 +326,43 @@ s32 func_L40_00430608(u8 *flag, s32 skip)
             return 0;
         }
         if (!func_L40_004300D8((s32)flag) && !func_L40_00430068((s32)flag) && D_001A5DF8[0] > *(s32 *)(vars + 0x1C) + 1500) {
-            ok = 1;
+            may_scan = 1;
             if (*(s32 *)(vars + 0x1C) + 40000 < D_001A5DF8[0] && !func_L40_004305B0(flag)) {
                 func_L40_00430100((s32)flag, 0, 255);
-                ok = 0;
+                may_scan = 0;
             }
-            if (ok) {
-                for (x = 0; x < 8; x++) {
-                    hero = D_L40_00249330[x];
-                    if (!hero) {
+            if (may_scan) {
+                for (player_slot = 0; player_slot < 8; player_slot++) {
+                    player = D_L40_00249330[player_slot];
+                    if (!player) {
                         continue;
                     }
-                    if ((decode_00430608(hero + 0x19E6) ^ 20) == 0) {
+                    if ((decode_00430608(player + 0x19E6) ^ 20) == 0) {
                         continue;
                     }
-                    if (*(s32 *)(hero + 0x350) < 0x97) {
+                    if (*(s32 *)(player + 0x350) < 0x97) {
                         continue;
                     }
-                    if (*(s32 *)(hero + 0x2528)) {
+                    if (*(s32 *)(player + 0x2528)) {
                         continue;
                     }
-                    ignore = ignored_00430608(hero, 0x31);
+                    ignore = ignored_00430608(player, 0x31);
                     if (ignore) {
                         continue;
                     }
-                    rider = *(u8 **)(hero + 0x2CC);
-                    if (rider && *(s16 *)(rider + 0xAA) == 0x10C3) {
+                    ridden_moby = *(u8 **)(player + 0x2CC);
+                    if (ridden_moby && *(s16 *)(ridden_moby + 0xAA) == 0x10C3) {
                         continue;
                     }
                     range = D_L40_002479D0;
                     range *= range;
-                    if (func_L01_0040E548(flag + 0x10, hero + 0xA0) < range) {
-                        if (*(s32 *)(hero + 0x2548) != *(s16 *)(vars + 0x14)) {
-                            func_L40_00430090((s32)flag, x);
+                    if (func_L01_0040E548(flag + 0x10, player + 0xA0) < range) {
+                        if (*(s32 *)(player + 0x2548) != *(s16 *)(vars + 0x14)) {
+                            func_L40_00430090((s32)flag, player_slot);
                             return 0;
                         }
                         if (0.1f < func_L01_0040E548(vars, flag + 0x10)) {
-                            func_L40_00430100((s32)flag, 0, hero[0x2544]);
+                            func_L40_00430100((s32)flag, 0, player[0x2544]);
                             return 0;
                         }
                     }

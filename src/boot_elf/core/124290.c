@@ -463,9 +463,11 @@ extern R_124138 D_156800;
 
 /* localdecomp:start func_00124290 */
 extern u32 func_0011F230(s32);
+/* Returns 1 if bit 0x10000 of SIF register 4 is set, otherwise 0. Register 4 is probably the
+   flag word the IOP posts, and this bit says its SIF is initialized. */
 s32 func_00124290(void) {
-    u32 r = func_0011F230(4) & 0x10000;
-    return r != 0;
+    u32 flag = func_0011F230(4) & 0x10000;
+    return flag != 0;
 }
 /* localdecomp:end func_00124290 */
 
@@ -473,6 +475,9 @@ s32 func_00124290(void) {
 extern u32 func_0011F230(s32);
 extern void func_0011F2A0(void);
 extern void func_00125F70(s32, s32);
+/* Checks bit 0x40000 of SIF register 4, probably the IOP's boot-finished flag. If it is set,
+   marks the debug console as uninitialized, runs both tables of callbacks with event 1 and
+   returns 1; otherwise returns 0. */
 s32 func_001242B8(void) {
     if (func_0011F230(4) & 0x40000) {
         func_0011F2A0();
@@ -487,33 +492,36 @@ s32 func_001242B8(void) {
 /* localdecomp:start func_00124308 */
 extern char D_00150D10[];
 extern char D_00150D20[];
-s32 func_00124308(char *s) {
+/* Reboots the IOP with the image named by path: joins the command prefix in D_00150D10 and path
+   into one command line and passes it to the IOP reset. Returns 0 without resetting if the
+   result would not fit in 80 bytes. */
+s32 func_00124308(char *path) {
     extern void func_00121760(char *, ...);
     extern void func_00121FE8(s32);
     extern void func_00122188(void);
     extern s32 func_00124138(const char *, s32);
-    char buf[0x50];
-    char *q = D_00150D10;
-    char *p = s;
-    char *d;
-    while (*p) {
-        p++;
+    char command[0x50];
+    char *prefix = D_00150D10;
+    char *end = path;
+    char *out;
+    while (*end) {
+        end++;
     }
-    if ((unsigned int)(p + 11 - s) > 80) {
-        func_00121760(D_00150D20, s);
+    if ((unsigned int)(end + 11 - path) > 80) {
+        func_00121760(D_00150D20, path);
         return 0;
     }
     func_00121FE8(0);
     func_00122188();
-    d = buf;
-    while (*q) {
-        *d++ = *q++;
+    out = command;
+    while (*prefix) {
+        *out++ = *prefix++;
     }
-    while (*s) {
-        *d++ = *s++;
+    while (*path) {
+        *out++ = *path++;
     }
-    *d = 0;
-    return func_00124138(buf, 0);
+    *out = 0;
+    return func_00124138(command, 0);
 }
 /* localdecomp:end func_00124308 */
 

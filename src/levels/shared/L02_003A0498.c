@@ -50,8 +50,10 @@ typedef struct {
 /* localdecomp:start func_L02_003A0498 */
 extern void func_L02_003A04D0(u8 *o, s32 a);
 
-void func_L02_003A0498(u8 *a) {
-    func_L02_003A04D0(a, 0);
-    func_L02_003A04D0(a, 1);
+/* Draw callback of the item machine: draws the helix ribbon in its color and then as a thinner
+   white core. */
+void func_L02_003A0498(u8 *moby) {
+    func_L02_003A04D0(moby, 0);
+    func_L02_003A04D0(moby, 1);
 }
 /* localdecomp:end func_L02_003A0498 */

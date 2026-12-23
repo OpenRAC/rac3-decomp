@@ -11,45 +11,47 @@ extern s32 func_L01_00452860(void *, void *, s32);
 extern void func_L01_00456BD0(void *, s32);
 extern void func_L01_00456C98(void *, s32, s32, s32, s32, s32, s32, s32, s32, s32, f32, f32, f32);
 
-s32 func_L08_0039C028(void *arg) {
-    u8 *a = arg;
-    u8 *v = *(u8 **)(a + 0x68);
-    u8 *m;
+/* Per-frame upkeep of the large splitting enemy: initialization, hits, infection and target
+   search. Returns 1 when it has died and split and the update should remove it. */
+s32 func_L08_0039C028(void *moby_ptr) {
+    u8 *moby = moby_ptr;
+    u8 *pvars = *(u8 **)(moby + 0x68);
+    u8 *hit;
 
-    if (a[0x20] == 0 && func_L08_0039C220(a)) {
+    if (moby[0x20] == 0 && func_L08_0039C220(moby)) {
         return 1;
     }
-    if (v[0x3E] == 2) {
-        func_L08_0039C480(a);
+    if (pvars[0x3E] == 2) {
+        func_L08_0039C480(moby);
         return 1;
     }
-    m = (u8 *)func_L01_00447490(a, 0x10000, 0);
-    if (m != 0) {
-        *(q_0039C028 *)(v + 0x330) = *(q_0039C028 *)(m + 0x10);
+    hit = (u8 *)func_L01_00447490(moby, 0x10000, 0);
+    if (hit != 0) {
+        *(q_0039C028 *)(pvars + 0x330) = *(q_0039C028 *)(hit + 0x10);
     }
-    if (func_L01_00452FB0(a, v + 0x160, 0, 0, 0)) {
-        func_L02_0034C938(a);
+    if (func_L01_00452FB0(moby, pvars + 0x160, 0, 0, 0)) {
+        func_L02_0034C938(moby);
     }
-    func_L01_00452860(a, v + 0x30, 0);
-    if (v[0x5E] != 0) {
-        func_L08_0039C480(a);
+    func_L01_00452860(moby, pvars + 0x30, 0);
+    if (pvars[0x5E] != 0) {
+        func_L08_0039C480(moby);
         return 1;
     }
-    if (v[0x5F] != 0) {
-        func_L01_00456BD0(a, 5);
-        if (a[0x95] == 0) {
-            func_L01_00456C98(a, *(s32 *)(v + 0x2C0), 0, 0, 0, 0, 3, 0, 0, 0, *(f32 *)(v + 0x2C4), 10.0f, 1.0f);
+    if (pvars[0x5F] != 0) {
+        func_L01_00456BD0(moby, 5);
+        if (moby[0x95] == 0) {
+            func_L01_00456C98(moby, *(s32 *)(pvars + 0x2C0), 0, 0, 0, 0, 3, 0, 0, 0, *(f32 *)(pvars + 0x2C4), 10.0f, 1.0f);
         } else {
-            func_L01_00456C98(a, *(s32 *)(v + 0x2C8), 0, 0, 0, 0, 3, 0, 0, 0, *(f32 *)(v + 0x2CC), 10.0f, 1.0f);
+            func_L01_00456C98(moby, *(s32 *)(pvars + 0x2C8), 0, 0, 0, 0, 3, 0, 0, 0, *(f32 *)(pvars + 0x2CC), 10.0f, 1.0f);
         }
     } else {
-        if (a[0x95] == 2) {
-            func_L01_00456BD0(a, 3);
+        if (moby[0x95] == 2) {
+            func_L01_00456BD0(moby, 3);
         }
-        if (a[0x95] == 0) {
-            func_L01_00456C98(a, *(s32 *)(v + 0x2C0), 0, 0, 0, 0, 1, 0, 0, 0, *(f32 *)(v + 0x2C4), 10.0f, 1.0f);
+        if (moby[0x95] == 0) {
+            func_L01_00456C98(moby, *(s32 *)(pvars + 0x2C0), 0, 0, 0, 0, 1, 0, 0, 0, *(f32 *)(pvars + 0x2C4), 10.0f, 1.0f);
         } else {
-            func_L01_00456C98(a, *(s32 *)(v + 0x2C8), 0, 0, 0, 0, 1, 0, 0, 0, *(f32 *)(v + 0x2CC), 10.0f, 1.0f);
+            func_L01_00456C98(moby, *(s32 *)(pvars + 0x2C8), 0, 0, 0, 0, 1, 0, 0, 0, *(f32 *)(pvars + 0x2CC), 10.0f, 1.0f);
         }
     }
     return 0;
@@ -79,59 +81,61 @@ extern void func_L01_004450F0(void *, s32, s32);
 extern void func_L01_004AA7E8(void *, s32);
 extern f32 func_003C3D30(void *, s32, s32, f32);
 
-s32 func_L08_0039C220(void *arg) {
-    M_0039C220 *m = arg;
-    P_0039C220 *p = (P_0039C220 *)m->p68;
-    f32 h;
+/* Initializes the large splitting enemy's pvars. It starts hidden when it waits for another
+   moby, or sunk into the ground when flagged to emerge (pvars +0x314). Always returns 0. */
+s32 func_L08_0039C220(void *moby_ptr) {
+    M_0039C220 *moby = moby_ptr;
+    P_0039C220 *pvars = (P_0039C220 *)moby->p68;
+    f32 ground_z;
     f32 z;
 
-    p->v2E0 = m->pos;
-    p->f31C = func_00382538();
-    p->b170 = 8;
-    p->b1A8 = 3;
-    p->f19C = 0.15f;
-    p->f190 = 0.5f;
-    p->b1DB = 0xFF;
-    p->f194 = 0.5f;
-    p->b1D7 = 1;
-    p->b1D8 = 0;
-    p->b1D9 = 0;
-    p->b1DA = 0;
-    p->f210 = 1.0f;
-    p->f70 = 0.5f;
-    p->f74 = 0.25f;
-    p->f78 = 1.0f;
-    p->f7C = 1.25f;
-    p->f80 = 1.6580628f;
-    p->fA0 = 0.34906584f;
-    p->f9C = 0.00392f;
-    func_L01_0045BD78(m, 0.0064000003f, 0.080000006f, 0.010053097f, 0.25132743f);
-    p->b58 = 0x14;
-    p->b5A = 0xE;
-    if (p->h34 == 0) {
-        p->h34 = 1;
-        p->f30 = 1.0f;
+    pvars->v2E0 = moby->pos;
+    pvars->f31C = func_00382538();
+    pvars->b170 = 8;
+    pvars->b1A8 = 3;
+    pvars->f19C = 0.15f;
+    pvars->f190 = 0.5f;
+    pvars->b1DB = 0xFF;
+    pvars->f194 = 0.5f;
+    pvars->b1D7 = 1;
+    pvars->b1D8 = 0;
+    pvars->b1D9 = 0;
+    pvars->b1DA = 0;
+    pvars->f210 = 1.0f;
+    pvars->f70 = 0.5f;
+    pvars->f74 = 0.25f;
+    pvars->f78 = 1.0f;
+    pvars->f7C = 1.25f;
+    pvars->f80 = 1.6580628f;
+    pvars->fA0 = 0.34906584f;
+    pvars->f9C = 0.00392f;
+    func_L01_0045BD78(moby, 0.0064000003f, 0.080000006f, 0.010053097f, 0.25132743f);
+    pvars->b58 = 0x14;
+    pvars->b5A = 0xE;
+    if (pvars->h34 == 0) {
+        pvars->h34 = 1;
+        pvars->f30 = 1.0f;
     }
-    p->f40 = 1.0f;
-    p->b39 = 1;
-    p->b3E = 1;
-    p->b3F = 0;
-    func_L01_004450F0(m, 1, 0);
-    if (m->b43 != 3) func_003C3A10(m, 3, 0, 0);
-    if ((p->w300 != -1 || p->w308 != -1) && D_001D545C != 8) {
-        func_L01_004450F0(m, 9, 4);
-        m->w98 = 0;
-        m->h34 = (m->h34 | 0x41) & 0xEFFF;
-        func_L01_004AA7E8(m, 1);
+    pvars->f40 = 1.0f;
+    pvars->b39 = 1;
+    pvars->b3E = 1;
+    pvars->b3F = 0;
+    func_L01_004450F0(moby, 1, 0);
+    if (moby->b43 != 3) func_003C3A10(moby, 3, 0, 0);
+    if ((pvars->w300 != -1 || pvars->w308 != -1) && D_001D545C != 8) {
+        func_L01_004450F0(moby, 9, 4);
+        moby->w98 = 0;
+        moby->h34 = (moby->h34 | 0x41) & 0xEFFF;
+        func_L01_004AA7E8(moby, 1);
     }
-    if (p->w314 != 0) {
-        h = func_003C3D30(&m->pos, 0, 0, 0.5f);
-        z = m->pos.z;
-        if (z - h > 3.0f) h = z;
-        m->pos.z = h - 1.0f;
-        m->w98 = 0;
-        m->h34 = (m->h34 | 0x41) & 0xEFFF;
-        func_L01_004AA7E8(m, 1);
+    if (pvars->w314 != 0) {
+        ground_z = func_003C3D30(&moby->pos, 0, 0, 0.5f);
+        z = moby->pos.z;
+        if (z - ground_z > 3.0f) ground_z = z;
+        moby->pos.z = ground_z - 1.0f;
+        moby->w98 = 0;
+        moby->h34 = (moby->h34 | 0x41) & 0xEFFF;
+        func_L01_004AA7E8(moby, 1);
     }
     return 0;
 }

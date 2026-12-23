@@ -84,113 +84,115 @@ __asm__(".extern D_L12_001DF370, 4");
 extern f32 D_L12_001DF374;
 __asm__(".extern D_L12_001DF374, 4");
 
-void func_L12_003E61E0(u8 *o) {
-    V4_003E61E0 sphere;
-    V4_003E61E0 rot;
-    V4_003E61E0 m[4];
+/* Draw callback for the shield: fades its layers by growth and camera distance, then draws a
+   scrolling sphere and two rippling ones with fog color set to black. */
+void func_L12_003E61E0(u8 *moby) {
+    V4_003E61E0 bounds;
+    V4_003E61E0 angles;
+    V4_003E61E0 matrix[4];
     V4_003E61E0 *pos;
-    Var_003E61E0 *v;
-    f32 dist;
-    f32 a;
-    f32 b;
-    f32 range;
-    f32 t;
+    Var_003E61E0 *pvars;
+    f32 camera_distance;
+    f32 shell_alpha;
+    f32 ripple_alpha;
+    f32 fade_start;
+    f32 scroll;
     s32 color;
     u8 type;
 
-    pos = (V4_003E61E0 *)(o + 0x10);
-    sphere = *pos;
-    v = *(Var_003E61E0 **)(o + 0x68);
-    sphere.w = v->f4C;
-    if (func_0038DC20(&sphere, (f32)*(s16 *)(o + 0x32)) == -1) {
+    pos = (V4_003E61E0 *)(moby + 0x10);
+    bounds = *pos;
+    pvars = *(Var_003E61E0 **)(moby + 0x68);
+    bounds.w = pvars->f4C;
+    if (func_0038DC20(&bounds, (f32)*(s16 *)(moby + 0x32)) == -1) {
         return;
     }
-    dist = func_0038CF00(pos, D_L12_001E2700);
-    if ((f32)*(s16 *)(o + 0x32) < dist) {
+    camera_distance = func_0038CF00(pos, D_L12_001E2700);
+    if ((f32)*(s16 *)(moby + 0x32) < camera_distance) {
         return;
     }
-    type = o[0x20];
+    type = moby[0x20];
     if (type == 2) {
-        if (v->f5C < D_L12_001DF358) {
-            b = 0.0f;
-        } else if (D_L12_001DF35C < v->f5C) {
-            b = 1.0f;
+        if (pvars->f5C < D_L12_001DF358) {
+            ripple_alpha = 0.0f;
+        } else if (D_L12_001DF35C < pvars->f5C) {
+            ripple_alpha = 1.0f;
         } else {
-            b = (v->f5C - D_L12_001DF358) / (D_L12_001DF35C - D_L12_001DF358);
+            ripple_alpha = (pvars->f5C - D_L12_001DF358) / (D_L12_001DF35C - D_L12_001DF358);
         }
-        if (v->f5C < D_L12_001DF360) {
-            a = 0.0f;
-        } else if (D_L12_001DF364 < v->f5C) {
-            a = 1.0f;
+        if (pvars->f5C < D_L12_001DF360) {
+            shell_alpha = 0.0f;
+        } else if (D_L12_001DF364 < pvars->f5C) {
+            shell_alpha = 1.0f;
         } else {
-            a = (v->f5C - D_L12_001DF360) / (D_L12_001DF364 - D_L12_001DF360);
+            shell_alpha = (pvars->f5C - D_L12_001DF360) / (D_L12_001DF364 - D_L12_001DF360);
         }
     } else if (type == 3) {
-        if (D_L12_001DF368 < v->f5C) {
-            b = 1.0f;
-        } else if (v->f5C < D_L12_001DF36C) {
-            b = 0.0f;
+        if (D_L12_001DF368 < pvars->f5C) {
+            ripple_alpha = 1.0f;
+        } else if (pvars->f5C < D_L12_001DF36C) {
+            ripple_alpha = 0.0f;
         } else {
-            b = (v->f5C - D_L12_001DF36C) / (D_L12_001DF368 - D_L12_001DF36C);
+            ripple_alpha = (pvars->f5C - D_L12_001DF36C) / (D_L12_001DF368 - D_L12_001DF36C);
         }
-        if (D_L12_001DF370 < v->f5C) {
-            a = 1.0f;
-        } else if (v->f5C < D_L12_001DF374) {
-            a = 0.0f;
+        if (D_L12_001DF370 < pvars->f5C) {
+            shell_alpha = 1.0f;
+        } else if (pvars->f5C < D_L12_001DF374) {
+            shell_alpha = 0.0f;
         } else {
-            a = (v->f5C - D_L12_001DF374) / (D_L12_001DF370 - D_L12_001DF374);
+            shell_alpha = (pvars->f5C - D_L12_001DF374) / (D_L12_001DF370 - D_L12_001DF374);
         }
     } else {
-        b = 1.0f;
-        a = 1.0f;
+        ripple_alpha = 1.0f;
+        shell_alpha = 1.0f;
     }
-    range = (f32)*(s16 *)(o + 0x32) - D_L12_001DF2F0;
-    if (range < dist) {
-        f32 k = 1.0f - (dist - range) / D_L12_001DF2F0;
-        b *= k;
-        a *= k;
+    fade_start = (f32)*(s16 *)(moby + 0x32) - D_L12_001DF2F0;
+    if (fade_start < camera_distance) {
+        f32 k = 1.0f - (camera_distance - fade_start) / D_L12_001DF2F0;
+        ripple_alpha *= k;
+        shell_alpha *= k;
     }
     func_003A9440(0x3D, 0);
-    t = (f32)(D_L12_001DF840 % D_L12_001DF354) / (f32)D_L12_001DF354;
-    if (0.0f < a) {
-        f32 ang;
+    scroll = (f32)(D_L12_001DF840 % D_L12_001DF354) / (f32)D_L12_001DF354;
+    if (0.0f < shell_alpha) {
+        f32 phase;
 
-        color = func_0038DBD8(0x7F000000, D_L12_001DF32C, a);
-        qzero(&rot);
-        ang = (f32)(D_L12_001DF840 % D_L12_001DF334) / (f32)D_L12_001DF334;
-        ang = (ang + ang) * 3.1415927f - 3.1415927f;
-        rot.z = func_0038DB48(func_0038D098(ang) * (D_L12_001DF338 * 0.017453292f));
-        func_0038D328(m, &rot);
-        func_0038CE20(&m[0], &m[0], v->f4C);
-        func_0038CE20(&m[1], &m[1], v->f4C);
-        func_0038CE20(&m[2], &m[2], v->f4C);
-        func_0038D5F0(m, o + 0xC0, m);
-        m[3] = *(V4_003E61E0 *)(o + 0x10);
-        func_L12_0040DEE0(m, D_L12_001DF324, color, v->i50, 1, t + 0.5f, D_L12_001DF344, D_L12_001DF348);
+        color = func_0038DBD8(0x7F000000, D_L12_001DF32C, shell_alpha);
+        qzero(&angles);
+        phase = (f32)(D_L12_001DF840 % D_L12_001DF334) / (f32)D_L12_001DF334;
+        phase = (phase + phase) * 3.1415927f - 3.1415927f;
+        angles.z = func_0038DB48(func_0038D098(phase) * (D_L12_001DF338 * 0.017453292f));
+        func_0038D328(matrix, &angles);
+        func_0038CE20(&matrix[0], &matrix[0], pvars->f4C);
+        func_0038CE20(&matrix[1], &matrix[1], pvars->f4C);
+        func_0038CE20(&matrix[2], &matrix[2], pvars->f4C);
+        func_0038D5F0(matrix, moby + 0xC0, matrix);
+        matrix[3] = *(V4_003E61E0 *)(moby + 0x10);
+        func_L12_0040DEE0(matrix, D_L12_001DF324, color, pvars->i50, 1, scroll + 0.5f, D_L12_001DF344, D_L12_001DF348);
     }
-    if (0.0f < b) {
-        f32 ang;
+    if (0.0f < ripple_alpha) {
+        f32 phase;
 
-        color = func_0038DBD8(0x7F000000, D_L12_001DF330, b);
-        qzero(&rot);
-        ang = (f32)((D_L12_001DF840 + D_L12_001DF334 / 2) % D_L12_001DF334) / (f32)D_L12_001DF334 * 2.0f * 3.1415927f - 3.1415927f;
-        rot.z = func_0038DB48(func_0038D098(ang) * (D_L12_001DF338 * 0.017453292f));
-        func_0038D328(m, &rot);
-        func_0038CE20(&m[0], &m[0], v->f4C);
-        func_0038CE20(&m[1], &m[1], v->f4C);
-        func_0038CE20(&m[2], &m[2], v->f4C);
-        func_0038D5F0(m, o + 0xC0, m);
-        m[3] = *(V4_003E61E0 *)(o + 0x10);
-        func_L12_0040DEE0(m, D_L12_001DF328, color, v->i50, 1, t, D_L12_001DF34C, D_L12_001DF350);
-        qzero(&rot);
-        rot.z = func_0038DB48(func_0038D0B0(ang) * (D_L12_001DF338 * 0.017453292f));
-        func_0038D328(m, &rot);
-        func_0038CE20(&m[0], &m[0], v->f4C);
-        func_0038CE20(&m[1], &m[1], v->f4C);
-        func_0038CE20(&m[2], &m[2], v->f4C);
-        func_0038D5F0(m, o + 0xC0, m);
-        m[3] = *(V4_003E61E0 *)(o + 0x10);
-        func_L12_0040DEE0(m, D_L12_001DF328, color, v->i50, 1, t + 0.5f, D_L12_001DF34C, D_L12_001DF350);
+        color = func_0038DBD8(0x7F000000, D_L12_001DF330, ripple_alpha);
+        qzero(&angles);
+        phase = (f32)((D_L12_001DF840 + D_L12_001DF334 / 2) % D_L12_001DF334) / (f32)D_L12_001DF334 * 2.0f * 3.1415927f - 3.1415927f;
+        angles.z = func_0038DB48(func_0038D098(phase) * (D_L12_001DF338 * 0.017453292f));
+        func_0038D328(matrix, &angles);
+        func_0038CE20(&matrix[0], &matrix[0], pvars->f4C);
+        func_0038CE20(&matrix[1], &matrix[1], pvars->f4C);
+        func_0038CE20(&matrix[2], &matrix[2], pvars->f4C);
+        func_0038D5F0(matrix, moby + 0xC0, matrix);
+        matrix[3] = *(V4_003E61E0 *)(moby + 0x10);
+        func_L12_0040DEE0(matrix, D_L12_001DF328, color, pvars->i50, 1, scroll, D_L12_001DF34C, D_L12_001DF350);
+        qzero(&angles);
+        angles.z = func_0038DB48(func_0038D0B0(phase) * (D_L12_001DF338 * 0.017453292f));
+        func_0038D328(matrix, &angles);
+        func_0038CE20(&matrix[0], &matrix[0], pvars->f4C);
+        func_0038CE20(&matrix[1], &matrix[1], pvars->f4C);
+        func_0038CE20(&matrix[2], &matrix[2], pvars->f4C);
+        func_0038D5F0(matrix, moby + 0xC0, matrix);
+        matrix[3] = *(V4_003E61E0 *)(moby + 0x10);
+        func_L12_0040DEE0(matrix, D_L12_001DF328, color, pvars->i50, 1, scroll + 0.5f, D_L12_001DF34C, D_L12_001DF350);
     }
     func_003A9440(0x3D, (unsigned long)D_L12_001E72C0.r | ((unsigned long)D_L12_001E72C0.g << 8) | ((unsigned long)D_L12_001E72C0.b << 16));
 }

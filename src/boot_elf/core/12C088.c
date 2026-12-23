@@ -175,29 +175,31 @@ extern s32 func_001236C0(s32);
 extern s32 func_00117070(void *);
 extern u8 D_00151540[];
 
+/* Reads the version string from a file (probably the console's ROM version) and returns 1 if the
+   date near its end is later than 20010608, 0 if not, or -1 if the file cannot be opened. */
 s32 func_0012C088(void) {
     s8 buf[0x100];
-    s8 *p;
-    s32 fd;
-    u32 i;
-    s8 c;
+    s8 *cursor;
+    s32 file;
+    u32 length;
+    s8 ch;
 
-    fd = func_00123430(D_00151540, 1);
-    if (fd < 0) {
+    file = func_00123430(D_00151540, 1);
+    if (file < 0) {
         return -1;
     }
-    i = 0;
-    p = buf;
-    while (i < 0x100) {
-        func_00123840(fd, p, 1);
-        c = *p;
-        p++;
-        if (c == 0) {
+    length = 0;
+    cursor = buf;
+    while (length < 0x100) {
+        func_00123840(file, cursor, 1);
+        ch = *cursor;
+        cursor++;
+        if (ch == 0) {
             break;
         }
-        i++;
+        length++;
     }
-    func_001236C0(fd);
-    return 0x1315670 < func_00117070(buf + (i - 9));
+    func_001236C0(file);
+    return 0x1315670 < func_00117070(buf + (length - 9));
 }
 /* localdecomp:end func_0012C088 */

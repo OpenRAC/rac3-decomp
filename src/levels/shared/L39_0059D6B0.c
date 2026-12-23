@@ -8,37 +8,40 @@ extern void func_00139EA0(void *, short, short, int, int, int, short, short);
 extern void func_001264E0(int);
 extern void func_0013A1C8(void *, int);
 
-void func_L39_0059D6B0(int a0, int a1, int a2, int a3, int a4, int a5)
+/* Uploads an image of 2^width_log2 by 2^height_log2 pixels in pixel format psm from source to
+   VRAM block gs_block. A nonzero immediate transfers it at once; otherwise the transfer is
+   appended to the DMA chain. */
+void func_L39_0059D6B0(int source, int gs_block, int psm, int width_log2, int height_log2, int immediate)
 {
-    char buf[96];
-    void *work;
-    int t4;
-    int s2;
-    s2 = 1 << (a3 + a4 - 4);
-    t4 = (1 << a3) >> 6;
-    if (t4 <= 0)
-        t4 = 1;
-    if (a5 == 0) {
+    char load_image[96];
+    void *packet;
+    int buffer_width;
+    int qword_count;
+    qword_count = 1 << (width_log2 + height_log2 - 4);
+    buffer_width = (1 << width_log2) >> 6;
+    if (buffer_width <= 0)
+        buffer_width = 1;
+    if (immediate == 0) {
         D_L39_0024CAD0[0] = 0x10000006;
         D_L39_0024CAD0[1] = 0;
         D_L39_0024CAD0[2] = 0;
         D_L39_0024CAD0[3] = 0x50000006;
-        work = D_L39_0024CAD0 + 4;
+        packet = D_L39_0024CAD0 + 4;
         D_L39_0024CAD0_sda = D_L39_0024CAD0 + 28;
     } else {
-        work = buf;
+        packet = load_image;
     }
-    func_00139EA0(work, (short)a1, (short)t4, (short)a2, 0, 0,
-            (short)(1 << a3), (short)(1 << a4));
-    if (a5 == 0) {
-        D_L39_0024CAD0_sda[0] = 0x30000000 | s2;
-        D_L39_0024CAD0[1] = a0;
+    func_00139EA0(packet, (short)gs_block, (short)buffer_width, (short)psm, 0, 0,
+            (short)(1 << width_log2), (short)(1 << height_log2));
+    if (immediate == 0) {
+        D_L39_0024CAD0_sda[0] = 0x30000000 | qword_count;
+        D_L39_0024CAD0[1] = source;
         D_L39_0024CAD0[2] = 0;
-        D_L39_0024CAD0[3] = 0x50000000 | s2;
+        D_L39_0024CAD0[3] = 0x50000000 | qword_count;
         D_L39_0024CAD0_sda = D_L39_0024CAD0 + 4;
     } else {
         func_001264E0(0);
-        func_0013A1C8(work, a0);
+        func_0013A1C8(packet, source);
     }
 }
 /* localdecomp:end func_L39_0059D6B0 */

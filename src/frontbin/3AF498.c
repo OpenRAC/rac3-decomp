@@ -21,31 +21,34 @@ extern void func_003AF3A8();
 
 /* localdecomp:start func_003AF498 */
 /* from boot_elf's func_003AF850 */
+/* Per-frame update of the GUI, skipped while D_001D9EC0 is set. The installed update hooks run
+   first and any that returns nonzero suppresses the rest; otherwise the default update callback
+   and the message box update run (in mode 4 of D_001D5B94 only when func_003E13F0 returns 7). */
 void func_003AF498(void) {
-    s32 r, i, t;
+    s32 handled, i, mode;
     if (D_001D9EC0 == 0) {
         if (D_001D5C78_003AF498 != 0) {
             if (D_001D5C78_003AF498->cb24DE8 != 0) {
                 if (D_001D5C78_003AF498->cb24DE8() != 0) return;
             }
-            r = 0;
+            handled = 0;
             for (i = 0; i < 4; i++) {
                 if (D_001D5C78_003AF498->e1[i].a != 0) {
-                    E_A9EF0 *e2 = (E_A9EF0 *)(i * 8 + (s32)D_001D5C78_003AF498 + 0x24DF0);
-                    r |= e2->a();
+                    E_A9EF0 *hook = (E_A9EF0 *)(i * 8 + (s32)D_001D5C78_003AF498 + 0x24DF0);
+                    handled |= hook->a();
                 }
             }
-            if (r != 0) return;
+            if (handled != 0) return;
             for (i = 0; i < 3; i++) {
                 if (D_001D5C78_003AF498->e2[i].a != 0) {
-                    E_A9EF0 *e3 = (E_A9EF0 *)(i * 8 + (s32)D_001D5C78_003AF498 + 0x24E10);
-                    r |= e3->a();
+                    E_A9EF0 *late_hook = (E_A9EF0 *)(i * 8 + (s32)D_001D5C78_003AF498 + 0x24E10);
+                    handled |= late_hook->a();
                 }
             }
-            if (r != 0) return;
+            if (handled != 0) return;
         }
-        t = D_001D5B94;
-        if (t != 0 && t != 5 && t == 4) {
+        mode = D_001D5B94;
+        if (mode != 0 && mode != 5 && mode == 4) {
             if (func_003E13F0() != 7) return;
         }
         if (D_001D5C78_003AF498 != 0) {
@@ -60,6 +63,7 @@ extern s32 D_001D5C78;
 extern s32 D_001D52F0;
 /* localdecomp:start func_003AF628 */
 extern void func_003AF090(void *, s32);
+/* Draws the message box with index D_001D52F0 (probably the current player), if the GUI exists. */
 void func_003AF628(void) {
     if (D_001D5C78 != 0) {
         func_003AF090((void *)(D_001D5C78 + 0x1FCA8), D_001D52F0);
@@ -80,42 +84,45 @@ extern s32 func_003E13F0();
 extern void func_003873C0();
 extern void func_003AF628();
 /* localdecomp:start func_003AF660 */
+/* Per-frame drawing of the GUI, skipped while D_001D9EC0 is set. Updates the screen dimming and
+   runs the installed draw hooks; if none returns nonzero, runs the default draw callback and
+   draws the message box with the view set to 0.62. */
 void func_003AF660(void) {
-    s32 r, i, t;
+    s32 handled, i, mode;
     E_AA0B8 *e;
-    G_AA0B8 *g;
-    f32 sv;
+    G_AA0B8 *view;
+    f32 saved_fov;
     if (D_001D9EC0 == 0) {
         if (D_001D5C78_003AF660 != 0) {
             func_00397BE0();
-            r = 0;
-            if (D_001D5C78_003AF660->cb24DEC != 0) r = D_001D5C78_003AF660->cb24DEC() != 0;
+            handled = 0;
+            if (D_001D5C78_003AF660->cb24DEC != 0) handled = D_001D5C78_003AF660->cb24DEC() != 0;
             for (i = 0; i < 4; i++) {
                 if (D_001D5C78_003AF660->e1[i].f != 0) {
-                    E_AA0B8 *e2 = (E_AA0B8 *)(i * 8 + (s32)D_001D5C78_003AF660 + 0x24DF0);
-                    r |= e2->f();
+                    E_AA0B8 *hook = (E_AA0B8 *)(i * 8 + (s32)D_001D5C78_003AF660 + 0x24DF0);
+                    handled |= hook->f();
                 }
             }
             for (i = 0; i < 3; i++) {
                 if (D_001D5C78_003AF660->e2[i].f != 0) {
-                    E_AA0B8 *e3 = (E_AA0B8 *)(i * 8 + (s32)D_001D5C78_003AF660 + 0x24E10);
-                    r |= e3->f();
+                    E_AA0B8 *late_hook = (E_AA0B8 *)(i * 8 + (s32)D_001D5C78_003AF660 + 0x24E10);
+                    handled |= late_hook->f();
                 }
             }
-            if (r != 0) return;
+            if (handled != 0) return;
         }
-        t = D_001D5B94;
-        if (t != 0x11 && t != 0 && t != 5 && t == 4) {
+        mode = D_001D5B94;
+        if (mode != 0x11 && mode != 0 && mode != 5 && mode == 4) {
             if (func_003E13F0() != 7) return;
         }
         if (D_001D5C78_003AF660 != 0) {
             D_001D5C78_003AF660->cb24DCC();
-            g = D_00225900;
-            sv = g->fB0;
-            g->fB0 = 0.62f;
+            view = D_00225900;
+            saved_fov = view->fB0;
+            view->fB0 = 0.62f;
             func_003873C0();
             func_003AF628();
-            g->fB0 = sv;
+            view->fB0 = saved_fov;
             func_003873C0();
         }
     }
@@ -129,6 +136,7 @@ extern s32 D_0031D050[];
 extern int func_00396568();
 extern void func_003AF498();
 /* localdecomp:start func_003AF838 */
+/* Updates the HUD widgets and the GUI, unless D_0031D050 is set or the GUI does not exist. */
 void func_003AF838(void) {
     if (D_001D5C78 != 0 && D_0031D050[0] == 0) {
         func_00396568(1);

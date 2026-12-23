@@ -31,37 +31,40 @@ extern f32 func_003824E0(f32, f32);
 extern void *func_L33_0034FEE8(void *, V_0034B2B0 *, s32, s32, s32, f32, f32, f32, f32, f32);
 extern void *func_L33_00353800(void *, V_0034B2B0 *, s32, s32, s32, s32, s32);
 
-void func_L33_0034B2B0(u8 *a0, s32 i, void *a2) {
-    P_0034B2B0 *e = *(P_0034B2B0 **)(a0 + 0x68);
-    V_0034B2B0 v;
-    s32 n;
+/* Carries out entry i of the moby's table of 0x30-byte actions, chosen by class id: 0x174A marks
+   another moby as triggered, 0x174B spawns something with a fixed velocity, and 0x175F to 0x1761
+   spawn one of three variants with a random velocity. */
+void func_L33_0034B2B0(u8 *moby, s32 i, void *spawn_pos) {
+    P_0034B2B0 *table = *(P_0034B2B0 **)(moby + 0x68);
+    V_0034B2B0 velocity;
+    s32 variant;
 
-    switch (e->ent[i].id) {
+    switch (table->ent[i].id) {
     case 0x174A:
-        if (e->ent[i].f8 != -1) {
-            func_L01_00456230(D_L33_001DFB1C + (e->ent[i].f8 << 8), 1);
+        if (table->ent[i].f8 != -1) {
+            func_L01_00456230(D_L33_001DFB1C + (table->ent[i].f8 << 8), 1);
         }
         break;
     case 0x174B:
-        qzero(&v);
-        v.x = e->ent[i].f10;
-        v.z = e->ent[i].f14;
-        func_L33_0034FEE8(a2, &v, 0, 1, 0, 1.0f, 0.0f, D_L33_001DD788, D_L33_001DD794, D_L33_001DD78C);
+        qzero(&velocity);
+        velocity.x = table->ent[i].f10;
+        velocity.z = table->ent[i].f14;
+        func_L33_0034FEE8(spawn_pos, &velocity, 0, 1, 0, 1.0f, 0.0f, D_L33_001DD788, D_L33_001DD794, D_L33_001DD78C);
         break;
     case 0x175F:
     case 0x1760:
     case 0x1761:
-        if (e->ent[i].id == 0x175F) {
-            n = 2;
-        } else if (e->ent[i].id == 0x1760) {
-            n = 1;
-        } else if (e->ent[i].id == 0x1761) {
-            n = 0;
+        if (table->ent[i].id == 0x175F) {
+            variant = 2;
+        } else if (table->ent[i].id == 0x1760) {
+            variant = 1;
+        } else if (table->ent[i].id == 0x1761) {
+            variant = 0;
         }
-        qzero(&v);
-        v.x = func_003824E0(e->ent[i].f10, e->ent[i].f14);
-        v.z = func_003824E0(e->ent[i].f18, e->ent[i].f1C);
-        func_L33_00353800(a2, &v, n, e->ent[i].f28, e->ent[i].f2C, e->ent[i].f8, 0);
+        qzero(&velocity);
+        velocity.x = func_003824E0(table->ent[i].f10, table->ent[i].f14);
+        velocity.z = func_003824E0(table->ent[i].f18, table->ent[i].f1C);
+        func_L33_00353800(spawn_pos, &velocity, variant, table->ent[i].f28, table->ent[i].f2C, table->ent[i].f8, 0);
         break;
     }
 }

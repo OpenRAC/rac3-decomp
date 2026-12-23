@@ -20,16 +20,17 @@ extern void func_0011EED0(s32 *);
 extern void func_0011EEC0(s32 *);
 
 /* localdecomp:start func_00124D78 */
+/* Copies n bytes from src to dst one byte at a time and returns 0. */
 s32 func_00124D78(u8 *dst, u8 *src, u32 n) {
     u32 i = 0;
     u32 more;
     if (n != 0) {
         do {
-            u8 c = *src;
+            u8 byte_value = *src;
             i++;
             src++;
             more = i < n;
-            *dst = c;
+            *dst = byte_value;
             dst++;
         } while (more);
     }

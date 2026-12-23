@@ -250,18 +250,21 @@ extern s32 func_003E9270(s32, s32, f32, f32, f32, f32, f32, f32);
 extern void func_L01_00518D40_00488248(s32);
 extern s32 func_L01_00516D60(s32, s32);
 
+/* Builds the pause menu's quick select page: the 5 by 4 weapon grid, the 4 by 2 gadget grid, the
+   description panel and the eight-slot ring, which starts as a copy of the player's two quick
+   select rings. Also records in D_001A7C10 that the page was opened. */
 void func_L01_00488248(void) {
-    s32 i;
-    s32 j;
-    s32 k;
-    s32 l;
-    s32 m;
-    f32 dx, dy, dw, dh;
-    f32 a;
+    s32 row;
+    s32 column;
+    s32 gadget_row;
+    s32 gadget_column;
+    s32 slot;
+    f32 x_adjust, y_adjust, width_adjust, height_adjust;
+    f32 angle;
     f32 x;
     f32 y;
-    S_1A7C10_00488248 *p;
-    u32 t;
+    S_1A7C10_00488248 *record;
+    u32 now;
 
     func_L01_00487F08();
     D_L01_001D88E0 = -1;
@@ -303,55 +306,55 @@ void func_L01_00488248(void) {
     func_L01_00516470(0x19000E, 0.1f, 0.1f);
     func_003E8348(0x13, 0x190006);
 
-    for (i = 0; i < 4; i++) {
-        func_L01_00518D40_00488248(0x190015 + i);
-        func_L01_00518D40_00488248(0x190019 + i);
-        func_L01_00518D40_00488248(0x19001D + i);
-        func_L01_00518110(0x190014, 0x190019 + i, 0x19001D + i, 0x190015 + i);
-        for (j = 0; j < 5; j++) {
-            s32 id1;
-            s32 id2;
-            s32 id3;
+    for (row = 0; row < 4; row++) {
+        func_L01_00518D40_00488248(0x190015 + row);
+        func_L01_00518D40_00488248(0x190019 + row);
+        func_L01_00518D40_00488248(0x19001D + row);
+        func_L01_00518110(0x190014, 0x190019 + row, 0x19001D + row, 0x190015 + row);
+        for (column = 0; column < 5; column++) {
+            s32 icon_id;
+            s32 plate_id;
+            s32 bar_id;
 
-            id1 = ((s32 (*)(s32, s32, s32))func_L01_004881F0)(0x190025, j, i);
-            func_003E8EF0(id1, 0x37, 0x332299DE, D_L01_001D8884 + (f32)j * D_L01_001D885C, D_L01_001D8888 + (f32)i * D_L01_001D8860, D_L01_001D887C, D_L01_001D8880, 0.0f);
-            func_003E8630(0x190019 + i, id1);
-            id2 = ((s32 (*)(s32, s32, s32))func_L01_004881F0)(0x190039, j, i);
-            func_003E9138(id2, 0x706EC8FF, 0, D_L01_001D8884 + (f32)j * D_L01_001D885C + 0.001953f, D_L01_001D8888 + (f32)i * D_L01_001D8860 - D_L01_001D888C, D_L01_001D88D0, D_L01_001D88D4);
-            func_003E8630(0x190015 + i, id2);
-            id3 = ((s32 (*)(s32, s32, s32))func_L01_004881F0)(0x19004D, j, i);
-            dx = 0.0f;
-            dy = 0.0f;
-            dw = 0.0f;
-            dh = 0.0f;
-            if (j > 0 && j < 4) {
-                dx = -0.0009765f;
-                dw = 0.001953f;
+            icon_id = ((s32 (*)(s32, s32, s32))func_L01_004881F0)(0x190025, column, row);
+            func_003E8EF0(icon_id, 0x37, 0x332299DE, D_L01_001D8884 + (f32)column * D_L01_001D885C, D_L01_001D8888 + (f32)row * D_L01_001D8860, D_L01_001D887C, D_L01_001D8880, 0.0f);
+            func_003E8630(0x190019 + row, icon_id);
+            plate_id = ((s32 (*)(s32, s32, s32))func_L01_004881F0)(0x190039, column, row);
+            func_003E9138(plate_id, 0x706EC8FF, 0, D_L01_001D8884 + (f32)column * D_L01_001D885C + 0.001953f, D_L01_001D8888 + (f32)row * D_L01_001D8860 - D_L01_001D888C, D_L01_001D88D0, D_L01_001D88D4);
+            func_003E8630(0x190015 + row, plate_id);
+            bar_id = ((s32 (*)(s32, s32, s32))func_L01_004881F0)(0x19004D, column, row);
+            x_adjust = 0.0f;
+            y_adjust = 0.0f;
+            width_adjust = 0.0f;
+            height_adjust = 0.0f;
+            if (column > 0 && column < 4) {
+                x_adjust = -0.0009765f;
+                width_adjust = 0.001953f;
             }
-            if (i == 1) {
-                dy = 0.002404f;
-            } else if (i == 3) {
-                dy = 0.001202f;
-                dh = -0.002404f;
+            if (row == 1) {
+                y_adjust = 0.002404f;
+            } else if (row == 3) {
+                y_adjust = 0.001202f;
+                height_adjust = -0.002404f;
             }
-            func_003E9138(id3, 0x706EC8FF, 0, D_L01_001D88C4 + (f32)j * D_L01_001D885C + dx, D_L01_001D88C0 + (f32)i * D_L01_001D8860 + dy, D_L01_001D88C8 + dw, D_L01_001D88CC + dh);
-            func_L01_00516B90(id3, 1, 3);
-            func_L01_00517340(id3, 0x60336600, 0x6095C862, 0x60336600, 0x6095C862);
-            func_003E8630(0x19001D + i, id3);
+            func_003E9138(bar_id, 0x706EC8FF, 0, D_L01_001D88C4 + (f32)column * D_L01_001D885C + x_adjust, D_L01_001D88C0 + (f32)row * D_L01_001D8860 + y_adjust, D_L01_001D88C8 + width_adjust, D_L01_001D88CC + height_adjust);
+            func_L01_00516B90(bar_id, 1, 3);
+            func_L01_00517340(bar_id, 0x60336600, 0x6095C862, 0x60336600, 0x6095C862);
+            func_003E8630(0x19001D + row, bar_id);
         }
     }
-    for (k = 0; k < 2; k++) {
-        func_L01_00518D40_00488248(0x190021 + k);
-        func_003E8630(0x190014, 0x190021 + k);
-        for (l = 0; l < 4; l++) {
+    for (gadget_row = 0; gadget_row < 2; gadget_row++) {
+        func_L01_00518D40_00488248(0x190021 + gadget_row);
+        func_003E8630(0x190014, 0x190021 + gadget_row);
+        for (gadget_column = 0; gadget_column < 4; gadget_column++) {
             s32 box;
             s32 frame;
 
-            box = ((s32 (*)(s32, s32, s32))func_L01_00488220)(0x190061, l, k);
-            func_003E9270(box, 0x332299DE, D_L01_001D88A8 + (f32)l * D_L01_001D8864, D_L01_001D88AC + (f32)k * D_L01_001D8868, D_L01_001D886C, D_L01_001D8870, D_L01_001D8874, D_L01_001D8878);
-            frame = ((s32 (*)(s32, s32, s32))func_L01_00488220)(0x190069, l, k);
-            func_003E9138(frame, 0x706EC8FF, 0, D_L01_001D88A8 + (f32)l * D_L01_001D8864, D_L01_001D88AC + (f32)k * D_L01_001D8868, D_L01_001D88A0, D_L01_001D88A4);
-            func_003E8A08(0x190021 + k, box, frame);
+            box = ((s32 (*)(s32, s32, s32))func_L01_00488220)(0x190061, gadget_column, gadget_row);
+            func_003E9270(box, 0x332299DE, D_L01_001D88A8 + (f32)gadget_column * D_L01_001D8864, D_L01_001D88AC + (f32)gadget_row * D_L01_001D8868, D_L01_001D886C, D_L01_001D8870, D_L01_001D8874, D_L01_001D8878);
+            frame = ((s32 (*)(s32, s32, s32))func_L01_00488220)(0x190069, gadget_column, gadget_row);
+            func_003E9138(frame, 0x706EC8FF, 0, D_L01_001D88A8 + (f32)gadget_column * D_L01_001D8864, D_L01_001D88AC + (f32)gadget_row * D_L01_001D8868, D_L01_001D88A0, D_L01_001D88A4);
+            func_003E8A08(0x190021 + gadget_row, box, frame);
         }
     }
     func_003E8348(0x11, 0x190014);
@@ -368,13 +371,13 @@ void func_L01_00488248(void) {
     func_L01_00516D60(0x190002, 0);
     func_L01_00518110(0x190024, 0x190002, 0x190003, 0x190083);
     D_L01_001D8844 = 0;
-    for (m = 0; m < 8; m++) {
-        a = (f32)m * 0.785398f;
-        x = D_L01_001D89AC + D_L01_001D896C * D_L01_001D8970 * D_L01_001D8958 * func_0038D0B0(func_0038DB48(a));
-        y = D_L01_001D89B0 - D_L01_001D896C * D_L01_001D8974 * D_L01_001D8958 * func_0038D098(func_0038DB48(a));
-        func_003E9138(0x19007B + m, 0x706EC8FF, 0, D_L01_001D8964 + x, D_L01_001D8968 + y,
+    for (slot = 0; slot < 8; slot++) {
+        angle = (f32)slot * 0.785398f;
+        x = D_L01_001D89AC + D_L01_001D896C * D_L01_001D8970 * D_L01_001D8958 * func_0038D0B0(func_0038DB48(angle));
+        y = D_L01_001D89B0 - D_L01_001D896C * D_L01_001D8974 * D_L01_001D8958 * func_0038D098(func_0038DB48(angle));
+        func_003E9138(0x19007B + slot, 0x706EC8FF, 0, D_L01_001D8964 + x, D_L01_001D8968 + y,
             D_L01_001D896C * 0.07f, D_L01_001D896C * 0.08615385f);
-        func_003E8630(0x190024, 0x19007B + m);
+        func_003E8630(0x190024, 0x19007B + slot);
     }
     func_003E8A08(0x190014, 0x190023, 0x190024);
     func_L01_00487F50(&D_001D4C60, D_L01_001D87A0);
@@ -392,14 +395,14 @@ void func_L01_00488248(void) {
     func_L01_00516728(0x190007, 0.005f, 0.005f);
     func_L01_00516728(0x190008, 0.005f, 0.005f);
     func_0011B2E8(D_L01_001D87F8, D_L01_001D89C8, func_00381FF0(0x17E1));
-    p = &D_001A7C10;
-    if (p->hFC < 0xFFFF) {
-        p->hFC++;
+    record = &D_001A7C10;
+    if (record->hFC < 0xFFFF) {
+        record->hFC++;
     }
-    t = (D_001D4C38 * 5 + 2) / 6;
-    if (p->w100 < t) {
-        p->w100 = t;
+    now = (D_001D4C38 * 5 + 2) / 6;
+    if (record->w100 < now) {
+        record->w100 = now;
     }
-    p->w104 = p->w104 | (1 << D_001D545C) | 0x80000000;
+    record->w104 = record->w104 | (1 << D_001D545C) | 0x80000000;
 }
 /* localdecomp:end func_L01_00488248 */

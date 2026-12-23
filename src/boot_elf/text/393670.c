@@ -14,10 +14,11 @@ extern void (*D_00226A00[])(s32);
 extern s32 D_00227600_00393670[] __asm__("D_00227600");
 extern s32 D_001D9E98_00393670[2] __asm__("D_001D9E98");
 __asm__(".extern D_001D9E98, 16");
+/* Sets up the HUD memory pool: the start pointer and an end 0x64000 bytes above it. */
 void func_00393670(void) {
-    s32 a = D_00227600_00393670[0];
-    D_001D9E98_00393670[0] = a;
-    D_001D9E98_00393670[1] = a + 0x64000;
+    s32 pool_start = D_00227600_00393670[0];
+    D_001D9E98_00393670[0] = pool_start;
+    D_001D9E98_00393670[1] = pool_start + 0x64000;
 }
 /* localdecomp:end func_00393670 */
 

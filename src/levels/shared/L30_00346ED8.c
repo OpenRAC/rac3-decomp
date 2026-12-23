@@ -36,13 +36,15 @@ extern void func_L30_00347060(u8 *);
 
 typedef struct { s32 a; s32 c; } S_00346ED8;
 
+/* Initialises a fireball: staggers the timers of its 16 trail parts across the trail life, gives
+   them random colors, and sets up its two particle emitters once. */
 void func_L30_00346ED8(u8 *moby) {
-    S_00346ED8 *p = *(S_00346ED8 **)(moby + 0x68);
+    S_00346ED8 *trail = *(S_00346ED8 **)(moby + 0x68);
     s32 i;
     for (i = 0; i < 16; i++) {
-        p->a = (f32)D_L30_001DCFD4 * (f32)i * 0.0625f;
-        p->c = func_L30_0034DBA0(D_L30_001DCFC4, D_L30_001DCFC8);
-        p++;
+        trail->a = (f32)D_L30_001DCFD4 * (f32)i * 0.0625f;
+        trail->c = func_L30_0034DBA0(D_L30_001DCFC4, D_L30_001DCFC8);
+        trail++;
     }
     if (D_L30_001DCF3C == 0) {
         D_L30_001DCF3C = 1;

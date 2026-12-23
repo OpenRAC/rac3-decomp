@@ -25,87 +25,90 @@ typedef struct {
 extern u8 D_L39_004997E0[];
 extern s32 func_L39_00631A20(void *, s32, f32 *);
 
-s32 func_L39_0062BC30(G_0062BC30 *g, s32 idx, s32 k) {
-    s32 r;
-    f32 f;
-    Obj_0062BC30 *o;
-    u8 res1;
-    u8 res2;
+/* Returns flags saying whether the hero's body animation layer idx is needed while the moby
+   plays sequence k: 0 no; 0x40, 1 or 0x20 are the reasons, which func_L39_0062BF58 treats
+   differently. */
+s32 func_L39_0062BC30(G_0062BC30 *hero, s32 layer, s32 sequence) {
+    s32 flags;
+    f32 twist;
+    Obj_0062BC30 *weapon_layer;
+    u8 mode;
+    u8 mode_again;
     Buf_0062BC30 buf;
-    u8 *q1;
-    u32 a1;
-    u32 b1;
-    s32 n1;
-    s32 k1;
-    s32 m1;
+    u8 *handle;
+    u32 key;
+    u32 word;
+    s32 slot;
+    s32 rotation;
+    s32 column;
     s32 i1;
-    u8 *d1;
-    u8 *q2;
-    u32 a2;
-    u32 b2;
-    s32 n2;
-    s32 k2;
-    s32 m2;
+    u8 *out;
+    u8 *handle_2;
+    u32 key_2;
+    u32 word_2;
+    s32 slot_2;
+    s32 rotation_2;
+    s32 column_2;
     s32 i2;
-    u8 *d2;
+    u8 *out_2;
 
-    r = 0;
-    q1 = &g->b1A17;
-    if (*q1 == 0) {
-        res1 = 0;
+    flags = 0;
+    handle = &hero->b1A17;
+    if (*handle == 0) {
+        mode = 0;
     } else {
-        n1 = *q1;
-        k1 = ((u32)q1 - n1) & 7;
-        m1 = n1 + 1;
-        d1 = buf.b;
+        slot = *handle;
+        rotation = ((u32)handle - slot) & 7;
+        column = slot + 1;
+        out = buf.b;
         for (i1 = 0; i1 < 24; i1 += 3) {
-            *d1++ = D_L39_004997E0[m1 + ((k1 + i1) & 7) * 255];
+            *out++ = D_L39_004997E0[column + ((rotation + i1) & 7) * 255];
         }
-        a1 = buf.w[0] ^ (u32)q1;
-        b1 = buf.w[1] ^ a1;
-        buf.w[0] = a1;
-        buf.w[1] = (b1 >> 16) / (((b1 ^ (b1 >> 16)) << 16) + 1);
-        res1 = buf.b[4];
+        key = buf.w[0] ^ (u32)handle;
+        word = buf.w[1] ^ key;
+        buf.w[0] = key;
+        buf.w[1] = (word >> 16) / (((word ^ (word >> 16)) << 16) + 1);
+        mode = buf.b[4];
     }
-    if (res1 != 0 && g->b1A0B == 0) {
-        if (idx == 0) {
+    if (mode != 0 && hero->b1A0B == 0) {
+        if (layer == 0) {
             goto done;
         }
-        q2 = &g->b1A17;
-        if (*q2 == 0) {
-            res2 = 0;
+        handle_2 = &hero->b1A17;
+        if (*handle_2 == 0) {
+            mode_again = 0;
         } else {
-            n2 = *q2;
-            k2 = ((u32)q2 - n2) & 7;
-            m2 = n2 + 1;
-            d2 = buf.b;
+            slot_2 = *handle_2;
+            rotation_2 = ((u32)handle_2 - slot_2) & 7;
+            column_2 = slot_2 + 1;
+            out_2 = buf.b;
             for (i2 = 0; i2 < 24; i2 += 3) {
-                *d2++ = D_L39_004997E0[m2 + ((k2 + i2) & 7) * 255];
+                *out_2++ = D_L39_004997E0[column_2 + ((rotation_2 + i2) & 7) * 255];
             }
-            a2 = buf.w[0] ^ (u32)q2;
-            b2 = buf.w[1] ^ a2;
-            buf.w[0] = a2;
-            buf.w[1] = (b2 >> 16) / (((b2 ^ (b2 >> 16)) << 16) + 1);
-            res2 = buf.b[4];
+            key_2 = buf.w[0] ^ (u32)handle_2;
+            word_2 = buf.w[1] ^ key_2;
+            buf.w[0] = key_2;
+            buf.w[1] = (word_2 >> 16) / (((word_2 ^ (word_2 >> 16)) << 16) + 1);
+            mode_again = buf.b[4];
         }
-        if ((res2 ^ 2) == 0) {
+        if ((mode_again ^ 2) == 0) {
             goto done;
         }
     }
-    if (k != 0x28) {
-        o = g->objs[idx];
-        if (o == 0 || o->b23 != 0x32 || g->w754 != 0) {
-            r = 0x40;
+    if (sequence != 0x28) {
+        weapon_layer = hero->objs[layer];
+        if (weapon_layer == 0 || weapon_layer->b23 != 0x32 || hero->w754 != 0) {
+            flags = 0x40;
         }
     }
 done:
-    if (r != 0 && k >= 0x17) {
-        r = 1;
+    if (flags != 0 && sequence >= 0x17) {
+        flags = 1;
     }
-    f = 0.0f;
-    if (func_L39_00631A20(g, k, &f) != 0 && r == 0) {
-        r = 0x20;
+    twist = 0.0f;
+    if (func_L39_00631A20(hero, sequence, &twist) != 0 && flags == 0) {
+        flags = 0x20;
     }
-    return r;
+    return flags;
 }
 /* localdecomp:end func_L39_0062BC30 */

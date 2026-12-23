@@ -12,6 +12,9 @@ extern s32 D_L01_001D63D4;
 extern s32 D_L01_001D63D8;
 extern f32 D_L01_001D63E0;
 extern f32 D_L01_001D63E4[] __attribute__((section(".sdata")));
+/* Draws a trail: a textured ribbon whose cross-section (vertices) is placed at past positions
+   and rotations kept in a ring buffer, walking back from index and blending from color0 to
+   color1. */
 void func_L01_00408C98(Q_00408C98 *vertices, s32 count, Q_00408C98 *positions,
     Q_00408C98 *rotations, s32 index, s32 steps, s32 color0, s32 color1, s32 tex, f32 start)
 {
@@ -28,20 +31,20 @@ void func_L01_00408C98(Q_00408C98 *vertices, s32 count, Q_00408C98 *positions,
     s32 idx;
     s32 next;
     s32 color;
-    s32 initial_color;
-    f32 delta, t;
+    s32 first_color;
+    f32 step, t;
     if (steps < 2) return;
-    delta = 1.0f / (steps - 1);
-    t = delta * start;
+    step = 1.0f / (steps - 1);
+    t = step * start;
     slot = 2;
-    initial_color = func_0038DBD8(color0, color1, delta);
+    first_color = func_0038DBD8(color0, color1, step);
     for (i = 0; i < (count >> 1); i = next) {
         packets[i].texture = func_00389598(tex);
         next = i + 1;
-        packets[i].color[1] = initial_color;
+        packets[i].color[1] = first_color;
         packets[i].mode = 0xFF9000000260;
         packets[i].tag = 5;
-        packets[i].color[0] = initial_color;
+        packets[i].color[0] = first_color;
         packets[i].clamp = ((unsigned long)D_L01_001D63D4 << 2) |
             ((unsigned long)D_L01_001D63D8 << 6) | 0x8000000000;
         { s32 u; for (u = 0; u < 4; u++) {
@@ -61,7 +64,7 @@ void func_L01_00408C98(Q_00408C98 *vertices, s32 count, Q_00408C98 *positions,
         matrix[3] = positions[idx];
         ((f32 *)&matrix[3])[3] = 1.0f;
         color = func_0038DBD8(color0, color1, t);
-        t += delta;
+        t += step;
         if (t > 1.0f) t = 1.0f;
         for (j = 0; j < count; j++) {
             s32 n = slot + (j & 1);

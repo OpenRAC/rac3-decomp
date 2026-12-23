@@ -9,37 +9,39 @@ extern H_003A2A10 D_001A4BE0_003A2A10h;
 __asm__(".extern D_001A4BE0_003A2A10, 16");
 __asm__(".extern D_001A4BE0_003A2A10h, 16");
 
-void func_L03_003A2A10(s32 d) {
+/* Adds 'd' to the opacity of the hero's body and attached mobys, keeping it at 12 or more (a
+   value that goes negative as a signed byte becomes 0x7F). */
+void func_L03_003A2A10(s32 delta) {
     s32 i;
-    E_003A2A10 *e;
+    E_003A2A10 *slot;
     int j;
-    H_003A2A10 *h = &D_001A4BE0_003A2A10h;
-    h->q->v += d;
-    if (h->q->v < 0) h->q->v = 0x7F;
-    else if ((u8)h->q->v < 12) h->q->v = 12;
-    e = &D_001A4BE0_003A2A10;
-    for (i = 0; i < 7; i++, e = (E_003A2A10 *)((u8 *)e + 0x50)) {
-        P_003A2A10 *p;
-        p = e->p[0];
-        if (p != 0) {
-            p->v += d;
-            p = e->p[0];
-            if (p->v < 0) p->v = 0x7F;
-            else if ((u8)p->v < 12) p->v = 12;
+    H_003A2A10 *hero_body = &D_001A4BE0_003A2A10h;
+    hero_body->q->v += delta;
+    if (hero_body->q->v < 0) hero_body->q->v = 0x7F;
+    else if ((u8)hero_body->q->v < 12) hero_body->q->v = 12;
+    slot = &D_001A4BE0_003A2A10;
+    for (i = 0; i < 7; i++, slot = (E_003A2A10 *)((u8 *)slot + 0x50)) {
+        P_003A2A10 *part;
+        part = slot->p[0];
+        if (part != 0) {
+            part->v += delta;
+            part = slot->p[0];
+            if (part->v < 0) part->v = 0x7F;
+            else if ((u8)part->v < 12) part->v = 12;
         }
-        p = e->p[1];
-        if (p != 0) {
-            p->v += d;
-            p = e->p[1];
-            if (p->v < 0) p->v = 0x7F;
-            else if ((u8)p->v < 12) p->v = 12;
+        part = slot->p[1];
+        if (part != 0) {
+            part->v += delta;
+            part = slot->p[1];
+            if (part->v < 0) part->v = 0x7F;
+            else if ((u8)part->v < 12) part->v = 12;
         }
-        p = e->p[2];
-        if (p != 0) {
-            p->v += d;
-            p = e->p[2];
-            if (p->v < 0) p->v = 0x7F;
-            else if ((u8)p->v < 12) p->v = 12;
+        part = slot->p[2];
+        if (part != 0) {
+            part->v += delta;
+            part = slot->p[2];
+            if (part->v < 0) part->v = 0x7F;
+            else if ((u8)part->v < 12) part->v = 12;
         }
     }
 }
@@ -58,22 +60,24 @@ typedef struct G_003A2B48 {
 } G_003A2B48;
 extern G_003A2B48 D_001A4BE0;
 
+/* Restores the hero and his attached mobys to full opacity and clears bit 0x2000 of the body's
+   mode flags. */
 void func_L03_003A2B48(void) {
     s32 i;
 
     D_001A4BE0.q->b23 = 0x7F;
     D_001A4BE0.q->h34 &= 0xDFFF;
     for (i = 0; i < 7; i++) {
-        u8 *c = (u8 *)&D_001A4BE0 + i * 0x50;
+        u8 *slot = (u8 *)&D_001A4BE0 + i * 0x50;
 
-        if (*(S_003A2B48 **)(c + 0x1200) != 0) {
-            (*(S_003A2B48 **)(c + 0x1200))->b23 = 0x7F;
+        if (*(S_003A2B48 **)(slot + 0x1200) != 0) {
+            (*(S_003A2B48 **)(slot + 0x1200))->b23 = 0x7F;
         }
-        if (*(S_003A2B48 **)(c + 0x1204) != 0) {
-            (*(S_003A2B48 **)(c + 0x1204))->b23 = 0x7F;
+        if (*(S_003A2B48 **)(slot + 0x1204) != 0) {
+            (*(S_003A2B48 **)(slot + 0x1204))->b23 = 0x7F;
         }
-        if (*(S_003A2B48 **)(c + 0x1208) != 0) {
-            (*(S_003A2B48 **)(c + 0x1208))->b23 = 0x7F;
+        if (*(S_003A2B48 **)(slot + 0x1208) != 0) {
+            (*(S_003A2B48 **)(slot + 0x1208))->b23 = 0x7F;
         }
     }
 }
@@ -120,25 +124,27 @@ extern u8 *func_L01_004713C8(void *, void *, s32, s32, s32, s32, s32, f32, f32, 
 #define BB8_NEWV v = m->vE0; func_0038CF68(&v, &v, 0.040000003f);
 #define BB8_SAMEV
 
+/* Teleport effect for one frame: sparks at eight points on two turning rings around the pad,
+   which shrink. Once the outer ring is small it also squeezes the hero thinner. */
 void func_L03_003A2BB8(M_3A2BB8 *m) {
     vu0_v4 pos;
     vu0_q v;
     S_3A2BB8 *s;
-    f32 b;
+    f32 inner_angle;
     s32 a;
     f32 f;
     u8 *p;
 
     s = m->s;
-    b = func_0038DAB8(s->f18, 0.7853982f);
+    inner_angle = func_0038DAB8(s->f18, 0.7853982f);
     BB8_BURST(s->f18, f1C, 40, 45, BB8_NEWV)
     BB8_BURST(func_0038DAB8(s->f18, 3.1415927f), f1C, 40, 45, BB8_SAMEV)
     BB8_BURST(func_0038DAB8(s->f18, 4.712389f), f1C, 40, 45, BB8_SAMEV)
     BB8_BURST(func_0038DAB8(s->f18, 1.5707964f), f1C, 40, 45, BB8_SAMEV)
-    BB8_BURST(b, f20, 20, 25, BB8_NEWV)
-    BB8_BURST(func_0038DAB8(b, 3.1415927f), f20, 20, 25, BB8_SAMEV)
-    BB8_BURST(func_0038DAB8(b, 4.712389f), f20, 20, 25, BB8_SAMEV)
-    BB8_BURST(func_0038DAB8(b, 1.5707964f), f20, 20, 25, BB8_SAMEV)
+    BB8_BURST(inner_angle, f20, 20, 25, BB8_NEWV)
+    BB8_BURST(func_0038DAB8(inner_angle, 3.1415927f), f20, 20, 25, BB8_SAMEV)
+    BB8_BURST(func_0038DAB8(inner_angle, 4.712389f), f20, 20, 25, BB8_SAMEV)
+    BB8_BURST(func_0038DAB8(inner_angle, 1.5707964f), f20, 20, 25, BB8_SAMEV)
 
     s->f18 = func_0038DAB8(s->f18, s->f14);
     s->f1C = s->f1C - 0.008f;

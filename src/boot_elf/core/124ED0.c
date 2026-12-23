@@ -25,6 +25,7 @@ extern void *func_00124D68(void *dst, void *src, int n);
 extern int func_0011B868();
 
 /* localdecomp:start func_00124ED0 */
+/* Resets the TLB mapping. */
 void func_00124ED0() {
     func_00124560();
 }

@@ -10,10 +10,10 @@ extern void func_L39_00662AA0(s32 a0, void *a1, s32 a2);
  * @param turret the turret moby
  * @param target_uid the new target */
 void func_L40_00424F88(s32 turret, s32 target_uid) {
-    s32 x;
+    s32 uid_copy;
     s32 event = func_L39_0066DCC8(turret, 0, 0, 250);
-    x = target_uid;
-    func_L39_00662AA0(event, &x, 4);
+    uid_copy = target_uid;
+    func_L39_00662AA0(event, &uid_copy, 4);
 }
 /* localdecomp:end func_L40_00424F88 */
 
@@ -91,17 +91,17 @@ static inline void acc8(u8 *b) {
 void func_L40_004250A0(u8 *turret, u32 *event) {
     u8 *pvars = *(u8 **)(turret + 0x68);
     u8 *net_vars = pvars + 0x220;
-    u8 *p;
+    u8 *target_moby;
     u8 *x;
-    u8 *pos;
-    u8 *e;
-    u8 *e2;
-    u8 *e3;
-    s32 idx;
-    u32 nv;
+    u8 *turret_pos;
+    u8 *part1;
+    u8 *part2;
+    u8 *part3;
+    s32 part_index;
+    u32 event_time;
     vu0_v4 v;
-    vu0_v4 sph;
-    f32 dt;
+    vu0_v4 blast_sphere;
+    f32 damage;
 
     *(s32 *)(pvars + 0x2A0) = 0;
     switch (event[0] & 0xF) {
@@ -109,20 +109,20 @@ void func_L40_004250A0(u8 *turret, u32 *event) {
         if (*(s32 *)(net_vars + 8) != 0) {
             return;
         }
-        nv = event[1] + (event[0] >> 13);
-        if (*(s32 *)(net_vars + 4) >= (s32)nv) {
+        event_time = event[1] + (event[0] >> 13);
+        if (*(s32 *)(net_vars + 4) >= (s32)event_time) {
             return;
         }
-        *(s32 *)(net_vars + 4) = nv;
+        *(s32 *)(net_vars + 4) = event_time;
         func_L39_00662B18(event, net_vars, 4);
         if (*(u32 *)(pvars + 0x220) != -1) {
             if ((*(s32 *)(pvars + 0x230) = func_L40_00424D98(*(s32 *)(pvars + 0x220))) != 0) {
                 if (turret[0x20] == 1 || turret[0x20] == 4) {
                     func_L01_004450F0(turret, 2, -1);
                 }
-                p = *(u8 **)(pvars + 0x230);
-                *(u128_t *)(pvars + 0x200) = *(u128_t *)(p + 0x10);
-                x = func_00382348(p);
+                target_moby = *(u8 **)(pvars + 0x230);
+                *(u128_t *)(pvars + 0x200) = *(u128_t *)(target_moby + 0x10);
+                x = func_00382348(target_moby);
                 if (x != 0) {
                     func_0038CE20(&v, *(u8 **)(pvars + 0x230) + 0xE0, *(f32 *)(x + 0x10) * -0.5f);
                     vec_add_ab(pvars + 0x200, pvars + 0x200, &v);
@@ -147,12 +147,12 @@ void func_L40_004250A0(u8 *turret, u32 *event) {
         func_L39_00662B18(event, &v, 8);
         acc8((u8 *)&v);
         if (turret[0x20] != 5) {
-            pos = turret + 0x10;
-            sph = *(vu0_v4 *)pos;
-            sph.w = 3.5f;
-            if (func_L39_005BE900(&sph, 0, turret[0x30]) != -1) {
+            turret_pos = turret + 0x10;
+            blast_sphere = *(vu0_v4 *)turret_pos;
+            blast_sphere.w = 3.5f;
+            if (func_L39_005BE900(&blast_sphere, 0, turret[0x30]) != -1) {
                 func_L39_005F33E0(1, 0, turret);
-                func_L01_003303B8(pos, 1, 0x19, 0x14, 0x14, 0x14, 0x2D, 2, 2.0f, 0.0f, 0.0f, 2.0f,
+                func_L01_003303B8(turret_pos, 1, 0x19, 0x14, 0x14, 0x14, 0x2D, 2, 2.0f, 0.0f, 0.0f, 2.0f,
                                   1, 1, 1, 0, 1, 1, 0x1010000, 0, 0x388EF7, 0x63F7, 0x407FFF, 0x20FF, 0x8FFF,
                                   0x3064FF, 0x7F60A0FF, 0x280000FF, 0x3064FF, 0);
                 func_L01_00452310(turret, 0x1FF, D_L40_00242930, 1, 0x23, -1.0f, 3.0f, 7.0f, 6.0f, 12.0f, 0xFF, -1.0f, -1.0f, 0xB4, 0);
@@ -167,50 +167,50 @@ void func_L40_004250A0(u8 *turret, u32 *event) {
         *(s32 *)(turret + 0x98) = 0;
         *(u16 *)(turret + 0x34) = (*(u16 *)(turret + 0x34) | 0x41) & ~0x1000;
         func_L39_005F2FF8(turret, 1);
-        idx = *(s32 *)(pvars + 0x284);
-        if (idx >= 0) {
-            e = D_L40_0024845C;
-            e += idx << 8;
-            *(s32 *)(e + 0x98) = 0;
-            *(u16 *)(e + 0x34) = (*(u16 *)(e + 0x34) | 0x41) & ~0x1000;
-            func_L39_005F2FF8(e, 1);
-            func_L40_004897A8(e, *(s32 *)(pvars + 0x290));
+        part_index = *(s32 *)(pvars + 0x284);
+        if (part_index >= 0) {
+            part1 = D_L40_0024845C;
+            part1 += part_index << 8;
+            *(s32 *)(part1 + 0x98) = 0;
+            *(u16 *)(part1 + 0x34) = (*(u16 *)(part1 + 0x34) | 0x41) & ~0x1000;
+            func_L39_005F2FF8(part1, 1);
+            func_L40_004897A8(part1, *(s32 *)(pvars + 0x290));
         }
-        idx = *(s32 *)(pvars + 0x288);
-        if (idx >= 0) {
-            e2 = D_L40_0024845C;
-            e2 += idx << 8;
-            *(s32 *)(e2 + 0x98) = 0;
-            *(u16 *)(e2 + 0x34) = (*(u16 *)(e2 + 0x34) | 0x41) & ~0x1000;
-            func_L39_005F2FF8(e2, 1);
-            func_L40_004897A8(e2, *(s32 *)(pvars + 0x294));
+        part_index = *(s32 *)(pvars + 0x288);
+        if (part_index >= 0) {
+            part2 = D_L40_0024845C;
+            part2 += part_index << 8;
+            *(s32 *)(part2 + 0x98) = 0;
+            *(u16 *)(part2 + 0x34) = (*(u16 *)(part2 + 0x34) | 0x41) & ~0x1000;
+            func_L39_005F2FF8(part2, 1);
+            func_L40_004897A8(part2, *(s32 *)(pvars + 0x294));
         }
-        idx = *(s32 *)(pvars + 0x28C);
-        if (idx >= 0) {
-            e3 = D_L40_0024845C;
-            e3 += idx << 8;
-            *(s32 *)(e3 + 0x98) = 0;
-            *(u16 *)(e3 + 0x34) = (*(u16 *)(e3 + 0x34) | 0x41) & ~0x1000;
-            func_L39_005F2FF8(e3, 1);
-            func_L40_004897A8(e3, *(s32 *)(pvars + 0x298));
+        part_index = *(s32 *)(pvars + 0x28C);
+        if (part_index >= 0) {
+            part3 = D_L40_0024845C;
+            part3 += part_index << 8;
+            *(s32 *)(part3 + 0x98) = 0;
+            *(u16 *)(part3 + 0x34) = (*(u16 *)(part3 + 0x34) | 0x41) & ~0x1000;
+            func_L39_005F2FF8(part3, 1);
+            func_L40_004897A8(part3, *(s32 *)(pvars + 0x298));
         }
         break;
     case 2:
-        func_L39_00662B18(event, &dt, 4);
+        func_L39_00662B18(event, &damage, 4);
         func_L39_00662B18(event, &v, 8);
         acc8((u8 *)&v);
         if (*(s32 *)(net_vars + 8) == 0) {
             if ((s32)event[1] > *(s32 *)(net_vars + 0xC)) {
                 f32 hp = *(f32 *)(pvars + 0x30);
-                f32 cap = (f32)*(s16 *)(pvars + 0x34);
-                f32 left = hp - dt;
-                f32 res;
-                if (0.0f < left) {
-                    res = left;
+                f32 max_health = (f32)*(s16 *)(pvars + 0x34);
+                f32 health_left = hp - damage;
+                f32 new_health;
+                if (0.0f < health_left) {
+                    new_health = health_left;
                 } else {
-                    res = 0.0f;
+                    new_health = 0.0f;
                 }
-                *(f32 *)(pvars + 0x30) = res;
+                *(f32 *)(pvars + 0x30) = new_health;
                 /* Dead store (hp is not read again), and the only use of cap, the s16 at vars + 0x34
                  * (func_L40_00424E68 compares the damage it sends with 0.05 of it). flow deletes `hp = cap`;
                  * the emptied branch, its compare and cap's lh/cvt stay until after allocation. In global-alloc
@@ -226,8 +226,8 @@ void func_L40_004250A0(u8 *turret, u32 *event) {
                  * allocation; in func_L01_003AC000 the compare keeps a value live so global.c picks another
                  * register). */
                 /* FAKEMATCH: dead clamp (hp is not read again); the branch keeps hp live so global-alloc gives retail's $f3/$f4 */
-                if (hp > cap) {
-                    hp = cap;
+                if (hp > max_health) {
+                    hp = max_health;
                 }
             }
         }

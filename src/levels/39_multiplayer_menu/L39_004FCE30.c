@@ -26,25 +26,27 @@ extern s32 func_L39_004FC6F8(BN_004FCE30 *, unsigned long);
 extern BN_004FCE30 *func_L39_004FC5C0(BN_004FCE30 *, BN_004FCE30 *);
 extern void func_L39_004FC288(BN_004FCE30 *, s32);
 
-/* bn_mod_exp_dispatch: Modular exponentiation front end with the trivial cases handled: when the base a is zero the result is 0; when the exponent p is 0 the result is 1; when p is 1 the result is a copy of a (all return 0). Otherwise it zero-extends a and calls the method at +0xC of the engine.
- * Parameters: x the engine, r result, a base, p exponent, a4 unused, a5 passed on. */
-s32 func_L39_004FCE30(X_004FCE30 *engine, BN_004FCE30 *r, BN_004FCE30 *a, BN_004FCE30 *p, s32 a4, s32 a5) {
-    if (a->top == 0 || (a->top == 1 && a->d[0] == 0)) {
-        func_L39_004FC6F8(r, 0);
+/* Front end of modular exponentiation that handles the trivial cases: a zero base gives 0, a
+   zero exponent gives 1 and an exponent of 1 gives a copy of base (all return 0). Otherwise it
+   zero-extends base and calls the method at +0xC of engine. exponent may be null, unused is not
+   read and method_arg is passed on to the method. */
+s32 func_L39_004FCE30(X_004FCE30 *engine, BN_004FCE30 *result, BN_004FCE30 *base, BN_004FCE30 *exponent, s32 unused, s32 method_arg) {
+    if (base->top == 0 || (base->top == 1 && base->d[0] == 0)) {
+        func_L39_004FC6F8(result, 0);
         return 0;
     }
-    if (p != 0) {
-        if (p->top == 0 || (p->top == 1 && p->d[0] == 0)) {
-            func_L39_004FC6F8(r, 1);
+    if (exponent != 0) {
+        if (exponent->top == 0 || (exponent->top == 1 && exponent->d[0] == 0)) {
+            func_L39_004FC6F8(result, 1);
             return 0;
         }
-        if (p->top == 1 && p->d[0] == 1) {
-            func_L39_004FC5C0(r, a);
+        if (exponent->top == 1 && exponent->d[0] == 1) {
+            func_L39_004FC5C0(result, base);
             return 0;
         }
     }
-    func_L39_004FC288(a, *(s32 *)engine->meth);
-    return engine->meth->f0C(engine, r, a, p, a5);
+    func_L39_004FC288(base, *(s32 *)engine->meth);
+    return engine->meth->f0C(engine, result, base, exponent, method_arg);
 }
 /* localdecomp:end func_L39_004FCE30 */
 
@@ -103,36 +105,36 @@ extern BN_004FCFD0 *func_L39_004FC4B8(BN_004FCFD0 *, s32);
 extern void func_L39_004FD0F8(unsigned long *, unsigned long *, s32, unsigned long *, s32);
 extern void func_L39_004FC318(void *p);
 
-/* OpenSSL 0.9.x BN_mul */
-/* BN_mul: Multiplies big numbers: r = a * b. The product goes into a temporary when r is also an operand. The sign is the xor of the operand signs.
- * Parameters: r result, a, b, ctx temporaries. Returns 1, or 0 when it cannot grow. */
-s32 func_L39_004FCFD0(BN_004FCFD0 *r, BN_004FCFD0 *a, BN_004FCFD0 *b, CTX_004FCFD0 *ctx) {
-    s32 top, a_top, b_top;
+/* BN_mul: from OpenSSL 0.9.x. Multiplies big numbers: result = lhs * rhs. The product goes into
+   a temporary from ctx when result is also an operand. The sign is the xor of the operand signs.
+   Returns 1, or 0 when it cannot grow. */
+s32 func_L39_004FCFD0(BN_004FCFD0 *result, BN_004FCFD0 *lhs, BN_004FCFD0 *rhs, CTX_004FCFD0 *ctx) {
+    s32 top, lhs_len, rhs_len;
     BN_004FCFD0 *product;
     s32 neg;
 
-    a_top = a->top;
-    b_top = b->top;
-    if (a_top == 0 || b_top == 0) {
-        func_L39_004FC6F8((BN_004FCE30 *)r, 0);
+    lhs_len = lhs->top;
+    rhs_len = rhs->top;
+    if (lhs_len == 0 || rhs_len == 0) {
+        func_L39_004FC6F8((BN_004FCE30 *)result, 0);
         return 1;
     }
-    top = a_top + b_top;
-    neg = a->neg ^ b->neg;
-    if (r == a || r == b) {
+    top = lhs_len + rhs_len;
+    neg = lhs->neg ^ rhs->neg;
+    if (result == lhs || result == rhs) {
         product = &ctx->bn[ctx->tos];
     } else {
-        product = r;
+        product = result;
     }
     if (((top <= product->dmax) ? product : func_L39_004FC4B8(product, top)) == 0) {
         return 0;
     }
     product->top = top;
-    func_L39_004FD0F8(product->d, a->d, a_top, b->d, b_top);
-    r->neg = neg;
+    func_L39_004FD0F8(product->d, lhs->d, lhs_len, rhs->d, rhs_len);
+    result->neg = neg;
     func_L39_004FC318(product);
-    if (r != product) {
-        func_L39_004FC5C0((BN_004FCE30 *)r, (BN_004FCE30 *)product);
+    if (result != product) {
+        func_L39_004FC5C0((BN_004FCE30 *)result, (BN_004FCE30 *)product);
     }
     return 1;
 }
@@ -142,37 +144,37 @@ s32 func_L39_004FCFD0(BN_004FCFD0 *r, BN_004FCFD0 *a, BN_004FCFD0 *b, CTX_004FCF
 extern unsigned long func_L39_004FDA88(unsigned long *, unsigned long *, s32, unsigned long);
 extern unsigned long func_L39_004FD710(unsigned long *, unsigned long *, s32, unsigned long);
 
-/* OpenSSL bn_mul_normal */
-/* bn_mul_normal: Schoolbook multiplication of digit arrays: r[0..na+nb) = a[0..na) * b[0..nb), looping over the shorter operand and adding one row at a time.
- * Parameters: r result, a, na, b, nb (the operands are swapped so a is the longer). */
-void func_L39_004FD0F8(unsigned long *r, unsigned long *a, s32 na, unsigned long *b, s32 nb) {
-    unsigned long *rr;
+/* bn_mul_normal: from OpenSSL. Schoolbook multiplication of digit arrays: result[0 .. long_len +
+   short_len) = long_words * short_words, adding one row per digit of the shorter operand. The
+   operands are swapped on entry so that the first is the longer. */
+void func_L39_004FD0F8(unsigned long *result, unsigned long *long_words, s32 long_len, unsigned long *short_words, s32 short_len) {
+    unsigned long *row_top;
 
-    if (na < nb) {
+    if (long_len < short_len) {
         s32 itmp;
         unsigned long *ltmp;
 
-        itmp = na;
-        na = nb;
-        nb = itmp;
-        ltmp = a;
-        a = b;
-        b = ltmp;
+        itmp = long_len;
+        long_len = short_len;
+        short_len = itmp;
+        ltmp = long_words;
+        long_words = short_words;
+        short_words = ltmp;
     }
-    rr = &r[na];
-    rr[0] = func_L39_004FDA88(r, a, na, b[0]);
+    row_top = &result[long_len];
+    row_top[0] = func_L39_004FDA88(result, long_words, long_len, short_words[0]);
     for (;;) {
-        if (--nb <= 0) return;
-        rr[1] = func_L39_004FD710(&r[1], a, na, b[1]);
-        if (--nb <= 0) return;
-        rr[2] = func_L39_004FD710(&r[2], a, na, b[2]);
-        if (--nb <= 0) return;
-        rr[3] = func_L39_004FD710(&r[3], a, na, b[3]);
-        if (--nb <= 0) return;
-        rr[4] = func_L39_004FD710(&r[4], a, na, b[4]);
-        rr += 4;
-        r += 4;
-        b += 4;
+        if (--short_len <= 0) return;
+        row_top[1] = func_L39_004FD710(&result[1], long_words, long_len, short_words[1]);
+        if (--short_len <= 0) return;
+        row_top[2] = func_L39_004FD710(&result[2], long_words, long_len, short_words[2]);
+        if (--short_len <= 0) return;
+        row_top[3] = func_L39_004FD710(&result[3], long_words, long_len, short_words[3]);
+        if (--short_len <= 0) return;
+        row_top[4] = func_L39_004FD710(&result[4], long_words, long_len, short_words[4]);
+        row_top += 4;
+        result += 4;
+        short_words += 4;
     }
 }
 /* localdecomp:end func_L39_004FD0F8 */
@@ -205,26 +207,26 @@ typedef struct {
 } BN_004FD2D0;
 extern unsigned long func_L39_004FFEE0(unsigned long, unsigned long, unsigned long);
 
-/* BN_div_word: Divides a big number by a word in place and returns the remainder.
- * Parameters: a the big number (becomes the quotient), w the divisor. */
-unsigned long func_L39_004FD2D0(BN_004FD2D0 *a, unsigned long w) {
-    unsigned long ret;
-    unsigned long l, d;
+/* BN_div_word: Divides a big number by a word in place, so num becomes the quotient, and returns
+   the remainder. */
+unsigned long func_L39_004FD2D0(BN_004FD2D0 *num, unsigned long divisor) {
+    unsigned long remainder;
+    unsigned long digit, quotient;
     s32 i;
 
-    if (a->top == 0) return 0;
-    i = a->top - 1;
-    ret = 0;
+    if (num->top == 0) return 0;
+    i = num->top - 1;
+    remainder = 0;
     for (; i >= 0; i--) {
-        l = a->d[i];
-        d = func_L39_004FFEE0(ret, l, w);
-        ret = l - d * w;
-        a->d[i] = d;
+        digit = num->d[i];
+        quotient = func_L39_004FFEE0(remainder, digit, divisor);
+        remainder = digit - quotient * divisor;
+        num->d[i] = quotient;
     }
-    if (a->top > 0) {
-        if (a->d[a->top - 1] == 0) a->top--;
+    if (num->top > 0) {
+        if (num->d[num->top - 1] == 0) num->top--;
     }
-    return ret;
+    return remainder;
 }
 /* localdecomp:end func_L39_004FD2D0 */
 
@@ -359,265 +361,264 @@ s32 func_L39_004FD678(BN_004FCFD0 *a, unsigned long w) {
 /* localdecomp:end func_L39_004FD678 */
 
 /* localdecomp:start func_L39_004FD710 */
-/* OpenSSL bn_mul_add_words (mul_add/mul64, 64-bit BN_ULONG) */
-/* bn_mul_add_words: r[i] += a[i] * w over num digits with carry (each 64-bit product is built from 32-bit halves). Returns the final carry word.
- * Parameters: r, a, num, w. */
-unsigned long func_L39_004FD710(unsigned long *r, unsigned long *a, s32 num, unsigned long w) {
+/* bn_mul_add_words: from OpenSSL (mul_add/mul64, 64-bit BN_ULONG). Computes result[i] +=
+   words[i] * factor over num digits with carry, building each 64-bit product from 32-bit halves.
+   Returns the final carry word. */
+unsigned long func_L39_004FD710(unsigned long *result, unsigned long *words, s32 num, unsigned long factor) {
     unsigned long carry = 0;
-    unsigned long bl, bh;
+    unsigned long factor_lo, factor_hi;
     if (num <= 0) return carry;
-    bl = w & 0xffffffffUL;
-    bh = (w >> 32) & 0xffffffffUL;
+    factor_lo = factor & 0xffffffffUL;
+    factor_hi = (factor >> 32) & 0xffffffffUL;
     for (;;) {
         {
-            unsigned long l, h;
-            unsigned long m, m1, lt, ht;
-            h = a[0]; l = h & 0xffffffffUL; h = (h >> 32) & 0xffffffffUL;
-            lt = l; ht = h;
-            m = bh * lt;
-            lt = bl * lt;
-            m1 = bl * ht;
-            ht = bh * ht;
-            m = m + m1; if (m < m1) ht += 0x100000000UL;
-            ht += (m >> 32) & 0xffffffffUL;
-            m1 = (m & 0xffffffffUL) << 32;
-            lt = lt + m1; if (lt < m1) ht++;
-            l = lt; h = ht;
-            l = l + carry; if (l < carry) h++;
-            carry = r[0]; l = l + carry; if (l < carry) h++;
-            carry = h;
-            r[0] = l;
+            unsigned long lo, hi;
+            unsigned long mid, mid2, lt, ht;
+            hi = words[0]; lo = hi & 0xffffffffUL; hi = (hi >> 32) & 0xffffffffUL;
+            lt = lo; ht = hi;
+            mid = factor_hi * lt;
+            lt = factor_lo * lt;
+            mid2 = factor_lo * ht;
+            ht = factor_hi * ht;
+            mid = mid + mid2; if (mid < mid2) ht += 0x100000000UL;
+            ht += (mid >> 32) & 0xffffffffUL;
+            mid2 = (mid & 0xffffffffUL) << 32;
+            lt = lt + mid2; if (lt < mid2) ht++;
+            lo = lt; hi = ht;
+            lo = lo + carry; if (lo < carry) hi++;
+            carry = result[0]; lo = lo + carry; if (lo < carry) hi++;
+            carry = hi;
+            result[0] = lo;
         }
         if (--num == 0) break;
         {
-            unsigned long l, h;
-            unsigned long m, m1, lt, ht;
-            h = a[1]; l = h & 0xffffffffUL; h = (h >> 32) & 0xffffffffUL;
-            lt = l; ht = h;
-            m = bh * lt;
-            lt = bl * lt;
-            m1 = bl * ht;
-            ht = bh * ht;
-            m = m + m1; if (m < m1) ht += 0x100000000UL;
-            ht += (m >> 32) & 0xffffffffUL;
-            m1 = (m & 0xffffffffUL) << 32;
-            lt = lt + m1; if (lt < m1) ht++;
-            l = lt; h = ht;
-            l = l + carry; if (l < carry) h++;
-            carry = r[1]; l = l + carry; if (l < carry) h++;
-            carry = h;
-            r[1] = l;
+            unsigned long lo, hi;
+            unsigned long mid, mid2, lt, ht;
+            hi = words[1]; lo = hi & 0xffffffffUL; hi = (hi >> 32) & 0xffffffffUL;
+            lt = lo; ht = hi;
+            mid = factor_hi * lt;
+            lt = factor_lo * lt;
+            mid2 = factor_lo * ht;
+            ht = factor_hi * ht;
+            mid = mid + mid2; if (mid < mid2) ht += 0x100000000UL;
+            ht += (mid >> 32) & 0xffffffffUL;
+            mid2 = (mid & 0xffffffffUL) << 32;
+            lt = lt + mid2; if (lt < mid2) ht++;
+            lo = lt; hi = ht;
+            lo = lo + carry; if (lo < carry) hi++;
+            carry = result[1]; lo = lo + carry; if (lo < carry) hi++;
+            carry = hi;
+            result[1] = lo;
         }
         if (--num == 0) break;
         {
-            unsigned long l, h;
-            unsigned long m, m1, lt, ht;
-            h = a[2]; l = h & 0xffffffffUL; h = (h >> 32) & 0xffffffffUL;
-            lt = l; ht = h;
-            m = bh * lt;
-            lt = bl * lt;
-            m1 = bl * ht;
-            ht = bh * ht;
-            m = m + m1; if (m < m1) ht += 0x100000000UL;
-            ht += (m >> 32) & 0xffffffffUL;
-            m1 = (m & 0xffffffffUL) << 32;
-            lt = lt + m1; if (lt < m1) ht++;
-            l = lt; h = ht;
-            l = l + carry; if (l < carry) h++;
-            carry = r[2]; l = l + carry; if (l < carry) h++;
-            carry = h;
-            r[2] = l;
+            unsigned long lo, hi;
+            unsigned long mid, mid2, lt, ht;
+            hi = words[2]; lo = hi & 0xffffffffUL; hi = (hi >> 32) & 0xffffffffUL;
+            lt = lo; ht = hi;
+            mid = factor_hi * lt;
+            lt = factor_lo * lt;
+            mid2 = factor_lo * ht;
+            ht = factor_hi * ht;
+            mid = mid + mid2; if (mid < mid2) ht += 0x100000000UL;
+            ht += (mid >> 32) & 0xffffffffUL;
+            mid2 = (mid & 0xffffffffUL) << 32;
+            lt = lt + mid2; if (lt < mid2) ht++;
+            lo = lt; hi = ht;
+            lo = lo + carry; if (lo < carry) hi++;
+            carry = result[2]; lo = lo + carry; if (lo < carry) hi++;
+            carry = hi;
+            result[2] = lo;
         }
         if (--num == 0) break;
         {
-            unsigned long l, h;
-            unsigned long m, m1, lt, ht;
-            h = a[3]; l = h & 0xffffffffUL; h = (h >> 32) & 0xffffffffUL;
-            lt = l; ht = h;
-            m = bh * lt;
-            lt = bl * lt;
-            m1 = bl * ht;
-            ht = bh * ht;
-            m = m + m1; if (m < m1) ht += 0x100000000UL;
-            ht += (m >> 32) & 0xffffffffUL;
-            m1 = (m & 0xffffffffUL) << 32;
-            lt = lt + m1; if (lt < m1) ht++;
-            l = lt; h = ht;
-            l = l + carry; if (l < carry) h++;
-            carry = r[3]; l = l + carry; if (l < carry) h++;
-            carry = h;
-            r[3] = l;
+            unsigned long lo, hi;
+            unsigned long mid, mid2, lt, ht;
+            hi = words[3]; lo = hi & 0xffffffffUL; hi = (hi >> 32) & 0xffffffffUL;
+            lt = lo; ht = hi;
+            mid = factor_hi * lt;
+            lt = factor_lo * lt;
+            mid2 = factor_lo * ht;
+            ht = factor_hi * ht;
+            mid = mid + mid2; if (mid < mid2) ht += 0x100000000UL;
+            ht += (mid >> 32) & 0xffffffffUL;
+            mid2 = (mid & 0xffffffffUL) << 32;
+            lt = lt + mid2; if (lt < mid2) ht++;
+            lo = lt; hi = ht;
+            lo = lo + carry; if (lo < carry) hi++;
+            carry = result[3]; lo = lo + carry; if (lo < carry) hi++;
+            carry = hi;
+            result[3] = lo;
         }
         if (--num == 0) break;
-        a += 4; r += 4;
+        words += 4; result += 4;
     }
     return carry;
 }
 /* localdecomp:end func_L39_004FD710 */
 
 /* localdecomp:start func_L39_004FDA88 */
-/* OpenSSL bn_mul_words (mul/mul64, 64-bit BN_ULONG) */
-/* bn_mul_words: r[i] = a[i] * w + carry over num digits. Returns the final carry word.
- * Parameters: r, a, num, w. */
-unsigned long func_L39_004FDA88(unsigned long *r, unsigned long *a, s32 num, unsigned long w) {
+/* bn_mul_words: from OpenSSL (mul/mul64, 64-bit BN_ULONG). Computes result[i] = words[i] *
+   factor + carry over num digits, building each 64-bit product from 32-bit halves. Returns the
+   final carry word. */
+unsigned long func_L39_004FDA88(unsigned long *result, unsigned long *words, s32 num, unsigned long factor) {
     unsigned long carry = 0;
-    unsigned long bl, bh;
+    unsigned long factor_lo, factor_hi;
     if (num <= 0) return carry;
-    bl = w & 0xffffffffUL;
-    bh = (w >> 32) & 0xffffffffUL;
+    factor_lo = factor & 0xffffffffUL;
+    factor_hi = (factor >> 32) & 0xffffffffUL;
     for (;;) {
         {
-            unsigned long l, h;
-            unsigned long m, m1, lt, ht;
-            h = a[0]; l = h & 0xffffffffUL; h = (h >> 32) & 0xffffffffUL;
-            lt = l; ht = h;
-            m = bh * lt;
-            lt = bl * lt;
-            m1 = bl * ht;
-            ht = bh * ht;
-            m = m + m1; if (m < m1) ht += 0x100000000UL;
-            ht += (m >> 32) & 0xffffffffUL;
-            m1 = (m & 0xffffffffUL) << 32;
-            lt = lt + m1; if (lt < m1) ht++;
-            l = lt; h = ht;
-            l += carry; if (l < carry) h++;
-            carry = h;
-            r[0] = l;
+            unsigned long lo, hi;
+            unsigned long mid, mid2, lt, ht;
+            hi = words[0]; lo = hi & 0xffffffffUL; hi = (hi >> 32) & 0xffffffffUL;
+            lt = lo; ht = hi;
+            mid = factor_hi * lt;
+            lt = factor_lo * lt;
+            mid2 = factor_lo * ht;
+            ht = factor_hi * ht;
+            mid = mid + mid2; if (mid < mid2) ht += 0x100000000UL;
+            ht += (mid >> 32) & 0xffffffffUL;
+            mid2 = (mid & 0xffffffffUL) << 32;
+            lt = lt + mid2; if (lt < mid2) ht++;
+            lo = lt; hi = ht;
+            lo += carry; if (lo < carry) hi++;
+            carry = hi;
+            result[0] = lo;
         }
         if (--num == 0) break;
         {
-            unsigned long l, h;
-            unsigned long m, m1, lt, ht;
-            h = a[1]; l = h & 0xffffffffUL; h = (h >> 32) & 0xffffffffUL;
-            lt = l; ht = h;
-            m = bh * lt;
-            lt = bl * lt;
-            m1 = bl * ht;
-            ht = bh * ht;
-            m = m + m1; if (m < m1) ht += 0x100000000UL;
-            ht += (m >> 32) & 0xffffffffUL;
-            m1 = (m & 0xffffffffUL) << 32;
-            lt = lt + m1; if (lt < m1) ht++;
-            l = lt; h = ht;
-            l += carry; if (l < carry) h++;
-            carry = h;
-            r[1] = l;
+            unsigned long lo, hi;
+            unsigned long mid, mid2, lt, ht;
+            hi = words[1]; lo = hi & 0xffffffffUL; hi = (hi >> 32) & 0xffffffffUL;
+            lt = lo; ht = hi;
+            mid = factor_hi * lt;
+            lt = factor_lo * lt;
+            mid2 = factor_lo * ht;
+            ht = factor_hi * ht;
+            mid = mid + mid2; if (mid < mid2) ht += 0x100000000UL;
+            ht += (mid >> 32) & 0xffffffffUL;
+            mid2 = (mid & 0xffffffffUL) << 32;
+            lt = lt + mid2; if (lt < mid2) ht++;
+            lo = lt; hi = ht;
+            lo += carry; if (lo < carry) hi++;
+            carry = hi;
+            result[1] = lo;
         }
         if (--num == 0) break;
         {
-            unsigned long l, h;
-            unsigned long m, m1, lt, ht;
-            h = a[2]; l = h & 0xffffffffUL; h = (h >> 32) & 0xffffffffUL;
-            lt = l; ht = h;
-            m = bh * lt;
-            lt = bl * lt;
-            m1 = bl * ht;
-            ht = bh * ht;
-            m = m + m1; if (m < m1) ht += 0x100000000UL;
-            ht += (m >> 32) & 0xffffffffUL;
-            m1 = (m & 0xffffffffUL) << 32;
-            lt = lt + m1; if (lt < m1) ht++;
-            l = lt; h = ht;
-            l += carry; if (l < carry) h++;
-            carry = h;
-            r[2] = l;
+            unsigned long lo, hi;
+            unsigned long mid, mid2, lt, ht;
+            hi = words[2]; lo = hi & 0xffffffffUL; hi = (hi >> 32) & 0xffffffffUL;
+            lt = lo; ht = hi;
+            mid = factor_hi * lt;
+            lt = factor_lo * lt;
+            mid2 = factor_lo * ht;
+            ht = factor_hi * ht;
+            mid = mid + mid2; if (mid < mid2) ht += 0x100000000UL;
+            ht += (mid >> 32) & 0xffffffffUL;
+            mid2 = (mid & 0xffffffffUL) << 32;
+            lt = lt + mid2; if (lt < mid2) ht++;
+            lo = lt; hi = ht;
+            lo += carry; if (lo < carry) hi++;
+            carry = hi;
+            result[2] = lo;
         }
         if (--num == 0) break;
         {
-            unsigned long l, h;
-            unsigned long m, m1, lt, ht;
-            h = a[3]; l = h & 0xffffffffUL; h = (h >> 32) & 0xffffffffUL;
-            lt = l; ht = h;
-            m = bh * lt;
-            lt = bl * lt;
-            m1 = bl * ht;
-            ht = bh * ht;
-            m = m + m1; if (m < m1) ht += 0x100000000UL;
-            ht += (m >> 32) & 0xffffffffUL;
-            m1 = (m & 0xffffffffUL) << 32;
-            lt = lt + m1; if (lt < m1) ht++;
-            l = lt; h = ht;
-            l += carry; if (l < carry) h++;
-            carry = h;
-            r[3] = l;
+            unsigned long lo, hi;
+            unsigned long mid, mid2, lt, ht;
+            hi = words[3]; lo = hi & 0xffffffffUL; hi = (hi >> 32) & 0xffffffffUL;
+            lt = lo; ht = hi;
+            mid = factor_hi * lt;
+            lt = factor_lo * lt;
+            mid2 = factor_lo * ht;
+            ht = factor_hi * ht;
+            mid = mid + mid2; if (mid < mid2) ht += 0x100000000UL;
+            ht += (mid >> 32) & 0xffffffffUL;
+            mid2 = (mid & 0xffffffffUL) << 32;
+            lt = lt + mid2; if (lt < mid2) ht++;
+            lo = lt; hi = ht;
+            lo += carry; if (lo < carry) hi++;
+            carry = hi;
+            result[3] = lo;
         }
         if (--num == 0) break;
-        a += 4; r += 4;
+        words += 4; result += 4;
     }
     return carry;
 }
 /* localdecomp:end func_L39_004FDA88 */
 
 /* localdecomp:start func_L39_004FDDF0 */
-/* OpenSSL bn_sqr_words (sqr64 per block, block-local temporaries) */
-/* bn_sqr_words: Squares each digit: r[2i], r[2i+1] = a[i] * a[i] (low and high word) for n digits.
- * Parameters: r (2n words), a, n. */
-void func_L39_004FDDF0(unsigned long *r, unsigned long *a, s32 n) {
+/* bn_sqr_words: from OpenSSL (sqr64 per block, block-local temporaries). Squares each of n
+   digits: result[2i] and result[2i+1] receive the low and high words of words[i] squared, so
+   result holds 2n words. */
+void func_L39_004FDDF0(unsigned long *result, unsigned long *words, s32 n) {
     if (n <= 0) return;
     for (;;) {
         {
-            unsigned long l, h, m;
-            h = a[0]; l = h & 0xffffffffUL; h = (h >> 32) & 0xffffffffUL; m = l * h; l *= l; h *= h;
-            h += (m & 0xffffffff80000000UL) >> 31;
-            m = (m & 0xffffffffUL) << 33;
-            l = l + m; if (l < m) h++;
-            r[0] = l; r[1] = h;
+            unsigned long lo, hi, mid;
+            hi = words[0]; lo = hi & 0xffffffffUL; hi = (hi >> 32) & 0xffffffffUL; mid = lo * hi; lo *= lo; hi *= hi;
+            hi += (mid & 0xffffffff80000000UL) >> 31;
+            mid = (mid & 0xffffffffUL) << 33;
+            lo = lo + mid; if (lo < mid) hi++;
+            result[0] = lo; result[1] = hi;
         }
         if (--n == 0) break;
         {
-            unsigned long l, h, m;
-            h = a[1]; l = h & 0xffffffffUL; h = (h >> 32) & 0xffffffffUL; m = l * h; l *= l; h *= h;
-            h += (m & 0xffffffff80000000UL) >> 31;
-            m = (m & 0xffffffffUL) << 33;
-            l = l + m; if (l < m) h++;
-            r[2] = l; r[3] = h;
+            unsigned long lo, hi, mid;
+            hi = words[1]; lo = hi & 0xffffffffUL; hi = (hi >> 32) & 0xffffffffUL; mid = lo * hi; lo *= lo; hi *= hi;
+            hi += (mid & 0xffffffff80000000UL) >> 31;
+            mid = (mid & 0xffffffffUL) << 33;
+            lo = lo + mid; if (lo < mid) hi++;
+            result[2] = lo; result[3] = hi;
         }
         if (--n == 0) break;
         {
-            unsigned long l, h, m;
-            h = a[2]; l = h & 0xffffffffUL; h = (h >> 32) & 0xffffffffUL; m = l * h; l *= l; h *= h;
-            h += (m & 0xffffffff80000000UL) >> 31;
-            m = (m & 0xffffffffUL) << 33;
-            l = l + m; if (l < m) h++;
-            r[4] = l; r[5] = h;
+            unsigned long lo, hi, mid;
+            hi = words[2]; lo = hi & 0xffffffffUL; hi = (hi >> 32) & 0xffffffffUL; mid = lo * hi; lo *= lo; hi *= hi;
+            hi += (mid & 0xffffffff80000000UL) >> 31;
+            mid = (mid & 0xffffffffUL) << 33;
+            lo = lo + mid; if (lo < mid) hi++;
+            result[4] = lo; result[5] = hi;
         }
         if (--n == 0) break;
         {
-            unsigned long l, h, m;
-            h = a[3]; l = h & 0xffffffffUL; h = (h >> 32) & 0xffffffffUL; m = l * h; l *= l; h *= h;
-            h += (m & 0xffffffff80000000UL) >> 31;
-            m = (m & 0xffffffffUL) << 33;
-            l = l + m; if (l < m) h++;
-            r[6] = l; r[7] = h;
+            unsigned long lo, hi, mid;
+            hi = words[3]; lo = hi & 0xffffffffUL; hi = (hi >> 32) & 0xffffffffUL; mid = lo * hi; lo *= lo; hi *= hi;
+            hi += (mid & 0xffffffff80000000UL) >> 31;
+            mid = (mid & 0xffffffffUL) << 33;
+            lo = lo + mid; if (lo < mid) hi++;
+            result[6] = lo; result[7] = hi;
         }
         if (--n == 0) break;
-        a += 4; r += 8;
+        words += 4; result += 8;
     }
 }
 /* localdecomp:end func_L39_004FDDF0 */
 
 /* localdecomp:start func_L39_004FE020 */
-/* OpenSSL bn_add_words (0.9.6 C version, 64-bit BN_ULONG) */
-/* bn_add_words: r[i] = a[i] + b[i] + carry over n digits. Returns the final carry.
- * Parameters: r, a, b, n. */
-unsigned long func_L39_004FE020(unsigned long *r, unsigned long *a, unsigned long *b, s32 n) {
-    unsigned long c, l, t;
+/* bn_add_words: from OpenSSL (0.9.6 C version, 64-bit BN_ULONG). Computes result[i] = lhs[i] +
+   rhs[i] + carry over n digits. Returns the final carry. */
+unsigned long func_L39_004FE020(unsigned long *result, unsigned long *lhs, unsigned long *rhs, s32 n) {
+    unsigned long carry, sum, partial;
 
     if (n <= 0) return 0;
-    c = 0;
+    carry = 0;
     for (;;) {
-        t = a[0]; t = t + c; c = (t < c); l = t + b[0]; c += (l < t); r[0] = l;
+        partial = lhs[0]; partial = partial + carry; carry = (partial < carry); sum = partial + rhs[0]; carry += (sum < partial); result[0] = sum;
         if (--n <= 0) break;
-        t = a[1]; t = t + c; c = (t < c); l = t + b[1]; c += (l < t); r[1] = l;
+        partial = lhs[1]; partial = partial + carry; carry = (partial < carry); sum = partial + rhs[1]; carry += (sum < partial); result[1] = sum;
         if (--n <= 0) break;
-        t = a[2]; t = t + c; c = (t < c); l = t + b[2]; c += (l < t); r[2] = l;
+        partial = lhs[2]; partial = partial + carry; carry = (partial < carry); sum = partial + rhs[2]; carry += (sum < partial); result[2] = sum;
         if (--n <= 0) break;
-        t = a[3]; t = t + c; c = (t < c); l = t + b[3]; c += (l < t); r[3] = l;
+        partial = lhs[3]; partial = partial + carry; carry = (partial < carry); sum = partial + rhs[3]; carry += (sum < partial); result[3] = sum;
         if (--n <= 0) break;
-        a += 4;
-        b += 4;
-        r += 4;
+        lhs += 4;
+        rhs += 4;
+        result += 4;
     }
-    return c;
+    return carry;
 }
 /* localdecomp:end func_L39_004FE020 */

@@ -10,14 +10,14 @@ struct S_00544580 {
     f32 f294;
     f32 f298;
     u8 pad1[0x384 - 0x29C];
-    struct T_00544580 *f384;
+    struct T_00544580 *vehicle;
 };
 struct T_00544580 {
     u8 pad0[0x2D8];
-    s32 f2D8;
-    s32 f2DC;
+    s32 driver;
+    s32 gunner;
     u8 pad1[0x300 - 0x2E0];
-    u8 f300;
+    u8 moving;
 };
 typedef struct T_00544580 T_00544580;
 
@@ -28,36 +28,39 @@ typedef struct {
 
 extern s32 func_L39_00543AA8(void *);
 
-s32 func_L39_00544580(A_00544580 *a) {
-    S_00544580 *o = a->f68;
-    s32 r;
+/* Physics of a vehicle that is not being flown: damps its velocity and lets it fall (twice as
+   fast when empty; with a gunner aboard the fall is damped instead), moves it, and records
+   whether it is still in motion. Returns 1 if it hit something. */
+s32 func_L39_00544580(A_00544580 *moby) {
+    S_00544580 *pvars = moby->f68;
+    s32 hit;
 
-    o->f290 -= o->f290 * 0.060000002f;
-    if (fabs_asm(o->f290) < 0.001f) {
-        o->f290 = 0;
+    pvars->f290 -= pvars->f290 * 0.060000002f;
+    if (fabs_asm(pvars->f290) < 0.001f) {
+        pvars->f290 = 0;
     }
-    o->f294 -= o->f294 * 0.060000002f;
-    if (fabs_asm(o->f294) < 0.001f) {
-        o->f294 = 0;
+    pvars->f294 -= pvars->f294 * 0.060000002f;
+    if (fabs_asm(pvars->f294) < 0.001f) {
+        pvars->f294 = 0;
     }
-    if (o->f384 != 0 && o->f384->f2DC != 0) {
-        o->f298 -= o->f298 * 0.060000002f;
-        if (fabs_asm(o->f298) < 0.001f) {
-            o->f298 = 0;
+    if (pvars->vehicle != 0 && pvars->vehicle->gunner != 0) {
+        pvars->f298 -= pvars->f298 * 0.060000002f;
+        if (fabs_asm(pvars->f298) < 0.001f) {
+            pvars->f298 = 0;
         }
     } else {
-        o->f298 -= 0.00392f;
-        if (o->f384 != 0 && o->f384->f2DC == 0 && o->f384->f2D8 == 0) {
-            o->f298 -= 0.00392f;
+        pvars->f298 -= 0.00392f;
+        if (pvars->vehicle != 0 && pvars->vehicle->gunner == 0 && pvars->vehicle->driver == 0) {
+            pvars->f298 -= 0.00392f;
         }
     }
-    r = func_L39_00543AA8(a);
-    if (r != 0 && o->f298 == 0.0f) {
-        o->f384->f300 = 0;
+    hit = func_L39_00543AA8(moby);
+    if (hit != 0 && pvars->f298 == 0.0f) {
+        pvars->vehicle->moving = 0;
     } else {
-        o->f384->f300 = 1;
+        pvars->vehicle->moving = 1;
     }
-    return r;
+    return hit;
 }
 /* localdecomp:end func_L39_00544580 */
 
@@ -139,7 +142,10 @@ extern G_005446C0 D_001A5810_005446C0;
 extern s32 D_001A58D0[][8];
 extern s32 D_001A5930[][8];
 
-s32 func_L39_005446C0(A_005446C0 *a) {
+/* Flight model of a piloted vehicle: reads the driver's pad (turning, thrust, climb and look),
+   applies drag and speed limits, moves it with collision, and tilts the body to match. Returns 1
+   if it hit something. */
+s32 func_L39_005446C0(A_005446C0 *moby) {
     extern void func_0038D5B0(void *, void *);
     extern void func_0038D028(void *, void *, void *);
     extern void func_0038D328(void *, void *);
@@ -147,12 +153,12 @@ s32 func_L39_005446C0(A_005446C0 *a) {
     extern f32 func_0038CED8(void *);
     extern f32 func_0038DAB8(f32, f32);
     extern s32 func_L39_00543AA8(void *);
-    extern f32 func_L01_00448728(f32 *pos, f32 target, f32 *vel, f32 a, f32 b, f32 c, s32 mode);
-    O_005446C0 *o = a->f68;
+    extern f32 func_L01_00448728(f32 *pos, f32 target, f32 *vel, f32 moby, f32 b, f32 c, s32 mode);
+    O_005446C0 *pvars = moby->f68;
     Pad_005446C0 *pad = D_001D5A54_sda;
     T_005446C0 *g;
     T_005446C0 *g2;
-    P_005446C0 *pl;
+    P_005446C0 *driver;
     P_005446C0 *p2;
     P_005446C0 *p3;
     vu0_v4 *vec;
@@ -163,18 +169,18 @@ s32 func_L39_005446C0(A_005446C0 *a) {
     vu0_v4 m70[4];
     vu0_v4 q80;
     vu0_v4 tmp;
-    s32 res;
+    s32 hit;
     s32 idx;
     s32 b;
-    s32 btn;
-    f32 f20;
-    f32 f21;
-    f32 f22;
-    f32 f23;
-    f32 f5;
+    s32 buttons;
+    f32 climb;
+    f32 thrust;
+    f32 strafe;
+    f32 look_sign;
+    f32 turn;
     f32 t1;
     f32 t0;
-    f32 sgn;
+    f32 turn_sign;
     f32 cur;
     f32 x;
     f32 x2;
@@ -182,191 +188,191 @@ s32 func_L39_005446C0(A_005446C0 *a) {
     f32 p1;
     f32 pitch;
     f32 d;
-    f32 hi = 20.0f;
-    f32 lo = 15.0f;
+    f32 max_pitch_deg = 20.0f;
+    f32 min_pitch_deg = 15.0f;
 
-    g = o->f384;
+    g = pvars->f384;
     if (g != 0) {
-        pl = g->f2D8;
-        if (pl != 0) {
-            if (pl->f1A14 != 0) {
+        driver = g->f2D8;
+        if (driver != 0) {
+            if (driver->f1A14 != 0) {
                 D_L39_0024BB90 = 2;
                 g->f2F8 |= 0x800;
             }
-            pad = o->f384->f2D8->f2534;
+            pad = pvars->f384->f2D8->f2534;
         }
     }
-    vec = &o->v290;
-    if (o->f3BC != 0) {
-        func_0038D5B0(m0, a->mC0);
+    vec = &pvars->v290;
+    if (pvars->f3BC != 0) {
+        func_0038D5B0(m0, moby->mC0);
         func_0038D028(&lv40, vec, m0);
     }
 
-    t1 = o->f2A8 * 0.9f;
-    f20 = o->v290.z;
-    f20 *= 0.95f;
-    o->f2A8 = t1;
+    t1 = pvars->f2A8 * 0.9f;
+    climb = pvars->v290.z;
+    climb *= 0.95f;
+    pvars->f2A8 = t1;
     func_0038CE20(vec, vec, 0.98f);
-    o->v290.z = f20;
+    pvars->v290.z = climb;
 
-    p2 = o->f384->f2D8;
+    p2 = pvars->f384->f2D8;
     idx = p2->f2544;
     t0 = p2->f110;
     b = D_001A5810_005446C0.fA4[idx];
-    if (o->f3BC != 0) {
+    if (pvars->f3BC != 0) {
         t0 = -t0;
     }
-    f22 = t0;
-    f23 = -1.0f;
+    strafe = t0;
+    look_sign = -1.0f;
     if (D_001A58D0[b][idx] != 0) {
-        f23 = 1.0f;
+        look_sign = 1.0f;
     }
-    sgn = 1.0f;
+    turn_sign = 1.0f;
     if (D_001A5930[b][idx] != 0) {
-        sgn = -1.0f;
+        turn_sign = -1.0f;
     }
     p2->f2D0 = 0;
     if (b == 0) {
-        sgn = 1.0f;
+        turn_sign = 1.0f;
     }
-    btn = pad->f1A0;
-    p3 = o->f384->f2D8;
-    f5 = -pad->f100 * sgn;
-    f21 = p3->f114;
-    f20 = 0.0f;
-    if (btn & 4) {
-        f20 = 1.0f;
+    buttons = pad->f1A0;
+    p3 = pvars->f384->f2D8;
+    turn = -pad->f100 * turn_sign;
+    thrust = p3->f114;
+    climb = 0.0f;
+    if (buttons & 4) {
+        climb = 1.0f;
     }
-    if (btn & 1) {
-        f20 -= 1.0f;
+    if (buttons & 1) {
+        climb -= 1.0f;
     }
-    if (btn & 0x40) {
-        f20 += 1.0f;
+    if (buttons & 0x40) {
+        climb += 1.0f;
     }
-    if (btn & 0x80) {
-        f20 -= 1.0f;
+    if (buttons & 0x80) {
+        climb -= 1.0f;
     }
-    if (1.0f < f20) {
-        f20 = 1.0f;
+    if (1.0f < climb) {
+        climb = 1.0f;
     }
-    if (f20 < -1.0f) {
-        f20 = -1.0f;
+    if (climb < -1.0f) {
+        climb = -1.0f;
     }
-    if (o->f384 != 0 && p3 != 0 && p3->f320 > 0) {
-        f5 = 0.0f;
-        f20 = 0.0f;
-        f21 = 0.0f;
-        f22 = 0.0f;
+    if (pvars->f384 != 0 && p3 != 0 && p3->f320 > 0) {
+        turn = 0.0f;
+        climb = 0.0f;
+        thrust = 0.0f;
+        strafe = 0.0f;
     }
 
-    d = (f20 + 1.0f) * 0.5f * 0.087266475f + 0.052359879f - o->f390;
+    d = (climb + 1.0f) * 0.5f * 0.087266475f + 0.052359879f - pvars->f390;
     if (0.0034906587f < d) {
         d = 0.0034906587f;
     } else if (d < -0.0034906587f) {
         d = -0.0034906587f;
     }
-    o->f390 = o->f390 + d;
-    f22 *= 0.008f;
-    f5 *= 0.0029321532f;
-    f21 *= 0.014f;
-    if (0.0f < f20) {
-        f20 *= 0.014f;
+    pvars->f390 = pvars->f390 + d;
+    strafe *= 0.008f;
+    turn *= 0.0029321532f;
+    thrust *= 0.014f;
+    if (0.0f < climb) {
+        climb *= 0.014f;
     } else {
-        f20 *= 0.014f;
+        climb *= 0.014f;
     }
-    x = func_0038DAB8(o->f2A8, f5);
-    o->f2A8 = x;
+    x = func_0038DAB8(pvars->f2A8, turn);
+    pvars->f2A8 = x;
     if (0.20943952f < x) {
-        o->f2A8 = 0.20943952f;
+        pvars->f2A8 = 0.20943952f;
     } else if (x < -0.20943952f) {
-        o->f2A8 = -0.20943952f;
+        pvars->f2A8 = -0.20943952f;
     }
-    if (o->f3BC != 0) {
-        a->fF8 = func_0038DAB8(a->fF8, o->f2A8);
+    if (pvars->f3BC != 0) {
+        moby->fF8 = func_0038DAB8(moby->fF8, pvars->f2A8);
     }
-    lv60.x = f21;
-    lv60.y = f22;
-    lv60.z = f20;
+    lv60.x = thrust;
+    lv60.y = strafe;
+    lv60.z = climb;
     qzero(&q80);
-    q80.z = a->fF8;
+    q80.z = moby->fF8;
     func_0038D328(m70, &q80);
-    f22 = 0.48000002f;
+    strafe = 0.48000002f;
     func_0038D028(&lv60, &lv60, m70);
     {
         vu0_q qa, qb, qr;
-        __asm__("lqc2 %0, %1" : "=j"(qa) : "m"(o->v290));
+        __asm__("lqc2 %0, %1" : "=j"(qa) : "m"(pvars->v290));
         __asm__("lqc2 %0, %1" : "=j"(qb) : "m"(lv60));
         __asm__("vadd.xyz %0, %1, %2" : "=j"(qr) : "j"(qa), "j"(qb));
-        __asm__("sqc2 %1, %0" : "=m"(o->v290) : "j"(qr));
+        __asm__("sqc2 %1, %0" : "=m"(pvars->v290) : "j"(qr));
         *(vu0_q *)&tmp = qr;
     }
-    f21 = func_0038CED8(vec);
-    if (f22 < f21) {
-        f20 = f22 / f21;
-        o->v290.x *= f20;
-        o->v290.y *= f20;
-        f21 = f22;
+    thrust = func_0038CED8(vec);
+    if (strafe < thrust) {
+        climb = strafe / thrust;
+        pvars->v290.x *= climb;
+        pvars->v290.y *= climb;
+        thrust = strafe;
     }
-    o->f384->f310 = f21;
-    x2 = o->v290.z;
+    pvars->f384->f310 = thrust;
+    x2 = pvars->v290.z;
     if (0.28000003f < x2) {
-        o->v290.z = 0.28000003f;
+        pvars->v290.z = 0.28000003f;
     } else if (x2 < -0.28000003f) {
-        o->v290.z = -0.28000003f;
+        pvars->v290.z = -0.28000003f;
     }
-    o->f384->q270 = *(u128_005446C0 *)&o->v290;
-    res = func_L39_00543AA8(a);
+    pvars->f384->q270 = *(u128_005446C0 *)&pvars->v290;
+    hit = func_L39_00543AA8(moby);
 
-    if (o->f3BC != 0) {
-        f5 = (o->f394 - o->f39C) * -0.8f;
+    if (pvars->f3BC != 0) {
+        turn = (pvars->f394 - pvars->f39C) * -0.8f;
     } else {
-        f5 = (o->f39C - o->f394) * -0.8f;
+        turn = (pvars->f39C - pvars->f394) * -0.8f;
     }
-    func_L01_00448728(&o->f2B0, f5, &o->f2A0, 0.01008f, 0.28800002f, 0.024434611f, 0);
-    if (0.3f < o->f2B0) {
-        o->f2B0 = 0.3f;
+    func_L01_00448728(&pvars->f2B0, turn, &pvars->f2A0, 0.01008f, 0.28800002f, 0.024434611f, 0);
+    if (0.3f < pvars->f2B0) {
+        pvars->f2B0 = 0.3f;
     }
-    if (o->f2B0 < -0.3f) {
-        o->f2B0 = -0.3f;
+    if (pvars->f2B0 < -0.3f) {
+        pvars->f2B0 = -0.3f;
     }
-    if (o->f3BC != 0) {
-        a->fF0 = o->f2B0;
+    if (pvars->f3BC != 0) {
+        moby->fF0 = pvars->f2B0;
     }
 
     pitch = pad->f104;
-    g2 = o->f384;
+    g2 = pvars->f384;
     if (g2 != 0 && g2->f2D8 != 0 && g2->f2D8->f320 > 0) {
         pitch = 0.0f;
     }
-    o->f350 = o->f350 + pitch * -0.012f * f23;
-    if (hi * 0.017453292f < o->f350) {
-        o->f350 = hi * 0.017453292f;
+    pvars->f350 = pvars->f350 + pitch * -0.012f * look_sign;
+    if (max_pitch_deg * 0.017453292f < pvars->f350) {
+        pvars->f350 = max_pitch_deg * 0.017453292f;
     }
-    if (o->f350 < -lo * 0.017453292f) {
-        o->f350 = -lo * 0.017453292f;
+    if (pvars->f350 < -min_pitch_deg * 0.017453292f) {
+        pvars->f350 = -min_pitch_deg * 0.017453292f;
     }
-    if (o->f3BC != 0) {
-        a->fF4 = o->f350;
-        if (o->f3BC != 0) {
+    if (pvars->f3BC != 0) {
+        moby->fF4 = pvars->f350;
+        if (pvars->f3BC != 0) {
             func_0038D028(&lv50, vec, m0);
         }
     }
-    f5 = (lv50.x - lv40.x) * 45.0f;
-    f21 = 0.008f;
-    if (fabs_asm(f5) <= 0.001f) {
-        f21 = 0.000800000038f;
+    turn = (lv50.x - lv40.x) * 45.0f;
+    thrust = 0.008f;
+    if (fabs_asm(turn) <= 0.001f) {
+        thrust = 0.000800000038f;
     }
-    func_L01_00448728(&o->f2B4, f5, &o->f2A4, f21 * 1.44f, 0.28800002f, 0.034906588f, 0);
-    if (0.55f < o->f2B4) {
-        o->f2B4 = 0.55f;
+    func_L01_00448728(&pvars->f2B4, turn, &pvars->f2A4, thrust * 1.44f, 0.28800002f, 0.034906588f, 0);
+    if (0.55f < pvars->f2B4) {
+        pvars->f2B4 = 0.55f;
     }
-    if (o->f2B4 < -0.5f) {
-        o->f2B4 = -0.5f;
+    if (pvars->f2B4 < -0.5f) {
+        pvars->f2B4 = -0.5f;
     }
-    if (o->f3BC != 0) {
-        a->fF4 = func_0038DAB8(a->fF4, o->f2B4);
+    if (pvars->f3BC != 0) {
+        moby->fF4 = func_0038DAB8(moby->fF4, pvars->f2B4);
     }
-    return res;
+    return hit;
 }
 /* localdecomp:end func_L39_005446C0 */
 
@@ -396,31 +402,33 @@ extern f32 D_L39_0024AF1C;
 __asm__(".extern D_L39_0024AF20, 4");
 extern f32 D_L39_0024AF20;
 
-void func_L39_00544DF8(u8 *a0) {
-    u8 *st = *(u8 **)(a0 + 0x68);
-    f32 a;
-    f32 b;
-    f32 s;
+/* Spawns the exhaust particles of a vehicle: three streams from each of its two nozzle points (6
+   and 7), thrown faster the faster it moves. */
+void func_L39_00544DF8(u8 *moby) {
+    u8 *pvars = *(u8 **)(moby + 0x68);
+    f32 yaw;
+    f32 pitch;
+    f32 speed_scale;
     s32 i;
-    s32 k;
-    V_00544DF8 vec;
+    s32 color_row;
+    V_00544DF8 particle_velocity;
     V_00544DF8 v1;
     V_00544DF8 v2;
     V_00544DF8 v3;
     V_00544DF8 v4;
 
-    a = func_0038DB00(*(f32 *)(a0 + 0xF4), *(f32 *)(st + 0x2C4));
-    b = *(f32 *)(st + 0x2C8);
-    *(u128_00544DF8 *)&vec = 0;
-    s = *(f32 *)(*(u8 **)(st + 0x384) + 0x310) / 0.48000002f;
-    if (s > 1.0f) {
-        s = 1.0f;
-    } else if (s < 0.5f) {
-        s = 0.5f;
+    yaw = func_0038DB00(*(f32 *)(moby + 0xF4), *(f32 *)(pvars + 0x2C4));
+    pitch = *(f32 *)(pvars + 0x2C8);
+    *(u128_00544DF8 *)&particle_velocity = 0;
+    speed_scale = *(f32 *)(*(u8 **)(pvars + 0x384) + 0x310) / 0.48000002f;
+    if (speed_scale > 1.0f) {
+        speed_scale = 1.0f;
+    } else if (speed_scale < 0.5f) {
+        speed_scale = 0.5f;
     }
-    k = 0;
+    color_row = 0;
     for (i = 0; i < 2; i++) {
-        func_003C2F58(a0, i == 0 ? 6 : 7, &v1);
+        func_003C2F58(moby, i == 0 ? 6 : 7, &v1);
         v1.v[3] = 0.0f;
         *(u128_00544DF8 *)&v2 = *(u128_00544DF8 *)&v1;
         *(u128_00544DF8 *)&v3 = *(u128_00544DF8 *)&v1;
@@ -428,12 +436,12 @@ void func_L39_00544DF8(u8 *a0) {
         func_003C4C18(&v2, D_L39_0024AF10);
         func_003C4C18(&v3, D_L39_0024AF10);
         func_003C4C18(&v4, D_L39_0024AF10);
-        func_00382760(&vec, -(func_L39_005B4410(D_L39_0024AF14, D_L39_0024AF18) * 0.020000001f) * s, b, a);
-        func_L39_005CF720(a0, &v2, &vec, &D_L39_0024AEE0[k][0], 1);
-        func_0038CE20(&vec, &vec, func_L39_005B4410(D_L39_0024AF1C, D_L39_0024AF20));
-        func_L39_005CF720(a0, &v3, &vec, &D_L39_0024AEE0[k][1], 1);
-        func_0038CE20(&vec, &vec, func_L39_005B4410(D_L39_0024AF1C, D_L39_0024AF20));
-        func_L39_005CF720(a0, &v4, &vec, &D_L39_0024AEE0[k][2], 1);
+        func_00382760(&particle_velocity, -(func_L39_005B4410(D_L39_0024AF14, D_L39_0024AF18) * 0.020000001f) * speed_scale, pitch, yaw);
+        func_L39_005CF720(moby, &v2, &particle_velocity, &D_L39_0024AEE0[color_row][0], 1);
+        func_0038CE20(&particle_velocity, &particle_velocity, func_L39_005B4410(D_L39_0024AF1C, D_L39_0024AF20));
+        func_L39_005CF720(moby, &v3, &particle_velocity, &D_L39_0024AEE0[color_row][1], 1);
+        func_0038CE20(&particle_velocity, &particle_velocity, func_L39_005B4410(D_L39_0024AF1C, D_L39_0024AF20));
+        func_L39_005CF720(moby, &v4, &particle_velocity, &D_L39_0024AEE0[color_row][2], 1);
     }
 }
 /* localdecomp:end func_L39_00544DF8 */
@@ -495,14 +503,17 @@ extern void func_0038D750(void *, s32, f32);
 extern f32 func_L01_00448728(f32 *pos, f32 target, f32 *vel, f32 a, f32 b, f32 c, s32 mode);
 extern void func_003C3FC0(void *, void *);
 
-void func_L39_00545028(u8 *a) {
-    O_00545028 *o = *(O_00545028 **)(a + 0x68);
-    P_00545028 *p;
-    Q_00545028 *q;
+/* Animates a vehicle's movable joints from the driver's pad: eases two pairs of joint angles
+   toward targets set by the sticks, springs the body joint, and spawns the exhaust while there
+   is a driver record. */
+void func_L39_00545028(u8 *moby) {
+    O_00545028 *pvars = *(O_00545028 **)(moby + 0x68);
+    P_00545028 *driver;
+    Q_00545028 *pad;
     P_00545028 *r;
-    f32 x = 0.0f;
-    f32 y = 0.0f;
-    f32 z = 0.0f;
+    f32 left_target = 0.0f;
+    f32 right_target = 0.0f;
+    f32 roll_target = 0.0f;
     f32 f;
     f32 m;
     f32 d;
@@ -512,42 +523,42 @@ void func_L39_00545028(u8 *a) {
     f32 t;
     f32 v;
 
-    if (o->f384 != 0) {
-        p = o->f384->f2D8;
-        if (p != 0) {
-            q = p->f2534;
+    if (pvars->f384 != 0) {
+        driver = pvars->f384->f2D8;
+        if (driver != 0) {
+            pad = driver->f2534;
         }
-        if (o->f384->f2D8 == 0) {
-            func_003C4138(&o->f390, 0.05235988f, 0.0034906587f);
+        if (pvars->f384->f2D8 == 0) {
+            func_003C4138(&pvars->f390, 0.05235988f, 0.0034906587f);
         } else {
-            f = p->f110;
+            f = driver->f110;
             m = fabs_asm(f);
-            if (o->f384 != 0 && p != 0 && p->f320 > 0) {
+            if (pvars->f384 != 0 && driver != 0 && driver->f320 > 0) {
                 f = 0.0f;
             }
             if (f > 0.0f) {
-                y = m * -0.6f;
+                right_target = m * -0.6f;
             } else if (f < 0.0f) {
-                x = m * -0.6f;
+                left_target = m * -0.6f;
             }
-            z = f * 0.3f;
+            roll_target = f * 0.3f;
 
-            f = o->f384->f2D8->f114;
-            if (o->f384 != 0 && o->f384->f2D8 != 0 && o->f384->f2D8->f320 > 0) {
+            f = pvars->f384->f2D8->f114;
+            if (pvars->f384 != 0 && pvars->f384->f2D8 != 0 && pvars->f384->f2D8->f320 > 0) {
                 f = 0.0f;
             }
             m = fabs_asm(f);
             if (f > 0.0f) {
                 d = m * 0.5f;
-                y += d;
-                x += d;
+                right_target += d;
+                left_target += d;
             } else if (f < 0.0f) {
                 d = m * -0.6f;
-                y += d;
-                x += d;
+                right_target += d;
+                left_target += d;
             }
 
-            r = o->f384->f2D8;
+            r = pvars->f384->f2D8;
             b = D_001A5810.fA4[r->f2544];
             sgn = 1.0f;
             if (D_001A5930[b][r->f2544] != 0) {
@@ -556,58 +567,58 @@ void func_L39_00545028(u8 *a) {
             if (b == 0) {
                 sgn = 1.0f;
             }
-            f = q->f100 * sgn;
-            if (o->f384 != 0 && o->f384->f2D8 != 0 && o->f384->f2D8->f320 > 0) {
+            f = pad->f100 * sgn;
+            if (pvars->f384 != 0 && pvars->f384->f2D8 != 0 && pvars->f384->f2D8->f320 > 0) {
                 f = 0.0f;
             }
             m = fabs_asm(f);
             if (f > 0.0f) {
-                y += m * -0.6f;
-                x += m * 0.5f;
+                right_target += m * -0.6f;
+                left_target += m * 0.5f;
             } else if (f < 0.0f) {
-                y += m * 0.5f;
-                x += m * -0.6f;
+                right_target += m * 0.5f;
+                left_target += m * -0.6f;
             }
-            if (y > 0.5f) {
-                y = 0.5f;
+            if (right_target > 0.5f) {
+                right_target = 0.5f;
             }
-            if (y < -0.6f) {
-                y = -0.6f;
+            if (right_target < -0.6f) {
+                right_target = -0.6f;
             }
-            if (x > 0.5f) {
-                x = 0.5f;
+            if (left_target > 0.5f) {
+                left_target = 0.5f;
             }
-            if (x < -0.6f) {
-                x = -0.6f;
+            if (left_target < -0.6f) {
+                left_target = -0.6f;
             }
-            z += f * 0.3f;
-            if (z > 0.3f) {
-                z = 0.3f;
+            roll_target += f * 0.3f;
+            if (roll_target > 0.3f) {
+                roll_target = 0.3f;
             }
-            if (z < -0.3f) {
-                z = -0.3f;
+            if (roll_target < -0.3f) {
+                roll_target = -0.3f;
             }
-            if (o->f3BC == 0) {
-                t = y;
-                y = x;
-                x = t;
+            if (pvars->f3BC == 0) {
+                t = right_target;
+                right_target = left_target;
+                left_target = t;
             }
         }
-        func_L39_00544DF8(a);
+        func_L39_00544DF8(moby);
     }
     k = 0.03490659f;
-    o->f388 = func_0038DB00(o->f388, o->f390);
-    o->f38C = func_0038DAB8(o->f38C, o->f390);
-    func_0038D750(o->mA0, 2, o->f388);
-    func_0038D750(o->mE0, 2, o->f38C);
-    func_003C4138(&o->f394, y, k);
-    func_003C4138(&o->f39C, x, k);
-    func_0038D750(o->m120, 1, o->f394);
-    func_0038D750(o->m160, 1, o->f39C);
-    v = func_0038DAB8(o->f350, o->f2B4);
-    func_L01_00448728(&o->f2C4, -v, &o->f3A4, 0.028800001f, 0.21600002f, k, 0);
-    func_L01_00448728(&o->f2C8, o->f3BC != 0 ? -z : z, &o->f3A8, 0.011520001f, 0.28800002f, k, 0);
-    func_003C3FC0(o->m1A0, &o->f2C0);
-    o->m1E0[0] = o->m1A0[0];
+    pvars->f388 = func_0038DB00(pvars->f388, pvars->f390);
+    pvars->f38C = func_0038DAB8(pvars->f38C, pvars->f390);
+    func_0038D750(pvars->mA0, 2, pvars->f388);
+    func_0038D750(pvars->mE0, 2, pvars->f38C);
+    func_003C4138(&pvars->f394, right_target, k);
+    func_003C4138(&pvars->f39C, left_target, k);
+    func_0038D750(pvars->m120, 1, pvars->f394);
+    func_0038D750(pvars->m160, 1, pvars->f39C);
+    v = func_0038DAB8(pvars->f350, pvars->f2B4);
+    func_L01_00448728(&pvars->f2C4, -v, &pvars->f3A4, 0.028800001f, 0.21600002f, k, 0);
+    func_L01_00448728(&pvars->f2C8, pvars->f3BC != 0 ? -roll_target : roll_target, &pvars->f3A8, 0.011520001f, 0.28800002f, k, 0);
+    func_003C3FC0(pvars->m1A0, &pvars->f2C0);
+    pvars->m1E0[0] = pvars->m1A0[0];
 }
 /* localdecomp:end func_L39_00545028 */

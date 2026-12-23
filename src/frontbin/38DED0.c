@@ -37,12 +37,15 @@ __asm__(".extern D_001D5B3C, 4");
 __asm__(".extern D_001D5B30, 4");
 __asm__(".extern D_001D55E8, 4");
 extern void func_0038E150(s32);
+/* Uploads the palettes and textures of both fonts to video memory, records their block numbers
+   and reselects the current font. Does nothing when this was already done for the current value
+   of D_001D9BC8. */
 void func_0038DED0(void) {
     s32 i, j;
-    s32 o = D_001D5B34;
-    s32 v = D_001D9BC8_0038DED0;
-    if (o == v && D_001D5B38 && D_001D5B3C && D_001D5B30 == 0) return;
-    D_001D5B34 = v;
+    s32 uploaded_stamp = D_001D5B34;
+    s32 current_stamp = D_001D9BC8_0038DED0;
+    if (uploaded_stamp == current_stamp && D_001D5B38 && D_001D5B3C && D_001D5B30 == 0) return;
+    D_001D5B34 = current_stamp;
     D_001D5B30 = 0;
     for (i = 0; i < 2; i++) {
         for (j = 0; j < D_001D55D0_0038DED0[i]->n0; j++) {

@@ -23,20 +23,22 @@ extern void func_0038CF68(void *, void *, f32);
 extern void func_0038CE20(void *, void *, f32);
 extern void func_0038CE90(void *, void *, void *);
 
-void func_L39_0056F660(u8 *a0) {
-    vu0_v4 dir;
-    vu0_v4 v10;
-    u8 *q;
-    St_0056F660 *st = &D_L39_0024DE80[*(s32 *)(a0 + 0x94)].st;
+/* Places a camera object 1.6 units from the hero along the up axis of the moby held by the
+   camera, and builds its basis from that axis and the previous camera object's first row. */
+void func_L39_0056F660(u8 *camera_object) {
+    vu0_v4 up;
+    vu0_v4 up_offset;
+    u8 *prev_forward;
+    St_0056F660 *hero_copy = &D_L39_0024DE80[*(s32 *)(camera_object + 0x94)].st;
 
-    func_0038CF68(&dir, st->obj + 0xE0, 1.0f);
-    func_0038CE20(&v10, &dir, 1.6f);
-    vec_add_ba(a0 + 0x30, &st->pos, &v10);
-    q = D_L39_0024DE80[*(s32 *)(a0 + 0x94)].p54;
-    *(vu0_v4 *)(a0 + 0x20) = dir;
-    func_0038CE90(a0 + 0x10, q, &dir);
-    func_0038CF68(a0 + 0x10, a0 + 0x10, 1.0f);
-    func_0038CE90(a0, &dir, a0 + 0x10);
-    *(vu0_v4 *)(a0 + 0x40) = *(vu0_v4 *)a0;
+    func_0038CF68(&up, hero_copy->obj + 0xE0, 1.0f);
+    func_0038CE20(&up_offset, &up, 1.6f);
+    vec_add_ba(camera_object + 0x30, &hero_copy->pos, &up_offset);
+    prev_forward = D_L39_0024DE80[*(s32 *)(camera_object + 0x94)].p54;
+    *(vu0_v4 *)(camera_object + 0x20) = up;
+    func_0038CE90(camera_object + 0x10, prev_forward, &up);
+    func_0038CF68(camera_object + 0x10, camera_object + 0x10, 1.0f);
+    func_0038CE90(camera_object, &up, camera_object + 0x10);
+    *(vu0_v4 *)(camera_object + 0x40) = *(vu0_v4 *)camera_object;
 }
 /* localdecomp:end func_L39_0056F660 */

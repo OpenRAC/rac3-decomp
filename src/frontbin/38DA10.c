@@ -9,7 +9,7 @@ ASM_FUNC("asm/handwritten", func_0038DA64);
 
 /* localdecomp:start func_0038DA68 */
 /* interpolates two 3x4 matrices: out = a * (1 - t) + b * t, row by row */
-void func_0038DA68(void *out, void *a, void *b, f32 t) {
+void func_0038DA68(void *out, void *from, void *to, f32 t) {
     __asm__ __volatile__(
         ".set noat\n"
         "mfc1 $at, %3\n"
@@ -32,7 +32,7 @@ void func_0038DA68(void *out, void *a, void *b, f32 t) {
         "sqc2 $vf1, 0(%0)\n"
         "sqc2 $vf2, 16(%0)\n"
         "sqc2 $vf3, 32(%0)\n"
-        : : "r"(out), "r"(a), "r"(b), "f"(t) : "vf1", "vf2", "vf3", "vf4", "vf5", "vf6", "vf7", "memory");
+        : : "r"(out), "r"(from), "r"(to), "f"(t) : "vf1", "vf2", "vf3", "vf4", "vf5", "vf6", "vf7", "memory");
 }
 /* localdecomp:end func_0038DA68 */
 

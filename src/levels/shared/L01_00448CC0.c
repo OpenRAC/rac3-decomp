@@ -2,55 +2,59 @@
 #include "vu0.h"
 
 /* localdecomp:start func_L01_00448CC0 */
+/* Packs four color channels given as 0 to 1 floats into an RGBA word, red in the lowest byte. */
 u32 func_L01_00448CC0(f32 r, f32 g, f32 b, f32 a) {
-    u32 gv = ((s32)(g * 255.0f) & 0xff) << 8;
-    return ((s32)(r * 255.0f) & 0xff) | gv | (((s32)(b * 255.0f) & 0xff) << 16) | (((s32)(a * 255.0f) & 0xff) << 24);
+    u32 green_bits = ((s32)(g * 255.0f) & 0xff) << 8;
+    return ((s32)(r * 255.0f) & 0xff) | green_bits | (((s32)(b * 255.0f) & 0xff) << 16) | (((s32)(a * 255.0f) & 0xff) << 24);
 }
 /* localdecomp:end func_L01_00448CC0 */
 
 /* localdecomp:start func_L01_00448D28 */
-/* from rac2-decomp's func_002AAF40, renamed */
-void func_L01_00448D28(int *a, int *b, int *c, int mask) {
+/* Swaps pairs of three values according to mask: bit 0 the first and second, bit 1 the second
+   and third, bit 2 the third and first, in that order. From rac2-decomp's func_002AAF40. */
+void func_L01_00448D28(int *first, int *second, int *third, int mask) {
     int x, y;
-    if (mask & 1) { x = *b; y = *a; *a = x; *b = y; }
-    if (mask & 2) { x = *c; y = *b; *b = x; *c = y; }
-    if (mask & 4) { x = *a; y = *c; *c = x; *a = y; }
+    if (mask & 1) { x = *second; y = *first; *first = x; *second = y; }
+    if (mask & 2) { x = *third; y = *second; *second = x; *third = y; }
+    if (mask & 4) { x = *first; y = *third; *third = x; *first = y; }
 }
 /* localdecomp:end func_L01_00448D28 */
 
 /* localdecomp:start func_L01_00448D88 */
 extern void func_L01_00448D28(s32 *r, s32 *g, s32 *b, s32 a3);
-u32 func_L01_00448D88(u32 c, s32 a1) {
+/* Returns an RGBA color with its red, green and blue swapped as the mask says; alpha is kept. */
+u32 func_L01_00448D88(u32 colour, s32 mask) {
     s32 r;
     s32 g;
     s32 b;
     u32 a;
-    if (a1 == 0) {
-        return c;
+    if (mask == 0) {
+        return colour;
     }
-    r = c & 0xff;
-    g = (s32)(c & 0xff00) >> 8;
-    b = (c >> 16) & 0xff;
-    a = c >> 24;
-    func_L01_00448D28(&r, &g, &b, a1);
+    r = colour & 0xff;
+    g = (s32)(colour & 0xff00) >> 8;
+    b = (colour >> 16) & 0xff;
+    a = colour >> 24;
+    func_L01_00448D28(&r, &g, &b, mask);
     return (a << 24) | (b << 16) | (g << 8) | r;
 }
 /* localdecomp:end func_L01_00448D88 */
 
 /* localdecomp:start func_L01_00448E10 */
 extern void func_0038CF68(f32 *, f32 *, f32);
-void func_L01_00448E10(f32 (*m)[4]) {
-    f32 v[4] __attribute__((aligned(16)));
+/* Normalizes the three columns of a matrix's 3x3 part in place. */
+void func_L01_00448E10(f32 (*matrix)[4]) {
+    f32 column[4] __attribute__((aligned(16)));
     s32 i;
     s32 j;
     for (i = 0; i < 3; i++) {
-        v[3] = 0.0f;
+        column[3] = 0.0f;
         for (j = 0; j < 3; j++) {
-            v[j] = m[j][i];
+            column[j] = matrix[j][i];
         }
-        func_0038CF68(v, v, 1.0f);
+        func_0038CF68(column, column, 1.0f);
         for (j = 0; j < 3; j++) {
-            m[j][i] = v[j];
+            matrix[j][i] = column[j];
         }
     }
 }
@@ -60,17 +64,19 @@ void func_L01_00448E10(f32 (*m)[4]) {
 extern void func_0038D5B0(void *, s32);
 extern void func_0038D028(void *, void *, void *);
 
-f32 func_L01_00448EC0(f32 *a0, s32 a1, f32 *a2, s32 a3) {
-    vu0_v4 d;
-    vu0_v4 r;
+/* Returns one component (axis) of the offset from a0 to a2, expressed through the matrix built
+   from a1. */
+f32 func_L01_00448EC0(f32 *origin, s32 matrix, f32 *point, s32 axis) {
+    vu0_v4 offset;
+    vu0_v4 local;
     vu0_v4 v;
     vu0_v4 u[3];
-    f32 *p = (f32 *)&r;
+    f32 *p = (f32 *)&local;
 
-    vec_sub_ab(&d, a2, a0);
-    func_0038D5B0(&v, a1);
-    func_0038D028(&r, &d, &v);
-    return p[a3];
+    vec_sub_ab(&offset, point, origin);
+    func_0038D5B0(&v, matrix);
+    func_0038D028(&local, &offset, &v);
+    return p[axis];
 }
 /* localdecomp:end func_L01_00448EC0 */
 
@@ -79,24 +85,27 @@ extern f32 func_0038CE68(void *, void *);
 extern void func_0038CE20(void *, void *, f32);
 extern void func_0038CF68(f32 *, f32 *, f32);
 
+/* Writes vector less amount times its component along axis, so amount 1 flattens it onto the
+   plane with that normal. */
 void func_L01_00448F30(vu0_v4 *out, vu0_v4 *vector, f32 *axis, f32 amount) {
     vu0_v4 scaled;
-    vu0_v4 unit;
-    f32 dot;
-    func_0038CF68((f32 *)&unit, axis, 1.0f);
-    dot = func_0038CE68(&unit, vector);
-    func_0038CE20(&scaled, &unit, dot * amount);
+    vu0_v4 direction;
+    f32 along;
+    func_0038CF68((f32 *)&direction, axis, 1.0f);
+    along = func_0038CE68(&direction, vector);
+    func_0038CE20(&scaled, &direction, along * amount);
     vec_sub_ab(out, vector, &scaled);
 }
 /* localdecomp:end func_L01_00448F30 */
 
 /* localdecomp:start func_L01_00448FB8 */
-s32 func_L01_00448FB8(u8 *p) {
-    s32 *q;
-    if (p == 0 || (q = *(s32 **)(p + 0x68)) == 0 || !(*(u16 *)(p + 0x34) & 0x20)) {
+/* Returns the word at pvar +0x14 of a moby that has pvars and mode flag 0x20, else 0. */
+s32 func_L01_00448FB8(u8 *moby) {
+    s32 *pvars;
+    if (moby == 0 || (pvars = *(s32 **)(moby + 0x68)) == 0 || !(*(u16 *)(moby + 0x34) & 0x20)) {
         return 0;
     }
-    return q[5];
+    return pvars[5];
 }
 /* localdecomp:end func_L01_00448FB8 */
 
@@ -104,37 +113,41 @@ s32 func_L01_00448FB8(u8 *p) {
 typedef struct { u8 pad[0x10]; s32 v; } Info;
 typedef struct { u8 pad[0x34]; u16 flags; u8 pad36[0x68 - 0x36]; Info *info; } Obj;
 
-/* from rac4-decomp's func_00476660 */
-s32 func_L01_00448FF0(Obj *o) {
-    if (o == 0) {
+/* Returns the word at +0x10 of the moby's pvar header when mode flag 0x20 is set, else 0 (also
+   for no moby). From rac4-decomp's func_00476660. */
+s32 func_L01_00448FF0(Obj *moby) {
+    if (moby == 0) {
         return 0;
     }
-    if (o->flags & 0x20) {
-        return o->info->v;
+    if (moby->flags & 0x20) {
+        return moby->info->v;
     }
     return 0;
 }
 /* localdecomp:end func_L01_00448FF0 */
 
 /* localdecomp:start func_L01_00449020 */
-s32 func_L01_00449020(u8 *a0) {
-    if (a0 == 0) {
+/* Returns the targeting block (pvar +0x0C) of a moby with mode flag 0x20, else 0. */
+s32 func_L01_00449020(u8 *moby) {
+    if (moby == 0) {
         return 0;
     }
-    if (*(u16 *)(a0 + 52) & 0x20) {
-        return *(s32 *)(*(u8 **)(a0 + 104) + 12);
+    if (*(u16 *)(moby + 52) & 0x20) {
+        return *(s32 *)(*(u8 **)(moby + 104) + 12);
     }
     return 0;
 }
 /* localdecomp:end func_L01_00449020 */
 
 /* localdecomp:start func_L01_00449050 */
-s32 func_L01_00449050(u8 *a0) {
-    if (a0 == 0) {
+/* Returns the block at pvar +0x2C of a moby with mode flag 0x20, probably its link in the
+   per-class object pools, else 0. */
+s32 func_L01_00449050(u8 *moby) {
+    if (moby == 0) {
         return 0;
     }
-    if (*(u16 *)(a0 + 52) & 0x20) {
-        return *(s32 *)(*(u8 **)(a0 + 104) + 44);
+    if (*(u16 *)(moby + 52) & 0x20) {
+        return *(s32 *)(*(u8 **)(moby + 104) + 44);
     }
     return 0;
 }

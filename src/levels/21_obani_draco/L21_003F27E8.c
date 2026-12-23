@@ -13,13 +13,15 @@ extern unsigned char D_0014271D[];
 __asm__(".extern D_0014271D, 16");
 extern int func_L01_0041A4F0(int a0, int a1);
 
-int func_L21_003F27E8(int a0, int a1) {
+/* Returns 1 when func_L01_0041A4F0 does, for key 0x67 when D_0014271D is set, or when the key's
+   entry in the table D_L21_002DA0C0 names a1 or has its flag in D_001D5570 set; otherwise 0. */
+int func_L21_003F27E8(int key, int slot) {
     int i;
-    if (func_L01_0041A4F0(a0, a1) != 0) return 1;
-    if (a0 == 0x67) return D_0014271D[0] != 0;
+    if (func_L01_0041A4F0(key, slot) != 0) return 1;
+    if (key == 0x67) return D_0014271D[0] != 0;
     for (i = 0; D_L21_002DA0C0[i].key != 0; i++) {
-        if (a0 == D_L21_002DA0C0[i].key) {
-            if (D_L21_002DA0C0[i].off == a1 || D_1D5570[D_L21_002DA0C0[i].off] != 0) return 1;
+        if (key == D_L21_002DA0C0[i].key) {
+            if (D_L21_002DA0C0[i].off == slot || D_1D5570[D_L21_002DA0C0[i].off] != 0) return 1;
             return 0;
         }
     }

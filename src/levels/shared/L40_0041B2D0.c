@@ -30,10 +30,10 @@ typedef struct {
 } SP_0041B2D0;
 
 typedef struct {
-    f32 f0;
+    f32 progress;
     f32 f4;
-    s32 w8;
-    s32 wC;
+    s32 progress_time;
+    s32 claim_progress;
     u8 pad10[4];
     s32 w14;
     f32 f18;
@@ -45,7 +45,7 @@ typedef struct {
     f32 f30;
     s32 w34;
     u8 pad38[0x18];
-    s32 w50;
+    s32 holder_index;
     u8 pad54[8];
     s32 w5C;
 } SV_0041B2D0;
@@ -85,43 +85,43 @@ void func_L40_0041B2D0(SM_0041B2D0 *moby, SMsg_0041B2D0 *event) {
     SP_0041B2D0 *player;
     s32 take_it;
     u8 release;
-    s32 a;
-    s32 b;
-    f32 f;
-    s32 g;
-    s32 h;
+    s32 player_index;
+    s32 claim_progress;
+    f32 progress;
+    s32 force;
+    s32 value;
 
     event_kind = event->w0 & 0xF;
     crank_vars = moby->vars;
     switch (event_kind) {
     case 1:
-        func_L39_00662B18(event, &a, 4);
-        func_L39_00662B18(event, &b, 4);
-        if (a == -1) {
-            if (b > crank_vars->wC) {
-                crank_vars->wC = b;
+        func_L39_00662B18(event, &player_index, 4);
+        func_L39_00662B18(event, &claim_progress, 4);
+        if (player_index == -1) {
+            if (claim_progress > crank_vars->claim_progress) {
+                crank_vars->claim_progress = claim_progress;
                 func_L40_0041B820(moby, 0);
             }
             break;
         }
         take_it = 0;
-        if (crank_vars->w50 == -1) {
+        if (crank_vars->holder_index == -1) {
             take_it = 1;
-        } else if (crank_vars->w50 != a) {
-            if (b > crank_vars->wC) {
+        } else if (crank_vars->holder_index != player_index) {
+            if (claim_progress > crank_vars->claim_progress) {
                 take_it = 1;
-            } else if (b == crank_vars->wC && a < crank_vars->w50) {
+            } else if (claim_progress == crank_vars->claim_progress && player_index < crank_vars->holder_index) {
                 take_it = 1;
             }
             if (take_it) {
                 func_L40_0041B820(moby, 0);
             }
         }
-        player = D_L40_00249330[a];
+        player = D_L40_00249330[player_index];
         if (take_it && player != 0) {
-            crank_vars->wC = b;
+            crank_vars->claim_progress = claim_progress;
             crank_vars->w14 = 0;
-            crank_vars->w50 = player->w2544;
+            crank_vars->holder_index = player->w2544;
             player->vt->fn34(player, 0x37, 1, 1, 1);
             moby->b30 = 0xFF;
             if (player->b1A14) {
@@ -139,34 +139,34 @@ void func_L40_0041B2D0(SM_0041B2D0 *moby, SMsg_0041B2D0 *event) {
                 func_L01_004450F0(moby, 3, -1);
             }
             crank_vars->w24 = 0;
-            crank_vars->f18 = crank_vars->f0 * (crank_vars->f30 * 6.28318548f);
+            crank_vars->f18 = crank_vars->progress * (crank_vars->f30 * 6.28318548f);
         } else {
             moby->b30 = 0x20;
         }
         break;
     case 0:
-        func_L39_00662B18(event, &f, 4);
-        func_L39_00662B18(event, &g, 4);
-        func_L39_00662B18(event, &h, 4);
+        func_L39_00662B18(event, &progress, 4);
+        func_L39_00662B18(event, &force, 4);
+        func_L39_00662B18(event, &value, 4);
         func_L39_00662B18(event, &release, 1);
         if (release) {
             func_L40_0041B820(moby, 0);
         }
-        if (crank_vars->w8 < (s32)(event->w4 + (event->w0 >> 13))) {
-            SP_0041B2D0 *q = 0;
-            if (crank_vars->w50 >= 0) {
-                q = D_L40_00249330[crank_vars->w50];
+        if (crank_vars->progress_time < (s32)(event->w4 + (event->w0 >> 13))) {
+            SP_0041B2D0 *holder = 0;
+            if (crank_vars->holder_index >= 0) {
+                holder = D_L40_00249330[crank_vars->holder_index];
             }
-            if (g != 0 || q == 0 || q->b1A14 == 0) {
-                crank_vars->f0 = f;
+            if (force != 0 || holder == 0 || holder->b1A14 == 0) {
+                crank_vars->progress = progress;
             }
-            crank_vars->w8 = event->w4 + (event->w0 >> 13);
-            crank_vars->f4 = f;
-            if (crank_vars->f0 == 0.0f || crank_vars->f0 == 1.0f) {
-                crank_vars->w5C = h;
+            crank_vars->progress_time = event->w4 + (event->w0 >> 13);
+            crank_vars->f4 = progress;
+            if (crank_vars->progress == 0.0f || crank_vars->progress == 1.0f) {
+                crank_vars->w5C = value;
             }
-            if (crank_vars->w34 != 0 && g != 0) {
-                if (crank_vars->f0 == 1.0f) {
+            if (crank_vars->w34 != 0 && force != 0) {
+                if (crank_vars->progress == 1.0f) {
                     func_L01_004450F0(moby, 5, -1);
                 } else if (moby->b20 == 5) {
                     func_L01_004450F0(moby, 1, -1);

@@ -25,28 +25,30 @@ typedef struct {
     u8 pad0[0x10];
     f32 x10;
     f32 x14;
-    f32 x18;
+    f32 z;
     f32 x1C;
     u8 pad20[0xF0 - 0x20];
-    f32 xF0;
+    f32 rot_x;
 } O_0035CA60;
 
-s32 func_L14_0035CA60(u8 *a0, u8 *a1) {
-    O_0035CA60 *o = (O_0035CA60 *)a0;
-    f32 t;
-    func_003C41A0((f32 *)(a1 + 0x14), a1 + 0xC, *(f32 *)(a1 + 0x10), D_L14_001DD6BC, D_L14_001DD6BC, D_L14_001DD6B8);
-    func_0038CE20((f32 *)(a0 + 0x10), a0 + 0xD0, *(f32 *)(a1 + 0x14));
-    vec_add_ab(a0 + 0x10, a0 + 0x10, a1 + 0x30);
-    t = fabs_asm(*(f32 *)(a1 + 0x14)) / D_L14_001DD6C0;
-    o->x18 += t * D_L14_001DD6C8;
-    o->xF0 = t * D_L14_001DD6C4;
-    if (fabs_asm(*(f32 *)(a1 + 0x10) - *(f32 *)(a1 + 0x14)) < D_L14_001DD6CC_0035CA60) {
-        *(f32 *)(a1 + 0x14) = *(f32 *)(a1 + 0x10);
-        func_0038CE20((f32 *)(a0 + 0x10), a0 + 0xD0, *(f32 *)(a1 + 0x14));
-        vec_add_ab(a0 + 0x10, a0 + 0x10, a1 + 0x30);
-        t = fabs_asm(*(f32 *)(a1 + 0x14)) / D_L14_001DD6C0;
-        o->x18 += t * D_L14_001DD6C8;
-        o->xF0 = t * D_L14_001DD6C4;
+/* Eases the carrier's travel towards its target distance and places it that far along its
+   forward axis from home, adding rise and tilt in proportion. Returns 1 once it has arrived. */
+s32 func_L14_0035CA60(u8 *moby, u8 *pvars) {
+    O_0035CA60 *carrier = (O_0035CA60 *)moby;
+    f32 fraction;
+    func_003C41A0((f32 *)(pvars + 0x14), pvars + 0xC, *(f32 *)(pvars + 0x10), D_L14_001DD6BC, D_L14_001DD6BC, D_L14_001DD6B8);
+    func_0038CE20((f32 *)(moby + 0x10), moby + 0xD0, *(f32 *)(pvars + 0x14));
+    vec_add_ab(moby + 0x10, moby + 0x10, pvars + 0x30);
+    fraction = fabs_asm(*(f32 *)(pvars + 0x14)) / D_L14_001DD6C0;
+    carrier->z += fraction * D_L14_001DD6C8;
+    carrier->rot_x = fraction * D_L14_001DD6C4;
+    if (fabs_asm(*(f32 *)(pvars + 0x10) - *(f32 *)(pvars + 0x14)) < D_L14_001DD6CC_0035CA60) {
+        *(f32 *)(pvars + 0x14) = *(f32 *)(pvars + 0x10);
+        func_0038CE20((f32 *)(moby + 0x10), moby + 0xD0, *(f32 *)(pvars + 0x14));
+        vec_add_ab(moby + 0x10, moby + 0x10, pvars + 0x30);
+        fraction = fabs_asm(*(f32 *)(pvars + 0x14)) / D_L14_001DD6C0;
+        carrier->z += fraction * D_L14_001DD6C8;
+        carrier->rot_x = fraction * D_L14_001DD6C4;
         return 1;
     }
     return 0;

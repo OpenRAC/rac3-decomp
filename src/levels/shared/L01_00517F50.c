@@ -24,23 +24,25 @@ extern void *func_003E6DE8(void *);
 extern Obj *func_003E6378(void *, s32);
 extern void func_003EF1B8(Obj *, s32);
 
-s32 func_L01_00517F50(s32 a0, s32 a1, s32 a2) {
-    s32 *g;
-    void *p;
-    Obj *o;
-    s32 r = 0;
+/* Sets a sprite element's sprite and then its halfword at +0x4A. Returns 1 for a sprite element
+   (type D_L01_001DC1B0), else 0. */
+s32 func_L01_00517F50(s32 element_id, s32 sprite, s32 value) {
+    s32 *manager;
+    void *ready_manager;
+    Obj *element;
+    s32 result = 0;
 
-    g = D_L01_001E15E0;
-    if (g[1] != 0) p = g;
-    else p = func_003E6C08();
-    o = func_003E6378(func_003E6DE8(p), a0);
-    if (o == 0 || o->vt->check(o, D_L01_001DC1B0) == 0) o = 0;
-    if (o != 0) {
-        func_003EF1B8(o, a1);
-        r = 1;
-        o->field_4A = a2;
+    manager = D_L01_001E15E0;
+    if (manager[1] != 0) ready_manager = manager;
+    else ready_manager = func_003E6C08();
+    element = func_003E6378(func_003E6DE8(ready_manager), element_id);
+    if (element == 0 || element->vt->check(element, D_L01_001DC1B0) == 0) element = 0;
+    if (element != 0) {
+        func_003EF1B8(element, sprite);
+        result = 1;
+        element->field_4A = value;
     }
-    return r;
+    return result;
 }
 /* localdecomp:end func_L01_00517F50 */
 
@@ -48,22 +50,24 @@ s32 func_L01_00517F50(s32 a0, s32 a1, s32 a2) {
 extern void func_003EFFA0(void *, u8, s32);
 extern s32 D_L01_001DC1E0;
 
-s32 func_L01_00518010(s32 a0, s32 a1) {
-    s32 *g;
-    void *p;
-    Obj *o;
-    Obj *q;
-    s32 r = 0;
+/* Turns shrink-to-fit on or off for a text element: when on, text wider than its width is scaled
+   down. Returns 1 for a text element, else 0. */
+s32 func_L01_00518010(s32 element_id, s32 on) {
+    s32 *manager;
+    void *ready_manager;
+    Obj *element;
+    Obj *text_element;
+    s32 result = 0;
 
-    g = D_L01_001E15E0;
-    if (g[1] != 0) p = g;
-    else p = func_003E6C08();
-    o = func_003E6378(func_003E6DE8(p), a0);
-    q = (o == 0 || o->vt->check(o, D_L01_001DC1E0) == 0) ? 0 : o;
-    if (q != 0) {
-        r = 1;
-        func_003EFFA0(q, 1, a1);
+    manager = D_L01_001E15E0;
+    if (manager[1] != 0) ready_manager = manager;
+    else ready_manager = func_003E6C08();
+    element = func_003E6378(func_003E6DE8(ready_manager), element_id);
+    text_element = (element == 0 || element->vt->check(element, D_L01_001DC1E0) == 0) ? 0 : element;
+    if (text_element != 0) {
+        result = 1;
+        func_003EFFA0(text_element, 1, on);
     }
-    return r;
+    return result;
 }
 /* localdecomp:end func_L01_00518010 */

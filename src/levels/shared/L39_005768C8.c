@@ -38,11 +38,14 @@ extern unsigned long func_L39_0059C910(int);
 extern void func_00397638(f32, f32, f32, f32, f32, s32, s32, long);
 extern void func_00389370(void);
 
+/* Draws the spinning icon in the corner for memory card activity and manages the prompts around
+   it: opens a memory card dialog when the card state calls for one, and keeps the icon up for 25
+   frames after the card stops being busy. */
 void func_L39_005768C8(void) {
-    s32 v;
-    s32 n;
-    f32 big;
-    f32 ang;
+    s32 icon_frames;
+    s32 spin_period;
+    f32 icon_size;
+    f32 angle;
 
     if ((u32)(D_001A43E0.f15C - 0xF) >= 2 && D_001A43E0.f164 != 0xF && D_L39_0024B808 == 0) {
         return;
@@ -59,8 +62,8 @@ void func_L39_005768C8(void) {
         }
         return;
     }
-    v = D_L39_0024B808;
-    if (v == -1) {
+    icon_frames = D_L39_0024B808;
+    if (icon_frames == -1) {
         if (D_001D5A18_sda != 0) {
             return;
         }
@@ -78,15 +81,15 @@ void func_L39_005768C8(void) {
         if ((u32)(D_001A43E0.f15C - 0xF) < 2 || D_001A43E0.f164 == 0xF) {
             D_L39_0024B808 = 0x19;
         } else {
-            D_L39_0024B808 = v - 1;
+            D_L39_0024B808 = icon_frames - 1;
         }
         func_L39_00589538(0);
-        n = 0x37;
-        big = 272.0f;
+        spin_period = 0x37;
+        icon_size = 272.0f;
         func_003A9440(0x47, 0x2004B);
         func_00396C60(func_00396968(0x755D, 0), 0x1A9, 0xFA, 0x40, 0x40, 0x80);
-        ang = (f32)(D_L39_0024B9C8 % n) * -6.2831855f / (f32)n;
-        func_00397638(7312.0f, 4512.0f, big, big, ang, 0x40, 0x40, func_L39_0059C910(func_00396968(0x755D, 1)));
+        angle = (f32)(D_L39_0024B9C8 % spin_period) * -6.2831855f / (f32)spin_period;
+        func_00397638(7312.0f, 4512.0f, icon_size, icon_size, angle, 0x40, 0x40, func_L39_0059C910(func_00396968(0x755D, 1)));
         func_00389370();
         if (D_L39_002403F8 != 3) {
             return;
@@ -113,17 +116,20 @@ extern void func_L39_005FC688(void);
 extern void func_L39_00578048(void);
 extern s32 func_00139E08(s32);
 
+/* Ends a frame with a wait for vertical sync, using the hardware timer to detect frames that
+   overrun their budget; a small state machine then redraws only every other wait, and counts
+   game frames. */
 void func_L39_00576B28(void) {
-    s32 limit;
-    s32 t;
+    s32 frame_budget;
+    s32 timer_count;
 
-    t = *(volatile s32 *)0x10000800; /* T0_COUNT */
-    limit = 0x2580;
+    timer_count = *(volatile s32 *)0x10000800; /* T0_COUNT */
+    frame_budget = 0x2580;
     if (D_001A5810[0] != 0) {
-        limit = 0x2D00;
+        frame_budget = 0x2D00;
     }
     if (D_001D6330_sda == 0) {
-        if (limit < t) {
+        if (frame_budget < timer_count) {
             D_001D6330_sda = 1;
             D_001D6334_sda = 0;
         }
@@ -133,7 +139,7 @@ void func_L39_00576B28(void) {
             D_001D6334_sda = 0;
         }
     } else if (D_001D6330_sda == 2) {
-        if (D_001D6334_sda >= 4 && !(limit < t)) {
+        if (D_001D6334_sda >= 4 && !(frame_budget < timer_count)) {
             D_001D6330_sda = 3;
             D_001D6334_sda = 0;
         }
@@ -147,7 +153,7 @@ void func_L39_00576B28(void) {
             D_L39_0024B9C8_00576B28 = D_L39_0024B9C8 + 1;
             return;
         } else if (D_001D6330_sda == 2) {
-            if (limit < t) {
+            if (frame_budget < timer_count) {
                 D_001D6334_sda = 0;
             }
             if (D_L39_00241128[0] == 0) {
@@ -177,13 +183,15 @@ extern void func_L39_005FC688(void);
 extern void func_L39_00578048(void);
 extern s32 func_00139E08(s32);
 
+/* End-of-frame step for game mode 2: if the frame overran its time budget, does an extra update
+   and draw, then updates rumble, waits for vertical sync and counts the frame. */
 void func_L39_00576CB0(void) {
-    s32 limit = 0x2580;
+    s32 frame_budget = 0x2580;
 
     if (D_001A5810[0] != 0) {
-        limit = 0x2D00;
+        frame_budget = 0x2D00;
     }
-    if (limit < *(volatile s32 *)0x10000800 /* T0_COUNT */ && D_L39_0025CF21[0] == 0) {
+    if (frame_budget < *(volatile s32 *)0x10000800 /* T0_COUNT */ && D_L39_0025CF21[0] == 0) {
         func_L01_00461818();
         func_L39_005FC688();
     }

@@ -122,33 +122,33 @@ extern void *func_0011D380(void *, const void *, u32);
 /* ssl3_send_client_key_exchange: Construct the client key exchange on ssl for the negotiated key
  * type. Return the write status or -1. */
 s32 func_L39_004C8110(SSL_004C8110 *ssl) {
-    u8 *p;
+    u8 *cursor;
     u8 *header;
-    u8 *q;
-    u8 *a;
-    s32 b;
-    s32 n;
-    unsigned long l;
+    u8 *length_field;
+    u8 *param_data;
+    s32 param_len;
+    s32 length;
+    unsigned long algorithms;
     s32 max;
-    unsigned long l2;
-    void *dh_srvr;
-    void *dh_clnt = 0;
+    unsigned long strength;
+    void *server_dh;
+    void *client_dh = 0;
     void *rsa;
     PKEY_004C8110 *pkey;
     u8 tmp_buf[0x30];
 
     if (ssl->state == 0x1180) {
-        l = ssl->s3->cipher->algorithms;
-        l2 = ssl->s3->cipher->algorithm2;
+        algorithms = ssl->s3->cipher->algorithms;
+        strength = ssl->s3->cipher->algorithm2;
         header = ssl->init_buf->data;
         max = ssl->init_buf->max;
-        p = header + 4;
-        if (l & 1) {
-            if ((l & 0x100000) && (s32)(l2 & 0xFF00) == 0x400 && ssl->session->cert->temporary_rsa != 0) {
+        cursor = header + 4;
+        if (algorithms & 1) {
+            if ((algorithms & 0x100000) && (s32)(strength & 0xFF00) == 0x400 && ssl->session->cert->temporary_rsa != 0) {
                 rsa = ssl->session->cert->temporary_rsa;
-            } else if ((l & 0x100000) && ssl->session->cert->rsa_1024 != 0) {
+            } else if ((algorithms & 0x100000) && ssl->session->cert->rsa_1024 != 0) {
                 rsa = ssl->session->cert->rsa_1024;
-            } else if (!(l & 0x100000) && ssl->session->cert->rsa_export != 0) {
+            } else if (!(algorithms & 0x100000) && ssl->session->cert->rsa_export != 0) {
                 rsa = ssl->session->cert->rsa_export;
             } else {
                 pkey = (PKEY_004C8110 *)func_L39_004BBDE0(ssl->session->cert->key_slots);
@@ -158,87 +158,87 @@ s32 func_L39_004C8110(SSL_004C8110 *ssl) {
                 }
                 rsa = pkey->rsa;
             }
-            q = p;
+            length_field = cursor;
             tmp_buf[0] = ssl->client_version >> 8;
             tmp_buf[1] = ssl->client_version;
             func_L39_004E4FC8(func_L39_004E5090(), &tmp_buf[2], 0x2E);
             ssl->session->master_key_length = 0x30;
             if (ssl->version > 0x300) {
-                p += 2;
+                cursor += 2;
             }
-            n = func_L39_004EA8A0(0x30, tmp_buf, p, rsa, 1);
+            length = func_L39_004EA8A0(0x30, tmp_buf, cursor, rsa, 1);
             if (ssl->options & 0x8000000) {
-                p[1]++;
+                cursor[1]++;
             }
             if (ssl->options & 0x10000000) {
                 tmp_buf[0] = 0x70;
             }
-            if (n <= 0) {
+            if (length <= 0) {
                 func_L39_004BC6C8(0x14, 0x99, 0x77, 0, 0);
                 goto err;
             }
             if (ssl->version > 0x300) {
-                q[0] = n >> 8;
-                q[1] = n;
-                n += 2;
+                length_field[0] = length >> 8;
+                length_field[1] = length;
+                length += 2;
             }
             ssl->session->master_key_length = ssl->method->enc->generate_master_secret(ssl, ssl->session->master_key, tmp_buf, sizeof(tmp_buf));
             if (ssl->session->master_key_length == 0) {
                 goto err;
             }
             func_0011D534(tmp_buf, 0, 0x30);
-        } else if (l & 0x16) {
-            if ((l & 0x100000) && ssl->session->cert->temporary_dh != 0) {
-                dh_srvr = ssl->session->cert->temporary_dh;
-            } else if (!(l & 0x100000) && ssl->session->cert->dh_export != 0) {
-                dh_srvr = ssl->session->cert->dh_export;
+        } else if (algorithms & 0x16) {
+            if ((algorithms & 0x100000) && ssl->session->cert->temporary_dh != 0) {
+                server_dh = ssl->session->cert->temporary_dh;
+            } else if (!(algorithms & 0x100000) && ssl->session->cert->dh_export != 0) {
+                server_dh = ssl->session->cert->dh_export;
             } else {
                 func_L39_004C9F50(ssl, 2, 0x28);
                 func_L39_004BC6C8(0x14, 0x99, 0xEE, 0, 0);
                 goto err;
             }
-            dh_clnt = func_L39_004DD5E0(dh_srvr);
-            if (dh_clnt == 0) {
+            client_dh = func_L39_004DD5E0(server_dh);
+            if (client_dh == 0) {
                 func_L39_004BC6C8(0x14, 0x99, 0x805, 0, 0);
                 goto err;
             }
-            if (func_L39_004DD4C0(dh_clnt) == 0) {
+            if (func_L39_004DD4C0(client_dh) == 0) {
                 func_L39_004BC6C8(0x14, 0x99, 0x805, 0, 0);
                 goto err;
             }
-            func_L39_004DD378(dh_srvr, 3, &a, &b);
-            if (func_L39_004DD520(p, &n, max - (p - header), a, b, dh_clnt) <= 0) {
+            func_L39_004DD378(server_dh, 3, &param_data, &param_len);
+            if (func_L39_004DD520(cursor, &length, max - (cursor - header), param_data, param_len, client_dh) <= 0) {
                 func_L39_004BC6C8(0x14, 0x99, 0x805, 0, 0);
                 goto err;
             }
-            ssl->session->master_key_length = ssl->method->enc->generate_master_secret(ssl, ssl->session->master_key, p, n);
+            ssl->session->master_key_length = ssl->method->enc->generate_master_secret(ssl, ssl->session->master_key, cursor, length);
             if (ssl->session->master_key_length == 0) {
                 goto err;
             }
-            func_0011D534(p, 0, n);
-            func_L39_004DD378(dh_clnt, 3, &a, &n);
-            p[0] = n >> 8;
-            p[1] = n;
-            func_0011D380(p + 2, a, n);
-            n += 2;
-            func_L39_004DD250(dh_clnt);
+            func_0011D534(cursor, 0, length);
+            func_L39_004DD378(client_dh, 3, &param_data, &length);
+            cursor[0] = length >> 8;
+            cursor[1] = length;
+            func_0011D380(cursor + 2, param_data, length);
+            length += 2;
+            func_L39_004DD250(client_dh);
         } else {
             func_L39_004C9F50(ssl, 2, 0x28);
             func_L39_004BC6C8(0x14, 0x99, 0x9D, 0, 0);
             goto err;
         }
         *(header++) = 0x10;
-        header[0] = n >> 16;
-        header[1] = n >> 8;
-        header[2] = n;
+        header[0] = length >> 16;
+        header[1] = length >> 8;
+        header[2] = length;
         ssl->state = 0x1181;
         ssl->init_off = 0;
-        ssl->init_num = n + 4;
+        ssl->init_num = length + 4;
     }
     return func_L39_004CA180((SSL_004C6BA0 *)ssl, 0x16);
 err:
-    if (dh_clnt != 0) {
-        func_L39_004DD250(dh_clnt);
+    if (client_dh != 0) {
+        func_L39_004DD250(client_dh);
     }
     return -1;
 }

@@ -600,6 +600,8 @@ extern Q_12FB68 D_15BD80_0012FB68;
 extern u8 D_15BB40[];
 
 /* localdecomp:start func_0012FC78 */
+/* Sends button mask 0xFFF to an open pad, probably switching on pressure-sensitive mode. Returns
+   the reply, or 0 if the port and slot is not open. */
 s32 func_0012FC78(s32 port, s32 slot) {
     if (D_15BB90_12FAB8[port][slot].open == 0) {
         return 0;

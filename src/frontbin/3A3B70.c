@@ -90,6 +90,7 @@ extern s32 func_12F918(s32, s32, u8 *);
 typedef struct { u8 pad[0x5C0]; } S_39E8E0;
 extern S_39E8E0 D_001CD0C0[];
 void func_003A3740(S_39E8E0 *);
+/* Polls all eight pad records at D_001CD0C0. */
 void func_003A3B70(void) {
     s32 i;
     for (i = 0; i < 8; i++) func_003A3740(&D_001CD0C0[i]);
@@ -100,15 +101,18 @@ void func_003A3B70(void) {
 typedef struct { u8 pad[0xA4]; u8 arr[1]; } S_143950;
 extern S_143950 D_143950;
 extern u8 D_001A71C4[];
-s32 func_003A3BB8(s32 a, s32 i) {
-    if (D_143950.arr[i] != 0 && D_001A71C4[0] == 0) {
-        switch (a) {
+/* Returns the button mask to use in place of the default mask `buttons`. When the option byte
+   for `option_index` is set (and D_001A71C4 is zero), 0x40 becomes 0x44, 4 becomes 1 and 8
+   becomes 2; otherwise the mask is unchanged. */
+s32 func_003A3BB8(s32 buttons, s32 option_index) {
+    if (D_143950.arr[option_index] != 0 && D_001A71C4[0] == 0) {
+        switch (buttons) {
         case 0x40: return 0x44;
         case 4: return 1;
         case 8: return 2;
         }
     }
-    return a;
+    return buttons;
 }
 /* localdecomp:end func_003A3BB8 */
 
@@ -123,16 +127,19 @@ extern void func_00382580(s32, f32, f32);
 extern s32 func_003D3CB0();
 extern void func_0038CE20(void *, void *, f32);
 
-void func_003A3C30(void *v, void *d) {
-    if (d == 0) {
-        d = D_00222400;
+/* Writes to out a random point 0.5 to 6 units from center (D_00222400, probably the camera
+   position, when center is 0). If the line from center to that point is blocked, the point is
+   pulled back to three quarters of the way to the hit. */
+void func_003A3C30(void *out, void *center) {
+    if (center == 0) {
+        center = D_00222400;
     }
-    func_00382580((s32)v, 0.5f, 6.0f);
-    vec_add_ab(v, v, d);
-    if (func_003D3CB0(d, v, 0x82, D_001A30F4[0], 0) != 0) {
-        vec_sub_ba(v, &D_00227660, d);
-        func_0038CE20(v, v, 0.75f);
-        vec_add_ba(v, v, d);
+    func_00382580((s32)out, 0.5f, 6.0f);
+    vec_add_ab(out, out, center);
+    if (func_003D3CB0(center, out, 0x82, D_001A30F4[0], 0) != 0) {
+        vec_sub_ba(out, &D_00227660, center);
+        func_0038CE20(out, out, 0.75f);
+        vec_add_ba(out, out, center);
     }
 }
 /* localdecomp:end func_003A3C30 */
@@ -145,20 +152,23 @@ extern void func_0038CE20_0039E9A0(void *, void *, f32);
 LINKER_REMNANT("asm/remnants", func_003A3CE8);
 
 /* localdecomp:start func_003A3CF0 */
-typedef struct { u8 pad[8]; s32 f8; s32 fC; u8 pad2[9]; u8 f19; } S_39EA60;
-s32 func_003A3CF0(f32 *op, void *c, f32 x, f32 lo, f32 hi) {
-    S_39EA60 *o = (S_39EA60 *)op;
-    s32 a = o->f8;
-    f32 t;
-    if ((o->f19 & 1) || c != 0) {
-        if (x <= lo) return o->fC;
-        if (hi <= x) return a;
-        t = hi - x;
-        return a + (s32)((t * t * (f32)(o->fC - a)) / ((hi - lo) * (hi - lo)));
+typedef struct { u8 pad[8]; s32 far_volume; s32 near_volume; u8 pad2[9]; u8 f19; } S_39EA60;
+/* Returns a sound entry's volume at distance: the near volume up to `near`, the far volume from
+   `far` on, and in between a linear blend, or a squared falloff if the entry's flag bit 0 or
+   use_squared is set. */
+s32 func_003A3CF0(f32 *entry_data, void *use_squared, f32 distance, f32 near, f32 far) {
+    S_39EA60 *entry = (S_39EA60 *)entry_data;
+    s32 far_volume = entry->far_volume;
+    f32 remaining;
+    if ((entry->f19 & 1) || use_squared != 0) {
+        if (distance <= near) return entry->near_volume;
+        if (far <= distance) return far_volume;
+        remaining = far - distance;
+        return far_volume + (s32)((remaining * remaining * (f32)(entry->near_volume - far_volume)) / ((far - near) * (far - near)));
     }
-    if (x <= lo) return o->fC;
-    if (!(hi <= x)) return a + (s32)(((hi - x) * (f32)(o->fC - a)) / (hi - lo));
-    return a;
+    if (distance <= near) return entry->near_volume;
+    if (!(far <= distance)) return far_volume + (s32)(((far - distance) * (f32)(entry->near_volume - far_volume)) / (far - near));
+    return far_volume;
 }
 /* localdecomp:end func_003A3CF0 */
 
@@ -166,12 +176,14 @@ s32 func_003A3CF0(f32 *op, void *c, f32 x, f32 lo, f32 hi) {
 extern s32 D_00222400[];
 extern f32 func_0038CF00(void *, void *);
 extern s32 func_003A3CF0(f32 *, void *, f32, f32, f32);
-typedef struct { s32 pad; f32 *q; } S_39EB38;
-s32 func_003A3DC8(S_39EB38 *p, void *a, void *b, void *c) {
-    f32 f;
-    if (b == 0) b = D_00222400;
-    f = func_0038CF00(a, b);
-    return func_003A3CF0(p->q, c, f, p->q[0], p->q[1]);
+typedef struct { s32 pad; f32 *entry; } S_39EB38;
+/* Returns the volume of the slot's sound entry as heard at listener (D_00222400 when 0) from
+   position, using the entry's first two floats as the near and far distances. */
+s32 func_003A3DC8(S_39EB38 *slot, void *position, void *listener, void *use_squared) {
+    f32 distance;
+    if (listener == 0) listener = D_00222400;
+    distance = func_0038CF00(position, listener);
+    return func_003A3CF0(slot->entry, use_squared, distance, slot->entry[0], slot->entry[1]);
 }
 /* localdecomp:end func_003A3DC8 */
 
@@ -183,16 +195,19 @@ extern void func_0038D028_003A3E28(V4_39EB98 *, V4_39EB98 *, V4_39EB98 *);
 extern f32 func_0038DAB8_003A3E28(f32, f32);
 extern f32 func_0038DB00(f32, f32);
 /* localdecomp:start func_003A3E28 */
-typedef struct { u8 pad[0x50]; f32 f50; } O_3A40E8;
+typedef struct { u8 pad[0x50]; f32 pan_angle; } O_3A40E8;
 typedef int u128_t __attribute__((mode(TI)));
-/* the same code as boot_elf's func_003A4228 */
-s32 func_003A3E28(O_3A40E8 *o, u128_t *pt) {
-    V4_39EB98 m[4];
+/* Returns the direction of position around the camera in degrees, for stereo panning. When a
+   horizontal length check on the vector w is under 2 (probably meant for sources very close by),
+   the angle moves at most 0.2 radians per call from the slot's previous one. Same code as
+   boot_elf's func_003A4228. */
+s32 func_003A3E28(O_3A40E8 *slot, u128_t *position) {
+    V4_39EB98 view[4];
     V4_39EB98 v[1];
     V4_39EB98 w[1];
     V4_39EB98 p[1];
-    f32 a, d;
-    func_0038D5B0(m, D_00222800);
+    f32 angle, delta;
+    func_0038D5B0(view, D_00222800);
     *(u128_t *)v = *(u128_t *)(D_00222800 - 0x380);
     {
         u128_t x;
@@ -201,23 +216,23 @@ s32 func_003A3E28(O_3A40E8 *o, u128_t *pt) {
         __asm__("sqc2 %1, %0" : "=m"(v[0]) : "j"(x));
     }
     v[0].w = 1.0f;
-    func_0038D028_003A3E28(&m[3], v, m);
-    *(u128_t *)p = *pt;
+    func_0038D028_003A3E28(&view[3], v, view);
+    *(u128_t *)p = *position;
     p[0].w = 1.0f;
-    func_0038D028_003A3E28(p, p, m);
-    a = -func_0038D160(p[0].x, p[0].y);
-    if (a < 0.0f) a += 6.2831855f;
+    func_0038D028_003A3E28(p, p, view);
+    angle = -func_0038D160(p[0].x, p[0].y);
+    if (angle < 0.0f) angle += 6.2831855f;
     if (func_0038CED8((f32 *)w) < 2.0f) {
-        if (o->f50 >= 0.0f) {
-            d = func_0038DB00(a, o->f50);
-            if (d > 0.2f) a = func_0038DAB8_003A3E28(o->f50, 0.2f);
-            else if (d < -0.2f) a = func_0038DB00(o->f50, 0.2f);
+        if (slot->pan_angle >= 0.0f) {
+            delta = func_0038DB00(angle, slot->pan_angle);
+            if (delta > 0.2f) angle = func_0038DAB8_003A3E28(slot->pan_angle, 0.2f);
+            else if (delta < -0.2f) angle = func_0038DB00(slot->pan_angle, 0.2f);
         }
-        o->f50 = a;
+        slot->pan_angle = angle;
     } else {
-        o->f50 = -1.0f;
+        slot->pan_angle = -1.0f;
     }
-    return a * 180.0f * 0.31830987f;
+    return angle * 180.0f * 0.31830987f;
 }
 /* localdecomp:end func_003A3E28 */
 
@@ -226,28 +241,30 @@ typedef struct { u8 p[0xC]; s32 fC; s32 f10; } T;
 extern T D_00143950_b;
 extern s32 D_1A30D0[];
 extern void func_0038CD28(void *, void *, s32);
+/* Rebuilds the sound group volumes from the two volume settings in D_00143950, keeping the old
+   ones, and sets a dirty bit for each of the first six groups that changed. */
 void func_003A3FE0(void) {
-    s32 *s = D_1A30D0;
-    s32 *d = s - 8;
-    s32 *a, *b, *q;
-    s32 i, x, y, t;
-    func_0038CD28(s, d, 0x20);
-    x = D_00143950_b.f10;
-    d[1] = D_00143950_b.fC;
-    d[2] = x;
-    d[5] = x * 25 / 32;
-    s[-8] = x * 7 / 10;
-    y = x * 6 / 10;
-    d[3] = y;
-    d[4] = y;
-    a = s;
-    b = d;
-    q = b;
+    s32 *previous = D_1A30D0;
+    s32 *volumes = previous - 8;
+    s32 *old_volume, *new_volume, *q;
+    s32 i, level, scaled, changed;
+    func_0038CD28(previous, volumes, 0x20);
+    level = D_00143950_b.f10;
+    volumes[1] = D_00143950_b.fC;
+    volumes[2] = level;
+    volumes[5] = level * 25 / 32;
+    previous[-8] = level * 7 / 10;
+    scaled = level * 6 / 10;
+    volumes[3] = scaled;
+    volumes[4] = scaled;
+    old_volume = previous;
+    new_volume = volumes;
+    q = new_volume;
     for (i = 0; i < 6; i++) {
-        t = (*a != *b);
-        q[0x6C8] |= t << i;
-        a++;
-        b++;
+        changed = (*old_volume != *new_volume);
+        q[0x6C8] |= changed << i;
+        old_volume++;
+        new_volume++;
     }
 }
 /* localdecomp:end func_003A3FE0 */
@@ -267,22 +284,24 @@ extern void func_13BF68(s32, V_3A4390 *);
 extern void func_003A3FE0_f(void);
 extern void func_003A5620(void);
 typedef int Q_3A4390 __attribute__((mode(TI)));
+/* Initializes the sound system: clears the listener history and the 52 slots, configures the IOP
+   sound library, then computes the group volumes and sends them. */
 void func_003A40D0(void) {
     s32 i;
-    u8 *p, *e;
-    s32 *q;
-    V_3A4390 v;
+    u8 *manager, *slot_base;
+    s32 *volumes;
+    V_3A4390 params;
     for (i = 0; i < 4; i++) {
         qzero(D_1A3100 + i * 0x10);
     }
-    p = D_1A30B0_f;
-    *(s32 *)(p + 0x48) = 0;
-    *(s32 *)(p + 0x4C) = 0;
-    e = p;
+    manager = D_1A30B0_f;
+    *(s32 *)(manager + 0x48) = 0;
+    *(s32 *)(manager + 0x4C) = 0;
+    slot_base = manager;
     for (i = 0x33; i >= 0; i--) {
-        *(s32 *)(e + 0xC0) = 0;
-        *(u8 *)(e + 0xD0) = 0;
-        e += 0x80;
+        *(s32 *)(slot_base + 0xC0) = 0;
+        *(u8 *)(slot_base + 0xD0) = 0;
+        slot_base += 0x80;
     }
     func_13B3F8(2);
     func_13BFE0(D_00143950_b_003A40D0.f8 == 0);
@@ -293,20 +312,20 @@ void func_003A40D0(void) {
     func_13C028(5, 0x18, 0x2F);
     func_13C028(6, 0x18, 0x2F);
     func_003A3FE0_f();
-    q = (s32 *)D_1A30B0_f;
-    func_13BF30(0, q[0]);
-    func_13BF30(1, q[1]);
-    func_13BF30(2, q[2]);
-    func_13BF30(3, q[3]);
-    func_13BF30(4, q[4]);
-    func_13BF30(5, q[5]);
-    func_13BF30(6, q[2]);
-    v.a = 6;
-    v.b = 0x3B;
-    v.c = 0x6666;
-    v.d = 0x8000;
-    v.e = 0x8000;
-    func_13BF68(0, &v);
+    volumes = (s32 *)D_1A30B0_f;
+    func_13BF30(0, volumes[0]);
+    func_13BF30(1, volumes[1]);
+    func_13BF30(2, volumes[2]);
+    func_13BF30(3, volumes[3]);
+    func_13BF30(4, volumes[4]);
+    func_13BF30(5, volumes[5]);
+    func_13BF30(6, volumes[2]);
+    params.a = 6;
+    params.b = 0x3B;
+    params.c = 0x6666;
+    params.d = 0x8000;
+    params.e = 0x8000;
+    func_13BF68(0, &params);
     func_003A5620();
 }
 /* localdecomp:end func_003A40D0 */
@@ -314,6 +333,7 @@ void func_003A40D0(void) {
 /* localdecomp:start func_003A4260 */
 extern s32 D_001685EC[];
 extern void func_0013CFC0(s32, s32);
+/* Calls func_0013CFC0 with 2 and the word at D_001685EC. */
 void func_003A4260(void) {
     func_0013CFC0(2, D_001685EC[0]);
 }
@@ -327,7 +347,7 @@ void func_003A4260(void) {
 #include "vu0.h"
 
 typedef struct { f32 x, y, z, w; } __attribute__((aligned(16))) V4_3A;
-typedef struct { u8 pad0[0x18]; u8 b18; u8 b19; s16 s1A; s32 s1C; } Info_3A;
+typedef struct { u8 pad0[0x18]; u8 b18; u8 b19; s16 sound_id; s32 bank_index; } Info_3A;
 typedef struct { u8 pad0[0x10]; V4_3A pos; u8 b20; u8 pad21[0xC0 - 0x21]; u8 mtx[0x40]; } Moby_3A;
 typedef struct {
     u32 handle;                 /* 0x00 */
@@ -337,15 +357,15 @@ typedef struct {
     u16 cnt;                    /* 0x0E */
     u8 state;                   /* 0x10 */
     u8 pad11[2];
-    u8 b13;                     /* 0x13 */
-    s32 s14;                    /* 0x14 */
-    s32 s18;                    /* 0x18 */
+    u8 serial;            /* 0x13 */
+    s32 pitch_bend;       /* 0x14 */
+    s32 pitch_mod;        /* 0x18 */
     Moby_3A *moby;        /* 0x1C */
     V4_3A pos;            /* 0x20 */
-    V4_3A offs;           /* 0x30 */
-    s32 s40;                    /* 0x40 */
+    V4_3A offset;         /* 0x30 */
+    s32 s40;              /* 0x40 */
     u8 pad44[8];
-    s32 s4C;                    /* 0x4C */
+    s32 sent_serial;                    /* 0x4C */
     u8 pad50[4];
     u8 b54[4];                  /* 0x54 */
     s32 flags;                  /* 0x58 */
@@ -356,19 +376,19 @@ typedef struct {
     s32 prev[8];                /* 0x20 */
     u8 b40, b41, b42, b43;      /* 0x40 */
     s32 s44;                    /* 0x44 */
-    s32 ring_i;                 /* 0x48 */
+    s32 history_index;          /* 0x48 */
     s32 pad4C;
-    V4_3A ring[4];        /* 0x50 */
-    s32 tbl90[6];               /* 0x90 */
-    s32 sA8;                    /* 0xA8 */
-    s16 sAC;                    /* 0xAC */
-    s16 sAE;                    /* 0xAE */
+    V4_3A listener_history[4]; /* 0x50 */
+    s32 bank_handles[6];       /* 0x90 */
+    s32 sA8;                   /* 0xA8 */
+    s16 duck_state;            /* 0xAC */
+    s16 duck_frames;           /* 0xAE */
     s32 padB0;
     s32 sB4;                    /* 0xB4 */
     u8 padB8[8];
     Slot_3A slots[52];    /* 0xC0 */
     V4_3A vecs[6];        /* 0x1AC0 */
-    s32 f1B20;                  /* 0x1B20 */
+    s32 dirty_volumes;    /* 0x1B20 */
 } G_3A;
 
 extern s32 D_002228D0[];
@@ -411,32 +431,32 @@ static __inline__ void copy_3A(V4_3A *d, V4_3A *s) {
 
 s32 func_003A4288(void) {
     V4_3A pos;
-    V4_3A acc;
-    V4_3A d;
-    s32 flags[52];
-    s32 vols[52];
-    f32 dists[52];
+    V4_3A listener_velocity;
+    V4_3A velocity;
+    s32 actions[52];
+    s32 volumes[52];
+    f32 approach_speeds[52];
     V4_3A t;
     s32 i;
-    s32 snd;
-    f32 cut;
-    Slot_3A *sl = ((G_3A *)D_1A30B0_003A4288)->slots;
+    s32 underwater;
+    f32 water_height;
+    Slot_3A *slots = ((G_3A *)D_1A30B0_003A4288)->slots;
 
-    snd = D_002228D0[0];
-    cut = 0.0f;
-    if (snd != 0) {
-        cut = D_1A4F30[0];
+    underwater = D_002228D0[0];
+    water_height = 0.0f;
+    if (underwater != 0) {
+        water_height = D_1A4F30[0];
     }
     func_13B620();
     func_003A3FE0();
     {
-        u8 fl = ((G_3A *)D_1A30B0_003A4288)->b43;
-        if (fl & 8) {
+        u8 stream_flags = ((G_3A *)D_1A30B0_003A4288)->b43;
+        if (stream_flags & 8) {
             func_13CF80(2, 0, 0, 0, 0);
-        } else if (fl & 0x13) {
+        } else if (stream_flags & 0x13) {
             func_13CF80(2, ((G_3A *)D_1A30B0_003A4288)->b40, ((G_3A *)D_1A30B0_003A4288)->sB4,
                           ((G_3A *)D_1A30B0_003A4288)->b41, ((G_3A *)D_1A30B0_003A4288)->b42);
-        } else if (fl & 4) {
+        } else if (stream_flags & 4) {
             func_13CFF8(2, ((G_3A *)D_1A30B0_003A4288)->sB4, 0xC, 3);
         }
     }
@@ -448,66 +468,66 @@ s32 func_003A4288(void) {
         s32 j, k, n, h;
         f32 base;
         n = 0;
-        qzero(&acc);
-        h = ((G_3A *)D_1A30B0_003A4288)->ring_i + 1;
+        qzero(&listener_velocity);
+        h = ((G_3A *)D_1A30B0_003A4288)->history_index + 1;
         h %= 4;
-        ((G_3A *)D_1A30B0_003A4288)->ring_i = h;
-        copy_3A(&((G_3A *)D_1A30B0_003A4288)->ring[h], &D_00222400_003A4288);
+        ((G_3A *)D_1A30B0_003A4288)->history_index = h;
+        copy_3A(&((G_3A *)D_1A30B0_003A4288)->listener_history[h], &D_00222400_003A4288);
         base = func_0038CEA8(&D_1A4D30);
-        j = ((G_3A *)D_1A30B0_003A4288)->ring_i;
+        j = ((G_3A *)D_1A30B0_003A4288)->history_index;
         k = (j + 3) % 4;
         if (k != j) {
             do {
-                vec_sub_ab(&d, &((G_3A *)D_1A30B0_003A4288)->ring[j], &((G_3A *)D_1A30B0_003A4288)->ring[k]);
-                if (!(func_0038CEA8(&d) < base + 1.2f)) {
+                vec_sub_ab(&velocity, &((G_3A *)D_1A30B0_003A4288)->listener_history[j], &((G_3A *)D_1A30B0_003A4288)->listener_history[k]);
+                if (!(func_0038CEA8(&velocity) < base + 1.2f)) {
                     break;
                 }
                 j = k;
-                vec_add_ab(&acc, &acc, &d);
+                vec_add_ab(&listener_velocity, &listener_velocity, &velocity);
                 k = (j + 3) % 4;
                 n++;
-            } while (k != ((G_3A *)D_1A30B0_003A4288)->ring_i);
+            } while (k != ((G_3A *)D_1A30B0_003A4288)->history_index);
         }
         if (n >= 2) {
-            func_0038CE20(&acc, &acc, 1.0f / n);
+            func_0038CE20(&listener_velocity, &listener_velocity, 1.0f / n);
         }
     }
-    if (D_001D5B70 != 0 || ((G_3A *)D_1A30B0_003A4288)->sAC > 0) {
-        f32 div = 1.0f;
+    if (D_001D5B70 != 0 || ((G_3A *)D_1A30B0_003A4288)->duck_state > 0) {
+        f32 duck_divisor = 1.0f;
         f32 v = ((G_3A *)D_1A30B0_003A4288)->vol[0];
         s32 r;
         if (D_001D5B70 == 0) {
-            if (((G_3A *)D_1A30B0_003A4288)->sAC == 2) {
-                ((G_3A *)D_1A30B0_003A4288)->sAC = 3;
-                ((G_3A *)D_1A30B0_003A4288)->sAE = 25;
+            if (((G_3A *)D_1A30B0_003A4288)->duck_state == 2) {
+                ((G_3A *)D_1A30B0_003A4288)->duck_state = 3;
+                ((G_3A *)D_1A30B0_003A4288)->duck_frames = 25;
             }
-        } else if (((G_3A *)D_1A30B0_003A4288)->sAC == 0) {
+        } else if (((G_3A *)D_1A30B0_003A4288)->duck_state == 0) {
             if (D_001D5B70 == 2) {
-                ((G_3A *)D_1A30B0_003A4288)->sAC = 2;
+                ((G_3A *)D_1A30B0_003A4288)->duck_state = 2;
             } else {
-                ((G_3A *)D_1A30B0_003A4288)->sAC = 1;
-                ((G_3A *)D_1A30B0_003A4288)->sAE = 25;
+                ((G_3A *)D_1A30B0_003A4288)->duck_state = 1;
+                ((G_3A *)D_1A30B0_003A4288)->duck_frames = 25;
             }
         }
-        ((G_3A *)D_1A30B0_003A4288)->sAE--;
-        switch (((G_3A *)D_1A30B0_003A4288)->sAC) {
+        ((G_3A *)D_1A30B0_003A4288)->duck_frames--;
+        switch (((G_3A *)D_1A30B0_003A4288)->duck_state) {
         case 3:
-            div = ((G_3A *)D_1A30B0_003A4288)->sAE / 25.0f * 3.0f + 1.0f;
-            if (((G_3A *)D_1A30B0_003A4288)->sAE <= 0) {
-                ((G_3A *)D_1A30B0_003A4288)->sAC = 0;
+            duck_divisor = ((G_3A *)D_1A30B0_003A4288)->duck_frames / 25.0f * 3.0f + 1.0f;
+            if (((G_3A *)D_1A30B0_003A4288)->duck_frames <= 0) {
+                ((G_3A *)D_1A30B0_003A4288)->duck_state = 0;
             }
             break;
         case 1:
-            div = (1.0f - ((G_3A *)D_1A30B0_003A4288)->sAE / 25.0f) * 3.0f + 1.0f;
-            if (((G_3A *)D_1A30B0_003A4288)->sAE <= 0) {
-                ((G_3A *)D_1A30B0_003A4288)->sAC = 2;
+            duck_divisor = (1.0f - ((G_3A *)D_1A30B0_003A4288)->duck_frames / 25.0f) * 3.0f + 1.0f;
+            if (((G_3A *)D_1A30B0_003A4288)->duck_frames <= 0) {
+                ((G_3A *)D_1A30B0_003A4288)->duck_state = 2;
             }
             break;
         case 2:
-            div = 4.0f;
+            duck_divisor = 4.0f;
             break;
         }
-        v /= div;
+        v /= duck_divisor;
         r = v;
         func_13BF30(0, r);
         func_13BF30(3, r);
@@ -519,180 +539,180 @@ s32 func_003A4288(void) {
         ((G_3A *)D_1A30B0_003A4288)->vol[3] >>= 1;
         func_13BF30(3, ((G_3A *)D_1A30B0_003A4288)->vol[3]);
     } else {
-        if (((G_3A *)D_1A30B0_003A4288)->f1B20 & 2) {
+        if (((G_3A *)D_1A30B0_003A4288)->dirty_volumes & 2) {
             s32 v = ((G_3A *)D_1A30B0_003A4288)->vol[1];
-            if (snd != 0) {
+            if (underwater != 0) {
                 v = v * 3 / 5;
             }
             ((G_3A *)D_1A30B0_003A4288)->vol[1] = v;
             func_13BF30(1, v);
         }
-        if (((G_3A *)D_1A30B0_003A4288)->f1B20 & 1) {
+        if (((G_3A *)D_1A30B0_003A4288)->dirty_volumes & 1) {
             func_13BF30(0, ((G_3A *)D_1A30B0_003A4288)->vol[0]);
         }
-        if (((G_3A *)D_1A30B0_003A4288)->f1B20 & 8) {
+        if (((G_3A *)D_1A30B0_003A4288)->dirty_volumes & 8) {
             func_13BF30(3, ((G_3A *)D_1A30B0_003A4288)->vol[3]);
         }
     }
-    if (((G_3A *)D_1A30B0_003A4288)->f1B20 & 0x10) {
+    if (((G_3A *)D_1A30B0_003A4288)->dirty_volumes & 0x10) {
         func_13BF30(4, ((G_3A *)D_1A30B0_003A4288)->vol[4]);
     }
-    if (((G_3A *)D_1A30B0_003A4288)->f1B20 & 4) {
+    if (((G_3A *)D_1A30B0_003A4288)->dirty_volumes & 4) {
         func_13BF30(2, ((G_3A *)D_1A30B0_003A4288)->vol[2]);
         func_13BF30(6, ((G_3A *)D_1A30B0_003A4288)->vol[2]);
     }
-    if (((G_3A *)D_1A30B0_003A4288)->f1B20 & 0x20) {
+    if (((G_3A *)D_1A30B0_003A4288)->dirty_volumes & 0x20) {
         func_13BF30(5, ((G_3A *)D_1A30B0_003A4288)->vol[5]);
     }
 
-    func_0038CB78(flags, 0, 0xD0);
-    func_0038CB78(vols, 0, 0xD0);
-    func_0038CB78(dists, 0, 0xD0);
+    func_0038CB78(actions, 0, 0xD0);
+    func_0038CB78(volumes, 0, 0xD0);
+    func_0038CB78(approach_speeds, 0, 0xD0);
 
     for (i = 0; i < 52; i++) {
         Moby_3A *m;
-        s32 dead;
-        if (sl[i].state != 7 && (sl[i].handle == 0 || sl[i].handle == 0xFFFFFFFF)) {
+        s32 moby_gone;
+        if (slots[i].state != 7 && (slots[i].handle == 0 || slots[i].handle == 0xFFFFFFFF)) {
             continue;
         }
-        m = sl[i].moby;
-        dead = 0;
-        if (m != 0 && (m->b20 == 0xFE || sl[i].moby->b20 == 0xFD)) {
-            dead = 1;
+        m = slots[i].moby;
+        moby_gone = 0;
+        if (m != 0 && (m->b20 == 0xFE || slots[i].moby->b20 == 0xFD)) {
+            moby_gone = 1;
         }
-        if (dead) {
-            sl[i].moby = 0;
+        if (moby_gone) {
+            slots[i].moby = 0;
         }
-        if (func_0038CAD0(sl[i].b54) == 0) {
+        if (func_0038CAD0(slots[i].b54) == 0) {
             continue;
         }
-        if (sl[i].state == 4 || (sl[i].state != 6 && dead && sl[i].info->b18 != 0)) {
-            flags[i] = 0x20;
+        if (slots[i].state == 4 || (slots[i].state != 6 && moby_gone && slots[i].info->b18 != 0)) {
+            actions[i] = 0x20;
             continue;
         }
-        if (D_001D5B94 == 0 || D_001D5B94 == 2 || D_001D5B94 == 6 || sl[i].state == 7) {
+        if (D_001D5B94 == 0 || D_001D5B94 == 2 || D_001D5B94 == 6 || slots[i].state == 7) {
             s32 r;
-            if (sl[i].flags & 0x100) {
-                copy_3A(&sl[i].pos, &D_00222400_003A4288);
+            if (slots[i].flags & 0x100) {
+                copy_3A(&slots[i].pos, &D_00222400_003A4288);
             }
-            if (sl[i].moby != 0 && !(sl[i].flags & 8)) {
-                if (sl[i].flags & 0x40) {
-                    func_0038D000(&t, &sl[i].offs, m->mtx);
+            if (slots[i].moby != 0 && !(slots[i].flags & 8)) {
+                if (slots[i].flags & 0x40) {
+                    func_0038D000(&t, &slots[i].offset, m->mtx);
                     vec_add_ba(&t, &t, &m->pos);
-                    vec_sub_ba(&d, &t, &sl[i].pos);
-                    copy_3A(&sl[i].pos, &t);
+                    vec_sub_ba(&velocity, &t, &slots[i].pos);
+                    copy_3A(&slots[i].pos, &t);
                 } else {
-                    sl[i].pos.z -= 1.0f;
-                    vec_sub_ab(&d, &sl[i].moby->pos, &sl[i].pos);
-                    copy_3A(&sl[i].pos, &sl[i].moby->pos);
-                    sl[i].pos.z += 1.0f;
+                    slots[i].pos.z -= 1.0f;
+                    vec_sub_ab(&velocity, &slots[i].moby->pos, &slots[i].pos);
+                    copy_3A(&slots[i].pos, &slots[i].moby->pos);
+                    slots[i].pos.z += 1.0f;
                 }
             } else {
-                qzero(&d);
+                qzero(&velocity);
             }
-            vec_sub_ab(&d, &d, &acc);
-            vec_sub_ab(&t, &D_00222400_003A4288, &sl[i].pos);
+            vec_sub_ab(&velocity, &velocity, &listener_velocity);
+            vec_sub_ab(&t, &D_00222400_003A4288, &slots[i].pos);
             func_0038CF68(&t, &t, 1.0f);
-            dists[i] = func_0038CE68(&t, &d);
-            if (!(sl[i].flags & 0x10)) {
-                r = func_003A3DC8_003A4288(&sl[i], &sl[i].pos, 0, 0);
-                vols[i] = r * sl[i].vol / 1024;
-                if (!(sl[i].info->b19 & 2)) {
-                    flags[i] |= 8;
+            approach_speeds[i] = func_0038CE68(&t, &velocity);
+            if (!(slots[i].flags & 0x10)) {
+                r = func_003A3DC8_003A4288(&slots[i], &slots[i].pos, 0, 0);
+                volumes[i] = r * slots[i].vol / 1024;
+                if (!(slots[i].info->b19 & 2)) {
+                    actions[i] |= 8;
                 }
             } else {
-                vols[i] = sl[i].vol;
+                volumes[i] = slots[i].vol;
                 r = 0x400;
-                if (sl[i].flags & 0x200) {
-                    flags[i] |= 8;
+                if (slots[i].flags & 0x200) {
+                    actions[i] |= 8;
                 }
             }
-            if (snd != 0 && !(sl[i].info->b19 & 4) && cut < sl[i].pos.z) {
-                vols[i] /= 2;
+            if (underwater != 0 && !(slots[i].info->b19 & 4) && water_height < slots[i].pos.z) {
+                volumes[i] /= 2;
             }
-            flags[i] |= 1;
-            if (r < 0x20 && vols[i] < 0x20 && (sl[i].flags & 4)) {
-                flags[i] = 0x20;
+            actions[i] |= 1;
+            if (r < 0x20 && volumes[i] < 0x20 && (slots[i].flags & 4)) {
+                actions[i] = 0x20;
                 continue;
             }
-            if (((u8)sl[i].flags ^ 1) & 1) {
-                flags[i] |= 2;
-                if (!(sl[i].flags & 0x20) && !(sl[i].info->b19 & 0x10)) {
-                    flags[i] |= 4;
+            if (((u8)slots[i].flags ^ 1) & 1) {
+                actions[i] |= 2;
+                if (!(slots[i].flags & 0x20) && !(slots[i].info->b19 & 0x10)) {
+                    actions[i] |= 4;
                 }
             }
         } else {
-            flags[i] = 0x10;
+            actions[i] = 0x10;
         }
     }
 
     for (i = 0; i < 52; i++) {
         s32 h;
-        if (flags[i] == 0) {
+        if (actions[i] == 0) {
             continue;
         }
-        h = sl[i].handle;
-        sl[i].handle = 0xFFFFFFFF;
-        if (flags[i] & 0x20) {
-            if (sl[i].state == 7) {
-                sl[i].moby = 0;
-                sl[i].s40 = 0;
-                sl[i].state = 0;
+        h = slots[i].handle;
+        slots[i].handle = 0xFFFFFFFF;
+        if (actions[i] & 0x20) {
+            if (slots[i].state == 7) {
+                slots[i].moby = 0;
+                slots[i].s40 = 0;
+                slots[i].state = 0;
                 continue;
             }
             func_13C118(h);
-            sl[i].state = 6;
+            slots[i].state = 6;
             func_13C200(h, func_003A5550, &((G_3A *)D_1A30B0_003A4288)->slots[i]);
-            ((G_3A *)D_1A30B0_003A4288)->slots[i].s4C = ((G_3A *)D_1A30B0_003A4288)->slots[i].b13;
-        } else if (flags[i] & 0x10) {
+            ((G_3A *)D_1A30B0_003A4288)->slots[i].sent_serial = ((G_3A *)D_1A30B0_003A4288)->slots[i].serial;
+        } else if (actions[i] & 0x10) {
             func_13C200(h, func_003A5550, &((G_3A *)D_1A30B0_003A4288)->slots[i]);
-            ((G_3A *)D_1A30B0_003A4288)->slots[i].s4C = ((G_3A *)D_1A30B0_003A4288)->slots[i].b13;
+            ((G_3A *)D_1A30B0_003A4288)->slots[i].sent_serial = ((G_3A *)D_1A30B0_003A4288)->slots[i].serial;
         } else {
-            s32 a7 = 0;
-            s32 a8 = 0;
-            s32 a9 = sl[i].s14;
-            s32 mode = 1;
-            if ((flags[i] & 2) && !(sl[i].flags & 0x100)) {
-                a7 = func_003A3E28_003A4288(&sl[i], &sl[i].pos);
-                mode = 7;
+            s32 pan = 0;
+            s32 pitch_mod = 0;
+            s32 pitch_bend = slots[i].pitch_bend;
+            s32 update_mask = 1;
+            if ((actions[i] & 2) && !(slots[i].flags & 0x100)) {
+                pan = func_003A3E28_003A4288(&slots[i], &slots[i].pos);
+                update_mask = 7;
             }
-            if (flags[i] & 4) {
-                mode |= 8;
+            if (actions[i] & 4) {
+                update_mask |= 8;
                 {
-                    f32 dd = dists[i];
-                    if (sl[i].flags & 2) {
+                    f32 dd = approach_speeds[i];
+                    if (slots[i].flags & 2) {
                         dd *= 500.0f;
                     } else {
                         dd *= 300.0f;
                     }
-                    a8 = func_13D1E8(dd);
+                    pitch_mod = func_13D1E8(dd);
                 }
             }
-            if (a9 != 0) {
-                mode |= 0x10;
+            if (pitch_bend != 0) {
+                update_mask |= 0x10;
             }
-            if (sl[i].s18 != 0) {
-                a8 += sl[i].s18;
-                mode |= 8;
+            if (slots[i].pitch_mod != 0) {
+                pitch_mod += slots[i].pitch_mod;
+                update_mask |= 8;
             }
-            if (snd != 0 && !(sl[i].info->b19 & 8)) {
-                mode |= 8;
-                a8 -= 0x5F4;
+            if (underwater != 0 && !(slots[i].info->b19 & 8)) {
+                update_mask |= 8;
+                pitch_mod -= 0x5F4;
             }
-            if (sl[i].state != 7) {
-                func_13C2C0(h, mode, vols[i] > 0x400 ? 0x400 : vols[i], a7, a8, a9, func_003A5550, &((G_3A *)D_1A30B0_003A4288)->slots[i]);
-                ((G_3A *)D_1A30B0_003A4288)->slots[i].s4C = ((G_3A *)D_1A30B0_003A4288)->slots[i].b13;
+            if (slots[i].state != 7) {
+                func_13C2C0(h, update_mask, volumes[i] > 0x400 ? 0x400 : volumes[i], pan, pitch_mod, pitch_bend, func_003A5550, &((G_3A *)D_1A30B0_003A4288)->slots[i]);
+                ((G_3A *)D_1A30B0_003A4288)->slots[i].sent_serial = ((G_3A *)D_1A30B0_003A4288)->slots[i].serial;
             } else {
-                Info_3A *inf = sl[i].info;
+                Info_3A *info = slots[i].info;
                 s32 c;
-                if (inf == 0 || (c = ((G_3A *)D_1A30B0_003A4288)->tbl90[inf->s1C]) == -1 || c == 0) {
-                    sl[i].moby = 0;
-                    sl[i].s40 = 0;
-                    sl[i].state = 0;
+                if (info == 0 || (c = ((G_3A *)D_1A30B0_003A4288)->bank_handles[info->bank_index]) == -1 || c == 0) {
+                    slots[i].moby = 0;
+                    slots[i].s40 = 0;
+                    slots[i].state = 0;
                 } else {
-                    sl[i].state = 1;
-                    func_13C0B8(((G_3A *)D_1A30B0_003A4288)->tbl90[inf->s1C], inf->s1A,
-                                  vols[i] > 0x400 ? 0x400 : vols[i], a7, a8, a9, func_003A5508, &((G_3A *)D_1A30B0_003A4288)->slots[i]);
+                    slots[i].state = 1;
+                    func_13C0B8(((G_3A *)D_1A30B0_003A4288)->bank_handles[info->bank_index], info->sound_id,
+                                  volumes[i] > 0x400 ? 0x400 : volumes[i], pan, pitch_mod, pitch_bend, func_003A5508, &((G_3A *)D_1A30B0_003A4288)->slots[i]);
                 }
             }
         }
@@ -703,7 +723,7 @@ s32 func_003A4288(void) {
     func_13B620();
     func_13CA20();
     ((G_3A *)D_1A30B0_003A4288)->s44 = 0;
-    ((G_3A *)D_1A30B0_003A4288)->f1B20 = 0;
+    ((G_3A *)D_1A30B0_003A4288)->dirty_volumes = 0;
     return 0;
 }
 /* localdecomp:end func_003A4288 */
@@ -712,17 +732,19 @@ LINKER_REMNANT("asm/remnants", func_003A4F18);
 
 /* localdecomp:start func_003A4F28 */
 extern u8 D_1A30B0[];
-void func_003A4F28(u32 i) {
-    if (i < 52) {
-        u8 *e = D_1A30B0 + i * 128;
-        u8 s = e[0xD0];
-        if (s == 7) {
-            *(s32 *)(e + 0xDC) = 0;
-            *(s32 *)(e + 0x100) = 0;
-            e[0xD0] = 0;
+/* Stops the sound in slot i: a slot that has not started yet is freed at once, any other active
+   one is marked to be stopped by the next update. */
+void func_003A4F28(u32 slot_index) {
+    if (slot_index < 52) {
+        u8 *slot_base = D_1A30B0 + slot_index * 128;
+        u8 state = slot_base[0xD0];
+        if (state == 7) {
+            *(s32 *)(slot_base + 0xDC) = 0;
+            *(s32 *)(slot_base + 0x100) = 0;
+            slot_base[0xD0] = 0;
             return;
         }
-        if (s != 0 && s != 6) e[0xD0] = 4;
+        if (state != 0 && state != 6) slot_base[0xD0] = 4;
     }
 }
 /* localdecomp:end func_003A4F28 */
@@ -732,14 +754,16 @@ typedef struct { u8 pad[0x1200]; s32 x1200; u8 pad2[0x25C0 - 0x1204]; s32 x25C0;
 typedef struct { u8 pad[0x50]; u8 b50; u8 pad2[0x2F]; } S2_39FB60;
 extern S_39FB60 D_001A4BE0[];
 extern S2_39FB60 D_001A30B0[];
-s32 func_003A4F80(s32 id) {
-    s32 n = 0x34;
+/* Returns the index of the first free sound slot, or -1. Only the hero's mobys (the two at
+   D_001A4BE0 +0x1200 and +0x25C0) may use all 52; anything else is limited to the first 42. */
+s32 func_003A4F80(s32 owner) {
+    s32 slot_limit = 0x34;
     s32 i;
-    if (id == 0 || (D_001A4BE0[0].x25C0 != id && D_001A4BE0[0].x1200 != id)) n = 0x2A;
-    for (i = 0; i < n; i++) {
+    if (owner == 0 || (D_001A4BE0[0].x25C0 != owner && D_001A4BE0[0].x1200 != owner)) slot_limit = 0x2A;
+    for (i = 0; i < slot_limit; i++) {
         if (D_001A30B0[i + 1].b50 == 0) break;
     }
-    if (i == n) return -1;
+    if (i == slot_limit) return -1;
     return i;
 }
 /* localdecomp:end func_003A4F80 */
@@ -764,51 +788,57 @@ __asm__(".extern D_001D6E14, 1");
 extern u8 D_1A30B0[];
 extern s32 D_001D52E4;
 extern void func_003A3DC8(S_39EB38 *, void *, void *, void *);
-s32 func_003A4FF8(u8 *s, u32 flags, u8 *src, u8 *pos, s32 vol)
+/* Takes a free slot for the sound entry and queues it to start, at moby's position (one unit
+   up), at position, or without a position. Returns the slot index, or -1 if the entry's byte
+   0x18 (probably its loop flag) disagrees with flag 4, no slot is free, or it would be too quiet
+   to hear. */
+s32 func_003A4FF8(u8 *entry, u32 flags, u8 *moby, u8 *position, s32 volume)
 {
-  s32 r;
+  s32 slot_index;
   s32 off;
-  s32 v = 0;
-  s32 empty = s[0x18] == 0;
-  s32 a;
-  s32 b;
-  s32 c;
-  if (!(flags & 4) ? (empty ^ 1) != 0 : empty)
+  s32 audible_volume = 0;
+  s32 is_one_shot = entry[0x18] == 0;
+  s32 bend_max;
+  s32 bend_min;
+  s32 pitch_bend;
+  if (!(flags & 4) ? (is_one_shot ^ 1) != 0 : is_one_shot)
     return -1;
-  r = func_003A4F80(src);
-  if (r >= 0)
+  slot_index = func_003A4F80(moby);
+  if (slot_index >= 0)
   {
     {
-      u8 *e;
-      off = r * 128;
-      e = (u8 *) (off + ((s32) D_1A30B0));
-      *((s32 *) (e + 0x114)) = 0;
-      *((u8 **) (e + 0xC4)) = s;
-      *((s16 *) (e + 0xC8)) = *((s16 *) (s + 0x1A));
-      *((s16 *) (e + 0xCA)) = -1;
-      *((f32 *) (e + 0x110)) = -1.0f;
-      *((s16 *) (e + 0xCC)) = vol;
-      *((s32 *) (e + 0xDC)) = 0;
-      *((s32 *) (e + 0x100)) = 0;
+      u8 *slot_base;
+      off = slot_index * 128;
+      slot_base = (u8 *) (off + ((s32) D_1A30B0));
+      *((s32 *) (slot_base + 0x114)) = 0;
+      *((u8 **) (slot_base + 0xC4)) = entry;
+      *((s16 *) (slot_base + 0xC8)) = *((s16 *) (entry + 0x1A));
+      *((s16 *) (slot_base + 0xCA)) = -1;
+      *((f32 *) (slot_base + 0x110)) = -1.0f;
+      *((s16 *) (slot_base + 0xCC)) = volume;
+      *((s32 *) (slot_base + 0xDC)) = 0;
+      *((s32 *) (slot_base + 0x100)) = 0;
       qzero(off + (D_1A30B0 + 0xF0));
-      if ((pos != 0) || (src != 0))
+      if ((position != 0) || (moby != 0))
       {
-        if (src != 0)
+        if (moby != 0)
         {
-          ((u128_39FBD8 (*)[8]) D_1A30B0)[r][14] = *((u128_39FBD8 *) (src + 0x10));
-          *((f32 *) (e + 0xE8)) += 1.0f;
+          ((u128_39FBD8 (*)[8]) D_1A30B0)[slot_index][14] = *((u128_39FBD8 *) (moby + 0x10));
+          *((f32 *) (slot_base + 0xE8)) += 1.0f;
         }
         else
         {
-          ((u128_39FBD8 (*)[8]) D_1A30B0)[r][14] = *(u128_39FBD8 *) pos;
+          ((u128_39FBD8 (*)[8]) D_1A30B0)[slot_index][14] = *(u128_39FBD8 *) position;
         }
       }
       else
       {
         flags |= 0x11;
-        qzero((r * 128) + (D_1A30B0 + 0xE0));
+        qzero((slot_index * 128) + (D_1A30B0 + 0xE0));
       }
     }
+    /* Flag 0x10 skips distance attenuation; with several views the volumes of all of them are
+       added and capped. */
     if (!(flags & 0x10))
     {
     if (D_001D5B98_003A4FF8 != 0)
@@ -817,91 +847,93 @@ s32 func_003A4FF8(u8 *s, u32 flags, u8 *src, u8 *pos, s32 vol)
       for (i = 0; i < (D_001D5B98_003A4FF8 + 1); i++)
       {
         f32 *o;
-        f32 f = func_0038CF00((r * 128) + (D_1A30B0 + 0xE0), D_00222480 + i * 0x460);
-        o = (f32 *)((E_39FBD8 *)(D_1A30B0 + (r * 128)))->c4;
-        v += func_003A3CF0(o, (void *) 1, f, o[0], o[1]);
+        f32 f = func_0038CF00((slot_index * 128) + (D_1A30B0 + 0xE0), D_00222480 + i * 0x460);
+        o = (f32 *)((E_39FBD8 *)(D_1A30B0 + (slot_index * 128)))->c4;
+        audible_volume += func_003A3CF0(o, (void *) 1, f, o[0], o[1]);
       }
 
       {
         s32 lim = 0x400 - D_001D52E4;
-        if (v >= lim)
+        if (audible_volume >= lim)
         {
-          v = lim;
+          audible_volume = lim;
         }
       }
     }
     else
     {
-      v = ((s32 (*)(void *, void *, void *, void *)) func_003A3DC8)((r * 128) + (D_1A30B0 + 0xC0), (r * 128) + (D_1A30B0 + 0xE0), 0, 0);
+      audible_volume = ((s32 (*)(void *, void *, void *, void *)) func_003A3DC8)((slot_index * 128) + (D_1A30B0 + 0xC0), (slot_index * 128) + (D_1A30B0 + 0xE0), 0, 0);
     }
     }
     else
     {
-      v = vol;
+      audible_volume = volume;
     }
-    if (v < 0x20)
+    if (audible_volume < 0x20)
     {
       return -1;
     }
     else
     {
       {
-        u8 *e = (u8 *) ((r * 128) + ((s32) D_1A30B0));
-        *((u32 *) (e + 0x118)) = flags;
-        e[0xD0] = 7;
-        *((s16 *) (e + 0xCE)) = 0;
+        u8 *slot_base = (u8 *) ((slot_index * 128) + ((s32) D_1A30B0));
+        *((u32 *) (slot_base + 0x118)) = flags;
+        slot_base[0xD0] = 7;
+        *((s16 *) (slot_base + 0xCE)) = 0;
       }
-      a = *((s32 *) (s + 0x14));
-      b = *((s32 *) (s + 0x10));
-      if (a != b)
+      bend_max = *((s32 *) (entry + 0x14));
+      bend_min = *((s32 *) (entry + 0x10));
+      if (bend_max != bend_min)
       {
-        c = func_00382468(a - b) + (*((s32 *) (s + 0x10)));
+        pitch_bend = func_00382468(bend_max - bend_min) + (*((s32 *) (entry + 0x10)));
       }
       else
       {
-        c = a;
+        pitch_bend = bend_max;
       }
       {
-        u8 *e = (u8 *) ((r * 128) + ((s32) D_1A30B0));
-        u8 t = D_001D6E14;
-        u8 t1 = t + 1;
-        *((s32 *) (0xD4 + e)) = c;
-        *((u32 *) (e + 0xC0)) = 0xFFFFFFFF;
-        D_001D6E14 = t1;
-        *((s32 *) (e + 0xD8)) = 0;
-        e[0xD3] = t;
+        u8 *slot_base = (u8 *) ((slot_index * 128) + ((s32) D_1A30B0));
+        u8 serial = D_001D6E14;
+        u8 next_serial = serial + 1;
+        *((s32 *) (0xD4 + slot_base)) = pitch_bend;
+        *((u32 *) (slot_base + 0xC0)) = 0xFFFFFFFF;
+        D_001D6E14 = next_serial;
+        *((s32 *) (slot_base + 0xD8)) = 0;
+        slot_base[0xD3] = serial;
       }
     }
   }
   else
   {
-    r = -1;
+    slot_index = -1;
   }
-  return r;
+  return slot_index;
 }
 /* localdecomp:end func_003A4FF8 */
 
 /* localdecomp:start func_003A52A0 */
-typedef struct { u8 pad[0xD]; u8 bD; u8 pad2[0x1A]; s32 f28; } O_39FE80;
-typedef struct { u8 pad[0x24]; O_39FE80 *o; } P_39FE80;
+typedef struct { u8 pad[0xD]; u8 sound_count; u8 pad2[0x1A]; s32 sounds; } O_39FE80;
+typedef struct { u8 pad[0x24]; O_39FE80 *moby_class; } P_39FE80;
 extern u8 D_1A30B0[];
 extern s32 func_003A4FF8();
-s32 func_003A52A0(s32 a, s32 b, P_39FE80 *p) {
-    O_39FE80 *o;
-    s32 r;
-    u8 *e;
-    if (p == 0) return -1;
-    o = p->o;
-    if (o == 0) return -1;
-    if (o->f28 == 0) return -1;
-    if (a >= o->bD) return -1;
-    r = func_003A4FF8(o->f28 + a * 32, b, p, 0, 0x400);
-    if (r >= 0) {
-        e = D_1A30B0 + r * 128;
-        *(s32 *)(e + 0xDC) = (s32)p;
-        *(s16 *)(e + 0xCA) = a;
-        *(s32 *)(e + 0x108) = -1;
+/* Plays sound sound_index of the moby's class on that moby at full scale. Returns the slot
+   index, or -1. */
+s32 func_003A52A0(s32 sound_index, s32 flags, P_39FE80 *moby) {
+    O_39FE80 *moby_class;
+    s32 slot_index;
+    u8 *slot_base;
+    if (moby == 0) return -1;
+    moby_class = moby->moby_class;
+    if (moby_class == 0) return -1;
+    if (moby_class->sounds == 0) return -1;
+    if (sound_index >= moby_class->sound_count) return -1;
+    slot_index = func_003A4FF8(moby_class->sounds + sound_index * 32, flags, moby, 0, 0x400);
+    if (slot_index >= 0) {
+        slot_base = D_1A30B0 + slot_index * 128;
+        *(s32 *)(slot_base + 0xDC) = (s32)moby;
+        *(s16 *)(slot_base + 0xCA) = sound_index;
+        *(s32 *)(slot_base + 0x108) = -1;
     }
-    return r;
+    return slot_index;
 }
 /* localdecomp:end func_003A52A0 */

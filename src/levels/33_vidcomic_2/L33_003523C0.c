@@ -5,9 +5,9 @@
 #include "vu0.h"
 typedef struct {
     u8 pad0[0x60];
-    f32 f60;
+    f32 velocity_x;
     u8 pad64[4];
-    f32 f68;
+    f32 velocity_z;
     u8 pad6C[0x3C];
     s32 fA8;
 } Vars_003523C0;
@@ -25,23 +25,23 @@ typedef struct {
 
 typedef struct {
     u8 pad0[4];
-    s32 f4;
-    s8 f8;
+    s32 color;
+    s8 roll;
     u8 pad9;
-    s16 fA;
-    f32 fC;
+    s16 frames_left;
+    f32 size;
     vu0_v4 pos;
 } Part_003523C0;
 
 typedef struct {
-    Moby_003523C0 *m;
-    s32 on;
-    s16 f8;
-    u16 fA;
+    Moby_003523C0 *owner;
+    s32 active;
+    s16 lifetime;
+    u16 flags;
     s16 fC;
-    u16 fE;
-    f32 f10;
-    f32 f14;
+    u16 roll_params;
+    f32 velocity_x;
+    f32 velocity_z;
 } Src_003523C0;
 
 extern f32 func_003824E0(f32, f32);
@@ -78,64 +78,67 @@ __asm__(".extern D_L33_001DDBC8, 4");
 extern f32 D_L33_001DDBCC;
 __asm__(".extern D_L33_001DDBCC, 4");
 
-void func_L33_003523C0(Part_003523C0 *p, Src_003523C0 *q) {
-    vu0_v4 v;
-    vu0_v4 b;
-    Moby_003523C0 *m;
-    Vars_003523C0 *pv;
-    s32 on;
-    u16 e;
-    f32 lo;
-    f32 hi;
+/* Particle update for droplets coming off a splitting blob: on the first frame starts around its
+   joint 2, taking the blob's motion when it is hit or dying or flying outward when it bursts;
+   then falls, fades in with age, rolls and shrinks. */
+void func_L33_003523C0(Part_003523C0 *particle, Src_003523C0 *data) {
+    vu0_v4 offset;
+    vu0_v4 burst_velocity;
+    Moby_003523C0 *owner;
+    Vars_003523C0 *pvars;
+    s32 active;
+    u16 roll_params;
+    f32 base_roll;
+    f32 end_roll;
 
-    if (q == 0) return;
-    m = q->m;
-    pv = m->vars;
-    on = q->on;
-    if (m == 0) return;
-    if (on == 0) return;
+    if (data == 0) return;
+    owner = data->owner;
+    pvars = owner->vars;
+    active = data->active;
+    if (owner == 0) return;
+    if (active == 0) return;
 
-    if (q->fA & 1) {
-        f32 ang;
-        f32 s;
-        u8 t;
+    if (data->flags & 1) {
+        f32 angle;
+        f32 radius;
+        u8 state;
 
-        ang = func_0038DB48(func_003824E0(0.0f, 6.2831855f));
-        s = D_L33_001DDB98 * m->fC * func_003824E0(0.0f, 1.0f) * 0.0009765625f;
-        func_003C2F58(m, 2, &p->pos);
-        v.x = func_0038D098(ang) * s;
-        v.z = func_0038D0B0(ang) * s;
-        v.y = 0.0f;
-        vec_add_ab(&p->pos, &p->pos, &v);
-        p->pos.y += func_003824E0(-D_L33_001DDBCC, D_L33_001DDBCC);
-        t = m->state;
-        if (t == 2 || t == 4) {
-            q->f10 = pv->f60 * D_L33_001DDB9C * func_003824E0(1.0f - D_L33_001DDBC8, D_L33_001DDBC8 + 1.0f);
-            q->f14 = pv->f68 * D_L33_001DDB9C * func_003824E0(1.0f - D_L33_001DDBC8, D_L33_001DDBC8 + 1.0f);
-        } else if (t == 0x42) {
+        angle = func_0038DB48(func_003824E0(0.0f, 6.2831855f));
+        radius = D_L33_001DDB98 * owner->fC * func_003824E0(0.0f, 1.0f) * 0.0009765625f;
+        func_003C2F58(owner, 2, &particle->pos);
+        offset.x = func_0038D098(angle) * radius;
+        offset.z = func_0038D0B0(angle) * radius;
+        offset.y = 0.0f;
+        vec_add_ab(&particle->pos, &particle->pos, &offset);
+        particle->pos.y += func_003824E0(-D_L33_001DDBCC, D_L33_001DDBCC);
+        state = owner->state;
+        if (state == 2 || state == 4) {
+            data->velocity_x = pvars->velocity_x * D_L33_001DDB9C * func_003824E0(1.0f - D_L33_001DDBC8, D_L33_001DDBC8 + 1.0f);
+            data->velocity_z = pvars->velocity_z * D_L33_001DDB9C * func_003824E0(1.0f - D_L33_001DDBC8, D_L33_001DDBC8 + 1.0f);
+        } else if (state == 0x42) {
             f32 k;
-            func_0038CF68(&b, &v, D_L33_001DDAE0[0x1761 - m->oclass]
+            func_0038CF68(&burst_velocity, &offset, D_L33_001DDAE0[0x1761 - owner->oclass]
                 * func_003824E0(1.0f - D_L33_001DDBC8, D_L33_001DDBC8 + 1.0f));
             k = D_L33_001DD964;
-            q->f10 = b.x + k * pv->f60;
-            q->f14 = b.z + k * pv->f68;
+            data->velocity_x = burst_velocity.x + k * pvars->velocity_x;
+            data->velocity_z = burst_velocity.z + k * pvars->velocity_z;
         }
-        if (pv->fA8 == 0) {
-            p->f4 = func_L30_0034DBA0(D_L33_001DDBA0, D_L33_001DDBA4);
+        if (pvars->fA8 == 0) {
+            particle->color = func_L30_0034DBA0(D_L33_001DDBA0, D_L33_001DDBA4);
         } else {
-            p->f4 = 0x80000000;
+            particle->color = 0x80000000;
         }
-        p->fC = func_003824E0(D_L33_001DDBB0_003523C0, D_L33_001DDBAC);
+        particle->size = func_003824E0(D_L33_001DDBB0_003523C0, D_L33_001DDBAC);
     }
 
-    q->f14 -= D_L33_001DDBBC * ((f32)((q->fC & 0xFF00) >> 8) * 0.00390625f);
-    p->pos.x += q->f10;
-    p->pos.z += q->f14;
-    p->f4 = (p->f4 & 0xFFFFFF) | ((s32)((f32)p->fA * 128.0f / (f32)q->f8) << 24);
-    e = q->fE;
-    lo = (f32)(e & 0xFF);
-    hi = lo + D_L33_001DDBA8 * (f32)q->f8 * (f32)(e >> 8) * 0.00390625f;
-    p->f8 = (s32)func_003C4088(lo, hi, func_L03_0034B148(p->fA, q->f8, 0.0f)) % 256;
-    p->fC = p->fC * ((f32)p->fA / (f32)(p->fA + 1));
+    data->velocity_z -= D_L33_001DDBBC * ((f32)((data->fC & 0xFF00) >> 8) * 0.00390625f);
+    particle->pos.x += data->velocity_x;
+    particle->pos.z += data->velocity_z;
+    particle->color = (particle->color & 0xFFFFFF) | ((s32)((f32)particle->frames_left * 128.0f / (f32)data->lifetime) << 24);
+    roll_params = data->roll_params;
+    base_roll = (f32)(roll_params & 0xFF);
+    end_roll = base_roll + D_L33_001DDBA8 * (f32)data->lifetime * (f32)(roll_params >> 8) * 0.00390625f;
+    particle->roll = (s32)func_003C4088(base_roll, end_roll, func_L03_0034B148(particle->frames_left, data->lifetime, 0.0f)) % 256;
+    particle->size = particle->size * ((f32)particle->frames_left / (f32)(particle->frames_left + 1));
 }
 /* localdecomp:end func_L33_003523C0 */

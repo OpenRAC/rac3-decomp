@@ -11,67 +11,72 @@ extern f32 func_003C4138(f32 *, f32, f32);
 extern f32 D_L32_001DD000;
 __asm__(".extern D_L32_001DD000, 4");
 
-s32 func_L32_00349630(u8 *a0, f32 *pos, f32 f0, f32 f1, f32 f2, f32 lo, f32 hi, f32 f5, f32 f6) {
-    vu0_v4 v;
-    f32 d0, d1;
-    f32 w;
-    f32 h;
-    f32 cur;
-    f32 q;
-    f32 aq;
-    f32 r;
-    f32 t;
-    f32 u;
-    f32 lim;
-    s32 n;
+/* Sets the animation speed of a jumping moby so the sequence keeps step with the jump: before
+   frame lo it aims to reach lo by the time vertical speed f1 runs out under gravity f2; after
+   that it stops at hi until the ground is near, timing the rest to the predicted fall. Sets
+   speed 1 when the probe below finds ground. Returns 1 if pos is outside the world bounds, else
+   0. */
+s32 func_L32_00349630(u8 *moby, f32 *pos, f32 probe_length, f32 z_speed, f32 gravity, f32 rise_frame, f32 hold_frame, f32 fall_gravity, f32 probe_height) {
+    vu0_v4 probe_dir;
+    f32 hit_time, other_time;
+    f32 accel;
+    f32 ground_z;
+    f32 frame;
+    f32 anim_speed;
+    f32 ticks_to_apex;
+    f32 height;
+    f32 rise_left;
+    f32 land_left;
+    f32 ticks_left;
+    s32 roots;
 
-    h = func_003C3D30(pos, 0, 0, 0.5f);
-    cur = func_L32_00348900(a0);
-    aq = fabs_asm(f1 / f2);
-    w = f2;
-    if (fabs_asm(f5) > 0.0f && f1 < 0.0f) {
-        w = f5;
+    ground_z = func_003C3D30(pos, 0, 0, 0.5f);
+    frame = func_L32_00348900(moby);
+    ticks_to_apex = fabs_asm(z_speed / gravity);
+    accel = gravity;
+    if (fabs_asm(fall_gravity) > 0.0f && z_speed < 0.0f) {
+        accel = fall_gravity;
     }
-    r = f0;
-    if (f6 >= 0.0f) {
-        r = f6;
+    height = probe_length;
+    if (probe_height >= 0.0f) {
+        height = probe_height;
     }
     if (pos[0] < 2.0f || pos[0] > 1021.0f || pos[1] < 2.0f || pos[1] > 1021.0f || pos[2] < 2.0f ||
         pos[2] > 1021.0f) {
         return 1;
     }
-    if (cur < lo && aq > 2.0f) {
-        t = lo - cur;
-        t = t + t;
-        q = t / aq;
-        if (q > 0.0f) {
-            func_003C4138((f32 *)(a0 + 0x48), q, D_L32_001DD000);
+    if (frame < rise_frame && ticks_to_apex > 2.0f) {
+        rise_left = rise_frame - frame;
+        rise_left = rise_left + rise_left;
+        anim_speed = rise_left / ticks_to_apex;
+        if (anim_speed > 0.0f) {
+            func_003C4138((f32 *)(moby + 0x48), anim_speed, D_L32_001DD000);
         }
-    } else if (cur > lo) {
-        qzero(&v);
-        v.z = w;
-        if (func_L31_00346838(a0, pos, &v, 0, f0, r)) {
-            *(f32 *)(a0 + 0x48) = 1.0f;
-        } else if (cur > hi) {
-            *(f32 *)(a0 + 0x48) = 0.0f;
+    } else if (frame > rise_frame) {
+        qzero(&probe_dir);
+        probe_dir.z = accel;
+        if (func_L31_00346838(moby, pos, &probe_dir, 0, probe_length, height)) {
+            *(f32 *)(moby + 0x48) = 1.0f;
+        } else if (frame > hold_frame) {
+            *(f32 *)(moby + 0x48) = 0.0f;
         } else {
-            n = func_L01_004461B8(&d0, &d1, w * 0.5f, f1, pos[2] - h);
-            lim = 60.0f;
-            if (n > 0 && d0 > 0.0f && d0 < 60.0f) {
-                lim = d0;
+            roots = func_L01_004461B8(&hit_time, &other_time, accel * 0.5f, z_speed, pos[2] - ground_z);
+            ticks_left = 60.0f;
+            if (roots > 0 && hit_time > 0.0f && hit_time < 60.0f) {
+                ticks_left = hit_time;
             }
-            if (lim < 0.0001f) {
-                lim = 0.0001f;
+            if (ticks_left < 0.0001f) {
+                ticks_left = 0.0001f;
             }
-            u = hi - cur;
-            u = u + u;
-            q = u / lim;
-            if (q > 2.0f) {
-                q = 2.0f;
-            } else if (q < 0.0f) {
-                q = 0.0f;
+            land_left = hold_frame - frame;
+            land_left = land_left + land_left;
+            anim_speed = land_left / ticks_left;
+            if (anim_speed > 2.0f) {
+                anim_speed = 2.0f;
+            } else if (anim_speed < 0.0f) {
+                anim_speed = 0.0f;
             }
-            func_003C4138((f32 *)(a0 + 0x48), q, D_L32_001DD000);
+            func_003C4138((f32 *)(moby + 0x48), anim_speed, D_L32_001DD000);
         }
     }
     return 0;

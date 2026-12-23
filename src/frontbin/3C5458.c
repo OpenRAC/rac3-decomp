@@ -26,21 +26,23 @@ extern void func_003D2DA0();
 extern void func_0038CE20_a003C5458(f32 *, void *, f32) __asm__("func_0038CE20");
 extern void func_0038CE90_a003C5458(f32 *, f32 *, s32) __asm__("func_0038CE90");
 extern void func_0038CF68_a003C5458(s32, s32, f32) __asm__("func_0038CF68");
-void func_003C5458(void *arg, s32 color, f32 scale, f32 distance) {
+/* Draws a camera-facing quad at pos with effect texture 11 in the given color, scaled by scale
+   and pulled distance units towards the camera. */
+void func_003C5458(void *position, s32 color, f32 scale, f32 distance) {
     Packet_003C5458 packet;
-    V_003C5458 axis, delta, right, up, pos, offset;
-    V_003C5458 *source = D_001D9180;
-    V_003C5458 *dest;
+    V_003C5458 world_up, to_camera, right, up, pos, offset;
+    V_003C5458 *corner = D_001D9180;
+    V_003C5458 *out_corner;
     s32 i;
 
-    *(Q_003C5458 *)&axis = 0;
-    axis.z = 1.0f;
-    axis.w = 1.0f;
+    *(Q_003C5458 *)&world_up = 0;
+    world_up.z = 1.0f;
+    world_up.w = 1.0f;
     packet.regs[1] = func_00389598(11);
     packet.regs[3] = 0x8000000048L;
     packet.regs[2] = 0xFF9000000260L;
     packet.regs[0] = 5;
-    *(Q_003C5458 *)&pos = *(Q_003C5458 *)arg;
+    *(Q_003C5458 *)&pos = *(Q_003C5458 *)position;
     packet.uv[0] = 0;
     packet.uv[1] = 0;
     packet.uv[2] = 0;
@@ -49,20 +51,20 @@ void func_003C5458(void *arg, s32 color, f32 scale, f32 distance) {
     packet.uv[5] = 0;
     packet.uv[6] = 1.0f;
     packet.uv[7] = 1.0f;
-    vec_sub_ab(&delta, &D_00222400_003C5458, &pos);
-    func_0038CF68_a003C5458((s32)&delta, (s32)&delta, 1.0f);
-    func_0038CE90_a003C5458(&right.x, &delta.x, (s32)&axis);
+    vec_sub_ab(&to_camera, &D_00222400_003C5458, &pos);
+    func_0038CF68_a003C5458((s32)&to_camera, (s32)&to_camera, 1.0f);
+    func_0038CE90_a003C5458(&right.x, &to_camera.x, (s32)&world_up);
     func_0038CF68_a003C5458((s32)&right, (s32)&right, 1.0f);
-    func_0038CE90_a003C5458(&up.x, &right.x, (s32)&delta);
-    func_0038CE20_a003C5458(&offset.x, &delta, distance);
+    func_0038CE90_a003C5458(&up.x, &right.x, (s32)&to_camera);
+    func_0038CE20_a003C5458(&offset.x, &to_camera, distance);
     vec_add_ab(&pos, &pos, &offset);
     packet.color[0] = packet.color[1] = packet.color[2] = packet.color[3] = color;
-    dest = packet.corners;
+    out_corner = packet.corners;
     for (i = 3; i >= 0; i--) {
-        func_0038CE20_a003C5458(&dest->x, source, scale);
-        source++;
-        func_0038D028(dest, dest, &delta);
-        dest++;
+        func_0038CE20_a003C5458(&out_corner->x, corner, scale);
+        corner++;
+        func_0038D028(out_corner, out_corner, &to_camera);
+        out_corner++;
     }
     func_003D2DA0(&packet, 0, 0);
 }

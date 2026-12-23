@@ -6,6 +6,7 @@ LINKER_REMNANT("asm/levels", func_L01_004077C8);
 extern char D_L01_001E6F60[];
 extern int D_L01_001DF9FC;
 extern void func_0038CB78(void *, int, int);
+/* Clears the 32 screen-region pixel queries and their count. */
 void func_L01_004077D0(void) {
     func_0038CB78(D_L01_001E6F60, 0, 1536);
     D_L01_001DF9FC = 0;
@@ -31,30 +32,32 @@ typedef struct {
 
 extern s32 D_L01_001DF9FC;
 
-s32 func_L01_00407808(s32 idx, u16 a, u16 b, u16 c, u16 d, s32 e, s32 f) {
-    S405438 *s;
+/* Sets up a screen-region pixel query: rectangle, threshold and where to store the result. A
+   negative slot takes a free slot. Returns the slot, or -1 when none is free. */
+s32 func_L01_00407808(s32 slot, u16 x, u16 y, u16 width, u16 height, s32 threshold, s32 result) {
+    S405438 *query;
     s32 i;
 
-    if (idx < 0) {
+    if (slot < 0) {
         for (i = 0; i < 32; i++) {
             if (!(((S405438 *)&D_L01_001E6F60)[i].w28 & 5)) {
-                idx = i;
+                slot = i;
             }
         }
-        if (idx < 0) {
+        if (slot < 0) {
             return -1;
         }
     }
     D_L01_001DF9FC++;
-    s = &((S405438 *)&D_L01_001E6F60)[idx];
-    s->h32 = a;
-    s->h34 = b;
-    s->h36 = c;
-    s->h38 = d;
-    s->w20 = e;
-    s->w28 = 5;
-    s->w16 = f;
-    return idx;
+    query = &((S405438 *)&D_L01_001E6F60)[slot];
+    query->h32 = x;
+    query->h34 = y;
+    query->h36 = width;
+    query->h38 = height;
+    query->w20 = threshold;
+    query->w28 = 5;
+    query->w16 = result;
+    return slot;
 }
 /* localdecomp:end func_L01_00407808 */
 
@@ -76,18 +79,20 @@ typedef struct {
 } S4054E0;
 
 
-void func_L01_004078B0(u32 *buf, s32 idx) {
-    S4054E0 *s = &((S4054E0 *)&D_L01_001E6F60)[idx];
-    s32 n = s->h36 * s->h38;
-    s32 count = 0;
+/* Stores the fraction of the query rectangle's pixels whose low 24 bits are not above the
+   query's threshold. */
+void func_L01_004078B0(u32 *pixels, s32 slot) {
+    S4054E0 *query = &((S4054E0 *)&D_L01_001E6F60)[slot];
+    s32 pixel_count = query->h36 * query->h38;
+    s32 above = 0;
     s32 i;
 
-    for (i = 0; i < n; i++) {
-        if (s->w20 < (buf[i] & 0xFFFFFF)) {
-            count++;
+    for (i = 0; i < pixel_count; i++) {
+        if (query->w20 < (pixels[i] & 0xFFFFFF)) {
+            above++;
         }
     }
-    *(&((S4054E0 *)&D_L01_001E6F60)[idx])->w16 = (f32)(n - count) / (f32)n;
+    *(&((S4054E0 *)&D_L01_001E6F60)[slot])->w16 = (f32)(pixel_count - above) / (f32)pixel_count;
 }
 /* localdecomp:end func_L01_004078B0 */
 
@@ -119,6 +124,7 @@ void func_L01_00407950(void) {
     }
     buffers[0] = D_L01_001E1060[1 - D_L01_001E1074];
     buffers[1] = buffers[0] + 0x40000;
+    /* two buffers alternate: one is counted while the next rectangle is read into the other */
     current = 0;
     next = -1;
     for (i = 31; i >= 0; i--) {
@@ -162,6 +168,8 @@ extern void func_003CE250(void);
 extern void func_003CE1B0(void);
 extern void func_003CE2C0(void);
 extern s32 D_001A1ED8[];
+/* Runs three drawing calls (the last is DoGifPaging), then sets the GS pixel test and Z buffer
+   registers. */
 void func_L01_00407B38(void) {
     func_003CE250();
     func_003CE1B0();

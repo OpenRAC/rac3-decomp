@@ -17,13 +17,15 @@ extern s32 D_L01_001D8318;
 extern u8 D_001D5475[] __attribute__((section(".sdata")));
 extern s32 D_001D4BA0[] __attribute__((section(".sdata")));
 
+/* Stop callback of the options list screen: releases its slots, list, image loader and buffer,
+   and reloads Clank's textures if the option at D_001D5475 changed. */
 void func_L01_004809E8(void) {
-    u8 *o;
+    u8 *loader;
     func_L01_00517918(0x10);
     func_L01_00517918(0x11);
     func_003B9E90(func_003B9BD0(0));
-    o = func_003B42F8(0);
-    (*(void (**)(u8 *))(*(u8 **)(o + 4) + 0xC))(o);
+    loader = func_003B42F8(0);
+    (*(void (**)(u8 *))(*(u8 **)(loader + 4) + 0xC))(loader);
     func_003A2750(1);
     func_003BB468(D_L01_001D8318);
     if (D_001D4BA0[0] != D_001D5475[0]) {
@@ -37,6 +39,7 @@ void func_L01_004809E8(void) {
 /* localdecomp:start func_L01_00480A78 */
 extern void func_L01_0047E4B8_00480A78();
 
+/* First draw callback of the options list screen; only calls an empty function. */
 void func_L01_00480A78(void) {
     func_L01_0047E4B8_00480A78();
 }
@@ -45,6 +48,7 @@ void func_L01_00480A78(void) {
 /* localdecomp:start func_L01_00480A98 */
 extern void func_L01_0047E520_00480A98();
 
+/* Second draw callback of the options list screen: draws the open popup. */
 void func_L01_00480A98(void) {
     func_L01_0047E520_00480A98();
 }
@@ -61,6 +65,7 @@ extern void func_L01_004809E8();
 extern void func_L01_00480800();
 extern void func_L01_00480A78_00480AB8(void);
 extern void func_L01_00480A98_00480AB8();
+/* Returns the options list screen's record, setting up its callbacks on the first call. */
 s32 func_L01_00480AB8(void) {
     if (D_L01_001E06C8 == 0) {
         func_003E6FA0(D_L01_001E06B0, (s32)func_L01_00480170, (s32)func_L01_004809E8, (s32)func_L01_00480800, (s32)func_L01_00480A78_00480AB8, (s32)func_L01_00480A98_00480AB8);
@@ -73,7 +78,8 @@ s32 func_L01_00480AB8(void) {
 /* localdecomp:start func_L01_00480B10 */
 extern s32 D_L01_001D8368;
 
-void func_L01_00480B10(s32 a) {
-    D_L01_001D8368 = a;
+/* Stores value in D_L01_001D8368; the callers pass 0, 1 or 3. */
+void func_L01_00480B10(s32 value) {
+    D_L01_001D8368 = value;
 }
 /* localdecomp:end func_L01_00480B10 */

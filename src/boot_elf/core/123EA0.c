@@ -423,6 +423,8 @@ extern s32 func_0011A01C(void *, s32, s32);
 extern s32 func_0011A264(s32, s32, s32);
 extern s32 D_0013DCA0[];
 extern u8 D_1567E8[];
+/* Marks the IOP module loader as not bound and clears its stored version, so the next module
+   load binds again. Returns 0. */
 s32 func_00123EA0(void) {
     D_0013DCA0[0] = -1;
     ((void (*)(void *, s32, s32))func_0011A264)(D_1567E8, 0, 4);

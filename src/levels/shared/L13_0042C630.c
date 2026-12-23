@@ -28,38 +28,41 @@ extern char *func_L01_002F9578(char *, char *, char *, float, int,
                           unsigned char, unsigned char, unsigned char, unsigned char);
 extern char *func_L01_003006C0(char *, void *, int, void *);
 
+/* Explosion effect at position: three fireballs in random orange shades, two explosion domes
+   when a parent is given, and a flash of light when flash is non-zero (its radius, or 13 if
+   negative). */
 void func_L13_0042C630(char *parent, char *position, float scale, float flash)
 {
-    BurstVector zero;
-    BurstPalette first, second;
+    BurstVector zero_velocity;
+    BurstPalette inner_palette, outer_palette;
     int rgb[3];
     int i;
     float speed, size, glow;
-    qzero(&zero);
+    qzero(&zero_velocity);
     for (i = 2; i >= 0; i--) {
-        int firstColor, secondColor, life, fadeLife;
+        int inner_color, outer_color, life, fade_life;
         speed = func_003824E0(8.0f, 10.0f) * 0.020000001f;
         size = scale * 500000.0f;
-        first = D_L13_001D7AB8[0];
-        second = D_L13_001D7AD0[0];
-        firstColor = func_L01_00448D88(first.values[func_00382468(6)], 1);
-        secondColor = func_L01_00448D88(second.values[func_00382468(6)], 1);
+        inner_palette = D_L13_001D7AB8[0];
+        outer_palette = D_L13_001D7AD0[0];
+        inner_color = func_L01_00448D88(inner_palette.values[func_00382468(6)], 1);
+        outer_color = func_L01_00448D88(outer_palette.values[func_00382468(6)], 1);
         life = func_00382498(12, 17);
-        fadeLife = func_00382498(21, 25);
-        func_L01_00464690(position, &zero, firstColor, secondColor,
-                      size, life, fadeLife, 0, 0, speed * scale);
+        fade_life = func_00382498(21, 25);
+        func_L01_00464690(position, &zero_velocity, inner_color, outer_color,
+                      size, life, fade_life, 0, 0, speed * scale);
     }
     if (parent) {
         rgb[0] = 127; rgb[1] = 64; rgb[2] = 0;
         func_L01_00448D28(rgb, rgb + 1, rgb + 2, 1);
         glow = scale * 4.0f;
-        func_L01_002F9578(parent, position, (char *)&zero, glow, 17,
+        func_L01_002F9578(parent, position, (char *)&zero_velocity, glow, 17,
                       *(unsigned char *)&rgb[0], *(unsigned char *)&rgb[1],
                       *(unsigned char *)&rgb[2], 48);
         rgb[0] = 96; rgb[1] = 32; rgb[2] = 0;
         func_L01_00448D28(rgb, rgb + 1, rgb + 2, 1);
         glow = scale * 3.0f;
-        func_L01_002F9578(parent, position, (char *)&zero, glow, 24,
+        func_L01_002F9578(parent, position, (char *)&zero_velocity, glow, 24,
                       *(unsigned char *)&rgb[0], *(unsigned char *)&rgb[1],
                       *(unsigned char *)&rgb[2], 32);
     }

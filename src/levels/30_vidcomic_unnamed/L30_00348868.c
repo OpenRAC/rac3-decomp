@@ -26,114 +26,119 @@ extern void func_L30_00349098(u8 *a0);
 extern void func_L30_00349280(u8 *a0);
 extern void func_L30_003496D8(void *);
 
-void func_L30_00348868(u8 *a0) {
-    u8 *q = *(u8 **)(a0 + 0x68);
-    M_00348868 *m;
-    f32 v[4];
+/* Update of a vid-comic boss that carries turrets and bomber droppers: waits for the hero to
+   enter its cuboid, then fights in three phases that keep one, two and three attacks running,
+   moving on as its health drops, and finally explodes and sets the byte at D_00142732. */
+void func_L30_00348868(u8 *moby) {
+    u8 *pvars = *(u8 **)(moby + 0x68);
+    M_00348868 *mobys;
+    f32 spark_position[4];
 
-    switch (a0[0x20]) {
+    switch (moby[0x20]) {
     case 0:
-        func_L30_003497B0(a0);
-        func_L01_004450F0(a0, 1, -1);
+        func_L30_003497B0(moby);
+        func_L01_004450F0(moby, 1, -1);
         break;
     case 1:
-        if (func_00382380(D_001A4C60, *(s32 *)(q + 0x98), 0)) {
-            m = (M_00348868 *)D_001DF71C;
-            m[*(s32 *)(q + 0x90)].h34 &= 0xFFBE;
-            m[*(s32 *)(q + 0x90)].h34 |= *(u16 *)(m[*(s32 *)(q + 0x90)].p24 + 0x44) & 0x1000;
-            m[*(s32 *)(q + 0x90)].w98 = *(s32 *)(m[*(s32 *)(q + 0x90)].p24 + 0x10);
-            func_L30_0034A0A8((s32)a0, 1);
-            func_L01_004450F0(a0, 3, -1);
+        if (func_00382380(D_001A4C60, *(s32 *)(pvars + 0x98), 0)) {
+            mobys = (M_00348868 *)D_001DF71C;
+            mobys[*(s32 *)(pvars + 0x90)].h34 &= 0xFFBE;
+            mobys[*(s32 *)(pvars + 0x90)].h34 |= *(u16 *)(mobys[*(s32 *)(pvars + 0x90)].p24 + 0x44) & 0x1000;
+            mobys[*(s32 *)(pvars + 0x90)].w98 = *(s32 *)(mobys[*(s32 *)(pvars + 0x90)].p24 + 0x10);
+            func_L30_0034A0A8((s32)moby, 1);
+            func_L01_004450F0(moby, 3, -1);
         }
         break;
     case 3:
-        func_L01_004561B8(a0);
+        func_L01_004561B8(moby);
         {
-            s32 *t = (s32 *)(q + 0x9C);
+            /* Replace each finished attack with a new one; pvars +0x9C holds the attack slot of
+               each. */
+            s32 *t = (s32 *)(pvars + 0x9C);
             s32 i;
 
             for (i = 0; i < 1; i++) {
-                if (!func_L30_00349968(a0, t[i], 1)) {
-                    t[i] = func_L30_00349EE8(a0);
+                if (!func_L30_00349968(moby, t[i], 1)) {
+                    t[i] = func_L30_00349EE8(moby);
                 }
             }
         }
-        if (!func_L30_00349968(a0, 0, 0)) {
-            func_L30_00349390(a0);
+        if (!func_L30_00349968(moby, 0, 0)) {
+            func_L30_00349390(moby);
         }
-        if (*(s32 *)(q + 0xB0) <= *(s32 *)(q + 0xB4)) {
-            func_L01_004450F0(a0, 4, -1);
+        if (*(s32 *)(pvars + 0xB0) <= *(s32 *)(pvars + 0xB4)) {
+            func_L01_004450F0(moby, 4, -1);
         }
         break;
     case 4:
-        if (func_L01_004561B8(a0)) {
+        if (func_L01_004561B8(moby)) {
             D_L30_001E22C0.f20 = 2.0f;
             D_L30_001E22C0.w28 = 0x1E;
             D_L30_001E22C0.w2C = 0;
         }
         {
-            s32 *t = (s32 *)(q + 0x9C);
+            s32 *t = (s32 *)(pvars + 0x9C);
             s32 i;
 
             for (i = 0; i < 2; i++) {
-                if (!func_L30_00349968(a0, t[i], 1)) {
-                    t[i] = func_L30_00349EE8(a0);
+                if (!func_L30_00349968(moby, t[i], 1)) {
+                    t[i] = func_L30_00349EE8(moby);
                 }
             }
         }
-        if (!func_L30_00349968(a0, 0, 0)) {
-            func_L30_00349390(a0);
+        if (!func_L30_00349968(moby, 0, 0)) {
+            func_L30_00349390(moby);
         }
-        if (*(s32 *)(q + 0xB0) <= *(s32 *)(q + 0xB8)) {
-            func_L01_004450F0(a0, 5, -1);
+        if (*(s32 *)(pvars + 0xB0) <= *(s32 *)(pvars + 0xB8)) {
+            func_L01_004450F0(moby, 5, -1);
         }
         break;
     case 5:
-        if (func_L01_004561B8(a0)) {
+        if (func_L01_004561B8(moby)) {
             D_L30_001E22C0.f20 = 2.0f;
             D_L30_001E22C0.w28 = 0x1E;
             D_L30_001E22C0.w2C = 0;
         }
         {
-            s32 *t = (s32 *)(q + 0x9C);
+            s32 *t = (s32 *)(pvars + 0x9C);
             s32 i;
 
             for (i = 0; i < 3; i++) {
-                if (!func_L30_00349968(a0, t[i], 1)) {
-                    t[i] = func_L30_00349EE8(a0);
+                if (!func_L30_00349968(moby, t[i], 1)) {
+                    t[i] = func_L30_00349EE8(moby);
                 }
             }
         }
-        if (!func_L30_00349968(a0, 0, 0)) {
-            func_L30_00349390(a0);
+        if (!func_L30_00349968(moby, 0, 0)) {
+            func_L30_00349390(moby);
         }
-        if (*(s32 *)(q + 0xB0) <= 0) {
-            func_L01_004450F0(a0, 6, -1);
+        if (*(s32 *)(pvars + 0xB0) <= 0) {
+            func_L01_004450F0(moby, 6, -1);
         }
         break;
     case 6:
-        if (func_L01_004561B8(a0)) {
-            *(s32 *)(q + 0xD0) = 0x19;
-            *(s32 *)(q + 0xF0) = 0x1F4;
-            if (a0[0x43] != 1) {
-                func_003C3A10(a0, 1, 0, 8);
+        if (func_L01_004561B8(moby)) {
+            *(s32 *)(pvars + 0xD0) = 0x19;
+            *(s32 *)(pvars + 0xF0) = 0x1F4;
+            if (moby[0x43] != 1) {
+                func_003C3A10(moby, 1, 0, 8);
             }
         }
-        if (func_0038CAD0(q + 0xD0)) {
-            func_L30_00349630(a0, 0, v);
-            v[0] += func_003824E0(-1.5f, 1.5f);
-            *(s32 *)(q + 0xD0) = 0x19;
-            func_L04_00325460(v, 1, 0x19, 0x14, 0x14, 0x14, 0x2D, 1, 1.0f, 20.0f, 1, 1, 0, 0);
+        if (func_0038CAD0(pvars + 0xD0)) {
+            func_L30_00349630(moby, 0, spark_position);
+            spark_position[0] += func_003824E0(-1.5f, 1.5f);
+            *(s32 *)(pvars + 0xD0) = 0x19;
+            func_L04_00325460(spark_position, 1, 0x19, 0x14, 0x14, 0x14, 0x2D, 1, 1.0f, 20.0f, 1, 1, 0, 0);
         }
-        if (func_0038CAD0(q + 0xF0)) {
+        if (func_0038CAD0(pvars + 0xF0)) {
             D_00142732[0] = 1;
         }
         break;
     }
-    func_L30_00348EE0(a0);
-    func_L30_00349098(a0);
-    func_L30_00349280(a0);
-    func_L30_003496D8(a0);
+    func_L30_00348EE0(moby);
+    func_L30_00349098(moby);
+    func_L30_00349280(moby);
+    func_L30_003496D8(moby);
 }
 /* localdecomp:end func_L30_00348868 */
 
@@ -155,42 +160,45 @@ extern s32 func_00382498(s32, s32);
 extern void func_L01_0046FB40(void *, void *, s32, s32, s32, s32, s32, s32, f32, f32, f32);
 extern void func_L01_0040A8C0(void *, void *, s32, s32, u32, u32, u32, u32, f32, f32, f32);
 
-void func_L30_00348C30(u8 *a0) {
-    vu0_v4 dir;
-    vu0_v4 from;
-    S_00348C30 s;
-    vu0_v4 mtx[4];
+/* Fires the boss's beam for one frame: from joint 4 along the head's current aim, in the hero's
+   depth plane. Where it hits something it throws flames; it then draws the beam as two quads of
+   different widths. */
+void func_L30_00348C30(u8 *moby) {
+    vu0_v4 end;
+    vu0_v4 start;
+    S_00348C30 damage;
+    vu0_v4 joint_matrix[4];
     vu0_v4 hit;
-    vu0_v4 vel;
+    vu0_v4 velocity;
     s32 i;
-    f32 r;
+    f32 size;
 
-    func_003C2EC0(a0, 4, mtx);
-    from = mtx[3];
-    func_L30_003494F0(a0, &dir);
-    func_L01_00446760(&s, a0, 1, 1.0f, &dir);
-    s.h1A = *(u16 *)(a0 + 0xAA);
-    func_0038CF68(&dir, &dir, D_L30_001DD308);
-    vec_add_ab(&dir, &dir, &from);
-    from.y = ((f32 *)D_001A4C60)[1];
-    dir.y = ((f32 *)D_001A4C60)[1];
-    if (func_003D3CB0(&from, &dir, 0, a0, &s)) {
+    func_003C2EC0(moby, 4, joint_matrix);
+    start = joint_matrix[3];
+    func_L30_003494F0(moby, &end);
+    func_L01_00446760(&damage, moby, 1, 1.0f, &end);
+    damage.h1A = *(u16 *)(moby + 0xAA);
+    func_0038CF68(&end, &end, D_L30_001DD308);
+    vec_add_ab(&end, &end, &start);
+    start.y = ((f32 *)D_001A4C60)[1];
+    end.y = ((f32 *)D_001A4C60)[1];
+    if (func_003D3CB0(&start, &end, 0, moby, &damage)) {
         for (i = 0; i < 2; i++) {
             hit = D_L30_001E9020;
             func_003C4C18(&hit, 0.3f);
-            vel.x = func_003824E0(0.0f, 1.2f * (1.0f / 60.0f));
-            vel.y = func_003824E0(0.0f, 1.2f * (1.0f / 60.0f));
-            vel.z = func_003824E0(2.4f * (1.0f / 60.0f), 2.4f * (1.0f / 60.0f) + 6.0f * (1.0f / 60.0f));
+            velocity.x = func_003824E0(0.0f, 1.2f * (1.0f / 60.0f));
+            velocity.y = func_003824E0(0.0f, 1.2f * (1.0f / 60.0f));
+            velocity.z = func_003824E0(2.4f * (1.0f / 60.0f), 2.4f * (1.0f / 60.0f) + 6.0f * (1.0f / 60.0f));
             {
                 s32 n = func_00382498(0, 2) - 1;
 
-                r = func_003824E0(0.25f, 1.25f) * 210000.0f;
-                func_L01_0046FB40(&hit, &vel, 0x25, 0x808080, n, 0x60, 0, 0, r, r * 0.1f, 0.002f);
+                size = func_003824E0(0.25f, 1.25f) * 210000.0f;
+                func_L01_0046FB40(&hit, &velocity, 0x25, 0x808080, n, 0x60, 0, 0, size, size * 0.1f, 0.002f);
             }
         }
     }
-    func_L01_0040A8C0(&from, &hit, 0x15, 1, 0x3F2020FF, 0x3F2020FF, 0x3F2020FF, 0x3F2020FF, 0.3f, 1.0f, 0.0f);
-    func_L01_0040A8C0(&from, &hit, 0x15, 1, 0x3F2020FF, 0x3F2020FF, 0x3F2020FF, 0x3F2020FF, 0.1f, 1.0f, 0.0f);
+    func_L01_0040A8C0(&start, &hit, 0x15, 1, 0x3F2020FF, 0x3F2020FF, 0x3F2020FF, 0x3F2020FF, 0.3f, 1.0f, 0.0f);
+    func_L01_0040A8C0(&start, &hit, 0x15, 1, 0x3F2020FF, 0x3F2020FF, 0x3F2020FF, 0x3F2020FF, 0.1f, 1.0f, 0.0f);
 }
 /* localdecomp:end func_L30_00348C30 */
 
@@ -210,32 +218,35 @@ extern f32 func_003C4088(f32, f32, f32);
 extern void func_L30_00321070(void *arg0, f32 fparg0);
 extern void func_L30_0034A058(void *a, s32 unused, void *c);
 
-void func_L30_00348EE0(u8 *a0) {
-    u8 *q = *(u8 **)(a0 + 0x68);
-    s32 n = D_L30_001DD1F0_00348EE0[a0[0x20] - 3];
-    u8 *p;
+/* Runs the boss's two bomber droppers while their attacks are timed: moves a value in each
+   dropper's pvars with the attack's progress and drops up to two bombers from each over its
+   length. */
+void func_L30_00348EE0(u8 *moby) {
+    u8 *pvars = *(u8 **)(moby + 0x68);
+    s32 duration = D_L30_001DD1F0_00348EE0[moby[0x20] - 3];
+    u8 *dropper;
 
-    if (!func_0038CAD0(q + 0xF0)) {
-        p = D_001DF71C;
-        p += *(s32 *)(q + 0xE4) << 8;
-        func_L30_00321070(p, func_003C4088(D_L30_001DD36C, D_L30_001DD368, func_L30_00349550(a0, 3)));
-        if ((f32)*(s32 *)(q + 0xE8) < (1.0f - (f32)*(s32 *)(q + 0xF0) / (f32)n) * 2) {
-            *(s32 *)(q + 0xE8) += 1;
-            func_L30_0034A058(a0, (s32)&D_L30_001D66B0, (void *)3);
+    if (!func_0038CAD0(pvars + 0xF0)) {
+        dropper = D_001DF71C;
+        dropper += *(s32 *)(pvars + 0xE4) << 8;
+        func_L30_00321070(dropper, func_003C4088(D_L30_001DD36C, D_L30_001DD368, func_L30_00349550(moby, 3)));
+        if ((f32)*(s32 *)(pvars + 0xE8) < (1.0f - (f32)*(s32 *)(pvars + 0xF0) / (f32)duration) * 2) {
+            *(s32 *)(pvars + 0xE8) += 1;
+            func_L30_0034A058(moby, (s32)&D_L30_001D66B0, (void *)3);
         }
     } else {
-        *(s32 *)(q + 0xE8) = 0;
+        *(s32 *)(pvars + 0xE8) = 0;
     }
-    if (!func_0038CAD0(q + 0x100)) {
-        p = D_001DF71C;
-        p += *(s32 *)(q + 0xF4) << 8;
-        func_L30_00321070(p, func_003C4088(D_L30_001DD36C, D_L30_001DD368, func_L30_00349550(a0, 4)));
-        if ((f32)*(s32 *)(q + 0xF8) < (1.0f - (f32)*(s32 *)(q + 0x100) / (f32)n) * 2) {
-            *(s32 *)(q + 0xF8) += 1;
-            func_L30_0034A058(a0, (s32)&D_L30_001D66B0, (void *)4);
+    if (!func_0038CAD0(pvars + 0x100)) {
+        dropper = D_001DF71C;
+        dropper += *(s32 *)(pvars + 0xF4) << 8;
+        func_L30_00321070(dropper, func_003C4088(D_L30_001DD36C, D_L30_001DD368, func_L30_00349550(moby, 4)));
+        if ((f32)*(s32 *)(pvars + 0xF8) < (1.0f - (f32)*(s32 *)(pvars + 0x100) / (f32)duration) * 2) {
+            *(s32 *)(pvars + 0xF8) += 1;
+            func_L30_0034A058(moby, (s32)&D_L30_001D66B0, (void *)4);
         }
     } else {
-        *(s32 *)(q + 0xF8) = 0;
+        *(s32 *)(pvars + 0xF8) = 0;
     }
 }
 /* localdecomp:end func_L30_00348EE0 */
@@ -259,47 +270,50 @@ extern f32 func_0038D0B0(f32);
 extern void func_L01_004DB8A8(s32 a0);
 extern void func_L01_0044E850(f32, f32, void *, void *, s32);
 
-void func_L30_00349098(u8 *a0) {
-    u8 *q = *(u8 **)(a0 + 0x68);
-    f32 v[4];
-    f32 w[4];
-    f32 t;
-    f32 a;
-    s32 flag;
+/* Steers the boss's head. While no timer runs it is level; otherwise, by kind, it aims at the
+   hero (1), at the part in the first attack slot (2) or sweeps across below itself (4). It then
+   drives the joint that turns it. */
+void func_L30_00349098(u8 *moby) {
+    u8 *pvars = *(u8 **)(moby + 0x68);
+    f32 target[4];
+    f32 sweep_target[4];
+    f32 progress;
+    f32 offset;
+    s32 beam_on;
 
-    if (func_0038CAD0(q + 0xD0)) {
-        *(f32 *)(q + 0x64) = 0.0f;
-        *(f32 *)(q + 0x68) = 0.0f;
+    if (func_0038CAD0(pvars + 0xD0)) {
+        *(f32 *)(pvars + 0x64) = 0.0f;
+        *(f32 *)(pvars + 0x68) = 0.0f;
     } else {
-        switch (*(s32 *)(q + 0xCC)) {
+        switch (*(s32 *)(pvars + 0xCC)) {
         case 1:
-            func_L30_00349470(a0, D_001A4C60);
+            func_L30_00349470(moby, D_001A4C60);
             break;
         case 2:
-            func_L30_00349630(a0, *(void **)(q + 0x9C), v);
-            func_L30_00349470(a0, v);
+            func_L30_00349630(moby, *(void **)(pvars + 0x9C), target);
+            func_L30_00349470(moby, target);
             break;
         case 4:
-            t = func_L30_00349550(a0, 0);
-            flag = 0;
-            func_L30_00349630(a0, 0, w);
-            if (*(s32 *)(q + 0xC0) == 0) {
-                t = 1.0f - t;
+            progress = func_L30_00349550(moby, 0);
+            beam_on = 0;
+            func_L30_00349630(moby, 0, sweep_target);
+            if (*(s32 *)(pvars + 0xC0) == 0) {
+                progress = 1.0f - progress;
             }
-            if (t < D_L30_001DD2EC) {
-                t = 0.0f;
-            } else if (1.0f - D_L30_001DD2EC < t) {
-                t = 1.0f;
+            if (progress < D_L30_001DD2EC) {
+                progress = 0.0f;
+            } else if (1.0f - D_L30_001DD2EC < progress) {
+                progress = 1.0f;
             } else {
-                flag = 1;
-                t = (t - D_L30_001DD2EC) / (1.0f - (D_L30_001DD2EC + D_L30_001DD2EC));
+                beam_on = 1;
+                progress = (progress - D_L30_001DD2EC) / (1.0f - (D_L30_001DD2EC + D_L30_001DD2EC));
             }
-            a = t - 0.5f;
-            w[0] += func_0038D098(D_L30_001DD304 * a + 4.712389f);
-            w[2] += func_0038D0B0(D_L30_001DD304 * a + 4.712389f);
-            func_L30_00349470(a0, w);
-            if (flag) {
-                func_L01_004DB8A8((s32)a0);
+            offset = progress - 0.5f;
+            sweep_target[0] += func_0038D098(D_L30_001DD304 * offset + 4.712389f);
+            sweep_target[2] += func_0038D0B0(D_L30_001DD304 * offset + 4.712389f);
+            func_L30_00349470(moby, sweep_target);
+            if (beam_on) {
+                func_L01_004DB8A8((s32)moby);
             }
             break;
         case 3:
@@ -308,6 +322,6 @@ void func_L30_00349098(u8 *a0) {
             break;
         }
     }
-    func_L01_0044E850(D_L30_001DD2E4, D_L30_001DD2E8, a0, q, 3);
+    func_L01_0044E850(D_L30_001DD2E4, D_L30_001DD2E8, moby, pvars, 3);
 }
 /* localdecomp:end func_L30_00349098 */

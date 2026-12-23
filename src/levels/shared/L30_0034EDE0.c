@@ -14,41 +14,43 @@ extern f32 func_0038CF00(void *, void *);
 extern s32 func_003D3CB0(void *, void *, s32, void *, s32);
 extern s32 func_003D4D00(s32, s32, f32, s32, s32);
 
-M_34EDE0 *func_L30_0034EDE0(O_34EDE0 *o) {
-    f32 best = D_L30_001DD5E8;
-    M_34EDE0 *res = 0;
+/* Finds what the bomb should home on: the nearest visible one of four recently noted targets,
+   else the nearest visible class 0x1946 moby in range. Returns 0 when there is none. */
+M_34EDE0 *func_L30_0034EDE0(O_34EDE0 *moby) {
+    f32 best_distance = D_L30_001DD5E8;
+    M_34EDE0 *target = 0;
     s32 found = 0;
     s32 i;
     s32 j;
-    s32 n;
-    M_34EDE0 *m;
+    s32 count;
+    M_34EDE0 *candidate;
 
     for (i = 0; i < 4; i++) {
         if (D_L30_001E1280[i] != 0
-            && func_0038CF00(o->x10, D_L30_001E1280[i]->x10) < best
+            && func_0038CF00(moby->x10, D_L30_001E1280[i]->x10) < best_distance
             && D_L30_001E1290[i] >= D_L30_001DF2C0 - 10
-            && func_003D3CB0(o->x10, D_L30_001E1280[i]->x10, 2, o, 0) == 0) {
-            res = D_L30_001E1280[i];
+            && func_003D3CB0(moby->x10, D_L30_001E1280[i]->x10, 2, moby, 0) == 0) {
+            target = D_L30_001E1280[i];
             found = 1;
-            best = func_0038CF00(o->x10, res->x10);
+            best_distance = func_0038CF00(moby->x10, target->x10);
         }
     }
     if (found) {
-        return res;
+        return target;
     }
     {
-        n = func_003D4D00((s32)o->x10, 1, D_L30_001DD5E8, (s32)o, 0);
-        for (j = 0; j < n; j++) {
-            m = D_L30_001ED080[j];
-            if (m != 0 && m->xAA == 0x1946
-                && func_0038CF00(o->x10, m->x10) < best
-                && func_003D3CB0(o->x10, m->x10, 2, o, 0) == 0) {
-                res = m;
-                best = func_0038CF00(o->x10, m->x10);
+        count = func_003D4D00((s32)moby->x10, 1, D_L30_001DD5E8, (s32)moby, 0);
+        for (j = 0; j < count; j++) {
+            candidate = D_L30_001ED080[j];
+            if (candidate != 0 && candidate->xAA == 0x1946
+                && func_0038CF00(moby->x10, candidate->x10) < best_distance
+                && func_003D3CB0(moby->x10, candidate->x10, 2, moby, 0) == 0) {
+                target = candidate;
+                best_distance = func_0038CF00(moby->x10, candidate->x10);
                 found = 1;
             }
         }
     }
-    return found ? res : 0;
+    return found ? target : 0;
 }
 /* localdecomp:end func_L30_0034EDE0 */

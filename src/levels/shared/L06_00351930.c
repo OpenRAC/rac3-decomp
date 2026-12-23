@@ -2,14 +2,14 @@
 #include "common.h"
 
 typedef struct {
-    s32 key;
+    s32 segment;
     f32 val;
 } E_00353160;
 typedef struct {
     u8 pad0[0x274];
-    s32 n;
+    s32 marker_count;
     u8 pad1[0x280 - 0x278];
-    E_00353160 e[1];
+    E_00353160 markers[1];
 } O_00353160;
 
 typedef int u128_t __attribute__((mode(TI)));
@@ -29,19 +29,23 @@ typedef struct { u8 pad[0x18]; u8 *target; } G_00352CA0;
 
 /* localdecomp:start func_L06_00351930 */
 extern void func_003C3A10(u8 *, s32, s32, s32);
-void func_L06_00351930(u8 *a0, u8 *a1, s32 a2, s32 a3, s32 a4) {
-    if (a0[67] != a2) {
-        func_003C3A10(a0, a2, a3, a4);
-        func_003C3A10(*(u8 **)(a1 + 608), a2, a3, a4);
+/* Blends the moby and its part moby (pvars +0x260) into animation sequence a2, unless the moby
+   is already playing it. a3 and a4 are passed on to moby_anim_blend. */
+void func_L06_00351930(u8 *moby, u8 *pvars, s32 sequence, s32 start_frame, s32 blend_frames) {
+    if (moby[67] != sequence) {
+        func_003C3A10(moby, sequence, start_frame, blend_frames);
+        func_003C3A10(*(u8 **)(pvars + 608), sequence, start_frame, blend_frames);
     }
 }
 /* localdecomp:end func_L06_00351930 */
 
 /* localdecomp:start func_L06_003519A0 */
 extern void func_003C3A10(u8 *, s32, s32, s32);
-void func_L06_003519A0(u8 *a0, s32 a1, s32 a2, s32 a3, s32 a4) {
-    if (a0[67] != a2) {
-        func_003C3A10(a0, a2, a3, a4);
+/* Blends the moby alone into the given animation sequence, unless it is already playing it. The
+   second argument is unused. */
+void func_L06_003519A0(u8 *moby, s32 a1, s32 sequence, s32 start_frame, s32 blend_frames) {
+    if (moby[67] != sequence) {
+        func_003C3A10(moby, sequence, start_frame, blend_frames);
     }
 }
 /* localdecomp:end func_L06_003519A0 */
@@ -49,10 +53,12 @@ void func_L06_003519A0(u8 *a0, s32 a1, s32 a2, s32 a3, s32 a4) {
 /* localdecomp:start func_L06_003519D0 */
 extern void func_003C3A10(u8 *o, s32 a, s32 b, s32 c);
 
-void func_L06_003519D0(s32 unused, u8 *b, s32 x, s32 y, s32 z) {
-    u8 *o = *(u8 **)(b + 608);
-    if (o[67] != x) {
-        func_003C3A10(o, x, y, z);
+/* Blends only the part moby (pvars +0x260) into animation sequence x, unless it is already
+   playing it. */
+void func_L06_003519D0(s32 unused, u8 *pvars, s32 sequence, s32 start_frame, s32 blend_frames) {
+    u8 *part = *(u8 **)(pvars + 608);
+    if (part[67] != sequence) {
+        func_003C3A10(part, sequence, start_frame, blend_frames);
     }
 }
 /* localdecomp:end func_L06_003519D0 */
@@ -63,44 +69,50 @@ typedef struct { u8 pad[0x10]; u8 x10; } M_350D10;
 typedef struct { u8 pad[0x48]; M_350D10 *x48[1]; } L_350D10;
 typedef struct { u8 pad[0x24]; L_350D10 *x24; u8 pad28[0x41 - 0x28]; u8 x41; u8 x42; u8 x43; } A_350D10;
 typedef struct { u8 pad[0x260]; A_350D10 *x260; } B_350D10;
-void func_L06_00351A08(A_350D10 *a, B_350D10 *b, s32 c) {
-    A_350D10 *t = b->x260;
-    s32 idx = t->x43;
-    if (a->x43 != idx) {
-        ((void (*)(A_350D10 *, s32, s32, s32))func_003C3A10)(a, idx, (t->x41 + c / 10) % a->x24->x48[idx]->x10, c);
+/* Brings the moby into step with its part moby: when their animation sequences differ, blends
+   the moby into the part's sequence, starting at the part's current frame plus a tenth of the
+   blend length, wrapped to the sequence's frame count. */
+void func_L06_00351A08(A_350D10 *moby, B_350D10 *pvars, s32 blend_frames) {
+    A_350D10 *part = pvars->x260;
+    s32 sequence = part->x43;
+    if (moby->x43 != sequence) {
+        ((void (*)(A_350D10 *, s32, s32, s32))func_003C3A10)(moby, sequence, (part->x41 + blend_frames / 10) % moby->x24->x48[sequence]->x10, blend_frames);
     }
 }
 /* localdecomp:end func_L06_00351A08 */
 
 /* localdecomp:start func_L06_00351A68 */
 extern void func_003C3A10(u8 *, s32, s32, s32);
-void func_L06_00351A68(u8 *a0, u8 *a1, s32 seq) {
-    f32 t;
-    s32 key;
+/* Changes the walking animation of the moby and its part while keeping the phase of the step:
+   from sequence 5, 0x14 or 0x15 the new sequence starts at the matching point of its cycle. From
+   any other sequence it blends from frame 0. */
+void func_L06_00351A68(u8 *moby, u8 *pvars, s32 sequence) {
+    f32 phase;
+    s32 frame;
 
-    if (a0[0x43] == seq) {
+    if (moby[0x43] == sequence) {
         return;
     }
-    if (a0[0x43] == 5) {
-        t = a0[0x41] / 40.0f;
-    } else if (a0[0x43] == 0x15) {
-        t = a0[0x41] / 50.0f;
-    } else if (a0[0x43] == 0x14) {
-        t = a0[0x41] / 50.0f;
+    if (moby[0x43] == 5) {
+        phase = moby[0x41] / 40.0f;
+    } else if (moby[0x43] == 0x15) {
+        phase = moby[0x41] / 50.0f;
+    } else if (moby[0x43] == 0x14) {
+        phase = moby[0x41] / 50.0f;
     } else {
-        func_003C3A10(a0, seq, 0, 10);
-        func_003C3A10(*(u8 **)(a1 + 0x260), seq, 0, 10);
+        func_003C3A10(moby, sequence, 0, 10);
+        func_003C3A10(*(u8 **)(pvars + 0x260), sequence, 0, 10);
         return;
     }
-    if (seq == 5) {
-        key = ((s32)(t * 40.0f) + 1) % (*(u8 **)(*(u8 **)(a0 + 0x24) + 0x5C))[0x10];
-    } else if (seq == 0x15) {
-        key = ((s32)(t * 50.0f) + 1) % (*(u8 **)(*(u8 **)(a0 + 0x24) + 0x9C))[0x10];
+    if (sequence == 5) {
+        frame = ((s32)(phase * 40.0f) + 1) % (*(u8 **)(*(u8 **)(moby + 0x24) + 0x5C))[0x10];
+    } else if (sequence == 0x15) {
+        frame = ((s32)(phase * 50.0f) + 1) % (*(u8 **)(*(u8 **)(moby + 0x24) + 0x9C))[0x10];
     } else {
-        key = ((s32)(t * 50.0f) + 1) % (*(u8 **)(*(u8 **)(a0 + 0x24) + 0x98))[0x10];
+        frame = ((s32)(phase * 50.0f) + 1) % (*(u8 **)(*(u8 **)(moby + 0x24) + 0x98))[0x10];
     }
-    func_003C3A10(a0, seq, key, 10);
-    func_003C3A10(*(u8 **)(a1 + 0x260), seq, key, 10);
+    func_003C3A10(moby, sequence, frame, 10);
+    func_003C3A10(*(u8 **)(pvars + 0x260), sequence, frame, 10);
 }
 /* localdecomp:end func_L06_00351A68 */
 
@@ -109,19 +121,22 @@ extern s32 D_L06_001E8458[];
 extern void func_003C2F58(u8 *a, s32 b, f32 *out);
 extern s32 func_003D3CB0(void *a, void *b, s32 c, u8 *d, s32 e);
 
-s32 func_L06_00351BB8(u8 *a0, u8 *obj) {
-    f32 v[4];
-    s32 d;
-    if (*(s16 *)(obj + 0x23C) != 0) {
-        func_003C2F58(*(u8 **)(obj + 0x260), 4, v);
-        if (func_003D3CB0(v, obj + 0x220, 0, a0, 0) == 0) {
+/* Line-of-sight test from part joint 4 to the target position (pvars +0x220). Returns 0 with no
+   target; returns 1 when coll_line reports nothing, otherwise 1 only if the moby it hit is the
+   current target (pvars +0x230). */
+s32 func_L06_00351BB8(u8 *moby, u8 *pvars) {
+    f32 joint_pos[4];
+    s32 hit_moby;
+    if (*(s16 *)(pvars + 0x23C) != 0) {
+        func_003C2F58(*(u8 **)(pvars + 0x260), 4, joint_pos);
+        if (func_003D3CB0(joint_pos, pvars + 0x220, 0, moby, 0) == 0) {
             return 1;
         }
-        d = D_L06_001E8458[0];
-        if (d == 0) {
+        hit_moby = D_L06_001E8458[0];
+        if (hit_moby == 0) {
             return 0;
         }
-        return d == *(s32 *)(obj + 0x230);
+        return hit_moby == *(s32 *)(pvars + 0x230);
     }
     return 0;
 }
@@ -146,98 +161,101 @@ extern u8 D_L06_001E1700_00351C48[];
 extern u8 D_001A4C60[];
 extern s32 D_001A71A0[];
 
-s32 func_L06_00351C48(u8 *m, u8 *v) {
-    s32 k;
-    u8 *p;
+/* Per-frame upkeep of the Megabot: handles incoming hits (flinching, dying), looks for a target,
+   runs its timers and drives the part's joint layer. Returns 0 if the moby was destroyed, 1
+   otherwise; state 0x1F only updates the color pulses. */
+s32 func_L06_00351C48(u8 *moby, u8 *pvars) {
+    s32 hit_type;
+    u8 *part;
 
-    if (m[0x20] == 0x1F) {
-        func_L01_0044ABD0(m, v + 0x160);
-        func_L01_0044ABD0(*(u8 **)(v + 0x260), v + 0x250);
+    if (moby[0x20] == 0x1F) {
+        func_L01_0044ABD0(moby, pvars + 0x160);
+        func_L01_0044ABD0(*(u8 **)(pvars + 0x260), pvars + 0x250);
         return 1;
     }
-    if (m[0x31] != 0) {
-        if (func_L01_0040E548(D_L06_001E1700_00351C48, m + 0x10) < 576.0f) {
-            func_L01_004472C0(m);
-            m[0x6F] = 0x16;
+    if (moby[0x31] != 0) {
+        if (func_L01_0040E548(D_L06_001E1700_00351C48, moby + 0x10) < 576.0f) {
+            func_L01_004472C0(moby);
+            moby[0x6F] = 0x16;
         }
     }
-    p = *(u8 **)(v + 0x260);
-    if (p != 0 && p[0x31] != 0) {
-        if (func_L01_0040E548(D_L06_001E1700_00351C48, p + 0x10) < 576.0f) {
-            func_L01_004472C0(*(u8 **)(v + 0x260));
-            (*(u8 **)(v + 0x260))[0x6F] = 0x16;
+    part = *(u8 **)(pvars + 0x260);
+    if (part != 0 && part[0x31] != 0) {
+        if (func_L01_0040E548(D_L06_001E1700_00351C48, part + 0x10) < 576.0f) {
+            func_L01_004472C0(*(u8 **)(pvars + 0x260));
+            (*(u8 **)(pvars + 0x260))[0x6F] = 0x16;
         }
     }
-    k = func_L01_00452FB0(m, v + 0x160, 0, 0, 0);
-    if (k != 0 || *(f32 *)(v + 0x30) <= 0.0f) {
-        func_0038CC88(v + 0x250, v + 0x160, 0x10);
-        if (k == 5) {
-            func_L06_00352110(m, v);
+    hit_type = func_L01_00452FB0(moby, pvars + 0x160, 0, 0, 0);
+    if (hit_type != 0 || *(f32 *)(pvars + 0x30) <= 0.0f) {
+        func_0038CC88(pvars + 0x250, pvars + 0x160, 0x10);
+        if (hit_type == 5) {
+            func_L06_00352110(moby, pvars);
             return 0;
         }
-        if (k == 4 || *(f32 *)(v + 0x30) <= 0.0f) {
-            if (*(s32 *)(v + 0x350) != 0) {
-                func_L06_00352110(m, v);
+        if (hit_type == 4 || *(f32 *)(pvars + 0x30) <= 0.0f) {
+            if (*(s32 *)(pvars + 0x350) != 0) {
+                func_L06_00352110(moby, pvars);
                 return 0;
             }
-            func_L01_004450F0(m, 0x1F, -1);
+            func_L01_004450F0(moby, 0x1F, -1);
             return 1;
         }
-        if ((k == 2 && 0.0f < *(f32 *)(v + 0x328)) || k == 3) {
-            if ((u8)(m[0x20] - 0xD) >= 2) {
-                if (m[0x20] != 0x1E && m[0x20] != 0x18 && m[0x94] != 0x18) {
-                    if (*(s32 *)(v + 0x350) != 0) {
-                        func_L01_004450F0(m, 0xE, -1);
-                    } else if ((u8)(m[0x20] - 4) < 0xB) {
-                        func_L01_004450F0(m, 0xD, -1);
+        if ((hit_type == 2 && 0.0f < *(f32 *)(pvars + 0x328)) || hit_type == 3) {
+            if ((u8)(moby[0x20] - 0xD) >= 2) {
+                if (moby[0x20] != 0x1E && moby[0x20] != 0x18 && moby[0x94] != 0x18) {
+                    if (*(s32 *)(pvars + 0x350) != 0) {
+                        func_L01_004450F0(moby, 0xE, -1);
+                    } else if ((u8)(moby[0x20] - 4) < 0xB) {
+                        func_L01_004450F0(moby, 0xD, -1);
                     } else {
-                        func_L01_004450F0(m, 0x1E, -1);
+                        func_L01_004450F0(moby, 0x1E, -1);
                     }
                 }
             }
         }
-        if (m[0x95] == 0 && m[0x20] == 1) {
-            func_L01_004450F0(m, 2, -1);
+        if (moby[0x95] == 0 && moby[0x20] == 1) {
+            func_L01_004450F0(moby, 2, -1);
         }
     }
-    if (v[0x3E] == 2 || v[0x5E] != 0) {
-        func_L06_00352110(m, v);
+    if (pvars[0x3E] == 2 || pvars[0x5E] != 0) {
+        func_L06_00352110(moby, pvars);
         return 0;
     }
-    func_L01_0044ABD0(*(u8 **)(v + 0x260), v + 0x250);
-    func_L01_00452860(m, v + 0x30, 0);
-    if (v[0x5F] != 0) {
-        if (m[0x95] != 0) {
-            func_L01_00456BD0(m, 5);
+    func_L01_0044ABD0(*(u8 **)(pvars + 0x260), pvars + 0x250);
+    func_L01_00452860(moby, pvars + 0x30, 0);
+    if (pvars[0x5F] != 0) {
+        if (moby[0x95] != 0) {
+            func_L01_00456BD0(moby, 5);
         }
-        func_L01_00456C98(m, *(s32 *)(v + 0x378), *(f32 *)(v + 0x31C) + *(f32 *)(v + 0x31C), 0, 15.0f, 0, 0, 0, 3, 1.0f, 0, 0, 0);
+        func_L01_00456C98(moby, *(s32 *)(pvars + 0x378), *(f32 *)(pvars + 0x31C) + *(f32 *)(pvars + 0x31C), 0, 15.0f, 0, 0, 0, 3, 1.0f, 0, 0, 0);
     } else {
-        if (m[0x95] != 0) {
-            func_L01_00456BD0(m, 3);
+        if (moby[0x95] != 0) {
+            func_L01_00456BD0(moby, 3);
         }
-        if (*(s32 *)(v + 0x398) != 0) {
-            func_0038CAD0((s32 *)(v + 0x398));
-            func_L01_00456C98(m, *(s32 *)(v + 0x378), *(f32 *)(v + 0x31C) + *(f32 *)(v + 0x31C), 0, 15.0f, 0, 0, 0, 4, 1.0f, 0, 0, 0);
+        if (*(s32 *)(pvars + 0x398) != 0) {
+            func_0038CAD0((s32 *)(pvars + 0x398));
+            func_L01_00456C98(moby, *(s32 *)(pvars + 0x378), *(f32 *)(pvars + 0x31C) + *(f32 *)(pvars + 0x31C), 0, 15.0f, 0, 0, 0, 4, 1.0f, 0, 0, 0);
         } else {
-            func_L01_00456C98(m, *(s32 *)(v + 0x378), *(f32 *)(v + 0x31C) + *(f32 *)(v + 0x31C), 0, 15.0f, 0, 0, 0, 1, 1.0f, 0, 0, 0);
-            if (*(s16 *)(v + 0x23C) != 0 && *(s32 *)(v + 0x230) != D_001A71A0[0]) {
-                if (func_L06_00351BB8(m, v) == 0) {
-                    func_L01_00456C98(m, *(s32 *)(v + 0x378), *(f32 *)(v + 0x31C) + *(f32 *)(v + 0x31C), 0, 15.0f, 0, 0, 0, 4, 1.0f, 0, 0, 0);
-                    *(s32 *)(v + 0x398) = 0x78;
+            func_L01_00456C98(moby, *(s32 *)(pvars + 0x378), *(f32 *)(pvars + 0x31C) + *(f32 *)(pvars + 0x31C), 0, 15.0f, 0, 0, 0, 1, 1.0f, 0, 0, 0);
+            if (*(s16 *)(pvars + 0x23C) != 0 && *(s32 *)(pvars + 0x230) != D_001A71A0[0]) {
+                if (func_L06_00351BB8(moby, pvars) == 0) {
+                    func_L01_00456C98(moby, *(s32 *)(pvars + 0x378), *(f32 *)(pvars + 0x31C) + *(f32 *)(pvars + 0x31C), 0, 15.0f, 0, 0, 0, 4, 1.0f, 0, 0, 0);
+                    *(s32 *)(pvars + 0x398) = 0x78;
                 }
             }
         }
     }
-    func_0038CAD0((s32 *)(v + 0x324));
-    func_0038CAD0((s32 *)(v + 0x388));
-    func_L06_00351678(m, v);
-    if (*(s32 *)(v + 0x30C) != -1) {
-        if (func_00382380(D_001A4C60, *(s32 *)(v + 0x30C), 0) != 0) {
-            *(s32 *)(v + 0x30C) = -1;
-            *(f32 *)(v + 0x308) = 1.0f;
+    func_0038CAD0((s32 *)(pvars + 0x324));
+    func_0038CAD0((s32 *)(pvars + 0x388));
+    func_L06_00351678(moby, pvars);
+    if (*(s32 *)(pvars + 0x30C) != -1) {
+        if (func_00382380(D_001A4C60, *(s32 *)(pvars + 0x30C), 0) != 0) {
+            *(s32 *)(pvars + 0x30C) = -1;
+            *(f32 *)(pvars + 0x308) = 1.0f;
         }
     }
-    func_L01_00451DF8(*(u8 **)(v + 0x260), v + 0x500, 4, 1, 2.5f);
+    func_L01_00451DF8(*(u8 **)(pvars + 0x260), pvars + 0x500, 4, 1, 2.5f);
     return 1;
 }
 /* localdecomp:end func_L06_00351C48 */
@@ -253,14 +271,17 @@ extern void func_003C2880(void *);
 extern S_00352110 D_L06_001E1700;
 extern vu0_v4 D_L06_001D66B0 __attribute__((section(".sdata")));
 
-void func_L06_00352110(u8 *a0, u8 *a1) {
+/* Destroys the Megabot: reports the kill, then unless pvars +0x5E is set plays two sounds,
+   spawns an explosion and debris and sets up what is probably a screen shake. Removes the part
+   moby and the moby. */
+void func_L06_00352110(u8 *moby, u8 *pvars) {
     vu0_v4 pos;
 
-    func_L01_004443E8(a0, 0, 3);
-    if (a1[0x5E] == 0) {
-        func_003A52A0(0xC, 0, a0);
-        func_003A52A0(0xF, 0, a0);
-        pos = *(vu0_v4 *)(*(u8 **)(a1 + 0x260) + 0x10);
+    func_L01_004443E8(moby, 0, 3);
+    if (pvars[0x5E] == 0) {
+        func_003A52A0(0xC, 0, moby);
+        func_003A52A0(0xF, 0, moby);
+        pos = *(vu0_v4 *)(*(u8 **)(pvars + 0x260) + 0x10);
         pos.z += 0.5f;
         func_L01_003303B8(&pos, 1, 0x19, 0x14, 0x14, 0x14, 0x2D, 2, 2.5f, 0.0f, 0.0f, 2.0f,
                           1, 1, 1, 0, 1, 0, 0x1010000, 0, 0x388EF7, 0x63F7, 0x407FFF, 0x20FF, 0x8FFF,
@@ -268,48 +289,54 @@ void func_L06_00352110(u8 *a0, u8 *a1) {
         D_L06_001E1700.f20 = 0.1f;
         D_L06_001E1700.w28 = 25;
         D_L06_001E1700.w2C = 0;
-        func_L01_00451FE0(*(u8 **)(a1 + 0x260), 0xFF, &D_L06_001D66B0, 3.0f, 6.0f, 3.0f, 6.0f, 0xFF,
+        func_L01_00451FE0(*(u8 **)(pvars + 0x260), 0xFF, &D_L06_001D66B0, 3.0f, 6.0f, 3.0f, 6.0f, 0xFF,
                           -1.0f, -1.0f, 0xB4, 0, 0, 0x23, 1.0f, 1.0f, 0, 3);
-        func_L01_00451FE0(a0, 0x3F, &D_L06_001D66B0, 3.0f, 6.0f, 3.0f, 6.0f, 0xFF,
+        func_L01_00451FE0(moby, 0x3F, &D_L06_001D66B0, 3.0f, 6.0f, 3.0f, 6.0f, 0xFF,
                           -1.0f, -1.0f, 0xB4, 0, 0, 0x23, 1.0f, 1.0f, 0, 3);
     }
-    func_003C2880(*(u8 **)(a1 + 0x260));
-    func_003C2880(a0);
+    func_003C2880(*(u8 **)(pvars + 0x260));
+    func_003C2880(moby);
 }
 /* localdecomp:end func_L06_00352110 */
 
 /* localdecomp:start func_L06_00352370 */
 extern s32 func_00382498(s32, s32);
 
-void func_L06_00352370(void *self, u8 *obj) {
-    s32 v;
-    *(s32 *)(obj + 896) = -1;
-    v = func_00382498(4, 6) * 2;
-    *(s32 *)(obj + 860) = v;
-    *(s32 *)(obj + 908) = v;
+/* Starts a new gun volley: picks an even random number of shots (twice rand_int(4, 6)) and
+   clears the record of which side fired last. */
+void func_L06_00352370(void *moby, u8 *pvars) {
+    s32 shots;
+    *(s32 *)(pvars + 896) = -1;
+    shots = func_00382498(4, 6) * 2;
+    *(s32 *)(pvars + 860) = shots;
+    *(s32 *)(pvars + 908) = shots;
 }
 /* localdecomp:end func_L06_00352370 */
 
 /* localdecomp:start func_L06_003523B0 */
 extern s32 func_00382498(s32, s32);
-void func_L06_003523B0(s32 a0, char *a1) {
-    *(s32 *)(a1 + 904) = func_00382498(90, 120);
+/* Sets the gun cooldown to a random 90 to 120 frames. */
+void func_L06_003523B0(s32 moby, char *pvars) {
+    *(s32 *)(pvars + 904) = func_00382498(90, 120);
 }
 /* localdecomp:end func_L06_003523B0 */
 
 /* localdecomp:start func_L06_003523E0 */
-void func_L06_003523E0(s32 arg0, void *arg1) {
-    *(s32 *)((u8 *)arg1 + 0x388) = 0x14;
+/* Sets the gun cooldown to 20 frames. */
+void func_L06_003523E0(s32 moby, void *pvars) {
+    *(s32 *)((u8 *)pvars + 0x388) = 0x14;
 }
 /* localdecomp:end func_L06_003523E0 */
 
 /* localdecomp:start func_L06_003523F0 */
-s32 func_L06_003523F0(s32 a0, u8 *a1) {
-    s32 r = 0;
-    if (*(s32 *)(a1 + 904) <= 0) {
-        r = *(s32 *)(a1 + 860) < 1;
+/* Returns 1 when the gun cooldown (pvars +0x388) has run out and no shots are left in the
+   volley. */
+s32 func_L06_003523F0(s32 moby, u8 *pvars) {
+    s32 ready = 0;
+    if (*(s32 *)(pvars + 904) <= 0) {
+        ready = *(s32 *)(pvars + 860) < 1;
     }
-    return r;
+    return ready;
 }
 /* localdecomp:end func_L06_003523F0 */
 
@@ -321,54 +348,61 @@ extern f32 func_0038D160(f32, f32);
 extern void func_L06_00358938(u8 *, void *, void *, s32, f32, f32);
 extern void func_L01_0046B458(void *, s32, u32, s32, s32, void *, s32, f32, f32, f32);
 typedef struct { f32 x, y, z, w; } __attribute__((aligned(16))) V_00352410;
-void func_L06_00352410(u8 *a0, u8 *a1, s32 a2) {
-    V_00352410 pos;
-    V_00352410 v10;
-    V_00352410 v20;
-    V_00352410 v30[4];
-    func_L06_00350C50(a0, a1, a2, v30, &pos, &v10);
-    func_0038CE20(&v20, &v10, 0.70000005f);
-    func_L06_00358938(a0, &pos, &v20, *(s32 *)(a1 + 0x37C),
-                      -func_0038D160(func_0038CED8(v30), v30[0].z), (f32)a1[0x44]);
-    func_L01_0046B458(&pos, 8, 0x5F007000, 0, 2, &D_L06_001D66B0, 0, 4.0f, 5.0f, 0.0f);
+/* Fires one energy shot from the gun on side a2: takes the muzzle position and direction from
+   the part, launches the projectile with the pvars damage (+0x37C) and adds a sparkle at the
+   muzzle. */
+void func_L06_00352410(u8 *moby, u8 *pvars, s32 side) {
+    V_00352410 muzzle_pos;
+    V_00352410 muzzle_dir;
+    V_00352410 velocity;
+    V_00352410 muzzle_matrix[4];
+    func_L06_00350C50(moby, pvars, side, muzzle_matrix, &muzzle_pos, &muzzle_dir);
+    func_0038CE20(&velocity, &muzzle_dir, 0.70000005f);
+    func_L06_00358938(moby, &muzzle_pos, &velocity, *(s32 *)(pvars + 0x37C),
+                      -func_0038D160(func_0038CED8(muzzle_matrix), muzzle_matrix[0].z), (f32)pvars[0x44]);
+    func_L01_0046B458(&muzzle_pos, 8, 0x5F007000, 0, 2, &D_L06_001D66B0, 0, 4.0f, 5.0f, 0.0f);
 }
 /* localdecomp:end func_L06_00352410 */
 
 /* localdecomp:start func_L06_00352500 */
 extern s32 func_L01_0044E1B8(void *, f32);
 extern void func_L06_00352410(u8 *, u8 *, s32);
-s32 func_L06_00352500(u8 *a0, u8 *a1) {
-    s32 r = 0;
-    if (func_L01_0044E1B8(*(void **)(a1 + 0x260), 9.0f) && *(s32 *)(a1 + 0x380) != 0) {
-        if (*(s32 *)(a1 + 0x35C) > 0) {
-            func_L06_00352410(a0, a1, 0);
-            *(s32 *)(a1 + 0x380) = 0;
-            r = 1;
+/* Fires the guns in time with the part's animation: side 0 at frame 9 and side 1 at frame 1, one
+   shot each, counting down the volley. Returns 1 when a shot was fired. */
+s32 func_L06_00352500(u8 *moby, u8 *pvars) {
+    s32 fired = 0;
+    if (func_L01_0044E1B8(*(void **)(pvars + 0x260), 9.0f) && *(s32 *)(pvars + 0x380) != 0) {
+        if (*(s32 *)(pvars + 0x35C) > 0) {
+            func_L06_00352410(moby, pvars, 0);
+            *(s32 *)(pvars + 0x380) = 0;
+            fired = 1;
         }
-        *(s32 *)(a1 + 0x35C) -= 1;
-    } else if (func_L01_0044E1B8(*(void **)(a1 + 0x260), 1.0f) && *(s32 *)(a1 + 0x380) != 1) {
-        if (*(s32 *)(a1 + 0x35C) > 0) {
-            func_L06_00352410(a0, a1, 1);
-            *(s32 *)(a1 + 0x380) = 1;
-            r = 1;
+        *(s32 *)(pvars + 0x35C) -= 1;
+    } else if (func_L01_0044E1B8(*(void **)(pvars + 0x260), 1.0f) && *(s32 *)(pvars + 0x380) != 1) {
+        if (*(s32 *)(pvars + 0x35C) > 0) {
+            func_L06_00352410(moby, pvars, 1);
+            *(s32 *)(pvars + 0x380) = 1;
+            fired = 1;
         }
-        *(s32 *)(a1 + 0x35C) -= 1;
+        *(s32 *)(pvars + 0x35C) -= 1;
     }
-    return r;
+    return fired;
 }
 /* localdecomp:end func_L06_00352500 */
 
 /* localdecomp:start func_L06_003525E0 */
 extern s32 func_00382498(s32, s32);
-void func_L06_003525E0(u8 *a0, u8 *a1) {
-    *(s32 *)(a1 + 0x380) = -1;
-    if (a0[0x94] == 0x18) {
-        *(s32 *)(a1 + 0x35C) = func_00382498(8, 10) * 2;
+/* Starts a new mortar volley: an even random number of shells (more when moby byte +0x94 is
+   0x18) and a 20-frame delay before the first. */
+void func_L06_003525E0(u8 *moby, u8 *pvars) {
+    *(s32 *)(pvars + 0x380) = -1;
+    if (moby[0x94] == 0x18) {
+        *(s32 *)(pvars + 0x35C) = func_00382498(8, 10) * 2;
     } else {
-        *(s32 *)(a1 + 0x35C) = func_00382498(4, 4) * 2;
+        *(s32 *)(pvars + 0x35C) = func_00382498(4, 4) * 2;
     }
-    *(s32 *)(a1 + 0x330) = 0x14;
-    *(s32 *)(a1 + 0x38C) = *(s32 *)(a1 + 0x35C);
+    *(s32 *)(pvars + 0x330) = 0x14;
+    *(s32 *)(pvars + 0x38C) = *(s32 *)(pvars + 0x35C);
 }
 /* localdecomp:end func_L06_003525E0 */
 
@@ -387,35 +421,38 @@ extern s32 D_L06_001DD2F0[2];
 __asm__(".extern D_L06_001DD2F8_00352648, 4");
 extern u8 D_L06_001DD2F8_00352648;
 
-void func_L06_00352648(u8 *a0, u8 *a1, s32 side) {
+/* Launches a mortar shell from one side of the part, aimed forward and up, with muzzle jets and
+   dust below. When (shots left - 1) is a multiple of 4 the shell is spawned with its aim flag
+   set. */
+void func_L06_00352648(u8 *moby, u8 *pvars, s32 side) {
     vu0_v4 pos;
-    vu0_v4 dir;
-    vu0_v4 p;
-    vu0_v4 q;
-    vu0_v4 t;
+    vu0_v4 velocity;
+    vu0_v4 muzzle_pos;
+    vu0_v4 jet_velocity;
+    vu0_v4 offset;
     s32 i;
 
-    func_003C2F58(*(u8 **)(a1 + 0x260), D_L06_001DD2E0[side], (f32 *)&pos);
+    func_003C2F58(*(u8 **)(pvars + 0x260), D_L06_001DD2E0[side], (f32 *)&pos);
     if (side == 0) {
-        func_0038CE20(&t, *(u8 **)(a1 + 0x260) + 0xD0, -0.35f);
-        vec_add_ab(&pos, &t, &pos);
+        func_0038CE20(&offset, *(u8 **)(pvars + 0x260) + 0xD0, -0.35f);
+        vec_add_ab(&pos, &offset, &pos);
     } else {
-        func_0038CE20(&t, *(u8 **)(a1 + 0x260) + 0xD0, 0.35f);
-        vec_add_ab(&pos, &t, &pos);
+        func_0038CE20(&offset, *(u8 **)(pvars + 0x260) + 0xD0, 0.35f);
+        vec_add_ab(&pos, &offset, &pos);
     }
     pos.z += 0.3f;
-    func_0038CE20(&dir, *(u8 **)(a1 + 0x260) + 0xC0, 0.2f);
-    dir.z = 1.0f;
-    func_0038CF68(&dir, &dir, 0.6f);
-    func_L06_00359650(a0, (u8 *)&pos, (f32 *)&dir, ((*(s32 *)(a1 + 0x35C) - 1) & 3) == 0, a1[0x45]);
-    func_003C2F58(*(u8 **)(a1 + 0x260), D_L06_001DD2F0[side], (f32 *)&p);
-    qzero(&q);
-    q.z += -0.36f;
+    func_0038CE20(&velocity, *(u8 **)(pvars + 0x260) + 0xC0, 0.2f);
+    velocity.z = 1.0f;
+    func_0038CF68(&velocity, &velocity, 0.6f);
+    func_L06_00359650(moby, (u8 *)&pos, (f32 *)&velocity, ((*(s32 *)(pvars + 0x35C) - 1) & 3) == 0, pvars[0x45]);
+    func_003C2F58(*(u8 **)(pvars + 0x260), D_L06_001DD2F0[side], (f32 *)&muzzle_pos);
+    qzero(&jet_velocity);
+    jet_velocity.z += -0.36f;
     for (i = 3; i >= 0; i--) {
-        func_L01_0046E078(0, &p, &q, &D_L06_001DD2F8_00352648, 1);
-        func_0038CE20(&q, &q, 0.75f);
+        func_L01_0046E078(0, &muzzle_pos, &jet_velocity, &D_L06_001DD2F8_00352648, 1);
+        func_0038CE20(&jet_velocity, &jet_velocity, 0.75f);
     }
-    func_L06_00354828(a0, a1, &p, 15);
+    func_L06_00354828(moby, pvars, &muzzle_pos, 15);
 }
 /* localdecomp:end func_L06_00352648 */
 
@@ -437,24 +474,26 @@ typedef struct {
 extern s32 func_0038CAD0(s32 *);
 extern void func_L06_00352648_00352810(P351B10 *, O351B10 *, s32);
 
-s32 func_L06_00352810(P351B10 *p, O351B10 *o) {
-    if (o->unk35C != 0) {
-        if (func_0038CAD0(&o->unk330) == 0) {
+/* Runs the mortar volley: when the delay expires, fires a shell from alternate sides, then waits
+   12 or 20 frames (12 when moby +0x94 is 0x18). Returns 1 on the frames a shell is fired. */
+s32 func_L06_00352810(P351B10 *moby, O351B10 *pvars) {
+    if (pvars->unk35C != 0) {
+        if (func_0038CAD0(&pvars->unk330) == 0) {
             return 0;
         }
-        if (o->unk380 == 0) {
-            func_L06_00352648_00352810(p, o, 1);
-            o->unk380 = 1;
+        if (pvars->unk380 == 0) {
+            func_L06_00352648_00352810(moby, pvars, 1);
+            pvars->unk380 = 1;
         } else {
-            func_L06_00352648_00352810(p, o, 0);
-            o->unk380 = 0;
+            func_L06_00352648_00352810(moby, pvars, 0);
+            pvars->unk380 = 0;
         }
-        if (p->unk94 == 24) {
-            o->unk330 = 12;
+        if (moby->unk94 == 24) {
+            pvars->unk330 = 12;
         } else {
-            o->unk330 = 20;
+            pvars->unk330 = 20;
         }
-        o->unk35C--;
+        pvars->unk35C--;
         return 1;
     }
     return 0;
@@ -472,44 +511,47 @@ extern u8 *D_L06_001EC4C0[];
 __asm__(".extern D_L06_001DD2E8, 4");
 extern s32 D_L06_001DD2E8[2];
 
-void func_L06_003528B8(u8 *a0, u8 *a1) {
+/* The walk stomp: during the walking sequences (5, 0x14, 0x15), pushes the hero away from each
+   of two joints and, if the hero is touched, damages what is within 0.8 units (heavier damage
+   for one object class). */
+void func_L06_003528B8(u8 *moby, u8 *pvars) {
     V_00352CA0 pos;
-    V_00352CA0 off;
-    D_00352CA0 d;
-    G_00352CA0 *g;
-    u8 **p;
-    u8 *c;
-    s32 i;
-    s32 n;
-    s32 k;
+    V_00352CA0 forward;
+    D_00352CA0 damage;
+    G_00352CA0 *hero_contact;
+    u8 **hit;
+    u8 *class_data;
+    s32 foot;
+    s32 hit_count;
+    s32 hits_left;
 
-    if (a0[0x43] != 5 && a0[0x43] != 0x14 && a0[0x43] != 0x15) {
+    if (moby[0x43] != 5 && moby[0x43] != 0x14 && moby[0x43] != 0x15) {
         return;
     }
-    for (i = 0; i < 2; i++) {
-        func_003C2F58(a0, D_L06_001DD2E8[i], (f32 *)&pos);
-        func_0038CE20(&off, a0 + 0xC0, 0.4f);
-        vec_add_ab(&pos, &off, &pos);
-        if (func_L01_003FB640(&pos, 0.8f, 1, a0)) {
-            g = &D_L06_001E8440;
-            if (g->target != 0 && g->target != a0) {
-                func_L01_00446760(&d, a0, 0x10001, 5.0f, a1 + 0x110);
-                d.h1A = *(u16 *)(a0 + 0xAA);
-                d.b18 = 0;
-                n = func_003D4D00(&pos, 0.8f, 0, a0, 0);
-                if (n > 0) {
-                    p = D_L06_001EC4C0;
-                    k = n;
+    for (foot = 0; foot < 2; foot++) {
+        func_003C2F58(moby, D_L06_001DD2E8[foot], (f32 *)&pos);
+        func_0038CE20(&forward, moby + 0xC0, 0.4f);
+        vec_add_ab(&pos, &forward, &pos);
+        if (func_L01_003FB640(&pos, 0.8f, 1, moby)) {
+            hero_contact = &D_L06_001E8440;
+            if (hero_contact->target != 0 && hero_contact->target != moby) {
+                func_L01_00446760(&damage, moby, 0x10001, 5.0f, pvars + 0x110);
+                damage.h1A = *(u16 *)(moby + 0xAA);
+                damage.b18 = 0;
+                hit_count = func_003D4D00(&pos, 0.8f, 0, moby, 0);
+                if (hit_count > 0) {
+                    hit = D_L06_001EC4C0;
+                    hits_left = hit_count;
                     do {
-                        c = *(u8 **)(*p + 0x24);
-                        if (c != 0 && c[0x46] == 0x16) {
-                            d.f1C = 9999.9f;
+                        class_data = *(u8 **)(*hit + 0x24);
+                        if (class_data != 0 && class_data[0x46] == 0x16) {
+                            damage.f1C = 9999.9f;
                         } else {
-                            d.f1C = 5.0f;
+                            damage.f1C = 5.0f;
                         }
-                        func_L01_00446978(*p, &d);
-                        p++;
-                    } while (--k != 0);
+                        func_L01_00446978(*hit, &damage);
+                        hit++;
+                    } while (--hits_left != 0);
                 }
             }
         }
@@ -528,44 +570,47 @@ extern void func_L01_00446978(void *, void *);
 extern G_00352CA0 D_L06_001E8440;
 extern u8 *D_L06_001EC4C0[];
 
-void func_L06_00352AA0(u8 *a0, u8 *a1) {
+/* While the thruster flag (pvars +0x360) is set and the ground is less than 5 units below,
+   pushes and damages whatever is near the ground point under the moby, knocking the hero away
+   from it. */
+void func_L06_00352AA0(u8 *moby, u8 *pvars) {
     V_00352CA0 pos;
-    D_00352CA0 d;
-    G_00352CA0 *g;
-    u8 *c;
-    f32 h;
-    f32 dz;
-    s32 n;
-    s32 k;
+    D_00352CA0 damage;
+    G_00352CA0 *hero_contact;
+    u8 *class_data;
+    f32 ground_z;
+    f32 height;
+    s32 hit_count;
+    s32 i;
 
-    if (*(s32 *)(a1 + 0x360) == 0) {
+    if (*(s32 *)(pvars + 0x360) == 0) {
         return;
     }
-    h = func_003C3D30_00352AA0(a0 + 0x10, 0, 0, 0.5f);
-    dz = *(f32 *)(a0 + 0x18) - h;
-    if (0.0f < dz && dz < 5.0f) {
-        *(u128_t *)&pos = *(u128_t *)(a0 + 0x10);
-        pos.z = h + 0.5f;
-        if (func_L01_003FB640(&pos, 2.0f, 1, a0)) {
-            g = &D_L06_001E8440;
-            if (g->target != 0 && g->target != a0) {
-                func_L01_00446760(&d, a0, 0x10001, 5.0f, a1 + 0x110);
-                d.b18 = 5;
-                d.h1A = *(u16 *)(a0 + 0xAA);
-                vec_sub_ba(&d.dir, g->target + 0x10, a0 + 0x10);
-                d.dir.z = 0.0f;
-                func_0038CF68(&d.dir, &d.dir, 3.0000002f);
-                d.dir.w = 5627.925f;
-                d.flags |= 1;
-                n = func_003D4D00(&pos, 2.0f, 0, a0, 0);
-                for (k = 0; k < n; k++) {
-                    c = *(u8 **)(D_L06_001EC4C0[k] + 0x24);
-                    if (c != 0 && c[0x46] == 0x16) {
-                        d.f1C = 9999.9f;
+    ground_z = func_003C3D30_00352AA0(moby + 0x10, 0, 0, 0.5f);
+    height = *(f32 *)(moby + 0x18) - ground_z;
+    if (0.0f < height && height < 5.0f) {
+        *(u128_t *)&pos = *(u128_t *)(moby + 0x10);
+        pos.z = ground_z + 0.5f;
+        if (func_L01_003FB640(&pos, 2.0f, 1, moby)) {
+            hero_contact = &D_L06_001E8440;
+            if (hero_contact->target != 0 && hero_contact->target != moby) {
+                func_L01_00446760(&damage, moby, 0x10001, 5.0f, pvars + 0x110);
+                damage.b18 = 5;
+                damage.h1A = *(u16 *)(moby + 0xAA);
+                vec_sub_ba(&damage.dir, hero_contact->target + 0x10, moby + 0x10);
+                damage.dir.z = 0.0f;
+                func_0038CF68(&damage.dir, &damage.dir, 3.0000002f);
+                damage.dir.w = 5627.925f;
+                damage.flags |= 1;
+                hit_count = func_003D4D00(&pos, 2.0f, 0, moby, 0);
+                for (i = 0; i < hit_count; i++) {
+                    class_data = *(u8 **)(D_L06_001EC4C0[i] + 0x24);
+                    if (class_data != 0 && class_data[0x46] == 0x16) {
+                        damage.f1C = 9999.9f;
                     } else {
-                        d.f1C = 5.0f;
+                        damage.f1C = 5.0f;
                     }
-                    func_L01_00446978(D_L06_001EC4C0[k], &d);
+                    func_L01_00446978(D_L06_001EC4C0[i], &damage);
                 }
             }
         }
@@ -580,83 +625,89 @@ extern void func_L01_00446760(void *, void *, s32, f32, void *);
 extern s32 func_003D4D00(void *, f32, s32, void *, void *);
 extern void func_0038CF68(void *, void *, f32);
 extern G_00352CA0 D_L06_001E8440;
-void func_L06_00352CA0(u8 *a0, u8 *a1) {
-    V_00352CA0 l;
-    V_00352CA0 r;
+/* Pushes and damages around the ground point midway between the two thruster joints, knocking
+   the hero away from the moby. */
+void func_L06_00352CA0(u8 *moby, u8 *pvars) {
+    V_00352CA0 left_joint;
+    V_00352CA0 right_joint;
     V_00352CA0 mid;
-    V_00352CA0 p;
-    D_00352CA0 d;
-    G_00352CA0 *g;
-    func_L06_00351628((s32)a0, a1, &l, &r);
-    func_0038CDF8(&mid, &l, &r, 0.5f);
-    p = mid;
-    p.z = *(f32 *)(a0 + 0x18) + 0.3f;
-    if (func_L01_003FB640(&p, 3.0f, 1, a0)) {
-        g = &D_L06_001E8440;
-        if (g->target != 0 && g->target != a0) {
-            func_L01_00446760(&d, a0, 0x10001, 1.0f, a1 + 0x110);
-            d.b18 = 2;
-            d.h1A = *(u16 *)(a0 + 0xAA);
-            vec_sub_ba(&d.dir, g->target + 0x10, a0 + 0x10);
-            d.dir.z = 0.0f;
-            func_0038CF68(&d.dir, &d.dir, 4.0000005f);
-            d.dir.w = 5627.925f;
-            d.flags |= 1;
-            func_003D4D00(&p, 3.0f, 0, a0, &d);
+    V_00352CA0 ground_point;
+    D_00352CA0 damage;
+    G_00352CA0 *hero_contact;
+    func_L06_00351628((s32)moby, pvars, &left_joint, &right_joint);
+    func_0038CDF8(&mid, &left_joint, &right_joint, 0.5f);
+    ground_point = mid;
+    ground_point.z = *(f32 *)(moby + 0x18) + 0.3f;
+    if (func_L01_003FB640(&ground_point, 3.0f, 1, moby)) {
+        hero_contact = &D_L06_001E8440;
+        if (hero_contact->target != 0 && hero_contact->target != moby) {
+            func_L01_00446760(&damage, moby, 0x10001, 1.0f, pvars + 0x110);
+            damage.b18 = 2;
+            damage.h1A = *(u16 *)(moby + 0xAA);
+            vec_sub_ba(&damage.dir, hero_contact->target + 0x10, moby + 0x10);
+            damage.dir.z = 0.0f;
+            func_0038CF68(&damage.dir, &damage.dir, 4.0000005f);
+            damage.dir.w = 5627.925f;
+            damage.flags |= 1;
+            func_003D4D00(&ground_point, 3.0f, 0, moby, &damage);
         }
     }
 }
 /* localdecomp:end func_L06_00352CA0 */
 
 /* localdecomp:start func_L06_00352E08 */
-void func_L06_00352E08(s32 a0, u8 *a1) {
-    *(s32 *)(a1 + 0x380) = -1;
-    *(s32 *)(a1 + 0x35C) = -1;
-    *(s32 *)(a1 + 0x38C) = -1;
+/* Resets the volley state: no last firing side and shot counts of -1. */
+void func_L06_00352E08(s32 moby, u8 *pvars) {
+    *(s32 *)(pvars + 0x380) = -1;
+    *(s32 *)(pvars + 0x35C) = -1;
+    *(s32 *)(pvars + 0x38C) = -1;
 }
 /* localdecomp:end func_L06_00352E08 */
 
 /* localdecomp:start func_L06_00352E20 */
 #include "vu0.h"
-s32 func_L06_00352E20(O_00353160 *o, s32 dir, s32 k, void *out) {
-    s32 n = o->n;
+/* Looks up the last path marker at or before segment k. If it starts a raised stretch (value
+   above 0), writes to out the point where that stretch is entered in travel direction dir (1
+   forward, 0 backward) and returns 1; otherwise returns 0. */
+s32 func_L06_00352E20(O_00353160 *pvars, s32 dir, s32 segment, void *out) {
+    s32 marker_count = pvars->marker_count;
     s32 i;
     s32 j;
 
-    if (n == 0 || k < o->e[0].key) {
+    if (marker_count == 0 || segment < pvars->markers[0].segment) {
     none:
         qzero(out);
         return 0;
     }
-    for (; k >= 0; k--) {
-        for (i = n - 1; i >= 0; i--) {
-            if (o->e[i].key == k) {
+    for (; segment >= 0; segment--) {
+        for (i = marker_count - 1; i >= 0; i--) {
+            if (pvars->markers[i].segment == segment) {
                 break;
             }
         }
         if (i >= 0) {
-            if (!(0.0f < o->e[i].val)) {
+            if (!(0.0f < pvars->markers[i].val)) {
                 goto none;
             }
             j = i;
             if (dir <= 0) {
-                for (k++; k < (*(s32 **)((u8 *)o + 0x358))[0]; k++) {
-                    for (i = j + 1; i < o->n; i++) {
-                        if (o->e[i].key == k) {
+                for (segment++; segment < (*(s32 **)((u8 *)pvars + 0x358))[0]; segment++) {
+                    for (i = j + 1; i < pvars->marker_count; i++) {
+                        if (pvars->markers[i].segment == segment) {
                             break;
                         }
                     }
-                    if (i != o->n) {
+                    if (i != pvars->marker_count) {
                         j = i;
                         break;
                     }
                 }
-                if (k == (*(s32 **)((u8 *)o + 0x358))[0]) {
-                    *(u128_t *)out = *(u128_t *)((*(s32 **)((u8 *)o + 0x358)) + k * 4);
+                if (segment == (*(s32 **)((u8 *)pvars + 0x358))[0]) {
+                    *(u128_t *)out = *(u128_t *)((*(s32 **)((u8 *)pvars + 0x358)) + segment * 4);
                     return 1;
                 }
             }
-            *(u128_t *)out = *(u128_t *)((*(s32 **)((u8 *)o + 0x358)) + 4 + o->e[j].key * 4);
+            *(u128_t *)out = *(u128_t *)((*(s32 **)((u8 *)pvars + 0x358)) + 4 + pvars->markers[j].segment * 4);
             return 1;
         }
     }
@@ -665,51 +716,54 @@ s32 func_L06_00352E20(O_00353160 *o, s32 dir, s32 k, void *out) {
 /* localdecomp:end func_L06_00352E20 */
 
 /* localdecomp:start func_L06_00352FB0 */
-s32 func_L06_00352FB0(O_00353160 *o, s32 dir, s32 k, void *out, s32 *idx) {
-    s32 n = o->n;
+/* Counterpart of the takeoff lookup for ground stretches. If the last marker at or before
+   segment k is not raised (or there is none), writes a path point to out, stores the marker's
+   index in idx and returns 1; on a raised stretch returns 0. */
+s32 func_L06_00352FB0(O_00353160 *pvars, s32 dir, s32 segment, void *out, s32 *marker_index) {
+    s32 marker_count = pvars->marker_count;
     s32 i;
     s32 j;
 
-    if (n == 0 || k < o->e[0].key) {
-        *(u128_t *)out = *(u128_t *)((*(s32 **)((u8 *)o + 0x358)) + 4);
+    if (marker_count == 0 || segment < pvars->markers[0].segment) {
+        *(u128_t *)out = *(u128_t *)((*(s32 **)((u8 *)pvars + 0x358)) + 4);
         return 1;
     }
-    for (; k >= 0; k--) {
-        for (i = n - 1; i >= 0; i--) {
-            if (o->e[i].key == k) {
+    for (; segment >= 0; segment--) {
+        for (i = marker_count - 1; i >= 0; i--) {
+            if (pvars->markers[i].segment == segment) {
                 break;
             }
         }
         if (i >= 0) {
-            if (0.0f < o->e[i].val) {
+            if (0.0f < pvars->markers[i].val) {
                 qzero(out);
-                if (idx != 0) {
-                    *idx = -1;
+                if (marker_index != 0) {
+                    *marker_index = -1;
                 }
                 return 0;
             }
             j = i;
-            if (idx != 0) {
-                *idx = j;
+            if (marker_index != 0) {
+                *marker_index = j;
             }
             if (dir <= 0) {
-                for (k++; k < (*(s32 **)((u8 *)o + 0x358))[0]; k++) {
-                    for (i = j + 1; i < o->n; i++) {
-                        if (o->e[i].key == k) {
+                for (segment++; segment < (*(s32 **)((u8 *)pvars + 0x358))[0]; segment++) {
+                    for (i = j + 1; i < pvars->marker_count; i++) {
+                        if (pvars->markers[i].segment == segment) {
                             break;
                         }
                     }
-                    if (i != o->n) {
+                    if (i != pvars->marker_count) {
                         j = i;
                         break;
                     }
                 }
-                if (k == (*(s32 **)((u8 *)o + 0x358))[0]) {
-                    *(u128_t *)out = *(u128_t *)((*(s32 **)((u8 *)o + 0x358)) + k * 4);
+                if (segment == (*(s32 **)((u8 *)pvars + 0x358))[0]) {
+                    *(u128_t *)out = *(u128_t *)((*(s32 **)((u8 *)pvars + 0x358)) + segment * 4);
                     return 1;
                 }
             }
-            *(u128_t *)out = *(u128_t *)((*(s32 **)((u8 *)o + 0x358)) + 4 + o->e[j].key * 4);
+            *(u128_t *)out = *(u128_t *)((*(s32 **)((u8 *)pvars + 0x358)) + 4 + pvars->markers[j].segment * 4);
             return 1;
         }
     }
@@ -718,25 +772,27 @@ s32 func_L06_00352FB0(O_00353160 *o, s32 dir, s32 k, void *out, s32 *idx) {
 /* localdecomp:end func_L06_00352FB0 */
 
 /* localdecomp:start func_L06_00353160 */
-f32 func_L06_00353160(u8 *a0, s32 a1) {
-    O_00353160 *o = (O_00353160 *)a0;
-    s32 n = o->n;
+/* Returns the value of the last path marker at or before segment a1 (positive values are the
+   height of a raised stretch), or 0 if there is none. */
+f32 func_L06_00353160(u8 *pvars, s32 segment) {
+    O_00353160 *markers = (O_00353160 *)pvars;
+    s32 marker_count = markers->marker_count;
     s32 k;
     s32 i;
-    if (n == 0) {
+    if (marker_count == 0) {
         return 0.0f;
     }
-    if (a1 < o->e[0].key) {
+    if (segment < markers->markers[0].segment) {
         return 0.0f;
     }
-    for (k = a1; k >= 0; k--) {
-        for (i = n - 1; i >= 0; i--) {
-            if (o->e[i].key == k) {
+    for (k = segment; k >= 0; k--) {
+        for (i = marker_count - 1; i >= 0; i--) {
+            if (markers->markers[i].segment == k) {
                 break;
             }
         }
         if (i >= 0) {
-            return o->e[i].val;
+            return markers->markers[i].val;
         }
     }
     return 0.0f;
@@ -744,21 +800,25 @@ f32 func_L06_00353160(u8 *a0, s32 a1) {
 /* localdecomp:end func_L06_00353160 */
 
 /* localdecomp:start func_L06_00353208 */
-void func_L06_00353208(s32 a0, u8 *obj, f32 v) {
-    *(f32 *)(obj + 844) = v;
+/* Sets the signed distance still to travel along the path (pvars +0x34C). */
+void func_L06_00353208(s32 moby, u8 *pvars, f32 distance) {
+    *(f32 *)(pvars + 844) = distance;
 }
 /* localdecomp:end func_L06_00353208 */
 
 /* localdecomp:start func_L06_00353210 */
 extern void func_0038CF68(void *, void *, f32);
-void func_L06_00353210(u8 *d, s32 *p, s32 i) {
-    if (i < p[0] - 1) {
-        vec_sub_ab(d, (u8 *)p + i * 16 + 0x20, (u8 *)p + i * 16 + 0x10);
+/* Writes to d a point on segment i of the path, offset from point i along the segment direction.
+   The distance is a float argument passed straight through to vec_set_length; the last segment's
+   direction is reused past the end. */
+void func_L06_00353210(u8 *out, s32 *path, s32 segment) {
+    if (segment < path[0] - 1) {
+        vec_sub_ab(out, (u8 *)path + segment * 16 + 0x20, (u8 *)path + segment * 16 + 0x10);
     } else {
-        vec_sub_ab(d, (u8 *)p + i * 16 + 0x10, (u8 *)p + i * 16);
+        vec_sub_ab(out, (u8 *)path + segment * 16 + 0x10, (u8 *)path + segment * 16);
     }
-    ((void (*)(void *, void *))func_0038CF68)(d, d);
-    vec_add_ab(d, d, (u8 *)p + i * 16 + 0x10);
+    ((void (*)(void *, void *))func_0038CF68)(out, out);
+    vec_add_ab(out, out, (u8 *)path + segment * 16 + 0x10);
 }
 /* localdecomp:end func_L06_00353210 */
 
@@ -766,32 +826,34 @@ void func_L06_00353210(u8 *d, s32 *p, s32 i) {
 extern void func_0038CF68(void *, void *, f32);
 extern void func_0038CDF8(void *, void *, void *, f32);
 extern void func_0038CE90(void *, void *, void *);
-typedef struct { s32 n; u8 pad[0xC]; vu0_v4 e[1]; } P_003532B8;
-void func_L06_003532B8(void *py, void *pp, s32 i, s32 k, f32 d, void *out) {
-    u8 *y = py;
-    P_003532B8 *p = pp;
-    vu0_v4 a;
-    vu0_v4 b;
-    vu0_v4 m;
-    vu0_v4 r;
-    if (i == 0 && *(s32 *)(y + 0x340) == 0) {
-        vec_sub_ab(&m, &p->e[1], &p->e[0]);
-        m.z = 0.0f;
-    } else if (i == p->n - 1 && *(s32 *)(y + 0x340) == 0) {
-        vec_sub_ab(&m, &p->e[i], &p->e[i - 1]);
-        m.z = 0.0f;
+typedef struct { s32 count; u8 pad[0xC]; vu0_v4 points[1]; } P_003532B8;
+/* Writes to out path point i moved sideways by d: the offset is perpendicular to the path's
+   flattened direction there (averaged over both neighbors inside the path) and to the axis k. */
+void func_L06_003532B8(void *vars_ptr, void *path_ptr, s32 point, s32 axis, f32 offset, void *out) {
+    u8 *pvars = vars_ptr;
+    P_003532B8 *path = path_ptr;
+    vu0_v4 dir_in;
+    vu0_v4 dir_out;
+    vu0_v4 tangent;
+    vu0_v4 side;
+    if (point == 0 && *(s32 *)(pvars + 0x340) == 0) {
+        vec_sub_ab(&tangent, &path->points[1], &path->points[0]);
+        tangent.z = 0.0f;
+    } else if (point == path->count - 1 && *(s32 *)(pvars + 0x340) == 0) {
+        vec_sub_ab(&tangent, &path->points[point], &path->points[point - 1]);
+        tangent.z = 0.0f;
     } else {
-        vec_sub_ab(&a, &p->e[i], &p->e[(i + p->n - 1) % p->n]);
-        a.z = 0.0f;
-        func_0038CF68(&a, &a, 1.0f);
-        vec_sub_ba(&b, &p->e[(i + 1) % p->n], &p->e[i]);
-        b.z = 0.0f;
-        func_0038CF68(&b, &b, 1.0f);
-        func_0038CDF8(&m, &a, &b, 0.5f);
+        vec_sub_ab(&dir_in, &path->points[point], &path->points[(point + path->count - 1) % path->count]);
+        dir_in.z = 0.0f;
+        func_0038CF68(&dir_in, &dir_in, 1.0f);
+        vec_sub_ba(&dir_out, &path->points[(point + 1) % path->count], &path->points[point]);
+        dir_out.z = 0.0f;
+        func_0038CF68(&dir_out, &dir_out, 1.0f);
+        func_0038CDF8(&tangent, &dir_in, &dir_out, 0.5f);
     }
-    func_0038CE90(&r, (void *)k, &m);
-    func_0038CF68(out, &r, d);
-    vec_add_ab(out, out, &p->e[i]);
+    func_0038CE90(&side, (void *)axis, &tangent);
+    func_0038CF68(out, &side, offset);
+    vec_add_ab(out, out, &path->points[point]);
 }
 /* localdecomp:end func_L06_003532B8 */
 
@@ -801,34 +863,36 @@ extern void func_0038CDF8(void *, void *, void *, f32);
 typedef struct { u8 pad[0xC]; f32 f; } __attribute__((aligned(16))) E_00353480;
 typedef struct { s32 n; u8 pad[0xC]; E_00353480 e[1]; } P_00353480;
 typedef struct { f32 x, y, z, w; } __attribute__((aligned(16))) V_00353480;
-void func_L06_00353480(u8 *y, P_00353480 *p, s32 i, f32 t, f32 d, s32 k, void *out) {
-    V_00353480 a;
-    V_00353480 b;
-    s32 lo;
-    s32 hi;
-    if (i == p->n - 1) {
-        if (*(s32 *)(y + 0x340) != 0) {
-            lo = i;
-            hi = (i + 1) % p->n;
+/* Writes to out the position t units along segment i of the path, shifted sideways by d,
+   interpolating between the offset points at both ends of the segment. */
+void func_L06_00353480(u8 *pvars, P_00353480 *path, s32 segment, f32 t, f32 offset, s32 axis, void *out) {
+    V_00353480 from_point;
+    V_00353480 to_point;
+    s32 from_index;
+    s32 to_index;
+    if (segment == path->n - 1) {
+        if (*(s32 *)(pvars + 0x340) != 0) {
+            from_index = segment;
+            to_index = (segment + 1) % path->n;
         } else if (0.0001f < t) {
-            lo = p->n - 2;
-            hi = i;
-            t += p->e[lo].f;
+            from_index = path->n - 2;
+            to_index = segment;
+            t += path->e[from_index].f;
         } else {
-            lo = i;
+            from_index = segment;
             t = 0.0f;
-            hi = lo;
+            to_index = from_index;
         }
     } else {
-        lo = i;
-        hi = lo + 1;
+        from_index = segment;
+        to_index = from_index + 1;
     }
     if (0.0001f < t) {
-        func_L06_003532B8(y, p, lo, k, d, &a);
-        func_L06_003532B8(y, p, hi, k, d, &b);
-        func_0038CDF8(out, &a, &b, t / p->e[lo].f);
+        func_L06_003532B8(pvars, path, from_index, axis, offset, &from_point);
+        func_L06_003532B8(pvars, path, to_index, axis, offset, &to_point);
+        func_0038CDF8(out, &from_point, &to_point, t / path->e[from_index].f);
     } else {
-        func_L06_003532B8(y, p, lo, k, d, out);
+        func_L06_003532B8(pvars, path, from_index, axis, offset, out);
     }
 }
 /* localdecomp:end func_L06_00353480 */
@@ -836,23 +900,25 @@ void func_L06_00353480(u8 *y, P_00353480 *p, s32 i, f32 t, f32 d, s32 k, void *o
 /* localdecomp:start func_L06_00353610 */
 #include "vu0.h"
 extern void func_0038CE90(void *, void *, void *);
-void func_L06_00353610(u8 *a0, u32 p, s32 i, void *a3, void *a4, void *out) {
-    vu0_v4 s0;
-    vu0_v4 s1;
-    vu0_v4 v;
-    vu0_v4 w;
-    s32 n = *(s32 *)p;
-    if (i < n - 1 || *(s32 *)(a0 + 0x340) != 0) {
-        s0 = *(vu0_v4 *)(p + i * 16 + 0x10);
-        s1 = *(vu0_v4 *)(p + ((i + 1) % n) * 16 + 0x10);
+/* Writes to out the cross product of segment i's flattened direction and the flattened vector
+   from a3 to a4, probably to tell which side of the path a4 is on. */
+void func_L06_00353610(u8 *pvars, u32 path, s32 segment, void *from, void *to, void *out) {
+    vu0_v4 seg_start;
+    vu0_v4 seg_end;
+    vu0_v4 seg_dir;
+    vu0_v4 to_vec;
+    s32 n = *(s32 *)path;
+    if (segment < n - 1 || *(s32 *)(pvars + 0x340) != 0) {
+        seg_start = *(vu0_v4 *)(path + segment * 16 + 0x10);
+        seg_end = *(vu0_v4 *)(path + ((segment + 1) % n) * 16 + 0x10);
     } else {
-        s0 = *(vu0_v4 *)(p + i * 16); s1 = *(vu0_v4 *)(p + i * 16 + 0x10);
+        seg_start = *(vu0_v4 *)(path + segment * 16); seg_end = *(vu0_v4 *)(path + segment * 16 + 0x10);
     }
-    vec_sub_ba(&v, &s1, &s0);
-    v.z = 0.0f;
-    vec_sub_ab(&w, a4, a3);
-    w.z = 0.0f;
-    func_0038CE90(out, &v, &w);
+    vec_sub_ba(&seg_dir, &seg_end, &seg_start);
+    seg_dir.z = 0.0f;
+    vec_sub_ab(&to_vec, to, from);
+    to_vec.z = 0.0f;
+    func_0038CE90(out, &seg_dir, &to_vec);
 }
 /* localdecomp:end func_L06_00353610 */
 
@@ -863,102 +929,106 @@ extern s32 func_L05_0043F7E0(void *, void *, void *, void *, void *, void *, voi
 extern void func_L06_003532B8(void *, void *, s32, s32, f32, void *);
 typedef struct { s32 n; u8 pad[0xC]; vu0_v4 e[1]; } P_003536C0;
 typedef struct {
-    u8 *y;
-    s32 idx;
-    vu0_v4 *a;
-    vu0_v4 *b;
-    s32 k;
-    f32 r;
-    f32 d;
+    u8 *pvars;
+    s32 segment;
+    vu0_v4 *start;
+    vu0_v4 *center;
+    s32 axis;
+    f32 radius;
+    f32 offset;
 } Ctx_003536C0;
 typedef struct {
-    vu0_v4 v;
-    s32 idx;
-    f32 t;
+    vu0_v4 pos;
+    s32 segment;
+    f32 dist;
 } Hit_003536C0;
 
 static __inline__ void vcopy_003536C0(void *d, void *s) { *(vu0_v4 *)d = *(vu0_v4 *)s; }
 
-s32 func_L06_003536C0(Ctx_003536C0 *c, Hit_003536C0 *h1, Hit_003536C0 *h2)
+/* Finds where the path, shifted sideways, crosses a circle around the center point, searching
+   forward and then backward from the start segment. h1 and h2 receive the two crossings; the
+   result has bit 0 set if h1 was found and bit 1 if h2 was. Returns 0 at once when the start is
+   already far outside. */
+s32 func_L06_003536C0(Ctx_003536C0 *query, Hit_003536C0 *entry, Hit_003536C0 *exit)
 {
     vu0_v4 a;
     vu0_v4 b;
-    vu0_v4 q1;
-    vu0_v4 q2;
-    vu0_v4 e;
+    vu0_v4 hit_a;
+    vu0_v4 hit_b;
+    vu0_v4 center;
     f32 t1;
     f32 t2;
     s32 flags;
-    P_003536C0 *p;
-    s32 n;
+    P_003536C0 *path;
+    s32 segments_left;
     s32 i;
 
     flags = 0;
-    p = *(P_003536C0 **)(c->y + 0x358);
-    if (func_0038CF38(c->b, c->a) > c->d + c->r) {
-        h1->v = *c->a;
-        h1->idx = c->idx;
-        vec_sub_ab(&q1, c->a, &p->e[c->idx]);
-        h1->t = func_0038CEA8(&q1);
-        h2->v = *c->a;
-        h2->idx = c->idx;
-        h2->t = h1->t;
+    path = *(P_003536C0 **)(query->pvars + 0x358);
+    if (func_0038CF38(query->center, query->start) > query->offset + query->radius) {
+        entry->pos = *query->start;
+        entry->segment = query->segment;
+        vec_sub_ab(&hit_a, query->start, &path->e[query->segment]);
+        entry->dist = func_0038CEA8(&hit_a);
+        exit->pos = *query->start;
+        exit->segment = query->segment;
+        exit->dist = entry->dist;
         return 0;
     }
-    if (*(s32 *)(c->y + 0x340) != 0) {
-        n = p->n;
+    if (*(s32 *)(query->pvars + 0x340) != 0) {
+        segments_left = path->n;
     } else {
-        n = p->n - c->idx - 1;
+        segments_left = path->n - query->segment - 1;
     }
-    for (i = c->idx; n != 0; n--) {
-        if (0.0f < c->d) {
-            func_L06_003532B8(c->y, p, i, c->k, c->d, &a);
-            func_L06_003532B8(c->y, p, i + 1, c->k, c->d, &b);
+    for (i = query->segment; segments_left != 0; segments_left--) {
+        if (0.0f < query->offset) {
+            func_L06_003532B8(query->pvars, path, i, query->axis, query->offset, &a);
+            func_L06_003532B8(query->pvars, path, i + 1, query->axis, query->offset, &b);
         } else {
-            vcopy_003536C0(&a, &p->e[i]);
-            vcopy_003536C0(&b, &p->e[i + 1]);
+            vcopy_003536C0(&a, &path->e[i]);
+            vcopy_003536C0(&b, &path->e[i + 1]);
         }
-        e = *c->b;
-        if (func_L05_0043F7E0(&q1, &q2, &t1, &t2, &a, &b, &e, c->r) != 0) {
+        center = *query->center;
+        if (func_L05_0043F7E0(&hit_a, &hit_b, &t1, &t2, &a, &b, &center, query->radius) != 0) {
             if (0.0001f < t1 && t1 < 0.999f) {
-                h1->v = q1;
-                h1->idx = i;
+                entry->pos = hit_a;
+                entry->segment = i;
                 flags |= 1;
-                h1->t = p->e[i].w * t1;
+                entry->dist = path->e[i].w * t1;
             }
             if (0.0001f < t2 && t2 < 0.999f) {
-                h2->v = q2;
-                h2->idx = i;
+                exit->pos = hit_b;
+                exit->segment = i;
                 flags |= 2;
-                h2->t = p->e[i].w * t2;
+                exit->dist = path->e[i].w * t2;
                 break;
             }
         }
-        i = (i + 1) % p->n;
+        i = (i + 1) % path->n;
     }
     if ((flags ^ 1) & 1) {
-        if (*(s32 *)(c->y + 0x340) != 0) {
-            n = p->n;
+        if (*(s32 *)(query->pvars + 0x340) != 0) {
+            segments_left = path->n;
         } else {
-            n = c->idx;
+            segments_left = query->segment;
         }
-        for (i = c->idx - 1; n != 0; n--) {
-            if (0.0f < c->d) {
-                func_L06_003532B8(c->y, p, i, c->k, c->d, &a);
-                func_L06_003532B8(c->y, p, i + 1, c->k, c->d, &b);
+        for (i = query->segment - 1; segments_left != 0; segments_left--) {
+            if (0.0f < query->offset) {
+                func_L06_003532B8(query->pvars, path, i, query->axis, query->offset, &a);
+                func_L06_003532B8(query->pvars, path, i + 1, query->axis, query->offset, &b);
             } else {
-                vcopy_003536C0(&a, &p->e[i]);
-                vcopy_003536C0(&b, &p->e[i + 1]);
+                vcopy_003536C0(&a, &path->e[i]);
+                vcopy_003536C0(&b, &path->e[i + 1]);
             }
-            e = *c->b;
-            if (func_L05_0043F7E0(&q1, &q2, &t1, &t2, &a, &b, &e, c->r) != 0 && 0.0001f < t1 && t1 < 0.999f) {
-                h1->v = q1;
-                h1->idx = i;
+            center = *query->center;
+            if (func_L05_0043F7E0(&hit_a, &hit_b, &t1, &t2, &a, &b, &center, query->radius) != 0 && 0.0001f < t1 && t1 < 0.999f) {
+                entry->pos = hit_a;
+                entry->segment = i;
                 flags |= 1;
-                h1->t = p->e[i].w * t1;
+                entry->dist = path->e[i].w * t1;
                 break;
             }
-            i = (i + p->n - 1) % p->n;
+            i = (i + path->n - 1) % path->n;
         }
     }
     return flags;
@@ -967,19 +1037,21 @@ s32 func_L06_003536C0(Ctx_003536C0 *c, Hit_003536C0 *h1, Hit_003536C0 *h2)
 
 /* localdecomp:start func_L06_00353AC8 */
 extern f32 func_0038CEA8(void *);
-s32 func_L06_00353AC8(void *a0, void *a1, f32 lo, f32 hi) {
-    vu0_v4 t;
-    f32 len;
-    vec_sub_ab(&t, a0, a1);
-    len = func_0038CEA8(&t);
-    if (len < lo + 0.01f) {
-        func_0038CF68(&t, &t, lo + 0.01f);
-    } else if (hi - 0.01f < len) {
-        func_0038CF68(&t, &t, hi - 0.01f);
+/* Keeps point a0 between lo and hi units from a1 (with a 0.01 margin), moving it along the line
+   between them. Returns 1 if it was moved. */
+s32 func_L06_00353AC8(void *point, void *center, f32 min_dist, f32 max_dist) {
+    vu0_v4 offset;
+    f32 dist;
+    vec_sub_ab(&offset, point, center);
+    dist = func_0038CEA8(&offset);
+    if (dist < min_dist + 0.01f) {
+        func_0038CF68(&offset, &offset, min_dist + 0.01f);
+    } else if (max_dist - 0.01f < dist) {
+        func_0038CF68(&offset, &offset, max_dist - 0.01f);
     } else {
         return 0;
     }
-    vec_add_ab(a0, a1, &t);
+    vec_add_ab(point, center, &offset);
     return 1;
 }
 /* localdecomp:end func_L06_00353AC8 */
@@ -989,29 +1061,31 @@ extern void func_L06_00353210(u8 *, s32 *, s32);
 extern f32 func_0038CF38(void *, void *);
 extern void func_L06_00353480_00353B90(void *, void *, s32, f32, f32, s32, void *);
 typedef struct { f32 x, y, z, w; } __attribute__((aligned(16))) V_00353B90;
-s32 func_L06_00353B90(u8 **a0, void *a1, s32 *a2, f32 *a3) {
-    V_00353B90 tmp;
-    s32 *p = *(s32 **)(*(u8 **)(*a0 + 4) + 0x358);
-    f32 d;
-    f32 lim;
-    s32 r;
-    ((void (*)(void *, void *, s32, f32))func_L06_00353210)(&tmp, p, *a2, *a3);
-    d = func_0038CF38(a1, &tmp);
-    lim = *(f32 *)(*(u8 **)(*a0 + 4) + 0x304);
-    r = 0;
-    if (lim < d) {
-        d = lim;
-        r = 1;
+/* Keeps a destination within the path's maximum side offset (pvars +0x304) and inside the path's
+   ends. When it has to change it, rewrites the position a1 and returns 1. */
+s32 func_L06_00353B90(u8 **query, void *pos, s32 *segment, f32 *segment_dist) {
+    V_00353B90 path_pos;
+    s32 *path = *(s32 **)(*(u8 **)(*query + 4) + 0x358);
+    f32 side_dist;
+    f32 max_side;
+    s32 changed;
+    ((void (*)(void *, void *, s32, f32))func_L06_00353210)(&path_pos, path, *segment, *segment_dist);
+    side_dist = func_0038CF38(pos, &path_pos);
+    max_side = *(f32 *)(*(u8 **)(*query + 4) + 0x304);
+    changed = 0;
+    if (max_side < side_dist) {
+        side_dist = max_side;
+        changed = 1;
     }
-    if (*a2 == p[0] - 1 && 0.0f < *a3) {
-        *a3 = 0.0f;
-        r = 1;
-    } else if (*a2 == 0 && *a3 < 0.0f) {
-        *a3 = 0.0f;
-        r = 1;
+    if (*segment == path[0] - 1 && 0.0f < *segment_dist) {
+        *segment_dist = 0.0f;
+        changed = 1;
+    } else if (*segment == 0 && *segment_dist < 0.0f) {
+        *segment_dist = 0.0f;
+        changed = 1;
     }
-    if (r) {
-        func_L06_00353480_00353B90(*(void **)(*a0 + 4), p, *a2, *a3, d, *(s32 *)(a0 + 5), a1);
+    if (changed) {
+        func_L06_00353480_00353B90(*(void **)(*query + 4), path, *segment, *segment_dist, side_dist, *(s32 *)(query + 5), pos);
         return 1;
     }
     return 0;
@@ -1042,82 +1116,86 @@ typedef struct {
     K_00353CB8 *a;
     K_00353CB8 *b;
 } S_00353CB8;
-s32 func_L06_00353CB8(S_00353CB8 *s) {
+/* Picks a random destination on the stretch of path between the two bounds, after pulling the
+   bounds off raised stretches, with a random side offset, and keeps it in range of the reference
+   point. Writes the position, segment and distance; returns 0 if the stretch is empty or the
+   result lands on a raised stretch. */
+s32 func_L06_00353CB8(S_00353CB8 *query) {
     vu0_v4 out;
-    vu0_v4 v;
-    s32 k2;
-    f32 t2;
-    s32 k3;
-    f32 t3;
-    void *p;
+    vu0_v4 takeoff_pos;
+    s32 clip_segment;
+    f32 clip_dist;
+    s32 pick_segment;
+    f32 pick_dist;
+    void *path;
     s32 k;
     s32 i;
     f32 d;
-    f32 lim;
+    f32 max_side;
 
-    k = s->a->k;
-    p = s->obj->y->path;
-    if (0.0f < s->a->t) {
+    k = query->a->k;
+    path = query->obj->y->path;
+    if (0.0f < query->a->t) {
         k++;
     }
-    if (func_L06_00352E20_00353CB8(s->obj->y, -1, k, &v)) {
-        func_L06_0045B1F8_00353CB8(p, &v, &s->a->k, &s->a->t);
-        func_L01_00476498_00353CB8(p, s->a, &s->a->k, &s->a->t, s->obj->y->n340, 0.1f);
-    } else if (0.0f < s->a->t) {
-        k = s->a->k;
-        if (func_L06_00352E20_00353CB8(s->obj->y, -1, k, &v)) {
-            func_L06_0045B1F8_00353CB8(p, &v, &k2, &t2);
-            if (k2 != k || !(t2 < s->a->t)) {
-                s->a->k = k2;
-                s->a->t = t2;
-                func_L01_00476498_00353CB8(p, s->a, &s->a->k, &s->a->t, s->obj->y->n340, 0.1f);
+    if (func_L06_00352E20_00353CB8(query->obj->y, -1, k, &takeoff_pos)) {
+        func_L06_0045B1F8_00353CB8(path, &takeoff_pos, &query->a->k, &query->a->t);
+        func_L01_00476498_00353CB8(path, query->a, &query->a->k, &query->a->t, query->obj->y->n340, 0.1f);
+    } else if (0.0f < query->a->t) {
+        k = query->a->k;
+        if (func_L06_00352E20_00353CB8(query->obj->y, -1, k, &takeoff_pos)) {
+            func_L06_0045B1F8_00353CB8(path, &takeoff_pos, &clip_segment, &clip_dist);
+            if (clip_segment != k || !(clip_dist < query->a->t)) {
+                query->a->k = clip_segment;
+                query->a->t = clip_dist;
+                func_L01_00476498_00353CB8(path, query->a, &query->a->k, &query->a->t, query->obj->y->n340, 0.1f);
             }
         }
     }
-    k = s->b->k;
-    if (func_L06_00352E20_00353CB8(s->obj->y, 1, k, &v)) {
-        func_L06_0045B1F8_00353CB8(p, &v, &s->b->k, &s->b->t);
-        func_L01_00476498_00353CB8(p, s->b, &s->b->k, &s->b->t, s->obj->y->n340, -0.1f);
-    } else if (0.0f < s->b->t) {
-        k = s->b->k + 1;
-        if (func_L06_00352E20_00353CB8(s->obj->y, 1, k, &v)) {
-            func_L06_0045B1F8_00353CB8(p, &v, &k2, &t2);
-            if (k2 != k || !(s->b->t < t2)) {
-                s->b->k = k2;
-                s->b->t = t2;
-                func_L01_00476498_00353CB8(p, s->b, &s->b->k, &s->b->t, s->obj->y->n340, -0.1f);
+    k = query->b->k;
+    if (func_L06_00352E20_00353CB8(query->obj->y, 1, k, &takeoff_pos)) {
+        func_L06_0045B1F8_00353CB8(path, &takeoff_pos, &query->b->k, &query->b->t);
+        func_L01_00476498_00353CB8(path, query->b, &query->b->k, &query->b->t, query->obj->y->n340, -0.1f);
+    } else if (0.0f < query->b->t) {
+        k = query->b->k + 1;
+        if (func_L06_00352E20_00353CB8(query->obj->y, 1, k, &takeoff_pos)) {
+            func_L06_0045B1F8_00353CB8(path, &takeoff_pos, &clip_segment, &clip_dist);
+            if (clip_segment != k || !(query->b->t < clip_dist)) {
+                query->b->k = clip_segment;
+                query->b->t = clip_dist;
+                func_L01_00476498_00353CB8(path, query->b, &query->b->k, &query->b->t, query->obj->y->n340, -0.1f);
             }
         }
     }
-    if (func_L06_0045B290_00353CB8(p, s->a->k, s->b->k, s->a->t, s->b->t) < 0.0f) {
+    if (func_L06_0045B290_00353CB8(path, query->a->k, query->b->k, query->a->t, query->b->t) < 0.0f) {
         return 0;
     }
-    d = func_003824E0(0.0f, func_L06_0045B290_00353CB8(p, s->a->k, s->b->k, s->a->t, s->b->t));
-    k3 = s->a->k;
-    t3 = s->a->t;
-    func_L01_00476498_00353CB8(p, &out, &k3, &t3, s->obj->y->n340, d);
-    d = func_003824E0(s->fC, s->f10);
-    lim = s->obj->lim;
-    if (lim < d) {
-        d = lim;
-    } else if (d < -lim) {
-        d = -lim;
+    d = func_003824E0(0.0f, func_L06_0045B290_00353CB8(path, query->a->k, query->b->k, query->a->t, query->b->t));
+    pick_segment = query->a->k;
+    pick_dist = query->a->t;
+    func_L01_00476498_00353CB8(path, &out, &pick_segment, &pick_dist, query->obj->y->n340, d);
+    d = func_003824E0(query->fC, query->f10);
+    max_side = query->obj->lim;
+    if (max_side < d) {
+        d = max_side;
+    } else if (d < -max_side) {
+        d = -max_side;
     }
-    func_L06_00353480_00353CB8(s->obj->y, p, k3, t3, d, s->k14, s->q->pos);
-    *s->q->k = k3;
-    *s->q->t = t3;
-    if (s->obj->y->f390 == 0) {
+    func_L06_00353480_00353CB8(query->obj->y, path, pick_segment, pick_dist, d, query->k14, query->q->pos);
+    *query->q->k = pick_segment;
+    *query->q->t = pick_dist;
+    if (query->obj->y->f390 == 0) {
         for (i = 3; i > 0; i--) {
-            if (!func_L06_00353AC8_00353CB8(s->q->pos, s->obj->pos, s->obj->lo, s->obj->hi)) {
+            if (!func_L06_00353AC8_00353CB8(query->q->pos, query->obj->pos, query->obj->lo, query->obj->hi)) {
                 break;
             }
-            func_L06_0045B1F8_00353CB8(p, s->q->pos, s->q->k, s->q->t);
-            if (!func_L06_00353B90_00353CB8((u8 **)s, s->q->pos, s->q->k, s->q->t)) {
+            func_L06_0045B1F8_00353CB8(path, query->q->pos, query->q->k, query->q->t);
+            if (!func_L06_00353B90_00353CB8((u8 **)query, query->q->pos, query->q->k, query->q->t)) {
                 break;
             }
         }
     }
-    return !func_L06_00352E20_00353CB8(s->obj->y, -1, *s->q->k, &v);
+    return !func_L06_00352E20_00353CB8(query->obj->y, -1, *query->q->k, &takeoff_pos);
 }
 /* localdecomp:end func_L06_00353CB8 */
 /* localdecomp:end func_L06_00353CB8 */
@@ -1128,16 +1206,18 @@ extern f32 func_0038CF00(void *, void *);
 typedef struct { u8 pad[0x358]; u8 *pts; } M_00354118;
 typedef struct { u8 pad[4]; M_00354118 *m; vu0_v4 *to; s32 idx; vu0_v4 *from; u8 pad2[8]; f32 len; } A_00354118;
 typedef struct { vu0_v4 *pos; s32 *idx; f32 *out; } B_00354118;
-void func_L06_00354118(void *pa, s32 pb) {
-    A_00354118 *a = pa;
-    B_00354118 *b = (B_00354118 *)pb;
-    vu0_v4 t;
-    vu0_v4 *base = (vu0_v4 *)a->m->pts;
-    vec_sub_ab(&t, a->to, a->from);
-    func_0038CF68(b->pos, &t, a->len);
-    vec_add_ab(b->pos, b->pos, a->from);
-    *b->idx = a->idx;
-    *b->out = func_0038CF00(&base[a->idx + 1], b->pos);
+/* Fallback destination: the point a fixed distance from `from` towards `to`, with its segment
+   and the distance to the next path point. */
+void func_L06_00354118(void *query_ptr, s32 out_ptr) {
+    A_00354118 *query = query_ptr;
+    B_00354118 *result = (B_00354118 *)out_ptr;
+    vu0_v4 dir;
+    vu0_v4 *points = (vu0_v4 *)query->m->pts;
+    vec_sub_ab(&dir, query->to, query->from);
+    func_0038CF68(result->pos, &dir, query->len);
+    vec_add_ab(result->pos, result->pos, query->from);
+    *result->idx = query->idx;
+    *result->out = func_0038CF00(&points[query->idx + 1], result->pos);
 }
 /* localdecomp:end func_L06_00354118 */
 
@@ -1164,28 +1244,31 @@ typedef struct {
 
 extern void func_L06_00354118(void *, s32);
 
-s32 func_L06_003541C8(s32 flags, f32 f, S3534C8 *s, s32 arg, T3534C8 *a, T3534C8 *b) {
+/* Completes the pair of path bounds after a circle search. With nothing found it writes the
+   fallback destination and returns 0; otherwise a missing bound is filled from the start point
+   on a looped path, or from the path's end, and it returns 1. */
+s32 func_L06_003541C8(s32 flags, f32 start_dist, S3534C8 *query, s32 result, T3534C8 *lower, T3534C8 *upper) {
     if (flags == 0) {
-        func_L06_00354118(s, arg);
+        func_L06_00354118(query, result);
         return 0;
     }
-    if (s->unk4->unk340 != 0) {
+    if (query->unk4->unk340 != 0) {
         if ((flags ^ 1) & 1) {
-            a->unk10 = s->unkC;
-            a->unk14 = f;
+            lower->unk10 = query->unkC;
+            lower->unk14 = start_dist;
         }
         if (!(flags & 2)) {
-            b->unk10 = s->unkC;
-            b->unk14 = f;
+            upper->unk10 = query->unkC;
+            upper->unk14 = start_dist;
         }
     } else {
         if ((flags ^ 1) & 1) {
-            a->unk10 = 0;
-            a->unk14 = 0.0f;
+            lower->unk10 = 0;
+            lower->unk14 = 0.0f;
         }
         if (!(flags & 2)) {
-            b->unk10 = s->unk4->unk358[0] - 1;
-            b->unk14 = 0.0f;
+            upper->unk10 = query->unk4->unk358[0] - 1;
+            upper->unk14 = 0.0f;
         }
     }
     return 1;
@@ -1249,139 +1332,142 @@ extern void func_0038CD28(void *, void *, s32);
 extern s32 func_L06_003541C8_00354270(s32, f32, S3534C8 *, s32, T3534C8 *, T3534C8 *);
 extern s32 func_L06_00353CB8_00354270(S_00353CB8 *);
 
-s32 func_L06_00354270(A_00354270 *a, s32 b) {
-    vu0_v4 d;
+/* Chooses a destination on the path at the wanted range from the target. Returns 1 with a
+   destination, 0 if none was found, and -1 when the target is too far from the path, after
+   writing a point towards it instead. */
+s32 func_L06_00354270(A_00354270 *query, s32 result) {
+    vu0_v4 start_offset;
     vu0_v4 mid;
     vu0_v4 v;
-    K_00354270 k0;
-    K_00354270 k1;
+    K_00354270 lower;
+    K_00354270 upper;
     K_00354270 save;
-    P_00354270 p;
-    S_00354270 s;
+    P_00354270 circle;
+    S_00354270 pick;
     K_00354270 tmp;
-    P_003532B8 *pts;
-    f32 len;
-    f32 dist;
-    f32 dir;
+    P_003532B8 *path;
+    f32 start_dist;
+    f32 target_dist;
+    f32 travel;
     s32 flags;
     s32 k;
 
-    pts = a->m->pts;
-    vec_sub_ab(&d, a->from, &pts->e[a->idx]);
-    len = func_0038CEA8(&d);
-    dist = func_0038CF00(a->to, a->from);
-    dir = func_L06_0045B290_00354270(pts, a->idx, a->m->k344, len, a->m->t348);
-    if (a->hi + a->lim < dist) {
-        func_L06_00354118_00354270(a, b);
+    path = query->m->pts;
+    vec_sub_ab(&start_offset, query->from, &path->points[query->idx]);
+    start_dist = func_0038CEA8(&start_offset);
+    target_dist = func_0038CF00(query->to, query->from);
+    travel = func_L06_0045B290_00354270(path, query->idx, query->m->k344, start_dist, query->m->t348);
+    if (query->hi + query->lim < target_dist) {
+        func_L06_00354118_00354270(query, result);
         return -1;
     }
-    func_L06_00353610_00354270(a->m, pts, a->idx, a->from, a->to, &mid);
-    p.m = a->m;
-    p.idx = a->idx;
-    p.from = a->from;
-    p.to = a->to;
-    p.mid = &mid;
-    p.hi = a->hi;
-    p.lim = a->lim;
-    s.a = a;
-    s.b = b;
-    s.dist = dist;
-    s.mid = &mid;
-    s.k0 = &k0;
-    s.k1 = &k1;
-    if (a->m->f390 != 0) {
-        k0.k = 0;
-        k0.t = 0.0f;
-        k1.k = pts->n - 1;
-        k1.t = 0.0f;
-        return func_L06_00353CB8_00354270((S_00353CB8 *)&s) != 0;
+    func_L06_00353610_00354270(query->m, path, query->idx, query->from, query->to, &mid);
+    circle.m = query->m;
+    circle.idx = query->idx;
+    circle.from = query->from;
+    circle.to = query->to;
+    circle.mid = &mid;
+    circle.hi = query->hi;
+    circle.lim = query->lim;
+    pick.a = query;
+    pick.b = result;
+    pick.dist = target_dist;
+    pick.mid = &mid;
+    pick.k0 = &lower;
+    pick.k1 = &upper;
+    if (query->m->f390 != 0) {
+        lower.k = 0;
+        lower.t = 0.0f;
+        upper.k = path->count - 1;
+        upper.t = 0.0f;
+        return func_L06_00353CB8_00354270((S_00353CB8 *)&pick) != 0;
     } else {
-        if (a->lim < dist && dist - a->lim < a->lo * 0.5f && 0.0f < dist - a->lo) {
-            flags = func_L06_003536C0_00354270(&p, &k0, &k1);
-            if (!func_L06_003541C8_00354270(flags, len, (S3534C8 *)a, b, (T3534C8 *)&k0, (T3534C8 *)&k1)) {
+        if (query->lim < target_dist && target_dist - query->lim < query->lo * 0.5f && 0.0f < target_dist - query->lo) {
+            flags = func_L06_003536C0_00354270(&circle, &lower, &upper);
+            if (!func_L06_003541C8_00354270(flags, start_dist, (S3534C8 *)query, result, (T3534C8 *)&lower, (T3534C8 *)&upper)) {
                 return 0;
             }
-            if (dir < 0.0f) {
-                k = k0.k;
+            if (travel < 0.0f) {
+                k = lower.k;
                 k -= 0 < k;
             } else {
-                k = k1.k;
-                k += k < pts->n - 1;
+                k = upper.k;
+                k += k < path->count - 1;
             }
-            if (func_L06_00352E20_00354270(a->m, 0.0f < dir, k, &v) && func_L01_0040E570_00354270(&v, a->to) < a->lo) {
-                dir = -dir;
+            if (func_L06_00352E20_00354270(query->m, 0.0f < travel, k, &v) && func_L01_0040E570_00354270(&v, query->to) < query->lo) {
+                travel = -travel;
             }
-            if (dir < 0.0f) {
-                func_0038CC88(&save, &k1, 0x20);
-                k1.k = a->idx;
-                k1.t = len;
+            if (travel < 0.0f) {
+                func_0038CC88(&save, &upper, 0x20);
+                upper.k = query->idx;
+                upper.t = start_dist;
             } else {
-                func_0038CC88(&save, &k0, 0x20);
-                k0.k = a->idx;
-                k0.t = len;
+                func_0038CC88(&save, &lower, 0x20);
+                lower.k = query->idx;
+                lower.t = start_dist;
             }
-            s.fC = dist - a->hi;
-            s.f10 = a->lim;
-            if (func_L06_00353CB8_00354270((S_00353CB8 *)&s)) {
+            pick.fC = target_dist - query->hi;
+            pick.f10 = query->lim;
+            if (func_L06_00353CB8_00354270((S_00353CB8 *)&pick)) {
                 return 1;
             }
-            if (dir < 0.0f) {
-                func_0038CC88(&k1, &save, 0x20);
-                k0.k = a->idx;
-                k0.t = len;
+            if (travel < 0.0f) {
+                func_0038CC88(&upper, &save, 0x20);
+                lower.k = query->idx;
+                lower.t = start_dist;
             } else {
-                func_0038CC88(&k0, &save, 0x20);
-                k1.k = a->idx;
-                k1.t = len;
+                func_0038CC88(&lower, &save, 0x20);
+                upper.k = query->idx;
+                upper.t = start_dist;
             }
-            if (func_L06_00353CB8_00354270((S_00353CB8 *)&s)) {
+            if (func_L06_00353CB8_00354270((S_00353CB8 *)&pick)) {
                 return 1;
             }
         }
-        if (dist < a->lo) {
-            p.lim = 0.0f;
-            flags = func_L06_003536C0_00354270(&p, &k0, &k1);
-            if (!func_L06_003541C8_00354270(flags, len, (S3534C8 *)a, b, (T3534C8 *)&k0, (T3534C8 *)&k1)) {
+        if (target_dist < query->lo) {
+            circle.lim = 0.0f;
+            flags = func_L06_003536C0_00354270(&circle, &lower, &upper);
+            if (!func_L06_003541C8_00354270(flags, start_dist, (S3534C8 *)query, result, (T3534C8 *)&lower, (T3534C8 *)&upper)) {
                 return 0;
             }
-            if (dir < 0.0f) {
-                k = k0.k;
+            if (travel < 0.0f) {
+                k = lower.k;
                 k -= 0 < k;
             } else {
-                k = k1.k;
-                k += k < pts->n - 1;
+                k = upper.k;
+                k += k < path->count - 1;
             }
-            if (func_L06_00352E20_00354270(a->m, 0.0f < dir, k, &v) && func_L01_0040E570_00354270(&v, a->to) < a->lo) {
-                dir = -dir;
+            if (func_L06_00352E20_00354270(query->m, 0.0f < travel, k, &v) && func_L01_0040E570_00354270(&v, query->to) < query->lo) {
+                travel = -travel;
             }
-            if (dir < 0.0f) {
-                func_0038CD28(&tmp, &k0, 0x20);
+            if (travel < 0.0f) {
+                func_0038CD28(&tmp, &lower, 0x20);
             } else {
-                func_0038CD28(&tmp, &k1, 0x20);
+                func_0038CD28(&tmp, &upper, 0x20);
             }
-            p.hi = a->lo;
-            flags = func_L06_003536C0_00354270(&p, &k0, &k1);
-            func_L06_003541C8_00354270(flags, len, (S3534C8 *)a, b, (T3534C8 *)&k0, (T3534C8 *)&k1);
-            if (dir < 0.0f) {
-                func_0038CD28(&k1, &k0, 0x20);
-                func_0038CD28(&k0, &tmp, 0x20);
+            circle.hi = query->lo;
+            flags = func_L06_003536C0_00354270(&circle, &lower, &upper);
+            func_L06_003541C8_00354270(flags, start_dist, (S3534C8 *)query, result, (T3534C8 *)&lower, (T3534C8 *)&upper);
+            if (travel < 0.0f) {
+                func_0038CD28(&upper, &lower, 0x20);
+                func_0038CD28(&lower, &tmp, 0x20);
             } else {
-                func_0038CD28(&k0, &k1, 0x20);
-                func_0038CD28(&k1, &tmp, 0x20);
+                func_0038CD28(&lower, &upper, 0x20);
+                func_0038CD28(&upper, &tmp, 0x20);
             }
-            s.fC = -a->lim;
-            s.f10 = a->lim;
-            if (func_L06_00353CB8_00354270((S_00353CB8 *)&s)) {
+            pick.fC = -query->lim;
+            pick.f10 = query->lim;
+            if (func_L06_00353CB8_00354270((S_00353CB8 *)&pick)) {
                 return 1;
             }
         }
-        flags = func_L06_003536C0_00354270(&p, &k0, &k1);
-        if (!func_L06_003541C8_00354270(flags, len, (S3534C8 *)a, b, (T3534C8 *)&k0, (T3534C8 *)&k1)) {
+        flags = func_L06_003536C0_00354270(&circle, &lower, &upper);
+        if (!func_L06_003541C8_00354270(flags, start_dist, (S3534C8 *)query, result, (T3534C8 *)&lower, (T3534C8 *)&upper)) {
             return 0;
         }
-        s.fC = dist - a->hi;
-        s.f10 = a->lim;
-        return func_L06_00353CB8_00354270((S_00353CB8 *)&s) != 0;
+        pick.fC = target_dist - query->hi;
+        pick.f10 = query->lim;
+        return func_L06_00353CB8_00354270((S_00353CB8 *)&pick) != 0;
     }
 }
 /* localdecomp:end func_L06_00354270 */
@@ -1400,58 +1486,60 @@ extern f32 func_0038D0B0(f32);
 extern s32 func_00382468(s32);
 extern u8 *func_L01_0046FB40(void *, void *, s32, s32, s32, s32, s32, s32, f32, f32, f32);
 
-void func_L06_00354828(u8 *a0, u8 *a1, void *a2, s32 a3) {
-    V4_00354828 s;
-    V4_00354828 p;
-    V4_00354828 q;
+/* Puffs dust on the ground below a point less than 20 units up: a3 particles, fainter the higher
+   the point is. The moby and pvars arguments are unused. */
+void func_L06_00354828(u8 *a0, u8 *a1, void *pos, s32 count) {
+    V4_00354828 probe;
+    V4_00354828 ground_pos;
+    V4_00354828 velocity;
     V4_00354828 *pp;
     V4_00354828 *qq;
-    f32 d;
-    f32 r;
-    f32 t;
+    f32 height;
+    f32 ratio;
+    f32 ground_z;
     f32 z;
-    s32 n;
-    u8 *b;
+    s32 alpha;
+    u8 *particle;
 
-    s = *(V4_00354828 *)a2;
-    p = *(V4_00354828 *)a2;
-    t = func_003C3D30(&s, 0, 0, 0.5f);
-    d = s.z - t;
-    p.z = t;
-    if (d > 0.0f && d < 20.0f) {
-        r = (d - 10.0f) / 10.0f;
-        if (r > 1.0f) {
-            r = 1.0f;
-        } else if (r < 0.0f) {
-            r = 0.0f;
+    probe = *(V4_00354828 *)pos;
+    ground_pos = *(V4_00354828 *)pos;
+    ground_z = func_003C3D30(&probe, 0, 0, 0.5f);
+    height = probe.z - ground_z;
+    ground_pos.z = ground_z;
+    if (height > 0.0f && height < 20.0f) {
+        ratio = (height - 10.0f) / 10.0f;
+        if (ratio > 1.0f) {
+            ratio = 1.0f;
+        } else if (ratio < 0.0f) {
+            ratio = 0.0f;
         }
-        n = 64 - (s32)(r * 64.0f);
-        if (n < 15) {
+        alpha = 64 - (s32)(ratio * 64.0f);
+        if (alpha < 15) {
             return;
         }
-        r = (d - 10.0f) / 10.0f;
-        if (r > 1.0f) {
-            r = 1.0f;
-        } else if (r < 0.0f) {
-            r = 0.0f;
+        ratio = (height - 10.0f) / 10.0f;
+        if (ratio > 1.0f) {
+            ratio = 1.0f;
+        } else if (ratio < 0.0f) {
+            ratio = 0.0f;
         }
-        if (a3 > 0) {
+        if (count > 0) {
             z = 0.010000001f;
-            pp = &p;
-            qq = &q;
+            pp = &ground_pos;
+            qq = &velocity;
             do {
-                r = func_00382538();
-                q.x = func_0038D098(r) * 0.060000002f;
-                r = func_00382538();
-                q.y = func_0038D0B0(r) * 0.060000002f;
-                q.z = z;
-                b = func_L01_0046FB40(pp, qq, 0x32, 0x303234, func_00382468(3), n, 0, 0, 157500.0f, 315000.0f, 0.0f);
-                if (b != 0) {
-                    b[2] = *D_L06_0021E4D8.p5C;
-                    b[3] = 0x48;
+                ratio = func_00382538();
+                velocity.x = func_0038D098(ratio) * 0.060000002f;
+                ratio = func_00382538();
+                velocity.y = func_0038D0B0(ratio) * 0.060000002f;
+                velocity.z = z;
+                particle = func_L01_0046FB40(pp, qq, 0x32, 0x303234, func_00382468(3), alpha, 0, 0, 157500.0f, 315000.0f, 0.0f);
+                if (particle != 0) {
+                    particle[2] = *D_L06_0021E4D8.p5C;
+                    particle[3] = 0x48;
                 }
-                a3--;
-            } while (a3 != 0);
+                count--;
+            } while (count != 0);
         }
     }
 }
@@ -1464,15 +1552,17 @@ extern void func_L06_00354828(u8 *, u8 *, void *, s32);
 __asm__(".extern D_L06_001DD2F8, 4");
 extern u8 D_L06_001DD2F8;
 
-void func_L06_00354A40(u8 *a0, u8 *a1) {
-    u128_t t[3];
-    t[2] = *(u128_t *)(a1 + 0x110);
-    ((float *)&t[2])[2] += -0.36f;
-    func_L06_00351628((s32)a0, a1, &t[0], &t[1]);
-    func_L01_0046E078(0, &t[0], &t[2], &D_L06_001DD2F8, 1);
-    func_L01_0046E078(0, &t[1], &t[2], &D_L06_001DD2F8, 1);
-    func_L06_00354828(a0, a1, &t[0], 1);
-    func_L06_00354828(a0, a1, &t[1], 1);
+/* Draws one frame of the thruster effect: a jet downwards from each of the two thruster joints,
+   with a little dust below. */
+void func_L06_00354A40(u8 *moby, u8 *pvars) {
+    u128_t vectors[3];
+    vectors[2] = *(u128_t *)(pvars + 0x110);
+    ((float *)&vectors[2])[2] += -0.36f;
+    func_L06_00351628((s32)moby, pvars, &vectors[0], &vectors[1]);
+    func_L01_0046E078(0, &vectors[0], &vectors[2], &D_L06_001DD2F8, 1);
+    func_L01_0046E078(0, &vectors[1], &vectors[2], &D_L06_001DD2F8, 1);
+    func_L06_00354828(moby, pvars, &vectors[0], 1);
+    func_L06_00354828(moby, pvars, &vectors[1], 1);
 }
 /* localdecomp:end func_L06_00354A40 */
 
@@ -1481,21 +1571,22 @@ extern void func_L06_00352CA0(u8 *, u8 *);
 extern s32 D_L06_001DD308;
 __asm__(".extern D_L06_001DD308, 4");
 typedef struct { f32 x, y, z, w; } __attribute__((aligned(16))) V_00354B08;
-void func_L06_00354B08(u8 *a0, u8 *a1) {
-    V_00354B08 l;
-    V_00354B08 r;
-    V_00354B08 t;
-    func_L06_00352CA0(a0, a1);
-    func_L06_00351628((s32)a0, a1, &l, &r);
-    t = *(V_00354B08 *)(a1 + 0x110);
-    t.z += -0.36f;
-    func_L01_0046E078(0, &l, &t, &D_L06_001DD308, 1);
-    func_L01_0046E078(0, &r, &t, &D_L06_001DD308, 1);
-    t.z += -0.09f;
-    func_L01_0046E078(0, &l, &t, &D_L06_001DD308, 1);
-    func_L01_0046E078(0, &r, &t, &D_L06_001DD308, 1);
-    func_L06_00354828(a0, a1, &l, 20);
-    func_L06_00354828(a0, a1, &r, 20);
+/* Thruster burst: the ground blast, two jets from each thruster joint and a heavy puff of dust. */
+void func_L06_00354B08(u8 *moby, u8 *pvars) {
+    V_00354B08 left_joint;
+    V_00354B08 right_joint;
+    V_00354B08 jet_velocity;
+    func_L06_00352CA0(moby, pvars);
+    func_L06_00351628((s32)moby, pvars, &left_joint, &right_joint);
+    jet_velocity = *(V_00354B08 *)(pvars + 0x110);
+    jet_velocity.z += -0.36f;
+    func_L01_0046E078(0, &left_joint, &jet_velocity, &D_L06_001DD308, 1);
+    func_L01_0046E078(0, &right_joint, &jet_velocity, &D_L06_001DD308, 1);
+    jet_velocity.z += -0.09f;
+    func_L01_0046E078(0, &left_joint, &jet_velocity, &D_L06_001DD308, 1);
+    func_L01_0046E078(0, &right_joint, &jet_velocity, &D_L06_001DD308, 1);
+    func_L06_00354828(moby, pvars, &left_joint, 20);
+    func_L06_00354828(moby, pvars, &right_joint, 20);
 }
 /* localdecomp:end func_L06_00354B08 */
 
@@ -1503,21 +1594,23 @@ void func_L06_00354B08(u8 *a0, u8 *a1) {
 extern s32 D_L06_001DD308;
 __asm__(".extern D_L06_001DD308, 4");
 typedef struct { f32 x, y, z, w; } __attribute__((aligned(16))) V_00354C28;
-void func_L06_00354C28(u8 *a0, u8 *a1) {
-    V_00354C28 l;
-    V_00354C28 r;
-    V_00354C28 t;
-    func_L06_00352CA0(a0, a1);
-    func_L06_00351628((s32)a0, a1, &l, &r);
-    t = *(V_00354C28 *)(a1 + 0x110);
-    t.z += -0.36f;
-    func_L01_0046E078(0, &l, &t, &D_L06_001DD308, 1);
-    func_L01_0046E078(0, &r, &t, &D_L06_001DD308, 1);
-    t.z += -0.09f;
-    func_L01_0046E078(0, &l, &t, &D_L06_001DD308, 1);
-    func_L01_0046E078(0, &r, &t, &D_L06_001DD308, 1);
-    func_L06_00354828(a0, a1, &l, 20);
-    func_L06_00354828(a0, a1, &r, 20);
+/* Thruster burst, identical to func_L06_00354B08 but used when the moby leaves animation
+   sequence 7. */
+void func_L06_00354C28(u8 *moby, u8 *pvars) {
+    V_00354C28 left_joint;
+    V_00354C28 right_joint;
+    V_00354C28 jet_velocity;
+    func_L06_00352CA0(moby, pvars);
+    func_L06_00351628((s32)moby, pvars, &left_joint, &right_joint);
+    jet_velocity = *(V_00354C28 *)(pvars + 0x110);
+    jet_velocity.z += -0.36f;
+    func_L01_0046E078(0, &left_joint, &jet_velocity, &D_L06_001DD308, 1);
+    func_L01_0046E078(0, &right_joint, &jet_velocity, &D_L06_001DD308, 1);
+    jet_velocity.z += -0.09f;
+    func_L01_0046E078(0, &left_joint, &jet_velocity, &D_L06_001DD308, 1);
+    func_L01_0046E078(0, &right_joint, &jet_velocity, &D_L06_001DD308, 1);
+    func_L06_00354828(moby, pvars, &left_joint, 20);
+    func_L06_00354828(moby, pvars, &right_joint, 20);
 }
 /* localdecomp:end func_L06_00354C28 */
 
@@ -1526,17 +1619,20 @@ extern void func_L06_00354A40(u8 *a0, u8 *a1);
 extern void func_L06_00354C28(u8 *a0, u8 *a1);
 extern void func_L06_00354B08(u8 *a0, u8 *a1);
 
-void func_L06_00354D48(u8 *a0, u8 *a1) {
-    if (*(s32 *)(a1 + 864) != 0) {
-        if (a0[67] == 7) {
-            func_L06_00354A40(a0, a1);
+/* Runs what are probably the thruster effects from the animation: a burst on entering sequence
+   7, a steady jet while in it and a second burst on leaving. Pvars +0x360 records that they are
+   on. */
+void func_L06_00354D48(u8 *moby, u8 *pvars) {
+    if (*(s32 *)(pvars + 864) != 0) {
+        if (moby[67] == 7) {
+            func_L06_00354A40(moby, pvars);
         } else {
-            func_L06_00354C28(a0, a1);
-            *(s32 *)(a1 + 864) = 0;
+            func_L06_00354C28(moby, pvars);
+            *(s32 *)(pvars + 864) = 0;
         }
-    } else if (a0[67] == 7) {
-        func_L06_00354B08(a0, a1);
-        *(s32 *)(a1 + 864) = 1;
+    } else if (moby[67] == 7) {
+        func_L06_00354B08(moby, pvars);
+        *(s32 *)(pvars + 864) = 1;
     }
 }
 /* localdecomp:end func_L06_00354D48 */
@@ -1545,11 +1641,13 @@ void func_L06_00354D48(u8 *a0, u8 *a1) {
 extern void func_L06_00351930(u8 *a0, u8 *a1, s32 a2, s32 a3, s32 a4);
 extern s32 func_L06_00351390(u8 *a0, s32 a1);
 extern void func_L01_004450F0(u8 *a0, s32 a1, s32 a2);
-s32 func_L06_00354DC0(u8 *a0) {
-    s32 s1 = *(s32 *)(a0 + 104);
-    if (func_L06_00351390(a0, s1) != 0 || a0[32] == 2) {
-        func_L01_004450F0(a0, 1, 1);
-        ((void (*)(u8 *a0, s32 a1, s32 a2, s32 a3, s32 t0))func_L06_00351930)(a0, s1, 1, 0, 10);
+/* Idle check: when the hero is in the trigger area or range, or the moby's state is 2, goes to
+   state 1 substate 1 with animation 1 and returns 1. */
+s32 func_L06_00354DC0(u8 *moby) {
+    s32 pvars = *(s32 *)(moby + 104);
+    if (func_L06_00351390(moby, pvars) != 0 || moby[32] == 2) {
+        func_L01_004450F0(moby, 1, 1);
+        ((void (*)(u8 *moby, s32 a1, s32 a2, s32 a3, s32 t0))func_L06_00351930)(moby, pvars, 1, 0, 10);
         return 1;
     }
     return 0;
@@ -1557,19 +1655,21 @@ s32 func_L06_00354DC0(u8 *a0) {
 /* localdecomp:end func_L06_00354DC0 */
 
 /* localdecomp:start func_L06_00354E38 */
-s32 func_L06_00354E38(u8 *a0) {
-    u8 *v = *(u8 **)(a0 + 0x68);
-    if (a0[0x60] & 2) {
-        if (*(s32 *)(v + 0x33C) != 0) {
-            func_L06_00351930(a0, v, 0x11, 0, 10);
-            *(s32 *)(v + 0x33C) = 0;
+/* When the animation has finished, either plays the queued sequence 0x11 (pvars +0x33C), or goes
+   to state 1 with substate 3 (a distance is queued in pvars +0x338) or 5, returning 1. */
+s32 func_L06_00354E38(u8 *moby) {
+    u8 *pvars = *(u8 **)(moby + 0x68);
+    if (moby[0x60] & 2) {
+        if (*(s32 *)(pvars + 0x33C) != 0) {
+            func_L06_00351930(moby, pvars, 0x11, 0, 10);
+            *(s32 *)(pvars + 0x33C) = 0;
         } else {
-            if (0.0f < *(f32 *)(v + 0x338)) {
-                func_L01_004450F0(a0, 1, 3);
-                func_L06_00351930(a0, v, 2, 0, 10);
+            if (0.0f < *(f32 *)(pvars + 0x338)) {
+                func_L01_004450F0(moby, 1, 3);
+                func_L06_00351930(moby, pvars, 2, 0, 10);
             } else {
-                func_L01_004450F0(a0, 1, 5);
-                func_L06_00351930(a0, v, 2, 0, 10);
+                func_L01_004450F0(moby, 1, 5);
+                func_L06_00351930(moby, pvars, 2, 0, 10);
             }
             return 1;
         }

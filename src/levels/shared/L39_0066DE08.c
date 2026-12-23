@@ -22,18 +22,21 @@ extern s32 D_001A5DF8[];
 extern S_0066DE08e *D_L39_0024BF6C;
 extern s32 func_L39_0061D7B0(S_0066DE08e *);
 
-void func_L39_0066DE08(S_0066DE08 *a0) {
-    S_0066DE08e *e = a0->w10;
-    S_0066DE08i *i;
-    if (e != 0) {
-        if (a0->fn14 != 0) {
-            if (D_001A5DF8[0] > a0->w18 + 0x104) {
-                if (e->w28 != 0 || e == D_L39_0024BF6C) {
-                    a0->fn14(e, 0);
+/* Once more than 260 clock units have passed since the time at +0x18, calls the reference's
+   handler with 0, provided the moby has a nonzero word at +0x28, is the one in D_L39_0024BF6C,
+   or its guber has the byte at +0x2C set. */
+void func_L39_0066DE08(S_0066DE08 *ref) {
+    S_0066DE08e *moby = ref->w10;
+    S_0066DE08i *guber;
+    if (moby != 0) {
+        if (ref->fn14 != 0) {
+            if (D_001A5DF8[0] > ref->w18 + 0x104) {
+                if (moby->w28 != 0 || moby == D_L39_0024BF6C) {
+                    ref->fn14(moby, 0);
                 } else {
-                    i = func_L39_0061D7B0(e);
-                    if (i != 0 && i->b2C != 0) {
-                        a0->fn14(a0->w10, 0);
+                    guber = func_L39_0061D7B0(moby);
+                    if (guber != 0 && guber->b2C != 0) {
+                        ref->fn14(ref->w10, 0);
                     }
                 }
             }
@@ -65,27 +68,29 @@ extern S_0066DEB0 D_L39_003512F0[];
 extern S_0066DEB0 *D_L39_0024CF78;
 extern S_0066DEB0 *D_L39_0024CF7C;
 
+/* Initializes the pool of 50 shot event records: clears their state, links them into a free list
+   and empties the active list. */
 void func_L39_0066DEB0(void) {
     s32 i;
     for (i = 0; i < 50; i++) {
-        S_0066DEB0 *p = &D_L39_00351360[i];
-        p->w28 = 0;
-        p->w4C = 0;
-        p->w40 = 0;
-        p->w44 = 0;
-        p->w48 = 0;
-        p->w2C = 0;
-        p->w30 = 0;
-        p->w60 = 0;
+        S_0066DEB0 *shot = &D_L39_00351360[i];
+        shot->w28 = 0;
+        shot->w4C = 0;
+        shot->w40 = 0;
+        shot->w44 = 0;
+        shot->w48 = 0;
+        shot->w2C = 0;
+        shot->w30 = 0;
+        shot->w60 = 0;
         if (i == 0) {
             D_L39_00351360[0].prev = 0;
         } else {
-            p->prev = &D_L39_003512F0[i];
+            shot->prev = &D_L39_003512F0[i];
         }
         if (i == 49) {
             (D_L39_00351360 + 49)->next = 0;
         } else {
-            p->next = &D_L39_00351360[i + 1];
+            shot->next = &D_L39_00351360[i + 1];
         }
     }
     D_L39_0024CF7C = 0;

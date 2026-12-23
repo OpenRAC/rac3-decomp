@@ -17,6 +17,8 @@ extern s32 D_001D4D14[];
 extern s32 D_001D4D18[];
 extern s32 D_001D4D1C[];
 extern s32 D_001D4CF8[];
+/* Packs the six display placement values (x, y, horizontal and vertical magnification, width,
+   height) into the GS DISPLAY word at +0x18 of the current display environment. */
 void func_00391778(void) {
     *(unsigned long *)((u8 *)D_001D4CF8[0] + 0x18) = (long)D_001D4D08[0] | ((long)D_001D4D0C[0] << 12) | ((long)D_001D4D10[0] << 23) | ((long)D_001D4D14[0] << 27) | ((long)D_001D4D18[0] << 32) | ((long)D_001D4D1C[0] << 44);
 }
@@ -28,6 +30,8 @@ extern s32 D_001D4D08_003917E8;
 extern s32 D_001D4D0C_003917E8;
 /* localdecomp:start func_003917E8 */
 __asm__(".extern D_001D4D08_003917E8, 16");
+/* Moves the display position by (dx, dy) and writes it out. With clamp set, x is limited to
+   0..3000 and y to 0..450. */
 void func_003917E8(s32 dx, s32 dy, s32 clamp) {
     extern void func_00391778(void);
     s32 x = D_001D4D08_003917E8 + dx;

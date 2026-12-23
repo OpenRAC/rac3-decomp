@@ -119,6 +119,10 @@ extern void *func_L39_00518F20(u8 *, void *, u32);
 extern s32 *func_L39_005192F8(void);
 extern s32 func_L39_00518FD0(void);
 extern s32 *func_0011A6E0(void);
+/* Converts a binary address to text. Only family 2 (AF_INET) is supported and goes to inet_ntop4
+   (func_L39_00518F20); any other family sets errno to 0x6A (EAFNOSUPPORT) and returns 0.
+   Parameters: family the address family, src the address bytes, dst the output buffer, size its
+   size. */
 void *func_L39_00518EA8(s32 family, s32 *src, struct S_00518E48 *dst, s32 size) {
     s32 *errno_global;
     if (family == 2) {
@@ -146,6 +150,9 @@ s32 func_L39_00518FD0(void);
 s32 *func_0011A6E0(void);
 s32 func_001206F4(void *, void *);
 
+/* Writes the four bytes at src into dst as dotted decimal text through snprintf (func_00128BA8,
+   format string D_00479AB8) and returns dst. If the text does not fit in size it sets errno to
+   0x1C (ENOSPC) and returns 0. */
 void *func_L39_00518F20(u8 *src, void *dst, u32 size) {
     u8 text[16];
     s32 *errno_global;

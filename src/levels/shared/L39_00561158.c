@@ -6,19 +6,22 @@ typedef struct {
     s32 x68;
 } func_005606A8_t;
 
-s32 func_L39_00561158(func_005606A8_t *a, s32 *b, s32 *c) {
-    s32 v = a->x68;
-    *c = 16;
-    *b = v;
+/* Gets the moby's network state: stores the pvars pointer in data and the size 16 in size, and
+   returns 0. */
+s32 func_L39_00561158(func_005606A8_t *moby, s32 *data, s32 *size) {
+    s32 pvars = moby->x68;
+    *size = 16;
+    *data = pvars;
     return 0;
 }
 /* localdecomp:end func_L39_00561158 */
 
 /* localdecomp:start func_L39_00561170 */
 extern void func_L39_0066CA98(u8 *);
-void func_L39_00561170(u8 *a0) {
-    if (a0[32] == 5) {
-        func_L39_0066CA98(a0);
+/* Calls func_L39_0066CA98 on the moby when its state byte is 5. */
+void func_L39_00561170(u8 *moby) {
+    if (moby[32] == 5) {
+        func_L39_0066CA98(moby);
     }
 }
 /* localdecomp:end func_L39_00561170 */

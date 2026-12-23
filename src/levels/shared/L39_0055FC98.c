@@ -37,18 +37,20 @@ extern void *func_L39_0055FAE8(void *, void *, void *);
 extern u32 func_L39_0061D780(void *);
 extern u8 *func_L39_0061D7B0(void *);
 extern Q_0055FC98 *func_L39_00668620(s32);
-u32 func_L39_0055FC98(u8 *a0, s32 a1) {
-    S_0055FC98 *s = *(S_0055FC98 **)(a0 + 0x68);
-    u8 vec[16] __attribute__((aligned(16)));
+/* Chooses the turret's target and returns its guber UID, or -1. It keeps the current one unless
+   force is set, and skips dead or own-team heroes and vehicles. */
+u32 func_L39_0055FC98(u8 *turret, s32 force) {
+    S_0055FC98 *vars = *(S_0055FC98 **)(turret + 0x68);
+    u8 eye[16] __attribute__((aligned(16)));
     void *list[12];
     u32 buf[2];
     u8 *b;
     s32 i2;
-    s32 team = s->team;
-    u32 w = s->f200;
-    void *e;
-    u8 *o;
-    Q_0055FC98 *q;
+    s32 team = vars->team;
+    u32 current = vars->f200;
+    void *candidate;
+    u8 *guber;
+    Q_0055FC98 *vehicle;
     s32 n;
     u8 *p1;
     u8 *p2;
@@ -59,45 +61,45 @@ u32 func_L39_0055FC98(u8 *a0, s32 a1) {
     s32 saved;
     u32 id;
 
-    *(u128_t *)vec = *(u128_t *)(a0 + 0x10);
-    *(f32 *)(vec + 8) = *(f32 *)(vec + 8) + 0.5f;
-    if (w != 0xFFFFFFFF && a1 == 0) {
+    *(u128_t *)eye = *(u128_t *)(turret + 0x10);
+    *(f32 *)(eye + 8) = *(f32 *)(eye + 8) + 0.5f;
+    if (current != 0xFFFFFFFF && force == 0) {
         return 0xFFFFFFFF;
     }
     if (team == -2) {
         return 0xFFFFFFFF;
     }
-    saved = s->r->f98;
-    s->r->f98 = 0;
+    saved = vars->r->f98;
+    vars->r->f98 = 0;
     n = 0;
-    e = func_L39_0055FAE8(a0, s, vec);
-    if (e != 0) {
-        list[0] = e;
+    candidate = func_L39_0055FAE8(turret, vars, eye);
+    if (candidate != 0) {
+        list[0] = candidate;
         n = 1;
     }
-    s->r->f98 = saved;
-    if (e == 0) {
+    vars->r->f98 = saved;
+    if (candidate == 0) {
         return 0xFFFFFFFF;
     }
     for (i = 0; i < n; i++) {
-        e = list[i];
-        if (e == 0) {
+        candidate = list[i];
+        if (candidate == 0) {
             return 0xFFFFFFFF;
         }
-        id = func_L39_0061D780(e);
-        o = func_L39_0061D7B0(e);
-        if (o == 0) {
+        id = func_L39_0061D780(candidate);
+        guber = func_L39_0061D7B0(candidate);
+        if (guber == 0) {
             continue;
         }
-        switch (o[3] & 0xF) {
+        switch (guber[3] & 0xF) {
         case 0:
-            if (s->f230 != 0) {
+            if (vars->f230 != 0) {
                 continue;
             }
-            if (*(s32 *)(o + 0x2548) == team) {
+            if (*(s32 *)(guber + 0x2548) == team) {
                 continue;
             }
-            p1 = o + 0x19E6;
+            p1 = guber + 0x19E6;
             x = 0;
             t1 = *p1;
             if (t1 != 0) {
@@ -117,7 +119,7 @@ u32 func_L39_0055FC98(u8 *a0, s32 a1) {
             if ((x ^ 0x14) == 0) {
                 continue;
             }
-            p2 = o + 0x19E4;
+            p2 = guber + 0x19E4;
             x = 0;
             t2 = *p2;
             if (t2 != 0) {
@@ -138,28 +140,28 @@ u32 func_L39_0055FC98(u8 *a0, s32 a1) {
                 continue;
             }
             if (id != 0xFFFFFFFF) {
-                return *(s32 *)o;
+                return *(s32 *)guber;
             }
             break;
         case 3:
-            q = func_L39_00668620((s32)e);
-            if (q->f2D0[0xBC] == 7) {
+            vehicle = func_L39_00668620((s32)candidate);
+            if (vehicle->f2D0[0xBC] == 7) {
                 continue;
             }
-            if (q->f2D0[0xBC] == 10) {
+            if (vehicle->f2D0[0xBC] == 10) {
                 continue;
             }
-            if (q->f2D8 == 0) {
-                if (q->f2DC == 0) {
+            if (vehicle->f2D8 == 0) {
+                if (vehicle->f2DC == 0) {
                     continue;
                 }
-            } else if (q->f2D8->team == team) {
+            } else if (vehicle->f2D8->team == team) {
                 continue;
             }
-            if (q->f2DC != 0 && q->f2DC->team == team) {
+            if (vehicle->f2DC != 0 && vehicle->f2DC->team == team) {
                 continue;
             }
-            return q->f0;
+            return vehicle->f0;
         case 1:
         case 2:
         case 4:
@@ -230,43 +232,45 @@ extern f32 func_L01_0040E548(void *, void *);
 extern s32 func_L39_0055D7F8(void *);
 extern u32 func_L39_0055FC98(u8 *, s32);
 
-s32 func_L39_0055FF88(A_0055FF88 *a0) {
-    C_0055FF88 *ctx = a0->f68;
+/* Re-checks the current target and returns its UID while it is still valid (alive, enemy and in
+   range); otherwise returns a freshly chosen one. */
+s32 func_L39_0055FF88(A_0055FF88 *turret) {
+    C_0055FF88 *vars = turret->f68;
     V4_0055FF88 pos;
-    O_0055FF88 *obj = 0;
-    u32 w = ctx->f200;
-    s32 type = (w >> 24) & 0xF;
+    O_0055FF88 *target = 0;
+    u32 target_uid = vars->f200;
+    s32 type = (target_uid >> 24) & 0xF;
 
-    pos = a0->f10;
+    pos = turret->f10;
     if (type == 3) {
-        E_0055FF88 *e = func_L39_006685D8(w);
-        s32 a = func_L39_006481F8(e->f2D8);
-        s32 b = func_L39_006481F8(e->f2DC);
-        if (e->f2D0->bBC == 7 || e->f2D0->bBC == 10 || (e->f2D8 == 0 && e->f2DC == 0) || (a == 0 && b == 0)) {
-            w = -1;
-            obj = 0;
+        E_0055FF88 *vehicle = func_L39_006685D8(target_uid);
+        s32 a = func_L39_006481F8(vehicle->f2D8);
+        s32 b = func_L39_006481F8(vehicle->f2DC);
+        if (vehicle->f2D0->bBC == 7 || vehicle->f2D0->bBC == 10 || (vehicle->f2D8 == 0 && vehicle->f2DC == 0) || (a == 0 && b == 0)) {
+            target_uid = -1;
+            target = 0;
         } else {
-            obj = e->f2D0;
+            target = vehicle->f2D0;
         }
     } else {
-        O2_0055FF88 *q = func_L39_0061D1D8(ctx->f200);
-        U_0055FF88 *u;
-        s32 cur;
+        O2_0055FF88 *guber = func_L39_0061D1D8(vars->f200);
+        U_0055FF88 *hero;
+        s32 team;
         u8 *p;
         u32 v;
-        if (q != 0) {
-            obj = q->vt->fn(q);
+        if (guber != 0) {
+            target = guber->vt->fn(guber);
         }
-        if (obj == 0 || type != 0) {
+        if (target == 0 || type != 0) {
             goto fail;
         }
-        u = obj->f90;
-        cur = ctx->f22C;
-        if (u == 0) {
+        hero = target->f90;
+        team = vars->f22C;
+        if (hero == 0) {
             goto fail;
         }
-        p = &u->b19E6;
-        if (u->b19E6 == 0) {
+        p = &hero->b19E6;
+        if (hero->b19E6 == 0) {
             v = 0;
         } else {
             u8 buf[8];
@@ -274,8 +278,8 @@ s32 func_L39_0055FF88(A_0055FF88 *a0) {
             s32 i;
             s32 x;
             s32 k;
-            k = u->b19E6 + 1;
-            v = u->b19E6;
+            k = hero->b19E6 + 1;
+            v = hero->b19E6;
             x = ((s32)p - v) & 7;
             for (i = 0; i < 40; i += 5) {
                 *dst++ = D_L39_004997E0[k + ((x + i) & 7) * 255];
@@ -284,23 +288,23 @@ s32 func_L39_0055FF88(A_0055FF88 *a0) {
             ((u32 *)buf)[1] ^= ((u32 *)buf)[0];
             v = ((u32 *)buf)[1];
         }
-        if ((v ^ 0x14) != 0 && u->f2548 != cur && func_L39_006481F8(u) != 0) {
+        if ((v ^ 0x14) != 0 && hero->f2548 != team && func_L39_006481F8(hero) != 0) {
             goto done;
         }
 fail:
-        w = -1;
-        obj = 0;
+        target_uid = -1;
+        target = 0;
 done:;
     }
-    if (obj != 0) {
-        f32 d = func_L01_0040E548(&obj->pos, &pos);
-        if (func_L39_0055D7F8(obj) == 0 ? ctx->f254 < d : ctx->f20C < d) {
-            w = -1;
+    if (target != 0) {
+        f32 d = func_L01_0040E548(&target->pos, &pos);
+        if (func_L39_0055D7F8(target) == 0 ? vars->f254 < d : vars->f20C < d) {
+            target_uid = -1;
         }
     }
-    if (w == -1) {
-        w = func_L39_0055FC98((u8 *)a0, 1);
+    if (target_uid == -1) {
+        target_uid = func_L39_0055FC98((u8 *)turret, 1);
     }
-    return w;
+    return target_uid;
 }
 /* localdecomp:end func_L39_0055FF88 */

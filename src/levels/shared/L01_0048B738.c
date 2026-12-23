@@ -83,6 +83,9 @@ extern void func_003A4F28(s32);
 extern O_00489FA8 *func_003B42F8(s32);
 extern void func_L01_0048BA38(s32);
 
+/* Advances the planet map's animation one frame: applies the zoom and pan steps, then runs the
+   state machine that zooms out, pans to the newly selected planet, waits for its image and zooms
+   back in. */
 void func_L01_0048B738(void) {
     D_L01_001D8A5C += D_L01_001D8A60_0048B738;
     D_L01_001E0890[0] += D_L01_001E08A0_0048B738[0];
@@ -204,90 +207,93 @@ extern void func_L01_0048BF00(void);
 extern void func_L01_00517190(s32, s32);
 extern f32 func_0038CEA8(void *);
 
+/* Enters a planet map animation state: 0 rests on the selected planet, 1 zooms out, 2 pans to
+   the selection, 3 waits at the new point and 4 zooms in. Sets up that state's steps and frame
+   counts. */
 void func_L01_0048BA38(s32 state) {
     f32 sign = 1.0f;
 
     switch (state) {
     case 0: {
-        T_0048BA38 *t;
-        s32 i;
+        T_0048BA38 *planet;
+        s32 index;
         func_L01_0048BF00();
-        i = D_L01_001D8A34;
-        D_L01_001D8A2C = i;
-        t = D_L01_00233DD8_0048BA38[i].t;
-        D_L01_001E0890[0] = t->x;
-        D_L01_001E0890[1] = t->y;
+        index = D_L01_001D8A34;
+        D_L01_001D8A2C = index;
+        planet = D_L01_00233DD8_0048BA38[index].t;
+        D_L01_001E0890[0] = planet->x;
+        D_L01_001E0890[1] = planet->y;
         D_L01_001E0890[2] = 0.0f;
         D_L01_001E0890[3] = 0.0f;
-        D_L01_001D8A5C = t->z;
-        func_L01_00517190(0x13000F, t->w0);
-        i = D_L01_001D8A18;
-        D_L01_001D8A1C = i;
+        D_L01_001D8A5C = planet->z;
+        func_L01_00517190(0x13000F, planet->w0);
+        index = D_L01_001D8A18;
+        D_L01_001D8A1C = index;
         break;
     }
     case 1:
     case 4: {
-        f32 d;
+        f32 distance;
         func_L01_0048BF00();
         if (state == 1) {
             D_L01_001D8A58 = 3.5f;
         } else {
-            s32 i = D_L01_001D8A34;
-            D_L01_001D8A30 = i;
-            D_L01_001D8A58 = D_L01_00233DD8_0048BA38[i].t->z;
+            s32 index = D_L01_001D8A34;
+            D_L01_001D8A30 = index;
+            D_L01_001D8A58 = D_L01_00233DD8_0048BA38[index].t->z;
         }
-        d = D_L01_001D8A58 - D_L01_001D8A5C;
-        if (d < 0.0f) {
-            d = -d;
+        distance = D_L01_001D8A58 - D_L01_001D8A5C;
+        if (distance < 0.0f) {
+            distance = -distance;
             sign = -1.0f;
         }
-        if ((s32)(d / 0.1f) >= 16) {
-            D_L01_001D8A60 = sign * (d / 15.0f);
+        if ((s32)(distance / 0.1f) >= 16) {
+            D_L01_001D8A60 = sign * (distance / 15.0f);
         } else {
             D_L01_001D8A60 = sign * 0.1f;
         }
         break;
     }
     case 2: {
-        f32 v[4];
-        f32 len;
-        s32 n;
-        T_0048BA38 *t;
-        s32 i;
+        f32 target[4];
+        f32 length;
+        s32 frames;
+        T_0048BA38 *planet;
+        s32 index;
         func_L01_0048BF00();
-        i = D_L01_001D8A34;
-        D_L01_001D8A38 = i;
-        t = D_L01_00233DD8_0048BA38[i].t;
-        v[0] = t->x;
-        v[1] = t->y;
-        v[2] = 0.0f;
-        v[3] = 1.0f;
-        D_L01_001E08A0[0] = v[0] - D_L01_001E0890[0];
-        D_L01_001E08A0[1] = v[1] - D_L01_001E0890[1];
+        index = D_L01_001D8A34;
+        D_L01_001D8A38 = index;
+        planet = D_L01_00233DD8_0048BA38[index].t;
+        target[0] = planet->x;
+        target[1] = planet->y;
+        target[2] = 0.0f;
+        target[3] = 1.0f;
+        D_L01_001E08A0[0] = target[0] - D_L01_001E0890[0];
+        D_L01_001E08A0[1] = target[1] - D_L01_001E0890[1];
         D_L01_001E08A0[2] = 0.0f;
         D_L01_001E08A0[3] = 0.0f;
-        len = func_0038CEA8(D_L01_001E08A0);
-        n = len / 0.01f;
-        D_L01_001D8A24 = n;
-        if (n >= 16) {
+        length = func_0038CEA8(D_L01_001E08A0);
+        frames = length / 0.01f;
+        D_L01_001D8A24 = frames;
+        if (frames >= 16) {
             D_L01_001D8A24 = 15;
             D_L01_001D8A14 = 15;
             D_L01_001E08A0[0] = D_L01_001E08A0[0] / 15.0f;
             D_L01_001E08A0[1] = D_L01_001E08A0[1] / 15.0f;
         } else {
-            f32 s = 0.01f / len;
-            D_L01_001D8A14 = (30 - n) >> 1;
-            D_L01_001E08A0_0048BA38 = D_L01_001E08A0[0] * s;
-            D_L01_001E08A0[1] = D_L01_001E08A0[1] * s;
+            f32 scale = 0.01f / length;
+            D_L01_001D8A14 = (30 - frames) >> 1;
+            D_L01_001E08A0_0048BA38 = D_L01_001E08A0[0] * scale;
+            D_L01_001E08A0[1] = D_L01_001E08A0[1] * scale;
         }
         break;
     }
     case 3: {
-        T_0048BA38 *t;
+        T_0048BA38 *planet;
         func_L01_0048BF00();
-        t = D_L01_00233DD8_0048BA38[D_L01_001D8A38].t;
-        D_L01_001E0890[0] = t->x;
-        D_L01_001E0890[1] = t->y;
+        planet = D_L01_00233DD8_0048BA38[D_L01_001D8A38].t;
+        D_L01_001E0890[0] = planet->x;
+        D_L01_001E0890[1] = planet->y;
         D_L01_001E0890[2] = 0.0f;
         D_L01_001E0890[3] = 0.0f;
         D_L01_001D8A20 = D_L01_001D8A14 - 2;
@@ -333,6 +339,8 @@ extern s32 func_L01_00517538(s32, f32, f32);
 extern s32 func_L01_00516470(s32, f32, f32);
 extern s32 func_L01_005170B8(s32, s32);
 
+/* Draws the planet map: sizes the map image by the zoom and places it so the current map point
+   is centered, and places the selected planet's overlay on it, fading it with the zoom. */
 void func_L01_0048BD78(void) {
     f32 scale = D_L01_001D8A5C;
     f32 w = D_L01_001D8B24 * scale;

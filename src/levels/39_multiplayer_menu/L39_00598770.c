@@ -7,7 +7,7 @@
  */
 extern s32 D_L39_0025F4D4[];
 
-void func_L39_00598770(s32 arg0) {
-    D_L39_0025F4D4[0] = arg0;
+void func_L39_00598770(s32 value) {
+    D_L39_0025F4D4[0] = value;
 }
 /* localdecomp:end func_L39_00598770 */

@@ -52,19 +52,21 @@ typedef int Q_003A0058 __attribute__((mode(TI)));
 extern M39E3B8 *D_L02_001DE99C[];
 extern void func_0038CF68(void *, void *, f32);
 
-void func_L02_003A0058(u8 *src, s32 idx, f32 x0, f32 x1, f32 y0, f32 y1, f32 z0, f32 z1, f32 t) {
-    u8 *m = (u8 *)&D_L02_001DE99C[0][idx];
-    f32 x;
-    f32 y;
-    f32 z;
+/* Poses the item being produced at progress t: interpolates the width and height scales of its
+   axes and a height offset, and places it over the machine. */
+void func_L02_003A0058(u8 *machine, s32 item_index, f32 width_from, f32 width_to, f32 height_from, f32 height_to, f32 lift_from, f32 lift_to, f32 progress) {
+    u8 *item = (u8 *)&D_L02_001DE99C[0][item_index];
+    f32 width;
+    f32 height;
+    f32 lift;
 
-    x = x0 + (x1 - x0) * t;
-    func_0038CF68(m + 0xC0, m + 0xC0, x);
-    func_0038CF68(m + 0xD0, m + 0xD0, x);
-    y = y0 + (y1 - y0) * t;
-    func_0038CF68(m + 0xE0, m + 0xE0, y);
-    z = z0 + (z1 - z0) * t;
-    *(Q_003A0058 *)(m + 0x10) = *(Q_003A0058 *)(src + 0x10);
-    *(f32 *)(m + 0x18) += z - y * 0.55f;
+    width = width_from + (width_to - width_from) * progress;
+    func_0038CF68(item + 0xC0, item + 0xC0, width);
+    func_0038CF68(item + 0xD0, item + 0xD0, width);
+    height = height_from + (height_to - height_from) * progress;
+    func_0038CF68(item + 0xE0, item + 0xE0, height);
+    lift = lift_from + (lift_to - lift_from) * progress;
+    *(Q_003A0058 *)(item + 0x10) = *(Q_003A0058 *)(machine + 0x10);
+    *(f32 *)(item + 0x18) += lift - height * 0.55f;
 }
 /* localdecomp:end func_L02_003A0058 */

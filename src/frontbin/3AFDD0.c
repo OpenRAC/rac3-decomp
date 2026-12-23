@@ -56,9 +56,12 @@ extern void func_11F9A8();
 typedef struct { s32 f0; void *f4; s32 f8; s32 fC; void *f10; s32 f14; s32 f18; s32 f1C; s32 f20; s32 pad[3]; } S_3AA828;
 /* localdecomp:start func_003AFDD0 */
 /* from boot_elf's twin func_003B0188 (names through config/frontend_pairs.tsv) */
-void func_003AFDD0(s32 a, s32 b, s32 c) {
-    S_3AA828 s;
-    s32 t;
+/* Sets up the movie player: resets the DMA controller, creates the video and audio decoders and
+   the output buffer, registers the stream callbacks, starts the decoding thread, opens the movie
+   file and installs an interrupt handler for cause 2 (probably vertical blank). */
+void func_003AFDD0(s32 movie_start, s32 movie_size, s32 audio_channel) {
+    S_3AA828 thread_param;
+    s32 id;
     *(volatile u32 *)0x1000E000 |= 3;
     *(volatile u32 *)0x1000E010 = 4;
     func_003B1308(D_001DA09C_003AFDD0);
@@ -66,21 +69,21 @@ void func_003AFDD0(s32 a, s32 b, s32 c) {
     func_003B2478(D_001DA0B4_003AFDD0, D_001DA098, 0xEC800, D_001DA0A4, D_001DA094, 0x100, D_001DA0AC, 0x200);
     func_003B0070_003AFDD0(D_001DA0B8_003AFDD0, D_001DA0A0, 0xC000, 3);
     func_003B2580_003AFDD0(D_001DA0B4_003AFDD0, 0, 0, func_003B0FF0_003AFDD0, D_001DA09C_003AFDD0);
-    func_003B2580_003AFDD0(D_001DA0B4_003AFDD0, 3, c, func_003B1108_003AFDD0, D_001DA09C_003AFDD0);
+    func_003B2580_003AFDD0(D_001DA0B4_003AFDD0, 3, audio_channel, func_003B1108_003AFDD0, D_001DA09C_003AFDD0);
     func_003B2BF8(D_001DA088_003AFDD0, (D_001DA08C & 0xFFFFFFF) | 0x20000000, D_001DA090, 2);
-    s.f4 = func_003B27C8;
-    s.fC = 0x4000;
-    s.f14 = 1;
-    s.f10 = D_001DC8B0;
-    s.f20 = 0;
-    s.f8 = D_001DA0A8;
-    t = func_11EC20(&s);
-    D_001DA0C8_003AFDD0 = t;
-    func_11FD40(t, D_001DA0B4_003AFDD0);
-    func_003B1400_003AFDD0(D_001DA0B0_003AFDD0, a, b);
+    thread_param.f4 = func_003B27C8;
+    thread_param.fC = 0x4000;
+    thread_param.f14 = 1;
+    thread_param.f10 = D_001DC8B0;
+    thread_param.f20 = 0;
+    thread_param.f8 = D_001DA0A8;
+    id = func_11EC20(&thread_param);
+    D_001DA0C8_003AFDD0 = id;
+    func_11FD40(id, D_001DA0B4_003AFDD0);
+    func_003B1400_003AFDD0(D_001DA0B0_003AFDD0, movie_start, movie_size);
     func_12D4D8(func_003B0D60);
-    t = func_11EB30(2, func_003B0F50, 0);
-    *(s32 *)(D_001DA0B4_003AFDD0 + 0xB0) = t;
+    id = func_11EB30(2, func_003B0F50, 0);
+    *(s32 *)(D_001DA0B4_003AFDD0 + 0xB0) = id;
     func_11F9A8(2);
 }
 /* localdecomp:end func_003AFDD0 */
@@ -111,6 +114,8 @@ extern s32 func_003B1418();
  * first D_001DA0B4 comes from Ps2EeAs (late .extern sizes), not from the C. */
 extern s32 func_11F940(s32);
 /* from boot_elf's func_003B0360 */
+/* Shuts the movie player down: destroys the decoders, the output buffer and the decoding thread,
+   removes the interrupt handler and closes the file. */
 void func_003AFFA8(void) {
     func_003B1320(D_001DA09C);
     func_003B2C50(D_001DA088);
@@ -127,6 +132,7 @@ void func_003AFFA8(void) {
 /* localdecomp:end func_003AFFA8 */
 
 /* localdecomp:start func_003B0040 */
+/* Does nothing. */
 s32 func_003B0040(void) {
 }
 /* localdecomp:end func_003B0040 */

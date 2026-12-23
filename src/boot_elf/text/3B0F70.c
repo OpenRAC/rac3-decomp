@@ -17,47 +17,49 @@ extern void func_003A1428_003B0F70(s32, s32);
 extern s32 D_001A1ED4[];
 extern s32 D_001DA0C0_003B0F70[2];
 extern void func_003A1428_003B0F70(s32, s32);
-void func_003B0F70(unsigned long *p, s32 a1, s32 a2, s32 a3, s32 a4) {
-    s32 i, j;
-    s32 h = a3 >> 4;
-    s32 w = a4 >> 4;
-    p[0] = 0x10000003;
-    p[1] = 0;
-    p[2] = 0x1000000000000002L;
-    p[3] = 0xE;
-    p[4] = (((long)D_001A1ED4[0] >> 8) << 32) | 0x8000000000000L;
-    p[5] = 0x50;
-    p[6] = 0x1000000010L;
-    p[7] = 0x52;
-    p += 8;
-    for (j = 0; j < h; j++) {
-        for (i = 0; i < w; i++) {
-            p[0] = 0x10000004;
-            p[1] = 0;
-            p[2] = 0x1000000000000002L;
-            p[3] = 0xE;
-            p[4] = ((unsigned long)(j << 4) << 32) | ((unsigned long)(i << 4) << 48);
-            p[5] = 0x51;
-            p[6] = 0;
-            p[7] = 0x53;
-            p[8] = 0x800000000000040L;
-            p[9] = 0;
-            ((u32 *)p)[20] = 0x30000040;
-            ((u32 *)p)[21] = a1 & 0xFFFFFFF;
-            p[11] = 0;
-            a1 += 0x400;
-            p += 12;
+/* Builds the DMA packet list that uploads one decoded frame to video memory as 16x16 blocks,
+   column by column, links it to drawing list `list_index` and has func_003A1428 build that list. */
+void func_003B0F70(unsigned long *packet, s32 pixels, s32 list_index, s32 width, s32 height) {
+    s32 row, column;
+    s32 columns = width >> 4;
+    s32 rows = height >> 4;
+    packet[0] = 0x10000003;
+    packet[1] = 0;
+    packet[2] = 0x1000000000000002L;
+    packet[3] = 0xE;
+    packet[4] = (((long)D_001A1ED4[0] >> 8) << 32) | 0x8000000000000L;
+    packet[5] = 0x50;
+    packet[6] = 0x1000000010L;
+    packet[7] = 0x52;
+    packet += 8;
+    for (column = 0; column < columns; column++) {
+        for (row = 0; row < rows; row++) {
+            packet[0] = 0x10000004;
+            packet[1] = 0;
+            packet[2] = 0x1000000000000002L;
+            packet[3] = 0xE;
+            packet[4] = ((unsigned long)(column << 4) << 32) | ((unsigned long)(row << 4) << 48);
+            packet[5] = 0x51;
+            packet[6] = 0;
+            packet[7] = 0x53;
+            packet[8] = 0x800000000000040L;
+            packet[9] = 0;
+            ((u32 *)packet)[20] = 0x30000040;
+            ((u32 *)packet)[21] = pixels & 0xFFFFFFF;
+            packet[11] = 0;
+            pixels += 0x400;
+            packet += 12;
         }
     }
     {
-    s32 off = a2 << 2;
-    u32 *q;
-    ((u32 *)p)[0] = 0x20000000;
-    q = (u32 *)((u8 *)D_001DA0C0_003B0F70 + off);
-    ((u32 *)p)[1] = *q;
-    ((u32 *)p)[2] = 0;
-    ((u32 *)p)[3] = 0;
-    func_003A1428_003B0F70((*q & 0xFFFFFFF) | 0x20000000, 1);
+    s32 slot_offset = list_index << 2;
+    u32 *list_slot;
+    ((u32 *)packet)[0] = 0x20000000;
+    list_slot = (u32 *)((u8 *)D_001DA0C0_003B0F70 + slot_offset);
+    ((u32 *)packet)[1] = *list_slot;
+    ((u32 *)packet)[2] = 0;
+    ((u32 *)packet)[3] = 0;
+    func_003A1428_003B0F70((*list_slot & 0xFFFFFFF) | 0x20000000, 1);
     }
 }
 /* localdecomp:end func_003B0F70 */

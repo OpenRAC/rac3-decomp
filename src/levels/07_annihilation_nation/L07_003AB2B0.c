@@ -21,7 +21,10 @@ typedef struct {
 extern HitResult_003AB2B0 D_L07_001E8C00;
 extern u8 *D_001A71A0[];
 
-void func_L07_003AB2B0(void *arg) {
+/* Deals the beam's damage: casts a line from the firing arm along the current beam, shortens the
+   beam to where it hits and notes in pvars when it hits the hero. A hit moby of class 0x186D is
+   put into state 4. */
+void func_L07_003AB2B0(void *moby_ptr) {
     extern void func_003C2F58(u8 *, s32, f32 *);
     extern void func_0038CE20(void *, void *, f32);
     extern void func_0038CF68(void *, void *, f32);
@@ -32,17 +35,17 @@ void func_L07_003AB2B0(void *arg) {
     extern f32 func_0038CF00(void *, void *);
     vu0_v4 start, end, direction;
     Hit_003AB2B0 hit;
-    u8 *obj = arg;
-    u8 *state = *(u8 **)(obj + 0x68);
+    u8 *moby = moby_ptr;
+    u8 *pvars = *(u8 **)(moby + 0x68);
     s32 result;
-    f32 x, y;
+    f32 fraction, full_length;
 
-    func_003C2F58(obj, state[0x533], &start.x);
-    if (*(f32 *)(state + 0x538) == 1.0f) {
-        *(vu0_q *)&end = *(vu0_q *)(state + 0x520);
+    func_003C2F58(moby, pvars[0x533], &start.x);
+    if (*(f32 *)(pvars + 0x538) == 1.0f) {
+        *(vu0_q *)&end = *(vu0_q *)(pvars + 0x520);
     } else {
-        vec_sub_ba(&end, state + 0x520, &start);
-        func_0038CE20(&end, &end, *(f32 *)(state + 0x538));
+        vec_sub_ba(&end, pvars + 0x520, &start);
+        func_0038CE20(&end, &end, *(f32 *)(pvars + 0x538));
         vec_add_ab(&end, &start, &end);
     }
     vec_sub_ab(&direction, &end, &start);
@@ -50,29 +53,29 @@ void func_L07_003AB2B0(void *arg) {
     func_0038CF68(&direction, &direction, 1.0f);
     direction.z = 1.0f;
     direction.w = 5627.9248046875f;
-    func_L01_00446760(&hit, obj, 0x10001, (f32)state[0x44], &direction);
+    func_L01_00446760(&hit, moby, 0x10001, (f32)pvars[0x44], &direction);
     hit.kind = 5;
-    hit.id = *(u16 *)(obj + 0xAA);
+    hit.id = *(u16 *)(moby + 0xAA);
     hit.flags = 2;
     func_L01_004CB320();
-    result = func_003D3CB0(&start, &end, 0, obj, &hit);
+    result = func_003D3CB0(&start, &end, 0, moby, &hit);
     if (result != 0) {
-        u8 *object = D_L07_001E8C00.object;
-        if (object != 0 && *(s16 *)(object + 0xAA) == 0x186D && object[0x20] != 2 && object[0x20] != 5) {
-            object[0x20] = 4;
+        u8 *hit_moby = D_L07_001E8C00.object;
+        if (hit_moby != 0 && *(s16 *)(hit_moby + 0xAA) == 0x186D && hit_moby[0x20] != 2 && hit_moby[0x20] != 5) {
+            hit_moby[0x20] = 4;
         }
     }
     func_L01_004CB358();
     if (result != 0) {
-        x = func_0038CF00(&start, &D_L07_001E8C00.position);
-        y = func_0038CF00(&start, state + 0x520);
-        x /= y;
-        *(f32 *)(state + 0x538) = x;
-        if (x > 1.0f) {
-            *(f32 *)(state + 0x538) = 1.0f;
+        fraction = func_0038CF00(&start, &D_L07_001E8C00.position);
+        full_length = func_0038CF00(&start, pvars + 0x520);
+        fraction /= full_length;
+        *(f32 *)(pvars + 0x538) = fraction;
+        if (fraction > 1.0f) {
+            *(f32 *)(pvars + 0x538) = 1.0f;
         }
         if (D_L07_001E8C00.object == D_001A71A0[0]) {
-            state[0x532] = 1;
+            pvars[0x532] = 1;
         }
     }
 }

@@ -80,27 +80,30 @@ extern volatile s32 D_001D4CEC_0039B1C0;
 extern s32 D_001D9FA4_g_00395FF0;
 extern s32 D_001D9FA4;
 extern void (*D_003322F8[])(void);
+/* Runs the save screen once per frame: notes card trouble, moves to the failure states when a
+   save or load has failed, calls the current state's handler and counts the frames spent in that
+   state. */
 void func_0039B1C0(void) {
-    S_395FF0 *s = D_00142430_0039B1C0;
-    s32 old;
-    s32 v;
-    if (s->f16C != 0 || (s->f8 == 2 && s->f10 != 0) || s->f24 > 0) {
+    S_395FF0 *card = D_00142430_0039B1C0;
+    s32 previous_state;
+    s32 flags;
+    if (card->f16C != 0 || (card->f8 == 2 && card->f10 != 0) || card->f24 > 0) {
         D_001D9FA8_0039B1C0 = 1;
     }
-    old = D_001D4CE8_g_00395FF0;
-    v = D_001D4CEC_0039B1C0;
-    if (v & 0x80) {
+    previous_state = D_001D4CE8_g_00395FF0;
+    flags = D_001D4CEC_0039B1C0;
+    if (flags & 0x80) {
         D_001D4CE8_0039B1C0 = 0x18;
-        D_001D4CEC_0039B1C0 = (v & -129) | 0x40;
-        v = D_001D4CEC_0039B1C0;
+        D_001D4CEC_0039B1C0 = (flags & -129) | 0x40;
+        flags = D_001D4CEC_0039B1C0;
     }
-    if (v & 0x100) {
+    if (flags & 0x100) {
         D_001D4CE8_0039B1C0 = 0x16;
-        D_001D4CEC_0039B1C0 = (v & -257) | 0x40;
+        D_001D4CEC_0039B1C0 = (flags & -257) | 0x40;
     }
     D_003322F8[D_001D4CE8_0039B1C0]();
     D_001D9FA4_g_00395FF0 = D_001D9FA4 + 1;
-    if (D_001D4CE8_0039B1C0 != old) {
+    if (D_001D4CE8_0039B1C0 != previous_state) {
         D_001D9FA4 = 0;
     }
 }
@@ -124,8 +127,8 @@ typedef struct {
     u8 pad[0x10]; 
     s32 f10; 
     u8 pad2[0x150]; 
-    s32 f164; 
-    s32 f168; 
+    s32 job;
+    s32 job_card;
     u8 pad3[0x10]; 
     s32 f17C; 
 } S_142430x;
@@ -133,11 +136,12 @@ typedef struct {
 extern S_142430x D_142430;
 extern s32 D_001D4CE8_g;
 
+/* Save screen state 0: resets the card fields it uses and goes to state 4. */
 void func_0039B2D0(void) {
-    S_142430x *p = &D_142430;
+    S_142430x *card = &D_142430;
     D_001D4CE8_g = 4;
-    p->f17C = 0;
-    p->f10 = 0;
+    card->f17C = 0;
+    card->f10 = 0;
 }
 /* localdecomp:end func_0039B2D0 */
 
@@ -150,6 +154,8 @@ extern s32 D_001D4CE8_00396122;
 extern s32 D_001D4CEC_00396122;
 extern s32 D_001D4CE8_0039B2F0;
 extern s32 D_001D4CEC_0039B2F0;
+/* Save screen state 1, the card has a usable save: waits for a save or load request or a
+   failure, and leaves when the card stops being ready. */
 void func_0039B2F0(void) {
     if (D_142430_0039B2F0.f17C == 0 && D_142430_0039B2F0.f8 != 2) {
         D_001D4CE8_00396122 = 4;
@@ -198,6 +204,7 @@ extern s32 (*D_001D6300_0039B418)();
 typedef struct { u8 pad0[0x16C]; s32 f16C; u8 pad170[0xC]; s32 f17C; } S_00142430_00396248_00396248;
 extern S_00142430_00396248_00396248 D_00142430_0039B418[];
 
+/* Save screen state 2: runs the pending after-load callback once and goes to state 1. */
 void func_0039B418(void) {
     if (D_001D6300_0039B418 != 0) {
         D_001D6300_0039B418();
@@ -213,6 +220,7 @@ void func_0039B418(void) {
 extern u8 D_001D4CEC_0039B468;
 extern s32 D_001D4CE8_0039B468;
 /* localdecomp:start func_0039B468 */
+/* Save screen state 3, a warning is showing: goes to state 4 once flag bit 0 is cleared. */
 void func_0039B468(void) {
     if ((D_001D4CEC_0039B468 ^ 1) & 1) {
         D_001D4CE8_0039B468 = 4;
@@ -225,22 +233,24 @@ void func_0039B468(void) {
 extern S_142430x D_142430;
 extern s32 D_001D4CE8_g;
 
+/* Save screen state 4: cancels the card job and goes on to check the card (state 6). */
 void func_0039B490(void) {
-    S_142430x *p = &D_142430;
-    p->f164 = -1;
+    S_142430x *card = &D_142430;
+    card->job = -1;
     D_001D4CE8_g = 6;
-    p->f168 = -1;
+    card->job_card = -1;
 }
 /* localdecomp:end func_0039B490 */
 
 /* localdecomp:start func_0039B4B8 */
 extern S_142430x D_142430;
 extern s32 D_001D4CE8_g;
+/* Save screen state 5: the same as state 4, cancels the card job and goes to state 6. */
 void func_0039B4B8(void) {
-    S_142430x *p = &D_142430;
-    p->f164 = -1;
+    S_142430x *card = &D_142430;
+    card->job = -1;
     D_001D4CE8_g = 6;
-    p->f168 = -1;
+    card->job_card = -1;
 }
 /* localdecomp:end func_0039B4B8 */
 
@@ -248,16 +258,18 @@ void func_0039B4B8(void) {
 extern s32 D_00142430_0039B4E0[];
 extern s32 D_001D4CE8_0039B4E0;
 extern s32 D_001D4CEC_0039B4E0;
+/* Save screen state 6: once a card is ready, goes to the unformatted state when it is not
+   formatted, otherwise to the formatted state. */
 void func_0039B4E0(void) {
-    s32 *s = D_00142430_0039B4E0;
+    s32 *card = D_00142430_0039B4E0;
     D_001D4CEC_0039B4E0 &= ~0x20;
-    if (s[2] == 2) {
-        if (s[5] == 0) {
+    if (card[2] == 2) {
+        if (card[5] == 0) {
             D_001D4CE8_0039B4E0 = 7;
             return;
         }
-        if (s[4]) {
-            s[4] = 0;
+        if (card[4]) {
+            card[4] = 0;
             D_001D4CE8_0039B4E0 = 0xB;
             return;
         }
@@ -272,6 +284,7 @@ extern F_4CEC D_001D4CEC_f;
 extern s32 D_00142438[];
 extern u8 D_001D5BDD;
 extern s32 D_001D4CE8_g;
+/* Save screen state 7, unformatted card: offers to format it when the player wants to save. */
 void func_0039B548(void) {
     if (D_00142438[0] != 2) {
         D_001D4CE8_g = 4;
@@ -287,19 +300,21 @@ extern s32 D_001D4CE8_0039B598;
 extern s32 D_001D4CEC_0039B598;
 extern u8 D_001D5BDC;
 extern void func_0039C408(void);
+/* Save screen state 8, asks to format the card: 'no' (flag 0x20) backs out, 'yes' (flag 8)
+   starts the format. */
 void func_0039B598(void) {
-    s32 v;
+    s32 flags;
     if (D_00142430_0039B598[2] != 2) {
         D_001D4CE8_0039B598 = 4;
         return;
     }
-    v = D_001D4CEC_0039B598;
-    if (v & 0x20) {
+    flags = D_001D4CEC_0039B598;
+    if (flags & 0x20) {
         func_0039C408();
         if (D_001D5BDC) D_001D4CE8_0039B598 = 0x1A;
         else D_001D4CE8_0039B598 = 7;
-    } else if (v & 8) {
-        D_001D4CEC_0039B598 = v ^ 8;
+    } else if (flags & 8) {
+        D_001D4CEC_0039B598 = flags ^ 8;
         D_001D4CE8_0039B598 = 9;
     }
 }
@@ -308,26 +323,30 @@ void func_0039B598(void) {
 extern S_142430x D_142430;
 extern s32 D_001D4CE8_g;
 /* localdecomp:start func_0039B628 */
+/* Save screen state 9: orders the card format (job 3) if the card is free and goes on to wait
+   for it. */
 void func_0039B628(void) {
-    S_142430x *p = &D_142430;
-    p->f10 = 0;
-    if (p->f164 < 0) {
-        p->f168 = 0;
-        p->f164 = 3;
+    S_142430x *card = &D_142430;
+    card->f10 = 0;
+    if (card->job < 0) {
+        card->job_card = 0;
+        card->job = 3;
     }
     D_001D4CE8_g = 10;
 }
 /* localdecomp:end func_0039B628 */
 
 /* localdecomp:start func_0039B658 */
-typedef struct { u8 pad[0x15C]; s32 x15C; s32 x160; s32 x164; s32 x168; s32 x16C; } S_396488;
+typedef struct { u8 pad[0x15C]; s32 manager_state; s32 x160; s32 job; s32 x168; s32 error; } S_396488;
 extern S_396488 D_00142430_0039B658[];
 extern s32 D_001D4CEC_0039B658;
 extern s32 D_001D4CE8_0039B658;
+/* Save screen state 10: waits for the format, then goes to the failure message or on to create a
+   save. */
 void func_0039B658(void) {
-    S_396488 *p = D_00142430_0039B658;
-    if (p->x15C == 2 && p->x164 < 0) {
-        if (p->x16C) {
+    S_396488 *card = D_00142430_0039B658;
+    if (card->manager_state == 2 && card->job < 0) {
+        if (card->error) {
             D_001D4CE8_0039B658 = 0x13;
             D_001D4CEC_0039B658 |= 0x40;
         } else {
@@ -341,18 +360,20 @@ void func_0039B658(void) {
 extern s32 D_00142438[];
 extern s32 D_001D4CEC_0039B6B8;
 extern s32 D_001D4CE8_0039B6B8;
+/* Save screen state 11, formatted card: looks for a save once a save, load or re-check is
+   requested. */
 void func_0039B6B8(void) {
-    s32 v;
+    s32 flags;
     if (D_00142438[0] != 2) {
         D_001D4CE8_0039B6B8 = 4;
         return;
     }
-    v = D_001D4CEC_0039B6B8;
-    if (v & 0x806) {
+    flags = D_001D4CEC_0039B6B8;
+    if (flags & 0x806) {
         D_001D4CE8_0039B6B8 = 0xC;
         return;
     }
-    if (v & 0x200) {
+    if (flags & 0x200) {
         D_001D4CE8_0039B6B8 = 0x1C;
     }
 }
@@ -363,12 +384,13 @@ typedef struct { u32 b0:11; u32 f11:1; u32 rest:20; } S_396538;
 extern s32 D_00142430_0039B708[];
 extern s32 D_001D4CE8_0039B708;
 extern union { s32 i; S_396538 b; } D_001D4CEC_0039B708;
+/* Save screen state 12: when the card is free, orders a search for save files (job 7). */
 void func_0039B708(void) {
-    s32 *p = D_00142430_0039B708;
-    if (p[0x15C/4] == 2 && p[0x164/4] < 0) {
-        p[0x164/4] = 7;
-        p[4] = 0;
-p[0x168/4] = 0;
+    s32 *card_words = D_00142430_0039B708;
+    if (card_words[0x15C/4] == 2 && card_words[0x164/4] < 0) {
+        card_words[0x164/4] = 7;
+        card_words[4] = 0;
+card_words[0x168/4] = 0;
         D_001D4CE8_0039B708 = 0xD;
         D_001D4CEC_0039B708.b.f11 = 0;
     }
@@ -376,30 +398,32 @@ p[0x168/4] = 0;
 /* localdecomp:end func_0039B708 */
 
 /* localdecomp:start func_0039B760 */
-typedef struct { u8 p0[8]; s32 f8; s32 fC; u8 p10[8]; s16 h18; u8 p1A[6]; s32 f20; u8 p24[0x15C - 0x24]; s32 f15C; u8 p160[4]; s32 f164; u8 p168[4]; s32 f16C; } S_396590;
+typedef struct { u8 p0[8]; s32 card_status; s32 fC; u8 p10[8]; s16 save_slot; u8 p1A[6]; s32 f20; u8 p24[0x15C - 0x24]; s32 manager_state; u8 p160[4]; s32 job; u8 p168[4]; s32 error; } S_396590;
 extern S_396590 D_00142430_0039B760[];
 extern s32 D_001D4CE8_0039B760;
+/* Save screen state 13: waits for the search, then goes to the has-save, no-save or
+   not-enough-room state. */
 void func_0039B760(void) {
-    S_396590 *s = D_00142430_0039B760;
-    if (s->f15C != 2) return;
-    if (s->f164 >= 0) return;
-    if (s->f16C != 0) {
+    S_396590 *card = D_00142430_0039B760;
+    if (card->manager_state != 2) return;
+    if (card->job >= 0) return;
+    if (card->error != 0) {
         D_001D4CE8_0039B760 = 0xE;
         return;
     }
-    if (s->f8 != 2) {
+    if (card->card_status != 2) {
         D_001D4CE8_0039B760 = 4;
         return;
     }
-    if (s->h18 == -2) {
-        if (s->fC + s->f20 < 0x258) {
+    if (card->save_slot == -2) {
+        if (card->fC + card->f20 < 0x258) {
             D_001D4CE8_0039B760 = 0x15;
             return;
         }
         D_001D4CE8_0039B760 = 0xE;
         return;
     }
-    if (s->h18 >= -1) {
+    if (card->save_slot >= -1) {
         D_001D4CE8_0039B760 = 0x12;
     }
 }
@@ -410,12 +434,14 @@ typedef struct { u8 pad0[0x10]; s32 x10; u8 pad[0x15C-0x14]; s32 x15C; s32 x160;
 extern S_396628 D_00142430_0039B7F8[];
 extern s32 D_001D4CEC_0039B7F8;
 extern s32 D_001D4CE8_0039B7F8;
+/* Save screen state 31: after a save file has been created, orders another search for saves (job
+   7). */
 void func_0039B7F8(void) {
-    S_396628 *p = D_00142430_0039B7F8;
-    if (p->x15C == 2 && p->x164 < 0) {
-        p->x164 = 7;
-        p->x10 = 0;
-        p->x168 = 0;
+    S_396628 *card = D_00142430_0039B7F8;
+    if (card->x15C == 2 && card->x164 < 0) {
+        card->x164 = 7;
+        card->x10 = 0;
+        card->x168 = 0;
         D_001D4CEC_0039B7F8 &= ~0x800;
         D_001D4CE8_0039B7F8 = 0x20;
     }
@@ -433,39 +459,41 @@ extern s32 D_001D4CEC_0039B850;
 extern s32 D_001D4CE8_0039B850;
 extern void (*D_001D6304_0039B850)(void);
 extern s32 D_001D62F0_0039B850;
+/* Save screen state 32: waits for the search that follows creating a save, applies a slot chosen
+   meanwhile (flag 0x1000), then runs the after-create callback once. */
 void func_0039B850(void) {
-    s32 c;
-    s32 a;
-    s32 u;
-    s32 w;
-    a = D_142430_0039B850.f15C;
-    if (a == 2 && D_142430_0039B850.f164 < 0) {
+    s32 next_state;
+    s32 value;
+    s32 flags;
+    s32 flags_now;
+    value = D_142430_0039B850.f15C;
+    if (value == 2 && D_142430_0039B850.f164 < 0) {
         if (D_142430_0039B850.f16C != 0) {
-            u = D_001D4CEC_00396682;
-            c = 0x18; D_001D4CE8_0039B850 = c; D_001D4CEC_00396682 = u | 0x40;
+            flags = D_001D4CEC_00396682;
+            next_state = 0x18; D_001D4CE8_0039B850 = next_state; D_001D4CEC_00396682 = flags | 0x40;
             goto cb;
         }
-        if (D_142430_0039B850.f8 != a) {
+        if (D_142430_0039B850.f8 != value) {
             D_001D4CE8_0039B850 = 4;
         } else {
-            a = D_142430_0039B850.f18;
-            if (a == -2) {
+            value = D_142430_0039B850.f18;
+            if (value == -2) {
                 if (D_142430_0039B850.fC + D_142430_0039B850.f20 >= 0x258) {
-                    u = D_001D4CEC_0039B850;
-                    c = 0x18; D_001D4CE8_0039B850 = c; D_001D4CEC_00396682 = u | 0x40;
+                    flags = D_001D4CEC_0039B850;
+                    next_state = 0x18; D_001D4CE8_0039B850 = next_state; D_001D4CEC_00396682 = flags | 0x40;
                 } else {
                     D_001D4CE8_0039B850 = 0x15;
                 }
-            } else if (a < -1) {
-            } else if (a != -1) {
+            } else if (value < -1) {
+            } else if (value != -1) {
                 D_001D4CE8_0039B850 = 0x12;
             } else {
-                w = D_001D4CEC_0039B850;
-                if (w & 0x1000) {
-                    s32 t = *(u16 *)&D_001D62F0_0039B850;
-                    D_001D62F0_0039B850 = a;
-                    D_142430_0039B850.f18 = t;
-                    D_001D4CEC_0039B850 = w & ~0x1000;
+                flags_now = D_001D4CEC_0039B850;
+                if (flags_now & 0x1000) {
+                    s32 slot = *(u16 *)&D_001D62F0_0039B850;
+                    D_001D62F0_0039B850 = value;
+                    D_142430_0039B850.f18 = slot;
+                    D_001D4CEC_0039B850 = flags_now & ~0x1000;
                 }
                 D_001D4CE8_0039B850 = 0x12;
             }
@@ -483,6 +511,8 @@ cb:
 extern s32 D_00142438[];
 extern s32 D_001D4CE8_g;
 extern s32 D_001D4CEC_g;
+/* Save screen state 14, formatted card without a save: offers to create one when the player
+   wants to save. */
 void func_0039B950(void) {
     if (D_00142438[0] != 2) {
         D_001D4CE8_g = 4;
@@ -497,16 +527,18 @@ extern s32 D_00142438[];
 extern s32 D_001D4CEC_0039B990;
 extern s32 D_001D4CE8_0039B990;
 extern u8 D_001D5BDC;
+/* Save screen state 15, asks to create a save file: 'no' (flag 0x20) backs out, 'yes' (flag
+   0x2000) goes on to create it. */
 void func_0039B990(void) {
-    s32 f;
+    s32 flags;
     if (D_00142438[0] != 2) { D_001D4CE8_0039B990 = 4; return; }
-    f = D_001D4CEC_0039B990;
-    if (f & 0x20) {
-        D_001D4CEC_0039B990 = f ^ 0x20;
+    flags = D_001D4CEC_0039B990;
+    if (flags & 0x20) {
+        D_001D4CEC_0039B990 = flags ^ 0x20;
         if (D_001D5BDC != 0) { D_001D4CE8_0039B990 = 0x1B; } else { D_001D4CE8_0039B990 = 0xE; }
         return;
     }
-    if (f & 0x2000) { D_001D4CE8_0039B990 = 0x10; }
+    if (flags & 0x2000) { D_001D4CE8_0039B990 = 0x10; }
 }
 /* localdecomp:end func_0039B990 */
 
@@ -515,13 +547,14 @@ typedef struct { u8 pad[0x15C]; s32 x15C; s32 x160; s32 x164; s32 x168; s32 x16C
 extern S_396830 D_00142430_0039BA00[];
 extern s32 D_001D4CEC_0039BA00;
 extern s32 D_001D4CE8_0039BA00;
+/* Save screen state 16: when the card is free, orders a new save file (job 9). */
 void func_0039BA00(void) {
-    S_396830 *p = D_00142430_0039BA00;
-    if (p->x15C == 2 && p->x164 < 0) {
-        p->x164 = 9;
+    S_396830 *card = D_00142430_0039BA00;
+    if (card->x15C == 2 && card->x164 < 0) {
+        card->x164 = 9;
         D_001D4CEC_0039BA00 &= ~2;
         D_001D4CEC_0039BA00 &= ~0x10;
-        p->x168 = 0;
+        card->x168 = 0;
         D_001D4CE8_0039BA00 = 0x11;
     }
 }
@@ -532,15 +565,17 @@ typedef struct { u8 pad[0x18]; s16 f18; u8 padA[0x12E]; s32 f148; u8 padB[0x10];
 extern S_396890 D_142430_0039BA60;
 extern s32 D_001D4CEC_0039BA60;
 extern s32 D_001D4CE8_0039BA60;
+/* Save screen state 17: waits for the new save file. Shows the failure message on an error,
+   otherwise selects slot 0 and searches again. */
 void func_0039BA60(void) {
-    S_396890 *s = &D_142430_0039BA60;
-    if (s->f15C == 2 && s->f164 < 0) {
-        if (s->f16C != 0) {
+    S_396890 *card = &D_142430_0039BA60;
+    if (card->f15C == 2 && card->f164 < 0) {
+        if (card->f16C != 0) {
             D_001D4CE8_0039BA60 = 0x14;
             D_001D4CEC_0039BA60 |= 0x40;
         } else {
-            s->f148 = 0;
-            s->f18 = 0;
+            card->f148 = 0;
+            card->f18 = 0;
             D_001D4CE8_0039BA60 = 0x1F;
         }
     }
@@ -557,17 +592,19 @@ extern u16 D_001D6308;
 extern s32 D_001D4CE8_0039BAC8;
 extern s32 D_001D4CEC_0039BAC8;
 extern void func_0039C408(void);
+/* Save screen state 29: starts the save if the chosen slot is empty or overwriting is already
+   allowed (flags 0x6000), otherwise asks before overwriting. */
 void func_0039BAC8(void) {
-    S_3968F8 *p = D_00142430_0039BAC8;
-    if (p->x15C == 2 && p->x164 < 0) {
-        if (*(s32 *)((u8 *)p + *(s32 *)&D_001D6308 * 0x1C + 0x30) == -1 || (D_001D4CEC_0039BAC8 & 0x6000) != 0) {
+    S_3968F8 *card = D_00142430_0039BAC8;
+    if (card->x15C == 2 && card->x164 < 0) {
+        if (*(s32 *)((u8 *)card + *(s32 *)&D_001D6308 * 0x1C + 0x30) == -1 || (D_001D4CEC_0039BAC8 & 0x6000) != 0) {
             func_0039C408();
             D_001D4CEC_0039BAC8 &= ~0x4000;
             if (D_001D62F4_0039BAC8) {
                 D_001D62F4_0039BAC8();
                 D_001D62F4_0039BAC8 = 0;
             }
-            p->h18 = D_001D6308;
+            card->h18 = D_001D6308;
             D_001D4CE8_0039BAC8 = 0x19;
         } else {
             D_001D4CE8_0039BAC8 = 0x21;
@@ -585,15 +622,17 @@ extern S_3969B8 D_00142430_0039BB88[];
 extern void (*D_001D62FC)(void);
 extern u16 D_001D6308;
 extern s32 D_001D4CE8_0039BB88;
+/* Save screen state 30: runs the load-start callback, sets the chosen slot and goes on to wait
+   for the load. */
 void func_0039BB88(void) {
-    S_3969B8 *p = D_00142430_0039BB88;
-    if (p->x15C == 2 && p->x164 < 0) {
+    S_3969B8 *card = D_00142430_0039BB88;
+    if (card->x15C == 2 && card->x164 < 0) {
         if (D_001D62FC) {
             D_001D62FC();
             D_001D62FC = 0;
         }
-        p->h18 = D_001D6308;
-        p->x148 = 0;
+        card->h18 = D_001D6308;
+        card->x148 = 0;
         D_001D4CE8_0039BB88 = 0x17;
     }
 }
@@ -604,19 +643,21 @@ typedef struct { u8 pad[8]; s32 f8; u8 pad2[0x170]; s32 f17C; } S_142430_396A28;
 extern S_142430_396A28 D_142430_0039BBF8;
 extern s32 D_001D4CE8_0039BBF8;
 extern s32 D_001D4CEC_0039BBF8;
+/* Save screen state 18, the card holds a save: acts on load, save, re-check and failure flags,
+   and leaves when the card is no longer ready. */
 void func_0039BBF8(void) {
-    s32 f = D_001D4CEC_0039BBF8;
-    if (f & 4) D_001D4CE8_0039BBF8 = 0x1E;
-    if (f & 2) D_001D4CE8_0039BBF8 = 0x1D;
-    if (f & 0x800) D_001D4CE8_0039BBF8 = 0xC;
-    if (f & 0x80) {
+    s32 flags = D_001D4CEC_0039BBF8;
+    if (flags & 4) D_001D4CE8_0039BBF8 = 0x1E;
+    if (flags & 2) D_001D4CE8_0039BBF8 = 0x1D;
+    if (flags & 0x800) D_001D4CE8_0039BBF8 = 0xC;
+    if (flags & 0x80) {
         D_001D4CE8_0039BBF8 = 0x18;
-        D_001D4CEC_0039BBF8 = (f ^ 0x80) | 0x40;
+        D_001D4CEC_0039BBF8 = (flags ^ 0x80) | 0x40;
         return;
     }
-    if (f & 0x100) {
+    if (flags & 0x100) {
         D_001D4CE8_0039BBF8 = 0x16;
-        D_001D4CEC_0039BBF8 = (f ^ 0x100) | 0x40;
+        D_001D4CEC_0039BBF8 = (flags ^ 0x100) | 0x40;
         return;
     }
     if (D_142430_0039BBF8.f8 != 2) {

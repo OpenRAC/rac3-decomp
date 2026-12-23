@@ -8,16 +8,18 @@ typedef struct S_003BB7A8 {
 } S_003BB7A8;
 
 /* localdecomp:start func_L07_003BAC00 */
-s32 func_L07_003BAC00(u8 *self, s32 key) {
-    u8 *s = *(u8 **)(self + 0x68);
+/* Returns whether the hero is inside the controller's cuboid paired with key; 0 unless the
+   controller is in state 3. */
+s32 func_L07_003BAC00(u8 *controller, s32 key) {
+    u8 *vars = *(u8 **)(controller + 0x68);
     s32 i;
 
-    if (self[0x20] != 3) {
+    if (controller[0x20] != 3) {
         return 0;
     }
     for (i = 0; i < 8; i++) {
-        if (*(s32 *)(s + 0x20 + i * 4) == key) {
-            return (s[0xAF] >> i) & 1;
+        if (*(s32 *)(vars + 0x20 + i * 4) == key) {
+            return (vars[0xAF] >> i) & 1;
         }
     }
     return 0;
@@ -33,28 +35,30 @@ extern s32 func_L07_00351230(void *);
 extern s32 func_L07_003CCE58(void *);
 
 /* localdecomp:start func_L07_003BAC58 */
-s32 func_L07_003BAC58(u8 *arg0) {
-    switch (*(s16 *)(arg0 + 0xAA)) {
+/* Returns whether an enemy moby is in its class's inactive (or finished) state; other classes
+   always count as such. */
+s32 func_L07_003BAC58(u8 *moby) {
+    switch (*(s16 *)(moby + 0xAA)) {
     case 0x1A85:
     case 0x19D2:
     case 0x1D88:
-        return func_L07_003BCDC0(arg0);
+        return func_L07_003BCDC0(moby);
     case 0x19BD:
     case 0x1ADB:
     case 0x1D8A:
-        return func_L07_003C97D0(arg0);
+        return func_L07_003C97D0(moby);
     case 0x19BE:
     case 0x1A9B:
     case 0x1D89:
-        return func_L07_003BEAB0(arg0);
+        return func_L07_003BEAB0(moby);
     case 0x19DA:
-        return func_L07_003B05A0(arg0);
+        return func_L07_003B05A0(moby);
     case 0x161E:
-        return func_L07_00351230(arg0);
+        return func_L07_00351230(moby);
     case 0x1769:
     case 0x1B36:
     case 0x1D8B:
-        return func_L07_003CCE58(arg0);
+        return func_L07_003CCE58(moby);
     }
     return 1;
 }
@@ -70,45 +74,48 @@ __asm__(".extern D_L07_001DF41C, 16");
 
 s32 func_L07_003BAC58(u8 *e);
 
-s32 func_L07_003BADA8(s32 id) {
-    u16 *p;
-    u8 *e;
+/* Returns 1 if every member of the moby group is in its inactive or finished state. */
+s32 func_L07_003BADA8(s32 group) {
+    u16 *entry;
+    u8 *member;
 
-    p = D_L07_0021C020[id];
-    if ((id & 0xFF) != 0xFF && id <= D_L07_001DF458 && p != 0) {
+    entry = D_L07_0021C020[group];
+    if ((group & 0xFF) != 0xFF && group <= D_L07_001DF458 && entry != 0) {
         do {
-            e = D_L07_001DF41C + ((*p & 0x7FFF) << 8);
-            if (e == 0) {
+            member = D_L07_001DF41C + ((*entry & 0x7FFF) << 8);
+            if (member == 0) {
                 break;
             }
-            if (func_L07_003BAC58(e) == 0) {
+            if (func_L07_003BAC58(member) == 0) {
                 return 0;
             }
-            p++;
-            if ((id & 0xFF) == 0xFF || id > D_L07_001DF458 || p == 0) {
+            entry++;
+            if ((group & 0xFF) == 0xFF || group > D_L07_001DF458 || entry == 0) {
                 break;
             }
-        } while ((s16)p[-1] >= 0 || p == D_L07_0021C020[id]);
+        } while ((s16)entry[-1] >= 0 || entry == D_L07_0021C020[group]);
     }
     return 1;
 }
 /* localdecomp:end func_L07_003BADA8 */
 
 /* localdecomp:start func_L07_003BAEA0 */
-u8 *func_L07_003BAEA0(u8 *a0) {
-    u8 *s;
+/* Returns the queue record inside an enemy's pvars (+0x240 or +0x440, by class), or 0 for other
+   classes. */
+u8 *func_L07_003BAEA0(u8 *moby) {
+    u8 *vars;
 
-    switch (*(s16 *)(a0 + 0xAA)) {
+    switch (*(s16 *)(moby + 0xAA)) {
     case 0x1A85:
     case 0x19D2:
     case 0x1D88:
-        s = *(u8 **)(a0 + 0x68);
-        return s + 0x240;
+        vars = *(u8 **)(moby + 0x68);
+        return vars + 0x240;
     case 0x19BD:
     case 0x1ADB:
     case 0x1D8A:
-        s = *(u8 **)(a0 + 0x68);
-        return s + 0x440;
+        vars = *(u8 **)(moby + 0x68);
+        return vars + 0x440;
     default:
         return 0;
     }
@@ -124,34 +131,36 @@ __asm__(".extern D_L07_001DF41C, 16");
 
 u8 *func_L07_003BAEA0(u8 *a0);
 
-s32 func_L07_003BAF28(u8 *a0) {
-    s16 best;
-    u16 *p;
-    u8 *e;
-    u8 *v;
-    s16 h;
+/* Returns the enemy's place in its group's attack queue: the one it already holds, else one more
+   than the highest held by the other members. */
+s32 func_L07_003BAF28(u8 *moby) {
+    s16 next_slot;
+    u16 *entry;
+    u8 *member;
+    u8 *record;
+    s16 held_slot;
 
-    h = *(s16 *)(func_L07_003BAEA0(a0) + 0x20);
-    if (h != -1) {
-        return h;
+    held_slot = *(s16 *)(func_L07_003BAEA0(moby) + 0x20);
+    if (held_slot != -1) {
+        return held_slot;
     }
-    best = 0;
-    p = D_L07_0021C020[a0[0x21]];
-    while (a0[0x21] != 0xFF && a0[0x21] <= D_001DF458_sda && p != 0 &&
-           ((s16)p[-1] >= 0 || p == D_L07_0021C020[a0[0x21]])) {
-        e = D_L07_001DF41C + ((*p & 0x7FFF) << 8);
-        if (e == 0) {
+    next_slot = 0;
+    entry = D_L07_0021C020[moby[0x21]];
+    while (moby[0x21] != 0xFF && moby[0x21] <= D_001DF458_sda && entry != 0 &&
+           ((s16)entry[-1] >= 0 || entry == D_L07_0021C020[moby[0x21]])) {
+        member = D_L07_001DF41C + ((*entry & 0x7FFF) << 8);
+        if (member == 0) {
             break;
         }
-        if (e != a0) {
-            v = func_L07_003BAEA0(e);
-            if (*(s16 *)(v + 0x20) >= best) {
-                best = *(u16 *)(v + 0x20) + 1;
+        if (member != moby) {
+            record = func_L07_003BAEA0(member);
+            if (*(s16 *)(record + 0x20) >= next_slot) {
+                next_slot = *(u16 *)(record + 0x20) + 1;
             }
         }
-        p++;
+        entry++;
     }
-    return best;
+    return next_slot;
 }
 /* localdecomp:end func_L07_003BAF28 */
 
@@ -163,34 +172,35 @@ __asm__(".extern D_001DF458_sda, 4");
 extern u8 *D_L07_001DF41C;
 __asm__(".extern D_L07_001DF41C, 16");
 
-void func_L07_003BB038(u8 *self) {
-    u8 *s;
-    u16 *p;
-    u8 *e;
-    u8 *q;
+/* Gives up the enemy's place in the attack queue and moves the members behind it up by one. */
+void func_L07_003BB038(u8 *moby) {
+    u8 *record;
+    u16 *entry;
+    u8 *member;
+    u8 *other_record;
 
-    s = func_L07_003BAEA0(self);
-    if (*(s16 *)(s + 0x20) == -1) {
+    record = func_L07_003BAEA0(moby);
+    if (*(s16 *)(record + 0x20) == -1) {
         return;
     }
-    p = D_L07_0021C020[self[0x21]];
-    while (self[0x21] != 0xFF && self[0x21] <= D_001DF458_sda && p != 0) {
-        if ((s16)p[-1] < 0 && p != D_L07_0021C020[self[0x21]]) {
+    entry = D_L07_0021C020[moby[0x21]];
+    while (moby[0x21] != 0xFF && moby[0x21] <= D_001DF458_sda && entry != 0) {
+        if ((s16)entry[-1] < 0 && entry != D_L07_0021C020[moby[0x21]]) {
             break;
         }
-        e = D_L07_001DF41C + ((*p & 0x7FFF) << 8);
-        if (e == 0) {
+        member = D_L07_001DF41C + ((*entry & 0x7FFF) << 8);
+        if (member == 0) {
             break;
         }
-        if (e != self) {
-            q = func_L07_003BAEA0(e);
-            if (*(s16 *)(q + 0x20) >= *(s16 *)(s + 0x20)) {
-                *(u16 *)(q + 0x20) = *(u16 *)(q + 0x20) - 1;
+        if (member != moby) {
+            other_record = func_L07_003BAEA0(member);
+            if (*(s16 *)(other_record + 0x20) >= *(s16 *)(record + 0x20)) {
+                *(u16 *)(other_record + 0x20) = *(u16 *)(other_record + 0x20) - 1;
             }
         }
-        p++;
+        entry++;
     }
-    *(s16 *)(s + 0x20) = -1;
+    *(s16 *)(record + 0x20) = -1;
 }
 /* localdecomp:end func_L07_003BB038 */
 
@@ -198,33 +208,36 @@ void func_L07_003BB038(u8 *self) {
 void func_003A4F28(u32);
 int func_L01_004AA710(int, int);
 
-void func_L07_003BB148(s32 arg0) {
-    s32 var_s0;
+/* Stops whichever of the 52 sound slots are playing for the moby. */
+void func_L07_003BB148(s32 moby) {
+    s32 slot;
 
-    var_s0 = 0;
+    slot = 0;
     do {
-        if (func_L01_004AA710(arg0, var_s0) != 0) {
-            func_003A4F28(var_s0);
+        if (func_L01_004AA710(moby, slot) != 0) {
+            func_003A4F28(slot);
         }
-        var_s0 += 1;
-    } while (var_s0 < 0x34);
+        slot += 1;
+    } while (slot < 0x34);
 }
 /* localdecomp:end func_L07_003BB148 */
 
 /* localdecomp:start func_L07_003BB1A8 */
 extern P_003BB1F0 *func_00382348(u8 *);
 
-void func_L07_003BB1A8(u8 *arg0) {
-    u8 *p = (u8 *)func_00382348(arg0);
-    u16 h;
+/* Resets the status bytes of the enemy's damage record and clears mode bits 2 and 4, as it is
+   brought into play. */
+void func_L07_003BB1A8(u8 *moby) {
+    u8 *damage_record = (u8 *)func_00382348(moby);
+    u16 mode_flags;
 
-    p[0xE] = 1;
-    p[0x30] = 0;
-    p[0x2F] = 0;
-    p[0x2E] = 0;
-    h = *(u16 *)(arg0 + 0x34);
-    h &= 0xFFF9;
-    *(u16 *)(arg0 + 0x34) = h;
+    damage_record[0xE] = 1;
+    damage_record[0x30] = 0;
+    damage_record[0x2F] = 0;
+    damage_record[0x2E] = 0;
+    mode_flags = *(u16 *)(moby + 0x34);
+    mode_flags &= 0xFFF9;
+    *(u16 *)(moby + 0x34) = mode_flags;
 }
 /* localdecomp:end func_L07_003BB1A8 */
 
@@ -236,36 +249,38 @@ extern void func_L01_004AA7E8(u8 *, s32);
 extern void func_L07_003BB148(s32);
 extern u8 *D_001DE508;
 
-void func_L07_003BB1F0(u8 *arg0) {
-    P_003BB1F0 *q;
-    u8 *r;
-    u8 *s;
-    u8 *p;
-    u8 *g;
-    u16 h;
+/* Puts an enemy away: refills its health, clears pulses and sounds, hides it without collision
+   and adds one to the arena controller's counter at pvars +0xAC. */
+void func_L07_003BB1F0(u8 *moby) {
+    P_003BB1F0 *damage_record;
+    u8 *color_pulse;
+    u8 *target_info;
+    u8 *controller_vars;
+    u8 *controller;
+    u16 mode_flags;
 
-    q = func_00382348(arg0);
-    q->f0 = (f32)q->h4;
-    r = func_L01_00448FF0(arg0);
-    if (r != 0) {
-        *(s16 *)(r + 0x38) = 0;
-        *(u8 *)(r + 7) = 0;
-        *(u8 *)(r + 9) = 0;
-        *(u8 *)(r + 8) = 0;
+    damage_record = func_00382348(moby);
+    damage_record->f0 = (f32)damage_record->h4;
+    color_pulse = func_L01_00448FF0(moby);
+    if (color_pulse != 0) {
+        *(s16 *)(color_pulse + 0x38) = 0;
+        *(u8 *)(color_pulse + 7) = 0;
+        *(u8 *)(color_pulse + 9) = 0;
+        *(u8 *)(color_pulse + 8) = 0;
     }
-    s = func_L01_00449020(arg0);
-    *(s16 *)(s + 0x14) = 0;
-    func_L07_003BB148((s32)arg0);
-    h = *(u16 *)(arg0 + 0x34);
-    *(u8 *)(arg0 + 0x7F) = 0;
-    *(u8 *)(arg0 + 0xA8) = 0xFF;
-    *(s32 *)(arg0 + 0x98) = 0;
-    *(u16 *)(arg0 + 0x34) = (h | 0x41) & 0xEFFF;
-    func_L01_004AA7E8(arg0, 1);
-    h = *(u16 *)(arg0 + 0x34) | 6;
-    g = D_001DE508;
-    *(u16 *)(arg0 + 0x34) = h;
-    p = *(u8 **)(g + 0x68);
-    *(u16 *)(p + 0xAC) += 1;
+    target_info = func_L01_00449020(moby);
+    *(s16 *)(target_info + 0x14) = 0;
+    func_L07_003BB148((s32)moby);
+    mode_flags = *(u16 *)(moby + 0x34);
+    *(u8 *)(moby + 0x7F) = 0;
+    *(u8 *)(moby + 0xA8) = 0xFF;
+    *(s32 *)(moby + 0x98) = 0;
+    *(u16 *)(moby + 0x34) = (mode_flags | 0x41) & 0xEFFF;
+    func_L01_004AA7E8(moby, 1);
+    mode_flags = *(u16 *)(moby + 0x34) | 6;
+    controller = D_001DE508;
+    *(u16 *)(moby + 0x34) = mode_flags;
+    controller_vars = *(u8 **)(controller + 0x68);
+    *(u16 *)(controller_vars + 0xAC) += 1;
 }
 /* localdecomp:end func_L07_003BB1F0 */

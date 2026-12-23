@@ -27,10 +27,10 @@ extern s32 func_L39_0068B2F8(void *, s32, s32);
  * the focus there. */
 void func_L39_006AB300(KeyboardScreen *screen, s32 dx, s32 dy)
 {
-    f32 x0, y0, x, y, x2, y2;
+    f32 focus_x, focus_y, x, y, x2, y2;
     f32 ddy, ddx;
     f32 ddy2, ddx2;
-    f32 bestX, bestY;
+    f32 best_x, best_y;
     s32 nearest, i;
     s32 j;
 
@@ -44,70 +44,70 @@ void func_L39_006AB300(KeyboardScreen *screen, s32 dx, s32 dy)
     }
     nearest = screen->focus;
 
-    screen->items[nearest]->methods->getPosition(screen->items[nearest], &x0, &y0);
-    bestY = 1.0f;
-    bestX = 1.0f;
+    screen->items[nearest]->methods->getPosition(screen->items[nearest], &focus_x, &focus_y);
+    best_y = 1.0f;
+    best_x = 1.0f;
     for (i = 2; i < 52; i++) {
         if (i == screen->focus) {
             continue;
         }
         screen->items[i]->methods->getPosition(screen->items[i], &x, &y);
-        ddx = x - x0;
-        ddy = y - y0;
+        ddx = x - focus_x;
+        ddy = y - focus_y;
         if (dx < 0) {
-            if (-ddy <= bestY && ddy < 0.0f) {
-                if (__builtin_fabsf(ddx) < bestX || -ddy < bestY) {
-                    bestX = __builtin_fabsf(ddx);
-                    bestY = -ddy;
+            if (-ddy <= best_y && ddy < 0.0f) {
+                if (__builtin_fabsf(ddx) < best_x || -ddy < best_y) {
+                    best_x = __builtin_fabsf(ddx);
+                    best_y = -ddy;
                     nearest = i;
                 }
             }
         } else if (dx > 0) {
-            if (ddy <= bestY && 0.0f < ddy) {
-                if (__builtin_fabsf(ddx) < bestX || ddy < bestY) {
-                    bestX = __builtin_fabsf(ddx);
-                    bestY = ddy;
+            if (ddy <= best_y && 0.0f < ddy) {
+                if (__builtin_fabsf(ddx) < best_x || ddy < best_y) {
+                    best_x = __builtin_fabsf(ddx);
+                    best_y = ddy;
                     nearest = i;
                 }
             }
         } else if (dy < 0) {
-            if (-ddx < bestX && ddx < 0.0f && __builtin_fabsf(ddy) < 0.001f) {
-                bestX = -ddx;
-                bestY = ddy;
+            if (-ddx < best_x && ddx < 0.0f && __builtin_fabsf(ddy) < 0.001f) {
+                best_x = -ddx;
+                best_y = ddy;
                 nearest = i;
             }
         } else if (dy > 0) {
-            if (ddx < bestX && 0.0f < ddx && __builtin_fabsf(ddy) < 0.001f) {
-                bestX = ddx;
-                bestY = ddy;
+            if (ddx < best_x && 0.0f < ddx && __builtin_fabsf(ddy) < 0.001f) {
+                best_x = ddx;
+                best_y = ddy;
                 nearest = i;
             }
         }
     }
     if (nearest == screen->focus) {
-        bestY = 0.0f;
-        bestX = 0.0f;
+        best_y = 0.0f;
+        best_x = 0.0f;
         for (j = 2; j < 52; j++) {
             if (j == screen->focus) {
                 continue;
             }
             screen->items[j]->methods->getPosition(screen->items[j], &x2, &y2);
-            ddx2 = x2 - x0;
+            ddx2 = x2 - focus_x;
             ddy2 = y2;
-            ddy2 -= y0;
+            ddy2 -= focus_y;
             if (dx < 0) {
-                if (bestY <= ddy2) {
-                    if (__builtin_fabsf(ddx2) < bestX || bestY < ddy2) {
-                        bestX = __builtin_fabsf(ddx2);
-                        bestY = ddy2;
+                if (best_y <= ddy2) {
+                    if (__builtin_fabsf(ddx2) < best_x || best_y < ddy2) {
+                        best_x = __builtin_fabsf(ddx2);
+                        best_y = ddy2;
                         nearest = j;
                     }
                 }
             } else if (dx > 0) {
-                if (bestY <= -ddy2) {
-                    if (__builtin_fabsf(ddx2) < bestX || bestY < -ddy2) {
-                        bestX = __builtin_fabsf(ddx2);
-                        bestY = ddy2;
+                if (best_y <= -ddy2) {
+                    if (__builtin_fabsf(ddx2) < best_x || best_y < -ddy2) {
+                        best_x = __builtin_fabsf(ddx2);
+                        best_y = ddy2;
                         nearest = j;
                     }
                 }
@@ -118,9 +118,9 @@ void func_L39_006AB300(KeyboardScreen *screen, s32 dx, s32 dy)
                 } else {
                     continue;
                 }
-                if (bestX < ddx2 && __builtin_fabsf(ddy2) < 0.001f) {
-                    bestX = ddx2;
-                    bestY = ddy2;
+                if (best_x < ddx2 && __builtin_fabsf(ddy2) < 0.001f) {
+                    best_x = ddx2;
+                    best_y = ddy2;
                     nearest = j;
                 }
             }

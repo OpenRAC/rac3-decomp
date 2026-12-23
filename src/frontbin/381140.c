@@ -6,6 +6,7 @@
 /* localdecomp:start func_00381140 */
 extern void func_00397D48(s32, s32);
 
+/* Calls func_00397D48 with both arguments zero. */
 void func_00381140(void) {
     func_00397D48(0, 0);
 }
@@ -17,6 +18,8 @@ extern void func_003B3228(void *);
 extern s32 func_003A0EC0(s32, s32, s32, s32, u8 *);
 extern u8 D_001E22C0[];
 
+/* Calls func_003BB7B0(1), passes D_001E22C0 to func_003B3228, then asks for game mode 0x12 with
+   argument 7, keeping the current mode on the mode stack. */
 void func_00381160(void) {
     func_003BB7B0(1);
     func_003B3228(D_001E22C0);
@@ -28,6 +31,8 @@ void func_00381160(void) {
 extern void func_003BB7B0(s32);
 extern s32 func_003A0EC0(s32, s32, s32, s32, u8 *);
 
+/* Calls func_003BB7B0(1), then asks for game mode 0x12 with argument 8, keeping the current mode
+   on the mode stack. */
 void func_003811A0(void) {
     func_003BB7B0(1);
     func_003A0EC0(0x12, 1, 8, 0, 0);
@@ -35,6 +40,7 @@ void func_003811A0(void) {
 /* localdecomp:end func_003811A0 */
 
 /* localdecomp:start func_003811D8 */
+/* Empty function. */
 s32 func_003811D8(void) {
 }
 /* localdecomp:end func_003811D8 */
@@ -53,6 +59,9 @@ extern s32 func_0011A264(s32, s32, s32);
 extern s32 func_003F2388(s32, s32);
 extern void * func_003AF0B8();
 extern void func_003AAE60(s32);
+/* Fills the 256 KB buffer at D_00227580+0x84 with 0xCD, has func_003AF0B8 set up its structure
+   in it and stores the result in D_001D5C78, then passes the first word of D_00143950 (probably
+   the 50 Hz flag) to func_003AAE60, which sets screen scale factors. */
 void func_003811E8(void) {
     func_0011A264(D_00227580.f84, 0xCD, 0x40000);
     D_001D5C78 = (s32)func_003AF0B8(func_003F2388(0x24F10, D_00227580.f84), 0x40000);
@@ -192,18 +201,22 @@ extern void func_003A92F0(s32);
 extern void func_00388138(void);
 extern void func_003A78B8(void);
 
+/* Runs the front end: loads its data and the text for the selected language, then updates and
+   draws one frame at a time until D_001D5B74 is set, and changes level on the way out. Holding
+   two buttons and entering a sequence opens a hidden list, probably a level select, and holding
+   all four shoulder buttons starts the message screen of func_00381D88. */
 void func_00381250(void) {
-    u8 *img;
-    u8 *dst;
-    u8 *lang;
-    u8 *heap;
-    s32 *p;
+    u8 *data;
+    u8 *work;
+    u8 *section;
+    u8 *text_table;
+    s32 *word;
     s32 i;
-    s32 state;
-    s32 idx;
-    s32 cnt;
-    s32 mode;
-    s32 handle;
+    s32 mode_at_start;
+    s32 next_row;
+    s32 cooldown;
+    s32 step;
+    s32 entry;
 
     D_001D5BDC = 1;
     func_003A8630();
@@ -242,9 +255,9 @@ void func_00381250(void) {
     func_003A9A40();
     func_0039A6E0();
 
-    img = D_00227580_00381250.f18 + 0x400000;
-    func_003A2598((s32)img, D_00160C40_00381250.f688 + D_00160C40_00381250.f64C, D_00160C40_00381250.f68C);
-    dst = img + 0x200000;
+    data = D_00227580_00381250.f18 + 0x400000;
+    func_003A2598((s32)data, D_00160C40_00381250.f688 + D_00160C40_00381250.f64C, D_00160C40_00381250.f68C);
+    work = data + 0x200000;
     func_00392260(0, 0, 0);
     func_003922B8();
     func_00392350(0);
@@ -262,48 +275,48 @@ void func_00381250(void) {
     func_12C908(0);
     func_00392290();
     func_003A2750(1);
-    func_003A0760(img + *(s32 *)(img + 0x60), (u32)dst);
-    func_003A11F0((s32)dst, 0);
-    lang = img + *(s32 *)(img + 0x58);
+    func_003A0760(data + *(s32 *)(data + 0x60), (u32)work);
+    func_003A11F0((s32)work, 0);
+    section = data + *(s32 *)(data + 0x58);
     D_001D5B9C = 0x13;
     D_001D9D2C = (s32)D_0031CCD0;
-    dst += 0x32000;
-    func_003A0760(lang, (u32)dst);
-    p = (s32 *)(img + 0x28);
+    work += 0x32000;
+    func_003A0760(section, (u32)work);
+    word = (s32 *)(data + 0x28);
     for (i = 5; i >= 0; i--) {
-        *p -= 0x10;
-        p += 2;
+        *word -= 0x10;
+        word += 2;
     }
     /* D_001D4B50, as the word after D_001D4B4C: a declared scalar goes into the jal's delay slot */
-    (&D_001D4B4C)[1] = (s32)(img + 0x10);
+    (&D_001D4B4C)[1] = (s32)(data + 0x10);
     func_00398E50();
 
-    lang = 0;
+    section = 0;
     switch (D_00143950_00381250.fB7) {
     case 0:
     case 1:
-        lang = img + *(s32 *)(img + 0x00);
+        section = data + *(s32 *)(data + 0x00);
         break;
     case 2:
-        lang = img + *(s32 *)(img + 0x08);
+        section = data + *(s32 *)(data + 0x08);
         break;
     case 3:
-        lang = img + *(s32 *)(img + 0x10);
+        section = data + *(s32 *)(data + 0x10);
         break;
     case 4:
-        lang = img + *(s32 *)(img + 0x18);
+        section = data + *(s32 *)(data + 0x18);
         break;
     case 5:
-        lang = img + *(s32 *)(img + 0x20);
+        section = data + *(s32 *)(data + 0x20);
         break;
     }
-    func_003A0760(lang, (u32)D_00227580_00381250.f18);
+    func_003A0760(section, (u32)D_00227580_00381250.f18);
 
-    heap = D_00227580_00381250.f18;
-    D_0031CC80_00381250.f2C = *(u32 *)heap >> 4;
-    D_001D99A0 = heap;
+    text_table = D_00227580_00381250.f18;
+    D_0031CC80_00381250.f2C = *(u32 *)text_table >> 4;
+    D_001D99A0 = text_table;
     for (i = 0; i < D_0031CC80_00381250.f2C; i++) {
-        *(s32 *)(heap + i * 16) += (s32)heap;
+        *(s32 *)(text_table + i * 16) += (s32)text_table;
     }
     func_003A0D48();
     func_003811E8();
@@ -319,20 +332,21 @@ void func_00381250(void) {
         func_00381080();
         func_003922B8();
         func_00392350(0);
-        state = D_001D5B94;
-        handle = 0;
+        mode_at_start = D_001D5B94;
+        entry = 0;
         D_001D4BB0 = D_001A1ED0_00381250.fC;
-        switch (state + 1) {
+        switch (mode_at_start + 1) {
         case 0:
         case 1:
             func_003A3B70();
+            /* D_001D5750 is the highlighted row of the hidden list, negative while it is closed. */
             if (D_001D5750 >= 0) {
                 if (D_001D5750 > 0 && (D_001D52FC_00381250->f1A4 & 4)) {
                     D_001D5750--;
                 } else {
-                    idx = D_001D5750 + 1;
-                    if (D_001D5758_00381250[idx].a > 0 && (D_001D52FC_00381250->f1A4 & 8)) {
-                        D_001D5750 = idx;
+                    next_row = D_001D5750 + 1;
+                    if (D_001D5758_00381250[next_row].a > 0 && (D_001D52FC_00381250->f1A4 & 8)) {
+                        D_001D5750 = next_row;
                     }
                 }
             } else {
@@ -355,12 +369,12 @@ void func_00381250(void) {
             if (D_001D568C != 0) {
                 func_00381D88();
             } else {
-                cnt = D_001D5680;
-                if (cnt < 0) {
-                    cnt = 0;
+                cooldown = D_001D5680;
+                if (cooldown < 0) {
+                    cooldown = 0;
                 }
-                D_001D5680 = --cnt;
-                if (cnt <= 0 && (D_001D52FC_00381250->f1A0 & 0xF) == 0xF) {
+                D_001D5680 = --cooldown;
+                if (cooldown <= 0 && (D_001D52FC_00381250->f1A0 & 0xF) == 0xF) {
                     D_001D568C = 1;
                     D_001D5690 = 9;
                     D_001D5680 = 0;
@@ -379,13 +393,13 @@ void func_00381250(void) {
                             func_13D3C0(5);
                         }
                     }
-                    mode = func_13D3C8();
+                    step = func_13D3C8();
                     func_0038E150(0);
                     func_003B3050();
                     func_003B3088(0);
-                    switch (mode) {
+                    switch (step) {
                     case 0:
-                        func_003A9830((s32)(dst + 0x10), D_001A1ED0_00381250.f4, 0x200, 0x1A0);
+                        func_003A9830((s32)(work + 0x10), D_001A1ED0_00381250.f4, 0x200, 0x1A0);
                         func_0038AE20(0, 0, 0, 0x60);
                         break;
                     case 1:
@@ -410,25 +424,25 @@ void func_00381250(void) {
                         func_13D3C0(6);
                         break;
                     case 6:
-                        func_003A9830((s32)(dst + 0x10), D_001A1ED0_00381250.f4, 0x200, 0x1A0);
+                        func_003A9830((s32)(work + 0x10), D_001A1ED0_00381250.f4, 0x200, 0x1A0);
                         func_0038AE20(0, 0, 0, 0x60);
-                        func_003E8528(D_001D5684, &handle);
-                        if (handle == 0 || func_003E6FE8(handle) == 0) {
+                        func_003E8528(D_001D5684, &entry);
+                        if (entry == 0 || func_003E6FE8(entry) == 0) {
                             func_13D3C0(7);
                         }
                         break;
                     case 7:
                         break;
                     case 10:
-                        func_003E8528(D_001D5684, &handle);
-                        if (handle != 0 && func_003E6FE8(handle) != 0) {
+                        func_003E8528(D_001D5684, &entry);
+                        if (entry != 0 && func_003E6FE8(entry) != 0) {
                             func_003E84B0(D_001D5684);
                         }
                         func_13D3C0(8);
                         break;
                     case 8:
-                        func_003E8528(D_001D5684, &handle);
-                        if (handle == 0 || func_003E6FE8(handle) == 0) {
+                        func_003E8528(D_001D5684, &entry);
+                        if (entry == 0 || func_003E6FE8(entry) == 0) {
                             func_003E6FE0(func_003B4FD0());
                             D_001D5684 = func_003E8440((s32)func_003B4FD0());
                             func_13D3C0(0);
@@ -451,9 +465,9 @@ void func_00381250(void) {
                 func_003B3158(0);
                 func_003B3120();
                 if (D_001D5750 >= 0) {
-                    f32 sz = 32.0f;
-                    s32 tex = func_00381FF0(D_001D5758_00381250[D_001D5750].b);
-                    func_0038E7E8_00381250(sz, sz, 1.0f, 0x80808080, tex, -1, 1.0f, 0, 0, 0x80000000, 0.0f, 0.0f);
+                    f32 size = 32.0f;
+                    s32 text = func_00381FF0(D_001D5758_00381250[D_001D5750].b);
+                    func_0038E7E8_00381250(size, size, 1.0f, 0x80808080, text, -1, 1.0f, 0, 0, 0x80000000, 0.0f, 0.0f);
                 }
                 func_00389370();
             }
@@ -476,10 +490,12 @@ void func_00381250(void) {
         func_0039C410();
         func_0039ADE0();
         func_003A92F0(1);
+        /* The timer count as a fraction of one frame; the two divisors are probably the 50 Hz
+           and 60 Hz frame lengths. */
         D_001D9D0C = (f32)*(volatile u32 *)0x10000800 / (D_00143950_00381250.f0 != 0 ? 11520.0f : 9600.0f);
         func_00388138();
         func_003A0D48();
-        if (D_001D5B94 != state) {
+        if (D_001D5B94 != mode_at_start) {
             D_001D9D08 = 0;
         }
         D_001D9BC8++;
@@ -487,9 +503,9 @@ void func_00381250(void) {
     }
 
     if (D_001D5750 >= 0) {
-        s32 n = D_001D5758_00381250[D_001D5750].a;
-        if (D_001D5570[n] != 0) {
-            D_001D9D04 = n;
+        s32 choice = D_001D5758_00381250[D_001D5750].a;
+        if (D_001D5570[choice] != 0) {
+            D_001D9D04 = choice;
         }
     }
     func_003A78B8();
@@ -622,33 +638,39 @@ extern void func_003A92F0(s32);
 extern void func_00388138(void);
 
 /* localdecomp:start func_00381C88 */
+/* Returns 0. */
 s32 func_00381C88(void) {
     return 0;
 }
 /* localdecomp:end func_00381C88 */
 
 /* localdecomp:start func_00381C90 */
+/* Empty function. */
 s32 func_00381C90(void) {
 }
 /* localdecomp:end func_00381C90 */
 
 /* localdecomp:start func_00381C98 */
+/* Empty function. */
 s32 func_00381C98(void) {
 }
 /* localdecomp:end func_00381C98 */
 
 /* localdecomp:start func_00381CA0 */
+/* Empty function. */
 s32 func_00381CA0(void) {
 }
 /* localdecomp:end func_00381CA0 */
 
 /* localdecomp:start func_00381CA8 */
+/* Empty function. */
 s32 func_00381CA8(void) {
 }
 /* localdecomp:end func_00381CA8 */
 
 /* localdecomp:start func_00381CB0 */
 extern u8 D_001427AB[];
+/* Returns the byte at D_001427AB: the worn armor skin, 0 for none. */
 u8 func_00381CB0(void) {
     return D_001427AB[0];
 }
@@ -661,6 +683,8 @@ __asm__(".extern D_001D9898, 4");
 __asm__(".extern D_001D9880, 8");
 extern s32 D_001D9898;
 extern s32 D_001D9880[2];
+/* Returns the object at D_001D9880, initializing it with func_003E6FA0 (no callbacks) on the
+   first call. */
 s32 *func_00381CC0(void) {
     if (D_001D9898 == 0) {
         func_003E6FA0(D_001D9880, 0, 0, 0, 0, 0);
@@ -672,6 +696,7 @@ s32 *func_00381CC0(void) {
 
 /* localdecomp:start func_00381D08 */
 extern s32 * func_00381CC0();
+/* Makes sure the object at D_001D9880 is initialized. */
 void func_00381D08(void) {
     func_00381CC0();
 }
@@ -680,59 +705,70 @@ void func_00381D08(void) {
 LINKER_REMNANT("asm/remnants", func_00381D28);
 
 /* localdecomp:start func_00381D30 */
+/* Empty function. */
 s32 func_00381D30(void) {
 }
 /* localdecomp:end func_00381D30 */
 
 /* localdecomp:start func_00381D38 */
+/* Empty function. */
 s32 func_00381D38(void) {
 }
 /* localdecomp:end func_00381D38 */
 
 /* localdecomp:start func_00381D40 */
+/* Empty function. */
 s32 func_00381D40(void) {
 }
 /* localdecomp:end func_00381D40 */
 
 /* localdecomp:start func_00381D48 */
+/* Returns 0. */
 s32 func_00381D48(void) {
     return 0;
 }
 /* localdecomp:end func_00381D48 */
 
 /* localdecomp:start func_00381D50 */
+/* Returns 0. */
 s32 func_00381D50(void) {
     return 0;
 }
 /* localdecomp:end func_00381D50 */
 
 /* localdecomp:start func_00381D58 */
+/* Empty function. */
 s32 func_00381D58(void) {
 }
 /* localdecomp:end func_00381D58 */
 
 /* localdecomp:start func_00381D60 */
+/* Empty function. */
 s32 func_00381D60(void) {
 }
 /* localdecomp:end func_00381D60 */
 
 /* localdecomp:start func_00381D68 */
+/* Empty function. */
 s32 func_00381D68(void) {
 }
 /* localdecomp:end func_00381D68 */
 
 /* localdecomp:start func_00381D70 */
+/* Empty function. */
 s32 func_00381D70(void) {
 }
 /* localdecomp:end func_00381D70 */
 
 /* localdecomp:start func_00381D78 */
+/* Returns 0. */
 s32 func_00381D78(void) {
     return 0;
 }
 /* localdecomp:end func_00381D78 */
 
 /* localdecomp:start func_00381D80 */
+/* Returns 1. */
 s32 func_00381D80(void) {
     return 1;
 }
@@ -759,15 +795,18 @@ __asm__(".extern D_001D5690, 4");
 __asm__(".extern D_001D5694, 4");
 extern void func_003820C8(void);
 extern void func_0038FA18(s32, long, s32, s32, unsigned long, s32, f32, f32);
+/* Updates one frame of a message screen, stepped by D_001D5690. In step 9 it draws text 0x1700,
+   fading in and out on a frame counter, and after 150 frames calls func_003820C8, which probably
+   starts another program; steps 7 and 8 queue a message and then leave the screen. */
 void func_00381D88(void) {
-    s16 buf[16];
-    s32 x;
-    if (D_001D5694 < 0x4B) x = (D_001D5694 - 0xC) * 0xE0 / 0x19;
-    else x = (0x8A - D_001D5694) * 0xE0 / 0x19;
-    if (x < 0) x = 0;
-    if (x > 0xE0) x = 0xE0;
+    s16 text_box[16];
+    s32 color;
+    if (D_001D5694 < 0x4B) color = (D_001D5694 - 0xC) * 0xE0 / 0x19;
+    else color = (0x8A - D_001D5694) * 0xE0 / 0x19;
+    if (color < 0) color = 0;
+    if (color > 0xE0) color = 0xE0;
     D_001D5694++;
-    x = (x | (((x << 16) | 0x80000000) | (x << 8)));
+    color = (color | (((color << 16) | 0x80000000) | (color << 8)));
     func_0038E150(1);
     switch (D_001D5690) {
     case 7:
@@ -789,8 +828,8 @@ void func_00381D88(void) {
         break;
     case 9:
         D_001D568C = 1;
-        func_003910C0(buf, 0, 0x1E0, 0x20, 0x1E0, 0x100, 0xC8, 0x10, 3);
-        ((void (*)(s16 *, s32, s32, s32, unsigned long, f32, f32))func_0038FA18)(buf, x, func_00381FF0(0x1700), -1, 0x80000000UL, 1.0f, 1.0f);
+        func_003910C0(text_box, 0, 0x1E0, 0x20, 0x1E0, 0x100, 0xC8, 0x10, 3);
+        ((void (*)(s16 *, s32, s32, s32, unsigned long, f32, f32))func_0038FA18)(text_box, color, func_00381FF0(0x1700), -1, 0x80000000UL, 1.0f, 1.0f);
         if (D_001D5694 >= 0x97) func_003820C8();
         break;
     }
@@ -806,17 +845,18 @@ extern S_00318CC0_0037DF28 D_0031CC80[];
 __asm__(".extern D_001D99A0, 16");
 typedef struct { s32 unk00; s32 key; s32 unk08; s32 unk0C; } SelectorEntry_00381F80;
 
+/* Returns the index of the text table entry with the given id, or -1. */
 s32 func_00381F80(s32 key)
 {
-    s32 found = -1;
+    s32 index = -1;
     s32 i;
     for (i = 0; i < D_0031CC80[0].f2C; i++) {
         if (((SelectorEntry_00381F80 *)D_001D99A0)[i].key == key) {
-            found = i;
+            index = i;
             break;
         }
     }
-    return found;
+    return index;
 }
 /* localdecomp:end func_00381F80 */
 
@@ -824,10 +864,12 @@ extern s32 func_00381F80(s32);
 /* localdecomp:start func_00381FF0 */
 extern u8 D_001D5788;
 __asm__(".extern D_001D5788, 1");
+/* Returns the string for a text id, or the error string at D_001D5788 if the table has no such
+   id. */
 s32 func_00381FF0(s32 key) {
-    s32 i = func_00381F80(key);
-    if (i >= 0) {
-        return ((SelectorEntry_00381F80 *)D_001D99A0)[i].unk00;
+    s32 index = func_00381F80(key);
+    if (index >= 0) {
+        return ((SelectorEntry_00381F80 *)D_001D99A0)[index].unk00;
     }
     return (s32)&D_001D5788;
 }
@@ -837,28 +879,31 @@ s32 func_00381FF0(s32 key) {
 __asm__(".extern D_001D99A0, 16");
 __asm__(".extern D_001D52FC, 16");
 extern void *D_001D52FC;
-s32 func_00382030(fallback)
-s32 fallback;
+/* Returns the text id to use for a given id: the entry's alternate id (the halfword at +0xC)
+   when it has one and the byte at D_001D52FC+0x550 is set, otherwise the id itself. */
+s32 func_00382030(id)
+s32 id;
 {
-    s32 index = func_00381F80(fallback);
-    register s32 value __asm__("$4") = *(s16 *)((u8 *)D_001D99A0 + (index * 0x10) + 0xC);
-    register s32 result __asm__("$2") = fallback;
-    if (value > 0) {
-        register u8 flag __asm__("$3");
-        result = (s32)D_001D52FC;
-        flag = *(volatile u8 *)(result + 0x550);
-        result = value;
-        __asm__ volatile("" : "+r"(result));
-        if (flag == 0) {
-            result = fallback;
+    s32 index = func_00381F80(id);
+    register s32 alternate __asm__("$4") = *(s16 *)((u8 *)D_001D99A0 + (index * 0x10) + 0xC);
+    register s32 chosen __asm__("$2") = id;
+    if (alternate > 0) {
+        register u8 use_alternate __asm__("$3");
+        chosen = (s32)D_001D52FC;
+        use_alternate = *(volatile u8 *)(chosen + 0x550);
+        chosen = alternate;
+        __asm__ volatile("" : "+r"(chosen));
+        if (use_alternate == 0) {
+            chosen = id;
         }
     }
-    return result;
+    return chosen;
 }
 /* localdecomp:end func_00382030 */
 
 /* localdecomp:start func_00382088 */
 extern s32 func_00382030();
+/* Looks up the string for the id that func_00382030 chooses; the id is passed through in a0. */
 void func_00382088(void) {
     func_00381FF0(func_00382030());
 }
@@ -866,6 +911,7 @@ void func_00382088(void) {
 
 /* localdecomp:start func_003820B0 */
 extern s32 D_001D5688;
+/* Resets the frame counter at D_001D5688, which the front end uses to time out while waiting. */
 void func_003820B0(void) { D_001D5688 = 0; }
 /* localdecomp:end func_003820B0 */
 
@@ -876,6 +922,7 @@ void func_003820B0(void) { D_001D5688 = 0; }
 extern s32 D_001D5680;
 /* localdecomp:start func_003820B8 */
 extern s32 D_001D5680;
+/* Sets an 8-frame cooldown before the front end reacts to its four-button combination again. */
 void func_003820B8(void) { D_001D5680 = 8; }
 /* localdecomp:end func_003820B8 */
 
@@ -883,6 +930,8 @@ void func_003820B8(void) { D_001D5680 = 8; }
 extern void func_00397CC0();
 extern u8 D_001D5790[];
  
+/* Calls func_00397CC0 with the string or record at D_001D5790 (probably a program path) and two
+   zeros, which shuts subsystems down and hands over to it. */
 void func_003820C8(void) {
     func_00397CC0(D_001D5790, 0, 0);
 }
@@ -900,39 +949,42 @@ extern void func_12C9A0(void *, s16, s16, s16, s32, s32, s16, s16);
 extern void func_11F0A0(s32);
 extern void func_12CCC8(void *, void *);
 extern s32 func_12A9F0(s32, s32);
-void func_003820F0(Img_003820F0 *img, unsigned long *out, s32 tbp, s32 cbp) {
-    Tex_003820F0 t;
-    u8 buf[0x60];
-    s32 w, h, lz, lz2, c;
-    func_0038CB78(&t, 0, sizeof(t));
-    t.f0 = (u8 *)img + 0x20;
-    if (img->f14 == 0) t.f14 = 0x400; else t.f14 = 0x200;
-    w = *(s32 *)((u8 *)img + 8);
-    h = *(s32 *)((u8 *)img + 0xC);
-    lz = plzcw_asm(w);
-    t.f4C = 30 - lz;
-    lz2 = plzcw_asm(h);
-    t.f50 = 30 - lz2;
-    t.f4 = (u8 *)img + (t.f14 + 0x20);
-    t.f18 = w * h;
-    c = cbp >> 8;
-    func_12C9A0(buf, c, 1, img->f14, 0, 0, 0x10, 0x10);
+/* Uploads a paletted image (size at +8 and +0xC, palette format at +0x14, palette at +0x20,
+   pixels after it) to GS memory at the given texture and palette addresses and writes the
+   texture register values for it to tex_regs. */
+void func_003820F0(Img_003820F0 *img, unsigned long *tex_regs, s32 texture_addr, s32 palette_addr) {
+    Tex_003820F0 tex;
+    u8 packet[0x60];
+    s32 width, height, width_zeros, height_zeros, palette_block;
+    func_0038CB78(&tex, 0, sizeof(tex));
+    tex.f0 = (u8 *)img + 0x20;
+    if (img->f14 == 0) tex.f14 = 0x400; else tex.f14 = 0x200;
+    width = *(s32 *)((u8 *)img + 8);
+    height = *(s32 *)((u8 *)img + 0xC);
+    width_zeros = plzcw_asm(width);
+    tex.f4C = 30 - width_zeros;
+    height_zeros = plzcw_asm(height);
+    tex.f50 = 30 - height_zeros;
+    tex.f4 = (u8 *)img + (tex.f14 + 0x20);
+    tex.f18 = width * height;
+    palette_block = palette_addr >> 8;
+    func_12C9A0(packet, palette_block, 1, img->f14, 0, 0, 0x10, 0x10);
     func_11F0A0(0);
-    func_12CCC8(buf, t.f0);
+    func_12CCC8(packet, tex.f0);
     func_12A9F0(0, 0);
-    t.f3C = *(s32 *)((u8 *)img + 8) >> 6;
-    if (t.f3C <= 0) t.f3C = 1;
-    t.f2C = tbp >> 8;
-    func_12C9A0(buf, t.f2C, t.f3C, 0x1B, 0, 0, img->h8, img->hC);
+    tex.f3C = *(s32 *)((u8 *)img + 8) >> 6;
+    if (tex.f3C <= 0) tex.f3C = 1;
+    tex.f2C = texture_addr >> 8;
+    func_12C9A0(packet, tex.f2C, tex.f3C, 0x1B, 0, 0, img->h8, img->hC);
     func_11F0A0(0);
-    func_12CCC8(buf, t.f4);
+    func_12CCC8(packet, tex.f4);
     func_12A9F0(0, 0);
-    out[0] = ((unsigned long)t.f2C << 0) | ((unsigned long)t.f3C << 14) | ((unsigned long)0x1B << 20)
-        | ((unsigned long)t.f4C << 26) | ((unsigned long)t.f50 << 30) | ((unsigned long)1 << 34)
-        | ((unsigned long)0 << 35) | ((unsigned long)c << 37) | ((unsigned long)img->f14 << 51)
+    tex_regs[0] = ((unsigned long)tex.f2C << 0) | ((unsigned long)tex.f3C << 14) | ((unsigned long)0x1B << 20)
+        | ((unsigned long)tex.f4C << 26) | ((unsigned long)tex.f50 << 30) | ((unsigned long)1 << 34)
+        | ((unsigned long)0 << 35) | ((unsigned long)palette_block << 37) | ((unsigned long)img->f14 << 51)
         | ((unsigned long)0 << 55) | ((unsigned long)0 << 56) | ((unsigned long)4 << 61);
-    out[1] = 1;
-    out[2] = 0;
+    tex_regs[1] = 1;
+    tex_regs[2] = 0;
 }
 /* localdecomp:end func_003820F0 */
 
@@ -948,23 +1000,27 @@ extern u8 D_2D2100[];
 extern s32 D_1A1F0C[];
 extern s32 func_003A26F0(s32, s32, s32);
 extern void func_003820F0_003822C8(void *, unsigned long *, s32, s32);
+/* Reads an image from disc into D_2D2100, uploads it to GS memory and stores its texture
+   register value in D_001D4D38. */
 void func_003822C8(void) {
-    unsigned long out[4];
-    S_160C40_3826C8 *g = &D_160C40_003826A8;
-    func_003A26F0((s32)D_2D2100, g->f650 + g->f64C, g->f654);
-    func_003820F0_003822C8(D_2D2100, out, D_1A1F0C[0], 0x3FFC00);
-    D_001D4D38_003822C8 = out[0];
+    unsigned long tex_regs[4];
+    S_160C40_3826C8 *toc = &D_160C40_003826A8;
+    func_003A26F0((s32)D_2D2100, toc->f650 + toc->f64C, toc->f654);
+    func_003820F0_003822C8(D_2D2100, tex_regs, D_1A1F0C[0], 0x3FFC00);
+    D_001D4D38_003822C8 = tex_regs[0];
 }
 /* localdecomp:end func_003822C8 */
 
 LINKER_REMNANT("asm/remnants", func_00382338);
 
 /* localdecomp:start func_00382348 */
-s32 func_00382348(u8 *p) {
-    s32 *q;
-    if (p == 0 || (q = *(s32 **)(p + 0x68)) == 0 || !(*(u16 *)(p + 0x34) & 0x20)) {
+/* Returns a moby's damage record, the first word of its pvars, when its flags at +0x34 have bit
+   0x20 set; returns 0 for no moby, no pvars or no such flag. */
+s32 func_00382348(u8 *moby) {
+    s32 *pvars;
+    if (moby == 0 || (pvars = *(s32 **)(moby + 0x68)) == 0 || !(*(u16 *)(moby + 0x34) & 0x20)) {
         return 0;
     }
-    return *q;
+    return *pvars;
 }
 /* localdecomp:end func_00382348 */

@@ -13,6 +13,7 @@ extern void (*D_00226A00[])(s32);
 extern s32 D_001D8AA8;
 extern s32 func_0039C048(void);
 extern void func_0039C220(s32);
+/* Save completion callback: if card flag 0x40 is set, restores the game from the card buffer. */
 void func_003B6548(void) {
     if (func_0039C048()) func_0039C220(D_001D8AA8);
 }
@@ -21,6 +22,8 @@ void func_003B6548(void) {
 extern s32 D_001D8A40[];
 /* localdecomp:start func_003B6578 */
 extern s32 D_001D8A40_003B6578;
+/* Sets the save screen to state 4, which starts it over; called when creating the save data has
+   finished. */
 void func_003B6578(void) {
     D_001D8A40_003B6578 = 4;
 }
@@ -43,18 +46,20 @@ extern void func_0039BEF0(s32, s32);
 __asm__(".extern D_001D8A9C, 4");
 __asm__(".extern D_001D8AB4, 4");
 __asm__(".extern D_001D8AB8, 1");
+/* Save start callback: records the slot's summary (level, bolts, time of saving and so on), then
+   builds the save image in the card buffer. */
 void func_003B6588(void) {
-    s32 h = D_001D8A9C;
-    s32 i;
-    if (h != 0) {
-        i = D_001D8AB4;
+    s32 buffer = D_001D8A9C;
+    s32 slot;
+    if (buffer != 0) {
+        slot = D_001D8AB4;
         D_00142430_003B6588.f17C = 1;
-        D_00142430_003B6588.e[i].f4 = D_00142660_003B6588.f0;
-        D_00142430_003B6588.e[i].f0 = D_001D545C_003B6588;
-        D_00142430_003B6588.e[i].fC = D_001D5528;
-        { B8_3B10A8 *q = &D_00142430_003B6588.e[i].f10; *q = D_001D4BE0_003B6588; }
-        D_00142430_003B6588.e[i].f8 = D_00142660_003B6588.f32;
-        func_0039BEF0(h, -1);
+        D_00142430_003B6588.e[slot].f4 = D_00142660_003B6588.f0;
+        D_00142430_003B6588.e[slot].f0 = D_001D545C_003B6588;
+        D_00142430_003B6588.e[slot].fC = D_001D5528;
+        { B8_3B10A8 *clock = &D_00142430_003B6588.e[slot].f10; *clock = D_001D4BE0_003B6588; }
+        D_00142430_003B6588.e[slot].f8 = D_00142660_003B6588.f32;
+        func_0039BEF0(buffer, -1);
         D_001D8AB8 = 1;
     }
 }
@@ -65,6 +70,8 @@ extern s32 D_001D8A9C;
 extern u8 D_001D8AB8;
 extern void func_0039BEF0(s32, s32);
 extern void func_0039C300(void);
+/* Save start callback for a new game: resets the game to a fresh state and builds its save image
+   at level 1. */
 void func_003B6638(void) {
     func_0039C300();
     if (D_001D8A9C != 0) {
@@ -78,6 +85,7 @@ void func_003B6638(void) {
 extern s32 D_001D8A9C;
 extern u8 D_001D8AB8;
 extern void func_0039BEF0(s32, s32);
+/* Save start callback: builds a save image with the level set to 1. */
 void func_003B6670(void) {
     if (D_001D8A9C != 0) {
         func_0039BEF0(D_001D8A9C, 1);
@@ -103,19 +111,21 @@ extern s32 D_001D8AB4;
 extern u8 D_001D8AB9;
 extern void func_0039E5E0(s32);
 extern void func_0039BEC0(s16);
+/* Load start callback: notes in D_001D8AB9 whether the current game is a new one (level below 2
+   and D_001D5571 clear) and requests the chosen slot. */
 void func_003B66A0(void)
 {
-  unsigned long new_var;
-  u8 v;
+  unsigned long flag;
+  u8 is_new_game;
   func_0039E5E0(D_001D8A9C);
-  new_var = 0;
-  v = new_var;
+  flag = 0;
+  is_new_game = flag;
   if (D_001D545C_003B66A0 < 2)
   {
-    new_var = (D_001D5571_003B66A0 == new_var);
-    v = new_var;
+    flag = (D_001D5571_003B66A0 == flag);
+    is_new_game = flag;
   }
-  D_001D8AB9 = v;
+  D_001D8AB9 = is_new_game;
   ((void (*)(s32)) func_0039BEC0)(D_001D8AB4);
 }
 /* localdecomp:end func_003B66A0 */

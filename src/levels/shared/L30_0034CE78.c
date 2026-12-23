@@ -12,33 +12,37 @@ extern f32 D_L30_001DD4AC;
 extern f32 D_L30_001DD4B0;
 extern s32 func_L30_0034CF00(u8 *obj);
 
-f32 func_L30_0034CE78(u8 *obj) {
-    s32 r;
+/* Returns a moby's target height or size: a fixed value for the hero (a different one in hero
+   state 0xA3), the value at +0x10 of its target record when it has one, else its bounding radius
+   scaled down, and 0.5 for no moby. */
+f32 func_L30_0034CE78(u8 *moby) {
+    s32 record;
 
-    if (obj == 0) {
+    if (moby == 0) {
         return 0.5f;
     }
-    if (obj == D_1A4BE0.p25C0) {
+    if (moby == D_1A4BE0.p25C0) {
         if (D_1A4BE0.w25C4 == 0xA3) {
             return D_L30_001DD4B0;
         }
         return D_L30_001DD4AC;
     }
-    r = func_L30_0034CF00(obj);
-    if (r != 0) {
-        return *(f32 *)(r + 0x10);
+    record = func_L30_0034CF00(moby);
+    if (record != 0) {
+        return *(f32 *)(record + 0x10);
     }
-    return *(f32 *)(obj + 0xC) * 0.00048828125f;
+    return *(f32 *)(moby + 0xC) * 0.00048828125f;
 }
 /* localdecomp:end func_L30_0034CE78 */
 
 /* localdecomp:start func_L30_0034CF00 */
-s32 func_L30_0034CF00(u8 *obj) {
+/* Returns the pointer in the first word of the moby's pvars when mode bit 0x20 is set, else 0. */
+s32 func_L30_0034CF00(u8 *moby) {
     s32 *p;
-    if (!(*(u16 *)(obj + 52) & 0x20)) {
+    if (!(*(u16 *)(moby + 52) & 0x20)) {
         return 0;
     }
-    p = *(s32 **)(obj + 104);
+    p = *(s32 **)(moby + 104);
     return *p;
 }
 /* localdecomp:end func_L30_0034CF00 */

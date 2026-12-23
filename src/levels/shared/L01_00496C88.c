@@ -30,13 +30,15 @@ extern void func_L01_00518D40_00496C88(s32);
 extern void func_003E8630(s32, s32);
 extern void func_L01_00497AC8(void *, s32, s32, s32, s32, s32, f32, f32);
 
-void func_L01_00496C88(s32 a0, s32 a1) {
+/* Splits the content rectangle into an upper container (func_L01_00496D58) and a lower one
+   (func_L01_004978A8) and adds both to the parent. */
+void func_L01_00496C88(s32 parent_id, s32 rect) {
     func_L01_00518D40_00496C88(0x47000B);
-    func_L01_00497AC8(((void (*)(void))func_L01_00496D58), 0x47000B, a1, 1, 0, 0, 1.0f, D_L01_001D91D4);
-    func_003E8630(a0, 0x47000B);
+    func_L01_00497AC8(((void (*)(void))func_L01_00496D58), 0x47000B, rect, 1, 0, 0, 1.0f, D_L01_001D91D4);
+    func_003E8630(parent_id, 0x47000B);
     func_L01_00518D40_00496C88(0x470021);
-    func_L01_00497AC8(((void (*)(void))func_L01_004978A8), 0x470021, a1, 1, 2, 1, 1.0f, D_L01_001D91D4);
-    func_003E8630(a0, 0x470021);
+    func_L01_00497AC8(((void (*)(void))func_L01_004978A8), 0x470021, rect, 1, 2, 1, 1.0f, D_L01_001D91D4);
+    func_003E8630(parent_id, 0x470021);
 }
 /* localdecomp:end func_L01_00496C88 */
 
@@ -48,11 +50,13 @@ extern void func_L01_00518D40_00496D58(s32);
 extern void func_003E8630(s32, s32);
 extern void func_L01_00497AC8(void *, s32, s32, s32, s32, s32, f32, f32);
 
-void func_L01_00496D58(s32 a0, s32 a1) {
+/* Lays out the upper part: a container built by func_L01_00496E08 on the left and the panel of
+   func_L01_004974F0 on the right. */
+void func_L01_00496D58(s32 parent_id, s32 rect) {
     func_L01_00518D40_00496D58(0x47000C);
-    func_L01_00497AC8(((void (*)(void))func_L01_00496E08), 0x47000C, a1, 0, 1, 0, D_L01_001D91D8, 1.0f);
-    func_003E8630(a0, 0x47000C);
-    func_L01_00497AC8(((void (*)(void))func_L01_004974F0), a0, a1, 2, 1, 0, D_L01_001D91D8, 1.0f);
+    func_L01_00497AC8(((void (*)(void))func_L01_00496E08), 0x47000C, rect, 0, 1, 0, D_L01_001D91D8, 1.0f);
+    func_003E8630(parent_id, 0x47000C);
+    func_L01_00497AC8(((void (*)(void))func_L01_004974F0), parent_id, rect, 2, 1, 0, D_L01_001D91D8, 1.0f);
 }
 /* localdecomp:end func_L01_00496D58 */
 
@@ -62,9 +66,10 @@ extern f32 D_L01_001D91DC;
 extern void func_L01_00496E98(s32 a, s32 b);
 extern void func_L01_00497AC8(void *, s32, s32, s32, s32, s32, f32, f32);
 
-void func_L01_00496E08(s32 a, s32 b) {
-    func_L01_00497AC8(func_L01_00496E98, a, b, 1, 0, 1, 1.0f, D_L01_001D91DC);
-    func_L01_00497AC8(((void (*)(void))func_L01_00497180), a, b, 1, 2, 0, 1.0f, D_L01_001D91DC);
+/* Splits the area into an upper part (func_L01_00496E98) and a lower part (func_L01_00497180). */
+void func_L01_00496E08(s32 parent_id, s32 rect) {
+    func_L01_00497AC8(func_L01_00496E98, parent_id, rect, 1, 0, 1, 1.0f, D_L01_001D91DC);
+    func_L01_00497AC8(((void (*)(void))func_L01_00497180), parent_id, rect, 1, 2, 0, 1.0f, D_L01_001D91DC);
 }
 /* localdecomp:end func_L01_00496E08 */
 
@@ -78,12 +83,14 @@ extern void func_L01_00496F78(s32 a, s32 b);
 extern void func_L01_00497090(s32 a, s32 b);
 extern void func_L01_00497AC8(void *, s32, s32, s32, s32, s32, f32, f32);
 
-void func_L01_00496E98(s32 a, s32 b) {
-    f32 *v = (f32 *)b;
+/* Draws an outline around the rectangle and lays out a heading (func_L01_00496F78) above a text
+   box (func_L01_00497090) inside it. */
+void func_L01_00496E98(s32 parent_id, s32 rect) {
+    f32 *area = (f32 *)rect;
 
-    func_003E9270(0x47000E, 0x332299DE, v[0], v[1], v[2], v[3], D_L01_001D91B0 * 0.001953125f, D_L01_001D91B4 / 416.0f);
-    func_003E8630(a, 0x47000E);
-    func_L01_00497AC8(((void (*)(void))func_L01_00496F78), a, b, 1, 0, 0, 1.0f, D_L01_001D91E0);
-    func_L01_00497AC8(((void (*)(void))func_L01_00497090), a, b, 1, 2, 1, 1.0f, D_L01_001D91E0);
+    func_003E9270(0x47000E, 0x332299DE, area[0], area[1], area[2], area[3], D_L01_001D91B0 * 0.001953125f, D_L01_001D91B4 / 416.0f);
+    func_003E8630(parent_id, 0x47000E);
+    func_L01_00497AC8(((void (*)(void))func_L01_00496F78), parent_id, rect, 1, 0, 0, 1.0f, D_L01_001D91E0);
+    func_L01_00497AC8(((void (*)(void))func_L01_00497090), parent_id, rect, 1, 2, 1, 1.0f, D_L01_001D91E0);
 }
 /* localdecomp:end func_L01_00496E98 */

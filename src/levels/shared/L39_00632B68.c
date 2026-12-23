@@ -37,25 +37,27 @@ extern void func_0038CF68(void *, f32);
 extern f32 func_0038CE68(void *, void *);
 extern void func_0038CE20(void *, void *, f32);
 
-void func_L39_00632B68(S_00632B68 *o, Vec4 *out, Vec4 *in)
+/* Copies in to out with the component along the hero's up axis removed; the axis is world z, the
+   ground normal or the down direction, by gravity mode. */
+void func_L39_00632B68(S_00632B68 *hero, Vec4 *out, Vec4 *in)
 {
-    Vec4 v;
-    Vec4 *p;
+    Vec4 up_part;
+    Vec4 *down;
 
-    switch (o->mode) {
+    switch (hero->mode) {
     case 0:
         *out = *in;
         out->f[2] = 0;
         break;
     case 1:
-        ((void (*)(void *, void *, f32))func_0038CF68)(&v, &o->v230, 1.0f);
-        func_0038CE20(&v, &v, func_0038CE68(&v, in));
-        vec_sub_ab(out, in, &v);
+        ((void (*)(void *, void *, f32))func_0038CF68)(&up_part, &hero->v230, 1.0f);
+        func_0038CE20(&up_part, &up_part, func_0038CE68(&up_part, in));
+        vec_sub_ab(out, in, &up_part);
         break;
     case 2:
-        p = &o->v250;
-        func_0038CE20(&v, p, func_0038CE68(p, in));
-        vec_sub_ab(out, in, &v);
+        down = &hero->v250;
+        func_0038CE20(&up_part, down, func_0038CE68(down, in));
+        vec_sub_ab(out, in, &up_part);
         break;
     }
 }

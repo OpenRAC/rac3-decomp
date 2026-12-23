@@ -244,15 +244,15 @@ typedef struct Cap_004EE068 {
 
 typedef struct {
     u8 pad0[0xC18];
-    f32 plane;
-    f32 depth;
+    f32 anim_frame;
+    f32 frame_step;
 } Interval_004EE7F8;
 
 typedef struct MovementView_004EEEC0 {
     u8 pad0[0x3EF];
-    u8 alternate;
+    u8 skidding;
     u8 pad1[0x25E9 - 0x3F0];
-    u8 special;
+    u8 firing;
     u8 pad2[0x2838 - 0x25EA];
     f32 speed;
 } MovementView_004EEEC0;
@@ -333,63 +333,66 @@ extern u8 D_001A4C60[];
 
 extern s32 func_L01_004E8BC8(s128 *, s32 *, s128 *, s32 *, f32 *, s32 *, s32, s32, s32);
 
+/* Looks each frame for a rail the hero can get on, when the grind boots are owned and his state
+   allows it. A rail point from 0.5 below to 0.57 above his feet is stored in the hero's block
+   and sets the rail-found word at +0x5DC. */
 void func_L01_004E8EE0(void) {
-    u8 *d;
+    u8 *hero;
     u8 *e;
-    u8 *q;
-    s32 v;
-    s128 vec[2];
+    u8 *hero_position;
+    s32 state_type;
+    s128 points[2];
     s32 w48;
     s32 w52;
     f32 f56;
     s32 w60;
-    f32 dz;
+    f32 height_above_rail;
 
     if (D_00142CAE[0] == 0) {
         return;
     }
-    d = D_001A4BE0;
-    *(s32 *)(d + 1500) = 0;
-    if (*(s16 *)(d + 500) != 0) {
+    hero = D_001A4BE0;
+    *(s32 *)(hero + 1500) = 0;
+    if (*(s16 *)(hero + 500) != 0) {
         return;
     }
-    v = *(s32 *)(d + 9676);
-    if (v == 2 || v == 0 || v == 1 || v == 6) {
+    state_type = *(s32 *)(hero + 9676);
+    if (state_type == 2 || state_type == 0 || state_type == 1 || state_type == 6) {
         goto go;
     }
-    if (*(s32 *)(d + 9668) == 1) {
+    if (*(s32 *)(hero + 9668) == 1) {
         goto go;
     }
-    if ((u32)(*(s32 *)(d + 9668) - 40) < 2) {
-        if (*(s32 *)(d + 1504) != 0 || *(s32 *)(d + 1588) != 0) {
+    if ((u32)(*(s32 *)(hero + 9668) - 40) < 2) {
+        if (*(s32 *)(hero + 1504) != 0 || *(s32 *)(hero + 1588) != 0) {
             goto go;
         }
     }
-    if (v != 4) {
+    if (state_type != 4) {
         return;
     }
-    if (d[1134] == 0 && *(s16 *)(d + 502) == 0) {
+    if (hero[1134] == 0 && *(s16 *)(hero + 502) == 0) {
         return;
     }
 go:
-    q = D_001A4C60;
-    vec[1] = *(s128 *)q;
-    if (func_L01_004E8BC8(&vec[1], &w48, &vec[0], &w52, &f56, &w60, 0, 0, 0) == 0) {
+    hero_position = D_001A4C60;
+    points[1] = *(s128 *)hero_position;
+    if (func_L01_004E8BC8(&points[1], &w48, &points[0], &w52, &f56, &w60, 0, 0, 0) == 0) {
         return;
     }
-    d = q - 0x80;
-    if (*(s32 *)(d + 9668) == 40 && *(s32 *)(d + 1588) != 0 && w48 == *(s32 *)(d + 1488)) {
+    hero = hero_position - 0x80;
+    if (*(s32 *)(hero + 9668) == 40 && *(s32 *)(hero + 1588) != 0 && w48 == *(s32 *)(hero + 1488)) {
         return;
     }
     e = D_001A4BE0;
-    dz = *(f32 *)(e + 136) - ((f32 *)&vec[0])[2];
-    if (!(-0.5f < dz)) {
+    height_above_rail = *(f32 *)(e + 136) - ((f32 *)&points[0])[2];
+    if (!(-0.5f < height_above_rail)) {
         return;
     }
-    if (!(dz < 0.57f) && *(s16 *)(e + 502) == 0) {
+    if (!(height_above_rail < 0.57f) && *(s16 *)(e + 502) == 0) {
         return;
     }
-    *(s128 *)(e + 1392) = vec[0];
+    *(s128 *)(e + 1392) = points[0];
     *(s32 *)(e + 1488) = w48;
     *(s32 *)(e + 1492) = w52;
     *(f32 *)(e + 1496) = f56;
@@ -400,8 +403,10 @@ go:
 
 /* localdecomp:start func_L01_004E9090 */
 extern void func_L01_005110E8(s32, s32, f32, f32, f32);
-void func_L01_004E9090(s32 a0) {
-    func_L01_005110E8(a0, 1, 0.3f, 0.0f, 1.34f);
+/* Writes to out the world position of the point 0.3 ahead of the hero and 1.34 above his feet
+   (at his hands). */
+void func_L01_004E9090(s32 out) {
+    func_L01_005110E8(out, 1, 0.3f, 0.0f, 1.34f);
 }
 /* localdecomp:end func_L01_004E9090 */
 
@@ -415,16 +420,19 @@ extern u8 D_001A4BE0[];
 extern s128 D_001A5250;
 extern u8 *D_001D52FC;
 
+/* Looks for a rail near the hero's hands while he is in state type 4 (with byte +0x46E clear), 2
+   or 15, and records it with the found flag at +0x69C when the hands are less than 0.7 above to
+   0.4 below it (1.2 above when bit 7 of the pad word is set). */
 void func_L01_004E90C8(void) {
-    Vec_004E5300 a;
-    Vec_004E5300 b;
+    Vec_004E5300 hands_point;
+    Vec_004E5300 rail_point;
     s32 i48;
     s32 i52;
     f32 f56;
     s32 i60;
-    f32 k;
-    f32 d;
-    s32 m;
+    f32 min_height;
+    f32 height_above_rail;
+    s32 state_type;
     Game_004E5300 *g;
     s128 *pv;
 
@@ -432,20 +440,20 @@ void func_L01_004E90C8(void) {
     if ((*(Game_004E5300 *)&D_001A4BE0).f516 != 0) {
         return;
     }
-    ((void (*)(Vec_004E5300 *))func_L01_004E9090)(&a);
-    m = (*(Game_004E5300 *)&D_001A4BE0).f9676;
-    if ((m == 4 && (*(Game_004E5300 *)&D_001A4BE0).f1134 == 0) || m == 2 || m == 15) {
-        if (((s32 (*)(Vec_004E5300 *, s32 *, Vec_004E5300 *, s32 *, f32 *, s32 *, s32, s32, s32))func_L01_004E8BC8)(&a, &i48, &b, &i52, &f56, &i60, 0, 0, 1) == 0) {
+    ((void (*)(Vec_004E5300 *))func_L01_004E9090)(&hands_point);
+    state_type = (*(Game_004E5300 *)&D_001A4BE0).f9676;
+    if ((state_type == 4 && (*(Game_004E5300 *)&D_001A4BE0).f1134 == 0) || state_type == 2 || state_type == 15) {
+        if (((s32 (*)(Vec_004E5300 *, s32 *, Vec_004E5300 *, s32 *, f32 *, s32 *, s32, s32, s32))func_L01_004E8BC8)(&hands_point, &i48, &rail_point, &i52, &f56, &i60, 0, 0, 1) == 0) {
             return;
         }
-        d = a.f[2] - b.f[2];
-        k = -0.7f;
+        height_above_rail = hands_point.f[2] - rail_point.f[2];
+        min_height = -0.7f;
         if (*(s32 *)(D_001D52FC + 420) & 0x80) {
-            k = -1.2f;
+            min_height = -1.2f;
         }
-        if (k < d && d < 0.4f) {
+        if (min_height < height_above_rail && height_above_rail < 0.4f) {
             pv = &D_001A5250;
-            *pv = b.q;
+            *pv = rail_point.q;
             g = (Game_004E5300 *)((u8 *)pv - 1648);
             g->f1680 = i48;
             g->f1684 = i52;
@@ -460,12 +468,13 @@ void func_L01_004E90C8(void) {
 /* localdecomp:start func_L01_004E9200 */
 extern u8 D_001A4BE0[];
 
-s32 func_L01_004E9200(s32 arg0) {
-    void *temp_a0;
+/* Returns the moby of the hero's item slot when the slot's state is 2 (item in place), else 0. */
+s32 func_L01_004E9200(s32 slot) {
+    void *slot_base;
 
-    temp_a0 = (arg0 * 0x50) + D_001A4BE0;
-    if ((*(s32 *)((u8 *)temp_a0 + 0x1224)) == 2) {
-        return (*(s32 *)((u8 *)temp_a0 + 0x1200));
+    slot_base = (slot * 0x50) + D_001A4BE0;
+    if ((*(s32 *)((u8 *)slot_base + 0x1224)) == 2) {
+        return (*(s32 *)((u8 *)slot_base + 0x1200));
     }
     return 0;
 }
@@ -474,13 +483,14 @@ s32 func_L01_004E9200(s32 arg0) {
 /* localdecomp:start func_L01_004E9238 */
 extern u8 D_001A4BE0[];
 
-s32 func_L01_004E9238(arg0)
-s32 arg0;
+/* Returns the item in the hero's item slot when the slot's state is 2 (item in place), else -1. */
+s32 func_L01_004E9238(slot)
+s32 slot;
 {
-    u8 *p = (arg0 * 0x50) + D_001A4BE0;
+    u8 *slot_base = (slot * 0x50) + D_001A4BE0;
 
-    if (*(s32 *)(p + 0x1224) == 2) {
-        return *(s32 *)(p + 0x1228);
+    if (*(s32 *)(slot_base + 0x1224) == 2) {
+        return *(s32 *)(slot_base + 0x1228);
     }
     return -1;
 }
@@ -489,6 +499,8 @@ s32 arg0;
 /* localdecomp:start func_L01_004E9270 */
 extern s32 func_L01_004E9238();
 
+/* Returns whether the item in place in an item slot is number 30. The slot is passed straight
+   through to hero_item_in_slot. */
 int func_L01_004E9270(void)
 {
     return func_L01_004E9238() == 30;
@@ -498,6 +510,8 @@ int func_L01_004E9270(void)
 /* localdecomp:start func_L01_004E9298 */
 extern s32 func_L01_004E9238();
 
+/* Returns whether the item in place in an item slot is number 23. The slot is passed straight
+   through to hero_item_in_slot. */
 int func_L01_004E9298(void)
 {
     return func_L01_004E9238() == 23;
@@ -507,10 +521,12 @@ int func_L01_004E9298(void)
 /* localdecomp:start func_L01_004E92C0 */
 extern s32 func_L01_004E9238();
 
+/* Returns 1 when the item in place in an item slot is number 13, 14, 28 or 29, else 0. The slot
+   is passed straight through to hero_item_in_slot. */
 s32 func_L01_004E92C0(void) {
-    s32 v = func_L01_004E9238();
+    s32 item = func_L01_004E9238();
 
-    if (v == 13 || v == 28 || v == 29 || v == 14) {
+    if (item == 13 || item == 28 || item == 29 || item == 14) {
         return 1;
     }
     return 0;
@@ -520,10 +536,12 @@ s32 func_L01_004E92C0(void) {
 /* localdecomp:start func_L01_004E9308 */
 extern u8 D_001A4BE0[];
 
+/* Returns 1 in hero state types 17 and 18 (swimming) and in states 108, 119, 120 and 132, where
+   the hand item cannot be fired, else 0. */
 int func_L01_004E9308(void)
 {
-    S_004E5540 *p = &(*(S_004E5540 *)&D_001A4BE0);
-    if ((u32)(p->b - 17) < 2 || p->a == 108 || p->a == 132 || p->a == 120 || p->a == 119) {
+    S_004E5540 *hero = &(*(S_004E5540 *)&D_001A4BE0);
+    if ((u32)(hero->b - 17) < 2 || hero->a == 108 || hero->a == 132 || hero->a == 120 || hero->a == 119) {
         return 1;
     }
     return 0;
@@ -531,28 +549,32 @@ int func_L01_004E9308(void)
 /* localdecomp:end func_L01_004E9308 */
 
 /* localdecomp:start func_L01_004E9358 */
-s32 func_L01_004E9358(u8 *a0, s32 a1) {
-    if (a1 == 255) a1 = a0[169];
-    return a1;
+/* Returns the sequence given, or the moby's byte at +0xA9 when the sequence is 255. */
+s32 func_L01_004E9358(u8 *moby, s32 sequence) {
+    if (sequence == 255) sequence = moby[169];
+    return sequence;
 }
 /* localdecomp:end func_L01_004E9358 */
 
 /* localdecomp:start func_L01_004E9370 */
 extern f32 D_001A57F8[];
 
-s32 func_L01_004E9370(s32 kind, f32 *out)
+/* Returns 1 for the hero sequences that the arm hold layers do not follow, else 0. Also writes
+   the arm lift in radians: -55 degrees in sequence 50, -75 degrees in 28, 29 and 31 once
+   D_001A57F8 (probably the animation frame) is past 25, otherwise 0. */
+s32 func_L01_004E9370(s32 sequence, f32 *lift)
 {
-    *out = 0.0f;
-    switch (kind) {
+    *lift = 0.0f;
+    switch (sequence) {
     case 50:
-        *out = -0.95993108f;
+        *lift = -0.95993108f;
         return 1;
     case 44: case 45: case 66: case 67:
     case 72: case 80: case 84: case 85:
         return 1;
     case 28: case 29: case 31:
         if (D_001A57F8[0] > 25.0f) {
-            *out = -1.30899691f;
+            *lift = -1.30899691f;
         }
         return 1;
     default:
@@ -563,21 +585,24 @@ s32 func_L01_004E9370(s32 kind, f32 *out)
 
 /* localdecomp:start func_L01_004E93F8 */
 extern u8 D_001A4BE0[];
-f32 func_L01_004E93F8(s32 a0) {
-    s32 n;
-    s32 m;
-    n = a0 < 32 ? a0 : 31;
-    m = (*(G_4E5630 *)&D_001A4BE0).f26F0;
-    if (m < n) {
-        n = m;
+/* Returns the hero's yaw from the given number of frames ago, limited to 31 and to the number of
+   frames recorded. */
+f32 func_L01_004E93F8(s32 frames_back) {
+    s32 back;
+    s32 recorded;
+    back = frames_back < 32 ? frames_back : 31;
+    recorded = (*(G_4E5630 *)&D_001A4BE0).f26F0;
+    if (recorded < back) {
+        back = recorded;
     }
-    return (*(G_4E5630 *)&D_001A4BE0).arr[((*(G_4E5630 *)&D_001A4BE0).f26EC - n + 31) % 32];
+    return (*(G_4E5630 *)&D_001A4BE0).arr[((*(G_4E5630 *)&D_001A4BE0).f26EC - back + 31) % 32];
 }
 /* localdecomp:end func_L01_004E93F8 */
 
 /* localdecomp:start func_L01_004E9450 */
 extern void func_L01_00456C20_004E9450();
  
+/* Calls func_L01_00456C20, which swaps the enemy roster in. */
 void func_L01_004E9450(void) {
     func_L01_00456C20_004E9450();
 }
@@ -591,51 +616,56 @@ extern f32 func_0038CF38(S_4E56A8vec *a, S_4E56A8vec *b);
 extern f32 func_0038D160(f32 a, f32 b);
 extern f32 func_0038DBA0(f32 a, f32 b);
 extern s32 func_003C4B50(S_4E56A8m *m);
-f32 func_L01_004E9470(S_4E56A8m *m, f32 a, f32 b, f32 c, f32 d, s32 *out) {
+/* Scores one auto-aim target from the third-person view; lower is better. The score is the
+   distance from the hero plus that distance times the yaw off the aim direction, and *rejected
+   is set when the target is beyond the range, cone or rise. In hero states 1 and 29 the angles
+   are also measured from the camera. 80% of the range is added when func_003C4B50 accepts the
+   target or its class byte is 22. */
+f32 func_L01_004E9470(S_4E56A8m *moby, f32 aim_yaw, f32 range, f32 cone, f32 rise, s32 *rejected) {
     S_4E56A8g *g;
-    S_4E56A8vec p;
-    f32 dist;
-    f32 yaw;
-    f32 lim;
+    S_4E56A8vec position;
+    f32 distance;
+    f32 yaw_off;
+    f32 angle;
     f32 pitch;
     f32 t;
-    f32 res;
+    f32 score;
 
-    *out = 0;
-    p = (*(S_4E56A8vec *)&D_001A4C60);
+    *rejected = 0;
+    position = (*(S_4E56A8vec *)&D_001A4C60);
     g = (S_4E56A8g *)((u8 *)&(*(S_4E56A8vec *)&D_001A4C60) - 0x80);
     if (g->x25C4 == 20) {
-        p.z = g->x338;
+        position.z = g->x338;
     }
-    dist = func_0038CF00(&p, &m->x10);
-    if (b < dist) {
-        *out = 1;
+    distance = func_0038CF00(&position, &moby->x10);
+    if (range < distance) {
+        *rejected = 1;
     }
-    yaw = func_0038DBA0(func_0038D160(m->x10.x - p.x, m->x10.y - p.y), a);
-    lim = yaw;
-    pitch = func_0038DBA0(func_0038D160(func_0038CF38(&p, &m->x10), m->x10.z - p.z), 0.0f);
+    yaw_off = func_0038DBA0(func_0038D160(moby->x10.x - position.x, moby->x10.y - position.y), aim_yaw);
+    angle = yaw_off;
+    pitch = func_0038DBA0(func_0038D160(func_0038CF38(&position, &moby->x10), moby->x10.z - position.z), 0.0f);
     if (g->x25C4 == 1 || g->x25C4 == 29) {
-        t = func_0038DBA0(func_0038D160(m->x10.x - D_L01_001E2A40.x0.x, m->x10.y - D_L01_001E2A40.x0.y), D_L01_001E2A40.x18);
-        pitch = func_0038DBA0(func_0038D160(func_0038CF38(&D_L01_001E2A40.x0, &m->x10), m->x10.z - D_L01_001E2A40.x0.z), -D_L01_001E2A40.x14);
-        lim = pitch;
-        yaw = t + pitch;
+        t = func_0038DBA0(func_0038D160(moby->x10.x - D_L01_001E2A40.x0.x, moby->x10.y - D_L01_001E2A40.x0.y), D_L01_001E2A40.x18);
+        pitch = func_0038DBA0(func_0038D160(func_0038CF38(&D_L01_001E2A40.x0, &moby->x10), moby->x10.z - D_L01_001E2A40.x0.z), -D_L01_001E2A40.x14);
+        angle = pitch;
+        yaw_off = t + pitch;
         if (pitch < t) {
-            lim = t;
+            angle = t;
         }
     }
-    if (0.0f < c && c < lim) {
-        *out = 1;
+    if (0.0f < cone && cone < angle) {
+        *rejected = 1;
     }
-    if (0.0f < d && d < pitch) {
-        *out = 1;
+    if (0.0f < rise && rise < pitch) {
+        *rejected = 1;
     }
-    res = dist + yaw * dist;
-    if (func_003C4B50(m) != 0) {
-        res += b * 0.8f;
-    } else if (m != 0 && m->x24 != 0 && m->x24->x46 == 22) {
-        res += b * 0.8f;
+    score = distance + yaw_off * distance;
+    if (func_003C4B50(moby) != 0) {
+        score += range * 0.8f;
+    } else if (moby != 0 && moby->x24 != 0 && moby->x24->x46 == 22) {
+        score += range * 0.8f;
     }
-    return res;
+    return score;
 }
 /* localdecomp:end func_L01_004E9470 */
 
@@ -753,6 +783,7 @@ next:
 /* localdecomp:end func_L01_004E9980 */
 
 /* localdecomp:start func_L01_004E9BB0 */
+/* Returns sequence 0x60, 0x5E or 0x5C for values 1, 2 and 3, and 0 for anything else. */
 s32 func_L01_004E9BB0(s32 value) {
     switch (value) {
     case 1: return 0x60;
@@ -770,34 +801,38 @@ extern void func_L01_00439D70(M004E9888 *, s32 *);
 extern void func_L01_00439E10(u8 *, u8 *);
 extern f32 func_L01_004396C0(u8 *);
 typedef struct { u8 *m; s32 keep; f32 target; f32 out; } E_4E9C08;
-void func_L01_004E9C08(E_4E9C08 *arr, s32 n) {
+/* Updates an array of animation layers on the hero's moby. A layer flagged at +0x34 fades out by
+   0.12 a frame and is freed at zero; the others move their weight towards the entry's target and
+   are updated. Each result of func_L01_004396C0 is stored in the entry; when the entry has keep
+   clear, its layer starts fading once bit 1 of the layer byte +5 is set. */
+void func_L01_004E9C08(E_4E9C08 *entries, s32 count) {
     s32 i = 0;
-    u8 *h;
-    E_4E9C08 *e;
-    if (n > i) {
-        h = D_001A4BE0;
-        e = arr;
+    u8 *hero;
+    E_4E9C08 *entry;
+    if (count > i) {
+        hero = D_001A4BE0;
+        entry = entries;
         do {
-            u8 *m = e->m;
-            if (m != 0 && *(s32 *)(m + 0x34) != 0) {
-                if (func_003C4138((f32 *)(m + 8), 0.0f, 0.120000005f) == 0.0f) {
-                    func_L01_00439D70(*(M004E9888 **)(h + 0x25C0), (s32 *)e);
+            u8 *layer = entry->m;
+            if (layer != 0 && *(s32 *)(layer + 0x34) != 0) {
+                if (func_003C4138((f32 *)(layer + 8), 0.0f, 0.120000005f) == 0.0f) {
+                    func_L01_00439D70(*(M004E9888 **)(hero + 0x25C0), (s32 *)entry);
                 }
             }
-            if (e->m != 0) {
-                if (*(s32 *)(m + 0x34) == 0) {
-                    func_003C4138((f32 *)(m + 8), e->target, 0.3f);
+            if (entry->m != 0) {
+                if (*(s32 *)(layer + 0x34) == 0) {
+                    func_003C4138((f32 *)(layer + 8), entry->target, 0.3f);
                 }
-                func_L01_00439E10(*(u8 **)(h + 0x25C0), m);
-                e->out = func_L01_004396C0(m);
-                if (e->keep == 0 && (*(u8 *)(m + 5) & 2)) {
-                    *(s32 *)(m + 0x34) = 1;
-                    *(s32 *)(m + 0x28) = 0;
+                func_L01_00439E10(*(u8 **)(hero + 0x25C0), layer);
+                entry->out = func_L01_004396C0(layer);
+                if (entry->keep == 0 && (*(u8 *)(layer + 5) & 2)) {
+                    *(s32 *)(layer + 0x34) = 1;
+                    *(s32 *)(layer + 0x28) = 0;
                 }
             }
             i++;
-            e++;
-        } while (i < n);
+            entry++;
+        } while (i < count);
     }
 }
 /* localdecomp:end func_L01_004E9C08 */
@@ -818,52 +853,56 @@ extern void func_L01_0043A250(u8 *, u8 *, s32, s32, s32, s32);
 extern void func_L01_00439E10(u8 *, u8 *);
 extern f32 func_003C4138(f32 *, f32, f32);
 
+/* Keeps an extra animation layer (hero +0xE80) on the hero's moby. It is wanted, with a sequence
+   that depends on the reason, while he has an object at +0x27FC with a damage record, a nonzero
+   halfword at +0x1FC, low health, or a held gun (items 16, 17, 47, 71 and 119) is firing; it
+   fades in to its weight and fades out and is freed otherwise. */
 void func_L01_004E9D40(void)
 {
-    s32 enabled = 0;
-    s32 id = 0;
-    s32 mode;
-    f32 opacity = 1.0f;
-    u8 *data;
-    u8 *overlay;
+    s32 wanted = 0;
+    s32 sequence = 0;
+    s32 item;
+    f32 weight = 1.0f;
+    u8 *damage_record;
+    u8 *layer;
 
     if ((*(G_004E9D40 *)&D_001A4BE0).obj27FC) {
-        data = func_00382348((*(G_004E9D40 *)&D_001A4BE0).obj27FC);
-        if (data) {
-            enabled = 1;
-            id = 0x60;
-            if (data[0x2C]) {
-                id = func_L01_004E9BB0(data[0x2C]);
+        damage_record = func_00382348((*(G_004E9D40 *)&D_001A4BE0).obj27FC);
+        if (damage_record) {
+            wanted = 1;
+            sequence = 0x60;
+            if (damage_record[0x2C]) {
+                sequence = func_L01_004E9BB0(damage_record[0x2C]);
                 if ((*(G_004E9D40 *)&D_001A4BE0).w25CC == 1) {
-                    opacity = 0.7f;
+                    weight = 0.7f;
                 }
             }
         }
     }
     if ((*(G_004E9D40 *)&D_001A4BE0).h1FC) {
-        enabled = 1;
-        id = func_L01_004E9BB0((*(G_004E9D40 *)&D_001A4BE0).h287C);
+        wanted = 1;
+        sequence = func_L01_004E9BB0((*(G_004E9D40 *)&D_001A4BE0).h287C);
     }
     if (func_L01_004DFD60()) {
         s32 anim = (*(G_004E9D40 *)&D_001A4BE0).res25C0[0x43];
-        enabled = 1;
+        wanted = 1;
         if (anim == 0x4A || anim == 0x66 || anim == 0x4E) {
             if (!(*(G_004E9D40 *)&D_001A4BE0).wC0C) {
-                enabled = 0;
+                wanted = 0;
             }
         }
-        opacity = 0.8f;
-        id = 0x62;
+        weight = 0.8f;
+        sequence = 0x62;
     }
-    mode = func_L01_004E9238(0);
-    if (mode == 0x2F || mode == 0x10 || mode == 0x11 || mode == 0x47 || mode == 0x77) {
+    item = func_L01_004E9238(0);
+    if (item == 0x2F || item == 0x10 || item == 0x11 || item == 0x47 || item == 0x77) {
         if ((*(G_004E9D40 *)&D_001A4BE0).b25E9) {
-            enabled = 1;
-            opacity = 0.8f;
-            id = 0x5D;
+            wanted = 1;
+            weight = 0.8f;
+            sequence = 0x5D;
         }
     }
-    if (enabled) {
+    if (wanted) {
         if (!(*(G_004E9D40 *)&D_001A4BE0).overlayE80) {
             (*(G_004E9D40 *)&D_001A4BE0).overlayE80 = func_L01_00439CB8((*(G_004E9D40 *)&D_001A4BE0).res25C0, 0x18, D_L01_001DBDA8, 0x840);
             *(s32 *)((*(G_004E9D40 *)&D_001A4BE0).overlayE80 + 8) = 0;
@@ -876,18 +915,18 @@ void func_L01_004E9D40(void)
             func_L01_00439D70((M004E9888 *)(*(G_004E9D40 *)&D_001A4BE0).res25C0, (s32 *)&(*(G_004E9D40 *)&D_001A4BE0).overlayE80);
         }
     }
-    overlay = (*(G_004E9D40 *)&D_001A4BE0).overlayE80;
-    if (!overlay) {
+    layer = (*(G_004E9D40 *)&D_001A4BE0).overlayE80;
+    if (!layer) {
         return;
     }
-    if (!enabled) {
+    if (!wanted) {
         return;
     }
-    func_003C4138((f32 *)(overlay + 8), opacity, 0.060000002f);
+    func_003C4138((f32 *)(layer + 8), weight, 0.060000002f);
     *(u8 **)((*(G_004E9D40 *)&D_001A4BE0).overlayE80 + 0x38) = D_L01_00253480;
     *(u8 **)((*(G_004E9D40 *)&D_001A4BE0).overlayE80 + 0x3C) = D_L01_00253480 + 0x600;
-    if ((*(G_004E9D40 *)&D_001A4BE0).overlayE80[0x23] != id) {
-        func_L01_0043A250((*(G_004E9D40 *)&D_001A4BE0).res25C0, (*(G_004E9D40 *)&D_001A4BE0).overlayE80, id, 0, 10, 1);
+    if ((*(G_004E9D40 *)&D_001A4BE0).overlayE80[0x23] != sequence) {
+        func_L01_0043A250((*(G_004E9D40 *)&D_001A4BE0).res25C0, (*(G_004E9D40 *)&D_001A4BE0).overlayE80, sequence, 0, 10, 1);
     }
     func_L01_00439E10((*(G_004E9D40 *)&D_001A4BE0).res25C0, (*(G_004E9D40 *)&D_001A4BE0).overlayE80);
 }
@@ -928,9 +967,13 @@ typedef struct {
     u8 pad62c[0x694 - 0x62C]; f32 f694; u8 pad698[0x6D4 - 0x698]; f32 f6d4, f6d8;
 } Springs_4E9FB0;
 
+/* Updates the two arm hold layers each frame: the right arm's for hold type 1 or 2 and the
+   left's for 2. A layer follows the hero moby's sequence, keyframes and progress, blends between
+   sequences, and lifts the clavicle springs for the sequences hero_arms_rest lists. Layers fade
+   out and are freed when not wanted. */
 void func_L01_004E9FB0(void)
 {
-    s32 i, j, enabled, different, active; struct { s16 v; } transition; f32 amount;
+    s32 i, j, wanted, sequence_changed, arms_rest; struct { s16 v; } transition; f32 lift;
     Slot_4E9FB0 *p;
     for (i = 0; i < 2; i++) {
         State_4E9FB0 *g = (State_4E9FB0 *)D_001A4BE0;
@@ -939,14 +982,14 @@ void func_L01_004E9FB0(void)
             if (func_003C4138(&t0->opacity, 0.0f, 0.120000005f) == 0.0f)
                 func_L01_00439D70((M004E9888 *)g->f25C0, (s32 *)&((State_4E9FB0 *)D_001A4BE0)->slots[i]);
         } else {
-            enabled = 0;
-            if (g->f25EC && (i == 0 || g->f25EC == 2)) enabled = 1;
+            wanted = 0;
+            if (g->f25EC && (i == 0 || g->f25EC == 2)) wanted = 1;
             { State_4E9FB0 *k = (State_4E9FB0 *)D_001A4BE0;
             if (k->f25F0) {
-                enabled = 0;
+                wanted = 0;
                 if (((State_4E9FB0 *)D_001A4BE0)->slots[i]) ((State_4E9FB0 *)D_001A4BE0)->slots[i]->destroy = 1;
             } }
-            if (enabled) {
+            if (wanted) {
                 State_4E9FB0 *h = (State_4E9FB0 *)D_001A4BE0;
                 if (!((State_4E9FB0 *)D_001A4BE0)->slots[i]) {
                     ((State_4E9FB0 *)D_001A4BE0)->slots[i] = (Slot_4E9FB0 *)func_L01_00439CB8(h->f25C0, D_L01_001DBD48[i], D_L01_001DBDA0[i], 0x3C0);
@@ -963,27 +1006,27 @@ void func_L01_004E9FB0(void)
         {
         State_4E9FB0 *h = (State_4E9FB0 *)D_001A4BE0;
         p = ((State_4E9FB0 *)D_001A4BE0)->slots[i]; if (!p) continue;
-        different = h->f25C0->modes[0] != h->f25C0->modes[1];
+        sequence_changed = h->f25C0->modes[0] != h->f25C0->modes[1];
         if (h->fE78 && !h->fE84)
             func_003C4138(&p->opacity, 0.0f, 0.18f);
         else if (!p->destroy) func_003C4138(&p->opacity, 1.0f, 0.3f);
         transition.v = 0;
-        if (different && ((State_4E9FB0 *)D_001A4BE0)->fC0C &&
+        if (sequence_changed && ((State_4E9FB0 *)D_001A4BE0)->fC0C &&
             func_L01_004DFE80(p->modes[1]) != func_L01_004DFE80(((State_4E9FB0 *)D_001A4BE0)->f25C0->modes[1]))
             transition.v = p->modes[0] != p->modes[1];
         p->transition = transition.v;
-        active = func_L01_004E9370(g->f25C0->modes[1], &amount);
-        if (active || p->active) {
-            if (amount != 0.0f) {
+        arms_rest = func_L01_004E9370(g->f25C0->modes[1], &lift);
+        if (arms_rest || p->active) {
+            if (lift != 0.0f) {
                 ((Springs_4E9FB0 *)D_L01_002F4540)->f6d4 = 0.072000004f; ((Springs_4E9FB0 *)D_L01_002F4540)->f6d8 = 0.43200004f;
-                ((Springs_4E9FB0 *)D_L01_002F4540)->f694 = amount; ((Springs_4E9FB0 *)D_L01_002F4540)->f5e4 = amount;
+                ((Springs_4E9FB0 *)D_L01_002F4540)->f694 = lift; ((Springs_4E9FB0 *)D_L01_002F4540)->f5e4 = lift;
                 ((Springs_4E9FB0 *)D_L01_002F4540)->f624 = 0.072000004f; ((Springs_4E9FB0 *)D_L01_002F4540)->f628 = 0.43200004f;
             }
-            if (active && (!p->active || p->modes[1])) {
+            if (arms_rest && (!p->active || p->modes[1])) {
                 if (p->modes[0] == p->modes[1] || p->progress > 0.5f) { p->modes[0] = p->modes[1]; p->ids[0] = p->ids[1]; }
                 { u8 v = 1; p->active = v; p->speed = 0.083333336f; p->progress = 0.0f; v = 0; p->modes[1] = v; p->ids[1] = 0; p->scale = 1.0f; p->fading = 0; }
             }
-            if (!active) {
+            if (!arms_rest) {
                 if (!p->fading) {
                     p->modes[1] = func_L01_004E9358((u8 *)g->f25C0, g->f25C0->modes[1]);
                     p->fading = 1; p->ids[1] = 0; p->progress = 0; p->scale = 0;
@@ -1001,14 +1044,14 @@ void func_L01_004E9FB0(void)
             func_L01_00439E10((u8 *)g->f25C0, (u8 *)p);
         } else {
             if (!p->transition) for (j = 0; j < 2; j++) {
-                if (different && j != 1) continue;
+                if (sequence_changed && j != 1) continue;
                 p->modes[j] = func_L01_004E9358((u8 *)((State_4E9FB0 *)D_001A4BE0)->f25C0, ((State_4E9FB0 *)D_001A4BE0)->f25C0->modes[j]);
             }
             if (p->transition) {
                 p->progress += 0.18f;
                 if (p->progress >= 1.0f) { p->modes[0] = p->modes[1]; p->ids[0] = p->ids[1]; p->transition = 0; }
             } else {
-                if (!different) {
+                if (!sequence_changed) {
                     p->ids[0] = g->f25C0->ids[0];
                     p->ids[1] = g->f25C0->ids[1];
                     p->progress = g->f25C0->progress;
@@ -1043,34 +1086,36 @@ extern s32 func_L01_004E9238();
 extern u8 *func_L01_00439CB8(void *, s32, s32, s32);
 extern void func_L01_0043A1E8(void *, u8 *, s32, s32, s32, s32);
 
+/* Starts the arms-only firing layers again, one or two for two-handed items, when a held gun is
+   firing. Does nothing unless the first argument is 0 and the second is nonzero. */
 void func_L01_004EA638(s32 arg0, s32 arg1) {
-    s32 id, i;
+    s32 sequence, i;
 
     if (((S_004EA638 *)D_001A4BE0)->disabled || !((S_004EA638 *)D_001A4BE0)->enabled ||
         !((S_004EA638 *)D_001A4BE0)->active || arg0 || !arg1)
         return;
 
-    id = ((Def_004EA7D8 *)((u8 *)D_L01_002C5600 + D_001425C0[func_L01_004E9238(0)] * 0xF0))->held;
-    if (id == -1)
+    sequence = ((Def_004EA7D8 *)((u8 *)D_L01_002C5600 + D_001425C0[func_L01_004E9238(0)] * 0xF0))->held;
+    if (sequence == -1)
         return;
 
     for (i = 0; i < 2; i++) {
-        u8 *object;
+        u8 *layer;
 
         if (((S_004EA638 *)D_001A4BE0)->objects[i])
             continue;
         if (i == 1 && ((S_004EA638 *)D_001A4BE0)->mode != 2)
             break;
 
-        object = func_L01_00439CB8(((S_004EA638 *)D_001A4BE0)->resource, D_L01_001DBD48[i], D_L01_001DBDA0[i], 0x3C0);
-        ((S_004EA638 *)D_001A4BE0)->objects[i] = object;
-        if (object) {
+        layer = func_L01_00439CB8(((S_004EA638 *)D_001A4BE0)->resource, D_L01_001DBD48[i], D_L01_001DBDA0[i], 0x3C0);
+        ((S_004EA638 *)D_001A4BE0)->objects[i] = layer;
+        if (layer) {
             ((S_004EA638 *)D_001A4BE0)->pending = 0;
-            *(s32 *)(object + 8) = 0;
-            *(u8 **)(object + 0x38) = D_L01_00255880[i].first;
-            *(u8 **)(object + 0x3C) = D_L01_00255880[i].second;
-            func_L01_0043A1E8(((S_004EA638 *)D_001A4BE0)->resource, object, id, 0, 12, 1);
-            *(f32 *)(object + 0x28) = 1.0f;
+            *(s32 *)(layer + 8) = 0;
+            *(u8 **)(layer + 0x38) = D_L01_00255880[i].first;
+            *(u8 **)(layer + 0x3C) = D_L01_00255880[i].second;
+            func_L01_0043A1E8(((S_004EA638 *)D_001A4BE0)->resource, layer, sequence, 0, 12, 1);
+            *(f32 *)(layer + 0x28) = 1.0f;
         }
     }
 }
@@ -1096,57 +1141,60 @@ extern void func_L01_00439D70(M004E9888 *, s32 *);
 extern u8 *func_L01_00439CB8(void *, s32, s32, s32);
 extern void func_L01_0043A1E8(void *, u8 *, s32, s32, s32, s32);
 
+/* Starts firing the given item, or the one in the hand for -1: sets the firing flags and plays
+   its firing animation on the whole body when standing still enough, else on the arm layers only
+   (two for a two-handed item). */
 void func_L01_004EA7D8(s32 item)
 {
-    s32 duration, primary, held, blendDuration, i;
-    Slot_004EA7D8 *slot;
-    Def_004EA7D8 *def;
+    s32 blend_ticks, body_sequence, arms_sequence, layer_blend_ticks, i;
+    Slot_004EA7D8 *layer;
+    Def_004EA7D8 *row;
 
     if (item == -1)
         item = func_L01_004E9238(0);
     if (item == -1 || item == 0)
         return;
     ((Anim_004EA7D8 *)D_001A4BE0)->item = item;
-    def = &D_L01_002C5600[D_001425C0[item]];
-    primary = def->primary;
-    held = def->held;
+    row = &D_L01_002C5600[D_001425C0[item]];
+    body_sequence = row->primary;
+    arms_sequence = row->held;
     if (((Anim_004EA7D8 *)D_001A4BE0)->controlMode == 12)
-        held = def->alternate;
+        arms_sequence = row->alternate;
     ((Anim_004EA7D8 *)D_001A4BE0)->active = 1;
-    { s32 flags = def->flags; ((Anim_004EA7D8 *)D_001A4BE0)->flags = flags; }
-    duration = -1;
+    { s32 flags = row->flags; ((Anim_004EA7D8 *)D_001A4BE0)->flags = flags; }
+    blend_ticks = -1;
     if (D_L01_002C5600[D_001425C0[item]].category == 0)
-        duration = 9;
-    else if (primary == 0x31 || item == 0x12 || item == 0x27)
-        duration = 2;
+        blend_ticks = 9;
+    else if (body_sequence == 0x31 || item == 0x12 || item == 0x27)
+        blend_ticks = 2;
     else if (item == 0x2F)
-        duration = 4;
-    blendDuration = duration;
-    if (blendDuration < 0)
-        blendDuration = 9;
+        blend_ticks = 4;
+    layer_blend_ticks = blend_ticks;
+    if (layer_blend_ticks < 0)
+        layer_blend_ticks = 9;
     func_L01_004E67C0();
     { s32 t = func_00382498(75, 100); ((Anim_004EA7D8 *)D_001A4BE0)->idleTimer = t; }
     if (((Anim_004EA7D8 *)D_001A4BE0)->controlMode == 0 && ((Anim_004EA7D8 *)D_001A4BE0)->suppressed == 0) {
         if (D_001439F4[0] != 1 || fabs_asm(((Anim_004EA7D8 *)D_001A4BE0)->stick) < 0.17453292f) {
-            ((Anim_004EA7D8 *)D_001A4BE0)->animation = primary;
-            func_L01_0050FB40(primary, 0, (f32)duration);
+            ((Anim_004EA7D8 *)D_001A4BE0)->animation = body_sequence;
+            func_L01_0050FB40(body_sequence, 0, (f32)blend_ticks);
             return;
         }
     }
-    if (held == -1)
+    if (arms_sequence == -1)
         return;
     for (i = 0; i < 2 && (i != 1 || ((Anim_004EA7D8 *)D_001A4BE0)->dual == 2); i++) {
         if (((Anim_004EA7D8 *)D_001A4BE0)->slots[i])
             func_L01_00439D70((M004E9888 *)((Anim_004EA7D8 *)D_001A4BE0)->moby, &((Anim_004EA7D8 *)D_001A4BE0)->slots[i]);
-        slot = (Slot_004EA7D8 *)func_L01_00439CB8((void *)((Anim_004EA7D8 *)D_001A4BE0)->moby, D_L01_001DBD48[i], D_L01_001DBDA0[i], 0x3C0);
-        ((Anim_004EA7D8 *)D_001A4BE0)->slots[i] = (s32)slot;
-        if (slot) {
-            ((Anim_004EA7D8 *)D_001A4BE0)->animation = held;
+        layer = (Slot_004EA7D8 *)func_L01_00439CB8((void *)((Anim_004EA7D8 *)D_001A4BE0)->moby, D_L01_001DBD48[i], D_L01_001DBDA0[i], 0x3C0);
+        ((Anim_004EA7D8 *)D_001A4BE0)->slots[i] = (s32)layer;
+        if (layer) {
+            ((Anim_004EA7D8 *)D_001A4BE0)->animation = arms_sequence;
             ((Anim_004EA7D8 *)D_001A4BE0)->cancel = 0;
-            slot->weight = 1.0f;
-            slot->first = D_L01_00255880[i].first;
-            slot->second = D_L01_00255880[i].second;
-            func_L01_0043A1E8((void *)((Anim_004EA7D8 *)D_001A4BE0)->moby, (u8 *)slot, ((Anim_004EA7D8 *)D_001A4BE0)->animation, 0, blendDuration, 1);
+            layer->weight = 1.0f;
+            layer->first = D_L01_00255880[i].first;
+            layer->second = D_L01_00255880[i].second;
+            func_L01_0043A1E8((void *)((Anim_004EA7D8 *)D_001A4BE0)->moby, (u8 *)layer, ((Anim_004EA7D8 *)D_001A4BE0)->animation, 0, layer_blend_ticks, 1);
         }
     }
 }
@@ -1157,22 +1205,24 @@ extern u8 D_001A4BE0[];
 extern s32 func_L01_004DFDB0(s32);
 extern void func_L01_0050FB40(s32, s32, f32);
 
+/* Ends firing: fades the arm layers out, or puts the idle sequence back on the body, and clears
+   the firing and held-firing flags. */
 void func_L01_004EAA80(void)
 {
-    u8 *g = D_001A4BE0;
-    u8 *h;
+    u8 *hero = D_001A4BE0;
+    u8 *hero_after;
 
-    if (g[9705] == 0) {
+    if (hero[9705] == 0) {
         return;
     }
-    if (*(s32 *)(g + 3704) != 0) {
-        *(s32 *)(g + 3716) = 1;
-    } else if (*(s32 *)(g + 9668) == 0 && (*(u8 **)(g + 9664))[67] == *(s32 *)(g + 10288)) {
+    if (*(s32 *)(hero + 3704) != 0) {
+        *(s32 *)(hero + 3716) = 1;
+    } else if (*(s32 *)(hero + 9668) == 0 && (*(u8 **)(hero + 9664))[67] == *(s32 *)(hero + 10288)) {
         func_L01_0050FB40(func_L01_004DFDB0(0), 0, -2.0f);
     }
-    h = D_001A4BE0;
-    h[9705] = 0;
-    h[9707] = 0;
+    hero_after = D_001A4BE0;
+    hero_after[9705] = 0;
+    hero_after[9707] = 0;
 }
 /* localdecomp:end func_L01_004EAA80 */
 
@@ -1339,6 +1389,8 @@ void func_L01_004EAB10(void) {
 extern void func_L01_004E9FB0(void);
 extern void func_L01_004EAB10();
 extern void func_L01_004E9D40();
+/* Runs the hero's per-frame hand work: the arm hold layers, the gun firing update and the extra
+   animation layer. */
 void func_L01_004EAEE8(void) {
     func_L01_004E9FB0();
     func_L01_004EAB10();
@@ -1490,23 +1542,23 @@ extern s32 func_00381CB0(void);
  * 2-word arrays so gcc keeps their stores out of delay slots, as retail does. */
 void func_L01_004EAF18(void)
 {
-    s32 g, item, back, flag17, i, cls;
-    M_4EAF18 *m1, *m2, *m3, *m4, *m5, *m6, *m7, *m8, *m9, *m10;
+    s32 equipped, item, back, hide_armor, i, moby_class;
+    M_4EAF18 *hand_moby, *pack_moby, *clank_moby, *suit_moby, *boot_moby, *second_boot_moby, *item5_moby, *item26_moby, *item32_moby, *item30_moby;
 
     if (((H_4EAF18 *)D_001A4BE0)->hand_moby == 0 && D_L01_001DF948 > ((H_4EAF18 *)D_001A4BE0)->w1214) {
         if (((H_4EAF18 *)D_001A4BE0)->w25F8 == 0 || ((H_4EAF18 *)D_001A4BE0)->w25F8 == ((H_4EAF18 *)D_001A4BE0)->w2614) {
             item = ((H_4EAF18 *)D_001A4BE0)->w2614;
             if (item == 0) {
-                if (((P_4EAF18 *)D_00142660)->b30 != 0 || (g = D_001D4C40[0]) == 0) {
+                if (((P_4EAF18 *)D_00142660)->b30 != 0 || (equipped = D_001D4C40[0]) == 0) {
                     item = 9;
                 } else {
-                    item = g;
+                    item = equipped;
                 }
             }
-            cls = ((R_4EAF18 *)D_L01_002C5600)[D_001425C0[item]].class_a;
-            if (!(D_L01_001FDBD0[cls] != 0xFF && D_L01_001FD180[D_L01_001FDBD0[cls]] != 0)) {
+            moby_class = ((R_4EAF18 *)D_L01_002C5600)[D_001425C0[item]].class_a;
+            if (!(D_L01_001FDBD0[moby_class] != 0xFF && D_L01_001FD180[D_L01_001FDBD0[moby_class]] != 0)) {
                 for (i = 0; i < 48; i++) {
-                    if (D_00160C40[0].e[i].cls == cls) {
+                    if (D_00160C40[0].e[i].cls == moby_class) {
                         break;
                     }
                 }
@@ -1523,15 +1575,15 @@ void func_L01_004EAF18(void)
                 D_001A6A10[i].h_a0 = -1;
             }
             ((H_4EAF18 *)D_001A4BE0)->held_item = item;
-            m1 = (M_4EAF18 *)func_003C24B0(((R_4EAF18 *)D_L01_002C5600)[D_001425C0[item]].class_a, 0x80);
-            if (m1 != 0) {
-                m1->draw_dist = 0x20;
-                m1->drawn = 1;
-                m1->d38 = *(s64_4EAF18 *)(((H_4EAF18 *)D_001A4BE0)->hero_moby + 0x38);
-                if (m1->cls != 0 && ((C_4EAF18 *)m1->cls)->metal != 0) {
-                    m1->b63 = 0x10;
+            hand_moby = (M_4EAF18 *)func_003C24B0(((R_4EAF18 *)D_L01_002C5600)[D_001425C0[item]].class_a, 0x80);
+            if (hand_moby != 0) {
+                hand_moby->draw_dist = 0x20;
+                hand_moby->drawn = 1;
+                hand_moby->d38 = *(s64_4EAF18 *)(((H_4EAF18 *)D_001A4BE0)->hero_moby + 0x38);
+                if (hand_moby->cls != 0 && ((C_4EAF18 *)hand_moby->cls)->metal != 0) {
+                    hand_moby->b63 = 0x10;
                 }
-                ((H_4EAF18 *)D_001A4BE0)->hand_moby = (u8 *)m1;
+                ((H_4EAF18 *)D_001A4BE0)->hand_moby = (u8 *)hand_moby;
                 ((H_4EAF18 *)D_001A4BE0)->b1218 = 0;
                 ((H_4EAF18 *)D_001A4BE0)->hand_state = 2;
                 if (((R_4EAF18 *)D_L01_002C5600)[D_001425C0[item]].max_ammo != 0 && D_001427F0[item] == 0) {
@@ -1540,7 +1592,7 @@ void func_L01_004EAF18(void)
                 if (item == 9) {
                     ((H_4EAF18 *)D_001A4BE0)->fire_button = 0x80;
                     ((H_4EAF18 *)D_001A4BE0)->hand_state = 2;
-                    func_003C3A10((u8 *)m1, 1, 0, 1);
+                    func_003C3A10((u8 *)hand_moby, 1, 0, 1);
                 } else {
                     ((H_4EAF18 *)D_001A4BE0)->fire_button = 0x20;
                 }
@@ -1561,18 +1613,18 @@ void func_L01_004EAF18(void)
             }
         }
         ((H_4EAF18 *)D_001A4BE0)->back_item = back;
-        m2 = (M_4EAF18 *)func_003C24B0(((R_4EAF18 *)D_L01_002C5600)[D_001425C0[back]].class_a, 0x80);
-        if (m2 != 0) {
-            m2->draw_dist = 0x20;
-            m2->drawn = 1;
-            m2->d38 = *(s64_4EAF18 *)(((H_4EAF18 *)D_001A4BE0)->hero_moby + 0x38);
-            if (m2->cls != 0 && ((C_4EAF18 *)m2->cls)->metal != 0) {
-                m2->b63 = 0x10;
+        pack_moby = (M_4EAF18 *)func_003C24B0(((R_4EAF18 *)D_L01_002C5600)[D_001425C0[back]].class_a, 0x80);
+        if (pack_moby != 0) {
+            pack_moby->draw_dist = 0x20;
+            pack_moby->drawn = 1;
+            pack_moby->d38 = *(s64_4EAF18 *)(((H_4EAF18 *)D_001A4BE0)->hero_moby + 0x38);
+            if (pack_moby->cls != 0 && ((C_4EAF18 *)pack_moby->cls)->metal != 0) {
+                pack_moby->b63 = 0x10;
             }
             ((H_4EAF18 *)D_001A4BE0)->back_state = 2;
-            ((H_4EAF18 *)D_001A4BE0)->back_pack = (u8 *)m2;
+            ((H_4EAF18 *)D_001A4BE0)->back_pack = (u8 *)pack_moby;
             if (((H_4EAF18 *)D_001A4BE0)->h2884 != 0) {
-                m2->mode |= 0x41;
+                pack_moby->mode |= 0x41;
             }
             if (((H_4EAF18 *)D_001A4BE0)->h2884 == 0 && ((H_4EAF18 *)D_001A4BE0)->back_item == 3) {
                 func_L01_002FC8A8(0);
@@ -1582,55 +1634,55 @@ void func_L01_004EAF18(void)
     }
 
     if (((H_4EAF18 *)D_001A4BE0)->back_clank == 0) {
-        m3 = (M_4EAF18 *)func_003C24B0(((R_4EAF18 *)D_L01_002C5600)[D_001425C0[1]].class_a, 0x80);
-        if (m3 != 0) {
-            m3->draw_dist = 0x20;
-            m3->drawn = 1;
-            m3->d38 = *(s64_4EAF18 *)(((H_4EAF18 *)D_001A4BE0)->hero_moby + 0x38);
-            if (m3->cls != 0 && ((C_4EAF18 *)m3->cls)->metal != 0) {
-                m3->b63 = 0x10;
+        clank_moby = (M_4EAF18 *)func_003C24B0(((R_4EAF18 *)D_L01_002C5600)[D_001425C0[1]].class_a, 0x80);
+        if (clank_moby != 0) {
+            clank_moby->draw_dist = 0x20;
+            clank_moby->drawn = 1;
+            clank_moby->d38 = *(s64_4EAF18 *)(((H_4EAF18 *)D_001A4BE0)->hero_moby + 0x38);
+            if (clank_moby->cls != 0 && ((C_4EAF18 *)clank_moby->cls)->metal != 0) {
+                clank_moby->b63 = 0x10;
             }
             ((H_4EAF18 *)D_001A4BE0)->back_state = 2;
-            ((H_4EAF18 *)D_001A4BE0)->back_clank = (u8 *)m3;
+            ((H_4EAF18 *)D_001A4BE0)->back_clank = (u8 *)clank_moby;
             if (((H_4EAF18 *)D_001A4BE0)->h2884 != 0) {
-                m3->mode |= 0x41;
+                clank_moby->mode |= 0x41;
             }
         }
     }
 
-    flag17 = (((P_4EAF18 *)D_00142660)->h40 == 4) || (func_00381CB0() > 0) || (((H_4EAF18 *)D_001A4BE0)->giant_clank != 0);
-    if (((H_4EAF18 *)D_001A4BE0)->p12A0 != 0 && flag17) {
+    hide_armor = (((P_4EAF18 *)D_00142660)->h40 == 4) || (func_00381CB0() > 0) || (((H_4EAF18 *)D_001A4BE0)->giant_clank != 0);
+    if (((H_4EAF18 *)D_001A4BE0)->p12A0 != 0 && hide_armor) {
         func_003C2880((S_4E8698o *)((H_4EAF18 *)D_001A4BE0)->p12A0);
         ((H_4EAF18 *)D_001A4BE0)->p12A0 = 0;
     }
-    if (((H_4EAF18 *)D_001A4BE0)->p12A0 == 0 && !flag17) {
+    if (((H_4EAF18 *)D_001A4BE0)->p12A0 == 0 && !hide_armor) {
         s32 suit = D_001D4C48[0];
         if (suit == 0) {
             suit = 0x17;
         }
         ((H_4EAF18 *)D_001A4BE0)->w12C8 = suit;
-        m4 = (M_4EAF18 *)func_003C24B0(((R_4EAF18 *)D_L01_002C5600)[D_001425C0[suit]].class_a, 0x80);
-        if (m4 != 0) {
-            m4->draw_dist = 0x20;
-            m4->drawn = 1;
-            m4->d38 = *(s64_4EAF18 *)(((H_4EAF18 *)D_001A4BE0)->hero_moby + 0x38);
-            m4->mode |= 2;
-            m4->update = 0;
-            if (m4->cls != 0 && ((C_4EAF18 *)m4->cls)->metal != 0) {
-                m4->b63 = 0x10;
+        suit_moby = (M_4EAF18 *)func_003C24B0(((R_4EAF18 *)D_L01_002C5600)[D_001425C0[suit]].class_a, 0x80);
+        if (suit_moby != 0) {
+            suit_moby->draw_dist = 0x20;
+            suit_moby->drawn = 1;
+            suit_moby->d38 = *(s64_4EAF18 *)(((H_4EAF18 *)D_001A4BE0)->hero_moby + 0x38);
+            suit_moby->mode |= 2;
+            suit_moby->update = 0;
+            if (suit_moby->cls != 0 && ((C_4EAF18 *)suit_moby->cls)->metal != 0) {
+                suit_moby->b63 = 0x10;
             }
-            m4->mode |= 0x800;
+            suit_moby->mode |= 0x800;
             ((H_4EAF18 *)D_001A4BE0)->w12C4 = 2;
-            ((H_4EAF18 *)D_001A4BE0)->p12A0 = (u8 *)m4;
-            m4->armor_tint &= 0x8F;
+            ((H_4EAF18 *)D_001A4BE0)->p12A0 = (u8 *)suit_moby;
+            suit_moby->armor_tint &= 0x8F;
             if ((u32)(((P_4EAF18 *)D_00142660)->w78 - 1) < 3) {
-                m4->armor_tint = (m4->armor_tint & 0x8F) | ((((P_4EAF18 *)D_00142660)->w78 << 4) | -0x80);
+                suit_moby->armor_tint = (suit_moby->armor_tint & 0x8F) | ((((P_4EAF18 *)D_00142660)->w78 << 4) | -0x80);
             }
         }
     }
 
-    flag17 = (((P_4EAF18 *)D_00142660)->h40 == 4) || (func_00381CB0() > 0);
-    if (flag17) {
+    hide_armor = (((P_4EAF18 *)D_00142660)->h40 == 4) || (func_00381CB0() > 0);
+    if (hide_armor) {
         if (((H_4EAF18 *)D_001A4BE0)->p1250 != 0) {
             func_003C2880((S_4E8698o *)((H_4EAF18 *)D_001A4BE0)->p1250);
             ((H_4EAF18 *)D_001A4BE0)->p1250 = 0;
@@ -1640,7 +1692,7 @@ void func_L01_004EAF18(void)
             ((H_4EAF18 *)D_001A4BE0)->p1254 = 0;
         }
     }
-    if (((H_4EAF18 *)D_001A4BE0)->p1250 == 0 && !flag17) {
+    if (((H_4EAF18 *)D_001A4BE0)->p1250 == 0 && !hide_armor) {
         if (D_L01_001DFB40 < 3) {
             ((H_4EAF18 *)D_001A4BE0)->w1278 = ((P_4EAF18 *)D_00142660)->h4C;
             D_001D4C40[1] = ((P_4EAF18 *)D_00142660)->h4C;
@@ -1648,80 +1700,80 @@ void func_L01_004EAF18(void)
             ((H_4EAF18 *)D_001A4BE0)->w1278 = D_001D4C40[1];
         }
         if (((H_4EAF18 *)D_001A4BE0)->w1278 != 0) {
-            m5 = (M_4EAF18 *)func_003C24B0(((R_4EAF18 *)D_L01_002C5600)[D_001425C0[((H_4EAF18 *)D_001A4BE0)->w1278]].class_a, 0x80);
-            if (m5 != 0) {
-                m5->draw_dist = 0x20;
-                m5->drawn = 1;
-                m5->d38 = *(s64_4EAF18 *)(((H_4EAF18 *)D_001A4BE0)->hero_moby + 0x38);
-                m5->update = 0;
-                if (m5->cls != 0 && ((C_4EAF18 *)m5->cls)->metal != 0) {
-                    m5->b63 = 0x10;
+            boot_moby = (M_4EAF18 *)func_003C24B0(((R_4EAF18 *)D_L01_002C5600)[D_001425C0[((H_4EAF18 *)D_001A4BE0)->w1278]].class_a, 0x80);
+            if (boot_moby != 0) {
+                boot_moby->draw_dist = 0x20;
+                boot_moby->drawn = 1;
+                boot_moby->d38 = *(s64_4EAF18 *)(((H_4EAF18 *)D_001A4BE0)->hero_moby + 0x38);
+                boot_moby->update = 0;
+                if (boot_moby->cls != 0 && ((C_4EAF18 *)boot_moby->cls)->metal != 0) {
+                    boot_moby->b63 = 0x10;
                 }
-                ((H_4EAF18 *)D_001A4BE0)->p1250 = (u8 *)m5;
+                ((H_4EAF18 *)D_001A4BE0)->p1250 = (u8 *)boot_moby;
                 ((H_4EAF18 *)D_001A4BE0)->w1274 = 2;
             }
-            m6 = (M_4EAF18 *)func_003C24B0(((R_4EAF18 *)D_L01_002C5600)[D_001425C0[((H_4EAF18 *)D_001A4BE0)->w1278]].class_b, 0x80);
-            if (m6 != 0) {
-                m6->draw_dist = 0x20;
-                m6->drawn = 1;
-                m6->d38 = *(s64_4EAF18 *)(((H_4EAF18 *)D_001A4BE0)->hero_moby + 0x38);
-                m6->update = 0;
-                if (m6->cls != 0 && ((C_4EAF18 *)m6->cls)->metal != 0) {
-                    m6->b63 = 0x10;
+            second_boot_moby = (M_4EAF18 *)func_003C24B0(((R_4EAF18 *)D_L01_002C5600)[D_001425C0[((H_4EAF18 *)D_001A4BE0)->w1278]].class_b, 0x80);
+            if (second_boot_moby != 0) {
+                second_boot_moby->draw_dist = 0x20;
+                second_boot_moby->drawn = 1;
+                second_boot_moby->d38 = *(s64_4EAF18 *)(((H_4EAF18 *)D_001A4BE0)->hero_moby + 0x38);
+                second_boot_moby->update = 0;
+                if (second_boot_moby->cls != 0 && ((C_4EAF18 *)second_boot_moby->cls)->metal != 0) {
+                    second_boot_moby->b63 = 0x10;
                 }
-                ((H_4EAF18 *)D_001A4BE0)->p1254 = (u8 *)m6;
+                ((H_4EAF18 *)D_001A4BE0)->p1254 = (u8 *)second_boot_moby;
                 ((H_4EAF18 *)D_001A4BE0)->w1274 = 2;
             }
         }
     }
 
     if (((H_4EAF18 *)D_001A4BE0)->p1340 == 0 && D_00142CA5[0] != 0) {
-        m7 = (M_4EAF18 *)func_003C24B0(((R_4EAF18 *)D_L01_002C5600)[D_001425C0[5]].class_a, 0x80);
+        item5_moby = (M_4EAF18 *)func_003C24B0(((R_4EAF18 *)D_L01_002C5600)[D_001425C0[5]].class_a, 0x80);
         ((H_4EAF18 *)D_001A4BE0)->w1368 = 5;
-        if (m7 != 0) {
-            m7->draw_dist = 0x20;
-            m7->drawn = 1;
-            m7->d38 = *(s64_4EAF18 *)(((H_4EAF18 *)D_001A4BE0)->hero_moby + 0x38);
-            if (m7->cls != 0 && ((C_4EAF18 *)m7->cls)->metal != 0) {
-                m7->b63 = 0x10;
+        if (item5_moby != 0) {
+            item5_moby->draw_dist = 0x20;
+            item5_moby->drawn = 1;
+            item5_moby->d38 = *(s64_4EAF18 *)(((H_4EAF18 *)D_001A4BE0)->hero_moby + 0x38);
+            if (item5_moby->cls != 0 && ((C_4EAF18 *)item5_moby->cls)->metal != 0) {
+                item5_moby->b63 = 0x10;
             }
-            ((H_4EAF18 *)D_001A4BE0)->p1340 = (u8 *)m7;
+            ((H_4EAF18 *)D_001A4BE0)->p1340 = (u8 *)item5_moby;
             ((H_4EAF18 *)D_001A4BE0)->w1364 = 2;
         }
     }
 
     if (((H_4EAF18 *)D_001A4BE0)->p1344 == 0 && D_00142CBA[0] != 0) {
-        m8 = (M_4EAF18 *)func_003C24B0(((R_4EAF18 *)D_L01_002C5600)[D_001425C0[0x1A]].class_a, 0x80);
+        item26_moby = (M_4EAF18 *)func_003C24B0(((R_4EAF18 *)D_L01_002C5600)[D_001425C0[0x1A]].class_a, 0x80);
         ((H_4EAF18 *)D_001A4BE0)->w1368 = 0x1A;
-        if (m8 != 0) {
-            m8->draw_dist = 0x20;
-            m8->drawn = 1;
-            m8->d38 = *(s64_4EAF18 *)(((H_4EAF18 *)D_001A4BE0)->hero_moby + 0x38);
-            ((H_4EAF18 *)D_001A4BE0)->p1344 = (u8 *)m8;
+        if (item26_moby != 0) {
+            item26_moby->draw_dist = 0x20;
+            item26_moby->drawn = 1;
+            item26_moby->d38 = *(s64_4EAF18 *)(((H_4EAF18 *)D_001A4BE0)->hero_moby + 0x38);
+            ((H_4EAF18 *)D_001A4BE0)->p1344 = (u8 *)item26_moby;
             ((H_4EAF18 *)D_001A4BE0)->w1364 = 2;
         }
     }
 
     if (((H_4EAF18 *)D_001A4BE0)->p1348 == 0 && D_00142CC0[0] != 0) {
-        m9 = (M_4EAF18 *)func_003C24B0(((R_4EAF18 *)D_L01_002C5600)[D_001425C0[0x20]].class_a, 0x80);
+        item32_moby = (M_4EAF18 *)func_003C24B0(((R_4EAF18 *)D_L01_002C5600)[D_001425C0[0x20]].class_a, 0x80);
         ((H_4EAF18 *)D_001A4BE0)->w1368 = 0x20;
-        if (m9 != 0) {
-            m9->draw_dist = 0x20;
-            m9->drawn = 1;
-            m9->d38 = *(s64_4EAF18 *)(((H_4EAF18 *)D_001A4BE0)->hero_moby + 0x38);
-            ((H_4EAF18 *)D_001A4BE0)->p1348 = (u8 *)m9;
+        if (item32_moby != 0) {
+            item32_moby->draw_dist = 0x20;
+            item32_moby->drawn = 1;
+            item32_moby->d38 = *(s64_4EAF18 *)(((H_4EAF18 *)D_001A4BE0)->hero_moby + 0x38);
+            ((H_4EAF18 *)D_001A4BE0)->p1348 = (u8 *)item32_moby;
             ((H_4EAF18 *)D_001A4BE0)->w1364 = 2;
         }
     }
 
     if (((H_4EAF18 *)D_001A4BE0)->p1390 == 0 && D_00142CBE[0] != 0) {
-        m10 = (M_4EAF18 *)func_003C24B0(((R_4EAF18 *)D_L01_002C5600)[D_001425C0[0x1E]].class_a, 0x80);
+        item30_moby = (M_4EAF18 *)func_003C24B0(((R_4EAF18 *)D_L01_002C5600)[D_001425C0[0x1E]].class_a, 0x80);
         ((H_4EAF18 *)D_001A4BE0)->w13B8 = 0x1E;
-        if (m10 != 0) {
-            m10->draw_dist = 0x20;
-            m10->drawn = 1;
-            m10->d38 = *(s64_4EAF18 *)(((H_4EAF18 *)D_001A4BE0)->hero_moby + 0x38);
-            ((H_4EAF18 *)D_001A4BE0)->p1390 = (u8 *)m10;
+        if (item30_moby != 0) {
+            item30_moby->draw_dist = 0x20;
+            item30_moby->drawn = 1;
+            item30_moby->d38 = *(s64_4EAF18 *)(((H_4EAF18 *)D_001A4BE0)->hero_moby + 0x38);
+            ((H_4EAF18 *)D_001A4BE0)->p1390 = (u8 *)item30_moby;
             ((H_4EAF18 *)D_001A4BE0)->w13B4 = 2;
         }
     }
@@ -1729,12 +1781,13 @@ void func_L01_004EAF18(void)
 /* localdecomp:end func_L01_004EAF18 */
 
 /* localdecomp:start func_L01_004EB918 */
-f32 func_L01_004EB918(f32 a[][4], f32 b[][4]) {
+/* Returns the sum of the absolute differences between the 3x3 parts of two matrices. */
+f32 func_L01_004EB918(f32 matrix_a[][4], f32 matrix_b[][4]) {
     s32 i, j;
     f32 sum = 0.0f;
     for (i = 0; i < 3; i++) {
         for (j = 0; j < 3; j++) {
-            sum += fabs_asm(a[i][j] - b[i][j]);
+            sum += fabs_asm(matrix_a[i][j] - matrix_b[i][j]);
         }
     }
     return sum;
@@ -1771,12 +1824,12 @@ extern void func_003C48A8(Vec4 *, Vec4 *);
  * sets the held object's matrix (self + 0xF0) to the average of the last n (2 to 7, 3 while firing
  * early): each scored by its summed difference from the others, the outliers left out when only one
  * or two stand out. */
-void func_L01_004EB978(u8 *self, void *matrix, s32 enabled) {
+void func_L01_004EB978(u8 *moby, void *matrix, s32 enabled) {
     Vec4 sum[4];
     f32 scores[16]; /* never cleared, as in retail */
-    s32 i, j, k, n;
-    s32 good, used;
-    f32 best;
+    s32 i, j, k, sample_count;
+    s32 outlier_count, averaged_count;
+    f32 highest_score;
 
     func_0038D590(&((H_004EB978 *)D_001A4BE0)->history[((H_004EB978 *)D_001A4BE0)->history_next], matrix);
     func_L01_00448E10(&((H_004EB978 *)D_001A4BE0)->history[((H_004EB978 *)D_001A4BE0)->history_next]);
@@ -1791,15 +1844,15 @@ void func_L01_004EB978(u8 *self, void *matrix, s32 enabled) {
     else D_L01_001DBD34_004EB978 = 7;
     if (((H_004EB978 *)D_001A4BE0)->smoothing < D_L01_001DBD34_004EB978) ((H_004EB978 *)D_001A4BE0)->smoothing++;
     else if (((H_004EB978 *)D_001A4BE0)->smoothing > D_L01_001DBD34_004EB978) ((H_004EB978 *)D_001A4BE0)->smoothing--;
-    n = ((H_004EB978 *)D_001A4BE0)->smoothing;
-    if (n < 2) n = 2;
-    if (((H_004EB978 *)D_001A4BE0)->firing && ((H_004EB978 *)D_001A4BE0)->state_timer < 8 && n > 3) n = 3;
-    if (((H_004EB978 *)D_001A4BE0)->history_count < n) return;
-    good = 0;
-    for (i = 0; i < n; i++) {
+    sample_count = ((H_004EB978 *)D_001A4BE0)->smoothing;
+    if (sample_count < 2) sample_count = 2;
+    if (((H_004EB978 *)D_001A4BE0)->firing && ((H_004EB978 *)D_001A4BE0)->state_timer < 8 && sample_count > 3) sample_count = 3;
+    if (((H_004EB978 *)D_001A4BE0)->history_count < sample_count) return;
+    outlier_count = 0;
+    for (i = 0; i < sample_count; i++) {
         s32 back = i - 15;
         s32 row = (((H_004EB978 *)D_001A4BE0)->history_next - back) % 16;
-        for (j = 0; j < n; j++) {
+        for (j = 0; j < sample_count; j++) {
             if (i != j) {
                 s32 back2 = j - 15;
                 s32 other = (((H_004EB978 *)D_001A4BE0)->history_next - back2) % 16;
@@ -1807,22 +1860,22 @@ void func_L01_004EB978(u8 *self, void *matrix, s32 enabled) {
             }
         }
     }
-    best = 0.0f;
-    for (i = 0; i < n; i++) if (scores[i] > best) best = scores[i];
-    for (i = 0; i < n; i++) if (scores[i] > best * 0.2f) good++;
-    used = 0;
-    for (i = 0; i < n; i++) {
-        if (!(scores[i] > best * 0.2f && good > 0 && good < 3)) {
+    highest_score = 0.0f;
+    for (i = 0; i < sample_count; i++) if (scores[i] > highest_score) highest_score = scores[i];
+    for (i = 0; i < sample_count; i++) if (scores[i] > highest_score * 0.2f) outlier_count++;
+    averaged_count = 0;
+    for (i = 0; i < sample_count; i++) {
+        if (!(scores[i] > highest_score * 0.2f && outlier_count > 0 && outlier_count < 3)) {
             s32 back = i - 15;
             s32 row = (((H_004EB978 *)D_001A4BE0)->history_next - back) % 16;
-            used++;
+            averaged_count++;
             for (k = 0; k < 3; k++) {
                 vec_add_ab(&sum[k], &sum[k], &((H_004EB978 *)D_001A4BE0)->history[row].row[k]);
             }
         }
     }
-    for (k = 0; k < 3; k++) func_0038CE20(&sum[k], &sum[k], 1.0f / (f32)used);
-    func_003C48A8(sum, (Vec4 *)(self + 0xF0));
+    for (k = 0; k < 3; k++) func_0038CE20(&sum[k], &sum[k], 1.0f / (f32)averaged_count);
+    func_003C48A8(sum, (Vec4 *)(moby + 0xF0));
 }
 /* localdecomp:end func_L01_004EB978 */
 
@@ -1934,18 +1987,18 @@ static __inline__ void qcopy_4EBDA8(void *dst, const void *src) {
 
 void func_L01_004EBDA8(s32 moby_arg)
 {
-    f32 vec[4];
+    f32 axis[4];
     s128 scratch[4];
     f32 f;
     u8 *hero_moby;
     s32 k;
-    s32 fp;
+    s32 moby_index;
     s32 mode;
     f32 hundred;
     u8 *slot;
     H_4EBDA8_moby *moby;
-    s32 mslot;
-    s32 a, b, c;
+    s32 joint;
+    s32 has_item_30, has_item_23, has_item_13_14_28_29;
     s32 random_range = 100;
     u8 *joint_mtx;
     u8 *pack;
@@ -1963,69 +2016,69 @@ void func_L01_004EBDA8(s32 moby_arg)
             }
         }
         joint_mtx = (u8 *)D_001A5810;
-        for (fp = 0; fp < 3; fp++) {
-            if (fp > 0 && !(k == 1 || k == 3 || k == 4)) {
+        for (moby_index = 0; moby_index < 3; moby_index++) {
+            if (moby_index > 0 && !(k == 1 || k == 3 || k == 4)) {
                 break;
             }
             slot = (u8 *)&D_001A4BE0 + k * 0x50;
             moby = (H_4EBDA8_moby *)*(u8 **)(slot + 0x1200);
-            if (fp == 1) {
+            if (moby_index == 1) {
                 moby = (H_4EBDA8_moby *)*(u8 **)(slot + 0x1204);
-            } else if (fp == 2) {
+            } else if (moby_index == 2) {
                 moby = (H_4EBDA8_moby *)*(u8 **)(slot + 0x1208);
             }
             if (moby != 0) {
                 *(s64_X *)((u8 *)moby + 0x38) = *(s64_X *)((*(H_4EBDA8_hero *)&D_001A4BE0).moby + 0x38);
-                mslot = ((H_4EBDA8_row *)&D_L01_002C5600[D_001425C0[(*(H_4EBDA8_hero *)&D_001A4BE0).slot[k].item]])->attach;
-                if (k == 1 && fp == 1) {
-                    mslot = 3;
+                joint = ((H_4EBDA8_row *)&D_L01_002C5600[D_001425C0[(*(H_4EBDA8_hero *)&D_001A4BE0).slot[k].item]])->attach;
+                if (k == 1 && moby_index == 1) {
+                    joint = 3;
                 }
                 if ((*(H_4EBDA8_hero *)&D_001A4BE0).slot[k].thrown != 0) {
-                    qcopy_4EBDA8(&(*(H_4EBDA8_hero *)&D_001A4BE0).slot[k].pos, &(*(H_4EBDA8_hero *)&D_001A4BE0).joint[mslot].row[3]);
-                    func_003C48A8((Vec4 *)(H_4EBDA8_mtx *)(mslot * 0x40 + (s32)joint_mtx), (Vec4 *)&(*(H_4EBDA8_hero *)&D_001A4BE0).slot[k].rot);
+                    qcopy_4EBDA8(&(*(H_4EBDA8_hero *)&D_001A4BE0).slot[k].pos, &(*(H_4EBDA8_hero *)&D_001A4BE0).joint[joint].row[3]);
+                    func_003C48A8((Vec4 *)(H_4EBDA8_mtx *)(joint * 0x40 + (s32)joint_mtx), (Vec4 *)&(*(H_4EBDA8_hero *)&D_001A4BE0).slot[k].rot);
                     func_003C6FE0((u8 *)moby);
                     func_003C7C38((u8 *)moby);
                     moby->h34 &= ~4;
                 } else {
-                    qcopy_4EBDA8((u8 *)moby + 0x10, &(*(H_4EBDA8_hero *)&D_001A4BE0).joint[mslot].row[3]);
+                    qcopy_4EBDA8((u8 *)moby + 0x10, &(*(H_4EBDA8_hero *)&D_001A4BE0).joint[joint].row[3]);
                     if (D_L01_001DBD30 == 0 || ((H_4EBDA8_row *)&D_L01_002C5600[D_001425C0[(*(H_4EBDA8_hero *)&D_001A4BE0).slot[k].item]])->hold == 0) {
                         if (k == 0) {
-                            func_L01_004EB978((u8 *)moby, (H_4EBDA8_mtx *)(mslot * 0x40 + (s32)joint_mtx), 0);
+                            func_L01_004EB978((u8 *)moby, (H_4EBDA8_mtx *)(joint * 0x40 + (s32)joint_mtx), 0);
                         }
-                        a = func_L01_004E9270_004EBDA8(k);
-                        b = func_L01_004E9298_004EBDA8(k);
-                        c = func_L01_004E92C0_004EBDA8(k);
-                        if (!a && !b && !c) {
+                        has_item_30 = func_L01_004E9270_004EBDA8(k);
+                        has_item_23 = func_L01_004E9298_004EBDA8(k);
+                        has_item_13_14_28_29 = func_L01_004E92C0_004EBDA8(k);
+                        if (!has_item_30 && !has_item_23 && !has_item_13_14_28_29) {
                             func_003C6FE0((u8 *)moby);
                         }
                         func_003C7C38((u8 *)moby);
-                        func_0038D590((u8 *)moby + 0xC0, (H_4EBDA8_mtx *)(mslot * 0x40 + (s32)joint_mtx));
-                        if (!a && !b && !c) {
+                        func_0038D590((u8 *)moby + 0xC0, (H_4EBDA8_mtx *)(joint * 0x40 + (s32)joint_mtx));
+                        if (!has_item_30 && !has_item_23 && !has_item_13_14_28_29) {
                             func_L01_00448E10((u8 *)moby + 0xC0);
                         }
-                        vec[0] = 1.0f;
-                        vec[1] = 0.0f;
-                        vec[2] = 0.0f;
-                        func_0038D000(vec, vec, (u8 *)moby + 0xC0);
-                        f = func_0038CED8(vec);
-                        moby->rot_y = -func_0038D160(f, vec[2]);
-                        moby->rot_z = func_0038D160(vec[0], vec[1]);
+                        axis[0] = 1.0f;
+                        axis[1] = 0.0f;
+                        axis[2] = 0.0f;
+                        func_0038D000(axis, axis, (u8 *)moby + 0xC0);
+                        f = func_0038CED8(axis);
+                        moby->rot_y = -func_0038D160(f, axis[2]);
+                        moby->rot_z = func_0038D160(axis[0], axis[1]);
                         func_003C7DD8((u8 *)moby);
                         moby->h34 |= 6;
-                        if (a) {
+                        if (has_item_30) {
                             func_L01_004E5520(D_L01_002F44F0, D_L01_00251480, moby->w24, 0, (s32)hero_moby);
                             moby->w44 = 0;
                             moby->w40 = 0;
                             moby->p58 = D_L01_00251480;
                             moby->p5C = D_L01_00251480;
-                        } else if (b) {
+                        } else if (has_item_23) {
                             func_L01_004E5520(D_L01_001DBD60, D_L01_00251680, moby->w24, 0, (s32)hero_moby);
                             moby->w44 = 0;
                             moby->w40 = 0;
                             moby->p58 = D_L01_00251680;
                             moby->p5C = D_L01_00251680;
-                        } else if (c) {
-                            if (fp == 0) {
+                        } else if (has_item_13_14_28_29) {
+                            if (moby_index == 0) {
                                 func_L01_004E5520(D_L01_001DBD70, D_L01_00251880, moby->w24, 0, (s32)hero_moby);
                                 moby->p58 = D_L01_00251880;
                                 moby->p5C = D_L01_00251880;
@@ -2040,9 +2093,9 @@ void func_L01_004EBDA8(s32 moby_arg)
                     } else {
                         func_003C6FE0((u8 *)moby);
                         if (D_L01_001DBD30 == 0 || k != 0) {
-                            func_003C48A8((Vec4 *)(H_4EBDA8_mtx *)(mslot * 0x40 + (s32)joint_mtx), (Vec4 *)((u8 *)moby + 0xF0));
+                            func_003C48A8((Vec4 *)(H_4EBDA8_mtx *)(joint * 0x40 + (s32)joint_mtx), (Vec4 *)((u8 *)moby + 0xF0));
                         } else {
-                            func_L01_004EB978((u8 *)moby, (H_4EBDA8_mtx *)(mslot * 0x40 + (s32)joint_mtx), 1);
+                            func_L01_004EB978((u8 *)moby, (H_4EBDA8_mtx *)(joint * 0x40 + (s32)joint_mtx), 1);
                         }
                         func_003C7C38((u8 *)moby);
                         func_003C7DD8((u8 *)moby);
@@ -2050,7 +2103,7 @@ void func_L01_004EBDA8(s32 moby_arg)
                     }
                 }
             }
-            if (k == 3 && fp == 1 && moby != 0) {
+            if (k == 3 && moby_index == 1 && moby != 0) {
                 if ((*(H_4EBDA8_hero *)&D_001A4BE0).slot[3].pack == 0) {
                     (*(H_4EBDA8_hero *)&D_001A4BE0).slot[3].pack = func_003C24B0(0x4B4, 0x80);
                     if ((*(H_4EBDA8_hero *)&D_001A4BE0).slot[3].pack == 0) {
@@ -2106,46 +2159,51 @@ void func_L01_004EBDA8(s32 moby_arg)
 extern u8 D_001A4BE0[];
 extern void func_003C2880(S_4E8698o *a0);
 
-void func_L01_004EC468(s32 idx, s32 a1) {
-    S_4E8698e *t;
-    S_4E8698e *e;
-    S_4E8698o *o;
+/* Removes an item slot's mobys, first running the slot moby's update once with the slot state at
+   3. frame is stored in the slot so the next spawn waits until then; the hand back moby of slot
+   3 is kept. */
+void func_L01_004EC468(s32 slot, s32 frame) {
+    S_4E8698e *slot_base;
+    S_4E8698e *slot_data;
+    S_4E8698o *moby;
 
-    t = (S_4E8698e *)(D_001A4BE0 + idx * 80);
-    t->w14 = a1;
-    if (t->w24 != 3) {
-        o = t->p0;
-        t->w24 = 3;
-        if (o != 0 && o->b20 != 254 && o->b20 != 253 && o->fn64 != 0) {
-            o->fn64();
+    slot_base = (S_4E8698e *)(D_001A4BE0 + slot * 80);
+    slot_base->w14 = frame;
+    if (slot_base->w24 != 3) {
+        moby = slot_base->p0;
+        slot_base->w24 = 3;
+        if (moby != 0 && moby->b20 != 254 && moby->b20 != 253 && moby->fn64 != 0) {
+            moby->fn64();
         }
     }
-    e = (S_4E8698e *)(D_001A4BE0 + idx * 80);
-    e->w24 = 0;
-    e->w28 = 0;
-    if (e->p0 != 0) {
-        func_003C2880(e->p0);
-        e->p0 = 0;
+    slot_data = (S_4E8698e *)(D_001A4BE0 + slot * 80);
+    slot_data->w24 = 0;
+    slot_data->w28 = 0;
+    if (slot_data->p0 != 0) {
+        func_003C2880(slot_data->p0);
+        slot_data->p0 = 0;
     }
-    if (e->p4 != 0 && idx != 3) {
-        func_003C2880(e->p4);
-        e->p4 = 0;
+    if (slot_data->p4 != 0 && slot != 3) {
+        func_003C2880(slot_data->p4);
+        slot_data->p4 = 0;
     }
 }
 /* localdecomp:end func_L01_004EC468 */
 
 /* localdecomp:start func_L01_004EC540 */
 extern u8 D_001A4BE0[];
-void func_L01_004EC540(s32 a0) {
-    u8 *p;
-    switch (a0) {
+/* For items 19, 39, 63 and 151, sets the halfword at hero +0x287C to 3 and the one at +0x1FC to
+   58, which makes the extra animation layer play for a while. */
+void func_L01_004EC540(s32 item) {
+    u8 *hero;
+    switch (item) {
     case 0x13:
     case 0x27:
     case 0x3F:
     case 0x97:
-        p = D_001A4BE0;
-        *(s16 *)(p + 0x287C) = 3;
-        *(s16 *)(p + 0x1FC) = 0x3A;
+        hero = D_001A4BE0;
+        *(s16 *)(hero + 0x287C) = 3;
+        *(s16 *)(hero + 0x1FC) = 0x3A;
         break;
     }
 }
@@ -2154,22 +2212,24 @@ void func_L01_004EC540(s32 a0) {
 /* localdecomp:start func_L01_004EC598 */
 extern u8 D_001A4BE0[];
 extern s32 func_L01_00511A98(void);
+/* Returns 1 when item 30 may be switched on: no scripted hero move is running, body kind
+   (+0x25E4) is 0, the state type is 0, 1, 2 or 4, and +0x368 and +0x1476 are clear. */
 s32 func_L01_004EC598(void) {
-    u8 *p;
-    u32 v;
+    u8 *hero;
+    u32 state_type;
     if (func_L01_00511A98() != 0) {
         return 0;
     }
-    p = D_001A4BE0;
-    if (p[9700] != 0) {
+    hero = D_001A4BE0;
+    if (hero[9700] != 0) {
         return 0;
     }
-    v = *(u32 *)(p + 9676);
-    if (v < 3 || v == 4) {
-        if (*(s16 *)(p + 872) != 0) {
+    state_type = *(u32 *)(hero + 9676);
+    if (state_type < 3 || state_type == 4) {
+        if (*(s16 *)(hero + 872) != 0) {
             return 0;
         }
-        return p[5238] == 0;
+        return hero[5238] == 0;
     }
     return 0;
 }
@@ -2314,9 +2374,9 @@ void func_L01_004EC600(s32 slot)
     s32 changed;
     s32 locked;
     s32 forced;
-    s32 v;
-    s32 req;
-    s32 busy;
+    s32 remembered_item;
+    s32 wanted;
+    s32 clank_or_skin;
     s32 held;
     unsigned long flag_bits;
 
@@ -2394,11 +2454,11 @@ void func_L01_004EC600(s32 slot)
                 }
             }
         }
-        busy = 0;
+        clank_or_skin = 0;
         if (((G_4EC600 *)D_00142660)->h40 == 4 || func_00381CB0() > 0) {
-            busy = 1;
+            clank_or_skin = 1;
         }
-        if (slot == 1 && busy == 0) {
+        if (slot == 1 && clank_or_skin == 0) {
             if (((H_4EC600 *)D_001A4BE0)->state_type == 0xF && D_00142CAE[0] != 0
                 && (D_001D4C40[1] != 0xE || ((HS_4EC600 *)(D_001A4BE0 + slot * 0x50))->item == 0)) {
                 ((H_4EC600 *)D_001A4BE0)->request[1] = 0xE;
@@ -2453,15 +2513,15 @@ void func_L01_004EC600(s32 slot)
         /* Put back the remembered item */
         if (((H_4EC600 *)D_001A4BE0)->restore[slot] != 0) {
             ((H_4EC600 *)D_001A4BE0)->restore[slot] = 0;
-            v = ((H_4EC600 *)D_001A4BE0)->remembered[slot];
-            if (v != 0 && v != ((HS_4EC600 *)(D_001A4BE0 + slot * 0x50))->item) {
-                s32 item = v;
+            remembered_item = ((H_4EC600 *)D_001A4BE0)->remembered[slot];
+            if (remembered_item != 0 && remembered_item != ((HS_4EC600 *)(D_001A4BE0 + slot * 0x50))->item) {
+                s32 item = remembered_item;
 
-                if (v == 0xCC) {
+                if (remembered_item == 0xCC) {
                     item = 0;
                 }
 
-                if (v != 9) {
+                if (remembered_item != 9) {
                     D_001D4C40[slot] = item;
                 }
                 ((H_4EC600 *)D_001A4BE0)->item[slot] = item;
@@ -2497,14 +2557,14 @@ void func_L01_004EC600(s32 slot)
                         ((G_4EC600 *)D_00142660)->h4C = 0;
                     }
                 }
-                req = ((H_4EC600 *)D_001A4BE0)->request[slot];
-                if (req == 0xCC) {
+                wanted = ((H_4EC600 *)D_001A4BE0)->request[slot];
+                if (wanted == 0xCC) {
                     ((H_4EC600 *)D_001A4BE0)->item[slot] = 0;
                     D_001D4C40[slot] = 0;
                 } else {
-                    ((H_4EC600 *)D_001A4BE0)->item[slot] = req;
-                    if (forced == 0 || req != 4) {
-                        D_001D4C40[slot] = req;
+                    ((H_4EC600 *)D_001A4BE0)->item[slot] = wanted;
+                    if (forced == 0 || wanted != 4) {
+                        D_001D4C40[slot] = wanted;
                     }
                     if (slot == 0) {
                         ((Row_4EC600 *)D_L01_002C5600)[D_001425C0[((H_4EC600 *)D_001A4BE0)->item[0]]].w20 = 0x20;
@@ -2632,42 +2692,45 @@ extern void func_L01_004EC600(s32);
 extern void func_L01_004EC468(s32, s32);
 extern void func_003C3A10(u8 *, s32, s32, s32);
 
+/* Updates the seven item slots. A slot in place runs hero_item_switch and starts its sequence
+   blend; a leaving slot is removed (at once for the hand and slot 1). Each moby's own update is
+   then called, except for slot 6. */
 void func_L01_004ED188(void)
 {
     int i;
 
     for (i = 0; i < 7; i++) {
-        u8 *base = D_001A4BE0;
-        u8 *slot = base + i * 80;
-        u8 *entry = *(u8 **)(slot + 0x1200);
+        u8 *hero = D_001A4BE0;
+        u8 *slot_data = hero + i * 80;
+        u8 *moby = *(u8 **)(slot_data + 0x1200);
         void (*callback)(u8 *);
 
-        if (entry != 0) {
-            switch (*(int *)(slot + 0x1224)) {
+        if (moby != 0) {
+            switch (*(int *)(slot_data + 0x1224)) {
             case 2:
-                ++*(int *)(slot + 0x1220);
+                ++*(int *)(slot_data + 0x1220);
                 func_L01_004EC600(i);
-                if ((entry[0x60] & 2) && entry[0x43] == 0
-                    && (*(u8 **)(entry + 0x24))[0xC] >= 2)
-                    func_003C3A10(entry, 1, 0, 2);
+                if ((moby[0x60] & 2) && moby[0x43] == 0
+                    && (*(u8 **)(moby + 0x24))[0xC] >= 2)
+                    func_003C3A10(moby, 1, 0, 2);
                 break;
             case 3:
-                ++slot[0x121B];
-                if ((entry[0x60] & 2) || i == 1 || i == 0)
+                ++slot_data[0x121B];
+                if ((moby[0x60] & 2) || i == 1 || i == 0)
                     func_L01_004EC468(i, D_L01_001DF948 + 2);
                 break;
             }
             {
-                u8 *block = D_001A4BE0;
+                u8 *hero_again = D_001A4BE0;
 
-                if (*(int *)(block + 0x16B0) == 2 && i == 0
-                    && *(int *)(block + 0x1228) != 9)
+                if (*(int *)(hero_again + 0x16B0) == 2 && i == 0
+                    && *(int *)(hero_again + 0x1228) != 9)
                     continue;
             }
-            if (entry != 0 && entry[0x20] != 254 && entry[0x20] != 253 && i != 6) {
-                callback = *(void (**)(u8 *))(entry + 0x64);
+            if (moby != 0 && moby[0x20] != 254 && moby[0x20] != 253 && i != 6) {
+                callback = *(void (**)(u8 *))(moby + 0x64);
                 if (callback != 0)
-                    callback(entry);
+                    callback(moby);
             }
         } else {
             func_L01_004EC600(i);
@@ -2686,6 +2749,8 @@ extern void func_L01_005124D8(void);
 extern void func_L01_004E3650(void);
 extern void func_L01_004ED188(void);
 
+/* Sets the hand's request and no-firing flags from the hero's state, then spawns, places and
+   updates the item mobys. */
 void func_L01_004ED328(void) {
     if (func_L01_004E9308() != 0 || ((S_001A4BE0 *)&D_001A4BE0)[0].unk25C4 == 176) {
         ((S_001A4BE0 *)&D_001A4BE0)[0].unk25E8 = 1;
@@ -2763,11 +2828,11 @@ typedef struct H_4ED3F8 {
 } H_4ED3F8;
 
 /* hero_set_character: makes the hero play Ratchet (0) or Clank (1): critter mode, the moby, the look height and the animation rates */
-void func_L01_004ED3F8(s32 character, s32 arg1, u8 *moby) {
+void func_L01_004ED3F8(s32 character, s32 new_state, u8 *moby) {
     H_4ED3F8 *hero = (H_4ED3F8 *)&D_001A4BE0;
     u16 flags;
     s32 health;
-    u16 prev;
+    u16 ratchet_health;
 
     if (hero->critter_mode == character) {
         return;
@@ -2809,9 +2874,9 @@ void func_L01_004ED3F8(s32 character, s32 arg1, u8 *moby) {
     func_L01_004436F4(hero->hero_moby);
     func_L01_004E2ED0();
     if (character == 1) {
-        prev = *(u16 *)&hero->health;
+        ratchet_health = *(u16 *)&hero->health;
         health = hero->unk_2854;
-        hero->unk_2858 = prev;
+        hero->unk_2858 = ratchet_health;
         hero->health = health;
         if (health >= 5) {
             hero->health = 4;
@@ -2823,27 +2888,28 @@ void func_L01_004ED3F8(s32 character, s32 arg1, u8 *moby) {
         }
         func_L01_0050FDD8(0x14, 0);
     }
-    func_L01_005003D0(arg1, 2);
+    func_L01_005003D0(new_state, 2);
 }
 /* localdecomp:end func_L01_004ED3F8 */
 
 /* localdecomp:start func_L01_004ED5F8 */
 #include "vu0.h"
+/* Stops the hero: zeroes his speeds and velocity vectors. */
 void func_L01_004ED5F8(void) {
     extern void func_L01_004EE838(void);
     extern u8 D_001A4CF0[];
-    u8 *p = D_001A4CF0;
+    u8 *motion = D_001A4CF0;
     u8 *hero;
-    qzero(p);
+    qzero(motion);
     func_L01_004EE838();
-    hero=p-0x110;
-    qzero(p-0x20);
-    qzero(p);
-    qzero(p+0x10);
-    qzero(p+0x20);
-    qzero(p+0x50);
-    qzero(p-0x70);
-    qzero(p-0x10);
+    hero=motion-0x110;
+    qzero(motion-0x20);
+    qzero(motion);
+    qzero(motion+0x10);
+    qzero(motion+0x20);
+    qzero(motion+0x50);
+    qzero(motion-0x70);
+    qzero(motion-0x10);
     *(s32 *)(hero+0x1A4)=0;
     *(s32 *)(hero+0x178)=0;
     *(s32 *)(hero+0x170)=0;
@@ -2871,8 +2937,11 @@ extern void func_L01_0050FED0(void);
 extern s32 func_L01_004DFCC8(M004E9888 *, s32, s32, void *);
 extern void func_L01_005003D0(s32, s32);
 
+/* Turns the hero back into Ratchet's normal body: removes Clank's parts and restores Ratchet's
+   health when the body was Clank, removes the extra mobys, and puts Ratchet's moby and animation
+   back. */
 void func_L01_004ED658(void) {
-    M004E9888 *m;
+    M004E9888 *moby;
 
     if ((*(P004E9888 *)&D_001A4BE0).b9700 == 1) {
         (*(P004E9888 *)&D_001A4BE0).w10324 = (*(P004E9888 *)&D_001A4BE0).w10320;
@@ -2915,12 +2984,12 @@ void func_L01_004ED658(void) {
     (*(P004E9888 *)&D_001A4BE0).m9664->w156 = 0;
     (*(P004E9888 *)&D_001A4BE0).f3076 = 1.0f;
     func_L01_0050FED0();
-    m = (*(P004E9888 *)&D_001A4BE0).m9664;
-    if (m->b66 != 255) {
-        (*(P004E9888 *)&D_001A4BE0).m9664->w88 = func_L01_004DFCC8(m, m->b66, m->b64, D_L01_00252880);
+    moby = (*(P004E9888 *)&D_001A4BE0).m9664;
+    if (moby->b66 != 255) {
+        (*(P004E9888 *)&D_001A4BE0).m9664->w88 = func_L01_004DFCC8(moby, moby->b66, moby->b64, D_L01_00252880);
     }
-    m = (*(P004E9888 *)&D_001A4BE0).m9664;
-    (*(P004E9888 *)&D_001A4BE0).m9664->w92 = func_L01_004DFCC8(m, m->b67, m->b65, D_L01_00252E80);
+    moby = (*(P004E9888 *)&D_001A4BE0).m9664;
+    (*(P004E9888 *)&D_001A4BE0).m9664->w92 = func_L01_004DFCC8(moby, moby->b67, moby->b65, D_L01_00252E80);
     if ((*(P004E9888 *)&D_001A4BE0).w9668 != 101 || (D_L01_001D6694 != 2 && D_L01_001D6694 != 6)) {
         func_L01_005003D0(0, 1);
     }
@@ -2932,13 +3001,16 @@ extern void func_L01_005116A8(s32, s32);
 extern void func_L01_00511618(s32, s32, f32);
 extern void func_L01_00511588(s32, s32);
 extern void func_L01_00511508(s32, s32, f32);
-void func_L01_004ED838(s32 a0, s32 a1, f32 f12, f32 f13) {
-    if (a1 != 0) {
-        func_L01_005116A8(a0, a0);
-        func_L01_00511618(a0, a0, f13);
+/* Changes a knockback vector in the hero's frame: sets its length across his up axis to length
+   and its up component to up. With from_direction set it goes through func_L01_005116A8 and
+   func_L01_00511618 instead, which do not use length. */
+void func_L01_004ED838(s32 vector, s32 from_direction, f32 length, f32 up) {
+    if (from_direction != 0) {
+        func_L01_005116A8(vector, vector);
+        func_L01_00511618(vector, vector, up);
     } else {
-        func_L01_00511588(a0, a0);
-        func_L01_00511508(a0, a0, f13);
+        func_L01_00511588(vector, vector);
+        func_L01_00511508(vector, vector, up);
     }
 }
 /* localdecomp:end func_L01_004ED838 */
@@ -3011,13 +3083,17 @@ extern void func_L01_004F4E70_004ED8A8(s32, s32);
 extern void func_L01_004ED838_004ED8A8(void *, s32, f32, f32);
 extern void func_L01_00511618_004ED8A8(void *, void *, f32);
 
+/* Handles a hit on the hero from the damage queue and returns 1 when it takes effect, else 0.
+   With apply set it chooses the hurt state for his body kind and adds the knockback to his
+   velocities; without it, it takes the damage and starts the invulnerability timer. Shield
+   Charger points and armor reduce the damage first. */
 s32 func_L01_004ED8A8(s32 apply) {
-    Contact_004ED8A8 *c;
-    vu0_v4 move;
-    u8 *other;
-    s32 n;
-    s32 hit;
-    f32 rate;
+    Contact_004ED8A8 *contact;
+    vu0_v4 knockback;
+    u8 *moby;
+    s32 armor;
+    s32 from_direction;
+    f32 push_length;
 
     if (D_001A4BE0_004ED8A8.state == 20 || D_001A4BE0_004ED8A8.state == 7) {
         return 0;
@@ -3038,66 +3114,66 @@ s32 func_L01_004ED8A8(s32 apply) {
     if (D_001A4BE0_004ED8A8.target[0xA8] == 0xFF) {
         return 0;
     }
-    c = &D_L01_001EEC80_004ED8A8[D_001A4BE0_004ED8A8.target[0xA8]];
-    if (c->owner != D_001A4BE0_004ED8A8.target) {
+    contact = &D_L01_001EEC80_004ED8A8[D_001A4BE0_004ED8A8.target[0xA8]];
+    if (contact->owner != D_001A4BE0_004ED8A8.target) {
         return 0;
     }
-    if (!(c->flags & 9)) {
+    if (!(contact->flags & 9)) {
         return 0;
     }
     if (D_001A4BE0_004ED8A8.blocked != 0) {
         return 0;
     }
-    if (c->amount != 0.0f && func_L01_0041A4F0_004ED8A8() != 0 && D_001A4BE0_004ED8A8.form != 5) {
+    if (contact->amount != 0.0f && func_L01_0041A4F0_004ED8A8() != 0 && D_001A4BE0_004ED8A8.form != 5) {
         D_00142660_004ED8A8[0x5A] = 0;
         D_00142660_004ED8A8[0x5B] = 0;
     }
-    if (func_L01_004C93D8_004ED8A8() != 0.0f && D_001A4BE0_004ED8A8.form == 0 && !(c->flags & 0x20000000)) {
-        c->amount = func_L01_004C9360_004ED8A8(c->amount);
-        if (c->amount == 0.0f) {
+    if (func_L01_004C93D8_004ED8A8() != 0.0f && D_001A4BE0_004ED8A8.form == 0 && !(contact->flags & 0x20000000)) {
+        contact->amount = func_L01_004C9360_004ED8A8(contact->amount);
+        if (contact->amount == 0.0f) {
             return 0;
         }
     }
-    if ((c->flags & 0x20000000) && D_001A4BE0_004ED8A8.form == 0) {
-        n = D_001426A0_004ED8A8;
-        if (n > 4) {
-            n = 4;
+    if ((contact->flags & 0x20000000) && D_001A4BE0_004ED8A8.form == 0) {
+        armor = D_001426A0_004ED8A8;
+        if (armor > 4) {
+            armor = 4;
         }
-        if (n < 0) {
-            n = 0;
+        if (armor < 0) {
+            armor = 0;
         }
-        c->amount /= func_L01_004DFE88_004ED8A8(n);
+        contact->amount /= func_L01_004DFE88_004ED8A8(armor);
     }
-    D_001A4BE0_004ED8A8.interacted = c->target;
+    D_001A4BE0_004ED8A8.interacted = contact->target;
     if (D_001A4BE0_004ED8A8.state == 15) {
-        D_001A4BE0_004ED8A8.f664 = (u8 *)c;
+        D_001A4BE0_004ED8A8.f664 = (u8 *)contact;
         D_001A4BE0_004ED8A8.f62E = 1;
         return 0;
     }
     if (apply) {
         func_L01_004E1560_004ED8A8();
-        hit = 0;
-        if (c->flags30 & 1) {
-            move = c->direction;
-            if (c->direction.w == 5627.9248046875f) {
-                hit = 1;
+        from_direction = 0;
+        if (contact->flags30 & 1) {
+            knockback = contact->direction;
+            if (contact->direction.w == 5627.9248046875f) {
+                from_direction = 1;
             }
-        } else if (c->target) {
-            vec_sub_ba(&move, &D_001A4BE0_004ED8A8.pos, c->target + 0x10);
+        } else if (contact->target) {
+            vec_sub_ba(&knockback, &D_001A4BE0_004ED8A8.pos, contact->target + 0x10);
         } else {
-            func_L01_005110E8_004ED8A8(&move, 0, -1.0f, 0.0f, 0.0f);
+            func_L01_005110E8_004ED8A8(&knockback, 0, -1.0f, 0.0f, 0.0f);
         }
         switch (D_001A4BE0_004ED8A8.form) {
         case 0:
-            other = D_001A4BE0_004ED8A8.interacted;
-            if (other != 0 && (*(s16 *)(other + 0xAA) == 0x4EB || *(s16 *)(other + 0xAA) == 0x558 || *(s16 *)(other + 0xAA) == 0x1C5F)) {
+            moby = D_001A4BE0_004ED8A8.interacted;
+            if (moby != 0 && (*(s16 *)(moby + 0xAA) == 0x4EB || *(s16 *)(moby + 0xAA) == 0x558 || *(s16 *)(moby + 0xAA) == 0x1C5F)) {
                 func_L01_005003D0_004ED8A8(0x82, 1);
                 return 1;
             }
-            if ((D_001A4BE0_004ED8A8.mode == 1 || D_001A4BE0_004ED8A8.mode == 0x1D || D_001A4BE0_004ED8A8.camera == 2) && !(c->flags & 8)) {
-                other = func_L01_00447490_004ED8A8(D_001A4BE0_004ED8A8.target, 1, 0);
-                if (other) {
-                    func_L01_004DFEA0_004ED8A8(*(f32 *)(other + 0x2C));
+            if ((D_001A4BE0_004ED8A8.mode == 1 || D_001A4BE0_004ED8A8.mode == 0x1D || D_001A4BE0_004ED8A8.camera == 2) && !(contact->flags & 8)) {
+                moby = func_L01_00447490_004ED8A8(D_001A4BE0_004ED8A8.target, 1, 0);
+                if (moby) {
+                    func_L01_004DFEA0_004ED8A8(*(f32 *)(moby + 0x2C));
                 }
                 if (D_001A4BE0_004ED8A8.active == 0) {
                     func_L01_005003D0_004ED8A8(0x16, 1);
@@ -3115,39 +3191,39 @@ s32 func_L01_004ED8A8(s32 apply) {
                 func_L01_005003D0_004ED8A8(0x77, 1);
             } else if (D_001A4BE0_004ED8A8.state == 17) {
                 func_L01_005003D0_004ED8A8(0x78, 1);
-            } else if (c->flags & 8) {
+            } else if (contact->flags & 8) {
                 func_L01_005003D0_004ED8A8(0x91, 1);
             } else {
                 func_L01_005003D0_004ED8A8(0x16, 1);
             }
             if (D_001A4BE0_004ED8A8.mode == 0x91) {
-                qzero(&move);
+                qzero(&knockback);
             } else {
-                rate = 0.066000007f;
+                push_length = 0.066000007f;
                 if (D_001A4BE0_004ED8A8.grounded) {
-                    rate = 0.0f;
+                    push_length = 0.0f;
                 }
-                func_L01_004ED838_004ED8A8(&move, hit, rate, 0.034000002f);
-                if (hit && c->kind == 4) {
-                    func_L01_00511618_004ED8A8(&move, &move, 2.0f);
+                func_L01_004ED838_004ED8A8(&knockback, from_direction, push_length, 0.034000002f);
+                if (from_direction && contact->kind == 4) {
+                    func_L01_00511618_004ED8A8(&knockback, &knockback, 2.0f);
                 }
             }
             break;
         case 1:
             func_L01_005003D0_004ED8A8(0x42, 1);
-            func_L01_004ED838_004ED8A8(&move, hit, 0.060000002f, 0.060000002f);
+            func_L01_004ED838_004ED8A8(&knockback, from_direction, 0.060000002f, 0.060000002f);
             break;
         case 3:
             func_L01_005003D0_004ED8A8(0x55, 1);
-            func_L01_004ED838_004ED8A8(&move, hit, 0.10000001f, 0.048000004f);
+            func_L01_004ED838_004ED8A8(&knockback, from_direction, 0.10000001f, 0.048000004f);
             break;
         }
-        vec_add_ba(&D_001A4BE0_004ED8A8.vel, &D_001A4BE0_004ED8A8.vel, &move);
-        vec_add_ba(&D_001A4BE0_004ED8A8.vel2, &D_001A4BE0_004ED8A8.vel2, &move);
+        vec_add_ba(&D_001A4BE0_004ED8A8.vel, &D_001A4BE0_004ED8A8.vel, &knockback);
+        vec_add_ba(&D_001A4BE0_004ED8A8.vel2, &D_001A4BE0_004ED8A8.vel2, &knockback);
     } else if (D_001A4BE0_004ED8A8.timer == 0) {
-        other = func_L01_00447490_004ED8A8(D_001A4BE0_004ED8A8.target, 1, 0);
-        if (other) {
-            func_L01_004DFEA0_004ED8A8(*(f32 *)(other + 0x2C));
+        moby = func_L01_00447490_004ED8A8(D_001A4BE0_004ED8A8.target, 1, 0);
+        if (moby) {
+            func_L01_004DFEA0_004ED8A8(*(f32 *)(moby + 0x2C));
         } else {
             func_L01_004DFEA0_004ED8A8(1);
         }
@@ -3198,7 +3274,7 @@ extern s32 func_L01_0041A4F0(void);
 
 /* hero_death_done: counts the death in the stats and asks the level to bring him back */
 void func_L01_004EDE10(void) {
-    s32 from;
+    s32 min_frames;
     u8 area;
 
     D_00143D70[D_001D545C]++;
@@ -3206,11 +3282,11 @@ void func_L01_004EDE10(void) {
     func_L01_0041A7D0();
     if (((Hero_4EDE10 *)D_001A4BE0)->area != 0xFF) {
         if (((Hero_4EDE10 *)D_001A4BE0)->state == 0x79 || ((Hero_4EDE10 *)D_001A4BE0)->state == 0x7E) {
-            from = 1500;
+            min_frames = 1500;
         } else {
-            from = 750;
+            min_frames = 750;
         }
-        if (D_L01_001DFB40 >= from) {
+        if (D_L01_001DFB40 >= min_frames) {
             area = ((Hero_4EDE10 *)D_001A4BE0)->area;
             if (!(D_001BBC40[D_001D545C][area] & 0x80)) {
                 D_001C5290[D_001D545C][area & 0xF]++;
@@ -3237,9 +3313,10 @@ void func_L01_004EDE10(void) {
 /* localdecomp:end func_L01_004EDE10 */
 
 /* localdecomp:start func_L01_004EDFA8 */
-s32 func_L01_004EDFA8(S4EA *p) {
-    if (p == 0) return 0;
-    return p->t == 0x47;
+/* Returns whether a moby is the wrench (class 0x47); 0 for no moby. */
+s32 func_L01_004EDFA8(S4EA *moby) {
+    if (moby == 0) return 0;
+    return moby->t == 0x47;
 }
 /* localdecomp:end func_L01_004EDFA8 */
 
@@ -3251,18 +3328,20 @@ extern f32 func_L01_004F4E20(void *, s32);
 extern f32 func_0038DBA0(f32 a, f32 b);
 extern u8 *D_001D52FC;
 
-s32 func_L01_004EDFC8(f32 a) {
-    f32 f;
+/* While L2 or R2 is held, or a strafe timer runs, returns 1 if the hero's facing is still at
+   least the given angle off the camera's yaw, else 0. */
+s32 func_L01_004EDFC8(f32 angle) {
+    f32 difference;
 
     if ((*(u32 *)(D_001D52FC + 416) & 3) != 0 ||
         ((*(G_004EAFF8 *)&D_001A4BE0).f16B0 != 0 && (*(func_004EA708_P *)&D_001A4BE0).h5172 != 0)) {
         if ((*(func_004EA708_P *)&D_001A4BE0).b9716 != 0) {
-            f = func_L01_004F4E20(D_L01_001E2DC0, 0);
-            f = fabs_asm(f);
+            difference = func_L01_004F4E20(D_L01_001E2DC0, 0);
+            difference = fabs_asm(difference);
         } else {
-            f = func_0038DBA0((*(func_004EA708_P *)&D_001A4BE0).f152, D_L01_001E2A58[0]);
+            difference = func_0038DBA0((*(func_004EA708_P *)&D_001A4BE0).f152, D_L01_001E2A58[0]);
         }
-        if (f < a) {
+        if (difference < angle) {
             return 0;
         }
         return 1;
@@ -3276,7 +3355,10 @@ extern u8 D_001A4BE0[];
 extern f32 func_003C4138(f32 *, f32, f32);
 extern void func_L01_004482A0(f32 *, f32 *, f32, f32, f32, f32);
 
-void func_L01_004EE068(s32 a0) {
+/* Sets the target top, bottom and radius of the hero's collision body from his body kind and
+   state, and eases the current values towards them when there is room. With snap set they jump
+   straight to the targets first. */
+void func_L01_004EE068(s32 snap) {
     switch ((*(Cap_004EE068 *)&D_001A4BE0).vehicle_mode) {
     case 0:
         (*(Cap_004EE068 *)&D_001A4BE0).top_target = 0.8f;
@@ -3313,7 +3395,7 @@ void func_L01_004EE068(s32 a0) {
     } else if ((*(Cap_004EE068 *)&D_001A4BE0).move_state == 80) {
         (*(Cap_004EE068 *)&D_001A4BE0).radius_target = 0.5f;
     }
-    if (a0 != 0) {
+    if (snap != 0) {
         (*(Cap_004EE068 *)&D_001A4BE0).top = (*(Cap_004EE068 *)&D_001A4BE0).top_target;
         (*(Cap_004EE068 *)&D_001A4BE0).bottom = (*(Cap_004EE068 *)&D_001A4BE0).bottom_target;
         (*(Cap_004EE068 *)&D_001A4BE0).radius = (*(Cap_004EE068 *)&D_001A4BE0).radius_target;
@@ -3337,13 +3419,14 @@ void func_L01_004EE068(s32 a0) {
 /* localdecomp:start func_L01_004EE388 */
 extern u8 D_001A4BE0[];
 extern void func_L01_004EEDD0(f32 gain, f32 damping, f32 cap, s32 a);
+/* Turns the hero towards the camera's yaw while strafing, keeping the turn rate in +0x143C. */
 void func_L01_004EE388(void) {
-    u8 *h = D_001A4BE0;
-    *(f32 *)(h + 0x1A0) = D_L01_001E2A40.x18;
-    *(s128 *)(h + 0x190) = *(s128 *)((u8 *)&D_L01_001E2A40 + 0x380);
-    *(f32 *)(h + 0x1A4) = *(f32 *)(h + 0x143C);
+    u8 *hero = D_001A4BE0;
+    *(f32 *)(hero + 0x1A0) = D_L01_001E2A40.x18;
+    *(s128 *)(hero + 0x190) = *(s128 *)((u8 *)&D_L01_001E2A40 + 0x380);
+    *(f32 *)(hero + 0x1A4) = *(f32 *)(hero + 0x143C);
     func_L01_004EEDD0(0.060480002f, 0.36f, 0.38397247f, 0);
-    *(f32 *)(h + 0x143C) = *(f32 *)(h + 0x1A4);
+    *(f32 *)(hero + 0x143C) = *(f32 *)(hero + 0x1A4);
 }
 /* localdecomp:end func_L01_004EE388 */
 
@@ -3351,33 +3434,36 @@ void func_L01_004EE388(void) {
 extern u8 D_001A4BE0[];
 extern s32 func_0038CB00(void *a0);
 extern void func_L01_004EE388(void);
+/* The walk's strafing step: takes the strafe heading from the move angle, slows him briefly when
+   he changes side, turns him with hero_strafe_turn, then zeroes the walk's yaw rate and angle
+   error. */
 void func_L01_004EE400(void) {
-    u8 *h = D_001A4BE0;
-    u8 *g;
+    u8 *hero = D_001A4BE0;
+    u8 *hero_after;
     f32 scale;
-    *(s128 *)(h + 0x1420) = *(s128 *)(h + 0x190);
-    *(f32 *)(h + 0x1438) = *(f32 *)(h + 0x1A0);
-    func_0038CB00(h + 0x144C);
-    func_0038CB00(h + 0x144E);
+    *(s128 *)(hero + 0x1420) = *(s128 *)(hero + 0x190);
+    *(f32 *)(hero + 0x1438) = *(f32 *)(hero + 0x1A0);
+    func_0038CB00(hero + 0x144C);
+    func_0038CB00(hero + 0x144E);
     scale = 1.0f;
-    if (*(u8 *)(h + 0x25E4) == 0) {
-        if (*(u8 *)(h + 0x1437) == 0) {
-            *(s16 *)(h + 0x144E) = 3;
-            if (*(s16 *)(h + 0x144C) != 0) {
+    if (*(u8 *)(hero + 0x25E4) == 0) {
+        if (*(u8 *)(hero + 0x1437) == 0) {
+            *(s16 *)(hero + 0x144E) = 3;
+            if (*(s16 *)(hero + 0x144C) != 0) {
                 scale = 0.0f;
             }
-        } else if (*(u8 *)(h + 0x1437) == 1) {
-            *(s16 *)(h + 0x144C) = 3;
-            if (*(s16 *)(h + 0x144E) != 0) {
-                scale = (3.0f - (f32)*(s16 *)(h + 0x144E)) / 3.0f;
+        } else if (*(u8 *)(hero + 0x1437) == 1) {
+            *(s16 *)(hero + 0x144C) = 3;
+            if (*(s16 *)(hero + 0x144E) != 0) {
+                scale = (3.0f - (f32)*(s16 *)(hero + 0x144E)) / 3.0f;
             }
         }
     }
-    g = D_001A4BE0;
-    *(f32 *)(g + 0x1B4) *= scale;
+    hero_after = D_001A4BE0;
+    *(f32 *)(hero_after + 0x1B4) *= scale;
     func_L01_004EE388();
-    *(f32 *)(g + 0x1A8) = 0.0f;
-    *(f32 *)(g + 0x1A4) = 0.0f;
+    *(f32 *)(hero_after + 0x1A8) = 0.0f;
+    *(f32 *)(hero_after + 0x1A4) = 0.0f;
 }
 /* localdecomp:end func_L01_004EE400 */
 
@@ -3403,18 +3489,21 @@ extern void func_L01_004EE068(s32 a0);
 extern void func_L01_004FE668(void);
 extern void func_L01_004FE920(void);
 
+/* Runs the hero's frame: reads the sticks (using the d-pad when the stick is under 0.25),
+   updates the state, records yaw and position history, rebuilds his matrix and body size, and
+   calls the class 7791 hooks around it. */
 void func_L01_004EE4E0(void) {
-    void **prof;
+    void **hooks;
     s32 pad;
-    u8 *pl;
-    func_004EA708_P *q;
-    s32 t;
+    u8 *pad_state;
+    func_004EA708_P *hero;
+    s32 axis;
 
     *(s128 *)D_001A6EC0 = *(s128 *)(D_001A6EC0 - 8800);
     if ((*(u32 *)(D_001D52FC + 416) & 3) && func_L01_00513EF0() == 0) {
-        q = (func_004EA708_P *)(D_001A6EC0 - 8928);
-        if (q->h5172 <= 0) {
-            q->h5172 = 1;
+        hero = (func_004EA708_P *)(D_001A6EC0 - 8928);
+        if (hero->h5172 <= 0) {
+            hero->h5172 = 1;
         }
     } else {
         func_0038CB00(D_001A6014);
@@ -3428,17 +3517,17 @@ void func_L01_004EE4E0(void) {
     (*(func_004EA708_P *)&D_001A4BE0).f8804 = -*(f32 *)(D_001D52FC + 268);
     (*(func_004EA708_P *)&D_001A4BE0).f10300 = func_L01_004EE780();
     if (func_0038CED8(&(*(func_004EA708_P *)&D_001A4BE0).f8800) < 0.25f) {
-        pl = D_001D52FC;
-        t = ((*(s32 *)(pl + 432) >> 13) & 1) - ((*(s32 *)(pl + 432) >> 15) & 1);
-        (*(func_004EA708_P *)&D_001A4BE0).f8800 = (f32)t;
-        t = (*(s32 *)(pl + 432) >> 14) & 1;
-        (*(func_004EA708_P *)&D_001A4BE0).f8804 = (f32)((*(s32 *)(pl + 432) & 0x1000) ? 1 - t : -t);
+        pad_state = D_001D52FC;
+        axis = ((*(s32 *)(pad_state + 432) >> 13) & 1) - ((*(s32 *)(pad_state + 432) >> 15) & 1);
+        (*(func_004EA708_P *)&D_001A4BE0).f8800 = (f32)axis;
+        axis = (*(s32 *)(pad_state + 432) >> 14) & 1;
+        (*(func_004EA708_P *)&D_001A4BE0).f8804 = (f32)((*(s32 *)(pad_state + 432) & 0x1000) ? 1 - axis : -axis);
     }
     (*(func_004EA708_P *)&D_001A4BE0).f10296 = func_L01_004EE780();
     (*(func_004EA708_P *)&D_001A4BE0).f10304 = func_0038D160((*(func_004EA708_P *)&D_001A4BE0).f8800, (*(func_004EA708_P *)&D_001A4BE0).f8804);
-    prof = func_L01_0043B568(7791, 0, 12);
-    if (prof != 0) {
-        ((void (*)(void))prof[1])();
+    hooks = func_L01_0043B568(7791, 0, 12);
+    if (hooks != 0) {
+        ((void (*)(void))hooks[1])();
     }
     func_L01_004F5E98();
     (*(func_004EA708_P *)&D_001A4BE0).fhist[(*(func_004EA708_P *)&D_001A4BE0).w9964] = (*(func_004EA708_P *)&D_001A4BE0).f152;
@@ -3457,8 +3546,8 @@ void func_L01_004EE4E0(void) {
     func_L01_004EE068(0);
     func_L01_004FE668();
     func_L01_004FE920();
-    if (prof != 0) {
-        ((void (*)(void))prof[2])();
+    if (hooks != 0) {
+        ((void (*)(void))hooks[2])();
     }
 }
 /* localdecomp:end func_L01_004EE4E0 */
@@ -3466,26 +3555,30 @@ void func_L01_004EE4E0(void) {
 /* localdecomp:start func_L01_004EE780 */
 extern u8 D_001A4BE0[];
 extern f32 func_0038CEA8(void *);
+/* Returns the hero's stick magnitude: the mean of the larger axis and the vector length, at most
+   1. */
 f32 func_L01_004EE780(void) {
-    u8 *p = D_001A4BE0;
-    f32 a = fabs_asm(*(f32 *)(p + 8800));
-    f32 b = fabs_asm(*(f32 *)(p + 8804));
-    f32 m;
-    f32 r;
+    u8 *hero = D_001A4BE0;
+    f32 abs_x = fabs_asm(*(f32 *)(hero + 8800));
+    f32 abs_y = fabs_asm(*(f32 *)(hero + 8804));
+    f32 larger;
+    f32 magnitude;
 
-    if (b < a) m = a; else m = b;
-    r = (m + func_0038CEA8(p + 8800)) * 0.5f;
-    if (1.0f < r) r = 1.0f;
-    return r;
+    if (abs_y < abs_x) larger = abs_x; else larger = abs_y;
+    magnitude = (larger + func_0038CEA8(hero + 8800)) * 0.5f;
+    if (1.0f < magnitude) magnitude = 1.0f;
+    return magnitude;
 }
 /* localdecomp:end func_L01_004EE780 */
 
 /* localdecomp:start func_L01_004EE7F8 */
-int func_L01_004EE7F8(f32 value)
+/* Returns 1 when the hero's animation passed the given frame this tick, that is, the frame at
+   +0xC18 is beyond it by no more than the step at +0xC1C. */
+int func_L01_004EE7F8(f32 frame)
 {
-    Interval_004EE7F8 *root = (Interval_004EE7F8 *)D_001A4BE0;
-    if (value < root->plane) {
-        if (root->plane - value <= root->depth)
+    Interval_004EE7F8 *hero = (Interval_004EE7F8 *)D_001A4BE0;
+    if (frame < hero->anim_frame) {
+        if (hero->anim_frame - frame <= hero->frame_step)
             return 1;
     }
     return 0;
@@ -3494,6 +3587,7 @@ int func_L01_004EE7F8(f32 value)
 
 /* localdecomp:start func_L01_004EE838 */
 extern u8 D_001A4BE0[];
+/* Zeroes the hero's target speed and speed. */
 void func_L01_004EE838(void) {
     (*(S_004EAA60 *)&D_001A4BE0).a = 0;
     (*(S_004EAA60 *)&D_001A4BE0).b = 0;
@@ -3545,10 +3639,10 @@ typedef struct H_4EE850 {
 void func_L01_004EE850(f32 max_speed, s32 mode) {
     S_4E56A8vec stick;
     S_4E56A8vec one;
-    f32 len;
+    f32 length;
     f32 angle;
     s32 side;
-    f32 a;
+    f32 stick_angle;
     f32 nx;
     f32 zero;
     f32 oy;
@@ -3564,9 +3658,9 @@ void func_L01_004EE850(f32 max_speed, s32 mode) {
             stick.y = 0.0f;
         }
     }
-    len = func_0038CED8(&stick);
-    if (1.0f < len) {
-        func_L01_0040E408(&stick, &stick, len);
+    length = func_0038CED8(&stick);
+    if (1.0f < length) {
+        func_L01_0040E408(&stick, &stick, length);
     }
     if (stick.x == 0.0f && stick.y == 0.0f) {
         (*(H_4EE850 *)&D_001A4BE0).target_speed = 0.0f;
@@ -3586,12 +3680,12 @@ void func_L01_004EE850(f32 max_speed, s32 mode) {
     if ((*(H_4EE850 *)&D_001A4BE0).h5172 != 0 ||
         ((*(H_4EE850 *)&D_001A4BE0).f16B0 == 1 && func_L01_004606E8(40, 2, 0, 0) != 0)) {
         side = 2;
-        a = func_0038D160(stick.x, stick.y);
-        if (func_0038DBA0(a, 1.5707964f) < 0.78539819f) {
+        stick_angle = func_0038D160(stick.x, stick.y);
+        if (func_0038DBA0(stick_angle, 1.5707964f) < 0.78539819f) {
             side = 3;
-        } else if (func_0038DBA0(a, 0.0f) < 0.78539819f) {
+        } else if (func_0038DBA0(stick_angle, 0.0f) < 0.78539819f) {
             side = 1;
-        } else if (func_0038DBA0(a, 3.1415927f) < 0.78539819f) {
+        } else if (func_0038DBA0(stick_angle, 3.1415927f) < 0.78539819f) {
             side = 0;
         }
         (*(H_4EE850 *)&D_001A4BE0).strafe_side = side;
@@ -3623,21 +3717,23 @@ extern u8 D_001A4BE0[];
 extern s32 D_001D545C;
 extern f32 D_L01_001DBE18;
 extern void func_L01_004EE850(f32 max_speed, s32 mode);
+/* Sets the hero's walk target speed from the stick: 0.02 times the walk speed factor and stick
+   magnitude, reduced on level 21 when +0x1479 is set and in state 0x75 (with a floor of 0.05). */
 void func_L01_004EEBA8(void) {
-    u8 *h;
+    u8 *hero;
     func_L01_004EE850(1.0f, 0);
-    h = D_001A4BE0;
-    if (0.0f < *(f32 *)(h + 0x1B0)) {
-        *(f32 *)(h + 0x1B0) = D_L01_001DBE18 * 0.020000001f * *(f32 *)(h + 0x2838);
+    hero = D_001A4BE0;
+    if (0.0f < *(f32 *)(hero + 0x1B0)) {
+        *(f32 *)(hero + 0x1B0) = D_L01_001DBE18 * 0.020000001f * *(f32 *)(hero + 0x2838);
     }
-    if (D_001D545C == 0x15 && *(u8 *)(h + 0x1479) != 0) {
-        *(f32 *)(h + 0x1B0) *= 0.85f;
+    if (D_001D545C == 0x15 && *(u8 *)(hero + 0x1479) != 0) {
+        *(f32 *)(hero + 0x1B0) *= 0.85f;
     }
-    h = D_001A4BE0;
-    if (*(s32 *)(h + 0x25C4) == 0x75) {
-        *(f32 *)(h + 0x1B0) *= 0.8f;
-        if (*(f32 *)(h + 0x1B0) < 0.050000004f) {
-            *(f32 *)(h + 0x1B0) = 0.050000004f;
+    hero = D_001A4BE0;
+    if (*(s32 *)(hero + 0x25C4) == 0x75) {
+        *(f32 *)(hero + 0x1B0) *= 0.8f;
+        if (*(f32 *)(hero + 0x1B0) < 0.050000004f) {
+            *(f32 *)(hero + 0x1B0) = 0.050000004f;
         }
     }
 }
@@ -3650,18 +3746,20 @@ extern Vec4 D_001A4C70[4];
 extern void func_0038D640(Vec4 *, Vec4 *, Vec4 *);
 extern void func_003C48A8(Vec4 *, Vec4 *);
 
+/* Turns the hero by the angles x, y and z: composes their matrix with that of his rotation
+   (+0x90) and reads the new angles back. */
 void func_L01_004EEC98(f32 x, f32 y, f32 z) {
-    Vec4 v;
-    Vec4 m1[4];
-    Vec4 m2[4];
+    Vec4 angles;
+    Vec4 turn[4];
+    Vec4 rotation[4];
 
-    v.f[0] = x;
-    v.f[1] = y;
-    v.f[2] = z;
-    ((void (*)(Vec4 *, Vec4 *))func_0038D328)(m1, &v);
-    ((void (*)(Vec4 *, Vec4 *))func_0038D328)(m2, D_001A4C70);
-    func_0038D640(m2, m2, m1);
-    func_003C48A8(m2, D_001A4C70);
+    angles.f[0] = x;
+    angles.f[1] = y;
+    angles.f[2] = z;
+    ((void (*)(Vec4 *, Vec4 *))func_0038D328)(turn, &angles);
+    ((void (*)(Vec4 *, Vec4 *))func_0038D328)(rotation, D_001A4C70);
+    func_0038D640(rotation, rotation, turn);
+    func_003C48A8(rotation, D_001A4C70);
 }
 /* localdecomp:end func_L01_004EEC98 */
 
@@ -3674,17 +3772,19 @@ extern f32 func_0038D160(f32 x, f32 y);
 extern f32 func_L01_00448728(f32 *out, void *a, void *b, f32 f0, f32 f1, f32 f2, f32 f3);
 extern void func_L01_004EEC98(f32 a, f32 b, f32 c);
 
-void func_L01_004EED18(void *arg, f32 a, f32 b, f32 c) {
+/* Turns the hero towards his move vector within his own frame: springs a yaw step towards the
+   vector's local yaw, stores the remaining error at +0x1A8 and rotates him by the step. */
+void func_L01_004EED18(void *mode, f32 gain, f32 damping, f32 cap) {
     Vec4 v;
-    f32 out;
-    f32 angle;
-    u8 *base = D_001A4D70;
+    f32 yaw_step;
+    f32 move_yaw;
+    u8 *move = D_001A4D70;
     f32 zero = 0.0f;
-    func_0038D028(&v, base, base - 336);
-    angle = func_0038D160(v.f[0], v.f[1]);
-    out = zero;
-    *(f32 *)(base + 24) = func_L01_00448728(&out, base + 20, arg, angle, a, b, c);
-    func_L01_004EEC98(zero, zero, out);
+    func_0038D028(&v, move, move - 336);
+    move_yaw = func_0038D160(v.f[0], v.f[1]);
+    yaw_step = zero;
+    *(f32 *)(move + 24) = func_L01_00448728(&yaw_step, move + 20, mode, move_yaw, gain, damping, cap);
+    func_L01_004EEC98(zero, zero, yaw_step);
 }
 /* localdecomp:end func_L01_004EED18 */
 
@@ -3695,21 +3795,23 @@ extern u8 D_001A4BE0[];
 extern s32 func_L01_004606E8(s32, s32, s32, s32);
 
 
-void func_L01_004EEDD0(f32 x, f32 y, f32 z, s32 a) {
+/* Turns the hero towards his move direction with a damped spring given by gain, damping and rate
+   cap. Gain and cap are tripled in camera mode 1 while firing or after a recent R1 press. */
+void func_L01_004EEDD0(f32 gain, f32 damping, f32 cap, s32 mode) {
     G_004EAFF8 *g;
     G_004EAFF8 *h;
     h = &(*(G_004EAFF8 *)&D_001A4BE0);
     if (h->f16B0 == 1) {
         if (h->f25E9 != 0 || func_L01_004606E8(40, 2, 0, 0) != 0) {
-            x *= 3.0f;
-            z *= 3.0f;
+            gain *= 3.0f;
+            cap *= 3.0f;
         }
     }
     g = &(*(G_004EAFF8 *)&D_001A4BE0);
     if (g->f25F4 != 0) {
-        ((void (*)(f32, f32, f32, s32))func_L01_004EED18)(x, y, z, a);
+        ((void (*)(f32, f32, f32, s32))func_L01_004EED18)(gain, damping, cap, mode);
     } else {
-        g->f1A8 = ((f32 (*)(void *, void *, f32, f32, f32, f32, s32))func_L01_00448728)(g->f98, g->f1A4, g->f1A0, x, y, z, a);
+        g->f1A8 = ((f32 (*)(void *, void *, f32, f32, f32, f32, s32))func_L01_00448728)(g->f98, g->f1A4, g->f1A0, gain, damping, cap, mode);
     }
 }
 /* localdecomp:end func_L01_004EEDD0 */
@@ -3720,68 +3822,73 @@ LINKER_REMNANT("asm/levels", func_L01_004EEEB8);
 extern u8 D_001A4BE0[];
 extern void func_L01_004EEDD0(f32 x, f32 y, f32 z, s32 a);
 
+/* Turns the hero while setting off on a walk, with the spring's gain, damping and cap scaled by
+   his stick magnitude. Skidding and firing certain guns (items 16, 17, 39, 47) use their own
+   values. */
 void func_L01_004EEEC0(void)
 {
     float speed = ((MovementView_004EEEC0 *)D_001A4BE0)->speed;
-    float first;
-    float second;
-    float third;
+    float gain;
+    float damping;
+    float cap;
     if (speed == 1.0f) {
-        first = 0.0316800028f;
+        gain = 0.0316800028f;
     } else {
-        first = speed * 0.0288000014f;
-        if (first > 0.0316800028f)
-            first = 0.0316800028f;
-        if (first < 0.0144000007f)
-            first = 0.0144000007f;
+        gain = speed * 0.0288000014f;
+        if (gain > 0.0316800028f)
+            gain = 0.0316800028f;
+        if (gain < 0.0144000007f)
+            gain = 0.0144000007f;
     }
     if (((MovementView_004EEEC0 *)D_001A4BE0)->speed == 1.0f) {
-        third = 0.111701079f;
+        cap = 0.111701079f;
     } else {
-        third = speed * 0.0767944903f;
-        if (third > 0.111701079f)
-            third = 0.111701079f;
-        if (third < 0.038397245f)
-            third = 0.038397245f;
+        cap = speed * 0.0767944903f;
+        if (cap > 0.111701079f)
+            cap = 0.111701079f;
+        if (cap < 0.038397245f)
+            cap = 0.038397245f;
     }
-    second = 0.388800025f;
-    if (((MovementView_004EEEC0 *)D_001A4BE0)->alternate) {
-        first = 0.050400004f;
-        third = 0.233874128f;
+    damping = 0.388800025f;
+    if (((MovementView_004EEEC0 *)D_001A4BE0)->skidding) {
+        gain = 0.050400004f;
+        cap = 0.233874128f;
     }
     switch (func_L01_004E9238(0)) {
     case 16:
     case 17:
     case 39:
     case 47:
-        if (((MovementView_004EEEC0 *)D_001A4BE0)->special && !((MovementView_004EEEC0 *)D_001A4BE0)->alternate) {
+        if (((MovementView_004EEEC0 *)D_001A4BE0)->firing && !((MovementView_004EEEC0 *)D_001A4BE0)->skidding) {
             if (speed > 0.95f) {
-                first = 0.0244800021f;
-                second = 0.259200007f;
-                third = 0.174532936f;
+                gain = 0.0244800021f;
+                damping = 0.259200007f;
+                cap = 0.174532936f;
             } else {
-                first = speed * 0.01296f;
-                second = 0.216000021f;
-                third = speed * 0.094247788f;
+                gain = speed * 0.01296f;
+                damping = 0.216000021f;
+                cap = speed * 0.094247788f;
             }
         }
         break;
     default:
         break;
     }
-    func_L01_004EEDD0(first, second, third, 0);
+    func_L01_004EEDD0(gain, damping, cap, 0);
 }
 /* localdecomp:end func_L01_004EEEC0 */
 
 /* localdecomp:start func_L01_004EF128 */
 extern u8 D_001A4BE0[];
 extern f32 func_003C4138(f32 *, f32, f32);
+/* Moves the hero's speed towards his target speed, by at most accel when speeding up and decel
+   when slowing down. */
 void func_L01_004EF128(f32 accel, f32 decel) {
-    u8 *h = D_001A4BE0;
-    if (*(f32 *)(h + 0x1B4) < *(f32 *)(h + 0x1B0)) {
-        func_003C4138((f32 *)(h + 0x1B4), *(f32 *)(h + 0x1B0), accel);
+    u8 *hero = D_001A4BE0;
+    if (*(f32 *)(hero + 0x1B4) < *(f32 *)(hero + 0x1B0)) {
+        func_003C4138((f32 *)(hero + 0x1B4), *(f32 *)(hero + 0x1B0), accel);
     } else {
-        func_003C4138((f32 *)(h + 0x1B4), *(f32 *)(h + 0x1B0), decel);
+        func_003C4138((f32 *)(hero + 0x1B4), *(f32 *)(hero + 0x1B0), decel);
     }
 }
 /* localdecomp:end func_L01_004EF128 */
@@ -3792,65 +3899,72 @@ extern char D_001A4CD0[];
 extern f32 func_0038D098(f32);
 extern f32 func_0038D0B0(f32);
 extern void func_00382760(void *, f32, f32, f32);
+/* Sets the hero's intended velocity (+0xF0) from his speed along a yaw: the given yaw, or his
+   facing when it is above pi. In his own frame (+0x25F4 set) it points along his local axis
+   instead. */
 void func_L01_004EF178(f32 yaw) {
-    u8 *h = D_001A4BE0;
-    Vec4 out;
-    f32 ang = *(f32 *)(h + 0x98);
+    u8 *hero = D_001A4BE0;
+    Vec4 velocity;
+    f32 heading = *(f32 *)(hero + 0x98);
     f32 speed;
     if (yaw <= 3.1415927f) {
-        ang = yaw;
+        heading = yaw;
     }
-    speed = *(f32 *)(h + 0x1B4);
-    if (*(u8 *)(h + 0x25F4)) {
+    speed = *(f32 *)(hero + 0x1B4);
+    if (*(u8 *)(hero + 0x25F4)) {
         Vec4 v;
         f32 z = 0.0f;
         v.f[0] = func_0038D098(z) * speed;
         v.f[1] = func_0038D0B0(z) * speed;
         v.f[2] = z;
-        func_0038D028(&v, &v, h);
-        out.q = v.q;
+        func_0038D028(&v, &v, hero);
+        velocity.q = v.q;
     } else {
-        func_00382760(&out, speed, ang, *(f32 *)(h + 0x344));
+        func_00382760(&velocity, speed, heading, *(f32 *)(hero + 0x344));
     }
-    *(u128_t *)D_001A4CD0 = out.q;
+    *(u128_t *)D_001A4CD0 = velocity.q;
 }
 /* localdecomp:end func_L01_004EF178 */
 
 /* localdecomp:start func_L01_004EF238 */
 extern char D_001A4CD0[];
 extern void func_0038CF68(void *, s32, float);
-void func_L01_004EF238(s32 a0) {
-    char *p = D_001A4CD0;
-    func_0038CF68(p, a0, *(float *)(p + 196));
+/* Sets the hero's velocity to the given direction with his current speed as its length. */
+void func_L01_004EF238(s32 direction) {
+    char *velocity = D_001A4CD0;
+    func_0038CF68(velocity, direction, *(float *)(velocity + 196));
 }
 /* localdecomp:end func_L01_004EF238 */
 
 /* localdecomp:start func_L01_004EF268 */
 #include "vu0.h"
 extern u8 D_001A4BE0[];
+/* Pushes the hero off a steep surface: when the surface normal at +0x250 tilts 50 degrees or
+   more, removes the part of his velocity that goes into it and lowers the vertical velocity by
+   0.0432. */
 void func_L01_004EF268(void) {
     extern f32 func_0038CED8(void *);
     extern f32 func_0038D160(f32, f32);
     extern void func_0012FE98(void *, void *);
     extern void func_0038CE20(void *, void *, f32);
-    Vec4 v;
-    u8 *h = D_001A4BE0;
-    f32 dot;
-    if (*(s16 *)(h + 0x36E) != 0 &&
-        *(f32 *)(h + 0x33C) < 0.15f &&
-        *(f32 *)(h + 0x118) > 0.0f &&
-        h[0x2A7] != 0 &&
-        *(f32 *)(h + 0x258) > 0.0f) {
-        f32 len = func_0038CED8(h + 0x250);
-        if (func_0038D160(*(f32 *)(h + 0x258), len) >= 0.87266463f) {
-            v.q = *(u128_t *)(h + 0x250);
-            v.f[2] = 0.0f;
-            func_0012FE98(&v, &v);
-            dot = -*(f32 *)(h + 0xF0) * v.f[0] - *(f32 *)(h + 0xF4) * v.f[1];
-            if (dot > 0.0f) {
-                func_0038CE20(&v, &v, dot);
-                vec_add_ab(h + 0xF0, h + 0xF0, &v);
-                *(f32 *)(h + 0xF8) -= 0.0432f;
+    Vec4 normal;
+    u8 *hero = D_001A4BE0;
+    f32 into_surface;
+    if (*(s16 *)(hero + 0x36E) != 0 &&
+        *(f32 *)(hero + 0x33C) < 0.15f &&
+        *(f32 *)(hero + 0x118) > 0.0f &&
+        hero[0x2A7] != 0 &&
+        *(f32 *)(hero + 0x258) > 0.0f) {
+        f32 horizontal = func_0038CED8(hero + 0x250);
+        if (func_0038D160(*(f32 *)(hero + 0x258), horizontal) >= 0.87266463f) {
+            normal.q = *(u128_t *)(hero + 0x250);
+            normal.f[2] = 0.0f;
+            func_0012FE98(&normal, &normal);
+            into_surface = -*(f32 *)(hero + 0xF0) * normal.f[0] - *(f32 *)(hero + 0xF4) * normal.f[1];
+            if (into_surface > 0.0f) {
+                func_0038CE20(&normal, &normal, into_surface);
+                vec_add_ab(hero + 0xF0, hero + 0xF0, &normal);
+                *(f32 *)(hero + 0xF8) -= 0.0432f;
             }
         }
     }

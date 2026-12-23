@@ -38,42 +38,45 @@ extern s32 D_L39_002412DC;
 extern s32 D_L39_00242CC0;
 extern S_00607498 *D_L39_00242A50;
 
-S_00607498 *func_L39_00607498(S_00607498 *obj, void *arg) {
+/* Constructs the multiplayer GUI in the buffer obj: clears its memory, constructs the pool and
+   widgets, loads the 3D widget archive, initializes the GUI and loads further images from disc
+   for the level. Returns obj. */
+S_00607498 *func_L39_00607498(S_00607498 *gui, void *log_value) {
     s32 i;
-    s32 *q;
+    s32 *words;
     s32 nmaps;
-    s32 h;
+    s32 unpacker;
     N_00607498 name;
     u32 j;
-    s32 p;
+    s32 arena_end;
     s32 retry;
 
-    q = &obj->zero[0];
+    words = &gui->zero[0];
     for (i = 0x707; i != -1; i--) {
-        q[0] = 0;
-        q[1] = 0;
-        q[2] = 0;
-        q[3] = 0;
-        q += 4;
+        words[0] = 0;
+        words[1] = 0;
+        words[2] = 0;
+        words[3] = 0;
+        words += 4;
     }
-    func_L01_004CD738(obj->sub0);
-    func_L39_00606D28(obj->sub1);
-    func_00128BF0(D_L39_002456F8, arg);
-    D_L39_00242A50 = obj;
-    p = (s32)obj + 0x24EE0;
-    obj->end = (u8 *)((p + 3) & ~3);
-    obj->f24D98 = 0x24EE0;
-    func_003A26F0(obj->pool, D_001F0A00.first.offset + D_001F0A00.base, D_001F0A00.first.size);
-    func_L39_00602108((s32 *)obj->sub0, 0x10, (s32)obj->zero, 0x7080);
-    obj->f24D9C = 0;
-    obj->f24DA0 = 0;
-    obj->f24DA4 = 0;
-    obj->f24DA8 = 0;
-    obj->f24DB4 = 0;
-    obj->f24DB8 = 0;
-    obj->f24DBC = 0;
-    func_0011D534(obj->buf0, 0, 0x20);
-    func_0011D534(obj->buf1, 0, 0x100);
+    func_L01_004CD738(gui->sub0);
+    func_L39_00606D28(gui->sub1);
+    func_00128BF0(D_L39_002456F8, log_value);
+    D_L39_00242A50 = gui;
+    arena_end = (s32)gui + 0x24EE0;
+    gui->end = (u8 *)((arena_end + 3) & ~3);
+    gui->f24D98 = 0x24EE0;
+    func_003A26F0(gui->pool, D_001F0A00.first.offset + D_001F0A00.base, D_001F0A00.first.size);
+    func_L39_00602108((s32 *)gui->sub0, 0x10, (s32)gui->zero, 0x7080);
+    gui->f24D9C = 0;
+    gui->f24DA0 = 0;
+    gui->f24DA4 = 0;
+    gui->f24DA8 = 0;
+    gui->f24DB4 = 0;
+    gui->f24DB8 = 0;
+    gui->f24DBC = 0;
+    func_0011D534(gui->buf0, 0, 0x20);
+    func_0011D534(gui->buf1, 0, 0x100);
     func_001264E0(0);
     do {
         retry = 0;
@@ -81,28 +84,28 @@ S_00607498 *func_L39_00607498(S_00607498 *obj, void *arg) {
         for (j = 0; j < 8; j++) {
         }
         func_L39_005C2B10(1);
-        func_L39_00602010((s32 *)obj->pool);
+        func_L39_00602010((s32 *)gui->pool);
     } while (retry);
     nmaps = 10;
-    func_L39_00606E40(obj->sub1, (s32)obj, (s32)obj->sub0);
+    func_L39_00606E40(gui->sub1, (s32)gui, (s32)gui->sub0);
     if (D_001F0A00.tbl[D_L39_002412DC % nmaps].size != 0) {
         func_003A26F0(((void *(*)(s32))func_L39_00602240)(D_001F0A00.tbl[D_L39_002412DC % nmaps].size << 11), D_001F0A00.tbl[D_L39_002412DC % nmaps].offset + D_001F0A00.base, D_001F0A00.tbl[D_L39_002412DC % nmaps].size);
-        h = func_003B43B0(0);
-        func_L39_005DBEE8((s32 *)h, (s32)((void *(*)(s32))func_L39_00602240)(0), 0);
+        unpacker = func_003B43B0(0);
+        func_L39_005DBEE8((s32 *)unpacker, (s32)((void *(*)(s32))func_L39_00602240)(0), 0);
     } else {
         func_L39_005DBEE8((s32 *)func_003B43B0(0), 0, 0);
     }
     if (D_L39_00242CC0 >= 2) {
         func_003A26F0(((s32 *(*)(s32))func_L39_0059E7C8)(D_001F0A00.tbl[312].size << 11), D_001F0A00.tbl[312].offset + D_001F0A00.base, D_001F0A00.tbl[312].size);
-        h = func_003B43B0(1);
-        func_L39_005DBEE8((s32 *)h, (s32)((s32 *(*)(s32))func_L39_0059E7C8)(0), 0);
-        h = func_003B43B0(2);
-        func_L39_005DBEE8((s32 *)h, (s32)((s32 *(*)(s32))func_L39_0059E7C8)(0), 0);
+        unpacker = func_003B43B0(1);
+        func_L39_005DBEE8((s32 *)unpacker, (s32)((s32 *(*)(s32))func_L39_0059E7C8)(0), 0);
+        unpacker = func_003B43B0(2);
+        func_L39_005DBEE8((s32 *)unpacker, (s32)((s32 *(*)(s32))func_L39_0059E7C8)(0), 0);
     } else {
         func_L39_005DBEE8((s32 *)func_003B43B0(1), 0, 0);
         func_L39_005DBEE8((s32 *)func_003B43B0(2), 0, 0);
     }
-    return obj;
+    return gui;
 }
 /* localdecomp:end func_L39_00607498 */
 

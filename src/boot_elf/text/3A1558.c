@@ -85,17 +85,20 @@ extern void func_0038A798();
 
 /* localdecomp:start func_003A1558 */
 extern s32 func_0013CA30(s32, s32, s32, s32);
+/* Calls func_0013CA30 with (7, 0xA000, 0, 1) as part of starting up the sound and streaming
+   system. */
 void func_003A1558(void) {
     func_0013CA30(7, 0xA000, 0, 1);
 }
 /* localdecomp:end func_003A1558 */
 
 /* localdecomp:start func_003A1580 */
-void func_003A1580(s32 a0, long a1) {
+/* Load-completion callback: stores result at the address passed as user data, if there is one. */
+void func_003A1580(s32 result, long user_data) {
 
-    s32 *p = (s32 *)(u32)a1;
-    if (p != 0) {
-        *p = a0;
+    s32 *dest = (s32 *)(u32)user_data;
+    if (dest != 0) {
+        *dest = result;
     }
 }
 /* localdecomp:end func_003A1580 */
@@ -107,6 +110,8 @@ typedef struct { u8 p0[0x79A4]; s32 f79A4; u8 p1[0x10]; s32 f79B8; } S_C170a;
 typedef struct { u8 p0[0x90]; u32 f90; } S_C170b;
 extern S_C170a D_00160C40[];
 extern S_C170b D_001A30B0_003A1598[];
+/* Starts loading the first sound bank from disc into bank slot 0, which reads -1 until the load
+   finishes. */
 void func_003A1598(void) {
     D_001A30B0_003A1598[0].f90 = 0xFFFFFFFF;
     func_0013BAB8(D_00160C40[0].f79B8 + D_00160C40[0].f79A4, 0, &func_003A1580_003A1598, (unsigned long) ((long) &D_001A30B0_003A1598[0].f90 << 0x20) >> 0x20, D_00160C40[0].f79A4);
@@ -118,12 +123,14 @@ typedef struct { u8 pad[0x90]; u32 a[1]; } S_39C1C8;
 extern S_39C1C8 D_001A30B0_003A15F0[];
 extern void func_003A1580();
 extern void func_13BC30(s32, void *, unsigned long);
-void func_003A15F0(s32 a, s32 idx) {
-    S_39C1C8 *s = D_001A30B0_003A15F0;
-    u32 *q = s->a;
-    u32 *p = q + idx;
-    *p = 0xFFFFFFFF;
-    func_13BC30(a, func_003A1580, (u32)p);
+/* Starts loading a sound bank from the given address into bank slot slot, which reads -1 until
+   the load finishes. */
+void func_003A15F0(s32 bank_data, s32 slot) {
+    S_39C1C8 *sound = D_001A30B0_003A15F0;
+    u32 *slots = sound->a;
+    u32 *bank_slot = slots + slot;
+    *bank_slot = 0xFFFFFFFF;
+    func_13BC30(bank_data, func_003A1580, (u32)bank_slot);
 }
 /* localdecomp:end func_003A15F0 */
 
@@ -134,18 +141,20 @@ typedef struct { u8 pad0[0x79A4]; s32 f79A4; u8 pad1[0x79E8 - 0x79A8]; E_3A14F8 
 extern S_3A14F8 D_001A30B0_003A1638[];
 extern G_3A14F8 D_00160C40_003A1638[];
 extern void func_003A1580();
-void func_003A1638(s32 idx) {
-    G_3A14F8 *g = D_00160C40_003A1638;
-    s32 v = g->e[idx].v;
-    S_3A14F8 *s;
-    u32 *q;
-    if (v) {
-        s = D_001A30B0_003A1638;
-        q = s->b;
-        s->a[idx + 1] = 0xFFFFFFFF;
-        ((void (*)(s32, s32, void *, unsigned long))func_0013BAB8)(v + g->f79A4, 0, func_003A1580, (u32)(q + idx));
+/* Starts loading sound bank idx from disc into bank slot idx + 1, or clears that slot if the
+   table of contents has no such bank. */
+void func_003A1638(s32 bank) {
+    G_3A14F8 *toc = D_00160C40_003A1638;
+    s32 sector = toc->e[bank].v;
+    S_3A14F8 *sound;
+    u32 *slots;
+    if (sector) {
+        sound = D_001A30B0_003A1638;
+        slots = sound->b;
+        sound->a[bank + 1] = 0xFFFFFFFF;
+        ((void (*)(s32, s32, void *, unsigned long))func_0013BAB8)(sector + toc->f79A4, 0, func_003A1580, (u32)(slots + bank));
     } else {
-        D_001A30B0_003A1638->a[idx + 1] = 0;
+        D_001A30B0_003A1638->a[bank + 1] = 0;
     }
 }
 /* localdecomp:end func_003A1638 */
@@ -177,8 +186,10 @@ extern S_1CCFD0_003A1590 D_1CCFD0_003A16D0;
 extern void func_003A1558(void);
 extern void func_003A1730(void);
 
+/* Resets the sound and streaming state, with no music track or stream sound queued, then runs
+   the low-level set-up and installs the disc read callback. */
 void func_003A16D0(void) {
-    s32 m = -1;
+    s32 none = -1;
     D_1CCFD0_003A16D0.f40 = 0x20;
     D_1CCFD0_003A16D0.f41 = 0;
     D_1CCFD0_003A16D0.f42 = 0;
@@ -189,8 +200,8 @@ void func_003A16D0(void) {
     D_1CCFD0_003A16D0.f76 = 0;
     D_1CCFD0_003A16D0.fBC = 0;
     D_1CCFD0_003A16D0.fC6 = 0;
-    D_1CCFD0_003A16D0.f24 = m;
-    D_1CCFD0_003A16D0.f3C = m;
+    D_1CCFD0_003A16D0.f24 = none;
+    D_1CCFD0_003A16D0.f3C = none;
     func_003A1558();
     func_003A1730();
 }
@@ -200,17 +211,20 @@ void func_003A16D0(void) {
 extern void func_13CF40(void (*)());
 extern void func_003A2BF8();
  
+/* Installs func_003A2BF8 as the disc drive's completion callback. */
 void func_003A1730(void) {
     func_13CF40(func_003A2BF8);
 }
 /* localdecomp:end func_003A1730 */
 
 /* localdecomp:start func_003A1750 */
-void func_003A1750(s32 a0, s32 *a1) {
-    if (a0 >= 0x1770) {
-        *a1 = 6;
+/* Writes the volume group for a stream sound to group: 6 for sound ids from 6000 up, otherwise
+   2. */
+void func_003A1750(s32 sound_id, s32 *group) {
+    if (sound_id >= 0x1770) {
+        *group = 6;
     } else {
-        *a1 = 2;
+        *group = 2;
     }
 }
 /* localdecomp:end func_003A1750 */
@@ -233,61 +247,64 @@ extern R_39C2E8 D_169E60[];
 extern R_39C2E8 D_169E64[];
 extern R_39C2E8 D_1DBC4[];
 extern S_143950_39C2E8 D_00143950_003A1770;
-void func_003A1770(s32 id, s32 *out1, s32 *out2) {
-    *out1 = 0;
-    *out2 = 0;
-    if (id >= 7000) {
-        s32 v;
-        s32 l = D_00143950_003A1770.fB7;
-        if (l) l--;
-        v = *(D_160C40_003A1770.a.t[l] - 7000 + id);
-        if (v) *out1 = v + D_160C40_003A1770.g.base;
-    } else if (id >= 6000) {
-        s32 v;
-        s32 l = D_00143950_003A1770.fB7;
-        if (l) l--;
-        l -= 6000;
-        v = D_160C40_003A1770.b.e[id + l].a;
-        if (v) *out1 = D_160C40_003A1770.b.base + v;
-    } else if (id >= 5000) {
-        s32 v;
-        v = D_160C40_003A1770.c.t[id - 5000].a;
-        if (v) *out1 = D_160C40_003A1770.d.base + v;
-    } else if (id >= 4000) {
-        s32 v;
-        v = *(s32 *)((u8 *)&D_1DBC0[id] + D_00143950_003A1770.fB7 * 8);
-        if (v) {
-            s32 w;
-            *out1 = D_160C40_003A1770.d.base + v;
-            w = D_1DBC4[id].l[D_00143950_003A1770.fB7].a;
-            if (w) *out2 = D_160C40_003A1770.d.base + w;
+/* Looks up where stream sound id lies on disc. The id's thousands pick the table, and some
+   tables depend on the byte at D_00143950+0xB7 (probably the language); main_sector and
+   second_sector are left 0 when there is no such stream. */
+void func_003A1770(s32 sound_id, s32 *main_sector, s32 *second_sector) {
+    *main_sector = 0;
+    *second_sector = 0;
+    if (sound_id >= 7000) {
+        s32 offset;
+        s32 language = D_00143950_003A1770.fB7;
+        if (language) language--;
+        offset = *(D_160C40_003A1770.a.t[language] - 7000 + sound_id);
+        if (offset) *main_sector = offset + D_160C40_003A1770.g.base;
+    } else if (sound_id >= 6000) {
+        s32 offset;
+        s32 language = D_00143950_003A1770.fB7;
+        if (language) language--;
+        language -= 6000;
+        offset = D_160C40_003A1770.b.e[sound_id + language].a;
+        if (offset) *main_sector = D_160C40_003A1770.b.base + offset;
+    } else if (sound_id >= 5000) {
+        s32 offset;
+        offset = D_160C40_003A1770.c.t[sound_id - 5000].a;
+        if (offset) *main_sector = D_160C40_003A1770.d.base + offset;
+    } else if (sound_id >= 4000) {
+        s32 offset;
+        offset = *(s32 *)((u8 *)&D_1DBC0[sound_id] + D_00143950_003A1770.fB7 * 8);
+        if (offset) {
+            s32 second_offset;
+            *main_sector = D_160C40_003A1770.d.base + offset;
+            second_offset = D_1DBC4[sound_id].l[D_00143950_003A1770.fB7].a;
+            if (second_offset) *second_sector = D_160C40_003A1770.d.base + second_offset;
         }
-    } else if (id >= 3000) {
-        s32 v;
-        v = D_160C40_003A1770.b.e[id - 3000].a;
-        if (v) *out1 = D_160C40_003A1770.b.base + v;
-    } else if (id >= 2000) {
-        s32 v;
-        s32 l = D_00143950_003A1770.fB7;
-        if (l) l--;
-        l -= 2000;
-        v = D_160C40_003A1770.b.e[id + l].a;
-        if (v) *out1 = D_160C40_003A1770.b.base + v;
-    } else if (id >= 1000) {
-        s32 v;
-        s32 l = D_00143950_003A1770.fB7;
-        if (l) l--;
-        l -= 1000;
-        v = D_160C40_003A1770.g.t[id + l];
-        if (v) *out1 = D_160C40_003A1770.g.base + v;
+    } else if (sound_id >= 3000) {
+        s32 offset;
+        offset = D_160C40_003A1770.b.e[sound_id - 3000].a;
+        if (offset) *main_sector = D_160C40_003A1770.b.base + offset;
+    } else if (sound_id >= 2000) {
+        s32 offset;
+        s32 language = D_00143950_003A1770.fB7;
+        if (language) language--;
+        language -= 2000;
+        offset = D_160C40_003A1770.b.e[sound_id + language].a;
+        if (offset) *main_sector = D_160C40_003A1770.b.base + offset;
+    } else if (sound_id >= 1000) {
+        s32 offset;
+        s32 language = D_00143950_003A1770.fB7;
+        if (language) language--;
+        language -= 1000;
+        offset = D_160C40_003A1770.g.t[sound_id + language];
+        if (offset) *main_sector = D_160C40_003A1770.g.base + offset;
     } else {
-        s32 v;
-        v = *(s32 *)((u8 *)&D_169E60[id] + D_00143950_003A1770.fB7 * 8);
-        if (v) {
-            s32 w;
-            *out1 = D_160C40_003A1770.h.base + v;
-            w = D_169E64[id].l[D_00143950_003A1770.fB7].a;
-            if (w) *out2 = D_160C40_003A1770.h.base + w;
+        s32 offset;
+        offset = *(s32 *)((u8 *)&D_169E60[sound_id] + D_00143950_003A1770.fB7 * 8);
+        if (offset) {
+            s32 second_offset;
+            *main_sector = D_160C40_003A1770.h.base + offset;
+            second_offset = D_169E64[sound_id].l[D_00143950_003A1770.fB7].a;
+            if (second_offset) *second_sector = D_160C40_003A1770.h.base + second_offset;
         }
     }
 }
@@ -314,51 +331,56 @@ extern void func_003A1750(s32, s32 *);
 extern s32 func_003A5380(s32);
 extern void func_003A2CB8(s32, long);
 extern void func_13CB20(long,long,s32,s32,s16,s32,s32,s32,s32,s32,void*,unsigned long);
-void func_003A19D0(s32 a0, s32 a1, s32 a2, s32 *a3, s32 a4) {
-    P_003A19D0 *p = (P_003A19D0 *)a3;
-    s32 o1, o2, o3;
-    s32 i, j, n;
-    G_003A19D0 *g;
-    if (p->h != 0) return;
-    func_003A1770(a0, &o1, &o2);
-    func_003A1750(a0, &o3);
-    if (o1 == 0) return;
-    i = func_003A5380(a2);
-    if (i == -1) return;
-    j = i;
-    p->h = 0xFFFFFFFF;
-    p->f4 = a0;
-    p->fA = 1;
-    p->f14 = 10;
-    p->f18 = 0xBB80;
-    p->f24 = 0x258;
-    p->f8 = a1;
-    p->f6 = a4;
-    p->f10 = 0;
-    p->f1C = a2;
-    g = D_001D6DC0_003A19D0;
-    p->f20 = i;
-    D_001A30B0_003A19D0.r[i].fA = -1;
-    D_001A30B0_003A19D0.r[i].fC = a4;
-    D_001A30B0_003A19D0.r[i].f8 = g->f1A;
-    D_001A30B0_003A19D0.r[i].p4 = g;
-    D_001A30B0_003A19D0.r[i].f1C = a2;
-    D_001A30B0_003A19D0.r[i].f40 = 0;
-    qzero(&D_001A30B0_003A19D0.r[i].q30);
+/* Starts stream sound sound_id into the given channel: takes a free sound slot, places it at the
+   source moby (1 unit up) if there is one, and asks for the stream. Does nothing if the channel
+   is busy, the sound has no data or no slot is free. */
+void func_003A19D0(s32 sound_id, s32 flags, s32 moby, s32 *channel_words, s32 volume) {
+    P_003A19D0 *channel = (P_003A19D0 *)channel_words;
+    s32 main_sector, second_sector, volume_group;
+    s32 slot, j, n;
+    G_003A19D0 *entry;
+    /* A non-zero handle means the channel is in use; -1 marks a request that has not come back
+       yet. */
+    if (channel->h != 0) return;
+    func_003A1770(sound_id, &main_sector, &second_sector);
+    func_003A1750(sound_id, &volume_group);
+    if (main_sector == 0) return;
+    slot = func_003A5380(moby);
+    if (slot == -1) return;
+    j = slot;
+    channel->h = 0xFFFFFFFF;
+    channel->f4 = sound_id;
+    channel->fA = 1;
+    channel->f14 = 10;
+    channel->f18 = 0xBB80;
+    channel->f24 = 0x258;
+    channel->f8 = flags;
+    channel->f6 = volume;
+    channel->f10 = 0;
+    channel->f1C = moby;
+    entry = D_001D6DC0_003A19D0;
+    channel->f20 = slot;
+    D_001A30B0_003A19D0.r[slot].fA = -1;
+    D_001A30B0_003A19D0.r[slot].fC = volume;
+    D_001A30B0_003A19D0.r[slot].f8 = entry->f1A;
+    D_001A30B0_003A19D0.r[slot].p4 = entry;
+    D_001A30B0_003A19D0.r[slot].f1C = moby;
+    D_001A30B0_003A19D0.r[slot].f40 = 0;
+    qzero(&D_001A30B0_003A19D0.r[slot].q30);
     n = 0;
-    if (a2 != 0) {
-        D_001A30B0_003A19D0.r[i].v20.q = *(Q_003A19D0 *)(a2 + 0x10);
-        D_001A30B0_003A19D0.r[i].v20.f[2] += 1.0f;
+    if (moby != 0) {
+        D_001A30B0_003A19D0.r[slot].v20.q = *(Q_003A19D0 *)(moby + 0x10);
+        D_001A30B0_003A19D0.r[slot].v20.f[2] += 1.0f;
     } else {
         n = 0x11;
-        qzero(&D_001A30B0_003A19D0.r[i].v20.q);
+        qzero(&D_001A30B0_003A19D0.r[slot].v20.q);
     }
     D_001A30B0_003A19D0.r[j].f58 = n;
     D_001A30B0_003A19D0.r[j].f10 = 8;
     D_001A30B0_003A19D0.r[j].fE = 0;
     D_001A30B0_003A19D0.r[j].f14 = 0;
     D_001A30B0_003A19D0.r[j].h = 0xFFFFFFFF;
-    func_13CB20(o1, o2, 0, 0, p->f6, 0, o3, 0, 0, 1, func_003A2CB8, (u32)p);
+    func_13CB20(main_sector, second_sector, 0, 0, channel->f6, 0, volume_group, 0, 0, 1, func_003A2CB8, (u32)channel);
 }
 /* localdecomp:end func_003A19D0 */
 
@@ -380,17 +402,19 @@ typedef struct {
     s32 fB4;
 } S_001CCFD0_0039C710;
 extern S_001CCFD0_0039C710 D_001CCFD0_003A1B98[];
+/* If the dialogue channel is idle and the queued one is ready, moves the queued channel into it
+   and starts playback. Returns 1 if it did. */
 s32 func_003A1B98(void) {
-    S_001CCFD0_0039C710 *p = D_001CCFD0_003A1B98;
+    S_001CCFD0_0039C710 *sound = D_001CCFD0_003A1B98;
 
-    if (p->f76 == 0 && p->f9E == 3) {
-        if (p->f94 != 0) {
-            func_0038D068((u8 *)&p->f6C, (u8 *)&p->f94, 0x28);
-            func_0038CF58(&p->f94, 0, 0x28);
-            p->f98 = -1;
-            p->fB4 = -1;
-            func_0013CC40(p->f6C);
-            p->f76 = 4;
+    if (sound->f76 == 0 && sound->f9E == 3) {
+        if (sound->f94 != 0) {
+            func_0038D068((u8 *)&sound->f6C, (u8 *)&sound->f94, 0x28);
+            func_0038CF58(&sound->f94, 0, 0x28);
+            sound->f98 = -1;
+            sound->fB4 = -1;
+            func_0013CC40(sound->f6C);
+            sound->f76 = 4;
             return 1;
         }
         return 0;
@@ -406,21 +430,24 @@ extern S_1CCFD0_0039C7B0 D_1CCFD0_003A1C38;
 extern S_160C40_0039C7B0 D_160C40_003A1C38;
 extern void func_003A2D38(s32, long);
 extern void func_13CB20(long,long,s32,s32,s16,s32,s32,s32,s32,s32,void*,unsigned long);
-void func_003A1C38(s32 a0, s32 a1, s32 a2) {
- long y4, y5;
+/* Starts preparing music track track on the main music channel, reading the track's two disc
+   locations from the table of contents; the channel is ready when the callback comes. Does
+   nothing if the channel is busy or the track has no data. */
+void func_003A1C38(s32 track, s32 flags, s32 volume) {
+ long first_sector, second_sector;
  if (D_1CCFD0_003A1C38.f44 == 0) {
- if (D_160C40_003A1C38.e[a0].a != 0) {
+ if (D_160C40_003A1C38.e[track].a != 0) {
 D_1CCFD0_003A1C38.f44 = 0xFFFFFFFF;
 D_1CCFD0_003A1C38.f4E = 1;
-D_1CCFD0_003A1C38.f48 = a0;
-D_1CCFD0_003A1C38.f4A = a2;
-y5 = D_160C40_003A1C38.e[a0 + 1].a + D_160C40_003A1C38.base;
-y4 = D_160C40_003A1C38.e[a0].a + D_160C40_003A1C38.base;
-D_1CCFD0_003A1C38.f4C = a1;
+D_1CCFD0_003A1C38.f48 = track;
+D_1CCFD0_003A1C38.f4A = volume;
+second_sector = D_160C40_003A1C38.e[track + 1].a + D_160C40_003A1C38.base;
+first_sector = D_160C40_003A1C38.e[track].a + D_160C40_003A1C38.base;
+D_1CCFD0_003A1C38.f4C = flags;
 D_1CCFD0_003A1C38.f58 = 10;
 D_1CCFD0_003A1C38.f5C = 0xBB80;
 D_1CCFD0_003A1C38.f54 = 0;
-func_13CB20((s32)y4, (s32)y5, 0, 0, (s16)a2, 0, 1, 0, 0, 1, func_003A2D38, (u32)&D_1CCFD0_003A1C38.f44);
+func_13CB20((s32)first_sector, (s32)second_sector, 0, 0, (s16)volume, 0, 1, 0, 0, 1, func_003A2D38, (u32)&D_1CCFD0_003A1C38.f44);
 }}}
 /* localdecomp:end func_003A1C38 */
 
@@ -431,20 +458,22 @@ extern S_CFD0_8A8 D_1CCFD0_003A1D30;
 extern S_160_8A8 D_00160C40_003A1D30;
 extern void func_003A2E50();
 extern void func_13CB20(long,long,s32,s32,s16,s32,s32,s32,s32,s32,void*,unsigned long);
-void func_003A1D30(s32 a, s32 b, s32 c) {
- long x, y; s32 t;
- if (a >= 0) { if (D_1CCFD0_003A1D30.f44 == 0) { t = D_00160C40_003A1D30.t[a*2]; if (t != 0) {
-D_1CCFD0_003A1D30.f48 = a;
-x = t + D_00160C40_003A1D30.f7A04;
+/* Starts music track track on the main music channel. Does nothing if track is negative, the
+   channel is busy or the track has no data. */
+void func_003A1D30(s32 track, s32 flags, s32 volume) {
+ long first_sector, second_sector; s32 offset;
+ if (track >= 0) { if (D_1CCFD0_003A1D30.f44 == 0) { offset = D_00160C40_003A1D30.t[track*2]; if (offset != 0) {
+D_1CCFD0_003A1D30.f48 = track;
+first_sector = offset + D_00160C40_003A1D30.f7A04;
 D_1CCFD0_003A1D30.f44 = 0xFFFFFFFF;
 D_1CCFD0_003A1D30.f4E = 1;
-D_1CCFD0_003A1D30.f4C = b;
+D_1CCFD0_003A1D30.f4C = flags;
 D_1CCFD0_003A1D30.f58 = 10;
-D_1CCFD0_003A1D30.f4A = c;
+D_1CCFD0_003A1D30.f4A = volume;
 D_1CCFD0_003A1D30.f5C = 0xBB80;
 D_1CCFD0_003A1D30.f54 = 0;
-y = D_00160C40_003A1D30.t[(a+1)*2] + D_00160C40_003A1D30.f7A04;
-func_13CB20((s32)x, (s32)y, 0, 0, c, 0, 1, 0, 0, 0, func_003A2E50, (unsigned long)((long)&D_1CCFD0_003A1D30.f44 << 0x20) >> 0x20);
+second_sector = D_00160C40_003A1D30.t[(track+1)*2] + D_00160C40_003A1D30.f7A04;
+func_13CB20((s32)first_sector, (s32)second_sector, 0, 0, volume, 0, 1, 0, 0, 0, func_003A2E50, (unsigned long)((long)&D_1CCFD0_003A1D30.f44 << 0x20) >> 0x20);
 }}}}
 /* localdecomp:end func_003A1D30 */
 
@@ -455,23 +484,26 @@ extern S_1CCFD0_39C9A0 D_1CCFD0_003A1E28;
 extern S_160C40_39C9A0 D_160C40_003A1E28;
 extern void func_003A2DF8();
 extern void func_13CB20(long,long,s32,s32,s16,s32,s32,s32,s32,s32,void*,unsigned long);
-void func_003A1E28(s32 a0, s32 a1, s32 a2) {
-    u32 t; long x, y;
+/* Asks for track track to take over from the music now playing on the main channel, passing the
+   current handle so the stream follows it. Does nothing if that channel is empty, still waiting
+   or already being replaced. */
+void func_003A1E28(s32 track, s32 flags, s32 volume) {
+    u32 handle; long first_sector, second_sector;
     if (D_1CCFD0_003A1E28.f4E != 9) {
-        t = D_1CCFD0_003A1E28.f44;
-        if (t != 0) {
-          if (t != 0xFFFFFFFFu) {
-            if (D_160C40_003A1E28.e[a0 + 1].a != 0) {
-                D_1CCFD0_003A1E28.f48 = a0;
-                y = D_160C40_003A1E28.e[a0 + 2].a + D_160C40_003A1E28.base;
+        handle = D_1CCFD0_003A1E28.f44;
+        if (handle != 0) {
+          if (handle != 0xFFFFFFFFu) {
+            if (D_160C40_003A1E28.e[track + 1].a != 0) {
+                D_1CCFD0_003A1E28.f48 = track;
+                second_sector = D_160C40_003A1E28.e[track + 2].a + D_160C40_003A1E28.base;
                 D_1CCFD0_003A1E28.f4E = 9;
-                x = D_160C40_003A1E28.e[a0 + 3].a + D_160C40_003A1E28.base;
+                first_sector = D_160C40_003A1E28.e[track + 3].a + D_160C40_003A1E28.base;
                 D_1CCFD0_003A1E28.f58 = 10;
                 D_1CCFD0_003A1E28.f5C = 0xBB80;
-                D_1CCFD0_003A1E28.f4A = a2;
-                D_1CCFD0_003A1E28.f4C = a1;
+                D_1CCFD0_003A1E28.f4A = volume;
+                D_1CCFD0_003A1E28.f4C = flags;
                 D_1CCFD0_003A1E28.f54 = 0;
-                func_13CB20((s32)x, (s32)y, 0, 0, (s16)a2, 0, 1, t, 0, (a1 & 1) << 2, func_003A2DF8, (u32)&D_1CCFD0_003A1E28.f44);
+                func_13CB20((s32)first_sector, (s32)second_sector, 0, 0, (s16)volume, 0, 1, handle, 0, (flags & 1) << 2, func_003A2DF8, (u32)&D_1CCFD0_003A1E28.f44);
             }
           }
         }
@@ -494,27 +526,30 @@ extern int func_0013CB20(int, int, int, int, int, int, int, int, int, int,
                          void (*)(int, long), unsigned long);
 extern void func_003A2DA8(int, long);
 
-int func_003A1F40(int track, int index, int mode, int volume)
+/* Starts the single stream at table entry index on the second music channel, used for the
+   transition between tracks, and records track as its track number. Returns 1 if started, 0 if
+   the channel is busy or there is no data. */
+int func_003A1F40(int track, int index, int flags, int volume)
 {
-    StreamState *s = (StreamState *)D_001CCFD0_003A1F40;
-    SoundTable *d;
-    long first;
+    StreamState *sound = (StreamState *)D_001CCFD0_003A1F40;
+    SoundTable *toc;
+    long sector;
     int offset;
-    if (s->channel[2].handle == 0) {
-        d = (SoundTable *)D_00160C40;
-        offset = d->entries[index].offset;
+    if (sound->channel[2].handle == 0) {
+        toc = (SoundTable *)D_00160C40;
+        offset = toc->entries[index].offset;
         if (offset) {
-            s->channel[2].flags = mode;
-            s->channel[2].handle = 0xffffffffU;
-            s->channel[2].track = track;
-            s->channel[2].poll_interval = 10;
-            s->channel[2].sample_rate = 48000;
-            s->channel[2].state = 1;
-            s->channel[2].crossfade = 1;
-            s->channel[2].volume = volume;
-            first = offset + d->base;
-            func_0013CB20(first, 0, 0, 0, (short)volume, 0, 1, 0, 0, 32,
-                          func_003A2DA8, (unsigned int)&s->channel[2]);
+            sound->channel[2].flags = flags;
+            sound->channel[2].handle = 0xffffffffU;
+            sound->channel[2].track = track;
+            sound->channel[2].poll_interval = 10;
+            sound->channel[2].sample_rate = 48000;
+            sound->channel[2].state = 1;
+            sound->channel[2].crossfade = 1;
+            sound->channel[2].volume = volume;
+            sector = offset + toc->base;
+            func_0013CB20(sector, 0, 0, 0, (short)volume, 0, 1, 0, 0, 32,
+                          func_003A2DA8, (unsigned int)&sound->channel[2]);
         } else {
             return 0;
         }
@@ -548,41 +583,44 @@ extern void func_13CD00();
 extern s32 D_001D9FF0_003A2028_lui;
 __asm__(".extern D_001D9FF0_003A2028_lui, 16");
 __asm__(".extern D_001D6DB8_003A2028, 4");
+/* Stops all streaming: waits up to 180 vblanks for the sound library to finish, stops the
+   streams and clears every channel. A queued music track is kept as the main channel's track
+   number. */
 void func_003A2028(void) {
-    S_1CCFD0_39CBA0 *s;
-    s32 t;
+    S_1CCFD0_39CBA0 *sound;
+    s32 frames_left;
     D_001D6DB8_003A2028 = 1;
     D_001D9FF0_003A2028 = 0xB4;
     func_13CA28();
     func_13CAE8();
     while (func_13B620_003A2028() != 0) {
         func_12C908(0);
-        t = D_001D9FF0_003A2028_lui;
-        if (t == 0) {
+        frames_left = D_001D9FF0_003A2028_lui;
+        if (frames_left == 0) {
             break;
         }
-        D_001D9FF0_003A2028_lui = t - 1;
+        D_001D9FF0_003A2028_lui = frames_left - 1;
     }
     func_13CD00(1);
-    s = &D_1CCFD0_003A2028;
-    s->f4E = 0;
-    s->f4C = 0;
-    s->f44 = 0;
-    if (s->f3C != -1) {
-        s->f48 = s->f3C;
+    sound = &D_1CCFD0_003A2028;
+    sound->f4E = 0;
+    sound->f4C = 0;
+    sound->f44 = 0;
+    if (sound->f3C != -1) {
+        sound->f48 = sound->f3C;
     }
-    s->f76 = 0;
-    s->f74 = 0;
-    s->f6C = 0;
-    s->f9E = 0;
-    s->f9C = 0;
-    s->f94 = 0;
-    s->fC6 = 0;
-    s->fC4 = 0;
-    s->fBC = 0;
-    s->f2C = 0;
-    s->f3C = -1;
-    s->f3E = -1;
+    sound->f76 = 0;
+    sound->f74 = 0;
+    sound->f6C = 0;
+    sound->f9E = 0;
+    sound->f9C = 0;
+    sound->f94 = 0;
+    sound->fC6 = 0;
+    sound->fC4 = 0;
+    sound->fBC = 0;
+    sound->f2C = 0;
+    sound->f3C = -1;
+    sound->f3E = -1;
     D_001D6DB8_003A2028 = 0;
 }
 /* localdecomp:end func_003A2028 */
@@ -607,6 +645,8 @@ extern S_1CCFD0 D_001CCFD0;
 // Apply a single-zero address suffix identity here
 extern S_1CCFD0 D_1CCFD0_003A2100;
 
+/* Sets the pause word of the two music channels and the dialogue channel to 4, which clears a
+   pause so the channel update resumes them. */
 void func_003A2100(void) {
     // Route assignments to point directly to the single-zero alias target
     D_1CCFD0_003A2100.f50 = 4;
@@ -629,47 +669,50 @@ extern void func_003A2ED0(s32, long);
 extern void func_003A2EE8(s32, long);
 extern void func_003A2E90(s32, long);
 extern void func_003A2C88(s32, long);
-void func_003A2120(S_39CC98 *s) {
-    s32 h;
-    if (s->fA != 9 && s->f0 != 0 && s->f0 != 0xFFFFFFFF) {
-        if (s->fA == 5) {
-            if (s->f0 == 0) {
-                s->fA = 0;
+/* Per-frame update of one stream channel: carries out a requested stop, pauses or resumes it
+   from the 0x8000 bit of its pause word, and otherwise asks the sound library for its position,
+   remaining time and whether it is still alive. */
+void func_003A2120(S_39CC98 *channel) {
+    s32 handle;
+    if (channel->fA != 9 && channel->f0 != 0 && channel->f0 != 0xFFFFFFFF) {
+        if (channel->fA == 5) {
+            if (channel->f0 == 0) {
+                channel->fA = 0;
             } else {
-                func_13C118(s->f0);
-                s->fA = 6;
+                func_13C118(channel->f0);
+                channel->fA = 6;
             }
-        } else if (s->fA == 6) {
-            if (s->f0 == 0) s->fA = 0;
+        } else if (channel->fA == 6) {
+            if (channel->f0 == 0) channel->fA = 0;
         }
-        if (s->f0 != 0) {
-            if (s->fC & 0x8000) {
-                if (!(s->fA & 0x8000)) {
-                    func_13CC10(s->f0);
-                    s->fA |= 0x8000;
+        if (channel->f0 != 0) {
+            if (channel->fC & 0x8000) {
+                if (!(channel->fA & 0x8000)) {
+                    func_13CC10(channel->f0);
+                    channel->fA |= 0x8000;
                 }
-                if (func_0038CEE0(s->fE) == 2) s->fC = 4;
-            } else if (s->fA & 0x8000) {
-                func_13CC40(s->f0);
-                s->fA ^= 0x8000;
+                if (func_0038CEE0(channel->fE) == 2) channel->fC = 4;
+            } else if (channel->fA & 0x8000) {
+                func_13CC40(channel->f0);
+                channel->fA ^= 0x8000;
             }
-            if (!(s->fA & 0x8000)) {
-                if (s->fA == 1 || s->fA == 8 || s->fA == 9) {
-                } else if (s->fA != 2 && s->fA != 3) {
-                    h = s->f0;
-                    s->f0 = 0xFFFFFFFF;
-                    func_13CC70(h, func_003A2ED0, (u32)s);
-                    func_13CCA0(h, func_003A2EE8, (u32)s);
-                    func_13C200(h, func_003A2E90, (u32)s);
-                } else if (s->f0 != 0xFFFFFFFF && s->fA == 2) {
-                    func_13CCD0(s->f0, func_003A2C88, (u32)s);
+            if (!(channel->fA & 0x8000)) {
+                if (channel->fA == 1 || channel->fA == 8 || channel->fA == 9) {
+                } else if (channel->fA != 2 && channel->fA != 3) {
+                    handle = channel->f0;
+                    channel->f0 = 0xFFFFFFFF;
+                    func_13CC70(handle, func_003A2ED0, (u32)channel);
+                    func_13CCA0(handle, func_003A2EE8, (u32)channel);
+                    func_13C200(handle, func_003A2E90, (u32)channel);
+                } else if (channel->f0 != 0xFFFFFFFF && channel->fA == 2) {
+                    func_13CCD0(channel->f0, func_003A2C88, (u32)channel);
                 }
             }
         }
-    } else if (s->fA == 7 || s->f0 == 0) {
-        s->fA = 0;
+    } else if (channel->fA == 7 || channel->f0 == 0) {
+        channel->fA = 0;
     }
-    if (s->fA == 0) s->f4 = -1;
+    if (channel->fA == 0) channel->f4 = -1;
 }
 /* localdecomp:end func_003A2120 */
 
@@ -695,9 +738,12 @@ extern s32 func_0013C2C0(s32, s32, s32, s32, s32, s32, void *, long);
 extern void func_0013C2A0(s32, s32, s32, s32, s32, s32);
 extern s32 func_003A57E8(u32, s32);
 extern s32 func_0013CDF0(s32);
+/* Per-frame update of music and stream sounds: starts or replaces the main music, steps the
+   crossfade to a queued track, starts a requested stream sound, applies the volume settings,
+   updates the four channels and handles finished or failed disc reads. */
 void func_003A2330(void) {
-    s32 x;
-    s16 h;
+    s32 volume;
+    s16 read_state;
     if (D_1CCFD0_003A2330.b7 != 0) return;
     if (!(D_1CCFD0_003A2330.e[0].fl & 0x8000) && !(D_1CCFD0_003A2330.e[0].st & 0x8000)) {
         if (D_1CCFD0_003A2330.e[0].h == 0 && (D_1CCFD0_003A2330.e[0].c & 1) && D_1CCFD0_003A2330.f3C == -1) {
@@ -734,11 +780,13 @@ void func_003A2330(void) {
     }
     if (D_1CCFD0_003A2330.e[0].st != 9 && D_1CCFD0_003A2330.e[0].h != 0xFFFFFFFF && !(D_1CCFD0_003A2330.e[0].fl & 0x8000) && !(D_1CCFD0_003A2330.e[0].st & 0x8000)
         && (D_1CCFD0_003A2330.f3E == -1 || (!(D_1CCFD0_003A2330.e[3].fl & 0x8000) && !(D_1CCFD0_003A2330.e[3].st & 0x8000)))) {
+        /* Crossfade phase: 6 and 2 fade the main track out, 3 loads the queued one, 4 and 5 wait
+           for the transition track to end. */
         switch (D_1CCFD0_003A2330.f2C) {
         case 6: {
-            u32 old = D_1CCFD0_003A2330.e[0].h;
+            u32 handle = D_1CCFD0_003A2330.e[0].h;
             D_1CCFD0_003A2330.e[0].h = 0xFFFFFFFF;
-            func_0013C2C0(old, 5, D_1CCFD0_003A2330.e[0].b * D_1CCFD0_003A2330.e[3].f18 / D_1CCFD0_003A2330.f34, 0, 0, 0, func_003A2E90, (long)&D_1CCFD0_003A2330.e[0].h);
+            func_0013C2C0(handle, 5, D_1CCFD0_003A2330.e[0].b * D_1CCFD0_003A2330.e[3].f18 / D_1CCFD0_003A2330.f34, 0, 0, 0, func_003A2E90, (long)&D_1CCFD0_003A2330.e[0].h);
             if (func_0038CEB0(&D_1CCFD0_003A2330.e[3].f18) != 0) {
                 D_1CCFD0_003A2330.f2C = 3;
                 D_1CCFD0_003A2330.e[0].st = 5;
@@ -746,14 +794,14 @@ void func_003A2330(void) {
             break;
         }
         case 2: {
-            s32 v = D_1CCFD0_003A2330.e[0].b * (D_1CCFD0_003A2330.f34 - (D_1CCFD0_003A2330.f30 - D_1CCFD0_003A2330.e[3].f18)) / D_1CCFD0_003A2330.f34;
-            if (v <= 0 || !((D_1CCFD0_003A2330.e[3].st == 4 && D_1CCFD0_003A2330.e[3].f10 != 0) || D_1CCFD0_003A2330.e[3].h != 0) || D_1CCFD0_003A2330.e[0].h == 0) {
+            s32 faded_volume = D_1CCFD0_003A2330.e[0].b * (D_1CCFD0_003A2330.f34 - (D_1CCFD0_003A2330.f30 - D_1CCFD0_003A2330.e[3].f18)) / D_1CCFD0_003A2330.f34;
+            if (faded_volume <= 0 || !((D_1CCFD0_003A2330.e[3].st == 4 && D_1CCFD0_003A2330.e[3].f10 != 0) || D_1CCFD0_003A2330.e[3].h != 0) || D_1CCFD0_003A2330.e[0].h == 0) {
                 D_1CCFD0_003A2330.f2C = 3;
                 D_1CCFD0_003A2330.e[0].st = 5;
             } else if (D_1CCFD0_003A2330.e[0].st != 9) {
-                u32 old = D_1CCFD0_003A2330.e[0].h;
+                u32 handle = D_1CCFD0_003A2330.e[0].h;
                 D_1CCFD0_003A2330.e[0].h = 0xFFFFFFFF;
-                func_0013C2C0(old, 5, v, 0, 0, 0, func_003A2E90, (long)&D_1CCFD0_003A2330.e[0].h);
+                func_0013C2C0(handle, 5, faded_volume, 0, 0, 0, func_003A2E90, (long)&D_1CCFD0_003A2330.e[0].h);
             }
             break;
         }
@@ -777,13 +825,13 @@ void func_003A2330(void) {
         }
     }
     {
-        E_003A2330 *e;
-        x = D_001D6DB0 * 1024.0f;
-        e = &D_1CCFD0_003A2330.e[0];
-        if (e->st == 4 && D_1CCFD0_003A2330.e->h != 0xFFFFFFFF) func_0013C2A0(D_1CCFD0_003A2330.e->h, 1, x, 0, 0, 0);
-        x = D_001D6DB4 * 1024.0f;
-        e = &D_1CCFD0_003A2330.e[1];
-        if (e->st == 4 && e->h != 0xFFFFFFFF && e->f20 != -1) func_003A57E8(e->f20, x);
+        E_003A2330 *channel;
+        volume = D_001D6DB0 * 1024.0f;
+        channel = &D_1CCFD0_003A2330.e[0];
+        if (channel->st == 4 && D_1CCFD0_003A2330.e->h != 0xFFFFFFFF) func_0013C2A0(D_1CCFD0_003A2330.e->h, 1, volume, 0, 0, 0);
+        volume = D_001D6DB4 * 1024.0f;
+        channel = &D_1CCFD0_003A2330.e[1];
+        if (channel->st == 4 && channel->h != 0xFFFFFFFF && channel->f20 != -1) func_003A57E8(channel->f20, volume);
     }
     func_003A2120((void *)&D_1CCFD0_003A2330.e[0].h);
     func_003A2120((void *)&D_1CCFD0_003A2330.e[3].h);
@@ -800,19 +848,19 @@ void func_003A2330(void) {
             D_1CCFD0_003A2330.h4 = 0;
             D_1CCFD0_003A2330.b6 = 0;
             if (D_1CCFD0_003A2330.f18 != 0) {
-                void (*fn)(s32, s32) = D_1CCFD0_003A2330.f18;
+                void (*callback_fn)(s32, s32) = D_1CCFD0_003A2330.f18;
                 s32 a = D_1CCFD0_003A2330.f1C;
                 D_1CCFD0_003A2330.f18 = 0;
                 D_1CCFD0_003A2330.f1C = 0;
-                fn(a, 0);
+                callback_fn(a, 0);
             }
         }
     } else {
-        h = D_1CCFD0_003A2330.h4;
-        if (h == 2) {
+        read_state = D_1CCFD0_003A2330.h4;
+        if (read_state == 2) {
             D_1CCFD0_003A2330.h4 = 0;
             func_003A2998(D_1CCFD0_003A2330.f14, D_1CCFD0_003A2330.f8, D_1CCFD0_003A2330.f10);
-            if (D_1CCFD0_003A2330.h4 == 0) D_1CCFD0_003A2330.h4 = h;
+            if (D_1CCFD0_003A2330.h4 == 0) D_1CCFD0_003A2330.h4 = read_state;
         }
     }
 }
@@ -822,6 +870,7 @@ void func_003A2330(void) {
 typedef struct { u8 pad0[4]; s16 h4; u8 b6; } S_39D4D0;
 extern S_39D4D0 D_001CCFD0_003A2958[];
 extern s32 func_13CEB0(void);
+/* If a disc read is under way, asks the drive to stop it and marks the read as aborted. */
 void func_003A2958(void) {
     if (D_001CCFD0_003A2958->h4 != 0) {
         func_13CEB0();
@@ -835,16 +884,18 @@ s32 func_13CD28(s32, s32, s32, void *);             /* extern */
 typedef struct { u8 pad0[0x4]; s16 f4; u8 pad6[0x2]; s32 f8; u8 padC[0x4]; s32 f10; s32 f14; s32 f18; s32 f1C; } S_001CCFD0_0039D510_0039D510;
 extern S_001CCFD0_0039D510_0039D510 D_001CCFD0_003A2998[];
 
-s32 func_003A2998(s32 arg0, s32 arg1, s32 arg2) {
-    if ((D_001CCFD0_003A2998->f4 == 0) && (arg2 != 0)) {
+/* Starts reading count sectors from sector into buffer without waiting. Returns the size in
+   bytes, or 0 if a read is already under way, count is 0 or the drive refuses. */
+s32 func_003A2998(s32 buffer, s32 sector, s32 count) {
+    if ((D_001CCFD0_003A2998->f4 == 0) && (count != 0)) {
         D_001CCFD0_003A2998->f18 = 0;
         D_001CCFD0_003A2998->f1C = 0;
-        if (func_13CD28(arg1, arg2, arg0, (u8 *)D_001CCFD0_003A2998 + 0x40) != 0) {
-            D_001CCFD0_003A2998->f14 = arg0;
+        if (func_13CD28(sector, count, buffer, (u8 *)D_001CCFD0_003A2998 + 0x40) != 0) {
+            D_001CCFD0_003A2998->f14 = buffer;
             D_001CCFD0_003A2998->f4 = 1;
-            D_001CCFD0_003A2998->f8 = arg1;
-            D_001CCFD0_003A2998->f10 = arg2;
-            return arg2 << 0xB;
+            D_001CCFD0_003A2998->f8 = sector;
+            D_001CCFD0_003A2998->f10 = count;
+            return count << 0xB;
         }
     }
     return 0;
@@ -854,13 +905,15 @@ s32 func_003A2998(s32 arg0, s32 arg1, s32 arg2) {
 /* localdecomp:start func_003A2A30 */
 extern s32 func_003A2998(s32, s32, s32);
 extern s32 D_001CCFD0_003A2A30[];
-s32 func_003A2A30(s32 a0, s32 a1, s32 a2, s32 a3, s32 a4) {
-    s32 r = func_003A2998(a0, a1, a2);
-    if (r != 0) {
-    D_001CCFD0_003A2A30[6] = a3;
-    D_001CCFD0_003A2A30[7] = a4;
+/* Starts an asynchronous disc read like func_003A2998 and, if it started, records a completion
+   callback and its argument. Returns the size in bytes, or 0. */
+s32 func_003A2A30(s32 buffer, s32 sector, s32 count, s32 callback_fn, s32 callback_arg) {
+    s32 size = func_003A2998(buffer, sector, count);
+    if (size != 0) {
+    D_001CCFD0_003A2A30[6] = callback_fn;
+    D_001CCFD0_003A2A30[7] = callback_arg;
     }
-    return r;
+    return size;
 }
 /* localdecomp:end func_003A2A30 */
 
@@ -885,13 +938,15 @@ extern void func_0013CD28(s32, s32, s32, CdMode_003A2A80 *);
 extern void func_0013CA28(void);
 extern void func_0013B620(void);
 
-s32 func_003A2A80(s32 a0, s32 a1, s32 a2)
+/* Reads count sectors from sector into buffer and pumps the sound library once, using the
+   default read mode with the speed byte from D_001D52E0. Returns 1. */
+s32 func_003A2A80(s32 buffer, s32 sector, s32 count)
 {
     CdMode_003A2A80 mode = D_001CD010_003A2A80[0];
     mode.mode[1] = D_001D52E0_003A2A80;
     D_001D4D00_003A2A80 = 0;
     D_001D4D04_003A2A80 = 0;
-    func_0013CD28(a1, a2, a0, &mode);
+    func_0013CD28(sector, count, buffer, &mode);
     func_0013CA28();
     func_0013B620();
     return 1;
@@ -901,12 +956,14 @@ s32 func_003A2A80(s32 a0, s32 a1, s32 a2)
 /* localdecomp:start func_003A2AF0 */
 extern s32 func_003A2B50(s32);
 extern s32 func_003A2998(s32, s32, s32);
-s32 func_003A2AF0(s32 a, s32 b, s32 c) {
-    s32 r;
+/* Reads count sectors from sector into buffer, waiting both for any earlier read and for this
+   one. Returns what func_003A2998 returned. */
+s32 func_003A2AF0(s32 buffer, s32 sector, s32 count) {
+    s32 size;
     func_003A2B50(1);
-    r = func_003A2998(a, b, c);
+    size = func_003A2998(buffer, sector, count);
     func_003A2B50(1);
-    return r;
+    return size;
 }
 /* localdecomp:end func_003A2AF0 */
 
@@ -918,8 +975,10 @@ extern void func_13CA28();
 extern s32 func_13B620(void);
 extern void func_13CA20();
 extern void func_0038CF30();
-s32 func_003A2B50(s32 a) {
-    if (a) {
+/* Runs the stream update and pumps the sound library once; with wait non-zero it repeats until
+   no disc read is under way. Returns the read state. */
+s32 func_003A2B50(s32 wait) {
+    if (wait) {
         do {
             func_003A2330();
             func_13CA28();
@@ -944,12 +1003,15 @@ s32 func_13CEF8();                                  /* extern */
 typedef struct { s32 x0; s16 h4; u8 b6; u8 b7; u8 pad[0x10]; void *f18; s32 f1C; } S_39D770;
 extern S_39D770 D_001CCFD0_003A2BF8[];
 
-void func_003A2BF8(s32 arg0) {
-    s32 (*temp_v1)(s32, s32);
-    s32 temp_a0;
-    s32 temp_a1;
+/* Disc drive callback; acts only when reason is 1 (a read finished). On a drive error it marks
+   the read for retry, otherwise it ends the read and calls the recorded callback with its
+   argument and 1, or 0 if the read was aborted. */
+void func_003A2BF8(s32 reason) {
+    s32 (*callback_fn)(s32, s32);
+    s32 callback_arg;
+    s32 succeeded;
 
-    if (arg0 == 1) {
+    if (reason == 1) {
         if (D_001CCFD0_003A2BF8->h4 == 0) {
             D_001CCFD0_003A2BF8->f18 = 0;
             D_001CCFD0_003A2BF8->f1C = 0;
@@ -960,25 +1022,27 @@ void func_003A2BF8(s32 arg0) {
             return;
         }
         func_0011F0A0(0);
-        temp_v1 = (s32 (*)(s32, s32))D_001CCFD0_003A2BF8->f18;
+        callback_fn = (s32 (*)(s32, s32))D_001CCFD0_003A2BF8->f18;
         D_001CCFD0_003A2BF8->h4 = 0;
-        temp_a1 = D_001CCFD0_003A2BF8->b6 == 0;
+        succeeded = D_001CCFD0_003A2BF8->b6 == 0;
         D_001CCFD0_003A2BF8->b6 = 0U;
-        if (temp_v1 != 0) {
-            temp_a0 = D_001CCFD0_003A2BF8->f1C;
+        if (callback_fn != 0) {
+            callback_arg = D_001CCFD0_003A2BF8->f1C;
             D_001CCFD0_003A2BF8->f18 = 0;
             D_001CCFD0_003A2BF8->f1C = 0;
-            temp_v1(temp_a0, temp_a1);
+            callback_fn(callback_arg, succeeded);
         }
     }
 }
 /* localdecomp:end func_003A2BF8 */
 
 /* localdecomp:start func_003A2C88 */
-void func_003A2C88(s32 a, long l) {
-    s16 *p = (s16 *)(u32)l; 
-    if (p != 0 && a != 0 && p[5] == 2) {
-        p[5] = 3;
+/* Sound library callback for a channel: moves its state from 2 to 3 (ready) when the result is
+   non-zero. */
+void func_003A2C88(s32 result, long user_data) {
+    s16 *channel = (s16 *)(u32)user_data;
+    if (channel != 0 && result != 0 && channel[5] == 2) {
+        channel[5] = 3;
     }
 }
 /* localdecomp:end func_003A2C88 */
@@ -988,15 +1052,17 @@ typedef struct { u8 pad[0x48]; s16 f48, f4A, f4C; u8 pad2[0x46]; s32 f94; s16 f9
 extern S_1CCFD0b D_1CCFD0;
 extern u8 D_001A30B0[];
 extern void func_003A19D0(s32, s32, s32, s32 *, s32);
-void func_003A2CB8(s32 a, long l) {
-    u8 *p = (u8 *)(s32)l;
-    s32 i;
-    if (p == 0) return;
-    i = *(s32 *)(p + 0x20);
-    *(s32 *)p = a;
-    if (i >= 0) { u8 *e = D_001A30B0 + (i << 7); *(s32 *)(e + 0xC0) = a; };
-    if (a != 0) {
-        if (*(s16 *)(p + 0xA) == 1) *(s16 *)(p + 0xA) = 2;
+/* Completion callback for a stream sound: stores the handle in the channel and its sound slot
+   and moves the state from 1 to 2. If the stream failed, it requests the queued sound again. */
+void func_003A2CB8(s32 handle, long user_data) {
+    u8 *channel = (u8 *)(s32)user_data;
+    s32 slot;
+    if (channel == 0) return;
+    slot = *(s32 *)(channel + 0x20);
+    *(s32 *)channel = handle;
+    if (slot >= 0) { u8 *sound_slot = D_001A30B0 + (slot << 7); *(s32 *)(sound_slot + 0xC0) = handle; };
+    if (handle != 0) {
+        if (*(s16 *)(channel + 0xA) == 1) *(s16 *)(channel + 0xA) = 2;
     } else {
         func_003A19D0(D_1CCFD0.f98, D_1CCFD0.f9C, D_1CCFD0.fB0, &D_1CCFD0.f94, D_1CCFD0.f9A);
     }
@@ -1006,35 +1072,39 @@ void func_003A2CB8(s32 a, long l) {
 /* localdecomp:start func_003A2D38 */
 extern s32 D_001D6DB8;
 extern void func_003A1C38(s32, s32, s32);
-void func_003A2D38(s32 a, long l) {
-    u8 *p = (u8 *)(s32)l;
-    if (p == 0) return;
-    *(s32 *)p = a;
-    if (a != 0) {
-        if (*(s16 *)(p + 0xA) == 1) *(s16 *)(p + 0xA) = 2;
+/* Completion callback for preparing a music track: stores the handle and moves the state from 1
+   to 2. If it failed, it tries again, unless streams are being stopped. */
+void func_003A2D38(s32 handle, long user_data) {
+    u8 *channel = (u8 *)(s32)user_data;
+    if (channel == 0) return;
+    *(s32 *)channel = handle;
+    if (handle != 0) {
+        if (*(s16 *)(channel + 0xA) == 1) *(s16 *)(channel + 0xA) = 2;
     } else if (D_001D6DB8 == 0) {
         func_003A1C38(D_1CCFD0.f48, D_1CCFD0.f4C, D_1CCFD0.f4A);
     } else {
-        *(s16 *)(p + 0xA) = 0;
+        *(s16 *)(channel + 0xA) = 0;
     }
 }
 /* localdecomp:end func_003A2D38 */
 
 /* localdecomp:start func_003A2DA8 */
 extern s16 D_001CCFFC[];
-void func_003A2DA8(s32 a0, long a1) {
-    u8 *p = (u8 *)(s32)a1;
-    if (p != 0) {
-        *(s32 *)p = a0;
-        if (a0 != 0) {
-            if (*(s16 *)(p + 0xA) == 1) {
-                *(s16 *)(p + 0xA) = 4;
-                if (*(s16 *)(p + 0x10) != 0) {
+/* Completion callback for the transition track: stores the handle and moves the state from 1 to
+   4, starting the crossfade if the channel asks for one. A zero handle idles the channel. */
+void func_003A2DA8(s32 handle, long user_data) {
+    u8 *channel = (u8 *)(s32)user_data;
+    if (channel != 0) {
+        *(s32 *)channel = handle;
+        if (handle != 0) {
+            if (*(s16 *)(channel + 0xA) == 1) {
+                *(s16 *)(channel + 0xA) = 4;
+                if (*(s16 *)(channel + 0x10) != 0) {
                     D_001CCFFC[0] = 1;
                 }
             }
         } else {
-            *(s16 *)(p + 0xA) = 0;
+            *(s16 *)(channel + 0xA) = 0;
         }
     }
 }
@@ -1043,52 +1113,61 @@ void func_003A2DA8(s32 a0, long a1) {
 /* localdecomp:start func_003A2DF8 */
 typedef struct { s32 x0; s16 pad4; s16 pad6; s16 pad8; s16 hA; s16 padC; s16 padE; s16 h10; } S_39D970;
 extern s16 D_001CCFFC[];
-void func_003A2DF8(s32 a, long b) {
-    S_39D970 *p = (S_39D970 *)(s32)b;
-    if (p) {
-        if (a < 0) p->x0 = a;
-        if (a != 0) {
-            if (p->hA == 9) {
-                p->hA = 4;
-                if (p->h10) D_001CCFFC[0] = 1;
+/* Completion callback for replacing the main track: moves the state from 9 to 4 and starts the
+   crossfade if asked. The handle is stored only when its top bit is set; a zero result idles the
+   channel. */
+void func_003A2DF8(s32 handle, long user_data) {
+    S_39D970 *channel = (S_39D970 *)(s32)user_data;
+    if (channel) {
+        if (handle < 0) channel->x0 = handle;
+        if (handle != 0) {
+            if (channel->hA == 9) {
+                channel->hA = 4;
+                if (channel->h10) D_001CCFFC[0] = 1;
             }
         } else {
-            p->hA = 0;
+            channel->hA = 0;
         }
     }
 }
 /* localdecomp:end func_003A2DF8 */
 
 /* localdecomp:start func_003A2E50 */
-void func_003A2E50(s32 a, long l) {
-    u8 *p = (u8 *)(s32)l;
-    if (p == 0) return;
-    *(s32 *)p = a;
-    if (a != 0) {
-        if (*(s16 *)(p + 0xA) == 1) *(s16 *)(p + 0xA) = 8;
+/* Completion callback for starting the main track: stores the handle and moves the state from 1
+   to 8, or idles the channel if the handle is 0. */
+void func_003A2E50(s32 handle, long user_data) {
+    u8 *channel = (u8 *)(s32)user_data;
+    if (channel == 0) return;
+    *(s32 *)channel = handle;
+    if (handle != 0) {
+        if (*(s16 *)(channel + 0xA) == 1) *(s16 *)(channel + 0xA) = 8;
     } else {
-        *(s16 *)(p + 0xA) = 0;
+        *(s16 *)(channel + 0xA) = 0;
     }
 }
 /* localdecomp:end func_003A2E50 */
 
 /* localdecomp:start func_003A2E90 */
-void func_003A2E90(s32 a, long l) {
-    u8 *p = (u8 *)(s32)l;
-    if (p == 0) return;
-    if (*(u32 *)p == 0xFFFFFFFF) {
-        *(s32 *)p = a;
-        if (a == 0) *(s16 *)(p + 0xA) = 7;
+/* Status callback: if the channel is still waiting (handle -1), stores the returned handle; a
+   zero handle puts the channel in state 7 (finished). */
+void func_003A2E90(s32 handle, long user_data) {
+    u8 *channel = (u8 *)(s32)user_data;
+    if (channel == 0) return;
+    if (*(u32 *)channel == 0xFFFFFFFF) {
+        *(s32 *)channel = handle;
+        if (handle == 0) *(s16 *)(channel + 0xA) = 7;
     }
 }
 /* localdecomp:end func_003A2E90 */
 
 /* localdecomp:start func_003A2ED0 */
-void func_003A2ED0(s32 a0, long a1) {
+/* Sound library callback that stores the value returned (probably the play position) in the word
+   at offset 0x14 of the channel. */
+void func_003A2ED0(s32 value, long user_data) {
 
-    s32 *p = (s32 *)(u32)a1;
-    if (p != 0) {
-        p[5] = a0;
+    s32 *channel = (s32 *)(u32)user_data;
+    if (channel != 0) {
+        channel[5] = value;
     }
 }
 /* localdecomp:end func_003A2ED0 */
@@ -1097,16 +1176,19 @@ void func_003A2ED0(s32 a0, long a1) {
 typedef struct { u8 pad[0x10]; s16 h10; u8 pad2[6]; s32 x18; } S_39DA60;
 typedef struct { u8 pad[0x2C]; s16 h2C; s16 pad2; s32 x30; s32 x34; } S2_39DA60;
 extern S2_39DA60 D_001CCFD0_003A2EE8[];
-void func_003A2EE8(s32 a, long b) {
-    S_39DA60 *p = (S_39DA60 *)(s32)b;
-    if (p) {
-        p->x18 = a;
-        if (p->h10) {
-            S2_39DA60 *d = D_001CCFD0_003A2EE8;
-            if (d->h2C == 1 && a != 0) {
-                d->h2C = 2;
-                d->x30 = p->x18;
-                d->x34 = p->x18 / 4;
+/* Stores a stream's remaining time in its channel. When a crossfade is waiting to start on a
+   channel that asks for one, it begins the fade over that time, with a length of a quarter of
+   it. */
+void func_003A2EE8(s32 time_left, long user_data) {
+    S_39DA60 *channel = (S_39DA60 *)(s32)user_data;
+    if (channel) {
+        channel->x18 = time_left;
+        if (channel->h10) {
+            S2_39DA60 *sound = D_001CCFD0_003A2EE8;
+            if (sound->h2C == 1 && time_left != 0) {
+                sound->h2C = 2;
+                sound->x30 = channel->x18;
+                sound->x34 = channel->x18 / 4;
             }
         }
     }
@@ -1125,10 +1207,12 @@ typedef struct {
 } S_1CCFD0u;
 extern S_1CCFD0u D_001CCFD0_003A2F68;
 extern s32 D_001D6DE8_003A2F68;
-void func_003A2F68(s32 a0, s32 a1) {
+/* Queues stream sound sound_id, coming from moby, to be started by the next stream update.
+   Ignored while D_001D6DE8 is non-zero. */
+void func_003A2F68(s32 sound_id, s32 moby) {
     if (D_001D6DE8_003A2F68 == 0) {
-        D_001CCFD0_003A2F68.f24 = a0;
-        D_001CCFD0_003A2F68.f28 = a1;
+        D_001CCFD0_003A2F68.f24 = sound_id;
+        D_001CCFD0_003A2F68.f28 = moby;
     }
 }
 /* localdecomp:end func_003A2F68 */

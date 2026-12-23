@@ -19,19 +19,22 @@ extern s32 D_001D888C;
 /* localdecomp:start func_003B35D0 */
 extern s32 D_001D8888;
 extern s32 D_001D888C;
-void func_003B35D0(s32 a) { D_001D8888 = a; D_001D888C = 0; }
+/* Selects the front-end task run by func_003B3CC8 (0 means none) and restarts it at step 0. */
+void func_003B35D0(s32 task) { D_001D8888 = task; D_001D888C = 0; }
 /* localdecomp:end func_003B35D0 */
 
 /* localdecomp:start func_003B35E0 */
 extern void *D_001D8890;
-void func_003B35E0(void *a) {
-    D_001D8890 = a;
+/* Sets the buffer that the next save is packed into. */
+void func_003B35E0(void *buffer) {
+    D_001D8890 = buffer;
 }
 /* localdecomp:end func_003B35E0 */
 
 /* localdecomp:start func_003B35E8 */
 extern void *D_001D8890;
 extern void func_003B3610(void *, s32);
+/* Saves the game into the registered buffer (slot 0), if one has been set. */
 void func_003B35E8(void) {
     if (D_001D8890 != 0) func_003B3610(D_001D8890, 0);
 }

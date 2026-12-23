@@ -42,83 +42,87 @@ static __inline__ void vsub_3C6D48(V_3C1440 *d, V_3C1440 *a, V_3C1440 *b) {
     __asm__("vsub.xyz %0, %1, %2" : "=j"(p) : "j"(p), "j"(q));
     __asm__("sqc2 %1, %0" : "=m"(*d) : "j"(p));
 }
-void func_003C6D48(O_3C1440 *o, C_3C1440 *c, V_3C1440 *tgt) {
-    V_3C1440 a, b;
-    f32 cc[4] __attribute__((aligned(16)));
-    V_3C1440 e, g, f, h[3], i, k, l;
+/* Updates a bobbing moby for one tick: a load (load_pos, or the hero standing on it) tilts and
+   pushes its spring, idle bobbing is added, and the moby is turned and moved about its pivot.
+   Its motion is recorded for anything riding it. */
+void func_003C6D48(O_3C1440 *moby, C_3C1440 *wobble, V_3C1440 *load_pos) {
+    V_3C1440 old_pos, old_rot;
+    f32 torque[4] __attribute__((aligned(16)));
+    V_3C1440 offset, tilt, f, tilt_matrix[3], i, k, delta_pos;
     s32 n;
-    f32 *pe;
-    s32 r;
+    f32 *bob;
+    s32 motion_record;
     s32 m;
-    a = o->pos;
-    b = o->fF0;
-    func_0011A264(cc, 0, 0x10);
-    if (tgt != 0 || (D_1A4BE0.f35C == o && D_1A4BE0.f360 >= 2)) {
-        if (tgt != 0) vsub_3C6D48(&e, tgt, &o->pos);
-        else vsub_3C6D48(&e, &D_1A4BE0.f80, &o->pos);
-        func_003C5418(o, &e, &e, 0);
-        vsub_3C6D48(&e, &e, &c->f10);
-        cc[0] = -e.y * c->f6C;
-        cc[1] = e.x * c->f70;
-        cc[2] = -c->f74;
-        if (c->fAC == 0) {
-            for (m = 0; m < 3; m++) c->f3C[m] += cc[m] * c->f78[m];
-            c->fAC = 8;
+    old_pos = moby->pos;
+    old_rot = moby->fF0;
+    func_0011A264(torque, 0, 0x10);
+    if (load_pos != 0 || (D_1A4BE0.f35C == moby && D_1A4BE0.f360 >= 2)) {
+        if (load_pos != 0) vsub_3C6D48(&offset, load_pos, &moby->pos);
+        else vsub_3C6D48(&offset, &D_1A4BE0.f80, &moby->pos);
+        func_003C5418(moby, &offset, &offset, 0);
+        vsub_3C6D48(&offset, &offset, &wobble->f10);
+        torque[0] = -offset.y * wobble->f6C;
+        torque[1] = offset.x * wobble->f70;
+        torque[2] = -wobble->f74;
+        /* The impact push is applied when a load arrives, not while it stays. */
+        if (wobble->fAC == 0) {
+            for (m = 0; m < 3; m++) wobble->f3C[m] += torque[m] * wobble->f78[m];
+            wobble->fAC = 8;
         }
     } else {
-        func_0038CEB0(&c->fAC);
+        func_0038CEB0(&wobble->fAC);
     }
-    pe = &e.x;
+    bob = &offset.x;
     for (n = 0; n < 3; n++) {
-        c->f3C[n] += c->f48[n] * (cc[n] - c->f30[n]);
-        c->f3C[n] -= c->f54[n] * c->f3C[n];
-        c->f30[n] += c->f3C[n];
-        c->f84[n] = func_0038DE98_003C6D48(c->f84[n], c->f90[n]);
-        pe[n] = c->f9C[n] * func_0038D490(c->f84[n]);
+        wobble->f3C[n] += wobble->f48[n] * (torque[n] - wobble->f30[n]);
+        wobble->f3C[n] -= wobble->f54[n] * wobble->f3C[n];
+        wobble->f30[n] += wobble->f3C[n];
+        wobble->f84[n] = func_0038DE98_003C6D48(wobble->f84[n], wobble->f90[n]);
+        bob[n] = wobble->f9C[n] * func_0038D490(wobble->f84[n]);
     }
     *(Q_3C1440 *)&f = 0;
-    f.x = c->f30[0] + e.x;
-    f.y = c->f30[1] + e.y;
-    g = f;
-    if (c->f60 < g.x) g.x = c->f60;
-    else if (g.x < -c->f60) g.x = -c->f60;
-    if (g.y > c->f64) g.y = c->f64;
-    else if (g.y < -c->f64) g.y = -c->f64;
-    func_0038D6E8(h, &g);
-    func_0038D6E8(o->fC0, c->f20);
-    func_0038D9D0(o->fC0, o->fC0, h);
-    f = c->f10;
-    f.z = f.z + e.z;
-    func_0038D3E0(&i, &f, o->fC0);
+    f.x = wobble->f30[0] + offset.x;
+    f.y = wobble->f30[1] + offset.y;
+    tilt = f;
+    if (wobble->f60 < tilt.x) tilt.x = wobble->f60;
+    else if (tilt.x < -wobble->f60) tilt.x = -wobble->f60;
+    if (tilt.y > wobble->f64) tilt.y = wobble->f64;
+    else if (tilt.y < -wobble->f64) tilt.y = -wobble->f64;
+    func_0038D6E8(tilt_matrix, &tilt);
+    func_0038D6E8(moby->fC0, wobble->f20);
+    func_0038D9D0(moby->fC0, moby->fC0, tilt_matrix);
+    f = wobble->f10;
+    f.z = f.z + offset.z;
+    func_0038D3E0(&i, &f, moby->fC0);
     {
         Q_3C1440 t1, t2, t3, t4, w, t5, t6, t7, t8;
         __asm__("lqc2 %0, %1" : "=j"(t1) : "m"(i));
-        __asm__("lqc2 %0, %1" : "=j"(t2) : "m"(o->pos));
+        __asm__("lqc2 %0, %1" : "=j"(t2) : "m"(moby->pos));
         __asm__("vadd.xyz %0, %1, %2" : "=j"(t3) : "j"(t1), "j"(t2));
-        __asm__("lqc2 %0, %1" : "=j"(t4) : "m"(c->f0));
+        __asm__("lqc2 %0, %1" : "=j"(t4) : "m"(wobble->f0));
         __asm__("sqc2 %1, %0" : "=m"(i) : "j"(t3));
-        __asm__("lqc2 %0, %1" : "=j"(w) : "m"(o->pos));
+        __asm__("lqc2 %0, %1" : "=j"(w) : "m"(moby->pos));
         __asm__("lqc2 %0, %1" : "=j"(t5) : "m"(i));
         __asm__("vsub.xyz %0, %1, %2" : "=j"(t6) : "j"(t4), "j"(t5));
         __asm__("sqc2 %1, %0" : "=m"(k) : "j"(t6));
         __asm__("lqc2 %0, %1" : "=j"(t7) : "m"(k));
         __asm__("vadd.xyz %0, %1, %2" : "=j"(t8) : "j"(w), "j"(t7));
-        __asm__("sqc2 %1, %0" : "=m"(o->pos) : "j"(t8));
+        __asm__("sqc2 %1, %0" : "=m"(moby->pos) : "j"(t8));
     }
     {
-        f32 v = -c->f30[2];
-        if (c->f68 < v) v = c->f68;
-        else if (v < -c->f68) v = -c->f68;
-        func_003C56B0(o, &o->pos, &o->pos, v);
+        f32 v = -wobble->f30[2];
+        if (wobble->f68 < v) v = wobble->f68;
+        else if (v < -wobble->f68) v = -wobble->f68;
+        func_003C56B0(moby, &moby->pos, &moby->pos, v);
     }
-    r = func_003C5110(o);
-    if (r != 0) {
+    motion_record = func_003C5110(moby);
+    if (motion_record != 0) {
         Q_3C1440 x, y;
-        __asm__("lqc2 %0, %1" : "=j"(y) : "m"(a));
-        __asm__("lqc2 %0, %1" : "=j"(x) : "m"(o->pos));
+        __asm__("lqc2 %0, %1" : "=j"(y) : "m"(old_pos));
+        __asm__("lqc2 %0, %1" : "=j"(x) : "m"(moby->pos));
         __asm__("vsub.xyz %0, %1, %2" : "=j"(x) : "j"(x), "j"(y));
-        __asm__("sqc2 %1, %0" : "=m"(l) : "j"(x));
-        func_003C5160(r, &l, &b, &o->fF0);
+        __asm__("sqc2 %1, %0" : "=m"(delta_pos) : "j"(x));
+        func_003C5160(motion_record, &delta_pos, &old_rot, &moby->fF0);
     }
 }
 /* localdecomp:end func_003C6D48 */
@@ -130,17 +134,19 @@ typedef struct { u16 id; u16 t; } E_C1950;
 typedef struct { u8 p0[0x10]; u8 k; u8 p11; u8 n; u8 p13[9]; E_C1950 e[1]; } Y_C1950;
 typedef struct { u8 p0[0xC]; u8 cnt; u8 pD[0x3B]; Y_C1950 *y[1]; } X_C1950;
 typedef struct { u8 p0[0x24]; X_C1950 *x; } O_C1950;
-void func_003C7258(O_C1950 *o, s32 idx, u16 t) {
-    X_C1950 *x = o->x;
-    Y_C1950 *y;
-    E_C1950 *e;
+/* Plays the sounds attached to sequence idx of the moby's class whose time is no later than
+   keyframe t. */
+void func_003C7258(O_C1950 *moby, s32 seq, u16 key) {
+    X_C1950 *class_data = moby->x;
+    Y_C1950 *sequence;
+    E_C1950 *sounds;
     s32 i;
-    if (x != 0 && idx < x->cnt) {
-        y = x->y[idx];
-        if (y->n != 0) {
-            e = (E_C1950 *)((u8 *)y + (y->k * 4 + 0x1C));
-            for (i = 0; i < y->n && (t << 4) >= e[i].t; i++) {
-                func_003A56A0(e[i].id, 0, o);
+    if (class_data != 0 && seq < class_data->cnt) {
+        sequence = class_data->y[seq];
+        if (sequence->n != 0) {
+            sounds = (E_C1950 *)((u8 *)sequence + (sequence->k * 4 + 0x1C));
+            for (i = 0; i < sequence->n && (key << 4) >= sounds[i].t; i++) {
+                func_003A56A0(sounds[i].id, 0, moby);
             }
         }
     }
@@ -150,12 +156,14 @@ void func_003C7258(O_C1950 *o, s32 idx, u16 t) {
 LINKER_REMNANT("asm/boot_elf/remnants", func_003C7330);
 
 /* localdecomp:start func_003C7348 */
-unsigned long func_003C7348(u8 *p, unsigned long a, unsigned long b, unsigned long c, unsigned long d) {
-    register unsigned long shifted __asm__("$5") = a << 32;
+/* Packs a into the upper word and b, c, d into the low three bytes of the 64-bit value at +0x38,
+   stores it and returns it. */
+unsigned long func_003C7348(u8 *moby, unsigned long upper, unsigned long byte0, unsigned long byte1, unsigned long byte2) {
+    register unsigned long shifted __asm__("$5") = upper << 32;
     __asm__ volatile("" : "+r"(shifted));
-    c <<= 8;
-    d <<= 16;
-    __asm__ volatile("" : "+r"(d));
-    return *(unsigned long *)(p + 0x38) = shifted | b | c | d;
+    byte1 <<= 8;
+    byte2 <<= 16;
+    __asm__ volatile("" : "+r"(byte2));
+    return *(unsigned long *)(moby + 0x38) = shifted | byte0 | byte1 | byte2;
 }
 /* localdecomp:end func_003C7348 */

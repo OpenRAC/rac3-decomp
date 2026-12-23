@@ -96,14 +96,16 @@ extern s32 func_003A5348(s32, s32, s32);
 extern s32 func_L01_00516470_00483DD8(s32, f32, f32);
 extern s32 func_L01_005170B8_00483DD8(s32, u32);
 
-void func_L01_00483DD8(void *self) {
-    s32 flags;
+/* Update callback of the three-option menu: moves the selection past disabled options, runs the
+   chosen one on Cross, leaves the menu on Triangle, Select or Start, and places the highlight. */
+void func_L01_00483DD8(void *screen) {
+    s32 pressed;
     s32 found;
     s32 i;
-    Opt_483DD8 *e;
+    Opt_483DD8 *option;
     func_L01_0047EC88_00483DD8();
-    flags = *(s32 *)(D_001D52FC + 0x1C4);
-    if (flags & 0x4000) {
+    pressed = *(s32 *)(D_001D52FC + 0x1C4);
+    if (pressed & 0x4000) {
         found = 0;
         do {
             D_L01_001D84E0++;
@@ -115,7 +117,7 @@ void func_L01_00483DD8(void *self) {
             }
         } while (!found);
         func_003A5348(3, 0, 0);
-    } else if (flags & 0x1000) {
+    } else if (pressed & 0x1000) {
         found = 0;
         do {
             D_L01_001D84E0--;
@@ -127,28 +129,28 @@ void func_L01_00483DD8(void *self) {
             }
         } while (!found);
         func_003A5348(3, 0, 0);
-    } else if (flags & 0x40) {
+    } else if (pressed & 0x40) {
         if (((Opt_483DD8 *)D_L01_001D84B0)[D_L01_001D84E0].on) {
-            void (*fn)(void) = (void (*)(void))D_L01_001D84BC[D_L01_001D84E0 * 4];
-            if (fn != 0) {
-                fn();
-                func_L01_00516090_00483DD8(self);
+            void (*action)(void) = (void (*)(void))D_L01_001D84BC[D_L01_001D84E0 * 4];
+            if (action != 0) {
+                action();
+                func_L01_00516090_00483DD8(screen);
                 func_003A5348(4, 0, 0);
             }
         }
-    } else if (flags & 0x910) {
+    } else if (pressed & 0x910) {
         func_L01_00517748_00483DD8(func_L01_0047EBE0_00483DD8());
-        func_L01_00516090_00483DD8(self);
+        func_L01_00516090_00483DD8(screen);
     }
     func_L01_00516470_00483DD8(0xD0028, 0.5f, 0.5f - D_L01_001D8504 + (f32)D_L01_001D84E0 * D_L01_001D8504);
-    e = (Opt_483DD8 *)D_L01_001D84B0;
+    option = (Opt_483DD8 *)D_L01_001D84B0;
     for (i = 2; i >= 0; i--) {
-        if (e->on) {
-            func_L01_005170B8_00483DD8(e->w0, 0x80808080);
+        if (option->on) {
+            func_L01_005170B8_00483DD8(option->w0, 0x80808080);
         } else {
-            func_L01_005170B8_00483DD8(e->w0, 0x80303030);
+            func_L01_005170B8_00483DD8(option->w0, 0x80303030);
         }
-        e++;
+        option++;
     }
 }
 /* localdecomp:end func_L01_00483DD8 */

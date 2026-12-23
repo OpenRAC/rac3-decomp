@@ -92,72 +92,74 @@ extern void func_0038CF68(void *, void *, f32);
 extern s32 func_L04_00325460(void *, s32, s32, s32, s32, s32, s32, s32, f32, f32, s32, s32, s32, s32);
 extern void func_L04_003E6308(u8 *, s32);
 
-void func_L04_003E6038(Moby_L04_003E6038 *m) {
-    Vars_L04_003E6038 *v = m->vars;
-    Hit_L04_003E6038 *h;
-    f32 d;
+/* Update for a destructible object: sets its health up on the first frame, then applies hits,
+   scaling those from mobys of its own class. With no health left it explodes and is removed. */
+void func_L04_003E6038(Moby_L04_003E6038 *moby) {
+    Vars_L04_003E6038 *pvars = moby->vars;
+    Hit_L04_003E6038 *hit;
+    f32 damage;
     vu0_v4 pos;
-    vu0_v4 t2;
-    vu0_v4 t1;
+    vu0_v4 offset_forward;
+    vu0_v4 offset_back;
 
-    switch (m->state) {
+    switch (moby->state) {
     case 0:
-        func_L04_004DB090(m);
-        if (v->f150 > 0) {
-            Tbl_L04_003E6038 *t = func_L01_0043B548(0x19E1, 0x6C);
-            v->f150 = -1;
-            v->f15E = 2;
-            t->f0(m);
+        func_L04_004DB090(moby);
+        if (pvars->f150 > 0) {
+            Tbl_L04_003E6038 *handlers = func_L01_0043B548(0x19E1, 0x6C);
+            pvars->f150 = -1;
+            pvars->f15E = 2;
+            handlers->f0(moby);
             return;
         }
-        func_L01_004450F0(m, 1, -1);
-        v->fC8 = 0.01f;
-        v->f140 = 0;
-        v->f30 = v->f34;
-        v->f81 = 0xFF;
-        v->f82 = 0xFF;
+        func_L01_004450F0(moby, 1, -1);
+        pvars->fC8 = 0.01f;
+        pvars->f140 = 0;
+        pvars->f30 = pvars->f34;
+        pvars->f81 = 0xFF;
+        pvars->f82 = 0xFF;
     case 1:
         break;
     default:
         return;
     }
-    func_L01_0044ABD0(m, &v->f70);
-    h = func_L01_00447490(m, 1, 1);
-    if (func_0038CB00(&v->f36) == 0) {
-        h = 0;
+    func_L01_0044ABD0(moby, &pvars->f70);
+    hit = func_L01_00447490(moby, 1, 1);
+    if (func_0038CB00(&pvars->f36) == 0) {
+        hit = 0;
     }
-    if (h != 0) {
-        d = h->dmg;
-        if (v->f118 != 0.0f && h->owner != 0 && m->oClass == h->owner->oClass) {
-            h->dmg = d * v->f118;
+    if (hit != 0) {
+        damage = hit->dmg;
+        if (pvars->f118 != 0.0f && hit->owner != 0 && moby->oClass == hit->owner->oClass) {
+            hit->dmg = damage * pvars->f118;
         }
     } else {
-        h = func_L01_00447490(m, -1, 0);
-        if (h != 0) {
-            d = h->dmg;
-            h->dmg = d * 0.5f;
-            if (v->f118 != 0.0f && h->owner != 0 && m->oClass == h->owner->oClass) {
-                h->dmg *= v->f118;
+        hit = func_L01_00447490(moby, -1, 0);
+        if (hit != 0) {
+            damage = hit->dmg;
+            hit->dmg = damage * 0.5f;
+            if (pvars->f118 != 0.0f && hit->owner != 0 && moby->oClass == hit->owner->oClass) {
+                hit->dmg *= pvars->f118;
             }
         }
     }
-    m->fA8 = 0xFF;
-    d = func_L01_004474E8(m, h);
-    m->fA8 = 0xFF;
-    v->f30 -= d;
-    if (func_L01_00455E18(m, &v->f130, &v->f30) != 0) {
-        func_003A52A0(0, 0, m);
+    moby->fA8 = 0xFF;
+    damage = func_L01_004474E8(moby, hit);
+    moby->fA8 = 0xFF;
+    pvars->f30 -= damage;
+    if (func_L01_00455E18(moby, &pvars->f130, &pvars->f30) != 0) {
+        func_003A52A0(0, 0, moby);
     }
-    if (v->f30 <= 0.0f) {
-        vu0_v4 *pp = &pos;
-        pos = m->pos;
-        func_0038CF68(&t1, &m->fD0, -2.0f);
-        vec_add_ba(pp, &t1, pp);
-        func_0038CF68(&t2, &m->fC0, 1.5f);
-        vec_add_ab(pp, &t2, pp);
-        func_L04_00325460(pp, 0, 0x19, 0x14, 0x14, 0x14, 0x2D, 1, 0.75f, 20.0f, 1, 0, 0, 0);
-        func_003A52A0(0, 0, m);
-        func_L04_003E6308((u8 *)m, 1);
+    if (pvars->f30 <= 0.0f) {
+        vu0_v4 *blast_pos = &pos;
+        pos = moby->pos;
+        func_0038CF68(&offset_back, &moby->fD0, -2.0f);
+        vec_add_ba(blast_pos, &offset_back, blast_pos);
+        func_0038CF68(&offset_forward, &moby->fC0, 1.5f);
+        vec_add_ab(blast_pos, &offset_forward, blast_pos);
+        func_L04_00325460(blast_pos, 0, 0x19, 0x14, 0x14, 0x14, 0x2D, 1, 0.75f, 20.0f, 1, 0, 0, 0);
+        func_003A52A0(0, 0, moby);
+        func_L04_003E6308((u8 *)moby, 1);
     }
 }
 /* localdecomp:end func_L04_003E6038 */

@@ -118,27 +118,27 @@ s32 func_L39_004C0EC8(Ssl2SendClientCertificateView3_004C0EC8 *ssl) {
     u8 *buf = ssl->init_buf->data;
     u8 *cert_ch = buf + 2;
     s32 cert_ch_len = 0;
-    s32 i;
+    s32 result;
     s32 no_cert = 0;
     void (*cb)(void *, s32, s32, void *) = 0;
     void *cb_arg = 0;
-    u8 *p;
-    u8 *d;
-    u32 n;
+    u8 *cursor;
+    u8 *cert_cursor;
+    u32 length;
     void *x509;
     void *pkey;
 
     if (ssl->state == 0x1050) {
-        i = func_L39_004C52B0((struct Ssl2GetServerVerifyView3_004C1318 *)ssl, buf + ssl->init_num, 0x21 - ssl->init_num);
-        if (i < 0x11 - ssl->init_num) {
-            return func_L39_004C5F70((struct Ssl2GetServerVerifyView3_004C1318 *)ssl, 0x64, i);
+        result = func_L39_004C52B0((struct Ssl2GetServerVerifyView3_004C1318 *)ssl, buf + ssl->init_num, 0x21 - ssl->init_num);
+        if (result < 0x11 - ssl->init_num) {
+            return func_L39_004C5F70((struct Ssl2GetServerVerifyView3_004C1318 *)ssl, 0x64, result);
         }
         if (buf[1] != 1) {
             func_L39_004C6100((struct Ssl2GetServerVerifyView3_004C1318 *)ssl, 6);
             func_L39_004BC6C8(0x14, 0x64, 0x66, 0, 0);
             return -1;
         }
-        cert_ch_len = i - 1;
+        cert_ch_len = result - 1;
         if (ssl->cert == 0 || ((PK_004C0EC8 *)ssl->cert->key)->x509 == 0 || ((PK_004C0EC8 *)ssl->cert->key)->pkey == 0) {
             ssl->state = 0x1090;
         } else {
@@ -147,25 +147,25 @@ s32 func_L39_004C0EC8(Ssl2SendClientCertificateView3_004C0EC8 *ssl) {
     }
 
     if (ssl->state == 0x1090) {
-        i = 0;
+        result = 0;
         x509 = 0;
         pkey = 0;
         if (ssl->ctx->client_cert_cb != 0) {
-            i = ssl->ctx->client_cert_cb(ssl, &x509, &pkey);
+            result = ssl->ctx->client_cert_cb(ssl, &x509, &pkey);
         }
-        if (i < 0) {
+        if (result < 0) {
             ssl->rwstate = 4;
             return -1;
         }
         ssl->rwstate = 1;
-        if (i == 1 && pkey != 0 && x509 != 0) {
+        if (result == 1 && pkey != 0 && x509 != 0) {
             ssl->state = 0x1052;
             if (!func_L39_004C4F48(ssl, x509) || !func_L39_004C5000(ssl, pkey)) {
-                i = 0;
+                result = 0;
             }
             func_L39_004BBBA0(x509);
             func_L39_004BC420(pkey);
-        } else if (i == 1) {
+        } else if (result == 1) {
             if (x509 != 0) {
                 func_L39_004BBBA0(x509);
             }
@@ -173,15 +173,15 @@ s32 func_L39_004C0EC8(Ssl2SendClientCertificateView3_004C0EC8 *ssl) {
                 func_L39_004BC420(pkey);
             }
             func_L39_004BC6C8(0x14, 0x64, 0x6A, 0, 0);
-            i = 0;
+            result = 0;
         }
-        if (i == 0) {
-            p = buf;
+        if (result == 0) {
+            cursor = buf;
             ssl->state = 0x1051;
-            *(p++) = 0;
-            p[0] = 0;
-            p[1] = 2;
-            p += 2;
+            *(cursor++) = 0;
+            cursor[0] = 0;
+            cursor[1] = 2;
+            cursor += 2;
             ssl->init_num = 3;
             ssl->init_off = 0;
             no_cert = 1;
@@ -189,7 +189,7 @@ s32 func_L39_004C0EC8(Ssl2SendClientCertificateView3_004C0EC8 *ssl) {
     }
 
     if (ssl->state == 0x1051) {
-        i = func_L39_004C6020((Ssl2ClientFinishedView3_004C0E50 *)ssl);
+        result = func_L39_004C6020((Ssl2ClientFinishedView3_004C0E50 *)ssl);
         if (no_cert == 1) {
             if (ssl->msg_cb != 0) {
                 cb = ssl->msg_cb;
@@ -202,7 +202,7 @@ s32 func_L39_004C0EC8(Ssl2SendClientCertificateView3_004C0EC8 *ssl) {
                 cb(ssl, 0x4008, 2, cb_arg);
             }
         }
-        return i;
+        return result;
     }
 
     if (ssl->state == 0x1052) {
@@ -211,25 +211,25 @@ s32 func_L39_004C0EC8(Ssl2SendClientCertificateView3_004C0EC8 *ssl) {
         }
         func_L39_004DD778(ssl->sign_ctx, ssl->s2->key, ssl->s2->key_len);
         func_L39_004DD778(ssl->sign_ctx, cert_ch, cert_ch_len);
-        p = buf;
-        n = func_L39_004BBC30(((PK_004C0EC8 *)ssl->session->sess_cert->key)->x509, &p);
-        func_L39_004DD778(ssl->sign_ctx, buf, n);
-        p = buf;
-        d = p + 6;
-        *(p++) = 8;
-        *(p++) = 1;
-        n = func_L39_004BBC30(((PK_004C0EC8 *)ssl->cert->key)->x509, &d);
-        p[0] = (n >> 8) & 0xff;
-        p[1] = n & 0xff;
-        p += 2;
-        if (func_L39_004E1320(ssl->sign_ctx, d, &n, ((PK_004C0EC8 *)ssl->cert->key)->pkey) <= 0) {
+        cursor = buf;
+        length = func_L39_004BBC30(((PK_004C0EC8 *)ssl->session->sess_cert->key)->x509, &cursor);
+        func_L39_004DD778(ssl->sign_ctx, buf, length);
+        cursor = buf;
+        cert_cursor = cursor + 6;
+        *(cursor++) = 8;
+        *(cursor++) = 1;
+        length = func_L39_004BBC30(((PK_004C0EC8 *)ssl->cert->key)->x509, &cert_cursor);
+        cursor[0] = (length >> 8) & 0xff;
+        cursor[1] = length & 0xff;
+        cursor += 2;
+        if (func_L39_004E1320(ssl->sign_ctx, cert_cursor, &length, ((PK_004C0EC8 *)ssl->cert->key)->pkey) <= 0) {
             goto fail;
         }
-        p[0] = (n >> 8) & 0xff;
-        p[1] = n & 0xff;
-        p += 2;
-        d += n;
-        ssl->init_num = d - buf;
+        cursor[0] = (length >> 8) & 0xff;
+        cursor[1] = length & 0xff;
+        cursor += 2;
+        cert_cursor += length;
+        ssl->init_num = cert_cursor - buf;
         ssl->init_off = 0;
         ssl->state = 0x1053;
     }

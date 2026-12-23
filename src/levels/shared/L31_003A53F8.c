@@ -26,17 +26,19 @@ extern float D_L31_001DE9F4;
 extern float D_L31_001DE9F8;
 extern int func_L31_003A5178(void *, float *);
 
-int func_L31_003A53F8(Moby *m) {
+/* Returns 1 if the hero is within range of the moby in x and z and the moby is facing that way.
+   The range depends on the enemy's behavior mode. */
+int func_L31_003A53F8(Moby *moby) {
     float range;
 
-    if (m->vars->mode == 2) {
+    if (moby->vars->mode == 2) {
         range = D_L31_001DE9F4;
     } else {
         range = D_L31_001DE9F8;
     }
-    if (fabs_asm(m->x - D_001A4BE0.pos[0]) < range &&
-        fabs_asm(m->z - D_001A4BE0.pos[2]) < range &&
-        func_L31_003A5178(m, D_001A4BE0.pos) != 0) {
+    if (fabs_asm(moby->x - D_001A4BE0.pos[0]) < range &&
+        fabs_asm(moby->z - D_001A4BE0.pos[2]) < range &&
+        func_L31_003A5178(moby, D_001A4BE0.pos) != 0) {
         return 1;
     }
     return 0;

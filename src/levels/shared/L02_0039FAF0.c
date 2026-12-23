@@ -50,18 +50,18 @@ typedef struct {
 
 /* localdecomp:start func_L02_0039FAF0 */
 typedef struct {
-    s32 w0;
-    s32 w4;
-    f32 f8;
-    f32 fC;
-    f32 f10;
+    s32 item_index;
+    s32 alt_item_index;
+    f32 progress;
+    f32 helix_tighten;
+    f32 helix_angle;
     u8 pad14[3];
-    u8 b17;
-    u8 b18;
+    u8 auto_start;
+    u8 use_alt;
     u8 b19;
     u8 pad1A[2];
-    s32 w1C;
-    f32 v20[4];
+    s32 parent_index;
+    f32 parent_offset[4];
 } St_0039FAF0;
 typedef struct Obj_0039FAF0 Obj_0039FAF0;
 struct Obj_0039FAF0 {
@@ -111,116 +111,119 @@ extern s32 func_00382468(s32);
 extern void func_L02_003A0978(void *);
 extern s32 func_L01_004561B8(void *);
 
-void func_L02_0039FAF0(Obj_0039FAF0 *o) {
-    St_0039FAF0 *s;
+/* Update function of a machine that produces one of two item mobys. It follows a parent moby if
+   it has one, starts production on request or on its own, plays the build-up effects while
+   growing the item into shape, and releases it. */
+void func_L02_0039FAF0(Obj_0039FAF0 *moby) {
+    St_0039FAF0 *pvars;
     Obj_0039FAF0 *m;
-    Obj_0039FAF0 *n;
-    f32 tmp[4];
-    f32 r;
-    V_0039FAF0 *p;
+    Obj_0039FAF0 *item;
+    f32 offset[4];
+    f32 angle;
+    V_0039FAF0 *item_pvars;
 
-    if (func_L01_0044C108(o->pos) == 0) {
+    if (func_L01_0044C108(moby->pos) == 0) {
         return;
     }
-    func_L02_003A0030_0039FAF0(o);
-    s = o->p68;
-    if (s->w1C >= 0) {
+    func_L02_003A0030_0039FAF0(moby);
+    pvars = moby->p68;
+    if (pvars->parent_index >= 0) {
         m = D_L02_001DE99C;
-        m = m + s->w1C;
-        func_0038D000(tmp, s->v20, m->m);
-        vec_add_ba(o->pos, tmp, m->pos);
-        o->h34 |= 0x100;
-        o->m[0] = m->m[0];
-        o->m[1] = m->m[1];
-        o->m[2] = m->m[2];
+        m = m + pvars->parent_index;
+        func_0038D000(offset, pvars->parent_offset, m->m);
+        vec_add_ba(moby->pos, offset, m->pos);
+        moby->h34 |= 0x100;
+        moby->m[0] = m->m[0];
+        moby->m[1] = m->m[1];
+        moby->m[2] = m->m[2];
     }
-    switch (o->b95) {
+    switch (moby->b95) {
     case 1:
-        if (s->b17 != 0 && o->b31 == 0) {
-            if (s->b19 == 0 || (D_001BBC40[D_001D545C][o->bB0] & 0x80) == 0) {
-                func_L02_003A02D8(o, 0);
+        if (pvars->auto_start != 0 && moby->b31 == 0) {
+            if (pvars->b19 == 0 || (D_001BBC40[D_001D545C][moby->bB0] & 0x80) == 0) {
+                func_L02_003A02D8(moby, 0);
             }
         }
         break;
     case 2:
-        if (o->b60 & 2) {
-            m = &D_L02_001DE99C[s->b18 != 0 ? s->w4 : s->w0];
+        if (moby->b60 & 2) {
+            m = &D_L02_001DE99C[pvars->use_alt != 0 ? pvars->alt_item_index : pvars->item_index];
             func_L02_00335DB0(m);
-            func_L02_003A0158(s->b18 != 0 ? s->w4 : s->w0, 2);
-            *(vu0_q *)m->pos = *(vu0_q *)o->pos;
+            func_L02_003A0158(pvars->use_alt != 0 ? pvars->alt_item_index : pvars->item_index, 2);
+            *(vu0_q *)m->pos = *(vu0_q *)moby->pos;
             m->pos[2] += -1.1f;
-            if (o->b43 != 2) {
-                func_003C3A10(o, 2, 0, 0);
+            if (moby->b43 != 2) {
+                func_003C3A10(moby, 2, 0, 0);
             }
-            func_L01_004450F0(o, 2, 3);
+            func_L01_004450F0(moby, 2, 3);
         }
         break;
     case 3:
-        if (o->b60 & 2) {
-            if (o->b43 != 0) {
-                func_003C3A10(o, 0, 0, 0);
+        if (moby->b60 & 2) {
+            if (moby->b43 != 0) {
+                func_003C3A10(moby, 0, 0, 0);
             }
-            o->b95 = 1;
+            moby->b95 = 1;
         }
         break;
     }
-    switch (o->b20) {
+    switch (moby->b20) {
     case 1:
         break;
     case 2:
-        r = func_0038DAB8(s->f10, 0.0628318563f);
-        s->f10 = r;
-        s->f8 += 0.030000001f;
-        if (s->f8 >= 1.0f) {
-            s->f8 = 1.0f;
+        angle = func_0038DAB8(pvars->helix_angle, 0.0628318563f);
+        pvars->helix_angle = angle;
+        pvars->progress += 0.030000001f;
+        if (pvars->progress >= 1.0f) {
+            pvars->progress = 1.0f;
         }
-        if (s->f8 > 0.5f) {
-            s->fC += 0.060000002f;
-            if (s->fC >= 1.0f) {
-                s->fC = 1.0f;
-                func_L02_003A0C18(o);
-                func_L01_004450F0(o, 3, -1);
+        if (pvars->progress > 0.5f) {
+            pvars->helix_tighten += 0.060000002f;
+            if (pvars->helix_tighten >= 1.0f) {
+                pvars->helix_tighten = 1.0f;
+                func_L02_003A0C18(moby);
+                func_L01_004450F0(moby, 3, -1);
             }
         }
-        func_L02_003A0058(o, s->b18 != 0 ? s->w4 : s->w0, 1.0f, 0.1f, 1.0f, 3.0f, -0.55f, 3.0f, s->f8);
-        func_L01_00404808(func_L02_003A0498, o);
+        func_L02_003A0058(moby, pvars->use_alt != 0 ? pvars->alt_item_index : pvars->item_index, 1.0f, 0.1f, 1.0f, 3.0f, -0.55f, 3.0f, pvars->progress);
+        func_L01_00404808(func_L02_003A0498, moby);
         if (func_00382468(3) == 0) {
-            func_L02_003A0978(o);
+            func_L02_003A0978(moby);
         }
         break;
     case 3:
-        if (func_L01_004561B8(o) != 0) {
-            s->f8 = 0;
+        if (func_L01_004561B8(moby) != 0) {
+            pvars->progress = 0;
         }
-        s->f8 += 0.18f;
-        if (s->f8 >= 1.0f) {
-            s->f8 = 1.0f;
-            func_L01_004450F0(o, 4, -1);
+        pvars->progress += 0.18f;
+        if (pvars->progress >= 1.0f) {
+            pvars->progress = 1.0f;
+            func_L01_004450F0(moby, 4, -1);
         }
-        func_L02_003A0058(o, s->b18 != 0 ? s->w4 : s->w0, 0.1f, 2.0f, 3.0f, 0.5f, 3.0f, 3.0f, s->f8);
+        func_L02_003A0058(moby, pvars->use_alt != 0 ? pvars->alt_item_index : pvars->item_index, 0.1f, 2.0f, 3.0f, 0.5f, 3.0f, 3.0f, pvars->progress);
         break;
     case 4:
-        if (func_L01_004561B8(o) != 0) {
-            s->f8 = 0;
+        if (func_L01_004561B8(moby) != 0) {
+            pvars->progress = 0;
         }
-        s->f8 += 0.096f;
-        if (s->f8 >= 1.0f) {
-            func_L02_003A0158(s->b18 != 0 ? s->w4 : s->w0, 0);
-            s->f8 = 1.0f;
-            func_L01_004450F0(o, 5, -1);
+        pvars->progress += 0.096f;
+        if (pvars->progress >= 1.0f) {
+            func_L02_003A0158(pvars->use_alt != 0 ? pvars->alt_item_index : pvars->item_index, 0);
+            pvars->progress = 1.0f;
+            func_L01_004450F0(moby, 5, -1);
         }
-        func_L02_003A0058(o, s->b18 != 0 ? s->w4 : s->w0, 2.0f, 1.0f, 0.5f, 1.0f, 3.0f, 3.0f, s->f8);
+        func_L02_003A0058(moby, pvars->use_alt != 0 ? pvars->alt_item_index : pvars->item_index, 2.0f, 1.0f, 0.5f, 1.0f, 3.0f, 3.0f, pvars->progress);
         break;
     case 5:
-        n = &D_L02_001DE99C[s->b18 != 0 ? s->w4 : s->w0];
-        if (fabs_asm(n->pos[2] - o->pos[2]) < 0.1f) {
-            p = (V_0039FAF0 *)n->p68;
-            if (s->w1C < 0) {
-                p->wDC = 2;
+        item = &D_L02_001DE99C[pvars->use_alt != 0 ? pvars->alt_item_index : pvars->item_index];
+        if (fabs_asm(item->pos[2] - moby->pos[2]) < 0.1f) {
+            item_pvars = (V_0039FAF0 *)item->p68;
+            if (pvars->parent_index < 0) {
+                item_pvars->wDC = 2;
             } else {
-                p->wDC = 0;
+                item_pvars->wDC = 0;
             }
-            func_L01_004450F0(o, 1, -1);
+            func_L01_004450F0(moby, 1, -1);
         }
         break;
     }

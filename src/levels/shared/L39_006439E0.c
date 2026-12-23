@@ -15,33 +15,36 @@ extern void func_L39_00640738(void *, s32);
 extern void func_L39_00644448(u8 *, s32, s32);
 extern void func_003C3A10(void *, s32, s32, s32);
 
-void func_L39_006439E0(u8 *a) {
-    S_006439E0 *s = (S_006439E0 *)a;
+/* Multiplayer form of hand_slots_update: runs the six item slots (0x50 bytes each from +0x450).
+   An equipped slot is updated and may start its moby's animation blend, a leaving slot is
+   removed, and then the moby's own update is called, except for slot 5 and hidden or dead mobys. */
+void func_L39_006439E0(u8 *hero) {
+    S_006439E0 *self = (S_006439E0 *)hero;
     s32 i;
     for (i = 0; i < 6; i++) {
-        L_006439E0 *l = (L_006439E0 *)((u8 *)s + i * 0x50);
-        O_006439E0 *o = l->obj;
-        if (o != 0) {
-            switch (l->w474) {
+        L_006439E0 *slot = (L_006439E0 *)((u8 *)self + i * 0x50);
+        O_006439E0 *item = slot->obj;
+        if (item != 0) {
+            switch (slot->w474) {
             case 2:
-                l->w470++;
-                func_L39_00640738(s, i);
-                if ((o->b60 & 2) && o->b43 == 0 && o->w24->bC >= 2)
-                    func_003C3A10(o, 1, 0, 2);
+                slot->w470++;
+                func_L39_00640738(self, i);
+                if ((item->b60 & 2) && item->b43 == 0 && item->w24->bC >= 2)
+                    func_003C3A10(item, 1, 0, 2);
                 break;
             case 3:
-                l->b46B++;
-                if ((o->b60 & 2) || i == 1 || i == 0)
-                    func_L39_00644448((u8 *)s, i, D_L39_0024B9C8 + 2);
+                slot->b46B++;
+                if ((item->b60 & 2) || i == 1 || i == 0)
+                    func_L39_00644448((u8 *)self, i, D_L39_0024B9C8 + 2);
                 break;
             }
-            s->vt->f3C(s, i);
-            if (s->w1310 == 2 && s->b1A14 != 0 && i == 0 && ((L_006439E0 *)s)->w478 != 10)
+            self->vt->f3C(self, i);
+            if (self->w1310 == 2 && self->b1A14 != 0 && i == 0 && ((L_006439E0 *)self)->w478 != 10)
                 continue;
-            if (o != 0 && o->b20 != 0xFE && o->b20 != 0xFD && i != 5 && o->w64 != 0)
-                o->w64(o);
+            if (item != 0 && item->b20 != 0xFE && item->b20 != 0xFD && i != 5 && item->w64 != 0)
+                item->w64(item);
         } else {
-            func_L39_00640738(s, i);
+            func_L39_00640738(self, i);
         }
     }
 }
@@ -77,7 +80,10 @@ extern f32 func_0038D0B0(f32);
 extern s32 func_0038DBD8(s32, s32, f32);
 extern void func_L01_00470150(void *, s32, s32, s32, s32, s32, f32, f32, s32, s32, f32, s32, s32);
 
-static __inline__ s32 Dec_00643B98(u8 *q) {
+/* Decodes the protected 32-bit value whose one-byte handle is at handle: gathers eight bytes
+   from the table and removes the XOR mask made from the handle's address. An empty handle gives
+   0. */
+static __inline__ s32 Dec_00643B98(u8 *handle) {
     Buf_00643B98 buf;
     
     u8 *d;
@@ -88,75 +94,79 @@ static __inline__ s32 Dec_00643B98(u8 *q) {
     s32 k;
     s32 i;
 
-    t = *q;
+    t = *handle;
     if (t != 0) {
-        n = *q;
+        n = *handle;
         m = n + 1;
-        k = ((s32)q - n) & 7;
+        k = ((s32)handle - n) & 7;
         d = buf.b;
         for (i = 0; i < 40; i += 5) {
             *d++ = D_L39_004997E0[m + ((k + i) & 7) * 255];
         }
-        buf.w[0] ^= (u32)q;
+        buf.w[0] ^= (u32)handle;
         buf.w[1] ^= buf.w[0];
         x = buf.w[1];
     }
     return x;
 }
 
-static __inline__ s32 DecEq_00643B98(u8 *q, s32 v) {
-    return Dec_00643B98(q) == v;
+/* Returns whether the protected value at handle equals value. */
+static __inline__ s32 DecEq_00643B98(u8 *handle, s32 value) {
+    return Dec_00643B98(handle) == value;
 }
 
-void func_L39_00643B98(u8 *a0) {
-    G_00643B98 *a = (G_00643B98 *)a0;
-    Obj_00643B98 *obj;
-    s32 color;
+/* Pulses the glow color of the moby in item slot 0 and adds glow particles to it, with colors
+   and rates that depend on the item id. It fades in from slot time 0x13 and does nothing in hero
+   state 0x63. */
+void func_L39_00643B98(u8 *hero_data) {
+    G_00643B98 *hero = (G_00643B98 *)hero_data;
+    Obj_00643B98 *item;
+    s32 alpha;
 
-    if (a->obj != 0 && !DecEq_00643B98(&a->b19E4, 0x63)) {
-        obj = a->obj;
-        if ((obj->f34 ^ 1) & 1) {
-            if (a->f470 >= 0x13) {
-                V4_00643B98 vec;
+    if (hero->obj != 0 && !DecEq_00643B98(&hero->b19E4, 0x63)) {
+        item = hero->obj;
+        if ((item->f34 ^ 1) & 1) {
+            if (hero->f470 >= 0x13) {
+                V4_00643B98 offset;
                 V4_00643B98 unused;
-                color = a->f470 - 12;
-                if (color > 0x40) color = 0x40;
-                if (color < 0) color = 0;
-                color = (color << 24) | 0xFFFFFF;
-                switch (a->f478) {
+                alpha = hero->f470 - 12;
+                if (alpha > 0x40) alpha = 0x40;
+                if (alpha < 0) alpha = 0;
+                alpha = (alpha << 24) | 0xFFFFFF;
+                switch (hero->f478) {
                 case 5:
-                    a->f47C = func_0038DAB8(a->f47C, 0.06283186f);
-                    obj->f78 = func_0038DBD8(0xFF00FFFF, 0xFF104080, func_0038D0B0(a->f47C) * 0.5f + 0.5f);
-                    *(u128_t *)&vec = 0;
-                    vec.x = 0.333f;
-                    vec.y = -0.05f;
-                    func_L01_00470150(&vec, (s32)obj, obj->f78 & 0x35FFFFFF, -1, 1, 2, 73500.0f, 0.15f, 0, -1, 1.0f, 0, 0);
+                    hero->f47C = func_0038DAB8(hero->f47C, 0.06283186f);
+                    item->f78 = func_0038DBD8(0xFF00FFFF, 0xFF104080, func_0038D0B0(hero->f47C) * 0.5f + 0.5f);
+                    *(u128_t *)&offset = 0;
+                    offset.x = 0.333f;
+                    offset.y = -0.05f;
+                    func_L01_00470150(&offset, (s32)item, item->f78 & 0x35FFFFFF, -1, 1, 2, 73500.0f, 0.15f, 0, -1, 1.0f, 0, 0);
                     break;
                 case 1:
-                    *(u128_t *)&vec = 0;
-                    vec.x = 0.195f;
-                    vec.y = -0.317f;
-                    if (a->b1A07 != 0) {
+                    *(u128_t *)&offset = 0;
+                    offset.x = 0.195f;
+                    offset.y = -0.317f;
+                    if (hero->b1A07 != 0) {
                         s32 r, m;
-                        a->f47C = func_0038DAB8(a->f47C, 0.13962635f);
-                        r = func_0038DBD8(obj->f78, func_0038DBD8(0xFF0040FF, 0xFF10BEBE, func_0038D0B0(a->f47C) * 0.5f + 0.5f), 0.264f);
-                        obj->f78 = r;
+                        hero->f47C = func_0038DAB8(hero->f47C, 0.13962635f);
+                        r = func_0038DBD8(item->f78, func_0038DBD8(0xFF0040FF, 0xFF10BEBE, func_0038D0B0(hero->f47C) * 0.5f + 0.5f), 0.264f);
+                        item->f78 = r;
                         m = 0x32FFFFFF;
-                        if (color < m) m = color;
-                        func_L01_00470150(&vec, (s32)obj, r & m, -1, 1, 2, 50400.0f, 0.15f, 0, -1, 1.0f, 0, 0);
+                        if (alpha < m) m = alpha;
+                        func_L01_00470150(&offset, (s32)item, r & m, -1, 1, 2, 50400.0f, 0.15f, 0, -1, 1.0f, 0, 0);
                     } else {
                         s32 r, m;
-                        a->f47C = func_0038DAB8(a->f47C, 0.048869222f);
-                        r = func_0038DBD8(obj->f78, func_0038DBD8(0xFF0028C8, 0xFF10B4B4, func_0038D0B0(a->f47C) * 0.5f + 0.5f), 0.18f);
-                        obj->f78 = r;
+                        hero->f47C = func_0038DAB8(hero->f47C, 0.048869222f);
+                        r = func_0038DBD8(item->f78, func_0038DBD8(0xFF0028C8, 0xFF10B4B4, func_0038D0B0(hero->f47C) * 0.5f + 0.5f), 0.18f);
+                        item->f78 = r;
                         m = 0x38FFFFFF;
-                        if (color < m) m = color;
-                        func_L01_00470150(&vec, (s32)obj, r & m, -1, 1, 2, 50400.0f, 0.15f, 0, -1, 1.0f, 0, 0);
+                        if (alpha < m) m = alpha;
+                        func_L01_00470150(&offset, (s32)item, r & m, -1, 1, 2, 50400.0f, 0.15f, 0, -1, 1.0f, 0, 0);
                     }
                     break;
                 case 2:
-                    a->f47C = func_0038DAB8(a->f47C, 0.06981318f);
-                    obj->f78 = func_0038DBD8(0xFFDFDFDF, 0xFF20205F, func_0038D0B0(a->f47C) * 0.5f + 0.5f);
+                    hero->f47C = func_0038DAB8(hero->f47C, 0.06981318f);
+                    item->f78 = func_0038DBD8(0xFFDFDFDF, 0xFF20205F, func_0038D0B0(hero->f47C) * 0.5f + 0.5f);
                     break;
                 case 4:
                     break;
@@ -218,160 +228,165 @@ extern void func_0038D308(void *, void *);
 extern s32 func_L39_006212E8(void *);
 extern void func_0038D570(void *, void *);
 
-static __inline__ s32 Sub_00643F50(u8 *s) {
-    if (*(s32 *)(s + 0x474) == 2) {
-        return *(s32 *)(s + 0x478);
+/* Returns the item id of an equipped item slot, else -1. s is the hero for slot 0, or the hero
+   plus 0x50 per slot. */
+static __inline__ s32 Sub_00643F50(u8 *slot) {
+    if (*(s32 *)(slot + 0x474) == 2) {
+        return *(s32 *)(slot + 0x478);
     }
     return -1;
 }
 
-void func_L39_00643F50(u8 *g, u8 *target)
+/* Places the mobys of the six item slots on the hero's attach matrices and animates them; target
+   defaults to the hero's moby. A detached slot (+0x46A) only records its attach point, and the
+   item of the moby at +0x251C follows the hand in slot states 10 and 11. */
+void func_L39_00643F50(u8 *hero, u8 *target)
 {
     vu0_v4 mat[4];
     u8 *slot;
-    u8 *obj;
+    u8 *item;
     u8 *p;
-    Ent_00643F50 *e;
+    Ent_00643F50 *weapon;
     s32 i;
-    s32 k;
-    s32 n;
-    s32 m;
-    s32 x;
+    s32 part;
+    s32 next_part;
+    s32 matrix_index;
+    s32 item_id;
     s32 t;
-    s32 flag;
+    s32 posing;
     s32 c;
-    s32 r;
-    s32 res;
-    s32 *anim0 = D_L39_00246100;
-    s32 *anim1 = D_L39_00246118;
+    s32 two_handed_pose;
+    s32 held_item;
+    s32 *joints_first = D_L39_00246100;
+    s32 *joints_second = D_L39_00246118;
 
     if (target == 0) {
-        target = *(u8 **)(g + 0x2524);
+        target = *(u8 **)(hero + 0x2524);
     }
     for (i = 0; i < 6; i++) {
-        for (k = 0; k < 2 && (k < 1 || i == 1 || i == 3 || i == 4); k = n) {
-            slot = g + i * 0x50;
-            obj = *(u8 **)(slot + 0x450);
-            if (k == 1) {
-                obj = *(u8 **)(slot + 0x454);
+        for (part = 0; part < 2 && (part < 1 || i == 1 || i == 3 || i == 4); part = next_part) {
+            slot = hero + i * 0x50;
+            item = *(u8 **)(slot + 0x450);
+            if (part == 1) {
+                item = *(u8 **)(slot + 0x454);
             }
-            n = k + 1;
-            if (obj == 0) {
+            next_part = part + 1;
+            if (item == 0) {
                 goto next;
             }
-            *(long *)(obj + 0x38) = *(long *)(*(u8 **)(g + 0x2524) + 0x38);
-            m = 0;
+            *(long *)(item + 0x38) = *(long *)(*(u8 **)(hero + 0x2524) + 0x38);
+            matrix_index = 0;
             if (i != 0) {
-                m = n;
+                matrix_index = next_part;
             }
             if (slot[0x46A] != 0) {
-                *(Q_00643F50 *)(slot + 0x430) = *(Q_00643F50 *)&((G_00643F50 *)g)->mats[m].r[3];
-                func_003C48A8(&((G_00643F50 *)g)->mats[m], &((G_00643F50 *)g)->slots[i].rot);
-                func_003C6FE0(obj);
-                func_003C7C38(obj);
-                *(u16 *)(obj + 0x34) &= 0xFEFB;
+                *(Q_00643F50 *)(slot + 0x430) = *(Q_00643F50 *)&((G_00643F50 *)hero)->mats[matrix_index].r[3];
+                func_003C48A8(&((G_00643F50 *)hero)->mats[matrix_index], &((G_00643F50 *)hero)->slots[i].rot);
+                func_003C6FE0(item);
+                func_003C7C38(item);
+                *(u16 *)(item + 0x34) &= 0xFEFB;
                 goto tail;
             }
-            *(Q_00643F50 *)(obj + 0x10) = *(Q_00643F50 *)&((G_00643F50 *)g)->mats[m].r[3];
-            if (*(s32 *)(g + 0x24AC) != 0) {
-                x = *(s32 *)(slot + 0x478);
-                if (func_L39_00648AE0(g, x)) {
+            *(Q_00643F50 *)(item + 0x10) = *(Q_00643F50 *)&((G_00643F50 *)hero)->mats[matrix_index].r[3];
+            if (*(s32 *)(hero + 0x24AC) != 0) {
+                item_id = *(s32 *)(slot + 0x478);
+                if (func_L39_00648AE0(hero, item_id)) {
                     Ent_00643F50 *tab = D_L39_0049C890;
-                    e = &tab[tab[x].b21];
+                    weapon = &tab[tab[item_id].b21];
                 } else {
-                    e = &D_L39_0049C890[x];
+                    weapon = &D_L39_0049C890[item_id];
                 }
-                if (e->b0B != 0) {
+                if (weapon->b0B != 0) {
                     goto special;
                 }
             }
-            flag = 0;
+            posing = 0;
             if (i == 0) {
-                t = Sub_00643F50(g);
+                t = Sub_00643F50(hero);
                 if (t == 6 || t == 12) {
                     c = 1;
                 } else {
                     c = 0;
                 }
                 if (c != 0) {
-                    flag = 1;
+                    posing = 1;
                 }
             }
-            r = func_L39_006319D8((char *)g, i);
-            *(u16 *)(obj + 0x34) |= 0x106;
-            if (flag == 0 && r == 0) {
-                func_003C6FE0(obj);
+            two_handed_pose = func_L39_006319D8((char *)hero, i);
+            *(u16 *)(item + 0x34) |= 0x106;
+            if (posing == 0 && two_handed_pose == 0) {
+                func_003C6FE0(item);
             }
-            func_0038D590(obj + 0xC0, &((G_00643F50 *)g)->mats[m]);
-            func_003C7C38(obj);
-            if ((u32)((*(u8 **)(g + 0x2524))[0x42] - 0x40) < 2) {
-                *(f32 *)(obj + 0xC) += 1800.0f;
+            func_0038D590(item + 0xC0, &((G_00643F50 *)hero)->mats[matrix_index]);
+            func_003C7C38(item);
+            if ((u32)((*(u8 **)(hero + 0x2524))[0x42] - 0x40) < 2) {
+                *(f32 *)(item + 0xC) += 1800.0f;
             }
-            if (flag != 0) {
-                ((Fn6445F8_00643F50)func_L39_006445F8)((s32)g, D_L39_0047ABA8, g + 0x3D00, *(u8 **)(obj + 0x24), 0, target);
-                *(u8 **)(obj + 0x58) = g + 0x3D00;
-                *(u8 **)(obj + 0x5C) = g + 0x3D00;
-                *(s32 *)(obj + 0x44) = 0;
-                *(s32 *)(obj + 0x40) = 0;
-            } else if (r != 0) {
-                if (k == 0) {
-                    ((Fn6445F8_00643F50)func_L39_006445F8)((s32)g, anim0, g + 0x4100, *(u8 **)(obj + 0x24), 0, target);
-                    *(u8 **)(obj + 0x58) = g + 0x4100;
-                    *(u8 **)(obj + 0x5C) = g + 0x4100;
+            if (posing != 0) {
+                ((Fn6445F8_00643F50)func_L39_006445F8)((s32)hero, D_L39_0047ABA8, hero + 0x3D00, *(u8 **)(item + 0x24), 0, target);
+                *(u8 **)(item + 0x58) = hero + 0x3D00;
+                *(u8 **)(item + 0x5C) = hero + 0x3D00;
+                *(s32 *)(item + 0x44) = 0;
+                *(s32 *)(item + 0x40) = 0;
+            } else if (two_handed_pose != 0) {
+                if (part == 0) {
+                    ((Fn6445F8_00643F50)func_L39_006445F8)((s32)hero, joints_first, hero + 0x4100, *(u8 **)(item + 0x24), 0, target);
+                    *(u8 **)(item + 0x58) = hero + 0x4100;
+                    *(u8 **)(item + 0x5C) = hero + 0x4100;
                 } else {
-                    ((Fn6445F8_00643F50)func_L39_006445F8)((s32)g, anim1, g + 0x4200, *(u8 **)(obj + 0x24), 0, target);
-                    *(u8 **)(obj + 0x58) = g + 0x4200;
-                    *(u8 **)(obj + 0x5C) = g + 0x4200;
+                    ((Fn6445F8_00643F50)func_L39_006445F8)((s32)hero, joints_second, hero + 0x4200, *(u8 **)(item + 0x24), 0, target);
+                    *(u8 **)(item + 0x58) = hero + 0x4200;
+                    *(u8 **)(item + 0x5C) = hero + 0x4200;
                 }
-                *(s32 *)(obj + 0x44) = 0;
-                *(s32 *)(obj + 0x40) = 0;
+                *(s32 *)(item + 0x44) = 0;
+                *(s32 *)(item + 0x40) = 0;
             }
             goto cam;
         special:
-            func_003C6FE0(obj);
-            if (*(s32 *)(g + 0x24AC) == 0 || i != 0) {
-                func_003C48A8(&((G_00643F50 *)g)->mats[m], obj + 0xF0);
+            func_003C6FE0(item);
+            if (*(s32 *)(hero + 0x24AC) == 0 || i != 0) {
+                func_003C48A8(&((G_00643F50 *)hero)->mats[matrix_index], item + 0xF0);
             } else {
-                func_L39_00644878(g, obj, &((G_00643F50 *)g)->mats[m], 1);
+                func_L39_00644878(hero, item, &((G_00643F50 *)hero)->mats[matrix_index], 1);
             }
-            func_003C7C38(obj);
-            *(u16 *)(obj + 0x34) |= 6;
+            func_003C7C38(item);
+            *(u16 *)(item + 0x34) |= 6;
         cam:
-            p = *(u8 **)(g + 0x251C);
+            p = *(u8 **)(hero + 0x251C);
             if (p != 0) {
-                if (*(s32 *)(g + 0x2528) == 0) {
-                    u8 *q = g + i * 0x50;
+                if (*(s32 *)(hero + 0x2528) == 0) {
+                    u8 *q = hero + i * 0x50;
                     if (Sub_00643F50(q) == 10) {
-                        *(Q_00643F50 *)(p + 0x10) = *(Q_00643F50 *)&((G_00643F50 *)g)->mats[m].r[3];
-                        func_0038D590(*(u8 **)(g + 0x251C) + 0xC0, &((G_00643F50 *)g)->mats[m]);
-                        *(u16 *)(obj + 0x34) |= 1;
+                        *(Q_00643F50 *)(p + 0x10) = *(Q_00643F50 *)&((G_00643F50 *)hero)->mats[matrix_index].r[3];
+                        func_0038D590(*(u8 **)(hero + 0x251C) + 0xC0, &((G_00643F50 *)hero)->mats[matrix_index]);
+                        *(u16 *)(item + 0x34) |= 1;
                     } else if (Sub_00643F50(q) == 11) {
-                        x = 10;
-                        if (func_L39_00648AE0(g, x)) {
-                            e = &D_L39_0049C890[D_L39_0049C890[x].b21];
+                        item_id = 10;
+                        if (func_L39_00648AE0(hero, item_id)) {
+                            weapon = &D_L39_0049C890[D_L39_0049C890[item_id].b21];
                         } else {
-                            e = &D_L39_0049C890[x];
+                            weapon = &D_L39_0049C890[item_id];
                         }
-                        func_003C2EC0(*(u8 **)(g + 0x2524), e->b0A, mat);
-                        *(Q_00643F50 *)(*(u8 **)(g + 0x251C) + 0x10) = *(Q_00643F50 *)&mat[3];
-                        func_0038D590(*(u8 **)(g + 0x251C) + 0xC0, mat);
+                        func_003C2EC0(*(u8 **)(hero + 0x2524), weapon->b0A, mat);
+                        *(Q_00643F50 *)(*(u8 **)(hero + 0x251C) + 0x10) = *(Q_00643F50 *)&mat[3];
+                        func_0038D590(*(u8 **)(hero + 0x251C) + 0xC0, mat);
                     }
                 } else {
                     qzero(&mat[0]);
                     mat[0].y += -1.5707964f;
                     func_0038D308(p + 0xC0, mat);
-                    *(Q_00643F50 *)(*(u8 **)(g + 0x251C) + 0x10) = *(Q_00643F50 *)(g + 0xA0);
+                    *(Q_00643F50 *)(*(u8 **)(hero + 0x251C) + 0x10) = *(Q_00643F50 *)(hero + 0xA0);
                 }
-                res = func_L39_006212E8(g);
-                if ((u32)(res - 10) >= 2 && res != -1) {
+                held_item = func_L39_006212E8(hero);
+                if ((u32)(held_item - 10) >= 2 && held_item != -1) {
                     c = 1;
-                    g[0x1A0E] = c;
+                    hero[0x1A0E] = c;
                 }
             }
         tail:
             if (i == 0) {
-                func_0038D570(g + 0x1380, obj + 0xC0);
-                *(Q_00643F50 *)(g + 0x13B0) = *(Q_00643F50 *)(obj + 0x10);
+                func_0038D570(hero + 0x1380, item + 0xC0);
+                *(Q_00643F50 *)(hero + 0x13B0) = *(Q_00643F50 *)(item + 0x10);
             }
         next:;
         }

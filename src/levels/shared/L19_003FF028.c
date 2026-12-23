@@ -11,70 +11,73 @@ extern s32 D_L19_001D677C;
 extern void func_L01_00463378(void *, void *, void *, u32, u32, s32, s32, s32, s32);
 extern u8 *func_L01_004713C8(void *, void *, s32, u32, s32, s32, s32, f32, f32, f32, s32);
 
-void func_L19_003FF028(void *ov, void *p1v, void *p2v, void *p3v, void *p4v, s32 cnt, s32 modev) {
-    u8 *o = ov;
-    f32 *p1 = p1v;
-    f32 *p2 = p2v;
-    f32 *p3 = p3v;
-    f32 *p4 = p4v;
-    u8 mode = modev;
-    f32 v10[4] __attribute__((aligned(16)));
-    f32 v20[4] __attribute__((aligned(16)));
-    f32 v30[4] __attribute__((aligned(16)));
+/* Spawns count sparks from a moby: each starts at a random point in a box in its local space
+   with a random velocity from another box, then falls. The last argument picks one of four color
+   sets. */
+void func_L19_003FF028(void *moby_ptr, void *pos_min_ptr, void *pos_max_ptr, void *vel_min_ptr, void *vel_max_ptr, s32 count, s32 colour_set_arg) {
+    u8 *moby = moby_ptr;
+    f32 *pos_min = pos_min_ptr;
+    f32 *pos_max = pos_max_ptr;
+    f32 *vel_min = vel_min_ptr;
+    f32 *vel_max = vel_max_ptr;
+    u8 colour_set = colour_set_arg;
+    f32 velocity[4] __attribute__((aligned(16)));
+    f32 end_velocity[4] __attribute__((aligned(16)));
+    f32 position[4] __attribute__((aligned(16)));
     s32 i;
-    s32 a;
-    s32 b;
-    s32 c;
-    u32 c1;
-    u32 c2;
+    s32 fade_in;
+    s32 hold;
+    s32 fade_out;
+    u32 start_colour;
+    u32 end_colour;
     f32 r;
-    f32 k = 0.002f;
-    s32 fl = 0x1003C;
+    f32 gravity = 0.002f;
+    s32 texture = 0x1003C;
 
-    for (i = 0; i < cnt; i++) {
-        v10[0] = func_003824E0(p3[0], p4[0]) * 0.020000001f;
-        v10[1] = func_003824E0(p3[1], p4[1]) * 0.020000001f;
-        v10[2] = func_003824E0(p3[2], p4[2]) * 0.020000001f;
-        v30[0] = func_003824E0(p1[0], p2[0]);
-        v30[1] = func_003824E0(p1[1], p2[1]);
-        v30[2] = func_003824E0(p1[2], p2[2]);
-        func_0038D000(v10, v10, o + 0xC0);
-        func_L02_00428520(o, v30, v30[0], v30[1], v30[2]);
+    for (i = 0; i < count; i++) {
+        velocity[0] = func_003824E0(vel_min[0], vel_max[0]) * 0.020000001f;
+        velocity[1] = func_003824E0(vel_min[1], vel_max[1]) * 0.020000001f;
+        velocity[2] = func_003824E0(vel_min[2], vel_max[2]) * 0.020000001f;
+        position[0] = func_003824E0(pos_min[0], pos_max[0]);
+        position[1] = func_003824E0(pos_min[1], pos_max[1]);
+        position[2] = func_003824E0(pos_min[2], pos_max[2]);
+        func_0038D000(velocity, velocity, moby + 0xC0);
+        func_L02_00428520(moby, position, position[0], position[1], position[2]);
         r = func_003824E0(0.5f, 1.5f);
-        a = (s32)((r * 10.0f * 5.0f + 2.0f) / 6.0f);
-        b = (s32)((r * 35.0f * 5.0f + 2.0f) / 6.0f);
-        c = (s32)((r * 7.0f * 5.0f + 2.0f) / 6.0f);
-        v10[3] = func_003824E0(0.1f, 0.4f);
-        qzero(v20);
-        v20[2] = -k * (f32)(a + b + c);
-        vec_add_ab(v20, v20, v10);
-        v20[3] = 0.01f;
-        switch (mode) {
+        fade_in = (s32)((r * 10.0f * 5.0f + 2.0f) / 6.0f);
+        hold = (s32)((r * 35.0f * 5.0f + 2.0f) / 6.0f);
+        fade_out = (s32)((r * 7.0f * 5.0f + 2.0f) / 6.0f);
+        velocity[3] = func_003824E0(0.1f, 0.4f);
+        qzero(end_velocity);
+        end_velocity[2] = -gravity * (f32)(fade_in + hold + fade_out);
+        vec_add_ab(end_velocity, end_velocity, velocity);
+        end_velocity[3] = 0.01f;
+        switch (colour_set) {
         case 1:
-            c1 = func_0038DBD8(0x80102040, 0x801010A0, func_003824E0(0.0f, 1.0f));
-            c2 = func_0038DBD8(0x00102040, 0x001010A0, func_003824E0(0.0f, 1.0f));
+            start_colour = func_0038DBD8(0x80102040, 0x801010A0, func_003824E0(0.0f, 1.0f));
+            end_colour = func_0038DBD8(0x00102040, 0x001010A0, func_003824E0(0.0f, 1.0f));
             break;
         case 3:
-            c1 = func_0038DBD8(0x80201608, 0x80402510, func_003824E0(0.0f, 1.0f));
-            c2 = func_0038DBD8(0x00201608, 0x00402510, func_003824E0(0.0f, 1.0f));
+            start_colour = func_0038DBD8(0x80201608, 0x80402510, func_003824E0(0.0f, 1.0f));
+            end_colour = func_0038DBD8(0x00201608, 0x00402510, func_003824E0(0.0f, 1.0f));
             break;
         case 2:
-            c1 = func_0038DBD8(0x80104010, 0x8020A020, func_003824E0(0.0f, 1.0f));
-            c2 = func_0038DBD8(0x00104010, 0x0020A020, func_003824E0(0.0f, 1.0f));
+            start_colour = func_0038DBD8(0x80104010, 0x8020A020, func_003824E0(0.0f, 1.0f));
+            end_colour = func_0038DBD8(0x00104010, 0x0020A020, func_003824E0(0.0f, 1.0f));
             break;
         case 0:
         default:
-            c1 = func_0038DBD8(0x80004080, 0x80408080, func_003824E0(0.0f, 1.0f));
-            c2 = func_0038DBD8(0x00004080, 0x00408080, func_003824E0(0.0f, 1.0f));
+            start_colour = func_0038DBD8(0x80004080, 0x80408080, func_003824E0(0.0f, 1.0f));
+            end_colour = func_0038DBD8(0x00004080, 0x00408080, func_003824E0(0.0f, 1.0f));
             break;
         }
         if (D_L19_001D677C == 0) {
-            func_L01_00463378(v30, v10, v20, c1, c2, a, b, c, fl);
+            func_L01_00463378(position, velocity, end_velocity, start_colour, end_colour, fade_in, hold, fade_out, texture);
         } else {
-            s32 alpha1 = c1 >> 24;
-            s32 alpha2 = c2 >> 24;
-            c1 &= 0xFFFFFF;
-            func_L01_004713C8(v30, v10, a, c1, 0, alpha1, alpha2, 210000.0f, 0.0f, 0.002f, 0x1003C);
+            s32 alpha1 = start_colour >> 24;
+            s32 alpha2 = end_colour >> 24;
+            start_colour &= 0xFFFFFF;
+            func_L01_004713C8(position, velocity, fade_in, start_colour, 0, alpha1, alpha2, 210000.0f, 0.0f, 0.002f, 0x1003C);
         }
     }
 }

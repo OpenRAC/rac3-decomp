@@ -17,33 +17,36 @@ typedef struct {
 
 
 /* localdecomp:start func_L01_00310998 */
-void func_L01_00310998(u8 *p)
+/* Sets up a textured quad packet: the four corners of a 2 by 2 square in the y-z plane, texture
+   coordinates covering the whole image and the default GS register values. Colors and texture
+   are left to the caller. */
+void func_L01_00310998(u8 *quad)
 {
-    *(unsigned long *)(p + 128) = 0xFF9000000260;
-    *(unsigned long *)(p + 112) = 0;
-    *(f32 *)(p + 80) = 0.0f;
-    *(f32 *)(p + 84) = 0.0f;
-    *(f32 *)(p + 88) = 1.0f;
-    *(f32 *)(p + 92) = 0.0f;
-    *(f32 *)(p + 96) = 0.0f;
-    *(f32 *)(p + 100) = 1.0f;
-    *(f32 *)(p + 104) = 1.0f;
-    *(f32 *)(p + 108) = 1.0f;
-    *(f32 *)(p + 8) = -1.0f;
-    *(f32 *)(p + 24) = 1.0f;
-    *(f32 *)(p + 40) = -1.0f;
-    *(f32 *)(p + 56) = 1.0f;
-    *(f32 *)(p + 4) = -1.0f;
-    *(f32 *)(p + 36) = 1.0f;
-    *(f32 *)(p + 52) = 1.0f;
-    *(f32 *)(p + 0) = 0.0f;
-    *(f32 *)(p + 16) = 0.0f;
-    *(f32 *)(p + 32) = 0.0f;
-    *(f32 *)(p + 48) = 0.0f;
-    *(f32 *)(p + 12) = 1.0f;
-    *(f32 *)(p + 28) = 1.0f;
-    *(f32 *)(p + 20) = -1.0f;
-    *(f32 *)(p + 44) = 1.0f;
-    *(f32 *)(p + 60) = 1.0f;
+    *(unsigned long *)(quad + 128) = 0xFF9000000260;
+    *(unsigned long *)(quad + 112) = 0;
+    *(f32 *)(quad + 80) = 0.0f;
+    *(f32 *)(quad + 84) = 0.0f;
+    *(f32 *)(quad + 88) = 1.0f;
+    *(f32 *)(quad + 92) = 0.0f;
+    *(f32 *)(quad + 96) = 0.0f;
+    *(f32 *)(quad + 100) = 1.0f;
+    *(f32 *)(quad + 104) = 1.0f;
+    *(f32 *)(quad + 108) = 1.0f;
+    *(f32 *)(quad + 8) = -1.0f;
+    *(f32 *)(quad + 24) = 1.0f;
+    *(f32 *)(quad + 40) = -1.0f;
+    *(f32 *)(quad + 56) = 1.0f;
+    *(f32 *)(quad + 4) = -1.0f;
+    *(f32 *)(quad + 36) = 1.0f;
+    *(f32 *)(quad + 52) = 1.0f;
+    *(f32 *)(quad + 0) = 0.0f;
+    *(f32 *)(quad + 16) = 0.0f;
+    *(f32 *)(quad + 32) = 0.0f;
+    *(f32 *)(quad + 48) = 0.0f;
+    *(f32 *)(quad + 12) = 1.0f;
+    *(f32 *)(quad + 28) = 1.0f;
+    *(f32 *)(quad + 20) = -1.0f;
+    *(f32 *)(quad + 44) = 1.0f;
+    *(f32 *)(quad + 60) = 1.0f;
 }
 /* localdecomp:end func_L01_00310998 */

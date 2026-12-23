@@ -59,96 +59,102 @@ extern s32 func_L01_003FB640(void *, s32, u8 *, f32);
 extern void func_L39_00632558(void *, void *, void *, f32);
 extern f32 func_L39_00632100(void *, void *);
 
-static __inline__ u32 Dec_006233A8(u8 *q) {
-    Buf_006233A8 buf;
+/* Reads a protected 32-bit value: the byte at `slot` picks a slot in the scattered table
+   D_L39_004997E0, whose bytes are gathered and unscrambled with a key made from the byte's
+   address. A slot of 0 reads as 0. */
+static __inline__ u32 Dec_006233A8(u8 *slot) {
+    Buf_006233A8 raw;
     u32 a;
-    s32 n;
-    s32 k;
-    s32 m;
+    s32 index;
+    s32 phase;
+    s32 column;
     s32 i;
-    u8 *d;
+    u8 *dst;
 
-    if (*q == 0) {
+    if (*slot == 0) {
         return 0;
     }
-    n = *q;
-    k = ((u32)q - n) & 7;
-    m = n + 1;
-    d = buf.b;
+    index = *slot;
+    phase = ((u32)slot - index) & 7;
+    column = index + 1;
+    dst = raw.b;
     for (i = 0; i < 40; i += 5) {
-        *d++ = D_L39_004997E0[m + ((k + i) & 7) * 255];
+        *dst++ = D_L39_004997E0[column + ((phase + i) & 7) * 255];
     }
-    a = buf.w[0] ^ (u32)q;
-    buf.w[0] = a;
-    buf.w[1] ^= a;
-    return buf.w[1];
+    a = raw.w[0] ^ (u32)slot;
+    raw.w[0] = a;
+    raw.w[1] ^= a;
+    return raw.w[1];
 }
 
 /* a += b through VU0 with the sum in a's register, loading a then b (the vu0.h helpers
  * put the sum in a fresh register, which allocates vf1/vf2 the other way round) */
-static __inline__ void addi_ab_006233A8(void *d, void *a, void *b) {
+static __inline__ void addi_ab_006233A8(void *out, void *a, void *b) {
     vu0_q qa, qb;
     __asm__("lqc2 %0, %1" : "=j"(qa) : "m"(*(vu0_v4 *)a));
     __asm__("lqc2 %0, %1" : "=j"(qb) : "m"(*(vu0_v4 *)b));
     __asm__("vadd.xyz %0, %1, %2" : "=j"(qa) : "j"(qa), "j"(qb));
-    __asm__("sqc2 %1, %0" : "=m"(*(vu0_v4 *)d) : "j"(qa));
+    __asm__("sqc2 %1, %0" : "=m"(*(vu0_v4 *)out) : "j"(qa));
 }
 
-s32 func_L39_006233A8(u8 *g, vu0_v4 *pos, void *arg2, Out_006233A8 *out) {
-    s32 flag;
-    s32 n;
+/* Looks for a ledge the hero can grab, probably: finds a walkable top ahead, checks the room
+   above and the wall in front, then follows the edge. On success returns 1 and, when `ledge` is
+   given, fills the grab point, hang position and facing. */
+s32 func_L39_006233A8(u8 *hero, vu0_v4 *search_origin, void *arg2, Out_006233A8 *ledge) {
+    s32 allowed;
+    s32 probe_count;
     s32 i;
     s32 j;
     s32 hit;
     s32 r;
-    f32 lo;
-    f32 up;
-    f32 h;
-    f32 c;
-    f32 step;
-    f32 lim;
-    u32 mode;
+    f32 wall_depth;
+    f32 max_height;
+    f32 drop;
+    f32 reach;
+    f32 edge_step;
+    f32 edge_limit;
+    u32 state2;
     f32 z;
-    f32 w;
+    f32 min_headroom;
 
-    if (out != 0 && (Dec_006233A8(g + 0x19E4) ^ 0x17) != 0) {
-        out->f28 = 0;
+    if (ledge != 0 && (Dec_006233A8(hero + 0x19E4) ^ 0x17) != 0) {
+        ledge->f28 = 0;
     }
-    if (*(s16 *)(g + 0x308) != 0) {
+    if (*(s16 *)(hero + 0x308) != 0) {
         return 0;
     }
-    flag = 0;
-    if (((Dec_006233A8(g + 0x19E6) ^ 4) == 0 &&
-         (g[0x14AE] != 0 || func_L39_00632678(g, (f32 *)(g + 0x120)) < 0.0700000077f)) ||
-        (Dec_006233A8(g + 0x19E6) ^ 2) == 0 || (Dec_006233A8(g + 0x19E4) ^ 8) == 0 ||
-        (Dec_006233A8(g + 0x19E4) ^ 0x19) == 0 || (Dec_006233A8(g + 0x19E4) ^ 0x1A) == 0) {
-        flag = 1;
+    allowed = 0;
+    if (((Dec_006233A8(hero + 0x19E6) ^ 4) == 0 &&
+         (hero[0x14AE] != 0 || func_L39_00632678(hero, (f32 *)(hero + 0x120)) < 0.0700000077f)) ||
+        (Dec_006233A8(hero + 0x19E6) ^ 2) == 0 || (Dec_006233A8(hero + 0x19E4) ^ 8) == 0 ||
+        (Dec_006233A8(hero + 0x19E4) ^ 0x19) == 0 || (Dec_006233A8(hero + 0x19E4) ^ 0x1A) == 0) {
+        allowed = 1;
     }
-    if ((Dec_006233A8(g + 0x19E4) ^ 0xE) == 0 && *(f32 *)(g + 0x628) < 37.0f) {
-        flag = 0;
+    if ((Dec_006233A8(hero + 0x19E4) ^ 0xE) == 0 && *(f32 *)(hero + 0x628) < 37.0f) {
+        allowed = 0;
     }
-    if (out != (Out_006233A8 *)(g + 0x1540)) {
-        flag = 1;
+    if (ledge != (Out_006233A8 *)(hero + 0x1540)) {
+        allowed = 1;
     }
-    if (flag != 0) {
-        if (g[0x1A14] != 0 || (Dec_006233A8(g + 0x19E6) ^ 4) == 0) {
-            n = 1;
-            lo = -0.7f;
-            c = 0.3f;
-            up = 1.5f;
-            h = 1.15f;
+    if (allowed != 0) {
+        if (hero[0x1A14] != 0 || (Dec_006233A8(hero + 0x19E6) ^ 4) == 0) {
+            probe_count = 1;
+            wall_depth = -0.7f;
+            reach = 0.3f;
+            max_height = 1.5f;
+            drop = 1.15f;
             z = -1.43f;
-            w = 1.8f;
+            min_headroom = 1.8f;
         } else {
-            n = 4;
-            lo = -0.7f;
-            c = 0.3f;
-            up = 2.25f;
-            h = 1.9f;
+            probe_count = 4;
+            wall_depth = -0.7f;
+            reach = 0.3f;
+            max_height = 2.25f;
+            drop = 1.9f;
             z = -1.43f;
-            w = 1.8f;
+            min_headroom = 1.8f;
         }
-        mode = Dec_006233A8(g + 0x19E6);
+        state2 = Dec_006233A8(hero + 0x19E6);
         {
             vu0_v4 v0;
             vu0_v4 v10;
@@ -162,22 +168,22 @@ s32 func_L39_006233A8(u8 *g, vu0_v4 *pos, void *arg2, Out_006233A8 *out) {
             vu0_v4 v90;
             vu0_v4 vA0;
 
-            v0 = *pos;
+            v0 = *search_origin;
             hit = 0;
-            func_0038CF68(&t30, g + 0x20, *(f32 *)(g + 0x1F4) + c);
+            func_0038CF68(&t30, hero + 0x20, *(f32 *)(hero + 0x1F4) + reach);
             vec_add_ba(&v0, &v0, &t30);
-            func_0038CF68(&t30, g + 0x40, up + 0.15f);
+            func_0038CF68(&t30, hero + 0x40, max_height + 0.15f);
             vec_add_ba(&v10, &v0, &t30);
-            func_0038CF68(&t30, g + 0x40, -h);
+            func_0038CF68(&t30, hero + 0x40, -drop);
             vec_add_ab(&v20, &v0, &t30);
-            func_0038CF68(&t40, g + 0x20, 0.3f);
-            for (i = 0; i < n; i++) {
+            func_0038CF68(&t40, hero + 0x20, 0.3f);
+            for (i = 0; i < probe_count; i++) {
                 addi_ab_006233A8(&v10, &v10, &t40);
                 addi_ab_006233A8(&v20, &v20, &t40);
-                if (func_003D3CB0(&v10, &v20, 4, *(void **)(g + 0x2524), 0) != 0) {
+                if (func_003D3CB0(&v10, &v20, 4, *(void **)(hero + 0x2524), 0) != 0) {
                     r = func_003D5630();
                     if (r != 9 && r != 12 && r != 0 &&
-                        func_L39_00632100(g, &D_L39_0025F780) < 0.349065840f) {
+                        func_L39_00632100(hero, &D_L39_0025F780) < 0.349065840f) {
                         hit = 1;
                     }
                 }
@@ -191,39 +197,39 @@ s32 func_L39_006233A8(u8 *g, vu0_v4 *pos, void *arg2, Out_006233A8 *out) {
                 if (D_L39_0025F740_006233A8.f18 != 0) {
                     return 0;
                 }
-                if (out != 0) {
-                    out->f38 = 0;
+                if (ledge != 0) {
+                    ledge->f38 = 0;
                 }
                 v60 = D_L39_0025F740_006233A8.v20;
-                vec_sub_ba(&d50, &v60, pos);
-                if (up < func_L39_00632678(g, (f32 *)&d50)) {
+                vec_sub_ba(&d50, &v60, search_origin);
+                if (max_height < func_L39_00632678(hero, (f32 *)&d50)) {
                     return 0;
                 }
-                func_0038CF68(&v70, g + 0x40, 0.005f);
+                func_0038CF68(&v70, hero + 0x40, 0.005f);
                 addi_ab_006233A8(&v70, &v70, &v60);
-                func_0038CF68(&v80, g + 0x20, -1.0f);
+                func_0038CF68(&v80, hero + 0x20, -1.0f);
                 vec_add_ab(&v80, &v80, &v70);
-                if (func_003D3CB0(&v80, &v70, 2, *(void **)(g + 0x2524), 0) != 0) {
+                if (func_003D3CB0(&v80, &v70, 2, *(void **)(hero + 0x2524), 0) != 0) {
                     return 0;
                 }
-                if (out != 0) {
-                    func_0038CF68(&v90, g + 0x40, 0.6f);
+                if (ledge != 0) {
+                    func_0038CF68(&v90, hero + 0x40, 0.6f);
                     addi_ab_006233A8(&v90, &v90, &v60);
-                    if (func_L01_003FB640(&v90, 4, *(u8 **)(g + 0x2524), 0.45f) != 0) {
-                        out->f34 |= 1;
+                    if (func_L01_003FB640(&v90, 4, *(u8 **)(hero + 0x2524), 0.45f) != 0) {
+                        ledge->f34 |= 1;
                     } else {
-                        out->f34 &= ~1;
+                        ledge->f34 &= ~1;
                     }
                 }
-                d = func_L39_00632678(g, (f32 *)&d50);
-                if (d + *(f32 *)(g + 0x2AC) < w) {
+                d = func_L39_00632678(hero, (f32 *)&d50);
+                if (d + *(f32 *)(hero + 0x2AC) < min_headroom) {
                     return 0;
                 }
                 if (d < 0.5f) {
                     return 0;
                 }
                 {
-                    vu0_v4 vB0 = {1.0f, 0.0f, lo};
+                    vu0_v4 vB0 = {1.0f, 0.0f, wall_depth};
                     vu0_v4 vC0;
                     vu0_v4 vD0;
                     vu0_v4 vE0;
@@ -235,18 +241,18 @@ s32 func_L39_006233A8(u8 *g, vu0_v4 *pos, void *arg2, Out_006233A8 *out) {
                     s32 found;
                     f32 t;
 
-                    func_0038D000(&vB0, &vB0, g + 0x20);
+                    func_0038D000(&vB0, &vB0, hero + 0x20);
                     found = 0;
                     vec_add_ba(&vB0, &vB0, &v60);
-                    vec_sub_ba(&v90, pos, &vB0);
-                    func_L39_00632558(g, &v90, &v90, 0.0f);
+                    vec_sub_ba(&v90, search_origin, &vB0);
+                    func_L39_00632558(hero, &v90, &v90, 0.0f);
                     addi_ab_006233A8(&v90, &v90, &vB0);
-                    func_0038CF68(&vA0, g + 0x40, -lo / 5.0f);
+                    func_0038CF68(&vA0, hero + 0x40, -wall_depth / 5.0f);
                     for (j = 0; j < 5; j++) {
                         if (func_003D3CB0(&v90, &vB0, 2, 0, 0) != 0) {
                             func_0038CF68(&vC0, &D_L39_0025F780, 1.0f);
                             found = 1;
-                            func_L39_00632558(g, &vC0, &vC0, 0.0f);
+                            func_L39_00632558(hero, &vC0, &vC0, 0.0f);
                             break;
                         }
                         vec_add_ab(&v90, &v90, &vA0);
@@ -255,40 +261,40 @@ s32 func_L39_006233A8(u8 *g, vu0_v4 *pos, void *arg2, Out_006233A8 *out) {
                     if (!found) {
                         return 0;
                     }
-                    if (!(func_0038CE68(g + 0x20, &vC0) < func_0038D098(1.13446403f))) {
+                    if (!(func_0038CE68(hero + 0x20, &vC0) < func_0038D098(1.13446403f))) {
                         return 0;
                     }
                     v120 = v60;
-                    step = 0.03f;
-                    func_0038CF68(&v110, g + 0x250, -0.05f);
-                    func_0038CF68(&v100, &vC0, step);
-                    lim = 2.4f;
+                    edge_step = 0.03f;
+                    func_0038CF68(&v110, hero + 0x250, -0.05f);
+                    func_0038CF68(&v100, &vC0, edge_step);
+                    edge_limit = 2.4f;
                     t = 0.0f;
                     vec_add_ba(&vF0, &v100, &v110);
                     vec_sub_ba(&v100, &v100, &v110);
                     vec_add_ab(&vD0, &v120, &v100);
                     vec_add_ab(&vE0, &v120, &vF0);
                     do {
-                        if (func_003D3CB0(&vE0, &vD0, 4, *(void **)(g + 0x2524), 0) == 0) {
-                            if (out != 0) {
-                                out->v10 = v120;
+                        if (func_003D3CB0(&vE0, &vD0, 4, *(void **)(hero + 0x2524), 0) == 0) {
+                            if (ledge != 0) {
+                                ledge->v10 = v120;
                                 func_0038CF68(&v130, &vC0, 0.5f);
-                                func_0038CF68(&out->v0, g + 0x250, -z);
-                                vec_add_ba(&out->v0, &v130, &out->v0);
-                                vec_add_ab(&out->v0, &out->v10, &out->v0);
-                                out->f24 = func_0038D160(vC0.x, vC0.y);
-                                if (g[0x1A14] != 0 ||
-                                    (*(Vt_006233A8 **)(g + 0x14))->f48(g) != 0) {
-                                    out->f28 = 1;
+                                func_0038CF68(&ledge->v0, hero + 0x250, -z);
+                                vec_add_ba(&ledge->v0, &v130, &ledge->v0);
+                                vec_add_ab(&ledge->v0, &ledge->v10, &ledge->v0);
+                                ledge->f24 = func_0038D160(vC0.x, vC0.y);
+                                if (hero[0x1A14] != 0 ||
+                                    (*(Vt_006233A8 **)(hero + 0x14))->f48(hero) != 0) {
+                                    ledge->f28 = 1;
                                 }
                             }
                             return 1;
                         }
-                        t += step;
+                        t += edge_step;
                         v120 = D_L39_0025F760;
                         vec_add_ab(&vE0, &v120, &vF0);
                         vec_add_ab(&vD0, &v120, &v100);
-                    } while (t < lim);
+                    } while (t < edge_limit);
                 }
             }
         }

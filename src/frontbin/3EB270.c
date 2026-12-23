@@ -15,16 +15,18 @@ extern s32 D_001D9790_func_003EB270;
 extern V16_func_003E5D08 D_001D96C0_func_003EB270;
 /* localdecomp:start func_003EB270 */
 /* from the US decomp's draft (rac3-uya-decomp); the types and externs are the file's */
-s32 func_003EB270(void *arg0, f32 *arg1, f32 *arg2, f32 *arg3, f32 *arg4) {
-    V16_func_003E5D08 v;
-    f32 out[4];
-    if ((*(s32 (**)(void *, s32))((u8 *)(*(void **)((u8 *)arg0 + 8)) + 0x10))(arg0, D_001D9790_func_003EB270) != 0) {
-        v = D_001D96C0_func_003EB270;
-        (*(s32 (**)(void *, void *, f32 *, s32))((u8 *)(*(void **)((u8 *)arg0 + 8)) + 0x20))(arg0, &v, out, 1);
-        *arg1 = out[0];
-        *arg2 = out[1];
-        *arg3 = out[2];
-        *arg4 = out[3];
+s32 func_003EB270(void *element, f32 *out_left, f32 *out_top, f32 *out_right, f32 *out_bottom) {
+    /* Returns the element's left, top, right and bottom inside the full screen when it is of
+       this type, with 1; otherwise returns 0. */
+    V16_func_003E5D08 screen_rect;
+    f32 bounds[4];
+    if ((*(s32 (**)(void *, s32))((u8 *)(*(void **)((u8 *)element + 8)) + 0x10))(element, D_001D9790_func_003EB270) != 0) {
+        screen_rect = D_001D96C0_func_003EB270;
+        (*(s32 (**)(void *, void *, f32 *, s32))((u8 *)(*(void **)((u8 *)element + 8)) + 0x20))(element, &screen_rect, bounds, 1);
+        *out_left = bounds[0];
+        *out_top = bounds[1];
+        *out_right = bounds[2];
+        *out_bottom = bounds[3];
         return 1;
     }
     return 0;

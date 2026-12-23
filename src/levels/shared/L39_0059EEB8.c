@@ -40,43 +40,46 @@ extern s16 *func_003DE880(s16 *, s16 *, s32, void *);
 extern s16 *func_003E10C0(s16 *, s16 *, s32, void *);
 extern s16 *func_003D0880(s16 *, s16 *, s32, void *);
 
-void func_L39_0059EEB8(s32 idx)
+/* Lists the world pieces that point light idx reaches, for three kinds of piece, into the
+   light's 0x400-byte buffer, recording each list's start and length in halfwords. With several
+   players it also copies the first list's lighting value to the other players' tables. */
+void func_L39_0059EEB8(s32 light_index)
 {
-    Slot_0059EEB8 *s = &D_L39_002668C0[idx];
-    Info_0059EEB8 *in = &D_L39_002667C0[idx];
+    Slot_0059EEB8 *lists = &D_L39_002668C0[light_index];
+    Info_0059EEB8 *light = &D_L39_002667C0[light_index];
     V_0059EEB8 v[1];
     V_0059EEB8 *pv;
-    s16 *r;
+    s16 *cursor;
     s16 *end;
     s32 i;
     s32 j;
 
-    pv = &in->v10;
+    pv = &light->v10;
     v[0] = *pv;
-    r = s->buf;
-    end = r + 0x200;
-    if (r < end) {
-        s->h0 = 0;
-        r = func_003DE880(r, end, idx, &in->v10);
-        s->h2 = (r - s->buf);
+    cursor = lists->buf;
+    end = cursor + 0x200;
+    if (cursor < end) {
+        lists->h0 = 0;
+        cursor = func_003DE880(cursor, end, light_index, &light->v10);
+        lists->h2 = (cursor - lists->buf);
         if (*D_00241120 >= 2) {
             for (i = 1; i < *D_00241120; i++) {
                 Ent_0059EEB8 *dst = D_L39_0024CA38[i];
-                s16 *p = s->buf + s->h0;
-                for (j = 0; j < s->h2; j++) {
+                s16 *p = lists->buf + lists->h0;
+                for (j = 0; j < lists->h2; j++) {
                     s16 k = *p++;
                     dst[k].h1A = D_L39_0024C9E4[k].h1A;
                 }
             }
         }
-        if (r < end) {
-            s->h4 = (r - s->buf);
-            r = func_003E10C0(r, end, idx, &in->v10);
-            s->h6 = (r - s->buf) - s->h4;
-            if (r < end) {
-                s->h8 = (r - s->buf);
-                r = func_003D0880(r, end, idx, &in->v10);
-                s->hA = (r - s->buf) - s->h8;
+        if (cursor < end) {
+            lists->h4 = (cursor - lists->buf);
+            cursor = func_003E10C0(cursor, end, light_index, &light->v10);
+            lists->h6 = (cursor - lists->buf) - lists->h4;
+            if (cursor < end) {
+                lists->h8 = (cursor - lists->buf);
+                cursor = func_003D0880(cursor, end, light_index, &light->v10);
+                lists->hA = (cursor - lists->buf) - lists->h8;
             }
         }
     }

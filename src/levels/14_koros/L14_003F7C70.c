@@ -4,61 +4,63 @@
 /* localdecomp:start func_L14_003F7C70 */
 typedef struct {
     s32 n0;
-    s32 n;
+    s32 vertex_count;
     f32 depth;
-    s32 fC;
-    vu0_v4 pts[60];
-    vu0_v4 nrm[60];
-    vu0_v4 ctr[60];
+    s32 layer_count;
+    vu0_v4 verts[60];
+    vu0_v4 normals[60];
+    vu0_v4 centers[60];
     u8 pad0[0x20];
     f32 uv[60][2];
     u8 pad1[0x10];
     s32 col[60];
     u8 pad2[0x18];
-    f32 r[2];
+    f32 radius[2];
 } S_3F7C70;
 extern f32 func_0038D098(f32);
 extern f32 func_0038D0B0(f32);
 extern void func_0038CF68(void *, void *, f32);
 extern void func_0038CE90(void *, void *, void *);
 extern void func_0038CE20(void *, void *, f32);
-void func_L14_003F7C70(S_3F7C70 *s, s32 col, s32 n, s32 fC, f32 r0, f32 r1, f32 depth) {
+/* Builds a star-shaped conical strip: vertices alternate between two radii and two heights
+   around the z axis, with per-face normals and centers, one color and fixed texture coordinates. */
+void func_L14_003F7C70(S_3F7C70 *cone, s32 color, s32 points, s32 layers, f32 inner_radius, f32 outer_radius, f32 depth) {
     vu0_v4 a;
     vu0_v4 b;
     s32 i;
     s32 odd;
-    f32 ang;
-    f32 r;
-    s->n0 = n + 2;
-    s->depth = depth;
-    s->r[0] = r0;
-    s->r[1] = r1;
-    s->fC = fC;
-    s->n = n + 6;
-    for (i = 0; i < s->n; i++) {
-        ang = (f32)i * 6.2831855f / (f32)(s->n - 2) + -3.1415927f;
+    f32 angle;
+    f32 radius;
+    cone->n0 = points + 2;
+    cone->depth = depth;
+    cone->radius[0] = inner_radius;
+    cone->radius[1] = outer_radius;
+    cone->layer_count = layers;
+    cone->vertex_count = points + 6;
+    for (i = 0; i < cone->vertex_count; i++) {
+        angle = (f32)i * 6.2831855f / (f32)(cone->vertex_count - 2) + -3.1415927f;
         odd = i & 1;
-        r = s->r[odd];
-        s->pts[i].x = r * func_0038D098(ang);
-        s->pts[i].y = r * func_0038D0B0(ang);
-        s->pts[i].z = (f32)(-odd) * s->depth;
+        radius = cone->radius[odd];
+        cone->verts[i].x = radius * func_0038D098(angle);
+        cone->verts[i].y = radius * func_0038D0B0(angle);
+        cone->verts[i].z = (f32)(-odd) * cone->depth;
         if (i >= 2) {
-            vec_sub_ab(&a, &s->pts[i - 2], &s->pts[i - 1]);
+            vec_sub_ab(&a, &cone->verts[i - 2], &cone->verts[i - 1]);
             func_0038CF68(&a, &a, 1.0f);
-            vec_sub_ab(&b, &s->pts[i - 1], &s->pts[i]);
+            vec_sub_ab(&b, &cone->verts[i - 1], &cone->verts[i]);
             func_0038CF68(&b, &b, 1.0f);
-            func_0038CE90(&s->nrm[i], &a, &b);
+            func_0038CE90(&cone->normals[i], &a, &b);
             if (odd) {
-                func_0038CE20(&s->nrm[i], &s->nrm[i], -1.0f);
+                func_0038CE20(&cone->normals[i], &cone->normals[i], -1.0f);
             }
-            func_0038CF68(&s->nrm[i], &s->nrm[i], 1.0f);
-            vec_add_ab(&s->ctr[i], &s->pts[i - 2], &s->pts[i - 1]);
-            vec_add_ab(&s->ctr[i], &s->ctr[i], &s->pts[i]);
-            func_0038CE20(&s->ctr[i], &s->ctr[i], 0.33333334f);
+            func_0038CF68(&cone->normals[i], &cone->normals[i], 1.0f);
+            vec_add_ab(&cone->centers[i], &cone->verts[i - 2], &cone->verts[i - 1]);
+            vec_add_ab(&cone->centers[i], &cone->centers[i], &cone->verts[i]);
+            func_0038CE20(&cone->centers[i], &cone->centers[i], 0.33333334f);
         }
-        s->col[i] = col;
-        s->uv[i][0] = 0.5f;
-        s->uv[i][1] = 0.5f;
+        cone->col[i] = color;
+        cone->uv[i][0] = 0.5f;
+        cone->uv[i][1] = 0.5f;
     }
 }
 /* localdecomp:end func_L14_003F7C70 */
@@ -66,38 +68,41 @@ void func_L14_003F7C70(S_3F7C70 *s, s32 col, s32 n, s32 fC, f32 r0, f32 r1, f32 
 /* localdecomp:start func_L14_003F7EB8 */
 extern vu0_v4 D_L14_001E20C0_v;
 extern f32 func_0038CE68(void *, void *);
-s32 func_L14_003F7EB8(S_3F7C70 *s, vu0_v4 *pos, s32 *first, s32 *idx, s32 *last, f32 scale) {
-    vu0_v4 p;
-    vu0_v4 v;
+/* Finds where the cone's faces change between facing towards and away from the camera. Writes
+   the first change, the facing after it and the second change; returns 1 if there is no second
+   change and 0 otherwise. */
+s32 func_L14_003F7EB8(S_3F7C70 *cone, vu0_v4 *position, s32 *first_change, s32 *facing, s32 *second_change, f32 scale) {
+    vu0_v4 origin;
+    vu0_v4 to_face;
     vu0_v4 *pp;
     s32 i;
     s32 found;
-    f32 prev;
-    f32 cur;
-    pp = &p;
-    *pp = *pos;
+    f32 previous;
+    f32 current;
+    pp = &origin;
+    *pp = *position;
     found = 0;
-    prev = -2.0f;
-    *first = 0;
-    *last = s->n0 + 2;
-    for (i = 0; i < s->n0 + 2; i++) {
-        v.x = scale * *(f32 *)((u8 *)s + i * 16 + 0x7B0);
-        v.y = scale * *(f32 *)((u8 *)s + i * 16 + 0x7B4);
-        v.z = *(f32 *)((u8 *)s + i * 16 + 0x7B8);
-        vec_sub_ba(&v, &v, &D_L14_001E20C0_v);
-        vec_add_ab(&v, &v, pp);
-        cur = func_0038CE68(&v, &s->nrm[i + 2]) < 0.0f ? 0.0f : 1.0f;
-        if (prev == -2.0f) {
-            prev = cur;
+    previous = -2.0f;
+    *first_change = 0;
+    *second_change = cone->n0 + 2;
+    for (i = 0; i < cone->n0 + 2; i++) {
+        to_face.x = scale * *(f32 *)((u8 *)cone + i * 16 + 0x7B0);
+        to_face.y = scale * *(f32 *)((u8 *)cone + i * 16 + 0x7B4);
+        to_face.z = *(f32 *)((u8 *)cone + i * 16 + 0x7B8);
+        vec_sub_ba(&to_face, &to_face, &D_L14_001E20C0_v);
+        vec_add_ab(&to_face, &to_face, pp);
+        current = func_0038CE68(&to_face, &cone->normals[i + 2]) < 0.0f ? 0.0f : 1.0f;
+        if (previous == -2.0f) {
+            previous = current;
         }
-        if (cur != prev) {
+        if (current != previous) {
             if (found) {
-                *last = i;
+                *second_change = i;
                 return 0;
             }
-            *first = i;
-            *idx = (s32)cur;
-            prev = cur;
+            *first_change = i;
+            *facing = (s32)current;
+            previous = current;
             found = 1;
         }
     }
@@ -111,39 +116,42 @@ extern V_3F8060 D_L14_001E20C0;
 extern f32 D_L14_001E20C0_z[];
 extern f32 func_003C4088(f32, f32, f32);
 extern f32 func_0038CF00(void *, void *);
-s32 func_L14_003F8060(u8 *a0, vu0_v4 *a1, f32 scale) {
-    vu0_v4 aq;
-    V_3F8060 b;
-    f32 r;
-    f32 d;
-    s32 n;
-    aq = *a1;
-    b.x = aq.x;
-    b.y = aq.y;
-    b.z = D_L14_001E20C0_z[2];
-    r = func_003C4088(*(f32 *)(a0 + 0xE68), *(f32 *)(a0 + 0xE6C), (aq.z - D_L14_001E20C0_z[2]) / *(f32 *)(a0 + 8));
-    if (r > *(f32 *)(a0 + 8)) {
-        r = *(f32 *)(a0 + 8);
-    } else if (r < 0.0f) {
-        r = 0.0f;
+/* Returns an opacity from 0 to 128 that rises with the camera's horizontal distance outside the
+   cone's radius at the camera's height. */
+s32 func_L14_003F8060(u8 *cone, vu0_v4 *position, f32 scale) {
+    vu0_v4 origin;
+    V_3F8060 axis_point;
+    f32 radius;
+    f32 distance;
+    s32 opacity;
+    origin = *position;
+    axis_point.x = origin.x;
+    axis_point.y = origin.y;
+    axis_point.z = D_L14_001E20C0_z[2];
+    radius = func_003C4088(*(f32 *)(cone + 0xE68), *(f32 *)(cone + 0xE6C), (origin.z - D_L14_001E20C0_z[2]) / *(f32 *)(cone + 8));
+    if (radius > *(f32 *)(cone + 8)) {
+        radius = *(f32 *)(cone + 8);
+    } else if (radius < 0.0f) {
+        radius = 0.0f;
     }
-    d = func_0038CF00(&b, &D_L14_001E20C0);
-    n = (s32)func_003C4088(0.0f, 127.0f, scale * (d - (r + 0.5f)));
-    if (n > 0x80) {
-        n = 0x80;
-    } else if (n < 0) {
-        n = 0;
+    distance = func_0038CF00(&axis_point, &D_L14_001E20C0);
+    opacity = (s32)func_003C4088(0.0f, 127.0f, scale * (distance - (radius + 0.5f)));
+    if (opacity > 0x80) {
+        opacity = 0x80;
+    } else if (opacity < 0) {
+        opacity = 0;
     }
-    return n;
+    return opacity;
 }
 /* localdecomp:end func_L14_003F8060 */
 
 /* localdecomp:start func_L14_003F8170 */
 extern void func_003D3A24(s32, s32, s32, s32, s32);
-void func_L14_003F8170(s32 a0, s32 a1, s32 a2, s32 a3, s32 a4) {
-    s32 i = a0;
-    s32 k = i - 3;
-    func_003D3A24(a1 - k, i * 12 + a2, a3 + i * 4, a4 + i * 8, 1);
+/* Draws the part of the cone strip from vertex `first` to two past `last`. */
+void func_L14_003F8170(s32 first, s32 last, s32 verts, s32 colors, s32 uvs) {
+    s32 start = first;
+    s32 k = start - 3;
+    func_003D3A24(last - k, start * 12 + verts, colors + start * 4, uvs + start * 8, 1);
 }
 /* localdecomp:end func_L14_003F8170 */
 
@@ -155,64 +163,66 @@ extern void func_0038C750(void);
 extern s32 func_L14_003F7EB8(S_3F7C70 *, vu0_v4 *, s32 *, s32 *, s32 *, f32);
 extern s32 func_L14_003F8060(u8 *, vu0_v4 *, f32);
 extern void func_L14_003F8170(s32, s32, s32, s32, s32);
-void func_L14_003F81B8(S_3F7C70 *s, vu0_v4 *pos) {
-    vu0_v4 p;
-    s32 first;
-    s32 idx;
-    s32 last;
-    f32 *o;
+/* Draws the cone at a position in layers, each pulled 3% closer to the axis, drawing the faces
+   turned away before the ones turned to the camera and fading when the camera is near. */
+void func_L14_003F81B8(S_3F7C70 *cone, vu0_v4 *position) {
+    vu0_v4 origin;
+    s32 first_change;
+    s32 facing;
+    s32 second_change;
+    f32 *out;
     s32 i;
-    s32 k;
+    s32 layer;
     s32 next;
-    s32 n;
-    s32 vis;
+    s32 opacity;
+    s32 single_change;
     f32 scale;
-    p = *pos;
-    pos = &p;
+    origin = *position;
+    position = &origin;
     func_003A9440(8, 0);
     func_003A9440(0x14, 0xFF9000000260UL);
     func_003A9440(0x47, 0x513F1);
     func_003A9440(6, func_00389598(1));
     func_0038C750();
-    o = D_L14_001E8AD0 - 1;
-    for (i = 0; i < s->n; i++) {
-        *++o = s->pts[i].x + pos->x;
-        *++o = s->pts[i].y + pos->y;
-        *++o = s->pts[i].z + pos->z;
+    out = D_L14_001E8AD0 - 1;
+    for (i = 0; i < cone->vertex_count; i++) {
+        *++out = cone->verts[i].x + position->x;
+        *++out = cone->verts[i].y + position->y;
+        *++out = cone->verts[i].z + position->z;
     }
     scale = 1.0f;
-    vis = func_L14_003F7EB8(s, pos, &first, &idx, &last, scale);
-    n = *((u8 *)s + 0xD63);
-    n = (n * func_L14_003F8060((u8 *)s, pos, 1.5f)) >> 7;
-    if (n <= 0) {
+    single_change = func_L14_003F7EB8(cone, position, &first_change, &facing, &second_change, scale);
+    opacity = *((u8 *)cone + 0xD63);
+    opacity = (opacity * func_L14_003F8060((u8 *)cone, position, 1.5f)) >> 7;
+    if (opacity <= 0) {
         return;
     }
-    for (k = 0; k < s->fC; k = next) {
-        if (idx != 0) {
-            func_003A9440(0x42, ((unsigned long)(n + 2) << 32) | 0x68);
-            func_L14_003F8170(first, last - 1, (s32)D_L14_001E8AD0, (s32)s->col, (s32)s->uv);
-            func_003A9440(0x42, ((unsigned long)n << 32) | 0x62);
-            func_L14_003F8170(0, first - 1, (s32)D_L14_001E8AD0, (s32)s->col, (s32)s->uv);
-            if (vis == 0) {
-                func_L14_003F8170(last, s->n0 + 1, (s32)D_L14_001E8AD0, (s32)s->col, (s32)s->uv);
+    for (layer = 0; layer < cone->layer_count; layer = next) {
+        if (facing != 0) {
+            func_003A9440(0x42, ((unsigned long)(opacity + 2) << 32) | 0x68);
+            func_L14_003F8170(first_change, second_change - 1, (s32)D_L14_001E8AD0, (s32)cone->col, (s32)cone->uv);
+            func_003A9440(0x42, ((unsigned long)opacity << 32) | 0x62);
+            func_L14_003F8170(0, first_change - 1, (s32)D_L14_001E8AD0, (s32)cone->col, (s32)cone->uv);
+            if (single_change == 0) {
+                func_L14_003F8170(second_change, cone->n0 + 1, (s32)D_L14_001E8AD0, (s32)cone->col, (s32)cone->uv);
             }
         } else {
-            func_003A9440(0x42, ((unsigned long)(n + 2) << 32) | 0x68);
-            func_L14_003F8170(0, first - 1, (s32)D_L14_001E8AD0, (s32)s->col, (s32)s->uv);
-            if (vis == 0) {
-                func_L14_003F8170(last, s->n0 + 1, (s32)D_L14_001E8AD0, (s32)s->col, (s32)s->uv);
+            func_003A9440(0x42, ((unsigned long)(opacity + 2) << 32) | 0x68);
+            func_L14_003F8170(0, first_change - 1, (s32)D_L14_001E8AD0, (s32)cone->col, (s32)cone->uv);
+            if (single_change == 0) {
+                func_L14_003F8170(second_change, cone->n0 + 1, (s32)D_L14_001E8AD0, (s32)cone->col, (s32)cone->uv);
             }
-            func_003A9440(0x42, ((unsigned long)n << 32) | 0x62);
-            func_L14_003F8170(first, last - 1, (s32)D_L14_001E8AD0, (s32)s->col, (s32)s->uv);
+            func_003A9440(0x42, ((unsigned long)opacity << 32) | 0x62);
+            func_L14_003F8170(first_change, second_change - 1, (s32)D_L14_001E8AD0, (s32)cone->col, (s32)cone->uv);
         }
-        for (i = 0; i < s->n * 3; i += 3) {
-            D_L14_001E8AD0[i] = (D_L14_001E8AD0[i] - pos->x) * 0.97f + pos->x;
-            D_L14_001E8AD0[i + 1] = (D_L14_001E8AD0[i + 1] - pos->y) * 0.97f + pos->y;
+        for (i = 0; i < cone->vertex_count * 3; i += 3) {
+            D_L14_001E8AD0[i] = (D_L14_001E8AD0[i] - position->x) * 0.97f + position->x;
+            D_L14_001E8AD0[i + 1] = (D_L14_001E8AD0[i + 1] - position->y) * 0.97f + position->y;
         }
-        next = k + 1;
-        if (k != 0) {
+        next = layer + 1;
+        if (layer != 0) {
             scale *= 0.97f;
-            vis = func_L14_003F7EB8(s, pos, &first, &idx, &last, scale);
+            single_change = func_L14_003F7EB8(cone, position, &first_change, &facing, &second_change, scale);
         }
     }
 }

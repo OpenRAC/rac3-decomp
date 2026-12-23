@@ -6,13 +6,15 @@ extern u8 D_001FE020[];
 /* localdecomp:start func_L39_005F2FA0 */
 extern u8 D_001FE020[];
 
-s32 func_L39_005F2FA0(s32 arg0, s32 arg1) {
-    u8 temp_a0;
-    void *temp_v0;
+/* Returns 1 if the sound slot still belongs to the given owner and is in state 1, 2 or 7
+   (probably playing or starting). */
+s32 func_L39_005F2FA0(s32 moby, s32 slot) {
+    u8 state;
+    void *sound;
 
-    if (arg1 >= 0) {
-        temp_v0 = (arg1 << 7) + D_001FE020;
-        if (((*(s32 *)((u8 *)temp_v0 + 0xDC)) == arg0) && ((temp_a0 = (*(u8 *)((u8 *)temp_v0 + 0xD0)), (((u32) (temp_a0 - 1) < 2U) != 0)) || (temp_a0 == 7))) {
+    if (slot >= 0) {
+        sound = (slot << 7) + D_001FE020;
+        if (((*(s32 *)((u8 *)sound + 0xDC)) == moby) && ((state = (*(u8 *)((u8 *)sound + 0xD0)), (((u32) (state - 1) < 2U) != 0)) || (state == 7))) {
             return 1;
         }
     }

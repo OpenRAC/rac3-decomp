@@ -13,10 +13,11 @@ typedef struct {
 /* localdecomp:start func_L01_0045D218 */
 extern s32 func_L01_0045D248(void *, void *, void *);
 
-s32 func_L01_0045D218(u8 *a, u8 *b) {
-    vu0_v4 d;
+/* Calls walker_frame_step with goal and the direction from the moby to it. */
+s32 func_L01_0045D218(u8 *moby, u8 *goal) {
+    vu0_v4 direction;
 
-    vec_sub_ab(&d, b, a + 0x10);
-    return func_L01_0045D248(a, b, &d);
+    vec_sub_ab(&direction, goal, moby + 0x10);
+    return func_L01_0045D248(moby, goal, &direction);
 }
 /* localdecomp:end func_L01_0045D218 */

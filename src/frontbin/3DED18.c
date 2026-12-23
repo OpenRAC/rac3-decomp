@@ -18,26 +18,28 @@ extern s32 D_001DA764;
 extern s32 D_001D4BB0;
 extern s32 func_003E0868(s32);
 extern void func_003A9618(void);
+/* Builds the texture upload chain for this frame and links it into the display list with DMA
+   next tags, keeping the largest result of func_003E0868 in D_001DA764. */
 void func_003DED18(void) {
-    u32 *save = D_001DA050;
-    s32 r;
+    u32 *skip_tag = D_001DA050;
+    s32 size;
     D_001DA050 += 4;
     D_001DA760_003DED18[0] = 0x20000000;
     D_001DA760_003DED18[1] = (u32)D_001DA050;
     D_001DA760_003DED18[2] = 0;
     D_001DA760_003DED18[3] = 0;
-    r = func_003E0868(D_001D4BB0);
+    size = func_003E0868(D_001D4BB0);
     func_003A9618();
-    if (D_001DA764 < r) { D_001DA764 = r; }
+    if (D_001DA764 < size) { D_001DA764 = size; }
     D_001DA050[0] = 0x20000000;
     D_001DA050[1] = (u32)(D_001DA760_003DED18 + 4);
     D_001DA050[2] = 0;
     D_001DA050[3] = 0;
     D_001DA050 += 4;
-    save[0] = 0x20000000;
-    save[1] = (u32)D_001DA050;
-    save[2] = 0;
-    save[3] = 0;
+    skip_tag[0] = 0x20000000;
+    skip_tag[1] = (u32)D_001DA050;
+    skip_tag[2] = 0;
+    skip_tag[3] = 0;
 }
 /* localdecomp:end func_003DED18 */
 
@@ -46,33 +48,36 @@ extern s32 D_003063C0_003DEE20[];
 extern u8 *D_003059C0_003DEE20[];
 extern S_98T D_00305EC0_003DEE20[];
 /* localdecomp:start func_003DEE20 */
+/* For every shrub class listed in D_003063C0, rewrites the low 14 bits of two GS register words
+   in each of its texture entries with the VRAM addresses that D_00305EC0 holds for the entry's
+   texture index (zero means leave as is). */
 void func_003DEE20(void) {
-    s32 *ip = D_003063C0_003DEE20;
-    u8 *obj;
-    u8 *sub;
+    s32 *class_id = D_003063C0_003DEE20;
+    u8 *shrub_class;
+    u8 *mesh;
     u8 *e;
-    u8 *q; u8 *tab;
+    u8 *entry; u8 *meshes;
     s32 j, k, off;
-    S_98T *t;
-    while (*ip >= 0) {
-        obj = D_003059C0_003DEE20[*ip];
+    S_98T *addresses;
+    while (*class_id >= 0) {
+        shrub_class = D_003059C0_003DEE20[*class_id];
         j = 0;
-        if (*(s16 *)(obj + 0x28) > 0) {
-            tab = obj + 0x40;
+        if (*(s16 *)(shrub_class + 0x28) > 0) {
+            meshes = shrub_class + 0x40;
             do {
                 off = j * 8;
-                sub = *(u8 **)(tab + off);
-                e = sub + 0x10;
-                q = e + *(s32 *)(e + 4) * 16 + 0x10;
-                for (k = 0; k < *(s32 *)e; k++, q += 0x40) {
-                    t = &D_00305EC0_003DEE20[q[0x13]];
-                    if (t->h0 != 0) *(u32 *)(q + 0x30) = (*(u32 *)(q + 0x30) & 0xFFFFC000) | t->h0;
-                    if (t->h2 != 0) *(u32 *)(q + 0x20) = (*(u32 *)(q + 0x20) & 0xFFFFC000) | t->h2;
+                mesh = *(u8 **)(meshes + off);
+                e = mesh + 0x10;
+                entry = e + *(s32 *)(e + 4) * 16 + 0x10;
+                for (k = 0; k < *(s32 *)e; k++, entry += 0x40) {
+                    addresses = &D_00305EC0_003DEE20[entry[0x13]];
+                    if (addresses->h0 != 0) *(u32 *)(entry + 0x30) = (*(u32 *)(entry + 0x30) & 0xFFFFC000) | addresses->h0;
+                    if (addresses->h2 != 0) *(u32 *)(entry + 0x20) = (*(u32 *)(entry + 0x20) & 0xFFFFC000) | addresses->h2;
                 }
                 j++;
-            } while (j < *(s16 *)(obj + 0x28));
+            } while (j < *(s16 *)(shrub_class + 0x28));
         }
-        ip++;
+        class_id++;
     }
 }
 /* localdecomp:end func_003DEE20 */
@@ -87,12 +92,15 @@ extern s32 D_001DA050_003DEF28;
 extern s32 D_001DA760;
 extern u8 D_003064C0[];
 
+/* Starts the shrub display list: reserves 4 words at the cursor D_001DA050 (remembered in
+   D_001DA760), restarts D_001D4BB0 from D_001D4BB4, runs ShrubProc and links the texture
+   uploads. */
 void func_003DEF28(void) {
-    s32 t = D_001DA050_003DEF28;
-    D_001DA760 = t;
-    t += 0x10;
+    s32 cursor = D_001DA050_003DEF28;
+    D_001DA760 = cursor;
+    cursor += 0x10;
     D_001D4BB0 = D_001D4BB4;
-    D_001DA050_003DEF28 = t;
+    D_001DA050_003DEF28 = cursor;
     func_11F0A0(0);
     func_003DEF90();
     func_0038CD80(D_003064C0, 0x3200, 0x40);

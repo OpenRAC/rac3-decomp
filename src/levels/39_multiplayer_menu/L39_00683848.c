@@ -59,7 +59,7 @@ extern s32 func_L39_00611628(s32);
 void func_L39_00683848(void *self) {
     f32 text_rect[4];
     f32 pos[2];
-    f32 x, y, w, h;
+    f32 x, y, width, height;
 
     if (*(s32 *)((u8 *)self + 0x68) == -1) {
         return;
@@ -80,13 +80,13 @@ void func_L39_00683848(void *self) {
     ((s32 (*)(s32, f32 *))func_L39_00611628)(*(s32 *)((u8 *)self + 0x64), text_rect);
     x = (text_rect[2] + text_rect[0]) * 0.5f;
     y = (text_rect[3] + text_rect[1]) * 0.5f + -0.003f;
-    w = fabs_asm(text_rect[2] - text_rect[0]) + 0.022f;
-    h = fabs_asm(text_rect[3] - text_rect[1]) + 0.022f;
+    width = fabs_asm(text_rect[2] - text_rect[0]) + 0.022f;
+    height = fabs_asm(text_rect[3] - text_rect[1]) + 0.022f;
     func_L01_00516470(*(s32 *)((u8 *)self + 0x68), x, y);
     func_L01_00516470(*(s32 *)((u8 *)self + 0x6C), x, y);
     func_L01_00516470(*(s32 *)((u8 *)self + 0x70), x + 0.008f, y + 0.01f);
-    func_L01_00517538(*(s32 *)((u8 *)self + 0x68), w, h);
-    func_L01_00517538(*(s32 *)((u8 *)self + 0x6C), w, h);
-    func_L01_00517538(*(s32 *)((u8 *)self + 0x70), w, h);
+    func_L01_00517538(*(s32 *)((u8 *)self + 0x68), width, height);
+    func_L01_00517538(*(s32 *)((u8 *)self + 0x6C), width, height);
+    func_L01_00517538(*(s32 *)((u8 *)self + 0x70), width, height);
 }
 /* localdecomp:end func_L39_00683848 */

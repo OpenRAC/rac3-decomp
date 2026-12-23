@@ -32,8 +32,11 @@ typedef struct { s32 mode; u8 b4; s32 x8; s32 xC; f32 e0[4] __attribute__((align
 extern G_003BE448 D_001DA2D0_003BE448g __attribute__((section(".sdata")));
 extern void func_003BE528();
 extern void func_003BE590();
-s32 func_003BE448(s32 a) {
-    D_001DA2D0_003BE448g.mode = a;
+/* Init callback of a travel scene screen, with two variants selected by the argument. Loads four
+   scenes' sounds, puts the last three in the random list, starts one of them, sets up the scene
+   mobys and registers the update for exhaust particles. Returns 1. */
+s32 func_003BE448(s32 variant) {
+    D_001DA2D0_003BE448g.mode = variant;
     D_001DA2D0_003BE448g.b4 = 0;
     D_001DA2D0_003BE448g.x8 = 0;
     D_001DA2D0_003BE448g.xC = 0;

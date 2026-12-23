@@ -19,60 +19,63 @@ extern void func_003C2880(u8 *);
 extern u8 *func_003C24B0(s32, s32);
 extern void func_L01_0044A7D0(u8 *);
 extern void func_003C7C38(u8 *);
-u8 *func_L01_003006C0(u8 *src, u128_t *pos, s32 arg, u128_t *alt) {
-    u8 *m;
-    u8 *pv;
-    m = func_003C24B0(639, 128);
-    if (m != 0) {
-        m[48] = 255;
-        m[49] = 1;
-        *(u16 *)(m + 52) |= 1;
-        m[32] = 0;
-        m[188] = 0;
-        pv = *(u8 **)(m + 104);
-        *(u128_t *)(m + 16) = *pos;
-        if (alt != 0)
-            *(u128_t *)pv = *alt;
+/* Spawns a light moby (class 0x27F) at pos, copying its settings (radius and color animation,
+   timings and flags) from template_data. It follows parent, offset by the vector in offset, or
+   by the template's own when offset is 0. Returns the moby, or 0 when none is free. */
+u8 *func_L01_003006C0(u8 *template_data, u128_t *position, s32 parent, u128_t *offset) {
+    u8 *moby;
+    u8 *pvars;
+    moby = func_003C24B0(639, 128);
+    if (moby != 0) {
+        moby[48] = 255;
+        moby[49] = 1;
+        *(u16 *)(moby + 52) |= 1;
+        moby[32] = 0;
+        moby[188] = 0;
+        pvars = *(u8 **)(moby + 104);
+        *(u128_t *)(moby + 16) = *position;
+        if (offset != 0)
+            *(u128_t *)pvars = *offset;
         else
-            *(u128_t *)pv = *(u128_t *)src;
-        *(s32 *)(pv + 32) = arg;
-        *(s16 *)(m + 50) = src[60];
-        pv[36] = src[16];
-        pv[37] = src[17];
-        pv[38] = src[18];
-        pv[39] = src[19];
-        pv[40] = src[20];
-        pv[41] = src[21];
-        pv[104] = src[61];
-        *(u16 *)(pv + 108) = *(u16 *)(src + 64);
-        pv[42] = src[22];
-        pv[43] = src[23];
-        pv[44] = src[24];
-        pv[45] = src[25];
-        pv[46] = src[26];
-        pv[105] = src[62];
-        *(u16 *)(pv + 110) = *(u16 *)(src + 66);
-        pv[47] = src[27];
-        pv[48] = src[28];
-        pv[49] = src[29];
-        pv[50] = src[30];
-        pv[51] = src[31];
-        pv[106] = src[63];
-        *(u16 *)(pv + 112) = *(u16 *)(src + 68);
-        *(f32 *)(pv + 52) = *(f32 *)(src + 32);
-        *(f32 *)(pv + 56) = *(f32 *)(src + 36);
-        *(f32 *)(pv + 60) = *(f32 *)(src + 40);
-        *(f32 *)(pv + 64) = *(f32 *)(src + 44);
-        *(f32 *)(pv + 68) = *(f32 *)(src + 48);
-        pv[107] = src[72];
-        *(u16 *)(pv + 114) = *(u16 *)(src + 70);
-        *(s32 *)(pv + 72) = *(s32 *)(src + 52);
-        *(s32 *)(pv + 76) = *(s32 *)(src + 56);
-        pv[28] = src[73];
-        *(s32 *)(pv + 100) = -1;
-        func_003C7C38(m);
-        func_L01_0044A7D0(m);
+            *(u128_t *)pvars = *(u128_t *)template_data;
+        *(s32 *)(pvars + 32) = parent;
+        *(s16 *)(moby + 50) = template_data[60];
+        pvars[36] = template_data[16];
+        pvars[37] = template_data[17];
+        pvars[38] = template_data[18];
+        pvars[39] = template_data[19];
+        pvars[40] = template_data[20];
+        pvars[41] = template_data[21];
+        pvars[104] = template_data[61];
+        *(u16 *)(pvars + 108) = *(u16 *)(template_data + 64);
+        pvars[42] = template_data[22];
+        pvars[43] = template_data[23];
+        pvars[44] = template_data[24];
+        pvars[45] = template_data[25];
+        pvars[46] = template_data[26];
+        pvars[105] = template_data[62];
+        *(u16 *)(pvars + 110) = *(u16 *)(template_data + 66);
+        pvars[47] = template_data[27];
+        pvars[48] = template_data[28];
+        pvars[49] = template_data[29];
+        pvars[50] = template_data[30];
+        pvars[51] = template_data[31];
+        pvars[106] = template_data[63];
+        *(u16 *)(pvars + 112) = *(u16 *)(template_data + 68);
+        *(f32 *)(pvars + 52) = *(f32 *)(template_data + 32);
+        *(f32 *)(pvars + 56) = *(f32 *)(template_data + 36);
+        *(f32 *)(pvars + 60) = *(f32 *)(template_data + 40);
+        *(f32 *)(pvars + 64) = *(f32 *)(template_data + 44);
+        *(f32 *)(pvars + 68) = *(f32 *)(template_data + 48);
+        pvars[107] = template_data[72];
+        *(u16 *)(pvars + 114) = *(u16 *)(template_data + 70);
+        *(s32 *)(pvars + 72) = *(s32 *)(template_data + 52);
+        *(s32 *)(pvars + 76) = *(s32 *)(template_data + 56);
+        pvars[28] = template_data[73];
+        *(s32 *)(pvars + 100) = -1;
+        func_003C7C38(moby);
+        func_L01_0044A7D0(moby);
     }
-    return m;
+    return moby;
 }
 /* localdecomp:end func_L01_003006C0 */

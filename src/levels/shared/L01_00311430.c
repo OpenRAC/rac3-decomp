@@ -3,13 +3,13 @@
 
 typedef struct {
     u8 p0[0x10];
-    f32 f10;
-    s32 f14;
-    f32 f18;
-    s32 f1C;
+    f32 radius;
+    s32 timer;
+    f32 growth;
+    s32 alpha;
     u8 p20[4];
-    s32 f24;
-    s32 f28;
+    s32 flash_alpha;
+    s32 slot;
 } St_311430;
 
 typedef struct {
@@ -98,29 +98,32 @@ __asm__(".extern D_L01_001DC6A4, 4");
 __asm__(".extern D_L01_001DC6A0, 4");
 
 /* localdecomp:start func_L01_00311430 */
+/* Update of a large explosion effect. It claims a shared effect slot, shakes the camera
+   (probably), throws debris and particles, then grows a blast for 17 frames that damages what it
+   touches, fades it over 33 more and waits for the particles to die before removing itself. */
 void func_L01_00311430(Mb_311430 *self) {
-    St_311430 *s;
+    St_311430 *pvars;
     u8 *v;
     u8 *q;
     u8 *ip;
-    vu0_v4 vec;
-    vu0_v4 d10;
+    vu0_v4 blast_point;
+    vu0_v4 up;
     vu0_v4 vec2;
-    vu0_v4 d30;
-    Info_311430 info;
+    vu0_v4 push;
+    Info_311430 damage;
     s32 out;
-    s32 *p;
-    s32 n;
-    s32 cnt;
+    s32 *timer;
+    s32 hit_count;
+    s32 hits_left;
     u16 t;
     s32 i;
-    char *r;
-    Mb_311430 **tbl;
+    char *slot_data;
+    Mb_311430 **hit;
     Pt_311430 *pp;
 
-    s = self->s;
+    pvars = self->s;
     if (self->b20 != 0) {
-        if (func_L01_00457458(self->hAA, s->f28) == 0) {
+        if (func_L01_00457458(self->hAA, pvars->slot) == 0) {
             func_L01_003119E0();
             func_003C2880(self);
             return;
@@ -132,15 +135,15 @@ void func_L01_00311430(Mb_311430 *self) {
     switch (self->b20) {
     case 0:
         self->b20 = 1;
-        s->f10 = 0.0f;
-        s->f14 = 0x11;
-        s->f18 = 0.8000001f;
-        s->f1C = 0x7F;
-        s->f24 = 0x6F;
-        s->f28 = func_L01_004572B0(self, 0, &out);
-        r = func_L01_00457480(self->hAA, s->f28);
-        D_L01_001E1730 = (G_311430 *)r;
-        D_L01_001E1734_00311430 = (Pt_311430 *)func_L01_003113E8((s32)(r + 0x50));
+        pvars->radius = 0.0f;
+        pvars->timer = 0x11;
+        pvars->growth = 0.8000001f;
+        pvars->alpha = 0x7F;
+        pvars->flash_alpha = 0x6F;
+        pvars->slot = func_L01_004572B0(self, 0, &out);
+        slot_data = func_L01_00457480(self->hAA, pvars->slot);
+        D_L01_001E1730 = (G_311430 *)slot_data;
+        D_L01_001E1734_00311430 = (Pt_311430 *)func_L01_003113E8((s32)(slot_data + 0x50));
         D_L01_001E1738 = (s32 *)func_L01_003113E8((s32)D_L01_001E1734_00311430 + 0xA000);
         v = (u8 *)&vec2;
         for (i = 0; i < 0x90; i++) {
@@ -151,13 +154,13 @@ void func_L01_00311430(Mb_311430 *self) {
             pp[i].f7C = 0;
         }
         D_L01_001E1730_00311430->f30 = 0;
-        vec = self->pos;
-        func_003C5180(q, &d10, 1);
-        vec_add_ba(&vec, &self->pos, &d10);
-        func_L01_0044BB30(self, &vec, 2.0f, 20.0f, -1);
-        func_L01_00312B60(self, 0x11, q, s, 0.20000002f);
+        blast_point = self->pos;
+        func_003C5180(q, &up, 1);
+        vec_add_ba(&blast_point, &self->pos, &up);
+        func_L01_0044BB30(self, &blast_point, 2.0f, 20.0f, -1);
+        func_L01_00312B60(self, 0x11, q, pvars, 0.20000002f);
         func_L01_003119F0(self, q);
-        vec2 = vec;
+        vec2 = blast_point;
         vec2.w = 2.0f;
         if (func_0038DC20(v, 100.0f) != -1) {
             D_L01_001E2A40_00311430.f20 = 0.45f;
@@ -166,70 +169,70 @@ void func_L01_00311430(Mb_311430 *self) {
         }
         /* fall through */
     case 1:
-        s->f24 -= 5;
-        if (s->f24 < 0) {
-            s->f24 = 0;
+        pvars->flash_alpha -= 5;
+        if (pvars->flash_alpha < 0) {
+            pvars->flash_alpha = 0;
         }
-        p = &s->f14;
-        s->f10 = s->f10 + s->f18;
-        n = func_003D4D00(q, 0, self, 0, (1.0f - (f32)s->f14 / 17.0f) * 8.0f + 0.001f);
-        if (n > 0) {
-            tbl = D_L01_001EEA80_00311430;
-            cnt = n;
+        timer = &pvars->timer;
+        pvars->radius = pvars->radius + pvars->growth;
+        hit_count = func_003D4D00(q, 0, self, 0, (1.0f - (f32)pvars->timer / 17.0f) * 8.0f + 0.001f);
+        if (hit_count > 0) {
+            hit = D_L01_001EEA80_00311430;
+            hits_left = hit_count;
             do {
-                if ((func_00382348(*tbl) != 0 || ((*tbl)->h34 & 0x4000) != 0)
-                    && *tbl != ((H_311430 *)D_001A4BE0)->f25C0
-                    && (*tbl)->hAA != 0xA5A) {
-                    vec_sub_ab(&d30, &(*tbl)->pos, &self->pos);
-                    func_0038CF68(&d30, &d30, 1.0f);
-                    ip = (u8 *)&info;
+                if ((func_00382348(*hit) != 0 || ((*hit)->h34 & 0x4000) != 0)
+                    && *hit != ((H_311430 *)D_001A4BE0)->f25C0
+                    && (*hit)->hAA != 0xA5A) {
+                    vec_sub_ab(&push, &(*hit)->pos, &self->pos);
+                    func_0038CF68(&push, &push, 1.0f);
+                    ip = (u8 *)&damage;
                     func_0038CF68(ip, ip, 1.0f);
-                    func_L01_00446760(ip, self, 0x01030000, 1.0f, &d30);
-                    info.v = d30;
+                    func_L01_00446760(ip, self, 0x01030000, 1.0f, &push);
+                    damage.v = push;
                     t = 3;
-                    info.b19 = t;
-                    info.f20 = 1;
-                    info.v.w = 5627.925f;
-                    info.b18 = 5;
-                    t = (*tbl)->hAA;
-                    info.h1A = t;
-                    func_L01_00446978(*tbl, ip);
+                    damage.b19 = t;
+                    damage.f20 = 1;
+                    damage.v.w = 5627.925f;
+                    damage.b18 = 5;
+                    t = (*hit)->hAA;
+                    damage.h1A = t;
+                    func_L01_00446978(*hit, ip);
                 }
-                tbl++;
-                cnt--;
-            } while (cnt != 0);
+                hit++;
+                hits_left--;
+            } while (hits_left != 0);
         }
-        if (func_0038CAD0(p) != 0) {
+        if (func_0038CAD0(timer) != 0) {
             self->b20 = 2;
-            s->f14 = 0x21;
+            pvars->timer = 0x21;
         }
         break;
     case 2:
-        s->f10 = s->f10 + s->f18;
+        pvars->radius = pvars->radius + pvars->growth;
         {
-            s32 cur = s->f14;
+            s32 cur = pvars->timer;
             f32 ratio = (f32)cur / 40.0f;
             if (cur == 0x14) {
                 func_L01_003119F0(self, v);
             }
-            if (func_0038CAD0(&s->f14) != 0) {
-                if (s->f1C != 0) {
-                    s->f1C = s->f1C - 1;
+            if (func_0038CAD0(&pvars->timer) != 0) {
+                if (pvars->alpha != 0) {
+                    pvars->alpha = pvars->alpha - 1;
                 } else {
-                    s->f1C = 0;
+                    pvars->alpha = 0;
                     self->b20 = 6;
                 }
             } else {
-                s->f1C = (s32)(ratio * 127.0f);
+                pvars->alpha = (s32)(ratio * 127.0f);
             }
         }
         break;
     case 6:
-        s->f18 = s->f18 - 0.020000001f;
-        if (s->f18 < 0.10000001f) {
-            s->f18 = 0.10000001f;
+        pvars->growth = pvars->growth - 0.020000001f;
+        if (pvars->growth < 0.10000001f) {
+            pvars->growth = 0.10000001f;
         }
-        s->f10 = s->f10 + s->f18;
+        pvars->radius = pvars->radius + pvars->growth;
         if (D_L01_001E1730_00311430->f38 == 0) {
             func_L01_003119E0();
             func_003C2880(self);
@@ -237,6 +240,7 @@ void func_L01_00311430(Mb_311430 *self) {
         }
         break;
     }
+    /* Scroll the explosion's texture offsets, kept above -8. */
     D_L01_001DC6A4 = D_L01_001DC6A4 - 0.04f;
     if (D_L01_001DC6A0 < -8.0f) {
         D_L01_001DC6A0 = D_L01_001DC6A0 + 8.0f;

@@ -1,12 +1,14 @@
 #include "common.h"
 
 /* localdecomp:start func_L01_00499760 */
-void func_L01_00499760(u8 *p, f32 a, f32 b, f32 c, f32 d, f32 e, f32 f) {
-    *(f32 *)(p + 96) = b;
-    *(f32 *)(p + 100) = c;
-    *(f32 *)(p + 104) = e;
-    *(f32 *)(p + 108) = f;
-    *(f32 *)(p + 92) = a;
-    *(f32 *)(p + 120) = d;
+/* Stores a list widget's highlight layout like list_widget_set_highlight, and also sets its
+   vertical offset. */
+void func_L01_00499760(u8 *list, f32 x, f32 width, f32 height, f32 y_offset, f32 end_offset, f32 end_angle) {
+    *(f32 *)(list + 96) = width;
+    *(f32 *)(list + 100) = height;
+    *(f32 *)(list + 104) = end_offset;
+    *(f32 *)(list + 108) = end_angle;
+    *(f32 *)(list + 92) = x;
+    *(f32 *)(list + 120) = y_offset;
 }
 /* localdecomp:end func_L01_00499760 */

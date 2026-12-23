@@ -186,12 +186,14 @@ extern void *D_0013D770[];
 extern void func_0011A328(void *);
 extern void *func_001197E0(void *, u32);
 extern void func_0011A3A8(void *);
-void *func_001194E8(u32 n) {
-    void *r;
+/* Allocates size bytes from the heap under the allocator lock. Returns the block, or 0 on
+   failure. */
+void *func_001194E8(u32 size) {
+    void *mem;
     func_0011A328(D_0013D770[0]);
-    r = func_001197E0(D_0013D770[0], n);
+    mem = func_001197E0(D_0013D770[0], size);
     func_0011A3A8(D_0013D770[0]);
-    return r;
+    return mem;
 }
 /* localdecomp:end func_001194E8 */
 
@@ -200,10 +202,11 @@ extern void func_0011A328();
 extern void func_001189B0();
 extern void func_0011A3A8();
 
-void func_00119540(void *fp)
+/* Frees a heap block under the allocator lock. */
+void func_00119540(void *mem)
 {
     func_0011A328(D_0013D770[0]);
-    func_001189B0(D_0013D770[0], fp);
+    func_001189B0(D_0013D770[0], mem);
     func_0011A3A8(D_0013D770[0]);
 }
 /* localdecomp:end func_00119540 */
@@ -225,57 +228,59 @@ typedef struct {
     int keepcost;
 } Mallinfo_119588;
 extern Mallinfo_119588 D_0013DBA8;
+/* Grows the heap so the top block can satisfy a request of nb bytes, turning any discontiguous
+   old top into a free block. Does nothing if the system refuses more memory. */
 void func_00119588(void *reent, u32 nb)
 {
     extern s32 func_0011B0A0(s32 *p, s32 a);
-    char *brk;
-    u32 front_misalign;
+    char *new_region;
+    u32 misalign;
     u32 correction;
     char *new_brk;
     u32 top_size;
     Chunk_001189B0 *old_top;
     u32 old_top_size;
     char *old_end;
-    u32 sbrk_size;
+    u32 grow_size;
     unsigned long pagesz;
 
     old_top = ((Chunk_001189B0 *)((char *)&D_0013D778[2] - 8))->fd;
     old_top_size = old_top->size & ~3;
     old_end = (char *)old_top + old_top_size;
-    sbrk_size = nb + D_0013DB88 + 16;
+    grow_size = nb + D_0013DB88 + 16;
     pagesz = 4096;
     if (D_0013DB90 != (char *)-1) {
-        sbrk_size = (sbrk_size + (pagesz - 1)) & ~(pagesz - 1);
+        grow_size = (grow_size + (pagesz - 1)) & ~(pagesz - 1);
     }
-    brk = (char *)func_0011B0A0(reent, sbrk_size);
-    if (brk == (char *)-1 || (brk < old_end && old_top != (Chunk_001189B0 *)((char *)&D_0013D778[2] - 8))) {
+    new_region = (char *)func_0011B0A0(reent, grow_size);
+    if (new_region == (char *)-1 || (new_region < old_end && old_top != (Chunk_001189B0 *)((char *)&D_0013D778[2] - 8))) {
         return;
     }
-    D_0013DBA8.arena += sbrk_size;
-    if (brk == old_end) {
-        top_size = sbrk_size + old_top_size;
+    D_0013DBA8.arena += grow_size;
+    if (new_region == old_end) {
+        top_size = grow_size + old_top_size;
         ((Chunk_001189B0 *)((char *)&D_0013D778[2] - 8))->fd->size = top_size | 1;
     } else {
         if (D_0013DB90 == (char *)-1) {
-            D_0013DB90 = brk;
+            D_0013DB90 = new_region;
         } else {
-            D_0013DBA8.arena += brk - old_end;
+            D_0013DBA8.arena += new_region - old_end;
         }
-        front_misalign = (unsigned long)(brk + 8) & 15;
-        if (front_misalign > 0) {
-            correction = 16 - front_misalign;
-            brk += correction;
+        misalign = (unsigned long)(new_region + 8) & 15;
+        if (misalign > 0) {
+            correction = 16 - misalign;
+            new_region += correction;
         } else {
             correction = 0;
         }
-        correction += pagesz - ((unsigned long)(brk + sbrk_size) & (pagesz - 1));
+        correction += pagesz - ((unsigned long)(new_region + grow_size) & (pagesz - 1));
         new_brk = (char *)func_0011B0A0(reent, correction);
         if (new_brk == (char *)-1) {
             return;
         }
         D_0013DBA8.arena += correction;
-        ((Chunk_001189B0 *)((char *)&D_0013D778[2] - 8))->fd = (Chunk_001189B0 *)brk;
-        top_size = new_brk - brk + correction;
+        ((Chunk_001189B0 *)((char *)&D_0013D778[2] - 8))->fd = (Chunk_001189B0 *)new_region;
+        top_size = new_brk - new_region + correction;
         ((Chunk_001189B0 *)((char *)&D_0013D778[2] - 8))->fd->size = top_size | 1;
         if (old_top != (Chunk_001189B0 *)((char *)&D_0013D778[2] - 8)) {
             if (old_top_size < 16) {
@@ -301,6 +306,9 @@ void func_00119588(void *reent, u32 nb)
 /* localdecomp:end func_00119588 */
 
 /* localdecomp:start func_001197E0 */
+/* Allocates at least bytes bytes from the heap: tries an exact-size bin, then the last split
+   remainder, then larger bins, then the top block, growing the heap if needed. Returns the
+   block, or 0 on failure. */
 void *func_001197E0(void *reent, u32 bytes)
 {
     extern void func_0011A328();
@@ -318,12 +326,12 @@ void *func_001197E0(void *reent, u32 bytes)
     Chunk_001189B0 *fwd;
     Chunk_001189B0 *bck;
     Chunk_001189B0 *q;
-    u32 nb = ((unsigned long)(bytes + 19) < (unsigned long)31) ? 16 : ((bytes + 19) & ~15);
+    u32 request_size = ((unsigned long)(bytes + 19) < (unsigned long)31) ? 16 : ((bytes + 19) & ~15);
 
     func_0011A328(reent);
 
-    if (nb < 504) {
-        idx = (unsigned long)nb >> 3;
+    if (request_size < 504) {
+        idx = (unsigned long)request_size >> 3;
         q = (Chunk_001189B0 *)((char *)&D_0013D778[2 * idx + 2] - 8);
         victim = q->bk;
         if (victim != q) {
@@ -338,17 +346,17 @@ void *func_001197E0(void *reent, u32 bytes)
         }
         idx += 2;
     } else {
-        idx = ((unsigned long)nb >> 9) == 0 ? (unsigned long)nb >> 3
-            : ((unsigned long)nb >> 9) <= 4 ? 56 + ((unsigned long)nb >> 6)
-            : ((unsigned long)nb >> 9) <= 20 ? 91 + ((unsigned long)nb >> 9)
-            : ((unsigned long)nb >> 9) <= 84 ? 110 + ((unsigned long)nb >> 12)
-            : ((unsigned long)nb >> 9) <= 340 ? 119 + ((unsigned long)nb >> 15)
-            : ((unsigned long)nb >> 9) <= 1364 ? 124 + ((unsigned long)nb >> 18)
+        idx = ((unsigned long)request_size >> 9) == 0 ? (unsigned long)request_size >> 3
+            : ((unsigned long)request_size >> 9) <= 4 ? 56 + ((unsigned long)request_size >> 6)
+            : ((unsigned long)request_size >> 9) <= 20 ? 91 + ((unsigned long)request_size >> 9)
+            : ((unsigned long)request_size >> 9) <= 84 ? 110 + ((unsigned long)request_size >> 12)
+            : ((unsigned long)request_size >> 9) <= 340 ? 119 + ((unsigned long)request_size >> 15)
+            : ((unsigned long)request_size >> 9) <= 1364 ? 124 + ((unsigned long)request_size >> 18)
             : 126;
         bin = (Chunk_001189B0 *)((char *)&D_0013D778[2 * idx + 2] - 8);
         for (victim = bin->bk; victim != bin; victim = victim->bk) {
             victim_size = victim->size & ~3;
-            remainder_size = victim_size < nb ? -(long)(nb - victim_size) : (long)(victim_size - nb);
+            remainder_size = victim_size < request_size ? -(long)(request_size - victim_size) : (long)(victim_size - request_size);
             if (remainder_size >= (long)16) {
                 --idx;
                 break;
@@ -367,10 +375,10 @@ void *func_001197E0(void *reent, u32 bytes)
 
     if ((victim = ((Chunk_001189B0 *)((char *)&D_0013D778[2 * 1 + 2] - 8))->fd) != (Chunk_001189B0 *)((char *)&D_0013D778[2 * 1 + 2] - 8)) {
         victim_size = victim->size & ~3;
-        remainder_size = victim_size < nb ? -(long)(nb - victim_size) : (long)(victim_size - nb);
+        remainder_size = victim_size < request_size ? -(long)(request_size - victim_size) : (long)(victim_size - request_size);
         if (remainder_size >= (long)16) {
-            remainder = (Chunk_001189B0 *)((char *)victim + nb);
-            victim->size = nb | 1;
+            remainder = (Chunk_001189B0 *)((char *)victim + request_size);
+            victim->size = request_size | 1;
             ((Chunk_001189B0 *)((char *)&D_0013D778[2 * 1 + 2] - 8))->fd = ((Chunk_001189B0 *)((char *)&D_0013D778[2 * 1 + 2] - 8))->bk = remainder;
             remainder->fd = remainder->bk = (Chunk_001189B0 *)((char *)&D_0013D778[2 * 1 + 2] - 8);
             remainder->size = remainder_size | 1;
@@ -431,10 +439,10 @@ void *func_001197E0(void *reent, u32 bytes)
             do {
                 for (victim = bin->bk; victim != bin; victim = victim->bk) {
                     victim_size = victim->size & ~3;
-                    remainder_size = victim_size < nb ? -(long)(nb - victim_size) : (long)(victim_size - nb);
+                    remainder_size = victim_size < request_size ? -(long)(request_size - victim_size) : (long)(victim_size - request_size);
                     if (remainder_size >= (long)16) {
-                        remainder = (Chunk_001189B0 *)((char *)victim + nb);
-                        victim->size = nb | 1;
+                        remainder = (Chunk_001189B0 *)((char *)victim + request_size);
+                        victim->size = request_size | 1;
                         bck = victim->bk;
                         fwd = victim->fd;
                         fwd->bk = bck;
@@ -480,23 +488,23 @@ void *func_001197E0(void *reent, u32 bytes)
         }
     }
 
-    remainder_size = (((Chunk_001189B0 *)((char *)&D_0013D778[2 * 0 + 2] - 8))->fd->size & ~3) < nb
-        ? -(long)(nb - (((Chunk_001189B0 *)((char *)&D_0013D778[2 * 0 + 2] - 8))->fd->size & ~3))
-        : (long)((((Chunk_001189B0 *)((char *)&D_0013D778[2 * 0 + 2] - 8))->fd->size & ~3) - nb);
-    if ((((Chunk_001189B0 *)((char *)&D_0013D778[2 * 0 + 2] - 8))->fd->size & ~3) < nb || remainder_size < (long)16) {
-        func_00119588(reent, nb);
-        remainder_size = (((Chunk_001189B0 *)((char *)&D_0013D778[2 * 0 + 2] - 8))->fd->size & ~3) < nb
-            ? -(long)(nb - (((Chunk_001189B0 *)((char *)&D_0013D778[2 * 0 + 2] - 8))->fd->size & ~3))
-            : (long)((((Chunk_001189B0 *)((char *)&D_0013D778[2 * 0 + 2] - 8))->fd->size & ~3) - nb);
-        if ((((Chunk_001189B0 *)((char *)&D_0013D778[2 * 0 + 2] - 8))->fd->size & ~3) < nb || remainder_size < (long)16) {
+    remainder_size = (((Chunk_001189B0 *)((char *)&D_0013D778[2 * 0 + 2] - 8))->fd->size & ~3) < request_size
+        ? -(long)(request_size - (((Chunk_001189B0 *)((char *)&D_0013D778[2 * 0 + 2] - 8))->fd->size & ~3))
+        : (long)((((Chunk_001189B0 *)((char *)&D_0013D778[2 * 0 + 2] - 8))->fd->size & ~3) - request_size);
+    if ((((Chunk_001189B0 *)((char *)&D_0013D778[2 * 0 + 2] - 8))->fd->size & ~3) < request_size || remainder_size < (long)16) {
+        func_00119588(reent, request_size);
+        remainder_size = (((Chunk_001189B0 *)((char *)&D_0013D778[2 * 0 + 2] - 8))->fd->size & ~3) < request_size
+            ? -(long)(request_size - (((Chunk_001189B0 *)((char *)&D_0013D778[2 * 0 + 2] - 8))->fd->size & ~3))
+            : (long)((((Chunk_001189B0 *)((char *)&D_0013D778[2 * 0 + 2] - 8))->fd->size & ~3) - request_size);
+        if ((((Chunk_001189B0 *)((char *)&D_0013D778[2 * 0 + 2] - 8))->fd->size & ~3) < request_size || remainder_size < (long)16) {
             func_0011A3A8(reent);
             return 0;
         }
     }
 
     victim = ((Chunk_001189B0 *)((char *)&D_0013D778[2 * 0 + 2] - 8))->fd;
-    victim->size = nb | 1;
-    ((Chunk_001189B0 *)((char *)&D_0013D778[2 * 0 + 2] - 8))->fd = (Chunk_001189B0 *)((char *)victim + nb);
+    victim->size = request_size | 1;
+    ((Chunk_001189B0 *)((char *)&D_0013D778[2 * 0 + 2] - 8))->fd = (Chunk_001189B0 *)((char *)victim + request_size);
     ((Chunk_001189B0 *)((char *)&D_0013D778[2 * 0 + 2] - 8))->fd->size = remainder_size | 1;
     func_0011A3A8(reent);
     return (char *)victim + 8;
@@ -504,20 +512,22 @@ void *func_001197E0(void *reent, u32 bytes)
 /* localdecomp:end func_001197E0 */
 
 /* localdecomp:start func_00119F08 */
-s32 func_00119F08(s32 r, s32 *pwc, u8 *s, u32 n, s32 *state) {
+/* Single-byte multibyte-to-wide conversion: stores the first byte of str in pwc and returns 1, 0
+   for a zero byte or a null str, or -1 when max_bytes is 0. */
+s32 func_00119F08(s32 reent, s32 *pwc, u8 *str, u32 max_bytes, s32 *state) {
     s32 dummy;
-    s32 ret = 0;
+    s32 result = 0;
     if (pwc == 0) {
         pwc = &dummy;
     }
-    if (s != 0) {
-        ret = -1;
-        if (n != 0) {
-            *pwc = *s;
-            ret = *s; ret = ret != 0;
+    if (str != 0) {
+        result = -1;
+        if (max_bytes != 0) {
+            *pwc = *str;
+            result = *str; result = result != 0;
         }
     }
-    return ret;
+    return result;
 }
 /* localdecomp:end func_00119F08 */
 

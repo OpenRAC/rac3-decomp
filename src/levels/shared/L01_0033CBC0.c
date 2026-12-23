@@ -6,33 +6,33 @@ typedef struct Obj_33CBC0 Obj_33CBC0;
 typedef struct Aux_33CBC0 Aux_33CBC0;
 struct Aux_33CBC0 {
     u8 pad0[0x70];
-    f32 v70[4];
+    f32 carry_pose[4];
     u8 pad80[0x40];
-    f32 vc0[4];
-    Obj_33CBC0 *wd0;
-    Obj_33CBC0 *wd4;
+    f32 velocity[4];
+    Obj_33CBC0 *above;
+    Obj_33CBC0 *below;
     u8 padd8[4];
-    s32 wdc;
+    s32 flags;
     f32 fe0;
-    s32 we4;
+    s32 last_frame;
     u8 pade8[0x18];
-    f32 v100[4];
-    f32 v110[4];
-    s32 w120;
-    f32 f124;
+    f32 pin_pos[4];
+    f32 pin_rot[4];
+    s32 platform;
+    f32 pin_height;
     u8 pad128[4];
-    Obj_33CBC0 *w12c;
+    Obj_33CBC0 *follower;
 };
 struct Obj_33CBC0 {
     u8 pad0[0x10];
     f32 pos[4];
-    u8 b20;
+    u8 state;
     u8 pad21[0x15];
     s16 h36;
     u8 pad38[0x30];
     Aux_33CBC0 *aux;
     u8 pad6C[0x3E];
-    s16 haa;
+    s16 oclass;
     u8 padAC[0x10];
     u8 bbc;
     u8 padBD[3];
@@ -62,151 +62,155 @@ extern f32 func_0038CF38(void *, void *);
 extern s32 func_003D3CB0(void *, void *, s32, s32, s32);
 extern f32 func_0038CEA8(void *);
 
-void func_L01_0033CBC0(Obj_33CBC0 *o) {
-    f32 pa[4];
-    f32 pb[4];
-    f32 pc[4];
-    f32 d[4];
-    f32 loc[4];
-    f32 old[4];
-    f32 savf0[4];
+/* Once a frame, updates a whole stack of crates from the bottom up: breaks a crate that lands on
+   the hero, moves crates riding a platform, and lets the others fall until they rest on the
+   floor or the crate below. A falling explosive crate (class 0x1F9) is set off when it lands
+   hard. */
+void func_L01_0033CBC0(Obj_33CBC0 *crate) {
+    f32 line_start[4];
+    f32 line_end[4];
+    f32 floor_pos[4];
+    f32 to_hero[4];
+    f32 pin_pos[4];
+    f32 old_pos[4];
+    f32 old_rot[4];
     f32 delta[4];
-    Obj_33CBC0 *next;
-    Obj_33CBC0 *root;
-    Aux_33CBC0 *a;
-    u8 *zv;
+    Obj_33CBC0 *next_crate;
+    Obj_33CBC0 *bottom;
+    Aux_33CBC0 *vars;
+    u8 *hit_point;
     s32 hit;
-    f32 t;
+    f32 remaining;
     u8 k1;
     u8 k2;
 
-    if (o->b20 == 0) {
+    if (crate->state == 0) {
         return;
     }
-    a = o->aux;
-    if (a->we4 == D_L01_001DFB40) {
+    vars = crate->aux;
+    if (vars->last_frame == D_L01_001DFB40) {
         return;
     }
-    next = o;
+    next_crate = crate;
     do {
-        root = next;
-        next = root->aux->wd4;
-    } while (next != 0);
-    next = root;
+        bottom = next_crate;
+        next_crate = bottom->aux->below;
+    } while (next_crate != 0);
+    next_crate = bottom;
     do {
-        o = next;
-        a = o->aux;
-        zv = D_L01_001EAA20;
-        next = a->wd0;
-        if (!(a->wdc & 4)) {
-            a->wdc &= ~0x10;
+        crate = next_crate;
+        vars = crate->aux;
+        hit_point = D_L01_001EAA20;
+        next_crate = vars->above;
+        if (!(vars->flags & 4)) {
+            vars->flags &= ~0x10;
         }
-        a->wdc &= ~4;
-        if (func_003C4B50(o) == 0) {
+        vars->flags &= ~4;
+        if (func_003C4B50(crate) == 0) {
             return;
         }
-        if (a->wdc & 2) {
+        if (vars->flags & 2) {
             return;
         }
-        a->we4 = D_L01_001DFB40;
-        if (o->b20 != 0) {
-            vec_sub_ab(d, D_001A4C60, o->pos);
-            func_0038D000(d, d, o->mat);
-            if (fabs_asm(d[0]) < 0.55f && fabs_asm(d[1]) < 0.55f && d[2] < 0.0f) {
-                if (-(((Hero_33CBC0 *)((u8 *)D_001A4C60 - 0x80))->f270 + ((Hero_33CBC0 *)((u8 *)D_001A4C60 - 0x80))->f284) < d[2]) {
-                    if (o->b20 == 1 || o->b20 == 5) {
-                        func_L01_0033C520(o, o->haa == 0x1F9, 0);
-                        func_L01_0033C030(o);
+        vars->last_frame = D_L01_001DFB40;
+        if (crate->state != 0) {
+            vec_sub_ab(to_hero, D_001A4C60, crate->pos);
+            func_0038D000(to_hero, to_hero, crate->mat);
+            if (fabs_asm(to_hero[0]) < 0.55f && fabs_asm(to_hero[1]) < 0.55f && to_hero[2] < 0.0f) {
+                if (-(((Hero_33CBC0 *)((u8 *)D_001A4C60 - 0x80))->f270 + ((Hero_33CBC0 *)((u8 *)D_001A4C60 - 0x80))->f284) < to_hero[2]) {
+                    if (crate->state == 1 || crate->state == 5) {
+                        func_L01_0033C520(crate, crate->oclass == 0x1F9, 0);
+                        func_L01_0033C030(crate);
                     }
                 }
             }
-            a->vc0[2] -= 0.00392f;
-            a->vc0[2] = a->vc0[2] < -0.3f ? -0.3f : a->vc0[2];
-            a->vc0[2] = a->vc0[2] > 0.3f ? 0.3f : a->vc0[2];
-            if (a->w120 != 0) {
-                if (a->wd4 == 0) {
-                    a->vc0[3] -= 0.004f;
-                    t = func_003C4138(&a->f124, 0.0f, fabs_asm(a->vc0[3]));
-                    if (t == 0.0f) {
-                        a->vc0[3] = 0.0f;
+            vars->velocity[2] -= 0.00392f;
+            vars->velocity[2] = vars->velocity[2] < -0.3f ? -0.3f : vars->velocity[2];
+            vars->velocity[2] = vars->velocity[2] > 0.3f ? 0.3f : vars->velocity[2];
+            if (vars->platform != 0) {
+                if (vars->below == 0) {
+                    vars->velocity[3] -= 0.004f;
+                    remaining = func_003C4138(&vars->pin_height, 0.0f, fabs_asm(vars->velocity[3]));
+                    if (remaining == 0.0f) {
+                        vars->velocity[3] = 0.0f;
                     }
                 } else {
-                    a->vc0[3] -= 0.004f;
-                    t = func_003C4138(&a->f124, a->wd4->aux->f124 + 1.0f, fabs_asm(a->vc0[3]));
-                    if (t == 0.0f) {
-                        a->vc0[3] = 0;
+                    vars->velocity[3] -= 0.004f;
+                    remaining = func_003C4138(&vars->pin_height, vars->below->aux->pin_height + 1.0f, fabs_asm(vars->velocity[3]));
+                    if (remaining == 0.0f) {
+                        vars->velocity[3] = 0;
                     }
                 }
-                *(vu0_q *)loc = *(vu0_q *)a->v100;
-                loc[2] += a->f124;
-                if (o != 0) {
-                    o->h36 = 0x7F80;
+                *(vu0_q *)pin_pos = *(vu0_q *)vars->pin_pos;
+                pin_pos[2] += vars->pin_height;
+                if (crate != 0) {
+                    crate->h36 = 0x7F80;
                 }
-                *(vu0_q *)old = *(vu0_q *)o->pos;
-                *(vu0_q *)savf0 = *(vu0_q *)o->vf0;
-                func_L01_0044C998(o, (void *)a->w120, loc, a->v110, o->pos, o->vf0);
-                if (*(s32 *)(func_003C4D58((void *)a->w120) + 0x3C) & 4) {
-                    *(vu0_q *)a->v100 = *(vu0_q *)loc;
-                    a->v100[2] -= a->f124;
+                *(vu0_q *)old_pos = *(vu0_q *)crate->pos;
+                *(vu0_q *)old_rot = *(vu0_q *)crate->vf0;
+                func_L01_0044C998(crate, (void *)vars->platform, pin_pos, vars->pin_rot, crate->pos, crate->vf0);
+                if (*(s32 *)(func_003C4D58((void *)vars->platform) + 0x3C) & 4) {
+                    *(vu0_q *)vars->pin_pos = *(vu0_q *)pin_pos;
+                    vars->pin_pos[2] -= vars->pin_height;
                 }
-                vec_sub_ab(delta, o->pos, old);
-                delta[3] = a->vc0[3];
-                *(vu0_q *)a->vc0 = *(vu0_q *)delta;
-                func_003C4DA8(a->v70, a->vc0, savf0, o->vf0);
-                if (a->w12c != 0) {
-                    *(vu0_q *)a->w12c->pos = *(vu0_q *)o->pos;
+                vec_sub_ab(delta, crate->pos, old_pos);
+                delta[3] = vars->velocity[3];
+                *(vu0_q *)vars->velocity = *(vu0_q *)delta;
+                func_003C4DA8(vars->carry_pose, vars->velocity, old_rot, crate->vf0);
+                if (vars->follower != 0) {
+                    *(vu0_q *)vars->follower->pos = *(vu0_q *)crate->pos;
                 }
             } else {
-                if (a->wd4 != 0) {
-                    t = func_0038CF38(o->pos, a->wd4->pos);
-                    if (t > 0.707f) {
+                if (vars->below != 0) {
+                    remaining = func_0038CF38(crate->pos, vars->below->pos);
+                    if (remaining > 0.707f) {
                         hit = 0;
-                        a->wd4 = 0;
+                        vars->below = 0;
                     } else {
                         hit = 0;
-                        *(vu0_q *)pc = *(vu0_q *)a->wd4->pos;
-                        pc[2] += 1.0f;
-                        if (o->pos[2] + a->vc0[2] < pc[2]) {
+                        *(vu0_q *)floor_pos = *(vu0_q *)vars->below->pos;
+                        floor_pos[2] += 1.0f;
+                        if (crate->pos[2] + vars->velocity[2] < floor_pos[2]) {
                             hit = 1;
                         }
                     }
                 }
-                if (a->wd4 == 0) {
-                    *(vu0_q *)pa = *(vu0_q *)o->pos;
-                    *(vu0_q *)pb = *(vu0_q *)o->pos;
-                    pa[2] += a->fe0 * 0.75f;
-                    pb[2] += a->vc0[2];
-                    hit = func_003D3CB0(pa, pb, 2, 0, 0);
-                    *(vu0_q *)pc = *(vu0_q *)zv;
+                if (vars->below == 0) {
+                    *(vu0_q *)line_start = *(vu0_q *)crate->pos;
+                    *(vu0_q *)line_end = *(vu0_q *)crate->pos;
+                    line_start[2] += vars->fe0 * 0.75f;
+                    line_end[2] += vars->velocity[2];
+                    hit = func_003D3CB0(line_start, line_end, 2, 0, 0);
+                    *(vu0_q *)floor_pos = *(vu0_q *)hit_point;
                 }
                 if (hit != 0) {
-                    if (a->wdc & 0x20) {
-                        if (func_0038CEA8(a->vc0) > 0.010000001f) {
-                            if (o->haa == 0x1F9 && o->b20 == 1) {
+                    if (vars->flags & 0x20) {
+                        if (func_0038CEA8(vars->velocity) > 0.010000001f) {
+                            if (crate->oclass == 0x1F9 && crate->state == 1) {
                                 k1 = 5;
-                                o->b20 = k1;
+                                crate->state = k1;
                                 k1 = 0;
-                                o->bbc = k1;
-                            } else if (a->wd4 != 0) {
-                                if (a->wd4->haa == 0x1F9) {
-                                    if (a->wd4->b20 == 1) {
+                                crate->bbc = k1;
+                            } else if (vars->below != 0) {
+                                if (vars->below->oclass == 0x1F9) {
+                                    if (vars->below->state == 1) {
                                         k2 = 5;
-                                        a->wd4->b20 = k2;
+                                        vars->below->state = k2;
                                         k2 = 0;
-                                        a->wd4->bbc = k2;
+                                        vars->below->bbc = k2;
                                     }
                                 }
                             }
                         }
                     }
-                    o->pos[2] = pc[2];
-                    a->vc0[2] = 0;
+                    crate->pos[2] = floor_pos[2];
+                    vars->velocity[2] = 0;
                 } else {
-                    a->wdc |= 4;
-                    vec_add_ab(o->pos, o->pos, a->vc0);
+                    vars->flags |= 4;
+                    vec_add_ab(crate->pos, crate->pos, vars->velocity);
                 }
             }
         }
-    } while (next != 0);
+    } while (next_crate != 0);
 }
 /* localdecomp:end func_L01_0033CBC0 */

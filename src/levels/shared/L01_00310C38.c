@@ -25,6 +25,9 @@ extern void func_0038D328(float *matrix, float *quat);
 extern void func_0038CF68(float *off, char *src, float scale);
 extern void func_003D2DA0(char *pkt, float *matrix, int mode);
 
+/* Draws a square sprite at `pos` lying flat against a surface whose normal is `direction`,
+   lifted 0.025 units off it, with the given color, alpha, effect texture, blend setting, half
+   size and roll. */
 void func_L01_00310C38(char *pos, int color, int alpha, char *texture_id, int blend_mode,
                        char *direction, float size, float roll) {
     char packet[144];

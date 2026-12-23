@@ -14,13 +14,13 @@ typedef struct {
 typedef struct {
     u8 pad_0[0x20];
     s32 state;               /* 0x20 */
-    f32 f24;                 /* 0x24 */
-    s32 ids[6];              /* 0x28 */
-    f32 f40;                 /* 0x40 */
-    f32 f44;                 /* 0x44 */
-    f32 f48;                 /* 0x48 */
-    f32 f4C;                 /* 0x4C */
-    s32 timer;               /* 0x50 */
+    f32 start_distance;      /* 0x24 */
+    s32 override_cuboids[6]; /* 0x28 */
+    f32 near_distance;       /* 0x40 */
+    f32 near_height;         /* 0x44 */
+    f32 far_distance;        /* 0x48 */
+    f32 far_height;          /* 0x4C */
+    s32 steer_delay;         /* 0x50 */
 } M_3C7B60;
 
 typedef struct {
@@ -43,8 +43,8 @@ typedef struct {
     u8 pad_4F4[0x1434 - 0x4F4];
     s16 h1434;               /* 0x1434 */
     u8 pad_1436[0x25C0 - 0x1436];
-    u8 *f25C0;               /* 0x25C0 */
-    s32 f25C4;               /* 0x25C4 */
+    u8 *body;                /* 0x25C0 */
+    s32 state;               /* 0x25C4 */
     u8 pad_25C8[0x25CC - 0x25C8];
     s32 f25CC;               /* 0x25CC */
     u8 pad_25D0[0x25E4 - 0x25D0];
@@ -109,122 +109,127 @@ extern void func_L01_003E8BD0(s32, s32, f32, f32);
 extern void func_L01_003E8C28(s32, f32, f32);
 extern void func_L01_003E8D48(s32, f32);
 
-void func_L11_003C7B60(CU_3C7B60 *cam)
+/* Applies a camera volume while its conditions hold (the special gravity flag, or hero state
+   0x86 on level 16): claims the follow camera and sets its distance, height, spring and tilt
+   values, from the override cuboid the hero is in, from his movement or vehicle state, or
+   blended by how far he has moved since the volume started. Releases the camera when the
+   conditions fail. */
+void func_L11_003C7B60(CU_3C7B60 *level_camera)
 {
-    R_3C7B60 *r;
-    M_3C7B60 *m;
-    CU_3C7B60 *u2;
-    u8 *u;
-    u8 *gc;
+    R_3C7B60 *record;
+    M_3C7B60 *vars;
+    CU_3C7B60 *follow_camera;
+    u8 *camera_obj;
+    u8 *camera;
     P_3C7B60 *pad;
-    f32 v[4];
-    s32 n;
+    f32 center[4];
+    s32 frames_to_land;
     s32 i;
-    s32 id;
+    s32 cuboid;
 
-    r = (R_3C7B60 *)(cam->record_index * 0x20 + (u32)D_L11_001DE604);
-    m = r->m;
-    if (m->state == 0) {
+    record = (R_3C7B60 *)(level_camera->record_index * 0x20 + (u32)D_L11_001DE604);
+    vars = record->m;
+    if (vars->state == 0) {
         if (!D_L11_001D673C &&
             (D_001D545C != 0x10 || D_001A71A4[0] != 0x86))
             return;
-        v[0] = r->x;
-        v[1] = r->y;
-        v[2] = r->z;
-        v[3] = 0.0f;
-        m->f24 = func_0038CF00(v, D_001A4C90);
-        m->state = 1;
+        center[0] = record->x;
+        center[1] = record->y;
+        center[2] = record->z;
+        center[3] = 0.0f;
+        vars->start_distance = func_0038CF00(center, D_001A4C90);
+        vars->state = 1;
         return;
     }
 
-    gc = (u8 *)D_L11_001E1780 + cam->player * 0x460;
-    u = *(u8 **)(gc + 0x50);
-    if (*(s16 *)(u + 0x86) != 0 ||
+    camera = (u8 *)D_L11_001E1780 + level_camera->player * 0x460;
+    camera_obj = *(u8 **)(camera + 0x50);
+    if (*(s16 *)(camera_obj + 0x86) != 0 ||
         !(D_L11_001D673C ||
           (D_001D545C == 0x10 && D_001A71A4[0] == 0x86))) {
-        if (func_L01_00451580((u8 *)D_L11_001E1780 + cam->player * 0x460) >
+        if (func_L01_00451580((u8 *)D_L11_001E1780 + level_camera->player * 0x460) >
             D_001DE4E0_sda) {
             if (D_001D545C != 0xB)
                 D_L11_001DE990 = 3;
         } else if (D_001D545C != 0xB) {
             D_L11_001DE990 = 0;
         }
-        func_L01_003E8AD8((u8 *)cam);
+        func_L01_003E8AD8((u8 *)level_camera);
         return;
     }
 
-    if (func_L01_003E8B28((u8 *)cam) <= 0)
+    if (func_L01_003E8B28((u8 *)level_camera) <= 0)
         return;
     i = 0;
     do {
-        id = m->ids[i];
-        if (id < 0)
+        cuboid = vars->override_cuboids[i];
+        if (cuboid < 0)
             break;
-        if (func_00382380(D_001A4C60, id, 0) != 0) {
-            func_L11_003C36A8(cam->player, 0.04f, 0.2f);
-            func_L01_003E8BD0(cam->player, 0, m->f40, 0.003f);
-            func_L01_003E8C28(cam->player, m->f44, 0.003f);
+        if (func_00382380(D_001A4C60, cuboid, 0) != 0) {
+            func_L11_003C36A8(level_camera->player, 0.04f, 0.2f);
+            func_L01_003E8BD0(level_camera->player, 0, vars->near_distance, 0.003f);
+            func_L01_003E8C28(level_camera->player, vars->near_height, 0.003f);
             return;
         }
         i++;
     } while (i < 6);
 
     if (D_001A4BE0.vehicle_mode == 2) {
-        if (D_001A4BE0.h1434 != 0 || D_001A4BE0.f25C4 == 0x5F ||
+        if (D_001A4BE0.h1434 != 0 || D_001A4BE0.state == 0x5F ||
             __builtin_fabsf(D_001D52FC->right_x) >= 0.3f ||
             __builtin_fabsf(D_001D52FC->right_y) >= 0.3f) {
-            func_L01_003E8E70(cam->player);
-            func_L01_003E8D80(cam->player, 0);
+            func_L01_003E8E70(level_camera->player);
+            func_L01_003E8D80(level_camera->player, 0);
         }
     } else {
-        func_L01_003E8E70(cam->player);
-        func_L01_003E8D80(cam->player, 0);
+        func_L01_003E8E70(level_camera->player);
+        func_L01_003E8D80(level_camera->player, 0);
     }
-    func_L01_003E8EA8(cam->player);
-    func_L01_003E8DB8(cam->player, D_001DE4B8_sda, 0.2f);
-    if (func_0038CAD0(&m->timer) != 0 && !(0.005f < D_001A4BE0.f170)) {
-        func_L01_003E9250(cam->player, (f32 *)((u8 *)D_001A4BE0.f25C0 + 0xC0),
+    func_L01_003E8EA8(level_camera->player);
+    func_L01_003E8DB8(level_camera->player, D_001DE4B8_sda, 0.2f);
+    if (func_0038CAD0(&vars->steer_delay) != 0 && !(0.005f < D_001A4BE0.f170)) {
+        func_L01_003E9250(level_camera->player, (f32 *)((u8 *)D_001A4BE0.body + 0xC0),
                           0.0052359877f, 0.0f);
     }
     if (__builtin_fabsf(D_001D52FC->right_x) >= 0.3f ||
         __builtin_fabsf(D_001D52FC->right_y) >= 0.3f)
-        m->timer = 0xFA;
+        vars->steer_delay = 0xFA;
 
     {
 
         if (D_001A4BE0.vehicle_mode == 2) {
             /* Retail reads the player index through the incoming $s3 before it loads
              * the camera into that register. Florana's func_L02_003C5310 has the same lookup. */
-            u8 *gc2 = (u8 *)D_L11_001E1780 + u2->player * 0x460;
-            u2 = *(CU_3C7B60 **)(gc2 + 0x50);
-            *(s32 *)(u2->follow + 0x270) = 2;
-            n = 0;
+            u8 *gc2 = (u8 *)D_L11_001E1780 + follow_camera->player * 0x460;
+            follow_camera = *(CU_3C7B60 **)(gc2 + 0x50);
+            *(s32 *)(follow_camera->follow + 0x270) = 2;
+            frames_to_land = 0;
             if (D_001A4BE0.b46E)
-                n = (s32)func_L01_00510478(90.0f, D_001A4BE0.f4F0, -1.0f);
-            if (D_001A4BE0.f25C4 == 0x5F &&
-                (!D_001A4BE0.b46E || n >= 0x11)) {
-                func_L01_003E8DB8(u2->player, 0.5f, 1.0f);
-                func_L11_003C36A8(u2->player, 0.05f, 0.2f);
-                func_L11_003C3650(u2->player, 0.04f, 0.0f);
-                func_L01_003E8C70(u2->player, 0, D_001DE4D8_sda, 0.005f);
-                func_L01_003E8BD0(u2->player, 1, D_001DE4CC_sda, 0.01f);
-                func_L01_003E8C28(u2->player, D_001DE4D0_sda, 0.01f);
+                frames_to_land = (s32)func_L01_00510478(90.0f, D_001A4BE0.f4F0, -1.0f);
+            if (D_001A4BE0.state == 0x5F &&
+                (!D_001A4BE0.b46E || frames_to_land >= 0x11)) {
+                func_L01_003E8DB8(follow_camera->player, 0.5f, 1.0f);
+                func_L11_003C36A8(follow_camera->player, 0.05f, 0.2f);
+                func_L11_003C3650(follow_camera->player, 0.04f, 0.0f);
+                func_L01_003E8C70(follow_camera->player, 0, D_001DE4D8_sda, 0.005f);
+                func_L01_003E8BD0(follow_camera->player, 1, D_001DE4CC_sda, 0.01f);
+                func_L01_003E8C28(follow_camera->player, D_001DE4D0_sda, 0.01f);
                 {
                     f32 radians_per_degree = 0.017453292f;
-                    func_L01_003E8D48(u2->player, D_001DE4DC_sda * radians_per_degree);
+                    func_L01_003E8D48(follow_camera->player, D_001DE4DC_sda * radians_per_degree);
                 }
             } else {
                 f32 f;
                 f32 a;
                 f32 b;
                 f32 t;
-                func_L01_003E8C70(u2->player, 0, D_001DE4D4_sda, 0.03f);
+                func_L01_003E8C70(follow_camera->player, 0, D_001DE4D4_sda, 0.03f);
                 if (D_001A4BE0.f25CC == 2)
-                    func_L11_003C36A8(u2->player, 0.04f, 0.2f);
+                    func_L11_003C36A8(follow_camera->player, 0.04f, 0.2f);
                 else
-                    func_L11_003C36A8(u2->player, 0.015f, 0.2f);
+                    func_L11_003C36A8(follow_camera->player, 0.015f, 0.2f);
                 f = func_0038CF00(D_001A4C60, D_001A4C60 + 0x30);
-                f = f - m->f24;
+                f = f - vars->start_distance;
                 if (D_001DE4B4_sda < f)
                     f = D_001DE4B4_sda;
                 else if (f < 0.0f)
@@ -232,12 +237,12 @@ void func_L11_003C7B60(CU_3C7B60 *cam)
                 t = f / D_001DE4B4_sda;
                 a = (D_001DE4C4_sda - D_001DE4BC_sda) * t + D_001DE4BC_sda;
                 b = (D_001DE4C8_sda - D_001DE4C0_sda) * t + D_001DE4C0_sda;
-                func_L01_003E8BD0(u2->player, 1, a, 0.005f);
-                func_L01_003E8C28(u2->player, b, 0.005f);
+                func_L01_003E8BD0(follow_camera->player, 1, a, 0.005f);
+                func_L01_003E8C28(follow_camera->player, b, 0.005f);
             }
             {
                 f32 f;
-                f = func_L01_00451580((u8 *)D_L11_001E1780 + u2->player * 0x460);
+                f = func_L01_00451580((u8 *)D_L11_001E1780 + follow_camera->player * 0x460);
                 if (D_001DE4E0_sda < f)
                     D_L11_001DE990 = 3;
                 else
@@ -246,37 +251,37 @@ void func_L11_003C7B60(CU_3C7B60 *cam)
             return;
         }
 
-        if (D_001A4BE0.f25C4 == 0x86) {
-            func_L11_003C36A8(cam->player, 0.05f, 0.2f);
-            func_L11_003C3650(cam->player, 0.04f, 0.0f);
+        if (D_001A4BE0.state == 0x86) {
+            func_L11_003C36A8(level_camera->player, 0.05f, 0.2f);
+            func_L11_003C3650(level_camera->player, 0.04f, 0.0f);
             if (D_001D545C == 0x10) {
-                func_L01_003E8C70(cam->player, 0, 0.5f, 0.04f);
-                func_L01_003E8BD0(cam->player, 0, 4.0f, 0.002f);
-                func_L01_003E8C28(cam->player, 2.0f, 0.04f);
+                func_L01_003E8C70(level_camera->player, 0, 0.5f, 0.04f);
+                func_L01_003E8BD0(level_camera->player, 0, 4.0f, 0.002f);
+                func_L01_003E8C28(level_camera->player, 2.0f, 0.04f);
             } else {
-                func_L01_003E8C70(cam->player, 0, 1.0f, 0.04f);
-                func_L01_003E8BD0(cam->player, 0, 2.0f, 0.002f);
-                func_L01_003E8C28(cam->player, 7.0f, 0.04f);
+                func_L01_003E8C70(level_camera->player, 0, 1.0f, 0.04f);
+                func_L01_003E8BD0(level_camera->player, 0, 2.0f, 0.002f);
+                func_L01_003E8C28(level_camera->player, 7.0f, 0.04f);
             }
             return;
         }
 
         if (D_001A4BE0.f25CC == 2) {
             if (D_001D545C == 0xB) {
-                func_L01_003E8BD0(cam->player, 0, 4.0f, 0.003f);
-                func_L01_003E8C28(cam->player, 7.5f, 0.003f);
+                func_L01_003E8BD0(level_camera->player, 0, 4.0f, 0.003f);
+                func_L01_003E8C28(level_camera->player, 7.5f, 0.003f);
             }
-            func_L11_003C36A8(cam->player, 0.04f, 0.2f);
+            func_L11_003C36A8(level_camera->player, 0.04f, 0.2f);
         } else {
-            func_L11_003C36A8(cam->player, 0.015f, 0.2f);
+            func_L11_003C36A8(level_camera->player, 0.015f, 0.2f);
         }
 
         if (D_001A4BE0.f25CC == 5) {
-            func_L01_003E8BD0(cam->player, 0, 4.0f, 0.003f);
-            func_L01_003E8C28(cam->player, 6.0f, 0.003f);
+            func_L01_003E8BD0(level_camera->player, 0, 4.0f, 0.003f);
+            func_L01_003E8C28(level_camera->player, 6.0f, 0.003f);
             if (D_001D545C == 0xB) {
-                func_L01_003E8BD0(cam->player, 0, 4.0f, 0.003f);
-                func_L01_003E8C28(cam->player, 7.5f, 0.003f);
+                func_L01_003E8BD0(level_camera->player, 0, 4.0f, 0.003f);
+                func_L01_003E8C28(level_camera->player, 7.5f, 0.003f);
             }
             return;
         }
@@ -288,7 +293,7 @@ void func_L11_003C7B60(CU_3C7B60 *cam)
         f32 b;
         f32 t;
         f = func_0038CF00(D_001A4BE0.pos, D_001A4BE0.posB0);
-        f = f - m->f24;
+        f = f - vars->start_distance;
         if (D_001D545C == 0xB) {
             if (f > 31.0f)
                 f -= 31.0f;
@@ -303,21 +308,22 @@ void func_L11_003C7B60(CU_3C7B60 *cam)
             f = 0.0f;
         t = f / D_001DE4B4_sda;
         if (D_001D545C == 0xB) {
-            m->f40 = 7.0f;
-            m->f44 = 4.0f;
+            vars->near_distance = 7.0f;
+            vars->near_height = 4.0f;
         }
-        a = (m->f48 - m->f40) * t + m->f40;
-        b = (m->f4C - m->f44) * t + m->f44;
-        func_L01_003E8BD0(cam->player, 0, a, 0.003f);
-        func_L01_003E8C28(cam->player, b, 0.003f);
+        a = (vars->far_distance - vars->near_distance) * t + vars->near_distance;
+        b = (vars->far_height - vars->near_height) * t + vars->near_height;
+        func_L01_003E8BD0(level_camera->player, 0, a, 0.003f);
+        func_L01_003E8C28(level_camera->player, b, 0.003f);
     }
     return;
 }
 /* localdecomp:end func_L11_003C7B60 */
 
 /* localdecomp:start func_L11_003C84F0 */
-s32 func_L11_003C84F0(CU_3C7B60 *cam) {
-    func_L11_003C7B60(cam);
+/* Camera volume update entry: runs func_L11_003C7B60 and returns 0. */
+s32 func_L11_003C84F0(CU_3C7B60 *level_camera) {
+    func_L11_003C7B60(level_camera);
     return 0;
 }
 /* localdecomp:end func_L11_003C84F0 */

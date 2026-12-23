@@ -101,45 +101,51 @@ extern void func_L39_0050BEE0(UL_004FF5A0 *, UL_004FF5A0 *, UL_004FF5A0 *, s32, 
 extern void func_L39_0050BA58(UL_004FF5A0 *, UL_004FF5A0 *, s32, UL_004FF5A0 *);
 extern void func_L39_004FC318(BN_004FF5A0 *);
 
-/* modexp_engine_exp: Computes r = a^e mod N for the engine using its recipe string: reduces the base into the Montgomery domain, walks the recipe (multiply by a table entry, then a run of squarings), calls the progress callback of the context now and then, and converts the result back. Works directly on word arrays sized by the modulus length.
- * Parameters: p the engine, r result, a base, e exponent (or 0 to use the recipe alone), ctx temporaries with a progress callback. Returns 1 on success, 0 on failure. */
-s32 func_L39_004FF5A0(P_004FF5A0 *engine, BN_004FF5A0 *r, BN_004FF5A0 *base, BN_004FF5A0 *exp, Ctx_004FF5A0 *ctx) {
+/* modexp_engine_exp: computes result = base^exp mod N for the engine using a recipe string:
+   brings the base into the Montgomery domain, walks the recipe (multiply by a table entry, then
+   a run of squarings), calls the context's progress callback after each table multiplication,
+   and converts the result back. Works directly on word arrays sized by the modulus length.
+   Parameters: engine, result, base, exp the exponent (or 0 to use the recipe stored in the
+   engine), ctx temporaries with the callback. Returns 0, or the callback's nonzero value when it
+   aborts; returns 1 when there is no recipe at all. A failed reduction or recipe conversion also
+   returns 0. */
+s32 func_L39_004FF5A0(P_004FF5A0 *engine, BN_004FF5A0 *result, BN_004FF5A0 *base, BN_004FF5A0 *exp, Ctx_004FF5A0 *ctx) {
     UL_004FF5A0 *powers[16];
     unsigned char *recipe;
     s32 tos;
-    s32 window_bits;
-    BN_004FF5A0 *aa;
+    s32 table_size;
+    BN_004FF5A0 *reduced_base;
     Mont_004FF5A0 *mont;
     Cb_004FF5A0 *progress;
     s32 ticks;
-    BN_004FF5A0 *N;
-    s32 n;
+    BN_004FF5A0 *modulus;
+    s32 words;
     s32 ret;
-    BN_004FF5A0 *t;
-    s32 i, c, z;
-    UL_004FF5A0 *d, *tmp, *acc, *np;
-    UL_004FF5A0 n0;
+    BN_004FF5A0 *work;
+    s32 i, operand, squarings;
+    UL_004FF5A0 *product, *base_squared, *accumulator, *mod_words;
+    UL_004FF5A0 mont_n0;
 
     ret = 0;
     mont = engine->mont;
-    N = &mont->N;
+    modulus = &mont->N;
     progress = ctx->cb;
-    n = mont->N.top;
+    words = mont->N.top;
     tos = ctx->tos;
     ticks = 0;
 
-    if (base->top == n && base->d[n - 1] < N->d[n - 1]) {
-        aa = base;
-    } else if (base->top >= n) {
-        aa = &ctx->bn[ctx->tos++];
-        if (!func_L39_004FBED8(aa, base, (s32)N, ctx)) {
+    if (base->top == words && base->d[words - 1] < modulus->d[words - 1]) {
+        reduced_base = base;
+    } else if (base->top >= words) {
+        reduced_base = &ctx->bn[ctx->tos++];
+        if (!func_L39_004FBED8(reduced_base, base, (s32)modulus, ctx)) {
             goto err;
         }
     } else {
-        aa = &ctx->bn[ctx->tos++];
-        func_L39_004FC5C0_004FF5A0(aa, base);
+        reduced_base = &ctx->bn[ctx->tos++];
+        func_L39_004FC5C0_004FF5A0(reduced_base, base);
     }
-    func_L39_004FC288_004FF5A0(aa, n);
+    func_L39_004FC288_004FF5A0(reduced_base, words);
 
     if (exp != 0) {
         if (func_L39_0050BB88((s32 *)exp, (s32 *)&recipe, 0, ctx) < 2) {
@@ -153,50 +159,50 @@ s32 func_L39_004FF5A0(P_004FF5A0 *engine, BN_004FF5A0 *r, BN_004FF5A0 *base, BN_
         recipe = engine->rec;
     }
 
-    window_bits = recipe[3];
+    table_size = recipe[3];
     recipe += 4;
-    t = &ctx->bn[ctx->tos++];
-    if (r->dmax < n) {
-        func_L39_004FC4B8(r, n);
+    work = &ctx->bn[ctx->tos++];
+    if (result->dmax < words) {
+        func_L39_004FC4B8(result, words);
     }
-    if (t->dmax < n * (window_bits + 6)) {
-        func_L39_004FC4B8(t, n * (window_bits + 6));
+    if (work->dmax < words * (table_size + 6)) {
+        func_L39_004FC4B8(work, words * (table_size + 6));
     }
-    d = t->d;
-    tmp = d + n * 2;
-    acc = d + n * 4;
-    powers[0] = d + n * 6;
-    np = mont->N.d;
-    n0 = mont->n0;
+    product = work->d;
+    base_squared = product + words * 2;
+    accumulator = product + words * 4;
+    powers[0] = product + words * 6;
+    mod_words = mont->N.d;
+    mont_n0 = mont->n0;
 
-    func_L39_004FD0F8(d, aa->d, n, mont->RR.d, n);
-    func_L39_0050BEE0(powers[0], d, np, n, n0);
-    if (window_bits > 1) {
-        func_L39_0050BA58(d, powers[0], n, tmp);
-        func_L39_0050BEE0(tmp, d, np, n, n0);
-        for (i = 1; i < window_bits; i++) {
-            powers[i] = powers[i - 1] + n;
-            func_L39_004FD0F8(d, powers[i - 1], n, tmp, n);
-            func_L39_0050BEE0(powers[i], d, np, n, n0);
+    func_L39_004FD0F8(product, reduced_base->d, words, mont->RR.d, words);
+    func_L39_0050BEE0(powers[0], product, mod_words, words, mont_n0);
+    if (table_size > 1) {
+        func_L39_0050BA58(product, powers[0], words, base_squared);
+        func_L39_0050BEE0(base_squared, product, mod_words, words, mont_n0);
+        for (i = 1; i < table_size; i++) {
+            powers[i] = powers[i - 1] + words;
+            func_L39_004FD0F8(product, powers[i - 1], words, base_squared, words);
+            func_L39_0050BEE0(powers[i], product, mod_words, words, mont_n0);
         }
     }
 
-    c = *recipe++;
-    z = *recipe++;
-    func_0011D380(acc, (s32)powers[c >> 1], n * 8);
-    if (z != 0) do {
-        for (i = 0; i < z; i++) {
-            func_L39_0050BA58(d, acc, n, tmp);
-            func_L39_0050BEE0(acc, d, np, n, n0);
+    operand = *recipe++;
+    squarings = *recipe++;
+    func_0011D380(accumulator, (s32)powers[operand >> 1], words * 8);
+    if (squarings != 0) do {
+        for (i = 0; i < squarings; i++) {
+            func_L39_0050BA58(product, accumulator, words, base_squared);
+            func_L39_0050BEE0(accumulator, product, mod_words, words, mont_n0);
         }
-        c = *recipe++;
-        z = *recipe++;
-        if (c == 0 && z == 0) {
+        operand = *recipe++;
+        squarings = *recipe++;
+        if (operand == 0 && squarings == 0) {
             break;
         }
-        if (z != 0 || c != 1) {
-            func_L39_004FD0F8(d, acc, n, powers[c >> 1], n);
-            func_L39_0050BEE0(acc, d, np, n, n0);
+        if (squarings != 0 || operand != 1) {
+            func_L39_004FD0F8(product, accumulator, words, powers[operand >> 1], words);
+            func_L39_0050BEE0(accumulator, product, mod_words, words, mont_n0);
             if (progress != 0) {
                 ret = progress->fn(progress, 0xff, ticks++);
                 if (ret != 0) {
@@ -204,21 +210,22 @@ s32 func_L39_004FF5A0(P_004FF5A0 *engine, BN_004FF5A0 *r, BN_004FF5A0 *base, BN_
                 }
             }
         } else {
-            func_L39_004FD0F8(d, acc, n, aa->d, n);
-            func_L39_0050BEE0(r->d, d, np, n, n0);
+            func_L39_004FD0F8(product, accumulator, words, reduced_base->d, words);
+            func_L39_0050BEE0(result->d, product, mod_words, words, mont_n0);
             goto done;
         }
-    } while (z != 0);
-    for (i = n; i < n * 2; i++) {
-        acc[i] = 0;
+    } while (squarings != 0);
+    for (i = words; i < words * 2; i++) {
+        accumulator[i] = 0;
     }
-    func_L39_0050BEE0(r->d, acc, np, n, n0);
+    func_L39_0050BEE0(result->d, accumulator, mod_words, words, mont_n0);
 done:
     ret = 0;
-    r->top = n;
-    func_L39_004FC318(r);
+    result->top = words;
+    func_L39_004FC318(result);
 err:
     if (progress != 0) {
+        /* The final call with -1 is repeated for as long as the callback returns nonzero. */
         ret = progress->fn(progress, 0xff, -1);
         if (ret != 0) {
             goto err;
@@ -366,61 +373,61 @@ err:
 /* localdecomp:start func_L39_004FFEE0 */
 extern s32 func_L39_0050B060(unsigned long);
 
-/* BN_div_words (OpenSSL bn_asm.c, BN_ULONG 64 bits) */
-/* bn_div_words: Divides the two-word value (h, l) by d and returns the quotient (a 128-by-64-bit division built from 32-bit halves).
- * Parameters: h high word, l low word, d divisor. */
-unsigned long func_L39_004FFEE0(unsigned long h, unsigned long l, unsigned long d) {
-    unsigned long dh, dl, q, ret = 0, th, tl, mask, t;
-    s32 i, count = 2;
+/* bn_div_words: divides the two-word value (high, low) by divisor and returns the 64-bit
+   quotient, built as two 32-bit halves. Returns all ones when divisor is 0. Parameters: high and
+   low the dividend words, divisor. */
+unsigned long func_L39_004FFEE0(unsigned long high, unsigned long low, unsigned long divisor) {
+    unsigned long divisor_high, divisor_low, digit, quotient = 0, product_high, product_low, mask, partial;
+    s32 shift, halves_left = 2;
 
-    if (d == 0)
+    if (divisor == 0)
         return -1;
-    i = func_L39_0050B060(d);
-    if (i != 64 && (1UL << i) < h)
+    shift = func_L39_0050B060(divisor);
+    if (shift != 64 && (1UL << shift) < high)
         return 0;
-    i = 64 - i;
-    if (h >= d)
-        h -= d;
-    if (i) {
-        d <<= i;
-        h = (h << i) | (l >> (64 - i));
-        l <<= i;
+    shift = 64 - shift;
+    if (high >= divisor)
+        high -= divisor;
+    if (shift) {
+        divisor <<= shift;
+        high = (high << shift) | (low >> (64 - shift));
+        low <<= shift;
     }
-    dh = d >> 32;
-    dl = d & 0xFFFFFFFFUL;
+    divisor_high = divisor >> 32;
+    divisor_low = divisor & 0xFFFFFFFFUL;
     for (;;) {
-        if ((h >> 32) == dh)
-            q = 0xFFFFFFFFUL;
+        if ((high >> 32) == divisor_high)
+            digit = 0xFFFFFFFFUL;
         else
-            q = h / dh;
+            digit = high / divisor_high;
         for (;;) {
-            th = q * dh;
-            t = h - th;
-            if ((t & 0xFFFFFFFF00000000UL) || dl * q <= ((t << 32) + ((l >> 32) & 0xFFFFFFFFUL)))
+            product_high = digit * divisor_high;
+            partial = high - product_high;
+            if ((partial & 0xFFFFFFFF00000000UL) || divisor_low * digit <= ((partial << 32) + ((low >> 32) & 0xFFFFFFFFUL)))
                 break;
-            q--;
+            digit--;
         }
-        tl = q * dl;
-        t = tl >> 32;
-        tl = tl << 32;
-        th += t;
-        if (l < tl)
-            th++;
+        product_low = digit * divisor_low;
+        partial = product_low >> 32;
+        product_low = product_low << 32;
+        product_high += partial;
+        if (low < product_low)
+            product_high++;
         mask = 0xFFFFFFFFUL;
-        l -= tl;
-        if (h < th) {
-            h += d;
-            q--;
+        low -= product_low;
+        if (high < product_high) {
+            high += divisor;
+            digit--;
         }
-        h -= th;
-        if (--count == 0)
+        high -= product_high;
+        if (--halves_left == 0)
             break;
-        ret = (q & mask) << 32;
-        h = (h << 32) | (l >> 32);
-        l = (l & mask) << 32;
+        quotient = (digit & mask) << 32;
+        high = (high << 32) | (low >> 32);
+        low = (low & mask) << 32;
     }
-    ret |= q;
-    return ret;
+    quotient |= digit;
+    return quotient;
 }
 /* localdecomp:end func_L39_004FFEE0 */
 

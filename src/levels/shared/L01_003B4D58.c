@@ -49,8 +49,9 @@ extern s32 func_L01_003B3548(u8 *);
 /* localdecomp:start func_L01_003B4D58 */
 extern s32 func_L01_00517918(s32);
 
-void func_L01_003B4D58(void *a, u8 *b) {
-    if (*(s32 *)(b + 36) != 0) {
+/* Releases the round's HUD (GUI slot 0) if the round has a time limit. */
+void func_L01_003B4D58(void *moby, u8 *vars) {
+    if (*(s32 *)(vars + 36) != 0) {
         func_L01_00517918(0);
     }
 }

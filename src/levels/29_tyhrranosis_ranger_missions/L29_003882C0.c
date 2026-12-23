@@ -37,105 +37,109 @@ extern f32 func_0038CEA8(void *);
 extern f32 func_0038D0C8(f32);
 extern void func_00382760(void *, f32, f32, f32);
 
-u8 *func_L29_003882C0(u8 *m, V4_3882C0 *in, f32 *yaw, f32 *pitch) {
+/* Picks a target to aim at from the level's target list: a moby within 2.5 units and roughly in
+   front of the hero, else the nearest one in line of sight inside a narrow cone around the given
+   yaw and pitch (probably weapon auto-aim). Returns it and writes the yaw and pitch towards it,
+   or returns 0. */
+u8 *func_L29_003882C0(u8 *shooter, V4_3882C0 *origin, f32 *yaw, f32 *pitch) {
     V4_3882C0 pos;
     V4_3882C0 *pp = &pos;
     V4_3882C0 dir;
     V4_3882C0 eye;
-    u8 *list[128];
-    V4_3882C0 q;
+    u8 *hidden[128];
+    V4_3882C0 target_pos;
     V4_3882C0 o;
-    V4_3882C0 u;
+    V4_3882C0 ray_from;
     V4_3882C0 w;
-    u8 *v;
-    u8 *res;
-    u8 *e;
-    u8 *t;
+    u8 *pvars;
+    u8 *best;
+    u8 *target;
+    u8 *record;
     s32 i;
-    s32 n;
-    s32 cnt;
-    s32 st;
-    s32 ok;
-    f32 range;
-    f32 ay;
-    f32 ap;
-    f32 dy;
+    s32 tries;
+    s32 hidden_count;
+    s32 state;
+    s32 visible;
+    f32 best_dist;
+    f32 target_yaw;
+    f32 target_pitch;
+    f32 yaw_off;
     f32 dist;
     f32 f;
-    f32 a;
+    f32 angle;
     f32 g;
 
-    range = D_L29_001DD884;
-    *pp = *in;
-    v = *(u8 **)(m + 0x68);
-    res = 0;
+    best_dist = D_L29_001DD884;
+    *pp = *origin;
+    pvars = *(u8 **)(shooter + 0x68);
+    best = 0;
     func_0038CE20(&dir, D_001A4BE0.x25C0 + 0xE0, 0.5f);
     vec_add_ba(&eye, D_001A4BE0.x25C0 + 0x10, &dir);
     if (func_003D3CB0(&eye, pp, 6, D_001A4BE0.x25C0, 0) != 0) {
         *pp = D_L29_001EA560;
         return 0;
     }
-    cnt = 0;
-    for (i = 0; (e = D_L29_0021E3A0[i]) != 0; i++) {
+    hidden_count = 0;
+    for (i = 0; (target = D_L29_0021E3A0[i]) != 0; i++) {
         V4_3882C0 *z = &D_L29_001EA560;
 
-        st = e[0x20];
-        if (st == 0xFE) {
+        state = target[0x20];
+        if (state == 0xFE) {
             continue;
         }
-        if (st == 0xFD) {
+        if (state == 0xFD) {
             continue;
         }
-        if (*(s16 *)(e + 0xAA) == 0x1BC3 || *(s16 *)(e + 0xAA) == 0x189B || *(s16 *)(e + 0xAA) == 0x1D3E ||
-            *(s16 *)(e + 0xAA) == 0x1A90) {
+        if (*(s16 *)(target + 0xAA) == 0x1BC3 || *(s16 *)(target + 0xAA) == 0x189B || *(s16 *)(target + 0xAA) == 0x1D3E ||
+            *(s16 *)(target + 0xAA) == 0x1A90) {
             continue;
         }
-        q = *(V4_3882C0 *)(e + 0x10);
-        t = func_00382348(e);
-        if (t == 0 || t[0xE] == 3) {
+        target_pos = *(V4_3882C0 *)(target + 0x10);
+        record = func_00382348(target);
+        if (record == 0 || record[0xE] == 3) {
             continue;
         }
-        func_0038CE20(&o, e + 0xE0, *(f32 *)(t + 0x10));
-        vec_add_ab(&q, &q, &o);
-        if (e == 0 || *(u8 **)(e + 0x24) == 0 || (*(u8 **)(e + 0x24))[0x46] != 5) {
+        func_0038CE20(&o, target + 0xE0, *(f32 *)(record + 0x10));
+        vec_add_ab(&target_pos, &target_pos, &o);
+        if (target == 0 || *(u8 **)(target + 0x24) == 0 || (*(u8 **)(target + 0x24))[0x46] != 5) {
             continue;
         }
-        ok = 0;
-        ay = func_0038D160(q.x - pp->x, q.y - pp->y);
-        ap = func_0038D160(func_0038CF38(pp, &q), q.z - pp->z);
-        dy = func_0038DBA0(*yaw, ay);
-        dist = func_0038CF00(pp, &q);
+        visible = 0;
+        target_yaw = func_0038D160(target_pos.x - pp->x, target_pos.y - pp->y);
+        target_pitch = func_0038D160(func_0038CF38(pp, &target_pos), target_pos.z - pp->z);
+        yaw_off = func_0038DBA0(*yaw, target_yaw);
+        dist = func_0038CF00(pp, &target_pos);
         if (D_L29_001D678C != 0 || D_001A4BE0.x368 != 0 || D_L29_001D6790 != 0) {
             if (dist < 2.5f) {
                 f32 d0;
-                vec_sub_ab(&u, e + 0x10, D_001A4BE0.x25C0 + 0x10);
-                d0 = func_0038CE68(&u, D_001A4BE0.x25C0 + 0xE0);
+                vec_sub_ab(&ray_from, target + 0x10, D_001A4BE0.x25C0 + 0x10);
+                d0 = func_0038CE68(&ray_from, D_001A4BE0.x25C0 + 0xE0);
                 if (__builtin_fabsf(d0) < 2.0f) {
                     func_0038CE20(&w, D_001A4BE0.x25C0 + 0xE0, d0);
-                    vec_sub_ab(&u, &u, &w);
-                    f = func_0038CE68(&u, D_001A4BE0.x25C0 + 0xC0);
+                    vec_sub_ab(&ray_from, &ray_from, &w);
+                    f = func_0038CE68(&ray_from, D_001A4BE0.x25C0 + 0xC0);
                     {
-                        f32 d1 = func_0038CEA8(&u);
+                        f32 d1 = func_0038CEA8(&ray_from);
                         if (d1 != 0.0f && 1.5707964f - func_0038D0C8(f / d1) < 1.0471976f) {
-                            ok = 1;
+                            visible = 1;
                         }
                     }
                 }
             }
         } else if (dist < 2.5f) {
             u8 *c = D_001A4BE0.x25C0;
-            a = func_0038D160(*(f32 *)(e + 0x10) - D_001A4BE0.x80, *(f32 *)(e + 0x14) - D_001A4BE0.x84);
-            if (func_0038DBA0(*(f32 *)(c + 0xF8), a) < 1.0471976f && __builtin_fabsf(pp->z - q.z) < 2.0f) {
-                ok = 1;
+            angle = func_0038D160(*(f32 *)(target + 0x10) - D_001A4BE0.x80, *(f32 *)(target + 0x14) - D_001A4BE0.x84);
+            if (func_0038DBA0(*(f32 *)(c + 0xF8), angle) < 1.0471976f && __builtin_fabsf(pp->z - target_pos.z) < 2.0f) {
+                visible = 1;
             }
         }
-        if (ok != 0 && func_003D3CB0(pp, &q, 6, D_001A4BE0.x25C0, 0) == 0) {
-            res = e;
-            *pitch = -ap;
-            *yaw = ay;
+        if (visible != 0 && func_003D3CB0(pp, &target_pos, 6, D_001A4BE0.x25C0, 0) == 0) {
+            best = target;
+            *pitch = -target_pitch;
+            *yaw = target_yaw;
             break;
         }
-        if (range < dist && e != *(u8 **)(v + 0x10)) {
+        if (best_dist < dist && target != *(u8 **)(pvars + 0x10)) {
             continue;
         }
         if (D_L29_001DD884 < dist) {
@@ -143,66 +147,68 @@ u8 *func_L29_003882C0(u8 *m, V4_3882C0 *in, f32 *yaw, f32 *pitch) {
         }
         func_00382760(&o, dist, *yaw, *pitch + D_001A4BE0.x344 * 0.5f);
         vec_add_ab(&o, &o, pp);
-        a = func_0038D0C8(func_0038CF00(&o, &q) / (dist + dist));
-        a = a + a;
-        if (D_L29_001DD880 * 0.017453292f < a) {
-            t = func_00382348(e);
-            if (t != 0) {
-                f = (f32)t[0xA];
+        angle = func_0038D0C8(func_0038CF00(&o, &target_pos) / (dist + dist));
+        angle = angle + angle;
+        if (D_L29_001DD880 * 0.017453292f < angle) {
+            record = func_00382348(target);
+            if (record != 0) {
+                f = (f32)record[0xA];
                 f = f * 0.125f;
                 g = func_0038D0C8(f / dist);
                 if (f < dist) {
-                    a = a - g;
-                    if (a < 0.0f) {
-                        a = 0.0f;
+                    angle = angle - g;
+                    if (angle < 0.0f) {
+                        angle = 0.0f;
                     }
                 }
             }
         }
-        if (a < D_L29_001DD880 * 0.017453292f) {
-            ok = 1;
-            u = *pp;
-            for (n = 0; func_003D3CB0(&u, &q, 6, m, 0) != 0; ) {
-                if (++n >= 7) {
+        if (angle < D_L29_001DD880 * 0.017453292f) {
+            visible = 1;
+            ray_from = *pp;
+            for (tries = 0; func_003D3CB0(&ray_from, &target_pos, 6, shooter, 0) != 0; ) {
+                if (++tries >= 7) {
                     break;
                 }
-                t = D_L29_001EA558[0];
-                if (t != 0) {
-                    if (*(s16 *)(t + 0xAA) == 0x1BC3 || *(s16 *)(t + 0xAA) == 0x189B || *(s16 *)(t + 0xAA) == 0x1D3E) {
-                        list[cnt++] = t;
-                        *(s32 *)(t + 0x98) = 0;
-                        if (cnt >= 0x80) {
+                record = D_L29_001EA558[0];
+                if (record != 0) {
+                    if (*(s16 *)(record + 0xAA) == 0x1BC3 || *(s16 *)(record + 0xAA) == 0x189B || *(s16 *)(record + 0xAA) == 0x1D3E) {
+                        hidden[hidden_count++] = record;
+                        *(s32 *)(record + 0x98) = 0;
+                        if (hidden_count >= 0x80) {
                             break;
                         }
-                        u = *z;
+                        ray_from = *z;
                         continue;
                     }
-                    if (t == e) {
+                    if (record == target) {
                         break;
                     }
                 }
-                ok = 0;
+                visible = 0;
                 break;
             }
-            if (ok != 0) {
-                *pitch = -ap;
-                range = dist;
-                if (dy < 0.17453292f) {
-                    *yaw = ay;
+            if (visible != 0) {
+                *pitch = -target_pitch;
+                best_dist = dist;
+                if (yaw_off < 0.17453292f) {
+                    *yaw = target_yaw;
                 }
-                res = e;
-                if (e == *(u8 **)(v + 0x10)) {
-                    return res;
+                best = target;
+                /* The previous target is taken at once; this return skips restoring the
+                   collision of the mobys in the hidden list. */
+                if (target == *(u8 **)(pvars + 0x10)) {
+                    return best;
                 }
             }
         }
     }
     {
         s32 k;
-        for (k = 0; k < cnt; k++) {
-            *(s32 *)(list[k] + 0x98) = *(s32 *)(*(u8 **)(list[k] + 0x24) + 0x10);
+        for (k = 0; k < hidden_count; k++) {
+            *(s32 *)(hidden[k] + 0x98) = *(s32 *)(*(u8 **)(hidden[k] + 0x24) + 0x10);
         }
     }
-    return res;
+    return best;
 }
 /* localdecomp:end func_L29_003882C0 */

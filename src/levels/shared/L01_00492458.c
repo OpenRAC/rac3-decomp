@@ -55,6 +55,8 @@ extern u8 D_00143954[];
 extern u8 D_00143955[];
 extern u8 D_00143956[];
 
+/* Rewrites the labels of the on/off rows of the pause options menu (those present in the list)
+   with their current On or Off. */
 void func_L01_00492458(void) {
     if (D_L01_001D8E10 >= 0) {
         func_0011B2E8(func_003B9E30(func_003B9BD0(0), 0, D_L01_001D8E10), D_L01_001D8E50, func_00381FF0(1287), D_00143A06[0] ? func_00381FF0(373) : func_00381FF0(374));
@@ -80,6 +82,7 @@ extern s32 func_L01_00517688(void);
 extern s32 func_L01_004914D0(s32);
 extern void func_L01_00516090_00492688(s32);
 
+/* Menu row action: plays a sound and switches to the save slot screen in mode 0. */
 void func_L01_00492688(void) {
     func_003A5348(4, 0, 0);
     func_L01_00480B10(0);
@@ -97,6 +100,7 @@ extern s32 func_L01_00517688(void);
 extern s32 func_L01_004914D0(s32);
 extern void func_L01_00516090_004926E0(s32);
 
+/* Menu row action: plays a sound and switches to the save slot screen in mode 1. */
 void func_L01_004926E0(void) {
     func_003A5348(4, 0, 0);
     func_L01_00480B10(1);
@@ -112,6 +116,7 @@ extern void func_L01_00517748(s32 a0);
 extern s32 func_L01_00517688(void);
 extern s32 func_L01_004914D0(s32 a0);
 extern void func_L01_00516090_00492738(s32 a0);
+/* Menu row action: plays a sound and switches to the screen of func_L01_0049F168 for context 0. */
 void func_L01_00492738(void) {
     func_003A5348(4, 0, 0);
     func_L01_00517748(func_L01_0049F168(0));
@@ -127,6 +132,7 @@ extern s32 func_L01_00517688(void);
 extern s32 func_L01_004914D0_00492788(s32);
 extern void func_L01_00516090_00492788(s32);
 
+/* Menu row action: plays a sound and switches to this context's options screen. */
 void func_L01_00492788(void) {
     func_003A5348(4, 0, 0);
     func_L01_00517748(func_L01_004910C0_00492788(func_L01_00517688()));
@@ -140,15 +146,17 @@ extern char D_L01_002EB1E8[];
 extern s32 func_003B9700(s32, s32, s32, s32, s32);
 extern void func_003B96D8(s32, s32);
 
+/* Menu row action: opens the confirm popup whose acceptance leaves the game (probably quit), and
+   puts the menu in its waiting state. */
 void func_L01_004927E0(void) {
-    s32 b;
-    s32 a;
+    s32 left_label;
+    s32 right_label;
 
     D_L01_001D8E20 = 1;
     func_0011B2E8(D_L01_002EB1E8, (char *)func_00381FF0(0x17C));
-    b = func_00381FF0(0x1926);
-    a = func_00381FF0(0x8DF);
-    func_003B9700(0, b, a, (s32)D_L01_002EB1E8, 0);
+    left_label = func_00381FF0(0x1926);
+    right_label = func_00381FF0(0x8DF);
+    func_003B9700(0, left_label, right_label, (s32)D_L01_002EB1E8, 0);
     func_003B96D8(0x80, 0x10);
     func_003A5348(4, 0, 0);
 }
@@ -165,6 +173,8 @@ extern void func_L01_00492C80_00492870();
 extern void func_L01_00492B50();
 extern void func_L01_00492CC0_00492870(void);
 extern void func_L01_00492CE0_00492870();
+/* Returns the screen record of another pause list menu (rows from D_L01_002EB498), constructing
+   it on first use. */
 s32 func_L01_00492870(void) {
     if (D_L01_001E0A98 == 0) {
         func_003E6FA0(D_L01_001E0A80, (s32)func_L01_004928C8, (s32)func_L01_00492C80_00492870, (s32)func_L01_00492B50, (s32)func_L01_00492CC0_00492870, (s32)func_L01_00492CE0_00492870);

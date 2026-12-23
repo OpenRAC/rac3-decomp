@@ -3,10 +3,10 @@
 /* localdecomp:start func_L30_00344610 */
 typedef struct {
     u8 pad0[0x160];
-    f32 f160;
+    f32 progress;
     u8 pad164[0x17C - 0x164];
     s32 f17C;
-    s32 f180;
+    s32 timer;
     u8 pad184[0x18C - 0x184];
     s32 f18C;
     s32 f190;
@@ -17,7 +17,7 @@ typedef struct {
 
 typedef struct {
     u8 pad0[0x20];
-    u8 b20;
+    u8 state;
     u8 pad21[2];
     u8 b23;
     u8 *p24;
@@ -64,100 +64,103 @@ extern void func_L01_00404A10(void *, void *);
 extern void func_L30_00345BD0(void);
 extern void func_L01_004AA7E8(void *, s32);
 
-void func_L30_00344610(M_00344610 *a) {
-    S_00344610 *s;
-    s32 n;
-    s32 c;
-    f32 f;
-    u8 *g;
+/* Update of a disappearing platform. It pulses its tint and cycles: full size until the hero
+   stands on it (state 4), a warning delay (5), shrinking away (2), gone with no collision (3),
+   then growing back (1). */
+void func_L30_00344610(M_00344610 *moby) {
+    S_00344610 *pvars;
+    s32 pulse_period;
+    s32 color;
+    f32 scale;
+    u8 *hero;
 
-    a->b23 = D_L30_001DCEC8;
-    n = D_L30_001DCF10;
-    s = a->p68;
-    c = func_0038DBD8(D_L30_001DCF0C, D_L30_001DCF08,
-                      func_0038D098(func_0038DB48((f32)(D_L30_001DF2C0 % n) * 6.2831855f / (f32)n)) * 0.5f + 0.5f);
-    func_L01_0043B9E8(a, c & 0xFF, (c >> 8) & 0xFF, (c >> 16) & 0xFF);
+    moby->b23 = D_L30_001DCEC8;
+    pulse_period = D_L30_001DCF10;
+    pvars = moby->p68;
+    color = func_0038DBD8(D_L30_001DCF0C, D_L30_001DCF08,
+                      func_0038D098(func_0038DB48((f32)(D_L30_001DF2C0 % pulse_period) * 6.2831855f / (f32)pulse_period)) * 0.5f + 0.5f);
+    func_L01_0043B9E8(moby, color & 0xFF, (color >> 8) & 0xFF, (color >> 16) & 0xFF);
 
-    switch (a->b20) {
+    switch (moby->state) {
     case 1:
-        if (func_L01_004561B8(a)) {
-            if (a->hAA == 0x1AED) {
-                func_003A52A0(0, 0, a);
+        if (func_L01_004561B8(moby)) {
+            if (moby->hAA == 0x1AED) {
+                func_003A52A0(0, 0, moby);
             }
-            s->f180 = s->f190;
-            a->h34 &= ~0x41;
-            a->h34 |= *(u16 *)(a->p24 + 0x44) & 0x1000;
-            a->f98 = *(s32 *)(a->p24 + 0x10);
+            pvars->timer = pvars->f190;
+            moby->h34 &= ~0x41;
+            moby->h34 |= *(u16 *)(moby->p24 + 0x44) & 0x1000;
+            moby->f98 = *(s32 *)(moby->p24 + 0x10);
         }
-        s->f160 = func_L03_0034B148(s->f190 - s->f180, s->f190, 0.0f);
-        s->f1A8 = s->f1A4 = 1.0f - s->f160;
-        if (func_0038CAD0(&s->f180)) {
-            func_L01_004450F0(a, 4, -1);
+        pvars->progress = func_L03_0034B148(pvars->f190 - pvars->timer, pvars->f190, 0.0f);
+        pvars->f1A8 = pvars->f1A4 = 1.0f - pvars->progress;
+        if (func_0038CAD0(&pvars->timer)) {
+            func_L01_004450F0(moby, 4, -1);
         } else {
-            if (s->f180 == s->f190 - 1) {
-                D_L30_001E1128.x = (u16)s->f180 + D_L30_001DCEB4;
-                D_L30_001E1128.y = (u16)s->f180 + D_L30_001DCEB4;
-                func_L30_0034C8A8(&D_L30_001E1128, a);
+            if (pvars->timer == pvars->f190 - 1) {
+                D_L30_001E1128.x = (u16)pvars->timer + D_L30_001DCEB4;
+                D_L30_001E1128.y = (u16)pvars->timer + D_L30_001DCEB4;
+                func_L30_0034C8A8(&D_L30_001E1128, moby);
             }
-            func_L01_00404A10(func_L30_00345BD0, a);
+            func_L01_00404A10(func_L30_00345BD0, moby);
         }
         break;
     case 2:
-        if (func_L01_004561B8(a)) {
-            s->f180 = s->f190;
-            if (a->hAA == 0x1AED) {
-                func_003A52A0(1, 0, a);
+        if (func_L01_004561B8(moby)) {
+            pvars->timer = pvars->f190;
+            if (moby->hAA == 0x1AED) {
+                func_003A52A0(1, 0, moby);
             }
         }
-        f = func_L03_0034B148(s->f190 - s->f180, s->f190, 0.0f);
-        s->f160 = f;
-        s->f1A4 = f;
-        s->f1A8 = f;
-        if (func_0038CAD0(&s->f180)) {
-            func_L01_004450F0(a, 3, -1);
+        scale = func_L03_0034B148(pvars->f190 - pvars->timer, pvars->f190, 0.0f);
+        pvars->progress = scale;
+        pvars->f1A4 = scale;
+        pvars->f1A8 = scale;
+        if (func_0038CAD0(&pvars->timer)) {
+            func_L01_004450F0(moby, 3, -1);
         } else {
-            if (s->f180 == s->f190 - 1) {
-                D_L30_001E1128.x = (u16)s->f180 + D_L30_001DCEB4;
-                D_L30_001E1128.y = (u16)s->f180 + D_L30_001DCEB4;
-                func_L30_0034C8A8(&D_L30_001E1128, a);
+            if (pvars->timer == pvars->f190 - 1) {
+                D_L30_001E1128.x = (u16)pvars->timer + D_L30_001DCEB4;
+                D_L30_001E1128.y = (u16)pvars->timer + D_L30_001DCEB4;
+                func_L30_0034C8A8(&D_L30_001E1128, moby);
             }
-            func_L01_00404A10(func_L30_00345BD0, a);
+            func_L01_00404A10(func_L30_00345BD0, moby);
         }
         break;
     case 3:
-        if (func_L01_004561B8(a)) {
-            s->f1A4 = 0.0f;
-            s->f180 = s->f17C;
-            s->f1A8 = 0.0f;
-            a->f98 = 0;
-            a->h34 = (a->h34 | 0x41) & ~0x1000;
-            func_L01_004AA7E8(a, 1);
+        if (func_L01_004561B8(moby)) {
+            pvars->f1A4 = 0.0f;
+            pvars->timer = pvars->f17C;
+            pvars->f1A8 = 0.0f;
+            moby->f98 = 0;
+            moby->h34 = (moby->h34 | 0x41) & ~0x1000;
+            func_L01_004AA7E8(moby, 1);
         }
-        s->f160 = func_L03_0034B148(s->f17C - s->f180, s->f17C, 0.0f);
-        if (func_0038CAD0(&s->f180)) {
-            func_L01_004450F0(a, 1, -1);
+        pvars->progress = func_L03_0034B148(pvars->f17C - pvars->timer, pvars->f17C, 0.0f);
+        if (func_0038CAD0(&pvars->timer)) {
+            func_L01_004450F0(moby, 1, -1);
         }
         break;
     case 4:
-        if (func_L01_004561B8(a)) {
-            s->f1A4 = 1.0f;
-            s->f1A8 = 1.0f;
+        if (func_L01_004561B8(moby)) {
+            pvars->f1A4 = 1.0f;
+            pvars->f1A8 = 1.0f;
         }
-        g = D_001A4BE0;
-        if (*(s16 *)(g + 0x36E) == 0 && *(void **)(g + 0x35C) == a) {
-            if (a->hAA == 0x1AED) {
-                func_003A52A0(2, 0, a);
+        hero = D_001A4BE0;
+        if (*(s16 *)(hero + 0x36E) == 0 && *(void **)(hero + 0x35C) == moby) {
+            if (moby->hAA == 0x1AED) {
+                func_003A52A0(2, 0, moby);
             }
-            func_L01_004450F0(a, 5, -1);
+            func_L01_004450F0(moby, 5, -1);
         }
         break;
     case 5:
-        if (func_L01_004561B8(a)) {
-            s->f180 = s->f18C;
+        if (func_L01_004561B8(moby)) {
+            pvars->timer = pvars->f18C;
         }
-        s->f160 = func_L03_0034B148(s->f18C - s->f180, s->f18C, 0.0f);
-        if (func_0038CAD0(&s->f180)) {
-            func_L01_004450F0(a, 2, -1);
+        pvars->progress = func_L03_0034B148(pvars->f18C - pvars->timer, pvars->f18C, 0.0f);
+        if (func_0038CAD0(&pvars->timer)) {
+            func_L01_004450F0(moby, 2, -1);
         }
         break;
     }

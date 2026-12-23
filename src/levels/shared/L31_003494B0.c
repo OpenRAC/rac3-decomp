@@ -51,24 +51,26 @@ typedef struct {
 extern Moby_003494B0 *func_003C24B0(s32, s32);
 extern void func_L31_00348FE8(void *, s32);
 
-Moby_003494B0 *func_L31_003494B0(u128_003494B0 *pos, s32 a1) {
-    Moby_003494B0 *m = func_003C24B0(0x1644, 0xD0);
-    Vars_003494B0 *v;
+/* Spawns a vid-comic enemy (class 0x1644, 1.5 times size) at pos with cuboid a1 and returns it,
+   or 0 if no moby slot is free. */
+Moby_003494B0 *func_L31_003494B0(u128_003494B0 *pos, s32 cuboid) {
+    Moby_003494B0 *moby = func_003C24B0(0x1644, 0xD0);
+    Vars_003494B0 *vars;
 
-    if (m == 0) {
+    if (moby == 0) {
         return 0;
     }
-    m->unk30 = 0xFF;
-    m->unk32 = 0x40;
-    m->scale = m->cls->unk24 * 1.5f;
-    v = m->vars;
-    m->pos = *pos;
-    v->unkA0 = 3;
-    v->unkC0 = a1;
-    v->unkBC = -1;
-    v->unkB8 = 0;
-    func_L31_00348FE8(m, 0);
-    return m;
+    moby->unk30 = 0xFF;
+    moby->unk32 = 0x40;
+    moby->scale = moby->cls->unk24 * 1.5f;
+    vars = moby->vars;
+    moby->pos = *pos;
+    vars->unkA0 = 3;
+    vars->unkC0 = cuboid;
+    vars->unkBC = -1;
+    vars->unkB8 = 0;
+    func_L31_00348FE8(moby, 0);
+    return moby;
 }
 /* localdecomp:end func_L31_003494B0 */
 
@@ -109,38 +111,40 @@ extern void func_L30_0034DAC0(void *);
 extern void func_L31_00349830(s32);
 extern void func_L31_00349868(u8 *);
 
-void func_L31_00349560(Moby_00349560 *m) {
-    Vars_00349560 *v = m->vars;
+/* Update of a swinging vid-comic hazard: advances its travel cycle, flies along its arc (leaving
+   a trail of segments), damages the hero and keeps its glow light. */
+void func_L31_00349560(Moby_00349560 *moby) {
+    Vars_00349560 *vars = moby->vars;
 
-    if (v->unk44 != 0) {
+    if (vars->unk44 != 0) {
         return;
     }
-    if (m->unk20 == 0) {
+    if (moby->unk20 == 0) {
         func_L31_00349A18();
     }
-    func_L31_003496E8(m);
-    switch (m->unk20) {
+    func_L31_003496E8(moby);
+    switch (moby->unk20) {
     case 1:
-        func_L31_00349D18((Obj_00349D18 *)m, m->unk10, m->unkF0,
-                          v->unk28 ? (v->unk2C ? 1.0f - v->unk30 : v->unk30) : v->unk30);
+        func_L31_00349D18((Obj_00349D18 *)moby, moby->unk10, moby->unkF0,
+                          vars->unk28 ? (vars->unk2C ? 1.0f - vars->unk30 : vars->unk30) : vars->unk30);
         if (D_L31_001DF340 % D_L31_001DD0D4 == 0) {
-            func_L31_00349DD0(m, v->unk28 ? (v->unk2C ? 1.0f - v->unk30 : v->unk30) : v->unk30);
+            func_L31_00349DD0(moby, vars->unk28 ? (vars->unk2C ? 1.0f - vars->unk30 : vars->unk30) : vars->unk30);
         }
-        func_L31_003498F8((u8 *)m);
+        func_L31_003498F8((u8 *)moby);
         break;
     case 2:
         if (D_L31_001DF340 % D_L31_001DD0D4 == 0) {
-            func_L31_00349DD0(m, v->unk28 ? (v->unk2C ? 1.0f - v->unk30 : v->unk30) : v->unk30);
+            func_L31_00349DD0(moby, vars->unk28 ? (vars->unk2C ? 1.0f - vars->unk30 : vars->unk30) : vars->unk30);
         }
-        func_L31_003498F8((u8 *)m);
+        func_L31_003498F8((u8 *)moby);
         break;
     case 0x42:
-        func_L30_0034DAC0(v->unk40);
+        func_L30_0034DAC0(vars->unk40);
         break;
     }
-    func_L31_00349830((s32)m);
-    func_L31_00349868((u8 *)m);
-    m->unk48 = D_L31_001DD098;
+    func_L31_00349830((s32)moby);
+    func_L31_00349868((u8 *)moby);
+    moby->unk48 = D_L31_001DD098;
 }
 /* localdecomp:end func_L31_00349560 */
 
@@ -150,43 +154,46 @@ void func_L31_00349560(Moby_00349560 *m) {
 typedef int Q_003496E8 __attribute__((mode(TI)));
 extern void func_L01_004450F0(void *, s32, s32);
 
-void func_L31_003496E8(void *mv) {
-    u8 *m = mv;
-    u8 *s = *(u8 **)(m + 0x68);
-    s32 a = *(s32 *)(s + 0x38);
-    s32 b = *(s32 *)(s + 0x3C);
-    s32 t = (D_L31_001DF340 + *(s32 *)(s + 0x34)) % ((a + b) * 2);
-    if (t < a) {
-        *(s32 *)(s + 0x2C) = 0;
-        *(f32 *)(s + 0x30) = (f32)t / (f32)a;
+/* Sets the hazard's place in its repeating cycle from the frame counter: fly out, wait, fly
+   back, wait. Stores the progress and return flag, switches between moving and waiting states
+   and snaps the position when a wait begins. */
+void func_L31_003496E8(void *moby) {
+    u8 *m = moby;
+    u8 *vars = *(u8 **)(m + 0x68);
+    s32 travel_frames = *(s32 *)(vars + 0x38);
+    s32 wait_frames = *(s32 *)(vars + 0x3C);
+    s32 phase = (D_L31_001DF340 + *(s32 *)(vars + 0x34)) % ((travel_frames + wait_frames) * 2);
+    if (phase < travel_frames) {
+        *(s32 *)(vars + 0x2C) = 0;
+        *(f32 *)(vars + 0x30) = (f32)phase / (f32)travel_frames;
         if (m[0x20] != 1) {
             func_L01_004450F0(m, 1, -1);
         }
         return;
     }
-    t -= a;
-    if (t < b) {
-        *(s32 *)(s + 0x2C) = 0;
-        *(f32 *)(s + 0x30) = 1.0f;
+    phase -= travel_frames;
+    if (phase < wait_frames) {
+        *(s32 *)(vars + 0x2C) = 0;
+        *(f32 *)(vars + 0x30) = 1.0f;
         if (m[0x20] != 2) {
-            *(Q_003496E8 *)(m + 0x10) = *(Q_003496E8 *)(s + 0x0);
+            *(Q_003496E8 *)(m + 0x10) = *(Q_003496E8 *)(vars + 0x0);
             func_L01_004450F0(m, 2, -1);
         }
         return;
     }
-    t -= b;
-    if (t < a) {
-        *(s32 *)(s + 0x2C) = 1;
-        *(f32 *)(s + 0x30) = (f32)t / (f32)a;
+    phase -= wait_frames;
+    if (phase < travel_frames) {
+        *(s32 *)(vars + 0x2C) = 1;
+        *(f32 *)(vars + 0x30) = (f32)phase / (f32)travel_frames;
         if (m[0x20] != 1) {
             func_L01_004450F0(m, 1, -1);
         }
         return;
     }
-    *(f32 *)(s + 0x30) = 0.0f;
-    *(s32 *)(s + 0x2C) = 1;
+    *(f32 *)(vars + 0x30) = 0.0f;
+    *(s32 *)(vars + 0x2C) = 1;
     if (m[0x20] != 2) {
-        *(Q_003496E8 *)(m + 0x10) = *(Q_003496E8 *)(s + 0x10);
+        *(Q_003496E8 *)(m + 0x10) = *(Q_003496E8 *)(vars + 0x10);
         func_L01_004450F0(m, 2, -1);
     }
 }
@@ -197,8 +204,10 @@ extern float D_L31_001DD09C;
 extern float D_L31_001DD0A0;
 extern u8 D_L31_001D66B0[];
 extern void func_L30_0034CB68(s32, u8 *, s32, s32, s32, s32, float, float);
-void func_L31_00349830(s32 a0) {
-    func_L30_0034CB68(a0, D_L31_001D66B0, 1, -1, 0, 0, D_L31_001DD09C, D_L31_001DD0A0);
+/* Damages whatever the hazard touches, pushing along D_L31_001D66B0, with its damage and radius
+   settings. */
+void func_L31_00349830(s32 moby) {
+    func_L30_0034CB68(moby, D_L31_001D66B0, 1, -1, 0, 0, D_L31_001DD09C, D_L31_001DD0A0);
 }
 /* localdecomp:end func_L31_00349830 */
 
@@ -227,17 +236,19 @@ extern f32 func_0038D0B0(f32);
 extern s32 func_0038DBD8(f32, s32, s32);
 extern void func_L30_0034CF28(void *, void *, s32, f32, f32);
 
-void func_L31_00349868(u8 *m) {
+/* Keeps the hazard's glow light just above it, with a color that pulses with its progress along
+   the arc. */
+void func_L31_00349868(u8 *moby) {
     Pos_00349868 pos;
-    Vars_00349868 *v;
-    f32 r;
-    s32 c;
+    Vars_00349868 *vars;
+    f32 wave;
+    s32 colour;
 
-    v = *(Vars_00349868 **)(m + 0x68);
-    pos.q = *(u128_00349868 *)(m + 0x10);
+    vars = *(Vars_00349868 **)(moby + 0x68);
+    pos.q = *(u128_00349868 *)(moby + 0x10);
     pos.f[2] += D_L31_001DD0A8 * 0.5f;
-    r = func_0038D0B0(func_0038DB48(D_L31_001DD0BC * v->unk30));
-    c = func_0038DBD8(r * 0.5f + 0.5f, D_L31_001DD0B4, D_L31_001DD0B8);
-    func_L30_0034CF28(&pos, v->unk40, c, D_L31_001DD0C0, D_L31_001DD0C4);
+    wave = func_0038D0B0(func_0038DB48(D_L31_001DD0BC * vars->unk30));
+    colour = func_0038DBD8(wave * 0.5f + 0.5f, D_L31_001DD0B4, D_L31_001DD0B8);
+    func_L30_0034CF28(&pos, vars->unk40, colour, D_L31_001DD0C0, D_L31_001DD0C4);
 }
 /* localdecomp:end func_L31_00349868 */

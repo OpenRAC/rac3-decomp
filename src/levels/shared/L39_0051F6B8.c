@@ -10,27 +10,29 @@ typedef union {
 extern s32 func_L01_00457458(s32, s32);
 extern void func_003C2880(u8 *);
 
-void func_L39_0051F6B8(u8 *m) {
+/* Draw callback of the explosion moby: removes it if its entity slot is no longer held. It draws
+   nothing. */
+void func_L39_0051F6B8(u8 *moby) {
     Vec4 v;
-    u8 *p;
+    u8 *pvars;
 
-    if (m == 0) {
+    if (moby == 0) {
         return;
     }
-    if (m[32] == 254) {
+    if (moby[32] == 254) {
         return;
     }
-    if (m[32] == 253) {
+    if (moby[32] == 253) {
         return;
     }
-    p = *(u8 **)(m + 104);
-    if (p == 0) {
+    pvars = *(u8 **)(moby + 104);
+    if (pvars == 0) {
         return;
     }
-    if (!func_L01_00457458(*(s16 *)(m + 170), *(s32 *)(p + 40))) {
-        func_003C2880(m);
+    if (!func_L01_00457458(*(s16 *)(moby + 170), *(s32 *)(pvars + 40))) {
+        func_003C2880(moby);
     } else {
-        v.q = *(u128_t *)(m + 16);
+        v.q = *(u128_t *)(moby + 16);
         v.f[3] = 2.0f;
     }
 }

@@ -15,33 +15,36 @@ extern s32 func_0038E5A8(void);
 typedef struct { u32 w0; u32 w4; } E_3899B8;
 extern E_3899B8 *D_001D55C4_0038E5C8;
 /* localdecomp:start func_0038E5C8 */
-s32 func_0038E5C8(f32 *w, f32 *h, s32 mode) {
-    s32 r;
-    *w = 0.0f;
-    *h = 0.0f;
-    r = 0;
+/* Gets a glyph height and its vertical offset (in quarter pixels, returned in pixels) for the
+   current font: from glyph 0x41 ('A') if mode is nonzero, otherwise from the tallest glyph.
+   Returns 1 on success, else 0 with both outputs zero. */
+s32 func_0038E5C8(f32 *glyph_height, f32 *y_offset, s32 mode) {
+    s32 found;
+    *glyph_height = 0.0f;
+    *y_offset = 0.0f;
+    found = 0;
     if (D_001D55C4_0038E5C8 != 0) {
         if (mode != 0) {
-            *w = (f32)((D_001D55C4_0038E5C8[0x41].w4 >> 17) & 0x3F);
-            *h = (f32)((D_001D55C4_0038E5C8[0x41].w4 >> 9) & 0xFF) * 0.25f;
-            r = 1;
+            *glyph_height = (f32)((D_001D55C4_0038E5C8[0x41].w4 >> 17) & 0x3F);
+            *y_offset = (f32)((D_001D55C4_0038E5C8[0x41].w4 >> 9) & 0xFF) * 0.25f;
+            found = 1;
         } else {
-            s32 n = func_0038E5A8();
-            if (n > 0) {
+            s32 count = func_0038E5A8();
+            if (count > 0) {
                 s32 i;
-                u32 mx = 0;
-                for (i = 0; i < n; i++) {
-                    u32 a = (D_001D55C4_0038E5C8[i].w4 >> 17) & 0x3F;
-                    if (mx < a) {
-                        mx = a;
-                        *h = (f32)((D_001D55C4_0038E5C8[i].w4 >> 9) & 0xFF) * 0.25f;
+                u32 max_height = 0;
+                for (i = 0; i < count; i++) {
+                    u32 height = (D_001D55C4_0038E5C8[i].w4 >> 17) & 0x3F;
+                    if (max_height < height) {
+                        max_height = height;
+                        *y_offset = (f32)((D_001D55C4_0038E5C8[i].w4 >> 9) & 0xFF) * 0.25f;
                     }
                 }
-                *w = (f32)mx;
-                r = 1;
+                *glyph_height = (f32)max_height;
+                found = 1;
             }
         }
     }
-    return r;
+    return found;
 }
 /* localdecomp:end func_0038E5C8 */

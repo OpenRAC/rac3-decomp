@@ -11,22 +11,23 @@ extern void func_003D4D00(void *, s32, void *, void *, f32);
 /* localdecomp:start func_L09_003BE228 */
 extern void func_L01_00446760(void *, void *, s32, f32, void *);
 
-void func_L09_003BE228(u8 *obj) {
-    vu0_v4 v;
-    vu0_v4 w;
-    vu0_v4 u;
-    u8 buf[0x30];
-    u8 *p = *(u8 **)(obj + 0x68);
-    v = *(vu0_v4 *)(obj + 0x10);
-    w.x = func_0038D098(*(f32 *)(obj + 0xF8));
-    w.y = func_0038D0B0(*(f32 *)(obj + 0xF8));
-    w.z = 1.5f;
-    vec_add_ab(&v, &v, &w);
-    u.x = func_0038D098(*(f32 *)(obj + 0xF8)) * 3.0f;
-    u.y = func_0038D0B0(*(f32 *)(obj + 0xF8)) * 3.0f;
-    u.z = 0.5f;
-    u.w = 5627.9248f;
-    func_L01_00446760(buf, obj, 0x10001, p[0x44], &u);
-    func_003D4D00(&v, 0, obj, buf, 3.5f);
+/* Damages whatever is in a radius 3.5 sphere just ahead of the boss and pushes it forwards. */
+void func_L09_003BE228(u8 *boss) {
+    vu0_v4 position;
+    vu0_v4 offset;
+    vu0_v4 push;
+    u8 damage_info[0x30];
+    u8 *pvars = *(u8 **)(boss + 0x68);
+    position = *(vu0_v4 *)(boss + 0x10);
+    offset.x = func_0038D098(*(f32 *)(boss + 0xF8));
+    offset.y = func_0038D0B0(*(f32 *)(boss + 0xF8));
+    offset.z = 1.5f;
+    vec_add_ab(&position, &position, &offset);
+    push.x = func_0038D098(*(f32 *)(boss + 0xF8)) * 3.0f;
+    push.y = func_0038D0B0(*(f32 *)(boss + 0xF8)) * 3.0f;
+    push.z = 0.5f;
+    push.w = 5627.9248f;
+    func_L01_00446760(damage_info, boss, 0x10001, pvars[0x44], &push);
+    func_003D4D00(&position, 0, boss, damage_info, 3.5f);
 }
 /* localdecomp:end func_L09_003BE228 */

@@ -10,11 +10,8 @@ typedef struct {
 
 extern S_004903C8 D_L40_002926E0[];
 
-/* nav_node_link: Links two navigation nodes both ways in the first free neighbour slot (8 per node) with their distance. Nothing happens when either is full.
- * @param a first node index.
- * @param b second node index.
- * @param v the distance.
- */
+/* nav_node_link: links two navigation nodes both ways, with their distance, in the first free
+   neighbor slot of each (8 per node). Does nothing when either node is full. */
 void func_L40_004903C8(s32 index_a, s32 index_b, f32 distance) {
     S_004903C8 *node_a = &D_L40_002926E0[index_a];
     S_004903C8 *node_b = &D_L40_002926E0[index_b];
@@ -49,21 +46,16 @@ void func_L40_004903C8(s32 index_a, s32 index_b, f32 distance) {
 extern void func_0038CE20(void *, void *, f32);
 extern f32 func_0038CF00(void *, void *);
 
-/* points_bounding_sphere: Finds the centre and radius of a set of points: the average is the centre, the radius the farthest point from it (the centre goes to out, the radius to out +0xC).
- * Also returns the highest and lowest z.
- * @param a0 the points (16 bytes each).
- * @param a1 how many.
- * @param a2 the output (centre and radius).
- * @param a3 receives the highest z.
- * @param a4 receives the lowest z.
- */
+/* points_bounding_sphere: finds a bounding sphere of a set of points: the center is their
+   average and the radius the distance to the farthest one. Also returns the highest and lowest
+   z. The points are 16 bytes each; out receives the center, with the radius at +0xC. */
 void func_L40_004904B8(u8 *points, s32 count, u8 *out, f32 *z_max, f32 *z_min)
 {
     vu0_v4 sum;
-    u8 *pa;
+    u8 *point;
     f32 radius;
     f32 z;
-    f32 r;
+    f32 distance;
     s32 i;
 
     {
@@ -74,23 +66,23 @@ void func_L40_004904B8(u8 *points, s32 count, u8 *out, f32 *z_max, f32 *z_min)
     }
     radius = 0.0f;
     if (count > 0) {
-        u8 *q = points;
+        u8 *cursor = points;
         s32 k = count;
         do {
-            vec_add_ab(&sum, &sum, q);
-            q += 16;
+            vec_add_ab(&sum, &sum, cursor);
+            cursor += 16;
             k--;
         } while (k != 0);
     }
     func_0038CE20(&sum, &sum, 1.0f / (f32)count);
     if (count > 0) {
-        pa = points;
+        point = points;
         i = count;
         do {
-            r = func_0038CF00(&sum, pa);
-            z = *(f32 *)(pa + 8);
-            if (radius < r) {
-                radius = r;
+            distance = func_0038CF00(&sum, point);
+            z = *(f32 *)(point + 8);
+            if (radius < distance) {
+                radius = distance;
             }
             if (*z_max < z) {
                 *z_max = z;
@@ -98,7 +90,7 @@ void func_L40_004904B8(u8 *points, s32 count, u8 *out, f32 *z_max, f32 *z_min)
             if (z < *z_min) {
                 *z_min = z;
             }
-            pa += 16;
+            point += 16;
             i--;
         } while (i != 0);
     }

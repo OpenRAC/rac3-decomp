@@ -25,33 +25,36 @@ extern char D_L01_001D7270[];
 extern u8 *func_00381FF0(s32);
 extern void func_11B2E8(char *, char *, ...);
 
-void func_L01_00431150(int index, unsigned char *output)
+/* Writes the label text of map icon `icon` to `out`, filling a `%` escape: `%b` becomes the
+   amount from the item's weapon-table row. The text is cut off at the escape if nothing follows
+   it. */
+void func_L01_00431150(int icon, unsigned char *out)
 {
-    unsigned char temporary[80];
-    const unsigned char *source = func_00381FF0(D_L01_001F3FA0.rows[index].text_id);
-    unsigned char *p = temporary;
-    if (!source)
+    unsigned char insert[80];
+    const unsigned char *text = func_00381FF0(D_L01_001F3FA0.rows[icon].text_id);
+    unsigned char *p = insert;
+    if (!text)
         return;
-    while (*source && *source != '%')
-        *output++ = *source++;
-    if (!*source) {
-        *output = *source;
+    while (*text && *text != '%')
+        *out++ = *text++;
+    if (!*text) {
+        *out = *text;
         return;
     }
-    ++source;
-    if (*source == 'b') {
-        int key = D_L01_001F3FA0.rows[index].mapped_key;
-        Rec_00431150 *record = &D_L01_002C5600[D_1425C0[key]];
-        func_11B2E8((char *)temporary, D_L01_001D7268, record->amount);
+    ++text;
+    if (*text == 'b') {
+        int item = D_L01_001F3FA0.rows[icon].mapped_key;
+        Rec_00431150 *row = &D_L01_002C5600[D_1425C0[item]];
+        func_11B2E8((char *)insert, D_L01_001D7268, row->amount);
     } else {
-        func_11B2E8((char *)temporary, D_L01_001D7270);
+        func_11B2E8((char *)insert, D_L01_001D7270);
     }
-    ++source;
+    ++text;
     while (*p)
-        *output++ = *p++;
-    while (*source)
-        *output++ = *source++;
-    *output = 0;
+        *out++ = *p++;
+    while (*text)
+        *out++ = *text++;
+    *out = 0;
 }
 /* localdecomp:end func_L01_00431150 */
 
@@ -62,11 +65,11 @@ extern int D_L01_002F14B0[];
 extern int D_L01_001EFE20[];
 
 /* from rac2-decomp's func_L00_00309140 */
-void func_L01_004312D8(int a, int b) {
-    int i = D_001D545C;
-    if (i < 19) {
-        b += D_L01_002F14B0[i];
-        D_L01_001EFE20[b] = a;
+void func_L01_004312D8(int value, int slot) {
+    int level = D_001D545C;
+    if (level < 19) {
+        slot += D_L01_002F14B0[level];
+        D_L01_001EFE20[slot] = value;
     }
 }
 /* localdecomp:end func_L01_004312D8 */

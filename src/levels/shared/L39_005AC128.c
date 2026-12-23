@@ -40,39 +40,42 @@ extern void func_003C6F90(void *, s32, s32, s32, s32);
 extern void func_L39_005C1AC0(s32 a0, s32 a1, s32 a2);
 extern void func_003864C0(s32);
 
-void func_L39_005AC128(u8 *a0)
+/* Finds the environment point nearest the moby (within 20 units) and applies its settings: the
+   moby's color and +0x38 word, the sound mix, the music track and, when the point has a range,
+   the fog color and distances. */
+void func_L39_005AC128(u8 *moby)
 {
-    vu0_v4 p;
-    vu0_v4 d;
+    vu0_v4 point_pos;
+    vu0_v4 offset;
     vu0_q qa, qb;
     s32 i;
     s32 best = -1;
-    f32 bestd = 1000000.0f;
-    f32 dist;
-    f32 lo, hi;
+    f32 best_distance_sq = 1000000.0f;
+    f32 distance_sq;
+    f32 fog_near, fog_far;
 
     for (i = 0; i < D_L39_0024BFAC; i++) {
-        __asm__("lqc2 %0, %1" : "=j"(qa) : "m"(*(vu0_v4 *)(a0 + 0x10)));
-        p.x = D_L39_0024BFC0[i].x * 0.25f;
-        p.y = D_L39_0024BFC0[i].y * 0.25f;
-        p.z = D_L39_0024BFC0[i].z * 0.25f;
-        __asm__("lqc2 %0, %1" : "=j"(qb) : "m"(p));
+        __asm__("lqc2 %0, %1" : "=j"(qa) : "m"(*(vu0_v4 *)(moby + 0x10)));
+        point_pos.x = D_L39_0024BFC0[i].x * 0.25f;
+        point_pos.y = D_L39_0024BFC0[i].y * 0.25f;
+        point_pos.z = D_L39_0024BFC0[i].z * 0.25f;
+        __asm__("lqc2 %0, %1" : "=j"(qb) : "m"(point_pos));
         __asm__("vsub.xyz %0, %1, %2" : "=j"(qa) : "j"(qa), "j"(qb));
-        __asm__("sqc2 %1, %0" : "=m"(d) : "j"(qa));
-        dist = func_L01_0040E4C0(&d);
-        if (dist < bestd) {
-            bestd = dist;
+        __asm__("sqc2 %1, %0" : "=m"(offset) : "j"(qa));
+        distance_sq = func_L01_0040E4C0(&offset);
+        if (distance_sq < best_distance_sq) {
+            best_distance_sq = distance_sq;
             best = i;
         }
     }
     if (best == -1) {
         return;
     }
-    if (bestd > 400.0f) {
+    if (best_distance_sq > 400.0f) {
         return;
     }
-    func_003C6F90(a0, (D_L39_0024BFC0[best].c2 << 16) + (D_L39_0024BFC0[best].c1 << 8) | D_L39_0024BFC0[best].c0, 0, 0, 0);
-    *(s32 *)(a0 + 0x38) = D_L39_0024BFC0[best].f0;
+    func_003C6F90(moby, (D_L39_0024BFC0[best].c2 << 16) + (D_L39_0024BFC0[best].c1 << 8) | D_L39_0024BFC0[best].c0, 0, 0, 0);
+    *(s32 *)(moby + 0x38) = D_L39_0024BFC0[best].f0;
     if (D_00241128 != 2) {
         if (D_L39_0024BFC0[best].f16 != 0) {
             D_001FE020[0].fB4 = D_L39_0024BFC0[best].fA;
@@ -89,10 +92,10 @@ void func_L39_005AC128(u8 *a0)
         D_L39_0024BA64.r = D_L39_0024BFC0[best].e0;
         D_L39_0024BA64.g = D_L39_0024BFC0[best].e1;
         D_L39_0024BA64.b = D_L39_0024BFC0[best].e2;
-        lo = D_L39_0024BFC0[best].f1A * 1024.0f;
-        hi = D_L39_0024BFC0[best].f1C * 1024.0f;
-        D_L39_0024BA64.a = lo;
-        D_L39_0024BA64.b2 = hi;
+        fog_near = D_L39_0024BFC0[best].f1A * 1024.0f;
+        fog_far = D_L39_0024BFC0[best].f1C * 1024.0f;
+        D_L39_0024BA64.a = fog_near;
+        D_L39_0024BA64.b2 = fog_far;
         D_L39_0024BA64.c = D_L39_0024BFC0[best].fE;
         D_L39_0024BA74 = D_L39_0024BFC0[best].fF;
         func_003864C0(0);

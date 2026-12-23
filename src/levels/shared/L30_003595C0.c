@@ -8,17 +8,19 @@ extern u8 D_00142BC4[]; __asm__(".extern D_00142BC4, 16");
 extern u8 D_L30_001E8DC0[];
 extern s32 func_00392B20(void *, s32);
 extern s32 func_00392C78(void *);
-void func_L30_003595C0(void *a0) {
-    S_003595C0b *b = ((S_003595C0a *)a0)->p68;
-    unsigned long t;
+/* Level 32 start-up: resets the level's event state, then plays the level's opening scene unless
+   its seen bit is already set, and marks the controller as waiting for it. */
+void func_L30_003595C0(void *controller) {
+    S_003595C0b *vars = ((S_003595C0a *)controller)->p68;
+    unsigned long seen_bits;
     D_L30_001DE8FC[0] = 0;
-    b->fBC = -1;
-    b->fA0 = 0;
-    t = D_00142BC4[0];
-    if ((t >> 7) == 0) {
+    vars->fBC = -1;
+    vars->fA0 = 0;
+    seen_bits = D_00142BC4[0];
+    if ((seen_bits >> 7) == 0) {
         func_00392B20(D_L30_001E8DC0, 0x27);
         func_00392C78(D_L30_001E8DC0);
-        b->fD4 = 1;
+        vars->fD4 = 1;
     }
 }
 /* localdecomp:end func_L30_003595C0 */

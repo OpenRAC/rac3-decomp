@@ -16,29 +16,32 @@ typedef struct {
     Sub_0062B740 *sub;
 } Obj_0062B740;
 extern f32 func_003C4138(f32 *, f32, f32);
-void func_L39_0062B740(Obj_0062B740 *o, f32 a, f32 b, f32 c, f32 d) {
-    f32 t;
-    f32 v;
-    if (o->f628 < a) {
-        t = a - o->f628;
+/* Sets the hero's animation speed so that the sequence reaches a given frame position in the
+   given number of ticks, wrapping round the loop if that frame is already past; smoothing -1
+   sets the speed at once, otherwise it is approached. */
+void func_L39_0062B740(Obj_0062B740 *hero, f32 target_frame, f32 ticks, f32 scale, f32 smoothing) {
+    f32 frames_left;
+    f32 frames_per_key;
+    if (hero->f628 < target_frame) {
+        frames_left = target_frame - hero->f628;
     } else {
-        v = 2.0f;
-        if (o->w61C == 0) {
-            v = 0.5f / o->f614;
+        frames_per_key = 2.0f;
+        if (hero->w61C == 0) {
+            frames_per_key = 0.5f / hero->f614;
         }
-        t = a + (v * o->sub->tbl->info[o->sub->b67]->b16 - o->f628);
+        frames_left = target_frame + (frames_per_key * hero->sub->tbl->info[hero->sub->b67]->b16 - hero->f628);
     }
-    if (b > 0.0f) {
-        f32 w = o->f614;
-        f32 r;
-        if (o->w61C != 0) {
-            w = *o->sub->p5C;
+    if (ticks > 0.0f) {
+        f32 frame_step = hero->f614;
+        f32 speed;
+        if (hero->w61C != 0) {
+            frame_step = *hero->sub->p5C;
         }
-        r = (c * t) / (b * w);
-        if (d == -1.0f) {
-            o->f610 = r;
+        speed = (scale * frames_left) / (ticks * frame_step);
+        if (smoothing == -1.0f) {
+            hero->f610 = speed;
         } else {
-            func_003C4138(&o->f610, r, d);
+            func_003C4138(&hero->f610, speed, smoothing);
         }
     }
 }

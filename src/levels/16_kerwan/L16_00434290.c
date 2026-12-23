@@ -20,31 +20,32 @@ extern f32 func_003824E0(f32, f32);
 extern s32 func_00382498(s32, s32);
 extern u8 *func_L01_00475C60(void *, void *, s32, s32, s32, s32, f32, f32, f32, s32);
 
+/* Puffs a spinning sprite from each of two fixed points with a little random velocity and life. */
 void func_L16_00434290(void) {
-    V4_00434290 v;
-    V4_00434290 d;
-    P_00434290 p;
-    L_00434290 l;
+    V4_00434290 point;
+    V4_00434290 velocity;
+    P_00434290 params;
+    L_00434290 points;
     s32 i;
 
-    p.c0 = 0x23802020;
-    p.c1 = 0x202020;
-    p.life = 0x78;
-    p.life2 = 0x5A;
-    p.n = 5;
-    p.w = 0.6f;
-    p.spin = 0.004f;
-    p.spread = 0.002f;
-    l = D_001D6C20;
-    p.h = 0.0f;
+    params.c0 = 0x23802020;
+    params.c1 = 0x202020;
+    params.life = 0x78;
+    params.life2 = 0x5A;
+    params.n = 5;
+    params.w = 0.6f;
+    params.spin = 0.004f;
+    params.spread = 0.002f;
+    points = D_001D6C20;
+    params.h = 0.0f;
     for (i = 0; i < 2; i++) {
-        v = l.v[i];
-        func_003C4C18(&v.x, 0.15f);
-        d.x = func_003824E0(-p.spread, p.spread);
-        d.y = func_003824E0(-p.spread, p.spread);
-        d.z = func_003824E0(p.spin, p.spin + p.spin);
-        func_L01_00475C60(&v, &d, func_00382498(p.life2, p.life), 0, p.c0, p.c1,
-                          (s32)(p.w * 210000.0f), (s32)(p.h * 210000.0f), 0.0f, 1);
+        point = points.v[i];
+        func_003C4C18(&point.x, 0.15f);
+        velocity.x = func_003824E0(-params.spread, params.spread);
+        velocity.y = func_003824E0(-params.spread, params.spread);
+        velocity.z = func_003824E0(params.spin, params.spin + params.spin);
+        func_L01_00475C60(&point, &velocity, func_00382498(params.life2, params.life), 0, params.c0, params.c1,
+                          (s32)(params.w * 210000.0f), (s32)(params.h * 210000.0f), 0.0f, 1);
     }
 }
 /* localdecomp:end func_L16_00434290 */

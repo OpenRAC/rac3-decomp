@@ -1,20 +1,23 @@
 #include "common.h"
 
 /* localdecomp:start func_L39_0055D7F8 */
-s32 func_L39_0055D7F8(u8 *a) {
-    return *(s16 *)(a + 0xAA) == 0x107e;
+/* Returns 1 when the moby's class is 0x107E. */
+s32 func_L39_0055D7F8(u8 *moby) {
+    return *(s16 *)(moby + 0xAA) == 0x107e;
 }
 /* localdecomp:end func_L39_0055D7F8 */
 
 /* localdecomp:start func_L39_0055D808 */
-s32 func_L39_0055D808(u8 *a0) {
-    return *(s16 *)(a0 + 0xAA) == 0xCBE;
+/* Returns 1 when the moby's class is 0xCBE (Base Light). */
+s32 func_L39_0055D808(u8 *moby) {
+    return *(s16 *)(moby + 0xAA) == 0xCBE;
 }
 /* localdecomp:end func_L39_0055D808 */
 
 /* localdecomp:start func_L39_0055D818 */
-s32 func_L39_0055D818(u8 *a0) {
-    return *(s16 *)(a0 + 0xAA) == 0x1A47;
+/* Returns 1 when the moby's class is 0x1A47 (Siege node column). */
+s32 func_L39_0055D818(u8 *moby) {
+    return *(s16 *)(moby + 0xAA) == 0x1A47;
 }
 /* localdecomp:end func_L39_0055D818 */
 
@@ -78,30 +81,32 @@ extern void func_L39_005F2FF8(void *, s32);
 extern s32 func_L39_0055D808(u8 *);
 extern s32 func_L39_0055D818(u8 *);
 
-void func_L39_0055D828(S_0055D828 *s) {
-    P_0055D828 *p = s->p24;
-    Q_0055D828 *q = s->p68;
-    s32 t;
-    R_0055D828 *r = (R_0055D828 *)((u8 *)q + 0x200);
+/* Puts a turret back to its fresh state: shows the base, hides the head, stops their sounds,
+   clears the target and damage slot, restores health and schedules the next think in 50 frames. */
+void func_L39_0055D828(S_0055D828 *turret) {
+    P_0055D828 *pclass = turret->p24;
+    Q_0055D828 *vars = turret->p68;
+    s32 next_think;
+    R_0055D828 *target = (R_0055D828 *)((u8 *)vars + 0x200);
 
-    s->h34 &= 0xFFBE;
-    s->h34 |= p->h44 & 0x1000;
-    s->w98 = p->w10;
-    q->p258->h34 |= 0x41;
-    q->p258->h34 &= 0xEFFF;
-    q->p258->w98 = 0;
-    func_L39_005F2FF8(q->p258, 1);
-    s->bA8 = 0xFF;
-    r->w4 = 0;
-    t = D_L39_0024112C + 0x32;
-    r->w8 = D_001A5DF8[0];
-    q->w200 = 0xFFFFFFFF;
-    q->w224 = t;
-    q->w220 = 0;
-    q->f30 = q->h34;
-    if (q->w24C >= 0) {
-        if (func_L39_0055D808(D_L39_0024BF5C_0055D828 + (q->w24C << 8)) == 0) {
-            func_L39_0055D818(D_L39_0024BF5C_0055D828 + (q->w24C << 8));
+    turret->h34 &= 0xFFBE;
+    turret->h34 |= pclass->h44 & 0x1000;
+    turret->w98 = pclass->w10;
+    vars->p258->h34 |= 0x41;
+    vars->p258->h34 &= 0xEFFF;
+    vars->p258->w98 = 0;
+    func_L39_005F2FF8(vars->p258, 1);
+    turret->bA8 = 0xFF;
+    target->w4 = 0;
+    next_think = D_L39_0024112C + 0x32;
+    target->w8 = D_001A5DF8[0];
+    vars->w200 = 0xFFFFFFFF;
+    vars->w224 = next_think;
+    vars->w220 = 0;
+    vars->f30 = vars->h34;
+    if (vars->w24C >= 0) {
+        if (func_L39_0055D808(D_L39_0024BF5C_0055D828 + (vars->w24C << 8)) == 0) {
+            func_L39_0055D818(D_L39_0024BF5C_0055D828 + (vars->w24C << 8));
         }
     }
 }
@@ -142,66 +147,68 @@ extern void func_L39_0055D828(struct S_0055D828 *);
 extern void func_L01_004450F0(void *, s32, s32);
 extern void func_003C3A10(void *, s32, s32, s32);
 
-void func_L39_0055D948(s32 id) {
-    u16 *p;
-    u8 idx;
-    Obj_0055D948 *obj;
-    Aux_0055D948 *aux;
+/* Restores the turrets of one moby group: hides each and its head, then resets it and returns it
+   to its idle state, or leaves it waiting in state 9 while something occupies its spot. */
+void func_L39_0055D948(s32 group) {
+    u16 *entry;
+    u8 group_byte;
+    Obj_0055D948 *turret;
+    Aux_0055D948 *vars;
 
-    if (id == 0xFF) {
+    if (group == 0xFF) {
         return;
     }
-    p = D_L39_002927E0[id];
-    idx = id;
-    if (idx == 0xFF) {
+    entry = D_L39_002927E0[group];
+    group_byte = group;
+    if (group_byte == 0xFF) {
         return;
     }
-    if (D_L39_0024BF98_b < id) {
+    if (D_L39_0024BF98_b < group) {
         return;
     }
-    if (p == 0) {
+    if (entry == 0) {
         return;
     }
     do {
-        obj = (Obj_0055D948 *)((u8 *)D_L39_0024BF5C + ((*p & 0x7FFF) << 8));
-        if (obj == 0) {
+        turret = (Obj_0055D948 *)((u8 *)D_L39_0024BF5C + ((*entry & 0x7FFF) << 8));
+        if (turret == 0) {
             return;
         }
-        obj->f34 = (obj->f34 | 0x41) & 0xEFFF;
-        obj->f98 = 0;
-        aux = (Aux_0055D948 *)obj->f68;
-        func_L39_005F2FF8(obj, 1);
-        if (aux->f258 != 0) {
-            aux->f258->f34 |= 0x41;
-            aux->f258->f34 &= 0xEFFF;
-            aux->f258->f98 = 0;
-            func_L39_005F2FF8(aux->f258, 1);
+        turret->f34 = (turret->f34 | 0x41) & 0xEFFF;
+        turret->f98 = 0;
+        vars = (Aux_0055D948 *)turret->f68;
+        func_L39_005F2FF8(turret, 1);
+        if (vars->f258 != 0) {
+            vars->f258->f34 |= 0x41;
+            vars->f258->f34 &= 0xEFFF;
+            vars->f258->f98 = 0;
+            func_L39_005F2FF8(vars->f258, 1);
         }
-        if (func_003D4D00((u8 *)obj + 0x10, 1, 0, 0, 0.75f) == 0) {
-            func_L39_0055D828((struct S_0055D828 *)obj);
-            if (aux->f230 != 0) {
-                func_L01_004450F0(obj, 3, -1);
+        if (func_003D4D00((u8 *)turret + 0x10, 1, 0, 0, 0.75f) == 0) {
+            func_L39_0055D828((struct S_0055D828 *)turret);
+            if (vars->f230 != 0) {
+                func_L01_004450F0(turret, 3, -1);
             } else {
-                if (obj->f43 != 0) {
-                    func_003C3A10(obj, 0, 0, 1);
+                if (turret->f43 != 0) {
+                    func_003C3A10(turret, 0, 0, 1);
                 }
-                obj->f48 = 1.0f;
-                func_L01_004450F0(obj, 1, -1);
+                turret->f48 = 1.0f;
+                func_L01_004450F0(turret, 1, -1);
             }
         } else {
-            func_L01_004450F0(obj, 9, -1);
+            func_L01_004450F0(turret, 9, -1);
         }
-        p++;
-        if (idx == 0xFF) {
+        entry++;
+        if (group_byte == 0xFF) {
             break;
         }
-        if (D_L39_0024BF98 < id) {
+        if (D_L39_0024BF98 < group) {
             break;
         }
-        if (p == 0) {
+        if (entry == 0) {
             break;
         }
-    } while ((s16)p[-1] >= 0 || p == D_L39_002927E0[id]);
+    } while ((s16)entry[-1] >= 0 || entry == D_L39_002927E0[group]);
 }
 /* localdecomp:end func_L39_0055D948 */
 
@@ -232,28 +239,31 @@ extern T_0055DB18 *D_L39_00352B4C[];
 extern s32 func_L39_0055D808(u8 *);
 extern s32 func_L39_0055D818(u8 *);
 
-s32 func_L39_0055DB18(S_0055DB18 *self)
+/* Returns the team of a turret from the moby it is linked to (pvars +0x24C): a Base Light's
+   fixed team or a Siege node column's owner, or -1 with no usable link. */
+s32 func_L39_0055DB18(S_0055DB18 *vars)
 {
-    s32 r = -1;
-    if (self->f24C >= 0) {
-        if (func_L39_0055D808((u8 *)&D_L39_0024BF5C[self->f24C])) {
-            r = D_L39_00352B4C[0]->w88[D_L39_0024BF5C[self->f24C].f68->f1C];
-        } else if (func_L39_0055D818((u8 *)&D_L39_0024BF5C[self->f24C])) {
-            r = D_L39_00352B4C[0]->wA8[D_L39_0024BF5C[self->f24C].f68->f2C];
+    s32 team = -1;
+    if (vars->f24C >= 0) {
+        if (func_L39_0055D808((u8 *)&D_L39_0024BF5C[vars->f24C])) {
+            team = D_L39_00352B4C[0]->w88[D_L39_0024BF5C[vars->f24C].f68->f1C];
+        } else if (func_L39_0055D818((u8 *)&D_L39_0024BF5C[vars->f24C])) {
+            team = D_L39_00352B4C[0]->wA8[D_L39_0024BF5C[vars->f24C].f68->f2C];
         }
     }
-    return r;
+    return team;
 }
 /* localdecomp:end func_L39_0055DB18 */
 
 /* localdecomp:start func_L39_0055DBE8 */
 extern s32 func_L39_0066DCC8(s32 a0, s32 a1, s32 a2, s32 a3);
 extern void func_L39_00662AA0(s32 a0, void *a1, s32 a2);
-void func_L39_0055DBE8(s32 a0, s32 a1) {
-    s32 x;
-    s32 r = func_L39_0066DCC8(a0, 0, 0, 250);
-    x = a1;
-    func_L39_00662AA0(r, &x, 4);
+/* Queues a type 0 guber event on the moby carrying a target UID, 250 ticks ahead. */
+void func_L39_0055DBE8(s32 turret, s32 target_uid) {
+    s32 payload;
+    s32 event = func_L39_0066DCC8(turret, 0, 0, 250);
+    payload = target_uid;
+    func_L39_00662AA0(event, &payload, 4);
 }
 /* localdecomp:end func_L39_0055DBE8 */
 
@@ -267,26 +277,30 @@ typedef struct {
 extern S_55D1B8 *func_L39_0066DD30(s32 a0, s32 a1, s32 a2);
 extern void func_L39_006626E8(S_55D1B8 *p);
 
-void func_L39_0055DC30(s32 a0) {
-    S_55D1B8 *p;
-    ((void (*)(s32 a0, s32 a1, s32 a2, s32 a3))func_L39_0066DCC8)(a0, 1, 0, 250);
-    p = func_L39_0066DD30(a0, 2, 0);
-    if (p != 0 && p->b55 != 0) {
-        func_L39_006626E8(p);
+/* Queues a type 1 guber event on the moby (the turret's destroyed event), then handles and drops
+   a pending type 2 event when it carries data. */
+void func_L39_0055DC30(s32 turret) {
+    S_55D1B8 *pending;
+    ((void (*)(s32 turret, s32 a1, s32 a2, s32 a3))func_L39_0066DCC8)(turret, 1, 0, 250);
+    pending = func_L39_0066DD30(turret, 2, 0);
+    if (pending != 0 && pending->b55 != 0) {
+        func_L39_006626E8(pending);
     }
 }
 /* localdecomp:end func_L39_0055DC30 */
 
 /* localdecomp:start func_L39_0055DC90 */
 extern S_55D1B8 *func_L39_0066DD30(s32 a0, s32 a1, s32 a2);
-s32 func_L39_0055DC90(s32 a0) {
-    return ((s32 (*)(s32, s32, s32))func_L39_0066DD30)(a0, 0, 0) != 0;
+/* Returns 1 when a type 0 guber event is queued for the moby. */
+s32 func_L39_0055DC90(s32 moby) {
+    return ((s32 (*)(s32, s32, s32))func_L39_0066DD30)(moby, 0, 0) != 0;
 }
 /* localdecomp:end func_L39_0055DC90 */
 
 /* localdecomp:start func_L39_0055DCB8 */
 extern S_55D1B8 *func_L39_0066DD30(s32 a0, s32 a1, s32 a2);
-s32 func_L39_0055DCB8(s32 a0) {
-    return ((s32 (*)(s32, s32, s32))func_L39_0066DD30)(a0, 1, 0) != 0;
+/* Returns 1 when a type 1 guber event is queued for the moby. */
+s32 func_L39_0055DCB8(s32 moby) {
+    return ((s32 (*)(s32, s32, s32))func_L39_0066DD30)(moby, 1, 0) != 0;
 }
 /* localdecomp:end func_L39_0055DCB8 */

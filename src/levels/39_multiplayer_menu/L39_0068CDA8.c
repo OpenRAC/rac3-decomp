@@ -48,52 +48,56 @@ typedef struct {
     void *items[0x60];
 } M_0068CDA8;
 
-static __inline__ void *item_0068CDA8(void *it, s32 name, f32 x, f32 y, f32 w, f32 h) {
-    ((H_0068CDA8 *)it)->type = 0;
-    func_L39_0068CD28((u8 *)it, name, x, y, w, h);
-    return it;
+/* Constructs a menu item of type 0 with its text and rectangle (func_L39_0068CD28) and returns
+   it. */
+static __inline__ void *item_0068CDA8(void *item, s32 text, f32 x, f32 y, f32 width, f32 height) {
+    ((H_0068CDA8 *)item)->type = 0;
+    func_L39_0068CD28((u8 *)item, text, x, y, width, height);
+    return item;
 }
 
-static __inline__ T_0068CDA8 *text_0068CDA8(T_0068CDA8 *it, s32 s, f32 x, f32 y, f32 w, f32 h) {
-    item_0068CDA8(it, s, x, y, w, h);
-    it->h.type = 7;
-    if (s != 0) {
-        func_00120D28((s32)it->text, s, 0x4F);
-        it->text[0x4F] = 0;
+/* Constructs a text row item (type 7) and copies the string into it, at most 0x4F characters (an
+   empty string when the pointer is 0); returns the item. */
+static __inline__ T_0068CDA8 *text_0068CDA8(T_0068CDA8 *item, s32 text, f32 x, f32 y, f32 width, f32 height) {
+    item_0068CDA8(item, text, x, y, width, height);
+    item->h.type = 7;
+    if (text != 0) {
+        func_00120D28((s32)item->text, text, 0x4F);
+        item->text[0x4F] = 0;
     } else {
-        it->text[0] = 0;
+        item->text[0] = 0;
     }
-    return it;
+    return item;
 }
 
 void *func_L39_0068CDA8(void *menu)
 {
     T_0068CDA8 row0, row1, row2, row3, row4, row5;
     M_0068CDA8 item_table;
-    T_0068CDA8 *p1, *p2, *p3, *p4, *p5;
+    T_0068CDA8 *row1_item, *row2_item, *row3_item, *row4_item, *row5_item;
     M_0068CDA8 *table;
-    f32 x, y, w;
+    f32 x, y, width;
 
     func_L39_00688388(menu);
     x = D_001DC480_sda;
     y = D_001DC484_sda + (D_001DC48C_sda - D_001DC490_sda) * -3.5f * 0.125f;
-    w = D_001DC488_sda - (D_001DC490_sda + D_001DC490_sda);
+    width = D_001DC488_sda - (D_001DC490_sda + D_001DC490_sda);
     *(void **)((u8 *)menu + 0x60) = D_L39_0047C520;
     *(void **)((u8 *)menu + 0x2A4) = (u8 *)menu + 0x2C4;
-    text_0068CDA8(&row0, (s32)D_00247BC0, x, y, w, 0.05f);
-    p1 = text_0068CDA8(&row1, (s32)D_00247BC0, D_001DC480_sda,
+    text_0068CDA8(&row0, (s32)D_00247BC0, x, y, width, 0.05f);
+    row1_item = text_0068CDA8(&row1, (s32)D_00247BC0, D_001DC480_sda,
                   D_001DC484_sda + (D_001DC48C_sda - D_001DC490_sda) * -2.5f * 0.125f,
                   D_001DC488_sda - (D_001DC490_sda + D_001DC490_sda), 0.05f);
-    p2 = text_0068CDA8(&row2, (s32)D_00247BC0, D_001DC480_sda,
+    row2_item = text_0068CDA8(&row2, (s32)D_00247BC0, D_001DC480_sda,
                   D_001DC484_sda + (D_001DC48C_sda - D_001DC490_sda) * -1.5f * 0.125f,
                   D_001DC488_sda - (D_001DC490_sda + D_001DC490_sda), 0.05f);
-    p3 = text_0068CDA8(&row3, (s32)D_00247BC0, D_001DC480_sda,
+    row3_item = text_0068CDA8(&row3, (s32)D_00247BC0, D_001DC480_sda,
                   D_001DC484_sda + (D_001DC48C_sda - D_001DC490_sda) * -0.5f * 0.125f,
                   D_001DC488_sda - (D_001DC490_sda + D_001DC490_sda), 0.05f);
-    p4 = text_0068CDA8(&row4, (s32)D_00247BC0, D_001DC480_sda,
+    row4_item = text_0068CDA8(&row4, (s32)D_00247BC0, D_001DC480_sda,
                   D_001DC484_sda + (D_001DC48C_sda - D_001DC490_sda) * 0.5f * 0.125f,
                   D_001DC488_sda - (D_001DC490_sda + D_001DC490_sda), 0.05f);
-    p5 = text_0068CDA8(&row5, (s32)D_00247BC0, D_001DC480_sda,
+    row5_item = text_0068CDA8(&row5, (s32)D_00247BC0, D_001DC480_sda,
                   D_001DC484_sda + (D_001DC48C_sda - D_001DC490_sda) * 1.5f * 0.125f,
                   D_001DC488_sda - (D_001DC490_sda + D_001DC490_sda), 0.05f);
 
@@ -106,11 +110,11 @@ void *func_L39_0068CDA8(void *menu)
     table->h.w = 1.0f;
     table->h.h = 1.0f;
     item_table.items[0] = &row0;
-    item_table.items[1] = p1;
-    item_table.items[2] = p2;
-    item_table.items[3] = p3;
-    item_table.items[4] = p4;
-    item_table.items[5] = p5;
+    item_table.items[1] = row1_item;
+    item_table.items[2] = row2_item;
+    item_table.items[3] = row3_item;
+    item_table.items[4] = row4_item;
+    item_table.items[5] = row5_item;
     item_table.count = 6;
     func_L39_00689670(menu, table);
     return menu;

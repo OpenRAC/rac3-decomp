@@ -29,32 +29,34 @@ extern s32 D_001D96D0;
 extern s32 func_003E7118();
 extern void func_003E7108();
 /* localdecomp:start func_003EDDA0 */
-s32 func_003EDDA0(S_3E7EC8 *a, s32 key) {
-    T_003E8838 *self = (T_003E8838 *)a;
-    S_003E8838 *q;
-    S_003E8838 *p;
-    void *t;
-    s32 v;
-    s32 i, cnt;
-    s32 *slot;
-    p = D_001DA938_003EDDA0;
-    if (p->x4) q = p;
-    else q = (S_003E8838 *)func_003E6C08(p);
-    t = (void *)func_003E6378(func_003E6DE8(q), key);
-    if (t == 0 || (*(s32 (**)(void *, s32))((u8 *)(*(void **)((u8 *)t + 8)) + 0x10))(t, D_001D96D0) == 0) t = 0;
-    v = (s32)t;
-    if (v == 0) return 0;
-    cnt = 0;
-    for (i = 0; i < self->x2C->n; i++) {
-        if (*(s32 *)((i << 2) + (s32)self->x2C) == v) cnt++;
+/* Adds the element with the given id to a container, taking a reference. Returns 1 when added; 0
+   if the element does not exist, is already a child or the container holds 16. */
+s32 func_003EDDA0(S_3E7EC8 *element, s32 child_id) {
+    T_003E8838 *container = (T_003E8838 *)element;
+    S_003E8838 *ready_manager;
+    S_003E8838 *manager;
+    void *found;
+    s32 child;
+    s32 i, matches;
+    s32 *entry;
+    manager = D_001DA938_003EDDA0;
+    if (manager->x4) ready_manager = manager;
+    else ready_manager = (S_003E8838 *)func_003E6C08(manager);
+    found = (void *)func_003E6378(func_003E6DE8(ready_manager), child_id);
+    if (found == 0 || (*(s32 (**)(void *, s32))((u8 *)(*(void **)((u8 *)found + 8)) + 0x10))(found, D_001D96D0) == 0) found = 0;
+    child = (s32)found;
+    if (child == 0) return 0;
+    matches = 0;
+    for (i = 0; i < container->x2C->n; i++) {
+        if (*(s32 *)((i << 2) + (s32)container->x2C) == child) matches++;
     }
-    if (cnt != 0) return 0;
-    if (self->x2C->n < 16) {
-        slot = (s32 *)((self->x2C->n << 2) + (s32)self->x2C);
-        if (*slot != 0) func_003E7118(*slot);
-        *slot = v;
-        if (v != 0) func_003E7108(v);
-        self->x2C->n = self->x2C->n + 1;
+    if (matches != 0) return 0;
+    if (container->x2C->n < 16) {
+        entry = (s32 *)((container->x2C->n << 2) + (s32)container->x2C);
+        if (*entry != 0) func_003E7118(*entry);
+        *entry = child;
+        if (child != 0) func_003E7108(child);
+        container->x2C->n = container->x2C->n + 1;
         return 1;
     }
     return 0;
@@ -65,14 +67,15 @@ s32 func_003EDDA0(S_3E7EC8 *a, s32 key) {
 extern s32 func_003E7118();
 typedef struct { s32 a[0x12]; s32 x48; } S_E8;
 typedef struct { u8 p[0x2C]; S_E8 *x2C; } T_E8;
-void func_003EDED8(T_E8 *a0) {
+/* Releases every child of a container and empties its entries; the count is left as it was. */
+void func_003EDED8(T_E8 *container) {
     s32 i;
-    for (i = 0; i < a0->x2C->x48; i++) {
-        s32 *p = (s32 *)((u8 *)(i << 2) + (s32)a0->x2C);
-        if (*p != 0) {
-            func_003E7118(*p);
+    for (i = 0; i < container->x2C->x48; i++) {
+        s32 *entry = (s32 *)((u8 *)(i << 2) + (s32)container->x2C);
+        if (*entry != 0) {
+            func_003E7118(*entry);
         }
-        *p = 0;
+        *entry = 0;
     }
 }
 /* localdecomp:end func_003EDED8 */
@@ -85,33 +88,35 @@ void **func_003E6CC0(s32 *, s32);
 /* localdecomp:start func_003EDF58 */
 /* func_003F2388 is operator new (size, heap): under the name malloc gcc knows its result aliases nothing */
 extern void *malloc(s32, s32) __asm__("func_003F2388");
-s32 func_003EDF58(T_3E89F0 *p) {
-    S_003E8838 *q;
-    void **t;
-    O_3E89F0 *o;
+/* Constructs a container element: the base element plus a child list from the GUI's heap
+   covering the whole rectangle, with clipping off. Returns the element. */
+s32 func_003EDF58(T_3E89F0 *element) {
+    S_003E8838 *manager;
+    void **heap;
+    O_3E89F0 *list;
     s32 i;
-    s32 **w;
-    func_003ED988((O_3E8420 *)p);
-    p->f8 = &D_001D9708;
-    if (D_001DA938_003EDDA0->x4 != 0) q = D_001DA938_003EDDA0;
-    else q = (S_003E8838 *)func_003E6C08(D_001DA938_003EDDA0);
-    t = func_003E6CC0((s32 *)q, 1);
-    if (t != 0) {
-        o = (O_3E89F0 *)malloc(0x60, ((VT_3E89F0 *)*t)->f8(t, 0x60));
-        w = o->arr;
+    s32 **entry;
+    func_003ED988((O_3E8420 *)element);
+    element->f8 = &D_001D9708;
+    if (D_001DA938_003EDDA0->x4 != 0) manager = D_001DA938_003EDDA0;
+    else manager = (S_003E8838 *)func_003E6C08(D_001DA938_003EDDA0);
+    heap = func_003E6CC0((s32 *)manager, 1);
+    if (heap != 0) {
+        list = (O_3E89F0 *)malloc(0x60, ((VT_3E89F0 *)*heap)->f8(heap, 0x60));
+        entry = list->arr;
         i = 15;
-        do { *w++ = 0; } while (--i != -1);
-        p->x2C = o;
-        o->x40 = 0;
-        o->x54 = 0;
-        o->x5C = 1.0f;
-        o->x50 = 0;
-        o->x44 = 0;
-        o->x58 = 1.0f;
-        o->x48 = 0;
-        func_003EE160(p, 1, 0);
+        do { *entry++ = 0; } while (--i != -1);
+        element->x2C = list;
+        list->x40 = 0;
+        list->x54 = 0;
+        list->x5C = 1.0f;
+        list->x50 = 0;
+        list->x44 = 0;
+        list->x58 = 1.0f;
+        list->x48 = 0;
+        func_003EE160(element, 1, 0);
     }
-    return (s32)p;
+    return (s32)element;
 }
 /* localdecomp:end func_003EDF58 */
 
@@ -126,43 +131,46 @@ extern s32 *func_003E6C08();
 extern s32 **func_003E6CC0_003EE038();
 extern s32 func_003E7118();
 /* localdecomp:start func_003EE038 */
-void func_003EE038(T_3E8AD0 *p, s32 flags) {
-    O_3E8AD0 *a, *b;
-    s32 *q;
-    s32 **t;
-    s32 **w;
-    p->f8 = D_001D9708;
-    func_003EDED8(p);
-    a = p->x2C;
-    if (a->x44 != 0) func_003E7118(a->x44);
-    a->x44 = 0;
-    b = p->x2C;
-    if (b->x44 != 0) func_003E7118(b->x44);
-    b->x44 = 0;
-    if (b->arr != 0) {
-        w = b->arr + 16;
-        if (b->arr != w) {
+/* Destroys a container: releases its children and the other reference it holds (+0x44 of the
+   child list), returns the list to the GUI's heap and, if bit 0 of flags is set, frees the
+   element. */
+void func_003EE038(T_3E8AD0 *element, s32 flags) {
+    O_3E8AD0 *list, *list_again;
+    s32 *manager;
+    s32 **heap;
+    s32 **entry;
+    element->f8 = D_001D9708;
+    func_003EDED8(element);
+    list = element->x2C;
+    if (list->x44 != 0) func_003E7118(list->x44);
+    list->x44 = 0;
+    list_again = element->x2C;
+    if (list_again->x44 != 0) func_003E7118(list_again->x44);
+    list_again->x44 = 0;
+    if (list_again->arr != 0) {
+        entry = list_again->arr + 16;
+        if (list_again->arr != entry) {
             do {
-                w--;
-                if (*w) func_003E7118(*w);
-                *w = 0;
-            } while (b->arr != w);
+                entry--;
+                if (*entry) func_003E7118(*entry);
+                *entry = 0;
+            } while (list_again->arr != entry);
         }
     }
     {
-        S_3E8AD0 *d = D_001DA938_003EE038;
-        if (d->f4 != 0) {
-            q = (s32 *)d;
+        S_3E8AD0 *gui_manager = D_001DA938_003EE038;
+        if (gui_manager->f4 != 0) {
+            manager = (s32 *)gui_manager;
         } else {
-            q = func_003E6C08(d);
+            manager = func_003E6C08(gui_manager);
         }
     }
-    t = func_003E6CC0_003EE038(q, 1);
-    if (t != 0) {
-        ((VT_3E8AD0 *)*t)->fC(t, p->x2C);
-        p->x2C = 0;
+    heap = func_003E6CC0_003EE038(manager, 1);
+    if (heap != 0) {
+        ((VT_3E8AD0 *)*heap)->fC(heap, element->x2C);
+        element->x2C = 0;
     }
-    p->f8 = D_001D9670_003EE038;
-    if (flags & 1) func_003F2380(p);
+    element->f8 = D_001D9670_003EE038;
+    if (flags & 1) func_003F2380(element);
 }
 /* localdecomp:end func_003EE038 */

@@ -334,13 +334,15 @@ typedef struct { s32 pad0; s32 f4; s32 f8; s32 fc; s32 f10; void *f14; } S_00123
 extern s32 D_0013DC8C[];
 extern u8 D_00150AD8[];
 extern s32 func_0011EE20(void *);
+/* Creates the file I/O semaphore (initial and maximum count 1) on first use and stores its id in
+   D_0013DC8C; does nothing once the id is no longer -1. */
 void func_00123080(void) {
-    S_00123080 s;
+    S_00123080 sema_param;
     if (D_0013DC8C[0] == -1) {
-        s.f8 = 1;
-        s.f4 = 1;
-        s.f14 = D_00150AD8;
-        D_0013DC8C[0] = func_0011EE20(&s);
+        sema_param.f8 = 1;
+        sema_param.f4 = 1;
+        sema_param.f14 = D_00150AD8;
+        D_0013DC8C[0] = func_0011EE20(&sema_param);
     }
 }
 /* localdecomp:end func_00123080 */

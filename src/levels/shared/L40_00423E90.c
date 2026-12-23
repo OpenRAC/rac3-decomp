@@ -54,19 +54,18 @@ extern void func_L40_003DA6A8(s32, u8 *);
 extern s32 func_L39_00648840(void *, s32);
 extern void func_L39_00648960(void *, s32);
 
-/* pickup_give_to_player: Gives a pickup's content to a player. For a weapon pickup it adds the weapon's ammo (func_L39_00673540) and writes the new count in the scrambled field; for the health pickup it raises health to the maximum and shows a hint;
- * it plays the pickup sound for the local console. Returns 0 when the player is dead or cannot take it.
- * The static decoders read values the game keeps scrambled in the player struct (+0x19E4, +0x19E6, +0x2476, +0x2554).
- * @param a0 the pickup moby.
- * @param r the player.
- * @return 1 when given.
- */
+/* Gives a pickup's content to a player. For a weapon pickup it adds the weapon's ammo
+   (func_L39_00673540) and writes the new count in the scrambled field; for the health pickup it
+   raises health to the maximum and shows a hint. It plays the pickup sound for the local
+   console. The static decoders read values the game keeps scrambled in the player struct
+   (+0x19E4, +0x19E6, +0x2476, +0x2554). @param pickup the pickup moby @param player the player
+   @return 1 when given, 0 when the player is missing or dead */
 s32 func_L40_00423E90(u8 *pickup, u8 *player) {
     V_00423E90 *pvar = *(V_00423E90 **)(pickup + 0x68);
-    f32 f;
-    f32 g;
+    f32 health;
+    f32 max_health;
     u32 x;
-    s16 ok;
+    s16 is_alive;
 
     if (player != 0) {
     f32 zero = 0.0f;
@@ -76,7 +75,7 @@ s32 func_L40_00423E90(u8 *pickup, u8 *player) {
         s32 n, k, m, i;
         u8 *d;
         if (*q == 0) {
-            f = zero;
+            health = zero;
         } else {
             n = *q;
             k = ((u32)q - n) & 7;
@@ -87,11 +86,11 @@ s32 func_L40_00423E90(u8 *pickup, u8 *player) {
             }
             buf.w[0] ^= (u32)q;
             buf.w[1] ^= buf.w[0];
-            f = buf.f[1];
+            health = buf.f[1];
         }
     }
-    ok = zero < f;
-    if ((u8)ok) {
+    is_alive = zero < health;
+    if ((u8)is_alive) {
     {
         u8 *q = player + 0x19E6;
         Buf_00423E90 buf;
@@ -114,12 +113,12 @@ s32 func_L40_00423E90(u8 *pickup, u8 *player) {
     }
     if ((x ^ 20) != 0) {
     if ((*(u32 *)player >> 28) == D_001A5CD0.w8) {
-        s32 h = func_L39_005F3488(1, 0, pickup, 0x1ABA);
+        s32 sound_handle = func_L39_005F3488(1, 0, pickup, 0x1ABA);
         {
-            Buf_00423E90 fx;
-            fx.q = 0;
-            fx.f[2] = 0.5f;
-            func_L39_005F3718(h, &fx);
+            Buf_00423E90 sound_offset;
+            sound_offset.q = 0;
+            sound_offset.f[2] = 0.5f;
+            func_L39_005F3718(sound_handle, &sound_offset);
         }
     }
     if (func_L40_004224E0(pickup)) {
@@ -134,26 +133,26 @@ s32 func_L40_00423E90(u8 *pickup, u8 *player) {
         }
         {
             u8 *q;
-            s16 vv;
+            s16 ammo;
             u8 *hk;
             Buf_00423E90 buf;
             u32 key;
-            s32 k, m, j, tt;
+            s32 k, m, j, swap;
             u8 *dp;
 
             q = (u8 *)(pvar->w7C + (u32)player); q += 0x1A52;
-            vv = weapon_row->h1E;
+            ammo = weapon_row->h1E;
             hk = q;
             if (*q == 0) {
                 *q = ++D_L40_003AA040[0];
             } else {
-                tt = *q;
+                swap = *q;
                 *q = D_L40_003AA041[0];
-                D_L40_003AA041[0] = tt;
+                D_L40_003AA041[0] = swap;
             }
             key = ((u32 *)D_L40_003AA040)[((u32)hk * D_L40_00247EC8) % 418];
             k = ((u32)q - *q) & 7;
-            buf.h[2] = vv;
+            buf.h[2] = ammo;
             buf.w[0] = (u32)q ^ key;
             buf.w[1] = ((buf.w[1] & 0xFFFF) | (buf.w[1] << 16)) ^ key;
             m = *q + 1;
@@ -184,26 +183,26 @@ s32 func_L40_00423E90(u8 *pickup, u8 *player) {
         }
         {
             u8 *q;
-            s16 vv;
+            s16 ammo;
             u8 *hk;
             Buf_00423E90 buf;
             u32 key;
-            s32 k, m, j, tt;
+            s32 k, m, j, swap;
             u8 *dp;
 
             q = (u8 *)(pvar->w80 + (u32)player); q += 0x1A52;
-            vv = weapon_row->h1E;
+            ammo = weapon_row->h1E;
             hk = q;
             if (*q == 0) {
                 *q = ++D_L40_003AA040[0];
             } else {
-                tt = *q;
+                swap = *q;
                 *q = D_L40_003AA041[0];
-                D_L40_003AA041[0] = tt;
+                D_L40_003AA041[0] = swap;
             }
             key = ((u32 *)D_L40_003AA040)[((u32)hk * D_L40_00247EC8) % 418];
             k = ((u32)q - *q) & 7;
-            buf.h[2] = vv;
+            buf.h[2] = ammo;
             buf.w[0] = (u32)q ^ key;
             buf.w[1] = ((buf.w[1] & 0xFFFF) | (buf.w[1] << 16)) ^ key;
             m = *q + 1;
@@ -233,7 +232,7 @@ s32 func_L40_00423E90(u8 *pickup, u8 *player) {
             s32 n, k, m, i;
             u8 *d;
             if (*q == 0) {
-                g = 0.0f;
+                max_health = 0.0f;
             } else {
                 n = *q;
                 k = ((u32)q - n) & 7;
@@ -244,7 +243,7 @@ s32 func_L40_00423E90(u8 *pickup, u8 *player) {
                 }
                 buf.w[0] ^= (u32)q;
                 buf.w[1] ^= buf.w[0];
-                g = buf.f[1];
+                max_health = buf.f[1];
             }
         }
         {
@@ -252,19 +251,19 @@ s32 func_L40_00423E90(u8 *pickup, u8 *player) {
             u8 *hk = q;
             Buf_00423E90 buf;
             u32 key;
-            s32 k, m, i, tt;
+            s32 k, m, i, swap;
             u8 *d;
             if (*q == 0) {
                 *q = ++D_L40_003BFE20[0];
             } else {
-                tt = *q;
+                swap = *q;
                 *q = D_L40_003BFE21[0];
-                D_L40_003BFE21[0] = tt;
+                D_L40_003BFE21[0] = swap;
             }
             key = ((u32 *)D_L40_003BFE20)[((u32)hk * D_L40_00247EC8) % 510];
             k = ((u32)q - *q) & 7;
             buf.w[0] = (u32)q ^ key;
-            buf.f[1] = g;
+            buf.f[1] = max_health;
             buf.w[1] ^= key;
             m = *q + 1;
             d = buf.b;
@@ -309,11 +308,10 @@ struct L40_00424540_obj {
     s16 type;
 };
 
-/* pickup_collect_effects: Effects of a pickup being broken or taken: a sound, expanding rings and, depending on how many were used recently (counters D_L40_00247714 and D_L40_00248380), debris pieces; then state 3 and hidden (+0x98 = 0).
- * @param obj the pickup moby.
- * @param unused not used.
- * @param src the hitting moby, or 0.
- */
+/* Effects of a pickup being broken or taken: a sound, expanding rings and, depending on how many
+   were used recently (counters D_L40_00247714 and D_L40_00248380), debris pieces; then sets
+   state 3 and clears the word at +0x98. @param moby the pickup moby @param unused not used
+   @param source the hitting moby, or 0 */
 void func_L40_00424540(u8 *moby, s32 unused, u8 *source) {
     extern s32 func_L39_005F33E0(s32, s32, void *);
     extern u8 *func_L01_004653B8(void *, s32, s32, f32, f32, f32, f32, f32);
@@ -324,16 +322,16 @@ void func_L40_00424540(u8 *moby, s32 unused, u8 *source) {
     vu0_v4 dir;
     vu0_v4 zero;
     s32 i;
-    s32 amount;
+    s32 debris_count;
     s32 debris_mask;
-    s32 d;
-    s32 r;
+    s32 frames_since_last;
+    s32 sound_handle;
 
     if (abs_asm(D_L40_0024112C - D_L40_00249848) >= 2) {
-        r = func_L39_005F33E0(0, 0, moby);
+        sound_handle = func_L39_005F33E0(0, 0, moby);
         *(vu0_q *)&dir = 0;
         dir.z = 0.5f;
-        func_L39_005F3718(r, &dir);
+        func_L39_005F3718(sound_handle, &dir);
         D_L40_00249848 = D_L40_0024112C;
     }
     if (abs_asm(D_L40_0024112C - D_L40_0024984C) >= 2) {
@@ -351,29 +349,29 @@ void func_L40_00424540(u8 *moby, s32 unused, u8 *source) {
         qzero(&dir);
         dir.z = 1.0f;
     }
-    d = abs_asm(D_L40_0024112C - D_L40_00247710);
-    if (d >= 0xC9) {
+    frames_since_last = abs_asm(D_L40_0024112C - D_L40_00247710);
+    if (frames_since_last >= 0xC9) {
         D_L40_00247710 = D_L40_0024112C;
         D_L40_00247714 = 0;
     } else if (D_L40_0024112C != D_L40_00247710) {
-        func_L01_00448248(&D_L40_00247714, 0, d >> 2);
+        func_L01_00448248(&D_L40_00247714, 0, frames_since_last >> 2);
         D_L40_00247710 = D_L40_0024112C;
     }
     if (D_L40_00248380 >= 0xFB && D_L40_00247714 < 5) {
-        amount = 4;
+        debris_count = 4;
     } else if (D_L40_00248380 >= 0xC9 && D_L40_00247714 < 10) {
-        amount = 3;
+        debris_count = 3;
     } else if (D_L40_00248380 >= 0x97 && D_L40_00247714 < 15) {
-        amount = 2;
+        debris_count = 2;
     } else {
-        amount = 0;
+        debris_count = 0;
         if (D_L40_00248380 >= 0x65) {
-            amount = D_L40_00247714 < 20;
+            debris_count = D_L40_00247714 < 20;
         }
     }
-    if (amount != 0) {
+    if (debris_count != 0) {
         debris_mask = 0;
-        D_L40_00247714 = D_L40_00247714 + amount;
+        D_L40_00247714 = D_L40_00247714 + debris_count;
         switch (((struct L40_00424540_obj *)moby)->type) {
         case 0x1FF:
         case 0x1ABA:
@@ -389,7 +387,7 @@ void func_L40_00424540(u8 *moby, s32 unused, u8 *source) {
         case 0x1B0A:
         case 0x1B0B:
         case 0x1B4B:
-            switch (amount) {
+            switch (debris_count) {
             case 1:
                 debris_mask = 1;
                 break;
@@ -404,7 +402,7 @@ void func_L40_00424540(u8 *moby, s32 unused, u8 *source) {
             break;
         case 0x1F5:
         case 0x200:
-            debris_mask = (1 << (amount - 1)) - 1;
+            debris_mask = (1 << (debris_count - 1)) - 1;
             if (!(debris_mask < 0x10)) {
                 debris_mask = 0xF;
             }

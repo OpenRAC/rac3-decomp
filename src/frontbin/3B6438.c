@@ -30,6 +30,8 @@ extern void func_003A92F0(s32);
 extern void func_00391328(void);
 extern s32 D_001D5520[];
 extern void func_00391678(s32, s32, s32, s32, s32, s32);
+/* Sets up the display buffers again after a display mode change: 0x280 wide when D_001D5520 is
+   set, else 0x200. */
 void func_003B6438(void)
 {
   unsigned int new_var;
@@ -59,6 +61,7 @@ void func_003B6438(void)
 /* localdecomp:start func_003B64A8 */
 /* First C switch: its jump table comes from gcc now (tools/migrate_jtbls.py). */
 extern u8 D_00143A07[];
+/* Returns the text id of the current language's name. */
 s32 func_003B64A8(void) {
     switch (D_00143A07[0]) {
     case 2: return 0x151;
@@ -73,13 +76,16 @@ s32 func_003B64A8(void) {
 
 /* localdecomp:start func_003B6508 */
 extern s32 D_001D8A18;
-void func_003B6508(s32 a) { D_001D8A18 = a; }
+/* Sets the mode of the save slot screen: 0 save, 1 load; 2 and 3 are further save variants. */
+void func_003B6508(s32 mode) { D_001D8A18 = mode; }
 /* localdecomp:end func_003B6508 */
 
 /* localdecomp:start func_003B6510 */
 extern s32 func_0039C048(void);
 extern void func_0013D3C0(s32);
 extern s32 D_001D8A40_g;
+/* Save completion callback: sets the save screen to state 5 if card flag 0x40 is set, else moves
+   the boot screen loop to step 1. */
 void func_003B6510(void) {
     if (func_0039C048()) D_001D8A40_g = 5;
     else func_0013D3C0(1);

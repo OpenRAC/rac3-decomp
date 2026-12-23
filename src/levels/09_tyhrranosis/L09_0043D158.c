@@ -76,9 +76,12 @@ extern s32 func_0038DBD8(s32, s32, f32);
 extern void func_L01_004739D8(void *, void *, s32, s32, s32, s32, f32);
 extern s32 func_L01_00463378(void *, void *, void *, s32, s32, s32, s32, s32, s32);
 
-void func_L09_0043D158(s128_0043A1F8 *a0) {
-    vu0_v4 v10;
-    vu0_v4 v20;
+/* Burst effect at a point: a set of cold splash particles, then groups of three-phase particles
+   thrown out in random directions that fall under gravity. Counts, speeds, colors and lifetimes
+   come from tuning globals. */
+void func_L09_0043D158(s128_0043A1F8 *position) {
+    vu0_v4 origin;
+    vu0_v4 up;
     vu0_v4 v30;
     vu0_v4 v40;
     vu0_v4 v50;
@@ -88,19 +91,19 @@ void func_L09_0043D158(s128_0043A1F8 *a0) {
     s32 k;
     s32 c1;
     s32 c2;
-    f32 ang;
+    f32 angle;
     f32 f19;
     f32 f20;
     f32 f21;
 
-    pv = &v10;
-    *(s128_0043A1F8 *)pv = *a0;
-    *(s128_0043A1F8 *)&v20 = 0;
-    v20.z = 1.0f;
+    pv = &origin;
+    *(s128_0043A1F8 *)pv = *position;
+    *(s128_0043A1F8 *)&up = 0;
+    up.z = 1.0f;
     for (i = 0; i < D_001D6BFC_sda; i++) {
-        func_0038CF68(&v30, &v20, func_003824E0(D_001D6C0C_sda, D_001D6C10_sda) * 0.020000001f);
+        func_0038CF68(&v30, &up, func_003824E0(D_001D6C0C_sda, D_001D6C10_sda) * 0.020000001f);
         func_003C4C18(&v30, D_001D6C20_sda * 0.020000001f);
-        func_0038CF68(&v40, &v20, D_001D6C00_sda);
+        func_0038CF68(&v40, &up, D_001D6C00_sda);
         vec_add_ab(&v40, &v40, pv);
         func_003C4C18(&v40, D_001D6C1C_sda);
         f19 = func_003824E0(D_001D6C14_sda, D_001D6C18_sda) * 210000.0f;
@@ -110,13 +113,13 @@ void func_L09_0043D158(s128_0043A1F8 *a0) {
         *(s128_0043A1F8 *)&v30 = *(s128_0043A1F8 *)pv;
         func_003C4C18(&v30, D_001D6BCC_sda);
         v30.z += 0.5f;
-        ang = func_00382538();
+        angle = func_00382538();
         f20 = func_003824E0(D_001D6BDC_sda, D_001D6BC0_sda);
         f21 = func_003824E0(D_001D6BC4_sda, D_001D6BC8_sda);
         f20 = f20 * 0.020000001f;
         qzero(&v40);
-        v40.x += func_0038D098(ang) * f20;
-        v40.y += func_0038D0B0(ang) * f20;
+        v40.x += func_0038D098(angle) * f20;
+        v40.y += func_0038D0B0(angle) * f20;
         v40.z += f21 * 0.020000001f;
         *(s128_0043A1F8 *)&v50 = *(s128_0043A1F8 *)&v40;
         v50.z -= func_003824E0(D_001D6BBC_sda * 0.7f, D_001D6BBC_sda * 1.3f) * 0.00040000002f * (f32)((D_001D6BB4_sda * 5 + 2) / 6);
@@ -157,23 +160,25 @@ extern f32 func_0038D098(f32);
 extern f32 func_0038D0B0(f32);
 extern void func_L01_0046B288(f32, f32, void *, s32, s32, s32);
 
-void func_L09_0043D590(u8 *a0) {
-    f32 v[4];
-    f32 a;
-    f32 b;
+/* Spawns one gas cloud at a random point within a tuned radius of the given point, slightly
+   raised. */
+void func_L09_0043D590(u8 *centre) {
+    f32 position[4];
+    f32 angle;
+    f32 radius;
     f32 c;
     f32 d;
     s32 n;
-    a = func_00382538();
-    b = func_003824E0(0.0f, D_L09_001D6C3C);
+    angle = func_00382538();
+    radius = func_003824E0(0.0f, D_L09_001D6C3C);
     c = func_003824E0(0.0f, D_L09_001D6C2C);
     d = func_003824E0(D_L09_001D6C2C, D_L09_001D6C30);
     n = func_00382498(D_L09_001D6C34, D_L09_001D6C38);
-    v[0] = func_0038D098(a) * b;
-    v[1] = func_0038D0B0(a) * b;
-    v[2] = 0.0f;
-    vec_add_ab(v, v, a0);
-    v[2] = v[2] + 0.025f;
-    func_L01_0046B288(c, d, v, D_001D6C24, D_001D6C28, n);
+    position[0] = func_0038D098(angle) * radius;
+    position[1] = func_0038D0B0(angle) * radius;
+    position[2] = 0.0f;
+    vec_add_ab(position, position, centre);
+    position[2] = position[2] + 0.025f;
+    func_L01_0046B288(c, d, position, D_001D6C24, D_001D6C28, n);
 }
 /* localdecomp:end func_L09_0043D590 */

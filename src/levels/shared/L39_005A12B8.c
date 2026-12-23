@@ -88,7 +88,7 @@ typedef struct {
     unsigned char state;          /* 0x20 */
     unsigned char b21;
     char pad22[2];
-    char *pClass;                 /* 0x24 */
+    char *moby_class;                 /* 0x24 */
     char pad28[4];
     float f2C;
     unsigned char b30;
@@ -100,7 +100,7 @@ typedef struct {
     char pad3C[0x27];
     unsigned char b63;
     int i64;
-    int i68;
+    int pvars;
     char pad6C[0x12];
     unsigned char b7E;
     char pad7F[0x2B];
@@ -108,8 +108,8 @@ typedef struct {
     char padAC[4];
     unsigned char bB0;
     unsigned char bB1;
-    short hB2;
-    short hB4;
+    short uid;
+    short bolts;
     short hB6;
     char padB8[0x38];
     float rot[4];                 /* 0xF0 */
@@ -316,11 +316,14 @@ extern void func_L01_004574E0(void);
 extern void func_L01_004126C8(void);
 extern void func_L01_003F5498(int, float);
 
+/* Unpacks the level's data image into the level heap and sets up everything it describes: header
+   settings, help text, ties, shrubs, mobys and their private data, paths, rails, trigger volumes
+   and groups. When reload is zero it first reads the compressed image from disc. */
 char *func_L39_005A12B8(int reload)
 {
-    char *hdr = D_L39_0025F680.data;
+    char *level_data = D_L39_0025F680.data;
     char *heap = D_L39_0025F680.heap;
-    short *idx; /* moby index by file order */
+    short *moby_index_map; /* moby index by file order */
     int tmp; /* scratch int: section 0x44's data base, a group's offset and end flag in the group loop */
     char *p;
 
@@ -329,7 +332,7 @@ char *func_L39_005A12B8(int reload)
         D_L39_00240294 = heap;
     }
     func_001264E0(0);
-    func_003A0760(D_L39_00240294, hdr);
+    func_003A0760(D_L39_00240294, level_data);
     func_001264E0(0);
     func_0038CB78(D_L39_0024DCC0, 0, 0x190);
     func_0038CB78(D_L39_00268F00, 0, 0x600);
@@ -350,7 +353,7 @@ char *func_L39_005A12B8(int reload)
     func_0038CBA0(D_L39_00292720, 0xC0);
 
     /* section 0: the level header */
-    p = (hdr + ((int *)hdr)[(0) / 4]);
+    p = (level_data + ((int *)level_data)[(0) / 4]);
     D_L39_0025D6C0.i23C = *(int *)p;
     p += 4;
     D_L39_0025D6C0.i240 = *(int *)p;
@@ -416,7 +419,7 @@ char *func_L39_005A12B8(int reload)
 
     /* section 4: up to twelve 64-byte records */
     {
-        char *s = (hdr + ((int *)hdr)[(4) / 4]);
+        char *s = (level_data + ((int *)level_data)[(4) / 4]);
         int n = *(int *)s;
 
         s += 0x10;
@@ -427,8 +430,8 @@ char *func_L39_005A12B8(int reload)
     }
 
     /* section 0x84 */
-    if (((int *)hdr)[0x84 / 4]) {
-        char *s = (hdr + ((int *)hdr)[(0x84) / 4]);
+    if (((int *)level_data)[0x84 / 4]) {
+        char *s = (level_data + ((int *)level_data)[(0x84) / 4]);
         int n = *(int *)s;
 
         s += 0x10;
@@ -462,6 +465,7 @@ char *func_L39_005A12B8(int reload)
         int i = 0;
 
         while (i < D_L39_0024C9A4) {
+            /* Batches of tfrag indices, 0xFFFF-terminated, built in scratchpad. */
             unsigned short *q = (unsigned short *)0x70003000;
             int k = 0;
 
@@ -477,9 +481,9 @@ char *func_L39_005A12B8(int reload)
     D_L39_0025F680.mark4C = heap;
 
     /* section 0x10: the help text of the current language (D_001A7BB2[2]) */
-    if (((int *)hdr)[0x10 / 4]) {
+    if (((int *)level_data)[0x10 / 4]) {
         int lang = D_001A5810.lang * 4;
-        char *s = hdr + *(int *)(hdr + lang + 0x10);
+        char *s = level_data + *(int *)(level_data + lang + 0x10);
         int size;
         int i;
 
@@ -502,7 +506,7 @@ char *func_L39_005A12B8(int reload)
 
     /* section 0x34: the ties */
     {
-        char *s = (hdr + ((int *)hdr)[(0x34) / 4]);
+        char *s = (level_data + ((int *)level_data)[(0x34) / 4]);
         int n = *(int *)s;
         char *mark;
         int last;
@@ -591,29 +595,29 @@ char *func_L39_005A12B8(int reload)
     }
 
     /* section 0x94: tie groups */
-    if (((int *)hdr)[0x94 / 4]) {
-        short *s = (short *)(hdr + ((int *)hdr)[(0x94) / 4]);
-        int idx = *s++;
+    if (((int *)level_data)[0x94 / 4]) {
+        short *s = (short *)(level_data + ((int *)level_data)[(0x94) / 4]);
+        int moby_index_map = *s++;
 
-        while (idx != -1) {
-            if (idx < D_L39_0024C9F0) {
-                Tie_5A12B8 *tie = D_L39_0024C9E4 + idx;
+        while (moby_index_map != -1) {
+            if (moby_index_map < D_L39_0024C9F0) {
+                Tie_5A12B8 *tie = D_L39_0024C9E4 + moby_index_map;
                 TieClass_5A12B8 *cls = D_L39_002BA440[tie->b1D];
                 int n = *s;
                 int w = cls->h38 + 3;
-                char *dst = cls->table + (((w >> 1) * (idx - cls->first)) << 2);
+                char *dst = cls->table + (((w >> 1) * (moby_index_map - cls->first)) << 2);
 
                 if (n == (w & 0xFFFE) || ((w & 0xFFFE) == 0x202 && n == 0x200))
                     func_0038CC88(dst, s + 1, n << 1);
             }
             s += *s + 1;
-            idx = *s++;
+            moby_index_map = *s++;
         }
     }
 
     /* section 0x38: a relocated pointer table */
     {
-        int *s = (int *)(hdr + ((int *)hdr)[(0x38) / 4]);
+        int *s = (int *)(level_data + ((int *)level_data)[(0x38) / 4]);
         int n = *s++;
         int size = *s++;
         int *offs;
@@ -674,7 +678,7 @@ char *func_L39_005A12B8(int reload)
 
     /* section 0x40: the shrubs */
     {
-        char *s = (hdr + ((int *)hdr)[(0x40) / 4]);
+        char *s = (level_data + ((int *)level_data)[(0x40) / 4]);
         int n = *(int *)s;
         int last;
         int i;
@@ -803,7 +807,7 @@ char *func_L39_005A12B8(int reload)
 
     /* section 0x44: another relocated pointer table */
     {
-        int *s = (int *)(hdr + ((int *)hdr)[(0x44) / 4]);
+        int *s = (int *)(level_data + ((int *)level_data)[(0x44) / 4]);
         int n = *s++;
         int size = *s++;
         int *offs;
@@ -834,8 +838,8 @@ char *func_L39_005A12B8(int reload)
     }
 
     /* section 8: 32-byte records */
-    if (((int *)hdr)[8 / 4]) {
-        char *s = (hdr + ((int *)hdr)[(8) / 4]);
+    if (((int *)level_data)[8 / 4]) {
+        char *s = (level_data + ((int *)level_data)[(8) / 4]);
         int n = *(int *)s;
 
         D_L39_0024B850 = (Cam_5A12B8 *)heap;
@@ -868,8 +872,8 @@ char *func_L39_005A12B8(int reload)
     }
 
     /* section 0xC: 0x90-byte records */
-    if (((int *)hdr)[0xC / 4]) {
-        char *s = (hdr + ((int *)hdr)[(0xC) / 4]);
+    if (((int *)level_data)[0xC / 4]) {
+        char *s = (level_data + ((int *)level_data)[(0xC) / 4]);
         int n = *(int *)s;
 
         s += 0x10;
@@ -896,9 +900,9 @@ char *func_L39_005A12B8(int reload)
 
     /* section 0x4C: the mobys */
     D_L39_0025F680.mark58 = heap;
-    idx = D_L39_00269500;
+    moby_index_map = D_L39_00269500;
     {
-        char *p = (hdr + ((int *)hdr)[(0x4C) / 4]);
+        char *p = (level_data + ((int *)level_data)[(0x4C) / 4]);
         int n2;
         int count = 0;
         int n;
@@ -955,18 +959,18 @@ char *func_L39_005A12B8(int reload)
             if (*(int *)p == 0x7D0)
                 skip = 1;
             if (skip) {
-                idx[i] = -1;
+                moby_index_map[i] = -1;
             } else {
                 Moby_5A12B8 *m;
-                int snap;
-                float lift;
+                int snap_to_ground;
+                float ground_offset;
                 int pv;
                 int r;
                 int g;
                 int b;
                 int upd;
 
-                idx[i] = count;
+                moby_index_map[i] = count;
                 m = D_L39_0024BF5C + count;
                 func_003C25D8(m, *(int *)p);
                 p += 4;
@@ -975,15 +979,15 @@ char *func_L39_005A12B8(int reload)
                     m->b30 = 0;
                     m->h34 |= 0x41;
                 }
-                m->hB2 = uid;
+                m->uid = uid;
                 m->bB0 = cls;
                 m->bB1 = w2 & 0xF;
                 if (flags == 0)
                     m->bB1 |= 0x80;
-                m->hB4 = bolts;
+                m->bolts = bolts;
                 m->hB6 = xp;
-                if (m->pClass)
-                    m->f2C = ((MobyClass_5A12B8 *)m->pClass)->f24 * *(float *)p;
+                if (m->moby_class)
+                    m->f2C = ((MobyClass_5A12B8 *)m->moby_class)->f24 * *(float *)p;
                 p += 4;
                 m->h32 = *(unsigned short *)p;
                 p += 4;
@@ -999,29 +1003,29 @@ char *func_L39_005A12B8(int reload)
                 p += 0xC;
                 m->b21 = *(unsigned char *)p;
                 p += 4;
-                snap = *(int *)p;
+                snap_to_ground = *(int *)p;
                 p += 4;
-                lift = *(float *)p;
+                ground_offset = *(float *)p;
                 p += 4;
-                if (snap) {
+                if (snap_to_ground) {
                     float h = func_003C3D30(&m->pos, 0, 0, 0.5f);
 
                     if (0.0f < h)
-                        m->pos.f[2] = h + lift;
+                        m->pos.f[2] = h + ground_offset;
                 }
                 p += 4;
                 pv = *(int *)p;
                 m->h36 = 0x7F80;
                 p += 4;
-                m->i68 = pv;
+                m->pvars = pv;
                 if (*(int *)p == 0)
                     m->h36 = 0;
                 p += 4;
-                if (m->pClass)
-                    ((MobyClass_5A12B8 *)m->pClass)->h44 |= *(unsigned short *)p;
+                if (m->moby_class)
+                    ((MobyClass_5A12B8 *)m->moby_class)->h44 |= *(unsigned short *)p;
                 m->h34 |= *(unsigned short *)p;
                 p += 4;
-                if (m->pClass)
+                if (m->moby_class)
                     func_003C7C38(m);
                 r = *(int *)p;
                 p += 4;
@@ -1053,9 +1057,9 @@ char *func_L39_005A12B8(int reload)
     }
 
     /* sections 0x60 / 0x5C: pointed-to blobs copied into the heap */
-    if (((int *)hdr)[0x60 / 4]) {
-        char *pv = (hdr + ((int *)hdr)[(0x60) / 4]);
-        Blob_5A12B8 *tbl = (Blob_5A12B8 *)(hdr + ((int *)hdr)[(0x5C) / 4]);
+    if (((int *)level_data)[0x60 / 4]) {
+        char *pv = (level_data + ((int *)level_data)[(0x60) / 4]);
+        Blob_5A12B8 *tbl = (Blob_5A12B8 *)(level_data + ((int *)level_data)[(0x5C) / 4]);
         int i;
         Moby_5A12B8 *m;
 
@@ -1091,17 +1095,17 @@ char *func_L39_005A12B8(int reload)
         }
         for (m = D_L39_0024BF5C; m != D_L39_0024BF60; m++) {
             if (m->oClass == 0) {
-                m->i68 = 0;
+                m->pvars = 0;
             } else {
-                int k = m->i68;
+                int k = m->pvars;
 
                 if (k < 0) {
-                    m->i68 = 0;
+                    m->pvars = 0;
                 } else {
                     int size = tbl[k].size;
                     char *src = pv + tbl[k].offset;
 
-                    m->i68 = (int)heap;
+                    m->pvars = (int)heap;
                     func_0038CD28(heap, src, size);
                     tbl[k].offset = (int)heap;
                     heap += size;
@@ -1113,9 +1117,9 @@ char *func_L39_005A12B8(int reload)
     D_L39_0025F680.mark60 = heap;
 
     /* section 0x58: moby references through the blob directory */
-    if (((int *)hdr)[0x58 / 4]) {
-        int *q = (int *)(hdr + ((int *)hdr)[(0x58) / 4]);
-        Blob_5A12B8 *tbl = (Blob_5A12B8 *)(hdr + ((int *)hdr)[(0x5C) / 4]);
+    if (((int *)level_data)[0x58 / 4]) {
+        int *q = (int *)(level_data + ((int *)level_data)[(0x58) / 4]);
+        Blob_5A12B8 *tbl = (Blob_5A12B8 *)(level_data + ((int *)level_data)[(0x5C) / 4]);
 
         while (q[0] >= 0) {
             int x = tbl[q[0]].offset;
@@ -1125,16 +1129,16 @@ char *func_L39_005A12B8(int reload)
                 int *r = (int *)(x + off);
 
                 if (*r >= 0)
-                    *r = idx[*r];
+                    *r = moby_index_map[*r];
             }
             q += 2;
         }
     }
 
     /* section 0x64: pointer relocations through the blob directory */
-    if (((int *)hdr)[0x64 / 4]) {
-        int *q = (int *)(hdr + ((int *)hdr)[(0x64) / 4]);
-        Blob_5A12B8 *tbl = (Blob_5A12B8 *)(hdr + ((int *)hdr)[(0x5C) / 4]);
+    if (((int *)level_data)[0x64 / 4]) {
+        int *q = (int *)(level_data + ((int *)level_data)[(0x64) / 4]);
+        Blob_5A12B8 *tbl = (Blob_5A12B8 *)(level_data + ((int *)level_data)[(0x5C) / 4]);
 
         while (q[0] >= 0) {
             int x = tbl[q[0]].offset;
@@ -1152,11 +1156,11 @@ char *func_L39_005A12B8(int reload)
     /* section 0x50: moby groups */
     func_0038CB78(D_L39_002927E0, 0, 0x440);
     {
-    int off = ((int *)hdr)[0x50 / 4];
+    int off = ((int *)level_data)[0x50 / 4];
 
     D_L39_0024BF98 = 0;
     if (off) {
-        char *q = hdr + off;
+        char *q = level_data + off;
         char *base = heap;
         int *offs;
         int n;
@@ -1189,7 +1193,7 @@ char *func_L39_005A12B8(int reload)
 
                     tmp = *(short *)src;
                     g = (id & 0x7FFF) << 1; /* the entry's slot in the moby index, in two steps */
-                    g += (int)idx;
+                    g += (int)moby_index_map;
                     tmp &= 0x8000;
                     t = *(short *)g;
                     if (t >= 0)
@@ -1211,12 +1215,12 @@ char *func_L39_005A12B8(int reload)
 
     /* section 0x54: blob pointers into a copied pool */
     {
-    int off = ((int *)hdr)[0x54 / 4];
+    int off = ((int *)level_data)[0x54 / 4];
 
     D_L39_0024BF9C = D_L39_0024BF98;
     D_L39_0024BF98 += 0x20;
     if (off) {
-        char *q = hdr + off;
+        char *q = level_data + off;
         char *base = heap;
         Blob_5A12B8 *tbl;
         int size;
@@ -1232,7 +1236,7 @@ char *func_L39_005A12B8(int reload)
         if (size)
             func_0038CD28(base, q, size);
         q += size;
-        tbl = (Blob_5A12B8 *)(hdr + ((int *)hdr)[(0x5C) / 4]);
+        tbl = (Blob_5A12B8 *)(level_data + ((int *)level_data)[(0x5C) / 4]);
         for (i = 0; i < n; i++) {
             int w = *(int *)q;
             int hi = w >> 16;
@@ -1247,8 +1251,8 @@ char *func_L39_005A12B8(int reload)
     }
 
     /* section 0x78: paths */
-    if (((int *)hdr)[0x78 / 4]) {
-        char *q = (hdr + ((int *)hdr)[(0x78) / 4]);
+    if (((int *)level_data)[0x78 / 4]) {
+        char *q = (level_data + ((int *)level_data)[(0x78) / 4]);
         char *src;
         int size;
         int i;
@@ -1272,8 +1276,8 @@ char *func_L39_005A12B8(int reload)
     }
 
     /* section 0x7C: rails */
-    if (((int *)hdr)[0x7C / 4]) {
-        char *q = (hdr + ((int *)hdr)[(0x7C) / 4]);
+    if (((int *)level_data)[0x7C / 4]) {
+        char *q = (level_data + ((int *)level_data)[(0x7C) / 4]);
         char *src;
         char *copy;
         int n;
@@ -1306,8 +1310,8 @@ char *func_L39_005A12B8(int reload)
     }
 
     /* section 0x74: clip volumes, 0x90-byte records from 0x80-byte sources */
-    if (((int *)hdr)[0x74 / 4]) {
-        char *q = (hdr + ((int *)hdr)[(0x74) / 4]);
+    if (((int *)level_data)[0x74 / 4]) {
+        char *q = (level_data + ((int *)level_data)[(0x74) / 4]);
         int n = *(int *)q;
         int i;
 
@@ -1325,8 +1329,8 @@ char *func_L39_005A12B8(int reload)
     }
 
     /* sections 0x68, 0x6C, 0x70: cuboids, spheres and cylinders */
-    if (((int *)hdr)[0x68 / 4]) {
-        char *q = (hdr + ((int *)hdr)[(0x68) / 4]);
+    if (((int *)level_data)[0x68 / 4]) {
+        char *q = (level_data + ((int *)level_data)[(0x68) / 4]);
         int n = *(int *)q;
         int i;
 
@@ -1342,8 +1346,8 @@ char *func_L39_005A12B8(int reload)
             q += 0x80;
         }
     }
-    if (((int *)hdr)[0x6C / 4]) {
-        char *q = (hdr + ((int *)hdr)[(0x6C) / 4]);
+    if (((int *)level_data)[0x6C / 4]) {
+        char *q = (level_data + ((int *)level_data)[(0x6C) / 4]);
         int n = *(int *)q;
         int i;
 
@@ -1359,8 +1363,8 @@ char *func_L39_005A12B8(int reload)
             q += 0x80;
         }
     }
-    if (((int *)hdr)[0x70 / 4]) {
-        char *q = (hdr + ((int *)hdr)[(0x70) / 4]);
+    if (((int *)level_data)[0x70 / 4]) {
+        char *q = (level_data + ((int *)level_data)[(0x70) / 4]);
         int n = *(int *)q;
         int i;
 
@@ -1378,8 +1382,8 @@ char *func_L39_005A12B8(int reload)
     }
 
     /* section 0x88 */
-    if (((int *)hdr)[0x88 / 4]) {
-        char *s = (hdr + ((int *)hdr)[(0x88) / 4]);
+    if (((int *)level_data)[0x88 / 4]) {
+        char *s = (level_data + ((int *)level_data)[(0x88) / 4]);
         int size = *(int *)s;
 
         D_L39_0024B8C0 = heap;
@@ -1391,8 +1395,8 @@ char *func_L39_005A12B8(int reload)
     }
 
     /* section 0x80 */
-    if (((int *)hdr)[0x80 / 4]) {
-        char *s = (hdr + ((int *)hdr)[(0x80) / 4]);
+    if (((int *)level_data)[0x80 / 4]) {
+        char *s = (level_data + ((int *)level_data)[(0x80) / 4]);
         int n = *(int *)s;
 
         D_L39_0024BDD4 = heap;
@@ -1406,8 +1410,8 @@ char *func_L39_005A12B8(int reload)
     }
 
     /* section 0x8C */
-    if (((int *)hdr)[0x8C / 4]) {
-        char *s = (hdr + ((int *)hdr)[(0x8C) / 4]);
+    if (((int *)level_data)[0x8C / 4]) {
+        char *s = (level_data + ((int *)level_data)[(0x8C) / 4]);
         int n = *(int *)s;
 
         D_L39_0024BFC0 = heap;
@@ -1436,7 +1440,7 @@ char *func_L39_005A12B8(int reload)
         int size;
         int i;
 
-        s = (hdr + ((int *)hdr)[(0x98) / 4]);
+        s = (level_data + ((int *)level_data)[(0x98) / 4]);
         D_L39_0024BC4C = (Groups_5A12B8 *)heap;
         size = *(int *)s;
         heap += size;
@@ -1500,8 +1504,8 @@ char *func_L39_005A12B8(int reload)
         }
     }
 
-    if (D_L39_0024BB80 && ((int *)hdr)[0x90 / 4]) {
-        int *q = (int *)(hdr + ((int *)hdr)[(0x90) / 4]);
+    if (D_L39_0024BB80 && ((int *)level_data)[0x90 / 4]) {
+        int *q = (int *)(level_data + ((int *)level_data)[(0x90) / 4]);
         int *q0;
         int n1;
         int n2;
@@ -1559,8 +1563,8 @@ char *func_L39_005A12B8(int reload)
             }
             for (m = D_L39_0024BF5C; m->state != 0xFF; m++) {
                 if (m->h36 != 0x7F80) {
-                    if ((unsigned)(m->hB2 + 0x4000) < 0x8000) {
-                        short v = table[m->hB2 + 0x4000];
+                    if ((unsigned)(m->uid + 0x4000) < 0x8000) {
+                        short v = table[m->uid + 0x4000];
 
                         if (v < 0)
                             m->h36 = 0x7F80;

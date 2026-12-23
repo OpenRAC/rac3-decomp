@@ -212,23 +212,23 @@ extern s32 func_00121DB0(s32, s32, s32, s32, s32, s32);
 /* localdecomp:start func_001223F8 */
 typedef struct {
     u8 pad0[0x10];
-    u32 f10;
-    int f14;
+    u32 rec_id;
+    int paddr;
     int f18;
-    int f1C;
-    int f20;
-    int f24;
-    int f28;
+    int client;
+    int src;
+    int dest;
+    int size;
 } Req_1223F8;
 typedef struct {
     u8 pad0[0x14];
-    int f14;
+    int paddr;
     int f18;
-    int f1C;
-    int f20;
-    int f24;
-    int f28;
-    int f2C;
+    int client;
+    int cid;
+    int src;
+    int dest;
+    int size;
 } Pkt_1223F8;
 s32 func_00122278(S_122278 *p);
 s32 func_001222A8(S_1222A8 *p, s32 i);
@@ -236,25 +236,28 @@ s32 func_00121DB0(s32 a, s32 b, s32 c, s32 d, s32 e, s32 f);
 extern void func_00125E48_001223F8();
 extern int func_001223B8();
 
-void func_001223F8(Req_1223F8 *s, void *q)
+/* SIF RPC handler for a request to fetch data: builds the reply packet and sends it together
+   with the requested block, from the request's source to its destination. If the send fails, it
+   sets an alarm to retry. */
+void func_001223F8(Req_1223F8 *request, void *rpc_data)
 {
-    Pkt_1223F8 *p;
-    int t;
+    Pkt_1223F8 *reply;
+    int paddr;
 
-    if (s->f10 & 4) {
-        p = (Pkt_1223F8 *)func_001222A8(q, s->f10 >> 16);
+    if (request->rec_id & 4) {
+        reply = (Pkt_1223F8 *)func_001222A8(rpc_data, request->rec_id >> 16);
     } else {
-        p = (Pkt_1223F8 *)func_00122278(q);
+        reply = (Pkt_1223F8 *)func_00122278(rpc_data);
     }
-    t = s->f14;
-    p->f1C = s->f1C;
-    p->f14 = t;
-    p->f20 = 0x8000000C;
-    p->f24 = s->f20;
-    p->f28 = s->f24;
-    p->f2C = s->f28;
-    if (func_00121DB0(0x80000008, (s32)p, 0x40, s->f20, s->f24, s->f28) == 0) {
-        func_00125E48_001223F8(0x800, func_001223B8, p);
+    paddr = request->paddr;
+    reply->client = request->client;
+    reply->paddr = paddr;
+    reply->cid = 0x8000000C;
+    reply->src = request->src;
+    reply->dest = request->dest;
+    reply->size = request->size;
+    if (func_00121DB0(0x80000008, (s32)reply, 0x40, request->src, request->dest, request->size) == 0) {
+        func_00125E48_001223F8(0x800, func_001223B8, reply);
     }
 }
 /* localdecomp:end func_001223F8 */

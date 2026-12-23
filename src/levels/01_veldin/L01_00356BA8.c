@@ -25,24 +25,26 @@ extern f32 func_0040E428(void *, void *);
 extern s32 func_0040F550(s32, s32, f32);
 extern void func_004518A0(void *, s32, f32, f32);
 
-void func_L01_00356BA8(void *a0) {
-    V4_356BA8 v0;
-    M4_356BA8 m;
-    V4_356BA8 v50;
-    V4_356BA8 v60;
-    V4_356BA8 v70;
-    f32 d;
-    func_0043A778(a0, 0, &v0);
-    func_0043A6E0(a0, 0, &m);
-    func_0040E828(&v50, &D_001DD630_sda, &m);
-    vec_add_ba(&v0, &v0, &v50);
-    vec_sub_ab(&v60, &D_L01_001E29C0, &v0);
-    func_0040E620(&v60, &v60, 1.0f);
-    v70 = m.r[0];
-    d = func_0040E428(&v60, &v70);
-    if (D_001DD640_sda < d) {
-        d = d * d;
-        func_004518A0(&v0, func_0040F550(D_001DD648_sda, D_001DD644_sda, d), D_001DD624_sda, D_001DD620_sda);
+/* Draw callback for the Tyhrranoid's gun: draws a glow just off joint 0 when the gun faces the
+   camera enough, with color and strength rising with the square of that facing value. */
+void func_L01_00356BA8(void *gun) {
+    V4_356BA8 glow_pos;
+    M4_356BA8 joint_matrix;
+    V4_356BA8 offset;
+    V4_356BA8 to_camera;
+    V4_356BA8 forward;
+    f32 facing;
+    func_0043A778(gun, 0, &glow_pos);
+    func_0043A6E0(gun, 0, &joint_matrix);
+    func_0040E828(&offset, &D_001DD630_sda, &joint_matrix);
+    vec_add_ba(&glow_pos, &glow_pos, &offset);
+    vec_sub_ab(&to_camera, &D_L01_001E29C0, &glow_pos);
+    func_0040E620(&to_camera, &to_camera, 1.0f);
+    forward = joint_matrix.r[0];
+    facing = func_0040E428(&to_camera, &forward);
+    if (D_001DD640_sda < facing) {
+        facing = facing * facing;
+        func_004518A0(&glow_pos, func_0040F550(D_001DD648_sda, D_001DD644_sda, facing), D_001DD624_sda, D_001DD620_sda);
     }
 }
 /* localdecomp:end func_L01_00356BA8 */

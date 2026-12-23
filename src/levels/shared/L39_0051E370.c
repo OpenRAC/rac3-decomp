@@ -103,138 +103,141 @@ __asm__(".extern D_L39_0024A894, 4");
 extern f32 D_L39_0024A890;
 __asm__(".extern D_L39_0024A890, 4");
 
-void func_L39_0051E370(M_0051E370 *m) {
-    Vars_0051E370 *v = m->vars;
+/* Update of a multiplayer explosion (class 0x108F, probably). On the first tick it spawns the
+   debris effects and shakes the owner's camera if in view; for the next 17 ticks it damages
+   every moby inside a growing ball that the blast can reach; then it fades and removes itself. */
+void func_L39_0051E370(M_0051E370 *moby) {
+    Vars_0051E370 *pvars = moby->vars;
     V_0051E370 pos;
-    V_0051E370 sphere;
-    V_0051E370 dir;
-    V_0051E370 from;
-    V_0051E370 to;
-    Hit_0051E370 hit;
+    V_0051E370 center;
+    V_0051E370 push;
+    V_0051E370 ray_start;
+    V_0051E370 ray_end;
+    Hit_0051E370 damage;
     u8 tmp[0x10];
-    f32 f;
-    f32 t;
+    f32 fade;
+    f32 radius;
 
-    if (m->b20 != 0 && func_L01_00457458(m->oclass, v->f28) == 0) {
-        func_003C2880(m);
+    if (moby->b20 != 0 && func_L01_00457458(moby->oclass, pvars->f28) == 0) {
+        func_003C2880(moby);
         return;
     }
 
-    switch (m->b20) {
+    switch (moby->b20) {
     case 0:
-        m->b20 = 1;
-        v->f14 = 0x11;
-        v->f10 = 0.0f;
-        v->f18 = 0.80000007f;
-        v->f1C = 0x7F;
-        v->f24 = 0x6F;
-        v->f28 = func_L01_004572B0(m, 0, tmp);
-        func_L01_00457480(m->oclass, v->f28);
-        pos = m->pos;
+        moby->b20 = 1;
+        pvars->f14 = 0x11;
+        pvars->f10 = 0.0f;
+        pvars->f18 = 0.80000007f;
+        pvars->f1C = 0x7F;
+        pvars->f24 = 0x6F;
+        pvars->f28 = func_L01_004572B0(moby, 0, tmp);
+        func_L01_00457480(moby->oclass, pvars->f28);
+        pos = moby->pos;
         pos.z += 1.0f;
-        func_L39_0051EF98(m, &m->pos);
-        if (v->f30 != 0) {
-            sphere = pos;
-            sphere.w = 2.0f;
-            if (func_L39_005BE900(&sphere, 0, 100.0f) != -1) {
-                (D_L39_0024DE80 + v->f30->pad0[0x24C9])->f20 = 0.45f;
-                (D_L39_0024DE80 + v->f30->pad0[0x24C9])->f28 = 0x21;
-                (D_L39_0024DE80 + v->f30->pad0[0x24C9])->f2C = 0;
+        func_L39_0051EF98(moby, &moby->pos);
+        if (pvars->f30 != 0) {
+            center = pos;
+            center.w = 2.0f;
+            if (func_L39_005BE900(&center, 0, 100.0f) != -1) {
+                (D_L39_0024DE80 + pvars->f30->pad0[0x24C9])->f20 = 0.45f;
+                (D_L39_0024DE80 + pvars->f30->pad0[0x24C9])->f28 = 0x21;
+                (D_L39_0024DE80 + pvars->f30->pad0[0x24C9])->f2C = 0;
             }
         }
     case 1: {
-        s32 n;
+        s32 count;
         s32 i;
-        Pl_0051E370 *pl;
-        s32 arg;
-        Ent_0051E370 *e;
+        Pl_0051E370 *player;
+        s32 player_id;
+        Ent_0051E370 *weapon;
         Ent_0051E370 *tab;
         Ent_0051E370 *q;
 
-        v->f24 -= 5;
-        if (v->f24 < 0) {
-            v->f24 = 0;
+        pvars->f24 -= 5;
+        if (pvars->f24 < 0) {
+            pvars->f24 = 0;
         }
-        v->f10 += v->f18;
-        func_0038CF68(&sphere, &v->f40, (1.0f - (f32)v->f14 / 17.0f) * 10.0f);
-        vec_add_ab(&sphere, &sphere, &m->pos);
-        t = (1.0f - (f32)v->f14 / 17.0f) * 12.0f + 0.001f;
-        arg = v->f30->f2544;
-        if (D_L39_0024CE20[arg] != 0) {
-            arg = D_L39_0024CE20[arg]->f2548;
+        pvars->f10 += pvars->f18;
+        func_0038CF68(&center, &pvars->f40, (1.0f - (f32)pvars->f14 / 17.0f) * 10.0f);
+        vec_add_ab(&center, &center, &moby->pos);
+        radius = (1.0f - (f32)pvars->f14 / 17.0f) * 12.0f + 0.001f;
+        player_id = pvars->f30->f2544;
+        if (D_L39_0024CE20[player_id] != 0) {
+            player_id = D_L39_0024CE20[player_id]->f2548;
         } else {
-            arg = -1;
+            player_id = -1;
         }
-        func_L39_005FFDF8(arg);
-        n = func_003D4D00((s32)&sphere, 0, t, (s32)m, 0);
+        func_L39_005FFDF8(player_id);
+        count = func_003D4D00((s32)&center, 0, radius, (s32)moby, 0);
         func_L39_005FFE78();
         {
-            for (i = 0; i < n; i++) {
-                M_0051E370 *o;
+            for (i = 0; i < count; i++) {
+                M_0051E370 *target;
                 tab = D_L39_0049C890;
                 q = &tab[5];
                 if (func_00382348(D_L39_002637C0[i]) == 0 && !((D_L39_002637C0[i])->f34 & 0x4000)) {
                     goto next;
                 }
-                if (((v->f30 == 0 || D_L39_002637C0[i] == v->f30->f2524) && (D_L39_002637C0[i])->oclass != 0x1068) || (D_L39_002637C0[i])->oclass == 0xA5A) {
+                if (((pvars->f30 == 0 || D_L39_002637C0[i] == pvars->f30->f2524) && (D_L39_002637C0[i])->oclass != 0x1068) || (D_L39_002637C0[i])->oclass == 0xA5A) {
                     goto next;
                 }
-                func_0038CF68(&dir, &v->f40, -1.0f);
-                vec_add_ba(&from, &dir, &m->pos);
-                vec_add_ab(&to, &dir, &D_L39_002637C0[i]->pos);
+                func_0038CF68(&push, &pvars->f40, -1.0f);
+                vec_add_ba(&ray_start, &push, &moby->pos);
+                vec_add_ab(&ray_end, &push, &D_L39_002637C0[i]->pos);
                 if (D_L39_002637C0[i]->oclass == 0x1C57 || D_L39_002637C0[i]->oclass == 0x1A63) {
-                    vec_add_ab(&to, &to, &dir);
+                    vec_add_ab(&ray_end, &ray_end, &push);
                 }
-                if (func_L01_00446720((char *)D_L39_002637C0[i]) == 0 && func_003D3CB0(&from, &to, 2, D_L39_002637C0[i], 0) != 0) {
+                if (func_L01_00446720((char *)D_L39_002637C0[i]) == 0 && func_003D3CB0(&ray_start, &ray_end, 2, D_L39_002637C0[i], 0) != 0) {
                     goto next;
                 }
-                o = D_L39_002637C0[i];
-                if (o->oclass != 0x1E41 && fabs_asm(m->pos.z - o->pos.z) > 4.0f) {
+                target = D_L39_002637C0[i];
+                if (target->oclass != 0x1E41 && fabs_asm(moby->pos.z - target->pos.z) > 4.0f) {
                     goto next;
                 }
-                vec_sub_ab(&dir, &o->pos, &m->pos);
-                func_0038CF68(&dir, &dir, 1.0f);
-                func_0038CF68(&hit, &hit, 1.0f);
-                if (func_L39_00648AE0((u8 *)v->f30, 5) != 0) {
-                    e = &D_L39_0049C890[q->b33];
+                vec_sub_ab(&push, &target->pos, &moby->pos);
+                func_0038CF68(&push, &push, 1.0f);
+                func_0038CF68(&damage, &damage, 1.0f);
+                if (func_L39_00648AE0((u8 *)pvars->f30, 5) != 0) {
+                    weapon = &D_L39_0049C890[q->b33];
                 } else {
-                    e = &tab[5];
+                    weapon = &tab[5];
                 }
-                func_L01_00446760(&hit, m, 0x1030001, e->f34, &dir);
-                hit.v = dir;
-                hit.f20 = 1;
-                hit.v.w = 5627.9248f;
-                hit.b18 = 5;
-                hit.b19 = 3;
-                hit.s1A = (D_L39_002637C0[i])->oclass;
-                hit.f28 = v->f2C;
-                func_L01_00446978(D_L39_002637C0[i], &hit);
+                func_L01_00446760(&damage, moby, 0x1030001, weapon->f34, &push);
+                damage.v = push;
+                damage.f20 = 1;
+                damage.v.w = 5627.9248f;
+                damage.b18 = 5;
+                damage.b19 = 3;
+                damage.s1A = (D_L39_002637C0[i])->oclass;
+                damage.f28 = pvars->f2C;
+                func_L01_00446978(D_L39_002637C0[i], &damage);
             next:;
             }
         }
-        if (func_0038CAD0(&v->f14) != 0) {
-            m->b20 = 2;
-            v->f14 = 0x21;
+        if (func_0038CAD0(&pvars->f14) != 0) {
+            moby->b20 = 2;
+            pvars->f14 = 0x21;
         }
         break;
     }
     case 2:
-        v->f10 += v->f18;
-        f = (f32)v->f14 / 40.0f;
-        if (func_0038CAD0(&v->f14) != 0) {
-            if (v->f1C != 0) {
-                v->f1C--;
+        pvars->f10 += pvars->f18;
+        fade = (f32)pvars->f14 / 40.0f;
+        if (func_0038CAD0(&pvars->f14) != 0) {
+            if (pvars->f1C != 0) {
+                pvars->f1C--;
             } else {
-                v->f1C = 0;
-                m->b20 = 6;
+                pvars->f1C = 0;
+                moby->b20 = 6;
             }
         } else {
-            v->f1C = f * 127.0f;
+            pvars->f1C = fade * 127.0f;
         }
         break;
     case 6:
-        v->f10 += v->f18;
-        func_003C2880(m);
+        pvars->f10 += pvars->f18;
+        func_003C2880(moby);
         return;
     }
 
@@ -245,6 +248,6 @@ void func_L39_0051E370(M_0051E370 *m) {
     if (D_L39_0024A894 < -8.0f) {
         D_L39_0024A894 += 8.0f;
     }
-    func_L01_00404A10(func_L39_0051F6B8, m);
+    func_L01_00404A10(func_L39_0051F6B8, moby);
 }
 /* localdecomp:end func_L39_0051E370 */

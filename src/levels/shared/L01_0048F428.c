@@ -61,14 +61,16 @@ extern void func_L01_00517918(s32);
 extern void func_003A2750(s32);
 extern void func_003BB468(s32);
 
+/* Stop callback of the map screen: releases its GUI slots, image loader and buffer, and resets
+   the map's level to the current level. */
 void func_L01_0048F428(void)
 {
-    Obj_0048B530 *obj;
+    Obj_0048B530 *loader;
 
     func_L01_00517918(16);
     func_L01_00517918(17);
-    obj = ((Obj_0048B530 * (*)(s32))func_003B42F8)(0);
-    obj->vtbl->fn(obj);
+    loader = ((Obj_0048B530 * (*)(s32))func_003B42F8)(0);
+    loader->vtbl->fn(loader);
     func_003A2750(1);
     func_003BB468(D_L01_001D8D08);
     D_L01_001D8D08 = 0;
@@ -81,6 +83,8 @@ extern void func_L01_0047E4B8_0048F490(void);
 extern void func_003A9440(s32, s32);
 extern void func_L01_0042EBF0(s32);
 extern void func_L01_0047E520(void);
+/* Pre-draw callback of the map screen: sets two GS registers, draws the map and then runs the
+   shared pause-menu drawing. */
 void func_L01_0048F490(void) {
     func_L01_0047E4B8_0048F490();
     func_003A9440(66, 68);
@@ -91,6 +95,7 @@ void func_L01_0048F490(void) {
 /* localdecomp:end func_L01_0048F490 */
 
 /* localdecomp:start func_L01_0048F4D8 */
+/* Post-draw callback of the map screen; does nothing. */
 void func_L01_0048F4D8(void) {
 
 }
@@ -203,101 +208,104 @@ extern int func_L01_0042E3A8(void);
 extern s32 func_L01_004B11E0(s32, void *, s32, s32, s32);
 extern s32 func_003A2598(s32, s32, s32);
 
+/* Per-frame work of the map screen: shows the planet's image and names, steps through the level
+   list with L1 and R1, unpacks a newly selected level's map into textures, and streams other
+   maps from disc into free slots. Owning item 5 selects the alternate maps. */
 void func_L01_0048F4E0(void) {
-    s32 prev, idx, id, slot, n, pick, next, k, buf, v;
-    s32 a, b;
-    MapHeader_0048F4E0 *hdr;
-    u8 *pix, *pal, *base, *p, *tex, *l1, *l2, *tbase;
+    s32 previous_level, list_index, map_id, slot, free_slot, load_slot, next_map, current_map, work_buffer, planet_image;
+    s32 second_name_id, first_name_id;
+    MapHeader_0048F4E0 *header;
+    u8 *pixels, *palette, *header_bytes, *mask_data, *texture_data, *layer1_data, *layer2_data, *texture_base;
 
     func_L01_0042E818();
-    v = func_003BB148(D_L01_001F3FA0_0048F4E0.level);
-    if (v == -1) {
+    planet_image = func_003BB148(D_L01_001F3FA0_0048F4E0.level);
+    if (planet_image == -1) {
         func_L01_00517190(0x180006, 0);
         func_L01_00516D60(0x180006, 0);
         func_L01_00516D60(0x180007, 0);
     } else {
-        func_L01_00517190(0x180006, v);
+        func_L01_00517190(0x180006, planet_image);
         func_L01_00516D60(0x180006, 1);
         func_L01_00516D60(0x180007, 1);
-        a = D_L01_001F3FA0_0048F4E0.level > 0 ? D_L01_002E9DC0_0048F4E0[D_L01_001F3FA0_0048F4E0.level % 60].w4 : D_L01_002E9DC0_0048F4E0[1].w4;
-        b = D_L01_001F3FA0_0048F4E0.level > 0 ? D_L01_002E9DC0_0048F4E0[D_L01_001F3FA0_0048F4E0.level % 60].w0 : D_L01_002E9DC0_0048F4E0[1].w0;
-        if (a == 0 || b == 0) {
+        second_name_id = D_L01_001F3FA0_0048F4E0.level > 0 ? D_L01_002E9DC0_0048F4E0[D_L01_001F3FA0_0048F4E0.level % 60].w4 : D_L01_002E9DC0_0048F4E0[1].w4;
+        first_name_id = D_L01_001F3FA0_0048F4E0.level > 0 ? D_L01_002E9DC0_0048F4E0[D_L01_001F3FA0_0048F4E0.level % 60].w0 : D_L01_002E9DC0_0048F4E0[1].w0;
+        if (second_name_id == 0 || first_name_id == 0) {
             func_L01_00516D60(0x180007, 0);
         } else {
-            func_0011B2E8_0048F4E0(D_L01_001D8D10, D_L01_001D8D58, func_00381FF0(b), func_00381FF0(a));
+            func_0011B2E8_0048F4E0(D_L01_001D8D10, D_L01_001D8D58, func_00381FF0(first_name_id), func_00381FF0(second_name_id));
             func_L01_00516FD8(0x180007, D_L01_001D8D10);
         }
     }
 
-    prev = D_L01_001F3FA0_0048F4E0.level;
-    idx = func_L01_0042E500(prev);
-    if (idx >= 0) {
-        if ((*(s32 *)(D_001D52FC_0048F4E0 + 0x1C4) & 8) && idx < 59) {
-            if (D_L01_001D8D50[idx + 1] == 3 && D_001D545C[0] == 6) {
+    previous_level = D_L01_001F3FA0_0048F4E0.level;
+    list_index = func_L01_0042E500(previous_level);
+    if (list_index >= 0) {
+        if ((*(s32 *)(D_001D52FC_0048F4E0 + 0x1C4) & 8) && list_index < 59) {
+            if (D_L01_001D8D50[list_index + 1] == 3 && D_001D545C[0] == 6) {
                 func_L01_0042E768(6);
-            } else if (D_L01_001D8D50[idx + 1] == 11) {
-                if (D_L01_001D8D50[idx + 2] != 0) {
-                    func_L01_0042E768(D_L01_001D8D50[idx + 2]);
+            } else if (D_L01_001D8D50[list_index + 1] == 11) {
+                if (D_L01_001D8D50[list_index + 2] != 0) {
+                    func_L01_0042E768(D_L01_001D8D50[list_index + 2]);
                 }
-            } else if ((u32)D_L01_001D8D50[idx + 1] >= 2) {
-                func_L01_0042E768(D_L01_001D8D50[idx + 1]);
+            } else if ((u32)D_L01_001D8D50[list_index + 1] >= 2) {
+                func_L01_0042E768(D_L01_001D8D50[list_index + 1]);
             }
-        } else if ((*(s32 *)(D_001D52FC_0048F4E0 + 0x1C4) & 4) && idx != 0) {
-            if (D_L01_001D8D50[idx - 1] == 3 && D_001D545C[0] == 6) {
+        } else if ((*(s32 *)(D_001D52FC_0048F4E0 + 0x1C4) & 4) && list_index != 0) {
+            if (D_L01_001D8D50[list_index - 1] == 3 && D_001D545C[0] == 6) {
                 func_L01_0042E768(6);
-            } else if (D_L01_001D8D50[idx - 1] == 11) {
-                if (D_L01_001D8D50[idx - 2] != 0) {
-                    func_L01_0042E768(D_L01_001D8D50[idx - 2]);
+            } else if (D_L01_001D8D50[list_index - 1] == 11) {
+                if (D_L01_001D8D50[list_index - 2] != 0) {
+                    func_L01_0042E768(D_L01_001D8D50[list_index - 2]);
                 }
-            } else if ((u32)D_L01_001D8D50[idx - 1] >= 2) {
-                func_L01_0042E768(D_L01_001D8D50[idx - 1]);
+            } else if ((u32)D_L01_001D8D50[list_index - 1] >= 2) {
+                func_L01_0042E768(D_L01_001D8D50[list_index - 1]);
             }
         }
     }
-    if (D_L01_001F3FA0_0048F4E0.level != prev) {
+    if (D_L01_001F3FA0_0048F4E0.level != previous_level) {
         func_003A5348(3, 0, 0);
         func_0039EF28();
     }
 
-    id = D_L01_001F3FA0_0048F4E0.level;
-    if (D_00142CA0[5]) id += 0x100;
-    slot = func_L01_0042E318(id);
+    map_id = D_L01_001F3FA0_0048F4E0.level;
+    if (D_00142CA0[5]) map_id += 0x100;
+    slot = func_L01_0042E318(map_id);
     if (D_L01_001F3FA0_0048F4E0.level != D_L01_001F3FA0_0048F4E0.loaded && slot != -1) {
-        n = func_L01_0042E598();
-        if (D_L01_001F3FA0_0048F4E0.slots[0] && n > 0) {
-            func_L01_0042E278(n, 0);
-            if (!slot) slot = n;
+        free_slot = func_L01_0042E598();
+        if (D_L01_001F3FA0_0048F4E0.slots[0] && free_slot > 0) {
+            func_L01_0042E278(free_slot, 0);
+            if (!slot) slot = free_slot;
         }
         func_003A0760_0048F4E0(D_L01_001F3FA0_0048F4E0.slots[slot], D_L01_001F3FA0_0048F4E0.header);
-        hdr = D_L01_001F3FA0_0048F4E0.header;
-        pix = (u8 *)hdr + hdr->pixels;
-        pal = (u8 *)hdr + hdr->palette;
-        buf = (s32)func_003BB3A8(0);
-        if (buf) {
-            base = (u8 *)D_L01_001F3FA0_0048F4E0.header;
-            p = base + hdr->mask + 8;
+        header = D_L01_001F3FA0_0048F4E0.header;
+        pixels = (u8 *)header + header->pixels;
+        palette = (u8 *)header + header->palette;
+        work_buffer = (s32)func_003BB3A8(0);
+        if (work_buffer) {
+            header_bytes = (u8 *)D_L01_001F3FA0_0048F4E0.header;
+            mask_data = header_bytes + header->mask + 8;
             if (D_L01_001F3FA0_0048F4E0.level == D_001D545C_0048F4E0) {
-                func_L01_0042E700(pal, pix, pal, D_L01_001F3FA0_0048F4E0.mask);
+                func_L01_0042E700(palette, pixels, palette, D_L01_001F3FA0_0048F4E0.mask);
             } else {
                 if (D_001D5570[D_L01_001F3FA0_0048F4E0.level]) {
-                    func_L01_00430A80(buf, D_001A9318 + (D_L01_001F3FA0_0048F4E0.level << 11), (s32)(base + hdr->chunks));
+                    func_L01_00430A80(work_buffer, D_001A9318 + (D_L01_001F3FA0_0048F4E0.level << 11), (s32)(header_bytes + header->chunks));
                 } else {
-                    func_L01_0042FEB0((s32 *)buf, (s32)p, (s32)p);
+                    func_L01_0042FEB0((s32 *)work_buffer, (s32)mask_data, (s32)mask_data);
                 }
-                func_L01_0042E700(pal, pix, pal, (u8 *)buf);
+                func_L01_0042E700(palette, pixels, palette, (u8 *)work_buffer);
             }
         }
-        tbase = (u8 *)D_L01_001F3FA0_0048F4E0.header;
-        tex = tbase + hdr->texture;
-        l1 = tbase + hdr->layer1 + 0x420;
-        l2 = tbase + hdr->layer2 + 0x420;
-        D_L01_001F3FA0_0048F4E0.texture[0] = func_L01_0042D9C0(7, 7, (u32)(tex + 32), (u32)(tex + 0x420), D_L01_001F3FA0_0048F4E0.clut_vram, D_L01_001F3FA0_0048F4E0.texture_vram[0]);
-        D_L01_001F3FA0_0048F4E0.texture[1] = func_L01_0042D9C0(7, 7, (u32)(tex + 32), (u32)l1, D_L01_001F3FA0_0048F4E0.clut_vram, D_L01_001F3FA0_0048F4E0.texture_vram[1]);
-        D_L01_001F3FA0_0048F4E0.texture[2] = func_L01_0042D9C0(7, 7, (u32)(tex + 32), (u32)l2, D_L01_001F3FA0_0048F4E0.clut_vram, D_L01_001F3FA0_0048F4E0.texture_vram[2]);
-        if (buf) func_L01_0042D9C0(9, 9, (u32)pal, (u32)pal, 0x3FF000, D_L01_001F3FA0_0048F4E0.image_vram);
+        texture_base = (u8 *)D_L01_001F3FA0_0048F4E0.header;
+        texture_data = texture_base + header->texture;
+        layer1_data = texture_base + header->layer1 + 0x420;
+        layer2_data = texture_base + header->layer2 + 0x420;
+        D_L01_001F3FA0_0048F4E0.texture[0] = func_L01_0042D9C0(7, 7, (u32)(texture_data + 32), (u32)(texture_data + 0x420), D_L01_001F3FA0_0048F4E0.clut_vram, D_L01_001F3FA0_0048F4E0.texture_vram[0]);
+        D_L01_001F3FA0_0048F4E0.texture[1] = func_L01_0042D9C0(7, 7, (u32)(texture_data + 32), (u32)layer1_data, D_L01_001F3FA0_0048F4E0.clut_vram, D_L01_001F3FA0_0048F4E0.texture_vram[1]);
+        D_L01_001F3FA0_0048F4E0.texture[2] = func_L01_0042D9C0(7, 7, (u32)(texture_data + 32), (u32)layer2_data, D_L01_001F3FA0_0048F4E0.clut_vram, D_L01_001F3FA0_0048F4E0.texture_vram[2]);
+        if (work_buffer) func_L01_0042D9C0(9, 9, (u32)palette, (u32)palette, 0x3FF000, D_L01_001F3FA0_0048F4E0.image_vram);
         func_003A02E8();
-        if (buf) func_003BB468(buf);
-        D_L01_001F3FA0_0048F4E0.slots[0] = (s32)pix;
+        if (work_buffer) func_003BB468(work_buffer);
+        D_L01_001F3FA0_0048F4E0.slots[0] = (s32)pixels;
         D_L01_001F3FA0_0048F4E0.loaded = D_L01_001F3FA0_0048F4E0.level;
         func_L01_00438028(D_L01_001F3FA0_0048F4E0.level, 0);
     }
@@ -306,44 +314,44 @@ void func_L01_0048F4E0(void) {
         D_L01_001F3FA0_0048F4E0.ids[D_L01_001F3FA0_0048F4E0.selected] ^= 0x1000;
         D_L01_001F3FA0_0048F4E0.selected = -1;
     }
-    pick = -1;
+    load_slot = -1;
     if (D_L01_001F3FA0_0048F4E0.stream && !D_001CCFD0_0048F4E0.mode) {
-        pick = func_L01_0042E1D8();
-        if (pick != -1) {
-            next = func_L01_0042E3A8();
-            if (next != -1) {
-                k = (D_001D545C_0048F4E0 + D_L01_001F3FA0_0048F4E0.source_level == 0) ? 0 : 0x100;
-                if (k == next) {
-                    func_L01_004B11E0(D_L01_001F3FA0_0048F4E0.slots[pick], D_L01_001F3FA0_0048F4E0.source, 0, D_L01_001F3FA0_0048F4E0.source_size, 0);
-                    D_L01_001F3FA0_0048F4E0.sizes[pick] = D_L01_001F3FA0_0048F4E0.source_size;
+        load_slot = func_L01_0042E1D8();
+        if (load_slot != -1) {
+            next_map = func_L01_0042E3A8();
+            if (next_map != -1) {
+                current_map = (D_001D545C_0048F4E0 + D_L01_001F3FA0_0048F4E0.source_level == 0) ? 0 : 0x100;
+                if (current_map == next_map) {
+                    func_L01_004B11E0(D_L01_001F3FA0_0048F4E0.slots[load_slot], D_L01_001F3FA0_0048F4E0.source, 0, D_L01_001F3FA0_0048F4E0.source_size, 0);
+                    D_L01_001F3FA0_0048F4E0.sizes[load_slot] = D_L01_001F3FA0_0048F4E0.source_size;
                 } else {
-                    if (next & 0x100) {
-                        s32 sector, origin;
-                        s32 *size;
+                    if (next_map & 0x100) {
+                        s32 sector, disc_base;
+                        s32 *sector_count;
 
-                        origin = D_00160C40_0048F4E0.base;
-                        sector = D_00160C40_0048F4E0.alt_maps[next ^ 0x100].offset;
-                        size = &D_00160C40_0048F4E0.alt_maps[next ^ 0x100].size;
-                        func_003A2598(D_L01_001F3FA0_0048F4E0.slots[pick], sector + origin, *size);
-                        D_L01_001F3FA0_0048F4E0.sizes[pick] = (*size << 11) >> 4;
+                        disc_base = D_00160C40_0048F4E0.base;
+                        sector = D_00160C40_0048F4E0.alt_maps[next_map ^ 0x100].offset;
+                        sector_count = &D_00160C40_0048F4E0.alt_maps[next_map ^ 0x100].size;
+                        func_003A2598(D_L01_001F3FA0_0048F4E0.slots[load_slot], sector + disc_base, *sector_count);
+                        D_L01_001F3FA0_0048F4E0.sizes[load_slot] = (*sector_count << 11) >> 4;
                     } else {
-                        s32 sector, origin;
-                        s32 *size;
+                        s32 sector, disc_base;
+                        s32 *sector_count;
 
-                        origin = D_00160C40_0048F4E0.base;
-                        sector = D_00160C40_0048F4E0.maps[next].offset;
-                        size = &D_00160C40_0048F4E0.maps[next].size;
-                        func_003A2598(D_L01_001F3FA0_0048F4E0.slots[pick], sector + origin, *size);
-                        D_L01_001F3FA0_0048F4E0.sizes[pick] = (*size << 11) >> 4;
+                        disc_base = D_00160C40_0048F4E0.base;
+                        sector = D_00160C40_0048F4E0.maps[next_map].offset;
+                        sector_count = &D_00160C40_0048F4E0.maps[next_map].size;
+                        func_003A2598(D_L01_001F3FA0_0048F4E0.slots[load_slot], sector + disc_base, *sector_count);
+                        D_L01_001F3FA0_0048F4E0.sizes[load_slot] = (*sector_count << 11) >> 4;
                     }
                 }
-                D_L01_001F3FA0_0048F4E0.ids[pick] = next | 0x1000;
-                D_L01_001F3FA0_0048F4E0.selected = pick;
+                D_L01_001F3FA0_0048F4E0.ids[load_slot] = next_map | 0x1000;
+                D_L01_001F3FA0_0048F4E0.selected = load_slot;
             }
         }
     }
-    slot = func_L01_0042E318(id);
-    if (D_L01_001F3FA0_0048F4E0.level != D_L01_001F3FA0_0048F4E0.loaded && !D_001CCFD0_0048F4E0.mode && slot == -1 && pick == slot) {
+    slot = func_L01_0042E318(map_id);
+    if (D_L01_001F3FA0_0048F4E0.level != D_L01_001F3FA0_0048F4E0.loaded && !D_001CCFD0_0048F4E0.mode && slot == -1 && load_slot == slot) {
         func_L01_0042E598();
     }
 }
@@ -360,6 +368,7 @@ extern void func_L01_0048F428();
 extern void func_L01_0048F390();
 extern void func_L01_0048F490(void);
 extern void func_L01_0048F4D8_0048FB98();
+/* Returns the map screen's record, constructing it with its callbacks on first use. */
 s32 func_L01_0048FB98(void) {
     if (D_L01_001E0978 == 0) {
         func_003E6FA0(D_L01_001E0960, (s32)func_L01_0048EEC8, (s32)func_L01_0048F428, (s32)func_L01_0048F390, (s32)func_L01_0048F490, (s32)func_L01_0048F4D8_0048FB98);

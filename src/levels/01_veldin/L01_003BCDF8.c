@@ -46,170 +46,173 @@ extern f32 func_0038CF38(void *, void *);
 extern f32 func_0038DB00(f32, f32);
 extern void func_0038CF68(void *, void *, f32);
 extern s32 func_0038CB00(void *);
-void func_L01_003BCDF8(M_3BCDF8 *self) {
-    V_3BCDF8 *p = (V_3BCDF8 *)self->vars;
-    s32 st;
-    s32 r;
-    s32 i1, i2, i3, i4, i5;
+/* Update for a smaller path-bound carrier (probably a Tyhrranoid vehicle): drives along its
+   path, turns towards the target and fires bursts, and on death throws debris and releases its
+   passengers. */
+void func_L01_003BCDF8(M_3BCDF8 *moby) {
+    V_3BCDF8 *pvars = (V_3BCDF8 *)moby->vars;
+    s32 substate;
+    s32 knockback;
+    s32 engine_sound, fire_stop_sound, fire_start_sound, death_fire_sound, death_engine_sound;
     f32 f20, f21, f12;
-    u8 *e;
-    u8 *t;
-    u8 *ent;
+    u8 *path;
+    u8 *end_point;
+    u8 *sound_slot;
     vu0_v4 sp90, spA0, spB0, spC0;
 
-    if (func_L01_003BD7D8((A *)self)) {
-        func_L01_003BDC88((A *)self, 1);
+    if (func_L01_003BD7D8((A *)moby)) {
+        func_L01_003BDC88((A *)moby, 1);
         return;
     }
-    i1 = p->h33C;
-    if (i1 == -1 || *(void **)((ent = (u8 *)&D_001A30B0_003BCDF8[i1]) + 0xDC) != self || *(u8 *)(ent + 0xD0) == 0) {
-        p->h33C = func_003A52A0(1, 4, self);
+    engine_sound = pvars->h33C;
+    if (engine_sound == -1 || *(void **)((sound_slot = (u8 *)&D_001A30B0_003BCDF8[engine_sound]) + 0xDC) != moby || *(u8 *)(sound_slot + 0xD0) == 0) {
+        pvars->h33C = func_003A52A0(1, 4, moby);
     }
-    st = self->b95;
-    switch (st) {
+    substate = moby->b95;
+    switch (substate) {
     case 0:
-        if (self->b20 != 8) {
-            if (func_L01_004561E0(self) != 0 || self->b20 == 3) {
-                func_L01_004450F0(self, 2, -1);
+        if (moby->b20 != 8) {
+            if (func_L01_004561E0(moby) != 0 || moby->b20 == 3) {
+                func_L01_004450F0(moby, 2, -1);
             }
-            if (p->h234 == 1) {
-                func_L01_004450F0(self, 1, 1);
+            if (pvars->h234 == 1) {
+                func_L01_004450F0(moby, 1, 1);
             }
         }
         break;
     case 1:
-        if (self->b20 != 8) {
-            func_L01_004561E0(self);
-            if (p->h234 == st) {
-                func_L01_00445130(self, 4, -1);
+        if (moby->b20 != 8) {
+            func_L01_004561E0(moby);
+            if (pvars->h234 == substate) {
+                func_L01_00445130(moby, 4, -1);
             } else {
-                i2 = p->h33E;
-                if (i2 != -1) {
-                    ent = (u8 *)&D_001A30B0_003BCDF8[i2];
-                    if (*(void **)(ent + 0xDC) == self && *(u8 *)(ent + 0xD0) != 0) {
-                        func_003A4F28(i2);
+                fire_stop_sound = pvars->h33E;
+                if (fire_stop_sound != -1) {
+                    sound_slot = (u8 *)&D_001A30B0_003BCDF8[fire_stop_sound];
+                    if (*(void **)(sound_slot + 0xDC) == moby && *(u8 *)(sound_slot + 0xD0) != 0) {
+                        func_003A4F28(fire_stop_sound);
                     }
-                    p->h33E = -1;
+                    pvars->h33E = -1;
                 }
-                func_L01_004450F0(self, 1, 0);
+                func_L01_004450F0(moby, 1, 0);
             }
         }
         break;
     default:
         break;
     }
-    switch (self->b20) {
+    switch (moby->b20) {
     case 2:
-        if (self->b43 != 1) {
-            func_003C3A10(self, 1, 0, 8);
+        if (moby->b43 != 1) {
+            func_003C3A10(moby, 1, 0, 8);
         }
-        if (p->w320 != -1) {
-            sp90.x = func_0038D098(func_0038D160(p->f220 - self->pos.x, p->f224 - self->pos.y));
-            sp90.y = func_0038D0B0(func_0038D160(p->f220 - self->pos.x, p->f224 - self->pos.y));
+        if (pvars->w320 != -1) {
+            sp90.x = func_0038D098(func_0038D160(pvars->f220 - moby->pos.x, pvars->f224 - moby->pos.y));
+            sp90.y = func_0038D0B0(func_0038D160(pvars->f220 - moby->pos.x, pvars->f224 - moby->pos.y));
             sp90.z = 0;
-            *(vu0_q *)&spA0 = *(vu0_q *)(D_L01_0021F6C0_003BCDF8[p->w320] + 0x10);
-            vec_sub_ab(&spA0, &spA0, &self->pos);
+            *(vu0_q *)&spA0 = *(vu0_q *)(D_L01_0021F6C0_003BCDF8[pvars->w320] + 0x10);
+            vec_sub_ab(&spA0, &spA0, &moby->pos);
             f12 = func_0038CEA8(&spA0);
-            func_003C4360(&p->f330, f12, p->f338 * 0.00040000002f, p->f338 * 0.00040000002f, p->f334 * 0.020000002f);
-            func_0038CF68(&spA0, &spA0, p->f330);
-            func_L01_0045AA30(self, &spA0);
+            func_003C4360(&pvars->f330, f12, pvars->f338 * 0.00040000002f, pvars->f338 * 0.00040000002f, pvars->f334 * 0.020000002f);
+            func_0038CF68(&spA0, &spA0, pvars->f330);
+            func_L01_0045AA30(moby, &spA0);
         }
-        if (self->b60 & 2) {
-            func_L01_004450F0(self, 3, -1);
+        if (moby->b60 & 2) {
+            func_L01_004450F0(moby, 3, -1);
         }
         break;
     case 4:
-        if (func_L01_004561B8(self)) {
-            if (self->b43 != 0) {
-                func_003C3A10(self, 0, 0, 8);
+        if (func_L01_004561B8(moby)) {
+            if (moby->b43 != 0) {
+                func_003C3A10(moby, 0, 0, 8);
             }
-            p->h32C = 5;
-            i3 = p->h33E;
-            if (i3 == -1 || *(void **)((ent = (u8 *)&D_001A30B0_003BCDF8[i3]) + 0xDC) != self || *(u8 *)(ent + 0xD0) == 0) {
-                p->h33E = func_003A52A0(0, 4, self);
+            pvars->h32C = 5;
+            fire_start_sound = pvars->h33E;
+            if (fire_start_sound == -1 || *(void **)((sound_slot = (u8 *)&D_001A30B0_003BCDF8[fire_start_sound]) + 0xDC) != moby || *(u8 *)(sound_slot + 0xD0) == 0) {
+                pvars->h33E = func_003A52A0(0, 4, moby);
             }
         }
-        if (p->w320 != -1) {
-            sp90.x = func_0038D098(func_0038D160(p->f220 - self->pos.x, p->f224 - self->pos.y));
-            sp90.y = func_0038D0B0(func_0038D160(p->f220 - self->pos.x, p->f224 - self->pos.y));
+        if (pvars->w320 != -1) {
+            sp90.x = func_0038D098(func_0038D160(pvars->f220 - moby->pos.x, pvars->f224 - moby->pos.y));
+            sp90.y = func_0038D0B0(func_0038D160(pvars->f220 - moby->pos.x, pvars->f224 - moby->pos.y));
             sp90.z = 0;
-            f20 = self->fD0 * sp90.x + self->fD4 * sp90.y;
+            f20 = moby->fD0 * sp90.x + moby->fD4 * sp90.y;
             f21 = sp90.z;
-            e = D_L01_0021F6C0_003BCDF8[p->w320];
-            t = e + 0x10;
+            path = D_L01_0021F6C0_003BCDF8[pvars->w320];
+            end_point = path + 0x10;
             if (!(f21 < f20)) {
-                t = t + (*(s32 *)e - 1) * 16;
+                end_point = end_point + (*(s32 *)path - 1) * 16;
             }
-            *(vu0_q *)&spA0 = *(vu0_q *)t;
-            vec_sub_ab(&spA0, &spA0, &self->pos);
+            *(vu0_q *)&spA0 = *(vu0_q *)end_point;
+            vec_sub_ab(&spA0, &spA0, &moby->pos);
             {
                 f32 q = f20 / func_0038CEA8(&sp90);
                 if (!(f21 < f20)) q = -q;
-                func_003C4360(&p->f330, q, p->f338 * 0.00040000002f, p->f338 * 0.00040000002f, p->f334 * 0.020000002f);
+                func_003C4360(&pvars->f330, q, pvars->f338 * 0.00040000002f, pvars->f338 * 0.00040000002f, pvars->f334 * 0.020000002f);
             }
-            func_0038CF68(&spA0, &spA0, p->f330);
-            func_L01_0045AA30(self, &spA0);
+            func_0038CF68(&spA0, &spA0, pvars->f330);
+            func_L01_0045AA30(moby, &spA0);
         }
-        func_L01_00448890(&self->fF8, p->f318, 0.040000003f, 0.040000003f, 2.0000002f, &p->v124, 0);
-        func_003C2F58(self, 0, &sp90);
-        f12 = func_0038DB00(func_0038D160(func_0038CF38(&p->f220, &sp90), sp90.z - p->f228), self->fF4);
+        func_L01_00448890(&moby->fF8, pvars->f318, 0.040000003f, 0.040000003f, 2.0000002f, &pvars->v124, 0);
+        func_003C2F58(moby, 0, &sp90);
+        f12 = func_0038DB00(func_0038D160(func_0038CF38(&pvars->f220, &sp90), sp90.z - pvars->f228), moby->fF4);
         if (1.5707964f < f12) {
             f12 = 1.5707964f;
         } else if (f12 < 0.0f) {
             f12 = 0.0f;
         }
-        p->f2D4 = f12;
-        if (func_0038CB00(&p->h32C)) {
-            func_003C2F58(self, 0xC, &spA0);
-            func_003C2F58(self, 0xB, &spB0);
+        pvars->f2D4 = f12;
+        if (func_0038CB00(&pvars->h32C)) {
+            func_003C2F58(moby, 0xC, &spA0);
+            func_003C2F58(moby, 0xB, &spB0);
             vec_sub_ab(&spC0, &spB0, &spA0);
             func_0038CF68(&spC0, &spC0, 0.70000005f);
-            func_L01_003BE2B0(self, 0);
-            p->h32C = 5;
+            func_L01_003BE2B0(moby, 0);
+            pvars->h32C = 5;
         }
         break;
     case 8:
-        if (func_L01_004561B8(self)) {
-            if (p->h66 < 3) {
-                p->h66++;
+        if (func_L01_004561B8(moby)) {
+            if (pvars->h66 < 3) {
+                pvars->h66++;
             }
         }
-        r = func_L01_00454370(self, p->v160);
-        i4 = p->h33E;
-        if (i4 != -1) {
-            ent = (u8 *)&D_001A30B0_003BCDF8[i4];
-            if (*(void **)(ent + 0xDC) == self && *(u8 *)(ent + 0xD0) != 0) {
-                func_003A4F28(i4);
+        knockback = func_L01_00454370(moby, pvars->v160);
+        death_fire_sound = pvars->h33E;
+        if (death_fire_sound != -1) {
+            sound_slot = (u8 *)&D_001A30B0_003BCDF8[death_fire_sound];
+            if (*(void **)(sound_slot + 0xDC) == moby && *(u8 *)(sound_slot + 0xD0) != 0) {
+                func_003A4F28(death_fire_sound);
             }
-            p->h33E = -1;
+            pvars->h33E = -1;
         }
-        if ((r & 1) || p->f30 <= 0.0f) {
-            i5 = p->h33C;
-            if (i5 != -1) {
-                ent = (u8 *)&D_001A30B0_003BCDF8[i5];
-                if (*(void **)(ent + 0xDC) == self && *(u8 *)(ent + 0xD0) != 0) {
-                    func_003A4F28(i5);
+        if ((knockback & 1) || pvars->f30 <= 0.0f) {
+            death_engine_sound = pvars->h33C;
+            if (death_engine_sound != -1) {
+                sound_slot = (u8 *)&D_001A30B0_003BCDF8[death_engine_sound];
+                if (*(void **)(sound_slot + 0xDC) == moby && *(u8 *)(sound_slot + 0xD0) != 0) {
+                    func_003A4F28(death_engine_sound);
                 }
             }
-            p->h33C = -1;
-            func_003A52A0(2, 0, self);
-            self->w98 = 0;
-            func_L01_003BDF10(self);
-            func_L01_003303B8((u8 *)&self->pos, 0, 0x19, 0x14, 0x14, 0x14, 0x14, 0, 1.25f, 0.0f, 0.0f, 2.0f, 0, 1, 0, 0, 0, 1, 0x1010000, 0, 0x388EF7, 0x63F7, 0x407FFF, 0x20FF, 0x8FFF, 0x3064FF, 0x7F60A0FF, 0x280000FF, 0x3064FF, 0);
-            func_L01_003BDC88((A *)self, 1);
+            pvars->h33C = -1;
+            func_003A52A0(2, 0, moby);
+            moby->w98 = 0;
+            func_L01_003BDF10(moby);
+            func_L01_003303B8((u8 *)&moby->pos, 0, 0x19, 0x14, 0x14, 0x14, 0x14, 0, 1.25f, 0.0f, 0.0f, 2.0f, 0, 1, 0, 0, 0, 1, 0x1010000, 0, 0x388EF7, 0x63F7, 0x407FFF, 0x20FF, 0x8FFF, 0x3064FF, 0x7F60A0FF, 0x280000FF, 0x3064FF, 0);
+            func_L01_003BDC88((A *)moby, 1);
             return;
         }
-        if (r & 2) {
-            func_L01_004450F0(self, 1, 0);
+        if (knockback & 2) {
+            func_L01_004450F0(moby, 1, 0);
         }
         break;
     default:
         break;
     }
-    if (self->b95 != 0) {
-        func_L01_0040D338(self, p->h66, D_L01_001DEA20, 1.0f);
+    if (moby->b95 != 0) {
+        func_L01_0040D338(moby, pvars->h66, D_L01_001DEA20, 1.0f);
     }
-    func_L01_003BDF98(self);
+    func_L01_003BDF98(moby);
 }
 /* localdecomp:end func_L01_003BCDF8 */
 
@@ -225,36 +228,38 @@ __asm__(".extern D_001E0058_sda, 4");
 extern s16 *D_L01_0021DE20[];
 extern void func_00444D90(void *, s32, s32, s32);
 extern void func_L01_0044FD88(void *, void *, s32, s32);
-void func_L01_003BD608(void *a0, P_BD608 *p) {
-    R_BD608 *r;
-    s16 *q;
-    s32 i;
-    if (p->f324 != -1) {
-        r = (R_BD608 *)(D_L01_001E001C_a + (p->f324 << 8));
-        if (r->b43 != 5) func_00444D90(r, 5, 0, 6);
-        func_L01_0044FD88(a0, r, 1, 0);
-        r->f98 = 0;
+/* Seats the carrier's passengers: keeps the pilot on joint 1 and the group members of classes
+   0x16BD and 0x16E4 on joints 2 up, setting their animation and switching off their collision. */
+void func_L01_003BD608(void *carrier, P_BD608 *pvars) {
+    R_BD608 *passenger;
+    s16 *member;
+    s32 seat;
+    if (pvars->f324 != -1) {
+        passenger = (R_BD608 *)(D_L01_001E001C_a + (pvars->f324 << 8));
+        if (passenger->b43 != 5) func_00444D90(passenger, 5, 0, 6);
+        func_L01_0044FD88(carrier, passenger, 1, 0);
+        passenger->f98 = 0;
     }
-    if (p->f328 != -1) {
-        i = 0;
-        q = D_L01_0021DE20[p->f328];
-        while ((p->f328 & 0xFF) != 0xFF && p->f328 <= D_001E0058_sda && q != 0 && (q[-1] >= 0 || q == D_L01_0021DE20[p->f328])) {
-            r = (R_BD608 *)(D_L01_001E001C_b + ((*(u16 *)q & 0x7FFF) << 8));
-            if (r == 0) break;
-            switch (r->hAA) {
+    if (pvars->f328 != -1) {
+        seat = 0;
+        member = D_L01_0021DE20[pvars->f328];
+        while ((pvars->f328 & 0xFF) != 0xFF && pvars->f328 <= D_001E0058_sda && member != 0 && (member[-1] >= 0 || member == D_L01_0021DE20[pvars->f328])) {
+            passenger = (R_BD608 *)(D_L01_001E001C_b + ((*(u16 *)member & 0x7FFF) << 8));
+            if (passenger == 0) break;
+            switch (passenger->hAA) {
             case 0x16BD:
-                if (r->b43 != 0) func_00444D90(r, 0, 0, 6);
+                if (passenger->b43 != 0) func_00444D90(passenger, 0, 0, 6);
                 break;
             case 0x16E4:
-                if (r->b43 != 5) func_00444D90(r, 5, 0, 6);
+                if (passenger->b43 != 5) func_00444D90(passenger, 5, 0, 6);
                 break;
             }
-            if (r->hAA == 0x16BD || r->hAA == 0x16E4) {
-                func_L01_0044FD88(a0, r, i + 2, 0);
-                i++;
-                r->f98 = 0;
+            if (passenger->hAA == 0x16BD || passenger->hAA == 0x16E4) {
+                func_L01_0044FD88(carrier, passenger, seat + 2, 0);
+                seat++;
+                passenger->f98 = 0;
             }
-            q++;
+            member++;
         }
     }
 }
@@ -273,21 +278,24 @@ extern void func_L01_003BD608(void *, P_BD608 *);
 extern void func_L01_003BDC88(A *, int);
 extern void func_L01_00456BD0(A *, int);
 extern void func_L01_00456C98(A *, int, int, int, int, int, int, int, int, int, float, float, float);
-int func_L01_003BD7D8(A *a) {
-    S *s = (S *)a->p68;
-    if (a->b20 == 0 && func_L01_003BD9A8(a)) return 1;
-    if (func_L01_00452FB0(a, s->r160, 0, 0, 0)) {
-        if (s->h66 < 3) s->h66++;
+/* Per-frame upkeep of the smaller carrier: initializes it, takes hits, seats passengers while it
+   has health, follows its path's height, joins the enemy roster and searches for a target.
+   Returns 1 only when initialisation asks the update to stop. */
+int func_L01_003BD7D8(A *moby) {
+    S *pvars = (S *)moby->p68;
+    if (moby->b20 == 0 && func_L01_003BD9A8(moby)) return 1;
+    if (func_L01_00452FB0(moby, pvars->r160, 0, 0, 0)) {
+        if (pvars->h66 < 3) pvars->h66++;
     }
-    if (0.0f < s->f30) func_L01_003BD608(a, s);
-    if (s->b3e == 2) func_L01_003BDC88(a, 1);
-    if (s->b5f) func_L01_00456BD0(a, 5); else func_L01_00456BD0(a, 3);
-    if (s->w320 != -1) a->f18 = D_L01_0021F6C0[s->w320]->f18;
-    if (s->b5f) {
-        if (a->b95 == 0) func_L01_00456C98(a, s->w2f0, 0, 0, 0, 0, 3, 0, 0, 0, s->f2f4, 10.0f, 1.0f);
-        else func_L01_00456C98(a, s->w2f8, 0, 0, 0, 0, 3, 0, 0, 0, s->f2fc, 10.0f, 1.0f);
+    if (0.0f < pvars->f30) func_L01_003BD608(moby, pvars);
+    if (pvars->b3e == 2) func_L01_003BDC88(moby, 1);
+    if (pvars->b5f) func_L01_00456BD0(moby, 5); else func_L01_00456BD0(moby, 3);
+    if (pvars->w320 != -1) moby->f18 = D_L01_0021F6C0[pvars->w320]->f18;
+    if (pvars->b5f) {
+        if (moby->b95 == 0) func_L01_00456C98(moby, pvars->w2f0, 0, 0, 0, 0, 3, 0, 0, 0, pvars->f2f4, 10.0f, 1.0f);
+        else func_L01_00456C98(moby, pvars->w2f8, 0, 0, 0, 0, 3, 0, 0, 0, pvars->f2fc, 10.0f, 1.0f);
     } else {
-        func_L01_00456C98(a, s->w2f8, 0, 0, 0, 0, 1, 0, 0, 0, s->f2fc, 10.0f, 1.0f);
+        func_L01_00456C98(moby, pvars->w2f8, 0, 0, 0, 0, 1, 0, 0, 0, pvars->f2fc, 10.0f, 1.0f);
     }
     return 0;
 }
@@ -319,73 +327,75 @@ extern f32 func_0038D160(f32, f32);
 extern void *func_L01_0043B548(s32, s32);
 extern void func_003C3A10(void *, s32, s32, s32);
 extern void func_L01_004450F0(void *, s32, s32);
+/* Initializes the smaller carrier: walker settings from its pvars, hit reaction and health, and,
+   if it has a path, places it on the first point turned across the path. Returns 0. */
 int func_L01_003BD9A8(void *arg) {
-    M_BD9A8 *m = arg;
-    P_BD9A8 *p = (P_BD9A8 *)m->p68;
-    m->f2C = m->p24->f24;
-    p->f300 = func_00382538();
-    m->h7C = 0x1F;
-    p->f190 = 0.5f;
-    p->b1D7 = 1;
-    p->b171 = 2;
-    p->b1A8 = 0xFF;
-    p->b172 = 2;
-    p->b1D8 = 2;
-    p->b1D9 = 2;
-    p->b1DA = 0;
-    p->f194 = 0.5f;
-    p->f7C = 1.0f;
-    p->b170 = 8;
-    p->f19C = 0.15f;
-    p->b1DB = 0xFF;
-    p->f70 = 0.9f;
-    p->f74 = 0.05f;
-    p->f78 = 0.5f;
-    p->f80 = 0.7853982f;
-    p->fA0 = 0.34906584f;
-    p->wA8 |= 4;
-    p->f9C = 0.00392f;
-    func_L01_0045BD78(m, p->f338 * 0.00040000002f, p->f334 * 0.020000001f,
-                      p->f338 * 0.017453292f * 0.00040000002f, p->f334 * 0.017453292f * 0.020000001f);
-    p->b58 = 0x14;
-    p->b5A = 0xE;
-    if (p->h34 == 0) {
-        p->h34 = 4;
-        p->f30 = 4.0f;
+    M_BD9A8 *moby = arg;
+    P_BD9A8 *pvars = (P_BD9A8 *)moby->p68;
+    moby->f2C = moby->p24->f24;
+    pvars->f300 = func_00382538();
+    moby->h7C = 0x1F;
+    pvars->f190 = 0.5f;
+    pvars->b1D7 = 1;
+    pvars->b171 = 2;
+    pvars->b1A8 = 0xFF;
+    pvars->b172 = 2;
+    pvars->b1D8 = 2;
+    pvars->b1D9 = 2;
+    pvars->b1DA = 0;
+    pvars->f194 = 0.5f;
+    pvars->f7C = 1.0f;
+    pvars->b170 = 8;
+    pvars->f19C = 0.15f;
+    pvars->b1DB = 0xFF;
+    pvars->f70 = 0.9f;
+    pvars->f74 = 0.05f;
+    pvars->f78 = 0.5f;
+    pvars->f80 = 0.7853982f;
+    pvars->fA0 = 0.34906584f;
+    pvars->wA8 |= 4;
+    pvars->f9C = 0.00392f;
+    func_L01_0045BD78(moby, pvars->f338 * 0.00040000002f, pvars->f334 * 0.020000001f,
+                      pvars->f338 * 0.017453292f * 0.00040000002f, pvars->f334 * 0.017453292f * 0.020000001f);
+    pvars->b58 = 0x14;
+    pvars->b5A = 0xE;
+    if (pvars->h34 == 0) {
+        pvars->h34 = 4;
+        pvars->f30 = 4.0f;
     }
-    p->f40 = 0.75f;
-    p->b38 = 2;
-    p->b39 = 1;
-    p->b3E = 1;
-    p->b3F = 0;
-    p->b64 = 0;
-    if (p->w320 != -1) {
-        vu0_v4 *b = (vu0_v4 *)D_L01_0021F6C0[p->w320];
+    pvars->f40 = 0.75f;
+    pvars->b38 = 2;
+    pvars->b39 = 1;
+    pvars->b3E = 1;
+    pvars->b3F = 0;
+    pvars->b64 = 0;
+    if (pvars->w320 != -1) {
+        vu0_v4 *path = (vu0_v4 *)D_L01_0021F6C0[pvars->w320];
         vu0_v4 up;
-        vu0_v4 d;
-        vu0_v4 out;
-        m->pos = b[1];
+        vu0_v4 along;
+        vu0_v4 across;
+        moby->pos = path[1];
         *(vu0_q *)&up = 0;
         up.z = 1.0f;
-        if (p->h32E == 0) vec_sub_ba(&d, &b[*(s32 *)b], &b[1]);
-        else vec_sub_ab(&d, &b[1], &b[*(s32 *)b]);
-        func_0038CE90(&out, &d, &up);
-        m->rot.z = func_0038D160(out.x, out.y);
-        p->v310 = m->rot;
+        if (pvars->h32E == 0) vec_sub_ba(&along, &path[*(s32 *)path], &path[1]);
+        else vec_sub_ab(&along, &path[1], &path[*(s32 *)path]);
+        func_0038CE90(&across, &along, &up);
+        moby->rot.z = func_0038D160(across.x, across.y);
+        pvars->v310 = moby->rot;
     }
-    p->b5E = 0;
-    p->b5F = 0;
-    p->h32C = 0;
-    p->w330 = 0;
-    if (p->w240 > 0) {
-        V_BD9A8 *r = func_L01_0043B548(0x19E1, 0x6C);
-        p->w240 = -1;
-        if (m->b43 != 1) func_003C3A10(m, 1, 0, 0);
-        p->b24E = 7;
-        p->b24F = 2;
-        r->f0(m);
+    pvars->b5E = 0;
+    pvars->b5F = 0;
+    pvars->h32C = 0;
+    pvars->w330 = 0;
+    if (pvars->w240 > 0) {
+        V_BD9A8 *iface = func_L01_0043B548(0x19E1, 0x6C);
+        pvars->w240 = -1;
+        if (moby->b43 != 1) func_003C3A10(moby, 1, 0, 0);
+        pvars->b24E = 7;
+        pvars->b24F = 2;
+        iface->f0(moby);
     } else {
-        func_L01_004450F0(m, 1, 0);
+        func_L01_004450F0(moby, 1, 0);
     }
     return 0;
 }
@@ -405,47 +415,50 @@ extern void *func_L01_0043B548(s32, s32);
 extern s32 func_L01_0043B930(s32);
 extern s32 func_L01_0043B960(s32);
 extern void func_L01_00439300(void *);
-void func_L01_003BDC88(A *a, int flag) {
-    O_BDC88 *o = (O_BDC88 *)a->p68;
-    V_BDC88 *v;
-    s16 *p;
-    if (o->f240) {
-        v = func_L01_0043B548(0x19E1, 0x6C);
-        if (o->f324 != -1) {
-            v->f10(D_L01_001E001C + (o->f324 << 8));
-            o->f324 = -1;
+/* Releases the carrier with its pilot and group: through the class 0x19E1 interface when pvars
+   +0x240 is set, otherwise by removing each moby. A non-zero flag calls the interface's second
+   hook for the carrier. */
+void func_L01_003BDC88(A *moby, int flag) {
+    O_BDC88 *pvars = (O_BDC88 *)moby->p68;
+    V_BDC88 *iface;
+    s16 *member;
+    if (pvars->f240) {
+        iface = func_L01_0043B548(0x19E1, 0x6C);
+        if (pvars->f324 != -1) {
+            iface->f10(D_L01_001E001C + (pvars->f324 << 8));
+            pvars->f324 = -1;
         }
-        if (o->f328 != -1) {
-            if (func_L01_0043B960(o->f328)) {
-                while (!func_L01_0043B930(o->f328)) {
-                    v->f10(D_L01_001E001C + ((*D_L01_0021DE20[o->f328] & 0x7FFF) << 8));
+        if (pvars->f328 != -1) {
+            if (func_L01_0043B960(pvars->f328)) {
+                while (!func_L01_0043B930(pvars->f328)) {
+                    iface->f10(D_L01_001E001C + ((*D_L01_0021DE20[pvars->f328] & 0x7FFF) << 8));
                 }
-                o->f328 = -1;
+                pvars->f328 = -1;
             } else {
-                p = D_L01_0021DE20[o->f328];
-                while ((o->f328 & 0xFF) != 0xFF && o->f328 <= D_001E0058_sda && p && (p[-1] >= 0 || p == D_L01_0021DE20[o->f328])) {
-                    u8 *r = D_L01_001E001C + ((*(u16 *)p & 0x7FFF) << 8);
-                    if (!r) break;
-                    v->f10(r);
-                    p++;
+                member = D_L01_0021DE20[pvars->f328];
+                while ((pvars->f328 & 0xFF) != 0xFF && pvars->f328 <= D_001E0058_sda && member && (member[-1] >= 0 || member == D_L01_0021DE20[pvars->f328])) {
+                    u8 *rider = D_L01_001E001C + ((*(u16 *)member & 0x7FFF) << 8);
+                    if (!rider) break;
+                    iface->f10(rider);
+                    member++;
                 }
-                o->f328 = -1;
+                pvars->f328 = -1;
             }
         }
-        v->f0(a);
-        if (flag) v->f4(a);
+        iface->f0(moby);
+        if (flag) iface->f4(moby);
     } else {
-        if (o->f324 != -1) func_L01_00439300(D_001E001C_sda + (o->f324 << 8));
-        if (o->f328 != -1) {
-            p = D_L01_0021DE20[o->f328];
-            while ((o->f328 & 0xFF) != 0xFF && o->f328 <= D_001E0058_sda && p && (p[-1] >= 0 || p == D_L01_0021DE20[o->f328])) {
-                u8 *r = D_L01_001E001C + ((*(u16 *)p & 0x7FFF) << 8);
-                if (!r) break;
-                func_L01_00439300(r);
-                p++;
+        if (pvars->f324 != -1) func_L01_00439300(D_001E001C_sda + (pvars->f324 << 8));
+        if (pvars->f328 != -1) {
+            member = D_L01_0021DE20[pvars->f328];
+            while ((pvars->f328 & 0xFF) != 0xFF && pvars->f328 <= D_001E0058_sda && member && (member[-1] >= 0 || member == D_L01_0021DE20[pvars->f328])) {
+                u8 *rider = D_L01_001E001C + ((*(u16 *)member & 0x7FFF) << 8);
+                if (!rider) break;
+                func_L01_00439300(rider);
+                member++;
             }
         }
-        func_L01_00439300(a);
+        func_L01_00439300(moby);
     }
 }
 /* localdecomp:end func_L01_003BDC88 */

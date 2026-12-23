@@ -67,32 +67,35 @@ extern void func_L23_004CF810(s32);
 extern void func_L23_004D0308(s32);
 extern void func_L23_004E3428(s32, s32);
 
-void func_L23_004CF590(s32 a0, s32 a1, M_004CF590 *a2) {
-    G_004CF590 *s0 = &D_001A4BE0;
+/* Switches control to another body: `body_kind` is the body kind, `moby` the moby to control and
+   `state` the state to start in. It leaves any current body first; does nothing if that kind is
+   already active. */
+void func_L23_004CF590(s32 body_kind, s32 state, M_004CF590 *moby) {
+    G_004CF590 *hero = &D_001A4BE0;
 
-    if (s0->b25E4 != a0) {
-        if (s0->b25E4 != 0) {
+    if (hero->b25E4 != body_kind) {
+        if (hero->b25E4 != 0) {
             func_L23_004CF810(0);
         }
-        a2->h34 &= 0xFFBE;
+        moby->h34 &= 0xFFBE;
         func_L01_004EAA80();
-        s0->b25E6 = 1;
+        hero->b25E6 = 1;
         func_L01_004ED188();
-        s0->w25C0 = s0->wBF8;
-        func_L01_0044E740(s0->a1B90);
-        func_L01_0044E740(s0->a1CE0);
-        s0->w25C0->w9C = -1;
+        hero->w25C0 = hero->wBF8;
+        func_L01_0044E740(hero->a1B90);
+        func_L01_0044E740(hero->a1CE0);
+        hero->w25C0->w9C = -1;
         func_L01_005108C0(1);
         func_L01_004E1560();
         func_L01_004E04E8();
-        s0->b25E4 = a0;
-        s0->wBF4 = a2;
-        s0->w25C0 = a2;
-        if (s0->b25E4 == 2) {
-            s0->f16CC = D_001DBD18;
+        hero->b25E4 = body_kind;
+        hero->wBF4 = moby;
+        hero->w25C0 = moby;
+        if (hero->b25E4 == 2) {
+            hero->f16CC = D_001DBD18;
         }
-        if (s0->b25E4 == 1) {
-            s0->f16CC = 1.1f;
+        if (hero->b25E4 == 1) {
+            hero->f16CC = 1.1f;
             if (D_001D52FC->w1A0 & 0x10) {
                 func_00393348(0x23, 0, func_00394F48, func_00394F90, func_00395478, 0, 0);
                 func_L01_0041C828(3);
@@ -100,35 +103,35 @@ void func_L23_004CF590(s32 a0, s32 a1, M_004CF590 *a2) {
         }
         func_L23_004D0308(1);
         {
-            G_004CF590 *s1 = &D_001A4BE0;
+            G_004CF590 *hero_again = &D_001A4BE0;
 
-            s1->w25C0->h34 |= 6;
-            s1->fC00 = 1.0f;
-            s1->fC04 = 1.0f;
+            hero_again->w25C0->h34 |= 6;
+            hero_again->fC00 = 1.0f;
+            hero_again->fC04 = 1.0f;
             func_L01_0050FED0();
-            func_L01_004436F4(s1->w25C0);
+            func_L01_004436F4(hero_again->w25C0);
             func_L01_004E2ED0();
-            switch (a0) {
+            switch (body_kind) {
             case 1:
-                s1->h2858 = *(u16 *)&s1->w2850;
-                s1->w2850 = s1->w2854;
-                if (s1->w2854 >= 5) {
-                    s1->w2850 = 4;
+                hero_again->h2858 = *(u16 *)&hero_again->w2850;
+                hero_again->w2850 = hero_again->w2854;
+                if (hero_again->w2854 >= 5) {
+                    hero_again->w2850 = 4;
                 }
-                s1->w1A50 = 0;
-                s1->w1A58 = 0;
-                if (D_001D545C == 0x17 && D_001D4BA0 != a0) {
+                hero_again->w1A50 = 0;
+                hero_again->w1A58 = 0;
+                if (D_001D545C == 0x17 && D_001D4BA0 != body_kind) {
                     func_L01_00425FE0(1);
                 }
                 func_L01_0050FDD8(0x14, 0);
                 break;
             case 2:
-                s1->w1A84 = 0x5DC;
+                hero_again->w1A84 = 0x5DC;
                 break;
             case 3:
                 break;
             }
-            func_L23_004E3428(a1, 2);
+            func_L23_004E3428(state, 2);
         }
     }
 }

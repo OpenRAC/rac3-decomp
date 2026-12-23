@@ -18,19 +18,22 @@ extern s32 D_001D9730_g;
 extern s32 func_003EDEB0(void *, s32);
 
 /* localdecomp:start func_003EE518 */
-void func_003EE518(void *p, s32 m, s32 set) {
+/* Sets or clears the bits of mask in the container's own option byte (+0x4C of its block). Bit 0
+   makes the draw clip the children. */
+void func_003EE518(void *container, s32 mask, s32 set) {
     if (set != 0) {
-        *(*(u8 **)((u8 *)p + 0x2C) + 0x4C) |= m;
+        *(*(u8 **)((u8 *)container + 0x2C) + 0x4C) |= mask;
     } else {
-        *(*(u8 **)((u8 *)p + 0x2C) + 0x4C) &= ~m;
+        *(*(u8 **)((u8 *)container + 0x2C) + 0x4C) &= ~mask;
     }
 }
 /* localdecomp:end func_003EE518 */
 
 /* localdecomp:start func_003EE548 */
-s32 func_003EE548(void *a0, s32 a1) {
-    void *p = *(void **)((u8 *)a0 + 0x2c);
-    return (*(u8 *)((u8 *)p + 0x4c) & a1) != 0;
+/* Returns 1 if the container's option byte has any of the bits in the mask. */
+s32 func_003EE548(void *container, s32 mask) {
+    void *block = *(void **)((u8 *)container + 0x2c);
+    return (*(u8 *)((u8 *)block + 0x4c) & mask) != 0;
 }
 /* localdecomp:end func_003EE548 */
 
@@ -38,7 +41,10 @@ typedef struct { u8 b[16]; } B16_3E8C40;
 typedef struct { u8 pad[0x10]; f32 f10, f14, f18, f1C, f20, f24; } O_3E8C40;
 extern s32 func_0011A264(void *, s32, s32);
 /* localdecomp:start func_003EE560 */
-void func_003EE560(O_3E8C40 *o, f32 *rect, f32 *out, s32 align)
+/* Works out a container's rectangle from its position (a fraction of the parent rectangle), size
+   and, when align is set, alignment; with flag 0x40 the rectangle is widened to take in the drop
+   shadow. */
+void func_003EE560(O_3E8C40 *element, f32 *parent_rect, f32 *bounds, s32 align)
 {
     extern void func_003EDEF8(void *, s32 *, s32 *);
     extern s32 func_003EDEB0(void *, s32);
@@ -48,12 +54,12 @@ void func_003EE560(O_3E8C40 *o, f32 *rect, f32 *out, s32 align)
     f32 horizontal_scale = 2.0f;
     f32 horizontal_anchor = 0.0f;
     s32 horizontal, vertical;
-    f32 temporary[4];
+    f32 shadow_bounds[4];
     f32 x, y, height, dx, dy;
     if (align) do {
         horizontal = 0;
         vertical = 0;
-        func_003EDEF8(o, &horizontal, &vertical);
+        func_003EDEF8(element, &horizontal, &vertical);
         if (horizontal != 3) {
             if (horizontal == 1) {
                 horizontal_anchor = 1.0f;
@@ -72,39 +78,40 @@ void func_003EE560(O_3E8C40 *o, f32 *rect, f32 *out, s32 align)
             }
         }
     } while (0);
-    x = o->f10;
-    x = (rect[2] - rect[0]) * x + rect[0];
-    y = o->f14;
-    y = (rect[3] - rect[1]) * y + rect[1];
-    out[0] = x - o->f18 * ((horizontal_anchor + 1.0f) / horizontal_scale);
-    height = o->f1C;
-    out[1] = (y - height / vertical_scale) + (vertical_anchor * height) / vertical_scale;
-    out[2] = out[0] + o->f18;
-    out[3] = out[1] + o->f1C;
-    if (func_003EDEB0(o, 0x40)) {
-        dx = o->f20;
-        dy = o->f24;
-        func_0011A264(temporary, 0, 16);
-        *(B16_3E8C40 *)temporary = *(B16_3E8C40 *)out;
-        temporary[0] += dx;
-        temporary[2] += dx;
-        temporary[1] += dy;
-        temporary[3] += dy;
-        out[0] = temporary[0] < out[0] ? temporary[0] : out[0];
-        out[2] = out[2] < temporary[2] ? temporary[2] : out[2];
-        out[3] = out[3] < temporary[3] ? temporary[3] : out[3];
-        out[1] = temporary[1] < out[1] ? temporary[1] : out[1];
+    x = element->f10;
+    x = (parent_rect[2] - parent_rect[0]) * x + parent_rect[0];
+    y = element->f14;
+    y = (parent_rect[3] - parent_rect[1]) * y + parent_rect[1];
+    bounds[0] = x - element->f18 * ((horizontal_anchor + 1.0f) / horizontal_scale);
+    height = element->f1C;
+    bounds[1] = (y - height / vertical_scale) + (vertical_anchor * height) / vertical_scale;
+    bounds[2] = bounds[0] + element->f18;
+    bounds[3] = bounds[1] + element->f1C;
+    if (func_003EDEB0(element, 0x40)) {
+        dx = element->f20;
+        dy = element->f24;
+        func_0011A264(shadow_bounds, 0, 16);
+        *(B16_3E8C40 *)shadow_bounds = *(B16_3E8C40 *)bounds;
+        shadow_bounds[0] += dx;
+        shadow_bounds[2] += dx;
+        shadow_bounds[1] += dy;
+        shadow_bounds[3] += dy;
+        bounds[0] = shadow_bounds[0] < bounds[0] ? shadow_bounds[0] : bounds[0];
+        bounds[2] = bounds[2] < shadow_bounds[2] ? shadow_bounds[2] : bounds[2];
+        bounds[3] = bounds[3] < shadow_bounds[3] ? shadow_bounds[3] : bounds[3];
+        bounds[1] = shadow_bounds[1] < bounds[1] ? shadow_bounds[1] : bounds[1];
     }
 }
 /* localdecomp:end func_003EE560 */
 TEXT_PADDING(2);
 
 /* localdecomp:start func_003EE7C0 */
-void func_003EE7C0(u8 *p, f32 a, f32 b, f32 c, f32 d) {
-    *(f32 *)(*(u8 **)(p + 0x2C) + 0x50) = a;
-    *(f32 *)(*(u8 **)(p + 0x2C) + 0x58) = b;
-    *(f32 *)(*(u8 **)(p + 0x2C) + 0x54) = c;
-    *(f32 *)(*(u8 **)(p + 0x2C) + 0x5C) = d;
+/* Sets a container's inner rectangle, as fractions of its parent: left, right, top, bottom. */
+void func_003EE7C0(u8 *container, f32 left, f32 right, f32 top, f32 bottom) {
+    *(f32 *)(*(u8 **)(container + 0x2C) + 0x50) = left;
+    *(f32 *)(*(u8 **)(container + 0x2C) + 0x58) = right;
+    *(f32 *)(*(u8 **)(container + 0x2C) + 0x54) = top;
+    *(f32 *)(*(u8 **)(container + 0x2C) + 0x5C) = bottom;
 }
 /* localdecomp:end func_003EE7C0 */
 
@@ -118,18 +125,20 @@ extern void func_003EE0A8();
 extern s32 func_003EE548();
 extern void func_003EE0F8(f32, f32, f32, f32);
 extern void func_003EE038();
-void func_003EE7E8(O_3E8EC8 *self, s32 b) {
-    f32 v[4];
+/* Draws a container: draws each child within the parent rectangle, scissored to the container's
+   own rectangle when option bit 0 is set. */
+void func_003EE7E8(O_3E8EC8 *container, s32 parent_rect) {
+    f32 bounds[4];
     s32 i;
-    self->f8->f20(self, b, v, 1);
-    func_003EE0A8(self, v);
-    if (func_003EE548(self, 1)) {
-        func_003EE0F8(v[0], v[1], v[2], v[3]);
+    container->f8->f20(container, parent_rect, bounds, 1);
+    func_003EE0A8(container, bounds);
+    if (func_003EE548(container, 1)) {
+        func_003EE0F8(bounds[0], bounds[1], bounds[2], bounds[3]);
     }
-    for (i = 0; i < self->f2C->n; i++) {
-        func_003EE038(((s32 **)self->f2C)[i], b);
+    for (i = 0; i < container->f2C->n; i++) {
+        func_003EE038(((s32 **)container->f2C)[i], parent_rect);
     }
-    if (func_003EE548(self, 1)) {
+    if (func_003EE548(container, 1)) {
         func_003EE0F8(0.0f, 0.0f, 1.0f, 1.0f);
     }
 }
@@ -141,24 +150,27 @@ typedef struct { u8 p0[8]; s32 (**vt)(); } C_3E8FB0;
 typedef struct { s32 *e[1]; u8 p0[0x40]; C_3E8FB0 *f44; s32 n; s32 p1; f32 f50, f54, f58, f5C; } S_3E8FB0;
 typedef struct { u8 p0[0x2C]; S_3E8FB0 *f2C; } O_3E8FB0;
 extern s32 func_003EDF90();
-s32 func_003EE8D0(O_3E8FB0 *self, f32 *b) {
-    B16_3E8FB0 t;
-    S_3E8FB0 *s;
+/* Takes the container's inner rectangle of rect and hands it to the object at +0x44 of the child
+   block (probably a layout); with no such object, calls each child's vtable +0x14 method with
+   rect itself. Returns 1. */
+s32 func_003EE8D0(O_3E8FB0 *container, f32 *rect) {
+    B16_3E8FB0 inner_rect;
+    S_3E8FB0 *block;
     f32 dx, dy;
     s32 i;
-    s = self->f2C;
-    t = *(B16_3E8FB0 *)b;
-    dx = b[2] - b[0];
-    dy = b[3] - b[1];
-    ((f32 *)&t)[0] = dx * s->f50 + b[0];
-    ((f32 *)&t)[1] = dy * s->f54 + b[1];
-    ((f32 *)&t)[2] = dx * s->f58 + b[0];
-    ((f32 *)&t)[3] = dy * s->f5C + b[1];
-    if (s->f44 != 0) {
-        ((s32 (*)())(s->f44->vt[0x14 / 4]))(s->f44, &t, s);
+    block = container->f2C;
+    inner_rect = *(B16_3E8FB0 *)rect;
+    dx = rect[2] - rect[0];
+    dy = rect[3] - rect[1];
+    ((f32 *)&inner_rect)[0] = dx * block->f50 + rect[0];
+    ((f32 *)&inner_rect)[1] = dy * block->f54 + rect[1];
+    ((f32 *)&inner_rect)[2] = dx * block->f58 + rect[0];
+    ((f32 *)&inner_rect)[3] = dy * block->f5C + rect[1];
+    if (block->f44 != 0) {
+        ((s32 (*)())(block->f44->vt[0x14 / 4]))(block->f44, &inner_rect, block);
     } else {
-        for (i = 0; i < self->f2C->n; i++) {
-            func_003EDF90(((s32 **)self->f2C)[i], b);
+        for (i = 0; i < container->f2C->n; i++) {
+            func_003EDF90(((s32 **)container->f2C)[i], rect);
         }
     }
     return 1;
@@ -170,37 +182,42 @@ typedef struct { u8 b[16]; } B16_3E90C8;
 typedef struct { s32 *e[1]; u8 p0[0x44]; s32 n; s32 p1; f32 f50, f54, f58, f5C; } S_3E90C8;
 typedef struct { u8 p0[0x2C]; S_3E90C8 *f2C; } O_3E90C8;
 extern void func_003EDFE8();
-void func_003EE9E8(O_3E90C8 *self, f32 *b) {
-    B16_3E90C8 t;
-    S_3E90C8 *s;
+/* Calls every child's vtable +0x18 method with rect. The inner rectangle it also computes is not
+   used. */
+void func_003EE9E8(O_3E90C8 *container, f32 *rect) {
+    B16_3E90C8 inner_rect;
+    S_3E90C8 *block;
     f32 dx, dy;
     s32 i;
-    s = self->f2C;
-    t = *(B16_3E90C8 *)b;
-    dx = b[2] - b[0];
-    dy = b[3] - b[1];
-    ((f32 *)&t)[0] = dx * s->f50 + b[0];
-    ((f32 *)&t)[1] = dy * s->f54 + b[1];
-    ((f32 *)&t)[2] = dx * s->f58 + b[0];
-    ((f32 *)&t)[3] = dy * s->f5C + b[1];
-    for (i = 0; i < self->f2C->n; i++) {
-        func_003EDFE8(((s32 **)self->f2C)[i], b);
+    block = container->f2C;
+    inner_rect = *(B16_3E90C8 *)rect;
+    dx = rect[2] - rect[0];
+    dy = rect[3] - rect[1];
+    ((f32 *)&inner_rect)[0] = dx * block->f50 + rect[0];
+    ((f32 *)&inner_rect)[1] = dy * block->f54 + rect[1];
+    ((f32 *)&inner_rect)[2] = dx * block->f58 + rect[0];
+    ((f32 *)&inner_rect)[3] = dy * block->f5C + rect[1];
+    for (i = 0; i < container->f2C->n; i++) {
+        func_003EDFE8(((s32 **)container->f2C)[i], rect);
     }
 }
 /* localdecomp:end func_003EE9E8 */
 
 /* localdecomp:start func_003EEAD8 */
+/* Returns 7, the kind number of the container. */
 s32 func_003EEAD8(void) {
     return 7;
 }
 /* localdecomp:end func_003EEAD8 */
 
 /* localdecomp:start func_003EEAE0 */
-s32 func_003EEAE0(s32 p, s32 k) {
-    if (k == 7) {
+/* Returns whether the object is of the given kind: 7 is the container; other numbers go to the
+   plain element's test. */
+s32 func_003EEAE0(s32 element, s32 kind) {
+    if (kind == 7) {
         return 1;
     }
-    return func_003EDF60(p, k);
+    return func_003EDF60(element, kind);
 }
 /* localdecomp:end func_003EEAE0 */
 

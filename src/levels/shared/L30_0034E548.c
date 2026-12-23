@@ -7,14 +7,14 @@ typedef struct {
     u32 colour;
     u8 frame;
     u8 pad9;
-    s16 hA;
+    s16 frames_left;
     f32 scale;
     f32 pos[4];
 } S_0034E548_A;
 typedef struct {
     u8 *moby;
     void *p4;
-    s16 h8;
+    s16 life;
     u16 flags;
     u8 padC[4];
     f32 phase;
@@ -29,36 +29,38 @@ extern f32 D_L30_001DD554; __asm__(".extern D_L30_001DD554, 4");
 extern void func_L30_0034E420(void *, void *);
 extern f32 func_003824E0(f32, f32);
 extern f32 func_L03_0034B440(s32, s32, s32, f32, f32, f32);
-void func_L30_0034E548(void *arg0, void *arg1) {
-    S_0034E548_A *a0 = arg0;
-    S_0034E548_B *a1 = arg1;
+/* Update for a pickup's sinking sparkle particles: starts just above the glow point, then drifts
+   down, cycles its frame and fades out. */
+void func_L30_0034E548(void *particle_arg, void *params_arg) {
+    S_0034E548_A *particle = particle_arg;
+    S_0034E548_B *params = params_arg;
     u8 *moby;
-    void *p4;
-    void *m68;
-    f32 t;
-    if (a1 != 0) {
-        moby = a1->moby;
-        p4 = a1->p4;
-        m68 = *(void **)(moby + 0x68);
+    void *system;
+    void *pvars;
+    f32 age_fraction;
+    if (params != 0) {
+        moby = params->moby;
+        system = params->p4;
+        pvars = *(void **)(moby + 0x68);
         if (moby != 0) {
-            if (moby[0x20] < 0xFD && m68 != 0 && p4 != 0) {
-                if (a1->flags & 1) {
-                    func_L30_0034E420(moby, a0->pos);
-                    a0->pos[1] += D_L30_001DD554;
-                    a1->phase = func_003824E0(0.0f, 255.0f);
-                    a1->speed = func_003824E0(D_L30_001DD544, D_L30_001DD540);
-                    a0->frame = a1->phase;
-                    a0->scale = D_L30_001DD548;
-                    a0->alpha = D_L30_001DD52C;
+            if (moby[0x20] < 0xFD && pvars != 0 && system != 0) {
+                if (params->flags & 1) {
+                    func_L30_0034E420(moby, particle->pos);
+                    particle->pos[1] += D_L30_001DD554;
+                    params->phase = func_003824E0(0.0f, 255.0f);
+                    params->speed = func_003824E0(D_L30_001DD544, D_L30_001DD540);
+                    particle->frame = params->phase;
+                    particle->scale = D_L30_001DD548;
+                    particle->alpha = D_L30_001DD52C;
                 }
-                a0->pos[1] -= D_L30_001DD554 / (f32)(a1->h8 + 2);
-                t = func_L03_0034B440(1, 0, 0, (f32)a0->hA, (f32)a1->h8, 1.0f);
-                a1->phase = a1->phase + a1->speed;
-                if (a1->phase > 255.0f) {
-                    a1->phase = a1->phase - 255.0f;
+                particle->pos[1] -= D_L30_001DD554 / (f32)(params->life + 2);
+                age_fraction = func_L03_0034B440(1, 0, 0, (f32)particle->frames_left, (f32)params->life, 1.0f);
+                params->phase = params->phase + params->speed;
+                if (params->phase > 255.0f) {
+                    params->phase = params->phase - 255.0f;
                 }
-                a0->frame = a1->phase;
-                a0->colour = (func_L30_0034E4D0(moby, 0) & 0xFFFFFF) | ((s32)(D_L30_001DD538 * (1.0f - t)) << 24);
+                particle->frame = params->phase;
+                particle->colour = (func_L30_0034E4D0(moby, 0) & 0xFFFFFF) | ((s32)(D_L30_001DD538 * (1.0f - age_fraction)) << 24);
             }
         }
     }

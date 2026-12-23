@@ -40,40 +40,42 @@ typedef struct {
 } Cfg_004077E0;
 extern Cfg_004077E0 D_L10_001D6CE8 __attribute__((section(".sdata")));
 
-void func_L10_004077E0(void *obj) {
-    vu0_v4 v0;
-    vu0_v4 v1;
-    vu0_v4 v2;
-    vu0_v4 v3;
-    P_004077E0 *r;
+/* Sprays 30 moving-ray particles from point 0 of the moby in one random direction with random
+   jitter, using the settings at D_L10_001D6CE8. */
+void func_L10_004077E0(void *moby) {
+    vu0_v4 origin;
+    vu0_v4 start;
+    vu0_v4 velocity;
+    vu0_v4 direction;
+    P_004077E0 *particle;
     s32 i;
-    s32 n;
-    f32 sp;
+    s32 life;
+    f32 speed;
 
-    sp = func_003824E0(D_L10_001D6CE8.speedMin, D_L10_001D6CE8.speedMax) * 0.020000001f;
-    if (obj == 0) {
+    speed = func_003824E0(D_L10_001D6CE8.speedMin, D_L10_001D6CE8.speedMax) * 0.020000001f;
+    if (moby == 0) {
         return;
     }
-    func_003C2F58(obj, 0, &v0);
-    qzero(&v1);
-    func_003C4C18(&v1, 0.2f);
-    v1.z *= 0.25f;
-    v3 = v1;
-    vec_add_ab(&v1, &v0, &v1);
+    func_003C2F58(moby, 0, &origin);
+    qzero(&start);
+    func_003C4C18(&start, 0.2f);
+    start.z *= 0.25f;
+    direction = start;
+    vec_add_ab(&start, &origin, &start);
     for (i = 29; i >= 0; i--) {
-        qzero(&v2);
-        func_0038CF68(&v2, &v3, sp);
-        func_003C4C18(&v2, 0.004f);
-        n = (func_00382498(D_L10_001D6CE8.lifeMin, D_L10_001D6CE8.lifeMax) * 5 + 2) / 6;
-        r = func_L01_00474078(&v1, &v2, n, D_L10_001D6CE8.alpha, 1.0f, D_L10_001D6CE8.size, 1.0f,
-                              D_L10_001D6CE8.color0, D_L10_001D6CE8.color1, n, 0);
-        if (r != 0) {
-            r->b2 = D_L10_0021EB98.f168[func_00382468(2)];
-            r->org = v1;
-            func_0038CF68(&v2, &v2, D_L10_001D6CE8.size);
-            vec_add_ab(&r->pos, &v1, &v2);
-            r->pos.w = D_L10_001D6CE8.alpha;
-            r->org.w = 1.0f;
+        qzero(&velocity);
+        func_0038CF68(&velocity, &direction, speed);
+        func_003C4C18(&velocity, 0.004f);
+        life = (func_00382498(D_L10_001D6CE8.lifeMin, D_L10_001D6CE8.lifeMax) * 5 + 2) / 6;
+        particle = func_L01_00474078(&start, &velocity, life, D_L10_001D6CE8.alpha, 1.0f, D_L10_001D6CE8.size, 1.0f,
+                              D_L10_001D6CE8.color0, D_L10_001D6CE8.color1, life, 0);
+        if (particle != 0) {
+            particle->b2 = D_L10_0021EB98.f168[func_00382468(2)];
+            particle->org = start;
+            func_0038CF68(&velocity, &velocity, D_L10_001D6CE8.size);
+            vec_add_ab(&particle->pos, &start, &velocity);
+            particle->pos.w = D_L10_001D6CE8.alpha;
+            particle->org.w = 1.0f;
         }
     }
 }

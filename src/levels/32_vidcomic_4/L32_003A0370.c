@@ -35,8 +35,8 @@ typedef struct {
     u8 pad0[0x78];
     s32 f78;
     u8 pad7C[0x200 - 0x7C];
-    void *parts[7];
-    s32 f21C;
+    void *orbiters[7];
+    s32 ring_state;
 } Vars_003A0370;
 
 typedef struct {
@@ -51,58 +51,60 @@ typedef struct {
     s32 f4;
     u8 f8;
     s16 fA;
-    f32 fC;
+    f32 size;
     vu0_q pos;
 } Dst_003A0370;
 
-void func_L32_003A0370(Dst_003A0370 *d, u8 *s) {
-    Moby_003A0370 *m;
+/* Particle update for the ring boss: a new particle is tied to one of the six orbiters or to the
+   boss itself, then each frame it is placed there with a color and size that change as it ages. */
+void func_L32_003A0370(Dst_003A0370 *particle, u8 *data) {
+    Moby_003A0370 *moby;
     Vars_003A0370 *vars;
-    f32 f20;
-    f32 sc;
-    s32 on;
-    vu0_v4 a;
-    vu0_v4 b;
+    f32 age;
+    f32 size;
+    s32 active;
+    vu0_v4 joint_a;
+    vu0_v4 joint_b;
 
-    if (s == 0) {
+    if (data == 0) {
         return;
     }
-    m = *(Moby_003A0370 **)(s + 0x0);
-    on = *(s32 *)(s + 0x4);
-    vars = m->vars;
-    if (m == 0 || on == 0) {
+    moby = *(Moby_003A0370 **)(data + 0x0);
+    active = *(s32 *)(data + 0x4);
+    vars = moby->vars;
+    if (moby == 0 || active == 0) {
         return;
     }
-    if (*(u16 *)(s + 0xA) & 1) {
-        if ((u32)(vars->f21C - 2) < 2 && func_003824E0(0.0f, 1.0f) < 0.5f) {
-            *(s16 *)(s + 0xC) = 6;
+    if (*(u16 *)(data + 0xA) & 1) {
+        if ((u32)(vars->ring_state - 2) < 2 && func_003824E0(0.0f, 1.0f) < 0.5f) {
+            *(s16 *)(data + 0xC) = 6;
         } else {
-            *(s16 *)(s + 0xC) = func_00382498(0, 5);
+            *(s16 *)(data + 0xC) = func_00382498(0, 5);
         }
-        *(s32 *)(s + 0x18) = func_L30_0034DBA0(D_L32_001DE70C, D_L32_001DE710);
-        *(f32 *)(s + 0x1C) = func_003824E0(D_L32_001DE728, D_L32_001DE724);
+        *(s32 *)(data + 0x18) = func_L30_0034DBA0(D_L32_001DE70C, D_L32_001DE710);
+        *(f32 *)(data + 0x1C) = func_003824E0(D_L32_001DE728, D_L32_001DE724);
     }
-    if (vars->parts[*(s16 *)(s + 0xC)] == 0) {
+    if (vars->orbiters[*(s16 *)(data + 0xC)] == 0) {
         return;
     }
-    f20 = func_L03_0034B148(d->fA, *(s16 *)(s + 0x8), 0.0f);
-    if (*(s16 *)(s + 0xC) == 6) {
-        d->pos = m->pos;
+    age = func_L03_0034B148(particle->fA, *(s16 *)(data + 0x8), 0.0f);
+    if (*(s16 *)(data + 0xC) == 6) {
+        particle->pos = moby->pos;
     } else {
-        func_003C2F58(vars->parts[*(s16 *)(s + 0xC)], 0, &a);
-        func_003C2F58(vars->parts[*(s16 *)(s + 0xC)], 1, &b);
-        vec_add_ab(&d->pos, &a, &b);
-        func_0038CE20(&d->pos, &d->pos, 0.5f);
+        func_003C2F58(vars->orbiters[*(s16 *)(data + 0xC)], 0, &joint_a);
+        func_003C2F58(vars->orbiters[*(s16 *)(data + 0xC)], 1, &joint_b);
+        vec_add_ab(&particle->pos, &joint_a, &joint_b);
+        func_0038CE20(&particle->pos, &particle->pos, 0.5f);
     }
-    d->f4 = func_0038DBD8(func_L03_0034B148(d->fA, *(s16 *)(s + 0x8), D_L32_001DE714), *(s32 *)(s + 0x18), D_L32_001DE708);
-    d->f8 = *(u8 *)(s + 0xE);
-    sc = func_003C4088(*(f32 *)(s + 0x1C), D_L32_001DE720, f20);
-    d->fC = sc;
-    if (vars->f21C == 0 && *(s16 *)(s + 0xC) == 6) {
-        d->fC = sc * ((1.0f - (f32)vars->f78 / (f32)D_L32_001DE6DC) * 0.5f);
+    particle->f4 = func_0038DBD8(func_L03_0034B148(particle->fA, *(s16 *)(data + 0x8), D_L32_001DE714), *(s32 *)(data + 0x18), D_L32_001DE708);
+    particle->f8 = *(u8 *)(data + 0xE);
+    size = func_003C4088(*(f32 *)(data + 0x1C), D_L32_001DE720, age);
+    particle->size = size;
+    if (vars->ring_state == 0 && *(s16 *)(data + 0xC) == 6) {
+        particle->size = size * ((1.0f - (f32)vars->f78 / (f32)D_L32_001DE6DC) * 0.5f);
     }
-    if (vars->f21C == 3 && *(s16 *)(s + 0xC) == 6) {
-        d->fC = d->fC * ((1.0f - (f32)vars->f78 / (f32)D_L32_001DE6E8) * 0.5f + 0.5f);
+    if (vars->ring_state == 3 && *(s16 *)(data + 0xC) == 6) {
+        particle->size = particle->size * ((1.0f - (f32)vars->f78 / (f32)D_L32_001DE6E8) * 0.5f + 0.5f);
     }
 }
 /* localdecomp:end func_L32_003A0370 */

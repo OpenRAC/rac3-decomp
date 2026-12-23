@@ -44,8 +44,8 @@ typedef struct {
 typedef int Q_00391EC8 __attribute__((mode(TI)));
 typedef struct {
     Q_00391EC8 pos, vel;
-    f32 f20, f24, f28, f2C;
-    s32 f30, f34, color, life, start;
+    f32 inner_size, outer_size, spin_step, angle;
+    s32 start_alpha, alpha, color, life, start_life;
     u8 *owner;
     s32 f48, f4C;
 } Effect_00391EC8;
@@ -53,17 +53,19 @@ extern Effect_00391EC8 D_L01_0029F1E0_00391EC8[];
 __asm__(".extern D_L01_001DDFF4, 4");
 extern s32 D_L01_001DDFF4;
 extern void func_L01_00392130_00391EC8(void *, f32, s32, s32, f32, s32, s32, f32);
+/* Draws every glow owned by owner, at its offset from the owner's position, as two camera-facing
+   quads: a white one and a half-opacity colored one. */
 void func_L01_00391EC8(u8 *owner) {
-    Effect_00391EC8 *p = D_L01_0029F1E0_00391EC8;
+    Effect_00391EC8 *glow = D_L01_0029F1E0_00391EC8;
     while (1) {
-        if (p->owner == owner) {
+        if (glow->owner == owner) {
             vu0_v4 pos;
-            vec_add_ab(&pos, &p->pos, owner + 0x10);
-            func_L01_00392130_00391EC8(&pos, p->f20, 0x7F7F7F, p->f34, p->f2C, D_L01_001DDFF4, 2, 0.001f);
-            func_L01_00392130_00391EC8(&pos, p->f24, p->color, p->f34 >> 1, p->f2C, D_L01_001DDFF4, 2, 0.001f);
+            vec_add_ab(&pos, &glow->pos, owner + 0x10);
+            func_L01_00392130_00391EC8(&pos, glow->inner_size, 0x7F7F7F, glow->alpha, glow->angle, D_L01_001DDFF4, 2, 0.001f);
+            func_L01_00392130_00391EC8(&pos, glow->outer_size, glow->color, glow->alpha >> 1, glow->angle, D_L01_001DDFF4, 2, 0.001f);
         }
-        p++;
-        if ((s32)p >= (s32)(D_L01_0029F1E0_00391EC8 + 128)) break;
+        glow++;
+        if ((s32)glow >= (s32)(D_L01_0029F1E0_00391EC8 + 128)) break;
     }
 }
 /* localdecomp:end func_L01_00391EC8 */

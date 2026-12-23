@@ -40,8 +40,10 @@ extern void func_L01_00497580(s32 a, s32 b);
 extern void func_L01_00497680(s32 a, s32 b);
 extern void func_L01_00497AC8(void *, s32, s32, s32, s32, s32, f32, f32);
 
-void func_L01_004974F0(s32 a, s32 b) {
-    func_L01_00497AC8(func_L01_00497580, a, b, 1, 0, 1, 1.0f, D_L01_001D920C);
-    func_L01_00497AC8(func_L01_00497680, a, b, 1, 2, 1, 1.0f, D_L01_001D920C);
+/* Splits the area into a picture (func_L01_00497580) above and a footer row (func_L01_00497680)
+   below. */
+void func_L01_004974F0(s32 parent_id, s32 rect) {
+    func_L01_00497AC8(func_L01_00497580, parent_id, rect, 1, 0, 1, 1.0f, D_L01_001D920C);
+    func_L01_00497AC8(func_L01_00497680, parent_id, rect, 1, 2, 1, 1.0f, D_L01_001D920C);
 }
 /* localdecomp:end func_L01_004974F0 */

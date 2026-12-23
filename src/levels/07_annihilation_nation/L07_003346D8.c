@@ -24,21 +24,23 @@ typedef struct {
 /* localdecomp:start func_L07_003346D8 */
 extern void *func_L07_00333918();
 extern s32 D_L07_001DCE98[2];
-s32 func_L07_003346D8(u8 *arg0) {
-    u8 *o = func_L07_00333918(arg0);
-    s32 v = D_L07_001DCE98[o[0x1D]];
-    s32 h;
-    if (v == -1) {
+/* Returns whether an enemy may attack now: always if its group has no limit or in token states 2
+   and 3, else only if its place in the attack order is below the limit. */
+s32 func_L07_003346D8(u8 *moby) {
+    u8 *block = func_L07_00333918(moby);
+    s32 limit = D_L07_001DCE98[block[0x1D]];
+    s32 order;
+    if (limit == -1) {
         return 1;
     }
-    if ((u8)(o[0x1C] - 2) < 2) {
+    if ((u8)(block[0x1C] - 2) < 2) {
         return 1;
     }
-    h = *(s16 *)(o + 0xC);
-    if (h == -1) {
+    order = *(s16 *)(block + 0xC);
+    if (order == -1) {
         return 0;
     }
-    return h < v;
+    return order < limit;
 }
 /* localdecomp:end func_L07_003346D8 */
 
@@ -51,30 +53,32 @@ extern void func_L03_0032F600(S_00334740 *);
 extern void func_L03_0032DA08(S_00334740 *);
 extern void func_L07_003310E8(s32, S_00334740 *);
 
-void func_L07_00334740(S_00334740 *o) {
-    R_00334740 *r;
-    R_00334740 *q;
-    void *p;
+/* Takes a pooled arena enemy out of play ready for reuse: refills its health, clears its target
+   data, collision and sounds, hides it and gives up its attack order place and token. */
+void func_L07_00334740(S_00334740 *moby) {
+    R_00334740 *damage;
+    R_00334740 *target;
+    void *block;
 
-    o->f7F = 0;
-    r = func_00382348(o);
-    r->f0 = (f32)r->h4;
-    q = func_L01_00448FF0(o);
-    if (q != 0) {
-        q->f38 = 0;
-        q->f7 = 0;
-        q->f9 = 0;
-        q->f8 = 0;
+    moby->f7F = 0;
+    damage = func_00382348(moby);
+    damage->f0 = (f32)damage->h4;
+    target = func_L01_00448FF0(moby);
+    if (target != 0) {
+        target->f38 = 0;
+        target->f7 = 0;
+        target->f9 = 0;
+        target->f8 = 0;
     }
-    p = func_L07_00333918(o);
-    o->fA8 = 0xFF;
-    o->f98 = 0;
-    o->f34 = (o->f34 | 0x41) & 0xEFFF;
-    func_L01_004AA7E8(o, 1);
-    o->f34 = o->f34 | 6;
-    func_L03_0032F600(o);
-    func_L03_0032DA08(o);
-    func_L07_003310E8(*(s32 *)p, o);
+    block = func_L07_00333918(moby);
+    moby->fA8 = 0xFF;
+    moby->f98 = 0;
+    moby->f34 = (moby->f34 | 0x41) & 0xEFFF;
+    func_L01_004AA7E8(moby, 1);
+    moby->f34 = moby->f34 | 6;
+    func_L03_0032F600(moby);
+    func_L03_0032DA08(moby);
+    func_L07_003310E8(*(s32 *)block, moby);
 }
 /* localdecomp:end func_L07_00334740 */
 
@@ -82,48 +86,54 @@ void func_L07_00334740(S_00334740 *o) {
 #include "vu0.h"
 extern R_00334740 *func_00382348(S_00334740 *);
 
-void func_L07_00334800(u8 *obj) {
-    u8 *r = (u8 *)func_00382348((S_00334740 *)obj);
+/* Brings a pooled arena enemy into play: clears its hit flags, restores its class collision,
+   clears the hiding mode flags and zeroes its angles. */
+void func_L07_00334800(u8 *moby) {
+    u8 *damage = (u8 *)func_00382348((S_00334740 *)moby);
 
-    r[0x2E] = 0;
-    r[0x30] = 0;
-    r[0x2F] = 0;
-    if (r[0xE] != 3) {
-        r[0xE] = 1;
+    damage[0x2E] = 0;
+    damage[0x30] = 0;
+    damage[0x2F] = 0;
+    if (damage[0xE] != 3) {
+        damage[0xE] = 1;
     }
-    *(u16 *)(obj + 0x34) &= 0xBFB8;
-    *(s32 *)(obj + 0x98) = *(s32 *)(*(u8 **)(obj + 0x24) + 0x10);
-    qzero(obj + 0xF0);
+    *(u16 *)(moby + 0x34) &= 0xBFB8;
+    *(s32 *)(moby + 0x98) = *(s32 *)(*(u8 **)(moby + 0x24) + 0x10);
+    qzero(moby + 0xF0);
 }
 /* localdecomp:end func_L07_00334800 */
 
 /* localdecomp:start func_L07_00334868 */
-u8 func_L07_00334868(void *arg0) {
-    return (*(u8 *)((u8 *)((*(void **)((u8 *)arg0 + 0x68))) + 0xA8));
+/* Returns the challenge result byte from the controller's pvars: 4 while running, 0 won,
+   otherwise why it failed. */
+u8 func_L07_00334868(void *controller) {
+    return (*(u8 *)((u8 *)((*(void **)((u8 *)controller + 0x68))) + 0xA8));
 }
 /* localdecomp:end func_L07_00334868 */
 
 /* localdecomp:start func_L07_00334878 */
 typedef struct P_00334878 {
-    u8 b0;
+    u8 damage_allowed;
     u8 b1;
-    u8 b2;
-    u8 b3;
-    s32 w4;
-    s32 w8;
+    u8 health_drain;
+    u8 weapon_roulette;
+    s32 time_limit;
+    s32 weapon;
 } P_00334878;
 
 extern s32 func_L07_00333460(s32, s32);
 
-void func_L07_00334878(s32 idx, s32 *out0, s32 *out1, s32 *out2) {
-    P_00334878 *p = (P_00334878 *)func_L07_00333460(idx, -1);
+/* Gives the three rule icons of a challenge (0 for an empty one); all three are 0xEC5B when the
+   rules differ by round. */
+void func_L07_00334878(s32 challenge, s32 *icon_a, s32 *icon_b, s32 *icon_c) {
+    P_00334878 *objective = (P_00334878 *)func_L07_00333460(challenge, -1);
 
-    if (p != 0) {
-        *out0 = p->b1 != 0 ? 0xEC54 : 0;
-        *out1 = p->b0 == 0 ? 0xEC56 : (p->b2 != 0 ? 0xEC57 : (p->w4 == -1 ? 0 : 0xEC5A));
-        *out2 = p->w8 != -1 ? 0xEC58 : (p->b3 != 0 ? 0xEC59 : 0);
+    if (objective != 0) {
+        *icon_a = objective->b1 != 0 ? 0xEC54 : 0;
+        *icon_b = objective->damage_allowed == 0 ? 0xEC56 : (objective->health_drain != 0 ? 0xEC57 : (objective->time_limit == -1 ? 0 : 0xEC5A));
+        *icon_c = objective->weapon != -1 ? 0xEC58 : (objective->weapon_roulette != 0 ? 0xEC59 : 0);
     } else {
-        *out0 = *out1 = *out2 = 0xEC5B;
+        *icon_a = *icon_b = *icon_c = 0xEC5B;
     }
 }
 /* localdecomp:end func_L07_00334878 */

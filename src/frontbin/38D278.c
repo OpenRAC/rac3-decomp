@@ -5,6 +5,7 @@ extern void func_0038D2A0();
 /* --- end of declarations from other files --- */
 
 /* localdecomp:start func_0038D278 */
+/* Writes a 3x4 identity matrix (three rows of four floats) to the first argument. */
 void func_0038D278(void) {
     __asm__ __volatile__(
         "vmulx.xyzw $vf1, $vf0, $vf0x\n"
@@ -20,6 +21,7 @@ void func_0038D278(void) {
 /* localdecomp:end func_0038D278 */
 
 /* localdecomp:start func_0038D2A0 */
+/* Writes a 4x4 identity matrix to the first argument. */
 void func_0038D2A0(void) {
     __asm__ __volatile__(
         "vmulx.xyzw $vf1, $vf0, $vf0x\n"

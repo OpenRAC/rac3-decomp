@@ -15,30 +15,34 @@ extern void func_L30_00343AC8(u8 *, V4_00343CD0 *, f32 *, f32 *);
 extern void func_003C6990(void *, void *, s32);
 extern s32 func_L05_00328FF8(u8 *);
 
+/* Common per-frame update of a vid-comic platform: applies its transform, fires the one-shot
+   trigger at pvars+0x19C once the hero stands on it, clears or sets bit 0 of pvars+0x6C from the
+   hero's x relative to the platform's two edges, and records whether the hero is on it
+   (pvars+0x1B8). */
 void func_L30_00343CD0(u8 *moby) {
-    u8 *vars = *(u8 **)(moby + 0x68);
+    u8 *pvars = *(u8 **)(moby + 0x68);
     V4_00343CD0 pos;
-    f32 a;
-    f32 b;
+    f32 half_width;
+    f32 half_height;
 
     func_L30_00343660(moby);
-    func_L30_00343AC8(moby, &pos, &a, &b);
-    if (vars[0x1B0] == 0 && moby[0x20] != 8 && moby[0x20] != 10) {
-        *(V4_00343CD0 *)(vars + 0x80) = pos;
-        func_003C6990(moby, vars + 0x70, 0);
+    func_L30_00343AC8(moby, &pos, &half_width, &half_height);
+    if (pvars[0x1B0] == 0 && moby[0x20] != 8 && moby[0x20] != 10) {
+        *(V4_00343CD0 *)(pvars + 0x80) = pos;
+        func_003C6990(moby, pvars + 0x70, 0);
     }
-    if (vars[0x1B1] != 0 && *(s32 *)(vars + 0x19C) == 0) {
+    if (pvars[0x1B1] != 0 && *(s32 *)(pvars + 0x19C) == 0) {
         if (func_L05_00328FF8(moby) != 0) {
-            *(s32 *)(vars + 0x19C) = 1;
+            *(s32 *)(pvars + 0x19C) = 1;
         }
     }
-    if (vars[0x1B3] == 0 && *(f32 *)(vars + 0x130) + a > *(f32 *)D_001A4C60) {
-        *(s32 *)(vars + 0x6C) &= ~1;
-    } else if (vars[0x1B4] == 0 && *(f32 *)(vars + 0x130) - a < *(f32 *)D_001A4C60) {
-        *(s32 *)(vars + 0x6C) &= ~1;
+    if (pvars[0x1B3] == 0 && *(f32 *)(pvars + 0x130) + half_width > *(f32 *)D_001A4C60) {
+        *(s32 *)(pvars + 0x6C) &= ~1;
+    } else if (pvars[0x1B4] == 0 && *(f32 *)(pvars + 0x130) - half_width < *(f32 *)D_001A4C60) {
+        *(s32 *)(pvars + 0x6C) &= ~1;
     } else {
-        *(s32 *)(vars + 0x6C) |= 1;
+        *(s32 *)(pvars + 0x6C) |= 1;
     }
-    vars[0x1B8] = func_L05_00328FF8(moby);
+    pvars[0x1B8] = func_L05_00328FF8(moby);
 }
 /* localdecomp:end func_L30_00343CD0 */

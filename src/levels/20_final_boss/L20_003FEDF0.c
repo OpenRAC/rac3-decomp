@@ -17,22 +17,24 @@ extern Mo *D_L20_001E029C;
 extern s32 D_L20_001E02D8;
 extern s16 *D_L20_0021CFE0[];
 /* localdecomp:start func_L20_003FEDF0 */
-void func_L20_003FEDF0(Mo *m) {
-    u16 *q;
+/* Sets the flag at pvars +0x3D8 on every member of the moby's group that has the same class as
+   the moby. */
+void func_L20_003FEDF0(Mo *moby) {
+    u16 *member;
 
-    if (m->b[0x21] == 0xFF) {
+    if (moby->b[0x21] == 0xFF) {
         return;
     }
-    q = (u16 *)D_L20_0021CFE0[m->b[0x21]];
-    while (m->b[0x21] != 0xFF && m->b[0x21] <= D_L20_001E02D8 && q != 0 &&
-           ((s16)q[-1] >= 0 || q == (u16 *)D_L20_0021CFE0[m->b[0x21]])) {
-        Mo *e = &D_L20_001E029C[*q & 0x7FFF];
-        if (e == 0) {
+    member = (u16 *)D_L20_0021CFE0[moby->b[0x21]];
+    while (moby->b[0x21] != 0xFF && moby->b[0x21] <= D_L20_001E02D8 && member != 0 &&
+           ((s16)member[-1] >= 0 || member == (u16 *)D_L20_0021CFE0[moby->b[0x21]])) {
+        Mo *other = &D_L20_001E029C[*member & 0x7FFF];
+        if (other == 0) {
             break;
         }
-        q++;
-        if (e->h[0xAA / 2] == m->h[0xAA / 2]) {
-            e->pv[0x68 / 4]->uh[0x3D8 / 2] = 1;
+        member++;
+        if (other->h[0xAA / 2] == moby->h[0xAA / 2]) {
+            other->pv[0x68 / 4]->uh[0x3D8 / 2] = 1;
         }
     }
 }

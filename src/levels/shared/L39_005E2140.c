@@ -33,9 +33,11 @@ extern s32 func_003E8630(s32, s32);
 extern s32 func_003E8348(s32, s32);
 extern void func_003E6FF0(s32, s32);
 
-void func_L39_005E2140(s32 arg0) {
-    O_005E2140 *p;
-    void *q;
+/* Start callback of the match timer HUD: creates its frame, bars, clock sprite and time text,
+   laid out differently for two players. */
+void func_L39_005E2140(s32 screen) {
+    O_005E2140 *element;
+    void *manager;
 
     func_L01_004D2110_005E2140(1);
     D_001D82B5_sda = 1;
@@ -103,17 +105,17 @@ void func_L39_005E2140(s32 arg0) {
     func_L01_00516FD8(0x4000B, D_L39_002439C8);
     func_L01_00516C78_005E2140(0x4000B, 2, 3);
     if (D_L39_0024CD50.f4 != 0) {
-        q = &D_L39_0024CD50;
+        manager = &D_L39_0024CD50;
     } else {
-        q = func_003E6C08(&D_L39_0024CD50);
+        manager = func_003E6C08(&D_L39_0024CD50);
     }
-    p = (O_005E2140 *)func_003E6378(func_003E6DE8(q), 0x4000B);
-    if ((p == 0) || (((s32 (*)(void *, s32))p->f8[4])(p, D_001DA620_sda) == 0)) {
-        p = 0;
+    element = (O_005E2140 *)func_003E6378(func_003E6DE8(manager), 0x4000B);
+    if ((element == 0) || (((s32 (*)(void *, s32))element->f8[4])(element, D_001DA620_sda) == 0)) {
+        element = 0;
     }
-    func_003EDAD0(p, 0x40, 1);
-    p->f20 = 0.005f;
-    p->f24 = 0.005f;
+    func_003EDAD0(element, 0x40, 1);
+    element->f20 = 0.005f;
+    element->f24 = 0.005f;
     func_003E8630(0x40000, 0x40009);
     func_003E8630(0x40000, 0x40003);
     func_003E8630(0x40000, 0x40004);
@@ -126,7 +128,7 @@ void func_L39_005E2140(s32 arg0) {
     func_003E8630(0x40000, 0x4000A);
     func_003E8630(0x40000, 0x4000B);
     func_003E8348(0x16, 0x40000);
-    func_003E6FF0(arg0, 1);
+    func_003E6FF0(screen, 1);
     func_L01_004D2110_005E2140(0);
 }
 /* localdecomp:end func_L39_005E2140 */
@@ -149,10 +151,12 @@ extern s32 func_L39_00610490(s32);
 extern s32 func_00120048(u8 *, u8 *, ...);
 extern void func_L01_00516FD8(s32, void *);
 
+/* Update callback of the match timer HUD: shows the parts that suit the player count while
+   frames remain, and writes the time left in the match as minutes and seconds. */
 void func_L39_005E2890(void) {
-    s32 t;
-    s32 m;
-    s32 s;
+    s32 time_left;
+    s32 minutes;
+    s32 seconds;
 
     if (D_001D82B0_sda != 0) {
         if (*D_L39_00241120 == 2) {
@@ -183,13 +187,14 @@ void func_L39_005E2890(void) {
     }
     if (D_001D82B4_sda == 0) {
         if (func_L39_00610490(func_L01_0047C4A8(0)) == 1) {
-            t = D_L39_00352940[0] - (D_001A5DF8[0] - D_L39_00352940[1]);
-            if (t < 0) {
-                t = 0;
+            /* Milliseconds: the time limit less the time elapsed since the start. */
+            time_left = D_L39_00352940[0] - (D_001A5DF8[0] - D_L39_00352940[1]);
+            if (time_left < 0) {
+                time_left = 0;
             }
-            m = t / 60000;
-            s = (t % 60000) / 1000;
-            func_00120048(D_L39_0024C5E0, D_L39_002439D0, (m < 10) ? D_L39_002439E0 : D_L39_002439C8, m, (s < 10) ? D_L39_002439E0 : D_L39_002439C8, s);
+            minutes = time_left / 60000;
+            seconds = (time_left % 60000) / 1000;
+            func_00120048(D_L39_0024C5E0, D_L39_002439D0, (minutes < 10) ? D_L39_002439E0 : D_L39_002439C8, minutes, (seconds < 10) ? D_L39_002439E0 : D_L39_002439C8, seconds);
             func_L01_00516FD8(0x4000B, D_L39_0024C5E0);
         }
     }

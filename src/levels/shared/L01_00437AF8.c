@@ -3,21 +3,24 @@
 /* localdecomp:start func_L01_00437AF8 */
 extern u8 *D_L01_002E99F0[];
 
-u8 *func_L01_00437AF8(u32 a0, s32 a1) {
-    u8 *r = 0;
-    if (a0 < 96) {
-        r = D_L01_002E99F0[a0] + a1 * 48;
+/* Returns the 48-byte record `index` of level `level` (below 96) in the table D_L01_002E99F0, or
+   0. Probably a mission record. */
+u8 *func_L01_00437AF8(u32 level, s32 index) {
+    u8 *record = 0;
+    if (level < 96) {
+        record = D_L01_002E99F0[level] + index * 48;
     }
-    return r;
+    return record;
 }
 /* localdecomp:end func_L01_00437AF8 */
 
 /* localdecomp:start func_L01_00437B38 */
 extern u8 *func_L01_00437AF8(u32 a0, s32 a1);
 
-void func_L01_00437B38(unsigned char *a0)
+/* Looks up the record named by a byte pair (level plus one, index) through func_L01_00437AF8. */
+void func_L01_00437B38(unsigned char *pair)
 {
-    ((void (*)(int, int))func_L01_00437AF8)(a0[0] - 1, a0[1]);
+    ((void (*)(int, int))func_L01_00437AF8)(pair[0] - 1, pair[1]);
 }
 /* localdecomp:end func_L01_00437B38 */
 
@@ -55,62 +58,65 @@ typedef struct {
 extern L_00437B68 D_L01_001D7B48;
 extern s32 func_0039F4B0(u8 *);
 
-s32 func_L01_00437B68(O_00437B68 *out, s32 *count, s32 max, s32 filter) {
+/* Walks up to four lists of (level, index) byte pairs and fills `entries` with an entry for each
+   visible record, optionally only those of one level. Returns 1 if it found between 1 and
+   `max_count` entries. Probably builds the mission list. */
+s32 func_L01_00437B68(O_00437B68 *entries, s32 *out_count, s32 max_count, s32 level_filter) {
     L_00437B68 lists = D_L01_001D7B48;
     s32 i;
     s32 j;
-    u8 *e;
-    s32 a;
-    s32 b;
-    M_00437B68 *m;
-    s32 skip;
+    u8 *pair;
+    s32 level_plus_one;
+    s32 index;
+    M_00437B68 *record;
+    s32 excluded;
     s32 h;
-    s32 w;
+    s32 text;
     O_00437B68 *p;
 
-    *count = 0;
+    *out_count = 0;
     for (i = 0; lists.p[i] != 0; i++) {
-        for (j = 0; !func_0039F4B0(lists.p[i] + j * 2) && *count < max; j++) {
-            e = (u8 *)(j * 2 + (s32)lists.p[i]);
-            a = e[0];
-            b = e[1];
-            m = (M_00437B68 *)(D_L01_002E99F0[a - 1] + b * 48);
-            if (m->flags & 2) {
+        for (j = 0; !func_0039F4B0(lists.p[i] + j * 2) && *out_count < max_count; j++) {
+            pair = (u8 *)(j * 2 + (s32)lists.p[i]);
+            level_plus_one = pair[0];
+            index = pair[1];
+            record = (M_00437B68 *)(D_L01_002E99F0[level_plus_one - 1] + index * 48);
+            if (record->flags & 2) {
                 continue;
             }
-            if (m->h2C == 0) {
+            if (record->h2C == 0) {
                 continue;
             }
-            if ((m->flags & 1) && m->h2C == 2) {
+            if ((record->flags & 1) && record->h2C == 2) {
                 continue;
             }
-            skip = 1;
-            if (filter != -1) {
-                if (a == filter) skip = 0;
+            excluded = 1;
+            if (level_filter != -1) {
+                if (level_plus_one == level_filter) excluded = 0;
             } else {
-                skip = 0;
+                excluded = 0;
             }
-            if (skip) {
+            if (excluded) {
                 continue;
             }
-            out[*count].b10 = a - 1;
-            out[*count].w0 = m->h8;
-            out[*count].b4 = m->h2C == 2;
-            out[*count].b6 = *(u8 *)m;
-            p = &out[*count];
+            entries[*out_count].b10 = level_plus_one - 1;
+            entries[*out_count].w0 = record->h8;
+            entries[*out_count].b4 = record->h2C == 2;
+            entries[*out_count].b6 = *(u8 *)record;
+            p = &entries[*out_count];
             if (p->b4) {
-                w = 0x8D4;
+                text = 0x8D4;
             } else {
-                w = m->a1C[m->h2E];
+                text = record->a1C[record->h2E];
             }
-            p->w8 = w;
-            h = m->h0;
-            out[*count].b5 = (u32)h >> 8;
-            out[*count].wC = m->h1A;
-            (*count)++;
+            p->w8 = text;
+            h = record->h0;
+            entries[*out_count].b5 = (u32)h >> 8;
+            entries[*out_count].wC = record->h1A;
+            (*out_count)++;
         }
     }
-    return *count > 0 && *count <= max;
+    return *out_count > 0 && *out_count <= max_count;
 }
 /* localdecomp:end func_L01_00437B68 */
 

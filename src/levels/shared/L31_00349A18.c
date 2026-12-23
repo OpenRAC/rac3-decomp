@@ -74,43 +74,46 @@ extern void func_003C6FE0(u8 *);
 extern void func_L03_0034B218(u8 *, s32, s32, f32, s32, void *);
 extern void func_L31_00349E10();
 
-void func_L31_00349A18(u8 *m) {
-    u8 *v;
+/* Initialises the arcing hazard: saves its start and target points, resets the cycle and
+   progress history, spawns the trail segments, fills the particle color and coordinate tables
+   and sets up the emitter. */
+void func_L31_00349A18(u8 *moby) {
+    u8 *vars;
     s32 i;
-    s32 n;
+    s32 history_length;
     f32 f;
     f32 c;
-    Q_00349A18 t;
+    Q_00349A18 start;
 
-    *(f32 *)(m + 0xF8) = -1.5707964f;
-    v = *(u8 **)(m + 0x68);
-    *(s32 *)(m + 0x98) = 0;
-    if (m[0x43] != 1) {
-        func_003C3A10(m, 1, 0, 0);
+    *(f32 *)(moby + 0xF8) = -1.5707964f;
+    vars = *(u8 **)(moby + 0x68);
+    *(s32 *)(moby + 0x98) = 0;
+    if (moby[0x43] != 1) {
+        func_003C3A10(moby, 1, 0, 0);
     }
-    *(s32 *)(v + 0x30) = 0;
-    t = *(Q_00349A18 *)(m + 0x10);
-    *(Q_00349A18 *)(v + 0x10) = t;
-    if (*(s32 *)(v + 0x20) == -1) {
-        *(Q_00349A18 *)v = t;
+    *(s32 *)(vars + 0x30) = 0;
+    start = *(Q_00349A18 *)(moby + 0x10);
+    *(Q_00349A18 *)(vars + 0x10) = start;
+    if (*(s32 *)(vars + 0x20) == -1) {
+        *(Q_00349A18 *)vars = start;
     } else {
-        *(Q_00349A18 *)v = *(Q_00349A18 *)&D_L31_001DF880[*(s32 *)(v + 0x20)].f30;
+        *(Q_00349A18 *)vars = *(Q_00349A18 *)&D_L31_001DF880[*(s32 *)(vars + 0x20)].f30;
     }
-    *(s32 *)(v + 0x44) = 0;
-    *(s32 *)(v + 0x40) = -1;
-    func_L31_003496E8(m);
-    n = D_L31_001DD0B0;
-    for (i = 0; i < n; i++) {
-        if (*(s32 *)(v + 0x28) != 0 && *(s32 *)(v + 0x2C) != 0) {
-            ((f32 *)(v + 0x50))[i] = 1.0f - *(f32 *)(v + 0x30);
+    *(s32 *)(vars + 0x44) = 0;
+    *(s32 *)(vars + 0x40) = -1;
+    func_L31_003496E8(moby);
+    history_length = D_L31_001DD0B0;
+    for (i = 0; i < history_length; i++) {
+        if (*(s32 *)(vars + 0x28) != 0 && *(s32 *)(vars + 0x2C) != 0) {
+            ((f32 *)(vars + 0x50))[i] = 1.0f - *(f32 *)(vars + 0x30);
         } else {
-            ((f32 *)(v + 0x50))[i] = *(f32 *)(v + 0x30);
+            ((f32 *)(vars + 0x50))[i] = *(f32 *)(vars + 0x30);
         }
     }
-    m[0x40] = D_L31_001DD0AC;
-    m[0x41] = D_L31_001DD0AC + 1;
+    moby[0x40] = D_L31_001DD0AC;
+    moby[0x41] = D_L31_001DD0AC + 1;
     for (i = 0; i < D_L31_001DD0AC; i++) {
-        u8 **pp = (u8 **)(v + 0x90);
+        u8 **pp = (u8 **)(vars + 0x90);
 
         pp[i] = func_003C24B0(0x1649, 0xA0);
         if (pp[i] != 0) {
@@ -122,10 +125,10 @@ void func_L31_00349A18(u8 *m) {
             *(s32 *)(*(u8 **)(pp[i] + 0x68) + 0x44) = 1;
             *(f32 *)(pp[i] + 0x2C) =
                 *(f32 *)(*(u8 **)(pp[i] + 0x24) + 0x24)
-                * (*(f32 *)(m + 0x2C) / *(f32 *)(*(u8 **)(m + 0x24) + 0x24));
-            *(V_00349A18 *)(pp[i] + 0x10) = *(V_00349A18 *)(m + 0x10);
-            pp[i][0x42] = m[0x43];
-            pp[i][0x43] = m[0x43];
+                * (*(f32 *)(moby + 0x2C) / *(f32 *)(*(u8 **)(moby + 0x24) + 0x24));
+            *(V_00349A18 *)(pp[i] + 0x10) = *(V_00349A18 *)(moby + 0x10);
+            pp[i][0x42] = moby[0x43];
+            pp[i][0x43] = moby[0x43];
             pp[i][0x40] = D_L31_001DD0AC - 1 - i;
             pp[i][0x41] = D_L31_001DD0AC - i;
             func_003C29B0(pp[i]);

@@ -16,14 +16,14 @@ typedef struct { int a, b, c; } T;
 typedef struct { s32 f0; s32 f4; s32 f8[4]; } S_0067A888;
 typedef struct {
     u8 pad0[0x4954];
-    s32 f4954;
+    s32 asset_base;
     u8 pad4958[0x6A30 - 0x4958];
-    s32 f6A30;
-    s32 f6A34;
+    s32 image_offset;
+    s32 image_size;
 } G_0067A888;
 typedef struct {
     u8 pad[0x50];
-    s32 f50;
+    s32 texture;
 } O_0067A888;
 
 extern s32 D_L39_00245D00;
@@ -96,13 +96,13 @@ void func_L39_0067A888(void) {
         sprite = 0;
     }
     saved = &D_L39_001F0A00;
-    if (saved->f6A34 != 0) {
-        func_003A26F0(D_L39_003533A0, saved->f6A30 + saved->f4954, saved->f6A34);
+    if (saved->image_size != 0) {
+        func_003A26F0(D_L39_003533A0, saved->image_offset + saved->asset_base, saved->image_size);
         func_L39_005DBEE8(func_003B43B0(1), (s32)D_L39_003533A0, (s32)D_L39_003573A0);
     } else {
         func_L39_005DBEE8(func_003B43B0(1), 0, 0);
     }
-    sprite->f50 = func_003B43B0(1);
+    sprite->texture = func_003B43B0(1);
     func_L01_00517190(0x460008, 1);
     func_003E8630(0x460000, 0x460008);
     D_L39_00247A34 = 0;

@@ -26,33 +26,35 @@ extern void func_L24_0042D168(S_357DC0 *s, u8 *o, s32 a, Vec4 *v, f32 f);
 extern s32 func_003D3CB0(s32 a, s32 b, s32 c, u8 *o, S_357DC0 *s);
 extern u8 D_001A4BE0[];
 
-s32 func_L24_003B8878(u8 *a0, s32 a1, s32 a2, s32 a3, s32 a4, s32 a5, s32 a6, f32 f12, f32 f13) {
-    Vec4 v;
-    S_357DC0 s;
+/* Traces a line that damages what it meets, pushing along the moby's facing, with the hero's
+   moby set to have no collision record for the duration. Returns what the line test returns. */
+s32 func_L24_003B8878(u8 *moby, s32 from, s32 to, s32 damage_type, s32 a4, s32 a5, s32 coll_flags, f32 damage, f32 push) {
+    Vec4 push_dir;
+    S_357DC0 record;
     u8 *b;
     u8 *p;
-    s32 r;
+    s32 hit;
 
-    if (*(u16 *)(a0 + 52) & 0x100) {
-        v.q = *(u128_t *)(a0 + 192);
+    if (*(u16 *)(moby + 52) & 0x100) {
+        push_dir.q = *(u128_t *)(moby + 192);
     } else {
-        v.f[0] = func_0038D098(*(f32 *)(a0 + 248));
-        v.f[1] = func_0038D0B0(*(f32 *)(a0 + 248));
-        v.f[2] = 0.0f;
+        push_dir.f[0] = func_0038D098(*(f32 *)(moby + 248));
+        push_dir.f[1] = func_0038D0B0(*(f32 *)(moby + 248));
+        push_dir.f[2] = 0.0f;
     }
-    func_0038CE20(v.f, v.f, f13);
-    v.f[2] = 1.0f;
-    v.f[3] = 5627.9248046875f;
-    func_L24_0042D168(&s, a0, a3, &v, f12);
+    func_0038CE20(push_dir.f, push_dir.f, push);
+    push_dir.f[2] = 1.0f;
+    push_dir.f[3] = 5627.9248046875f;
+    func_L24_0042D168(&record, moby, damage_type, &push_dir, damage);
     b = D_001A4BE0;
-    s.b18 = a4;
-    s.b19 = a5;
-    s.h1A = *(u16 *)(a0 + 170);
-    s.o = a0;
+    record.b18 = a4;
+    record.b19 = a5;
+    record.h1A = *(u16 *)(moby + 170);
+    record.o = moby;
     *(s32 *)(*(u8 **)(b + 9664) + 152) = 0;
-    r = func_003D3CB0(a1, a2, a6, a0, &s);
+    hit = func_003D3CB0(from, to, coll_flags, moby, &record);
     p = *(u8 **)(b + 9664);
     *(s32 *)(p + 152) = *(s32 *)(*(u8 **)(p + 36) + 16);
-    return r;
+    return hit;
 }
 /* localdecomp:end func_L24_003B8878 */

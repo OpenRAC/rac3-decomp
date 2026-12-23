@@ -41,27 +41,30 @@ typedef struct { u8 p0[0xB0]; V4_3BFC18 v; } S_3BFC18;
 extern S_3BFC18 D_001A4BE0;
 extern void func_0038D200(f32 *, void *, f32);
 extern void func_003C54C8(void *, void *, s32);
-void func_003C5538(void *a, f32 *out, s32 flag) {
+/* Writes the local up direction at pos to out, or the down direction when flag is 0. Gravity may
+   be flat (+z), cylindrical, or centered on a point, where the w of that point chooses inward or
+   outward. */
+void func_003C5538(void *pos, f32 *out, s32 up) {
     if (D_001D5BEC_003C5538 == 0) {
         Q_3BFC18 r;
         __asm__("vmr32.xyzw %0, $vf0" : "=j"(r));
         __asm__("sqc2 %1, %0" : "=m"(*(V4_3BFC18 *)out) : "j"(r));
     } else if (D_001D5BF0 != 0) {
-        func_003C54C8(a, out, 1);
+        func_003C54C8(pos, out, 1);
     } else {
         Q_3BFC18 p, q, r;
-        S_3BFC18 *d = &D_001A4BE0;
-        f32 s = 1.0f;
-        if (d->v.w > 0.0f) {
-            s = -1.0f;
+        S_3BFC18 *hero_data = &D_001A4BE0;
+        f32 sign = 1.0f;
+        if (hero_data->v.w > 0.0f) {
+            sign = -1.0f;
         }
-        __asm__("lqc2 %0, %1" : "=j"(p) : "m"(*(V4_3BFC18 *)a));
-        __asm__("lqc2 %0, %1" : "=j"(q) : "m"(d->v));
+        __asm__("lqc2 %0, %1" : "=j"(p) : "m"(*(V4_3BFC18 *)pos));
+        __asm__("lqc2 %0, %1" : "=j"(q) : "m"(hero_data->v));
         __asm__("vsub.xyz %0, %1, %2" : "=j"(r) : "j"(q), "j"(p));
         __asm__("sqc2 %1, %0" : "=m"(*(V4_3BFC18 *)out) : "j"(r));
-        ((void (*)(void *, void *, f32))func_0038D348)(out, out, s);
+        ((void (*)(void *, void *, f32))func_0038D348)(out, out, sign);
     }
-    if (flag == 0) {
+    if (up == 0) {
         func_0038D200(out, out, -1.0f);
     }
 }

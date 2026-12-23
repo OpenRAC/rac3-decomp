@@ -31,12 +31,14 @@ extern f32 func_0038D160(f32 x, f32 y);
 
 extern void func_L39_00633888(void *, Vec4 *);
 
-void func_L39_00633980(void *a) {
-    Vec4 v;
+/* Rotates the hero by the angles passed in the float argument registers about a point 0.6 above
+   his origin. */
+void func_L39_00633980(void *hero) {
+    Vec4 pivot;
 
-    qzero(&v);
-    v.f[2] = 0.6f;
-    func_L39_00633888(a, &v);
+    qzero(&pivot);
+    pivot.f[2] = 0.6f;
+    func_L39_00633888(hero, &pivot);
 }
 /* localdecomp:end func_L39_00633980 */
 
@@ -50,68 +52,72 @@ extern void func_0038D640(void *, void *, void *);
 extern void func_003C48A8(void *, void *);
 extern f32 func_L01_00448728(f32 *, void *, s32, f32, f32, f32, f32);
 
-void func_L39_006339B0(void *self_, Vec4 *a1, f32 *dst_, s32 a3, f32 fx, f32 fy, f32 fz) {
-    u8 *self = self_;
-    u8 *dst = (u8 *)dst_;
-    Vec4 m0[4];
-    Vec4 m1[4];
-    Vec4 e;
-    Vec4 v;
-    f32 out = 0.0f;
-    f32 d;
-    f32 ang;
+/* Rotates the hero's orientation matrix so that its up axis moves towards target_up. With
+   angles_out set the whole angle is applied and the resulting angles go there; otherwise it
+   springs by gain, damping and cap, and the angles go to the hero at +0xB0. matrix_out receives
+   the new matrix. */
+void func_L39_006339B0(void *hero_ptr, Vec4 *target_up, f32 *matrix_out, s32 angles_out, f32 gain, f32 damping, f32 cap) {
+    u8 *hero = hero_ptr;
+    u8 *matrix = (u8 *)matrix_out;
+    Vec4 pitch_matrix[4];
+    Vec4 rotation[4];
+    Vec4 angles;
+    Vec4 axis;
+    f32 step = 0.0f;
+    f32 cos_angle;
+    f32 angle;
     f32 yaw;
     f32 pitch;
 
-    *(u128_t *)(dst + 0x00) = *(u128_t *)(self + 0x20);
-    *(u128_t *)(dst + 0x10) = *(u128_t *)(self + 0x30);
-    *(u128_t *)(dst + 0x20) = *(u128_t *)(self + 0x40);
-    *(u128_t *)(dst + 0x30) = *(u128_t *)(self + 0x50);
-    d = func_0038CE68(a1, dst + 0x20);
-    ang = func_0038D160(d, sqrt_asm(1.0f - d * d));
-    func_0038CE90(&v, a1, dst + 0x20);
-    if (v.f[2] < 0.99f) {
-        yaw = func_0038D160(v.f[0], v.f[1]);
-        e.f[0] = 0.0f;
-        e.f[1] = 0.0f;
-        e.f[2] = -yaw;
-        func_0038D348(m1, &e);
-        func_0038D640((Vec4 *)dst, m1, (Vec4 *)dst);
-        func_0038D028(&v, &v, m1);
-        pitch = func_0038D160(v.f[2], v.f[0]);
-        e.f[0] = 0.0f;
-        e.f[1] = -pitch;
-        e.f[2] = 0.0f;
-        func_0038D348(m0, &e);
-        func_0038D640((Vec4 *)dst, m0, (Vec4 *)dst);
-        func_0038D028(&v, &v, m0);
+    *(u128_t *)(matrix + 0x00) = *(u128_t *)(hero + 0x20);
+    *(u128_t *)(matrix + 0x10) = *(u128_t *)(hero + 0x30);
+    *(u128_t *)(matrix + 0x20) = *(u128_t *)(hero + 0x40);
+    *(u128_t *)(matrix + 0x30) = *(u128_t *)(hero + 0x50);
+    cos_angle = func_0038CE68(target_up, matrix + 0x20);
+    angle = func_0038D160(cos_angle, sqrt_asm(1.0f - cos_angle * cos_angle));
+    func_0038CE90(&axis, target_up, matrix + 0x20);
+    if (axis.f[2] < 0.99f) {
+        yaw = func_0038D160(axis.f[0], axis.f[1]);
+        angles.f[0] = 0.0f;
+        angles.f[1] = 0.0f;
+        angles.f[2] = -yaw;
+        func_0038D348(rotation, &angles);
+        func_0038D640((Vec4 *)matrix, rotation, (Vec4 *)matrix);
+        func_0038D028(&axis, &axis, rotation);
+        pitch = func_0038D160(axis.f[2], axis.f[0]);
+        angles.f[0] = 0.0f;
+        angles.f[1] = -pitch;
+        angles.f[2] = 0.0f;
+        func_0038D348(pitch_matrix, &angles);
+        func_0038D640((Vec4 *)matrix, pitch_matrix, (Vec4 *)matrix);
+        func_0038D028(&axis, &axis, pitch_matrix);
     } else {
         yaw = 0.0f;
         pitch = yaw;
     }
-    if (a3 != 0) {
-        e.f[0] = 0.0f;
-        e.f[2] = ang;
+    if (angles_out != 0) {
+        angles.f[0] = 0.0f;
+        angles.f[2] = angle;
     } else {
-        func_L01_00448728(&out, self + 0xC4, 0, ang, fx, fy, fz);
-        e.f[0] = 0.0f;
-        e.f[2] = out;
+        func_L01_00448728(&step, hero + 0xC4, 0, angle, gain, damping, cap);
+        angles.f[0] = 0.0f;
+        angles.f[2] = step;
     }
-    e.f[1] = 0.0f;
-    func_0038D348(m1, &e);
-    func_0038D640((Vec4 *)dst, m1, (Vec4 *)dst);
-    e.f[1] = pitch;
-    e.f[2] = 0.0f;
-    func_0038D348(m0, &e);
-    func_0038D640((Vec4 *)dst, m0, (Vec4 *)dst);
-    e.f[2] = yaw;
-    e.f[1] = 0.0f;
-    func_0038D348(m1, &e);
-    func_0038D640((Vec4 *)dst, m1, (Vec4 *)dst);
-    if (a3 != 0) {
-        func_003C48A8((Vec4 *)dst, (void *)a3);
+    angles.f[1] = 0.0f;
+    func_0038D348(rotation, &angles);
+    func_0038D640((Vec4 *)matrix, rotation, (Vec4 *)matrix);
+    angles.f[1] = pitch;
+    angles.f[2] = 0.0f;
+    func_0038D348(pitch_matrix, &angles);
+    func_0038D640((Vec4 *)matrix, pitch_matrix, (Vec4 *)matrix);
+    angles.f[2] = yaw;
+    angles.f[1] = 0.0f;
+    func_0038D348(rotation, &angles);
+    func_0038D640((Vec4 *)matrix, rotation, (Vec4 *)matrix);
+    if (angles_out != 0) {
+        func_003C48A8((Vec4 *)matrix, (void *)angles_out);
     } else {
-        func_003C48A8((Vec4 *)dst, (Vec4 *)(self + 0xB0));
+        func_003C48A8((Vec4 *)matrix, (Vec4 *)(hero + 0xB0));
     }
 }
 /* localdecomp:end func_L39_006339B0 */
@@ -121,10 +127,12 @@ extern void func_0038D028(Vec4 *out, void *a, void *b);
 extern f32 func_0038D160(f32, f32);
 extern void func_L01_004485E0(s32, f32, f32);
 
-void func_L39_00633C78(u8 *a, s32 b, s32 c) {
-    f32 v[4];
+/* Passes the yaw of world vector dir in the hero's frame to func_L01_004485E0 with the given
+   direction, leaving its angle result as the return value. */
+void func_L39_00633C78(u8 *hero, s32 dir, s32 direction) {
+    f32 local_dir[4];
 
-    ((void (*)(f32 *, s32, void *))func_0038D028)(v, b, a + 96);
-    func_L01_004485E0(c, func_0038D160(v[0], v[1]), 0.0f);
+    ((void (*)(f32 *, s32, void *))func_0038D028)(local_dir, dir, hero + 96);
+    func_L01_004485E0(direction, func_0038D160(local_dir[0], local_dir[1]), 0.0f);
 }
 /* localdecomp:end func_L39_00633C78 */

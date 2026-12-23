@@ -1,9 +1,9 @@
 #include "common.h"
 
 typedef struct {
-    u8 x0;
+    u8 is_weapon;
     u8 p1[0x89];
-    u16 x8A;
+    u16 max_ammo;
     u8 p8C[0x64];
 } T_503930;
 
@@ -30,7 +30,7 @@ extern void func_L01_0050FB40(s32, s32, f32);
 
 typedef struct {
     u8 pad0[0x170];
-    f32 f170;                      /* 0x170 */
+    f32 own_speed;                      /* 0x170 */
     u8 pad174[0x1B4 - 0x174];
     f32 speed;                     /* 0x1B4 */
     u8 pad1B8[0x1C0 - 0x1B8];
@@ -40,35 +40,39 @@ typedef struct {
     u8 pad3EF[0xC00 - 0x3EF];
     f32 anim_scale;                /* 0xC00 */
     u8 padC04[0x1434 - 0xC04];
-    s16 h1434;                     /* 0x1434 */
-    u8 b1436;                      /* 0x1436 */
+    s16 strafing;                  /* 0x1434 */
+    u8 strafe_back;                /* 0x1436 */
     u8 pad1437[0x16B0 - 0x1437];
     s32 camera_mode;               /* 0x16B0 */
     u8 pad16B4[0x25C0 - 0x16B4];
     u8 *moby;                      /* 0x25C0 */
     s32 state;                     /* 0x25C4 */
-    s32 frame;                     /* 0x25C8 */
+    s32 substate;                  /* 0x25C8 */
     u8 pad25CC[0x25E4 - 0x25CC];
-    u8 mode;                       /* 0x25E4 */
+    u8 body_kind;                       /* 0x25E4 */
 } H_005063E8;
 
 /* the moby class: its sequence table, each sequence's byte 0x10 its keyframe count */
 typedef struct { u8 pad[0x48]; u8 *entry[1]; } Seqs_005063E8;
 
+/* Sets the hero's walk animation and playback rate (+0xC00) from his speed. Body kinds 3
+   (disguise) and 1 (Clank) only scale the rate; strafing backwards plays sequence 20; otherwise
+   the substate picks set-off (sequence 3) or run (4), switching by the speed bands in
+   D_L01_001DBE00. */
 void func_L01_005063E8(void) {
-    s32 old;
-    if (((H_005063E8 *)D_001A4BE0)->mode == 3) {
-        ((H_005063E8 *)D_001A4BE0)->anim_scale = ((H_005063E8 *)D_001A4BE0)->f170 * D_L01_001DBD50;
+    s32 old_substate;
+    if (((H_005063E8 *)D_001A4BE0)->body_kind == 3) {
+        ((H_005063E8 *)D_001A4BE0)->anim_scale = ((H_005063E8 *)D_001A4BE0)->own_speed * D_L01_001DBD50;
         if (((H_005063E8 *)D_001A4BE0)->anim_scale < 0.7f) ((H_005063E8 *)D_001A4BE0)->anim_scale = 0.7f;
         return;
     }
-    if (((H_005063E8 *)D_001A4BE0)->mode == 1) {
-        ((H_005063E8 *)D_001A4BE0)->anim_scale = ((H_005063E8 *)D_001A4BE0)->f170 * 75.0f;
+    if (((H_005063E8 *)D_001A4BE0)->body_kind == 1) {
+        ((H_005063E8 *)D_001A4BE0)->anim_scale = ((H_005063E8 *)D_001A4BE0)->own_speed * 75.0f;
         if (((H_005063E8 *)D_001A4BE0)->anim_scale < 0.5f) ((H_005063E8 *)D_001A4BE0)->anim_scale = 0.5f;
         return;
     }
-    if (((H_005063E8 *)D_001A4BE0)->h1434 != 0 || (((H_005063E8 *)D_001A4BE0)->camera_mode == 1 && func_L01_004606E8(0x28, 2, 0, 0) != 0)) {
-        if (((H_005063E8 *)D_001A4BE0)->b1436 != 0) {
+    if (((H_005063E8 *)D_001A4BE0)->strafing != 0 || (((H_005063E8 *)D_001A4BE0)->camera_mode == 1 && func_L01_004606E8(0x28, 2, 0, 0) != 0)) {
+        if (((H_005063E8 *)D_001A4BE0)->strafe_back != 0) {
             if (((H_005063E8 *)D_001A4BE0)->moby[0x43] != 20)
                 func_L01_0050FB40(20, 0, 9.0f);
             ((H_005063E8 *)D_001A4BE0)->anim_scale = ((H_005063E8 *)D_001A4BE0)->speed * 5.0f / 6.0f * 25.0f;
@@ -78,37 +82,39 @@ void func_L01_005063E8(void) {
         }
     }
     if (((H_005063E8 *)D_001A4BE0)->moby[0x43] == 20) {
-        func_L01_0050FB40(((H_005063E8 *)D_001A4BE0)->frame + 3, 0, 6.0f);
+        func_L01_0050FB40(((H_005063E8 *)D_001A4BE0)->substate + 3, 0, 6.0f);
     } else if (((H_005063E8 *)D_001A4BE0)->count_1C0 > 3 && ((H_005063E8 *)D_001A4BE0)->b3EE == 0) {
-        f32 time = ((H_005063E8 *)D_001A4BE0)->speed;
-        f32 start;
-        s32 before_range;
-        start = D_L01_001DBE00[((H_005063E8 *)D_001A4BE0)->frame].start * 0.020000001f;
-        before_range = time < start;
-        if (before_range || D_L01_001DBE00[((H_005063E8 *)D_001A4BE0)->frame].end * 0.020000001f < time) {
-            old = ((H_005063E8 *)D_001A4BE0)->frame;
-            if (before_range) {
-                if (time < start) {
+        f32 speed = ((H_005063E8 *)D_001A4BE0)->speed;
+        f32 band_start;
+        s32 below_band;
+        band_start = D_L01_001DBE00[((H_005063E8 *)D_001A4BE0)->substate].start * 0.020000001f;
+        below_band = speed < band_start;
+        if (below_band || D_L01_001DBE00[((H_005063E8 *)D_001A4BE0)->substate].end * 0.020000001f < speed) {
+            old_substate = ((H_005063E8 *)D_001A4BE0)->substate;
+            if (below_band) {
+                if (speed < band_start) {
                     do {
-                        --((H_005063E8 *)D_001A4BE0)->frame;
-                    } while (time < D_L01_001DBE00[((H_005063E8 *)D_001A4BE0)->frame].start * 0.020000001f);
+                        --((H_005063E8 *)D_001A4BE0)->substate;
+                    } while (speed < D_L01_001DBE00[((H_005063E8 *)D_001A4BE0)->substate].start * 0.020000001f);
                 }
             } else {
-                while (D_L01_001DBE00[((H_005063E8 *)D_001A4BE0)->frame].end * 0.020000001f < time) ((H_005063E8 *)D_001A4BE0)->frame++;
+                while (D_L01_001DBE00[((H_005063E8 *)D_001A4BE0)->substate].end * 0.020000001f < speed) ((H_005063E8 *)D_001A4BE0)->substate++;
             }
-            if (((H_005063E8 *)D_001A4BE0)->frame < 0) ((H_005063E8 *)D_001A4BE0)->frame = 0;
-            if (((H_005063E8 *)D_001A4BE0)->frame > 1) ((H_005063E8 *)D_001A4BE0)->frame = 1;
-            if (old != ((H_005063E8 *)D_001A4BE0)->frame) {
-                u8 *object = ((H_005063E8 *)D_001A4BE0)->moby;
-                Seqs_005063E8 *frames = *(Seqs_005063E8 **)(object + 0x24);
-                s32 before = frames->entry[old + 3][0x10];
-                s32 after = frames->entry[((H_005063E8 *)D_001A4BE0)->frame + 3][0x10];
-                s32 offset = D_L01_001DBE20[old][((H_005063E8 *)D_001A4BE0)->frame];
-                func_L01_0050FB40(((H_005063E8 *)D_001A4BE0)->frame + 3, (object[0x41] * after / before + offset) % after, 7.0f);
+            if (((H_005063E8 *)D_001A4BE0)->substate < 0) ((H_005063E8 *)D_001A4BE0)->substate = 0;
+            if (((H_005063E8 *)D_001A4BE0)->substate > 1) ((H_005063E8 *)D_001A4BE0)->substate = 1;
+            if (old_substate != ((H_005063E8 *)D_001A4BE0)->substate) {
+                u8 *moby = ((H_005063E8 *)D_001A4BE0)->moby;
+                Seqs_005063E8 *moby_class = *(Seqs_005063E8 **)(moby + 0x24);
+                s32 old_key_count = moby_class->entry[old_substate + 3][0x10];
+                s32 new_key_count = moby_class->entry[((H_005063E8 *)D_001A4BE0)->substate + 3][0x10];
+                /* carry the current keyframe over, scaled to the new sequence's length plus a
+                   per-pair offset */
+                s32 key_offset = D_L01_001DBE20[old_substate][((H_005063E8 *)D_001A4BE0)->substate];
+                func_L01_0050FB40(((H_005063E8 *)D_001A4BE0)->substate + 3, (moby[0x41] * new_key_count / old_key_count + key_offset) % new_key_count, 7.0f);
             }
         }
     }
-    switch (((H_005063E8 *)D_001A4BE0)->frame) {
+    switch (((H_005063E8 *)D_001A4BE0)->substate) {
     case 0:
         ((H_005063E8 *)D_001A4BE0)->anim_scale = ((H_005063E8 *)D_001A4BE0)->speed * 130.83333f;
         if (((H_005063E8 *)D_001A4BE0)->anim_scale < 0.6f) ((H_005063E8 *)D_001A4BE0)->anim_scale = 0.6f;
@@ -126,20 +132,22 @@ void func_L01_005063E8(void) {
 /* localdecomp:start func_L01_00506820 */
 extern u8 D_001A4BE0[];
 extern void func_003C2880(s32);
+/* Removes the moby held at hero +0x1A04, if any, and clears bits 0x41 of the mode flags
+   (probably the hidden bits) on the back pack and on Clank on his back. */
 void func_L01_00506820(void) {
-    u8 *p = D_001A4BE0;
-    u8 *q;
-    if (*(s32 *)(p + 6660) != 0) {
-        func_003C2880(*(s32 *)(p + 6660));
-        *(s32 *)(p + 6660) = 0;
+    u8 *hero = D_001A4BE0;
+    u8 *back_moby;
+    if (*(s32 *)(hero + 6660) != 0) {
+        func_003C2880(*(s32 *)(hero + 6660));
+        *(s32 *)(hero + 6660) = 0;
     }
-    q = *(u8 **)(p + 4848);
-    if (q != 0) {
-        *(u16 *)(q + 52) &= 0xffbe;
+    back_moby = *(u8 **)(hero + 4848);
+    if (back_moby != 0) {
+        *(u16 *)(back_moby + 52) &= 0xffbe;
     }
-    q = *(u8 **)(p + 4852);
-    if (q != 0) {
-        *(u16 *)(q + 52) &= 0xffbe;
+    back_moby = *(u8 **)(hero + 4852);
+    if (back_moby != 0) {
+        *(u16 *)(back_moby + 52) &= 0xffbe;
     }
 }
 /* localdecomp:end func_L01_00506820 */
@@ -293,22 +301,22 @@ typedef struct {
     f32 f174;                      /* 0x174 */
     f32 f178;                      /* 0x178 */
     u8 pad17C[0x1E0 - 0x17C];
-    s16 h1E0;                      /* 0x1E0 */
+    s16 land_lockout;                      /* 0x1E0 */
     u8 pad1E2[0x3EE - 0x1E2];
     u8 b3EE;                       /* 0x3EE */
     u8 pad3EF[0x46C - 0x3EF];
-    u8 b46C;                       /* 0x46C */
+    u8 jump_landed;                       /* 0x46C */
     u8 pad46D[0xC08 - 0x46D];
     u32 anim_flags;                /* 0xC08 */
     u8 padC0C[0x1474 - 0xC0C];
-    u8 b1474;                      /* 0x1474 */
+    u8 strafe_flag_wade;                      /* 0x1474 */
     u8 pad1475[0x25C4 - 0x1475];
     s32 state;                     /* 0x25C4 */
-    s32 f25C8;                     /* 0x25C8 */
+    s32 substate;                  /* 0x25C8 */
     u8 pad25CC[0x25EA - 0x25CC];
-    u8 b25EA;                      /* 0x25EA */
+    u8 wading;                      /* 0x25EA */
     u8 pad25EB[0x280C - 0x25EB];
-    s32 f280C;                     /* 0x280C */
+    s32 camera_request;                     /* 0x280C */
     u8 pad2810[0x2838 - 0x2810];
     f32 stick_mag;                 /* 0x2838 */
 } H_00506BB0;
@@ -322,9 +330,11 @@ extern Pad_5075D8 *D_001D52FC;
 extern s32 func_003A3BB8(s32, s32);
 extern void func_L01_005003D0(s32, s32);
 
+/* Chooses what follows a landed jump from the buttons, the stick, his ground speed and how long
+   ago he landed: state 0x2E, crouch, walk, skid or idle. May leave him in the current state. */
 void func_L01_00506BB0(void) {
-    ((H_00506BB0 *)D_001A4BE0)->f280C = 0;
-    if (((H_00506BB0 *)D_001A4BE0)->b1474 != 0 && 0.010000001f < ((H_00506BB0 *)D_001A4BE0)->f174) {
+    ((H_00506BB0 *)D_001A4BE0)->camera_request = 0;
+    if (((H_00506BB0 *)D_001A4BE0)->strafe_flag_wade != 0 && 0.010000001f < ((H_00506BB0 *)D_001A4BE0)->f174) {
         func_L01_005003D0(0x2E, 1);
         return;
     }
@@ -335,20 +345,20 @@ void func_L01_00506BB0(void) {
         func_L01_0050FE88(3, 18);
         return;
     }
-    if (0.3f < ((H_00506BB0 *)D_001A4BE0)->stick_mag && ((H_00506BB0 *)D_001A4BE0)->h1E0 == 0) {
-        if (((H_00506BB0 *)D_001A4BE0)->b1474 != 0 || ((H_00506BB0 *)D_001A4BE0)->b25EA != 0) {
+    if (0.3f < ((H_00506BB0 *)D_001A4BE0)->stick_mag && ((H_00506BB0 *)D_001A4BE0)->land_lockout == 0) {
+        if (((H_00506BB0 *)D_001A4BE0)->strafe_flag_wade != 0 || ((H_00506BB0 *)D_001A4BE0)->wading != 0) {
             func_L01_005003D0(2, 1);
             return;
         }
         if (((s32 (*)(s32, s32))func_L01_005003D0)(2, 0)) {
-            s32 frames = ((H_00506BB0 *)D_001A4BE0)->b46C >= 5 ? 12 : 7;
-            ((H_00506BB0 *)D_001A4BE0)->f25C8 = 1;
+            s32 frames = ((H_00506BB0 *)D_001A4BE0)->jump_landed >= 5 ? 12 : 7;
+            ((H_00506BB0 *)D_001A4BE0)->substate = 1;
             func_L01_0050FB40(4, D_L01_001DBE34, frames);
             ((H_00506BB0 *)D_001A4BE0)->b3EE = 1;
         }
         return;
     }
-    if ((0.060000002f < ((H_00506BB0 *)D_001A4BE0)->f178 && ((H_00506BB0 *)D_001A4BE0)->b46C >= 3)
+    if ((0.060000002f < ((H_00506BB0 *)D_001A4BE0)->f178 && ((H_00506BB0 *)D_001A4BE0)->jump_landed >= 3)
         || ((H_00506BB0 *)D_001A4BE0)->state == 16) {
         if (((s32 (*)(s32, s32))func_L01_005003D0)(3, 0)) {
             func_L01_0050FB40(5, 0, -1.0f);
@@ -356,7 +366,7 @@ void func_L01_00506BB0(void) {
         }
         return;
     }
-    if (((H_00506BB0 *)D_001A4BE0)->b46C < 11 && !(((H_00506BB0 *)D_001A4BE0)->anim_flags & 2)) {
+    if (((H_00506BB0 *)D_001A4BE0)->jump_landed < 11 && !(((H_00506BB0 *)D_001A4BE0)->anim_flags & 2)) {
         return;
     }
     if (!((s32 (*)(s32, s32))func_L01_005003D0)(0, 0)) {
@@ -409,15 +419,15 @@ extern void func_L01_005003D0(s32, s32);
 s32 func_L01_00506E30(void) {
     s32 state;
     s32 window;
-    u32 r1;
+    u32 crouch_button;
     s32 item;
 
     if (((H_506E30 *)D_001A4BE0)->state == 14) {
         return 0;
     }
     window = func_L01_004FF5D8();
-    r1 = func_003A3BB8(8, 0);
-    if (!((D_001D52FC->held & r1) != 0 && window > 0
+    crouch_button = func_003A3BB8(8, 0);
+    if (!((D_001D52FC->held & crouch_button) != 0 && window > 0
           && func_L01_00460778(func_003A3BB8(64, 0), 0x1F000, window + 4, window, 0) != 0)) {
         goto rest;
     }
@@ -473,33 +483,36 @@ typedef int Q_005070E0 __attribute__((mode(TI)));
 typedef struct { f32 x,y,z,w; } __attribute__((aligned(16))) V_005070E0;
 typedef struct {
     u8 pad0[0x80]; V_005070E0 pos; u8 pad90[8]; f32 yaw;
-    u8 pad9C[0x74]; f32 vx,vy; u8 pad118[0x5C]; f32 speed;
+    u8 pad9C[0x74]; f32 vx,vy; u8 pad118[0x5C]; f32 own_speed_b;
     u8 pad178[0x10C]; f32 radius; u8 pad288[0x2338]; void *moby;
-    u8 pad25C4[0x30]; u8 held;
+    u8 pad25C4[0x30]; u8 up_mode;
 } H_005070E0;
 extern u8 D_001A4BE0[];
 extern V_005070E0 D_L01_001EAA20;
+/* Returns 1 when there is ground close ahead: with him moving roughly the way he faces and fast
+   enough, a collision line 0.75 of his radius ahead hits less than 0.395 above his height and
+   less than 1 below it. The walk uses this to avoid starting a fall. Returns 0 in up mode 2. */
 s32 func_L01_005070E0(void)
 {
     extern f32 func_0038D160(f32,f32);
     extern f32 func_0038DBA0(f32,f32);
     extern f32 func_0038D098(f32);
     extern f32 func_0038D0B0(f32);
-    H_005070E0 *h = (H_005070E0 *)D_001A4BE0;
-    V_005070E0 pos, end;
-    f32 distance;
-    if (h->held == 2) return 0;
-    if (h->speed < h->radius / 17.0f) return 0;
-    if (func_0038DBA0(func_0038D160(h->vx,h->vy),h->yaw) > 0.5235987901687622f) return 0;
-    *(Q_005070E0 *)&pos = *(Q_005070E0 *)&h->pos;
-    pos.x += func_0038D098(h->yaw) * (h->radius * 0.75f);
-    pos.y += func_0038D0B0(h->yaw) * (h->radius * 0.75f);
-    *(Q_005070E0 *)&end = *(Q_005070E0 *)&pos;
-    pos.z += 0.4950000047683716f;
-    end.z -= 1.0f;
-    if (func_003D3CB0(&pos,&end,2,h->moby,0)) {
-        distance = D_L01_001EAA20.z - h->pos.z;
-        if (distance < 0.39500001072883606f && distance > -1.0f) return 1;
+    H_005070E0 *hero = (H_005070E0 *)D_001A4BE0;
+    V_005070E0 probe_top, probe_bottom;
+    f32 height_difference;
+    if (hero->up_mode == 2) return 0;
+    if (hero->own_speed_b < hero->radius / 17.0f) return 0;
+    if (func_0038DBA0(func_0038D160(hero->vx,hero->vy),hero->yaw) > 0.5235987901687622f) return 0;
+    *(Q_005070E0 *)&probe_top = *(Q_005070E0 *)&hero->pos;
+    probe_top.x += func_0038D098(hero->yaw) * (hero->radius * 0.75f);
+    probe_top.y += func_0038D0B0(hero->yaw) * (hero->radius * 0.75f);
+    *(Q_005070E0 *)&probe_bottom = *(Q_005070E0 *)&probe_top;
+    probe_top.z += 0.4950000047683716f;
+    probe_bottom.z -= 1.0f;
+    if (func_003D3CB0(&probe_top,&probe_bottom,2,hero->moby,0)) {
+        height_difference = D_L01_001EAA20.z - hero->pos.z;
+        if (height_difference < 0.39500001072883606f && height_difference > -1.0f) return 1;
     }
     return 0;
 }
@@ -507,16 +520,19 @@ s32 func_L01_005070E0(void)
 
 /* localdecomp:start func_L01_00507268 */
 typedef struct {
-    u8 p0[0x160]; f32 f160; u8 p164[0x1B4-0x164]; f32 f1B4;
-    u8 p1B8[0xE78-0x1B8]; s32 fE78; u8 pE7C[8]; s32 fE84;
-    u8 pE88[0x25E9-0xE88]; u8 b25E9; u8 p25EA; u8 b25EB;
-    u8 p25EC[0x2830-0x25EC]; s32 f2830, f2834; u8 p2838[0x2874-0x2838]; s16 h2874;
+    u8 p0[0x160]; f32 f160; u8 p164[0x1B4-0x164]; f32 speed;
+    u8 p1B8[0xE78-0x1B8]; s32 fire_layers; u8 pE7C[8]; s32 fire_layers_fade;
+    u8 pE88[0x25E9-0xE88]; u8 firing; u8 p25EA; u8 firing_held;
+    u8 p25EC[0x2830-0x25EC]; s32 fire_sequence, fire_item; u8 p2838[0x2874-0x2838]; s16 gun_arm_raised;
 } Hero_00507268;
 /* 0xF0 bytes per row; the handle is the row's one field this function reads. */
-typedef struct {u8 pad[0x24]; s32 handle; u8 tail[0xF0-0x28];} Row_00507268;
+typedef struct {u8 pad[0x24]; s32 fire_anim; u8 tail[0xF0-0x28];} Row_00507268;
 extern Row_00507268 D_L01_002C5600_00507268[];
 extern u8 D_001425C0[];
 extern u8 D_001A4BE0[];
+/* The skid's exit while firing a hold-to-fire gun with the arm not raised: enters idle, caps his
+   speed at 0.03 and plays the gun's whole-body firing animation. Returns 1 if it did. If the
+   hand item is no longer the one firing, it stops firing and returns 0. */
 s32 func_L01_00507268(void) {
     extern s32 func_L01_004E9238(s32);
     extern void func_L01_004EAA80(s32);
@@ -524,21 +540,21 @@ s32 func_L01_00507268(void) {
     extern void func_003C4BB0(void *,f32);
     extern void func_L01_0050FB40(s32,s32,f32);
     Hero_00507268 *hero=(Hero_00507268 *)D_001A4BE0;
-    s32 item, handle;
-    if(!hero->b25E9) return 0;
-    if(!hero->b25EB) return 0;
-    if(hero->h2874) return 0;
+    s32 item, fire_anim;
+    if(!hero->firing) return 0;
+    if(!hero->firing_held) return 0;
+    if(hero->gun_arm_raised) return 0;
     item=func_L01_004E9238(0);
-    if(item!=hero->f2834) {func_L01_004EAA80(item);return 0;}
-    handle=((Row_00507268 *)D_L01_002C5600_00507268)[D_001425C0[item]].handle;
+    if(item!=hero->fire_item) {func_L01_004EAA80(item);return 0;}
+    fire_anim=((Row_00507268 *)D_L01_002C5600_00507268)[D_001425C0[item]].fire_anim;
     /* The file declares this void; retail tests its result, so call it through a
        returning pointer the way func_L01_00506E30 does. */
     if(((s32 (*)(s32,s32))func_L01_005003D0)(0,0)) {
         func_003C4BB0(&hero->f160,0.030000001f);
-        if(0.030000001f<hero->f1B4) hero->f1B4=0.030000001f;
-        func_L01_0050FB40(handle,0,9.0f);
-        if(hero->fE78) hero->fE84=1;
-        hero->f2830=handle;
+        if(0.030000001f<hero->speed) hero->speed=0.030000001f;
+        func_L01_0050FB40(fire_anim,0,9.0f);
+        if(hero->fire_layers) hero->fire_layers_fade=1;
+        hero->fire_sequence=fire_anim;
         return 1;
     }
     return 0;
@@ -719,22 +735,24 @@ void func_L01_005075D8(void) {
 /* localdecomp:start func_L01_005076D8 */
 typedef struct {
     u8 pad0[0x10];
-    s32 arr[1];
+    s32 recent_guns[1];
 } S_503760;
 
 extern S_503760 D_00142660;
 
-void func_L01_005076D8(s32 n) {
-    s32 first = D_00142660.arr[0];
-    s32 last = 0;
+/* Moves the first entry of the recent guns list behind the other non-empty ones among its first
+   count places. */
+void func_L01_005076D8(s32 count) {
+    s32 front = D_00142660.recent_guns[0];
+    s32 last_filled = 0;
     s32 i;
-    for (i = 1; i < n; i++) {
-        if (D_00142660.arr[i] != 0) {
-            D_00142660.arr[i - 1] = D_00142660.arr[i];
-            last = i;
+    for (i = 1; i < count; i++) {
+        if (D_00142660.recent_guns[i] != 0) {
+            D_00142660.recent_guns[i - 1] = D_00142660.recent_guns[i];
+            last_filled = i;
         }
     }
-    D_00142660.arr[last] = first;
+    D_00142660.recent_guns[last_filled] = front;
 }
 /* localdecomp:end func_L01_005076D8 */
 
@@ -780,15 +798,15 @@ void func_L01_00507738(void) {
     }
     ((Hero_507738 *)D_001A4BE0)->quick_switch_request = 0;
     if (((Hero_507738 *)D_001A4BE0)->held_item != 9) {
-        first = D_00142660.arr[0];
+        first = D_00142660.recent_guns[0];
         do {
             func_L01_005076D8(3);
-            gun = D_00142660.arr[0];
+            gun = D_00142660.recent_guns[0];
             /* rounds left, or a gun that uses none */
             if (D_001427F0[gun] != 0) {
                 break;
             }
-            if ((D_L01_002C5600 + D_001425C0[gun])->x8A == 0) {
+            if ((D_L01_002C5600 + D_001425C0[gun])->max_ammo == 0) {
                 break;
             }
         } while (gun != first);
@@ -818,56 +836,59 @@ void func_L01_00507738(void) {
 extern S_503760 D_00142660;
 typedef struct {
     u8 p0[0x10];
-    s32 x10[8];
+    s32 recent_guns[8];
 } L_503930;
 extern s32 func_L01_00418F70(s32);
 extern u8 D_001425C0[];
 extern T_503930 D_L01_002C5600[];
 extern s32 D_001427F0[];
 
-void func_L01_005078C0(s32 id) {
-    s32 pos;
+/* Moves an item to the front of the recent guns list, ignoring the wrench (9), items 22, 30 and
+   35, and items that are neither weapons nor found by func_L01_00418F70. If it comes from past
+   the third place, the last empty gun among the first three is dropped first. */
+void func_L01_005078C0(s32 item) {
+    s32 place;
     s32 i;
-    if (id == 9 || id == 30 || id == 22 || id == 35) return;
-    if (D_L01_002C5600[D_001425C0[id]].x0 == 0 && !func_L01_00418F70(id)) return;
-    pos = -1;
+    if (item == 9 || item == 30 || item == 22 || item == 35) return;
+    if (D_L01_002C5600[D_001425C0[item]].is_weapon == 0 && !func_L01_00418F70(item)) return;
+    place = -1;
     for (i = 0; i < 8; i++) {
-        if ((*(L_503930 *)&D_00142660).x10[i] == id) {
-            pos = i;
+        if ((*(L_503930 *)&D_00142660).recent_guns[i] == item) {
+            place = i;
             break;
         }
     }
-    if (pos == 0) return;
-    if (pos >= 3 || pos == -1) {
-        s32 found = -1;
+    if (place == 0) return;
+    if (place >= 3 || place == -1) {
+        s32 empty_place = -1;
         s32 j;
         for (j = 2; j >= 0; j--) {
-            s32 n = (*(L_503930 *)&D_00142660).x10[j];
-            if (n != 0 && D_001427F0[n] == 0 && (D_L01_002C5600 + D_001425C0[n])->x8A != 0) {
-                found = j;
+            s32 gun = (*(L_503930 *)&D_00142660).recent_guns[j];
+            if (gun != 0 && D_001427F0[gun] == 0 && (D_L01_002C5600 + D_001425C0[gun])->max_ammo != 0) {
+                empty_place = j;
                 break;
             }
         }
-        if (found != -1) {
-            for (j = found; j < 7; j++) {
-                (*(L_503930 *)&D_00142660).x10[j] = (*(L_503930 *)&D_00142660).x10[j + 1];
-                if (pos == j + 1) pos--;
+        if (empty_place != -1) {
+            for (j = empty_place; j < 7; j++) {
+                (*(L_503930 *)&D_00142660).recent_guns[j] = (*(L_503930 *)&D_00142660).recent_guns[j + 1];
+                if (place == j + 1) place--;
             }
-            (*(L_503930 *)&D_00142660).x10[7] = 0;
+            (*(L_503930 *)&D_00142660).recent_guns[7] = 0;
         }
     }
-    if (pos != -1) {
-        for (i = pos; i < 7; i++) {
-            (*(L_503930 *)&D_00142660).x10[i] = (*(L_503930 *)&D_00142660).x10[i + 1];
+    if (place != -1) {
+        for (i = place; i < 7; i++) {
+            (*(L_503930 *)&D_00142660).recent_guns[i] = (*(L_503930 *)&D_00142660).recent_guns[i + 1];
         }
-        (*(L_503930 *)&D_00142660).x10[7] = 0;
+        (*(L_503930 *)&D_00142660).recent_guns[7] = 0;
     }
     {
         s32 k;
         for (k = 7; k > 0; k--) {
-            (*(L_503930 *)&D_00142660).x10[k] = (*(L_503930 *)&D_00142660).x10[k - 1];
+            (*(L_503930 *)&D_00142660).recent_guns[k] = (*(L_503930 *)&D_00142660).recent_guns[k - 1];
         }
     }
-    (*(L_503930 *)&D_00142660).x10[0] = id;
+    (*(L_503930 *)&D_00142660).recent_guns[0] = item;
 }
 /* localdecomp:end func_L01_005078C0 */

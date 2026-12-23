@@ -15,12 +15,13 @@ typedef struct {
 
 extern List403490 D_L10_001E5F00;
 
-Item403490 *func_L10_00406780(s32 id) {
+/* Returns the first moby in the scene's list whose class is id, or 0. */
+Item403490 *func_L10_00406780(s32 class_id) {
     s32 i;
     for (i = 0; i < D_L10_001E5F00.count; i++) {
-        Item403490 *item = D_L10_001E5F00.items[i];
-        if (item != 0 && item->id == id) {
-            return item;
+        Item403490 *moby = D_L10_001E5F00.items[i];
+        if (moby != 0 && moby->id == class_id) {
+            return moby;
         }
     }
     return 0;

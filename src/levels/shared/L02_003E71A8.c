@@ -1,7 +1,9 @@
 #include "common.h"
 
 /* localdecomp:start func_L02_003E71A8 */
-s32 func_L02_003E71A8(void *a, void *b, f32 r) {
+/* Returns 1 when points a and b are no farther apart than r (compares squared distances in x, y
+   and z on VU0). */
+s32 func_L02_003E71A8(void *a, void *b, f32 radius) {
     long x;
 
     __asm__ __volatile__(
@@ -22,7 +24,7 @@ s32 func_L02_003E71A8(void *a, void *b, f32 r) {
         "nop\n"
         ".set at\n"
         : "=r"(x)
-        : "r"(a), "r"(b), "f"(r)
+        : "r"(a), "r"(b), "f"(radius)
         : "memory");
     return x < 1;
 }

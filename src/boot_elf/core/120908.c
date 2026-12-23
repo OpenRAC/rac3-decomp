@@ -11,28 +11,31 @@ extern s32 func_00120730(Out_00120730 out, s32 a1, s32 *a2, double value);
 extern char D_00150880[];
 extern char D_00150898[];
 
-s32 func_00120908(Out_00120730 put, s32 cookie, s32 arg3, const char *fmt, char *ap)
+/* Small printf formatter that sends characters to a callback. Handles flags, width, precision
+   and the o, x, X, d, i, u, e, f, s, c and p conversions, reading arguments from 8-byte slots.
+   Writes a terminating zero and returns the number of characters written. */
+s32 func_00120908(Out_00120730 put_char, s32 cookie, s32 room, const char *format, char *args)
 {
     char buf[32];
-    char pre[32];
-    char *ep = &buf[31];
-    s32 flags, width, prec, prelen;
-    s32 cnt = 0;
+    char prefix[32];
+    char *buf_end = &buf[31];
+    s32 flags, width, prec, prefix_length;
+    s32 written = 0;
     s32 len, i;
-    s32 padc;
-    u64 n;
-    s64 sn;
-    char *cp, *start, *tab;
-    float f;
+    s32 pad_char;
+    u64 value;
+    s64 signed_value;
+    char *cp, *start, *digit_chars;
+    float number;
 
-    while (*fmt) {
+    while (*format) {
         flags = 0;
         width = 0;
         prec = 0;
-        prelen = 0;
-        if (*fmt == '%') {
+        prefix_length = 0;
+        if (*format == '%') {
         reswitch:
-            switch (*++fmt) {
+            switch (*++format) {
             case '-':
                 flags |= 1;
                 goto reswitch;
@@ -46,31 +49,31 @@ s32 func_00120908(Out_00120730 put, s32 cookie, s32 arg3, const char *fmt, char 
             case '6': case '7': case '8': case '9':
                 i = 0;
                 do {
-                    i = i * 10 + (*fmt - '0');
-                    fmt++;
-                } while (*fmt >= '0' && *fmt <= '9');
+                    i = i * 10 + (*format - '0');
+                    format++;
+                } while (*format >= '0' && *format <= '9');
                 width = i;
-                if (*fmt == 0) goto next;
-                fmt--;
+                if (*format == 0) goto next;
+                format--;
                 goto reswitch;
             case '.':
-                fmt++;
+                format++;
                 flags |= 0x20;
-                if (*fmt == '*') {
-                    i = (ap += 8, *(s32 *)(ap - 8));
+                if (*format == '*') {
+                    i = (args += 8, *(s32 *)(args - 8));
                     prec = i >= -1 ? i : -1;
                     goto reswitch;
                 }
                 i = 0;
-                if (*fmt >= '0' && *fmt <= '9') {
+                if (*format >= '0' && *format <= '9') {
                     do {
-                        i = i * 10 + (*fmt - '0');
-                        fmt++;
-                    } while (*fmt >= '0' && *fmt <= '9');
+                        i = i * 10 + (*format - '0');
+                        format++;
+                    } while (*format >= '0' && *format <= '9');
                 }
                 prec = i >= -1 ? i : -1;
-                if (*fmt == 0) goto next;
-                fmt--;
+                if (*format == 0) goto next;
+                format--;
                 goto reswitch;
             case ' ':
                 flags |= 8;
@@ -86,146 +89,146 @@ s32 func_00120908(Out_00120730 put, s32 cookie, s32 arg3, const char *fmt, char 
                 goto reswitch;
             case 'o':
                 if (flags & 0x40) {
-                    n = (ap += 8, *(u64 *)(ap - 8));
+                    value = (args += 8, *(u64 *)(args - 8));
                 } else if (flags & 0x80) {
-                    n = (u16)(ap += 8, *(u32 *)(ap - 8));
+                    value = (u16)(args += 8, *(u32 *)(args - 8));
                 } else {
-                    n = (ap += 8, *(u32 *)(ap - 8));
+                    value = (args += 8, *(u32 *)(args - 8));
                 }
-                cp = ep;
-                if (n == 0) {
+                cp = buf_end;
+                if (value == 0) {
                     if (!(flags & 0x20) || prec != 0) {
                         *cp-- = '0';
                     }
                 } else {
                     do {
-                        *cp-- = (n & 7) + '0';
-                        n >>= 3;
-                    } while (n);
+                        *cp-- = (value & 7) + '0';
+                        value >>= 3;
+                    } while (value);
                     if (flags & 0x10) {
                         *cp-- = '0';
                     }
                 }
                 start = cp + 1;
-                len = ep - cp;
+                len = buf_end - cp;
                 break;
             case 'x':
-                tab = D_00150880;
+                digit_chars = D_00150880;
                 if (flags & 0x10) {
-                    pre[0] = '0';
-                    pre[1] = 'x';
-                    prelen = 2;
+                    prefix[0] = '0';
+                    prefix[1] = 'x';
+                    prefix_length = 2;
                 }
                 goto hex;
             case 'X':
-                tab = D_00150898;
+                digit_chars = D_00150898;
                 if (flags & 0x10) {
-                    pre[0] = '0';
-                    pre[1] = 'X';
-                    prelen = 2;
+                    prefix[0] = '0';
+                    prefix[1] = 'X';
+                    prefix_length = 2;
                 }
             hex:
                 if (flags & 0x40) {
-                    n = (ap += 8, *(u64 *)(ap - 8));
+                    value = (args += 8, *(u64 *)(args - 8));
                 } else if (flags & 0x80) {
-                    n = (u16)(ap += 8, *(u32 *)(ap - 8));
+                    value = (u16)(args += 8, *(u32 *)(args - 8));
                 } else {
-                    n = (ap += 8, *(u32 *)(ap - 8));
+                    value = (args += 8, *(u32 *)(args - 8));
                 }
-                cp = ep;
-                if (n == 0) {
-                    prelen = 0;
+                cp = buf_end;
+                if (value == 0) {
+                    prefix_length = 0;
                     if (!(flags & 0x20) || prec != 0) {
                         *cp-- = '0';
                     }
                 } else {
                     do {
-                        *cp-- = tab[(s32)(n & 0xF)];
-                        n >>= 4;
-                    } while (n);
+                        *cp-- = digit_chars[(s32)(value & 0xF)];
+                        value >>= 4;
+                    } while (value);
                 }
                 start = cp + 1;
-                len = ep - cp;
+                len = buf_end - cp;
                 break;
             case 'd':
             case 'i':
                 if (flags & 0x40) {
-                    sn = (ap += 8, *(s64 *)(ap - 8));
+                    signed_value = (args += 8, *(s64 *)(args - 8));
                 } else if (flags & 0x80) {
-                    sn = (s16)(ap += 8, *(s32 *)(ap - 8));
+                    signed_value = (s16)(args += 8, *(s32 *)(args - 8));
                 } else {
-                    sn = (ap += 8, *(s32 *)(ap - 8));
+                    signed_value = (args += 8, *(s32 *)(args - 8));
                 }
-                cp = ep;
-                if (sn >= 0) {
+                cp = buf_end;
+                if (signed_value >= 0) {
                     if (flags & 2) {
-                        pre[0] = '+';
-                        prelen = 1;
+                        prefix[0] = '+';
+                        prefix_length = 1;
                     } else if (flags & 8) {
-                        pre[0] = ' ';
-                        prelen = 1;
+                        prefix[0] = ' ';
+                        prefix_length = 1;
                     }
                 } else {
-                    pre[0] = '-';
-                    prelen = 1;
+                    prefix[0] = '-';
+                    prefix_length = 1;
                 }
-                if (sn == 0) {
+                if (signed_value == 0) {
                     if (!(flags & 0x20) || prec != 0) {
                         *cp-- = '0';
                     }
                 } else {
-                    if (sn < 0) {
-                        sn = -sn;
+                    if (signed_value < 0) {
+                        signed_value = -signed_value;
                     }
-                    while (sn) {
-                        *cp-- = sn % 10 + '0';
-                        sn = sn / 10;
+                    while (signed_value) {
+                        *cp-- = signed_value % 10 + '0';
+                        signed_value = signed_value / 10;
                     }
                 }
                 start = cp + 1;
-                len = ep - cp;
+                len = buf_end - cp;
                 break;
             case 'u':
                 if (flags & 0x40) {
-                    n = (ap += 8, *(u64 *)(ap - 8));
+                    value = (args += 8, *(u64 *)(args - 8));
                 } else if (flags & 0x80) {
-                    n = (u16)(ap += 8, *(u32 *)(ap - 8));
+                    value = (u16)(args += 8, *(u32 *)(args - 8));
                 } else {
-                    n = (ap += 8, *(u32 *)(ap - 8));
+                    value = (args += 8, *(u32 *)(args - 8));
                 }
-                cp = ep;
-                if (n == 0) {
+                cp = buf_end;
+                if (value == 0) {
                     if (!(flags & 0x20) || prec != 0) {
                         *cp-- = '0';
                     }
                 } else {
                     do {
-                        *cp-- = n % 10 + '0';
-                        n = n / 10;
-                    } while (n);
+                        *cp-- = value % 10 + '0';
+                        value = value / 10;
+                    } while (value);
                 }
                 start = cp + 1;
-                len = ep - cp;
+                len = buf_end - cp;
                 break;
             case 'e':
             case 'f':
-                f = (ap += 8, *(double *)(ap - 8));
-                if (f == 0.0f) {
-                    cnt += put(cookie, &arg3, '0');
+                number = (args += 8, *(double *)(args - 8));
+                if (number == 0.0f) {
+                    written += put_char(cookie, &room, '0');
                 } else {
-                    cnt += func_00120730(put, cookie, &arg3, f);
+                    written += func_00120730(put_char, cookie, &room, number);
                 }
                 goto next;
             case 's': {
-                char *str = (ap += 8, *(char **)(ap - 8));
+                char *str = (args += 8, *(char **)(args - 8));
 
                 if (str == 0) {
-                    put(cookie, &arg3, '(');
-                    put(cookie, &arg3, 'n');
-                    put(cookie, &arg3, 'u');
-                    put(cookie, &arg3, 'l');
-                    put(cookie, &arg3, 'l');
-                    put(cookie, &arg3, ')');
+                    put_char(cookie, &room, '(');
+                    put_char(cookie, &room, 'n');
+                    put_char(cookie, &room, 'u');
+                    put_char(cookie, &room, 'l');
+                    put_char(cookie, &room, 'l');
+                    put_char(cookie, &room, ')');
                     goto next;
                 }
                 cp = str;
@@ -244,42 +247,42 @@ s32 func_00120908(Out_00120730 put, s32 cookie, s32 arg3, const char *fmt, char 
                 break;
             }
             case 'c':
-                cp = ep;
-                n = (char)(ap += 8, *(s32 *)(ap - 8));
+                cp = buf_end;
+                value = (char)(args += 8, *(s32 *)(args - 8));
                 flags |= 0x100;
                 prec = 1;
-                *cp-- = n;
+                *cp-- = value;
                 start = cp + 1;
-                len = ep - cp;
+                len = buf_end - cp;
                 break;
             case 'p':
-                n = (ap += 8, *(u32 *)(ap - 8));
-                tab = D_00150880;
-                cp = ep;
-                if (n == 0) {
+                value = (args += 8, *(u32 *)(args - 8));
+                digit_chars = D_00150880;
+                cp = buf_end;
+                if (value == 0) {
                     if (!(flags & 0x20) || prec != 0) {
                         *cp-- = '0';
                     }
                 } else {
                     do {
-                        *cp-- = tab[(s32)(n & 0xF)];
-                        n >>= 4;
-                    } while (n);
+                        *cp-- = digit_chars[(s32)(value & 0xF)];
+                        value >>= 4;
+                    } while (value);
                 }
-                pre[0] = '0';
-                pre[1] = 'x';
+                prefix[0] = '0';
+                prefix[1] = 'x';
                 start = cp + 1;
-                len = ep - cp;
-                prelen = 2;
+                len = buf_end - cp;
+                prefix_length = 2;
                 break;
             default:
-                if (*fmt == 0) goto next;
-                cp = ep;
+                if (*format == 0) goto next;
+                cp = buf_end;
                 flags |= 0x100;
                 prec = 1;
-                *cp-- = *fmt;
+                *cp-- = *format;
                 start = cp + 1;
-                len = ep - cp;
+                len = buf_end - cp;
                 break;
             }
 
@@ -288,41 +291,43 @@ s32 func_00120908(Out_00120730 put, s32 cookie, s32 arg3, const char *fmt, char 
             } else {
                 prec = 0;
             }
-            width = width - len - prelen - prec;
+            width = width - len - prefix_length - prec;
+            /* Digits are built backwards from the end of buf, so start and cp now bound the
+               converted text. */
             cp = start + len;
             if (flags & 0x100) {
-                padc = ((flags & 4) && width > 0) ? '0' : ' ';
+                pad_char = ((flags & 4) && width > 0) ? '0' : ' ';
             } else {
-                padc = ((flags & 0x24) == 4 && width > 0) ? '0' : ' ';
+                pad_char = ((flags & 0x24) == 4 && width > 0) ? '0' : ' ';
             }
             if (flags & 1) {
-                for (i = 0; i < prelen; i++) cnt += put(cookie, &arg3, pre[i]);
-                for (i = 0; i < prec; i++) cnt += put(cookie, &arg3, '0');
-                while (start < cp) cnt += put(cookie, &arg3, *start++);
-                for (i = 0; i < width; i++) cnt += put(cookie, &arg3, ' ');
+                for (i = 0; i < prefix_length; i++) written += put_char(cookie, &room, prefix[i]);
+                for (i = 0; i < prec; i++) written += put_char(cookie, &room, '0');
+                while (start < cp) written += put_char(cookie, &room, *start++);
+                for (i = 0; i < width; i++) written += put_char(cookie, &room, ' ');
             } else if (flags & 4) {
-                if (padc == '0') {
-                    for (i = 0; i < prelen; i++) cnt += put(cookie, &arg3, pre[i]);
-                    for (i = 0; i < width; i++) cnt += put(cookie, &arg3, padc);
+                if (pad_char == '0') {
+                    for (i = 0; i < prefix_length; i++) written += put_char(cookie, &room, prefix[i]);
+                    for (i = 0; i < width; i++) written += put_char(cookie, &room, pad_char);
                 } else {
-                    for (i = 0; i < width; i++) cnt += put(cookie, &arg3, padc);
-                    for (i = 0; i < prelen; i++) cnt += put(cookie, &arg3, pre[i]);
+                    for (i = 0; i < width; i++) written += put_char(cookie, &room, pad_char);
+                    for (i = 0; i < prefix_length; i++) written += put_char(cookie, &room, prefix[i]);
                 }
-                for (i = 0; i < prec; i++) cnt += put(cookie, &arg3, '0');
-                while (start < cp) cnt += put(cookie, &arg3, *start++);
+                for (i = 0; i < prec; i++) written += put_char(cookie, &room, '0');
+                while (start < cp) written += put_char(cookie, &room, *start++);
             } else {
-                for (i = 0; i < width; i++) cnt += put(cookie, &arg3, padc);
-                for (i = 0; i < prelen; i++) cnt += put(cookie, &arg3, pre[i]);
-                for (i = 0; i < prec; i++) cnt += put(cookie, &arg3, '0');
-                while (start < cp) cnt += put(cookie, &arg3, *start++);
+                for (i = 0; i < width; i++) written += put_char(cookie, &room, pad_char);
+                for (i = 0; i < prefix_length; i++) written += put_char(cookie, &room, prefix[i]);
+                for (i = 0; i < prec; i++) written += put_char(cookie, &room, '0');
+                while (start < cp) written += put_char(cookie, &room, *start++);
             }
-        } else if (*fmt != 0) {
-            cnt += put(cookie, &arg3, *fmt);
+        } else if (*format != 0) {
+            written += put_char(cookie, &room, *format);
         }
     next:
-        if (*fmt) fmt++;
+        if (*format) format++;
     }
-    put(cookie, &arg3, 0);
-    return cnt;
+    put_char(cookie, &room, 0);
+    return written;
 }
 /* localdecomp:end func_00120908 */

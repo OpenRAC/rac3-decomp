@@ -235,16 +235,18 @@ extern T_160C40 D_00160C40;
 extern s16 D_0016C6A4[];
 extern void func_0039A8B8(s32, s32, s32, s32);
 
-void func_L01_0042D330(s32 a0, s32 a1) {
+/* Finds the gadget of a class, makes it the current gadget and reads only its file into buffer,
+   as for the vendor's preview. Does nothing when no gadget has that class. */
+void func_L01_0042D330(s32 class_id, s32 buffer) {
     s32 i;
     for (i = 0; i < 48; i++) {
-        if (D_00160C40.e[i].id == a0) {
+        if (D_00160C40.e[i].id == class_id) {
             break;
         }
     }
     if (i != 48) {
         D_0016C6A4[0] = i;
-        func_0039A8B8(i, -1, a1, 1);
+        func_0039A8B8(i, -1, buffer, 1);
     }
 }
 /* localdecomp:end func_L01_0042D330 */
@@ -301,7 +303,10 @@ extern u8 D_L01_001D6D10_sda[4];
 __asm__(".extern D_L01_001D6D10_sda, 4");
 extern u32 D_L01_001FFE70[];
 
-void func_L01_0042D3A8(s32 id, s32 *arg, s32 *data) {
+/* Loads an extra moby class on top of the level's own, unless it is already loaded or 8 are in
+   place: saves the state needed to undo it, uploads its textures when given and registers it.
+   Class 10 uses a ready-made texture entry instead. */
+void func_L01_0042D3A8(s32 class_id, s32 *class_data, s32 *textures) {
     u8 head[16] __attribute__((aligned(16)));
     Record_0042D3A8 rows[15];
     u8 packet[96];
@@ -310,7 +315,7 @@ void func_L01_0042D3A8(s32 id, s32 *arg, s32 *data) {
     Record_0042D3A8 *row;
     s32 i, count, slotBytes;
 
-    if (D_L01_001FDBD0[id] != 255) {
+    if (D_L01_001FDBD0[class_id] != 255) {
         return;
     }
     if (D_L01_0021F5E0_0042D3A8.count >= 8) {
@@ -318,28 +323,28 @@ void func_L01_0042D3A8(s32 id, s32 *arg, s32 *data) {
     }
     func_003A92F0(1);
     qzero(head);
-    D_L01_0021F5E0_0042D3A8.ids[D_L01_0021F5E0_0042D3A8.count] = id;
+    D_L01_0021F5E0_0042D3A8.ids[D_L01_0021F5E0_0042D3A8.count] = class_id;
     D_L01_0021F5E0_0042D3A8.starts[D_L01_0021F5E0_0042D3A8.count] = D_L01_001E0000;
     D_L01_0021F5E0_0042D3A8.slots[D_L01_0021F5E0_0042D3A8.count] = D_L01_001E000C;
     D_L01_0021F5E0_0042D3A8.addresses[D_L01_0021F5E0_0042D3A8.count] = D_001D4BB4;
     D_L01_0021F5E0_0042D3A8.flags[D_L01_0021F5E0_0042D3A8.count] = 0;
     D_L01_0021F5E0_0042D3A8.count++;
-    if ((id ^ 10) == 0) {
+    if ((class_id ^ 10) == 0) {
         D_L01_001F3DC0[0] = D_001D4BA8;
         D_L01_001F3DC0[1] = 0xFFA0000000E0UL;
         D_L01_001F3DC0[2] = 0x40000400004000UL;
-        func_00399D68(arg, 0, D_L01_001D6D10_sda, id);
+        func_00399D68(class_data, 0, D_L01_001D6D10_sda, class_id);
         D_L01_00200670[D_L01_001E0000 - 1] = 0xFFFC0000;
         return;
     }
     slotBytes = D_L01_001E000C * 16;
-    if (data) {
-        offsets = data;
+    if (textures) {
+        offsets = textures;
         count = *offsets++;
         for (i = 0; i < count; i++, offsets++) {
             s32 amount;
             row = &rows[i];
-            tex = (Texture_0042D3A8 *)((u8 *)data + *offsets);
+            tex = (Texture_0042D3A8 *)((u8 *)textures + *offsets);
             head[i] = D_L01_001E000C;
             D_L01_001FFE70[D_L01_001E000C] = (u32)tex->data;
             D_L01_001FFE70[D_L01_001E000C] += (30 - plzcw_asm(tex->width)) << 28;
@@ -374,7 +379,7 @@ void func_L01_0042D3A8(s32 id, s32 *arg, s32 *data) {
         }
         D_001D4BB0 = D_001D4BB4;
     }
-    func_00399D68(arg, (u8 *)rows - slotBytes, head, id);
+    func_00399D68(class_data, (u8 *)rows - slotBytes, head, class_id);
 }
 /* localdecomp:end func_L01_0042D3A8 */
 
@@ -398,25 +403,27 @@ extern u8 *D_L01_001FD180_0042D798[];
 __asm__(".extern D_L01_001E0000, 16");
 __asm__(".extern D_L01_001E000C, 16");
 __asm__(".extern D_001D4BB4, 16");
+/* Removes the most recently added extra moby class and gives back its class slot, texture
+   entries and GS memory. */
 void func_L01_0042D798(void) {
-    s32 id, saved, other, n;
+    s32 class_id, texture_count, vram_address, class_slot;
     if (D_L01_0021F5E0.count != 0) {
         --D_L01_0021F5E0.count;
-        id = D_L01_0021F5E0.ids[D_L01_0021F5E0.count];
-        saved = D_L01_0021F5E0.saved[D_L01_0021F5E0.count];
-        other = D_L01_0021F5E0.other[D_L01_0021F5E0.count];
+        class_id = D_L01_0021F5E0.ids[D_L01_0021F5E0.count];
+        texture_count = D_L01_0021F5E0.saved[D_L01_0021F5E0.count];
+        vram_address = D_L01_0021F5E0.other[D_L01_0021F5E0.count];
         D_L01_0021F5E0.ids[D_L01_0021F5E0.count] = 0;
-        n = D_L01_001E0000 - 1;
+        class_slot = D_L01_001E0000 - 1;
         D_L01_0021F5E0.values[D_L01_0021F5E0.count] = 0;
         D_L01_0021F5E0.saved[D_L01_0021F5E0.count] = 0;
-        D_L01_001FD9F0[n] = -1;
-        D_L01_001E0000 = n;
-        D_L01_001FD180_0042D798[n] = 0;
-        D_L01_001FDBD0[id] = 255;
-        D_L01_00200670[n] = 0;
+        D_L01_001FD9F0[class_slot] = -1;
+        D_L01_001E0000 = class_slot;
+        D_L01_001FD180_0042D798[class_slot] = 0;
+        D_L01_001FDBD0[class_id] = 255;
+        D_L01_00200670[class_slot] = 0;
         D_L01_0021F5E0.other[D_L01_0021F5E0.count] = 0;
-        D_L01_001E000C = saved;
-        D_001D4BB4 = other;
+        D_L01_001E000C = texture_count;
+        D_001D4BB4 = vram_address;
         D_L01_0021F5E0.tail[D_L01_0021F5E0.count] = 0;
     }
 }

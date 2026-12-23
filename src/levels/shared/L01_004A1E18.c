@@ -85,6 +85,8 @@ extern s32 D_L01_001D96AC;
 extern E_49E5B8 D_L01_002ED850[];
 extern char D_L01_001D96B0[];
 
+/* Follows the list selection: shows the row's label and description, or a locked placeholder,
+   and after 30 frames on the same row shows its picture (hidden when locked). */
 void func_L01_004A1E18(void) {
     D_L01_001D9660 = func_003B9C58(func_003B9BD0(0));
     if (D_L01_001D9660 < 0) {

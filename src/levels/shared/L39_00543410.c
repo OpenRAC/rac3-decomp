@@ -19,70 +19,71 @@ extern void func_L39_00543278(u8 *);
 extern void func_L39_00543AA8(u8 *);
 extern void func_L39_0066A398(void *, f32);
 
-/* Moves a moby toward its target object (a parent record at +0x384): eases its position and turns
- * its heading with StepAngleTowardTarget, and when the linked flag 2 is set, instead tracks the
- * offset and springs its three rotation angles. */
-void func_L39_00543410(u8 *a0) {
-    vu0_v4 v;
-    u8 *g;
-    u8 *c;
-    u8 *t;
-    f32 len;
-    f32 sc;
-    f32 k;
-    f32 ang;
+/* Moves a vehicle toward where its record says it should be. With flag 2 at +0x2F8 clear it
+   eases position and heading toward the stored ones (or the driver's, when flagged 4) and then
+   runs the normal movement; with it set, it steers by the offset to the point at +0xB0 and
+   springs all three angles toward the stored ones. */
+void func_L39_00543410(u8 *moby) {
+    vu0_v4 offset;
+    u8 *pvars;
+    u8 *vehicle;
+    u8 *driver;
+    f32 distance;
+    f32 step;
+    f32 turn_rate;
+    f32 angle_error;
 
-    g = *(u8 **)(a0 + 0x68);
-    c = *(u8 **)(g + 0x384);
-    if (!(*(s32 *)(c + 0x2F8) & 2)) {
-        t = *(u8 **)(c + 0x2D8);
-        if (t != 0 && t[0x1A14] == 0 && (*(s32 *)(*(u8 **)(t + 0x2558) + 0x1AC) & 4)) {
-            vec_sub_ab(&v, t + 0x4D30, a0 + 0x10);
-            len = func_0038CEA8(&v);
-            sc = 0.0f;
-            if (len < 1.5f) {
-                sc = 1.0f;
-            } else if (len < 3.0f) {
-                sc = 1.75f;
-            } else if (len < 5.0f) {
-                sc = 2.5f;
+    pvars = *(u8 **)(moby + 0x68);
+    vehicle = *(u8 **)(pvars + 0x384);
+    if (!(*(s32 *)(vehicle + 0x2F8) & 2)) {
+        driver = *(u8 **)(vehicle + 0x2D8);
+        if (driver != 0 && driver[0x1A14] == 0 && (*(s32 *)(*(u8 **)(driver + 0x2558) + 0x1AC) & 4)) {
+            vec_sub_ab(&offset, driver + 0x4D30, moby + 0x10);
+            distance = func_0038CEA8(&offset);
+            step = 0.0f;
+            if (distance < 1.5f) {
+                step = 1.0f;
+            } else if (distance < 3.0f) {
+                step = 1.75f;
+            } else if (distance < 5.0f) {
+                step = 2.5f;
             }
-            if (0.0f < sc) {
-                func_0038CE20(&v, &v, sc / 10.0f);
+            if (0.0f < step) {
+                func_0038CE20(&offset, &offset, step / 10.0f);
             }
-            vec_add_ab(a0 + 0x10, a0 + 0x10, &v);
-            *(f32 *)(g+0x368)=*(f32 *)(a0+0x18);
-            ang = func_0038DBA0(*(f32 *)(a0 + 0xF8), *(f32 *)(c + 0x208));
-            k = 10.0f;
-            if (0.7853982f < ang) {
-                k = 120.0f;
+            vec_add_ab(moby + 0x10, moby + 0x10, &offset);
+            *(f32 *)(pvars+0x368)=*(f32 *)(moby+0x18);
+            angle_error = func_0038DBA0(*(f32 *)(moby + 0xF8), *(f32 *)(vehicle + 0x208));
+            turn_rate = 10.0f;
+            if (0.7853982f < angle_error) {
+                turn_rate = 120.0f;
             }
-            func_L01_00448690(a0 + 0xF8, 0, *(f32 *)(t + 0x4D68), k * 0.017453292f * 0.020000001f);
+            func_L01_00448690(moby + 0xF8, 0, *(f32 *)(driver + 0x4D68), turn_rate * 0.017453292f * 0.020000001f);
         } else {
-            vec_sub_ba(&v, c + 0x1F0, a0 + 0x10);
-            func_0038CE20(&v, &v, 0.1f);
-            vec_add_ab(a0 + 0x10, a0 + 0x10, &v);
-            *(f32 *)(g+0x368)=*(f32 *)(a0+0x18);
-            ang = func_0038DBA0(*(f32 *)(a0 + 0xF8), *(f32 *)(c + 0x208));
-            k = 10.0f;
-            if (0.7853982f < ang) {
-                k = 120.0f;
+            vec_sub_ba(&offset, vehicle + 0x1F0, moby + 0x10);
+            func_0038CE20(&offset, &offset, 0.1f);
+            vec_add_ab(moby + 0x10, moby + 0x10, &offset);
+            *(f32 *)(pvars+0x368)=*(f32 *)(moby+0x18);
+            angle_error = func_0038DBA0(*(f32 *)(moby + 0xF8), *(f32 *)(vehicle + 0x208));
+            turn_rate = 10.0f;
+            if (0.7853982f < angle_error) {
+                turn_rate = 120.0f;
             }
-            func_L01_00448690(a0 + 0xF8, 0, *(f32 *)(c + 0x208), k * 0.017453292f * 0.020000001f);
+            func_L01_00448690(moby + 0xF8, 0, *(f32 *)(vehicle + 0x208), turn_rate * 0.017453292f * 0.020000001f);
         }
     }
-    if (*(s32 *)(c + 0x2F8) & 2) {
-        vec_sub_ab(g+0x290,c+0xB0,a0+0x10);
-        *(Q_00530490 *)(c+0x270)=*(Q_00530490 *)(g+0x290);
-        *(f32 *)(c+0x310)=func_0038CEA8(g+0x290);
-        if (*(f32 *)(c+0x310)<0.002f) *(f32 *)(c+0x310)=0.0f;
-        func_L39_00543AA8(a0);
-        func_L39_0066A398(c,50.0f);
-        func_L01_00448728(a0+0xF0,*(f32 *)(c+0x200),c+0x280,0.0029321532f,0.014400001f,0.20943952f,0);
-        func_L01_00448728(a0+0xF4,*(f32 *)(c+0x204),c+0x284,0.0029321532f,0.014400001f,0.20943952f,0);
-        func_L01_00448728(a0+0xF8,*(f32 *)(c+0x208),c+0x288,0.0029321532f,0.014400001f,0.20943952f,0);
+    if (*(s32 *)(vehicle + 0x2F8) & 2) {
+        vec_sub_ab(pvars+0x290,vehicle+0xB0,moby+0x10);
+        *(Q_00530490 *)(vehicle+0x270)=*(Q_00530490 *)(pvars+0x290);
+        *(f32 *)(vehicle+0x310)=func_0038CEA8(pvars+0x290);
+        if (*(f32 *)(vehicle+0x310)<0.002f) *(f32 *)(vehicle+0x310)=0.0f;
+        func_L39_00543AA8(moby);
+        func_L39_0066A398(vehicle,50.0f);
+        func_L01_00448728(moby+0xF0,*(f32 *)(vehicle+0x200),vehicle+0x280,0.0029321532f,0.014400001f,0.20943952f,0);
+        func_L01_00448728(moby+0xF4,*(f32 *)(vehicle+0x204),vehicle+0x284,0.0029321532f,0.014400001f,0.20943952f,0);
+        func_L01_00448728(moby+0xF8,*(f32 *)(vehicle+0x208),vehicle+0x288,0.0029321532f,0.014400001f,0.20943952f,0);
     } else {
-        func_L39_00543278(a0);
+        func_L39_00543278(moby);
     }
 }
 /* localdecomp:end func_L39_00543410 */

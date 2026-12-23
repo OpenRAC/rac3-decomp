@@ -11,10 +11,12 @@ typedef struct { u8 pad[0x18]; void (*fn)(void *, s32); } V_3E86C8;
 
 /* localdecomp:start func_L01_00521A50 */
 
-s32 func_L01_00521A50(void *p, s32 a) {
-    void (*fn)(s32) = *(void (**)(s32))((u8 *)p + 0x34);
-    if (fn != 0) {
-        fn(a);
+/* Calls the callback at +0x34 of the object, if it has one, with the second argument. Always
+   returns 0. */
+s32 func_L01_00521A50(void *object, s32 arg) {
+    void (*callback)(s32) = *(void (**)(s32))((u8 *)object + 0x34);
+    if (callback != 0) {
+        callback(arg);
     }
     return 0;
 }
@@ -24,5 +26,7 @@ s32 func_L01_00521A50(void *p, s32 a) {
 extern void func_L01_00521C88_00521A80();
 extern char D_L01_001DC0C0[];
 
-void func_L01_00521A80(u8 *p, s32 f) { *(u8 **)(p + 8) = D_L01_001DC0C0; if (f & 1) func_L01_00521C88_00521A80(p); }
+/* Destructor of a GUI element class: restores the base class's vtable (D_L01_001DC0C0) and, when
+   bit 0 of the flags is set, frees the object. */
+void func_L01_00521A80(u8 *element, s32 destroy_flags) { *(u8 **)(element + 8) = D_L01_001DC0C0; if (destroy_flags & 1) func_L01_00521C88_00521A80(element); }
 /* localdecomp:end func_L01_00521A80 */

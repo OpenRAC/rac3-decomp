@@ -19,64 +19,63 @@ typedef struct {
     s16 t1;
 } S_003DA6A8;
 
-/* orb_trail_init: Starts a trail orb on a target player: stores the target, sets state 3 and a 250 frame timer and gives each of the four particles a
- * curve end point on a circle around the line to the target and a random life of 20 to 80 ticks (scaled by 5/6).
- * @param arg0 the orb moby, passed as an integer.
- * @param a1 the target object (position at +0xA0, up vector at +0x250).
- */
-void func_L40_003DA6A8(s32 arg0, u8 *target) {
-    u8 *a0 = (u8 *)arg0;
+/* Starts a trail orb on a target player: stores the target, sets state 3 and a 250 frame timer,
+   and gives each of the four particles a curve end point on a circle around the line to the
+   target and a random life of 20 to 80 ticks (scaled by 5/6). moby_addr is the orb moby passed
+   as an integer; target has its position at +0xA0 and its up vector at +0x250. */
+void func_L40_003DA6A8(s32 moby_addr, u8 *target) {
+    u8 *moby = (u8 *)moby_addr;
     vu0_v4 side;
     vu0_v4 off;
     vu0_v4 dir;
-    vu0_v4 base;
-    vu0_v4 up;
+    vu0_v4 aim_point;
+    vu0_v4 normal;
     vu0_v4 half;
     vu0_v4 pos;
-    u8 *pvar;
-    u8 **pp;
-    u8 *p;
-    S_003DA6A8 *q;
-    Vec3_003DA6A8 *src;
-    Vec3_003DA6A8 *d;
-    Vec3_003DA6A8 *e;
+    u8 *pvars;
+    u8 **particle_slot;
+    u8 *particle;
+    S_003DA6A8 *life;
+    Vec3_003DA6A8 *particle_pos;
+    Vec3_003DA6A8 *curve_end;
+    Vec3_003DA6A8 *curve_start;
     s32 i;
-    s32 r;
+    s32 ticks;
 
-    pvar = *(u8 **)(a0 + 0x68);
-    *(u8 **)(pvar + 0x4C) = target;
-    a0[0x20] = 3;
-    *(s16 *)(pvar + 0x40) = 250;
-    func_0038CE20(&base, target + 0x250, -0.75f);
-    vec_add_ba(&base, target + 0xA0, &base);
+    pvars = *(u8 **)(moby + 0x68);
+    *(u8 **)(pvars + 0x4C) = target;
+    moby[0x20] = 3;
+    *(s16 *)(pvars + 0x40) = 250;
+    func_0038CE20(&aim_point, target + 0x250, -0.75f);
+    vec_add_ba(&aim_point, target + 0xA0, &aim_point);
     func_0038CE20(&side, target + 0x250, -5.0f);
-    vec_sub_ab(&dir, &base, a0 + 0x10);
-    func_003C5278(a0 + 0x10, &dir, &dir, 0.5f);
-    func_0038CE90(&up, &dir, &side);
-    func_0038CE90(&side, &up, &dir);
+    vec_sub_ab(&dir, &aim_point, moby + 0x10);
+    func_003C5278(moby + 0x10, &dir, &dir, 0.5f);
+    func_0038CE90(&normal, &dir, &side);
+    func_0038CE90(&side, &normal, &dir);
     func_0038D890(&side, &side, &dir, -1.5707964f);
     func_0038CF68(&side, &side, 5.0f);
     func_0038CE20(&half, &dir, 0.5f);
-    a0[0x30] = 0xFF;
-    pp = (u8 **)(pvar + 0x30);
-    for (i = 0; i < 4; i++, pp++) {
-        p = *pp;
-        if (p != 0) {
-            q = (S_003DA6A8 *)(p + 0x20);
+    moby[0x30] = 0xFF;
+    particle_slot = (u8 **)(pvars + 0x30);
+    for (i = 0; i < 4; i++, particle_slot++) {
+        particle = *particle_slot;
+        if (particle != 0) {
+            life = (S_003DA6A8 *)(particle + 0x20);
             func_0038D890(&off, &side, &dir, i * 0.44854963f);
             vec_add_ab(&pos, &half, &off);
-            d = (Vec3_003DA6A8 *)(p + 0x24);
-            d->x = pos.x;
-            d->y = pos.y;
-            d->z = pos.z;
-            e = (Vec3_003DA6A8 *)(p + 0x30);
-            src = (Vec3_003DA6A8 *)(*pp + 0x10);
-            e->x = src->x;
-            e->y = src->y;
-            e->z = src->z;
-            r = (func_L39_005B43C8(20, 80) * 5 + 2) / 6;
-            q->t0 = r;
-            q->t1 = r;
+            curve_end = (Vec3_003DA6A8 *)(particle + 0x24);
+            curve_end->x = pos.x;
+            curve_end->y = pos.y;
+            curve_end->z = pos.z;
+            curve_start = (Vec3_003DA6A8 *)(particle + 0x30);
+            particle_pos = (Vec3_003DA6A8 *)(*particle_slot + 0x10);
+            curve_start->x = particle_pos->x;
+            curve_start->y = particle_pos->y;
+            curve_start->z = particle_pos->z;
+            ticks = (func_L39_005B43C8(20, 80) * 5 + 2) / 6;
+            life->t0 = ticks;
+            life->t1 = ticks;
         }
     }
 }

@@ -4,13 +4,13 @@
 #include "vu0.h"
 
 typedef struct {
-    f32 f0;         /* 0x00 */
-    f32 f4;         /* 0x04 */
-    f32 f8;         /* 0x08 */
-    f32 fC;         /* 0x0C */
-    s32 path;       /* 0x10 */
-    s32 point;      /* 0x14 */
-    f32 speed;      /* 0x18 */
+    f32 pulse_phase; /* 0x00 */
+    f32 base_height; /* 0x04 */
+    f32 f8;          /* 0x08 */
+    f32 fC;          /* 0x0C */
+    s32 path;        /* 0x10 */
+    s32 point;       /* 0x14 */
+    f32 speed;       /* 0x18 */
 } V_003C35B0;
 
 typedef struct {
@@ -58,72 +58,75 @@ extern void func_0038CF68(void *, void *, f32);
 extern f32 func_0038CF38(void *, void *);
 extern void func_L01_004436F4(void *);
 
-void func_L14_003C35B0(M_003C35B0 *m) {
-    V_003C35B0 *v = m->vars;
+/* Update of a bobbing, color-pulsing object. On level 0x10, once progress bit 0x4000 is set, it
+   follows its path point by point, slowing near the end. In other cases it is removed or hidden
+   depending on the level and progress flags. */
+void func_L14_003C35B0(M_003C35B0 *moby) {
+    V_003C35B0 *pvars = moby->vars;
     P_003C35B0 *path;
-    vu0_v4 tgt;
-    vu0_v4 d;
-    f32 s;
+    vu0_v4 next_point;
+    vu0_v4 step;
+    f32 pulse;
 
-    if (m->state == 0 && D_001D545C == 0x10) {
-        if (D_001BBC40[m->xB0 + 0x100] & 0x80) {
-            func_003C2880(m);
+    if (moby->state == 0 && D_001D545C == 0x10) {
+        if (D_001BBC40[moby->xB0 + 0x100] & 0x80) {
+            func_003C2880(moby);
             return;
         }
-        v->f4 = m->pos.z;
-        func_L01_004450F0(m, 1, -1);
+        pvars->base_height = moby->pos.z;
+        func_L01_004450F0(moby, 1, -1);
     }
     if (D_001D6694 == 2 && D_001D545C == 0x16) {
-        m->x98 = 0;
-        m->flags = (m->flags | 0x41) & ~0x1000;
-        func_L01_004AA7E8(m, 1);
+        moby->x98 = 0;
+        moby->flags = (moby->flags | 0x41) & ~0x1000;
+        func_L01_004AA7E8(moby, 1);
     }
     if (D_001D545C == 0x16 && D_00142C5C[0] < 0) {
-        func_003C2880(m);
+        func_003C2880(moby);
         return;
     }
     if (D_001D545C == 0xE && (D_00142C48[0] & 0x800)) {
-        func_003C2880(m);
+        func_003C2880(moby);
         return;
     }
     if (D_001D545C == 0x10) {
         if (!(D_00142C4C[0] & 0x4000) || D_001D6694 == 2) {
-            m->x98 = 0;
-            m->flags = (m->flags | 0x41) & ~0x1000;
-            func_L01_004AA7E8(m, 1);
+            moby->x98 = 0;
+            moby->flags = (moby->flags | 0x41) & ~0x1000;
+            func_L01_004AA7E8(moby, 1);
         } else {
-            m->flags &= ~0x41;
-            m->flags |= *(u16 *)(m->parent + 0x44) & 0x1000;
-            m->x98 = *(s32 *)(m->parent + 0x10);
+            moby->flags &= ~0x41;
+            moby->flags |= *(u16 *)(moby->parent + 0x44) & 0x1000;
+            moby->x98 = *(s32 *)(moby->parent + 0x10);
         }
     }
-    if (m->state != 2) {
-        func_L01_0044EAE0(m, &v->f8, &v->fC, D_L14_001DEBD0, D_L14_001DEBD4 * 0.017453292f * 0.0200000014f, v->f4);
+    if (moby->state != 2) {
+        func_L01_0044EAE0(moby, &pvars->f8, &pvars->fC, D_L14_001DEBD0, D_L14_001DEBD4 * 0.017453292f * 0.0200000014f, pvars->base_height);
     }
-    v->f0 = func_0038DAB8(v->f0, 0.0349065885f);
-    s = func_0038D0B0(v->f0);
-    m->color = func_0038DBD8(0x8000A0A0, 0x80005050, (s + 1.0f) * 0.5f);
-    if (D_001D545C == 0x10 && m->state == 1 && (D_00142C4C[0] & 0x4000) && D_001D6694 != 2) {
-        v->speed = 0.24000001f;
-        func_L01_004450F0(m, 2, -1);
+    pvars->pulse_phase = func_0038DAB8(pvars->pulse_phase, 0.0349065885f);
+    pulse = func_0038D0B0(pvars->pulse_phase);
+    moby->color = func_0038DBD8(0x8000A0A0, 0x80005050, (pulse + 1.0f) * 0.5f);
+    if (D_001D545C == 0x10 && moby->state == 1 && (D_00142C4C[0] & 0x4000) && D_001D6694 != 2) {
+        pvars->speed = 0.24000001f;
+        func_L01_004450F0(moby, 2, -1);
     }
-    if (D_001D545C == 0x10 && m->state == 2) {
-        path = D_L14_0021DF80[v->path];
-        if (v->point >= path->count) {
-            func_L01_004450F0(m, 3, -1);
+    if (D_001D545C == 0x10 && moby->state == 2) {
+        path = D_L14_0021DF80[pvars->path];
+        if (pvars->point >= path->count) {
+            func_L01_004450F0(moby, 3, -1);
             return;
         }
-        tgt = *(path->pts + v->point);
-        vec_sub_ba(&d, &tgt, &m->pos);
-        func_0038CF68(&d, &d, v->speed);
-        vec_add_ab(&m->pos, &m->pos, &d);
-        if (func_0038CF38(&m->pos, &tgt) < 0.5f) {
-            v->point++;
+        next_point = *(path->pts + pvars->point);
+        vec_sub_ba(&step, &next_point, &moby->pos);
+        func_0038CF68(&step, &step, pvars->speed);
+        vec_add_ab(&moby->pos, &moby->pos, &step);
+        if (func_0038CF38(&moby->pos, &next_point) < 0.5f) {
+            pvars->point++;
         }
-        if (v->point >= path->count - 6 && v->speed >= 0.0600000024f) {
-            v->speed -= 0.00320000015f;
+        if (pvars->point >= path->count - 6 && pvars->speed >= 0.0600000024f) {
+            pvars->speed -= 0.00320000015f;
         }
-        func_L01_004436F4(m);
+        func_L01_004436F4(moby);
     }
 }
 /* localdecomp:end func_L14_003C35B0 */

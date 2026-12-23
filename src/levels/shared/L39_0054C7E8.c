@@ -32,49 +32,51 @@ extern f32 func_0038CF00(void *, void *);
 extern s32 func_003D3CB0(void *, void *, s32, void *, s32);
 extern void func_0014AD08(s32, s32, s32, s32, s32, void *);
 
-void func_L39_0054C7E8(M_0054C7E8 *m, V4_0054C7E8 *p1, V4_0054C7E8 *p2, f32 dist) {
-    V_0054C7E8 *v = m->vars;
+/* For a rocket aimed at a local hero: when the rocket is about to reach him, with a clear line,
+   sends status 2 to the other players so that the owner's copy homes hard. */
+void func_L39_0054C7E8(M_0054C7E8 *rocket, V4_0054C7E8 *target_pos, V4_0054C7E8 *target_velocity, f32 range) {
+    V_0054C7E8 *pvars = rocket->vars;
     V4_0054C7E8 tmp;
-    V4_0054C7E8 a;
-    V4_0054C7E8 b;
+    V4_0054C7E8 predicted_rocket;
+    V4_0054C7E8 predicted_target;
     Msg_0054C7E8 msg;
-    f32 d;
-    s32 hit;
+    f32 distance;
+    s32 will_hit;
 
-    if (v->b6D == 0 || v->b6C != 0) {
+    if (pvars->b6D == 0 || pvars->b6C != 0) {
         return;
     }
-    if (!(dist <= v->f18 * 2.9f)) {
+    if (!(range <= pvars->f18 * 2.9f)) {
         return;
     }
-    func_0038CE20(&tmp, &v->f30, v->f18 * 2.0f);
-    vec_add_ba(&a, &m->pos, &tmp);
-    func_0038CE20(&tmp, p2, 2.0f);
-    vec_add_ba(&b, p1, &tmp);
-    vec_add_ab(&b, &b, &v->f40);
-    if (!(func_0038CF00(&b, &a) <= v->f18)) {
+    func_0038CE20(&tmp, &pvars->f30, pvars->f18 * 2.0f);
+    vec_add_ba(&predicted_rocket, &rocket->pos, &tmp);
+    func_0038CE20(&tmp, target_velocity, 2.0f);
+    vec_add_ba(&predicted_target, target_pos, &tmp);
+    vec_add_ab(&predicted_target, &predicted_target, &pvars->f40);
+    if (!(func_0038CF00(&predicted_target, &predicted_rocket) <= pvars->f18)) {
         return;
     }
-    if (func_003D3CB0(&a, &b, 0x12, v->p58->f2524, 0) != 0) {
+    if (func_003D3CB0(&predicted_rocket, &predicted_target, 0x12, pvars->p58->f2524, 0) != 0) {
         return;
     }
-    d = func_0038CF00(p1, &a);
-    if (func_003D3CB0(&a, p1, 0x12, v->p58->f2524, 0) != 0) {
+    distance = func_0038CF00(target_pos, &predicted_rocket);
+    if (func_003D3CB0(&predicted_rocket, target_pos, 0x12, pvars->p58->f2524, 0) != 0) {
         return;
     }
-    hit = 0;
-    if (d <= v->f18) {
-        hit = 1;
+    will_hit = 0;
+    if (distance <= pvars->f18) {
+        will_hit = 1;
     } else {
-        func_0038CE20(&tmp, &v->f30, v->f18);
-        vec_add_ab(&a, &m->pos, &tmp);
-        if (func_0038CF00(p1, &a) <= v->f18) {
-            hit = 1;
+        func_0038CE20(&tmp, &pvars->f30, pvars->f18);
+        vec_add_ab(&predicted_rocket, &rocket->pos, &tmp);
+        if (func_0038CF00(target_pos, &predicted_rocket) <= pvars->f18) {
+            will_hit = 1;
         }
     }
-    if (hit) {
-        msg.b0 = v->b64;
-        msg.b2 = v->b68;
+    if (will_hit) {
+        msg.b0 = pvars->b64;
+        msg.b2 = pvars->b68;
         msg.b1 = 2;
         if (D_001A5CD0.f170 == 0) {
             func_0014AD08(D_001A5CD0.b7D4 | 0xC0, D_001A5CD0.f4, -1, D_L39_002405B0, 3, &msg);
@@ -170,158 +172,160 @@ extern void func_003C2880(void *);
 extern f32 func_0038DAB8(f32, f32);
 extern void func_L01_004471A8(f32, void *);
 
-void func_L39_0054CA00(O_0054CA00 *o) {
-    V_0054CA00 *v = o->vars;
-    Q_0054CA00 old[1];
+/* Per-frame update of a thrown bomb: moves it under gravity, tests for collisions, and in state
+   2 explodes it and removes it. It is also removed when it leaves the level bounds (2 to 1021). */
+void func_L39_0054CA00(O_0054CA00 *bomb) {
+    V_0054CA00 *pvars = bomb->vars;
+    Q_0054CA00 old_pos[1];
     F_0054CA00 filter;
     u8 tmp[16] __attribute__((aligned(16)));
-    C_0054CA00 coll __attribute__((aligned(16)));
-    Q_0054CA00 pos[1];
-    Q_0054CA00 dir[1];
-    Q_0054CA00 off[1];
+    C_0054CA00 sweep __attribute__((aligned(16)));
+    Q_0054CA00 splash_from[1];
+    Q_0054CA00 normal[1];
+    Q_0054CA00 height_offset[1];
     vu0_q qa, qb;
     s32 restore;
     s32 r;
-    M_0054CA00 *hit;
-    u8 *pv;
-    u8 *p;
-    u8 *q;
+    M_0054CA00 *hit_moby;
+    u8 *damage_record;
+    u8 *guber;
+    u8 *hit_hero;
     Q_0054CA00 *d;
     W_0054CA00 *w;
-    s32 res;
+    s32 result;
     s32 id;
     Q_0054CA00 *opos;
 
-    switch (o->state) {
+    switch (bomb->state) {
     case 0:
-        o->state = 1;
+        bomb->state = 1;
     case 1:
-        old[0] = o->pos;
-        func_L39_005BC330(old, tmp, 1);
-        opos = &o->pos;
-        __asm__("lqc2 %0, %1" : "=j"(qb) : "m"(v->vel));
-        __asm__("lqc2 %0, %1" : "=j"(qa) : "m"(o->pos));
+        old_pos[0] = bomb->pos;
+        func_L39_005BC330(old_pos, tmp, 1);
+        opos = &bomb->pos;
+        __asm__("lqc2 %0, %1" : "=j"(qb) : "m"(pvars->vel));
+        __asm__("lqc2 %0, %1" : "=j"(qa) : "m"(bomb->pos));
         __asm__("vadd.xyz %0, %1, %2" : "=j"(qa) : "j"(qa), "j"(qb));
-        __asm__("sqc2 %1, %0" : "=m"(o->pos) : "j"(qa));
-        func_L19_003B1A70(v->f44, v, 0);
+        __asm__("sqc2 %1, %0" : "=m"(bomb->pos) : "j"(qa));
+        func_L19_003B1A70(pvars->f44, pvars, 0);
         restore = 0;
-        func_L39_005FF198(v->f50, opos, &v->f30);
-        func_0038CE20(&v->f30, &v->f30, -(D_L39_0024B018 * 0.00040000002f));
-        __asm__("lqc2 %0, %1" : "=j"(qa) : "m"(v->vel));
-        __asm__("lqc2 %0, %1" : "=j"(qb) : "m"(v->f30));
+        func_L39_005FF198(pvars->f50, opos, &pvars->f30);
+        func_0038CE20(&pvars->f30, &pvars->f30, -(D_L39_0024B018 * 0.00040000002f));
+        __asm__("lqc2 %0, %1" : "=j"(qa) : "m"(pvars->vel));
+        __asm__("lqc2 %0, %1" : "=j"(qb) : "m"(pvars->f30));
         __asm__("vadd.xyz %0, %1, %2" : "=j"(qa) : "j"(qa), "j"(qb));
-        __asm__("sqc2 %1, %0" : "=m"(v->vel) : "j"(qa));
+        __asm__("sqc2 %1, %0" : "=m"(pvars->vel) : "j"(qa));
         filter.a = 0;
         filter.b = 0x108A;
-        coll.start = old[0];
-        coll.end = o->pos;
-        coll.vel = v->vel;
-        coll.hit = (M_0054CA00 *)o;
-        coll.filter = &filter;
-        coll.f38 = 2;
-        coll.f3C = 0.25f;
-        coll.f40 = D_L39_0024B080;
-        coll.f44 = D_L39_0024B084;
-        coll.f48 = 0;
-        coll.f4C = 0;
-        coll.f58 = 0;
-        if (v->f4C->f98 != 0) {
-            v->f4C->f98 = 0;
+        sweep.start = old_pos[0];
+        sweep.end = bomb->pos;
+        sweep.vel = pvars->vel;
+        sweep.hit = (M_0054CA00 *)bomb;
+        sweep.filter = &filter;
+        sweep.f38 = 2;
+        sweep.f3C = 0.25f;
+        sweep.f40 = D_L39_0024B080;
+        sweep.f44 = D_L39_0024B084;
+        sweep.f48 = 0;
+        sweep.f4C = 0;
+        sweep.f58 = 0;
+        if (pvars->f4C->f98 != 0) {
+            pvars->f4C->f98 = 0;
             restore = 1;
         }
-        r = func_L39_005FF270(&coll, v->f50->f2544);
+        r = func_L39_005FF270(&sweep, pvars->f50->f2544);
         if (restore) {
-            v->f4C->f98 = v->f4C->f24->f10;
+            pvars->f4C->f98 = pvars->f4C->f24->f10;
         }
-        if (coll.hit != 0 && coll.hit == v->f4C) {
-            coll.start = old[0];
-            coll.end = o->pos;
-            coll.vel = v->vel;
-            coll.filter = &filter;
-            coll.f38 = 2;
-            coll.f3C = 0.25f;
-            coll.f40 = D_L39_0024B080;
-            coll.f44 = D_L39_0024B084;
-            coll.hit = 0;
-            coll.f48 = 0;
-            coll.f4C = 0;
-            coll.f58 = 0;
+        if (sweep.hit != 0 && sweep.hit == pvars->f4C) {
+            sweep.start = old_pos[0];
+            sweep.end = bomb->pos;
+            sweep.vel = pvars->vel;
+            sweep.filter = &filter;
+            sweep.f38 = 2;
+            sweep.f3C = 0.25f;
+            sweep.f40 = D_L39_0024B080;
+            sweep.f44 = D_L39_0024B084;
+            sweep.hit = 0;
+            sweep.f48 = 0;
+            sweep.f4C = 0;
+            sweep.f58 = 0;
         } else if (r == 2) {
-            o->state = r;
+            bomb->state = r;
         }
-        o->pos = coll.end;
-        v->vel = coll.vel;
-        v->f20 = coll.start;
-        if (coll.hit == 0 || coll.hit == v->f4C) {
+        bomb->pos = sweep.end;
+        pvars->vel = sweep.vel;
+        pvars->f20 = sweep.start;
+        if (sweep.hit == 0 || sweep.hit == pvars->f4C) {
             break;
         }
-        if (coll.hit->f24->f46 != 5 && coll.hit->f24->f46 != 9 && !(coll.hit->f34 & 0x4000)) {
+        if (sweep.hit->f24->f46 != 5 && sweep.hit->f24->f46 != 9 && !(sweep.hit->f34 & 0x4000)) {
             break;
         }
-        pv = func_00382348(coll.hit);
-        p = (u8 *)func_L39_0061D7B0(coll.hit);
-        q = 0;
-        if (p != 0 && (p[3] & 0xF) == 0) {
-            q = p;
+        damage_record = func_00382348(sweep.hit);
+        guber = (u8 *)func_L39_0061D7B0(sweep.hit);
+        hit_hero = 0;
+        if (guber != 0 && (guber[3] & 0xF) == 0) {
+            hit_hero = guber;
         }
-        if (q != 0) {
-            func_L39_005FF198(q, &coll.hit->pos, dir);
-            d = dir;
+        if (hit_hero != 0) {
+            func_L39_005FF198(hit_hero, &sweep.hit->pos, normal);
+            d = normal;
         } else {
-            func_0038CF68(dir, &v->f30, -1.0f);
-            d = dir;
+            func_0038CF68(normal, &pvars->f30, -1.0f);
+            d = normal;
         }
-        pos[0] = o->pos;
-        if (pv != 0) {
-            func_0038CE20(off, d, *(f32 *)(pv + 0x10));
-            __asm__("lqc2 %0, %1" : "=j"(qa) : "m"(pos[0]));
-            __asm__("lqc2 %0, %1" : "=j"(qb) : "m"(off[0]));
+        splash_from[0] = bomb->pos;
+        if (damage_record != 0) {
+            func_0038CE20(height_offset, d, *(f32 *)(damage_record + 0x10));
+            __asm__("lqc2 %0, %1" : "=j"(qa) : "m"(splash_from[0]));
+            __asm__("lqc2 %0, %1" : "=j"(qb) : "m"(height_offset[0]));
             __asm__("vadd.xyz %0, %1, %2" : "=j"(qa) : "j"(qa), "j"(qb));
-            __asm__("sqc2 %1, %0" : "=m"(pos[0]) : "j"(qa));
+            __asm__("sqc2 %1, %0" : "=m"(splash_from[0]) : "j"(qa));
         }
         func_0038CE20(d, d, -3.0f);
-        o->state = 2;
-        __asm__("lqc2 %0, %1" : "=j"(qa) : "m"(dir[0]));
-        __asm__("lqc2 %0, %1" : "=j"(qb) : "m"(pos[0]));
+        bomb->state = 2;
+        __asm__("lqc2 %0, %1" : "=j"(qa) : "m"(normal[0]));
+        __asm__("lqc2 %0, %1" : "=j"(qb) : "m"(splash_from[0]));
         __asm__("vadd.xyz %0, %1, %2" : "=j"(qa) : "j"(qa), "j"(qb));
-        __asm__("sqc2 %1, %0" : "=m"(dir[0]) : "j"(qa));
-        o->pos = D_L39_0025F760.v0;
-        v->f20 = D_L39_0025F760.v2;
-        func_0038CF68(&v->f20, &v->f20, 1.0f);
-        id = v->f50->f2544;
+        __asm__("sqc2 %1, %0" : "=m"(normal[0]) : "j"(qa));
+        bomb->pos = D_L39_0025F760.v0;
+        pvars->f20 = D_L39_0025F760.v2;
+        func_0038CF68(&pvars->f20, &pvars->f20, 1.0f);
+        id = pvars->f50->f2544;
         w = D_L39_0024CE20[id];
-        hit = coll.hit;
+        hit_moby = sweep.hit;
         id = w != 0 ? w->f2548 : -1;
         func_L39_005FFDF8(id);
-        res = func_003D3CB0(pos, d, 6, hit, 0);
+        result = func_003D3CB0(splash_from, d, 6, hit_moby, 0);
         func_L39_005FFE78();
-        if (res != 0) {
-            o->pos = D_L39_0025F760.v0;
-            v->f20 = D_L39_0025F760.v2;
-            func_0038CF68(&v->f20, &v->f20, 1.0f);
+        if (result != 0) {
+            bomb->pos = D_L39_0025F760.v0;
+            pvars->f20 = D_L39_0025F760.v2;
+            func_0038CF68(&pvars->f20, &pvars->f20, 1.0f);
         }
         break;
     case 2:
-        func_L39_005F33E0(0, 0, (u8 *)o);
-        res = func_L39_0051E9A8(&o->pos, &v->f20, v->f48, v->f50, &v->f30);
-        if (res != 0 && func_L39_00577818() != 0) {
-            u8 *t = func_L39_0066E338(v->f48);
+        func_L39_005F33E0(0, 0, (u8 *)bomb);
+        result = func_L39_0051E9A8(&bomb->pos, &pvars->f20, pvars->f48, pvars->f50, &pvars->f30);
+        if (result != 0 && func_L39_00577818() != 0) {
+            u8 *t = func_L39_0066E338(pvars->f48);
             if (t != 0) {
-                *(s32 *)(t + 0x28) = res;
+                *(s32 *)(t + 0x28) = result;
             }
         }
-        func_L01_004C8668(v->f44);
-        func_003C2880(o);
+        func_L01_004C8668(pvars->f44);
+        func_003C2880(bomb);
         return;
     }
-    o->fF0 = func_0038DAB8(o->fF0, v->f10);
-    o->fF4 = func_0038DAB8(o->fF4, v->f14);
-    func_L01_004471A8(0.2f, o);
-    if (o->pos.x < 2.0f || 1021.0f < o->pos.x ||
-        o->pos.y < 2.0f || 1021.0f < o->pos.y ||
-        o->pos.z < 2.0f || 1021.0f < o->pos.z) {
-        func_L01_004C8668(v->f44);
-        func_003C2880(o);
+    bomb->fF0 = func_0038DAB8(bomb->fF0, pvars->f10);
+    bomb->fF4 = func_0038DAB8(bomb->fF4, pvars->f14);
+    func_L01_004471A8(0.2f, bomb);
+    if (bomb->pos.x < 2.0f || 1021.0f < bomb->pos.x ||
+        bomb->pos.y < 2.0f || 1021.0f < bomb->pos.y ||
+        bomb->pos.z < 2.0f || 1021.0f < bomb->pos.z) {
+        func_L01_004C8668(pvars->f44);
+        func_003C2880(bomb);
     }
 }
 /* localdecomp:end func_L39_0054CA00 */

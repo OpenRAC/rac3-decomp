@@ -3,9 +3,11 @@
 /* localdecomp:start func_L01_004AD7A8 */
 extern void func_003A62D0(s32, s32, s32);
 extern void func_003A8450(void);
-void func_L01_004AD7A8(s32 a0) {
-    func_003A62D0(a0, 1, 1);
-    func_003A62D0(a0, 2, 1);
+/* Draw callback of the object flown in the departure sequence: calls func_003A62D0 for parts 1
+   and 2, then func_003A8450. */
+void func_L01_004AD7A8(s32 moby) {
+    func_003A62D0(moby, 1, 1);
+    func_003A62D0(moby, 2, 1);
     func_003A8450();
 }
 /* localdecomp:end func_L01_004AD7A8 */
@@ -25,27 +27,29 @@ extern s32 func_00382468(s32);
 extern void func_0038D000(void *, void *, void *);
 extern s32 func_L01_00463378(void *, void *, void *, s32, s32, s32, s32, s32, s32);
 
-void func_L01_004AD808(void *a0, f32 z0) {
-    O_004AD808 *o = a0;
-    V_004AD808 v10;
-    V_004AD808 v20;
-    V_004AD808 v30;
-    V_004AD808 *pv = &v10;
-    u128_004AD808 *row;
+/* Spawns six particles at fixed points of the object, with small random velocities around
+   vertical speed `z_speed`; probably the engine exhaust. */
+void func_L01_004AD808(void *object, f32 z_speed) {
+    O_004AD808 *moby = object;
+    V_004AD808 velocity;
+    V_004AD808 velocity_b;
+    V_004AD808 position;
+    V_004AD808 *velocity_ptr = &velocity;
+    u128_004AD808 *offset;
     s32 i;
 
     for (i = 0; i < 6; i++) {
-        v10.x = func_003824E0(-0.020000001f, 0.020000001f);
-        v10.y = func_003824E0(-0.020000001f, 0.020000001f);
-        v10.z = z0 + func_003824E0(-0.0050000004f, 0.0050000004f);
-        v10.w = 0.4f;
-        *(u128_004AD808 *)&v20 = *(u128_004AD808 *)&v10;
-        v20.w = 0.6f;
-        row = &D_L01_002EDEB0[i];
-        *(u128_004AD808 *)&v30 = *row;
-        func_0038D000(&v30, &v30, (u8 *)o + 0xC0);
-        vec_add_ab(&v30, &v30, &o->pos);
-        func_L01_00463378(&v30, pv, &v20, 0x30F0F0F0, 0x14F0F0F0, 3, 3, func_00382468(3) + 3, 0x17);
+        velocity.x = func_003824E0(-0.020000001f, 0.020000001f);
+        velocity.y = func_003824E0(-0.020000001f, 0.020000001f);
+        velocity.z = z_speed + func_003824E0(-0.0050000004f, 0.0050000004f);
+        velocity.w = 0.4f;
+        *(u128_004AD808 *)&velocity_b = *(u128_004AD808 *)&velocity;
+        velocity_b.w = 0.6f;
+        offset = &D_L01_002EDEB0[i];
+        *(u128_004AD808 *)&position = *offset;
+        func_0038D000(&position, &position, (u8 *)moby + 0xC0);
+        vec_add_ab(&position, &position, &moby->pos);
+        func_L01_00463378(&position, velocity_ptr, &velocity_b, 0x30F0F0F0, 0x14F0F0F0, 3, 3, func_00382468(3) + 3, 0x17);
     }
 }
 /* localdecomp:end func_L01_004AD808 */
@@ -243,9 +247,12 @@ extern void func_L01_004AD7A8(s32);
 #define scene (&D_L01_001E6D80)
 #define REC(n) ((PlaybackCamRecord *)(D_L01_001E0100 + (n) * 128))
 
+/* Per-frame update of the departure sequences. Modes 0 and 3 play a cutscene from keyframes
+   (camera and actors, with skipping and fades); mode 1 flies the ship along its curve with the
+   hero aboard, then loads the next level. Returns 0. */
 s32 func_L01_004AD9A0(void)
 {
-    f32 temp[16] __attribute__((aligned(16)));
+    f32 scratch[16] __attribute__((aligned(16)));
 
     state->frame++;
     switch (state->mode) {
@@ -392,13 +399,13 @@ s32 func_L01_004AD9A0(void)
                 *(vu0_q *)&D_L01_001E2880.position = *(vu0_q *)key;
                 func_0038D000(&D_L01_001E2880.position, &D_L01_001E2880.position, state->matrix);
                 vec_add_ba(&D_L01_001E2880.position, &D_L01_001E2880.position, &state->matrix[3]);
-                func_0012FF40(temp);
-                func_00130088(temp, temp, *(f32 *)(key + 0x10));
-                func_00130130(temp, temp, ((f32 *)rotation)[1]);
-                func_0012FFE0(temp, temp, ((f32 *)rotation)[2]);
-                D_L01_001E2880.forward[0] = -temp[8]; D_L01_001E2880.right[0] = -temp[0]; D_L01_001E2880.up[0] = temp[4];
-                D_L01_001E2880.forward[1] = -temp[9]; D_L01_001E2880.right[1] = -temp[1]; D_L01_001E2880.up[1] = temp[5];
-                D_L01_001E2880.forward[2] = -temp[10]; D_L01_001E2880.right[2] = -temp[2]; D_L01_001E2880.up[2] = temp[6];
+                func_0012FF40(scratch);
+                func_00130088(scratch, scratch, *(f32 *)(key + 0x10));
+                func_00130130(scratch, scratch, ((f32 *)rotation)[1]);
+                func_0012FFE0(scratch, scratch, ((f32 *)rotation)[2]);
+                D_L01_001E2880.forward[0] = -scratch[8]; D_L01_001E2880.right[0] = -scratch[0]; D_L01_001E2880.up[0] = scratch[4];
+                D_L01_001E2880.forward[1] = -scratch[9]; D_L01_001E2880.right[1] = -scratch[1]; D_L01_001E2880.up[1] = scratch[5];
+                D_L01_001E2880.forward[2] = -scratch[10]; D_L01_001E2880.right[2] = -scratch[2]; D_L01_001E2880.up[2] = scratch[6];
                 func_0038D5F0(D_L01_001E2880.forward, state->matrix, D_L01_001E2880.forward);
                 for (i = 0; i < scene->objectCount; i++) {
                     PlaybackMoby *object = scene->objects[i];
@@ -410,9 +417,9 @@ s32 func_L01_004AD9A0(void)
                     object->animTime = (f32)(scene->streamFrame & 1) * 0.5f;
                     if (last && (scene->streamFrame & 1)) object->animTime = 1.0f;
                     keys = object->keys;
-                    func_0038CE20(temp, keys + object->frame * 16, 1.0f - object->animTime);
-                    func_0038CE20(temp + 4, keys + object->nextFrame * 16, object->animTime);
-                    vec_add_ba(&object->position, temp, temp + 4);
+                    func_0038CE20(scratch, keys + object->frame * 16, 1.0f - object->animTime);
+                    func_0038CE20(scratch + 4, keys + object->nextFrame * 16, object->animTime);
+                    vec_add_ba(&object->position, scratch, scratch + 4);
                     func_0038D000(&object->position, &object->position, state->matrix);
                     vec_add_ab(&object->position, &object->position, &state->matrix[3]);
                     func_0038D590(object->matrix, state->matrix);
@@ -588,18 +595,18 @@ s32 func_L01_004AD9A0(void)
         if (state->cameraStart >= 0 && state->cameraEnd >= 0) {
             f32 angle;
             func_003C41A0(&state->cameraBlend, 1.0f, 0.00026640002f, 0.00026640002f, 0.010000001f, &state->cameraVelocity);
-            func_0038CDF8(temp, D_L01_001E0100 + state->cameraStart * 128 + 0x30, D_L01_001E0100 + state->cameraEnd * 128 + 0x30, state->cameraBlend);
+            func_0038CDF8(scratch, D_L01_001E0100 + state->cameraStart * 128 + 0x30, D_L01_001E0100 + state->cameraEnd * 128 + 0x30, state->cameraBlend);
             angle = func_0038DB00(REC(state->cameraEnd)->angles[0], REC(state->cameraStart)->angles[0]);
-            temp[4] = angle * state->cameraBlend;
-            temp[4] = func_0038DAB8(REC(state->cameraStart)->angles[0], temp[4]);
+            scratch[4] = angle * state->cameraBlend;
+            scratch[4] = func_0038DAB8(REC(state->cameraStart)->angles[0], scratch[4]);
             angle = func_0038DB00(REC(state->cameraEnd)->angles[1], REC(state->cameraStart)->angles[1]);
-            temp[5] = angle * state->cameraBlend;
-            temp[5] = func_0038DAB8(REC(state->cameraStart)->angles[1], temp[5]);
+            scratch[5] = angle * state->cameraBlend;
+            scratch[5] = func_0038DAB8(REC(state->cameraStart)->angles[1], scratch[5]);
             angle = func_0038DB00(REC(state->cameraEnd)->angles[2], REC(state->cameraStart)->angles[2]);
-            temp[6] = angle * state->cameraBlend;
-            temp[6] = func_0038DAB8(REC(state->cameraStart)->angles[2], temp[6]);
-            func_L01_003EB350(0, temp);
-            func_L01_003EB3C0(0, temp + 4);
+            scratch[6] = angle * state->cameraBlend;
+            scratch[6] = func_0038DAB8(REC(state->cameraStart)->angles[2], scratch[6]);
+            func_L01_003EB350(0, scratch);
+            func_L01_003EB3C0(0, scratch + 4);
         }
         if (state->curveIndex >= 0) {
             u8 *classData;
@@ -613,8 +620,8 @@ s32 func_L01_004AD9A0(void)
                 state->object->rotation.x = state->endRotation.x * blend;
                 state->object->rotation.y = func_0038DAB8(state->startRotation.y, func_0038DB00(state->endRotation.y, state->startRotation.y) * blend);
                 state->object->rotation.z = func_0038DAB8(state->startRotation.z, func_0038DB00(state->endRotation.z, state->startRotation.z) * blend);
-                func_0038D328(temp, &state->object->rotation);
-                func_0038D590(state->object->matrix, temp);
+                func_0038D328(scratch, &state->object->rotation);
+                func_0038D590(state->object->matrix, scratch);
                 func_003C7DD8(state->object);
                 if (D_L01_001DF950 > 0.0f) {
                     D_L01_001DF950 -= 0.125f;
@@ -644,8 +651,8 @@ s32 func_L01_004AD9A0(void)
                 } else {
                     func_L01_00477998(curve, 1, &state->object->position, &state->object->rotation, 0, state->progress);
                     state->object->rotation.x = state->object->rotation.w;
-                    func_0038D328(temp, &state->object->rotation);
-                    func_0038D590(state->object->matrix, temp);
+                    func_0038D328(scratch, &state->object->rotation);
+                    func_0038D590(state->object->matrix, scratch);
                     func_003C7DD8(state->object);
                 }
             }
@@ -694,6 +701,8 @@ extern s32 D_L01_001DF944;
 extern void func_L01_00403BB8(void);
 extern void func_00388AF8(s32);
 
+/* Draws the current departure sequence: modes 0 and 3 call func_L01_00403BB8; mode 1 sets
+   D_L01_001DF944 to 127 and calls func_00388AF8. */
 void func_L01_004AF178(void) {
     switch (D_0016C5A0[0]) {
     case 0:

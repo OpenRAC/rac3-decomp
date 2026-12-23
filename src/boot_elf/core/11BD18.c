@@ -364,6 +364,8 @@ extern long func_0011E860(void *, s32, char *, s32);
 extern s32 func_00117170(void *, s32);
 
 /* localdecomp:start func_0011BD18 */
+/* Returns the first occurrence of lookfor within searchee, or 0 if there is none. An empty
+   searchee matches only an empty lookfor. */
 char *func_0011BD18(const char *searchee, const char *lookfor) {
     if (*searchee == 0) {
         if (*lookfor) {

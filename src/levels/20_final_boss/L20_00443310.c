@@ -5,28 +5,31 @@
 extern s32 D_L20_001E71F4[];
 extern void func_0038CF68(u8 *, u8 *, f32);
 
-void func_L20_00443310(u8 *a0, s32 a1, s32 a2) {
-    s32 cur = D_L20_001E71F4[0];
-    f32 t;
-    u8 *p;
-    u8 *q;
+/* Between scene frames start and end (given in 60 Hz frames), scales two of the moby's matrix
+   rows from 0 up to 1 and the third from 2 down to 1. */
+void func_L20_00443310(u8 *moby, s32 start, s32 end) {
+    s32 frame = D_L20_001E71F4[0];
+    f32 progress;
+    u8 *row;
+    u8 *last_row;
     s32 i;
 
-    if (cur < (a1 * 5 + 2) / 6) {
+    /* (x * 5 + 2) / 6 converts 60 Hz frame counts to 50 Hz. */
+    if (frame < (start * 5 + 2) / 6) {
         return;
     }
-    if ((a2 * 5 + 2) / 6 < cur) {
+    if ((end * 5 + 2) / 6 < frame) {
         return;
     }
-    t = (f32)(cur - (a1 * 5 + 2) / 6) / (f32)(((a2 - a1) * 5 + 2) / 6);
-    if (a0 != 0) {
-        q = a0 + 0xE0;
-        p = a0 + 0xC0;
+    progress = (f32)(frame - (start * 5 + 2) / 6) / (f32)(((end - start) * 5 + 2) / 6);
+    if (moby != 0) {
+        last_row = moby + 0xE0;
+        row = moby + 0xC0;
         for (i = 1; i >= 0; i--) {
-            func_0038CF68(p, p, t);
-            p += 0x10;
+            func_0038CF68(row, row, progress);
+            row += 0x10;
         }
-        func_0038CF68(q, q, (1.0f - t) + 1.0f);
+        func_0038CF68(last_row, last_row, (1.0f - progress) + 1.0f);
     }
 }
 /* localdecomp:end func_L20_00443310 */

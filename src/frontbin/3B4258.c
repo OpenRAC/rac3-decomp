@@ -20,24 +20,28 @@ extern void (*D_00226A00[])(s32);
 extern s32 *func_003B42C0();
 
 /* localdecomp:start func_003B4258 */
-void func_003B4258(void *p, s32 a) {
-    void *q = *(void **)((u8 *)p + 0x4);
-    ((void (*)(void *, s32, s32))*(void **)((u8 *)q + 0x1C))(p, a, 0);
+/* Calls the source object's virtual method at vtable +0x1C with arg and 0. */
+void func_003B4258(void *source, s32 arg) {
+    void *vtable = *(void **)((u8 *)source + 0x4);
+    ((void (*)(void *, s32, s32))*(void **)((u8 *)vtable + 0x1C))(source, arg, 0);
 }
 /* localdecomp:end func_003B4258 */
 
 /* localdecomp:start func_003B4280 */
 extern s32 func_00396968(s32, s32);
-s32 func_003B4280(u8 *p, s32 a, s32 b) {
-    s32 r = func_00396968(a, b);
-    *(s32 *)(p + 8) = r;
-    return r != 0;
+/* Looks up a frame of a HUD icon and keeps its texture index in the image source. Returns
+   whether it was found. */
+s32 func_003B4280(u8 *source, s32 icon_id, s32 frame) {
+    s32 texture = func_00396968(icon_id, frame);
+    *(s32 *)(source + 8) = texture;
+    return texture != 0;
 }
 /* localdecomp:end func_003B4280 */
 
 /* localdecomp:start func_003B42B8 */
-s32 func_003B42B8(void *p) {
-    return *(s32 *)((u8 *)p + 0x8);
+/* Returns the texture index held by an icon image source. */
+s32 func_003B42B8(void *source) {
+    return *(s32 *)((u8 *)source + 0x8);
 }
 /* localdecomp:end func_003B42B8 */
 
@@ -55,6 +59,7 @@ extern s32 D_001DA110_003B42C0;
 __asm__(".extern D_001DA110_003B42C0, 16");
 extern u8 D_001D8918_003B42C0[] __attribute__((section(".sdata")));
 __asm__(".extern D_001D8918_003B42C0, 16");
+/* Returns the single icon image source, setting it up on first use. */
 s32 *func_003B42C0(void) {
     if (!D_001DA114) {
         D_001DA10C_003B42C0 = D_001D8918_003B42C0;
@@ -70,14 +75,15 @@ s32 *func_003B42C0(void) {
 extern void **func_003B4438();
 extern s32 D_001DA118;
 extern u8 D_00240A20[];
-void *func_003B42F8(s32 arg0) {
-    s32 i; u8 *p;
+/* Returns image loader index (of four), constructing them all on first use. */
+void *func_003B42F8(s32 index) {
+    s32 i; u8 *loader;
     if (D_001DA118 == 0) {
-        p = D_00240A20;
+        loader = D_00240A20;
         i = 3;
-        do { func_003B4438(p); i--; p += 0x20; } while (i != -1);
+        do { func_003B4438(loader); i--; loader += 0x20; } while (i != -1);
         D_001DA118 = 1;
     }
-    return (arg0 << 5) + D_00240A20;
+    return (index << 5) + D_00240A20;
 }
 /* localdecomp:end func_003B42F8 */

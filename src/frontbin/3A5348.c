@@ -136,18 +136,20 @@ extern s32 D_001D9D2C;
 extern s32 D_001D5B9C;
 extern u8 D_1A30B0[];
 extern s32 func_003A4FF8();
-s32 func_003A5348(s32 a, s32 b, s32 c) {
-    s32 r;
-    u8 *e;
+/* Plays entry sound_index of the level's sound table on moby (which may be 0). Returns the slot
+   index, or -1. */
+s32 func_003A5348(s32 sound_index, s32 flags, s32 moby) {
+    s32 slot_index;
+    u8 *slot_base;
     if (D_001D9D2C == 0) return -1;
-    if (a >= D_001D5B9C) return -1;
-    r = func_003A4FF8(D_001D9D2C + a * 32, b, c, 0, 0x400);
-    if (r >= 0) {
-        e = D_1A30B0 + r * 128;
-        *(s32 *)(e + 0xDC) = c;
-        *(s16 *)(e + 0xCA) = a;
+    if (sound_index >= D_001D5B9C) return -1;
+    slot_index = func_003A4FF8(D_001D9D2C + sound_index * 32, flags, moby, 0, 0x400);
+    if (slot_index >= 0) {
+        slot_base = D_1A30B0 + slot_index * 128;
+        *(s32 *)(slot_base + 0xDC) = moby;
+        *(s16 *)(slot_base + 0xCA) = sound_index;
     }
-    return r;
+    return slot_index;
 }
 /* localdecomp:end func_003A5348 */
 

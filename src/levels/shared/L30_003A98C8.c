@@ -6,13 +6,15 @@ typedef struct { f32 x, y, z, w; } __attribute__((aligned(16))) V_3A7DE8;
 extern s32 D_001A71A0[];
 extern f32 D_L30_001E9020[];
 extern s32 func_003D3CB0(V_3A7DE8 *, V_3A7DE8 *, s32, s32, s32);
-f32 func_L30_003A98C8(V_3A7DE8 *p, f32 h) {
-    V_3A7DE8 t;
+/* Returns the z of the ground hit by a ray cast h units down from p, or p's own z when nothing
+   is hit. */
+f32 func_L30_003A98C8(V_3A7DE8 *position, f32 depth) {
+    V_3A7DE8 end;
     f32 z;
-    t = *p;
-    t.z = t.z - h;
-    z = p->z;
-    if (func_003D3CB0(p, &t, 0, D_001A71A0[0], 0)) {
+    end = *position;
+    end.z = end.z - depth;
+    z = position->z;
+    if (func_003D3CB0(position, &end, 0, D_001A71A0[0], 0)) {
         z = D_L30_001E9020[2];
     }
     return z;
@@ -33,51 +35,55 @@ extern u8 *D_L30_001DF800;
 extern void func_0038D000(void *, void *, void *);
 extern f32 func_0038CEA8(void *);
 
-f32 func_L30_003A9928(s32 idx, vu0_v4 *pos) {
-    S_003A9928 *s;
-    u8 *m;
-    vu0_v4 d;
-    vu0_v4 l;
-    f32 best = 0.0f;
-    f32 len;
-    f32 v;
+/* Returns how deep a point is inside the cuboids of a shape group, from 0 (outside them all) to
+   1 (at a center), using the larger of the local x and z offsets. */
+f32 func_L30_003A9928(s32 group_index, vu0_v4 *point) {
+    S_003A9928 *group;
+    u8 *cuboid;
+    vu0_v4 offset;
+    vu0_v4 local;
+    f32 depth = 0.0f;
+    f32 length;
+    f32 value;
     s32 i;
 
-    if (idx != -1) {
-        s = (S_003A9928 *)(D_L30_001DF3CC + (idx * 0x30 + 0x20));
-        if (s != 0) {
-            for (i = 0; i < s->count; i++) {
-                if (s->list[i] != -1) {
-                    m = D_L30_001DF800 + (s->list[i] << 7);
-                    if (m != 0) {
-                        vec_sub_ba(&d, pos, m + 0x30);
-                        func_0038D000(&l, &d, m + 0x40);
-                        if (fabs_asm(l.x) > fabs_asm(l.z)) {
-                            len = func_0038CEA8(&l);
-                            v = len / sqrt_asm((l.z / l.x) * (l.z / l.x) + 1.0f);
-                        } else if (fabs_asm(l.x) < fabs_asm(l.z)) {
-                            len = func_0038CEA8(&l);
-                            v = len / sqrt_asm((l.x / l.z) * (l.x / l.z) + 1.0f);
+    if (group_index != -1) {
+        group = (S_003A9928 *)(D_L30_001DF3CC + (group_index * 0x30 + 0x20));
+        if (group != 0) {
+            for (i = 0; i < group->count; i++) {
+                if (group->list[i] != -1) {
+                    cuboid = D_L30_001DF800 + (group->list[i] << 7);
+                    if (cuboid != 0) {
+                        vec_sub_ba(&offset, point, cuboid + 0x30);
+                        func_0038D000(&local, &offset, cuboid + 0x40);
+                        if (fabs_asm(local.x) > fabs_asm(local.z)) {
+                            length = func_0038CEA8(&local);
+                            value = length / sqrt_asm((local.z / local.x) * (local.z / local.x) + 1.0f);
+                        } else if (fabs_asm(local.x) < fabs_asm(local.z)) {
+                            length = func_0038CEA8(&local);
+                            value = length / sqrt_asm((local.x / local.z) * (local.x / local.z) + 1.0f);
                         } else {
-                            len = func_0038CEA8(&l);
-                            v = len / sqrt_asm(2.0f);
+                            length = func_0038CEA8(&local);
+                            value = length / sqrt_asm(2.0f);
                         }
-                        v = 1.0f - v;
-                        if (v < best) {
-                            v = best;
+                        value = 1.0f - value;
+                        if (value < depth) {
+                            value = depth;
                         }
-                        best = v;
+                        depth = value;
                     }
                 }
             }
         }
     }
-    return best;
+    return depth;
 }
 /* localdecomp:end func_L30_003A9928 */
 
 /* localdecomp:start func_L30_003A9B00 */
-f32 func_L30_003A9B00(f32 a, f32 b, f32 c) {
-    return c * -0.5f + c * (1.0f - b) + a;
+/* Returns target + span * (0.5 - fraction): the camera coordinate that puts the target at that
+   fraction across a view of the given width. */
+f32 func_L30_003A9B00(f32 target, f32 fraction, f32 span) {
+    return span * -0.5f + span * (1.0f - fraction) + target;
 }
 /* localdecomp:end func_L30_003A9B00 */

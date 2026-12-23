@@ -14,25 +14,27 @@ extern s32 D_001D9E9C;
 /* localdecomp:start func_003936A0 */
 __asm__(".extern D_001D9E98, 16");
 __asm__(".extern D_001D9E9C, 16");
+/* Takes size bytes, rounded up to 16, from the HUD memory pool, setting the pool up first if
+   needed. Returns the block, or 0 if it does not fit. */
 s32 func_003936A0(s32 size) {
-    register s32 amount __asm__("$16") = size;
-    register s32 current __asm__("$4");
+    register s32 bytes __asm__("$16") = size;
+    register s32 cursor __asm__("$4");
     register s32 result __asm__("$2");
     if (D_001D9E98 == 0) {
         func_00393670();
     }
     result = D_001D9E9C;
-    current = D_001D9E98;
-    if (amount > result - current) {
+    cursor = D_001D9E98;
+    if (bytes > result - cursor) {
         goto failure;
     }
     {
         register u32 mask __asm__("$3") = 0xfffffff0U;
-        register s32 rounded __asm__("$5") = amount + 0xF;
-        result = current;
-        amount = rounded & mask;
-        current += amount;
-        D_001D9E98 = current;
+        register s32 rounded __asm__("$5") = bytes + 0xF;
+        result = cursor;
+        bytes = rounded & mask;
+        cursor += bytes;
+        D_001D9E98 = cursor;
         __asm__ volatile("" : : : "memory");
     }
     goto done;

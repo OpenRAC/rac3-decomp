@@ -13,33 +13,35 @@ extern void func_0038CE20(f32 *, f32 *, f32);
 
 extern void func_0038CE20(f32 *, f32 *, f32);
 
-void func_L01_0040BE10(f32 *a, f32 *b) {
+/* If any of to's x, y or z is not positive, pulls it back along the line from from to just short
+   of where the first of them reaches zero. */
+void func_L01_0040BE10(f32 *from, f32 *to) {
     s32 i;
-    f32 m;
+    f32 fraction;
     f32 t;
     f32 *pa;
     f32 *pb;
 
-    if (b[0] > 0.0f && b[1] > 0.0f && b[2] > 0.0f) {
+    if (to[0] > 0.0f && to[1] > 0.0f && to[2] > 0.0f) {
         return;
     }
-    m = 1.0f;
-    pa = a;
-    pb = b;
+    fraction = 1.0f;
+    pa = from;
+    pb = to;
     i = 0;
     while (i < 3) {
         if (*pb <= 0.0f) {
             t = 1.0f - *pb / (*pb - *pa);
-            if (t < m) {
-                m = t;
+            if (t < fraction) {
+                fraction = t;
             }
         }
         i++;
         pa++;
         pb++;
     }
-    vec_sub_ab(b, b, a);
-    func_0038CE20(b, b, m - 0.01f);
-    vec_add_ba(b, b, a);
+    vec_sub_ab(to, to, from);
+    func_0038CE20(to, to, fraction - 0.01f);
+    vec_add_ba(to, to, from);
 }
 /* localdecomp:end func_L01_0040BE10 */

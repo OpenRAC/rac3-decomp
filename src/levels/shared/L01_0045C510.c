@@ -15,66 +15,69 @@ extern void func_L01_00451388(void *, void *, void *, f32);
 extern f32 func_003C50E8(void *, void *, s32);
 extern void func_003C4360(f32 *, f32, f32, f32, f32);
 
-void func_L01_0045C510(u8 *self, u8 *p, void *tgt, s32 a3, s32 t0, s32 t1, s32 t2) {
-    f32 v0[4] __attribute__((aligned(16)));
-    f32 v10[4] __attribute__((aligned(16)));
-    f32 h;
-    f32 f1;
-    f32 lo;
-    f32 d;
-    f32 r;
-    f32 lim;
-    f32 top;
+/* The steering half of the gravity walker: turns towards direction, sets the wanted velocity
+   (stopping short of goal) in the moby's gravity frame, accelerates or brakes towards it and
+   applies gravity or the landing. t0 and t1 are unused. */
+void func_L01_0045C510(u8 *moby, u8 *walker, void *goal, s32 direction, s32 t0, s32 t1, s32 frame) {
+    f32 wanted_velocity[4] __attribute__((aligned(16)));
+    f32 velocity_change[4] __attribute__((aligned(16)));
+    f32 up_speed;
+    f32 height;
+    f32 facing_error;
+    f32 distance;
+    f32 speed;
+    f32 stop_distance;
+    f32 max_speed;
 
-    if ((*(s32 *)(p + 0x38) & 0x10) == 0) {
-        func_L01_0045CC18(self, p, a3, t2);
+    if ((*(s32 *)(walker + 0x38) & 0x10) == 0) {
+        func_L01_0045CC18(moby, walker, direction, frame);
     }
-    lo = 0.0f;
-    if ((*(s32 *)(p + 0x38) & 0x10) == 0) {
-        lo = func_L01_00451738(self, a3, t2);
+    facing_error = 0.0f;
+    if ((*(s32 *)(walker + 0x38) & 0x10) == 0) {
+        facing_error = func_L01_00451738(moby, direction, frame);
     }
-    if (*(f32 *)(p + 0x30) < lo) {
-        qzero(v0);
+    if (*(f32 *)(walker + 0x30) < facing_error) {
+        qzero(wanted_velocity);
     } else {
-        d = func_0038CF00(self + 0x10, tgt);
-        *(f32 *)(p + 0xCC) = d;
-        lim = *(f32 *)(p + 0x34);
-        if (d <= lim) {
-            qzero(v0);
+        distance = func_0038CF00(moby + 0x10, goal);
+        *(f32 *)(walker + 0xCC) = distance;
+        stop_distance = *(f32 *)(walker + 0x34);
+        if (distance <= stop_distance) {
+            qzero(wanted_velocity);
         } else {
-            top = *(f32 *)(p + 0x28);
-            r = sqrt_asm((d - lim + (d - lim)) * *(f32 *)(p + 0x24));
-            if (top < r) {
-                r = top;
+            max_speed = *(f32 *)(walker + 0x28);
+            speed = sqrt_asm((distance - stop_distance + (distance - stop_distance)) * *(f32 *)(walker + 0x24));
+            if (max_speed < speed) {
+                speed = max_speed;
             }
-            func_L01_00451020(self, v0, r);
+            func_L01_00451020(moby, wanted_velocity, speed);
         }
     }
-    vec_sub_ab(v10, v0, p + 0xA0);
-    func_L01_004510A8(self, v10, v10, 0.0f, t2);
-    if (0.0f < func_0038CE68(v0, p + 0xA0)) {
-        func_003C4BB0(v10, *(f32 *)(p + 0x20));
+    vec_sub_ab(velocity_change, wanted_velocity, walker + 0xA0);
+    func_L01_004510A8(moby, velocity_change, velocity_change, 0.0f, frame);
+    if (0.0f < func_0038CE68(wanted_velocity, walker + 0xA0)) {
+        func_003C4BB0(velocity_change, *(f32 *)(walker + 0x20));
     } else {
-        func_003C4BB0(v10, *(f32 *)(p + 0x24));
+        func_003C4BB0(velocity_change, *(f32 *)(walker + 0x24));
     }
-    vec_add_ab(p + 0xA0, p + 0xA0, v10);
-    *(f32 *)(p + 0xB0) = func_L01_004510F8(self, p + 0xA0, t2);
-    if ((*(s32 *)(p + 0x38) & 4) == 0) {
-        f1 = func_L01_00451580(self + 0x10);
-        if (*(f32 *)(p + 0x90) < f1) {
-            func_L01_00451388(self, p + 0xA0, p + 0xA0, *(f32 *)(p + 0x2C));
-            if (*(s16 *)(p + 0xC0) == 0) {
-                *(s32 *)(p + 0x94) |= 0x20;
+    vec_add_ab(walker + 0xA0, walker + 0xA0, velocity_change);
+    *(f32 *)(walker + 0xB0) = func_L01_004510F8(moby, walker + 0xA0, frame);
+    if ((*(s32 *)(walker + 0x38) & 4) == 0) {
+        height = func_L01_00451580(moby + 0x10);
+        if (*(f32 *)(walker + 0x90) < height) {
+            func_L01_00451388(moby, walker + 0xA0, walker + 0xA0, *(f32 *)(walker + 0x2C));
+            if (*(s16 *)(walker + 0xC0) == 0) {
+                *(s32 *)(walker + 0x94) |= 0x20;
             }
         } else {
-            h = func_003C50E8(self, p + 0xA0, t2);
-            if (*(f32 *)(p + 0x90) - f1 < h) {
-                h = *(f32 *)(p + 0x90) - f1;
-            } else if (h < 0.0f) {
-                h = 0.0f;
+            up_speed = func_003C50E8(moby, walker + 0xA0, frame);
+            if (*(f32 *)(walker + 0x90) - height < up_speed) {
+                up_speed = *(f32 *)(walker + 0x90) - height;
+            } else if (up_speed < 0.0f) {
+                up_speed = 0.0f;
             }
-            func_003C4360(&h, *(f32 *)(p + 0x90) - f1, 0.016f, 0.016f, 1.0f);
-            func_L01_004510A8(self, p + 0xA0, p + 0xA0, h, t2);
+            func_003C4360(&up_speed, *(f32 *)(walker + 0x90) - height, 0.016f, 0.016f, 1.0f);
+            func_L01_004510A8(moby, walker + 0xA0, walker + 0xA0, up_speed, frame);
         }
     }
 }
@@ -88,49 +91,51 @@ extern void func_L01_00450E48(void *, void *, f32, f32, f32);
 extern s32 func_0038CAD0(void *);
 extern vu0_v4 D_L01_001E0240_0045C7A8;
 
-void func_L01_0045C7A8(u8 *self, u8 *p, void *tgt, s32 a3) {
-    Q_0045C7A8 saved;
+/* The movement half of the gravity walker: adds the velocity, collides in up to 8 passes, limits
+   the velocity to its speed, snaps the moby up to the ground height and counts blocked frames. */
+void func_L01_0045C7A8(u8 *moby, u8 *walker, void *goal, s32 frame) {
+    Q_0045C7A8 start_position;
     s32 i;
-    s32 acc;
-    s32 r;
-    f32 f;
-    f32 g;
-    f32 e;
+    s32 hit_any;
+    s32 hit;
+    f32 moved;
+    f32 height;
+    f32 ground_height;
 
-    vec_add_ab(self + 0x10, self + 0x10, p + 0xA0);
-    saved = *(Q_0045C7A8 *)(self + 0x10);
-    *(s32 *)(p + 0x84) = 0;
-    qzero(p + 0x60);
-    acc = 0;
+    vec_add_ab(moby + 0x10, moby + 0x10, walker + 0xA0);
+    start_position = *(Q_0045C7A8 *)(moby + 0x10);
+    *(s32 *)(walker + 0x84) = 0;
+    qzero(walker + 0x60);
+    hit_any = 0;
     for (i = 0; i < 8; i++) {
-        r = func_L01_0045CCD8(self, p);
-        acc |= r;
-        if (r == 0) {
+        hit = func_L01_0045CCD8(moby, walker);
+        hit_any |= hit;
+        if (hit == 0) {
             break;
         }
     }
-    if (acc != 0) {
-        vec_sub_ab(p + 0xA0, self + 0x10, &D_L01_001E0240_0045C7A8);
-        f = func_L01_004510F8(self, p + 0xA0, a3);
-        if (*(f32 *)(p + 0xB0) < f) {
-            func_L01_00451048(self, p + 0xA0, p + 0xA0, a3, *(f32 *)(p + 0xB0));
+    if (hit_any != 0) {
+        vec_sub_ab(walker + 0xA0, moby + 0x10, &D_L01_001E0240_0045C7A8);
+        moved = func_L01_004510F8(moby, walker + 0xA0, frame);
+        if (*(f32 *)(walker + 0xB0) < moved) {
+            func_L01_00451048(moby, walker + 0xA0, walker + 0xA0, frame, *(f32 *)(walker + 0xB0));
         } else {
-            *(f32 *)(p + 0xB0) = f;
+            *(f32 *)(walker + 0xB0) = moved;
         }
-        g = func_L01_00451580(self + 0x10);
-        e = *(f32 *)(p + 0x90);
-        if (g <= e) {
-            func_L01_00450E48(self, self + 0x10, 0.0f, 0.0f, e - g);
-            func_L01_004510A8(self, p + 0xA0, p + 0xA0, 0.0f, a3);
+        height = func_L01_00451580(moby + 0x10);
+        ground_height = *(f32 *)(walker + 0x90);
+        if (height <= ground_height) {
+            func_L01_00450E48(moby, moby + 0x10, 0.0f, 0.0f, ground_height - height);
+            func_L01_004510A8(moby, walker + 0xA0, walker + 0xA0, 0.0f, frame);
         }
-        if (*(f32 *)(p + 0xB0) < *(f32 *)(p + 0x28) * 0.5f) {
-            *(s32 *)(p + 0x80) = *(s32 *)(p + 0x80) + 1;
+        if (*(f32 *)(walker + 0xB0) < *(f32 *)(walker + 0x28) * 0.5f) {
+            *(s32 *)(walker + 0x80) = *(s32 *)(walker + 0x80) + 1;
         } else {
-            func_0038CAD0(p + 0x80);
+            func_0038CAD0(walker + 0x80);
         }
     } else {
-        func_0038CAD0(p + 0x80);
+        func_0038CAD0(walker + 0x80);
     }
-    vec_sub_ab(p + 0x70, self + 0x10, &saved);
+    vec_sub_ab(walker + 0x70, moby + 0x10, &start_position);
 }
 /* localdecomp:end func_L01_0045C7A8 */

@@ -27,11 +27,13 @@ __asm__(".extern D_001DA050_003CE2C0, 16");
 __asm__(".extern D_001DA604_003CE2C0, 16");
 __asm__(".extern D_001D4BB0_003CE2C0, 16");
 __asm__(".extern D_001D4BB4_003CE2C0, 16");
+/* Appends the texture paging packets after the sky's drawing and chains the DMA tags so that
+   they are sent before it. */
 void func_003CE2C0(void) {
-    u32 *p = D_001DA050_003CE2C0;
-    D_001DA604_003CE2C0 = p;
-    p += 4;
-    D_001DA050_003CE2C0 = p;
+    u32 *dma_ptr = D_001DA050_003CE2C0;
+    D_001DA604_003CE2C0 = dma_ptr;
+    dma_ptr += 4;
+    D_001DA050_003CE2C0 = dma_ptr;
     D_001DA600_003CE2C0[0] = 0x20000000;
     D_001DA600_003CE2C0[1] = (u32)D_001DA050_003CE2C0;
     D_001DA600_003CE2C0[2] = 0;
@@ -59,12 +61,14 @@ typedef struct { u8 pad[6]; s16 n; u8 pad2[0x18]; Q_3C8E70 *arr[1]; } P_3C8E70;
 extern P_3C8E70 *D_001DA5F0[];
 extern void func_003CE5E8(Q_3C8E70 *);
 extern void func_003CE440(Q_3C8E70 *);
-void func_003CE3E0(s32 i) {
-    P_3C8E70 *p = D_001DA5F0[0];
-    if (i < p->n) {
-        Q_3C8E70 *q = p->arr[i];
-        if (q->flags & 1) func_003CE5E8(q);
-        else func_003CE440(q);
+/* Draws one sky shell if the index is in range, with the untextured (Gouraud) routine when flag
+   bit 0 is set and the textured one otherwise. */
+void func_003CE3E0(s32 shell_index) {
+    P_3C8E70 *sky = D_001DA5F0[0];
+    if (shell_index < sky->n) {
+        Q_3C8E70 *shell = sky->arr[shell_index];
+        if (shell->flags & 1) func_003CE5E8(shell);
+        else func_003CE440(shell);
     }
 }
 /* localdecomp:end func_003CE3E0 */

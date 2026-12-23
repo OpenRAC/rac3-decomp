@@ -62,33 +62,35 @@ typedef struct {
     s32 w30;
 } A_003B2688;
 
-void func_L01_003B2688(void *arg0, void *arg1) {
-    M_003B2688 *a0 = arg0;
-    A_003B2688 *a1 = arg1;
-    s32 idx;
-    M_003B2688 *p;
-    V_003B2688 *v;
+/* Initializes a terminal: links the chain of rounds that starts at its first-round moby back to
+   the terminal, sets the update distance byte and enters state 1. */
+void func_L01_003B2688(void *moby, void *vars) {
+    M_003B2688 *terminal = moby;
+    A_003B2688 *terminal_vars = vars;
+    s32 first_round;
+    M_003B2688 *link;
+    V_003B2688 *link_vars;
 
-    a0->b30 = 0xFF;
-    idx = a1->w18;
-    if (idx != -1) {
-        p = (M_003B2688 *)(D_L01_001E001C + (idx << 8));
+    terminal->b30 = 0xFF;
+    first_round = terminal_vars->w18;
+    if (first_round != -1) {
+        link = (M_003B2688 *)(D_L01_001E001C + (first_round << 8));
         for (;;) {
-            if (p->hAA == 0x19E3) {
-                v = p->w68;
-                v->w8 = a0;
-                p = (M_003B2688 *)(D_L01_001E001C + (v->w0 << 8));
+            if (link->hAA == 0x19E3) {
+                link_vars = link->w68;
+                link_vars->w8 = terminal;
+                link = (M_003B2688 *)(D_L01_001E001C + (link_vars->w0 << 8));
                 continue;
             }
-            p->w68->w0 = (s32)a0;
+            link->w68->w0 = (s32)terminal;
             break;
         }
     }
-    if (a1->w30 == 0) {
-        if (a1->f2C == -8.0f) {
-            a1->f2C = 0.0f;
+    if (terminal_vars->w30 == 0) {
+        if (terminal_vars->f2C == -8.0f) {
+            terminal_vars->f2C = 0.0f;
         }
     }
-    func_L01_004450F0((s32)a0, 1, -1);
+    func_L01_004450F0((s32)terminal, 1, -1);
 }
 /* localdecomp:end func_L01_003B2688 */

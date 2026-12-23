@@ -18,20 +18,22 @@ typedef struct {
 extern u8 D_001426E0[];
 extern s32 func_L01_0041A4F0(void);
 
-s32 func_L07_003C1360(s32 arg0) {
-    f32 f;
-    s32 v;
+/* Returns the bolt prize for a challenge: the base prize, cut to 33% after one win and 10% after
+   more, ten times that in challenge mode, rounded to the nearest 50. */
+s32 func_L07_003C1360(s32 challenge) {
+    f32 prize;
+    s32 times_won;
 
-    f = (f32)((E_003C1360 *)D_L07_002BC920)[arg0].i8;
-    v = D_001426E0[arg0 + 0x8E];
-    if (v >= 2) {
-        f *= 0.1f;
-    } else if (v == 1) {
-        f *= 0.33f;
+    prize = (f32)((E_003C1360 *)D_L07_002BC920)[challenge].i8;
+    times_won = D_001426E0[challenge + 0x8E];
+    if (times_won >= 2) {
+        prize *= 0.1f;
+    } else if (times_won == 1) {
+        prize *= 0.33f;
     }
     if (func_L01_0041A4F0()) {
-        f *= 10.0f;
+        prize *= 10.0f;
     }
-    return (s32)(f * 0.02f + 0.5f) * 50;
+    return (s32)(prize * 0.02f + 0.5f) * 50;
 }
 /* localdecomp:end func_L07_003C1360 */

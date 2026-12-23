@@ -1,24 +1,28 @@
 #include "common.h"
 
 /* localdecomp:start func_L39_0066C808 */
+/* Always returns 0. */
 s32 func_L39_0066C808(void) {
     return 0;
 }
 /* localdecomp:end func_L39_0066C808 */
 
 /* localdecomp:start func_L39_0066C810 */
+/* Does nothing. */
 void func_L39_0066C810(void) {
 
 }
 /* localdecomp:end func_L39_0066C810 */
 
 /* localdecomp:start func_L39_0066C818 */
+/* Does nothing. */
 void func_L39_0066C818(void) {
 
 }
 /* localdecomp:end func_L39_0066C818 */
 
 /* localdecomp:start func_L39_0066C820 */
+/* Always returns 0. */
 s32 func_L39_0066C820(void) {
     return 0;
 }
@@ -31,11 +35,13 @@ extern u32 D_L39_0024BF60[];
 extern void *func_L39_0066C880_0066C828(void *) __asm__("func_L39_0066C880");
 extern void *func_L39_005C1018_0066C828(void *) __asm__("func_L39_005C1018");
 
-s32 func_L39_0066C828(void *src) {
-    if ((u32)src < D_L39_0024BF60[0]) {
-        return (s32)func_L39_0066C880_0066C828(src);
+/* Returns a moby's guber, making a type-7 one first for a level moby (below the address in
+   D_L39_0024BF60); otherwise asks the moby's class interface. */
+s32 func_L39_0066C828(void *moby) {
+    if ((u32)moby < D_L39_0024BF60[0]) {
+        return (s32)func_L39_0066C880_0066C828(moby);
     }
-    return (*(s32 (**)(void *))((u8 *)func_L39_005C1018_0066C828(src) + 4))(src);
+    return (*(s32 (**)(void *))((u8 *)func_L39_005C1018_0066C828(moby) + 4))(moby);
 }
 /* localdecomp:end func_L39_0066C828 */
 
@@ -52,12 +58,12 @@ typedef struct {
 
 typedef struct {
     u8 pad0[24];
-    Src669F78 *unk18;
-    u16 unk1C;
+    Src669F78 *moby;
+    u16 mode_flags;
     u8 pad1E[2];
     s32 unk20;
     u8 pad24[8];
-    u8 unk2C;
+    u8 elect;
 } Obj669F78;
 
 extern Obj669F78 *func_L39_0061D2D8(s32, s32, s32);
@@ -66,27 +72,30 @@ extern void func_L39_0061D7F8(Obj669F78 *, Src669F78 *);
 extern u32 D_L39_0024BF60[];
 extern s32 D_L39_0024D758[];
 
-Obj669F78 *func_L39_0066C880(Src669F78 *src, s32 id, s32 b) {
-    Obj669F78 *o;
+/* Makes a type-7 guber for a level moby (one below the address in D_L39_0024BF60), with the
+   given index or the default one when id is -1. b sets whether it takes part in the ownership
+   election. Returns it, or 0. */
+Obj669F78 *func_L39_0066C880(Src669F78 *moby, s32 id, s32 elect) {
+    Obj669F78 *guber;
 
-    if ((u32)src >= D_L39_0024BF60[0]) {
+    if ((u32)moby >= D_L39_0024BF60[0]) {
         return 0;
     }
     {
-        s32 t = D_L39_0024D758[0];
+        s32 index = D_L39_0024D758[0];
         if (~id != 0) {
-            t = id;
+            index = id;
         }
-        o = func_L39_0061D2D8(7, t, -1);
+        guber = func_L39_0061D2D8(7, index, -1);
     }
-    if (o != 0) {
-        o->unk18 = src;
-        o->unk1C = src->unk34;
-        o->unk20 = func_L39_005C1018(src)->unk8;
-        func_L39_0061D7F8(o, src);
-        o->unk2C = b;
+    if (guber != 0) {
+        guber->moby = moby;
+        guber->mode_flags = moby->unk34;
+        guber->unk20 = func_L39_005C1018(moby)->unk8;
+        func_L39_0061D7F8(guber, moby);
+        guber->elect = elect;
     }
-    return o;
+    return guber;
 }
 /* localdecomp:end func_L39_0066C880 */
 
@@ -96,28 +105,30 @@ extern u32 *func_L39_006625A8(s32, s32, s32, s32);
 extern void func_L39_00662AA0(void *, void *, s32);
 extern s32 func_L39_0061D3F0(s32, s32);
 
-s32 func_L39_0066C928(s32 a0, s32 *a1, u32 *a2) {
+/* Announces a new spawned type-7 guber: reserves the next UID and queues event 0 carrying it,
+   the moby class and a parent UID (-1 for none). Returns the UID and writes the event to *a1. */
+s32 func_L39_0066C928(s32 class_id, s32 *out_event, u32 *parent_uid) {
     s32 buf[3];
-    s32 id;
-    u32 v;
-    u32 *s;
+    s32 uid;
+    u32 parent;
+    u32 *event;
 
-    id = func_L39_0061D3F0(7, -1);
-    s = func_L39_006625A8((*(s32 *)&D_L39_00246330), 0, 0, 250);
-    v = 0xFFFFFFFF;
-    if (a2 != 0) {
-        v = *a2;
+    uid = func_L39_0061D3F0(7, -1);
+    event = func_L39_006625A8((*(s32 *)&D_L39_00246330), 0, 0, 250);
+    parent = 0xFFFFFFFF;
+    if (parent_uid != 0) {
+        parent = *parent_uid;
     }
-    buf[0] = id;
-    func_L39_00662AA0(s, &buf[0], 4);
-    buf[1] = a0;
-    func_L39_00662AA0(s, &buf[1], 4);
-    buf[2] = v;
-    func_L39_00662AA0(s, &buf[2], 4);
-    if (a1 != 0) {
-        *a1 = (s32)s;
+    buf[0] = uid;
+    func_L39_00662AA0(event, &buf[0], 4);
+    buf[1] = class_id;
+    func_L39_00662AA0(event, &buf[1], 4);
+    buf[2] = parent;
+    func_L39_00662AA0(event, &buf[2], 4);
+    if (out_event != 0) {
+        *out_event = (s32)event;
     }
-    return id;
+    return uid;
 }
 /* localdecomp:end func_L39_0066C928 */
 
@@ -142,17 +153,19 @@ extern Unk66A0F0 *func_L39_0061D470(int, int);
 extern Unk66A0F0Obj *func_003C24B0(int, int);
 extern void func_L01_00456160(Unk66A0F0Obj *, int);
 
-Unk66A0F0 *func_L39_0066C9F8(int a0, int a1, int a2, int a3) {
-    Unk66A0F0 *s = func_L39_0061D470(a1, -1);
-    if (s != 0) {
-        s->obj = func_003C24B0(a0, 128);
-        func_L01_00456160(s->obj, a2);
-        s->h1C = s->obj->h34;
-        s->w20 = ((int * (*)(Unk66A0F0Obj *))func_L39_005C1018)(s->obj)[2];
-        ((void (*)(Unk66A0F0 *, Unk66A0F0Obj *))func_L39_0061D7F8)(s, s->obj);
-        s->b2C = a3;
+/* Creates a spawned type-7 guber with the given UID: spawns a moby of the class, copies the
+   parent's position and angles to it and links the two. Returns the guber, or 0. */
+Unk66A0F0 *func_L39_0066C9F8(int class_id, int uid, int parent, int elect) {
+    Unk66A0F0 *guber = func_L39_0061D470(uid, -1);
+    if (guber != 0) {
+        guber->obj = func_003C24B0(class_id, 128);
+        func_L01_00456160(guber->obj, parent);
+        guber->h1C = guber->obj->h34;
+        guber->w20 = ((int * (*)(Unk66A0F0Obj *))func_L39_005C1018)(guber->obj)[2];
+        ((void (*)(Unk66A0F0 *, Unk66A0F0Obj *))func_L39_0061D7F8)(guber, guber->obj);
+        guber->b2C = elect;
     }
-    return s;
+    return guber;
 }
 /* localdecomp:end func_L39_0066C9F8 */
 
@@ -183,26 +196,27 @@ typedef struct {
 extern s32 func_L39_0061D540(S_0066CA98 *);
 extern void func_003C2880(void *);
 
-void func_L39_0066CA98(u8 *a)
+/* Destroys a moby's guber (frees it and resets its fields) and removes the moby. */
+void func_L39_0066CA98(u8 *moby)
 {
-    S_0066CA98 *o = ((V_0066CA98 * (*)(void *))func_L39_005C1018)(a)->create(a);
+    S_0066CA98 *guber = ((V_0066CA98 * (*)(void *))func_L39_005C1018)(moby)->create(moby);
 
-    if (o != 0) {
-        o->w18 = 0;
-        func_L39_0061D540(o);
-        o->b51 = 1;
-        o->b2C = 0;
-        o->w30 = 0;
-        o->w34 = -1;
-        o->w48 = -1;
-        o->w38 = -1;
-        o->w44 = -1;
-        o->w3C = -1;
-        o->w40 = -1;
-        o->b50 = 0;
-        o->w4C = -1;
+    if (guber != 0) {
+        guber->w18 = 0;
+        func_L39_0061D540(guber);
+        guber->b51 = 1;
+        guber->b2C = 0;
+        guber->w30 = 0;
+        guber->w34 = -1;
+        guber->w48 = -1;
+        guber->w38 = -1;
+        guber->w44 = -1;
+        guber->w3C = -1;
+        guber->w40 = -1;
+        guber->b50 = 0;
+        guber->w4C = -1;
     }
-    func_003C2880(a);
+    func_003C2880(moby);
 }
 /* localdecomp:end func_L39_0066CA98 */
 
@@ -211,22 +225,23 @@ typedef struct {
     u8 p0[0x18]; s32 w18; s16 h1C; u8 p1e[2]; s32 w20; s32 w24; s32 w28; u8 b2C; u8 p2d[3];
     s32 w30; s32 w34; s32 w38; s32 w3C; s32 w40; s32 w44; s32 w48; s32 w4C; u8 b50; u8 b51;
 } S_66A220;
-void func_L39_0066CB28(S_66A220 *s) {
-    s->b51 = 1;
-    s->w18 = 0;
-    s->w20 = 0;
-    s->h1C = 0;
-    s->w24 = -1;
-    s->w28 = -1;
-    s->b2C = 0;
-    s->w30 = 0;
-    s->w34 = -1;
-    s->w48 = -1;
-    s->w38 = -1;
-    s->w44 = -1;
-    s->w3C = -1;
-    s->w40 = -1;
-    s->b50 = 0;
-    s->w4C = -1;
+/* Resets a type-7 guber to its unused values: no moby, no controller and sequence 1. */
+void func_L39_0066CB28(S_66A220 *guber) {
+    guber->b51 = 1;
+    guber->w18 = 0;
+    guber->w20 = 0;
+    guber->h1C = 0;
+    guber->w24 = -1;
+    guber->w28 = -1;
+    guber->b2C = 0;
+    guber->w30 = 0;
+    guber->w34 = -1;
+    guber->w48 = -1;
+    guber->w38 = -1;
+    guber->w44 = -1;
+    guber->w3C = -1;
+    guber->w40 = -1;
+    guber->b50 = 0;
+    guber->w4C = -1;
 }
 /* localdecomp:end func_L39_0066CB28 */

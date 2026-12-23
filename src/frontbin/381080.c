@@ -10,6 +10,10 @@ extern u8 *D_001DA050;
 __asm__(".extern D_001DA050_00381080, 16");
 extern U128_00381080 D_001D7710;
 
+/* Appends a four-quadword drawing packet to the display list at D_001DA050: the GIF tag from
+   D_001D7710, the value 0x101, a color and two vertices 512 pixels apart at the same height (x
+   0x6FF8 and 0x8FF8, y 0x8FE8 in GS 1/16 pixel units), probably a line along the bottom of the
+   screen. */
 void func_00381080(void) {
     *(u32 *)(D_001DA050_00381080 + 0) = 0x10000003;
     *(u32 *)(D_001DA050_00381080 + 4) = 0;

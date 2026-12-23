@@ -37,13 +37,14 @@ typedef struct {
 
 extern s32 D_L31_001DD0B0;
 
-void func_L31_00349DD0(Moby_003491F0 *m, f32 value) {
-    Hist_003491F0 *h;
+/* Shifts the hazard's history of progress values along by one and stores value as the newest. */
+void func_L31_00349DD0(Moby_003491F0 *moby, f32 value) {
+    Hist_003491F0 *vars;
     s32 i;
-    h = m->w68;
+    vars = moby->w68;
     for (i = D_L31_001DD0B0 - 1; i >= 0; i--) {
-        h->hist[i + 1] = h->hist[i];
+        vars->hist[i + 1] = vars->hist[i];
     }
-    h->hist[1] = value;
+    vars->hist[1] = value;
 }
 /* localdecomp:end func_L31_00349DD0 */

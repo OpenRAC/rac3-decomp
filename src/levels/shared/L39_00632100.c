@@ -39,17 +39,18 @@ extern f32 func_0038CED8(Vec4 *);
 extern void func_0038D028(Vec4 *, Vec4 *, u8 *);
 extern f32 func_0038D160(f32, f32);
 
-f32 func_L39_00632100(u8 *m, Vec4 *v) {
-    Vec4 t;
+/* Returns the angle of v away from the hero's up axis, which for a surface normal is its slope. */
+f32 func_L39_00632100(u8 *hero, Vec4 *dir) {
+    Vec4 local_dir;
 
-    switch (m[6662]) {
+    switch (hero[6662]) {
     case 0:
-        return func_0038D160(v->f[2], func_0038CED8(v));
+        return func_0038D160(dir->f[2], func_0038CED8(dir));
     case 1:
     case 2:
-        t.q = v->q;
-        func_0038D028(&t, &t, m + 96);
-        return func_0038D160(t.f[2], func_0038CED8(&t));
+        local_dir.q = dir->q;
+        func_0038D028(&local_dir, &local_dir, hero + 96);
+        return func_0038D160(local_dir.f[2], func_0038CED8(&local_dir));
     }
     return 0.0f;
 }
@@ -59,19 +60,21 @@ f32 func_L39_00632100(u8 *m, Vec4 *v) {
 #include "vu0.h"
 extern void func_0038D028(Vec4 *, Vec4 *, u8 *);
 
-void func_L39_00632180(u8 *m, f32 *out, s32 add, f32 x, f32 y, f32 z) {
+/* Writes the point (x, y, z) rotated into the hero's frame to out, adding his position when add
+   is set. */
+void func_L39_00632180(u8 *hero, f32 *out, s32 add, f32 x, f32 y, f32 z) {
     qzero(out);
     out[0] = x;
     out[1] = y;
     out[2] = z;
-    func_0038D028((Vec4 *)out, (Vec4 *)out, m + 0x20);
+    func_0038D028((Vec4 *)out, (Vec4 *)out, hero + 0x20);
     if (add) {
         __asm__ __volatile__(
             "lqc2 $vf2, %1\n"
             "lqc2 $vf1, 0(%0)\n"
             "vadd.xyz $vf1, $vf1, $vf2\n"
             "sqc2 $vf1, 0(%0)\n"
-            : : "r"(out), "m"(*(vu0_v4 *)(m + 0xA0)) : "memory");
+            : : "r"(out), "m"(*(vu0_v4 *)(hero + 0xA0)) : "memory");
     }
 }
 /* localdecomp:end func_L39_00632180 */
@@ -82,18 +85,20 @@ extern f32 func_0038D098(f32);
 extern f32 func_0038D0B0(f32);
 extern void func_0038D028(Vec4 *, Vec4 *, u8 *);
 
-void func_L39_006321F0(u8 *m, Vec4 *v, s32 add, f32 scale, f32 ang, f32 z) {
-    v->f[0] = func_0038D098(ang) * scale;
-    v->f[1] = func_0038D0B0(ang) * scale;
-    v->f[2] = z;
-    func_0038D028(v, v, m + 0x20);
+/* Writes the point at the given radius, angle and height around the hero, rotated into his
+   frame, to out, adding his position when add is set. */
+void func_L39_006321F0(u8 *hero, Vec4 *out, s32 add, f32 radius, f32 angle, f32 height) {
+    out->f[0] = func_0038D098(angle) * radius;
+    out->f[1] = func_0038D0B0(angle) * radius;
+    out->f[2] = height;
+    func_0038D028(out, out, hero + 0x20);
     if (add) {
         __asm__ __volatile__(
             "lqc2 $vf2, %1\n"
             "lqc2 $vf1, 0(%0)\n"
             "vadd.xyz $vf1, $vf1, $vf2\n"
             "sqc2 $vf1, 0(%0)\n"
-            : : "r"(v), "m"(*(vu0_v4 *)(m + 0xA0)) : "memory");
+            : : "r"(out), "m"(*(vu0_v4 *)(hero + 0xA0)) : "memory");
     }
 }
 /* localdecomp:end func_L39_006321F0 */
@@ -103,16 +108,17 @@ extern void func_0038D028(Vec4 *, Vec4 *, u8 *);
 
 extern void func_0038CFB8(f32 *, f32 *, f32);
 
-void func_L39_00632298(Obj62FA50 *o, f32 *dst, f32 *src, f32 scale) {
-    switch (o->mode) {
+/* Copies src to dst with the length of its horizontal part, in the hero's frame, set to length. */
+void func_L39_00632298(Obj62FA50 *hero, f32 *dst, f32 *src, f32 length) {
+    switch (hero->mode) {
     case 0:
-        func_0038CFB8(dst, src, scale);
+        func_0038CFB8(dst, src, length);
         break;
     case 1:
     case 2:
-        ((void (*)(f32 *, f32 *, void *))func_0038D028)(dst, src, o->m1);
-        func_0038CFB8(dst, dst, scale);
-        ((void (*)(f32 *, f32 *, void *))func_0038D028)(dst, dst, o->m0);
+        ((void (*)(f32 *, f32 *, void *))func_0038D028)(dst, src, hero->m1);
+        func_0038CFB8(dst, dst, length);
+        ((void (*)(f32 *, f32 *, void *))func_0038D028)(dst, dst, hero->m0);
         break;
     }
 }
@@ -120,17 +126,18 @@ void func_L39_00632298(Obj62FA50 *o, f32 *dst, f32 *src, f32 scale) {
 
 /* localdecomp:start func_L39_00632328 */
 extern void func_0038D028(Vec4 *, Vec4 *, u8 *);
-void func_L39_00632328(u8 *a, Vec4 *dst, Vec4 *src, f32 s) {
-    switch (a[0x1A06]) {
+/* Copies src to dst with the up component, in the hero's frame, multiplied by factor. */
+void func_L39_00632328(u8 *hero, Vec4 *dst, Vec4 *src, f32 factor) {
+    switch (hero[0x1A06]) {
     case 0:
         *dst = *src;
-        dst->f[2] *= s;
+        dst->f[2] *= factor;
         break;
     case 1:
     case 2:
-        func_0038D028(dst, src, a + 0x60);
-        dst->f[2] *= s;
-        func_0038D028(dst, dst, a + 0x20);
+        func_0038D028(dst, src, hero + 0x60);
+        dst->f[2] *= factor;
+        func_0038D028(dst, dst, hero + 0x20);
         break;
     }
 }
@@ -138,18 +145,21 @@ void func_L39_00632328(u8 *a, Vec4 *dst, Vec4 *src, f32 s) {
 
 /* localdecomp:start func_L39_006323B8 */
 extern void func_0038D028(Vec4 *, Vec4 *, u8 *);
-void func_L39_006323B8(u8 *p, float *v, void *m, float s) {
-    switch (p[6662]) {
+/* Scales the horizontal part of a vector, in the hero's frame, by factor. With normal gravity it
+   scales out in place and ignores src; otherwise it takes src, scales it and writes the world
+   result to out. */
+void func_L39_006323B8(u8 *hero, float *out, void *src, float factor) {
+    switch (hero[6662]) {
     case 0:
-        v[0] *= s;
-        v[1] *= s;
+        out[0] *= factor;
+        out[1] *= factor;
         break;
     case 1:
     case 2:
-        ((void (*)(float *, void *, void *))func_0038D028)(v, m, p + 96);
-        v[0] *= s;
-        v[1] *= s;
-        ((void (*)(float *, void *, void *))func_0038D028)(v, v, p + 32);
+        ((void (*)(float *, void *, void *))func_0038D028)(out, src, hero + 96);
+        out[0] *= factor;
+        out[1] *= factor;
+        ((void (*)(float *, void *, void *))func_0038D028)(out, out, hero + 32);
         break;
     }
 }
@@ -158,26 +168,29 @@ void func_L39_006323B8(u8 *p, float *v, void *m, float s) {
 /* localdecomp:start func_L39_00632458 */
 extern f32 func_L39_00632678(u8 *, f32 *);
 
-f32 func_L39_00632458(u8 *p, f32 *a, f32 *b, s32 *out, f32 d) {
-    s32 n;
-    s32 k;
-    f32 r;
+/* Estimates the top of a rise from position, velocity and gravity per frame, returning its
+   height and, through frames_out, the number of frames to reach it. In the other gravity modes
+   the height is only approximated from the world z values. */
+f32 func_L39_00632458(u8 *hero, f32 *position, f32 *velocity, s32 *frames_out, f32 gravity) {
+    s32 frames;
+    s32 local_frames;
+    f32 apex_z;
 
-    switch (p[6662]) {
+    switch (hero[6662]) {
     case 0:
-        n = (s32)(b[2] / d);
-        r = a[2] + b[2] * (f32)n - (f32)((n * n + n) >> 1) * d;
-        if (out != 0) {
-            *out = n;
+        frames = (s32)(velocity[2] / gravity);
+        apex_z = position[2] + velocity[2] * (f32)frames - (f32)((frames * frames + frames) >> 1) * gravity;
+        if (frames_out != 0) {
+            *frames_out = frames;
         }
-        return r;
+        return apex_z;
     case 1:
     case 2:
-        k = (s32)(func_L39_00632678(p, b) / d);
-        if (out != 0) {
-            *out = k;
+        local_frames = (s32)(func_L39_00632678(hero, velocity) / gravity);
+        if (frames_out != 0) {
+            *frames_out = local_frames;
         }
-        return a[2] + b[2] * 0.5f;
+        return position[2] + velocity[2] * 0.5f;
     }
     return 0.0f;
 }
@@ -188,21 +201,22 @@ extern void func_0038D028(Vec4 *, Vec4 *, u8 *);
 
 
 
-void func_L39_00632558(S_62FD10 *s, Vec4 *out, Vec4 *in, f32 z) {
-    s32 m = s->mode;
+/* Copies in to out with the up component, in the hero's frame, replaced by up. */
+void func_L39_00632558(S_62FD10 *hero, Vec4 *out, Vec4 *in, f32 up) {
+    s32 gravity_mode = hero->mode;
 
-    if (m == 0) {
+    if (gravity_mode == 0) {
         out->q = in->q;
-        out->f[2] = z;
+        out->f[2] = up;
         return;
     }
-    if (m < 0) {
+    if (gravity_mode < 0) {
         return;
     }
-    if (m < 3) {
-        ((void (*)(Vec4 *, Vec4 *, void *))func_0038D028)(out, in, s->m60);
-        out->f[2] = z;
-        ((void (*)(Vec4 *, Vec4 *, void *))func_0038D028)(out, out, s->m20);
+    if (gravity_mode < 3) {
+        ((void (*)(Vec4 *, Vec4 *, void *))func_0038D028)(out, in, hero->m60);
+        out->f[2] = up;
+        ((void (*)(Vec4 *, Vec4 *, void *))func_0038D028)(out, out, hero->m20);
     }
 }
 /* localdecomp:end func_L39_00632558 */
@@ -212,19 +226,21 @@ extern void func_0038D028(Vec4 *, Vec4 *, u8 *);
 extern f32 func_0038CED8(Vec4 *);
 extern void func_0038D328(float *, void *);
 extern void func_0038D5B0(float *, float *);
-float func_L39_006325D8(u8 *p, float *v) {
-    float m[16];
-    float inv[16];
-    float t[4];
-    switch (p[6662]) {
+/* Returns the length of the horizontal part of v, relative to the hero's body moby when gravity
+   is not normal. */
+float func_L39_006325D8(u8 *hero, float *dir) {
+    float body_matrix[16];
+    float inverse[16];
+    float local_dir[4];
+    switch (hero[6662]) {
     case 0:
-        return ((float (*)(float *))func_0038CED8)(v);
+        return ((float (*)(float *))func_0038CED8)(dir);
     case 1:
     case 2:
-        func_0038D328(m, (void *)(*(s32 *)(p + 9508) + 240));
-        func_0038D5B0(inv, m);
-        ((void (*)(float *, void *, void *))func_0038D028)(t, v, inv);
-        return ((float (*)(float *))func_0038CED8)(t);
+        func_0038D328(body_matrix, (void *)(*(s32 *)(hero + 9508) + 240));
+        func_0038D5B0(inverse, body_matrix);
+        ((void (*)(float *, void *, void *))func_0038D028)(local_dir, dir, inverse);
+        return ((float (*)(float *))func_0038CED8)(local_dir);
     }
     return 0.0f;
 }
@@ -232,15 +248,16 @@ float func_L39_006325D8(u8 *p, float *v) {
 
 /* localdecomp:start func_L39_00632678 */
 extern void func_0038D000(f32 *, f32 *, u8 *);
-f32 func_L39_00632678(u8 *a, f32 *b) {
-    f32 tmp[4];
-    switch (a[6662]) {
+/* Returns the up component of b in the hero's frame. */
+f32 func_L39_00632678(u8 *hero, f32 *dir) {
+    f32 local_dir[4];
+    switch (hero[6662]) {
     case 0:
-        return b[2];
+        return dir[2];
     case 1:
     case 2:
-        func_0038D000(tmp, b, a + 96);
-        return tmp[2];
+        func_0038D000(local_dir, dir, hero + 96);
+        return local_dir[2];
     }
     return 0.0f;
 }
@@ -252,33 +269,35 @@ extern f32 func_0038D098(f32);
 extern f32 func_0038D0B0(f32);
 extern f32 func_0038D160(f32, f32);
 
-f32 func_L39_006326C8(u8 *p) {
-    f32 m[16];
-    Vec4 v;
-    Vec4 a;
-    Vec4 b;
-    Vec4 c;
-    v.f[0] = func_0038D098(0.0f);
-    v.f[1] = func_0038D0B0(0.0f);
-    v.f[2] = 0.0f;
-    func_0038D328(m, p + 0xB0);
-    func_0038D028(&v, &v, (u8 *)m);
-    if (*(f32 *)(p + 0x230) != 0.0f || *(f32 *)(p + 0x234) != 0.0f) {
-        qzero(&a);
-        c.q = *(u128_t *)(p + 0x230);
-        qzero(&b);
-        a.f[2] = -func_0038D160(*(f32 *)(p + 0x230), *(f32 *)(p + 0x234));
-        func_0038D328(m, &a);
-        func_0038D028(&v, &v, (u8 *)m);
-        func_0038D028(&c, &c, (u8 *)m);
-        b.f[1] = -func_0038D160(c.f[2], c.f[0]);
-        func_0038D328(m, &b);
-        func_0038D028(&v, &v, (u8 *)m);
-        a.f[2] = -a.f[2];
-        func_0038D328(m, &a);
-        func_0038D028(&v, &v, (u8 *)m);
+/* Returns the hero's facing direction as a world yaw, after removing the tilt of the ground
+   normal at +0x230 from it. */
+f32 func_L39_006326C8(u8 *hero) {
+    f32 matrix[16];
+    Vec4 facing;
+    Vec4 angles;
+    Vec4 tilt_angles;
+    Vec4 normal;
+    facing.f[0] = func_0038D098(0.0f);
+    facing.f[1] = func_0038D0B0(0.0f);
+    facing.f[2] = 0.0f;
+    func_0038D328(matrix, hero + 0xB0);
+    func_0038D028(&facing, &facing, (u8 *)matrix);
+    if (*(f32 *)(hero + 0x230) != 0.0f || *(f32 *)(hero + 0x234) != 0.0f) {
+        qzero(&angles);
+        normal.q = *(u128_t *)(hero + 0x230);
+        qzero(&tilt_angles);
+        angles.f[2] = -func_0038D160(*(f32 *)(hero + 0x230), *(f32 *)(hero + 0x234));
+        func_0038D328(matrix, &angles);
+        func_0038D028(&facing, &facing, (u8 *)matrix);
+        func_0038D028(&normal, &normal, (u8 *)matrix);
+        tilt_angles.f[1] = -func_0038D160(normal.f[2], normal.f[0]);
+        func_0038D328(matrix, &tilt_angles);
+        func_0038D028(&facing, &facing, (u8 *)matrix);
+        angles.f[2] = -angles.f[2];
+        func_0038D328(matrix, &angles);
+        func_0038D028(&facing, &facing, (u8 *)matrix);
     }
-    return func_0038D160(v.f[0], v.f[1]);
+    return func_0038D160(facing.f[0], facing.f[1]);
 }
 /* localdecomp:end func_L39_006326C8 */
 
@@ -287,12 +306,14 @@ f32 func_L39_006326C8(u8 *p) {
 extern void func_L39_00632888(void *, void *, void *, f32);
 extern f32 func_0038CE68(void *, void *);
 
-f32 func_L39_00632818(void *a0, u128_t *a1) {
-    u128_t t[2];
+/* Returns how much of the vector dir points along the hero's facing direction (their dot
+   product). */
+f32 func_L39_00632818(void *hero, u128_t *dir) {
+    u128_t vectors[2];
 
-    t[0] = *a1;
-    qzero(&t[1]);
-    func_L39_00632888(a0, &t[1], &t[1], 1.0f);
-    return func_0038CE68(&t[0], &t[1]);
+    vectors[0] = *dir;
+    qzero(&vectors[1]);
+    func_L39_00632888(hero, &vectors[1], &vectors[1], 1.0f);
+    return func_0038CE68(&vectors[0], &vectors[1]);
 }
 /* localdecomp:end func_L39_00632818 */

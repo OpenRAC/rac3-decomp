@@ -459,6 +459,8 @@ extern s32 func_0011EE40(s32);
 extern s32 func_00122810();
 extern void func_0012DC88();
 
+/* Starts an asynchronous unformat of the memory card in a port and slot (probably; card command
+   0x11). Returns 0 if sent, -100, -200 or -91 on failure. */
 s32 func_0012E8D8(s32 port, s32 slot)
 {
     if (D_15A400_12E8D8.server == 0) {

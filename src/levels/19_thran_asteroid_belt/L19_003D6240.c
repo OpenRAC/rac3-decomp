@@ -20,63 +20,65 @@ extern s32 func_00382468(s32);
 extern void func_L01_004450F0(void *, s32, s32);
 extern void func_003C2880(void *);
 
-void func_L19_003D6240(u8 *self) {
-    u8 *v = *(u8 **)(self + 0x68);
-    vu0_v4 o;
-    vu0_v4 pos[2];
-    vu0_v4 vel[2];
-    f32 ang;
-    f32 s;
-    u8 *p;
+/* Update of a piece broken off the platform. It runs the shared debris flight, splashes where it
+   touches the surface, and after a delay (or at random late on) fades out and is removed. */
+void func_L19_003D6240(u8 *moby) {
+    u8 *pvars = *(u8 **)(moby + 0x68);
+    vu0_v4 scratch;
+    vu0_v4 points[2];
+    vu0_v4 velocity[2];
+    f32 angle;
+    f32 speed;
+    u8 *particle;
     s32 i;
-    u8 *b;
-    u32 t;
+    u8 *parent;
+    u32 alpha;
 
-    func_L01_00450F00(self, &o);
-    func_L01_003F8550(self);
-    func_0038D000(&pos[0], v + 0x20, self + 0xC0);
-    vec_add_ab(&pos[0], &pos[0], self + 0x10);
-    if (func_L01_003FB640(&pos[0], 2, *(f32 *)(v + 0x2C), *(void **)(v + 0x54)) != 0) {
+    func_L01_00450F00(moby, &scratch);
+    func_L01_003F8550(moby);
+    func_0038D000(&points[0], pvars + 0x20, moby + 0xC0);
+    vec_add_ab(&points[0], &points[0], moby + 0x10);
+    if (func_L01_003FB640(&points[0], 2, *(f32 *)(pvars + 0x2C), *(void **)(pvars + 0x54)) != 0) {
         for (i = 0; i < 2; i++) {
-            ang = func_00382538();
-            pos[1].x = func_0038D098(ang) * (*(f32 *)(v + 0x2C) * 0.5f);
-            pos[1].y = func_0038D0B0(ang) * (*(f32 *)(v + 0x2C) * 0.5f);
-            pos[1].z = 0.0f;
-            vec_add_ab(&pos[1], &pos[1], self + 0x10);
-            pos[1].z = D_L19_001E8E40.x28;
-            ang = ang + func_003824E0(-0.17453292f, 0.17453292f);
-            s = -*(f32 *)(v + 8) * func_003824E0(0.1f, 0.25f);
-            vel[0].x = func_0038D098(ang) * s;
-            vel[0].y = func_0038D0B0(ang) * s;
-            vel[0].z = 0.0f;
-            vel[0].z = -*(f32 *)(v + 8) * func_003824E0(0.150000006f, 0.300000012f);
-            func_0038CE20(&vel[0], &vel[0], 0.5f);
-            vel[0].w = 0.5f;
-            func_0038CE20(&vel[1], &vel[0], 0.5f);
-            vel[1].z = 0.0f;
-            vel[1].w = 0.25f;
-            p = func_L01_0046ADE0(pos, vel, 0.25f);
-            if (p != 0)
-                *(s32 *)(p + 4) = 0x50908080;
+            angle = func_00382538();
+            points[1].x = func_0038D098(angle) * (*(f32 *)(pvars + 0x2C) * 0.5f);
+            points[1].y = func_0038D0B0(angle) * (*(f32 *)(pvars + 0x2C) * 0.5f);
+            points[1].z = 0.0f;
+            vec_add_ab(&points[1], &points[1], moby + 0x10);
+            points[1].z = D_L19_001E8E40.x28;
+            angle = angle + func_003824E0(-0.17453292f, 0.17453292f);
+            speed = -*(f32 *)(pvars + 8) * func_003824E0(0.1f, 0.25f);
+            velocity[0].x = func_0038D098(angle) * speed;
+            velocity[0].y = func_0038D0B0(angle) * speed;
+            velocity[0].z = 0.0f;
+            velocity[0].z = -*(f32 *)(pvars + 8) * func_003824E0(0.150000006f, 0.300000012f);
+            func_0038CE20(&velocity[0], &velocity[0], 0.5f);
+            velocity[0].w = 0.5f;
+            func_0038CE20(&velocity[1], &velocity[0], 0.5f);
+            velocity[1].z = 0.0f;
+            velocity[1].w = 0.25f;
+            particle = func_L01_0046ADE0(points, velocity, 0.25f);
+            if (particle != 0)
+                *(s32 *)(particle + 4) = 0x50908080;
         }
     }
-    switch (self[0x20]) {
+    switch (moby[0x20]) {
     case 0:
-        b = *(u8 **)(self + 0xB8);
-        if (b != 0)
-            self[0x23] = b[0x23];
-        if (func_0038CB00(v + 0x34) != 0
+        parent = *(u8 **)(moby + 0xB8);
+        if (parent != 0)
+            moby[0x23] = parent[0x23];
+        if (func_0038CB00(pvars + 0x34) != 0
             || (0.95f < D_L19_001DF250 && func_00382468(10) == 0)) {
-            func_L01_004450F0(self, 1, -1);
-            *(u16 *)(self + 0x34) |= 0x2800;
+            func_L01_004450F0(moby, 1, -1);
+            *(u16 *)(moby + 0x34) |= 0x2800;
         }
         break;
     case 1:
-        t = self[0x23];
-        if (t < 2)
-            func_003C2880(self);
+        alpha = moby[0x23];
+        if (alpha < 2)
+            func_003C2880(moby);
         else
-            self[0x23] = t - 2;
+            moby[0x23] = alpha - 2;
         break;
     }
 }

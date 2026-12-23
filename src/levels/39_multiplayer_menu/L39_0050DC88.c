@@ -4,33 +4,35 @@
 typedef struct { unsigned char *data; unsigned int len; unsigned char unused; } S_0050DC88;
 extern int func_L39_0050CC00(void *, int, int, unsigned char *, int);
 
-/* ber_encode_bit_string: Encodes a BIT STRING value: first the unused bit count, then the bytes, with the unused bits of the last byte cleared.
- * Parameters: ctx the output, flags and a2 the entry type and flag, p the bit string (data, length in bytes, unused bits). Returns 0, 0x804 for a bad unused bit count, or an add error. */
-int func_L39_0050DC88(void *ctx, int flags, int a2, S_0050DC88 *p)
+/* Encodes a BIT STRING value: first the unused bit count, then the bytes, with the unused bits
+   of the last byte cleared. Parameters: ctx the output, flags and entry_flag the entry type and
+   flag, bits the bit string (data, length in bytes, unused bits). Returns 0, 0x804 for a bad
+   unused bit count, or an add error. */
+int func_L39_0050DC88(void *ctx, int flags, int entry_flag, S_0050DC88 *bits)
 {
-    unsigned char c;
-    unsigned char last;
-    int t;
-    int fl;
-    int r;
+    unsigned char unused_bits;
+    unsigned char last_byte;
+    int unused;
+    int partial_flags;
+    int status;
 
-    t = p->unused;
-    c = t;
-    if (t != 0 && (c >= 8 || p->len == 0)) return 0x804;
-    fl = flags | 0x800;
-    r = func_L39_0050CC00(ctx, fl, a2, &c, 1);
-    if (r != 0) return r;
-    if (c != 0) {
-        if (p->len >= 2) {
-            r = func_L39_0050CC00(ctx, fl, a2, p->data, p->len - 1);
-            if (r != 0) return r;
+    unused = bits->unused;
+    unused_bits = unused;
+    if (unused != 0 && (unused_bits >= 8 || bits->len == 0)) return 0x804;
+    partial_flags = flags | 0x800;
+    status = func_L39_0050CC00(ctx, partial_flags, entry_flag, &unused_bits, 1);
+    if (status != 0) return status;
+    if (unused_bits != 0) {
+        if (bits->len >= 2) {
+            status = func_L39_0050CC00(ctx, partial_flags, entry_flag, bits->data, bits->len - 1);
+            if (status != 0) return status;
         }
-        last = p->data[p->len - 1] & (-1 << c);
-        r = func_L39_0050CC00(ctx, flags, a2, &last, 1);
+        last_byte = bits->data[bits->len - 1] & (-1 << unused_bits);
+        status = func_L39_0050CC00(ctx, flags, entry_flag, &last_byte, 1);
     } else {
-        r = func_L39_0050CC00(ctx, flags, a2, p->data, p->len);
+        status = func_L39_0050CC00(ctx, flags, entry_flag, bits->data, bits->len);
     }
-    return r;
+    return status;
 }
 /* localdecomp:end func_L39_0050DC88 */
 
@@ -42,16 +44,16 @@ extern int func_L39_0050DEC0(void *, S_0050DDC8 *);
  * Parameters: a0 the input, out receives the value. Returns 0 or the decoder error. */
 int func_L39_0050DDC8(void *input, unsigned short *out)
 {
-    S_0050DDC8 b;
-    unsigned char tmp[2];
-    int r;
-    b.data = tmp;
-    b.len = 2;
-    r = func_L39_0050DEC0(input, &b);
-    if (r == 0) {
-        *out = (tmp[0] << 8) | tmp[1];
+    S_0050DDC8 dest;
+    unsigned char bytes[2];
+    int status;
+    dest.data = bytes;
+    dest.len = 2;
+    status = func_L39_0050DEC0(input, &dest);
+    if (status == 0) {
+        *out = (bytes[0] << 8) | bytes[1];
     }
-    return r;
+    return status;
 }
 /* localdecomp:end func_L39_0050DDC8 */
 

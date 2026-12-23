@@ -155,41 +155,42 @@ s32 func_L39_004FB898(BIO_004FB898 *bio, char *buf, s32 size) {
 /* localdecomp:end func_L39_004FB898 */
 
 /* localdecomp:start func_L39_004FB9A0 */
-typedef struct { u8 pad0[0xC]; s32 fC; } S_004FB9A0;
+typedef struct { u8 pad0[0xC]; s32 neg; } S_004FB9A0;
 extern s32 func_L39_004FC960(S_004FB9A0 *, S_004FB9A0 *);
 extern s32 func_L39_004FBBE8(S_004FB9A0 *, S_004FB9A0 *, S_004FB9A0 *);
 extern s32 func_L39_004FBA78(S_004FB9A0 *, S_004FB9A0 *, S_004FB9A0 *);
 
-/* BN_add: Adds two signed big numbers: r = a + b. When the signs differ it subtracts the smaller magnitude from the larger and sets the sign of the larger.
- * Parameters: arg0 (the result), a, b. Returns 1, or 0 when the result cannot grow. */
-s32 func_L39_004FB9A0(S_004FB9A0 *r, S_004FB9A0 *a, S_004FB9A0 *b) {
+/* BN_add: from OpenSSL. Adds two signed big numbers: result = lhs + rhs. When the signs differ
+   it subtracts the smaller magnitude from the larger and takes the sign of the larger. Returns
+   1, or 0 when the result cannot grow. */
+s32 func_L39_004FB9A0(S_004FB9A0 *result, S_004FB9A0 *lhs, S_004FB9A0 *rhs) {
     S_004FB9A0 *tmp;
 
-    if (a->fC != b->fC) {
-        if (a->fC != 0) {
-            tmp = a;
-            a = b;
-            b = tmp;
+    if (lhs->neg != rhs->neg) {
+        if (lhs->neg != 0) {
+            tmp = lhs;
+            lhs = rhs;
+            rhs = tmp;
         }
-        if (func_L39_004FC960(a, b) < 0) {
-            if (!func_L39_004FBBE8(r, b, a)) {
+        if (func_L39_004FC960(lhs, rhs) < 0) {
+            if (!func_L39_004FBBE8(result, rhs, lhs)) {
                 return 0;
             }
-            r->fC = 1;
+            result->neg = 1;
         } else {
-            if (!func_L39_004FBBE8(r, a, b)) {
+            if (!func_L39_004FBBE8(result, lhs, rhs)) {
                 return 0;
             }
-            r->fC = 0;
+            result->neg = 0;
         }
         return 1;
     }
-    if (a->fC != 0) {
-        r->fC = 1;
+    if (lhs->neg != 0) {
+        result->neg = 1;
     } else {
-        r->fC = 0;
+        result->neg = 0;
     }
-    return func_L39_004FBA78(r, a, b) != 0;
+    return func_L39_004FBA78(result, lhs, rhs) != 0;
 }
 /* localdecomp:end func_L39_004FB9A0 */
 
@@ -203,71 +204,71 @@ typedef struct
 } BN_004FBA78;
 extern BN_004FBA78 *func_L39_004FC4B8_004FBA78(BN_004FBA78 *a, s32 words);
 extern unsigned long func_L39_004FE020(unsigned long *rp, unsigned long *ap, unsigned long *bp, s32 n);
-/* BN_uadd: Adds the magnitudes of two big numbers: r = |a| + |b|, with carry propagation, ignoring signs.
- * Parameters: r_ (result), a_, b_. Returns 1, or 0 when the result cannot grow. */
-s32 func_L39_004FBA78(S_004FB9A0 *r_, S_004FB9A0 *a_, S_004FB9A0 *b_)
+/* BN_uadd: from OpenSSL. Adds the magnitudes of two big numbers, result = |lhs| + |rhs|, with
+   carry propagation and ignoring signs. Returns 1, or 0 when the result cannot grow. */
+s32 func_L39_004FBA78(S_004FB9A0 *result_arg, S_004FB9A0 *lhs_arg, S_004FB9A0 *rhs_arg)
 {
-  BN_004FBA78 *r = (BN_004FBA78 *) r_;
-  BN_004FBA78 *a = (BN_004FBA78 *) a_;
-  BN_004FBA78 *b = (BN_004FBA78 *) b_;
+  BN_004FBA78 *result = (BN_004FBA78 *) result_arg;
+  BN_004FBA78 *longer = (BN_004FBA78 *) lhs_arg;
+  BN_004FBA78 *shorter = (BN_004FBA78 *) rhs_arg;
   s32 i;
-  s32 max;
-  s32 min;
-  unsigned long *ap;
-  unsigned long *bp;
-  unsigned long *rp;
+  s32 longer_len;
+  s32 shorter_len;
+  unsigned long *longer_words;
+  unsigned long *shorter_words;
+  unsigned long *result_words;
   unsigned long carry;
-  unsigned long t1;
+  unsigned long word;
   BN_004FBA78 *tmp;
-  max = a->top;
-  min = b->top;
-  if (max < min)
+  longer_len = longer->top;
+  shorter_len = shorter->top;
+  if (longer_len < shorter_len)
   {
-    tmp = a;
-    a = b;
-    b = tmp;
-    max = a->top;
-    min = b->top;
+    tmp = longer;
+    longer = shorter;
+    shorter = tmp;
+    longer_len = longer->top;
+    shorter_len = shorter->top;
   }
-  if ((((max + 1) <= r->dmax) ? (r) : (func_L39_004FC4B8_004FBA78(r, max + 1))) == 0)
+  if ((((longer_len + 1) <= result->dmax) ? (result) : (func_L39_004FC4B8_004FBA78(result, longer_len + 1))) == 0)
   {
     return 0;
   }
-  tmp = b;
-  r->top = max;
-  ap = a->d;
-  bp = tmp->d;
-  rp = r->d;
+  tmp = shorter;
+  result->top = longer_len;
+  longer_words = longer->d;
+  shorter_words = tmp->d;
+  result_words = result->d;
   carry = 0;
-  carry = func_L39_004FE020(rp, ap, bp, min);
-  rp += min;
-  ap += min;
-  bp += min;
-  i = min;
+  carry = func_L39_004FE020(result_words, longer_words, shorter_words, shorter_len);
+  result_words += shorter_len;
+  longer_words += shorter_len;
+  shorter_words += shorter_len;
+  i = shorter_len;
   if (carry)
   {
-    while (i < max)
+    while (i < longer_len)
     {
       i++;
-      t1 = *(ap++);
-      if ((*(rp++) = t1 + 1) >= t1)
+      word = *(longer_words++);
+      if ((*(result_words++) = word + 1) >= word)
       {
         carry = 0;
         break;
       }
     }
 
-    if ((i >= max) && carry)
+    if ((i >= longer_len) && carry)
     {
-      *(rp++) = 1;
-      r->top++;
+      *(result_words++) = 1;
+      result->top++;
     }
   }
-  if (rp != ap)
+  if (result_words != longer_words)
   {
-    for (; i < max; i++)
+    for (; i < longer_len; i++)
     {
-      *(rp++) = *(ap++);
+      *(result_words++) = *(longer_words++);
     }
 
   }
@@ -285,66 +286,66 @@ typedef struct {
 extern BN_004FBBE8 *func_L39_004FC4B8(BN_004FBBE8 *, s32);
 extern void func_L39_004FC318(BN_004FBBE8 *);
 
-/* OpenSSL BN_usub */
-/* BN_usub: Subtracts magnitudes: r = |a| - |b|, where |a| must be at least |b| (otherwise it returns 0). Borrow propagates through the longer operand.
- * Parameters: r_ result, a_, b_. Returns 1 on success, 0 on failure. */
-s32 func_L39_004FBBE8(S_004FB9A0 *r_, S_004FB9A0 *a_, S_004FB9A0 *b_) {
-    BN_004FBBE8 *r = (BN_004FBBE8 *)r_;
-    BN_004FBBE8 *a = (BN_004FBBE8 *)a_;
-    BN_004FBBE8 *b = (BN_004FBBE8 *)b_;
-    s32 max, min;
-    register unsigned long t1, t2, *ap, *bp, *rp;
-    s32 i, carry;
+/* BN_usub: from OpenSSL. Subtracts magnitudes, result = |minuend| - |subtrahend|, where
+   |minuend| must be at least |subtrahend|. The borrow propagates through the longer operand.
+   Returns 1 on success, 0 on failure. */
+s32 func_L39_004FBBE8(S_004FB9A0 *result_arg, S_004FB9A0 *minuend_arg, S_004FB9A0 *subtrahend_arg) {
+    BN_004FBBE8 *result = (BN_004FBBE8 *)result_arg;
+    BN_004FBBE8 *minuend = (BN_004FBBE8 *)minuend_arg;
+    BN_004FBBE8 *subtrahend = (BN_004FBBE8 *)subtrahend_arg;
+    s32 minuend_len, subtrahend_len;
+    register unsigned long minuend_word, subtrahend_word, *minuend_words, *subtrahend_words, *result_words;
+    s32 i, borrow;
 
-    max = a->top;
-    min = b->top;
-    if (max < min) {
+    minuend_len = minuend->top;
+    subtrahend_len = subtrahend->top;
+    if (minuend_len < subtrahend_len) {
         return 0;
     }
-    if (((max <= r->dmax) ? r : func_L39_004FC4B8(r, max)) == 0) {
+    if (((minuend_len <= result->dmax) ? result : func_L39_004FC4B8(result, minuend_len)) == 0) {
         return 0;
     }
-    ap = a->d;
-    bp = b->d;
-    rp = r->d;
-    carry = 0;
-    for (i = 0; i < min; i++) {
-        t1 = *(ap++);
-        t2 = *(bp++);
-        if (carry) {
-            carry = (t1 <= t2);
-            t1 = t1 - t2 - 1;
+    minuend_words = minuend->d;
+    subtrahend_words = subtrahend->d;
+    result_words = result->d;
+    borrow = 0;
+    for (i = 0; i < subtrahend_len; i++) {
+        minuend_word = *(minuend_words++);
+        subtrahend_word = *(subtrahend_words++);
+        if (borrow) {
+            borrow = (minuend_word <= subtrahend_word);
+            minuend_word = minuend_word - subtrahend_word - 1;
         } else {
-            carry = (t1 < t2);
-            t1 = t1 - t2;
+            borrow = (minuend_word < subtrahend_word);
+            minuend_word = minuend_word - subtrahend_word;
         }
-        *(rp++) = t1;
+        *(result_words++) = minuend_word;
     }
-    if (carry) {
-        while (i < max) {
+    if (borrow) {
+        while (i < minuend_len) {
             i++;
-            t1 = *(ap++);
-            t2 = t1 - 1;
-            *(rp++) = t2;
-            if (t1 > t2) break;
+            minuend_word = *(minuend_words++);
+            subtrahend_word = minuend_word - 1;
+            *(result_words++) = subtrahend_word;
+            if (minuend_word > subtrahend_word) break;
         }
     }
-    if (rp != ap) {
+    if (result_words != minuend_words) {
         for (;;) {
-            if (i++ >= max) break;
-            rp[0] = ap[0];
-            if (i++ >= max) break;
-            rp[1] = ap[1];
-            if (i++ >= max) break;
-            rp[2] = ap[2];
-            if (i++ >= max) break;
-            rp[3] = ap[3];
-            rp += 4;
-            ap += 4;
+            if (i++ >= minuend_len) break;
+            result_words[0] = minuend_words[0];
+            if (i++ >= minuend_len) break;
+            result_words[1] = minuend_words[1];
+            if (i++ >= minuend_len) break;
+            result_words[2] = minuend_words[2];
+            if (i++ >= minuend_len) break;
+            result_words[3] = minuend_words[3];
+            result_words += 4;
+            minuend_words += 4;
         }
     }
-    r->top = max;
-    func_L39_004FC318(r);
+    result->top = minuend_len;
+    func_L39_004FC318(result);
     return 1;
 }
 /* localdecomp:end func_L39_004FBBE8 */
@@ -358,42 +359,42 @@ typedef struct {
     s32 flags;
 } BN_004FBDA0;
 
-/* OpenSSL BN_sub */
-/* BN_sub: Subtracts signed big numbers: r = a - b. Mixed signs are added as magnitudes; equal signs use the larger magnitude minus the smaller and set the sign.
- * Parameters: r result, a, b. Returns 1 on success, 0 on failure. */
-s32 func_L39_004FBDA0(BN_004FBDA0 *r, BN_004FBDA0 *a, BN_004FBDA0 *b) {
+/* BN_sub: from OpenSSL. Subtracts signed big numbers: result = lhs - rhs. Mixed signs are added
+   as magnitudes; equal signs take the larger magnitude minus the smaller and set the sign.
+   Returns 1 on success, 0 on failure. */
+s32 func_L39_004FBDA0(BN_004FBDA0 *result, BN_004FBDA0 *lhs, BN_004FBDA0 *rhs) {
     s32 max;
-    s32 add = 0, neg = 0;
+    s32 add_magnitudes = 0, result_neg = 0;
     BN_004FBDA0 *tmp;
 
-    if (a->neg) {
-        if (b->neg) {
-            tmp = a;
-            a = b;
-            b = tmp;
+    if (lhs->neg) {
+        if (rhs->neg) {
+            tmp = lhs;
+            lhs = rhs;
+            rhs = tmp;
         } else {
-            add = 1;
-            neg = 1;
+            add_magnitudes = 1;
+            result_neg = 1;
         }
     } else {
-        if (b->neg) {
-            add = 1;
-            neg = 0;
+        if (rhs->neg) {
+            add_magnitudes = 1;
+            result_neg = 0;
         }
     }
-    if (add) {
-        if (!func_L39_004FBA78((S_004FB9A0 *)r, (S_004FB9A0 *)a, (S_004FB9A0 *)b)) return 0;
-        r->neg = neg;
+    if (add_magnitudes) {
+        if (!func_L39_004FBA78((S_004FB9A0 *)result, (S_004FB9A0 *)lhs, (S_004FB9A0 *)rhs)) return 0;
+        result->neg = result_neg;
         return 1;
     }
-    max = (a->top > b->top) ? a->top : b->top;
-    if (((max <= r->dmax) ? r : (BN_004FBDA0 *)func_L39_004FC4B8((BN_004FBBE8 *)r, max)) == 0) return 0;
-    if (func_L39_004FC960((S_004FB9A0 *)a, (S_004FB9A0 *)b) < 0) {
-        if (!func_L39_004FBBE8((S_004FB9A0 *)r, (S_004FB9A0 *)b, (S_004FB9A0 *)a)) return 0;
-        r->neg = 1;
+    max = (lhs->top > rhs->top) ? lhs->top : rhs->top;
+    if (((max <= result->dmax) ? result : (BN_004FBDA0 *)func_L39_004FC4B8((BN_004FBBE8 *)result, max)) == 0) return 0;
+    if (func_L39_004FC960((S_004FB9A0 *)lhs, (S_004FB9A0 *)rhs) < 0) {
+        if (!func_L39_004FBBE8((S_004FB9A0 *)result, (S_004FB9A0 *)rhs, (S_004FB9A0 *)lhs)) return 0;
+        result->neg = 1;
     } else {
-        if (!func_L39_004FBBE8((S_004FB9A0 *)r, (S_004FB9A0 *)a, (S_004FB9A0 *)b)) return 0;
-        r->neg = 0;
+        if (!func_L39_004FBBE8((S_004FB9A0 *)result, (S_004FB9A0 *)lhs, (S_004FB9A0 *)rhs)) return 0;
+        result->neg = 0;
     }
     return 1;
 }

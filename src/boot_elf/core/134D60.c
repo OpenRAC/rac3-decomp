@@ -153,7 +153,8 @@ extern void func_00134460();
 extern s32 func_00135D50(s32, s32 *);
 
 /* localdecomp:start func_00134D60 */
-void func_00134D60(void *s) {
-    func_00134C00(s, 0x20);
+/* Skips the 32 bits of a start code. */
+void func_00134D60(void *dec) {
+    func_00134C00(dec, 0x20);
 }
 /* localdecomp:end func_00134D60 */

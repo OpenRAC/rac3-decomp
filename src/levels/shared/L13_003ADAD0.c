@@ -74,102 +74,105 @@ extern u8 *func_003C24B0(s32, s32);
 extern void func_L01_00456160(u8 *, u8 *);
 extern void func_L13_003ADA98(u8 *a, u8 *b);
 
-s32 func_L13_003ADAD0(u8 *self) {
-    u8 *s0;
-    A_003ADAD0 *pa;
-    B_003ADAD0 *pb;
-    C_003ADAD0 *pc;
-    u8 *p;
-    S_3AC810 *t;
-    s32 v;
+/* Sets up the Tyhrranoid on its first update: health, damage, knockback and walker settings, the
+   starting state and, when flying, the class 0x1C8E pack it wears. Returns 0 if class 0x19E1's
+   routine takes the moby over instead. */
+s32 func_L13_003ADAD0(u8 *moby) {
+    u8 *pvars;
+    A_003ADAD0 *hit_block;
+    B_003ADAD0 *damage_record;
+    C_003ADAD0 *walker;
+    u8 *ptr;
+    S_3AC810 *handlers;
+    s32 i;
 
-    s0 = *(u8 **)(self + 0x68);
+    pvars = *(u8 **)(moby + 0x68);
     if (D_L13_001DF0C0 == 0) {
         D_L13_001D67C4 = 0;
     }
-    *(f32 *)(self + 0x2C) = *(f32 *)(*(u8 **)(self + 0x24) + 0x24);
-    pa = (A_003ADAD0 *)(s0 + 0x70);
-    pa->f30 = 1.5f;
-    pa->b48 = 0xFF;
-    pa->b10 = 0x22;
-    pa->b77 = 1;
-    pa->f34 = 0.5f;
-    pa->f3C = 0.15f;
-    pa->fB0 = 1.0f;
-    s0[0xB9] = 1;
+    *(f32 *)(moby + 0x2C) = *(f32 *)(*(u8 **)(moby + 0x24) + 0x24);
+    hit_block = (A_003ADAD0 *)(pvars + 0x70);
+    hit_block->f30 = 1.5f;
+    hit_block->b48 = 0xFF;
+    hit_block->b10 = 0x22;
+    hit_block->b77 = 1;
+    hit_block->f34 = 0.5f;
+    hit_block->f3C = 0.15f;
+    hit_block->fB0 = 1.0f;
+    pvars[0xB9] = 1;
     if (D_001D545C != 0xD) {
-        *(f32 *)(s0 + 0xB0) = *(f32 *)(self + 0x18) - 32.0f;
+        *(f32 *)(pvars + 0xB0) = *(f32 *)(moby + 0x18) - 32.0f;
     }
     if (D_001D545C == 0xC) {
-        pa->h4A = 0x280B;
+        hit_block->h4A = 0x280B;
     }
-    pb = (B_003ADAD0 *)(s0 + 0x30);
-    pb->b28 = 0x14;
-    pb->b2A = 0xE;
-    pb->f10 = 1.5f;
-    pb->bE = 1;
-    pb->bF = 0;
-    pb->b8 = 1;
-    pb->b9 = 1;
-    if (pb->h4 == 0) {
-        pb->h4 = (s16)D_L13_001DE650;
-        *(f32 *)(s0 + 0x30) = (f32)*(s16 *)(s0 + 0x34);
+    damage_record = (B_003ADAD0 *)(pvars + 0x30);
+    damage_record->b28 = 0x14;
+    damage_record->b2A = 0xE;
+    damage_record->f10 = 1.5f;
+    damage_record->bE = 1;
+    damage_record->bF = 0;
+    damage_record->b8 = 1;
+    damage_record->b9 = 1;
+    if (damage_record->h4 == 0) {
+        damage_record->h4 = (s16)D_L13_001DE650;
+        *(f32 *)(pvars + 0x30) = (f32)*(s16 *)(pvars + 0x34);
     }
-    p = s0 + 0x44;
-    for (v = 0; v < 2; v++) {
-        if (p[v] == 0) {
-            p[v] = D_L13_001DE654;
+    ptr = pvars + 0x44;
+    for (i = 0; i < 2; i++) {
+        if (ptr[i] == 0) {
+            ptr[i] = D_L13_001DE654;
         }
     }
-    pc = (C_003ADAD0 *)(s0 + 0x150);
-    pc->f0 = 1.5f;
-    pc->f4 = 0.5f;
-    pc->wEC = 0;
-    pc->f8 = 0.5f;
-    pc->fC = 0.5f;
-    pc->f10 = 1.5707964f;
-    pc->f2C = 0.0039200001f;
-    pc->f34 = D_L13_001DE69C;
-    pc->f30 = D_L13_001DE6A0 * 0.017453292f;
-    if (s0[0x3AC] != 0) {
-        *(u16 *)(self + 0x34) = *(u16 *)(self + 0x34) | 0x8000;
+    walker = (C_003ADAD0 *)(pvars + 0x150);
+    walker->f0 = 1.5f;
+    walker->f4 = 0.5f;
+    walker->wEC = 0;
+    walker->f8 = 0.5f;
+    walker->fC = 0.5f;
+    walker->f10 = 1.5707964f;
+    walker->f2C = 0.0039200001f;
+    walker->f34 = D_L13_001DE69C;
+    walker->f30 = D_L13_001DE6A0 * 0.017453292f;
+    if (pvars[0x3AC] != 0) {
+        *(u16 *)(moby + 0x34) = *(u16 *)(moby + 0x34) | 0x8000;
     }
-    s0[0x5E] = 0;
-    s0[0x5F] = 0;
-    if (*(s32 *)(s0 + 0x260) > 0) {
-        t = func_L01_0043B548(0x19E1, 0x6C);
-        *(s32 *)(s0 + 0x260) = -1;
-        if (self[0x43] != 0) {
-            func_003C3A10(self, 0, 0, 0);
+    pvars[0x5E] = 0;
+    pvars[0x5F] = 0;
+    if (*(s32 *)(pvars + 0x260) > 0) {
+        handlers = func_L01_0043B548(0x19E1, 0x6C);
+        *(s32 *)(pvars + 0x260) = -1;
+        if (moby[0x43] != 0) {
+            func_003C3A10(moby, 0, 0, 0);
         }
-        s0[0x26E] = 0x24;
-        s0[0x26F] = 4;
-        t->f0(self);
+        pvars[0x26E] = 0x24;
+        pvars[0x26F] = 4;
+        handlers->f0(moby);
         return 0;
     }
-    if (*(s32 *)(s0 + 0x3D4) != 0) {
-        func_L01_004450F0(self, 0x25, 0x25);
-        *(u16 *)(self + 0x34) = (*(u16 *)(self + 0x34) | 0x41) & 0xEFFF;
-        *(s32 *)(self + 0x98) = 0;
-        func_L01_004AA7E8(self, 1);
+    if (*(s32 *)(pvars + 0x3D4) != 0) {
+        func_L01_004450F0(moby, 0x25, 0x25);
+        *(u16 *)(moby + 0x34) = (*(u16 *)(moby + 0x34) | 0x41) & 0xEFFF;
+        *(s32 *)(moby + 0x98) = 0;
+        func_L01_004AA7E8(moby, 1);
     } else {
-        func_L13_003ADA98(self, s0);
-        if (*(s32 *)(s0 + 0x3C0) != 0) {
-            func_L01_004450F0(self, 0x23, 3);
-            if (self[0x43] != 0xB) {
-                func_003C3A10(self, 0xB, 0, 0x32);
+        func_L13_003ADA98(moby, pvars);
+        if (*(s32 *)(pvars + 0x3C0) != 0) {
+            func_L01_004450F0(moby, 0x23, 3);
+            if (moby[0x43] != 0xB) {
+                func_003C3A10(moby, 0xB, 0, 0x32);
             }
         }
     }
-    if (self[0x95] == 0) {
-        p = func_003C24B0(0x1C8E, 0x80);
-        *(u8 **)(s0 + 0x3E0) = p;
-        if (p != 0) {
-            func_L01_00456160(p, self);
-            *(f32 *)(*(u8 **)(s0 + 0x3E0) + 0x2C) = *(f32 *)(*(u8 **)(*(u8 **)(s0 + 0x3E0) + 0x24) + 0x24) * 1.25f;
+    if (moby[0x95] == 0) {
+        ptr = func_003C24B0(0x1C8E, 0x80);
+        *(u8 **)(pvars + 0x3E0) = ptr;
+        if (ptr != 0) {
+            func_L01_00456160(ptr, moby);
+            *(f32 *)(*(u8 **)(pvars + 0x3E0) + 0x2C) = *(f32 *)(*(u8 **)(*(u8 **)(pvars + 0x3E0) + 0x24) + 0x24) * 1.25f;
         }
     }
-    *(s32 *)(s0 + 0x3E8) = 0;
+    *(s32 *)(pvars + 0x3E8) = 0;
     return 1;
 }
 /* localdecomp:end func_L13_003ADAD0 */

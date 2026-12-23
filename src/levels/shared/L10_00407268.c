@@ -15,16 +15,18 @@ extern f32 func_003824E0(f32, f32);
 extern void func_003D9508(void *, s32, u32, s32, f32, f32, f32);
 extern void func_003C4C18(void *, f32);
 
-void func_L10_00407268(void *a0) {
-    V4_00407268 m[4];
-    V4_00407268 v;
+/* Draws two billboards of different size and color at joint 0 of the moby, shifted 2 units
+   against the vector at D_L10_001E1B60; probably the glow of an engine nozzle. */
+void func_L10_00407268(void *moby) {
+    V4_00407268 joint[4];
+    V4_00407268 pos;
 
-    func_003C2EC0(a0, 0, m);
-    func_0038CF68(&v, D_L10_001E1B60, -2.0f);
-    vec_add_ab(&v, &v, &m[3]);
-    func_003D9508(&v, 0xB, 0x80404080, 1, func_003824E0(1.7f, 1.9f), 0.08f, 0.0f);
-    func_003C4C18(&v, 0.3f);
-    func_003D9508(&v, 0xB, 0x80001080, 1, func_003824E0(0.9f, 1.0f), 0.08f, 0.0f);
+    func_003C2EC0(moby, 0, joint);
+    func_0038CF68(&pos, D_L10_001E1B60, -2.0f);
+    vec_add_ab(&pos, &pos, &joint[3]);
+    func_003D9508(&pos, 0xB, 0x80404080, 1, func_003824E0(1.7f, 1.9f), 0.08f, 0.0f);
+    func_003C4C18(&pos, 0.3f);
+    func_003D9508(&pos, 0xB, 0x80001080, 1, func_003824E0(0.9f, 1.0f), 0.08f, 0.0f);
 }
 /* localdecomp:end func_L10_00407268 */
 
@@ -62,54 +64,57 @@ extern void func_L01_00404808(void *, void *);
 extern void func_L10_00407268_00407378(void);
 
 /* from func_L20_003F53A8 */
-void func_L10_00407378(s32 idx, f32 scale, s32 arg1) {
-    vu0_v4 a;
-    vu0_v4 b;
-    vu0_v4 c;
-    S_00407378 s;
-    vu0_v4 d;
-    vu0_v4 e;
-    vu0_v4 f;
-    vu0_v4 g;
-    vu0_v4 m[4];
-    u8 *o;
-    u8 *p;
+/* Emits a trail of exhaust particles behind the scene moby at moby_index, spread between the
+   nozzle position of the last frame and the current one (D_L10_001D6C2C = 9999 restarts the
+   trail). scale sizes the particles; a non-zero draw_glow also queues the nozzle glow draw. */
+void func_L10_00407378(s32 moby_index, f32 scale, s32 draw_glow) {
+    vu0_v4 offset;
+    vu0_v4 zero_offset;
+    vu0_v4 backward;
+    S_00407378 config;
+    vu0_v4 velocity;
+    vu0_v4 pos;
+    vu0_v4 nozzle;
+    vu0_v4 world_offset;
+    vu0_v4 joint[4];
+    u8 *moby;
+    u8 *particle;
     s32 i;
 
-    o = D_L10_001E5F00.a[idx];
-    if (o == 0) {
+    moby = D_L10_001E5F00.a[moby_index];
+    if (moby == 0) {
         return;
     }
     if (D_L10_001D6C2C == 9999.0f) {
-        D_L10_001D6C20 = *(vu0_q *)(o + 0x10);
+        D_L10_001D6C20 = *(vu0_q *)(moby + 0x10);
         D_L10_001D6C2C = 0.0f;
     }
-    *(vu0_q *)&a = 0;
-    a.y = -2.0f;
-    *(vu0_q *)&c = 0;
-    c.y = 1.0f;
-    *(vu0_q *)&b = 0;
-    s = D_L10_001D6C30;
-    func_003C2EC0(o, 0, m);
-    func_0038D028(&g, &a, m);
-    vec_add_ab(&f, &g, &m[3]);
-    func_0038D028(&g, &b, m);
-    qzero(&d);
-    func_0038D028(&d, &c, m);
-    func_0038CF68(&d, &d, func_003824E0(s.f40, s.f3C));
-    for (i = 0; i < s.n4C; i++) {
-        func_003C4098(&e, &D_L10_001D6C20, &f, (f32)i / (f32)s.n4C);
-        p = func_L01_00475C60(&e, &d, func_00382498(s.h32, s.h30), 0, s.i44, s.i48,
-                              (s32)(scale * (s.f34 + func_003824E0(0.0f, 0.1f)) * 210000.0f),
-                              (s32)(scale * s.f38 * 210000.0f), 0.0f, 1);
-        if (p != 0) {
-            p[9] = 0xF2;
-            p[2] = D_L10_0021EB98.p188[4];
+    *(vu0_q *)&offset = 0;
+    offset.y = -2.0f;
+    *(vu0_q *)&backward = 0;
+    backward.y = 1.0f;
+    *(vu0_q *)&zero_offset = 0;
+    config = D_L10_001D6C30;
+    func_003C2EC0(moby, 0, joint);
+    func_0038D028(&world_offset, &offset, joint);
+    vec_add_ab(&nozzle, &world_offset, &joint[3]);
+    func_0038D028(&world_offset, &zero_offset, joint);
+    qzero(&velocity);
+    func_0038D028(&velocity, &backward, joint);
+    func_0038CF68(&velocity, &velocity, func_003824E0(config.f40, config.f3C));
+    for (i = 0; i < config.n4C; i++) {
+        func_003C4098(&pos, &D_L10_001D6C20, &nozzle, (f32)i / (f32)config.n4C);
+        particle = func_L01_00475C60(&pos, &velocity, func_00382498(config.h32, config.h30), 0, config.i44, config.i48,
+                              (s32)(scale * (config.f34 + func_003824E0(0.0f, 0.1f)) * 210000.0f),
+                              (s32)(scale * config.f38 * 210000.0f), 0.0f, 1);
+        if (particle != 0) {
+            particle[9] = 0xF2;
+            particle[2] = D_L10_0021EB98.p188[4];
         }
     }
-    D_L10_001D6C20 = *(vu0_q *)&f;
-    if (arg1 != 0) {
-        func_L01_00404808(func_L10_00407268_00407378, o);
+    D_L10_001D6C20 = *(vu0_q *)&nozzle;
+    if (draw_glow != 0) {
+        func_L01_00404808(func_L10_00407268_00407378, moby);
     }
 }
 /* localdecomp:end func_L10_00407378 */

@@ -124,16 +124,19 @@ extern u8 *func_00382348(void *);
 extern u8 *func_003C4D58(u8 *);
 
 
-s32 func_L30_004E6200(s8 *pos_, s8 *rot, s8 *out_) {
-    vu0_v4 *pos = (vu0_v4 *)pos_;
-    Ledge_004E6200 *out = (Ledge_004E6200 *)out_;
-    vu0_v4 a;
-    vu0_v4 b;
-    vu0_v4 c;
-    vu0_v4 d;
+/* Looks for a ledge in front of the vid-comic hero: probes ahead for a grabbable surface, checks
+   there is room, then steps along it to find the edge. Returns 1 and fills the ledge record
+   (grab point, position and yaw) when found, else 0. */
+s32 func_L30_004E6200(s8 *start_pos, s8 *rot, s8 *ledge_out) {
+    vu0_v4 *pos = (vu0_v4 *)start_pos;
+    Ledge_004E6200 *out = (Ledge_004E6200 *)ledge_out;
+    vu0_v4 probe_base;
+    vu0_v4 probe_from;
+    vu0_v4 probe_to;
+    vu0_v4 probe_step;
     vu0_v4 tmp;
-    vu0_v4 dir;
-    vu0_v4 e;
+    vu0_v4 to_wall;
+    vu0_v4 wall_hit;
     vu0_v4 g;
     vu0_v4 h;
     vu0_v4 k;
@@ -145,22 +148,22 @@ s32 func_L30_004E6200(s8 *pos_, s8 *rot, s8 *out_) {
     vu0_v4 t;
     vu0_v4 s;
     vu0_v4 r;
-    vu0_v4 q;
+    vu0_v4 edge_point;
     vu0_v4 x;
-    s32 ok;
+    s32 may_search;
     s32 i;
     s32 j;
-    s32 hit;
+    s32 found_wall;
     s32 found;
     s32 t2;
-    void *obj;
-    f32 back;
-    f32 down;
-    f32 len;
+    void *wall_moby;
+    f32 stand_back;
+    f32 drop;
+    f32 rise;
     f32 dot;
-    f32 step;
-    f32 limit;
-    f32 f;
+    f32 slide_step;
+    f32 slide_limit;
+    f32 slid;
 
     if (out != 0 && ((Hero_004E6200 *)&D_001A4BE0)->w25C4 != 0xA8) {
         out->w28 = 0;
@@ -168,104 +171,104 @@ s32 func_L30_004E6200(s8 *pos_, s8 *rot, s8 *out_) {
     if (((Hero_004E6200 *)&D_001A4BE0)->h1D0 != 0) {
         return 0;
     }
-    ok = 0;
+    may_search = 0;
     if ((((Hero_004E6200 *)&D_001A4BE0)->w25CC == 4 && ((Hero_004E6200 *)&D_001A4BE0)->w1B8 >= 9 && (((Hero_004E6200 *)&D_001A4BE0)->b46E != 0 || ((Hero_004E6200 *)&D_001A4BE0)->f118 < 0.10000001f))
         || ((Hero_004E6200 *)&D_001A4BE0)->w25CC == 2) {
-        ok = 1;
+        may_search = 1;
     }
     if (out != &((Hero_004E6200 *)&D_001A4BE0)->ledge) {
-        ok = 1;
+        may_search = 1;
     }
-    if (ok) {
+    if (may_search) {
 
-        a = *pos;
+        probe_base = *pos;
         func_0038CF68(&tmp, &((Hero_004E6200 *)&D_001A4BE0)->v0, ((Hero_004E6200 *)&D_001A4BE0)->f284);
-        down = -0.7f;
-        vec_add_ba(&a, &a, &tmp);
+        drop = -0.7f;
+        vec_add_ba(&probe_base, &probe_base, &tmp);
         func_0038CF68(&tmp, &((Hero_004E6200 *)&D_001A4BE0)->v20, 2.8500001f);
-        back = -2.5f;
-        vec_add_ba(&b, &a, &tmp);
+        stand_back = -2.5f;
+        vec_add_ba(&probe_from, &probe_base, &tmp);
         func_0038CF68(&tmp, &((Hero_004E6200 *)&D_001A4BE0)->v20, 2.15f);
-        vec_add_ab(&c, &a, &tmp);
-        func_0038CF68(&d, &((Hero_004E6200 *)&D_001A4BE0)->v0, 0.125f);
+        vec_add_ab(&probe_to, &probe_base, &tmp);
+        func_0038CF68(&probe_step, &((Hero_004E6200 *)&D_001A4BE0)->v0, 0.125f);
         i = 0;
-        hit = 0;
+        found_wall = 0;
         for (; i < 4; i++) {
-            vec_add_ab(&b, &b, &d);
-            vec_add_ab(&c, &c, &d);
-            if (func_003D3CB0(&b, &c, 4, ((Hero_004E6200 *)&D_001A4BE0)->p25C0, 0)) {
+            vec_add_ab(&probe_from, &probe_from, &probe_step);
+            vec_add_ab(&probe_to, &probe_to, &probe_step);
+            if (func_003D3CB0(&probe_from, &probe_to, 4, ((Hero_004E6200 *)&D_001A4BE0)->p25C0, 0)) {
                 t2 = func_003D5630();
                 if (t2 != 9 && t2 != 12 && t2 != 0 && func_L01_00511848(&D_L30_001E9000_004E6200.v40) < 0.34906584f) {
-                    hit = 1;
+                    found_wall = 1;
                 }
             }
-            if (hit) {
+            if (found_wall) {
                 break;
             }
         }
-        obj = 0;
-        if (hit) {
+        wall_moby = 0;
+        if (found_wall) {
 
             if (D_L30_001E9000_004E6200.p18 != 0) {
                 u8 *m1;
                 u8 *m2;
-                hit = 0;
+                found_wall = 0;
                 m1 = func_00382348(D_L30_001E9000_004E6200.p18);
                 m2 = func_003C4D58(D_L30_001E9000_004E6200.p18);
                 if (m1 != 0 && (*(u16 *)(m1 + 0x1E) & 1)) {
-                    hit = 1;
+                    found_wall = 1;
                 } else if (m2 != 0) {
-                    hit = *(s32 *)(m2 + 0x3C) & 1;
+                    found_wall = *(s32 *)(m2 + 0x3C) & 1;
                 }
-                if (!hit) {
+                if (!found_wall) {
                     return 0;
                 }
-                obj = D_L30_001E9000_004E6200.p18;
+                wall_moby = D_L30_001E9000_004E6200.p18;
             }
             if (out != 0) {
                 out->p38 = D_L30_001E9000_004E6200.p18;
             }
-            *(vu0_q *)&e = *(vu0_q *)&D_L30_001E9000_004E6200.v20;
-            vec_sub_ba(&dir, &e, pos);
-            if (func_L01_005114B0(&dir) > 2.7f) {
+            *(vu0_q *)&wall_hit = *(vu0_q *)&D_L30_001E9000_004E6200.v20;
+            vec_sub_ba(&to_wall, &wall_hit, pos);
+            if (func_L01_005114B0(&to_wall) > 2.7f) {
                 return 0;
             }
             func_0038CF68(&g, &((Hero_004E6200 *)&D_001A4BE0)->v20, 0.005f);
-            vec_add_ab(&g, &g, &e);
+            vec_add_ab(&g, &g, &wall_hit);
             func_0038CF68(&h, &((Hero_004E6200 *)&D_001A4BE0)->v0, -1.0f);
             vec_add_ab(&h, &h, &g);
             if (func_003D3CB0(&h, &g, 2, ((Hero_004E6200 *)&D_001A4BE0)->p25C0, 0)) {
-                if (D_L30_001E9000_004E6200.p18 == 0 || D_L30_001E9000_004E6200.p18 != obj) {
+                if (D_L30_001E9000_004E6200.p18 == 0 || D_L30_001E9000_004E6200.p18 != wall_moby) {
                     return 0;
                 }
             }
             if (out != 0) {
                 func_0038CF68(&k, &((Hero_004E6200 *)&D_001A4BE0)->v20, 0.6f);
-                vec_add_ab(&k, &k, &e);
+                vec_add_ab(&k, &k, &wall_hit);
                 if (func_L01_003FB640(&k, 4, ((Hero_004E6200 *)&D_001A4BE0)->f284, ((Hero_004E6200 *)&D_001A4BE0)->p25C0)) {
                     out->w34 |= 1;
                 } else {
                     out->w34 &= ~1;
                 }
             }
-            len = func_L01_005114B0(&dir);
-            if (len + ((Hero_004E6200 *)&D_001A4BE0)->f33C < 4.1f) {
+            rise = func_L01_005114B0(&to_wall);
+            if (rise + ((Hero_004E6200 *)&D_001A4BE0)->f33C < 4.1f) {
                 return 0;
             }
-            if (len < 0.5f) {
+            if (rise < 0.5f) {
                 return 0;
             }
             {
                 *(vu0_q *)&m = 0;
                 m.x = 1.0f;
-                m.z = down;
+                m.z = drop;
                 func_0038D000(&m, &m, ((Hero_004E6200 *)&D_001A4BE0));
                 found = 0;
-                vec_add_ab(&m, &m, &e);
+                vec_add_ab(&m, &m, &wall_hit);
                 vec_sub_ab(&k, pos, &m);
                 func_L01_00511508(&k, &k, 0.0f);
                 vec_add_ab(&k, &k, &m);
-                func_0038CF68(&n, &((Hero_004E6200 *)&D_001A4BE0)->v20, -down / 5.0f);
+                func_0038CF68(&n, &((Hero_004E6200 *)&D_001A4BE0)->v20, -drop / 5.0f);
                 for (j = 0; j < 5; j++) {
                     if (func_003D3CB0(&k, &m, 2, 0, 0)) {
                         func_0038CF68(&o, &D_L30_001E9000_004E6200.v40, 1.0f);
@@ -283,22 +286,22 @@ s32 func_L30_004E6200(s8 *pos_, s8 *rot, s8 *out_) {
                 if (!(dot < func_0038D098(1.3962634f))) {
                     return 0;
                 }
-                q = e;
-                step = 0.03f;
+                edge_point = wall_hit;
+                slide_step = 0.03f;
                 func_0038CF68(&r, &((Hero_004E6200 *)&D_001A4BE0)->v2E0, -0.05f);
-                limit = 2.4f;
-                func_0038CF68(&s, &o, step);
-                f = 0.0f;
+                slide_limit = 2.4f;
+                func_0038CF68(&s, &o, slide_step);
+                slid = 0.0f;
                 vec_add_ab(&t, &s, &r);
                 vec_sub_ab(&s, &s, &r);
-                vec_add_ab(&w, &q, &s);
-                vec_add_ab(&u, &q, &t);
+                vec_add_ab(&w, &edge_point, &s);
+                vec_add_ab(&u, &edge_point, &t);
                 do {
                     if (!func_003D3CB0(&u, &w, 2, ((Hero_004E6200 *)&D_001A4BE0)->p25C0, 0)) {
                         if (out != 0) {
-                            out->v10 = q;
+                            out->v10 = edge_point;
                             func_0038CF68(&x, &o, 0.9f);
-                            func_0038CF68(out, &((Hero_004E6200 *)&D_001A4BE0)->v2E0, -back);
+                            func_0038CF68(out, &((Hero_004E6200 *)&D_001A4BE0)->v2E0, -stand_back);
                             vec_add_ab(&out->v0, &x, &out->v0);
                             vec_add_ab(&out->v0, &out->v10, &out->v0);
                             out->f24 = func_0038D160(o.x, o.y);
@@ -306,11 +309,11 @@ s32 func_L30_004E6200(s8 *pos_, s8 *rot, s8 *out_) {
                         }
                         return 1;
                     }
-                    f += step;
-                    *(vu0_q *)&q = *(vu0_q *)&D_L30_001E9000_004E6200.v20;
-                    vec_add_ab(&u, &q, &t);
-                    vec_add_ab(&w, &q, &s);
-                } while (f < limit);
+                    slid += slide_step;
+                    *(vu0_q *)&edge_point = *(vu0_q *)&D_L30_001E9000_004E6200.v20;
+                    vec_add_ab(&u, &edge_point, &t);
+                    vec_add_ab(&w, &edge_point, &s);
+                } while (slid < slide_limit);
             }
         }
     }

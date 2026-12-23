@@ -55,41 +55,44 @@ typedef struct { u32 a; u32 b; } E_3B5D10_003BB1F0;
 extern E_3B5D10_003BB1F0 D_001DA1B0_003BB1F0_003BB1F0[1];
 extern u8 D_001D5BDC_003BB1F0;
 extern u8 D_00280FC0_003BB1F0[];
-void func_003BB1F0(s32 arg) {
-    s32 A, B, C, D, i, e;
-    u32 p = (u32)D_00280FC0_003BB1F0;
-    u32 q = 0;
+/* Lays out the table of up to seven pooled buffers, small (0x12C00 bytes) and large (0x4F000
+   bytes), in two series: one from D_00280FC0 and one counting from address 0. How many of each
+   depends on D_001D5BDC and layout. */
+void func_003BB1F0(s32 layout) {
+    s32 A, B, C, D, i, end;
+    u32 main_addr = (u32)D_00280FC0_003BB1F0;
+    u32 other_addr = 0;
     if (D_001D5BDC_003BB1F0 != 0) {
         A = 0; B = 0; C = 1; D = 0;
-    } else if (arg == 0) {
+    } else if (layout == 0) {
         A = 1; B = 1; C = 0; D = 0;
     } else {
         A = 3; B = 1; C = 2; D = 1;
     }
     i = 0;
-    e = A;
-    for (; i < e; i++) {
-        D_001DA1B0_003BB1F0_003BB1F0[i].a = p;
+    end = A;
+    for (; i < end; i++) {
+        D_001DA1B0_003BB1F0_003BB1F0[i].a = main_addr;
         D_001DA1B0_003BB1F0_003BB1F0[i].b = 0;
-        p += 0x12C00;
+        main_addr += 0x12C00;
     }
-    e += B;
-    for (; i < e; i++) {
-        D_001DA1B0_003BB1F0_003BB1F0[i].a = q;
+    end += B;
+    for (; i < end; i++) {
+        D_001DA1B0_003BB1F0_003BB1F0[i].a = other_addr;
         D_001DA1B0_003BB1F0_003BB1F0[i].b = 0;
-        q += 0x12C00;
+        other_addr += 0x12C00;
     }
-    e += C;
-    for (; i < e; i++) {
-        D_001DA1B0_003BB1F0_003BB1F0[i].a = p;
+    end += C;
+    for (; i < end; i++) {
+        D_001DA1B0_003BB1F0_003BB1F0[i].a = main_addr;
         D_001DA1B0_003BB1F0_003BB1F0[i].b = 1;
-        p += 0x4F000;
+        main_addr += 0x4F000;
     }
-    e += D;
-    for (; i < e; i++) {
-        D_001DA1B0_003BB1F0_003BB1F0[i].a = q;
+    end += D;
+    for (; i < end; i++) {
+        D_001DA1B0_003BB1F0_003BB1F0[i].a = other_addr;
         D_001DA1B0_003BB1F0_003BB1F0[i].b = 1;
-        q += 0x4F000;
+        other_addr += 0x4F000;
     }
     for (; i < 7; i++) {
         D_001DA1B0_003BB1F0_003BB1F0[i].b = 0;
@@ -107,18 +110,20 @@ extern s32 D_001DA1B0_003BB3A8[2];
 extern s32 func_003BB530(s32);
 extern void func_0038CB78();
 
+/* Takes a free pooled buffer, small for mode 0 and large otherwise, marks it in use and fills it
+   with 0xDEADBEEF. Returns its address, or 0 if none is free. */
 s32 func_003BB3A8(s32 mode) {
     s32 i;
-    u32 *fb = (u32 *)&D_001DA1B0_003BB3A8[1];
+    u32 *flag_base = (u32 *)&D_001DA1B0_003BB3A8[1];
     for (i = 0; i < 7; i++) {
-        u32 f = mode ? (((u8 *)fb)[i * 8] ^ 1) : fb[i * 2];
+        u32 f = mode ? (((u8 *)flag_base)[i * 8] ^ 1) : flag_base[i * 2];
         if (!(f & 1) && D_001DA1B0_003BB3A8[i * 2] != 0) {
-            u32 *flags = (u32 *)(i * 8 + (s32)fb);
+            u32 *flags = (u32 *)(i * 8 + (s32)flag_base);
             if (!(*flags & 2)) {
-                s32 n;
+                s32 size;
                 *flags |= 2;
-                n = func_003BB530(D_001DA1B0_003BB3A8[i * 2]);
-                func_0038CB78(D_001DA1B0_003BB3A8[i * 2], 0xDEADBEEF, n);
+                size = func_003BB530(D_001DA1B0_003BB3A8[i * 2]);
+                func_0038CB78(D_001DA1B0_003BB3A8[i * 2], 0xDEADBEEF, size);
                 return D_001DA1B0_003BB3A8[i * 2];
             }
         }
@@ -143,16 +148,18 @@ extern s32 D_001DA1B4_003BB468_003BB468[2];
 extern s32 D_001DA1B4_003B5F88b_003BB468[2];
 extern S_3B5F88_003BB468 D_1CCFD0_003BB820[];
 extern void func_003A2558_003BB468();
-s32 func_003BB468(s32 id) {
+/* Returns the pooled buffer at the given address to the pool; if its flag 4 is set it clears
+   that first and may call func_003A2558. Always returns 0. */
+s32 func_003BB468(s32 address) {
     s32 i;
-    s32 fb = (s32)D_001DA1B4_003BB468_003BB468;
+    s32 flag_base = (s32)D_001DA1B4_003BB468_003BB468;
     for (i = 0; i < 7; i++) {
-        if (D_001DA1B0_003BB468_003BB468[i].id == id) {
+        if (D_001DA1B0_003BB468_003BB468[i].id == address) {
             s32 *t = D_001DA1B4_003B5F88b_003BB468;
-            s32 f = *(s32 *)(fb + i * 8);
-            if (f & 2) {
-                if (f & 4) {
-                    *(s32 *)(fb + i * 8) = f ^ 4;
+            s32 flags = *(s32 *)(flag_base + i * 8);
+            if (flags & 2) {
+                if (flags & 4) {
+                    *(s32 *)(flag_base + i * 8) = flags ^ 4;
                     if (D_1CCFD0_003BB820->f4 != 0) func_003A2558_003BB468();
                 }
                 t[i * 2] &= ~2;

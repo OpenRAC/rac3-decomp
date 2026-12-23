@@ -44,37 +44,39 @@ __asm__(".extern D_L03_001DEA28_003B6180, 4");
 extern s32 D_L03_001DEA2C_003B6180;
 __asm__(".extern D_L03_001DEA2C_003B6180, 4");
 
-void func_L03_003B6180(B6180Obj_003B6180 *obj)
+/* Draw callback of a ring projectile: emits its particles and draws its two counter-spinning
+   billboards, pulsing in size for kind 6, then advances the spin. */
+void func_L03_003B6180(B6180Obj_003B6180 *moby)
 {
-    B6180Data_003B6180 *p = obj->data;
-    f32 roll;
-    f32 half;
+    B6180Data_003B6180 *vars = moby->data;
+    f32 angle;
+    f32 size;
 
-    roll = func_0038DAB8(0.0f, p->angle * 0.017453292f);
-    if (p->state == 0 || p->state == 3 || p->state == 6) {
-        func_L03_0034B248_003B6180(D_L03_001E1DC8_003B6180, obj);
-        if (p->state == 6) {
-            if (func_003C4138(&p->f38, p->f3C, D_L03_001DEA04_003B6180) == 0.0f) {
-                if (p->f3C == D_L03_001DE9FC_003B6180) {
-                    p->f3C = D_L03_001DEA00_003B6180;
+    angle = func_0038DAB8(0.0f, vars->angle * 0.017453292f);
+    if (vars->state == 0 || vars->state == 3 || vars->state == 6) {
+        func_L03_0034B248_003B6180(D_L03_001E1DC8_003B6180, moby);
+        if (vars->state == 6) {
+            if (func_003C4138(&vars->f38, vars->f3C, D_L03_001DEA04_003B6180) == 0.0f) {
+                if (vars->f3C == D_L03_001DE9FC_003B6180) {
+                    vars->f3C = D_L03_001DEA00_003B6180;
                 } else {
-                    p->f3C = D_L03_001DE9FC_003B6180;
+                    vars->f3C = D_L03_001DE9FC_003B6180;
                 }
             }
-            func_003D9508(obj->pos, D_L03_001DEA28_003B6180, D_L03_001DEA2C_003B6180, 1, p->f38, 0.0f, -roll);
-            func_003D9508(obj->pos, D_L03_001DEA24_003B6180, D_L03_001DEA2C_003B6180, 1, p->f38 * 0.9f, 0.0f, roll);
+            func_003D9508(moby->pos, D_L03_001DEA28_003B6180, D_L03_001DEA2C_003B6180, 1, vars->f38, 0.0f, -angle);
+            func_003D9508(moby->pos, D_L03_001DEA24_003B6180, D_L03_001DEA2C_003B6180, 1, vars->f38 * 0.9f, 0.0f, angle);
         }
     } else {
-        half = D_L03_001DEA20_003B6180;
-        func_L03_0034B248_003B6180(D_L03_001E1DC8_003B6180, obj);
-        func_003D9508(obj->pos, D_L03_001DEA1C_003B6180, D_L03_001DEA14_003B6180, 1, half, 0.0f, -roll);
-        func_003D9508(obj->pos, D_L03_001DEA18_003B6180, D_L03_001DEA10_003B6180, 1, half, 0.0f, roll);
+        size = D_L03_001DEA20_003B6180;
+        func_L03_0034B248_003B6180(D_L03_001E1DC8_003B6180, moby);
+        func_003D9508(moby->pos, D_L03_001DEA1C_003B6180, D_L03_001DEA14_003B6180, 1, size, 0.0f, -angle);
+        func_003D9508(moby->pos, D_L03_001DEA18_003B6180, D_L03_001DEA10_003B6180, 1, size, 0.0f, angle);
     }
-    p->angle += 1.0f;
-    if (359.0f < p->angle) {
-        p->angle = 0.0f;
-    } else if (p->angle < 0.0f) {
-        p->angle = 359.0f;
+    vars->angle += 1.0f;
+    if (359.0f < vars->angle) {
+        vars->angle = 0.0f;
+    } else if (vars->angle < 0.0f) {
+        vars->angle = 359.0f;
     }
 }
 /* localdecomp:end func_L03_003B6180 */

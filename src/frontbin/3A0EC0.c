@@ -98,12 +98,16 @@ extern s32 D_001D6D9C_003A0EC0_003A0EC0;
 extern s32 D_001D6DA0_003A0EC0_003A0EC0;
 extern s32 D_001D6DA8_003A0EC0_003A0EC0;
 
-s32 func_003A0EC0(s32 screenId, s32 mode, s32 arg2, s32 arg3, u8 *outPtr) {
+/* Requests a change to screen screenId, keeping arg2 and arg3 for it; mode 1 also remembers the
+   current screen so it can be returned to. done_flag is cleared now and set when the change
+   happens. Returns 0 on success, -1 if busy or not allowed, -2 if eight screens are already
+   remembered, -3 if the screen is disabled. */
+s32 func_003A0EC0(s32 screenId, s32 mode, s32 arg2, s32 arg3, u8 *done_flag) {
     s32 result;
     s32 flag;
 
-    if (outPtr != 0) {
-        *outPtr = 0;
+    if (done_flag != 0) {
+        *done_flag = 0;
     }
     result = (D_001D5B90_003A0EC0_003A0EC0 == -2) ? 0 : -1;
     if (mode == 1) {
@@ -125,7 +129,7 @@ s32 func_003A0EC0(s32 screenId, s32 mode, s32 arg2, s32 arg3, u8 *outPtr) {
         D_001D5B90_003A0EC0_003A0EC0 = screenId;
         D_001D6D9C_003A0EC0_003A0EC0 = arg2;
         D_001D6DA0_003A0EC0_003A0EC0 = arg3;
-        D_001D6DA8_003A0EC0_003A0EC0 = (s32)outPtr;
+        D_001D6DA8_003A0EC0_003A0EC0 = (s32)done_flag;
         if (mode == 1) {
             D_001D9FD0_003A0EC0_003A0EC0[D_001D6DA4_003A0EC0_003A0EC0++] = D_001D5B94_003A0EC0_003A0EC0;
         }
@@ -155,7 +159,9 @@ extern s32 D_001D6DA4_003A0F98_003A0F98;
 extern s32 D_001D6D9C_003A0F98_003A0F98;
 extern s32 D_001D6DA0_003A0F98_003A0F98;
 extern s32 D_001D6DA8_003A0F98_003A0F98;
-s32 func_003A0F98(s32 screenId, s32 arg1) {
+/* Requests a return to the last remembered screen, passing the two values on to it. Returns 0 on
+   success, 1 if a change is already pending or nothing is remembered, -1 if not allowed now. */
+s32 func_003A0F98(s32 arg2, s32 arg3) {
     s32 result;
     if (D_001D5B90_003A0F98_003A0F98 != -2) result = 1; else result = 0;
     if (D_001D6DA4_003A0F98_003A0F98 == 0) result = 1;
@@ -163,11 +169,11 @@ s32 func_003A0F98(s32 screenId, s32 arg1) {
         if (D_001A7430_003A0F98_003A0F98[0] == 0) result = -1;
     }
     if (result == 0) {
-        s32 i = D_001D6DA4_003A0F98_003A0F98 - 1;
-        D_001D6D9C_003A0F98_003A0F98 = screenId;
-        D_001D6DA0_003A0F98_003A0F98 = arg1;
-        D_001D6DA4_003A0F98_003A0F98 = i;
-        D_001D5B90_003A0F98_003A0F98 = D_001D9FD0_003A0F98_003A0F98[i];
+        s32 depth = D_001D6DA4_003A0F98_003A0F98 - 1;
+        D_001D6D9C_003A0F98_003A0F98 = arg2;
+        D_001D6DA0_003A0F98_003A0F98 = arg3;
+        D_001D6DA4_003A0F98_003A0F98 = depth;
+        D_001D5B90_003A0F98_003A0F98 = D_001D9FD0_003A0F98_003A0F98[depth];
         D_001D6DA8_003A0F98_003A0F98 = 0;
     }
     return result;
@@ -195,9 +201,12 @@ extern u8 D_001D0560[];
 extern void func_0038A3B8();
 extern void func_0038A518();
 
-void func_003A1028(u32 *a0) {
-    D_001DA050_003A1028 = a0;
-    a0[0] = 0x30000009;
+/* Writes the frame's DMA chain tags into the buffer at chain: references to the data at
+   D_001D4CF8 and D_001D0560, then the chain built by one of two routines chosen by D_00227400,
+   then an end tag. */
+void func_003A1028(u32 *chain) {
+    D_001DA050_003A1028 = chain;
+    chain[0] = 0x30000009;
     D_001DA050_003A1028[1] = (D_001D4CF8_003A1028 + 0xC0) & 0x0FFFFFFF;
     D_001DA050_003A1028[2] = 0;
     D_001DA050_003A1028[3] = 0x50000009;
@@ -209,12 +218,12 @@ void func_003A1028(u32 *a0) {
     D_00225700[13] += 1;
     if (D_00227400[0] != 0) {
         func_0038A3B8();
-        a0 = D_001DA050;
+        chain = D_001DA050;
     } else {
         func_0038A518();
-        a0 = D_001DA050_003A1028;
+        chain = D_001DA050_003A1028;
     }
-    a0[0] = 0x70000000;
+    chain[0] = 0x70000000;
     D_001DA050_003A1028[1] = 0;
     D_001DA050_003A1028 += 4;
 }

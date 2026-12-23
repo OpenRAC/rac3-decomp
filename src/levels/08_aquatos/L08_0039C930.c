@@ -9,12 +9,13 @@ extern f32 func_0038D098(f32);
 extern f32 func_0038D0B0(f32);
 extern void func_L01_0046B288(f32, f32, void *, s32, s32, s32);
 
-void func_L08_0039C930(u8 *a0)
+/* While visible, randomly leaves small and larger gas cloud puffs at the moby's position. */
+void func_L08_0039C930(u8 *moby)
 {
-    vu0_v4 v;
+    vu0_v4 position;
     f32 mid = 1.0f;
 
-    if (*(u8 *)(a0 + 0x31) != 0) {
+    if (*(u8 *)(moby + 0x31) != 0) {
         if (func_00382468(0xE) == 0) {
             f32 ang, r, a, b;
             s32 n;
@@ -24,11 +25,11 @@ void func_L08_0039C930(u8 *a0)
             a = func_003824E0(0.0f, mid);
             b = func_003824E0(mid, 2.0f);
             n = func_003824E0(180.0f, 240.0f);
-            v.x = func_0038D098(ang) * r;
-            v.y = func_0038D0B0(ang) * r;
-            v.z = 0.0f;
-            vec_add_ba(&v, &v, a0 + 0x10);
-            func_L01_0046B288(a, b, &v, 0x40005840, 0x5840, (n * 5 + 2) / 6);
+            position.x = func_0038D098(ang) * r;
+            position.y = func_0038D0B0(ang) * r;
+            position.z = 0.0f;
+            vec_add_ba(&position, &position, moby + 0x10);
+            func_L01_0046B288(a, b, &position, 0x40005840, 0x5840, (n * 5 + 2) / 6);
         }
         if (func_00382468(4) == 0) {
             f32 ang, r, a, b;
@@ -39,11 +40,11 @@ void func_L08_0039C930(u8 *a0)
             a = func_003824E0(0.0f, 3.5f);
             b = func_003824E0(3.5f, 4.5f);
             n = func_003824E0(180.0f, 240.0f);
-            v.x = func_0038D098(ang) * r;
-            v.y = func_0038D0B0(ang) * r;
-            v.z = 0.0f;
-            vec_add_ba(&v, &v, a0 + 0x10);
-            func_L01_0046B288(a, b, &v, 0x30005840, 0x7040, (n * 5 + 2) / 6);
+            position.x = func_0038D098(ang) * r;
+            position.y = func_0038D0B0(ang) * r;
+            position.z = 0.0f;
+            vec_add_ba(&position, &position, moby + 0x10);
+            func_L01_0046B288(a, b, &position, 0x30005840, 0x7040, (n * 5 + 2) / 6);
         }
     }
 }
@@ -123,56 +124,58 @@ extern f32 func_0038D0B0(f32);
 extern s32 func_0038DBD8(s32, s32, f32);
 extern s32 func_L01_00463378(void *, void *, void *, s32, s32, s32, s32, s32, s32);
 
-void func_L08_0039CB60(u8 *m) {
-    V_0039CB60 dir;
-    V_0039CB60 a;
-    V_0039CB60 b;
-    V_0039CB60 c;
+/* Death burst of the large splitting enemy: splash particles sent along its up axis, then sprays
+   of three-phase particles that fall, all tuned by a block of level globals. */
+void func_L08_0039CB60(u8 *moby) {
+    V_0039CB60 up;
+    V_0039CB60 position;
+    V_0039CB60 velocity;
+    V_0039CB60 end_velocity;
     s32 i;
     s32 j;
     s32 k;
 
-    dir = *(V_0039CB60 *)(m + 0xE0);
+    up = *(V_0039CB60 *)(moby + 0xE0);
     for (i = 0; i < D_L08_001DE03C; i++) {
         f32 s;
-        func_0038CF68(&a, &dir, func_003824E0(D_L08_001DE04C, D_L08_001DE050) * 0.020000001f);
-        func_003C4C18(&a, D_L08_001DE060 * 0.020000001f);
-        func_0038CF68(&b, &dir, D_L08_001DE040);
-        vec_add_ab(&b, &b, m + 0x10);
-        func_003C4C18(&b, D_L08_001DE05C);
+        func_0038CF68(&position, &up, func_003824E0(D_L08_001DE04C, D_L08_001DE050) * 0.020000001f);
+        func_003C4C18(&position, D_L08_001DE060 * 0.020000001f);
+        func_0038CF68(&velocity, &up, D_L08_001DE040);
+        vec_add_ab(&velocity, &velocity, moby + 0x10);
+        func_003C4C18(&velocity, D_L08_001DE05C);
         s = func_003824E0(D_L08_001DE054, D_L08_001DE058) * 210000.0f;
-        func_L01_004739D8(&b, &a, D_L08_001DE044, D_L08_001DE048, (func_00382498(0x78, 0xF0) * 5 + 2) / 6, 0, s);
+        func_L01_004739D8(&velocity, &position, D_L08_001DE044, D_L08_001DE048, (func_00382498(0x78, 0xF0) * 5 + 2) / 6, 0, s);
     }
     for (j = 0; j < D_L08_001DDFF0; j++) {
         f32 ang;
         f32 r;
         f32 z;
         f32 n;
-        a = *(V_0039CB60 *)(m + 0x10);
-        func_003C4C18(&a, D_L08_001DE00C);
-        a.z += 1.3f;
+        position = *(V_0039CB60 *)(moby + 0x10);
+        func_003C4C18(&position, D_L08_001DE00C);
+        position.z += 1.3f;
         ang = func_00382538();
         r = func_003824E0(D_L08_001DE01C, D_L08_001DE000);
         z = func_003824E0(D_L08_001DE004, D_L08_001DE008);
-        qzero(&b);
-        b.x += func_0038D098(ang) * (r * 0.020000001f);
-        b.y += func_0038D0B0(ang) * (r * 0.020000001f);
-        b.z += z * 0.020000001f;
-        c = b;
-        c.z -= func_003824E0(D_L08_001DDFFC * 0.7f, D_L08_001DDFFC * 1.3f) * 0.00040000002f * (f32)((D_L08_001DDFF4 * 5 + 2) / 6);
+        qzero(&velocity);
+        velocity.x += func_0038D098(ang) * (r * 0.020000001f);
+        velocity.y += func_0038D0B0(ang) * (r * 0.020000001f);
+        velocity.z += z * 0.020000001f;
+        end_velocity = velocity;
+        end_velocity.z -= func_003824E0(D_L08_001DDFFC * 0.7f, D_L08_001DDFFC * 1.3f) * 0.00040000002f * (f32)((D_L08_001DDFF4 * 5 + 2) / 6);
         for (k = 0; k < D_L08_001DE010; k++) {
             s32 c1;
             s32 c2;
             f32 f;
             f = func_003824E0(0.5f, 1.5f);
-            b.w = f * D_L08_001DE020;
-            c.w = f * D_L08_001DE024;
-            func_003C4C18(&a, D_L08_001DE014);
-            func_003C4C18(&c, D_L08_001DE018 * 0.020000001f);
+            velocity.w = f * D_L08_001DE020;
+            end_velocity.w = f * D_L08_001DE024;
+            func_003C4C18(&position, D_L08_001DE014);
+            func_003C4C18(&end_velocity, D_L08_001DE018 * 0.020000001f);
             c1 = func_0038DBD8(D_L08_001DE028, D_L08_001DE030, func_003824E0(0.0f, 1.0f));
             c2 = func_0038DBD8(D_L08_001DE02C, D_L08_001DE034, func_003824E0(0.0f, 1.0f));
             n = (f32)D_L08_001DDFF8;
-            func_L01_00463378(&a, &b, &c, c1, c2, (D_L08_001DE038 * 5 + 2) / 6, (D_L08_001DDFF4 * 5 + 2) / 6,
+            func_L01_00463378(&position, &velocity, &end_velocity, c1, c2, (D_L08_001DE038 * 5 + 2) / 6, (D_L08_001DDFF4 * 5 + 2) / 6,
                 (func_003824E0(n * 0.5f, n * 2.5f) * 5.0f + 2.0f) / 6.0f, -1);
         }
     }
@@ -188,23 +191,25 @@ extern f32 func_0038D098(f32);
 extern f32 func_0038D0B0(f32);
 extern void func_L01_0046B288(f32, f32, void *, s32, s32, s32);
 
-void func_L08_0039CF78(u8 *a0) {
-    f32 v[4];
-    f32 a;
-    f32 b;
-    f32 c;
-    f32 d;
-    s32 n;
-    a = func_00382538();
-    b = func_003824E0(0.0f, 1.0f);
-    c = func_003824E0(0.0f, 1.5f);
-    d = func_003824E0(1.5f, 7.0f);
-    n = func_00382498(0x8C, 0xE6);
-    v[0] = func_0038D098(a) * b;
-    v[1] = func_0038D0B0(a) * b;
-    v[2] = 0.0f;
-    vec_add_ba(v, v, a0 + 0x10);
-    v[2] = v[2] + 0.025f;
-    func_L01_0046B288(c, d, v, 0x38007040, 0x4040, n);
+/* Spawns one gas cloud puff at a random point within 1 unit of the moby; used every frame while
+   it dies. */
+void func_L08_0039CF78(u8 *moby) {
+    f32 position[4];
+    f32 angle;
+    f32 radius;
+    f32 start_size;
+    f32 end_size;
+    s32 lifetime;
+    angle = func_00382538();
+    radius = func_003824E0(0.0f, 1.0f);
+    start_size = func_003824E0(0.0f, 1.5f);
+    end_size = func_003824E0(1.5f, 7.0f);
+    lifetime = func_00382498(0x8C, 0xE6);
+    position[0] = func_0038D098(angle) * radius;
+    position[1] = func_0038D0B0(angle) * radius;
+    position[2] = 0.0f;
+    vec_add_ba(position, position, moby + 0x10);
+    position[2] = position[2] + 0.025f;
+    func_L01_0046B288(start_size, end_size, position, 0x38007040, 0x4040, lifetime);
 }
 /* localdecomp:end func_L08_0039CF78 */

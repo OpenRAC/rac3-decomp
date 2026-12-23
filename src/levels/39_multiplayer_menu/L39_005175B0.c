@@ -2,50 +2,52 @@
 
 /* localdecomp:start func_L39_005175B0 */
 typedef struct {
-    long f0;
-    u8 *f8;
+    long length;
+    u8 *content;
     u8 _pC[0xA];
     u8 f16;
-    u8 f17;
+    u8 extra_byte;
 } S_005175B0;
 
 extern s32 func_L39_00517780(void *, s32);
 
-/* ber_node_get_integer: Reads the value of an INTEGER node (up to 8 bytes, big endian, sign extended from the top bit) into *out. A node that is not an INTEGER gives 7, one longer than 8 bytes gives 9, and an empty one gives 0.
- * Parameters: p the node, out receives the value. Returns 0 or an error. */
+/* Reads the value of an INTEGER node (up to 8 bytes, big endian, sign-extended from the top bit)
+   into *out. A node that is not an INTEGER gives 7, one longer than 8 bytes gives 9, and an
+   empty one gives 0 with a value of 0. Parameters: node the node, out receives the value.
+   Returns 0 or an error. */
 s32 func_L39_005175B0(S_005175B0 *node, long *out) {
-    u32 n;
-    u8 *src;
-    u32 c;
+    u32 length;
+    u8 *source;
+    u32 first_byte;
     u32 i;
-    long v;
-    s32 r;
+    long value;
+    s32 err;
 
-    r = func_L39_00517780(node, 2);
-    if (r != 0) {
-        return r;
+    err = func_L39_00517780(node, 2);
+    if (err != 0) {
+        return err;
     }
     i = (node->f16 >> 2) & 1;
-    n = (s32)node->f0;
-    if (n == 0) {
+    length = (s32)node->length;
+    if (length == 0) {
         *out = 0;
         return 0;
     }
-    if (n > 8) {
+    if (length > 8) {
         return 9;
     }
-    src = node->f8;
+    source = node->content;
     if (i) {
-        c = node->f17;
+        first_byte = node->extra_byte;
     } else {
-        c = *src++;
+        first_byte = *source++;
     }
-    v = (c & 0x80) ? -0x100 : 0;
-    v |= c;
-    for (i = 1; i < n; i++) {
-        v = *src++ | (v << 8);
+    value = (first_byte & 0x80) ? -0x100 : 0;
+    value |= first_byte;
+    for (i = 1; i < length; i++) {
+        value = *source++ | (value << 8);
     }
-    *out = v;
+    *out = value;
     return 0;
 }
 /* localdecomp:end func_L39_005175B0 */

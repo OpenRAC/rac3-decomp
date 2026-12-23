@@ -27,16 +27,18 @@ extern void func_0013BED0(void);
 extern u32 D_001D8CE0;
 extern s32 D_001DA1F4[];
 extern s32 D_001D4B4C_003BBD20 __attribute__((section(".data")));
+/* Unloads the transition's sound banks except the first, waits for the sound system to finish
+   and clears D_001D4B4C. */
 void func_003BBD20(void) {
     u32 i;
-    s32 *p;
+    s32 *bank;
     func_0013CA20();
     i = 1;
     if (i < D_001D8CE0) {
-        p = D_001DA1F4;
+        bank = D_001DA1F4;
         do {
-            func_0013BF00(*p);
-            p++;
+            func_0013BF00(*bank);
+            bank++;
             i++;
         } while (i < D_001D8CE0);
     }

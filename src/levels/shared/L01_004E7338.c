@@ -332,12 +332,12 @@ typedef struct {
     f32 x,y,rx,ry,vx,vy;
     u8 pad338[0x368-0x338]; s16 mode;
     u8 pad36A[0x46C-0x36A]; u8 phase;
-    u8 pad46D[0x1250-0x46D]; u8 *hand0,*hand1;
+    u8 pad46D[0x1250-0x46D]; u8 *slot_moby,*slot_moby2;
     u8 pad1258[0x1410-0x1258];
     f32 spread,random;
     s32 bursts; s16 count; u16 flags;
-    u8 pad1420[0x25C0-0x1420]; u8 *body;
-    s32 state,pad25C8,control;
+    u8 pad1420[0x25C0-0x1420]; u8 *moby;
+    s32 state,pad25C8,state_type;
 } Hero_004E7338;
 typedef struct { u8 pad[0x320]; f32 outx,outy; u8 p328[0x36C-0x328]; f32 time0;
     u8 p370[0x3D0-0x370]; f32 outx1,outy1; u8 p3D8[0x41C-0x3D8]; f32 time1;
@@ -345,6 +345,9 @@ typedef struct { u8 pad[0x320]; f32 outx,outy; u8 p328[0x36C-0x328]; f32 time0;
 } Motion_004E7338;
 extern u8 D_001A4BE0[];
 extern Motion_004E7338 D_L01_002F4540;
+/* Per-frame extras for the hero: hides joint springs 4 and 5 while something is in item slot 1,
+   turns springs 4 to 7 from the values at +0x320 to +0x334 when any is noticeably nonzero, and
+   emits the pending bursts of particles from two points (22 and 23) of his moby. */
 void func_L01_004E7338(void)
 {
     extern s32 func_L01_004E9308(void);
@@ -355,53 +358,53 @@ void func_L01_004E7338(void)
     extern f32 func_003824E0(f32,f32);
     extern void func_L01_00467688(void *,void *,f32);
     vu0_q pos;
-    f32 x,y;
-    void *orient;
+    f32 tilt_a,tilt_b;
+    void *orientation;
     s32 i;
-    u8 *m;
-    if((*(Hero_004E7338 *)&D_001A4BE0).hand0) {
+    u8 *item;
+    if((*(Hero_004E7338 *)&D_001A4BE0).slot_moby) {
         D_L01_002F4540.time0=0.01f;
         D_L01_002F4540.time1=0.01f;
     }
-    m=(*(Hero_004E7338 *)&D_001A4BE0).hand0;
-    if(m && *(s16 *)(m+0xAA)==0xAD) *(f32 *)(m+0x2C)=*(f32 *)(*(u8 **)(m+0x24)+0x24)*0.9f;
-    m=(*(Hero_004E7338 *)&D_001A4BE0).hand1;
-    if(m && *(s16 *)(m+0xAA)==0xAD) *(f32 *)(m+0x2C)=*(f32 *)(*(u8 **)(m+0x24)+0x24)*0.9f;
+    item=(*(Hero_004E7338 *)&D_001A4BE0).slot_moby;
+    if(item && *(s16 *)(item+0xAA)==0xAD) *(f32 *)(item+0x2C)=*(f32 *)(*(u8 **)(item+0x24)+0x24)*0.9f;
+    item=(*(Hero_004E7338 *)&D_001A4BE0).slot_moby2;
+    if(item && *(s16 *)(item+0xAA)==0xAD) *(f32 *)(item+0x2C)=*(f32 *)(*(u8 **)(item+0x24)+0x24)*0.9f;
     if(func_L01_004E9308()) return;
     if(fabs_asm((*(Hero_004E7338 *)&D_001A4BE0).x)>0.015f || fabs_asm((*(Hero_004E7338 *)&D_001A4BE0).y)>0.015f || fabs_asm((*(Hero_004E7338 *)&D_001A4BE0).rx)>0.017453292f ||
        fabs_asm((*(Hero_004E7338 *)&D_001A4BE0).ry)>0.017453292f || fabs_asm((*(Hero_004E7338 *)&D_001A4BE0).vx)>0.017453292f || fabs_asm((*(Hero_004E7338 *)&D_001A4BE0).vy)>0.017453292f) {
         if((*(Hero_004E7338 *)&D_001A4BE0).mode!=1) {
-            Motion_004E7338 *d=&D_L01_002F4540;
-            d->outy=-(*(Hero_004E7338 *)&D_001A4BE0).rx;
-            d->outy1=-(*(Hero_004E7338 *)&D_001A4BE0).ry;
-            x=func_0038D160(0.2f,(*(Hero_004E7338 *)&D_001A4BE0).x)*1.2f;
-            y=-func_0038D160(0.2f,(*(Hero_004E7338 *)&D_001A4BE0).y)*1.2f;
-            if(x>0.7853982f)x=0.7853982f;
-            if(x<-0.17453292f)x=-0.17453292f;
-            if(y>0.17453292f)y=0.17453292f;
-            if(y<-0.7853982f)y=-0.7853982f;
-            d->target0=x;
-            d->target1=y;
-            d->outx=-func_0038DB00((*(Hero_004E7338 *)&D_001A4BE0).vx,-x);
-            d->outx1=-func_0038DB00((*(Hero_004E7338 *)&D_001A4BE0).vy,-y);
+            Motion_004E7338 *springs=&D_L01_002F4540;
+            springs->outy=-(*(Hero_004E7338 *)&D_001A4BE0).rx;
+            springs->outy1=-(*(Hero_004E7338 *)&D_001A4BE0).ry;
+            tilt_a=func_0038D160(0.2f,(*(Hero_004E7338 *)&D_001A4BE0).x)*1.2f;
+            tilt_b=-func_0038D160(0.2f,(*(Hero_004E7338 *)&D_001A4BE0).y)*1.2f;
+            if(tilt_a>0.7853982f)tilt_a=0.7853982f;
+            if(tilt_a<-0.17453292f)tilt_a=-0.17453292f;
+            if(tilt_b>0.17453292f)tilt_b=0.17453292f;
+            if(tilt_b<-0.7853982f)tilt_b=-0.7853982f;
+            springs->target0=tilt_a;
+            springs->target1=tilt_b;
+            springs->outx=-func_0038DB00((*(Hero_004E7338 *)&D_001A4BE0).vx,-tilt_a);
+            springs->outx1=-func_0038DB00((*(Hero_004E7338 *)&D_001A4BE0).vy,-tilt_b);
         }
     }
     if(!((*(Hero_004E7338 *)&D_001A4BE0).flags&0x80)) {
     if((*(Hero_004E7338 *)&D_001A4BE0).state==3) func_L01_00510CA0(0.021f,1,0.002f,2,1,0);
-    if((*(Hero_004E7338 *)&D_001A4BE0).control==4 && (*(Hero_004E7338 *)&D_001A4BE0).phase && (*(Hero_004E7338 *)&D_001A4BE0).phase<10) func_L01_00510CA0(0.016f,1,0.002f,2,0,1);
+    if((*(Hero_004E7338 *)&D_001A4BE0).state_type==4 && (*(Hero_004E7338 *)&D_001A4BE0).phase && (*(Hero_004E7338 *)&D_001A4BE0).phase<10) func_L01_00510CA0(0.016f,1,0.002f,2,0,1);
     if((*(Hero_004E7338 *)&D_001A4BE0).bursts>0 && (*(Hero_004E7338 *)&D_001A4BE0).count) {
-        orient=0;
-        if((*(Hero_004E7338 *)&D_001A4BE0).flags&1)orient=(*(Hero_004E7338 *)&D_001A4BE0).body+0xC0;
+        orientation=0;
+        if((*(Hero_004E7338 *)&D_001A4BE0).flags&1)orientation=(*(Hero_004E7338 *)&D_001A4BE0).moby+0xC0;
         (*(Hero_004E7338 *)&D_001A4BE0).bursts--;
-        func_003C2F58((*(Hero_004E7338 *)&D_001A4BE0).body,22,&pos);
+        func_003C2F58((*(Hero_004E7338 *)&D_001A4BE0).moby,22,&pos);
         for(i=0;i<(*(Hero_004E7338 *)&D_001A4BE0).count;i++) {
-            f32 r=func_003824E0(-(*(Hero_004E7338 *)&D_001A4BE0).random,(*(Hero_004E7338 *)&D_001A4BE0).random);
-            func_L01_00467688(&pos,orient,(*(Hero_004E7338 *)&D_001A4BE0).spread+r);
+            f32 jitter=func_003824E0(-(*(Hero_004E7338 *)&D_001A4BE0).random,(*(Hero_004E7338 *)&D_001A4BE0).random);
+            func_L01_00467688(&pos,orientation,(*(Hero_004E7338 *)&D_001A4BE0).spread+jitter);
         }
-        func_003C2F58((*(Hero_004E7338 *)&D_001A4BE0).body,23,&pos);
+        func_003C2F58((*(Hero_004E7338 *)&D_001A4BE0).moby,23,&pos);
         for(i=0;i<(*(Hero_004E7338 *)&D_001A4BE0).count;i++) {
-            f32 r=func_003824E0(-(*(Hero_004E7338 *)&D_001A4BE0).random,(*(Hero_004E7338 *)&D_001A4BE0).random);
-            func_L01_00467688(&pos,orient,(*(Hero_004E7338 *)&D_001A4BE0).spread+r);
+            f32 jitter=func_003824E0(-(*(Hero_004E7338 *)&D_001A4BE0).random,(*(Hero_004E7338 *)&D_001A4BE0).random);
+            func_L01_00467688(&pos,orientation,(*(Hero_004E7338 *)&D_001A4BE0).spread+jitter);
         }
     }
     } else {(*(Hero_004E7338 *)&D_001A4BE0).bursts=0;}
@@ -521,6 +524,7 @@ void func_L01_004E7780(void) {
 extern void func_L01_004ED658(void);
 extern u8 D_001A71C4[];
 
+/* Ends the disguise: if the body kind is 3, puts Ratchet's own moby back. */
 void func_L01_004E7C88(void) {
     if (D_001A71C4[0] == 3) {
         ((void (*)(s32))func_L01_004ED658)(0);
@@ -748,43 +752,43 @@ void func_L01_004E7CB8(void) {
 /* func_L02_004BDFD8 with the second hero mode (0x25E4 == 1) */
 
 typedef struct {
-    vu0_v4 v0;
-    vu0_v4 v10;
+    vu0_v4 hang_point;
+    vu0_v4 lip_point;
     u8 pad20[4];
-    f32 f24;
-    s32 f28;
+    f32 wall_yaw;
+    s32 found;
     u8 pad2C[8];
-    s32 f34;
-    void *f38;
+    s32 flags;
+    void *moby;
 } Out_004E8318;
 
 typedef struct {
-    vu0_v4 v0;
+    vu0_v4 forward;
     u8 pad10[0x10];
-    vu0_v4 v20;
+    vu0_v4 up;
     u8 pad30[0xF0 - 0x30];
-    vu0_v4 vF0;
+    vu0_v4 intended_vel;
     u8 pad100[0x1D0 - 0x100];
-    s16 h1D0;
+    s16 no_grab_timer;
     u8 pad1D2[0x284 - 0x1D2];
-    f32 f284;
+    f32 radius;
     u8 pad288[0x2E0 - 0x288];
-    vu0_v4 v2E0;
+    vu0_v4 down;
     u8 pad2F0[0x33C - 0x2F0];
     f32 f33C;
     u8 pad340[0x46E - 0x340];
-    u8 b46E;
+    u8 jump_past_apex;
     u8 pad46F[0x500 - 0x46F];
-    Out_004E8318 out500;
+    Out_004E8318 ledge;
     u8 pad540[0xC18 - 0x540];
-    f32 fC18;
+    f32 anim_frame;
     u8 padC1C[0x25C0 - 0xC1C];
-    void *p25C0;
-    s32 w25C4;
+    void *moby;
+    s32 state;
     u8 pad25C8[4];
-    s32 w25CC;
+    s32 state_type;
     u8 pad25D0[0x25E4 - 0x25D0];
-    u8 b25E4;
+    u8 body_kind;
 } G_004E8318;
 
 typedef struct {
@@ -835,101 +839,105 @@ static __inline__ void subi_ab_004E8318(void *a, void *b) {
     __asm__("sqc2 %1, %0" : "=m"(*(vu0_v4 *)a) : "j"(qa));
 }
 
-s32 func_L01_004E8318(vu0_v4 *pos, void *arg1, Out_004E8318 *out) {
-    G_004E8318 *g;
-    s32 flag;
+/* Looks for a ledge the hero can grab in front of pos: probes down for a flat enough top, checks
+   its height and that the way up is clear, finds the wall face below it, then slides sideways
+   until there is room. Returns 1 and fills out (hang point, lip point, wall yaw) when found;
+   moving objects count only if marked grabbable. */
+s32 func_L01_004E8318(vu0_v4 *pos, void *rotation, Out_004E8318 *out) {
+    G_004E8318 *hero;
+    s32 can_grab;
     s32 i;
     s32 j;
     s32 hit;
-    s32 r;
-    s32 ok;
-    void *obj;
-    u8 *m;
-    u8 *c;
-    f32 lo;
-    f32 up;
-    f32 h;
-    f32 w;
-    f32 z;
+    s32 material;
+    s32 grabbable;
+    void *found_moby;
+    u8 *damage_record;
+    u8 *collision;
+    f32 wall_probe_drop;
+    f32 reach_up;
+    f32 reach_down;
+    f32 min_height;
+    f32 hang_offset;
     f32 step;
-    f32 lim;
-    f32 sc;
-    f32 half;
+    f32 slide_limit;
+    f32 forward_reach;
+    f32 wall_offset;
     f32 ang;
 
     if (out != 0) {
-        out->f28 = 0;
+        out->found = 0;
     }
-    if (D_001A4BE0_004E8318.h1D0 != 0) {
+    if (D_001A4BE0_004E8318.no_grab_timer != 0) {
         return 0;
     }
-    flag = 0;
-    if (D_001A4BE0_004E8318.b25E4 == 0) {
-        if ((D_001A4BE0_004E8318.w25CC == 4 &&
-             (D_001A4BE0_004E8318.b46E != 0 || func_L01_005114B0(&D_001A4BE0_004E8318.vF0) < 0.0700000077f)) ||
-            D_001A4BE0_004E8318.w25CC == 2 || D_001A4BE0_004E8318.w25C4 == 8 || D_001A4BE0_004E8318.w25C4 == 0x19 ||
-            D_001A4BE0_004E8318.w25C4 == 0x1A) {
-            flag = 1;
+    can_grab = 0;
+    if (D_001A4BE0_004E8318.body_kind == 0) {
+        if ((D_001A4BE0_004E8318.state_type == 4 &&
+             (D_001A4BE0_004E8318.jump_past_apex != 0 || func_L01_005114B0(&D_001A4BE0_004E8318.intended_vel) < 0.0700000077f)) ||
+            D_001A4BE0_004E8318.state_type == 2 || D_001A4BE0_004E8318.state == 8 || D_001A4BE0_004E8318.state == 0x19 ||
+            D_001A4BE0_004E8318.state == 0x1A) {
+            can_grab = 1;
         }
-        if (D_001A4BE0_004E8318.w25C4 == 0xE && D_001A4BE0_004E8318.fC18 < 37.0f) {
-            flag = 0;
-        }
-    }
-    if (D_001A4BE0_004E8318.b25E4 == 1) {
-        if ((D_001A4BE0_004E8318.w25CC == 4 && D_001A4BE0_004E8318.b46E != 0) || D_001A4BE0_004E8318.w25CC == 2 ||
-            D_001A4BE0_004E8318.w25C4 == 0x4B || D_001A4BE0_004E8318.w25C4 == 0x49 || D_001A4BE0_004E8318.w25C4 == 0x4A) {
-            flag = 1;
+        if (D_001A4BE0_004E8318.state == 0xE && D_001A4BE0_004E8318.anim_frame < 37.0f) {
+            can_grab = 0;
         }
     }
-    if (out != &D_001A4BE0_004E8318.out500) {
-        flag = 1;
+    if (D_001A4BE0_004E8318.body_kind == 1) {
+        if ((D_001A4BE0_004E8318.state_type == 4 && D_001A4BE0_004E8318.jump_past_apex != 0) || D_001A4BE0_004E8318.state_type == 2 ||
+            D_001A4BE0_004E8318.state == 0x4B || D_001A4BE0_004E8318.state == 0x49 || D_001A4BE0_004E8318.state == 0x4A) {
+            can_grab = 1;
+        }
     }
-    if (flag != 0) {
-        g = &D_001A4BE0_004E8318;
-        lo = -0.7f;
-        sc = 0.3f;
-        up = 1.5f;
-        h = 1.15f;
-        z = -1.43f;
-        w = 1.8f;
-        half = 0.5f;
-        if (g->b25E4 == 1) {
-            h = 0.7f;
-            lo = -0.4f;
-            sc = 0.25f;
-            w = h;
-            up = 0.725f;
-            z = -0.71f;
-            half = 0.32f;
+    if (out != &D_001A4BE0_004E8318.ledge) {
+        can_grab = 1;
+    }
+    if (can_grab != 0) {
+        hero = &D_001A4BE0_004E8318;
+        wall_probe_drop = -0.7f;
+        forward_reach = 0.3f;
+        reach_up = 1.5f;
+        reach_down = 1.15f;
+        hang_offset = -1.43f;
+        min_height = 1.8f;
+        wall_offset = 0.5f;
+        if (hero->body_kind == 1) {
+            reach_down = 0.7f;
+            wall_probe_drop = -0.4f;
+            forward_reach = 0.25f;
+            min_height = reach_down;
+            reach_up = 0.725f;
+            hang_offset = -0.71f;
+            wall_offset = 0.32f;
         }
         {
-            vu0_v4 v0;
-            vu0_v4 v10;
-            vu0_v4 v20;
-            vu0_v4 t30;
-            vu0_v4 t40;
-            vu0_v4 d50;
-            vu0_v4 v60;
-            vu0_v4 v70;
-            vu0_v4 v80;
-            vu0_v4 v90;
-            vu0_v4 vA0;
+            vu0_v4 start;
+            vu0_v4 probe_top;
+            vu0_v4 probe_bottom;
+            vu0_v4 forward_step;
+            vu0_v4 tmp;
+            vu0_v4 to_lip;
+            vu0_v4 lip;
+            vu0_v4 above_lip;
+            vu0_v4 behind_lip;
+            vu0_v4 wall_from;
+            vu0_v4 rise_step;
 
-            vcopy_004E8318(&v0, pos);
-            func_0038CF68(&t40, &g->v0, g->f284);
-            vec_add_ba(&v0, &v0, &t40);
-            func_0038CF68(&t40, &g->v20, up + 0.15f);
-            vec_add_ba(&v10, &v0, &t40);
-            func_0038CF68(&t40, &g->v20, -h);
-            vec_add_ab(&v20, &v0, &t40);
+            vcopy_004E8318(&start, pos);
+            func_0038CF68(&tmp, &hero->forward, hero->radius);
+            vec_add_ba(&start, &start, &tmp);
+            func_0038CF68(&tmp, &hero->up, reach_up + 0.15f);
+            vec_add_ba(&probe_top, &start, &tmp);
+            func_0038CF68(&tmp, &hero->up, -reach_down);
+            vec_add_ab(&probe_bottom, &start, &tmp);
             hit = 0;
-            func_0038CF68(&t30, &g->v0, sc * 0.25f);
+            func_0038CF68(&forward_step, &hero->forward, forward_reach * 0.25f);
             for (i = 0; i < 4; i++) {
-                addi_ab_004E8318(&v10, &t30);
-                addi_ab_004E8318(&v20, &t30);
-                if (func_003D3CB0(&v10, &v20, 4, D_001A4BE0_004E8318.p25C0, 0) != 0) {
-                    r = func_003D5630();
-                    if (r != 9 && r != 12 && r != 0 &&
+                addi_ab_004E8318(&probe_top, &forward_step);
+                addi_ab_004E8318(&probe_bottom, &forward_step);
+                if (func_003D3CB0(&probe_top, &probe_bottom, 4, D_001A4BE0_004E8318.moby, 0) != 0) {
+                    material = func_003D5630();
+                    if (material != 9 && material != 12 && material != 0 &&
                         func_L01_00511848(&D_L01_001EAA00_004E8318.v40) < 0.349065840f) {
                         hit = 1;
                     }
@@ -938,120 +946,120 @@ s32 func_L01_004E8318(vu0_v4 *pos, void *arg1, Out_004E8318 *out) {
                     break;
                 }
             }
-            obj = 0;
+            found_moby = 0;
             if (hit) {
-                f32 d;
+                f32 rise;
 
                 if (D_L01_001EAA00_004E8318.f18 != 0) {
-                    ok = 0;
-                    m = func_00382348(D_L01_001EAA00_004E8318.f18);
-                    c = func_003C4D58(D_L01_001EAA00_004E8318.f18);
-                    if (m != 0 && (*(u16 *)(m + 0x1E) & 1)) {
-                        ok = 1;
-                    } else if (c != 0) {
-                        ok = *(s32 *)(c + 0x3C) & 1;
+                    grabbable = 0;
+                    damage_record = func_00382348(D_L01_001EAA00_004E8318.f18);
+                    collision = func_003C4D58(D_L01_001EAA00_004E8318.f18);
+                    if (damage_record != 0 && (*(u16 *)(damage_record + 0x1E) & 1)) {
+                        grabbable = 1;
+                    } else if (collision != 0) {
+                        grabbable = *(s32 *)(collision + 0x3C) & 1;
                     }
-                    if (!ok) {
+                    if (!grabbable) {
                         return 0;
                     }
-                    obj = D_L01_001EAA00_004E8318.f18;
+                    found_moby = D_L01_001EAA00_004E8318.f18;
                 }
                 if (out != 0) {
-                    out->f38 = D_L01_001EAA00_004E8318.f18;
+                    out->moby = D_L01_001EAA00_004E8318.f18;
                 }
-                vcopy_004E8318(&v60, &D_L01_001EAA00_004E8318.v20);
-                vec_sub_ba(&d50, &v60, pos);
-                if (up < func_L01_005114B0(&d50)) {
+                vcopy_004E8318(&lip, &D_L01_001EAA00_004E8318.v20);
+                vec_sub_ba(&to_lip, &lip, pos);
+                if (reach_up < func_L01_005114B0(&to_lip)) {
                     return 0;
                 }
-                func_0038CF68(&v70, &D_001A4BE0_004E8318.v20, 0.005f);
-                addi_ab_004E8318(&v70, &v60);
-                func_0038CF68(&v80, &D_001A4BE0_004E8318.v0, -1.0f);
-                addi_ab_004E8318(&v80, &v70);
-                if (func_003D3CB0(&v80, &v70, 2, D_001A4BE0_004E8318.p25C0, 0) != 0 &&
-                    (D_L01_001EAA00_004E8318.f18 == 0 || D_L01_001EAA00_004E8318.f18 != obj)) {
+                func_0038CF68(&above_lip, &D_001A4BE0_004E8318.up, 0.005f);
+                addi_ab_004E8318(&above_lip, &lip);
+                func_0038CF68(&behind_lip, &D_001A4BE0_004E8318.forward, -1.0f);
+                addi_ab_004E8318(&behind_lip, &above_lip);
+                if (func_003D3CB0(&behind_lip, &above_lip, 2, D_001A4BE0_004E8318.moby, 0) != 0 &&
+                    (D_L01_001EAA00_004E8318.f18 == 0 || D_L01_001EAA00_004E8318.f18 != found_moby)) {
                     return 0;
                 }
                 if (out != 0) {
-                    func_0038CF68(&v90, &D_001A4BE0_004E8318.v20, 0.6f);
-                    addi_ab_004E8318(&v90, &v60);
-                    if (func_L01_003FB640(&v90, 4, D_001A4BE0_004E8318.p25C0, 0.45f) != 0) {
-                        out->f34 |= 1;
+                    func_0038CF68(&wall_from, &D_001A4BE0_004E8318.up, 0.6f);
+                    addi_ab_004E8318(&wall_from, &lip);
+                    if (func_L01_003FB640(&wall_from, 4, D_001A4BE0_004E8318.moby, 0.45f) != 0) {
+                        out->flags |= 1;
                     } else {
-                        out->f34 &= ~1;
+                        out->flags &= ~1;
                     }
                 }
-                d = func_L01_005114B0(&d50);
-                if (d + D_001A4BE0_004E8318.f33C < w) {
+                rise = func_L01_005114B0(&to_lip);
+                if (rise + D_001A4BE0_004E8318.f33C < min_height) {
                     return 0;
                 }
-                if (d < 0.5f) {
+                if (rise < 0.5f) {
                     return 0;
                 }
                 {
-                    vu0_v4 vB0 = {1.0f, 0.0f, lo};
-                    vu0_v4 vC0;
-                    vu0_v4 vD0;
-                    vu0_v4 vE0;
-                    vu0_v4 vF0;
-                    vu0_v4 v100;
-                    vu0_v4 v110;
-                    vu0_v4 v120;
-                    vu0_v4 v130;
+                    vu0_v4 wall_to = {1.0f, 0.0f, wall_probe_drop};
+                    vu0_v4 wall_normal;
+                    vu0_v4 line_to;
+                    vu0_v4 line_from;
+                    vu0_v4 from_offset;
+                    vu0_v4 to_offset;
+                    vu0_v4 side;
+                    vu0_v4 lip_point;
+                    vu0_v4 wall_step;
                     s32 found;
-                    f32 t;
+                    f32 slid;
 
-                    func_0038D000(&vB0, &vB0, &D_001A4BE0_004E8318.v0);
+                    func_0038D000(&wall_to, &wall_to, &D_001A4BE0_004E8318.forward);
                     found = 0;
-                    vec_add_ba(&vB0, &vB0, &v60);
-                    vec_sub_ab(&v90, pos, &vB0);
-                    func_L01_00511508(&v90, &v90, 0.0f);
-                    addi_ab_004E8318(&v90, &vB0);
-                    func_0038CF68(&vA0, &D_001A4BE0_004E8318.v20, -lo / 5.0f);
+                    vec_add_ba(&wall_to, &wall_to, &lip);
+                    vec_sub_ab(&wall_from, pos, &wall_to);
+                    func_L01_00511508(&wall_from, &wall_from, 0.0f);
+                    addi_ab_004E8318(&wall_from, &wall_to);
+                    func_0038CF68(&rise_step, &D_001A4BE0_004E8318.up, -wall_probe_drop / 5.0f);
                     for (j = 0; j < 5; j++) {
-                        if (func_003D3CB0(&v90, &vB0, 2, 0, 0) != 0) {
-                            func_0038CF68(&vC0, &D_L01_001EAA00_004E8318.v40, 1.0f);
+                        if (func_003D3CB0(&wall_from, &wall_to, 2, 0, 0) != 0) {
+                            func_0038CF68(&wall_normal, &D_L01_001EAA00_004E8318.v40, 1.0f);
                             found = 1;
-                            func_L01_00511508(&vC0, &vC0, 0.0f);
+                            func_L01_00511508(&wall_normal, &wall_normal, 0.0f);
                             break;
                         }
-                        addi_ab_004E8318(&v90, &vA0);
-                        addi_ab_004E8318(&vB0, &vA0);
+                        addi_ab_004E8318(&wall_from, &rise_step);
+                        addi_ab_004E8318(&wall_to, &rise_step);
                     }
                     if (!found) {
                         return 0;
                     }
-                    if (!(func_0038CE68(&D_001A4BE0_004E8318.v0, &vC0) < func_0038D098(1.13446403f))) {
+                    if (!(func_0038CE68(&D_001A4BE0_004E8318.forward, &wall_normal) < func_0038D098(1.13446403f))) {
                         return 0;
                     }
-                    vcopy_004E8318(&v120, &v60);
+                    vcopy_004E8318(&lip_point, &lip);
                     step = 0.03f;
-                    func_0038CF68(&v110, &D_001A4BE0_004E8318.v2E0, -0.05f);
-                    func_0038CF68(&v100, &vC0, step);
-                    lim = 2.4f;
-                    t = 0.0f;
-                    vec_add_ba(&vF0, &v100, &v110);
-                    subi_ab_004E8318(&v100, &v110);
-                    vec_add_ab(&vD0, &v120, &v100);
-                    vec_add_ab(&vE0, &v120, &vF0);
+                    func_0038CF68(&side, &D_001A4BE0_004E8318.down, -0.05f);
+                    func_0038CF68(&to_offset, &wall_normal, step);
+                    slide_limit = 2.4f;
+                    slid = 0.0f;
+                    vec_add_ba(&from_offset, &to_offset, &side);
+                    subi_ab_004E8318(&to_offset, &side);
+                    vec_add_ab(&line_to, &lip_point, &to_offset);
+                    vec_add_ab(&line_from, &lip_point, &from_offset);
                     do {
-                        if (func_003D3CB0(&vE0, &vD0, 4, D_001A4BE0_004E8318.p25C0, 0) == 0) {
+                        if (func_003D3CB0(&line_from, &line_to, 4, D_001A4BE0_004E8318.moby, 0) == 0) {
                             if (out != 0) {
-                                vcopy_004E8318(&out->v10, &v120);
-                                func_0038CF68(&v130, &vC0, half);
-                                func_0038CF68(&out->v0, &D_001A4BE0_004E8318.v2E0, -z);
-                                vec_add_ba(&out->v0, &v130, &out->v0);
-                                vec_add_ab(&out->v0, &out->v10, &out->v0);
-                                out->f24 = func_0038D160(vC0.x, vC0.y);
-                                out->f28 = 1;
+                                vcopy_004E8318(&out->lip_point, &lip_point);
+                                func_0038CF68(&wall_step, &wall_normal, wall_offset);
+                                func_0038CF68(&out->hang_point, &D_001A4BE0_004E8318.down, -hang_offset);
+                                vec_add_ba(&out->hang_point, &wall_step, &out->hang_point);
+                                vec_add_ab(&out->hang_point, &out->lip_point, &out->hang_point);
+                                out->wall_yaw = func_0038D160(wall_normal.x, wall_normal.y);
+                                out->found = 1;
                             }
                             return 1;
                         }
-                        t += step;
-                        vcopy_004E8318(&v120, &D_L01_001EAA00_004E8318.v20);
-                        vec_add_ab(&vE0, &v120, &vF0);
-                        vec_add_ab(&vD0, &v120, &v100);
-                    } while (t < lim);
+                        slid += step;
+                        vcopy_004E8318(&lip_point, &D_L01_001EAA00_004E8318.v20);
+                        vec_add_ab(&line_from, &lip_point, &from_offset);
+                        vec_add_ab(&line_to, &lip_point, &to_offset);
+                    } while (slid < slide_limit);
                 }
             }
         }

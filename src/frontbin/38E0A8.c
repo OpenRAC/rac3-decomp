@@ -17,16 +17,18 @@ extern void (*D_00226A00[])(s32);
 
 
 /* localdecomp:start func_0038E0A8 */
-s32 func_0038E0A8(u8 *p, s32 off, s32 *out) {
-    u8 *q = p + off;
-    s32 r = 0;
-    s32 b = q[0];
-    *out = b;
-    if (b & 0x80) {
-        r = 1;
-        *out = (((b & 0x7F) << 8) | q[1]) + 0x7F;
+/* Reads one character code from str at index into code. Bytes below 0x80 are the code itself;
+   otherwise the code takes two bytes. Returns the number of extra bytes used (0 or 1). */
+s32 func_0038E0A8(u8 *str, s32 index, s32 *code) {
+    u8 *at = str + index;
+    s32 extra = 0;
+    s32 first_byte = at[0];
+    *code = first_byte;
+    if (first_byte & 0x80) {
+        extra = 1;
+        *code = (((first_byte & 0x7F) << 8) | at[1]) + 0x7F;
     }
-    return r;
+    return extra;
 }
 /* localdecomp:end func_0038E0A8 */
 
@@ -39,6 +41,7 @@ extern u8 D_00144440[];
 extern u8 D_0014A240[];
 extern u8 D_0014A840[];
 
+/* Registers font 0 and font 1 from their fixed data and selects font 0. */
 void func_0038E0E8(void) {
     func_0038DE18(0, D_00144440, D_00143E40);
     func_0038DE18(1, D_0014A840, D_0014A240);

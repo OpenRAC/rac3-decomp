@@ -30,71 +30,74 @@ extern void func_L01_0044E740(void *);
 extern void func_003C2880(void *);
 extern void func_L01_0040E388(void *);
 
-void func_L39_00644448(u8 *a0, s32 a1, s32 a2) {
-    s32 prev;
-    s32 v;
+/* Empties one of the hero's item slots: marks it leaving, calls the item moby's update once,
+   clears the slot and deletes its mobys (the second moby of slot 3 is kept). The last argument
+   is stored at the slot's +0x464, probably a time. */
+void func_L39_00644448(u8 *hero, s32 slot_index, s32 remove_time) {
+    s32 previous_item;
+    s32 item_id;
 
-    ((V_00644448 *)(a0 + a1 * 0x50))->x14 = a2;
-    prev = ((V_00644448 *)(a0 + a1 * 0x50))->x28;
-    if (((V_00644448 *)(a0 + a1 * 0x50))->x24 != 3) {
-        Obj_00644448 *obj = ((V_00644448 *)(a0 + a1 * 0x50))->obj;
-        ((V_00644448 *)(a0 + a1 * 0x50))->x24 = 3;
+    ((V_00644448 *)(hero + slot_index * 0x50))->x14 = remove_time;
+    previous_item = ((V_00644448 *)(hero + slot_index * 0x50))->x28;
+    if (((V_00644448 *)(hero + slot_index * 0x50))->x24 != 3) {
+        Obj_00644448 *obj = ((V_00644448 *)(hero + slot_index * 0x50))->obj;
+        ((V_00644448 *)(hero + slot_index * 0x50))->x24 = 3;
         if (obj != 0) {
             if (obj->type20 != 0xFE) {
                 if (obj->type20 != 0xFD) {
-                    void (*fn)(Obj_00644448 *) = *(void (**)(Obj_00644448 *))((u8 *)obj + 0x64);
-                    if (fn != 0) {
-                        fn(obj);
+                    void (*update)(Obj_00644448 *) = *(void (**)(Obj_00644448 *))((u8 *)obj + 0x64);
+                    if (update != 0) {
+                        update(obj);
                     }
                 }
             }
         }
     }
-    ((V_00644448 *)(a0 + a1 * 0x50))->x24 = 0;
-    ((V_00644448 *)(a0 + a1 * 0x50))->x28 = 0;
-    ((V_00644448 *)(a0 + a1 * 0x50))->b8 = 0;
-    if (a0[0x1A14] != 0) {
-        if (a1 == 0) {
-            *(s16 *)(a0 + 0x1DAC) = 0;
+    ((V_00644448 *)(hero + slot_index * 0x50))->x24 = 0;
+    ((V_00644448 *)(hero + slot_index * 0x50))->x28 = 0;
+    ((V_00644448 *)(hero + slot_index * 0x50))->b8 = 0;
+    if (hero[0x1A14] != 0) {
+        if (slot_index == 0) {
+            *(s16 *)(hero + 0x1DAC) = 0;
         }
     }
-    if (((V_00644448 *)(a0 + a1 * 0x50))->obj != 0) {
-        if (func_L39_0063BDE0(a0, ((V_00644448 *)(a0 + a1 * 0x50))->obj) != 0) {
-            ((V_00644448 *)(a0 + a1 * 0x50))->b1A = 0;
-            func_L01_0044E740(a0 + 0x1780);
+    if (((V_00644448 *)(hero + slot_index * 0x50))->obj != 0) {
+        if (func_L39_0063BDE0(hero, ((V_00644448 *)(hero + slot_index * 0x50))->obj) != 0) {
+            ((V_00644448 *)(hero + slot_index * 0x50))->b1A = 0;
+            func_L01_0044E740(hero + 0x1780);
         }
-        func_003C2880(((V_00644448 *)(a0 + a1 * 0x50))->obj);
-        ((V_00644448 *)(a0 + a1 * 0x50))->obj = 0;
+        func_003C2880(((V_00644448 *)(hero + slot_index * 0x50))->obj);
+        ((V_00644448 *)(hero + slot_index * 0x50))->obj = 0;
     }
-    if (((V_00644448 *)(a0 + a1 * 0x50))->obj2 != 0) {
-        if (a1 != 3) {
-            func_003C2880(((V_00644448 *)(a0 + a1 * 0x50))->obj2);
-            ((V_00644448 *)(a0 + a1 * 0x50))->obj2 = 0;
+    if (((V_00644448 *)(hero + slot_index * 0x50))->obj2 != 0) {
+        if (slot_index != 3) {
+            func_003C2880(((V_00644448 *)(hero + slot_index * 0x50))->obj2);
+            ((V_00644448 *)(hero + slot_index * 0x50))->obj2 = 0;
         }
     }
-    if (a1 == 0) {
+    if (slot_index == 0) {
         s32 hit;
-        v = prev;
-        if (v == -1) {
+        item_id = previous_item;
+        if (item_id == -1) {
             s32 t = -1;
-            if (((V_00644448 *)a0)->x24 == 2) {
-                t = ((V_00644448 *)a0)->x28;
+            if (((V_00644448 *)hero)->x24 == 2) {
+                t = ((V_00644448 *)hero)->x28;
             }
-            v = t;
+            item_id = t;
         }
-        if (v == 6 || v == 0xC) {
+        if (item_id == 6 || item_id == 0xC) {
             hit = 1;
         } else {
             hit = 0;
         }
         if (hit) {
-            func_L01_0040E388(a0 + 0xF10);
+            func_L01_0040E388(hero + 0xF10);
             return;
         }
     }
-    if (a1 == 1) {
-        func_L01_0040E388(a0 + 0xA40);
-        func_L01_0040E388(a0 + 0xAF0);
+    if (slot_index == 1) {
+        func_L01_0040E388(hero + 0xA40);
+        func_L01_0040E388(hero + 0xAF0);
     }
 }
 /* localdecomp:end func_L39_00644448 */

@@ -35,39 +35,42 @@ f32 func_0038CF38();
 void func_L03_0032D640(void *arg0, void *arg1);
 s32 func_L03_0032D598(void *arg0, u8 *arg1);
 
-s32 func_L03_0032D348(void *a, s32 c) {
-    S_0032D348 *o = *(S_0032D348 **)((char *)a + 0x68);
-    s32 flag = o->cnt[c] < 1;
-    s32 r = 0;
-    u8 *far = 0, *near = 0;
-    f32 mx = -1.0f, mn = 10000000.0f;
-    u16 *cur = D_L03_0021C620[o->idx[c]];
-    while ((o->idx[c] & 0xFF) != 0xFF && D_L03_001DF9D8 >= o->idx[c] && cur != 0 &&
-           ((s16)cur[-1] >= 0 || cur == D_L03_0021C620[o->idx[c]])) {
-        u8 *buf = D_L03_001DF99C + ((*cur & 0x7FFF) << 8);
-        u8 *q;
-        f32 d;
-        if (buf == 0) break;
-        if (buf[0x20] >= 4) {
-            q = func_L03_0032F6A8(buf);
-            if (q[0x1D] == c) {
-                r = 1;
-                if (q[0x1C] != 3) {
-                    d = func_0038CF38(buf + 0x10, D_L03_001A4C60);
-                    if (d < mn) { near = buf; mn = d; }
-                    if (flag && q[0x1C] == r && mx < d) { far = buf; mx = d; }
+/* Hands attack tokens of one enemy group to the member nearest the hero, taking the token from
+   the farthest holder when none is free. Returns 1 if the group has a member in moby state 4 or
+   higher. */
+s32 func_L03_0032D348(void *controller, s32 group) {
+    S_0032D348 *vars = *(S_0032D348 **)((char *)controller + 0x68);
+    s32 none_free = vars->cnt[group] < 1;
+    s32 any_left = 0;
+    u8 *farthest_holder = 0, *nearest = 0;
+    f32 farthest_distance = -1.0f, nearest_distance = 10000000.0f;
+    u16 *member = D_L03_0021C620[vars->idx[group]];
+    while ((vars->idx[group] & 0xFF) != 0xFF && D_L03_001DF9D8 >= vars->idx[group] && member != 0 &&
+           ((s16)member[-1] >= 0 || member == D_L03_0021C620[vars->idx[group]])) {
+        u8 *member_moby = D_L03_001DF99C + ((*member & 0x7FFF) << 8);
+        u8 *block;
+        f32 distance;
+        if (member_moby == 0) break;
+        if (member_moby[0x20] >= 4) {
+            block = func_L03_0032F6A8(member_moby);
+            if (block[0x1D] == group) {
+                any_left = 1;
+                if (block[0x1C] != 3) {
+                    distance = func_0038CF38(member_moby + 0x10, D_L03_001A4C60);
+                    if (distance < nearest_distance) { nearest = member_moby; nearest_distance = distance; }
+                    if (none_free && block[0x1C] == any_left && farthest_distance < distance) { farthest_holder = member_moby; farthest_distance = distance; }
                 }
             }
         }
-        cur++;
+        member++;
     }
-    if (near != 0) {
-        u8 *q = func_L03_0032F6A8(near);
-        if (q[0x1C] != 1) {
-            if (far != 0) func_L03_0032D640(a, far);
-            func_L03_0032D598(a, near);
+    if (nearest != 0) {
+        u8 *block = func_L03_0032F6A8(nearest);
+        if (block[0x1C] != 1) {
+            if (farthest_holder != 0) func_L03_0032D640(controller, farthest_holder);
+            func_L03_0032D598(controller, nearest);
         }
     }
-    return r;
+    return any_left;
 }
 /* localdecomp:end func_L03_0032D348 */

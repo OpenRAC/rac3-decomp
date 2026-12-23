@@ -17,20 +17,23 @@ extern void func_L01_00517190(s32, s32);
 extern void func_L01_00516470(s32, f32, f32);
 extern void func_L01_00516AA0(s32, s32, s32);
 
+/* Shows the current player's watched health as a three-digit percentage in HUD elements 0x90003
+   to 0x90005, hiding the hundreds digit when it is 0. The two stored values are read through
+   their scrambled encoding. */
 void func_L39_005D6AE0(void) {
-    s32 pl = func_L01_00517688();
-    s32 v;
-    s32 d0, d1, d2;
-    s32 h;
-    f32 sp;
-    f32 s;
-    f32 r;
+    s32 player = func_L01_00517688();
+    s32 percent;
+    s32 ones_sprite, tens_sprite, hundreds_sprite;
+    s32 hundreds;
+    f32 y;
+    f32 health;
+    f32 max_health;
 
-    if (D_001D7EF0_sda[pl] != 0) {
+    if (D_001D7EF0_sda[player] != 0) {
         {
-            u8 *q = D_001D7EF0_sda[pl] + 0x2476;
+            u8 *q = D_001D7EF0_sda[player] + 0x2476;
             if (*q == 0) {
-                s = 0.0f;
+                health = 0.0f;
             } else {
                 Buf_005D6AE0 buf;
                 u32 a;
@@ -45,14 +48,14 @@ void func_L39_005D6AE0(void) {
                 a = buf.w[0] ^ (u32)q;
                 buf.w[0] = a;
                 buf.w[1] ^= a;
-                s = buf.f[1];
+                health = buf.f[1];
             }
         }
-        s *= 100.0f;
+        health *= 100.0f;
         {
-            u8 *q = D_001D7EF0_sda[pl] + 0x2554;
+            u8 *q = D_001D7EF0_sda[player] + 0x2554;
             if (*q == 0) {
-                r = 0.0f;
+                max_health = 0.0f;
             } else {
                 Buf_005D6AE0 buf;
                 u32 a;
@@ -67,31 +70,31 @@ void func_L39_005D6AE0(void) {
                 a = buf.w[0] ^ (u32)q;
                 buf.w[0] = a;
                 buf.w[1] ^= a;
-                r = buf.f[1];
+                max_health = buf.f[1];
             }
         }
-        v = (s32)(s / r);
+        percent = (s32)(health / max_health);
     } else {
-        v = 0;
+        percent = 0;
     }
-    sp = 0.068f;
-    d0 = func_003E3E30(v % 10);
-    d1 = func_003E3E30(v / 10 % 10);
-    h = v / 100 % 10;
-    d2 = func_003E3E30(h);
-    func_L01_00517190(0x90003, d0);
-    func_L01_00517190(0x90004, d1);
-    func_L01_00517190(0x90005, d2);
+    y = 0.068f;
+    ones_sprite = func_003E3E30(percent % 10);
+    tens_sprite = func_003E3E30(percent / 10 % 10);
+    hundreds = percent / 100 % 10;
+    hundreds_sprite = func_003E3E30(hundreds);
+    func_L01_00517190(0x90003, ones_sprite);
+    func_L01_00517190(0x90004, tens_sprite);
+    func_L01_00517190(0x90005, hundreds_sprite);
     if (*D_00241120 == 2) {
-        sp = 0.085f;
+        y = 0.085f;
     }
-    if (h != 0) {
-        func_L01_00516470(0x90003, 0.52799f, sp);
-        func_L01_00516470(0x90004, 0.48049f, sp);
+    if (hundreds != 0) {
+        func_L01_00516470(0x90003, 0.52799f, y);
+        func_L01_00516470(0x90004, 0.48049f, y);
         func_L01_00516AA0(0x90005, 1, 1);
     } else {
-        func_L01_00516470(0x90003, 0.51799f, sp);
-        func_L01_00516470(0x90004, 0.47049f, sp);
+        func_L01_00516470(0x90003, 0.51799f, y);
+        func_L01_00516470(0x90004, 0.47049f, y);
         func_L01_00516AA0(0x90005, 1, 0);
     }
 }
@@ -134,7 +137,9 @@ extern void func_003E8630(s32, s32);
 extern void func_003E6FF0(s32, s32);
 extern void func_L39_005D6AE0(void);
 
-void func_L39_005D6DC8(s32 arg0) {
+/* Opens the health readout HUD screen for the current player: creates its elements, lays them
+   out for one or two views, colors them and links them to the screen. */
+void func_L39_005D6DC8(s32 screen) {
     S_005D6DC8 *q;
     s32 *base;
     void *p;
@@ -207,7 +212,7 @@ void func_L39_005D6DC8(s32 arg0) {
     func_003E8630(0x90000, 0x90004);
     func_003E8630(0x90000, 0x90005);
     func_003E8348(7, 0x90000);
-    func_003E6FF0(arg0, 1);
+    func_003E6FF0(screen, 1);
     func_L39_005D6AE0();
     func_L01_004D2110(0);
 }

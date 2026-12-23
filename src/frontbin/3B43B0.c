@@ -23,19 +23,20 @@ typedef struct { u8 b[0x14]; } E_3AEDF8;
 extern E_3AEDF8 D_00240AA0[];
 extern s32 D_001DA130;
 extern void **func_003B4658(void **);
-s32 *func_003B43B0(s32 idx) {
+/* Returns image unpacker idx (of four), constructing them all on first use. */
+s32 *func_003B43B0(s32 index) {
     s32 i;
-    E_3AEDF8 *p;
+    E_3AEDF8 *unpacker;
     if (D_001DA130 == 0) {
-        p = D_00240AA0;
+        unpacker = D_00240AA0;
         i = 3;
         do {
-            func_003B4658((void **)p);
+            func_003B4658((void **)unpacker);
             i--;
-            p++;
+            unpacker++;
         } while (i != -1);
         D_001DA130 = 1;
     }
-    return (s32 *)&D_00240AA0[idx];
+    return (s32 *)&D_00240AA0[index];
 }
 /* localdecomp:end func_003B43B0 */

@@ -18,7 +18,9 @@ extern s32 D_L21_001DE0DC;
 extern s32 D_L21_001DE8C0;
 extern s32 D_L21_001E0FB0[];
 
-void func_L21_003A3AA8(void *arg0) {
+/* Once per frame, fades the three shared colors toward their targets; every 150 frames the
+   targets rotate through the palette. */
+void func_L21_003A3AA8(void *moby) {
     s32 i;
 
     if (D_L21_001DE0DC != D_L21_001DE8C0) {

@@ -4,6 +4,9 @@
 /* --- end of declarations from other files --- */
 
 /* localdecomp:start func_003D2160 */
+/* Runs the VU0 microprogram at 0xDA0 and combines its x and y results in vf1 with the vector in
+   vf30 into three vectors left in vf1-vf3. The shape suggests an axis-angle rotation matrix; it
+   takes and returns everything in VU0 registers. */
 void func_003D2160(void) {
     __asm__ __volatile__(
         "vcallms 0xDA0\n"

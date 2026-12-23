@@ -17,48 +17,55 @@ extern void (*D_00226A00[])(s32);
 
 /* localdecomp:start func_00392A18 */
 extern s32 D_001D5C78;
-s32 func_00392A18(void) { s32 v = D_001D5C78; if (v != 0) return v + 0x7090; return 0; }
+/* Returns the address 0x7090 bytes past D_001D5C78, or 0 when that pointer is null. */
+s32 func_00392A18(void) { s32 base = D_001D5C78; if (base != 0) return base + 0x7090; return 0; }
 /* localdecomp:end func_00392A18 */
 
 /* localdecomp:start func_00392A38 */
-void *func_00392A38(p) u8 *p; {  /* K&R: a later caller uses an unprototyped call */
-    void *r;
-    *(s32 *)(p + 0x58) = 0; *(s32 *)(p + 0x5C) = 0; *(s32 *)(p + 0x60) = 0;
-    r = ((void *(*)(void *, s32, s32))func_0011A264)(p + 8, 0xCD, 0x50);
-    p[0x6C] = 0; *(s32 *)(p + 0x68) = 1;
-    return r;
+/* Empties the pop-up queue: resets its indices and count, fills the entries with 0xCD and
+   unlocks it. */
+void *func_00392A38(queue) u8 *queue; {  /* K&R: a later caller uses an unprototyped call */
+    void *result;
+    *(s32 *)(queue + 0x58) = 0; *(s32 *)(queue + 0x5C) = 0; *(s32 *)(queue + 0x60) = 0;
+    result = ((void *(*)(void *, s32, s32))func_0011A264)(queue + 8, 0xCD, 0x50);
+    queue[0x6C] = 0; *(s32 *)(queue + 0x68) = 1;
+    return result;
 }
 /* localdecomp:end func_00392A38 */
 
 typedef struct { s32 a, b; } E_38E;
 typedef struct { u8 pad[8]; E_38E e[10]; s32 f58, f5C, f60, f64, f68; u8 f6C; } S_38E;
 /* localdecomp:start func_00392A80 */
-s32 func_00392A80(S_38E *p, s32 *a, s32 *b) {
-    s32 i;
-    if (p->f60 == 0) return 0;
-    if (--p->f60 == 0) p->f6C = 0;
-    *a = p->e[p->f5C].a;
-    *b = p->e[p->f5C].b;
-    p->e[p->f5C].a = -1;
-    p->e[p->f5C].b = -1;
-    i = p->f5C + 1;
-    if (i == 10) i = 0;
-    p->f5C = i;
+/* Takes the oldest entry off the ten-entry queue into out_id and out_kind. Returns 0 if the
+   queue is empty; emptying it unlocks it. */
+s32 func_00392A80(S_38E *queue, s32 *out_id, s32 *out_kind) {
+    s32 next_read;
+    if (queue->f60 == 0) return 0;
+    if (--queue->f60 == 0) queue->f6C = 0;
+    *out_id = queue->e[queue->f5C].a;
+    *out_kind = queue->e[queue->f5C].b;
+    queue->e[queue->f5C].a = -1;
+    queue->e[queue->f5C].b = -1;
+    next_read = queue->f5C + 1;
+    if (next_read == 10) next_read = 0;
+    queue->f5C = next_read;
     return 1;
 }
 /* localdecomp:end func_00392A80 */
 
 /* localdecomp:start func_00392B20 */
-s32 func_00392B20(S_38E *p, s32 v) {
-    s32 i, n;
-    if (p->f60 == 10 || p->f6C != 0) return 0;
-    p->e[p->f58].a = v;
-    p->e[p->f58].b = v >= 100;
-    i = p->f58 + 1;
-    n = p->f60 + 1;
-    if (i == 10) i = 0;
-    p->f60 = n;
-    p->f58 = i;
+/* Adds id to the ten-entry queue, marking ids of 100 and up as kind 1. Returns 0 if the queue is
+   full or locked. */
+s32 func_00392B20(S_38E *queue, s32 id) {
+    s32 next_write, new_count;
+    if (queue->f60 == 10 || queue->f6C != 0) return 0;
+    queue->e[queue->f58].a = id;
+    queue->e[queue->f58].b = id >= 100;
+    next_write = queue->f58 + 1;
+    new_count = queue->f60 + 1;
+    if (next_write == 10) next_write = 0;
+    queue->f60 = new_count;
+    queue->f58 = next_write;
     return 1;
 }
 /* localdecomp:end func_00392B20 */
@@ -66,7 +73,8 @@ s32 func_00392B20(S_38E *p, s32 v) {
 /* localdecomp:start func_00392B98 */
 extern void *func_00392A38();
  
-void func_00392B98(s32 *p) {
+/* Empties the queue by calling func_00392A38. */
+void func_00392B98(s32 *queue) {
     func_00392A38();
 }
 /* localdecomp:end func_00392B98 */
@@ -75,18 +83,20 @@ void func_00392B98(s32 *p) {
 extern s32 func_0039EF28();
 typedef struct { u8 p0[8]; struct { s32 id; s32 x; } e[10]; s32 head; s32 tail; } S_E380;
 extern u8 D_00142BA0[];
-void func_00392BB8(s32 *arg) {
-    S_E380 *s = (S_E380 *)arg;
-    s32 i = s->tail;
-    if (i != s->head) {
+/* Sets the bit in D_00142BA0 for every id still waiting in the queue, probably marking them as
+   seen, then calls func_0039EF28. */
+void func_00392BB8(s32 *queue_ptr) {
+    S_E380 *queue = (S_E380 *)queue_ptr;
+    s32 index = queue->tail;
+    if (index != queue->head) {
         do {
-            s32 v = s->e[i].id;
-            if (v >= 0) {
-                u32 *p = (u32 *)(D_00142BA0 + (((u32)v >> 2) << 2));
-                *p |= 1 << (v & 0x1F);
+            s32 id = queue->e[index].id;
+            if (id >= 0) {
+                u32 *word = (u32 *)(D_00142BA0 + (((u32)id >> 2) << 2));
+                *word |= 1 << (id & 0x1F);
             }
-            i = (i + 1 != 10) ? i + 1 : 0;
-        } while (i != s->head);
+            index = (index + 1 != 10) ? index + 1 : 0;
+        } while (index != queue->head);
     }
     func_0039EF28();
 }
@@ -95,10 +105,11 @@ void func_00392BB8(s32 *arg) {
 /* localdecomp:start func_00392C48 */
 extern void func_00392BB8(s32 *);
 extern void func_00392B98(s32 *);
-void func_00392C48(s32 *p) {
-    func_00392BB8(p);
-    *p = 0;
-    func_00392B98(p);
+/* Marks the queued ids as seen, clears the first word of the record and empties the queue. */
+void func_00392C48(s32 *queue) {
+    func_00392BB8(queue);
+    *queue = 0;
+    func_00392B98(queue);
 }
 /* localdecomp:end func_00392C48 */
 
@@ -113,34 +124,36 @@ typedef struct {
 extern s32 D_001D5B94;
 extern s32 func_003A0EC0(s32, s32, s32, s32, u8 *);
 /* localdecomp:start func_00392C78 */
-s32 func_00392C78(Object_0038E440 *object) {
+/* Takes the next queued entry and asks for the game mode that shows it (1 for kind 0, 2 for kind
+   1). Returns 1 on success; a refused request empties the queue. */
+s32 func_00392C78(Object_0038E440 *queue) {
     register s32 result;
-    s32 values[2];
-    s32 mode;
+    s32 entry[2];
+    s32 push_mode;
 
-    if (object->active == 0) {
+    if (queue->active == 0) {
         goto inactive;
     }
-    object->flag64 = 0;
-    object->flag6C = 1;
-    values[0] = 0;
+    queue->flag64 = 0;
+    queue->flag6C = 1;
+    entry[0] = 0;
     result = 0;
-    values[1] = 0;
-    func_00392A80(object, &values[0], &values[1]);
+    entry[1] = 0;
+    func_00392A80(queue, &entry[0], &entry[1]);
 
-    mode = 1;
+    push_mode = 1;
     if ((u32)(D_001D5B94 - 1) < 2) {
-        mode = 2;
+        push_mode = 2;
     }
-    object->mode68 = mode;
+    queue->mode68 = push_mode;
 
-    if (values[1] == 0) {
-        result = func_003A0EC0(1, mode, 0, values[0], 0);
-    } else if (values[1] == 1) {
-        result = func_003A0EC0(2, mode, values[0], 0, 0);
+    if (entry[1] == 0) {
+        result = func_003A0EC0(1, push_mode, 0, entry[0], 0);
+    } else if (entry[1] == 1) {
+        result = func_003A0EC0(2, push_mode, entry[0], 0, 0);
     }
     if (result < 0) {
-        func_00392B98((s32 *)object);
+        func_00392B98((s32 *)queue);
     }
     return result == 0;
 inactive:
@@ -156,15 +169,18 @@ extern u8 D_001D5587_00392D40;
 __asm__(".extern D_001D5587_00392D40, 16");
 extern s32 func_0039EF28();
 
-void func_00392D40(s32 *input_ptr) {
-    s32 *value_ptr = input_ptr;
+/* Remaps a requested level number in place according to progress flags: 13 becomes 23 while
+   D_001D5587 is zero, and 3 becomes 6 while a story flag bit is set. May first clear that bit
+   and save. */
+void func_00392D40(s32 *level_ptr) {
+    s32 *level = level_ptr;
     register u8 *page_temp __asm__("$2") = (u8 *)0x140000;
     register u8 *page __asm__("$17");
     register u8 *late_base __asm__("$3");
-    register s32 output __asm__("$2");
+    register s32 replacement __asm__("$2");
     u8 *base;
     u8 flags;
-    s32 value;
+    s32 requested;
 
     __asm__ volatile("" : "+r"(page_temp));
     base = page_temp + 0x26E0;
@@ -172,24 +188,24 @@ void func_00392D40(s32 *input_ptr) {
     flags = base[0x82];
 
     if ((flags & 1) == 0) {
-        value = *value_ptr;
+        requested = *level;
     } else {
         if (base[0x14] != 0) {
-            value = *value_ptr;
-            if (value == 3) {
+            requested = *level;
+            if (requested == 3) {
                 goto evaluate;
             }
             base[0x82] = flags & 0xFE;
             func_0039EF28();
         }
-        value = *value_ptr;
+        requested = *level;
     }
 
 evaluate:
-    if (value == 0xD && D_001D5587_00392D40 == 0) {
-        output = 0x17;
+    if (requested == 0xD && D_001D5587_00392D40 == 0) {
+        replacement = 0x17;
     } else {
-        if (value != 3) {
+        if (requested != 3) {
             return;
         }
         late_base = page + 0x26E0;
@@ -197,8 +213,8 @@ evaluate:
         if ((late_base[0x82] & 1) == 0) {
             return;
         }
-        output = 6;
+        replacement = 6;
     }
-    *value_ptr = output;
+    *level = replacement;
 }
 /* localdecomp:end func_00392D40 */

@@ -9,12 +9,14 @@ typedef struct { int a; int b; } Choice11;
 extern Rec11_100 *D_L11_001DEE1C;
 extern Rec11_80 *D_L11_001DEF00;
 __asm__(".extern D_L11_001DEF00, 16");
-void func_L11_00348EA0(u8 *obj, u128_t *dst) {
-    Choice11 *c = *(Choice11 **)(obj + 0x68);
-    int i = c->b;
-    if (i == -1)
-        *dst = D_L11_001DEF00[c->a].q;
+/* Writes the launch pad's destination point into dst: the position of its linked moby, or of its
+   destination cuboid when it has no moby. */
+void func_L11_00348EA0(u8 *pad, u128_t *dst) {
+    Choice11 *choice = *(Choice11 **)(pad + 0x68);
+    int moby_index = choice->b;
+    if (moby_index == -1)
+        *dst = D_L11_001DEF00[choice->a].q;
     else
-        *dst = D_L11_001DEE1C[i].q;
+        *dst = D_L11_001DEE1C[moby_index].q;
 }
 /* localdecomp:end func_L11_00348EA0 */

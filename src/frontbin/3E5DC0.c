@@ -30,16 +30,18 @@ extern s32 func_003E7118();
 extern s32 func_003E5BD0();
 extern s32 func_003E6518(s32);
 extern s32 func_003E6EA0();
-s32 func_003E5DC0(s32 *p, u32 idx) {
-    s32 *q;
+/* Releases the element in root slot idx of the page, then sweeps the element tables to free
+   elements no longer referenced. Returns 0 for a slot of 35 or more. */
+s32 func_003E5DC0(s32 *page, u32 slot) {
+    s32 *entry;
     s32 i;
-    if (idx < 0x23) {
-        q = (s32 *)((u8 *)(idx * 4) + *p);
-        q += 0x14;
-        if (*q) func_003E7118(*q);
-        *q = 0;
+    if (slot < 0x23) {
+        entry = (s32 *)((u8 *)(slot * 4) + *page);
+        entry += 0x14;
+        if (*entry) func_003E7118(*entry);
+        *entry = 0;
         for (i = 3; i >= 0; i--) {
-            func_003E6EA0(func_003E6518(func_003E5BD0(p)));
+            func_003E6EA0(func_003E6518(func_003E5BD0(page)));
         }
         return 1;
     }
@@ -48,9 +50,10 @@ s32 func_003E5DC0(s32 *p, u32 idx) {
 /* localdecomp:end func_003E5DC0 */
 
 /* localdecomp:start func_003E5E50 */
-void func_003E5E50(s32 **p) {
+/* Empties the 35 root slots of the page without releasing the elements. */
+void func_003E5E50(s32 **page) {
     s32 i;
-    for (i = 0; i < 35; i++) (*p)[i + 20] = 0;
+    for (i = 0; i < 35; i++) (*page)[i + 20] = 0;
 }
 /* localdecomp:end func_003E5E50 */
 
@@ -61,16 +64,18 @@ extern void func_003E6638();
 extern void func_003E5C20();
 extern void func_003E5E50();
 extern void func_003E5BF0();
-void func_003E5E80(u8 **o) {
+/* Resets a GUI page: empties both of its element tables, its screen places and its root slots,
+   restores the default header and marks no place as current. */
+void func_003E5E80(u8 **page) {
     B16_003E0930 tmp;
-    func_003E6638(*o + 0x1C4);
-    func_003E6638(*o + 0x21CC);
-    func_003E5C20(o);
-    func_003E5E50(o);
-    func_003E5BF0(o);
+    func_003E6638(*page + 0x1C4);
+    func_003E6638(*page + 0x21CC);
+    func_003E5C20(page);
+    func_003E5E50(page);
+    func_003E5BF0(page);
     tmp = D_001D9640;
-    *(B16_003E0930 *)*o = tmp;
-    *(s32 *)(*o + 0x1BC) = -1;
+    *(B16_003E0930 *)*page = tmp;
+    *(s32 *)(*page + 0x1BC) = -1;
 }
 /* localdecomp:end func_003E5E80 */
 
@@ -84,48 +89,51 @@ void func_003E5E80(u8 **o) {
  * "Forms still under review" in Matching-Patterns). Without it loop.c strength-reduces y (20-23 diffs); every
  * fence-free form tried (barrier/do-while tails, j * 4, 0x50 + x) stays at 20+ or gives func_003E60C8's
  * single-add shape instead. Flag it for review when inserting. */
-typedef struct { u8 pad0[0x50]; s32 *E[35]; s32 A[16]; s32 B[16]; u8 pad1[0x50]; u8 C[16]; s32 x1BC; } O_003E09D8;
+typedef struct { u8 pad0[0x50]; s32 *E[35]; s32 screens[16]; s32 pending[16]; u8 pad1[0x50]; u8 close_requested[16]; s32 current_place; } O_003E09D8;
 extern s32 func_003E6FE8();
 extern void func_003E7040();
 extern void func_003E7018();
 extern void func_003E6FF0();
 extern void func_003E7068();
 extern s32 func_003EDBD8();
-void func_003E5F28(O_003E09D8 **pp) {
-    s32 i;
+/* Per-frame update of a GUI page: in each of the 16 places drops a screen that has stopped,
+   starts the pending one (or honors a close request) and runs the running screen's update; then
+   updates the 35 root elements. */
+void func_003E5F28(O_003E09D8 **page) {
+    s32 place;
     s32 j;
-    for (i = 0; i < 16; i++) {
-        (*pp)->x1BC = i;
-        if ((*pp)->A[i] != 0 && func_003E6FE8((*pp)->A[i]) == 0) {
-            func_003E7040((*pp)->A[i]);
-            (*pp)->A[i] = 0;
+    for (place = 0; place < 16; place++) {
+        (*page)->current_place = place;
+        if ((*page)->screens[place] != 0 && func_003E6FE8((*page)->screens[place]) == 0) {
+            func_003E7040((*page)->screens[place]);
+            (*page)->screens[place] = 0;
         }
-        if ((*pp)->B[i] != 0 || (*pp)->C[i] != 0) {
-            if ((*pp)->A[i] == 0) {
-                if ((*pp)->C[i] != 0) {
-                    (*pp)->B[i] = 0;
-                    (*pp)->C[i] = 0;
+        if ((*page)->pending[place] != 0 || (*page)->close_requested[place] != 0) {
+            if ((*page)->screens[place] == 0) {
+                if ((*page)->close_requested[place] != 0) {
+                    (*page)->pending[place] = 0;
+                    (*page)->close_requested[place] = 0;
                     goto L;
                 }
-                (*pp)->A[i] = (*pp)->B[i];
-                func_003E7018((*pp)->A[i]);
-                func_003E6FF0((*pp)->A[i], 1);
-                (*pp)->B[i] = 0;
+                (*page)->screens[place] = (*page)->pending[place];
+                func_003E7018((*page)->screens[place]);
+                func_003E6FF0((*page)->screens[place], 1);
+                (*page)->pending[place] = 0;
             } else {
                 goto M;
             }
         }
 L:
-        if ((*pp)->A[i] != 0) {
+        if ((*page)->screens[place] != 0) {
 M:
-            if (func_003E6FE8((*pp)->A[i]) == 1) {
-                func_003E7068((*pp)->A[i]);
+            if (func_003E6FE8((*page)->screens[place]) == 1) {
+                func_003E7068((*page)->screens[place]);
             }
         }
     }
-    (*pp)->x1BC = -1;
+    (*page)->current_place = -1;
     for (j = 0; j < 35; j++) {
-        O_003E09D8 *o = *pp;
+        O_003E09D8 *o = *page;
         s32 x, y;
         x = j << 2;
         __asm__("" : "+r"(x));
@@ -145,28 +153,30 @@ M:
  * x = j << 2 as its own statement gives the sll retail's $a0. The empty volatile asm (already in the earlier draft)
  * is still needed: without it loop.c strength-reduces y (20 diffs). It is the documented empty-asm barrier form
  * ("Forms still under review" in Matching-Patterns), so flag it for review when inserting. */
-typedef struct { u8 p0[0x50]; s32 a[0x23]; s32 b[16]; u8 p1[0x1BC - 0xDC - 0x40]; s32 f1BC; u8 p2[0x41D8 - 0x1C0]; s32 f41D8; } O_3E0B78;
+typedef struct { u8 p0[0x50]; s32 a[0x23]; s32 b[16]; u8 p1[0x1BC - 0xDC - 0x40]; s32 f1BC; u8 p2[0x41D8 - 0x1C0]; s32 skip_draw_frames; } O_3E0B78;
 extern s32 func_003E6FE8();
 extern void func_003E7090();
 extern void func_003E70B8();
 extern void func_003EDC80();
-void func_003E60C8(O_3E0B78 **self) {
+/* Draws a GUI page: runs each running screen's pre-draw callback, draws the root elements unless
+   the page's skip counter is running (which it counts down), then runs the post-draw callbacks. */
+void func_003E60C8(O_3E0B78 **page) {
     s32 i, j, k;
     s32 n, x, off, bb;
     for (i = 0; i < 16; i++) {
         off = i << 2;
-        (*self)->f1BC = i;
-        if (*(s32 *)((u8 *)*self + off + 0xDC) != 0) {
-            if (func_003E6FE8(*(s32 *)((u8 *)*self + off + 0xDC)) == 1) {
-                func_003E7090(*(s32 *)((u8 *)*self + off + 0xDC));
+        (*page)->f1BC = i;
+        if (*(s32 *)((u8 *)*page + off + 0xDC) != 0) {
+            if (func_003E6FE8(*(s32 *)((u8 *)*page + off + 0xDC)) == 1) {
+                func_003E7090(*(s32 *)((u8 *)*page + off + 0xDC));
             }
         }
     }
-    n = (*self)->f41D8;
+    n = (*page)->skip_draw_frames;
     if (n <= 0) {
-        (*self)->f1BC = -1;
+        (*page)->f1BC = -1;
         for (j = 0; j < 0x23; j++) {
-            bb = (s32)*self;
+            bb = (s32)*page;
             x = j << 2;
             if (*(s32 *)(x + bb + 0x50) != 0) {
                 s32 y = x + 0x50;
@@ -176,51 +186,55 @@ void func_003E60C8(O_3E0B78 **self) {
             }
         }
     } else {
-        (*self)->f41D8 = n - 1;
+        (*page)->skip_draw_frames = n - 1;
     }
     for (k = 0; k < 16; k++) {
         off = k << 2;
-        (*self)->f1BC = k;
-        if (*(s32 *)((u8 *)*self + off + 0xDC) != 0) {
-            if (func_003E6FE8(*(s32 *)((u8 *)*self + off + 0xDC)) == 1) {
-                func_003E70B8(*(s32 *)((u8 *)*self + off + 0xDC));
+        (*page)->f1BC = k;
+        if (*(s32 *)((u8 *)*page + off + 0xDC) != 0) {
+            if (func_003E6FE8(*(s32 *)((u8 *)*page + off + 0xDC)) == 1) {
+                func_003E70B8(*(s32 *)((u8 *)*page + off + 0xDC));
             }
         }
     }
-    (*self)->f1BC = -1;
+    (*page)->f1BC = -1;
 }
 /* localdecomp:end func_003E60C8 */
 
 /* localdecomp:start func_003E6210 */
 typedef struct { u8 pad[0xDC]; s32 A[16]; s32 B[16]; } O_003E0CC0;
 extern s32 func_003E6FE8();
-s32 func_003E6210(O_003E0CC0 **pp, s32 b) {
-    s32 r = -1;
+/* Queues a screen that is not already running into the first free place of the page. Returns the
+   place, or -1. */
+s32 func_003E6210(O_003E0CC0 **page, s32 screen) {
+    s32 place = -1;
     s32 i;
-    if (func_003E6FE8(b) == 0) {
+    if (func_003E6FE8(screen) == 0) {
         for (i = 0; i < 16; i++) {
-            if ((*pp)->A[i] == 0 && (*pp)->B[i] == 0) {
-                (*pp)->B[i] = b;
-                r = i;
+            if ((*page)->A[i] == 0 && (*page)->B[i] == 0) {
+                (*page)->B[i] = screen;
+                place = i;
                 break;
             }
         }
     }
-    return r;
+    return place;
 }
 /* localdecomp:end func_003E6210 */
 
 /* localdecomp:start func_003E62C8 */
 typedef struct { u8 pad[0x11C]; s32 slots[36]; u8 used[1]; } T_3E0D78;
 typedef struct { T_3E0D78 *t; } S_3E0D78;
-s32 func_003E62C8(S_3E0D78 *s, s32 v) {
-    s32 i = func_003E5CC0(s);
+/* Queues screen v as the next one for the place currently being run, if none is queued there and
+   no close is requested. Returns 1 when queued. */
+s32 func_003E62C8(S_3E0D78 *page, s32 screen) {
+    s32 place = func_003E5CC0(page);
     T_3E0D78 *t;
-    if (i < 0) return 0;
-    t = s->t;
-    if (t->slots[i] != 0) return 0;
-    if (t->used[i] != 0) return 0;
-    t->slots[i] = v;
+    if (place < 0) return 0;
+    t = page->t;
+    if (t->slots[place] != 0) return 0;
+    if (t->used[place] != 0) return 0;
+    t->slots[place] = screen;
     return 1;
 }
 /* localdecomp:end func_003E62C8 */
@@ -230,16 +244,19 @@ LINKER_REMNANT("asm/remnants", func_003E6340);
 /* localdecomp:start func_003E6348 */
 extern s32 func_003E6720();
  
-void func_003E6348(void **p, s32 a, s32 b) {
-    func_003E6720((u8 *)*p + 0x1C4, b, a);
+/* Registers an element under id b in the page's element table. */
+void func_003E6348(void **page, s32 element, s32 id) {
+    func_003E6720((u8 *)*page + 0x1C4, id, element);
 }
 /* localdecomp:end func_003E6348 */
 
 /* localdecomp:start func_003E6378 */
 extern void *func_003E66A0();
  
-s32 func_003E6378(void **p) {
-    return func_003E66A0((u8 *)*p + 0x1C4);
+/* Looks up an element of the page by id (the id is passed through in a1); returns 0 when there
+   is none. */
+s32 func_003E6378(void **page) {
+    return func_003E66A0((u8 *)*page + 0x1C4);
 }
 /* localdecomp:end func_003E6378 */
 
@@ -251,15 +268,17 @@ typedef struct {
     u8 pad1[0x50];
     u8 c[16];
 } S_3E0E48;
-s32 func_003E6398(void *a0, s32 a1) {
-    S_3E0E48 *s = *(S_3E0E48 **)a0;
-    s32 r = 0;
-    if (s->a[a1] != 0 && s->c[a1] == 0) {
-        s->b[a1] = 0;
-        (*(S_3E0E48 **)a0)->c[a1] = 1;
-        r = 1;
+/* Requests the screen in place a1 to be closed: cancels anything queued there. Returns 1 if a
+   screen was running and no close was already requested. */
+s32 func_003E6398(void *page_ptr, s32 place) {
+    S_3E0E48 *page = *(S_3E0E48 **)page_ptr;
+    s32 requested = 0;
+    if (page->a[place] != 0 && page->c[place] == 0) {
+        page->b[place] = 0;
+        (*(S_3E0E48 **)page_ptr)->c[place] = 1;
+        requested = 1;
     }
-    return r;
+    return requested;
 }
 /* localdecomp:end func_003E6398 */
 
@@ -296,17 +315,19 @@ static __inline__ G_3E0E90 *inst_003E63E0(void) {
     return q;
 }
 extern void *func_003E59C8(s32);
-s32 func_003E63E0(s32 a, s32 i) {
-    u8 *s = func_003E59C8(a);
-    O_3E0E90 *o = ht_val_003E63E0((HT_3E0E90 *)(s + 0x1C4), i);
-    M_3E0E90 *m;
-    if (o == 0) return 0;
-    if (o->f0 == 0) {
-        u32 k = ht_key_003E63E0((HT_3E0E90 *)(s + 0x1C4), i);
-        func_003E67F8((HT_3E0E90 *)(s + 0x1C4), k);
-        o->vt->fn(o, 2);
-        m = (M_3E0E90 *)func_003E6CC0(inst_003E63E0(), 1);
-        m->vt->fn(m, o);
+/* Sweep callback: if entry i of page a's element table holds an element with no references,
+   removes it, destroys it and returns its memory to the element pool; returns 1 then, else 0. */
+s32 func_003E63E0(s32 page_index, s32 slot) {
+    u8 *page = func_003E59C8(page_index);
+    O_3E0E90 *element = ht_val_003E63E0((HT_3E0E90 *)(page + 0x1C4), slot);
+    M_3E0E90 *pool;
+    if (element == 0) return 0;
+    if (element->f0 == 0) {
+        u32 id = ht_key_003E63E0((HT_3E0E90 *)(page + 0x1C4), slot);
+        func_003E67F8((HT_3E0E90 *)(page + 0x1C4), id);
+        element->vt->fn(element, 2);
+        pool = (M_3E0E90 *)func_003E6CC0(inst_003E63E0(), 1);
+        pool->vt->fn(pool, element);
         return 1;
     }
     return 0;
@@ -328,7 +349,9 @@ extern s32 D_001DA8F4_003E6518;
 
 extern s32 *func_003E6E80();
 extern s32 func_003E63E0();
-s32 func_003E6518(s32 a) {
+/* Returns the sweep object of page a that frees unreferenced elements (over table entries 0 to
+   0x3FF), constructing all five on first use. */
+s32 func_003E6518(s32 page_index) {
     if (D_001DA894_003E6518 == 0) {
         func_003E6E80(&D_001DA880_003E6518, 0, 0x3FF, 0, func_003E63E0);
         D_001DA894_003E6518 = 1;
@@ -345,26 +368,29 @@ s32 func_003E6518(s32 a) {
         func_003E6E80(&D_001DA8C8_003E6518, 0, 0x3FF, 3, func_003E63E0);
         D_001DA8DC_003E6518 = 1;
     }
+    /* The fifth sweep is also built for page 3, not 4. */
     if (D_001DA8F4_003E6518 == 0) {
         func_003E6E80(&D_001DA8E0_003E6518, 0, 0x3FF, 3, func_003E63E0);
         D_001DA8F4_003E6518 = 1;
     }
-    return ((s32 *)&D_001D9650_003E6518)[a];
+    return ((s32 *)&D_001D9650_003E6518)[page_index];
 }
 /* localdecomp:end func_003E6518 */
 
 /* localdecomp:start func_003E6638 */
-void func_003E6638(u8 *p) {
-    func_0038CB78((s32)(p + 8), 0, 0x2000);
-    *(s32 *)(p + 4) = 0;
+/* Empties an element hash table. */
+void func_003E6638(u8 *table) {
+    func_0038CB78((s32)(table + 8), 0, 0x2000);
+    *(s32 *)(table + 4) = 0;
 }
 /* localdecomp:end func_003E6638 */
 
 /* localdecomp:start func_003E6670 */
 extern s32 *func_003F2390(s32 *);
-void *func_003E6670(void *p) {
-    func_003F2390((s32 *)p);
-    func_003E6638(p);
-    return p;
+/* Constructs an element hash table in place and returns it. */
+void *func_003E6670(void *table) {
+    func_003F2390((s32 *)table);
+    func_003E6638(table);
+    return table;
 }
 /* localdecomp:end func_003E6670 */

@@ -98,10 +98,12 @@ extern void func_003BB0E8(s32);
 extern void *func_L01_0047EBE0_0048A8F8(void);
 extern void func_L01_0047DAC8_0048A8F8(void);
 
-void func_L01_0048A8F8(void *a0) {
+/* Per-frame update of the planet map page: feeds the pad to the list, refreshes the selection,
+   texts and map, and leaves the menu when a close has been requested (func_L01_0047DAB0). */
+void func_L01_0048A8F8(void *screen) {
     func_L01_0047EC88_0048A8F8();
     func_003BA4F8(func_003B9BD0(0), *(s32 *)(D_001D52FC + 0x1C4));
-    func_L01_0048B588_0048A8F8(a0);
+    func_L01_0048B588_0048A8F8(screen);
     func_L01_0048B3F0_0048A8F8();
     func_L01_0048B738_0048A8F8();
     func_L01_0048BD78_0048A8F8();
@@ -110,7 +112,7 @@ void func_L01_0048A8F8(void *a0) {
             if (D_001D545C == 12 || D_001D545C == 18) {
                 func_003A5348(5, 0, 0);
                 func_L01_00517748_0048A8F8((s32)func_L01_00495030_0048A8F8());
-                func_L01_00516090_0048A8F8(a0);
+                func_L01_00516090_0048A8F8(screen);
             } else {
                 func_003BB0E8(D_001D545C);
                 func_003A5348(20, 0, 0);
@@ -118,7 +120,7 @@ void func_L01_0048A8F8(void *a0) {
             }
         }
         func_L01_0047DAC8_0048A8F8();
-        func_L01_00516090_0048A8F8(a0);
+        func_L01_00516090_0048A8F8(screen);
     }
 }
 /* localdecomp:end func_L01_0048A8F8 */
@@ -128,6 +130,7 @@ extern s32 func_L01_00517918_0048A9F0(s32);
 extern void func_L01_0048B338(void);
 extern void func_003A2750(s32);
 
+/* Exit handler of the planet map page: releases its GUI slots and image buffers. */
 void func_L01_0048A9F0(void) {
     func_L01_00517918_0048A9F0(16);
     func_L01_00517918_0048A9F0(17);
@@ -140,6 +143,7 @@ void func_L01_0048A9F0(void) {
 /* localdecomp:start func_L01_0048AA30 */
 extern void func_L01_0047E4B8_0048AA30();
 
+/* Planet map screen callback that forwards to the shared handler func_L01_0047E4B8. */
 void func_L01_0048AA30(void) {
     func_L01_0047E4B8_0048AA30();
 }
@@ -148,6 +152,7 @@ void func_L01_0048AA30(void) {
 /* localdecomp:start func_L01_0048AA50 */
 extern void func_L01_0047E520_0048AA50();
 
+/* Planet map screen callback that forwards to the shared handler func_L01_0047E520. */
 void func_L01_0048AA50(void) {
     func_L01_0047E520_0048AA50();
 }
@@ -162,12 +167,14 @@ extern void func_003BB0E8(s32);
 extern s32 func_003A5348(s32, s32, s32);
 extern void func_L01_00516090_0048AA70(s32);
 
-void func_L01_0048AA70(s32 a0, s32 a1) {
-    if (a1 >= 2 && a1 != D_001D545C && (a1 != 3 || D_001D545C != 6)) {
-        func_003BB0E8(a1);
+/* Called when a planet is chosen: unless it is level 0 or 1, the current level, or level 3 while
+   on level 6, requests travel to that level and leaves the menu. */
+void func_L01_0048AA70(s32 screen, s32 level) {
+    if (level >= 2 && level != D_001D545C && (level != 3 || D_001D545C != 6)) {
+        func_003BB0E8(level);
         func_003A5348(0x14, 0, 0);
         func_L01_00517748_0048AA70(func_L01_0047EBE0_0048AA70());
-        func_L01_00516090_0048AA70(a0);
+        func_L01_00516090_0048AA70(screen);
     }
 }
 /* localdecomp:end func_L01_0048AA70 */

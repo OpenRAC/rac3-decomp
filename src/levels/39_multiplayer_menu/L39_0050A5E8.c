@@ -3,25 +3,25 @@
 /* localdecomp:start func_L39_0050A5E8 */
 typedef struct S_0050A5E8 {
     s32 len;
-    s32 f4;
+    s32 type;
     void *data;
 } S_0050A5E8;
 
 extern s32 func_0011D2EC(void *, void *, s32);
 
-/* ASN1_STRING_cmp: Compares two ASN1 strings: first by length, then by content, then by type. Returns the difference, or 0 when equal.
- * Parameters: a, b the strings. */
-s32 func_L39_0050A5E8(S_0050A5E8 *a, S_0050A5E8 *b) {
-    s32 ret;
+/* ASN1_STRING_cmp: Compares two ASN1 strings: first by length, then by content, then by type.
+   Returns the difference, or 0 when equal. Parameters: left and right are the strings. */
+s32 func_L39_0050A5E8(S_0050A5E8 *left, S_0050A5E8 *right) {
+    s32 diff;
 
-    ret = a->len - b->len;
-    if (ret == 0) {
-        ret = func_0011D2EC(a->data, b->data, a->len);
-        if (ret == 0) {
-            ret = a->f4 - b->f4;
+    diff = left->len - right->len;
+    if (diff == 0) {
+        diff = func_0011D2EC(left->data, right->data, left->len);
+        if (diff == 0) {
+            diff = left->type - right->type;
         }
     }
-    return ret;
+    return diff;
 }
 /* localdecomp:end func_L39_0050A5E8 */
 
@@ -38,12 +38,13 @@ typedef struct {
     void *f8;
 } S_0050A648;
 
-/* i2d_X509_NAME_ENTRY: Encodes a name entry as a DER SEQUENCE of its OBJECT (attribute type) and its value.
- * Parameters: a the entry, pp the in/out write pointer (0 to only measure). Returns the encoded length. */
+/* i2d_X509_NAME_ENTRY: Encodes a name entry as a DER SEQUENCE of its OBJECT (attribute type) and
+   its value. Parameters: entry the name entry, pp the in/out write pointer (0 to only measure).
+   Returns the encoded length. */
 s32 func_L39_0050A648(S_0050A648 *entry, u8 **pp) {
     s32 content_len;
     s32 total_len;
-    u8 *p;
+    u8 *write_pos;
 
     if (entry == 0) {
         return 0;
@@ -54,11 +55,11 @@ s32 func_L39_0050A648(S_0050A648 *entry, u8 **pp) {
     if (pp == 0) {
         return total_len;
     }
-    p = *pp;
-    func_L39_004F9FF8(&p, 1, content_len, 16, 0);
-    func_L39_004F97C0(entry->f4, &p);
-    func_L39_00515FC0(entry->f8, &p);
-    *pp = p;
+    write_pos = *pp;
+    func_L39_004F9FF8(&write_pos, 1, content_len, 16, 0);
+    func_L39_004F97C0(entry->f4, &write_pos);
+    func_L39_00515FC0(entry->f8, &write_pos);
+    *pp = write_pos;
     return total_len;
 }
 /* localdecomp:end func_L39_0050A648 */
@@ -94,56 +95,57 @@ extern void func_L39_004FA538(u8 *, s32);
 extern void func_L39_004FAC00(S_0050A710 *);
 extern s32 func_L39_004BC6C8(s32, s32, s32, s32, s32);
 
-/* d2i_X509_NAME_ENTRY: Decodes a DER X509_NAME_ENTRY: a SEQUENCE of an OBJECT and a value string.
- * Parameters: a an optional in/out entry, pp the in/out read pointer, length the bytes available. Returns the entry, or 0 on error. */
-S_0050A710 *func_L39_0050A710(S_0050A710 **a, u8 **pp, s64 length) {
-    ASN1_CTX_0050A710 c;
-    S_0050A710 *ret = 0;
+/* d2i_X509_NAME_ENTRY: Decodes a DER X509_NAME_ENTRY: a SEQUENCE of an OBJECT and a value
+   string. Parameters: out_entry an optional in/out entry, cursor the in/out read pointer, length
+   the bytes available. Returns the entry, or 0 on error. */
+S_0050A710 *func_L39_0050A710(S_0050A710 **out_entry, u8 **cursor, s64 length) {
+    ASN1_CTX_0050A710 ctx;
+    S_0050A710 *entry = 0;
 
-    c.pp = pp;
-    c.q = *pp;
-    c.error = 4;
-    if (a == 0 || *a == 0) {
-        if ((ret = func_L39_004FAB88()) == 0) {
-            c.line = 0x3E;
+    ctx.pp = cursor;
+    ctx.q = *cursor;
+    ctx.error = 4;
+    if (out_entry == 0 || *out_entry == 0) {
+        if ((entry = func_L39_004FAB88()) == 0) {
+            ctx.line = 0x3E;
             goto err;
         }
     } else {
-        ret = *a;
+        entry = *out_entry;
     }
-    c.p = *pp;
-    c.max = (length == 0) ? 0 : (c.p + length);
-    if (!func_L39_004FA2A8(&c, &length)) {
-        c.line = 0x41;
+    ctx.p = *cursor;
+    ctx.max = (length == 0) ? 0 : (ctx.p + length);
+    if (!func_L39_004FA2A8(&ctx, &length)) {
+        ctx.line = 0x41;
         goto err;
     }
-    c.q = c.p;
-    if (func_L39_004F9870(&ret->object, &c.p, c.slen) == 0) {
-        c.line = 0x42;
+    ctx.q = ctx.p;
+    if (func_L39_004F9870(&entry->object, &ctx.p, ctx.slen) == 0) {
+        ctx.line = 0x42;
         goto err;
     }
-    c.slen -= (c.p - c.q);
-    c.q = c.p;
-    if (func_L39_00515FE0(&ret->value, &c.p, c.slen) == 0) {
-        c.line = 0x43;
+    ctx.slen -= (ctx.p - ctx.q);
+    ctx.q = ctx.p;
+    if (func_L39_00515FE0(&entry->value, &ctx.p, ctx.slen) == 0) {
+        ctx.line = 0x43;
         goto err;
     }
-    c.slen -= (c.p - c.q);
-    ret->set = 0;
-    if (!func_L39_004FA228(&c)) {
-        c.line = 0x45;
+    ctx.slen -= (ctx.p - ctx.q);
+    entry->set = 0;
+    if (!func_L39_004FA228(&ctx)) {
+        ctx.line = 0x45;
         goto err;
     }
-    *pp = c.p;
-    if (a != 0) {
-        *a = ret;
+    *cursor = ctx.p;
+    if (out_entry != 0) {
+        *out_entry = entry;
     }
-    return ret;
+    return entry;
 err:
-    func_L39_004BC6C8(13, 0xA8, c.error, 0, 0);
-    func_L39_004FA538(*pp, c.q - *pp);
-    if (ret != 0 && (a == 0 || *a != ret)) {
-        func_L39_004FAC00(ret);
+    func_L39_004BC6C8(13, 0xA8, ctx.error, 0, 0);
+    func_L39_004FA538(*cursor, ctx.q - *cursor);
+    if (entry != 0 && (out_entry == 0 || *out_entry != entry)) {
+        func_L39_004FAC00(entry);
     }
     return 0;
 }
@@ -350,32 +352,33 @@ err:
 /* localdecomp:end func_L39_0050A8D8 */
 
 /* localdecomp:start func_L39_0050AF60 */
-/* word_mod_inverse: Computes the inverse of a word modulo 2^64 style input n by the extended Euclid algorithm on single words (used for the Montgomery constant). Returns the inverse, or 0 when n has none.
- * Parameter n is the word. */
-u64 func_L39_0050AF60(u64 n) {
-    u64 A, B, X, Y, D, M, T;
+/* Computes the inverse of 2^64 modulo a word with the extended Euclid algorithm (used for the
+   Montgomery constant). Returns the inverse, or 0 when there is none. Parameter modulus is the
+   word. */
+u64 func_L39_0050AF60(u64 modulus) {
+    u64 dividend, divisor, coeff, prev_coeff, quotient, remainder, next_coeff;
     s32 sign;
 
-    Y = 0;
-    A = n;
-    X = 1;
-    B = (0 - n) % n;
+    prev_coeff = 0;
+    dividend = modulus;
+    coeff = 1;
+    divisor = (0 - modulus) % modulus;
     sign = -1;
-    while (B != 0) {
+    while (divisor != 0) {
         sign = -sign;
-        D = A / B;
-        M = A % B;
-        A = B;
-        T = D * X + Y;
-        B = M;
-        Y = X;
-        X = T;
+        quotient = dividend / divisor;
+        remainder = dividend % divisor;
+        dividend = divisor;
+        next_coeff = quotient * coeff + prev_coeff;
+        divisor = remainder;
+        prev_coeff = coeff;
+        coeff = next_coeff;
     }
     if (sign < 0) {
-        Y = n - Y;
+        prev_coeff = modulus - prev_coeff;
     }
-    if (A == 1) {
-        return Y % n;
+    if (dividend == 1) {
+        return prev_coeff % modulus;
     }
     return 0;
 }

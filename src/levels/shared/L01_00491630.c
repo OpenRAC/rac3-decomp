@@ -73,31 +73,33 @@ extern s32 func_L01_00517688(void);
 extern s32 func_003B9BD0(s32);
 extern void func_L01_004986A8(void *, s32);
 
+/* Start callback of the pause options menu: creates its image loader, fits the title, builds the
+   frame, elements and list, and restores this context's selected row. */
 void func_L01_00491630(void) {
     s32 i;
-    s32 s;
-    f32 x;
-    f32 r;
-    f32 lo, hi;
-    f32 a, b;
+    s32 list;
+    f32 title_fraction;
+    f32 title_angle;
+    f32 min_width, max_width;
+    f32 min_angle, max_angle;
 
     D_L01_001D8E20 = 0;
-    lo = 0.0f;
-    hi = 0.49f;
-    a = 6.0f;
-    b = 11.0f;
+    min_width = 0.0f;
+    max_width = 0.49f;
+    min_angle = 6.0f;
+    max_angle = 11.0f;
     for (i = 0; i < 4; i++) {
         D_L01_001D8DF8[i] = -1;
     }
     func_L01_00491DD0();
     func_0038E150(0);
-    x = (f32)func_0038E548(func_00381FF0(0x107), -1, 1.2f) / D_L01_001DC0E8;
-    if (hi < x) x = hi;
-    x = (x - lo) / (hi - lo);
-    r = func_003C4088(a, b, x);
-    if (b < r) r = b;
-    else if (r < a) r = a;
-    func_003B9298(0x10, 0xD000B, 0xD0000, 0xD0001, 0xD0002, 0xD0003, 0xD0004, 0xD0005, 0xD0008, func_00381FF0(0x107), 0xD0006, 0x124, 0xD0007, 0xCD5, r);
+    title_fraction = (f32)func_0038E548(func_00381FF0(0x107), -1, 1.2f) / D_L01_001DC0E8;
+    if (max_width < title_fraction) title_fraction = max_width;
+    title_fraction = (title_fraction - min_width) / (max_width - min_width);
+    title_angle = func_003C4088(min_angle, max_angle, title_fraction);
+    if (max_angle < title_angle) title_angle = max_angle;
+    else if (title_angle < min_angle) title_angle = min_angle;
+    func_003B9298(0x10, 0xD000B, 0xD0000, 0xD0001, 0xD0002, 0xD0003, 0xD0004, 0xD0005, 0xD0008, func_00381FF0(0x107), 0xD0006, 0x124, 0xD0007, 0xCD5, title_angle);
     func_003E8FE8(0xD0009, func_00381FF0(0x1B80), 0x8066CCFF, 0.035f, 0.5f, 1.0f, 1.0f);
     func_003E7F20(0xD0009, 1);
     func_003E8FE8(0xD000A, func_00381FF0(0x1B81), 0x8066CCFF, 0.97f, 0.5f, 1.0f, 1.0f);
@@ -110,7 +112,7 @@ void func_L01_00491630(void) {
     func_L01_00492458();
     func_L01_00516D60(0x1C0003, 0);
     func_003E87B8(0x1C0003, 1, 8);
-    s = func_003B9BD0(func_L01_00517688());
-    func_L01_004986A8((void *)s, D_L01_001D8DE8[func_L01_00517688()]);
+    list = func_003B9BD0(func_L01_00517688());
+    func_L01_004986A8((void *)list, D_L01_001D8DE8[func_L01_00517688()]);
 }
 /* localdecomp:end func_L01_00491630 */

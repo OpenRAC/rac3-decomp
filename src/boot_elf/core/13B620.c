@@ -50,6 +50,9 @@ __asm__(".extern D_001D4E08, 8");
 extern s32 D_1D4940[2];
 extern E_13B620 D_001D4DF0_0013B620 __attribute__((section(".sdata")));
 
+/* Services the sound server link: when a reply has arrived it runs the callbacks of the commands
+   that were sent, then finishes a pending bank load, sends the next queued commands and reports
+   a completed disc read. Returns nonzero while a reply or a load is still outstanding. */
 s32 func_0013B620(void) {
     if (D_001D4DA0 != 0 && func_0013B818() != 0) {
         if (D_001D4DBC != 0) {
@@ -62,8 +65,8 @@ s32 func_0013B620(void) {
             s32 i = D_001D4DE0 != 1;
             s32 j;
             for (j = 0; j < *D_001D4DC0[i]; j++) {
-                E_13B620 *e = (E_13B620 *)((j << 4) + (s32)D_001D4DD0_0013B620[i]);
-                if (e->fn != 0) e->fn(((s32 *)D_001D4DD8[i])[j + 1], e->arg);
+                E_13B620 *entry = (E_13B620 *)((j << 4) + (s32)D_001D4DD0_0013B620[i]);
+                if (entry->fn != 0) entry->fn(((s32 *)D_001D4DD8[i])[j + 1], entry->arg);
             }
         }
     }

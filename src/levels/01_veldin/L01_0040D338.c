@@ -16,19 +16,21 @@ extern void func_0043A778(void *a, s32 b, V4 *c);
 extern void func_L01_0040D510(char *object, int joint, float radius);
 extern void func_L01_0040D790(u8 *object, s32 joint, f32 radius);
 
-void func_L01_0040D338(void *o, s32 n, s32 *arr, f32 sc) {
-    V4 v;
+/* For each listed point, with even odds, adds a dark smoke puff and a brighter one scaled by sc;
+   every 80 frames it also sets off an explosion at one of those points chosen at random. */
+void func_L01_0040D338(void *moby, s32 point_count, s32 *points, f32 scale) {
+    V4 position;
     s32 i;
-    if (n > 0) {
-    for (i = 0; i < n; i++) {
+    if (point_count > 0) {
+    for (i = 0; i < point_count; i++) {
         if (func_00443948(2) != 0) {
-            func_L01_0040D510(o, arr[i], func_004439C0(0.5f, 0.89999998f) * sc);
-            func_L01_0040D790(o, arr[i], func_004439C0(0.5f, 0.69999999f) * sc);
+            func_L01_0040D510(moby, points[i], func_004439C0(0.5f, 0.89999998f) * scale);
+            func_L01_0040D790(moby, points[i], func_004439C0(0.5f, 0.69999999f) * scale);
         }
     }
     if (D_001DFB40 % 80 == 0) {
-        func_0043A778(o, arr[func_00443948(n)], &v);
-        func_L01_003303B8(&v, 0, 5, 0, 5, 10, 0, 0, 0.5f, 0.0f, 0.0f, 2.0f,
+        func_0043A778(moby, points[func_00443948(point_count)], &position);
+        func_L01_003303B8(&position, 0, 5, 0, 5, 10, 0, 0, 0.5f, 0.0f, 0.0f, 2.0f,
             0, 1, 0, 0, 0, 0, 0x1010000, 0, 0x388EF7, 0x63F7, 0x407FFF, 0x20FF, 0x8FFF, 0x3064FF, 0x7F60A0FF, 0x280000FF, 0x3064FF, 0);
     }
     }
@@ -46,13 +48,16 @@ extern void func_00382760(void *, f32, f32, f32);
 extern u8 *func_L01_004669B0(f32, f32, f32, f32, void *, s32, void *, u32, s32);
 extern s32 func_00382498(s32, s32);
 
-void func_L01_0040D510(char *object, int joint, float radius) {
+/* Spawns one dark smoke particle near the moby's point, jittered by up to radius, drifting
+   upward and sideways within 90 degrees either side of the direction towards the camera
+   (probably). */
+void func_L01_0040D510(char *object, int point_index, float radius) {
     float initial[4], point[4], velocity[4];
     float heading, speed, tilt, yaw;
     u8 *particle;
     u8 *data;
 
-    func_003C2F58(object, joint, initial);
+    func_003C2F58(object, point_index, initial);
     heading = func_0038D160(D_L01_001E2880.position[0] - *(f32 *)(object + 0x10),
                             D_L01_001E2880.position[1] - *(f32 *)(object + 0x14));
     point[0] = initial[0] + func_L01_00443A18(0, radius);
@@ -88,13 +93,15 @@ extern void func_00382760(void *, f32, f32, f32);
 extern u8 *func_L01_004669B0(f32, f32, f32, f32, void *, s32, void *, u32, s32);
 extern s32 func_00382498(s32, s32);
 
-void func_L01_0040D790(u8 *object, s32 joint, f32 radius) {
+/* Spawns one light-colored smoke particle with blend mode 0x48 near the moby's point, jittered
+   by up to radius and drifting upward; companion of the dark puff above. */
+void func_L01_0040D790(u8 *object, s32 point_index, f32 radius) {
     f32 initial[4], point[4], velocity[4];
     f32 heading, speed, tilt, yaw;
     u8 *particle;
     u8 *data;
 
-    func_003C2F58(object, joint, initial);
+    func_003C2F58(object, point_index, initial);
     heading = func_0038D160(D_L01_001E2880.position[0] - *(f32 *)(object + 0x10),
                             D_L01_001E2880.position[1] - *(f32 *)(object + 0x14));
     point[0] = initial[0] + func_L01_00443A18(0, radius);

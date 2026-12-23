@@ -68,18 +68,19 @@ extern void func_0038CE90(void *, void *, void *);
 extern void func_0038CF68(void *, void *, f32);
 extern void func_003D2DA0(void *, void *, s32);
 
-static __inline__ void vcopy_003F3528(vu0_v4 *d, vu0_v4 *s)
+/* Copies one vector (d = s). */
+static __inline__ void vcopy_003F3528(vu0_v4 *dst, vu0_v4 *src)
 {
-    *(vu0_q *)d = *(vu0_q *)s;
+    *(vu0_q *)dst = *(vu0_q *)src;
 }
 
-void func_L20_003F3528(u8 *a0)
+void func_L20_003F3528(u8 *moby)
 {
-    V_003F3528 *m = *(V_003F3528 **)(a0 + 0x68);
-    Quad_003F3528 s[3];
-    vu0_v4 mtxa[4];
-    vu0_v4 mtxb[4];
-    vu0_v4 d;
+    V_003F3528 *pvars = *(V_003F3528 **)(moby + 0x68);
+    Quad_003F3528 quads[3];
+    vu0_v4 ribbon_mtx[4];
+    vu0_v4 inverse_mtx[4];
+    vu0_v4 view_point;
     vu0_v4 prev;
     vu0_v4 cur;
     vu0_v4 e1;
@@ -117,28 +118,28 @@ void func_L20_003F3528(u8 *a0)
     s32 odd2 = 1;
     s32 usplit2 = 2;
 
-    func_0038D328(mtxa, m->r[0].ang);
-    func_0038D5B0(mtxb, mtxa);
-    mtxa[3] = *(vu0_v4 *)(a0 + 0x10);
-    vec_sub_ba(&d, &D_L20_001E2E00, a0 + 0x10);
-    func_0038D000(&d, &d, mtxb);
+    func_0038D328(ribbon_mtx, pvars->r[0].ang);
+    func_0038D5B0(inverse_mtx, ribbon_mtx);
+    ribbon_mtx[3] = *(vu0_v4 *)(moby + 0x10);
+    vec_sub_ba(&view_point, &D_L20_001E2E00, moby + 0x10);
+    func_0038D000(&view_point, &view_point, inverse_mtx);
     r = func_00389598(D_L20_001DF38C);
     pk = (long)D_L20_001DF390 | ((long)D_L20_001DF394 << 2) |
          ((long)D_L20_001DF398 << 4) | ((long)D_L20_001DF39C << 6) | 0x8000000000L;
-    s[0].g1 = s[1].g1 = s[2].g1 = r;
-    s[0].g2 = s[1].g2 = s[2].g2 = 0xFF9000000260L;
-    s[0].g0 = s[1].g0 = s[2].g0 = 0;
-    s[0].g3 = s[1].g3 = s[2].g3 = pk;
+    quads[0].g1 = quads[1].g1 = quads[2].g1 = r;
+    quads[0].g2 = quads[1].g2 = quads[2].g2 = 0xFF9000000260L;
+    quads[0].g0 = quads[1].g0 = quads[2].g0 = 0;
+    quads[0].g3 = quads[1].g3 = quads[2].g3 = pk;
     for (t = 0; t < 4; t++) {
-        s[0].uv[t].y = s[1].uv[t].y = s[2].uv[t].y = D_L20_001DF3B0[t].y;
-        s[0].c[t] = s[1].c[t] = s[2].c[t] = m->color;
+        quads[0].uv[t].y = quads[1].uv[t].y = quads[2].uv[t].y = D_L20_001DF3B0[t].y;
+        quads[0].c[t] = quads[1].c[t] = quads[2].c[t] = pvars->color;
     }
     qzero(&cur);
     for (i = 0; i < 0x1F; i++) {
         prev = cur;
         if (i < seg) {
-            vec_sub_ab(&e0, &m->r[0].p[i], &m->r[0].p[i + 2]);
-            vec_sub_ba(&e1, &m->r[0].p[i + 1], &d);
+            vec_sub_ab(&e0, &pvars->r[0].p[i], &pvars->r[0].p[i + 2]);
+            vec_sub_ba(&e1, &pvars->r[0].p[i + 1], &view_point);
             func_0038CE90(&cur, &e1, &e0);
             func_0038CF68(&cur, &cur, 0.1f);
         } else {
@@ -146,33 +147,33 @@ void func_L20_003F3528(u8 *a0)
         }
         for (j = 0; j < 4; j++) {
             if (j < split) {
-                vcopy_003F3528(&s[0].v[j], &m->r[0].p[i]);
+                vcopy_003F3528(&quads[0].v[j], &pvars->r[0].p[i]);
                 if (j & odd) {
-                    vec_add_ab(&s[0].v[j], &s[0].v[j], &prev);
+                    vec_add_ab(&quads[0].v[j], &quads[0].v[j], &prev);
                 } else {
-                    vec_sub_ab(&s[0].v[j], &s[0].v[j], &prev);
+                    vec_sub_ab(&quads[0].v[j], &quads[0].v[j], &prev);
                 }
             } else {
-                vcopy_003F3528(&s[0].v[j], &m->r[0].p[i + 1]);
+                vcopy_003F3528(&quads[0].v[j], &pvars->r[0].p[i + 1]);
                 if (j & 1) {
-                    vec_add_ab(&s[0].v[j], &s[0].v[j], &cur);
+                    vec_add_ab(&quads[0].v[j], &quads[0].v[j], &cur);
                 } else {
-                    vec_sub_ab(&s[0].v[j], &s[0].v[j], &cur);
+                    vec_sub_ab(&quads[0].v[j], &quads[0].v[j], &cur);
                 }
             }
-            s[0].uv[j].x = D_L20_001DF3B0[j].x + (f32)(i % 4) * 0.25f;
+            quads[0].uv[j].x = D_L20_001DF3B0[j].x + (f32)(i % 4) * 0.25f;
         }
-        func_003D2DA0(&s[0], mtxa, 0);
+        func_003D2DA0(&quads[0], ribbon_mtx, 0);
     }
     for (n = 0; n < 4; n++) {
         qzero(&cur);
-        b = m->idx[n];
+        b = pvars->idx[n];
         if (b < hi && b >= lo) {
             for (k = 0; k < 3; k++) {
                 prev = cur;
                 if (k < ksplit) {
-                    vec_sub_ab(&e0, &m->r[0].grid[k][n], &m->r[0].grid[k + 2][n]);
-                    vec_sub_ba(&e1, &m->r[0].grid[k + 1][n], &d);
+                    vec_sub_ab(&e0, &pvars->r[0].grid[k][n], &pvars->r[0].grid[k + 2][n]);
+                    vec_sub_ba(&e1, &pvars->r[0].grid[k + 1][n], &view_point);
                     func_0038CE90(&cur, &e1, &e0);
                     func_0038CF68(&cur, &cur, 0.1f);
                 } else {
@@ -183,48 +184,48 @@ void func_L20_003F3528(u8 *a0)
                 }
                 for (u = 0; u < 4; u++) {
                     if (u < usplit) {
-                        vcopy_003F3528(&s[0].v[u], &m->r[0].grid[k][n]);
+                        vcopy_003F3528(&quads[0].v[u], &pvars->r[0].grid[k][n]);
                         if (u & 1) {
-                            vec_add_ab(&s[0].v[u], &s[0].v[u], &prev);
+                            vec_add_ab(&quads[0].v[u], &quads[0].v[u], &prev);
                         } else {
-                            vec_sub_ab(&s[0].v[u], &s[0].v[u], &prev);
+                            vec_sub_ab(&quads[0].v[u], &quads[0].v[u], &prev);
                         }
                     } else {
-                        vcopy_003F3528(&s[0].v[u], &m->r[0].grid[k + 1][n]);
+                        vcopy_003F3528(&quads[0].v[u], &pvars->r[0].grid[k + 1][n]);
                         if (u & 1) {
-                            vec_add_ab(&s[0].v[u], &s[0].v[u], &cur);
+                            vec_add_ab(&quads[0].v[u], &quads[0].v[u], &cur);
                         } else {
-                            vec_sub_ab(&s[0].v[u], &s[0].v[u], &cur);
+                            vec_sub_ab(&quads[0].v[u], &quads[0].v[u], &cur);
                         }
                     }
-                    s[0].uv[u].x = D_L20_001DF3B0[u].x + (f32)(k % 4) * 0.25f;
+                    quads[0].uv[u].x = D_L20_001DF3B0[u].x + (f32)(k % 4) * 0.25f;
                 }
-                func_003D2DA0(&s[0], mtxa, 0);
+                func_003D2DA0(&quads[0], ribbon_mtx, 0);
             }
         }
     }
-    func_0038D328(mtxa, m->r[1].ang);
-    func_0038D5B0(mtxb, mtxa);
-    mtxa[3] = *(vu0_v4 *)(a0 + 0x10);
-    vec_sub_ba(&d, &D_L20_001E2E00, a0 + 0x10);
-    func_0038D000(&d, &d, mtxb);
+    func_0038D328(ribbon_mtx, pvars->r[1].ang);
+    func_0038D5B0(inverse_mtx, ribbon_mtx);
+    ribbon_mtx[3] = *(vu0_v4 *)(moby + 0x10);
+    vec_sub_ba(&view_point, &D_L20_001E2E00, moby + 0x10);
+    func_0038D000(&view_point, &view_point, inverse_mtx);
     r2 = func_00389598(D_L20_001DF38C);
     pk2 = (long)D_L20_001DF390 | ((long)D_L20_001DF394 << 2) |
           ((long)D_L20_001DF398 << 4) | ((long)D_L20_001DF39C << 6) | 0x8000000000L;
-    s[0].g1 = s[1].g1 = s[2].g1 = r2;
-    s[0].g2 = s[1].g2 = s[2].g2 = 0xFF9000000260L;
-    s[0].g0 = s[1].g0 = s[2].g0 = 0;
-    s[0].g3 = s[1].g3 = s[2].g3 = pk2;
+    quads[0].g1 = quads[1].g1 = quads[2].g1 = r2;
+    quads[0].g2 = quads[1].g2 = quads[2].g2 = 0xFF9000000260L;
+    quads[0].g0 = quads[1].g0 = quads[2].g0 = 0;
+    quads[0].g3 = quads[1].g3 = quads[2].g3 = pk2;
     for (t2 = 0; t2 < 4; t2++) {
-        s[0].uv[t2].y = s[1].uv[t2].y = s[2].uv[t2].y = D_L20_001DF3B0[t2].y;
-        s[0].c[t2] = s[1].c[t2] = s[2].c[t2] = m->color;
+        quads[0].uv[t2].y = quads[1].uv[t2].y = quads[2].uv[t2].y = D_L20_001DF3B0[t2].y;
+        quads[0].c[t2] = quads[1].c[t2] = quads[2].c[t2] = pvars->color;
     }
     qzero(&cur);
     for (i2 = 0; i2 < 0x1F; i2++) {
         prev = cur;
         if (i2 < seg2) {
-            vec_sub_ab(&e0, &m->r[1].p[i2], &m->r[1].p[i2 + 2]);
-            vec_sub_ba(&e1, &m->r[1].p[i2 + 1], &d);
+            vec_sub_ab(&e0, &pvars->r[1].p[i2], &pvars->r[1].p[i2 + 2]);
+            vec_sub_ba(&e1, &pvars->r[1].p[i2 + 1], &view_point);
             func_0038CE90(&cur, &e1, &e0);
             func_0038CF68(&cur, &cur, 0.1f);
         } else {
@@ -232,33 +233,33 @@ void func_L20_003F3528(u8 *a0)
         }
         for (j2 = 0; j2 < 4; j2++) {
             if (j2 < split2) {
-                vcopy_003F3528(&s[0].v[j2], &m->r[1].p[i2]);
+                vcopy_003F3528(&quads[0].v[j2], &pvars->r[1].p[i2]);
                 if (j2 & odd2) {
-                    vec_add_ab(&s[0].v[j2], &s[0].v[j2], &prev);
+                    vec_add_ab(&quads[0].v[j2], &quads[0].v[j2], &prev);
                 } else {
-                    vec_sub_ab(&s[0].v[j2], &s[0].v[j2], &prev);
+                    vec_sub_ab(&quads[0].v[j2], &quads[0].v[j2], &prev);
                 }
             } else {
-                vcopy_003F3528(&s[0].v[j2], &m->r[1].p[i2 + 1]);
+                vcopy_003F3528(&quads[0].v[j2], &pvars->r[1].p[i2 + 1]);
                 if (j2 & 1) {
-                    vec_add_ab(&s[0].v[j2], &s[0].v[j2], &cur);
+                    vec_add_ab(&quads[0].v[j2], &quads[0].v[j2], &cur);
                 } else {
-                    vec_sub_ab(&s[0].v[j2], &s[0].v[j2], &cur);
+                    vec_sub_ab(&quads[0].v[j2], &quads[0].v[j2], &cur);
                 }
             }
-            s[0].uv[j2].x = D_L20_001DF3B0[j2].x + (f32)(i2 % 4) * 0.25f;
+            quads[0].uv[j2].x = D_L20_001DF3B0[j2].x + (f32)(i2 % 4) * 0.25f;
         }
-        func_003D2DA0(&s[0], mtxa, 0);
+        func_003D2DA0(&quads[0], ribbon_mtx, 0);
     }
     for (n2 = 0; n2 < 4; n2++) {
         qzero(&cur);
-        b2 = m->idx[n2];
+        b2 = pvars->idx[n2];
         if (b2 < hi2 && b2 >= lo2) {
             for (k2 = 0; k2 < 3; k2++) {
                 prev = cur;
                 if (k2 < ksplit2) {
-                    vec_sub_ab(&e0, &m->r[1].grid[k2][n2], &m->r[0].grid[k2 + 2][n2]);
-                    vec_sub_ba(&e1, &m->r[1].grid[k2 + 1][n2], &d);
+                    vec_sub_ab(&e0, &pvars->r[1].grid[k2][n2], &pvars->r[0].grid[k2 + 2][n2]);
+                    vec_sub_ba(&e1, &pvars->r[1].grid[k2 + 1][n2], &view_point);
                     func_0038CE90(&cur, &e1, &e0);
                     func_0038CF68(&cur, &cur, 0.1f);
                 } else {
@@ -269,23 +270,23 @@ void func_L20_003F3528(u8 *a0)
                 }
                 for (u2 = 0; u2 < 4; u2++) {
                     if (u2 < usplit2) {
-                        vcopy_003F3528(&s[0].v[u2], &m->r[1].grid[k2][n2]);
+                        vcopy_003F3528(&quads[0].v[u2], &pvars->r[1].grid[k2][n2]);
                         if (u2 & 1) {
-                            vec_add_ab(&s[0].v[u2], &s[0].v[u2], &prev);
+                            vec_add_ab(&quads[0].v[u2], &quads[0].v[u2], &prev);
                         } else {
-                            vec_sub_ab(&s[0].v[u2], &s[0].v[u2], &prev);
+                            vec_sub_ab(&quads[0].v[u2], &quads[0].v[u2], &prev);
                         }
                     } else {
-                        vcopy_003F3528(&s[0].v[u2], &m->r[1].grid[k2 + 1][n2]);
+                        vcopy_003F3528(&quads[0].v[u2], &pvars->r[1].grid[k2 + 1][n2]);
                         if (u2 & 1) {
-                            vec_add_ab(&s[0].v[u2], &s[0].v[u2], &cur);
+                            vec_add_ab(&quads[0].v[u2], &quads[0].v[u2], &cur);
                         } else {
-                            vec_sub_ab(&s[0].v[u2], &s[0].v[u2], &cur);
+                            vec_sub_ab(&quads[0].v[u2], &quads[0].v[u2], &cur);
                         }
                     }
-                    s[0].uv[u2].x = D_L20_001DF3B0[u2].x + (f32)(k2 % 4) * 0.25f;
+                    quads[0].uv[u2].x = D_L20_001DF3B0[u2].x + (f32)(k2 % 4) * 0.25f;
                 }
-                func_003D2DA0(&s[0], mtxa, 0);
+                func_003D2DA0(&quads[0], ribbon_mtx, 0);
             }
         }
     }

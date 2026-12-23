@@ -114,35 +114,38 @@ extern void func_L08_004070C0(s32, void *, s32, s32, s32, s32, s32, s32, s32, f3
 extern void func_L10_00407378(s32, s32, f32);
 extern void func_L20_00443630();
 
+/* Per-frame effects for this level's cutscenes: joint scaling, highlights on certain moby
+   classes, and, in level 20, the particles, explosions, beams and shakes timed to the current
+   scene number and frame. */
 void func_L20_00443730(void) {
     int i;
-    O_00443730 *o;
+    O_00443730 *moby;
     int j;
 
     func_L01_00423AB8();
     for (i = 0; i < D_L20_001E71C0.n; i++) {
-        o = D_L20_001E71C0.list[i];
-        if (o != 0 && o->id == 0xE29) o->flags |= 0x800;
-        if (o->id == 0xD54) {
-            o->b63 = 0;
+        moby = D_L20_001E71C0.list[i];
+        if (moby != 0 && moby->id == 0xE29) moby->flags |= 0x800;
+        if (moby->id == 0xD54) {
+            moby->b63 = 0;
             for (j = 0; D_L20_00239E30[j] != 0; j++) {
                 if (D_L20_00239E30[j]->b63 != 0) D_L20_00239E30[j]->b63 = 1;
             }
-            func_003A58C0(o, 0);
-            func_L01_00404A10(func_003A7AF8, o);
+            func_003A58C0(moby, 0);
+            func_L01_00404A10(func_003A7AF8, moby);
         }
-        if (o != 0) {
-            if (o->id == 0xFA0) {
-                if (o->p68 != 0)
-                    func_L01_00451DB8(o, (void *)(o->p68 + 12), 0x80AAAAD2, 0x80396464, 0.0733038336f);
-            } else if (o->id == 0x1DEE || o->id == 0x19BC) {
-                func_L01_00451DB8(o, D_L20_001D6AE0, 0x80505080, 0x80404038, 0.0383972451f);
-            } else if (o->id == 0x1977) {
-                func_L01_00451DB8(o, &D_L20_001D6AE4, 0x8080AAAA, 0x80464646, 0.0453785658f);
-            } else if (o->id == 0x1766) {
-                func_L01_00451DB8(o, &D_L20_001D6AE8, 0x80AAAAFF, 0x80646496, 0.132645041f);
-            } else if (o->id == 0x195B || o->id == 0x1B58 || o->id == 0x195C || o->id == 0x175A) {
-                func_L01_00404808(func_L01_00424168, o);
+        if (moby != 0) {
+            if (moby->id == 0xFA0) {
+                if (moby->p68 != 0)
+                    func_L01_00451DB8(moby, (void *)(moby->p68 + 12), 0x80AAAAD2, 0x80396464, 0.0733038336f);
+            } else if (moby->id == 0x1DEE || moby->id == 0x19BC) {
+                func_L01_00451DB8(moby, D_L20_001D6AE0, 0x80505080, 0x80404038, 0.0383972451f);
+            } else if (moby->id == 0x1977) {
+                func_L01_00451DB8(moby, &D_L20_001D6AE4, 0x8080AAAA, 0x80464646, 0.0453785658f);
+            } else if (moby->id == 0x1766) {
+                func_L01_00451DB8(moby, &D_L20_001D6AE8, 0x80AAAAFF, 0x80646496, 0.132645041f);
+            } else if (moby->id == 0x195B || moby->id == 0x1B58 || moby->id == 0x195C || moby->id == 0x175A) {
+                func_L01_00404808(func_L01_00424168, moby);
             }
         }
     }

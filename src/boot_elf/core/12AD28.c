@@ -50,9 +50,11 @@ extern volatile int D_0013F92C;
 extern volatile int D_0013F930;
 extern volatile int D_0013F960;
 
+/* Shuts the disc library down: tells the callback thread to stop, deletes the four semaphores
+   and removes the SIF command handler 0x80000012. */
 void func_0012AD28(void)
 {
-    s32 di;
+    s32 interrupts_were_enabled;
 
     if (D_0013F914 != 0) {
         D_0013F960 = -1;
@@ -62,9 +64,9 @@ void func_0012AD28(void)
     func_0011EE30(D_0013F92C);
     func_0011EE30(D_0013F930);
     func_0011EE30(D_0013F920);
-    di = func_00124920();
+    interrupts_were_enabled = func_00124920();
     func_00121BE8(0x80000012);
-    if (di) {
+    if (interrupts_were_enabled) {
         func_00124970();
     }
 }
@@ -76,13 +78,15 @@ extern void *D_15A14C;
 extern s32 D_15A150;
 extern s32 D_0013F924;
 
+/* SIF command handler that calls the function in D_15A148 with D_15A150, under its saved $gp.
+   Does nothing if there is no function or D_0013F924 is set. */
 void func_0012ADC8(void) {
-    void (*fn)(s32) = D_15A148;
+    void (*handler)(s32) = D_15A148;
 
-    if (fn != 0 && D_0013F924 == 0) {
-        void *old = CpuLoadGp(&D_15A14C);
-        fn(D_15A150);
-        CpuSetGp(old);
+    if (handler != 0 && D_0013F924 == 0) {
+        void *saved_gp = CpuLoadGp(&D_15A14C);
+        handler(D_15A150);
+        CpuSetGp(saved_gp);
     }
 }
 /* localdecomp:end func_0012ADC8 */

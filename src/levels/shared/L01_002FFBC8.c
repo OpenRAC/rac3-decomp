@@ -14,29 +14,32 @@ extern void func_L01_0043B9E8(u8 *, s32, s32, s32);
 extern void func_003C2F58(u8 *, s32, u8 *);
 extern void func_003C3A10(u8 *, s32, s32, s32);
 extern void func_003C7C38(u8 *);
-u8 *func_L01_002FFBC8(u8 *src, f32 f12) {
-    u8 *m;
-    u8 *pv;
-    m = func_003C24B0(209, 128);
-    if (m != 0) {
-        pv = *(u8 **)(m + 104);
-        *(u8 **)pv = src;
-        *(f32 *)(pv + 4) = f12;
-        m[49] = 0;
-        m[48] = 255;
-        *(s16 *)(m + 50) = 255;
-        func_L01_0043B9E8(m, 128, 128, 128);
-        func_003C2F58(src, 0, m + 16);
-        *(u128_t *)(m + 192) = *(u128_t *)(src + 192);
-        *(u128_t *)(m + 208) = *(u128_t *)(src + 208);
-        *(u128_t *)(m + 224) = *(u128_t *)(src + 224);
-        if (m[67] != 0)
-            func_003C3A10(m, 0, 0, 8);
-        func_003C7C38(m);
-        m[32] = 0;
-        *(u16 *)(m + 52) |= 5;
-        m[49] = 0;
+/* Spawns a moby of class 0xD1 attached to owner: it takes owner's matrix and the position of
+   owner's point 0, keeps owner and a float (+0x04) in its pvars and starts in state 0. Returns
+   the new moby, or 0 when none is free. */
+u8 *func_L01_002FFBC8(u8 *owner, f32 f12) {
+    u8 *moby;
+    u8 *pvars;
+    moby = func_003C24B0(209, 128);
+    if (moby != 0) {
+        pvars = *(u8 **)(moby + 104);
+        *(u8 **)pvars = owner;
+        *(f32 *)(pvars + 4) = f12;
+        moby[49] = 0;
+        moby[48] = 255;
+        *(s16 *)(moby + 50) = 255;
+        func_L01_0043B9E8(moby, 128, 128, 128);
+        func_003C2F58(owner, 0, moby + 16);
+        *(u128_t *)(moby + 192) = *(u128_t *)(owner + 192);
+        *(u128_t *)(moby + 208) = *(u128_t *)(owner + 208);
+        *(u128_t *)(moby + 224) = *(u128_t *)(owner + 224);
+        if (moby[67] != 0)
+            func_003C3A10(moby, 0, 0, 8);
+        func_003C7C38(moby);
+        moby[32] = 0;
+        *(u16 *)(moby + 52) |= 5;
+        moby[49] = 0;
     }
-    return m;
+    return moby;
 }
 /* localdecomp:end func_L01_002FFBC8 */

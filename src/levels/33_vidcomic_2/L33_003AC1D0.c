@@ -6,12 +6,12 @@
 typedef struct { f32 x, y, z, w; } __attribute__((aligned(16))) V_3AC1D0;
 typedef struct {
     u8 pad_00[4];
-    f32 f_04;
-    f32 f_08;
-    f32 f_0C;
-    s32 f_10;
-    s32 f_14;
-    s32 f_18;
+    f32 distance;
+    f32 x_value;
+    f32 z_value;
+    s32 x_mode;
+    s32 z_mode;
+    s32 cuboid;
 } C_3AC1D0;
 
 __asm__(".extern D_L33_001DFC00, 4");
@@ -28,99 +28,102 @@ extern void func_L30_0034CDC0(f32 *, f32 *, f32 *, f32 *, f32);
 extern void func_L30_0034CCD0(u8 *, f32 *, f32 *, f32 *, f32 *);
 extern f32 func_L30_003A9B00(f32, f32, f32);
 extern f32 func_L30_003A98C8(V_3AC1D0 *, f32);
-void func_L33_003AC1D0(C_3AC1D0 *a0, V_3AC1D0 *a1, V_3AC1D0 *a2) {
-    V_3AC1D0 b;
-    V_3AC1D0 c;
-    u8 *e;
+/* Computes the side-view camera position for a vid-comic level: x and z are fixed, follow the
+   hero or hold according to the settings' modes, the distance in y widens with the cuboid, and
+   the result is eased from the previous position with a dead zone. */
+void func_L33_003AC1D0(C_3AC1D0 *settings, V_3AC1D0 *target, V_3AC1D0 *current) {
+    V_3AC1D0 view;
+    V_3AC1D0 bounds;
+    u8 *cuboid;
     u8 *cam;
     u8 *hstate;
     u8 *hpos;
-    f32 h;
-    f32 x;
-    f32 m;
-    s32 state;
+    f32 distance;
+    f32 wanted_distance;
+    f32 base_distance;
+    s32 hero_state;
 
-    func_L30_0034CDC0(&b.x, &b.y, &b.z, &b.w, 1.0f);
-    h = 0.0f;
+    func_L30_0034CDC0(&view.x, &view.y, &view.z, &view.w, 1.0f);
+    distance = 0.0f;
     if (D_L33_001DF6C0 < 5) {
-        h = 15.0f;
+        distance = 15.0f;
     }
-    x = a0->f_04 * 15.0f;
-    m = (x < h) ? h : x;
-    h = m;
-    if (a0->f_10 == 0) {
-        a1->x = a0->f_08;
-    } else if (a0->f_10 == 1) {
+    wanted_distance = settings->distance * 15.0f;
+    base_distance = (wanted_distance < distance) ? distance : wanted_distance;
+    distance = base_distance;
+    if (settings->x_mode == 0) {
+        target->x = settings->x_value;
+    } else if (settings->x_mode == 1) {
         u8 *hero = D_001A4BE0;
-        a1->x = func_L30_003A9B00(*(f32 *)(hero + 0x80), a0->f_08, b.y - b.x);
+        target->x = func_L30_003A9B00(*(f32 *)(hero + 0x80), settings->x_value, view.y - view.x);
     } else {
-        a1->x = a2->x;
+        target->x = current->x;
     }
     hstate = D_001A4BE0;
-    state = *(s32 *)(hstate + 0x25C4);
-    if (state == 0x9F || (a0->f_14 != 3 && ((state == 0x9C && *(s16 *)(hstate + 0x1B3E) == 0) || state == 0xA2 || state == 0xAA))) {
-        a1->z = a2->z;
-    } else if (a0->f_14 == 0) {
-        a1->z = a0->f_0C;
-    } else if (a0->f_14 == 1 || a0->f_14 == 3) {
+    hero_state = *(s32 *)(hstate + 0x25C4);
+    if (hero_state == 0x9F || (settings->z_mode != 3 && ((hero_state == 0x9C && *(s16 *)(hstate + 0x1B3E) == 0) || hero_state == 0xA2 || hero_state == 0xAA))) {
+        target->z = current->z;
+    } else if (settings->z_mode == 0) {
+        target->z = settings->z_value;
+    } else if (settings->z_mode == 1 || settings->z_mode == 3) {
         u8 *hero = D_001A4BE0;
-        a1->z = func_L30_003A9B00(*(f32 *)(hero + 0x88), a0->f_0C, b.w - b.z);
-    } else if (a0->f_14 == 2) {
-        a1->z = func_L30_003A9B00(func_L30_003A98C8(&D_001A4C60, D_001A4C60.z - b.z), a0->f_0C, b.w - b.z);
+        target->z = func_L30_003A9B00(*(f32 *)(hero + 0x88), settings->z_value, view.w - view.z);
+    } else if (settings->z_mode == 2) {
+        target->z = func_L30_003A9B00(func_L30_003A98C8(&D_001A4C60, D_001A4C60.z - view.z), settings->z_value, view.w - view.z);
     } else {
-        a1->z = a2->z;
+        target->z = current->z;
     }
-    if (a0->f_18 != -1) {
-        e = D_L33_001DFC00 + a0->f_18 * 128;
-        func_L30_0034CCD0(e, &c.x, &c.y, &c.z, &c.w);
-        if (a0->f_10 == 0) {
-            a1->x = *(f32 *)(e + 0x30);
+    if (settings->cuboid != -1) {
+        cuboid = D_L33_001DFC00 + settings->cuboid * 128;
+        func_L30_0034CCD0(cuboid, &bounds.x, &bounds.y, &bounds.z, &bounds.w);
+        if (settings->x_mode == 0) {
+            target->x = *(f32 *)(cuboid + 0x30);
         }
         cam = D_L33_001E7400;
-        if (*(f32 *)(cam + 0xB0) != 0.0f && a0->f_14 != 4) {
+        if (*(f32 *)(cam + 0xB0) != 0.0f && settings->z_mode != 4) {
             f32 d;
-            d = (c.y - c.x) / (*(f32 *)(cam + 0xB0) + *(f32 *)(cam + 0xB0));
-            if (d < m) {
-                d = m;
+            d = (bounds.y - bounds.x) / (*(f32 *)(cam + 0xB0) + *(f32 *)(cam + 0xB0));
+            if (d < base_distance) {
+                d = base_distance;
             }
-            h = d;
+            distance = d;
         }
-        if (a0->f_14 == 0) {
-            a1->z = *(f32 *)(e + 0x38);
+        if (settings->z_mode == 0) {
+            target->z = *(f32 *)(cuboid + 0x38);
         }
-        if (a0->f_14 == 4) {
+        if (settings->z_mode == 4) {
             u8 *hero = D_001A4BE0;
-            a1->z = c.z + a0->f_0C * fabs_asm((*(f32 *)(hero + 0x80) - c.x) / (c.y - c.x));
+            target->z = bounds.z + settings->z_value * fabs_asm((*(f32 *)(hero + 0x80) - bounds.x) / (bounds.y - bounds.x));
         }
         cam = D_L33_001E7400;
         if (*(f32 *)(cam + 0xB4) != 0.0f) {
             f32 d;
-            d = (c.w - c.z) / (*(f32 *)(cam + 0xB4) + *(f32 *)(cam + 0xB4));
-            if (d < h) {
-                d = h;
+            d = (bounds.w - bounds.z) / (*(f32 *)(cam + 0xB4) + *(f32 *)(cam + 0xB4));
+            if (d < distance) {
+                d = distance;
             }
-            h = d;
+            distance = d;
         }
     }
     hpos = D_001A4BE0;
-    a1->y = *(f32 *)(hpos + 0x84) - h;
-    if (fabs_asm(a1->x - a2->x) < D_L33_001DEDEC) {
-        a1->x = a2->x;
+    target->y = *(f32 *)(hpos + 0x84) - distance;
+    if (fabs_asm(target->x - current->x) < D_L33_001DEDEC) {
+        target->x = current->x;
     } else {
         f32 lim;
         f32 dx;
-        lim = fabs_asm(a2->x - a1->x) - D_L33_001DEDEC;
-        dx = a1->x - a2->x;
+        lim = fabs_asm(current->x - target->x) - D_L33_001DEDEC;
+        dx = target->x - current->x;
         if (lim < dx) {
             dx = lim;
         } else if (dx < -lim) {
             dx = -lim;
         }
-        a1->x = a2->x + dx;
+        target->x = current->x + dx;
     }
-    if (fabs_asm(a1->z - a2->z) < D_L33_001DEDF0) {
-        a1->z = a2->z;
+    if (fabs_asm(target->z - current->z) < D_L33_001DEDF0) {
+        target->z = current->z;
     }
-    *a2 = *a1;
+    *current = *target;
 }
 /* localdecomp:end func_L33_003AC1D0 */

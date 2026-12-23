@@ -84,6 +84,7 @@ extern s32 func_00118720(File_00118720 *);
 
 /* localdecomp:start func_00118950 */
 extern s32 func_0011C108();
+/* Writes formatted text to stream fp and returns the result of the formatting routine. */
 s32 func_00118950(void *fp, char *fmt, ...) {
     return func_0011C108(fp, fmt, (char *)__builtin_next_arg(fmt) - 0x30);
 }

@@ -299,11 +299,14 @@ extern void func_0012DC88();
 /* localdecomp:start func_0012DDC8 */
 extern s32 func_0012DCA0();
 extern s32 D_00141538[];
-s32 func_0012DDC8(s32 a, s32 b, s32 c) {
-    s32 r = func_0012DCA0(a, b, c, 0x40);
-    if (r == 0) {
+/* Starts creating a directory on a memory card: an open request (func_0012DCA0) with flag 0x40,
+   recorded as command 0xB. Returns 0 if the request was sent, otherwise the error from the open
+   call. */
+s32 func_0012DDC8(s32 port, s32 slot, s32 name) {
+    s32 status = func_0012DCA0(port, slot, name, 0x40);
+    if (status == 0) {
         D_00141538[0] = 0xB;
     }
-    return r;
+    return status;
 }
 /* localdecomp:end func_0012DDC8 */

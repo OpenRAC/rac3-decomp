@@ -40,6 +40,7 @@ typedef void (*Fn_003B52B0)(u8 *, s32);
 /* localdecomp:start func_L01_003B2DC8 */
 extern void func_L01_00459AF8_003B2DC8();
 
+/* Calls func_L01_00459AF8 without arguments. */
 void func_L01_003B2DC8(void) {
     func_L01_00459AF8_003B2DC8();
 }

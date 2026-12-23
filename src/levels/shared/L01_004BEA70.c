@@ -104,40 +104,43 @@ extern void func_L01_004BE6B8(long, s32, s32, f32, f32, f32);
 __asm__(".extern D_L01_001DAD60, 4");
 __asm__(".extern D_L01_001DAD68, 8");
 
+/* Draws the vendor's scrolling message line, advancing it each frame. When a message has
+   scrolled past (outside the Ship Upgrades mode and the special vendor), queues a random vendor
+   remark. */
 void func_L01_004BEA70(void) {
     f32 scale;
-    s32 n;
-    s32 r;
+    s32 base_y;
+    s32 remark;
     s32 x;
-    f32 neg;
-    f32 fx;
+    f32 text_x;
+    f32 text_y;
 
     if (D_L01_002446C0_004BEA70.f50 == 2) {
-        n = 0x14;
+        base_y = 0x14;
         scale = 1.0f;
         func_003A9500(0x4B, 0x163, (s32)(D_L01_001E0FD0 * 19.0f + 0.5f), (s32)(D_L01_001E0FD0 * 36.0f + 0.5f));
     } else {
-        n = 0x3C;
+        base_y = 0x3C;
         scale = 1.5f;
         func_003A9500(0x50, 0x1B0, (s32)(D_L01_001E0FD0 * 56.0f + 0.5f), (s32)(D_L01_001E0FD0 * 100.0f + 0.5f));
     }
     if (func_0011B868((char *)D_L01_002446C0_004BEA70.f3C) - D_L01_002446C0_004BEA70.f64 / 20 > 0) {
         D_L01_002446C0_004BEA70.f64 += 2;
     } else if (D_L01_002446C0_004BEA70.f744 == 0 && D_L01_002446C0_004BEA70.f50 != 2) {
-        r = func_00382468(12);
-        if (r >= 6) {
+        remark = func_00382468(12);
+        if (remark >= 6) {
             func_L01_004BC0B8(func_00381FF0(D_L01_001DAD60));
         } else {
-            func_L01_004BC0B8(func_00381FF0(D_L01_001DAD68[r]));
+            func_L01_004BC0B8(func_00381FF0(D_L01_001DAD68[remark]));
         }
     }
-    neg = (f32)-D_L01_002446C0_004BEA70.f64;
-    x = (s32)((f32)n * D_L01_001E0FD0 + 0.5f);
+    text_x = (f32)-D_L01_002446C0_004BEA70.f64;
+    x = (s32)((f32)base_y * D_L01_001E0FD0 + 0.5f);
     if (D_00143950_004BEA70 != 0) {
-        fx = (f32)(x - 2);
+        text_y = (f32)(x - 2);
     } else {
-        fx = (f32)x;
+        text_y = (f32)x;
     }
-    func_L01_004BE6B8(0xF0C070, D_L01_002446C0_004BEA70.f3C, -1, neg, fx, scale);
+    func_L01_004BE6B8(0xF0C070, D_L01_002446C0_004BEA70.f3C, -1, text_x, text_y, scale);
 }
 /* localdecomp:end func_L01_004BEA70 */

@@ -36,8 +36,11 @@ extern void func_003BE1D8();
 extern void func_003BE6C0();
 extern void func_003BE8E0();
 extern void func_003BE948();
-s32 func_003BE800(s32 a) {
-    D_001DA2D0_003BE800g.mode = a;
+/* Init callback of a travel scene screen, with two variants selected by the argument. Loads four
+   scenes' sounds, puts the last three in the random list, starts one of them, sets up the scene
+   mobys and registers the update for exhaust particles. Returns 1. */
+s32 func_003BE800(s32 variant) {
+    D_001DA2D0_003BE800g.mode = variant;
     D_001DA2D0_003BE800g.b4 = 0;
     D_001DA2D0_003BE800g.x8 = 0;
     D_001DA2D0_003BE800g.xC = 0;

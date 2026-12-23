@@ -403,6 +403,8 @@ extern void func_003A96A8(s32);
 extern void func_00391708(void);
 extern s32 D_001D5520[];
 extern void func_00391A58(s32, s32, s32, s32, s32, s32);
+/* Waits for pending graphics work and reapplies the video mode, with a wider frame buffer when
+   progressive scan is on. */
 void func_003B67F0(void) {
     func_003A96A8(1);
     func_00391708();

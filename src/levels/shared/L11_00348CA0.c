@@ -21,39 +21,41 @@ extern void func_0038CE20(void *, void *, f32);
 extern void func_0038D000(void *, void *, void *);
 extern s32 *func_L01_00470668(void *, void *, s32, f32);
 
-void func_L11_00348CA0(u8 *m) {
-    f32 w[3];
-    V4_00348CA0 a;
-    V4_00348CA0 b;
-    M3_00348CA0 axes;
+/* Spawns one glare particle at a random point inside a triangle of three points given in the
+   moby's frame, with a random life and size. */
+void func_L11_00348CA0(u8 *moby) {
+    f32 weight[3];
+    V4_00348CA0 pos;
+    V4_00348CA0 corner;
+    M3_00348CA0 triangle;
     f32 scale;
     f32 sum;
-    s32 n;
+    s32 life;
     s32 i;
     s32 j;
-    s32 *p;
+    s32 *particle;
 
     scale = -(func_003824E0(D_L11_001DD1E0, D_L11_001DD1E4) * 0.00040000002f);
-    n = (func_00382498(D_L11_001DD1D8, D_L11_001DD1DC) * 5 + 2) / 6;
+    life = (func_00382498(D_L11_001DD1D8, D_L11_001DD1DC) * 5 + 2) / 6;
     for (i = 0; i < 3; i++) {
-        w[i] = func_003824E0(0.0f, 1.0f);
+        weight[i] = func_003824E0(0.0f, 1.0f);
     }
-    sum = 1.0f / (w[0] + w[1] + w[2]);
+    sum = 1.0f / (weight[0] + weight[1] + weight[2]);
     for (j = 0; j < 3; j++) {
-        w[j] *= sum;
+        weight[j] *= sum;
     }
-    axes = D_L11_001DD1F0;
-    func_0038CE20(&a, &axes.r[0], w[0]);
-    func_0038CE20(&b, &axes.r[1], w[1]);
-    vec_add_ba(&a, &a, &b);
-    func_0038CE20(&b, &axes.r[2], w[2]);
-    vec_add_ba(&a, &a, &b);
-    func_0038D000(&a, &a, m + 0xC0);
-    vec_add_ba(&a, &a, m + 0x10);
-    p = func_L01_00470668(&a, D_L11_001D66B0, n, scale);
-    if (p != 0) {
-        p[1] = D_L11_001DD1D0;
-        p[3] = D_L11_001DD1D4;
+    triangle = D_L11_001DD1F0;
+    func_0038CE20(&pos, &triangle.r[0], weight[0]);
+    func_0038CE20(&corner, &triangle.r[1], weight[1]);
+    vec_add_ba(&pos, &pos, &corner);
+    func_0038CE20(&corner, &triangle.r[2], weight[2]);
+    vec_add_ba(&pos, &pos, &corner);
+    func_0038D000(&pos, &pos, moby + 0xC0);
+    vec_add_ba(&pos, &pos, moby + 0x10);
+    particle = func_L01_00470668(&pos, D_L11_001D66B0, life, scale);
+    if (particle != 0) {
+        particle[1] = D_L11_001DD1D0;
+        particle[3] = D_L11_001DD1D4;
     }
 }
 /* localdecomp:end func_L11_00348CA0 */

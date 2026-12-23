@@ -25,48 +25,50 @@ __asm__(".extern D_L34_001DD750, 4");
 extern f32 D_L34_001DD754;
 __asm__(".extern D_L34_001DD754, 4");
 
-void func_L34_00352430(u8 *obj, f32 p1, f32 p2) {
-    u8 *st;
-    u8 *fx;
+/* Runs the flame jet for a frame: with the moby drawn, damages along five points up or down from
+   it; with a positive strength also emits its flame particles. */
+void func_L34_00352430(u8 *moby, f32 strength, f32 reach) {
+    u8 *pvars;
+    u8 *particle;
     s32 i;
-    f32 sign, big, mag;
-    f32 pos[4] __attribute__((aligned(16)));
-    f32 vel[4] __attribute__((aligned(16)));
-    f32 jit[4] __attribute__((aligned(16)));
+    f32 direction, big, spread;
+    f32 nozzle_pos[4] __attribute__((aligned(16)));
+    f32 velocity[4] __attribute__((aligned(16)));
+    f32 axis_velocity[4] __attribute__((aligned(16)));
 
-    st = *(u8 **)(obj + 0x68);
-    sign = -1.0f;
-    if (1.5707964f < func_0038DBA0(*(f32 *)(obj + 0xF4), 0.0f)) {
-        sign = 1.0f;
+    pvars = *(u8 **)(moby + 0x68);
+    direction = -1.0f;
+    if (1.5707964f < func_0038DBA0(*(f32 *)(moby + 0xF4), 0.0f)) {
+        direction = 1.0f;
     }
-    if (obj[0x31] != 0) {
+    if (moby[0x31] != 0) {
         for (i = 0; i < 5; i++) {
-            *(vu0_q *)pos = *(vu0_q *)(obj + 0x10);
-            pos[2] += (((f32)i * 1.5f) * p2 + 0.7f) * sign;
-            func_L01_00446780(obj, pos, 0x30001, 0, 1, 0, (f32)i * 0.13f + 0.2f, 20.0f, 1.0f);
+            *(vu0_q *)nozzle_pos = *(vu0_q *)(moby + 0x10);
+            nozzle_pos[2] += (((f32)i * 1.5f) * reach + 0.7f) * direction;
+            func_L01_00446780(moby, nozzle_pos, 0x30001, 0, 1, 0, (f32)i * 0.13f + 0.2f, 20.0f, 1.0f);
         }
     }
-    if (!(0.0f < p1)) {
+    if (!(0.0f < strength)) {
         return;
     }
-    qzero(pos);
-    vec_add_ba(pos, pos, obj + 0x10);
-    pos[0] = pos[0] - sign * 0.2f;
-    func_L34_00352090(obj, pos);
-    *(f32 *)(st + 0x24) += D_L34_001DD788;
-    while (1.0f <= *(f32 *)(st + 0x24)) {
-        big = p1 * 17.0f;
-        mag = (((D_L34_001DD750 - D_L34_001DD754) * (big / 17.0f) + D_L34_001DD754) * 0.020000001f) * p1;
-        *(f32 *)(st + 0x24) -= 1.0f;
-        *(vu0_q *)jit = 0;
-        jit[2] = big * 0.020000001f * sign;
-        func_L01_00443B88(vel, 0.0f, mag);
-        vec_add_ab(vel, vel, jit);
-        fx = func_L01_00464EC8(pos, vel, func_00382498(0, 1) & 0xFF, big);
-        if (fx != 0) {
+    qzero(nozzle_pos);
+    vec_add_ba(nozzle_pos, nozzle_pos, moby + 0x10);
+    nozzle_pos[0] = nozzle_pos[0] - direction * 0.2f;
+    func_L34_00352090(moby, nozzle_pos);
+    *(f32 *)(pvars + 0x24) += D_L34_001DD788;
+    while (1.0f <= *(f32 *)(pvars + 0x24)) {
+        big = strength * 17.0f;
+        spread = (((D_L34_001DD750 - D_L34_001DD754) * (big / 17.0f) + D_L34_001DD754) * 0.020000001f) * strength;
+        *(f32 *)(pvars + 0x24) -= 1.0f;
+        *(vu0_q *)axis_velocity = 0;
+        axis_velocity[2] = big * 0.020000001f * direction;
+        func_L01_00443B88(velocity, 0.0f, spread);
+        vec_add_ab(velocity, velocity, axis_velocity);
+        particle = func_L01_00464EC8(nozzle_pos, velocity, func_00382498(0, 1) & 0xFF, big);
+        if (particle != 0) {
             if (func_00382468(3) == 0) {
-                fx[2] = D_L34_0021F218.f16C[4];
-                fx[3] = (func_00382468(2) != 0) ? 0x44 : 0x48;
+                particle[2] = D_L34_0021F218.f16C[4];
+                particle[3] = (func_00382468(2) != 0) ? 0x44 : 0x48;
             }
         }
     }

@@ -5,14 +5,16 @@ void func_L22_003B6EE8(s32, s32);
 void func_L01_004450F0(void *, s32, s32);
 void func_L01_00456230(void *, s32);
 
-void func_L27_0039F6A8(void *arg0) {
-    void *temp_v0;
+/* When pvars+0x48C is set and the sub-state is not 6, clears the moby's triggered bit and
+   switches it to state 0x20. */
+void func_L27_0039F6A8(void *moby) {
+    void *pvars;
 
-    temp_v0 = *(void **)((u8 *)arg0 + 0x68);
-    if ((arg0 != 0) && (temp_v0 != 0) && ((*(s32 *)((u8 *)temp_v0 + 0x48C)) != 0) && ((*(u8 *)((u8 *)arg0 + 0x95)) != 6)) {
-        func_L22_003B6EE8((s32) arg0, 0);
-        func_L01_00456230(arg0, 0);
-        func_L01_004450F0(arg0, 0x20, 6);
+    pvars = *(void **)((u8 *)moby + 0x68);
+    if ((moby != 0) && (pvars != 0) && ((*(s32 *)((u8 *)pvars + 0x48C)) != 0) && ((*(u8 *)((u8 *)moby + 0x95)) != 6)) {
+        func_L22_003B6EE8((s32) moby, 0);
+        func_L01_00456230(moby, 0);
+        func_L01_004450F0(moby, 0x20, 6);
     }
 }
 /* localdecomp:end func_L27_0039F6A8 */
@@ -25,30 +27,33 @@ extern s32 func_00382498(s32, s32);
 extern void func_L01_004450F0(void *, s32, s32);
 
 extern void func_L27_0039F718(S_F718_O *, S_F718_O *);
-void func_L27_0039F718(S_F718_O *a0, S_F718_O *a1) {
-    S_F718_D *d = a0->f68;
-    if (a0 == 0) return;
-    if (a0->b20 == 0xFE) return;
-    if (a0->b20 == 0xFD) return;
-    if (a1 == 0) return;
-    if (a1->b20 == 0xFE) return;
-    if (a1->b20 == 0xFD) return;
-    if (a0->b20 == 6) return;
-    if (a0->b95 != 1) return;
-    if (a1->b20 == 6) return;
-    if (a1->b95 != a0->b95) return;
-    if (a0->h96 < a1->h96) {
-        func_L27_0039F718(a1, a0);
+/* Pairs two mobys that bumped into each other: the one with the larger +0x96 goes to state 6,
+   facing the other and recording it, with a random speed. Does nothing if either is dead or
+   already in state 6, or their sub-states differ or are not 1. */
+void func_L27_0039F718(S_F718_O *moby, S_F718_O *other) {
+    S_F718_D *pvars = moby->f68;
+    if (moby == 0) return;
+    if (moby->b20 == 0xFE) return;
+    if (moby->b20 == 0xFD) return;
+    if (other == 0) return;
+    if (other->b20 == 0xFE) return;
+    if (other->b20 == 0xFD) return;
+    if (moby->b20 == 6) return;
+    if (moby->b95 != 1) return;
+    if (other->b20 == 6) return;
+    if (other->b95 != moby->b95) return;
+    if (moby->h96 < other->h96) {
+        func_L27_0039F718(other, moby);
         return;
     }
-    d->f528 = func_0038D160(a1->f10 - a0->f10, a1->f14 - a0->f14);
+    pvars->f528 = func_0038D160(other->f10 - moby->f10, other->f14 - moby->f14);
     {
-        s32 r = func_00382498(0x15, 0x18);
-        d->f47C = a1;
-        d->f494 = 0;
-        d->f49C = -0x18;
-        d->f498 = r;
+        s32 speed = func_00382498(0x15, 0x18);
+        pvars->f47C = other;
+        pvars->f494 = 0;
+        pvars->f49C = -0x18;
+        pvars->f498 = speed;
     }
-    func_L01_004450F0(a0, 6, -1);
+    func_L01_004450F0(moby, 6, -1);
 }
 /* localdecomp:end func_L27_0039F718 */

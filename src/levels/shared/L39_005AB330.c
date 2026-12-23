@@ -39,64 +39,67 @@ typedef struct L110E8Src {
 
 
 /* from rac2-decomp's func_L00_003110E8, renamed */
-void func_L39_005AB330(L110E8Src *a0, int a1, int a2, L110E8Out *a3)
+/* Expands a keyframe stored for another class into one for this layer's class: zeroes the
+   rotations, copies the extra data and places each source joint's 8-byte rotation at the joint
+   named by the remap table. */
+void func_L39_005AB330(L110E8Src *layer, int sequence, int frame, L110E8Out *out_frame)
 {
-    char *p18 = a0->f18;
-    char *p14 = a0->f14;
-    unsigned char n3 = (unsigned char)p18[8];
-    unsigned char n0 = (unsigned char)p14[8];
+    char *p18 = layer->f18;
+    char *p14 = layer->f14;
+    unsigned char source_joints = (unsigned char)p18[8];
+    unsigned char joint_count = (unsigned char)p14[8];
     int *q;
-    L110E8Rec *rec;
+    L110E8Rec *keyframe;
     unsigned short *uf;
     unsigned short uhA;
     unsigned short uhE;
-    L110E8Out *out = a3;
+    L110E8Out *out = out_frame;
     short hA;
     short hE;
     int destinationOffset;
     int v;
     int len;
 
-    p18 += a1 * 4;
+    p18 += sequence * 4;
     q = *(int **)(p18 + 0x48);
-    q += a2;
-    rec = ((L110E8Rec **)q)[7];
-    uf = (unsigned short *)rec;
-    func_0038CBA0(out, ((n0 + 3) * 8) & 0xFF0);
+    q += frame;
+    keyframe = ((L110E8Rec **)q)[7];
+    uf = (unsigned short *)keyframe;
+    func_0038CBA0(out, ((joint_count + 3) * 8) & 0xFF0);
 
-    destinationOffset = n0 * 8;
+    destinationOffset = joint_count * 8;
     {
-        char *msrc = (char *)rec + (n3 * 8 + 0x10);
+        char *msrc = (char *)keyframe + (source_joints * 8 + 0x10);
 
-        hA = rec->f0A;
-        hE = rec->f0E;
+        hA = keyframe->f0A;
+        hE = keyframe->f0E;
         out->f08 = (short)destinationOffset;
-        v = n0 + hA;
+        v = joint_count + hA;
         v += hE;
         v += 1;
         out->f06 = (short)(v >> 1);
         uhA = uf[5];
         out->f0A = uhA;
-        out->f0C = (short)((uhA + n0) * 8);
+        out->f0C = (short)((uhA + joint_count) * 8);
         uhE = uf[7];
         out->f0E = uhE;
 
-        len = rec->f06 * 16 - n3 * 8;
+        len = keyframe->f06 * 16 - source_joints * 8;
         if (len != 0)
             func_0038CC88((char *)out + (destinationOffset + 0x10), msrc, len);
     }
 
     {
-        unsigned char *table = (unsigned char *)(*(int *)(a0->f18 + 0x1C)) + 4;
+        unsigned char *joint_remap = (unsigned char *)(*(int *)(layer->f18 + 0x1C)) + 4;
         int i;
-        unsigned long *src = (unsigned long *)((char *)rec + 0x10);
+        unsigned long *src = (unsigned long *)((char *)keyframe + 0x10);
 
-        if (n3 != 0) {
-            i = n3;
+        if (source_joints != 0) {
+            i = source_joints;
 
             while (i != 0) {
-                *(unsigned long *)((char *)out + table[0] * 8 + 0x10) = src[0];
-                table++;
+                *(unsigned long *)((char *)out + joint_remap[0] * 8 + 0x10) = src[0];
+                joint_remap++;
                 src++;
                 i--;
             }

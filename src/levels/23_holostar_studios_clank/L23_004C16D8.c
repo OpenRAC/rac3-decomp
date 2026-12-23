@@ -11,10 +11,12 @@ extern s32 D_001DBD14;
 extern s32 func_L01_004E9238(s32 a);
 extern s32 func_L01_004DFD60(void);
 
-s32 func_L23_004C16D8(s32 arg) {
-    s32 mode = D_001A4BE0[0x25E4];
-    s32 r;
-    switch (mode) {
+/* Returns the animation id the hero should play at rest, which depends on the body being
+   controlled, the held item (when `use_item_anim` is set) and whether health is low. */
+s32 func_L23_004C16D8(s32 use_item_anim) {
+    s32 body_kind = D_001A4BE0[0x25E4];
+    s32 item;
+    switch (body_kind) {
     case 1:
         return D_001DBD14 == 0 ? 0x14 : 0x1D;
     case 2:
@@ -22,9 +24,9 @@ s32 func_L23_004C16D8(s32 arg) {
     case 3:
         return 1;
     }
-    if (arg != 0 && D_001A4BE0[0x25EB] != 0 && *(s16 *)(D_001A4BE0 + 0x2874) == 0) {
-        r = func_L01_004E9238(0);
-        return (&D_L23_002C6740[0] + D_001425C0[r])->f;
+    if (use_item_anim != 0 && D_001A4BE0[0x25EB] != 0 && *(s16 *)(D_001A4BE0 + 0x2874) == 0) {
+        item = func_L01_004E9238(0);
+        return (&D_L23_002C6740[0] + D_001425C0[item])->f;
     }
     if (func_L01_004DFD60() == 0) {
         return D_001A4BE0[0x1474] != 0 ? 0x55 : 0;

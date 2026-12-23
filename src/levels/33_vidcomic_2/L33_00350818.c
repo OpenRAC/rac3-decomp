@@ -4,33 +4,33 @@
 /* localdecomp:start func_L33_00350818 */
 typedef struct {
     u8 pad0[0x14];
-    u8 f14;
+    u8 damage;
     u8 pad15[0x3B];
-    vu0_v4 v50;
-    vu0_v4 v60;
+    vu0_v4 position;
+    vu0_v4 velocity;
     u8 pad70[8];
-    s32 f78;
+    s32 timer;
     u8 pad7C[4];
-    vu0_v4 v80;
-    f32 f90;
-    s32 f94;
-    s32 f98;
-    s32 f9C;
-    s32 fA0;
+    vu0_v4 target_position;
+    f32 target_yaw;
+    s32 turn_speed;
+    s32 trigger_moby_index;
+    s32 jump_cuboid;
+    s32 wake_cuboid;
     u8 padA4[8];
-    s32 fAC;
-    s32 fB0;
-    f32 fB4;
-    f32 fB8;
-    f32 fBC;
-    f32 fC0;
+    s32 alt_wake_cuboid;
+    s32 ledge_cooldown;
+    f32 accel;
+    f32 max_speed;
+    f32 turn_accel;
+    f32 max_turn_speed;
 } Vars_00350818;
 
 typedef struct {
     u8 pad0[0x10];
-    s32 f10;
+    s32 collision;
     u8 pad14[0x30];
-    u16 f44;
+    u16 mode_bits;
 } Ref_00350818;
 
 typedef struct {
@@ -57,7 +57,7 @@ typedef struct {
     u8 pad9C[0xE];
     s16 oclass;
     u8 padAC[0x4C];
-    f32 fF8;
+    f32 yaw;
 } Moby_00350818;
 
 typedef struct {
@@ -210,563 +210,571 @@ extern f32 func_003C4088(f32, f32, f32);
 extern void func_003C4098(void *, void *, void *, f32);
 extern s32 func_003A52A0(s32, s32, void *);
 
-void func_L33_00350818(Moby_00350818 *p) {
-    vu0_v4 grav;
+/* Update for the vid-comic splitting blob in its three sizes (classes 0x1761 large, 0x1760,
+   0x175F small; probably the comic's amoeboids): waits to be woken, emerges or drops in,
+   wanders, chases and hops at the hero, takes hits, and on death splits into two of the next
+   size down. */
+void func_L33_00350818(Moby_00350818 *moby) {
+    vu0_v4 gravity;
     vu0_v4 v10;
     vu0_v4 v20;
     vu0_v4 v30;
     f32 top;
-    Vars_00350818 *s = p->vars;
-    s32 idx = 0x1761 - p->oclass;
-    s32 facing = func_L31_00346798(p, D_L33_001DD97C, D_L33_001DD980, D_L33_001DD978) != 0;
-    s32 inZ;
-    s32 inX;
-    s32 seen;
-    s32 left;
-    s32 snd;
-    s32 ret;
-    s32 n;
-    f32 frame;
-    f32 a;
-    f32 sp;
-    f32 m;
-    f32 d;
-    f32 r;
-    f32 q;
-    f32 k;
-    f32 c;
-    f32 z;
-    f32 w;
-    f32 x;
-    f32 y;
-    Moby_00350818 *h;
+    Vars_00350818 *pvars = moby->vars;
+    s32 size_index = 0x1761 - moby->oclass;
+    s32 facing = func_L31_00346798(moby, D_L33_001DD97C, D_L33_001DD980, D_L33_001DD978) != 0;
+    s32 hero_level;
+    s32 hero_near;
+    s32 hero_in_zone;
+    s32 faces_left;
+    s32 is_small;
+    s32 landed;
+    s32 child_size_index;
+    f32 anim_frame;
+    f32 yaw_gap;
+    f32 speed_limit;
+    f32 move_speed;
+    f32 yaw_diff;
+    f32 max_turn;
+    f32 turn_accel;
+    f32 walk_anim_speed;
+    f32 facing_factor;
+    f32 chase_speed;
+    f32 chase_accel;
+    f32 jump_x;
+    f32 jump_y;
+    Moby_00350818 *hero_moby;
 
-    inZ = 0;
-    if (D_001A4BE0.pos.z < D_L33_001DD8E4 + p->pos.z) {
-        if (p->pos.z - D_L33_001DD8E4 < D_001A4BE0.pos.z) {
-            inZ = 1;
+    hero_level = 0;
+    if (D_001A4BE0.pos.z < D_L33_001DD8E4 + moby->pos.z) {
+        if (moby->pos.z - D_L33_001DD8E4 < D_001A4BE0.pos.z) {
+            hero_level = 1;
         }
     }
-    inX = fabs_asm(D_001A4BE0.pos.x - p->pos.x) < D_L33_001DD8D8[idx];
-    seen = 0;
-    if (s->fA0 == -1 || func_00382380(&D_001A4BE0.pos, s->fA0, 0) != 0) {
-        seen = s->fB0 == 0;
+    hero_near = fabs_asm(D_001A4BE0.pos.x - moby->pos.x) < D_L33_001DD8D8[size_index];
+    hero_in_zone = 0;
+    if (pvars->wake_cuboid == -1 || func_00382380(&D_001A4BE0.pos, pvars->wake_cuboid, 0) != 0) {
+        hero_in_zone = pvars->ledge_cooldown == 0;
     }
-    a = fabs_asm(func_0038DB00(D_L33_001DD97C, p->fF8));
-    left = 1;
-    if (!(a < fabs_asm(func_0038DB00(D_L33_001DD980, p->fF8)))) {
-        left = 0;
+    yaw_gap = fabs_asm(func_0038DB00(D_L33_001DD97C, moby->yaw));
+    faces_left = 1;
+    if (!(yaw_gap < fabs_asm(func_0038DB00(D_L33_001DD980, moby->yaw)))) {
+        faces_left = 0;
     }
-    frame = func_L01_004395E0(p);
-    qzero(&grav);
-    grav.z = D_L33_001DD998[idx];
-    snd = p->oclass == 0x175F;
+    anim_frame = func_L01_004395E0(moby);
+    qzero(&gravity);
+    gravity.z = D_L33_001DD998[size_index];
+    is_small = moby->oclass == 0x175F;
 
-    if (p->state == 0) {
-        func_L33_003532D8(p);
-        if (s->f9C != -1) {
-            func_L33_00352ED0(p, 15);
+    if (moby->state == 0) {
+        func_L33_003532D8(moby);
+        if (pvars->jump_cuboid != -1) {
+            func_L33_00352ED0(moby, 15);
         } else {
-            func_L33_00352ED0(p, 5);
+            func_L33_00352ED0(moby, 5);
         }
     }
-    func_L33_00352A08(p);
+    func_L33_00352A08(moby);
 
-    switch (p->state) {
+    switch (moby->state) {
     case 1:
-        if (func_L01_004561B8(p)) {
-            s->v80 = D_001A4C60.pos;
-            s->v60.x = 0.0f;
-            p->f96 = 0;
+        if (func_L01_004561B8(moby)) {
+            pvars->target_position = D_001A4C60.pos;
+            pvars->velocity.x = 0.0f;
+            moby->f96 = 0;
         }
-        ret = func_L30_0034D1E8(p, &p->pos, &s->v60, &grav, D_L33_001DDAF8[idx], D_L33_001DDAF8[idx], 100.0f,
+        landed = func_L30_0034D1E8(moby, &moby->pos, &pvars->velocity, &gravity, D_L33_001DDAF8[size_index], D_L33_001DDAF8[size_index], 100.0f,
                                 0.0f, 0.0f, D_L33_001DD968, 1, 1, 1, 0);
-        if (D_L33_001DD8A8[idx] <= frame && frame <= D_L33_001DD8B8[idx]) {
-            func_L30_0034CB68(p, &s->v60, 1, 1, 0, 0, s->f14, D_L33_001DD8C8[idx]);
+        if (D_L33_001DD8A8[size_index] <= anim_frame && anim_frame <= D_L33_001DD8B8[size_index]) {
+            func_L30_0034CB68(moby, &pvars->velocity, 1, 1, 0, 0, pvars->damage, D_L33_001DD8C8[size_index]);
         }
-        if (++p->f96 <= 20) {
+        if (++moby->f96 <= 20) {
             break;
         }
-        if (!(p->flags & 2) && !(D_L33_001DD888[idx] <= frame)) {
+        if (!(moby->flags & 2) && !(D_L33_001DD888[size_index] <= anim_frame)) {
             break;
         }
-        if (!ret) {
-            func_L33_00352ED0(p, 3);
-        } else if (facing && inX && inZ) {
-            func_L33_00352ED0(p, 1);
+        if (!landed) {
+            func_L33_00352ED0(moby, 3);
+        } else if (facing && hero_near && hero_level) {
+            func_L33_00352ED0(moby, 1);
         } else if (!func_00382498(0, 1)) {
-            func_L33_00352ED0(p, 13);
-        } else if (seen && inZ) {
+            func_L33_00352ED0(moby, 13);
+        } else if (hero_in_zone && hero_level) {
             if (facing) {
-                func_L33_00352ED0(p, 12);
+                func_L33_00352ED0(moby, 12);
             } else {
-                s->v80 = D_001A4C60.pos;
-                func_L33_00352ED0(p, 14);
+                pvars->target_position = D_001A4C60.pos;
+                func_L33_00352ED0(moby, 14);
             }
         } else {
-            func_L33_00352ED0(p, 5);
+            func_L33_00352ED0(moby, 5);
         }
         break;
+    /* Burst: fades for a while, then spawns two smaller blobs thrown left and right (none for
+       the smallest). */
     case 0x42:
-        if (func_L01_004561B8(p)) {
-            s->f78 = D_L33_001DDAD0[idx];
-            D_L33_001DD85C += 3 - idx;
+        if (func_L01_004561B8(moby)) {
+            pvars->timer = D_L33_001DDAD0[size_index];
+            D_L33_001DD85C += 3 - size_index;
         }
-        if (!func_0038CAD0(&s->f78)) {
-            func_L30_0034C8A8(D_L33_001E1858, p);
-            func_L30_0034C8A8(D_L33_001E1898, p);
-            p->f23 = (f32)s->f78 * 128.0f / (f32)D_L33_001DDAD0[idx];
-            func_L30_0034D1E8(p, &p->pos, &s->v60, &grav, D_L33_001DDAF8[idx], D_L33_001DDAF8[idx], 100.0f, 0.0f,
-                              0.0f, D_L33_001DD900[idx], 1, 1, 1, 0);
+        if (!func_0038CAD0(&pvars->timer)) {
+            func_L30_0034C8A8(D_L33_001E1858, moby);
+            func_L30_0034C8A8(D_L33_001E1898, moby);
+            moby->f23 = (f32)pvars->timer * 128.0f / (f32)D_L33_001DDAD0[size_index];
+            func_L30_0034D1E8(moby, &moby->pos, &pvars->velocity, &gravity, D_L33_001DDAF8[size_index], D_L33_001DDAF8[size_index], 100.0f, 0.0f,
+                              0.0f, D_L33_001DD900[size_index], 1, 1, 1, 0);
             break;
         }
         v10.z = D_L33_001DDB38;
-        v10.x = D_L33_001DD998[idx] * 5.0f / (2.0f * D_L33_001DDB38);
-        n = p->oclass == 0x1761 ? 1 : 2;
-        if (D_001A4BE0.pos.x < p->pos.x) {
+        v10.x = D_L33_001DD998[size_index] * 5.0f / (2.0f * D_L33_001DDB38);
+        child_size_index = moby->oclass == 0x1761 ? 1 : 2;
+        if (D_001A4BE0.pos.x < moby->pos.x) {
             v10.x = -v10.x;
         }
-        if (p->oclass != 0x175F) {
-            if (p->oclass == 0x1760) {
-                func_003A52A0(6, 0, p);
+        if (moby->oclass != 0x175F) {
+            if (moby->oclass == 0x1760) {
+                func_003A52A0(6, 0, moby);
             } else {
-                func_003A52A0(7, 0, p);
+                func_003A52A0(7, 0, moby);
             }
             v10.x *= func_003824E0(0.8f, 1.2f);
-            func_L33_00353800(&p->pos, &v10, n, -1, -1, -1, 1);
+            func_L33_00353800(&moby->pos, &v10, child_size_index, -1, -1, -1, 1);
             v10.x *= func_003824E0(0.4f, 0.6f);
-            func_L33_00353800(&p->pos, &v10, n, -1, -1, -1, 1);
+            func_L33_00353800(&moby->pos, &v10, child_size_index, -1, -1, -1, 1);
         }
-        qzero(&s->v60);
-        func_L33_00352760(0, p->oclass, 0);
-        func_003C2880(p);
+        qzero(&pvars->velocity);
+        func_L33_00352760(0, moby->oclass, 0);
+        func_003C2880(moby);
         break;
     case 2:
-        if (func_L01_004561B8(p)) {
-            s->f78 = D_L33_001DDAD0[idx];
-            func_003A52A0(snd + 5, 0, p);
-            func_L30_0034D1E8(p, &p->pos, &s->v60, &grav, D_L33_001DDAF8[idx], D_L33_001DDAF8[idx], 100.0f, 0.0f,
-                              0.0f, D_L33_001DD900[idx], 1, 1, 1, 1);
+        if (func_L01_004561B8(moby)) {
+            pvars->timer = D_L33_001DDAD0[size_index];
+            func_003A52A0(is_small + 5, 0, moby);
+            func_L30_0034D1E8(moby, &moby->pos, &pvars->velocity, &gravity, D_L33_001DDAF8[size_index], D_L33_001DDAF8[size_index], 100.0f, 0.0f,
+                              0.0f, D_L33_001DD900[size_index], 1, 1, 1, 1);
         }
-        if (p->f42 == p->f43) {
-            func_L32_00349630(p, &p->pos, D_L33_001DDAF8[idx], s->v60.z, D_L33_001DD998[idx], D_L33_001DD948[idx],
-                              D_L33_001DD938[idx], 0.0f, -1.0f);
+        if (moby->f42 == moby->f43) {
+            func_L32_00349630(moby, &moby->pos, D_L33_001DDAF8[size_index], pvars->velocity.z, D_L33_001DD998[size_index], D_L33_001DD948[size_index],
+                              D_L33_001DD938[size_index], 0.0f, -1.0f);
         } else {
-            p->f48 = 1.0f;
+            moby->f48 = 1.0f;
         }
-        if (!func_0038CAD0(&s->f78)) {
-            func_L30_0034C8A8(D_L33_001E1858, p);
-            func_L30_0034C8A8(D_L33_001E1898, p);
+        if (!func_0038CAD0(&pvars->timer)) {
+            func_L30_0034C8A8(D_L33_001E1858, moby);
+            func_L30_0034C8A8(D_L33_001E1898, moby);
         }
-        ret = func_L30_0034D1E8(p, &p->pos, &s->v60, &grav, D_L33_001DDAF8[idx], D_L33_001DDAF8[idx], 100.0f, 0.0f,
-                                0.0f, D_L33_001DD900[idx], 1, 1, 1, 1);
-        if ((p->flags & 2) || (idx == 2 && s->v60.z <= 0.0f && D_L33_001DD948[idx] <= frame) ||
-            (idx < 2 && s->v60.z <= 0.0f && D_L33_001DD948[idx] <= frame && ret)) {
-            func_L33_00352ED0(p, 0x42);
+        landed = func_L30_0034D1E8(moby, &moby->pos, &pvars->velocity, &gravity, D_L33_001DDAF8[size_index], D_L33_001DDAF8[size_index], 100.0f, 0.0f,
+                                0.0f, D_L33_001DD900[size_index], 1, 1, 1, 1);
+        if ((moby->flags & 2) || (size_index == 2 && pvars->velocity.z <= 0.0f && D_L33_001DD948[size_index] <= anim_frame) ||
+            (size_index < 2 && pvars->velocity.z <= 0.0f && D_L33_001DD948[size_index] <= anim_frame && landed)) {
+            func_L33_00352ED0(moby, 0x42);
         }
         break;
     case 3:
-        if (func_L30_0034D1E8(p, &p->pos, &s->v60, &grav, D_L33_001DDAF8[idx], D_L33_001DDAF8[idx], 100.0f, 100.0f,
+        if (func_L30_0034D1E8(moby, &moby->pos, &pvars->velocity, &gravity, D_L33_001DDAF8[size_index], D_L33_001DDAF8[size_index], 100.0f, 100.0f,
                               0.0f, D_L33_001DD968, 1, 1, 1, 0)) {
-            func_L33_00352ED0(p, 11);
+            func_L33_00352ED0(moby, 11);
         }
         break;
     case 4:
-        if (func_L01_004561B8(p)) {
-            s->f78 = D_L33_001DDAD0[idx];
-            func_003A52A0(snd + 3, 0, p);
-            func_003A52A0(snd | 4, 0, p);
-            func_L30_0034D1E8(p, &p->pos, &s->v60, &grav, D_L33_001DDAF8[idx], D_L33_001DDAF8[idx], 100.0f, 0.0f,
-                              0.0f, D_L33_001DD9E0[idx], 1, 1, 1, 0);
+        if (func_L01_004561B8(moby)) {
+            pvars->timer = D_L33_001DDAD0[size_index];
+            func_003A52A0(is_small + 3, 0, moby);
+            func_003A52A0(is_small | 4, 0, moby);
+            func_L30_0034D1E8(moby, &moby->pos, &pvars->velocity, &gravity, D_L33_001DDAF8[size_index], D_L33_001DDAF8[size_index], 100.0f, 0.0f,
+                              0.0f, D_L33_001DD9E0[size_index], 1, 1, 1, 0);
         }
-        if (!func_0038CAD0(&s->f78)) {
-            func_L30_0034C8A8(D_L33_001E1858, p);
+        if (!func_0038CAD0(&pvars->timer)) {
+            func_L30_0034C8A8(D_L33_001E1858, moby);
         }
-        ret = func_L30_0034D1E8(p, &p->pos, &s->v60, &grav, D_L33_001DDAF8[idx], D_L33_001DDAF8[idx], 100.0f, 0.0f,
-                                0.0f, D_L33_001DD9E0[idx], 1, 1, 1, 0);
-        if (!(p->flags & 2) && !(D_L33_001DDA10[idx] < frame && p->f42 == p->f43)) {
+        landed = func_L30_0034D1E8(moby, &moby->pos, &pvars->velocity, &gravity, D_L33_001DDAF8[size_index], D_L33_001DDAF8[size_index], 100.0f, 0.0f,
+                                0.0f, D_L33_001DD9E0[size_index], 1, 1, 1, 0);
+        if (!(moby->flags & 2) && !(D_L33_001DDA10[size_index] < anim_frame && moby->f42 == moby->f43)) {
             break;
         }
-        if (!ret) {
-            func_L33_00352ED0(p, 3);
-        } else if (facing && inX && inZ) {
-            func_L33_00352ED0(p, 1);
-        } else if (!seen) {
-            func_L33_00352ED0(p, 5);
-        } else if (!inZ) {
-            func_L33_00352ED0(p, 6);
+        if (!landed) {
+            func_L33_00352ED0(moby, 3);
+        } else if (facing && hero_near && hero_level) {
+            func_L33_00352ED0(moby, 1);
+        } else if (!hero_in_zone) {
+            func_L33_00352ED0(moby, 5);
+        } else if (!hero_level) {
+            func_L33_00352ED0(moby, 6);
         } else if (facing) {
-            func_L33_00352ED0(p, 12);
+            func_L33_00352ED0(moby, 12);
         } else {
-            s->v80 = D_001A4C60.pos;
-            func_L33_00352ED0(p, 14);
+            pvars->target_position = D_001A4C60.pos;
+            func_L33_00352ED0(moby, 14);
         }
         break;
     case 5:
-        if (!func_L30_0034D1E8(p, &p->pos, &s->v60, &grav, D_L33_001DDAF8[idx], D_L33_001DDAF8[idx], 100.0f, 0.0f,
-                               D_L33_001DDB40, s->fB4, 1, 1, 1, 0)) {
-            func_L33_00352ED0(p, 3);
-        } else if (facing && inX && inZ) {
-            func_L33_00352ED0(p, 1);
-        } else if (seen && inZ) {
+        if (!func_L30_0034D1E8(moby, &moby->pos, &pvars->velocity, &gravity, D_L33_001DDAF8[size_index], D_L33_001DDAF8[size_index], 100.0f, 0.0f,
+                               D_L33_001DDB40, pvars->accel, 1, 1, 1, 0)) {
+            func_L33_00352ED0(moby, 3);
+        } else if (facing && hero_near && hero_level) {
+            func_L33_00352ED0(moby, 1);
+        } else if (hero_in_zone && hero_level) {
             if (facing) {
-                func_L33_00352ED0(p, 12);
+                func_L33_00352ED0(moby, 12);
             } else {
-                s->v80 = D_001A4C60.pos;
-                func_L33_00352ED0(p, 14);
+                pvars->target_position = D_001A4C60.pos;
+                func_L33_00352ED0(moby, 14);
             }
-        } else if (p->flags & 2) {
-            s->v80 = p->pos;
-            s->v80.x += func_L33_003534E0((u8 *)p) ? 4.0f : -4.0f;
-            func_L33_00352ED0(p, 14);
+        } else if (moby->flags & 2) {
+            pvars->target_position = moby->pos;
+            pvars->target_position.x += func_L33_003534E0((u8 *)moby) ? 4.0f : -4.0f;
+            func_L33_00352ED0(moby, 14);
         }
         break;
     case 6:
-        if (func_L01_004561B8(p)) {
-            func_L33_00352908(p);
-            s->f78 = 0;
+        if (func_L01_004561B8(moby)) {
+            func_L33_00352908(moby);
+            pvars->timer = 0;
         }
-        v10 = s->v80;
-        v10.x = func_L33_003527C0(p);
-        func_L31_00346B10(p, &s->v60, v10.x, D_L33_001DD970, s->fB8, s->fB4, s->fB4);
-        ret = func_L30_0034D1E8(p, &p->pos, &s->v60, &grav, D_L33_001DDAF8[idx], D_L33_001DDAF8[idx], 100.0f, s->fB8,
+        v10 = pvars->target_position;
+        v10.x = func_L33_003527C0(moby);
+        func_L31_00346B10(moby, &pvars->velocity, v10.x, D_L33_001DD970, pvars->max_speed, pvars->accel, pvars->accel);
+        landed = func_L30_0034D1E8(moby, &moby->pos, &pvars->velocity, &gravity, D_L33_001DDAF8[size_index], D_L33_001DDAF8[size_index], 100.0f, pvars->max_speed,
                                 D_L33_001DDB40, 0.0f, 1, 1, 1, 0);
         {
-            f32 spd = D_L33_001DDA3C * func_0038CEA8(&s->v60) / D_L33_001DDAC0[idx];
-            p->f48 = spd;
+            f32 spd = D_L33_001DDA3C * func_0038CEA8(&pvars->velocity) / D_L33_001DDAC0[size_index];
+            moby->f48 = spd;
             if (spd > 5.0f) {
-                p->f48 = 5.0f;
+                moby->f48 = 5.0f;
             } else if (spd < 0.5f) {
-                p->f48 = 0.5f;
+                moby->f48 = 0.5f;
             }
         }
-        if (func_0038CAD0(&s->f78)) {
+        if (func_0038CAD0(&pvars->timer)) {
             if (!D_L33_001DCFDC) {
-                func_L03_0034B248(D_L33_001E18B8, p);
+                func_L03_0034B248(D_L33_001E18B8, moby);
             }
-            s->f78 = D_L33_001DDC90;
+            pvars->timer = D_L33_001DDC90;
         }
-        if (!ret) {
-            func_L33_00352ED0(p, 3);
-        } else if (facing && inX && inZ) {
-            func_L33_00352ED0(p, 1);
-        } else if (seen && inZ) {
+        if (!landed) {
+            func_L33_00352ED0(moby, 3);
+        } else if (facing && hero_near && hero_level) {
+            func_L33_00352ED0(moby, 1);
+        } else if (hero_in_zone && hero_level) {
             if (facing) {
-                func_L33_00352ED0(p, 12);
+                func_L33_00352ED0(moby, 12);
             } else {
-                s->v80 = D_001A4C60.pos;
-                func_L33_00352ED0(p, 14);
+                pvars->target_position = D_001A4C60.pos;
+                func_L33_00352ED0(moby, 14);
             }
-        } else if (func_0038CF00(&s->v80, &p->pos) < D_L33_001DD970 || func_L33_00352E08(p, left, facing, 0)) {
-            func_L33_00352ED0(p, 5);
+        } else if (func_0038CF00(&pvars->target_position, &moby->pos) < D_L33_001DD970 || func_L33_00352E08(moby, faces_left, facing, 0)) {
+            func_L33_00352ED0(moby, 5);
         }
         break;
     case 7:
-        if (func_L01_004561B8(p)) {
-            qzero(&s->v60);
+        if (func_L01_004561B8(moby)) {
+            qzero(&pvars->velocity);
         }
-        if (D_L33_001DDAF0 < frame && frame < D_L33_001DDAEC) {
-            v10 = s->v50;
-            v20 = *(vu0_v4 *)(D_L33_001DFC00 + s->f9C * 128 + 0x30);
-            func_003C4098(&p->pos, &v10, &v20, (frame - D_L33_001DDAF0) / (D_L33_001DDAEC - D_L33_001DDAF0));
-            if (D_L33_001DDAF0 + D_L33_001DDAEC < 2.0f * frame && s->f98 != -1) {
-                func_L01_00456230(D_L33_001DFB1C + s->f98 * 256, 1);
+        if (D_L33_001DDAF0 < anim_frame && anim_frame < D_L33_001DDAEC) {
+            v10 = pvars->position;
+            v20 = *(vu0_v4 *)(D_L33_001DFC00 + pvars->jump_cuboid * 128 + 0x30);
+            func_003C4098(&moby->pos, &v10, &v20, (anim_frame - D_L33_001DDAF0) / (D_L33_001DDAEC - D_L33_001DDAF0));
+            if (D_L33_001DDAF0 + D_L33_001DDAEC < 2.0f * anim_frame && pvars->trigger_moby_index != -1) {
+                func_L01_00456230(D_L33_001DFB1C + pvars->trigger_moby_index * 256, 1);
             }
-        } else if (D_L33_001DDAEC < frame) {
-            func_L30_0034D1E8(p, &p->pos, &s->v60, &grav, D_L33_001DDAF8[idx], D_L33_001DDAF8[idx], 100.0f, 0.0f,
+        } else if (D_L33_001DDAEC < anim_frame) {
+            func_L30_0034D1E8(moby, &moby->pos, &pvars->velocity, &gravity, D_L33_001DDAF8[size_index], D_L33_001DDAF8[size_index], 100.0f, 0.0f,
                               D_L33_001DDB40, 0.0f, 1, 1, 1, 0);
         }
-        if (p->flags & 2) {
-            s->v80 = D_001A4C60.pos;
-            func_L33_00352ED0(p, 14);
+        if (moby->flags & 2) {
+            pvars->target_position = D_001A4C60.pos;
+            func_L33_00352ED0(moby, 14);
         }
         break;
     case 8:
-        if (func_L01_004561B8(p)) {
+        if (func_L01_004561B8(moby)) {
             func_L30_0034CDC0(1.0f, 0, 0, 0, &top);
-            v20 = p->pos;
-            v30 = p->pos;
-            y = D_001A4BE0.pos.y;
-            x = *(f32 *)(D_001DFC00 + s->f9C * 128 + 0x30);
-            v30.x = x;
-            v30.y = y;
-            v20.y = y;
-            v20.x = x;
+            v20 = moby->pos;
+            v30 = moby->pos;
+            jump_y = D_001A4BE0.pos.y;
+            jump_x = *(f32 *)(D_001DFC00 + pvars->jump_cuboid * 128 + 0x30);
+            v30.x = jump_x;
+            v30.y = jump_y;
+            v20.y = jump_y;
+            v20.x = jump_x;
             v20.z = top;
             if (!func_003D3CB0(&v20, &v30, 2, 0, 0)) {
-                func_L33_00352ED0(p, 0x42);
+                func_L33_00352ED0(moby, 0x42);
                 break;
             }
             top = D_L33_001E9620.z + D_L33_001DDA88;
-            qzero(&s->v60);
-            s->v60.z = sqrt_asm(fabs_asm(2.0f * D_L33_001DD9A4 * (top - p->pos.z)));
-            p->f96 = sqrt_asm(fabs_asm((top - p->pos.z) * 2.0f / D_L33_001DD9A4));
-            s->f78 = p->f96;
-            s->v60.x = (*(f32 *)(D_001DFC00 + s->f9C * 128 + 0x30) - s->v50.x) / p->f96;
-            s->f94 = 0;
-            p->fF8 = func_0038DB48(p->pos.x < D_001A4BE0.p25C0->pos.x ? D_L33_001DD980 : D_L33_001DD97C);
+            qzero(&pvars->velocity);
+            pvars->velocity.z = sqrt_asm(fabs_asm(2.0f * D_L33_001DD9A4 * (top - moby->pos.z)));
+            moby->f96 = sqrt_asm(fabs_asm((top - moby->pos.z) * 2.0f / D_L33_001DD9A4));
+            pvars->timer = moby->f96;
+            pvars->velocity.x = (*(f32 *)(D_001DFC00 + pvars->jump_cuboid * 128 + 0x30) - pvars->position.x) / moby->f96;
+            pvars->turn_speed = 0;
+            moby->yaw = func_0038DB48(moby->pos.x < D_001A4BE0.p25C0->pos.x ? D_L33_001DD980 : D_L33_001DD97C);
         }
         {
-            s32 cnt = p->f96 - 1;
+            s32 cnt = moby->f96 - 1;
             if (cnt < 0) {
                 cnt = 0;
             }
-            p->f96 = cnt;
+            moby->f96 = cnt;
         }
-        p->pos.y = func_003C4088(s->v50.y, D_001A4BE0.pos.y, 1.0f - (f32)p->f96 / (f32)s->f78);
-        if (s->v60.z < 0.0f) {
-            p->f98 = p->f24->f10;
+        moby->pos.y = func_003C4088(pvars->position.y, D_001A4BE0.pos.y, 1.0f - (f32)moby->f96 / (f32)pvars->timer);
+        if (pvars->velocity.z < 0.0f) {
+            moby->f98 = moby->f24->collision;
         }
-        func_L32_00349630(p, &p->pos, D_L33_001DDAF8[idx], s->v60.z, D_L33_001DD9A4, D_L33_001DDA78, D_L33_001DDA7C,
+        func_L32_00349630(moby, &moby->pos, D_L33_001DDAF8[size_index], pvars->velocity.z, D_L33_001DD9A4, D_L33_001DDA78, D_L33_001DDA7C,
                           0.0f, -1.0f);
         qzero(&v10);
         v10.z = D_L33_001DD9A4;
-        if (D_L33_001DDA7C <= frame) {
-            s->f90 = p->pos.x < D_001A4BE0.pos.x ? D_L33_001DD980 : D_L33_001DD97C;
-            if (D_L33_001DD978 < fabs_asm(func_0038DB00(s->f90, p->fF8))) {
+        if (D_L33_001DDA7C <= anim_frame) {
+            pvars->target_yaw = moby->pos.x < D_001A4BE0.pos.x ? D_L33_001DD980 : D_L33_001DD97C;
+            if (D_L33_001DD978 < fabs_asm(func_0038DB00(pvars->target_yaw, moby->yaw))) {
                 {
-                    f32 q2 = s->fBC * D_L33_001DDB70;
-                    f32 r2 = s->fC0 * D_L33_001DDB70;
-                    func_L01_00448890(&p->fF8, &s->f94, s->f90 == 0.0f ? -1 : 1, s->f90, q2, q2, r2);
+                    f32 q2 = pvars->turn_accel * D_L33_001DDB70;
+                    f32 r2 = pvars->max_turn_speed * D_L33_001DDB70;
+                    func_L01_00448890(&moby->yaw, &pvars->turn_speed, pvars->target_yaw == 0.0f ? -1 : 1, pvars->target_yaw, q2, q2, r2);
                 }
             }
-            m = 0.0f;
+            move_speed = 0.0f;
         } else {
-            m = 100.0f;
+            move_speed = 100.0f;
         }
-        func_L30_0034D1E8(p, &p->pos, &s->v60, &v10, D_L33_001DDAF8[idx], D_L33_001DDAF8[idx], 100.0f, m,
+        func_L30_0034D1E8(moby, &moby->pos, &pvars->velocity, &v10, D_L33_001DDAF8[size_index], D_L33_001DDAF8[size_index], 100.0f, move_speed,
                           D_L33_001DDB40, 0.0f, 1, 1, 1, 0);
-        if (D_L33_001DDA80 <= frame || (p->flags & 2)) {
-            s->v80 = D_001A4C60.pos;
-            func_L33_00352ED0(p, 14);
+        if (D_L33_001DDA80 <= anim_frame || (moby->flags & 2)) {
+            pvars->target_position = D_001A4C60.pos;
+            func_L33_00352ED0(moby, 14);
         }
         break;
     case 9:
-        func_L01_004561B8(p);
-        if (func_L30_0034D1E8(p, &p->pos, &s->v60, &grav, D_L33_001DDAF8[idx], D_L33_001DDAF8[idx], 100.0f, s->fB8,
+        func_L01_004561B8(moby);
+        if (func_L30_0034D1E8(moby, &moby->pos, &pvars->velocity, &gravity, D_L33_001DDAF8[size_index], D_L33_001DDAF8[size_index], 100.0f, pvars->max_speed,
                               D_L33_001DDB40, 0.0f, 1, 1, 1, 0)) {
-            func_L33_00352ED0(p, 10);
+            func_L33_00352ED0(moby, 10);
         }
         break;
     case 10:
     case 11:
-        if (func_L01_004561B8(p)) {
-            s->f94 = 0;
+        if (func_L01_004561B8(moby)) {
+            pvars->turn_speed = 0;
         }
-        ret = func_L30_0034D1E8(p, &p->pos, &s->v60, &grav, D_L33_001DDAF8[idx], D_L33_001DDAF8[idx], 100.0f, 0.0f,
+        landed = func_L30_0034D1E8(moby, &moby->pos, &pvars->velocity, &gravity, D_L33_001DDAF8[size_index], D_L33_001DDAF8[size_index], 100.0f, 0.0f,
                                 D_L33_001DDB40, 0.0f, 1, 1, 1, 0);
         {
             f32 tgt;
-            if (p->pos.x < D_001A4BE0.pos.x) {
+            if (moby->pos.x < D_001A4BE0.pos.x) {
                 tgt = D_L33_001DD980;
             } else {
                 tgt = D_L33_001DD97C;
             }
-            s->f90 = tgt;
+            pvars->target_yaw = tgt;
         }
-        if (D_L33_001DD978 < fabs_asm(func_0038DB00(s->f90, p->fF8))) {
+        if (D_L33_001DD978 < fabs_asm(func_0038DB00(pvars->target_yaw, moby->yaw))) {
             {
-                f32 q2 = s->fBC * D_L33_001DDB70;
-                f32 r2 = s->fC0 * D_L33_001DDB70;
-                func_L01_00448890(&p->fF8, &s->f94, s->f90 == 0.0f ? -1 : 1, s->f90, q2, q2, r2);
+                f32 q2 = pvars->turn_accel * D_L33_001DDB70;
+                f32 r2 = pvars->max_turn_speed * D_L33_001DDB70;
+                func_L01_00448890(&moby->yaw, &pvars->turn_speed, pvars->target_yaw == 0.0f ? -1 : 1, pvars->target_yaw, q2, q2, r2);
             }
         }
-        if (!ret) {
-            func_L33_00352ED0(p, 3);
+        if (!landed) {
+            func_L33_00352ED0(moby, 3);
         }
-        if ((p->flags & 2) || (p->state == 11 && D_L33_001DDA50[idx] <= frame) ||
-            (p->state == 10 && D_L33_001DDA74 <= frame)) {
-            if (facing && inX && inZ) {
-                func_L33_00352ED0(p, 1);
-            } else if (seen && inZ) {
+        if ((moby->flags & 2) || (moby->state == 11 && D_L33_001DDA50[size_index] <= anim_frame) ||
+            (moby->state == 10 && D_L33_001DDA74 <= anim_frame)) {
+            if (facing && hero_near && hero_level) {
+                func_L33_00352ED0(moby, 1);
+            } else if (hero_in_zone && hero_level) {
                 if (facing) {
-                    func_L33_00352ED0(p, 12);
+                    func_L33_00352ED0(moby, 12);
                 } else {
-                    s->v80 = D_001A4C60.pos;
-                    func_L33_00352ED0(p, 14);
+                    pvars->target_position = D_001A4C60.pos;
+                    func_L33_00352ED0(moby, 14);
                 }
             } else {
-                func_L33_00352ED0(p, 5);
+                func_L33_00352ED0(moby, 5);
             }
         }
         break;
     case 12:
-        if (func_L01_004561B8(p)) {
-            s->f78 = 0;
+        if (func_L01_004561B8(moby)) {
+            pvars->timer = 0;
         }
-        s->v80 = D_001A4C60.pos;
-        v10 = s->v80;
-        v10.x = func_L33_003527C0(p);
-        h = D_001A4C60.p2540;
-        z = s->fB8;
-        w = s->fB4;
-        if ((h->fF8 < 1.5707964f && p->pos.x < h->pos.x) || (1.5707964f <= h->fF8 && h->pos.x < p->pos.x)) {
-            z *= D_L33_001DDAAC;
-            w *= D_L33_001DDAAC;
+        pvars->target_position = D_001A4C60.pos;
+        v10 = pvars->target_position;
+        v10.x = func_L33_003527C0(moby);
+        hero_moby = D_001A4C60.p2540;
+        chase_speed = pvars->max_speed;
+        chase_accel = pvars->accel;
+        if ((hero_moby->yaw < 1.5707964f && moby->pos.x < hero_moby->pos.x) || (1.5707964f <= hero_moby->yaw && hero_moby->pos.x < moby->pos.x)) {
+            chase_speed *= D_L33_001DDAAC;
+            chase_accel *= D_L33_001DDAAC;
         }
-        func_L31_00346B10(p, &s->v60, v10.x, D_L33_001DD970, z, w, w);
-        ret = func_L30_0034D1E8(p, &p->pos, &s->v60, &grav, D_L33_001DDAF8[idx], D_L33_001DDAF8[idx], 100.0f, z,
+        func_L31_00346B10(moby, &pvars->velocity, v10.x, D_L33_001DD970, chase_speed, chase_accel, chase_accel);
+        landed = func_L30_0034D1E8(moby, &moby->pos, &pvars->velocity, &gravity, D_L33_001DDAF8[size_index], D_L33_001DDAF8[size_index], 100.0f, chase_speed,
                                 D_L33_001DDB40, 0.0f, 1, 1, 1, 0);
-        if (func_0038CEA8(&s->v60) < D_L33_001DD974 && fabs_asm(v10.x - p->pos.x) < D_L33_001DDAF8[idx]) {
-            if (!(p->f43 == 1 || p->f43 == 2 || p->f43 == 9) || (p->flags & 2)) {
+        if (func_0038CEA8(&pvars->velocity) < D_L33_001DD974 && fabs_asm(v10.x - moby->pos.x) < D_L33_001DDAF8[size_index]) {
+            if (!(moby->f43 == 1 || moby->f43 == 2 || moby->f43 == 9) || (moby->flags & 2)) {
                 if (!func_00382498(0, 2)) {
-                    if (p->f43 != 1) {
-                        func_003C3A10(p, 1, func_003824E0(0.0f, 4.0f), D_L33_001DDB48);
+                    if (moby->f43 != 1) {
+                        func_003C3A10(moby, 1, func_003824E0(0.0f, 4.0f), D_L33_001DDB48);
                     }
                 } else if (!func_00382498(0, 1)) {
-                    if (p->f43 != 2) {
-                        func_003C3A10(p, 2, func_003824E0(0.0f, 4.0f), D_L33_001DDB48);
+                    if (moby->f43 != 2) {
+                        func_003C3A10(moby, 2, func_003824E0(0.0f, 4.0f), D_L33_001DDB48);
                     }
                 } else {
-                    if (p->f43 != 9) {
-                        func_003C3A10(p, 9, func_003824E0(0.0f, 4.0f), D_L33_001DDB48);
+                    if (moby->f43 != 9) {
+                        func_003C3A10(moby, 9, func_003824E0(0.0f, 4.0f), D_L33_001DDB48);
                     }
                 }
-                p->f48 = 1.0f;
+                moby->f48 = 1.0f;
             }
         } else {
             f32 spd;
-            if (p->f43 != 3) {
-                func_003C3A10(p, 3, 0, (D_L33_001DDB48 * 5 + 2) / 6);
+            if (moby->f43 != 3) {
+                func_003C3A10(moby, 3, 0, (D_L33_001DDB48 * 5 + 2) / 6);
             }
-            spd = D_L33_001DDA3C * func_0038CEA8(&s->v60) / D_L33_001DDAC0[idx];
-            p->f48 = spd;
+            spd = D_L33_001DDA3C * func_0038CEA8(&pvars->velocity) / D_L33_001DDAC0[size_index];
+            moby->f48 = spd;
             if (spd > 5.0f) {
-                p->f48 = 5.0f;
+                moby->f48 = 5.0f;
             } else if (spd < 0.5f) {
-                p->f48 = 0.5f;
+                moby->f48 = 0.5f;
             }
         }
-        if (func_0038CAD0(&s->f78)) {
+        if (func_0038CAD0(&pvars->timer)) {
             if (!D_L33_001DCFDC) {
-                func_L03_0034B248(D_L33_001E18B8, p);
+                func_L03_0034B248(D_L33_001E18B8, moby);
             }
-            s->f78 = D_L33_001DDC90;
+            pvars->timer = D_L33_001DDC90;
         }
-        if (func_L33_00352E08(p, left, facing, 1)) {
-            s->fB0 = D_L33_001DD9A8;
+        if (func_L33_00352E08(moby, faces_left, facing, 1)) {
+            pvars->ledge_cooldown = D_L33_001DD9A8;
         }
-        if (!ret) {
-            func_L33_00352ED0(p, 3);
-        } else if (facing && inX && inZ) {
-            func_L33_00352ED0(p, 1);
-        } else if (!seen || (inX && !inZ)) {
-            func_L33_00352ED0(p, 5);
+        if (!landed) {
+            func_L33_00352ED0(moby, 3);
+        } else if (facing && hero_near && hero_level) {
+            func_L33_00352ED0(moby, 1);
+        } else if (!hero_in_zone || (hero_near && !hero_level)) {
+            func_L33_00352ED0(moby, 5);
         } else if (!facing) {
-            func_L33_00352ED0(p, 14);
+            func_L33_00352ED0(moby, 14);
         }
         break;
     case 13:
-        if (!func_L30_0034D1E8(p, &p->pos, &s->v60, &grav, D_L33_001DDAF8[idx], D_L33_001DDAF8[idx], 100.0f, 0.0f,
+        if (!func_L30_0034D1E8(moby, &moby->pos, &pvars->velocity, &gravity, D_L33_001DDAF8[size_index], D_L33_001DDAF8[size_index], 100.0f, 0.0f,
                                D_L33_001DDB40, 0.0f, 1, 1, 1, 0)) {
-            func_L33_00352ED0(p, 3);
-        } else if (facing && inX && inZ) {
-            func_L33_00352ED0(p, 1);
-        } else if (p->flags & 2) {
-            if (seen && inZ) {
+            func_L33_00352ED0(moby, 3);
+        } else if (facing && hero_near && hero_level) {
+            func_L33_00352ED0(moby, 1);
+        } else if (moby->flags & 2) {
+            if (hero_in_zone && hero_level) {
                 if (facing) {
-                    func_L33_00352ED0(p, 12);
+                    func_L33_00352ED0(moby, 12);
                 } else {
-                    s->v80 = D_001A4C60.pos;
-                    func_L33_00352ED0(p, 14);
+                    pvars->target_position = D_001A4C60.pos;
+                    func_L33_00352ED0(moby, 14);
                 }
             } else {
-                func_L33_00352ED0(p, 5);
+                func_L33_00352ED0(moby, 5);
             }
         }
         break;
     case 14:
-        if (func_L01_004561B8(p)) {
-            s->f90 = p->pos.x < s->v80.x ? D_L33_001DD980 : D_L33_001DD97C;
-            s->v60.x = 0.0f;
-            s->f94 = 0;
+        if (func_L01_004561B8(moby)) {
+            pvars->target_yaw = moby->pos.x < pvars->target_position.x ? D_L33_001DD980 : D_L33_001DD97C;
+            pvars->velocity.x = 0.0f;
+            pvars->turn_speed = 0;
         }
-        d = func_0038DB00(s->f90, p->fF8);
-        r = s->fC0;
-        if (inX) {
-            r *= D_L33_001DDB70;
+        yaw_diff = func_0038DB00(pvars->target_yaw, moby->yaw);
+        max_turn = pvars->max_turn_speed;
+        if (hero_near) {
+            max_turn *= D_L33_001DDB70;
         }
-        q = s->fBC;
-        if (inX) {
-            q *= D_L33_001DDB70;
+        turn_accel = pvars->turn_accel;
+        if (hero_near) {
+            turn_accel *= D_L33_001DDB70;
         }
-        if (D_L33_001DD978 < fabs_asm(d)) {
-            func_L01_00448890(&p->fF8, &s->f94, s->f90 == 0.0f ? -1 : 1, s->f90, q, q, r);
-            if (d > 2.0943952f) {
-                d = 2.0943952f;
-            } else if (d < -2.0943952f) {
-                d = -2.0943952f;
+        if (D_L33_001DD978 < fabs_asm(yaw_diff)) {
+            func_L01_00448890(&moby->yaw, &pvars->turn_speed, pvars->target_yaw == 0.0f ? -1 : 1, pvars->target_yaw, turn_accel, turn_accel, max_turn);
+            if (yaw_diff > 2.0943952f) {
+                yaw_diff = 2.0943952f;
+            } else if (yaw_diff < -2.0943952f) {
+                yaw_diff = -2.0943952f;
             }
-            k = func_0038CEA8(&s->v60) / D_L33_001DDAC0[idx];
-            c = func_0038D098(func_0038DB48(d));
-            if (c < 0.0f) {
-                c = 0.0f;
+            walk_anim_speed = func_0038CEA8(&pvars->velocity) / D_L33_001DDAC0[size_index];
+            facing_factor = func_0038D098(func_0038DB48(yaw_diff));
+            if (facing_factor < 0.0f) {
+                facing_factor = 0.0f;
             }
-            p->f48 = func_003C4088(k, D_L33_001DDB70, fabs_asm(d) / 2.0943952f);
-            sp = s->fB8 * fabs_asm(c);
-            if (func_L33_00352E08(p, left, facing, 0)) {
-                sp = 0.0f;
+            moby->f48 = func_003C4088(walk_anim_speed, D_L33_001DDB70, fabs_asm(yaw_diff) / 2.0943952f);
+            speed_limit = pvars->max_speed * fabs_asm(facing_factor);
+            if (func_L33_00352E08(moby, faces_left, facing, 0)) {
+                speed_limit = 0.0f;
             }
-            v10 = s->v80;
-            v10.x = func_L33_003527C0(p);
-            func_L31_00346B10(p, &s->v60, v10.x, D_L33_001DD8D8[idx], s->fB8, s->fB4, s->fB4);
-            if (sp < s->v60.x) {
-                s->v60.x = sp;
-            } else if (s->v60.x < -sp) {
-                s->v60.x = -sp;
+            v10 = pvars->target_position;
+            v10.x = func_L33_003527C0(moby);
+            func_L31_00346B10(moby, &pvars->velocity, v10.x, D_L33_001DD8D8[size_index], pvars->max_speed, pvars->accel, pvars->accel);
+            if (speed_limit < pvars->velocity.x) {
+                pvars->velocity.x = speed_limit;
+            } else if (pvars->velocity.x < -speed_limit) {
+                pvars->velocity.x = -speed_limit;
             }
-            if (!func_L30_0034D1E8(p, &p->pos, &s->v60, &grav, D_L33_001DDAF8[idx], D_L33_001DDAF8[idx], 100.0f, sp,
-                                   D_L33_001DDB40, s->fB4, 1, 1, 1, 0)) {
-                func_L33_00352ED0(p, 3);
+            if (!func_L30_0034D1E8(moby, &moby->pos, &pvars->velocity, &gravity, D_L33_001DDAF8[size_index], D_L33_001DDAF8[size_index], 100.0f, speed_limit,
+                                   D_L33_001DDB40, pvars->accel, 1, 1, 1, 0)) {
+                func_L33_00352ED0(moby, 3);
             }
-        } else if (facing && inX && inZ) {
-            func_L33_00352ED0(p, 1);
+        } else if (facing && hero_near && hero_level) {
+            func_L33_00352ED0(moby, 1);
         } else if (func_003824E0(0.0f, 1.0f) < D_L33_001DDB74) {
-            func_L33_00352ED0(p, 13);
-        } else if (seen && inZ) {
+            func_L33_00352ED0(moby, 13);
+        } else if (hero_in_zone && hero_level) {
             if (facing) {
-                func_L33_00352ED0(p, 12);
+                func_L33_00352ED0(moby, 12);
             } else {
-                s->v80 = D_001A4C60.pos;
-                func_L33_00352ED0(p, 14);
+                pvars->target_position = D_001A4C60.pos;
+                func_L33_00352ED0(moby, 14);
             }
-        } else if (!seen) {
-            func_L33_00352ED0(p, 5);
+        } else if (!hero_in_zone) {
+            func_L33_00352ED0(moby, 5);
         } else {
-            func_L33_00352ED0(p, 6);
+            func_L33_00352ED0(moby, 6);
         }
         break;
+    /* Dormant: once triggered or the hero enters the wake cuboid, restores collision and enters
+       according to its size. */
     case 15:
-        if (!func_L30_0034D1E8(p, &p->pos, &s->v60, &grav, D_L33_001DDAF8[idx], D_L33_001DDAF8[idx], 100.0f, s->fB8,
+        if (!func_L30_0034D1E8(moby, &moby->pos, &pvars->velocity, &gravity, D_L33_001DDAF8[size_index], D_L33_001DDAF8[size_index], 100.0f, pvars->max_speed,
                                D_L33_001DDB40, 0.0f, 0, 0, 0, 0)) {
-            p->f98 = 0;
-            p->f34 = (p->f34 | 0x41) & ~0x1000;
-            func_L01_004AA7E8(p, 1);
+            moby->f98 = 0;
+            moby->f34 = (moby->f34 | 0x41) & ~0x1000;
+            func_L01_004AA7E8(moby, 1);
         }
-        if (func_L01_00456250(p) || (s->fAC != -1 && func_00382380(&D_001A4C60, s->fAC, 0)) ||
-            (s->fAC == -1 && s->fA0 != -1 && func_00382380(&D_001A4C60, s->fA0, 0)) ||
-            (s->fAC == -1 && s->fA0 == -1 && func_L30_0034D8D8(&D_001A4C60, 1.5f))) {
+        if (func_L01_00456250(moby) || (pvars->alt_wake_cuboid != -1 && func_00382380(&D_001A4C60, pvars->alt_wake_cuboid, 0)) ||
+            (pvars->alt_wake_cuboid == -1 && pvars->wake_cuboid != -1 && func_00382380(&D_001A4C60, pvars->wake_cuboid, 0)) ||
+            (pvars->alt_wake_cuboid == -1 && pvars->wake_cuboid == -1 && func_L30_0034D8D8(&D_001A4C60, 1.5f))) {
             Ref_00350818 *ref;
-            p->f34 &= 0xFFBE;
-            ref = p->f24;
-            p->f34 |= ref->f44 & 0x1000;
-            p->f98 = ref->f10;
-            if (p->oclass == 0x1761) {
-                if (s->f98 != -1) {
-                    func_L33_00352ED0(p, 7);
+            moby->f34 &= 0xFFBE;
+            ref = moby->f24;
+            moby->f34 |= ref->mode_bits & 0x1000;
+            moby->f98 = ref->collision;
+            if (moby->oclass == 0x1761) {
+                if (pvars->trigger_moby_index != -1) {
+                    func_L33_00352ED0(moby, 7);
                 } else {
-                    func_L33_00352ED0(p, 3);
+                    func_L33_00352ED0(moby, 3);
                 }
-            } else if (p->oclass == 0x1760) {
-                func_L33_00352ED0(p, 8);
+            } else if (moby->oclass == 0x1760) {
+                func_L33_00352ED0(moby, 8);
             } else {
-                if (p->pos.x < D_001A4BE0.p25C0->pos.x) {
-                    p->fF8 = func_0038DB48(D_L33_001DD980);
+                if (moby->pos.x < D_001A4BE0.p25C0->pos.x) {
+                    moby->yaw = func_0038DB48(D_L33_001DD980);
                 } else {
-                    p->fF8 = func_0038DB48(D_L33_001DD97C);
+                    moby->yaw = func_0038DB48(D_L33_001DD97C);
                 }
-                func_L01_00456230(D_001DFB1C + s->f98 * 256, 1);
-                func_L33_00352ED0(p, 9);
+                func_L01_00456230(D_001DFB1C + pvars->trigger_moby_index * 256, 1);
+                func_L33_00352ED0(moby, 9);
             }
         }
         break;

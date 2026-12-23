@@ -16,27 +16,30 @@ extern s32 D_001D8580_sda;
 typedef struct { u8 pad[0x1C0]; s32 held; s32 pressed; } P_005EBDA0;
 typedef struct { u8 pad[0x2534]; P_005EBDA0 *pad_; } Q_005EBDA0;
 
+/* Returns the buttons pressed this frame on the current context's controller, with auto-repeat:
+   while the same buttons stay held, those in the repeat mask are reported again after a first
+   delay and then every repeat period. */
 s32 func_L39_005EBDA0(void) {
-    s32 idx;
-    Q_005EBDA0 *p;
-    s32 a, b;
+    s32 context;
+    Q_005EBDA0 *hero;
+    s32 held, pressed;
     if (D_L39_0024C878 == 0) {
         D_L39_0024C878 = 1;
         *(S_005EBDA0 *)D_L39_0024C868 = (S_005EBDA0){ { D_001D865C_sda, D_001D865C_sda, D_001D865C_sda, D_001D865C_sda } };
     }
-    idx = func_L01_00517688();
-    p = (Q_005EBDA0 *)func_L39_0061BF38(idx);
-    a = p->pad_->held;
-    b = p->pad_->pressed;
-    if (a != 0 && a == D_001D8660_sda[idx]) {
-        if (--D_L39_0024C868[idx] == 0 || D_L39_0024C868[idx] == 0xFF) {
-            D_L39_0024C868[idx] = D_001D8658_sda;
-            b = p->pad_->held & D_001D8580_sda;
+    context = func_L01_00517688();
+    hero = (Q_005EBDA0 *)func_L39_0061BF38(context);
+    held = hero->pad_->held;
+    pressed = hero->pad_->pressed;
+    if (held != 0 && held == D_001D8660_sda[context]) {
+        if (--D_L39_0024C868[context] == 0 || D_L39_0024C868[context] == 0xFF) {
+            D_L39_0024C868[context] = D_001D8658_sda;
+            pressed = hero->pad_->held & D_001D8580_sda;
         }
     } else {
-        D_L39_0024C868[idx] = D_001D865C_sda;
+        D_L39_0024C868[context] = D_001D865C_sda;
     }
-    D_001D8660_sda[idx] = p->pad_->held;
-    return b;
+    D_001D8660_sda[context] = hero->pad_->held;
+    return pressed;
 }
 /* localdecomp:end func_L39_005EBDA0 */

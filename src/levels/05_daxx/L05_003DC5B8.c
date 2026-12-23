@@ -30,21 +30,24 @@ extern void func_L01_00451E78(void *, s32, f32);
 extern void func_L05_003DC520(void *, s32);
 extern s32 func_L01_003303B8(void *, s32, s32, s32, s32, s32, s32, s32, f32, f32, f32, f32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32);
 
-void func_L05_003DC5B8(void *q, s32 a, s32 b, f32 c) {
-    S_3DC5B8 *p = q;
-    V4_3DC5B8 tmp;
-    f32 d;
+/* Blows up a moby: sound, debris pieces chosen by the mask, a copy of class wreck_class if not
+   0, an explosion above its origin scaled with the moby, and bolts. The last argument is not
+   used. */
+void func_L05_003DC5B8(void *target, s32 piece_mask, s32 wreck_class, f32 unused_height) {
+    S_3DC5B8 *moby = target;
+    V4_3DC5B8 center;
+    f32 scale;
 
-    func_003A52A0(0, 0, p);
-    func_L01_00451FE0(p, a, D_L05_001D66B0, 4.0f, 6.0f, 7.0f, 9.0f, 255, -1.0f, -1.0f, 180, 0, 0, 35, 1.0f, 1.0f, 0, 3);
-    if (b != 0) {
-        func_L05_003DC520(p, b);
+    func_003A52A0(0, 0, moby);
+    func_L01_00451FE0(moby, piece_mask, D_L05_001D66B0, 4.0f, 6.0f, 7.0f, 9.0f, 255, -1.0f, -1.0f, 180, 0, 0, 35, 1.0f, 1.0f, 0, 3);
+    if (wreck_class != 0) {
+        func_L05_003DC520(moby, wreck_class);
     }
-    d = p->f2C / p->f24->f24;
-    tmp = p->f10;
-    tmp.z = tmp.z + d * 7.5f;
-    func_L01_003303B8(&tmp, 1, 0xF, 0, 0, 2, 5, 2, d * 4.0f, 0.0f, 0.0f, 0.0f, 0, 1, 0, 0, 1, 0, 0x1000000, 0, 0x608020, 0x808020, 0x204080, 0x203080, 0, 0, 0x80408020, 0x28001080, 0x808020, 0);
-    func_L01_00451E78(p, 1, 0.0f);
+    scale = moby->f2C / moby->f24->f24;
+    center = moby->f10;
+    center.z = center.z + scale * 7.5f;
+    func_L01_003303B8(&center, 1, 0xF, 0, 0, 2, 5, 2, scale * 4.0f, 0.0f, 0.0f, 0.0f, 0, 1, 0, 0, 1, 0, 0x1000000, 0, 0x608020, 0x808020, 0x204080, 0x203080, 0, 0, 0x80408020, 0x28001080, 0x808020, 0);
+    func_L01_00451E78(moby, 1, 0.0f);
 }
 /* localdecomp:end func_L05_003DC5B8 */
 
@@ -70,21 +73,23 @@ extern s32 func_00382468(s32);
 extern void func_00382580(void *, f32, f32);
 extern void func_L01_004637C8(void *, void *, s32, s32, s32, s32, s32, s32);
 
-void func_L05_003DC798(S_3DC900 *p, f32 c) {
-    f32 t = p->f2C / ((S2_3DC798 *)p->f24)->f24;
-    s32 r = func_00382468(100);
+/* Puts up a cloud of smoke puffs around a point above the moby; their number (100 times the
+   scale) and spread grow with its scale. The second argument is not used. */
+void func_L05_003DC798(S_3DC900 *moby, f32 unused_height) {
+    f32 scale = moby->f2C / ((S2_3DC798 *)moby->f24)->f24;
+    s32 extra_life = func_00382468(100);
     s32 i;
-    vu0_v4 out;
-    vu0_v4 pos = p->pos;
-    vu0_v4 vel;
-    vu0_v4 tmp;
-    qzero(&vel);
-    pos.z += t * 7.5f;
-    for (i = 0; i < t * 100.0f; i++) {
-        vel.z = 0.0200000014f;
-        func_00382580(&tmp, t * 4.5f, t * 5.5f);
-        vec_add_ab(&out, &pos, &tmp);
-        func_L01_004637C8(&out, &vel, 0x80B0B0B0, 0x606060, func_00382468(0x85) + 0x53, r + 0x12C, r + 0x190, 0);
+    vu0_v4 point;
+    vu0_v4 center = moby->pos;
+    vu0_v4 velocity;
+    vu0_v4 offset;
+    qzero(&velocity);
+    center.z += scale * 7.5f;
+    for (i = 0; i < scale * 100.0f; i++) {
+        velocity.z = 0.0200000014f;
+        func_00382580(&offset, scale * 4.5f, scale * 5.5f);
+        vec_add_ab(&point, &center, &offset);
+        func_L01_004637C8(&point, &velocity, 0x80B0B0B0, 0x606060, func_00382468(0x85) + 0x53, extra_life + 0x12C, extra_life + 0x190, 0);
     }
 }
 /* localdecomp:end func_L05_003DC798 */
@@ -96,28 +101,30 @@ s32 func_L01_00447490(S_3DC900 *p, s32 a, s32 b);
 void func_L01_004450F0(S_3DC900 *p, s32 a, s32 b);
 void func_003C2880(S_3DC900 *p);
 
-void func_L05_003DC900(S_3DC900 *p) {
-    switch (p->f20) {
+/* State machine of a destructible moby: waits for a hit and blows up, adds the smoke cloud on
+   the next step and is removed on the one after. State 1 moves on after 30 frames. */
+void func_L05_003DC900(S_3DC900 *moby) {
+    switch (moby->f20) {
     case 0:
-        if (func_L01_00447490(p, -1, 0) != 0) {
-            func_L05_003DC5B8(p, 0x1FF, 0x1EA7, 7.5f);
-            func_L01_004450F0(p, 2, -1);
+        if (func_L01_00447490(moby, -1, 0) != 0) {
+            func_L05_003DC5B8(moby, 0x1FF, 0x1EA7, 7.5f);
+            func_L01_004450F0(moby, 2, -1);
         }
         break;
     case 1: {
-        s32 v = p->f96 + 1;
-        p->f96 = v;
-        if ((u16)v >= 0x1E) {
-            func_L01_004450F0(p, 2, -1);
+        s32 frames = moby->f96 + 1;
+        moby->f96 = frames;
+        if ((u16)frames >= 0x1E) {
+            func_L01_004450F0(moby, 2, -1);
         }
         break;
     }
     case 2:
-        func_L05_003DC798(p, 7.5f);
-        func_L01_004450F0(p, 3, -1);
+        func_L05_003DC798(moby, 7.5f);
+        func_L01_004450F0(moby, 3, -1);
         break;
     case 3:
-        func_003C2880(p);
+        func_003C2880(moby);
         break;
     }
 }
@@ -133,39 +140,41 @@ extern void func_L01_004450F0(S_3DC900 *p, s32 a, s32 b);
 extern void func_0038CF68(void *, void *, f32);
 extern void func_003C4C18(void *, f32);
 
-void func_L05_003DC9E8(S_3DC900 *p) {
-    f32 t;
+/* In state 0, smokes from three points on the moby, each for its own time, then moves to state
+   1. Times are in sixtieths of a second, converted to 50 Hz frames. */
+void func_L05_003DC9E8(S_3DC900 *moby) {
+    f32 scale;
     s32 i;
-    s32 r;
-    f32 *e;
-    vu0_v4 vel;
-    vu0_v4 pos;
-    vu0_v4 tmp;
+    s32 extra_life;
+    f32 *offset;
+    vu0_v4 velocity;
+    vu0_v4 point;
+    vu0_v4 offset_vector;
 
-    if (p->f20 != 0) {
+    if (moby->f20 != 0) {
         return;
     }
-    (*(u16 *)((u8 *)p + 0x96))++;
-    if ((D_L05_001DF1C8 * 5 + 2) / 6 < p->f96) {
-        func_L01_004450F0(p, 1, -1);
+    (*(u16 *)((u8 *)moby + 0x96))++;
+    if ((D_L05_001DF1C8 * 5 + 2) / 6 < moby->f96) {
+        func_L01_004450F0(moby, 1, -1);
         return;
     }
-    t = p->f2C / ((S2_3DC798 *)p->f24)->f24;
+    scale = moby->f2C / ((S2_3DC798 *)moby->f24)->f24;
     for (i = 0; i < 3; i++) {
-        if (p->f96 < ((&D_L05_001DF1C0)[i] * 5 + 2) / 6) {
-            r = func_00382468(30);
-            e = &(&D_L05_001DF190)[i * 4];
-            pos = p->pos;
-            func_0038CF68(&tmp, (u8 *)p + 0xC0, t * e[0]);
-            vec_add_ba(&pos, &pos, &tmp);
-            func_0038CF68(&tmp, (u8 *)p + 0xD0, t * e[1]);
-            vec_add_ab(&pos, &pos, &tmp);
-            pos.z += t * e[2];
-            qzero(&vel);
-            func_0038CF68(&vel, (u8 *)p + 0xC0, -0.0200000014f);
-            func_003C4C18(&vel, 0.0200000014f);
-            vel.z += 0.0600000024f;
-            func_L01_004637C8(&pos, &vel, 0x80808080, 0x202020, 0x2A, r + 0x1E, r + 0x64, 1);
+        if (moby->f96 < ((&D_L05_001DF1C0)[i] * 5 + 2) / 6) {
+            extra_life = func_00382468(30);
+            offset = &(&D_L05_001DF190)[i * 4];
+            point = moby->pos;
+            func_0038CF68(&offset_vector, (u8 *)moby + 0xC0, scale * offset[0]);
+            vec_add_ba(&point, &point, &offset_vector);
+            func_0038CF68(&offset_vector, (u8 *)moby + 0xD0, scale * offset[1]);
+            vec_add_ab(&point, &point, &offset_vector);
+            point.z += scale * offset[2];
+            qzero(&velocity);
+            func_0038CF68(&velocity, (u8 *)moby + 0xC0, -0.0200000014f);
+            func_003C4C18(&velocity, 0.0200000014f);
+            velocity.z += 0.0600000024f;
+            func_L01_004637C8(&point, &velocity, 0x80808080, 0x202020, 0x2A, extra_life + 0x1E, extra_life + 0x64, 1);
         }
     }
 }

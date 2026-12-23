@@ -24,8 +24,8 @@ extern void func_L39_00595628(u8 *, u8 *);
 
 void func_L39_0068B478(u8 *text)
 {
-    u8 buf[0x200];
-    u8 *dst = buf;
+    u8 wide[0x200];
+    u8 *dst = wide;
     u8 *src = text;
     while (*src) {
         *dst++ = 0;
@@ -33,7 +33,7 @@ void func_L39_0068B478(u8 *text)
     }
     dst[0] = 0;
     dst[1] = 0;
-    func_L39_00595628(buf, text);
+    func_L39_00595628(wide, text);
 }
 /* localdecomp:end func_L39_0068B478 */
 

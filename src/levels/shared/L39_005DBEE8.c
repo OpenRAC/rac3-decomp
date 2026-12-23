@@ -1,16 +1,18 @@
 #include "common.h"
 
 /* localdecomp:start func_L39_005DBEE8 */
-s32 func_L39_005DBEE8(s32 *a0, s32 a1, s32 a2) {
-    s32 r = 0;
-    s32 v = a0[0];
-    if ((v ^ 2) == 0) goto set;
-    if ((v ^ 1) != 0) goto out;
+/* If the image unpacker is in state 1 or 2, stores data and arg in its words +0xC and +0x10 and
+   returns 1; otherwise returns 0. */
+s32 func_L39_005DBEE8(s32 *unpacker, s32 data, s32 arg) {
+    s32 stored = 0;
+    s32 state = unpacker[0];
+    if ((state ^ 2) == 0) goto set;
+    if ((state ^ 1) != 0) goto out;
 set:
-    a0[3] = a1;
-    r = 1;
-    a0[4] = a2;
+    unpacker[3] = data;
+    stored = 1;
+    unpacker[4] = arg;
 out:
-    return r;
+    return stored;
 }
 /* localdecomp:end func_L39_005DBEE8 */

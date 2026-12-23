@@ -34,103 +34,106 @@ extern f32 func_003C3D30(void *, s32, s32, f32);
 extern void func_003C48A8(void *, void *);
 extern s32 func_L01_00452658(s32, s32);
 
-void func_L01_004AC1C0(u8 *self)
+/* Update function of the object the player boards (probably the ship): pulses the matching
+   marker object, registers its draw callbacks, and when the hero is close and the prompt is
+   accepted, places the camera or hero and requests the next step. */
+void func_L01_004AC1C0(u8 *ship)
 {
-    u8 *p;
-    u8 *m;
-    u8 *o;
-    u8 *t;
-    u8 *g;
+    u8 *pvars;
+    u8 *ground_moby;
+    u8 *ground_moby_near;
+    u8 *ground_moby_close;
+    u8 *hero;
     s32 i;
-    s32 n;
-    s32 k;
-    s32 flag;
-    s16 kind;
-    f32 f;
-    vu0_v4 v;
-    vu0_v4 w;
+    s32 brightness;
+    s32 hero_state;
+    s32 prompt_accepted;
+    s16 marker_class;
+    f32 wave;
+    vu0_v4 camera_position;
+    vu0_v4 local_offset;
 
-    if (func_L01_0044C108(self + 0x10) == 0) {
+    if (func_L01_0044C108(ship + 0x10) == 0) {
         return;
     }
-    p = *(u8 **)(self + 0x68);
+    pvars = *(u8 **)(ship + 0x68);
     if (D_L01_001D6694 == 0) {
-        func_003A58C0(self, 0);
+        func_003A58C0(ship, 0);
     }
-    if (self[0x31] != 0) {
-        p[0xE] += 2;
-        kind = D_L01_001D6706;
+    if (ship[0x31] != 0) {
+        pvars[0xE] += 2;
+        marker_class = D_L01_001D6706;
         for (i = 0; D_L01_0023AC70[i] != 0; i++) {
-            if (*(s16 *)(D_L01_0023AC70[i] + 0xAA) == kind) {
-                f = func_0038D098((f32)(p[0xE] - 0x80) * 0.024543693f);
-                n = (s32)(f * 50.0f) + 0x8C;
-                *(s32 *)(D_L01_0023AC70[i] + 0x78) = n | (n << 8) | (n << 16);
+            if (*(s16 *)(D_L01_0023AC70[i] + 0xAA) == marker_class) {
+                wave = func_0038D098((f32)(pvars[0xE] - 0x80) * 0.024543693f);
+                brightness = (s32)(wave * 50.0f) + 0x8C;
+                *(s32 *)(D_L01_0023AC70[i] + 0x78) = brightness | (brightness << 8) | (brightness << 16);
                 *(u16 *)(D_L01_0023AC70[i] + 0x34) |= 0x10;
                 break;
             }
         }
-        func_L01_00404A10(func_003A7AF8, self);
-        if (func_0038CF38(self + 0x10, D_L01_001E29C0) < 32.0f) {
-            func_L01_00404808(func_L01_004AC618, self);
+        func_L01_00404A10(func_003A7AF8, ship);
+        if (func_0038CF38(ship + 0x10, D_L01_001E29C0) < 32.0f) {
+            func_L01_00404808(func_L01_004AC618, ship);
         }
     }
-    if (*(s16 *)(p + 0xC) != 0) {
-        if (6.1f < func_0038CF00(self + 0x10, D_001A4C60)) {
-            m = *(u8 **)(D_001A4C60 + 0x2DC);
-            if (m == 0 || *(s16 *)(m + 0xAA) != 0xD54 || m[0x20] == 0xFE || m[0x20] == 0xFD) {
-                *(s16 *)(p + 0xC) = 0;
+    if (*(s16 *)(pvars + 0xC) != 0) {
+        if (6.1f < func_0038CF00(ship + 0x10, D_001A4C60)) {
+            ground_moby = *(u8 **)(D_001A4C60 + 0x2DC);
+            if (ground_moby == 0 || *(s16 *)(ground_moby + 0xAA) != 0xD54 || ground_moby[0x20] == 0xFE || ground_moby[0x20] == 0xFD) {
+                *(s16 *)(pvars + 0xC) = 0;
             }
         }
     } else if (D_001D545C != 1 && func_L01_00511A98() == 0) {
-        g = D_001A4BE0;
-        k = *(s32 *)(g + 0x25C4);
-        if (k != 0x74 && k != 0x31) {
-            if (func_0038CF38(self + 0x10, g + 0x80) < 8.0f
-                || ((o = *(u8 **)(g + 0x35C)) != 0 && *(s16 *)(o + 0xAA) == 0xD54
-                    && o[0x20] != 0xFE && o[0x20] != 0xFD)) {
-                if (func_0038CF00(self + 0x10, g + 0x80) < 6.0f
-                    || ((t = *(u8 **)(g + 0x35C)) != 0 && *(s16 *)(t + 0xAA) == 0xD54
-                        && t[0x20] != 0xFE && t[0x20] != 0xFD)) {
-                    *(s16 *)(p + 0xC) = 1;
+        hero = D_001A4BE0;
+        hero_state = *(s32 *)(hero + 0x25C4);
+        if (hero_state != 0x74 && hero_state != 0x31) {
+            if (func_0038CF38(ship + 0x10, hero + 0x80) < 8.0f
+                || ((ground_moby_near = *(u8 **)(hero + 0x35C)) != 0 && *(s16 *)(ground_moby_near + 0xAA) == 0xD54
+                    && ground_moby_near[0x20] != 0xFE && ground_moby_near[0x20] != 0xFD)) {
+                if (func_0038CF00(ship + 0x10, hero + 0x80) < 6.0f
+                    || ((ground_moby_close = *(u8 **)(hero + 0x35C)) != 0 && *(s16 *)(ground_moby_close + 0xAA) == 0xD54
+                        && ground_moby_close[0x20] != 0xFE && ground_moby_close[0x20] != 0xFD)) {
+                    *(s16 *)(pvars + 0xC) = 1;
                 }
             }
         }
     }
-    if (*(u16 *)(self + 0x34) & 1) {
-        *(s16 *)(p + 0xC) = 0;
+    if (*(u16 *)(ship + 0x34) & 1) {
+        *(s16 *)(pvars + 0xC) = 0;
     } else if (*(s32 *)(D_001A4BE0 + 0x25C4) == 0x31) {
-        *(s16 *)(p + 0xC) = 0;
+        *(s16 *)(pvars + 0xC) = 0;
     }
-    if (*(s16 *)(p + 0xC) == 0) {
+    if (*(s16 *)(pvars + 0xC) == 0) {
         return;
     }
     if (func_L01_004BA800() != 0) {
         return;
     }
-    flag = 0;
+    prompt_accepted = 0;
     if (D_001D5533 != 0) {
-        flag = (u32)func_L01_00452560(0, 2, 0x855, 1, 0, 0, 0) != 0;
+        prompt_accepted = (u32)func_L01_00452560(0, 2, 0x855, 1, 0, 0, 0) != 0;
     }
-    if (func_L01_00456250(self) == 0) {
+    if (func_L01_00456250(ship) == 0) {
         if (!(*(s32 *)(D_001D52FC + 0x1A4) & 0x10)) {
             return;
         }
-        if (flag == 0) {
+        if (prompt_accepted == 0) {
             return;
         }
     }
-    func_L01_00456230(self, 0);
+    func_L01_00456230(ship, 0);
     if (D_L01_001D673C == 0) {
-        *(vu0_q *)&w = 0;
-        w.x = 1.48f;
-        w.y = 2.64f;
-        func_0038D000(&v, &w, D_0016C650);
-        vec_add_ab(&v, &v, self + 0x10);
-        v.z = func_003C3D30(&v, 0, 0, 0.5f);
-        *(vu0_v4 *)(D_0016C650 - 0x60) = v;
-        *(vu0_v4 *)(D_0016C650 - 0x50) = *(vu0_v4 *)(self + 0xF0);
+        *(vu0_q *)&local_offset = 0;
+        local_offset.x = 1.48f;
+        local_offset.y = 2.64f;
+        func_0038D000(&camera_position, &local_offset, D_0016C650);
+        vec_add_ab(&camera_position, &camera_position, ship + 0x10);
+        camera_position.z = func_003C3D30(&camera_position, 0, 0, 0.5f);
+        *(vu0_v4 *)(D_0016C650 - 0x60) = camera_position;
+        *(vu0_v4 *)(D_0016C650 - 0x50) = *(vu0_v4 *)(ship + 0xF0);
     } else {
-        func_003C48A8(D_0016C650, self + 0xF0);
+        func_003C48A8(D_0016C650, ship + 0xF0);
     }
     func_L01_00452658(0, 2);
     D_L01_001DFC28 = 1;
@@ -166,21 +169,23 @@ extern f32 func_003C3D30(void *, s32, s32, f32);
 extern void func_0038D000(void *, void *, void *);
 extern void func_003D2DA0(void *, s32, s32);
 
+/* Draws a textured quad on the ground under `obj`, rotated with it and faded by the visibility
+   check; probably the ship's shadow. */
 void func_L01_004AC618(u8 *obj)
 {
-    f32 pos[4];
+    f32 sphere[4];
     Quad_4AC618_004AC618 quad;
-    f32 tmp[4];
+    f32 scaled_position[4];
     s32 alpha;
-    f32 z;
+    f32 ground_z;
     s32 i;
 
     if (D_L01_001D673C_004AC618 != 0) {
         return;
     }
     alpha = 0;
-    func_0038CE50(pos, obj, 0.0009765625f);
-    if (func_L01_0040F6E8_004AC618(pos, &alpha, 32.0f) < 0) {
+    func_0038CE50(sphere, obj, 0.0009765625f);
+    if (func_L01_0040F6E8_004AC618(sphere, &alpha, 32.0f) < 0) {
         return;
     }
     if (D_L01_001D6694_004AC618 == 6 && D_0016C580_004AC618.h20 == 1
@@ -195,16 +200,16 @@ void func_L01_004AC618(u8 *obj)
     quad.q3 = 0x8000000044L;
     quad.q0 = 0;
     func_0038CD28(quad.tag, D_L01_001D9940_004AC618, 0x20);
-    func_0038CE20(tmp, obj, 0.0009765625f);
-    z = *(f32 *)(obj + 0x18) + 0.1f;
+    func_0038CE20(scaled_position, obj, 0.0009765625f);
+    ground_z = *(f32 *)(obj + 0x18) + 0.1f;
     if (D_L01_001D6694_004AC618 == 6 || D_L01_001D6694_004AC618 == 0 || D_L01_001D6694_004AC618 == 4) {
-        z = func_003C3D30(obj + 0x10, 0, 0, 0.5f) + 0.1f;
+        ground_z = func_003C3D30(obj + 0x10, 0, 0, 0.5f) + 0.1f;
     }
     for (i = 0; i < 4; i++) {
         quad.colors[i] = ((alpha >> 1) << 24) | 0x808080;
         func_0038D000(&quad.verts[i], D_L01_001D9960_004AC618[i], obj + 0xC0);
         vec_add_ab(&quad.verts[i], &quad.verts[i], obj + 0x10);
-        quad.verts[i].z = z;
+        quad.verts[i].z = ground_z;
     }
     func_003D2DA0(quad.verts, 0, 0);
 }
@@ -249,10 +254,12 @@ typedef struct {
 extern Obj_4A8EB8 *D_0016C580[];
 extern void func_003A56A0(void);
 extern void func_003A58C0(Obj_4A8EB8 *, s32);
+/* Shows the sequence's main object again and restores its update state from its class; does
+   nothing without one. */
 void func_L01_004AC8A8(void) {
-    Obj_4A8EB8 *o = D_0016C580[0];
-    if (o != 0) {
-        o->h34 &= 0xFFFC;
+    Obj_4A8EB8 *ship = D_0016C580[0];
+    if (ship != 0) {
+        ship->h34 &= 0xFFFC;
         func_003A56A0();
         func_003A58C0(D_0016C580[0], 0);
         D_0016C580[0]->f98 = D_0016C580[0]->p24->f10;
@@ -322,12 +329,14 @@ extern void func_003A4288(void);
 extern s32 func_0012C908(s32);
 extern void func_003A1798(void);
 
-void func_L01_004AC900(s32 a0)
+/* Sets up the departure sequence in mode `mode`: clears its buffers, loads the data and streamed
+   audio, and waits until the stream is ready. */
+void func_L01_004AC900(s32 mode)
 {
     s32 i;
-    s32 n;
+    s32 stream_id;
 
-    D_0016C580_004AC900.h20 = a0;
+    D_0016C580_004AC900.h20 = mode;
     D_0016C580_004AC900.h22 = -1;
     D_0016C580_004AC900.w8 = 0;
     D_0016C580_004AC900.w6C = 0;
@@ -353,15 +362,15 @@ void func_L01_004AC900(s32 a0)
         func_0038A238(5);
         func_003A2750(1);
     }
-    if (a0 == 0) {
-        n = 2;
+    if (mode == 0) {
+        stream_id = 2;
         func_L01_0042C740(1, 5);
     } else {
-        s32 h = D_0016C580_004AC900.h2A;
-        func_L01_0042C740(0, h ? 0 : 2);
-        n = h == 0;
+        s32 variant = D_0016C580_004AC900.h2A;
+        func_L01_0042C740(0, variant ? 0 : 2);
+        stream_id = variant == 0;
     }
-    func_003A2B68(n + 5000, 0);
+    func_003A2B68(stream_id + 5000, 0);
     func_0039A690(0);
     while (D_001CCFD0_004AC900.h76 != 0 || D_001CCFD0_004AC900.h9E != 3 || D_001CCFD0_004AC900.h98 >= 7000) {
         func_003A4288();
@@ -380,21 +389,23 @@ extern void func_003A4288(void);
 extern void func_L01_0041A6E0(void);
 extern void func_L01_004AC900(s32);
 
+/* Starts the departure sequence in mode 0: makes sure the hero's word at +0x2850 is at least 1,
+   stops the music and streams, and loads the sequence. */
 void func_L01_004ACB38(void)
 {
-    u8 *g = D_001A4BE0;
-    u8 *p;
+    u8 *hero = D_001A4BE0;
+    u8 *stream_state;
 
-    if (*(s32 *)(g + 10320) <= 0) {
-        *(s32 *)(g + 10320) = 1;
+    if (*(s32 *)(hero + 10320) <= 0) {
+        *(s32 *)(hero + 10320) = 1;
     }
     func_L01_0045F328(0);
-    p = D_001CCFD0;
-    if (*(u16 *)(p + 118) != 6 && *(u16 *)(p + 118) != 7) {
-        *(u16 *)(p + 118) = 5;
+    stream_state = D_001CCFD0;
+    if (*(u16 *)(stream_state + 118) != 6 && *(u16 *)(stream_state + 118) != 7) {
+        *(u16 *)(stream_state + 118) = 5;
     }
-    if (*(u16 *)(p + 158) != 6 && *(u16 *)(p + 158) != 7) {
-        *(u16 *)(p + 158) = 5;
+    if (*(u16 *)(stream_state + 158) != 6 && *(u16 *)(stream_state + 158) != 7) {
+        *(u16 *)(stream_state + 158) = 5;
     }
     func_003A4288();
     func_L01_0041A6E0();
@@ -431,10 +442,13 @@ extern void func_L01_004B9798(s32);
 extern void func_003A9050(void);
 extern void func_003A8220(void *);
 
-void func_L01_004ACBC8(s32 a0)
+/* Takes the player to `level`. From that same level it plays sequence mode 3; otherwise it
+   starts the take-off sequence (mode 1) with it as destination, or, when D_L01_001D673C is set,
+   only requests the level load. */
+void func_L01_004ACBC8(s32 level)
 {
     s32 i;
-    s32 t;
+    s32 heap_top;
 
     for (i = 0; i < 1; i++) {
         D_L01_001DF950_004ACBC8[i] = 1.0f;
@@ -442,37 +456,37 @@ void func_L01_004ACBC8(s32 a0)
     }
     D_0016C580_004ACBC8.h20 = 0;
     D_0016C580_004ACBC8.h22 = -1;
-    if (D_001D545C == a0) {
-        s32 n;
+    if (D_001D545C == level) {
+        s32 chunk_length;
         func_L01_004AC900(3);
-        n = D_00143950 ? 0x50 : 0x60;
+        chunk_length = D_00143950 ? 0x50 : 0x60;
         D_L01_001E6D80_004ACBC8.frame = 0;
-        D_L01_001E6D80_004ACBC8.chunk = D_L01_001E6D80_004ACBC8.frame / n;
+        D_L01_001E6D80_004ACBC8.chunk = D_L01_001E6D80_004ACBC8.frame / chunk_length;
         func_0039A690(D_L01_001E6D80_004ACBC8.chunk);
-        D_L01_001E6D80_004ACBC8.tick = D_L01_001E6D80_004ACBC8.frame % n;
+        D_L01_001E6D80_004ACBC8.tick = D_L01_001E6D80_004ACBC8.frame % chunk_length;
         return;
     }
     if (D_L01_001D673C != 0) {
-        D_L01_001DFB44 = a0;
+        D_L01_001DFB44 = level;
         D_L01_001D6674 = 1;
         return;
     }
     if (D_001D5638 != 0) {
         D_001D5638 = 0;
     } else {
-        func_0039EC28(0, a0);
+        func_0039EC28(0, level);
     }
     func_L01_005003D0(0x65, 2);
     D_001A4BE0[0x25E5] = 1;
     func_L01_005108C0(0);
     func_L01_004B9798(1);
-    D_L01_001DFB44 = a0;
+    D_L01_001DFB44 = level;
     D_0016C580_004ACBC8.h20 = 1;
     D_0016C580_004ACBC8.h22 = -1;
     func_003A9050();
-    t = D_L01_001E1070 - 0x60000;
-    D_L01_001E1070 = t;
-    func_003A8220(D_L01_001E1060_004ACBC8[0] + t);
+    heap_top = D_L01_001E1070 - 0x60000;
+    D_L01_001E1070 = heap_top;
+    func_003A8220(D_L01_001E1060_004ACBC8[0] + heap_top);
 }
 /* localdecomp:end func_L01_004ACBC8 */
 
@@ -483,6 +497,8 @@ extern f32 D_L01_001DF950_004ACD40[] __attribute__((section(".sdata")));
 extern s32 D_L01_001E6D80_004ACD40[];
 extern void func_L01_004AC900(s32);
 
+/* Loads the departure sequence in mode 3 with the screen fully faded and sets the sequence
+   scene's frame to 1. */
 void func_L01_004ACD40(void) {
     s32 i;
 

@@ -8,10 +8,10 @@ typedef struct {
     u8 pad10[0x30];
     vu0_q pos2;
     u8 pad50[0x20];
-    u8 *unk70;
+    u8 *pvars;
     u8 pad74[0x20];
-    s32 idx;
-    f32 unk98;
+    s32 player;
+    f32 platform_z;
 } Moby_0056F368;
 
 typedef struct {
@@ -52,65 +52,68 @@ extern void func_L39_005910D8_0056F368(void *, void *, void *, f32);
 extern void func_L39_00591240_0056F368(void *, void *);
 extern void func_L39_00590F60_0056F368(Moby_0056F368 *, void *);
 
-void func_L39_0056F368(Moby_0056F368 *m)
+/* Per-frame update of the follow camera: looks up the player's camera speed setting, moves the
+   camera's platform height towards the carry height by a limited step, runs the follow-camera
+   stages, then eases the orientation from the old one while a blend counter is running. */
+void func_L39_0056F368(Moby_0056F368 *camera_object)
 {
-    vu0_v4 q0;
-    vu0_v4 q1;
-    vu0_v4 q2;
-    vu0_v4 v;
-    vu0_v4 pos;
+    vu0_v4 start_rotation;
+    vu0_v4 blended_rotation;
+    vu0_v4 end_rotation;
+    vu0_v4 ride_move;
+    vu0_v4 carry;
     vu0_v4 *src;
-    f32 mat[16];
-    u8 *p;
-    s32 i;
-    f32 d;
+    f32 blend_matrix[16];
+    u8 *blend_data;
+    s32 hero_index;
+    f32 height_step;
     f32 f;
 
-    p = m->unk70 + 0x60;
-    func_L39_005B8170_0056F368(&q0, m);
-    i = *(s32 *)(func_L39_0061BF38_0056F368(m->idx) + 0x2544);
-    D_L39_00242398_0056F368[m->idx] =
-        ((f32)D_001A5990[D_001A5810.unkA4[i]][i] / 100.0f) * 0.0567232035f + 0.021816615f;
-    src = &D_L39_0024DE80_0056F368[m->idx].unk1C0;
-    pos = *src;
-    d = pos.z - m->unk98;
-    if (d > 0.0f) {
-        if (d > D_L39_0024B6EC_0056F368 * 0.0200000014f) {
-            d = D_L39_0024B6EC_0056F368 * 0.0200000014f;
+    blend_data = camera_object->pvars + 0x60;
+    func_L39_005B8170_0056F368(&start_rotation, camera_object);
+    hero_index = *(s32 *)(func_L39_0061BF38_0056F368(camera_object->player) + 0x2544);
+    D_L39_00242398_0056F368[camera_object->player] =
+        ((f32)D_001A5990[D_001A5810.unkA4[hero_index]][hero_index] / 100.0f) * 0.0567232035f + 0.021816615f;
+    src = &D_L39_0024DE80_0056F368[camera_object->player].unk1C0;
+    carry = *src;
+    height_step = carry.z - camera_object->platform_z;
+    if (height_step > 0.0f) {
+        if (height_step > D_L39_0024B6EC_0056F368 * 0.0200000014f) {
+            height_step = D_L39_0024B6EC_0056F368 * 0.0200000014f;
         }
-    } else if (d < 0.0f) {
-        if (d < -(D_L39_0024B6EC_0056F368 * 0.0200000014f)) {
-            d = -(D_L39_0024B6EC_0056F368 * 0.0200000014f);
-        }
-    }
-    m->unk98 = m->unk98 + d;
-    if (pos.z == 0.0f) {
-        if (fabsf(m->unk98) <= D_L39_0024B6EC_0056F368 * 0.0200000014f) {
-            m->unk98 = 0.0f;
+    } else if (height_step < 0.0f) {
+        if (height_step < -(D_L39_0024B6EC_0056F368 * 0.0200000014f)) {
+            height_step = -(D_L39_0024B6EC_0056F368 * 0.0200000014f);
         }
     }
-    pos.z = m->unk98;
-    vec_add_ab(&v, &pos, &D_L39_0024DE80_0056F368[m->idx].unk410);
-    f = D_L39_0024DE80_0056F368[m->idx].unk1C0.w;
+    camera_object->platform_z = camera_object->platform_z + height_step;
+    if (carry.z == 0.0f) {
+        if (fabsf(camera_object->platform_z) <= D_L39_0024B6EC_0056F368 * 0.0200000014f) {
+            camera_object->platform_z = 0.0f;
+        }
+    }
+    carry.z = camera_object->platform_z;
+    vec_add_ab(&ride_move, &carry, &D_L39_0024DE80_0056F368[camera_object->player].unk410);
+    f = D_L39_0024DE80_0056F368[camera_object->player].unk1C0.w;
     if (D_L39_002429BC_0056F368 != 0) {
         f = 0.0f;
     }
-    v.w = func_L39_005914C8_0056F368(f, D_L39_0024DE80_0056F368[m->idx].unk410.w);
-    func_L39_00569510_0056F368(m, &v);
-    func_L39_0056B080_0056F368(m);
-    func_L39_0056A7B8_0056F368(m);
-    func_L39_0056F300_0056F368(m);
-    func_L39_0056ADB0_0056F368(m);
-    if ((s8)p[0x10F] > 0) {
-        p[0x10F]--;
-        func_L39_005B8170_0056F368(&q2, m);
-        func_L39_005910D8_0056F368(&q1, &q0, &q2,
-            D_L39_0024B684_0056F368 + (1.0f - D_L39_0024B684_0056F368) * (1.0f - (f32)(s8)p[0x10F] / (f32)D_L39_0024B680_0056F368));
-        func_L39_00591240_0056F368(&q1, mat);
-        func_L39_00590F60_0056F368(m, mat);
-        m->pos2 = m->pos;
+    ride_move.w = func_L39_005914C8_0056F368(f, D_L39_0024DE80_0056F368[camera_object->player].unk410.w);
+    func_L39_00569510_0056F368(camera_object, &ride_move);
+    func_L39_0056B080_0056F368(camera_object);
+    func_L39_0056A7B8_0056F368(camera_object);
+    func_L39_0056F300_0056F368(camera_object);
+    func_L39_0056ADB0_0056F368(camera_object);
+    if ((s8)blend_data[0x10F] > 0) {
+        blend_data[0x10F]--;
+        func_L39_005B8170_0056F368(&end_rotation, camera_object);
+        func_L39_005910D8_0056F368(&blended_rotation, &start_rotation, &end_rotation,
+            D_L39_0024B684_0056F368 + (1.0f - D_L39_0024B684_0056F368) * (1.0f - (f32)(s8)blend_data[0x10F] / (f32)D_L39_0024B680_0056F368));
+        func_L39_00591240_0056F368(&blended_rotation, blend_matrix);
+        func_L39_00590F60_0056F368(camera_object, blend_matrix);
+        camera_object->pos2 = camera_object->pos;
     } else {
-        p[0x10E] = 0;
+        blend_data[0x10E] = 0;
     }
 }
 /* localdecomp:end func_L39_0056F368 */

@@ -30,19 +30,21 @@ extern f32 func_0038D098(f32);
 extern f32 func_0038D0B0(f32);
 extern void func_0038CF68(void *, void *, f32);
 
-void func_L39_005591C8(M_005591C8 *a0, M_005591C8 *a1)
+/* Sets a 0x109F bot's home point (+0x350): its anchor point (+0x330) moved backwards along the
+   hero's facing by the first entry of the current squad distance table. */
+void func_L39_005591C8(M_005591C8 *bot, M_005591C8 *controller)
 {
-    B_005591C8 *b = a1->vars;
-    A_005591C8 *a = a0->vars;
-    vu0_v4 v;
+    B_005591C8 *squad = controller->vars;
+    A_005591C8 *bot_vars = bot->vars;
+    vu0_v4 offset;
 
-    v.x = func_0038D098(b->g->h->fF8) * D_L39_0024B374;
-    v.y = func_0038D0B0(b->g->h->fF8) * D_L39_0024B374;
-    v.z = 0.0f;
-    v.x = -v.x;
-    v.y = -v.y;
-    func_0038CF68(&v, &v, *D_L39_0024B2F4);
-    vec_add_ba(&a->v350, &v, &a->v330);
+    offset.x = func_0038D098(squad->g->h->fF8) * D_L39_0024B374;
+    offset.y = func_0038D0B0(squad->g->h->fF8) * D_L39_0024B374;
+    offset.z = 0.0f;
+    offset.x = -offset.x;
+    offset.y = -offset.y;
+    func_0038CF68(&offset, &offset, *D_L39_0024B2F4);
+    vec_add_ba(&bot_vars->v350, &offset, &bot_vars->v330);
 }
 /* localdecomp:end func_L39_005591C8 */
 
@@ -99,40 +101,44 @@ extern f32 func_0038D098(f32);
 extern f32 func_0038D0B0(f32);
 extern void func_0038CF68(void *, void *, f32);
 
-void func_L39_00559268(S_00559268_M *a, S_00559268_M *b)
+/* Sets a 0x109D bot's aim point (+0x3A0) behind the hero, or behind his vehicle when it is of
+   kind 2, using the current squad distance table, and picks that table by whether the facing
+   agrees with hero +0x140. While the squad is anchored and the bot is within 15 of the anchor,
+   it does nothing unless the hero is in such a vehicle. */
+void func_L39_00559268(S_00559268_M *bot, S_00559268_M *controller)
 {
-    S_00559268_S *s = b->p68;
-    S_00559268_O *o = a->p68;
-    S_00559268_T *t;
-    vu0_v4 v;
-    f32 d;
+    S_00559268_S *squad = controller->p68;
+    S_00559268_O *bot_vars = bot->p68;
+    S_00559268_T *vehicle;
+    vu0_v4 offset;
+    f32 anchor_distance;
 
-    d = func_0038CF38(s->v80, &o->v3A0);
-    if (s->mode == 1 && d < 15.0f) {
-        S_00559268_T *t0 = s->e->t2528;
-        if (t0 == 0 || t0->kind != 2) {
+    anchor_distance = func_0038CF38(squad->v80, &bot_vars->v3A0);
+    if (squad->mode == 1 && anchor_distance < 15.0f) {
+        S_00559268_T *anchored_vehicle = squad->e->t2528;
+        if (anchored_vehicle == 0 || anchored_vehicle->kind != 2) {
             return;
         }
     }
-    t = s->e->t2528;
-    if (t == 0 || t->kind != 2) {
-        v.x = func_0038D098(s->e->a2524->angle) * *D_L39_0024B2F4;
-        v.y = func_0038D0B0(s->e->a2524->angle) * *D_L39_0024B2F4;
-        v.z = 0.0f;
+    vehicle = squad->e->t2528;
+    if (vehicle == 0 || vehicle->kind != 2) {
+        offset.x = func_0038D098(squad->e->a2524->angle) * *D_L39_0024B2F4;
+        offset.y = func_0038D0B0(squad->e->a2524->angle) * *D_L39_0024B2F4;
+        offset.z = 0.0f;
     } else {
-        v.x = func_0038D098(t->a2D0->angle) * *D_L39_0024B2F4;
-        v.y = func_0038D0B0(s->e->t2528->a2D0->angle) * *D_L39_0024B2F4;
-        v.z = 0.0f;
+        offset.x = func_0038D098(vehicle->a2D0->angle) * *D_L39_0024B2F4;
+        offset.y = func_0038D0B0(squad->e->t2528->a2D0->angle) * *D_L39_0024B2F4;
+        offset.z = 0.0f;
     }
-    if (func_0038CE68(&v, s->e->v140) >= 0.0f) {
-        s->f144 = D_L39_0024B2C8;
+    if (func_0038CE68(&offset, squad->e->v140) >= 0.0f) {
+        squad->f144 = D_L39_0024B2C8;
     } else {
-        s->f144 = D_L39_0024B2E0;
+        squad->f144 = D_L39_0024B2E0;
     }
-    v.x = -v.x;
-    v.y = -v.y;
-    func_0038CF68(&v, &v, *D_L39_0024B2F4);
-    vec_add_ab(&o->v3A0, &v, &o->v340);
+    offset.x = -offset.x;
+    offset.y = -offset.y;
+    func_0038CF68(&offset, &offset, *D_L39_0024B2F4);
+    vec_add_ab(&bot_vars->v3A0, &offset, &bot_vars->v340);
 }
 /* localdecomp:end func_L39_00559268 */
 
@@ -153,21 +159,24 @@ extern f32 D_L39_0024B2F8;
 extern f32 D_L39_0024B36C;
 extern f32 D_L39_0024B370;
 
-void func_L39_005593F8(M_005593F8 *m) {
-    V_005593F8 *v = m->v;
-    f32 a;
-    f32 deg;
+/* Called while the hero is moving: runs the two squad ordering steps, chooses the formation
+   radius (scaled down when the angle between the hero's movement and the squad heading exceeds
+   the threshold) and records the hero moby's position. */
+void func_L39_005593F8(M_005593F8 *controller) {
+    V_005593F8 *squad = controller->v;
+    f32 move_angle;
+    f32 turn_amount;
 
-    a = func_0038D160(v->g->t->f10 - v->f80, v->g->t->f14 - v->f84);
-    deg = func_0038DBA0(a, v->f74) * 180.0f / 3.14159274f;
-    func_L39_005594C8(m);
-    func_L39_005596F0(m);
-    if (deg > 1.0471976f) {
+    move_angle = func_0038D160(squad->g->t->f10 - squad->f80, squad->g->t->f14 - squad->f84);
+    turn_amount = func_0038DBA0(move_angle, squad->f74) * 180.0f / 3.14159274f;
+    func_L39_005594C8(controller);
+    func_L39_005596F0(controller);
+    if (turn_amount > 1.0471976f) {
         D_L39_0024B2F8 = D_L39_0024B370 * D_L39_0024B36C;
     } else {
         D_L39_0024B2F8 = D_L39_0024B370;
     }
-    *(u128_t *)&v->f80 = *(u128_t *)((u8 *)v->g->t + 0x10);
+    *(u128_t *)&squad->f80 = *(u128_t *)((u8 *)squad->g->t + 0x10);
 }
 /* localdecomp:end func_L39_005593F8 */
 
@@ -178,24 +187,26 @@ typedef struct { s32 n; u8 p0[0xC]; O_005594C8 *list[26]; s32 w78; u8 p1[0x14]; 
 typedef struct { u8 p0[0x68]; V_005594C8 *v; } M_005594C8;
 extern void func_0038CF68(void *, void *, f32);
 extern void func_L39_00557FD0(void *, void *, void *, s32);
-void func_L39_005594C8(M_005593F8 *mp) {
-    M_005594C8 *m = (M_005594C8 *)mp;
-    V_005594C8 *v = m->v;
-    s32 n = v->n;
+/* For a squad of two or more bots that are all class 0x109F, orders the member list by how far
+   each lies along the line between the first two goal points. */
+void func_L39_005594C8(M_005593F8 *controller_arg) {
+    M_005594C8 *controller = (M_005594C8 *)controller_arg;
+    V_005594C8 *squad = controller->v;
+    s32 count = squad->n;
     s32 i;
-    vu0_v4 d;
+    vu0_v4 direction;
     vu0_v4 tmp;
 
-    if (n < 2) return;
-    for (i = 0; i < n; i++) {
-        if (v->list[i]->id != 0x109F) return;
+    if (count < 2) return;
+    for (i = 0; i < count; i++) {
+        if (squad->list[i]->id != 0x109F) return;
     }
-    if (v->w78 == 0) return;
-    vec_sub_ab(&tmp, &v->q90, &v->qA0);
-    d = tmp;
-    d.z = 0.0f;
-    func_0038CF68(&d, &d, 1.0f);
-    func_L39_00557FD0(&d, &v->qA0, v->list, 2);
+    if (squad->w78 == 0) return;
+    vec_sub_ab(&tmp, &squad->q90, &squad->qA0);
+    direction = tmp;
+    direction.z = 0.0f;
+    func_0038CF68(&direction, &direction, 1.0f);
+    func_L39_00557FD0(&direction, &squad->qA0, squad->list, 2);
 }
 /* localdecomp:end func_L39_005594C8 */
 
@@ -209,32 +220,35 @@ typedef struct { s32 n; u8 p0[0xC]; O_00559588 *list[28]; vu0_v4 pts[1]; } V_005
 extern void func_0038CF68(void *, void *, f32);
 extern void func_L39_00557FD0(void *, void *, void *, s32);
 extern void func_L39_00557EF0(void *, s32);
-void func_L39_00559588(M_558C78 *m) {
-    V_00559588 *v = (V_00559588 *)m->v;
-    s32 n = v->n;
+/* For a squad made only of 0x109D bots, orders the members after the first along the line from
+   the last goal point to the first one, then makes the first member the squad leader (pvars
+   +0x264 = 1337) if it is not already. */
+void func_L39_00559588(M_558C78 *controller) {
+    V_00559588 *squad = (V_00559588 *)controller->v;
+    s32 count = squad->n;
     s32 i;
-    vu0_v4 d;
+    vu0_v4 direction;
     vu0_v4 tmp;
-    S_00559588 *s;
+    S_00559588 *member_vars;
 
-    for (i = 0; i < n; i++) {
-        if (v->list[i]->id != 0x109D) return;
+    for (i = 0; i < count; i++) {
+        if (squad->list[i]->id != 0x109D) return;
     }
-    vec_sub_ab(&tmp, &v->pts[1], &v->pts[v->n]);
-    d = tmp;
-    func_0038CF68(&d, &d, 1.0f);
-    func_L39_00557FD0(&d, &v->pts[v->n], &v->list[1], v->n - 1);
-    s = v->list[0]->sub;
-    if (s->w264 == 1337) return;
-    for (i = 0; i < v->n; i++) {
-        s = v->list[1]->sub;
-        if (s->w264 == 1337) {
-            s->w264 = 0;
+    vec_sub_ab(&tmp, &squad->pts[1], &squad->pts[squad->n]);
+    direction = tmp;
+    func_0038CF68(&direction, &direction, 1.0f);
+    func_L39_00557FD0(&direction, &squad->pts[squad->n], &squad->list[1], squad->n - 1);
+    member_vars = squad->list[0]->sub;
+    if (member_vars->w264 == 1337) return;
+    for (i = 0; i < squad->n; i++) {
+        member_vars = squad->list[1]->sub;
+        if (member_vars->w264 == 1337) {
+            member_vars->w264 = 0;
             break;
         }
     }
-    s = v->list[0]->sub;
-    s->w264 = 1337;
-    func_L39_00557EF0(v->list[0], 1);
+    member_vars = squad->list[0]->sub;
+    member_vars->w264 = 1337;
+    func_L39_00557EF0(squad->list[0], 1);
 }
 /* localdecomp:end func_L39_00559588 */

@@ -42,11 +42,13 @@ extern void func_L01_00491E28(void);
 extern void func_003A2750(s32);
 extern void func_003B9890(void);
 
+/* Stop callback of the pause options menu: remembers the selected row for this context, releases
+   GUI slots and the image loader, waits for disc work and resets the popup. */
 void func_L01_00491A30(void) {
-    s32 i;
+    s32 context;
 
-    i = func_L01_00517688();
-    D_L01_001D8DE8[i] = func_003B9C58(func_003B9BD0(func_L01_00517688()));
+    context = func_L01_00517688();
+    D_L01_001D8DE8[context] = func_003B9C58(func_003B9BD0(func_L01_00517688()));
     func_L01_00517918_00491A30(16);
     func_L01_00517918_00491A30(17);
     func_L01_00517918_00491A30(20);
@@ -59,6 +61,8 @@ void func_L01_00491A30(void) {
 /* localdecomp:start func_L01_00491AB0 */
 extern void func_L01_0047E4B8_00491AB0();
 
+/* Pre-draw callback of the pause options menu; only calls the shared pause-menu one, which is
+   empty. */
 void func_L01_00491AB0(void) {
     func_L01_0047E4B8_00491AB0();
 }
@@ -67,6 +71,7 @@ void func_L01_00491AB0(void) {
 /* localdecomp:start func_L01_00491AD0 */
 extern void func_L01_0047E520_00491AD0();
 
+/* Post-draw callback of the pause options menu; only calls the shared pause-menu one. */
 void func_L01_00491AD0(void) {
     func_L01_0047E520_00491AD0();
 }

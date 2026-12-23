@@ -89,17 +89,20 @@ extern s32 func_L01_005170B8(s32, s32);
 extern void func_L01_00517538(s32, f32, f32);
 extern void func_L01_00518590(s32, s32, s32);
 
-void func_L01_004C1460(s32 a0) {
+/* Animates the weapon screen's panels open or, when `closing` is set, shut: from the frame count
+   in D_L01_001E0F7C it slides and stretches the frame elements and fades the element table in or
+   out. */
+void func_L01_004C1460(s32 closing) {
     f32 t;
-    f32 k;
-    f32 y;
-    f32 y2;
-    f32 m;
+    f32 slide;
+    f32 upper_y;
+    f32 lower_y;
+    f32 middle_y;
     s32 alpha;
     s32 i;
 
     D_L01_001E0F80 = 1;
-    if (a0 != 0) {
+    if (closing != 0) {
         t = (f32)D_L01_001E0F7C / 12.0f;
         t = 1.0f - t;
     } else {
@@ -110,30 +113,30 @@ void func_L01_004C1460(s32 a0) {
     } else if (t < 0.0f) {
         t = 0.0f;
     }
-    k = (1.0f - func_0038D098(t * 3.1415927f)) * 0.5f;
+    slide = (1.0f - func_0038D098(t * 3.1415927f)) * 0.5f;
     alpha = func_L01_004451A8(t) * 128.0f;
-    y = func_003C4088(0.65f, 0.45f, k);
+    upper_y = func_003C4088(0.65f, 0.45f, slide);
     for (i = 0; i < 2; i++) {
-        func_L01_00516470(i + 0x480005, 0.5f, y);
-        func_L01_00516470(i + 0x480009, 0.5f, y);
-        func_L01_00516470(i + 0x48000D, 0.5f, y);
+        func_L01_00516470(i + 0x480005, 0.5f, upper_y);
+        func_L01_00516470(i + 0x480009, 0.5f, upper_y);
+        func_L01_00516470(i + 0x48000D, 0.5f, upper_y);
     }
-    y2 = func_003C4088(0.25f, 0.45f, k) - 0.187f;
+    lower_y = func_003C4088(0.25f, 0.45f, slide) - 0.187f;
     for (i = 2; i < 4; i++) {
-        func_L01_00516470(i + 0x480005, 0.5f, y2);
-        func_L01_00516470(i + 0x480009, 0.5f, y2);
-        func_L01_00516470(i + 0x48000D, 0.5f, y2);
+        func_L01_00516470(i + 0x480005, 0.5f, lower_y);
+        func_L01_00516470(i + 0x480009, 0.5f, lower_y);
+        func_L01_00516470(i + 0x48000D, 0.5f, lower_y);
     }
     func_L01_005170B8(0x480012, (alpha << 24) | 0x1465B7);
-    func_L01_00517538(0x480012, 0.84f, k * 0.56f);
+    func_L01_00517538(0x480012, 0.84f, slide * 0.56f);
     func_L01_004C13B0(alpha, D_L01_002F1D18);
     func_L01_00516AA0(0x480026, 1, 0);
     func_L01_00518590(0x480004, 1, 1);
-    m = (y + y2) * 0.5f;
-    func_L01_00516470(0x480004, 0.5f, m);
-    func_L01_00517538(0x480004, 1.0f, func_003C4088(0.145f, 0.57f, k));
+    middle_y = (upper_y + lower_y) * 0.5f;
+    func_L01_00516470(0x480004, 0.5f, middle_y);
+    func_L01_00517538(0x480004, 1.0f, func_003C4088(0.145f, 0.57f, slide));
     func_L01_00518590(0x480003, 1, 1);
-    func_L01_00516470(0x480003, 0.5f, m);
-    func_L01_00517538(0x480003, 1.0f, func_003C4088(0.13f, 0.57f, k));
+    func_L01_00516470(0x480003, 0.5f, middle_y);
+    func_L01_00517538(0x480003, 1.0f, func_003C4088(0.13f, 0.57f, slide));
 }
 /* localdecomp:end func_L01_004C1460 */

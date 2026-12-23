@@ -15,49 +15,52 @@ extern void func_001264E0(s32);
 extern void func_0013A1C8(UploadImage_0059FC80 *, void *);
 extern void func_001331A0(s32, s32);
 
-void func_L39_0059FC80(s32 base, s32 count, s32 palettes, UploadChunk_0059FC80 *list) {
-    UploadImage_0059FC80 li;
-    s32 i, j, cursor;
+/* Uploads textures from base to GS memory: first count entries (8-bit, 16-bit or 32-bit, chosen
+   by the entry's pixel format) at consecutive blocks, then palettes more PSMT8H images from a
+   second VRAM base. */
+void func_L39_0059FC80(s32 base, s32 image_count, s32 indexed_count, UploadChunk_0059FC80 *entry) {
+    UploadImage_0059FC80 load_image;
+    s32 i, j, vram_addr;
     D_L39_002402F4 = D_001D4BE0_sda = D_001FC450.w20;
-    for (i = 0; i < count; i++, list++) {
-        s32 addr = base + list->size;
-        s32 packed = list->packed;
+    for (i = 0; i < image_count; i++, entry++) {
+        s32 pixels = base + entry->size;
+        s32 packed = entry->packed;
         s32 t = D_L39_002402F0;
-        s32 type = list->type;
-        s32 w = packed & 0xffff;
-        s32 h = packed >> 16;
+        s32 type = entry->type;
+        s32 width = packed & 0xffff;
+        s32 height = packed >> 16;
         if (type == 0x13) {
-            s32 dbw = w >> 6;
-            s32 sz;
+            s32 dbw = width >> 6;
+            s32 size;
             if (dbw < 1) dbw = 1;
-            func_00139EA0(&li, t >> 8, dbw, 0x13, 0, 0, w, h);
-            sz = w * h;
-            if (sz < 0x100) sz = 0x100;
-            D_001D4BE0_sda = D_L39_002402F0 + sz;
+            func_00139EA0(&load_image, t >> 8, dbw, 0x13, 0, 0, width, height);
+            size = width * height;
+            if (size < 0x100) size = 0x100;
+            D_001D4BE0_sda = D_L39_002402F0 + size;
         } else if (type == 2) {
-            func_00139EA0(&li, t >> 8, 1, 2, 0, 0, 16, 16);
+            func_00139EA0(&load_image, t >> 8, 1, 2, 0, 0, 16, 16);
             D_L39_002402F0 += 0x200;
         } else if (type == 0) {
-            func_00139EA0(&li, t >> 8, 1, 0, 0, 0, 16, 16);
+            func_00139EA0(&load_image, t >> 8, 1, 0, 0, 0, 16, 16);
             D_L39_002402F0 += 0x400;
         }
         func_001264E0(0);
-        func_0013A1C8(&li, (void *)addr);
+        func_0013A1C8(&load_image, (void *)pixels);
         func_001331A0(0, 0);
     }
     D_001D4BE4_sda = D_L39_002402F0;
-    cursor = D_001FC450.w34;
-    for (j = 0; j < palettes; j++, list++) {
-        s32 packed = list->packed;
-        s32 addr = base + list->offset;
-        s32 w = packed & 0xffff;
-        s32 h = packed >> 16;
-        s32 dbw = w >> 6;
+    vram_addr = D_001FC450.w34;
+    for (j = 0; j < indexed_count; j++, entry++) {
+        s32 packed = entry->packed;
+        s32 pixels = base + entry->offset;
+        s32 width = packed & 0xffff;
+        s32 height = packed >> 16;
+        s32 dbw = width >> 6;
         if (dbw < 1) dbw = 1;
-        func_00139EA0(&li, cursor >> 8, dbw, 0x1b, 0, 0, w, h);
-        cursor += w * h * 4;
+        func_00139EA0(&load_image, vram_addr >> 8, dbw, 0x1b, 0, 0, width, height);
+        vram_addr += width * height * 4;
         func_001264E0(0);
-        func_0013A1C8(&li, (void *)addr);
+        func_0013A1C8(&load_image, (void *)pixels);
         func_001331A0(0, 0);
     }
 }

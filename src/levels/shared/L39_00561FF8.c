@@ -24,15 +24,19 @@ extern void func_L39_00562858(void *, void *);
 extern void func_L01_00404A10(void *, void *);
 extern void func_L07_003CB1F8(void *);
 
-static __inline__ void step_00561FF8(vu0_v4 *out, u8 *pos, u8 *vel) {
-    if (*(f32 *)(vel + 0x20) < func_0038CEA8(vel)) {
-        vec_add_ab(out, pos, vel);
+/* Writes pos advanced by vel to out, with the step length capped at the speed limit stored at
+   vel + 0x20. */
+static __inline__ void step_00561FF8(vu0_v4 *out, u8 *pos, u8 *velocity) {
+    if (*(f32 *)(velocity + 0x20) < func_0038CEA8(velocity)) {
+        vec_add_ab(out, pos, velocity);
     } else {
-        func_0038CF68(out, vel, *(f32 *)(vel + 0x20));
+        func_0038CF68(out, velocity, *(f32 *)(velocity + 0x20));
         vec_add_ab(out, out, pos);
     }
 }
 
+/* Casts a collision line with the player's team moby lists switched on, and returns the result
+   of coll_line. */
 static __inline__ s32 coll_00561FF8(void *from, void *to, s32 flags, void *ign, void *info, s32 player) {
     u8 *p = D_L39_0024CE20[player];
     s32 hit;
@@ -47,8 +51,11 @@ static __inline__ s32 coll_00561FF8(void *from, void *to, s32 flags, void *ign, 
     return hit;
 }
 
-void func_L39_00561FF8(u8 *o) {
-    u8 *st = *(u8 **)(o + 0x68);
+/* Update function of a launched object: moves it by its velocity and, on the first collision,
+   marks it as hit, sets a countdown from the distance left and spawns an impact effect. It is
+   removed when the countdown ends or it leaves the level bounds. */
+void func_L39_00561FF8(u8 *moby) {
+    u8 *pvars = *(u8 **)(moby + 0x68);
     vu0_v4 old;
     vu0_v4 v;
     u8 b[0x30] __attribute__((aligned(16)));
@@ -56,40 +63,40 @@ void func_L39_00561FF8(u8 *o) {
     s32 n;
     f32 f;
 
-    old = *(vu0_v4 *)(o + 0x10);
-    if (o[0x20] == 0) {
-        if (func_L01_004561B8(o) == 0) {
-            vec_add_ab(o + 0x10, o + 0x10, st);
+    old = *(vu0_v4 *)(moby + 0x10);
+    if (moby[0x20] == 0) {
+        if (func_L01_004561B8(moby) == 0) {
+            vec_add_ab(moby + 0x10, moby + 0x10, pvars);
         }
-        if (func_0038CAD0(st + 0x24) != 0) {
-            func_003C2880(o);
+        if (func_0038CAD0(pvars + 0x24) != 0) {
+            func_003C2880(moby);
             return;
         }
-        if (*(s32 *)(st + 0x30) == 0) {
-            step_00561FF8(&v, o + 0x10, st);
-            func_L01_00446760(b, o, 0x10001, *(f32 *)(st + 0x34), D_L39_00242930);
-            *(s32 *)(b + 0x28) = *(s32 *)(st + 0x44);
-            hit = coll_00561FF8(o + 0x10, &v, 0x10, *(void **)(o + 0xB8), b, *(s32 *)(st + 0x40));
+        if (*(s32 *)(pvars + 0x30) == 0) {
+            step_00561FF8(&v, moby + 0x10, pvars);
+            func_L01_00446760(b, moby, 0x10001, *(f32 *)(pvars + 0x34), D_L39_00242930);
+            *(s32 *)(b + 0x28) = *(s32 *)(pvars + 0x44);
+            hit = coll_00561FF8(moby + 0x10, &v, 0x10, *(void **)(moby + 0xB8), b, *(s32 *)(pvars + 0x40));
             if (hit != 0) {
-                *(s32 *)(st + 0x30) = 1;
-                *(vu0_v4 *)(st + 0x10) = *(vu0_v4 *)D_L39_0025F758.v;
-                f = func_0038CF00(o + 0x10, st + 0x10) / func_0038CEA8(st);
+                *(s32 *)(pvars + 0x30) = 1;
+                *(vu0_v4 *)(pvars + 0x10) = *(vu0_v4 *)D_L39_0025F758.v;
+                f = func_0038CF00(moby + 0x10, pvars + 0x10) / func_0038CEA8(pvars);
                 n = ((s32)f * 5 + 2) / 6;
-                *(s32 *)(st + 0x24) = n;
-                *(f32 *)(st + 0x28) = 1.0f / n;
+                *(s32 *)(pvars + 0x24) = n;
+                *(f32 *)(pvars + 0x28) = 1.0f / n;
                 if (D_L39_0025F758.g == 0) {
-                    func_L07_003CC1C0(o);
+                    func_L07_003CC1C0(moby);
                 } else {
-                    func_L39_00562858(st + 0x10, D_L39_002FB000);
+                    func_L39_00562858(pvars + 0x10, D_L39_002FB000);
                 }
             }
         }
-        func_L01_00404A10(func_L07_003CB1F8, o);
+        func_L01_00404A10(func_L07_003CB1F8, moby);
     }
-    if (*(f32 *)(o + 0x10) < 2.0f || 1021.0f < *(f32 *)(o + 0x10) ||
-        *(f32 *)(o + 0x14) < 2.0f || 1021.0f < *(f32 *)(o + 0x14) ||
-        *(f32 *)(o + 0x18) < 2.0f || 1021.0f < *(f32 *)(o + 0x18)) {
-        func_003C2880(o);
+    if (*(f32 *)(moby + 0x10) < 2.0f || 1021.0f < *(f32 *)(moby + 0x10) ||
+        *(f32 *)(moby + 0x14) < 2.0f || 1021.0f < *(f32 *)(moby + 0x14) ||
+        *(f32 *)(moby + 0x18) < 2.0f || 1021.0f < *(f32 *)(moby + 0x18)) {
+        func_003C2880(moby);
     }
 }
 /* localdecomp:end func_L39_00561FF8 */

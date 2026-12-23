@@ -22,26 +22,28 @@ extern s32 D_001D55F8_003D9378;
 extern u8 D_001D3650_003D9378[];
 extern void func_003D7668(u8 **, s32, s32, s32, s32, s32, s32);
 extern void func_003D7C08();
+/* Builds the fixed packet in D_001D3650 that shrinks the screen into a 256 pixel buffer and
+   blurs it twice, and stores its length in D_001D55F8. */
 void func_003D9378(void) {
-    u8 *p;
-    unsigned long *q = (unsigned long *)D_001D3650_003D9378;
-    q[0] = 0x5000000000000001UL;
-    q[1] = 0xEEEEEEEEEEEEEEEEUL;
-    q[2] = 0;
-    q[3] = 0x3F;
-    q[4] = 0xA0000000A0UL;
-    q[5] = 0x19;
-    q[6] = 0x100000000UL;
-    q[7] = 0x4F;
-    q[8] = 0x60;
-    q[9] = 0x15;
-    q[10] = 5;
-    q[11] = 9;
-    p = D_001D3650_003D9378 + 0x60;
-    func_003D7668(&p, D_001D5630_003D9378, D_001D5600_003D9378, D_001D5604_003D9378, D_001D5628_003D9378, 0x100, 0x100);
-    func_003D7C08(&p, D_001D5628_003D9378, D_001D5634_003D9378);
-    func_003D7C08(&p, D_001D5628_003D9378, D_001D5634_003D9378);
-    D_001D55F8_003D9378 = p - D_001D3650_003D9378;
+    u8 *packet;
+    unsigned long *header = (unsigned long *)D_001D3650_003D9378;
+    header[0] = 0x5000000000000001UL;
+    header[1] = 0xEEEEEEEEEEEEEEEEUL;
+    header[2] = 0;
+    header[3] = 0x3F;
+    header[4] = 0xA0000000A0UL;
+    header[5] = 0x19;
+    header[6] = 0x100000000UL;
+    header[7] = 0x4F;
+    header[8] = 0x60;
+    header[9] = 0x15;
+    header[10] = 5;
+    header[11] = 9;
+    packet = D_001D3650_003D9378 + 0x60;
+    func_003D7668(&packet, D_001D5630_003D9378, D_001D5600_003D9378, D_001D5604_003D9378, D_001D5628_003D9378, 0x100, 0x100);
+    func_003D7C08(&packet, D_001D5628_003D9378, D_001D5634_003D9378);
+    func_003D7C08(&packet, D_001D5628_003D9378, D_001D5634_003D9378);
+    D_001D55F8_003D9378 = packet - D_001D3650_003D9378;
 }
 /* localdecomp:end func_003D9378 */
 
@@ -59,14 +61,17 @@ __asm__(".extern D_001D5628_003D94B8, 16");
 __asm__(".extern D_001D55FC_003D94B8, 16");
 extern s32 func_003D8A70();
 extern s32 func_003D8D50();
+/* Builds the fixed packet in D_001D3EF0 that turns depth into frame alpha and then draws the
+   blurred screen over the frame weighted by that alpha (probably a depth-of-field effect), and
+   stores its length in D_001D55FC. */
 void func_003D94B8(void) {
-    u8 *p;
-    p = D_001D3EF0;
-    func_003D8A70(&p, D_001D5600_003D94B8, D_001D5604_003D94B8, D_001D5600_003D94B8 >> 6, 0, 0, (D_001D5600_003D94B8 + 1) << 4, (D_001D5604_003D94B8 + 1) << 4);
-    func_003D8D50(&p, 1);
-    func_003D90A8(&p, D_001D5600_003D94B8, D_001D5604_003D94B8, D_001D5600_003D94B8 >> 6, 0, 0, (D_001D5600_003D94B8 + 1) << 4, (D_001D5604_003D94B8 + 1) << 4, 0xFF82FF);
-    func_003D6F78(&p, D_001D5628_003D94B8, 0x100, 0x100, 0, 1, 0x80);
-    D_001D55FC_003D94B8 = (s32)p - (s32)D_001D3EF0;
+    u8 *packet;
+    packet = D_001D3EF0;
+    func_003D8A70(&packet, D_001D5600_003D94B8, D_001D5604_003D94B8, D_001D5600_003D94B8 >> 6, 0, 0, (D_001D5600_003D94B8 + 1) << 4, (D_001D5604_003D94B8 + 1) << 4);
+    func_003D8D50(&packet, 1);
+    func_003D90A8(&packet, D_001D5600_003D94B8, D_001D5604_003D94B8, D_001D5600_003D94B8 >> 6, 0, 0, (D_001D5600_003D94B8 + 1) << 4, (D_001D5604_003D94B8 + 1) << 4, 0xFF82FF);
+    func_003D6F78(&packet, D_001D5628_003D94B8, 0x100, 0x100, 0, 1, 0x80);
+    D_001D55FC_003D94B8 = (s32)packet - (s32)D_001D3EF0;
 }
 /* localdecomp:end func_003D94B8 */
 
@@ -81,11 +86,13 @@ extern s32 D_001D5630;
 extern s32 D_001D5628;
 extern s32 D_001A1ED4[];
 extern s32 D_001D55EC;
+/* Allocates the two small buffers of the depth blur, takes the frame buffer address from
+   D_001A1ED4, builds both packets and sets bit 1 of D_001D55EC. */
 void func_003D95A8(void) {
-    s32 spv[4];
-    spv[0] = 0x37C000;
-    D_001D5634 = func_003D6DD8(spv, 0x40000);
-    D_001D5628 = func_003D6DD8(spv, 0x40000);
+    s32 vram_cursor[4];
+    vram_cursor[0] = 0x37C000;
+    D_001D5634 = func_003D6DD8(vram_cursor, 0x40000);
+    D_001D5628 = func_003D6DD8(vram_cursor, 0x40000);
     D_001D5630 = D_001A1ED4[0];
     func_003D9378();
     func_003D94B8();
@@ -99,6 +106,7 @@ extern s32 D_001D55F8;
 extern s32 D_001D55FC;
 extern u8 D_001D3650[];
 extern u8 D_001D3EF0[];
+/* Queues the two depth blur packets (D_001D3650 and D_001D3EF0) on the DMA list. */
 void func_003D9618(void) {
     D_001DA050[0] = (D_001D55F8 >> 4) | 0x30000000;
     D_001DA050[1] = (u32)D_001D3650;
@@ -120,10 +128,11 @@ extern s32 D_001D5604;
 extern s32 D_001D5600;
 extern void func_003D80E8();
 extern void func_003D95A8();
+/* Records the screen width and height and initializes both full-screen blur effects. */
 void func_003D96F0(void) {
-    S_1CFEC0 *p = &D_1CFEC0;
-    D_001D5600 = p->h150;
-    D_001D5604 = p->h152;
+    S_1CFEC0 *screen = &D_1CFEC0;
+    D_001D5600 = screen->h150;
+    D_001D5604 = screen->h152;
     func_003D80E8();
     func_003D95A8();
 }

@@ -4,7 +4,7 @@
 typedef int u128_t __attribute__((mode(TI)));
 
 /* localdecomp:start func_L05_0035F360 */
-typedef struct { u8 pad[0x90]; f32 ang[4]; s32 lo[4]; s32 hi[4]; } Q_0035F360;
+typedef struct { u8 pad[0x90]; f32 spin_speeds[4]; s32 min_duration[4]; s32 max_duration[4]; } Q_0035F360;
 extern u8 *D_001DFB9C_sda;
 __asm__(".extern D_001DFB9C_sda, 4");
 extern s32 func_0038CB00(void *);
@@ -23,90 +23,94 @@ extern void func_L01_00451FE0(void *, s32, void *, s32, s32, s32, s32, s32, s32,
 extern void func_003C2880(void *);
 extern void func_L01_0044ABD0(void *, void *);
 
-void func_L05_0035F360(u8 *p) {
-    u8 *q;
-    u8 *e;
-    Q_0035F360 *qq;
-    s32 k;
-    s32 m;
-    s32 h;
-    s32 flag;
-    s32 idx;
-    s32 o;
-    s32 r;
-    f32 f0;
-    f32 f21;
-    f32 loc[4];
-    f32 *lp;
+/* Update of a breakable spinning moby. It copies the X rotation of the moby at pvars+0x80, or
+   without one turns at a random one of four speeds and directions for a random time. Hits take
+   health (pvars+0x30); at zero, or when the moby at pvars+0x84 is gone or no longer has the
+   needed mode bits, it blows up and is removed. */
+void func_L05_0035F360(u8 *moby) {
+    u8 *pvars;
+    u8 *other;
+    Q_0035F360 *spin_table;
+    s32 link_id;
+    s32 leader_id;
+    s32 hit;
+    s32 destroyed;
+    s32 choice;
+    s32 choice_offset;
+    s32 duration;
+    f32 value;
+    f32 hit_damage;
+    f32 velocity[4];
+    f32 *velocity_ptr;
 
-    q = *(u8 **)(p + 0x68);
-    qq = (Q_0035F360 *)q;
-    if (p[0x20] == 0) {
-        k = *(s32 *)(q + 0x84);
-        if (k != -1) {
-            e = D_001DFB9C_sda + (k << 8);
-            if (e == 0 || e[0x20] == 0xFE || e[0x20] == 0xFD || *(u16 *)(e + 0x7C) == 0 || *(s16 *)(q + 0x8E) == 0) {
-                *(s32 *)(q + 0x84) = -1;
+    pvars = *(u8 **)(moby + 0x68);
+    spin_table = (Q_0035F360 *)pvars;
+    if (moby[0x20] == 0) {
+        link_id = *(s32 *)(pvars + 0x84);
+        if (link_id != -1) {
+            other = D_001DFB9C_sda + (link_id << 8);
+            if (other == 0 || other[0x20] == 0xFE || other[0x20] == 0xFD || *(u16 *)(other + 0x7C) == 0 || *(s16 *)(pvars + 0x8E) == 0) {
+                *(s32 *)(pvars + 0x84) = -1;
             }
         }
-        *(u16 *)(p + 0x7C) = *(u16 *)(p + 0x7C) | 1;
+        *(u16 *)(moby + 0x7C) = *(u16 *)(moby + 0x7C) | 1;
     }
 
-    m = *(s32 *)(q + 0x80);
-    if (m == -1 || (e = (u8 *)((m << 8) + (s32)D_001DFB9C_sda), e[0x20] == 0xFE) || e[0x20] == 0xFD) {
-        *(s32 *)(q + 0x80) = -1;
-        if (p[0x20] == 0 || func_0038CB00(q + 0x8C) != 0) {
-            idx = func_00382498(0, 3);
-            o = idx << 2;
-            f0 = qq->ang[idx] * 0.017453292f * 0.020000001f;
-            *(f32 *)(q + 0x88) = f0;
+    leader_id = *(s32 *)(pvars + 0x80);
+    if (leader_id == -1 || (other = (u8 *)((leader_id << 8) + (s32)D_001DFB9C_sda), other[0x20] == 0xFE) || other[0x20] == 0xFD) {
+        *(s32 *)(pvars + 0x80) = -1;
+        if (moby[0x20] == 0 || func_0038CB00(pvars + 0x8C) != 0) {
+            choice = func_00382498(0, 3);
+            choice_offset = choice << 2;
+            value = spin_table->spin_speeds[choice] * 0.017453292f * 0.020000001f;
+            *(f32 *)(pvars + 0x88) = value;
             if (func_0013D3E0() & 1) {
-                *(f32 *)(q + 0x88) = -*(f32 *)(q + 0x88);
+                *(f32 *)(pvars + 0x88) = -*(f32 *)(pvars + 0x88);
             }
-            r = func_00382498(qq->lo[idx], qq->hi[idx]);
-            *(s16 *)(q + 0x8C) = (r * 5 + 2) / 6;
-            func_L01_004450F0(p, 1, -1);
+            duration = func_00382498(spin_table->min_duration[choice], spin_table->max_duration[choice]);
+            *(s16 *)(pvars + 0x8C) = (duration * 5 + 2) / 6;
+            func_L01_004450F0(moby, 1, -1);
         }
-        *(f32 *)(p + 0xF0) = func_0038DAB8(*(f32 *)(p + 0xF0), *(f32 *)(q + 0x88));
+        *(f32 *)(moby + 0xF0) = func_0038DAB8(*(f32 *)(moby + 0xF0), *(f32 *)(pvars + 0x88));
     } else {
-        *(f32 *)(p + 0xF0) = *(f32 *)(e + 0xF0);
+        *(f32 *)(moby + 0xF0) = *(f32 *)(other + 0xF0);
     }
 
-    func_L01_004450F0(p, 1, -1);
-    flag = 0;
-    h = func_L01_00447490(p, -1, 0);
-    f21 = func_L01_004474E8(p, h);
-    if (h != 0 && f21 != 0.0f) {
-        *(f32 *)(p + 0xF4) = func_003824E0(-0.05235988f, 0.05235988f);
-        func_003C4A40(p, q + 0x70);
-        f0 = *(f32 *)(q + 0x30) - f21;
-        *(f32 *)(q + 0x30) = f0;
-        if (f0 <= 0.0f) {
-            *(f32 *)(q + 0x30) = 0.0f;
-            flag = 1;
+    func_L01_004450F0(moby, 1, -1);
+    destroyed = 0;
+    hit = func_L01_00447490(moby, -1, 0);
+    hit_damage = func_L01_004474E8(moby, hit);
+    if (hit != 0 && hit_damage != 0.0f) {
+        *(f32 *)(moby + 0xF4) = func_003824E0(-0.05235988f, 0.05235988f);
+        func_003C4A40(moby, pvars + 0x70);
+        value = *(f32 *)(pvars + 0x30) - hit_damage;
+        *(f32 *)(pvars + 0x30) = value;
+        if (value <= 0.0f) {
+            *(f32 *)(pvars + 0x30) = 0.0f;
+            destroyed = 1;
         }
     }
 
-    k = *(s32 *)(q + 0x84);
-    if (k != -1) {
-        e = D_001DFB9C_sda + (k << 8);
-        if (e == 0 || e[0x20] == 0xFE || e[0x20] == 0xFD || (*(u16 *)(e + 0x7C) & *(s16 *)(q + 0x8E)) == 0) {
-            flag = 1;
-            *(s32 *)(q + 0x84) = -1;
+    link_id = *(s32 *)(pvars + 0x84);
+    if (link_id != -1) {
+        other = D_001DFB9C_sda + (link_id << 8);
+        if (other == 0 || other[0x20] == 0xFE || other[0x20] == 0xFD || (*(u16 *)(other + 0x7C) & *(s16 *)(pvars + 0x8E)) == 0) {
+            destroyed = 1;
+            *(s32 *)(pvars + 0x84) = -1;
         }
     }
 
-    if (flag != 0) {
-        lp = loc;
-        qzero(lp);
-        func_003C4C18(lp, 0.040000003f);
-        func_L01_0044BB30(p, p + 0x10, -1, 0.5f, 13.0f);
-        func_003A52A0(0, 0, p);
-        func_L01_00451FE0(p, 1, lp, 255, 180, 0, 0, 35, 0, 3, 3.0f, 6.0f, 3.0f, 6.0f, -1.0f, -1.0f, 1.0f, 1.0f);
-        func_003C2880(p);
+    if (destroyed != 0) {
+        velocity_ptr = velocity;
+        qzero(velocity_ptr);
+        func_003C4C18(velocity_ptr, 0.040000003f);
+        func_L01_0044BB30(moby, moby + 0x10, -1, 0.5f, 13.0f);
+        func_003A52A0(0, 0, moby);
+        func_L01_00451FE0(moby, 1, velocity_ptr, 255, 180, 0, 0, 35, 0, 3, 3.0f, 6.0f, 3.0f, 6.0f, -1.0f, -1.0f, 1.0f, 1.0f);
+        func_003C2880(moby);
     } else {
-        func_L01_0044ABD0(p, q + 0x70);
-        p[0xA8] = 0xFF;
+        func_L01_0044ABD0(moby, pvars + 0x70);
+        moby[0xA8] = 0xFF;
     }
 }
 /* localdecomp:end func_L05_0035F360 */
@@ -154,229 +158,236 @@ static __inline__ s32 *nodes_0035F6E0(u8 *s) {
     return (s32 *)(s + 0x80);
 }
 
-void func_L05_0035F6E0(u8 *obj) {
-    vu0_v4 a;
-    vu0_v4 mat[4];
-    vu0_v4 b;
-    vu0_v4 c;
+/* Update of an enemy that teleports in and fires sweeping shots while moving along the spline at
+   pvars+0x54. Passing the trigger steps counted by pvars+0xC8 moves it from waiting to shooting;
+   after its last stage it teleports out and is removed. Once the level's progress flag for it is
+   set it is removed at once. */
+void func_L05_0035F6E0(u8 *moby) {
+    vu0_v4 muzzle;
+    vu0_v4 bone_matrix[4];
+    vu0_v4 particle_pos;
+    vu0_v4 aim;
     s32 bone;
-    u8 *s;
-    u8 *p;
-    s32 *t;
+    u8 *pvars;
+    u8 *target;
+    s32 *spline_data;
     s32 i;
     s32 j;
     s32 k;
-    s32 level;
-    s32 rate;
+    s32 deaths;
+    s32 fire_rate;
     f32 x;
     f32 damage;
 
-    s = *(u8 **)(obj + 0x68);
-    if (D_001BBC40[obj[0xB0] + D_001D545C * 16] & 0x80) {
-        func_003C2880(obj);
+    pvars = *(u8 **)(moby + 0x68);
+    if (D_001BBC40[moby[0xB0] + D_001D545C * 16] & 0x80) {
+        func_003C2880(moby);
         return;
     }
-    if (s[0xC9] != 31) {
+    /* pvars+0xC9 latches which of the five trigger steps the hero has passed. */
+    if (pvars[0xC9] != 31) {
         for (i = 0; i < 5; i++) {
-            if (!((s[0xC9] >> i) & 1)) {
-                if (func_L05_00360070(obj, i)) {
-                    s[0xC9] |= 1 << i;
+            if (!((pvars[0xC9] >> i) & 1)) {
+                if (func_L05_00360070(moby, i)) {
+                    pvars[0xC9] |= 1 << i;
                 }
             }
         }
     }
-    func_L01_00456C98(obj, 100.0f, 100.0f, 1.0f, -1, 0, 0, 0, 0, 1, 0, 0, 0);
-    if (*(s32 *)(s + 0xD0) == -1) {
-        if ((obj[0x34] ^ 1) & 1) {
-            *(s32 *)(s + 0xD0) = func_L01_004AAC98(0, 4, obj, 0x1666);
+    func_L01_00456C98(moby, 100.0f, 100.0f, 1.0f, -1, 0, 0, 0, 0, 1, 0, 0, 0);
+    if (*(s32 *)(pvars + 0xD0) == -1) {
+        if ((moby[0x34] ^ 1) & 1) {
+            *(s32 *)(pvars + 0xD0) = func_L01_004AAC98(0, 4, moby, 0x1666);
         }
-    } else if (*(u16 *)(obj + 0x34) & 1) {
-        func_003A4F28(*(s32 *)(s + 0xD0));
-        *(s32 *)(s + 0xD0) = -1;
+    } else if (*(u16 *)(moby + 0x34) & 1) {
+        func_003A4F28(*(s32 *)(pvars + 0xD0));
+        *(s32 *)(pvars + 0xD0) = -1;
     }
     for (j = 0; j < 4; j++) {
-        if (func_00382380(D_001A4C60, nodes_0035F6E0(s)[j], 0)) {
-            s[0xCB] |= 1 << j;
+        if (func_00382380(D_001A4C60, nodes_0035F6E0(pvars)[j], 0)) {
+            pvars[0xCB] |= 1 << j;
         }
     }
-    switch (obj[0x20]) {
+    switch (moby[0x20]) {
     case 0:
         k = -1;
-        if (*(u16 *)(obj + 0x34) & 2) {
+        if (*(u16 *)(moby + 0x34) & 2) {
             return;
         }
-        if (*(s32 *)(s + 0x54) != k && *D_L05_0021ED80[*(s32 *)(s + 0x54)] >= 2) {
-            u8 *n = (u8 *)D_L05_0021ED80[*(s32 *)(s + 0x54)];
+        if (*(s32 *)(pvars + 0x54) != k && *D_L05_0021ED80[*(s32 *)(pvars + 0x54)] >= 2) {
+            u8 *n = (u8 *)D_L05_0021ED80[*(s32 *)(pvars + 0x54)];
             x = func_0038CF00(n + 0x10, n + 0x20);
-            *(f32 *)(s + 0xA4) = 0.0f;
-            *(f32 *)(s + 0xA8) = *(f32 *)(s + 0xA0) * 0.020000001f / x;
-            func_L03_004657D0(*(s32 *)(s + 0x54), 0, obj + 0x10, obj + 0xF0, 0, *(f32 *)(s + 0xA4));
+            *(f32 *)(pvars + 0xA4) = 0.0f;
+            *(f32 *)(pvars + 0xA8) = *(f32 *)(pvars + 0xA0) * 0.020000001f / x;
+            func_L03_004657D0(*(s32 *)(pvars + 0x54), 0, moby + 0x10, moby + 0xF0, 0, *(f32 *)(pvars + 0xA4));
         } else {
-            *(f32 *)(s + 0xA8) = *(f32 *)(s + 0xA0) * 1.2f / 60.0f;
+            *(f32 *)(pvars + 0xA8) = *(f32 *)(pvars + 0xA0) * 1.2f / 60.0f;
         }
-        func_L01_004450F0(obj, 1, -1);
-        *(f32 *)(s + 0xB0) = 1.0f;
-        *(f32 *)(s + 0xB4) = -0.4f;
-        *(f32 *)(s + 0xB8) = -1.0f;
-        *(s16 *)(s + 0xBC) = 60;
-        s[0xCB] = 0;
-        obj[0xBC] = 0;
-        s[0xC9] = 0;
-        *(f32 *)(obj + 0x2C) = *(f32 *)(*(u8 **)(obj + 0x24) + 0x24) * 0.5f;
-        *(s16 *)(obj + 0x32) = 128;
-        s[0xCD] = 0;
-        *(u16 *)(obj + 0x34) &= 0xBFFF;
-        *(s32 *)(s + 0xD0) = -1;
-        *(s32 *)(obj + 0x98) = 0;
-        *(u16 *)(obj + 0x34) = (*(u16 *)(obj + 0x34) | 0x41) & 0xEFFF;
-        func_L01_004AA7E8(obj, 1);
+        func_L01_004450F0(moby, 1, -1);
+        *(f32 *)(pvars + 0xB0) = 1.0f;
+        *(f32 *)(pvars + 0xB4) = -0.4f;
+        *(f32 *)(pvars + 0xB8) = -1.0f;
+        *(s16 *)(pvars + 0xBC) = 60;
+        pvars[0xCB] = 0;
+        moby[0xBC] = 0;
+        pvars[0xC9] = 0;
+        *(f32 *)(moby + 0x2C) = *(f32 *)(*(u8 **)(moby + 0x24) + 0x24) * 0.5f;
+        *(s16 *)(moby + 0x32) = 128;
+        pvars[0xCD] = 0;
+        *(u16 *)(moby + 0x34) &= 0xBFFF;
+        *(s32 *)(pvars + 0xD0) = -1;
+        *(s32 *)(moby + 0x98) = 0;
+        *(u16 *)(moby + 0x34) = (*(u16 *)(moby + 0x34) | 0x41) & 0xEFFF;
+        func_L01_004AA7E8(moby, 1);
         break;
     case 1:
         if (D_001A4F3C != 0 && *(s16 *)(D_001A4F3C + 0xAA) == 0x1626) {
             break;
         }
-        if ((s[0xC9] >> (s8)s[0xC8]) & 1) {
-            s[0xC8]++;
-            *(f32 *)(obj + 0xF8) = func_0038D160(*(f32 *)(s + 0x30) - *(f32 *)(obj + 0x10),
-                                                 *(f32 *)(s + 0x34) - *(f32 *)(obj + 0x14));
-            *(f32 *)(s + 0xA4) = 0.0f;
-            *(s16 *)(s + 0xBE) = 50;
-            s[0xCE] = 2;
-            *(s32 *)(s + 0xD0) = func_L01_004AAC98(0, 4, obj, 0x1666);
-            func_L01_004450F0(obj, 2, -1);
+        if ((pvars[0xC9] >> (s8)pvars[0xC8]) & 1) {
+            pvars[0xC8]++;
+            *(f32 *)(moby + 0xF8) = func_0038D160(*(f32 *)(pvars + 0x30) - *(f32 *)(moby + 0x10),
+                                                 *(f32 *)(pvars + 0x34) - *(f32 *)(moby + 0x14));
+            *(f32 *)(pvars + 0xA4) = 0.0f;
+            *(s16 *)(pvars + 0xBE) = 50;
+            pvars[0xCE] = 2;
+            *(s32 *)(pvars + 0xD0) = func_L01_004AAC98(0, 4, moby, 0x1666);
+            func_L01_004450F0(moby, 2, -1);
         }
         break;
     case 2:
-        if (func_L01_004561B8(obj)) {
-            func_L01_004AAC98(2, 0, obj, 0x1666);
+        if (func_L01_004561B8(moby)) {
+            func_L01_004AAC98(2, 0, moby, 0x1666);
         }
-        if (func_0038CB00(s + 0xBE)) {
-            func_L01_004450F0(obj, 3, -1);
+        if (func_0038CB00(pvars + 0xBE)) {
+            func_L01_004450F0(moby, 3, -1);
         } else {
-            func_L01_00404A10(func_L05_00360448, obj);
+            func_L01_00404A10(func_L05_00360448, moby);
         }
         break;
     case 3:
-        func_L05_003601F0(obj);
-        if ((s[0xC9] >> (s8)s[0xC8]) & 1) {
-            s[0xC8]++;
-            *(s16 *)(s + 0xBE) = 50;
-            func_L01_004450F0(obj, 4, -1);
+        func_L05_003601F0(moby);
+        if ((pvars[0xC9] >> (s8)pvars[0xC8]) & 1) {
+            pvars[0xC8]++;
+            *(s16 *)(pvars + 0xBE) = 50;
+            func_L01_004450F0(moby, 4, -1);
         }
         break;
     case 4:
-        func_L05_003601F0(obj);
-        func_0038CB00(s + 0xBE);
-        if (*(s16 *)(s + 0xBE) >= 6) {
+        func_L05_003601F0(moby);
+        func_0038CB00(pvars + 0xBE);
+        if (*(s16 *)(pvars + 0xBE) >= 6) {
             break;
         }
-        x = *(f32 *)(obj + 0x2C);
+        x = *(f32 *)(moby + 0x2C);
         x *= 0.0009765625f;
-        bone = s[0xCD];
-        func_003CA4A0(obj, 1, &bone, mat);
-        func_0038CE20(&a, &mat[3], x);
-        *(u128_35F6E0 *)&b = *(u128_35F6E0 *)&a;
-        x = 3 - *(s16 *)(s + 0xBE) / 2;
+        bone = pvars[0xCD];
+        func_003CA4A0(moby, 1, &bone, bone_matrix);
+        func_0038CE20(&muzzle, &bone_matrix[3], x);
+        *(u128_35F6E0 *)&particle_pos = *(u128_35F6E0 *)&muzzle;
+        x = 3 - *(s16 *)(pvars + 0xBE) / 2;
         x *= 0.8f;
         x += 1.5f;
         x *= func_003824E0(0.9f, 1.1f);
-        func_003C4C18((f32 *)&b, 0.3f);
+        func_003C4C18((f32 *)&particle_pos, 0.3f);
         {
-            u8 *f = func_L01_00470150(&b, obj, 0x30204080, -1, 0, x * 210000.0f, 0.0f, 10, 0, -1,
+            u8 *f = func_L01_00470150(&particle_pos, moby, 0x30204080, -1, 0, x * 210000.0f, 0.0f, 10, 0, -1,
                                       0.92f, func_00382468(2) ? 0xD0 : 0x30, 0);
             if (f != 0) {
                 f[2] = *D_L05_002208AC;
             }
         }
-        if (*(s16 *)(s + 0xBE) != 0) {
+        if (*(s16 *)(pvars + 0xBE) != 0) {
             break;
         }
-        func_0038D000(&a, &a, obj + 0xC0);
-        vec_add_ab(&a, &a, obj + 0x10);
-        vec_sub_ab(&c, obj + 0x10, s + 0x30);
-        func_0038CE90(&c, &c, obj + 0xE0);
-        func_0038CF68(&c, &c, *(f32 *)(s + 0xB0) * 4.0f);
-        vec_add_ba(&c, s + 0x30, &c);
-        func_003C4C18((f32 *)&c, 0.5f);
-        p = func_L05_003602D0(obj, &c);
-        if (p != 0) {
-            *(f32 *)(s + 0xB8) = c.z = *(f32 *)(p + 0x18) + 0.2f;
-        } else if (*(f32 *)(s + 0xB8) > 0.0f) {
-            c.z = *(f32 *)(s + 0xB8);
+        func_0038D000(&muzzle, &muzzle, moby + 0xC0);
+        vec_add_ab(&muzzle, &muzzle, moby + 0x10);
+        vec_sub_ab(&aim, moby + 0x10, pvars + 0x30);
+        func_0038CE90(&aim, &aim, moby + 0xE0);
+        func_0038CF68(&aim, &aim, *(f32 *)(pvars + 0xB0) * 4.0f);
+        vec_add_ba(&aim, pvars + 0x30, &aim);
+        func_003C4C18((f32 *)&aim, 0.5f);
+        target = func_L05_003602D0(moby, &aim);
+        if (target != 0) {
+            *(f32 *)(pvars + 0xB8) = aim.z = *(f32 *)(target + 0x18) + 0.2f;
+        } else if (*(f32 *)(pvars + 0xB8) > 0.0f) {
+            aim.z = *(f32 *)(pvars + 0xB8);
         }
         damage = 12.0f;
         if (func_L01_0041A4F0()) {
             damage = D_L05_002F4170[D_001D545C_sda] * damage;
         }
-        func_L05_00362148(obj, &a, &c, (s32)p, 60, 0, damage);
-        func_L01_004AAC98(1, 0, obj, 0x1666);
-        *(f32 *)(s + 0xB0) += *(f32 *)(s + 0xB4);
-        if (*(f32 *)(s + 0xB0) > 1.0f) {
-            *(f32 *)(s + 0xB0) = 1.0f;
-            *(f32 *)(s + 0xB4) = -*(f32 *)(s + 0xB4);
-        } else if (*(f32 *)(s + 0xB0) < -1.0f) {
-            *(f32 *)(s + 0xB0) = -1.0f;
-            *(f32 *)(s + 0xB4) = -*(f32 *)(s + 0xB4);
+        func_L05_00362148(moby, &muzzle, &aim, (s32)target, 60, 0, damage);
+        func_L01_004AAC98(1, 0, moby, 0x1666);
+        *(f32 *)(pvars + 0xB0) += *(f32 *)(pvars + 0xB4);
+        if (*(f32 *)(pvars + 0xB0) > 1.0f) {
+            *(f32 *)(pvars + 0xB0) = 1.0f;
+            *(f32 *)(pvars + 0xB4) = -*(f32 *)(pvars + 0xB4);
+        } else if (*(f32 *)(pvars + 0xB0) < -1.0f) {
+            *(f32 *)(pvars + 0xB0) = -1.0f;
+            *(f32 *)(pvars + 0xB4) = -*(f32 *)(pvars + 0xB4);
         }
-        if ((s[0xCB] >> ((s8)s[0xC8] - 2)) & 1) {
-            s32 n = ((s8)s[0xC8] - 1) * 4;
-            if (*(s32 *)((u8 *)nodes_0035F6E0(s) + n) >= 0) {
-                func_L01_004450F0(obj, 3, -1);
+        if ((pvars[0xCB] >> ((s8)pvars[0xC8] - 2)) & 1) {
+            s32 n = ((s8)pvars[0xC8] - 1) * 4;
+            if (*(s32 *)((u8 *)nodes_0035F6E0(pvars) + n) >= 0) {
+                func_L01_004450F0(moby, 3, -1);
             } else {
-                *(s16 *)(s + 0xBE) = 50;
-                s[0xCE] = 1;
-                func_L01_004450F0(obj, 8, -1);
+                *(s16 *)(pvars + 0xBE) = 50;
+                pvars[0xCE] = 1;
+                func_L01_004450F0(moby, 8, -1);
             }
             break;
         }
-        s[0xCD] ^= 1;
-        level = *(s32 *)(D_001C5290 + D_001D545C * 64);
-        rate = 100;
-        if (level >= 6) {
-            rate = 75;
-        } else if (level >= 11) {
-            rate = 50;
-        } else if (level >= 26) {
-            rate = 25;
-        } else if (level >= 2) {
-            rate = 95 - (level - 2) * 10;
+        pvars[0xCD] ^= 1;
+        /* More deaths in the level's first area lengthen the time between shots. The tests for
+           11 and 26 can never be reached, since 6 or more is caught first. */
+        deaths = *(s32 *)(D_001C5290 + D_001D545C * 64);
+        fire_rate = 100;
+        if (deaths >= 6) {
+            fire_rate = 75;
+        } else if (deaths >= 11) {
+            fire_rate = 50;
+        } else if (deaths >= 26) {
+            fire_rate = 25;
+        } else if (deaths >= 2) {
+            fire_rate = 95 - (deaths - 2) * 10;
         }
-        s[0xCC] = 1;
-        *(s16 *)(s + 0xBE) = ((6000 / rate) * 5 + 2) / 6;
+        pvars[0xCC] = 1;
+        *(s16 *)(pvars + 0xBE) = ((6000 / fire_rate) * 5 + 2) / 6;
         break;
     case 5:
     case 6:
     case 7:
         break;
     case 8:
-        if (func_L01_004561B8(obj)) {
-            func_L01_004AAC98(2, 0, obj, 0x1666);
+        if (func_L01_004561B8(moby)) {
+            func_L01_004AAC98(2, 0, moby, 0x1666);
         }
-        if (func_0038CB00(s + 0xBE)) {
-            if (*(s32 *)(s + 0xD0) != -1) {
-                func_003A4F28(*(s32 *)(s + 0xD0));
+        if (func_0038CB00(pvars + 0xBE)) {
+            if (*(s32 *)(pvars + 0xD0) != -1) {
+                func_003A4F28(*(s32 *)(pvars + 0xD0));
             }
-            func_003C2880(obj);
+            func_003C2880(moby);
             return;
         }
-        func_L01_00404A10(func_L05_00360448, obj);
+        func_L01_00404A10(func_L05_00360448, moby);
         break;
     }
-    if (obj[0x20] >= 3 && obj[0x20] <= 6 && *(s32 *)(s + 0x54) != -1) {
+    if (moby[0x20] >= 3 && moby[0x20] <= 6 && *(s32 *)(pvars + 0x54) != -1) {
         f32 end;
-        k = *(s32 *)(s + 0x54);
-        *(f32 *)(s + 0xA4) += *(f32 *)(s + 0xA8);
+        k = *(s32 *)(pvars + 0x54);
+        *(f32 *)(pvars + 0xA4) += *(f32 *)(pvars + 0xA8);
         end = (f32)(*D_L05_0021ED80[k] - 1);
-        if (*(f32 *)(s + 0xA4) < end) {
-            func_L03_004657D0(k, 0, obj + 0x10, &a, 0, *(f32 *)(s + 0xA4));
+        if (*(f32 *)(pvars + 0xA4) < end) {
+            func_L03_004657D0(k, 0, moby + 0x10, &muzzle, 0, *(f32 *)(pvars + 0xA4));
         } else {
-            *(f32 *)(s + 0xA4) = end;
-            t = D_L05_0021ED80[k];
-            *(u128_35F6E0 *)(obj + 0x10) = ((u128_35F6E0 *)t)[*t];
+            *(f32 *)(pvars + 0xA4) = end;
+            spline_data = D_L05_0021ED80[k];
+            *(u128_35F6E0 *)(moby + 0x10) = ((u128_35F6E0 *)spline_data)[*spline_data];
         }
     }
-    if ((obj[0x34] ^ 1) & 1) {
-        func_L05_00360730(obj);
+    if ((moby[0x34] ^ 1) & 1) {
+        func_L05_00360730(moby);
     }
 }
 /* localdecomp:end func_L05_0035F6E0 */
@@ -384,10 +395,10 @@ void func_L05_0035F6E0(u8 *obj) {
 /* localdecomp:start func_L05_00360070 */
 typedef struct {
     u8 pad0[0x58];
-    s32 f58[5];
-    s32 f6C[5];
+    s32 step_cuboids[5];
+    s32 step_mobys[5];
     u8 pad80[0x4A];
-    u8 fCA;
+    u8 attached_mask;
 } S_360070;
 typedef struct {
     u8 p0[0x35C];
@@ -406,27 +417,30 @@ extern u8 *D_L05_001DFB9C;
 __asm__(".extern D_L05_001DFB9C, 16");
 extern s32 func_00382380(u8 *, s32, s32);
 
-s32 func_L05_00360070(u8 *a0, s32 a1) {
-    S_360070 *s = *(S_360070 **)(a0 + 0x68);
-    s32 r;
-    if (s->f6C[a1] == -1 && s->f58[a1] == -1) {
+/* Returns whether the hero has passed trigger step a1 of the moby: he is in the step's cuboid,
+   he has left the step's moby after being attached to it in state type 0xE, or it is his ground
+   moby. A step with neither a cuboid nor a moby counts as passed. */
+s32 func_L05_00360070(u8 *moby, s32 step) {
+    S_360070 *pvars = *(S_360070 **)(moby + 0x68);
+    s32 passed;
+    if (pvars->step_mobys[step] == -1 && pvars->step_cuboids[step] == -1) {
         return 1;
     }
-    r = 0;
-    if (((s->fCA >> a1) & 1) == 0) {
-        if (s->f6C[a1] != -1 && D_001A4BE0.aA54 == (s32)D_L05_001DFB9C + (s->f6C[a1] << 8)
+    passed = 0;
+    if (((pvars->attached_mask >> step) & 1) == 0) {
+        if (pvars->step_mobys[step] != -1 && D_001A4BE0.aA54 == (s32)D_L05_001DFB9C + (pvars->step_mobys[step] << 8)
             && D_001A4BE0.a25CC == 0xE) {
-            s->fCA |= 1 << a1;
-        } else if (s->f58[a1] != -1 && func_00382380(D_001A4C60, s->f58[a1], 0)) {
-            r = 1;
+            pvars->attached_mask |= 1 << step;
+        } else if (pvars->step_cuboids[step] != -1 && func_00382380(D_001A4C60, pvars->step_cuboids[step], 0)) {
+            passed = 1;
         } else if (D_001A4BE0.a360 != 0) {
-            r = D_001A4BE0.a35C == (s32)D_L05_001DFB9C + (s->f6C[a1] << 8);
+            passed = D_001A4BE0.a35C == (s32)D_L05_001DFB9C + (pvars->step_mobys[step] << 8);
         }
-    } else if (D_001A4BE0.aA54 != (s32)D_L05_001DFB9C + (s->f6C[a1] << 8)
+    } else if (D_001A4BE0.aA54 != (s32)D_L05_001DFB9C + (pvars->step_mobys[step] << 8)
                || D_001A4BE0.a25CC != 0xE) {
-        r = 1;
+        passed = 1;
     }
-    return r;
+    return passed;
 }
 /* localdecomp:end func_L05_00360070 */
 
@@ -434,39 +448,43 @@ s32 func_L05_00360070(u8 *a0, s32 a1) {
 extern void func_L01_00448890(u8 *a0, u8 *a1, f32 f12, f32 f13, f32 f14, f32 f15, s32 a2);
 extern f32 func_0038D160(f32, f32);
 
-void func_L05_003601F0(u8 *p) {
-    u8 *q = *(u8 **)(p + 0x68);
-    f32 d;
-    *(f32 *)(p + 0x2C) = *(f32 *)(*(u8 **)(p + 0x24) + 0x24) * 0.5f;
-    d = func_0038D160(*(f32 *)(q + 0x30) - *(f32 *)(p + 0x10), *(f32 *)(q + 0x34) - *(f32 *)(p + 0x14));
+/* Sets the moby to half its class scale and turns its yaw smoothly towards the point at
+   pvars+0x30. */
+void func_L05_003601F0(u8 *moby) {
+    u8 *pvars = *(u8 **)(moby + 0x68);
+    f32 target_yaw;
+    *(f32 *)(moby + 0x2C) = *(f32 *)(*(u8 **)(moby + 0x24) + 0x24) * 0.5f;
+    target_yaw = func_0038D160(*(f32 *)(pvars + 0x30) - *(f32 *)(moby + 0x10), *(f32 *)(pvars + 0x34) - *(f32 *)(moby + 0x14));
     {
-        f32 k = 2.0943953132e-4f;
-        func_L01_00448890(p + 0xF8, q + 0xAC, d, k, k, 0.02792526968f, 0);
+        f32 turn_rate = 2.0943953132e-4f;
+        func_L01_00448890(moby + 0xF8, pvars + 0xAC, target_yaw, turn_rate, turn_rate, 0.02792526968f, 0);
     }
 }
 /* localdecomp:end func_L05_003601F0 */
 
 /* localdecomp:start func_L05_00360280 */
-s32 func_L05_00360280(u8 *a0) {
-    s32 v;
-    s32 r;
-    if (a0 == 0) {
+/* Returns 1 for a moby of class 0x1684, or of class 0x15F7 whose pvars+0x70 is not -1; otherwise
+   0, also for a null pointer. These are preferred as aim points. */
+s32 func_L05_00360280(u8 *moby) {
+    s32 class_id;
+    s32 result;
+    if (moby == 0) {
         return 0;
     }
-    v = *(s16 *)(a0 + 0xAA);
-    if (v == 0x1684) {
+    class_id = *(s16 *)(moby + 0xAA);
+    if (class_id == 0x1684) {
         return 1;
     }
-    r = 0;
-    if (v == 0x15F7) {
-        u8 *q = *(u8 **)(a0 + 0x68);
-        s32 x = *(s32 *)(q + 0x70);
+    result = 0;
+    if (class_id == 0x15F7) {
+        u8 *pvars = *(u8 **)(moby + 0x68);
+        s32 x = *(s32 *)(pvars + 0x70);
         s32 m = -1;
         if (x != m) {
             return 1;
         }
     }
-    return r;
+    return result;
 }
 /* localdecomp:end func_L05_00360280 */
 
@@ -478,40 +496,43 @@ extern s32 D_L05_001DFBD8;
 extern s32 func_L01_00456250(u8 *);
 extern f32 func_L01_0040E570(u8 *, void *);
 extern s32 func_L05_00360280(u8 *);
-u8 *func_L05_003602D0(u8 *a0, void *a1) {
-    u8 *s = *(u8 **)(a0 + 0x68);
-    u16 *p = D_L05_0021DAE0[*(s32 *)(s + 0x50)];
+/* Searches the moby group at pvars+0x50 for something to aim at near the point. A preferred
+   class within 8 units across is returned at once and the point is moved onto it; otherwise
+   returns the last member within 2.2 units, or 0. */
+u8 *func_L05_003602D0(u8 *moby, void *point) {
+    u8 *pvars = *(u8 **)(moby + 0x68);
+    u16 *member = D_L05_0021DAE0[*(s32 *)(pvars + 0x50)];
     u8 *best = 0;
-    s32 k;
-    u8 *e;
-    f32 d;
+    s32 group;
+    u8 *other;
+    f32 dist_sq;
     while (1) {
-        k = *(s32 *)(s + 0x50);
-        if ((k & 0xFF) == 0xFF) break;
-        if (D_L05_001DFBD8 < k) break;
-        if (p == 0) break;
-        if (!((s16)p[-1] >= 0 || p == D_L05_0021DAE0[k])) break;
-        e = D_L05_001DFB9C + ((*p & 0x7FFF) << 8);
-        if (e == 0) break;
-        if (e[0x20] != 0xFE) {
-            if (e[0x20] == 0xFD) {
-                p++;
+        group = *(s32 *)(pvars + 0x50);
+        if ((group & 0xFF) == 0xFF) break;
+        if (D_L05_001DFBD8 < group) break;
+        if (member == 0) break;
+        if (!((s16)member[-1] >= 0 || member == D_L05_0021DAE0[group])) break;
+        other = D_L05_001DFB9C + ((*member & 0x7FFF) << 8);
+        if (other == 0) break;
+        if (other[0x20] != 0xFE) {
+            if (other[0x20] == 0xFD) {
+                member++;
                 continue;
             }
-            if (func_L01_00456250(e) != 0) {
-                p++;
+            if (func_L01_00456250(other) != 0) {
+                member++;
                 continue;
             }
-            d = func_L01_0040E570(e + 0x10, a1);
-            if (func_L05_00360280(e) != 0 && d < 64.0f) {
-                *(u128_t *)a1 = *(u128_t *)(e + 0x10);
-                return e;
+            dist_sq = func_L01_0040E570(other + 0x10, point);
+            if (func_L05_00360280(other) != 0 && dist_sq < 64.0f) {
+                *(u128_t *)point = *(u128_t *)(other + 0x10);
+                return other;
             }
-            if (d < 4.84f) {
-                best = e;
+            if (dist_sq < 4.84f) {
+                best = other;
             }
         }
-        p++;
+        member++;
     }
     return best;
 }
@@ -527,53 +548,56 @@ extern void func_0038CE20(void *, void *, f32);
 extern f32 func_0038DAB8(f32, f32);
 extern void func_L01_0040C3C0(void *, s32, s32, s32, s32, s32, s32, f32, f32);
 
-void func_L05_00360448(u8 *o) {
-    vu0_v4 q[4];
-    vu0_v4 e;
-    u8 *v;
-    f32 t;
-    f32 sz;
-    s32 n;
-    s32 al;
-    s32 col;
+/* Draw callback for the teleport flash: a spinning quad facing the camera that swells and fades
+   with the timer at pvars+0xBE. At the midpoint it shows the moby and restores its collision
+   (pvars+0xCE = 2), or hides it and stops its sounds (1). */
+void func_L05_00360448(u8 *moby) {
+    vu0_v4 quad[4];
+    vu0_v4 offset;
+    u8 *pvars;
+    f32 brightness;
+    f32 size;
+    s32 half_time;
+    s32 alpha;
+    s32 color;
 
-    v = *(u8 **)(o + 0x68);
-    t = 1.0f - __builtin_fabsf(1.0f - (f32)(*(s16 *)(v + 0xBE) - 1) * 2.0f / (f32)(*(s16 *)(v + 0xBC) - 2));
-    if (t < 0.0f) {
+    pvars = *(u8 **)(moby + 0x68);
+    brightness = 1.0f - __builtin_fabsf(1.0f - (f32)(*(s16 *)(pvars + 0xBE) - 1) * 2.0f / (f32)(*(s16 *)(pvars + 0xBC) - 2));
+    if (brightness < 0.0f) {
         return;
     }
-    t = (1.0f - func_0038D098(t * 3.1415927f)) * 0.5f;
-    n = (f32)(*(s16 *)(v + 0xBC) - 2) * 0.5f;
-    sz = t * 0.6f;
-    if (v[0xCE] != 0 && n >= *(s16 *)(v + 0xBE)) {
-        if (v[0xCE] == 2) {
-            *(u16 *)(o + 0x34) &= 0xFFBE;
-            *(u16 *)(o + 0x34) |= *(u16 *)(*(u8 **)(o + 0x24) + 0x44) & 0x1000;
-            *(s32 *)(o + 0x98) = *(s32 *)(*(u8 **)(o + 0x24) + 0x10);
+    brightness = (1.0f - func_0038D098(brightness * 3.1415927f)) * 0.5f;
+    half_time = (f32)(*(s16 *)(pvars + 0xBC) - 2) * 0.5f;
+    size = brightness * 0.6f;
+    if (pvars[0xCE] != 0 && half_time >= *(s16 *)(pvars + 0xBE)) {
+        if (pvars[0xCE] == 2) {
+            *(u16 *)(moby + 0x34) &= 0xFFBE;
+            *(u16 *)(moby + 0x34) |= *(u16 *)(*(u8 **)(moby + 0x24) + 0x44) & 0x1000;
+            *(s32 *)(moby + 0x98) = *(s32 *)(*(u8 **)(moby + 0x24) + 0x10);
         } else {
-            *(s32 *)(o + 0x98) = 0;
-            *(u16 *)(o + 0x34) = (*(u16 *)(o + 0x34) | 0x41) & 0xEFFF;
-            func_L01_004AA7E8(o, 1);
+            *(s32 *)(moby + 0x98) = 0;
+            *(u16 *)(moby + 0x34) = (*(u16 *)(moby + 0x34) | 0x41) & 0xEFFF;
+            func_L01_004AA7E8(moby, 1);
         }
-        v[0xCE] = 0;
+        pvars[0xCE] = 0;
     }
-    vec_sub_ab(&q[0], &D_L05_001E2700, o + 0x10);
-    func_0038CF68(&q[0], &q[0], *(f32 *)(o + 0x2C) * 15.5f + 2.0f);
-    func_0038CF68(&q[2], o + 0xE0, *(f32 *)(o + 0x2C) * 12.0f + 2.0f);
-    func_0038CE90(&q[1], &q[2], &q[0]);
-    func_0038CF68(&q[1], &q[1], *(f32 *)(o + 0x2C) * 26.0f + 2.0f);
-    func_0038CF68(&e, &q[2], -1.8f);
-    vec_add_ba(&q[3], o + 0x10, &e);
-    func_0038CE20(&q[0], &q[0], 0.5f);
-    vec_add_ab(&q[3], &q[3], &q[0]);
-    *(f32 *)(v + 0xC0) = func_0038DAB8(*(f32 *)(v + 0xC0), 0.05585054f);
-    if (t < 0.05f) {
-        al = (u8)(s32)(t * 20.0f * 127.0f);
+    vec_sub_ab(&quad[0], &D_L05_001E2700, moby + 0x10);
+    func_0038CF68(&quad[0], &quad[0], *(f32 *)(moby + 0x2C) * 15.5f + 2.0f);
+    func_0038CF68(&quad[2], moby + 0xE0, *(f32 *)(moby + 0x2C) * 12.0f + 2.0f);
+    func_0038CE90(&quad[1], &quad[2], &quad[0]);
+    func_0038CF68(&quad[1], &quad[1], *(f32 *)(moby + 0x2C) * 26.0f + 2.0f);
+    func_0038CF68(&offset, &quad[2], -1.8f);
+    vec_add_ba(&quad[3], moby + 0x10, &offset);
+    func_0038CE20(&quad[0], &quad[0], 0.5f);
+    vec_add_ab(&quad[3], &quad[3], &quad[0]);
+    *(f32 *)(pvars + 0xC0) = func_0038DAB8(*(f32 *)(pvars + 0xC0), 0.05585054f);
+    if (brightness < 0.05f) {
+        alpha = (u8)(s32)(brightness * 20.0f * 127.0f);
     } else {
-        al = 0x7F;
+        alpha = 0x7F;
     }
-    col = (al << 24) | 0x808080;
-    func_L01_0040C3C0(q, 0x40, col, col, col, 0x4D, -1, sz, *(f32 *)(v + 0xC0));
+    color = (alpha << 24) | 0x808080;
+    func_L01_0040C3C0(quad, 0x40, color, color, color, 0x4D, -1, size, *(f32 *)(pvars + 0xC0));
 }
 /* localdecomp:end func_L05_00360448 */
 
@@ -602,24 +626,26 @@ extern void func_0038D000(void *, void *, void *);
 extern f32 func_0038DAB8(f32, f32);
 extern void func_L05_00360868(u8 *, f32, f32);
 
-void func_L05_00360730(S_360730 *p) {
+/* Spawns the moby's thruster flames from five points across its back, mirrored left and right,
+   each with its own size. */
+void func_L05_00360730(S_360730 *moby) {
     s32 i = 0;
-    vu0_v4 b;
-    vu0_v4 a;
+    vu0_v4 point;
+    vu0_v4 offset;
     do {
-        s32 k = 2 - abs(2 - i);
-        *(vu0_q *)&a = 0;
-        a.x = D_L05_001DD840[k];
-        a.y = D_L05_001DD850[k];
-        a.z = D_L05_001DD860[k];
-        b = a;
+        s32 table_index = 2 - abs(2 - i);
+        *(vu0_q *)&offset = 0;
+        offset.x = D_L05_001DD840[table_index];
+        offset.y = D_L05_001DD850[table_index];
+        offset.z = D_L05_001DD860[table_index];
+        point = offset;
         if (i >= 3) {
-            b.y = -b.y;
+            point.y = -point.y;
         }
-        func_0038CE20(&b, &b, p->f2C);
-        func_0038D000(&b, &b, p->mat);
-        vec_add_ba(&b, &p->pos, &b);
-        func_L05_00360868((u8 *)&b, func_0038DAB8(p->fF8, 3.1415927f), D_L05_001DD870[k]);
+        func_0038CE20(&point, &point, moby->f2C);
+        func_0038D000(&point, &point, moby->mat);
+        vec_add_ba(&point, &moby->pos, &point);
+        func_L05_00360868((u8 *)&point, func_0038DAB8(moby->fF8, 3.1415927f), D_L05_001DD870[table_index]);
         i++;
     } while (i < 5);
 }
@@ -633,33 +659,35 @@ extern void func_00382760(void *, f32, f32, f32);
 extern s32 func_00382468(s32);
 extern void func_L01_0046FB40(void *, void *, s32, s32, s32, s32, s32, s32, f32, f32, f32);
 
-void func_L05_00360868(u8 *p, f32 a, f32 b) {
-    f32 v[4];
-    s32 n;
-    s32 n2;
-    s32 sg;
-    f32 s1;
-    f32 t2;
-    f32 t3;
-    f32 t4;
-    f32 t5;
+/* Spawns 4 to 8 orange flame particles at the point, thrown within 30 degrees of the yaw, scaled
+   by size. */
+void func_L05_00360868(u8 *pos, f32 yaw, f32 size) {
+    f32 velocity[4];
+    s32 left;
+    s32 lifetime;
+    s32 spin_sign;
+    f32 speed;
+    f32 yaw_jitter;
+    f32 flame_yaw;
+    f32 pitch;
+    f32 flame_size;
 
-    s32 r;
-    r = func_00382498(4, 8);
-    if (r > 0) {
-        n = r;
+    s32 count;
+    count = func_00382498(4, 8);
+    if (count > 0) {
+        left = count;
         do {
-            n--;
-            s1 = func_003824E0(15.0f, 20.0f) * 0.020000001f;
-            t2 = func_003824E0(-0.52359879f, 0.52359879f);
-            t3 = func_0038DAB8(a, t2);
-            t4 = func_003824E0(-0.52359879f, 0.52359879f);
-            func_00382760(v, s1, t3, t4);
-            t5 = func_003824E0(2.5f, 3.0f) * b;
-            n2 = func_00382498(4, 10);
-            sg = func_00382468(2) != 0 ? 1 : -1;
-            func_L01_0046FB40(p, v, n2, 0x204080, sg, 110, 32, 0, t5 * 210000.0f, t5 * 0.75f * 210000.0f, 0.0f);
-        } while (n != 0);
+            left--;
+            speed = func_003824E0(15.0f, 20.0f) * 0.020000001f;
+            yaw_jitter = func_003824E0(-0.52359879f, 0.52359879f);
+            flame_yaw = func_0038DAB8(yaw, yaw_jitter);
+            pitch = func_003824E0(-0.52359879f, 0.52359879f);
+            func_00382760(velocity, speed, flame_yaw, pitch);
+            flame_size = func_003824E0(2.5f, 3.0f) * size;
+            lifetime = func_00382498(4, 10);
+            spin_sign = func_00382468(2) != 0 ? 1 : -1;
+            func_L01_0046FB40(pos, velocity, lifetime, 0x204080, spin_sign, 110, 32, 0, flame_size * 210000.0f, flame_size * 0.75f * 210000.0f, 0.0f);
+        } while (left != 0);
     }
 }
 /* localdecomp:end func_L05_00360868 */

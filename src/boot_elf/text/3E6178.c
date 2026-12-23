@@ -26,16 +26,19 @@ extern s32 func_003E74D0();
 extern s32 func_003E5F88();
 extern s32 func_003E68D0(s32);
 extern s32 func_003E7258();
-s32 func_003E6178(s32 *p, u32 idx) {
-    s32 *q;
-    s32 i;
-    if (idx < 0x23) {
-        q = (s32 *)((u8 *)(idx * 4) + *p);
-        q += 0x14;
-        if (*q) func_003E74D0(*q);
-        *q = 0;
-        for (i = 3; i >= 0; i--) {
-            func_003E7258(func_003E68D0(func_003E5F88(p)));
+/* Releases the element in the given root slot (under 35) and empties the slot, then runs four
+   full passes of the context's element sweep so that elements left without references are
+   destroyed. Returns 0 for a bad slot. */
+s32 func_003E6178(s32 *context_ref, u32 slot) {
+    s32 *entry;
+    s32 pass;
+    if (slot < 0x23) {
+        entry = (s32 *)((u8 *)(slot * 4) + *context_ref);
+        entry += 0x14;
+        if (*entry) func_003E74D0(*entry);
+        *entry = 0;
+        for (pass = 3; pass >= 0; pass--) {
+            func_003E7258(func_003E68D0(func_003E5F88(context_ref)));
         }
         return 1;
     }
@@ -44,9 +47,10 @@ s32 func_003E6178(s32 *p, u32 idx) {
 /* localdecomp:end func_003E6178 */
 
 /* localdecomp:start func_003E6208 */
-void func_003E6208(s32 **p) {
+/* Clears the context's 35 root slots without releasing anything. */
+void func_003E6208(s32 **context_ref) {
     s32 i;
-    for (i = 0; i < 35; i++) (*p)[i + 20] = 0;
+    for (i = 0; i < 35; i++) (*context_ref)[i + 20] = 0;
 }
 /* localdecomp:end func_003E6208 */
 
@@ -57,16 +61,18 @@ extern void func_003E69F0();
 extern void func_003E5FD8();
 extern void func_003E6208();
 extern void func_003E5FA8();
-void func_003E6238(u8 **o) {
-    B16_003E0930 tmp;
-    func_003E69F0(*o + 0x1C4);
-    func_003E69F0(*o + 0x21CC);
-    func_003E5FD8(o);
-    func_003E6208(o);
-    func_003E5FA8(o);
-    tmp = D_001D9640;
-    *(B16_003E0930 *)*o = tmp;
-    *(s32 *)(*o + 0x1BC) = -1;
+/* Resets a GUI context: empties both element tables, its screens, slots and word table, copies
+   the default 16-byte header and marks no screen as running. */
+void func_003E6238(u8 **context_ref) {
+    B16_003E0930 header;
+    func_003E69F0(*context_ref + 0x1C4);
+    func_003E69F0(*context_ref + 0x21CC);
+    func_003E5FD8(context_ref);
+    func_003E6208(context_ref);
+    func_003E5FA8(context_ref);
+    header = D_001D9640;
+    *(B16_003E0930 *)*context_ref = header;
+    *(s32 *)(*context_ref + 0x1BC) = -1;
 }
 /* localdecomp:end func_003E6238 */
 
@@ -87,47 +93,50 @@ extern void func_003E73D0();
 extern void func_003E73A8();
 extern void func_003E7420();
 extern s32 func_003EDF90();
-void func_003E62E0(O_003E09D8 **pp) {
+/* Per-frame update of a GUI context: for each of the 16 screen places, ends a screen that has
+   turned itself off, starts the queued one (unless the place is flagged to drop it) and updates
+   the running one; then updates the elements in the 35 root slots. */
+void func_003E62E0(O_003E09D8 **context_ref) {
     s32 i;
-    s32 j;
+    s32 slot;
     for (i = 0; i < 16; i++) {
-        (*pp)->x1BC = i;
-        if ((*pp)->A[i] != 0 && func_003E73A0((*pp)->A[i]) == 0) {
-            func_003E73F8((*pp)->A[i]);
-            (*pp)->A[i] = 0;
+        (*context_ref)->x1BC = i;
+        if ((*context_ref)->A[i] != 0 && func_003E73A0((*context_ref)->A[i]) == 0) {
+            func_003E73F8((*context_ref)->A[i]);
+            (*context_ref)->A[i] = 0;
         }
-        if ((*pp)->B[i] != 0 || (*pp)->C[i] != 0) {
-            if ((*pp)->A[i] == 0) {
-                if ((*pp)->C[i] != 0) {
-                    (*pp)->B[i] = 0;
-                    (*pp)->C[i] = 0;
+        if ((*context_ref)->B[i] != 0 || (*context_ref)->C[i] != 0) {
+            if ((*context_ref)->A[i] == 0) {
+                if ((*context_ref)->C[i] != 0) {
+                    (*context_ref)->B[i] = 0;
+                    (*context_ref)->C[i] = 0;
                     goto L;
                 }
-                (*pp)->A[i] = (*pp)->B[i];
-                func_003E73D0((*pp)->A[i]);
-                func_003E73A8((*pp)->A[i], 1);
-                (*pp)->B[i] = 0;
+                (*context_ref)->A[i] = (*context_ref)->B[i];
+                func_003E73D0((*context_ref)->A[i]);
+                func_003E73A8((*context_ref)->A[i], 1);
+                (*context_ref)->B[i] = 0;
             } else {
                 goto M;
             }
         }
 L:
-        if ((*pp)->A[i] != 0) {
+        if ((*context_ref)->A[i] != 0) {
 M:
-            if (func_003E73A0((*pp)->A[i]) == 1) {
-                func_003E7420((*pp)->A[i]);
+            if (func_003E73A0((*context_ref)->A[i]) == 1) {
+                func_003E7420((*context_ref)->A[i]);
             }
         }
     }
-    (*pp)->x1BC = -1;
-    for (j = 0; j < 35; j++) {
-        O_003E09D8 *o = *pp;
-        s32 x, y;
-        x = j << 2;
-        __asm__("" : "+r"(x));
-        y = x + 0x50;
-        if (*(s32 **)(y + (s32)o) != 0) {
-            func_003EDF90(*(s32 **)(x + (s32)o + 0x50), o);
+    (*context_ref)->x1BC = -1;
+    for (slot = 0; slot < 35; slot++) {
+        O_003E09D8 *context = *context_ref;
+        s32 slot_offset, entry_offset;
+        slot_offset = slot << 2;
+        __asm__("" : "+r"(slot_offset));
+        entry_offset = slot_offset + 0x50;
+        if (*(s32 **)(entry_offset + (s32)context) != 0) {
+            func_003EDF90(*(s32 **)(slot_offset + (s32)context + 0x50), context);
         }
     }
 }
@@ -146,77 +155,84 @@ extern s32 func_003E73A0();
 extern void func_003E7448();
 extern void func_003E7470();
 extern void func_003EE038();
-void func_003E6480(O_3E0B78 **self) {
-    s32 i, j, k;
-    s32 n, x, off, bb;
+/* Draws a GUI context: calls each running screen's first draw callback, draws the elements in
+   the root slots (skipped while the hold-off count at +0x41D8 is positive, which counts down
+   instead) and then calls each screen's second draw callback. */
+void func_003E6480(O_3E0B78 **context_ref) {
+    s32 i, slot, k;
+    s32 hold_frames, slot_offset, offset, context;
     for (i = 0; i < 16; i++) {
-        off = i << 2;
-        (*self)->f1BC = i;
-        if (*(s32 *)((u8 *)*self + off + 0xDC) != 0) {
-            if (func_003E73A0(*(s32 *)((u8 *)*self + off + 0xDC)) == 1) {
-                func_003E7448(*(s32 *)((u8 *)*self + off + 0xDC));
+        offset = i << 2;
+        (*context_ref)->f1BC = i;
+        if (*(s32 *)((u8 *)*context_ref + offset + 0xDC) != 0) {
+            if (func_003E73A0(*(s32 *)((u8 *)*context_ref + offset + 0xDC)) == 1) {
+                func_003E7448(*(s32 *)((u8 *)*context_ref + offset + 0xDC));
             }
         }
     }
-    n = (*self)->f41D8;
-    if (n <= 0) {
-        (*self)->f1BC = -1;
-        for (j = 0; j < 0x23; j++) {
-            bb = (s32)*self;
-            x = j << 2;
-            if (*(s32 *)(x + bb + 0x50) != 0) {
-                s32 y = x + 0x50;
-                func_003EE038(*(s32 *)(y + bb), bb);
+    hold_frames = (*context_ref)->f41D8;
+    if (hold_frames <= 0) {
+        (*context_ref)->f1BC = -1;
+        for (slot = 0; slot < 0x23; slot++) {
+            context = (s32)*context_ref;
+            slot_offset = slot << 2;
+            if (*(s32 *)(slot_offset + context + 0x50) != 0) {
+                s32 y = slot_offset + 0x50;
+                func_003EE038(*(s32 *)(y + context), context);
                 __asm__ __volatile__("");
                 do { } while (0);
             }
         }
     } else {
-        (*self)->f41D8 = n - 1;
+        (*context_ref)->f41D8 = hold_frames - 1;
     }
     for (k = 0; k < 16; k++) {
-        off = k << 2;
-        (*self)->f1BC = k;
-        if (*(s32 *)((u8 *)*self + off + 0xDC) != 0) {
-            if (func_003E73A0(*(s32 *)((u8 *)*self + off + 0xDC)) == 1) {
-                func_003E7470(*(s32 *)((u8 *)*self + off + 0xDC));
+        offset = k << 2;
+        (*context_ref)->f1BC = k;
+        if (*(s32 *)((u8 *)*context_ref + offset + 0xDC) != 0) {
+            if (func_003E73A0(*(s32 *)((u8 *)*context_ref + offset + 0xDC)) == 1) {
+                func_003E7470(*(s32 *)((u8 *)*context_ref + offset + 0xDC));
             }
         }
     }
-    (*self)->f1BC = -1;
+    (*context_ref)->f1BC = -1;
 }
 /* localdecomp:end func_003E6480 */
 
 /* localdecomp:start func_003E65C8 */
 typedef struct { u8 pad[0xDC]; s32 A[16]; s32 B[16]; } O_003E0CC0;
 extern s32 func_003E73A0();
-s32 func_003E65C8(O_003E0CC0 **pp, s32 b) {
-    s32 r = -1;
+/* Queues the screen in the first place with nothing running or queued, provided its state is
+   still 0. Returns the place's index, or -1. */
+s32 func_003E65C8(O_003E0CC0 **context_ref, s32 screen) {
+    s32 place = -1;
     s32 i;
-    if (func_003E73A0(b) == 0) {
+    if (func_003E73A0(screen) == 0) {
         for (i = 0; i < 16; i++) {
-            if ((*pp)->A[i] == 0 && (*pp)->B[i] == 0) {
-                (*pp)->B[i] = b;
-                r = i;
+            if ((*context_ref)->A[i] == 0 && (*context_ref)->B[i] == 0) {
+                (*context_ref)->B[i] = screen;
+                place = i;
                 break;
             }
         }
     }
-    return r;
+    return place;
 }
 /* localdecomp:end func_003E65C8 */
 
 /* localdecomp:start func_003E6680 */
 typedef struct { u8 pad[0x11C]; s32 slots[36]; u8 used[1]; } T_3E0D78;
 typedef struct { T_3E0D78 *t; } S_3E0D78;
-s32 func_003E6680(S_3E0D78 *s, s32 v) {
-    s32 i = func_003E6078(s);
-    T_3E0D78 *t;
-    if (i < 0) return 0;
-    t = s->t;
-    if (t->slots[i] != 0) return 0;
-    if (t->used[i] != 0) return 0;
-    t->slots[i] = v;
+/* Queues the screen as the successor in the place now being run, if nothing is queued there and
+   the place is not flagged as closing. Returns 1 if it did. */
+s32 func_003E6680(S_3E0D78 *context_ref, s32 screen) {
+    s32 place = func_003E6078(context_ref);
+    T_3E0D78 *context;
+    if (place < 0) return 0;
+    context = context_ref->t;
+    if (context->slots[place] != 0) return 0;
+    if (context->used[place] != 0) return 0;
+    context->slots[place] = screen;
     return 1;
 }
 /* localdecomp:end func_003E6680 */
@@ -226,16 +242,20 @@ LINKER_REMNANT("asm/boot_elf/remnants", func_003E66F8);
 /* localdecomp:start func_003E6700 */
 extern s32 func_003E6AD8();
  
-void func_003E6700(void **p, s32 a, s32 b) {
-    func_003E6AD8((u8 *)*p + 0x1C4, b, a);
+/* Adds an element to the context's element table under the given id. The insert result is left
+   in the return register for callers to test. */
+void func_003E6700(void **context_ref, s32 element, s32 id) {
+    func_003E6AD8((u8 *)*context_ref + 0x1C4, id, element);
 }
 /* localdecomp:end func_003E6700 */
 
 /* localdecomp:start func_003E6730 */
 extern void *func_003E6A58();
  
-s32 func_003E6730(void **p) {
-    return func_003E6A58((u8 *)*p + 0x1C4);
+/* Looks up an element by id in the context's element table; the id is passed through in the
+   second argument register. Returns 0 if absent. */
+s32 func_003E6730(void **context_ref) {
+    return func_003E6A58((u8 *)*context_ref + 0x1C4);
 }
 /* localdecomp:end func_003E6730 */
 
@@ -247,14 +267,16 @@ typedef struct {
     u8 pad1[0x50];
     u8 c[16];
 } S_3E0E48;
-s32 func_003E6750(void *a0, s32 a1) {
-    S_3E0E48 *s = *(S_3E0E48 **)a0;
-    s32 r = 0;
-    if (s->a[a1] != 0 && s->c[a1] == 0) {
-        s->b[a1] = 0;
-        (*(S_3E0E48 **)a0)->c[a1] = 1;
-        r = 1;
+/* Closes the screen in the given place: drops any queued successor and flags the place so none
+   is started. Returns 1 if a screen was running there and it was not already flagged. */
+s32 func_003E6750(void *context_ref, s32 place) {
+    S_3E0E48 *context = *(S_3E0E48 **)context_ref;
+    s32 closed = 0;
+    if (context->a[place] != 0 && context->c[place] == 0) {
+        context->b[place] = 0;
+        (*(S_3E0E48 **)context_ref)->c[place] = 1;
+        closed = 1;
     }
-    return r;
+    return closed;
 }
 /* localdecomp:end func_003E6750 */

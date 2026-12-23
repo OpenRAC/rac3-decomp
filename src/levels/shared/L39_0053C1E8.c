@@ -4,22 +4,24 @@
 typedef struct { float x, y, z, w; } __attribute__((aligned(16))) V_0053C1E8;
 extern void func_0038CF68(void *, void *, f32);
 
-void func_L39_0053C1E8(void *a0, void *a1, f32 a2)
+/* Moves point by distance along the shot's up direction: world z unless the shot is on a
+   magnetic surface (pvars +0x36 is -1). */
+void func_L39_0053C1E8(void *moby, void *point, f32 distance)
 {
-    u8 *p = *(u8 **)((u8 *)a0 + 0x68);
-    V_0053C1E8 *d = a1;
+    u8 *pvars = *(u8 **)((u8 *)moby + 0x68);
+    V_0053C1E8 *pos = point;
     V_0053C1E8 v;
 
-    if (*(s16 *)(p + 0x36) != -1) {
-        d->z += a2;
+    if (*(s16 *)(pvars + 0x36) != -1) {
+        pos->z += distance;
     } else {
-        func_0038CF68(&v, p + 0x20, a2);
+        func_0038CF68(&v, pvars + 0x20, distance);
         __asm__ __volatile__(
             "lqc2 $vf1, %0\n"
             "lqc2 $vf2, %1\n"
             "vadd.xyz $vf1, $vf1, $vf2\n"
             "sqc2 $vf1, %0\n"
-            : "+m"(*d) : "m"(v));
+            : "+m"(*pos) : "m"(v));
     }
 }
 /* localdecomp:end func_L39_0053C1E8 */

@@ -38,17 +38,17 @@ extern s32 func_L40_00424BA0(void *a, void *b, f32 *c);
 /* gatling_scan_players: finds the nearest player of another team within the turret's range (pVar range) that is visible from the muzzle position (func_L40_00424BA0 line test, with the turret's own collision hidden).
  * @return the player's position pointer, or 0 */
 f32 *func_L40_00426B60(A426250 *turret, B426250 *vars, Vec4_426250 *muzzle) {
-    Vec4_426250 tmp;
-    Vec4_426250 cp;
+    Vec4_426250 player_pos;
+    Vec4_426250 muzzle_copy;
     f32 *best;
     f32 *pos;
-    f32 bestd;
-    f32 d;
+    f32 best_dist_sq;
+    f32 dist_sq;
     s32 i;
-    s32 r;
+    s32 blocked;
 
     best = 0;
-    bestd = vars->range * vars->range;
+    best_dist_sq = vars->range * vars->range;
     for (i = 0; i < 8; i++) {
         if (D_L40_00249330[i] == 0) {
             continue;
@@ -63,18 +63,18 @@ f32 *func_L40_00426B60(A426250 *turret, B426250 *vars, Vec4_426250 *muzzle) {
         if (D_L40_00249330[i]->q != 0) {
             pos = D_L40_00249330[i]->q->pos;
         }
-        tmp.x = pos[0] * 0.0009765625f;
-        tmp.y = pos[1] * 0.0009765625f;
-        tmp.z = pos[2] * 0.0009765625f;
-        tmp.w = 0.0f;
-        d = func_L01_0040E548(muzzle, &tmp);
-        if (d < bestd) {
+        player_pos.x = pos[0] * 0.0009765625f;
+        player_pos.y = pos[1] * 0.0009765625f;
+        player_pos.z = pos[2] * 0.0009765625f;
+        player_pos.w = 0.0f;
+        dist_sq = func_L01_0040E548(muzzle, &player_pos);
+        if (dist_sq < best_dist_sq) {
             turret->f98 = 0;
-            cp = *muzzle;
-            r = func_L40_00424BA0(&cp, &tmp, pos);
+            muzzle_copy = *muzzle;
+            blocked = func_L40_00424BA0(&muzzle_copy, &player_pos, pos);
             turret->f98 = turret->v->f10;
-            if (r == 0) {
-                bestd = d;
+            if (blocked == 0) {
+                best_dist_sq = dist_sq;
                 best = pos;
             }
         }

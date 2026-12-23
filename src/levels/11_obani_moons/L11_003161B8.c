@@ -15,32 +15,35 @@ extern f32 func_0038DAB8(f32, f32);
 extern void func_L01_003EB350(s32, void *);
 extern void func_L01_003EB3C0(s32, void *);
 
-void func_L11_003161B8(u8 *a0)
+/* Flies the scripted camera from one cuboid to another over 170 frames, interpolating position
+   and angles, using the moby's frame counter. When the flight is over it ends the current
+   camera. */
+void func_L11_003161B8(u8 *moby)
 {
-    Vars_3161B8 *v = *(Vars_3161B8 **)(a0 + 0x68);
-    V4_3161B8 pos;
-    V4_3161B8 rot;
-    V4_3161B8 a;
-    V4_3161B8 b;
-    f32 f;
+    Vars_3161B8 *pvars = *(Vars_3161B8 **)(moby + 0x68);
+    V4_3161B8 camera_pos;
+    V4_3161B8 camera_angles;
+    V4_3161B8 start_angles;
+    V4_3161B8 end_angles;
+    f32 progress;
 
-    if (*(u16 *)(a0 + 0x96) < 0xAA) {
-        *(u16 *)(a0 + 0x96) += 1;
+    if (*(u16 *)(moby + 0x96) < 0xAA) {
+        *(u16 *)(moby + 0x96) += 1;
     } else {
         func_L01_003EB5E0(0, 0);
         D_L11_001DE75C = 0;
-        v->f34 = 0;
-        *(u16 *)(a0 + 0x96) = 0xAA;
+        pvars->f34 = 0;
+        *(u16 *)(moby + 0x96) = 0xAA;
     }
-    f = (f32)*(u16 *)(a0 + 0x96) / 170.0f;
-    func_0038CDF8(&pos, &D_L11_001DEF00[v->from].pos, &D_L11_001DEF00[v->to].pos, f);
-    a = D_L11_001DEF00[v->from].rot;
-    b = D_L11_001DEF00[v->to].rot;
-    rot.z = func_0038DAB8(func_0038DB00(b.z, a.z) * f, a.z);
-    rot.y = func_0038DAB8(func_0038DB00(b.y, a.y) * f, a.y);
-    rot.x = func_0038DAB8(func_0038DB00(b.x, a.x) * f, a.x);
-    func_L01_003EB350(0, &pos);
-    func_L01_003EB3C0(0, &rot);
+    progress = (f32)*(u16 *)(moby + 0x96) / 170.0f;
+    func_0038CDF8(&camera_pos, &D_L11_001DEF00[pvars->from].pos, &D_L11_001DEF00[pvars->to].pos, progress);
+    start_angles = D_L11_001DEF00[pvars->from].rot;
+    end_angles = D_L11_001DEF00[pvars->to].rot;
+    camera_angles.z = func_0038DAB8(func_0038DB00(end_angles.z, start_angles.z) * progress, start_angles.z);
+    camera_angles.y = func_0038DAB8(func_0038DB00(end_angles.y, start_angles.y) * progress, start_angles.y);
+    camera_angles.x = func_0038DAB8(func_0038DB00(end_angles.x, start_angles.x) * progress, start_angles.x);
+    func_L01_003EB350(0, &camera_pos);
+    func_L01_003EB3C0(0, &camera_angles);
 }
 /* localdecomp:end func_L11_003161B8 */
 
@@ -77,9 +80,14 @@ extern void func_L01_0045F1E8(s32, s32);
 extern void func_0039EF28(void);
 extern void func_L01_00415DC8(s32);
 
-void func_L11_00316318(u8 *a0)
+/* Update of level 11's controller moby. It starts the camera flight when its trigger fires,
+   moves the hero between moons when he enters a cuboid in state 0x31, and switches the gravity
+   center (copied into the hero block) according to which cuboid he is in. When the center
+   changes it re-orients the affected mobys and drops them onto the ground. It also picks the
+   music track for the current moon. */
+void func_L11_00316318(u8 *moby)
 {
-    s32 *v = *(s32 **)(a0 + 0x68);
+    s32 *pvars = *(s32 **)(moby + 0x68);
     u8 *p;
     s32 r;
     s32 n;
@@ -93,32 +101,32 @@ void func_L11_00316318(u8 *a0)
     V4_3161B8 o2;
     char buf[0x20];
 
-    if (a0[0x20] == 0) {
-        a0[0x20] = 1;
-        a0[0x30] = 0xFF;
+    if (moby[0x20] == 0) {
+        moby[0x20] = 1;
+        moby[0x30] = 0xFF;
         *(V4_3161B8 *)&D_L11_001E0540 = *(V4_3161B8 *)D_L11_001DEA50;
     }
-    if (v[0x34 / 4] != 0) {
+    if (pvars[0x34 / 4] != 0) {
         D_001A4DC0[0] = 2;
-        func_L11_003161B8(a0);
+        func_L11_003161B8(moby);
     }
-    if (a0[0x20] != 1) {
+    if (moby[0x20] != 1) {
         return;
     }
-    if (func_L01_00456250(D_L11_001DEE1C + (v[0x30 / 4] << 8)) != 0 && v[0x38 / 4] == 0) {
-        N_3161B8 *nd = &D_L11_001DEF00[v[0x28 / 4]];
+    if (func_L01_00456250(D_L11_001DEE1C + (pvars[0x30 / 4] << 8)) != 0 && pvars[0x38 / 4] == 0) {
+        N_3161B8 *nd = &D_L11_001DEF00[pvars[0x28 / 4]];
 
         m = nd->pos;
         a = nd->rot;
         func_L01_003EB438(0, &m, &a, 1, 0, 0);
         func_L01_003EB350(0, &m);
         func_L01_003EB3C0(0, &a);
-        v[0x34 / 4] = 1;
+        pvars[0x34 / 4] = 1;
         D_L11_001DE75C = 1;
-        v[0x38 / 4] = 1;
+        pvars[0x38 / 4] = 1;
         D_0014275F[0] = 1;
     }
-    if (func_00382380(pp = &D_001A4BE0.pos, v[8 / 4], 0) != 0 && D_001A4BE0.mode == 0x31) {
+    if (func_00382380(pp = &D_001A4BE0.pos, pvars[8 / 4], 0) != 0 && D_001A4BE0.mode == 0x31) {
         vu0_q t;
         u8 *h;
 
@@ -135,12 +143,12 @@ void func_L11_00316318(u8 *a0)
         *(V4_3161B8 *)(*(u8 **)(h + 0x68) + 0x420) = *(V4_3161B8 *)(h + 0x10);
         func_L01_003F5AC0(0, 1);
     }
-    if (func_00382380(&D_001A4BE0.pos, v[0x18 / 4], 0) != 0) {
-        v[0x1C / 4] = 3000;
-    } else if (func_0038CAD0(&v[0x1C / 4]) != 0 && D_001A8C40[0] < 4 && func_L01_0041A5B0(0x15F7, 0x12E) != 0) {
-        v[0x1C / 4] = 3000;
+    if (func_00382380(&D_001A4BE0.pos, pvars[0x18 / 4], 0) != 0) {
+        pvars[0x1C / 4] = 3000;
+    } else if (func_0038CAD0(&pvars[0x1C / 4]) != 0 && D_001A8C40[0] < 4 && func_L01_0041A5B0(0x15F7, 0x12E) != 0) {
+        pvars[0x1C / 4] = 3000;
     }
-    if (func_00382380(pp = &D_001A4BE0.pos, v[0], 0) != 0 && D_001A4BE0.mode == 0x31) {
+    if (func_00382380(pp = &D_001A4BE0.pos, pvars[0], 0) != 0 && D_001A4BE0.mode == 0x31) {
         vu0_q t;
         u8 *h;
 
@@ -157,7 +165,7 @@ void func_L11_00316318(u8 *a0)
         *(V4_3161B8 *)(*(u8 **)(h + 0x68) + 0x420) = *(V4_3161B8 *)(h + 0x10);
         func_L01_003F5AC0(0, 1);
     }
-    if (func_00382380(&D_001A4BE0.pos, v[0], 0) != 0) {
+    if (func_00382380(&D_001A4BE0.pos, pvars[0], 0) != 0) {
         if (D_L11_001DEA50[0] != 526.922f) {
             func_L01_003F5AC0(0, 1);
         }
@@ -165,7 +173,7 @@ void func_L11_00316318(u8 *a0)
         D_L11_001DEA50[1] = 200.0f;
         D_L11_001DEA50[2] = 819.262f;
         *(vu0_q *)&D_001A4BE0.fB0 = *(vu0_q *)D_L11_001DEA50;
-    } else if (func_00382380(&D_001A4BE0.pos, v[1], 0) != 0) {
+    } else if (func_00382380(&D_001A4BE0.pos, pvars[1], 0) != 0) {
         r = 0;
         if (D_L11_001DEA50[0] != 200.0f) {
             r = D_L11_001DE940 < 5;
@@ -180,6 +188,8 @@ void func_L11_00316318(u8 *a0)
             func_L01_003F5AC0(0, 1);
         }
     }
+    /* The gravity center changed: stand the enemies and crates up along the new gravity and put
+       them on the ground. */
     if (D_L11_001E0544 != D_L11_001DEA50[1]) {
         p = D_L11_001DEE1C;
         *(V4_3161B8 *)&D_L11_001E0540 = *(V4_3161B8 *)D_L11_001DEA50;
@@ -203,8 +213,8 @@ void func_L11_00316318(u8 *a0)
             }
         }
     }
-    if (func_00382380(&D_001A4BE0.pos, v[0], 0) != 0) {
-        func_L01_0045F1E8(v[0x20 / 4], -1);
+    if (func_00382380(&D_001A4BE0.pos, pvars[0], 0) != 0) {
+        func_L01_0045F1E8(pvars[0x20 / 4], -1);
         n = 4;
         if (D_L11_001DE990 != n) {
             func_L01_00415DC8(n);
@@ -217,7 +227,7 @@ void func_L11_00316318(u8 *a0)
             D_001426E0[0x7F] = 1;
             func_0039EF28();
         }
-        func_L01_0045F1E8(v[0x24 / 4], -1);
+        func_L01_0045F1E8(pvars[0x24 / 4], -1);
         n = 3;
         if (D_L11_001DE990 != n) {
             func_L01_00415DC8(n);

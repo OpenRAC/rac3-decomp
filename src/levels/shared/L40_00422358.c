@@ -14,56 +14,56 @@ extern S_Moby421A88 *func_L40_00422208(S_Moby421A88 *, s32);
  * @param team 0 Blue or 1 Red */
 void func_L40_00422358(S_Moby421A88 *moby, s32 team) {
     u8 *node_vars = moby->vars;
-    s32 n1 = *(s32 *)(node_vars + 0x30);
-    s32 n3 = *(s32 *)(node_vars + 0x38);
-    s32 n2 = *(s32 *)(node_vars + 0x34);
+    s32 ranger_count = *(s32 *)(node_vars + 0x30);
+    s32 ball_bot_count = *(s32 *)(node_vars + 0x38);
+    s32 droid_count = *(s32 *)(node_vars + 0x34);
     s32 i;
     S_Moby421A88 *unit;
 
-    if (n1 > 0) {
+    if (ranger_count > 0) {
         i = 0;
-        while (i < n1) {
+        while (i < ranger_count) {
             unit = func_L40_00422208(moby, 4255);
             if (unit == 0) break;
             {
-                S_Moby421A88 *p = unit;
-                u8 *v;
-                p->state = 39;
-                v = p->vars;
-                *(s32 *)(v + 0x2B8) = team;
-                *(s32 *)(v + 0x34C) = *(s32 *)(v + 0x3D8);
+                S_Moby421A88 *defender = unit;
+                u8 *defender_pvar;
+                defender->state = 39;
+                defender_pvar = defender->vars;
+                *(s32 *)(defender_pvar + 0x2B8) = team;
+                *(s32 *)(defender_pvar + 0x34C) = *(s32 *)(defender_pvar + 0x3D8);
             }
             i++;
         }
     }
-    if (n3 > 0) {
+    if (ball_bot_count > 0) {
         i = 0;
-        while (i < n3) {
+        while (i < ball_bot_count) {
             unit = func_L40_00422208(moby, 6646);
             if (unit == 0) break;
             {
-                S_Moby421A88 *p = unit;
-                u8 *v;
-                p->state = 39;
-                v = p->vars;
-                *(s32 *)(v + 0x1C0) = 500;
-                *(s32 *)(v + 0x1A0) = team;
+                S_Moby421A88 *defender = unit;
+                u8 *defender_pvar;
+                defender->state = 39;
+                defender_pvar = defender->vars;
+                *(s32 *)(defender_pvar + 0x1C0) = 500;
+                *(s32 *)(defender_pvar + 0x1A0) = team;
             }
             i++;
         }
     }
-    if (n2 > 0) {
+    if (droid_count > 0) {
         i = 0;
-        while (i < n2) {
+        while (i < droid_count) {
             unit = func_L40_00422208(moby, 6683);
             if (unit == 0) break;
             {
-                S_Moby421A88 *p = unit;
-                u8 *v;
-                p->state = 39;
-                v = p->vars;
-                *(s32 *)(v + 0x2AC) = team;
-                *(s32 *)(v + 0x2E8) = *(s32 *)(v + 0x308);
+                S_Moby421A88 *defender = unit;
+                u8 *defender_pvar;
+                defender->state = 39;
+                defender_pvar = defender->vars;
+                *(s32 *)(defender_pvar + 0x2AC) = team;
+                *(s32 *)(defender_pvar + 0x2E8) = *(s32 *)(defender_pvar + 0x308);
             }
             i++;
         }

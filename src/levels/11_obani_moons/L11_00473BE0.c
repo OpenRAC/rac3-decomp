@@ -21,6 +21,9 @@ static __inline__ s32 bit_473BE0(u32 b)
     return D_00142BA0[b >> 2] & (1 << (b & 0x1F));
 }
 
+/* Recomputes the unlocked flag of every row of a menu table from a game bit, a list of game bits
+   that must all be set, or D_00142693; other kinds are always unlocked. A non-zero
+   D_L11_001D9358 unlocks the bit and byte rows too. */
 void func_L11_00473BE0(void)
 {
     s32 i;

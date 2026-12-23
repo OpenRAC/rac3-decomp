@@ -15,6 +15,9 @@ extern H_00369E28 D_001A4BE0_00369E28;
 extern u8 *D_L01_00221098_00369E28[];
 extern vu0_v4 D_L01_001EAA20_00369E28;
 
+/* The spray as the Infector throws: globs, smoke and drops fanning along `vel`, which is
+   jittered again for each particle. From upgrade level 2 there are more of them, and points
+   along the aim are probed downward to leave gas clouds where the lines hit. */
 void func_L01_00369E28(u8 *moby, vu0_v4 *pos, vu0_v4 *vel) {
     extern f32 func_003824E0(f32, f32);
     extern s32 func_00382498(s32, s32);
@@ -28,117 +31,117 @@ void func_L01_00369E28(u8 *moby, vu0_v4 *pos, vu0_v4 *vel) {
     extern s32 func_00382468(s32);
     extern u8 *func_L01_004713C8(void *, void *, s32, s32, s32, s32, s32, f32, f32, f32, s32);
     extern void func_L01_00466F50(void *, void *, s32, f32, f32);
-    vu0_v4 a;
-    vu0_v4 b;
-    vu0_v4 c;
-    vu0_v4 d;
+    vu0_v4 aim;
+    vu0_v4 aim_end;
+    vu0_v4 below;
+    vu0_v4 point;
     s32 i;
     s32 j;
-    s32 n;
-    s32 m;
-    u8 *p;
-    vu0_v4 *pd;
-    vu0_v4 *pc;
-    vu0_v4 *pb;
+    s32 count;
+    s32 half_count;
+    u8 *particle;
+    vu0_v4 *point_ptr;
+    vu0_v4 *below_ptr;
+    vu0_v4 *aim_end_ptr;
 
     if ((&D_L01_002C5600[D_001425C0[0x37]])->kind >= 2) {
-        a = *(vu0_v4 *)(D_001A4BE0_00369E28.x25C0 + 0xC0);
-        n = 16;
-        m = 8;
-        func_0038CF68(&a, &a, 12.0f);
-        vec_add_ab(&b, &a, pos);
-        pb = &b;
-        pd = &d;
-        pc = &c;
-        for (j = 0; j < m; j++) {
-            func_0038CDF8(&d, pos, pb, func_003824E0(0.0f, 1.0f));
-            func_L01_004C7D98(&d, &c);
-            func_0038CF68(&c, &c, -5.0f);
-            vec_add_ab(&c, &d, &c);
-            if (func_L01_004CB2D8() == 0 && func_003D3CB0(pd, pc, 0, D_001A4BE0_00369E28.x25C0, 0) != 0) {
+        aim = *(vu0_v4 *)(D_001A4BE0_00369E28.x25C0 + 0xC0);
+        count = 16;
+        half_count = 8;
+        func_0038CF68(&aim, &aim, 12.0f);
+        vec_add_ab(&aim_end, &aim, pos);
+        aim_end_ptr = &aim_end;
+        point_ptr = &point;
+        below_ptr = &below;
+        for (j = 0; j < half_count; j++) {
+            func_0038CDF8(&point, pos, aim_end_ptr, func_003824E0(0.0f, 1.0f));
+            func_L01_004C7D98(&point, &below);
+            func_0038CF68(&below, &below, -5.0f);
+            vec_add_ab(&below, &point, &below);
+            if (func_L01_004CB2D8() == 0 && func_003D3CB0(point_ptr, below_ptr, 0, D_001A4BE0_00369E28.x25C0, 0) != 0) {
                 func_L01_00369C48_00369E28(&D_L01_001EAA20_00369E28);
             }
         }
-        for (i = 0; i < n + 4; i++) {
+        for (i = 0; i < count + 4; i++) {
             s32 life;
             func_0038D890(vel, vel, D_001A4BE0_00369E28.x25C0 + 0xD0, func_003824E0(-2.0f, 1.0f) * 0.017453292f);
             func_0038D890(vel, vel, D_001A4BE0_00369E28.x25C0 + 0xE0, func_003824E0(-3.0f, 3.0f) * 0.017453292f);
             func_0038CF68(vel, vel, func_003824E0(0.2f, 0.6f));
             life = (func_00382498(30, 50) * 5 + 2) / 6;
-            p = func_L01_004713C8(pos, vel, life, 0x5A182, func_00382498(1, 4), 0x30, 0, 63000.004f, 42000.0f, 0.002f, 0);
-            if (p != 0) {
-                p[3] = func_00382468(2) ? 0x48 : 0x44;
-                p[2] = *D_L01_00221098_00369E28[105];
+            particle = func_L01_004713C8(pos, vel, life, 0x5A182, func_00382498(1, 4), 0x30, 0, 63000.004f, 42000.0f, 0.002f, 0);
+            if (particle != 0) {
+                particle[3] = func_00382468(2) ? 0x48 : 0x44;
+                particle[2] = *D_L01_00221098_00369E28[105];
             }
         }
-        for (i = 0; i < n; i++) {
+        for (i = 0; i < count; i++) {
             s32 life;
             func_0038D890(vel, vel, D_001A4BE0_00369E28.x25C0 + 0xD0, func_003824E0(-0.5f, 1.0f) * 0.017453292f);
             func_0038D890(vel, vel, D_001A4BE0_00369E28.x25C0 + 0xE0, func_003824E0(-1.0f, 1.0f) * 0.017453292f);
             func_0038CF68(vel, vel, func_003824E0(0.2f, 0.5f));
             life = (func_00382498(30, 50) * 5 + 2) / 6;
-            p = func_L01_004713C8(pos, vel, life, 0x5A182, func_00382498(-1, -3), 0x20, 0, 84000.0f, 168000.0f, 0.002f, 0);
-            if (p != 0) {
-                p[3] = func_00382468(2) ? 0x48 : 0x44;
-                p[2] = *D_L01_00221098_00369E28[23];
+            particle = func_L01_004713C8(pos, vel, life, 0x5A182, func_00382498(-1, -3), 0x20, 0, 84000.0f, 168000.0f, 0.002f, 0);
+            if (particle != 0) {
+                particle[3] = func_00382468(2) ? 0x48 : 0x44;
+                particle[2] = *D_L01_00221098_00369E28[23];
             }
         }
-        for (i = 0; i < m + 4; i++) {
+        for (i = 0; i < half_count + 4; i++) {
             func_0038D890(vel, vel, D_001A4BE0_00369E28.x25C0 + 0xD0, func_003824E0(-2.0f, 1.0f) * 0.017453292f);
             func_0038D890(vel, vel, D_001A4BE0_00369E28.x25C0 + 0xE0, func_003824E0(-3.0f, 3.0f) * 0.017453292f);
             func_0038CF68(vel, vel, func_003824E0(0.2f, 0.6f));
-            p = func_L01_004713C8(pos, vel, (func_00382498(30, 50) * 5 + 2) / 6, 0x5A182, -1, 0x30, 0, 63000.004f, 21000.0f, 0.0016000000759959221f, 0);
-            if (p != 0) {
-                p[3] = func_00382468(2) ? 0x48 : 0x44;
-                p[2] = *D_L01_00221098_00369E28[34];
+            particle = func_L01_004713C8(pos, vel, (func_00382498(30, 50) * 5 + 2) / 6, 0x5A182, -1, 0x30, 0, 63000.004f, 21000.0f, 0.0016000000759959221f, 0);
+            if (particle != 0) {
+                particle[3] = func_00382468(2) ? 0x48 : 0x44;
+                particle[2] = *D_L01_00221098_00369E28[34];
             }
             func_0038CF68(vel, vel, func_003824E0(0.25f, 0.5f));
         }
-        for (i = 0; i < m + 4; i++) {
+        for (i = 0; i < half_count + 4; i++) {
             func_0038D890(vel, vel, D_001A4BE0_00369E28.x25C0 + 0xD0, func_003824E0(-2.0f, 1.0f) * 0.017453292f);
             func_0038D890(vel, vel, D_001A4BE0_00369E28.x25C0 + 0xE0, func_003824E0(-3.0f, 3.0f) * 0.017453292f);
             func_0038CF68(vel, vel, func_003824E0(0.2f, 0.5f));
             func_L01_00466F50(pos, vel, 0x4005A182, -1.0f, -0.008f);
         }
     } else {
-        n = 16;
-        m = 8;
-        for (i = 0; i < n; i++) {
+        count = 16;
+        half_count = 8;
+        for (i = 0; i < count; i++) {
             s32 life;
             func_0038D890(vel, vel, D_001A4BE0_00369E28.x25C0 + 0xD0, func_003824E0(-2.5f, 1.0f) * 0.017453292f);
             func_0038D890(vel, vel, D_001A4BE0_00369E28.x25C0 + 0xE0, func_003824E0(-4.0f, 4.0f) * 0.017453292f);
             func_0038CF68(vel, vel, func_003824E0(0.1f, 0.5f));
             life = (func_00382498(30, 50) * 5 + 2) / 6;
-            p = func_L01_004713C8(pos, vel, life, 0x5A182, func_00382498(1, 4), 0x30, 0, 63000.004f, 42000.0f, 0.00040000001899898052f, 0);
-            if (p != 0) {
-                p[3] = func_00382468(2) ? 0x48 : 0x44;
-                p[2] = *D_L01_00221098_00369E28[105];
+            particle = func_L01_004713C8(pos, vel, life, 0x5A182, func_00382498(1, 4), 0x30, 0, 63000.004f, 42000.0f, 0.00040000001899898052f, 0);
+            if (particle != 0) {
+                particle[3] = func_00382468(2) ? 0x48 : 0x44;
+                particle[2] = *D_L01_00221098_00369E28[105];
             }
         }
-        for (i = 0; i < m + 4; i++) {
+        for (i = 0; i < half_count + 4; i++) {
             s32 life;
             func_0038D890(vel, vel, D_001A4BE0_00369E28.x25C0 + 0xD0, func_003824E0(-0.5f, 1.0f) * 0.017453292f);
             func_0038D890(vel, vel, D_001A4BE0_00369E28.x25C0 + 0xE0, func_003824E0(-1.0f, 1.0f) * 0.017453292f);
             func_0038CF68(vel, vel, func_003824E0(0.1f, 0.4f));
             life = (func_00382498(20, 40) * 5 + 2) / 6;
-            p = func_L01_004713C8(pos, vel, life, 0x5A182, func_00382498(-1, -3), 0x20, 0, 84000.0f, 168000.0f, 0.0f, 0);
-            if (p != 0) {
-                p[3] = func_00382468(2) ? 0x48 : 0x44;
-                p[2] = *D_L01_00221098_00369E28[23];
+            particle = func_L01_004713C8(pos, vel, life, 0x5A182, func_00382498(-1, -3), 0x20, 0, 84000.0f, 168000.0f, 0.0f, 0);
+            if (particle != 0) {
+                particle[3] = func_00382468(2) ? 0x48 : 0x44;
+                particle[2] = *D_L01_00221098_00369E28[23];
             }
         }
-        for (i = 0; i < m; i++) {
+        for (i = 0; i < half_count; i++) {
             func_0038D890(vel, vel, D_001A4BE0_00369E28.x25C0 + 0xD0, func_003824E0(-2.5f, 1.0f) * 0.017453292f);
             func_0038D890(vel, vel, D_001A4BE0_00369E28.x25C0 + 0xE0, func_003824E0(-4.0f, 4.0f) * 0.017453292f);
             func_0038CF68(vel, vel, func_003824E0(0.1f, 0.5f));
-            p = func_L01_004713C8(pos, vel, (func_00382498(20, 40) * 5 + 2) / 6, 0x5A182, -1, 0x30, 0, 63000.004f, 21000.0f, 0.0f, 0);
-            if (p != 0) {
-                p[3] = func_00382468(2) ? 0x48 : 0x44;
-                p[2] = *D_L01_00221098_00369E28[34];
+            particle = func_L01_004713C8(pos, vel, (func_00382498(20, 40) * 5 + 2) / 6, 0x5A182, -1, 0x30, 0, 63000.004f, 21000.0f, 0.0f, 0);
+            if (particle != 0) {
+                particle[3] = func_00382468(2) ? 0x48 : 0x44;
+                particle[2] = *D_L01_00221098_00369E28[34];
             }
             func_0038CF68(vel, vel, func_003824E0(0.25f, 0.5f));
         }
-        for (i = 0; i < m; i++) {
+        for (i = 0; i < half_count; i++) {
             func_0038D890(vel, vel, D_001A4BE0_00369E28.x25C0 + 0xD0, func_003824E0(-2.5f, 1.0f) * 0.017453292f);
             func_0038D890(vel, vel, D_001A4BE0_00369E28.x25C0 + 0xE0, func_003824E0(-4.0f, 4.0f) * 0.017453292f);
             func_0038CF68(vel, vel, func_003824E0(0.1f, 0.4f));

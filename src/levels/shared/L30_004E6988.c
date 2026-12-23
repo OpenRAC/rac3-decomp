@@ -55,26 +55,28 @@ typedef struct Slot_4E5BF0 {
 } Slot_4E5BF0;
 
 /* localdecomp:start func_L30_004E6988 */
+/* Returns the aim angle in radians of the vid-comic hero's current aiming sequence (0, +-pi/4 or
+   +-pi/2, only in state 0xA3), mirrored when he faces the other way. */
 f32 func_L30_004E6988(void) {
-    s32 x = D_001A4BE0.p25C0[0x43];
-    f32 f = 0.0f;
+    s32 sequence = D_001A4BE0.p25C0[0x43];
+    f32 angle = 0.0f;
     if (D_001A4BE0.w25C4 == 0xA3) {
-        if ((u32)(x - 0x11) < 3) {
-            f = 1.5707964f;
+        if ((u32)(sequence - 0x11) < 3) {
+            angle = 1.5707964f;
         }
-        if ((u32)(x - 0x14) < 3) {
-            f = 0.7853982f;
+        if ((u32)(sequence - 0x14) < 3) {
+            angle = 0.7853982f;
         }
-        if ((u32)(x - 0x1A) < 3) {
-            f = -0.7853982f;
+        if ((u32)(sequence - 0x1A) < 3) {
+            angle = -0.7853982f;
         }
-        if ((u32)(x - 0x1D) < 3) {
-            f = -1.5707964f;
+        if ((u32)(sequence - 0x1D) < 3) {
+            angle = -1.5707964f;
         }
     }
     if (*(u16 *)(D_001A4BE0.p25C0 + 0x34) & 0x8000) {
-        f = 3.1415927f - f;
+        angle = 3.1415927f - angle;
     }
-    return f;
+    return angle;
 }
 /* localdecomp:end func_L30_004E6988 */

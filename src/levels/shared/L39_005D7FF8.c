@@ -34,10 +34,12 @@ extern s32 func_003E8348(s32, s32);
 extern s32 func_003E6FF0(s32, s32);
 extern void func_L39_005D7D80(void);
 
-void func_L39_005D7FF8(s32 a0) {
+/* Opens the match HUD screen: creates its elements, sets their positions, sizes, colors and
+   texts, draws the node markers and links everything under the screen's groups. */
+void func_L39_005D7FF8(s32 screen) {
     s32 i;
     f32 y;
-long base = 0x7000B;
+long first_marker_id = 0x7000B;
 
     D_001D7F1C_sda = 1;
     func_L01_004D2110_005D7FF8(1);
@@ -116,7 +118,7 @@ long base = 0x7000B;
 
     y = -0.159f;
     for (i = 0; i < 7; i++) {
-        s32 id = i + (s32)base;
+        s32 id = i + (s32)first_marker_id;
         func_L01_00516AA0(id, 1, 1);
         func_L01_00516470(id, 0.887f, y + 0.25f);
         y += 0.041f;
@@ -208,7 +210,7 @@ long base = 0x7000B;
     } else {
         func_L01_00516AA0(0x7000A, 1, 0);
     }
-    func_003E6FF0(a0, 1);
+    func_003E6FF0(screen, 1);
     func_L01_004D2110_005D7FF8(0);
 }
 /* localdecomp:end func_L39_005D7FF8 */

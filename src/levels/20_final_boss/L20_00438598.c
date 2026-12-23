@@ -13,13 +13,16 @@ extern unsigned char D_0014271D[];
 __asm__(".extern D_0014271D, 16");
 extern int func_L01_0041A4F0(int a0, int a1);
 
-int func_L20_00438598(int a0, int a1) {
+/* Returns 1 if func_L01_0041A4F0 does, or if id is 0x67 and its own flag is set, or if id has a
+   row in the table at D_L20_002DB240 whose value equals slot or whose entry in D_1D5570 is set;
+   else 0. */
+int func_L20_00438598(int id, int slot) {
     int i;
-    if (func_L01_0041A4F0(a0, a1) != 0) return 1;
-    if (a0 == 0x67) return D_0014271D[0] != 0;
+    if (func_L01_0041A4F0(id, slot) != 0) return 1;
+    if (id == 0x67) return D_0014271D[0] != 0;
     for (i = 0; D_L20_002DB240[i].key != 0; i++) {
-        if (a0 == D_L20_002DB240[i].key) {
-            if (D_L20_002DB240[i].off == a1 || D_1D5570[D_L20_002DB240[i].off] != 0) return 1;
+        if (id == D_L20_002DB240[i].key) {
+            if (D_L20_002DB240[i].off == slot || D_1D5570[D_L20_002DB240[i].off] != 0) return 1;
             return 0;
         }
     }

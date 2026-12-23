@@ -376,6 +376,7 @@ extern void func_00389750();
 extern void func_003A8620(void *);
 extern u8 D_0031D130[];
  
+/* Initializes the particle pool at D_0031D130. */
 void func_003C1058(void) {
     func_003A8620(D_0031D130);
 }
@@ -383,6 +384,7 @@ void func_003C1058(void) {
 
 /* localdecomp:start func_003C1078 */
 extern u8 D_001D8D20;
+/* Clears the flag set by func_003C1080, so the message screen picks its own text again. */
 void func_003C1078(void) {
     D_001D8D20 = 0;
 }
@@ -392,9 +394,11 @@ void func_003C1078(void) {
 extern s32 D_002D2018[];
 extern s32 func_11BB58(void *, s32, s32);
 extern u8 D_001D8D20;
-void func_003C1080(s32 a0) {
+/* Sets the text of the message screen in advance and flags it so that entering the screen keeps
+   it. */
+void func_003C1080(s32 text) {
     D_001D8D20 = 1;
-    func_11BB58(D_002D2018, a0, 0x40);
+    func_11BB58(D_002D2018, text, 0x40);
 }
 /* localdecomp:end func_003C1080 */
 
@@ -415,38 +419,41 @@ extern s32 func_003BBB70();
 extern void func_003BC940();
 extern void func_003A5AF8();
 extern void func_003C12B8();
+/* Enters the message screen: unless a text was set in advance, picks one from a table according
+   to the code from func_003BBB70; loads the screen's scenes and the data for that code, and
+   starts a random scene. Returns 1. */
 s32 func_003C10B0(void) {
-    s32 r, a, s, tmp;
+    s32 reason, message_id, data_addr, data_size;
     s32 *p;
-    u8 *d;
+    u8 *message;
     s32 t;
-    S_BB7E8 *g;
-    g = D_002D2008_003C10B0;
-    g->f50 = 0;
-    g->f51 = 0;
-    r = func_003BBB70();
+    S_BB7E8 *screen;
+    screen = D_002D2008_003C10B0;
+    screen->f50 = 0;
+    screen->f51 = 0;
+    reason = func_003BBB70();
     if (D_001D8D20) {
         D_001D8D20 = 0;
     } else {
-        d = (u8 *)g + 0x10;
-        if ((u32)(r - 1) < 2 || r == 4 || r == 8 || r == 0x1B || r == 0x1C || r == 9 || r == 0x1D
-            || r == 5 || r == 0xD || r == 0x17 || r == 0xA || r == 0x12 || r == 0xE) {
-            if (r > 0) a = D_0037FA58[r % 60].b;
-            else a = D_0037FA64[0];
+        message = (u8 *)screen + 0x10;
+        if ((u32)(reason - 1) < 2 || reason == 4 || reason == 8 || reason == 0x1B || reason == 0x1C || reason == 9 || reason == 0x1D
+            || reason == 5 || reason == 0xD || reason == 0x17 || reason == 0xA || reason == 0x12 || reason == 0xE) {
+            if (reason > 0) message_id = D_0037FA58[reason % 60].b;
+            else message_id = D_0037FA64[0];
         } else {
-            if (r > 0) a = D_0037FA58[r % 60].a;
-            else a = D_0037FA60[0];
+            if (reason > 0) message_id = D_0037FA58[reason % 60].a;
+            else message_id = D_0037FA60[0];
         }
-        func_11BB58(d, func_003823D0(a), 0x40);
+        func_11BB58(message, func_003823D0(message_id), 0x40);
     }
     func_003BBDC0(1, 0);
     func_003BC7C0(5, &D_001D9030);
     func_003BE068(4, (s32 *)D_001D9034, D_001D9030);
-    s = D_00227580[0].f68;
-    func_003BC940(r, &tmp, s);
-    D_002D2008_003C10B0[0].f0 = s;
-    s = s + tmp;
-    D_00227580[0].f68 = s;
+    data_addr = D_00227580[0].f68;
+    func_003BC940(reason, &data_size, data_addr);
+    D_002D2008_003C10B0[0].f0 = data_addr;
+    data_addr = data_addr + data_size;
+    D_00227580[0].f68 = data_addr;
     func_003BE1D8(func_003BE0F0());
     func_003BE6C0(func_003C12B8);
     { s32 i = 0; while (D_0022D8B0[i]) { D_0022D8B0[i] = 0; i++; } }
@@ -458,20 +465,22 @@ s32 func_003C10B0(void) {
 
 /* localdecomp:start func_003C12B8 */
 extern void func_003C1638();
-void func_003C12B8(u8 *p) {
-    s32 ok = 0;
-    switch (*(s16 *)(p + 0xAA)) {
+/* Sets up one moby of a newly started scene: class 0x1E03 gets mode bit 1 and an update function
+   and class 0xD54 gets none; both have mode bit 2 cleared and all other mobys have it set. */
+void func_003C12B8(u8 *moby) {
+    s32 keep = 0;
+    switch (*(s16 *)(moby + 0xAA)) {
     case 0x1E03:
-        *(u16 *)(p + 0x34) |= 1;
-        *(void **)(p + 0x64) = func_003C1638;
-        ok = 1;
+        *(u16 *)(moby + 0x34) |= 1;
+        *(void **)(moby + 0x64) = func_003C1638;
+        keep = 1;
         break;
     case 0xD54:
-        *(void **)(p + 0x64) = 0;
-        ok = 1;
+        *(void **)(moby + 0x64) = 0;
+        keep = 1;
         break;
     }
-    if (ok) *(u16 *)(p + 0x34) &= ~2;
-    else *(u16 *)(p + 0x34) |= 2;
+    if (keep) *(u16 *)(moby + 0x34) &= ~2;
+    else *(u16 *)(moby + 0x34) |= 2;
 }
 /* localdecomp:end func_003C12B8 */

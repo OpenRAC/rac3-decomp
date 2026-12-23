@@ -9,6 +9,8 @@ extern f32 D_001D84E8_sda;
 __asm__(".extern D_001D84E8_sda, 4");
 extern s32 D_L39_0024B9C8;
 
+/* Once per frame, moves a value back and forth between 0 and 1 (probably the pulse of the list
+   highlight), reversing direction at each end. */
 void func_L39_005E74C8(void) {
     if (D_001D84F0_sda != D_L39_0024B9C8) {
         D_001D84E8_sda += D_001D84EC_sda * 0.05f;

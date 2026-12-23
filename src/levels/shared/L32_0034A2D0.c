@@ -22,39 +22,43 @@ extern void func_0038CE20(Vec4 *, Vec4 *, f32);
 extern s32 func_L30_0034DBA0(s32, s32);
 extern void func_L01_004713C8(Vec4 *, Vec4 *, s32, s32, s32, s32, s32, f32, f32, f32, s32);
 
-void func_L32_0034A2D0(u8 *m) {
-    Vec4 v;
-    Vec4 w;
-    u8 *pv;
-    s32 c;
-    s32 r;
+/* Emits a trail of sprites from a moby: adds the emit rate to the accumulator at pvars +0x1C
+   and, for each whole unit, spawns one sprite near the moby's position, moving along the pvars
+   velocity, with random color and spin. */
+void func_L32_0034A2D0(u8 *moby) {
+    Vec4 pos;
+    Vec4 vel;
+    u8 *pvars;
+    s32 color;
+    s32 spin;
 
-    pv = *(u8 **)(m + 104);
-    *(f32 *)(pv + 28) += D_L32_001DD028;
-    while (*(f32 *)(pv + 28) > 1.0f) {
-        *(f32 *)(pv + 28) -= 1.0f;
-        v.q = *(u128_t *)(m + 16);
-        v.f[0] += func_003824E0(-D_L32_001DD088, 0.0f);
-        v.f[2] += func_003824E0(-D_L32_001DD02C, D_L32_001DD02C);
-        w.q = *(u128_t *)pv;
-        func_0038CE20(&w, &w, D_L32_001DD034);
-        c = func_L30_0034DBA0(D_L32_001DD018, D_L32_001DD01C);
-        r = func_00382498(-4, 4);
-        func_L01_004713C8(&v, &w, D_L32_001DD024, c, r, 128, 0, D_L32_001DD030, 0.0f, func_003824E0(-D_L32_001DD020, D_L32_001DD020), 0);
+    pvars = *(u8 **)(moby + 104);
+    *(f32 *)(pvars + 28) += D_L32_001DD028;
+    while (*(f32 *)(pvars + 28) > 1.0f) {
+        *(f32 *)(pvars + 28) -= 1.0f;
+        pos.q = *(u128_t *)(moby + 16);
+        pos.f[0] += func_003824E0(-D_L32_001DD088, 0.0f);
+        pos.f[2] += func_003824E0(-D_L32_001DD02C, D_L32_001DD02C);
+        vel.q = *(u128_t *)pvars;
+        func_0038CE20(&vel, &vel, D_L32_001DD034);
+        color = func_L30_0034DBA0(D_L32_001DD018, D_L32_001DD01C);
+        spin = func_00382498(-4, 4);
+        func_L01_004713C8(&pos, &vel, D_L32_001DD024, color, spin, 128, 0, D_L32_001DD030, 0.0f, func_003824E0(-D_L32_001DD020, D_L32_001DD020), 0);
     }
 }
 /* localdecomp:end func_L32_0034A2D0 */
 
 /* localdecomp:start func_L32_0034A428 */
-void func_L32_0034A428(u8 *a0) {
-    s32 *p = *(s32 **)(a0 + 104);
+/* Clears the pvars words from +0x10 to +0x24. */
+void func_L32_0034A428(u8 *moby) {
+    s32 *pvars = *(s32 **)(moby + 104);
     s32 i;
     for (i = 2; i >= 0; i--) {
-        p[4 + i] = 0;
+        pvars[4 + i] = 0;
     }
-    p[7] = 0;
-    p[8] = 0;
-    p[9] = 0;
+    pvars[7] = 0;
+    pvars[8] = 0;
+    pvars[9] = 0;
 }
 /* localdecomp:end func_L32_0034A428 */
 
@@ -76,48 +80,51 @@ extern Vec4 D_L32_001E99A0;
 extern void func_0038CF68(Vec4 *, Vec4 *, f32);
 extern void func_L01_00446760(void *, void *, s32, f32, void *);
 extern s32 func_003D3CB0(void *, void *, s32, void *, void *);
-s32 func_L32_0034A460(void *arg) {
-    u8 *a0 = arg;
-    u8 *s = *(u8 **)(a0 + 0x68);
-    Vec4 p0;
-    Vec4 p1;
-    Vec4 dir;
-    S_0034A460 info;
-    f32 *v;
-    f32 *lim;
+/* Moves the moby one step by the x and z velocity in its pvars, while three values at pvars
+   +0x10 grow towards their limits. If the path hits something, puts the moby at the hit point
+   and returns 1; otherwise returns 0. */
+s32 func_L32_0034A460(void *moby_ptr) {
+    u8 *moby = moby_ptr;
+    u8 *pvars = *(u8 **)(moby + 0x68);
+    Vec4 start;
+    Vec4 end;
+    Vec4 direction;
+    S_0034A460 damage;
+    f32 *value;
+    f32 *limit;
     f32 step;
     s32 i;
 
-    qzero(&dir);
-    dir.f[2] = *(f32 *)(s + 8);
-    dir.f[0] = *(f32 *)(s + 0);
-    func_0038CF68(&dir, &dir, 1.0f);
-    func_L01_00446760(&info, D_001A4BE0.f25C0, 0x10000, 1.0f, &dir);
-    info.flags |= 1;
-    p1.q = p0.q = *(u128_t *)(a0 + 0x10);
-    p1.f[2] += *(f32 *)(s + 8);
-    p1.f[0] += *(f32 *)(s + 0);
+    qzero(&direction);
+    direction.f[2] = *(f32 *)(pvars + 8);
+    direction.f[0] = *(f32 *)(pvars + 0);
+    func_0038CF68(&direction, &direction, 1.0f);
+    func_L01_00446760(&damage, D_001A4BE0.f25C0, 0x10000, 1.0f, &direction);
+    damage.flags |= 1;
+    end.q = start.q = *(u128_t *)(moby + 0x10);
+    end.f[2] += *(f32 *)(pvars + 8);
+    end.f[0] += *(f32 *)(pvars + 0);
     step = D_L32_001DD040;
-    v = (f32 *)(s + 0x10);
-    lim = D_L32_001DD098;
+    value = (f32 *)(pvars + 0x10);
+    limit = D_L32_001DD098;
     for (i = 2; i >= 0; i--) {
-        f32 t = *v + step;
-        f32 l = *lim;
+        f32 t = *value + step;
+        f32 l = *limit;
         f32 r;
         if (l > t) {
             r = t;
         } else {
             r = l;
         }
-        *v = r;
-        v++;
-        lim++;
+        *value = r;
+        value++;
+        limit++;
     }
-    if (func_003D3CB0(&p0, &p1, 0x10, D_001A4BE0.f25C0, &info) != 0) {
-        *(u128_t *)(a0 + 0x10) = D_L32_001E99A0.q;
+    if (func_003D3CB0(&start, &end, 0x10, D_001A4BE0.f25C0, &damage) != 0) {
+        *(u128_t *)(moby + 0x10) = D_L32_001E99A0.q;
         return 1;
     }
-    *(u128_t *)(a0 + 0x10) = p1.q;
+    *(u128_t *)(moby + 0x10) = end.q;
     return 0;
 }
 /* localdecomp:end func_L32_0034A460 */

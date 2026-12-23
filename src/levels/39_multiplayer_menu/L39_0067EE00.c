@@ -1,21 +1,21 @@
 #include "common.h"
 
 typedef struct S_0067EE40 {
-    s32 f00;
+    s32 id;
     u8 pad04[0x08];
-    u8 f0C;
+    u8 changed;
     u8 pad0D[0x03];
-    s32 f10;
+    s32 parent;
     u8 pad14[0x4C];
-    void *f60;
+    void *vtable;
 } S_0067EE40;
 typedef struct SrcS_0067EE40 {
-    s32 f00;
+    s32 id;
     u8 pad04[0x34];
-    f32 f38;
-    f32 f3C;
-    f32 f40;
-    f32 f44;
+    f32 x;
+    f32 y;
+    f32 scale_x;
+    f32 scale_y;
 } SrcS_0067EE40;
 
 /* localdecomp:start func_L39_0067EE00 */
@@ -69,17 +69,17 @@ extern void func_00120D28(s32, s32, s32);
 
 
 S_0067EE40 *func_L39_0067EE40(S_0067EE40 *widget, SrcS_0067EE40 *item) {
-    widget->f60 = D_L39_0047B5D0;
-    widget->f00 = item->f00;
+    widget->vtable = D_L39_0047B5D0;
+    widget->id = item->id;
     func_00120D28((s32)((u8 *)widget + 0x14), (s32)((u8 *)item + 4), 0x33);
     *(u8 *)((u8 *)widget + 0x47) = 0;
-    *(f32 *)((u8 *)widget + 0x50) = item->f38;
-    *(f32 *)((u8 *)widget + 0x54) = item->f3C;
-    *(f32 *)((u8 *)widget + 0x58) = item->f40;
-    *(f32 *)((u8 *)widget + 0x5C) = item->f44;
+    *(f32 *)((u8 *)widget + 0x50) = item->x;
+    *(f32 *)((u8 *)widget + 0x54) = item->y;
+    *(f32 *)((u8 *)widget + 0x58) = item->scale_x;
+    *(f32 *)((u8 *)widget + 0x5C) = item->scale_y;
     *(s32 *)((u8 *)widget + 0x48) = 0;
-    widget->f10 = 0;
-    widget->f0C = 0;
+    widget->parent = 0;
+    widget->changed = 0;
     return widget;
 }
 /* localdecomp:end func_L39_0067EE40 */
@@ -92,7 +92,8 @@ S_0067EE40 *func_L39_0067EE40(S_0067EE40 *widget, SrcS_0067EE40 *item) {
 extern s32 func_L01_004BF5B0();
 extern u8 D_L39_0047B5D0[];
 
-/* from rac4-decomp's func_004EE6E8, renamed, constants adapted */
+/* Destructor of the base widget class: puts the base vtable back and, if bit 0 of flags is set,
+   frees the widget (func_L01_004BF5B0). */
 void func_L39_0067EEC8(u8 *widget, s32 flags) {
     *(void **)(widget + 96) = D_L39_0047B5D0;
     if (flags & 1) func_L01_004BF5B0(widget);

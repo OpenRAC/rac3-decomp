@@ -28,12 +28,14 @@ extern void func_003EDCF0(void *a, f32 *b);
 /* localdecomp:start func_003EFEB8 */
 extern char D_001D9670[];
 extern s32 func_003F2380();
-void func_003EFEB8(u8 *p, s32 f) { *(u8 **)(p + 8) = D_001D9670; if (f & 1) func_003F2380(p); }
+/* Destroys an image widget: restores the root vtable and frees it if bit 0 of f is set. */
+void func_003EFEB8(u8 *widget, s32 flags) { *(u8 **)(widget + 8) = D_001D9670; if (flags & 1) func_003F2380(widget); }
 /* localdecomp:end func_003EFEB8 */
 
 LINKER_REMNANT("asm/remnants", func_003EFEE8);
 
 /* localdecomp:start func_003EFF10 */
+/* Returns 2, the type id of the text widget. */
 s32 func_003EFF10(void) {
     return 2;
 }
@@ -42,55 +44,62 @@ s32 func_003EFF10(void) {
 /* localdecomp:start func_003EFF18 */
 extern void func_003ED988_003EFF18(void);
 extern u8 D_001D9798[];
-void *func_003EFF18(void *arg0) {
+/* Constructs a text widget over the base widget: no string or callback, gray color, font 2 and
+   scale 1. Returns arg0. */
+void *func_003EFF18(void *widget) {
     func_003ED988_003EFF18();
-    (*(s32 **)((u8 *)arg0 + 8)) = D_001D9798;
-    (*(s32 *)((u8 *)arg0 + 0x50)) = 0x80808080;
-    (*(s8 *)((u8 *)arg0 + 0x54)) = 0x10;
-    (*(s32 *)((u8 *)arg0 + 0x2C)) = 0;
-    (*(s32 *)((u8 *)arg0 + 0x30)) = 0;
-    (*(s32 *)((u8 *)arg0 + 0x38)) = 0;
-    (*(s32 *)((u8 *)arg0 + 0x3C)) = 0;
-    (*(s32 *)((u8 *)arg0 + 0x40)) = 0;
-    (*(s8 *)((u8 *)arg0 + 0x44)) = 0;
-    (*(s32 *)((u8 *)arg0 + 0x48)) = 0;
-    (*(f32 *)((u8 *)arg0 + 0x4C)) = 1.0f;
-    (*(s32 *)((u8 *)arg0 + 0x34)) = 0;
-    (*(f32 *)((u8 *)arg0 + 0x5C)) = 1.0f;
-    (*(f32 *)((u8 *)arg0 + 0x60)) = 1.0f;
-    (*(s32 *)((u8 *)arg0 + 0x58)) = 2;
-    return arg0;
+    (*(s32 **)((u8 *)widget + 8)) = D_001D9798;
+    (*(s32 *)((u8 *)widget + 0x50)) = 0x80808080;
+    (*(s8 *)((u8 *)widget + 0x54)) = 0x10;
+    (*(s32 *)((u8 *)widget + 0x2C)) = 0;
+    (*(s32 *)((u8 *)widget + 0x30)) = 0;
+    (*(s32 *)((u8 *)widget + 0x38)) = 0;
+    (*(s32 *)((u8 *)widget + 0x3C)) = 0;
+    (*(s32 *)((u8 *)widget + 0x40)) = 0;
+    (*(s8 *)((u8 *)widget + 0x44)) = 0;
+    (*(s32 *)((u8 *)widget + 0x48)) = 0;
+    (*(f32 *)((u8 *)widget + 0x4C)) = 1.0f;
+    (*(s32 *)((u8 *)widget + 0x34)) = 0;
+    (*(f32 *)((u8 *)widget + 0x5C)) = 1.0f;
+    (*(f32 *)((u8 *)widget + 0x60)) = 1.0f;
+    (*(s32 *)((u8 *)widget + 0x58)) = 2;
+    return widget;
 }
 /* localdecomp:end func_003EFF18 */
 
 /* localdecomp:start func_003EFFA0 */
-void func_003EFFA0(u8 *p, u8 m, s32 set) {
+/* Sets or clears the mask bits in the text widget's own flag byte. */
+void func_003EFFA0(u8 *widget, u8 mask, s32 set) {
     if (set != 0) {
-        p[0x44] |= m;
+        widget[0x44] |= mask;
     } else {
-        p[0x44] &= ~m;
+        widget[0x44] &= ~mask;
     }
 }
 /* localdecomp:end func_003EFFA0 */
 
 /* localdecomp:start func_003EFFD0 */
-s32 func_003EFFD0(void *a0, s32 a1) {
-    s32 b = a1 & 0xff;
-    return (*(u8 *)((u8 *)a0 + 0x44) & b) != 0;
+/* Returns whether any of the mask bits are set in the text widget's flag byte. */
+s32 func_003EFFD0(void *widget, s32 mask) {
+    s32 mask_byte = mask & 0xff;
+    return (*(u8 *)((u8 *)widget + 0x44) & mask_byte) != 0;
 }
 /* localdecomp:end func_003EFFD0 */
 
 /* localdecomp:start func_003EFFE8 */
-void func_003EFFE8(void *p, f32 x, f32 y) {
-    *(f32 *)((u8 *)p + 0x48) = x;
-    *(f32 *)((u8 *)p + 0x4C) = y;
+/* Sets the text widget's width limit (a screen fraction) and the smallest scale it may be shrunk
+   to in order to fit it. */
+void func_003EFFE8(void *widget, f32 max_width, f32 min_scale) {
+    *(f32 *)((u8 *)widget + 0x48) = max_width;
+    *(f32 *)((u8 *)widget + 0x4C) = min_scale;
 }
 /* localdecomp:end func_003EFFE8 */
 
 /* localdecomp:start func_003EFFF8 */
-void func_003EFFF8(u8 *p, f32 *a) {
-    *(f32 *)(p + 0x10) = a[0] + (a[2] - a[0]) * 0.5f;
-    *(f32 *)(p + 0x14) = a[1] + (a[3] - a[1]) * 0.5f;
+/* Moves the text widget's position to the center of rect (left, top, right, bottom). */
+void func_003EFFF8(u8 *widget, f32 *rect) {
+    *(f32 *)(widget + 0x10) = rect[0] + (rect[2] - rect[0]) * 0.5f;
+    *(f32 *)(widget + 0x14) = rect[1] + (rect[3] - rect[1]) * 0.5f;
 }
 /* localdecomp:end func_003EFFF8 */
 
@@ -103,34 +112,36 @@ extern f32 D_001D9698;
 extern f32 D_001D969C;
 extern f32 D_001D96B4;
 extern void func_0038E7E8_003F0038(unsigned long, s32, s32, s32, s32, unsigned long, f32, f32, f32, f32, f32, f32);
-void func_003F0038(O_3F0038 *p, s32 a1) {
-    f32 r[4];
-    f32 cy, cx, s, d;
-    f32 ox, oy, z;
-    s32 has;
-    unsigned long a0, a5; s32 a1_; f32 e;
-    if (p->f3C == 0) return;
-    z = 0.0f; ox = 0.0f; has = 0; oy = 0.0f;
-    p->vt->f20(p, a1, r, 1);
-    func_003EDCF0(p, r);
-    cx = r[0] + (r[2] - r[0]) * 0.5f;
-    cy = r[1] + (r[3] - r[1]) * 0.5f;
-    if (func_003EDAF8(p, 0x40)) {
-        ox = p->f20;
-        has = 1;
-        oy = p->f24;
+/* Draws a text widget's string centered in its rectangle at the scale the bounds computed, with
+   a drop shadow if flag 0x40 is set. Does nothing without a string. */
+void func_003F0038(O_3F0038 *widget, s32 parent_rect) {
+    f32 bounds[4];
+    f32 center_y, center_x, scale_y, half_line;
+    f32 shadow_dx, shadow_dy, zero;
+    s32 has_shadow;
+    unsigned long color, shadow_color; s32 text; f32 scale_x;
+    if (widget->f3C == 0) return;
+    zero = 0.0f; shadow_dx = 0.0f; has_shadow = 0; shadow_dy = 0.0f;
+    widget->vt->f20(widget, parent_rect, bounds, 1);
+    func_003EDCF0(widget, bounds);
+    center_x = bounds[0] + (bounds[2] - bounds[0]) * 0.5f;
+    center_y = bounds[1] + (bounds[3] - bounds[1]) * 0.5f;
+    if (func_003EDAF8(widget, 0x40)) {
+        shadow_dx = widget->f20;
+        has_shadow = 1;
+        shadow_dy = widget->f24;
     }
-    s = p->f60;
-    d = D_001D96B4 * s;
-    a5 = p->f28; a1_ = p->f3C; e = p->f5C; a0 = p->f50;
-    if (has) {
-        func_0038E7E8_003F0038(a0, a1_, -1, 1, has, a5,
-            (f32)(s32)(cx * D_001D9698), (f32)(s32)((cy - d) * D_001D969C),
-            e, s * 1.0769231f, ox * D_001D9698, oy * D_001D969C);
+    scale_y = widget->f60;
+    half_line = D_001D96B4 * scale_y;
+    shadow_color = widget->f28; text = widget->f3C; scale_x = widget->f5C; color = widget->f50;
+    if (has_shadow) {
+        func_0038E7E8_003F0038(color, text, -1, 1, has_shadow, shadow_color,
+            (f32)(s32)(center_x * D_001D9698), (f32)(s32)((center_y - half_line) * D_001D969C),
+            scale_x, scale_y * 1.0769231f, shadow_dx * D_001D9698, shadow_dy * D_001D969C);
     } else {
-        func_0038E7E8_003F0038(a0, a1_, -1, 1, has, a5,
-            (f32)(s32)(cx * D_001D9698), (f32)(s32)((cy - d) * D_001D969C),
-            e, s * 1.0769231f, z, z);
+        func_0038E7E8_003F0038(color, text, -1, 1, has_shadow, shadow_color,
+            (f32)(s32)(center_x * D_001D9698), (f32)(s32)((center_y - half_line) * D_001D969C),
+            scale_x, scale_y * 1.0769231f, zero, zero);
     }
 }
 /* localdecomp:end func_003F0038 */
@@ -155,20 +166,24 @@ extern s32 func_00390D20_003F0210(s32, s32, f32);
 extern f32 func_00390BF8(s32, s32, s32, f32);
 extern void func_003E72A0(f32 *, f32 *);
 __asm__(".extern D_001D9698, 4");
-void func_003F0210(O_003F0210 *o, f32 *p, f32 *out, s32 flag) {
-    f32 t[4];
-    f32 sy;
-    f32 ay;
-    f32 sx;
-    f32 ax;
-    f32 scale;
-    f32 m;
-    f32 vx, vy;
-    f32 w, h, dx, dy;
+/* Computes a text widget's rectangle from the width of its string and the line height, anchored
+   at its position by its alignment bits, and stores the final x and y scale. The scale may be
+   shrunk to fit the width limit (widget flag 1) and multiplied by two global factors (flag
+   0x2000); the result is then moved into parent_rect and grown to cover a drop shadow. */
+void func_003F0210(O_003F0210 *widget, f32 *parent_rect, f32 *bounds, s32 use_alignment) {
+    f32 shadow_bounds[4];
+    f32 divisor_y;
+    f32 anchor_y;
+    f32 divisor_x;
+    f32 anchor_x;
+    f32 text_width;
+    f32 fit;
+    f32 global_scale_x, global_scale_y;
+    f32 half_width, half_height, shadow_dx, shadow_dy;
     f32 x0, y0, x1, y1, nx, ny;
-    s32 k1, k2;
+    s32 align_x, align_y;
 
-    switch (o->f58) {
+    switch (widget->f58) {
     case 1:
         func_0038E150(1);
         break;
@@ -180,105 +195,108 @@ void func_003F0210(O_003F0210 *o, f32 *p, f32 *out, s32 flag) {
         func_0038E150(0);
         break;
     }
-    if (o->f3C) {
-        scale = (f32)func_00390D20_003F0210(o->f3C, -1, 1.0f) / D_001D9698_003F0210[0];
+    if (widget->f3C) {
+        text_width = (f32)func_00390D20_003F0210(widget->f3C, -1, 1.0f) / D_001D9698_003F0210[0];
     } else {
-        scale = 0.0f;
+        text_width = 0.0f;
     }
-    sy = 2.0f;
-    ay = 0.0f;
-    sx = sy;
-    ax = ay;
-    if (flag) {
-        k1 = 0;
-        k2 = 0;
-        func_003EDB40(o, &k1, &k2);
-        if (k1 != 3) {
-            if (k1 == 1) {
-                ax = 1.0f;
+    divisor_y = 2.0f;
+    anchor_y = 0.0f;
+    divisor_x = divisor_y;
+    anchor_x = anchor_y;
+    if (use_alignment) {
+        align_x = 0;
+        align_y = 0;
+        func_003EDB40(widget, &align_x, &align_y);
+        if (align_x != 3) {
+            if (align_x == 1) {
+                anchor_x = 1.0f;
             } else {
-                sx = -2.0f;
-                ax = 1.0f;
+                divisor_x = -2.0f;
+                anchor_x = 1.0f;
             }
         }
-        if (k2 != 3) {
-            if (k2 == 2) {
-                sy = -2.0f;
-                ay = 1.0f;
+        if (align_y != 3) {
+            if (align_y == 2) {
+                divisor_y = -2.0f;
+                anchor_y = 1.0f;
             } else {
-                sy = 2.0f;
-                ay = 1.0f;
+                divisor_y = 2.0f;
+                anchor_y = 1.0f;
             }
         }
     }
-    o->f5C = o->f18;
-    o->f60 = o->f1C;
-    if (func_003EFFD0(o, 1)) {
-        if (o->f3C) {
-            m = func_00390BF8(o->f3C, -1, (s32)(o->f48 * D_001D9698), o->f4C);
+    widget->f5C = widget->f18;
+    widget->f60 = widget->f1C;
+    if (func_003EFFD0(widget, 1)) {
+        if (widget->f3C) {
+            fit = func_00390BF8(widget->f3C, -1, (s32)(widget->f48 * D_001D9698), widget->f4C);
         } else {
-            m = 0.0f;
+            fit = 0.0f;
         }
-        o->f5C *= m;
-        o->f60 *= m;
+        widget->f5C *= fit;
+        widget->f60 *= fit;
     }
-    if (func_003EDAF8(o, 0x2000)) {
-        vx = 0.0f;
-        vy = 0.0f;
-        func_003E72A0(&vx, &vy);
-        o->f5C *= vx;
-        o->f60 *= vy;
+    if (func_003EDAF8(widget, 0x2000)) {
+        global_scale_x = 0.0f;
+        global_scale_y = 0.0f;
+        func_003E72A0(&global_scale_x, &global_scale_y);
+        widget->f5C *= global_scale_x;
+        widget->f60 *= global_scale_y;
     }
-    w = o->f5C * scale / sx;
-    h = o->f60 * D_001D96B0 / sy;
-    out[0] = (o->f10 - w) + w * ax;
-    out[1] = (o->f14 - h) + h * ay;
-    out[2] = (o->f10 + w) + w * ax;
-    out[3] = (o->f14 + h) + h * ay;
-    if (p[0] == 0.0f && p[2] == 1.0f && p[1] == 0.0f && p[3] == 1.0f) {
+    half_width = widget->f5C * text_width / divisor_x;
+    half_height = widget->f60 * D_001D96B0 / divisor_y;
+    bounds[0] = (widget->f10 - half_width) + half_width * anchor_x;
+    bounds[1] = (widget->f14 - half_height) + half_height * anchor_y;
+    bounds[2] = (widget->f10 + half_width) + half_width * anchor_x;
+    bounds[3] = (widget->f14 + half_height) + half_height * anchor_y;
+    /* A full-screen parent leaves the rectangle as it is, and also skips the shadow expansion. */
+    if (parent_rect[0] == 0.0f && parent_rect[2] == 1.0f && parent_rect[1] == 0.0f && parent_rect[3] == 1.0f) {
         return;
     }
-    x0 = out[0];
-    y0 = out[1];
-    x1 = out[2];
-    y1 = out[3];
-    nx = (p[2] - p[0]) * x0 + p[0];
-    out[0] = nx;
-    ny = (p[3] - p[1]) * y0 + p[1];
-    out[2] = x1 + (nx - x0);
-    out[1] = ny;
-    out[3] = y1 + (ny - y0);
-    if (func_003EDAF8(o, 0x40)) {
-        dx = o->f20;
-        dy = o->f24;
-        func_0011A264(t, 0, 0x10);
-        *(B16_003F0210 *)t = *(B16_003F0210 *)out;
-        t[0] += dx;
-        t[2] += dx;
-        t[1] += dy;
-        t[3] += dy;
-        out[0] = (t[0] < out[0]) ? t[0] : out[0];
-        out[2] = (out[2] < t[2]) ? t[2] : out[2];
-        out[3] = (out[3] < t[3]) ? t[3] : out[3];
-        out[1] = (t[1] < out[1]) ? t[1] : out[1];
+    x0 = bounds[0];
+    y0 = bounds[1];
+    x1 = bounds[2];
+    y1 = bounds[3];
+    nx = (parent_rect[2] - parent_rect[0]) * x0 + parent_rect[0];
+    bounds[0] = nx;
+    ny = (parent_rect[3] - parent_rect[1]) * y0 + parent_rect[1];
+    bounds[2] = x1 + (nx - x0);
+    bounds[1] = ny;
+    bounds[3] = y1 + (ny - y0);
+    if (func_003EDAF8(widget, 0x40)) {
+        shadow_dx = widget->f20;
+        shadow_dy = widget->f24;
+        func_0011A264(shadow_bounds, 0, 0x10);
+        *(B16_003F0210 *)shadow_bounds = *(B16_003F0210 *)bounds;
+        shadow_bounds[0] += shadow_dx;
+        shadow_bounds[2] += shadow_dx;
+        shadow_bounds[1] += shadow_dy;
+        shadow_bounds[3] += shadow_dy;
+        bounds[0] = (shadow_bounds[0] < bounds[0]) ? shadow_bounds[0] : bounds[0];
+        bounds[2] = (bounds[2] < shadow_bounds[2]) ? shadow_bounds[2] : bounds[2];
+        bounds[3] = (bounds[3] < shadow_bounds[3]) ? shadow_bounds[3] : bounds[3];
+        bounds[1] = (shadow_bounds[1] < bounds[1]) ? shadow_bounds[1] : bounds[1];
     }
 }
 /* localdecomp:end func_003F0210 */
 
 /* localdecomp:start func_003F0658 */
-s32 func_003F0658(void *p, s32 a) {
-    void (*fn)(s32) = *(void (**)(s32))((u8 *)p + 0x34);
-    if (fn != 0) {
-        fn(a);
+/* Updates a text widget: calls its callback, if it has one, with a. Returns 0. */
+s32 func_003F0658(void *widget, s32 arg) {
+    void (*callback)(s32) = *(void (**)(s32))((u8 *)widget + 0x34);
+    if (callback != 0) {
+        callback(arg);
     }
     return 0;
 }
 /* localdecomp:end func_003F0658 */
 
 /* localdecomp:start func_003F0688 */
-s32 func_003F0688(s32 p, s32 k) {
-    if (k != 2) {
-        return func_003EDBA8(p, k);
+/* Returns whether the text widget is of type id k: its own id 2, or one its base class accepts. */
+s32 func_003F0688(s32 widget, s32 type_id) {
+    if (type_id != 2) {
+        return func_003EDBA8(widget, type_id);
     }
     return 1;
 }
@@ -287,12 +305,14 @@ s32 func_003F0688(s32 p, s32 k) {
 /* localdecomp:start func_003F06B8 */
 extern char D_001D9670[];
 extern s32 func_003F2380();
-void func_003F06B8(u8 *p, s32 f) { *(u8 **)(p + 8) = D_001D9670; if (f & 1) func_003F2380(p); }
+/* Destroys a text widget: restores the root vtable and frees it if bit 0 of f is set. */
+void func_003F06B8(u8 *widget, s32 flags) { *(u8 **)(widget + 8) = D_001D9670; if (flags & 1) func_003F2380(widget); }
 /* localdecomp:end func_003F06B8 */
 
 LINKER_REMNANT("asm/remnants", func_003F06E8);
 
 /* localdecomp:start func_003F0700 */
+/* Returns 3, the type id of the text box widget. */
 s32 func_003F0700(void) {
     return 3;
 }
@@ -330,66 +350,70 @@ extern void func_003F0B00(u8 *, f32);
 extern void func_003F0B20(T_3EB180 *, s32);
 extern void func_003F0B48(u8 *, s32);
 extern void func_003F0B70(u8 *, s32, s32);
-void *func_003F0708(T_3EB180 *p) {
-    void **t;
-    O_3EB180 *o;
-    S_3EB180 *q;
+/* Constructs a text box widget over the base widget and allocates its text settings from the
+   second allocator of the GUI, then sets the defaults: gray text, top left alignment, font 2 and
+   scroll restart on a new string. Returns p; the settings are left unallocated if there is no
+   allocator. */
+void *func_003F0708(T_3EB180 *widget) {
+    void **allocator;
+    O_3EB180 *settings;
+    S_3EB180 *gui_ref;
     s32 v;
-    func_003ED988_003F0708(p);
+    func_003ED988_003F0708(widget);
     {
-        S_3EB180 *d;
-        p->f2C = 0;
-        p->f8 = D_001D97C8_003F0708;
-        d = D_001DA938_003F0708;
-        v = d->f4;
-        q = d;
-        if (v == 0) q = (S_3EB180 *)func_003E6C08(q);
+        S_3EB180 *gui;
+        widget->f2C = 0;
+        widget->f8 = D_001D97C8_003F0708;
+        gui = D_001DA938_003F0708;
+        v = gui->f4;
+        gui_ref = gui;
+        if (v == 0) gui_ref = (S_3EB180 *)func_003E6C08(gui_ref);
     }
-    t = func_003E6CC0(q, 1);
-    p->f30 = 0;
-    p->f34 = 0;
-    if (t != 0) {
-        v = (s32)*t;
-        o = (O_3EB180 *)__nw(0x5C, ((VT_3EB180 *)v)->f8(t, 0x5C));
-        o->f34 = 0x80808080;
-        o->f0 = 0;
-        o->f4 = 0;
-        o->f3C = 0;
-        o->f40 = 0;
-        o->f44 = 0;
-        p->f2C = o;
-        o->f24 = 1.0f;
-        o->fC = 0;
-        o->f10 = 0;
-        o->f14 = 0;
-        o->f18 = 0;
-        o->f1C = 0;
-        o->f20 = 0;
-        o->f22 = 0;
-        o->f2C = 0;
-        o->f30 = 0;
-        o->f8 = 0;
-        o->f38 = 0x80808080;
-        o->f1A = -1;
-        o->f4A = 0x10;
-        o->f28 = 1.0f;
-        func_003F0980(p, 0x80808080);
-        func_003F0AC0((u8 *)p, 1, 0.0f, 0.0f);
-        func_003F0BE8((u8 *)p, 0, 0);
-        func_003F0A70(p, 0.03846f);
-        func_003F0CD8(p, 2);
-        func_003F0B00((u8 *)p, 0.0005f);
-        func_003F0B20(p, 0);
-        func_003F0B48((u8 *)p, 0);
-        p->f2C->f56 = 0;
-        p->f2C->f59 = 0;
-        func_003F0B70((u8 *)p, 4, 0);
-        func_003F0B70((u8 *)p, 8, 0);
-        func_003F0B70((u8 *)p, 0x10, 0);
-        func_003F0B70((u8 *)p, 0x40, 1);
-        p->f2C->f5A = 0;
+    allocator = func_003E6CC0(gui_ref, 1);
+    widget->f30 = 0;
+    widget->f34 = 0;
+    if (allocator != 0) {
+        v = (s32)*allocator;
+        settings = (O_3EB180 *)__nw(0x5C, ((VT_3EB180 *)v)->f8(allocator, 0x5C));
+        settings->f34 = 0x80808080;
+        settings->f0 = 0;
+        settings->f4 = 0;
+        settings->f3C = 0;
+        settings->f40 = 0;
+        settings->f44 = 0;
+        widget->f2C = settings;
+        settings->f24 = 1.0f;
+        settings->fC = 0;
+        settings->f10 = 0;
+        settings->f14 = 0;
+        settings->f18 = 0;
+        settings->f1C = 0;
+        settings->f20 = 0;
+        settings->f22 = 0;
+        settings->f2C = 0;
+        settings->f30 = 0;
+        settings->f8 = 0;
+        settings->f38 = 0x80808080;
+        settings->f1A = -1;
+        settings->f4A = 0x10;
+        settings->f28 = 1.0f;
+        func_003F0980(widget, 0x80808080);
+        func_003F0AC0((u8 *)widget, 1, 0.0f, 0.0f);
+        func_003F0BE8((u8 *)widget, 0, 0);
+        func_003F0A70(widget, 0.03846f);
+        func_003F0CD8(widget, 2);
+        func_003F0B00((u8 *)widget, 0.0005f);
+        func_003F0B20(widget, 0);
+        func_003F0B48((u8 *)widget, 0);
+        widget->f2C->f56 = 0;
+        widget->f2C->f59 = 0;
+        func_003F0B70((u8 *)widget, 4, 0);
+        func_003F0B70((u8 *)widget, 8, 0);
+        func_003F0B70((u8 *)widget, 0x10, 0);
+        func_003F0B70((u8 *)widget, 0x40, 1);
+        widget->f2C->f5A = 0;
     }
-    return p;
+    return widget;
 }
 /* localdecomp:end func_003F0708 */
 

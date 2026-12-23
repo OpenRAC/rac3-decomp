@@ -8,6 +8,8 @@ extern u8 D_001A40D0[];
 extern u8 D_002411B0[];
 extern void func_0038CC88(u32 *, u8 *, s32);
 
+/* Appends to the display list a reference to the draw environment packet, then an inline copy of
+   the scissor packet. */
 void func_L39_005FD368(void) {
     D_L39_0024CAD0[0] = 0x30000009;
     D_L39_0024CAD0[1] = (u32)D_001A40D0;

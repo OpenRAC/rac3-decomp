@@ -31,31 +31,33 @@ extern void func_0038CF68(void *, void *, f32);
 extern void func_L01_00511588(f32 *, f32 *, f32);
 extern void func_L01_00511508(Vec4 *, Vec4 *, f32);
 
-void func_L01_00510F08(Vec4 *o, Vec4 *q, f32 x) {
-    Vec4 a;
-    Vec4 b;
-    u8 *base = (u8 *)&D_001A4BE0;
+/* Lowers a point by depth along the hero's up: out gets the up component of point minus depth
+   times up, and keeps its own position across it. In gravity mode 0 only out's z is written. */
+void func_L01_00510F08(Vec4 *out, Vec4 *point, f32 depth) {
+    Vec4 down;
+    Vec4 point_up;
+    u8 *hero = (u8 *)&D_001A4BE0;
 
-    switch (base[0x25F4]) {
+    switch (hero[0x25F4]) {
     case 0:
-        o->f[2] = q->f[2] - x;
+        out->f[2] = point->f[2] - depth;
         break;
     case 1: {
         Vec4 c;
-        func_0038CF68(&a, base + 0x2C0, -x);
-        func_L01_00511588(b.f, q->f, 0.0f);
-        func_L01_00511508(o, o, 0.0f);
-        vec_add_copy_00510F08(o, &b, &c, &a);
-        vec_add_c_00510F08(o, o, &c);
+        func_0038CF68(&down, hero + 0x2C0, -depth);
+        func_L01_00511588(point_up.f, point->f, 0.0f);
+        func_L01_00511508(out, out, 0.0f);
+        vec_add_copy_00510F08(out, &point_up, &c, &down);
+        vec_add_c_00510F08(out, out, &c);
         break;
     }
     case 2: {
         Vec4 c;
-        func_0038CF68(&a, base + 0x2E0, x);
-        func_L01_00511588(b.f, q->f, 0.0f);
-        func_L01_00511508(o, o, 0.0f);
-        vec_add_copy_00510F08(o, &b, &c, &a);
-        vec_add_c_00510F08(o, o, &c);
+        func_0038CF68(&down, hero + 0x2E0, depth);
+        func_L01_00511588(point_up.f, point->f, 0.0f);
+        func_L01_00511508(out, out, 0.0f);
+        vec_add_copy_00510F08(out, &point_up, &c, &down);
+        vec_add_c_00510F08(out, out, &c);
         break;
     }
     }

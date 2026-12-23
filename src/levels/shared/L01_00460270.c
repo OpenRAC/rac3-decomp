@@ -75,7 +75,10 @@ static __inline__ s32 condition_004602C0(Node_004602C0 *node) {
         default: return 0;
     }
 }
-void func_L01_004602C0(void *obj, State_004602C0 *state, s32 advance) {
+/* Runs one step of a scripted message tree: on advance it moves to the next node and may request
+   a game mode, then shows the node's text (filling in a price for kind 6) and branches on the
+   node's condition about bolts, items or progress. */
+void func_L01_004602C0(void *moby, State_004602C0 *dialog, s32 advance) {
     extern void func_003A0EC0(s32, s32, s32, s32, s32);
     extern char *func_00381FF0(s32);
     extern void func_0011B754(char *, char *);
@@ -85,25 +88,25 @@ void func_L01_004602C0(void *obj, State_004602C0 *state, s32 advance) {
     char text[256];
     Words_004602C0 words;
     char number[32];
-    Node_004602C0 *node = &state->nodes[state->current];
-    Node_004602C0 *n;
+    Node_004602C0 *node = &dialog->nodes[dialog->current];
+    Node_004602C0 *next_node;
     s32 result;
     s16 next;
     u16 flags;
 
-    if (state->nodes == 0) return;
+    if (dialog->nodes == 0) return;
     if (advance) {
-        state->previous = state->current;
-        state->time = D_L01_001DFB40;
-        if (state->current != node->next) {
-            n = &state->nodes[node->next];
+        dialog->previous = dialog->current;
+        dialog->time = D_L01_001DFB40;
+        if (dialog->current != node->next) {
+            next_node = &dialog->nodes[node->next];
             flags = node->flags;
-            state->current = node->next;
-            node = n;
-            state->flag = node->flags & 1;
+            dialog->current = node->next;
+            node = next_node;
+            dialog->flag = node->flags & 1;
             if (flags & 4) {
-                D_L01_001DFC18.obj = obj;
-                D_L01_001DFC18.state = state;
+                D_L01_001DFC18.obj = moby;
+                D_L01_001DFC18.state = dialog;
                 if (node->action & 0x4000)
                     func_003A0EC0(1, 1, 0, (s16)(node->action ^ 0x4000), 0);
                 else
@@ -111,18 +114,18 @@ void func_L01_004602C0(void *obj, State_004602C0 *state, s32 advance) {
             }
         }
     }
-    if (state->current == -1) return;
+    if (dialog->current == -1) return;
     *(u32 *)&D_L01_001DFC24 = node->text;
     if (node->kind == 6) {
-        char *p;
-        s32 cost;
+        char *insert;
+        s32 price;
 
         words = D_L01_001D7E38;
         func_0011B754((char *)0x70000000, func_00381FF0(node->text));
-        p = func_0011BD18((char *)0x70000000, D_L01_001D7E70);
-        if (p) p[1] = 's';
-        cost = D_L01_002C5600[D_001425C0[node->test]].cost;
-        func_0011B2E8(number, D_L01_001D7E60, cost / 1000, words.v[D_00143A07[0] % 6], cost % 1000);
+        insert = func_0011BD18((char *)0x70000000, D_L01_001D7E70);
+        if (insert) insert[1] = 's';
+        price = D_L01_002C5600[D_001425C0[node->test]].cost;
+        func_0011B2E8(number, D_L01_001D7E60, price / 1000, words.v[D_00143A07[0] % 6], price % 1000);
         func_0011B2E8(text, (char *)0x70000000, number);
     } else {
         func_0011B2E8(text, func_00381FF0(node->text));
@@ -132,25 +135,26 @@ void func_L01_004602C0(void *obj, State_004602C0 *state, s32 advance) {
     result = condition_004602C0(node);
     if (result) next = node->yes;
     else next = node->no;
-    if (next != state->current) {
-        state->current = next;
-        state->time = D_L01_001DFB40_004602C0;
-        node = &state->nodes[next];
-        state->flag = node->flags & 1;
-        func_L01_004602C0(obj, state, 0);
+    if (next != dialog->current) {
+        dialog->current = next;
+        dialog->time = D_L01_001DFB40_004602C0;
+        node = &dialog->nodes[next];
+        dialog->flag = node->flags & 1;
+        func_L01_004602C0(moby, dialog, 0);
     }
 }
 /* localdecomp:end func_L01_004602C0 */
 
 /* localdecomp:start func_L01_004606A8 */
 extern u8 D_L01_001CD0C0[];
-void func_L01_004606A8(u8 *arg0) {
-    u8 *p = arg0;
-    if (p == 0) {
-        p = (u8 *)D_L01_001CD0C0;
+/* Empties a pad's frame history (pad 0 when none is given). */
+void func_L01_004606A8(u8 *pad) {
+    u8 *history = pad;
+    if (history == 0) {
+        history = (u8 *)D_L01_001CD0C0;
     }
-    *(s16 *)(p + 0x18E) = 0;
-    *(s32 *)(p + 0x190) = 0;
+    *(s16 *)(history + 0x18E) = 0;
+    *(s32 *)(history + 0x190) = 0;
 }
 /* localdecomp:end func_L01_004606A8 */
 
@@ -194,13 +198,13 @@ u32 func_L01_004606E8(u32 mask, s32 frames, s32 *frames_ago, Pad_4606E8 *pad) {
 #include "vu0.h"
 
 s32 func_L01_00460778(u32 mask_a, u32 mask_b, s32 frames, s32 limit, Pad_4606E8 *pad) {
-    s32 r = 0;
-    s32 v[2];
+    s32 together = 0;
+    s32 frames_ago[2];
 
-    if (func_L01_004606E8(mask_a, frames, &v[0], pad) && func_L01_004606E8(mask_b, frames, &v[1], pad)) {
-        r = abs_asm(v[0] - v[1]) < limit;
+    if (func_L01_004606E8(mask_a, frames, &frames_ago[0], pad) && func_L01_004606E8(mask_b, frames, &frames_ago[1], pad)) {
+        together = abs_asm(frames_ago[0] - frames_ago[1]) < limit;
     }
-    return r;
+    return together;
 }
 /* localdecomp:end func_L01_00460778 */
 

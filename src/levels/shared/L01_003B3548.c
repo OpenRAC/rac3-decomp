@@ -60,22 +60,24 @@ extern u8 *D_L01_001FD180[];
 extern s32 func_L01_003B5B68(u8 *a0);
 extern s32 func_L01_003B64C0(S_3B4CC0 *a0);
 
-s32 func_L01_003B3548(u8 *a0) {
-    u8 *v = *(u8 **)(a0 + 0x68);
+/* Totals func_L01_003B64C0 over the round's group members that are not failure members and whose
+   spawned class is of kind 5 or 0x194C. */
+s32 func_L01_003B3548(u8 *moby) {
+    u8 *vars = *(u8 **)(moby + 0x68);
     s32 total = 0;
-    s16 *q;
-    if (*(s32 *)(v + 0xC) != -1) {
-        for (q = D_L01_0021DE20[*(s32 *)(v + 0xC)];
-             (*(s32 *)(v + 0xC) & 0xFF) != 0xFF && *(s32 *)(v + 0xC) <= D_L01_001E0058 && q != 0 && (q[-1] >= 0 || q == D_L01_0021DE20[*(s32 *)(v + 0xC)]);
-             q++) {
-            u8 *m = D_L01_001E001C_003B3548 + ((*(u16 *)q & 0x7FFF) << 8);
-            s32 t;
-            u8 b;
-            if (m == 0) break;
-            t = **(s32 **)(m + 0x68);
-            b = D_L01_001FDBD0[t];
-            if (D_L01_001FD9F0[b] != t ? t != 0x194C : D_L01_001FD180[b][0x46] != 5) continue;
-            if (func_L01_003B5B68(m) == 0) total += func_L01_003B64C0((S_3B4CC0 *)m);
+    s16 *member;
+    if (*(s32 *)(vars + 0xC) != -1) {
+        for (member = D_L01_0021DE20[*(s32 *)(vars + 0xC)];
+             (*(s32 *)(vars + 0xC) & 0xFF) != 0xFF && *(s32 *)(vars + 0xC) <= D_L01_001E0058 && member != 0 && (member[-1] >= 0 || member == D_L01_0021DE20[*(s32 *)(vars + 0xC)]);
+             member++) {
+            u8 *member_moby = D_L01_001E001C_003B3548 + ((*(u16 *)member & 0x7FFF) << 8);
+            s32 spawn_class;
+            u8 class_slot;
+            if (member_moby == 0) break;
+            spawn_class = **(s32 **)(member_moby + 0x68);
+            class_slot = D_L01_001FDBD0[spawn_class];
+            if (D_L01_001FD9F0[class_slot] != spawn_class ? spawn_class != 0x194C : D_L01_001FD180[class_slot][0x46] != 5) continue;
+            if (func_L01_003B5B68(member_moby) == 0) total += func_L01_003B64C0((S_3B4CC0 *)member_moby);
         }
     }
     return total;

@@ -176,10 +176,12 @@ extern s32 D_001D9550;
 extern s32 func_003E7BF0(s32, s32, s32);
 extern s32 func_003E52E8(s32);
 extern void func_003E5260();
-void func_003E50C8(s32 a) {
+/* While the health HUD's screen is up and not disabled (D_001D9566), sets its stay-on timer to
+   the given number of frames, shows element 0x90000 if that is non-zero and runs one update. */
+void func_003E50C8(s32 frames) {
     if (D_001D9554 != 0 && D_001D9566 == 0) {
-        D_001D9550 = a;
-        func_003E7BF0(0x90000, 1, a != 0);
+        D_001D9550 = frames;
+        func_003E7BF0(0x90000, 1, frames != 0);
         func_003E5260(func_003E52E8(0));
     }
 }

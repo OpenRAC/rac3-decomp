@@ -35,9 +35,10 @@ extern void *D_L01_001D92E4;
 extern void *D_L01_001D92E0;
 extern void *func_003B42F8(s32);
 extern void func_003BB468(s32);
+/* Releases the image loader and returns its two pooled buffers. */
 void func_L01_0049A570(void) {
-    O_49A988 *o = ((O_49A988 * (*)(s32))func_003B42F8)(0);
-    o->vt->fn(o);
+    O_49A988 *loader = ((O_49A988 * (*)(s32))func_003B42F8)(0);
+    loader->vt->fn(loader);
     func_003BB468((*(s32 *)&D_L01_001D92E0));
     func_003BB468((*(s32 *)&D_L01_001D92E4));
 }
@@ -50,11 +51,13 @@ extern int func_L01_004A1128(void *);
 extern void func_L01_00517748(int);
 extern void func_L01_00516090_0049A5B0(void *);
 
-void func_L01_0049A5B0(void *a)
+/* If triangle, select or start was pressed, switches to screen func_L01_004A1128 and closes the
+   given one. */
+void func_L01_0049A5B0(void *screen)
 {
     if (*(unsigned int *)(D_L01_001D52FC + 0x1C4) & 0x910) {
-        func_L01_00517748(func_L01_004A1128(a));
-        func_L01_00516090_0049A5B0(a);
+        func_L01_00517748(func_L01_004A1128(screen));
+        func_L01_00516090_0049A5B0(screen);
     }
 }
 /* localdecomp:end func_L01_0049A5B0 */
@@ -71,12 +74,14 @@ extern s32 D_L01_001D92DC;
 extern E_496DC0 *D_L01_001D92E8;
 extern s32 D_L01_001D933C;
 
+/* When the selected row changes, updates the name and description texts and, 30 frames later,
+   the entry's picture. */
 void func_L01_0049A600(void) {
-    s32 cur = func_003B9C58(func_003B9BD0(0));
+    s32 row = func_003B9C58(func_003B9BD0(0));
 
-    D_L01_001D92D8 = cur;
-    if (cur != D_L01_001D92DC) {
-        func_L01_00516FD8(0x4B000C, func_00381FF0(D_L01_001D92E8[cur].x0));
+    D_L01_001D92D8 = row;
+    if (row != D_L01_001D92DC) {
+        func_L01_00516FD8(0x4B000C, func_00381FF0(D_L01_001D92E8[row].x0));
         func_L01_00516FD8(0x4B0005, func_00381FF0(D_L01_001D92E8[D_L01_001D92D8].x0));
         func_L01_00516FD8(0x4B0006, func_00381FF0(D_L01_001D92E8[D_L01_001D92D8].x4));
         D_L01_001D933C = 30;

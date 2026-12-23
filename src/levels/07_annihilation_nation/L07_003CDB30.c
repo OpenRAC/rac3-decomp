@@ -15,35 +15,37 @@ extern s32 func_00382498(s32, s32);
 extern s32 func_L01_003F8470_003CDB30(void *, s32, s32, f32);
 extern void func_L07_003CD2E8(void *, s32);
 
-s32 func_L07_003CDB30(void *arg0) {
-    u8 used = 0;
+/* Tries the three leaping moves in random order and starts the first one that func_L01_003F8470
+   accepts. Returns 1 if one was started. */
+s32 func_L07_003CDB30(void *moby) {
+    u8 tried = 0;
     s32 count;
-    s32 slot;
+    s32 move;
     s32 i;
     s32 kind;
-    s32 dir;
-    f32 delay;
+    s32 direction;
+    f32 distance_scale;
 
     for (count = 3; count > 0; count--) {
-        slot = func_00382498(0, count - 1);
+        move = func_00382498(0, count - 1);
         for (i = 0; i < 3; i++) {
-            if (slot < i) continue;
-            slot += (used >> i) & 1;
+            if (move < i) continue;
+            move += (tried >> i) & 1;
         }
-        if (slot == 2) {
-            delay = 1.5f;
+        if (move == 2) {
+            distance_scale = 1.5f;
             kind = 0;
-            dir = -1;
+            direction = -1;
         } else {
-            dir = slot == 1 ? -1 : 1;
-            delay = 1.8f;
+            direction = move == 1 ? -1 : 1;
+            distance_scale = 1.8f;
             kind = 1;
         }
-        if (func_L01_003F8470_003CDB30(arg0, kind, dir, delay) != 0) {
-            func_L07_003CD2E8(arg0, slot + 0x12);
+        if (func_L01_003F8470_003CDB30(moby, kind, direction, distance_scale) != 0) {
+            func_L07_003CD2E8(moby, move + 0x12);
             return 1;
         }
-        used = (used | (1 << slot)) & 0xFF;
+        tried = (tried | (1 << move)) & 0xFF;
     }
     return 0;
 }

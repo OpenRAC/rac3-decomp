@@ -25,7 +25,7 @@ extern void func_L39_0068AAB8(void *);
 
 void func_L39_0068D9D8(u8 *menu) {
     void *lines[5];
-    s32 *clan;
+    s32 *clan_record;
     s32 line_count;
 
     func_L39_0067F100(0x220000);
@@ -38,10 +38,10 @@ void func_L39_0068D9D8(u8 *menu) {
     func_L39_0068A6D0(menu, 1, 0.5f, 0.635f, 0.82f, 0.45f, 0x332299DE);
     func_L39_0068A7B8(menu, 0, 0x331465B7, 0.5f, 0.43f, 0.41f, 0.78f);
     func_L39_0068AAB8(menu);
-    clan = (s32 *)D_L39_0024D760[0x38 / 4];
+    clan_record = (s32 *)D_L39_0024D760[0x38 / 4];
     lines[0] = func_00381FF0(0x1014);
     line_count = 1;
-    if (*clan >= 0) {
+    if (*clan_record >= 0) {
         u8 *separator = D_L39_00247C30;
         lines[1] = separator;
         lines[2] = func_00381FF0(0x1608);

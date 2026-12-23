@@ -8,6 +8,8 @@ extern f32 func_0038D160(f32, f32);
 extern f32 func_0038D098(f32);
 extern f32 func_0038D0B0(f32);
 
+/* Writes the vector D_L39_002935A0 from local hero 0's moby light direction: its heading at a
+   length of 0.14 in x and y, with z fixed at -0.99. Probably the direction shadows are cast. */
 void func_L39_005ABA28(void)
 {
     f32 v[3];

@@ -45,14 +45,14 @@ extern void func_00120D28(s32, s32, s32);
 
 typedef struct {
     u8 pad0[0x48];
-    s32 f48;
-    s32 *f4C;
-    s32 f50;
-    s32 f54;
-    s32 f58;
-    s32 f5C;
-    s32 f60;
-    f32 f64;
+    s32 entry_count;
+    s32 *entries;
+    s32 empty_text;
+    s32 visible_rows;
+    s32 cursor;
+    s32 first_visible;
+    s32 font_mode;
+    f32 clip_width;
 } Src_00681758;
 
 void *func_L39_00681758(u8 *self, Src_00681758 *item) {
@@ -63,34 +63,34 @@ void *func_L39_00681758(u8 *self, Src_00681758 *item) {
     *(s32 *)(self + 0x10170) = -1;
     *(s32 *)(self + 0x10174) = -1;
     *(s32 *)(self + 0x10178) = -1;
-    *(s32 *)(self + 0x64) = item->f48;
-    if (item->f64 > 0.0f) {
+    *(s32 *)(self + 0x64) = item->entry_count;
+    if (item->clip_width > 0.0f) {
         *(s32 *)(self + 0x48) = 1;
     }
-    *(f32 *)(self + 0x4C) = item->f64;
+    *(f32 *)(self + 0x4C) = item->clip_width;
     *(f32 *)(self + 0x105A0) = 1.0f;
     if (*(s32 *)(self + 0x64) > 0x100) {
         *(s32 *)(self + 0x64) = 0x100;
     }
     for (i = 0; i < *(s32 *)(self + 0x64); i++) {
-        if (item->f4C[i] != 0) {
-            func_00120D28((s32)(self + 0x68 + i * 0x100), item->f4C[i], 0x100);
+        if (item->entries[i] != 0) {
+            func_00120D28((s32)(self + 0x68 + i * 0x100), item->entries[i], 0x100);
             self[0x68 + i * 0x100 + 0xFF] = 0;
         } else {
             self[0x68 + i * 0x100] = 0;
         }
     }
-    if (item->f50 != 0) {
-        func_00120D28((s32)(self + 0x10068), item->f50, 0x100);
+    if (item->empty_text != 0) {
+        func_00120D28((s32)(self + 0x10068), item->empty_text, 0x100);
     } else {
         self[0x10068] = 0;
     }
-    *(s32 *)(self + 0x1057C) = item->f54;
-    *(s32 *)(self + 0x10168) = item->f58;
-    *(s32 *)(self + 0x10580) = item->f5C;
+    *(s32 *)(self + 0x1057C) = item->visible_rows;
+    *(s32 *)(self + 0x10168) = item->cursor;
+    *(s32 *)(self + 0x10580) = item->first_visible;
     self[0x10584] = 0;
     self[0x10585] = 0;
-    *(s32 *)(self + 0x1059C) = item->f60;
+    *(s32 *)(self + 0x1059C) = item->font_mode;
     return self;
 }
 /* localdecomp:end func_L39_00681758 */

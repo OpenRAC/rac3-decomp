@@ -420,6 +420,8 @@ extern s32 func_0011EE40(s32);
 extern s32 func_00122810();
 extern void func_0012DC88();
 
+/* Starts an asynchronous format of the memory card in a port and slot (probably; card command
+   0x10). Returns 0 if sent, -100, -200 or -91 on failure. */
 s32 func_0012E6D8(s32 port, s32 slot)
 {
     if (D_15A400_12E6D8.server == 0) {
@@ -464,6 +466,8 @@ extern char *func_0011BB58(char *, char *, s32);
 extern s32 func_00122810();
 extern void func_0012DC88();
 
+/* Starts an asynchronous delete of the named file on a memory card (probably; card command 0xF).
+   Returns 0 if sent, -210 for an empty name, -100, -200 or -91 on other failures. */
 s32 func_0012E7A8(s32 port, s32 slot, char *name)
 {
     if (D_15A400_12E7A8.server == 0) {

@@ -6,25 +6,27 @@ extern s32 func_L39_006626C8_00620AF8(void *, s32);
 extern s32 func_L39_006625A8(void *, s32, s32, s32);
 extern void func_L39_00662AA0(s32, void *, s32);
 
-void func_L39_00620AF8(O_00620AF8 *arg0, s32 arg1, s32 arg2, s32 arg3) {
-    u8 buf;
-    s32 h;
-    if (arg0->f1A14 != 0) {
-        if (arg2 != 0) {
-            if (func_L39_006626C8_00620AF8(arg0, 8) == 0) {
-                h = func_L39_006625A8(arg0, 8, 0, 0);
-                buf = arg1;
-                func_L39_00662AA0(h, &buf, 1);
-                buf = arg3;
-                func_L39_00662AA0(h, &buf, 1);
+/* For a local hero, queues an end-of-effect event (type 8 when `alternate` is set, else 6)
+   carrying two bytes, unless one of that type is already queued. */
+void func_L39_00620AF8(O_00620AF8 *hero, s32 result_a, s32 alternate, s32 result_b) {
+    u8 byte;
+    s32 event;
+    if (hero->f1A14 != 0) {
+        if (alternate != 0) {
+            if (func_L39_006626C8_00620AF8(hero, 8) == 0) {
+                event = func_L39_006625A8(hero, 8, 0, 0);
+                byte = result_a;
+                func_L39_00662AA0(event, &byte, 1);
+                byte = result_b;
+                func_L39_00662AA0(event, &byte, 1);
             }
         } else {
-            if (func_L39_006626C8_00620AF8(arg0, 6) == 0) {
-                h = func_L39_006625A8(arg0, 6, 0, 0);
-                buf = arg1;
-                func_L39_00662AA0(h, &buf, 1);
-                buf = arg3;
-                func_L39_00662AA0(h, &buf, 1);
+            if (func_L39_006626C8_00620AF8(hero, 6) == 0) {
+                event = func_L39_006625A8(hero, 6, 0, 0);
+                byte = result_a;
+                func_L39_00662AA0(event, &byte, 1);
+                byte = result_b;
+                func_L39_00662AA0(event, &byte, 1);
             }
         }
     }
@@ -34,6 +36,7 @@ void func_L39_00620AF8(O_00620AF8 *arg0, s32 arg1, s32 arg2, s32 arg3) {
 /* localdecomp:start func_L39_00620BE8 */
 void func_L01_00443EA0(s32, s32);
 
+/* Gives 21 moby classes the interface data of class 0x171C (func_L01_00443EA0). */
 void func_L39_00620BE8(void) {
     func_L01_00443EA0(0x18CB, 0x171C);
     func_L01_00443EA0(0x18CC, 0x171C);
@@ -76,47 +79,49 @@ extern Ent_00620CF8 D_L39_0049C890[];
 extern u8 D_L39_00483A00[];
 extern s32 func_L39_00648AE0(u8 *, s32);
 
-s16 func_L39_00620CF8(u8 *p, s32 i) {
-    Ent_00620CF8 *e;
-    Buf_00620CF8 buf;
-    u8 *t;
-    u8 *q;
-    u8 *d;
-    u16 r;
+/* Returns the ammo a hero has for item `item` (-1 means the held item), read from its protected
+   slot; 1 when the item's table row (the upgraded one if owned) has no ammo limit. */
+s16 func_L39_00620CF8(u8 *hero, s32 item) {
+    Ent_00620CF8 *row;
+    Buf_00620CF8 raw;
+    u8 *ammo_slot;
+    u8 *slot;
+    u8 *dst;
+    u16 ammo;
     u32 a;
     u32 b;
-    s32 n, k, m, j;
+    s32 index, phase, column, j;
 
-    if (i == -1) {
-        i = *(s32 *)(p + 0x478);
+    if (item == -1) {
+        item = *(s32 *)(hero + 0x478);
     }
-    if (func_L39_00648AE0(p, i)) {
-        e = &D_L39_0049C890[D_L39_0049C890[i].b33];
+    if (func_L39_00648AE0(hero, item)) {
+        row = &D_L39_0049C890[D_L39_0049C890[item].b33];
     } else {
-        e = &D_L39_0049C890[i];
+        row = &D_L39_0049C890[item];
     }
-    if (e->h30 == 0) {
+    if (row->h30 == 0) {
         return 1;
     }
-    t = (u8 *)(i + (u32)p);
-    t += 0x1A52;
-    q = t;
-    if (*q == 0) {
-        r = 0;
+    ammo_slot = (u8 *)(item + (u32)hero);
+    ammo_slot += 0x1A52;
+    slot = ammo_slot;
+    if (*slot == 0) {
+        ammo = 0;
     } else {
-        n = *q;
-        k = ((u32)q - n) & 7;
-        m = n + 1;
-        d = buf.b;
+        index = *slot;
+        phase = ((u32)slot - index) & 7;
+        column = index + 1;
+        dst = raw.b;
         for (j = 0; j < 24; j += 3) {
-            *d++ = D_L39_00483A00[((k + j) & 7) * 209 + m];
+            *dst++ = D_L39_00483A00[((phase + j) & 7) * 209 + column];
         }
-        a = buf.w[0] ^ (u32)q;
-        b = buf.w[1] ^ a;
-        buf.w[0] = a;
-        buf.w[1] = (b >> 16) / (((b ^ (b >> 16)) << 16) + 1);
-        r = buf.h[2];
+        a = raw.w[0] ^ (u32)slot;
+        b = raw.w[1] ^ a;
+        raw.w[0] = a;
+        raw.w[1] = (b >> 16) / (((b ^ (b >> 16)) << 16) + 1);
+        ammo = raw.h[2];
     }
-    return r;
+    return ammo;
 }
 /* localdecomp:end func_L39_00620CF8 */

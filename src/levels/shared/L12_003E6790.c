@@ -27,16 +27,18 @@ extern Obj_003E6790 *D_L12_001DFD20;
 __asm__(".extern D_L12_001DFD20, 16");
 extern void *D_L12_001DF2F4;
 
+/* Rebuilds the linked list of shields (class 0x1E6F) that have the flag at pvars +0x62 set,
+   linked through pvars +0x64. */
 void func_L12_003E6790(void) {
-    Obj_003E6790 *o;
+    Obj_003E6790 *moby;
 
     D_L12_001DF2F4 = 0;
-    for (o = D_L12_001DFD1C; o < D_L12_001DFD20; o++) {
-        if (o->id == 0x1E6F) {
-            Var_003E6790 *v = o->vars;
-            if (v->b62 != 0) {
-                v->w64 = D_L12_001DF2F4;
-                D_L12_001DF2F4 = o;
+    for (moby = D_L12_001DFD1C; moby < D_L12_001DFD20; moby++) {
+        if (moby->id == 0x1E6F) {
+            Var_003E6790 *pvars = moby->vars;
+            if (pvars->b62 != 0) {
+                pvars->w64 = D_L12_001DF2F4;
+                D_L12_001DF2F4 = moby;
             }
         }
     }
@@ -46,17 +48,18 @@ void func_L12_003E6790(void) {
 /* localdecomp:start func_L12_003E67F0 */
 extern u8 *D_L12_001DF2F4_003E67F0;
 
+/* Turns on collision for every solid shield in the list that is in states 2 to 4. */
 void func_L12_003E67F0(void) {
-    u8 *e = D_L12_001DF2F4_003E67F0;
-    u8 *n;
+    u8 *moby = D_L12_001DF2F4_003E67F0;
+    u8 *pvars;
 
-    while (e != 0) {
-        n = *(u8 **)(e + 0x68);
-        if ((u8)(e[0x20] - 2) < 3 && n[0x60] != 0) {
-            *(s32 *)(e + 0x98) = *(s32 *)(*(u8 **)(e + 0x24) + 0x10);
-            *(s32 *)(e + 0x9C) = 1;
+    while (moby != 0) {
+        pvars = *(u8 **)(moby + 0x68);
+        if ((u8)(moby[0x20] - 2) < 3 && pvars[0x60] != 0) {
+            *(s32 *)(moby + 0x98) = *(s32 *)(*(u8 **)(moby + 0x24) + 0x10);
+            *(s32 *)(moby + 0x9C) = 1;
         }
-        e = *(u8 **)(n + 0x64);
+        moby = *(u8 **)(pvars + 0x64);
     }
 }
 /* localdecomp:end func_L12_003E67F0 */
@@ -64,58 +67,61 @@ void func_L12_003E67F0(void) {
 /* localdecomp:start func_L12_003E6840 */
 extern void *D_L12_001DF2F4;
 
+/* Turns off collision again for the solid shields in the list. */
 void func_L12_003E6840(void) {
-    void *temp_a0;
-    void *var_v1;
+    void *pvars;
+    void *moby;
 
-    var_v1 = D_L12_001DF2F4;
-    if (var_v1 != 0) {
+    moby = D_L12_001DF2F4;
+    if (moby != 0) {
         do {
-            temp_a0 = *(void **)((u8 *)var_v1 + 0x68);
-            if ((*(u8 *)((u8 *)temp_a0 + 0x60)) != 0) {
-                *(s32 *)((u8 *)var_v1 + 0x98) = 0;
+            pvars = *(void **)((u8 *)moby + 0x68);
+            if ((*(u8 *)((u8 *)pvars + 0x60)) != 0) {
+                *(s32 *)((u8 *)moby + 0x98) = 0;
             }
-            var_v1 = *(void **)((u8 *)temp_a0 + 0x64);
-        } while (var_v1 != 0);
+            moby = *(void **)((u8 *)pvars + 0x64);
+        } while (moby != 0);
     }
 }
 /* localdecomp:end func_L12_003E6840 */
 
 /* localdecomp:start func_L12_003E6870 */
-void func_L12_003E6870(void *arg0, void *arg1) {
-    f32 temp_f1;
-    f32 temp_f1_2;
-    f32 temp_f1_3;
-    s32 temp_v0;
-    void *temp_a0;
-    void *temp_v1;
+/* Copies a shield's settings from the pvars of source into those of moby: the three scales (-1
+   means 1), the ring count if non-zero, and the on and off switch mobys. */
+void func_L12_003E6870(void *moby, void *source) {
+    f32 scale_x;
+    f32 scale_y;
+    f32 scale_z;
+    s32 ring_count;
+    void *pvars;
+    void *settings;
 
-    temp_v1 = *(void **)((u8 *)arg1 + 0x68);
-    temp_f1 = *(f32 *)((u8 *)temp_v1 + 4);
-    temp_a0 = *(void **)((u8 *)arg0 + 0x68);
-    if (temp_f1 != -1.0f) {
-        *(f32 *)((u8 *)temp_a0 + 0x40) = temp_f1;
+    settings = *(void **)((u8 *)source + 0x68);
+    scale_x = *(f32 *)((u8 *)settings + 4);
+    pvars = *(void **)((u8 *)moby + 0x68);
+    if (scale_x != -1.0f) {
+        *(f32 *)((u8 *)pvars + 0x40) = scale_x;
     } else {
-        *(f32 *)((u8 *)temp_a0 + 0x40) = 1.0f;
+        *(f32 *)((u8 *)pvars + 0x40) = 1.0f;
     }
-    temp_f1_2 = *(f32 *)((u8 *)temp_v1 + 0xC);
-    if (temp_f1_2 != -1.0f) {
-        *(f32 *)((u8 *)temp_a0 + 0x44) = temp_f1_2;
+    scale_y = *(f32 *)((u8 *)settings + 0xC);
+    if (scale_y != -1.0f) {
+        *(f32 *)((u8 *)pvars + 0x44) = scale_y;
     } else {
-        *(f32 *)((u8 *)temp_a0 + 0x44) = 1.0f;
+        *(f32 *)((u8 *)pvars + 0x44) = 1.0f;
     }
-    temp_f1_3 = *(f32 *)((u8 *)temp_v1 + 0x60);
-    if (temp_f1_3 != -1.0f) {
-        *(f32 *)((u8 *)temp_a0 + 0x48) = temp_f1_3;
+    scale_z = *(f32 *)((u8 *)settings + 0x60);
+    if (scale_z != -1.0f) {
+        *(f32 *)((u8 *)pvars + 0x48) = scale_z;
     } else {
-        *(f32 *)((u8 *)temp_a0 + 0x48) = 1.0f;
+        *(f32 *)((u8 *)pvars + 0x48) = 1.0f;
     }
-    temp_v0 = *(s32 *)((u8 *)temp_v1 + 0x1C);
-    if (temp_v0 != 0) {
-        *(s32 *)((u8 *)temp_a0 + 0x50) = temp_v0;
+    ring_count = *(s32 *)((u8 *)settings + 0x1C);
+    if (ring_count != 0) {
+        *(s32 *)((u8 *)pvars + 0x50) = ring_count;
     }
-    *(s32 *)((u8 *)temp_a0 + 0x54) = (s32) (*(s32 *)((u8 *)temp_v1 + 0x28));
-    *(s32 *)((u8 *)temp_a0 + 0x58) = (s32) (*(s32 *)((u8 *)temp_v1 + 0x70));
+    *(s32 *)((u8 *)pvars + 0x54) = (s32) (*(s32 *)((u8 *)settings + 0x28));
+    *(s32 *)((u8 *)pvars + 0x58) = (s32) (*(s32 *)((u8 *)settings + 0x70));
 }
 /* localdecomp:end func_L12_003E6870 */
 
@@ -125,7 +131,8 @@ extern void func_L12_003E6938(void *p);
 extern void func_L12_003E6938(void *);
 
  
-void func_L12_003E6938(void *p) {
-    ((void (*)(void *, s32))func_L12_003E6160_003E6938)(p, 0);
+/* Removes the moby through func_L12_003E6160 without running the second handler. */
+void func_L12_003E6938(void *moby) {
+    ((void (*)(void *, s32))func_L12_003E6160_003E6938)(moby, 0);
 }
 /* localdecomp:end func_L12_003E6938 */

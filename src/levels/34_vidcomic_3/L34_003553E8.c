@@ -4,10 +4,10 @@
 #include "vu0.h"
 
 typedef struct {
-    f32 f0;
-    f32 f4;
-    f32 f8;
-    s32 fC;
+    f32 bottom_z;
+    f32 top_z;
+    f32 speed;
+    s32 sound_slot;
 } V_003553E8;
 
 typedef struct {
@@ -42,69 +42,72 @@ extern void func_003A4F28(s32);
 extern s32 func_003A52A0(s32, s32, void *);
 extern f32 func_L01_004482A0(f32 *, f32, f32 *, f32, f32, f32);
 
-void func_L34_003553E8(S_003553E8 *p) {
-    V_003553E8 *q = p->f68;
-    u8 *e;
+/* Update of a lift: standing on it sends it up toward height 144.5 (state 2), it moves only
+   while the hero's x is between two limits, and returns to its start height (state 3) when the
+   hero drops below it. */
+void func_L34_003553E8(S_003553E8 *moby) {
+    V_003553E8 *pvars = moby->f68;
+    u8 *sound;
 
-    switch (p->f20) {
+    switch (moby->f20) {
     case 0:
-        q->f0 = p->f18;
-        q->f4 = 144.5f;
-        q->fC = -1;
-        func_L01_004450F0(p, 1, -1);
+        pvars->bottom_z = moby->f18;
+        pvars->top_z = 144.5f;
+        pvars->sound_slot = -1;
+        func_L01_004450F0(moby, 1, -1);
         break;
     case 1:
-        if (q->fC != -1) {
-            e = D_001A30B0 + (q->fC << 7);
-            if (*(void **)(e + 0xDC) == p && e[0xD0] != 0) {
-                func_003A4F28(q->fC);
+        if (pvars->sound_slot != -1) {
+            sound = D_001A30B0 + (pvars->sound_slot << 7);
+            if (*(void **)(sound + 0xDC) == moby && sound[0xD0] != 0) {
+                func_003A4F28(pvars->sound_slot);
             }
         }
-        q->fC = -1;
-        if (D_001A4F3C[0] == p && p->f18 < q->f4 - 1.0f) {
-            func_L01_004450F0(p, 2, -1);
+        pvars->sound_slot = -1;
+        if (D_001A4F3C[0] == moby && moby->f18 < pvars->top_z - 1.0f) {
+            func_L01_004450F0(moby, 2, -1);
         }
         break;
     case 2:
         if (D_L34_001DDA00 < D_001A4BE0.f80 && D_001A4BE0.f80 < D_L34_001DDA04) {
-            if (q->fC == -1) {
-                q->fC = func_003A52A0(0, 4, p);
+            if (pvars->sound_slot == -1) {
+                pvars->sound_slot = func_003A52A0(0, 4, moby);
             } else {
-                e = D_001A30B0 + (q->fC << 7);
-                if (*(void **)(e + 0xDC) != p || e[0xD0] == 0) {
-                    q->fC = func_003A52A0(0, 4, p);
+                sound = D_001A30B0 + (pvars->sound_slot << 7);
+                if (*(void **)(sound + 0xDC) != moby || sound[0xD0] == 0) {
+                    pvars->sound_slot = func_003A52A0(0, 4, moby);
                 }
             }
-            if (func_L01_004482A0(&p->f18, q->f4, &q->f8, 0.00040000002f, 0.00040000002f, D_L34_001DD9FC * 0.020000001f) < 0.01f) {
-                func_L01_004450F0(p, 1, -1);
+            if (func_L01_004482A0(&moby->f18, pvars->top_z, &pvars->speed, 0.00040000002f, 0.00040000002f, D_L34_001DD9FC * 0.020000001f) < 0.01f) {
+                func_L01_004450F0(moby, 1, -1);
             }
         } else {
-            if (q->fC != -1) {
-                e = D_001A30B0 + (q->fC << 7);
-                if (*(void **)(e + 0xDC) == p && e[0xD0] != 0) {
-                    func_003A4F28(q->fC);
+            if (pvars->sound_slot != -1) {
+                sound = D_001A30B0 + (pvars->sound_slot << 7);
+                if (*(void **)(sound + 0xDC) == moby && sound[0xD0] != 0) {
+                    func_003A4F28(pvars->sound_slot);
                 }
             }
-            q->fC = -1;
+            pvars->sound_slot = -1;
         }
-        if (D_001A4BE0.f88 < p->f18) {
-            func_L01_004450F0(p, 3, -1);
+        if (D_001A4BE0.f88 < moby->f18) {
+            func_L01_004450F0(moby, 3, -1);
         }
         break;
     case 3:
-        if (q->fC == -1) {
-            q->fC = func_003A52A0(0, 4, p);
+        if (pvars->sound_slot == -1) {
+            pvars->sound_slot = func_003A52A0(0, 4, moby);
         } else {
-            e = D_001A30B0 + (q->fC << 7);
-            if (*(void **)(e + 0xDC) != p || e[0xD0] == 0) {
-                q->fC = func_003A52A0(0, 4, p);
+            sound = D_001A30B0 + (pvars->sound_slot << 7);
+            if (*(void **)(sound + 0xDC) != moby || sound[0xD0] == 0) {
+                pvars->sound_slot = func_003A52A0(0, 4, moby);
             }
         }
-        if (D_001A4F3C[0] == p) {
-            func_L01_004450F0(p, 2, -1);
+        if (D_001A4F3C[0] == moby) {
+            func_L01_004450F0(moby, 2, -1);
         }
-        if (fabs_asm(func_L01_004482A0(&p->f18, q->f0, &q->f8, 0.008f, 0.004f, D_L34_001DD9F8 * 0.020000001f)) < 0.01f) {
-            func_L01_004450F0(p, 1, -1);
+        if (fabs_asm(func_L01_004482A0(&moby->f18, pvars->bottom_z, &pvars->speed, 0.008f, 0.004f, D_L34_001DD9F8 * 0.020000001f)) < 0.01f) {
+            func_L01_004450F0(moby, 1, -1);
         }
         break;
     }

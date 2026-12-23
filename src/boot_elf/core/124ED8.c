@@ -29,11 +29,13 @@ extern int func_0011B868();
 extern void func_0011EA60(char *p, s32 argc, char *s);
 extern void func_00124ED0();
 
+/* Loads and runs another program with the given arguments: copies them into kernel memory,
+   resets the TLB and makes the load-and-execute system call. */
 void func_00124ED8(char *name, s32 argc, char **argv) {
-    char *p;
-    p = func_00124DB8(name, argc, argv);
+    char *name_copy;
+    name_copy = func_00124DB8(name, argc, argv);
     func_00124ED0();
-    func_0011EA60(p, argc, D_0013E020 + 4);
+    func_0011EA60(name_copy, argc, D_0013E020 + 4);
 }
 /* localdecomp:end func_00124ED8 */
 
@@ -41,8 +43,9 @@ void func_00124ED8(char *name, s32 argc, char **argv) {
 extern void func_00124ED0(s32);
 extern void func_0011EA40(s32);
 
-void func_00124F20(s32 a) {
-    func_00124ED0(a);
-    func_0011EA40(a);
+/* Resets the TLB and exits the program with the given code. */
+void func_00124F20(s32 exit_code) {
+    func_00124ED0(exit_code);
+    func_0011EA40(exit_code);
 }
 /* localdecomp:end func_00124F20 */

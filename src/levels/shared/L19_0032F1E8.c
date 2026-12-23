@@ -9,10 +9,12 @@ typedef struct {
 extern S_001A4BE0 D_001A4BE0;
 extern f32 func_0038CF00(void *, void *);
 extern void func_L01_004ED3F8(s32, s32, void *);
-void func_L19_0032F1E8(u8 *a0) {
+/* When hero byte +0x25E4 is clear and the hero is within 1.7 units of the moby, calls
+   hero_set_character(1, 63, moby). */
+void func_L19_0032F1E8(u8 *moby) {
     if (D_001A4BE0.f9700 == 0) {
-        if (func_0038CF00(D_001A4BE0.f128, a0 + 16) < 1.7f) {
-            func_L01_004ED3F8(1, 63, a0);
+        if (func_0038CF00(D_001A4BE0.f128, moby + 16) < 1.7f) {
+            func_L01_004ED3F8(1, 63, moby);
         }
     }
 }

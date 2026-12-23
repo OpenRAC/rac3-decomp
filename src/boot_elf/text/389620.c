@@ -428,37 +428,40 @@ __asm__(".extern D_001D58E0, 8");
 __asm__(".extern D_001D58E8, 8");
 __asm__(".extern D_001D58F0, 4");
 extern void func_0038E518(void);
-void func_00389620(s32 a) {
-    s32 n;
-    s32 t;
-    s32 u;
+/* Starts a section of the DMA chain: reserves a quadword for the tag that func_00389750 fills
+   in, and resets the texture upload state. When keep_textures is 0 it also forgets the cached
+   video memory addresses, probably of textures that are no longer resident. */
+void func_00389620(s32 keep_textures) {
+    s32 entry_count;
+    s32 chain;
+    s32 upload_start;
     s32 i;
-    s32 c;
+    s32 remaining;
     s32 j;
-    long *p;
-    t = D_001DA050_00389620;
-    D_001D9BF4_00389620 = t;
-    t += 0x10;
-    D_001DA050_00389620 = t;
-    u = D_001D4BB4_00389620;
-    n = D_001D9C00;
-    D_001D4BB0_00389620 = u;
+    long *entry;
+    chain = D_001DA050_00389620;
+    D_001D9BF4_00389620 = chain;
+    chain += 0x10;
+    D_001DA050_00389620 = chain;
+    upload_start = D_001D4BB4_00389620;
+    entry_count = D_001D9C00;
+    D_001D4BB0_00389620 = upload_start;
     D_001D9BFC = 0;
-    if (n > 0) {
-        p = D_00226000_00389620;
-        for (c = n; c != 0; c--) {
-            *p = 0;
-            p += 2;
+    if (entry_count > 0) {
+        entry = D_00226000_00389620;
+        for (remaining = entry_count; remaining != 0; remaining--) {
+            *entry = 0;
+            entry += 2;
         }
     }
     D_001D58E0 = 0;
     D_001D58E8 = 0;
     D_001D58F0 = 0;
-    if (a == 0) {
+    if (keep_textures == 0) {
         for (i = 0; i < *(s32 *)(D_001D9EA0_00389620 + 0x44); i++) {
-            u16 *h = (u16 *)((i << 3) + D_001D9EAC_00389620 + 4);
-            if (*h >= (D_001A1ED0_00389620[1] >> 8)) {
-                *h = 0;
+            u16 *vram_address = (u16 *)((i << 3) + D_001D9EAC_00389620 + 4);
+            if (*vram_address >= (D_001A1ED0_00389620[1] >> 8)) {
+                *vram_address = 0;
             }
         }
         for (j = 0; j < *(s32 *)(D_001D9EA0_00389620 + 0x24); j++) {

@@ -165,21 +165,25 @@ extern Tab_00637EC8 D_001A5810;
 extern Net_00637EC8 D_001A5CD0;
 extern s32 D_002405D0;
 
-void func_L39_00637EC8(void *self, void *a1, void *a2, s32 a3, s32 a4, s32 a5, s32 a6) {
-    Self_00637EC8 *s = self;
-    V4_00637EC8 *pos = a1;
-    V4_00637EC8 *rot = a2;
+/* Places the multiplayer hero at a position (clamped into 2..1021 on each axis) and rotation and
+   resets his matrices, trails, camera and movement; new_state other than -1 is entered through
+   the hero's vtable. A local hero also sends the placement to the network on the first client
+   that may. */
+void func_L39_00637EC8(void *hero_ptr, void *position, void *rotation, s32 new_state, s32 reset_camera, s32 clear_pad, s32 extra) {
+    Self_00637EC8 *hero = hero_ptr;
+    V4_00637EC8 *pos = position;
+    V4_00637EC8 *rot = rotation;
     f32 save;
     Buf_00637EC8 buf;
     u8 *q;
     u32 r;
-    s32 eq;
+    s32 in_state_type_11;
 
-    if (s->b1A14 != 0 && s->w251C != 0) {
-        func_L39_0063D240(s, 1);
+    if (hero->b1A14 != 0 && hero->w251C != 0) {
+        func_L39_0063D240(hero, 1);
     }
-    if (a5 != 0) {
-        func_L01_004606A8(s->w2534);
+    if (clear_pad != 0) {
+        func_L01_004606A8(hero->w2534);
     }
     if (pos->x < 2.0f || pos->x > 1021.0f || pos->y < 2.0f || pos->y > 1021.0f ||
         pos->z < 2.0f || pos->z > 1021.0f) {
@@ -190,43 +194,43 @@ void func_L39_00637EC8(void *self, void *a1, void *a2, s32 a3, s32 a4, s32 a5, s
         if (pos->z < 2.0f) pos->z = 2.0f;
         if (pos->z > 1021.0f) pos->z = 1021.0f;
     }
-    s->vA0 = *pos;
-    s->p2524->v10 = *pos;
-    s->vB0 = *rot;
-    func_0038D328(&s->v20, &s->vB0);
-    func_0038D308(s->p2524->bC0, &s->vB0);
-    s->v1290 = s->v20;
-    s->f11E0 = s->vB0.z;
-    s->w1200 = 0;
-    if (s->v40.z < 0.866f) {
-        s->b1A06 = 1;
+    hero->vA0 = *pos;
+    hero->p2524->v10 = *pos;
+    hero->vB0 = *rot;
+    func_0038D328(&hero->v20, &hero->vB0);
+    func_0038D308(hero->p2524->bC0, &hero->vB0);
+    hero->v1290 = hero->v20;
+    hero->f11E0 = hero->vB0.z;
+    hero->w1200 = 0;
+    if (hero->v40.z < 0.866f) {
+        hero->b1A06 = 1;
     }
-    func_L39_00632180((u8 *)s, s->fE0, 1, 0.0f, 0.0f, 0.7f);
-    s->vt->f30(s);
-    func_L01_0044E740(s->b1630);
-    func_L01_0044E740(s->b1780);
-    s->h2DE = 1;
-    func_L39_00622288(s);
-    func_L39_0063EC78(s);
-    if (a3 != -1) {
-        s->vt->f34(s, a3, 1, 1, 1);
+    func_L39_00632180((u8 *)hero, hero->fE0, 1, 0.0f, 0.0f, 0.7f);
+    hero->vt->f30(hero);
+    func_L01_0044E740(hero->b1630);
+    func_L01_0044E740(hero->b1780);
+    hero->h2DE = 1;
+    func_L39_00622288(hero);
+    func_L39_0063EC78(hero);
+    if (new_state != -1) {
+        hero->vt->f34(hero, new_state, 1, 1, 1);
     }
-    func_L39_0062B670(s, s->p2524->b43, s->p2524->b41);
+    func_L39_0062B670(hero, hero->p2524->b43, hero->p2524->b41);
 
-    q = &s->b19E6;
+    q = &hero->b19E6;
     if (*q == 0) {
         r = 0;
     } else {
-        s32 n, k, m, i;
+        s32 n, k, msg, i;
         u8 *d;
         u32 x, y;
 
         n = *q;
         k = ((u32)q - n) & 7;
-        m = n + 1;
+        msg = n + 1;
         d = buf.b;
         for (i = 0; i < 40; i += 5) {
-            *d++ = D_L39_004997E0[m + ((k + i) & 7) * 255];
+            *d++ = D_L39_004997E0[msg + ((k + i) & 7) * 255];
         }
         x = buf.w[0] ^ (u32)q;
         y = buf.w[1] ^ x;
@@ -234,64 +238,65 @@ void func_L39_00637EC8(void *self, void *a1, void *a2, s32 a3, s32 a4, s32 a5, s
         buf.w[1] = y;
         r = y;
     }
-    eq = (r == 0x11);
-    if (eq) {
+    in_state_type_11 = (r == 0x11);
+    if (in_state_type_11) {
         D_L39_0024DE80.w450 = 1;
     } else {
         D_L39_0024DE80.w450 = 0;
     }
-    func_L39_00630548(s);
-    if (func_0038CF00(&s->vA0, &s->v260) < 1.0f) {
-        s->vA0 = s->v260;
+    func_L39_00630548(hero);
+    /* Keeps the earlier position when the new one is within 1 unit of it. */
+    if (func_0038CF00(&hero->vA0, &hero->v260) < 1.0f) {
+        hero->vA0 = hero->v260;
     }
     {
-        save = s->f12C0;
-        if (D_001A5810.bA4[s->w2544] == 1) {
-            s->f132C = 2.0f;
+        save = hero->f12C0;
+        if (D_001A5810.bA4[hero->w2544] == 1) {
+            hero->f132C = 2.0f;
         } else {
-            s->f132C = 1.15f;
+            hero->f132C = 1.15f;
         }
-        func_0038CF68(&buf.v, &s->v40, s->f132C);
-        vec_add_ab(&buf.v, &buf.v, &s->vA0);
-        func_L01_00412E70(s->b11A0, &buf.v, s->vB0.z, 0.0f, s->w424);
-        if (s->b1A14 != 0) {
-            s->w12CC = s->b24C9;
+        func_0038CF68(&buf.v, &hero->v40, hero->f132C);
+        vec_add_ab(&buf.v, &buf.v, &hero->vA0);
+        func_L01_00412E70(hero->b11A0, &buf.v, hero->vB0.z, 0.0f, hero->w424);
+        if (hero->b1A14 != 0) {
+            hero->w12CC = hero->b24C9;
         } else {
-            s->w12CC = 0;
+            hero->w12CC = 0;
         }
-        s->w1334 = 0;
-        s->w12D8 = s->w2544;
-        if (s->v40.z > 0.99f) {
-            s->h1280 |= 2;
+        hero->w1334 = 0;
+        hero->w12D8 = hero->w2544;
+        if (hero->v40.z > 0.99f) {
+            hero->h1280 |= 2;
         } else {
-            s->h1280 &= ~2;
+            hero->h1280 &= ~2;
         }
-        func_L01_00412FE0(s->b11A0, &buf.v, s->vB0.z, 0.0f);
+        func_L01_00412FE0(hero->b11A0, &buf.v, hero->vB0.z, 0.0f);
     }
-    func_L39_00646B98(s);
-    s->p2530->w458 = 1;
-    s->f12C0 = save;
-    if (a4 != 0 && s->b1A14 != 0) {
-        func_L39_0057B4C0(s->p2530->p50->w94, 1);
+    func_L39_00646B98(hero);
+    hero->p2530->w458 = 1;
+    hero->f12C0 = save;
+    if (reset_camera != 0 && hero->b1A14 != 0) {
+        func_L39_0057B4C0(hero->p2530->p50->w94, 1);
     }
-    func_L39_005AC128(s->p2524);
-    if (s->b1A14 != 0) {
-        Msg_00637EC8 m;
+    func_L39_005AC128(hero->p2524);
+    if (hero->b1A14 != 0) {
+        Msg_00637EC8 msg;
 
-        m.b0 = s->w2544;
-        func_0038CC88(m.pos, pos, 12);
-        func_0038CC88(m.rot, rot, 12);
-        m.b2 = a5;
-        m.h1C = a3;
-        m.b1E = a6;
-        m.b1 = s->b1A15;
-        m.b3 = s->b44ED;
+        msg.b0 = hero->w2544;
+        func_0038CC88(msg.pos, pos, 12);
+        func_0038CC88(msg.rot, rot, 12);
+        msg.b2 = clear_pad;
+        msg.h1C = new_state;
+        msg.b1E = extra;
+        msg.b1 = hero->b1A15;
+        msg.b3 = hero->b44ED;
         if (D_001A5CD0.w170 == 0) {
-            func_0014AD08(D_001A5CD0.b7D4 | 0x40, D_001A5CD0.w4, -1, D_002405D0, 0x20, &m);
+            func_0014AD08(D_001A5CD0.b7D4 | 0x40, D_001A5CD0.w4, -1, D_002405D0, 0x20, &msg);
         }
-        s->f2538 = s->vA0.x;
-        s->f253C = s->vA0.y;
-        s->f2540 = s->vA0.z;
+        hero->f2538 = hero->vA0.x;
+        hero->f253C = hero->vA0.y;
+        hero->f2540 = hero->vA0.z;
     }
 }
 /* localdecomp:end func_L39_00637EC8 */

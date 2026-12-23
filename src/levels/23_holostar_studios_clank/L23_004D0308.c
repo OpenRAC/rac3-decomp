@@ -45,7 +45,9 @@ extern f32 func_0038CF38(void *, void *);
 extern void func_003C4138(f32 *, f32, f32);
 extern void func_L01_004482A0(f32 *, f32 *, f32, f32, f32, f32);
 
-void func_L23_004D0308(s32 arg0)
+/* Sets the target sizes of the hero's collision shape for the body and state, then eases the
+   current values toward them. A nonzero `snap` snaps to the targets at once. */
+void func_L23_004D0308(s32 snap)
 {
     switch (D_1A4BE0.vehicle_mode) {
     case 0:
@@ -87,7 +89,7 @@ void func_L23_004D0308(s32 arg0)
     } else if (D_1A4BE0.move_state == 80) {
         D_1A4BE0.radius_target = 0.5f;
     }
-    if (arg0) {
+    if (snap) {
         D_1A4BE0.top = D_1A4BE0.top_target;
         D_1A4BE0.bottom = D_1A4BE0.bottom_target;
         D_1A4BE0.radius = D_1A4BE0.radius_target;

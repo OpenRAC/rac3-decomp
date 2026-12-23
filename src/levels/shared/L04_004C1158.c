@@ -5,50 +5,53 @@ typedef struct O_004C1158 { u8 p0[0x20]; u8 f20; u8 p21[0x74]; u8 f95; } O_004C1
 typedef s32 (*F_004C1158)(O_004C1158 *);
 typedef struct { u8 p0[4]; F_004C1158 *f4; u8 p8[4]; F_004C1158 *fC; s32 f10; } T_004C1158;
 
-s32 func_L04_004C1158(O_004C1158 *o, T_004C1158 *t) {
-    s32 i = 0;
-    s32 r = 0;
+/* Runs a table-driven class for one frame: the handler for the AI mode (byte +0x95), then the
+   handler for the state (byte +0x20). Handlers return 2 to run again, 3 to restart with the next
+   pass, 4 or 5 to stop with result 1 or 0. At most the table's limit of passes run. */
+s32 func_L04_004C1158(O_004C1158 *moby, T_004C1158 *table) {
+    s32 passes = 0;
+    s32 result = 0;
 
-    while (i < t->f10) {
-        if (t->f4 != 0 && t->f4[o->f95] != 0) {
-            while (i < t->f10) {
-                r = t->f4[o->f95](o);
-                switch (r) {
+    while (passes < table->f10) {
+        if (table->f4 != 0 && table->f4[moby->f95] != 0) {
+            while (passes < table->f10) {
+                result = table->f4[moby->f95](moby);
+                switch (result) {
                 case 4:
                     return 1;
                 case 5:
                     return 0;
                 case 2:
-                    i++;
+                    passes++;
                     continue;
                 }
                 break;
             }
-            if (r == 3) {
-                i++;
+            if (result == 3) {
+                passes++;
                 continue;
             }
         }
-        if (t->fC == 0 || t->fC[o->f20] == 0) {
+        if (table->fC == 0 || table->fC[moby->f20] == 0) {
             return 1;
         }
-        while (i < t->f10) {
-            r = t->fC[o->f20](o);
-            switch (r) {
+        while (passes < table->f10) {
+            result = table->fC[moby->f20](moby);
+            switch (result) {
             case 4:
                 return 1;
             case 5:
                 return 0;
             case 2:
-                i++;
+                passes++;
                 continue;
             }
             break;
         }
-        if (r != 3) {
+        if (result != 3) {
             break;
         }
-        i++;
+        passes++;
     }
     return 1;
 }

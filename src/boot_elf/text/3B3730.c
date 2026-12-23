@@ -57,11 +57,13 @@ extern void func_003B3D90(void);
 /* localdecomp:start func_003B3730 */
 extern s32 D_001D888C;
 extern s8 D_001D9FA0[];
+/* Front-end task 4: flags a re-check of the memory card and sets D_001D9FA0, requests screen 4,
+   then finishes on the next frame. */
 void func_003B3730(void) {
-    s32 temp_3;
+    s32 step;
 
-    temp_3 = D_001D888C;
-    switch (temp_3) {                               /* irregular */
+    step = D_001D888C;
+    switch (step) {                               /* irregular */
     case 0:
         func_0039C250();
         D_001D9FA0[0] = 1;

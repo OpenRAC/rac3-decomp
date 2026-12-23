@@ -17,52 +17,56 @@ extern void func_0038D000(void *, void *, void *);
 extern void func_0038CF68(void *, void *, f32);
 extern void func_0038B4D0(s32, s32, s32, s32, s32, s32, s32, s32, long, long);
 
-void func_L09_00317890(u8 *a0, s32 mode, void *a2, void *a3, long a4) {
-    vu0_v4 d;
-    vu0_v4 e;
-    vu0_v4 g;
-    f32 k;
-    f32 len;
+/* Draws one radar blip for a moby. Its offset from the hero is flattened against the up vector
+   and turned by the radar matrix; the distance, clamped to 8 to 64 units, sets how far from the
+   radar's center it lands. The kind picks the color, and for kinds other than 1 the size also
+   follows the damage record. */
+void func_L09_00317890(u8 *moby, s32 kind, void *up_vector, void *radar_matrix, long texture) {
+    vu0_v4 offset;
+    vu0_v4 vertical;
+    vu0_v4 screen_pos;
+    f32 half_size;
+    f32 distance;
     f32 s;
-    u8 *p;
+    u8 *damage_record;
 
-    k = 0.009f;
-    if (mode != 1) {
-        k = 0.0065f;
-        p = func_00382348(a0);
-        if (p != 0) {
-            switch (p[8]) {
+    half_size = 0.009f;
+    if (kind != 1) {
+        half_size = 0.0065f;
+        damage_record = func_00382348(moby);
+        if (damage_record != 0) {
+            switch (damage_record[8]) {
             case 0:
-                k = 0.004f;
+                half_size = 0.004f;
                 break;
             case 2:
-                k = 0.009f;
+                half_size = 0.009f;
                 break;
             case 3:
-                k = 0.0115f;
+                half_size = 0.0115f;
                 break;
             }
         }
-        if (mode == 3) {
-            k += 0.001f;
+        if (kind == 3) {
+            half_size += 0.001f;
         }
     }
-    vec_sub_ab(&d, a0 + 0x10, D_001A4C60);
-    s = func_0038CE68(&d, a2);
-    func_0038CE20(&e, a2, s);
-    vec_sub_ab(&d, &d, &e);
-    len = func_0038CEA8(&d);
-    if (len > 64.0f) {
-        len = 64.0f;
-    } else if (len < 8.0f) {
-        len = 8.0f;
+    vec_sub_ab(&offset, moby + 0x10, D_001A4C60);
+    s = func_0038CE68(&offset, up_vector);
+    func_0038CE20(&vertical, up_vector, s);
+    vec_sub_ab(&offset, &offset, &vertical);
+    distance = func_0038CEA8(&offset);
+    if (distance > 64.0f) {
+        distance = 64.0f;
+    } else if (distance < 8.0f) {
+        distance = 8.0f;
     }
-    s = len * 0.015625f;
-    func_0038D000(&d, &d, a3);
-    func_0038CF68(&g, &d, s * 0.085f);
-    g.x = g.x + 0.865f - k;
-    g.y = g.y * 1.25f + 0.84f - k;
-    func_0038B4D0((s32)(g.x * D_001DC098), (s32)(g.y * D_001DC09C), (s32)((k + k) * D_001DC098), (s32)((k + k) * D_001DC09C), 0, 0, 16, 16, D_001DC718[mode], a4);
+    s = distance * 0.015625f;
+    func_0038D000(&offset, &offset, radar_matrix);
+    func_0038CF68(&screen_pos, &offset, s * 0.085f);
+    screen_pos.x = screen_pos.x + 0.865f - half_size;
+    screen_pos.y = screen_pos.y * 1.25f + 0.84f - half_size;
+    func_0038B4D0((s32)(screen_pos.x * D_001DC098), (s32)(screen_pos.y * D_001DC09C), (s32)((half_size + half_size) * D_001DC098), (s32)((half_size + half_size) * D_001DC09C), 0, 0, 16, 16, D_001DC718[kind], texture);
 }
 /* localdecomp:end func_L09_00317890 */
 
@@ -85,34 +89,36 @@ extern void func_0038D000(void *, void *, void *);
 extern void func_0038CF68(void *, void *, f32);
 extern void func_0038B4D0(s32, s32, s32, s32, s32, s32, s32, s32, long, long);
 
-void func_L09_00317B20(void *axis, void *up, long color) {
-    vu0_v4 d;
-    vu0_v4 p;
-    vu0_v4 o;
-    f32 dot;
-    f32 len;
+/* Draws the radar blip of a fixed world point (D_001DC730), placed like a moby's blip. The
+   blip's x is mirrored when D_001D5477 is set, probably mirror mode. */
+void func_L09_00317B20(void *up_vector, void *radar_matrix, long texture) {
+    vu0_v4 offset;
+    vu0_v4 vertical;
+    vu0_v4 screen_pos;
+    f32 height;
+    f32 distance;
     f32 s;
-    f32 r = 0.0115f;
+    f32 half_size = 0.0115f;
 
-    vec_sub_ba(&d, &D_001DC730, D_001A4C60);
-    dot = func_0038CE68(&d, axis);
-    func_0038CE20(&p, axis, dot);
-    vec_sub_ab(&d, &d, &p);
-    len = func_0038CEA8(&d);
-    if (len > 64.0f) {
-        len = 64.0f;
-    } else if (len < 8.0f) {
-        len = 8.0f;
+    vec_sub_ba(&offset, &D_001DC730, D_001A4C60);
+    height = func_0038CE68(&offset, up_vector);
+    func_0038CE20(&vertical, up_vector, height);
+    vec_sub_ab(&offset, &offset, &vertical);
+    distance = func_0038CEA8(&offset);
+    if (distance > 64.0f) {
+        distance = 64.0f;
+    } else if (distance < 8.0f) {
+        distance = 8.0f;
     }
-    s = len * 0.015625f;
-    func_0038D000(&d, &d, up);
-    func_0038CF68(&o, &d, s * 0.085f);
+    s = distance * 0.015625f;
+    func_0038D000(&offset, &offset, radar_matrix);
+    func_0038CF68(&screen_pos, &offset, s * 0.085f);
     if (D_001D5477) {
-        o.x = -o.x;
+        screen_pos.x = -screen_pos.x;
     }
-    o.x = o.x + 0.865f - r;
-    o.y = o.y * 1.25f + 0.84f - r;
-    func_0038B4D0((s32)(o.x * D_001DC098), (s32)(o.y * D_001DC09C), (s32)(r * 2.0f * D_001DC098),
-                  (s32)(r * 2.0f * D_001DC09C), 0, 0, 0x10, 0x10, D_001DC720, color);
+    screen_pos.x = screen_pos.x + 0.865f - half_size;
+    screen_pos.y = screen_pos.y * 1.25f + 0.84f - half_size;
+    func_0038B4D0((s32)(screen_pos.x * D_001DC098), (s32)(screen_pos.y * D_001DC09C), (s32)(half_size * 2.0f * D_001DC098),
+                  (s32)(half_size * 2.0f * D_001DC09C), 0, 0, 0x10, 0x10, D_001DC720, texture);
 }
 /* localdecomp:end func_L09_00317B20 */

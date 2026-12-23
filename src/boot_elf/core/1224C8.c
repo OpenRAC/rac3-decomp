@@ -237,16 +237,17 @@ extern int func_001223B8();
 LINKER_REMNANT("asm/boot_elf/remnants", func_001224C8);
 
 /* localdecomp:start func_001224D0 */
-typedef struct U_1224D0 { s32 x0; u8 pad[0x34]; struct U_1224D0 *x38; } U_1224D0;
-typedef struct T_1224D0 { u8 pad[8]; U_1224D0 *x8; u8 pad2[8]; struct T_1224D0 *x14; } T_1224D0;
-typedef struct { u8 pad[0x28]; T_1224D0 *x28; } S_1224D0;
-U_1224D0 *func_001224D0(s32 key, S_1224D0 *p) {
-    T_1224D0 *t;
-    U_1224D0 *u;
-    for (t = p->x28; t != 0; t = t->x14) {
-        for (u = t->x8; u != 0; u = u->x38) {
-            if (u->x0 == key) {
-                return u;
+typedef struct U_1224D0 { s32 sid; u8 pad[0x34]; struct U_1224D0 *next; } U_1224D0;
+typedef struct T_1224D0 { u8 pad[8]; U_1224D0 *servers; u8 pad2[8]; struct T_1224D0 *next; } T_1224D0;
+typedef struct { u8 pad[0x28]; T_1224D0 *queues; } S_1224D0;
+/* Searches every RPC data queue for the server with the given service id and returns it, or 0. */
+U_1224D0 *func_001224D0(s32 service_id, S_1224D0 *rpc_data) {
+    T_1224D0 *queue;
+    U_1224D0 *server;
+    for (queue = rpc_data->queues; queue != 0; queue = queue->next) {
+        for (server = queue->servers; server != 0; server = server->next) {
+            if (server->sid == service_id) {
+                return server;
             }
         }
     }
@@ -256,13 +257,15 @@ U_1224D0 *func_001224D0(s32 key, S_1224D0 *p) {
 
 /* localdecomp:start func_00122520 */
 extern s32 func_00121DB0(s32, s32, s32, s32, s32, s32);
-s32 func_00122520(s32 a, s32 b, s32 c, s32 d) {
-    s32 r;
-    if (func_00121DB0(0x80000008, d, 0x40, 0, 0, 0) != 0) {
-        r = 0;
+/* Alarm callback that retries sending a bind reply. Returns 0 once it is sent, or 0x800 to run
+   again after that delay. */
+s32 func_00122520(s32 a, s32 b, s32 c, s32 reply) {
+    s32 result;
+    if (func_00121DB0(0x80000008, reply, 0x40, 0, 0, 0) != 0) {
+        result = 0;
     } else {
-        r = 0x800;
+        result = 0x800;
     }
-    return r;
+    return result;
 }
 /* localdecomp:end func_00122520 */

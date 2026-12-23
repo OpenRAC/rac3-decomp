@@ -7,15 +7,15 @@ typedef int u128_t __attribute__((mode(TI)));
 
 typedef struct {
     f32 x, y, z;
-    f32 fC;
-    u8 b10;
-    u8 b11;
-    u8 b12;
-    u8 b13;
-    f32 f14;
-    f32 f18;
-    s16 h1C;
-    s16 h1E;
+    f32 up_accel;
+    u8 spin;
+    u8 red;
+    u8 green;
+    u8 blue;
+    f32 size_step;
+    f32 damping;
+    s16 total_life;
+    s16 alpha;
 } D_005CC9B0;
 
 typedef struct {
@@ -35,38 +35,41 @@ extern void func_L39_005FFB48(void *, void *);
 extern void func_L39_005BC330(void *, void *, s32);
 extern void func_0038CE20(void *, void *, f32);
 
-void func_L39_005CC9B0(P_005CC9B0 *p) {
-    D_005CC9B0 *d;
-    vu0_v4 v;
-    vu0_v4 t;
-    f32 a;
+/* Updates a type 44 particle: fades its alpha over its life, moves it, accelerates it along the
+   up direction, damps its velocity, and advances its roll and size. Frees it when its lifetime
+   ends. */
+void func_L39_005CC9B0(P_005CC9B0 *particle) {
+    D_005CC9B0 *data;
+    vu0_v4 velocity;
+    vu0_v4 up;
+    f32 life_frac;
 
-    if (func_0038CB00(&p->h0A)) {
-        func_003CD250(p);
+    if (func_0038CB00(&particle->h0A)) {
+        func_003CD250(particle);
         return;
     }
-    d = &p->d;
-    a = (f32)p->h0A / (f32)d->h1C;
-    v.x = d->x;
-    v.w = 0.0f;
-    p->color = ((s32)(d->h1E * a) << 24) | (d->b13 << 16) | (d->b12 << 8) | d->b11;
-    v.y = d->y;
-    v.z = d->z;
-    vec_add_ab(&p->pos, &p->pos, &v);
-    if (p->pos.w != 0.0f) {
-        if (p->pos.w == 2.0f) {
-            func_L39_005FFB48(&p->pos, &p->pos);
+    data = &particle->d;
+    life_frac = (f32)particle->h0A / (f32)data->total_life;
+    velocity.x = data->x;
+    velocity.w = 0.0f;
+    particle->color = ((s32)(data->alpha * life_frac) << 24) | (data->blue << 16) | (data->green << 8) | data->red;
+    velocity.y = data->y;
+    velocity.z = data->z;
+    vec_add_ab(&particle->pos, &particle->pos, &velocity);
+    if (particle->pos.w != 0.0f) {
+        if (particle->pos.w == 2.0f) {
+            func_L39_005FFB48(&particle->pos, &particle->pos);
         }
-        p->pos.w = 2.0f;
+        particle->pos.w = 2.0f;
     }
-    func_L39_005BC330(&p->pos, &t, 0);
-    func_0038CE20(&t, &t, d->fC);
-    vec_add_ab(&v, &v, &t);
-    func_0038CE20(&v, &v, d->f18);
-    d->x = v.x;
-    d->y = v.y;
-    d->z = v.z;
-    p->b8 += d->b10;
-    p->fC += d->f14;
+    func_L39_005BC330(&particle->pos, &up, 0);
+    func_0038CE20(&up, &up, data->up_accel);
+    vec_add_ab(&velocity, &velocity, &up);
+    func_0038CE20(&velocity, &velocity, data->damping);
+    data->x = velocity.x;
+    data->y = velocity.y;
+    data->z = velocity.z;
+    particle->b8 += data->spin;
+    particle->fC += data->size_step;
 }
 /* localdecomp:end func_L39_005CC9B0 */

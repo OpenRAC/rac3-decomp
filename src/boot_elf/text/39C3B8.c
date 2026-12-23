@@ -279,6 +279,8 @@ extern void func_0039E9C0();
 
 /* localdecomp:start func_0039C3B8 */
 extern F_4CEC D_001D4CEC_f;
+/* Sets bit 5 of the flags D_001D4CEC, probably the memory card menu's request to leave the
+   current screen. */
 void func_0039C3B8(void) {
     D_001D4CEC_f.b5 = 1;
 }
@@ -286,6 +288,7 @@ void func_0039C3B8(void) {
 
 /* localdecomp:start func_0039C3D0 */
 extern F_4CEC D_001D4CEC_f;
+/* Clears bits 1, 2, 3, 4 and 12 of the memory card menu flags D_001D4CEC. */
 void func_0039C3D0(void) {
     D_001D4CEC_f.b1 = 0;
     D_001D4CEC_f.b2 = 0;
@@ -297,6 +300,7 @@ void func_0039C3D0(void) {
 
 /* localdecomp:start func_0039C408 */
 extern F_4CEC D_001D4CEC_f;
+/* Clears bits 5 and 13 of the memory card menu flags D_001D4CEC. */
 void func_0039C408(void) {
     D_001D4CEC_f.b5 = 0;
     D_001D4CEC_f.b13 = 0;
@@ -305,6 +309,7 @@ void func_0039C408(void) {
 
 extern s32 D_001D4CEC[];
 /* localdecomp:start func_0039C428 */
+/* Returns bit 6 of the memory card menu flags D_001D4CEC as 0 or 1. */
 s32 func_0039C428(void) {
     return (D_001D4CEC[0] >> 6) & 1;
 }
@@ -312,6 +317,7 @@ s32 func_0039C428(void) {
 
 /* localdecomp:start func_0039C440 */
 extern F_4CEC D_001D4CEC_f;
+/* Clears bit 6 of the memory card menu flags D_001D4CEC. */
 void func_0039C440(void) {
     D_001D4CEC_f.b6 = 0;
 }

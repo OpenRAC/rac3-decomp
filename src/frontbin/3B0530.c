@@ -11,30 +11,33 @@ extern void (*D_00226A00[])(s32);
 
 /* localdecomp:start func_003B0530 */
 extern s32 func_003B06A8();
-s32 func_003B0530(void *ctx, s32 p, s32 a, s32 q, s32 d, s32 r, s32 b, s32 s, s32 c) {
-    s32 over;
-    s32 len;
-    if (a + d < b + c) {
-        over = b + c - (a + d);
-        if (c <= over) {
-            b -= over - c;
-            c = 0;
+/* Copies two source spans (r of b bytes and s of c bytes) into two destination spans (p of a
+   bytes and q of d bytes), trimming the sources when they do not fit. Returns the number of
+   bytes copied. */
+s32 func_003B0530(void *ctx, s32 dest0, s32 dest0_size, s32 dest1, s32 dest1_size, s32 src0, s32 src0_size, s32 src1, s32 src1_size) {
+    s32 excess;
+    s32 room_left;
+    if (dest0_size + dest1_size < src0_size + src1_size) {
+        excess = src0_size + src1_size - (dest0_size + dest1_size);
+        if (src1_size <= excess) {
+            src0_size -= excess - src1_size;
+            src1_size = 0;
         } else {
-            c -= over;
+            src1_size -= excess;
         }
     }
-    if (a <= b) {
-        func_003B06A8(ctx, p, r, a);
-        func_003B06A8(ctx, q, r + a, b - a);
-        func_003B06A8(ctx, q + b - a, s, c);
-    } else if ((len = a - b) <= c) {
-        func_003B06A8(ctx, p, r, b);
-        func_003B06A8(ctx, p + b, s, len);
-        func_003B06A8(ctx, q, s + a - b, c - len);
+    if (dest0_size <= src0_size) {
+        func_003B06A8(ctx, dest0, src0, dest0_size);
+        func_003B06A8(ctx, dest1, src0 + dest0_size, src0_size - dest0_size);
+        func_003B06A8(ctx, dest1 + src0_size - dest0_size, src1, src1_size);
+    } else if ((room_left = dest0_size - src0_size) <= src1_size) {
+        func_003B06A8(ctx, dest0, src0, src0_size);
+        func_003B06A8(ctx, dest0 + src0_size, src1, room_left);
+        func_003B06A8(ctx, dest1, src1 + dest0_size - src0_size, src1_size - room_left);
     } else {
-        func_003B06A8(ctx, p, r, b);
-        func_003B06A8(ctx, p + b, s, c);
+        func_003B06A8(ctx, dest0, src0, src0_size);
+        func_003B06A8(ctx, dest0 + src0_size, src1, src1_size);
     }
-    return b + c;
+    return src0_size + src1_size;
 }
 /* localdecomp:end func_003B0530 */

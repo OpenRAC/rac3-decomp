@@ -1,12 +1,14 @@
 #include "common.h"
 
 /* localdecomp:start func_L39_00531640 */
-s32 func_L39_00531640(s32 a0) {
-    s32 p = *(s32 *)(*(s32 *)(*(s32 *)(a0 + 104) + 1744) + 728);
-    s32 r = 0;
-    if (p != 0) {
-        r = *(u8 *)(p + 6676) != 0;
+/* Returns 1 when the moby's vehicle has a driver whose byte 0x1A14 is set (probably a local
+   player), else 0. */
+s32 func_L39_00531640(s32 moby) {
+    s32 driver = *(s32 *)(*(s32 *)(*(s32 *)(moby + 104) + 1744) + 728);
+    s32 result = 0;
+    if (driver != 0) {
+        result = *(u8 *)(driver + 6676) != 0;
     }
-    return r;
+    return result;
 }
 /* localdecomp:end func_L39_00531640 */

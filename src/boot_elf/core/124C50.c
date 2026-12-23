@@ -20,14 +20,17 @@ extern s32 func_001249F0(void);
 /* localdecomp:start func_00124C50 */
 extern void func_0011EED0(s32 *);
 extern void func_0011EEC0(s32 *);
+/* Returns whether the kernel needs patching: writes 1 into bits 13 to 15 of the system
+   configuration word, reads it back and restores the original. A true result means the field did
+   not keep the value. */
 s32 func_00124C50(void) {
-    s32 a;
-    u32 b;
-    func_0011EED0(&a);
-    b = (a & 0xFFFF1FFF) | 0x2000;
-    func_0011EEC0(&b);
-    func_0011EED0(&b);
-    func_0011EEC0(&a);
-    return ((b >> 13) & 7) == 0;
+    s32 original_config;
+    u32 test_config;
+    func_0011EED0(&original_config);
+    test_config = (original_config & 0xFFFF1FFF) | 0x2000;
+    func_0011EEC0(&test_config);
+    func_0011EED0(&test_config);
+    func_0011EEC0(&original_config);
+    return ((test_config >> 13) & 7) == 0;
 }
 /* localdecomp:end func_00124C50 */

@@ -6,8 +6,9 @@ typedef struct {
 } Ent1120;
 extern Ent1120 D_L04_001E2840[];
 
-void func_L04_003FDF80(s32 i) {
-    u8 *e = (u8 *)&D_L04_001E2840[i];
-    (*(u8 **)(e + 80))[136] = 1;
+/* Sets the flag byte at +0x88 of a viewport's current camera. */
+void func_L04_003FDF80(s32 viewport) {
+    u8 *camera_state = (u8 *)&D_L04_001E2840[viewport];
+    (*(u8 **)(camera_state + 80))[136] = 1;
 }
 /* localdecomp:end func_L04_003FDF80 */

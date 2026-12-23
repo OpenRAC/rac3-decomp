@@ -115,14 +115,17 @@ extern s32 func_L01_00452818(void);
 extern s32 func_L01_00435FC8(s32 a0);
 extern s32 func_00381FF0(s32);
 
+/* Builds the vendor's Ship Upgrades list from the 38-entry upgrade table, keeping the entries
+   whose skill point requirement is met. An owned upgrade costs 0, and each row records whether
+   it matches the current ship configuration. */
 void func_L01_004BB330(void) {
-    s32 v;
+    s32 skill_points;
     s32 i;
 
-    v = func_L01_00452818();
+    skill_points = func_L01_00452818();
     D_L01_002446C0_004BB330.count = 0;
     for (i = 0; i < 38; i++) {
-        if (v < D_L01_002BD300[i].f14) {
+        if (skill_points < D_L01_002BD300[i].f14) {
             continue;
         }
         D_L01_002446C0_004BB330.e[D_L01_002446C0_004BB330.count].f4 = D_L01_002BD300[i].f18;

@@ -61,13 +61,15 @@ extern void func_L01_003B31B8(void *a0, u8 *a1);
 extern void func_L01_003B3098(u8 *m);
 extern void func_L01_003B54C0(Moby_003B3CC0 *m, s32 value);
 
-void func_L01_003B41E0(void *a0, s32 *a1) {
-    u8 *p = D_L01_001E001C_003B41E0[0] + (*a1 << 8);
-    func_L01_003B31B8(a0, p);
-    if (*(s16 *)(p + 0xAA) == 0x19E4) {
-        func_L01_003B54C0((Moby_003B3CC0 *)p, 1);
+/* Advances after a successful round: ends it, then starts the next round, or, if the next moby
+   is the class 0x19E4 end moby, reports success to it. */
+void func_L01_003B41E0(void *moby, s32 *vars) {
+    u8 *next_round = D_L01_001E001C_003B41E0[0] + (*vars << 8);
+    func_L01_003B31B8(moby, next_round);
+    if (*(s16 *)(next_round + 0xAA) == 0x19E4) {
+        func_L01_003B54C0((Moby_003B3CC0 *)next_round, 1);
     } else {
-        func_L01_003B3098(p);
+        func_L01_003B3098(next_round);
     }
 }
 /* localdecomp:end func_L01_003B41E0 */
@@ -78,14 +80,16 @@ __asm__(".extern D_L01_001E001C_003B4240, 16");
 extern void func_L01_003B31B8(void *a0, u8 *a1);
 extern void func_L01_003B54C0(Moby_003B3CC0 *m, s32 value);
 
-void func_L01_003B4240(u8 *a0, u8 *a1) {
-    u8 *p;
-    func_L01_003B31B8(a0, 0);
-    p = D_L01_001E001C_003B4240 + (*(s32 *)a1 << 8);
-    while (*(s16 *)(p + 170) != 6628) {
-        p = D_L01_001E001C_003B4240 + (**(s32 **)(p + 104) << 8);
+/* Fails the challenge: ends the current round, follows the chain to the class 0x19E4 end moby
+   and reports failure to it. */
+void func_L01_003B4240(u8 *moby, u8 *vars) {
+    u8 *link;
+    func_L01_003B31B8(moby, 0);
+    link = D_L01_001E001C_003B4240 + (*(s32 *)vars << 8);
+    while (*(s16 *)(link + 170) != 6628) {
+        link = D_L01_001E001C_003B4240 + (**(s32 **)(link + 104) << 8);
     }
-    func_L01_003B54C0((Moby_003B3CC0 *)p, 0);
+    func_L01_003B54C0((Moby_003B3CC0 *)link, 0);
 }
 /* localdecomp:end func_L01_003B4240 */
 
@@ -98,11 +102,12 @@ extern s32 D_L01_001DE63C;
 extern s32 D_L01_001DE640;
 extern s32 D_L01_001DE644;
 extern s32 D_L01_001DE648;
-void func_L01_003B42C8(s32 a0, s32 a1, s32 a2, s32 a3) {
-    D_L01_001DE638 = a0;
-    D_L01_001DE63C = a1;
-    D_L01_001DE640 = a2;
-    D_L01_001DE644 = a3;
+/* Queues a challenge message (text and three arguments) and stamps it with the current frame. */
+void func_L01_003B42C8(s32 text_id, s32 amount, s32 item, s32 extra_phrase) {
+    D_L01_001DE638 = text_id;
+    D_L01_001DE63C = amount;
+    D_L01_001DE640 = item;
+    D_L01_001DE644 = extra_phrase;
     D_L01_001DE648 = D_L01_001DFB40[0];
 }
 /* localdecomp:end func_L01_003B42C8 */

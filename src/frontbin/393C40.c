@@ -113,19 +113,22 @@ static __inline__ T_00393C40 *info_00393C40(s32 id) {
     return &D_001DAA40_00393C40[D_001425C0[id]];
 }
 
-void func_00393C40(O_00393C40 *o) {
+/* Updates the quick-select ring each frame: switches to the second ring on request, lets the
+   stick or d-pad choose a slot (nudging off empty ones), preloads the chosen gadget and, once
+   the button is released, equips it and closes the widget. */
+void func_00393C40(O_00393C40 *ring) {
     s32 active;
-    u8 *st;
-    u8 *st0;
-    s32 old;
-    s32 dir;
-    s32 sel;
+    u8 *fade;
+    u8 *fade_start;
+    s32 old_selection;
+    s32 nudge;
+    s32 current;
     s32 id;
     s32 t;
-    f32 x;
-    f32 y;
-    f32 len;
-    f32 a;
+    f32 stick_x;
+    f32 stick_y;
+    f32 stick_length;
+    f32 stick_angle;
 
     if (D_0031D050[0] != 0) {
         return;
@@ -143,7 +146,7 @@ void func_00393C40(O_00393C40 *o) {
             active = 0;
         }
     }
-    st0 = o->st;
+    fade_start = ring->st;
     if (active && D_001D5C78_00393C40 != 0) {
         void *p = (u8 *)D_001D5C78_00393C40 + 0x21548;
         func_003AEB48(p, func_003E3DF0() ? D_001D5C98 : 2);
@@ -161,104 +164,104 @@ void func_00393C40(O_00393C40 *o) {
     }
     t = D_001D5D5C;
     D_001D5D5C = (--t < 0) ? 0 : t;
-    o->f7C = 0x96;
-    o->f6C = 0x18;
+    ring->f7C = 0x96;
+    ring->f6C = 0x18;
     if (func_0038CB00(D_001A745E_00393C40) && D_00143950_b_00393C40.bB6 == 0) {
         D_001D52FC_00393C40->f1CC = 2;
     }
-    x = D_001D52FC_00393C40->x;
-    y = D_001D52FC_00393C40->y;
-    len = sqrt_asm(x * x + y * y);
-    if (len != 0.0f) {
-        x /= len;
-        y /= len;
+    stick_x = D_001D52FC_00393C40->x;
+    stick_y = D_001D52FC_00393C40->y;
+    stick_length = sqrt_asm(stick_x * stick_x + stick_y * stick_y);
+    if (stick_length != 0.0f) {
+        stick_x /= stick_length;
+        stick_y /= stick_length;
     }
-    a = func_0038D160(x, y);
-    if ((o->timer >> 24) == 0) {
-        if ((D_001D52FC_00393C40->held & 0xF000) || len < 0.5f || --o->timer == -1) {
-            o->sel = -1;
-            o->timer = 0x10000FF;
+    stick_angle = func_0038D160(stick_x, stick_y);
+    if ((ring->timer >> 24) == 0) {
+        if ((D_001D52FC_00393C40->held & 0xF000) || stick_length < 0.5f || --ring->timer == -1) {
+            ring->sel = -1;
+            ring->timer = 0x10000FF;
         }
     }
-    dir = 0;
-    old = o->sel;
-    if ((o->timer >> 24) == 1 && (D_001D52FC_00393C40->pressed & 0x10) && active) {
+    nudge = 0;
+    old_selection = ring->sel;
+    if ((ring->timer >> 24) == 1 && (D_001D52FC_00393C40->pressed & 0x10) && active) {
         Pad_00393C40 *pad = D_001D52FC_00393C40;
         Row_00393C40 *row;
-        if (0.9f < len) {
-            f32 n = (f32)D_001D9EE8_00393C40;
-            f32 b = a + 3.1415927f + 3.1415927f + 1.5707964f + 3.1415927f / n;
-            f32 pos = b * (n / 6.2831855f);
-            f32 c = (f32)old * 6.2831855f / n - 3.1415927f;
-            if (old == -1 || 0.58904862f < func_0038DBA0(c, func_0038DB00(a, 1.5707964f))) {
-                s32 i = (s32)pos;
-                s32 m = i % D_001D9EE8_00393C40;
-                if ((m ^ 1) & 1) {
-                    f32 frac = pos - (f32)i;
-                    if (0.8f < frac) {
-                        m++;
-                    } else if (frac < 0.2f) {
-                        m--;
+        if (0.9f < stick_length) {
+            f32 slot_count = (f32)D_001D9EE8_00393C40;
+            f32 shifted_angle = stick_angle + 3.1415927f + 3.1415927f + 1.5707964f + 3.1415927f / slot_count;
+            f32 slot_position = shifted_angle * (slot_count / 6.2831855f);
+            f32 old_slot_angle = (f32)old_selection * 6.2831855f / slot_count - 3.1415927f;
+            if (old_selection == -1 || 0.58904862f < func_0038DBA0(old_slot_angle, func_0038DB00(stick_angle, 1.5707964f))) {
+                s32 i = (s32)slot_position;
+                s32 slot = i % D_001D9EE8_00393C40;
+                if ((slot ^ 1) & 1) {
+                    f32 fraction = slot_position - (f32)i;
+                    if (0.8f < fraction) {
+                        slot++;
+                    } else if (fraction < 0.2f) {
+                        slot--;
                     }
-                    m = (m + D_001D9EE8_00393C40) % D_001D9EE8_00393C40;
+                    slot = (slot + D_001D9EE8_00393C40) % D_001D9EE8_00393C40;
                 }
-                dir = -1;
-                o->sel = m;
-                D_001D5D54 = func_0038DB48(b - ((f32)m * 0.7853982f + 0.3926991f));
+                nudge = -1;
+                ring->sel = slot;
+                D_001D5D54 = func_0038DB48(shifted_angle - ((f32)slot * 0.7853982f + 0.3926991f));
                 if (0.0f < D_001D5D54) {
-                    dir = 1;
+                    nudge = 1;
                 }
             }
         } else if (pad->f1D8 == 0) {
             if (pad->held & 0xF000) {
-                s32 s = old;
+                s32 wanted = old_selection;
                 s32 t;
                 if (D_001D52FC_00393C40->held & 0x1000) {
-                    if (s == -1) t = D_001D5CF8_00393C40[4]; else t = D_001D9EF0_00393C40[D_001D5CAC][s].nb[2];
-                    s = t;
+                    if (wanted == -1) t = D_001D5CF8_00393C40[4]; else t = D_001D9EF0_00393C40[D_001D5CAC][wanted].nb[2];
+                    wanted = t;
                 }
                 if (D_001D52FC_00393C40->held & 0x4000) {
-                    if (s == -1) t = D_001D5CF8_00393C40[5]; else t = D_001D9EF0_00393C40[D_001D5CAC][s].nb[3];
-                    s = t;
+                    if (wanted == -1) t = D_001D5CF8_00393C40[5]; else t = D_001D9EF0_00393C40[D_001D5CAC][wanted].nb[3];
+                    wanted = t;
                 }
                 if (D_001D52FC_00393C40->held & 0x8000) {
-                    if (s == -1) t = D_001D5CF8_00393C40[2]; else t = D_001D9EF0_00393C40[D_001D5CAC][s].nb[0];
-                    s = t;
+                    if (wanted == -1) t = D_001D5CF8_00393C40[2]; else t = D_001D9EF0_00393C40[D_001D5CAC][wanted].nb[0];
+                    wanted = t;
                 }
                 if (D_001D52FC_00393C40->held & 0x2000) {
-                    if (s == -1) t = D_001D5CF8_00393C40[3]; else t = D_001D9EF0_00393C40[D_001D5CAC][s].nb[1];
-                    s = t;
+                    if (wanted == -1) t = D_001D5CF8_00393C40[3]; else t = D_001D9EF0_00393C40[D_001D5CAC][wanted].nb[1];
+                    wanted = t;
                 }
-                o->sel = s;
+                ring->sel = wanted;
             }
         }
         row = D_001D9EF0_00393C40[D_001D5CAC];
-        sel = o->sel;
-        if (row[sel].f0 == 0 && dir != 0) {
-            t = (sel + dir) % D_001D9EE8_00393C40;
+        current = ring->sel;
+        if (row[current].f0 == 0 && nudge != 0) {
+            t = (current + nudge) % D_001D9EE8_00393C40;
             if (row[t].f0 != 0) {
-                o->sel = t;
+                ring->sel = t;
             }
         }
     }
-    st = o->st;
-    if (o->sel != old) {
+    fade = ring->st;
+    if (ring->sel != old_selection) {
         func_003A2558();
-        st[1] = 0;
+        fade[1] = 0;
         func_003A5348(3, 0, 0);
-    } else if (st[1] < 8) {
-        st[1]++;
+    } else if (fade[1] < 8) {
+        fade[1]++;
     }
-    if (o->sel >= 0 && func_0039AC08(info_00393C40(D_001D9EF0_00393C40[D_001D5CAC][o->sel].id)->f10) == 0) {
-        func_0039AA38(info_00393C40(D_001D9EF0_00393C40[D_001D5CAC][o->sel].id)->f10);
+    if (ring->sel >= 0 && func_0039AC08(info_00393C40(D_001D9EF0_00393C40[D_001D5CAC][ring->sel].id)->f10) == 0) {
+        func_0039AA38(info_00393C40(D_001D9EF0_00393C40[D_001D5CAC][ring->sel].id)->f10);
     } else {
         if (!(D_001D52FC_00393C40->pressed & 0x10) && D_001CCFD4[0] == 0) {
-            if (st[0] == 0 || --st[0] == 0) {
-                if (o->sel >= 0 && D_001D9EF0_00393C40[D_001D5CAC][o->sel].id != 0) {
+            if (fade[0] == 0 || --fade[0] == 0) {
+                if (ring->sel >= 0 && D_001D9EF0_00393C40[D_001D5CAC][ring->sel].id != 0) {
                     if (D_001D5D58 == 0) {
                         func_003A5348(4, 0, 0);
                     }
-                    id = D_001D9EF0_00393C40[D_001D5CAC][o->sel].id;
+                    id = D_001D9EF0_00393C40[D_001D5CAC][ring->sel].id;
                     D_001D5D5C = 0;
                     switch (id) {
                     case 0x24:
@@ -306,15 +309,15 @@ void func_00393C40(O_00393C40 *o) {
                 func_00397C80();
             }
             D_001D5D58 = 1;
-        } else if (st[0] < 8) {
-            st[0]++;
+        } else if (fade[0] < 8) {
+            fade[0]++;
         }
     }
-    if (st0[0] == 0) {
-        D_001D9F30 = o->sel;
-        D_001D9F2C = o->timer;
-        func_003934B8(o->f64);
-        o->f6C = -6;
+    if (fade_start[0] == 0) {
+        D_001D9F30 = ring->sel;
+        D_001D9F2C = ring->timer;
+        func_003934B8(ring->f64);
+        ring->f6C = -6;
         D_001D9F28 = D_001D9BC8_00393C40;
     }
 }

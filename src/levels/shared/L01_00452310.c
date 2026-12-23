@@ -29,14 +29,15 @@ extern void func_L01_00451FE0(void *m, s32 a, void *b, f32 x1, f32 x2, f32 x3, f
                           f32 x5, f32 x6, s32 f, s32 g, s32 c, s32 d, f32 x0, f32 one,
                           s32 h, s32 k);
 
-void func_L01_00452310(void *m, s32 a, void *b, s32 c, s32 d, f32 x0, f32 x1, f32 x2,
-                   f32 x3, f32 x4, u8 e, f32 x5, f32 x6, s32 f, s32 g) {
-    T_44F090 *t = func_00382348(m);
+/* Throws the moby's pieces with crate_debris_spawn, unless byte +0xE of its damage record is 2. */
+void func_L01_00452310(void *moby, s32 piece_mask, void *base_velocity, s32 c, s32 d, f32 x0, f32 speed_min, f32 speed_max,
+                   f32 rise_min, f32 rise_max, u8 e, f32 x5, f32 x6, s32 life, s32 g) {
+    T_44F090 *record = func_00382348(moby);
 
-    if (t != 0 && t->b14 == 2) {
+    if (record != 0 && record->b14 == 2) {
         return;
     }
-    func_L01_00451FE0(m, a, b, x1, x2, x3, x4, e, x5, x6, f, g, c, d, x0, 1.0f, 0, 3);
+    func_L01_00451FE0(moby, piece_mask, base_velocity, speed_min, speed_max, rise_min, rise_max, e, x5, x6, life, g, c, d, x0, 1.0f, 0, 3);
 }
 /* localdecomp:end func_L01_00452310 */
 
@@ -47,18 +48,20 @@ LINKER_REMNANT("asm/levels", func_L01_00452448);
 extern u8 *func_003C24B0(s32, s32);
 extern void func_003C7C38(u8 *);
 
-u8 *func_L01_00452460(u8 *src, s32 id, s32 type) {
+/* Spawns a moby of a class at another moby's position and angles, scaled by that moby's size
+   relative to its class, with type in byte +0x30. Returns it, or 0. */
+u8 *func_L01_00452460(u8 *source, s32 class_id, s32 type) {
     u8 *m;
     long t;
 
-    m = func_003C24B0(id, 128);
+    m = func_003C24B0(class_id, 128);
     if (m != 0) {
         *(s16 *)(m + 50) = 255;
         m[49] = 1;
-        *(f32 *)(m + 44) *= *(f32 *)(src + 44) / *(f32 *)(*(u8 **)(src + 36) + 36);
-        *(u128_t *)(m + 16) = *(u128_t *)(src + 16);
-        *(u128_t *)(m + 240) = *(u128_t *)(src + 240);
-        t = *(long *)(src + 56);
+        *(f32 *)(m + 44) *= *(f32 *)(source + 44) / *(f32 *)(*(u8 **)(source + 36) + 36);
+        *(u128_t *)(m + 16) = *(u128_t *)(source + 16);
+        *(u128_t *)(m + 240) = *(u128_t *)(source + 240);
+        t = *(long *)(source + 56);
         m[48] = type;
         *(s16 *)(m + 52) = 0;
         *(long *)(m + 56) = t;
@@ -72,20 +75,22 @@ u8 *func_L01_00452460(u8 *src, s32 id, s32 type) {
 /* localdecomp:start func_L01_00452508 */
 extern E_0044F2E8 D_L01_002D15F0[];
 
+/* Ticks the first message slot: counts its idle frames (up to 10) while it is free, and frees it
+   when its time runs out. */
 void func_L01_00452508(void) {
-    E_0044F2E8 *e = D_L01_002D15F0;
-    if (e->x0 == 0) {
-        e->xC += 1;
-        if (e->xC > 10) {
-            e->xC = 10;
+    E_0044F2E8 *slot = D_L01_002D15F0;
+    if (slot->x0 == 0) {
+        slot->xC += 1;
+        if (slot->xC > 10) {
+            slot->xC = 10;
         }
     } else {
-        e->xC = 0;
+        slot->xC = 0;
     }
-    if (e->x8 != 0) {
-        e->x8 -= 1;
-        if (e->x8 == 0) {
-            e->x0 = 0;
+    if (slot->x8 != 0) {
+        slot->x8 -= 1;
+        if (slot->x8 == 0) {
+            slot->x0 = 0;
         }
     }
 }
@@ -98,26 +103,28 @@ extern E_0044F2E8 D_L01_002D15F0[];
 extern s32 func_00381FF0(s32);
 extern void func_L01_004366A0(s32, s32);
 
-s32 func_L01_00452560(s32 i, s32 a1, s32 a2, s32 a3, s32 t0, s32 t1, s32 t2) {
-    E_0044F2E8 *e = &D_L01_002D15F0[i];
+/* Shows a text for a number of frames in a message slot. Returns 2 when the same owner, text and
+   keys already hold it (its time restarts), 1 when the slot was free and 0 when it is busy. */
+s32 func_L01_00452560(s32 slot_index, s32 owner, s32 text, s32 frames, s32 t0, s32 key1, s32 key2) {
+    E_0044F2E8 *slot = &D_L01_002D15F0[slot_index];
 
-    if (e->x0 == a1 && e->x14 == t1 && e->x18 == t2 && e->x4 == a2) {
-        if (a2 != 0) {
-            func_L01_004366A0(func_00381FF0(a2), a3);
+    if (slot->x0 == owner && slot->x14 == key1 && slot->x18 == key2 && slot->x4 == text) {
+        if (text != 0) {
+            func_L01_004366A0(func_00381FF0(text), frames);
         }
-        e->x8 = a3;
-        e->x4 = a2;
-        e->x14 = t1;
-        e->x18 = t2;
+        slot->x8 = frames;
+        slot->x4 = text;
+        slot->x14 = key1;
+        slot->x18 = key2;
         return 2;
     }
-    if (e->x0 == 0) {
-        if (a2 != 0) {
-            func_L01_004366A0(func_00381FF0(a2), a3);
+    if (slot->x0 == 0) {
+        if (text != 0) {
+            func_L01_004366A0(func_00381FF0(text), frames);
         }
-        e->x8 = a3;
-        e->x0 = a1;
-        e->x4 = a2;
+        slot->x8 = frames;
+        slot->x0 = owner;
+        slot->x4 = text;
         return 1;
     }
     return 0;
@@ -128,11 +135,12 @@ s32 func_L01_00452560(s32 i, s32 a1, s32 a2, s32 a3, s32 t0, s32 t1, s32 t2) {
 extern E_0044F2E8 D_L01_002D15F0[];
 extern void func_L01_004366E0(void);
 
-s32 func_L01_00452658(s32 a0, s32 a1) {
-    E_0044F2E8 *e = &D_L01_002D15F0[a0];
-    if (e->x0 == a1) {
-        e->x8 = 0;
-        e->x0 = 0;
+/* Frees the message slot and hides its text if this owner holds it. Returns 1 if it did. */
+s32 func_L01_00452658(s32 slot_index, s32 owner) {
+    E_0044F2E8 *slot = &D_L01_002D15F0[slot_index];
+    if (slot->x0 == owner) {
+        slot->x8 = 0;
+        slot->x0 = 0;
         func_L01_004366E0();
         return 1;
     }
@@ -144,13 +152,15 @@ s32 func_L01_00452658(s32 a0, s32 a1) {
 extern u8 D_001426E0[];
 extern s32 func_L01_00452740(void);
 
-s32 func_L01_004526A0(s32 n) {
-    s32 max = func_L01_00452740();
-    s32 v = D_001426E0[69] + n;
-    if (max < v) {
+/* Adds n to the spent count if that stays within the number found, and returns 1; otherwise
+   returns 0. Probably spends titanium bolts. */
+s32 func_L01_004526A0(s32 amount) {
+    s32 found = func_L01_00452740();
+    s32 spent = D_001426E0[69] + amount;
+    if (found < spent) {
         return 0;
     }
-    D_001426E0[69] = v;
+    D_001426E0[69] = spent;
     return 1;
 }
 /* localdecomp:end func_L01_004526A0 */
@@ -166,59 +176,67 @@ s32 func_L01_004526E8(void) { return D_00142725; }
 extern s32 func_L01_00452740(void);
 extern s32 func_L01_004526E8(void);
 
+/* Returns the number found less the number spent, kept within 0 to 40: probably the titanium
+   bolts in hand. */
 s32 func_L01_004526F8(void) {
-    s32 v = func_L01_00452740();
-    v -= func_L01_004526E8();
-    if (v < 0) {
-        v = 0;
+    s32 left = func_L01_00452740();
+    left -= func_L01_004526E8();
+    if (left < 0) {
+        left = 0;
     }
-    if (v > 40) {
-        v = 40;
+    if (left > 40) {
+        left = 40;
     }
-    return v;
+    return left;
 }
 /* localdecomp:end func_L01_004526F8 */
 
 /* localdecomp:start func_L01_00452740 */
 extern s32 func_L01_004527A0(s32);
 
+/* Returns the total of set flags over the 37 rows of eight, at most 40: probably the titanium
+   bolts found. */
 s32 func_L01_00452740(void) {
     s32 i;
-    s32 sum = 0;
+    s32 total = 0;
     for (i = 0; i < 37; i++) {
-        sum += func_L01_004527A0(i);
+        total += func_L01_004527A0(i);
     }
-    if (sum < 0) {
-        sum = 0;
+    if (total < 0) {
+        total = 0;
     }
-    if (sum > 40) {
-        sum = 40;
+    if (total > 40) {
+        total = 40;
     }
-    return sum;
+    return total;
 }
 /* localdecomp:end func_L01_00452740 */
 
 /* localdecomp:start func_L01_004527A0 */
 extern u8 D_001BBB18[][8];
-s32 func_L01_004527A0(s32 a0) {
-    u8 *p = D_001BBB18[a0];
-    s32 n = 0;
+/* Returns how many of the eight flag bytes in row a0 (probably a level's titanium bolts) are
+   set. */
+s32 func_L01_004527A0(s32 level) {
+    u8 *flag = D_001BBB18[level];
+    s32 count = 0;
     s32 i;
     for (i = 7; i >= 0; i--) {
-        if (*p++) n++;
+        if (*flag++) count++;
     }
-    if (n < 0) n = 0;
-    if (n > 40) n = 40;
-    return n;
+    if (count < 0) count = 0;
+    if (count > 40) count = 40;
+    return count;
 }
 /* localdecomp:end func_L01_004527A0 */
 
 /* localdecomp:start func_L01_004527F0 */
 extern s32 D_L01_002E9D30[];
 
-s32 func_L01_004527F0(u32 a0) {
-    if (a0 < 36) {
-        return D_L01_002E9D30[a0];
+/* Returns entry a0 of a 36-entry table, probably the number of titanium bolts in that level; 0
+   past the end. */
+s32 func_L01_004527F0(u32 level) {
+    if (level < 36) {
+        return D_L01_002E9D30[level];
     }
     return 0;
 }
@@ -266,131 +284,134 @@ extern void func_L01_004C7D98(void *, void *);
 extern void func_0038CDF8(void *, void *, void *, f32);
 extern void func_0038CE20(void *, void *, f32);
 
-s32 func_L01_00452860(u8 *self, u8 *e, u8 *o) {
+/* Runs one frame of the infection on a moby while byte +0x2F of its damage record is set: counts
+   its timer down until cured, damages the moby, drains its health after a delay and spawns smoke
+   puffs over its body. Returns 0 when there is nothing to work on, else 1. */
+s32 func_L01_00452860(u8 *moby, u8 *damage_record, u8 *target_override) {
     vu0_v4 a;
     vu0_v4 b;
     vu0_v4 c;
     vu0_v4 arr[10];
-    u8 *p;
-    u8 *sc;
-    u8 *r;
+    u8 *target;
+    u8 *spheres;
+    u8 *puff;
     s32 n;
     s32 i;
     s32 j;
     s32 k;
     f32 f;
 
-    if (e == 0) {
+    if (damage_record == 0) {
         return 0;
     }
-    if (self == 0) {
+    if (moby == 0) {
         return 0;
     }
-    p = func_L01_00449020(self);
-    if (p == 0 && o == 0) {
+    target = func_L01_00449020(moby);
+    if (target == 0 && target_override == 0) {
         return 0;
     }
-    if (o != 0) {
-        p = o;
+    if (target_override != 0) {
+        target = target_override;
     }
-    if (e[0x2F] == 0) {
+    if (damage_record[0x2F] == 0) {
         return 1;
     }
-    *(u16 *)(p + 0x1E) = *(u16 *)(p + 0x1E) + 1;
-    if (func_0038CAD0(e + 0x38) != 0) {
-        *(u16 *)(p + 0x1E) = 0;
-        e[0x35] = 1;
-        e[0x2F] = 0;
+    *(u16 *)(target + 0x1E) = *(u16 *)(target + 0x1E) + 1;
+    if (func_0038CAD0(damage_record + 0x38) != 0) {
+        *(u16 *)(target + 0x1E) = 0;
+        damage_record[0x35] = 1;
+        damage_record[0x2F] = 0;
     }
-    if (*(u8 **)(p + 0x10) != 0 && *(s16 *)(*(u8 **)(p + 0x10) + 0xAA) != 0 && *(s16 *)(p + 0x16) == 0) {
-        *(s16 *)(p + 0x16) = 1;
+    if (*(u8 **)(target + 0x10) != 0 && *(s16 *)(*(u8 **)(target + 0x10) + 0xAA) != 0 && *(s16 *)(target + 0x16) == 0) {
+        *(s16 *)(target + 0x16) = 1;
     }
-    if (*(s16 *)(p + 0x16) > 0 || (*(u8 **)(p + 0x10) != 0 && *(s16 *)(*(u8 **)(p + 0x10) + 0xAA) == 0)) {
-        *(u16 *)(p + 0x16) = *(u16 *)(p + 0x16) + 1;
+    if (*(s16 *)(target + 0x16) > 0 || (*(u8 **)(target + 0x10) != 0 && *(s16 *)(*(u8 **)(target + 0x10) + 0xAA) == 0)) {
+        *(u16 *)(target + 0x16) = *(u16 *)(target + 0x16) + 1;
     }
-    if (0.0f < *(f32 *)e) {
-        if (*(u8 **)(p + 0x10) != 0 && *(s16 *)(*(u8 **)(p + 0x10) + 0xAA) == 0) {
-            f = (f32)*(s16 *)(p + 0x16);
+    if (0.0f < *(f32 *)damage_record) {
+        if (*(u8 **)(target + 0x10) != 0 && *(s16 *)(*(u8 **)(target + 0x10) + 0xAA) == 0) {
+            f = (f32)*(s16 *)(target + 0x16);
             if ((func_003824E0(90.0f, 150.0f) * 5.0f + 2.0f) / 6.0f < f) {
-                func_L01_00446748(&a, self, 0x10000, 1500.0f);
-                func_L01_00446978(self, &a);
+                func_L01_00446748(&a, moby, 0x10000, 1500.0f);
+                func_L01_00446978(moby, &a);
             }
         }
-        if (*(f32 *)e <= 1.0f) {
-            func_L01_00446748(&a, self, 0x10000, 1500.0f);
-            func_L01_00446978(self, &a);
+        if (*(f32 *)damage_record <= 1.0f) {
+            func_L01_00446748(&a, moby, 0x10000, 1500.0f);
+            func_L01_00446978(moby, &a);
         }
-        if (*(s16 *)(p + 0x1E) >= 0xFB) {
-            *(f32 *)e = *(f32 *)e - (f32)*(s16 *)(e + 4) * 0.002f;
+        if (*(s16 *)(target + 0x1E) >= 0xFB) {
+            *(f32 *)damage_record = *(f32 *)damage_record - (f32)*(s16 *)(damage_record + 4) * 0.002f;
         }
     } else {
-        func_L01_00446748(&a, self, 0x10000, 1500.0f);
-        func_L01_00446978(self, &a);
+        func_L01_00446748(&a, moby, 0x10000, 1500.0f);
+        func_L01_00446978(moby, &a);
     }
-    n = func_003C2B88(self, 0);
+    n = func_003C2B88(moby, 0);
     if (n != 0) {
-        sc = (u8 *)0x70000000;
-        for (i = 0; i < n; i++, sc += 0x20) {
+        spheres = (u8 *)0x70000000;
+        for (i = 0; i < n; i++, spheres += 0x20) {
             if (func_00382468(2) == 0) {
                 continue;
             }
-            if (*(f32 *)(sc + 0x1C) == 0.0f) {
-                a = *(vu0_v4 *)sc;
+            if (*(f32 *)(spheres + 0x1C) == 0.0f) {
+                a = *(vu0_v4 *)spheres;
                 a.w = 1.0f;
-                func_00382580(&b, 0.0f, *(f32 *)(sc + 0xC));
+                func_00382580(&b, 0.0f, *(f32 *)(spheres + 0xC));
                 vec_add_ab(&a, &a, &b);
-                r = func_L01_004637C8(&a, D_L01_001D66B0, 0x3005A182, 0x5A182, (func_00382498(10, 0x12) * 5 + 2) / 6, 0x4B, 0x78, 1);
-                if (r != 0) {
-                    r[3] = 0x44;
+                puff = func_L01_004637C8(&a, D_L01_001D66B0, 0x3005A182, 0x5A182, (func_00382498(10, 0x12) * 5 + 2) / 6, 0x4B, 0x78, 1);
+                if (puff != 0) {
+                    puff[3] = 0x44;
                     k = func_00382468(4);
                     if (k == 0) {
-                        r[2] = *D_L01_00221098.ptr[0x5C / 4];
+                        puff[2] = *D_L01_00221098.ptr[0x5C / 4];
                     } else if (k == 1) {
-                        r[2] = *D_L01_00221098.ptr[0x1A4 / 4];
+                        puff[2] = *D_L01_00221098.ptr[0x1A4 / 4];
                     } else {
-                        r[2] = *D_L01_00221098.ptr[0x88 / 4];
+                        puff[2] = *D_L01_00221098.ptr[0x88 / 4];
                     }
                 }
             } else {
-                a = *(vu0_v4 *)sc;
-                b = *(vu0_v4 *)(sc + 0x10);
+                a = *(vu0_v4 *)spheres;
+                b = *(vu0_v4 *)(spheres + 0x10);
                 a.w = 1.0f;
                 b.w = 1.0f;
                 func_0038CDF8(&c, &a, &b, func_003824E0(0.0f, 1.0f));
-                c.x = c.x + func_003824E0(-*(f32 *)(sc + 0xC) * 0.4f, *(f32 *)(sc + 0xC) * 0.4f);
-                c.y = c.y + func_003824E0(-*(f32 *)(sc + 0xC) * 0.4f, *(f32 *)(sc + 0xC) * 0.4f);
-                c.z = c.z + func_003824E0(-*(f32 *)(sc + 0xC) * 0.4f, *(f32 *)(sc + 0xC) * 0.4f);
-                r = func_L01_004637C8(&c, D_L01_001D66B0, 0x3005A182, 0x5A182, (func_00382498(10, 0x12) * 5 + 2) / 6, 0x4B, 0x78, 1);
-                if (r != 0) {
-                    r[3] = 0x44;
+                c.x = c.x + func_003824E0(-*(f32 *)(spheres + 0xC) * 0.4f, *(f32 *)(spheres + 0xC) * 0.4f);
+                c.y = c.y + func_003824E0(-*(f32 *)(spheres + 0xC) * 0.4f, *(f32 *)(spheres + 0xC) * 0.4f);
+                c.z = c.z + func_003824E0(-*(f32 *)(spheres + 0xC) * 0.4f, *(f32 *)(spheres + 0xC) * 0.4f);
+                puff = func_L01_004637C8(&c, D_L01_001D66B0, 0x3005A182, 0x5A182, (func_00382498(10, 0x12) * 5 + 2) / 6, 0x4B, 0x78, 1);
+                if (puff != 0) {
+                    puff[3] = 0x44;
                     k = func_00382468(4);
                     if (k == 0) {
-                        r[2] = *D_L01_00221098.ptr[0x5C / 4];
+                        puff[2] = *D_L01_00221098.ptr[0x5C / 4];
                     } else if (k == 1) {
-                        r[2] = *D_L01_00221098.ptr[0x1A4 / 4];
+                        puff[2] = *D_L01_00221098.ptr[0x1A4 / 4];
                     } else {
-                        r[2] = *D_L01_00221098.ptr[0x88 / 4];
+                        puff[2] = *D_L01_00221098.ptr[0x88 / 4];
                     }
                 }
             }
         }
         return 1;
     }
-    n = func_L01_00447938(self, 10, arr, 0xFFFF, 7.0f);
+    n = func_L01_00447938(moby, 10, arr, 0xFFFF, 7.0f);
     if (n != 0) {
         for (j = 0; j < n; j++) {
-            func_L01_004C7D98(self + 0x10, &a);
+            func_L01_004C7D98(moby + 0x10, &a);
             func_0038CE20(&a, &a, func_003824E0(-0.05f, 0.05f));
-            r = func_L01_004637C8(&arr[j], &a, 0x3005A182, 0x5A182, (func_00382498(10, 0x19) * 5 + 2) / 6, 0x2D, 0x5A, 1);
-            if (r != 0) {
-                r[3] = 0x44;
+            puff = func_L01_004637C8(&arr[j], &a, 0x3005A182, 0x5A182, (func_00382498(10, 0x19) * 5 + 2) / 6, 0x2D, 0x5A, 1);
+            if (puff != 0) {
+                puff[3] = 0x44;
                 k = func_00382468(4);
                 if (k == 0) {
-                    r[2] = *D_L01_00221098.ptr[0x5C / 4];
+                    puff[2] = *D_L01_00221098.ptr[0x5C / 4];
                 } else if (k == 1) {
-                    r[2] = *D_L01_00221098.ptr[0x1A4 / 4];
+                    puff[2] = *D_L01_00221098.ptr[0x1A4 / 4];
                 } else {
-                    r[2] = *D_L01_00221098.ptr[0x88 / 4];
+                    puff[2] = *D_L01_00221098.ptr[0x88 / 4];
                 }
             }
         }
@@ -405,37 +426,41 @@ s32 func_L01_00452860(u8 *self, u8 *e, u8 *o) {
 extern s32 func_003D3CB0(Vec_0044FB80 *, Vec_0044FB80 *, s32, u8 *, s32);
 extern u16 func_003D5630(void);
 
-void func_L01_00452E60(u8 *m, u8 *o) {
+/* Records at +0x3A of the hit block the material of the ground under the moby, or -1, when byte
+   +0x49 is set. It uses the moby's ground probe if it has one, else casts a short line down. */
+void func_L01_00452E60(u8 *moby, u8 *react) {
     Vec_0044FB80 top;
-    Vec_0044FB80 bot;
-    u8 *p;
+    Vec_0044FB80 bottom;
+    u8 *ground_probe;
 
-    *(s16 *)(o + 58) = -1;
-    if (o[73] == 0) {
+    *(s16 *)(react + 58) = -1;
+    if (react[73] == 0) {
         return;
     }
-    p = *(u8 **)(*(u8 **)(m + 104) + 28);
-    if (p != 0) {
-        if (*(f32 *)(m + 24) - *(f32 *)(p + 144) < 0.5f) {
-            *(s16 *)(o + 58) = *(u16 *)(p + 216);
+    ground_probe = *(u8 **)(*(u8 **)(moby + 104) + 28);
+    if (ground_probe != 0) {
+        if (*(f32 *)(moby + 24) - *(f32 *)(ground_probe + 144) < 0.5f) {
+            *(s16 *)(react + 58) = *(u16 *)(ground_probe + 216);
         }
         return;
     }
-    bot.q = top.q = *(s128_44FB80 *)(m + 16);
+    bottom.q = top.q = *(s128_44FB80 *)(moby + 16);
     top.f[2] += 1.0f;
-    bot.f[2] -= 0.5f;
-    if (func_003D3CB0(&top, &bot, 31, m, 0) != 0) {
-        *(s16 *)(o + 58) = func_003D5630();
+    bottom.f[2] -= 0.5f;
+    if (func_003D3CB0(&top, &bottom, 31, moby, 0) != 0) {
+        *(s16 *)(react + 58) = func_003D5630();
     }
 }
 /* localdecomp:end func_L01_00452E60 */
 
 /* localdecomp:start func_L01_00452F30 */
-s32 func_L01_00452F30(s32 a0, u8 *a1) {
-    s32 s;
-    if (a1[0x49] != 0 && *(u16 *)(a1 + 0x4A) != 0) {
-        s = *(s16 *)(a1 + 0x3A);
-        if (s != -1 && ((*(u16 *)(a1 + 0x4A) >> s) & 1)) {
+/* Returns 1 when the recorded ground material is one of those in the mask at +0x4A of the hit
+   block; enemy_take_hit then kills the moby. */
+s32 func_L01_00452F30(s32 moby, u8 *react) {
+    s32 material;
+    if (react[0x49] != 0 && *(u16 *)(react + 0x4A) != 0) {
+        material = *(s16 *)(react + 0x3A);
+        if (material != -1 && ((*(u16 *)(react + 0x4A) >> material) & 1)) {
             return 1;
         }
     }
@@ -446,8 +471,9 @@ s32 func_L01_00452F30(s32 a0, u8 *a1) {
 /* localdecomp:start func_L01_00452F78 */
 extern s32 func_L01_00452FB0();
 
-void func_L01_00452F78(char *a0, int a1, int a2, int a3) {
-    func_L01_00452FB0(a0, *(int *)(*(char **)(a0 + 104) + 16), a1, a2, a3);
+/* Calls enemy_take_hit with the hit block that the moby's pvars point to at +0x10. */
+void func_L01_00452F78(char *moby, int special, int flag, int delayed) {
+    func_L01_00452FB0(moby, *(int *)(*(char **)(moby + 104) + 16), special, flag, delayed);
 }
 /* localdecomp:end func_L01_00452F78 */
 

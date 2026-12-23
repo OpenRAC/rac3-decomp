@@ -95,13 +95,15 @@ typedef struct {
 extern G_125878 D_0013F288_125878;
 
 /* localdecomp:start func_001258E8 */
+/* Allocates a timer counter with interrupts disabled. Returns its handle or a negative error
+   code. */
 int func_001258E8(void) {
-    s32 s = func_00124920();
-    s32 r = func_00125878();
-    if (s) {
+    s32 interrupts_were_enabled = func_00124920();
+    s32 handle = func_00125878();
+    if (interrupts_were_enabled) {
         func_00124970();
     }
-    return r;
+    return handle;
 }
 /* localdecomp:end func_001258E8 */
 
@@ -121,28 +123,31 @@ typedef struct {
     volatile s32 active;
 } Tm_125940;
 
+/* Starts the counter with handle id, arming its alarm if it has a handler. Returns 0, 1 if it
+   was already running, 0x80008002 for a bad handle, or 0x80000010 if it is the counter whose
+   callback is running. The caller must have interrupts disabled. */
 s32 func_00125940(s32 id) {
     extern void *func_001254B8();
-    Cnt_125940 *t;
-    Tm_125940 *st;
+    Cnt_125940 *counter;
+    Tm_125940 *timers;
     u64 now;
 
-    t = (Cnt_125940 *)(((u32)id >> 10) << 6);
-    if (id < 0 || (id & 0x3FF) != t->id) {
+    counter = (Cnt_125940 *)(((u32)id >> 10) << 6);
+    if (id < 0 || (id & 0x3FF) != counter->id) {
         return 0x80008002;
     }
-    st = (Tm_125940 *)&D_0013F288;
-    if (st->active == id) {
+    timers = (Tm_125940 *)&D_0013F288;
+    if (timers->active == id) {
         return 0x80000010;
     }
-    if (t->flags & 1) {
+    if (counter->flags & 1) {
         return 1;
     }
     now = func_00125820();
-    t->start = now;
-    t->flags |= 1;
-    if (t->flags & 2) {
-        func_001254B8(t);
+    counter->start = now;
+    counter->flags |= 1;
+    if (counter->flags & 2) {
+        func_001254B8(counter);
         func_00125328(now);
     }
     return 0;
@@ -151,13 +156,14 @@ s32 func_00125940(s32 id) {
 
 /* localdecomp:start func_001259F0 */
 extern s32 func_00125940(s32);
+/* Starts a counter with interrupts disabled and returns the result of the start. */
 int func_001259F0(int id) {
-    s32 s = func_00124920();
-    s32 r = func_00125940(id);
-    if (s) {
+    s32 interrupts_were_enabled = func_00124920();
+    s32 result = func_00125940(id);
+    if (interrupts_were_enabled) {
         func_00124970();
     }
-    return r;
+    return result;
 }
 /* localdecomp:end func_001259F0 */
 
@@ -180,31 +186,34 @@ typedef struct {
 extern void func_00125540(void *);
 extern void *func_001254B8();
 
+/* Sets or clears a counter's alarm: handler is called with arg once the counter reaches time,
+   and a null handler removes it. Returns 0, 0x80008002 for a bad handle, or 0x80000010 for the
+   counter whose callback is running. The caller must have interrupts disabled. */
 s32 func_00125A70(s32 id, u64 time, s32 handler, s32 arg) {
-    Alarm_125A70 *t;
-    Tm_125940 *st;
+    Alarm_125A70 *counter;
+    Tm_125940 *timers;
 
-    t = (Alarm_125A70 *)(((u32)id >> 10) << 6);
-    if (id < 0 || (id & 0x3FF) != t->id) {
+    counter = (Alarm_125A70 *)(((u32)id >> 10) << 6);
+    if (id < 0 || (id & 0x3FF) != counter->id) {
         return 0x80008002;
     }
-    st = (Tm_125940 *)&D_0013F288;
-    if (st->active == id) {
+    timers = (Tm_125940 *)&D_0013F288;
+    if (timers->active == id) {
         return 0x80000010;
     }
-    if (t->flags & 2) {
-        func_00125540(t);
+    if (counter->flags & 2) {
+        func_00125540(counter);
     }
-    t->handler = handler;
+    counter->handler = handler;
     if (handler == 0) {
-        t->flags &= ~2;
+        counter->flags &= ~2;
     } else {
-        t->time = time;
-        t->flags |= 2;
-        CpuStoreGp(&t->gp);
-        t->arg = arg;
-        if (t->flags & 1) {
-            func_001254B8(t);
+        counter->time = time;
+        counter->flags |= 2;
+        CpuStoreGp(&counter->gp);
+        counter->arg = arg;
+        if (counter->flags & 1) {
+            func_001254B8(counter);
         }
     }
     func_00125328(func_00125820());

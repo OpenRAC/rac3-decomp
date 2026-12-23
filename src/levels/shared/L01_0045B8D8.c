@@ -19,28 +19,32 @@ extern void func_L01_0045B8F0(u8 *, u8 *);
 /* localdecomp:start func_L01_0045B8D8 */
 extern u128_t D_L01_001E0240[] __attribute__((section(".sdata")));
 
-void func_L01_0045B8D8(u8 *a0, u8 *a1) {
-    D_L01_001E0240[0] = *(u128_t *)(a0 + 0x10);
+/* Saves the moby's position so that walker_restore_position can undo this frame's step. */
+void func_L01_0045B8D8(u8 *moby, u8 *walker) {
+    D_L01_001E0240[0] = *(u128_t *)(moby + 0x10);
 }
 /* localdecomp:end func_L01_0045B8D8 */
 
 /* localdecomp:start func_L01_0045B8F0 */
 extern u128_t D_L01_001E0240[] __attribute__((section(".sdata")));
 
-void func_L01_0045B8F0(u8 *a0, u8 *a1) {
-    *(u128_t *)(a0 + 0x10) = D_L01_001E0240[0];
+/* Puts the moby back at the position saved by walker_save_position. */
+void func_L01_0045B8F0(u8 *moby, u8 *walker) {
+    *(u128_t *)(moby + 0x10) = D_L01_001E0240[0];
 }
 /* localdecomp:end func_L01_0045B8F0 */
 
 /* localdecomp:start func_L01_0045B908 */
 extern int func_L01_0044C638(u8 *a, int b, u8 *c, u8 *d, u8 *e, u8 *f);
 
-void func_L01_0045B908(u8 *a0, u8 *a1)
+/* Carries the moby along with the moving moby it stands on, if any, and flags the walker when it
+   was carried. */
+void func_L01_0045B908(u8 *moby, u8 *walker)
 {
-    int v = *(int *)(a1 + 136);
-    if (v != 0) {
-        if (func_L01_0044C638(a0, v, a0 + 16, a0 + 240, a0 + 16, a0 + 240) != 0) {
-            *(int *)(a1 + 148) |= 0x40;
+    int ground_moby = *(int *)(walker + 136);
+    if (ground_moby != 0) {
+        if (func_L01_0044C638(moby, ground_moby, moby + 16, moby + 240, moby + 16, moby + 240) != 0) {
+            *(int *)(walker + 148) |= 0x40;
         }
     }
 }
@@ -49,8 +53,9 @@ void func_L01_0045B908(u8 *a0, u8 *a1)
 /* localdecomp:start func_L01_0045B958 */
 typedef struct { u8 pad[0x1C]; S_4574A0 *target; } Link_45B958;
 /* from rac4-decomp's func_00142220 */
-S_4574A0 *func_L01_0045B958(M_4574A0 *m) {
-    return (*(Link_45B958 **)((u8 *)m + 0x68))->target;
+/* Returns the moby's walker block, the pointer at pvar +0x1C. */
+S_4574A0 *func_L01_0045B958(M_4574A0 *moby) {
+    return (*(Link_45B958 **)((u8 *)moby + 0x68))->target;
 }
 /* localdecomp:end func_L01_0045B958 */
 
@@ -66,31 +71,34 @@ extern s32 func_L01_003FB640_0045B968(f32 *, s32, u8 *, f32);
 #define S32(p, o) (*(s32 *)((p) + (o)))
 #define F32(p, o) (*(f32 *)((p) + (o)))
 
-s32 func_L01_0045B968(u8 *a0, u8 *a1) {
-    vu0_v4 p;
-    vu0_v4 v;
-    vu0_v4 t;
+/* One collision pass for a walker: tests a sphere above the moby (offset along its forward axis
+   if set), and if it touches something records the contact and pushes the moby out. Returns
+   whether it did. */
+s32 func_L01_0045B968(u8 *moby, u8 *walker) {
+    vu0_v4 center;
+    vu0_v4 offset;
+    vu0_v4 forward;
 
-    if (S32(a1, 0x38) & 0x400) {
-        func_0038CF68(&v.x, (f32 *)(a0 + 0xE0), F32(a1, 4) + F32(a1, 0));
+    if (S32(walker, 0x38) & 0x400) {
+        func_0038CF68(&offset.x, (f32 *)(moby + 0xE0), F32(walker, 4) + F32(walker, 0));
     } else {
-        qzero(&v);
-        v.z = F32(a1, 4) + F32(a1, 0);
+        qzero(&offset);
+        offset.z = F32(walker, 4) + F32(walker, 0);
     }
-    if (F32(a1, 0xEC) != 0.0f) {
-        func_0038CF68(&t.x, (f32 *)(a0 + 0xC0), F32(a1, 0xEC));
-        vec_add_ab(&v, &v, &t);
+    if (F32(walker, 0xEC) != 0.0f) {
+        func_0038CF68(&forward.x, (f32 *)(moby + 0xC0), F32(walker, 0xEC));
+        vec_add_ab(&offset, &offset, &forward);
     }
-    vec_add_ba(&p, a0 + 0x10, &v);
-    if (func_L01_003FB640_0045B968(&p.x, (S32(a1, 0x38) & 2) ? 6 : 4, a0, F32(a1, 0))) {
-        Hit_0045B968 *h = &D_L01_001EAA00_0045B968;
-        *(u8 **)(a1 + 0x84) = h->object;
-        *(vu0_v4 *)(a1 + 0x60) = h->position;
-        if (h->object != 0 && h->m1C < 0 && h->f38 > p.z) {
-            h->f38 = p.z;
+    vec_add_ba(&center, moby + 0x10, &offset);
+    if (func_L01_003FB640_0045B968(&center.x, (S32(walker, 0x38) & 2) ? 6 : 4, moby, F32(walker, 0))) {
+        Hit_0045B968 *hit = &D_L01_001EAA00_0045B968;
+        *(u8 **)(walker + 0x84) = hit->object;
+        *(vu0_v4 *)(walker + 0x60) = hit->position;
+        if (hit->object != 0 && hit->m1C < 0 && hit->f38 > center.z) {
+            hit->f38 = center.z;
         }
-        p = D_L01_001EAA30_0045B968;
-        vec_sub_ab(a0 + 0x10, &p, &v);
+        center = D_L01_001EAA30_0045B968;
+        vec_sub_ab(moby + 0x10, &center, &offset);
         return 1;
     }
     return 0;
@@ -101,21 +109,23 @@ s32 func_L01_0045B968(u8 *a0, u8 *a1) {
 #include "vu0.h"
 extern s32 func_L01_00476F10(s32, f32, u8 *, f32 *);
 extern void func_0038CF68(f32 *, f32 *, f32);
-s32 func_L01_0045BAC0(u8 *self, u8 *b) {
-    vu0_v4 q;
-    if (*(s32 *)(b + 60) == -1) {
+/* Keeps a walker off the edges of its boundary shape: when pushed, records the push as the
+   contact, sets status 0x10 and returns 1. */
+s32 func_L01_0045BAC0(u8 *moby, u8 *walker) {
+    vu0_v4 old_position;
+    if (*(s32 *)(walker + 60) == -1) {
         return 0;
     }
-    if (*(s32 *)(b + 156) & 1) {
+    if (*(s32 *)(walker + 156) & 1) {
         return 0;
     }
-    q = *(vu0_v4 *)(self + 16);
-    if (func_L01_00476F10(*(s32 *)(b + 60), *(f32 *)b, (u8 *)&q, (f32 *)(self + 16)) == 0) {
+    old_position = *(vu0_v4 *)(moby + 16);
+    if (func_L01_00476F10(*(s32 *)(walker + 60), *(f32 *)walker, (u8 *)&old_position, (f32 *)(moby + 16)) == 0) {
         return 0;
     }
-    vec_sub_ba(b + 96, &q, self + 16);
-    func_0038CF68((f32 *)(b + 96), (f32 *)(b + 96), *(f32 *)b);
-    *(s32 *)(b + 148) |= 16;
+    vec_sub_ba(walker + 96, &old_position, moby + 16);
+    func_0038CF68((f32 *)(walker + 96), (f32 *)(walker + 96), *(f32 *)walker);
+    *(s32 *)(walker + 148) |= 16;
     return 1;
 }
 /* localdecomp:end func_L01_0045BAC0 */

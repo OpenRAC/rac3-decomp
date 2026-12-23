@@ -10,12 +10,13 @@ extern u8 D_001D88D8[];
 /* localdecomp:start func_003B4658 */
 extern u8 D_001D88D8[];
 
-void **func_003B4658(void **p) {
-    p[0] = (void *)1;
-    p[1] = D_001D88D8;
-    p[2] = 0;
-    p[3] = 0;
-    p[4] = 0;
-    return p;
+/* Constructs an image unpacker: state 1 (idle), its vtable and no buffers. Returns it. */
+void **func_003B4658(void **unpacker) {
+    unpacker[0] = (void *)1;
+    unpacker[1] = D_001D88D8;
+    unpacker[2] = 0;
+    unpacker[3] = 0;
+    unpacker[4] = 0;
+    return unpacker;
 }
 /* localdecomp:end func_003B4658 */

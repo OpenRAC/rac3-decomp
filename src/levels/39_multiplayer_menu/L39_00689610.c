@@ -9,12 +9,12 @@ extern s32 D_L39_003D2880[];
 extern void func_L01_00516AA0();
 void func_L39_00689610(void) {
     s32 i;
-    s32 *p;
+    s32 *element;
     if (D_L39_003D2880[0x260 / 4] > 0) {
-        p = &D_L39_003D2880[0x260 / 4];
+        element = &D_L39_003D2880[0x260 / 4];
         for (i = 5; i >= 0; i--) {
-            func_L01_00516AA0(*p, 1, 0);
-            p++;
+            func_L01_00516AA0(*element, 1, 0);
+            element++;
         }
     }
 }
@@ -35,38 +35,38 @@ void func_L39_00689610(void) {
 typedef struct S_00689670 S_00689670;
 typedef struct {
     u8 pad0[0x1C];
-    s32 (*unk1C)(S_00689670 *, s32, s32);
+    s32 (*set_state)(S_00689670 *, s32, s32);
 } VT_00689670;
 struct S_00689670 {
     u8 pad0[0x10];
-    void *unk10;
+    void *screen;
     u8 pad14[0x50 - 0x14];
     f32 frame_x;
-    f32 unk54;
-    f32 unk58;
-    f32 unk5C;
-    VT_00689670 *unk60;
+    f32 frame_y;
+    f32 frame_width;
+    f32 frame_height;
+    VT_00689670 *vtable;
     u8 pad64[0x10C - 0x64];
     s32 widget_count;
     S_00689670 *widgets[0x60];
-    s32 unk290;
-    s32 unk294;
-    s32 unk298;
+    s32 highlighted;
+    s32 arena_end;
+    s32 arena_used;
     u8 pad29C[8];
     s32 arena;
 };
 typedef struct {
-    s32 unk0;
+    s32 kind;
 } Item_00689670;
 typedef struct {
     u8 pad0[0x38];
-    f32 unk38;
-    f32 unk3C;
-    f32 unk40;
-    f32 unk44;
+    f32 x;
+    f32 y;
+    f32 width;
+    f32 height;
     u8 pad48[4];
-    s32 unk4C;
-    Item_00689670 *frame_x[0x60];
+    s32 count;
+    Item_00689670 *items[0x60];
 } Src_00689670;
 extern s32 func_L01_00521C90(s32, s32);
 extern void *func_L39_0067EE40(void *, void *);
@@ -89,76 +89,76 @@ extern void func_L39_0067F060(s32, s32);
 extern void func_L39_0067F050(s32);
 extern void func_L39_006888B8(void);
 extern u8 D_001DC30A_sda;
-void func_L39_00689670(S_00689670 *menu, Src_00689670 *table) {
+void func_L39_00689670(S_00689670 *menu, Src_00689670 *layout) {
     s32 arena_next;
     s32 i;
-    s32 n;
+    s32 first;
     arena_next = menu->arena;
-    menu->frame_x = table->unk38;
-    menu->unk54 = table->unk3C;
-    menu->unk58 = table->unk40;
-    menu->unk5C = table->unk44;
-    menu->widget_count = table->unk4C;
+    menu->frame_x = layout->x;
+    menu->frame_y = layout->y;
+    menu->frame_width = layout->width;
+    menu->frame_height = layout->height;
+    menu->widget_count = layout->count;
     for (i = 0; i < menu->widget_count; i++) {
-        if (table->frame_x[i]->unk0 == 0) {
-            menu->widgets[i] = func_L39_0067EE40((void *)func_L01_00521C90(0x64, arena_next), table->frame_x[i]);
+        if (layout->items[i]->kind == 0) {
+            menu->widgets[i] = func_L39_0067EE40((void *)func_L01_00521C90(0x64, arena_next), layout->items[i]);
             arena_next += 0x64;
-            menu->widgets[i]->unk60->unk1C(menu->widgets[i], 3, 0);
-        } else if (table->frame_x[i]->unk0 == 1) {
-            menu->widgets[i] = func_L39_0067FAE8((void *)func_L01_00521C90(0x6C, arena_next), table->frame_x[i]);
+            menu->widgets[i]->vtable->set_state(menu->widgets[i], 3, 0);
+        } else if (layout->items[i]->kind == 1) {
+            menu->widgets[i] = func_L39_0067FAE8((void *)func_L01_00521C90(0x6C, arena_next), layout->items[i]);
             arena_next += 0x6C;
-            menu->widgets[i]->unk60->unk1C(menu->widgets[i], 3, 0);
-        } else if (table->frame_x[i]->unk0 == 2) {
-            menu->widgets[i] = func_L39_0067FE78((void *)func_L01_00521C90(0x74, arena_next), table->frame_x[i]);
+            menu->widgets[i]->vtable->set_state(menu->widgets[i], 3, 0);
+        } else if (layout->items[i]->kind == 2) {
+            menu->widgets[i] = func_L39_0067FE78((void *)func_L01_00521C90(0x74, arena_next), layout->items[i]);
             arena_next += 0x74;
-            menu->widgets[i]->unk60->unk1C(menu->widgets[i], 3, 0);
-        } else if (table->frame_x[i]->unk0 == 3) {
-            menu->widgets[i] = func_L39_006805A0((void *)func_L01_00521C90(0x1494, arena_next), table->frame_x[i]);
+            menu->widgets[i]->vtable->set_state(menu->widgets[i], 3, 0);
+        } else if (layout->items[i]->kind == 3) {
+            menu->widgets[i] = func_L39_006805A0((void *)func_L01_00521C90(0x1494, arena_next), layout->items[i]);
             arena_next += 0x1494;
-            menu->widgets[i]->unk60->unk1C(menu->widgets[i], 3, 0);
-        } else if (table->frame_x[i]->unk0 == 4) {
-            menu->widgets[i] = func_L39_00680F08((void *)func_L01_00521C90(0x84, arena_next), table->frame_x[i]);
+            menu->widgets[i]->vtable->set_state(menu->widgets[i], 3, 0);
+        } else if (layout->items[i]->kind == 4) {
+            menu->widgets[i] = func_L39_00680F08((void *)func_L01_00521C90(0x84, arena_next), layout->items[i]);
             arena_next += 0x84;
-            menu->widgets[i]->unk60->unk1C(menu->widgets[i], 1, 0);
-        } else if (table->frame_x[i]->unk0 == 12) {
-            menu->widgets[i] = func_L39_00685BC8((void *)func_L01_00521C90(0x84, arena_next), table->frame_x[i]);
+            menu->widgets[i]->vtable->set_state(menu->widgets[i], 1, 0);
+        } else if (layout->items[i]->kind == 12) {
+            menu->widgets[i] = func_L39_00685BC8((void *)func_L01_00521C90(0x84, arena_next), layout->items[i]);
             arena_next += 0x84;
-            menu->widgets[i]->unk60->unk1C(menu->widgets[i], 1, 0);
-        } else if (table->frame_x[i]->unk0 == 5) {
-            menu->widgets[i] = func_L39_00681758((void *)func_L01_00521C90(0x105A4, arena_next), table->frame_x[i]);
-            menu->widgets[i]->unk60->unk1C(menu->widgets[i], 3, 0);
+            menu->widgets[i]->vtable->set_state(menu->widgets[i], 1, 0);
+        } else if (layout->items[i]->kind == 5) {
+            menu->widgets[i] = func_L39_00681758((void *)func_L01_00521C90(0x105A4, arena_next), layout->items[i]);
+            menu->widgets[i]->vtable->set_state(menu->widgets[i], 3, 0);
             arena_next += 0x105A4;
-        } else if (table->frame_x[i]->unk0 == 6) {
-            menu->widgets[i] = func_L39_00682840((void *)func_L01_00521C90(0xB8, arena_next), table->frame_x[i]);
+        } else if (layout->items[i]->kind == 6) {
+            menu->widgets[i] = func_L39_00682840((void *)func_L01_00521C90(0xB8, arena_next), layout->items[i]);
             arena_next += 0xB8;
-            menu->widgets[i]->unk60->unk1C(menu->widgets[i], 3, 0);
-        } else if (table->frame_x[i]->unk0 == 11) {
-            menu->widgets[i] = func_L39_00683550((void *)func_L01_00521C90(0x78, arena_next), table->frame_x[i]);
+            menu->widgets[i]->vtable->set_state(menu->widgets[i], 3, 0);
+        } else if (layout->items[i]->kind == 11) {
+            menu->widgets[i] = func_L39_00683550((void *)func_L01_00521C90(0x78, arena_next), layout->items[i]);
             arena_next += 0x78;
-            menu->widgets[i]->unk60->unk1C(menu->widgets[i], 1, 0);
-        } else if (table->frame_x[i]->unk0 == 10) {
-            menu->widgets[i] = func_L39_00682FC0((void *)func_L01_00521C90(0x88, arena_next), table->frame_x[i]);
+            menu->widgets[i]->vtable->set_state(menu->widgets[i], 1, 0);
+        } else if (layout->items[i]->kind == 10) {
+            menu->widgets[i] = func_L39_00682FC0((void *)func_L01_00521C90(0x88, arena_next), layout->items[i]);
             arena_next += 0x88;
-            menu->widgets[i]->unk60->unk1C(menu->widgets[i], 3, 0);
-        } else if (table->frame_x[i]->unk0 == 7) {
-            menu->widgets[i] = func_L39_00683A30((void *)func_L01_00521C90(0xD0, arena_next), table->frame_x[i]);
+            menu->widgets[i]->vtable->set_state(menu->widgets[i], 3, 0);
+        } else if (layout->items[i]->kind == 7) {
+            menu->widgets[i] = func_L39_00683A30((void *)func_L01_00521C90(0xD0, arena_next), layout->items[i]);
             arena_next += 0xD0;
-            menu->widgets[i]->unk60->unk1C(menu->widgets[i], 3, 0);
-        } else if (table->frame_x[i]->unk0 == 8) {
-            menu->widgets[i] = func_L39_00684860((void *)func_L01_00521C90(0x4A8, arena_next), table->frame_x[i]);
+            menu->widgets[i]->vtable->set_state(menu->widgets[i], 3, 0);
+        } else if (layout->items[i]->kind == 8) {
+            menu->widgets[i] = func_L39_00684860((void *)func_L01_00521C90(0x4A8, arena_next), layout->items[i]);
             arena_next += 0x4A8;
-            menu->widgets[i]->unk60->unk1C(menu->widgets[i], 3, 0);
-        } else if (table->frame_x[i]->unk0 == 9) {
-            menu->widgets[i] = func_L39_006844E0((void *)func_L01_00521C90(0x470, arena_next), table->frame_x[i]);
+            menu->widgets[i]->vtable->set_state(menu->widgets[i], 3, 0);
+        } else if (layout->items[i]->kind == 9) {
+            menu->widgets[i] = func_L39_006844E0((void *)func_L01_00521C90(0x470, arena_next), layout->items[i]);
             arena_next += 0x470;
-            menu->widgets[i]->unk60->unk1C(menu->widgets[i], 3, 0);
+            menu->widgets[i]->vtable->set_state(menu->widgets[i], 3, 0);
         }
-        menu->widgets[i]->unk10 = menu;
+        menu->widgets[i]->screen = menu;
     }
-    menu->unk294 = arena_next;
-    menu->unk298 = arena_next - menu->arena;
-    n = func_L39_0068B178(menu);
-    func_L39_0068B2F8(menu, n, 0);
+    menu->arena_end = arena_next;
+    menu->arena_used = arena_next - menu->arena;
+    first = func_L39_0068B178(menu);
+    func_L39_0068B2F8(menu, first, 0);
     if (!D_001DC30A_sda) {
         func_L39_0067F030(0);
         func_L39_0067F060(2, 0x200000);
@@ -193,6 +193,7 @@ extern int func_0038CAD0(char *);
 extern void func_L01_00516AA0();
 void func_L39_00689A90(void)
 {
+    /* The element hidden here is shared frame id 0x10, the status line. */
     if (func_0038CAD0((char *)&D_001DC310_sda)) {
         func_L01_00516AA0(D_L39_003D28C0[0], 1, 0);
     }
@@ -216,11 +217,11 @@ extern char *func_00381FF0(s32);
 extern void func_L01_00516FD8(s32, u8 *);
 extern s32 func_00120048(u8 *, u8 *, ...);
 
-void func_L39_00689AC8(s32 unused, s32 value) {
+void func_L39_00689AC8(s32 unused, s32 message) {
     if (D_001DC30A_sda != 0) {
         D_L39_00247A20 = 0x96;
         func_L01_00516AA0(D_L39_003D2880[0x10], 1, 1);
-        func_00120048((u8 *)&D_L39_0024D7B0, D_L39_00247A68, func_00381FF0(0xF69), value);
+        func_00120048((u8 *)&D_L39_0024D7B0, D_L39_00247A68, func_00381FF0(0xF69), message);
         func_L01_00516FD8(D_L39_003D2880[0x10], (u8 *)&D_L39_0024D7B0);
     }
 }
@@ -263,6 +264,8 @@ extern s32 D_L39_003D28B0[];
 void func_L01_00516AA0(s32);
 
 void func_L39_00689BB0(void) {
+    /* gui_element_set_flags on shared frame id 0xC, the title text; the mask and value arguments
+       pass straight through. */
     func_L01_00516AA0(D_L39_003D28B0[0]);
 }
 /* localdecomp:end func_L39_00689BB0 */

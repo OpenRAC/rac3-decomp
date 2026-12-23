@@ -39,13 +39,15 @@ extern S_L01_160C40 D_00160C40_00492FE0[];
 extern s32 D_L01_001D8E70;
 extern s32 D_L01_001D8E74;
 
+/* Takes two buffers and configures the level's image loader 0 with them for the D_L01_002EB498
+   list menu. */
 void func_L01_00492FE0(void) {
-    s32 r;
+    s32 loader;
 
     D_L01_001D8E70 = func_L01_0047EF58(0);
     D_L01_001D8E74 = func_L01_0047EF58(0);
-    r = func_L01_00494160(0);
-    func_L01_00494390(r, D_L01_001D8E70, D_L01_001D8E74, D_00160C40_00492FE0->f4954, (s32)&D_00160C40_00492FE0->f6F08);
+    loader = func_L01_00494160(0);
+    func_L01_00494390(loader, D_L01_001D8E70, D_L01_001D8E74, D_00160C40_00492FE0->f4954, (s32)&D_00160C40_00492FE0->f6F08);
 }
 /* localdecomp:end func_L01_00492FE0 */
 
@@ -54,9 +56,10 @@ extern void *D_L01_001D8E70_00493038;
 extern void *D_L01_001D8E74_00493038;
 extern void *func_L01_00494160_00493038(s32);
 extern void func_L01_0047F018(s32);
+/* Shuts down the level's image loader 0 and returns its two buffers. */
 void func_L01_00493038(void) {
-    O_49A988 *o = ((O_49A988 * (*)(s32))func_L01_00494160_00493038)(0);
-    o->vt->fn(o);
+    O_49A988 *loader = ((O_49A988 * (*)(s32))func_L01_00494160_00493038)(0);
+    loader->vt->fn(loader);
     func_L01_0047F018((*(s32 *)&D_L01_001D8E70_00493038));
     func_L01_0047F018((*(s32 *)&D_L01_001D8E74_00493038));
 }
@@ -74,23 +77,25 @@ extern s32 func_L01_004A1128(void);
 extern void func_L01_00517748(s32 a0);
 extern void func_L01_00516090_00493078(s32 a0);
 
-void func_L01_00493078(s32 a0, s32 flags) {
-    S_48F880e *e;
+/* Handles the D_L01_002EB498 menu's buttons: Cross runs the selected row's action if enabled,
+   Triangle, Start or Select goes to the pause main screen, L2 to another screen. */
+void func_L01_00493078(s32 screen, s32 buttons) {
+    S_48F880e *row;
 
-    if (flags & 0x40) {
-        e = &D_L01_002EB498[D_L01_001D8E68];
-        if (e->b4 != 0 && D_L01_002EB498[D_L01_001D8E68].fn != 0) {
-            e->fn();
+    if (buttons & 0x40) {
+        row = &D_L01_002EB498[D_L01_001D8E68];
+        if (row->b4 != 0 && D_L01_002EB498[D_L01_001D8E68].fn != 0) {
+            row->fn();
         } else {
             func_003A5348(5, 0, 0);
         }
     }
-    if (flags & 0x910) {
+    if (buttons & 0x910) {
         func_L01_00517748(func_L01_0047FE28());
-        func_L01_00516090_00493078(a0);
+        func_L01_00516090_00493078(screen);
     } else if (D_001D52FC->w1C4 & 1) {
         func_L01_00517748(func_L01_004A1128());
-        func_L01_00516090_00493078(a0);
+        func_L01_00516090_00493078(screen);
     }
 }
 /* localdecomp:end func_L01_00493078 */
@@ -103,13 +108,15 @@ extern s32 func_003B9C58(s32);
 extern s32 func_L01_00517190(s32, s32);
 extern s32 func_L01_00516D60(s32, s32);
 
+/* Reads the D_L01_002EB498 menu's selected row and, 30 frames after it changes, shows that row's
+   help picture. */
 void func_L01_00493150(void) {
-    s32 r;
+    s32 row;
 
-    r = func_003B9C58(func_003B9BD0(0));
-    D_L01_001D8E68 = r;
-    if (r >= 0) {
-        if (D_L01_001D8E6C != r) {
+    row = func_003B9C58(func_003B9BD0(0));
+    D_L01_001D8E68 = row;
+    if (row >= 0) {
+        if (D_L01_001D8E6C != row) {
             D_L01_001D8E7C = 30;
         }
         if (D_L01_001D8E7C != 0) {

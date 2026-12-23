@@ -17,6 +17,7 @@ extern s32 D_001DA120;
 extern u8 *D_001DA124[];
 extern u8 D_001D88B8[];
 /* localdecomp:start func_003B4380 */
+/* Returns the single image source with the vtable D_001D88B8, setting it up on first use. */
 s32 *func_003B4380(void) {
     if (D_001DA12C == 0) {
         D_001DA124[0] = D_001D88B8;

@@ -25,24 +25,27 @@ extern f32 func_0040E428(void *, void *);
 extern s32 func_0040F550(s32, s32, f32);
 extern void func_004518A0(void *, s32, f32, f32);
 
-void func_L01_003BE3D0(void *a0) {
-    V4_3BE3D0 v0;
-    M4_3BE3D0 m;
-    V4_3BE3D0 v50;
-    V4_3BE3D0 v60;
-    V4_3BE3D0 v70;
-    f32 d;
-    func_0043A778(a0, 11, &v0);
-    func_0043A6E0(a0, 11, &m);
-    func_0040E828(&v50, &D_001DEB00_sda, &m);
-    vec_add_ba(&v0, &v0, &v50);
-    vec_sub_ab(&v60, &D_L01_001E29C0, &v0);
-    func_0040E620(&v60, &v60, 1.0f);
-    v70 = m.r[0];
-    d = func_0040E428(&v60, &v70);
-    if (D_001DEB10_sda < d) {
-        d = d * d;
-        func_004518A0(&v0, func_0040F550(D_001DEB18_sda, D_001DEB14_sda, d), D_001DEAF4_sda, D_001DEAF0_sda);
+/* Draws a glow at the moby's point 11 when the joint's forward axis faces the camera closely
+   enough: the more directly it points at the camera, the further the color is blended towards
+   the bright one. */
+void func_L01_003BE3D0(void *moby) {
+    V4_3BE3D0 glow_position;
+    M4_3BE3D0 joint_matrix;
+    V4_3BE3D0 offset;
+    V4_3BE3D0 to_camera;
+    V4_3BE3D0 joint_forward;
+    f32 facing;
+    func_0043A778(moby, 11, &glow_position);
+    func_0043A6E0(moby, 11, &joint_matrix);
+    func_0040E828(&offset, &D_001DEB00_sda, &joint_matrix);
+    vec_add_ba(&glow_position, &glow_position, &offset);
+    vec_sub_ab(&to_camera, &D_L01_001E29C0, &glow_position);
+    func_0040E620(&to_camera, &to_camera, 1.0f);
+    joint_forward = joint_matrix.r[0];
+    facing = func_0040E428(&to_camera, &joint_forward);
+    if (D_001DEB10_sda < facing) {
+        facing = facing * facing;
+        func_004518A0(&glow_position, func_0040F550(D_001DEB18_sda, D_001DEB14_sda, facing), D_001DEAF4_sda, D_001DEAF0_sda);
     }
 }
 /* localdecomp:end func_L01_003BE3D0 */
@@ -63,17 +66,19 @@ extern void func_0043A6E0(void *, s32, void *);
 extern void func_0040E828(void *, void *, void *);
 extern void func_004518A0(void *, s32, f32, f32);
 
-void func_L01_003BE4B0(void *a0) {
-    V4_3BE4B0 v0;
-    M4_3BE4B0 m;
-    V4_3BE4B0 v50;
+/* Draws three glow sprites at the moby's point 8, each with its own offset in the joint's space,
+   color and two sizes. */
+void func_L01_003BE4B0(void *moby) {
+    V4_3BE4B0 sprite_position;
+    M4_3BE4B0 joint_matrix;
+    V4_3BE4B0 offset;
     s32 i;
     for (i = 0; i < 3; i++) {
-        func_0043A778(a0, 8, &v0);
-        func_0043A6E0(a0, 8, &m);
-        func_0040E828(&v50, (V4_3BE4B0 *)D_001DEB40_sda + i, &m);
-        vec_add_ab(&v0, &v0, &v50);
-        func_004518A0(&v0, ((s32 *)D_001DEB70_sda)[i], ((f32 *)D_001DEB30_sda)[i], ((f32 *)D_001DEB20_sda)[i]);
+        func_0043A778(moby, 8, &sprite_position);
+        func_0043A6E0(moby, 8, &joint_matrix);
+        func_0040E828(&offset, (V4_3BE4B0 *)D_001DEB40_sda + i, &joint_matrix);
+        vec_add_ab(&sprite_position, &sprite_position, &offset);
+        func_004518A0(&sprite_position, ((s32 *)D_001DEB70_sda)[i], ((f32 *)D_001DEB30_sda)[i], ((f32 *)D_001DEB20_sda)[i]);
     }
 }
 /* localdecomp:end func_L01_003BE4B0 */

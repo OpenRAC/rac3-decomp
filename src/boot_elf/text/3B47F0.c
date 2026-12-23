@@ -7,16 +7,18 @@ extern void **func_003B47F0();
 /* localdecomp:start func_003B47F0 */
 /* the copy of func_003B4438 */
 extern u8 D_001D88F8_003B47F0[] __asm__("D_001D88F8");
-void **func_003B47F0(void **p) {
-    p[0] = (void *)1;
-    p[1] = D_001D88F8_003B47F0;
-    p[2] = 0;
-    p[3] = 0;
-    p[4] = 0;
-    p[5] = 0;
-    p[6] = 0;
-    p[7] = 0;
-    return p;
+/* Constructor of a file loader object: type 1, its vtable and six zeroed words. Returns the
+   object. */
+void **func_003B47F0(void **loader) {
+    loader[0] = (void *)1;
+    loader[1] = D_001D88F8_003B47F0;
+    loader[2] = 0;
+    loader[3] = 0;
+    loader[4] = 0;
+    loader[5] = 0;
+    loader[6] = 0;
+    loader[7] = 0;
+    return loader;
 }
 /* localdecomp:end func_003B47F0 */
 

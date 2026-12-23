@@ -33,28 +33,31 @@ extern s32 func_L01_0041A5B0(s32, s32);
 extern s32 func_0038CAD0(void *);
 extern void func_L01_0043B510(s32);
 
-void func_L19_003D90B0(u8 *obj) {
-    u8 *p = *(u8 **)(obj + 0x68);
-    u16 *q;
-    S_3D90B0b *w;
-    s32 v;
-    s32 n;
-    u32 m;
+/* Update of the level's script controller. It picks the music track, plays a line once a member
+   of either watched moby group is down, shows help messages when the hero enters their cuboids,
+   repeats one of them on a timer, and may move the hero to a starting cuboid. */
+void func_L19_003D90B0(u8 *moby) {
+    u8 *pvars = *(u8 **)(moby + 0x68);
+    u16 *group_entry;
+    S_3D90B0b *help;
+    s32 help_timer;
+    s32 now;
+    u32 last_shown;
 
-    if (obj[0x20] == 0) {
-        obj[0x20] = 1;
-        obj[0x30] = 0xFF;
-        obj[0x95] = 0;
+    if (moby[0x20] == 0) {
+        moby[0x20] = 1;
+        moby[0x30] = 0xFF;
+        moby[0x95] = 0;
         D_L19_001DED24 = 0;
-        *(s16 *)(obj + 0x96) = 0x1770;
-        if ((D_001BBC40[*(s32 *)(p + 0x24) + D_001D545C * 16] & 0x80) &&
-            !(D_001BBC40[*(s32 *)(p + 0x28) + D_001D545C * 16] & 0x80) && D_L19_00235640[0] == 0) {
+        *(s16 *)(moby + 0x96) = 0x1770;
+        if ((D_001BBC40[*(s32 *)(pvars + 0x24) + D_001D545C * 16] & 0x80) &&
+            !(D_001BBC40[*(s32 *)(pvars + 0x28) + D_001D545C * 16] & 0x80) && D_L19_00235640[0] == 0) {
             func_L01_0042B068(1, 0);
-            func_L01_004F50C8(D_L19_001DF800 + *(s32 *)(p + 0x2C) * 0x80 + 0x30, D_L19_001DF800 + *(s32 *)(p + 0x2C) * 0x80 + 0x70, 0, 1);
+            func_L01_004F50C8(D_L19_001DF800 + *(s32 *)(pvars + 0x2C) * 0x80 + 0x30, D_L19_001DF800 + *(s32 *)(pvars + 0x2C) * 0x80 + 0x70, 0, 1);
         }
     }
-    if ((D_001BBC40[*(s32 *)(p + 0x24) + D_001D545C * 16] & 0x80) &&
-        !(D_001BBC40[*(s32 *)(p + 0x28) + D_001D545C * 16] & 0x80) &&
+    if ((D_001BBC40[*(s32 *)(pvars + 0x24) + D_001D545C * 16] & 0x80) &&
+        !(D_001BBC40[*(s32 *)(pvars + 0x28) + D_001D545C * 16] & 0x80) &&
         (D_L19_001D66D4 == 6 || D_L19_001D66D0 == 6))
         func_L01_004B0EE0();
     if (func_L01_004BA800() == 0 && D_L19_001D66D4 != 6) {
@@ -64,83 +67,83 @@ void func_L19_003D90B0(u8 *obj) {
                 func_003A1930(0, 0, 0x400);
             }
         } else if (D_L19_001F2380[0] == 1) {
-            s32 id = *(s32 *)(p + 0x20);
+            s32 id = *(s32 *)(pvars + 0x20);
             D_L19_001DED24 = 0;
             if (D_001CCFD0.x48 != id) {
                 D_001CCFD0.x4E = 5;
-                func_003A1930(*(s32 *)(p + 0x20), 0, 0x400);
+                func_003A1930(*(s32 *)(pvars + 0x20), 0, 0x400);
             }
         }
     }
-    if (obj[0x95] == 0 && D_001CCFD0.x6C == 0 && D_001CCFD0.x24 == -1 && D_001CCFD0.x94 == 0) {
-        if (!(D_001BBC40[*(s32 *)(p + 0x8) + D_001D545C * 16] & 0x80) && *(s32 *)(p + 0x0) != -1) {
-            q = D_L19_0021C260[*(s32 *)(p + 0x0)];
-            while ((*(s32 *)(p + 0x0) & 0xFF) != 0xFF && *(s32 *)(p + 0x0) <= D_L19_001DF758 && q != 0 &&
-                   ((s16)q[-1] >= 0 || q == D_L19_0021C260[*(s32 *)(p + 0x0)])) {
-                u8 *e = D_L19_001DF71C + ((*q & 0x7FFF) << 8);
-                if (e == 0)
+    if (moby[0x95] == 0 && D_001CCFD0.x6C == 0 && D_001CCFD0.x24 == -1 && D_001CCFD0.x94 == 0) {
+        if (!(D_001BBC40[*(s32 *)(pvars + 0x8) + D_001D545C * 16] & 0x80) && *(s32 *)(pvars + 0x0) != -1) {
+            group_entry = D_L19_0021C260[*(s32 *)(pvars + 0x0)];
+            while ((*(s32 *)(pvars + 0x0) & 0xFF) != 0xFF && *(s32 *)(pvars + 0x0) <= D_L19_001DF758 && group_entry != 0 &&
+                   ((s16)group_entry[-1] >= 0 || group_entry == D_L19_0021C260[*(s32 *)(pvars + 0x0)])) {
+                u8 *member = D_L19_001DF71C + ((*group_entry & 0x7FFF) << 8);
+                if (member == 0)
                     break;
-                if (e[0x20] != 0xFE)
-                    if (e[0x20] != 0xFD)
-                        if (*(s16 *)(e + 0xAA) == 0x1C13 && (e[0x20] == 3 || e[0x95] == 5 || e[0x95] == 6)) {
-                            func_003A2B68((*(s32 *)(p + 0x10) & 0x3FFF) + 0x7D0, 0);
-                            obj[0x95] = 1;
-                            *(s32 *)(p + 0x0) = -1;
+                if (member[0x20] != 0xFE)
+                    if (member[0x20] != 0xFD)
+                        if (*(s16 *)(member + 0xAA) == 0x1C13 && (member[0x20] == 3 || member[0x95] == 5 || member[0x95] == 6)) {
+                            func_003A2B68((*(s32 *)(pvars + 0x10) & 0x3FFF) + 0x7D0, 0);
+                            moby[0x95] = 1;
+                            *(s32 *)(pvars + 0x0) = -1;
                         }
-                q++;
+                group_entry++;
             }
         }
-        if (!(D_001BBC40[*(s32 *)(p + 0xC) + D_001D545C * 16] & 0x80) && *(s32 *)(p + 0x4) != -1) {
-            q = D_L19_0021C260[*(s32 *)(p + 0x4)];
-            while ((*(s32 *)(p + 0x4) & 0xFF) != 0xFF && *(s32 *)(p + 0x4) <= D_L19_001DF758 && q != 0 &&
-                   ((s16)q[-1] >= 0 || q == D_L19_0021C260[*(s32 *)(p + 0x4)])) {
-                u8 *e = D_L19_001DF71C + ((*q & 0x7FFF) << 8);
-                if (e == 0)
+        if (!(D_001BBC40[*(s32 *)(pvars + 0xC) + D_001D545C * 16] & 0x80) && *(s32 *)(pvars + 0x4) != -1) {
+            group_entry = D_L19_0021C260[*(s32 *)(pvars + 0x4)];
+            while ((*(s32 *)(pvars + 0x4) & 0xFF) != 0xFF && *(s32 *)(pvars + 0x4) <= D_L19_001DF758 && group_entry != 0 &&
+                   ((s16)group_entry[-1] >= 0 || group_entry == D_L19_0021C260[*(s32 *)(pvars + 0x4)])) {
+                u8 *member = D_L19_001DF71C + ((*group_entry & 0x7FFF) << 8);
+                if (member == 0)
                     break;
-                if (e[0x20] != 0xFE)
-                    if (e[0x20] != 0xFD)
-                        if (*(s16 *)(e + 0xAA) == 0x1C13 && (e[0x20] == 3 || e[0x95] == 5 || e[0x95] == 6)) {
-                            func_003A2B68((*(s32 *)(p + 0x10) & 0x3FFF) + 0x7D0, 0);
-                            obj[0x95] = 1;
-                            *(s32 *)(p + 0x4) = -1;
+                if (member[0x20] != 0xFE)
+                    if (member[0x20] != 0xFD)
+                        if (*(s16 *)(member + 0xAA) == 0x1C13 && (member[0x20] == 3 || member[0x95] == 5 || member[0x95] == 6)) {
+                            func_003A2B68((*(s32 *)(pvars + 0x10) & 0x3FFF) + 0x7D0, 0);
+                            moby[0x95] = 1;
+                            *(s32 *)(pvars + 0x4) = -1;
                         }
-                q++;
+                group_entry++;
             }
         }
-    } else if (obj[0x95] == 1 && D_001CCFD0.x76 == 0 && D_001CCFD0.x9E == 3 && D_001CCFD0.x98 < 0x1B58) {
+    } else if (moby[0x95] == 1 && D_001CCFD0.x76 == 0 && D_001CCFD0.x9E == 3 && D_001CCFD0.x98 < 0x1B58) {
         func_003A1798();
-        obj[0x95] = 0;
+        moby[0x95] = 0;
     }
     if (D_L19_001DED24 != 0 && D_001CCFD0.x76 == 0 && D_001CCFD0.x9E == 3 && D_001CCFD0.x98 < 0x1B58) {
         if (func_003A1798() != 0)
             D_L19_001DED24 = 0;
     }
-    if (func_00382380(D_001A4C60, *(s32 *)(p + 0x14), 0)) {
-        w = &D_001A7E18;
-        if (w->x7D4 != 0) {
-            n = (D_001D4C38 * 5 + 2) / 6;
-            m = w->x7D8;
-            if ((u32)(n - m) >= 0x385 || m == 0)
+    if (func_00382380(D_001A4C60, *(s32 *)(pvars + 0x14), 0)) {
+        help = &D_001A7E18;
+        if (help->x7D4 != 0) {
+            now = (D_001D4C38 * 5 + 2) / 6;
+            last_shown = help->x7D8;
+            if ((u32)(now - last_shown) >= 0x385 || last_shown == 0)
                 func_L01_0041A5B0(0xD00, 0xA7);
-            else if (m < n)
-                w->x7D8 = n;
+            else if (last_shown < now)
+                help->x7D8 = now;
         } else {
-            w->x7D4 = w->x7D4 + 1;
-            n = (D_001D4C38 * 5 + 2) / 6;
-            if (w->x7D8 < n)
-                w->x7D8 = n;
-            w->x7DC = w->x7DC | (1 << D_001D545C) | 0x80000000;
+            help->x7D4 = help->x7D4 + 1;
+            now = (D_001D4C38 * 5 + 2) / 6;
+            if (help->x7D8 < now)
+                help->x7D8 = now;
+            help->x7DC = help->x7DC | (1 << D_001D545C) | 0x80000000;
         }
     }
-    if (D_00142CA0.x1F != 0 && !(D_001BBC40[obj[0xB0] + D_001D545C * 16] & 0x80)) {
-        if (func_00382380(D_001A4C60, *(s32 *)(p + 0x18), 0)) {
-            v = *(u16 *)(obj + 0x96);
-            if (func_0038CAD0(&v) && func_L01_0041A5B0(0x186D, 0x15D))
-                v = 0x8CA;
-            *(u16 *)(obj + 0x96) = v;
+    if (D_00142CA0.x1F != 0 && !(D_001BBC40[moby[0xB0] + D_001D545C * 16] & 0x80)) {
+        if (func_00382380(D_001A4C60, *(s32 *)(pvars + 0x18), 0)) {
+            help_timer = *(u16 *)(moby + 0x96);
+            if (func_0038CAD0(&help_timer) && func_L01_0041A5B0(0x186D, 0x15D))
+                help_timer = 0x8CA;
+            *(u16 *)(moby + 0x96) = help_timer;
         }
-        if (func_00382380(D_001A4C60, *(s32 *)(p + 0x1C), 0))
-            func_L01_0043B510(obj[0xB0]);
+        if (func_00382380(D_001A4C60, *(s32 *)(pvars + 0x1C), 0))
+            func_L01_0043B510(moby[0xB0]);
     }
 }
 /* localdecomp:end func_L19_003D90B0 */

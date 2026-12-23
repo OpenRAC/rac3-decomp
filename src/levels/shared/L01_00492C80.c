@@ -29,6 +29,8 @@ extern s32 func_L01_00517918(s32);
 extern void func_L01_00493038_00492C80(void);
 extern void func_003A2750(s32);
 
+/* Stop callback of the D_L01_002EB498 list menu: releases GUI slots 16, 17 and 20 and the image
+   loader's buffers, and waits for disc work. */
 void func_L01_00492C80(void) {
     func_L01_00517918(16);
     func_L01_00517918(17);
@@ -41,6 +43,8 @@ void func_L01_00492C80(void) {
 /* localdecomp:start func_L01_00492CC0 */
 extern void func_L01_0047E4B8_00492CC0();
 
+/* Pre-draw callback of the D_L01_002EB498 list menu; only calls the shared pause-menu one, which
+   is empty. */
 void func_L01_00492CC0(void) {
     func_L01_0047E4B8_00492CC0();
 }
@@ -49,6 +53,7 @@ void func_L01_00492CC0(void) {
 /* localdecomp:start func_L01_00492CE0 */
 extern void func_L01_0047E520_00492CE0();
 
+/* Post-draw callback of the D_L01_002EB498 list menu; only calls the shared pause-menu one. */
 void func_L01_00492CE0(void) {
     func_L01_0047E520_00492CE0();
 }

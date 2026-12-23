@@ -50,44 +50,47 @@ extern B_0054C2B0 *D_L39_0024CE20[2];
 __asm__(".extern D_L39_0024CE20, 16");
 extern u8 D_L39_002637C0[];
 
-static inline T_0054C2B0 *TabGet_0054C2B0(void *s, s32 mode) {
-    T_0054C2B0 *e;
-    if (func_L39_00648AE0(s, mode)) {
-        e = &((T_0054C2B0 *)D_L39_0049C890)[((T_0054C2B0 *)((u8 *)D_L39_0049C890 + (mode << 7)))->b21];
+/* Returns the weapon table row of weapon_id, or its upgraded row when the hero has the upgrade. */
+static inline T_0054C2B0 *TabGet_0054C2B0(void *hero, s32 weapon_id) {
+    T_0054C2B0 *row;
+    if (func_L39_00648AE0(hero, weapon_id)) {
+        row = &((T_0054C2B0 *)D_L39_0049C890)[((T_0054C2B0 *)((u8 *)D_L39_0049C890 + (weapon_id << 7)))->b21];
     } else {
-        e = (T_0054C2B0 *)((u8 *)D_L39_0049C890 + (mode << 7));
+        row = (T_0054C2B0 *)((u8 *)D_L39_0049C890 + (weapon_id << 7));
     }
-    return e;
+    return row;
 }
 
 /* from func_L01_00384E68 */
-void func_L39_0054C2B0(O_0054C2B0 *m, u128_0054C2B0 *dir, void *hit, s32 a3) {
+/* Explodes a rocket: gathers the mobys within 4 units and applies blast damage, with the splash
+   radius from the weapon table. remote_forced non-zero clears bit 0 of the damage flags. */
+void func_L39_0054C2B0(O_0054C2B0 *rocket, u128_0054C2B0 *up, void *hit_moby, s32 remote_forced) {
     u128_0054C2B0 back;
     u128_0054C2B0 centre;
-    S_0054C2B0 *s = m->p68;
+    S_0054C2B0 *pvars = rocket->p68;
     u128_0054C2B0 *pos;
-    B_0054C2B0 *b;
-    f32 splash;
+    B_0054C2B0 *player;
+    f32 splash_radius;
     s32 count;
-    s32 a;
-    s32 fl;
+    s32 player_index;
+    s32 damage_flags;
     u128_0054C2B0 *cp;
 
-    func_0038CE20(&back, dir, -3.0f);
-    splash = TabGet_0054C2B0(s->p58, 4)->f34;
-    pos = &m->pos;
-    a = s->p58->w2544;
-    b = D_L39_0024CE20[a];
-    a = -1;
-    if (b != 0) {
-        a = b->w2548;
+    func_0038CE20(&back, up, -3.0f);
+    splash_radius = TabGet_0054C2B0(pvars->p58, 4)->f34;
+    pos = &rocket->pos;
+    player_index = pvars->p58->w2544;
+    player = D_L39_0024CE20[player_index];
+    player_index = -1;
+    if (player != 0) {
+        player_index = player->w2548;
     }
-    func_L39_005FFDF8(a);
-    count = func_003D4D00(pos, 4.0f, 0x10, m, 0);
+    func_L39_005FFDF8(player_index);
+    count = func_003D4D00(pos, 4.0f, 0x10, rocket, 0);
     func_L39_005FFE78();
     cp = &centre;
-    centre = m->pos;
-    fl = a3 ? 0x1010000 : 0x1010001;
-    func_L01_00447718(m, cp, D_L39_002637C0, count, hit, fl, 3, 1, -1, splash, (f32)s->w54, 1.0f);
+    centre = rocket->pos;
+    damage_flags = remote_forced ? 0x1010000 : 0x1010001;
+    func_L01_00447718(rocket, cp, D_L39_002637C0, count, hit_moby, damage_flags, 3, 1, -1, splash_radius, (f32)pvars->w54, 1.0f);
 }
 /* localdecomp:end func_L39_0054C2B0 */

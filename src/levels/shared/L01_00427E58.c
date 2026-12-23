@@ -51,9 +51,12 @@ typedef struct {
     f32 y;
 } P_00425170;
 
-void func_L01_00427F18(s32 *a0, s32 n, s32 *a2) {
-    P_00425170 arr[512];
-    s32 cnt;
+/* Works out the size in KB of each loaded moby class from the gaps between their data offsets
+   (the last one ends at end_offset) and sorts them largest first. Nothing is done with the
+   result, so it was probably a memory report with the printing removed. */
+void func_L01_00427F18(s32 *classes, s32 count, s32 *end_offset) {
+    P_00425170 sizes[512];
+    s32 loaded;
     s32 m;
     s32 i;
     s32 k;
@@ -63,40 +66,42 @@ void func_L01_00427F18(s32 *a0, s32 n, s32 *a2) {
     f32 tx;
     f32 ty;
 
-    cnt = 0;
-    for (i = 0; i < n; i++) {
-        if (a0[0] != 0) {
-            arr[cnt].x = a0[1];
-            arr[cnt].y = a0[0];
-            cnt++;
+    loaded = 0;
+    for (i = 0; i < count; i++) {
+        if (classes[0] != 0) {
+            sizes[loaded].x = classes[1];
+            sizes[loaded].y = classes[0];
+            loaded++;
         }
-        a0 += 8;
+        classes += 8;
     }
-    for (l = 0; l < cnt - 1; l++) {
-        arr[l].y = (arr[l + 1].y - arr[l].y) * 0.0009765625f;
+    for (l = 0; l < loaded - 1; l++) {
+        sizes[l].y = (sizes[l + 1].y - sizes[l].y) * 0.0009765625f;
     }
-    m = cnt - 1;
-    arr[m].y = (*a2 - arr[m].y) * 0.0009765625f;
+    m = loaded - 1;
+    sizes[m].y = (*end_offset - sizes[m].y) * 0.0009765625f;
     do {
         sorted = 1;
-        for (j = 0; j < cnt - 1; j++) {
-            if (arr[j].y < arr[j + 1].y) {
-                tx = arr[j].x;
-                ty = arr[j].y;
-                arr[j].x = arr[j + 1].x;
-                arr[j].y = arr[j + 1].y;
-                arr[j + 1].x = tx;
-                arr[j + 1].y = ty;
+        for (j = 0; j < loaded - 1; j++) {
+            if (sizes[j].y < sizes[j + 1].y) {
+                tx = sizes[j].x;
+                ty = sizes[j].y;
+                sizes[j].x = sizes[j + 1].x;
+                sizes[j].y = sizes[j + 1].y;
+                sizes[j + 1].x = tx;
+                sizes[j + 1].y = ty;
                 sorted = 0;
             }
         }
     } while (sorted == 0);
-    for (k = 0; k < cnt; k++) {
+    for (k = 0; k < loaded; k++) {
     }
 }
 /* localdecomp:end func_L01_00427F18 */
 
 /* localdecomp:start func_L01_00428090 */
+/* Does nothing. level_load_core passes it the tie class table and its count, so it was probably
+   a report that is compiled out. */
 void func_L01_00428090(void) {
 
 }
@@ -463,7 +468,11 @@ static __inline__ void ensure_nib_428098(int lvl, int half, int odd) {
         set_nib_428098(lvl, half, odd);
 }
 
-char *func_L01_00428098(int reload)
+/* Loads the level's gameplay data and unpacks it onto the level heap: header settings, help
+   text, ties, shrubs, mobys, paths, rails, volumes and occlusion. fresh_load is 0 when the file
+   has to be read from disc again, and mobys recorded as destroyed then stay away. Returns the
+   new end of the heap. */
+char *func_L01_00428098(int fresh_load)
 {
     char *hdr = D_L01_001EA940.data;
     char *heap = D_L01_001EA940.heap;
@@ -472,7 +481,7 @@ char *func_L01_00428098(int reload)
     char *p;
     float *ship_pos;
 
-    if (!reload) {
+    if (!fresh_load) {
         func_003A26F0(heap, D_00160C40.i79C0 + D_00160C40.i79A4, D_00160C40.i79C4);
         D_001D4B54 = heap;
     }
@@ -1115,7 +1124,7 @@ char *func_L01_00428098(int reload)
                             skip = 0;
                     }
                 } else if (flags & 8) {
-                    if (reload) {
+                    if (fresh_load) {
                         unsigned char *bp = &D_001BBE90[(uid >> 1) + (D_001D545C << 10)];
                         unsigned char v = *bp;
                         unsigned char lo = v & 0xF8;

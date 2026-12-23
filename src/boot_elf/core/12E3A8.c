@@ -362,11 +362,14 @@ extern s32 *D_15A428;
 extern s32 *D_15A42C;
 extern s32 *D_15A430;
 extern s32 D_00141540;
-void func_0012E3A8(u32 a) {
-    s32 *q = (s32 *)(a | 0x20000000);
-    if (D_15A428) *D_15A428 = q[0];
-    if (D_15A42C) *D_15A42C = q[1];
-    if (D_15A430) *D_15A430 = q[0x24];
+/* Completion callback for the card information request: copies the type, free space and format
+   state from the reply block to whichever output pointers the caller gave, then signals
+   completion. */
+void func_0012E3A8(u32 reply_addr) {
+    s32 *reply = (s32 *)(reply_addr | 0x20000000);
+    if (D_15A428) *D_15A428 = reply[0];
+    if (D_15A42C) *D_15A42C = reply[1];
+    if (D_15A430) *D_15A430 = reply[0x24];
     func_0011EE50(D_00141540);
 }
 /* localdecomp:end func_0012E3A8 */

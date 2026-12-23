@@ -26,47 +26,50 @@ extern f32 func_L03_0034B440(s32, s32, s32, f32, f32, f32);
 extern s32 func_0038DBD8(s32, s32, f32);
 typedef int q_00350050 __attribute__((mode(TI)));
 
-void func_L30_00350050(u8 *a0, u8 *a1) {
-    u8 *src;
-    s32 b;
-    f32 r;
-    f32 t;
-    s32 c0;
-    s32 c1;
-    s32 n;
+/* Particle update callback that keeps a sprite on the emitting moby: it sets the position from
+   that moby, grows the size as the particle ages and fades the color. Bit 0 of the data halfword
+   at +0xC selects a second variant, raised and with its own colors. */
+void func_L30_00350050(u8 *particle, u8 *data) {
+    u8 *owner;
+    s32 is_variant;
+    f32 age_phase;
+    f32 size_scale;
+    s32 color_from;
+    s32 color_to;
+    s32 owner_valid;
 
-    if (a1 == 0) {
+    if (data == 0) {
         return;
     }
-    src = *(u8 **)a1;
-    n = *(s32 *)(a1 + 4);
-    if (src == 0 || n == 0) {
+    owner = *(u8 **)data;
+    owner_valid = *(s32 *)(data + 4);
+    if (owner == 0 || owner_valid == 0) {
         return;
     }
-    b = *(u16 *)(a1 + 0xC) & 1;
-    if ((*(u16 *)(a1 + 0xA) & 1) && b) {
-        a0[3] = D_L30_001DD6F0;
-        a0[2] = D_L30_0021F26C[D_L30_001DD700];
+    is_variant = *(u16 *)(data + 0xC) & 1;
+    if ((*(u16 *)(data + 0xA) & 1) && is_variant) {
+        particle[3] = D_L30_001DD6F0;
+        particle[2] = D_L30_0021F26C[D_L30_001DD700];
     }
-    r = func_L03_0034B440(1, 0, 0, (f32)*(s16 *)(a0 + 0xA), (f32)*(s16 *)(a1 + 8), 1.0f);
-    *(q_00350050 *)(a0 + 0x10) = *(q_00350050 *)(src + 0x10);
-    if (b) {
-        *(f32 *)(a0 + 0x14) += D_L30_001DD704;
+    age_phase = func_L03_0034B440(1, 0, 0, (f32)*(s16 *)(particle + 0xA), (f32)*(s16 *)(data + 8), 1.0f);
+    *(q_00350050 *)(particle + 0x10) = *(q_00350050 *)(owner + 0x10);
+    if (is_variant) {
+        *(f32 *)(particle + 0x14) += D_L30_001DD704;
     }
-    t = D_L30_001DD714 * (1.0f - r);
-    if (1.0f < t) {
-        t = 1.0f;
+    size_scale = D_L30_001DD714 * (1.0f - age_phase);
+    if (1.0f < size_scale) {
+        size_scale = 1.0f;
     }
-    *(f32 *)(a0 + 0xC) = t * D_L30_001DD710 * 210000.0f;
-    if (b) {
-        c0 = D_L30_001DD6F8;
-        c1 = D_L30_001DD6F4;
-        *(f32 *)(a0 + 0xC) *= D_L30_001DD6FC;
+    *(f32 *)(particle + 0xC) = size_scale * D_L30_001DD710 * 210000.0f;
+    if (is_variant) {
+        color_from = D_L30_001DD6F8;
+        color_to = D_L30_001DD6F4;
+        *(f32 *)(particle + 0xC) *= D_L30_001DD6FC;
     } else {
-        c0 = D_L30_001DD6EC;
-        c1 = D_L30_001DD6E8;
+        color_from = D_L30_001DD6EC;
+        color_to = D_L30_001DD6E8;
     }
-    *(s32 *)(a0 + 4) = func_0038DBD8(c0, c1, r);
-    a0[8] = a1[0xE];
+    *(s32 *)(particle + 4) = func_0038DBD8(color_from, color_to, age_phase);
+    particle[8] = data[0xE];
 }
 /* localdecomp:end func_L30_00350050 */

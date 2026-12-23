@@ -10,40 +10,43 @@ void func_L33_00352ED0(void *, s32);
 extern f32 D_L33_001DDB28[] __attribute__((section(".sdata")));
 __asm__(".extern D_L33_001DDB28, 8");
 
-void *func_L33_00353800(void *pos, void *vel, s32 idx, s32 a3, s32 t0, s32 t1, s32 t2) {
-    s32 cls;
-    f32 scale;
-    u8 *m;
-    u8 *v;
+/* Spawns a splitting blob of the given size index (0 large) at pos with a starting velocity, if
+   the weight budget allows or force is set; it starts dormant when it has a jump cuboid or is a
+   small one with a moby to trigger. Returns it or 0. */
+void *func_L33_00353800(void *position, void *velocity, s32 size_index, s32 wake_cuboid, s32 jump_cuboid, s32 trigger_moby_index, s32 force) {
+    s32 class_id;
+    f32 size;
+    u8 *moby;
+    u8 *pvars;
 
-    cls = 0x1761 - idx;
-    if (func_L33_00352760(1, cls, t2) == 0) {
+    class_id = 0x1761 - size_index;
+    if (func_L33_00352760(1, class_id, force) == 0) {
         return 0;
     }
-    scale = D_L33_001DDB28[idx];
-    m = func_003C24B0(cls, 0xD0);
-    if (m == 0) {
-        func_L33_00352760(0, cls, 0);
+    size = D_L33_001DDB28[size_index];
+    moby = func_003C24B0(class_id, 0xD0);
+    if (moby == 0) {
+        func_L33_00352760(0, class_id, 0);
         return 0;
     }
-    *(vu0_q *)(m + 0x10) = *(vu0_q *)pos;
-    m[0x30] = 0xFF;
-    *(s16 *)(m + 0x32) = 0x40;
-    *(f32 *)(m + 0x2C) = scale * *(f32 *)(*(u8 **)(m + 0x24) + 0x24);
-    func_L33_003532D8(m);
-    v = *(u8 **)(m + 0x68);
-    vec_add_ba(v + 0x60, v + 0x60, vel);
-    *(s32 *)(v + 0xAC) = -1;
-    *(s32 *)(v + 0x98) = t1;
-    *(s32 *)(v + 0x9C) = t0;
-    *(s32 *)(v + 0xA0) = a3;
-    *(s32 *)(v + 0xA4) = -1;
-    *(s32 *)(v + 0x70) = 3;
-    if (t0 != -1 || (idx == 2 && t1 != t0)) {
-        func_L33_00352ED0(m, 0xF);
+    *(vu0_q *)(moby + 0x10) = *(vu0_q *)position;
+    moby[0x30] = 0xFF;
+    *(s16 *)(moby + 0x32) = 0x40;
+    *(f32 *)(moby + 0x2C) = size * *(f32 *)(*(u8 **)(moby + 0x24) + 0x24);
+    func_L33_003532D8(moby);
+    pvars = *(u8 **)(moby + 0x68);
+    vec_add_ba(pvars + 0x60, pvars + 0x60, velocity);
+    *(s32 *)(pvars + 0xAC) = -1;
+    *(s32 *)(pvars + 0x98) = trigger_moby_index;
+    *(s32 *)(pvars + 0x9C) = jump_cuboid;
+    *(s32 *)(pvars + 0xA0) = wake_cuboid;
+    *(s32 *)(pvars + 0xA4) = -1;
+    *(s32 *)(pvars + 0x70) = 3;
+    if (jump_cuboid != -1 || (size_index == 2 && trigger_moby_index != jump_cuboid)) {
+        func_L33_00352ED0(moby, 0xF);
     } else {
-        func_L33_00352ED0(m, 5);
+        func_L33_00352ED0(moby, 5);
     }
-    return m;
+    return moby;
 }
 /* localdecomp:end func_L33_00353800 */

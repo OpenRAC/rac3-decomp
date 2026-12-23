@@ -12,26 +12,28 @@ __asm__(".extern D_L30_001DD86C, 4");
 extern s32 D_L30_001DD86C;
 extern void func_L30_00352208(void *);
 extern void func_L30_00350FA8();
-typedef struct { u8 pad[0x1C]; s32 x1C; } V_350EF0;
-typedef struct { u8 pad[0x20]; u8 x20; u8 pad21[0x68 - 0x21]; V_350EF0 *x68; } O_350EF0;
-void func_L30_00350EF0(O_350EF0 *self) {
-    V_350EF0 *v = self->x68;
+typedef struct { u8 pad[0x1C]; s32 frames_active; } V_350EF0;
+typedef struct { u8 pad[0x20]; u8 state; u8 pad21[0x68 - 0x21]; V_350EF0 *x68; } O_350EF0;
+/* Update for the moby that runs the vid-comic flamethrower while it is firing: sets it up on the
+   first frame, then counts frames and emits the flames. */
+void func_L30_00350EF0(O_350EF0 *moby) {
+    V_350EF0 *vars = moby->x68;
     func_0038D098((f32)(D_L30_001DF2C0 % D_L30_001DD86C) / (f32)D_L30_001DD86C * 6.2831855f);
-    if (self->x20 == 0) {
-        func_L30_00350FA8(self);
-        func_L01_004450F0(self, 1, -1);
+    if (moby->state == 0) {
+        func_L30_00350FA8(moby);
+        func_L01_004450F0(moby, 1, -1);
     }
-    if (self->x20 == 1) {
-        v->x1C = v->x1C + 1;
-        func_L30_00352208(self);
+    if (moby->state == 1) {
+        vars->frames_active = vars->frames_active + 1;
+        func_L30_00352208(moby);
     }
 }
 /* localdecomp:end func_L30_00350EF0 */
 
 /* localdecomp:start func_L30_00350FA8 */
-typedef struct { s32 x0[2]; u8 pad8[0x1C - 0x8]; s32 x1C; s32 x20; } V_350FA8;
+typedef struct { s32 x0[2]; u8 pad8[0x1C - 0x8]; s32 frames_active; s32 sound_slot; } V_350FA8;
 typedef struct { u8 pad[0x34]; u16 x34; u8 pad36[0x68 - 0x36]; V_350FA8 *x68; u8 pad6C[0x98 - 0x6C]; s32 x98; } O_350FA8;
-typedef struct { u8 pad[0x25C0]; void *x25C0; } S_350FA8;
+typedef struct { u8 pad[0x25C0]; void *hero_moby; } S_350FA8;
 __asm__(".extern D_L30_001DD870, 4");
 __asm__(".extern D_L30_001DD888, 4");
 __asm__(".extern D_L30_001DD88C, 4");
@@ -72,17 +74,19 @@ extern void func_L30_00351558(u8 *, u8 *);
 extern void func_L30_003518F0(u8 *, u8 *);
 extern s32 func_003A52A0(s32, s32, void *);
 
-void func_L30_00350FA8(O_350FA8 *o) {
-    V_350FA8 *v = o->x68;
+/* Sets up the flamethrower moby: hides it, creates its three particle emitters on the first use
+   and starts its sound on the hero. */
+void func_L30_00350FA8(O_350FA8 *moby) {
+    V_350FA8 *vars = moby->x68;
     s32 i;
     s32 m = -1;
 
     for (i = 1; i >= 0; i--) {
-        v->x0[i] = m;
+        vars->x0[i] = m;
     }
-    o->x98 = 0;
-    o->x34 = (o->x34 | 0x41) & ~0x1000;
-    func_L01_004AA7E8(o, 1);
+    moby->x98 = 0;
+    moby->x34 = (moby->x34 | 0x41) & ~0x1000;
+    func_L01_004AA7E8(moby, 1);
     if (D_L30_001DD870 == 0) {
         D_L30_001DD870 = 1;
         func_L03_0034B218(&D_L30_001E1360, D_L30_001DD888, D_L30_001DD88C, D_L30_001DD894, D_L30_001DD89C, (void *)func_L30_003510C8);
@@ -90,8 +94,8 @@ void func_L30_00350FA8(O_350FA8 *o) {
         func_L03_0034B218(&D_L30_001E13A0, D_L30_001DD928, D_L30_001DD92C, D_L30_001DD940, D_L30_001DD948, (void *)func_L30_003518F0);
         D_L30_001E13B0 = D_L30_001DD920;
     }
-    v->x1C = 0;
-    v->x20 = -1;
-    v->x20 = func_003A52A0(0x20, 4, D_001A4BE0.x25C0);
+    vars->frames_active = 0;
+    vars->sound_slot = -1;
+    vars->sound_slot = func_003A52A0(0x20, 4, D_001A4BE0.hero_moby);
 }
 /* localdecomp:end func_L30_00350FA8 */

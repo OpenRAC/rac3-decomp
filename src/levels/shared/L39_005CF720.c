@@ -11,41 +11,43 @@ extern void func_0038D5B0(void *, void *);
 extern void func_0038D028(void *, void *, void *);
 extern u8 *D_L39_00296940[];
 
-void *func_L39_005CF720(u8 *a0, u128_t *a1, f32 *a2, u8 *a3, s32 flag) {
-    u8 *p = func_003CD108(0x4A);
-    u8 *s;
-    vu0_v4 v;
-    vu0_v4 m[4];
+/* Spawns a type 74 particle with color and lifetime taken from a descriptor. With an owner moby
+   it also records its position in the owner's local frame. */
+void *func_L39_005CF720(u8 *owner, u128_t *position, f32 *velocity, u8 *desc, s32 additive) {
+    u8 *particle = func_003CD108(0x4A);
+    u8 *data;
+    vu0_v4 local_pos;
+    vu0_v4 inverse[4];
 
-    if (p != 0) {
-        p[9] = 0xA0;
-        p[3] = flag ? 0x48 : 0x44;
-        p[1] = 0;
-        p[2] = D_L39_00296940[0][0];
-        p[8] = func_0019D510();
-        *(s32 *)(p + 0xC) = 0;
-        *(u128_t *)(p + 0x10) = *a1;
-        s = p + 0x20;
-        *(f32 *)(p + 0x20) = a2[0];
-        *(f32 *)(s + 4) = a2[1];
-        *(f32 *)(s + 8) = a2[2];
-        if (a0 != 0) {
-            vec_sub_ab(&v, a1, a0 + 0x10);
-            qzero(&m[0]);
-            qzero(&m[1]);
-            qzero(&m[2]);
-            qzero(&m[3]);
-            func_0038D5B0(m, a0 + 0xC0);
-            func_0038D028(&v, &v, m);
-            *(f32 *)(s + 0x10) = v.x;
-            *(f32 *)(s + 0x14) = v.y;
-            *(f32 *)(s + 0x18) = v.z;
+    if (particle != 0) {
+        particle[9] = 0xA0;
+        particle[3] = additive ? 0x48 : 0x44;
+        particle[1] = 0;
+        particle[2] = D_L39_00296940[0][0];
+        particle[8] = func_0019D510();
+        *(s32 *)(particle + 0xC) = 0;
+        *(u128_t *)(particle + 0x10) = *position;
+        data = particle + 0x20;
+        *(f32 *)(particle + 0x20) = velocity[0];
+        *(f32 *)(data + 4) = velocity[1];
+        *(f32 *)(data + 8) = velocity[2];
+        if (owner != 0) {
+            vec_sub_ab(&local_pos, position, owner + 0x10);
+            qzero(&inverse[0]);
+            qzero(&inverse[1]);
+            qzero(&inverse[2]);
+            qzero(&inverse[3]);
+            func_0038D5B0(inverse, owner + 0xC0);
+            func_0038D028(&local_pos, &local_pos, inverse);
+            *(f32 *)(data + 0x10) = local_pos.x;
+            *(f32 *)(data + 0x14) = local_pos.y;
+            *(f32 *)(data + 0x18) = local_pos.z;
         }
-        *(u8 **)(s + 0xC) = a0;
-        *(u8 **)(s + 0x1C) = a3;
-        *(u16 *)(p + 0xA) = *(u16 *)(a3 + 0xC);
-        *(s32 *)(p + 4) = *(s32 *)a3;
+        *(u8 **)(data + 0xC) = owner;
+        *(u8 **)(data + 0x1C) = desc;
+        *(u16 *)(particle + 0xA) = *(u16 *)(desc + 0xC);
+        *(s32 *)(particle + 4) = *(s32 *)desc;
     }
-    return p;
+    return particle;
 }
 /* localdecomp:end func_L39_005CF720 */

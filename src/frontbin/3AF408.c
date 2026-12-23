@@ -16,6 +16,8 @@ extern void (*D_00226A00[])(s32);
 extern s32 D_001D5C78;
 __asm__(".extern D_001D5C78, 16");
 extern void func_003AC1D8();
+/* Draws a framed message with the GUI, if it exists, passing the ten arguments on to
+   func_003AC1D8. */
 void func_003AF408(s32 a0, s32 a1, s32 a2, s32 a3, s32 a4, s32 a5, s32 a6, s32 a7, s32 a8, u8 a9) {
     if (D_001D5C78 != 0) {
         func_003AC1D8(D_001D5C78 + 0x1FCA8, a0, a1, a2, a3, a4, a5, a6, a7, a8, a9);

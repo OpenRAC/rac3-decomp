@@ -11,46 +11,49 @@ extern u8 D_00142693[];
 extern s32 D_001D94D8_sda;
 __asm__(".extern D_001D94D8_sda, 4");
 
+/* Sets the flag of every entry of the table D_L21_002F5278 from its bit or list of bits in
+   D_00142BA0, from D_00142693, or from a global override (probably which list items are
+   unlocked). */
 void func_L21_00474D00(void) {
     s32 i = 0;
-    s32 n;
+    s32 next;
     while (D_L21_002F5278[i].f0 != 0) {
         switch (D_L21_002F5278[i].mode) {
         case 1: {
             s32 k;
             D_L21_002F5278[i].flag = 1;
-            n = i + 1;
+            next = i + 1;
             for (k = 0; D_L21_002F5278[i].c.list[k] != 0; k++) {
-                u8 v = 0;
-                if ((D_L21_002F5278[i].flag && (D_00142BA0[D_L21_002F5278[i].c.list[k] >> 2] & (1 << (D_L21_002F5278[i].c.list[k] & 31)))) || D_001D94D8_sda) v = 1;
-                D_L21_002F5278[i].flag = v;
+                u8 unlocked = 0;
+                if ((D_L21_002F5278[i].flag && (D_00142BA0[D_L21_002F5278[i].c.list[k] >> 2] & (1 << (D_L21_002F5278[i].c.list[k] & 31)))) || D_001D94D8_sda) unlocked = 1;
+                D_L21_002F5278[i].flag = unlocked;
             }
             break;
         }
         case 0:
         case 2: {
-            E_00474D00 *e = &D_L21_002F5278[i];
-            u8 v = 0;
-            if ((D_00142BA0[D_L21_002F5278[i].c.bit >> 2] & (1 << (D_L21_002F5278[i].c.bit & 31))) || D_001D94D8_sda) v = 1;
-            e->flag = v;
-            n = i + 1;
+            E_00474D00 *entry = &D_L21_002F5278[i];
+            u8 unlocked = 0;
+            if ((D_00142BA0[D_L21_002F5278[i].c.bit >> 2] & (1 << (D_L21_002F5278[i].c.bit & 31))) || D_001D94D8_sda) unlocked = 1;
+            entry->flag = unlocked;
+            next = i + 1;
             break;
         }
         case 3: {
-            E_00474D00 *e = &D_L21_002F5278[i];
-            u8 v = 0;
-            if (D_00142693[0] || D_001D94D8_sda) v = 1;
-            e->flag = v;
-            n = i + 1;
+            E_00474D00 *entry = &D_L21_002F5278[i];
+            u8 unlocked = 0;
+            if (D_00142693[0] || D_001D94D8_sda) unlocked = 1;
+            entry->flag = unlocked;
+            next = i + 1;
             break;
         }
         case 4:
         default:
             D_L21_002F5278[i].flag = 1;
-            n = i + 1;
+            next = i + 1;
             break;
         }
-        i = n;
+        i = next;
     }
 }
 /* localdecomp:end func_L21_00474D00 */

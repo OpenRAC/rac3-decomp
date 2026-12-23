@@ -26,21 +26,25 @@ extern f32 func_0038D098(f32);
 extern f32 func_0038D0B0(f32);
 extern s32 func_0038DBD8(s32, s32, f32);
 extern void func_003D3A24(s32, void *, void *, void *, s32);
-void func_L12_0040DEE0(void *m, s32 tex, s32 rgba, s32 cnt, s32 mode, f32 t, f32 k1, f32 k2) {
-    f32 v[4];
-    f32 o[4];
-    f32 n1[4];
-    f32 n2[4];
-    u8 mat[0x30];
-    s32 i, n, r, r0, col, mask;
-    f32 da, ang, acc, step, c, x;
-    s32 k;
-    func_L12_00449F60(mat, m);
-    func_L01_0040EE50(mat, mat);
+/* Draws a textured sphere, or a cap of one, under matrix m as triangle strips from the pole
+   down, up to ten rings. Color depends on how squarely each vertex faces the camera (k1
+   threshold, k2 slope) and t scrolls the texture. A negative cnt draws -cnt rings without the
+   ring-to-ring fade. */
+void func_L12_0040DEE0(void *matrix, s32 texture, s32 rgba, s32 rings, s32 mode, f32 scroll, f32 facing_threshold, f32 facing_slope) {
+    f32 local_pos[4];
+    f32 world_pos[4];
+    f32 normal[4];
+    f32 view_dir[4];
+    u8 normal_matrix[0x30];
+    s32 i, n, ring_color, pole_color, faded_color, mask;
+    f32 ring_angle_step, ring_angle, fade, fade_step, ring_radius, facing;
+    s32 segment;
+    func_L12_00449F60(normal_matrix, matrix);
+    func_L01_0040EE50(normal_matrix, normal_matrix);
     func_003A9440(8, 0);
-    da = 0.31415927f;
+    ring_angle_step = 0.31415927f;
     func_003A9440(0x14, 0xFF9000000260UL);
-    func_003A9440(6, func_00389598(tex));
+    func_003A9440(6, func_00389598(texture));
     if (mode != 0) {
         if (mode == 2) {
             func_003A9440(0x47, 0x513F1);
@@ -50,105 +54,105 @@ void func_L12_0040DEE0(void *m, s32 tex, s32 rgba, s32 cnt, s32 mode, f32 t, f32
         }
         func_003A9440(0x42, 0x8000000048UL);
         mask = 0xFF000000;
-        col = rgba & mask;
+        faded_color = rgba & mask;
     } else {
         func_003A9440(0x47, 0x513F1);
         func_003A9440(0x42, 0x8000000044UL);
-        col = rgba & 0xFFFFFF;
+        faded_color = rgba & 0xFFFFFF;
     }
     func_0038C750();
-    t = t - (f32)(s32)t + 7.0f;
-    v[0] = 0;
-    v[1] = 0;
-    v[2] = 1.0f;
-    v[3] = 1.0f;
-    func_0038D028(o, v, m);
-    func_0038D000(n1, v, mat);
-    func_0038CF68(n1, n1, 1.0f);
-    vec_sub_ab(n2, o, &D_L12_001E2700);
-    func_0038CF68(n2, n2, 1.0f);
-    x = (fabs_asm(func_0038CE68(n1, n2)) - k1) * k2;
-    if (x > 1.0f) {
-        x = 1.0f;
-    } else if (x < 0.0f) {
-        x = 0.0f;
+    scroll = scroll - (f32)(s32)scroll + 7.0f;
+    local_pos[0] = 0;
+    local_pos[1] = 0;
+    local_pos[2] = 1.0f;
+    local_pos[3] = 1.0f;
+    func_0038D028(world_pos, local_pos, matrix);
+    func_0038D000(normal, local_pos, normal_matrix);
+    func_0038CF68(normal, normal, 1.0f);
+    vec_sub_ab(view_dir, world_pos, &D_L12_001E2700);
+    func_0038CF68(view_dir, view_dir, 1.0f);
+    facing = (fabs_asm(func_0038CE68(normal, view_dir)) - facing_threshold) * facing_slope;
+    if (facing > 1.0f) {
+        facing = 1.0f;
+    } else if (facing < 0.0f) {
+        facing = 0.0f;
     }
-    r0 = func_0038DBD8(col, rgba, x);
+    pole_color = func_0038DBD8(faded_color, rgba, facing);
     for (i = 0; i < 22; i++) {
         D_L12_001E9060[i].a = (f32)((i / 2) & 1);
         if ((i ^ 1) & 1) {
-            D_L12_001E8F00[i].x = o[0];
-            D_L12_001E8F00[i].y = o[1];
-            D_L12_001E8F00[i].z = o[2];
-            D_L12_001E9008[i] = r0;
-            D_L12_001E9060[i].b = t;
+            D_L12_001E8F00[i].x = world_pos[0];
+            D_L12_001E8F00[i].y = world_pos[1];
+            D_L12_001E8F00[i].z = world_pos[2];
+            D_L12_001E9008[i] = pole_color;
+            D_L12_001E9060[i].b = scroll;
         }
     }
-    if (cnt < 0) {
-        step = 0;
-        cnt = -cnt;
+    if (rings < 0) {
+        fade_step = 0;
+        rings = -rings;
     } else {
-        step = 1.0f / (f32)cnt;
+        fade_step = 1.0f / (f32)rings;
     }
-    acc = 0;
-    if (cnt > 10) cnt = 10;
-    n = cnt;
-    ang = acc;
+    fade = 0;
+    if (rings > 10) rings = 10;
+    n = rings;
+    ring_angle = fade;
     while (n != 0) {
-        ang += da;
-        acc += step;
-        t -= 1.0f;
-        c = func_0038D0B0(ang);
-        v[2] = func_0038D098(ang);
-        r = func_0038DBD8(rgba, col, acc);
-        for (i = 1, k = 0; i < 22; i += 2, k++) {
-            v[0] = c * (&D_001D64D0)[k];
-            v[1] = c * (&D_001D6500)[k];
-            func_0038D028(o, v, m);
-            D_L12_001E8F00[i].x = o[0];
-            D_L12_001E8F00[i].y = o[1];
-            D_L12_001E8F00[i].z = o[2];
-            func_0038D000(n1, v, mat);
-            func_0038CF68(n1, n1, 1.0f);
-            vec_sub_ab(n2, o, &D_L12_001E2700);
-            func_0038CF68(n2, n2, 1.0f);
-            x = (fabs_asm(func_0038CE68(n1, n2)) - k1) * k2;
-            if (x > 1.0f) {
-                x = 1.0f;
-            } else if (x < 0.0f) {
-                x = 0.0f;
+        ring_angle += ring_angle_step;
+        fade += fade_step;
+        scroll -= 1.0f;
+        ring_radius = func_0038D0B0(ring_angle);
+        local_pos[2] = func_0038D098(ring_angle);
+        ring_color = func_0038DBD8(rgba, faded_color, fade);
+        for (i = 1, segment = 0; i < 22; i += 2, segment++) {
+            local_pos[0] = ring_radius * (&D_001D64D0)[segment];
+            local_pos[1] = ring_radius * (&D_001D6500)[segment];
+            func_0038D028(world_pos, local_pos, matrix);
+            D_L12_001E8F00[i].x = world_pos[0];
+            D_L12_001E8F00[i].y = world_pos[1];
+            D_L12_001E8F00[i].z = world_pos[2];
+            func_0038D000(normal, local_pos, normal_matrix);
+            func_0038CF68(normal, normal, 1.0f);
+            vec_sub_ab(view_dir, world_pos, &D_L12_001E2700);
+            func_0038CF68(view_dir, view_dir, 1.0f);
+            facing = (fabs_asm(func_0038CE68(normal, view_dir)) - facing_threshold) * facing_slope;
+            if (facing > 1.0f) {
+                facing = 1.0f;
+            } else if (facing < 0.0f) {
+                facing = 0.0f;
             }
-            D_L12_001E9008[i] = func_0038DBD8(col, r, x);
-            D_L12_001E9060[i].b = t;
+            D_L12_001E9008[i] = func_0038DBD8(faded_color, ring_color, facing);
+            D_L12_001E9060[i].b = scroll;
         }
         func_003D3A24(0x16, D_L12_001E8F00, D_L12_001E9008, D_L12_001E9060, 1);
         n--;
         if (n == 0) break;
-        ang += da;
-        acc += step;
-        t -= 1.0f;
-        c = func_0038D0B0(ang);
-        v[2] = func_0038D098(ang);
-        r = func_0038DBD8(rgba, col, acc);
-        for (i = 0, k = 0; i < 22; i += 2, k++) {
-            v[0] = c * (&D_001D64D0)[k];
-            v[1] = c * (&D_001D6500)[k];
-            func_0038D028(o, v, m);
-            D_L12_001E8F00[i].x = o[0];
-            D_L12_001E8F00[i].y = o[1];
-            D_L12_001E8F00[i].z = o[2];
-            func_0038D000(n1, v, mat);
-            func_0038CF68(n1, n1, 1.0f);
-            vec_sub_ab(n2, o, &D_L12_001E2700);
-            func_0038CF68(n2, n2, 1.0f);
-            x = (fabs_asm(func_0038CE68(n1, n2)) - k1) * k2;
-            if (x > 1.0f) {
-                x = 1.0f;
-            } else if (x < 0.0f) {
-                x = 0.0f;
+        ring_angle += ring_angle_step;
+        fade += fade_step;
+        scroll -= 1.0f;
+        ring_radius = func_0038D0B0(ring_angle);
+        local_pos[2] = func_0038D098(ring_angle);
+        ring_color = func_0038DBD8(rgba, faded_color, fade);
+        for (i = 0, segment = 0; i < 22; i += 2, segment++) {
+            local_pos[0] = ring_radius * (&D_001D64D0)[segment];
+            local_pos[1] = ring_radius * (&D_001D6500)[segment];
+            func_0038D028(world_pos, local_pos, matrix);
+            D_L12_001E8F00[i].x = world_pos[0];
+            D_L12_001E8F00[i].y = world_pos[1];
+            D_L12_001E8F00[i].z = world_pos[2];
+            func_0038D000(normal, local_pos, normal_matrix);
+            func_0038CF68(normal, normal, 1.0f);
+            vec_sub_ab(view_dir, world_pos, &D_L12_001E2700);
+            func_0038CF68(view_dir, view_dir, 1.0f);
+            facing = (fabs_asm(func_0038CE68(normal, view_dir)) - facing_threshold) * facing_slope;
+            if (facing > 1.0f) {
+                facing = 1.0f;
+            } else if (facing < 0.0f) {
+                facing = 0.0f;
             }
-            D_L12_001E9008[i] = func_0038DBD8(col, r, x);
-            D_L12_001E9060[i].b = t;
+            D_L12_001E9008[i] = func_0038DBD8(faded_color, ring_color, facing);
+            D_L12_001E9060[i].b = scroll;
         }
         func_003D3A24(0x16, D_L12_001E8F00, D_L12_001E9008, D_L12_001E9060, 1);
         n--;

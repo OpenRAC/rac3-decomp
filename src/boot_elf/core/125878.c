@@ -95,27 +95,30 @@ typedef struct {
 } N_125878;
 extern G_125878 D_0013F288_125878;
 
+/* Takes a counter from the free list and returns its handle, which encodes the counter's address
+   and a serial number. Returns 0x80008005 when none is free. The caller must have interrupts
+   disabled. */
 s32 func_00125878(void) {
-    N_125878 *n;
-    s32 i; s32 v; s32 c; s32 u; s32 t;
-    n = (N_125878 *)D_0013F288_125878.x14;
-    if (n == 0) {
+    N_125878 *counter;
+    s32 used_count; s32 next_free; s32 serial; s32 address_bits; s32 new_used_count;
+    counter = (N_125878 *)D_0013F288_125878.x14;
+    if (counter == 0) {
         return 0x80008005;
     }
-    i = *(volatile s32 *)&D_0013F288_125878.x10;
-    u = (s32)n << 4;
-    v = *(volatile s32 *)&n->next;
-    t = i + 1;
+    used_count = *(volatile s32 *)&D_0013F288_125878.x10;
+    address_bits = (s32)counter << 4;
+    next_free = *(volatile s32 *)&counter->next;
+    new_used_count = used_count + 1;
     do {
-        *(volatile s32 *)&n->x28 = 0;
-        D_0013F288_125878.x10 = t;
-        n->xC = 0;
-        D_0013F288_125878.x14 = v;
-        c = D_0013F288_125878.xC;
-        *(unsigned long *)&n->x18 = 0;
-        D_0013F288_125878.xC = c + 1;
-        n->x8 = (((*(volatile s32 *)&D_0013F288_125878.xC) << 1) & 0x3FE) | 1;
-        return u | *(volatile s32 *)&n->x8;
+        *(volatile s32 *)&counter->x28 = 0;
+        D_0013F288_125878.x10 = new_used_count;
+        counter->xC = 0;
+        D_0013F288_125878.x14 = next_free;
+        serial = D_0013F288_125878.xC;
+        *(unsigned long *)&counter->x18 = 0;
+        D_0013F288_125878.xC = serial + 1;
+        counter->x8 = (((*(volatile s32 *)&D_0013F288_125878.xC) << 1) & 0x3FE) | 1;
+        return address_bits | *(volatile s32 *)&counter->x8;
     } while (0);
 }
 /* localdecomp:end func_00125878 */

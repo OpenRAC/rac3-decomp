@@ -119,33 +119,39 @@ extern void func_003A96A8(s32);
 extern void func_00388518(void);
 
 /* localdecomp:start func_00381B98 */
+/* Returns 0. */
 s32 func_00381B98(void) {
     return 0;
 }
 /* localdecomp:end func_00381B98 */
 
 /* localdecomp:start func_00381BA0 */
+/* Empty function. */
 s32 func_00381BA0(void) {
 }
 /* localdecomp:end func_00381BA0 */
 
 /* localdecomp:start func_00381BA8 */
+/* Empty function. */
 s32 func_00381BA8(void) {
 }
 /* localdecomp:end func_00381BA8 */
 
 /* localdecomp:start func_00381BB0 */
+/* Empty function. */
 s32 func_00381BB0(void) {
 }
 /* localdecomp:end func_00381BB0 */
 
 /* localdecomp:start func_00381BB8 */
+/* Empty function. */
 s32 func_00381BB8(void) {
 }
 /* localdecomp:end func_00381BB8 */
 
 /* localdecomp:start func_00381BC0 */
 extern u8 D_001427AB[];
+/* Returns the byte at D_001427AB. */
 u8 func_00381BC0(void) {
     return D_001427AB[0];
 }
@@ -159,6 +165,8 @@ extern s32 D_001D9898;
 extern s32 D_001D9880[2];
 __asm__(".extern D_001D9898, 4");
 __asm__(".extern D_001D9880, 8");
+/* Returns the two-word object at D_001D9880, initializing it with func_003E7358 on the first
+   call. */
 s32 *func_00381BD0(void) {
     if (D_001D9898 == 0) {
         func_003E7358(D_001D9880, 0, 0, 0, 0, 0);
@@ -170,6 +178,7 @@ s32 *func_00381BD0(void) {
 
 /* localdecomp:start func_00381C18 */
 extern s32 * func_00381BD0();
+/* Makes sure the object at D_001D9880 is initialized. */
 void func_00381C18(void) {
     func_00381BD0();
 }
@@ -178,59 +187,70 @@ void func_00381C18(void) {
 LINKER_REMNANT("asm/boot_elf/remnants", func_00381C38);
 
 /* localdecomp:start func_00381C40 */
+/* Empty function. */
 s32 func_00381C40(void) {
 }
 /* localdecomp:end func_00381C40 */
 
 /* localdecomp:start func_00381C48 */
+/* Empty function. */
 s32 func_00381C48(void) {
 }
 /* localdecomp:end func_00381C48 */
 
 /* localdecomp:start func_00381C50 */
+/* Empty function. */
 s32 func_00381C50(void) {
 }
 /* localdecomp:end func_00381C50 */
 
 /* localdecomp:start func_00381C58 */
+/* Returns 0. */
 s32 func_00381C58(void) {
     return 0;
 }
 /* localdecomp:end func_00381C58 */
 
 /* localdecomp:start func_00381C60 */
+/* Returns 0. */
 s32 func_00381C60(void) {
     return 0;
 }
 /* localdecomp:end func_00381C60 */
 
 /* localdecomp:start func_00381C68 */
+/* Empty function. */
 s32 func_00381C68(void) {
 }
 /* localdecomp:end func_00381C68 */
 
 /* localdecomp:start func_00381C70 */
+/* Empty function. */
 s32 func_00381C70(void) {
 }
 /* localdecomp:end func_00381C70 */
 
 /* localdecomp:start func_00381C78 */
+/* Empty function. */
 s32 func_00381C78(void) {
 }
 /* localdecomp:end func_00381C78 */
 
 /* localdecomp:start func_00381C80 */
+/* Empty function. */
 s32 func_00381C80(void) {
 }
 /* localdecomp:end func_00381C80 */
 
 /* localdecomp:start func_00381C88 */
+/* Returns 0. */
 s32 func_00381C88(void) {
     return 0;
 }
 /* localdecomp:end func_00381C88 */
 
 /* localdecomp:start func_00381C90 */
+/* Returns 1. */
 s32 func_00381C90(void) {
     return 1;
 }
@@ -262,24 +282,28 @@ extern s32 func_00393058();
 extern void func_0038E530(s32);
 extern s32 func_003823D0(s32);
 
+/* Updates and draws the boot screen's memory card check, one step per frame: it waits for the
+   card status, shows a warning for a missing or unsuitable card, and continues on a button press
+   or after a time limit. The text fades in and out on a frame timer. */
 void func_00381C98(void) {
     extern void func_003914A0(s16 *p, s32 a, s32 b, s32 c, s32 d, s32 e, s32 f, s32 g, s32 h);
     extern void func_0038FDF8(s32, long, s32, s32, f32, f32, unsigned long);
     extern void func_0038EBC8_00381CC0(f32, f32, f32, unsigned long, s32, s32, f32, s32, s32, unsigned long, f32, f32);
     extern void func_0013D3C0(s32);
     extern void func_003824A8(void);
-    s16 box[16];
-    s32 x;
-    s32 s;
+    s16 text_box[16];
+    s32 color;
+    s32 text;
 
-    if (D_001D5694 < 75) x = (D_001D5694 - 12) * 224 / 25;
-    else x = (138 - D_001D5694) * 224 / 25;
-    if (x < 0) x = 0;
-    if (x > 224) x = 224;
+    if (D_001D5694 < 75) color = (D_001D5694 - 12) * 224 / 25;
+    else color = (138 - D_001D5694) * 224 / 25;
+    if (color < 0) color = 0;
+    if (color > 224) color = 224;
     D_001D5694++;
-    x = (x | (((x << 16) | 0x80000000) | (x << 8)));
+    color = (color | (((color << 16) | 0x80000000) | (color << 8)));
     func_0038E530(1);
 
+    /* D_001D5690 is the step of this screen and D_001D5694 counts the frames spent in it. */
     switch (D_001D5690) {
     case 0:
         D_001D568C = 1;
@@ -324,33 +348,33 @@ void func_00381C98(void) {
             D_001D5690 = 4;
         }
         if (D_001D5690 == 2) {
-            f32 sc;
-            func_003914A0(box, 0, 0x1E0, 0x2C, 0x1D4, 0x100, 0xC8, 0x10, 3);
-            sc = 1.0f;
-            func_0038FDF8((s32)box, 0x80E0E0E0, func_003823D0(0x1FDB), -1, sc, sc, 0x80000000);
+            f32 scale;
+            func_003914A0(text_box, 0, 0x1E0, 0x2C, 0x1D4, 0x100, 0xC8, 0x10, 3);
+            scale = 1.0f;
+            func_0038FDF8((s32)text_box, 0x80E0E0E0, func_003823D0(0x1FDB), -1, scale, scale, 0x80000000);
             if (D_001D5694 >= 76) {
-                func_0038EBC8_00381CC0((f32)(D_001D4BC0 >> 1), 315.0f, sc, 0x80E0E0E0,
-                                       func_003823D0(0x24F), -1, sc, 1, 0, 0x80000000, 0.0f, 0.0f);
+                func_0038EBC8_00381CC0((f32)(D_001D4BC0 >> 1), 315.0f, scale, 0x80E0E0E0,
+                                       func_003823D0(0x24F), -1, scale, 1, 0, 0x80000000, 0.0f, 0.0f);
             }
         } else if (D_001D5690 == 3) {
-            f32 sc;
-            sc = 1.0f;
-            func_003914A0(box, 0, 0x1E0, 0x2C, 0x1D4, 0x100, 0xC8, 0x10, 3);
-            func_0038FDF8((s32)box, 0x80E0E0E0, func_003823D0(0x1FD9), -1, sc, sc, 0x80000000);
+            f32 scale;
+            scale = 1.0f;
+            func_003914A0(text_box, 0, 0x1E0, 0x2C, 0x1D4, 0x100, 0xC8, 0x10, 3);
+            func_0038FDF8((s32)text_box, 0x80E0E0E0, func_003823D0(0x1FD9), -1, scale, scale, 0x80000000);
             if (D_001D5694 >= 76) {
-                func_0038EBC8_00381CC0((f32)(D_001D4BC0 >> 1), 315.0f, sc, 0x80E0E0E0,
-                                       func_003823D0(0x24F), -1, sc, 1, 0, 0x80000000, 0.0f, 0.0f);
+                func_0038EBC8_00381CC0((f32)(D_001D4BC0 >> 1), 315.0f, scale, 0x80E0E0E0,
+                                       func_003823D0(0x24F), -1, scale, 1, 0, 0x80000000, 0.0f, 0.0f);
             }
         }
         break;
 
     case 4:
-        func_003914A0(box, 0, 0x1E0, 0x2C, 0x1D4, 0x100, 0x168, 0x10, 3);
-        s = func_003823D0(0x242);
-        func_0038FDF8((s32)box, x, s, -1, 1.0f, 1.0f, 0x80000000);
-        func_003914A0(box, 0, 0x1E0, 0xC, 0x1F4, 0x100, 0xC8, 0x12, 3);
-        s = func_003823D0(0x245);
-        func_0038FDF8((s32)box, x, s, -1, 1.25f, 1.25f, 0x80000000);
+        func_003914A0(text_box, 0, 0x1E0, 0x2C, 0x1D4, 0x100, 0x168, 0x10, 3);
+        text = func_003823D0(0x242);
+        func_0038FDF8((s32)text_box, color, text, -1, 1.0f, 1.0f, 0x80000000);
+        func_003914A0(text_box, 0, 0x1E0, 0xC, 0x1F4, 0x100, 0xC8, 0x12, 3);
+        text = func_003823D0(0x245);
+        func_0038FDF8((s32)text_box, color, text, -1, 1.25f, 1.25f, 0x80000000);
         if (D_00142430_00381C98.h18 == -1 && (((S_1D52FC_00381C98 *)D_001D52FC)->f1A4 & 0xFFFF0FFF)) {
             D_001D5784 = 1;
         }
@@ -368,8 +392,8 @@ void func_00381C98(void) {
 
     case 6:
         D_001D568C = 1;
-        func_003914A0(box, 0, 0x1E0, 0x20, 0x1E0, 0x100, 0xC8, 0x12, 3);
-        func_0038FDF8((s32)box, x, func_003823D0(0x1B75), -1, 1.2f, 1.2f, 0x80000000);
+        func_003914A0(text_box, 0, 0x1E0, 0x20, 0x1E0, 0x100, 0xC8, 0x12, 3);
+        func_0038FDF8((s32)text_box, color, func_003823D0(0x1B75), -1, 1.2f, 1.2f, 0x80000000);
         if (D_00142430_00381C98.h18 == -1 && (((S_1D52FC_00381C98 *)D_001D52FC)->f1A4 & 0xFFFF0FFF)) {
             D_001D5694 = 0;
             D_001D5690 = 8;
@@ -415,8 +439,8 @@ void func_00381C98(void) {
 
     case 9:
         D_001D568C = 1;
-        func_003914A0(box, 0, 0x1E0, 0x20, 0x1E0, 0x100, 0xC8, 0x10, 3);
-        func_0038FDF8((s32)box, x, func_003823D0(0x1700), -1, 1.0f, 1.0f, 0x80000000);
+        func_003914A0(text_box, 0, 0x1E0, 0x20, 0x1E0, 0x100, 0xC8, 0x10, 3);
+        func_0038FDF8((s32)text_box, color, func_003823D0(0x1700), -1, 1.0f, 1.0f, 0x80000000);
         if (D_001D5694 >= 151) {
             func_003824A8();
         }
@@ -455,17 +479,18 @@ extern S_00318CC0_0037DF28 D_0031CC80[];
 __asm__(".extern D_001D99A0, 16");
 typedef struct { s32 unk00; s32 key; s32 unk08; s32 unk0C; } SelectorEntry_00382360;
 
+/* Returns the index of the text table entry with the given id, or -1. */
 s32 func_00382360(s32 key)
 {
-    s32 found = -1;
+    s32 index = -1;
     s32 i;
     for (i = 0; i < D_0031CC80[0].f2C; i++) {
         if (((SelectorEntry_00382360 *)D_001D99A0)[i].key == key) {
-            found = i;
+            index = i;
             break;
         }
     }
-    return found;
+    return index;
 }
 /* localdecomp:end func_00382360 */
 
@@ -473,11 +498,13 @@ extern s32 func_00382360(s32);
 /* localdecomp:start func_003823D0 */
 extern char D_001D5788;
 __asm__(".extern D_001D5788, 1");
+/* Returns the string for a text id, or the fallback string at D_001D5788 (probably empty) if the
+   table has no such id. */
 s32 func_003823D0(s32 id) {
-    s32 s;
-    s32 i = func_00382360(id);
-    s = (s32)&D_001D5788;
-    if (i >= 0) { i <<= 4; i += (s32)D_001D99A0; s = *(s32 *)i; }
-    return s;
+    s32 text;
+    s32 index = func_00382360(id);
+    text = (s32)&D_001D5788;
+    if (index >= 0) { index <<= 4; index += (s32)D_001D99A0; text = *(s32 *)index; }
+    return text;
 }
 /* localdecomp:end func_003823D0 */

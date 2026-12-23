@@ -42,6 +42,7 @@ __asm__(".extern D_L01_001E001C_3B1F50, 4");
 extern f32 D_L01_001DF950;
 __asm__(".extern D_L01_001DF950, 16");
 extern u8 D_001A4BE0[];
+/* Returns the address of the hero's data block. */
 static __inline__ u8 *hero_base(void) {
     return D_001A4BE0;
 }
@@ -58,71 +59,74 @@ extern s32 func_L01_004BA800(void);
 extern s32 func_L01_004561B8(void *);
 extern s32 func_L01_00511A98(void);
 
-void func_L01_003B1F50(M_003B0780 *m) {
-    P_003B0780 *p;
-    V_003B0780 *v;
-    s32 id;
-    u8 *ent;
+/* Update of a challenge terminal: runs the confirmation, loading and fade states that lead into
+   the challenge, using the class 0x19E1 interface, and drives the screen fade from a frame
+   timer. */
+void func_L01_003B1F50(M_003B0780 *moby) {
+    P_003B0780 *vars;
+    V_003B0780 *iface;
+    s32 scene_id;
+    u8 *linked_moby;
 
-    p = m->p68;
-    if (m->state == 0) {
-        func_L01_003B2688(m, p);
+    vars = moby->p68;
+    if (moby->state == 0) {
+        func_L01_003B2688(moby, vars);
     }
-    switch (m->state) {
+    switch (moby->state) {
     case 1:
-        m->h34 |= 2;
+        moby->h34 |= 2;
         break;
     case 2:
-        if (p->w64 != 0) {
-            if (func_0038CAD0(&p->w64)) {
+        if (vars->w64 != 0) {
+            if (func_0038CAD0(&vars->w64)) {
                 D_L01_001DF950 = 0.0f;
             } else {
-                D_L01_001DF950 = (f32)p->w64 / 17.0f * 1.1f;
+                D_L01_001DF950 = (f32)vars->w64 / 17.0f * 1.1f;
             }
         }
-        v = func_L01_0043B548(0x19E1, 0x6C);
-        if (!v->f38()) {
+        iface = func_L01_0043B548(0x19E1, 0x6C);
+        if (!iface->f38()) {
             return;
         }
-        if (!func_L01_00327408() && p->w3C != -1) {
-            ent = D_L01_001E001C_3B1F50 + (p->w3C << 8);
-            ent[0x30] = 0xFF;
-            *(u16 *)(ent + 0x34) &= 0xFFFD;
-            func_L01_00456230(ent, 1);
-            func_L01_004450F0(m, 4, -1);
+        if (!func_L01_00327408() && vars->w3C != -1) {
+            linked_moby = D_L01_001E001C_3B1F50 + (vars->w3C << 8);
+            linked_moby[0x30] = 0xFF;
+            *(u16 *)(linked_moby + 0x34) &= 0xFFFD;
+            func_L01_00456230(linked_moby, 1);
+            func_L01_004450F0(moby, 4, -1);
             D_L01_001DF950 = 2.0f;
             break;
         }
-        id = -2;
-        if (p->w30 != 0) {
-            id = -3;
-            if (p->b50 == 0) {
-                id = p->w34;
+        scene_id = -2;
+        if (vars->w30 != 0) {
+            scene_id = -3;
+            if (vars->b50 == 0) {
+                scene_id = vars->w34;
             }
         }
-        if (id == -3 || v->f30(id)) {
-            func_L01_003B2AA0(m, p);
+        if (scene_id == -3 || iface->f30(scene_id)) {
+            func_L01_003B2AA0(moby, vars);
             return;
         }
-        if (v->f3C(id)) {
+        if (iface->f3C(scene_id)) {
             D_L01_001DF950 = 2.0f;
-            p->w64 = 0x11;
-            func_L01_004450F0(m, 3, -1);
+            vars->w64 = 0x11;
+            func_L01_004450F0(moby, 3, -1);
             return;
         }
-        func_L01_003B2AA0(m, p);
+        func_L01_003B2AA0(moby, vars);
         return;
     case 3:
-        if (p->w64 != 0) {
-            if (func_0038CAD0(&p->w64)) {
+        if (vars->w64 != 0) {
+            if (func_0038CAD0(&vars->w64)) {
                 D_L01_001DF950 = 0.0f;
             } else {
-                D_L01_001DF950 = (f32)p->w64 / 17.0f * 1.1f;
+                D_L01_001DF950 = (f32)vars->w64 / 17.0f * 1.1f;
             }
         }
         if (func_L01_0043B548(0x19E1, 0x6C)->f40()) {
             D_L01_001DF950 = 2.0f;
-            func_L01_003B2AA0(m, p);
+            func_L01_003B2AA0(moby, vars);
             return;
         }
         break;
@@ -132,123 +136,123 @@ void func_L01_003B1F50(M_003B0780 *m) {
         }
         D_L01_001DF950 = 2.0f;
         if (func_L01_00327408()) {
-            id = -2;
-            if (p->w30 != 0) {
-                id = -3;
-                if (p->b50 == 0) {
-                    id = p->w34;
+            scene_id = -2;
+            if (vars->w30 != 0) {
+                scene_id = -3;
+                if (vars->b50 == 0) {
+                    scene_id = vars->w34;
                 }
             }
-            v = func_L01_0043B548(0x19E1, 0x6C);
-            if (!v->f30(id)) {
-                if (v->f34()) {
-                    p->w64 = 0x11;
-                    func_L01_004450F0(m, 2, -1);
+            iface = func_L01_0043B548(0x19E1, 0x6C);
+            if (!iface->f30(scene_id)) {
+                if (iface->f34()) {
+                    vars->w64 = 0x11;
+                    func_L01_004450F0(moby, 2, -1);
                     return;
                 }
             }
         }
-        func_L01_003B2AA0(m, p);
+        func_L01_003B2AA0(moby, vars);
         return;
     case 5:
-        if (func_L01_004561B8(m)) {
-            p->w64 = 0x11;
+        if (func_L01_004561B8(moby)) {
+            vars->w64 = 0x11;
         }
-        v = func_L01_0043B548(0x19E1, 0x6C);
-        if (*(s32 *)(hero_base() + 0x25C4) != 0xB0 && v->f1C() && !func_L01_00511A98()) {
-            v->f2C(0, -100.0f);
+        iface = func_L01_0043B548(0x19E1, 0x6C);
+        if (*(s32 *)(hero_base() + 0x25C4) != 0xB0 && iface->f1C() && !func_L01_00511A98()) {
+            iface->f2C(0, -100.0f);
         }
-        if (func_0038CAD0(&p->w64)) {
+        if (func_0038CAD0(&vars->w64)) {
             D_L01_001DF950 = 0.0f;
-            if (*(s32 *)(hero_base() + 0x25C4) != 0xB0 && v->f1C()) {
-                func_L01_004450F0(m, 6, -1);
+            if (*(s32 *)(hero_base() + 0x25C4) != 0xB0 && iface->f1C()) {
+                func_L01_004450F0(moby, 6, -1);
             } else {
-                func_L01_004450F0(m, 9, -1);
+                func_L01_004450F0(moby, 9, -1);
             }
             return;
         }
-        D_L01_001DF950 = (f32)p->w64 / 17.0f * 1.1f;
+        D_L01_001DF950 = (f32)vars->w64 / 17.0f * 1.1f;
         break;
     case 6:
-        if (func_L01_004561B8(m)) {
-            p->w64 = 0x32;
+        if (func_L01_004561B8(moby)) {
+            vars->w64 = 0x32;
         }
         if (!func_L01_00511A98()) {
             func_L01_0043B548(0x19E1, 0x6C)->f2C(0, -100.0f);
         }
-        if (func_0038CAD0(&p->w64)) {
-            func_L01_0043B548(0x19E1, 0x6C)->f2C(0, p->f2C);
-            func_L01_004450F0(m, 9, -1);
+        if (func_0038CAD0(&vars->w64)) {
+            func_L01_0043B548(0x19E1, 0x6C)->f2C(0, vars->f2C);
+            func_L01_004450F0(moby, 9, -1);
             return;
         }
         break;
     case 7:
-        if (func_L01_004561B8(m)) {
-            p->w64 = 0x11;
+        if (func_L01_004561B8(moby)) {
+            vars->w64 = 0x11;
         }
-        if (p->w10 == -1) {
-            v = func_L01_0043B548(0x19E1, 0x6C);
-            if (v->f1C() && !func_L01_00511A98()) {
-                v->f2C(0, -100.0f);
+        if (vars->w10 == -1) {
+            iface = func_L01_0043B548(0x19E1, 0x6C);
+            if (iface->f1C() && !func_L01_00511A98()) {
+                iface->f2C(0, -100.0f);
             }
         }
-        if (func_0038CAD0(&p->w64)) {
+        if (func_0038CAD0(&vars->w64)) {
             D_L01_001DF950 = 0.0f;
-            v = func_L01_0043B548(0x19E1, 0x6C);
-            if (p->w10 == -1 && v->f1C()) {
-                func_L01_004450F0(m, 8, -1);
+            iface = func_L01_0043B548(0x19E1, 0x6C);
+            if (vars->w10 == -1 && iface->f1C()) {
+                func_L01_004450F0(moby, 8, -1);
             } else {
-                func_L01_004450F0(m, 9, -1);
+                func_L01_004450F0(moby, 9, -1);
             }
-            func_L01_003B2DE8(m, p);
+            func_L01_003B2DE8(moby, vars);
             return;
         }
-        D_L01_001DF950 = (f32)p->w64 / 17.0f * 1.1f;
+        D_L01_001DF950 = (f32)vars->w64 / 17.0f * 1.1f;
         break;
     case 8:
-        if (func_L01_004561B8(m)) {
-            p->w64 = 0x32;
+        if (func_L01_004561B8(moby)) {
+            vars->w64 = 0x32;
         }
         if (!func_L01_00511A98()) {
             func_L01_0043B548(0x19E1, 0x6C)->f2C(0, -100.0f);
         }
-        if (!func_0038CAD0(&p->w64)) {
+        if (!func_0038CAD0(&vars->w64)) {
             return;
         }
-        if (p->w30 == 0 || p->f2C != 0.0f) {
-            func_L01_0043B548(0x19E1, 0x6C)->f2C(0, p->f2C);
+        if (vars->w30 == 0 || vars->f2C != 0.0f) {
+            func_L01_0043B548(0x19E1, 0x6C)->f2C(0, vars->f2C);
         }
-        func_L01_004450F0(m, 9, -1);
+        func_L01_004450F0(moby, 9, -1);
         return;
     case 11:
-        if (func_L01_004561B8(m)) {
-            p->w64 = 0x11;
+        if (func_L01_004561B8(moby)) {
+            vars->w64 = 0x11;
         }
-        v = func_L01_0043B548(0x19E1, 0x6C);
-        if (*(s32 *)(hero_base() + 0x25C4) != 0xB0 && v->f1C() && !func_L01_00511A98()) {
-            v->f2C(0, -100.0f);
+        iface = func_L01_0043B548(0x19E1, 0x6C);
+        if (*(s32 *)(hero_base() + 0x25C4) != 0xB0 && iface->f1C() && !func_L01_00511A98()) {
+            iface->f2C(0, -100.0f);
         }
-        if (func_0038CAD0(&p->w64)) {
+        if (func_0038CAD0(&vars->w64)) {
             D_L01_001DF950 = 0.0f;
-            if (*(s32 *)(hero_base() + 0x25C4) != 0xB0 && v->f1C()) {
-                func_L01_004450F0(m, 0xC, -1);
+            if (*(s32 *)(hero_base() + 0x25C4) != 0xB0 && iface->f1C()) {
+                func_L01_004450F0(moby, 0xC, -1);
             } else {
-                func_L01_004450F0(m, 0xA, -1);
+                func_L01_004450F0(moby, 0xA, -1);
             }
             return;
         }
-        D_L01_001DF950 = (f32)p->w64 / 17.0f * 1.1f;
+        D_L01_001DF950 = (f32)vars->w64 / 17.0f * 1.1f;
         break;
     case 12:
-        if (func_L01_004561B8(m)) {
-            p->w64 = 0x32;
+        if (func_L01_004561B8(moby)) {
+            vars->w64 = 0x32;
         }
         if (!func_L01_00511A98()) {
             func_L01_0043B548(0x19E1, 0x6C)->f2C(0, -100.0f);
         }
-        if (func_0038CAD0(&p->w64)) {
-            func_L01_0043B548(0x19E1, 0x6C)->f2C(D_001A4BE0, p->f2C);
-            func_L01_004450F0(m, 0xA, -1);
+        if (func_0038CAD0(&vars->w64)) {
+            func_L01_0043B548(0x19E1, 0x6C)->f2C(D_001A4BE0, vars->f2C);
+            func_L01_004450F0(moby, 0xA, -1);
             return;
         }
         break;

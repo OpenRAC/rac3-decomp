@@ -15,30 +15,32 @@ extern void func_003C2F58(void *, s32, void *);
 extern f32 func_0038D160(f32, f32);
 extern f32 func_0038DB00(f32, f32);
 
-void func_L13_003AF2F8(u8 *a0) {
-    u8 *s = *(u8 **)(a0 + 0x68);
-    vu0_v4 loc0;
-    vu0_v4 loc1;
-    f32 r;
-    f32 lim;
+/* Twists a joint layer's yaw towards the target, within the two angle limits; the angle is
+   negated for moby flag 0x8000. */
+void func_L13_003AF2F8(u8 *moby) {
+    u8 *pvars = *(u8 **)(moby + 0x68);
+    vu0_v4 joint_pos;
+    vu0_v4 to_target;
+    f32 yaw;
+    f32 limit;
 
-    func_003C2F58(a0, 1, &loc0);
-    vec_sub_ba(&loc1, s + 0x130, &loc0);
-    r = func_0038DB00(func_0038D160(loc1.x, loc1.y), *(f32 *)(a0 + 0xF8));
-    if (*(u16 *)(a0 + 0x34) & 0x8000) {
-        r = -r;
+    func_003C2F58(moby, 1, &joint_pos);
+    vec_sub_ba(&to_target, pvars + 0x130, &joint_pos);
+    yaw = func_0038DB00(func_0038D160(to_target.x, to_target.y), *(f32 *)(moby + 0xF8));
+    if (*(u16 *)(moby + 0x34) & 0x8000) {
+        yaw = -yaw;
     }
-    lim = D_L13_001DE7B4 * 0.017453292f;
-    if (r < lim) {
-        *(f32 *)(s + 0x2D8) = lim;
-        func_0038DB00(r, lim);
+    limit = D_L13_001DE7B4 * 0.017453292f;
+    if (yaw < limit) {
+        *(f32 *)(pvars + 0x2D8) = limit;
+        func_0038DB00(yaw, limit);
     } else {
-        lim = D_L13_001DE7B8 * 0.017453292f;
-        if (lim < r) {
-            *(f32 *)(s + 0x2D8) = lim;
-            func_0038DB00(r, lim);
+        limit = D_L13_001DE7B8 * 0.017453292f;
+        if (limit < yaw) {
+            *(f32 *)(pvars + 0x2D8) = limit;
+            func_0038DB00(yaw, limit);
         } else {
-            *(f32 *)(s + 0x2D8) = r;
+            *(f32 *)(pvars + 0x2D8) = yaw;
         }
     }
 }
@@ -61,47 +63,49 @@ extern void func_00382760(void *, f32, f32, f32);
 extern s32 func_003D3CB0(void *, void *, s32, void *, s32);
 extern void func_L13_003B4618(void *, void *, void *, s32, s32);
 
-void func_L13_003AF3B8(u8 *self) {
-    vu0_v4 m[4];
-    vu0_v4 d;
-    vu0_v4 e;
-    u8 *t;
+/* Fires a shot from joint 2 towards the target, with yaw and pitch kept within a cone around the
+   joint's direction. On level 16 it holds fire if the line back through the muzzle is blocked. */
+void func_L13_003AF3B8(u8 *moby) {
+    vu0_v4 joint_matrix[4];
+    vu0_v4 direction;
+    vu0_v4 back_point;
+    u8 *pvars;
     f32 pitch;
     f32 yaw;
-    f32 base;
-    f32 lim;
+    f32 joint_angle;
+    f32 limit;
     s32 flags;
 
-    t = *(u8 **)(self + 0x68);
-    func_003C2EC0(self, 2, m);
-    vec_sub_ba(&d, t + 0x130, &m[3]);
-    base = func_0038D160(func_0038CED8(&m[0]), m[0].z);
-    pitch = func_0038DB00(func_0038D160(func_0038CED8(&d), d.z), base);
-    lim = D_L13_001DE7C8 * 0.017453292f;
-    if (lim < pitch) {
-        pitch = lim;
-    } else if (pitch < -lim) {
-        pitch = -lim;
+    pvars = *(u8 **)(moby + 0x68);
+    func_003C2EC0(moby, 2, joint_matrix);
+    vec_sub_ba(&direction, pvars + 0x130, &joint_matrix[3]);
+    joint_angle = func_0038D160(func_0038CED8(&joint_matrix[0]), joint_matrix[0].z);
+    pitch = func_0038DB00(func_0038D160(func_0038CED8(&direction), direction.z), joint_angle);
+    limit = D_L13_001DE7C8 * 0.017453292f;
+    if (limit < pitch) {
+        pitch = limit;
+    } else if (pitch < -limit) {
+        pitch = -limit;
     }
-    pitch = func_0038DAB8(pitch, base);
-    base = func_0038D160(m[0].x, m[0].y);
-    yaw = func_0038DB00(func_0038D160(d.x, d.y), base);
-    lim = D_L13_001DE7C8 * 0.017453292f;
-    if (lim < yaw) {
-        yaw = lim;
-    } else if (yaw < -lim) {
-        yaw = -lim;
+    pitch = func_0038DAB8(pitch, joint_angle);
+    joint_angle = func_0038D160(joint_matrix[0].x, joint_matrix[0].y);
+    yaw = func_0038DB00(func_0038D160(direction.x, direction.y), joint_angle);
+    limit = D_L13_001DE7C8 * 0.017453292f;
+    if (limit < yaw) {
+        yaw = limit;
+    } else if (yaw < -limit) {
+        yaw = -limit;
     }
-    yaw = func_0038DAB8(yaw, base);
-    func_00382760(&d, D_L13_001DE7C4 * 0.020000001f, yaw, pitch);
+    yaw = func_0038DAB8(yaw, joint_angle);
+    func_00382760(&direction, D_L13_001DE7C4 * 0.020000001f, yaw, pitch);
     flags = 0x08000001;
-    if (t[0x5F]) {
+    if (pvars[0x5F]) {
         flags = 0x08010001;
     }
-    func_0038CF68(&e, m, -1.0f);
-    vec_add_ab(&e, &e, &m[3]);
-    if (func_003D3CB0(&e, &m[3], 0x12, self, 0) == 0 || D_001D545C != 0x10) {
-        func_L13_003B4618(self, &m[3], &d, t[0x44], flags);
+    func_0038CF68(&back_point, joint_matrix, -1.0f);
+    vec_add_ab(&back_point, &back_point, &joint_matrix[3]);
+    if (func_003D3CB0(&back_point, &joint_matrix[3], 0x12, moby, 0) == 0 || D_001D545C != 0x10) {
+        func_L13_003B4618(moby, &joint_matrix[3], &direction, pvars[0x44], flags);
     }
 }
 /* localdecomp:end func_L13_003AF3B8 */
@@ -118,20 +122,22 @@ extern void func_0038CF68(void *, void *, f32);
 extern void func_L01_00446780(u8 *, u8 *, s32, s32, s32, s32, f32, f32, f32);
 extern void func_003C2F58(void *, s32, void *);
 
-void func_L13_003AF5E8(u8 *o) {
-    vu0_v4 m[4];
-    vu0_v4 v;
-    u8 *p = *(u8 **)(o + 0x68);
-    s32 f = 1;
+/* Melee hit: damages everything in a ball just beyond joint 2 and in another at joint 3. An
+   infected one (pvars +0x5F) adds flag 0x10000. */
+void func_L13_003AF5E8(u8 *moby) {
+    vu0_v4 joint_matrix[4];
+    vu0_v4 hit_pos;
+    u8 *pvars = *(u8 **)(moby + 0x68);
+    s32 damage_flags = 1;
 
-    func_003C2EC0(o, 2, m);
-    func_0038CF68(&v, m, D_L13_001DE6BC_003AF5E8);
-    vec_add_ab(&v, &m[3], &v);
-    if (p[0x5F] != 0) {
-        f = 0x10001;
+    func_003C2EC0(moby, 2, joint_matrix);
+    func_0038CF68(&hit_pos, joint_matrix, D_L13_001DE6BC_003AF5E8);
+    vec_add_ab(&hit_pos, &joint_matrix[3], &hit_pos);
+    if (pvars[0x5F] != 0) {
+        damage_flags = 0x10001;
     }
-    func_L01_00446780(o, (u8 *)&v, f, 0, 1, 0, D_L13_001DE6B8_003AF5E8, p[0x45], 1.0f);
-    func_003C2F58(o, 3, &v);
-    func_L01_00446780(o, (u8 *)&v, f, 0, 1, 0, D_L13_001DE6B8_003AF5E8, p[0x45], 1.0f);
+    func_L01_00446780(moby, (u8 *)&hit_pos, damage_flags, 0, 1, 0, D_L13_001DE6B8_003AF5E8, pvars[0x45], 1.0f);
+    func_003C2F58(moby, 3, &hit_pos);
+    func_L01_00446780(moby, (u8 *)&hit_pos, damage_flags, 0, 1, 0, D_L13_001DE6B8_003AF5E8, pvars[0x45], 1.0f);
 }
 /* localdecomp:end func_L13_003AF5E8 */

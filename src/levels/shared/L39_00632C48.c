@@ -26,41 +26,45 @@ extern void func_0038D328(Vec4 *, Vec4 *);
 extern void func_0038D028(Vec4 *out, void *a, void *b);
 
 /* localdecomp:start func_L39_00632C48 */
-s32 func_L39_00632C48(void *arg0, f32 fparg0) {
-    f32 temp_f1;
-    s32 var_v0;
+/* Returns 1 if the hero's animation frame has just passed the given frame: it is greater, by no
+   more than the step at +0x62C. */
+s32 func_L39_00632C48(void *hero, f32 frame) {
+    f32 anim_frame;
+    s32 passed;
 
-    temp_f1 = *(f32 *)((u8 *)arg0 + 0x628);
-    var_v0 = 0;
-    if (fparg0 < temp_f1) {
-        var_v0 = 1;
-        if (!((temp_f1 - fparg0) <= (*(f32 *)((u8 *)arg0 + 0x62C)))) {
-            var_v0 = 0;
+    anim_frame = *(f32 *)((u8 *)hero + 0x628);
+    passed = 0;
+    if (frame < anim_frame) {
+        passed = 1;
+        if (!((anim_frame - frame) <= (*(f32 *)((u8 *)hero + 0x62C)))) {
+            passed = 0;
         }
     }
-    return var_v0;
+    return passed;
 }
 /* localdecomp:end func_L39_00632C48 */
 
 /* localdecomp:start func_L39_00632C80 */
 extern float func_003C4138(float *, float, float);
-void func_L39_00632C80(float *a0, float *a1, float *a2, float f12)
+/* Eases two smoothed values towards the negated stick axes at +0x110 and +0x114 by at most step
+   a frame, limits them to -1..1 and copies them to out. */
+void func_L39_00632C80(float *hero, float *out, float *smoothed, float step)
 {
-    float v[2];
-    v[0] = -a0[0x110 / 4];
-    v[1] = -a0[0x114 / 4];
-    func_003C4138(a2 + 2, v[0], f12);
-    if (a2[2] > 1.0f)
-        a2[2] = 1.0f;
-    if (a2[2] < -1.0f)
-        a2[2] = -1.0f;
-    a1[0] = a2[2];
-    func_003C4138(a2 + 1, v[1], f12);
-    if (a2[1] > 1.0f)
-        a2[1] = 1.0f;
-    if (a2[1] < -1.0f)
-        a2[1] = -1.0f;
-    a1[1] = a2[1];
+    float target[2];
+    target[0] = -hero[0x110 / 4];
+    target[1] = -hero[0x114 / 4];
+    func_003C4138(smoothed + 2, target[0], step);
+    if (smoothed[2] > 1.0f)
+        smoothed[2] = 1.0f;
+    if (smoothed[2] < -1.0f)
+        smoothed[2] = -1.0f;
+    out[0] = smoothed[2];
+    func_003C4138(smoothed + 1, target[1], step);
+    if (smoothed[1] > 1.0f)
+        smoothed[1] = 1.0f;
+    if (smoothed[1] < -1.0f)
+        smoothed[1] = -1.0f;
+    out[1] = smoothed[1];
 }
 /* localdecomp:end func_L39_00632C80 */
 
@@ -79,30 +83,30 @@ typedef union {
 
 typedef struct {
     u8 pad0[0xB8];
-    f32 fB8;
+    f32 yaw;
     u8 padBC[0x110 - 0xBC];
-    f32 f110;
-    f32 f114;
+    f32 stick_x;
+    f32 stick_y;
     u8 pad118[0x3E4 - 0x118];
     s16 h3E4;
     u8 b3E6;
     u8 b3E7;
     u8 pad3E8[0xFB0 - 0x3E8];
-    f32 fFB0;
+    f32 target_speed;
     u8 padFB4[0xFC0 - 0xFB4];
     u8 vFC0[0x10];
-    f32 fFD0;
+    f32 heading;
     u8 padFD4[0x1310 - 0xFD4];
     s32 s1310;
     u8 pad1314[0x19E4 - 0x1314];
     u8 b19E4;
     u8 pad19E5[0x1A06 - 0x19E5];
-    u8 b1A06;
+    u8 gravity_mode;
     u8 pad1A07[0x23B8 - 0x1A07];
-    f32 f23B8;
+    f32 camera_yaw;
     u8 pad23BC[0x23C0 - 0x23BC];
     u8 m23C0[0x2468 - 0x23C0];
-    f32 f2468;
+    f32 stick_magnitude;
     u8 pad246C[0x2524 - 0x246C];
     u8 *p2524;
     u8 pad2528[0x2534 - 0x2528];
@@ -122,46 +126,49 @@ extern s32 func_L39_006212E8(void *);
 extern f32 func_L39_006326C8(void *);
 extern void func_L39_00632558(void *, void *, void *, f32);
 
-void func_L39_00632D78(void *arg0, s32 mode, f32 scale) {
-    S_00632D78 *s = arg0;
-    V_00632D78 v;
+/* Turns the left stick into the hero's wanted movement: heading relative to the camera,
+   direction vector, and a speed of the stick length times scale. In mode 1 a small off-axis
+   input is zeroed. While strafing it also records which of four directions the stick points. */
+void func_L39_00632D78(void *object, s32 mode, f32 scale) {
+    S_00632D78 *hero = object;
+    V_00632D78 stick;
     Buf_00632D78 buf;
-    f32 len;
+    f32 length;
     f32 x;
     f32 y;
     f32 zero;
 
-    v.x = s->f110;
-    v.y = -s->f114;
+    stick.x = hero->stick_x;
+    stick.y = -hero->stick_y;
     if (mode == 1) {
-        if (fabs_asm(v.y) > 0.7f && fabs_asm(v.x) < 0.12f) {
-            v.x = 0.0f;
+        if (fabs_asm(stick.y) > 0.7f && fabs_asm(stick.x) < 0.12f) {
+            stick.x = 0.0f;
         }
-        if (fabs_asm(v.x) > 0.7f && fabs_asm(v.y) < 0.12f) {
-            v.y = 0.0f;
+        if (fabs_asm(stick.x) > 0.7f && fabs_asm(stick.y) < 0.12f) {
+            stick.y = 0.0f;
         }
     }
-    len = func_0038CED8(&v);
-    if (len > 1.0f) {
-        func_L01_0040E408(&v, &v, len);
+    length = func_0038CED8(&stick);
+    if (length > 1.0f) {
+        func_L01_0040E408(&stick, &stick, length);
     }
-    if (v.x == 0.0f && v.y == 0.0f) {
-        s->fFB0 = 0.0f;
-        if (s->b1A06) {
-            s->fFD0 = func_L39_006326C8(s);
+    if (stick.x == 0.0f && stick.y == 0.0f) {
+        hero->target_speed = 0.0f;
+        if (hero->gravity_mode) {
+            hero->heading = func_L39_006326C8(hero);
         } else {
-            s->fFD0 = s->fB8;
+            hero->heading = hero->yaw;
         }
         *(u128_t *)&buf.v = 0;
         buf.v.x = 1.0f;
-        func_0038D000(s->vFC0, &buf, s->p2524 + 0xC0);
+        func_0038D000(hero->vFC0, &buf, hero->p2524 + 0xC0);
         return;
     }
-    s->fFD0 = func_0038D160(-v.y, -v.x);
-    if (s->h3E4 != 0 ||
-        (s->s1310 == 1 && func_L01_004606E8(0x28, 2, 0, s->p2534) != 0 &&
-         func_L39_006212E8(s) != 10)) {
-        u8 *q = &s->b19E4;
+    hero->heading = func_0038D160(-stick.y, -stick.x);
+    if (hero->h3E4 != 0 ||
+        (hero->s1310 == 1 && func_L01_004606E8(0x28, 2, 0, hero->p2534) != 0 &&
+         func_L39_006212E8(hero) != 10)) {
+        u8 *q = &hero->b19E4;
         u32 dec;
         s32 eq;
         if (*q == 0) {
@@ -190,37 +197,37 @@ void func_L39_00632D78(void *arg0, s32 mode, f32 scale) {
         }
         eq = dec == 0x10;
         if (!eq) {
-            s32 side = 2;
-            f32 ang = func_0038D160(v.x, v.y);
-            if (func_0038DBA0(ang, 1.5707964f) < 0.78539819f) {
-                side = 3;
-            } else if (func_0038DBA0(ang, 0.0f) < 0.78539819f) {
-                side = 1;
-            } else if (func_0038DBA0(ang, 3.1415927f) < 0.78539819f) {
-                side = 0;
+            s32 direction = 2;
+            f32 stick_angle = func_0038D160(stick.x, stick.y);
+            if (func_0038DBA0(stick_angle, 1.5707964f) < 0.78539819f) {
+                direction = 3;
+            } else if (func_0038DBA0(stick_angle, 0.0f) < 0.78539819f) {
+                direction = 1;
+            } else if (func_0038DBA0(stick_angle, 3.1415927f) < 0.78539819f) {
+                direction = 0;
             }
-            s->b3E7 = side;
-            if (side == 3 && 0.15f < s->f2468) {
-                s->b3E6 = 1;
+            hero->b3E7 = direction;
+            if (direction == 3 && 0.15f < hero->stick_magnitude) {
+                hero->b3E6 = 1;
             } else {
-                s->b3E6 = 0;
+                hero->b3E6 = 0;
             }
         }
     }
     zero = 0.0f;
-    s->fFD0 = func_0038DAB8(s->fFD0, s->f23B8);
+    hero->heading = func_0038DAB8(hero->heading, hero->camera_yaw);
     {
-        f32 ox = v.x;
-        f32 oy = v.y;
-        v.y = -ox;
-        v.x = -oy;
-        v.w = zero;
-        v.z = zero;
+        f32 stick_x = stick.x;
+        f32 stick_y = stick.y;
+        stick.y = -stick_x;
+        stick.x = -stick_y;
+        stick.w = zero;
+        stick.z = zero;
     }
-    func_0038D000(s->vFC0, &v, s->m23C0);
-    func_L39_00632558(s, s->vFC0, s->vFC0, zero);
-    ((void (*)(void *, void *, f32))func_0038CF68)(s->vFC0, s->vFC0, 1.0f);
-    s->fFB0 = scale * func_0038CED8(&v);
+    func_0038D000(hero->vFC0, &stick, hero->m23C0);
+    func_L39_00632558(hero, hero->vFC0, hero->vFC0, zero);
+    ((void (*)(void *, void *, f32))func_0038CF68)(hero->vFC0, hero->vFC0, 1.0f);
+    hero->target_speed = scale * func_0038CED8(&stick);
 }
 /* localdecomp:end func_L39_00632D78 */
 
@@ -228,10 +235,12 @@ void func_L39_00632D78(void *arg0, s32 mode, f32 scale) {
 extern void func_L39_00632D78(void *, s32, f32);
 
 
-void func_L39_00633160(S_00633160 *p) {
-    func_L39_00632D78(p, 0, 1.0f);
-    if (0.0f < p->f0FB0) {
-        p->f0FB0 = *(f32 *)0x246010 * 0.020000001f * p->f2468;
+/* Runs the stick movement at scale 1 and, if that gives a speed, replaces it with the raw stick
+   magnitude times 0.02 times the value at 0x246010. */
+void func_L39_00633160(S_00633160 *hero) {
+    func_L39_00632D78(hero, 0, 1.0f);
+    if (0.0f < hero->f0FB0) {
+        hero->f0FB0 = *(f32 *)0x246010 * 0.020000001f * hero->f2468;
     }
 }
 /* localdecomp:end func_L39_00633160 */
@@ -242,18 +251,19 @@ extern void func_0038D328(Vec4 *, Vec4 *);
 extern void func_0038D640(Vec4 *, Vec4 *, Vec4 *);
 extern void func_003C48A8(Vec4 *, Vec4 *);
 
-void func_L39_006331D0(u8 *m, f32 x, f32 y, f32 z) {
-    Vec4 v;
-    Vec4 m1[4];
-    Vec4 m2[4];
+/* Rotates the hero's orientation angles at +0xB0 by the extra rotation (x, y, z). */
+void func_L39_006331D0(u8 *hero, f32 x, f32 y, f32 z) {
+    Vec4 angles;
+    Vec4 extra[4];
+    Vec4 current[4];
 
-    v.f[0] = x;
-    v.f[1] = y;
-    v.f[2] = z;
-    func_0038D328(m1, &v);
-    func_0038D328(m2, (Vec4 *)(m + 176));
-    func_0038D640(m2, m2, m1);
-    func_003C48A8(m2, (Vec4 *)(m + 176));
+    angles.f[0] = x;
+    angles.f[1] = y;
+    angles.f[2] = z;
+    func_0038D328(extra, &angles);
+    func_0038D328(current, (Vec4 *)(hero + 176));
+    func_0038D640(current, current, extra);
+    func_003C48A8(current, (Vec4 *)(hero + 176));
 }
 /* localdecomp:end func_L39_006331D0 */
 
@@ -264,41 +274,46 @@ extern void func_0038D028(Vec4 *out, void *a, void *b);
 extern f32 func_0038D160(f32 x, f32 y);
 extern f32 func_L01_00448728(f32 *out, void *a, void *b, f32 f0, f32 f1, f32 f2, f32 f3);
 
-void func_L39_00633250(u8 *self, void *arg, f32 a, f32 b, f32 c) {
-    Vec4 v;
-    f32 out;
-    f32 angle;
+/* Springs the hero's yaw, within his own frame, towards the stick direction: gain, damping and
+   cap set the spring, and spring_mode is its mode. */
+void func_L39_00633250(u8 *hero, void *spring_mode, f32 gain, f32 damping, f32 cap) {
+    Vec4 local_stick;
+    f32 turn;
+    f32 target_yaw;
     f32 zero = 0.0f;
-    func_0038D028(&v, self + 4032, self + 96);
-    angle = func_0038D160(v.f[0], v.f[1]);
-    out = zero;
-    *(f32 *)(self + 4056) = func_L01_00448728(&out, self + 4052, arg, angle, a, b, c);
-    ((void (*)(void *self, f32 a, f32 b, f32 c))func_L39_006331D0)(self, zero, zero, out);
+    func_0038D028(&local_stick, hero + 4032, hero + 96);
+    target_yaw = func_0038D160(local_stick.f[0], local_stick.f[1]);
+    turn = zero;
+    *(f32 *)(hero + 4056) = func_L01_00448728(&turn, hero + 4052, spring_mode, target_yaw, gain, damping, cap);
+    ((void (*)(void *hero, f32 gain, f32 damping, f32 cap))func_L39_006331D0)(hero, zero, zero, turn);
 }
 /* localdecomp:end func_L39_00633250 */
 
 /* localdecomp:start func_L39_00633308 */
 extern void func_L39_00633250(u8 *self, void *arg, f32 a, f32 b, f32 c);
 
-void func_L39_00633308(View_00633428 *v, s32 arg, f32 a, f32 b, f32 c) {
-    u8 *s = (u8 *)v;
+/* Turns the hero towards his wanted heading with an angle spring (gain, damping, cap). While
+   +0x1310 is set and he is strafing or has pressed the button, without held item 10, the gain
+   and cap are raised to minimum values. */
+void func_L39_00633308(View_00633428 *view, s32 spring_mode, f32 gain, f32 damping, f32 cap) {
+    u8 *hero = (u8 *)view;
 
-    if (*(s32 *)(s + 0x1310) != 0) {
-        if (v->special != 0 || func_L01_004606E8(0x28, 2, 0, *(void **)(s + 0x2534)) != 0) {
-            if (func_L39_006212E8(v) != 10) {
-                if (a < 0.2880000174f) {
-                    a = 0.2880000174f;
+    if (*(s32 *)(hero + 0x1310) != 0) {
+        if (view->special != 0 || func_L01_004606E8(0x28, 2, 0, *(void **)(hero + 0x2534)) != 0) {
+            if (func_L39_006212E8(view) != 10) {
+                if (gain < 0.2880000174f) {
+                    gain = 0.2880000174f;
                 }
-                if (c < 1.0471977f) {
-                    c = 1.0471977f;
+                if (cap < 1.0471977f) {
+                    cap = 1.0471977f;
                 }
             }
         }
     }
-    if (s[0x1A06] != 0) {
-        ((void (*)(u8 *, f32, f32, f32, void *))func_L39_00633250)(s, a, b, c, (void *)arg);
+    if (hero[0x1A06] != 0) {
+        ((void (*)(u8 *, f32, f32, f32, void *))func_L39_00633250)(hero, gain, damping, cap, (void *)spring_mode);
     } else {
-        *(f32 *)(s + 0xFD8) = ((f32 (*)(f32 *, f32, void *, f32, f32, f32, void *))func_L01_00448728)((f32 *)(s + 0xB8), *(f32 *)(s + 0xFD0), s + 0xFD4, a, b, c, (void *)arg);
+        *(f32 *)(hero + 0xFD8) = ((f32 (*)(f32 *, f32, void *, f32, f32, f32, void *))func_L01_00448728)((f32 *)(hero + 0xB8), *(f32 *)(hero + 0xFD0), hero + 0xFD4, gain, damping, cap, (void *)spring_mode);
     }
 }
 /* localdecomp:end func_L39_00633308 */
@@ -306,64 +321,68 @@ void func_L39_00633308(View_00633428 *v, s32 arg, f32 a, f32 b, f32 c) {
 /* localdecomp:start func_L39_00633428 */
 extern void func_L39_00633308(View_00633428 *, s32, f32, f32, f32);
 
-void func_L39_00633428(View_00633428 *v)
+/* Picks turn spring values from the stick magnitude (with other values for the alternate flag
+   and for two kinds of the current entry) and turns the hero with them. */
+void func_L39_00633428(View_00633428 *hero)
 {
-    f32 speed = v->speed;
-    f32 first;
-    f32 second;
-    f32 third;
+    f32 stick = hero->speed;
+    f32 gain;
+    f32 damping;
+    f32 cap;
     s32 kind;
-    if (speed == 1.0f) {
-        first = 0.0316800028f;
+    if (stick == 1.0f) {
+        gain = 0.0316800028f;
     } else {
-        first = speed * 0.0288000014f;
-        if (first > 0.0316800028f)
-            first = 0.0316800028f;
-        if (first < 0.0144000007f)
-            first = 0.0144000007f;
+        gain = stick * 0.0288000014f;
+        if (gain > 0.0316800028f)
+            gain = 0.0316800028f;
+        if (gain < 0.0144000007f)
+            gain = 0.0144000007f;
     }
-    if (v->speed == 1.0f) {
-        third = 0.1117010787f;
+    if (hero->speed == 1.0f) {
+        cap = 0.1117010787f;
     } else {
-        third = speed * 0.0767944902f;
-        if (third > 0.1117010787f)
-            third = 0.1117010787f;
-        if (third < 0.0383972451f)
-            third = 0.0383972451f;
+        cap = stick * 0.0767944902f;
+        if (cap > 0.1117010787f)
+            cap = 0.1117010787f;
+        if (cap < 0.0383972451f)
+            cap = 0.0383972451f;
     }
-    second = 0.3888000250f;
-    if (v->alternate) {
-        first = 0.0504000038f;
-        third = 0.2338741273f;
+    damping = 0.3888000250f;
+    if (hero->alternate) {
+        gain = 0.0504000038f;
+        cap = 0.2338741273f;
     }
     kind = -1;
-    if (v->mode == 2)
-        kind = v->kind;
+    if (hero->mode == 2)
+        kind = hero->kind;
     if (kind == 1 || kind == 9) {
-        if (v->special && !v->alternate) {
-            if (speed > 0.95f) {
-                first = 0.0244800020f;
-                second = 0.2592000067f;
-                third = 0.174532935f;
+        if (hero->special && !hero->alternate) {
+            if (stick > 0.95f) {
+                gain = 0.0244800020f;
+                damping = 0.2592000067f;
+                cap = 0.174532935f;
             } else {
-                first = speed * 0.0129600000f;
-                second = 0.2160000205f;
-                third = speed * 0.0942477882f;
+                gain = stick * 0.0129600000f;
+                damping = 0.2160000205f;
+                cap = stick * 0.0942477882f;
             }
         }
     }
-    func_L39_00633308(v, 0, first, second, third);
+    func_L39_00633308(hero, 0, gain, damping, cap);
 }
 /* localdecomp:end func_L39_00633428 */
 
 /* localdecomp:start func_L39_00633620 */
 extern f32 func_003C4138(f32 *, f32, f32);
-void func_L39_00633620(u8 *a, f32 x, f32 y) {
-    f32 t = *(f32 *)(a + 4016);
-    if (*(f32 *)(a + 4020) < t) {
-        func_003C4138((f32 *)(a + 4020), t, x);
+/* Moves the hero's current speed towards the target speed, by step accel when speeding up and
+   decel when slowing down. */
+void func_L39_00633620(u8 *hero, f32 accel, f32 decel) {
+    f32 target = *(f32 *)(hero + 4016);
+    if (*(f32 *)(hero + 4020) < target) {
+        func_003C4138((f32 *)(hero + 4020), target, accel);
     } else {
-        func_003C4138((f32 *)(a + 4020), t, y);
+        func_003C4138((f32 *)(hero + 4020), target, decel);
     }
 }
 /* localdecomp:end func_L39_00633620 */
@@ -375,34 +394,39 @@ extern f32 func_0038D098(f32 x);
 extern f32 func_0038D0B0(f32 x);
 extern void func_00382760(Vec4 *out, f32 a, f32 b, f32 c);
 
-void func_L39_00633670(u8 *self, f32 angle) {
-    Vec4 v;
-    Vec4 t;
-    f32 r;
-    f32 sel;
+/* Sets the hero's velocity from his current speed. With normal gravity it points along the given
+   yaw (his own yaw if that is above pi) and the pitch at +0x2B4; otherwise along forward in his
+   frame. */
+void func_L39_00633670(u8 *hero, f32 angle) {
+    Vec4 velocity;
+    Vec4 forward;
+    f32 speed;
+    f32 yaw;
     f32 zero;
-    sel = *(f32 *)(self + 184);
+    yaw = *(f32 *)(hero + 184);
     if (angle <= 3.1415927f) {
-        sel = angle;
+        yaw = angle;
     }
-    r = *(f32 *)(self + 4020);
-    if (*(u8 *)(self + 6662) != 0) {
+    speed = *(f32 *)(hero + 4020);
+    if (*(u8 *)(hero + 6662) != 0) {
         zero = 0.0f;
-        t.f[0] = func_0038D098(zero) * r;
-        t.f[1] = func_0038D0B0(zero) * r;
-        t.f[2] = zero;
-        ((void (*)(Vec4 *out, Vec4 *a, void *b))func_0038D028)(&t, &t, self + 32);
-        v = t;
+        forward.f[0] = func_0038D098(zero) * speed;
+        forward.f[1] = func_0038D0B0(zero) * speed;
+        forward.f[2] = zero;
+        ((void (*)(Vec4 *out, Vec4 *a, void *b))func_0038D028)(&forward, &forward, hero + 32);
+        velocity = forward;
     } else {
-        func_00382760(&v, r, sel, *(f32 *)(self + 692));
+        func_00382760(&velocity, speed, yaw, *(f32 *)(hero + 692));
     }
-    *(u128_t *)(self + 288) = v.q;
+    *(u128_t *)(hero + 288) = velocity.q;
 }
 /* localdecomp:end func_L39_00633670 */
 
 /* localdecomp:start func_L39_00633728 */
 extern void func_0038CF68(void *, f32);
-void func_L39_00633728(S630 *p) {
-    func_0038CF68(p->sub, p->f);
+/* Sets the length of the vector at +0x120 (the velocity) to the value at +0xFB4 (the current
+   speed). */
+void func_L39_00633728(S630 *hero) {
+    func_0038CF68(hero->sub, hero->f);
 }
 /* localdecomp:end func_L39_00633728 */

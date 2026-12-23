@@ -36,28 +36,31 @@ extern void func_0038CE20(vu0_v4 *, vu0_v4 *, f32);
 extern s32 func_0038DBD8(s32, s32, f32);
 extern f32 func_00382538(void);
 extern void func_L01_0040C3C0(vu0_v4 *, s32, f32, f32, s32, s32, s32, s32, s32);
-void func_L01_003E2DB8(u8 *mp)
+/* Draw callback of the effect: draws a camera-facing glow around the target, sized from its
+   measured height and radius. State 1 grows it with progress; state 2 follows the keyframe table
+   D_L01_002BB640 of width, scale and color. */
+void func_L01_003E2DB8(u8 *moby)
 {
-    M_003E2DB8 *m = (M_003E2DB8 *)mp;
-    vu0_v4 p, d, side, axis, center;
-    u8 *vars = m->vars;
-    M_003E2DB8 *parent;
+    M_003E2DB8 *effect = (M_003E2DB8 *)moby;
+    vu0_v4 center_of_target, depth_axis, side_axis, up_axis, center;
+    u8 *vars = effect->vars;
+    M_003E2DB8 *target;
     f32 width, scale;
-    s32 color, rim;
+    s32 color, rim_color;
     s32 i;
     if (vars == 0) return;
-    parent = m->parent;
-    *(vu0_q *)&p = parent->pos;
-    p.z += *(f32 *)(vars + 0x10) * 0.5f;
-    vec_sub_ba(&d, &p, &D_L01_001E29C0);
-    *(vu0_q *)&axis = parent->up;
-    func_0038CE90(&side, &d, &axis);
-    func_0038CF68((vu0_q *)&d, (vu0_q *)&d, D_L01_001DF5D8);
-    func_0038CF68((vu0_q *)&side, (vu0_q *)&side, (*(f32 *)(vars + 0x14) + D_L01_001DF5DC) * D_L01_001DF5E4);
-    func_0038CF68((vu0_q *)&axis, (vu0_q *)&axis, (*(f32 *)(vars + 0x10) * 0.5f + D_L01_001DF5E0) * D_L01_001DF5E4);
-    func_0038CF68((vu0_q *)&center, (vu0_q *)&d, D_L01_001DF5D8);
-    vec_add_ab(&center, &center, &p);
-    switch (m->state) {
+    target = effect->parent;
+    *(vu0_q *)&center_of_target = target->pos;
+    center_of_target.z += *(f32 *)(vars + 0x10) * 0.5f;
+    vec_sub_ba(&depth_axis, &center_of_target, &D_L01_001E29C0);
+    *(vu0_q *)&up_axis = target->up;
+    func_0038CE90(&side_axis, &depth_axis, &up_axis);
+    func_0038CF68((vu0_q *)&depth_axis, (vu0_q *)&depth_axis, D_L01_001DF5D8);
+    func_0038CF68((vu0_q *)&side_axis, (vu0_q *)&side_axis, (*(f32 *)(vars + 0x14) + D_L01_001DF5DC) * D_L01_001DF5E4);
+    func_0038CF68((vu0_q *)&up_axis, (vu0_q *)&up_axis, (*(f32 *)(vars + 0x10) * 0.5f + D_L01_001DF5E0) * D_L01_001DF5E4);
+    func_0038CF68((vu0_q *)&center, (vu0_q *)&depth_axis, D_L01_001DF5D8);
+    vec_add_ab(&center, &center, &center_of_target);
+    switch (effect->state) {
     case 1: {
         f32 t = *(f32 *)(vars + 8);
         width = t * D_L01_001DF5E8;
@@ -79,9 +82,9 @@ void func_L01_003E2DB8(u8 *mp)
     default:
         return;
     }
-    func_0038CE20(&side, &side, scale);
-    func_0038CE20(&axis, &axis, scale);
-    rim = (color & 0xFF000000) | 0x808080;
-    func_L01_0040C3C0(&d, 16, width, func_00382538(), rim, color, 0x80808080, 77, -1);
+    func_0038CE20(&side_axis, &side_axis, scale);
+    func_0038CE20(&up_axis, &up_axis, scale);
+    rim_color = (color & 0xFF000000) | 0x808080;
+    func_L01_0040C3C0(&depth_axis, 16, width, func_00382538(), rim_color, color, 0x80808080, 77, -1);
 }
 /* localdecomp:end func_L01_003E2DB8 */

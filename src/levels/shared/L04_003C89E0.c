@@ -15,99 +15,103 @@ extern u8 *D_L04_001DFD9C_003C89E0;
 __asm__(".extern D_L04_001DFD9C_003C89E0, 16");
 extern s32 D_001D545C;
 
-void func_L04_003C89E0(s32 a0, s32 a1, s32 a2) {
-    S_3C89E0_003C89E0 *s = (S_3C89E0_003C89E0 *)a1;
-    M_3C89E0_003C89E0 *m = (M_3C89E0_003C89E0 *)(D_L04_001DFD9C_003C89E0 + (a0 << 8));
-    L_3C89E0_003C89E0 *l;
+/* Switches one moby (by index) on or off according to three signed settings at +0x7C: flag 0x2,
+   visibility and collision. A negative setting does the opposite of a positive one, and passing
+   0 for `on` inverts both. On levels 4 and 0xE, the separate moby attached to some enemy classes
+   follows along. */
+void func_L04_003C89E0(s32 moby_index, s32 settings_address, s32 on) {
+    S_3C89E0_003C89E0 *settings = (S_3C89E0_003C89E0 *)settings_address;
+    M_3C89E0_003C89E0 *moby = (M_3C89E0_003C89E0 *)(D_L04_001DFD9C_003C89E0 + (moby_index << 8));
+    L_3C89E0_003C89E0 *pvars;
 
-    if (m == 0 || m->b20 == 0xFE || m->b20 == 0xFD) {
+    if (moby == 0 || moby->b20 == 0xFE || moby->b20 == 0xFD) {
         return;
     }
-    if (a2 != 0) {
-        if (s->b7C > 0) {
-            m->h34 &= ~2;
-        } else if (s->b7C < 0) {
-            m->h34 |= 2;
+    if (on != 0) {
+        if (settings->b7C > 0) {
+            moby->h34 &= ~2;
+        } else if (settings->b7C < 0) {
+            moby->h34 |= 2;
         }
-        if (s->b7D > 0 && (m == 0 || m->w24 == 0 || m->w24->b46 != 0x12)) {
-            m->b31 = 1;
-            m->h34 &= ~1;
-        } else if (s->b7D < 0 && (m == 0 || m->w24 == 0 || m->w24->b46 != 0x12)) {
-            m->b31 = 0;
-            m->h34 |= 1;
+        if (settings->b7D > 0 && (moby == 0 || moby->w24 == 0 || moby->w24->b46 != 0x12)) {
+            moby->b31 = 1;
+            moby->h34 &= ~1;
+        } else if (settings->b7D < 0 && (moby == 0 || moby->w24 == 0 || moby->w24->b46 != 0x12)) {
+            moby->b31 = 0;
+            moby->h34 |= 1;
         }
-        if (s->b7F > 0 && m->w24 != 0) {
-            m->w98 = m->w24->w10;
-        } else if (s->b7F < 0 && m->w24 != 0) {
-            m->w98 = 0;
+        if (settings->b7F > 0 && moby->w24 != 0) {
+            moby->w98 = moby->w24->w10;
+        } else if (settings->b7F < 0 && moby->w24 != 0) {
+            moby->w98 = 0;
         }
     } else {
-        if (s->b7C > 0 && (m == 0 || m->w24 == 0 || m->w24->b46 != 0x12)) {
-            m->h34 |= 2;
-        } else if (s->b7C < 0 && (m == 0 || m->w24 == 0 || m->w24->b46 != 0x12)) {
-            m->h34 &= ~2;
+        if (settings->b7C > 0 && (moby == 0 || moby->w24 == 0 || moby->w24->b46 != 0x12)) {
+            moby->h34 |= 2;
+        } else if (settings->b7C < 0 && (moby == 0 || moby->w24 == 0 || moby->w24->b46 != 0x12)) {
+            moby->h34 &= ~2;
         }
-        if (s->b7D > 0 && (m == 0 || m->w24 == 0 || m->w24->b46 != 0x12)) {
-            m->b31 = 0;
-            m->h34 |= 1;
-        } else if (s->b7D < 0 && (m == 0 || m->w24 == 0 || m->w24->b46 != 0x12)) {
-            m->b31 = 1;
-            m->h34 &= ~1;
+        if (settings->b7D > 0 && (moby == 0 || moby->w24 == 0 || moby->w24->b46 != 0x12)) {
+            moby->b31 = 0;
+            moby->h34 |= 1;
+        } else if (settings->b7D < 0 && (moby == 0 || moby->w24 == 0 || moby->w24->b46 != 0x12)) {
+            moby->b31 = 1;
+            moby->h34 &= ~1;
         }
-        if (s->b7F > 0) {
-            m->w98 = 0;
-        } else if (s->b7F < 0) {
-            m->w98 = m->w24->w10;
+        if (settings->b7F > 0) {
+            moby->w98 = 0;
+        } else if (settings->b7F < 0) {
+            moby->w98 = moby->w24->w10;
         }
     }
     switch (D_001D545C) {
     case 4:
-        if (m->hAA == 0x16E5) {
-            if ((l = m->w68) != 0 && l->w2FC != 0) {
-                if (m->b31 != 0) {
-                    l->w2FC->h34 &= ~1;
-                    l->w2FC->b31 = 1;
+        if (moby->hAA == 0x16E5) {
+            if ((pvars = moby->w68) != 0 && pvars->w2FC != 0) {
+                if (moby->b31 != 0) {
+                    pvars->w2FC->h34 &= ~1;
+                    pvars->w2FC->b31 = 1;
                 } else {
-                    l->w2FC->h34 |= 1;
-                    l->w2FC->b31 = 0;
+                    pvars->w2FC->h34 |= 1;
+                    pvars->w2FC->b31 = 0;
                 }
-                if (m->w98 == 0) {
-                    l->w2FC->w98 = 0;
+                if (moby->w98 == 0) {
+                    pvars->w2FC->w98 = 0;
                 } else {
-                    l->w2FC->w98 = l->w2FC->w24->w10;
+                    pvars->w2FC->w98 = pvars->w2FC->w24->w10;
                 }
             }
         }
         break;
     case 0xE:
-        if (m->hAA == 0x1612) {
-            if ((l = m->w68) != 0 && l->w2DC != 0) {
-                if (m->b31 != 0) {
-                    l->w2DC->h34 &= ~1;
-                    l->w2DC->b31 = 1;
+        if (moby->hAA == 0x1612) {
+            if ((pvars = moby->w68) != 0 && pvars->w2DC != 0) {
+                if (moby->b31 != 0) {
+                    pvars->w2DC->h34 &= ~1;
+                    pvars->w2DC->b31 = 1;
                 } else {
-                    l->w2DC->h34 |= 1;
-                    l->w2DC->b31 = 0;
+                    pvars->w2DC->h34 |= 1;
+                    pvars->w2DC->b31 = 0;
                 }
-                if (m->w98 == 0) {
-                    l->w2DC->w98 = 0;
+                if (moby->w98 == 0) {
+                    pvars->w2DC->w98 = 0;
                 } else {
-                    l->w2DC->w98 = l->w2DC->w24->w10;
+                    pvars->w2DC->w98 = pvars->w2DC->w24->w10;
                 }
             }
-        } else if (m->hAA == 0x1699) {
-            if ((l = m->w68) != 0 && l->w260 != 0) {
-                if (m->b31 != 0) {
-                    l->w260->h34 &= ~1;
-                    l->w260->b31 = 1;
+        } else if (moby->hAA == 0x1699) {
+            if ((pvars = moby->w68) != 0 && pvars->w260 != 0) {
+                if (moby->b31 != 0) {
+                    pvars->w260->h34 &= ~1;
+                    pvars->w260->b31 = 1;
                 } else {
-                    l->w260->h34 |= 1;
-                    l->w260->b31 = 0;
+                    pvars->w260->h34 |= 1;
+                    pvars->w260->b31 = 0;
                 }
-                if (m->w98 == 0) {
-                    l->w260->w98 = 0;
+                if (moby->w98 == 0) {
+                    pvars->w260->w98 = 0;
                 } else {
-                    l->w260->w98 = l->w260->w24->w10;
+                    pvars->w260->w98 = pvars->w260->w24->w10;
                 }
             }
         }
@@ -120,12 +124,13 @@ void func_L04_003C89E0(s32 a0, s32 a1, s32 a2) {
 extern s16 *D_L04_0021C9A0[];
 extern void func_L04_003C89E0(s32, s32, s32);
 
-void func_L04_003C8DA0(s32 a0, s32 a1, s32 a2, s32 a3) {
-    s16 *p = D_L04_0021C9A0[a2];
-    if (p != 0) {
+/* Applies the on/off switch to every member of a moby group. */
+void func_L04_003C8DA0(s32 a0, s32 settings, s32 group, s32 on) {
+    s16 *member = D_L04_0021C9A0[group];
+    if (member != 0) {
         do {
-            func_L04_003C89E0(*p & 0x7fff, a1, a3);
-        } while (*p++ >= 0);
+            func_L04_003C89E0(*member & 0x7fff, settings, on);
+        } while (*member++ >= 0);
     }
 }
 /* localdecomp:end func_L04_003C8DA0 */
@@ -138,54 +143,57 @@ extern q_t D_001A4C60;
 extern void func_L04_003C89E0(s32, s32, s32);
 extern void func_L04_003C8DA0(s32, s32, s32, s32);
 
-void func_L04_003C8E10(u8 *a0) {
-    u8 *pv;
-    q_t q;
-    s32 flag;
+/* Update for an area switch: turns on while the tested point (hero position, or a second point
+   when +0x7E is set) is inside any of four shape groups, or as forced by the substate, and on a
+   change applies that to up to 13 moby groups and 14 mobys. */
+void func_L04_003C8E10(u8 *moby) {
+    u8 *pvars;
+    q_t point;
+    s32 inside;
     s32 i;
     s32 j;
     s32 k;
-    s32 *p;
+    s32 *moby_index;
 
-    pv = *(u8 **)(a0 + 0x68);
-    a0[0x30] = 0xFF;
-    flag = 0;
-    if (*(s8 *)(pv + 0x7E) != 0) {
-        q = D_L04_001E27C0;
+    pvars = *(u8 **)(moby + 0x68);
+    moby[0x30] = 0xFF;
+    inside = 0;
+    if (*(s8 *)(pvars + 0x7E) != 0) {
+        point = D_L04_001E27C0;
     } else {
-        q = D_001A4C60;
+        point = D_001A4C60;
     }
-    if (a0[0x95] == 0) {
+    if (moby[0x95] == 0) {
         for (i = 0; i < 4; i++) {
-            if (((s32 *)pv)[i] == -1) continue;
-            if (func_L01_00456500(&q, ((s32 *)pv)[i]) != 0) {
+            if (((s32 *)pvars)[i] == -1) continue;
+            if (func_L01_00456500(&point, ((s32 *)pvars)[i]) != 0) {
                 break;
             }
         }
         if (i < 4) goto found;
     } else {
-        if (a0[0x95] == 1) {
+        if (moby[0x95] == 1) {
 found:
-            flag = 1;
+            inside = 1;
         } else {
-            flag = 0;
+            inside = 0;
         }
     }
-    if (flag != 0) {
-        if (a0[0xBC] == 0) goto set;
+    if (inside != 0) {
+        if (moby[0xBC] == 0) goto set;
     } else {
-        if (a0[0xBC] != 0) goto set;
+        if (moby[0xBC] != 0) goto set;
     }
-    if (a0[0x20] != 0) return;
+    if (moby[0x20] != 0) return;
 set:
-    if (flag != 0) a0[0xBC] = 1; else a0[0xBC] = 0;
-    a0[0x20] = a0[0xBC] + 1;
+    if (inside != 0) moby[0xBC] = 1; else moby[0xBC] = 0;
+    moby[0x20] = moby[0xBC] + 1;
     for (j = 0; j < 13; j++) {
-        if (((s32 *)(pv + 0x10))[j] != -1) func_L04_003C8DA0((s32)a0, (s32)pv, ((s32 *)(pv + 0x10))[j], flag);
+        if (((s32 *)(pvars + 0x10))[j] != -1) func_L04_003C8DA0((s32)moby, (s32)pvars, ((s32 *)(pvars + 0x10))[j], inside);
     }
-    p = (s32 *)(pv + 0x44);
-    for (k = 0; k < 14; k++, p++) {
-        if (*p != -1) func_L04_003C89E0(*p, (s32)pv, flag);
+    moby_index = (s32 *)(pvars + 0x44);
+    for (k = 0; k < 14; k++, moby_index++) {
+        if (*moby_index != -1) func_L04_003C89E0(*moby_index, (s32)pvars, inside);
     }
 }
 /* localdecomp:end func_L04_003C8E10 */

@@ -4,6 +4,7 @@
 void func_0012BAC8();
 void func_0012BB38();
 
+/* Calls func_0012BB38 and then func_0012BAC8, two IOP heap queries, and ignores their results. */
 void func_L39_0059DCD8(void) {
     func_0012BB38();
     func_0012BAC8();
@@ -16,23 +17,26 @@ extern s32 func_00126600(s32);
 extern s32 func_0012C2C0(s32, s32, s32);
 extern void func_L39_0059DCD8(void);
 
-s32 func_L39_0059DD00(s32 a0, s32 a1, s32 a2, s32 a3, s32 a4) {
+/* Copies an IOP module of size bytes from EE memory at ee_data to IOP memory at iop_address,
+   waits for the transfer and starts it with the argument block args of length args_length.
+   Returns the load result, or -1 if the transfer could not be queued. */
+s32 func_L39_0059DD00(s32 ee_data, s32 size, s32 iop_address, s32 args_length, s32 args) {
     s32 dma[4];
     s32 id;
-    s32 r;
-    r = -1;
-    dma[0] = a0;
-    dma[1] = a2;
-    dma[2] = a1;
+    s32 result;
+    result = -1;
+    dma[0] = ee_data;
+    dma[1] = iop_address;
+    dma[2] = size;
     dma[3] = 0;
     id = func_00126620(dma, 1);
     if (id != 0) {
         while (func_00126600(id) >= 0) {
         }
-        r = func_0012C2C0(a2, a3, a4);
+        result = func_0012C2C0(iop_address, args_length, args);
     }
     func_L39_0059DCD8();
-    return r;
+    return result;
 }
 /* localdecomp:end func_L39_0059DD00 */
 
@@ -46,6 +50,9 @@ extern u8 D_01FFC000[];
 extern s32 D_L39_0024CAD8;
 __asm__(".extern D_L39_0024CAD8, 16");
 
+/* Clears and fills the table of memory areas at D_L39_0025F680: the start address of each
+   buffer, stacked up from just past the program and down from the top of memory, and fixed
+   scratch addresses. */
 void func_L39_0059DDB0(void) {
     s32 base;
     s32 size;
@@ -87,6 +94,7 @@ void func_L39_0059DDB0(void) {
 /* localdecomp:start func_L39_0059DE98 */
 void func_00139250(s32);
 
+/* Sets the disc drive's media mode to 2, probably DVD. */
 void func_L39_0059DE98(void) {
     func_00139250(2);
 }
@@ -202,13 +210,13 @@ void func_L39_0059DEB8(void) {
     extern void func_L39_005782F0(void);
     extern s32 func_00398470(s32);
     extern void func_L39_0059A280(void *);
-    u32 work[512];
+    u32 work_buffer[512];
     u32 sentinel;
-    Img_0059DEB8 *image;
-    Img_0059DEB8 *copy;
-    Prof_0059DEB8 *p;
-    u8 *heap;
-    s32 result;
+    Img_0059DEB8 *image_header;
+    Img_0059DEB8 *header_copy;
+    Prof_0059DEB8 *network_state;
+    u8 *load_buffer;
+    s32 iop_address;
 
     func_00133100();
     func_0013AB78(1);
@@ -239,66 +247,66 @@ void func_L39_0059DEB8(void) {
     func_00138C48(0);
     func_L39_0059DE98();
     func_0012AA00();
-    func_00194ED8(1000, 1, &work);
+    func_00194ED8(1000, 1, &work_buffer);
     func_001264E0(0);
     D_001A5810_0059DEB8.state = 1;
-    func_L39_005A6020(&work);
+    func_L39_005A6020(&work_buffer);
     func_003A8F90((u32)D_0010F1A0);
     func_00194F28(D_01F2BEF8);
-    heap = D_01F38000 - (D_001F0A00_0059DEB8.sectors << 11);
-    func_00194ED8(D_001F0A00_0059DEB8.offset + D_001F0A00_0059DEB8.base, D_001F0A00_0059DEB8.sectors, heap);
+    load_buffer = D_01F38000 - (D_001F0A00_0059DEB8.sectors << 11);
+    func_00194ED8(D_001F0A00_0059DEB8.offset + D_001F0A00_0059DEB8.base, D_001F0A00_0059DEB8.sectors, load_buffer);
     func_001264E0(0);
-    image = (Img_0059DEB8 *)0x01000000;
-    func_003A0760(heap, (u32)image);
-    result = func_0012B9B0(0, 0x4E900, 0);
+    image_header = (Img_0059DEB8 *)0x01000000;
+    func_003A0760(load_buffer, (u32)image_header);
+    iop_address = func_0012B9B0(0, 0x4E900, 0);
     sentinel = 0x132400;
-    func_L39_0059DD00(image->off + (s32)image, image->size, result, 0x51, (s32)&sentinel - 1);
+    func_L39_0059DD00(image_header->off + (s32)image_header, image_header->size, iop_address, 0x51, (s32)&sentinel - 1);
     func_L39_0059DCD8();
-    p = &D_001A5CD0_0059DEB8;
-    p->f18 = 0;
-    p->f1C = 1;
-    p->name5E[0] = 0;
-    p->f17C = 0;
-    p->n1A2 = D_L39_00242BB0;
-    p->n202 = D_L39_00242BD0;
-    p->n262 = D_L39_00242BF0;
-    p->f2C4 = 0x275B;
-    p->f1C = p->f1C % 22;
-    p->f18 = p->f18 % 2;
-    p->b2C8 = 1;
-    p->b180 = 1;
-    if (p->name5E[0] == 0) {
-        func_001206F4(p->name5E, func_00381FF0(0x14BE));
+    network_state = &D_001A5CD0_0059DEB8;
+    network_state->f18 = 0;
+    network_state->f1C = 1;
+    network_state->name5E[0] = 0;
+    network_state->f17C = 0;
+    network_state->n1A2 = D_L39_00242BB0;
+    network_state->n202 = D_L39_00242BD0;
+    network_state->n262 = D_L39_00242BF0;
+    network_state->f2C4 = 0x275B;
+    network_state->f1C = network_state->f1C % 22;
+    network_state->f18 = network_state->f18 % 2;
+    network_state->b2C8 = 1;
+    network_state->b180 = 1;
+    if (network_state->name5E[0] == 0) {
+        func_001206F4(network_state->name5E, func_00381FF0(0x14BE));
     }
     func_L39_0059DCD8();
     func_00195010();
-    copy = (Img_0059DEB8 *)D_01F38000;
-    copy->seg[0] = image->seg[0];
-    copy->seg[0].a -= (s32)copy - (s32)heap;
-    copy->seg[1] = image->seg[1];
-    copy->seg[1].a -= (s32)copy - (s32)heap;
-    copy->seg[2] = image->seg[2];
-    copy->seg[2].a -= (s32)copy - (s32)heap;
-    copy->seg[3] = image->seg[3];
-    copy->seg[3].a -= (s32)copy - (s32)heap;
-    copy->seg[4] = image->seg[4];
-    copy->seg[4].a -= (s32)copy - (s32)heap;
-    copy->seg[5] = image->seg[5];
-    copy->seg[5].a -= (s32)copy - (s32)heap;
-    copy->seg[6] = image->seg[6];
-    copy->seg[6].a -= (s32)copy - (s32)heap;
-    copy->seg[7] = image->seg[7];
-    copy->seg[7].a -= (s32)copy - (s32)heap;
-    copy->seg[8] = image->seg[8];
-    copy->seg[8].a -= (s32)copy - (s32)heap;
-    copy->seg[9] = image->seg[9];
-    copy->seg[9].a -= (s32)copy - (s32)heap;
-    copy->seg[10] = image->seg[10];
-    copy->seg[10].a -= (s32)copy - (s32)heap;
-    copy->seg[11] = image->seg[11];
-    copy->seg[11].a -= (s32)copy - (s32)heap;
-    copy->seg[12] = image->seg[12];
-    copy->seg[12].a -= (s32)copy - (s32)heap;
+    header_copy = (Img_0059DEB8 *)D_01F38000;
+    header_copy->seg[0] = image_header->seg[0];
+    header_copy->seg[0].a -= (s32)header_copy - (s32)load_buffer;
+    header_copy->seg[1] = image_header->seg[1];
+    header_copy->seg[1].a -= (s32)header_copy - (s32)load_buffer;
+    header_copy->seg[2] = image_header->seg[2];
+    header_copy->seg[2].a -= (s32)header_copy - (s32)load_buffer;
+    header_copy->seg[3] = image_header->seg[3];
+    header_copy->seg[3].a -= (s32)header_copy - (s32)load_buffer;
+    header_copy->seg[4] = image_header->seg[4];
+    header_copy->seg[4].a -= (s32)header_copy - (s32)load_buffer;
+    header_copy->seg[5] = image_header->seg[5];
+    header_copy->seg[5].a -= (s32)header_copy - (s32)load_buffer;
+    header_copy->seg[6] = image_header->seg[6];
+    header_copy->seg[6].a -= (s32)header_copy - (s32)load_buffer;
+    header_copy->seg[7] = image_header->seg[7];
+    header_copy->seg[7].a -= (s32)header_copy - (s32)load_buffer;
+    header_copy->seg[8] = image_header->seg[8];
+    header_copy->seg[8].a -= (s32)header_copy - (s32)load_buffer;
+    header_copy->seg[9] = image_header->seg[9];
+    header_copy->seg[9].a -= (s32)header_copy - (s32)load_buffer;
+    header_copy->seg[10] = image_header->seg[10];
+    header_copy->seg[10].a -= (s32)header_copy - (s32)load_buffer;
+    header_copy->seg[11] = image_header->seg[11];
+    header_copy->seg[11].a -= (s32)header_copy - (s32)load_buffer;
+    header_copy->seg[12] = image_header->seg[12];
+    header_copy->seg[12].a -= (s32)header_copy - (s32)load_buffer;
     func_L39_005F40B8();
     func_00138C48(0);
     func_L39_005C32A0();
@@ -344,9 +352,9 @@ void func_L39_0059DEB8(void) {
         }
     }
     func_0038CB78(D_L39_0025F7C0, 0x80808080, 0x100);
-    func_00139EA0(&work, 0x3FFB, 1, 0, 0, 0, 8, 8);
+    func_00139EA0(&work_buffer, 0x3FFB, 1, 0, 0, 0, 8, 8);
     func_001264E0(0);
-    func_0013A1C8(&work, D_L39_0025F7C0);
+    func_0013A1C8(&work_buffer, D_L39_0025F7C0);
     func_001331A0(0, 0);
     func_L39_005782F0();
     func_00398470(0);

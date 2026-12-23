@@ -9,25 +9,27 @@ extern vu0_q D_L30_002A2560[];
 extern s32 func_L01_004561B8(u8 *);
 extern void func_L01_004450F0(u8 *, s32, s32);
 
-void func_L30_003A8D68(u8 *a0) {
-    u8 *s = *(u8 **)(a0 + 0x68);
+/* Update of the vid-comic camera controller moby: in state 0 clears its smoothing state and the
+   32 camera zone offsets, turns on the clamp that keeps the hero in view, and moves to state 1. */
+void func_L30_003A8D68(u8 *moby) {
+    u8 *pvars = *(u8 **)(moby + 0x68);
     s32 i;
 
-    if (a0[0x20] == 0) {
-        if (func_L01_004561B8(a0)) {
+    if (moby[0x20] == 0) {
+        if (func_L01_004561B8(moby)) {
             D_L30_001DEAB4 = 0;
             D_L30_001DEAB0 = 1;
-            a0[0x30] = 0xFF;
-            qzero(s);
-            qzero(s + 0x10);
-            *(s32 *)(s + 0x20) = 0;
-            *(s32 *)(s + 0x24) = 0;
-            *(s32 *)(s + 0x28) = 0;
+            moby[0x30] = 0xFF;
+            qzero(pvars);
+            qzero(pvars + 0x10);
+            *(s32 *)(pvars + 0x20) = 0;
+            *(s32 *)(pvars + 0x24) = 0;
+            *(s32 *)(pvars + 0x28) = 0;
             for (i = 0x1F; i >= 0; i--) {
                 qzero(&D_L30_002A2560[i]);
             }
         }
-        func_L01_004450F0(a0, 1, -1);
+        func_L01_004450F0(moby, 1, -1);
     }
 }
 /* localdecomp:end func_L30_003A8D68 */

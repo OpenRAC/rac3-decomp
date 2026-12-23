@@ -98,6 +98,8 @@ void func_L39_00684230(void *self) {
     }
     if (*(s32 *)((u8 *)self + 0xC0) != 0) {
         (*(void (**)(void *, f32 *, f32 *))(*(u8 **)((u8 *)self + 0x60) + 0x30))(self, &value_x, &value_y);
+        /* The byte at +0xCC turns on shrink-to-fit rather than a slide: func_003E8898 is given
+           the width left for the value and the smallest scale. */
         if (*((u8 *)self + 0xCC) != 0) {
             if (func_L01_00518010(*(s32 *)((u8 *)self + 0xBC), 1) != 0) {
                 func_003E8898(*(s32 *)((u8 *)self + 0xBC), value_x + *(f32 *)((u8 *)self + 0x58) - x, 0.0f);

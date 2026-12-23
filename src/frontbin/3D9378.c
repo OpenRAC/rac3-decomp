@@ -31,32 +31,37 @@ LINKER_REMNANT("asm/remnants", func_003D9378);
 extern long func_00389598(s32);
 extern u8 D_00380E60[];
 
-void func_003D93B0(void *arg0, s32 arg1, s32 arg2, long arg3) {
-    void *temp_s0;
+/* Fills the render state of an effect quad: the TEX0 of effect texture arg1, a fixed clamp word,
+   and the GS alpha-blend word built from entry arg2 of the blend table D_00380E60 with arg3 as
+   the fixed alpha. */
+void func_003D93B0(void *quad, s32 texture, s32 blend, long fixed_alpha) {
+    void *mode;
 
-    (*(long *)((u8 *)(arg0) + 0x78)) = func_00389598(arg1);
-    (*(long *)((u8 *)(arg0) + 0x80)) = (long) (0xFF9000000000 | 0x260);
-    (*(long *)((u8 *)(arg0) + 0x70)) = 0;
-    temp_s0 = (arg2 * 0x14) + D_00380E60;
-    (*(long *)((u8 *)(arg0) + 0x88)) = (long) ((*(s32 *)((u8 *)(temp_s0) + 0)) | ((long) (*(s32 *)((u8 *)(temp_s0) + 4)) * 4) | ((long) (*(s32 *)((u8 *)(temp_s0) + 8)) * 0x10) | ((long) (*(s32 *)((u8 *)(temp_s0) + 0xC)) << 6) | (arg3 << 0x20));
+    (*(long *)((u8 *)(quad) + 0x78)) = func_00389598(texture);
+    (*(long *)((u8 *)(quad) + 0x80)) = (long) (0xFF9000000000 | 0x260);
+    (*(long *)((u8 *)(quad) + 0x70)) = 0;
+    mode = (blend * 0x14) + D_00380E60;
+    (*(long *)((u8 *)(quad) + 0x88)) = (long) ((*(s32 *)((u8 *)(mode) + 0)) | ((long) (*(s32 *)((u8 *)(mode) + 4)) * 4) | ((long) (*(s32 *)((u8 *)(mode) + 8)) * 0x10) | ((long) (*(s32 *)((u8 *)(mode) + 0xC)) << 6) | (fixed_alpha << 0x20));
 }
 /* localdecomp:end func_003D93B0 */
 
 /* localdecomp:start func_003D9450 */
 typedef int u128_3D3EE0 __attribute__((mode(TI)));
 extern void func_003D93B0(void *, s32, s32, long);
-void func_003D9450(u8 *p, s32 a1, s32 a2, f32 *src, u128_3D3EE0 *q, s32 a5) {
+/* Builds an effect quad in p: sets up its texture and blend mode, then copies in the four corner
+   positions and texture coordinates and gives all four corners one color. */
+void func_003D9450(u8 *quad, s32 texture, s32 color, f32 *uvs, u128_3D3EE0 *corners, s32 blend) {
     s32 i;
-    f32 *fp;
-    s32 *ip;
-    func_003D93B0(p, a1, a5, 0x80);
-    ip = (s32 *)(p + 0x40);
-    fp = (f32 *)(p + 0x54);
+    f32 *quad_uvs;
+    s32 *quad_colors;
+    func_003D93B0(quad, texture, blend, 0x80);
+    quad_colors = (s32 *)(quad + 0x40);
+    quad_uvs = (f32 *)(quad + 0x54);
     for (i = 0; i < 4; i++) {
-        fp[i * 2 - 1] = src[i * 2];
-        fp[i * 2] = src[i * 2 + 1];
-        ip[i] = a2;
-        ((u128_3D3EE0 *)p)[i] = q[i];
+        quad_uvs[i * 2 - 1] = uvs[i * 2];
+        quad_uvs[i * 2] = uvs[i * 2 + 1];
+        quad_colors[i] = color;
+        ((u128_3D3EE0 *)quad)[i] = corners[i];
     }
 }
 /* localdecomp:end func_003D9450 */
@@ -82,44 +87,48 @@ extern void func_0038CE20(void *, void *, f32);
 extern void func_0038D028(void *, void *, void *);
 extern void func_003D2DA0(void *, s32, s32);
 
-void func_003D9508(E_3A3028_003A8450 *a0, s32 a1, s32 a2, s32 a3, f32 f12, f32 f13, f32 f14) {
-    B_3D3FA0 b;
-    V_3D3FA0 m[4];
-    V_3D3FA0 h;
-    V_3D3FA0 r[3];
+/* Draws a camera-facing quad at a position: width/height come from the template corners scaled
+   by the size argument, the quad is pulled towards the camera by the second float, and it is
+   rolled by the third when that is not zero. */
+void func_003D9508(E_3A3028_003A8450 *position, s32 texture, s32 color, s32 blend, f32 size, f32 camera_pull, f32 roll) {
+    B_3D3FA0 quad;
+    V_3D3FA0 basis[4];
+    V_3D3FA0 offset;
+    V_3D3FA0 roll_matrix[3];
     s32 i;
-    G_3D3FA0 *g;
+    G_3D3FA0 *view;
 
-    func_003D93B0(&b, a1, a3, 0x80);
-    *(Q_3D3FA0 *)&m[3] = *(Q_3D3FA0 *)a0;
-    b.c[0] = b.c[1] = b.c[2] = b.c[3] = a2;
-    b.uv[0] = 0.0f;
-    b.uv[1] = 0.0f;
-    b.uv[2] = 0.0f;
-    b.uv[3] = 1.0f;
-    b.uv[4] = 1.0f;
-    b.uv[5] = 0.0f;
-    b.uv[6] = 1.0f;
-    b.uv[7] = 1.0f;
-    vec_sub_ab(&m[0], &D_00222400_003D3FA0[0], &m[3]);
-    func_0038CF68(&m[0], &m[0], 1.0f);
-    g = &D_002225D0_003D3FA0[D_001D52F0];
-    func_0038CE90(&m[1], &m[0], g->f80);
-    func_0038CF68(&m[1], &m[1], 1.0f);
-    func_0038CE90(&m[2], &m[1], &m[0]);
-    if (f14 != 0.0f) {
-        *(Q_3D3FA0 *)&h = 0;
-        h.x = f14;
-        func_0038D308(r, &h);
-        func_0038D5F0(m, m, r);
+    func_003D93B0(&quad, texture, blend, 0x80);
+    *(Q_3D3FA0 *)&basis[3] = *(Q_3D3FA0 *)position;
+    quad.c[0] = quad.c[1] = quad.c[2] = quad.c[3] = color;
+    quad.uv[0] = 0.0f;
+    quad.uv[1] = 0.0f;
+    quad.uv[2] = 0.0f;
+    quad.uv[3] = 1.0f;
+    quad.uv[4] = 1.0f;
+    quad.uv[5] = 0.0f;
+    quad.uv[6] = 1.0f;
+    quad.uv[7] = 1.0f;
+    vec_sub_ab(&basis[0], &D_00222400_003D3FA0[0], &basis[3]);
+    func_0038CF68(&basis[0], &basis[0], 1.0f);
+    view = &D_002225D0_003D3FA0[D_001D52F0];
+    func_0038CE90(&basis[1], &basis[0], view->f80);
+    func_0038CF68(&basis[1], &basis[1], 1.0f);
+    func_0038CE90(&basis[2], &basis[1], &basis[0]);
+    if (roll != 0.0f) {
+        *(Q_3D3FA0 *)&offset = 0;
+        offset.x = roll;
+        func_0038D308(roll_matrix, &offset);
+        func_0038D5F0(basis, basis, roll_matrix);
     }
-    func_0038CE20(&h, &m[0], f13);
-    vec_add_ab(&m[3], &m[3], &h);
+    /* basis[0] is the unit vector from the position to the camera. */
+    func_0038CE20(&offset, &basis[0], camera_pull);
+    vec_add_ab(&basis[3], &basis[3], &offset);
     for (i = 0; i < 4; i++) {
-        func_0038CE20(&b.v[i], &D_001D9180[i], f12);
-        func_0038D028(&b.v[i], &b.v[i], m);
+        func_0038CE20(&quad.v[i], &D_001D9180[i], size);
+        func_0038D028(&quad.v[i], &quad.v[i], basis);
     }
-    func_003D2DA0(&b, 0, 0);
+    func_003D2DA0(&quad, 0, 0);
 }
 /* localdecomp:end func_003D9508 */
 
@@ -144,16 +153,20 @@ extern f32 func_0038D098(f32);
 extern f32 func_0038D0B0(f32);
 extern s32 func_0038DBD8(s32, s32, f32);
 extern void func_003D3A24(s32, void *, void *, void *, s32);
-void func_003D9740(void *m, s32 tex, s32 rgba, s32 cnt, s32 mode, f32 t) {
-    f32 v[4];
-    f32 o[4];
-    s32 i, n, r, col, mask;
-    f32 da, ang, acc, step, c;
+/* Draws a dome of textured bands, up to 10 rings of 22-vertex strips, around the matrix m: each
+   ring is 18 degrees further up and the color fades towards transparent over cnt rings. A
+   negative cnt turns the fade off; mode 0 blends normally, other modes add, and mode 2 also sets
+   bit 0 of D_001D9348. t scrolls the texture. */
+void func_003D9740(void *matrix, s32 texture, s32 rgba, s32 ring_count, s32 mode, f32 scroll) {
+    f32 local[4];
+    f32 world[4];
+    s32 i, rings_left, ring_color, faded_color, mask;
+    f32 angle_step, angle, fade, fade_step, radius;
     s32 k;
     func_003A9440(8, 0);
-    da = 0.31415927f;
+    angle_step = 0.31415927f;
     func_003A9440(0x14, 0xFF9000000260UL);
-    func_003A9440(6, func_00389598(tex));
+    func_003A9440(6, func_00389598(texture));
     if (mode != 0) {
         if (mode == 2) {
             func_003A9440(0x47, 0x513F1);
@@ -163,77 +176,77 @@ void func_003D9740(void *m, s32 tex, s32 rgba, s32 cnt, s32 mode, f32 t) {
         }
         func_003A9440(0x42, 0x8000000048UL);
         mask = 0xFF000000;
-        col = rgba & mask;
+        faded_color = rgba & mask;
     } else {
         func_003A9440(0x47, 0x513F1);
         func_003A9440(0x42, 0x8000000044UL);
-        col = rgba & 0xFFFFFF;
+        faded_color = rgba & 0xFFFFFF;
     }
     func_0038C750();
-    t = t - (f32)(s32)t + 7.0f;
-    v[0] = 0;
-    v[1] = 0;
-    v[2] = 1.0f;
-    v[3] = 1.0f;
-    func_0038D028(o, v, m);
+    scroll = scroll - (f32)(s32)scroll + 7.0f;
+    local[0] = 0;
+    local[1] = 0;
+    local[2] = 1.0f;
+    local[3] = 1.0f;
+    func_0038D028(world, local, matrix);
     for (i = 0; i < 22; i++) {
         D_002FF9E0[i].a = (f32)((i / 2) & 1);
         if ((i ^ 1) & 1) {
-            D_002FF880[i].x = o[0];
-            D_002FF880[i].y = o[1];
-            D_002FF880[i].z = o[2];
+            D_002FF880[i].x = world[0];
+            D_002FF880[i].y = world[1];
+            D_002FF880[i].z = world[2];
             D_002FF988[i] = rgba;
-            D_002FF9E0[i].b = t;
+            D_002FF9E0[i].b = scroll;
         }
     }
-    if (cnt < 0) {
-        step = 0;
-        cnt = -cnt;
+    if (ring_count < 0) {
+        fade_step = 0;
+        ring_count = -ring_count;
     } else {
-        step = 1.0f / (f32)cnt;
+        fade_step = 1.0f / (f32)ring_count;
     }
-    acc = 0;
-    if (cnt > 10) cnt = 10;
-    n = cnt;
-    ang = acc;
-    while (n != 0) {
-        ang += da;
-        acc += step;
-        t -= 1.0f;
-        c = func_0038D0B0(ang);
-        v[2] = func_0038D098(ang);
-        r = func_0038DBD8(rgba, col, acc);
+    fade = 0;
+    if (ring_count > 10) ring_count = 10;
+    rings_left = ring_count;
+    angle = fade;
+    while (rings_left != 0) {
+        angle += angle_step;
+        fade += fade_step;
+        scroll -= 1.0f;
+        radius = func_0038D0B0(angle);
+        local[2] = func_0038D098(angle);
+        ring_color = func_0038DBD8(rgba, faded_color, fade);
         for (i = 1, k = 0; i < 22; i += 2, k++) {
-            v[0] = c * (&D_001D9390)[k];
-            v[1] = c * (&D_001D93C0)[k];
-            func_0038D028(o, v, m);
-            D_002FF880[i].x = o[0];
-            D_002FF880[i].y = o[1];
-            D_002FF880[i].z = o[2];
-            D_002FF988[i] = r;
-            D_002FF9E0[i].b = t;
+            local[0] = radius * (&D_001D9390)[k];
+            local[1] = radius * (&D_001D93C0)[k];
+            func_0038D028(world, local, matrix);
+            D_002FF880[i].x = world[0];
+            D_002FF880[i].y = world[1];
+            D_002FF880[i].z = world[2];
+            D_002FF988[i] = ring_color;
+            D_002FF9E0[i].b = scroll;
         }
         func_003D3A24(0x16, D_002FF880, D_002FF988, D_002FF9E0, 1);
-        n--;
-        if (n == 0) break;
-        ang += da;
-        acc += step;
-        t -= 1.0f;
-        c = func_0038D0B0(ang);
-        v[2] = func_0038D098(ang);
-        r = func_0038DBD8(rgba, col, acc);
+        rings_left--;
+        if (rings_left == 0) break;
+        angle += angle_step;
+        fade += fade_step;
+        scroll -= 1.0f;
+        radius = func_0038D0B0(angle);
+        local[2] = func_0038D098(angle);
+        ring_color = func_0038DBD8(rgba, faded_color, fade);
         for (i = 0, k = 0; i < 22; i += 2, k++) {
-            v[0] = c * (&D_001D9390)[k];
-            v[1] = c * (&D_001D93C0)[k];
-            func_0038D028(o, v, m);
-            D_002FF880[i].x = o[0];
-            D_002FF880[i].y = o[1];
-            D_002FF880[i].z = o[2];
-            D_002FF988[i] = r;
-            D_002FF9E0[i].b = t;
+            local[0] = radius * (&D_001D9390)[k];
+            local[1] = radius * (&D_001D93C0)[k];
+            func_0038D028(world, local, matrix);
+            D_002FF880[i].x = world[0];
+            D_002FF880[i].y = world[1];
+            D_002FF880[i].z = world[2];
+            D_002FF988[i] = ring_color;
+            D_002FF9E0[i].b = scroll;
         }
         func_003D3A24(0x16, D_002FF880, D_002FF988, D_002FF9E0, 1);
-        n--;
+        rings_left--;
     }
 }
 /* localdecomp:end func_003D9740 */
@@ -267,6 +280,7 @@ extern s32 D_001D4BB0_003D9C00;
 __asm__(".extern D_001D4BB0_003D9C00, 16");
 extern void func_003DCBF0(s32);
 extern void func_003A9618(void);
+/* Uploads the used moby textures into the display list at D_001D4BB0, then calls func_003A9618. */
 void func_003D9C00(void) {
     func_003DCBF0(D_001D4BB0_003D9C00);
     func_003A9618();
@@ -280,19 +294,22 @@ typedef struct { u8 p0[0xF]; u8 cnt; u8 q[0xC]; E_D46E0 *ent; } O_D46E0;
 extern s32 D_00304EC0[];
 extern O_D46E0 *D_002FFAC0[];
 extern T_D46E0 D_003048C0[];
+/* For every tie class listed in D_00304EC0, rewrites the low 14 bits of two GS register words in
+   each of its texture entries with the VRAM addresses that D_003048C0 holds for the entry's
+   texture index (zero means leave as is). */
 void func_003D9C30(void) {
-    s32 *p;
+    s32 *class_id;
     s32 i;
-    O_D46E0 *o;
-    u8 *e;
-    for (p = D_00304EC0; *p >= 0; p++) {
-        o = D_002FFAC0[*p];
-        e = (u8 *)o->ent;
-        for (i = 0; i < o->cnt; i++) {
-            T_D46E0 *t = &D_003048C0[e[0x33]];
-            if (t->a != 0) { *(u32 *)e = (*(u32 *)e & 0xFFFFC000) | t->a; }
-            if (t->b != 0) { *(u32 *)(e + 0x20) = (*(u32 *)(e + 0x20) & 0xFFFFC000) | t->b; }
-            e += 0x50;
+    O_D46E0 *tie_class;
+    u8 *entry;
+    for (class_id = D_00304EC0; *class_id >= 0; class_id++) {
+        tie_class = D_002FFAC0[*class_id];
+        entry = (u8 *)tie_class->ent;
+        for (i = 0; i < tie_class->cnt; i++) {
+            T_D46E0 *t = &D_003048C0[entry[0x33]];
+            if (t->a != 0) { *(u32 *)entry = (*(u32 *)entry & 0xFFFFC000) | t->a; }
+            if (t->b != 0) { *(u32 *)(entry + 0x20) = (*(u32 *)(entry + 0x20) & 0xFFFFC000) | t->b; }
+            entry += 0x50;
         }
     }
 }
@@ -326,6 +343,9 @@ __asm__(".extern D_001DA050_003D9CF0_j, 16");
 void func_003D9C00();
 void func_003D9E28();
 
+/* Probably builds the tie part of the frame's display list: sets the GS test register, restarts
+   D_001D4BB0 from D_001D4BB4, runs the tie passes, and copies the 0x20 bytes at D_001D7960 to
+   the display-list cursor D_001DA050. */
 void func_003D9CF0(void) {
     func_003A9440(0x47, 0x5340B);
     D_001D4BB0_003D9CF0 = D_001D4BB4_003D9CF0_k;
@@ -369,6 +389,9 @@ extern u8 D_002FFCC0[];
 
 typedef struct { u8 p0[0x14]; u16 h14; s16 h16; u8 p18[7]; u8 b1F; } Entry_003D9DA8;
 
+/* Resets the per-frame tie drawing state: takes the source pointer from D_00227594 and the
+   buffer D_002FFCC0, zeroes three counters, and clears each 0x20-byte record from D_001DA704 to
+   D_001DA708. */
 void func_003D9DA8(void) {
     s32 source;
     u8 *buffer;

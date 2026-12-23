@@ -12,6 +12,7 @@ void func_L39_004D2090(u32 *schedule, u32 *state) {
     u32 a, b, c, d, e, next;
     s32 i, slot;
 
+    /* a to e are the five SHA-1 working variables. */
     a = state[0];
     b = state[1];
     c = state[2];

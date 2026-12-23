@@ -12,70 +12,73 @@ extern void func_0038CE20(void *, void *, f32);
 extern f32 func_0038D0C8(f32);
 extern f32 func_0038D098(f32);
 
-s32 func_L05_0043F7E0(V4_43F7E0 *out1, V4_43F7E0 *out2, f32 *t1, f32 *t2, V4_43F7E0 *p0, V4_43F7E0 *p1, V4_43F7E0 c, f32 r) {
-    V4_43F7E0 dir;
-    V4_43F7E0 dir2;
-    V4_43F7E0 pt;
-    f32 t;
-    f32 d;
-    f32 a0;
-    f32 len;
-    f32 h;
-    f32 proj;
-    f32 s;
-    s32 n;
+/* Clips a segment against a vertical cylinder of radius r around c (distances measured in x and
+   y). Writes the entry and exit points and their fractions along the segment, and returns how
+   many of them lie strictly inside the segment's range (0 on a miss). */
+s32 func_L05_0043F7E0(V4_43F7E0 *entry_point, V4_43F7E0 *exit_point, f32 *entry_fraction, f32 *exit_fraction, V4_43F7E0 *start, V4_43F7E0 *end, V4_43F7E0 center, f32 radius) {
+    V4_43F7E0 segment;
+    V4_43F7E0 flat_dir;
+    V4_43F7E0 nearest;
+    f32 nearest_fraction;
+    f32 distance;
+    f32 start_along;
+    f32 length;
+    f32 half_chord;
+    f32 nearest_along;
+    f32 along;
+    s32 count;
 
-    n = 0;
-    t = func_L01_004464C8_0043F7E0(&pt, p0, p1, &c);
-    d = func_0038CF38(&pt, &c);
-    if (r < d) {
-        *out1 = pt;
-        *t1 = t;
-        *out2 = pt;
-        *t2 = t;
+    count = 0;
+    nearest_fraction = func_L01_004464C8_0043F7E0(&nearest, start, end, &center);
+    distance = func_0038CF38(&nearest, &center);
+    if (radius < distance) {
+        *entry_point = nearest;
+        *entry_fraction = nearest_fraction;
+        *exit_point = nearest;
+        *exit_fraction = nearest_fraction;
         return 0;
     }
-    vec_sub_ab(&dir, p1, p0);
-    dir2 = dir;
-    dir2.z = 0.0f;
-    func_0038CF68(&dir2, &dir2, 1.0f);
-    a0 = p0->x * dir2.x + p0->y * dir2.y;
-    len = (p1->x * dir2.x + p1->y * dir2.y) - a0;
-    if (t < 0.0001f || 0.999f < t) {
-        func_0038CE20(&pt, &dir, t);
-        vec_add_ab(&pt, &pt, p0);
-        d = func_0038CF38(&pt, &c);
+    vec_sub_ab(&segment, end, start);
+    flat_dir = segment;
+    flat_dir.z = 0.0f;
+    func_0038CF68(&flat_dir, &flat_dir, 1.0f);
+    start_along = start->x * flat_dir.x + start->y * flat_dir.y;
+    length = (end->x * flat_dir.x + end->y * flat_dir.y) - start_along;
+    if (nearest_fraction < 0.0001f || 0.999f < nearest_fraction) {
+        func_0038CE20(&nearest, &segment, nearest_fraction);
+        vec_add_ab(&nearest, &nearest, start);
+        distance = func_0038CF38(&nearest, &center);
     }
-    proj = pt.x * dir2.x + pt.y * dir2.y;
-    h = func_0038D098(func_0038D0C8(d / r)) * r;
-    s = (proj - h) - a0;
-    *t1 = s;
-    if (s < 0.0f) {
-        *out1 = *p0;
+    nearest_along = nearest.x * flat_dir.x + nearest.y * flat_dir.y;
+    half_chord = func_0038D098(func_0038D0C8(distance / radius)) * radius;
+    along = (nearest_along - half_chord) - start_along;
+    *entry_fraction = along;
+    if (along < 0.0f) {
+        *entry_point = *start;
     } else {
-        if (len < s) {
+        if (length < along) {
             return 0;
         }
-        func_0038CE20(out1, &dir2, s);
-        n = 1;
-        vec_add_ab(out1, out1, p0);
+        func_0038CE20(entry_point, &flat_dir, along);
+        count = 1;
+        vec_add_ab(entry_point, entry_point, start);
     }
-    *t1 = *t1 / len;
-    out1->z = p0->z + dir.z * *t1;
-    s = (proj + h) - a0;
-    *t2 = s;
-    if (len < s) {
-        *out2 = *p1;
+    *entry_fraction = *entry_fraction / length;
+    entry_point->z = start->z + segment.z * *entry_fraction;
+    along = (nearest_along + half_chord) - start_along;
+    *exit_fraction = along;
+    if (length < along) {
+        *exit_point = *end;
     } else {
-        if (s < 0.0f) {
+        if (along < 0.0f) {
             return 0;
         }
-        func_0038CE20(out2, &dir2, s);
-        n++;
-        vec_add_ab(out2, out2, p0);
+        func_0038CE20(exit_point, &flat_dir, along);
+        count++;
+        vec_add_ab(exit_point, exit_point, start);
     }
-    *t2 = *t2 / len;
-    out2->z = p0->z + dir.z * *t2;
-    return n;
+    *exit_fraction = *exit_fraction / length;
+    exit_point->z = start->z + segment.z * *exit_fraction;
+    return count;
 }
 /* localdecomp:end func_L05_0043F7E0 */

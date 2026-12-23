@@ -83,9 +83,10 @@ extern s32 D_L01_00244710[];
 extern void func_L01_004BD618(void);
 extern void func_L01_004BDBA0(void);
 
+/* Runs the button handling for the vendor's current mode. */
 void func_L01_004BDF08(void) {
-    s32 m = D_L01_00244710[0];
-    switch (m) {
+    s32 mode = D_L01_00244710[0];
+    switch (mode) {
     case 0:
     case 2:
         func_L01_004BD618();
@@ -192,10 +193,14 @@ typedef struct { u8 pad0[0x4590]; Item_004BDF78 items[64]; } Toc_004BDF78;
 extern Toc_004BDF78 D_00160C40_004BDF78;
 extern s16 D_0016C6A4[];
 
-static __inline__ f32 stick_004BDF78(f32 v) {
-    return v / 100.0f;
+/* Scales a raw analog stick value down by 100. */
+static __inline__ f32 stick_004BDF78(f32 raw) {
+    return raw / 100.0f;
 }
 
+/* Per-frame update of the vendor menu: runs the opening, active and closing states, counts how
+   long Left and Right are held, fades and turns the preview models (the analog stick turns the
+   ship), and runs input, purchase and line updates. */
 void func_L01_004BDF78(void) {
     extern void func_L01_004C1460(s32);
     extern void func_L01_004C3840(s32);
@@ -230,15 +235,15 @@ void func_L01_004BDF78(void) {
     extern void func_L01_004788D0(s32);
     extern void func_003A4288(void);
     extern double fabs(double);
-    V4_004BDF78 t;
-    Obj_004BDF78 *o;
+    V4_004BDF78 scaled_pos;
+    Obj_004BDF78 *preview_moby;
     s32 i;
-    s32 v;
-    s32 c;
+    s32 gadget_class;
+    s32 choice;
     s32 w;
-    f32 sx;
-    f32 sy;
-    f32 s;
+    f32 stick_tilt;
+    f32 stick_turn;
+    f32 scale;
 
     if (D_L01_001DAC50 < 1.0f) D_L01_001DAC50 = 1.0f;
     switch (D_L01_002446C0_004BDF78.type) {
@@ -261,14 +266,14 @@ void func_L01_004BDF78(void) {
             func_L01_004C26A8();
             D_L01_001DAC50 = 1.0f;
             if (D_L01_002446C0_004BDF78.pending != 0) {
-                c = D_L01_002446C0_004BDF78.choice;
+                choice = D_L01_002446C0_004BDF78.choice;
                 D_L01_002446C0_004BDF78.pending = 0;
-                if (c >= 0) {
-                    v = D_00160C40_004BDF78.items[c].id;
+                if (choice >= 0) {
+                    gadget_class = D_00160C40_004BDF78.items[choice].id;
                     func_003A2750(1);
-                    func_0039AA38(v);
+                    func_0039AA38(gadget_class);
                     func_003A2750(1);
-                    func_L01_0042D110(v);
+                    func_L01_0042D110(gadget_class);
                 } else {
                     D_0016C6A4[0] = -1;
                 }
@@ -321,20 +326,20 @@ void func_L01_004BDF78(void) {
         }
         if (D_L01_002446C0_004BDF78.shown && D_L01_002446C0_004BDF78.mode != 0) {
             for (i = 0; i < D_L01_002446C0_004BDF78.nobjs; i++) {
-                o = &D_L01_002446C0_004BDF78.objs[i];
-                func_0038D000(&o->pos, D_L01_002446C0_004BDF78.matrix, D_L01_002446C0_004BDF78.anchor + 0xC0);
-                __asm__("lqc2 $vf1, %0\n\tlqc2 $vf2, %1" : : "m"(o->pos), "m"(*(V4_004BDF78 *)(D_L01_002446C0_004BDF78.anchor + 0x10)) : "vf1", "vf2");
-                __asm__("vadd.xyz $vf1, $vf1, $vf2\n\tsqc2 $vf1, %0" : "=m"(o->pos) : : "vf1");
-                s = *(f32 *)(o->info + 0x24) * D_L01_002446C0_004BDF78.spin;
-                if (D_00143950[0xAD]) s = s * D_L01_001DAD5C;
-                o->scale = s;
-                if (o->kind == 0x10E3) o->alpha = D_L01_002446C0_004BDF78.alpha / 2;
-                else o->alpha = D_L01_002446C0_004BDF78.alpha;
+                preview_moby = &D_L01_002446C0_004BDF78.objs[i];
+                func_0038D000(&preview_moby->pos, D_L01_002446C0_004BDF78.matrix, D_L01_002446C0_004BDF78.anchor + 0xC0);
+                __asm__("lqc2 $vf1, %0\n\tlqc2 $vf2, %1" : : "m"(preview_moby->pos), "m"(*(V4_004BDF78 *)(D_L01_002446C0_004BDF78.anchor + 0x10)) : "vf1", "vf2");
+                __asm__("vadd.xyz $vf1, $vf1, $vf2\n\tsqc2 $vf1, %0" : "=m"(preview_moby->pos) : : "vf1");
+                scale = *(f32 *)(preview_moby->info + 0x24) * D_L01_002446C0_004BDF78.spin;
+                if (D_00143950[0xAD]) scale = scale * D_L01_001DAD5C;
+                preview_moby->scale = scale;
+                if (preview_moby->kind == 0x10E3) preview_moby->alpha = D_L01_002446C0_004BDF78.alpha / 2;
+                else preview_moby->alpha = D_L01_002446C0_004BDF78.alpha;
                 if (D_L01_002446C0_004BDF78.mode != 2) {
-                    o->rz = func_0038DAB8(o->rz, func_L01_0040DF68(0.01f));
+                    preview_moby->rz = func_0038DAB8(preview_moby->rz, func_L01_0040DF68(0.01f));
                 } else {
-                    sy = stick_004BDF78(D_001D52FC_sda->stickx);
-                    sx = stick_004BDF78(D_001D52FC_sda->sticky);
+                    stick_turn = stick_004BDF78(D_001D52FC_sda->stickx);
+                    stick_tilt = stick_004BDF78(D_001D52FC_sda->sticky);
                     if (D_L01_002446C0_004BDF78.idle <= 0 || D_L01_002446C0_004BDF78.active != 0) {
                         D_L01_002446C0_004BDF78.rotx = func_0038DAB8(D_L01_002446C0_004BDF78.rotx,
                             (D_L01_002446C0_004BDF78.goalx - D_L01_002446C0_004BDF78.rotx) / 150.0f);
@@ -343,21 +348,21 @@ void func_L01_004BDF78(void) {
                         D_L01_002446C0_004BDF78.rotz = func_0038DAB8(D_L01_002446C0_004BDF78.rotz,
                             (D_L01_002446C0_004BDF78.goalz - D_L01_002446C0_004BDF78.rotz) / 150.0f);
                     } else {
-                        D_L01_002446C0_004BDF78.rotz = func_0038DAB8(D_L01_002446C0_004BDF78.rotz, sy);
-                        D_L01_002446C0_004BDF78.roty = func_0038DAB8(D_L01_002446C0_004BDF78.roty, sx);
+                        D_L01_002446C0_004BDF78.rotz = func_0038DAB8(D_L01_002446C0_004BDF78.rotz, stick_turn);
+                        D_L01_002446C0_004BDF78.roty = func_0038DAB8(D_L01_002446C0_004BDF78.roty, stick_tilt);
                     }
-                    o->rx = D_L01_002446C0_004BDF78.rotx;
-                    o->ry = D_L01_002446C0_004BDF78.roty;
-                    o->rz = D_L01_002446C0_004BDF78.rotz;
-                    if (fabs(sy) > 0.0001f || fabs(sx) > 0.0001f) D_L01_002446C0_004BDF78.idle = 180;
+                    preview_moby->rx = D_L01_002446C0_004BDF78.rotx;
+                    preview_moby->ry = D_L01_002446C0_004BDF78.roty;
+                    preview_moby->rz = D_L01_002446C0_004BDF78.rotz;
+                    if (fabs(stick_turn) > 0.0001f || fabs(stick_tilt) > 0.0001f) D_L01_002446C0_004BDF78.idle = 180;
                 }
-                func_003C7C38(o);
+                func_003C7C38(preview_moby);
                 if (D_L01_002446C0_004BDF78.mode != 2 && D_L01_002446C0_004BDF78.mode != 5
                     && D_L01_002446C0_004BDF78.mode != 3) {
-                    func_0038CE20(&t, o, 0.0009765625f);
-                    o->pos.x = o->pos.x + (o->pos.x - t.x);
-                    o->pos.y = o->pos.y + (o->pos.y - t.y);
-                    func_003C7C38(o);
+                    func_0038CE20(&scaled_pos, preview_moby, 0.0009765625f);
+                    preview_moby->pos.x = preview_moby->pos.x + (preview_moby->pos.x - scaled_pos.x);
+                    preview_moby->pos.y = preview_moby->pos.y + (preview_moby->pos.y - scaled_pos.y);
+                    func_003C7C38(preview_moby);
                 }
             }
             if (D_L01_002446C0_004BDF78.idle > 0) D_L01_002446C0_004BDF78.idle--;
@@ -397,64 +402,67 @@ extern Glyph_004BE6B8 D_L01_002EF780[];
 extern long func_00389598(s32);
 extern s32 func_L01_00406210(f32, f32, f32, f32, s32, s32, s32, s32, u32 *, long);
 
-void func_L01_004BE6B8(unsigned long color, u8 *str, s32 n, f32 x, f32 y, f32 scale) {
-    u32 cols[4];
+/* Draws text with the vendor's glyph table, fading each glyph by its distance from the screen
+   center line. Characters below 32 are wider button icons drawn in gray; n limits the number of
+   characters (-1 for no limit). */
+void func_L01_004BE6B8(unsigned long rgb, u8 *text, s32 max_chars, f32 x, f32 y, f32 scale) {
+    u32 colors[4];
     u32 gray[4];
     long tex;
-    f32 w;
+    f32 glyph_size;
     s32 i;
-    s32 a;
-    s32 b;
-    u32 ca;
-    u32 cb;
-    s32 is_ctrl;
-    f32 off;
-    Glyph_004BE6B8 *tbl;
+    s32 alpha_left;
+    s32 alpha_right;
+    u32 color_left;
+    u32 color_right;
+    s32 is_icon;
+    f32 y_offset;
+    Glyph_004BE6B8 *glyphs;
 
     tex = func_00389598(2);
-    tbl = D_L01_002EF780;
-    w = scale * 16.0f;
-    color &= 0xFFFFFF;
-    for (i = 0; i != n && str[i] != 0; i++) {
-        if (tbl[str[i]].width != 0) {
-            off = tbl[str[i]].yoff * scale;
+    glyphs = D_L01_002EF780;
+    glyph_size = scale * 16.0f;
+    rgb &= 0xFFFFFF;
+    for (i = 0; i != max_chars && text[i] != 0; i++) {
+        if (glyphs[text[i]].width != 0) {
+            y_offset = glyphs[text[i]].yoff * scale;
             if (((Menu_004BE6B8 *)D_L01_002446C0)->mode == 2) {
-                a = 128 - (s32)__builtin_fabs(215.0f - x);
-                b = 128 - (s32)__builtin_fabs(215.0f - (x + w));
+                alpha_left = 128 - (s32)__builtin_fabs(215.0f - x);
+                alpha_right = 128 - (s32)__builtin_fabs(215.0f - (x + glyph_size));
             } else {
-                a = 128 - (s32)(__builtin_fabs(256.0f - x) * 0.75);
-                b = 128 - (s32)(__builtin_fabs(256.0f - (x + w)) * 0.75);
+                alpha_left = 128 - (s32)(__builtin_fabs(256.0f - x) * 0.75);
+                alpha_right = 128 - (s32)(__builtin_fabs(256.0f - (x + glyph_size)) * 0.75);
             }
-            is_ctrl = str[i] < 32;
-            if (a < 0) {
-                a = 0;
+            is_icon = text[i] < 32;
+            if (alpha_left < 0) {
+                alpha_left = 0;
             }
-            if (b < 0) {
-                b = 0;
+            if (alpha_right < 0) {
+                alpha_right = 0;
             }
-            a <<= 24;
-            ca = a | (s32)color;
-            b <<= 24;
-            cb = b | (s32)color;
-            cols[0] = ca;
-            cols[1] = cb;
-            cols[2] = ca;
-            cols[3] = cb;
-            if (is_ctrl) {
+            alpha_left <<= 24;
+            color_left = alpha_left | (s32)rgb;
+            alpha_right <<= 24;
+            color_right = alpha_right | (s32)rgb;
+            colors[0] = color_left;
+            colors[1] = color_right;
+            colors[2] = color_left;
+            colors[3] = color_right;
+            if (is_icon) {
                 s32 g;
                 u32 c;
-                c = (u8)ca + (u8)(ca >> 8) + (u8)(ca >> 16);
+                c = (u8)color_left + (u8)(color_left >> 8) + (u8)(color_left >> 16);
                 g = (s32)c / 3;
-                c = g + ((ca & 0xFF000000) + (g << 16) + (g << 8));
+                c = g + ((color_left & 0xFF000000) + (g << 16) + (g << 8));
                 gray[0] = c;
                 gray[1] = c;
                 gray[2] = c;
                 gray[3] = c;
-                func_L01_00406210(x, y + off, scale * 24.0f, scale * 16.0f, tbl[str[i]].u, tbl[str[i]].v, 24, 16, gray, tex);
-            } else if (str[i] > 32) {
-                func_L01_00406210(x, y + off, w, w, tbl[str[i]].u, tbl[str[i]].v, 16, 16, cols, tex);
+                func_L01_00406210(x, y + y_offset, scale * 24.0f, scale * 16.0f, glyphs[text[i]].u, glyphs[text[i]].v, 24, 16, gray, tex);
+            } else if (text[i] > 32) {
+                func_L01_00406210(x, y + y_offset, glyph_size, glyph_size, glyphs[text[i]].u, glyphs[text[i]].v, 16, 16, colors, tex);
             }
-            x += tbl[str[i]].width * scale;
+            x += glyphs[text[i]].width * scale;
         }
     }
 }

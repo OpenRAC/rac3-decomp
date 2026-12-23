@@ -326,75 +326,79 @@ typedef struct {
 typedef struct {
     u32 f0;
     u8 pad4[0xC - 4];
-    int fC;
-    int f10;
+    int mb_width;
+    int mb_height;
 } In_1360D0;
 int func_00124920(void);
 int func_00124970(void);
 
-void func_001360D0(S_1360D0 *s, In_1360D0 *in)
+/* Copies a decoded picture from the work buffer to the output buffer one macroblock column at a
+   time, going through the scratchpad by DMA so the columns can be laid out at the output's
+   height. A picture split into two fields is written as two halves. */
+void func_001360D0(S_1360D0 *work, In_1360D0 *picture)
 {
     u32 src;
     u32 dst;
-    int n;
-    int q;
+    int column_bytes;
+    int column_qwords;
     int stride;
-    int cnt;
-    u32 base;
-    int i;
-    int j;
-    int di;
-    u32 a;
-    u32 b;
+    int field_count;
+    u32 field_dst;
+    int field;
+    int column;
+    int interrupts_were_on;
+    u32 next_src;
+    u32 next_dst;
 
-    src = in->f0 & 0x0FFFFFFF;
-    base = s->fEC & 0x0FFFFFFF;
-    if (s->f184 == 3 || s->fF4 == 0) {
-        n = in->f10 * 0x180;
-        q = n >> 4;
-        if (s->fF4) {
-            stride = (s->fF4 >> 4) * 0x180;
+    src = picture->f0 & 0x0FFFFFFF;
+    field_dst = work->fEC & 0x0FFFFFFF;
+    if (work->f184 == 3 || work->fF4 == 0) {
+        column_bytes = picture->mb_height * 0x180;
+        column_qwords = column_bytes >> 4;
+        if (work->fF4) {
+            stride = (work->fF4 >> 4) * 0x180;
         } else {
-            stride = n;
+            stride = column_bytes;
         }
-        cnt = 1;
+        field_count = 1;
     } else {
-        stride = (s->fF4 >> 4) * 0xC0;
-        n = (in->f10 >> 1) * 0x180;
-        q = n >> 4;
-        cnt = 2;
+        stride = (work->fF4 >> 4) * 0xC0;
+        column_bytes = (picture->mb_height >> 1) * 0x180;
+        column_qwords = column_bytes >> 4;
+        field_count = 2;
     }
-    for (i = 0; i < cnt; i++) {
-        dst = base;
-        for (j = 0; j < in->fC; j++) {
-            di = func_00124920();
+    for (field = 0; field < field_count; field++) {
+        dst = field_dst;
+        for (column = 0; column < picture->mb_width; column++) {
+            interrupts_were_on = func_00124920();
             *(volatile u32 *)0x1000D480 = 0;
             *(volatile u32 *)0x1000D410 = src;
-            *(volatile u32 *)0x1000D420 = q;
+            *(volatile u32 *)0x1000D420 = column_qwords;
+            /* DMA the column into the scratchpad, then back out to its place in the output. */
             *(volatile u32 *)0x1000D400 = 0x101;
-            if (di) {
+            if (interrupts_were_on) {
                 func_00124970();
             }
-            a = src + n;
-            b = dst + stride;
+            next_src = src + column_bytes;
+            next_dst = dst + stride;
             while (*(volatile u32 *)0x1000D400 & 0x100) {
             }
-            di = func_00124920();
+            interrupts_were_on = func_00124920();
             *(volatile u32 *)0x1000D080 = 0;
             *(volatile u32 *)0x1000D010 = dst;
-            *(volatile u32 *)0x1000D020 = q;
+            *(volatile u32 *)0x1000D020 = column_qwords;
             *(volatile u32 *)0x1000D000 = 0x100;
-            if (di) {
+            if (interrupts_were_on) {
                 func_00124970();
             }
             while (*(volatile u32 *)0x1000D000 & 0x100) {
             }
             while (*(volatile u32 *)0x1000D020) {
             }
-            dst = b;
-            src = a;
+            dst = next_dst;
+            src = next_src;
         }
-        base += s->fF8 * 0xC0;
+        field_dst += work->fF8 * 0xC0;
     }
 }
 /* localdecomp:end func_001360D0 */

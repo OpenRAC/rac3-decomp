@@ -55,13 +55,13 @@ typedef struct G_00559A38 {
     M_00559A38 *mobys[0x18];
     s32 state;
     u8 pad74[4];
-    s32 x78;
-    f32 f7C;
+    s32 slots_ready;
+    f32 ground_z;
     V_00559A38 base;
-    V_00559A38 out[5];
-    V_00559A38 offs[5];
+    V_00559A38 goals[5];
+    V_00559A38 offsets[5];
     u8 pad130[0x14];
-    f32 *x144;
+    f32 *distances;
 } G_00559A38;
 
 extern f32 D_L39_0024B3A4 __attribute__((section(".sdata")));
@@ -101,17 +101,17 @@ static inline void spread_00559A38(G_00559A38 *v, M_00559A38 *m, VD_00559A38 *mv
     if (k != 0) {
         func_0038CF68((u8 *)pt0, (u8 *)pt0, (f32)i * D_L39_0024B39C + func_0038CF38((u8 *)&d8C->aim, (u8 *)&v->base));
         vec_add_ab(&mv->tgt, pt0, &v->base);
-        mv->tgt.z = v->f7C;
+        mv->tgt.z = v->ground_z;
         *pt50 = m->pos;
         *pt60 = mv->tgt;
-        if (4.0f < m->pos.z - v->f7C) {
+        if (4.0f < m->pos.z - v->ground_z) {
             pt60->z = m->pos.z + 0.5f;
-        } else if (4.0f < v->f7C - m->pos.z) {
-            pt50->z = v->f7C + 0.5f;
+        } else if (4.0f < v->ground_z - m->pos.z) {
+            pt50->z = v->ground_z + 0.5f;
         }
         mv->heading = func_0038D160(pt60->x - pt50->x, pt60->y - pt50->y);
         if (k != 1) {
-            v->x78 = 0;
+            v->slots_ready = 0;
         }
     }
 }
@@ -142,7 +142,11 @@ static inline void steer_00559A38(f32 g, f32 *heading, V_00559A38 *tgt, M_00559A
     }
 }
 
-void func_L39_00559A38(u8 *obj) {
+/* Per-frame update of the moby that controls the hero's squad of bots. Destroys the bots if the
+   hero record is gone, anchors the formation while the hero stands still, keeps the leader
+   chosen and gives every bot a goal point and heading: class 0x109D and 0x109F are placed
+   differently, and a squad that is hemmed in lines up behind the leader. */
+void func_L39_00559A38(u8 *controller) {
     extern void func_L39_005596B0(u8 *);
     extern void func_L39_0066C470(s32);
     extern void func_L39_005593F8(u8 *);
@@ -162,7 +166,7 @@ void func_L39_00559A38(u8 *obj) {
     extern f32 func_0038DAB8(f32, f32);
     extern f32 func_0038D098(f32);
     extern f32 func_0038D0B0(f32);
-    G_00559A38 *v = *(G_00559A38 **)(obj + 0x68);
+    G_00559A38 *squad = *(G_00559A38 **)(controller + 0x68);
     V_00559A38 t0;
     V_00559A38 t10;
     V_00559A38 t20;
@@ -171,145 +175,145 @@ void func_L39_00559A38(u8 *obj) {
     V_00559A38 t50;
     V_00559A38 t60;
     V_00559A38 t70;
-    M_00559A38 *m1;
-    M_00559A38 *m2;
-    VF_00559A38 *d88;
-    VD_00559A38 *d8C;
-    M_00559A38 *target;
-    M_00559A38 *m;
-    VD_00559A38 *mv;
-    s32 k;
+    M_00559A38 *ranger_lead;
+    M_00559A38 *leader;
+    VF_00559A38 *ranger_lead_vars;
+    VD_00559A38 *leader_vars;
+    M_00559A38 *head_bot;
+    M_00559A38 *bot;
+    VD_00559A38 *bot_vars;
+    s32 cramped;
     s32 i;
     s32 j;
 
-    func_L39_005596B0(obj);
-    if (v->player == 0 || *(u8 **)(v->player + 0x2558) == 0) {
-        for (j = 0; j < v->count; j++) {
-            u8 *e = v->mobys[j]->x90;
+    func_L39_005596B0(controller);
+    if (squad->player == 0 || *(u8 **)(squad->player + 0x2558) == 0) {
+        for (j = 0; j < squad->count; j++) {
+            u8 *e = squad->mobys[j]->x90;
             if (e[0x31] == 1) {
                 func_L39_0066C470(*(s32 *)e);
             }
         }
-        v->count = 0;
+        squad->count = 0;
         return;
     }
-    if (*(f32 *)(v->player + 0x1A4) < 0.040000003f || v->state == 1) {
-        if (v->state == 0) {
-            v->base = (*(M_00559A38 **)(v->player + 0x2524))->pos;
-            v->state = 1;
+    if (*(f32 *)(squad->player + 0x1A4) < 0.040000003f || squad->state == 1) {
+        if (squad->state == 0) {
+            squad->base = (*(M_00559A38 **)(squad->player + 0x2524))->pos;
+            squad->state = 1;
         }
-        if (D_L39_0024B3A4 < func_0038CF38((u8 *)&v->base, (u8 *)&(*(M_00559A38 **)(v->player + 0x2524))->pos)) {
-            v->state = 0;
+        if (D_L39_0024B3A4 < func_0038CF38((u8 *)&squad->base, (u8 *)&(*(M_00559A38 **)(squad->player + 0x2524))->pos)) {
+            squad->state = 0;
         }
     } else {
-        v->state = 0;
-        func_L39_005593F8(obj);
+        squad->state = 0;
+        func_L39_005593F8(controller);
     }
-    func_L39_00559018(obj);
-    if (v->count > 0) {
-        v->player[0x1A11] = 1;
+    func_L39_00559018(controller);
+    if (squad->count > 0) {
+        squad->player[0x1A11] = 1;
     } else {
-        v->player[0x1A11] = 0;
+        squad->player[0x1A11] = 0;
     }
-    func_L39_00559980(obj);
-    m1 = func_L39_005589F0(obj, 0x109F);
-    m2 = func_L39_005589F0(obj, 0x109D);
-    if (m1 == 0 && m2 == 0) {
+    func_L39_00559980(controller);
+    ranger_lead = func_L39_005589F0(controller, 0x109F);
+    leader = func_L39_005589F0(controller, 0x109D);
+    if (ranger_lead == 0 && leader == 0) {
         return;
     }
-    d88 = 0;
-    d8C = 0;
-    if (m2 != 0) {
-        d8C = m2->vars;
+    ranger_lead_vars = 0;
+    leader_vars = 0;
+    if (leader != 0) {
+        leader_vars = leader->vars;
     }
-    if (m1 != 0) {
-        d88 = m1->vars;
+    if (ranger_lead != 0) {
+        ranger_lead_vars = ranger_lead->vars;
     }
-    target = m1;
-    v->x78 = -1;
-    if (m2 != 0) {
-        target = m2;
+    head_bot = ranger_lead;
+    squad->slots_ready = -1;
+    if (leader != 0) {
+        head_bot = leader;
     }
-    if (m1 != 0) {
-        func_L39_005591C8(m1, obj);
+    if (ranger_lead != 0) {
+        func_L39_005591C8(ranger_lead, controller);
     }
-    if (m2 != 0) {
-        func_L39_00559268(m2, obj, 0);
+    if (leader != 0) {
+        func_L39_00559268(leader, controller, 0);
     }
-    if (v->x144 == 0) {
-        v->x144 = D_L39_0024B2C8;
+    if (squad->distances == 0) {
+        squad->distances = D_L39_0024B2C8;
     }
-    D_L39_0024B2F4 = v->x144;
-    if (func_L39_00558E68(obj) != 0) {
-        for (i = 0; i < v->count; i++) {
-            m = v->mobys[i];
-            if (m->hAA == 0x109F) {
-                ((VF_00559A38 *)m->vars)->flag = 1;
+    D_L39_0024B2F4 = squad->distances;
+    if (func_L39_00558E68(controller) != 0) {
+        for (i = 0; i < squad->count; i++) {
+            bot = squad->mobys[i];
+            if (bot->hAA == 0x109F) {
+                ((VF_00559A38 *)bot->vars)->flag = 1;
             }
         }
     }
-    if (v->state == 1) {
-        for (i = 0; i < v->count; i++) {
-            if (v->mobys[i]->hAA != 0x109D) {
+    if (squad->state == 1) {
+        for (i = 0; i < squad->count; i++) {
+            if (squad->mobys[i]->hAA != 0x109D) {
                 break;
             }
-            if (D_L39_0024B3A0 < func_0038CF38((u8 *)&v->mobys[i]->pos, *(u8 **)(v->player + 0x2558) + 0x180)) {
+            if (D_L39_0024B3A0 < func_0038CF38((u8 *)&squad->mobys[i]->pos, *(u8 **)(squad->player + 0x2558) + 0x180)) {
                 break;
             }
         }
-        if (i == v->count) {
-            for (i = 0; i < v->count; i++) {
+        if (i == squad->count) {
+            for (i = 0; i < squad->count; i++) {
                 VD_00559A38 *e;
-                if (v->mobys[i]->hAA != 0x109D) {
+                if (squad->mobys[i]->hAA != 0x109D) {
                     break;
                 }
-                e = v->mobys[i]->vars;
+                e = squad->mobys[i]->vars;
                 e->state = 1;
-                e->tgt = v->mobys[i]->pos;
+                e->tgt = squad->mobys[i]->pos;
                 e->valid = 0;
             }
-            v->x78 = 0;
+            squad->slots_ready = 0;
             return;
         }
     }
-    k = func_L39_00559740(obj);
-    for (i = 0; i < v->count; i++) {
-        m = v->mobys[i];
-        if (m->hAA == 0x109D) {
-            mv = m->vars;
-            mv->state = v->state;
-            if (m == target) {
-                d8C->tgt = d8C->aim;
-                d8C->valid = 1;
-                vec_add_ab(&d8C->tgt, &d8C->tgt, &v->offs[i]);
-                t20 = m2->pos;
-                t30 = d8C->tgt;
-                if (4.0f < m2->pos.z - v->f7C) {
-                    t30.z = m2->pos.z + 0.5f;
-                } else if (4.0f < v->f7C - m2->pos.z) {
-                    t20.z = v->f7C + 0.5f;
+    cramped = func_L39_00559740(controller);
+    for (i = 0; i < squad->count; i++) {
+        bot = squad->mobys[i];
+        if (bot->hAA == 0x109D) {
+            bot_vars = bot->vars;
+            bot_vars->state = squad->state;
+            if (bot == head_bot) {
+                leader_vars->tgt = leader_vars->aim;
+                leader_vars->valid = 1;
+                vec_add_ab(&leader_vars->tgt, &leader_vars->tgt, &squad->offsets[i]);
+                t20 = leader->pos;
+                t30 = leader_vars->tgt;
+                if (4.0f < leader->pos.z - squad->ground_z) {
+                    t30.z = leader->pos.z + 0.5f;
+                } else if (4.0f < squad->ground_z - leader->pos.z) {
+                    t20.z = squad->ground_z + 0.5f;
                 }
-                d8C->heading = func_0038D160(t30.x - t20.x, t30.y - t20.y);
-                if (v->player == 0 || *(s16 *)(v->player + 0x2D8) == 0) {
-                    mv->tgt.z = v->f7C + D_L39_0024B2FC + func_L39_005B4410(D_L39_0024B3A8, D_L39_0024B3AC);
+                leader_vars->heading = func_0038D160(t30.x - t20.x, t30.y - t20.y);
+                if (squad->player == 0 || *(s16 *)(squad->player + 0x2D8) == 0) {
+                    bot_vars->tgt.z = squad->ground_z + D_L39_0024B2FC + func_L39_005B4410(D_L39_0024B3A8, D_L39_0024B3AC);
                 } else {
-                    mv->tgt.z = v->f7C;
-                    t40 = *(V_00559A38 *)(v->player + 0x250);
+                    bot_vars->tgt.z = squad->ground_z;
+                    t40 = *(V_00559A38 *)(squad->player + 0x250);
                     func_0038CF68((u8 *)&t40, (u8 *)&t40, -(D_L39_0024B2FC + func_L39_005B4410(D_L39_0024B3A8, D_L39_0024B3AC)));
-                    vec_add_ab(&mv->tgt, &mv->tgt, &t40);
+                    vec_add_ab(&bot_vars->tgt, &bot_vars->tgt, &t40);
                 }
-                if (mv->valid == 0) {
-                    mv->tgt = m->pos;
+                if (bot_vars->valid == 0) {
+                    bot_vars->tgt = bot->pos;
                 }
-                if (d8C == 0) {
+                if (leader_vars == 0) {
                     break;
                 }
-                if (d8C->valid == 1) {
+                if (leader_vars->valid == 1) {
                     /* FAKEMATCH: dead branch: steer's `g != 0.0f` arm is never taken with 0.0f; its folded compare keeps the 0.0 copy alive so loop.c hoists it into $f26 as retail */
-                    steer_00559A38(0.0f, &d8C->heading, &d8C->tgt, m, &t40);
-                    *(v->out + i) = mv->tgt;
+                    steer_00559A38(0.0f, &leader_vars->heading, &leader_vars->tgt, bot, &t40);
+                    *(squad->goals + i) = bot_vars->tgt;
                 } else {
-                    v->x78 = 0;
+                    squad->slots_ready = 0;
                 }
                 /* Dead store, deleted by flow after gcse: it keeps a join block
                    between this if/else and the continue, where gcse PRE inserts
@@ -317,12 +321,12 @@ void func_L39_00559A38(u8 *obj) {
                    arms and jump2 cross-jumps the else arm with the 0x109F
                    `v->x78 = 0; continue;` (587 diff). Precedent: LESSONS
                    func_L01_0033AC78 (`ok = 0;`), rac3 func_L01_0036B670. */
-                mv = 0;
+                bot_vars = 0;
                 continue;
             }
-            if (func_L39_00558DB8(v->player, m, &t20) != 0) {
-                mv->heading = func_0038D160(t20.x - m->pos.x, t20.y - m->pos.y);
-                mv->valid = 1;
+            if (func_L39_00558DB8(squad->player, bot, &t20) != 0) {
+                bot_vars->heading = func_0038D160(t20.x - bot->pos.x, t20.y - bot->pos.y);
+                bot_vars->valid = 1;
                 continue;
             }
             {
@@ -331,7 +335,7 @@ void func_L39_00559A38(u8 *obj) {
                 f32 ang;
                 f32 tab;
 
-                vec_sub_ab(&t0, &d8C->aim, &v->base);
+                vec_sub_ab(&t0, &leader_vars->aim, &squad->base);
                 f = 1.0f;
                 ang = func_0038DAB8(func_0038D160(t0.x, t0.y), D_L39_0024B310[i] * 0.017453292f);
                 tab = D_L39_0024B2F4[i];
@@ -341,84 +345,84 @@ void func_L39_00559A38(u8 *obj) {
                     t10.y = func_0038D0B0(ang) * r;
                     t10.z = 0.0f;
                     f += 0.3f;
-                    vec_add_ab(&mv->tgt, &v->base, &t10);
-                    mv->tgt.z = v->f7C;
-                    vec_sub_ab(&t60, &mv->tgt, &m->pos);
+                    vec_add_ab(&bot_vars->tgt, &squad->base, &t10);
+                    bot_vars->tgt.z = squad->ground_z;
+                    vec_sub_ab(&t60, &bot_vars->tgt, &bot->pos);
                     t50 = t60;
                     t30 = t60;
-                    vec_sub_ab(&t60, &(*(M_00559A38 **)(v->player + 0x2524))->pos, &v->base);
+                    vec_sub_ab(&t60, &(*(M_00559A38 **)(squad->player + 0x2524))->pos, &squad->base);
                     t40 = t60;
                     t50 = t60;
                     t40.z = 0.0f;
                     if (1.0f <= f) {
                         if (func_L39_00558D80(&t30, &t40) == 1) {
-                            if (func_0038CF38((u8 *)&m->pos, (u8 *)&mv->tgt) < 0.0f) {
-                                mv->tgt.x = func_0038D098(m->fF8) * 1.5f;
-                                mv->tgt.y = func_0038D0B0(m->fF8) * 1.5f;
-                                mv->tgt.z = 0.0f;
-                                vec_add_ab(&mv->tgt, &mv->tgt, &m->pos);
+                            if (func_0038CF38((u8 *)&bot->pos, (u8 *)&bot_vars->tgt) < 0.0f) {
+                                bot_vars->tgt.x = func_0038D098(bot->fF8) * 1.5f;
+                                bot_vars->tgt.y = func_0038D0B0(bot->fF8) * 1.5f;
+                                bot_vars->tgt.z = 0.0f;
+                                vec_add_ab(&bot_vars->tgt, &bot_vars->tgt, &bot->pos);
                             }
                         }
                         break;
                     }
-                    if (*(f32 *)(v->player + 0x1A4) < 0.060000002f) {
+                    if (*(f32 *)(squad->player + 0x1A4) < 0.060000002f) {
                         break;
                     }
                 } while (func_L39_00558D80(&t30, &t40) == 1);
-                mv->valid = 1;
-                vec_add_ab(&mv->tgt, &mv->tgt, &v->offs[i]);
-                t50 = m->pos;
-                t60 = mv->tgt;
-                if (4.0f < m->pos.z - v->f7C) {
-                    t60.z = m->pos.z + 0.5f;
-                } else if (4.0f < v->f7C - m->pos.z) {
-                    t50.z = v->f7C + 0.5f;
+                bot_vars->valid = 1;
+                vec_add_ab(&bot_vars->tgt, &bot_vars->tgt, &squad->offsets[i]);
+                t50 = bot->pos;
+                t60 = bot_vars->tgt;
+                if (4.0f < bot->pos.z - squad->ground_z) {
+                    t60.z = bot->pos.z + 0.5f;
+                } else if (4.0f < squad->ground_z - bot->pos.z) {
+                    t50.z = squad->ground_z + 0.5f;
                 }
-                if (k == 0) {
-                    mv->heading = func_0038D160(t60.x - t50.x, t60.y - t50.y);
+                if (cramped == 0) {
+                    bot_vars->heading = func_0038D160(t60.x - t50.x, t60.y - t50.y);
                 }
                 /* FAKEMATCH: second name: the helper's parameter copy of k, so cse1 keeps the two k tests as retail */
-                spread_00559A38(v, m, mv, d8C, i, k, &t0, &t50, &t60);
-                if (v->player == 0 || *(s16 *)(v->player + 0x2D8) == 0) {
-                    mv->tgt.z = v->f7C + D_L39_0024B2FC + func_L39_005B4410(D_L39_0024B3A8, D_L39_0024B3AC);
+                spread_00559A38(squad, bot, bot_vars, leader_vars, i, cramped, &t0, &t50, &t60);
+                if (squad->player == 0 || *(s16 *)(squad->player + 0x2D8) == 0) {
+                    bot_vars->tgt.z = squad->ground_z + D_L39_0024B2FC + func_L39_005B4410(D_L39_0024B3A8, D_L39_0024B3AC);
                 } else {
-                    mv->tgt.z = v->f7C;
-                    t70 = *(V_00559A38 *)(v->player + 0x250);
+                    bot_vars->tgt.z = squad->ground_z;
+                    t70 = *(V_00559A38 *)(squad->player + 0x250);
                     func_0038CF68((u8 *)&t70, (u8 *)&t70, -(D_L39_0024B2FC + func_L39_005B4410(D_L39_0024B3A8, D_L39_0024B3AC)));
-                    vec_add_ab(&mv->tgt, &mv->tgt, &t70);
+                    vec_add_ab(&bot_vars->tgt, &bot_vars->tgt, &t70);
                 }
-                if (mv->valid == 0) {
-                    mv->tgt = m->pos;
+                if (bot_vars->valid == 0) {
+                    bot_vars->tgt = bot->pos;
                 }
-                if (mv->valid == 1) {
+                if (bot_vars->valid == 1) {
                     /* FAKEMATCH: dead branch: steer's `g != 0.0f` arm is never taken with 0.0f; its folded compare keeps the 0.0 copy alive so loop.c hoists it into $f26 as retail */
-                    steer_00559A38(0.0f, &mv->heading, &mv->tgt, m, &t40);
-                    *(v->out + i) = mv->tgt;
+                    steer_00559A38(0.0f, &bot_vars->heading, &bot_vars->tgt, bot, &t40);
+                    *(squad->goals + i) = bot_vars->tgt;
                 } else {
-                    v->x78 = 0;
+                    squad->slots_ready = 0;
                 }
             }
-        } else if (m->hAA == 0x109F) {
+        } else if (bot->hAA == 0x109F) {
             f32 t;
             f32 ang;
             f32 f;
             f32 r;
-            VF_00559A38 *mv;
+            VF_00559A38 *bot_vars;
 
-            mv = m->vars;
-            mv->state = v->state;
-            if (v->state == 1) {
-                if (func_0038CF38((u8 *)&m->pos, *(u8 **)(v->player + 0x2558) + 0x180) < 5.0f) {
-                    mv->tgt = m->pos;
-                    mv->valid = 0;
-                    v->x78 = 0;
+            bot_vars = bot->vars;
+            bot_vars->state = squad->state;
+            if (squad->state == 1) {
+                if (func_0038CF38((u8 *)&bot->pos, *(u8 **)(squad->player + 0x2558) + 0x180) < 5.0f) {
+                    bot_vars->tgt = bot->pos;
+                    bot_vars->valid = 0;
+                    squad->slots_ready = 0;
                     continue;
                 }
             }
-            vec_sub_ab(&t20, &d88->home, &v->base);
+            vec_sub_ab(&t20, &ranger_lead_vars->home, &squad->base);
             ang = func_0038D160(t20.x, t20.y);
-            t = *(f32 *)(v->player + 0x1A4);
-            if (v->state == 1 || t < 0.060000002f) {
+            t = *(f32 *)(squad->player + 0x1A4);
+            if (squad->state == 1 || t < 0.060000002f) {
                 t = 0.0f;
             }
             t = t / 0.14000001f;
@@ -429,7 +433,7 @@ void func_L39_00559A38(u8 *obj) {
             }
             t = (D_L39_0024B330[i] - D_L39_0024B350[i]) + t * D_L39_0024B350[i];
             ang = func_0038DAB8(ang, t * 0.017453292f);
-            func_0038CF38((u8 *)&m->pos, (u8 *)&v->base);
+            func_0038CF38((u8 *)&bot->pos, (u8 *)&squad->base);
             /* f is set after the call: with the call right before the loop
                label, flow adds a (use (const_int 0)) after it and sched1 orders
                the preheader differently (2 diff). */
@@ -440,63 +444,63 @@ void func_L39_00559A38(u8 *obj) {
                 t30.y = func_0038D0B0(ang) * r;
                 t30.z = 0.0f;
                 f += 0.3f;
-                vec_add_ab(&mv->tgt, &v->base, &t30);
-                mv->tgt.z = v->f7C;
-                vec_sub_ab(&t70, &mv->tgt, &m->pos);
+                vec_add_ab(&bot_vars->tgt, &squad->base, &t30);
+                bot_vars->tgt.z = squad->ground_z;
+                vec_sub_ab(&t70, &bot_vars->tgt, &bot->pos);
                 t60 = t70;
                 t40 = t70;
-                vec_sub_ab(&t70, &(*(M_00559A38 **)(v->player + 0x2524))->pos, &v->base);
+                vec_sub_ab(&t70, &(*(M_00559A38 **)(squad->player + 0x2524))->pos, &squad->base);
                 t50 = t70;
                 t60 = t70;
                 t50.z = 0.0f;
                 if (1.0f <= f) {
                     if (func_L39_00558D80(&t40, &t50) == 1) {
-                        if (func_0038CF38((u8 *)&m->pos, (u8 *)&mv->tgt) < 1.5f) {
-                            mv->tgt.x = func_0038D098(m->fF8) * 1.5f;
-                            mv->tgt.y = func_0038D0B0(m->fF8) * 1.5f;
-                            mv->tgt.z = 0.0f;
-                            vec_add_ab(&mv->tgt, &mv->tgt, &m->pos);
+                        if (func_0038CF38((u8 *)&bot->pos, (u8 *)&bot_vars->tgt) < 1.5f) {
+                            bot_vars->tgt.x = func_0038D098(bot->fF8) * 1.5f;
+                            bot_vars->tgt.y = func_0038D0B0(bot->fF8) * 1.5f;
+                            bot_vars->tgt.z = 0.0f;
+                            vec_add_ab(&bot_vars->tgt, &bot_vars->tgt, &bot->pos);
                         }
                     }
                     break;
                 }
-                if (*(f32 *)(v->player + 0x1A4) < 0.060000002f) {
+                if (*(f32 *)(squad->player + 0x1A4) < 0.060000002f) {
                     break;
                 }
             } while (func_L39_00558D80(&t40, &t50) == 1);
-            mv->valid = 1;
-            mv->heading = func_0038D160(mv->tgt.x - m->pos.x, mv->tgt.y - m->pos.y);
-            if (mv->init == 0) {
-                mv->init = 1;
-                t60 = m->pos;
-                t70 = mv->tgt;
-                if (4.0f < v->f7C - t60.z) {
-                    t60.z = v->f7C + 0.5f;
-                } else if (4.0f < t60.z - v->f7C) {
+            bot_vars->valid = 1;
+            bot_vars->heading = func_0038D160(bot_vars->tgt.x - bot->pos.x, bot_vars->tgt.y - bot->pos.y);
+            if (bot_vars->init == 0) {
+                bot_vars->init = 1;
+                t60 = bot->pos;
+                t70 = bot_vars->tgt;
+                if (4.0f < squad->ground_z - t60.z) {
+                    t60.z = squad->ground_z + 0.5f;
+                } else if (4.0f < t60.z - squad->ground_z) {
                     t70.z = t60.z + 0.5f;
                 }
-                *(v->out + i) = mv->tgt;
+                *(squad->goals + i) = bot_vars->tgt;
             } else {
-                *(v->out + i) = mv->tgt;
+                *(squad->goals + i) = bot_vars->tgt;
             }
             /* The two stores above are one in retail (jump2 cross-jumps the
                identical tails after reload); written once after the if/else,
                the register choices differ (17 diff). The stagger test below
                is moved by gcse PRE to the end of the loop preheader, after
                mv + 0x310, as in retail. */
-            if (mv->valid == 1) {
-                steer_00559A38(func_L39_00558A58(mv->heading, m, (u8 *)&mv->x3A0, v->player), &mv->heading, &mv->tgt, m, &t40);
+            if (bot_vars->valid == 1) {
+                steer_00559A38(func_L39_00558A58(bot_vars->heading, bot, (u8 *)&bot_vars->x3A0, squad->player), &bot_vars->heading, &bot_vars->tgt, bot, &t40);
             }
-            if ((D_L39_0024112C & 0x3F) == (((s32)m >> 8) & 0x3F)) {
-                func_L39_00558CA0(m, (u8 *)&mv->x3A0, obj);
+            if ((D_L39_0024112C & 0x3F) == (((s32)bot >> 8) & 0x3F)) {
+                func_L39_00558CA0(bot, (u8 *)&bot_vars->x3A0, controller);
             }
             if (i == 1) {
-                func_L39_00558118(obj);
+                func_L39_00558118(controller);
             }
         }
     }
-    if (v->x78 == -1) {
-        v->x78 = 1;
+    if (squad->slots_ready == -1) {
+        squad->slots_ready = 1;
     }
 }
 /* localdecomp:end func_L39_00559A38 */

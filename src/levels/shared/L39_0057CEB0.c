@@ -3,12 +3,12 @@
 
 /* localdecomp:start func_L39_0057CEB0 */
 typedef struct {
-    u8 region;
-    u8 kind;
+    u8 region_index;
+    u8 is_iop;
     s16 id;
     s32 pos;
-    s32 end1;
-    s32 end2;
+    s32 iop_end;
+    s32 ee_end;
     u32 crc;
 } E_0057CEB0;
 
@@ -40,91 +40,97 @@ extern s32 D_001D6D44_sda;
 extern s32 D_001D6D48_sda;
 extern s32 func_00129970(void *, s32, void *, s32, s32);
 
-static __inline__ u32 *crc_0057CEB0(u32 *pc, u32 *p, u32 *end) {
-    u32 c = *pc;
+/* Continues the CRC in *crc over the words from word up to end, a byte at a time through the
+   table D_L39_004810A8, and returns the first word not processed. */
+static __inline__ u32 *crc_0057CEB0(u32 *crc, u32 *word, u32 *end) {
+    u32 value = *crc;
 
-    for (; p < end; p++) {
-        c ^= *p;
-        c = (c >> 8) ^ D_L39_004810A8[c & 0xFF];
-        c = (c >> 8) ^ D_L39_004810A8[c & 0xFF];
-        c = (c >> 8) ^ D_L39_004810A8[c & 0xFF];
-        c = (c >> 8) ^ D_L39_004810A8[c & 0xFF];
+    for (; word < end; word++) {
+        value ^= *word;
+        value = (value >> 8) ^ D_L39_004810A8[value & 0xFF];
+        value = (value >> 8) ^ D_L39_004810A8[value & 0xFF];
+        value = (value >> 8) ^ D_L39_004810A8[value & 0xFF];
+        value = (value >> 8) ^ D_L39_004810A8[value & 0xFF];
     }
-    *pc = c;
-    return p;
+    *crc = value;
+    return word;
 }
 
+/* Does one step, at most 0x800 bytes, of the oldest queued checksum request: IOP memory is
+   fetched into D_L39_0025BE00 first, EE memory is read in place. A request over a region list
+   moves on to the next region at the end of each one. Records the CPU cycles used and their
+   maximum. The second queue is served only when the first is empty. */
 void func_L39_0057CEB0(void) {
-    u8 desc[0x20];
-    u32 start;
+    u8 receive_data[0x20];
+    u32 start_count;
     s32 elapsed;
     s32 pos;
-    s32 lim;
-    s32 end;
-    u32 *p;
+    s32 chunk_end;
+    s32 region_end;
+    u32 *next;
 
-    start = CpuGetCount();
+    start_count = CpuGetCount();
     if (D_001D6D10_sda != D_001D6D14_sda) {
         pos = D_L39_0025BB80[D_001D6D10_sda].pos;
-        lim = pos + 0x800;
-        if (D_L39_0025BB80[D_001D6D10_sda].kind != 0) {
-            if (D_L39_0025BB80[D_001D6D10_sda].end1 >= pos && D_L39_0025BB80[D_001D6D10_sda].end1 < lim) {
-                lim = D_L39_0025BB80[D_001D6D10_sda].end1;
+        chunk_end = pos + 0x800;
+        if (D_L39_0025BB80[D_001D6D10_sda].is_iop != 0) {
+            if (D_L39_0025BB80[D_001D6D10_sda].iop_end >= pos && D_L39_0025BB80[D_001D6D10_sda].iop_end < chunk_end) {
+                chunk_end = D_L39_0025BB80[D_001D6D10_sda].iop_end;
             }
-            if (D_L39_0025BB80[D_001D6D10_sda].region != 0xFF &&
-                D_L39_00480D78.r1[D_L39_0025BB80[D_001D6D10_sda].region].end < lim) {
+            if (D_L39_0025BB80[D_001D6D10_sda].region_index != 0xFF &&
+                D_L39_00480D78.r1[D_L39_0025BB80[D_001D6D10_sda].region_index].end < chunk_end) {
                 s32 size;
 
-                size = D_L39_00480D78.r1[D_L39_0025BB80[D_001D6D10_sda].region].end - (pos & ~3);
-                func_00129970(desc, pos & ~3, D_L39_0025BE00, (size + 3) & ~3, 0);
+                size = D_L39_00480D78.r1[D_L39_0025BB80[D_001D6D10_sda].region_index].end - (pos & ~3);
+                func_00129970(receive_data, pos & ~3, D_L39_0025BE00, (size + 3) & ~3, 0);
                 crc_0057CEB0(&D_L39_0025BB80[D_001D6D10_sda].crc, (u32 *)(D_L39_0025BE00 + (D_L39_0025BB80[D_001D6D10_sda].pos & ~3)), (u32 *)(D_L39_0025BE00 + size));
-                D_L39_0025BB80[D_001D6D10_sda].region = (D_L39_0025BB80[D_001D6D10_sda].region + 1) % D_L39_00480D78.n1;
-                D_L39_0025BB80[D_001D6D10_sda].pos = D_L39_00480D78.r1[D_L39_0025BB80[D_001D6D10_sda].region].start;
+                D_L39_0025BB80[D_001D6D10_sda].region_index = (D_L39_0025BB80[D_001D6D10_sda].region_index + 1) % D_L39_00480D78.n1;
+                D_L39_0025BB80[D_001D6D10_sda].pos = D_L39_00480D78.r1[D_L39_0025BB80[D_001D6D10_sda].region_index].start;
             } else {
                 s32 size;
 
-                size = lim - (D_L39_0025BB80[D_001D6D10_sda].pos & ~3);
-                func_00129970(desc, D_L39_0025BB80[D_001D6D10_sda].pos & ~3, D_L39_0025BE00, (size + 3) & ~3, 0);
+                size = chunk_end - (D_L39_0025BB80[D_001D6D10_sda].pos & ~3);
+                func_00129970(receive_data, D_L39_0025BB80[D_001D6D10_sda].pos & ~3, D_L39_0025BE00, (size + 3) & ~3, 0);
                 crc_0057CEB0(&D_L39_0025BB80[D_001D6D10_sda].crc, (u32 *)(D_L39_0025BE00 + (D_L39_0025BB80[D_001D6D10_sda].pos & 3)), (u32 *)(D_L39_0025BE00 + size));
-                D_L39_0025BB80[D_001D6D10_sda].pos = lim;
+                D_L39_0025BB80[D_001D6D10_sda].pos = chunk_end;
             }
-            if (D_L39_0025BB80[D_001D6D10_sda].pos == D_L39_0025BB80[D_001D6D10_sda].end1) {
+            if (D_L39_0025BB80[D_001D6D10_sda].pos == D_L39_0025BB80[D_001D6D10_sda].iop_end) {
                 D_001D6D10_sda = (D_001D6D10_sda + 1) & 0xF;
             }
         } else {
-            if (D_L39_0025BB80[D_001D6D10_sda].end2 >= pos && D_L39_0025BB80[D_001D6D10_sda].end2 < lim) {
-                lim = D_L39_0025BB80[D_001D6D10_sda].end2;
+            if (D_L39_0025BB80[D_001D6D10_sda].ee_end >= pos && D_L39_0025BB80[D_001D6D10_sda].ee_end < chunk_end) {
+                chunk_end = D_L39_0025BB80[D_001D6D10_sda].ee_end;
             }
-            if (D_L39_0025BB80[D_001D6D10_sda].region != 0xFF &&
-                (end = D_L39_00480D78.r2[D_L39_0025BB80[D_001D6D10_sda].region].end) < lim) {
-                crc_0057CEB0(&D_L39_0025BB80[D_001D6D10_sda].crc, (u32 *)D_L39_0025BB80[D_001D6D10_sda].pos, (u32 *)end);
-                D_L39_0025BB80[D_001D6D10_sda].region = (D_L39_0025BB80[D_001D6D10_sda].region + 1) % D_L39_00480D78.n2;
-                D_L39_0025BB80[D_001D6D10_sda].pos = D_L39_00480D78.r2[D_L39_0025BB80[D_001D6D10_sda].region].start;
+            if (D_L39_0025BB80[D_001D6D10_sda].region_index != 0xFF &&
+                (region_end = D_L39_00480D78.r2[D_L39_0025BB80[D_001D6D10_sda].region_index].end) < chunk_end) {
+                crc_0057CEB0(&D_L39_0025BB80[D_001D6D10_sda].crc, (u32 *)D_L39_0025BB80[D_001D6D10_sda].pos, (u32 *)region_end);
+                D_L39_0025BB80[D_001D6D10_sda].region_index = (D_L39_0025BB80[D_001D6D10_sda].region_index + 1) % D_L39_00480D78.n2;
+                D_L39_0025BB80[D_001D6D10_sda].pos = D_L39_00480D78.r2[D_L39_0025BB80[D_001D6D10_sda].region_index].start;
             } else {
-                p = crc_0057CEB0(&D_L39_0025BB80[D_001D6D10_sda].crc, (u32 *)D_L39_0025BB80[D_001D6D10_sda].pos, (u32 *)lim);
-                D_L39_0025BB80[D_001D6D10_sda].pos = (s32)p;
+                next = crc_0057CEB0(&D_L39_0025BB80[D_001D6D10_sda].crc, (u32 *)D_L39_0025BB80[D_001D6D10_sda].pos, (u32 *)chunk_end);
+                D_L39_0025BB80[D_001D6D10_sda].pos = (s32)next;
             }
-            if (D_L39_0025BB80[D_001D6D10_sda].pos == D_L39_0025BB80[D_001D6D10_sda].end2) {
+            if (D_L39_0025BB80[D_001D6D10_sda].pos == D_L39_0025BB80[D_001D6D10_sda].ee_end) {
                 D_001D6D10_sda = (D_001D6D10_sda + 1) & 0xF;
             }
         }
     } else if (D_001D6D1C_sda != D_001D6D20_sda) {
-        s32 pos2;
-        s32 lim2;
-        u32 *p2;
+        s32 pos_2;
+        s32 chunk_end_2;
+        u32 *next_2;
 
-        pos2 = D_L39_0025BCC0[D_001D6D1C_sda].pos;
-        lim2 = pos2 + 0x800;
-        if (D_L39_0025BCC0[D_001D6D1C_sda].end2 < lim2) {
-            lim2 = D_L39_0025BCC0[D_001D6D1C_sda].end2;
+        pos_2 = D_L39_0025BCC0[D_001D6D1C_sda].pos;
+        chunk_end_2 = pos_2 + 0x800;
+        if (D_L39_0025BCC0[D_001D6D1C_sda].ee_end < chunk_end_2) {
+            chunk_end_2 = D_L39_0025BCC0[D_001D6D1C_sda].ee_end;
         }
-        p2 = crc_0057CEB0(&D_L39_0025BCC0[D_001D6D1C_sda].crc, (u32 *)pos2, (u32 *)lim2);
-        D_L39_0025BCC0[D_001D6D1C_sda].pos = (s32)p2;
-        if (D_L39_0025BCC0[D_001D6D1C_sda].pos == D_L39_0025BCC0[D_001D6D1C_sda].end2) {
+        next_2 = crc_0057CEB0(&D_L39_0025BCC0[D_001D6D1C_sda].crc, (u32 *)pos_2, (u32 *)chunk_end_2);
+        D_L39_0025BCC0[D_001D6D1C_sda].pos = (s32)next_2;
+        if (D_L39_0025BCC0[D_001D6D1C_sda].pos == D_L39_0025BCC0[D_001D6D1C_sda].ee_end) {
             D_001D6D1C_sda = (D_001D6D1C_sda + 1) & 0xF;
         }
     }
-    elapsed = CpuGetCount() - start;
+    elapsed = CpuGetCount() - start_count;
     D_001D6D44_sda = elapsed;
     if (D_001D6D48_sda < elapsed) {
         D_001D6D48_sda = elapsed;

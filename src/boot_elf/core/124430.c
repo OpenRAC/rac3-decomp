@@ -466,15 +466,17 @@ extern void func_0011F2A0(void);
 extern void func_00125F70(s32, s32);
 
 /* localdecomp:start func_00124430 */
+/* Copies n bytes from src to dst a word at a time, ignoring any remainder below 4 bytes. Returns
+   0. */
 s32 func_00124430(s32 *dst, s32 *src, u32 n) {
     u32 i = 0;
     n >>= 2;
     if (n != 0) {
         do {
-            s32 v = src[0];
+            s32 word = src[0];
             i++;
             src++;
-            dst[0] = v;
+            dst[0] = word;
             dst++;
         } while (i < n);
     }

@@ -17,6 +17,8 @@ extern void func_00116F98(void *, s32, void *);
 
 /* localdecomp:start func_003AF760 */
 extern void func_003AF420(void *, s32);
+/* Updates the one element of the array at +0x1FCA8 in the object at D_001D5C78 (probably the HUD
+   manager), if that object exists. */
 void func_003AF760(void) {
     s32 i;
     if (D_001D5C78 != 0) {

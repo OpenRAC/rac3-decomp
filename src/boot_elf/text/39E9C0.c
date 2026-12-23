@@ -360,14 +360,16 @@ extern u8 D_00332388[];
 extern u8 D_00332618[];
 extern s32 func_0039EA88();
 extern s32 func_0039EBA8();
-void func_0039E9C0(u8 *p) {
-    s32 i;
-    *(s32 *)p = func_0039EA88(D_00332388);
-    *(s32 *)(p + 4) = func_0039EA88(D_00332618);
-    p += 8;
-    p += func_0039EBA8(p, 0, D_00332388);
-    for (i = 0; i < 0x25; i++) {
-        p += func_0039EBA8(p, i, D_00332618);
+/* Packs the whole game state into the save image at save_data: the sizes of the global and
+   per-level blocks, then the global block and the 37 level blocks. */
+void func_0039E9C0(u8 *save_data) {
+    s32 level;
+    *(s32 *)save_data = func_0039EA88(D_00332388);
+    *(s32 *)(save_data + 4) = func_0039EA88(D_00332618);
+    save_data += 8;
+    save_data += func_0039EBA8(save_data, 0, D_00332388);
+    for (level = 0; level < 0x25; level++) {
+        save_data += func_0039EBA8(save_data, level, D_00332618);
     }
 }
 /* localdecomp:end func_0039E9C0 */
@@ -375,52 +377,59 @@ void func_0039E9C0(u8 *p) {
 LINKER_REMNANT("asm/boot_elf/remnants", func_0039EA68);
 
 /* localdecomp:start func_0039EA88 */
-s32 func_0039EA88(s32 *p) {
-    s32 n = 8;
-    if (p[0] != 0) {
+/* Returns the size in bytes of the save block described by a table of 4-word records (address
+   first, length second): an 8-byte header, each record's 8-byte tag and data rounded up to 4
+   bytes, and an 8-byte end marker. */
+s32 func_0039EA88(s32 *table) {
+    s32 size = 8;
+    if (table[0] != 0) {
         do {
-            n += 8;
-            n += p[1];
-            p += 4;
-            n = (n + 3) & ~3;
-        } while (p[0] != 0);
+            size += 8;
+            size += table[1];
+            table += 4;
+            size = (size + 3) & ~3;
+        } while (table[0] != 0);
     }
-    return n + 8;
+    return size + 8;
 }
 /* localdecomp:end func_0039EA88 */
 
 /* localdecomp:start func_0039EAC0 */
 extern u8 D_00332388[];
-u16 func_0039EAC0(u8 *p, u32 n) {
+/* Returns the 16-bit checksum of length bytes at data (CRC-style, polynomial 0x1F45), or 0 when
+   length is larger than the global save block. */
+u16 func_0039EAC0(u8 *data, u32 length) {
     u8 *end;
-    s32 r;
-    s32 k;
-    if ((u32)func_0039EA88((s32 *)D_00332388) < n) return 0;
-    end = p + n;
-    r = 0xEDB88320;
-    for (; p < end; p++) {
-        r ^= *p << 8;
-        for (k = 7; k >= 0; k--) {
-            if (r & 0x8000) r = (r << 1) ^ 0x1F45;
-            else r = r << 1;
+    s32 crc;
+    s32 bit;
+    if ((u32)func_0039EA88((s32 *)D_00332388) < length) return 0;
+    end = data + length;
+    crc = 0xEDB88320;
+    for (; data < end; data++) {
+        crc ^= *data << 8;
+        for (bit = 7; bit >= 0; bit--) {
+            if (crc & 0x8000) crc = (crc << 1) ^ 0x1F45;
+            else crc = crc << 1;
         }
     }
-    return r;
+    return crc;
 }
 /* localdecomp:end func_0039EAC0 */
 
 /* localdecomp:start func_0039EB68 */
 s32 func_0039EAC0_0039EB68(void *, s32);
 
-s32 func_0039EB68(s32 *arg0) {
-    s32 ret = 0;
-    s32 v = arg0[1];
-    s32 key = arg0[0];
+/* Returns 1 if the save block's stored checksum is nonzero and matches its contents, 0
+   otherwise. The block starts with the payload length and the checksum. */
+s32 func_0039EB68(s32 *block) {
+    s32 valid = 0;
+    s32 stored_checksum = block[1];
+    s32 length = block[0];
 
-    if (v != 0) {
-        ret = func_0039EAC0_0039EB68(arg0 + 2, key) == v;
+    if (stored_checksum != 0) {
+        valid = func_0039EAC0_0039EB68(block + 2, length) == stored_checksum;
     }
-    return ret;
+    return valid;
 }
 /* localdecomp:end func_0039EB68 */
 
@@ -428,39 +437,42 @@ s32 func_0039EB68(s32 *arg0) {
 extern void func_0038CF58(void *, s32, s32);
 extern void func_0038D068();
 extern u16 func_0039EAC0(u8 *p, u32 n);
-s32 func_0039EBA8(u8 *dst, s32 n, s32 *e) {
-    s32 off = 0;
-    u8 *p = dst + 8;
-    s32 *q;
-    s32 t, u, w;
-    if (e[0] != 0) {
-        q = e;
+/* Writes the save block for one index (the level, or 0 for the global block) of the table's
+   records to dst, with its length and checksum, and returns the total size. Records with id
+   0x1770 are written as zeros. */
+s32 func_0039EBA8(u8 *dst, s32 index, s32 *table) {
+    s32 size = 0;
+    u8 *out = dst + 8;
+    s32 *record;
+    s32 src, base, offset;
+    if (table[0] != 0) {
+        record = table;
         do {
-            off += 8;
-            w = n * q[1];
-            u = q[0];
-            t = u + w;
-            *(s32 *)p = q[2];
-            *(s32 *)(p + 4) = q[1];
-            p += 8;
-            if (q[2] == 0x1770) {
-                func_0038CF58(p, 0, q[1]);
+            size += 8;
+            offset = index * record[1];
+            base = record[0];
+            src = base + offset;
+            *(s32 *)out = record[2];
+            *(s32 *)(out + 4) = record[1];
+            out += 8;
+            if (record[2] == 0x1770) {
+                func_0038CF58(out, 0, record[1]);
             } else {
-                func_0038D068(p, t, q[1]);
+                func_0038D068(out, src, record[1]);
             }
-            p += q[1];
-            off += q[1];
-            q += 4;
-            p = (u8 *)((s32)p + 3 & ~3);
-            off = (off + 3) & ~3;
-        } while (q[0] != 0);
+            out += record[1];
+            size += record[1];
+            record += 4;
+            out = (u8 *)((s32)out + 3 & ~3);
+            size = (size + 3) & ~3;
+        } while (record[0] != 0);
     }
-    off += 8;
-    *(s32 *)(p + 4) = 0;
-    *(s32 *)p = -1;
-    *(s32 *)(dst + 4) = func_0039EAC0(dst + 8, off);
-    *(s32 *)dst = off;
-    return off + 8;
+    size += 8;
+    *(s32 *)(out + 4) = 0;
+    *(s32 *)out = -1;
+    *(s32 *)(dst + 4) = func_0039EAC0(dst + 8, size);
+    *(s32 *)dst = size;
+    return size + 8;
 }
 /* localdecomp:end func_0039EBA8 */
 
@@ -470,16 +482,19 @@ typedef struct { s32 f0, f4, f8, fC; V8_399948 f10; s32 f18; } E_399948;
 typedef struct { u8 p0[0x30]; E_399948 e[4]; } R_399948;
 extern R_399948 D_00142430_0039ECC0[];
 extern s32 func_0039EB68();
-void func_0039ECC0(u8 *a, s32 i, s32 j) {
-    s32 r = func_0039EB68(a) == 0;
-    a += 0x10;
-    D_00142430_0039ECC0[i].e[j].f18 = r;
-    D_00142430_0039ECC0[i].e[j].f0 = *(s32 *)a;
-    a += 0xC;
-    D_00142430_0039ECC0[i].e[j].f4 = *(s32 *)a;
-    D_00142430_0039ECC0[i].e[j].f8 = a[0x32];
-    a += 0x88;
-    D_00142430_0039ECC0[i].e[j].fC = *(s32 *)a;
-    *(V8_399948 *)((u8 *)D_00142430_0039ECC0 + 0x40 + j * 0x1C + i * 0xA0) = *(V8_399948 *)(a + 0xC);
+/* Fills the summary of one save file on one card from its save block, taking fixed offsets for
+   the level, a few other values and an 8-byte field (probably the save time), and flags it when
+   the checksum is wrong. */
+void func_0039ECC0(u8 *block, s32 card, s32 save_file) {
+    s32 corrupt = func_0039EB68(block) == 0;
+    block += 0x10;
+    D_00142430_0039ECC0[card].e[save_file].f18 = corrupt;
+    D_00142430_0039ECC0[card].e[save_file].f0 = *(s32 *)block;
+    block += 0xC;
+    D_00142430_0039ECC0[card].e[save_file].f4 = *(s32 *)block;
+    D_00142430_0039ECC0[card].e[save_file].f8 = block[0x32];
+    block += 0x88;
+    D_00142430_0039ECC0[card].e[save_file].fC = *(s32 *)block;
+    *(V8_399948 *)((u8 *)D_00142430_0039ECC0 + 0x40 + save_file * 0x1C + card * 0xA0) = *(V8_399948 *)(block + 0xC);
 }
 /* localdecomp:end func_0039ECC0 */

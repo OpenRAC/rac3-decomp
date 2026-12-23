@@ -22,62 +22,64 @@ extern T_00396A38 *D_001D9EB0_00396A38;
 extern s32 D_001D9BFC;
 extern s32 D_001D4BB0;
 extern s32 D_001A1ED4[];
-unsigned long func_00396A38(s32 idx) {
-    s16 *pair = (s16 *)((idx << 2) + (s32)D_001D9EA8_00396A38);
-    T_00396A38 *c = D_001D9EB0_00396A38 + pair[0];
-    T_00396A38 *t = D_001D9EAC_00396A38 + pair[1];
-    s32 done = 0;
-    s32 sh, psm;
-    unsigned long r, cw;
-    if (!c->base || !t->base) {
-        Q_00396A38 *q = D_00225C00 + D_001D9BFC;
-        q->data = c->addr;
-        q->f4 = 0;
-        q->f6 = 0x3FF0;
-        D_00225C00[D_001D9BFC].clut = c->addr;
-        q->tw = 5;
-        q->th = 5;
-        q->fE = 0x3FF0;
+/* Returns the GS TEX0 register value for a HUD texture. A palette or image not yet in VRAM is
+   given space there and queued for upload; at most 64 uploads are queued. */
+unsigned long func_00396A38(s32 texture) {
+    s16 *pair = (s16 *)((texture << 2) + (s32)D_001D9EA8_00396A38);
+    T_00396A38 *palette = D_001D9EB0_00396A38 + pair[0];
+    T_00396A38 *image = D_001D9EAC_00396A38 + pair[1];
+    s32 queued = 0;
+    s32 buffer_width, psm;
+    unsigned long tex0, palette_bits;
+    if (!palette->base || !image->base) {
+        Q_00396A38 *upload = D_00225C00 + D_001D9BFC;
+        upload->data = palette->addr;
+        upload->f4 = 0;
+        upload->f6 = 0x3FF0;
+        D_00225C00[D_001D9BFC].clut = palette->addr;
+        upload->tw = 5;
+        upload->th = 5;
+        upload->fE = 0x3FF0;
     }
-    if (!c->base) {
-        c->base = D_001D4BB0 >> 8;
+    if (!palette->base) {
+        palette->base = D_001D4BB0 >> 8;
         D_001D4BB0 = D_001D4BB0 + 0x400;
         if (D_001D9BFC < 64) {
-            Q_00396A38 *q = D_00225C00 + D_001D9BFC;
-            done = 1;
-            q->data = c->addr;
-            q->f4 = 0;
-            q->f6 = c->base;
+            Q_00396A38 *upload = D_00225C00 + D_001D9BFC;
+            queued = 1;
+            upload->data = palette->addr;
+            upload->f4 = 0;
+            upload->f6 = palette->base;
         }
     }
-    if (!t->base) {
-        s32 v = D_001D4BB0;
-        u8 ih;
-        t->base = v >> 8;
-        ih = t->h < t->w ? t->w : t->h;
-        D_001D4BB0 = v + (1 << (ih * 2));
+    if (!image->base) {
+        s32 vram_top = D_001D4BB0;
+        u8 log2_size;
+        image->base = vram_top >> 8;
+        log2_size = image->h < image->w ? image->w : image->h;
+        D_001D4BB0 = vram_top + (1 << (log2_size * 2));
         if (D_001D9BFC < 64) {
-            Q_00396A38 *q = D_00225C00 + D_001D9BFC;
-            done = 1;
-            D_00225C00[D_001D9BFC].clut = t->addr;
-            q->tw = t->w;
-            q->th = t->h;
-            q->fE = t->base;
+            Q_00396A38 *upload = D_00225C00 + D_001D9BFC;
+            queued = 1;
+            D_00225C00[D_001D9BFC].clut = image->addr;
+            upload->tw = image->w;
+            upload->th = image->h;
+            upload->fE = image->base;
         }
     }
-    if (done) D_001D9BFC++;
-    sh = t->w - 6;
-    if (sh < 0) sh = 0;
-    sh = 1 << sh;
+    if (queued) D_001D9BFC++;
+    buffer_width = image->w - 6;
+    if (buffer_width < 0) buffer_width = 0;
+    buffer_width = 1 << buffer_width;
     psm = 0x13;
-    if (t->base < (D_001A1ED4[0] >> 8)) psm = 0x1B;
-    r = t->base | ((unsigned long)sh << 14);
-    r |= (unsigned long)psm << 20;
-    r |= (unsigned long)t->w << 26;
-    r |= (unsigned long)t->h << 30;
-    cw = (unsigned long)c->base << 37;
-    cw |= (unsigned long)0x8000 << 19;
-    r |= cw;
-    return r | 0x8000000000000000UL;
+    if (image->base < (D_001A1ED4[0] >> 8)) psm = 0x1B;
+    tex0 = image->base | ((unsigned long)buffer_width << 14);
+    tex0 |= (unsigned long)psm << 20;
+    tex0 |= (unsigned long)image->w << 26;
+    tex0 |= (unsigned long)image->h << 30;
+    palette_bits = (unsigned long)palette->base << 37;
+    palette_bits |= (unsigned long)0x8000 << 19;
+    tex0 |= palette_bits;
+    return tex0 | 0x8000000000000000UL;
 }
 /* localdecomp:end func_00396A38 */

@@ -23,8 +23,10 @@ extern s32 D_001D4B4C[];
 __asm__(".extern D_001D8CE0, 4");
 extern s32 D_001DA1F4_003BB968[] __attribute__((section(".sdata")));
 extern s32 D_001D4B4C_003BB968;
+/* Unloads (probably) every screen sound bank but the first, waits for the sound system to finish
+   and clears the level transition flag D_001D4B4C. */
 void func_003BB968(void) {
-    s32 r;
+    s32 busy;
     u32 i;
 
     func_0013CA20();
@@ -33,8 +35,8 @@ void func_003BB968(void) {
     }
     func_0013CA28();
     do {
-        r = func_0013B620();
-    } while (r);
+        busy = func_0013B620();
+    } while (busy);
     func_0013BED0();
     D_001D4B4C_003BB968 = 0;
 }

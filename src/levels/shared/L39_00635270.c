@@ -81,89 +81,97 @@ typedef struct Names_00635270 {
     u8 tag[8][8];
 } Names_00635270;
 
-static __inline__ u32 obf_get_00635270(u8 *q) {
+/* Reads the scrambled 32-bit value behind a one-byte handle; a zero handle reads as 0. */
+static __inline__ u32 obf_get_00635270(u8 *handle) {
     Buf_00635270 buf;
-    u32 a;
-    u32 b;
-    s32 n;
-    s32 k;
-    s32 m;
+    u32 word0;
+    u32 word1;
+    s32 index;
+    s32 start;
+    s32 offset;
     s32 i;
-    u8 *d;
+    u8 *out;
 
-    if (*q == 0) {
+    if (*handle == 0) {
         return 0;
     }
-    n = *q;
-    k = ((u32)q - n) & 7;
-    m = n + 1;
-    d = buf.b;
+    index = *handle;
+    start = ((u32)handle - index) & 7;
+    offset = index + 1;
+    out = buf.b;
     for (i = 0; i < 40; i += 5) {
-        *d++ = D_L39_004997E0[m + ((k + i) & 7) * 255];
+        *out++ = D_L39_004997E0[offset + ((start + i) & 7) * 255];
     }
-    a = buf.w[0] ^ (u32)q;
-    b = buf.w[1] ^ a;
-    buf.w[0] = a;
-    buf.w[1] = b;
-    return b;
+    word0 = buf.w[0] ^ (u32)handle;
+    word1 = buf.w[1] ^ word0;
+    buf.w[0] = word0;
+    buf.w[1] = word1;
+    return word1;
 }
 
-static __inline__ s32 obf_is_00635270(u8 *q, u32 v) {
-    return obf_get_00635270(q) == v;
+/* Returns whether the scrambled value behind handle equals value. */
+static __inline__ s32 obf_is_00635270(u8 *handle, u32 value) {
+    return obf_get_00635270(handle) == value;
 }
 
-static __inline__ f32 obf_getf_00635270(u8 *q) {
+/* Reads the scrambled float behind a one-byte handle; a zero handle reads as 0. */
+static __inline__ f32 obf_getf_00635270(u8 *handle) {
     Buf_00635270 buf;
-    u32 a;
-    u32 b;
-    s32 n;
-    s32 k;
-    s32 m;
+    u32 word0;
+    u32 word1;
+    s32 index;
+    s32 start;
+    s32 offset;
     s32 i;
-    u8 *d;
+    u8 *out;
 
-    if (*q == 0) {
+    if (*handle == 0) {
         return 0.0f;
     }
-    n = *q;
-    k = ((u32)q - n) & 7;
-    m = n + 1;
-    d = buf.b;
+    index = *handle;
+    start = ((u32)handle - index) & 7;
+    offset = index + 1;
+    out = buf.b;
     for (i = 0; i < 40; i += 5) {
-        *d++ = D_L39_004997E0[m + ((k + i) & 7) * 255];
+        *out++ = D_L39_004997E0[offset + ((start + i) & 7) * 255];
     }
-    a = buf.w[0] ^ (u32)q;
-    b = buf.w[1] ^ a;
-    buf.w[0] = a;
-    buf.w[1] = b;
+    word0 = buf.w[0] ^ (u32)handle;
+    word1 = buf.w[1] ^ word0;
+    buf.w[0] = word0;
+    buf.w[1] = word1;
     return buf.f[1];
 }
 
-static __inline__ s32 obf_le_00635270(u8 *q, f32 v) {
-    return obf_getf_00635270(q) <= v;
+/* Returns whether the scrambled float behind handle is at most limit. */
+static __inline__ s32 obf_le_00635270(u8 *handle, f32 limit) {
+    return obf_getf_00635270(handle) <= limit;
 }
 
-void func_L39_00635270(void *a0) {
-    u8 *p;
+/* Draw callback for a player's view: draws the hero's queued sprites and timed screen flash,
+   then the names (and tags) of the other players who are on screen, on the same side of a height
+   split and in sight, in team colors and faded when they are out of health or in some states.
+   Line of sight is rechecked for a quarter of the players each frame. */
+void func_L39_00635270(void *moby) {
+    u8 *hero;
     u8 *m;
-    s32 k;
+    s32 sprite;
     s32 i;
-    s32 side;
-    s32 saved;
-    s32 los;
-    s32 vis;
+    s32 below_split;
+    s32 saved_font;
+    s32 check_sight;
+    s32 visible;
     s32 x;
     s32 y;
     s32 color;
     Names_00635270 *names;
     Cam_00635270 *cam;
 
-    p = func_L39_0061D7B0(a0);
+    hero = func_L39_0061D7B0(moby);
     if (D_L39_0024CF00 != D_L39_0024112C) {
         D_L39_0024CF00 = D_L39_0024112C;
         D_L39_00246054 = (D_L39_00246054 + 1) & 3;
     }
-    if (p == 0) {
+    if (hero == 0) {
         return;
     }
     if (D_L39_00242A04 != 0) {
@@ -178,31 +186,31 @@ void func_L39_00635270(void *a0) {
             }
         }
     }
-    side = *(f32 *)(p + 0xA8) < D_L39_00246050;
-    for (k = 0; k < ((Ring_00635270 *)(p + 0x1900))->n; k++) {
-        Ring_00635270 *r = (Ring_00635270 *)(p + 0x1900);
-        func_003C5458(r->v[k], r->a[k], r->b[k], r->c[k]);
+    below_split = *(f32 *)(hero + 0xA8) < D_L39_00246050;
+    for (sprite = 0; sprite < ((Ring_00635270 *)(hero + 0x1900))->n; sprite++) {
+        Ring_00635270 *r = (Ring_00635270 *)(hero + 0x1900);
+        func_003C5458(r->v[sprite], r->a[sprite], r->b[sprite], r->c[sprite]);
     }
-    if (*(u8 *)(p + 0x24C9) == D_L39_00241118) {
-        if (*(s16 *)(p + 0x342) != 0) {
-            f32 s = func_0038D0B0((f32)*(s16 *)(p + 0x342) * 3.1415927f / 15.0f);
+    if (*(u8 *)(hero + 0x24C9) == D_L39_00241118) {
+        if (*(s16 *)(hero + 0x342) != 0) {
+            f32 s = func_0038D0B0((f32)*(s16 *)(hero + 0x342) * 3.1415927f / 15.0f);
             func_L39_0058B1B8(0xAA, 0, 0, (s32)((s * 0.5f + 0.5f) * 80.0f));
             func_003A9440(0x47, 0x5360B);
         }
-        saved = D_L39_00241470;
+        saved_font = D_L39_00241470;
         func_0038E150(1);
         if (D_L39_00241640 != 0 && D_L39_00241640[0x19F] == 0) {
             return;
         }
         for (i = 0; i < 8; i++) {
-            u8 *q = D_L39_0024CE20[i];
-            if (q == 0 || q == p) {
+            u8 *other = D_L39_0024CE20[i];
+            if (other == 0 || other == hero) {
                 continue;
             }
-            if (side != (*(f32 *)(q + 0xA8) < D_L39_00246050)) {
+            if (below_split != (*(f32 *)(other + 0xA8) < D_L39_00246050)) {
                 continue;
             }
-            if (obf_is_00635270(q + 0x19E6, 0x14) && D_L39_0024CE20[i][0x1A0A] != 0) {
+            if (obf_is_00635270(other + 0x19E6, 0x14) && D_L39_0024CE20[i][0x1A0A] != 0) {
                 continue;
             }
             if (obf_is_00635270(D_L39_0024CE20[i] + 0x19E4, 0x76)) {
@@ -216,16 +224,16 @@ void func_L39_00635270(void *a0) {
                 vu0_v4 pos;
                 vu0_v4 ofs;
 
-                los = 1;
-                q = D_L39_0024CE20[i];
-                pos = *(vu0_v4 *)(q + 0xA0);
-                func_0038CF68(&ofs, *(u8 **)(q + 0x2524) + 0xE0, 1.75f);
+                check_sight = 1;
+                other = D_L39_0024CE20[i];
+                pos = *(vu0_v4 *)(other + 0xA0);
+                func_0038CF68(&ofs, *(u8 **)(other + 0x2524) + 0xE0, 1.75f);
                 vec_add_ab(&pos, &pos, &ofs);
-                if (D_001A5810.bA4[*(s32 *)(p + 0x2544)] == 0
-                        ? *(void **)(p + 0x24E8) == *(void **)(D_L39_0024CE20[i] + 0x2524)
-                        : *(void **)(p + 0x122C) == *(void **)(D_L39_0024CE20[i] + 0x2524) &&
-                              *(f32 *)(p + 0x1250) > 0.7f) {
-                    los = 0;
+                if (D_001A5810.bA4[*(s32 *)(hero + 0x2544)] == 0
+                        ? *(void **)(hero + 0x24E8) == *(void **)(D_L39_0024CE20[i] + 0x2524)
+                        : *(void **)(hero + 0x122C) == *(void **)(D_L39_0024CE20[i] + 0x2524) &&
+                              *(f32 *)(hero + 0x1250) > 0.7f) {
+                    check_sight = 0;
                 } else {
                     if (obf_is_00635270(D_L39_0024CE20[i] + 0x19E6, 3)) {
                         continue;
@@ -252,20 +260,20 @@ void func_L39_00635270(void *a0) {
                     }
                     color = func_L39_0066C788(*(s32 *)(D_L39_0024CE20[i] + 0x2548));
                     if (D_L39_00246054 == (i & 3)) {
-                        vis = 1;
-                        if (los) {
+                        visible = 1;
+                        if (check_sight) {
                             if (func_003D3CB0(&D_L39_0024DE80[D_L39_00241118], &pos, 0x82, 0, 0) != 0) {
                                 s32 hit = D_L39_0025F758[0];
-                                vis = 0;
+                                visible = 0;
                                 if (hit != 0) {
                                     u8 *t = *(u8 **)(D_L39_0024CE20[i] + 0x2528);
                                     if (t != 0 && *(s32 *)(t + 0x2D0) != 0) {
-                                        vis = hit == *(s32 *)(t + 0x2D0);
+                                        visible = hit == *(s32 *)(t + 0x2D0);
                                     }
                                 }
                             }
                         }
-                        D_L39_0024CF18[D_L39_00241118][i] = vis;
+                        D_L39_0024CF18[D_L39_00241118][i] = visible;
                     }
                     if (D_L39_0024CF18[D_L39_00241118][i] == 0) {
                         continue;
@@ -294,7 +302,7 @@ void func_L39_00635270(void *a0) {
                 }
             }
         }
-        func_0038E150(saved);
+        func_0038E150(saved_font);
     }
     func_L39_00587E80();
     func_0038E138();

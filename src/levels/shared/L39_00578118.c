@@ -32,44 +32,47 @@ extern s32 func_001264E0(s32);
 extern s32 func_0013A1C8(GsLoadImage_00578118 *, void *);
 extern s32 func_001331A0(s32, s32);
 
-static __inline__ s32 log2dim_00578118(s32 x) {
-    return 30 - plzcw_asm(x);
+/* Returns log2 of a texture dimension (rounded down), from its leading-bit count. */
+static __inline__ s32 log2dim_00578118(s32 size) {
+    return 30 - plzcw_asm(size);
 }
 
-void func_L39_00578118(char *data, long *out, int tbp, int cbp) {
-    PifTex_00578118 d;
-    GsLoadImage_00578118 li;
-    PifHeader_00578118 *pif = (PifHeader_00578118 *)data;
-    s32 c;
+/* Uploads a PIF paletted image to video memory (palette at cbp, pixels at tbp, both given as
+   byte addresses) and writes its texture register setup to out as an 8-bit texture. */
+void func_L39_00578118(char *pif_data, long *out, int tbp, int cbp) {
+    PifTex_00578118 texture;
+    GsLoadImage_00578118 load_image;
+    PifHeader_00578118 *pif = (PifHeader_00578118 *)pif_data;
+    s32 palette_block;
 
-    func_0038CB78(&d, 0, sizeof(d));
-    d.clut = (char *)pif + 0x20;
+    func_0038CB78(&texture, 0, sizeof(texture));
+    texture.clut = (char *)pif + 0x20;
     if (pif->psm == 0) {
-        d.clutSize = 0x400;
+        texture.clutSize = 0x400;
     } else {
-        d.clutSize = 0x200;
+        texture.clutSize = 0x200;
     }
-    c = cbp >> 8;
-    d.tw = log2dim_00578118(pif->w);
-    d.th = log2dim_00578118(pif->h);
-    d.image = (char *)pif + (d.clutSize + 0x20);
-    d.imageSize = pif->w * pif->h;
-    func_00139EA0(&li, c, 1, pif->psm, 0, 0, 16, 16);
+    palette_block = cbp >> 8;
+    texture.tw = log2dim_00578118(pif->w);
+    texture.th = log2dim_00578118(pif->h);
+    texture.image = (char *)pif + (texture.clutSize + 0x20);
+    texture.imageSize = pif->w * pif->h;
+    func_00139EA0(&load_image, palette_block, 1, pif->psm, 0, 0, 16, 16);
     func_001264E0(0);
-    func_0013A1C8(&li, d.clut);
+    func_0013A1C8(&load_image, texture.clut);
     func_001331A0(0, 0);
-    d.tbw = pif->w >> 6;
-    if (d.tbw <= 0) {
-        d.tbw = 1;
+    texture.tbw = pif->w >> 6;
+    if (texture.tbw <= 0) {
+        texture.tbw = 1;
     }
-    d.tbp = tbp >> 8;
-    func_00139EA0(&li, d.tbp, d.tbw, 0x1B, 0, 0, pif->w, pif->h);
+    texture.tbp = tbp >> 8;
+    func_00139EA0(&load_image, texture.tbp, texture.tbw, 0x1B, 0, 0, pif->w, pif->h);
     func_001264E0(0);
-    func_0013A1C8(&li, d.image);
+    func_0013A1C8(&load_image, texture.image);
     func_001331A0(0, 0);
-    out[0] = (unsigned long)((long)((unsigned long)d.tbp | ((unsigned long)d.tbw << 14)
-           | ((unsigned long)0x1B << 20) | ((unsigned long)d.tw << 26))
-           | ((long)d.th << 30) | ((long)1 << 34) | ((long)c << 37))
+    out[0] = (unsigned long)((long)((unsigned long)texture.tbp | ((unsigned long)texture.tbw << 14)
+           | ((unsigned long)0x1B << 20) | ((unsigned long)texture.tw << 26))
+           | ((long)texture.th << 30) | ((long)1 << 34) | ((long)palette_block << 37))
            | ((unsigned long)pif->psm << 51) | ((unsigned long)4 << 61);
     out[1] = 1;
     out[2] = 0;

@@ -13,28 +13,31 @@ extern f32 func_0038DAB8(f32, f32);
 extern void func_0038D308(void *, void *);
 extern void func_003C3A10(void *, s32, s32, s32);
 
-void func_L08_003B3E60(u8 *o) {
-    u8 *st;
-    u8 *m;
-    vu0_v4 v;
+/* Update of a moby that pulses in color and, once D_001D558C is set while its pvars word +4 is
+   non-zero, spawns a class 0x1BBE moby 3 units behind itself and switches to animation 3. */
+void func_L08_003B3E60(u8 *moby) {
+    u8 *pvars;
+    u8 *spawned;
+    vu0_v4 offset;
 
-    st = *(u8 **)(o + 0x68);
-    if (o[0x31] != 0) {
-        func_L01_00451DB8(o, st, 0x80909090, 0x80404040, 0.097738445f);
+    pvars = *(u8 **)(moby + 0x68);
+    if (moby[0x31] != 0) {
+        func_L01_00451DB8(moby, pvars, 0x80909090, 0x80404040, 0.097738445f);
     }
-    if (*(s32 *)(st + 4) != 0) {
-        if (o[0x20] == 0) {
+    if (*(s32 *)(pvars + 4) != 0) {
+        if (moby[0x20] == 0) {
             if (D_001D558C != 0) {
-                o[0x20] = 1;
-                m = func_003C24B0(0x1BBE, 0x80);
-                func_0038CF68(&v, o + 0xC0, -3.0f);
-                func_L01_00456160(m, o);
-                vec_add_ba(m + 0x10, m + 0x10, &v);
-                func_0038DAB8(*(f32 *)(m + 0xF8), 3.1415927f);
-                func_0038D308(m + 0xC0, m + 0xF0);
-                *(f32 *)(m + 0x2C) = *(f32 *)(*(u8 **)(m + 0x24) + 0x24) * 4.0f;
-                if (o[0x43] != 3) {
-                    func_003C3A10(o, 3, 0, 0);
+                moby[0x20] = 1;
+                spawned = func_003C24B0(0x1BBE, 0x80);
+                func_0038CF68(&offset, moby + 0xC0, -3.0f);
+                func_L01_00456160(spawned, moby);
+                vec_add_ba(spawned + 0x10, spawned + 0x10, &offset);
+                /* The result (yaw plus pi) is discarded, so the new moby keeps the same yaw. */
+                func_0038DAB8(*(f32 *)(spawned + 0xF8), 3.1415927f);
+                func_0038D308(spawned + 0xC0, spawned + 0xF0);
+                *(f32 *)(spawned + 0x2C) = *(f32 *)(*(u8 **)(spawned + 0x24) + 0x24) * 4.0f;
+                if (moby[0x43] != 3) {
+                    func_003C3A10(moby, 3, 0, 0);
                 }
             }
         }

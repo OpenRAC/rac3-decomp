@@ -43,51 +43,54 @@ extern void func_003C6EA0(void *, s32, u16);
 extern void func_L39_0062B718(void *);
 extern void func_L39_00622288(void *);
 
-void func_L39_0062B4A8(Obj_0062B4A8 *o, s32 a1, s32 a2, s32 a3, f32 f) {
-    Sub_0062B4A8 *s = o->sub;
-    s32 idx;
-    if (o->w618 & 2) {
-        s->f44 = 0;
+/* Starts an animation sequence on the hero's moby from a given keyframe, blending over blend
+   ticks from the pose it was in (a negative blend picks a blend curve), and resets the hero's
+   animation speed. */
+void func_L39_0062B4A8(Obj_0062B4A8 *hero, s32 sequence, s32 keyframe, s32 flags, f32 blend) {
+    Sub_0062B4A8 *moby = hero->sub;
+    s32 pose_slot;
+    if (hero->w618 & 2) {
+        moby->f44 = 0;
     }
-    idx = func_003C2D30(s);
-    if (idx >= 0) {
-        func_003C8B18(s, idx | 0x300);
+    pose_slot = func_003C2D30(moby);
+    if (pose_slot >= 0) {
+        func_003C8B18(moby, pose_slot | 0x300);
         func_001264E0(0);
-        D_L39_00271500[idx] = *(q128 *)s;
-        if (s->b42 != 0xFF) {
-            s->bA9 = s->b42;
+        D_L39_00271500[pose_slot] = *(q128 *)moby;
+        if (moby->b42 != 0xFF) {
+            moby->bA9 = moby->b42;
         }
-        D_L39_00271500[idx] = *(q128 *)((u8 *)s + 0x80);
-        s->b42 = 0xFF;
-        s->b40 = idx;
+        D_L39_00271500[pose_slot] = *(q128 *)((u8 *)moby + 0x80);
+        moby->b42 = 0xFF;
+        moby->b40 = pose_slot;
     }
-    s->b41 = a2;
-    s->b43 = a1;
-    func_003C29B0(s);
-    if ((u32)(a2 - 1) < 11 && !(a3 & 8)) {
-        func_003C6EA0(s, a1, a2);
+    moby->b41 = keyframe;
+    moby->b43 = sequence;
+    func_003C29B0(moby);
+    if ((u32)(keyframe - 1) < 11 && !(flags & 8)) {
+        func_003C6EA0(moby, sequence, keyframe);
     }
-    o->f610 = 1.0f;
-    if (f > 0.0f) {
-        o->f614 = 1.0f / f;
-        s->f44 = 0;
-        o->w620 = -1;
+    hero->f610 = 1.0f;
+    if (blend > 0.0f) {
+        hero->f614 = 1.0f / blend;
+        moby->f44 = 0;
+        hero->w620 = -1;
     } else {
-        o->f614 = 1.0f;
-        o->w624 = 0;
-        o->w620 = (s32)-f - 1;
-        s->f44 = 0;
+        hero->f614 = 1.0f;
+        hero->w624 = 0;
+        hero->w620 = (s32)-blend - 1;
+        moby->f44 = 0;
     }
-    func_L39_0062B718(o);
-    s->b6C = s->tbl->info[a1]->b11;
-    if (a3 & 0x10) {
-        s->b7E |= 4;
+    func_L39_0062B718(hero);
+    moby->b6C = moby->tbl->info[sequence]->b11;
+    if (flags & 0x10) {
+        moby->b7E |= 4;
     } else {
-        s->b7E &= ~4;
+        moby->b7E &= ~4;
     }
-    o->w61C = 1;
-    if (o->b1A05 == 0 && a1 != o->w2448) {
-        func_L39_00622288(o);
+    hero->w61C = 1;
+    if (hero->b1A05 == 0 && sequence != hero->w2448) {
+        func_L39_00622288(hero);
     }
 }
 /* localdecomp:end func_L39_0062B4A8 */

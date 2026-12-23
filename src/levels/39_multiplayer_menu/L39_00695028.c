@@ -20,9 +20,9 @@ typedef struct {
     u8 pad0[0x114];
     O_00695028 *f114;
     u8 pad1[0x2A8 - 0x118];
-    s32 f2a8;
-    u8 f2ac;
-    s32 f2b0;
+    s32 shown_change_count;
+    u8 refresh_pending;
+    s32 message_count;
 } S_00695028;
 typedef struct { u8 pad[0x38]; void *f38; } G_00695028;
 __asm__(".extern D_L39_0024D760, 16");
@@ -51,9 +51,9 @@ void func_L39_00695028(S_00695028 *menu)
     menu->f114->vt->setText(menu->f114, func_00381FF0(0x1010));
     menu->f114->vt->show(menu->f114, 2, 0);
     menu->f114->vt->setSel(menu->f114, 1);
-    menu->f2b0 = 0;
-    menu->f2a8 = 0;
+    menu->message_count = 0;
+    menu->shown_change_count = 0;
     func_L39_006CEA18(D_L39_0024D760->f38, 0);
-    menu->f2ac = 1;
+    menu->refresh_pending = 1;
 }
 /* localdecomp:end func_L39_00695028 */

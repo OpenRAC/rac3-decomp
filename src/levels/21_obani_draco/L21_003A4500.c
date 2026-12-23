@@ -11,25 +11,27 @@ extern void func_L21_003A43E8(u8 *a0, u8 *a1);
 extern s32 D_L21_001DE0E8[];
 extern s32 D_L21_001E0FF0[];
 
-void func_L21_003A4500(u8 *arg0) {
-    u8 *m = *(u8 **)(arg0 + 0x68);
+/* Update for a floating moby with blinking lights: unless pvars +0x58 is set, any damage
+   destroys it; otherwise it sets itself up, then keeps aiming at the hero and blinking. */
+void func_L21_003A4500(u8 *moby) {
+    u8 *pvars = *(u8 **)(moby + 0x68);
     s32 i;
 
-    if (*(s32 *)(m + 0x58) == 0 && func_L01_00447490(arg0, -1, 0)) {
-        func_L21_003A3F30(arg0);
+    if (*(s32 *)(pvars + 0x58) == 0 && func_L01_00447490(moby, -1, 0)) {
+        func_L21_003A3F30(moby);
         return;
     }
-    switch (arg0[0x20]) {
+    switch (moby[0x20]) {
     case 0:
-        func_L21_003A4148(arg0, m);
-        *(s32 *)(m + 0x50) = func_00382468(3);
+        func_L21_003A4148(moby, pvars);
+        *(s32 *)(pvars + 0x50) = func_00382468(3);
         for (i = 0; i < 3; i++) {
             D_L21_001E0FF0[i] = D_L21_001DE0E8[func_00382468(4)];
         }
         break;
     case 1:
-        func_L21_003A41F8(arg0, m);
-        func_L21_003A43E8(arg0, m);
+        func_L21_003A41F8(moby, pvars);
+        func_L21_003A43E8(moby, pvars);
         break;
     }
 }

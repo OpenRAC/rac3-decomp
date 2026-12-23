@@ -16,34 +16,37 @@ extern void func_00392A80(Object_005991D8 *, s32 *, s32 *);
 extern s32 func_L39_005BF798(s32, s32, s32, s32, u8 *);
 extern void func_L01_0047C518_0059A4A8(s32 *);
 
-s32 func_L39_0059A4A8(Object_005991D8 *object) {
+/* Takes the next entry off the pop-up queue and asks for the game mode that shows it (1 for kind
+   0, 2 for kind 1). Returns 1 if the request was accepted; a refused request (negative result)
+   empties the queue. */
+s32 func_L39_0059A4A8(Object_005991D8 *queue) {
     s32 result;
-    s32 values[2];
-    s32 mode;
+    s32 entry[2];
+    s32 push_mode;
 
-    if (object->active == 0) {
+    if (queue->active == 0) {
         goto inactive;
     }
-    object->flag64 = 0;
-    object->flag6C = 1;
-    values[0] = 0;
+    queue->flag64 = 0;
+    queue->flag6C = 1;
+    entry[0] = 0;
     result = 0;
-    values[1] = 0;
-    func_00392A80(object, &values[0], &values[1]);
+    entry[1] = 0;
+    func_00392A80(queue, &entry[0], &entry[1]);
 
-    mode = 1;
+    push_mode = 1;
     if ((u32)(D_L39_00241128[0] - 1) < 2) {
-        mode = 2;
+        push_mode = 2;
     }
-    object->mode68 = mode;
+    queue->mode68 = push_mode;
 
-    if (values[1] == 0) {
-        result = func_L39_005BF798(1, mode, 0, values[0], 0);
-    } else if (values[1] == 1) {
-        result = func_L39_005BF798(2, mode, values[0], 0, 0);
+    if (entry[1] == 0) {
+        result = func_L39_005BF798(1, push_mode, 0, entry[0], 0);
+    } else if (entry[1] == 1) {
+        result = func_L39_005BF798(2, push_mode, entry[0], 0, 0);
     }
     if (result < 0) {
-        func_L01_0047C518_0059A4A8((s32 *)object);
+        func_L01_0047C518_0059A4A8((s32 *)queue);
     }
     return result == 0;
 inactive:

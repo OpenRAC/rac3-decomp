@@ -83,6 +83,7 @@ extern void func_0039C0E8(void (*)(), s32, void (*)());
 extern void func_003B69F0();
 extern void func_003B68C8();
 
+/* Slot action of mode 2: starts a card operation that writes a new game to the chosen slot. */
 void func_003B6C00(void) {
     func_003B35E0((void *)(s32)D_001D8A9C);
     
@@ -96,6 +97,7 @@ void func_003B6C00(void) {
 /* localdecomp:start func_003B6C40 */
 extern void func_0039C250(void);
 extern s32 D_001D8A40_g;
+/* Calls func_0039C250 to raise a card request flag and sets the save screen to state 1. */
 void func_003B6C40(void) {
     func_0039C250();
     D_001D8A40_g = 1;
@@ -106,10 +108,12 @@ void func_003B6C40(void) {
 extern s32 func_0039C050(s32, void *);
 extern void func_003B6930();
 extern s32 D_001D8A40_g;
+/* Starts a memory card check that ends in func_003B6930, sets the save screen to state 1 and
+   returns whether the check could start (func_0039C050's result). */
 s32 func_003B6C68(void) {
-    s32 r = func_0039C050(0, func_003B6930);
+    s32 started = func_0039C050(0, func_003B6930);
     D_001D8A40_g = 1;
-    return r;
+    return started;
 }
 /* localdecomp:end func_003B6C68 */
 
@@ -117,10 +121,12 @@ s32 func_003B6C68(void) {
 extern s32 func_0039C050(s32, void *);
 extern void func_003B6930();
 extern s32 D_001D8A40_g;
+/* Same as func_003B6C68: starts a memory card check, sets the save screen to state 1 and returns
+   the result. */
 s32 func_003B6C98(void) {
-    s32 r = func_0039C050(0, func_003B6930);
+    s32 started = func_0039C050(0, func_003B6930);
     D_001D8A40_g = 1;
-    return r;
+    return started;
 }
 /* localdecomp:end func_003B6C98 */
 
@@ -137,6 +143,8 @@ extern int D_001D8AB4;
 extern int D_001D8A40_g;
 __asm__(".extern D_001D8AB4, 4");
 __asm__(".extern D_001D8A40_g, 4");
+/* Slot action of mode 1 (load): starts reading the chosen slot, with the completion handler that
+   matches where the screen was opened from. */
 void func_003B6CC8(void) {
     extern void func_0039C1A0(int,int,int);
     extern void func_003B6A58(void);
@@ -155,6 +163,8 @@ extern s32 D_001D8A40_g;
 extern void func_003B35E0(void *);
 extern void func_0039C0E8();
 extern void func_003B6940();
+/* Slot action of mode 0 (save): starts a card operation that writes the current game to the
+   chosen slot. */
 void func_003B6D28(void) {
     func_003B35E0((void *)D_001D8A9C);
     func_0039C0E8(func_003B6940, D_001D8AB4, 0);
@@ -171,6 +181,8 @@ extern void func_003B8DF0(s32);
 extern void func_0039C0E8();
 extern void func_003B6A28();
 extern void func_003B6900();
+/* Slot action of mode 3: calls func_003B8DF0 for the chosen slot, then starts a card operation
+   that writes the current data to it as level 1, restoring the backup on a card error. */
 void func_003B6D68(void) {
     func_003B35E0((void *)D_001D8A9C);
     func_003B8DF0(D_001D8AB4);

@@ -73,6 +73,9 @@ extern s32 func_L01_00445C48(void *, s32, s32, s32);
 extern s32 func_L01_00445D30(void *, void *, s32, s32);
 extern f32 func_0038CF00(void *, void *);
 
+/* Settles a crate or its whole group into stacks: probes the ground under each one, links each
+   crate to the one below and passes a moving surface up the stack. A lone crate of class 0x1F4
+   may also get a random quarter turn. */
 void func_L01_0033B7C0(M_0033B7C0 *moby) {
     V_0033B7C0 probe_top;
     V_0033B7C0 probe_bottom;

@@ -70,8 +70,8 @@ s32 func_L39_006C93C8(ClanInvitesScreen *screen, s32 event)
 {
     u8 prompt[0x30];
     u8 message[0xD0];
-    f32 x0, y0, x1, y1, x2, y2;
-    s32 players = *(s32 *)((u8 *)D_0024D760 + 0x48);
+    f32 invite_row_x, invite_row_y, buddy_row_x, buddy_row_y, widget_x, widget_y;
+    s32 lookup_service = *(s32 *)((u8 *)D_0024D760 + 0x48);
     s32 selection;
 
     func_L39_006C9C48(screen);
@@ -134,12 +134,12 @@ s32 func_L39_006C93C8(ClanInvitesScreen *screen, s32 event)
             prompt[0] = 0;
             func_L39_00687450(D_00247914, title, prompt, 0, 0x20, 0, 0);
             if (prompt[0]) {
-                ClanInvitesData *account = func_L39_006D9C90(players, prompt);
+                ClanInvitesData *account = func_L39_006D9C90(lookup_service, prompt);
                 s32 accountId;
-                u8 ok;
+                u8 found;
                 if (account) accountId = account->id;
-                ok = valid_006C93C8(account);
-                if (ok) {
+                found = valid_006C93C8(account);
+                if (found) {
                     func_L39_006CA060(screen, accountId);
                     break;
                 }
@@ -159,30 +159,30 @@ draw:
         ClanInvitesWidget **items = screen->items;
         ClanInvitesWidget *item = screen->items[0];
         s32 row, arrows;
-        item->methods->getRowPosition(item, &x0, &y0);
+        item->methods->getRowPosition(item, &invite_row_x, &invite_row_y);
         items += screen->focus;
         item = *items;
         row = item->methods->getSelection(item);
         arrows = 0;
         if (row > 0) arrows |= 1;
         if (row < screen->inviteCount - 1) arrows |= 2;
-        func_L39_00689F00(screen, arrows, 3, 3, 0.29100001f, y0 + -0.001f, 0.36200001f, 0.032f, 0.04f, 1.0f);
+        func_L39_00689F00(screen, arrows, 3, 3, 0.29100001f, invite_row_y + -0.001f, 0.36200001f, 0.032f, 0.04f, 1.0f);
     } else if (selection == 1) {
         ClanInvitesWidget **items = screen->items;
         ClanInvitesWidget *item = screen->items[1];
         s32 row, arrows;
-        item->methods->getRowPosition(item, &x1, &y1);
+        item->methods->getRowPosition(item, &buddy_row_x, &buddy_row_y);
         items += screen->focus;
         item = *items;
         row = item->methods->getSelection(item);
         arrows = 0;
         if (row > 0) arrows |= 1;
         if (row < screen->buddyCount - 1) arrows |= 2;
-        func_L39_00689F00(screen, arrows, 3, 3, 0.29100001f, y1 + -0.001f, 0.36200001f, 0.032f, 0.04f, 1.0f);
+        func_L39_00689F00(screen, arrows, 3, 3, 0.29100001f, buddy_row_y + -0.001f, 0.36200001f, 0.032f, 0.04f, 1.0f);
     } else {
         ClanInvitesWidget *item = screen->items[selection];
-        item->methods->getPosition(item, &x2, &y2);
-        func_L39_00689F00(screen, 0, 3, 3, x2, y2 + (screen->focus != 4 ? 0.005f : 0.0f), 0.382f, 0.045f, 0.041f, 1.0f);
+        item->methods->getPosition(item, &widget_x, &widget_y);
+        func_L39_00689F00(screen, 0, 3, 3, widget_x, widget_y + (screen->focus != 4 ? 0.005f : 0.0f), 0.382f, 0.045f, 0.041f, 1.0f);
     }
     return 0;
 }

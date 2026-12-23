@@ -69,10 +69,13 @@ extern s32 func_00124970(void);
 extern s32 func_0011ED20(s32, ThreadInfo_11FD40 *);
 extern s32 func_0011EC40(s32, s32);
 
-s32 func_0011FD40(s32 tid, s32 arg) {
+/* Starts a dormant thread with a freshly cleared register context at the top of its stack, with
+   arg stored as its first argument. Returns -1 if func_0011F860 returns non-zero, interrupts are
+   already disabled or the thread is not dormant, or returns the status query's error. */
+s32 func_0011FD40(s32 thread_id, s32 arg) {
     ThreadInfo_11FD40 info;
-    s32 r;
-    u8 *p;
+    s32 result;
+    u8 *context;
 
     if (func_0011F860() != 0) {
         return -1;
@@ -80,16 +83,17 @@ s32 func_0011FD40(s32 tid, s32 arg) {
     if (func_00124920() == 0) {
         return -1;
     }
-    r = func_0011ED20(tid, &info);
-    if (r < 0) {
+    result = func_0011ED20(thread_id, &info);
+    if (result < 0) {
         func_00124970();
-        return r;
+        return result;
     }
+    /* 0x10 is the dormant thread status. */
     if (info.status != 0x10) {
         func_00124970();
         return -1;
     }
-    p = info.stack + info.stackSize - 0x2A0;
+    context = info.stack + info.stackSize - 0x2A0;
     __asm__ __volatile__(
         "sq $0, 0x0(%0)\n"
         "sq $0, 0x10(%0)\n"
@@ -141,8 +145,8 @@ s32 func_0011FD40(s32 tid, s32 arg) {
         "lw $8, 0x1F0(%0)\n"
         "sd $8, 0x1F0(%0)\n"
         "sd $0, 0x1F8(%0)\n"
-        : : "r"(p), "r"(arg) : "$8", "memory");
+        : : "r"(context), "r"(arg) : "$8", "memory");
     func_00124970();
-    return func_0011EC40(tid, arg);
+    return func_0011EC40(thread_id, arg);
 }
 /* localdecomp:end func_0011FD40 */

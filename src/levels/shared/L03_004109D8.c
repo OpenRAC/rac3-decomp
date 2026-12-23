@@ -37,54 +37,58 @@ extern void func_L01_00423580(void);
 extern void func_L01_00423690(void);
 extern void func_L01_00404808(void *, s32);
 
-void func_L03_004109D8(A_004109D8 *a, s32 *b, void *c, void *d) {
-    s32 ok = 1;
-    f32 w;
-    f32 h;
+/* Sets up the quad effect for the current sequence frame: while the frame is inside the quad's
+   window it copies the corners and UV aspect into D_L03_002E5CA0, queues the optional picture
+   and noise draws, and fills the four texture slots. The active pointer is cleared when outside
+   the window or when a queued draw takes its place. */
+void func_L03_004109D8(A_004109D8 *quad, s32 *picture, void *noise, void *d) {
+    s32 visible = 1;
+    f32 width;
+    f32 height;
     s32 i;
     s32 j;
 
-    if (D_L03_001E6800.frame >= (a->start * 5 + 2) / 6 &&
-        (a->end * 5 + 2) / 6 >= D_L03_001E6800.frame) {
-        w = (func_0038CF38(a, &a->v[2]) + func_0038CF38(&a->v[1], &a->v[3])) * 0.5f;
-        h = (func_0038CF38(a, &a->v[1]) + func_0038CF38(&a->v[1], &a->v[2])) * 0.5f;
+    if (D_L03_001E6800.frame >= (quad->start * 5 + 2) / 6 &&
+        (quad->end * 5 + 2) / 6 >= D_L03_001E6800.frame) {
+        width = (func_0038CF38(quad, &quad->v[2]) + func_0038CF38(&quad->v[1], &quad->v[3])) * 0.5f;
+        height = (func_0038CF38(quad, &quad->v[1]) + func_0038CF38(&quad->v[1], &quad->v[2])) * 0.5f;
         if (D_L03_002E5CA0.list == 0) {
             D_L03_002E5CA0.list = (u128_t *)&D_L03_001D6AD0;
         }
-        if (h < w) {
+        if (height < width) {
             D_L03_002E5CA0.x24 = 1.0f;
-            D_L03_002E5CA0.x28 = h / w;
+            D_L03_002E5CA0.x28 = height / width;
         } else {
             D_L03_002E5CA0.x28 = 1.0f;
-            D_L03_002E5CA0.x24 = w / h;
+            D_L03_002E5CA0.x24 = width / height;
         }
-        D_L03_002E5CA0.q0 = a->x40;
+        D_L03_002E5CA0.q0 = quad->x40;
         for (i = 0; i < 4; i++) {
-            D_L03_002E5CA0.list[i] = a->v[i];
+            D_L03_002E5CA0.list[i] = quad->v[i];
         }
-        if (b != 0 && D_L03_001E6800.frame >= (b[0] * 5 + 2) / 6 &&
-            (b[1] * 5 + 2) / 6 >= D_L03_001E6800.frame) {
-            func_L01_004234E8(D_L03_002E5CA0.list, b);
+        if (picture != 0 && D_L03_001E6800.frame >= (picture[0] * 5 + 2) / 6 &&
+            (picture[1] * 5 + 2) / 6 >= D_L03_001E6800.frame) {
+            func_L01_004234E8(D_L03_002E5CA0.list, picture);
             func_L01_00404808(func_L01_00423580, 0);
-            if (b[5] == 0) {
-                ok = 0;
+            if (picture[5] == 0) {
+                visible = 0;
             }
         }
-        if (c != 0 && d != 0) {
-            func_L01_00423530(D_L03_002E5CA0.list, c);
+        if (noise != 0 && d != 0) {
+            func_L01_00423530(D_L03_002E5CA0.list, noise);
             func_L01_00404808(func_L01_00423690, 0);
             if (D_L03_001D6AC5 != 0) {
-                ok = 0;
+                visible = 0;
             }
         }
     } else {
-        ok = 0;
+        visible = 0;
     }
-    if (ok && a->idx[0] >= 0) {
+    if (visible && quad->idx[0] >= 0) {
         D_L03_001E6800.cur = &D_L03_002E5CA0;
         for (j = 0; j < 4; j++) {
-            if (a->idx[j] >= 0) {
-                D_L03_001E6800.cur->x40[j] = D_L03_001E6800.tab[a->idx[j]];
+            if (quad->idx[j] >= 0) {
+                D_L03_001E6800.cur->x40[j] = D_L03_001E6800.tab[quad->idx[j]];
             } else {
                 D_L03_001E6800.cur->x40[j] = 0;
             }

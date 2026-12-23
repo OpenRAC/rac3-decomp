@@ -24,6 +24,9 @@ extern s32 func_003E6D10(void *, s32, s32, void *, s32);
 extern void func_003E6E10(void *, s32);
 extern void func_L39_005D6730(void);
 
+/* Sets up the multiplayer GUI: registers the element types, creates five contexts and their
+   buffer objects and allocates two pools. When the current level is 39 and D_L39_002412DC is
+   not, it then calls func_L39_005D6730. Returns 1 if both pools were made. */
 s32 func_L39_005D6508(void) {
     s32 ok = 1;
     void *obj;
@@ -78,14 +81,17 @@ extern s32 func_L01_0047C368(s32);
 extern s32 func_L39_005E0310(s32);
 extern void func_L39_005D6468(s32, s32);
 
+/* Runs func_003E6FE0 and then func_003E8440 on the multiplayer screen records, the shared ones
+   and those of each local player, selecting each player's GUI context in turn (probably
+   resetting and re-registering the screens). Also clears each player's byte in D_L39_002435E0. */
 void func_L39_005D6730(void) {
     s32 i;
-    s32 n;
+    s32 shared_context;
 
-    n = (*D_L39_00241120 < 2) ? 0 : 4;
+    shared_context = (*D_L39_00241120 < 2) ? 0 : 4;
     func_003E6FE0(func_L39_005D9730(0));
     func_003E6FE0(func_L01_0047C4A8(0));
-    func_003E82F8(n);
+    func_003E82F8(shared_context);
     func_003E8440(func_L39_005D9730(0));
     func_003E8440(func_L01_0047C4A8(0));
     func_003E8440(func_L39_005DED68(0));

@@ -13,24 +13,27 @@ typedef struct {
 
 extern s32 func_L39_0061CF78(s32);
 
-s32 func_L39_0066D888(Obj *o, u8 b, u8 c) {
-    s32 ret = 0;
-    s32 same = 1;
+/* Decides whether a type-7 control event is current: one from a different client that is present
+   changes the deciding client and is accepted, one from the same client only if its sequence
+   byte is newer, allowing for wrap-around. */
+s32 func_L39_0066D888(Obj *guber, u8 sequence, u8 sender) {
+    s32 accept = 0;
+    s32 same_sender = 1;
 
-    if (c != o->team.b) {
-        same = 0;
-        if (func_L39_0061CF78(c) != 0) {
-            o->team.w = c;
-            ret = 1;
+    if (sender != guber->team.b) {
+        same_sender = 0;
+        if (func_L39_0061CF78(sender) != 0) {
+            guber->team.w = sender;
+            accept = 1;
         }
     }
-    if (same) {
-        if (o->unk50 < b) {
-            ret = 1;
-        } else if (o->unk50 >= 193 && b <= 63) {
-            ret = 1;
+    if (same_sender) {
+        if (guber->unk50 < sequence) {
+            accept = 1;
+        } else if (guber->unk50 >= 193 && sequence <= 63) {
+            accept = 1;
         }
     }
-    return ret;
+    return accept;
 }
 /* localdecomp:end func_L39_0066D888 */

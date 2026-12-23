@@ -33,36 +33,39 @@ extern void func_11F0A0();
 extern s32 func_11F1E0();
 extern s32 func_11F1C0();
 extern s32 func_003A2A30();
-void func_0039AB78(A_003959A8 *a, s32 flag) {
-    s32 t;
-    s32 off;
+/* Disc read callback for a gadget's sound data: sends it to the sound processor's buffer for the
+   slot, waits for the transfer, then reads the gadget's own data. Cancels the request when the
+   read failed. */
+void func_0039AB78(A_003959A8 *request, s32 success) {
+    s32 sound_sectors;
+    s32 slot_offset;
     s32 base;
-    s32 h;
-    u8 *o;
-    s32 *r;
-    L_003959A8 l;
-    if (flag == 0) {
-        a->f0 = -1;
+    s32 dma_id;
+    u8 *buffer;
+    s32 *sizes;
+    L_003959A8 dma;
+    if (success == 0) {
+        request->f0 = -1;
         return;
     }
-    t = D_160C40_0039AB78.el[a->f0].f10;
-    if (t != 0) {
-        off = a->f4 * 0xC800;
-        o = a->f8;
-        base = D_001D4B38_0039AB78 + off;
-        l.w0 = (s32)o;
-        l.w4 = base;
-        l.w8 = t << 11;
-        l.wC = 0;
-        r = (s32 *)(o + 0x18);
-        *(s32 *)(o + 0x14) = 0xC000;
-        r[10] = 0xC000;
-        r[11] = 0xC000;
+    sound_sectors = D_160C40_0039AB78.el[request->f0].f10;
+    if (sound_sectors != 0) {
+        slot_offset = request->f4 * 0xC800;
+        buffer = request->f8;
+        base = D_001D4B38_0039AB78 + slot_offset;
+        dma.w0 = (s32)buffer;
+        dma.w4 = base;
+        dma.w8 = sound_sectors << 11;
+        dma.wC = 0;
+        sizes = (s32 *)(buffer + 0x18);
+        *(s32 *)(buffer + 0x14) = 0xC000;
+        sizes[10] = 0xC000;
+        sizes[11] = 0xC000;
         func_11F0A0(0);
-        h = func_11F1E0(&l, 1);
-        while (func_11F1C0(h) >= 0) {
+        dma_id = func_11F1E0(&dma, 1);
+        while (func_11F1C0(dma_id) >= 0) {
         }
     }
-    func_003A2A30(a->f8, D_160C40_0039AB78.el[a->f0].f4 + D_160C40_0039AB78.g458C, D_160C40_0039AB78.el[a->f0].f8, func_0039AB28, a);
+    func_003A2A30(request->f8, D_160C40_0039AB78.el[request->f0].f4 + D_160C40_0039AB78.g458C, D_160C40_0039AB78.el[request->f0].f8, func_0039AB28, request);
 }
 /* localdecomp:end func_0039AB78 */

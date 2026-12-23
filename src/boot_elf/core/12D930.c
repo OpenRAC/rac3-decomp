@@ -246,16 +246,18 @@ extern Env_12D758 D_15A3D8;
 LINKER_REMNANT("asm/boot_elf/remnants", func_0012D930);
 
 /* localdecomp:start func_0012D938 */
-typedef struct { s32 x0; u8 pad4[0x1C]; s32 x20; u8 pad24[0xC]; u32 x30; } S_12D938;
+typedef struct { s32 chcr; u8 pad4[0x1C]; s32 qwc; u8 pad24[0xC]; u32 tadr; } S_12D938;
 extern void func_0012D578(S_12D938 *);
-void func_0012D938(S_12D938 *p, s32 a) {
-    s32 v = func_0012D5F0(a);
-    func_0012D578(p);
-    if (p->x30 != 0xFFFFFFFF) {
-        p->x30 = v;
+/* Starts a source chain transfer on a DMA channel from the tag at tag_addr, after waiting for
+   the channel to be idle. */
+void func_0012D938(S_12D938 *channel, s32 tag_addr) {
+    s32 address = func_0012D5F0(tag_addr);
+    func_0012D578(channel);
+    if (channel->tadr != 0xFFFFFFFF) {
+        channel->tadr = address;
     }
-    p->x20 = 0;
-    p->x0 = (p->x0 & ~0xC) | 0x105;
+    channel->qwc = 0;
+    channel->chcr = (channel->chcr & ~0xC) | 0x105;
 }
 /* localdecomp:end func_0012D938 */
 
@@ -264,26 +266,28 @@ LINKER_REMNANT("asm/boot_elf/remnants", func_0012D9A0);
 LINKER_REMNANT("asm/boot_elf/remnants", func_0012D9B8);
 
 /* localdecomp:start func_0012D9C0 */
-u32 func_0012D9C0(volatile u32 *reg)
+/* Stops a DMA channel by clearing the start bit of its control register, with interrupts off and
+   the DMA controller suspended. Returns the old register value. */
+u32 func_0012D9C0(volatile u32 *chcr)
 {
-    u32 old;
-    u32 enable;
-    s32 di;
-    u32 sync;
+    u32 old_chcr;
+    u32 enable_bits;
+    s32 had_interrupts;
+    u32 ctrl;
 
-    di = func_00124920();
-    enable = *(volatile u32 *)0x1000F520;
-    if (!(enable & 0x10000)) {
-        *(volatile u32 *)0x1000F590 = enable | 0x10000;
+    had_interrupts = func_00124920();
+    enable_bits = *(volatile u32 *)0x1000F520;
+    if (!(enable_bits & 0x10000)) {
+        *(volatile u32 *)0x1000F590 = enable_bits | 0x10000;
     }
-    sync = *(volatile u32 *)0x1000E000;
-    old = *reg;
-    *reg = old & 0xFFFFFEFF;
-    *(volatile u32 *)0x1000F590 = enable;
-    if (di) {
+    ctrl = *(volatile u32 *)0x1000E000;
+    old_chcr = *chcr;
+    *chcr = old_chcr & 0xFFFFFEFF;
+    *(volatile u32 *)0x1000F590 = enable_bits;
+    if (had_interrupts) {
         func_00124970();
     }
-    return old;
+    return old_chcr;
 }
 /* localdecomp:end func_0012D9C0 */
 

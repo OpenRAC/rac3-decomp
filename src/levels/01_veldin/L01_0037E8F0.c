@@ -37,172 +37,178 @@ extern f32 func_0038CEA8(void *);
 extern f32 func_0038D0C8(f32);
 extern void func_00382760(void *, f32, f32, f32);
 
-u8 *func_L01_0037E8F0(u8 *m, V4_37E8F0 *in, f32 *yaw, f32 *pitch) {
-    V4_37E8F0 pos;
-    V4_37E8F0 *pp = &pos;
-    V4_37E8F0 dir;
-    V4_37E8F0 eye;
-    u8 *list[128];
-    V4_37E8F0 q;
-    V4_37E8F0 o;
-    V4_37E8F0 u;
-    V4_37E8F0 w;
-    u8 *v;
-    u8 *res;
-    u8 *e;
-    u8 *t;
+/* Picks the Qwack-O-Ray's target for this frame: an enemy within 2.5 units in front of the hero,
+   else the one closest to the aim that has a clear line of sight. Returns it and updates the yaw
+   and pitch to aim at it, or returns 0. */
+u8 *func_L01_0037E8F0(u8 *moby, V4_37E8F0 *muzzle, f32 *yaw, f32 *pitch) {
+    V4_37E8F0 origin;
+    V4_37E8F0 *origin_ptr = &origin;
+    V4_37E8F0 offset;
+    V4_37E8F0 chest_pos;
+    u8 *blockers[128];
+    V4_37E8F0 center;
+    V4_37E8F0 work;
+    V4_37E8F0 scratch;
+    V4_37E8F0 vertical;
+    u8 *pvars;
+    u8 *best;
+    u8 *enemy;
+    u8 *record;
     s32 i;
-    s32 n;
-    s32 cnt;
-    s32 st;
-    s32 ok;
-    f32 range;
-    f32 ay;
-    f32 ap;
-    f32 dy;
-    f32 dist;
+    s32 casts;
+    s32 blocker_count;
+    s32 state;
+    s32 valid;
+    f32 best_distance;
+    f32 target_yaw;
+    f32 target_pitch;
+    f32 yaw_change;
+    f32 distance;
     f32 f;
-    f32 a;
-    f32 g;
+    f32 angle;
+    f32 radius_angle;
 
-    range = D_L01_001DDB84;
-    *pp = *in;
-    v = *(u8 **)(m + 0x68);
-    res = 0;
-    func_0038CE20(&dir, D_001A4BE0.x25C0 + 0xE0, 0.5f);
-    vec_add_ba(&eye, D_001A4BE0.x25C0 + 0x10, &dir);
-    if (func_003D3CB0(&eye, pp, 6, D_001A4BE0.x25C0, 0) != 0) {
-        *pp = D_L01_001EAA20;
+    best_distance = D_L01_001DDB84;
+    *origin_ptr = *muzzle;
+    pvars = *(u8 **)(moby + 0x68);
+    best = 0;
+    func_0038CE20(&offset, D_001A4BE0.x25C0 + 0xE0, 0.5f);
+    vec_add_ba(&chest_pos, D_001A4BE0.x25C0 + 0x10, &offset);
+    if (func_003D3CB0(&chest_pos, origin_ptr, 6, D_001A4BE0.x25C0, 0) != 0) {
+        *origin_ptr = D_L01_001EAA20;
         return 0;
     }
-    cnt = 0;
-    for (i = 0; (e = D_L01_0021E860[i]) != 0; i++) {
+    blocker_count = 0;
+    for (i = 0; (enemy = D_L01_0021E860[i]) != 0; i++) {
         V4_37E8F0 *z = &D_L01_001EAA20;
 
-        st = e[0x20];
-        if (st == 0xFE) {
+        state = enemy[0x20];
+        if (state == 0xFE) {
             continue;
         }
-        if (st == 0xFD) {
+        if (state == 0xFD) {
             continue;
         }
-        if (*(s16 *)(e + 0xAA) == 0x1BC3 || *(s16 *)(e + 0xAA) == 0x189B || *(s16 *)(e + 0xAA) == 0x1D3E ||
-            *(s16 *)(e + 0xAA) == 0x1A90) {
+        if (*(s16 *)(enemy + 0xAA) == 0x1BC3 || *(s16 *)(enemy + 0xAA) == 0x189B || *(s16 *)(enemy + 0xAA) == 0x1D3E ||
+            *(s16 *)(enemy + 0xAA) == 0x1A90) {
             continue;
         }
-        q = *(V4_37E8F0 *)(e + 0x10);
-        t = func_00382348(e);
-        if (t == 0 || t[0xE] == 3) {
+        center = *(V4_37E8F0 *)(enemy + 0x10);
+        record = func_00382348(enemy);
+        if (record == 0 || record[0xE] == 3) {
             continue;
         }
-        func_0038CE20(&o, e + 0xE0, *(f32 *)(t + 0x10));
-        vec_add_ab(&q, &q, &o);
-        if (e == 0 || *(u8 **)(e + 0x24) == 0 || (*(u8 **)(e + 0x24))[0x46] != 5) {
+        func_0038CE20(&work, enemy + 0xE0, *(f32 *)(record + 0x10));
+        vec_add_ab(&center, &center, &work);
+        if (enemy == 0 || *(u8 **)(enemy + 0x24) == 0 || (*(u8 **)(enemy + 0x24))[0x46] != 5) {
             continue;
         }
-        ok = 0;
-        ay = func_0038D160(q.x - pp->x, q.y - pp->y);
-        ap = func_0038D160(func_0038CF38(pp, &q), q.z - pp->z);
-        dy = func_0038DBA0(*yaw, ay);
-        dist = func_0038CF00(pp, &q);
+        valid = 0;
+        target_yaw = func_0038D160(center.x - origin_ptr->x, center.y - origin_ptr->y);
+        target_pitch = func_0038D160(func_0038CF38(origin_ptr, &center), center.z - origin_ptr->z);
+        yaw_change = func_0038DBA0(*yaw, target_yaw);
+        distance = func_0038CF00(origin_ptr, &center);
         if (D_L01_001D673C != 0 || D_001A4BE0.x368 != 0 || D_L01_001D6740 != 0) {
-            if (dist < 2.5f) {
-                f32 d0;
-                vec_sub_ab(&u, e + 0x10, D_001A4BE0.x25C0 + 0x10);
-                d0 = func_0038CE68(&u, D_001A4BE0.x25C0 + 0xE0);
-                if (__builtin_fabsf(d0) < 2.0f) {
-                    func_0038CE20(&w, D_001A4BE0.x25C0 + 0xE0, d0);
-                    vec_sub_ab(&u, &u, &w);
-                    f = func_0038CE68(&u, D_001A4BE0.x25C0 + 0xC0);
+            if (distance < 2.5f) {
+                f32 height;
+                vec_sub_ab(&scratch, enemy + 0x10, D_001A4BE0.x25C0 + 0x10);
+                height = func_0038CE68(&scratch, D_001A4BE0.x25C0 + 0xE0);
+                if (__builtin_fabsf(height) < 2.0f) {
+                    func_0038CE20(&vertical, D_001A4BE0.x25C0 + 0xE0, height);
+                    vec_sub_ab(&scratch, &scratch, &vertical);
+                    f = func_0038CE68(&scratch, D_001A4BE0.x25C0 + 0xC0);
                     {
-                        f32 d1 = func_0038CEA8(&u);
-                        if (d1 != 0.0f && 1.5707964f - func_0038D0C8(f / d1) < 1.0471976f) {
-                            ok = 1;
+                        f32 flat_distance = func_0038CEA8(&scratch);
+                        if (flat_distance != 0.0f && 1.5707964f - func_0038D0C8(f / flat_distance) < 1.0471976f) {
+                            valid = 1;
                         }
                     }
                 }
             }
-        } else if (dist < 2.5f) {
-            u8 *c = D_001A4BE0.x25C0;
-            a = func_0038D160(*(f32 *)(e + 0x10) - D_001A4BE0.x80, *(f32 *)(e + 0x14) - D_001A4BE0.x84);
-            if (func_0038DBA0(*(f32 *)(c + 0xF8), a) < 1.0471976f && __builtin_fabsf(pp->z - q.z) < 2.0f) {
-                ok = 1;
+        } else if (distance < 2.5f) {
+            u8 *hero_moby = D_001A4BE0.x25C0;
+            angle = func_0038D160(*(f32 *)(enemy + 0x10) - D_001A4BE0.x80, *(f32 *)(enemy + 0x14) - D_001A4BE0.x84);
+            if (func_0038DBA0(*(f32 *)(hero_moby + 0xF8), angle) < 1.0471976f && __builtin_fabsf(origin_ptr->z - center.z) < 2.0f) {
+                valid = 1;
             }
         }
-        if (ok != 0 && func_003D3CB0(pp, &q, 6, D_001A4BE0.x25C0, 0) == 0) {
-            res = e;
-            *pitch = -ap;
-            *yaw = ay;
+        if (valid != 0 && func_003D3CB0(origin_ptr, &center, 6, D_001A4BE0.x25C0, 0) == 0) {
+            best = enemy;
+            *pitch = -target_pitch;
+            *yaw = target_yaw;
             break;
         }
-        if (range < dist && e != *(u8 **)(v + 0x10)) {
+        /* The current target is kept in the running even when something nearer exists. */
+        if (best_distance < distance && enemy != *(u8 **)(pvars + 0x10)) {
             continue;
         }
-        if (D_L01_001DDB84 < dist) {
+        if (D_L01_001DDB84 < distance) {
             continue;
         }
-        func_00382760(&o, dist, *yaw, *pitch + D_001A4BE0.x344 * 0.5f);
-        vec_add_ab(&o, &o, pp);
-        a = func_0038D0C8(func_0038CF00(&o, &q) / (dist + dist));
-        a = a + a;
-        if (D_L01_001DDB80 * 0.017453292f < a) {
-            t = func_00382348(e);
-            if (t != 0) {
-                f = (f32)t[0xA];
+        func_00382760(&work, distance, *yaw, *pitch + D_001A4BE0.x344 * 0.5f);
+        vec_add_ab(&work, &work, origin_ptr);
+        angle = func_0038D0C8(func_0038CF00(&work, &center) / (distance + distance));
+        angle = angle + angle;
+        if (D_L01_001DDB80 * 0.017453292f < angle) {
+            record = func_00382348(enemy);
+            if (record != 0) {
+                f = (f32)record[0xA];
                 f = f * 0.125f;
-                g = func_0038D0C8(f / dist);
-                if (f < dist) {
-                    a = a - g;
-                    if (a < 0.0f) {
-                        a = 0.0f;
+                radius_angle = func_0038D0C8(f / distance);
+                if (f < distance) {
+                    angle = angle - radius_angle;
+                    if (angle < 0.0f) {
+                        angle = 0.0f;
                     }
                 }
             }
         }
-        if (a < D_L01_001DDB80 * 0.017453292f) {
-            ok = 1;
-            u = *pp;
-            for (n = 0; func_003D3CB0(&u, &q, 6, m, 0) != 0; ) {
-                if (++n >= 7) {
+        if (angle < D_L01_001DDB80 * 0.017453292f) {
+            valid = 1;
+            scratch = *origin_ptr;
+            /* Look past certain blocking classes by switching off their collision, restored
+               after the search. */
+            for (casts = 0; func_003D3CB0(&scratch, &center, 6, moby, 0) != 0; ) {
+                if (++casts >= 7) {
                     break;
                 }
-                t = D_L01_001EAA18[0];
-                if (t != 0) {
-                    if (*(s16 *)(t + 0xAA) == 0x1BC3 || *(s16 *)(t + 0xAA) == 0x189B || *(s16 *)(t + 0xAA) == 0x1D3E) {
-                        list[cnt++] = t;
-                        *(s32 *)(t + 0x98) = 0;
-                        if (cnt >= 0x80) {
+                record = D_L01_001EAA18[0];
+                if (record != 0) {
+                    if (*(s16 *)(record + 0xAA) == 0x1BC3 || *(s16 *)(record + 0xAA) == 0x189B || *(s16 *)(record + 0xAA) == 0x1D3E) {
+                        blockers[blocker_count++] = record;
+                        *(s32 *)(record + 0x98) = 0;
+                        if (blocker_count >= 0x80) {
                             break;
                         }
-                        u = *z;
+                        scratch = *z;
                         continue;
                     }
-                    if (t == e) {
+                    if (record == enemy) {
                         break;
                     }
                 }
-                ok = 0;
+                valid = 0;
                 break;
             }
-            if (ok != 0) {
-                *pitch = -ap;
-                range = dist;
-                if (dy < 0.17453292f) {
-                    *yaw = ay;
+            if (valid != 0) {
+                *pitch = -target_pitch;
+                best_distance = distance;
+                if (yaw_change < 0.17453292f) {
+                    *yaw = target_yaw;
                 }
-                res = e;
-                if (e == *(u8 **)(v + 0x10)) {
-                    return res;
+                best = enemy;
+                if (enemy == *(u8 **)(pvars + 0x10)) {
+                    return best;
                 }
             }
         }
     }
     {
         s32 k;
-        for (k = 0; k < cnt; k++) {
-            *(s32 *)(list[k] + 0x98) = *(s32 *)(*(u8 **)(list[k] + 0x24) + 0x10);
+        for (k = 0; k < blocker_count; k++) {
+            *(s32 *)(blockers[k] + 0x98) = *(s32 *)(*(u8 **)(blockers[k] + 0x24) + 0x10);
         }
     }
-    return res;
+    return best;
 }
 /* localdecomp:end func_L01_0037E8F0 */

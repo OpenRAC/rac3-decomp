@@ -1,27 +1,31 @@
 #include "common.h"
 
 /* localdecomp:start func_L39_006468F0 */
-void func_L39_006468F0(u8 *a, u8 *b) {
-    if (b[66] == b[67] && b[66] >= 3 && *(s32 *)(a + 9500) == 0) {
-        b[49] = 1;
-        *(u16 *)(b + 52) &= 0xFFFE;
+/* Shows the hand item moby only when its animation has settled on a sequence of 3 or more and
+   the hero has no moby at +0x251C; otherwise hides it. */
+void func_L39_006468F0(u8 *hero, u8 *item) {
+    if (item[66] == item[67] && item[66] >= 3 && *(s32 *)(hero + 9500) == 0) {
+        item[49] = 1;
+        *(u16 *)(item + 52) &= 0xFFFE;
     } else {
-        b[49] = 0;
-        *(u16 *)(b + 52) |= 1;
+        item[49] = 0;
+        *(u16 *)(item + 52) |= 1;
     }
 }
 /* localdecomp:end func_L39_006468F0 */
 
 /* localdecomp:start func_L39_00646940 */
-void func_L39_00646940(u8 *a, s32 v) {
+/* Stores shot_id in the first free (-1) of the hero's two 16-bit entries at +0x1DB0, or over the
+   second when both are taken. */
+void func_L39_00646940(u8 *hero, s32 shot_id) {
     s32 i;
-    s16 *p = (s16 *)(a + 7600);
+    s16 *shot_ids = (s16 *)(hero + 7600);
     for (i = 0; i < 2; i++) {
-        if (p[i] == -1) {
-            p[i] = v;
+        if (shot_ids[i] == -1) {
+            shot_ids[i] = shot_id;
             return;
         }
     }
-    *(s16 *)(a + 7602) = v;
+    *(s16 *)(hero + 7602) = shot_id;
 }
 /* localdecomp:end func_L39_00646940 */

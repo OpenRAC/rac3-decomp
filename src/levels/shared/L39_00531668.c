@@ -14,7 +14,7 @@ typedef struct {
     u8 pad0[0x270];
     f32 v270[4];
     u8 pad280[0x80];
-    u8 b300;
+    u8 airborne;
 } Obj_00531668;
 
 typedef struct {
@@ -29,7 +29,7 @@ typedef struct {
     s32 h77C;
     s32 h780;
     s32 h784;
-    s32 state788;
+    s32 sound_state;
     s16 h78C;
     u8 pad78E[2];
     f32 f790[4];
@@ -41,7 +41,7 @@ typedef struct {
     u8 pad0[0x68];
     Sub_00531668 *sub;
     u8 pad6C[0x50];
-    u8 bBC;
+    u8 state;
     u8 padBD[0x3B];
     f32 fF8;
 } Self_00531668;
@@ -59,240 +59,243 @@ extern void func_00382760(void *, f32, f32, f32);
 extern void func_0038CF68(void *, void *, f32);
 extern f32 func_0038CE68(void *, void *);
 
-void func_L39_00531668(Self_00531668 *self) {
-    Sub_00531668 *s = self->sub;
-    s32 a;
-    s32 b;
-    f32 t;
-    f32 f;
-    f32 d;
-    f32 v0[4] __attribute__((aligned(16)));
-    f32 v1[4] __attribute__((aligned(16)));
+/* Runs the vehicle's sounds as a three-state machine (unoccupied, driven, wrecked): engine,
+   boost, skid and suspension-bump sounds, with pitch and volume following speed and the start
+   and stop fades. */
+void func_L39_00531668(Self_00531668 *moby) {
+    Sub_00531668 *pvars = moby->sub;
+    s32 pitch;
+    s32 volume;
+    f32 fade;
+    f32 speed;
+    f32 forward_dot;
+    f32 heading[4] __attribute__((aligned(16)));
+    f32 move_dir[4] __attribute__((aligned(16)));
     s32 i;
 
-    if (s->state788 == 1) {
-        if (func_L39_00531640((s32)self)) {
-            func_L39_005F33E0(4, 0, self);
+    if (pvars->sound_state == 1) {
+        if (func_L39_00531640((s32)moby)) {
+            func_L39_005F33E0(4, 0, moby);
             {
-                s32 h = s->h77C;
-                if (h != -1 && ((Slot_00531668 *)(D_001FE020 + (h << 7)))->pDC == self && ((Slot_00531668 *)(D_001FE020 + (h << 7)))->bD0 != 0) {
-                    func_L39_005F3088(h);
+                s32 sound_slot = pvars->h77C;
+                if (sound_slot != -1 && ((Slot_00531668 *)(D_001FE020 + (sound_slot << 7)))->pDC == moby && ((Slot_00531668 *)(D_001FE020 + (sound_slot << 7)))->bD0 != 0) {
+                    func_L39_005F3088(sound_slot);
                 }
             }
-            s->state788 = 0;
-            s->h77C = -1;
+            pvars->sound_state = 0;
+            pvars->h77C = -1;
             return;
         }
-        if (self->bBC == 10) {
-            func_L39_005F33E0(9, 0, self);
+        if (moby->state == 10) {
+            func_L39_005F33E0(9, 0, moby);
             {
-                s32 h = s->h778;
-                if (h != -1 && ((Slot_00531668 *)(D_001FE020 + (h << 7)))->pDC == self && ((Slot_00531668 *)(D_001FE020 + (h << 7)))->bD0 != 0) {
-                    func_L39_005F3088(h);
+                s32 sound_slot = pvars->h778;
+                if (sound_slot != -1 && ((Slot_00531668 *)(D_001FE020 + (sound_slot << 7)))->pDC == moby && ((Slot_00531668 *)(D_001FE020 + (sound_slot << 7)))->bD0 != 0) {
+                    func_L39_005F3088(sound_slot);
                 }
             }
-            s->h778 = -1;
+            pvars->h778 = -1;
             {
-                s32 h = s->h77C;
-                if (h != -1 && ((Slot_00531668 *)(D_001FE020 + (h << 7)))->pDC == self && ((Slot_00531668 *)(D_001FE020 + (h << 7)))->bD0 != 0) {
-                    func_L39_005F3088(h);
+                s32 sound_slot = pvars->h77C;
+                if (sound_slot != -1 && ((Slot_00531668 *)(D_001FE020 + (sound_slot << 7)))->pDC == moby && ((Slot_00531668 *)(D_001FE020 + (sound_slot << 7)))->bD0 != 0) {
+                    func_L39_005F3088(sound_slot);
                 }
             }
-            s->h77C = -1;
+            pvars->h77C = -1;
             {
-                s32 h = s->h780;
-                if (h != -1 && ((Slot_00531668 *)(D_001FE020 + (h << 7)))->pDC == self && ((Slot_00531668 *)(D_001FE020 + (h << 7)))->bD0 != 0) {
-                    func_L39_005F3088(h);
+                s32 sound_slot = pvars->h780;
+                if (sound_slot != -1 && ((Slot_00531668 *)(D_001FE020 + (sound_slot << 7)))->pDC == moby && ((Slot_00531668 *)(D_001FE020 + (sound_slot << 7)))->bD0 != 0) {
+                    func_L39_005F3088(sound_slot);
                 }
             }
-            s->h780 = -1;
+            pvars->h780 = -1;
             {
-                s32 h = s->h784;
-                if (h != -1 && ((Slot_00531668 *)(D_001FE020 + (h << 7)))->pDC == self && ((Slot_00531668 *)(D_001FE020 + (h << 7)))->bD0 != 0) {
-                    func_L39_005F3088(h);
+                s32 sound_slot = pvars->h784;
+                if (sound_slot != -1 && ((Slot_00531668 *)(D_001FE020 + (sound_slot << 7)))->pDC == moby && ((Slot_00531668 *)(D_001FE020 + (sound_slot << 7)))->bD0 != 0) {
+                    func_L39_005F3088(sound_slot);
                 }
             }
-            s->h784 = -1;
-            s->state788 = 2;
-            return;
-        }
-        {
-            s32 h = s->h780;
-            if (!(h != -1 && ((Slot_00531668 *)(D_001FE020 + (h << 7)))->pDC == self && ((Slot_00531668 *)(D_001FE020 + (h << 7)))->bD0 != 0)) {
-                s->h780 = func_L39_005F33E0(5, 4, self);
-            }
-        }
-        if (func_0038CB00(&s->h7A2) == 0) {
-            t = (f32)s->h7A2 * 0.016666668f;
-            a = (s32)(t * (f32)(s->h7A0 + 0x17D)) - 0x17D;
-            b = (s32)(t * 1024.0f);
-            {
-                s32 h = s->h77C;
-                if (h != -1 && ((Slot_00531668 *)(D_001FE020 + (h << 7)))->pDC == self && ((Slot_00531668 *)(D_001FE020 + (h << 7)))->bD0 != 0) {
-                    func_L39_005F3788(h, a);
-                    func_L39_005F3760(s->h77C, b);
-                }
-            }
-            {
-                s32 h = s->h780;
-                if (h != -1 && ((Slot_00531668 *)(D_001FE020 + (h << 7)))->pDC == self && ((Slot_00531668 *)(D_001FE020 + (h << 7)))->bD0 != 0) {
-                    func_L39_005F3760(h, 0x400 - b);
-                }
-            }
+            pvars->h784 = -1;
+            pvars->sound_state = 2;
             return;
         }
         {
-            s32 h = s->h77C;
-            if (h != -1 && ((Slot_00531668 *)(D_001FE020 + (h << 7)))->pDC == self && ((Slot_00531668 *)(D_001FE020 + (h << 7)))->bD0 != 0) {
-                func_L39_005F3088(h);
+            s32 sound_slot = pvars->h780;
+            if (!(sound_slot != -1 && ((Slot_00531668 *)(D_001FE020 + (sound_slot << 7)))->pDC == moby && ((Slot_00531668 *)(D_001FE020 + (sound_slot << 7)))->bD0 != 0)) {
+                pvars->h780 = func_L39_005F33E0(5, 4, moby);
             }
         }
-        s->h77C = -1;
+        if (func_0038CB00(&pvars->h7A2) == 0) {
+            fade = (f32)pvars->h7A2 * 0.016666668f;
+            pitch = (s32)(fade * (f32)(pvars->h7A0 + 0x17D)) - 0x17D;
+            volume = (s32)(fade * 1024.0f);
+            {
+                s32 sound_slot = pvars->h77C;
+                if (sound_slot != -1 && ((Slot_00531668 *)(D_001FE020 + (sound_slot << 7)))->pDC == moby && ((Slot_00531668 *)(D_001FE020 + (sound_slot << 7)))->bD0 != 0) {
+                    func_L39_005F3788(sound_slot, pitch);
+                    func_L39_005F3760(pvars->h77C, volume);
+                }
+            }
+            {
+                s32 sound_slot = pvars->h780;
+                if (sound_slot != -1 && ((Slot_00531668 *)(D_001FE020 + (sound_slot << 7)))->pDC == moby && ((Slot_00531668 *)(D_001FE020 + (sound_slot << 7)))->bD0 != 0) {
+                    func_L39_005F3760(sound_slot, 0x400 - volume);
+                }
+            }
+            return;
+        }
+        {
+            s32 sound_slot = pvars->h77C;
+            if (sound_slot != -1 && ((Slot_00531668 *)(D_001FE020 + (sound_slot << 7)))->pDC == moby && ((Slot_00531668 *)(D_001FE020 + (sound_slot << 7)))->bD0 != 0) {
+                func_L39_005F3088(sound_slot);
+            }
+        }
+        pvars->h77C = -1;
         return;
     }
-    if (s->state788 == 0) {
-        if (func_L39_00531640((s32)self) == 0) {
-            s->h7A2 = 0x3C;
+    if (pvars->sound_state == 0) {
+        if (func_L39_00531640((s32)moby) == 0) {
+            pvars->h7A2 = 0x3C;
             {
-                s32 h = s->h778;
-                if (h != -1 && ((Slot_00531668 *)(D_001FE020 + (h << 7)))->pDC == self && ((Slot_00531668 *)(D_001FE020 + (h << 7)))->bD0 != 0) {
-                    func_L39_005F3088(h);
+                s32 sound_slot = pvars->h778;
+                if (sound_slot != -1 && ((Slot_00531668 *)(D_001FE020 + (sound_slot << 7)))->pDC == moby && ((Slot_00531668 *)(D_001FE020 + (sound_slot << 7)))->bD0 != 0) {
+                    func_L39_005F3088(sound_slot);
                 }
             }
-            s->h778 = -1;
+            pvars->h778 = -1;
             {
-                s32 h = s->h784;
-                if (h != -1 && ((Slot_00531668 *)(D_001FE020 + (h << 7)))->pDC == self && ((Slot_00531668 *)(D_001FE020 + (h << 7)))->bD0 != 0) {
-                    func_L39_005F3088(h);
+                s32 sound_slot = pvars->h784;
+                if (sound_slot != -1 && ((Slot_00531668 *)(D_001FE020 + (sound_slot << 7)))->pDC == moby && ((Slot_00531668 *)(D_001FE020 + (sound_slot << 7)))->bD0 != 0) {
+                    func_L39_005F3088(sound_slot);
                 }
             }
-            s->h784 = -1;
-            s->state788 = 1;
+            pvars->h784 = -1;
+            pvars->sound_state = 1;
             return;
         }
-        if (self->bBC == 10) {
-            func_L39_005F33E0(9, 0, self);
+        if (moby->state == 10) {
+            func_L39_005F33E0(9, 0, moby);
             {
-                s32 h = s->h778;
-                if (h != -1 && ((Slot_00531668 *)(D_001FE020 + (h << 7)))->pDC == self && ((Slot_00531668 *)(D_001FE020 + (h << 7)))->bD0 != 0) {
-                    func_L39_005F3088(h);
+                s32 sound_slot = pvars->h778;
+                if (sound_slot != -1 && ((Slot_00531668 *)(D_001FE020 + (sound_slot << 7)))->pDC == moby && ((Slot_00531668 *)(D_001FE020 + (sound_slot << 7)))->bD0 != 0) {
+                    func_L39_005F3088(sound_slot);
                 }
             }
-            s->h778 = -1;
+            pvars->h778 = -1;
             {
-                s32 h = s->h77C;
-                if (h != -1 && ((Slot_00531668 *)(D_001FE020 + (h << 7)))->pDC == self && ((Slot_00531668 *)(D_001FE020 + (h << 7)))->bD0 != 0) {
-                    func_L39_005F3088(h);
+                s32 sound_slot = pvars->h77C;
+                if (sound_slot != -1 && ((Slot_00531668 *)(D_001FE020 + (sound_slot << 7)))->pDC == moby && ((Slot_00531668 *)(D_001FE020 + (sound_slot << 7)))->bD0 != 0) {
+                    func_L39_005F3088(sound_slot);
                 }
             }
-            s->h77C = -1;
+            pvars->h77C = -1;
             {
-                s32 h = s->h780;
-                if (h != -1 && ((Slot_00531668 *)(D_001FE020 + (h << 7)))->pDC == self && ((Slot_00531668 *)(D_001FE020 + (h << 7)))->bD0 != 0) {
-                    func_L39_005F3088(h);
+                s32 sound_slot = pvars->h780;
+                if (sound_slot != -1 && ((Slot_00531668 *)(D_001FE020 + (sound_slot << 7)))->pDC == moby && ((Slot_00531668 *)(D_001FE020 + (sound_slot << 7)))->bD0 != 0) {
+                    func_L39_005F3088(sound_slot);
                 }
             }
-            s->h780 = -1;
+            pvars->h780 = -1;
             {
-                s32 h = s->h784;
-                if (h != -1 && ((Slot_00531668 *)(D_001FE020 + (h << 7)))->pDC == self && ((Slot_00531668 *)(D_001FE020 + (h << 7)))->bD0 != 0) {
-                    func_L39_005F3088(h);
+                s32 sound_slot = pvars->h784;
+                if (sound_slot != -1 && ((Slot_00531668 *)(D_001FE020 + (sound_slot << 7)))->pDC == moby && ((Slot_00531668 *)(D_001FE020 + (sound_slot << 7)))->bD0 != 0) {
+                    func_L39_005F3088(sound_slot);
                 }
             }
-            s->h784 = -1;
-            s->state788 = 2;
+            pvars->h784 = -1;
+            pvars->sound_state = 2;
             return;
         }
         {
-            s32 h = s->h780;
-            if (h != -1 && ((Slot_00531668 *)(D_001FE020 + (h << 7)))->pDC == self && ((Slot_00531668 *)(D_001FE020 + (h << 7)))->bD0 != 0) {
-                func_L39_005F3088(h);
+            s32 sound_slot = pvars->h780;
+            if (sound_slot != -1 && ((Slot_00531668 *)(D_001FE020 + (sound_slot << 7)))->pDC == moby && ((Slot_00531668 *)(D_001FE020 + (sound_slot << 7)))->bD0 != 0) {
+                func_L39_005F3088(sound_slot);
             }
         }
-        s->h780 = -1;
-        if (s->h78C > 20) {
-            s->h78C = 20;
+        pvars->h780 = -1;
+        if (pvars->h78C > 20) {
+            pvars->h78C = 20;
         }
-        if (s->h78C < 0) {
-            s->h78C = 0;
+        if (pvars->h78C < 0) {
+            pvars->h78C = 0;
         }
-        t = (f32)s->h78C * 0.05f;
-        t = t * t;
-        if (s->h78C != 0) {
-            b = (s32)(t * 1016.0f) - 0xFE;
+        fade = (f32)pvars->h78C * 0.05f;
+        fade = fade * fade;
+        if (pvars->h78C != 0) {
+            volume = (s32)(fade * 1016.0f) - 0xFE;
             {
-                s32 h = s->h778;
-                if (!(h != -1 && ((Slot_00531668 *)(D_001FE020 + (h << 7)))->pDC == self && ((Slot_00531668 *)(D_001FE020 + (h << 7)))->bD0 != 0)) {
-                    s->h778 = func_L39_005F33E0(7, 4, self);
+                s32 sound_slot = pvars->h778;
+                if (!(sound_slot != -1 && ((Slot_00531668 *)(D_001FE020 + (sound_slot << 7)))->pDC == moby && ((Slot_00531668 *)(D_001FE020 + (sound_slot << 7)))->bD0 != 0)) {
+                    pvars->h778 = func_L39_005F33E0(7, 4, moby);
                 }
             }
             {
-                s32 h = s->h778;
-                if (h != -1 && ((Slot_00531668 *)(D_001FE020 + (h << 7)))->pDC == self && ((Slot_00531668 *)(D_001FE020 + (h << 7)))->bD0 != 0) {
-                    func_L39_005F3788(h, b);
-                    func_L39_005F3760(s->h778, 400);
+                s32 sound_slot = pvars->h778;
+                if (sound_slot != -1 && ((Slot_00531668 *)(D_001FE020 + (sound_slot << 7)))->pDC == moby && ((Slot_00531668 *)(D_001FE020 + (sound_slot << 7)))->bD0 != 0) {
+                    func_L39_005F3788(sound_slot, volume);
+                    func_L39_005F3760(pvars->h778, 400);
                 }
             }
         } else {
             {
-                s32 h = s->h778;
-                if (h != -1 && ((Slot_00531668 *)(D_001FE020 + (h << 7)))->pDC == self && ((Slot_00531668 *)(D_001FE020 + (h << 7)))->bD0 != 0) {
-                    func_L39_005F3088(h);
+                s32 sound_slot = pvars->h778;
+                if (sound_slot != -1 && ((Slot_00531668 *)(D_001FE020 + (sound_slot << 7)))->pDC == moby && ((Slot_00531668 *)(D_001FE020 + (sound_slot << 7)))->bD0 != 0) {
+                    func_L39_005F3088(sound_slot);
                 }
             }
-            s->h778 = -1;
+            pvars->h778 = -1;
         }
-        f = func_0038CEA8(s->p6D0->v270);
+        speed = func_0038CEA8(pvars->p6D0->v270);
         {
-            s32 h = s->h77C;
-            if (!(h != -1 && ((Slot_00531668 *)(D_001FE020 + (h << 7)))->pDC == self && ((Slot_00531668 *)(D_001FE020 + (h << 7)))->bD0 != 0)) {
-                s->h77C = func_L39_005F33E0(6, 4, self);
+            s32 sound_slot = pvars->h77C;
+            if (!(sound_slot != -1 && ((Slot_00531668 *)(D_001FE020 + (sound_slot << 7)))->pDC == moby && ((Slot_00531668 *)(D_001FE020 + (sound_slot << 7)))->bD0 != 0)) {
+                pvars->h77C = func_L39_005F33E0(6, 4, moby);
             }
         }
-        if (s->p6D0->b300 == 0) {
-            s->h7A0 = (s32)(f * 3429.0f) - 0x17D;
+        if (pvars->p6D0->airborne == 0) {
+            pvars->h7A0 = (s32)(speed * 3429.0f) - 0x17D;
         }
         {
-            s32 h = s->h77C;
-            if (h != -1 && ((Slot_00531668 *)(D_001FE020 + (h << 7)))->pDC == self && ((Slot_00531668 *)(D_001FE020 + (h << 7)))->bD0 != 0) {
-                func_L39_005F3788(h, s->h7A0);
+            s32 sound_slot = pvars->h77C;
+            if (sound_slot != -1 && ((Slot_00531668 *)(D_001FE020 + (sound_slot << 7)))->pDC == moby && ((Slot_00531668 *)(D_001FE020 + (sound_slot << 7)))->bD0 != 0) {
+                func_L39_005F3788(sound_slot, pvars->h7A0);
             }
         }
-        func_00382760(v0, 1.0f, func_0038DAB8(self->fF8, s->f74C), 0.0f);
-        func_0038CF68(v1, s->p6D0->v270, 1.0f);
-        d = __builtin_fabsf(func_0038CE68(v0, v1));
-        if (f > 0.1f && s->p6D0->b300 == 0 && d < 0.5f) {
+        func_00382760(heading, 1.0f, func_0038DAB8(moby->fF8, pvars->f74C), 0.0f);
+        func_0038CF68(move_dir, pvars->p6D0->v270, 1.0f);
+        forward_dot = __builtin_fabsf(func_0038CE68(heading, move_dir));
+        if (speed > 0.1f && pvars->p6D0->airborne == 0 && forward_dot < 0.5f) {
             {
-                s32 h = s->h784;
-                if (!(h != -1 && ((Slot_00531668 *)(D_001FE020 + (h << 7)))->pDC == self && ((Slot_00531668 *)(D_001FE020 + (h << 7)))->bD0 != 0)) {
-                    s32 n = func_L39_005F33E0(8, 4, self);
-                    s->h784 = n;
-                    if (n != -1 && ((Slot_00531668 *)(D_001FE020 + (n << 7)))->pDC == self && ((Slot_00531668 *)(D_001FE020 + (n << 7)))->bD0 != 0) {
-                        func_L39_005F3788(n, -0x3F8);
+                s32 sound_slot = pvars->h784;
+                if (!(sound_slot != -1 && ((Slot_00531668 *)(D_001FE020 + (sound_slot << 7)))->pDC == moby && ((Slot_00531668 *)(D_001FE020 + (sound_slot << 7)))->bD0 != 0)) {
+                    s32 new_slot = func_L39_005F33E0(8, 4, moby);
+                    pvars->h784 = new_slot;
+                    if (new_slot != -1 && ((Slot_00531668 *)(D_001FE020 + (new_slot << 7)))->pDC == moby && ((Slot_00531668 *)(D_001FE020 + (new_slot << 7)))->bD0 != 0) {
+                        func_L39_005F3788(new_slot, -0x3F8);
                     }
                 }
             }
         } else {
             {
-                s32 h = s->h784;
-                if (h != -1 && ((Slot_00531668 *)(D_001FE020 + (h << 7)))->pDC == self && ((Slot_00531668 *)(D_001FE020 + (h << 7)))->bD0 != 0) {
-                    func_L39_005F3088(h);
+                s32 sound_slot = pvars->h784;
+                if (sound_slot != -1 && ((Slot_00531668 *)(D_001FE020 + (sound_slot << 7)))->pDC == moby && ((Slot_00531668 *)(D_001FE020 + (sound_slot << 7)))->bD0 != 0) {
+                    func_L39_005F3088(sound_slot);
                 }
             }
-            s->h784 = -1;
+            pvars->h784 = -1;
         }
         for (i = 0; i < 4; i++) {
-            if (__builtin_fabsf(s->f6B0[i] - s->f790[i]) > 0.25f) {
-                func_L39_005F33E0(1, 0, self);
+            if (__builtin_fabsf(pvars->f6B0[i] - pvars->f790[i]) > 0.25f) {
+                func_L39_005F33E0(1, 0, moby);
                 break;
             }
         }
-        *(Q_00531668 *)s->f790 = *(Q_00531668 *)s->f6B0;
+        *(Q_00531668 *)pvars->f790 = *(Q_00531668 *)pvars->f6B0;
         return;
     }
-    if (s->state788 == 2) {
-        if (self->bBC != 10 && self->bBC != 7 && self->bBC != 8) {
-            s->state788 = 1;
+    if (pvars->sound_state == 2) {
+        if (moby->state != 10 && moby->state != 7 && moby->state != 8) {
+            pvars->sound_state = 1;
         }
     }
 }

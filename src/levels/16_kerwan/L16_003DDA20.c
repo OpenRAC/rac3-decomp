@@ -30,38 +30,40 @@ __asm__(".extern D_L16_001DF2C4, 4");
 extern f32 D_L16_001DF2C8;
 __asm__(".extern D_L16_001DF2C8, 4");
 
-void func_L16_003DDA20(u8 *self) {
-    s32 *v = *(s32 **)(self + 0x68);
+/* A smaller variant of the breakable beam object: when hit, throws debris, spawns the beam burst
+   with shorter beams and then removes itself through state 1. */
+void func_L16_003DDA20(u8 *moby) {
+    s32 *pvars = *(s32 **)(moby + 0x68);
 
-    switch (self[0x20]) {
+    switch (moby[0x20]) {
     case 0:
-        if (func_L01_004561B8(self) != 0) {
-            *v = 0;
+        if (func_L01_004561B8(moby) != 0) {
+            *pvars = 0;
         }
-        if (func_L01_00447490(self, -1, 0) != 0) {
-            s32 n;
+        if (func_L01_00447490(moby, -1, 0) != 0) {
+            s32 texture;
 
-            func_L16_003DD860(self, 1.0f, 1.0f);
+            func_L16_003DD860(moby, 1.0f, 1.0f);
             {
-                V_003DDA20 dir = { D_L16_001DF2B4, D_L16_001DF2B8, D_L16_001DF2BC };
-                V_003DDA20 pos = { D_L16_001DF2C0, D_L16_001DF2C4, D_L16_001DF2C8 };
+                V_003DDA20 axis = { D_L16_001DF2B4, D_L16_001DF2B8, D_L16_001DF2BC };
+                V_003DDA20 offset = { D_L16_001DF2C0, D_L16_001DF2C4, D_L16_001DF2C8 };
 
-                func_0038CF68(&dir, &dir, 1.0f);
+                func_0038CF68(&axis, &axis, 1.0f);
                 switch (D_001D545C) {
                 case 0x10:
-                    n = 0x6C;
+                    texture = 0x6C;
                     break;
                 case 0x401:
-                    n = 0x6E;
+                    texture = 0x6E;
                     break;
                 }
-                func_L16_003E8DC0(self + 0x10, &pos, &dir, n, 3.0f, 0.0f, 26.0f, 0x8EF3F4);
+                func_L16_003E8DC0(moby + 0x10, &offset, &axis, texture, 3.0f, 0.0f, 26.0f, 0x8EF3F4);
             }
-            func_L01_004450F0(self, 1, -1);
+            func_L01_004450F0(moby, 1, -1);
         }
         break;
     case 1:
-        func_003C2880(self);
+        func_003C2880(moby);
         break;
     }
 }

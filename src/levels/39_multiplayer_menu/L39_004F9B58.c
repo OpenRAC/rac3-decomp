@@ -37,70 +37,71 @@ typedef struct {
 extern s32 D_L39_0046EA10[8]; /* min */
 extern s32 D_L39_0046EA30[8]; /* max */
 
-/* OpenSSL ASN1_UTCTIME_check */
-/* ASN1_UTCTIME_check: Checks the text of a UTCTime: type 0x17, at least 11 characters, two digit year, month, day, hour and minute within their ranges (tables D_L39_0046EA10 and D_L39_0046EA30), optional seconds, and a Z or a +/-HHMM zone. Returns 1 when valid, otherwise 0.
- * Parameter arg0 is the UTCTime string. */
-s32 func_L39_004F9C00(s32 tm) {
-    S_004F9C00 *d = (S_004F9C00 *)tm;
-    char *a;
-    s32 n, i, l, o;
+/* ASN1_UTCTIME_check: from OpenSSL. Checks the text of a UTCTime: type 0x17, at least 11
+   characters, two digit year, month, day, hour and minute within their ranges (tables
+   D_L39_0046EA10 and D_L39_0046EA30), optional seconds, and a Z or a +/-HHMM zone. utc_time is
+   the address of the string object. Returns 1 when valid, otherwise 0. */
+s32 func_L39_004F9C00(s32 utc_time) {
+    S_004F9C00 *utc_string = (S_004F9C00 *)utc_time;
+    char *chars;
+    s32 value, i, length, pos;
 
-    if (d->type != 0x17) {
+    if (utc_string->type != 0x17) {
         return 0;
     }
-    l = d->length;
-    a = d->data;
-    o = 0;
-    if (l < 11) {
+    length = utc_string->length;
+    chars = utc_string->data;
+    pos = 0;
+    if (length < 11) {
         goto err;
     }
     for (i = 0; i < 6; i++) {
-        if ((i == 5) && ((a[o] == 'Z') || (a[o] == '+') || (a[o] == '-'))) {
+        if ((i == 5) && ((chars[pos] == 'Z') || (chars[pos] == '+') || (chars[pos] == '-'))) {
             i++;
             break;
         }
-        if ((a[o] < '0') || (a[o] > '9')) {
+        if ((chars[pos] < '0') || (chars[pos] > '9')) {
             goto err;
         }
-        n = a[o] - '0';
-        if (++o > l) {
+        value = chars[pos] - '0';
+        if (++pos > length) {
             goto err;
         }
-        if ((a[o] < '0') || (a[o] > '9')) {
+        if ((chars[pos] < '0') || (chars[pos] > '9')) {
             goto err;
         }
-        n = (n * 10) + a[o] - '0';
-        if (++o > l) {
+        value = (value * 10) + chars[pos] - '0';
+        if (++pos > length) {
             goto err;
         }
-        if ((n < D_L39_0046EA10[i]) || (n > D_L39_0046EA30[i])) {
+        if ((value < D_L39_0046EA10[i]) || (value > D_L39_0046EA30[i])) {
             goto err;
         }
     }
-    if (a[o] == 'Z') {
-        o++;
-    } else if ((a[o] == '+') || (a[o] == '-')) {
-        o++;
-        if (o + 4 > l) {
+    if (chars[pos] == 'Z') {
+        pos++;
+    } else if ((chars[pos] == '+') || (chars[pos] == '-')) {
+        pos++;
+        if (pos + 4 > length) {
             goto err;
         }
         for (i = 6; i < 8; i++) {
-            if ((a[o] < '0') || (a[o] > '9')) {
+            if ((chars[pos] < '0') || (chars[pos] > '9')) {
                 goto err;
             }
-            n = a[o] - '0';
-            o++;
-            if ((a[o] < '0') || (a[o] > '9')) {
+            value = chars[pos] - '0';
+            pos++;
+            if ((chars[pos] < '0') || (chars[pos] > '9')) {
                 goto err;
             }
-            n = (n * 10) + a[o] - '0';
-            if ((n < D_L39_0046EA10[i]) || (n > D_L39_0046EA30[i])) {
+            value = (value * 10) + chars[pos] - '0';
+            if ((value < D_L39_0046EA10[i]) || (value > D_L39_0046EA30[i])) {
                 goto err;
             }
-            o++;
+            pos++;
         }
     }
-    return (o == l);
+    return (pos == length);
 err:
     return 0;
 }

@@ -157,8 +157,10 @@ extern u8 D_00140B00[];
 extern s32 D_0013F92C_0012BE28;
 extern s32 func_00122810(void *, s32, s32, void *, s32, void *, s32, void *, void *);
 
+/* Reads the console's real-time clock into clock (8 bytes). Returns the drive's result, or 0 if
+   the request could not be sent. */
 s32 func_0012BE28(Clock_12BE28 *clock) {
-    s32 r;
+    s32 result;
 
     if (func_0012B1A8(0xF) == 0) {
         return 0;
@@ -168,9 +170,9 @@ s32 func_0012BE28(Clock_12BE28 *clock) {
         return 0;
     }
     *clock = *(Clock_12BE28 *)((u32)(D_00140B00 + 4) | 0x20000000);
-    r = *(s32 *)((u32)D_00140B00 | 0x20000000);
+    result = *(s32 *)((u32)D_00140B00 | 0x20000000);
     func_0011EE40(D_0013F92C_0012BE28);
-    return r;
+    return result;
 }
 /* localdecomp:end func_0012BE28 */
 
@@ -191,24 +193,27 @@ void func_0011F870(int n);
 void func_0011EB20(int n, int id);
 void func_0011EA20(int inter, int omode, int ffmode);
 
+/* Resets or reconfigures the graphics synthesizer. Mode 0 resets the GS, stores the video
+   settings, removes any VSync callback and sets up the video output; mode 1 only flushes the GS;
+   mode 5 changes the video settings without a reset. */
 void func_0012BEE8(short mode, short inter, short omode, short ffmode)
 {
-    GParam_12BEE8 *gp;
+    GParam_12BEE8 *gparam;
 
     switch (mode) {
     case 0:
-        gp = func_0012C078_0012BEE8();
+        gparam = func_0012C078_0012BEE8();
         *(volatile u64 *)0x12001000 = 0x200;
-        gp->inter = inter;
-        gp->omode = omode;
-        gp->version = (*(volatile u64 *)0x12001000 >> 16) & 0xFF;
+        gparam->inter = inter;
+        gparam->omode = omode;
+        gparam->version = (*(volatile u64 *)0x12001000 >> 16) & 0xFF;
         func_0011F160(0xFF00);
-        gp->ffmode = ffmode != 0;
-        if (gp->vsc) {
+        gparam->ffmode = ffmode != 0;
+        if (gparam->vsc) {
             func_0011F870(2);
-            func_0011EB20(2, gp->vscid);
-            gp->vsc = 0;
-            gp->vscid = 0;
+            func_0011EB20(2, gparam->vscid);
+            gparam->vsc = 0;
+            gparam->vscid = 0;
         }
         func_0011EA20(inter & 1, omode & 0xFF, ffmode & 1);
         break;
@@ -216,11 +221,11 @@ void func_0012BEE8(short mode, short inter, short omode, short ffmode)
         *(volatile u64 *)0x12001000 = 0x100;
         break;
     case 5:
-        gp = func_0012C078_0012BEE8();
-        gp->inter = inter;
-        gp->omode = omode;
-        gp->ffmode = ffmode != 0;
-        gp->version = (*(volatile u64 *)0x12001000 >> 16) & 0xFF;
+        gparam = func_0012C078_0012BEE8();
+        gparam->inter = inter;
+        gparam->omode = omode;
+        gparam->ffmode = ffmode != 0;
+        gparam->version = (*(volatile u64 *)0x12001000 >> 16) & 0xFF;
         func_0011EA20(inter & 1, omode & 0xFF, ffmode & 1);
         break;
     }

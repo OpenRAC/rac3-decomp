@@ -99,15 +99,15 @@ s32 func_L39_00684190(s8 *self, s32 font_mode) {
  */
 typedef struct {
     char _p0[0xB4];
-    s32 fB4;
-    s32 fB8;
-    s32 fBC;
+    s32 name_id;
+    s32 name_shadow_id;
+    s32 value_id;
 } S_684218;
 
 /* from rac4-decomp's func_L00_0053BEF0 */
 void func_L39_00684218(S_684218 *self) {
-    self->fB4 = -1;
-    self->fB8 = -1;
-    self->fBC = -1;
+    self->name_id = -1;
+    self->name_shadow_id = -1;
+    self->value_id = -1;
 }
 /* localdecomp:end func_L39_00684218 */

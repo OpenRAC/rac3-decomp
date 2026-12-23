@@ -4,15 +4,17 @@
 typedef int u128_t __attribute__((mode(TI)));
 
 /* localdecomp:start func_L09_003BD860 */
-s32 func_L09_003BD860(void *arg0) {
-    s32 var_a0;
-    void *temp_v0;
+/* Returns 1 when the boss's health has fallen to the current phase threshold (a fraction of its
+   maximum). */
+s32 func_L09_003BD860(void *boss) {
+    s32 result;
+    void *pvars;
 
-    temp_v0 = *(void **)((u8 *)arg0 + 0x68);
-    var_a0 = 1;
-    if (!(((*(f32 *)((u8 *)temp_v0 + 0x30)) + 1.0f) <= ((f32) (*(s16 *)((u8 *)temp_v0 + 0x34)) * (*(f32 *)((u8 *)temp_v0 + 0xD4C))))) {
-        var_a0 = 0;
+    pvars = *(void **)((u8 *)boss + 0x68);
+    result = 1;
+    if (!(((*(f32 *)((u8 *)pvars + 0x30)) + 1.0f) <= ((f32) (*(s16 *)((u8 *)pvars + 0x34)) * (*(f32 *)((u8 *)pvars + 0xD4C))))) {
+        result = 0;
     }
-    return var_a0;
+    return result;
 }
 /* localdecomp:end func_L09_003BD860 */

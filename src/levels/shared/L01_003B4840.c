@@ -112,11 +112,13 @@ extern s32 func_003E8630(s32, s32);
 extern s32 func_003E8348(s32, s32);
 extern s32 func_L01_003B4818(void *a, u8 *b);
 
-void func_L01_003B4840(u8 *a0, u8 *a1) {
-    O_003B4840 *p;
-    void *q;
+/* Builds the on-screen widgets of a timed round: the bars, labels and clock text, plus a second
+   set on level 26. Does nothing if the round has no time limit. */
+void func_L01_003B4840(u8 *moby, u8 *vars) {
+    O_003B4840 *widget;
+    void *gui;
 
-    if (*(s32 *)(a1 + 0x24) == 0) {
+    if (*(s32 *)(vars + 0x24) == 0) {
         return;
     }
     func_L01_00516468_003B4840(1);
@@ -125,7 +127,7 @@ void func_L01_003B4840(u8 *a0, u8 *a1) {
     func_003E5090(0x140002);
     func_003E51F8(0x140003);
     func_003E5360(0x140004);
-    if (func_L01_003B4818(a0, a1)) {
+    if (func_L01_003B4818(moby, vars)) {
         func_003E51F8(0x140005);
         func_003E51F8(0x140006);
         func_003E5360(0x140007);
@@ -134,7 +136,7 @@ void func_L01_003B4840(u8 *a0, u8 *a1) {
     func_L01_00517448(0x140002, func_00392A18(), 0x6B);
     func_L01_00516470(0x140001, D_L01_001DE64C, D_L01_001DE650);
     func_L01_00516470(0x140002, D_L01_001DE64C, D_L01_001DE650);
-    if (func_L01_003B4818(a0, a1)) {
+    if (func_L01_003B4818(moby, vars)) {
         func_L01_005169C8(0x140001, D_L01_001DE680);
         func_L01_005169C8(0x140002, D_L01_001DE680);
     } else {
@@ -154,17 +156,17 @@ void func_L01_003B4840(u8 *a0, u8 *a1) {
     func_L01_00517538(0x140004, D_L01_001DE678, D_L01_001DE67C);
     func_L01_00516FD8(0x140004, D_L01_001DE720);
     func_L01_00516B90(0x140004, 2, 3);
-    if (D_L01_001E15E0.f4 != 0) { q = &D_L01_001E15E0; } else { q = func_003E6C08(); }
-    p = (O_003B4840 *)func_003E6378(func_003E6DE8(q), 0x140004);
-    if ((p == 0) || (((s32 (*)(void *, s32))p->f8[4])(p, D_L01_001DC1E0) == 0)) { p = 0; }
-    func_003EDAD0(p, 0x40, 1);
-    p->f20 = 0.005f;
-    p->f24 = 0.005f;
+    if (D_L01_001E15E0.f4 != 0) { gui = &D_L01_001E15E0; } else { gui = func_003E6C08(); }
+    widget = (O_003B4840 *)func_003E6378(func_003E6DE8(gui), 0x140004);
+    if ((widget == 0) || (((s32 (*)(void *, s32))widget->f8[4])(widget, D_L01_001DC1E0) == 0)) { widget = 0; }
+    func_003EDAD0(widget, 0x40, 1);
+    widget->f20 = 0.005f;
+    widget->f24 = 0.005f;
     func_003E8630(0x140000, 0x140002);
     func_003E8630(0x140000, 0x140001);
     func_003E8630(0x140000, 0x140003);
     func_003E8630(0x140000, 0x140004);
-    if (func_L01_003B4818(a0, a1)) {
+    if (func_L01_003B4818(moby, vars)) {
         func_L01_00516470(0x140005, D_L01_001DE684, D_L01_001DE674);
         func_L01_00517538(0x140005, D_L01_001DE688, D_L01_001DE68C);
         func_L01_005170B8(0x140005, 0x332299DE);
@@ -178,12 +180,12 @@ void func_L01_003B4840(u8 *a0, u8 *a1) {
         func_L01_00517538(0x140007, D_L01_001DE678, D_L01_001DE67C);
         func_L01_00516FD8(0x140007, D_L01_001DE720);
         func_L01_00516B90(0x140007, 3, 3);
-        if (D_L01_001E15E0.f4 != 0) { q = &D_L01_001E15E0; } else { q = func_003E6C08(); }
-        p = (O_003B4840 *)func_003E6378(func_003E6DE8(q), 0x140007);
-        if ((p == 0) || (((s32 (*)(void *, s32))p->f8[4])(p, D_L01_001DC1E0) == 0)) { p = 0; }
-        func_003EDAD0(p, 0x40, 1);
-        p->f20 = 0.005f;
-        p->f24 = 0.005f;
+        if (D_L01_001E15E0.f4 != 0) { gui = &D_L01_001E15E0; } else { gui = func_003E6C08(); }
+        widget = (O_003B4840 *)func_003E6378(func_003E6DE8(gui), 0x140007);
+        if ((widget == 0) || (((s32 (*)(void *, s32))widget->f8[4])(widget, D_L01_001DC1E0) == 0)) { widget = 0; }
+        func_003EDAD0(widget, 0x40, 1);
+        widget->f20 = 0.005f;
+        widget->f24 = 0.005f;
         func_003E8630(0x140000, 0x140005);
         func_003E8630(0x140000, 0x140006);
         func_003E8630(0x140000, 0x140007);

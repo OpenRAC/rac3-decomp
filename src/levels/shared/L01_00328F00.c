@@ -179,45 +179,49 @@ __asm__(".extern D_001D545C_00328F00, 16");
 extern u8 D_001BBC40[];
 extern u8 D_001426E0[];
 extern E_00329038 D_L01_002AEA10[];
-s32 func_L01_00328F00(u8 *obj) {
-    u8 *p = *(u8 **)(obj + 0x68);
+/* Returns non-zero when a mission is unlocked: its progress flag (pvars +4) or its table entry's
+   flag at +8 is set, or it has neither condition. */
+s32 func_L01_00328F00(u8 *mission) {
+    u8 *pvars = *(u8 **)(mission + 0x68);
     u8 *entry;
-    s32 key;
-    s32 flag;
-    if (p[0x53] == 0xFF) {
-        s32 k = *(s32 *)(p + 4);
-        if (k == -1) return 1;
-        return D_001BBC40[k + D_001D545C * 16] >> 7;
+    s32 progress_flag;
+    s32 story_flag;
+    if (pvars[0x53] == 0xFF) {
+        s32 flag_index = *(s32 *)(pvars + 4);
+        if (flag_index == -1) return 1;
+        return D_001BBC40[flag_index + D_001D545C * 16] >> 7;
     }
-    key = *(s32 *)(p + 4);
-    entry = (u8 *)&D_L01_002AEA10[p[0x53]];
-    if (key == -1) {
-        s32 f = *(s32 *)(entry + 8);
-        if (f == 0) return 1;
-        return D_001426E0[f] != 0;
+    progress_flag = *(s32 *)(pvars + 4);
+    entry = (u8 *)&D_L01_002AEA10[pvars[0x53]];
+    if (progress_flag == -1) {
+        s32 story_flag2 = *(s32 *)(entry + 8);
+        if (story_flag2 == 0) return 1;
+        return D_001426E0[story_flag2] != 0;
     }
-    if (D_001BBC40[key + D_001D545C_00328F00 * 16] & 0x80) return 1;
-    flag = *(s32 *)(entry + 8);
-    if (flag != 0 && D_001426E0[flag] != 0) return 1;
+    if (D_001BBC40[progress_flag + D_001D545C_00328F00 * 16] & 0x80) return 1;
+    story_flag = *(s32 *)(entry + 8);
+    if (story_flag != 0 && D_001426E0[story_flag] != 0) return 1;
     return 0;
 }
 /* localdecomp:end func_L01_00328F00 */
 
 /* localdecomp:start func_L01_00328FE8 */
-s32 func_L01_00328FE8(u8 *a0) {
-    L_00329038 *l = *(L_00329038 **)(a0 + 0x68);
-    E_00329038 *e;
-    u8 b;
+/* Returns 1 when the mission has something that records its completion: a progress flag (pvars
+   +8) or a table entry flag at +0xC. */
+s32 func_L01_00328FE8(u8 *mission) {
+    L_00329038 *pvars = *(L_00329038 **)(mission + 0x68);
+    E_00329038 *entry;
+    u8 table_index;
 
-    if (l->w8 != -1) {
+    if (pvars->w8 != -1) {
         return 1;
     }
-    if (l->b53 == 0xFF) {
+    if (pvars->b53 == 0xFF) {
         return 0;
     }
-    b = l->b53;
-    e = (E_00329038 *)((u8 *)D_L01_002AEA10 + b * 56);
-    return e->w12 != 0;
+    table_index = pvars->b53;
+    entry = (E_00329038 *)((u8 *)D_L01_002AEA10 + table_index * 56);
+    return entry->w12 != 0;
 }
 /* localdecomp:end func_L01_00328FE8 */
 
@@ -227,24 +231,26 @@ extern u8 D_001BBC40[];
 extern E_00329038 D_L01_002AEA10[];
 extern u8 D_001426E0[];
 
-s32 func_L01_00329038(u8 *a0) {
-    L_00329038 *l = *(L_00329038 **)(a0 + 0x68);
-    u8 b;
-    E_00329038 *e;
-    if (l->w8 != -1) {
-        if (D_001BBC40[l->w8 + D_001D545C * 16] & 0x80) {
+/* Returns 1 when the mission is completed: its progress flag (pvars +8) or its table entry's
+   completion byte is set. */
+s32 func_L01_00329038(u8 *mission) {
+    L_00329038 *pvars = *(L_00329038 **)(mission + 0x68);
+    u8 table_index;
+    E_00329038 *entry;
+    if (pvars->w8 != -1) {
+        if (D_001BBC40[pvars->w8 + D_001D545C * 16] & 0x80) {
             return 1;
         }
     }
-    if (l->b53 == 0xFF) {
+    if (pvars->b53 == 0xFF) {
         return 0;
     }
-    b = l->b53;
-    e = (E_00329038 *)((u8 *)D_L01_002AEA10 + b * 56);
-    if (e->w12 == 0) {
+    table_index = pvars->b53;
+    entry = (E_00329038 *)((u8 *)D_L01_002AEA10 + table_index * 56);
+    if (entry->w12 == 0) {
         return 0;
     }
-    return D_001426E0[e->w12] != 0;
+    return D_001426E0[entry->w12] != 0;
 }
 /* localdecomp:end func_L01_00329038 */
 
@@ -254,18 +260,20 @@ extern E_00329038 D_L01_002AEA10[];
 extern u8 D_001426E0[];
 extern u8 D_001BBC40[];
 extern u8 D_L01_001DFE80[] __attribute__((section(".sdata")));
-s32 func_L01_003290D0(s32 arg) {
-    L_00329038 *v = *(L_00329038 **)((u8 *)arg + 0x68);
-    s32 i;
-    u8 b;
-    E_00329038 *e;
-    if (v->b53 != 255) {
-        b = v->b53;
-        e = (E_00329038 *)((u8 *)D_L01_002AEA10 + b * 56);
-        if (e->w12 != 0 && D_001426E0[e->w12] == 1) return 1;
+/* Returns 1 when the mission has just been completed for the first time: its completion byte is
+   exactly 1, or its progress flag is set but not yet copied to D_L01_001DFE80. */
+s32 func_L01_003290D0(s32 mission) {
+    L_00329038 *pvars = *(L_00329038 **)((u8 *)mission + 0x68);
+    s32 progress_flag;
+    u8 table_index;
+    E_00329038 *entry;
+    if (pvars->b53 != 255) {
+        table_index = pvars->b53;
+        entry = (E_00329038 *)((u8 *)D_L01_002AEA10 + table_index * 56);
+        if (entry->w12 != 0 && D_001426E0[entry->w12] == 1) return 1;
     }
-    i = v->w8;
-    if (i != -1 && (D_001BBC40[i + D_001D545C * 16] & 128) && !(D_L01_001DFE80[i] & 128)) return 1;
+    progress_flag = pvars->w8;
+    if (progress_flag != -1 && (D_001BBC40[progress_flag + D_001D545C * 16] & 128) && !(D_L01_001DFE80[progress_flag] & 128)) return 1;
     return 0;
 }
 /* localdecomp:end func_L01_003290D0 */
@@ -273,20 +281,22 @@ s32 func_L01_003290D0(s32 arg) {
 /* localdecomp:start func_L01_00329180 */
 extern E_00329038 D_L01_002AEA10[];
 
-s32 func_L01_00329180(u8 *a0) {
-    u8 *l = *(u8 **)(a0 + 0x68);
-    u8 b;
-    u8 *e;
+/* Returns 1 when the mission has a second objective: a progress flag at pvars +0xC or a table
+   entry flag at +0x10. */
+s32 func_L01_00329180(u8 *mission) {
+    u8 *pvars = *(u8 **)(mission + 0x68);
+    u8 table_index;
+    u8 *entry;
 
-    if (*(s32 *)(l + 0xC) != -1) {
+    if (*(s32 *)(pvars + 0xC) != -1) {
         return 1;
     }
-    if (l[0x53] == 0xFF) {
+    if (pvars[0x53] == 0xFF) {
         return 0;
     }
-    b = l[0x53];
-    e = (u8 *)D_L01_002AEA10 + b * 56;
-    return *(s32 *)(e + 0x10) != 0;
+    table_index = pvars[0x53];
+    entry = (u8 *)D_L01_002AEA10 + table_index * 56;
+    return *(s32 *)(entry + 0x10) != 0;
 }
 /* localdecomp:end func_L01_00329180 */
 
@@ -298,33 +308,36 @@ extern f32 D_L01_002F17E0[];
 extern u8 D_001BBC40[];
 extern E_00329038 D_L01_002AEA10[];
 extern s32 func_L01_0041A4F0(void);
-s32 func_L01_003291D0(u8 *m) {
-    u8 *vars = *(u8 **)(m + 0x68);
-    s32 value = *(s32 *)(vars + 0x54);
-    s32 divisor = 1;
+/* Returns the mission's bolt reward (probably): the base value at pvars +0x54, scaled per level
+   in challenge mode, then divided by 3 after one completion or by 10 after more (or when only
+   the progress flag records it), rounded down to hundreds with a minimum of 100. */
+s32 func_L01_003291D0(u8 *mission) {
+    u8 *pvars = *(u8 **)(mission + 0x68);
+    s32 reward = *(s32 *)(pvars + 0x54);
+    s32 repeat_divisor = 1;
     if (func_L01_0041A4F0()) {
-        s32 scaled = value * (D_001D545C == 7 && D_001426E0[0x7B] ? D_L01_001DAA3C : D_L01_002F17E0[D_001D545C]);
-        value = scaled;
-        if (D_001D545C == 4) value = scaled * 15;
+        s32 scaled = reward * (D_001D545C == 7 && D_001426E0[0x7B] ? D_L01_001DAA3C : D_L01_002F17E0[D_001D545C]);
+        reward = scaled;
+        if (D_001D545C == 4) reward = scaled * 15;
     }
-    if (vars[0x53] == 255 || D_L01_002AEA10[vars[0x53]].w12 == 0) {
-        s32 key = *(s32 *)(vars + 8);
-        if (key != -1) {
-            if (D_001BBC40[key + D_001D545C * 16] & 128) divisor = 10;
+    if (pvars[0x53] == 255 || D_L01_002AEA10[pvars[0x53]].w12 == 0) {
+        s32 progress_flag = *(s32 *)(pvars + 8);
+        if (progress_flag != -1) {
+            if (D_001BBC40[progress_flag + D_001D545C * 16] & 128) repeat_divisor = 10;
         }
     } else {
-        E_00329038 *entry = &D_L01_002AEA10[vars[0x53]];
-        u8 flag = D_001426E0[entry->w12];
-        if (flag >= 2) divisor = 10;
-        else if (flag == 1) divisor = 3;
+        E_00329038 *entry = &D_L01_002AEA10[pvars[0x53]];
+        u8 times_done = D_001426E0[entry->w12];
+        if (times_done >= 2) repeat_divisor = 10;
+        else if (times_done == 1) repeat_divisor = 3;
     }
-    if (divisor >= 2) {
-        s32 result = value / divisor;
+    if (repeat_divisor >= 2) {
+        s32 result = reward / repeat_divisor;
         result -= result % 100;
         if (result == 0) result = 100;
         return result;
     }
-    return value;
+    return reward;
 }
 /* localdecomp:end func_L01_003291D0 */
 
@@ -333,67 +346,71 @@ extern s32 D_001D545C;
 extern u8 D_001BBC40[];
 extern u8 D_001426E0[];
 extern E_00329038 D_L01_002AEA10[];
-s32 func_L01_00329338(u8 *self) {
+/* Returns 1 when a completed mission with a second objective has that objective still open. */
+s32 func_L01_00329338(u8 *mission) {
     extern s32 func_L01_00328FE8(u8 *);
     extern s32 func_L01_00329180(u8 *);
     extern s32 func_L01_00329038(u8 *);
-    u8 *p=*(u8 **)(self+0x68);
-    s32 key,ok,flag;
-    u8 *e;
-    if(!func_L01_00328FE8(self) || !func_L01_00329180(self) || !func_L01_00329038(self)) return 0;
-    key=*(s32 *)(p+0xC);
-    ok=1;
-    if(key!=-1) {
-        if(D_001BBC40[key+D_001D545C*16]&0x80) ok=0;
+    u8 *pvars=*(u8 **)(mission+0x68);
+    s32 progress_flag,still_open,story_flag;
+    u8 *entry;
+    if(!func_L01_00328FE8(mission) || !func_L01_00329180(mission) || !func_L01_00329038(mission)) return 0;
+    progress_flag=*(s32 *)(pvars+0xC);
+    still_open=1;
+    if(progress_flag!=-1) {
+        if(D_001BBC40[progress_flag+D_001D545C*16]&0x80) still_open=0;
     }
-    if(p[0x53]==255) return ok;
-    e=(u8 *)D_L01_002AEA10+p[0x53]*56;
-    flag=*(s32 *)(e+0x10);
-    if(!flag) return ok;
-    if(key!=-1) return ok && D_001426E0[flag]==0;
-    return D_001426E0[flag]==0;
+    if(pvars[0x53]==255) return still_open;
+    entry=(u8 *)D_L01_002AEA10+pvars[0x53]*56;
+    story_flag=*(s32 *)(entry+0x10);
+    if(!story_flag) return still_open;
+    if(progress_flag!=-1) return still_open && D_001426E0[story_flag]==0;
+    return D_001426E0[story_flag]==0;
 }
 /* localdecomp:end func_L01_00329338 */
 
 /* localdecomp:start func_L01_00329438 */
 extern s32 func_L01_00328F00(u8 *);
-void func_L01_00329438(void *a0, u8 *a1) {
-    s32 n = 0;
-    u8 *p = *(u8 **)(a1 + 4);
-    while (p != 0 && !func_L01_00328F00(p)) {
-        n++;
-        p = *(u8 **)(*(u8 **)(p + 104) + 108);
+/* Selects the first unlocked mission of the list and stores its row. */
+void func_L01_00329438(void *controller, u8 *data) {
+    s32 row = 0;
+    u8 *mission = *(u8 **)(data + 4);
+    while (mission != 0 && !func_L01_00328F00(mission)) {
+        row++;
+        mission = *(u8 **)(*(u8 **)(mission + 104) + 108);
     }
-    *(u8 **)(a1 + 8) = p;
-    *(s32 *)(a1 + 12) = n;
+    *(u8 **)(data + 8) = mission;
+    *(s32 *)(data + 12) = row;
 }
 /* localdecomp:end func_L01_00329438 */
 
 /* localdecomp:start func_L01_003294A0 */
 extern s32 func_L01_00328F00(u8 *);
 
-s32 func_L01_003294A0(s32 a, List_003290D8 *l, s32 key) {
-    s32 n = 0;
-    Node_003290D8 *p;
-    Node_003290D8 *b;
+/* Selects the unlocked mission with id mission_id and stores its row. Returns 1 when found, else
+   0. */
+s32 func_L01_003294A0(s32 controller, List_003290D8 *list, s32 mission_id) {
+    s32 row = 0;
+    Node_003290D8 *mission;
+    Node_003290D8 *pvars;
 
-    p = l->head;
-    while (p != 0) {
+    mission = list->head;
+    while (mission != 0) {
         do {
-            b = p->link;
+            pvars = mission->link;
         } while (0);
-        if (func_L01_00328F00((u8 *)p) != 0) {
-            if (*(s32 *)b == key) {
-                l->found = p;
-                l->index = n;
+        if (func_L01_00328F00((u8 *)mission) != 0) {
+            if (*(s32 *)pvars == mission_id) {
+                list->found = mission;
+                list->index = row;
                 return 1;
             }
         }
         do {
-            p = b->next;
+            mission = pvars->next;
         } while (0);
         do {
-            n++;
+            row++;
         } while (0);
     }
     return 0;
@@ -405,34 +422,36 @@ extern void func_L01_00329438(void *a0, u8 *a1);
 extern s32 func_L01_00329038(u8 *a0);
 extern s32 func_L01_00328FE8(u8 *);
 extern s32 func_L01_00328F00(u8 *);
-void func_L01_00329530(s32 a, List_003290D8 *l) {
-    Node_003290D8 *n;
-    Node_003290D8 *link;
-    s32 i = 0;
-    n = l->head;
+/* Selects the first unlocked mission that can be completed and has not been; falls back to the
+   first unlocked one. */
+void func_L01_00329530(s32 controller, List_003290D8 *list) {
+    Node_003290D8 *mission;
+    Node_003290D8 *pvars;
+    s32 row = 0;
+    mission = list->head;
     goto check;
 next:
-    i++;
+    row++;
 check:
-    if (n == 0) goto fail;
-    link = n->link;
-    if (((s32 (*)(Node_003290D8 *))func_L01_00328F00)(n) == 0) {
-        n = link->next;
+    if (mission == 0) goto fail;
+    pvars = mission->link;
+    if (((s32 (*)(Node_003290D8 *))func_L01_00328F00)(mission) == 0) {
+        mission = pvars->next;
         goto next;
     }
-    if (((s32 (*)(Node_003290D8 *))func_L01_00328FE8)(n) == 0) {
-        n = link->next;
+    if (((s32 (*)(Node_003290D8 *))func_L01_00328FE8)(mission) == 0) {
+        mission = pvars->next;
         goto next;
     }
-    if (((s32 (*)(Node_003290D8 *))func_L01_00329038)(n) == 0) {
-        l->found = n;
-        l->index = i;
+    if (((s32 (*)(Node_003290D8 *))func_L01_00329038)(mission) == 0) {
+        list->found = mission;
+        list->index = row;
         return;
     }
-    n = link->next;
+    mission = pvars->next;
     goto next;
 fail:
-    ((void (*)(s32, List_003290D8 *))func_L01_00329438)(a, l);
+    ((void (*)(s32, List_003290D8 *))func_L01_00329438)(controller, list);
 }
 /* localdecomp:end func_L01_00329530 */
 
@@ -440,9 +459,11 @@ fail:
 extern void func_L01_00329530(s32 a, List_003290D8 *l);
 extern s32 func_L01_00328FE8(u8 *);
 extern s32 func_L01_003290D0(s32);
-void func_L01_003295D8(s32 x, O_329180 *o) {
-    if (o->x30 != 0 && ((s32 (*)(s32))func_L01_00328FE8)(o->x30) && func_L01_003290D0(o->x30)) {
-        ((void (*)(s32, O_329180 *))func_L01_00329530)(x, o);
+/* If the active mission has just been completed for the first time, moves the selection to the
+   next unfinished mission. */
+void func_L01_003295D8(s32 controller, O_329180 *data) {
+    if (data->x30 != 0 && ((s32 (*)(s32))func_L01_00328FE8)(data->x30) && func_L01_003290D0(data->x30)) {
+        ((void (*)(s32, O_329180 *))func_L01_00329530)(controller, data);
     }
 }
 /* localdecomp:end func_L01_003295D8 */
@@ -457,13 +478,15 @@ extern u8 *D_001D52FC;
 extern u8 *D_L01_001E001C;
 extern s32 D_001D545C;
 
-s32 func_L01_00329638(u8 *a0, u8 *vars) {
+/* Returns 1 when button 0x10 (probably triangle) is pressed, the linked moby offers its option
+   (interface +0x18 or +0x1C) and the level is not 12, 18, 20, 26 or 29. */
+s32 func_L01_00329638(u8 *controller, u8 *data) {
     extern s32 func_L01_0043B568(s32, s32, s32);
     Iface_00329638 *iface;
     u8 *moby;
-    if (*(s32 *)(vars + 0x14) != -1) {
+    if (*(s32 *)(data + 0x14) != -1) {
         iface = (Iface_00329638 *)func_L01_0043B568(0x1ADD, 0, 0x68);
-        moby = D_L01_001E001C + (*(s32 *)(vars + 0x14) << 8);
+        moby = D_L01_001E001C + (*(s32 *)(data + 0x14) << 8);
         if ((*(s32 *)(D_001D52FC + 0x1C4) & 0x10) != 0 &&
             (iface->check18(moby) != 0 || iface->check1C(moby) != 0) &&
             D_001D545C != 12 && D_001D545C != 18 && D_001D545C != 20 &&
@@ -482,16 +505,18 @@ extern u8 *D_001D52FC;
 extern s32 func_L01_0045A6F0(u8 *a0);
 extern void func_L01_005003D0(s32 a0, s32 a1);
 
-s32 func_L01_00329700(u8 *a0, u8 *a1) {
-    if (func_L01_0045A6F0(a0) == 5) {
+/* Ticks the menu's three timers and returns 1 when button 0x40 (probably cross) is pressed after
+   the delay at data +0x44, putting the hero into state 116 first. */
+s32 func_L01_00329700(u8 *controller, u8 *data) {
+    if (func_L01_0045A6F0(controller) == 5) {
         return 0;
     }
     if (D_001A71A4[0] != 116) {
         func_L01_005003D0(116, 1);
     }
-    ((s32 (*)(u8 *a0))func_0038CAD0)(a1 + 72);
-    ((s32 (*)(u8 *a0))func_0038CAD0)(a1 + 76);
-    if (((s32 (*)(u8 *a0))func_0038CAD0)(a1 + 68) != 0 && (*(s32 *)(D_001D52FC + 452) & 0x40)) {
+    ((s32 (*)(u8 *controller))func_0038CAD0)(data + 72);
+    ((s32 (*)(u8 *controller))func_0038CAD0)(data + 76);
+    if (((s32 (*)(u8 *controller))func_0038CAD0)(data + 68) != 0 && (*(s32 *)(D_001D52FC + 452) & 0x40)) {
         return 1;
     }
     return 0;
@@ -500,8 +525,9 @@ s32 func_L01_00329700(u8 *a0, u8 *a1) {
 
 /* localdecomp:start func_L01_00329780 */
 extern void func_L01_003B4718(s32);
-s32 func_L01_00329780(u8 *a0) {
-    if (a0[32] == 7) {
+/* Draw callback: for a moby in state 7, calls func_L01_003B4718(0) and returns 1. */
+s32 func_L01_00329780(u8 *moby) {
+    if (moby[32] == 7) {
         func_L01_003B4718(0);
         return 1;
     }
@@ -512,27 +538,30 @@ s32 func_L01_00329780(u8 *a0) {
 /* localdecomp:start func_L01_003297B0 */
 extern s32 func_L01_00449050(void *);
 
-s32 func_L01_003297B0(M_329358 *m) {
-    if (!(m->h34 & 2)) return 0;
+/* Returns 1 when the moby is hidden: mode flag 2 and state 0xFD. */
+s32 func_L01_003297B0(M_329358 *moby) {
+    if (!(moby->h34 & 2)) return 0;
     ((void (*)(void))func_L01_00449050)();
-    return m->b20 == 0xFD;
+    return moby->b20 == 0xFD;
 }
 /* localdecomp:end func_L01_003297B0 */
 
 /* localdecomp:start func_L01_003297F8 */
 extern u8 *func_00382348(void *);
 extern s32 func_L01_00449050(void *);
-s32 func_L01_003297F8(void *a0) {
-    u8 *p = ((u8 * (*)(void *))func_L01_00449050)(a0);
-    f32 *f;
-    if (p[13] != 255) {
-        return p[13];
+/* Returns the moby's radar marker kind (probably): the override at pool link +0xD, else 0 when
+   its health is 0 or less, else 2. */
+s32 func_L01_003297F8(void *moby) {
+    u8 *link = ((u8 * (*)(void *))func_L01_00449050)(moby);
+    f32 *health;
+    if (link[13] != 255) {
+        return link[13];
     }
-    f = ((f32 * (*)(void *))func_00382348)(a0);
-    if (f == 0) {
+    health = ((f32 * (*)(void *))func_00382348)(moby);
+    if (health == 0) {
         return 2;
     }
-    if (*f <= 0.0f) {
+    if (*health <= 0.0f) {
         return 0;
     }
     return 2;
@@ -542,17 +571,19 @@ s32 func_L01_003297F8(void *a0) {
 /* localdecomp:start func_L01_00329860 */
 extern u8 *func_00382348(void *);
 extern s32 func_L01_00449050(void *);
-s32 func_L01_00329860(void *a0) {
-    u8 *p = ((u8 * (*)(void *))func_L01_00449050)(a0);
-    f32 *f;
-    if (p[13] != 255) {
-        return p[13];
+/* Returns the moby's radar marker kind (probably): the override at pool link +0xD, else 0 when
+   its health is 0 or less, else 1. */
+s32 func_L01_00329860(void *moby) {
+    u8 *link = ((u8 * (*)(void *))func_L01_00449050)(moby);
+    f32 *health;
+    if (link[13] != 255) {
+        return link[13];
     }
-    f = ((f32 * (*)(void *))func_00382348)(a0);
-    if (f == 0) {
+    health = ((f32 * (*)(void *))func_00382348)(moby);
+    if (health == 0) {
         return 1;
     }
-    if (*f <= 0.0f) {
+    if (*health <= 0.0f) {
         return 0;
     }
     return 1;

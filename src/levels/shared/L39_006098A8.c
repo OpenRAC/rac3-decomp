@@ -1,6 +1,6 @@
 #include "common.h"
 
-typedef struct { u32 f0; u32 f4; s32 f8; s32 fC; s32 f10; s32 f14; s32 f18; u32 f1C; u32 f20; u32 f24; u32 f28; u32 f2C; u32 f30; u32 f34; u32 f38; u32 f3C; s32 f40; s32 f44; } O_00609CE8;
+typedef struct { u32 data; u32 tags; s32 block_count; s32 read_index; s32 queued_blocks; s32 pending_bytes; s32 f18; u32 saved_in_madr; u32 saved_in_tadr; u32 saved_in_qwc; u32 saved_in_chcr; u32 saved_out_madr; u32 saved_out_qwc; u32 saved_out_chcr; u32 saved_ipu_bp; u32 saved_ipu_ctrl; s32 sema; s32 active; } O_00609CE8;
 
 extern s32 func_001262A0(s32 a0);
 extern void func_00126280(s32 a0);
@@ -9,23 +9,25 @@ extern void func_L39_006095C8(s32);
 
 /* localdecomp:start func_L39_006098A8 */
 
-void func_L39_006098A8(s32 *a0, s32 *a1, s32 *a2, s32 *a3, s32 *a4) {
-    s32 pos, left;
-    func_001262A0(a0[16]);
-    left = (s32)((long)a0[2] - (long)(a0[4]+2)) * 2048 - a0[5];
-    pos = ((a0[3] + a0[4]) * 2048 + a0[5]) % a0[6];
-    if (left <= a0[6]-pos) {
-        *a1 = a0[0]+pos;
-        *a2 = left;
-        *a3 = 0;
-        *a4 = 0;
+/* Returns, as up to two pointer and length pairs, the free space of the video input buffer,
+   keeping two blocks in reserve. */
+void func_L39_006098A8(s32 *vi_buf, s32 *first_ptr, s32 *first_len, s32 *second_ptr, s32 *second_len) {
+    s32 write_pos, free_bytes;
+    func_001262A0(vi_buf[16]);
+    free_bytes = (s32)((long)vi_buf[2] - (long)(vi_buf[4]+2)) * 2048 - vi_buf[5];
+    write_pos = ((vi_buf[3] + vi_buf[4]) * 2048 + vi_buf[5]) % vi_buf[6];
+    if (free_bytes <= vi_buf[6]-write_pos) {
+        *first_ptr = vi_buf[0]+write_pos;
+        *first_len = free_bytes;
+        *second_ptr = 0;
+        *second_len = 0;
     } else {
-        *a1 = a0[0]+pos;
-        *a2 = a0[6]-pos;
-        *a3 = a0[0];
-        *a4 = left - (a0[6]-pos);
+        *first_ptr = vi_buf[0]+write_pos;
+        *first_len = vi_buf[6]-write_pos;
+        *second_ptr = vi_buf[0];
+        *second_len = free_bytes - (vi_buf[6]-write_pos);
     }
-    func_00126280(a0[16]);
+    func_00126280(vi_buf[16]);
 }
 /* localdecomp:end func_L39_006098A8 */
 
@@ -34,11 +36,12 @@ extern s32 func_001262A0(s32);
 extern s32 func_001262A0(s32 a0);
 
 /* from rac2-decomp's func_00350B70, renamed */
-void func_L39_00609998(u8 *a0, s32 a1) {
-    func_001262A0(*(s32 *)(a0+0x40));
-    *(s32 *)(a0+0x14) += (s32)a1;
-    *(long *)(a0+0x48) = (long)a1 + *(long *)(a0+0x48);
-    func_00126280(*(s32 *)(a0+0x40));
+/* Commits bytes written into the video input buffer, under its semaphore. */
+void func_L39_00609998(u8 *vi_buf, s32 bytes) {
+    func_001262A0(*(s32 *)(vi_buf+0x40));
+    *(s32 *)(vi_buf+0x14) += (s32)bytes;
+    *(long *)(vi_buf+0x48) = (long)bytes + *(long *)(vi_buf+0x48);
+    func_00126280(*(s32 *)(vi_buf+0x40));
 }
 /* localdecomp:end func_L39_00609998 */
 
@@ -49,143 +52,150 @@ extern void func_003B1658(u32 p, u32 a, s32 b, s32 c);
 extern u8 D_L39_002457A0[];
 
 /* from the front end's func_003B19A0 */
-s32 func_L39_006099F0(O_00609CE8 *o) {
-    s32 flag = 0;
-    u32 reg;
-    s32 pos;
-    s32 t;
-    s32 n;
-    s32 idx;
+/* Feeds the IPU: stops its input DMA, retires the blocks already consumed, appends tags for
+   newly filled 2 KB blocks and restarts the channel. Returns 0 if the buffer has been stopped,
+   else 1. */
+s32 func_L39_006099F0(O_00609CE8 *vi_buf) {
+    s32 relink = 0;
+    u32 chcr;
+    s32 dma_index;
+    s32 consumed;
+    s32 new_blocks;
+    s32 next_index;
     s32 i;
 
-    func_001262A0(o->f40);
-    if (o->f44 == 0) {
+    func_001262A0(vi_buf->sema);
+    if (vi_buf->active == 0) {
         func_L01_004BF5A8_006099F0(D_L39_002457A0);
         return 0;
     }
     func_L39_00609638(5);
-    reg = *(volatile u32 *)0x1000B400;
-    pos = func_003B1530(o, *(volatile u32 *)0x1000B410);
-    t = (pos + o->f8 - o->fC) % o->f8;
-    n = o->f14 / 0x800;
-    o->f14 = o->f14 - n * 0x800;
-    o->fC = (o->fC + t) % o->f8;
-    o->f10 = o->f10 - t;
-    idx = (o->fC + o->f10) % o->f8;
-    if (n > 0) {
-        s32 m1 = o->f8 - 1;
-        s32 k = (o->fC + o->f10 + m1) % o->f8;
-        func_003B1658(o->f4 + k * 16, o->f0 + k * 0x800, 3, 0x80);
-        flag = 1;
+    chcr = *(volatile u32 *)0x1000B400;
+    dma_index = func_003B1530(vi_buf, *(volatile u32 *)0x1000B410);
+    consumed = (dma_index + vi_buf->block_count - vi_buf->read_index) % vi_buf->block_count;
+    new_blocks = vi_buf->pending_bytes / 0x800;
+    vi_buf->pending_bytes = vi_buf->pending_bytes - new_blocks * 0x800;
+    vi_buf->read_index = (vi_buf->read_index + consumed) % vi_buf->block_count;
+    vi_buf->queued_blocks = vi_buf->queued_blocks - consumed;
+    next_index = (vi_buf->read_index + vi_buf->queued_blocks) % vi_buf->block_count;
+    if (new_blocks > 0) {
+        s32 m1 = vi_buf->block_count - 1;
+        s32 last_index = (vi_buf->read_index + vi_buf->queued_blocks + m1) % vi_buf->block_count;
+        func_003B1658(vi_buf->tags + last_index * 16, vi_buf->data + last_index * 0x800, 3, 0x80);
+        relink = 1;
     }
     {
-        s32 c2 = idx;
-        for (i = 0; i < n; i++) {
-            s32 m = i != n - 1 ? 3 : 0;
-            func_003B1658(o->f4 + c2 * 16, o->f0 + c2 * 0x800, m, 0x80);
-            c2 = (c2 + 1) % o->f8;
+        s32 index = next_index;
+        for (i = 0; i < new_blocks; i++) {
+            s32 tag_id = i != new_blocks - 1 ? 3 : 0;
+            func_003B1658(vi_buf->tags + index * 16, vi_buf->data + index * 0x800, tag_id, 0x80);
+            index = (index + 1) % vi_buf->block_count;
         }
     }
-    o->f10 = o->f10 + n;
-    if (o->f10 != 0) {
-        if (flag) {
-            reg = (reg & 0xFFFFFFF) | 0x30000000;
+    vi_buf->queued_blocks = vi_buf->queued_blocks + new_blocks;
+    if (vi_buf->queued_blocks != 0) {
+        if (relink) {
+            chcr = (chcr & 0xFFFFFFF) | 0x30000000;
         }
-        func_L39_00609638(reg | 0x100);
+        func_L39_00609638(chcr | 0x100);
     }
-    func_00126280(o->f40);
+    func_00126280(vi_buf->sema);
     return 1;
 }
 /* localdecomp:end func_L39_006099F0 */
 
 /* localdecomp:start func_L39_00609BD8 */
 
-int func_L39_00609BD8(int *p)
+/* Stops the IPU's DMA channels and saves their registers and the IPU's state in the buffer, so
+   that func_L39_00609CE8 can resume. Returns 1. */
+int func_L39_00609BD8(int *vi_buf)
 {
-    func_001262A0(p[16]);
-    p[17] = 0;
+    func_001262A0(vi_buf[16]);
+    vi_buf[17] = 0;
     func_L39_00609638(5);
-    p[7] = *(volatile int *)0x1000B410;
-    p[8] = *(volatile int *)0x1000B430;
-    p[9] = *(volatile int *)0x1000B420;
-    p[10] = *(volatile int *)0x1000B400;
+    vi_buf[7] = *(volatile int *)0x1000B410;
+    vi_buf[8] = *(volatile int *)0x1000B430;
+    vi_buf[9] = *(volatile int *)0x1000B420;
+    vi_buf[10] = *(volatile int *)0x1000B400;
     if (*(volatile int *)0x10002010 & 0xF0)
         while (*(volatile int *)0x10002010 & 0xF0)
             ;
     func_L39_006095C8(0);
-    p[11] = *(volatile int *)0x1000B010;
-    p[12] = *(volatile int *)0x1000B020;
-    p[13] = *(volatile int *)0x1000B000;
-    p[14] = *(volatile int *)0x10002020;
-    p[15] = *(volatile int *)0x10002010;
-    func_00126280(p[16]);
+    vi_buf[11] = *(volatile int *)0x1000B010;
+    vi_buf[12] = *(volatile int *)0x1000B020;
+    vi_buf[13] = *(volatile int *)0x1000B000;
+    vi_buf[14] = *(volatile int *)0x10002020;
+    vi_buf[15] = *(volatile int *)0x10002010;
+    func_00126280(vi_buf[16]);
     return 1;
 }
 /* localdecomp:end func_L39_00609BD8 */
 
 /* localdecomp:start func_L39_00609CE8 */
 extern s32 func_003B1530();
-s32 func_L39_00609CE8(O_00609CE8 *p) {
-    u32 v = p->f38;
-    u32 bits = v & 0x7F;
-    u32 t = ((v >> 16) & 3) + ((v >> 8) & 0xF);
-    u32 madr = p->f1C - t * 16;
-    u32 qwc = p->f24 + t;
-    u32 chcr = p->f28 | 0x100;
-    u32 tadr = p->f20;
-    func_001262A0(p->f40);
-    if (madr < p->f0) {
+/* Resumes decoding after func_L39_00609BD8: rewinds the input DMA by the data the IPU had
+   buffered but not decoded, then restores both DMA channels and the IPU bit position. Returns 1. */
+s32 func_L39_00609CE8(O_00609CE8 *vi_buf) {
+    u32 saved_bp = vi_buf->saved_ipu_bp;
+    u32 bit_pos = saved_bp & 0x7F;
+    u32 fifo_qwords = ((saved_bp >> 16) & 3) + ((saved_bp >> 8) & 0xF);
+    u32 madr = vi_buf->saved_in_madr - fifo_qwords * 16;
+    u32 qwc = vi_buf->saved_in_qwc + fifo_qwords;
+    u32 chcr = vi_buf->saved_in_chcr | 0x100;
+    u32 tadr = vi_buf->saved_in_tadr;
+    func_001262A0(vi_buf->sema);
+    if (madr < vi_buf->data) {
         s32 tag;
         s32 m;
-        qwc = (p->f0 - madr) >> 4;
-        tadr = p->f4 & 0xFFFFFFF;
-        madr += p->f8 << 11;
+        qwc = (vi_buf->data - madr) >> 4;
+        tadr = vi_buf->tags & 0xFFFFFFF;
+        madr += vi_buf->block_count << 11;
         tag = 0;
-        if (p->f1C != p->f0) {
-            tag = p->f1C == p->f0 + (p->f8 << 11) ? 0 : 3;
+        if (vi_buf->saved_in_madr != vi_buf->data) {
+            tag = vi_buf->saved_in_madr == vi_buf->data + (vi_buf->block_count << 11) ? 0 : 3;
         }
-        chcr = (p->f28 & 0xFFFFFFF) | (tag << 28) | 0x100;
-        m = (p->f8 - p->fC) % p->f8;
-        if (m < 0 || m >= p->f10) {
-            p->fC = p->f8 - 1;
-            p->f10 = p->f10 + 1;
+        chcr = (vi_buf->saved_in_chcr & 0xFFFFFFF) | (tag << 28) | 0x100;
+        m = (vi_buf->block_count - vi_buf->read_index) % vi_buf->block_count;
+        if (m < 0 || m >= vi_buf->queued_blocks) {
+            vi_buf->read_index = vi_buf->block_count - 1;
+            vi_buf->queued_blocks = vi_buf->queued_blocks + 1;
         }
     } else {
-        s32 a = func_003B1530(p, p->f1C);
-        s32 b = func_003B1530(p, madr);
-        if (a != b) {
+        s32 saved_index = func_003B1530(vi_buf, vi_buf->saved_in_madr);
+        s32 rewound_index = func_003B1530(vi_buf, madr);
+        if (saved_index != rewound_index) {
             s32 tag;
             s32 m;
-            tadr = (p->f4 + a * 16) & 0xFFFFFFF;
-            qwc = (p->f0 + (a << 11) - madr) >> 4;
-            tag = p->f0 + (p->f1C - p->f0) % (u32)(p->f8 << 11) == p->f0 + (((p->fC + p->f10) % p->f8) << 11) ? 0 : 3;
-            chcr = (p->f28 & 0xFFFFFFF) | (tag << 28) | 0x100;
-            m = (b + p->f8 - p->fC) % p->f8;
-            if (m < 0 || m >= p->f10) {
-                p->fC = b;
-                p->f10 = p->f10 + 1;
+            tadr = (vi_buf->tags + saved_index * 16) & 0xFFFFFFF;
+            qwc = (vi_buf->data + (saved_index << 11) - madr) >> 4;
+            tag = vi_buf->data + (vi_buf->saved_in_madr - vi_buf->data) % (u32)(vi_buf->block_count << 11) == vi_buf->data + (((vi_buf->read_index + vi_buf->queued_blocks) % vi_buf->block_count) << 11) ? 0 : 3;
+            chcr = (vi_buf->saved_in_chcr & 0xFFFFFFF) | (tag << 28) | 0x100;
+            m = (rewound_index + vi_buf->block_count - vi_buf->read_index) % vi_buf->block_count;
+            if (m < 0 || m >= vi_buf->queued_blocks) {
+                vi_buf->read_index = rewound_index;
+                vi_buf->queued_blocks = vi_buf->queued_blocks + 1;
             }
         }
     }
-    if (p->f2C != 0 && p->f30 != 0) {
-        *(volatile u32 *)0x1000B010 = p->f2C;
-        *(volatile u32 *)0x1000B020 = p->f30;
-        func_L39_006095C8(p->f34 | 0x100);
+    if (vi_buf->saved_out_madr != 0 && vi_buf->saved_out_qwc != 0) {
+        *(volatile u32 *)0x1000B010 = vi_buf->saved_out_madr;
+        *(volatile u32 *)0x1000B020 = vi_buf->saved_out_qwc;
+        func_L39_006095C8(vi_buf->saved_out_chcr | 0x100);
     }
-    if (p->f10 != 0) {
+    if (vi_buf->queued_blocks != 0) {
         if (*(volatile s32 *)0x10002010 < 0) { do {} while (*(volatile s32 *)0x10002010 < 0); }
-        *(volatile u32 *)0x10002000 = bits;
+        *(volatile u32 *)0x10002000 = bit_pos;
         if (*(volatile s32 *)0x10002010 < 0) { do {} while (*(volatile s32 *)0x10002010 < 0); }
     }
     *(volatile u32 *)0x1000B410 = madr;
     *(volatile u32 *)0x1000B430 = tadr;
     *(volatile u32 *)0x1000B420 = qwc;
-    if (p->f10 != 0) {
+    if (vi_buf->queued_blocks != 0) {
         func_L39_00609638(chcr);
     }
-    *(volatile u32 *)0x10002010 = p->f3C;
-    p->f44 = 1;
-    func_00126280(p->f40);
+    *(volatile u32 *)0x10002010 = vi_buf->saved_ipu_ctrl;
+    vi_buf->active = 1;
+    func_00126280(vi_buf->sema);
     return 1;
 }
 /* localdecomp:end func_L39_00609CE8 */
@@ -193,24 +203,28 @@ s32 func_L39_00609CE8(O_00609CE8 *p) {
 /* localdecomp:start func_L39_00609FF8 */
 extern void func_L39_00609638(s32);
 extern void func_00126270(s32);
-s32 func_L39_00609FF8(u8 *p) {
+/* Shuts down the video input buffer: stops the IPU input DMA and deletes its semaphore. Returns
+   1. */
+s32 func_L39_00609FF8(u8 *vi_buf) {
     func_L39_00609638(5);
     *(volatile u32 *)0x1000B420 = 0;
     *(volatile u32 *)0x1000B410 = 0;
     *(volatile u32 *)0x1000B430 = 0;
-    func_00126270(*(s32 *)(p + 0x40));
+    func_00126270(*(s32 *)(vi_buf + 0x40));
     return 1;
 }
 /* localdecomp:end func_L39_00609FF8 */
 
 /* localdecomp:start func_L39_0060A050 */
-s32 func_L39_0060A050(void *arg0) {
-    s32 temp_s1;
+/* Returns the number of bytes held in the video input buffer: whole queued blocks plus the
+   pending bytes. */
+s32 func_L39_0060A050(void *vi_buf) {
+    s32 bytes;
 
-    func_001262A0((*(s32 *)((u8 *)arg0 + 0x40)));
-    temp_s1 = ((*(s32 *)((u8 *)arg0 + 0x10)) << 0xB) + (*(s32 *)((u8 *)arg0 + 0x14));
-    func_00126280((*(s32 *)((u8 *)arg0 + 0x40)));
-    return temp_s1;
+    func_001262A0((*(s32 *)((u8 *)vi_buf + 0x40)));
+    bytes = ((*(s32 *)((u8 *)vi_buf + 0x10)) << 0xB) + (*(s32 *)((u8 *)vi_buf + 0x14));
+    func_00126280((*(s32 *)((u8 *)vi_buf + 0x40)));
+    return bytes;
 }
 /* localdecomp:end func_L39_0060A050 */
 
@@ -219,9 +233,10 @@ extern s32 func_001262A0(s32);
 extern s32 func_001262A0(s32 a0);
 
 /* from rac2-decomp's func_003512B8, renamed */
-void func_L39_0060A0A0(u8 *a0) {
-    func_001262A0(*(s32 *)(a0 + 0x40));
-    *(s32 *)(a0 + 0x14) = (*(s32 *)(a0 + 0x14) + 0x7ff) / 0x800 * 0x800;
-    func_00126280(*(s32 *)(a0 + 0x40));
+/* Rounds the pending byte count up to a whole 2 KB block so that the last data can be sent. */
+void func_L39_0060A0A0(u8 *vi_buf) {
+    func_001262A0(*(s32 *)(vi_buf + 0x40));
+    *(s32 *)(vi_buf + 0x14) = (*(s32 *)(vi_buf + 0x14) + 0x7ff) / 0x800 * 0x800;
+    func_00126280(*(s32 *)(vi_buf + 0x40));
 }
 /* localdecomp:end func_L39_0060A0A0 */

@@ -13,9 +13,9 @@ typedef union Buf_00620E28 {
 
 typedef struct Ent_00620E28 {
     u8 pad0[0x1E];
-    s16 h1E;
+    s16 max_ammo;
     u8 pad20;
-    s8 b21;
+    s8 upgraded_index;
     u8 pad22[0x80 - 0x22];
 } Ent_00620E28;
 
@@ -26,11 +26,11 @@ typedef struct Mp_00620E28 {
 
 typedef struct S_00620E28 {
     u8 pad0[0x478];
-    s32 x478;
+    s32 held_item;
     u8 pad47C[0x1A14 - 0x47C];
-    u8 b1A14;
+    u8 is_local;
     u8 pad1A15[0x1A52 - 0x1A15];
-    u8 a1A52[1];
+    u8 ammo_slots[1];
 } S_00620E28;
 
 extern u8 D_L39_00483A00[];
@@ -40,96 +40,110 @@ extern Ent_00620E28 D_L39_0049C890[];
 extern Mp_00620E28 *D_L39_00241640;
 extern s32 func_L39_00648AE0(u8 *, s32);
 
-static __inline__ void PrepC_00620E28(u8 *q) {
-    s32 t;
-    if (*q == 0) {
-        *q = ++D_L39_00483A00[0];
+/* Gives the slot byte at `slot` a new table slot before a write: the next unused one when it has
+   none, else the spare one, which the old slot replaces. */
+static __inline__ void PrepC_00620E28(u8 *slot) {
+    s32 old_slot;
+    if (*slot == 0) {
+        *slot = ++D_L39_00483A00[0];
     } else {
-        t = *q;
-        *q = D_L39_00483A01[0];
-        D_L39_00483A01[0] = t;
+        old_slot = *slot;
+        *slot = D_L39_00483A01[0];
+        D_L39_00483A01[0] = old_slot;
     }
 }
 
-static __inline__ s16 Dec16C_00620E28(u8 *q) {
-    Buf_00620E28 buf;
+/* Reads a protected 16-bit value: the byte at `slot` picks a slot in the scattered table
+   D_L39_00483A00, whose bytes are gathered and unscrambled with a key made from the byte's
+   address. A slot of 0 reads as 0. */
+static __inline__ s16 Dec16C_00620E28(u8 *slot) {
+    Buf_00620E28 raw;
     u32 a;
     u32 b;
-    s32 n;
-    s32 k;
-    s32 m;
+    s32 index;
+    s32 phase;
+    s32 column;
     s32 i;
-    u8 *d;
+    u8 *dst;
 
-    if (*q == 0) {
+    if (*slot == 0) {
         return 0;
     }
-    n = *q;
-    k = ((u32)q - n) & 7;
-    m = n + 1;
-    d = buf.b;
+    index = *slot;
+    phase = ((u32)slot - index) & 7;
+    column = index + 1;
+    dst = raw.b;
     for (i = 0; i < 24; i += 3) {
-        *d++ = D_L39_00483A00[((k + i) & 7) * 209 + m];
+        *dst++ = D_L39_00483A00[((phase + i) & 7) * 209 + column];
     }
-    a = buf.w[0] ^ (u32)q;
-    b = buf.w[1] ^ a;
-    buf.w[0] = a;
-    buf.w[1] = (b >> 16) / (((b ^ (b >> 16)) << 16) + 1);
-    return buf.h[2];
+    a = raw.w[0] ^ (u32)slot;
+    b = raw.w[1] ^ a;
+    raw.w[0] = a;
+    raw.w[1] = (b >> 16) / (((b ^ (b >> 16)) << 16) + 1);
+    return raw.h[2];
 }
 
-static __inline__ void Set16C_00620E28(u8 *q, s16 v) {
-    u8 *hk = q;
-    Buf_00620E28 buf;
+/* Writes a protected 16-bit value: moves `slot` to a fresh table slot, scrambles the value with
+   a key from a lookup on the address and scatters the bytes into the table. */
+static __inline__ void Set16C_00620E28(u8 *slot, s16 value) {
+    u8 *address = slot;
+    Buf_00620E28 raw;
     u32 key;
-    s32 k;
-    s32 m;
+    s32 phase;
+    s32 column;
     s32 i;
-    u8 *d;
+    u8 *src;
 
-    PrepC_00620E28(q);
-    key = ((u32 *)D_L39_00483A00)[((u32)hk * D_L39_0024B9C8) % 418];
-    k = ((u32)q - *q) & 7;
-    buf.h[2] = v;
-    buf.w[0] = (u32)q ^ key;
-    buf.w[1] = ((buf.w[1] & 0xFFFF) | (buf.w[1] << 16)) ^ key;
-    m = *q + 1;
-    d = buf.b;
+    PrepC_00620E28(slot);
+    key = ((u32 *)D_L39_00483A00)[((u32)address * D_L39_0024B9C8) % 418];
+    phase = ((u32)slot - *slot) & 7;
+    raw.h[2] = value;
+    raw.w[0] = (u32)slot ^ key;
+    raw.w[1] = ((raw.w[1] & 0xFFFF) | (raw.w[1] << 16)) ^ key;
+    column = *slot + 1;
+    src = raw.b;
     for (i = 0; i < 24; i += 3) {
-        D_L39_00483A00[((k + i) & 7) * 209 + m] = *d++;
+        D_L39_00483A00[((phase + i) & 7) * 209 + column] = *src++;
     }
 }
 
-static __inline__ Ent_00620E28 *FindE_00620E28(u8 *g, s32 i) {
-    Ent_00620E28 *p;
-    if (func_L39_00648AE0(g, i)) {
-        p = &D_L39_0049C890[i];
-        return &D_L39_0049C890[p->b21];
+/* Returns the weapon table row of an item, taking the upgraded row when the hero owns the
+   upgrade. */
+static __inline__ Ent_00620E28 *FindE_00620E28(u8 *hero, s32 item) {
+    Ent_00620E28 *row;
+    if (func_L39_00648AE0(hero, item)) {
+        row = &D_L39_0049C890[item];
+        return &D_L39_0049C890[row->upgraded_index];
     }
-    return &D_L39_0049C890[i];
+    return &D_L39_0049C890[item];
 }
 
-static __inline__ s32 Less_00620E28(u8 *q, s16 n) {
-    return Dec16C_00620E28(q) < n;
+/* Returns whether the protected value at `slot` is below `amount`. */
+static __inline__ s32 Less_00620E28(u8 *slot, s16 amount) {
+    return Dec16C_00620E28(slot) < amount;
 }
 
-static __inline__ void Sub_00620E28(u8 *q, s16 n) {
-    s32 t = Dec16C_00620E28(q) - n;
-    Set16C_00620E28(q, t);
+/* Subtracts `amount` from the protected value at `slot`. */
+static __inline__ void Sub_00620E28(u8 *slot, s16 amount) {
+    s32 result = Dec16C_00620E28(slot) - amount;
+    Set16C_00620E28(slot, result);
 }
 
-s32 func_L39_00620E28(S_00620E28 *g, s32 w, s32 n) {
-    if (g->b1A14 != 0) {
-        if (w == -1) {
-            w = g->x478;
+/* Spends `amount` ammo of an item (-1 means the held item) on a local hero. Returns 0 when there
+   is not enough, else 1; items without ammo and other consoles' heroes always return 1. Under
+   the option at +0x19B an emptied item is refilled. */
+s32 func_L39_00620E28(S_00620E28 *hero, s32 item, s32 amount) {
+    if (hero->is_local != 0) {
+        if (item == -1) {
+            item = hero->held_item;
         }
-        if (FindE_00620E28((u8 *)g, w)->h1E != 0) {
-            if (Less_00620E28(&g->a1A52[w], n)) {
+        if (FindE_00620E28((u8 *)hero, item)->max_ammo != 0) {
+            if (Less_00620E28(&hero->ammo_slots[item], amount)) {
                 return 0;
             }
-            Sub_00620E28(&g->a1A52[w], n);
-            if (D_L39_00241640->b19B != 0 && Dec16C_00620E28(&g->a1A52[w]) <= 0) {
-                Set16C_00620E28(&g->a1A52[w], FindE_00620E28((u8 *)g, w)->h1E);
+            Sub_00620E28(&hero->ammo_slots[item], amount);
+            if (D_L39_00241640->b19B != 0 && Dec16C_00620E28(&hero->ammo_slots[item]) <= 0) {
+                Set16C_00620E28(&hero->ammo_slots[item], FindE_00620E28((u8 *)hero, item)->max_ammo);
             }
         }
     }

@@ -80,9 +80,12 @@ extern u8 D_001426E0[];
 /* localdecomp:start func_L01_004C0F28 */
 extern u8 D_001426E0[];
 extern s32 func_L01_004C0ED0(s32 a0);
-void func_L01_004C0F28(s32 a0, s32 a1) {
-    s32 i = func_L01_004C0ED0(a0);
-    if (i >= 0) D_001426E0[i] |= 1 << a1;
+/* Sets bit `kind` of the byte in D_001426E0 that belongs to `level` (looked up by
+   func_L01_004C0ED0); does nothing for a level that is not in the table. A vendor moby calls it
+   with its vendor kind when the hero comes near, probably to record that it has been found. */
+void func_L01_004C0F28(s32 level, s32 kind) {
+    s32 slot = func_L01_004C0ED0(level);
+    if (slot >= 0) D_001426E0[slot] |= 1 << kind;
 }
 /* localdecomp:end func_L01_004C0F28 */
 
@@ -90,11 +93,13 @@ void func_L01_004C0F28(s32 a0, s32 a1) {
 extern s32 func_L01_004C0ED0(s32 a0);
 extern u8 D_001426E0[];
 
-s32 func_L01_004C0F78(s32 a, s32 bit) {
-    s32 i = ((s32 (*)(s32, s32))func_L01_004C0ED0)(a, bit);
-    if (i >= 0) {
-        D_001426E0[i] &= 1 << bit;
-        return D_001426E0[i] != 0;
+/* Tests bit `bit` of the level's byte in D_001426E0 and returns 1 if it is set. It also clears
+   every other bit of that byte. Returns 0 for a level that is not in the table. */
+s32 func_L01_004C0F78(s32 level, s32 bit) {
+    s32 slot = ((s32 (*)(s32, s32))func_L01_004C0ED0)(level, bit);
+    if (slot >= 0) {
+        D_001426E0[slot] &= 1 << bit;
+        return D_001426E0[slot] != 0;
     }
     return 0;
 }
@@ -103,23 +108,26 @@ s32 func_L01_004C0F78(s32 a, s32 bit) {
 /* localdecomp:start func_L01_004C0FD0 */
 extern s32 D_L01_001DABD8;
 
-void func_L01_004C0FD0(s32 a) {
-    D_L01_001DABD8 = a;
+/* Stores the value that the vendor hands to game_mode_pop when it closes (D_L01_001DABD8). */
+void func_L01_004C0FD0(s32 value) {
+    D_L01_001DABD8 = value;
 }
 /* localdecomp:end func_L01_004C0FD0 */
 
 /* localdecomp:start func_L01_004C0FD8 */
 extern void func_L01_005170B8_004C0FD8(int a, int b);
 
-void func_L01_004C0FD8(int *a0, int a1, int a2)
+/* Finds the entry for `element_id` in a GUI element table (48 bytes an entry, ended by id 0),
+   stores the new color in it and applies it to the element. */
+void func_L01_004C0FD8(int *elements, int element_id, int color)
 {
-    while (a0[0] != 0) {
-        if (a0[0] == a1) {
-            a0[3] = a2;
-            func_L01_005170B8_004C0FD8(a0[0], a2);
+    while (elements[0] != 0) {
+        if (elements[0] == element_id) {
+            elements[3] = color;
+            func_L01_005170B8_004C0FD8(elements[0], color);
             return;
         }
-        a0 += 12;
+        elements += 12;
     }
 }
 /* localdecomp:end func_L01_004C0FD8 */

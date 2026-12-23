@@ -35,36 +35,39 @@ extern f32 func_0038CED8(void *);
 extern s32 func_L01_0040E728(void *, void *, f32);
 extern void func_L39_006378B0(S_0064E8F8 *);
 
-void func_L39_0064E8F8(S_0064E8F8 *p)
+/* State handler for hero states 0x7E and 0x90: spawns a class 0x52A moby once, fades it in while
+   keeping it on the hero's moby, damps the hero's horizontal speed and runs func_L39_006378B0,
+   which bobs him at water height. */
+void func_L39_0064E8F8(S_0064E8F8 *hero)
 {
-    u8 *s;
+    u8 *velocity;
 
-    if (p->obj == 0) {
-        p->obj = func_003C24B0(0x52A, 0x80);
-        if (p->obj != 0) {
-            p->obj->q10 = p->qA0;
-            p->obj->qF0 = p->qB0;
-            p->obj->h32 = 0x40;
-            p->obj->b31 = 1;
-            p->obj->b30 = 0;
-            p->obj->b23 = 0;
-            p->obj->h34 |= 0x800;
-            func_003C7C38(p->obj);
-            func_L39_005F33E0(0, 0, (u8 *)p->obj);
+    if (hero->obj == 0) {
+        hero->obj = func_003C24B0(0x52A, 0x80);
+        if (hero->obj != 0) {
+            hero->obj->q10 = hero->qA0;
+            hero->obj->qF0 = hero->qB0;
+            hero->obj->h32 = 0x40;
+            hero->obj->b31 = 1;
+            hero->obj->b30 = 0;
+            hero->obj->b23 = 0;
+            hero->obj->h34 |= 0x800;
+            func_003C7C38(hero->obj);
+            func_L39_005F33E0(0, 0, (u8 *)hero->obj);
         }
     }
-    if (p->obj != 0) {
-        p->obj->b23 += 6;
-        if (p->obj->b23 > 0x80) {
-            p->obj->b23 = 0x80;
+    if (hero->obj != 0) {
+        hero->obj->b23 += 6;
+        if (hero->obj->b23 > 0x80) {
+            hero->obj->b23 = 0x80;
         }
-        p->obj->q10 = p->src->q10;
-        p->obj->qF0 = p->src->qF0;
-        func_003C7C38(p->obj);
+        hero->obj->q10 = hero->src->q10;
+        hero->obj->qF0 = hero->src->qF0;
+        func_003C7C38(hero->obj);
     }
-    s = p->b120;
-    p->w128 = 0;
-    func_L01_0040E728(s, s, func_0038CED8(s) * 0.90400004f);
-    func_L39_006378B0(p);
+    velocity = hero->b120;
+    hero->w128 = 0;
+    func_L01_0040E728(velocity, velocity, func_0038CED8(velocity) * 0.90400004f);
+    func_L39_006378B0(hero);
 }
 /* localdecomp:end func_L39_0064E8F8 */

@@ -43,34 +43,37 @@ extern u8 D_002FC1A0[];
 extern u8 D_00380120[];
 extern u8 D_001D7830[];
 extern void func_0038D108();
+/* Writes the DMA packets for every queued object in the list from D_002FC1A0 to D_001DA530,
+   uploading one frame (the low 4 bits of the entry) of each of its class's animated textures;
+   probably palettes, at 1 KB a frame. */
 void func_003C3780(void) {
-    u32 *pkt;
-    u8 *e;
+    u32 *skip_tag;
+    u8 *entry;
     if (D_001DA530 == D_002FC1A0) return;
-    pkt = (u32 *)D_001DA050_003C3478;
-    D_001DA050_003C3478 = (int)(pkt + 4);
-    for (e = D_002FC1A0; e < D_001DA530; e += 8) {
-        u32 *a = *(u32 **)e;
-        u32 b = *(u32 *)(e + 4);
-        O_3BDEA8 *o;
-        T_3BDEA8 *t;
-        s32 lo, hi, idx;
+    skip_tag = (u32 *)D_001DA050_003C3478;
+    D_001DA050_003C3478 = (int)(skip_tag + 4);
+    for (entry = D_002FC1A0; entry < D_001DA530; entry += 8) {
+        u32 *patch = *(u32 **)entry;
+        u32 packed = *(u32 *)(entry + 4);
+        O_3BDEA8 *object;
+        T_3BDEA8 *class_data;
+        s32 frame_count, texture_count, frame;
         s32 base;
-        s32 j;
-        a[0] = 0x20000000;
-        idx = b & 0xF;
-        o = (O_3BDEA8 *)(b & ~0xF);
-        a[1] = D_001DA050_003C3478;
-        a[3] = 0x11000000;
-        t = o->f24;
-        hi = t->bB >> 4;
-        lo = t->bB & 0xF;
-        base = t->f20 - ((lo * hi) << 10) - 0x10;
-        for (j = 0; j < hi; j++) {
-            s16 h = ((s16 *)base)[j];
+        s32 i;
+        patch[0] = 0x20000000;
+        frame = packed & 0xF;
+        object = (O_3BDEA8 *)(packed & ~0xF);
+        patch[1] = D_001DA050_003C3478;
+        patch[3] = 0x11000000;
+        class_data = object->f24;
+        texture_count = class_data->bB >> 4;
+        frame_count = class_data->bB & 0xF;
+        base = class_data->f20 - ((frame_count * texture_count) << 10) - 0x10;
+        for (i = 0; i < texture_count; i++) {
+            s16 h = ((s16 *)base)[i];
             func_0038D108(D_001DA050_003C3478, D_00380120, 0x70);
             ((s16 *)D_001DA050_003C3478)[0x12] = h;
-            ((u32 *)D_001DA050_003C3478)[0x19] = base + (idx << 10) + 0x10 + ((j * lo) << 10);
+            ((u32 *)D_001DA050_003C3478)[0x19] = base + (frame << 10) + 0x10 + ((i * frame_count) << 10);
             D_001DA050_003C3478 = D_001DA050_003C3478 + 0x70;
         }
         ((u32 *)D_001DA050_003C3478)[0] = 0x30000003;
@@ -79,15 +82,15 @@ void func_003C3780(void) {
         ((u32 *)D_001DA050_003C3478)[3] = 0x50000003;
         D_001DA050_003C3478 = D_001DA050_003C3478 + 0x10;
         ((u32 *)D_001DA050_003C3478)[0] = 0x20000000;
-        ((u32 *)D_001DA050_003C3478)[1] = (u32)(a + 4);
+        ((u32 *)D_001DA050_003C3478)[1] = (u32)(patch + 4);
         ((u32 *)D_001DA050_003C3478)[2] = 0;
         ((u32 *)D_001DA050_003C3478)[3] = 0;
         D_001DA050_003C3478 = D_001DA050_003C3478 + 0x10;
     }
-    pkt[0] = 0x20000000;
-    pkt[1] = D_001DA050_003C3478;
-    pkt[2] = 0;
-    pkt[3] = 0;
+    skip_tag[0] = 0x20000000;
+    skip_tag[1] = D_001DA050_003C3478;
+    skip_tag[2] = 0;
+    skip_tag[3] = 0;
 }
 /* localdecomp:end func_003C3780 */
 
@@ -98,6 +101,8 @@ extern s32 D_001D9D38;
 extern void func_11F0A0(s32);
 extern void func_0038D108(u32 *, s32, s32);
 extern void func_003CB6B8();
+/* Flushes the data cache, copies 0x800 bytes from D_00380250 into scratchpad memory at
+   0x70003800 and runs func_003CB6B8. */
 void func_003C39A8(void) {
     func_11F0A0(0);
     func_0038D108((u32 *)0x70003800, (s32)D_00380250, 0x800);

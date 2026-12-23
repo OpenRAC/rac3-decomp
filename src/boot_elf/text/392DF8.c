@@ -225,48 +225,56 @@ extern void func_003A97F8(s32, unsigned long);
 
 /* localdecomp:start func_00392DF8 */
 extern s32 D_001D5C78;
+/* Returns the address 0x7090 bytes into the resident data block (D_001D5C78), or 0 when the
+   block is not loaded. */
 s32 func_00392DF8(void) { s32 v = D_001D5C78; if (v != 0) return v + 0x7090; return 0; }
 /* localdecomp:end func_00392DF8 */
 
 /* localdecomp:start func_00392E18 */
-void *func_00392E18(p) u8 *p; {  /* K&R: a later caller uses an unprototyped call */
-    void *r;
-    *(s32 *)(p + 0x58) = 0; *(s32 *)(p + 0x5C) = 0; *(s32 *)(p + 0x60) = 0;
-    r = ((void *(*)(void *, s32, s32))func_0011A264)(p + 8, 0xCD, 0x50);
-    p[0x6C] = 0; *(s32 *)(p + 0x68) = 1;
-    return r;
+/* Empties a movie queue: fills its ten entries with 0xCD, resets the head, tail and count,
+   clears the busy flag and sets the mode to 1. */
+void *func_00392E18(queue) u8 *queue; {  /* K&R: a later caller uses an unprototyped call */
+    void *result;
+    *(s32 *)(queue + 0x58) = 0; *(s32 *)(queue + 0x5C) = 0; *(s32 *)(queue + 0x60) = 0;
+    result = ((void *(*)(void *, s32, s32))func_0011A264)(queue + 8, 0xCD, 0x50);
+    queue[0x6C] = 0; *(s32 *)(queue + 0x68) = 1;
+    return result;
 }
 /* localdecomp:end func_00392E18 */
 
 typedef struct { s32 a, b; } E_38E;
 typedef struct { u8 pad[8]; E_38E e[10]; s32 f58, f5C, f60, f64, f68; u8 f6C; } S_38E;
 /* localdecomp:start func_00392E60 */
-s32 func_00392E60(S_38E *p, s32 *a, s32 *b) {
-    s32 i;
-    if (p->f60 == 0) return 0;
-    if (--p->f60 == 0) p->f6C = 0;
-    *a = p->e[p->f5C].a;
-    *b = p->e[p->f5C].b;
-    p->e[p->f5C].a = -1;
-    p->e[p->f5C].b = -1;
-    i = p->f5C + 1;
-    if (i == 10) i = 0;
-    p->f5C = i;
+/* Takes the oldest entry off the queue, returning its id and kind through the pointers. Returns
+   0 if the queue is empty, and clears the busy flag when the last entry is taken. */
+s32 func_00392E60(S_38E *queue, s32 *id_out, s32 *kind_out) {
+    s32 next;
+    if (queue->f60 == 0) return 0;
+    if (--queue->f60 == 0) queue->f6C = 0;
+    *id_out = queue->e[queue->f5C].a;
+    *kind_out = queue->e[queue->f5C].b;
+    queue->e[queue->f5C].a = -1;
+    queue->e[queue->f5C].b = -1;
+    next = queue->f5C + 1;
+    if (next == 10) next = 0;
+    queue->f5C = next;
     return 1;
 }
 /* localdecomp:end func_00392E60 */
 
 /* localdecomp:start func_00392F00 */
-s32 func_00392F00(S_38E *p, s32 v) {
-    s32 i, n;
-    if (p->f60 == 10 || p->f6C != 0) return 0;
-    p->e[p->f58].a = v;
-    p->e[p->f58].b = v >= 100;
-    i = p->f58 + 1;
-    n = p->f60 + 1;
-    if (i == 10) i = 0;
-    p->f60 = n;
-    p->f58 = i;
+/* Adds an id to the queue, with kind 1 for ids of 100 and above. Returns 0 if the queue is full
+   (ten entries) or busy, else 1. */
+s32 func_00392F00(S_38E *queue, s32 id) {
+    s32 next, new_count;
+    if (queue->f60 == 10 || queue->f6C != 0) return 0;
+    queue->e[queue->f58].a = id;
+    queue->e[queue->f58].b = id >= 100;
+    next = queue->f58 + 1;
+    new_count = queue->f60 + 1;
+    if (next == 10) next = 0;
+    queue->f60 = new_count;
+    queue->f58 = next;
     return 1;
 }
 /* localdecomp:end func_00392F00 */
@@ -274,7 +282,8 @@ s32 func_00392F00(S_38E *p, s32 v) {
 /* localdecomp:start func_00392F78 */
 extern void *func_00392E18();
  
-void func_00392F78(s32 *p) {
+/* Resets the queue. */
+void func_00392F78(s32 *queue) {
     func_00392E18();
 }
 /* localdecomp:end func_00392F78 */
@@ -287,18 +296,20 @@ extern u8 D_00142BA0[];
 extern s32 func_0039F308();
 typedef struct { u8 p0[8]; struct { s32 id; s32 x; } e[10]; s32 head; s32 tail; } S_E380_00392F98;
 extern u8 D_00142BA0[];
-void func_00392F98(s32 *arg) {
-    S_E380_00392F98 *s = (S_E380_00392F98 *)arg;
-    s32 i = s->tail;
-    if (i != s->head) {
+/* Sets the bit for every id still queued in the table at D_00142BA0 (probably marking those
+   movies as seen), without removing them, then calls func_0039F308. */
+void func_00392F98(s32 *queue_data) {
+    S_E380_00392F98 *queue = (S_E380_00392F98 *)queue_data;
+    s32 i = queue->tail;
+    if (i != queue->head) {
         do {
-            s32 v = s->e[i].id;
-            if (v >= 0) {
-                u32 *p = (u32 *)(D_00142BA0 + (((u32)v >> 2) << 2));
-                *p |= 1 << (v & 0x1F);
+            s32 id = queue->e[i].id;
+            if (id >= 0) {
+                u32 *flags = (u32 *)(D_00142BA0 + (((u32)id >> 2) << 2));
+                *flags |= 1 << (id & 0x1F);
             }
             i = (i + 1 != 10) ? i + 1 : 0;
-        } while (i != s->head);
+        } while (i != queue->head);
     }
     func_0039F308();
 }
@@ -307,10 +318,11 @@ void func_00392F98(s32 *arg) {
 /* localdecomp:start func_00393028 */
 extern void func_00392F98(s32 *);
 extern void func_00392F78(s32 *);
-void func_00393028(s32 *p) {
-    func_00392F98(p);
-    *p = 0;
-    func_00392F78(p);
+/* Discards the queue: marks its remaining ids, clears its first word and resets it. */
+void func_00393028(s32 *queue) {
+    func_00392F98(queue);
+    *queue = 0;
+    func_00392F78(queue);
 }
 /* localdecomp:end func_00393028 */
 
@@ -325,26 +337,29 @@ typedef struct {
 extern s32 D_001D5B94;
 extern s32 func_003A12C0(s32, s32, s32, s32, u8 *);
 /* localdecomp:start func_00393058 */
-s32 func_00393058(Object_0038E440 *object) {
+/* Starts the next queued movie: pops one entry and requests its screen (screen 1 for kind 0,
+   screen 2 for kind 1). Resets the queue if the request fails. Returns 1 if the request was
+   accepted, 0 if it was not or the queue was empty. */
+s32 func_00393058(Object_0038E440 *queue) {
     register s32 result;
     s32 values[2];
     s32 mode;
 
-    if (object->active == 0) {
+    if (queue->active == 0) {
         goto inactive;
     }
-    object->flag64 = 0;
-    object->flag6C = 1;
+    queue->flag64 = 0;
+    queue->flag6C = 1;
     values[0] = 0;
     result = 0;
     values[1] = 0;
-    func_00392E60(object, &values[0], &values[1]);
+    func_00392E60(queue, &values[0], &values[1]);
 
     mode = 1;
     if ((u32)(D_001D5B94 - 1) < 2) {
         mode = 2;
     }
-    object->mode68 = mode;
+    queue->mode68 = mode;
 
     if (values[1] == 0) {
         result = func_003A12C0(1, mode, 0, values[0], 0);
@@ -352,7 +367,7 @@ s32 func_00393058(Object_0038E440 *object) {
         result = func_003A12C0(2, mode, values[0], 0, 0);
     }
     if (result < 0) {
-        func_00392F78((s32 *)object);
+        func_00392F78((s32 *)queue);
     }
     return result == 0;
 inactive:
@@ -368,15 +383,18 @@ extern u8 D_001D5587_00393120;
 __asm__(".extern D_001D5587_00393120, 16");
 extern s32 func_0039F308();
 
-void func_00393120(s32 *input_ptr) {
-    s32 *value_ptr = input_ptr;
+/* Adjusts a requested level number in place: level 13 becomes 23 while D_001D5587 is 0, and
+   level 3 becomes 6 when bit 0 of the byte at D_00142762 is set. For any other level that bit is
+   cleared (with a call to func_0039F308) if the byte at D_001426F4 is nonzero. */
+void func_00393120(s32 *level_ptr) {
+    s32 *level_out = level_ptr;
     register u8 *page_temp __asm__("$2") = (u8 *)0x140000;
     register u8 *page __asm__("$17");
     register u8 *late_base __asm__("$3");
     register s32 output __asm__("$2");
     u8 *base;
     u8 flags;
-    s32 value;
+    s32 level;
 
     __asm__ volatile("" : "+r"(page_temp));
     base = page_temp + 0x26E0;
@@ -384,24 +402,24 @@ void func_00393120(s32 *input_ptr) {
     flags = base[0x82];
 
     if ((flags & 1) == 0) {
-        value = *value_ptr;
+        level = *level_out;
     } else {
         if (base[0x14] != 0) {
-            value = *value_ptr;
-            if (value == 3) {
+            level = *level_out;
+            if (level == 3) {
                 goto evaluate;
             }
             base[0x82] = flags & 0xFE;
             func_0039F308();
         }
-        value = *value_ptr;
+        level = *level_out;
     }
 
 evaluate:
-    if (value == 0xD && D_001D5587_00393120 == 0) {
+    if (level == 0xD && D_001D5587_00393120 == 0) {
         output = 0x17;
     } else {
-        if (value != 3) {
+        if (level != 3) {
             return;
         }
         late_base = page + 0x26E0;
@@ -411,6 +429,6 @@ evaluate:
         }
         output = 6;
     }
-    *value_ptr = output;
+    *level_out = output;
 }
 /* localdecomp:end func_00393120 */

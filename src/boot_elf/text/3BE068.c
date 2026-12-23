@@ -323,31 +323,34 @@ extern s32 D_001D8CFC;
 extern s32 D_001D8CF8;
 extern s32 D_001DA268[];
 extern s8 D_001DA290[];
-void func_003BE068(s32 n, s32 *p, s32 v) {
+/* Sets the list of up to 10 scenes that func_003BE0F0 picks from, marks them all unused, and
+   records the list length and an index to leave out of the all-used test. */
+void func_003BE068(s32 count, s32 *scenes, s32 skip_index) {
     s32 i;
     for (i = 0; i < 10; i++) {
-        if (i < n) D_001DA268[i] = p[i];
+        if (i < count) D_001DA268[i] = scenes[i];
         else D_001DA268[i] = -1;
         D_001DA290[i] = 0;
         }
-    D_001D8CFC = v;
-    D_001D8CF8 = n;
+    D_001D8CFC = skip_index;
+    D_001D8CF8 = count;
 }
 /* localdecomp:end func_003BE068 */
 
 /* localdecomp:start func_003BE0C0 */
 extern s8 D_001DA299[];
 
+/* Clears the ten used marks of the scene list. */
 void func_003BE0C0(void) {
-    s32 var_v1;
-    s8 *var_v0;
+    s32 i;
+    s8 *used;
 
-    var_v1 = 9;
-    var_v0 = D_001DA299;
+    i = 9;
+    used = D_001DA299;
     do {
-        *var_v0 = 0;
-        var_v1 -= 1;
-        var_v0 -= 1;
-    } while (var_v1 >= 0);
+        *used = 0;
+        i -= 1;
+        used -= 1;
+    } while (i >= 0);
 }
 /* localdecomp:end func_003BE0C0 */

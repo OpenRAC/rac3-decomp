@@ -8,33 +8,35 @@ typedef void (*Fn_33CA98)(u8 *);
 
 
 /* localdecomp:start func_L01_0033E040 */
-void func_L01_0033E040(u8 *p)
+/* Fills a textured quad packet with defaults: a unit square's four corners, matching texture
+   coordinates, clamp 0 and the alpha word 0xFF9000000260. */
+void func_L01_0033E040(u8 *packet)
 {
-    *(unsigned long *)(p + 128) = 0xFF9000000260;
-    *(unsigned long *)(p + 112) = 0;
-    *(f32 *)(p + 80) = 0.0f;
-    *(f32 *)(p + 84) = 0.0f;
-    *(f32 *)(p + 88) = 1.0f;
-    *(f32 *)(p + 92) = 0.0f;
-    *(f32 *)(p + 96) = 0.0f;
-    *(f32 *)(p + 100) = 1.0f;
-    *(f32 *)(p + 104) = 1.0f;
-    *(f32 *)(p + 108) = 1.0f;
-    *(f32 *)(p + 8) = -1.0f;
-    *(f32 *)(p + 24) = 1.0f;
-    *(f32 *)(p + 40) = -1.0f;
-    *(f32 *)(p + 56) = 1.0f;
-    *(f32 *)(p + 4) = -1.0f;
-    *(f32 *)(p + 36) = 1.0f;
-    *(f32 *)(p + 52) = 1.0f;
-    *(f32 *)(p + 0) = 0.0f;
-    *(f32 *)(p + 16) = 0.0f;
-    *(f32 *)(p + 32) = 0.0f;
-    *(f32 *)(p + 48) = 0.0f;
-    *(f32 *)(p + 12) = 1.0f;
-    *(f32 *)(p + 28) = 1.0f;
-    *(f32 *)(p + 20) = -1.0f;
-    *(f32 *)(p + 44) = 1.0f;
-    *(f32 *)(p + 60) = 1.0f;
+    *(unsigned long *)(packet + 128) = 0xFF9000000260;
+    *(unsigned long *)(packet + 112) = 0;
+    *(f32 *)(packet + 80) = 0.0f;
+    *(f32 *)(packet + 84) = 0.0f;
+    *(f32 *)(packet + 88) = 1.0f;
+    *(f32 *)(packet + 92) = 0.0f;
+    *(f32 *)(packet + 96) = 0.0f;
+    *(f32 *)(packet + 100) = 1.0f;
+    *(f32 *)(packet + 104) = 1.0f;
+    *(f32 *)(packet + 108) = 1.0f;
+    *(f32 *)(packet + 8) = -1.0f;
+    *(f32 *)(packet + 24) = 1.0f;
+    *(f32 *)(packet + 40) = -1.0f;
+    *(f32 *)(packet + 56) = 1.0f;
+    *(f32 *)(packet + 4) = -1.0f;
+    *(f32 *)(packet + 36) = 1.0f;
+    *(f32 *)(packet + 52) = 1.0f;
+    *(f32 *)(packet + 0) = 0.0f;
+    *(f32 *)(packet + 16) = 0.0f;
+    *(f32 *)(packet + 32) = 0.0f;
+    *(f32 *)(packet + 48) = 0.0f;
+    *(f32 *)(packet + 12) = 1.0f;
+    *(f32 *)(packet + 28) = 1.0f;
+    *(f32 *)(packet + 20) = -1.0f;
+    *(f32 *)(packet + 44) = 1.0f;
+    *(f32 *)(packet + 60) = 1.0f;
 }
 /* localdecomp:end func_L01_0033E040 */

@@ -9,19 +9,21 @@ extern void func_0038D890(void *, void *, void *, f32);
 extern void func_0038CE90(void *, void *, void *);
 extern void func_0038CE20(f32 *, void *, f32);
 
-void func_L39_005FFB78(u8 *o, f32 *out, void *v, f32 x, f32 unused_f13, f32 y) {
-    f32 sp[4];
-    f32 d;
+/* Writes to out the direction from v to the object's point at +0x12B0, limited to an angle of y
+   radians from its axis at +0x3B0, with length x. */
+void func_L39_005FFB78(u8 *hero, f32 *out, void *from, f32 length, f32 unused_f13, f32 max_angle) {
+    f32 axis[4];
+    f32 cos_angle;
 
-    vec_sub_ba(out, o + 0x12B0, v);
+    vec_sub_ba(out, hero + 0x12B0, from);
     func_0038CF68(out, out, 1.0f);
-    d = func_0038CE68(out, o + 0x3B0);
-    if (d < func_0038D098(y)) {
-        func_0038CE90(sp, out, o + 0x3B0);
-        func_0038D890(out, o + 0x3B0, sp, y);
-        func_0038CF68(out, out, x);
+    cos_angle = func_0038CE68(out, hero + 0x3B0);
+    if (cos_angle < func_0038D098(max_angle)) {
+        func_0038CE90(axis, out, hero + 0x3B0);
+        func_0038D890(out, hero + 0x3B0, axis, max_angle);
+        func_0038CF68(out, out, length);
     } else {
-        func_0038CE20(out, out, x);
+        func_0038CE20(out, out, length);
     }
 }
 /* localdecomp:end func_L39_005FFB78 */

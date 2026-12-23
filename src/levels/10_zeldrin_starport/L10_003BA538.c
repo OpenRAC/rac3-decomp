@@ -66,40 +66,43 @@ extern s32 func_00382468(s32);
 extern f32 func_003824E0(f32, f32);
 extern s32 func_00382498(s32, s32);
 
-void func_L10_003BA538(u8 *m) {
-    V_3BA538 *v = *(V_3BA538 **)(m + 0x68);
-    u8 *e;
-    s32 h;
-    f32 f;
-    f32 r;
-    s32 n;
+/* Alarm ambience during the escape: keeps a looping sound, pulses a red fog and now and then
+   shakes the camera (probably) with a rumble. In state 2 it applies the stored fog setting
+   instead. It goes quiet when the moby is triggered or the escape is not under way. */
+void func_L10_003BA538(u8 *moby) {
+    V_3BA538 *pvars = *(V_3BA538 **)(moby + 0x68);
+    u8 *slot;
+    s32 sound_slot;
+    f32 pulse;
+    f32 shake_strength;
+    s32 shake_frames;
 
-    if (func_L01_00456250(m) != 0 || D_001426E0[2] == 0 || D_001426E0[0x7A] != 0) {
-        h = v->sound;
-        if (h != -1) {
-            e = D_001A30B0 + (h << 7);
-            if (*(u8 **)(e + 0xDC) == m && e[0xD0] != 0) {
-                func_003A4F28(h);
+    if (func_L01_00456250(moby) != 0 || D_001426E0[2] == 0 || D_001426E0[0x7A] != 0) {
+        sound_slot = pvars->sound;
+        if (sound_slot != -1) {
+            slot = D_001A30B0 + (sound_slot << 7);
+            if (*(u8 **)(slot + 0xDC) == moby && slot[0xD0] != 0) {
+                func_003A4F28(sound_slot);
             }
         }
-        v->sound = -1;
-        func_L10_003BA8E0(m, 0);
+        pvars->sound = -1;
+        func_L10_003BA8E0(moby, 0);
         return;
     }
-    func_L10_003BA8E0(m, 1);
-    switch (m[0x20]) {
+    func_L10_003BA8E0(moby, 1);
+    switch (moby[0x20]) {
     case 0:
-        v->sound = -1;
-        func_L01_004450F0(m, 1, -1);
+        pvars->sound = -1;
+        func_L01_004450F0(moby, 1, -1);
         break;
     case 1:
-        if (func_L01_004561B8(m) != 0) {
-            m[0x95] = 1;
+        if (func_L01_004561B8(moby) != 0) {
+            moby[0x95] = 1;
         }
         {
-            s32 k = v->sound;
-            if (k == -1 || *(u8 **)((e = D_001A30B0 + (k << 7)) + 0xDC) != m || e[0xD0] == 0) {
-                v->sound = func_003A52A0(0, 4, m);
+            s32 k = pvars->sound;
+            if (k == -1 || *(u8 **)((slot = D_001A30B0 + (k << 7)) + 0xDC) != moby || slot[0xD0] == 0) {
+                pvars->sound = func_003A52A0(0, 4, moby);
             }
         }
         D_L10_001E6700.f250 = 0xF0;
@@ -107,39 +110,39 @@ void func_L10_003BA538(u8 *m) {
         D_L10_001E6700.f258 = 0x14;
         D_L10_001E6700.f22C = 20480.0f;
         D_L10_001E6700.f228 = 0.0f;
-        if (func_0038CAD0(&v->f1C) != 0) {
-            v->f1C = v->f10;
+        if (func_0038CAD0(&pvars->f1C) != 0) {
+            pvars->f1C = pvars->f10;
         }
-        f = func_0038D0B0((f32)v->f1C * 6.2831855f / (f32)v->f10) * 0.5f + 0.5f;
-        f = func_003C4088(1.0f - v->f14, 1.0f - v->f18, f * f) * 255.0f;
-        D_L10_001E6700.f238 = f;
-        D_L10_001E6700.f23C = f - 1.0f;
+        pulse = func_0038D0B0((f32)pvars->f1C * 6.2831855f / (f32)pvars->f10) * 0.5f + 0.5f;
+        pulse = func_003C4088(1.0f - pvars->f14, 1.0f - pvars->f18, pulse * pulse) * 255.0f;
+        D_L10_001E6700.f238 = pulse;
+        D_L10_001E6700.f23C = pulse - 1.0f;
         func_003873C0();
-        if (func_00382468(v->f0 - 1) == 0) {
-            r = func_003824E0(v->f4 * 0.25f, v->f4);
-            n = (func_00382498(v->f8 >> 2, v->f8) * 5 + 2) / 6;
-            func_003A52A0(1, 0x110, m);
+        if (func_00382468(pvars->f0 - 1) == 0) {
+            shake_strength = func_003824E0(pvars->f4 * 0.25f, pvars->f4);
+            shake_frames = (func_00382498(pvars->f8 >> 2, pvars->f8) * 5 + 2) / 6;
+            func_003A52A0(1, 0x110, moby);
             switch (func_00382468(3)) {
             case 0:
-                D_L10_001E1BC0.f20 = r;
-                D_L10_001E1BC0.f28 = n;
+                D_L10_001E1BC0.f20 = shake_strength;
+                D_L10_001E1BC0.f28 = shake_frames;
                 D_L10_001E1BC0.f2C = 0;
                 break;
             case 1:
-                D_L10_001E1BC0.f30 = r;
-                D_L10_001E1BC0.f38 = n;
+                D_L10_001E1BC0.f30 = shake_strength;
+                D_L10_001E1BC0.f38 = shake_frames;
                 D_L10_001E1BC0.f2C = 0;
                 break;
             case 2:
-                D_L10_001E1BC0.f40 = r * 0.3f;
-                D_L10_001E1BC0.f48 = n;
+                D_L10_001E1BC0.f40 = shake_strength * 0.3f;
+                D_L10_001E1BC0.f48 = shake_frames;
                 D_L10_001E1BC0.f2C = 0;
                 break;
             }
         }
         break;
     case 2:
-        if (func_L01_004561B8(m) != 0) {
+        if (func_L01_004561B8(moby) != 0) {
     //P{
             D_L10_001E6700.f250 = D_L10_001DECE4;
             D_L10_001E6700.f254 = D_L10_001DECE5;
@@ -156,12 +159,14 @@ void func_L10_003BA538(u8 *m) {
 /* localdecomp:end func_L10_003BA538 */
 
 /* localdecomp:start func_L10_003BA8E0 */
-void func_L10_003BA8E0(void *arg0, s32 arg1) {
-    void *temp_v1;
+/* If the word at pvars+0x20 is positive, sets the word at pvars+0x80 to 0 when active is 1 and
+   to 1 when active is 0. */
+void func_L10_003BA8E0(void *moby, s32 active) {
+    void *pvars;
 
-    temp_v1 = *(void **)((u8 *)arg0 + 0x68);
-    if ((*(s32 *)((u8 *)temp_v1 + 0x20)) > 0) {
-        *(s32 *)((u8 *)temp_v1 + 0x80) = (s32) (arg1 ^ 1);
+    pvars = *(void **)((u8 *)moby + 0x68);
+    if ((*(s32 *)((u8 *)pvars + 0x20)) > 0) {
+        *(s32 *)((u8 *)pvars + 0x80) = (s32) (active ^ 1);
     }
 }
 /* localdecomp:end func_L10_003BA8E0 */

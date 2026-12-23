@@ -79,57 +79,58 @@ extern s32 *func_L39_0066C2B8(void);
 extern s32 func_L39_0066C280(s32, void *, s32, void *, void *);
 extern s32 func_L39_0066C1F0(s32);
 
-/* ball_bot_spawner_net_think: Think callback of the Ball Bot spawner (class 0x19F6). State 1 looks for a target (target_find, skipping players in the vehicle class 0x107E) and, when it has one, asks for a Ball Bot (func_L40_003EBBE0) and sends a type-1 message; state 2 counts the frames until the next try (5/6 of the delay in pVar +0x1CC).
- * @param a0 the spawner moby.
- */
+/* Think callback of the Ball Bot spawner (class 0x19F6). State 1 looks for a target
+   (target_find, skipping players in the vehicle class 0x107E) and, when it has one, asks for a
+   Ball Bot (func_L40_003EBBE0) and sends a type-1 message; state 2 counts the frames until the
+   next try (5/6 of the delay in pvar +0x1CC). */
 void func_L40_003D9160(u8 *moby) {
     u8 *pvar;
-    s32 w;
-    s32 id;
-    u8 *t;
-    u8 *e;
-    u8 *x;
-    s32 *n;
-    s32 v;
+    s32 guber_uid;
+    s32 target_id;
+    u8 *bot;
+    u8 *target_hero;
+    u8 *vehicle;
+    s32 *msg;
+    s32 bot_uid;
     f32 buf[4] __attribute__((aligned(16)));
 
     pvar = *(u8 **)(moby + 0x68);
-    w = **(s32 **)(moby + 0x90);
+    guber_uid = **(s32 **)(moby + 0x90);
     switch (*(s32 *)(pvar + 0x1B4)) {
     case 0:
         *(s32 *)(pvar + 0x1B4) = 1;
         break;
     case 1:
-        t = *(u8 **)(pvar + 0x1A8);
-        id = -1;
-        if (t == 0 || t[0x31] == 0 || *(s16 *)(*(u8 **)(t + 0x1C) + 0xAA) != 0x109A) {
-            id = -1;
+        bot = *(u8 **)(pvar + 0x1A8);
+        target_id = -1;
+        if (bot == 0 || bot[0x31] == 0 || *(s16 *)(*(u8 **)(bot + 0x1C) + 0xAA) != 0x109A) {
+            target_id = -1;
             if (++*(s32 *)(pvar + 0x1D4) >= 9) {
-                id = func_L40_0053E1A8(moby, ((S_003D9160 *)D_L40_0035746C[0])->a[*(s32 *)(pvar + 0x1A0)], 0,
+                target_id = func_L40_0053E1A8(moby, ((S_003D9160 *)D_L40_0035746C[0])->a[*(s32 *)(pvar + 0x1A0)], 0,
                                        *(f32 *)(pvar + 0x1C8), -1.0f, 10.0f, 0);
-                if (id == -1) {
+                if (target_id == -1) {
                     return;
                 }
-                e = func_L39_0061D1D8(id);
-                if (e != 0 && (e[3] & 0xF) == 0 && (x = *(u8 **)(e + 0x2528)) != 0 &&
-                    *(s16 *)(*(u8 **)(x + 0x2D0) + 0xAA) == 0x107E) {
-                    id = -1;
+                target_hero = func_L39_0061D1D8(target_id);
+                if (target_hero != 0 && (target_hero[3] & 0xF) == 0 && (vehicle = *(u8 **)(target_hero + 0x2528)) != 0 &&
+                    *(s16 *)(*(u8 **)(vehicle + 0x2D0) + 0xAA) == 0x107E) {
+                    target_id = -1;
                 }
-                if (id == -1) {
+                if (target_id == -1) {
                     return;
                 }
                 *(s32 *)(pvar + 0x1D4) = 0;
             }
         }
-        if (id != -1) {
+        if (target_id != -1) {
             func_003C2F58(moby, 0, buf);
-            v = func_L40_003EBBE0(buf, *(s32 *)(pvar + 0x1A0), *(s32 *)(pvar + 0x1D0), -1);
+            bot_uid = func_L40_003EBBE0(buf, *(s32 *)(pvar + 0x1A0), *(s32 *)(pvar + 0x1D0), -1);
             *(s32 *)(pvar + 0x1B8) = 0;
             *(s32 *)(pvar + 0x1B4) = 2;
-            *(s32 *)(pvar + 0x1AC) = v;
-            n = func_L39_0066C2B8();
-            if (n != 0) {
-                *n = func_L39_0066C280(1, (void *)w, *(s32 *)(D_1A5CD0 + 0x128) + 500, 0, n);
+            *(s32 *)(pvar + 0x1AC) = bot_uid;
+            msg = func_L39_0066C2B8();
+            if (msg != 0) {
+                *msg = func_L39_0066C280(1, (void *)guber_uid, *(s32 *)(D_1A5CD0 + 0x128) + 500, 0, msg);
             }
         }
         break;
@@ -162,17 +163,14 @@ extern void func_L40_003D8FB0(s32 a0, u8 *a1);
 extern f32 func_L01_0040E548(void *, void *);
 extern void func_L01_004472C0(void *);
 
-/* ball_bot_spawner_tick: One frame of a Ball Bot spawner, called by ball_bot_spawner_net_update.
- * In state 0 it adds the spawner to the target registry (with the team of its slot), fills its target variables (health from pVar +0x1C4) and starts state 1.
- * Then it takes hits (func_L40_0053F850); when it died (result 4 or health at 0) and still has its guber, it sends the destroy message.
- * It then handles queued messages.
- * @param m the spawner moby.
- * @param r its pVar.
- * @param a2 its guber UID.
- */
+/* One frame of a Ball Bot spawner, called by ball_bot_spawner_net_update. In state 0 it adds the
+   spawner to the target registry (with the team of its slot), fills its target variables (health
+   from pvar +0x1C4) and starts state 1. Then it takes hits (func_L40_0053F850); when it died
+   (result 4 or health at 0) and still has its guber, it sends the destroy message. It then
+   handles queued messages. */
 void func_L40_003D9370(u8 *moby, u8 *pvar, s32 uid) {
     V_003D9370 pos;
-    s32 v;
+    s32 hit_result;
 
     if (moby[0x20] == 0) {
         func_L40_0053DAE8(uid, ((S_003D9370 *)D_L40_0035746C[0])->a[*(s32 *)(pvar + 0x1A0)]);
@@ -191,8 +189,8 @@ void func_L40_003D9370(u8 *moby, u8 *pvar, s32 uid) {
         *(f32 *)(moby + 0x18) = func_003C3D30(&pos, 0, 0, 0.5f);
         func_L01_004450F0(moby, 1, -1);
     }
-    v = func_L40_0053F850(moby, pvar + 0xE0, 0);
-    if (((v == 4 || *(f32 *)(pvar + 0x30) <= 0.0f) && func_L40_0053F018(moby) != 0) || *(f32 *)(pvar + 0x30) < 0.0f) {
+    hit_result = func_L40_0053F850(moby, pvar + 0xE0, 0);
+    if (((hit_result == 4 || *(f32 *)(pvar + 0x30) <= 0.0f) && func_L40_0053F018(moby) != 0) || *(f32 *)(pvar + 0x30) < 0.0f) {
         func_L39_0066C470(uid);
     }
     func_L40_003D8FB0(uid, moby);
@@ -215,22 +213,22 @@ extern s32 func_L01_004561B8(void *);
 extern void func_003C3A10(void *, s32, s32, s32);
 extern s32 func_L01_00454370(void *, void *);
 
-/* ball_bot_spawner_net_update: Guber update of the Ball Bot spawner: copies the team, runs ball_bot_spawner_tick, shuts the spawner down when its target state is 2 (dead), and plays the animation of its moby state (1 idle, 2 spawn, 3 hit).
- * @param a0 the spawner moby.
- */
+/* Guber update of the Ball Bot spawner: copies the team, runs ball_bot_spawner_tick, shuts the
+   spawner down when its target state is 2 (dead), and plays the animation of its moby state (1
+   idle, 2 spawn, 3 hit). */
 void func_L40_003D9530(u8 *moby) {
     u8 *pvar;
     u8 *guber;
-    s32 v;
+    s32 guber_uid;
 
     pvar = *(u8 **)(moby + 0x68);
     guber = *(u8 **)(moby + 0x90);
-    v = *(s32 *)guber;
+    guber_uid = *(s32 *)guber;
     *(s32 *)(guber + 0x18) = ((S_003D9530 *)D_L40_0035746C[0])->a[*(s32 *)(pvar + 0x1A0)];
-    func_L40_003D9370(moby, pvar, v);
+    func_L40_003D9370(moby, pvar, guber_uid);
     if (pvar[0x3E] == 2) {
         func_L40_0053F6E0(moby);
-        func_L39_0066C470(v);
+        func_L39_0066C470(guber_uid);
         *(s32 *)(moby + 0x98) = 0;
         *(u16 *)(moby + 0x34) = (*(u16 *)(moby + 0x34) | 0x41) & 0xEFFF;
         func_L39_005F2FF8(moby, 1);

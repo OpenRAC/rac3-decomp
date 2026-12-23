@@ -311,6 +311,9 @@ typedef struct { u8 p0[0x240]; s32 f240, f244, f248, f24C, f250, f254, f258; } S
 extern S_225980_3838C0 D_00225900_00388348;
 extern void func_0038D068();
 extern void func_003A97F8(s32, unsigned long);
+/* Appends the commands that start a frame's drawing to the DMA chain: the data at D_001421B0,
+   the draw environment at D_00142120, the view's scissor rectangle for both drawing contexts and
+   the view's fog color. */
 void func_00388348(void) {
     D_001DA050_00388348[0] = 0x30000013;
     D_001DA050_00388348[1] = (u32)D_001421B0;
@@ -338,6 +341,8 @@ void func_00388348(void) {
 
 extern unsigned long D_001CFEC8[];
 /* localdecomp:start func_00388518 */
+/* Writes the display registers of the GS (the chip's video output) from the three values at
+   D_001CFEC8, using the same framebuffer and display settings for both read circuits. */
 void func_00388518(void) {
     *(volatile unsigned long *)0x120000E0 = 0;
     *(volatile unsigned long *)0x12000000 = 0xFFA1;
@@ -354,12 +359,14 @@ void func_00388518(void) {
 extern void func_00392820(s32, s32, s32, s32);
 extern void func_003A97F8(s32, unsigned long);
 extern void func_00392C48(s32, s32);
-void func_00388590(s32 a0, s32 a1) {
-    s32 n = a0 + a1;
-    if (n > 16) {
-        n = 16;
+/* Redirects drawing to an offscreen texture of 2^width_log2 by 2^height_log2 pixels at the top
+   of video memory, then draws over a 256 by 256 area, probably to clear it. */
+void func_00388590(s32 width_log2, s32 height_log2) {
+    s32 size_log2 = width_log2 + height_log2;
+    if (size_log2 > 16) {
+        size_log2 = 16;
     }
-    func_00392820(a0, a1, ((0x3FF000 - (4 << n)) >> 13) << 13, 1);
+    func_00392820(width_log2, height_log2, ((0x3FF000 - (4 << size_log2)) >> 13) << 13, 1);
     func_003A97F8(0x47, 0x30000);
     func_003A97F8(0x42, 0x8000000044);
     func_00392C48(0x100, 0x100);

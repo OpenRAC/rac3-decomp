@@ -38,6 +38,8 @@ extern void func_L01_0050FE88(s32, s32);
 extern s32 func_L04_004EFEC0(s32);
 extern void func_003C4BB0(void *, f32);
 
+/* Ground movement checks for the standing hero: changes to the state for a button press, stick
+   movement or sliding speed, and otherwise picks the idle state and animation. */
 void func_L04_00512970(void) {
     D_1A4BE0.reset = 0;
     func_L01_004EE850(0, 1.0f);
@@ -51,12 +53,12 @@ void func_L04_00512970(void) {
         if (D_1A4BE0.flag_1474 != 0 || D_1A4BE0.flag_25ea != 0) {
             func_L04_0050CB28(2, 1);
         } else {
-            s32 amount;
+            s32 blend_frames;
             if (!func_L04_0050CB28(2, 0)) return;
             D_1A4BE0.frame = 1;
-            amount = 7;
-            if (D_1A4BE0.level_46c > 4) amount = 12;
-            func_L01_0050FB40(4, D_L04_001DBCB4, (f32)amount);
+            blend_frames = 7;
+            if (D_1A4BE0.level_46c > 4) blend_frames = 12;
+            func_L01_0050FB40(4, D_L04_001DBCB4, (f32)blend_frames);
             D_1A4BE0.flag_3ee = 1;
         }
         return;

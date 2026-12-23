@@ -17,6 +17,8 @@ extern s32 D_L01_001DD158;
 extern s32 D_L01_001DD15C;
 extern s32 D_L01_001E18F4;
 
+/* Resets the state of the four lightning arcs: their rebuild countdowns, widths, overall opacity
+   and two timers. */
 void func_L01_00340248(void) {
     s32 i;
     s32 two = 2;
@@ -56,6 +58,9 @@ __asm__(".extern D_L01_001DD154_003402E8, 4");
  * 0040F1D0 = fe_func_0038D890, 00443A18 = func_L01_00443A18; D_00278E10 = D_L01_00278E20-16); the short-loop
  * branch stays a raw .word so ee-as can't pad it. */
 #if 0 /* C version (34 diffs) */
+/* Animates the four five-point lightning arcs around the moby. When an arc's countdown expires
+   it is rebuilt as a new random zigzag starting at the moby; on other frames its segments are
+   jittered and it is re-anchored there. */
 void func_L01_003402E8(u8 *self) {
     extern f32 func_003824E0(f32, f32);
     extern void func_00382580(void *, f32, f32);

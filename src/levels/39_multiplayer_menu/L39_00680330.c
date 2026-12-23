@@ -47,15 +47,15 @@ void func_L39_00680330(void *self, s32 alignment) {
  */
 typedef struct {
     char _p0[0x68];
-    s32 f68;
-    s32 f6C;
-    s32 f70;
+    s32 label_id;
+    s32 separator_id;
+    s32 value_id;
 } S_680390;
 
 /* from rac4-decomp's func_L00_0053BEF0 */
 void func_L39_00680390(S_680390 *self) {
-    self->f68 = -1;
-    self->f6C = -1;
-    self->f70 = -1;
+    self->label_id = -1;
+    self->separator_id = -1;
+    self->value_id = -1;
 }
 /* localdecomp:end func_L39_00680390 */

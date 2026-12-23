@@ -16,38 +16,41 @@ extern void func_L01_004AA7E8(void *, s32);
 extern void func_L01_004450F0(void *, s32, s32);
 extern void func_L01_0046B458(void *, s32, s32, s32, s32, void *, s32, f32, f32, f32);
 
-u8 *func_L20_003E56D8(u8 *a0, u8 *a1, u8 *a2, u8 a3, s32 a4) {
-    u8 *m;
-    u8 *d;
-    u8 *p;
-    u128_t q;
+/* Spawns a boss beam (class 0x1CC1) for `owner` at `start` pointing along `dir`, carrying the
+   given damage and damage flags and living for 17 frames, with a sparkle at its start. Returns
+   the moby, or 0 if none was free. */
+u8 *func_L20_003E56D8(u8 *owner, u8 *start, u8 *dir, u8 damage, s32 damage_flags) {
+    u8 *moby;
+    u8 *pvars;
+    u8 *start_copy;
+    u128_t start_quad;
 
-    m = func_003C24B0(0x1CC1, 0x40);
-    if (m != 0) {
-        *(u8 **)(m + 0xB8) = a0;
-        m[0x31] = 1;
-        *(s16 *)(m + 0x32) = 0xFF;
-        m[0x30] = 0xFF;
-        d = *(u8 **)(m + 0x68);
-        q = *(u128_t *)a1;
-        p = d + 0x10;
-        *(u128_t *)(m + 0x10) = q;
-        *(u128_t *)p = q;
-        *(u128_t *)d = *(u128_t *)a2;
-        *(f32 *)(m + 0xF8) = func_0038D160(*(f32 *)a2, *(f32 *)(a2 + 4));
-        *(f32 *)(m + 0xF4) = -func_0038D160(func_0038CED8(a2), *(f32 *)(a2 + 8));
-        *(f32 *)(d + 0x2C) = 0.5f;
-        d[0x24] = a3;
-        *(s32 *)(d + 0x20) = a4;
-        d[0x25] = 17;
-        *(s32 *)(d + 0x34) = 0;
-        *(s32 *)(d + 0x30) = 0;
-        *(s32 *)(m + 0x98) = 0;
-        *(u16 *)(m + 0x34) = (*(u16 *)(m + 0x34) | 0x41) & 0xEFFF;
-        func_L01_004AA7E8(m, 1);
-        func_L01_004450F0(m, 1, -1);
-        func_L01_0046B458(p, 8, 0x3F00005F, 0, 2, D_L20_001D66B0, 0, 2.0f, 3.0f, 0.0f);
+    moby = func_003C24B0(0x1CC1, 0x40);
+    if (moby != 0) {
+        *(u8 **)(moby + 0xB8) = owner;
+        moby[0x31] = 1;
+        *(s16 *)(moby + 0x32) = 0xFF;
+        moby[0x30] = 0xFF;
+        pvars = *(u8 **)(moby + 0x68);
+        start_quad = *(u128_t *)start;
+        start_copy = pvars + 0x10;
+        *(u128_t *)(moby + 0x10) = start_quad;
+        *(u128_t *)start_copy = start_quad;
+        *(u128_t *)pvars = *(u128_t *)dir;
+        *(f32 *)(moby + 0xF8) = func_0038D160(*(f32 *)dir, *(f32 *)(dir + 4));
+        *(f32 *)(moby + 0xF4) = -func_0038D160(func_0038CED8(dir), *(f32 *)(dir + 8));
+        *(f32 *)(pvars + 0x2C) = 0.5f;
+        pvars[0x24] = damage;
+        *(s32 *)(pvars + 0x20) = damage_flags;
+        pvars[0x25] = 17;
+        *(s32 *)(pvars + 0x34) = 0;
+        *(s32 *)(pvars + 0x30) = 0;
+        *(s32 *)(moby + 0x98) = 0;
+        *(u16 *)(moby + 0x34) = (*(u16 *)(moby + 0x34) | 0x41) & 0xEFFF;
+        func_L01_004AA7E8(moby, 1);
+        func_L01_004450F0(moby, 1, -1);
+        func_L01_0046B458(start_copy, 8, 0x3F00005F, 0, 2, D_L20_001D66B0, 0, 2.0f, 3.0f, 0.0f);
     }
-    return m;
+    return moby;
 }
 /* localdecomp:end func_L20_003E56D8 */

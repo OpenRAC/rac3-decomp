@@ -19,10 +19,12 @@ extern void func_003C1058();
 extern void func_003A6B90_003C1848(void *);
 extern void func_003A7EF8(void *);
 extern void func_003A8850_003C1848();
-void func_003C1848(u8 *p) {
-    if (p[0x95] < 11) return;
-    func_003A6B90_003C1848(p);
-    func_003A7EF8(p);
+/* Once the byte at +0x95 of the argument reaches 11, runs func_003A6B90 and func_003A7EF8 on it
+   and then func_003A8850. */
+void func_003C1848(u8 *moby) {
+    if (moby[0x95] < 11) return;
+    func_003A6B90_003C1848(moby);
+    func_003A7EF8(moby);
     func_003A8850_003C1848();
 }
 /* localdecomp:end func_003C1848 */
@@ -36,21 +38,23 @@ extern void func_0038E530(s32);
 extern void func_00389620();
 extern void func_00389750();
 extern void func_0038EBC8_003C1890(f32, f32, s32, u8 *, s32, f32, f32, s32, s32, unsigned long, f32, f32);
+/* While the D_002D2008 record is active (+0x51), draws its contents at +0x10 with an alpha that
+   fades as D_00225700's counter at +0x40 moves past its value at +0x34. */
 void func_003C1890(void) {
-    s32 v;
-    u8 *s;
-    S_3BBFC8 *g;
+    s32 alpha;
+    u8 *record;
+    S_3BBFC8 *state;
     func_003BCEB0();
-    s = D_002D2008;
-    if (s[0x51] != 0) {
+    record = D_002D2008;
+    if (record[0x51] != 0) {
         func_0038E530(1);
         func_00389620(1);
-        g = &D_00225700_003C1890;
-        v = 0xE0 - (g->h40 - g->f34) * 3;
-        if (v < 0) v = 0;
-        if (v > 0xC0) v = 0xC0;
-        if (v > 0) {
-            func_0038EBC8_003C1890(70.0f, (f32)(*(s32 *)0x1D4BC4 - 0x5A), (v << 24) | 0xC37A33, s + 0x10, -1, 1.5f, 1.5f, 0, 1, (unsigned long)(s32)0x80000000, 2.0f, 2.0f);
+        state = &D_00225700_003C1890;
+        alpha = 0xE0 - (state->h40 - state->f34) * 3;
+        if (alpha < 0) alpha = 0;
+        if (alpha > 0xC0) alpha = 0xC0;
+        if (alpha > 0) {
+            func_0038EBC8_003C1890(70.0f, (f32)(*(s32 *)0x1D4BC4 - 0x5A), (alpha << 24) | 0xC37A33, record + 0x10, -1, 1.5f, 1.5f, 0, 1, (unsigned long)(s32)0x80000000, 2.0f, 2.0f);
         }
         func_00389750();
     }
@@ -60,6 +64,8 @@ void func_003C1890(void) {
 /* localdecomp:start func_003C1980 */
 extern s16 D_0016C5AC[];
  
+/* Calls func_003BE2F8, func_003BCB20 and func_003C1058 in turn, then sets the flag D_0016C5AC to
+   1. */
 void func_003C1980(void) {
     func_003BE2F8();
     func_003BCB20();
@@ -82,22 +88,26 @@ extern S_BC0F0b D_001A4BE0[];
 typedef struct { s32 f0; s32 f4; } S_003C19B8;
 __asm__(".extern D_001D4B48_003C19B8, 16");
 extern S_003C19B8 D_001D4B48_003C19B8;
-s32 func_003C19B8(s32 arg0, s32 arg1) {
-    S_BC0F0 *p = D_002D2060;
-    S_BC0F0b *q;
-    func_0011B754(p->n0, func_003823D0(0x1645));
-    func_0011B754(p->n1, func_003823D0(0x1646));
-    func_0011B754(p->n2, func_003823D0(0xF07));
-    p->f30 = 0;
-    q = D_001A4BE0;
-    p->f34 = q->f1B14;
-    p->f38 = q->f1B1C;
-    p->f3C = q->f1B18;
-    p->f40 = arg1;
-    if (arg1 != 0 && q->f1AF8 != 0) {
-        p->f40 = 0;
+/* Sets up the panel state at D_002D2060, probably an end-of-challenge results screen: loads its
+   three label strings and copies the time and two totals from the hero data. title is the panel
+   image index; show_tally selects the full results panel rather than the emblem animation.
+   Returns 1. */
+s32 func_003C19B8(s32 title, s32 show_tally) {
+    S_BC0F0 *screen = D_002D2060;
+    S_BC0F0b *hero_data;
+    func_0011B754(screen->n0, func_003823D0(0x1645));
+    func_0011B754(screen->n1, func_003823D0(0x1646));
+    func_0011B754(screen->n2, func_003823D0(0xF07));
+    screen->f30 = 0;
+    hero_data = D_001A4BE0;
+    screen->f34 = hero_data->f1B14;
+    screen->f38 = hero_data->f1B1C;
+    screen->f3C = hero_data->f1B18;
+    screen->f40 = show_tally;
+    if (show_tally != 0 && hero_data->f1AF8 != 0) {
+        screen->f40 = 0;
     }
-    D_002D2060->f44 = arg0;
+    D_002D2060->f44 = title;
     D_002D2060->f60 = 0;
     func_003BBDC0(0, 0);
     if (D_002D2060->f40 == 0) {
@@ -128,6 +138,8 @@ extern void func_003BBD20();
 extern s32 func_003BE6B8(void);
 extern void func_003BBCA8(s32, f32);
 extern f32 func_0038DE98(f32, f32);
+/* Advances the panel at D_002D2060 by one tick through its fade-in, hold, counting and fade-out
+   phases (the phase is at +0x48, its countdown at +0x4C). Returns 1 when the panel has finished. */
 s32 func_003C1AE0(void) {
     s32 done = 0;
 
@@ -167,6 +179,7 @@ s32 func_003C1AE0(void) {
                 ((T_3C1AE0 *)D_002D2060)->f48 = 4;
                 ((T_3C1AE0 *)D_002D2060)->f4C = 100;
             }
+            /* Probably a button press that cuts the wait short. */
             if (*(u32 *)(D_001D52FC + 0x1C4) & 0x40) {
                 ((T_3C1AE0 *)D_002D2060)->f4C = 0;
             }

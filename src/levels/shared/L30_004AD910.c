@@ -11,7 +11,9 @@ extern s32 D_001DBBD4;
 extern s32 func_L01_004E9238(s32 a);
 extern s32 func_L01_004DFD60(void);
 
-s32 func_L30_004AD910(s32 a0) {
+/* Returns the animation sequence the hero should idle in: depends on the body kind, the weapon
+   held (only when allow_weapon is set), low health, and the byte at hero+0x1474. */
+s32 func_L30_004AD910(s32 allow_weapon) {
     switch (D_001A4BE0[0x25E4]) {
     case 3:
         return 1;
@@ -20,9 +22,9 @@ s32 func_L30_004AD910(s32 a0) {
     case 5:
         return 1;
     }
-    if (a0 != 0 && D_001A4BE0[0x25EB] != 0 && *(s16 *)(D_001A4BE0 + 0x2874) == 0) {
-        s32 idx = func_L01_004E9238(0);
-        return ((Entry_4AD910 *)(D_L30_002C3E80 + D_001425C0[idx] * 0xF0))->anim;
+    if (allow_weapon != 0 && D_001A4BE0[0x25EB] != 0 && *(s16 *)(D_001A4BE0 + 0x2874) == 0) {
+        s32 item = func_L01_004E9238(0);
+        return ((Entry_4AD910 *)(D_L30_002C3E80 + D_001425C0[item] * 0xF0))->anim;
     }
     if (func_L01_004DFD60() == 0)
         return D_001A4BE0[0x1474] != 0 ? 0x55 : 0;

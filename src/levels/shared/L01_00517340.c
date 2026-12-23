@@ -14,33 +14,36 @@ extern s32 D_L01_001DC0B8;
 extern u8 func_L01_00519C98[];
 extern u8 D_L01_0026DFA8[];
 
-s32 func_L01_00517340(s32 arg0, s32 a1, s32 a2, s32 a3, s32 a4) {
-    s32 *base;
-    s32 (*cb)(void *, s32, s32, s32, s32);
-    s32 r;
-    s32 t;
-    void *p;
-    S_003E2618 *q;
+/* Finds a GUI element by id and passes four values to its type's handler from the table
+   D_L01_0026DFA8; callers pass color words, probably one per corner. Returns the handler's
+   result, 0 without element or handler. */
+s32 func_L01_00517340(s32 element_id, s32 value0, s32 value1, s32 value2, s32 value3) {
+    s32 *ready_manager;
+    s32 (*handler)(void *, s32, s32, s32, s32);
+    s32 result;
+    s32 element_type;
+    void *element;
+    S_003E2618 *manager;
 
-    r = 0;
-    q = &D_L01_001E15E0_00517340;
-    if (q->f4 != 0) {
-        base = (s32 *)q;
+    result = 0;
+    manager = &D_L01_001E15E0_00517340;
+    if (manager->f4 != 0) {
+        ready_manager = (s32 *)manager;
     } else {
-        base = (s32 *)func_L01_00515BD0(q);
+        ready_manager = (s32 *)func_L01_00515BD0(manager);
     }
-    p = (void *)func_L01_00515340(func_L01_00515E00(base), arg0);
-    if ((p == 0) || ((*(s32 (**)(void *, s32))((u8 *)(*(void **)((u8 *)p + 8)) + 0x10))(p, D_L01_001DC0B8) == 0)) {
-        p = 0;
+    element = (void *)func_L01_00515340(func_L01_00515E00(ready_manager), element_id);
+    if ((element == 0) || ((*(s32 (**)(void *, s32))((u8 *)(*(void **)((u8 *)element + 8)) + 0x10))(element, D_L01_001DC0B8) == 0)) {
+        element = 0;
     }
-    if (p != 0) {
-        t = (*(s32 (**)(void *))((u8 *)(*(void **)((u8 *)p + 8)) + 0xC))(p);
-        cb = (void *)((void *(*)(void *, s32))func_L01_00519C98)(D_L01_0026DFA8, t);
-        if (cb != 0) {
-            r = cb(p, a1, a2, a3, a4);
+    if (element != 0) {
+        element_type = (*(s32 (**)(void *))((u8 *)(*(void **)((u8 *)element + 8)) + 0xC))(element);
+        handler = (void *)((void *(*)(void *, s32))func_L01_00519C98)(D_L01_0026DFA8, element_type);
+        if (handler != 0) {
+            result = handler(element, value0, value1, value2, value3);
         }
     }
-    return r;
+    return result;
 }
 /* localdecomp:end func_L01_00517340 */
 
@@ -54,33 +57,35 @@ extern s32 D_L01_001DC0B8;
 extern u8 func_L01_00519D18_00517448[];
 extern S_003E23C0 D_L01_001E15E0;
 extern u8 D_L01_0026DDB0[];
-s32 func_L01_00517448(s32 arg0, s32 a1, s32 a2) {
-    s32 *base;
-    s32 (*cb)(void *, s32, s32);
-    s32 r;
-    s32 t;
-    void *p;
-    S_003E23C0 *q;
+/* Finds a GUI element by id and passes two values to its type's handler from the table
+   D_L01_0026DDB0. Returns the handler's result, 0 without element or handler. */
+s32 func_L01_00517448(s32 element_id, s32 value0, s32 value1) {
+    s32 *ready_manager;
+    s32 (*handler)(void *, s32, s32);
+    s32 result;
+    s32 element_type;
+    void *element;
+    S_003E23C0 *manager;
 
-    r = 0;
-    q = &D_L01_001E15E0;
-    if (q->f4 != 0) {
-        base = (s32 *)q;
+    result = 0;
+    manager = &D_L01_001E15E0;
+    if (manager->f4 != 0) {
+        ready_manager = (s32 *)manager;
     } else {
-        base = (s32 *)func_003E6C08(q);
+        ready_manager = (s32 *)func_003E6C08(manager);
     }
-    p = (void *)func_003E6378(func_003E6DE8(base), arg0);
-    if ((p == 0) || ((*(s32 (**)(void *, s32))((u8 *)(*(void **)((u8 *)p + 8)) + 0x10))(p, D_L01_001DC0B8) == 0)) {
-        p = 0;
+    element = (void *)func_003E6378(func_003E6DE8(ready_manager), element_id);
+    if ((element == 0) || ((*(s32 (**)(void *, s32))((u8 *)(*(void **)((u8 *)element + 8)) + 0x10))(element, D_L01_001DC0B8) == 0)) {
+        element = 0;
     }
-    if (p != 0) {
-        t = (*(s32 (**)(void *))((u8 *)(*(void **)((u8 *)p + 8)) + 0xC))(p);
-        cb = (void *)((void *(*)(void *, s32))func_L01_00519D18_00517448)(D_L01_0026DDB0, t);
-        if (cb != 0) {
-            r = cb(p, a1, a2);
+    if (element != 0) {
+        element_type = (*(s32 (**)(void *))((u8 *)(*(void **)((u8 *)element + 8)) + 0xC))(element);
+        handler = (void *)((void *(*)(void *, s32))func_L01_00519D18_00517448)(D_L01_0026DDB0, element_type);
+        if (handler != 0) {
+            result = handler(element, value0, value1);
         }
     }
-    return r;
+    return result;
 }
 /* localdecomp:end func_L01_00517448 */
 
@@ -96,32 +101,34 @@ extern void *func_003E6C08();
 extern u8 func_L01_00519600[];
 extern s32 D_L01_001DC0B8;
 extern u8 D_L01_0026DA98[];
-s32 func_L01_00517538(s32 arg0, f32 fa, f32 fb) {
-    s32 *base;
-    s32 (*cb)(void *, f32, f32);
-    s32 r;
-    s32 t;
-    void *p;
-    S_003E1E50 *q;
+/* Sets a GUI element's width and height (screen fractions; text takes them as its scale) through
+   its type's handler. Returns the handler's result, 0 without element or handler. */
+s32 func_L01_00517538(s32 element_id, f32 width, f32 height) {
+    s32 *ready_manager;
+    s32 (*handler)(void *, f32, f32);
+    s32 result;
+    s32 element_type;
+    void *element;
+    S_003E1E50 *manager;
 
-    r = 0;
-    q = &(*(S_003E1E50 *)&D_L01_001E15E0);
-    if (q->f4 != 0) {
-        base = (s32 *)q;
+    result = 0;
+    manager = &(*(S_003E1E50 *)&D_L01_001E15E0);
+    if (manager->f4 != 0) {
+        ready_manager = (s32 *)manager;
     } else {
-        base = (s32 *)func_003E6C08(q);
+        ready_manager = (s32 *)func_003E6C08(manager);
     }
-    p = (void *)func_003E6378(func_003E6DE8(base), arg0);
-    if ((p == 0) || ((*(s32 (**)(void *, s32))((u8 *)(*(void **)((u8 *)p + 8)) + 0x10))(p, D_L01_001DC0B8) == 0)) {
-        p = 0;
+    element = (void *)func_003E6378(func_003E6DE8(ready_manager), element_id);
+    if ((element == 0) || ((*(s32 (**)(void *, s32))((u8 *)(*(void **)((u8 *)element + 8)) + 0x10))(element, D_L01_001DC0B8) == 0)) {
+        element = 0;
     }
-    if (p != 0) {
-        t = (*(s32 (**)(void *))((u8 *)(*(void **)((u8 *)p + 8)) + 0xC))(p);
-        cb = (void *)((void *(*)(void *, s32))func_L01_00519600)(D_L01_0026DA98, t);
-        if (cb != 0) {
-            r = cb(p, fa, fb);
+    if (element != 0) {
+        element_type = (*(s32 (**)(void *))((u8 *)(*(void **)((u8 *)element + 8)) + 0xC))(element);
+        handler = (void *)((void *(*)(void *, s32))func_L01_00519600)(D_L01_0026DA98, element_type);
+        if (handler != 0) {
+            result = handler(element, width, height);
         }
     }
-    return r;
+    return result;
 }
 /* localdecomp:end func_L01_00517538 */

@@ -10,44 +10,47 @@ __asm__(".extern D_L04_001DD518, 8");
 extern s32 D_L04_001DD518[2];
 extern s32 D_L04_001DD538[2];
 
-void func_L04_0035B430(void *a0, u8 *s) {
-    vu0_v4 a;
-    vu0_v4 b;
-    vu0_v4 c;
-    vu0_v4 d;
-    s32 r;
+/* Reports the beams that hit the gadget's sphere: clips the first beam, and the redirected one
+   when there is a relay, and registers each with its hit point and style. With a target moby it
+   also re-aims the redirect direction at it. */
+void func_L04_0035B430(void *moby, u8 *pvars) {
+    vu0_v4 start;
+    vu0_v4 end;
+    vu0_v4 entry;
+    vu0_v4 exit;
+    s32 sides;
 
-    *(vu0_q *)&a = *(vu0_q *)(s + 0x50);
-    if (*(s32 *)(s + 0xA0) == 1) {
-        *(vu0_q *)&b = *(vu0_q *)(s + 0x90);
+    *(vu0_q *)&start = *(vu0_q *)(pvars + 0x50);
+    if (*(s32 *)(pvars + 0xA0) == 1) {
+        *(vu0_q *)&end = *(vu0_q *)(pvars + 0x90);
     } else {
-        *(vu0_q *)&b = *(vu0_q *)(s + 0x60);
+        *(vu0_q *)&end = *(vu0_q *)(pvars + 0x60);
     }
-    r = func_L01_00367080(&a, &b, &c, &d);
-    if (r == 0 && *(s32 *)(s + 0x110) == 5) {
-        *(vu0_q *)&c = *(vu0_q *)(s + 0x60);
-        r = 1;
+    sides = func_L01_00367080(&start, &end, &entry, &exit);
+    if (sides == 0 && *(s32 *)(pvars + 0x110) == 5) {
+        *(vu0_q *)&entry = *(vu0_q *)(pvars + 0x60);
+        sides = 1;
     }
-    if (r != 0 && r != 2) {
-        func_L01_00367260(a0, 0, D_L04_001DD518[r], &a, &c, -1);
-        *(s32 *)s = 1;
+    if (sides != 0 && sides != 2) {
+        func_L01_00367260(moby, 0, D_L04_001DD518[sides], &start, &entry, -1);
+        *(s32 *)pvars = 1;
     }
-    if (*(s32 *)(s + 4) != 0) {
-        *(vu0_q *)&a = *(vu0_q *)(s + 0xB0);
-        if (*(s32 *)(s + 0x100) == 1) {
-            *(vu0_q *)&b = *(vu0_q *)(s + 0xF0);
+    if (*(s32 *)(pvars + 4) != 0) {
+        *(vu0_q *)&start = *(vu0_q *)(pvars + 0xB0);
+        if (*(s32 *)(pvars + 0x100) == 1) {
+            *(vu0_q *)&end = *(vu0_q *)(pvars + 0xF0);
         } else {
-            *(vu0_q *)&b = *(vu0_q *)(s + 0xC0);
+            *(vu0_q *)&end = *(vu0_q *)(pvars + 0xC0);
         }
-        r = func_L01_00367080(&a, &b, &c, &d);
-        if (r != 0 && r != 2) {
-            func_L01_00367260(a0, 2, D_L04_001DD538[r], &a, &c, -1);
-            *(s32 *)s = 1;
+        sides = func_L01_00367080(&start, &end, &entry, &exit);
+        if (sides != 0 && sides != 2) {
+            func_L01_00367260(moby, 2, D_L04_001DD538[sides], &start, &entry, -1);
+            *(s32 *)pvars = 1;
         }
-        if (*(s32 *)(s + 8) != 0) {
-            func_L04_00379CC0(*(u8 **)(s + 8), &b);
-            vec_sub_ab(s + 0x150, &b, &a);
-            func_0038CF68(s + 0x150, s + 0x150, 1.0f);
+        if (*(s32 *)(pvars + 8) != 0) {
+            func_L04_00379CC0(*(u8 **)(pvars + 8), &end);
+            vec_sub_ab(pvars + 0x150, &end, &start);
+            func_0038CF68(pvars + 0x150, pvars + 0x150, 1.0f);
         }
     }
 }
@@ -66,62 +69,65 @@ typedef union { u8 b[0x2600]; void *ptr[0x980]; } Hero_35B5D8;
 extern u8 D_001A4BE0[];
 extern s32 D_001D545C;
 
-void func_L04_0035B5D8(void *a0, u8 *s, vu0_v4 *out) {
-    vu0_v4 p0;
-    vu0_v4 p1;
-    vu0_v4 c;
-    vu0_v4 d;
-    vu0_v4 i0;
-    vu0_v4 i1;
-    vu0_v4 dir;
-    vu0_v4 e0;
-    vu0_v4 e1;
-    vu0_v4 m[3];
-    vu0_v4 save;
+/* Works out in out the point where the beam meets the gadget to be redirected: clips the beam to
+   the gadget's sphere and intersects it with the gadget's facing in the hero's frame. Without a
+   sphere hit it is the closest point of the beam to the gadget; level 11 uses the entry point. */
+void func_L04_0035B5D8(void *moby, u8 *pvars, vu0_v4 *out) {
+    vu0_v4 start;
+    vu0_v4 end;
+    vu0_v4 gadget_pos;
+    vu0_v4 gadget_dir;
+    vu0_v4 entry;
+    vu0_v4 exit;
+    vu0_v4 along;
+    vu0_v4 plane_a;
+    vu0_v4 plane_b;
+    vu0_v4 hero_axes[3];
+    vu0_v4 raw_entry;
     f32 t;
     s32 r;
 
-    *(vu0_q *)&p0 = *(vu0_q *)(s + 0x50);
-    if (*(s32 *)(s + 0xA0) == 1) {
-        *(vu0_q *)&p1 = *(vu0_q *)(s + 0x90);
+    *(vu0_q *)&start = *(vu0_q *)(pvars + 0x50);
+    if (*(s32 *)(pvars + 0xA0) == 1) {
+        *(vu0_q *)&end = *(vu0_q *)(pvars + 0x90);
     } else {
-        *(vu0_q *)&p1 = *(vu0_q *)(s + 0x60);
+        *(vu0_q *)&end = *(vu0_q *)(pvars + 0x60);
     }
-    func_L04_00377118(&c, &d);
-    func_L04_00377760(&d);
-    func_L01_0040EE50(m, (u8 *)((Hero_35B5D8 *)D_001A4BE0)->ptr[0x25C0 / 4] + 0xC0);
-    r = func_L01_00367080(&p0, &p1, &i0, &i1);
-    *(vu0_q *)&save = *(vu0_q *)&i0;
+    func_L04_00377118(&gadget_pos, &gadget_dir);
+    func_L04_00377760(&gadget_dir);
+    func_L01_0040EE50(hero_axes, (u8 *)((Hero_35B5D8 *)D_001A4BE0)->ptr[0x25C0 / 4] + 0xC0);
+    r = func_L01_00367080(&start, &end, &entry, &exit);
+    *(vu0_q *)&raw_entry = *(vu0_q *)&entry;
     if (r == 0) {
-        func_L01_00446630(out, &p0, &p1, &c);
+        func_L01_00446630(out, &start, &end, &gadget_pos);
         return;
     }
     if ((r ^ 1) & 1) {
-        *(vu0_q *)&i0 = *(vu0_q *)&p0;
+        *(vu0_q *)&entry = *(vu0_q *)&start;
     }
     if (!(r & 2)) {
-        *(vu0_q *)&i1 = *(vu0_q *)&p1;
+        *(vu0_q *)&exit = *(vu0_q *)&end;
     }
-    func_0038D000(&i0, &i0, m);
-    func_0038D000(&i1, &i1, m);
-    func_0038D000(&c, &c, m);
-    func_0038D000(&d, &d, m);
-    func_0038CE20(&e0, &d, -5.0f);
-    vec_add_ab(&e0, &e0, &c);
-    func_0038CE20(&e1, &d, 5.0f);
-    vec_add_ab(&e1, &e1, &c);
-    if (func_L04_00455C40(&i0, &i1, &e0, &e1, &t) != 0) {
-        vec_sub_ab(&dir, &i1, &i0);
-        func_0038CE20(out, &dir, t);
-        vec_add_ab(out, out, &i0);
+    func_0038D000(&entry, &entry, hero_axes);
+    func_0038D000(&exit, &exit, hero_axes);
+    func_0038D000(&gadget_pos, &gadget_pos, hero_axes);
+    func_0038D000(&gadget_dir, &gadget_dir, hero_axes);
+    func_0038CE20(&plane_a, &gadget_dir, -5.0f);
+    vec_add_ab(&plane_a, &plane_a, &gadget_pos);
+    func_0038CE20(&plane_b, &gadget_dir, 5.0f);
+    vec_add_ab(&plane_b, &plane_b, &gadget_pos);
+    if (func_L04_00455C40(&entry, &exit, &plane_a, &plane_b, &t) != 0) {
+        vec_sub_ab(&along, &exit, &entry);
+        func_0038CE20(out, &along, t);
+        vec_add_ab(out, out, &entry);
     } else if (t <= 0.0f) {
-        *(vu0_q *)out = *(vu0_q *)&i0;
+        *(vu0_q *)out = *(vu0_q *)&entry;
     } else {
-        *(vu0_q *)out = *(vu0_q *)&i1;
+        *(vu0_q *)out = *(vu0_q *)&exit;
     }
     func_0038D000(out, out, (u8 *)((Hero_35B5D8 *)D_001A4BE0)->ptr[0x25C0 / 4] + 0xC0);
     if (D_001D545C == 0xB) {
-        *(vu0_q *)out = *(vu0_q *)&save;
+        *(vu0_q *)out = *(vu0_q *)&raw_entry;
     }
 }
 /* localdecomp:end func_L04_0035B5D8 */
@@ -131,22 +137,24 @@ extern s32 func_L04_00377698(void *);
 extern f32 func_0038CF00(void *, void *);
 extern u8 D_001425C0[];
 
-s32 func_L04_0035B838(void *a0, u8 *s, s32 a2) {
-    vu0_v4 buf;
-    f32 lim;
+/* Returns 1 when the gadget is redirecting this emitter's beam (or force is set) and the relay
+   is more than 1.2 units from the redirect point, or there is no relay. */
+s32 func_L04_0035B838(void *moby, u8 *pvars, s32 force) {
+    vu0_v4 point;
+    f32 distance;
 
-    if (!((*(s32 *)(D_001A4BE0 + 0x25C4) == 1 || D_001425C0[0x1434] != 0) && func_L04_00377698(a0) != 0)) {
-        if (a2 == 0) {
+    if (!((*(s32 *)(D_001A4BE0 + 0x25C4) == 1 || D_001425C0[0x1434] != 0) && func_L04_00377698(moby) != 0)) {
+        if (force == 0) {
             return 0;
         }
     }
-    if (*(u8 **)(s + 4) != 0) {
-        func_L04_0035B5D8(a0, s, &buf);
-        lim = func_0038CF00(*(u8 **)(s + 4) + 0x10, &buf);
+    if (*(u8 **)(pvars + 4) != 0) {
+        func_L04_0035B5D8(moby, pvars, &point);
+        distance = func_0038CF00(*(u8 **)(pvars + 4) + 0x10, &point);
     } else {
-        lim = 2.4f;
+        distance = 2.4f;
     }
-    return 1.2f < lim;
+    return 1.2f < distance;
 }
 /* localdecomp:end func_L04_0035B838 */
 
@@ -166,39 +174,42 @@ extern void func_L04_004BB288(u32, f32);
 extern void func_L04_004BB2E0(u32, u128_35A960 *, u128_35A960 *);
 extern void func_L04_004BB3A8(u32);
 
-void func_L04_0035B908(s32 arg0, S_35A960 *p, S_35A960 *q, u32 *h) {
-    u128_35A960 v[2];
-    u32 n;
+/* Keeps the looping positional sound of one beam (its two halves p and q) along its visible
+   length: creates it when the line comes within 24 units of the camera, moves it, and frees it
+   when too far or both halves are off. */
+void func_L04_0035B908(s32 moby, S_35A960 *beam, S_35A960 *beam_after, u32 *handle) {
+    u128_35A960 ends[2];
+    u32 new_handle;
 
-    if (p->active == 1 || q->active == 1) {
-        if (p->active == 1) {
-            v[0] = p->a;
-            if (q->active == 1) {
-                v[1] = q->b;
+    if (beam->active == 1 || beam_after->active == 1) {
+        if (beam->active == 1) {
+            ends[0] = beam->a;
+            if (beam_after->active == 1) {
+                ends[1] = beam_after->b;
             } else {
-                v[1] = p->b;
+                ends[1] = beam->b;
             }
         } else {
-            v[0] = q->a;
-            v[1] = q->b;
+            ends[0] = beam_after->a;
+            ends[1] = beam_after->b;
         }
-        if (*h == 0xFFFFFFFF) {
-            if (func_L04_004BB4F8(&v[0], &v[1], 24.0f) == 0) {
-                n = func_L04_004BB268();
-                *h = n;
-                func_L04_004BB348(n, 0, arg0, 6455);
-                func_L04_004BB288(*h, 24.0f);
-                func_L04_004BB2E0(*h, &v[0], &v[1]);
+        if (*handle == 0xFFFFFFFF) {
+            if (func_L04_004BB4F8(&ends[0], &ends[1], 24.0f) == 0) {
+                new_handle = func_L04_004BB268();
+                *handle = new_handle;
+                func_L04_004BB348(new_handle, 0, moby, 6455);
+                func_L04_004BB288(*handle, 24.0f);
+                func_L04_004BB2E0(*handle, &ends[0], &ends[1]);
             }
-        } else if (func_L04_004BB4F8(&v[0], &v[1], 24.0f) == 0) {
-            func_L04_004BB2E0(*h, &v[0], &v[1]);
+        } else if (func_L04_004BB4F8(&ends[0], &ends[1], 24.0f) == 0) {
+            func_L04_004BB2E0(*handle, &ends[0], &ends[1]);
         } else {
-            func_L04_004BB3A8(*h);
-            *h = 0xFFFFFFFF;
+            func_L04_004BB3A8(*handle);
+            *handle = 0xFFFFFFFF;
         }
-    } else if (*h != 0xFFFFFFFF) {
-        func_L04_004BB3A8(*h);
-        *h = 0xFFFFFFFF;
+    } else if (*handle != 0xFFFFFFFF) {
+        func_L04_004BB3A8(*handle);
+        *handle = 0xFFFFFFFF;
     }
 }
 /* localdecomp:end func_L04_0035B908 */
@@ -231,70 +242,73 @@ typedef struct {
     P_35BA58 p[4];
 } S_35BA58;
 
-s32 func_L04_0035BA58(void *a0, S_35BA58 *s) {
-    s32 ok;
+/* Updates whether the emitter is on from its up to two switch mobys and returns it. A change
+   waits 30 frames; turning off also drops the relay moby and fades all four beams. With the
+   latch flag set the switches are forgotten after the first change. */
+s32 func_L04_0035BA58(void *moby, S_35BA58 *pvars) {
+    s32 all_triggered;
     s32 i;
-    s32 c;
+    s32 switch_a;
     s32 none;
-    P_35BA58 *p;
-    Q_35BA58 *q;
+    P_35BA58 *hit;
+    Q_35BA58 *beam;
     none = -1;
-    c = s->wC;
-    if (c == none && s->w10 == none) {
-        return s->w18;
+    switch_a = pvars->wC;
+    if (switch_a == none && pvars->w10 == none) {
+        return pvars->w18;
     }
-    ok = 1;
-    if (c != none && func_L01_00456250(D_L04_001DFD9C + (c << 8)) == 0) {
-        ok = 0;
+    all_triggered = 1;
+    if (switch_a != none && func_L01_00456250(D_L04_001DFD9C + (switch_a << 8)) == 0) {
+        all_triggered = 0;
     }
-    if (s->w10 != none && func_L01_00456250(D_L04_001DFD9C + (s->w10 << 8)) == 0) {
-        ok = 0;
+    if (pvars->w10 != none && func_L01_00456250(D_L04_001DFD9C + (pvars->w10 << 8)) == 0) {
+        all_triggered = 0;
     }
-    if (ok == s->w14) {
-        if (s->w18 != 0) {
-            if (s->w2C == 0) {
-                s->w2C = 30;
+    if (all_triggered == pvars->w14) {
+        if (pvars->w18 != 0) {
+            if (pvars->w2C == 0) {
+                pvars->w2C = 30;
             }
-            if (func_0038CAD0(&s->w2C) != 0) {
-                if (s->w4 != 0) {
-                    if (func_L04_003796E0(s->w4) != 0) {
-                        func_L01_0038B988_0035BA58(s->w4);
-                        s->w4 = 0;
+            if (func_0038CAD0(&pvars->w2C) != 0) {
+                if (pvars->w4 != 0) {
+                    if (func_L04_003796E0(pvars->w4) != 0) {
+                        func_L01_0038B988_0035BA58(pvars->w4);
+                        pvars->w4 = 0;
                     } else {
-                        func_L04_003796C8(s->w4);
+                        func_L04_003796C8(pvars->w4);
                     }
                 }
-                q = s->q;
-                p = s->p;
-                for (i = 0; i < 4; i++, q++, p++) {
-                    if (p->w4 < D_L04_001DF940) {
-                        func_L04_0035A4F8(q, p);
+                beam = pvars->q;
+                hit = pvars->p;
+                for (i = 0; i < 4; i++, beam++, hit++) {
+                    if (hit->w4 < D_L04_001DF940) {
+                        func_L04_0035A4F8(beam, hit);
                     }
                 }
-                s->w18 = 0;
+                pvars->w18 = 0;
             }
         } else {
-            s->w2C = 0;
-            if (s->w4 != 0 && func_L04_003796E0(s->w4) != 0) {
-                func_L01_0038B988_0035BA58(s->w4);
-                s->w4 = 0;
+            pvars->w2C = 0;
+            if (pvars->w4 != 0 && func_L04_003796E0(pvars->w4) != 0) {
+                func_L01_0038B988_0035BA58(pvars->w4);
+                pvars->w4 = 0;
             }
         }
-    } else if (s->w18 == 0) {
-        if (s->w2C == 0) {
-            s->w2C = 30;
+    } else if (pvars->w18 == 0) {
+        if (pvars->w2C == 0) {
+            pvars->w2C = 30;
         }
-        if (func_0038CAD0(&s->w2C) != 0) {
-            s->w18 = 1;
+        if (func_0038CAD0(&pvars->w2C) != 0) {
+            pvars->w18 = 1;
         }
     } else {
-        s->w2C = 0;
+        pvars->w2C = 0;
     }
-    if (s->w1C != 0 && s->w18 != s->w14) {
-        s->wC = -1;
-        s->w10 = -1;
+    if (pvars->w1C != 0 && pvars->w18 != pvars->w14) {
+        pvars->wC = -1;
+        pvars->w10 = -1;
     }
-    return s->w18;
+    return pvars->w18;
 }
 /* localdecomp:end func_L04_0035BA58 */
 
@@ -329,141 +343,144 @@ extern u8 *D_L04_001DFE80;
 extern s32 D_L04_001DF940;
 extern f32 D_L04_001DD50C;
 
-void func_L04_0035BC10(u8 *m, u8 *s) {
-    vu0_v4 a;
-    vu0_v4 b;
-    vu0_v4 c;
-    u8 *p;
-    u8 *t;
-    u8 *r;
-    u8 *r0;
-    u8 *o;
-    s32 hit;
+/* Per-frame work of a laser emitter: clears last frame's effect on the gadget and target, traces
+   the main beam, lets the gadget redirect it into a receiver (class 0x1860), traces the
+   redirected beam from the relay, then updates sounds, gadget hits and draw distance. */
+void func_L04_0035BC10(u8 *moby, u8 *pvars) {
+    vu0_v4 relay_pos;
+    vu0_v4 aim_point;
+    vu0_v4 aim_dir;
+    u8 *beam;
+    u8 *receiver;
+    u8 *hits;
+    u8 *first_hits;
+    u8 *other;
+    s32 redirect;
     s32 chk;
     s32 i;
     f32 f;
     u8 *p2;
 
-    if (*(s32 *)s != 0) {
-        func_L01_00367260(m, -1, 0, m + 0x10, m + 0x10, -1);
-        func_L01_00367430(m, 0.0f);
-        *(s32 *)s = 0;
+    if (*(s32 *)pvars != 0) {
+        func_L01_00367260(moby, -1, 0, moby + 0x10, moby + 0x10, -1);
+        func_L01_00367430(moby, 0.0f);
+        *(s32 *)pvars = 0;
     }
-    if (*(u8 **)(s + 8) != 0) {
-        func_L04_0037A5B8(*(u8 **)(s + 8), m, 0);
-        *(s32 *)(s + 8) = 0;
+    if (*(u8 **)(pvars + 8) != 0) {
+        func_L04_0037A5B8(*(u8 **)(pvars + 8), moby, 0);
+        *(s32 *)(pvars + 8) = 0;
     }
-    if (func_L04_0035BA58(m, (S_35BA58 *)s) == 0) {
-        func_L04_0035B908((s32)m, (S_35A960 *)(s + 0x50), (S_35A960 *)(s + 0x80), (u32 *)(s + 0x40));
-        func_L04_0035B908((s32)m, (S_35A960 *)(s + 0xB0), (S_35A960 *)(s + 0xE0), (u32 *)(s + 0x44));
+    if (func_L04_0035BA58(moby, (S_35BA58 *)pvars) == 0) {
+        func_L04_0035B908((s32)moby, (S_35A960 *)(pvars + 0x50), (S_35A960 *)(pvars + 0x80), (u32 *)(pvars + 0x40));
+        func_L04_0035B908((s32)moby, (S_35A960 *)(pvars + 0xB0), (S_35A960 *)(pvars + 0xE0), (u32 *)(pvars + 0x44));
         return;
     }
-    if (*(u8 **)(s + 4) != 0 && func_L04_003796E0(*(u8 **)(s + 4)) != 0) {
-        func_L01_0038B988_0035BC10(*(u8 **)(s + 4));
-        *(s32 *)(s + 4) = 0;
+    if (*(u8 **)(pvars + 4) != 0 && func_L04_003796E0(*(u8 **)(pvars + 4)) != 0) {
+        func_L01_0038B988_0035BC10(*(u8 **)(pvars + 4));
+        *(s32 *)(pvars + 4) = 0;
     }
     i = -1;
-    if (*(s32 *)(s + 0x4C) == i) {
-        func_0038D308(m + 0xC0, m + 0xF0);
+    if (*(s32 *)(pvars + 0x4C) == i) {
+        func_0038D308(moby + 0xC0, moby + 0xF0);
     }
-    p = s + 0x50;
-    r0 = s + 0x110;
-    if (*(s32 *)(s + 0x20) == i) {
-        func_0038CE20(p, m + 0xC0, 0.33f);
-    } else if (*(s32 *)(s + 0x20) != 0) {
-        func_0038CE20(p, m + 0xC0, 0.23f);
+    beam = pvars + 0x50;
+    first_hits = pvars + 0x110;
+    if (*(s32 *)(pvars + 0x20) == i) {
+        func_0038CE20(beam, moby + 0xC0, 0.33f);
+    } else if (*(s32 *)(pvars + 0x20) != 0) {
+        func_0038CE20(beam, moby + 0xC0, 0.23f);
     } else {
-        func_0038CE20(p, m + 0xC0, 0.33f);
+        func_0038CE20(beam, moby + 0xC0, 0.33f);
     }
-    vec_add_ab(p, p, m + 0x10);
-    p2 = p + 0x10;
+    vec_add_ab(beam, beam, moby + 0x10);
+    p2 = beam + 0x10;
     f = D_001D545C == 0xB ? 80.0f : 40.0f;
-    func_0038CE20(p2, m + 0xC0, f);
-    vec_add_ba(p2, p2, m + 0x10);
-    func_L01_0040BE10(m + 0x10, p2);
-    func_L04_0035A6E0(m, s, 0, 0);
-    if (func_L04_0035B838(m, s, 0) != 0) {
-        hit = 0;
-        t = func_L04_003776D8(m);
-        if (t != 0 && *(s16 *)(t + 0xAA) == 0x1860 && t != *(u8 **)(s + 8)) {
-            if (*(s32 *)(*(u8 **)(t + 0x68) + 4) != -1) {
-                hit = 1;
+    func_0038CE20(p2, moby + 0xC0, f);
+    vec_add_ba(p2, p2, moby + 0x10);
+    func_L01_0040BE10(moby + 0x10, p2);
+    func_L04_0035A6E0(moby, pvars, 0, 0);
+    if (func_L04_0035B838(moby, pvars, 0) != 0) {
+        redirect = 0;
+        receiver = func_L04_003776D8(moby);
+        if (receiver != 0 && *(s16 *)(receiver + 0xAA) == 0x1860 && receiver != *(u8 **)(pvars + 8)) {
+            if (*(s32 *)(*(u8 **)(receiver + 0x68) + 4) != -1) {
+                redirect = 1;
             } else {
-                o = *(u8 **)(*(u8 **)(t + 0xB8) + 0x68);
-                if (func_L01_0040E548(o + 0x2C0, D_L04_001DFE80 + (*(s32 *)(o + 0x13C) << 7) + 0x30) < 0.25f) {
-                    hit = 1;
+                other = *(u8 **)(*(u8 **)(receiver + 0xB8) + 0x68);
+                if (func_L01_0040E548(other + 0x2C0, D_L04_001DFE80 + (*(s32 *)(other + 0x13C) << 7) + 0x30) < 0.25f) {
+                    redirect = 1;
                 }
             }
         }
-        chk = hit != 0;
-        if (hit != 0) {
-            func_L04_0035B5D8(m, s, &a);
-            func_L04_00377720(&b);
-            vec_sub_ab(&c, &b, &a);
-            func_0038CF68(&c, &c, 1.0f);
-            if (t != 0) {
-                func_L04_00379CC0(t, &b);
-                vec_sub_ab(&c, &b, &a);
-                func_0038CF68(&c, &c, 1.0f);
+        chk = redirect != 0;
+        if (redirect != 0) {
+            func_L04_0035B5D8(moby, pvars, &relay_pos);
+            func_L04_00377720(&aim_point);
+            vec_sub_ab(&aim_dir, &aim_point, &relay_pos);
+            func_0038CF68(&aim_dir, &aim_dir, 1.0f);
+            if (receiver != 0) {
+                func_L04_00379CC0(receiver, &aim_point);
+                vec_sub_ab(&aim_dir, &aim_point, &relay_pos);
+                func_0038CF68(&aim_dir, &aim_dir, 1.0f);
             }
             if (chk) {
-                if (func_L04_0035A5B8(&a, &b, &b) == 0) {
-                    hit = 0;
+                if (func_L04_0035A5B8(&relay_pos, &aim_point, &aim_point) == 0) {
+                    redirect = 0;
                 }
             }
-            if (hit != 0) {
-                if (*(u8 **)(s + 4) != 0) {
-                    func_L04_003796C8(*(u8 **)(s + 4));
+            if (redirect != 0) {
+                if (*(u8 **)(pvars + 4) != 0) {
+                    func_L04_003796C8(*(u8 **)(pvars + 4));
                 }
-                *(u8 **)(s + 4) = func_L04_00379410(&a);
-                *(vu0_q *)(s + 0x150) = *(vu0_q *)&c;
-                if (t != 0 && *(s32 *)(*(u8 **)(t + 0x68) + 4) == -1) {
-                    *(u8 **)(s + 0x30) = t;
+                *(u8 **)(pvars + 4) = func_L04_00379410(&relay_pos);
+                *(vu0_q *)(pvars + 0x150) = *(vu0_q *)&aim_dir;
+                if (receiver != 0 && *(s32 *)(*(u8 **)(receiver + 0x68) + 4) == -1) {
+                    *(u8 **)(pvars + 0x30) = receiver;
                 }
-                *(s32 *)(s + 0x110) = 4;
-                func_L04_003776F8(m, &a);
-                if (*(u8 **)(s + 8) != 0) {
-                    func_L04_0037A5B8(*(u8 **)(s + 8), m, 0);
-                    *(s32 *)(s + 8) = 0;
+                *(s32 *)(pvars + 0x110) = 4;
+                func_L04_003776F8(moby, &relay_pos);
+                if (*(u8 **)(pvars + 8) != 0) {
+                    func_L04_0037A5B8(*(u8 **)(pvars + 8), moby, 0);
+                    *(s32 *)(pvars + 8) = 0;
                 }
             }
         }
     }
-    if (*(u8 **)(s + 4) != 0) {
-        p = s + 0xB0;
-        if (*(s32 *)(s + 0x110) != 4 && *(s32 *)(s + 0x120) != 4) {
-            if (*(s32 *)(s + 0x1C) == 0
-               || ((m[0xB0] == 0xFF || (D_001BBC40[m[0xB0] + (D_001D545C_sda << 4)] & 0x80) == 0)
-                   && (*(s32 *)(s + 0x34) == -1 || D_001BBB18[*(s32 *)(s + 0x34) + (D_001D545C_sda << 3)] == 0))) {
-                func_L04_003796C8(*(u8 **)(s + 4));
+    if (*(u8 **)(pvars + 4) != 0) {
+        beam = pvars + 0xB0;
+        if (*(s32 *)(pvars + 0x110) != 4 && *(s32 *)(pvars + 0x120) != 4) {
+            if (*(s32 *)(pvars + 0x1C) == 0
+               || ((moby[0xB0] == 0xFF || (D_001BBC40[moby[0xB0] + (D_001D545C_sda << 4)] & 0x80) == 0)
+                   && (*(s32 *)(pvars + 0x34) == -1 || D_001BBB18[*(s32 *)(pvars + 0x34) + (D_001D545C_sda << 3)] == 0))) {
+                func_L04_003796C8(*(u8 **)(pvars + 4));
             }
         } else {
-            *(vu0_q *)p = *(vu0_q *)(*(u8 **)(s + 4) + 0x10);
-            func_0038CE20(p + 0x10, s + 0x150, D_001D545C == 0xB ? 80.0f : 40.0f);
-            vec_add_ab(p + 0x10, p + 0x10, p);
-            func_L01_0040BE10(p, p + 0x10);
-            func_L04_0035A6E0(m, s, 2, 0);
+            *(vu0_q *)beam = *(vu0_q *)(*(u8 **)(pvars + 4) + 0x10);
+            func_0038CE20(beam + 0x10, pvars + 0x150, D_001D545C == 0xB ? 80.0f : 40.0f);
+            vec_add_ab(beam + 0x10, beam + 0x10, beam);
+            func_L01_0040BE10(beam, beam + 0x10);
+            func_L04_0035A6E0(moby, pvars, 2, 0);
         }
     }
-    p = s + 0x50;
-    r = r0;
-    for (i = 0; i < 4; i++, p += 0x30, r += 0x10) {
-        if (*(s32 *)(r + 4) < D_L04_001DF940) {
-            func_L04_0035A4F8(p, r);
+    beam = pvars + 0x50;
+    hits = first_hits;
+    for (i = 0; i < 4; i++, beam += 0x30, hits += 0x10) {
+        if (*(s32 *)(hits + 4) < D_L04_001DF940) {
+            func_L04_0035A4F8(beam, hits);
         }
     }
-    func_L04_0035B908((s32)m, (S_35A960 *)(s + 0x50), (S_35A960 *)(s + 0x80), (u32 *)(s + 0x40));
-    func_L04_0035B908((s32)m, (S_35A960 *)(s + 0xB0), (S_35A960 *)(s + 0xE0), (u32 *)(s + 0x44));
-    if (*(u8 **)(s + 4) != 0) {
-        o = *(u8 **)(s + 4);
-        if (*(s32 *)(s + 0xA0) == 1) {
-            *(f32 *)(o + 0x2C) = *(f32 *)(*(u8 **)(o + 0x24) + 0x24) * 1.5f * D_L04_001DD50C;
+    func_L04_0035B908((s32)moby, (S_35A960 *)(pvars + 0x50), (S_35A960 *)(pvars + 0x80), (u32 *)(pvars + 0x40));
+    func_L04_0035B908((s32)moby, (S_35A960 *)(pvars + 0xB0), (S_35A960 *)(pvars + 0xE0), (u32 *)(pvars + 0x44));
+    if (*(u8 **)(pvars + 4) != 0) {
+        other = *(u8 **)(pvars + 4);
+        if (*(s32 *)(pvars + 0xA0) == 1) {
+            *(f32 *)(other + 0x2C) = *(f32 *)(*(u8 **)(other + 0x24) + 0x24) * 1.5f * D_L04_001DD50C;
         } else {
-            *(f32 *)(o + 0x2C) = *(f32 *)(*(u8 **)(o + 0x24) + 0x24) * 1.5f;
+            *(f32 *)(other + 0x2C) = *(f32 *)(*(u8 **)(other + 0x24) + 0x24) * 1.5f;
         }
     }
-    func_L04_0035B430(m, s);
-    func_L04_0035C1B8(m, s);
+    func_L04_0035B430(moby, pvars);
+    func_L04_0035C1B8(moby, pvars);
 }
 /* localdecomp:end func_L04_0035BC10 */
 
@@ -479,41 +496,43 @@ extern s32 D_L04_001DD4EC;
 extern f32 D_L04_001DD4F0;
 extern s32 D_L04_001DD4F4;
 
-void func_L04_0035C1B8(u8 *a0, u8 *a1) {
-    f32 max;
+/* Sets the emitter's update distance (+0x30) and draw distance (+0x32) from the farthest end of
+   its live beams, each capped by a tunable. */
+void func_L04_0035C1B8(u8 *moby, u8 *pvars) {
+    f32 farthest;
     f32 d;
     s32 i;
-    u8 *p;
+    u8 *beam;
 
-    max = 0.0f;
-    p = a1 + 0x50;
+    farthest = 0.0f;
+    beam = pvars + 0x50;
     for (i = 3; i >= 0; i--) {
-        if (*(s32 *)(p + 0x20) != 0) {
-            d = func_L01_0040E548(a0 + 0x10, p + 0x10);
-            if (max < d) {
-                max = d;
+        if (*(s32 *)(beam + 0x20) != 0) {
+            d = func_L01_0040E548(moby + 0x10, beam + 0x10);
+            if (farthest < d) {
+                farthest = d;
             }
         }
-        p += 0x30;
+        beam += 0x30;
     }
-    if (max > 0.0f) {
+    if (farthest > 0.0f) {
         s32 v1;
         s32 v2;
 
-        max = sqrt_asm(max) + 0.99f;
-        v1 = (s32)(max + D_L04_001DD4E8);
+        farthest = sqrt_asm(farthest) + 0.99f;
+        v1 = (s32)(farthest + D_L04_001DD4E8);
         if (v1 > D_L04_001DD4EC) {
             v1 = D_L04_001DD4EC;
         }
-        a0[0x30] = v1;
-        v2 = (s32)(max + D_L04_001DD4F0);
+        moby[0x30] = v1;
+        v2 = (s32)(farthest + D_L04_001DD4F0);
         if (v2 > D_L04_001DD4F4) {
             v2 = D_L04_001DD4F4;
         }
-        *(s16 *)(a0 + 0x32) = v2;
+        *(s16 *)(moby + 0x32) = v2;
     } else {
-        a0[0x30] = D_L04_001DD4EC;
-        *(s16 *)(a0 + 0x32) = 0;
+        moby[0x30] = D_L04_001DD4EC;
+        *(s16 *)(moby + 0x32) = 0;
     }
 }
 /* localdecomp:end func_L04_0035C1B8 */
@@ -526,31 +545,33 @@ extern u8 D_L04_001E2840_0035C2B0[];
 __asm__(".extern D_L04_001DD4F0_0035C2B0, 4");
 extern f32 D_L04_001DD4F0_0035C2B0;
 
-void func_L04_0035C2B0(void *a0, void *a1, void *a2, f32 w) {
-    vu0_v4 q;
-    f32 d;
-    f32 t;
+/* Writes 1 to a1 when the sphere of radius w at a0 is in view and within draw distance of the
+   camera, else 0; a2 gets the fade, 0 up close rising to 1 over the last 4 units. */
+void func_L04_0035C2B0(void *point, void *visible, void *fade, f32 radius) {
+    vu0_v4 sphere;
+    f32 dist_sq;
+    f32 fade_start;
 
-    q = *(vu0_v4 *)a0;
-    q.w = w;
-    if (func_0038DC20(&q, D_L04_001DD4F0_0035C2B0) == -1) {
-        *(s32 *)a1 = 0;
-        *(f32 *)a2 = 1.0f;
+    sphere = *(vu0_v4 *)point;
+    sphere.w = radius;
+    if (func_0038DC20(&sphere, D_L04_001DD4F0_0035C2B0) == -1) {
+        *(s32 *)visible = 0;
+        *(f32 *)fade = 1.0f;
         return;
     }
-    d = func_L01_0040E548_0035C2B0(D_L04_001E2840_0035C2B0, a0);
-    if (D_L04_001DD4F0_0035C2B0 * D_L04_001DD4F0_0035C2B0 < d) {
-        *(s32 *)a1 = 0;
-        *(f32 *)a2 = 1.0f;
+    dist_sq = func_L01_0040E548_0035C2B0(D_L04_001E2840_0035C2B0, point);
+    if (D_L04_001DD4F0_0035C2B0 * D_L04_001DD4F0_0035C2B0 < dist_sq) {
+        *(s32 *)visible = 0;
+        *(f32 *)fade = 1.0f;
         return;
     }
-    *(s32 *)a1 = 1;
-    t = D_L04_001DD4F0_0035C2B0 - 4.0f;
-    if (t * t < d) {
-        d = sqrt_asm(d) - t;
-        *(f32 *)a2 = d * 0.25f;
+    *(s32 *)visible = 1;
+    fade_start = D_L04_001DD4F0_0035C2B0 - 4.0f;
+    if (fade_start * fade_start < dist_sq) {
+        dist_sq = sqrt_asm(dist_sq) - fade_start;
+        *(f32 *)fade = dist_sq * 0.25f;
     } else {
-        *(f32 *)a2 = 0.0f;
+        *(f32 *)fade = 0.0f;
     }
 }
 /* localdecomp:end func_L04_0035C2B0 */
@@ -566,73 +587,75 @@ extern s32 func_0038DBD8(f32, s32, s32);
 extern f32 func_00382538(void);
 extern void func_003D9508(void *, s32, u32, s32, f32, f32, f32);
 
-void func_L04_0035C398(O_35C398 *obj, s32 n) {
-    R_35C398 r;
-    u8 *p = (u8 *)obj + (n * 0x30 + 0x50);
-    f32 k = D_L04_001DD508[n] * 0.225f;
-    s32 c;
+/* Draws the glow billboards at the ends of beam n (0 to 3), faded by distance: red for beams 0
+   and 1, blue for 2 and 3. Which ends get one depends on the beam and whether there is a relay. */
+void func_L04_0035C398(O_35C398 *pvars, s32 n) {
+    R_35C398 vis;
+    u8 *beam = (u8 *)pvars + (n * 0x30 + 0x50);
+    f32 size = D_L04_001DD508[n] * 0.225f;
+    s32 color;
 
-    func_L04_0035C2B0(p, &r.a, &r.b, k);
-    func_L04_0035C2B0(p + 0x10, &r.c, &r.d, k);
+    func_L04_0035C2B0(beam, &vis.a, &vis.b, size);
+    func_L04_0035C2B0(beam + 0x10, &vis.c, &vis.d, size);
     func_003A9440(0x47, 0x53001);
     if (n == 0) {
-        if (obj->fA0 == 1 || obj->f4 == 0) {
-            if (r.c != 0) {
-                c = func_0038DBD8(r.d, 0xFF3020FF, 0xFF000000);
-                func_003D9508(p + 0x10, 0x39, c, 1, k + k, k, func_00382538());
-                c = func_0038DBD8(r.d, 0x4F3020FF, 0xFF000000);
-                func_003D9508(p + 0x10, 0x39, c, 1, k * 2.5f, k, func_00382538());
-                c = func_0038DBD8(r.d, 0x606040FF, 0xFF000000);
-                func_003D9508(p + 0x10, 0x31, c, 1, k * 3.0f, k, func_00382538());
+        if (pvars->fA0 == 1 || pvars->f4 == 0) {
+            if (vis.c != 0) {
+                color = func_0038DBD8(vis.d, 0xFF3020FF, 0xFF000000);
+                func_003D9508(beam + 0x10, 0x39, color, 1, size + size, size, func_00382538());
+                color = func_0038DBD8(vis.d, 0x4F3020FF, 0xFF000000);
+                func_003D9508(beam + 0x10, 0x39, color, 1, size * 2.5f, size, func_00382538());
+                color = func_0038DBD8(vis.d, 0x606040FF, 0xFF000000);
+                func_003D9508(beam + 0x10, 0x31, color, 1, size * 3.0f, size, func_00382538());
             }
         }
     }
     if (n == 1) {
-        if (r.a != 0) {
-            c = func_0038DBD8(r.b, 0xFF3020FF, 0xFF000000);
-            func_003D9508(p, 0x39, c, 1, k + k, k, func_00382538());
-            c = func_0038DBD8(r.b, 0x4F3020FF, 0xFF000000);
-            func_003D9508(p, 0x39, c, 1, k * 2.5f, k, func_00382538());
-            c = func_0038DBD8(r.b, 0x606040FF, 0xFF000000);
-            func_003D9508(p, 0x31, c, 1, k * 3.0f, k, func_00382538());
+        if (vis.a != 0) {
+            color = func_0038DBD8(vis.b, 0xFF3020FF, 0xFF000000);
+            func_003D9508(beam, 0x39, color, 1, size + size, size, func_00382538());
+            color = func_0038DBD8(vis.b, 0x4F3020FF, 0xFF000000);
+            func_003D9508(beam, 0x39, color, 1, size * 2.5f, size, func_00382538());
+            color = func_0038DBD8(vis.b, 0x606040FF, 0xFF000000);
+            func_003D9508(beam, 0x31, color, 1, size * 3.0f, size, func_00382538());
         }
-        if (obj->f4 == 0) {
-            if (r.c != 0) {
-                c = func_0038DBD8(r.d, 0xFF3020FF, 0xFF000000);
-                func_003D9508(p + 0x10, 0x39, c, 1, k + k, k, func_00382538());
-                c = func_0038DBD8(r.d, 0x4F3020FF, 0xFF000000);
-                func_003D9508(p + 0x10, 0x39, c, 1, k * 2.5f, k, func_00382538());
-                c = func_0038DBD8(r.d, 0x606040FF, 0xFF000000);
-                func_003D9508(p + 0x10, 0x31, c, 1, k * 3.0f, k, func_00382538());
+        if (pvars->f4 == 0) {
+            if (vis.c != 0) {
+                color = func_0038DBD8(vis.d, 0xFF3020FF, 0xFF000000);
+                func_003D9508(beam + 0x10, 0x39, color, 1, size + size, size, func_00382538());
+                color = func_0038DBD8(vis.d, 0x4F3020FF, 0xFF000000);
+                func_003D9508(beam + 0x10, 0x39, color, 1, size * 2.5f, size, func_00382538());
+                color = func_0038DBD8(vis.d, 0x606040FF, 0xFF000000);
+                func_003D9508(beam + 0x10, 0x31, color, 1, size * 3.0f, size, func_00382538());
             }
         }
     }
     if (n == 2) {
-        if (r.c != 0) {
-            c = func_0038DBD8(r.d, 0xFFFF2040, 0xFF000000);
-            func_003D9508(p + 0x10, 0x39, c, 1, k + k, k, func_00382538());
-            c = func_0038DBD8(r.d, 0x4FFF2040, 0xFF000000);
-            func_003D9508(p + 0x10, 0x39, c, 1, k * 2.5f, k, func_00382538());
-            c = func_0038DBD8(r.d, 0x60FF4060, 0xFF000000);
-            func_003D9508(p + 0x10, 0x31, c, 1, k * 3.0f, k, func_00382538());
+        if (vis.c != 0) {
+            color = func_0038DBD8(vis.d, 0xFFFF2040, 0xFF000000);
+            func_003D9508(beam + 0x10, 0x39, color, 1, size + size, size, func_00382538());
+            color = func_0038DBD8(vis.d, 0x4FFF2040, 0xFF000000);
+            func_003D9508(beam + 0x10, 0x39, color, 1, size * 2.5f, size, func_00382538());
+            color = func_0038DBD8(vis.d, 0x60FF4060, 0xFF000000);
+            func_003D9508(beam + 0x10, 0x31, color, 1, size * 3.0f, size, func_00382538());
         }
     }
     if (n == 3) {
-        if (r.a != 0) {
-            c = func_0038DBD8(r.b, 0xFFFF2040, 0xFF000000);
-            func_003D9508(p, 0x39, c, 1, k + k, k, func_00382538());
-            c = func_0038DBD8(r.b, 0x4FFF2040, 0xFF000000);
-            func_003D9508(p, 0x39, c, 1, k * 2.5f, k, func_00382538());
-            c = func_0038DBD8(r.b, 0x60FF4060, 0xFF000000);
-            func_003D9508(p, 0x31, c, 1, k * 3.0f, k, func_00382538());
+        if (vis.a != 0) {
+            color = func_0038DBD8(vis.b, 0xFFFF2040, 0xFF000000);
+            func_003D9508(beam, 0x39, color, 1, size + size, size, func_00382538());
+            color = func_0038DBD8(vis.b, 0x4FFF2040, 0xFF000000);
+            func_003D9508(beam, 0x39, color, 1, size * 2.5f, size, func_00382538());
+            color = func_0038DBD8(vis.b, 0x60FF4060, 0xFF000000);
+            func_003D9508(beam, 0x31, color, 1, size * 3.0f, size, func_00382538());
         }
-        if (r.c != 0) {
-            c = func_0038DBD8(r.d, 0xFFFF2040, 0xFF000000);
-            func_003D9508(p + 0x10, 0x39, c, 1, k + k, k, func_00382538());
-            c = func_0038DBD8(r.d, 0x4FFF2040, 0xFF000000);
-            func_003D9508(p + 0x10, 0x39, c, 1, k * 2.5f, k, func_00382538());
-            c = func_0038DBD8(r.d, 0x60FF4060, 0xFF000000);
-            func_003D9508(p + 0x10, 0x31, c, 1, k * 3.0f, k, func_00382538());
+        if (vis.c != 0) {
+            color = func_0038DBD8(vis.d, 0xFFFF2040, 0xFF000000);
+            func_003D9508(beam + 0x10, 0x39, color, 1, size + size, size, func_00382538());
+            color = func_0038DBD8(vis.d, 0x4FFF2040, 0xFF000000);
+            func_003D9508(beam + 0x10, 0x39, color, 1, size * 2.5f, size, func_00382538());
+            color = func_0038DBD8(vis.d, 0x60FF4060, 0xFF000000);
+            func_003D9508(beam + 0x10, 0x31, color, 1, size * 3.0f, size, func_00382538());
         }
     }
 }
@@ -699,124 +722,127 @@ extern s32 D_L04_001DD4F8[2];
 __asm__(".extern D_L04_001DD508, 8");
 extern f32 D_L04_001DD508[2];
 
-void func_L04_0035C9C8(u8 *a0) {
-    vu0_v4 v0;
-    vu0_v4 v10;
-    vu0_v4 v20;
-    P_0035C9C8 st;
-    vu0_v4 v80;
-    O_0035C9C8 *s;
-    I_0035C9C8 *it;
-    f32 dist;
-    f32 d;
+/* Draw callback of a laser emitter: draws each visible beam as fading rings, then the end glows
+   of the live beams and the glow at the emitter's muzzle. Does nothing when the emitter is off
+   and its main beam has stopped fading, or beyond its draw distance. */
+void func_L04_0035C9C8(u8 *moby) {
+    vu0_v4 closest;
+    vu0_v4 muzzle;
+    vu0_v4 sphere;
+    P_0035C9C8 ring_params;
+    vu0_v4 muzzle_step;
+    O_0035C9C8 *pvars;
+    I_0035C9C8 *beam;
+    f32 camera_dist;
+    f32 dist_sq;
     f32 t;
     f32 f1;
     f32 f2;
     s32 i;
     s32 r;
 
-    s = *(O_0035C9C8 **)(a0 + 0x68);
-    if (s->f18 == 0) {
-        it = s->items;
-        if (it->state != 1) {
-            if (it->state != 2) {
+    pvars = *(O_0035C9C8 **)(moby + 0x68);
+    if (pvars->f18 == 0) {
+        beam = pvars->items;
+        if (beam->state != 1) {
+            if (beam->state != 2) {
                 return;
             }
-            if (D_L04_001DF940 - it->time >= 8) {
+            if (D_L04_001DF940 - beam->time >= 8) {
                 return;
             }
         }
     }
-    dist = func_0038CF00(D_L04_001E2840, a0 + 0x10);
-    if ((f32)*(s16 *)(a0 + 0x32) < dist) {
+    camera_dist = func_0038CF00(D_L04_001E2840, moby + 0x10);
+    if ((f32)*(s16 *)(moby + 0x32) < camera_dist) {
         return;
     }
-    st.f30 = 10;
-    st.f34 = 8;
-    st.f38 = 1.25f;
-    st.f50 = 0.06f;
-    st.f54 = 0.05f;
-    st.f58 = 0.2f;
-    st.f5C = 0.6f;
-    st.f60 = 1.2f;
-    st.f64 = 15;
-    st.f68 = 15.0f;
-    st.f6C = 20.0f;
-    st.f70 = 0;
-    st.f74 = 0;
-    st.f78 = 0;
-    st.f7C = 0x45;
-    it = s->items;
-    for (i = 0; i < 4; i++, it++) {
-        func_L01_00446630(&v0, &it->a, &it->b, D_L04_001E2840);
-        d = func_L01_0040E548(&v0, D_L04_001E2840);
-        if (D_L04_001DD4F0 * D_L04_001DD4F0 < d) {
+    ring_params.f30 = 10;
+    ring_params.f34 = 8;
+    ring_params.f38 = 1.25f;
+    ring_params.f50 = 0.06f;
+    ring_params.f54 = 0.05f;
+    ring_params.f58 = 0.2f;
+    ring_params.f5C = 0.6f;
+    ring_params.f60 = 1.2f;
+    ring_params.f64 = 15;
+    ring_params.f68 = 15.0f;
+    ring_params.f6C = 20.0f;
+    ring_params.f70 = 0;
+    ring_params.f74 = 0;
+    ring_params.f78 = 0;
+    ring_params.f7C = 0x45;
+    beam = pvars->items;
+    for (i = 0; i < 4; i++, beam++) {
+        func_L01_00446630(&closest, &beam->a, &beam->b, D_L04_001E2840);
+        dist_sq = func_L01_0040E548(&closest, D_L04_001E2840);
+        if (D_L04_001DD4F0 * D_L04_001DD4F0 < dist_sq) {
             continue;
         }
-        func_0038CDF8(&v20, &it->a, &it->b, 0.5f);
-        v20.w = func_0038CF00(&it->a, &it->b) * 0.5f;
-        if (func_0038DC20(&v20, D_L04_001DD4F0) == -1) {
+        func_0038CDF8(&sphere, &beam->a, &beam->b, 0.5f);
+        sphere.w = func_0038CF00(&beam->a, &beam->b) * 0.5f;
+        if (func_0038DC20(&sphere, D_L04_001DD4F0) == -1) {
             continue;
         }
-        st.col0 = D_L04_001DD4F8[i];
-        st.col1 = func_0038DBD8_0035C9C8(0xFF000000, st.col0, 0.5f);
+        ring_params.col0 = D_L04_001DD4F8[i];
+        ring_params.col1 = func_0038DBD8_0035C9C8(0xFF000000, ring_params.col0, 0.5f);
         t = D_L04_001DD4F0 - 4.0f;
-        if (t * t < d) {
+        if (t * t < dist_sq) {
             f32 k;
 
-            d = sqrt_asm(d) - t;
-            k = d * 0.25f;
-            st.col0 = func_0038DBD8_0035C9C8(st.col0, 0xFF000000, k);
-            st.col1 = func_0038DBD8_0035C9C8(st.col1, 0xFF000000, k);
+            dist_sq = sqrt_asm(dist_sq) - t;
+            k = dist_sq * 0.25f;
+            ring_params.col0 = func_0038DBD8_0035C9C8(ring_params.col0, 0xFF000000, k);
+            ring_params.col1 = func_0038DBD8_0035C9C8(ring_params.col1, 0xFF000000, k);
         }
-        st.size = D_L04_001DD508[i] * 0.225f * func_003824E0(1.0f, 1.0375f);
-        if (s->items[1].state == 1) {
+        ring_params.size = D_L04_001DD508[i] * 0.225f * func_003824E0(1.0f, 1.0375f);
+        if (pvars->items[1].state == 1) {
             if (i == 2) {
-                st.size *= 0.6f;
+                ring_params.size *= 0.6f;
             } else if (i == 3) {
-                st.size *= 0.6f;
+                ring_params.size *= 0.6f;
             }
         }
         if (i == 0) {
-            st.f48 = 0.5f;
-            st.f4C = 0.55f;
+            ring_params.f48 = 0.5f;
+            ring_params.f4C = 0.55f;
         } else {
-            st.f48 = 1.0f;
-            st.f4C = 0.0f;
+            ring_params.f48 = 1.0f;
+            ring_params.f4C = 0.0f;
         }
-        func_L01_0040B858((u8 *)s + (i * 0x30 + 0x50), &st);
+        func_L01_0040B858((u8 *)pvars + (i * 0x30 + 0x50), &ring_params);
     }
     func_003A9440(0x47, 0x513F1);
-    it = s->items;
-    for (i = 0; i < 4; i++, it++) {
-        if (it->state == 1) {
-            func_L04_0035C398((O_35C398 *)s, i);
+    beam = pvars->items;
+    for (i = 0; i < 4; i++, beam++) {
+        if (beam->state == 1) {
+            func_L04_0035C398((O_35C398 *)pvars, i);
         }
     }
-    if (dist < D_L04_001DD4F0) {
-        *(vu0_q *)&v20 = *(vu0_q *)(a0 + 0x10);
-        v20.w = 2.0f;
-        if (func_0038DC20(&v20, D_L04_001DD4F0) == -1) {
+    if (camera_dist < D_L04_001DD4F0) {
+        *(vu0_q *)&sphere = *(vu0_q *)(moby + 0x10);
+        sphere.w = 2.0f;
+        if (func_0038DC20(&sphere, D_L04_001DD4F0) == -1) {
             return;
         }
-        r = s->f20;
+        r = pvars->f20;
         if (r == -1) {
-            func_0038CE20(&v10, a0 + 0xC0, 0.25f);
+            func_0038CE20(&muzzle, moby + 0xC0, 0.25f);
         } else if (r != 0) {
-            func_0038CE20(&v10, a0 + 0xC0, 0.35f);
+            func_0038CE20(&muzzle, moby + 0xC0, 0.35f);
         } else {
-            func_0038CE20(&v10, a0 + 0xC0, 0.45f);
+            func_0038CE20(&muzzle, moby + 0xC0, 0.45f);
         }
-        vec_add_ba(&v10, &v10, a0 + 0x10);
+        vec_add_ba(&muzzle, &muzzle, moby + 0x10);
         f1 = func_003824E0(1.0f, 1.0375f) * 0.45f;
-        func_003D9508(&v10, 0x39, 0x302020FF, 1, f1, 0.3f, func_00382538());
-        if (s->f20 < 0) {
+        func_003D9508(&muzzle, 0x39, 0x302020FF, 1, f1, 0.3f, func_00382538());
+        if (pvars->f20 < 0) {
             return;
         }
-        func_0038CE20(&v80, a0 + 0xC0, 0.35f);
-        vec_add_ab(&v10, &v80, &v10);
+        func_0038CE20(&muzzle_step, moby + 0xC0, 0.35f);
+        vec_add_ab(&muzzle, &muzzle_step, &muzzle);
         f2 = func_003824E0(1.0f, 1.0375f) * 0.33749998f;
-        func_003D9508(&v10, 0x39, 0x302020FF, 1, f2, 0.3f, func_00382538());
+        func_003D9508(&muzzle, 0x39, 0x302020FF, 1, f2, 0.3f, func_00382538());
     }
 }
 /* localdecomp:end func_L04_0035C9C8 */

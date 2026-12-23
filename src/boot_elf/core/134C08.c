@@ -130,21 +130,21 @@ extern u8 D_00151FB8[];
 /* localdecomp:start func_00134C08 */
 typedef struct {
     u8 pad0[0x160];
-    s32 f160;
+    s32 picture_coding_type;
     u8 pad164[0x838 - 0x164];
-    long f838;
-    long f840;
+    long pts;
+    long dts;
     u8 pad848[0x868 - 0x848];
     s32 f868;
     u8 pad86C[0x878 - 0x86C];
-    s32 f878;
+    s32 aborted;
 } S_134C08;
 
 typedef struct {
     s32 type;
     s32 pad4;
-    long f8;
-    long f10;
+    long pts;
+    long dts;
 } Cb_134C08;
 
 extern void func_00134D68_00134C08();
@@ -156,36 +156,38 @@ extern void func_001343C0();
 extern void func_00134460();
 extern s32 func_00135D50(s32, s32 *);
 
-s32 func_00134C08(S_134C08 *p)
+/* Parses headers up to the next picture and reports its time stamps through a callback. Returns
+   the picture coding type, 0 at the end of the sequence or -1 if aborted. */
+s32 func_00134C08(S_134C08 *dec)
 {
-    Cb_134C08 cb;
+    Cb_134C08 event;
 
     for (;;) {
-        if (p->f878 != 0) {
+        if (dec->aborted != 0) {
             return -1;
         }
-        func_00134D68_00134C08(p);
-        while (func_00132970_00134C08(p, 0x18) != 1 && p->f878 == 0) {
-            func_00134C00(p, 8);
+        func_00134D68_00134C08(dec);
+        while (func_00132970_00134C08(dec, 0x18) != 1 && dec->aborted == 0) {
+            func_00134C00(dec, 8);
         }
-        switch (func_00132888(p, 0x20)) {
+        switch (func_00132888(dec, 0x20)) {
         case 0x1B3:
-            func_00134110(p);
+            func_00134110(dec);
             break;
         case 0x1B7:
             return 0;
         case 0x1B8:
-            func_001343C0(p);
+            func_001343C0(dec);
             break;
         case 0x100:
-            func_00134460(p);
-            cb.type = 5;
-            cb.f8 = -1;
-            cb.f10 = -1;
-            func_00135D50(p->f868, (s32 *)&cb);
-            p->f838 = cb.f8;
-            p->f840 = cb.f10;
-            return p->f160;
+            func_00134460(dec);
+            event.type = 5;
+            event.pts = -1;
+            event.dts = -1;
+            func_00135D50(dec->f868, (s32 *)&event);
+            dec->pts = event.pts;
+            dec->dts = event.dts;
+            return dec->picture_coding_type;
         }
     }
 }

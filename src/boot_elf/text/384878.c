@@ -147,47 +147,52 @@ extern f32 func_00382FA8(f32 *, f32, f32, f32, f32, f32);
 __asm__(".extern D_001D57B8, 4");
 __asm__(".extern D_001D57BC, 4");
 __asm__(".extern D_001D57C4, 4");
-void func_00384878(s32 idx,s32 reset) {
- E_3801C0 *e=&D_00222480_00384878[idx];
- A_3801C0 *a=&e->a;
- B_3801C0 *b=&e->b;
- U_3801C0 v,t;
- f32 gain,rate;
+/* Updates the player's camera tracking data from the hero: a smoothed down direction, the hero's
+   movement since last frame split into parts along and across it, a smoothed height, and a
+   five-frame history of one hero value (+0x58). reset snaps the down direction instead of
+   smoothing it. */
+void func_00384878(s32 player,s32 reset) {
+ E_3801C0 *camera=&D_00222480_00384878[player];
+ A_3801C0 *hero_info=&camera->a;
+ B_3801C0 *track=&camera->b;
+ U_3801C0 down,along_vec;
+ f32 damping,stiffness;
  s32 i;
- func_0038D348((s32)&v,(s32)&a->v80,-1.0f);
- e->b.q40=e->b.q30;
- e->b.q30=v.q;
+ func_0038D348((s32)&down,(s32)&hero_info->v80,-1.0f);
+ camera->b.q40=camera->b.q30;
+ camera->b.q30=down.q;
  if(reset) {
-  e->b.u20.q=v.q;
-  qzero(&e->b.u50);
+  camera->b.u20.q=down.q;
+  qzero(&camera->b.u50);
  } else {
-  if(func_0038D248(&b->u20,&v)<-0.98f) {
-   v.v.x+=0.2f;v.v.y+=0.2f;v.v.z+=0.2f;
+  /* Nearly opposite directions: nudge the target so the spring has a way to turn. */
+  if(func_0038D248(&track->u20,&down)<-0.98f) {
+   down.v.x+=0.2f;down.v.y+=0.2f;down.v.z+=0.2f;
   }
-  rate=D_001D57BC;gain=D_001D57B8;
-  if(e->f50->h86==32) rate=gain=D_001D57C4;
-  b->u20.v.x=func_00382FA8(&b->u50.v.x,b->u20.v.x,v.v.x,rate,gain,0.0f);
-  b->u20.v.y=func_00382FA8(&b->u50.v.y,b->u20.v.y,v.v.y,rate,gain,0.0f);
-  b->u20.v.z=func_00382FA8(&b->u50.v.z,b->u20.v.z,v.v.z,rate,gain,0.0f);
-  func_0038D348((s32)&b->u20,(s32)&b->u20,1.0f);
+  stiffness=D_001D57BC;damping=D_001D57B8;
+  if(camera->f50->h86==32) stiffness=damping=D_001D57C4;
+  track->u20.v.x=func_00382FA8(&track->u50.v.x,track->u20.v.x,down.v.x,stiffness,damping,0.0f);
+  track->u20.v.y=func_00382FA8(&track->u50.v.y,track->u20.v.y,down.v.y,stiffness,damping,0.0f);
+  track->u20.v.z=func_00382FA8(&track->u50.v.z,track->u20.v.z,down.v.z,stiffness,damping,0.0f);
+  func_0038D348((s32)&track->u20,(s32)&track->u20,1.0f);
  }
- vec_sub_ba(&b->v70,&a->u40,&b->u60);
- b->fA0=func_0038D288(&b->v70);
- b->fA8=func_0038D248(&b->v70,&v);
- func_0038D348((s32)&t,(s32)&v,b->fA8);
- b->q90=t.q;
- vec_sub_ba(&b->v80,&b->v70,&t);
- b->fA4=func_0038D288(&b->v80);
- func_0038D200((f32 *)&b->v80,&b->v80,1.0f/b->fA4);
- b->u60.q=a->u40.q;
- if(a->iFC!=80 || a->i100==17) {
-  b->f0=a->u40.v.x;
-  b->f4=a->u40.v.y;
-  b->f8=func_00382FA8(b->f10,b->f8,a->u40.v.z,0.0075f,0.175f,0.0f);
-  b->fC=a->u40.v.z;
- } else {b->f0=a->u40.v.x;b->f4=a->u40.v.y;}
- for(i=0;i<4;i++) b->fAC[i]=b->fAC[i+1];
- b->fAC[i]=a->f58;
+ vec_sub_ba(&track->v70,&hero_info->u40,&track->u60);
+ track->fA0=func_0038D288(&track->v70);
+ track->fA8=func_0038D248(&track->v70,&down);
+ func_0038D348((s32)&along_vec,(s32)&down,track->fA8);
+ track->q90=along_vec.q;
+ vec_sub_ba(&track->v80,&track->v70,&along_vec);
+ track->fA4=func_0038D288(&track->v80);
+ func_0038D200((f32 *)&track->v80,&track->v80,1.0f/track->fA4);
+ track->u60.q=hero_info->u40.q;
+ if(hero_info->iFC!=80 || hero_info->i100==17) {
+  track->f0=hero_info->u40.v.x;
+  track->f4=hero_info->u40.v.y;
+  track->f8=func_00382FA8(track->f10,track->f8,hero_info->u40.v.z,0.0075f,0.175f,0.0f);
+  track->fC=hero_info->u40.v.z;
+ } else {track->f0=hero_info->u40.v.x;track->f4=hero_info->u40.v.y;}
+ for(i=0;i<4;i++) track->fAC[i]=track->fAC[i+1];
+ track->fAC[i]=hero_info->f58;
 }
 /* localdecomp:end func_00384878 */
 
@@ -201,32 +206,36 @@ extern u128_t D_00227660[];
 extern s32 func_003D4068();
 extern s32 func_003D59E8(void);
 extern f32 func_003C4280_00384B58(void *, s32);
-void func_00384B58(s32 idx) {
-    E_3804A0 *e = &D_00222480_00384B58[idx];
-    Q_3804A0 a, b;
+/* Sets the player's underwater flag (camera+0x450) by casting a short vertical line through the
+   camera position, following up to six hits until one is of surface type 0 (probably water), and
+   checking whether the camera is below the surface there. Camera type 6, or D_001D5B94, clears
+   it. */
+void func_00384B58(s32 player) {
+    E_3804A0 *camera = &D_00222480_00384B58[player];
+    Q_3804A0 top, bottom;
     s32 i;
-    if (*(s16 *)(e->f50 + 0x86) == 6 || D_001D5B94 != 0) {
-        e->f450 = 0;
+    if (*(s16 *)(camera->f50 + 0x86) == 6 || D_001D5B94 != 0) {
+        camera->f450 = 0;
         return;
     }
-    a.q = e->q0.q;
-    b.q = e->q0.q;
-    b.v.z -= 0.75f;
-    a.v.z += 0.75f;
+    top.q = camera->q0.q;
+    bottom.q = camera->q0.q;
+    bottom.v.z -= 0.75f;
+    top.v.z += 0.75f;
     i = 0;
-    while (i < 6 && func_003D4068(&a, &b, 0x12, 0, 0)) {
+    while (i < 6 && func_003D4068(&top, &bottom, 0x12, 0, 0)) {
         if (func_003D59E8() == 0) {
-            f32 r = func_003C4280_00384B58(D_00227660, 0);
-            if (D_00222480_00384B58[idx].q0.v.z < r + 0.04f) {
-                D_00222480_00384B58[idx].f450 = 1;
+            f32 surface_z = func_003C4280_00384B58(D_00227660, 0);
+            if (D_00222480_00384B58[player].q0.v.z < surface_z + 0.04f) {
+                D_00222480_00384B58[player].f450 = 1;
             } else {
-                D_00222480_00384B58[idx].f450 = 0;
+                D_00222480_00384B58[player].f450 = 0;
             }
             return;
         }
         i++;
-        a.q = D_00227660[0];
-        a.v.z -= 0.01f;
+        top.q = D_00227660[0];
+        top.v.z -= 0.01f;
     }
 }
 /* localdecomp:end func_00384B58 */
@@ -240,48 +249,51 @@ extern E_00380600 D_00222480_00384CB8[];
 extern s32 D_001D9A90_00384CB8[2];
 extern s32 D_001D9A98_00384CB8[2];
 extern s32 D_001D9AA0_00384CB8[2];
-void func_00384CB8(s32 a) {
-    E_00380600 *e = (E_00380600 *)(a * 0x460 + (s32)D_00222480_00384CB8);
-    R_00380600 *r = (R_00380600 *)((u8 *)e + 0x150);
-    Q_00380600 *q = (Q_00380600 *)((u8 *)e + 0x60);
-    s32 v;
-    s32 *t = &D_001D9A98_00384CB8[a];
+/* Chooses the player's camera collision flag words (D_001D9A90, D_001D9A98, D_001D9AA0) from the
+   hero's state, height and surroundings. Level 6 has a special rectangular area, and hero flags
+   at +0x12E to +0x132 select an extra mask that stays until another flag replaces it. */
+void func_00384CB8(s32 player) {
+    E_00380600 *camera = (E_00380600 *)(player * 0x460 + (s32)D_00222480_00384CB8);
+    R_00380600 *hero_info = (R_00380600 *)((u8 *)camera + 0x150);
+    Q_00380600 *track = (Q_00380600 *)((u8 *)camera + 0x60);
+    s32 base_flags;
+    s32 *flags = &D_001D9A98_00384CB8[player];
 
-    *t = 0x14;
-    if ((u32)(r->f104 - 0x11) < 2 || r->f100 == 0x75) {
-        *t = 0x34;
+    *flags = 0x14;
+    if ((u32)(hero_info->f104 - 0x11) < 2 || hero_info->f100 == 0x75) {
+        *flags = 0x34;
     }
-    if (r->f104 != 0x11 && r->f118 < e->f8) {
-        D_001D9A98_00384CB8[a] = 0x14;
+    if (hero_info->f104 != 0x11 && hero_info->f118 < camera->f8) {
+        D_001D9A98_00384CB8[player] = 0x14;
     }
     if (D_001D545C_00384CB8 == 6) {
-        if (r->f40 > 485.7f && r->f40 < 570.7f) {
-            if (r->f44 > 250.0f && r->f44 < 334.5f) {
-                D_001D9A98_00384CB8[a] = 0x34;
+        if (hero_info->f40 > 485.7f && hero_info->f40 < 570.7f) {
+            if (hero_info->f44 > 250.0f && hero_info->f44 < 334.5f) {
+                D_001D9A98_00384CB8[player] = 0x34;
             }
         }
     }
-    v = D_001D9A98_00384CB8[a];
-    D_001D9A98_00384CB8[a] = v | 0x80;
-    D_001D9AA0_00384CB8[a] = v;
-    D_001D9A90_00384CB8[a] = 0xB4;
-    if (r->b12E != 0) {
-        q->fC0 = 0x100;
-        D_001D9A90_00384CB8[a] = 0x100 | 0xB4;
-    } else if (r->b12F != 0) {
-        q->fC0 = 0xB00;
-        D_001D9A90_00384CB8[a] = 0xB00 | 0xB4;
-    } else if (r->b130 != 0) {
-        q->fC0 = 0x300;
-        D_001D9A90_00384CB8[a] = 0x300 | 0xB4;
-    } else if (r->b131 != 0) {
-        q->fC0 = 0xD00;
-        D_001D9A90_00384CB8[a] = 0xD00 | 0xB4;
-    } else if (r->b132 != 0) {
-        D_001D9A90_00384CB8[a] = 0xB4;
-        q->fC0 = 0;
+    base_flags = D_001D9A98_00384CB8[player];
+    D_001D9A98_00384CB8[player] = base_flags | 0x80;
+    D_001D9AA0_00384CB8[player] = base_flags;
+    D_001D9A90_00384CB8[player] = 0xB4;
+    if (hero_info->b12E != 0) {
+        track->fC0 = 0x100;
+        D_001D9A90_00384CB8[player] = 0x100 | 0xB4;
+    } else if (hero_info->b12F != 0) {
+        track->fC0 = 0xB00;
+        D_001D9A90_00384CB8[player] = 0xB00 | 0xB4;
+    } else if (hero_info->b130 != 0) {
+        track->fC0 = 0x300;
+        D_001D9A90_00384CB8[player] = 0x300 | 0xB4;
+    } else if (hero_info->b131 != 0) {
+        track->fC0 = 0xD00;
+        D_001D9A90_00384CB8[player] = 0xD00 | 0xB4;
+    } else if (hero_info->b132 != 0) {
+        D_001D9A90_00384CB8[player] = 0xB4;
+        track->fC0 = 0;
     } else {
-        D_001D9A90_00384CB8[a] = q->fC0 | 0xB4;
+        D_001D9A90_00384CB8[player] = track->fC0 | 0xB4;
     }
 }
 /* localdecomp:end func_00384CB8 */

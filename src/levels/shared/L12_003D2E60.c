@@ -34,26 +34,26 @@ typedef struct {
 /* localdecomp:start func_L12_003D2E60 */
 typedef struct {
     u8 pad0[0x40];
-    f32 f40;
+    f32 height;
     u8 pad44[0x130 - 0x44];
-    u8 b130[0x10];
-    s32 w140;
+    u8 target_pos[0x10];
+    s32 target;
     u8 pad144[0x270 - 0x144];
-    s32 w270;
-    f32 f274;
-    f32 f278;
-    f32 f27C;
+    s32 timer;
+    f32 aim_yaw;
+    f32 aim_pitch;
+    f32 aim_error;
 } P_003D2E60;
 
 typedef struct {
     u8 pad0[0x18];
-    f32 f18;
+    f32 z;
     u8 pad1C[4];
-    u8 b20;
+    u8 state;
     u8 pad21[0x60 - 0x21];
-    u8 b60;
+    u8 anim_flags;
     u8 pad61[0x68 - 0x61];
-    P_003D2E60 *p68;
+    P_003D2E60 *pvars;
 } O_003D2E60;
 
 extern G_003D1BE8 D_001A4BE0_003D2E60;
@@ -97,117 +97,120 @@ extern s32 func_00382498(s32, s32);
 extern f32 func_L01_0040E570(void *, void *);
 extern f32 func_L01_00443A18(f32, f32);
 
-void func_L12_003D2E60(O_003D2E60 *a) {
-    P_003D2E60 *s;
-    f32 v[4];
+/* Per-frame update of a turret: waits for a target (state 1), opens (2), scans in random
+   directions (4), tracks and counts down (5) and fires (6). Its fire delays differ when the
+   target is the hero riding the class 0x1A17 vehicle. */
+void func_L12_003D2E60(O_003D2E60 *moby) {
+    P_003D2E60 *pvars;
+    f32 point[4];
 
-    s = a->p68;
-    if (a->b20 == 0 && func_L12_003D3338((u8 *)a, (u8 *)s) == 0) {
+    pvars = moby->pvars;
+    if (moby->state == 0 && func_L12_003D3338((u8 *)moby, (u8 *)pvars) == 0) {
         return;
     }
-    if (func_L12_003D3488((u8 *)a, (u8 *)s) == 0) {
-        func_L12_003D36B0((u8 *)a, 1);
+    if (func_L12_003D3488((u8 *)moby, (u8 *)pvars) == 0) {
+        func_L12_003D36B0((u8 *)moby, 1);
         return;
     }
-    switch (a->b20) {
+    switch (moby->state) {
     case 1:
-        if (func_L01_004561B8(a) != 0) {
-            func_003C2F58(a, 2, v);
-            s->f40 = v[2] - a->f18;
-            s->w270 = 0;
+        if (func_L01_004561B8(moby) != 0) {
+            func_003C2F58(moby, 2, point);
+            pvars->height = point[2] - moby->z;
+            pvars->timer = 0;
         }
-        if (func_L12_003D3748((s32)a, (u8 *)s, 0) != 0) {
-            if (s->w270 != 0) {
-                if (func_0038CAD0(&s->w270) != 0) {
-                    func_003C3A10(a, 1, 0, 8);
-                    func_L01_004450F0(a, 2, -1);
+        if (func_L12_003D3748((s32)moby, (u8 *)pvars, 0) != 0) {
+            if (pvars->timer != 0) {
+                if (func_0038CAD0(&pvars->timer) != 0) {
+                    func_003C3A10(moby, 1, 0, 8);
+                    func_L01_004450F0(moby, 2, -1);
                 }
             } else {
-                s->w270 = D_L12_001DEEE0;
+                pvars->timer = D_L12_001DEEE0;
             }
         }
         break;
     case 2:
-        func_003C2F58(a, 2, v);
-        s->f40 = v[2] - a->f18;
-        if ((a->b60 & 2) != 0) {
-            func_003C3A10(a, 2, 0, 8);
-            if (func_L12_003D3748((s32)a, (u8 *)s, 1) != 0) {
-                s->w270 = (s->w140 == D_001A4BE0_003D2E60.f25C0 && D_001A4BE0_003D2E60.f19E0 != 0 && *(s16 *)(D_001A4BE0_003D2E60.f19E0 + 0xAA) == 0x1A17)
+        func_003C2F58(moby, 2, point);
+        pvars->height = point[2] - moby->z;
+        if ((moby->anim_flags & 2) != 0) {
+            func_003C3A10(moby, 2, 0, 8);
+            if (func_L12_003D3748((s32)moby, (u8 *)pvars, 1) != 0) {
+                pvars->timer = (pvars->target == D_001A4BE0_003D2E60.f25C0 && D_001A4BE0_003D2E60.f19E0 != 0 && *(s16 *)(D_001A4BE0_003D2E60.f19E0 + 0xAA) == 0x1A17)
                               ? D_L12_001DEF24
                               : D_L12_001DEF1C;
-                func_L01_004450F0(a, 5, -1);
+                func_L01_004450F0(moby, 5, -1);
             } else {
-                func_L01_004450F0(a, 4, -1);
+                func_L01_004450F0(moby, 4, -1);
             }
         }
         break;
     case 3:
-        func_003C2F58(a, 2, v);
-        s->f40 = v[2] - a->f18;
-        if ((a->b60 & 2) != 0) {
-            func_003C3A10(a, 0, 0, 8);
-            func_L01_004450F0(a, 1, -1);
+        func_003C2F58(moby, 2, point);
+        pvars->height = point[2] - moby->z;
+        if ((moby->anim_flags & 2) != 0) {
+            func_003C3A10(moby, 0, 0, 8);
+            func_L01_004450F0(moby, 1, -1);
         }
         break;
     case 4:
-        if (func_L01_004561B8(a) != 0) {
-            s->f274 = func_00382538();
-            s->f278 = func_003824E0(D_L12_001DEF04 * 0.017453292f, D_L12_001DEF08 * 0.017453292f);
-            s->w270 = func_00382498(D_L12_001DEEE8, D_L12_001DEEEC);
+        if (func_L01_004561B8(moby) != 0) {
+            pvars->aim_yaw = func_00382538();
+            pvars->aim_pitch = func_003824E0(D_L12_001DEF04 * 0.017453292f, D_L12_001DEF08 * 0.017453292f);
+            pvars->timer = func_00382498(D_L12_001DEEE8, D_L12_001DEEEC);
         }
-        if (func_0038CAD0(&s->w270) != 0) {
-            if (func_L12_003D3748((s32)a, (u8 *)s, 1) != 0) {
-                s->w270 = D_L12_001DEF1C;
-                func_L01_004450F0(a, 5, -1);
-            } else if (func_L12_003D3748((s32)a, (u8 *)s, 0) != 0) {
-                s->f274 = func_00382538();
-                s->f278 = func_003824E0(D_L12_001DEF04 * 0.017453292f, D_L12_001DEF08 * 0.017453292f);
-                s->w270 = func_00382498(D_L12_001DEEE8, D_L12_001DEEEC);
+        if (func_0038CAD0(&pvars->timer) != 0) {
+            if (func_L12_003D3748((s32)moby, (u8 *)pvars, 1) != 0) {
+                pvars->timer = D_L12_001DEF1C;
+                func_L01_004450F0(moby, 5, -1);
+            } else if (func_L12_003D3748((s32)moby, (u8 *)pvars, 0) != 0) {
+                pvars->aim_yaw = func_00382538();
+                pvars->aim_pitch = func_003824E0(D_L12_001DEF04 * 0.017453292f, D_L12_001DEF08 * 0.017453292f);
+                pvars->timer = func_00382498(D_L12_001DEEE8, D_L12_001DEEEC);
             } else {
-                func_003C3A10(a, 4, 0, 8);
-                func_L01_004450F0(a, 3, -1);
+                func_003C3A10(moby, 4, 0, 8);
+                func_L01_004450F0(moby, 3, -1);
             }
-        } else if (D_001A4BE0_003D2E60.f19E0 != 0 && *(s16 *)(D_001A4BE0_003D2E60.f19E0 + 0xAA) == 0x1A17 && func_L12_003D3748((s32)a, (u8 *)s, 1) != 0) {
-            s->w270 = (s->w140 == D_001A4BE0_003D2E60.f25C0) ? D_L12_001DEF24 : D_L12_001DEF1C;
-            func_L01_004450F0(a, 5, -1);
+        } else if (D_001A4BE0_003D2E60.f19E0 != 0 && *(s16 *)(D_001A4BE0_003D2E60.f19E0 + 0xAA) == 0x1A17 && func_L12_003D3748((s32)moby, (u8 *)pvars, 1) != 0) {
+            pvars->timer = (pvars->target == D_001A4BE0_003D2E60.f25C0) ? D_L12_001DEF24 : D_L12_001DEF1C;
+            func_L01_004450F0(moby, 5, -1);
         }
         break;
     case 5:
-        if (func_L01_004561B8(a) != 0) {
-            if (func_L01_0040E570((u8 *)a + 0x10, s->b130) < D_L12_001DEF10 * D_L12_001DEF10) {
-                s->f27C = func_L01_00443A18(D_L12_001DEEF8 * 0.75f * 0.017453292f, D_L12_001DEEF8 * 0.017453292f);
+        if (func_L01_004561B8(moby) != 0) {
+            if (func_L01_0040E570((u8 *)moby + 0x10, pvars->target_pos) < D_L12_001DEF10 * D_L12_001DEF10) {
+                pvars->aim_error = func_L01_00443A18(D_L12_001DEEF8 * 0.75f * 0.017453292f, D_L12_001DEEF8 * 0.017453292f);
             } else {
-                s->f27C = 0.0f;
+                pvars->aim_error = 0.0f;
             }
         }
-        if (func_0038CAD0(&s->w270) != 0) {
-            if (func_L12_003D3748((s32)a, (u8 *)s, 1) != 0) {
-                func_L01_004450F0(a, 6, -1);
+        if (func_0038CAD0(&pvars->timer) != 0) {
+            if (func_L12_003D3748((s32)moby, (u8 *)pvars, 1) != 0) {
+                func_L01_004450F0(moby, 6, -1);
             } else {
-                func_L01_004450F0(a, 4, -1);
+                func_L01_004450F0(moby, 4, -1);
             }
-        } else if (func_L12_003D3748((s32)a, (u8 *)s, 1) != 0) {
-            func_L12_003D3978((u8 *)a, (u8 *)s);
+        } else if (func_L12_003D3748((s32)moby, (u8 *)pvars, 1) != 0) {
+            func_L12_003D3978((u8 *)moby, (u8 *)pvars);
         }
         break;
     case 6:
-        if (func_L01_004561B8(a) != 0) {
-            func_003C3A10(a, 3, 0, 1);
-            func_L12_003D3A80((u8 *)a, (u8 *)s);
+        if (func_L01_004561B8(moby) != 0) {
+            func_003C3A10(moby, 3, 0, 1);
+            func_L12_003D3A80((u8 *)moby, (u8 *)pvars);
         }
-        if ((a->b60 & 2) != 0) {
-            if (s->w140 == D_001A4BE0_003D2E60.f25C0 && D_001A4BE0_003D2E60.f19E0 != 0 && *(s16 *)(D_001A4BE0_003D2E60.f19E0 + 0xAA) == 0x1A17) {
-                s->w270 = D_L12_001DEF28;
+        if ((moby->anim_flags & 2) != 0) {
+            if (pvars->target == D_001A4BE0_003D2E60.f25C0 && D_001A4BE0_003D2E60.f19E0 != 0 && *(s16 *)(D_001A4BE0_003D2E60.f19E0 + 0xAA) == 0x1A17) {
+                pvars->timer = D_L12_001DEF28;
             } else {
-                s->w270 = D_L12_001DEF20;
+                pvars->timer = D_L12_001DEF20;
             }
-            func_003C3A10(a, 2, 0, 1);
-            func_L01_004450F0(a, 5, -1);
+            func_003C3A10(moby, 2, 0, 1);
+            func_L01_004450F0(moby, 5, -1);
         }
         break;
     }
-    func_L12_003D37F0((u8 *)a, (P_003D1BE8 *)s);
+    func_L12_003D37F0((u8 *)moby, (P_003D1BE8 *)pvars);
 }
 /* localdecomp:end func_L12_003D2E60 */
 
@@ -219,44 +222,46 @@ extern void func_L01_004450F0(void *, s32, s32);
 extern Vt003D1AA8 *func_L01_0043B548(s32 a0, s32 a1);
 extern void func_003C3938(void *a0, s32 a1, s32 a2);
 
-s32 func_L12_003D3338(u8 *a0, u8 *a1) {
-    Vt003D1AA8 *vt;
-    s16 h;
-    u8 *p = *(u8 **)(a0 + 0x24);
+/* Initializes the turret's pvars. If pvars +0x150 is positive the moby is handed to class
+   0x19E1's handler and 0 is returned; otherwise it enters state 1 and returns 1. */
+s32 func_L12_003D3338(u8 *moby, u8 *pvars) {
+    Vt003D1AA8 *handler;
+    s16 health;
+    u8 *moby_class = *(u8 **)(moby + 0x24);
 
-    *(f32 *)(a0 + 0x2C) = *(f32 *)(p + 0x24) + *(f32 *)(p + 0x24);
-    *(f32 *)(a1 + 0xC8) = 2.0f;
-    a1[0xB8] = 0xFF;
-    *(f32 *)(a1 + 0xCC) = 2.0f;
-    a1[0x81] = 0xFF;
-    h = *(s16 *)(a1 + 0x34);
-    a1[0xE7] = 1;
-    if (h == 0) {
-        *(s16 *)(a1 + 0x34) = 30;
-        *(f32 *)(a1 + 0x30) = 30.0f;
+    *(f32 *)(moby + 0x2C) = *(f32 *)(moby_class + 0x24) + *(f32 *)(moby_class + 0x24);
+    *(f32 *)(pvars + 0xC8) = 2.0f;
+    pvars[0xB8] = 0xFF;
+    *(f32 *)(pvars + 0xCC) = 2.0f;
+    pvars[0x81] = 0xFF;
+    health = *(s16 *)(pvars + 0x34);
+    pvars[0xE7] = 1;
+    if (health == 0) {
+        *(s16 *)(pvars + 0x34) = 30;
+        *(f32 *)(pvars + 0x30) = 30.0f;
     }
-    *(f32 *)(a1 + 0x40) = 0.6f;
-    a1[0x38] = 2;
-    a1[0x64] = 1;
-    a1[0x3E] = 3;
-    a1[0x39] = 0;
-    a1[0x3F] = 0;
-    if (a1[0x44] == 0) {
-        a1[0x44] = D_L12_001DEF14;
+    *(f32 *)(pvars + 0x40) = 0.6f;
+    pvars[0x38] = 2;
+    pvars[0x64] = 1;
+    pvars[0x3E] = 3;
+    pvars[0x39] = 0;
+    pvars[0x3F] = 0;
+    if (pvars[0x44] == 0) {
+        pvars[0x44] = D_L12_001DEF14;
     }
-    *(f32 *)(a1 + 0x274) = *(f32 *)(a0 + 0xF8);
-    *(s32 *)(a1 + 0x278) = 0;
-    func_0038CB78(a1 + 0x160, 0, 0x80);
-    func_0038CB78(a1 + 0x1E0, 0, 0x80);
-    if (*(s32 *)(a1 + 0x150) > 0) {
-        vt = func_L01_0043B548(6625, 108);
-        *(s32 *)(a1 + 0x150) = -1;
-        func_003C3938(a0, 0, 0);
-        a1[0x15E] = 7;
-        vt->f0(a0);
+    *(f32 *)(pvars + 0x274) = *(f32 *)(moby + 0xF8);
+    *(s32 *)(pvars + 0x278) = 0;
+    func_0038CB78(pvars + 0x160, 0, 0x80);
+    func_0038CB78(pvars + 0x1E0, 0, 0x80);
+    if (*(s32 *)(pvars + 0x150) > 0) {
+        handler = func_L01_0043B548(6625, 108);
+        *(s32 *)(pvars + 0x150) = -1;
+        func_003C3938(moby, 0, 0);
+        pvars[0x15E] = 7;
+        handler->f0(moby);
         return 0;
     }
-    func_L01_004450F0(a0, 1, -1);
+    func_L01_004450F0(moby, 1, -1);
     return 1;
 }
 /* localdecomp:end func_L12_003D3338 */
@@ -266,24 +271,26 @@ extern s32 func_L01_00452FB0(u8 *, u8 *, s32, s32, s32);
 extern void func_L12_003D3538(u8 *, u8 *, s32);
 extern void func_L01_00456BD0(u8 *, s32);
 
-s32 func_L12_003D3488(u8 *self, u8 *target) {
-    s32 r = func_L01_00452FB0(self, target + 112, 0, 0, 0);
+/* Handles hits on the turret. Destroys it and returns 0 when a hit kills it or pvars +0x5E or
+   +0x3E ask for removal; otherwise registers it as an enemy and returns 1. */
+s32 func_L12_003D3488(u8 *moby, u8 *pvars) {
+    s32 reaction = func_L01_00452FB0(moby, pvars + 112, 0, 0, 0);
 
-    if (r != 0) {
-        if ((u32)(r - 4) < 2) {
-            func_L12_003D3538(self, target, 1);
+    if (reaction != 0) {
+        if ((u32)(reaction - 4) < 2) {
+            func_L12_003D3538(moby, pvars, 1);
             return 0;
         }
     }
-    if (target[94] != 0) {
-        func_L12_003D3538(self, target, 1);
+    if (pvars[94] != 0) {
+        func_L12_003D3538(moby, pvars, 1);
         return 0;
     }
-    if (target[62] == 2) {
-        func_L12_003D3538(self, target, 0);
+    if (pvars[62] == 2) {
+        func_L12_003D3538(moby, pvars, 0);
         return 0;
     }
-    func_L01_00456BD0(self, 3);
+    func_L01_00456BD0(moby, 3);
     return 1;
 }
 /* localdecomp:end func_L12_003D3488 */

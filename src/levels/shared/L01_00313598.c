@@ -19,61 +19,65 @@ typedef struct {
 /* localdecomp:start func_L01_00313598 */
 typedef struct {
     u8 pad0[52];
-    f32 f34;
+    f32 roll;
     u8 pad38[72 - 56];
-    f32 f48;
+    f32 size;
     u8 pad4C[96 - 76];
-    s32 w60;
+    s32 alpha;
     u8 pad64[104 - 100];
-    s32 w68;
+    s32 color;
     u8 pad6C[112 - 108];
-    s32 w70;
+    s32 blend_mode;
     u8 pad74[124 - 116];
-    s32 w7C;
+    s32 emitter;
 } S_393258;
 extern S_393258 *D_L01_001E1734;
 extern void func_L01_00313708(S_393258 *a0, f32 f12, s32 a1, s32 a2, f32 f13, s32 a3, s32 t0, f32 f14);
 
-void func_L01_00313598(s32 id) {
+/* Draws every particle belonging to `emitter` as a camera-facing sprite with effect texture 46. */
+void func_L01_00313598(s32 emitter) {
     s32 i;
-    S_393258 *p;
+    S_393258 *particle;
     for (i = 0; i < 320; i++) {
-        if (D_L01_001E1734[i].w7C == id) {
-            p = &D_L01_001E1734[i];
-            func_L01_00313708(p, p->f48, p->w68, p->w60, p->f34, 46, p->w70, 0.25f);
+        if (D_L01_001E1734[i].emitter == emitter) {
+            particle = &D_L01_001E1734[i];
+            func_L01_00313708(particle, particle->size, particle->color, particle->alpha, particle->roll, 46, particle->blend_mode, 0.25f);
         }
     }
 }
 /* localdecomp:end func_L01_00313598 */
 
 /* localdecomp:start func_L01_00313618 */
-void func_L01_00313618(u8 *p)
+/* Sets up a textured quad packet: the four corners of a 2 by 2 square in the y-z plane, texture
+   coordinates covering the whole image and the default GS register values. Colors and texture
+   are left to the caller. */
+void func_L01_00313618(u8 *quad)
 {
-    *(unsigned long *)(p + 128) = 0xFF9000000260;
-    *(unsigned long *)(p + 112) = 0;
-    *(f32 *)(p + 80) = 0.0f;
-    *(f32 *)(p + 84) = 0.0f;
-    *(f32 *)(p + 88) = 1.0f;
-    *(f32 *)(p + 92) = 0.0f;
-    *(f32 *)(p + 96) = 0.0f;
-    *(f32 *)(p + 100) = 1.0f;
-    *(f32 *)(p + 104) = 1.0f;
-    *(f32 *)(p + 108) = 1.0f;
-    *(f32 *)(p + 8) = -1.0f;
-    *(f32 *)(p + 24) = 1.0f;
-    *(f32 *)(p + 40) = -1.0f;
-    *(f32 *)(p + 56) = 1.0f;
-    *(f32 *)(p + 4) = -1.0f;
-    *(f32 *)(p + 36) = 1.0f;
-    *(f32 *)(p + 52) = 1.0f;
-    *(f32 *)(p + 0) = 0.0f;
-    *(f32 *)(p + 16) = 0.0f;
-    *(f32 *)(p + 32) = 0.0f;
-    *(f32 *)(p + 48) = 0.0f;
-    *(f32 *)(p + 12) = 1.0f;
-    *(f32 *)(p + 28) = 1.0f;
-    *(f32 *)(p + 20) = -1.0f;
-    *(f32 *)(p + 44) = 1.0f;
-    *(f32 *)(p + 60) = 1.0f;
+    *(unsigned long *)(quad + 128) = 0xFF9000000260;
+    *(unsigned long *)(quad + 112) = 0;
+    *(f32 *)(quad + 80) = 0.0f;
+    *(f32 *)(quad + 84) = 0.0f;
+    *(f32 *)(quad + 88) = 1.0f;
+    *(f32 *)(quad + 92) = 0.0f;
+    *(f32 *)(quad + 96) = 0.0f;
+    *(f32 *)(quad + 100) = 1.0f;
+    *(f32 *)(quad + 104) = 1.0f;
+    *(f32 *)(quad + 108) = 1.0f;
+    *(f32 *)(quad + 8) = -1.0f;
+    *(f32 *)(quad + 24) = 1.0f;
+    *(f32 *)(quad + 40) = -1.0f;
+    *(f32 *)(quad + 56) = 1.0f;
+    *(f32 *)(quad + 4) = -1.0f;
+    *(f32 *)(quad + 36) = 1.0f;
+    *(f32 *)(quad + 52) = 1.0f;
+    *(f32 *)(quad + 0) = 0.0f;
+    *(f32 *)(quad + 16) = 0.0f;
+    *(f32 *)(quad + 32) = 0.0f;
+    *(f32 *)(quad + 48) = 0.0f;
+    *(f32 *)(quad + 12) = 1.0f;
+    *(f32 *)(quad + 28) = 1.0f;
+    *(f32 *)(quad + 20) = -1.0f;
+    *(f32 *)(quad + 44) = 1.0f;
+    *(f32 *)(quad + 60) = 1.0f;
 }
 /* localdecomp:end func_L01_00313618 */

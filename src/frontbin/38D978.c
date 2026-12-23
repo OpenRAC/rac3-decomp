@@ -4,6 +4,8 @@
 /* --- end of declarations from other files --- */
 
 /* localdecomp:start func_0038D978 */
+/* Builds a 4x4 transform in the fourth argument from a quaternion (first argument), per-axis
+   scale factors (second) and a translation (third, its w forced to 1). */
 void func_0038D978(void) {
     __asm__ __volatile__(
         "lqc2 $vf8, 0($4)\n"

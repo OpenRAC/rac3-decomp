@@ -1,7 +1,7 @@
 #include "common.h"
 
 typedef struct { u8 p0[0x64]; s32 f64; } S_44BFC8_R;
-typedef struct { u8 p0[0x7C]; s16 h7C; u8 p7E[0x1A]; s32 f98; } S_44BFC8_O;
+typedef struct { u8 p0[0x7C]; s16 bangle_mask; u8 p7E[0x1A]; s32 f98; } S_44BFC8_O;
 
 extern void func_L01_00451E78(void *, s32, f32);
 extern void func_L01_00439880(void *, u16 *, s32 *);
@@ -21,68 +21,75 @@ __asm__(".extern D_L19_001DF240, 16");
 extern s32 D_L19_001DF918;
 __asm__(".extern D_L19_001DF918, 16");
 
-void func_L19_0044BFC8(S_44BFC8_O *obj, f32 *a1, f32 *a2, f32 *a3, s32 mask1, s32 t1, s32 skip, s32 flags, s32 mask2, u8 b, s32 extra) {
-    f32 vec[4];
-    u16 n0;
-    s32 count;
+/* Throws the pieces (bangles) of a moby apart: clears its bangle mask and spawns a debris drop
+   for each piece set in piece_mask except skip_piece, with a random velocity, spin and gravity
+   taken from the given ranges. It first drops the level's bolts unless flags bit 0 is set (more
+   of them with 0x10 or 0x20), plays sound_id unless it is -1, and counts its calls in the
+   current frame. */
+void func_L19_0044BFC8(S_44BFC8_O *moby, f32 *velocity_range, f32 *spin_range, f32 *gravity_range, s32 second_kind_mask, s32 sound_id, s32 skip_piece, s32 flags, s32 piece_mask, u8 sound, s32 extra) {
+    f32 velocity[4];
+    u16 bangle_info;
+    s32 piece_count;
     s32 i;
-    f32 sa;
-    f32 sb;
-    S_44BFC8_R *r;
+    f32 gravity;
+    f32 spin;
+    S_44BFC8_R *drop;
 
     if (D_001D7BF4_sda != D_L19_001DF240) {
         D_001D7BF4_sda = D_L19_001DF240;
         D_L19_001DF918 = 0;
     }
     D_001DF918_sda = D_L19_001DF918 + 1;
-    if (obj == 0) {
+    if (moby == 0) {
         return;
     }
-    obj->h7C = 0;
-    obj->f98 = 0;
+    moby->bangle_mask = 0;
+    moby->f98 = 0;
     if ((flags ^ 1) & 1) {
-        func_L01_00451E78(obj, 1, 0.0f);
+        func_L01_00451E78(moby, 1, 0.0f);
     }
     if (flags & 0x10) {
-        func_L01_00451E78(obj, 9, 0.0f);
+        func_L01_00451E78(moby, 9, 0.0f);
     } else if (flags & 0x20) {
-        func_L01_00451E78(obj, 2, 0.0f);
+        func_L01_00451E78(moby, 2, 0.0f);
     }
-    func_L01_00439880(obj, &n0, &count);
-    if (t1 != -1) {
-        func_003A52A0(t1, 0, obj);
+    func_L01_00439880(moby, &bangle_info, &piece_count);
+    if (sound_id != -1) {
+        func_003A52A0(sound_id, 0, moby);
     }
-    for (i = 0; i < count; i++) {
-        if (skip == i) {
+    for (i = 0; i < piece_count; i++) {
+        if (skip_piece == i) {
             continue;
         }
-        if (((mask2 >> i) ^ 1) & 1) {
+        if (((piece_mask >> i) ^ 1) & 1) {
             continue;
         }
-        sa = func_003824E0(a3[0], a3[1]);
-        sb = func_003824E0(a2[0], a2[1]);
+        gravity = func_003824E0(gravity_range[0], gravity_range[1]);
+        spin = func_003824E0(spin_range[0], spin_range[1]);
+        /* Flags: 2 and 4 give x and y a random sign; 8 leaves the velocity unrotated by the
+           moby's matrix. */
         if (flags & 2) {
-            vec[0] = func_L01_00443A18(a1[0], a1[4]) * 0.020000001f;
+            velocity[0] = func_L01_00443A18(velocity_range[0], velocity_range[4]) * 0.020000001f;
         } else {
-            vec[0] = func_003824E0(a1[0], a1[4]) * 0.020000001f;
+            velocity[0] = func_003824E0(velocity_range[0], velocity_range[4]) * 0.020000001f;
         }
         if (flags & 4) {
-            vec[1] = func_L01_00443A18(a1[1], a1[5]) * 0.020000001f;
+            velocity[1] = func_L01_00443A18(velocity_range[1], velocity_range[5]) * 0.020000001f;
         } else {
-            vec[1] = func_003824E0(a1[1], a1[5]) * 0.020000001f;
+            velocity[1] = func_003824E0(velocity_range[1], velocity_range[5]) * 0.020000001f;
         }
-        vec[2] = func_003824E0(a1[2], a1[6]) * 0.020000001f;
+        velocity[2] = func_003824E0(velocity_range[2], velocity_range[6]) * 0.020000001f;
         if (!(flags & 8)) {
-            func_0038D000(vec, vec, (u8 *)obj + 0xC0);
+            func_0038D000(velocity, velocity, (u8 *)moby + 0xC0);
         }
-        if ((mask1 >> i) & 1) {
-            r = func_L01_003F79D8(obj, 2, *(s16 *)((u8 *)obj + 0xAA), i, (u8 *)obj + 0x10, (u8 *)obj + 0xF0, vec, b, sb, sa, 0xB4, 0, 0x80);
+        if ((second_kind_mask >> i) & 1) {
+            drop = func_L01_003F79D8(moby, 2, *(s16 *)((u8 *)moby + 0xAA), i, (u8 *)moby + 0x10, (u8 *)moby + 0xF0, velocity, sound, spin, gravity, 0xB4, 0, 0x80);
         } else {
-            r = func_L01_003F79D8(obj, 1, *(s16 *)((u8 *)obj + 0xAA), i, (u8 *)obj + 0x10, (u8 *)obj + 0xF0, vec, b, sb, sa, 0xB4, 0, 0x80);
+            drop = func_L01_003F79D8(moby, 1, *(s16 *)((u8 *)moby + 0xAA), i, (u8 *)moby + 0x10, (u8 *)moby + 0xF0, velocity, sound, spin, gravity, 0xB4, 0, 0x80);
         }
-        if (r != 0) {
+        if (drop != 0) {
             if (extra != 0) {
-                r->f64 = extra;
+                drop->f64 = extra;
             }
         }
     }

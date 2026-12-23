@@ -42,55 +42,58 @@ typedef struct S_00621600 {
 
 extern u8 D_L39_004997E0[];
 
-void func_L39_00621600(S_00621600 *p) {
+/* Shows the hero's body and item mobys again (clears mode bit 0 of +0x34) and restores the
+   body's +0x98 (cleared in state 0x90). Some item mobys stay hidden according to the hero's
+   flags and held item. */
+void func_L39_00621600(S_00621600 *hero) {
     s32 i;
-    u32 buf[2];
-    u8 *q;
-    s32 n;
-    s32 k;
-    s32 m;
+    u32 raw[2];
+    u8 *slot;
+    s32 index;
+    s32 phase;
+    s32 column;
     s32 j;
-    u8 *d;
-    s32 r;
+    u8 *dst;
+    s32 state;
 
-    p->x424->h34 &= 0xFFFE;
-    q = &p->b19E4;
-    if (*q == 0) {
-        r = 0;
+    hero->x424->h34 &= 0xFFFE;
+    slot = &hero->b19E4;
+    if (*slot == 0) {
+        state = 0;
     } else {
-        n = *q;
-        k = ((u32)q - n) & 7;
-        m = n + 1;
-        d = (u8 *)buf;
+        index = *slot;
+        phase = ((u32)slot - index) & 7;
+        column = index + 1;
+        dst = (u8 *)raw;
         for (j = 0; j < 40; j += 5) {
-            *d++ = D_L39_004997E0[m + ((k + j) & 7) * 255];
+            *dst++ = D_L39_004997E0[column + ((phase + j) & 7) * 255];
         }
-        buf[0] ^= (u32)q;
-        buf[1] ^= buf[0];
-        r = buf[1];
+        raw[0] ^= (u32)slot;
+        raw[1] ^= raw[0];
+        state = raw[1];
     }
-    if ((r ^ 0x90) == 0) {
-        p->x424->x98 = 0;
+    if ((state ^ 0x90) == 0) {
+        hero->x424->x98 = 0;
     } else {
-        p->x424->x98 = p->x424->x24->x10;
+        hero->x424->x98 = hero->x424->x24->x10;
     }
     for (i = 0; i < 0x1E0; i += 0x50) {
-        S_00621600 *e = (S_00621600 *)((u8 *)p + i);
-        if (e->slot[0].a) e->slot[0].a->h34 &= 0xFFFE;
-        if (e->slot[0].b) e->slot[0].b->h34 &= 0xFFFE;
+        S_00621600 *slot_hero = (S_00621600 *)((u8 *)hero + i);
+        if (slot_hero->slot[0].a) slot_hero->slot[0].a->h34 &= 0xFFFE;
+        if (slot_hero->slot[0].b) slot_hero->slot[0].b->h34 &= 0xFFFE;
     }
-    if (p->x251C != 0) {
-        if (p->slot[0].x28 == 10) {
-            if (p->slot[0].a) p->slot[0].a->h34 |= 1;
-            if (p->slot[0].b) p->slot[0].b->h34 |= 1;
+    if (hero->x251C != 0) {
+        if (hero->slot[0].x28 == 10) {
+            if (hero->slot[0].a) hero->slot[0].a->h34 |= 1;
+            if (hero->slot[0].b) hero->slot[0].b->h34 |= 1;
         }
     }
-    if (p->h2480 != 0) {
-        if (p->slot[3].a) p->slot[3].a->h34 |= 0x41;
-        if (p->slot[3].b) p->slot[3].b->h34 |= 0x41;
+    if (hero->h2480 != 0) {
+        if (hero->slot[3].a) hero->slot[3].a->h34 |= 0x41;
+        if (hero->slot[3].b) hero->slot[3].b->h34 |= 0x41;
     }
-    if ((p->b1A10 != 0 && p->slot[0].x28 == 10) || p->b1A0B != 0) {
-        if (p->slot[0].a) p->slot[0].a->h34 |= 0x41;
+    if ((hero->b1A10 != 0 && hero->slot[0].x28 == 10) || hero->b1A0B != 0) {
+        if (hero->slot[0].a) hero->slot[0].a->h34 |= 0x41;
     }
 }
 /* localdecomp:end func_L39_00621600 */

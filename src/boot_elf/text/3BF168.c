@@ -100,21 +100,23 @@ extern s32 D_001D9348;
 extern void func_003C33A0();
 extern void func_003D9808();
 extern void func_003D3158();
-void func_003BF168(void *p) {
-    V8_3B98B8 v;
-    u8 buf[0x80];
+/* Draw callback that renders one effect sprite at each of two joints of a moby (probably engine
+   flares). */
+void func_003BF168(void *moby) {
+    V8_3B98B8 joints;
+    u8 joint_xforms[0x80];
     M4_3B98B8 m;
-    u8 out[0x90];
+    u8 packet[0x90];
     s32 i;
     u8 *r;
-    u8 *b = buf;
-    v = D_001D8D80[0];
-    func_003C33A0(p, 2, &v, b);
+    u8 *b = joint_xforms;
+    joints = D_001D8D80[0];
+    func_003C33A0(moby, 2, &joints, b);
     r = b;
     m = D_001D8D90[0];
     for (i = 1; i >= 0; i--) {
-        func_003D9808(out, 0x16, 0x80808080, &D_001D8DD0, &m, 1);
-        func_003D3158(out, r, 0);
+        func_003D9808(packet, 0x16, 0x80808080, &D_001D8DD0, &m, 1);
+        func_003D3158(packet, r, 0);
         r += 0x40;
     }
     D_001D9348 = D_001D9348 | 1;

@@ -11,27 +11,30 @@ extern N_0052BCA8 D_L39_00240628 __attribute__((section(".sdata")));
 extern void func_L39_0066F628(s32, void *, s32, void *);
 extern void func_L39_0061CC70(void);
 
-void func_L39_0052BCA8(O_0052BCA8 *o) {
-    s32 v;
-    s32 a;
-    G_0052BCA8 *g = &D_001A5CD0;
+/* On its first frame, takes the match time limit in milliseconds from the network settings (5
+   minute steps) or the match rules (minutes), -1 for none, and passes it on with its pvars,
+   probably to set up the match clock; on later frames it runs func_L39_0061CC70. */
+void func_L39_0052BCA8(O_0052BCA8 *moby) {
+    s32 limit;
+    s32 limit_arg;
+    G_0052BCA8 *network = &D_001A5CD0;
 
-    if (g->h638 != 0) {
+    if (network->h638 != 0) {
         D_L39_00352940.f0 = -1;
     }
-    if (o->b20 == 0) {
-        if (g->w170 == 0) {
-            v = (g->w604 & 7) * 300000;
+    if (moby->b20 == 0) {
+        if (network->w170 == 0) {
+            limit = (network->w604 & 7) * 300000;
         } else {
-            v = D_L39_00240628.f8 * 60000;
+            limit = D_L39_00240628.f8 * 60000;
         }
-        a = -1;
-        if (v != 0) {
-            a = v;
+        limit_arg = -1;
+        if (limit != 0) {
+            limit_arg = limit;
         }
-        func_L39_0066F628(a, o->p68, (s32)(o->p68 + 0x1B0), o->p68 + 0x200);
-        o->b20 = 1;
-        o->b30 = 0xFF;
+        func_L39_0066F628(limit_arg, moby->p68, (s32)(moby->p68 + 0x1B0), moby->p68 + 0x200);
+        moby->b20 = 1;
+        moby->b30 = 0xFF;
     } else {
         func_L39_0061CC70();
     }
@@ -59,21 +62,24 @@ typedef struct {
 } Q_0052BD50;
 extern void func_L01_004450F0(void *, s32, s32);
 
-void func_L39_0052BD50(void *self) {
-    char *p = self;
-    Q_0052BD50 *q = *(Q_0052BD50 **)(p + 0x68);
-    B_0052BD50 *b;
-    u128_t t;
+/* Resets the moby from the object its pvars point to at +0x1F8: clears two pvar words, sets two
+   values of that object to 50, copies its position (lowered by 1) and rotation, and enters state
+   1. */
+void func_L39_0052BD50(void *moby_ptr) {
+    char *moby = moby_ptr;
+    Q_0052BD50 *pvars = *(Q_0052BD50 **)(moby + 0x68);
+    B_0052BD50 *source;
+    u128_t position;
 
-    b = q->b;
-    q->i1E0 = 0;
-    q->i1F0 = 0;
-    t = b->q290;
-    b->f308 = 50.0f;
-    b->f30C = 50.0f;
-    *(u128_t *)(p + 0x10) = t;
-    *(f32 *)(p + 0x18) -= 1.0f;
-    *(u128_t *)(p + 0xF0) = b->q2A0;
-    func_L01_004450F0(self, 1, -1);
+    source = pvars->b;
+    pvars->i1E0 = 0;
+    pvars->i1F0 = 0;
+    position = source->q290;
+    source->f308 = 50.0f;
+    source->f30C = 50.0f;
+    *(u128_t *)(moby + 0x10) = position;
+    *(f32 *)(moby + 0x18) -= 1.0f;
+    *(u128_t *)(moby + 0xF0) = source->q2A0;
+    func_L01_004450F0(moby_ptr, 1, -1);
 }
 /* localdecomp:end func_L39_0052BD50 */

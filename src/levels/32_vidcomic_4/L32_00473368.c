@@ -14,6 +14,8 @@ extern u32 D_00142BA0[];
 extern u8 D_00142693[];
 s32 func_L01_0041A4F0(void);
 
+/* Sets the available flag of every entry in the table at D_L32_002ECB28: true when its unlock
+   bit (or any bit of its list) or flag is set, or in challenge mode. */
 void func_L32_00473368(void) {
     s32 i;
     s32 j;

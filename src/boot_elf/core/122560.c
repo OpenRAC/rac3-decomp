@@ -240,36 +240,36 @@ extern s32 func_00121DB0(s32, s32, s32, s32, s32, s32);
 
 /* localdecomp:start func_00122560 */
 /* libkernl: SIF RPC bind request handler (answers with the service found); 2.9-ee-991111 */
-typedef struct { u8 pad[0x14]; s32 x14; u8 pad18[4]; s32 x1C; s32 x20; } R_122560;
-typedef struct { u8 pad[0x14]; s32 x14; u8 pad18[4]; s32 x1C; s32 x20; s32 x24; s32 x28; } K_122560;
+typedef struct { u8 pad[0x14]; s32 paddr; u8 pad18[4]; s32 client; s32 sid; } R_122560;
+typedef struct { u8 pad[0x14]; s32 paddr; u8 pad18[4]; s32 client; s32 cid; s32 server; s32 buff; } K_122560;
 
 extern void func_00125E48_00122560(s32, void *, void *);
 extern s32 func_00122278(S_122278 *);
 extern U_1224D0 *func_001224D0(s32, S_1224D0 *);
 extern s32 func_00122520(s32, s32, s32, s32);
 
-void func_00122560(R_122560 *req, void *data) {
-    K_122560 *k;
-    U_1224D0 *srv;
+void func_00122560(R_122560 *request, void *rpc_data) {
+    K_122560 *reply;
+    U_1224D0 *server;
 
-    k = (K_122560 *)func_00122278((S_122278 *)data);
+    reply = (K_122560 *)func_00122278((S_122278 *)rpc_data);
     {
-        s32 b = req->x14;
-        s32 a = req->x1C;
-        k->x1C = a;
-        k->x14 = b;
+        s32 packet_addr = request->paddr;
+        s32 client_data = request->client;
+        reply->client = client_data;
+        reply->paddr = packet_addr;
     }
-    k->x20 = 0x80000009;
-    srv = func_001224D0(req->x20, (S_1224D0 *)data);
-    if (srv == 0) {
-        k->x24 = 0;
-        k->x28 = 0;
+    reply->cid = 0x80000009;
+    server = func_001224D0(request->sid, (S_1224D0 *)rpc_data);
+    if (server == 0) {
+        reply->server = 0;
+        reply->buff = 0;
     } else {
-        k->x24 = (s32)srv;
-        k->x28 = *(s32 *)((u8 *)srv + 8);
+        reply->server = (s32)server;
+        reply->buff = *(s32 *)((u8 *)server + 8);
     }
-    if (func_00121DB0(0x80000008, (s32)k, 0x40, 0, 0, 0) == 0) {
-        func_00125E48_00122560(0x800, func_00122520, k);
+    if (func_00121DB0(0x80000008, (s32)reply, 0x40, 0, 0, 0) == 0) {
+        func_00125E48_00122560(0x800, func_00122520, reply);
     }
 }
 /* localdecomp:end func_00122560 */
@@ -312,42 +312,45 @@ extern s32 func_0011EE20_00122630(Sema_122630 *);
 extern s32 func_0011EE30(s32);
 extern void func_0011EE60(s32);
 
-s32 func_00122630(Cd_122630 *cd, s32 rno, s32 mode) {
-    Pkt_122630 *pkt;
-    Sema_122630 sp;
+/* Binds an RPC client to the server with service id rno on the other processor. Mode bit 0
+   returns without waiting. Returns 0, -1 if no packet is free, -2 if the send fails or -3 if the
+   semaphore cannot be created. */
+s32 func_00122630(Cd_122630 *client, s32 service_id, s32 mode) {
+    Pkt_122630 *packet;
+    Sema_122630 sema_params;
 
-    cd->x10 = 0;
-    cd->server = 0;
-    pkt = func_001221B0_00122630(D_154B80);
-    if (pkt == 0) {
+    client->x10 = 0;
+    client->server = 0;
+    packet = func_001221B0_00122630(D_154B80);
+    if (packet == 0) {
         return -1;
     }
-    cd->pkt = pkt;
-    cd->rpc_id = pkt->rpc_id;
-    pkt->rno = rno;
-    pkt->paddr = pkt;
-    pkt->client = cd;
+    client->pkt = packet;
+    client->rpc_id = packet->rpc_id;
+    packet->rno = service_id;
+    packet->paddr = packet;
+    packet->client = client;
     if (!(mode & 1)) {
-        sp.option = 1;
-        sp.name = D_00150A28;
-        sp.init_count = 0;
-        cd->sema = func_0011EE20_00122630(&sp);
-        if (cd->sema < 0) {
-            func_00122258((S_122258 *)pkt);
+        sema_params.option = 1;
+        sema_params.name = D_00150A28;
+        sema_params.init_count = 0;
+        client->sema = func_0011EE20_00122630(&sema_params);
+        if (client->sema < 0) {
+            func_00122258((S_122258 *)packet);
             return -3;
         }
-        if (func_00121D70(0x80000009, (s32)pkt, 0x40, 0, 0, 0) == 0) {
-            func_00122258((S_122258 *)pkt);
-            func_0011EE30(cd->sema);
+        if (func_00121D70(0x80000009, (s32)packet, 0x40, 0, 0, 0) == 0) {
+            func_00122258((S_122258 *)packet);
+            func_0011EE30(client->sema);
             return -2;
         }
-        func_0011EE60(cd->sema);
-        func_0011EE30(cd->sema);
+        func_0011EE60(client->sema);
+        func_0011EE30(client->sema);
         return 0;
     }
-    cd->sema = -1;
-    if (func_00121D70(0x80000009, (s32)pkt, 0x40, 0, 0, 0) == 0) {
-        func_00122258((S_122258 *)pkt);
+    client->sema = -1;
+    if (func_00121D70(0x80000009, (s32)packet, 0x40, 0, 0, 0) == 0) {
+        func_00122258((S_122258 *)packet);
         return -2;
     }
     return 0;

@@ -69,25 +69,27 @@ extern G_0066F948 D_L39_00352940;
 extern s32 D_L39_002405BC;
 extern void func_0014AD08(s32, s32, s32, s32, s32, void *);
 
-void func_L39_0066F948(s32 arg0) {
-    P_0066F948 s;
+/* Sends the current match state, including statistics and the eight team slot states, to peer
+   arg0 (-1 for all). */
+void func_L39_0066F948(s32 peer) {
+    P_0066F948 msg;
     s32 i;
-    s.bC = D_L39_00352940.b8;
-    s.bD = D_L39_00352940.bC;
-    s.f4 = D_L39_00352940.f0;
-    s.f8 = D_L39_00352940.f4;
-    s.f1C = -1;
-    s.f20 = D_L39_00352940.f18;
-    s.f40 = D_L39_00352940.f198;
-    s.f50 = D_L39_00352940.f38;
-    s.f58 = D_L39_00352940.f48;
-    s.f60 = D_L39_00352940.f50;
+    msg.bC = D_L39_00352940.b8;
+    msg.bD = D_L39_00352940.bC;
+    msg.f4 = D_L39_00352940.f0;
+    msg.f8 = D_L39_00352940.f4;
+    msg.f1C = -1;
+    msg.f20 = D_L39_00352940.f18;
+    msg.f40 = D_L39_00352940.f198;
+    msg.f50 = D_L39_00352940.f38;
+    msg.f58 = D_L39_00352940.f48;
+    msg.f60 = D_L39_00352940.f50;
     D_001A5CD0.bBC = 0;
     for (i = 0; i < 8; i++) {
-        s.b12[i] = D_L39_00352940.f20C->f88[i].b;
+        msg.b12[i] = D_L39_00352940.f20C->f88[i].b;
     }
     if (D_001A5CD0.w170 == 0) {
-        func_0014AD08(D_001A5CD0.b7D4 | 0x40, D_001A5CD0.w4, arg0, D_L39_002405BC, 0x68, &s);
+        func_0014AD08(D_001A5CD0.b7D4 | 0x40, D_001A5CD0.w4, peer, D_L39_002405BC, 0x68, &msg);
     }
 }
 /* localdecomp:end func_L39_0066F948 */

@@ -74,54 +74,58 @@ extern s32 D_L01_001E0058_003B6EB8;
 __asm__(".extern D_L01_001E0058_003B6EB8, 16");
 extern u16 *D_L01_0021DE20[];
 
-static __inline__ u8 *moby_003B6EB8(s32 idx) {
-    return D_L01_001E001C_003B6EB8 + (idx << 8);
+/* Returns the moby at an index of the level's moby array. */
+static __inline__ u8 *moby_003B6EB8(s32 index) {
+    return D_L01_001E001C_003B6EB8 + (index << 8);
 }
 
-void func_L01_003B6EB8(u8 *a0, u8 *a1, s32 a2) {
-    S_003B6EB8 *s = (S_003B6EB8 *)a1;
-    Fn_003B52B0 *t;
+/* Spawns up to budget enemies from the four second-set groups, starting with a different group
+   each time, puts each batch in a moby group and records it at +0xA0. Used for carrier
+   deliveries. */
+void func_L01_003B6EB8(u8 *self, u8 *pvars, s32 budget) {
+    S_003B6EB8 *spawner = (S_003B6EB8 *)pvars;
+    Fn_003B52B0 *iface;
     s32 i;
     s32 j;
-    s32 n;
-    s32 a;
-    s32 m;
-    s32 grp;
-    u8 *r;
-    u16 *q;
+    s32 quota;
+    s32 slot;
+    s32 point;
+    s32 group;
+    u8 *moby;
+    u16 *entry;
 
-    t = func_L01_00326D78(s->w0);
+    iface = func_L01_00326D78(spawner->w0);
     for (i = 0; i < 4; i++) {
-        s->wA0[i] = -1;
+        spawner->wA0[i] = -1;
     }
     for (j = 0; j < 4; j++) {
-        i = (j + s->w7C) % 4;
-        if (s->wD0[i] == -1) continue;
-        n = s->w90[i];
-        if (n == 0) continue;
-        a = s->wF0[i];
-        grp = 0xFF;
-        s->w78 = 1;
-        m = 0;
-        while (n != 0 && a2 > 0) {
-            u16 *p = &D_L01_0021DE20[s->wD0[i]][m];
-            r = func_L01_003B6AB0(a0, (s32 *)s, (s32)moby_003B6EB8(*p & 0x7FFF), s->w0, t);
-            m++;
-            if (r == 0) break;
-            grp = func_L01_003B69E0((s32)a0, (s32)s, (s32)r, grp, a);
-            n--;
-            a2--;
+        i = (j + spawner->w7C) % 4;
+        if (spawner->wD0[i] == -1) continue;
+        quota = spawner->w90[i];
+        if (quota == 0) continue;
+        slot = spawner->wF0[i];
+        group = 0xFF;
+        spawner->w78 = 1;
+        point = 0;
+        while (quota != 0 && budget > 0) {
+            u16 *p = &D_L01_0021DE20[spawner->wD0[i]][point];
+            moby = func_L01_003B6AB0(self, (s32 *)spawner, (s32)moby_003B6EB8(*p & 0x7FFF), spawner->w0, iface);
+            point++;
+            if (moby == 0) break;
+            group = func_L01_003B69E0((s32)self, (s32)spawner, (s32)moby, group, slot);
+            quota--;
+            budget--;
         }
-        s->w78 = 0;
-        for (q = D_L01_0021DE20[grp]; (grp & 0xFF) != 0xFF && grp <= D_L01_001E0058_003B6EB8 && q != 0 && ((s16)q[-1] >= 0 || q == D_L01_0021DE20[grp]); q++) {
-            r = moby_003B6EB8(*q & 0x7FFF);
-            if (r == 0) break;
-            if (r[0x20] == 0) {
-                func_L01_003B69A0(a0, s, (Obj_003B51A0 *)r);
+        spawner->w78 = 0;
+        for (entry = D_L01_0021DE20[group]; (group & 0xFF) != 0xFF && group <= D_L01_001E0058_003B6EB8 && entry != 0 && ((s16)entry[-1] >= 0 || entry == D_L01_0021DE20[group]); entry++) {
+            moby = moby_003B6EB8(*entry & 0x7FFF);
+            if (moby == 0) break;
+            if (moby[0x20] == 0) {
+                func_L01_003B69A0(self, spawner, (Obj_003B51A0 *)moby);
             }
         }
-        s->wA0[i] = grp;
+        spawner->wA0[i] = group;
     }
-    s->w7C = i + 1;
+    spawner->w7C = i + 1;
 }
 /* localdecomp:end func_L01_003B6EB8 */

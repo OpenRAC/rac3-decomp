@@ -44,138 +44,141 @@ extern s32 D_001D5B94_00390768 __attribute__((section(".data")));
 __asm__(".extern D_001D5B41, 1");
 __asm__(".extern D_001D5B48, 8");
 extern s32 func_0038E488(u8 *p, s32 off, s32 *out);
-void func_00390768(B_38BB50 *b, long ca, u8 **strs, s32 n, s16 sel, long cb, s32 *outx, s32 *outy, f32 scale) {
-    s16 starts[80];
-    s16 ends[80];
-    s16 colors[80];
-    u8 *lines[80];
-    s32 c1, c2;
-    s32 lim;
+/* Draws a list of strings, word-wrapped, inside a text box, with the selected one in
+   selected_color. Writes the position of the selected entry to selected_x and selected_y
+   (probably for a cursor). */
+void func_00390768(B_38BB50 *box, long color, u8 **strings, s32 count, s16 selected, long selected_color, s32 *selected_x, s32 *selected_y, f32 scale) {
+    s16 line_starts[80];
+    s16 line_ends[80];
+    s16 line_colors[80];
+    u8 *line_text[80];
+    s32 code, next_code;
+    s32 chars_left;
     s32 first;
-    s32 nlines;
-    s32 j;
-    f32 quarter, width;
+    s32 line_count;
+    s32 item;
+    f32 quarter_scale, wrap_width;
 
-    if (D_001D5B94_00390768 != 1 && !(b->h12 & 0x10)) {
-        func_003A98B8(b->h4, b->h6 - 1, b->h0, b->h2 - 1);
+    if (D_001D5B94_00390768 != 1 && !(box->h12 & 0x10)) {
+        func_003A98B8(box->h4, box->h6 - 1, box->h0, box->h2 - 1);
     }
     first = 1;
     D_001D5B41 = 1;
-    lim = -1;
-    quarter = scale * 0.25f;
-    if (((u8)b->h12 ^ 1) & 1) {
-        width = (f32)(b->h6 - b->h8);
+    chars_left = -1;
+    quarter_scale = scale * 0.25f;
+    if (((u8)box->h12 ^ 1) & 1) {
+        wrap_width = (f32)(box->h6 - box->h8);
     } else {
-        s32 r = b->h6 - b->h8;
-        s32 l = b->h8 - b->h4;
+        s32 r = box->h6 - box->h8;
+        s32 l = box->h8 - box->h4;
         if (r < l) l = r;
-        width = (f32)l;
-        width *= 2.0f;
+        wrap_width = (f32)l;
+        wrap_width *= 2.0f;
     }
-    j = 0;
+    item = 0;
     do {
-        nlines = 0;
-        for (; j < n; j++) {
-            u8 *s = strs[j];
+        line_count = 0;
+        for (; item < count; item++) {
+            u8 *s = strings[item];
             s32 pos = 0;
-            while (s[pos] != 0 && nlines < 0x4F) {
-                s32 k = nlines;
-                s32 brk;
-                f32 w;
-                lines[k] = s;
-                starts[k] = pos;
+            while (s[pos] != 0 && line_count < 0x4F) {
+                s32 k = line_count;
+                s32 last_break;
+                f32 line_width;
+                line_text[k] = s;
+                line_starts[k] = pos;
                 {
-                    s16 *cp = colors + k;
-                    if (sel < 0) *cp = 0;
-                    else if (sel != j) *cp = 0;
+                    s16 *cp = line_colors + k;
+                    if (selected < 0) *cp = 0;
+                    else if (selected != item) *cp = 0;
                     else *cp = 5;
                 }
-                w = 0.0f;
-                brk = pos;
-                while (w < width) {
+                line_width = 0.0f;
+                last_break = pos;
+                while (line_width < wrap_width) {
                     u8 c = s[pos];
-                    if (c == 0x20 || c < 0x10 || c == 0x2F) brk = pos;
+                    if (c == 0x20 || c < 0x10 || c == 0x2F) last_break = pos;
                     if (s[pos] < 2) break;
-                    pos += func_0038E488(s, pos, &c1);
-                    if (((G_38BB50 *)D_001D55C4[0])[c1].w1 & 0x1F800000) {
-                        f32 f = (f32)(s32)(((((G_38BB50 *)D_001D55C4[0])[c1].w0 >> 25) + 2) & 0xFC) * quarter;
+                    pos += func_0038E488(s, pos, &code);
+                    if (((G_38BB50 *)D_001D55C4[0])[code].w1 & 0x1F800000) {
+                        f32 f = (f32)(s32)(((((G_38BB50 *)D_001D55C4[0])[code].w0 >> 25) + 2) & 0xFC) * quarter_scale;
                         if (first) first = 0;
-                        else w -= f;
-                        w += (f32)((((G_38BB50 *)D_001D55C4[0])[c1].w1 >> 23) & 0x3F) * scale;
-                        func_0038E488(s, pos + 1, &c2);
-                        if (c2 >= 0x10) {
-                            w += (f32)(((((G_38BB50 *)D_001D55C4[0])[c1].w1 >> 29) + 2) & 0xFC) * 0.25f * scale;
+                        else line_width -= f;
+                        line_width += (f32)((((G_38BB50 *)D_001D55C4[0])[code].w1 >> 23) & 0x3F) * scale;
+                        func_0038E488(s, pos + 1, &next_code);
+                        if (next_code >= 0x10) {
+                            line_width += (f32)(((((G_38BB50 *)D_001D55C4[0])[code].w1 >> 29) + 2) & 0xFC) * 0.25f * scale;
                         }
                     }
                     pos++;
                 }
-                ends[k] = brk;
-                if (ends[k] == starts[k]) ends[k] = pos;
-                pos = ends[k];
-                if (s[pos] == 0x20 || s[pos] < 0x10) ends[k]--;
-                nlines++;
+                line_ends[k] = last_break;
+                if (line_ends[k] == line_starts[k]) line_ends[k] = pos;
+                pos = line_ends[k];
+                if (s[pos] == 0x20 || s[pos] < 0x10) line_ends[k]--;
+                line_count++;
                 if (s[pos] == 0) break;
                 pos++;
-                if (pos == lim) break;
+                if (pos == chars_left) break;
             }
         }
     } while (0);
     {
         s32 y, i;
         {
-            s32 t = nlines * b->h10;
-            b->hC = 0;
-            b->hE = t;
-            y = b->hA;
-            if (b->h12 & 2) y -= t >> 1;
+            s32 t = line_count * box->h10;
+            box->hC = 0;
+            box->hE = t;
+            y = box->hA;
+            if (box->h12 & 2) y -= t >> 1;
         }
-        for (i = 0; i < nlines; i++) {
-            if (y + b->h10 >= b->h0 && b->h2 >= y) {
-                s32 len = ends[i] - starts[i] + 1;
-                s32 wpx;
-                if (lim > 0 && lim < len) len = lim;
-                wpx = func_0038E928_00390768(lines[i] + starts[i], len, 1.0f);
-                if (b->hC < wpx) b->hC = wpx;
-                if (!(b->h12 & 4)) {
+        for (i = 0; i < line_count; i++) {
+            if (y + box->h10 >= box->h0 && box->h2 >= y) {
+                s32 len = line_ends[i] - line_starts[i] + 1;
+                s32 text_width;
+                if (chars_left > 0 && chars_left < len) len = chars_left;
+                text_width = func_0038E928_00390768(line_text[i] + line_starts[i], len, 1.0f);
+                if (box->hC < text_width) box->hC = text_width;
+                if (!(box->h12 & 4)) {
                     u16 fl;
-                    D_001D5B48[0] = ca;
-                    D_001D5B5C[0] = cb;
-                    fl = b->h12;
+                    D_001D5B48[0] = color;
+                    D_001D5B5C[0] = selected_color;
+                    fl = box->h12;
                     if (fl & 8) {
                         f32 x, yy;
                         if (fl & 1) {
-                            x = (f32)(b->h8 - (wpx >> 1)) + (f32)b->h14 * 0.0625f;
+                            x = (f32)(box->h8 - (text_width >> 1)) + (f32)box->h14 * 0.0625f;
                         } else {
-                            x = (f32)b->h8 + (f32)b->h14 * 0.0625f;
+                            x = (f32)box->h8 + (f32)box->h14 * 0.0625f;
                         }
-                        yy = (f32)y + (f32)b->h16 * 0.0625f;
-                        if (colors[i] == 5) {
-                            *outx = b->h8;
-                            *outy = (s32)yy + (s32)((f32)b->h10 * 0.5f - 0.5f);
+                        yy = (f32)y + (f32)box->h16 * 0.0625f;
+                        if (line_colors[i] == 5) {
+                            *selected_x = box->h8;
+                            *selected_y = (s32)yy + (s32)((f32)box->h10 * 0.5f - 0.5f);
                         }
-                        func_0038EBC8_00390768(x, yy, D_001D5B48[colors[i]], lines[i] + starts[i], len, scale, scale, 0, 0, 0x80000000UL, 0.0f, 0.0f);
+                        func_0038EBC8_00390768(x, yy, D_001D5B48[line_colors[i]], line_text[i] + line_starts[i], len, scale, scale, 0, 0, 0x80000000UL, 0.0f, 0.0f);
                     } else {
                         if (fl & 1) {
-                            func_0038EBC8_00390768((f32)(b->h8 - (wpx >> 1)), (f32)y, D_001D5B48[colors[i]], lines[i] + starts[i], len, scale, scale, 0, 0, 0x80000000UL, 0.0f, 0.0f);
+                            func_0038EBC8_00390768((f32)(box->h8 - (text_width >> 1)), (f32)y, D_001D5B48[line_colors[i]], line_text[i] + line_starts[i], len, scale, scale, 0, 0, 0x80000000UL, 0.0f, 0.0f);
                         } else {
-                            func_0038EBC8_00390768((f32)b->h8, (f32)y, D_001D5B48[colors[i]], lines[i] + starts[i], len, scale, scale, 0, 0, 0x80000000UL, 0.0f, 0.0f);
+                            func_0038EBC8_00390768((f32)box->h8, (f32)y, D_001D5B48[line_colors[i]], line_text[i] + line_starts[i], len, scale, scale, 0, 0, 0x80000000UL, 0.0f, 0.0f);
                         }
-                        if (colors[i] == 5) {
-                            *outx = b->h8;
-                            *outy = y + (s32)((f32)b->h10 * 0.5f - 0.5f);
+                        if (line_colors[i] == 5) {
+                            *selected_x = box->h8;
+                            *selected_y = y + (s32)((f32)box->h10 * 0.5f - 0.5f);
                         }
                     }
                 }
-                if (lim > 0) {
-                    lim -= len;
-                    if (lim <= 0) break;
+                if (chars_left > 0) {
+                    chars_left -= len;
+                    if (chars_left <= 0) break;
                 }
             }
-            y += b->h10;
+            y += box->h10;
         }
     }
     D_001D5B41 = 0;
-    if (D_001D5B94_00390768 != 1 && !(b->h12 & 0x10)) {
+    if (D_001D5B94_00390768 != 1 && !(box->h12 & 0x10)) {
         func_003A98B8(0, D_001D4BC0[0] - 1, 0, D_001D4BC4[0] - 1);
     }
 }

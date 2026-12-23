@@ -14,8 +14,11 @@ typedef struct { u8 p0[0x14B8]; f32 f14B8; u8 p1[0x19E4 - 0x14BC]; u8 b19E4; u8 
 typedef struct { u8 p0[8]; G_00558E68 *g; s32 wC; u8 p1[0x40]; u8 q50[8]; f32 f58; f32 f5C; u8 q60[8]; f32 f68; } S_00558E68;
 typedef struct { u8 p0[0x68]; S_00558E68 *s; } M_00558E68;
 typedef union { u8 b[8]; u32 w[2]; } Buf_00558E68;
-s32 func_L39_00558E68(M_00558E68 *m) {
-    S_00558E68 *s = m->s;
+/* Watches the hero for the squad: once he is in state 7 (protected value +0x19E4) with +0x14B8
+   above 6, remembers where he was; when that state ends, returns 1 if he is now more than 6
+   higher than the remembered point. */
+s32 func_L39_00558E68(M_00558E68 *controller) {
+    S_00558E68 *vars = controller->s;
     Buf_00558E68 buf;
     u32 a;
     u32 b;
@@ -24,8 +27,8 @@ s32 func_L39_00558E68(M_00558E68 *m) {
     s32 mm;
     s32 i;
     u8 *d;
-    u8 *q;
-    u32 r;
+    u8 *state_handle;
+    u32 state;
     u32 a2;
     u32 b2;
     s32 n2;
@@ -33,54 +36,54 @@ s32 func_L39_00558E68(M_00558E68 *m) {
     s32 mm2;
     s32 i2;
     u8 *d2;
-    u8 *q2;
-    u32 r2;
+    u8 *state_handle_2;
+    u32 state_2;
 
-    q = &s->g->b19E4;
-    if (*q == 0) {
-        r = 0;
+    state_handle = &vars->g->b19E4;
+    if (*state_handle == 0) {
+        state = 0;
     } else {
-        n = *q;
-        k = ((u32)q - n) & 7;
+        n = *state_handle;
+        k = ((u32)state_handle - n) & 7;
         mm = n + 1;
         d = buf.b;
         for (i = 0; i < 40; i += 5) {
             *d++ = D_L39_004997E0[mm + ((k + i) & 7) * 255];
         }
-        a = buf.w[0] ^ (u32)q;
+        a = buf.w[0] ^ (u32)state_handle;
         b = buf.w[1] ^ a;
         buf.w[0] = a;
         buf.w[1] = b;
-        r = b;
+        state = b;
     }
-    if ((r ^ 7) == 0 && s->g->f14B8 > 6.0f) {
-        if (s->wC == 0) {
-            *(u128_t *)s->q50 = *(u128_t *)(s->g->w2524 + 0x10);
-            s->wC = 1;
+    if ((state ^ 7) == 0 && vars->g->f14B8 > 6.0f) {
+        if (vars->wC == 0) {
+            *(u128_t *)vars->q50 = *(u128_t *)(vars->g->w2524 + 0x10);
+            vars->wC = 1;
         }
     }
-    if (s->wC != 0) {
-        q2 = &s->g->b19E4;
-        if (*q2 == 0) {
-            r2 = 0;
+    if (vars->wC != 0) {
+        state_handle_2 = &vars->g->b19E4;
+        if (*state_handle_2 == 0) {
+            state_2 = 0;
         } else {
-            n2 = *q2;
-            k2 = ((u32)q2 - n2) & 7;
+            n2 = *state_handle_2;
+            k2 = ((u32)state_handle_2 - n2) & 7;
             mm2 = n2 + 1;
             d2 = buf.b;
             for (i2 = 0; i2 < 40; i2 += 5) {
                 *d2++ = D_L39_004997E0[mm2 + ((k2 + i2) & 7) * 255];
             }
-            a2 = buf.w[0] ^ (u32)q2;
+            a2 = buf.w[0] ^ (u32)state_handle_2;
             b2 = buf.w[1] ^ a2;
             buf.w[0] = a2;
             buf.w[1] = b2;
-            r2 = b2;
+            state_2 = b2;
         }
-        if ((r2 ^ 7) != 0) {
-            s->wC = 0;
-            *(u128_t *)s->q60 = *(u128_t *)(s->g->w2524 + 0x10);
-            if (s->f68 - s->f58 > 6.0f) {
+        if ((state_2 ^ 7) != 0) {
+            vars->wC = 0;
+            *(u128_t *)vars->q60 = *(u128_t *)(vars->g->w2524 + 0x10);
+            if (vars->f68 - vars->f58 > 6.0f) {
                 return 1;
             }
         }
@@ -94,8 +97,12 @@ extern u8 D_L39_004997E0[];
 typedef struct { u8 p0[8]; u8 *g; u8 p1[0x70]; f32 f7C; } S_00559018;
 typedef struct { u8 p0[0x68]; S_00559018 *s; } M_00559018;
 typedef union { u8 b[8]; u32 w[2]; } Buf_00559018;
-void func_L39_00559018(M_00559018 *m) {
-    S_00559018 *s = m->s;
+/* Updates the squad's reference ground height (pvars +0x7C) from the hero: usually the hero
+   moby's z. While the hero's state type is 4 (and the state is not 0x83) and +0x14B8 is at most
+   6.5, it follows hero +0x2A8 instead, ignoring changes under 0.5 and snapping back to the
+   moby's z after a drop of more than 10. */
+void func_L39_00559018(M_00559018 *controller) {
+    S_00559018 *vars = controller->s;
     Buf_00559018 buf;
     u32 a;
     u32 b;
@@ -104,8 +111,8 @@ void func_L39_00559018(M_00559018 *m) {
     s32 mm;
     s32 i;
     u8 *d;
-    u8 *q;
-    u8 *q2;
+    u8 *state_type_handle;
+    u8 *state_handle;
     s32 n2;
     s32 k2;
     s32 mm2;
@@ -113,63 +120,63 @@ void func_L39_00559018(M_00559018 *m) {
     u8 *d2;
     u32 a2;
     u32 b2;
-    u32 r2;
-    u32 r;
-    f32 x;
-    f32 c;
-    u8 c1;
+    u32 state;
+    u32 state_type;
+    f32 new_height;
+    f32 old_height;
+    u8 use_hero_z;
 
-    q = s->g + 0x19E6;
-    if (*q == 0) {
-        r = 0;
+    state_type_handle = vars->g + 0x19E6;
+    if (*state_type_handle == 0) {
+        state_type = 0;
     } else {
-        n = *q;
-        k = ((u32)q - n) & 7;
+        n = *state_type_handle;
+        k = ((u32)state_type_handle - n) & 7;
         mm = n + 1;
         d = buf.b;
         for (i = 0; i < 40; i += 5) {
             *d++ = D_L39_004997E0[mm + ((k + i) & 7) * 255];
         }
-        a = buf.w[0] ^ (u32)q;
+        a = buf.w[0] ^ (u32)state_type_handle;
         b = buf.w[1] ^ a;
         buf.w[0] = a;
         buf.w[1] = b;
-        r = b;
+        state_type = b;
     }
-    c1 = (r ^ 4) != 0;
-    if (!c1) {
-        q2 = s->g + 0x19E4;
-        if (*q2 == 0) {
-            r2 = 0;
+    use_hero_z = (state_type ^ 4) != 0;
+    if (!use_hero_z) {
+        state_handle = vars->g + 0x19E4;
+        if (*state_handle == 0) {
+            state = 0;
         } else {
-            n2 = *q2;
-            k2 = ((u32)q2 - n2) & 7;
+            n2 = *state_handle;
+            k2 = ((u32)state_handle - n2) & 7;
             mm2 = n2 + 1;
             d2 = buf.b;
             for (i2 = 0; i2 < 40; i2 += 5) {
                 *d2++ = D_L39_004997E0[mm2 + ((k2 + i2) & 7) * 255];
             }
-            a2 = buf.w[0] ^ (u32)q2;
+            a2 = buf.w[0] ^ (u32)state_handle;
             b2 = buf.w[1] ^ a2;
             buf.w[0] = a2;
             buf.w[1] = b2;
-            r2 = b2;
+            state = b2;
         }
-        c1 = (r2 ^ 0x83) == 0;
+        use_hero_z = (state ^ 0x83) == 0;
     }
-    if (c1) {
-        s->f7C = *(f32 *)(*(u8 **)(s->g + 0x2524) + 0x18);
+    if (use_hero_z) {
+        vars->f7C = *(f32 *)(*(u8 **)(vars->g + 0x2524) + 0x18);
     } else {
-        if (*(f32 *)(s->g + 0x14B8) > 6.5f) {
-            s->f7C = *(f32 *)(*(u8 **)(s->g + 0x2524) + 0x18);
+        if (*(f32 *)(vars->g + 0x14B8) > 6.5f) {
+            vars->f7C = *(f32 *)(*(u8 **)(vars->g + 0x2524) + 0x18);
         } else {
-            x = *(f32 *)(s->g + 0x2A8);
-            c = s->f7C;
-            if (__builtin_fabsf(x - c) < 0.5f) {
-            } else if (c - x > 10.0f) {
-                s->f7C = *(f32 *)(*(u8 **)(s->g + 0x2524) + 0x18);
+            new_height = *(f32 *)(vars->g + 0x2A8);
+            old_height = vars->f7C;
+            if (__builtin_fabsf(new_height - old_height) < 0.5f) {
+            } else if (old_height - new_height > 10.0f) {
+                vars->f7C = *(f32 *)(*(u8 **)(vars->g + 0x2524) + 0x18);
             } else {
-                s->f7C = x;
+                vars->f7C = new_height;
             }
         }
     }

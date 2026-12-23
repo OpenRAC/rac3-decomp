@@ -571,40 +571,44 @@ typedef struct {
     u8 *dst;
     u32 len;
     u32 pad8;
-    void *tag;
+    void *entry;
 } Rec_13AFF8;
 
+/* Copies the sections of a loaded program image to their destination addresses and returns its
+   entry point. The image is a run of 16-byte headers, each followed by its data, and ends where
+   the entry point changes. */
 void *func_0013AFF8(void)
 {
     u8 *src;
     u8 *dst;
-    Rec_13AFF8 *rec;
-    Rec_13AFF8 *p;
-    void *tag;
-    u32 *hdr;
+    Rec_13AFF8 *record;
+    Rec_13AFF8 *cursor;
+    void *entry;
+    u32 *image;
 
-    tag = 0;
-    hdr = D_1D4B50;
-    p = (Rec_13AFF8 *)(*hdr + (u32)hdr);
-    while (rec = p, p = rec + 1, src = (u8 *)p, dst = rec->dst, tag == 0 ? (tag = rec->tag, 1) : tag == rec->tag) {
-        if ((rec->len & 7) == 0 && ((u32)src & 7) == 0 && ((u32)dst & 7) == 0) {
-            unsigned long *s8 = (unsigned long *)p;
-            unsigned long *d8 = (unsigned long *)dst;
-            unsigned long *e8 = (unsigned long *)(dst + rec->len);
-            while (d8 != e8) {
-                *d8++ = *s8++;
+    entry = 0;
+    image = D_1D4B50;
+    cursor = (Rec_13AFF8 *)(*image + (u32)image);
+    while (record = cursor, cursor = record + 1, src = (u8 *)cursor, dst = record->dst, entry == 0 ? (entry = record->entry, 1) : entry == record->entry) {
+        /* Copy by doublewords when everything is aligned, else by words. */
+        if ((record->len & 7) == 0 && ((u32)src & 7) == 0 && ((u32)dst & 7) == 0) {
+            unsigned long *src64 = (unsigned long *)cursor;
+            unsigned long *dst64 = (unsigned long *)dst;
+            unsigned long *end64 = (unsigned long *)(dst + record->len);
+            while (dst64 != end64) {
+                *dst64++ = *src64++;
             }
         } else {
-            u8 *e4 = dst + rec->len;
-            while (dst != e4) {
+            u8 *end32 = dst + record->len;
+            while (dst != end32) {
                 *(u32 *)dst = *(u32 *)src;
                 dst += 4;
                 src += 4;
             }
         }
-        p = (Rec_13AFF8 *)((u8 *)p + rec->len);
+        cursor = (Rec_13AFF8 *)((u8 *)cursor + record->len);
     }
-    return tag;
+    return entry;
 }
 /* localdecomp:end func_0013AFF8 */
 
@@ -615,7 +619,7 @@ typedef struct {
     unsigned long c : 1;
     unsigned long d : 11;
     unsigned long e : 11;
-    unsigned long f : 3;
+    unsigned long language : 3;
     u16 g;
     u16 h;
     u8 pad8[8];
@@ -628,7 +632,7 @@ typedef struct {
     u8 pad14[0xAD - 0x14];
     u8 fAD;
     u8 padAE[0xB7 - 0xAE];
-    u8 fB7;
+    u8 language;
 } S_13B0C8;
 extern S_13B0C8 D_00143950_0013B0C8;
 __asm__(".extern D_001D5520, 16");
@@ -641,24 +645,26 @@ extern char D_001D4D88[];
 extern s32 func_0011B2E8();
 extern s32 func_0011B754();
 
+/* Writes the current boot settings, including the language, to dst as 16 hex digits: the text
+   that follows "BOPT=" on a command line. */
 void func_0013B0C8(char *dst)
 {
-    Bits_13B0C8 st;
-    u8 *p = (u8 *)&st;
-    char tmp[16];
+    Bits_13B0C8 packed;
+    u8 *bytes = (u8 *)&packed;
+    char hex[16];
     u32 i;
 
-    st.b = D_001D5520;
-    st.a = D_00143950_0013B0C8.fAD;
-    st.c = D_00143950_0013B0C8.f8;
-    st.d = D_00143950_0013B0C8.fC;
-    st.e = D_00143950_0013B0C8.f10;
-    st.f = D_00143950_0013B0C8.fB7;
-    st.g = D_1D4D08;
-    st.h = D_1D4D0C;
+    packed.b = D_001D5520;
+    packed.a = D_00143950_0013B0C8.fAD;
+    packed.c = D_00143950_0013B0C8.f8;
+    packed.d = D_00143950_0013B0C8.fC;
+    packed.e = D_00143950_0013B0C8.f10;
+    packed.language = D_00143950_0013B0C8.language;
+    packed.g = D_1D4D08;
+    packed.h = D_1D4D0C;
     for (i = 0; i < 8; i++) {
-        func_0011B2E8(tmp, D_001D4D88, p[i]);
-        func_0011B754(dst, tmp);
+        func_0011B2E8(hex, D_001D4D88, bytes[i]);
+        func_0011B754(dst, hex);
         dst += 2;
     }
 }
@@ -682,47 +688,49 @@ typedef struct {
     u8 pad14[0xAD - 0x14];
     u8 xAD;
     u8 padAE[0xB7 - 0xAE];
-    u8 xB7;
+    u8 language;
 } S_143950_13B208;
 extern S_143950_13B208 D_00143950;
 extern s32 D_001D5520_0013B208;
 extern s32 D_1D4D08_0013B208;
 extern s32 D_1D4D0C_0013B208;
-void func_0013B208(char *str) {
-    Cfg_13B208 cfg;
-    u8 *s = (u8 *)str;
-    u8 *d = cfg.b;
+/* Parses a string of hex digit pairs (the value of the "BOPT=" argument) into 8 bytes and
+   restores the boot settings packed in them, including the language. */
+void func_0013B208(char *text) {
+    Cfg_13B208 packed;
+    u8 *cursor = (u8 *)text;
+    u8 *out = packed.b;
     s32 hi, lo;
-    s32 f1, f25, f2, f3, f14;
-    while (*s != 0) {
+    s32 bits_from_1, bits_from_25, bits_from_2, bits_from_3, bits_from_14;
+    while (*cursor != 0) {
         hi = -1;
         lo = -1;
-        if (*s >= '0' && *s <= '9') {
-            hi = *s - '0';
-        } else if (*s >= 'A' && *s <= 'F') {
-            hi = *s - 'A' + 10;
+        if (*cursor >= '0' && *cursor <= '9') {
+            hi = *cursor - '0';
+        } else if (*cursor >= 'A' && *cursor <= 'F') {
+            hi = *cursor - 'A' + 10;
         }
-        if (s[1] >= '0' && s[1] <= '9') {
-            lo = s[1] - '0';
-        } else if (s[1] >= 'A' && s[1] <= 'F') {
-            lo = s[1] - 'A' + 10;
+        if (cursor[1] >= '0' && cursor[1] <= '9') {
+            lo = cursor[1] - '0';
+        } else if (cursor[1] >= 'A' && cursor[1] <= 'F') {
+            lo = cursor[1] - 'A' + 10;
         }
-        s += 2;
-        *d++ = (hi << 4) + lo;
+        cursor += 2;
+        *out++ = (hi << 4) + lo;
     }
-    f1 = (s32)(cfg.q >> 1);
-    f2 = (s32)(cfg.q >> 2);
-    f3 = (s32)(cfg.q >> 3);
-    f14 = (s32)(cfg.q >> 14);
-    f25 = (s32)(cfg.q >> 25);
-    D_001D5520_0013B208 = f1 & 1;
-    D_00143950.xAD = cfg.f.a;
-    D_00143950.x8 = f2 & 1;
-    D_00143950.xC = f3 & 0x7FF;
-    D_00143950.x10 = f14 & 0x7FF;
-    D_00143950.xB7 = f25 & 7;
-    D_1D4D08_0013B208 = cfg.h[2];
-    D_1D4D0C_0013B208 = cfg.h[3];
+    bits_from_1 = (s32)(packed.q >> 1);
+    bits_from_2 = (s32)(packed.q >> 2);
+    bits_from_3 = (s32)(packed.q >> 3);
+    bits_from_14 = (s32)(packed.q >> 14);
+    bits_from_25 = (s32)(packed.q >> 25);
+    D_001D5520_0013B208 = bits_from_1 & 1;
+    D_00143950.xAD = packed.f.a;
+    D_00143950.x8 = bits_from_2 & 1;
+    D_00143950.xC = bits_from_3 & 0x7FF;
+    D_00143950.x10 = bits_from_14 & 0x7FF;
+    D_00143950.language = bits_from_25 & 7;
+    D_1D4D08_0013B208 = packed.h[2];
+    D_1D4D0C_0013B208 = packed.h[3];
 }
 /* localdecomp:end func_0013B208 */
 
@@ -739,9 +747,12 @@ extern void func_0011F0A0(s32);
 __asm__(".extern D_001D551D_0013B330, 16");
 extern u8 D_001D551D_0013B330;
 
+/* The boot program's main loop: reads the BOPT= and gooey arguments, then repeatedly runs a
+   program, installs the next one from the loaded image and calls its entry point. The first one
+   run is func_00381250. Never returns. */
 void func_0013B330(s32 argc, char **argv) {
     extern void func_00381250(void);
-    void (*fn)(void);
+    void (*entry)(void);
 
     func_001260D0();
     D_001D551D = 0;
@@ -756,10 +767,12 @@ void func_0013B330(s32 argc, char **argv) {
             argv++;
         } while (--argc != 0);
     }
-    fn = func_00381250;
+    entry = func_00381250;
     for (;;) {
-        fn();
-        fn = (void (*)(void))func_0013AFF8();
+        entry();
+        entry = (void (*)(void))func_0013AFF8();
+        /* Probably flushes the data cache and then the instruction cache before running the new
+           code. */
         func_0011F0A0(0);
         func_0011F0A0(2);
     }
@@ -821,10 +834,13 @@ extern volatile s32 D_1D4980_0013B3F8;
 extern volatile s32 D_001D4990_0013B3F8;
 __asm__(".extern D_1D4980_0013B3F8, 16");
 __asm__(".extern D_001D4990_0013B3F8, 16");
+/* Starts the 989snd sound system: sets up the command and reply buffers, waits until both RPC
+   clients are bound to the sound server, then sends it the start command with the address of the
+   status word and the flags. Hangs if a bind fails. */
 void func_0013B3F8(s32 flags) {
     s32 i;
-    s32 sv;
-    s32 buf[2];
+    s32 server;
+    s32 args[2];
 
     D_001D4DC0[0] = (s32 *)D_15C3C0;
     D_001D4DC0_0013B3F8[1] = (s32 *)D_15D3C0;
@@ -840,9 +856,9 @@ void func_0013B3F8(s32 flags) {
             func_0011AF48(D_001D4E20, D_001D4E48, 0xB5);
             for (;;) ;
         }
-        sv = *(s32 *)((u8 *)&D_1D4900_0013B3F8 + 0x24);
+        server = *(s32 *)((u8 *)&D_1D4900_0013B3F8 + 0x24);
         do { for (i = 9999; i != -1; i--) ; } while (0);
-    } while (sv == 0);
+    } while (server == 0);
     D_001D4DE8 = 0;
     D_001D4DF0 = 0;
     D_001D4DF8_0013B3F8 = 0;
@@ -852,17 +868,17 @@ void func_0013B3F8(s32 flags) {
             func_0011AF48(D_001D4E20, D_001D4E48, 0xCA);
             for (;;) ;
         }
-        sv = *(s32 *)((u8 *)&D_1D49C0_0013B3F8 + 0x24);
+        server = *(s32 *)((u8 *)&D_1D49C0_0013B3F8 + 0x24);
         do { for (i = 9999; i != -1; i--) ; } while (0);
-    } while (sv == 0);
+    } while (server == 0);
     D_001D4DC8[0] = 0xFFC;
     D_1D4980_0013B3F8 = 0;
     *(s32 *)D_15C3C0 = 0;
     *(s32 *)D_15D3C0 = 0;
     D_001D4DC8_0013B3F8[1] = 0xFFC;
-    buf[1] = flags;
-    buf[0] = (s32)&D_1D4980_0013B3F8;
+    args[1] = flags;
+    args[0] = (s32)&D_1D4980_0013B3F8;
     D_001D4990_0013B3F8 = 0;
-    func_0013C348(0, 8, buf);
+    func_0013C348(0, 8, args);
 }
 /* localdecomp:end func_0013B3F8 */

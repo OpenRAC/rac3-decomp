@@ -53,28 +53,31 @@ extern void func_L01_00456230(void *, s32);
 extern void func_L31_0034D390(void *, s32);
 extern void func_003C2880(void *);
 
-void func_L31_0034CC30(M_0034CC30 *m) {
-    V_0034CC30 *v = m->vars;
-    s32 i;
-    s32 j;
+/* Removes the boss: detaches its 31 joint layers and forgets the thrown-off pieces. If the byte
+   at +0x94 is set, it also clears a linked moby's trigger and, unless the boss was marked as
+   already dying (+0x154), records it as beaten. */
+void func_L31_0034CC30(M_0034CC30 *moby) {
+    V_0034CC30 *vars = moby->vars;
+    s32 joint;
+    s32 piece;
 
-    for (i = 0; i < 31; i++) {
-        func_003C2C98(m, &D_L31_00284110[i]);
+    for (joint = 0; joint < 31; joint++) {
+        func_003C2C98(moby, &D_L31_00284110[joint]);
     }
-    for (j = 13; j >= 0; j--) {
-        D_L31_001E12D0[j] = 0;
+    for (piece = 13; piece >= 0; piece--) {
+        D_L31_001E12D0[piece] = 0;
     }
-    v->x15C = 0;
-    if (m->b94) {
-        if (v->xE8 != -1) {
-            func_L01_00456230(D_L31_001DF79C + v->xE8 * 0x100, 0);
+    vars->x15C = 0;
+    if (moby->b94) {
+        if (vars->xE8 != -1) {
+            func_L01_00456230(D_L31_001DF79C + vars->xE8 * 0x100, 0);
         }
-        if (v->x154 == 0) {
+        if (vars->x154 == 0) {
             D_00142660[0x77] |= 0x10;
-            func_L31_0034D390(m, 0);
+            func_L31_0034D390(moby, 0);
         }
     }
-    func_003C2880(m);
+    func_003C2880(moby);
 }
 /* localdecomp:end func_L31_0034CC30 */
 
@@ -130,58 +133,61 @@ extern f32 func_003C4088(f32, f32, f32);
 extern s32 func_00382498(s32, s32);
 extern void *func_L31_0034E0F0_0034CD18(void *, s32, s32, s32, s32);
 
-void func_L31_0034CD18(M_0034CD18 *m) {
-    V_0034CD18 *v = m->x68;
-    f32 p0[4];
-    f32 p1[4];
-    f32 pos[4];
-    f32 ax, ay, az, aw;
-    f32 bx, by, bz, bw;
+/* Starts the boss on its current spline: builds the table of cumulative path lengths, finds the
+   path fractions where it crosses the two side edges of the arena cuboid, sets the travel
+   direction and, unless already done, spawns a class 0x1677 moby near the middle of the arena. */
+void func_L31_0034CD18(M_0034CD18 *moby) {
+    V_0034CD18 *vars = moby->x68;
+    f32 point_a[4];
+    f32 point_b[4];
+    f32 spawn_pos[4];
+    f32 left, right, near_edge, far_edge;
+    f32 spawn_left, spawn_right, spawn_near, spawn_far;
     s32 i;
-    f32 t0, t1, d, x;
-    K_0034CD18 *k;
-    s32 r;
+    f32 t_a, t_b, step_length, x;
+    K_0034CD18 *spline;
+    s32 runs_rightwards;
 
-    aw = az = ay = ax = 0.0f;
-    if (v->xF8 != -1) {
-        func_L30_0034CCD0_0034CD18(&D_L31_001DF880_0034CD18[v->xF8], &ax, &ay, &az, &aw);
+    far_edge = near_edge = right = left = 0.0f;
+    if (vars->xF8 != -1) {
+        func_L30_0034CCD0_0034CD18(&D_L31_001DF880_0034CD18[vars->xF8], &left, &right, &near_edge, &far_edge);
     }
-    v->x130 = 0.0f;
-    v->x134 = 1.0f;
+    vars->x130 = 0.0f;
+    vars->x134 = 1.0f;
     D_L31_001E12B4_0034CD18 = 0.0f;
     D_L31_00284A10_0034CD18[0] = 0.0f;
     for (i = 1; i < 0x200; i++) {
-        t0 = (f32)(i - 1) / 511.0f;
-        func_L31_0034B850_0034CD18(m, p0, t0);
-        t1 = (f32)i / 511.0f;
-        func_L31_0034B850_0034CD18(m, p1, t1);
-        d = func_0038CF00(p0, p1);
-        D_L31_001E12B4_0034CD18 += d;
+        t_a = (f32)(i - 1) / 511.0f;
+        func_L31_0034B850_0034CD18(moby, point_a, t_a);
+        t_b = (f32)i / 511.0f;
+        func_L31_0034B850_0034CD18(moby, point_b, t_b);
+        step_length = func_0038CF00(point_a, point_b);
+        D_L31_001E12B4_0034CD18 += step_length;
         D_L31_00284A10_0034CD18[i] = D_L31_001E12B4_0034CD18;
-        if ((p0[0] - ax) * (p1[0] - ax) < 0.0f) {
-            v->x130 = func_003C4088(t0, t1, fabsf(ax - p0[0]) / fabsf(p1[0] - p0[0]));
+        if ((point_a[0] - left) * (point_b[0] - left) < 0.0f) {
+            vars->x130 = func_003C4088(t_a, t_b, fabsf(left - point_a[0]) / fabsf(point_b[0] - point_a[0]));
         }
-        if ((p0[0] - ay) * (p1[0] - ay) < 0.0f) {
-            v->x134 = func_003C4088(t0, t1, fabsf(ay - p0[0]) / fabsf(p1[0] - p0[0]));
+        if ((point_a[0] - right) * (point_b[0] - right) < 0.0f) {
+            vars->x134 = func_003C4088(t_a, t_b, fabsf(right - point_a[0]) / fabsf(point_b[0] - point_a[0]));
         }
     }
-    k = D_L31_0021D740_0034CD18[v->x80[v->xC8]];
-    r = k->e[0].x < k->e[k->n - 1].x;
-    D_L31_001E12B0_0034CD18 = r;
-    if (r) {
-        m->xF8 = 0.0f;
+    spline = D_L31_0021D740_0034CD18[vars->x80[vars->xC8]];
+    runs_rightwards = spline->e[0].x < spline->e[spline->n - 1].x;
+    D_L31_001E12B0_0034CD18 = runs_rightwards;
+    if (runs_rightwards) {
+        moby->xF8 = 0.0f;
     } else {
-        m->xF8 = 3.1415927f;
+        moby->xF8 = 3.1415927f;
     }
-    if (v->x150 == 0 && v->x154 == 0) {
-        func_L30_0034CCD0_0034CD18(&D_L31_001DF880_0034CD18[v->xF8], &bx, &by, &bz, &bw);
-        x = (bx + by) * 0.5f;
+    if (vars->x150 == 0 && vars->x154 == 0) {
+        func_L30_0034CCD0_0034CD18(&D_L31_001DF880_0034CD18[vars->xF8], &spawn_left, &spawn_right, &spawn_near, &spawn_far);
+        x = (spawn_left + spawn_right) * 0.5f;
         x += func_00382498(0, 1) ? 4.0f : 0.0f;
-        pos[0] = x + (func_00382498(0, 1) ? -4.0f : 0.0f);
-        pos[1] = D_001A4C60[1];
-        pos[2] = bw + D_L31_001DD1C0_0034CD18;
-        v->x150 = func_L31_0034E0F0_0034CD18(pos, 1, D_L31_001DD1AC_0034CD18, 0, -1);
-        qzero(v->x140);
+        spawn_pos[0] = x + (func_00382498(0, 1) ? -4.0f : 0.0f);
+        spawn_pos[1] = D_001A4C60[1];
+        spawn_pos[2] = spawn_far + D_L31_001DD1C0_0034CD18;
+        vars->x150 = func_L31_0034E0F0_0034CD18(spawn_pos, 1, D_L31_001DD1AC_0034CD18, 0, -1);
+        qzero(vars->x140);
     }
 }
 /* localdecomp:end func_L31_0034CD18 */

@@ -22,10 +22,13 @@ extern void func_L01_0050FED0(void);
 extern s32 func_L01_004DFCC8(u8 *, s32, s32, void *);
 extern void func_L23_004E3428(s32, s32);
 
+/* Returns control to the hero's own body: removes the extra mobys of the body being left,
+   restores the saved item, moves the hero moby to the hero position and normally restarts its
+   state. */
 void func_L23_004CF810(void) {
     u8 *hero = D_001A4BE0;
     u8 *hero2, *hero3;
-    u8 *moby, *from;
+    u8 *own_moby, *hero_pos;
     s32 mode;
 
     if (hero[0x25E4] == 1) {
@@ -71,10 +74,10 @@ void func_L23_004CF810(void) {
         *(s32 *)(hero3 + 0xBFC) = 0;
     }
     func_L01_004E1560();
-    moby = *(u8 **)(hero3 + 0xBF8);
-    from = hero3 + 0x80;
-    *(u8 **)(hero3 + 0x25C0) = moby;
-    *(u128_t *)(moby + 0x10) = *(u128_t *)from;
+    own_moby = *(u8 **)(hero3 + 0xBF8);
+    hero_pos = hero3 + 0x80;
+    *(u8 **)(hero3 + 0x25C0) = own_moby;
+    *(u128_t *)(own_moby + 0x10) = *(u128_t *)hero_pos;
     *(s32 *)(*(u8 **)(hero3 + 0x25C0) + 0x9C) = 0;
     *(float *)(hero3 + 0xC04) = 1.0f;
     func_L01_0050FED0();

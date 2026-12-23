@@ -8,12 +8,15 @@ extern s32 D_L39_00242914[];
 extern s32 D_L39_00241118;
 extern void func_003C2880(void *);
 
-void func_L39_0055D790(u8 *a0) {
-    u8 **p = *(u8 ***)(a0 + 104);
-    if (D_L39_00242914[0] != 0 && p != 0 && (*p)[9417] == D_L39_00241118) {
-        func_003C2880(a0);
+/* Draw callback of the hero marker: when D_L39_00242914 is set and the current view
+   (D_L39_00241118) is its owner's own, calls the moby removal routine on it; otherwise clears
+   its flags 0x41 so that it shows. */
+void func_L39_0055D790(u8 *marker) {
+    u8 **owner_slot = *(u8 ***)(marker + 104);
+    if (D_L39_00242914[0] != 0 && owner_slot != 0 && (*owner_slot)[9417] == D_L39_00241118) {
+        func_003C2880(marker);
         return;
     }
-    *(u16 *)(a0 + 52) &= 0xFFBE;
+    *(u16 *)(marker + 52) &= 0xFFBE;
 }
 /* localdecomp:end func_L39_0055D790 */

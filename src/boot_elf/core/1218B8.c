@@ -178,10 +178,14 @@ extern void func_00121880();
 extern void func_00121860();
 extern void func_00121DF0();
 
+/* Initializes SIF commands once: sets up the send and receive buffers (through uncached
+   addresses), the handler tables and software registers, installs the DMA channel 5 handler,
+   then exchanges buffer addresses with the other processor. If register 0x80000000 already holds
+   an address, it only sends that one a notice with the local buffer. */
 void func_001218B8(void)
 {
     s32 i;
-    s32 r;
+    s32 remote_address;
 
     func_00124920();
     if (D_0013DBF8[0] != 0) {
@@ -218,18 +222,18 @@ void func_001218B8(void)
     }
     D_153154[0] = func_0011EB30(5, func_00121DF0, 0);
     func_0011F9A8(5);
-    r = func_0011F230(0x80000000);
-    D_153158.f8 = r;
-    if (r != 0) {
+    remote_address = func_0011F230(0x80000000);
+    D_153158.f8 = remote_address;
+    if (remote_address != 0) {
         D_153140.f10 = D_153080;
         func_00121D70(0x80000000, (s32)&D_153140, 0x14, 0, 0, 0);
         return;
     }
     while (!(func_0011F230(4) & 0x20000)) {
     }
-    r = func_0011F230(2);
-    D_153158.f8 = r;
-    func_0011F220(0x80000000, r);
+    remote_address = func_0011F230(2);
+    D_153158.f8 = remote_address;
+    func_0011F220(0x80000000, remote_address);
     func_0011F220(0x80000001, (s32)&D_153158);
     D_153140.f10 = D_153080;
     D_153140.fC = 0;

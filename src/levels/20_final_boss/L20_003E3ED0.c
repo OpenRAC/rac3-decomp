@@ -33,7 +33,7 @@ typedef struct {
     u16 timer;              /* 0x96 */
     u8 pad_98[0xB8 - 0x98];
     void *parent;           /* 0xB8 */
-    u8 bc;                  /* 0xBC */
+    u8 triggered;           /* 0xBC */
     u8 pad_BD[3];
     V_003E3ED0 matrix[3];   /* 0xC0 */
     V_003E3ED0 rot;         /* 0xF0 */
@@ -98,108 +98,111 @@ extern s32 func_L01_004AAC98(s32, s32, s32, s32);
 extern s32 func_L01_0044E1B8(void *, f32);
 extern void func_003C2880(void *);
 
+/* Update for the class 0x1CAF moby the boss throws out. It waits until triggered or 7 frames
+   old, turns toward the hero, damages things around it between animation frames 112 and 118,
+   keeps a glowing copy of itself in step, and removes both when the animation ends. */
 void func_L20_003E3ED0(M_003E3ED0 *moby) {
-    struct P_003E3ED0 *pv = moby->pvar;
-    V_003E3ED0 a;
+    struct P_003E3ED0 *pvars = moby->pvar;
+    V_003E3ED0 target;
     V_003E3ED0 pos;
-    V_003E3ED0 b;
-    f32 dist;
-    f32 size;
-    u32 c;
+    V_003E3ED0 forward;
+    f32 anim_frame;
+    f32 damage;
+    u32 color;
 
     if (moby->state == 0) {
         func_L01_004450F0(moby, 1, -1);
         moby->mode |= 0x20;
-        pv->v30 = 0;
-        pv->v6C = -1;
-        pv->f34 = 0.5f;
-        pv->f38 = 0.5f;
-        pv->f3C = 1.0f;
-        pv->f40 = 0.7853982f;
-        pv->f60 = 0.34906584f;
-        pv->f5C = 0.010000001f;
-        pv->p1C = &pv->v30;
-        pv->flags |= 3;
+        pvars->v30 = 0;
+        pvars->v6C = -1;
+        pvars->f34 = 0.5f;
+        pvars->f38 = 0.5f;
+        pvars->f3C = 1.0f;
+        pvars->f40 = 0.7853982f;
+        pvars->f60 = 0.34906584f;
+        pvars->f5C = 0.010000001f;
+        pvars->p1C = &pvars->v30;
+        pvars->flags |= 3;
         func_L01_0045BD78(moby, 0.4f, 2.0000002f, 0.0050265486f, 0.12566371f);
-        pv->child = (M_003E3ED0 *)func_003C24B0(0x1CAF, 0x130);
-        func_L01_00456160((u8 *)pv->child, (u8 *)moby);
-        pv->child->mode |= 2;
+        pvars->child = (M_003E3ED0 *)func_003C24B0(0x1CAF, 0x130);
+        func_L01_00456160((u8 *)pvars->child, (u8 *)moby);
+        pvars->child->mode |= 2;
     }
 
-    c = func_L01_0044E7D8(moby);
-    func_L01_0044E820(moby, (c >> 24 << 24) | 0xDF0000);
+    color = func_L01_0044E7D8(moby);
+    func_L01_0044E820(moby, (color >> 24 << 24) | 0xDF0000);
     moby->opacity = (s32)func_L01_00443A18(20.0f, 30.0f) + 0x46;
     moby->mode |= 0x2000;
 
     if (moby->prev_seq == 0 && (moby->anim_flags & 2) && moby->cur_seq != 1) {
         func_003C3A10(moby, 1, 0, 1);
     }
-    if ((moby->bc != 0 || moby->timer >= 7) && moby->cur_seq != 2) {
+    if ((moby->triggered != 0 || moby->timer >= 7) && moby->cur_seq != 2) {
         func_003C3A10(moby, 2, 1, 4);
     }
     if (moby->cur_seq == 1) {
         moby->timer++;
     }
 
-    dist = func_L01_004395E0(moby);
-    if (112.0f < dist && dist < 118.0f) {
+    anim_frame = func_L01_004395E0(moby);
+    if (112.0f < anim_frame && anim_frame < 118.0f) {
         if (moby->prev_seq == 2 || moby->prev_seq == 3) {
             moby->anim_speed = 0.8f;
-            func_0038CF68(&a, moby->matrix, 40.0f);
-            size = 15.0f;
-            vec_add_ab(&a, &a, &moby->pos);
-            func_L01_0045A748(moby, &a);
+            func_0038CF68(&target, moby->matrix, 40.0f);
+            damage = 15.0f;
+            vec_add_ab(&target, &target, &moby->pos);
+            func_L01_0045A748(moby, &target);
             if (moby->parent != 0) {
                 u8 *p = func_00382348(moby->parent);
                 if (p != 0) {
-                    size = p[0x14];
+                    damage = p[0x14];
                 }
             }
             pos = moby->pos;
             pos.z += 1.0f;
-            func_0038CF68(&b, moby->matrix, 1.0f);
-            vec_add_ab(&pos, &b, &pos);
-            func_L01_00446780(moby, &pos, 1.0f, 1, size, 2.0f, 0, 1, 0);
+            func_0038CF68(&forward, moby->matrix, 1.0f);
+            vec_add_ab(&pos, &forward, &pos);
+            func_L01_00446780(moby, &pos, 1.0f, 1, damage, 2.0f, 0, 1, 0);
             pos.z += 2.0f;
-            func_L01_00446780(moby, &pos, 1.0f, 1, size, 2.0f, 0, 1, 0);
+            func_L01_00446780(moby, &pos, 1.0f, 1, damage, 2.0f, 0, 1, 0);
         }
     }
 
-    if (moby->prev_seq == 0 && dist < 127.0f) {
+    if (moby->prev_seq == 0 && anim_frame < 127.0f) {
         func_L01_0045BD10(moby, func_0038D160(D_001A4BE0.x - moby->pos.x, D_001A4BE0.y - moby->pos.y));
     }
 
-    if (pv->child != 0) {
-        pv->angle = func_0038DAB8(pv->angle, 0.017453292f);
-        pv->child->pos = moby->pos;
-        pv->child->rot = moby->rot;
-        pv->child->scale = pv->child->pclass->scale * 1.03f;
+    if (pvars->child != 0) {
+        pvars->angle = func_0038DAB8(pvars->angle, 0.017453292f);
+        pvars->child->pos = moby->pos;
+        pvars->child->rot = moby->rot;
+        pvars->child->scale = pvars->child->pclass->scale * 1.03f;
         if (moby->prev_seq == moby->cur_seq) {
-            func_003C3938(pv->child, moby->prev_seq, moby->prev_key);
+            func_003C3938(pvars->child, moby->prev_seq, moby->prev_key);
         }
-        c = func_L01_0044E7D8(moby);
-        func_L01_0044E820(pv->child, (c >> 24 << 24) | ((((s32)c >> 16 & 0xFF) + 0x7F) << 16) | 0x7F7F);
-        pv->child->opacity = func_00382498(-9, 9) + 0x28;
-        pv->child->mode |= 0x200;
-        pv->child->mode |= 0x800;
-        func_003C7C38(pv->child);
+        color = func_L01_0044E7D8(moby);
+        func_L01_0044E820(pvars->child, (color >> 24 << 24) | ((((s32)color >> 16 & 0xFF) + 0x7F) << 16) | 0x7F7F);
+        pvars->child->opacity = func_00382498(-9, 9) + 0x28;
+        pvars->child->mode |= 0x200;
+        pvars->child->mode |= 0x800;
+        func_003C7C38(pvars->child);
     }
 
-    if (D_001A4BE0.hero == moby && pv->sound == 0) {
+    if (D_001A4BE0.hero == moby && pvars->sound == 0) {
         func_L01_004AAC98(0xF, 0, (s32)moby, 0x1AFD);
-        pv->sound = 1;
+        pvars->sound = 1;
     }
 
     if ((moby->prev_seq == 2 || moby->prev_seq == 3) && func_L01_0044E1B8(moby, 127.0f)) {
-        if (pv->child != 0) {
-            func_003C2880(pv->child);
-            pv->child = 0;
+        if (pvars->child != 0) {
+            func_003C2880(pvars->child);
+            pvars->child = 0;
         }
         func_003C2880(moby);
     } else if (moby->prev_seq == 2 && (moby->anim_flags & 2)) {
-        if (pv->child != 0) {
-            func_003C2880(pv->child);
-            pv->child = 0;
+        if (pvars->child != 0) {
+            func_003C2880(pvars->child);
+            pvars->child = 0;
         }
         func_003C2880(moby);
     }

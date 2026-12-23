@@ -11,8 +11,8 @@
  */
 typedef struct {
     /* 0x000 */ u8 pad0[0x280];
-    /* 0x280 */ u8 unk280;
-    /* 0x284 */ s32 unk284;
+    /* 0x280 */ u8 idle_disabled;
+    /* 0x284 */ s32 request;
 } G_0068C210;
 
 typedef struct {
@@ -44,17 +44,17 @@ typedef struct {
 
 typedef struct {
     /* 0x000 */ u8 pad0[0x290];
-    /* 0x290 */ s32 unk290;
+    /* 0x290 */ s32 highlighted;
     /* 0x294 */ u8 pad294[0x24];
-    /* 0x2B8 */ u8 unk2B8;
+    /* 0x2B8 */ u8 connected;
     /* 0x2B9 */ u8 unk2B9;
-    /* 0x2BA */ u8 unk2BA;
+    /* 0x2BA */ u8 disconnecting;
     /* 0x2BB */ u8 unk2BB;
-    /* 0x2BC */ u8 unk2BC[0x30];
-    /* 0x2EC */ s32 unk2EC;
+    /* 0x2BC */ u8 net_status[0x30];
+    /* 0x2EC */ s32 net_state;
     /* 0x2F0 */ s32 unk2F0;
-    /* 0x2F4 */ u8 unk2F4[0x44];
-    /* 0x338 */ s32 unk338;
+    /* 0x2F4 */ u8 status_text[0x44];
+    /* 0x338 */ s32 busy;
 } S_0068C210;
 
 extern R_0068C210 *D_L39_0024D760;
@@ -82,10 +82,10 @@ s32 func_L39_0068C210(S_0068C210 *screen) {
     M_0068C210 login_msg;
     s32 result;
     s32 answer;
-    s32 answer2;
+    s32 disconnect_answer;
     G_0068C210 *manager;
     G_0068C210 *manager2;
-    s32 question;
+    s32 question_text;
 
 retry:
     func_L39_00689AC8(screen, func_00381FF0(0xF6A));
@@ -93,26 +93,26 @@ retry:
     func_00195410();
     result = D_L39_0024D760->unk50[0x9D];
     if (result == 0) {
-        s32 profile = screen->unk290 - 1;
+        s32 profile = screen->highlighted - 1;
         P_0068C210 *profiles = D_001FC6B0;
 
-        screen->unk338++;
+        screen->busy++;
         if (profiles[profile].unk4E == 0) {
             func_001206F4(D_001A5E52[0], D_001A5E52[3]);
         } else {
             func_001206F4(D_001A5E52[0], D_001A5E52[2]);
         }
         result = func_L39_006DC7C8(D_L39_0024D760->unk50, D_001A5CD0.unk180, D_001A5CD0.unk182, D_001A5CD0.unk2C4);
-        screen->unk338--;
+        screen->busy--;
     }
     if (result != 0) {
-        screen->unk338++;
+        screen->busy++;
         func_L39_00689AC8(screen, func_00381FF0(0xF6B));
         login_msg.unk0 = D_L39_00247B18;
         func_001206F4(login_msg.unk15, (char *)D_L39_0024D760->unk50);
         func_L39_0067BBE8(&login_msg);
         func_0017E480(&login_msg);
-        screen->unk338--;
+        screen->busy--;
     } else {
         func_L39_00689AC8(screen, func_00381FF0(0xF6C));
         manager = D_L39_00247914;
@@ -122,30 +122,30 @@ retry:
         }
         if (answer == 2) {
             manager2 = D_L39_00247914;
-            question = func_00381FF0(0xF5F);
-            answer2 = func_L39_006872E8(manager2, question, func_00381FF0(0x1031), 3, 0.6f, 0);
-            if (answer2 == 1) {
-                screen->unk338++;
+            question_text = func_00381FF0(0xF5F);
+            disconnect_answer = func_L39_006872E8(manager2, question_text, func_00381FF0(0x1031), 3, 0.6f, 0);
+            if (disconnect_answer == 1) {
+                screen->busy++;
                 if (D_001A5CD0.unk2E4 != 0) {
                     func_L39_006D8E30(D_L39_0024D760);
                 }
                 func_00198578();
-                D_L39_00247914->unk280 = answer2;
-                func_001375B0(screen->unk2BC, screen->unk2F4, 0x40);
-                if (screen->unk2EC == 5) {
-                    D_L39_00247914->unk284 = 0x18;
+                D_L39_00247914->idle_disabled = disconnect_answer;
+                func_001375B0(screen->net_status, screen->status_text, 0x40);
+                if (screen->net_state == 5) {
+                    D_L39_00247914->request = 0x18;
                     return 0;
                 }
-                screen->unk2BA = answer2;
+                screen->disconnecting = disconnect_answer;
                 func_L39_0067EB98();
-                D_L39_00247914->unk280 = 0;
-                screen->unk338--;
-            } else if (answer2 == answer) {
+                D_L39_00247914->idle_disabled = 0;
+                screen->busy--;
+            } else if (disconnect_answer == answer) {
                 goto retry;
             }
         }
     }
-    screen->unk2B8 = result;
+    screen->connected = result;
     return result;
 }
 /* localdecomp:end func_L39_0068C210 */

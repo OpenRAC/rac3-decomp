@@ -24,24 +24,26 @@ extern f32 func_0038D098(f32);
 extern f32 func_003824E0(f32, f32);
 extern f32 func_003C4088(f32, f32, f32);
 
-f32 func_L31_00349270(u8 *m) {
-    s32 i = *(s32 *)(*(u8 **)(m + 0x68) + 0xC0);
-    f32 v[4];
-    f32 a;
-    f32 r;
+/* Returns the x the enemy should patrol to next: a random point between it and the left or right
+   side of its cuboid, chosen by which way it faces (its own x if it has no cuboid). */
+f32 func_L31_00349270(u8 *moby) {
+    s32 cuboid = *(s32 *)(*(u8 **)(moby + 0x68) + 0xC0);
+    f32 bounds[4];
+    f32 edge_x;
+    f32 t;
 
-    if (i == -1) {
-        return *(f32 *)(m + 0x10);
+    if (cuboid == -1) {
+        return *(f32 *)(moby + 0x10);
     }
-    func_L30_0034CCD0(D_L31_001DF880 + i * 0x80, &v[0], &v[1], &v[2], &v[3]);
-    if (func_0038D098(*(f32 *)(m + 0xF8)) < 0.0f) {
-        a = v[0];
-        r = func_003824E0(0.2f, 0.4f);
-        return func_003C4088(a, *(f32 *)(m + 0x10), r);
+    func_L30_0034CCD0(D_L31_001DF880 + cuboid * 0x80, &bounds[0], &bounds[1], &bounds[2], &bounds[3]);
+    if (func_0038D098(*(f32 *)(moby + 0xF8)) < 0.0f) {
+        edge_x = bounds[0];
+        t = func_003824E0(0.2f, 0.4f);
+        return func_003C4088(edge_x, *(f32 *)(moby + 0x10), t);
     } else {
-        a = v[1];
-        r = func_003824E0(0.6f, 0.8f);
-        return func_003C4088(*(f32 *)(m + 0x10), a, r);
+        edge_x = bounds[1];
+        t = func_003824E0(0.6f, 0.8f);
+        return func_003C4088(*(f32 *)(moby + 0x10), edge_x, t);
     }
 }
 /* localdecomp:end func_L31_00349270 */

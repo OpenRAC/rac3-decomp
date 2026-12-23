@@ -18,9 +18,11 @@ extern void func_003BABD0(void *, f32, f32, f32, f32);
 extern void func_003BA4E0(void *, s32, f32, f32, f32);
 /* localdecomp:start func_003B9A90 */
 extern void *func_003B9A90(void *);
-void *func_003B9A90(void *p) {
-    s32 *a = (s32 *)p;
-    O_B45B0 *o = (O_B45B0 *)p;
+/* Constructs a scrolling list: clears its counters and column arrays and sets the default
+   rectangle, highlight and row panel layout. Returns it. */
+void *func_003B9A90(void *list) {
+    s32 *a = (s32 *)list;
+    O_B45B0 *o = (O_B45B0 *)list;
     s32 i;
     a[1] = 0;
     a[3] = 0;
@@ -33,17 +35,17 @@ void *func_003B9A90(void *p) {
         o->y[i] = 0;
         o->z[i] = 0;
     }
-    *(f32 *)((u8 *)p + 0xA0) = 0.01f;
+    *(f32 *)((u8 *)list + 0xA0) = 0.01f;
     a[0x14] = 0;
     a[0x15] = 0;
-    *(s8 *)p = 0;
+    *(s8 *)list = 0;
     a[0x16] = 0;
-    *(f32 *)((u8 *)p + 0xA4) = 0.006667f;
-    func_003BABD0(p, 0.5f, 0.6f, 1.0f, 0.41f);
-    ((void (*)(void *, s32, f32, f32, f32, f32, f32))func_003BABB0)(p, 1, 0.5f, 0.99f, 0.045f, 0.48f, 0.35f);
-    func_003BA4E0(p, 1, 0.0265f, 0.00666f, 0.01f);
-    *(s8 *)((u8 *)p + 0xA9) = 0;
+    *(f32 *)((u8 *)list + 0xA4) = 0.006667f;
+    func_003BABD0(list, 0.5f, 0.6f, 1.0f, 0.41f);
+    ((void (*)(void *, s32, f32, f32, f32, f32, f32))func_003BABB0)(list, 1, 0.5f, 0.99f, 0.045f, 0.48f, 0.35f);
+    func_003BA4E0(list, 1, 0.0265f, 0.00666f, 0.01f);
+    *(s8 *)((u8 *)list + 0xA9) = 0;
     a[0x1E] = 0;
-    return p;
+    return list;
 }
 /* localdecomp:end func_003B9A90 */

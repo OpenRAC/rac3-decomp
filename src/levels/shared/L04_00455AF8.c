@@ -8,13 +8,15 @@ typedef union {
 } Vec4;
 extern f32 D_L04_001E95A0[];
 extern s32 func_003D3CB0(Vec4 *a0, Vec4 *a1, s32 a2, s32 a3, s32 t0);
+/* Casts a line from 64 units above pos down to half a unit below it and returns the hit height,
+   or the top of the line if nothing is hit. */
 f32 func_L04_00455AF8(u128_t *pos) {
-    Vec4 a;
-    Vec4 b;
-    b.q = *pos; a.q = *pos; b.f[2] += 64.01f; a.f[2] -= 0.5f;
-    if (func_003D3CB0(&b, &a, 18, 0, 0) != 0) {
+    Vec4 line_end;
+    Vec4 line_start;
+    line_start.q = *pos; line_end.q = *pos; line_start.f[2] += 64.01f; line_end.f[2] -= 0.5f;
+    if (func_003D3CB0(&line_start, &line_end, 18, 0, 0) != 0) {
         return D_L04_001E95A0[2];
     }
-    return b.f[2];
+    return line_start.f[2];
 }
 /* localdecomp:end func_L04_00455AF8 */

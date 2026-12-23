@@ -36,12 +36,12 @@ typedef struct Obj_00423528 {
     u8 pad0[0x30];
     f32 f30;
     u8 pad34[0x3C];
-    s32 f70;
-    s32 f74;
-    Mob_00423528 *f78;
+    s32 respawn_delay;
+    s32 taken_frame;
+    Mob_00423528 *held_model;
     u8 pad7C[8];
     s32 f84;
-    s32 f88;
+    s32 collector_uid;
 } Obj_00423528;
 
 /* localdecomp:start func_L40_00423528 */
@@ -105,13 +105,13 @@ static __inline__ void setf_00423528(Eff_00423528 *e) {
  */
 void func_L40_00423528(u8 *moby) {
     Obj_00423528 *pvar;
-    u8 *p;
-    u8 *q;
+    u8 *hit;
+    u8 *attacker;
     s32 i;
     s32 a;
     s32 b;
-    s32 c;
-    s32 flag;
+    s32 is_structure_pickup;
+    s32 send_use;
 
     pvar = *(Obj_00423528 **)(moby + 0x68);
     if ((*(u16 *)(moby + 0x34) & 0x80) && D_L40_002412DC == 4) {
@@ -123,8 +123,8 @@ void func_L40_00423528(u8 *moby) {
         if (func_L01_004561B8(moby) != 0) {
             if (func_L40_00422608(moby) != 0) {
                 a = func_L40_00545BF0();
-                c = func_L40_004224F8(moby);
-                if (c == 0 || (a != 0 && (a != 1 || func_L39_00672208(1) == 0))) {
+                is_structure_pickup = func_L40_004224F8(moby);
+                if (is_structure_pickup == 0 || (a != 0 && (a != 1 || func_L39_00672208(1) == 0))) {
                     goto L1C;
                 }
             }
@@ -132,22 +132,22 @@ void func_L40_00423528(u8 *moby) {
             return;
         L1C:
             func_L39_0066C828(moby, -1, 1);
-            pvar->f70 = pvar->f70 * 1000;
-            if (c != 0) {
-                s32 s20 = 0x1F1E;
-                s32 s21;
-                s21 = func_L40_00422D58(moby);
+            pvar->respawn_delay = pvar->respawn_delay * 1000;
+            if (is_structure_pickup != 0) {
+                s32 new_class = 0x1F1E;
+                s32 item_slot;
+                item_slot = func_L40_00422D58(moby);
                 if (func_L40_00545BF0() == 1) {
                     for (i = 0; i < 8; i++) {
                         a = func_L39_00672190(i);
                         if (func_L39_00672208(a) != 0) {
-                            s20 = func_L40_00422BC8(a);
+                            new_class = func_L40_00422BC8(a);
                             break;
                         }
                     }
                 }
-                if (((D_L40_00241640[0x199] >> s21) & 1) == 0) {
-                    func_L40_004224A0(moby, s20);
+                if (((D_L40_00241640[0x199] >> item_slot) & 1) == 0) {
+                    func_L40_004224A0(moby, new_class);
                 }
             }
             func_L40_00423BD8(moby);
@@ -172,27 +172,27 @@ void func_L40_00423528(u8 *moby) {
         break;
     case 1:
         if (func_L40_005406C0(moby) == 0) {
-            p = func_L01_00447490(moby, 0x0B030001, 0);
-            if (p != 0) {
-                if (*(u32 *)(p + 0x24) == 0x2000000) {
-                    p = 0;
+            hit = func_L01_00447490(moby, 0x0B030001, 0);
+            if (hit != 0) {
+                if (*(u32 *)(hit + 0x24) == 0x2000000) {
+                    hit = 0;
                 }
             }
             moby[0xA8] = 0xFF;
-            flag = 0;
-            q = 0;
-            if (p != 0 && *(f32 *)(p + 0x2C) > 0.0f) {
-                func_L40_00424540(moby, 0, p);
+            send_use = 0;
+            attacker = 0;
+            if (hit != 0 && *(f32 *)(hit + 0x2C) > 0.0f) {
+                func_L40_00424540(moby, 0, hit);
                 func_L01_004450F0(moby, 2, -1);
-                if (*(s32 *)(p + 0x20) != 0) {
-                    q = func_L39_0061CF40(*(s32 *)(p + 0x20));
-                    if (q != 0) {
-                        flag = q[0x1A14] != 0;
+                if (*(s32 *)(hit + 0x20) != 0) {
+                    attacker = func_L39_0061CF40(*(s32 *)(hit + 0x20));
+                    if (attacker != 0) {
+                        send_use = attacker[0x1A14] != 0;
                     }
                 }
             }
-            if (flag != 0 && func_L47_0041F2F0(moby) == 0) {
-                func_L40_00422870(moby, q);
+            if (send_use != 0 && func_L47_0041F2F0(moby) == 0) {
+                func_L40_00422870(moby, attacker);
             }
         }
         break;
@@ -219,35 +219,35 @@ void func_L40_00423528(u8 *moby) {
         break;
     case 4:
         if (func_L40_004224E0(moby) != 0 || func_L40_00422560(moby) != 0 || func_L40_00422540(moby) != 0) {
-            if (pvar->f78 != 0) {
-                vu0_v4 w;
-                vu0_v4 tmp;
-                vu0_v4 v;
-                tmp = *(vu0_v4 *)(moby + 0xE0);
-                pvar->f78->fF8 = func_0038DAB8(pvar->f78->fF8, 0.094247788f);
-                func_003C4840(&w, &tmp, 0.094247788f);
-                v.x = pvar->f78->p10[0] - pvar->f78->p0[0] * 0.0009765625f;
-                v.y = pvar->f78->p10[1] - pvar->f78->p0[1] * 0.0009765625f;
-                v.z = pvar->f78->p10[2] - pvar->f78->p0[2] * 0.0009765625f;
-                func_0038D850(&v, &v, &w);
-                vec_add_ab(pvar->f78->p10, moby + 0x10, &v);
-                func_0038CF68(&tmp, &tmp, 0.75f);
-                vec_add_ba(pvar->f78->p10, pvar->f78->p10, &tmp);
+            if (pvar->held_model != 0) {
+                vu0_v4 spin;
+                vu0_v4 up_axis;
+                vu0_v4 offset;
+                up_axis = *(vu0_v4 *)(moby + 0xE0);
+                pvar->held_model->fF8 = func_0038DAB8(pvar->held_model->fF8, 0.094247788f);
+                func_003C4840(&spin, &up_axis, 0.094247788f);
+                offset.x = pvar->held_model->p10[0] - pvar->held_model->p0[0] * 0.0009765625f;
+                offset.y = pvar->held_model->p10[1] - pvar->held_model->p0[1] * 0.0009765625f;
+                offset.z = pvar->held_model->p10[2] - pvar->held_model->p0[2] * 0.0009765625f;
+                func_0038D850(&offset, &offset, &spin);
+                vec_add_ab(pvar->held_model->p10, moby + 0x10, &offset);
+                func_0038CF68(&up_axis, &up_axis, 0.75f);
+                vec_add_ba(pvar->held_model->p10, pvar->held_model->p10, &up_axis);
             }
         }
-        if (pvar->f78 == 0 || pvar->f78->f31 != 0) {
+        if (pvar->held_model == 0 || pvar->held_model->f31 != 0) {
             func_L40_00424920(moby);
         }
         for (a = 0; a < *D_L40_00241120; a++) {
-            u8 *r = func_L39_0061BF38(a);
-            if (r != 0 && func_L01_0040E548(r + 0xA0, moby + 0x10) < 4.0f && func_L40_00422D80(r, moby) != 0) {
-                if (pvar->f78 != 0) {
-                    pvar->f78->f34 |= 0x41;
-                    pvar->f78->f34 &= 0xEFFF;
-                    pvar->f78->f98 = 0;
-                    func_L39_005F2FF8(pvar->f78, 1);
+            u8 *player = func_L39_0061BF38(a);
+            if (player != 0 && func_L01_0040E548(player + 0xA0, moby + 0x10) < 4.0f && func_L40_00422D80(player, moby) != 0) {
+                if (pvar->held_model != 0) {
+                    pvar->held_model->f34 |= 0x41;
+                    pvar->held_model->f34 &= 0xEFFF;
+                    pvar->held_model->f98 = 0;
+                    func_L39_005F2FF8(pvar->held_model, 1);
                 }
-                pvar->f88 = *(s32 *)r;
+                pvar->collector_uid = *(s32 *)player;
                 func_L01_004450F0(moby, 5, -1);
                 return;
             }
@@ -256,13 +256,13 @@ void func_L40_00423528(u8 *moby) {
     case 5:
         *(u16 *)(moby + 0x96) += 1;
         if (*(u16 *)(moby + 0x96) >= 0x4C) {
-            u8 *r = func_L39_0061BFB0(pvar->f88);
-            if (r != 0 && r[0x1A14] != 0 && func_L40_00423E90(moby, r) != 0) {
+            u8 *player = func_L39_0061BFB0(pvar->collector_uid);
+            if (player != 0 && player[0x1A14] != 0 && func_L40_00423E90(moby, player) != 0) {
                 *(s32 *)(moby + 0x98) = 0;
                 *(u16 *)(moby + 0x34) = (*(u16 *)(moby + 0x34) | 0x41) & 0xEFFF;
                 func_L39_005F2FF8(moby, 1);
                 func_L40_00422570(moby);
-                pvar->f74 = D_001A5DF8[0];
+                pvar->taken_frame = D_001A5DF8[0];
                 func_L01_004450F0(moby, 6, -1);
             } else {
                 func_L01_004450F0(moby, 4, -1);
@@ -292,9 +292,9 @@ extern void func_0038CF68(void *, void *, f32);
 extern s32 func_003D3CB0(void *, void *, s32, s32, s32);
 extern s32 func_L40_00422AE8(s32);
 
-/* pickup_drop_to_ground: Puts an item pickup on the ground: when it is not a health pickup, casts a line down and snaps it to the hit point; then stores its item index (pickup_class_to_item_index) in pVar +0x7C.
- * @param a0 the pickup moby.
- */
+/* Puts an item pickup on the ground: when it is not a health pickup, casts a line down and snaps
+   it to the hit point; then stores its item index (pickup_class_to_item_index) in pVar +0x7C.
+   @param moby the pickup moby */
 void func_L40_00423BD8(u8 *moby) {
     u8 *pvar = *(u8 **)(moby + 0x68);
     vu0_v4 from;

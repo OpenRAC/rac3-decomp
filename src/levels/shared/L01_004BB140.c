@@ -136,6 +136,9 @@ extern void func_L01_00499780(s32, u8, f32, f32, f32, f32, f32);
 extern void func_L01_004997A0(s32, f32, f32, f32, f32);
 extern void func_L01_004C4E60(void);
 
+/* Builds the vendor's skin list from the ten-entry skin table and sets up the list widget that
+   shows it. Skins already unlocked cost 0, entries priced 0xFF are left out; returns the number
+   of rows. */
 s32 func_L01_004BB140(void) {
     u32 i;
     u32 j;

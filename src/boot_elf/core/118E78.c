@@ -126,15 +126,17 @@ typedef struct {
 extern s32 func_0011E8C0(F_118E78 *);
 extern u8 *func_00119F3C(u8 *, s32, u32);
 
+/* Writes the list of memory segments in uio to stream fp, honoring unbuffered, fully buffered
+   and line buffered modes. Returns 0, or -1 on error with the stream's error flag set. */
 s32 func_00118E78(F_118E78 *fp, Uio_118E78 *uio) {
     u32 len;
-    u8 *p;
+    u8 *src;
     Iov_118E78 *iov;
-    s32 w;
-    s32 s;
-    u8 *nl;
-    s32 nlknown;
-    s32 nldist;
+    s32 written;
+    s32 chunk_len;
+    u8 *newline;
+    s32 newline_known;
+    s32 newline_dist;
 
     if ((len = uio->resid) == 0) {
         return 0;
@@ -147,95 +149,95 @@ s32 func_00118E78(F_118E78 *fp, Uio_118E78 *uio) {
     if (fp->flags & 2) {
         do {
             while (len == 0) {
-                p = iov->base;
+                src = iov->base;
                 len = iov->len;
                 iov++;
             }
-            w = fp->write(fp->cookie, p, len < 0x400 ? len : 0x400);
-            if (w <= 0) {
+            written = fp->write(fp->cookie, src, len < 0x400 ? len : 0x400);
+            if (written <= 0) {
                 goto err;
             }
-            p += w;
-            len -= w;
-        } while ((uio->resid -= w) != 0);
+            src += written;
+            len -= written;
+        } while ((uio->resid -= written) != 0);
     } else if ((fp->flags & 1) == 0) {
         do {
             while (len == 0) {
-                p = iov->base;
+                src = iov->base;
                 len = iov->len;
                 iov++;
             }
-            w = fp->w;
+            written = fp->w;
             if (fp->flags & 0x200) {
-                if (len < w) {
-                    w = len;
+                if (len < written) {
+                    written = len;
                 }
-                func_0011A160(fp->p, p, w);
-                fp->w -= w;
-                fp->p += w;
-                w = len;
-            } else if (fp->p > fp->base && len > w) {
-                func_0011A160(fp->p, p, w);
-                fp->p += w;
+                func_0011A160(fp->p, src, written);
+                fp->w -= written;
+                fp->p += written;
+                written = len;
+            } else if (fp->p > fp->base && len > written) {
+                func_0011A160(fp->p, src, written);
+                fp->p += written;
                 if (func_00118720((File_00118720 *)fp)) {
                     goto err;
                 }
-            } else if (len >= (w = fp->size)) {
-                w = fp->write(fp->cookie, p, w);
-                if (w <= 0) {
+            } else if (len >= (written = fp->size)) {
+                written = fp->write(fp->cookie, src, written);
+                if (written <= 0) {
                     goto err;
                 }
             } else {
-                w = len;
-                func_0011A160(fp->p, p, w);
-                fp->w -= w;
-                fp->p += w;
+                written = len;
+                func_0011A160(fp->p, src, written);
+                fp->w -= written;
+                fp->p += written;
             }
-            p += w;
-            len -= w;
-        } while ((uio->resid -= w) != 0);
+            src += written;
+            len -= written;
+        } while ((uio->resid -= written) != 0);
     } else {
-        nlknown = 0;
+        newline_known = 0;
         do {
             while (len == 0) {
-                nlknown = 0;
-                p = iov->base;
+                newline_known = 0;
+                src = iov->base;
                 len = iov->len;
                 iov++;
             }
-            if (!nlknown) {
-                nl = func_00119F3C(p, '\n', len);
-                nldist = nl ? nl + 1 - p : len + 1;
-                nlknown = 1;
+            if (!newline_known) {
+                newline = func_00119F3C(src, '\n', len);
+                newline_dist = newline ? newline + 1 - src : len + 1;
+                newline_known = 1;
             }
-            s = len < nldist ? len : nldist;
-            w = fp->w + fp->size;
-            if (fp->p > fp->base && s > w) {
-                func_0011A160(fp->p, p, w);
-                fp->p += w;
+            chunk_len = len < newline_dist ? len : newline_dist;
+            written = fp->w + fp->size;
+            if (fp->p > fp->base && chunk_len > written) {
+                func_0011A160(fp->p, src, written);
+                fp->p += written;
                 if (func_00118720((File_00118720 *)fp)) {
                     goto err;
                 }
-            } else if (s >= (w = fp->size)) {
-                w = fp->write(fp->cookie, p, w);
-                if (w <= 0) {
+            } else if (chunk_len >= (written = fp->size)) {
+                written = fp->write(fp->cookie, src, written);
+                if (written <= 0) {
                     goto err;
                 }
             } else {
-                w = s;
-                func_0011A160(fp->p, p, w);
-                fp->w -= w;
-                fp->p += w;
+                written = chunk_len;
+                func_0011A160(fp->p, src, written);
+                fp->w -= written;
+                fp->p += written;
             }
-            if ((nldist -= w) == 0) {
+            if ((newline_dist -= written) == 0) {
                 if (func_00118720((File_00118720 *)fp)) {
                     goto err;
                 }
-                nlknown = 0;
+                newline_known = 0;
             }
-            p += w;
-            len -= w;
-        } while ((uio->resid -= w) != 0);
+            src += written;
+            len -= written;
+        } while ((uio->resid -= written) != 0);
     }
     return 0;
 err:
@@ -259,17 +261,19 @@ typedef struct {
     u8 pad0[0x1D8];
     G_119258 glue;
 } R_119258;
-s32 func_00119258(void *p, void *f) {
-    R_119258 *ptr = p;
-    s32 (*function)(F_119258 *) = (s32 (*)(F_119258 *))f;
+/* Calls callback on every stream in use (non-zero flags) across reent's stream blocks and
+   returns the results ORed together. */
+s32 func_00119258(void *reent_ptr, void *callback) {
+    R_119258 *reent = reent_ptr;
+    s32 (*func)(F_119258 *) = (s32 (*)(F_119258 *))callback;
     F_119258 *fp;
-    s32 n;
+    s32 remaining;
     s32 ret = 0;
-    G_119258 *g;
-    for (g = &ptr->glue; g != 0; g = g->next) {
-        for (fp = g->iobs, n = g->niobs; --n >= 0; fp++) {
+    G_119258 *glue;
+    for (glue = &reent->glue; glue != 0; glue = glue->next) {
+        for (fp = glue->iobs, remaining = glue->niobs; --remaining >= 0; fp++) {
             if (fp->flags != 0) {
-                ret |= (*function)(fp);
+                ret |= (*func)(fp);
             }
         }
     }

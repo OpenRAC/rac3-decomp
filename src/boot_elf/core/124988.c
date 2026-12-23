@@ -10,22 +10,26 @@ extern s32 D_0013E314[];
 extern u8 D_00150DC0[];
 extern u8 D_00150DD0[];
 extern s32 func_0011EE20(void *);
+/* Creates two semaphores, each with a count and maximum of 1, and stores their ids in D_0013E310
+   and D_0013E314. The two parameter blocks sit 0x20 bytes apart in one local. */
 void func_00124988(void) {
-    S_124988 s;
-    s.f4 = 1;
-    s.f8 = 1;
-    s.f14 = D_00150DC0;
-    s.f24 = 1;
-    s.f28 = 1;
-    s.f34 = D_00150DD0;
-    D_0013E310[0] = func_0011EE20(&s);
-    D_0013E314[0] = func_0011EE20((u8 *)&s + 0x20);
+    S_124988 params;
+    params.f4 = 1;
+    params.f8 = 1;
+    params.f14 = D_00150DC0;
+    params.f24 = 1;
+    params.f28 = 1;
+    params.f34 = D_00150DD0;
+    D_0013E310[0] = func_0011EE20(&params);
+    D_0013E314[0] = func_0011EE20((u8 *)&params + 0x20);
 }
 /* localdecomp:end func_00124988 */
 
 LINKER_REMNANT("asm/boot_elf/remnants", func_001249E8);
 
 /* localdecomp:start func_001249F0 */
+/* Copies n bytes from src to dst a word at a time and returns 0. It is installed as a system
+   call so that it runs in kernel mode. */
 s32 func_001249F0(u32 *dst, u32 *src, u32 n) {
     u32 i;
 
@@ -38,10 +42,12 @@ s32 func_001249F0(u32 *dst, u32 *src, u32 n) {
 /* localdecomp:end func_001249F0 */
 
 /* localdecomp:start func_00124A28 */
-u32 *func_00124A28(u32 *p, u32 *end, u32 val) {
-    while (*p != val && p < end) {
-        p++;
+/* Scans the words from p up to end for val. Returns the address of the first match, or 0 if
+   there is none. */
+u32 *func_00124A28(u32 *cursor, u32 *end, u32 value) {
+    while (*cursor != value && cursor < end) {
+        cursor++;
     }
-    return p < end ? p : 0;
+    return cursor < end ? cursor : 0;
 }
 /* localdecomp:end func_00124A28 */

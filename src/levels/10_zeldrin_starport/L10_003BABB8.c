@@ -28,54 +28,57 @@ extern void func_L01_00443B88(void *, f32, f32);
 extern s32 func_0038DBD8(s32, s32, f32);
 extern s32 func_L01_00463378(void *, void *, void *, s32, s32, s32, s32, s32, s32);
 
-void func_L10_003BABB8(u8 *m) {
-    E_3BABB8 *v = *(E_3BABB8 **)(m + 0x68);
-    V4_3BABB8 p;
-    V4_3BABB8 r;
-    V4_3BABB8 q;
+/* While the escape is under way, sets off effects around the moby at random intervals when it
+   passes a view or range check: sometimes an explosion, always a spray of falling colored
+   sparks. */
+void func_L10_003BABB8(u8 *moby) {
+    E_3BABB8 *pvars = *(E_3BABB8 **)(moby + 0x68);
+    V4_3BABB8 spark_velocity;
+    V4_3BABB8 spark_accel;
+    V4_3BABB8 offset;
     s32 i;
     s16 a;
     s16 b;
     s16 c;
-    f32 f;
-    s32 col;
+    f32 size;
+    s32 color;
 
     if (D_001426E0[2] == 0 || D_001426E0[0x7A] != 0) {
         return;
     }
-    switch (m[0x20]) {
+    switch (moby[0x20]) {
     case 0:
-        func_0038D308(m + 0xC0, m + 0xF0);
-        func_L01_004450F0(m, 1, -1);
+        func_0038D308(moby + 0xC0, moby + 0xF0);
+        func_L01_004450F0(moby, 1, -1);
     case 1:
-        if (func_0038CAD0(&v->timer) == 0) {
+        if (func_0038CAD0(&pvars->timer) == 0) {
             return;
         }
-        v->timer = (func_00382498(v->period >> 1, v->period << 1) * 5 + 2) / 6;
-        if (func_L01_0040F5B8(m + 0x10, D_L10_001E1B40, D_L10_001E1B40 + 0x20) == 0) {
+        pvars->timer = (func_00382498(pvars->period >> 1, pvars->period << 1) * 5 + 2) / 6;
+        if (func_L01_0040F5B8(moby + 0x10, D_L10_001E1B40, D_L10_001E1B40 + 0x20) == 0) {
             return;
         }
-        if (func_00382468(v->chance - 1) == 0) {
-            f = v->strength * func_003824E0(0.5f, 2.0f);
+        if (func_00382468(pvars->chance - 1) == 0) {
+            size = pvars->strength * func_003824E0(0.5f, 2.0f);
             a = func_00382468(2);
             b = func_00382468(2);
             c = func_00382468(2);
-            func_L01_003303B8(m + 0x10, 1, 5, 5, 5, 5, 0x14, 1, f, 0.0f, 0.0f, 0.0f,
+            func_L01_003303B8(moby + 0x10, 1, 5, 5, 5, 5, 0x14, 1, size, 0.0f, 0.0f, 0.0f,
                               0, a, b, c, 0, 0, 0x1010000, 0, 0x388EF7, 0x63F7, 0x407FFF, 0x20FF, 0x8FFF, 0x3064FF, 0x7F60A0FF, 0x280000FF, 0x3064FF, 0);
-            func_003A52A0(1, 0, m);
+            func_003A52A0(1, 0, moby);
         } else {
-            func_003A52A0(0, 0, m);
+            func_003A52A0(0, 0, moby);
         }
-        for (i = 0; i < v->count; i++) {
-            func_0038CF68(&p, m + 0xC0, -((f32)v->dist * 0.020000001f));
-            func_L01_00443B88(&q, 0.0f, (f32)v->dist * 0.65f * 0.020000001f);
-            vec_add_ab(&p, &p, &q);
-            p.w = v->strength * func_003824E0(0.1f, 0.4f);
-            qzero(&r);
-            r.z = -(func_003824E0(9.8f, 19.6f) * 0.00040000002f) * 150.0f;
-            vec_add_ab(&r, &r, &p);
-            col = func_0038DBD8(0x804080FF, 0x80F02050, func_003824E0(0.0f, 1.0f));
-            func_L01_00463378(m + 0x10, &p, &r, col, col & 0xFFFFFF, 5, 0x64, 0x32, 0x1003C);
+        for (i = 0; i < pvars->count; i++) {
+            func_0038CF68(&spark_velocity, moby + 0xC0, -((f32)pvars->dist * 0.020000001f));
+            func_L01_00443B88(&offset, 0.0f, (f32)pvars->dist * 0.65f * 0.020000001f);
+            vec_add_ab(&spark_velocity, &spark_velocity, &offset);
+            spark_velocity.w = pvars->strength * func_003824E0(0.1f, 0.4f);
+            qzero(&spark_accel);
+            spark_accel.z = -(func_003824E0(9.8f, 19.6f) * 0.00040000002f) * 150.0f;
+            vec_add_ab(&spark_accel, &spark_accel, &spark_velocity);
+            color = func_0038DBD8(0x804080FF, 0x80F02050, func_003824E0(0.0f, 1.0f));
+            func_L01_00463378(moby + 0x10, &spark_velocity, &spark_accel, color, color & 0xFFFFFF, 5, 0x64, 0x32, 0x1003C);
         }
         break;
     }

@@ -731,9 +731,10 @@ extern char D_001D5298[];
 extern char D_00152330[];
 
 /* localdecomp:start func_0013C8D0 */
+/* Counts the command just written into the current buffer and services the sound server link. */
 s32 func_0013C8D0(void) {
-    s32 *p = D_001D4DC0[D_001D4DE0];
-    *p = *p + 1;
+    s32 *count = D_001D4DC0[D_001D4DE0];
+    *count = *count + 1;
     return func_0013B620();
 }
 /* localdecomp:end func_0013C8D0 */
@@ -746,6 +747,8 @@ extern s32 D_001D4DE0;
 extern s32 D_001D4E18;
 extern char D_001D4E98[];
 __asm__(".extern D_1D4900, 16");
+/* Sends the current command buffer to the sound server (request 0x4D), then switches to the
+   other buffer and empties it. */
 void func_0013C908(void) {
     extern void func_0013B8B0(void *, s32, void *);
     extern s32 func_00122A10(void *);
@@ -769,11 +772,13 @@ void func_0013C908(void) {
 /* localdecomp:end func_0013C908 */
 
 /* localdecomp:start func_0013CA20 */
+/* Empty function. */
 void func_0013CA20(void) {
 }
 /* localdecomp:end func_0013CA20 */
 
 /* localdecomp:start func_0013CA28 */
+/* Empty function. */
 void func_0013CA28(void) {
 }
 /* localdecomp:end func_0013CA28 */
@@ -784,18 +789,21 @@ extern s32 D_001D4DE8;
 extern s32 func_0013B620(void);
 extern s32 func_0013CDF0(s32);
 extern s32 func_0013C348(s32, s32, void *);
+/* Sends command 0x2A with four words and stores the reply in D_001D4DAC, which makes the disc
+   functions go through the sound server; probably this hands disc streaming to it. Returns the
+   reply, or 0 if it is already set. */
 s32 func_0013CA30(s32 a, s32 b, s32 c, s32 d) {
-    s32 buf[4];
+    s32 data[4];
     if (D_001D4DAC == 1) return 0;
     if (D_001D4DE8 != 0) {
         while (func_0013B620() != 0);
     }
     func_0013CDF0(0);
-    buf[0] = a;
-    buf[1] = b;
-    buf[2] = c;
-    buf[3] = d;
-    return D_001D4DAC = func_0013C348(0x2A, 0x10, buf);
+    data[0] = a;
+    data[1] = b;
+    data[2] = c;
+    data[3] = d;
+    return D_001D4DAC = func_0013C348(0x2A, 0x10, data);
 }
 /* localdecomp:end func_0013CA30 */
 
@@ -805,6 +813,7 @@ LINKER_REMNANT("asm/boot_elf/remnants", func_0013CAE0);
 
 /* localdecomp:start func_0013CAE8 */
 extern s32 func_0013C578(s32, s32, void *, s32, long);
+/* Queues sound server command 0x34 with no data. Returns the result of queuing it. */
 s32 func_0013CAE8(void) {
     return func_0013C578(0x34, 0, 0, 0, 0);
 }

@@ -51,12 +51,12 @@ typedef struct S_00696010_O {
     u8 pad[0x118];
     S_00696010_W *f118;
     u8 pad1[0x190];
-    u8 f2AC;
+    u8 refresh_pending;
     u8 pad2[3];
-    s32 f2B0;
+    s32 shown_change_count;
     u8 pad3[0x50];
-    s32 f304;
-    s32 f308[64];
+    s32 invitation_count;
+    s32 invitation_ids[64];
 } S_00696010_O;
 extern u8 D_L39_00247FC0[];
 extern void func_L39_006D1B40(S_00696010_T *);
@@ -73,7 +73,7 @@ static __inline__ void fill_00696010(S_00696010_O *menu, u8 **names)
     s32 j;
 
     j = 0;
-    if (j < menu->f304) {
+    if (j < menu->invitation_count) {
         np = names;
         q = bufs[0];
         do {
@@ -82,63 +82,67 @@ static __inline__ void fill_00696010(S_00696010_O *menu, u8 **names)
             j++;
             np++;
             q += 0x50;
-        } while (j < menu->f304);
+        } while (j < menu->invitation_count);
     }
 }
 
+/* Refreshes the invitation list of the CLAN screen (screen 8, vtable D_L39_0047CC68): requests
+   invitations while the refresh flag (+0x2AC) is 1, and when the list changes copies up to 64
+   clan names into the list widget (text 0x101D when there are none), keeps the highlight on the
+   same invitation and lays out the row bars. */
 void func_L39_00696010(S_00696010_O *menu)
 {
-    S_00696010_T *t = (S_00696010_T *)D_L39_0024D760->f38;
-    S_00696010_L *list = 0;
-    s32 cnt;
-    s32 n;
+    S_00696010_T *clan = (S_00696010_T *)D_L39_0024D760->f38;
+    S_00696010_L *invitation_list = 0;
+    s32 count;
+    s32 row_count;
     u8 *names[64];
-    s32 sel;
-    s32 cur;
-    s32 r;
+    s32 selected_id;
+    s32 cursor_row;
+    s32 row;
     s32 i;
 
-    if (t->f45C != 0 && t->f460 >= 0) {
-        list = &t->f474[t->f460];
+    if (clan->f45C != 0 && clan->f460 >= 0) {
+        invitation_list = &clan->f474[clan->f460];
     }
-    if (menu->f2AC == 1 && t->f464 == 0) {
-        menu->f2B0 = t->f46C;
-        func_L39_006D1B40(t);
-        menu->f2AC = 0;
+    if (menu->refresh_pending == 1 && clan->f464 == 0) {
+        menu->shown_change_count = clan->f46C;
+        func_L39_006D1B40(clan);
+        menu->refresh_pending = 0;
     }
-    if (list == 0 || t->f46C == menu->f2B0) {
+    if (invitation_list == 0 || clan->f46C == menu->shown_change_count) {
         return;
     }
-    menu->f2B0 = t->f46C;
-    cnt = 64;
-    if (list->f4 <= 63) {
-        cnt = list->f4;
+    menu->shown_change_count = clan->f46C;
+    count = 64;
+    if (invitation_list->f4 <= 63) {
+        count = invitation_list->f4;
     }
-    menu->f304 = cnt;
-    sel = -1;
-    r = menu->f118->f60->f8C(menu->f118);
-    if (r != -1) {
-        sel = menu->f308[r];
+    menu->invitation_count = count;
+    selected_id = -1;
+    row = menu->f118->f60->f8C(menu->f118);
+    if (row != -1) {
+        selected_id = menu->invitation_ids[row];
     }
-    cur = 0;
-    for (i = 0; i < menu->f304; i++) {
-        S_00696010_E *e = list->f8[i];
-        names[i] = e->f28;
-        menu->f308[i] = e->f1C;
-        if (sel == e->f1C) {
-            cur = i;
+    cursor_row = 0;
+    for (i = 0; i < menu->invitation_count; i++) {
+        S_00696010_E *invitation = invitation_list->f8[i];
+        names[i] = invitation->f28;
+        menu->invitation_ids[i] = invitation->f1C;
+        if (selected_id == invitation->f1C) {
+            cursor_row = i;
         }
     }
-    if (menu->f304 > 0) {
+    if (menu->invitation_count > 0) {
         fill_00696010(menu, names);
-        menu->f118->f60->f6C(menu->f118, menu->f304, names);
-        menu->f118->f60->f88(menu->f118, cur);
+        menu->f118->f60->f6C(menu->f118, menu->invitation_count, names);
+        menu->f118->f60->f88(menu->f118, cursor_row);
         menu->f118->f60->f20(menu->f118, 3, 0);
-        n = menu->f304;
-        if (n > 8) {
-            n = 8;
+        row_count = menu->invitation_count;
+        if (row_count > 8) {
+            row_count = 8;
         }
-        func_L39_0068A4A8(menu, 0, n, 0x332299DE, 0.274f, 0.2528f, 0.053f, 0.32500002f);
+        func_L39_0068A4A8(menu, 0, row_count, 0x332299DE, 0.274f, 0.2528f, 0.053f, 0.32500002f);
     } else {
         u8 *empty[2] = { D_L39_00247FC0, func_00381FF0(0x101D) };
         menu->f118->f60->f6C(menu->f118, 2, empty);

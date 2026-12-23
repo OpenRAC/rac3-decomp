@@ -23,6 +23,7 @@ ASM_FUNC("asm/handwritten", func_003A0C80);
 
 /* localdecomp:start func_003A0C90 */
 #include "cpu.h"
+/* Executes the CPU pipeline synchronization instruction. */
 void func_003A0C90(void) {
     CpuSyncP();
 }
@@ -35,6 +36,7 @@ ASM_FUNC("asm/handwritten", func_003A0CC8);
 ASM_FUNC("asm/handwritten", func_003A0D08);
 
 /* localdecomp:start func_003A0D40 */
+/* Empty function: it sets no return value. */
 s32 func_003A0D40(void) {
 }
 /* localdecomp:end func_003A0D40 */
@@ -53,19 +55,21 @@ extern void func_003873C0();
 extern void func_003A88B8();
 extern void func_003B3218();
 /* localdecomp:start func_003A0D48 */
+/* Carries out a pending screen change once its delay has run out: runs the leave and enter work,
+   sets the caller's completion byte and makes the pending screen current. */
 void func_003A0D48(void) {
-    s32 a = D_001D5B94_003A0D48;
-    s32 t;
-    u8 *v;
-    s32 s;
-    D_001D5B8C = a;
+    s32 current = D_001D5B94_003A0D48;
+    s32 delay;
+    u8 *done_flag;
+    s32 next;
+    D_001D5B8C = current;
     if (D_001D5B90_003A0D48 == -2) return;
-    t = D_001D6D98;
-    if (t > 0) {
-        D_001D6D98 = t - 1;
+    delay = D_001D6D98;
+    if (delay > 0) {
+        D_001D6D98 = delay - 1;
         return;
     }
-    switch (a) {
+    switch (current) {
     case 1:
         func_003A8A58();
         D_002259B0[0] = 0.62f;
@@ -81,7 +85,7 @@ void func_003A0D48(void) {
     switch (D_001D5B90_003A0D48) {
     case 1:
         func_003A88B8(D_001D6DA0_003A0D48);
-        v = D_001D6DA8_003A0D48;
+        done_flag = D_001D6DA8_003A0D48;
         break;
     case 18:
         func_003B3218(D_001D6D9C_003A0D48);
@@ -103,13 +107,13 @@ void func_003A0D48(void) {
     case 16:
     case 17:
     default:
-        v = D_001D6DA8_003A0D48;
+        done_flag = D_001D6DA8_003A0D48;
         break;
     }
-    if (v) *v = 1;
-    s = D_001D5B90_003A0D48;
+    if (done_flag) *done_flag = 1;
+    next = D_001D5B90_003A0D48;
     D_001D5B90_003A0D48 = -2;
-    D_001D5B94_003A0D48 = s;
+    D_001D5B94_003A0D48 = next;
     D_001D6DA8_003A0D48 = 0;
 }
 /* localdecomp:end func_003A0D48 */
@@ -118,8 +122,9 @@ LINKER_REMNANT("asm/remnants", func_003A0E90);
 
 /* localdecomp:start func_003A0EA0 */
 extern s32 D_001D6D98;
-void func_003A0EA0(s32 a) {
-    D_001D6D98 = a;
+/* Sets the number of frames to wait before a pending screen change is carried out. */
+void func_003A0EA0(s32 frames) {
+    D_001D6D98 = frames;
 }
 /* localdecomp:end func_003A0EA0 */
 
@@ -146,7 +151,8 @@ extern s32 D_001D5B90_003A0EA8;
 __asm__(".extern D_001D5B90_003A0EA8, 16");
 extern s32 D_001D5B90[];
 
-s32 func_003A0EA8(s32 a0) {
-    return D_001D5B90_003A0EA8 == a0;
+/* Returns 1 if screen is the screen waiting to be switched to (-2 means none). */
+s32 func_003A0EA8(s32 screen) {
+    return D_001D5B90_003A0EA8 == screen;
 }
 /* localdecomp:end func_003A0EA8 */

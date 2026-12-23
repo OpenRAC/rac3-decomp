@@ -17,7 +17,11 @@ extern long func_00389598(s32);
 extern vu0_v4 D_L30_001E2240;
 extern void func_003A9440(s32, unsigned long);
 
-void func_L30_00341218(void *pv, s32 a1, s32 a2, f32 w0, f32 w1, f32 k, s32 n, s32 c0, s32 c1) {
+/* Draws a camera-facing ribbon through n points in two layers: a continuous core strip of
+   half-width width0 and color0, then one quad per segment of half-width width1 and color1,
+   lengthened at both ends by overlap times the segment. alpha0 and alpha1 are the layers'
+   alphas; the ends use the colors without them. */
+void func_L30_00341218(void *points, s32 alpha0, s32 alpha1, f32 width0, f32 width1, f32 overlap, s32 count, s32 colour0, s32 colour1) {
     Packet_00341218 q1;
     Packet_00341218 q2;
     vu0_v4 perp;
@@ -30,7 +34,7 @@ void func_L30_00341218(void *pv, s32 a1, s32 a2, f32 w0, f32 w1, f32 k, s32 n, s
     vu0_v4 u;
     vu0_v4 c;
     vu0_v4 s;
-    vu0_v4 *p = pv;
+    vu0_v4 *pts = points;
     s32 col0;
     s32 col1;
     f32 len;
@@ -41,7 +45,7 @@ void func_L30_00341218(void *pv, s32 a1, s32 a2, f32 w0, f32 w1, f32 k, s32 n, s
     s32 i;
 
     q1.x78 = func_00389598(0x14);
-    col0 = c0 | (a1 << 24);
+    col0 = colour0 | (alpha0 << 24);
     q1.x88 = 0x8000000048L;
     q1.x80 = 0xFF9000000260L;
     q1.x70 = 0;
@@ -50,7 +54,7 @@ void func_L30_00341218(void *pv, s32 a1, s32 a2, f32 w0, f32 w1, f32 k, s32 n, s
     q2.x88 = q1.x88;
     q2.x80 = q1.x80;
     q2.x70 = q1.x70;
-    col1 = c1 | (a2 << 24);
+    col1 = colour1 | (alpha1 << 24);
     q2.col[0] = q2.col[1] = q2.col[2] = q2.col[3] = col1;
     q2.uv[0] = 0.0f;
     q2.uv[1] = 0.0f;
@@ -69,30 +73,30 @@ void func_L30_00341218(void *pv, s32 a1, s32 a2, f32 w0, f32 w1, f32 k, s32 n, s
     q1.uv[6] = 1.0f;
     q1.uv[7] = 1.0f;
 
-    vec_sub_ab(&a, &p[0], &D_L30_001E2240);
-    vec_sub_ab(&b, &p[1], &p[0]);
+    vec_sub_ab(&a, &pts[0], &D_L30_001E2240);
+    vec_sub_ab(&b, &pts[1], &pts[0]);
     func_0038CE90(&perp, &b, &a);
     m0 = func_0038CEA8(&perp);
     if (m0 != 0.0f) {
         m0 = 1.0f / m0;
     }
-    func_0038CE20(&perp, &perp, w0 * m0);
-    vec_add_ba(&q1.m[0], &p[0], &perp);
-    vec_sub_ab(&q1.m[1], &p[0], &perp);
+    func_0038CE20(&perp, &perp, width0 * m0);
+    vec_add_ba(&q1.m[0], &pts[0], &perp);
+    vec_sub_ab(&q1.m[1], &pts[0], &perp);
 
-    for (i = 1; i < n - 1; i++) {
-        vec_sub_ab(&a, &p[i], &D_L30_001E2240);
-        vec_sub_ab(&b, &p[i + 1], &p[i]);
+    for (i = 1; i < count - 1; i++) {
+        vec_sub_ab(&a, &pts[i], &D_L30_001E2240);
+        vec_sub_ab(&b, &pts[i + 1], &pts[i]);
         func_0038CE90(&perp, &b, &a);
         m1 = func_0038CEA8(&perp);
         if (m1 != 0.0f) {
             m1 = 1.0f / m1;
         }
-        func_0038CE20(&perp, &perp, w0 * m1);
-        vec_add_ba(&q1.m[2], &p[i], &perp);
-        vec_sub_ab(&q1.m[3], &p[i], &perp);
+        func_0038CE20(&perp, &perp, width0 * m1);
+        vec_add_ba(&q1.m[2], &pts[i], &perp);
+        vec_sub_ab(&q1.m[3], &pts[i], &perp);
         if (i == 1) {
-            q1.col[0] = q1.col[1] = c0;
+            q1.col[0] = q1.col[1] = colour0;
         } else if (i == 2) {
             q1.col[0] = q1.col[1] = col0;
         }
@@ -101,9 +105,9 @@ void func_L30_00341218(void *pv, s32 a1, s32 a2, f32 w0, f32 w1, f32 k, s32 n, s
         q1.m[1] = q1.m[3];
     }
 
-    for (i = 0; i < n - 1; i++) {
-        vec_sub_ab(&t, &p[i], &D_L30_001E2240);
-        vec_sub_ab(&u, &p[i + 1], &D_L30_001E2240);
+    for (i = 0; i < count - 1; i++) {
+        vec_sub_ab(&t, &pts[i], &D_L30_001E2240);
+        vec_sub_ab(&u, &pts[i + 1], &D_L30_001E2240);
         l0 = func_0038CEA8(&t);
         l1 = func_0038CEA8(&u);
         if (l1 < l0) {
@@ -122,7 +126,7 @@ void func_L30_00341218(void *pv, s32 a1, s32 a2, f32 w0, f32 w1, f32 k, s32 n, s
         vec_add_ba(&v, &D_L30_001E2240, &t);
         vec_add_ab(&w, &D_L30_001E2240, &u);
         vec_sub_ba(&b, &w, &v);
-        func_0038CE20(&s, &b, k);
+        func_0038CE20(&s, &b, overlap);
         vec_sub_ab(&v, &v, &s);
         vec_add_ab(&w, &w, &s);
         vec_sub_ab(&c, &D_L30_001E2240, &v);
@@ -131,13 +135,13 @@ void func_L30_00341218(void *pv, s32 a1, s32 a2, f32 w0, f32 w1, f32 k, s32 n, s
         if (len != 0.0f) {
             len = 1.0f / len;
         }
-        func_0038CE20(&r, &perp, w1 * len);
+        func_0038CE20(&r, &perp, width1 * len);
         vec_add_ba(&q2.m[0], &v, &r);
         vec_sub_ab(&q2.m[1], &v, &r);
         vec_add_ba(&q2.m[2], &w, &r);
         vec_sub_ab(&q2.m[3], &w, &r);
         if (i == 0) {
-            q2.col[0] = q2.col[1] = c1;
+            q2.col[0] = q2.col[1] = colour1;
         } else if (i == 1) {
             q2.col[0] = q2.col[1] = col1;
         }

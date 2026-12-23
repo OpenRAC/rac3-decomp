@@ -560,15 +560,18 @@ extern s32 D_001D4BD4[];
 extern void func_0038C628(unsigned long *, s32);
 
 /* localdecomp:start func_0038C790 */
-void func_0038C790(s32 x, s32 y, s32 w, s32 z, s32 a, s32 b) {
-    s32 c = (a << 24) | b;
-    func_0038B310(x, y, w, z, c);
-    func_0038B310(x + 1, y - 1, w - 2, w, c);
-    func_0038B310(x + 2, y - 2, w - 3, w - 2, c);
-    func_0038B310(x + 4, y - 4, w - 4, w - 3, c);
-    func_0038B310(x + 1, y - 1, z, z + 2, c);
-    func_0038B310(x + 2, y - 2, z + 2, z + 3, c);
-    func_0038B310(x + 4, y - 4, z + 3, z + 4, c);
+/* Draws a flat panel with rounded left and right ends: the rectangle top..bottom by left..right,
+   plus stepped strips reaching 4 pixels past each side. The color is rgb with alpha in the top
+   byte. */
+void func_0038C790(s32 top, s32 bottom, s32 left, s32 right, s32 alpha, s32 rgb) {
+    s32 color = (alpha << 24) | rgb;
+    func_0038B310(top, bottom, left, right, color);
+    func_0038B310(top + 1, bottom - 1, left - 2, left, color);
+    func_0038B310(top + 2, bottom - 2, left - 3, left - 2, color);
+    func_0038B310(top + 4, bottom - 4, left - 4, left - 3, color);
+    func_0038B310(top + 1, bottom - 1, right, right + 2, color);
+    func_0038B310(top + 2, bottom - 2, right + 2, right + 3, color);
+    func_0038B310(top + 4, bottom - 4, right + 3, right + 4, color);
 }
 /* localdecomp:end func_0038C790 */
 

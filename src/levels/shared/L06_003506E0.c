@@ -18,17 +18,19 @@ extern s32 func_L04_004C1158(Moby_0034F9E8 *, void *);
 extern void func_L06_003528B8(Moby_0034F9E8 *, void *);
 extern void func_L06_00352AA0(Moby_0034F9E8 *, void *);
 extern void func_L06_00354D48(Moby_0034F9E8 *, void *);
-void func_L06_003506E0(Moby_0034F9E8 *m) {
-    void *v;
-    if (m->flags & 2) return;
-    v = m->vars;
-    if (m->state == 0) func_L06_00350788(m, v);
-    if (func_L06_00351C48(m, v) == 0) return;
-    if (func_L04_004C1158(m, D_L06_001DD340)) {
-        ((void (*)(Moby_0034F9E8 *, void *))func_L06_00350BB8)(m, v);
-        func_L06_003528B8(m, v);
-        func_L06_00352AA0(m, v);
-        func_L06_00354D48(m, v);
+/* Per-frame update of the Megabot: initializes it in state 0, runs its table-driven state code,
+   then places its turret, handles the stomp and runs two more of its effects. */
+void func_L06_003506E0(Moby_0034F9E8 *moby) {
+    void *pvars;
+    if (moby->flags & 2) return;
+    pvars = moby->vars;
+    if (moby->state == 0) func_L06_00350788(moby, pvars);
+    if (func_L06_00351C48(moby, pvars) == 0) return;
+    if (func_L04_004C1158(moby, D_L06_001DD340)) {
+        ((void (*)(Moby_0034F9E8 *, void *))func_L06_00350BB8)(moby, pvars);
+        func_L06_003528B8(moby, pvars);
+        func_L06_00352AA0(moby, pvars);
+        func_L06_00354D48(moby, pvars);
     }
 }
 /* localdecomp:end func_L06_003506E0 */

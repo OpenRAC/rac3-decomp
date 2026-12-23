@@ -49,24 +49,27 @@ extern void func_0038CE90(void *, void *, void *);
 extern void func_0038CE20(void *, void *, f32);
 extern void func_003A9440(s32, unsigned long);
 
-void func_L19_00335898(void *arg0, E_003357A0 *arg1, s32 n, s32 c0a, s32 c0b, s32 c1a, s32 c1b, f32 w0a, f32 w0b,
-                       f32 w1a, f32 w1b, f32 k) {
-    vu0_v4 toCam;
-    Q_00335898 qb;
-    Q_00335898 qa;
+/* Draws a camera-facing ribbon along a list of points in two textured layers. In states 2 and 3
+   a bright pulse spreads or travels along it, blending color and width between the two sets
+   given. */
+void func_L19_00335898(void *moby_arg, E_003357A0 *points, s32 point_count, s32 core_color, s32 core_pulse_color, s32 outer_color, s32 outer_pulse_color, f32 core_width, f32 core_pulse_width,
+                       f32 outer_width, f32 outer_pulse_width, f32 stretch) {
+    vu0_v4 to_camera;
+    Q_00335898 outer_quad;
+    Q_00335898 core_quad;
     vu0_v4 dir;
-    vu0_v4 w;
+    vu0_v4 side;
     vu0_v4 pos;
     vu0_v4 d;
-    u8 *m = arg0;
-    S_00335898 *p = *(S_00335898 **)(m + 0x68);
-    vu0_v4 *pt = (vu0_v4 *)arg1;
-    f32 t;
+    u8 *moby = moby_arg;
+    S_00335898 *pvars = *(S_00335898 **)(moby + 0x68);
+    vu0_v4 *point = (vu0_v4 *)points;
+    f32 pulse_dist;
     f32 cc;
     f32 l;
     f32 a;
-    f32 wa;
-    f32 wb;
+    f32 pulse_a;
+    f32 pulse_b;
     f32 scale;
     f32 len;
     f32 wwa0;
@@ -80,96 +83,96 @@ void func_L19_00335898(void *arg0, E_003357A0 *arg1, s32 n, s32 c0a, s32 c0b, s3
     s32 i;
     s32 j;
 
-    t = 0.0f;
-    func_L19_00336088((u8 *)&qa, p->w9C, 1, c0a);
-    qa.w70 = 0;
+    pulse_dist = 0.0f;
+    func_L19_00336088((u8 *)&core_quad, pvars->w9C, 1, core_color);
+    core_quad.w70 = 0;
     for (j = 0; j < 4; j++) {
-        qa.uv[j][0] += p->f84;
+        core_quad.uv[j][0] += pvars->f84;
     }
-    func_L19_00336088((u8 *)&qb, p->w80, 1, c1a);
-    pos = *(vu0_v4 *)(m + 0x10);
+    func_L19_00336088((u8 *)&outer_quad, pvars->w80, 1, outer_color);
+    pos = *(vu0_v4 *)(moby + 0x10);
     pos.z += 1.1f;
-    qb.w70 = 0;
-    if (m[0x20] == 3) {
-        cc = p->fCC;
-        t = (cc + cc + 1.0f) * (1.0f - (f32)p->w24 / (f32)p->w1C) - cc;
-        if (1.0f - cc < t && (p->w3C & 2)) {
-            func_0038CF68(&d, &D_L19_00276E50, p->fD0);
-            vec_add_ab(m + 0x10, &p->base, &d);
+    outer_quad.w70 = 0;
+    if (moby[0x20] == 3) {
+        cc = pvars->fCC;
+        pulse_dist = (cc + cc + 1.0f) * (1.0f - (f32)pvars->w24 / (f32)pvars->w1C) - cc;
+        if (1.0f - cc < pulse_dist && (pvars->w3C & 2)) {
+            func_0038CF68(&d, &D_L19_00276E50, pvars->fD0);
+            vec_add_ab(moby + 0x10, &pvars->base, &d);
         }
     }
-    for (i = 0; i < n - 1; i++) {
-        wb = 0.0f;
-        wa = 0.0f;
-        if (m[0x20] == 3) {
-            vec_sub_ab(&d, &pos, &pt[i]);
+    for (i = 0; i < point_count - 1; i++) {
+        pulse_b = 0.0f;
+        pulse_a = 0.0f;
+        if (moby[0x20] == 3) {
+            vec_sub_ab(&d, &pos, &point[i]);
             l = func_0038CEA8(&d) / 1.1f;
-            a = fabs_asm(t - l);
-            if (a < p->fCC) {
-                wa = 1.0f - a / p->fCC;
+            a = fabs_asm(pulse_dist - l);
+            if (a < pvars->fCC) {
+                pulse_a = 1.0f - a / pvars->fCC;
             }
-            vec_sub_ab(&d, &pos, &pt[i + 1]);
+            vec_sub_ab(&d, &pos, &point[i + 1]);
             l = func_0038CEA8(&d) / 1.1f;
-            a = fabs_asm(t - l);
-            if (a < p->fCC) {
-                wb = 1.0f - a / p->fCC;
+            a = fabs_asm(pulse_dist - l);
+            if (a < pvars->fCC) {
+                pulse_b = 1.0f - a / pvars->fCC;
             }
-        } else if (m[0x20] == 2) {
-            vec_sub_ab(&d, &pos, &pt[i]);
+        } else if (moby[0x20] == 2) {
+            vec_sub_ab(&d, &pos, &point[i]);
             l = func_0038CEA8(&d) / 1.1f;
-            if (l < p->fCC) {
-                wa = (1.0f - l / p->fCC) * (1.0f - (f32)p->w24 / (f32)p->w18);
+            if (l < pvars->fCC) {
+                pulse_a = (1.0f - l / pvars->fCC) * (1.0f - (f32)pvars->w24 / (f32)pvars->w18);
             }
-            vec_sub_ab(&d, &pos, &pt[i + 1]);
+            vec_sub_ab(&d, &pos, &point[i + 1]);
             l = func_0038CEA8(&d) / 1.1f;
-            if (l < p->fCC) {
-                wb = 1.0f - l / p->fCC;
+            if (l < pvars->fCC) {
+                pulse_b = 1.0f - l / pvars->fCC;
             }
         }
         scale = 1.0f;
-        ca0 = func_0038DBD8(c0a, c0b, wa);
-        ca1 = func_0038DBD8(c1a, c1b, wa);
-        wwa0 = func_003C4088(w0a, w0b, wa);
-        wwa1 = func_003C4088(w1a, w1b, wa);
-        cb0 = func_0038DBD8(c0a, c0b, wb);
-        cb1 = func_0038DBD8(c1a, c1b, wb);
-        wwb0 = func_003C4088(w0a, w0b, wb);
-        wwb1 = func_003C4088(w1a, w1b, wb);
-        if (p->w3C & 4) {
+        ca0 = func_0038DBD8(core_color, core_pulse_color, pulse_a);
+        ca1 = func_0038DBD8(outer_color, outer_pulse_color, pulse_a);
+        wwa0 = func_003C4088(core_width, core_pulse_width, pulse_a);
+        wwa1 = func_003C4088(outer_width, outer_pulse_width, pulse_a);
+        cb0 = func_0038DBD8(core_color, core_pulse_color, pulse_b);
+        cb1 = func_0038DBD8(outer_color, outer_pulse_color, pulse_b);
+        wwb0 = func_003C4088(core_width, core_pulse_width, pulse_b);
+        wwb1 = func_003C4088(outer_width, outer_pulse_width, pulse_b);
+        if (pvars->w3C & 4) {
             f32 dist;
-            vec_sub_ba(&dir, &pt[i], &pos);
+            vec_sub_ba(&dir, &point[i], &pos);
             dist = func_0038CEA8(&dir);
-            if (dist < p->fB0) {
-                scale = p->fAC * (1.0f - dist / p->fB0) + 1.0f;
+            if (dist < pvars->fB0) {
+                scale = pvars->fAC * (1.0f - dist / pvars->fB0) + 1.0f;
             }
         }
-        vec_sub_ab(&toCam, &pt[i], &D_L19_001E2080);
-        vec_sub_ab(&dir, &pt[i + 1], &pt[i]);
+        vec_sub_ab(&to_camera, &point[i], &D_L19_001E2080);
+        vec_sub_ab(&dir, &point[i + 1], &point[i]);
         len = func_0038CEA8(&dir);
-        func_0038CE90(&w, &dir, &toCam);
-        qa.rgba[0] = qa.rgba[1] = qa.rgba[2] = qa.rgba[3] = ca0;
-        func_0038CF68(&w, &w, scale * wwa0 * len);
-        vec_add_ba(&qa.v[0], &pt[i], &w);
-        vec_sub_ba(&qa.v[1], &pt[i], &w);
-        qa.rgba[0] = qa.rgba[1] = qa.rgba[2] = qa.rgba[3] = cb0;
-        func_0038CF68(&w, &w, scale * wwb0 * len);
-        vec_add_ba(&qa.v[2], &pt[i + 1], &w);
-        vec_sub_ab(&qa.v[3], &pt[i + 1], &w);
-        func_003D2DA0(&qa, 0, 0);
-        qb.rgba[0] = qb.rgba[1] = qb.rgba[2] = qb.rgba[3] = ca1;
-        func_0038CF68(&w, &w, scale * wwa1 * len);
-        vec_add_ba(&qb.v[0], &pt[i], &w);
-        vec_sub_ba(&qb.v[1], &pt[i], &w);
-        qb.rgba[0] = qb.rgba[1] = qb.rgba[2] = qb.rgba[3] = cb1;
-        func_0038CF68(&w, &w, scale * wwb1 * len);
-        vec_add_ba(&qb.v[2], &pt[i + 1], &w);
-        vec_sub_ab(&qb.v[3], &pt[i + 1], &w);
-        func_0038CE20(&dir, &dir, k);
-        vec_sub_ab(&qb.v[0], &qb.v[0], &dir);
-        vec_sub_ab(&qb.v[1], &qb.v[1], &dir);
-        vec_add_ba(&qb.v[2], &qb.v[2], &dir);
-        vec_add_ab(&qb.v[3], &qb.v[3], &dir);
-        func_003D2DA0(&qb, 0, 0);
+        func_0038CE90(&side, &dir, &to_camera);
+        core_quad.rgba[0] = core_quad.rgba[1] = core_quad.rgba[2] = core_quad.rgba[3] = ca0;
+        func_0038CF68(&side, &side, scale * wwa0 * len);
+        vec_add_ba(&core_quad.v[0], &point[i], &side);
+        vec_sub_ba(&core_quad.v[1], &point[i], &side);
+        core_quad.rgba[0] = core_quad.rgba[1] = core_quad.rgba[2] = core_quad.rgba[3] = cb0;
+        func_0038CF68(&side, &side, scale * wwb0 * len);
+        vec_add_ba(&core_quad.v[2], &point[i + 1], &side);
+        vec_sub_ab(&core_quad.v[3], &point[i + 1], &side);
+        func_003D2DA0(&core_quad, 0, 0);
+        outer_quad.rgba[0] = outer_quad.rgba[1] = outer_quad.rgba[2] = outer_quad.rgba[3] = ca1;
+        func_0038CF68(&side, &side, scale * wwa1 * len);
+        vec_add_ba(&outer_quad.v[0], &point[i], &side);
+        vec_sub_ba(&outer_quad.v[1], &point[i], &side);
+        outer_quad.rgba[0] = outer_quad.rgba[1] = outer_quad.rgba[2] = outer_quad.rgba[3] = cb1;
+        func_0038CF68(&side, &side, scale * wwb1 * len);
+        vec_add_ba(&outer_quad.v[2], &point[i + 1], &side);
+        vec_sub_ab(&outer_quad.v[3], &point[i + 1], &side);
+        func_0038CE20(&dir, &dir, stretch);
+        vec_sub_ab(&outer_quad.v[0], &outer_quad.v[0], &dir);
+        vec_sub_ab(&outer_quad.v[1], &outer_quad.v[1], &dir);
+        vec_add_ba(&outer_quad.v[2], &outer_quad.v[2], &dir);
+        vec_add_ab(&outer_quad.v[3], &outer_quad.v[3], &dir);
+        func_003D2DA0(&outer_quad, 0, 0);
     }
     func_003A9440(0x47, 0x5360B);
 }

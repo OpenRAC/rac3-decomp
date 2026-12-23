@@ -248,215 +248,223 @@ extern void func_L39_0063B0A8(void *);
 extern void func_L39_0057B4C0(s32, s32);
 extern void func_L39_0063AC60(u8 *);
 
-static __inline__ P_00661A40 *Ctor_00661A40(P_00661A40 *p) {
-    func_L39_00662510((u8 *)p);
-    p->w2544 = -1;
-    p->vt = D_L39_0047B2E0;
-    return p;
+/* Runs the base hero constructor, marks the player index as unset and installs the local hero
+   method table. Returns the record. */
+static __inline__ P_00661A40 *Ctor_00661A40(P_00661A40 *hero) {
+    func_L39_00662510((u8 *)hero);
+    hero->w2544 = -1;
+    hero->vt = D_L39_0047B2E0;
+    return hero;
 }
 
-static __inline__ void SetF_00661A40(u8 *q, f32 v) {
-    u8 *hk = q;
-    Buf_00661A40 buf;
+/* Stores value as a scrambled float at scrambled: moves it to another table slot, masks it with
+   a key picked by the address and scatters the eight bytes through the table. */
+static __inline__ void SetF_00661A40(u8 *scrambled, f32 value) {
+    u8 *address = scrambled;
+    Buf_00661A40 work;
     u32 key;
     s32 k;
     s32 m;
     s32 i;
-    u8 *d;
+    u8 *in_byte;
 
-    if (*q == 0) {
-        *q = ++D_L39_004997E0[0];
+    if (*scrambled == 0) {
+        *scrambled = ++D_L39_004997E0[0];
     } else {
-        s32 t = *q;
-        *q = D_L39_004997E1[0];
+        s32 t = *scrambled;
+        *scrambled = D_L39_004997E1[0];
         D_L39_004997E1[0] = t;
     }
-    key = ((u32 *)D_L39_004997E0)[((u32)hk * D_L39_0024B9C8) % 510];
-    k = ((u32)q - *q) & 7;
-    buf.w[0] = (u32)q ^ key;
-    buf.f[1] = v;
-    buf.w[1] ^= key;
-    m = *q + 1;
-    d = buf.b;
+    key = ((u32 *)D_L39_004997E0)[((u32)address * D_L39_0024B9C8) % 510];
+    k = ((u32)scrambled - *scrambled) & 7;
+    work.w[0] = (u32)scrambled ^ key;
+    work.f[1] = value;
+    work.w[1] ^= key;
+    m = *scrambled + 1;
+    in_byte = work.b;
     for (i = 0; i < 40; i += 5) {
-        D_L39_004997E0[m + ((k + i) & 7) * 255] = *d++;
+        D_L39_004997E0[m + ((k + i) & 7) * 255] = *in_byte++;
     }
 }
 
-static __inline__ f32 GetF_00661A40(u8 *q) {
-    Buf_00661A40 buf;
+/* Decodes the scrambled float kept at scrambled. Returns 0 when its slot byte is 0. */
+static __inline__ f32 GetF_00661A40(u8 *scrambled) {
+    Buf_00661A40 work;
     u32 a;
 
-    if (*q == 0) {
+    if (*scrambled == 0) {
         return 0.0f;
     } else {
-        s32 n = *q;
-        s32 k = ((u32)q - n) & 7;
-        s32 m = n + 1;
+        s32 index = *scrambled;
+        s32 k = ((u32)scrambled - index) & 7;
+        s32 m = index + 1;
         s32 i;
-        u8 *d = buf.b;
+        u8 *out_byte = work.b;
 
         for (i = 0; i < 40; i += 5) {
-            *d++ = D_L39_004997E0[m + ((k + i) & 7) * 255];
+            *out_byte++ = D_L39_004997E0[m + ((k + i) & 7) * 255];
         }
-        a = buf.w[0] ^ (u32)q;
-        buf.w[1] ^= a;
-        buf.w[0] = a;
-        return buf.f[1];
+        a = work.w[0] ^ (u32)scrambled;
+        work.w[1] ^= a;
+        work.w[0] = a;
+        return work.f[1];
     }
 }
 
-void func_L39_00661A40(s32 idx) {
-    P_00661A40 *g = Ctor_00661A40(&D_L39_002FB000[idx]);
-    s32 slot = 0;
-    s32 n;
+/* Spawns the hero of local player idx at the start of a multiplayer match: builds the record and
+   its moby, places it, sets up camera, pad, health and network data, and hands out the starting
+   weapons. */
+void func_L39_00661A40(s32 local_index) {
+    P_00661A40 *hero = Ctor_00661A40(&D_L39_002FB000[local_index]);
+    s32 player = 0;
+    s32 local_count;
     s32 i;
-    Mob_00661A40 *m;
-    V_00661A40 v0;
+    Mob_00661A40 *moby;
+    V_00661A40 scale;
     V_00661A40 v1;
 
-    n = 0;
+    local_count = 0;
     for (i = 0; i < 8; i++) {
         if (D_L39_00241640->hE0[i] == D_001A5CD0.w8) {
-            if (n == idx) {
-                slot = i;
+            if (local_count == local_index) {
+                player = i;
                 break;
             }
-            n++;
+            local_count++;
         }
     }
-    D_001A5810.aA4[slot] = D_001FC6B0[D_L39_00240370[idx] * 0x1F0 + 0x1C];
-    m = (Mob_00661A40 *)func_003C24B0(D_L39_0047A6C0[D_L39_00241640->hC0[slot]], 0x80);
-    func_L01_00456160((u8 *)m, 0);
-    m->b7E = (m->b7E | 0x80) & 0x8F | D_L39_00241640->hD0[slot] * 16;
-    *(vu0_q *)&v0 = 0;
+    D_001A5810.aA4[player] = D_001FC6B0[D_L39_00240370[local_index] * 0x1F0 + 0x1C];
+    moby = (Mob_00661A40 *)func_003C24B0(D_L39_0047A6C0[D_L39_00241640->hC0[player]], 0x80);
+    func_L01_00456160((u8 *)moby, 0);
+    moby->b7E = (moby->b7E | 0x80) & 0x8F | D_L39_00241640->hD0[player] * 16;
+    *(vu0_q *)&scale = 0;
     qzero(&v1);
-    v0.x = 25.0f;
-    v0.y = 25.0f;
-    v0.z = 25.0f;
-    ((VT_00661A40 *)g->vt)->f24(g, m, &v0, &v1, slot);
-    g->w2548 = D_L39_00241640->hD0[g->w2544];
-    D_L39_0024CE20[g->w2544] = g;
-    func_L39_0061C1E0(g->mob, g->w2544);
-    if (g->w2548 == 0) {
-        g->mob->bBE |= 0x10;
-        g->mob->bBE &= ~8;
-    } else if (g->w2548 == 1) {
-        g->mob->bBE |= 8;
-        g->mob->bBE &= ~0x10;
+    scale.x = 25.0f;
+    scale.y = 25.0f;
+    scale.z = 25.0f;
+    ((VT_00661A40 *)hero->vt)->f24(hero, moby, &scale, &v1, player);
+    hero->w2548 = D_L39_00241640->hD0[hero->w2544];
+    D_L39_0024CE20[hero->w2544] = hero;
+    func_L39_0061C1E0(hero->mob, hero->w2544);
+    if (hero->w2548 == 0) {
+        hero->mob->bBE |= 0x10;
+        hero->mob->bBE &= ~8;
+    } else if (hero->w2548 == 1) {
+        hero->mob->bBE |= 8;
+        hero->mob->bBE &= ~0x10;
     }
-    D_L39_002410F8[slot] = D_001A5810.aA4[slot];
-    g->p2520 = D_L39_0049C750;
-    g->b251A = 0;
-    SetF_00661A40(&g->b2476, 15.0f);
-    SetF_00661A40(&g->b2554, 15.0f);
-    g->b255F = 0xFF;
-    g->b1A11 = 0;
-    g->b24C4 = 0;
-    g->b24C5 = 0;
-    g->p2530 = &D_L39_0024DE80[idx];
-    g->b24C9 = idx;
-    g->w2528 = 0;
-    g->w254C = 0;
-    g->p2534 = D_L39_00241170[idx];
+    D_L39_002410F8[player] = D_001A5810.aA4[player];
+    hero->p2520 = D_L39_0049C750;
+    hero->b251A = 0;
+    SetF_00661A40(&hero->b2476, 15.0f);
+    SetF_00661A40(&hero->b2554, 15.0f);
+    hero->b255F = 0xFF;
+    hero->b1A11 = 0;
+    hero->b24C4 = 0;
+    hero->b24C5 = 0;
+    hero->p2530 = &D_L39_0024DE80[local_index];
+    hero->b24C9 = local_index;
+    hero->w2528 = 0;
+    hero->w254C = 0;
+    hero->p2534 = D_L39_00241170[local_index];
     if (*D_L39_00241120 >= 3) {
-        func_L39_005C2FA8(g->p2534, 2);
+        func_L39_005C2FA8(hero->p2534, 2);
     } else {
-        func_L39_005C2FA8(g->p2534, D_001D5A50_sda);
+        func_L39_005C2FA8(hero->p2534, D_001D5A50_sda);
     }
-    g->p2534->p56C = func_L39_0066EF48;
-    g->p2534->p570 = g->o430C;
-    g->h32C = 10;
+    hero->p2534->p56C = func_L39_0066EF48;
+    hero->p2534->p570 = hero->o430C;
+    hero->h32C = 10;
     if (*D_L39_00241120 >= 2) {
-        g->mob->b62 = 0;
+        hero->mob->b62 = 0;
     }
     {
         V_00661A40 v20;
         V_00661A40 v30;
         V_00661A40 v40;
-        f32 *p = g->p2520;
+        f32 *p = hero->p2520;
 
-        g->f1F4 = p[4];
-        g->f1E0 = p[5];
-        g->f1E4 = p[6];
-        func_L39_00671448(g, &v20, &v30, 1);
-        g->vA0 = v20;
-        g->vB0 = v30;
-        g->p2530->v10 = v30;
-        func_0038D328(&g->v20, &g->vB0);
-        func_0038D308(g->mob->oC0, &g->vB0);
-        if (g->v40.z < 0.866f) {
-            g->b1A06 = 1;
+        hero->f1F4 = p[4];
+        hero->f1E0 = p[5];
+        hero->f1E4 = p[6];
+        func_L39_00671448(hero, &v20, &v30, 1);
+        hero->vA0 = v20;
+        hero->vB0 = v30;
+        hero->p2530->v10 = v30;
+        func_0038D328(&hero->v20, &hero->vB0);
+        func_0038D308(hero->mob->oC0, &hero->vB0);
+        if (hero->v40.z < 0.866f) {
+            hero->b1A06 = 1;
         }
-        func_L39_00630548(g);
-        g->f1200 = 0.0f;
-        g->v1290 = g->v20;
-        g->f11E0 = g->vB0.z;
-        func_L39_00632180((u8 *)g, g->fE0, 1, g->f1200, g->f1200, 0.7f);
-        func_0038D308(g->p2530->o380, &v30);
-        if (D_001A5810.aA4[g->w2544] == 1) {
-            g->f132C = 2.0f;
+        func_L39_00630548(hero);
+        hero->f1200 = 0.0f;
+        hero->v1290 = hero->v20;
+        hero->f11E0 = hero->vB0.z;
+        func_L39_00632180((u8 *)hero, hero->fE0, 1, hero->f1200, hero->f1200, 0.7f);
+        func_0038D308(hero->p2530->o380, &v30);
+        if (D_001A5810.aA4[hero->w2544] == 1) {
+            hero->f132C = 2.0f;
         } else {
-            g->f132C = 1.15f;
+            hero->f132C = 1.15f;
         }
-        func_0038CF68(&v40, &g->v40, g->f132C);
-        vec_add_ab(&v40, &v40, &g->vA0);
-        func_L01_00412E70(g->o11A0, &v40, g->vB0.z, g->p424, 0.0f);
-        g->w12CC = idx;
-        g->w12D8 = g->w2544;
-        func_00382760(&g->v1290, 1.0f, g->f11E0, -g->f1200);
-        func_L01_00412FE0(g->o11A0, &v40, g->vB0.z, 0.0f);
-        func_L39_00646B98(g);
-        if (g->mob != 0) {
-            g->mob->b30 = 0xFF;
-            g->mob->v10 = v20;
-            g->mob->vF0 = v30;
-            g->mob->h34 |= 0x1000;
-            g->mob->h34 |= 0x66;
-            g->mob->p68->p70 = g;
-            g->mob->p68->p0 = &g->mob->p68->f30;
-            g->mob->p68->f30 = GetF_00661A40(&g->b2476);
-            g->mob->p68->h34 = 0xF;
-            g->mob->p68->f40 = 0.65f;
-            g->mob->p68->b38 = g->w2548;
-            g->mob->p68->b3E = 1;
-            g->mob->p24[0x46] = 5;
-            g->mob->b7E |= 2;
-            func_003C7C38(g->mob);
+        func_0038CF68(&v40, &hero->v40, hero->f132C);
+        vec_add_ab(&v40, &v40, &hero->vA0);
+        func_L01_00412E70(hero->o11A0, &v40, hero->vB0.z, hero->p424, 0.0f);
+        hero->w12CC = local_index;
+        hero->w12D8 = hero->w2544;
+        func_00382760(&hero->v1290, 1.0f, hero->f11E0, -hero->f1200);
+        func_L01_00412FE0(hero->o11A0, &v40, hero->vB0.z, 0.0f);
+        func_L39_00646B98(hero);
+        if (hero->mob != 0) {
+            hero->mob->b30 = 0xFF;
+            hero->mob->v10 = v20;
+            hero->mob->vF0 = v30;
+            hero->mob->h34 |= 0x1000;
+            hero->mob->h34 |= 0x66;
+            hero->mob->p68->p70 = hero;
+            hero->mob->p68->p0 = &hero->mob->p68->f30;
+            hero->mob->p68->f30 = GetF_00661A40(&hero->b2476);
+            hero->mob->p68->h34 = 0xF;
+            hero->mob->p68->f40 = 0.65f;
+            hero->mob->p68->b38 = hero->w2548;
+            hero->mob->p68->b3E = 1;
+            hero->mob->p24[0x46] = 5;
+            hero->mob->b7E |= 2;
+            func_003C7C38(hero->mob);
         }
         for (i = 0; i < 3; i++) {
-            D_001A58D0[i][slot] = D_001A5810.a14[i][idx];
-            D_001A5930[i][slot] = D_001A5810.a44[i][idx];
-            D_001A5990[i][slot] = D_001A5810.a74[i][idx];
+            D_001A58D0[i][player] = D_001A5810.a14[i][local_index];
+            D_001A5930[i][player] = D_001A5810.a44[i][local_index];
+            D_001A5990[i][player] = D_001A5810.a74[i][local_index];
         }
-        func_0019A180(g->w2544, &v20, &v30, &D_001DAAA0_sda[g->b251A], g->b251A, g->w2548,
-                      GetF_00661A40(&g->b2476), g->w478, &g->p2558);
-        func_L39_0061ECE0(g->p2558->o10, &v20, 0);
+        func_0019A180(hero->w2544, &v20, &v30, &D_001DAAA0_sda[hero->b251A], hero->b251A, hero->w2548,
+                      GetF_00661A40(&hero->b2476), hero->w478, &hero->p2558);
+        func_L39_0061ECE0(hero->p2558->o10, &v20, 0);
     }
-    g->w0 = g->p2558->p4->w38;
-    func_L39_00673540(g->o1A40, 0xB, 0);
-    func_L39_00673540(g->o1A40, 0xE, 0);
+    hero->w0 = hero->p2558->p4->w38;
+    func_L39_00673540(hero->o1A40, 0xB, 0);
+    func_L39_00673540(hero->o1A40, 0xE, 0);
     if (D_L39_002412DC == 0x7F9) {
-        func_L39_00673540(g->o1A40, 9, 0);
+        func_L39_00673540(hero->o1A40, 9, 0);
     }
     if (D_L39_00241640->b19C != 0) {
-        func_L39_00647AD0(g, 3);
+        func_L39_00647AD0(hero, 3);
     } else {
-        s32 r = func_L39_00647A20(g);
-        func_L39_00673540(g->o1A40, r, 0);
-        func_L39_00673A80(g->o1A40, r);
+        s32 weapon = func_L39_00647A20(hero);
+        func_L39_00673540(hero->o1A40, weapon, 0);
+        func_L39_00673A80(hero->o1A40, weapon);
     }
     if (D_L39_00241640->b19A != 0) {
-        func_L39_00673540(g->o1A40, 0xF, 0);
+        func_L39_00673540(hero->o1A40, 0xF, 0);
     }
-    g->w2450 = 0;
-    func_L39_0063B0A8(g);
-    func_L39_0057B4C0(idx, 1);
-    func_L39_0063AC60((u8 *)g);
-    g->p2558->wC60 = -1;
-    g->p2558->wC64 = -1;
-    g->f2538 = g->vA0.x;
-    g->f253C = g->vA0.y;
-    g->f2540 = g->vA0.z;
+    hero->w2450 = 0;
+    func_L39_0063B0A8(hero);
+    func_L39_0057B4C0(local_index, 1);
+    func_L39_0063AC60((u8 *)hero);
+    hero->p2558->wC60 = -1;
+    hero->p2558->wC64 = -1;
+    hero->f2538 = hero->vA0.x;
+    hero->f253C = hero->vA0.y;
+    hero->f2540 = hero->vA0.z;
 }
 /* localdecomp:end func_L39_00661A40 */

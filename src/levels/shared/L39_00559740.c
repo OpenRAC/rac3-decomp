@@ -28,48 +28,51 @@ extern f32 func_0038D098(f32);
 extern f32 func_0038D0B0(f32);
 extern int func_L39_005BEAF8(void *a, void *b, V4_00559740 *out);
 
-s32 func_L39_00559740(u8 *m) {
-    S_00559740 *v = *(S_00559740 **)(m + 0x68);
-    V4_00559740 base;
-    V4_00559740 out;
+/* Tests whether the squad is hemmed in: probes four directions 2 units from the anchor and
+   stores the result at pvars +0x140 (1 blocked, 0 open). Once blocked it only clears when the
+   four probes around the last member are open too. Returns the flag. */
+s32 func_L39_00559740(u8 *controller) {
+    S_00559740 *squad = *(S_00559740 **)(controller + 0x68);
+    V4_00559740 centre;
+    V4_00559740 probe;
     s32 i;
-    f32 a;
+    f32 angle;
 
-    base = v->pos80;
-    a = *(f32 *)(*(u8 **)(v->g + 0x2524) + 0xF8);
+    centre = squad->pos80;
+    angle = *(f32 *)(*(u8 **)(squad->g + 0x2524) + 0xF8);
     for (i = 0; i < 4; i++) {
-        a = func_0038DAB8(a, 1.5707964f);
-        out.v[0] = func_0038D098(a) * 2.0f;
-        out.v[1] = func_0038D0B0(a) * 2.0f;
-        out.v[2] = 0.0f;
-        vec_add_ab(&out, &out, &base);
-        if (func_L39_005BEAF8(&base, &out, 0) == 0) {
-            v->w140 = 1;
+        angle = func_0038DAB8(angle, 1.5707964f);
+        probe.v[0] = func_0038D098(angle) * 2.0f;
+        probe.v[1] = func_0038D0B0(angle) * 2.0f;
+        probe.v[2] = 0.0f;
+        vec_add_ab(&probe, &probe, &centre);
+        if (func_L39_005BEAF8(&centre, &probe, 0) == 0) {
+            squad->w140 = 1;
             return 1;
         }
     }
-    if (v->w140 != 1) {
-        v->w140 = 0;
+    if (squad->w140 != 1) {
+        squad->w140 = 0;
         return 0;
     }
-    if (v->w0 == 0) {
-        v->w140 = 0;
+    if (squad->w0 == 0) {
+        squad->w140 = 0;
         return 0;
     }
-    base = *(V4_00559740 *)(v->mobys[v->w0 - 1] + 0x10);
-    a = *(f32 *)(*(u8 **)(v->g + 0x2524) + 0xF8);
+    centre = *(V4_00559740 *)(squad->mobys[squad->w0 - 1] + 0x10);
+    angle = *(f32 *)(*(u8 **)(squad->g + 0x2524) + 0xF8);
     for (i = 0; i < 4; i++) {
-        a = func_0038DAB8(a, 1.5707964f);
-        out.v[0] = func_0038D098(a) * 2.0f;
-        out.v[1] = func_0038D0B0(a) * 2.0f;
-        out.v[2] = 0.0f;
-        vec_add_ab(&out, &out, &base);
-        if (func_L39_005BEAF8(&base, &out, 0) == 0) {
-            v->w140 = 1;
+        angle = func_0038DAB8(angle, 1.5707964f);
+        probe.v[0] = func_0038D098(angle) * 2.0f;
+        probe.v[1] = func_0038D0B0(angle) * 2.0f;
+        probe.v[2] = 0.0f;
+        vec_add_ab(&probe, &probe, &centre);
+        if (func_L39_005BEAF8(&centre, &probe, 0) == 0) {
+            squad->w140 = 1;
             return 1;
         }
     }
-    v->w140 = 0;
+    squad->w140 = 0;
     return 0;
 }
 /* localdecomp:end func_L39_00559740 */

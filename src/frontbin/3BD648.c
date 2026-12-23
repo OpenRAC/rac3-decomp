@@ -24,30 +24,33 @@ extern void func_12FF40(f32 *);
 extern void func_130088(f32 *, f32 *, f32);
 extern void func_130130(f32 *, f32 *, f32);
 extern void func_12FFE0(f32 *, f32 *, f32);
+/* Sets the camera from the current scene's camera track: copies the position of the 32-byte key
+   selected by the scene frame, builds the orientation from its three angles and stores the key's
+   fourth float (probably the field of view). Returns whether the key's byte at 0xC is set. */
 s32 func_003BD648(void) {
-    f32 m[16];
-    D_3BD648 *d;
-    S_3B8168 *s = &D_00225700_003BD648;
-    u8 *p = s->tab + s->idx * 32;
-    f32 *q = (f32 *)(p + 0x10);
-    s32 flag = p[0xC] != 0;
-    D_002259B0[0] = q[3];
+    f32 rotation[16];
+    D_3BD648 *camera;
+    S_3B8168 *scene = &D_00225700_003BD648;
+    u8 *key = scene->tab + scene->idx * 32;
+    f32 *angles = (f32 *)(key + 0x10);
+    s32 key_flag = key[0xC] != 0;
+    D_002259B0[0] = angles[3];
     func_003873C0();
-    *(u128_3B8168 *)(D_002222C0 + 0x140) = *(u128_3B8168 *)p;
-    func_12FF40(m);
-    func_130088(m, m, *(f32 *)(p + 0x10));
-    func_130130(m, m, q[1]);
-    func_12FFE0(m, m, q[2]);
-    d = (D_3BD648 *)D_002222C0;
-    d->m[0][0] = -m[8];
-    d->m[1][0] = -m[0];
-    d->m[2][0] = m[4];
-    d->m[0][1] = -m[9];
-    d->m[1][1] = -m[1];
-    d->m[2][1] = m[5];
-    d->m[0][2] = -m[10];
-    d->m[1][2] = -m[2];
-    d->m[2][2] = m[6];
-    return flag;
+    *(u128_3B8168 *)(D_002222C0 + 0x140) = *(u128_3B8168 *)key;
+    func_12FF40(rotation);
+    func_130088(rotation, rotation, *(f32 *)(key + 0x10));
+    func_130130(rotation, rotation, angles[1]);
+    func_12FFE0(rotation, rotation, angles[2]);
+    camera = (D_3BD648 *)D_002222C0;
+    camera->m[0][0] = -rotation[8];
+    camera->m[1][0] = -rotation[0];
+    camera->m[2][0] = rotation[4];
+    camera->m[0][1] = -rotation[9];
+    camera->m[1][1] = -rotation[1];
+    camera->m[2][1] = rotation[5];
+    camera->m[0][2] = -rotation[10];
+    camera->m[1][2] = -rotation[2];
+    camera->m[2][2] = rotation[6];
+    return key_flag;
 }
 /* localdecomp:end func_003BD648 */

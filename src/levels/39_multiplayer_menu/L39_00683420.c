@@ -4,16 +4,16 @@ typedef s32 (*FnVcall_006826C0)(void *, s32, s32);
 
 typedef struct {
     u8 pad0[0x60];
-    void *f60;
-    s32 f64;
-    s32 f68;
-    s32 f6C;
-    s32 f70;
-    s32 f74;
+    void *vtable;
+    s32 text_id;
+    s32 frame_id;
+    s32 highlight_id;
+    s32 shadow_id;
+    s32 style;
 } S_00683550;
 typedef struct {
     u8 pad0[0x48];
-    s32 f48;
+    s32 style;
 } T_00683550;
 
 typedef struct Vt_00685D48 {
@@ -42,10 +42,10 @@ extern S_00683550 *func_L39_0067EE40(void *, void *);
  */
 extern s32 func_003E7F20(s32, s32);
 
-s32 func_L39_00683420(u8 *self, s32 flag) {
+s32 func_L39_00683420(u8 *self, s32 font_mode) {
     s32 mode = 2;
 
-    if (flag == 1) {
+    if (font_mode == 1) {
         mode = 1;
     }
     if (*(s32 *)(self + 0x64) != -1) {
@@ -67,15 +67,15 @@ s32 func_L39_00683420(u8 *self, s32 flag) {
 s32 func_L01_00516AA0(s32, s32, s32);
 
 s32 func_L39_00683490(void *self, s32 mask, s32 value) {
-    s32 r = 0;
+    s32 result = 0;
 
     if (*(s32 *)((u8 *)self + 0x64) != -1) {
-        r = func_L01_00516AA0(*(s32 *)((u8 *)self + 0x64), mask, value);
+        result = func_L01_00516AA0(*(s32 *)((u8 *)self + 0x64), mask, value);
     }
     if (*(s32 *)((u8 *)self + 0x68) != -1) {
-        r |= func_L01_00516AA0(*(s32 *)((u8 *)self + 0x68), mask, value);
+        result |= func_L01_00516AA0(*(s32 *)((u8 *)self + 0x68), mask, value);
     }
-    return r != 0;
+    return result != 0;
 }
 /* localdecomp:end func_L39_00683490 */
 
@@ -120,12 +120,12 @@ extern u8 D_L39_0047BD58[];
 
 S_00683550 *func_L39_00683550(S_00683550 *self, T_00683550 *item) {
     func_L39_0067EE40(self, item);
-    self->f60 = D_L39_0047BD58;
-    self->f64 = -1;
-    self->f68 = -1;
-    self->f6C = -1;
-    self->f70 = -1;
-    self->f74 = item->f48;
+    self->vtable = D_L39_0047BD58;
+    self->text_id = -1;
+    self->frame_id = -1;
+    self->highlight_id = -1;
+    self->shadow_id = -1;
+    self->style = item->style;
     return self;
 }
 /* localdecomp:end func_L39_00683550 */

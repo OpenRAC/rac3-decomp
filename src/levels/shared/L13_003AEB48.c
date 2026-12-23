@@ -20,11 +20,13 @@ __asm__(".extern D_L13_001DE680, 4");
 extern void func_L13_003AF048(u8 *, f32, f32, f32);
 extern void func_003C3A10(u8 *, s32, s32, s32);
 
-void func_L13_003AEB48(void *arg) {
-    u8 *obj = arg;
-    func_L13_003AF048(*(u8 **)(obj + 0x68) + 0x150, D_L13_001DE678 * 0.020000001f, D_L13_001DE67C * 0.00040000002f, D_L13_001DE680 * 0.00040000002f);
-    if (obj[0x43] != 2) {
-        func_003C3A10(obj, 2, 0, 10);
+/* Applies the first set of movement speeds and accelerations to the walker and plays animation
+   2. */
+void func_L13_003AEB48(void *moby_arg) {
+    u8 *moby = moby_arg;
+    func_L13_003AF048(*(u8 **)(moby + 0x68) + 0x150, D_L13_001DE678 * 0.020000001f, D_L13_001DE67C * 0.00040000002f, D_L13_001DE680 * 0.00040000002f);
+    if (moby[0x43] != 2) {
+        func_003C3A10(moby, 2, 0, 10);
     }
 }
 /* localdecomp:end func_L13_003AEB48 */
@@ -39,11 +41,13 @@ __asm__(".extern D_L13_001DE68C, 4");
 extern void func_L13_003AF048(u8 *, f32, f32, f32);
 extern void func_003C3A10(u8 *, s32, s32, s32);
 
-void func_L13_003AEBC8(void *arg) {
-    u8 *obj = arg;
-    func_L13_003AF048(*(u8 **)(obj + 0x68) + 0x150, D_L13_001DE684 * 0.020000001f, D_L13_001DE688 * 0.00040000002f, D_L13_001DE68C * 0.00040000002f);
-    if (obj[0x43] != 3) {
-        func_003C3A10(obj, 3, 0, 8);
+/* Applies the second set of movement speeds and accelerations to the walker and plays animation
+   3. */
+void func_L13_003AEBC8(void *moby_arg) {
+    u8 *moby = moby_arg;
+    func_L13_003AF048(*(u8 **)(moby + 0x68) + 0x150, D_L13_001DE684 * 0.020000001f, D_L13_001DE688 * 0.00040000002f, D_L13_001DE68C * 0.00040000002f);
+    if (moby[0x43] != 3) {
+        func_003C3A10(moby, 3, 0, 8);
     }
 }
 /* localdecomp:end func_L13_003AEBC8 */
@@ -56,17 +60,19 @@ __asm__(".extern D_L13_001DE6E0, 4");
 __asm__(".extern D_L13_001DE6EC, 4");
 extern void func_L01_0044EAE0(void *, void *, void *, f32, f32, f32);
 
-void func_L13_003AEC48(u8 *obj) {
-    f32 *o = (f32 *)obj;
-    u8 *d = *(u8 **)(obj + 0x68);
-    f32 k;
+/* Hovers in place: bobs the moby, stops its movement and turning, and eases its tilt back to
+   level. */
+void func_L13_003AEC48(u8 *moby) {
+    f32 *moby_floats = (f32 *)moby;
+    u8 *pvars = *(u8 **)(moby + 0x68);
+    f32 keep;
 
-    func_L01_0044EAE0(obj, d + 0x3B0, d + 0x3B4, D_L13_001DE6DC, D_L13_001DE6E0 * 0.017453292f * 0.020000001f, -1.0f);
-    qzero(d + 0x1F0);
-    k = 1.0f - D_L13_001DE6EC;
-    *(s32 *)(d + 0x204) = 0;
-    o[0xF0 / 4] *= k;
-    o[0xF4 / 4] *= k;
+    func_L01_0044EAE0(moby, pvars + 0x3B0, pvars + 0x3B4, D_L13_001DE6DC, D_L13_001DE6E0 * 0.017453292f * 0.020000001f, -1.0f);
+    qzero(pvars + 0x1F0);
+    keep = 1.0f - D_L13_001DE6EC;
+    *(s32 *)(pvars + 0x204) = 0;
+    moby_floats[0xF0 / 4] *= keep;
+    moby_floats[0xF4 / 4] *= keep;
 }
 /* localdecomp:end func_L13_003AEC48 */
 
@@ -82,23 +88,26 @@ extern void func_L13_003AEEB0(u8 *, u8 *, f32);
 extern f32 func_0038D160(f32, f32);
 extern void func_L01_00448890(void *, void *, s32, f32, f32, f32, f32);
 
-s32 func_L13_003AECE0(u8 *o) {
-    u8 *p;
-    s32 r;
-    f32 a;
-    u8 *q = o + 0xF8;
+/* One frame of flying to a point (passed through in a1): steps the walker without the bob
+   offset, reapplies the bob, tilts with the motion and turns towards the target. Returns the
+   walker's flags. */
+s32 func_L13_003AECE0(u8 *moby) {
+    u8 *pvars;
+    s32 result;
+    f32 angle;
+    u8 *yaw = moby + 0xF8;
 
-    p = *(u8 **)(o + 0x68);
-    *(f32 *)(o + 0x18) = *(f32 *)(o + 0x18) - *(f32 *)(p + 0x3B4);
-    r = func_L01_0045A748(o);
-    a = func_0038DAB8(*(f32 *)(p + 0x3B0), D_L13_001DE6E0 * 0.017453292f * 0.020000001f);
-    *(f32 *)(p + 0x3B0) = a;
-    *(f32 *)(p + 0x3B4) = func_0038D0B0(a) * D_L13_001DE6DC;
-    *(f32 *)(o + 0x18) = *(f32 *)(o + 0x18) + *(f32 *)(p + 0x3B4);
-    func_L13_003AEEB0(o, p + 0x1F0, *(f32 *)(p + 0x204));
-    a = func_0038D160(*(f32 *)(p + 0x130) - *(f32 *)(o + 0x10), *(f32 *)(p + 0x134) - *(f32 *)(o + 0x14));
-    func_L01_00448890(q, p + 0x204, 0, a, *(f32 *)(p + 0x164), *(f32 *)(p + 0x168), *(f32 *)(p + 0x16C));
-    return r;
+    pvars = *(u8 **)(moby + 0x68);
+    *(f32 *)(moby + 0x18) = *(f32 *)(moby + 0x18) - *(f32 *)(pvars + 0x3B4);
+    result = func_L01_0045A748(moby);
+    angle = func_0038DAB8(*(f32 *)(pvars + 0x3B0), D_L13_001DE6E0 * 0.017453292f * 0.020000001f);
+    *(f32 *)(pvars + 0x3B0) = angle;
+    *(f32 *)(pvars + 0x3B4) = func_0038D0B0(angle) * D_L13_001DE6DC;
+    *(f32 *)(moby + 0x18) = *(f32 *)(moby + 0x18) + *(f32 *)(pvars + 0x3B4);
+    func_L13_003AEEB0(moby, pvars + 0x1F0, *(f32 *)(pvars + 0x204));
+    angle = func_0038D160(*(f32 *)(pvars + 0x130) - *(f32 *)(moby + 0x10), *(f32 *)(pvars + 0x134) - *(f32 *)(moby + 0x14));
+    func_L01_00448890(yaw, pvars + 0x204, 0, angle, *(f32 *)(pvars + 0x164), *(f32 *)(pvars + 0x168), *(f32 *)(pvars + 0x16C));
+    return result;
 }
 /* localdecomp:end func_L13_003AECE0 */
 
@@ -114,19 +123,21 @@ __asm__(".extern D_L13_001DE6E0, 4");
 extern f32 D_L13_001DE6DC;
 __asm__(".extern D_L13_001DE6DC, 4");
 
-s32 func_L13_003AEDD8(u8 *obj, s32 arg1) {
-    u8 *sub = *(u8 **)(obj + 0x68);
+/* Like func_L13_003AECE0, but follows the path with this index. Returns the path follower's
+   result. */
+s32 func_L13_003AEDD8(u8 *moby, s32 path_index) {
+    u8 *pvars = *(u8 **)(moby + 0x68);
     s32 result;
-    f32 a;
+    f32 angle;
 
-    *(f32 *)(obj + 0x18) -= *(f32 *)(sub + 0x3B4);
-    result = func_L01_0045BDE8(obj, arg1);
-    a = func_0038DAB8(*(f32 *)(sub + 0x3B0), D_L13_001DE6E0 * 0.017453292f * 0.020000001f);
-    *(f32 *)(sub + 0x3B0) = a;
-    *(f32 *)(sub + 0x3B4) = func_0038D0B0(a) * D_L13_001DE6DC;
-    *(f32 *)(obj + 0x18) += *(f32 *)(sub + 0x3B4);
-    func_L13_003AEEB0(obj, sub + 0x1F0, *(f32 *)(sub + 0x204));
-    func_L01_0045BD10(obj, func_0038D160(*(f32 *)(sub + 0x130) - *(f32 *)(obj + 0x10), *(f32 *)(sub + 0x134) - *(f32 *)(obj + 0x14)));
+    *(f32 *)(moby + 0x18) -= *(f32 *)(pvars + 0x3B4);
+    result = func_L01_0045BDE8(moby, path_index);
+    angle = func_0038DAB8(*(f32 *)(pvars + 0x3B0), D_L13_001DE6E0 * 0.017453292f * 0.020000001f);
+    *(f32 *)(pvars + 0x3B0) = angle;
+    *(f32 *)(pvars + 0x3B4) = func_0038D0B0(angle) * D_L13_001DE6DC;
+    *(f32 *)(moby + 0x18) += *(f32 *)(pvars + 0x3B4);
+    func_L13_003AEEB0(moby, pvars + 0x1F0, *(f32 *)(pvars + 0x204));
+    func_L01_0045BD10(moby, func_0038D160(*(f32 *)(pvars + 0x130) - *(f32 *)(moby + 0x10), *(f32 *)(pvars + 0x134) - *(f32 *)(moby + 0x14)));
     return result;
 }
 /* localdecomp:end func_L13_003AEDD8 */
@@ -142,23 +153,25 @@ extern f32 D_L13_001DE6E4;
 extern f32 D_L13_001DE660;
 extern f32 func_0038CE68(void *, void *);
 
-void func_L13_003AEEB0(u8 *self, u8 *a1, f32 f) {
-    f32 g;
-    f32 h;
-    f32 t;
-    f32 u;
+/* Tilts a flying moby: roll follows the sideways velocity and the turn rate, pitch follows the
+   forward velocity, both eased. */
+void func_L13_003AEEB0(u8 *moby, u8 *velocity, f32 turn_speed) {
+    f32 roll_limit;
+    f32 pitch_limit;
+    f32 roll_target;
+    f32 pitch_target;
 
-    f32 q0 = *(f32 *)(self + 0xF0);
-    g = -(D_L13_001DE6E4 * 0.017453292f);
-    *(f32 *)(self + 0xF0) = q0 - f * D_L13_001DE6E8 * D_L13_001DE6EC;
-    t = (func_0038CE68(a1, self + 0xD0) / (D_L13_001DE660 * 0.020000001f) < 1.0f)
-            ? g * (func_0038CE68(a1, self + 0xD0) / (D_L13_001DE660 * 0.020000001f))
-            : g;
-    h = D_L13_001DE6E4 * 0.017453292f;
-    *(f32 *)(self + 0xF0) = *(f32 *)(self + 0xF0) * (1.0f - D_L13_001DE6EC) + t * D_L13_001DE6EC;
-    u = (func_0038CE68(a1, self + 0xC0) / (D_L13_001DE660 * 0.020000001f) < 1.0f)
-            ? h * (func_0038CE68(a1, self + 0xC0) / (D_L13_001DE660 * 0.020000001f))
-            : h;
-    *(f32 *)(self + 0xF4) = *(f32 *)(self + 0xF4) * (1.0f - D_L13_001DE6EC) + u * D_L13_001DE6EC;
+    f32 roll = *(f32 *)(moby + 0xF0);
+    roll_limit = -(D_L13_001DE6E4 * 0.017453292f);
+    *(f32 *)(moby + 0xF0) = roll - turn_speed * D_L13_001DE6E8 * D_L13_001DE6EC;
+    roll_target = (func_0038CE68(velocity, moby + 0xD0) / (D_L13_001DE660 * 0.020000001f) < 1.0f)
+            ? roll_limit * (func_0038CE68(velocity, moby + 0xD0) / (D_L13_001DE660 * 0.020000001f))
+            : roll_limit;
+    pitch_limit = D_L13_001DE6E4 * 0.017453292f;
+    *(f32 *)(moby + 0xF0) = *(f32 *)(moby + 0xF0) * (1.0f - D_L13_001DE6EC) + roll_target * D_L13_001DE6EC;
+    pitch_target = (func_0038CE68(velocity, moby + 0xC0) / (D_L13_001DE660 * 0.020000001f) < 1.0f)
+            ? pitch_limit * (func_0038CE68(velocity, moby + 0xC0) / (D_L13_001DE660 * 0.020000001f))
+            : pitch_limit;
+    *(f32 *)(moby + 0xF4) = *(f32 *)(moby + 0xF4) * (1.0f - D_L13_001DE6EC) + pitch_target * D_L13_001DE6EC;
 }
 /* localdecomp:end func_L13_003AEEB0 */

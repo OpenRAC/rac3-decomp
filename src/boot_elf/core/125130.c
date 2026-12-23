@@ -62,12 +62,15 @@ extern int func_00125578();
 int func_00124920(void);
 int func_00124970(void);
 
+/* Initializes the timer system: builds the free list of 128 counters and the alarm list, hooks
+   the timer 2 interrupt and starts timer 2 with mode as its clock setting. Returns 0, 0x80008001
+   if already initialized, or 0x80009021 if the interrupt handler cannot be added. */
 int func_00125130(int mode)
 {
     int i;
-    int id;
-    int di;
-    u32 m;
+    int handler_id;
+    int interrupts_were_enabled;
+    u32 timer_mode;
 
     if (D_0013F288.id >= 0) {
         return 0x80008001;
@@ -81,23 +84,23 @@ int func_00125130(int mode)
     }
     D_157AC0[0x7F].next = 0;
     func_00125C68();
-    id = func_0011EB10(0xB, func_00125578, 0, 0);
-    if (id < 0) {
+    handler_id = func_0011EB10(0xB, func_00125578, 0, 0);
+    if (handler_id < 0) {
         return 0x80009021;
     }
-    D_0013F288.id = id;
-    di = func_00124920();
-    m = *(volatile u32 *)0x10001010;
-    m = (m & ~3) | mode;
-    m |= 0x300;
-    if (!(m & 0x80)) {
+    D_0013F288.id = handler_id;
+    interrupts_were_enabled = func_00124920();
+    timer_mode = *(volatile u32 *)0x10001010;
+    timer_mode = (timer_mode & ~3) | mode;
+    timer_mode |= 0x300;
+    if (!(timer_mode & 0x80)) {
         func_00125100(0);
-        m |= 0xC80;
+        timer_mode |= 0xC80;
         func_00125120(0xFFFF);
     }
-    func_00125110(m);
+    func_00125110(timer_mode);
     func_0011F8D8(0xB);
-    if (di) {
+    if (interrupts_were_enabled) {
         func_00124970();
     }
     return 0;

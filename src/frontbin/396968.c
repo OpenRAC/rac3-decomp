@@ -40,21 +40,24 @@ extern u8 D_001D5EA5;
 extern P_392108 *D_001D9EA8[];
 extern W_392108 *D_001D9EAC[];
 extern W_392108 *D_001D9EB0[];
-s32 func_00396968(s32 key, s32 n) {
-    s32 r;
-    s32 idx;
+/* Looks up icon_id in the HUD animation table and returns the texture index of its frame, or 0
+   if there is no such frame or either of its images is not loaded (top bit set). Once a lookup
+   returns -1, D_001D5EA5 latches and every later call returns 0. */
+s32 func_00396968(s32 icon_id, s32 frame) {
+    s32 entry_index;
+    s32 texture;
     u32 mask;
-    E_38ED00 *e;
-    P_392108 *p;
+    E_38ED00 *entry;
+    P_392108 *pair;
     if (D_001D5EA5 == 0) {
-        r = func_00392F68(key);
-        D_001D5EA5 = (u32)r >> 31;
-        e = (E_38ED00 *)((r << 3) + (s32)D_001D9EA4[0]);
-        if (e->x0 != 0xFFFF && n < e->x2) {
-            idx = e->x4 + n;
-            p = (P_392108 *)((idx << 2) + (s32)D_001D9EA8[0]);
-            if ((D_001D9EB0[0][p->a].w & 0x80000000) == 0) {
-                return (D_001D9EAC[0][p->b].w & 0x80000000) ? 0 : idx;
+        entry_index = func_00392F68(icon_id);
+        D_001D5EA5 = (u32)entry_index >> 31;
+        entry = (E_38ED00 *)((entry_index << 3) + (s32)D_001D9EA4[0]);
+        if (entry->x0 != 0xFFFF && frame < entry->x2) {
+            texture = entry->x4 + frame;
+            pair = (P_392108 *)((texture << 2) + (s32)D_001D9EA8[0]);
+            if ((D_001D9EB0[0][pair->a].w & 0x80000000) == 0) {
+                return (D_001D9EAC[0][pair->b].w & 0x80000000) ? 0 : texture;
             }
         }
     }

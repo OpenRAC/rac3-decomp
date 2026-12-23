@@ -24,41 +24,45 @@ extern s32 func_L07_00333878(u8 *);
 extern f32 func_L07_003330E8(u8 *, u8 *, f32, f32);
 extern f32 func_L07_00332F90(u8 *, u8 *, u8 *, f32);
 
-f32 func_L07_00332CF0(u8 *a, u8 *b, vu0_v4 *c, f32 angle) {
-    vu0_v4 diff, offset, end, side, start, finish;
-    s32 hit;
-    f32 original, adjusted, radius, result;
+/* Returns the turn an enemy should apply to its heading towards a target, starting from the
+   wanted turn angle. A test point 10 units that way is checked: with obstacles active, two lines
+   either side of the path steer round a blocking obstacle; otherwise only the arena wall is
+   considered. */
+f32 func_L07_00332CF0(u8 *controller, u8 *moby, vu0_v4 *target, f32 turn) {
+    vu0_v4 to_target, step, end, side_offset, start, finish;
+    s32 has_obstacles;
+    f32 target_heading, wanted_heading, radius, result;
 
-    hit = func_L07_00332A90(a);
-    vec_sub_ba(&diff, c, b + 0x10);
-    func_0038CF68(&diff, &diff, 10.0f);
-    original = func_0038D160(diff.x, diff.y);
-    adjusted = func_0038DAB8(original, angle);
+    has_obstacles = func_L07_00332A90(controller);
+    vec_sub_ba(&to_target, target, moby + 0x10);
+    func_0038CF68(&to_target, &to_target, 10.0f);
+    target_heading = func_0038D160(to_target.x, to_target.y);
+    wanted_heading = func_0038DAB8(target_heading, turn);
     *(vu0_q *)&end = 0;
-    end.x = func_0038D098(adjusted) * 10.0f;
-    end.y = func_0038D0B0(adjusted) * 10.0f;
-    *(vu0_q *)&offset = *(vu0_q *)&end;
-    vec_add_ab(&end, b + 0x10, &offset);
-    if (!hit)
-        return func_L07_00332F90(a, b, (u8 *)&end, angle);
-    func_0038CE90(&side, &offset, &D_L07_001D9AE0);
-    radius = func_L07_00333858(b);
-    func_0038CF68(&side, &side, radius);
-    vec_add_ba(&start, b + 0x10, &side);
-    func_0038CF68(&side, b + 0xC0, radius);
-    vec_add_ba(&start, &start, &side);
-    vec_add_ab(&finish, &end, &side);
-    if (func_003D3CB0(&start, &finish, 9, b, 0) && D_L07_001E8C00.moby && func_L07_00333878(D_L07_001E8C00.moby)) {
-        result = ((f32 (*)(u8 *, u8 *, void *, f32, f32))func_L07_003330E8)(b, D_L07_001E8C00.moby, c, original, adjusted);
+    end.x = func_0038D098(wanted_heading) * 10.0f;
+    end.y = func_0038D0B0(wanted_heading) * 10.0f;
+    *(vu0_q *)&step = *(vu0_q *)&end;
+    vec_add_ab(&end, moby + 0x10, &step);
+    if (!has_obstacles)
+        return func_L07_00332F90(controller, moby, (u8 *)&end, turn);
+    func_0038CE90(&side_offset, &step, &D_L07_001D9AE0);
+    radius = func_L07_00333858(moby);
+    func_0038CF68(&side_offset, &side_offset, radius);
+    vec_add_ba(&start, moby + 0x10, &side_offset);
+    func_0038CF68(&side_offset, moby + 0xC0, radius);
+    vec_add_ba(&start, &start, &side_offset);
+    vec_add_ab(&finish, &end, &side_offset);
+    if (func_003D3CB0(&start, &finish, 9, moby, 0) && D_L07_001E8C00.moby && func_L07_00333878(D_L07_001E8C00.moby)) {
+        result = ((f32 (*)(u8 *, u8 *, void *, f32, f32))func_L07_003330E8)(moby, D_L07_001E8C00.moby, target, target_heading, wanted_heading);
     } else {
-        vec_sub_ba(&start, b + 0x10, &side);
-        vec_sub_ab(&finish, &end, &side);
-        if (func_003D3CB0(&start, &finish, 9, b, 0) && D_L07_001E8C00.moby && func_L07_00333878(D_L07_001E8C00.moby))
-            result = ((f32 (*)(u8 *, u8 *, void *, f32, f32))func_L07_003330E8)(b, D_L07_001E8C00.moby, c, original, adjusted);
+        vec_sub_ba(&start, moby + 0x10, &side_offset);
+        vec_sub_ab(&finish, &end, &side_offset);
+        if (func_003D3CB0(&start, &finish, 9, moby, 0) && D_L07_001E8C00.moby && func_L07_00333878(D_L07_001E8C00.moby))
+            result = ((f32 (*)(u8 *, u8 *, void *, f32, f32))func_L07_003330E8)(moby, D_L07_001E8C00.moby, target, target_heading, wanted_heading);
         else
-            result = func_L07_00332F90(a, b, (u8 *)&end, angle);
+            result = func_L07_00332F90(controller, moby, (u8 *)&end, turn);
     }
-    func_L07_00332BE0(a);
+    func_L07_00332BE0(controller);
     return result;
 }
 /* localdecomp:end func_L07_00332CF0 */

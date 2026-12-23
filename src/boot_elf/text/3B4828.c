@@ -12,8 +12,9 @@ void func_003A0B60(u8 *, u32);
 /* --- end of declarations from other files --- */
 
 /* localdecomp:start func_003B4828 */
-s32 func_003B4828(s32 *p) {
-    *p = 8;
+/* Sets the object's state to 8 and returns 1. */
+s32 func_003B4828(s32 *loader) {
+    *loader = 8;
     return 1;
 }
 /* localdecomp:end func_003B4828 */
@@ -21,53 +22,58 @@ s32 func_003B4828(s32 *p) {
 /* localdecomp:start func_003B4838 */
 extern s32 func_003A2998(s32, s32, s32);
 extern s16 D_001CCFD4[];
-s32 func_003B4838(void *arg0, s32 arg1)
+/* Starts loading entry `index` of the loader's sector table into its buffer if it is not already
+   busy, or waits (state 0x10) while the disc is in use. Returns nonzero if the load was started
+   or deferred. */
+s32 func_003B4838(void *loader, s32 index)
 {
-  s32 temp_3;
-  s32 temp_4;
-  s32 temp_6;
-  u8 *new_var2;
-  char var_7;
-  int new_var;
-  void *temp_6_2;
-  temp_6 = *((s32 *) (((u8 *) arg0) + 0x14));
-  var_7 = 0;
-  if (temp_6 != 0)
+  s32 state;
+  s32 buffer;
+  s32 table;
+  u8 *loader_bytes;
+  char started;
+  int entry_size;
+  void *entry;
+  table = *((s32 *) (((u8 *) loader) + 0x14));
+  started = 0;
+  if (table != 0)
   {
-    temp_4 = *((s32 *) (((u8 *) arg0) + 0xC));
-    if (temp_4 != 0)
+    buffer = *((s32 *) (((u8 *) loader) + 0xC));
+    if (buffer != 0)
     {
-      temp_3 = *((s32 *) (((u8 *) arg0) + 0));
-      if (((temp_3 ^ 4) != 0) && ((temp_3 ^ 8) != 0))
+      state = *((s32 *) (((u8 *) loader) + 0));
+      if (((state ^ 4) != 0) && ((state ^ 8) != 0))
       {
         if (D_001CCFD4[0] == 0)
         {
-          new_var = 8;
- do { temp_6_2 = (arg1 * new_var) + temp_6; if ((*((s32 *) (((u8 *) temp_6_2) + 4))) > 0) { new_var2 = (u8 *) arg0; *((s32 *) (new_var2 + 0x1C)) = arg1; ((s32 (*)(s32, s32, s32, s32))func_003A2998)(temp_4, (*((s32 *) (((u8 *) temp_6_2) + 0))) + (*((s32 *) (((u8 *) arg0) + 0x18))), *((s32 *) (((u8 *) temp_6_2) + 4)), 0); var_7 = 1; *((s32 *) (((u8 *) arg0) + 0)) = 4; } } while (0);
+          entry_size = 8;
+ do { entry = (index * entry_size) + table; if ((*((s32 *) (((u8 *) entry) + 4))) > 0) { loader_bytes = (u8 *) loader; *((s32 *) (loader_bytes + 0x1C)) = index; ((s32 (*)(s32, s32, s32, s32))func_003A2998)(buffer, (*((s32 *) (((u8 *) entry) + 0))) + (*((s32 *) (((u8 *) loader) + 0x18))), *((s32 *) (((u8 *) entry) + 4)), 0); started = 1; *((s32 *) (((u8 *) loader) + 0)) = 4; } } while (0);
         }
         else
         {
-          *((s32 *) (((u8 *) arg0) + 0x1C)) = arg1;
-          *((s32 *) (((u8 *) arg0) + 0)) = 0x10;
-          var_7 = 1;
+          *((s32 *) (((u8 *) loader) + 0x1C)) = index;
+          *((s32 *) (((u8 *) loader) + 0)) = 0x10;
+          started = 1;
         }
       }
     }
   }
-  return var_7;
+  return started;
 }
 /* localdecomp:end func_003B4838 */
 
-typedef struct { s32 type; s8 pad4[8]; s32 fC; s32 f10; s32 f14; s32 f18; } S_3AEF70;
+typedef struct { s32 state; s8 pad4[8]; s32 buffer; s32 unpack_dest; s32 table; s32 base_sector; } S_3AEF70;
 /* localdecomp:start func_003B48E0 */
-s32 func_003B48E0(S_3AEF70 *a, s32 b, s32 c, s32 d, s32 e) {
+/* Configures an idle loader (state 1, 2 or 8) with its buffer, unpack destination, base sector
+   and sector table. Returns 1 if it was accepted. */
+s32 func_003B48E0(S_3AEF70 *loader, s32 buffer, s32 unpack_dest, s32 base_sector, s32 table) {
     s32 result = 0;
-    s32 t = a->type;
-    if ((t ^ 2) == 0 || (t ^ 1) == 0 || (t ^ 8) == 0) {
-        a->fC = b;
-        a->f10 = c;
-        a->f18 = d;
-        a->f14 = e;
+    s32 state = loader->state;
+    if ((state ^ 2) == 0 || (state ^ 1) == 0 || (state ^ 8) == 0) {
+        loader->buffer = buffer;
+        loader->unpack_dest = unpack_dest;
+        loader->base_sector = base_sector;
+        loader->table = table;
         result = 1;
     }
     return result;
@@ -75,37 +81,42 @@ s32 func_003B48E0(S_3AEF70 *a, s32 b, s32 c, s32 d, s32 e) {
 /* localdecomp:end func_003B48E0 */
 
 /* localdecomp:start func_003B4920 */
-s32 func_003B4920(s32 *arg0) {
-    s32 val = arg0[4]; // offset 0x10 (4 * 4 bytes)
+/* Returns where the loaded data ends up: the unpack destination (+0x10) if there is one, else
+   the buffer (+0xC). */
+s32 func_003B4920(s32 *loader) {
+    s32 unpack_dest = loader[4]; // offset 0x10 (4 * 4 bytes)
     
-    if (val != 0) {
-        return val;
+    if (unpack_dest != 0) {
+        return unpack_dest;
     }
     
-    return arg0[3]; // offset 0x0C (3 * 4 bytes)
+    return loader[3]; // offset 0x0C (3 * 4 bytes)
 }
 /* localdecomp:end func_003B4920 */
 
 /* localdecomp:start func_003B4940 */
-s32 func_003B4940(s32 *p) {
-    s32 s = p[0];
-    if ((s ^ 0x10) == 0) {
+/* Per-frame update of a file loader: starts a deferred read once the disc is free and, when a
+   read has finished, unpacks it with func_003A0B60 if a destination is set and marks it done
+   (state 2). Returns 1. */
+s32 func_003B4940(s32 *loader) {
+    s32 state = loader[0];
+    if ((state ^ 0x10) == 0) {
         if (D_001CCFD4[0] == 0) {
-            s32 *e = (s32 *)(p[7] * 8 + p[5]);
-            func_003A2998(p[3], e[0] + p[6], e[1]);
-            p[0] = 4;
+            s32 *entry = (s32 *)(loader[7] * 8 + loader[5]);
+            func_003A2998(loader[3], entry[0] + loader[6], entry[1]);
+            loader[0] = 4;
         }
-    } else if ((s ^ 8) == 0) {
+    } else if ((state ^ 8) == 0) {
         if (D_001CCFD4[0] == 0) {
-            p[0] = 1;
+            loader[0] = 1;
         }
-    } else if ((s ^ 4) == 0) {
+    } else if ((state ^ 4) == 0) {
         if (D_001CCFD4[0] == 0) {
-            s32 v = 2;
-            if (p[4] != 0) {
-                func_003A0B60((u8 *)p[3], p[4]);
+            s32 done_state = 2;
+            if (loader[4] != 0) {
+                func_003A0B60((u8 *)loader[3], loader[4]);
             }
-            p[0] = v;
+            loader[0] = done_state;
         }
     }
     return 1;

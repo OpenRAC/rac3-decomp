@@ -4,18 +4,21 @@ typedef int u128_t __attribute__((mode(TI)));
 typedef union { u128_t q; f32 f[4]; } Vec4;
 
 /* localdecomp:start func_L30_003A10B8 */
-typedef struct { u8 pad0[0x100]; f32 x100; u8 pad1[0x35C - 0x104]; u8 *x35C; s32 x360; } S_003A10B8;
+typedef struct { u8 pad0[0x100]; f32 carry_x; u8 pad1[0x35C - 0x104]; u8 *ground_moby; s32 ground_frames; } S_003A10B8;
 extern S_003A10B8 D_001A4BE0;
 extern f32 D_L30_001E2258 __attribute__((section(".data")));
 extern f32 D_L30_001DE880;
 extern f32 func_0038DBA0(f32, f32);
-void func_L30_003A10B8(u8 *a0) {
-    S_003A10B8 *h = &D_001A4BE0;
-    if (h->x35C == a0 && h->x360 != 0) {
-        if (func_0038DBA0(*(f32 *)(a0 + 0xF8), D_L30_001E2258) < 1.5707964f) {
-            h->x100 = D_L30_001DE880 * 0.020000001f;
+/* While the hero stands on this moby, sets his x carry for the frame to D_L30_001DE880 per
+   second (1/50 s step), positive when the moby's angle at +0xF8 is within 90 degrees of
+   D_L30_001E2258 and negative otherwise; probably a conveyor. */
+void func_L30_003A10B8(u8 *moby) {
+    S_003A10B8 *hero_data = &D_001A4BE0;
+    if (hero_data->ground_moby == moby && hero_data->ground_frames != 0) {
+        if (func_0038DBA0(*(f32 *)(moby + 0xF8), D_L30_001E2258) < 1.5707964f) {
+            hero_data->carry_x = D_L30_001DE880 * 0.020000001f;
         } else {
-            h->x100 = -(D_L30_001DE880 * 0.020000001f);
+            hero_data->carry_x = -(D_L30_001DE880 * 0.020000001f);
         }
     }
 }
@@ -69,97 +72,101 @@ extern void func_L30_004CF4B0(s32, s32);
 extern void func_L01_00446978(void *, void *);
 extern s32 func_003A52A0(s32, s32, void *);
 
-void func_L30_003A1150(u8 *a0) {
-    u8 *v;
-    u8 *m;
+/* Update of an invisible damage volume. Each frame it queues damage on every moby of class
+   category 5, and on the hero, whose circle in x and z overlaps one of the cuboids of the group
+   named by pvars+0; pvars+4 is the damage (-1 for 1000, which also kills the hero's vid-comic
+   form) and pvars+8 picks extra damage flags. */
+void func_L30_003A1150(u8 *moby) {
+    u8 *pvars;
+    u8 *target;
     u8 *next;
-    Vec4 pos;
-    S_003A1150h hit;
-    S_003A1150t *t;
-    S_003A1150o *e;
+    Vec4 target_top;
+    S_003A1150h damage;
+    S_003A1150t *group;
+    S_003A1150o *cuboid;
     s32 i;
-    f32 r;
-    f32 a;
-    f32 b;
-    f32 d;
+    f32 radius;
+    f32 half_width;
+    f32 half_depth;
+    f32 gap;
     f32 dx;
     f32 dz;
-    s32 s;
+    s32 hero_state;
 
-    v = *(u8 **)(a0 + 0x68);
-    switch (a0[0x20]) {
+    pvars = *(u8 **)(moby + 0x68);
+    switch (moby[0x20]) {
     case 0:
-        a0[0x30] = 0xFF;
-        func_L01_004450F0(a0, 1, -1);
+        moby[0x30] = 0xFF;
+        func_L01_004450F0(moby, 1, -1);
         break;
     case 1:
-        hit.src = a0;
-        hit.flags = 0x10001;
-        if (*(s32 *)(v + 8) == 1) {
-            hit.flags = 0x110001;
+        damage.src = moby;
+        damage.flags = 0x10001;
+        if (*(s32 *)(pvars + 8) == 1) {
+            damage.flags = 0x110001;
         }
-        if (*(s32 *)(v + 8) == 2) {
-            hit.flags |= 0x400000;
+        if (*(s32 *)(pvars + 8) == 2) {
+            damage.flags |= 0x400000;
         }
-        if (*(s32 *)(v + 4) == -1) {
-            hit.damage = 1000.0f;
+        if (*(s32 *)(pvars + 4) == -1) {
+            damage.damage = 1000.0f;
         } else {
-            hit.damage = *(s32 *)(v + 4);
+            damage.damage = *(s32 *)(pvars + 4);
         }
-        hit.b28 = 3;
-        hit.b29 = 2;
-        hit.h2A = *(u16 *)(a0 + 0xAA);
-        qzero(&hit.dir);
-        t = (S_003A1150t *)(D_L30_001DF3CC + (*(s32 *)v * 0x30 + 0x20));
-        m = ((S_003A1150p *)&D_001A4BE0)->body;
-        while (m != 0) {
-            if ((*(u8 **)(m + 0x24) != 0 && *(*(u8 **)(m + 0x24) + 0x46) == 5) || m == ((S_003A1150p *)&D_001A4BE0)->body) {
-                if (m[0x20] == 0x42 || m[0x20] == 0xFF) {
+        damage.b28 = 3;
+        damage.b29 = 2;
+        damage.h2A = *(u16 *)(moby + 0xAA);
+        qzero(&damage.dir);
+        group = (S_003A1150t *)(D_L30_001DF3CC + (*(s32 *)pvars * 0x30 + 0x20));
+        target = ((S_003A1150p *)&D_001A4BE0)->body;
+        while (target != 0) {
+            if ((*(u8 **)(target + 0x24) != 0 && *(*(u8 **)(target + 0x24) + 0x46) == 5) || target == ((S_003A1150p *)&D_001A4BE0)->body) {
+                if (target[0x20] == 0x42 || target[0x20] == 0xFF) {
                     goto next;
                 }
-                r = func_L30_0034CE78(m);
-                pos.q = *(u128_t *)(m + 0x10);
-                pos.f[2] += r;
-                for (i = 0; i < t->count; i++) {
-                    e = (S_003A1150o *)(D_L30_001DF800 + t->list[i] * 128);
-                    a = func_0038CEA8(e);
-                    b = func_0038CEA8((u8 *)e + 0x20);
-                    if (e->x < *(f32 *)(m + 0x10)) {
-                        d = pos.f[0] - (e->x + a);
+                radius = func_L30_0034CE78(target);
+                target_top.q = *(u128_t *)(target + 0x10);
+                target_top.f[2] += radius;
+                for (i = 0; i < group->count; i++) {
+                    cuboid = (S_003A1150o *)(D_L30_001DF800 + group->list[i] * 128);
+                    half_width = func_0038CEA8(cuboid);
+                    half_depth = func_0038CEA8((u8 *)cuboid + 0x20);
+                    if (cuboid->x < *(f32 *)(target + 0x10)) {
+                        gap = target_top.f[0] - (cuboid->x + half_width);
                         dx = 0.0f;
                     } else {
-                        d = (e->x - a) - pos.f[0];
+                        gap = (cuboid->x - half_width) - target_top.f[0];
                         dx = 0.0f;
                     }
-                    if (0.0f < d) {
-                        dx = d;
+                    if (0.0f < gap) {
+                        dx = gap;
                     }
-                    if (r < dx) {
+                    if (radius < dx) {
                         continue;
                     }
-                    if (e->z < *(f32 *)(m + 0x18)) {
-                        d = pos.f[2] - (e->z + b);
+                    if (cuboid->z < *(f32 *)(target + 0x18)) {
+                        gap = target_top.f[2] - (cuboid->z + half_depth);
                         dz = 0.0f;
                     } else {
-                        d = (e->z - b) - pos.f[2];
+                        gap = (cuboid->z - half_depth) - target_top.f[2];
                         dz = 0.0f;
                     }
-                    if (0.0f < d) {
-                        dz = d;
+                    if (0.0f < gap) {
+                        dz = gap;
                     }
-                    if (dz * dz + dx * dx < r * r) {
-                        if (*(s32 *)(v + 4) == -1) {
-                            if (*(s16 *)(m + 0xAA) == *(s16 *)(((S_003A1150p *)&D_001A4BE0)->body + 0xAA)) {
+                    if (dz * dz + dx * dx < radius * radius) {
+                        if (*(s32 *)(pvars + 4) == -1) {
+                            if (*(s16 *)(target + 0xAA) == *(s16 *)(((S_003A1150p *)&D_001A4BE0)->body + 0xAA)) {
                                 func_L30_004CF4B0(0x9F, 1);
                             }
-                            func_L01_00446978(m, &hit);
+                            func_L01_00446978(target, &damage);
                         } else {
-                            func_L01_00446978(m, &hit);
+                            func_L01_00446978(target, &damage);
                         }
-                        if (D_001D545C == 0x22 && m == ((S_003A1150p *)&D_001A4BE0)->body) {
-                            s = ((S_003A1150p *)&D_001A4BE0)->state;
-                            if (s != 0x9E && s != 0xAC && s != 0x9F) {
-                                func_003A52A0(0x1E, 0, m);
+                        if (D_001D545C == 0x22 && target == ((S_003A1150p *)&D_001A4BE0)->body) {
+                            hero_state = ((S_003A1150p *)&D_001A4BE0)->state;
+                            if (hero_state != 0x9E && hero_state != 0xAC && hero_state != 0x9F) {
+                                func_003A52A0(0x1E, 0, target);
                                 if (((S_003A1150p *)&D_001A4BE0)->h1DC != 0) {
                                     func_L30_004CF4B0(0xAC, 1);
                                 }
@@ -169,12 +176,12 @@ void func_L30_003A1150(u8 *a0) {
                 }
             }
         next:
-            if (m != ((S_003A1150p *)&D_001A4BE0)->body) {
-                next = *(u8 **)(m + 0x28);
+            if (target != ((S_003A1150p *)&D_001A4BE0)->body) {
+                next = *(u8 **)(target + 0x28);
             } else {
                 next = D_L30_001DF728;
             }
-            m = next;
+            target = next;
         }
         break;
     }

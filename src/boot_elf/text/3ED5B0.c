@@ -20,16 +20,18 @@ typedef struct {
     u8 pad14[0xC];
     s32 (*get)(void *, void *, f32 *, s32);
 } VT_003ED5B0;
-s32 func_003ED5B0(void *arg0, f32 *arg1, f32 *arg2, f32 *arg3, f32 *arg4) {
-    V16_003E7C90 v;
-    f32 out[4];
-    if ((*(VT_003ED5B0 **)((u8 *)arg0 + 8))->isA(arg0, D_001D97F0_003ED5B0) != 0) {
-        v = D_001D96C0_003ED5B0;
-        (*(VT_003ED5B0 **)((u8 *)arg0 + 8))->get(arg0, &v, out, 1);
-        *arg1 = out[0];
-        *arg2 = out[1];
-        *arg3 = out[2];
-        *arg4 = out[3];
+/* If the element is a model, asks it for its aligned rectangle within D_001D96C0 (probably the
+   whole screen) and writes the four edges out. Returns 1 if it was, else 0. */
+s32 func_003ED5B0(void *element, f32 *out_left, f32 *out_top, f32 *out_right, f32 *out_bottom) {
+    V16_003E7C90 screen_rect;
+    f32 bounds[4];
+    if ((*(VT_003ED5B0 **)((u8 *)element + 8))->isA(element, D_001D97F0_003ED5B0) != 0) {
+        screen_rect = D_001D96C0_003ED5B0;
+        (*(VT_003ED5B0 **)((u8 *)element + 8))->get(element, &screen_rect, bounds, 1);
+        *out_left = bounds[0];
+        *out_top = bounds[1];
+        *out_right = bounds[2];
+        *out_bottom = bounds[3];
         return 1;
     }
     return 0;

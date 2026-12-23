@@ -11,59 +11,62 @@ __asm__(".extern D_L24_001DF528, 16");
 extern u8 *D_L24_001DF1CC;
 __asm__(".extern D_L24_001DF1CC, 16");
 
-s32 func_L24_003554A8(u8 *obj) {
-    u8 *s = *(u8 **)(obj + 0x68);
-    u8 *m;
+/* Looks for the nearest free crate or throwable object (class 500 or 0x1663) within 20 units,
+   roughly level with the walker and inside its allowed area. Claims it, stores it at pvars
+   +0x2E0 and returns 1, or clears the slot and returns 0. */
+s32 func_L24_003554A8(u8 *moby) {
+    u8 *pvars = *(u8 **)(moby + 0x68);
+    u8 *candidate;
     u8 *best;
-    f32 bd;
-    s32 ok;
-    s32 a;
-    s32 b;
+    f32 best_distance;
+    s32 in_area;
+    s32 area;
+    s32 fallback_area;
 
-    if (*(s32 *)(s + 0x2F0) != 0) {
-        *(u8 **)(s + 0x2E0) = 0;
+    if (*(s32 *)(pvars + 0x2F0) != 0) {
+        *(u8 **)(pvars + 0x2E0) = 0;
         return 0;
     }
-    bd = 0.0f;
+    best_distance = 0.0f;
     best = 0;
-    for (m = D_L24_001DF528; m != 0; m = *(u8 **)(m + 0x28)) {
-        if (func_0038CF38(obj + 0x10, m + 0x10) <= 20.0f) {
-            if (fabs_asm(*(f32 *)(m + 0x18) - *(f32 *)(obj + 0x18)) < 5.0f
-                && (*(s16 *)(m + 0xAA) == 0x1F4 || *(s16 *)(m + 0xAA) == 0x1663) && *(s16 *)(m + 0xB2) != 0
-                && func_L01_00456250(m) == 0) {
-                a = *(s32 *)(s + 0x2C0);
+    for (candidate = D_L24_001DF528; candidate != 0; candidate = *(u8 **)(candidate + 0x28)) {
+        if (func_0038CF38(moby + 0x10, candidate + 0x10) <= 20.0f) {
+            if (fabs_asm(*(f32 *)(candidate + 0x18) - *(f32 *)(moby + 0x18)) < 5.0f
+                && (*(s16 *)(candidate + 0xAA) == 0x1F4 || *(s16 *)(candidate + 0xAA) == 0x1663) && *(s16 *)(candidate + 0xB2) != 0
+                && func_L01_00456250(candidate) == 0) {
+                area = *(s32 *)(pvars + 0x2C0);
                 do {
-                    b = *(s32 *)(s + 0x2F8);
-                    if (a != -1 || b != -1) {
-                        u8 *e = D_L24_001DF1CC + a * 0x30;
-                        if (*(s16 *)(e + 0x30) != 0 || *(s16 *)(D_L24_001DF1CC + b * 0x30 + 0x30) != 0) {
-                            if (b != -1) {
-                                b = **(s32 **)(D_L24_001DF1CC + b * 0x30 + 0x3C);
+                    fallback_area = *(s32 *)(pvars + 0x2F8);
+                    if (area != -1 || fallback_area != -1) {
+                        u8 *area_entry = D_L24_001DF1CC + area * 0x30;
+                        if (*(s16 *)(area_entry + 0x30) != 0 || *(s16 *)(D_L24_001DF1CC + fallback_area * 0x30 + 0x30) != 0) {
+                            if (fallback_area != -1) {
+                                fallback_area = **(s32 **)(D_L24_001DF1CC + fallback_area * 0x30 + 0x3C);
                             } else {
-                                b = **(s32 **)(e + 0x3C);
+                                fallback_area = **(s32 **)(area_entry + 0x3C);
                             }
-                            ok = func_L24_00432C00((s32)(m + 0x10), b, 0) != 0;
+                            in_area = func_L24_00432C00((s32)(candidate + 0x10), fallback_area, 0) != 0;
                             break;
                         }
                     }
-                    ok = 1;
+                    in_area = 1;
                 } while (0);
-                if (best == 0 && ok) {
-                    best = m;
-                    bd = func_0038CF38(obj + 0x10, best + 0x10);
-                } else if (func_0038CF38(obj + 0x10, m + 0x10) <= bd && ok) {
-                    bd = func_0038CF38(obj + 0x10, m + 0x10);
-                    best = m;
+                if (best == 0 && in_area) {
+                    best = candidate;
+                    best_distance = func_0038CF38(moby + 0x10, best + 0x10);
+                } else if (func_0038CF38(moby + 0x10, candidate + 0x10) <= best_distance && in_area) {
+                    best_distance = func_0038CF38(moby + 0x10, candidate + 0x10);
+                    best = candidate;
                 }
             }
         }
     }
     if (best != 0) {
-        *(u8 **)(s + 0x2E0) = best;
+        *(u8 **)(pvars + 0x2E0) = best;
         func_L01_00456230(best, 1);
         return 1;
     }
-    *(u8 **)(s + 0x2E0) = 0;
+    *(u8 **)(pvars + 0x2E0) = 0;
     return 0;
 }
 /* localdecomp:end func_L24_003554A8 */
@@ -75,27 +78,30 @@ extern f32 func_0038D098(f32);
 extern f32 func_0038D0B0(f32);
 extern f32 func_003C3D30(void *, s32, s32, f32);
 
-s32 func_L24_003556A8(u8 *obj) {
-    u8 *s = *(u8 **)(obj + 0x68);
-    f32 v[4];
-    f32 w[4];
-    f32 h;
+/* Probes the ground one unit ahead of the walker for a drop deeper than pvars +0x7C. Returns 0
+   if there is none, 1 if the ground 7.5 units ahead is at most 5 units down (storing its height
+   at +0x308), and 2 if it is deeper. */
+s32 func_L24_003556A8(u8 *moby) {
+    u8 *pvars = *(u8 **)(moby + 0x68);
+    f32 probe[4];
+    f32 step[4];
+    f32 ground_z;
 
-    *(u128_t *)v = *(u128_t *)(obj + 0x10);
-    w[0] = func_0038D098(*(f32 *)(obj + 0xF8));
-    w[1] = func_0038D0B0(*(f32 *)(obj + 0xF8));
-    w[2] = 0.0f;
-    vec_add_ab(v, v, w);
-    h = func_003C3D30(v, 0, 0, 0.5f);
-    if (h < *(f32 *)(obj + 0x18)) {
-        if (*(f32 *)(s + 0x7C) < fabs_asm(h - *(f32 *)(obj + 0x18))) {
-            w[0] = func_0038D098(*(f32 *)(obj + 0xF8)) * 7.5f;
-            w[1] = func_0038D0B0(*(f32 *)(obj + 0xF8)) * 7.5f;
-            w[2] = 0.0f;
-            vec_add_ab(v, obj + 0x10, w);
-            h = func_003C3D30(v, 0, 0, 1.0f);
-            if (*(f32 *)(obj + 0x18) - 5.0f < h) {
-                *(f32 *)(s + 0x308) = h;
+    *(u128_t *)probe = *(u128_t *)(moby + 0x10);
+    step[0] = func_0038D098(*(f32 *)(moby + 0xF8));
+    step[1] = func_0038D0B0(*(f32 *)(moby + 0xF8));
+    step[2] = 0.0f;
+    vec_add_ab(probe, probe, step);
+    ground_z = func_003C3D30(probe, 0, 0, 0.5f);
+    if (ground_z < *(f32 *)(moby + 0x18)) {
+        if (*(f32 *)(pvars + 0x7C) < fabs_asm(ground_z - *(f32 *)(moby + 0x18))) {
+            step[0] = func_0038D098(*(f32 *)(moby + 0xF8)) * 7.5f;
+            step[1] = func_0038D0B0(*(f32 *)(moby + 0xF8)) * 7.5f;
+            step[2] = 0.0f;
+            vec_add_ab(probe, moby + 0x10, step);
+            ground_z = func_003C3D30(probe, 0, 0, 1.0f);
+            if (*(f32 *)(moby + 0x18) - 5.0f < ground_z) {
+                *(f32 *)(pvars + 0x308) = ground_z;
                 return 1;
             }
             return 2;

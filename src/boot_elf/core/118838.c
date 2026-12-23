@@ -80,28 +80,31 @@ extern s32 func_0011B378();
 extern s32 func_0011B3E0();
 extern long func_0011B460();
 extern s32 func_0011B4C8();
-void func_00118838(F_118838 *ptr, s32 flags, s32 file, void *data) {
-    ptr->p = 0;
-    ptr->r = 0;
-    ptr->w = 0;
-    ptr->flags = flags;
-    ptr->file = file;
-    ptr->base = 0;
-    ptr->size = 0;
-    ptr->lbfsize = 0;
-    ptr->cookie = ptr;
-    ptr->read = func_0011B378;
-    ptr->write = func_0011B3E0;
-    ptr->seek = func_0011B460;
-    ptr->close = func_0011B4C8;
-    ptr->data = data;
+/* Initialises stream fp with the given flags and file descriptor, the default read, write, seek
+   and close callbacks, and data as its owning reentrancy structure. */
+void func_00118838(F_118838 *fp, s32 flags, s32 file, void *data) {
+    fp->p = 0;
+    fp->r = 0;
+    fp->w = 0;
+    fp->flags = flags;
+    fp->file = file;
+    fp->base = 0;
+    fp->size = 0;
+    fp->lbfsize = 0;
+    fp->cookie = fp;
+    fp->read = func_0011B378;
+    fp->write = func_0011B3E0;
+    fp->seek = func_0011B460;
+    fp->close = func_0011B4C8;
+    fp->data = data;
 }
 /* localdecomp:end func_00118838 */
 
 /* localdecomp:start func_00118898 */
 extern s32 func_00118720(File_00118720 *);
-void func_00118898(void *ptr) {
-    func_00119258(ptr, func_00118720);
+/* Flushes every open stream belonging to reent. */
+void func_00118898(void *reent) {
+    func_00119258(reent, func_00118720);
 }
 /* localdecomp:end func_00118898 */
 
@@ -119,17 +122,19 @@ typedef struct {
     F_118838 sf[3];
 } Reent_1188C0;
 extern void func_00118898(void *);
-void func_001188C0(Reent_00118720 *p) {
-    Reent_1188C0 *s = (Reent_1188C0 *)p;
+/* One-time setup of a reentrancy structure's standard I/O: installs the cleanup hook and
+   initializes the standard input, output and error streams. */
+void func_001188C0(Reent_00118720 *reent_ptr) {
+    Reent_1188C0 *reent = (Reent_1188C0 *)reent_ptr;
 
-    s->cleanup = func_00118898;
-    s->sdidinit = 1;
-    func_00118838(&s->sf[0], 4, 0, s);
-    func_00118838(&s->sf[1], 9, 1, s);
-    func_00118838(&s->sf[2], 0xA, 2, s);
-    s->glue_next = 0;
-    s->glue_niobs = 3;
-    s->glue_iobs = &s->sf[0];
+    reent->cleanup = func_00118898;
+    reent->sdidinit = 1;
+    func_00118838(&reent->sf[0], 4, 0, reent);
+    func_00118838(&reent->sf[1], 9, 1, reent);
+    func_00118838(&reent->sf[2], 0xA, 2, reent);
+    reent->glue_next = 0;
+    reent->glue_niobs = 3;
+    reent->glue_iobs = &reent->sf[0];
 }
 /* localdecomp:end func_001188C0 */
 

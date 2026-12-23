@@ -44,51 +44,54 @@ extern s32 D_L39_0024ABE4;
 extern f32 D_L39_0024AB3C;
 __asm__(".extern D_L39_0024AB3C, 4");
 
-void func_L39_0066E378(void *a0, u8 *moby, u8 *target) {
-    V_0066E378 tgt;
-    V_0066E378 v10;
-    V_0066E378 out;
-    V_0066E378 v30;
-    V_0066E378 v40;
-    M_0066E378 mat;
-    Mo_0066E378 mo;
-    V_0066E378 v190;
-    V_0066E378 v1A0;
+/* Replays a remote player's shot from its event record: launches the projectile or calls the
+   firing routine that matches the event kind, aiming kinds 6 and 7 ahead of the target when
+   there is one. */
+void func_L39_0066E378(void *unused, u8 *shot, u8 *target) {
+    V_0066E378 launch_pos;
+    V_0066E378 forward;
+    V_0066E378 launch_velocity;
+    V_0066E378 muzzle;
+    V_0066E378 velocity;
+    M_0066E378 joint_matrix;
+    Mo_0066E378 aim_point;
+    V_0066E378 aim_at;
+    V_0066E378 target_velocity;
     s32 flags;
-    u8 *p;
-    void *list;
-    s32 id;
-    f32 len;
+    u8 *shooter;
+    void *sound_source;
+    s32 target_index;
+    f32 distance;
 
-    id = -1;
-    p = *(u8 **)(moby + 0x4C);
-    list = *(void **)(p + 0x450);
-    qzero(&v10);
-    v10.x = 1.0f;
+    target_index = -1;
+    shooter = *(u8 **)(shot + 0x4C);
+    sound_source = *(void **)(shooter + 0x450);
+    qzero(&forward);
+    forward.x = 1.0f;
     flags = 0x80000000;
-    func_0038D000(&v10, &v10, p + 0x20);
-    if (list == 0) {
+    func_0038D000(&forward, &forward, shooter + 0x20);
+    if (sound_source == 0) {
         return;
     }
-    switch ((s16)*(u16 *)(moby + 0x34)) {
+    switch ((s16)*(u16 *)(shot + 0x34)) {
     case 5: {
-        u8 *g = *(u8 **)(p + 0x2528);
+        u8 *g = *(u8 **)(shooter + 0x2528);
 
         if (g == 0) {
             break;
         }
-        func_003C2EC0(*(void **)(g + 0x2D0), 2, &mat);
-        mo.pos = *(V_0066E378 *)(moby + 0x10);
-        tgt = mat.r[3];
-        mo.mat = mat;
-        func_L39_005FE6A0(0, &out, &tgt, &mo, &mo, 0.0f, 0.0f, 0.94000006f, 0.008f);
-        *(u8 **)(moby + 0x28) = func_L39_0054D4B0(*(s32 *)(*(u8 **)(p + 0x2528) + 0x2D0), &tgt, &out,
-                                                  *(s32 *)(moby + 0x58), *(s32 *)(p + 0x2524), (s32)p);
-        func_L39_005F33E0(0, 0, list);
+        func_003C2EC0(*(void **)(g + 0x2D0), 2, &joint_matrix);
+        aim_point.pos = *(V_0066E378 *)(shot + 0x10);
+        launch_pos = joint_matrix.r[3];
+        aim_point.mat = joint_matrix;
+        func_L39_005FE6A0(0, &launch_velocity, &launch_pos, &aim_point, &aim_point, 0.0f, 0.0f, 0.94000006f, 0.008f);
+        *(u8 **)(shot + 0x28) = func_L39_0054D4B0(*(s32 *)(*(u8 **)(shooter + 0x2528) + 0x2D0), &launch_pos, &launch_velocity,
+                                                  *(s32 *)(shot + 0x58), *(s32 *)(shooter + 0x2524), (s32)shooter);
+        func_L39_005F33E0(0, 0, sound_source);
         break;
     }
     case 6: {
-        u8 *g = *(u8 **)(p + 0x2528);
+        u8 *g = *(u8 **)(shooter + 0x2528);
         u8 *q;
         u8 *r;
 
@@ -97,65 +100,65 @@ void func_L39_0066E378(void *a0, u8 *moby, u8 *target) {
         }
         q = *(u8 **)(g + 0x2D8);
         if (q != 0) {
-            id = *(s32 *)(q + 0x2544);
+            target_index = *(s32 *)(q + 0x2544);
         }
-        func_0038D000(&v30, &D_L39_0024ABF0[*(u8 *)(g + 0x2FE)], *(u8 **)(g + 0x2D0) + 0xC0);
-        vec_add_ab(&v30, &v30, *(u8 **)(*(u8 **)(p + 0x2528) + 0x2D0) + 0x10);
+        func_0038D000(&muzzle, &D_L39_0024ABF0[*(u8 *)(g + 0x2FE)], *(u8 **)(g + 0x2D0) + 0xC0);
+        vec_add_ab(&muzzle, &muzzle, *(u8 **)(*(u8 **)(shooter + 0x2528) + 0x2D0) + 0x10);
         if (target != 0) {
             u8 *sz;
             u8 *t;
             u8 *x;
 
-            len = 0.1f;
+            distance = 0.1f;
             sz = func_00382348(target);
             if (sz != 0) {
-                len = *(f32 *)(sz + 0x10);
+                distance = *(f32 *)(sz + 0x10);
             }
-            func_0038CE20(&v190, target + 0xE0, len);
-            vec_add_ba(&v190, target + 0x10, &v190);
-            vec_sub_ab(&v40, &v190, &v30);
-            len = func_0038CEA8(&v40);
-            qzero(&v1A0);
+            func_0038CE20(&aim_at, target + 0xE0, distance);
+            vec_add_ba(&aim_at, target + 0x10, &aim_at);
+            vec_sub_ab(&velocity, &aim_at, &muzzle);
+            distance = func_0038CEA8(&velocity);
+            qzero(&target_velocity);
             t = func_L39_0061D7B0(target);
             x = 0;
             if (t != 0 && !(t[3] & 0xF)) {
                 x = t;
             }
             if (x != 0) {
-                v1A0 = *(V_0066E378 *)(x + 0x140);
+                target_velocity = *(V_0066E378 *)(x + 0x140);
             } else if (*(s16 *)(target + 0xAA) == 0x107C) {
-                v1A0 = *(V_0066E378 *)(func_L39_00668620(target) + 0x270);
+                target_velocity = *(V_0066E378 *)(func_L39_00668620(target) + 0x270);
             }
-            if (0.0f < len) {
-                func_0038CE20(&v1A0, &v1A0, D_L39_0024AB3C / len);
-                func_0038CE20(&v40, &v40, (*(f32 *)(*(u8 **)(p + 0x2528) + 0x310) + 1.8000001f) / len);
+            if (0.0f < distance) {
+                func_0038CE20(&target_velocity, &target_velocity, D_L39_0024AB3C / distance);
+                func_0038CE20(&velocity, &velocity, (*(f32 *)(*(u8 **)(shooter + 0x2528) + 0x310) + 1.8000001f) / distance);
             } else {
-                func_0038CE20(&v1A0, &v1A0, D_L39_0024AB3C);
-                func_0038CE20(&v40, &v40, *(f32 *)(*(u8 **)(p + 0x2528) + 0x310) + 1.8000001f);
+                func_0038CE20(&target_velocity, &target_velocity, D_L39_0024AB3C);
+                func_0038CE20(&velocity, &velocity, *(f32 *)(*(u8 **)(shooter + 0x2528) + 0x310) + 1.8000001f);
             }
-            vec_add_ab(&v40, &v40, &v1A0);
+            vec_add_ab(&velocity, &velocity, &target_velocity);
         } else {
-            u8 *h = *(u8 **)(p + 0x2528);
+            u8 *h = *(u8 **)(shooter + 0x2528);
             u8 *m = *(u8 **)(h + 0x2D0);
 
-            func_00382760(&v40, *(f32 *)(h + 0x310) + 1.8000001f, *(f32 *)(m + 0xF8), -(*(f32 *)(m + 0xF4) + 0.03f));
+            func_00382760(&velocity, *(f32 *)(h + 0x310) + 1.8000001f, *(f32 *)(m + 0xF8), -(*(f32 *)(m + 0xF4) + 0.03f));
         }
-        func_L39_005F33E0(3, 0, *(void **)(*(u8 **)(p + 0x2528) + 0x2D0));
-        r = func_L07_003CAE10(&v30, &v40, *(void **)(*(u8 **)(p + 0x2528) + 0x2D0), 1, &flags, id,
-                              4.0f, D_L39_0024ABD4, *(u32 *)(moby + 0x58));
-        *(u8 **)(moby + 0x28) = r;
+        func_L39_005F33E0(3, 0, *(void **)(*(u8 **)(shooter + 0x2528) + 0x2D0));
+        r = func_L07_003CAE10(&muzzle, &velocity, *(void **)(*(u8 **)(shooter + 0x2528) + 0x2D0), 1, &flags, target_index,
+                              4.0f, D_L39_0024ABD4, *(u32 *)(shot + 0x58));
+        *(u8 **)(shot + 0x28) = r;
         if (r != 0) {
             s32 n = D_L39_0024ABE0;
 
-            *(s32 *)(r + 0x90) = *(s32 *)p;
-            *(s32 *)(*(u8 **)(*(u8 **)(moby + 0x28) + 0x68) + 0x24) = (n * 5 + 2) / 6;
-            *(f32 *)(*(u8 **)(*(u8 **)(moby + 0x28) + 0x68) + 0x28) = 1.0f / (f32)n;
+            *(s32 *)(r + 0x90) = *(s32 *)shooter;
+            *(s32 *)(*(u8 **)(*(u8 **)(shot + 0x28) + 0x68) + 0x24) = (n * 5 + 2) / 6;
+            *(f32 *)(*(u8 **)(*(u8 **)(shot + 0x28) + 0x68) + 0x28) = 1.0f / (f32)n;
         }
-        *(u8 *)(*(u8 **)(p + 0x2528) + 0x2FE) ^= 1;
+        *(u8 *)(*(u8 **)(shooter + 0x2528) + 0x2FE) ^= 1;
         break;
     }
     case 7: {
-        u8 *g = *(u8 **)(p + 0x2528);
+        u8 *g = *(u8 **)(shooter + 0x2528);
         u8 *q;
         u8 *r;
 
@@ -164,74 +167,75 @@ void func_L39_0066E378(void *a0, u8 *moby, u8 *target) {
         }
         q = *(u8 **)(g + 0x2DC);
         if (q != 0) {
-            id = *(s32 *)(q + 0x2544);
+            target_index = *(s32 *)(q + 0x2544);
         }
-        func_003C2F58(*(void **)(g + 0x2D0), *(u8 *)(g + 0x2FF) ? 0x12 : 0x11, &v30);
+        func_003C2F58(*(void **)(g + 0x2D0), *(u8 *)(g + 0x2FF) ? 0x12 : 0x11, &muzzle);
         if (target != 0) {
             u8 *sz;
             u8 *t;
             u8 *x;
 
-            len = 0.1f;
+            distance = 0.1f;
             sz = func_00382348(target);
             if (sz != 0) {
-                len = *(f32 *)(sz + 0x10);
+                distance = *(f32 *)(sz + 0x10);
             }
-            func_0038CE20(&v190, target + 0xE0, len);
-            vec_add_ba(&v190, target + 0x10, &v190);
-            vec_sub_ab(&v40, &v190, &v30);
-            len = func_0038CEA8(&v40);
-            qzero(&v1A0);
+            func_0038CE20(&aim_at, target + 0xE0, distance);
+            vec_add_ba(&aim_at, target + 0x10, &aim_at);
+            vec_sub_ab(&velocity, &aim_at, &muzzle);
+            distance = func_0038CEA8(&velocity);
+            qzero(&target_velocity);
             t = func_L39_0061D7B0(target);
             x = 0;
             if (t != 0 && !(t[3] & 0xF)) {
                 x = t;
             }
             if (x != 0) {
-                v1A0 = *(V_0066E378 *)(x + 0x140);
+                target_velocity = *(V_0066E378 *)(x + 0x140);
             } else if (*(s16 *)(target + 0xAA) == 0x107C) {
-                v1A0 = *(V_0066E378 *)(func_L39_00668620(target) + 0x270);
+                target_velocity = *(V_0066E378 *)(func_L39_00668620(target) + 0x270);
             }
-            if (0.0f < len) {
-                func_0038CE20(&v1A0, &v1A0, D_L39_0024AB3C / len);
-                func_0038CE20(&v40, &v40, (*(f32 *)(*(u8 **)(p + 0x2528) + 0x310) + 1.8000001f) / len);
+            if (0.0f < distance) {
+                func_0038CE20(&target_velocity, &target_velocity, D_L39_0024AB3C / distance);
+                func_0038CE20(&velocity, &velocity, (*(f32 *)(*(u8 **)(shooter + 0x2528) + 0x310) + 1.8000001f) / distance);
             } else {
-                func_0038CE20(&v1A0, &v1A0, D_L39_0024AB3C);
-                func_0038CE20(&v40, &v40, *(f32 *)(*(u8 **)(p + 0x2528) + 0x310) + 1.8000001f);
+                func_0038CE20(&target_velocity, &target_velocity, D_L39_0024AB3C);
+                func_0038CE20(&velocity, &velocity, *(f32 *)(*(u8 **)(shooter + 0x2528) + 0x310) + 1.8000001f);
             }
-            vec_add_ab(&v40, &v40, &v1A0);
+            vec_add_ab(&velocity, &velocity, &target_velocity);
         } else {
-            v40 = *(V_0066E378 *)(moby + 0x10);
+            velocity = *(V_0066E378 *)(shot + 0x10);
         }
-        func_L39_005F33E0(3, 0, *(void **)(*(u8 **)(p + 0x2528) + 0x2D0));
-        r = func_L07_003CAE10(&v30, &v40, *(void **)(*(u8 **)(p + 0x2528) + 0x2D0), 1, &flags, id,
-                              4.0f, D_L39_0024ABDC, *(u32 *)(moby + 0x58));
-        *(u8 **)(moby + 0x28) = r;
+        func_L39_005F33E0(3, 0, *(void **)(*(u8 **)(shooter + 0x2528) + 0x2D0));
+        r = func_L07_003CAE10(&muzzle, &velocity, *(void **)(*(u8 **)(shooter + 0x2528) + 0x2D0), 1, &flags, target_index,
+                              4.0f, D_L39_0024ABDC, *(u32 *)(shot + 0x58));
+        *(u8 **)(shot + 0x28) = r;
         if (r != 0) {
             s32 n = D_L39_0024ABE4;
 
-            *(s32 *)(r + 0x90) = *(s32 *)p;
-            *(s32 *)(*(u8 **)(*(u8 **)(moby + 0x28) + 0x68) + 0x24) = (n * 5 + 2) / 6;
-            *(f32 *)(*(u8 **)(*(u8 **)(moby + 0x28) + 0x68) + 0x28) = 1.0f / (f32)n;
+            *(s32 *)(r + 0x90) = *(s32 *)shooter;
+            *(s32 *)(*(u8 **)(*(u8 **)(shot + 0x28) + 0x68) + 0x24) = (n * 5 + 2) / 6;
+            *(f32 *)(*(u8 **)(*(u8 **)(shot + 0x28) + 0x68) + 0x28) = 1.0f / (f32)n;
         }
-        *(u8 *)(*(u8 **)(p + 0x2528) + 0x2FF) ^= 1;
+        *(u8 *)(*(u8 **)(shooter + 0x2528) + 0x2FF) ^= 1;
         break;
     }
+    /* Kinds 8 and above hand the shot to the vehicle weapon routines. */
     case 8:
-        if (*(u8 **)(p + 0x2528) != 0) {
-            func_L39_00545740(*(void **)(*(u8 **)(p + 0x2528) + 0x2D0), moby + 0x10, *(s32 *)(moby + 0x58));
+        if (*(u8 **)(shooter + 0x2528) != 0) {
+            func_L39_00545740(*(void **)(*(u8 **)(shooter + 0x2528) + 0x2D0), shot + 0x10, *(s32 *)(shot + 0x58));
         }
         break;
     case 9:
-        if (*(u8 **)(p + 0x2528) != 0) {
-            func_L39_005455C8(*(void **)(*(u8 **)(p + 0x2528) + 0x2D0), moby + 0x10, *(s32 *)(moby + 0x58));
+        if (*(u8 **)(shooter + 0x2528) != 0) {
+            func_L39_005455C8(*(void **)(*(u8 **)(shooter + 0x2528) + 0x2D0), shot + 0x10, *(s32 *)(shot + 0x58));
         }
         break;
     case 10:
     case 11:
-        if (*(u8 **)(p + 0x2528) != 0) {
-            func_L39_0052CE80(*(void **)(*(u8 **)(p + 0x2528) + 0x2D0), moby + 0x10, *(s32 *)(moby + 0x58),
-                              (s16)*(u16 *)(moby + 0x34), *(s32 *)(p + 0x2548), *(s32 *)p);
+        if (*(u8 **)(shooter + 0x2528) != 0) {
+            func_L39_0052CE80(*(void **)(*(u8 **)(shooter + 0x2528) + 0x2D0), shot + 0x10, *(s32 *)(shot + 0x58),
+                              (s16)*(u16 *)(shot + 0x34), *(s32 *)(shooter + 0x2548), *(s32 *)shooter);
         }
         break;
     }
@@ -264,62 +268,64 @@ typedef struct Node_0066EAA8 {
 extern Node_0066EAA8 *D_L39_0024CF7C;
 extern Node_0066EAA8 *func_L39_0066DF98(Node_0066EAA8 *);
 
+/* Updates every active shot event: counts down a local shot's lifetime, replays a remote one
+   once, then waits for the projectile to disappear (or 251 frames) and frees the record. */
 void func_L39_0066EAA8(void)
 {
-    Node_0066EAA8 *n;
-    vu0_v4 pos;
-    vu0_v4 tmp;
-    u8 *target;
-    s32 v;
+    Node_0066EAA8 *shot;
+    vu0_v4 muzzle;
+    vu0_v4 offset;
+    u8 *target_moby;
+    s32 value;
     long done = 3;
 
-    n = D_L39_0024CF7C;
-    while (n != 0) {
-        switch (n->state) {
+    shot = D_L39_0024CF7C;
+    while (shot != 0) {
+        switch (shot->state) {
         case 0:
-            if (--n->timer <= 0) {
-                n->state = 1;
+            if (--shot->timer <= 0) {
+                shot->state = 1;
             }
-            n = n->next;
+            shot = shot->next;
             break;
         case 1:
-            if (n->moby != 0) {
-                v = n->spawned;
-                if (v == 0) {
-                    pos = *(vu0_v4 *)(n->moby + 0xA0);
-                    func_0038CE20(&tmp, n->moby + 0x40, 0.5f);
-                    vec_add_ab(&pos, &pos, &tmp);
-                    func_0038CE20(&tmp, n->moby + 0x20, 0.5f);
-                    vec_add_ab(&pos, &pos, &tmp);
-                    target = 0;
-                    if (n->ownA != 0) {
-                        target = n->ownA->target;
+            if (shot->moby != 0) {
+                value = shot->spawned;
+                if (value == 0) {
+                    muzzle = *(vu0_v4 *)(shot->moby + 0xA0);
+                    func_0038CE20(&offset, shot->moby + 0x40, 0.5f);
+                    vec_add_ab(&muzzle, &muzzle, &offset);
+                    func_0038CE20(&offset, shot->moby + 0x20, 0.5f);
+                    vec_add_ab(&muzzle, &muzzle, &offset);
+                    target_moby = 0;
+                    if (shot->ownA != 0) {
+                        target_moby = shot->ownA->target;
                     }
-                    if (n->ownB != 0) {
-                        target = n->ownB->target;
+                    if (shot->ownB != 0) {
+                        target_moby = shot->ownB->target;
                     }
-                    if (n->ownC != 0) {
-                        target = n->ownC->target;
+                    if (shot->ownC != 0) {
+                        target_moby = shot->ownC->target;
                     }
-                    func_L39_0066E378(&pos, (u8 *)n, target);
+                    func_L39_0066E378(&muzzle, (u8 *)shot, target_moby);
                 }
-                v = 2;
-                n->state = v;
+                value = 2;
+                shot->state = value;
             }
-            n = n->next;
+            shot = shot->next;
             break;
         case 2:
-            if (++n->timer >= 0xFB || n->src == 0) {
-                n->state = done;
-            } else if (n->src->b20 == 0xFE) {
-                n->state = done;
-            } else if (n->src->b20 == 0xFD) {
-                n->state = done;
+            if (++shot->timer >= 0xFB || shot->src == 0) {
+                shot->state = done;
+            } else if (shot->src->b20 == 0xFE) {
+                shot->state = done;
+            } else if (shot->src->b20 == 0xFD) {
+                shot->state = done;
             }
-            n = n->next;
+            shot = shot->next;
             break;
         case 3:
-            n = func_L39_0066DF98(n);
+            shot = func_L39_0066DF98(shot);
             break;
         }
     }

@@ -28,7 +28,9 @@ extern s32 func_0038CAD0(void *);
 extern void func_L01_00517748_004845E8(s32);
 extern void func_L01_00516090_004845E8(void *);
 
-void func_L01_004845E8(void *self) {
+/* Update callback of the three-row panel: sets the values to zero, fades it in, holds it (Cross
+   skips the wait), fades it out and then leaves the pause menu. */
+void func_L01_004845E8(void *screen) {
 
     func_L01_0047EC88_004845E8();
     switch (D_L01_001E0754_004845E8) {
@@ -91,7 +93,7 @@ void func_L01_004845E8(void *self) {
         func_L01_005170B8_004845E8(0x10000D, (D_L01_001D8508_004845E8 & 0xFFFFFF) | alpha);
         if (func_0038CAD0(&D_L01_001E0758_004845E8) != 0) {
             func_L01_00517748_004845E8(func_L01_0047EBE0_004845E8());
-            func_L01_00516090_004845E8(self);
+            func_L01_00516090_004845E8(screen);
         }
         break;
     }

@@ -185,226 +185,229 @@ extern f32 func_0038DAB8(f32, f32);
 extern void func_0038D308(void *, void *);
 extern void func_0038CB78(void *, s32, s32);
 
-void func_L39_0055E798(O_0055E798 *self) {
-    G_0055E798 *g;
-    s32 v;
+/* Moby update of the node turret (0x1A63) and anti-vehicle turret (0x1BBD): creates its guber
+   and head moby, then runs the state machine (idle, aim, fire, destroyed, restore) and tints
+   both with the owning team's color. */
+void func_L39_0055E798(O_0055E798 *turret) {
+    G_0055E798 *vars;
+    s32 team;
     s32 flag;
     s32 i;
     s32 n;
-    f32 m;
+    f32 range;
     P_0055E798 *p;
     void *o;
-    E_0055E798 *e;
+    E_0055E798 *link;
 
-    g = self->p68;
-    if (self->h96 < 0xFFFF) {
-        self->h96++;
+    vars = turret->p68;
+    if (turret->h96 < 0xFFFF) {
+        turret->h96++;
     }
-    v = func_L39_0055DB18(g);
-    if (self->b20 != 0 && v != g->w22C) {
-        p = func_L39_0061D7B0(self);
-        g->w22C = v;
-        p->w28 = v;
-        if (v == 0) {
-            self->bBE = (self->bBE | 0x10) & 0xF7;
-        } else if (v == 1) {
-            self->bBE = (self->bBE | 0x8) & 0xEF;
+    team = func_L39_0055DB18(vars);
+    if (turret->b20 != 0 && team != vars->w22C) {
+        p = func_L39_0061D7B0(turret);
+        vars->w22C = team;
+        p->w28 = team;
+        if (team == 0) {
+            turret->bBE = (turret->bBE | 0x10) & 0xF7;
+        } else if (team == 1) {
+            turret->bBE = (turret->bBE | 0x8) & 0xEF;
         } else {
-            self->bBE &= 0xE7;
+            turret->bBE &= 0xE7;
         }
     }
-    switch (self->b20) {
+    switch (turret->b20) {
     case 0:
         if (D_L39_00241640[0x193] == 0) {
-            func_003C2880(self);
+            func_003C2880(turret);
             return;
         }
-        p = func_L39_0066C828(self, -1, 1);
-        g->w22C = -2;
-        p->w28 = v;
-        func_L39_0061C1E0(self, -1);
+        p = func_L39_0066C828(turret, -1, 1);
+        vars->w22C = -2;
+        p->w28 = team;
+        func_L39_0061C1E0(turret, -1);
         {
-            S200_0055E798 *t = &g->s200;
+            S200_0055E798 *t = &vars->s200;
             t->w0 = 0xFFFFFFFF;
             t->w4 = 0;
             t->w8 = 0;
         }
-        g->w224 = 0;
-        g->f218 = 0;
-        if (g->w234 == 0) {
-            g->w234 = 3;
+        vars->w224 = 0;
+        vars->f218 = 0;
+        if (vars->w234 == 0) {
+            vars->w234 = 3;
         }
-        if (g->w238 == 0) {
-            g->w238 = 30;
+        if (vars->w238 == 0) {
+            vars->w238 = 30;
         }
-        if (g->f23C == 0) {
-            g->f23C = 75.0f;
+        if (vars->f23C == 0) {
+            vars->f23C = 75.0f;
         }
-        if (g->f250 == 0) {
-            g->f250 = 16.0f;
+        if (vars->f250 == 0) {
+            vars->f250 = 16.0f;
         }
-        if (g->f25C == 0) {
-            if (g->w230 != 0) {
-                g->f25C = 128.0f;
+        if (vars->f25C == 0) {
+            if (vars->w230 != 0) {
+                vars->f25C = 128.0f;
             } else {
-                g->f25C = 16.0f;
+                vars->f25C = 16.0f;
             }
         }
-        m = g->f25C < g->f250 ? g->f250 : g->f25C;
-        i = (s32)m + 15;
-        if (self->b30 < i) {
-            self->b30 = i < 256 ? i : 255;
+        range = vars->f25C < vars->f250 ? vars->f250 : vars->f25C;
+        i = (s32)range + 15;
+        if (turret->b30 < i) {
+            turret->b30 = i < 256 ? i : 255;
         }
-        if (self->h32 < self->b30) {
-            self->h32 = self->b30;
+        if (turret->h32 < turret->b30) {
+            turret->h32 = turret->b30;
         }
-        self->uF0.f[2] = func_0038DAB8(self->uF0.f[2], D_L39_0024B3E0 * 0.017453292f);
-        func_0038D308(self->vC0, &self->uF0);
+        turret->uF0.f[2] = func_0038DAB8(turret->uF0.f[2], D_L39_0024B3E0 * 0.017453292f);
+        func_0038D308(turret->vC0, &turret->uF0);
         {
-            f32 a = g->f250 * 0.75f;
-            f32 b = g->f25C * 0.75f;
-            g->w21C = -1;
-            g->f254 = a * a;
-            g->f20C = b * b;
+            f32 a = vars->f250 * 0.75f;
+            f32 b = vars->f25C * 0.75f;
+            vars->w21C = -1;
+            vars->f254 = a * a;
+            vars->f20C = b * b;
         }
-        if (self->hAA == 0x1A63 || self->hAA == 0x1BBD) {
-            g->p258 = func_003C24B0(0x15CA, 0);
-        } else if (self->hAA == 0x16FE) {
-            g->p258 = func_003C24B0(0x1B17, 0);
+        if (turret->hAA == 0x1A63 || turret->hAA == 0x1BBD) {
+            vars->p258 = func_003C24B0(0x15CA, 0);
+        } else if (turret->hAA == 0x16FE) {
+            vars->p258 = func_003C24B0(0x1B17, 0);
         }
-        if (self->hAA == 0x1BBD) {
-            g->f40 = 1.5f;
+        if (turret->hAA == 0x1BBD) {
+            vars->f40 = 1.5f;
         }
-        *(u128_t *)g->p258->q10 = *(u128_t *)self->q10;
-        *(u128_t *)g->p258->uF0.q = *(u128_t *)self->uF0.q;
-        g->p258->f2C = g->p258->p24->f24 * (self->f2C / self->p24->f24);
-        g->p258->h32 = self->h32;
-        g->p258->b31 = 1;
-        g->p258->pB8 = self;
-        g->p258->d38 = self->d38;
-        func_003C7C38(g->p258);
-        self->w98 = 0;
-        self->h34 = (self->h34 | 0x41) & 0xEFFF;
-        func_L39_005F2FF8(self, 1);
-        g->b3E = 3;
-        self->h34 |= 0x4000;
-        g->f30 = g->h34;
-        if (g->w230 != 0) {
-            func_003C3938(self, 2, 0);
-            self->f48 = 1.0f;
-            func_L01_004450F0(self, 3, -1);
+        *(u128_t *)vars->p258->q10 = *(u128_t *)turret->q10;
+        *(u128_t *)vars->p258->uF0.q = *(u128_t *)turret->uF0.q;
+        vars->p258->f2C = vars->p258->p24->f24 * (turret->f2C / turret->p24->f24);
+        vars->p258->h32 = turret->h32;
+        vars->p258->b31 = 1;
+        vars->p258->pB8 = turret;
+        vars->p258->d38 = turret->d38;
+        func_003C7C38(vars->p258);
+        turret->w98 = 0;
+        turret->h34 = (turret->h34 | 0x41) & 0xEFFF;
+        func_L39_005F2FF8(turret, 1);
+        vars->b3E = 3;
+        turret->h34 |= 0x4000;
+        vars->f30 = vars->h34;
+        if (vars->w230 != 0) {
+            func_003C3938(turret, 2, 0);
+            turret->f48 = 1.0f;
+            func_L01_004450F0(turret, 3, -1);
         } else {
-            func_L01_004450F0(self, 1, -1);
+            func_L01_004450F0(turret, 1, -1);
         }
-        func_0038CB78(&g->blk[0], 0, 0x80);
-        func_0038CB78(&g->blk[1], 0, 0x80);
-        func_0038CB78(&g->blk[2], 0, 0x80);
-        g->blk[0].f70 = 1.0f;
-        g->blk[1].f70 = 1.0f;
-        g->blk[2].f70 = 1.0f;
+        func_0038CB78(&vars->blk[0], 0, 0x80);
+        func_0038CB78(&vars->blk[1], 0, 0x80);
+        func_0038CB78(&vars->blk[2], 0, 0x80);
+        vars->blk[0].f70 = 1.0f;
+        vars->blk[1].f70 = 1.0f;
+        vars->blk[2].f70 = 1.0f;
         break;
     case 1:
-        if (g->w230 == 0) {
-            g->b38 = v;
-            if (func_L01_004561B8(self) != 0) {
-                if (self->b43 != 1) {
-                    func_003C3A10(self, 1, 0, 10);
+        if (vars->w230 == 0) {
+            vars->b38 = team;
+            if (func_L01_004561B8(turret) != 0) {
+                if (turret->b43 != 1) {
+                    func_003C3A10(turret, 1, 0, 10);
                 }
-                self->f48 = -1.0f;
-                e = &D_L39_0024BF5C[g->w24C];
-                if (func_L39_0055D808((u8 *)e) != 0) {
-                    func_L39_0066B9A0(e->p68->w1C, self->b21);
-                } else if (func_L39_0055D818((u8 *)e) != 0) {
-                    func_L39_0066BA78(e->p68->w2C, self->b21);
+                turret->f48 = -1.0f;
+                link = &D_L39_0024BF5C[vars->w24C];
+                if (func_L39_0055D808((u8 *)link) != 0) {
+                    func_L39_0066B9A0(link->p68->w1C, turret->b21);
+                } else if (func_L39_0055D818((u8 *)link) != 0) {
+                    func_L39_0066BA78(link->p68->w2C, turret->b21);
                 }
             }
-            if (self->b60 & 2) {
-                func_003C3938(self, 0, 0);
-                self->w98 = 0;
-                self->h34 = (self->h34 | 0x41) & 0xEFFF;
-                func_L39_005F2FF8(self, 1);
-                g->p258->h34 &= 0xFFBE;
-                g->p258->h34 |= g->p258->p24->h44 & 0x1000;
-                g->p258->w98 = g->p258->p24->w10;
+            if (turret->b60 & 2) {
+                func_003C3938(turret, 0, 0);
+                turret->w98 = 0;
+                turret->h34 = (turret->h34 | 0x41) & 0xEFFF;
+                func_L39_005F2FF8(turret, 1);
+                vars->p258->h34 &= 0xFFBE;
+                vars->p258->h34 |= vars->p258->p24->h44 & 0x1000;
+                vars->p258->w98 = vars->p258->p24->w10;
             }
         } else {
-            func_L01_004450F0(self, 3, -1);
+            func_L01_004450F0(turret, 3, -1);
         }
         break;
     case 3:
-        if (func_L01_004561B8(self) != 0) {
-            g->p258->h34 |= 0x41;
-            g->p258->h34 &= 0xEFFF;
-            g->p258->w98 = 0;
-            func_L39_005F2FF8(g->p258, 1);
-            self->h34 &= 0xFFBE;
-            self->h34 |= self->p24->h44 & 0x1000;
-            self->w98 = self->p24->w10;
-            if (self->b43 != 2) {
-                func_003C3A10(self, 2, 0, 10);
+        if (func_L01_004561B8(turret) != 0) {
+            vars->p258->h34 |= 0x41;
+            vars->p258->h34 &= 0xEFFF;
+            vars->p258->w98 = 0;
+            func_L39_005F2FF8(vars->p258, 1);
+            turret->h34 &= 0xFFBE;
+            turret->h34 |= turret->p24->h44 & 0x1000;
+            turret->w98 = turret->p24->w10;
+            if (turret->b43 != 2) {
+                func_003C3A10(turret, 2, 0, 10);
             }
-            self->f48 = 1.0f;
+            turret->f48 = 1.0f;
         }
         break;
     case 9:
         if ((D_L39_0024112C & 0x1F) == 0) {
-            self->w98 = 0;
-            self->h34 = (self->h34 | 0x41) & 0xEFFF;
-            func_L39_005F2FF8(self, 1);
-            if (g->p258 != 0) {
-                g->p258->h34 |= 0x41;
-                g->p258->h34 &= 0xEFFF;
-                g->p258->w98 = 0;
-                func_L39_005F2FF8(g->p258, 1);
+            turret->w98 = 0;
+            turret->h34 = (turret->h34 | 0x41) & 0xEFFF;
+            func_L39_005F2FF8(turret, 1);
+            if (vars->p258 != 0) {
+                vars->p258->h34 |= 0x41;
+                vars->p258->h34 &= 0xEFFF;
+                vars->p258->w98 = 0;
+                func_L39_005F2FF8(vars->p258, 1);
             }
-            if (func_003D4D00(&self->q10, 1, 0, 0, 0.75f) == 0) {
-                func_L39_0055D828(self);
-                if (g->w230 != 0) {
-                    func_L01_004450F0(self, 3, -1);
+            if (func_003D4D00(&turret->q10, 1, 0, 0, 0.75f) == 0) {
+                func_L39_0055D828(turret);
+                if (vars->w230 != 0) {
+                    func_L01_004450F0(turret, 3, -1);
                 } else {
-                    if (self->b43 != 0) {
-                        func_003C3A10(self, 0, 0, 1);
+                    if (turret->b43 != 0) {
+                        func_003C3A10(turret, 0, 0, 1);
                     }
-                    self->f48 = 1.0f;
-                    func_L01_004450F0(self, 1, -1);
+                    turret->f48 = 1.0f;
+                    func_L01_004450F0(turret, 1, -1);
                 }
             }
         }
         break;
     case 2:
-        if (func_L01_004561B8(self) != 0) {
-            func_L39_0055F8D8(self, g);
-            g->p258->h34 |= 0x41;
-            g->p258->h34 &= 0xEFFF;
-            g->p258->w98 = 0;
-            func_L39_005F2FF8(g->p258, 1);
-            self->h34 &= 0xFFBE;
-            self->h34 |= self->p24->h44 & 0x1000;
-            self->w98 = self->p24->w10;
-            if (self->b43 != 1) {
-                func_003C3A10(self, 1, 0, 10);
+        if (func_L01_004561B8(turret) != 0) {
+            func_L39_0055F8D8(turret, vars);
+            vars->p258->h34 |= 0x41;
+            vars->p258->h34 &= 0xEFFF;
+            vars->p258->w98 = 0;
+            func_L39_005F2FF8(vars->p258, 1);
+            turret->h34 &= 0xFFBE;
+            turret->h34 |= turret->p24->h44 & 0x1000;
+            turret->w98 = turret->p24->w10;
+            if (turret->b43 != 1) {
+                func_003C3A10(turret, 1, 0, 10);
             }
-            self->f48 = 1.0f;
+            turret->f48 = 1.0f;
         }
-        if (self->b60 & 2) {
-            if (self->b43 != 2) {
-                func_003C3A10(self, 2, 0, 10);
+        if (turret->b60 & 2) {
+            if (turret->b43 != 2) {
+                func_003C3A10(turret, 2, 0, 10);
             }
-            self->f48 = 1.0f;
-            func_L01_004450F0(self, 4, -1);
+            turret->f48 = 1.0f;
+            func_L01_004450F0(turret, 4, -1);
         }
-        func_L39_0055F808(self, g);
+        func_L39_0055F808(turret, vars);
         break;
     case 4:
-        func_L39_0055F8D8(self, g);
-        if ((self->b60 & 2) || self->h96 >= 11) {
-            func_L39_0055F3C0(self);
+        func_L39_0055F8D8(turret, vars);
+        if ((turret->b60 & 2) || turret->h96 >= 11) {
+            func_L39_0055F3C0(turret);
         }
-        func_L39_0055F808(self, g);
-        if (self->hAA == 0x1A63) {
+        func_L39_0055F808(turret, vars);
+        if (turret->hAA == 0x1A63) {
             P_0055E798 *tt;
             o = 0;
-            tt = func_L39_0061D7B0(g->w220);
+            tt = func_L39_0061D7B0(vars->w220);
             if (tt != 0) {
                 if ((tt->b3 & 0xF) == 0) {
                     o = tt;
@@ -425,7 +428,7 @@ void func_L39_0055E798(O_0055E798 *self) {
             if (flag == 0) {
                 break;
             }
-            n = g->w22C;
+            n = vars->w22C;
             if (n >= 0) {
                 if (n < 2) {
                     Q_0055E798 *q = ((E_0055E798 *)((u8 *)D_L39_0024BF5C + (D_L39_00352B4C[0]->w40[n] << 8)))->p68;
@@ -451,7 +454,7 @@ void func_L39_0055E798(O_0055E798 *self) {
                         if (le == 0) {
                             break;
                         }
-                        if ((O_0055E798 *)le == self) {
+                        if ((O_0055E798 *)le == turret) {
                             flag = 0;
                             break;
                         }
@@ -462,9 +465,9 @@ void func_L39_0055E798(O_0055E798 *self) {
             if (flag != 0) {
                 func_L39_00648960(o, 0x1D);
             }
-        } else if (self->hAA == 0x1BBD) {
+        } else if (turret->hAA == 0x1BBD) {
             P_0055E798 *tt;
-            tt = func_L39_0061D7B0(g->w220);
+            tt = func_L39_0061D7B0(vars->w220);
             if (tt == 0) {
                 break;
             }
@@ -485,53 +488,53 @@ void func_L39_0055E798(O_0055E798 *self) {
         }
         break;
     case 5:
-        func_L39_0055F8D8(self, g);
-        func_L39_0055F808(self, g);
-        if (func_L01_004561B8(self) != 0) {
-            if (self->b43 != 3) {
-                func_003C3A10(self, 3, 0, 5);
+        func_L39_0055F8D8(turret, vars);
+        func_L39_0055F808(turret, vars);
+        if (func_L01_004561B8(turret) != 0) {
+            if (turret->b43 != 3) {
+                func_003C3A10(turret, 3, 0, 5);
             }
-            self->f48 = 1.0f;
+            turret->f48 = 1.0f;
         }
-        if (self->b60 & 2) {
-            if (self->b43 != 2) {
-                func_003C3A10(self, 2, 0, 5);
+        if (turret->b60 & 2) {
+            if (turret->b43 != 2) {
+                func_003C3A10(turret, 2, 0, 5);
             }
-            self->f48 = 1.0f;
-            self->b20 = 4;
-            g->f218 = func_L39_005B4410(-0.15f, 0.05f);
+            turret->f48 = 1.0f;
+            turret->b20 = 4;
+            vars->f218 = func_L39_005B4410(-0.15f, 0.05f);
         }
         break;
     case 6:
     case 7:
-        if ((self->h34 & 1) == 0 || (g->p258->h34 & 1) == 0) {
-            self->w98 = 0;
-            self->h34 = (self->h34 | 0x41) & 0xEFFF;
-            func_L39_005F2FF8(self, 1);
-            g->p258->h34 |= 0x41;
-            g->p258->h34 &= 0xEFFF;
-            g->p258->w98 = 0;
-            func_L39_005F2FF8(g->p258, 1);
+        if ((turret->h34 & 1) == 0 || (vars->p258->h34 & 1) == 0) {
+            turret->w98 = 0;
+            turret->h34 = (turret->h34 | 0x41) & 0xEFFF;
+            func_L39_005F2FF8(turret, 1);
+            vars->p258->h34 |= 0x41;
+            vars->p258->h34 &= 0xEFFF;
+            vars->p258->w98 = 0;
+            func_L39_005F2FF8(vars->p258, 1);
         }
         break;
     case 8:
         break;
     }
-    i = g->w24C;
+    i = vars->w24C;
     if (i >= 0) {
         if (func_L39_0055D808((u8 *)&D_L39_0024BF5C_0055E798[i])) {
-            s32 c = D_L39_00352B4C[0]->w88[D_L39_0024BF5C[g->w24C].p68->w1C];
+            s32 c = D_L39_00352B4C[0]->w88[D_L39_0024BF5C[vars->w24C].p68->w1C];
             if (c >= 0) {
                 s32 o = c * 3;
-                self->w78 = 0x80000000 | (D_L39_002462AA.v[o] << 16) | (D_L39_002462A9.v[o] << 8) | D_L39_002462A8.v[o];
+                turret->w78 = 0x80000000 | (D_L39_002462AA.v[o] << 16) | (D_L39_002462A9.v[o] << 8) | D_L39_002462A8.v[o];
             } else {
-                self->w78 = 0x80FFFFFF;
+                turret->w78 = 0x80FFFFFF;
             }
-        } else if (func_L39_0055D818((u8 *)&D_L39_0024BF5C[g->w24C])) {
-            self->w78 = D_L39_0024BF5C_0055E798[g->w24C].w78;
+        } else if (func_L39_0055D818((u8 *)&D_L39_0024BF5C[vars->w24C])) {
+            turret->w78 = D_L39_0024BF5C_0055E798[vars->w24C].w78;
         }
-        if (g->p258 != 0) {
-            g->p258->w78 = self->w78;
+        if (vars->p258 != 0) {
+            vars->p258->w78 = turret->w78;
         }
     }
 }
@@ -573,7 +576,10 @@ extern V_0055F3C0 *D_L39_0025F758 __attribute__((section(".data")));
 extern V_0055F3C0 D_L39_0025F760;
 extern u8 D_L39_004997E0[];
 
-void func_L39_0055F3C0(O_0055E798 *self) {
+/* Fires the turret when its cooldown has run out and it has a target: aims a shot from the head
+   joint (leading a hero in state 0x37), launches the projectile for its kind and team and
+   restarts the cooldown. */
+void func_L39_0055F3C0(O_0055E798 *turret) {
     extern s32 func_0038CAD0(void *);
     extern void func_003C2EC0(void *, s32, void *);
     extern void func_0038CF68(void *, void *, f32);
@@ -583,50 +589,50 @@ void func_L39_0055F3C0(O_0055E798 *self) {
     extern s32 func_L39_0055D7F8(void *);
     extern void func_L39_00561D28(O_0055E798 *, void *, void *, s32, s32, f32, void *, f32, s32, f32);
     extern void func_L39_00565750(O_0055E798 *, void *, void *, s32, s32, f32, f32, f32);
-    G_0055F3C0 *g = (G_0055F3C0 *)self->p68;
-    P_0055E798 *q;
+    G_0055F3C0 *vars = (G_0055F3C0 *)turret->p68;
+    P_0055E798 *hero_target;
     s32 lim;
-    V_0055F3C0 m[4];
-    V_0055F3C0 a40;
-    V_0055F3C0 a50;
-    V_0055F3C0 dir;
+    V_0055F3C0 joint[4];
+    V_0055F3C0 far_point;
+    V_0055F3C0 near_point;
+    V_0055F3C0 direction;
     V_0055F3C0 t70;
-    V_0055F3C0 *tgt;
+    V_0055F3C0 *hit_target;
     P_0055E798 *e;
     s32 n;
     s32 c7;
     s32 c8;
 
-    if (func_0038CAD0(&g->w228) == 0) {
+    if (func_0038CAD0(&vars->w228) == 0) {
         return;
     }
-    if (g->w220 == 0) {
+    if (vars->w220 == 0) {
         return;
     }
-    func_L01_004450F0(self, 5, -1);
-    func_003C2EC0(self, 1, m);
-    func_0038CF68(&a50, &m[1], -2.0f);
-    vec_add_ab(&a50, &a50, &m[3]);
-    func_0038CF68(&a40, &m[1], -120.0f);
-    vec_add_ab(&a40, &a40, &m[3]);
-    self->w98 = 0;
-    if (func_003D4D00(&m[3], 1, 0, 0, 1.5f) != 0 && (tgt = D_L39_0025F758) != 0 && tgt == g->w220) {
+    func_L01_004450F0(turret, 5, -1);
+    func_003C2EC0(turret, 1, joint);
+    func_0038CF68(&near_point, &joint[1], -2.0f);
+    vec_add_ab(&near_point, &near_point, &joint[3]);
+    func_0038CF68(&far_point, &joint[1], -120.0f);
+    vec_add_ab(&far_point, &far_point, &joint[3]);
+    turret->w98 = 0;
+    if (func_003D4D00(&joint[3], 1, 0, 0, 1.5f) != 0 && (hit_target = D_L39_0025F758) != 0 && hit_target == vars->w220) {
         qzero(&t70);
-        t70.x = tgt->x * 0.0009765625f;
-        t70.y = tgt->y * 0.0009765625f;
-        t70.z = tgt->z * 0.0009765625f;
-        vec_sub_ab(&dir, &t70, &m[3]);
-    } else if (func_003D3CB0(&a50, &a40, 0, 0, 0) != 0) {
-        vec_sub_ba(&dir, &D_L39_0025F760, &m[3]);
-        q = 0;
-        e = func_L39_0061D7B0(g->w220);
+        t70.x = hit_target->x * 0.0009765625f;
+        t70.y = hit_target->y * 0.0009765625f;
+        t70.z = hit_target->z * 0.0009765625f;
+        vec_sub_ab(&direction, &t70, &joint[3]);
+    } else if (func_003D3CB0(&near_point, &far_point, 0, 0, 0) != 0) {
+        vec_sub_ba(&direction, &D_L39_0025F760, &joint[3]);
+        hero_target = 0;
+        e = func_L39_0061D7B0(vars->w220);
         if (e != 0) {
             if ((e->b3 & 0xF) == 0) {
-                q = e;
+                hero_target = e;
             }
         }
-        if (q != 0) {
-            u8 *c = (u8 *)q + 0x19E4;
+        if (hero_target != 0) {
+            u8 *c = (u8 *)hero_target + 0x19E4;
             u32 w1;
             if (*c == 0) {
                 w1 = 0;
@@ -644,43 +650,43 @@ void func_L39_0055F3C0(O_0055E798 *self) {
                 w1 = ((u32 *)&t70)[1];
             }
             if ((w1 ^ 0x37) == 0) {
-                f32 fd = func_0038CF00(&a50, (u8 *)q + 0xA0);
-                func_0038CE20(&t70, (u8 *)q + 0x20, fd / (g->f23C * 0.020000001f) * 0.060000002f);
+                f32 fd = func_0038CF00(&near_point, (u8 *)hero_target + 0xA0);
+                func_0038CE20(&t70, (u8 *)hero_target + 0x20, fd / (vars->f23C * 0.020000001f) * 0.060000002f);
                 vec_add_ba(&t70, &D_L39_0025F760, &t70);
-                vec_sub_ab(&dir, &t70, &m[3]);
+                vec_sub_ab(&direction, &t70, &joint[3]);
             }
         }
     } else {
-        vec_sub_ab(&dir, &a40, &m[3]);
+        vec_sub_ab(&direction, &far_point, &joint[3]);
     }
-    func_0038CF68(&dir, &dir, g->f23C * 0.020000001f);
-    self->w98 = self->p24->w10;
-    if (g->w230 != 0) {
-        lim = g->w248;
-        if (func_L39_0055D7F8(g->w220) != 0) {
-            n = (s32)(g->f25C / g->f23C * 50.0f) + 17;
+    func_0038CF68(&direction, &direction, vars->f23C * 0.020000001f);
+    turret->w98 = turret->p24->w10;
+    if (vars->w230 != 0) {
+        lim = vars->w248;
+        if (func_L39_0055D7F8(vars->w220) != 0) {
+            n = (s32)(vars->f25C / vars->f23C * 50.0f) + 17;
         } else {
-            n = (s32)(g->f250 / g->f23C * 50.0f) + 8;
+            n = (s32)(vars->f250 / vars->f23C * 50.0f) + 8;
         }
-        func_L39_00561D28(self, &m[3], &dir, g->w234, 0x80FFFFFF, 3.0f, g->w220,
-                          (f32)g->w244 * 0.017453292f * 0.020000001f, lim < n ? n : lim, g->f240);
+        func_L39_00561D28(turret, &joint[3], &direction, vars->w234, 0x80FFFFFF, 3.0f, vars->w220,
+                          (f32)vars->w244 * 0.017453292f * 0.020000001f, lim < n ? n : lim, vars->f240);
     } else {
         c7 = D_L39_0024B3E4;
         c8 = D_L39_0024B3F0;
-        if (g->w22C == 0) {
+        if (vars->w22C == 0) {
             c7 = D_L39_0024B3E8;
             c8 = D_L39_0024B3F4;
-        } else if (g->w22C == 1) {
+        } else if (vars->w22C == 1) {
             c7 = D_L39_0024B3EC;
             c8 = D_L39_0024B3F8;
         }
         {
-            f32 s = (f32)g->w234;
-            t70 = m[3];
-            func_L39_00565750(self, &t70, &dir, c7, c8, s, 1.0f, 25.0f);
+            f32 s = (f32)vars->w234;
+            t70 = joint[3];
+            func_L39_00565750(turret, &t70, &direction, c7, c8, s, 1.0f, 25.0f);
         }
     }
-    g->w228 = (g->w238 * 5 + 2) / 6;
+    vars->w228 = (vars->w238 * 5 + 2) / 6;
 }
 /* localdecomp:end func_L39_0055F3C0 */
 
@@ -711,13 +717,15 @@ extern f32 D_L39_0024B3DC;
 extern f32 func_0038DB00(f32, f32);
 extern void func_L01_0044E850(void *, void *, s32, f32, f32);
 
-void func_L39_0055F808(A_0055F808 *a0, O_0055F808 *a1)
+/* Drives the turret's three joint layers: the first by the yaw difference to the aim yaw, the
+   other two by the aim pitch (the last at 0.35 of it). */
+void func_L39_0055F808(A_0055F808 *turret, O_0055F808 *vars)
 {
-    a1->fE8 = func_0038DB00(a1->f210, a0->fF8);
-    func_L01_0044E850(a0, (u8 *)a1 + 0x80, 0, D_L39_0024B3D0 * 1.44f, D_L39_0024B3D4 * 1.44f);
-    a1->f160 = a1->f214;
-    func_L01_0044E850(a0, (u8 *)a1 + 0x100, 2, D_L39_0024B3D8 * 1.44f, D_L39_0024B3DC * 1.44f);
-    a1->f1E0 = a1->f214 * 0.35f;
-    func_L01_0044E850(a0, (u8 *)a1 + 0x180, 3, D_L39_0024B3D8 * 1.44f, D_L39_0024B3DC * 1.44f);
+    vars->fE8 = func_0038DB00(vars->f210, turret->fF8);
+    func_L01_0044E850(turret, (u8 *)vars + 0x80, 0, D_L39_0024B3D0 * 1.44f, D_L39_0024B3D4 * 1.44f);
+    vars->f160 = vars->f214;
+    func_L01_0044E850(turret, (u8 *)vars + 0x100, 2, D_L39_0024B3D8 * 1.44f, D_L39_0024B3DC * 1.44f);
+    vars->f1E0 = vars->f214 * 0.35f;
+    func_L01_0044E850(turret, (u8 *)vars + 0x180, 3, D_L39_0024B3D8 * 1.44f, D_L39_0024B3DC * 1.44f);
 }
 /* localdecomp:end func_L39_0055F808 */

@@ -70,22 +70,25 @@ extern f32 func_0038CE68(void *, void *);
 extern s32 func_003D3CB0(void *, void *, s32, void *, s32);
 extern s32 func_003D5630(void);
 
-void func_L39_006314E0(u8 *s, s32 a1) {
+/* Casts two lines ahead of the moving multiplayer hero. On a steep surface (50 degrees or more)
+   or collision material 8 or 12, it records the moby hit and removes the velocity into that
+   surface. use_facing nonzero makes the lines follow his facing instead of his velocity. */
+void func_L39_006314E0(u8 *hero, s32 use_facing) {
     Buf_006314E0 buf;
-    f32 sc;
-    f32 len;
+    f32 reach;
+    f32 height;
 
-    if (func_L39_006325D8(s, (f32 *)(s + 0x120)) < 0.002f) {
+    if (func_L39_006325D8(hero, (f32 *)(hero + 0x120)) < 0.002f) {
         return;
     }
-    len = 0.37f;
-    sc = 0.5f;
+    height = 0.37f;
+    reach = 0.5f;
     {
         u32 dec;
         s32 eq;
 
     {
-        u8 *q = s + 0x19E6;
+        u8 *q = hero + 0x19E6;
         if (*q == 0) {
             dec = 0;
         } else {
@@ -114,7 +117,7 @@ void func_L39_006314E0(u8 *s, s32 a1) {
         eq = dec == 0x11;
         if (!eq) {
     {
-        u8 *q = s + 0x19E6;
+        u8 *q = hero + 0x19E6;
         if (*q == 0) {
             dec = 0;
         } else {
@@ -143,46 +146,46 @@ void func_L39_006314E0(u8 *s, s32 a1) {
             eq = dec == 0x12;
         }
         if (eq) {
-            len = 0.0f;
-            sc = 0.7f;
+            height = 0.0f;
+            reach = 0.7f;
         }
     }
     {
-        Vec4 b;
-        Vec4 c;
-        Vec4 d;
-        f32 hit;
-        s32 r;
+        Vec4 high_end;
+        Vec4 low_start;
+        Vec4 low_end;
+        f32 slope;
+        s32 material;
 
-        ((void (*)(u8 *, f32 *, f32, f32, f32, s32))func_L39_00632180)(s, buf.f, 0.0f, 0.0f, len, 1);
-        ((void (*)(u8 *, f32 *, f32, f32, f32, s32))func_L39_00632180)(s, c.f, 0.0f, 0.0f, len * 0.3f, 1);
-        if (a1 != 0 || func_0038CED8((Vec4 *)(s + 0x120)) < 0.01f) {
-            func_0038CF68(&b, s + 0x20, sc);
-            func_0038CF68(&d, s + 0x20, sc * 1.4f);
+        ((void (*)(u8 *, f32 *, f32, f32, f32, s32))func_L39_00632180)(hero, buf.f, 0.0f, 0.0f, height, 1);
+        ((void (*)(u8 *, f32 *, f32, f32, f32, s32))func_L39_00632180)(hero, low_start.f, 0.0f, 0.0f, height * 0.3f, 1);
+        if (use_facing != 0 || func_0038CED8((Vec4 *)(hero + 0x120)) < 0.01f) {
+            func_0038CF68(&high_end, hero + 0x20, reach);
+            func_0038CF68(&low_end, hero + 0x20, reach * 1.4f);
         } else {
-            func_L39_00632558((S_62FD10 *)s, &b, (Vec4 *)(s + 0x120), 0.0f);
-            func_0038CF68(&b, &b, sc);
-            func_0038CE20(&d, &b, 1.4f);
+            func_L39_00632558((S_62FD10 *)hero, &high_end, (Vec4 *)(hero + 0x120), 0.0f);
+            func_0038CF68(&high_end, &high_end, reach);
+            func_0038CE20(&low_end, &high_end, 1.4f);
         }
-        vec_add_ba(&b, &b, &buf);
-        vec_add_ab(&d, &d, &c);
-        r = -1;
-        if (func_003D3CB0(&c, &d, 2, *(void **)(s + 0x2524), 0) != 0 && D_L39_0025F740.w1C > 0) {
-            r = func_003D5630();
+        vec_add_ba(&high_end, &high_end, &buf);
+        vec_add_ab(&low_end, &low_end, &low_start);
+        material = -1;
+        if (func_003D3CB0(&low_start, &low_end, 2, *(void **)(hero + 0x2524), 0) != 0 && D_L39_0025F740.w1C > 0) {
+            material = func_003D5630();
         }
-        hit = 0.0f;
-        if (func_003D3CB0(&buf, &b, 2, *(void **)(s + 0x2524), 0) != 0 && D_L39_0025F740.w1C > 0) {
-            hit = func_L39_00632100(s, &D_L39_0025F740.v40);
+        slope = 0.0f;
+        if (func_003D3CB0(&buf, &high_end, 2, *(void **)(hero + 0x2524), 0) != 0 && D_L39_0025F740.w1C > 0) {
+            slope = func_L39_00632100(hero, &D_L39_0025F740.v40);
         }
-        if (hit >= 0.87266463f || r == 8 || r == 12) {
+        if (slope >= 0.87266463f || material == 8 || material == 12) {
             f32 dot;
-            *(s32 *)(s + 0x200) = D_L39_0025F740.w18;
-            func_L39_00632558((S_62FD10 *)s, &D_L39_0025F740.v40, &D_L39_0025F740.v40, 0.0f);
+            *(s32 *)(hero + 0x200) = D_L39_0025F740.w18;
+            func_L39_00632558((S_62FD10 *)hero, &D_L39_0025F740.v40, &D_L39_0025F740.v40, 0.0f);
             func_0038CF68(&D_L39_0025F740.v40, &D_L39_0025F740.v40, 1.0f);
-            dot = func_0038CE68(&D_L39_0025F740.v40, s + 0x120);
+            dot = func_0038CE68(&D_L39_0025F740.v40, hero + 0x120);
             if (dot < 0.0f) {
                 func_0038CE20(&D_L39_0025F740.v40, &D_L39_0025F740.v40, -dot);
-                vec_add_ba(s + 0x120, s + 0x120, &D_L39_0025F740.v40);
+                vec_add_ba(hero + 0x120, hero + 0x120, &D_L39_0025F740.v40);
             }
         }
     }
@@ -195,26 +198,29 @@ void func_L39_006314E0(u8 *s, s32 a1) {
 extern void func_0038CF68(void *, void *, f32);
 extern void func_L01_0044A850(void *, void *);
 
-void func_L39_006318E8(u8 *self, f32 *out1, f32 *out2, s32 flag, f32 f, f32 g) {
-    Vec4 v;
-    Vec4 w;
+/* Builds the two ends of a vertical line through the hero, at offsets start_offset and
+   end_offset along up: along his body moby's up axis when use_body_up is set, otherwise along
+   world z with the second end kept at or above zero. */
+void func_L39_006318E8(u8 *hero, f32 *start, f32 *end, s32 use_body_up, f32 start_offset, f32 end_offset) {
+    Vec4 offset;
+    Vec4 start_copy;
 
-    if (flag) {
-        func_0038CF68(&v, *(u8 **)(self + 0x2524) + 0xE0, g);
-        vec_add_ba(out2, self + 0xA0, &v);
-        func_0038CF68(&v, *(u8 **)(self + 0x2524) + 0xE0, f);
-        vec_add_ab(out1, self + 0xA0, &v);
-        w.q = *(u128_t *)out1;
-        func_L01_0044A850(&w, out2);
+    if (use_body_up) {
+        func_0038CF68(&offset, *(u8 **)(hero + 0x2524) + 0xE0, end_offset);
+        vec_add_ba(end, hero + 0xA0, &offset);
+        func_0038CF68(&offset, *(u8 **)(hero + 0x2524) + 0xE0, start_offset);
+        vec_add_ab(start, hero + 0xA0, &offset);
+        start_copy.q = *(u128_t *)start;
+        func_L01_0044A850(&start_copy, end);
     } else {
-        v.q = *(u128_t *)(self + 0xA0);
-        *(u128_t *)out2 = v.q;
-        out2[2] = out2[2] + g;
-        if (out2[2] < 0.0f) {
-            out2[2] = 0.0f;
+        offset.q = *(u128_t *)(hero + 0xA0);
+        *(u128_t *)end = offset.q;
+        end[2] = end[2] + end_offset;
+        if (end[2] < 0.0f) {
+            end[2] = 0.0f;
         }
-        *(u128_t *)out1 = v.q;
-        out1[2] = out1[2] + f;
+        *(u128_t *)start = offset.q;
+        start[2] = start[2] + start_offset;
     }
 }
 /* localdecomp:end func_L39_006318E8 */

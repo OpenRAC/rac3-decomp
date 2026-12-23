@@ -35,16 +35,18 @@ extern void func_003EDB40();
 /* localdecomp:start func_003EB348 */
 extern u8 D_001DAA11;
 extern void *func_003EA108(HT_8 *, u32);
-s32 func_003EB348(HT_8 *t, u32 key, void *val) {
+/* Registers a handler for an element type in a 8-entry open-addressed hash table. Returns 1 when
+   stored, 0 when the table is full or the type is already there. */
+s32 func_003EB348(HT_8 *table, u32 type_id, void *handler) {
     s32 i;
-    if (t->n >= 8 || func_003EA108(t, key) != 0) return 0;
+    if (table->n >= 8 || func_003EA108(table, type_id) != 0) return 0;
     for (i = 0; i < 8; i++) {
-        s32 h = ((key & 7) + ((key % 7) * i + i)) & 7;
-        void *v = t->e[h].val;
-        if (v == 0 || v == &D_001DAA11) {
-            t->e[h].val = val;
-            t->e[h].key = key;
-            t->n++;
+        s32 slot = ((type_id & 7) + ((type_id % 7) * i + i)) & 7;
+        void *current = table->e[slot].val;
+        if (current == 0 || current == &D_001DAA11) {
+            table->e[slot].val = handler;
+            table->e[slot].key = type_id;
+            table->n++;
             return 1;
         }
     }
@@ -54,9 +56,10 @@ s32 func_003EB348(HT_8 *t, u32 key, void *val) {
 
 /* localdecomp:start func_003EB418 */
 extern s32 D_001D9790_g;
-s32 func_003EB418(u8 *p, s32 a) {
-    if ((*(VT_E **)(p + 8))->isA(p, D_001D9790_g)) {
-        *(s32 *)(p + 0x58) = a;
+/* If the element is a text, sets its font and returns 1; otherwise returns 0. */
+s32 func_003EB418(u8 *element, s32 font) {
+    if ((*(VT_E **)(element + 8))->isA(element, D_001D9790_g)) {
+        *(s32 *)(element + 0x58) = font;
         return 1;
     }
     return 0;
@@ -76,6 +79,8 @@ typedef struct {
 extern u8 D_001DAA15;
 extern void *func_003EA308(void *, u32);
 
+/* Registers a handler for an element type in a 3-entry open-addressed hash table. Returns 1 when
+   stored, 0 when the table is full or the type is already there. */
 s32 func_003EB468(Table_003E5F00 *input_table, u32 input_key, void *input_value) {
     register Table_003E5F00 *table __asm__("$17") = input_table;
     register u32 key __asm__("$16") = input_key;
@@ -122,9 +127,10 @@ next:
 /* localdecomp:start func_003EB540 */
 extern s32 D_001D97C0[];
 extern void func_003EDB68(void *, f32, f32);
-s32 func_003EB540(u8 *p, f32 a, f32 b) {
-    if ((*(VT_E **)(p + 8))->isA(p, D_001D97C0[0])) {
-        func_003EDB68(p, a, b);
+/* If the element is a text box, sets its position and returns 1; otherwise returns 0. */
+s32 func_003EB540(u8 *element, f32 x, f32 y) {
+    if ((*(VT_E **)(element + 8))->isA(element, D_001D97C0[0])) {
+        func_003EDB68(element, x, y);
         return 1;
     }
     return 0;
@@ -134,9 +140,10 @@ s32 func_003EB540(u8 *p, f32 a, f32 b) {
 /* localdecomp:start func_003EB5B0 */
 extern s32 D_001D97C0_g;
 extern void func_003EDB78();
-s32 func_003EB5B0(u8 *p, s32 a, s32 b) {
-    if ((*(VT_E **)(p + 8))->isA(p, D_001D97C0_g)) {
-        func_003EDB78(p, a, b);
+/* If the element is a text box, returns its position and returns 1; otherwise returns 0. */
+s32 func_003EB5B0(u8 *element, s32 out_x, s32 out_y) {
+    if ((*(VT_E **)(element + 8))->isA(element, D_001D97C0_g)) {
+        func_003EDB78(element, out_x, out_y);
         return 1;
     }
     return 0;
@@ -146,9 +153,10 @@ s32 func_003EB5B0(u8 *p, s32 a, s32 b) {
 /* localdecomp:start func_003EB618 */
 extern s32 D_001D97C0_g;
 extern void func_003F09C8();
-s32 func_003EB618(u8 *p, s32 a) {
-    if ((*(VT_E **)(p + 8))->isA(p, D_001D97C0_g)) {
-        func_003F09C8(p, a);
+/* If the element is a text box, sets the string it shows and returns 1; otherwise returns 0. */
+s32 func_003EB618(u8 *element, s32 text) {
+    if ((*(VT_E **)(element + 8))->isA(element, D_001D97C0_g)) {
+        func_003F09C8(element, text);
         return 1;
     }
     return 0;
@@ -159,9 +167,11 @@ s32 func_003EB618(u8 *p, s32 a) {
 typedef struct { u8 pad[0x10]; s32 (*isA)(void *, s32); } VT_3E6108;
 extern s32 D_001D97C0_003EB670;
 extern void func_003F0A48(void *, s32, s16, s16, s32);
-s32 func_003EB670(u8 *p, s32 a, s16 b, s16 c, s32 d) {
-    if ((*(VT_3E6108 **)(p + 8))->isA(p, D_001D97C0_003EB670)) {
-        func_003F0A48(p, a, b, c, d);
+/* If the element is a text box, stores the four values at +0x14, +0x18, +0x1A and +0x38 of its
+   text data and returns 1; otherwise returns 0. */
+s32 func_003EB670(u8 *element, s32 a, s16 b, s16 c, s32 d) {
+    if ((*(VT_3E6108 **)(element + 8))->isA(element, D_001D97C0_003EB670)) {
+        func_003F0A48(element, a, b, c, d);
         return 1;
     }
     return 0;
@@ -171,16 +181,18 @@ s32 func_003EB670(u8 *p, s32 a, s16 b, s16 c, s32 d) {
 /* localdecomp:start func_003EB700 */
 extern u8 D_001DAA13;
 extern void *func_003EA208(HT_8 *, u32);
-s32 func_003EB700(HT_8 *t, u32 key, void *val) {
+/* Registers a handler for an element type in a 8-entry open-addressed hash table. Returns 1 when
+   stored, 0 when the table is full or the type is already there. */
+s32 func_003EB700(HT_8 *table, u32 type_id, void *handler) {
     s32 i;
-    if (t->n >= 8 || func_003EA208(t, key) != 0) return 0;
+    if (table->n >= 8 || func_003EA208(table, type_id) != 0) return 0;
     for (i = 0; i < 8; i++) {
-        s32 h = ((key & 7) + ((key % 7) * i + i)) & 7;
-        void *v = t->e[h].val;
-        if (v == 0 || v == &D_001DAA13) {
-            t->e[h].val = val;
-            t->e[h].key = key;
-            t->n++;
+        s32 slot = ((type_id & 7) + ((type_id % 7) * i + i)) & 7;
+        void *current = table->e[slot].val;
+        if (current == 0 || current == &D_001DAA13) {
+            table->e[slot].val = handler;
+            table->e[slot].key = type_id;
+            table->n++;
             return 1;
         }
     }
@@ -191,9 +203,10 @@ s32 func_003EB700(HT_8 *t, u32 key, void *val) {
 /* localdecomp:start func_003EB7D0 */
 extern s32 D_001D97C0[];
 extern void func_003EDB90(void *, f32, f32);
-s32 func_003EB7D0(u8 *p, f32 a, f32 b) {
-    if ((*(VT_E **)(p + 8))->isA(p, D_001D97C0[0])) {
-        func_003EDB90(p, a, b);
+/* If the element is a text box, sets its width and height and returns 1; otherwise returns 0. */
+s32 func_003EB7D0(u8 *element, f32 width, f32 height) {
+    if ((*(VT_E **)(element + 8))->isA(element, D_001D97C0[0])) {
+        func_003EDB90(element, width, height);
         return 1;
     }
     return 0;
@@ -203,9 +216,10 @@ s32 func_003EB7D0(u8 *p, f32 a, f32 b) {
 /* localdecomp:start func_003EB840 */
 extern s32 D_001D97C0_g;
 extern void func_003F0980(void *, s32);
-s32 func_003EB840(u8 *p, s32 a) {
-    if ((*(VT_E **)(p + 8))->isA(p, D_001D97C0_g)) {
-        func_003F0980(p, a);
+/* If the element is a text box, sets its color and returns 1; otherwise returns 0. */
+s32 func_003EB840(u8 *element, s32 colour) {
+    if ((*(VT_E **)(element + 8))->isA(element, D_001D97C0_g)) {
+        func_003F0980(element, colour);
         return 1;
     }
     return 0;
@@ -215,9 +229,11 @@ s32 func_003EB840(u8 *p, s32 a) {
 /* localdecomp:start func_003EB898 */
 extern s32 D_001D97C0_g;
 extern void func_003EDAD0(void *, s32, s32);
-s32 func_003EB898(u8 *p, s32 a, s32 b) {
-    if ((*(VT_E **)(p + 8))->isA(p, D_001D97C0_g)) {
-        func_003EDAD0(p, a, b != 0);
+/* If the element is a text box, sets (b nonzero) or clears the mask a in its flags and returns
+   1; otherwise returns 0. */
+s32 func_003EB898(u8 *element, s32 mask, s32 set) {
+    if ((*(VT_E **)(element + 8))->isA(element, D_001D97C0_g)) {
+        func_003EDAD0(element, mask, set != 0);
         return 1;
     }
     return 0;
@@ -227,9 +243,11 @@ s32 func_003EB898(u8 *p, s32 a, s32 b) {
 /* localdecomp:start func_003EB900 */
 extern s32 D_001D97C0_g;
 extern s32 func_003EDAF8();
-s32 func_003EB900(u8 *p, s32 a, u8 *out) {
-    if ((*(VT_E **)(p + 8))->isA(p, D_001D97C0_g)) {
-        *out = func_003EDAF8(p, a);
+/* If the element is a text box, writes whether any of the given flag bits is set to the output
+   byte and returns 1; otherwise returns 0. */
+s32 func_003EB900(u8 *element, s32 mask, u8 *out_set) {
+    if ((*(VT_E **)(element + 8))->isA(element, D_001D97C0_g)) {
+        *out_set = func_003EDAF8(element, mask);
         return 1;
     }
     return 0;
@@ -239,9 +257,11 @@ s32 func_003EB900(u8 *p, s32 a, u8 *out) {
 /* localdecomp:start func_003EB968 */
 extern s32 D_001D97C0_g;
 extern void func_003EDB08(void *, s32, s32);
-s32 func_003EB968(u8 *p, s32 a, s32 b) {
-    if ((*(VT_E **)(p + 8))->isA(p, D_001D97C0_g)) {
-        func_003EDB08(p, a, b);
+/* If the element is a text box, sets its horizontal and vertical alignment and returns 1;
+   otherwise returns 0. */
+s32 func_003EB968(u8 *element, s32 horizontal, s32 vertical) {
+    if ((*(VT_E **)(element + 8))->isA(element, D_001D97C0_g)) {
+        func_003EDB08(element, horizontal, vertical);
         return 1;
     }
     return 0;
@@ -251,9 +271,11 @@ s32 func_003EB968(u8 *p, s32 a, s32 b) {
 /* localdecomp:start func_003EB9D0 */
 extern s32 D_001D97C0_g;
 extern void func_003EDB40();
-s32 func_003EB9D0(u8 *p, s32 a, s32 b) {
-    if ((*(VT_E **)(p + 8))->isA(p, D_001D97C0_g)) {
-        func_003EDB40(p, a, b);
+/* If the element is a text box, returns its horizontal and vertical alignment and returns 1;
+   otherwise returns 0. */
+s32 func_003EB9D0(u8 *element, s32 out_horizontal, s32 out_vertical) {
+    if ((*(VT_E **)(element + 8))->isA(element, D_001D97C0_g)) {
+        func_003EDB40(element, out_horizontal, out_vertical);
         return 1;
     }
     return 0;
@@ -262,10 +284,11 @@ s32 func_003EB9D0(u8 *p, s32 a, s32 b) {
 
 /* localdecomp:start func_003EBA38 */
 extern s32 D_001D97C0[];
-s32 func_003EBA38(u8 *p, f32 a, f32 b) {
-    if ((*(VT_E **)(p + 8))->isA(p, D_001D97C0[0])) {
-        *(f32 *)(p + 0x20) = a;
-        *(f32 *)(p + 0x24) = b;
+/* If the element is a text box, sets its drop shadow offset and returns 1; otherwise returns 0. */
+s32 func_003EBA38(u8 *element, f32 x_offset, f32 y_offset) {
+    if ((*(VT_E **)(element + 8))->isA(element, D_001D97C0[0])) {
+        *(f32 *)(element + 0x20) = x_offset;
+        *(f32 *)(element + 0x24) = y_offset;
         return 1;
     }
     return 0;

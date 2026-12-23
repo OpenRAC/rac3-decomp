@@ -36,6 +36,9 @@ __asm__(".extern D_L01_001DFB40, 4");
 extern u8 *D_L01_001EAA18[];
 extern u8 D_L01_001D66B0[] __attribute__((section(".sdata")));
 
+/* Update of a shot: moves it by its velocity, sheds sparks and embers (every other frame only
+   when the load gauges are high), and on hitting something, or when its lifetime ends, damages
+   what is there, throws blast pieces and removes itself. */
 void func_L01_003036D8(u8 *self) {
     extern f32 func_0038DAB8(f32, f32);
     extern f32 func_0038CEA8(void *);
@@ -61,36 +64,36 @@ void func_L01_003036D8(u8 *self) {
         vu0_v4 p;
         S_003036D8 q;
     } f;
-    u8 *st;
+    u8 *pvars;
     u8 *target;
     u8 *owner;
-    vu0_v4 *pp;
-    s32 flag;
-    s32 hit;
-    f32 len;
-    f32 rot;
-    f32 d;
+    vu0_v4 *next_position;
+    s32 high_load;
+    s32 hit_found;
+    f32 speed;
+    f32 roll;
+    f32 load;
 
-    st = *(u8 **)(self + 0x68);
+    pvars = *(u8 **)(self + 0x68);
     if (self[0x20] != 0) {
         return;
     }
-    rot = func_0038DAB8(*(f32 *)(self + 0xF0), 0.12566371f);
-    d = D_L01_001DFB4C;
-    *(f32 *)(self + 0xF0) = rot;
-    vec_add_ba(&f.p, self + 0x10, st);
-    flag = d > 0.9f || D_L01_001DFB50 > 0.9f;
-    if (flag == 0 || (D_L01_001DFB40 & 1) == 0) {
-        len = func_0038CEA8(st);
+    roll = func_0038DAB8(*(f32 *)(self + 0xF0), 0.12566371f);
+    load = D_L01_001DFB4C;
+    *(f32 *)(self + 0xF0) = roll;
+    vec_add_ba(&f.p, self + 0x10, pvars);
+    high_load = load > 0.9f || D_L01_001DFB50 > 0.9f;
+    if (high_load == 0 || (D_L01_001DFB40 & 1) == 0) {
+        speed = func_0038CEA8(pvars);
         *(vu0_q *)&f.q.u20.v = 0;
         f.q.u20.v.x = func_003824E0(-1.0f, 1.0f);
         f.q.u20.v.y = func_003824E0(-1.0f, 1.0f);
         f.q.u20.v.z = func_003824E0(-1.0f, 1.0f);
         f.q.u10.v = f.q.u20.v;
         func_0038CF68(&f.q.u10.v, &f.q.u10.v, func_003824E0(0.04f, 0.08f) * 0.020000001f);
-        func_0038CE20(&f.q.pos, st, func_003824E0(0.2f, 0.99f));
+        func_0038CE20(&f.q.pos, pvars, func_003824E0(0.2f, 0.99f));
         vec_add_ba(&f.q.u10.v, &f.q.u10.v, &f.q.pos);
-        func_0038CF68(&f.q.pos, st, func_003824E0(0.0f, 1.0f) * len);
+        func_0038CF68(&f.q.pos, pvars, func_003824E0(0.0f, 1.0f) * speed);
         vec_add_ab(&f.q.pos, &f.q.pos, self + 0x10);
         func_L01_0046A610(self + 0x10, &f.q.u10.v, 6, 0x7F, 0xB0B0B0, 3, 40000.0f, 1000.0f, 1.0f, -0.0004f, 0.0f);
         *(vu0_q *)&f.q.u20.v = 0;
@@ -101,36 +104,36 @@ void func_L01_003036D8(u8 *self) {
             func_L01_00466588(&f.q.pos, &f.q.u20.v, 0x4F007FFF, 0x1FFFFFFF, 0xB, 1, 25000.0f);
         }
     }
-    func_L01_00446760(&f.q.pos, *(u8 **)(st + 0x3C), 0x10001, *(f32 *)(st + 0x40), st);
+    func_L01_00446760(&f.q.pos, *(u8 **)(pvars + 0x3C), 0x10001, *(f32 *)(pvars + 0x40), pvars);
     f.q.u10.r.h1A = *(u16 *)(self + 0xAA);
-    vec_sub_ab(&f.q.pos, self + 0x10, *(u8 **)(st + 0x3C) + 0x10);
+    vec_sub_ab(&f.q.pos, self + 0x10, *(u8 **)(pvars + 0x3C) + 0x10);
     f.q.pos.z = 0.0f;
     func_0038CF68(&f.q.pos, &f.q.pos, 2.0000002f);
     f.q.u10.r.b18 = 4;
     f.q.pos.w = 5627.9248f;
     f.q.u20.r.flags |= 1;
-    owner = *(u8 **)(st + 0x3C);
-    pp = &f.p;
+    owner = *(u8 **)(pvars + 0x3C);
+    next_position = &f.p;
     func_L01_004CB320();
-    hit = func_003D3CB0(self + 0x10, pp, 0, owner, &f.q);
-    if (hit != 0) {
+    hit_found = func_003D3CB0(self + 0x10, next_position, 0, owner, &f.q);
+    if (hit_found != 0) {
         target = D_L01_001EAA18[0];
         if (target != 0 && *(s16 *)(target + 0xAA) == 0x186D && target[0x20] != 2 && target[0x20] != 5) {
             target[0x20] = 4;
         }
     }
     func_L01_004CB358();
-    if (hit != 0 || func_L01_003FB640(0.3f, self + 0x10, 1, *(u8 **)(st + 0x3C)) != 0
-        || func_0038CAD0(st + 0x38) != 0) {
-        u8 *mob = D_L01_001EAA18[0];
+    if (hit_found != 0 || func_L01_003FB640(0.3f, self + 0x10, 1, *(u8 **)(pvars + 0x3C)) != 0
+        || func_0038CAD0(pvars + 0x38) != 0) {
+        u8 *hit_moby = D_L01_001EAA18[0];
 
-        if (mob != 0) {
-            if (mob == *(u8 **)(st + 0x3C)) {
+        if (hit_moby != 0) {
+            if (hit_moby == *(u8 **)(pvars + 0x3C)) {
                 *(vu0_v4 *)(self + 0x10) = f.p;
                 return;
             }
-            if (*(s16 *)(mob + 0xAA) != 0x4E) {
-                func_003D4D00(self + 0x10, 0, *(u8 **)(st + 0x3C), &f.q, 0.5f);
+            if (*(s16 *)(hit_moby + 0xAA) != 0x4E) {
+                func_003D4D00(self + 0x10, 0, *(u8 **)(pvars + 0x3C), &f.q, 0.5f);
             }
             func_L01_0044AF78(self, D_L01_001D66B0, 0, 0.0f, 0.0f, 0, 2, 0xA, 0.0f, 0.0f, 9.0f, 0.666f, -1, 0.0f, 0, 1, -1, 0, 0x1010001);
             func_003A52A0(0, 0, self);

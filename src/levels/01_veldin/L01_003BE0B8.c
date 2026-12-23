@@ -11,20 +11,23 @@ typedef struct {
 } DstData;
 typedef struct { u8 pad0[0x43]; u8 b43; } X;
 extern void func_003C3A10(void *, s32, s32, s32);
-void func_L01_003BE0B8(void *a0, SrcData *a1) {
-    SrcData *s;
-    DstData *d;
-    s = *(SrcData **)((u8 *)a1 + 0x68);
-    d = *(DstData **)((u8 *)a0 + 0x68);
-    d->w2f0 = s->w0;
-    if (s->f4 > 0.0f) d->f2f4 = s->f4;
-    d->w2f8 = s->w8;
-    if (s->fc > 0.0f) d->f2f4 = s->fc;
-    d->w320 = s->w14;
-    if (s->f60 > 0.0f) d->f334 = s->f60;
-    else d->f334 = 15.0f;
-    if (s->f64 > 0.0f) d->f338 = s->f64;
-    else d->f338 = 100.0f;
-    if (((X *)a0)->b43 != 1) func_003C3A10(a0, 1, 0, 0);
+/* Copies the spawn settings from the spawner moby's pvars into the moby's, defaulting two values
+   to 15 and 100, then blends to animation 1. */
+void func_L01_003BE0B8(void *moby, SrcData *spawner) {
+    SrcData *settings;
+    DstData *pvars;
+    settings = *(SrcData **)((u8 *)spawner + 0x68);
+    pvars = *(DstData **)((u8 *)moby + 0x68);
+    pvars->w2f0 = settings->w0;
+    if (settings->f4 > 0.0f) pvars->f2f4 = settings->f4;
+    pvars->w2f8 = settings->w8;
+    /* Overwrites the value set two lines up; the parallel copy suggests +0x2FC was meant. */
+    if (settings->fc > 0.0f) pvars->f2f4 = settings->fc;
+    pvars->w320 = settings->w14;
+    if (settings->f60 > 0.0f) pvars->f334 = settings->f60;
+    else pvars->f334 = 15.0f;
+    if (settings->f64 > 0.0f) pvars->f338 = settings->f64;
+    else pvars->f338 = 100.0f;
+    if (((X *)moby)->b43 != 1) func_003C3A10(moby, 1, 0, 0);
 }
 /* localdecomp:end func_L01_003BE0B8 */

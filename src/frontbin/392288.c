@@ -16,6 +16,7 @@ LINKER_REMNANT("asm/remnants", func_00392288);
 extern void func_12C4B0(s32);
 extern s32 D_001D4CF8[];
 
+/* Applies the current display environment to the GS. */
 void func_00392290(void) {
     func_12C4B0(D_001D4CF8[0]);
 }

@@ -11,9 +11,9 @@ typedef void (*Fn_33CA98)(u8 *);
 /* localdecomp:start func_L01_0033F388 */
 typedef struct {
     s32 w0;
-    s16 h4;
+    s16 frames_left;
     s16 h6;
-    s16 h8;
+    s16 active;
     s16 hA;
 } R_0033F388;
 extern R_0033F388 D_L01_00278DA0[];
@@ -34,27 +34,30 @@ __asm__(".extern D_L01_001DD098, 2");
 extern s32 func_L01_0040DFC0(s32 *);
 extern s32 func_L01_0040DFF0(u8 *);
 
+/* Updates the pool of ten pulse quads: clears it on the first call after a reset, starts a new
+   pulse in a free slot each time the interval timer expires, and counts down the live ones until
+   their slots are freed. */
 void func_L01_0033F388(void) {
     s32 i;
-    s32 n;
+    s32 pulse_frames;
 
     if (D_L01_001DD050 != 0) {
         for (i = 9; i >= 0; i--) {
-            D_L01_00278DA0[i].h8 = 0;
+            D_L01_00278DA0[i].active = 0;
         }
         D_L01_001DD050 = 0;
         D_L01_001E18C0[0] = 0;
-        n = (s32)(D_L01_001DD058 / (D_L01_001DD094 * 0.020000001f));
-        D_L01_001E18C8[0] = n;
-        D_L01_001E18CC[0] = 1.0f / (f32)n;
+        pulse_frames = (s32)(D_L01_001DD058 / (D_L01_001DD094 * 0.020000001f));
+        D_L01_001E18C8[0] = pulse_frames;
+        D_L01_001E18CC[0] = 1.0f / (f32)pulse_frames;
     }
     if (D_L01_001E18C4[0] == 0) {
         if (func_L01_0040DFC0(D_L01_001E18C0) != 0) {
             for (i = 0; i < 10; i++) {
-                if (D_L01_00278DA0[i].h8 == 0) {
+                if (D_L01_00278DA0[i].active == 0) {
                     D_L01_001E18C0[0] = (D_L01_001DD054 * 5 + 2) / 6;
-                    D_L01_00278DA0[i].h8 = 1;
-                    D_L01_00278DA0[i].h4 = D_L01_001E18C8[0];
+                    D_L01_00278DA0[i].active = 1;
+                    D_L01_00278DA0[i].frames_left = D_L01_001E18C8[0];
                     D_L01_00278DA0[i].h6 = D_L01_001DD098;
                     break;
                 }
@@ -62,9 +65,9 @@ void func_L01_0033F388(void) {
         }
     }
     for (i = 0; i < 10; i++) {
-        if (D_L01_00278DA0[i].h8 != 0) {
-            if (func_L01_0040DFF0((u8 *)&D_L01_00278DA0[i].h4) != 0) {
-                D_L01_00278DA0[i].h8 = 0;
+        if (D_L01_00278DA0[i].active != 0) {
+            if (func_L01_0040DFF0((u8 *)&D_L01_00278DA0[i].frames_left) != 0) {
+                D_L01_00278DA0[i].active = 0;
             }
         }
     }
@@ -89,7 +92,7 @@ typedef struct {
 } Packet_0033F530;
 typedef struct {
     u8 pad[8];
-    s16 age;
+    s16 charge_frames;
 } P_0033F530;
 typedef struct {
     u8 pad[0x10];
@@ -130,14 +133,17 @@ extern f32 func_L01_00443A18(f32, f32);
 extern void func_L01_0033F920(void *, f32);
 extern void func_L01_003405B8(void);
 
-void func_L01_0033F530(M_0033F530 *m) {
+/* Draw callback for the orb. Except while it is braking, draws the live pulse quads and a
+   jittering core facing the camera, fading in at the start of the charge, and then the glowing
+   mesh. The lightning arcs are always drawn. */
+void func_L01_0033F530(M_0033F530 *moby) {
     Packet_0033F530 packet;
-    V_0033F530 normal;
-    V_0033F530 tangent;
-    V_0033F530 bitangent;
-    V_0033F530 pos;
-    V_0033F530 tmp;
-    V_0033F530 *posptr;
+    V_0033F530 to_camera;
+    V_0033F530 side;
+    V_0033F530 up;
+    V_0033F530 core_pos;
+    V_0033F530 corner;
+    V_0033F530 *core_pos_ptr;
     s32 i;
     s32 j;
     s32 next;
@@ -149,13 +155,13 @@ void func_L01_0033F530(M_0033F530 *m) {
     u32 color;
     u32 color2;
     f32 fade;
-    f32 ratio;
+    f32 age_fraction;
     f32 size;
-    P_0033F530 *p = m->p;
+    P_0033F530 *vars = moby->p;
 
-    if (m->state != 2) {
-        if (p->age >= ((D_L01_001DD040 - 30) * 5 + 2) / 6) {
-            fade = (f32)((D_L01_001DD040 * 5 + 2) / 6 - p->age) / 25.0f;
+    if (moby->state != 2) {
+        if (vars->charge_frames >= ((D_L01_001DD040 - 30) * 5 + 2) / 6) {
+            fade = (f32)((D_L01_001DD040 * 5 + 2) / 6 - vars->charge_frames) / 25.0f;
         } else {
             fade = 1.0f;
         }
@@ -171,29 +177,29 @@ void func_L01_0033F530(M_0033F530 *m) {
         packet.uv[5] = 0;
         packet.uv[6] = 1;
         packet.uv[7] = 1;
-        vec_sub_ba(&normal, D_L01_001E29C0, &m->pos);
-        func_0038CF68(&normal, &normal, 1.0f);
-        pos = m->pos;
-        func_0038CE20(&bitangent, D_001A4EC0, -1.0f);
-        func_0038CE90(&tangent, &normal, &bitangent);
-        func_0038CF68(&tangent, &tangent, 1.0f);
-        func_0038CE90(&bitangent, &tangent, &normal);
-        posptr = &pos;
+        vec_sub_ba(&to_camera, D_L01_001E29C0, &moby->pos);
+        func_0038CF68(&to_camera, &to_camera, 1.0f);
+        core_pos = moby->pos;
+        func_0038CE20(&up, D_001A4EC0, -1.0f);
+        func_0038CE90(&side, &to_camera, &up);
+        func_0038CF68(&side, &side, 1.0f);
+        func_0038CE90(&up, &side, &to_camera);
+        core_pos_ptr = &core_pos;
         i = 0;
         do {
             next = i + 1;
-            if (D_L01_00278DA0[i].h8) {
-                ratio = (f32)D_L01_00278DA0[i].h4 * D_L01_001E18CC[0];
-                if (ratio > 1.0f) ratio = 1.0f;
-                color = (D_L01_001DD09C & 0xffffff) | ((s32)(fade * ((f32)D_L01_001DD098_0033F530 + (0.0f - (f32)D_L01_001DD098_0033F530) * ratio)) << 24);
-                size = D_L01_001DD0E0 + (D_L01_001DD0E4 - D_L01_001DD0E0) * ratio;
+            if (D_L01_00278DA0[i].active) {
+                age_fraction = (f32)D_L01_00278DA0[i].frames_left * D_L01_001E18CC[0];
+                if (age_fraction > 1.0f) age_fraction = 1.0f;
+                color = (D_L01_001DD09C & 0xffffff) | ((s32)(fade * ((f32)D_L01_001DD098_0033F530 + (0.0f - (f32)D_L01_001DD098_0033F530) * age_fraction)) << 24);
+                size = D_L01_001DD0E0 + (D_L01_001DD0E4 - D_L01_001DD0E0) * age_fraction;
                 packet.colors[3] = color;
                 packet.colors[2] = color;
                 packet.colors[1] = color;
                 packet.colors[0] = color;
                 for (j = 0; j < 4; j++) {
-                    func_0038CE20(&tmp, &((V_0033F530 *)&D_L01_001DD0A0)[j], size);
-                    func_0038D028(&packet.verts[j], &tmp, &normal);
+                    func_0038CE20(&corner, &((V_0033F530 *)&D_L01_001DD0A0)[j], size);
+                    func_0038D028(&packet.verts[j], &corner, &to_camera);
                 }
                 func_003D2DA0(&packet, 0, 0);
             }
@@ -206,15 +212,15 @@ void func_L01_0033F530(M_0033F530 *m) {
         packet.colors[2] = color2;
         packet.colors[1] = color2;
         packet.colors[0] = color2;
-        func_0038CF68(posptr, &normal, D_L01_001DD0F4);
-        vec_add_ab(&pos, &pos, &m->pos);
+        func_0038CF68(core_pos_ptr, &to_camera, D_L01_001DD0F4);
+        vec_add_ab(&core_pos, &core_pos, &moby->pos);
         size = D_L01_001DD0E8 + func_L01_00443A18(0.0f, 0.1f);
         for (j2 = 0; j2 < 4; j2++) {
-            func_0038CE20(&tmp, &((V_0033F530 *)&D_L01_001DD0A0)[j2], size);
-            func_0038D028(&packet.verts[j2], &tmp, &normal);
+            func_0038CE20(&corner, &((V_0033F530 *)&D_L01_001DD0A0)[j2], size);
+            func_0038D028(&packet.verts[j2], &corner, &to_camera);
         }
         func_003D2DA0(&packet, 0, 0);
-        func_L01_0033F920(m, fade);
+        func_L01_0033F920(moby, fade);
     }
     func_L01_003405B8();
 }

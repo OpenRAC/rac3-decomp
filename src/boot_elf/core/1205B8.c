@@ -121,24 +121,26 @@ extern int D_0013DBF4;
 extern char D_153000[];
 extern s32 func_00120010();
 
-void func_001205B8(int c)
+/* Adds a character to a line buffer and prints the buffer when a newline arrives or it is nearly
+   full. */
+void func_001205B8(int ch)
 {
-    int i;
+    int length;
 
     if (D_0013DBF4 >= 0x7E) {
         D_0013DBF4 = 0;
         D_153000[0x7F] = 0;
         func_00120010(D_153000);
     }
-    i = D_0013DBF4;
-    if (c == '\n') {
+    length = D_0013DBF4;
+    if (ch == '\n') {
         D_0013DBF4 = 0;
-        D_153000[i] = c;
-        D_153000[i + 1] = 0;
+        D_153000[length] = ch;
+        D_153000[length + 1] = 0;
         func_00120010(D_153000);
         return;
     }
-    D_0013DBF4 = i + 1;
-    D_153000[i] = c;
+    D_0013DBF4 = length + 1;
+    D_153000[length] = ch;
 }
 /* localdecomp:end func_001205B8 */

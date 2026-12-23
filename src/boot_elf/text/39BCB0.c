@@ -189,6 +189,7 @@ extern s32 D_001D4CEC_0039BBF8;
 extern s32 D_001D4CEC[];
 extern s32 D_001D4CE8[];
 
+/* Save screen state 19, format failed message: returns to state 4 once the message is dismissed. */
 void func_0039BCB0(void) {
     if (!(D_001D4CEC[0] & 0x40)) D_001D4CE8[0] = 4;
 }
@@ -198,6 +199,8 @@ void func_0039BCB0(void) {
 extern void (*D_001D6304)(void);
 extern s32 D_001D4CEC[];
 extern s32 D_001D4CE8[];
+/* Save screen state 20, create failed message: runs the after-create callback once and returns
+   to state 4 when the message is dismissed. */
 void func_0039BCD8(void) {
     if (D_001D6304 != 0) {
         D_001D6304();

@@ -17,7 +17,7 @@ typedef struct {
     u8 f70;
     u8 f71;
     u8 pad72[2];
-    s32 f74;
+    s32 selected_slot;
 } Hud_00395858;
 
 typedef struct {
@@ -83,37 +83,36 @@ extern s32 func_0011B868(char *);
 extern s32 func_0038DFB8(s32, s32, f32);
 extern void func_00391198(s32, s32, unsigned long, char *, s32);
 
-/* The weapon-wheel HUD (rac2's radial weapon-select panel, src/pal/game/0028DC40-g8.c): frame
-   sprites, the selected slot's sprite, one icon per slot on a circle with its type switch, the
-   centre icon and the selected weapon's name. The plain and the unavailable colours share one
+/* Draws Clank's four-slot command ring. Unavailable commands appear gray. An available selection
+   flashes and displays its label. The plain and the unavailable colours share one
    store group (the goto), which retail's register priorities need. */
 s32 func_00395858(Hud_00395858 *self) {
     s32 colors[4];
     s32 colors2[4];
     Cols_00395858 base;
     Cols_00395858 frame;
-    f32 a;
-    f32 b;
-    f32 f;
+    f32 panel_fade;
+    f32 label_fade;
+    f32 factor;
     s32 sum;
-    s32 found;
-    s32 sel;
+    s32 selection_available;
+    s32 last_available;
     s32 i;
-    s32 idx;
+    s32 selected_slot;
     u8 *fade = &self->f70;
 
-    a = fade[0] * 0.125f;
+    panel_fade = fade[0] * 0.125f;
     sum = D_001D9EB6[1] + D_001D9EB6[3] + D_001D9EB6[2];
-    if (1.0f < a) {
-        a = 1.0f;
-    } else if (a < 0.0f) {
-        a = 0.0f;
+    if (1.0f < panel_fade) {
+        panel_fade = 1.0f;
+    } else if (panel_fade < 0.0f) {
+        panel_fade = 0.0f;
     }
-    b = fade[1] * 0.125f;
-    if (1.0f < b) {
-        b = 1.0f;
-    } else if (b < 0.0f) {
-        b = 0.0f;
+    label_fade = fade[1] * 0.125f;
+    if (1.0f < label_fade) {
+        label_fade = 1.0f;
+    } else if (label_fade < 0.0f) {
+        label_fade = 0.0f;
     }
     func_003AA060(1);
     func_003AA6D8_00395858(func_003AC190((u8 *)(D_001D5C78 + 0x7090), 0x88), 129.0f, (f32)Round_00395858(208.0f), 0x41083471, 1.0f, 1.0f, 0.0f);
@@ -122,36 +121,36 @@ s32 func_00395858(Hud_00395858 *self) {
     func_003AA6D8_00395858(func_003AC190((u8 *)(D_001D5C78 + 0x7090), 0x87), 129.0f, (f32)Round_00395858(208.0f), 0x462299DE, -1.0f, 1.0f, 0.0f);
     func_003AA6D8_00395858(func_003AC190((u8 *)(D_001D5C78 + 0x7090), 0x86), 129.0f, (f32)Round_00395858(208.0f), 0x462299DE, 1.0f, 1.0f, 0.0f);
     func_003AA6D8_00395858(func_003AC190((u8 *)(D_001D5C78 + 0x7090), 0x86), 129.0f, (f32)Round_00395858(208.0f), 0x462299DE, -1.0f, 1.0f, 0.0f);
-    if (self->f74 >= 0) {
+    if (self->selected_slot >= 0) {
         colors[0] = func_003829D8(0x80442D00, 0x80FFDE8D, 0x19, 0, 0, 0);
-        f = (f32)(self->f74 - 1);
-        if (f < 0.0f) {
-            f = 3.0f;
+        factor = (f32)(self->selected_slot - 1);
+        if (factor < 0.0f) {
+            factor = 3.0f;
         }
-        func_003AA6D8_00395858(func_003AC190((u8 *)(D_001D5C78 + 0x7090), 0x89), 129.0f, (f32)Round_00395858(208.0f), colors[0], 1.0f, 1.0f, f);
+        func_003AA6D8_00395858(func_003AC190((u8 *)(D_001D5C78 + 0x7090), 0x89), 129.0f, (f32)Round_00395858(208.0f), colors[0], 1.0f, 1.0f, factor);
     }
     D_001D5DA8++;
-    found = 0;
+    selection_available = 0;
     base = D_001D5D98;
-    sel = 0;
+    last_available = 0;
     i = 0;
     for (; i < D_001D9EE8; i++) {
-        f32 ang;
+        f32 angle;
         s32 x;
         s32 y;
         s32 type;
-        s32 previous;
+        s32 draw_backdrop;
         s32 available;
         s32 col;
 
-        ang = func_0038DE98(((f32)i + (f32)i) * 3.1415927f / (f32)D_001D9EE8 - 3.1415927f + 0.0f, 1.5707964f);
-        x = D_001D5D88 + (s32)((f32)D_001D5D90 * func_0038D478(ang));
-        y = D_001D5D8C + (s32)((f32)D_001D5D94 * func_0038D490(ang));
+        angle = func_0038DE98(((f32)i + (f32)i) * 3.1415927f / (f32)D_001D9EE8 - 3.1415927f + 0.0f, 1.5707964f);
+        x = D_001D5D88 + (s32)((f32)D_001D5D90 * func_0038D478(angle));
+        y = D_001D5D8C + (s32)((f32)D_001D5D94 * func_0038D490(angle));
         if (D_001D9EF0[D_001D5CAC][i].f0 == 0) {
             continue;
         }
         type = D_001D9EF0[D_001D5CAC][i].f4;
-        previous = 0;
+        draw_backdrop = 0;
         if (type == 6 && D_001D9EB6[0] == 0) {
             type = 7;
         }
@@ -159,50 +158,50 @@ s32 func_00395858(Hud_00395858 *self) {
         switch (type) {
         case 2:
             if (D_001D9EB4 != 0) {
-                if (i == self->f74) found = 1;
+                if (i == self->selected_slot) selection_available = 1;
                 colors[3] = colors[2] = colors[1] = colors[0] = 0x6000FF00;
-                available = 1; previous = 1;
+                available = 1; draw_backdrop = 1;
             }
             break;
         case 3:
             if (D_001D9EB4 != 0) {
-                if (i == self->f74) found = 1;
+                if (i == self->selected_slot) selection_available = 1;
                 colors[3] = colors[2] = colors[1] = colors[0] = 0x6029A1FF;
-                previous = 1; available = 1;
+                draw_backdrop = 1; available = 1;
             }
             break;
         case 0:
             if (D_001D9EB4 != 0 && sum < D_001D9EB4) {
-                if (i == self->f74) found = 1;
+                if (i == self->selected_slot) selection_available = 1;
                 colors[3] = colors[2] = colors[1] = colors[0] = 0x600000FF;
-                previous = 1; available = 1;
+                draw_backdrop = 1; available = 1;
             }
             break;
         case 1:
             if (D_001D9EB4 != 0 && sum < D_001D9EB4) {
-                if (i == self->f74) found = 1;
+                if (i == self->selected_slot) selection_available = 1;
                 colors[3] = colors[2] = colors[1] = colors[0] = 0x60FF0000;
-                previous = 1; available = 1;
+                draw_backdrop = 1; available = 1;
             }
             break;
         case 6: case 7:
-            if (D_001D9EB6[1] != 0) { if (i == self->f74) found = 1; available = 1; }
+            if (D_001D9EB6[1] != 0) { if (i == self->selected_slot) selection_available = 1; available = 1; }
             break;
         case 4:
-            if (D_001D9EB6[2] != 0) { if (i == self->f74) found = 1; available = 1; }
+            if (D_001D9EB6[2] != 0) { if (i == self->selected_slot) selection_available = 1; available = 1; }
             break;
         case 8:
-            if (D_001D9EB6[3] != 0) { if (i == self->f74) found = 1; available = 1; }
+            if (D_001D9EB6[3] != 0) { if (i == self->selected_slot) selection_available = 1; available = 1; }
             break;
         case 9:
-            if (D_001D9EB4 != 0) { if (i == self->f74) found = 1; available = 1; }
+            if (D_001D9EB4 != 0) { if (i == self->selected_slot) selection_available = 1; available = 1; }
             break;
         }
-        if (previous) {
+        if (draw_backdrop) {
             func_00397230(func_00396D48(D_001D9EF0[D_001D5CAC][i].f0, 10), x + 2, Round_00395858((f32)(y + 2)), Round_00395858(28.0f), 0x1A, colors);
         }
         if (available) {
-            if (self->f74 == i) {
+            if (self->selected_slot == i) {
                 s32 c = (D_001D5DA8 & 0x10) ? 0x80FFFFFF : 0x706EC8FF;
 
                 colors2[3] = colors2[2] = colors2[1] = colors2[0] = c;
@@ -216,12 +215,12 @@ s32 func_00395858(Hud_00395858 *self) {
     drawn:
         func_00397230(func_00396D48(D_001D9EF0[D_001D5CAC][i].f0, type), x + 2, Round_00395858((f32)(y + 2)), Round_00395858(30.0f), 0x1C, base.c);
         func_00397230(func_00396D48(D_001D9EF0[D_001D5CAC][i].f0, type), x, Round_00395858((f32)y), Round_00395858(30.0f), 0x1C, colors2);
-        sel = available;
+        last_available = available;
     }
     {
         s32 c = 0x7069C3F0;
 
-        if (sel) {
+        if (last_available) {
             if (D_001D5DA8 & 0x10) {
                 c = 0x80FFFFFF;
             }
@@ -232,21 +231,21 @@ s32 func_00395858(Hud_00395858 *self) {
     }
     func_00397230(func_00396D48(0xED47, 0), D_001D5D88 + 2, Round_00395858((f32)(D_001D5D8C + 2)), Round_00395858(30.0f), 0x1C, base.c);
     func_00397230(func_00396D48(0xED47, 0), D_001D5D88, Round_00395858((f32)D_001D5D8C), Round_00395858(30.0f), 0x1C, frame.c);
-    idx = self->f74;
-    if (found && idx >= 0 && idx < 4) {
-        char *str;
+    selected_slot = self->selected_slot;
+    if (selection_available && selected_slot >= 0 && selected_slot < 4) {
+        char *label;
 
         frame = D_001D5DB0;
-        str = (char *)func_003823D0(frame.c[idx]);
-        if (str != 0 && func_0011B868(str) != 0) {
+        label = (char *)func_003823D0(frame.c[selected_slot]);
+        if (label != 0 && func_0011B868(label) != 0) {
             s32 c1;
             s32 c2;
 
-            f = b * a;
-            c1 = func_0038DFB8(0x0066CCFF, 0x8066CCFF, f);
-            c2 = func_0038DFB8(0, 0x80000000, f);
-            func_00391198(0x83, Round_00395858(287.0f), c2, str, -1);
-            func_00391198(0x81, Round_00395858(285.0f), c1, str, -1);
+            factor = label_fade * panel_fade;
+            c1 = func_0038DFB8(0x0066CCFF, 0x8066CCFF, factor);
+            c2 = func_0038DFB8(0, 0x80000000, factor);
+            func_00391198(0x83, Round_00395858(287.0f), c2, label, -1);
+            func_00391198(0x81, Round_00395858(285.0f), c1, label, -1);
         }
     }
     /* FAKEMATCH: do { } while (0) group, as rac2 src/pal/game/0034F068-menu-g8.c: its loop notes

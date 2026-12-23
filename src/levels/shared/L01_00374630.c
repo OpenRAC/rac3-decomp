@@ -9,20 +9,22 @@ extern f32 func_00382538(void);
 extern f32 func_003824E0(f32, f32);
 extern void func_003D9508(void *, s32, s32, s32, f32, f32, f32);
 
+/* Draws the Rift Inducer's muzzle flash (two flames, sparkles, a glow and a star) until the
+   timer in its pvars (+0x54) has run out. */
 void func_L01_00374630(u8 *obj) {
-    u8 *v = *(u8 **)(obj + 104);
-    u8 *m;
+    u8 *pvars = *(u8 **)(obj + 104);
+    u8 *muzzle_position;
 
-    if (func_0038CAD0(v + 84) != 0) {
+    if (func_0038CAD0(pvars + 84) != 0) {
         return;
     }
     func_L01_003743C8(obj);
     func_L01_003743C8(obj);
-    m = v + 16;
-    func_003D9508(m, 49, 0x3F204090, 1, 0.9f, 0.0f, func_00382538());
-    func_003D9508(m, 49, 0x3F204090, 1, 0.9f, 0.0f, func_00382538());
-    func_003D9508(m, 11, 0x3F204090, 1, 0.9f, 0.08f, 0.0f);
-    func_003D9508(m, 65, 0x3F909090, 1, 1.0f, 0.0f, func_003824E0(30.0f, 60.0f) * 0.017453292f);
+    muzzle_position = pvars + 16;
+    func_003D9508(muzzle_position, 49, 0x3F204090, 1, 0.9f, 0.0f, func_00382538());
+    func_003D9508(muzzle_position, 49, 0x3F204090, 1, 0.9f, 0.0f, func_00382538());
+    func_003D9508(muzzle_position, 11, 0x3F204090, 1, 0.9f, 0.08f, 0.0f);
+    func_003D9508(muzzle_position, 65, 0x3F909090, 1, 1.0f, 0.0f, func_003824E0(30.0f, 60.0f) * 0.017453292f);
 }
 /* localdecomp:end func_L01_00374630 */
 
@@ -86,45 +88,45 @@ extern Hw_374790 D_001A4BE0;
 
 /* rift_spawn: spawn the Rift Inducer's rift (class 0x186B) from the gun */
 M_374790 *func_L01_00374790(void *owner, u128_374790 *pos, u128_374790 *dir, f32 size) {
-    M_374790 *m = (M_374790 *)func_003C24B0(0x186B, 0x700);
-    R_374790 *r;
-    u128_374790 *mpos;
-    u128_374790 col;
+    M_374790 *rift = (M_374790 *)func_003C24B0(0x186B, 0x700);
+    R_374790 *vars;
+    u128_374790 *rift_position;
+    u128_374790 colour;
 
-    if (m != 0) {
-        m->x20 = 0;
-        m->x32 = 0xFF;
-        m->x30 = 0xFF;
-        mpos = &m->pos;
-        r = m->state;
-        m->pos = *pos;
-        *(u128_374790 *)r = *dir;
-        r->owner = owner;
-        r->f30 = func_00382538();
-        r->x34 = 0;
-        func_L01_004C7D98(mpos, &r->pad10);
-        func_0038CF68(&r->pad10, &r->pad10, 0.1f);
-        col = *(u128_374790 *)((u8 *)D_001A4BE0.w[0x25C0 / 4] + 0xD0);
-        r->size = size;
-        r->x4c = 0;
-        r->x54 = 0;
-        r->x5c = 0;
-        r->x78 = 0;
-        r->x7c = 0;
-        r->x80 = 0;
-        r->x64 = -1;
-        r->x70 = 2.25f;
-        r->x74 = 2.25f;
-        r->x6c = -1;
-        r->color = col;
-        r->x8c = func_L01_004C85C8(m, 1.0f, 1.0f, 1.0f, 0);
-        r->f90 = func_003824E0(7.0f, 23.0f);
-        r->x94 = 0;
-        m->x98 = 0;
-        m->flags = (m->flags | 0x41) & 0xEFFF;
-        func_L01_004AA7E8(m, 1);
+    if (rift != 0) {
+        rift->x20 = 0;
+        rift->x32 = 0xFF;
+        rift->x30 = 0xFF;
+        rift_position = &rift->pos;
+        vars = rift->state;
+        rift->pos = *pos;
+        *(u128_374790 *)vars = *dir;
+        vars->owner = owner;
+        vars->f30 = func_00382538();
+        vars->x34 = 0;
+        func_L01_004C7D98(rift_position, &vars->pad10);
+        func_0038CF68(&vars->pad10, &vars->pad10, 0.1f);
+        colour = *(u128_374790 *)((u8 *)D_001A4BE0.w[0x25C0 / 4] + 0xD0);
+        vars->size = size;
+        vars->x4c = 0;
+        vars->x54 = 0;
+        vars->x5c = 0;
+        vars->x78 = 0;
+        vars->x7c = 0;
+        vars->x80 = 0;
+        vars->x64 = -1;
+        vars->x70 = 2.25f;
+        vars->x74 = 2.25f;
+        vars->x6c = -1;
+        vars->color = colour;
+        vars->x8c = func_L01_004C85C8(rift, 1.0f, 1.0f, 1.0f, 0);
+        vars->f90 = func_003824E0(7.0f, 23.0f);
+        vars->x94 = 0;
+        rift->x98 = 0;
+        rift->flags = (rift->flags | 0x41) & 0xEFFF;
+        func_L01_004AA7E8(rift, 1);
     }
-    return m;
+    return rift;
 }
 /* localdecomp:end func_L01_00374790 */
 
@@ -147,37 +149,39 @@ struct S_3738B0 {
 extern S_3738B0 *D_L01_001E10E0;
 extern f32 func_L01_0040E548(f32 *a0, f32 *a1);
 
-void func_L01_00374908(S_3738B0 *a0, S_3738B0 *a1) {
-    S_3738B0m *m;
-    S_3738B0m *q;
-    S_3738B0 **pp;
-    f32 d;
+/* Lets an open rift take an enemy as its target. If another open rift already holds that enemy,
+   it is handed over only when this rift is closer; otherwise nothing changes. */
+void func_L01_00374908(S_3738B0 *rift, S_3738B0 *target) {
+    S_3738B0m *vars;
+    S_3738B0m *other_vars;
+    S_3738B0 **slot;
+    f32 distance;
     s32 i;
 
-    if (a0 == 0 || a1 == 0) {
+    if (rift == 0 || target == 0) {
         return;
     }
-    m = a0->p68;
+    vars = rift->p68;
     for (i = 0; i < 6; i++) {
-        pp = &D_L01_001E10E0 + i;
-        if (*pp == 0) {
+        slot = &D_L01_001E10E0 + i;
+        if (*slot == 0) {
             continue;
         }
-        q = (*pp)->p68;
-        if (q == 0 || q->w54 != a1) {
+        other_vars = (*slot)->p68;
+        if (other_vars == 0 || other_vars->w54 != target) {
             continue;
         }
-        if (m == 0) {
+        if (vars == 0) {
             return;
         }
-        d = func_L01_0040E548(a0->pos, a1->pos);
-        if (d < func_L01_0040E548((*pp)->pos, a1->pos)) {
-            m->w54 = a1;
-            q->w54 = 0;
+        distance = func_L01_0040E548(rift->pos, target->pos);
+        if (distance < func_L01_0040E548((*slot)->pos, target->pos)) {
+            vars->w54 = target;
+            other_vars->w54 = 0;
         }
         return;
     }
-    m->w54 = a1;
+    vars->w54 = target;
 }
 /* localdecomp:end func_L01_00374908 */
 
@@ -304,12 +308,12 @@ extern void func_003C2880(void *);
 void func_L01_003749E8(u8 *self) {
     UpdateState *state = *(UpdateState **)(self + 0x68);
     u8 *target;
-    u8 *entry;
+    u8 *sound_entry;
     vu0_v4 f[13];
     f32 scale;
     s32 ia, ib, ic, id2, ie, if_, ig;
     s32 n, k, k1, k2, id, life, rint;
-    u8 *p, *m, *q, *cls, *pd;
+    u8 *p, *m, *q, *cls, *xp;
     f32 zf;
 
     if (func_L01_004CB2D8()) {
@@ -389,6 +393,8 @@ void func_L01_003749E8(u8 *self) {
             func_L01_004450F0(self, 1, -1);
         }
         return;
+    /* State 1 builds the 24 ray directions, takes one of the six rift slots (closing another
+       rift if all are in use) and moves on to state 2. */
     case 1: {
         for (ia = 0; ia < 24; ia++) {
             state->phase[ia] = func_003824E0(0.01745329424738884f, 0.05235987901687622f);
@@ -410,6 +416,8 @@ void func_L01_003749E8(u8 *self) {
         func_L01_004450F0(self, 2, -1);
         return;
     }
+    /* State 2 is the open rift: it emits smoke, damages what is near it, picks an enemy and
+       draws it in. */
     case 2:
         state->timer++;
         if ((state->target == 0 && state->timer >= 501) ||
@@ -432,7 +440,7 @@ void func_L01_003749E8(u8 *self) {
         *(vu0_q *)&f[1] = *(vu0_q *)(self + 0x10);
         f[1].w = 0.5f;
         if (func_0038DC20(&f[1], 96.0f) > 0) {
-            f32 s20, s23, s22;
+            f32 puff_start_size, puff_end_min, puff_end_max;
             func_L01_00404A10(func_L01_00376490, self);
             for (ib = 0; ib < 4; ib++) {
                 s32 rint;
@@ -467,9 +475,9 @@ void func_L01_003749E8(u8 *self) {
                     p[2] = *D_L01_00221098[23];
                 }
             }
-            s20 = state->scale * 0.800000011920929f;
-            s23 = state->scale * 0.4000000059604645f;
-            s22 = state->scale * 0.6000000238418579f;
+            puff_start_size = state->scale * 0.800000011920929f;
+            puff_end_min = state->scale * 0.4000000059604645f;
+            puff_end_max = state->scale * 0.6000000238418579f;
             func_L01_004C7D98((self + 0x10), &f[4]);
             func_0038CF68(&f[4], &f[4], -5.0f);
             vec_add_ab(&f[5], (self + 0x10), &f[4]);
@@ -507,8 +515,8 @@ void func_L01_003749E8(u8 *self) {
                 life = life + 2;
                 life = life / 6;
                     p = func_L01_004713C8(&f[8], &f[9], life, 0x404040, rint, 0, 0x7F,
-                                          s20 * 210000.0f,
-                                          func_003824E0(s23, s22) * 210000.0f, 0.0f, 6);
+                                          puff_start_size * 210000.0f,
+                                          func_003824E0(puff_end_min, puff_end_max) * 210000.0f, 0.0f, 6);
                     if (p != 0) {
                         p[2] = *D_L01_00221098[23];
                         if (ic == 3) {
@@ -564,8 +572,8 @@ void func_L01_003749E8(u8 *self) {
                 life = life + 2;
                 life = life / 6;
                 p = func_L01_004713C8(&f[7], &f[8], life, 0x404040, rint, 0, 0x7F,
-                                      s20 * 210000.0f,
-                                      func_003824E0(s23, s22) * 210000.0f, 0.0f, 6);
+                                      puff_start_size * 210000.0f,
+                                      func_003824E0(puff_end_min, puff_end_max) * 210000.0f, 0.0f, 6);
                 if (p != 0) {
                     p[2] = *D_L01_00221098[23];
                     if (id2 == 3) {
@@ -637,9 +645,9 @@ void func_L01_003749E8(u8 *self) {
         }
         target = state->target;
         if (target == 0) {
-            s32 count;
-                        count = func_003D4D00((self + 0x10), 1, state->scale + 9.0f, (void *)D_001A4BE0.w[0x25C0 / 4], 0);
-            for (k2 = 0; k2 < count; k2++) {
+            s32 found;
+                        found = func_003D4D00((self + 0x10), 1, state->scale + 9.0f, (void *)D_001A4BE0.w[0x25C0 / 4], 0);
+            for (k2 = 0; k2 < found; k2++) {
                 u8 *m;
                 u8 *cls;
                 s32 id, cc;
@@ -700,9 +708,9 @@ void func_L01_003749E8(u8 *self) {
                     continue;
                 }
                 {
-                    u8 **list0 = func_L01_00448FB8(D_L01_001EEA80[k2]);
-                    if (list0 != 0) {
-                        u8 **list = list0;
+                    u8 **joint_list = func_L01_00448FB8(D_L01_001EEA80[k2]);
+                    if (joint_list != 0) {
+                        u8 **list = joint_list;
                         for (ie = 0; ie < 4; ie++, list++) {
                             if (*list != 0) {
                                 u8 *r = func_00382348(*list);
@@ -730,25 +738,27 @@ void func_L01_003749E8(u8 *self) {
             return;
         }
         {
-        u8 *qt = func_00382348(target);
-        if (qt == 0) {
+        u8 *target_record = func_00382348(target);
+        if (target_record == 0) {
             state->target = 0;
             return;
         }
-        if (qt[0x2E] != 0) {
+        if (target_record[0x2E] != 0) {
             state->target = 0;
             return;
         }
         }
+        /* The held enemy and up to four mobys listed with it are pulled toward the rift while
+           spinning and shrinking. */
         *(u16 *)(state->target + 0x34) |= 2;
         func_L01_00448340(state->target + 0x10, (self + 0x10), state->pad58,
                           state->f90 * state->scale * 1.5f * 0.0004000000189989805f,
                           state->f90 * state->scale * 1.5f * 0.0004000000189989805f,
                           state->f90 * state->scale * 1.5f * 0.020000001415610313f);
         {
-        u8 **tbl0 = func_L01_00448FB8(state->target);
-        if (tbl0 != 0) {
-            u8 **tbl = tbl0;
+        u8 **joint_mobys = func_L01_00448FB8(state->target);
+        if (joint_mobys != 0) {
+            u8 **tbl = joint_mobys;
             for (if_ = 0; if_ < 4; if_++, tbl++) {
                 if (*tbl != 0) {
                     func_L01_00448340(*tbl + 0x10, (self + 0x10), state->pad98,
@@ -782,14 +792,14 @@ void func_L01_003749E8(u8 *self) {
             if (D_L01_001D7BE0 < 0x29) {
                 if (D_L01_001D7BE0 != 9) {
                     n = func_L01_00444350();
-                    pd = D_00142DE0;
-                    *(s32 *)(pd + 0x17C) += n;
+                    xp = D_00142DE0;
+                    *(s32 *)(xp + 0x17C) += n;
                 }
             } else {
                 if (D_L01_001D7BE0 != 9) {
-                    u8 *pd2;
-                    pd2 = D_00142DE0;
-                    *(s32 *)(pd2 + 0x17C) += *(u16 *)(state->target + 0xB6);
+                    u8 *xp_high;
+                    xp_high = D_00142DE0;
+                    *(s32 *)(xp_high + 0x17C) += *(u16 *)(state->target + 0xB6);
                 }
             }
             func_003A52A0(2, 0, self);
@@ -815,14 +825,14 @@ void func_L01_003749E8(u8 *self) {
         }
         return;
     case 3: {
-        u8 *tg3 = state->target;
-        if (tg3 != 0) {
-            if (2500.0f < func_L01_0040E548((f32 *)(tg3 + 0x10), (f32 *)((self + 0x10)))) {
+        u8 *held_target = state->target;
+        if (held_target != 0) {
+            if (2500.0f < func_L01_0040E548((f32 *)(held_target + 0x10), (f32 *)((self + 0x10)))) {
                 *(u16 *)(state->target + 0x34) &= 0xFFFD;
                 {
-                u8 *t3 = func_00382348(state->target);
-                if (t3 != 0) {
-                    t3[0x2E] = 1;
+                u8 *held_record = func_00382348(state->target);
+                if (held_record != 0) {
+                    held_record[0x2E] = 1;
                 }
                 }
             } else {
@@ -858,8 +868,8 @@ void func_L01_003749E8(u8 *self) {
     }
 
     if (state->entry != -1) {
-        entry = D_001A30B0 + state->entry * 0x80;
-        if (*(u8 **)(entry + 0xDC) == self && entry[0xD0] != 0) {
+        sound_entry = D_001A30B0 + state->entry * 0x80;
+        if (*(u8 **)(sound_entry + 0xDC) == self && sound_entry[0xD0] != 0) {
             func_003A4F28(state->entry);
         }
     }

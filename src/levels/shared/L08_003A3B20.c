@@ -37,6 +37,9 @@ extern void func_L01_00451DF8(void *moby, void *p, s32 a, s32 b, f32 f);
 extern f32 func_L01_0040E548(void *a, void *b);
 extern void func_L01_004472C0(void *moby);
 
+/* Ticks two timers and a frame counter, drives a joint scale layer and, while the moby is drawn
+   and within 32 units of the point at D_L08_001E1D40 (probably the camera), probes the ground
+   under it. */
 void func_L08_003A3B20(Moby_3A1DD8 *moby) {
     u8 *pvars = *(u8 **)((u8 *)moby + 104);
     func_0038CAD0(pvars + 780);

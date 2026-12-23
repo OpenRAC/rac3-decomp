@@ -17,6 +17,9 @@ extern unsigned char D_00142693[];
 __asm__(".extern D_00142693, 16");
 int func_L01_0041A4F0(void);
 
+/* Recomputes the unlocked flag of every row of a menu table from the row's kind: a game bit, a
+   list of game bits that must all be set, or D_00142693; challenge mode unlocks most rows. The
+   row with text 0x1C3 is always unlocked. */
 void func_L13_0047BC90(void) {
     int i;
     int j;

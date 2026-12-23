@@ -45,18 +45,21 @@ extern s32 D_001D9F48_f;
 extern void func_13B0C8_f();
 extern void func_00397CC0_f();
 typedef struct { u8 pad[0x10]; s32 a; u16 b; u8 pad2[0x1A]; } S_3934E8_f;
+/* Builds a two-entry argument list (a buffer, and a copy of the 6 bytes at D_001D5F00 that
+   func_13B0C8 extends from offset 5) and hands it with the path D_001D5EE8 to func_00397CC0,
+   probably to launch another executable. Both arguments are unused. */
 void func_00397D48(s32 x, s32 y) {
-    S_3934E8_f s;
-    s32 *p;
-    s32 *q;
-    p = D_001D5EE8_f;
-    q = &s.a;
-    D_001D9F4C_f = (s32)q;
-    s.a = D_001D5F00_f[0];
-    s.b = ((u16 *)D_001D5F00_f)[2];
-    D_001D9F48_f = (s32)&s;
-    func_13B0C8_f((u8 *)q + 5);
-    func_00397CC0_f(p, 2, &D_001D9F48_f);
+    S_3934E8_f arg_buffer;
+    s32 *path;
+    s32 *second_arg;
+    path = D_001D5EE8_f;
+    second_arg = &arg_buffer.a;
+    D_001D9F4C_f = (s32)second_arg;
+    arg_buffer.a = D_001D5F00_f[0];
+    arg_buffer.b = ((u16 *)D_001D5F00_f)[2];
+    D_001D9F48_f = (s32)&arg_buffer;
+    func_13B0C8_f((u8 *)second_arg + 5);
+    func_00397CC0_f(path, 2, &D_001D9F48_f);
 }
 /* localdecomp:end func_00397D48 */
 
@@ -66,6 +69,7 @@ LINKER_REMNANT("asm/remnants", func_00397DB0);
 extern void func_00123C90(void);
 extern void func_00123C20(void);
 
+/* Calls func_00123C90 and then func_00123C20. */
 void func_00397DD0(void) {
     func_00123C90();
     func_00123C20();
@@ -77,22 +81,25 @@ extern s32 func_11F1E0();
 extern s32 func_11F1C0();
 extern s32 func_001240E0();
 extern void func_00397DD0_00397DF8(void);
-s32 func_00397DF8(s32 a, s32 b, s32 c, s32 d, s32 e) {
-    s32 s[4];
-    s32 h;
-    s32 r;
-    r = -1;
-    s[0] = a;
-    s[1] = c;
-    s[2] = b;
-    s[3] = 0;
-    h = func_11F1E0(s, 1);
-    if (h != 0) {
-        do {} while (func_11F1C0(h) >= 0);
-        r = func_001240E0(c, d, e);
+/* Copies size bytes from src to iop_address over SIF DMA, waits for the transfer, then calls
+   func_001240E0(iop_address, d, e), probably to load an IOP module from that buffer. Returns
+   that call's result, or -1 if the DMA could not be queued. */
+s32 func_00397DF8(s32 src, s32 size, s32 iop_address, s32 d, s32 e) {
+    s32 transfer[4];
+    s32 dma_id;
+    s32 result;
+    result = -1;
+    transfer[0] = src;
+    transfer[1] = iop_address;
+    transfer[2] = size;
+    transfer[3] = 0;
+    dma_id = func_11F1E0(transfer, 1);
+    if (dma_id != 0) {
+        do {} while (func_11F1C0(dma_id) >= 0);
+        result = func_001240E0(iop_address, d, e);
     }
     func_00397DD0_00397DF8();
-    return r;
+    return result;
 }
 /* localdecomp:end func_00397DF8 */
 
@@ -112,38 +119,41 @@ extern u8 D_01FFC000[];
 extern u32 D_001DA058;
 __asm__(".extern D_001DA058, 16");
 extern s32 func_0011A264(s32, s32, s32);
+/* Fills the table of memory region addresses: the areas after the program image (two level-sized
+   buffers and a 1 MiB block) and the reservations counted down from the top of memory. */
 void func_00397EA8(void) {
-    u32 *s = (u32 *)D_00227580_00397EA8;
-    u32 c;
-    func_0011A264((s32)s, 0, 0xA0);
-    c = (u32)D_01FFC000;
-    s[0] = 0;
-    s[1] = 0x100000;
-    s[2] = (u32)D_3F33BF & 0xFFFFF000;
-    s[3] = s[2];
-    s[4] = s[3] + D_001DA058;
-    s[5] = s[4] + D_001DA058;
-    s[6] = s[5] + 0x100000;
-    s[0x22] = (u32)D_01FF8000;
-    s[0x21] = s[0x22] - 0x40000;
-    s[0x20] = s[0x21] - 0x64000;
-    s[0x1F] = s[0x20];
-    s[0x1E] = s[0x1F] - 0x2C000;
-    s[0x1D] = s[0x1E] - 0x8000;
-    s[0x1C] = s[0x1D] - 0x14000;
-    s[0x1A] = s[6];
-    s[0x23] = c;
-    s[0x1B] = s[0x1C];
-    s[0x24] = 0x7000000;
-    s[0x25] = 0x7100000;
-    s[0x26] = 0x7180000;
-    s[0x27] = 0x7200000;
+    u32 *slots = (u32 *)D_00227580_00397EA8;
+    u32 high_end;
+    func_0011A264((s32)slots, 0, 0xA0);
+    high_end = (u32)D_01FFC000;
+    slots[0] = 0;
+    slots[1] = 0x100000;
+    slots[2] = (u32)D_3F33BF & 0xFFFFF000;
+    slots[3] = slots[2];
+    slots[4] = slots[3] + D_001DA058;
+    slots[5] = slots[4] + D_001DA058;
+    slots[6] = slots[5] + 0x100000;
+    slots[0x22] = (u32)D_01FF8000;
+    slots[0x21] = slots[0x22] - 0x40000;
+    slots[0x20] = slots[0x21] - 0x64000;
+    slots[0x1F] = slots[0x20];
+    slots[0x1E] = slots[0x1F] - 0x2C000;
+    slots[0x1D] = slots[0x1E] - 0x8000;
+    slots[0x1C] = slots[0x1D] - 0x14000;
+    slots[0x1A] = slots[6];
+    slots[0x23] = high_end;
+    slots[0x1B] = slots[0x1C];
+    slots[0x24] = 0x7000000;
+    slots[0x25] = 0x7100000;
+    slots[0x26] = 0x7180000;
+    slots[0x27] = 0x7200000;
 }
 /* localdecomp:end func_00397EA8 */
 
 /* localdecomp:start func_00397FC8 */
 extern void func_12BD50(s32);
 
+/* Calls func_12BD50 with 2. */
 void func_00397FC8(void) {
 	func_12BD50(2);
 }
@@ -176,6 +186,9 @@ __asm__(".extern D_001D4B64, 16");
 __asm__(".extern D_001D4B60, 16");
 __asm__(".extern D_001D4B90, 16");
 __asm__(".extern D_001D4BA0, 16");
+/* One-time startup: resets DMA and video, reboots the IOP and loads its modules, reads the disc
+   table of contents and the first data from disc, sets up memory and GS areas, and takes the
+   language and display aspect from the console settings. */
 void func_00397FE8(void)
 {
     extern void func_0012A950(void);
@@ -225,12 +238,12 @@ void func_00397FE8(void)
     extern void func_003822C8(void);
     extern s32 func_00398470(s32);
     extern void *func_00392A38();
-    u32 work[512];
+    u32 work_buffer[512];
     u32 sentinel;
-    Img_00397FE8 *image;
-    u8 *heap;
-    s32 result;
-    s32 savedHeap;
+    Img_00397FE8 *image_header;
+    u8 *load_buffer;
+    s32 iop_address;
+    s32 armor_heap;
     func_0012A950();
     func_0012D678(1);
     if (!D_001D551D) { D_001D5520=0; D_00143950.mode=0; }
@@ -245,26 +258,26 @@ void func_00397FE8(void)
     while (!func_001242B8()) {}
     func_00121FE8(0); func_00124920(); func_00123B10(); func_00124970();
     func_00123EA0(); func_0012B300(0); func_0012B800(0); func_00397FC8(); func_001233F8();
-    func_0013D290(1000, 1, &work);
+    func_0013D290(1000, 1, &work_buffer);
     func_0011F0A0(0);
     D_00143950.state=1;
-    func_0039C078(&work);
+    func_0039C078(&work_buffer);
     func_003A8F90((u32)D_0010F1A0);
     func_0013D2E0(D_01FEBEF8);
-    heap=D_01FF8000-(D_00160C40.sectors<<11);
-    func_0013D290(D_00160C40.offset+D_00160C40.base, D_00160C40.sectors, heap);
+    load_buffer=D_01FF8000-(D_00160C40.sectors<<11);
+    func_0013D290(D_00160C40.offset+D_00160C40.base, D_00160C40.sectors, load_buffer);
     func_0011F0A0(0);
-    image=(Img_00397FE8 *)IMAGE_HEADER_ADDRESS;
-    func_003A0760(heap, (u32)image);
-    result=func_00123B98(0,0x78000,0);
+    image_header=(Img_00397FE8 *)IMAGE_HEADER_ADDRESS;
+    func_003A0760(load_buffer, (u32)image_header);
+    iop_address=func_00123B98(0,0x78000,0);
     sentinel=0x8012FC00;
-    func_00397DF8(image->off+(s32)image,image->size,result,0x51,(s32)&sentinel-1);
+    func_00397DF8(image_header->off+(s32)image_header,image_header->size,iop_address,0x51,(s32)&sentinel-1);
     func_003A8500(); func_0012B800(0); func_003A2BC0();
-    savedHeap=((Heap_00397FE8 *)D_00227580_00397EA8)->heap;
+    armor_heap=((Heap_00397FE8 *)D_00227580_00397EA8)->heap;
     D_001A1ED0.a=0;
     D_001A1ED0.b=0x60000; D_001A1ED0.c=0x70000; D_001A1ED0.d=0xB0000;
     D_001A1ED0.e=0xF0000; D_001A1ED0.f=0x160000; D_001A1ED0.g=0x1D0000; D_001A1ED0.h=0x1E0000;
-    D_001D4B64=savedHeap;
+    D_001D4B64=armor_heap;
     D_001D4B60=-1; D_001D4B90=-1; D_001D4BA0=-1;
     D_0016C580.b=-1; D_0016C580.a=-1;
     func_0012B800(0); func_0039E688(); func_00387268(); func_003873C0(); func_003A9108();
@@ -286,9 +299,9 @@ void func_00397FE8(void)
         }
     }
     func_0038CB78(D_002276C0,0x80808080,0x100);
-    func_0012C9A0(&work,0x3FFB,1,0,0,0,8,8);
+    func_0012C9A0(&work_buffer,0x3FFB,1,0,0,0,8,8);
     func_0011F0A0(0);
-    func_0012CCC8(&work,D_002276C0);
+    func_0012CCC8(&work_buffer,D_002276C0);
     func_0012A9F0(0,0); func_003822C8(); func_00398470(0);
     *(volatile u32 *)0x10000810 = 0x82;
     *(volatile u32 *)0x10000800 = 0;
@@ -299,9 +312,10 @@ void func_00397FE8(void)
 
 /* localdecomp:start func_00398470 */
 extern void func_0038E0E8();
-s32 func_00398470(s32 p) {
-    func_0038E0E8(p);
-    return p;
+/* Calls func_0038E0E8 with p and returns p unchanged. */
+s32 func_00398470(s32 value) {
+    func_0038E0E8(value);
+    return value;
 }
 /* localdecomp:end func_00398470 */
 
@@ -313,29 +327,31 @@ extern s32 D_001DA5D4;
 extern void func_0038CC88();
 /* localdecomp:start func_00398498 */
 #include "vu0.h"
-/* from boot_elf's func_00398878 (src/boot_elf/text/398190.c), its twin */
-void func_00398498(s32 *hdr, s32 base, s32 *src, s32 n) {
-    s32 *list = hdr + 4;
-    s32 cnt = hdr[0];
-    s32 off = hdr[2];
-    s32 size = hdr[3];
+/* Copies the data block of header to a fixed buffer, turning its directory of offsets into
+   pointers (zero means the start of the buffer). Then converts count four-word entries of source
+   into pairs of packed addresses relative to base. Twin of func_00398878 in boot_elf. */
+void func_00398498(s32 *header, s32 base, s32 *source, s32 count) {
+    s32 *offsets = header + 4;
+    s32 entry_count = header[0];
+    s32 data_offset = header[2];
+    s32 data_size = header[3];
     s32 i;
-    for (i = 0; i < cnt; i++, list++) {
-        s32 v = *list;
-        if (v == 0) D_002FCE98[i] = (s32)D_002FD0F0;
-        else D_002FCE98[i] = v - (off - (s32)D_002FD0F0);
+    for (i = 0; i < entry_count; i++, offsets++) {
+        s32 offset = *offsets;
+        if (offset == 0) D_002FCE98[i] = (s32)D_002FD0F0;
+        else D_002FCE98[i] = offset - (data_offset - (s32)D_002FD0F0);
     }
-    func_0038CC88(D_002FD0F0, (u8 *)hdr + off, size);
-    for (D_001DA5D4 = 0; D_001DA5D4 < n; D_001DA5D4++) {
-        s32 a = *src++;
-        s32 b = *src++;
-        s32 c = *src++;
-        s32 d = *src++;
-        s32 e;
-        e = plzcw_asm(d);
-        e = 30 - e;
-        D_002FC840[D_001DA5D4].a = ((base + a) << 4) + b;
-        D_002FC840[D_001DA5D4].b = ((base + c) << 4) + e;
+    func_0038CC88(D_002FD0F0, (u8 *)header + data_offset, data_size);
+    for (D_001DA5D4 = 0; D_001DA5D4 < count; D_001DA5D4++) {
+        s32 first_page = *source++;
+        s32 low_bits = *source++;
+        s32 second_page = *source++;
+        s32 extent = *source++;
+        s32 log_extent;
+        log_extent = plzcw_asm(extent);
+        log_extent = 30 - log_extent;
+        D_002FC840[D_001DA5D4].a = ((base + first_page) << 4) + low_bits;
+        D_002FC840[D_001DA5D4].b = ((base + second_page) << 4) + log_extent;
     }
 }
 /* localdecomp:end func_00398498 */
@@ -347,44 +363,46 @@ typedef struct { s16 h0; s16 h2; s16 h4; u8 p6[0x1A]; s32 f20; } F_393878;
 typedef struct { u8 p0[4]; s16 h4; s16 h6; u8 p8[4]; s16 hC; u8 pE[2]; s32 f10; s32 f14; s32 f18; s32 f1C; s32 f20[1]; } H_393878;
 extern H_393878 *D_001DA5F0;
 /* localdecomp:start func_00398668 */
-/* from the boot_elf twin func_00398A48 (src/boot_elf/text/398A48.c); types from 397D48.c */
-void func_00398668(H_393878 *p) {
-    H_393878 *q;
-    s32 i, k;
-    D_001DA5F0 = p;
-    p->h4 = 1;
-    p->f10 += (s32)p;
-    p->f14 += (s32)p;
-    p->f18 += (s32)p;
-    if (p->f1C) p->f1C += (s32)p;
-    q = D_001DA5F0;
+/* Prepares a loaded sky: turns its offsets into pointers, rewrites each 16-byte texture entry
+   (two words shifted down by 4, then the log2 of two sizes) with its cached TEX0 cleared, and
+   relocates every layer and the layer's batches. Twin of func_00398A48 in boot_elf. */
+void func_00398668(H_393878 *sky) {
+    H_393878 *loaded;
+    s32 tex_index, layer_index;
+    D_001DA5F0 = sky;
+    sky->h4 = 1;
+    sky->f10 += (s32)sky;
+    sky->f14 += (s32)sky;
+    sky->f18 += (s32)sky;
+    if (sky->f1C) sky->f1C += (s32)sky;
+    loaded = D_001DA5F0;
     {
-        s32 *src = (s32 *)q->f10;
-        for (i = 0; i < q->hC; i++) {
+        s32 *src = (s32 *)loaded->f10;
+        for (tex_index = 0; tex_index < loaded->hC; tex_index++) {
             s32 a = *src++ >> 4;
             s32 b = *src++ >> 4;
             s32 c, d;
             c = 30 - plzcw_asm(*src++);
             d = 30 - plzcw_asm(*src++);
-            ((E_393878 *)q->f10)[i].hA = a;
-            ((E_393878 *)q->f10)[i].h8 = b;
-            ((E_393878 *)q->f10)[i].hC = c;
-            ((E_393878 *)q->f10)[i].hE = d;
-            ((E_393878 *)q->f10)[i].z = 0;
+            ((E_393878 *)loaded->f10)[tex_index].hA = a;
+            ((E_393878 *)loaded->f10)[tex_index].h8 = b;
+            ((E_393878 *)loaded->f10)[tex_index].hC = c;
+            ((E_393878 *)loaded->f10)[tex_index].hE = d;
+            ((E_393878 *)loaded->f10)[tex_index].z = 0;
         }
     }
-    for (k = 0; k < D_001DA5F0->h6; k++) {
-        F_393878 *e = (F_393878 *)(D_001DA5F0->f20[k] + (s32)p);
-        s32 j;
-        if (!(e->h2 & 1)) {
-            if (e->h4) {
-                e->h2 = e->h4;
-                e->h4 = 0;
+    for (layer_index = 0; layer_index < D_001DA5F0->h6; layer_index++) {
+        F_393878 *layer = (F_393878 *)(D_001DA5F0->f20[layer_index] + (s32)sky);
+        s32 batch;
+        if (!(layer->h2 & 1)) {
+            if (layer->h4) {
+                layer->h2 = layer->h4;
+                layer->h4 = 0;
             }
         }
-        D_001DA5F0->f20[k] = (s32)e;
-        for (j = 0; j < e->h0; j++) {
-            ((F_393878 *)((u8 *)e + j * 0x20))->f20 += (s32)p;
+        D_001DA5F0->f20[layer_index] = (s32)layer;
+        for (batch = 0; batch < layer->h0; batch++) {
+            ((F_393878 *)((u8 *)layer + batch * 0x20))->f20 += (s32)sky;
         }
     }
 }
@@ -410,55 +428,58 @@ extern s32 func_12A9F0(s32, s32);
 typedef struct { s32 x0; u8 *buf; s32 count; s32 xC; unsigned long regs[1]; } G_00398808;
 extern G_00398808 D_001D4B60_00398808 __attribute__((section(".sdata")));
 extern void func_003A92F0(s32);
-void func_00398808(s32 n0) {
-    s32 n;
+/* Loads an armor: reads its textures from disc into the armor buffer, sends each one's palette
+   and pixels to the GS and records its TEX0 value, then reads the armor's model over them. A
+   positive func_00381CB0 (the worn skin) overrides the armor asked for. */
+void func_00398808(s32 requested_armor) {
+    s32 armor;
     u8 buf[0x60];
-    u8 *p;
-    s32 *list;
-    S_160C40_00393A18 *b;
-    S_1A1ED0_00393A18 *r;
-    s32 i, a, c;
+    u8 *buffer;
+    s32 *texture_offset;
+    S_160C40_00393A18 *disc_toc;
+    S_1A1ED0_00393A18 *vram;
+    s32 tex_index, tex_addr, clut_addr;
     func_003A92F0(1);
-    n = n0;
-    p = D_001D4B60_00398808.buf;
+    armor = requested_armor;
+    buffer = D_001D4B60_00398808.buf;
     func_003A2750(1);
-    if (func_00381CB0() > 0) n = func_00381CB0();
-    b = &D_160C40_00398808;
-    func_003A26F0((s32)p, b->e[n].c + b->x1EB4, b->e[n].d);
-    list = (s32 *)(p + 4);
-    r = &D_1A1ED0_00398808;
-    c = r->x24;
-    a = r->x10;
-    D_001D4B60_00398808.count = *(s32 *)p;
-    for (i = 0; i < D_001D4B60_00398808.count; i++) {
+    if (func_00381CB0() > 0) armor = func_00381CB0();
+    disc_toc = &D_160C40_00398808;
+    func_003A26F0((s32)buffer, disc_toc->e[armor].c + disc_toc->x1EB4, disc_toc->e[armor].d);
+    texture_offset = (s32 *)(buffer + 4);
+    vram = &D_1A1ED0_00398808;
+    clut_addr = vram->x24;
+    tex_addr = vram->x10;
+    D_001D4B60_00398808.count = *(s32 *)buffer;
+    for (tex_index = 0; tex_index < D_001D4B60_00398808.count; tex_index++) {
         {
-            s32 tbp = a >> 8;
-            u8 *q = p + *list;
-            u8 *q20 = q + 0x20;
-            s32 cbp, w, h, k, lz;
-            func_12C9A0(buf, tbp, 1, 0, 0, 0, 0x10, 0x10);
-            cbp = c >> 8;
-            a += 0x400;
+            s32 tex_block = tex_addr >> 8;
+            u8 *image = buffer + *texture_offset;
+            u8 *q20 = image + 0x20;
+            s32 clut_block, width, buffer_width, width_log2, lz;
+            func_12C9A0(buf, tex_block, 1, 0, 0, 0, 0x10, 0x10);
+            clut_block = clut_addr >> 8;
+            tex_addr += 0x400;
             func_11F0A0(0);
-            list++;
+            texture_offset++;
             func_12CCC8(buf, q20);
             func_12A9F0(0, 0);
-            w = *(s32 *)(q + 8);
-            lz = plzcw_asm(w);
-            k = 30 - lz;
-            h = w >> 6;
-            if (h <= 0) h = 1;
-            func_12C9A0(buf, cbp, h, 0x1B, 0, 0, ((T_00393A18 *)q)->h8, ((T_00393A18 *)q)->hC);
+            width = *(s32 *)(image + 8);
+            lz = plzcw_asm(width);
+            width_log2 = 30 - lz;
+            buffer_width = width >> 6;
+            if (buffer_width <= 0) buffer_width = 1;
+            func_12C9A0(buf, clut_block, buffer_width, 0x1B, 0, 0, ((T_00393A18 *)image)->h8, ((T_00393A18 *)image)->hC);
             func_11F0A0(0);
-            func_12CCC8(buf, q + 0x420);
+            func_12CCC8(buf, image + 0x420);
             func_12A9F0(0, 0);
-            D_001D4B60_00398808.regs[i] = (unsigned long)cbp | ((unsigned long)h << 14) | ((unsigned long)0x1B << 20)
-                | ((unsigned long)k << 26) | ((unsigned long)k << 30) | ((unsigned long)1 << 34)
-                | ((unsigned long)tbp << 37) | ((unsigned long)4 << 61);
-            c += *(s32 *)(q + 8) * *(s32 *)(q + 0xC) * 4;
+            D_001D4B60_00398808.regs[tex_index] = (unsigned long)clut_block | ((unsigned long)buffer_width << 14) | ((unsigned long)0x1B << 20)
+                | ((unsigned long)width_log2 << 26) | ((unsigned long)width_log2 << 30) | ((unsigned long)1 << 34)
+                | ((unsigned long)tex_block << 37) | ((unsigned long)4 << 61);
+            clut_addr += *(s32 *)(image + 8) * *(s32 *)(image + 0xC) * 4;
         }
     }
-    func_003A26F0((s32)p, D_160C40_00398808.e[n].a + D_160C40_00398808.x1EB4, D_160C40_00398808.e[n].b);
+    func_003A26F0((s32)buffer, D_160C40_00398808.e[armor].a + D_160C40_00398808.x1EB4, D_160C40_00398808.e[armor].b);
 }
 /* localdecomp:end func_00398808 */
 
@@ -493,14 +514,17 @@ extern void func_00399928_f();
 extern void func_0038CB78_f();
 extern s32 func_00381CB0_ff();
 extern void func_0038CD28_f();
-void func_00398A88(s32 a) {
-    s32 i, n;
+/* Installs the loaded armor: copies its textures' TEX0 values into the preset texture table,
+   relocates the model, sets up class 0's texture remap and copies the armor's D_00337480 block
+   in front of the class's data at +0x14. */
+void func_00398A88(s32 armor) {
+    s32 tex_index, texture_count;
     S_393C98_f *p;
-    n = D_001D4B68_f;
-    for (i = 0; i < n; i++) {
-        D_0022CAD0_f[i * 3] = D_001D4B70_f[i];
-        D_0022CAD0_f[i * 3 + 1] = 0xFFA0000000E0;
-        D_0022CAD0_f[i * 3 + 2] = 0x40000400004000;
+    texture_count = D_001D4B68_f;
+    for (tex_index = 0; tex_index < texture_count; tex_index++) {
+        D_0022CAD0_f[tex_index * 3] = D_001D4B70_f[tex_index];
+        D_0022CAD0_f[tex_index * 3 + 1] = 0xFFA0000000E0;
+        D_0022CAD0_f[tex_index * 3 + 2] = 0x40000400004000;
     }
     func_00399928_f(D_001D4B64_f, 0, &D_001D5F40_f);
     D_002DDC30_f[0] = 0xFFFC0000;
@@ -509,9 +533,9 @@ void func_00398A88(s32 a) {
         S_393C98_f *p1 = ((S_393C98_f **)D_002DA740_f)[0];
         p1->f9 = p1->f8;
     }
-    if (func_00381CB0_ff() > 0) a = func_00381CB0_ff();
+    if (func_00381CB0_ff() > 0) armor = func_00381CB0_ff();
     p = ((S_393C98_f **)D_002DA740_f)[0];
-    func_0038CD28_f(p->f14 - (p->fF << 4), D_00337480_f[a].a, D_00337480_f[a].b);
+    func_0038CD28_f(p->f14 - (p->fF << 4), D_00337480_f[armor].a, D_00337480_f[armor].b);
 }
 /* localdecomp:end func_00398A88 */
 
@@ -552,18 +576,20 @@ extern void func_003A92F0(s32);
 extern s32 func_003A26F0(s32, s32, s32);
 extern void func_00399A48(s32, s32, void *, s32);
 
-void func_00398BB8(s32 n) {
-    SelectTable *b;
-    s32 h;
-    D_0016C580_00398BB8.f18 = n;
+/* Loads ship hull n: reads its moby class from disc, gives it the current paint's TEX0 as its
+   preset texture and relocates it. The number is kept in D_0016C580. */
+void func_00398BB8(s32 hull) {
+    SelectTable *disc_toc;
+    s32 buffer;
+    D_0016C580_00398BB8.f18 = hull;
     func_003A92F0(1);
-    b = &D_00160C40_00398BB8;
-    h = D_002275F0[0];
-    func_003A26F0(h, b->e[n].a + b->base, b->e[n].b);
+    disc_toc = &D_00160C40_00398BB8;
+    buffer = D_002275F0[0];
+    func_003A26F0(buffer, disc_toc->e[hull].a + disc_toc->base, disc_toc->e[hull].b);
     D_0022CAD0[0] = D_0016C580_00398BB8.f38;
     D_0022CAD0[1] = 0xFFA0000000E0;
     D_0022CAD0[2] = 0x40000400004000;
-    func_00399A48(h, 0, &D_001D5F30, -1);
+    func_00399A48(buffer, 0, &D_001D5F30, -1);
 }
 /* localdecomp:end func_00398BB8 */
 
@@ -588,38 +614,40 @@ extern s32 func_12A9F0(s32, s32);
 /* MATCH */
 __asm__(".extern D_001DA05C, 16");
 extern s32 D_001DA05C;
-void func_00398C80(s32 n) {
+/* Loads ship paint job n: reads the image from disc into the spare buffer, sends its palette and
+   pixels to the paint's GS slot and keeps its TEX0 value. The number is kept in D_0016C580. */
+void func_00398C80(s32 paint_job) {
     u8 buf[0x60];
-    S_16C580_00393E90 *g = &D_16C580_00398C80;
-    S_160C40_00393E90 *b;
-    S_1A1ED0_00393E90 *r;
-    u8 *t;
-    u8 *q;
-    s32 w, h, k, lz;
-    g->x30 = n;
+    S_16C580_00393E90 *ship = &D_16C580_00398C80;
+    S_160C40_00393E90 *disc_toc;
+    S_1A1ED0_00393E90 *vram;
+    u8 *buffer;
+    u8 *pixels;
+    s32 width, buffer_width, width_log2, lz;
+    ship->x30 = paint_job;
     func_003A92F0(1);
-    t = (u8 *)D_001DA048[1 - D_001DA05C];
+    buffer = (u8 *)D_001DA048[1 - D_001DA05C];
     func_003A2750(1);
-    b = &D_160C40_00398C80;
-    q = t + 0x20;
-    func_003A26F0((s32)t, b->e[n].a + b->f1284, b->e[n].b);
-    r = &D_1A1ED0_00398C80;
-    func_12C9A0(buf, r->x18 >> 8, 1, 0, 0, 0, 0x10, 0x10);
+    disc_toc = &D_160C40_00398C80;
+    pixels = buffer + 0x20;
+    func_003A26F0((s32)buffer, disc_toc->e[paint_job].a + disc_toc->f1284, disc_toc->e[paint_job].b);
+    vram = &D_1A1ED0_00398C80;
+    func_12C9A0(buf, vram->x18 >> 8, 1, 0, 0, 0, 0x10, 0x10);
     func_11F0A0(0);
-    func_12CCC8(buf, q);
+    func_12CCC8(buf, pixels);
     func_12A9F0(0, 0);
-    w = *(s32 *)(t + 8);
-    lz = plzcw_asm(w);
-    k = 30 - lz;
-    h = w >> 6;
-    if (h <= 0) h = 1;
-    func_12C9A0(buf, r->x2C >> 8, h, 0x1B, 0, 0, ((T_00393E90 *)t)->h8, ((T_00393E90 *)t)->hC);
+    width = *(s32 *)(buffer + 8);
+    lz = plzcw_asm(width);
+    width_log2 = 30 - lz;
+    buffer_width = width >> 6;
+    if (buffer_width <= 0) buffer_width = 1;
+    func_12C9A0(buf, vram->x2C >> 8, buffer_width, 0x1B, 0, 0, ((T_00393E90 *)buffer)->h8, ((T_00393E90 *)buffer)->hC);
     func_11F0A0(0);
-    func_12CCC8(buf, t + 0x420);
+    func_12CCC8(buf, buffer + 0x420);
     func_12A9F0(0, 0);
-    g->x38 = (unsigned long)(r->x2C >> 8) | ((unsigned long)h << 14) | ((unsigned long)0x1B << 20)
-           | ((unsigned long)k << 26) | ((unsigned long)k << 30) | ((unsigned long)1 << 34)
-           | ((unsigned long)(r->x18 >> 8) << 37) | ((unsigned long)4 << 61);
+    ship->x38 = (unsigned long)(vram->x2C >> 8) | ((unsigned long)buffer_width << 14) | ((unsigned long)0x1B << 20)
+           | ((unsigned long)width_log2 << 26) | ((unsigned long)width_log2 << 30) | ((unsigned long)1 << 34)
+           | ((unsigned long)(vram->x18 >> 8) << 37) | ((unsigned long)4 << 61);
 }
 /* localdecomp:end func_00398C80 */
 

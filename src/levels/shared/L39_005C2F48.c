@@ -10,9 +10,10 @@ typedef struct {
     s32 arr[7];
 } T_5C0F08;
 extern T_5C0F08 D_L39_00225780;
-s32 func_L39_005C2F50(T_5C0F08 *a0) {
-    if (a0 != 0) {
-        return a0->arr[(a0->idx + 6) % 7];
+/* Returns the newest button word in a pad's 7-entry history; a null pad means pad 0. */
+s32 func_L39_005C2F50(T_5C0F08 *pad) {
+    if (pad != 0) {
+        return pad->arr[(pad->idx + 6) % 7];
     }
     return D_L39_00225780.arr[(D_L39_00225780.idx + 6) % 7];
 }
@@ -27,15 +28,16 @@ typedef struct {
     s32 f568;
 } S_005C2FA8;
 
-void func_L39_005C2FA8(S_005C2FA8 *a0, s32 a1) {
-    s32 old = a0->f568;
-    if (a1 - old <= 0) {
-        a0->f568 = a1;
+/* Sets a pad's input delay in frames; raising it also empties the button history. */
+void func_L39_005C2FA8(S_005C2FA8 *pad, s32 delay) {
+    s32 old_delay = pad->f568;
+    if (delay - old_delay <= 0) {
+        pad->f568 = delay;
         return;
     }
-    a0->f568 = a1;
-    a0->f34C = 0;
-    a0->f350 = 0;
+    pad->f568 = delay;
+    pad->f34C = 0;
+    pad->f350 = 0;
 }
 /* localdecomp:end func_L39_005C2FA8 */
 
@@ -51,20 +53,21 @@ typedef struct {
     s32 n;
     s32 a[7];
 } S_005C0F88;
-s32 func_L39_005C2FD0(S_005C0F88 *a0) {
-    S_005C0F88 *p;
-    if (a0 != 0) {
-        p = a0;
+/* Returns the buttons newly pressed according to the undelayed history (a null pad means pad 0). */
+s32 func_L39_005C2FD0(S_005C0F88 *pad) {
+    S_005C0F88 *controller;
+    if (pad != 0) {
+        controller = pad;
     } else {
-        p = &(*(S_005C0F88 *)&D_L39_00225780);
+        controller = &(*(S_005C0F88 *)&D_L39_00225780);
     }
-    if (p->n >= 2) {
-        return ~p->a[(p->k + 5) % 7] & p->a[(p->k + 6) % 7];
+    if (controller->n >= 2) {
+        return ~controller->a[(controller->k + 5) % 7] & controller->a[(controller->k + 6) % 7];
     }
-    if (p->n == 1) {
-        return ~p->f1A0 & p->a[(p->k + 6) % 7];
+    if (controller->n == 1) {
+        return ~controller->f1A0 & controller->a[(controller->k + 6) % 7];
     }
-    return p->f1A4;
+    return controller->f1A4;
 }
 /* localdecomp:end func_L39_005C2FD0 */
 
@@ -80,19 +83,21 @@ typedef struct {
     s32 n;
     s32 a[7];
 } S_005C1030;
-s32 func_L39_005C3078(S_005C1030 *a0) {
-    S_005C1030 *p;
-    if (a0 != 0) {
-        p = a0;
+/* Returns the buttons newly released according to the undelayed history (a null pad means pad
+   0). */
+s32 func_L39_005C3078(S_005C1030 *pad) {
+    S_005C1030 *controller;
+    if (pad != 0) {
+        controller = pad;
     } else {
-        p = &(*(S_005C1030 *)&D_L39_00225780);
+        controller = &(*(S_005C1030 *)&D_L39_00225780);
     }
-    if (p->n >= 2) {
-        return ~p->a[(p->k + 6) % 7] & p->a[(p->k + 5) % 7];
+    if (controller->n >= 2) {
+        return ~controller->a[(controller->k + 6) % 7] & controller->a[(controller->k + 5) % 7];
     }
-    if (p->n == 1) {
-        return ~p->a[(p->k + 6) % 7] & p->f1A0;
+    if (controller->n == 1) {
+        return ~controller->a[(controller->k + 6) % 7] & controller->f1A0;
     }
-    return p->f1A8;
+    return controller->f1A8;
 }
 /* localdecomp:end func_L39_005C3078 */

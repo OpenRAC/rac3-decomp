@@ -7,19 +7,20 @@ extern int func_L07_003CE2B8(int n);
 extern int D_001A71A0[];
 extern int D_L07_001ECC80_003CE2B8[];
 
-int func_L07_003CE2B8(int n) {
+/* Returns 1 if the hero's moby is among the first n entries of the hit list D_L07_001ECC80. */
+int func_L07_003CE2B8(int count) {
     int i;
-    int *p;
-    int v;
+    int *entry;
+    int hero_moby;
     i = 0;
-    if (n > 0) {
-        v = D_001A71A0[0];
-        p = D_L07_001ECC80_003CE2B8;
+    if (count > 0) {
+        hero_moby = D_001A71A0[0];
+        entry = D_L07_001ECC80_003CE2B8;
         for (; ; ) {
-            if (*p == v) return 1;
+            if (*entry == hero_moby) return 1;
             i++;
-            if (i >= n) break;
-            p++;
+            if (i >= count) break;
+            entry++;
         }
     }
     return 0;
@@ -29,16 +30,19 @@ int func_L07_003CE2B8(int n) {
 /* localdecomp:start func_L07_003CE2F8 */
 void func_0038CF38(void *, s32);
 
-void func_L07_003CE2F8(void *arg0) {
-    func_0038CF38(arg0 + 0x10, (*(s32 *)((u8 *)arg0 + 0x68)) + 0x130);
+/* Returns the ground-plane distance from the moby to the point at 0x130 of its private data (its
+   target). */
+void func_L07_003CE2F8(void *moby) {
+    func_0038CF38(moby + 0x10, (*(s32 *)((u8 *)moby + 0x68)) + 0x130);
 }
 /* localdecomp:end func_L07_003CE2F8 */
 
 /* localdecomp:start func_L07_003CE320 */
-void func_L07_003CE320(void *arg0) {
-    u8 *p = *(u8 **)((u8 *)arg0 + 0x68);
-    p[0x408] = 0;
-    p[0x409] = 0;
+/* Empties the blade trail. */
+void func_L07_003CE320(void *moby) {
+    u8 *vars = *(u8 **)((u8 *)moby + 0x68);
+    vars[0x408] = 0;
+    vars[0x409] = 0;
 }
 /* localdecomp:end func_L07_003CE320 */
 
@@ -58,18 +62,19 @@ typedef struct {
     u8 count;
 } S_3CE330;
 
-void func_L07_003CE330(u8 *arg0, Q_3CE330 *arg1, Q_3CE330 *arg2) {
-    S_3CE330 *s = *(S_3CE330 **)(arg0 + 0x68);
-    int i;
+/* Appends the blade's two end points to the trail, a ring buffer of 10 samples. */
+void func_L07_003CE330(u8 *moby, Q_3CE330 *base, Q_3CE330 *tip) {
+    S_3CE330 *vars = *(S_3CE330 **)(moby + 0x68);
+    int slot;
 
-    s->count++;
-    if (s->count > 10) {
-        s->head = (s->head + 1) % 10;
-        s->count = 10;
+    vars->count++;
+    if (vars->count > 10) {
+        vars->head = (vars->head + 1) % 10;
+        vars->count = 10;
     }
-    i = (s->head + s->count - 1) % 10;
-    copy_3CE330(&s->a[i], arg1);
-    copy_3CE330(&s->b[i], arg2);
+    slot = (vars->head + vars->count - 1) % 10;
+    copy_3CE330(&vars->a[slot], base);
+    copy_3CE330(&vars->b[slot], tip);
 }
 /* localdecomp:end func_L07_003CE330 */
 
@@ -86,34 +91,36 @@ static __inline__ u32 pack_3CE3A8(s32 red, s32 blue, u32 alpha) {
     return (blue << 16) | c | red;
 }
 
-void func_L07_003CE3A8(u8 *obj) {
-    Q_3CE3A8 a, b;
-    u8 *s = *(u8 **)(obj + 0x68);
-    f32 width, thin, fine;
-    u32 col, other;
+/* Draw callback for the robot's two blades: two beam layers each, plus a fading trail behind the
+   first blade while the trail is on. */
+void func_L07_003CE3A8(u8 *moby) {
+    Q_3CE3A8 base, tip;
+    u8 *vars = *(u8 **)(moby + 0x68);
+    f32 width, glow_size, core_size;
+    u32 color, trail_color;
     s32 r, g, bl;
 
-    if (*(u16 *)(obj + 0x34) & 1) return;
+    if (*(u16 *)(moby + 0x34) & 1) return;
     width = 0.75f;
-    func_003C2F58(obj, 0, &a);
-    thin = 0.08f;
-    func_003C2F58(obj, 1, &b);
-    fine = 0.025f;
-    col = pack_3CE3A8(s[0x41D], s[0x41F], 0x7F000000);
-    func_L01_0040A8C0(&a, &b, 14, 1, thin, width, col, col, col, col, *(f32 *)(s + 0x400));
-    func_L01_0040A8C0(&a, &b, 14, 1, fine, width, 0x6FFFFFFF, 0x6FFFFFFF, 0x6FFFFFFF, 0x6FFFFFFF, *(f32 *)(s + 0x400));
-    if (s[0x407]) {
-        func_L07_003CE330(obj, &a, &b);
-        other = pack_3CE3A8(s[0x41D], s[0x41F], 0x40000000);
-        r = func_L07_003CECD0(s[0x41D], 128);
-        g = func_L07_003CECD0(s[0x41E], 128);
-        bl = func_L07_003CECD0(s[0x41F], 128);
-        func_L07_003CE618(s + 0x2C0, s + 0x360, s[0x409], s[0x408], s[0x40A] + 100, other, (bl << 16) | (g << 8) | r);
+    func_003C2F58(moby, 0, &base);
+    glow_size = 0.08f;
+    func_003C2F58(moby, 1, &tip);
+    core_size = 0.025f;
+    color = pack_3CE3A8(vars[0x41D], vars[0x41F], 0x7F000000);
+    func_L01_0040A8C0(&base, &tip, 14, 1, glow_size, width, color, color, color, color, *(f32 *)(vars + 0x400));
+    func_L01_0040A8C0(&base, &tip, 14, 1, core_size, width, 0x6FFFFFFF, 0x6FFFFFFF, 0x6FFFFFFF, 0x6FFFFFFF, *(f32 *)(vars + 0x400));
+    if (vars[0x407]) {
+        func_L07_003CE330(moby, &base, &tip);
+        trail_color = pack_3CE3A8(vars[0x41D], vars[0x41F], 0x40000000);
+        r = func_L07_003CECD0(vars[0x41D], 128);
+        g = func_L07_003CECD0(vars[0x41E], 128);
+        bl = func_L07_003CECD0(vars[0x41F], 128);
+        func_L07_003CE618(vars + 0x2C0, vars + 0x360, vars[0x409], vars[0x408], vars[0x40A] + 100, trail_color, (bl << 16) | (g << 8) | r);
     }
-    func_003C2F58(obj, 2, &a);
-    func_003C2F58(obj, 3, &b);
-    func_L01_0040A8C0(&a, &b, 14, 1, thin, width, col, col, col, col, *(f32 *)(s + 0x400));
-    func_L01_0040A8C0(&a, &b, 14, 1, fine, width, 0x6FFFFFFF, 0x6FFFFFFF, 0x6FFFFFFF, 0x6FFFFFFF, *(f32 *)(s + 0x400));
+    func_003C2F58(moby, 2, &base);
+    func_003C2F58(moby, 3, &tip);
+    func_L01_0040A8C0(&base, &tip, 14, 1, glow_size, width, color, color, color, color, *(f32 *)(vars + 0x400));
+    func_L01_0040A8C0(&base, &tip, 14, 1, core_size, width, 0x6FFFFFFF, 0x6FFFFFFF, 0x6FFFFFFF, 0x6FFFFFFF, *(f32 *)(vars + 0x400));
 }
 /* localdecomp:end func_L07_003CE3A8 */
 
@@ -132,17 +139,19 @@ extern void *func_0038CC88(void *, void *, s32);
 extern s32 func_0038DBD8(s32, s32, f32);
 extern s32 func_003D3A24(s32, void *, void *, void *, s32);
 
-void func_L07_003CE618(void *a0, void *a1, s32 count, s32 start, s32 texture, u32 color1, u32 color2) {
+/* Draws a textured ribbon through count samples of the two point rings, starting at index start,
+   with the color blended along its length. */
+void func_L07_003CE618(void *edge_a, void *edge_b, s32 count, s32 start, s32 texture, u32 color1, u32 color2) {
     s32 i;
     s32 index;
     s32 next;
     s32 remaining;
-    f32 total;
-    f32 t;
+    f32 inv_length;
+    f32 along;
     s32 color;
     if (count < 2) return;
     func_0038C750();
-    total = 0.0f;
+    inv_length = 0.0f;
     func_003A9440(6, func_00389598(texture));
     func_003A9440(20, 0x0000FF9000000260UL);
     func_003A9440(8, 0);
@@ -151,26 +160,26 @@ void func_L07_003CE618(void *a0, void *a1, s32 count, s32 start, s32 texture, u3
         index = (i + start) % count;
         next = (index + 1) % count;
         if (i != count - 1) {
-            f32 distance = func_0038CF00((u8 *)a0 + index * 16, (u8 *)a0 + next * 16);
-            total += distance;
-            D_L07_001E17A0[i] = distance;
+            f32 segment = func_0038CF00((u8 *)edge_a + index * 16, (u8 *)edge_a + next * 16);
+            inv_length += segment;
+            D_L07_001E17A0[i] = segment;
         }
-        func_0038CC88(D_L07_002A2BD0[i].xyz, (u8 *)a0 + index * 16, 12);
-        func_0038CC88(D_L07_002A2BD0[i].other, (u8 *)a1 + index * 16, 12);
+        func_0038CC88(D_L07_002A2BD0[i].xyz, (u8 *)edge_a + index * 16, 12);
+        func_0038CC88(D_L07_002A2BD0[i].other, (u8 *)edge_b + index * 16, 12);
     }
-    total = 1.0f / total;
-    t = 0.0f;
+    inv_length = 1.0f / inv_length;
+    along = 0.0f;
     remaining = count;
     i = 0;
     if (remaining > 0) do {
-        color = func_0038DBD8(color2, color1, t);
+        color = func_0038DBD8(color2, color1, along);
         D_L07_002A2CC0[i][1] = color;
         D_L07_002A2CC0[i][0] = color;
-        D_L07_002A2D10[i].x = t;
+        D_L07_002A2D10[i].x = along;
         D_L07_002A2D10[i].y = 0.0f;
-        D_L07_002A2D10[i].z = t;
+        D_L07_002A2D10[i].z = along;
         D_L07_002A2D10[i].w = 1.0f;
-        t += D_L07_001E17A0[i] * total;
+        along += D_L07_001E17A0[i] * inv_length;
         i++;
     } while (--remaining != 0);
     func_003D3A24(count * 2, D_L07_002A2BD0, D_L07_002A2CC0, D_L07_002A2D10, 1);
@@ -184,26 +193,28 @@ extern u8 *D_L07_001DF41C;
 __asm__(".extern D_L07_001DF41C, 16");
 extern s32 D_L07_001DF458;
 
-s32 func_L07_003CE858(u8 *a0) {
-    u8 *s = *(u8 **)(a0 + 0x68);
-    s32 v = *(s32 *)(s + 0x418);
+/* Returns the robot's place in its group's attack queue, giving it one if it has none. As
+   written it compares only its own empty slot, so a new place is always 0. */
+s32 func_L07_003CE858(u8 *moby) {
+    u8 *vars = *(u8 **)(moby + 0x68);
+    s32 slot = *(s32 *)(vars + 0x418);
     s32 t;
     s32 best;
-    u16 *p;
-    u8 *e;
+    u16 *member;
+    u8 *other;
 
-    if (v != -1) return v;
+    if (slot != -1) return slot;
     best = -1;
-    p = D_L07_0021C020[a0[0x21]];
-    while (a0[0x21] != 0xFF && a0[0x21] <= D_L07_001DF458 && p != 0 &&
-           ((s16)p[-1] >= 0 || p == D_L07_0021C020[a0[0x21]])) {
-        e = D_L07_001DF41C + ((*p & 0x7FFF) << 8);
-        if (e == 0) break;
-        if (e != a0 && *(s16 *)(e + 0xAA) == *(s16 *)(a0 + 0xAA) && e[0x20] != 1) {
-            t = *(s32 *)(s + 0x418);
+    member = D_L07_0021C020[moby[0x21]];
+    while (moby[0x21] != 0xFF && moby[0x21] <= D_L07_001DF458 && member != 0 &&
+           ((s16)member[-1] >= 0 || member == D_L07_0021C020[moby[0x21]])) {
+        other = D_L07_001DF41C + ((*member & 0x7FFF) << 8);
+        if (other == 0) break;
+        if (other != moby && *(s16 *)(other + 0xAA) == *(s16 *)(moby + 0xAA) && other[0x20] != 1) {
+            t = *(s32 *)(vars + 0x418);
             if (best < t) best = t;
         }
-        p++;
+        member++;
     }
     return best + 1;
 }
@@ -215,37 +226,39 @@ extern u8 *D_L07_001DF41C;
 __asm__(".extern D_L07_001DF41C, 16");
 extern s32 D_L07_001DF458;
 
-void func_L07_003CE940(u8 *a0) {
-    u8 *s = *(u8 **)(a0 + 0x68);
-    s32 v = *(s32 *)(s + 0x418);
+/* Gives up the robot's place in the attack queue, setting its slot to -1. */
+void func_L07_003CE940(u8 *moby) {
+    u8 *vars = *(u8 **)(moby + 0x68);
+    s32 slot = *(s32 *)(vars + 0x418);
     s32 t;
-    u16 *p;
-    u8 *e;
-    if (v == -1) return;
-    p = D_L07_0021C020[a0[0x21]];
-    while (a0[0x21] != 0xFF && a0[0x21] <= D_L07_001DF458 && p != 0 &&
-           ((s16)p[-1] >= 0 || p == D_L07_0021C020[a0[0x21]])) {
-        e = D_L07_001DF41C + ((*p & 0x7FFF) << 8);
-        if (e == 0) break;
-        if (e != a0 && *(s16 *)(e + 0xAA) == *(s16 *)(a0 + 0xAA) && e[0x20] != 1) {
-            t = *(s32 *)(s + 0x418);
-            if (t != -1 && t >= v) *(s32 *)(s + 0x418) = t - 1;
+    u16 *member;
+    u8 *other;
+    if (slot == -1) return;
+    member = D_L07_0021C020[moby[0x21]];
+    while (moby[0x21] != 0xFF && moby[0x21] <= D_L07_001DF458 && member != 0 &&
+           ((s16)member[-1] >= 0 || member == D_L07_0021C020[moby[0x21]])) {
+        other = D_L07_001DF41C + ((*member & 0x7FFF) << 8);
+        if (other == 0) break;
+        if (other != moby && *(s16 *)(other + 0xAA) == *(s16 *)(moby + 0xAA) && other[0x20] != 1) {
+            t = *(s32 *)(vars + 0x418);
+            if (t != -1 && t >= slot) *(s32 *)(vars + 0x418) = t - 1;
         }
-        p++;
+        member++;
     }
-    *(s32 *)(s + 0x418) = -1;
+    *(s32 *)(vars + 0x418) = -1;
 }
 /* localdecomp:end func_L07_003CE940 */
 
 /* localdecomp:start func_L07_003CEA38 */
-s32 func_L07_003CEA38(void *arg0) {
-    s32 temp_v0;
+/* Returns 1 if the robot holds the front place (0) in the attack queue. */
+s32 func_L07_003CEA38(void *moby) {
+    s32 slot;
 
-    temp_v0 = *(s32 *)((u8 *)((*(void **)((u8 *)arg0 + 0x68))) + 0x418);
-    if (temp_v0 == -1) {
+    slot = *(s32 *)((u8 *)((*(void **)((u8 *)moby + 0x68))) + 0x418);
+    if (slot == -1) {
         return 0;
     }
-    return temp_v0 < 1;
+    return slot < 1;
 }
 /* localdecomp:end func_L07_003CEA38 */
 
@@ -254,35 +267,37 @@ extern u16 *D_L07_0021C020[];
 extern u8 *D_L07_001DF41C;
 __asm__(".extern D_L07_001DF41C, 16");
 extern s32 D_L07_001DF458;
-void func_L07_003CEA60(u8 *obj)
+/* Works out the angle around the target that the robot should move to, leaning away from the
+   nearer of the other group members on either side. */
+void func_L07_003CEA60(u8 *moby)
 {
     extern f32 func_0038D160(f32, f32);
     extern f32 func_L07_003BB328(f32);
     extern f32 func_0038DAB8(f32, f32);
-    u8 *s = *(u8 **)(obj + 0x68);
-    u16 *p;
-    u8 *e;
-    f32 first = 100.0f, second = 100.0f;
+    u8 *vars = *(u8 **)(moby + 0x68);
+    u16 *member;
+    u8 *other;
+    f32 gap_ccw = 100.0f, gap_cw = 100.0f;
     f32 angle, delta, a, b;
-    *(f32 *)(s + 0x414) = func_0038D160(*(f32 *)(obj+0x10)-*(f32 *)(s+0x130), *(f32 *)(obj+0x14)-*(f32 *)(s+0x134));
-    angle = func_L07_003BB328(*(f32 *)(s+0x414));
-    if (obj[0x21] != 0xFF) {
-        p = D_L07_0021C020[obj[0x21]];
-        while (obj[0x21] != 0xFF && obj[0x21] <= D_L07_001DF458 && p != 0 &&
-               ((s16)p[-1] >= 0 || p == D_L07_0021C020[obj[0x21]])) {
-            e = D_L07_001DF41C + ((*p & 0x7FFF) << 8);
-            if (e == 0) break;
-            if (e != obj && *(s16 *)(e+0xAA) == *(s16 *)(obj+0xAA) && e[0x20] != 1) {
-                delta = angle - func_L07_003BB328(*(f32 *)(*(u8 **)(e+0x68)+0x414));
+    *(f32 *)(vars + 0x414) = func_0038D160(*(f32 *)(moby+0x10)-*(f32 *)(vars+0x130), *(f32 *)(moby+0x14)-*(f32 *)(vars+0x134));
+    angle = func_L07_003BB328(*(f32 *)(vars+0x414));
+    if (moby[0x21] != 0xFF) {
+        member = D_L07_0021C020[moby[0x21]];
+        while (moby[0x21] != 0xFF && moby[0x21] <= D_L07_001DF458 && member != 0 &&
+               ((s16)member[-1] >= 0 || member == D_L07_0021C020[moby[0x21]])) {
+            other = D_L07_001DF41C + ((*member & 0x7FFF) << 8);
+            if (other == 0) break;
+            if (other != moby && *(s16 *)(other+0xAA) == *(s16 *)(moby+0xAA) && other[0x20] != 1) {
+                delta = angle - func_L07_003BB328(*(f32 *)(*(u8 **)(other+0x68)+0x414));
                 a = func_L07_003BB328(delta);
                 b = func_L07_003BB328(-delta);
-                if (a < first) first = a;
-                if (b < second) second = b;
+                if (a < gap_ccw) gap_ccw = a;
+                if (b < gap_cw) gap_cw = b;
             }
-            p++;
+            member++;
         }
-        if (first > 10.0f) *(f32 *)(s+0x410) = *(f32 *)(s+0x414);
-        else *(f32 *)(s+0x410) = func_0038DAB8(*(f32 *)(s+0x414), (second-first)*0.5f);
-    } else *(f32 *)(s+0x410) = *(f32 *)(s+0x414);
+        if (gap_ccw > 10.0f) *(f32 *)(vars+0x410) = *(f32 *)(vars+0x414);
+        else *(f32 *)(vars+0x410) = func_0038DAB8(*(f32 *)(vars+0x414), (gap_cw-gap_ccw)*0.5f);
+    } else *(f32 *)(vars+0x410) = *(f32 *)(vars+0x414);
 }
 /* localdecomp:end func_L07_003CEA60 */

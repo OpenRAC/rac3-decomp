@@ -27,46 +27,49 @@ extern void func_L03_0034B218(void *, s32, s32, f32, s32, void *);
 extern void func_003C2880(void *);
 extern s32 func_L01_00445F40(u8 *, s32);
 extern void func_003C7DD8(void *);
-void func_L30_0034E710(u8 *a0) {
-    u8 *s = *(u8 **)(a0 + 0x68);
-    s32 t;
+/* Initialises a weapon pickup: sets up the two particle emitters once, sets model and scale from
+   its type (removing it for a bad type or no ammo), scales the respawn time by 5/6 and sets its
+   angles. */
+void func_L30_0034E710(u8 *moby) {
+    u8 *pvars = *(u8 **)(moby + 0x68);
+    s32 type;
     f32 x, y, z;
     if (D_L30_001DD58C == 0) {
         D_L30_001DD58C = 1;
         func_L03_0034B218(&D_L30_001E1240, D_L30_001DD530, D_L30_001DD534, D_L30_001DD54C, D_L30_001DD550, func_L30_0034E548);
         func_L03_0034B218(&D_L30_001E1260, D_L30_001DD568, D_L30_001DD56C, D_L30_001DD574, D_L30_001DD578, func_L30_0034E8A8);
     }
-    qzero(s);
-    t = *(s32 *)(s + 0x14);
-    if (t < 1 || t > 5 || *(s32 *)(s + 0x18) <= 0) {
-        func_003C2880(a0);
+    qzero(pvars);
+    type = *(s32 *)(pvars + 0x14);
+    if (type < 1 || type > 5 || *(s32 *)(pvars + 0x18) <= 0) {
+        func_003C2880(moby);
         return;
     }
-    if (t == 1) {
-        func_L01_00445F40(a0, 0x15D5);
-        *(f32 *)(a0 + 0x2C) = D_L30_001DD5D4 * *(f32 *)(*(u8 **)(a0 + 0x24) + 0x24);
-    } else if (t == 2) {
-        func_L01_00445F40(a0, 0x1C7C);
-        *(f32 *)(a0 + 0x2C) = D_L30_001DD5D8 * *(f32 *)(*(u8 **)(a0 + 0x24) + 0x24);
-    } else if (t == 3) {
-        func_L01_00445F40(a0, 0x1C7D);
-        *(f32 *)(a0 + 0x2C) = D_L30_001DD5DC * *(f32 *)(*(u8 **)(a0 + 0x24) + 0x24);
-    } else if (t == 4) {
-        func_L01_00445F40(a0, 0x1C7E);
-        *(f32 *)(a0 + 0x2C) = D_L30_001DD5E0 * *(f32 *)(*(u8 **)(a0 + 0x24) + 0x24);
+    if (type == 1) {
+        func_L01_00445F40(moby, 0x15D5);
+        *(f32 *)(moby + 0x2C) = D_L30_001DD5D4 * *(f32 *)(*(u8 **)(moby + 0x24) + 0x24);
+    } else if (type == 2) {
+        func_L01_00445F40(moby, 0x1C7C);
+        *(f32 *)(moby + 0x2C) = D_L30_001DD5D8 * *(f32 *)(*(u8 **)(moby + 0x24) + 0x24);
+    } else if (type == 3) {
+        func_L01_00445F40(moby, 0x1C7D);
+        *(f32 *)(moby + 0x2C) = D_L30_001DD5DC * *(f32 *)(*(u8 **)(moby + 0x24) + 0x24);
+    } else if (type == 4) {
+        func_L01_00445F40(moby, 0x1C7E);
+        *(f32 *)(moby + 0x2C) = D_L30_001DD5E0 * *(f32 *)(*(u8 **)(moby + 0x24) + 0x24);
     }
-    func_003C7DD8(a0);
-    a0[0x40] = 0;
-    a0[0x41] = 0;
-    *(u16 *)(a0 + 0x34) &= 0xFFFA;
-    if (*(s32 *)(s + 0x24) >= 0) {
-        *(s32 *)(s + 0x24) = (*(s32 *)(s + 0x24) * 5 + 2) / 6;
+    func_003C7DD8(moby);
+    moby[0x40] = 0;
+    moby[0x41] = 0;
+    *(u16 *)(moby + 0x34) &= 0xFFFA;
+    if (*(s32 *)(pvars + 0x24) >= 0) {
+        *(s32 *)(pvars + 0x24) = (*(s32 *)(pvars + 0x24) * 5 + 2) / 6;
     }
     x = D_L30_001DD5C8;
     y = D_L30_001DD5CC;
     z = D_L30_001DD5D0;
-    *(f32 *)(a0 + 0xF0) = x;
-    *(f32 *)(a0 + 0xF4) = y;
-    *(f32 *)(a0 + 0xF8) = z;
+    *(f32 *)(moby + 0xF0) = x;
+    *(f32 *)(moby + 0xF4) = y;
+    *(f32 *)(moby + 0xF8) = z;
 }
 /* localdecomp:end func_L30_0034E710 */

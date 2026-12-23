@@ -72,11 +72,11 @@ typedef struct {
     u8 pad0[0x114];
     L_006949F0 *f114;
     u8 pad1[0x2BC - 0x118];
-    u8 f2bc;
+    u8 refresh_pending;
     u8 pad2[3];
-    s32 f2c0;
-    s32 f2c4;
-    s32 f2c8[65];
+    s32 shown_change_count;
+    s32 member_count;
+    s32 member_ids[65];
 } S_006949F0;
 extern char D_L39_00247EE0[];
 extern G_006948A0 *D_L39_0024D760_006949F0;
@@ -86,74 +86,74 @@ extern void func_L39_005958F8(char *, char *, s32);
 
 void func_L39_006949F0(S_006949F0 *menu)
 {
-    M_006949F0 *m = (M_006949F0 *)D_L39_0024D760_006949F0->f38;
-    E_006949F0 *e = 0;
-    s32 sel;
-    s32 i;
+    M_006949F0 *clan = (M_006949F0 *)D_L39_0024D760_006949F0->f38;
+    E_006949F0 *member_list = 0;
+    s32 selected_id;
+    s32 row;
     s32 j;
-    s32 k;
-    s32 idx;
-    s32 n;
+    s32 next_row;
+    s32 cursor_row;
+    s32 member_count;
     s32 c;
     char *names[64];
 
-    if (m->f3b4 && m->f3b8 >= 0) {
-        e = &m->ent[m->f3b8];
+    if (clan->f3b4 && clan->f3b8 >= 0) {
+        member_list = &clan->ent[clan->f3b8];
     }
-    if (menu->f2bc && !m->f3bc) {
-        menu->f2c0 = m->f3c4;
-        func_L39_006D08E8(m);
-        menu->f2bc = 0;
+    if (menu->refresh_pending && !clan->f3bc) {
+        menu->shown_change_count = clan->f3c4;
+        func_L39_006D08E8(clan);
+        menu->refresh_pending = 0;
     }
-    if (e == 0) {
+    if (member_list == 0) {
         return;
     }
-    if (m->f3c4 == menu->f2c0) {
+    if (clan->f3c4 == menu->shown_change_count) {
         return;
     }
-    menu->f2c0 = m->f3c4;
-    n = 64;
-    if (e->count < 64) n = e->count;
-    menu->f2c4 = n;
-    sel = -1;
-    i = menu->f114->vt->get(menu->f114);
-    if (i != -1) {
-        sel = menu->f2c8[i];
+    menu->shown_change_count = clan->f3c4;
+    member_count = 64;
+    if (member_list->count < 64) member_count = member_list->count;
+    menu->member_count = member_count;
+    selected_id = -1;
+    row = menu->f114->vt->get(menu->f114);
+    if (row != -1) {
+        selected_id = menu->member_ids[row];
     }
-    k = 1;
-    menu->f2c8[0] = m->f38;
-    idx = 0;
-    for (j = 0; j < menu->f2c4; j++) {
-        I_006949F0 *it = e->items[j];
-        if (it->id == menu->f2c8[0]) {
-            names[0] = it->name;
+    next_row = 1;
+    menu->member_ids[0] = clan->f38;
+    cursor_row = 0;
+    for (j = 0; j < menu->member_count; j++) {
+        I_006949F0 *member = member_list->items[j];
+        if (member->id == menu->member_ids[0]) {
+            names[0] = member->name;
         } else {
-            names[k] = it->name;
-            menu->f2c8[k] = it->id;
-            k++;
+            names[next_row] = member->name;
+            menu->member_ids[next_row] = member->id;
+            next_row++;
         }
-        if (sel == it->id) {
-            idx = k;
+        if (selected_id == member->id) {
+            cursor_row = next_row;
         }
     }
-    if (menu->f2c4 > 0) {
+    if (menu->member_count > 0) {
         {
-            char bufs[64][0x50];
+            char name_buffers[64][0x50];
 
-            for (c = 0; c < menu->f2c4; c++) {
-                func_L39_005958F8(bufs[c], names[c], func_00120884(names[c]));
-                names[c] = bufs[c];
+            for (c = 0; c < menu->member_count; c++) {
+                func_L39_005958F8(name_buffers[c], names[c], func_00120884(names[c]));
+                names[c] = name_buffers[c];
             }
             menu->f114->vt->mode(menu->f114, 3, 0);
-            menu->f114->vt->items(menu->f114, menu->f2c4, names);
-            menu->f114->vt->select(menu->f114, idx);
+            menu->f114->vt->items(menu->f114, menu->member_count, names);
+            menu->f114->vt->select(menu->f114, cursor_row);
 
         }
     } else {
-        char *list[2] = { D_L39_00247EE0, (char *)func_00381FF0(0x101B) };
+        char *empty_rows[2] = { D_L39_00247EE0, (char *)func_00381FF0(0x101B) };
         menu->f114->vt->mode(menu->f114, 2, 0);
-        menu->f114->vt->items(menu->f114, 2, list);
-        menu->f114->vt->select(menu->f114, idx);
+        menu->f114->vt->items(menu->f114, 2, empty_rows);
+        menu->f114->vt->select(menu->f114, cursor_row);
     }
 }
 /* localdecomp:end func_L39_006949F0 */

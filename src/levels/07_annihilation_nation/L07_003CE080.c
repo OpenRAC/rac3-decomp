@@ -12,33 +12,35 @@ extern void func_003C2F58(void *, s32, void *);
 extern void func_L01_0044C280_003CE080(void *, void *, void *, f32, s32);
 extern s32 func_L03_00433C70(void *, void *, void *, s32, s32, s32, s32, f32, f32);
 
+/* Damages along the blade, including points swept since the last trail sample, and counts a hit
+   when the hero is struck. */
 void func_L07_003CE080(u8 *moby) {
-    Vec_003CE080 a, b, dir, trail, point;
-    u8 *s = *(u8 **)(moby + 0x68);
-    s32 flags = s[0x5F] ? 0x10001 : 1;
-    s32 index;
+    Vec_003CE080 base, tip, blade, last_blade, point;
+    u8 *vars = *(u8 **)(moby + 0x68);
+    s32 flags = vars[0x5F] ? 0x10001 : 1;
+    s32 newest;
     f32 t;
 
-    func_003C2F58(moby, 0, &a);
-    func_003C2F58(moby, 1, &b);
-    if (s[0x407] && s[0x409]) {
-        index = (s[0x408] + s[0x409] - 1) % 10;
-        vec_sub_ba(&trail, s + 0x360 + index * 16, s + 0x2C0 + index * 16);
-        vec_sub_ab(&dir, &b, &a);
+    func_003C2F58(moby, 0, &base);
+    func_003C2F58(moby, 1, &tip);
+    if (vars[0x407] && vars[0x409]) {
+        newest = (vars[0x408] + vars[0x409] - 1) % 10;
+        vec_sub_ba(&last_blade, vars + 0x360 + newest * 16, vars + 0x2C0 + newest * 16);
+        vec_sub_ab(&blade, &tip, &base);
         t = 1.0f;
         while ((t -= 0.34f) > 0.0f) {
-            func_L01_0044C280_003CE080(&point, &trail, &dir, t, 0);
-            vec_add_ab(&point, &a, &point);
-            if (func_L03_00433C70(moby, &a, &point, flags, 0, 1, 0, (f32)s[0x46], 2.5f) &&
+            func_L01_0044C280_003CE080(&point, &last_blade, &blade, t, 0);
+            vec_add_ab(&point, &base, &point);
+            if (func_L03_00433C70(moby, &base, &point, flags, 0, 1, 0, (f32)vars[0x46], 2.5f) &&
                 D_L07_001E8C00.hit == D_001A4BE0.hero) {
-                s[0x406]++;
+                vars[0x406]++;
                 return;
             }
         }
     }
-    if (func_L03_00433C70(moby, &a, &b, flags, 0, 1, 0, (f32)s[0x46], 2.5f) &&
+    if (func_L03_00433C70(moby, &base, &tip, flags, 0, 1, 0, (f32)vars[0x46], 2.5f) &&
         D_L07_001E8C00.hit == (void *)D_001A71A0[0]) {
-        s[0x406]++;
+        vars[0x406]++;
     }
 }
 /* localdecomp:end func_L07_003CE080 */

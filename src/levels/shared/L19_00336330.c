@@ -30,7 +30,7 @@ typedef struct {
     u8 pAC[0x28];
     f32 fD4;
     u8 pD8[4];
-    s32 base;
+    s32 strand_row;
     vu0_v4 offset;
 } V_00336330;
 
@@ -47,55 +47,59 @@ extern f32 func_0038D0B0(f32);
 extern f32 func_0038D160(f32, f32);
 extern f32 func_0038D098(f32);
 
-static __inline__ void qcopy_00336330(void *d, void *s) {
-    *(Q_00336330 *)d = *(Q_00336330 *)s;
+/* Copies one 16-byte vector. */
+static __inline__ void qcopy_00336330(void *dest, void *source) {
+    *(Q_00336330 *)dest = *(Q_00336330 *)source;
 }
 
 /* from rac2-decomp's func_L03_0038B5D8 (a near miss there) */
-void func_L19_00336330(u8 *m) {
-    V_00336330 *v = *(V_00336330 **)(m + 0x68);
-    vu0_v4 toward, rel, blend, tangent, radial, jitter;
-    s32 row, col;
-    f32 dist, strength, len, amount, seg, vertical, phase, angle, mag, first, fc;
+/* Rebuilds the points of the obstacle's four strands each frame, from paths (optionally bending
+   toward the hero) or as straight lines, then makes a second copy with random jitter and
+   traveling waves added. */
+void func_L19_00336330(u8 *moby) {
+    V_00336330 *pvars = *(V_00336330 **)(moby + 0x68);
+    vu0_v4 to_hero, relative, blend, tangent, radial, jitter;
+    s32 strand, point;
+    f32 dist, strength, len, amount, segment_length, vertical, phase, angle, mag, first, fc;
 
-    v->f94 = func_0038DAB8(v->f94, v->f98);
-    v->fA8 = func_0038DAB8(v->fA8, v->f98);
-    v->t84 += v->t88;
-    if (v->t84 > 1.0f) {
-        v->t84 -= 1.0f;
+    pvars->f94 = func_0038DAB8(pvars->f94, pvars->f98);
+    pvars->fA8 = func_0038DAB8(pvars->fA8, pvars->f98);
+    pvars->t84 += pvars->t88;
+    if (pvars->t84 > 1.0f) {
+        pvars->t84 -= 1.0f;
     }
-    for (row = 0; row < 4; row++) {
-        if ((v->flags & 1) && v->path[row] >= 0) {
-            P_00336330 *p = D_L19_0021D500[v->path[row]];
-            for (col = 0; col < v->count; col++) {
-                *(Q_00336330 *)&D_L19_00276F40[v->base + row][col] = p->pt[col];
+    for (strand = 0; strand < 4; strand++) {
+        if ((pvars->flags & 1) && pvars->path[strand] >= 0) {
+            P_00336330 *p = D_L19_0021D500[pvars->path[strand]];
+            for (point = 0; point < pvars->count; point++) {
+                *(Q_00336330 *)&D_L19_00276F40[pvars->strand_row + strand][point] = p->pt[point];
             }
-            if (v->flags & 8) {
-                vec_sub_ab(&toward, &D_001A4C60, &v->offset);
-                dist = func_0038CEA8(&toward);
-                func_0038CF68(&toward, &toward, 1.1f);
-                if (!(v->fD4 + 1.1f < dist)) {
-                    strength = 1.0f - (dist - 1.1f) / v->fD4;
-                    for (col = 0; col < v->count; col++) {
-                        *(Q_00336330 *)&rel = *(Q_00336330 *)&D_L19_00276F40[v->base + row][col];
-                        vec_sub_ab(&rel, &rel, &v->offset);
-                        len = func_0038CEA8(&rel);
+            if (pvars->flags & 8) {
+                vec_sub_ab(&to_hero, &D_001A4C60, &pvars->offset);
+                dist = func_0038CEA8(&to_hero);
+                func_0038CF68(&to_hero, &to_hero, 1.1f);
+                if (!(pvars->fD4 + 1.1f < dist)) {
+                    strength = 1.0f - (dist - 1.1f) / pvars->fD4;
+                    for (point = 0; point < pvars->count; point++) {
+                        *(Q_00336330 *)&relative = *(Q_00336330 *)&D_L19_00276F40[pvars->strand_row + strand][point];
+                        vec_sub_ab(&relative, &relative, &pvars->offset);
+                        len = func_0038CEA8(&relative);
                         if (len > 1.1f) {
                             len = 1.1f;
                         }
                         len = len / 1.1f;
                         amount = strength * (1.0f - len);
-                        func_0038CE20(&blend, &toward, amount);
-                        func_0038CE20(&rel, &rel, 1.0f - amount);
-                        vec_add_ba(&blend, &blend, &rel);
-                        vec_add_ab(&D_L19_00276F40[v->base + row][col], &blend, &v->offset);
+                        func_0038CE20(&blend, &to_hero, amount);
+                        func_0038CE20(&relative, &relative, 1.0f - amount);
+                        vec_add_ba(&blend, &blend, &relative);
+                        vec_add_ab(&D_L19_00276F40[pvars->strand_row + strand][point], &blend, &pvars->offset);
                     }
                 }
             }
         } else {
             *(Q_00336330 *)&tangent = 0;
             tangent.w = 1.0f;
-            switch (row) {
+            switch (strand) {
             case 0:
                 tangent.z += 1.1f;
                 break;
@@ -114,46 +118,46 @@ void func_L19_00336330(u8 *m) {
                 tangent.y += 0.78571433f;
                 break;
             }
-            for (col = 0; col < v->count; col++) {
-                func_0038CF68(&radial, &tangent, (f32)col / ((f32)v->count - 0.5f));
-                *(Q_00336330 *)&D_L19_00276F40[v->base + row][col] = *(Q_00336330 *)&radial;
-                vec_add_ba(&D_L19_00276F40[v->base + row][col], &D_L19_00276F40[v->base + row][col], &v->offset);
+            for (point = 0; point < pvars->count; point++) {
+                func_0038CF68(&radial, &tangent, (f32)point / ((f32)pvars->count - 0.5f));
+                *(Q_00336330 *)&D_L19_00276F40[pvars->strand_row + strand][point] = *(Q_00336330 *)&radial;
+                vec_add_ba(&D_L19_00276F40[pvars->strand_row + strand][point], &D_L19_00276F40[pvars->strand_row + strand][point], &pvars->offset);
             }
         }
     }
-    vec_sub_ab(&tangent, &D_L19_00276F40[v->base][1], &D_L19_00276F40[v->base][0]);
-    seg = func_0038CEA8(&tangent);
-    for (col = 0; col < v->count; col++) {
+    vec_sub_ab(&tangent, &D_L19_00276F40[pvars->strand_row][1], &D_L19_00276F40[pvars->strand_row][0]);
+    segment_length = func_0038CEA8(&tangent);
+    for (point = 0; point < pvars->count; point++) {
         vertical = 0.0f;
         phase = 0.0f;
-        if (!(v->flags & 0x40)) {
-            func_0038CE20(&jitter, &D_L19_00276E40[col], v->f90 * seg);
+        if (!(pvars->flags & 0x40)) {
+            func_0038CE20(&jitter, &D_L19_00276E40[point], pvars->f90 * segment_length);
         }
-        if (!(v->flags & 0x80)) {
-            fc = (f32)col;
-            first = v->fA0 * func_0038D0B0(func_L01_0044AE78(v->f94 + fc * -1.7802358f));
-            phase = func_L01_0044AE78(v->fA8 + fc * -1.5184364f);
-            vertical = seg * (first * func_0038D0B0(phase));
+        if (!(pvars->flags & 0x80)) {
+            fc = (f32)point;
+            first = pvars->fA0 * func_0038D0B0(func_L01_0044AE78(pvars->f94 + fc * -1.7802358f));
+            phase = func_L01_0044AE78(pvars->fA8 + fc * -1.5184364f);
+            vertical = segment_length * (first * func_0038D0B0(phase));
         }
-        if (!(v->flags & 0x100)) {
+        if (!(pvars->flags & 0x100)) {
             angle = func_0038DAB8(func_0038D160(tangent.x, tangent.y), 1.5707964f);
-            mag = seg * v->fA4 * func_0038D098(phase);
+            mag = segment_length * pvars->fA4 * func_0038D098(phase);
             radial.x = func_0038D098(angle) * mag;
             radial.y = func_0038D0B0(angle) * mag;
             radial.z = 0.0f;
         }
-        for (row = 0; row < 4; row++) {
-            qcopy_00336330(&D_L19_00276F40[v->base + row + 4][col], &D_L19_00276F40[v->base + row][col]);
-            if (col != 0 && col != v->count - 1) {
-                if (!(v->flags & 0x40)) {
-                    vec_add_ba(&D_L19_00276F40[v->base + row + 4][col], &D_L19_00276F40[v->base + row + 4][col], &jitter);
-                    vec_add_ba(&D_L19_00276F40[v->base + row][col], &D_L19_00276F40[v->base + row][col], &jitter);
+        for (strand = 0; strand < 4; strand++) {
+            qcopy_00336330(&D_L19_00276F40[pvars->strand_row + strand + 4][point], &D_L19_00276F40[pvars->strand_row + strand][point]);
+            if (point != 0 && point != pvars->count - 1) {
+                if (!(pvars->flags & 0x40)) {
+                    vec_add_ba(&D_L19_00276F40[pvars->strand_row + strand + 4][point], &D_L19_00276F40[pvars->strand_row + strand + 4][point], &jitter);
+                    vec_add_ba(&D_L19_00276F40[pvars->strand_row + strand][point], &D_L19_00276F40[pvars->strand_row + strand][point], &jitter);
                 }
-                if (!(v->flags & 0x80)) {
-                    D_L19_00276F40[v->base + row + 4][col].z += vertical;
+                if (!(pvars->flags & 0x80)) {
+                    D_L19_00276F40[pvars->strand_row + strand + 4][point].z += vertical;
                 }
-                if (!(v->flags & 0x100)) {
-                    vec_add_ba(&D_L19_00276F40[v->base + row + 4][col], &D_L19_00276F40[v->base + row + 4][col], &radial);
+                if (!(pvars->flags & 0x100)) {
+                    vec_add_ba(&D_L19_00276F40[pvars->strand_row + strand + 4][point], &D_L19_00276F40[pvars->strand_row + strand + 4][point], &radial);
                 }
             }
         }

@@ -59,44 +59,46 @@ extern void func_0038D890(void *, void *, void *, f32);
 extern void func_L01_00404A10(void *, void *);
 extern void func_L39_0053EA08(void);
 
-void func_L39_0053E740(O_0053E740 *a0) {
-    S_0053E740 *s = a0->f68;
-    vu0_v4 v0;
-    C_0053E740 c;
+/* Update of a projectile: flies it by its velocity, explodes it with area damage when it hits
+   something or after 240 frames, spins it, and in state 1 leaves sparkles and removes it. */
+void func_L39_0053E740(O_0053E740 *moby) {
+    S_0053E740 *pvars = moby->f68;
+    vu0_v4 next_pos;
+    C_0053E740 damage_record;
     vu0_v4 v40;
     vu0_v4 v50;
-    f32 r;
+    f32 size;
 
-    s->f24 = s->f24 + 1;
-    if (s->f24 > 240) {
-        func_L01_00446780(0.6f, s->f14, 0.0f, a0, &a0->f10, 0x10001, 0, 1, 0);
-        func_L01_004450F0(a0, 1, -1);
+    pvars->f24 = pvars->f24 + 1;
+    if (pvars->f24 > 240) {
+        func_L01_00446780(0.6f, pvars->f14, 0.0f, moby, &moby->f10, 0x10001, 0, 1, 0);
+        func_L01_004450F0(moby, 1, -1);
     }
-    switch (a0->f20) {
+    switch (moby->f20) {
     case 0:
-        vec_add_ba(&v0, &a0->f10, &s->f0);
-        func_L01_00446760(&c, a0, 1, s->f14, s);
-        c.f1A = a0->fAA;
-        if (func_003D3CB0(&a0->f10, &v0, 0, a0, &c) != 0 || func_L01_003FB640(&a0->f10, 0, a0, 0.3f) != 0) {
-            if (D_L39_0025F758 == 0 || D_L39_0025F758 != s->f10) {
-                func_L01_00446780(0.6f, s->f14, 0.0f, a0, &a0->f10, 0x10001, 0, 1, 0);
-                func_L01_004450F0(a0, 1, -1);
+        vec_add_ba(&next_pos, &moby->f10, &pvars->f0);
+        func_L01_00446760(&damage_record, moby, 1, pvars->f14, pvars);
+        damage_record.f1A = moby->fAA;
+        if (func_003D3CB0(&moby->f10, &next_pos, 0, moby, &damage_record) != 0 || func_L01_003FB640(&moby->f10, 0, moby, 0.3f) != 0) {
+            if (D_L39_0025F758 == 0 || D_L39_0025F758 != pvars->f10) {
+                func_L01_00446780(0.6f, pvars->f14, 0.0f, moby, &moby->f10, 0x10001, 0, 1, 0);
+                func_L01_004450F0(moby, 1, -1);
                 return;
             }
         }
-        a0->f10 = v0;
-        func_0038CE20(&v40, s, -0.5f);
+        moby->f10 = next_pos;
+        func_0038CE20(&v40, pvars, -0.5f);
         qzero(&v50);
         break;
     case 1:
-        r = func_L39_005B4410(8.0f, 10.0f);
-        func_L01_0046B458(&a0->f10, 12, D_L39_0024AE40, 0, 10, D_L39_00242930, r * 0.3f, r, 0.0f, 0);
-        func_L01_0046B458(&a0->f10, 12, D_L39_0024AE44, 1, -10, D_L39_00242930, r * 0.04f, r * 0.4f, 0.0f, 0);
-        func_003C2880(a0);
+        size = func_L39_005B4410(8.0f, 10.0f);
+        func_L01_0046B458(&moby->f10, 12, D_L39_0024AE40, 0, 10, D_L39_00242930, size * 0.3f, size, 0.0f, 0);
+        func_L01_0046B458(&moby->f10, 12, D_L39_0024AE44, 1, -10, D_L39_00242930, size * 0.04f, size * 0.4f, 0.0f, 0);
+        func_003C2880(moby);
         return;
     }
-    func_0038D890(&a0->fE0, &a0->fE0, &a0->fD0, D_L39_0024AE20 * 0.017453292f);
-    func_0038D890(&a0->fC0, &a0->fC0, &a0->fD0, D_L39_0024AE20 * 0.017453292f);
-    func_L01_00404A10(func_L39_0053EA08, a0);
+    func_0038D890(&moby->fE0, &moby->fE0, &moby->fD0, D_L39_0024AE20 * 0.017453292f);
+    func_0038D890(&moby->fC0, &moby->fC0, &moby->fD0, D_L39_0024AE20 * 0.017453292f);
+    func_L01_00404A10(func_L39_0053EA08, moby);
 }
 /* localdecomp:end func_L39_0053E740 */

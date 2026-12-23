@@ -26,18 +26,20 @@ __asm__(".extern D_001D55EC, 16");
 extern s32 D_001D5608, D_001D5610, D_001D5614, D_001D561C;
 extern s32 D_001D5624, D_001D560C, D_001D5620, D_001D55EC;
 extern s32 D_001A1ED4[];
+/* Sets up the glow effect: assigns VRAM addresses to its buffers, builds its two DMA chains and
+   sets bit 0 of D_001D55EC. */
 void func_003D7D30(void) {
-    s32 p, r1, r2, r3;
+    s32 vram_next, r1, r2, r3;
     D_001D5608 = 0x3FA000;
     D_001D560C = 0x3FE000;
     D_001D5624 = 0x400000;
-    p = 0x379000;
-    r1 = func_003D6A20_003D7D30(&p, 0x40000);
-    p = 0x379000;
+    vram_next = 0x379000;
+    r1 = func_003D6A20_003D7D30(&vram_next, 0x40000);
+    vram_next = 0x379000;
     D_001D5614 = r1;
-    r2 = func_003D6A20_003D7D30(&p, 0x40000);
+    r2 = func_003D6A20_003D7D30(&vram_next, 0x40000);
     D_001D561C = r2;
-    r3 = func_003D6A20_003D7D30(&p, 0x40000);
+    r3 = func_003D6A20_003D7D30(&vram_next, 0x40000);
     D_001D5620 = r3;
     D_001D5610 = D_001A1ED4[0];
     func_003D7DE8();
@@ -79,93 +81,95 @@ extern void func_003D7850(s32, s32, s32);
 extern void func_003D7878(s32, s32, s32);
 extern void func_003D78A0(s32, s32, s32);
 extern void func_003D78E0(long **, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32);
+/* Builds the glow's first DMA chain at D_001D0A50 (clear, copy the screen to a small buffer,
+   blur at falling sizes and blend together) and stores its length in D_001D55F0. */
 void func_003D7DE8(void) {
-    long *d = (long *)D_001D0A50;
-    long *p;
-    s32 lw, lh, v;
-    d[0] = 0x5000000000000001UL;
-    d[1] = 0xEEEEEEEEEEEEEEEEUL;
-    d[2] = 0;
-    d[3] = 0x3F;
-    d[4] = 0xA0000000A0UL;
-    d[5] = 0x19;
-    d[6] = 0x100000000UL;
-    d[7] = 0x4F;
-    d[8] = 0x60;
-    d[9] = 0x15;
-    d[10] = 5;
-    d[11] = 9;
-    d[12] = 0x3000000000000001UL;
-    d[13] = 0xEEEEEEEEEEEEEEEEUL;
-    d[14] = (D_001D5614_003D7DE8 >> 13) | 0x40000;
-    d[15] = 0x4D;
-    d[16] = 0xFF000000FF0000UL;
-    d[17] = 0x41;
-    d[18] = 0x3040C;
-    d[19] = 0x48;
-    d[20] = 0x2400000000000001UL;
-    d[21] = 1;
-    d[22] = 0;
-    d[23] = 0x306;
-    p = d + 24;
-    func_003D6A40(&p, 0xA0, 0xA0, 0x10A0, 0x10A0, 0);
-    *p++ = 0x5000000000000001UL;
-    *p++ = 0xEEEEEEEEEEEEEEEEUL;
-    v = D_001D5600;
-    if (v & (v - 1)) {
-        lw = 0x1F - plzcw_asm(v);
+    long *chain = (long *)D_001D0A50;
+    long *out;
+    s32 log_w, log_h, size;
+    chain[0] = 0x5000000000000001UL;
+    chain[1] = 0xEEEEEEEEEEEEEEEEUL;
+    chain[2] = 0;
+    chain[3] = 0x3F;
+    chain[4] = 0xA0000000A0UL;
+    chain[5] = 0x19;
+    chain[6] = 0x100000000UL;
+    chain[7] = 0x4F;
+    chain[8] = 0x60;
+    chain[9] = 0x15;
+    chain[10] = 5;
+    chain[11] = 9;
+    chain[12] = 0x3000000000000001UL;
+    chain[13] = 0xEEEEEEEEEEEEEEEEUL;
+    chain[14] = (D_001D5614_003D7DE8 >> 13) | 0x40000;
+    chain[15] = 0x4D;
+    chain[16] = 0xFF000000FF0000UL;
+    chain[17] = 0x41;
+    chain[18] = 0x3040C;
+    chain[19] = 0x48;
+    chain[20] = 0x2400000000000001UL;
+    chain[21] = 1;
+    chain[22] = 0;
+    chain[23] = 0x306;
+    out = chain + 24;
+    func_003D6A40(&out, 0xA0, 0xA0, 0x10A0, 0x10A0, 0);
+    *out++ = 0x5000000000000001UL;
+    *out++ = 0xEEEEEEEEEEEEEEEEUL;
+    size = D_001D5600;
+    if (size & (size - 1)) {
+        log_w = 0x1F - plzcw_asm(size);
     } else {
-        lw = 0x1E - plzcw_asm(v);
+        log_w = 0x1E - plzcw_asm(size);
     }
-    v = D_001D5604;
-    if (v & (v - 1)) {
-        lh = 0x1F - plzcw_asm(v);
+    size = D_001D5604;
+    if (size & (size - 1)) {
+        log_h = 0x1F - plzcw_asm(size);
     } else {
-        lh = 0x1E - plzcw_asm(v);
+        log_h = 0x1E - plzcw_asm(size);
     }
-    *p++ = ((long)D_001D5610_003D7DE8 >> 8) | (((long)D_001D5600 >> 6) << 14) | ((long)lw << 26) | ((long)lh << 30) | 0x400000000UL;
-    *p++ = 7;
-    *p++ = (D_001D5614_003D7DE8 >> 13) | 0x40000;
-    *p++ = 0x4D;
-    *p++ = 0xFF000000FF0000UL;
-    *p++ = 0x41;
-    *p++ = 0x3040D;
-    *p++ = 0x48;
-    *p++ = 0x8000000088UL;
-    *p++ = 0x43;
-    *p++ = 0x2400000000000001UL;
-    *p++ = 1;
-    *p++ = D_001D9350 | ((long)D_001D9354 << 8) | ((long)D_001D9358 << 16) | ((long)D_001D935C << 24);
-    *p++ = 0x316;
-    func_003D6AE0(&p, 0x98, 0x98, 0, 0, 0x1098, 0x1098, D_001D5600 << 4, D_001D5604 << 4);
-    *p++ = 0x1000000000008001UL;
-    *p++ = 0xEEEEEEEEEEEEEEEEUL;
-    *p++ = 0;
-    *p++ = 0x3F;
-    *p++ = 0x1000000000000001UL;
-    *p++ = 0xEEEEEEEEEEEEEEEEUL;
-    *p++ = 0x30802;
-    *p++ = 0x48;
+    *out++ = ((long)D_001D5610_003D7DE8 >> 8) | (((long)D_001D5600 >> 6) << 14) | ((long)log_w << 26) | ((long)log_h << 30) | 0x400000000UL;
+    *out++ = 7;
+    *out++ = (D_001D5614_003D7DE8 >> 13) | 0x40000;
+    *out++ = 0x4D;
+    *out++ = 0xFF000000FF0000UL;
+    *out++ = 0x41;
+    *out++ = 0x3040D;
+    *out++ = 0x48;
+    *out++ = 0x8000000088UL;
+    *out++ = 0x43;
+    *out++ = 0x2400000000000001UL;
+    *out++ = 1;
+    *out++ = D_001D9350 | ((long)D_001D9354 << 8) | ((long)D_001D9358 << 16) | ((long)D_001D935C << 24);
+    *out++ = 0x316;
+    func_003D6AE0(&out, 0x98, 0x98, 0, 0, 0x1098, 0x1098, D_001D5600 << 4, D_001D5604 << 4);
+    *out++ = 0x1000000000008001UL;
+    *out++ = 0xEEEEEEEEEEEEEEEEUL;
+    *out++ = 0;
+    *out++ = 0x3F;
+    *out++ = 0x1000000000000001UL;
+    *out++ = 0xEEEEEEEEEEEEEEEEUL;
+    *out++ = 0x30802;
+    *out++ = 0x48;
     if (D_001D936C == 1) {
-        func_003D7850((s32)&p, D_001D5614_003D7DE8, D_001D5620);
-        func_003D7850((s32)&p, D_001D5614_003D7DE8, D_001D5620);
+        func_003D7850((s32)&out, D_001D5614_003D7DE8, D_001D5620);
+        func_003D7850((s32)&out, D_001D5614_003D7DE8, D_001D5620);
     }
-    func_003D72B0((u8 **)&p, D_001D5614_003D7DE8, 0x100, 0x100, D_001D5620, 0x80, 0x80);
-    func_003D7878((s32)&p, D_001D5620, D_001D561C_003D7DE8);
+    func_003D72B0((u8 **)&out, D_001D5614_003D7DE8, 0x100, 0x100, D_001D5620, 0x80, 0x80);
+    func_003D7878((s32)&out, D_001D5620, D_001D561C_003D7DE8);
     if (D_001D936C == 1) {
-        func_003D7878((s32)&p, D_001D5620, D_001D561C_003D7DE8);
+        func_003D7878((s32)&out, D_001D5620, D_001D561C_003D7DE8);
     }
-    func_003D72B0((u8 **)&p, D_001D561C_003D7DE8, 0x80, 0x80, D_001D5620, 0x40, 0x40);
-    func_003D78A0((s32)&p, D_001D5620, D_001D561C_003D7DE8);
-    func_003D78A0((s32)&p, D_001D5620, D_001D561C_003D7DE8);
-    func_003D78A0((s32)&p, D_001D5620, D_001D561C_003D7DE8);
-    func_003D6EE8(&p, D_001D561C_003D7DE8, 0x40, 0x40, 1, 0xA0, 0xA0, 0x4A0, 0x4A0, 0, 0, 0, 0);
-    func_003D6EE8(&p, D_001D5608_003D7DE8, 0x40, 0x40, 1, 0xA0, 0xA0, 0x4A0, 0x4A0, 0, 0, 0, 0);
-    func_003D78E0(&p, D_001D5620, 0x40, 0x40, 1, 6, 6, D_001D561C_003D7DE8, 0x40, 0x40, 1, 0xA0, 0xA0, 0x4A0, 0x4A0, 0, 0,
+    func_003D72B0((u8 **)&out, D_001D561C_003D7DE8, 0x80, 0x80, D_001D5620, 0x40, 0x40);
+    func_003D78A0((s32)&out, D_001D5620, D_001D561C_003D7DE8);
+    func_003D78A0((s32)&out, D_001D5620, D_001D561C_003D7DE8);
+    func_003D78A0((s32)&out, D_001D5620, D_001D561C_003D7DE8);
+    func_003D6EE8(&out, D_001D561C_003D7DE8, 0x40, 0x40, 1, 0xA0, 0xA0, 0x4A0, 0x4A0, 0, 0, 0, 0);
+    func_003D6EE8(&out, D_001D5608_003D7DE8, 0x40, 0x40, 1, 0xA0, 0xA0, 0x4A0, 0x4A0, 0, 0, 0, 0);
+    func_003D78E0(&out, D_001D5620, 0x40, 0x40, 1, 6, 6, D_001D561C_003D7DE8, 0x40, 0x40, 1, 0xA0, 0xA0, 0x4A0, 0x4A0, 0, 0,
                   0x400, 0x400, 0x10, 0, 0x410, 0x400, 0, 0x10, 0x400, 0x410, 0x10, 0x10, 0x410, 0x410);
-    func_003D78E0(&p, D_001D561C_003D7DE8, 0x40, 0x40, 1, 6, 6, D_001D5608_003D7DE8, 0x40, 0x40, 1, 0xA0, 0xA0, 0x4A0, 0x4A0, 0, 0,
+    func_003D78E0(&out, D_001D561C_003D7DE8, 0x40, 0x40, 1, 6, 6, D_001D5608_003D7DE8, 0x40, 0x40, 1, 0xA0, 0xA0, 0x4A0, 0x4A0, 0, 0,
                   0x400, 0x400, 0x10, 0, 0x410, 0x400, 0, 0x10, 0x400, 0x410, 0x10, 0x10, 0x410, 0x410);
-    D_001D55F0 = (u8 *)p - (u8 *)d;
+    D_001D55F0 = (u8 *)out - (u8 *)chain;
 }
 /* localdecomp:end func_003D7DE8 */
 
@@ -179,13 +183,15 @@ extern u8 D_001D2A50[];
 extern void func_003D72B0(u8 **, s32, s32, s32, s32, s32, s32);
 extern void func_003D7850();
 extern void func_003D6BC0(u8 **, s32, s32, s32, s32, s32, s32);
+/* Builds the glow's second DMA chain at D_001D2A50, which scales and blurs the result and draws
+   it over the screen additively, and stores its length in D_001D55F4. */
 void func_003D8500(void) {
-    u8 *p = D_001D2A50;
-    func_003D72B0(&p, D_001D5608_003D8500, 0x40, 0x40, D_001D5620, 0x80, 0x80);
-    func_003D72B0(&p, D_001D5620, 0x80, 0x80, D_001D561C_003D8500, 0x100, 0x100);
-    func_003D7850(&p, D_001D561C_003D8500, D_001D5620);
-    func_003D6BC0(&p, D_001D561C_003D8500, 0x100, 0x100, 1, 0, D_001D9360);
-    D_001D55F4 = p - D_001D2A50;
+    u8 *out = D_001D2A50;
+    func_003D72B0(&out, D_001D5608_003D8500, 0x40, 0x40, D_001D5620, 0x80, 0x80);
+    func_003D72B0(&out, D_001D5620, 0x80, 0x80, D_001D561C_003D8500, 0x100, 0x100);
+    func_003D7850(&out, D_001D561C_003D8500, D_001D5620);
+    func_003D6BC0(&out, D_001D561C_003D8500, 0x100, 0x100, 1, 0, D_001D9360);
+    D_001D55F4 = out - D_001D2A50;
 }
 /* localdecomp:end func_003D8500 */
 
@@ -199,6 +205,8 @@ extern u32 *D_001DA050_003D85C0;
 __asm__(".extern D_001D934C_003D85C0, 4");
 extern s32 D_001D934C_003D85C0;
 extern s32 D_001D0A50_003D85C0[];
+/* Appends a reference to the glow's blur chain to the frame's DMA chain and sets D_001D934C to
+   0x6000. */
 void func_003D85C0(void) {
     D_001D934C_003D85C0 = 0x6000;
     D_001DA050_003D85C0[0] = (D_001D55F0_003D85C0 >> 4) | 0x30000000;
@@ -215,6 +223,8 @@ extern u32 *D_001DA050;
 extern s32 D_001D55F4;
 extern u8 D_001D2A50[];
 extern s32 D_001D934C;
+/* Appends a reference to the glow's composite chain to the frame's DMA chain and clears
+   D_001D934C. */
 void func_003D8640(void) {
     D_001DA050[0] = (D_001D55F4 >> 4) | 0x30000000;
     D_001DA050[1] = (u32)D_001D2A50;
@@ -228,91 +238,96 @@ void func_003D8640(void) {
 extern s32 D_001A1ED0[];
 /* localdecomp:start func_003D86B8 */
 extern s32 D_001A1ED0_003D86B8[];
-void func_003D86B8(unsigned long **pp, s32 a1, s32 a2, s32 a3, s32 a4, s32 a5, s32 a6, s32 a7) {
-    *(*pp)++ = 0x7000000000000001UL;
-    *(*pp)++ = 0xEEEEEEEEEEEEEEEEUL;
-    *(*pp)++ = 0;
-    *(*pp)++ = 0x3F;
-    *(*pp)++ = 0;
-    *(*pp)++ = 0x19;
-    *(*pp)++ = ((long)(a1 - 1) << 16) | ((long)(a2 - 1) << 48);
-    *(*pp)++ = 0x41;
-    *(*pp)++ = ((long)D_001A1ED0_003D86B8[2] >> 13) | ((long)a3 << 16) | 0xFF00000001000000UL;
-    *(*pp)++ = 0x4D;
-    *(*pp)++ = 0x30802;
-    *(*pp)++ = 0x48;
-    *(*pp)++ = (D_001A1ED0_003D86B8[2] >> 13) | 0x31000000 | 0x100000000UL;
-    *(*pp)++ = 0x4F;
-    *(*pp)++ = 0x80000000A4UL;
-    *(*pp)++ = 0x43;
-    *(*pp)++ = 0x4400000000000001UL;
-    *(*pp)++ = 0x5510;
-    *(*pp)++ = 0x346;
-    *(*pp)++ = 0xFFFFFFFFUL;
-    *(*pp)++ = (long)a4 | ((long)a5 << 16);
-    *(*pp)++ = (long)a6 | ((long)a7 << 16);
-    *(*pp)++ = 0x3000000000000001UL;
-    *(*pp)++ = 0xEEEEEEEEEEEEEEEEUL;
-    *(*pp)++ = 0;
-    *(*pp)++ = 0x3F;
-    *(*pp)++ = (D_001A1ED0_003D86B8[2] >> 13) | 0x31000000;
-    *(*pp)++ = 0x4F;
-    *(*pp)++ = 0;
-    *(*pp)++ = 0x3F;
+/* Appends a blended width by height rectangle drawn with the buffer at D_001A1ED0[2] as a 24-bit
+   target, leaving its alpha unchanged. */
+void func_003D86B8(unsigned long **packet, s32 width, s32 height, s32 buffer_pages, s32 x0, s32 y0, s32 x1, s32 y1) {
+    *(*packet)++ = 0x7000000000000001UL;
+    *(*packet)++ = 0xEEEEEEEEEEEEEEEEUL;
+    *(*packet)++ = 0;
+    *(*packet)++ = 0x3F;
+    *(*packet)++ = 0;
+    *(*packet)++ = 0x19;
+    *(*packet)++ = ((long)(width - 1) << 16) | ((long)(height - 1) << 48);
+    *(*packet)++ = 0x41;
+    *(*packet)++ = ((long)D_001A1ED0_003D86B8[2] >> 13) | ((long)buffer_pages << 16) | 0xFF00000001000000UL;
+    *(*packet)++ = 0x4D;
+    *(*packet)++ = 0x30802;
+    *(*packet)++ = 0x48;
+    *(*packet)++ = (D_001A1ED0_003D86B8[2] >> 13) | 0x31000000 | 0x100000000UL;
+    *(*packet)++ = 0x4F;
+    *(*packet)++ = 0x80000000A4UL;
+    *(*packet)++ = 0x43;
+    *(*packet)++ = 0x4400000000000001UL;
+    *(*packet)++ = 0x5510;
+    *(*packet)++ = 0x346;
+    *(*packet)++ = 0xFFFFFFFFUL;
+    *(*packet)++ = (long)x0 | ((long)y0 << 16);
+    *(*packet)++ = (long)x1 | ((long)y1 << 16);
+    *(*packet)++ = 0x3000000000000001UL;
+    *(*packet)++ = 0xEEEEEEEEEEEEEEEEUL;
+    *(*packet)++ = 0;
+    *(*packet)++ = 0x3F;
+    *(*packet)++ = (D_001A1ED0_003D86B8[2] >> 13) | 0x31000000;
+    *(*packet)++ = 0x4F;
+    *(*packet)++ = 0;
+    *(*packet)++ = 0x3F;
 }
 /* localdecomp:end func_003D86B8 */
 
 extern s32 D_001A1ED0[];
 /* localdecomp:start func_003D8998 */
 extern s32 D_001A1ED0_003D8998[];
-void func_003D8998(unsigned long **pp, s32 a1) {
+/* Appends a channel shuffle in 32 narrow columns: reads the buffer at D_001A1ED0[2] (probably
+   depth) as a palette texture and writes it into masked channels of the buffer at D_001A1ED0[1].
+   half_strength halves the vertex color. */
+void func_003D8998(unsigned long **packet, s32 half_strength) {
     s32 i;
-    s32 x0, x1;
-    long step0, step1; /* steps kept in registers, not folded into the adds */
-    *(*pp)++ = 0x8000000000000001UL;
-    *(*pp)++ = 0xEEEEEEEEEEEEEEEEUL;
-    *(*pp)++ = (D_001A1ED0_003D8998[1] >> 13) | 0x2080000 | 0x3FFF00000000UL;
-    *(*pp)++ = 0x4D;
-    *(*pp)++ = (D_001A1ED0_003D8998[2] >> 13) | 0x31000000 | 0x100000000UL;
-    *(*pp)++ = 0x4F;
-    *(*pp)++ = 0x30000;
-    *(*pp)++ = 0x48;
-    *(*pp)++ = 0;
-    *(*pp)++ = 0x19;
-    *(*pp)++ = 0x33F000001FF0000UL;
-    *(*pp)++ = 0x41;
-    *(*pp)++ = 0;
-    *(*pp)++ = 0x3F;
-    *(*pp)++ = 0;
-    *(*pp)++ = 0x15;
-    if (a1) {
-        *(*pp)++ = (D_001A1ED0_003D8998[2] >> 8) | 0x2B220000 | 0x680000000UL;
-        *(*pp)++ = 7;
+    s32 column, tex_column;
+    long step_x, step_u; /* steps kept in registers, not folded into the adds */
+    *(*packet)++ = 0x8000000000000001UL;
+    *(*packet)++ = 0xEEEEEEEEEEEEEEEEUL;
+    *(*packet)++ = (D_001A1ED0_003D8998[1] >> 13) | 0x2080000 | 0x3FFF00000000UL;
+    *(*packet)++ = 0x4D;
+    *(*packet)++ = (D_001A1ED0_003D8998[2] >> 13) | 0x31000000 | 0x100000000UL;
+    *(*packet)++ = 0x4F;
+    *(*packet)++ = 0x30000;
+    *(*packet)++ = 0x48;
+    *(*packet)++ = 0;
+    *(*packet)++ = 0x19;
+    *(*packet)++ = 0x33F000001FF0000UL;
+    *(*packet)++ = 0x41;
+    *(*packet)++ = 0;
+    *(*packet)++ = 0x3F;
+    *(*packet)++ = 0;
+    *(*packet)++ = 0x15;
+    if (half_strength) {
+        *(*packet)++ = (D_001A1ED0_003D8998[2] >> 8) | 0x2B220000 | 0x680000000UL;
+        *(*packet)++ = 7;
     } else {
-        *(*pp)++ = 7;
-        *(*pp)++ = (D_001A1ED0_003D8998[2] >> 8) | 0x2B220000 | 0xE80000000UL;
+        *(*packet)++ = 7;
+        *(*packet)++ = (D_001A1ED0_003D8998[2] >> 8) | 0x2B220000 | 0xE80000000UL;
     }
-    *(*pp)++ = 0x2400000000000001UL;
-    *(*pp)++ = 1;
-    if (a1) {
-        *(*pp)++ = 0x3F80000040808080UL;
+    *(*packet)++ = 0x2400000000000001UL;
+    *(*packet)++ = 1;
+    if (half_strength) {
+        *(*packet)++ = 0x3F80000040808080UL;
     } else {
-        *(*pp)++ = 0x3F80000080808080UL;
+        *(*packet)++ = 0x3F80000080808080UL;
     }
-    *(*pp)++ = 0x316;
-    *(*pp)++ = 0x4400000000008020UL;
-    *(*pp)++ = 0x5353;
-    x0 = 8;
-    x1 = 8;
-    step0 = 0x10;
-    step1 = 0x10;
+    *(*packet)++ = 0x316;
+    *(*packet)++ = 0x4400000000008020UL;
+    *(*packet)++ = 0x5353;
+    column = 8;
+    tex_column = 8;
+    step_x = 0x10;
+    step_u = 0x10;
     for (i = 0; i < 32; i++) {
-        *(*pp)++ = ((x0 << 4) - 0x78) | 0x80000;
-        *(*pp)++ = x1 << 4;
-        *(*pp)++ = ((x0 << 4) + 8) | 0x34080000;
-        *(*pp)++ = ((x1 << 4) + 0x80) | 0x34000000;
-        x0 += step0;
-        x1 += step1;
+        *(*packet)++ = ((column << 4) - 0x78) | 0x80000;
+        *(*packet)++ = tex_column << 4;
+        *(*packet)++ = ((column << 4) + 8) | 0x34080000;
+        *(*packet)++ = ((tex_column << 4) + 0x80) | 0x34000000;
+        column += step_x;
+        tex_column += step_u;
     }
 }
 /* localdecomp:end func_003D8998 */

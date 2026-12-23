@@ -1,23 +1,24 @@
 #include "common.h"
 
 /* localdecomp:start func_L30_0041FE40 */
+/* Rounds x to the given number of decimal places, halves going away from zero. */
 f32 func_L30_0041FE40(s32 places, f32 x) {
     s32 scale = 1;
     s32 i;
-    f32 s;
-    f32 half;
+    f32 factor;
+    f32 half_step;
 
     for (i = 0; i < places; i++) {
         scale *= 10;
     }
-    s = (f32)scale;
-    half = 1.0f / (s + s);
+    factor = (f32)scale;
+    half_step = 1.0f / (factor + factor);
     if (x < 0.0f) {
-        half = -half;
+        half_step = -half_step;
     }
-    x += half;
-    x *= s;
+    x += half_step;
+    x *= factor;
     x = (f32)(s32)x;
-    return x / s;
+    return x / factor;
 }
 /* localdecomp:end func_L30_0041FE40 */

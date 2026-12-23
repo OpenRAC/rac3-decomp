@@ -19,35 +19,38 @@ typedef struct {
     f32 f98;
 } St_003F43D0;
 
-void func_L20_003F43D0(u8 *self)
+/* Prepares the eruption patch: the first time the ground is found below, it stores the ground
+   normal and height, then picks eight random points around the moby at that height, three within
+   half the radius and five between half and full radius. */
+void func_L20_003F43D0(u8 *moby)
 {
-    St_003F43D0 *st;
-    vu0_v4 v;
+    St_003F43D0 *pvars;
+    vu0_v4 offset;
     s32 i;
-    f32 h;
-    f32 z;
-    f32 r;
-    f32 a;
+    f32 half_radius;
+    f32 ground_z;
+    f32 distance;
+    f32 angle;
 
-    st = *(St_003F43D0 **)(self + 0x68);
-    z = func_003C3D30(self + 0x10, 0, 0, 3.0f);
-    if (st->f0C == 0.0f && z != 0.0f) {
-        func_0038CF68(st, D_L20_001E9C00, 1.0f);
-        st->f0C = z;
+    pvars = *(St_003F43D0 **)(moby + 0x68);
+    ground_z = func_003C3D30(moby + 0x10, 0, 0, 3.0f);
+    if (pvars->f0C == 0.0f && ground_z != 0.0f) {
+        func_0038CF68(pvars, D_L20_001E9C00, 1.0f);
+        pvars->f0C = ground_z;
     }
-    h = st->f98 * 0.5f;
+    half_radius = pvars->f98 * 0.5f;
     for (i = 0; i < 8; i++) {
-        qzero(&v);
+        qzero(&offset);
         if (i < 3)
-            r = func_003824E0(0.0f, h);
+            distance = func_003824E0(0.0f, half_radius);
         else
-            r = func_003824E0(h, st->f98);
-        a = func_00382538();
-        v.x = func_0038D098(a) * r;
-        v.y = func_0038D0B0(a) * r;
-        vec_add_ba(&st->pts[i], &v, self + 0x10);
-        st->pts[i].w = r;
-        st->pts[i].z = z;
+            distance = func_003824E0(half_radius, pvars->f98);
+        angle = func_00382538();
+        offset.x = func_0038D098(angle) * distance;
+        offset.y = func_0038D0B0(angle) * distance;
+        vec_add_ba(&pvars->pts[i], &offset, moby + 0x10);
+        pvars->pts[i].w = distance;
+        pvars->pts[i].z = ground_z;
     }
 }
 /* localdecomp:end func_L20_003F43D0 */

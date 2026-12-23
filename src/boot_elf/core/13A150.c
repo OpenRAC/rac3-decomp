@@ -506,21 +506,24 @@ extern s32 func_00135D50(s32, s32 *);
 extern void func_00139F80(s32);
 
 /* localdecomp:start func_0013A150 */
-void func_0013A150(void *s, char *fmt, int x) {
-    char buf[0x100];
-    func_00121718(buf, 0x100, fmt, x);
-    func_0013A0F8(s, buf);
+/* Formats fmt with one argument into a 256-byte buffer and reports the result as an MPEG error. */
+void func_0013A150(void *decoder, char *fmt, int arg) {
+    char message[0x100];
+    func_00121718(message, 0x100, fmt, arg);
+    func_0013A0F8(decoder, message);
 }
 /* localdecomp:end func_0013A150 */
 
 /* localdecomp:start func_0013A190 */
-void func_0013A190(s32 a) {
-    s32 r;
-    r = func_00124920();
+/* Writes chcr to the control register of DMA channel 3 (IPU output) while the DMA controller is
+   suspended and interrupts are disabled. Used to start or stop the channel. */
+void func_0013A190(s32 chcr) {
+    s32 interrupts_were_enabled;
+    interrupts_were_enabled = func_00124920();
     *(volatile s32 *)0x1000F590 = *(volatile s32 *)0x1000F520 | 0x10000;
-    *(volatile s32 *)0x1000B000 = a;
+    *(volatile s32 *)0x1000B000 = chcr;
     *(volatile s32 *)0x1000F590 = *(volatile s32 *)0x1000F520 & 0xFFFEFFFF;
-    if (r != 0) {
+    if (interrupts_were_enabled != 0) {
         func_00124970();
     }
 }
@@ -529,13 +532,15 @@ void func_0013A190(s32 a) {
 /* localdecomp:start func_0013A208 */
 extern s32 func_00124920(void);
 extern s32 func_00124970(void);
-void func_0013A208(s32 x) {
-    s32 r;
-    r = func_00124920();
+/* Writes chcr to the control register of DMA channel 4 (IPU input) while the DMA controller is
+   suspended and interrupts are disabled. Used to start or stop the channel. */
+void func_0013A208(s32 chcr) {
+    s32 interrupts_were_enabled;
+    interrupts_were_enabled = func_00124920();
     *(volatile u32 *)0x1000F590 = *(volatile u32 *)0x1000F520 | 0x10000;
-    *(volatile s32 *)0x1000B400 = x;
+    *(volatile s32 *)0x1000B400 = chcr;
     *(volatile u32 *)0x1000F590 = *(volatile u32 *)0x1000F520 & 0xFFFEFFFF;
-    if (r != 0) {
+    if (interrupts_were_enabled != 0) {
         func_00124970();
     }
 }
@@ -545,23 +550,27 @@ void func_0013A208(s32 x) {
 extern void func_0013A208(s32);
 extern void func_0013A190(s32);
 
-void func_0013A280(u8 *p)
+/* Stops the IPU's DMA channels and saves what is needed to resume them. The nine words are:
+   channel 4 MADR, TADR, QWC and CHCR, channel 3 MADR, QWC and CHCR, then the IPU bit position
+   and control registers. */
+void func_0013A280(u8 *state)
 {
-    u32 *s = (u32 *)p;
+    u32 *words = (u32 *)state;
 
     func_0013A208(1);
-    s[0] = *(volatile u32 *)0x1000B410;
-    s[1] = *(volatile u32 *)0x1000B430;
-    s[2] = *(volatile u32 *)0x1000B420;
-    s[3] = *(volatile u32 *)0x1000B400;
+    words[0] = *(volatile u32 *)0x1000B410;
+    words[1] = *(volatile u32 *)0x1000B430;
+    words[2] = *(volatile u32 *)0x1000B420;
+    words[3] = *(volatile u32 *)0x1000B400;
+    /* Wait for the IPU's output FIFO to empty before stopping channel 3. */
     while (*(volatile u32 *)0x10002010 & 0xF0) {
     }
     func_0013A190(0);
-    s[4] = *(volatile u32 *)0x1000B010;
-    s[5] = *(volatile u32 *)0x1000B020;
-    s[6] = *(volatile u32 *)0x1000B000;
-    s[7] = *(volatile u32 *)0x10002020;
-    s[8] = *(volatile u32 *)0x10002010;
+    words[4] = *(volatile u32 *)0x1000B010;
+    words[5] = *(volatile u32 *)0x1000B020;
+    words[6] = *(volatile u32 *)0x1000B000;
+    words[7] = *(volatile u32 *)0x10002020;
+    words[8] = *(volatile u32 *)0x10002010;
 }
 /* localdecomp:end func_0013A280 */
 
@@ -581,29 +590,32 @@ typedef struct {
 extern void func_0013A190_0013A368(u32);
 extern void func_0013A208_0013A368(u32);
 
-void func_0013A368(u8 *arg) {
-    E_13A368 *e = (E_13A368 *)arg;
-    u32 bp = e->ipubp;
-    u32 cmd = bp & 0x7F;
-    u32 n = ((bp >> 16) & 3) + ((bp >> 8) & 0xF);
-    u32 madr = e->d4madr - n * 16;
-    u32 qwc = e->d4qwc + n;
+/* Restarts the IPU and its DMA channels from a state saved by the stop routine. The input
+   channel is rewound by the quadwords the IPU had taken but not used, and the IPU's bit position
+   is set again. */
+void func_0013A368(u8 *state) {
+    E_13A368 *saved = (E_13A368 *)state;
+    u32 bit_position = saved->ipubp;
+    u32 clear_command = bit_position & 0x7F;
+    u32 fifo_qwords = ((bit_position >> 16) & 3) + ((bit_position >> 8) & 0xF);
+    u32 madr = saved->d4madr - fifo_qwords * 16;
+    u32 qwc = saved->d4qwc + fifo_qwords;
 
-    if (e->d3madr != 0 && e->d3qwc != 0) {
-        *(volatile u32 *)0x1000B010 = e->d3madr;
-        *(volatile u32 *)0x1000B020 = e->d3qwc;
-        func_0013A190_0013A368(e->d3chcr | 0x100);
+    if (saved->d3madr != 0 && saved->d3qwc != 0) {
+        *(volatile u32 *)0x1000B010 = saved->d3madr;
+        *(volatile u32 *)0x1000B020 = saved->d3qwc;
+        func_0013A190_0013A368(saved->d3chcr | 0x100);
     }
     while (*(volatile s32 *)0x10002010 < 0) {
     }
-    *(volatile u32 *)0x10002000 = cmd;
+    *(volatile u32 *)0x10002000 = clear_command;
     while (*(volatile s32 *)0x10002010 < 0) {
     }
     if (madr != 0 && qwc != 0) {
         *(volatile u32 *)0x1000B410 = madr;
-        *(volatile u32 *)0x1000B430 = e->d4tadr;
+        *(volatile u32 *)0x1000B430 = saved->d4tadr;
         *(volatile u32 *)0x1000B420 = qwc;
-        func_0013A208_0013A368(e->d4chcr | 0x100);
+        func_0013A208_0013A368(saved->d4chcr | 0x100);
     }
 }
 /* localdecomp:end func_0013A368 */

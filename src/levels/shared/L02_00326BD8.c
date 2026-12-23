@@ -43,20 +43,23 @@ extern s32 func_L01_004527F0(s32);
 extern void func_0039EF28(void);
 extern void func_L01_00451F60(s32, s32, s32);
 
+/* Counts one more pickup, then totals two per-level values over all 36 levels; the first time
+   the first total reaches the second (probably collected against available) it sets a flag and
+   shows message 4784. */
 void func_L02_00326BD8(void) {
-    s32 a;
-    s32 b;
+    s32 collected;
+    s32 available;
     s32 i;
 
     D_L02_001DC920++;
     if (D_001426E0.done == 0) {
-        a = 0;
-        b = 0;
+        collected = 0;
+        available = 0;
         for (i = 0; i < 36; i++) {
-            a += func_L01_004527A0(i);
-            b += func_L01_004527F0(i);
+            collected += func_L01_004527A0(i);
+            available += func_L01_004527F0(i);
         }
-        if (a >= b) {
+        if (collected >= available) {
             D_001426E0.done = 1;
             func_0039EF28();
             func_L01_00451F60(4784, -1, 0);

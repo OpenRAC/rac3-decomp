@@ -88,14 +88,17 @@ extern void func_003910E0(T_3DBEC8 *, s32, void *, s32, long, void *);
 extern void func_003910C0(T_3DBEC8 *, s32, s32, s32, s32, s32, s32, s32, s32);
 extern void func_00389370(void);
 
+/* Draws the game-mode overlay for the current overlay state: message boxes with their button
+   prompts, the yes/no prompt, the percentage progress boxes and the video mode messages. Draws
+   nothing while the blank-frame counter runs. */
 void func_003E1418(void) {
-    char buf[0x200];
-    T_3DBEC8 s210;
-    T_3DBEC8 s230;
-    T_3DBEC8 s250;
-    char buf2[0x100];
+    char text_buffer[0x200];
+    T_3DBEC8 box;
+    T_3DBEC8 message_box;
+    T_3DBEC8 choice_box;
+    char progress_text[0x100];
     s32 tmp;
-    T_3DBEC8 *ps;
+    T_3DBEC8 *box_ptr;
 
     if (D_00306D00_003E1418.f7E == 0) {
         func_0038AE20(0, 0, 0, 0x30);
@@ -112,29 +115,29 @@ void func_003E1418(void) {
         u8 *p;
         s32 n, k, x, y;
         f32 w;
-        char *str;
+        char *prompt;
         f32 a, fx;
         unsigned long r;
-        s210 = D_001D94D0;
+        box = D_001D94D0;
         func_11BB58(s, func_00382088(0xB75), 0x400);
         p = s;
         while (*p >= 2) p++;
         while (*p == 1) { *p = 0; p++; }
-        s210.f12 |= 4;
-        func_0038FA18(&s210, 0x80000000UL, s, -1, 0x80000000UL, 1.0f, 1.0f);
-        s210.f12 ^= 4;
-        tmp = s210.fE;
+        box.f12 |= 4;
+        func_0038FA18(&box, 0x80000000UL, s, -1, 0x80000000UL, 1.0f, 1.0f);
+        box.f12 ^= 4;
+        tmp = box.fE;
         n = func_11B868(s);
         for (k = 4; k >= 0; k--) s[n + k] = 1;
         s[n + 5] = 0;
         if (D_00306D00_003E1418.f5C >= 0x65) {
-            str = func_00382088(0x8DE);
+            prompt = func_00382088(0x8DE);
         } else {
-            str = D_001D94F0;
+            prompt = D_001D94F0;
         }
         w = 272.0f;
-        func_003AF408(&s210, 0x8066CCFF, s, 1, 1, -1, 1, str, 0, 0);
-        x = s210.f0 + tmp;
+        func_003AF408(&box, 0x8066CCFF, s, 1, 1, -1, 1, prompt, 0, 0);
+        x = box.f0 + tmp;
         func_003A9440(0x47, 0x3004B);
         y = x + 8;
         func_00396C60(func_00396968(0x755D, 0), 0xE0, y, 0x40, 0x40, 0x80);
@@ -148,84 +151,84 @@ void func_003E1418(void) {
         u8 *s = (u8 *)0x70000000;
         u8 *p;
         s32 id;
-        char *str;
+        char *prompt;
         if (D_00306D00_003E1418.f5C <= 0) break;
         func_11BB58(s, func_00382088(0x194), 0x400);
         p = s;
         while (*p >= 2) p++;
         while (*p == 1) { *p = 0; p++; }
         id = D_00306D00_003E1418.f44 ? 0 : 0x8DE;
-        func_0011A264(&s230, 0, 0x1C);
-        s230.f2 = D_001D4BC4;
-        s230.f4 = 0x4C;
-        s230.f6 = 0x1B4;
-        s230.f8 = 0x100;
-        s230.fA = 0x68;
-        s230.f10 = 0x10;
-        s230.f12 = 1;
-        s210 = s230;
-        str = id ? func_00382088(id) : 0;
+        func_0011A264(&message_box, 0, 0x1C);
+        message_box.f2 = D_001D4BC4;
+        message_box.f4 = 0x4C;
+        message_box.f6 = 0x1B4;
+        message_box.f8 = 0x100;
+        message_box.fA = 0x68;
+        message_box.f10 = 0x10;
+        message_box.f12 = 1;
+        box = message_box;
+        prompt = id ? func_00382088(id) : 0;
         func_0038E150(1);
-        func_003AF408(&s210, 0x8066CCFF, p, 1, 1, -1, 0, str, 0, 0);
+        func_003AF408(&box, 0x8066CCFF, p, 1, 1, -1, 0, prompt, 0, 0);
         break;
     }
     case 5: {
         char *t;
         s32 id;
-        char *str;
+        char *prompt;
         if (D_00306D00_003E1418.f5C <= 0) break;
         t = func_00382088(D_00306D00_003E1418.f80 ? 0x1B3 : 0x1B2);
         id = D_00306D00_003E1418.f44 ? 0 : 0x8DE;
-        func_0011A264(&s250, 0, 0x1C);
-        s250.f2 = D_001D4BC4;
-        s250.f4 = 0x4C;
-        s250.f6 = 0x1B4;
-        s250.f8 = 0x100;
-        s250.fA = 0x68;
-        s250.f10 = 0x10;
-        s250.f12 = 1;
-        s210 = s250;
-        str = id ? func_00382088(id) : 0;
+        func_0011A264(&choice_box, 0, 0x1C);
+        choice_box.f2 = D_001D4BC4;
+        choice_box.f4 = 0x4C;
+        choice_box.f6 = 0x1B4;
+        choice_box.f8 = 0x100;
+        choice_box.fA = 0x68;
+        choice_box.f10 = 0x10;
+        choice_box.f12 = 1;
+        box = choice_box;
+        prompt = id ? func_00382088(id) : 0;
         func_0038E150(1);
-        func_003AF408(&s210, 0x8066CCFF, t, 1, 1, -1, 0, str, 0, 0);
+        func_003AF408(&box, 0x8066CCFF, t, 1, 1, -1, 0, prompt, 0, 0);
         break;
     }
     case 1: {
-        s32 ok, id2, id3, a;
+        s32 ok, prompt_id, second_prompt_id, a;
         char *text;
-        char *t2;
-        char *t3;
+        char *first_prompt;
+        char *second_prompt;
         if (D_001D5B90 != -2) break;
         ok = 1;
         if (D_00306D00_003E1418.f5C <= 0) break;
-        id2 = 0;
-        id3 = 0;
+        prompt_id = 0;
+        second_prompt_id = 0;
         text = D_001D94F8;
         func_003820B0();
         switch (D_001D4CE8) {
         case 8:
             a = 0x1A3;
-            id2 = 0x8E3;
-            id3 = 0x8DF;
+            prompt_id = 0x8E3;
+            second_prompt_id = 0x8DF;
             text = func_00382088(a);
             break;
         case 14:
             if (D_001D9FA0) {
                 a = 0x196;
-                id2 = 0x197;
+                prompt_id = 0x197;
                 text = func_00382088(a);
                 break;
             }
         case 15:
             a = 0x1A0;
-            id2 = 0x8E3;
-            id3 = 0x8DF;
+            prompt_id = 0x8E3;
+            second_prompt_id = 0x8DF;
             text = func_00382088(a);
             break;
         case 33:
             a = 0x1A9;
-            id2 = 0x8E3;
-            id3 = 0x8DF;
+            prompt_id = 0x8E3;
+            second_prompt_id = 0x8DF;
             text = func_00382088(a);
             break;
         case 12: case 13: case 31: case 32:
@@ -244,83 +247,83 @@ void func_003E1418(void) {
             text = func_00382088(0x1AC);
             break;
         case 19:
-            id2 = 0x8DE;
+            prompt_id = 0x8DE;
             text = func_00382088(0x1B0);
             break;
         case 20:
-            id2 = 0x8DE;
+            prompt_id = 0x8DE;
             text = func_00382088(0x1B2);
             break;
         case 3:
             text = func_00382088(0x194);
-            id2 = D_00306D00_003E1418.f44 ? 0 : 0x8DE;
+            prompt_id = D_00306D00_003E1418.f44 ? 0 : 0x8DE;
             break;
         case 21:
             if (D_001D9FA0) {
-                id2 = 0x197;
+                prompt_id = 0x197;
                 text = func_00382088(0x196);
                 break;
             }
             if (D_001D5BDC) {
                 char *fmt = D_001D9500;
                 text = func_00382088(0x199);
-                id2 = 0x8E2;
-                id3 = 0x8DF;
-                func_11B2E8(buf, fmt, text, 1, 1, func_00382088(0x19A));
-                text = buf;
+                prompt_id = 0x8E2;
+                second_prompt_id = 0x8DF;
+                func_11B2E8(text_buffer, fmt, text, 1, 1, func_00382088(0x19A));
+                text = text_buffer;
                 break;
             } else {
                 char *fmt = D_001D9500;
                 text = func_00382088(0x199);
-                id2 = 0x8E2;
-                func_11B2E8(buf, fmt, text, 1, 1, func_00382088(0x19A));
-                text = buf;
+                prompt_id = 0x8E2;
+                func_11B2E8(text_buffer, fmt, text, 1, 1, func_00382088(0x19A));
+                text = text_buffer;
                 break;
             }
         case 24:
-            id2 = 0x8DE;
+            prompt_id = 0x8DE;
             text = func_00382088(0x1B3);
             break;
         case 22:
-            id2 = 0x8DE;
+            prompt_id = 0x8DE;
             text = func_00382088(0x1B1);
             break;
         case 27: {
             char *fmt = D_001D9500;
             text = func_00382088(0x1A2);
-            id2 = 0x8E2;
-            id3 = 0x8DF;
-            func_11B2E8(buf, fmt, text, 1, 1, func_00382088(0x11E8));
-            text = buf;
+            prompt_id = 0x8E2;
+            second_prompt_id = 0x8DF;
+            func_11B2E8(text_buffer, fmt, text, 1, 1, func_00382088(0x11E8));
+            text = text_buffer;
             break;
         }
         case 26:
-            id2 = 0x8E2;
-            id3 = 0x8DF;
+            prompt_id = 0x8E2;
+            second_prompt_id = 0x8DF;
             text = func_00382088(0x1A5);
             break;
         case 4: case 5: case 6:
             if (D_001D5BDC && !D_001D9FA0) {
-                id2 = 0x8E2;
-                id3 = 0x8DF;
+                prompt_id = 0x8E2;
+                second_prompt_id = 0x8DF;
                 text = func_00382088(0x19C);
                 break;
             }
             if (D_001D5BDD) {
-                id2 = 0x8E2;
+                prompt_id = 0x8E2;
                 text = func_00382088(0x19C);
                 break;
             }
             if (D_001D9FA0) {
-                id2 = 0x197;
+                prompt_id = 0x197;
                 text = func_00382088(0x196);
                 break;
             }
-            id2 = 0x197;
+            prompt_id = 0x197;
             text = func_00382088(0x19E);
             break;
         case 7:
-            id2 = 0x197;
+            prompt_id = 0x197;
             text = func_00382088(0x196);
             break;
         default:
@@ -328,26 +331,26 @@ void func_003E1418(void) {
             break;
         }
         if (!ok) break;
-        func_0011A264(&s230, 0, 0x1C);
-        s230.f2 = D_001D4BC4;
-        s230.f4 = 0x4C;
-        s230.f6 = 0x1B4;
-        s230.f8 = 0x100;
-        s230.fA = 0x68;
-        s230.f10 = 0x10;
-        s230.f12 = 1;
-        s210 = s230;
-        t2 = id2 ? func_00382088(id2) : 0;
-        t3 = id3 ? func_00382088(id3) : 0;
+        func_0011A264(&message_box, 0, 0x1C);
+        message_box.f2 = D_001D4BC4;
+        message_box.f4 = 0x4C;
+        message_box.f6 = 0x1B4;
+        message_box.f8 = 0x100;
+        message_box.fA = 0x68;
+        message_box.f10 = 0x10;
+        message_box.f12 = 1;
+        box = message_box;
+        first_prompt = prompt_id ? func_00382088(prompt_id) : 0;
+        second_prompt = second_prompt_id ? func_00382088(second_prompt_id) : 0;
         func_0038E150(1);
-        func_003AF408(&s210, 0x8066CCFF, text, 1, 1, -1, 0, t2, t3, 1);
+        func_003AF408(&box, 0x8066CCFF, text, 1, 1, -1, 0, first_prompt, second_prompt, 1);
         break;
     }
     case 3: {
         f32 t;
         s32 c1, id, col;
         t = 1.0f - (f32)D_00306D00_003E1418.f44 / 25.0f;
-        s210 = D_001D9510;
+        box = D_001D9510;
         func_0038C3B0(0x64, 0x12C, 0x60, 0x1A0, (s32)(t * 80.0f), 0x40404);
         c1 = func_0038DBD8(D_001D94BC, D_001D94C0, t);
         id = func_0038DBD8(0x20FFFF, 0x8020FFFF, t);
@@ -374,18 +377,18 @@ void func_003E1418(void) {
             id = 0;
             break;
         }
-        ps = &s210;
+        box_ptr = &box;
         if (id == 0) break;
         col = c1;
         c1 = (s32)func_00382088(id);
-        func_003910E0(ps, col, (void *)c1, -1, func_00389598(1), D_003357E0);
+        func_003910E0(box_ptr, col, (void *)c1, -1, func_00389598(1), D_003357E0);
         break;
     }
     case 9: {
         s32 v;
         char *a, *b, *c;
         { f32 z0 = 0.0f, z1 = 0.0f; v = (s32)(D_001DA074 * 100.0f + 0.5f + (D_001DA070 == 1 ? z0 : z1)); }
-        tmp = (s32)&s210;
+        tmp = (s32)&box;
         func_003910C0((T_3DBEC8 *)tmp, 0xF0, 0x1E0, 0x4C, 0x1B4, 0x100, v, 0x10, 3);
         if ((a = D_001D949C) == 0) a = func_00382088(0x8E2);
         if ((b = D_001D94A0) == 0) b = func_00382088(0x8DF);
@@ -398,45 +401,45 @@ void func_003E1418(void) {
         s32 v;
         char *a, *c;
         { f32 z0 = 0.0f, z1 = 0.0f; v = (s32)(D_001DA074 * 100.0f + 0.5f + (D_001DA070 == 1 ? z0 : z1)); }
-        ps = &s210;
-        func_003910C0(ps, 0xF0, 0x1E0, 0x4C, 0x1B4, 0x100, v, 0x10, 3);
+        box_ptr = &box;
+        func_003910C0(box_ptr, 0xF0, 0x1E0, 0x4C, 0x1B4, 0x100, v, 0x10, 3);
         if ((a = D_001D949C) == 0) a = func_00382088(0x8E2);
         if ((c = D_001D94A4) == 0) c = func_00382088(0x17C);
         func_0038E150(1);
-        func_003AF408(ps, 0x80F0F0F0, c, 1, 1, -1, 0, a, 0, D_001D94A8);
+        func_003AF408(box_ptr, 0x80F0F0F0, c, 1, 1, -1, 0, a, 0, D_001D94A8);
         break;
     }
     case 11: {
         s32 v;
         { f32 z0 = 0.0f, z1 = 0.0f; v = (s32)(D_001DA074 * 100.0f + 0.5f + (D_001DA070 == 1 ? z0 : z1)); }
-        func_003910C0(&s210, 0xF0, 0x1E0, 0x4C, 0x1B4, 0x100, v, 0x10, 3);
+        func_003910C0(&box, 0xF0, 0x1E0, 0x4C, 0x1B4, 0x100, v, 0x10, 3);
         switch (D_00306D00_003E1418.f58) {
         case 0:
             break;
         case 1: {
-            char *t1, *t2;
+            char *t1, *first_prompt;
             t1 = func_00382088(0x8DE);
-            t2 = func_00382088(0x8C1);
-            func_11B2E8(buf2, func_00382088(0x50A), 0xF);
+            first_prompt = func_00382088(0x8C1);
+            func_11B2E8(progress_text, func_00382088(0x50A), 0xF);
             func_0038E150(1);
-            func_003AF408(&s210, 0x8066CCFF, buf2, 1, 1, -1, 0, t1, t2, 0);
+            func_003AF408(&box, 0x8066CCFF, progress_text, 1, 1, -1, 0, t1, first_prompt, 0);
             break;
         }
         case 2:
             break;
         case 3: {
-            char *t1, *t2, *t3;
+            char *t1, *first_prompt, *second_prompt;
             char *fmt = D_001D9530;
-            tmp = (s32)buf2;
+            tmp = (s32)progress_text;
             D_00306D00_003E1418.f60 = D_00306D00_003E1418.f5C / 50 + 1;
             t1 = func_00382088(0x511);
-            t2 = func_00382088(0x512);
-            t3 = func_00382088(0x513);
-            func_11B2E8((char *)tmp, fmt, t1, t2, D_00306D00_003E1418.f60, t3);
+            first_prompt = func_00382088(0x512);
+            second_prompt = func_00382088(0x513);
+            func_11B2E8((char *)tmp, fmt, t1, first_prompt, D_00306D00_003E1418.f60, second_prompt);
             t1 = func_00382088(0x8E3);
-            t2 = func_00382088(0x8DF);
+            first_prompt = func_00382088(0x8DF);
             func_0038E150(1);
-            func_003AF408(&s210, 0x8066CCFF, (char *)tmp, 1, 1, -1, 0, t1, t2, 0);
+            func_003AF408(&box, 0x8066CCFF, (char *)tmp, 1, 1, -1, 0, t1, first_prompt, 0);
             break;
         }
         }
@@ -459,11 +462,11 @@ typedef struct {
     V4_003E2258 v10;
     V4_003E2258 v20;
     V4_003E2258 v30;
-    s32 f40;
-    s32 f44;
+    s32 state;
+    s32 input_delay;
     s32 f48, f4C, f50;
     s32 f54;
-    s32 f58;
+    s32 step;
     s32 f5C;
     s32 f60;
     s32 f64;
@@ -473,7 +476,7 @@ typedef struct {
     s32 f74, f78;
     s16 f7C, f7E;
     s32 f80;
-    s16 f84, f86;
+    s16 answer, f86;
     s32 f88, f8C, f90, f94;
 } S_003E2258;
 typedef struct {
@@ -595,20 +598,23 @@ extern void func_003E4D10(s32);
 extern void func_003E54E0(s32);
 extern void func_003E3E20(void);
 
+/* Advances the game-mode overlay by one frame according to its state: answers message boxes and
+   prompts from the pad, records the choice, and drives the camera moves of the quick-select
+   pause. */
 void func_003E2258(void) {
     f32 delta[4] __attribute__((aligned(16)));
     f32 target[4] __attribute__((aligned(16)));
     f32 transform[16];
     f32 distance;
-    S_003E2258 *dlg, *dlg3;
+    S_003E2258 *dialog, *dlg3;
 
     func_003A4288();
     D_001D9D50_003E2258 = D_00306D00.f94;
-    if (D_00306D00.f44)
-        --D_00306D00.f44;
+    if (D_00306D00.input_delay)
+        --D_00306D00.input_delay;
     if (D_00306D00.f7C)
         --D_00306D00.f7C;
-    switch (D_00306D00.f40) {
+    switch (D_00306D00.state) {
     case 2:
         ++D_00306D00.f5C;
         if (D_00306D00.f5C > 0x4B && D_00306D00.f60)
@@ -649,10 +655,10 @@ void func_003E2258(void) {
         }
         break;
     case 3:
-        switch (D_00306D00.f58) {
+        switch (D_00306D00.step) {
         case 0:
-            if (!D_00306D00.f44)
-                D_00306D00.f58 = 1;
+            if (!D_00306D00.input_delay)
+                D_00306D00.step = 1;
             break;
         case 1:
             if (D_001D52FC_003E2258->f1A4 & 0x10) {
@@ -662,14 +668,14 @@ void func_003E2258(void) {
             if (D_001D52FC_003E2258->f1A4 & 0x40) {
                 func_0038A238(4);
                 D_001DA1E8_003E2258 = 0;
-                D_00306D00.f58 = 2;
+                D_00306D00.step = 2;
                 D_00306D00.f5C = 0x1F4;
             }
             break;
         case 2:
             if (!D_00306D00.f5C || --D_00306D00.f5C == 0) {
                 D_001DA1E8_003E2258 = 1;
-                D_00306D00.f58 = 3;
+                D_00306D00.step = 3;
                 break;
             }
             if (D_001D52FC_003E2258->f1A4 & 0x10) {
@@ -702,7 +708,7 @@ void func_003E2258(void) {
             if (D_00306D00.f60 || !(D_001D52FC_003E2258->f1A4 & 0x40))
                 break;
             D_001D4CEC_003E2258 &= ~1;
-            D_00306D00.f84 = 2;
+            D_00306D00.answer = 2;
             if (D_001D5BDD_003E2258) {
                 func_003A0EA0(5);
                 func_003A0EC0(3, 2, 7, 0, 0);
@@ -713,13 +719,13 @@ void func_003E2258(void) {
         case 8:
             if (!D_00306D00.f60 && (D_001D52FC_003E2258->f1A4 & 0x20)) {
                 D_001D4CEC_003E2258 |= 8;
-                D_00306D00.f84 = 2;
+                D_00306D00.answer = 2;
                 break;
             }
-            if (D_00306D00.f44 || !(D_001D52FC_003E2258->f1A4 & 0x10))
+            if (D_00306D00.input_delay || !(D_001D52FC_003E2258->f1A4 & 0x10))
                 break;
             if (D_001D5BDD_003E2258) {
-                D_00306D00.f84 = 2;
+                D_00306D00.answer = 2;
                 func_003A8F50();
                 break;
             }
@@ -727,7 +733,7 @@ void func_003E2258(void) {
             if (!func_003BB678())
                 D_001D4CEC_003E2258 &= ~2;
             D_001D4CEC_003E2258 &= ~4;
-            D_00306D00.f84 = 1;
+            D_00306D00.answer = 1;
             if (!D_001D5BDC_003E2258) {
                 func_003A0F98(0, 0);
                 break;
@@ -736,20 +742,20 @@ void func_003E2258(void) {
         case 15:
             if (!D_00306D00.f60 && (D_001D52FC_003E2258->f1A4 & 0x20)) {
                 func_0039BE90();
-                D_00306D00.f84 = 2;
+                D_00306D00.answer = 2;
                 break;
             }
-            if (D_00306D00.f44 || !(D_001D52FC_003E2258->f1A4 & 0x10))
+            if (D_00306D00.input_delay || !(D_001D52FC_003E2258->f1A4 & 0x10))
                 break;
             if (D_001D5BDD_003E2258) {
-                D_00306D00.f84 = 2;
+                D_00306D00.answer = 2;
                 func_003A8F50();
                 break;
             }
             D_001D4CEC_003E2258 |= 0x20;
             D_001D4CEC_003E2258 &= ~2;
             D_001D4CEC_003E2258 &= ~4;
-            D_00306D00.f84 = 1;
+            D_00306D00.answer = 1;
             if (!D_001D5BDC_003E2258) {
                 func_003A0F98(0, 0);
                 break;
@@ -772,7 +778,7 @@ void func_003E2258(void) {
             D_001D4CEC_003E2258 &= ~0x400;
             D_001D4CEC_003E2258 &= ~2;
             D_001D4CEC_003E2258 &= ~4;
-            D_00306D00.f84 = 2;
+            D_00306D00.answer = 2;
             if (D_001D5BDC_003E2258) {
                 func_003A0F98(0, 0);
             } else {
@@ -797,7 +803,7 @@ void func_003E2258(void) {
                         }
                         func_003A0F98(0, 0);
                     } else {
-                        D_00306D00.f84 = 2;
+                        D_00306D00.answer = 2;
                         func_003A8F50();
                     }
                     break;
@@ -812,7 +818,7 @@ void func_003E2258(void) {
                     D_001D4CEC_003E2258 &= ~0x400;
                     D_001D4CEC_003E2258 &= ~2;
                     D_001D4CEC_003E2258 &= ~4;
-                    D_00306D00.f84 = 2;
+                    D_00306D00.answer = 2;
                     func_003A0F98(0, 0);
                 }
             }
@@ -829,7 +835,7 @@ void func_003E2258(void) {
         case 5:
         case 7:
             if (!D_00306D00.f60 && (D_001D52FC_003E2258->f1A4 & 0x10)) {
-                D_00306D00.f84 = 1;
+                D_00306D00.answer = 1;
                 D_001D4CEC_003E2258 &= ~2;
                 D_001D4CEC_003E2258 &= ~4;
                 func_003A0F98(0, 0);
@@ -843,7 +849,7 @@ void func_003E2258(void) {
                     break;
                 if (D_001D52FC_003E2258->f1A4 & 0x40) {
                     func_0039C300();
-                    D_00306D00.f84 = 2;
+                    D_00306D00.answer = 2;
                     D_001D4CEC_003E2258 &= ~2;
                     D_001D4CEC_003E2258 &= ~4;
                     D_001D4CEC_003E2258 |= 0x20;
@@ -852,7 +858,7 @@ void func_003E2258(void) {
                 }
                 if (!(D_001D52FC_003E2258->f1A4 & 0x10))
                     break;
-                D_00306D00.f84 = 1;
+                D_00306D00.answer = 1;
                 D_001D4CEC_003E2258 &= ~2;
                 D_001D4CEC_003E2258 &= ~4;
                 func_003A0F98(0, 0);
@@ -860,7 +866,7 @@ void func_003E2258(void) {
             }
             if (D_001D5BDD_003E2258) {
                 if (!D_00306D00.f60 && (D_001D52FC_003E2258->f1A4 & 0x40)) {
-                    D_00306D00.f84 = 2;
+                    D_00306D00.answer = 2;
                     func_003A8F50();
                 }
                 break;
@@ -869,19 +875,19 @@ void func_003E2258(void) {
                 break;
             if (!(D_001D52FC_003E2258->f1A4 & 0x10))
                 break;
-            D_00306D00.f84 = 1;
+            D_00306D00.answer = 1;
             D_001D4CEC_003E2258 &= ~2;
             D_001D4CEC_003E2258 &= ~4;
             func_003A0F98(0, 0);
             break;
         case 26:
         case 27:
-            dlg = &D_00306D00;
-            if (dlg->f60)
+            dialog = &D_00306D00;
+            if (dialog->f60)
                 break;
             if (D_001D52FC_003E2258->f1A4 & 0x40) {
                 func_0039C300();
-                dlg->f84 = 2;
+                dialog->answer = 2;
                 D_001D4CEC_003E2258 &= ~2;
                 D_001D4CEC_003E2258 &= ~4;
                 D_001D4CEC_003E2258 |= 0x20;
@@ -889,7 +895,7 @@ void func_003E2258(void) {
                 break;
             }
             if (D_001D52FC_003E2258->f1A4 & 0x10) {
-                dlg->f84 = 1;
+                dialog->answer = 1;
                 D_001D4CEC_003E2258 |= 0x20;
                 func_003A0F98(0, 0);
             }
@@ -902,13 +908,13 @@ void func_003E2258(void) {
                         break;
                     if (D_001D52FC_003E2258->f1A4 & 0x40) {
                         func_0039C300();
-                        dlg3->f84 = 2;
+                        dlg3->answer = 2;
                         D_001D4CEC_003E2258 &= ~2;
                         D_001D4CEC_003E2258 &= ~4;
                         func_003A8F50();
                     }
                     if (!dlg3->f60 && (D_001D52FC_003E2258->f1A4 & 0x10)) {
-                        dlg3->f84 = 1;
+                        dlg3->answer = 1;
                         D_001D4CEC_003E2258 |= 0x20;
                         D_001D4CEC_003E2258 &= ~2;
                         D_001D4CEC_003E2258 &= ~4;
@@ -918,13 +924,13 @@ void func_003E2258(void) {
                 }
             } else if (D_001D5BDD_003E2258) {
                 if (!D_00306D00.f60 && (D_001D52FC_003E2258->f1A4 & 0x20)) {
-                    D_00306D00.f84 = 2;
+                    D_00306D00.answer = 2;
                     func_003A8F50();
                 }
                 break;
             }
             if (!D_00306D00.f60 && (D_001D52FC_003E2258->f1A4 & 0x10)) {
-                D_00306D00.f84 = 1;
+                D_00306D00.answer = 1;
                 D_001D4CEC_003E2258 |= 0x20;
                 D_001D4CEC_003E2258 &= ~2;
                 D_001D4CEC_003E2258 &= ~4;
@@ -938,11 +944,11 @@ void func_003E2258(void) {
         }
         break;
     case 6:
-        switch (D_00306D00.f58) {
+        switch (D_00306D00.step) {
         case 0:
             D_00306D00.v0 = D_00222400_003E2258.position;
             D_00306D00.v10 = D_00222400_003E2258.angles;
-            D_00306D00.f58 = 1;
+            D_00306D00.step = 1;
             if (D_001D545C_003E2258 == 0xB) {
                 if (D_001D9E10_003E2258 == 200.0f)
                     D_001D94C4 = 0xAF;
@@ -962,7 +968,7 @@ void func_003E2258(void) {
             vec_add_ab(&D_00222400_003E2258.position, delta, &D_001D9E10_003E2258);
             func_003E37B0(&D_00306D00.f70, 0);
             if ((f32)D_001D94C4 <= distance)
-                D_00306D00.f58 = 2;
+                D_00306D00.step = 2;
             break;
         case 2:
             if (D_001D545C_003E2258 != 0xB)
@@ -1004,7 +1010,7 @@ void func_003E2258(void) {
                 D_001D9D54_003E2258 = 2;
                 *(vu0_q *)&D_00306D00.v20 = *(vu0_q *)&D_00222400_003E2258.position;
                 func_003C48A8(D_00222400_003E2258.matrix, &D_00306D00.v30);
-                D_00306D00.f58 = 4;
+                D_00306D00.step = 4;
             }
             break;
         }
@@ -1022,27 +1028,27 @@ void func_003E2258(void) {
             break;
         }
         D_00306D00.f7E = 1;
-        if ((D_001D52FC_003E2258->f1A4 & 0x500) && D_00306D00.f58 == 2) {
+        if ((D_001D52FC_003E2258->f1A4 & 0x500) && D_00306D00.step == 2) {
             D_00306D00.f6C = 0.0f;
-            D_00306D00.f58 = 3;
+            D_00306D00.step = 3;
             D_00306D00.f70 = 0.0f;
         }
         if ((unsigned)(D_001D545C_003E2258 - 22) < 2) {
-            E_003E2258 *object = D_001DA49C_003E2258;
-            if (object < D_001DA4A0_003E2258) {
+            E_003E2258 *moby = D_001DA49C_003E2258;
+            if (moby < D_001DA4A0_003E2258) {
                 do {
-                    if (object->fAA == 0xD3D && object->f64)
-                        object->f64(object);
-                    ++object;
-                } while (object < D_001DA4A0_003E2258);
+                    if (moby->fAA == 0xD3D && moby->f64)
+                        moby->f64(moby);
+                    ++moby;
+                } while (moby < D_001DA4A0_003E2258);
             }
         }
         break;
     case 7:
-        switch (D_00306D00.f58) {
+        switch (D_00306D00.step) {
         case 0:
             D_00306D00.f7E = 1;
-            D_00306D00.f58 = 1;
+            D_00306D00.step = 1;
             if (D_001A71C4[0] != 1)
                 func_00381D58();
             D_001D9498 = 0;
@@ -1074,7 +1080,7 @@ void func_003E2258(void) {
             if (D_001D94B0 < 0)
                 D_001D94B0 = 0;
             if (!D_001D94B0)
-                ++D_00306D00.f58;
+                ++D_00306D00.step;
             break;
         case 2:
             if (D_001A71C4[0] != 1) {
@@ -1097,7 +1103,7 @@ void func_003E2258(void) {
             }
             if (D_001D9490 <= 0) {
                 D_001D9490 = 0;
-                ++D_00306D00.f58;
+                ++D_00306D00.step;
             }
             break;
         case 3:
@@ -1110,27 +1116,27 @@ void func_003E2258(void) {
         }
         break;
     case 8:
-        dlg = &D_00306D00;
-        if (dlg->f58 != 2) {
-            if (dlg->f58 >= 3)
+        dialog = &D_00306D00;
+        if (dialog->step != 2) {
+            if (dialog->step >= 3)
                 break;
-            if (dlg->f58 < 0)
+            if (dialog->step < 0)
                 break;
-            ++dlg->f58;
+            ++dialog->step;
             break;
         }
-        func_003A0EC0(3, 2, dlg->f54, 0, 0);
+        func_003A0EC0(3, 2, dialog->f54, 0, 0);
         func_003A0EA0(3);
         goto advance;
     case 9:
-        dlg = &D_00306D00;
-        switch (dlg->f58) {
+        dialog = &D_00306D00;
+        switch (dialog->step) {
         case 1:
-            if (D_001D52FC_003E2258->f1C4 & dlg->f8C) {
-                dlg->f84 = 2;
+            if (D_001D52FC_003E2258->f1C4 & dialog->f8C) {
+                dialog->answer = 2;
                 func_003A0F98(0, 0);
-            } else if (D_001D52FC_003E2258->f1C4 & dlg->f90) {
-                dlg->f84 = 1;
+            } else if (D_001D52FC_003E2258->f1C4 & dialog->f90) {
+                dialog->answer = 1;
                 func_003A0F98(0, 0);
             }
             break;
@@ -1139,17 +1145,17 @@ void func_003E2258(void) {
         }
         break;
     case 10:
-        dlg = &D_00306D00;
-        switch (dlg->f58) {
+        dialog = &D_00306D00;
+        switch (dialog->step) {
         case 0:
 initialize:
             func_003E3E20();
 advance:
-            ++dlg->f58;
+            ++dialog->step;
             break;
         case 1:
-            if (D_001D52FC_003E2258->f1C4 & dlg->f8C) {
-                dlg->f84 = 2;
+            if (D_001D52FC_003E2258->f1C4 & dialog->f8C) {
+                dialog->answer = 2;
                 func_003A5348(0x12, 0, 0);
                 func_003A0F98(0, 0);
             }
@@ -1159,10 +1165,10 @@ advance:
         }
         break;
     case 11:
-        switch (D_00306D00.f58) {
+        switch (D_00306D00.step) {
         case 0:
             func_003E3E20();
-            ++D_00306D00.f58;
+            ++D_00306D00.step;
             if (D_001D5520_003E2258) {
                 D_001D5520_003E2258 = !D_001D5520_003E2258;
                 func_003E1370();
@@ -1172,10 +1178,10 @@ advance:
             break;
         case 1:
             if (D_001D52FC_003E2258->f1C4 & 0x40) {
-                D_00306D00.f84 = 2;
-                ++D_00306D00.f58;
+                D_00306D00.answer = 2;
+                ++D_00306D00.step;
             } else if (D_001D52FC_003E2258->f1C0 & 0x10) {
-                D_00306D00.f84 = 1;
+                D_00306D00.answer = 1;
                 func_003A0F98(D_00306D00.f54, 0);
                 break;
             }
@@ -1183,31 +1189,31 @@ advance:
         case 2:
             D_00306D00.f5C = 0x2EE;
             D_00306D00.f60 = 0;
-            ++D_00306D00.f58;
-            D_00306D00.f84 = 0;
+            ++D_00306D00.step;
+            D_00306D00.answer = 0;
             D_001D5520_003E2258 = !D_001D5520_003E2258;
             func_003E1370();
             break;
         case 3:
             if (D_001D52FC_003E2258->f1C4 & 0x20)
-                D_00306D00.f84 = 2;
+                D_00306D00.answer = 2;
             else if (D_001D52FC_003E2258->f1C4 & 0x10)
-                D_00306D00.f84 = 1;
+                D_00306D00.answer = 1;
             --D_00306D00.f5C;
             if (D_00306D00.f5C <= 0)
                 goto advanceConfirm;
-            if (!D_00306D00.f84)
+            if (!D_00306D00.answer)
                 break;
             goto advanceConfirm;
         case 4:
-            if (D_00306D00.f84 < 0)
+            if (D_00306D00.answer < 0)
                 goto advanceConfirm;
-            if (D_00306D00.f84 < 2) {
+            if (D_00306D00.answer < 2) {
                 D_001D5520_003E2258 = !D_001D5520_003E2258;
                 func_003E1370();
             }
 advanceConfirm:
-            ++D_00306D00.f58;
+            ++D_00306D00.step;
             break;
         case 5:
             func_003A0F98(D_00306D00.f54, 0);
@@ -1240,25 +1246,28 @@ extern void func_003C4CE8(void *, void *, f32);
 extern void func_003C4360(void *, f32, f32, f32, f32);
 extern void func_0038D810(void *, void *);
 
-void func_003E37B0(f32 *arg0, s32 arg1)
+/* Tilts the camera matrix at D_00222420 using the angle between the camera and the focus point
+   D_001D9E10. With arg1 set it turns by the whole angle at once; otherwise it eases the angle
+   kept in arg0 towards it. */
+void func_003E37B0(f32 *angle, s32 snap)
 {
     Block48_003E37B0 a;
     Block48_003E37B0 b;
     Block48_003E37B0 c;
     Block16_003E37B0 d;
     Block16_003E37B0 e;
-    f32 v;
+    f32 target_angle;
     vec_sub_ba(&e, D_00222400_003E37B0, &D_001D9E10);
     func_0038CF68(&e, &e, 1.0f);
     func_0038D308(&c, &D_001D9540);
     func_0038D5F0(&b, D_00222400_003E37B0 + 8, &c);
     func_0038CE90(&d, &b, &e);
-    v = func_0038CEA8(&d) * 0.5f;
-    if (arg1 != 0) {
-        func_003C4CE8(&d, &d, -v);
+    target_angle = func_0038CEA8(&d) * 0.5f;
+    if (snap != 0) {
+        func_003C4CE8(&d, &d, -target_angle);
     } else {
-        func_003C4360(arg0, v, 0.00083775812f, 0.00083775812f, 0.062831856f);
-        func_003C4CE8(&d, &d, -*arg0);
+        func_003C4360(angle, target_angle, 0.00083775812f, 0.00083775812f, 0.062831856f);
+        func_003C4CE8(&d, &d, -*angle);
     }
     func_0038D810(&d, &a);
     func_0038D5F0(D_00222420, &a, D_00222420);
@@ -1394,10 +1403,12 @@ extern f32 D_00222420_003E38F8[];
 extern void func_003C4CE8_003E38F8();
 extern void func_0038D810_003E38F8();
 extern void func_0038D5F0_003E38F8();
-void func_003E38F8(f32 *arg0) {
+/* Rotates the camera matrix at D_00222420 about its own first axis by the value in arg0 times
+   D_001D94CC degrees times 0.02. */
+void func_003E38F8(f32 *stick) {
     f32 a[4];
     f32 b[12];
-    ((void (*)(f32 *, f32 *, f32))func_003C4CE8_003E38F8)(a, D_00222420_003E38F8, *arg0 * (D_001D94CC_003E38F8 * 0.017453292f * 0.020000001f));
+    ((void (*)(f32 *, f32 *, f32))func_003C4CE8_003E38F8)(a, D_00222420_003E38F8, *stick * (D_001D94CC_003E38F8 * 0.017453292f * 0.020000001f));
     func_0038D810_003E38F8(a, b);
     func_0038D5F0_003E38F8(D_00222420_003E38F8, b, D_00222420_003E38F8);
 }
@@ -1408,7 +1419,8 @@ void func_003E38F8(f32 *arg0) {
    replaced by the file's own prototype of func_0038CF68) */
 #include "vu0.h"
 __asm__(".extern D_001D94C4, 4");
-/* from boot_elf's func_003E3D38 */
+/* Moves the camera by offset while keeping it D_001D94C4 units from the focus point D_001D9E10.
+   Same code as boot_elf's func_003E3D38. */
 void func_003E3980(f32 *offset) {
     vec_sub_ba(D_00222400_003E37B0, D_00222400_003E37B0, &D_001D9E10);
     vec_add_ba(D_00222400_003E37B0, D_00222400_003E37B0, offset);
@@ -1426,9 +1438,11 @@ extern f32 D_00222400_003E39F0[];
 extern f32 D_00306DD0[];
 extern void func_0038CF68(void *, void *, f32);
 extern void func_0038CE90(void *, void *, void *);
-void func_003E39F0(f32 *position) {
+/* Points the camera at a position: writes the forward, side and up rows of the camera matrix,
+   using D_00306DD0 as the world up. */
+void func_003E39F0(f32 *target) {
     vu0_v4 delta;
-    vec_sub_ba(&delta, position, D_00222400_003E39F0);
+    vec_sub_ba(&delta, target, D_00222400_003E39F0);
     func_0038CF68(D_00222400_003E39F0 + 8, &delta, 1.0f);
     func_0038CE90(D_00222400_003E39F0 + 12, D_00222400_003E39F0 + 8, D_00306DD0);
     func_0038CF68(D_00222400_003E39F0 + 12, D_00222400_003E39F0 + 12, 1.0f);
@@ -1466,13 +1480,15 @@ extern f32 func_0038DB48(f32);
 extern void func_0038D890(void *, void *, void *, f32);
 extern s32 func_003E3DF0(void);
 
+/* Orbits the camera around the hero during the quick-select pause: speeds the turn up each frame
+   to a limit, eases the distance back, and points the camera at him. */
 void func_003E3AB0(void) {
     V4_003E3AB0 axis;
-    V4_003E3AB0 p1;
-    V4_003E3AB0 p0;
+    V4_003E3AB0 next_point;
+    V4_003E3AB0 point;
     f32 scale;
     s32 i;
-    S_003E3AB0 *s;
+    S_003E3AB0 *orbit;
 
     if (1.0f < D_001D9D0C_003E3AB0 || 1.0f < D_001D9D10_003E3AB0)
         scale = 2.0f;
@@ -1480,11 +1496,12 @@ void func_003E3AB0(void) {
         scale = 1.0f;
     vec_sub_ab(&axis, &D_00222400_003E2258, &D_00306DA0.v10);
     func_0038CF68(&axis, &axis, D_00306DA0.f54);
+    /* The ten points computed here are not used afterwards. */
     for (i = 0; i < 10; i++) {
-        func_0038D890(&p0, &axis, &D_00306DA0.v30, func_0038DB48((f32)i * 6.2831855f / 10.0f));
-        vec_add_ba(&p0, &p0, &D_00306DA0.v10);
-        func_0038D890(&p1, &axis, &D_00306DA0.v30, func_0038DB48((f32)(i + 1) * 6.2831855f / 10.0f));
-        vec_add_ab(&p1, &p1, &D_00306DA0.v10);
+        func_0038D890(&point, &axis, &D_00306DA0.v30, func_0038DB48((f32)i * 6.2831855f / 10.0f));
+        vec_add_ba(&point, &point, &D_00306DA0.v10);
+        func_0038D890(&next_point, &axis, &D_00306DA0.v30, func_0038DB48((f32)(i + 1) * 6.2831855f / 10.0f));
+        vec_add_ab(&next_point, &next_point, &D_00306DA0.v10);
     }
     if (!func_003E3DF0() || !D_001D5470[4] || D_00306DA0.f50)
         return;
@@ -1492,21 +1509,21 @@ void func_003E3AB0(void) {
         D_00306DA0.f48 += scale * 0.00020943953131791204f;
     else
         D_00306DA0.f48 = 0.03141592815518379f;
-    s = &D_00306DA0;
-    s->f4C = s->f48 / 0.03141592815518379f;
+    orbit = &D_00306DA0;
+    orbit->f4C = orbit->f48 / 0.03141592815518379f;
     {
-        f32 d = s->f54 - s->f40;
+        f32 d = orbit->f54 - orbit->f40;
         if (fabs_asm(d) > 0.1f) {
-            vec_sub_ba(&D_00222400_003E2258, &D_00222400_003E2258, &s->v10);
-            s->f40 = s->f40 + s->f4C * 0.04200005531311035f * d;
-            func_0038CF68(&D_00222400_003E2258, &D_00222400_003E2258, s->f40);
-            vec_add_ab(&D_00222400_003E2258, &D_00222400_003E2258, &s->v10);
+            vec_sub_ba(&D_00222400_003E2258, &D_00222400_003E2258, &orbit->v10);
+            orbit->f40 = orbit->f40 + orbit->f4C * 0.04200005531311035f * d;
+            func_0038CF68(&D_00222400_003E2258, &D_00222400_003E2258, orbit->f40);
+            vec_add_ab(&D_00222400_003E2258, &D_00222400_003E2258, &orbit->v10);
         }
     }
-    vec_sub_ba(&D_00222400_003E2258, &D_00222400_003E2258, &s->v10);
-    func_0038D890(&D_00222400_003E2258, &D_00222400_003E2258, &s->v30, scale * s->f48 * s->f44);
-    vec_add_ba(&D_00222400_003E2258, &D_00222400_003E2258, &s->v10);
-    func_0038CDF8(s, s, D_001A4C60, s->f4C * 0.02399998903274536f);
-    func_003E39F0((f32 *)s);
+    vec_sub_ba(&D_00222400_003E2258, &D_00222400_003E2258, &orbit->v10);
+    func_0038D890(&D_00222400_003E2258, &D_00222400_003E2258, &orbit->v30, scale * orbit->f48 * orbit->f44);
+    vec_add_ba(&D_00222400_003E2258, &D_00222400_003E2258, &orbit->v10);
+    func_0038CDF8(orbit, orbit, D_001A4C60, orbit->f4C * 0.02399998903274536f);
+    func_003E39F0((f32 *)orbit);
 }
 /* localdecomp:end func_003E3AB0 */

@@ -90,12 +90,12 @@ extern s32 func_L01_004F4E70(s32, s32);
 extern void func_L01_0050FEE8(s32);
 extern void func_L01_00511158(void *, void *, f32);
 
-void func_L01_003386E0(Obj *m) {
+void func_L01_003386E0(Obj *wrench) {
     V4 s0, s1, s2, s3, s4, s5, s6, s7;
     Obj *pv;
     s32 i1, i2, i3, i4, i5, i6;
 
-    pv = (Obj *)m->ptr[0x68 / 4];
+    pv = (Obj *)wrench->ptr[0x68 / 4];
     D_001A4BE0.b[0x121C] = 0;
     if (D_001A4BE0.i[0x1224 / 4] == 3) {
         return;
@@ -105,7 +105,7 @@ void func_L01_003386E0(Obj *m) {
             Obj *o = func_003C24B0(0x1B82, 0x630);
             D_001A4BE0.ptr[0x28D0 / 4] = (u8 *)o;
             if (o != 0) {
-                func_L01_00456160(o, m);
+                func_L01_00456160(o, wrench);
             }
         }
     }
@@ -114,7 +114,7 @@ void func_L01_003386E0(Obj *m) {
             Obj *o = func_003C24B0(0x47, 0x80);
             D_001A4BE0.ptr[0x28CC / 4] = (u8 *)o;
             if (o != 0) {
-                func_L01_00456160(o, m);
+                func_L01_00456160(o, wrench);
                 ((Obj *)D_001A4BE0.ptr[0x28CC / 4])->uh[0x34 / 2] |= 0x8000;
                 func_003C3938((Obj *)D_001A4BE0.ptr[0x28CC / 4], 1, 0);
                 ((Obj *)D_001A4BE0.ptr[0x28CC / 4])->uh[0x34 / 2] |= 2;
@@ -128,20 +128,21 @@ void func_L01_003386E0(Obj *m) {
         D_001A4BE0.ptr[0x28CC / 4] = 0;
     }
 
-    switch (m->b[0x20]) {
+    switch (wrench->b[0x20]) {
+    /* State 0: the wrench is in the hero's hand. */
     case 0: {
-        s32 ok;
+        s32 can_hit;
         s32 hit;
         f32 yaw;
         f32 d;
         Rec2C *row;
         s32 st;
 
-        m->ptr[0xB8 / 4] = D_001A4BE0.ptr[0x25C0 / 4];
+        wrench->ptr[0xB8 / 4] = D_001A4BE0.ptr[0x25C0 / 4];
         st = D_001A4BE0.i[0x25C4 / 4];
         if (st == 1 || st == 0x1D) {
             if (((Obj *)D_001A4BE0.ptr[0x25C0 / 4])->uh[0x34 / 2] & 1) {
-                func_L01_003F6F20(0, m, 0xFF917267, 0, 0x25, -1, 4, 1.0f, 0.0f, 90.0f, 0.5f, 0.5f, 40.0f, 40.0f);
+                func_L01_003F6F20(0, wrench, 0xFF917267, 0, 0x25, -1, 4, 1.0f, 0.0f, 90.0f, 0.5f, 0.5f, 40.0f, 40.0f);
             }
         }
         if (D_001A4BE0.i[0x234 / 4] != 0) {
@@ -155,16 +156,16 @@ void func_L01_003386E0(Obj *m) {
                     for (i1 = 0; i1 < 6; i1++) {
                         u32 c;
                         u8 *r;
-                        func_003C2F58(m, func_00382498(2, 9), &s0);
+                        func_003C2F58(wrench, func_00382498(2, 9), &s0);
                         s0.x += func_003824E0(-0.02f, 0.02f);
                         s0.y += func_003824E0(-0.02f, 0.02f);
                         s0.z += func_003824E0(-0.02f, 0.02f);
-                        func_L01_004C7D98(&m->q[1], &s1);
+                        func_L01_004C7D98(&wrench->q[1], &s1);
                         func_0038CE20(&s1, &s1, func_003824E0(0.5f, 1.0f) * 0.020000001f);
                         c = func_00382498(0x40, 0x64) | 0x5F404000;
                         func_L01_004713C8(&s0, &s1, (func_00382498(2, 5) * 5 + 2) / 6, c, 1, 0x5F, 0, 84000.0f, 42000.0f, 0.0f, 0);
                     }
-                    func_L01_004C7D98(&m->q[1], &s1);
+                    func_L01_004C7D98(&wrench->q[1], &s1);
                     func_0038CE20(&s1, &s1, func_003824E0(0.4f, 1.0f) * 0.020000001f);
                     s0.x += func_003824E0(-0.02f, 0.02f);
                     s0.y += func_003824E0(-0.02f, 0.02f);
@@ -189,12 +190,12 @@ void func_L01_003386E0(Obj *m) {
                             s2.x += func_003824E0(-0.02f, 0.02f);
                             s2.y += func_003824E0(-0.02f, 0.02f);
                             s2.z += func_003824E0(-0.02f, 0.02f);
-                            func_L01_004C7D98(&m->q[1], &s3);
+                            func_L01_004C7D98(&wrench->q[1], &s3);
                             func_0038CE20(&s3, &s3, func_003824E0(0.5f, 1.0f) * 0.020000001f);
                             c = func_00382498(0x40, 0x64) | 0x5F404000;
                             func_L01_004713C8(&s2, &s3, (func_00382498(2, 5) * 5 + 2) / 6, c, 1, 0x5F, 0, 84000.0f, 42000.0f, 0.0f, 0);
                         }
-                        func_L01_004C7D98(&m->q[1], &s3);
+                        func_L01_004C7D98(&wrench->q[1], &s3);
                         func_0038CE20(&s3, &s3, func_003824E0(0.4f, 1.0f) * 0.020000001f);
                         s2.x += func_003824E0(-0.02f, 0.02f);
                         s2.y += func_003824E0(-0.02f, 0.02f);
@@ -215,11 +216,11 @@ void func_L01_003386E0(Obj *m) {
                     for (i3 = 0; i3 < 8; i3++) {
                         u32 c;
                         u8 *r;
-                        func_003C2F58(m, func_00382498(2, 9), &s0);
+                        func_003C2F58(wrench, func_00382498(2, 9), &s0);
                         s0.x += func_003824E0(-0.02f, 0.02f);
                         s0.y += func_003824E0(-0.02f, 0.02f);
                         s0.z += func_003824E0(-0.02f, 0.02f);
-                        func_L01_004C7D98(&m->q[1], &s1);
+                        func_L01_004C7D98(&wrench->q[1], &s1);
                         func_0038CE20(&s1, &s1, func_003824E0(0.4f, 1.0f) * 0.020000001f);
                         if (func_00382468(4) != 0) {
                             c = func_00382498(0x40, 0x64) | 0x5F404000;
@@ -231,7 +232,7 @@ void func_L01_003386E0(Obj *m) {
                             r[2] = *D_L01_00221098[0x16C / 4];
                         }
                     }
-                    func_L01_004C7D98(&m->q[1], &s1);
+                    func_L01_004C7D98(&wrench->q[1], &s1);
                     func_0038CE20(&s1, &s1, func_003824E0(0.4f, 1.0f) * 0.020000001f);
                     s0.x += func_003824E0(-0.02f, 0.02f);
                     s0.y += func_003824E0(-0.02f, 0.02f);
@@ -256,7 +257,7 @@ void func_L01_003386E0(Obj *m) {
                             s2.x += func_003824E0(-0.02f, 0.02f);
                             s2.y += func_003824E0(-0.02f, 0.02f);
                             s2.z += func_003824E0(-0.02f, 0.02f);
-                            func_L01_004C7D98(&m->q[1], &s3);
+                            func_L01_004C7D98(&wrench->q[1], &s3);
                             func_0038CE20(&s3, &s3, func_003824E0(0.4f, 1.0f) * 0.020000001f);
                             if (func_00382468(4) != 0) {
                                 c = func_00382498(0x40, 0x64) | 0x5F404000;
@@ -268,7 +269,7 @@ void func_L01_003386E0(Obj *m) {
                                 r[2] = *D_L01_00221098[0x16C / 4];
                             }
                         }
-                        func_L01_004C7D98(&m->q[1], &s3);
+                        func_L01_004C7D98(&wrench->q[1], &s3);
                         func_0038CE20(&s3, &s3, func_003824E0(0.4f, 1.0f) * 0.020000001f);
                         s2.x += func_003824E0(-0.02f, 0.02f);
                         s2.y += func_003824E0(-0.02f, 0.02f);
@@ -285,45 +286,45 @@ void func_L01_003386E0(Obj *m) {
             }
         }
         if (pv != 0 && pv->f[0x70 / 4] != 0.0f) {
-            func_L01_00404A10_003386E0(func_L01_00337880, m);
+            func_L01_00404A10_003386E0(func_L01_00337880, wrench);
         }
-        m->u[0x78 / 4] = 0x80909090;
-        m->uh[0x34 / 2] |= 0x10;
-        st = m->b[0x43];
+        wrench->u[0x78 / 4] = 0x80909090;
+        wrench->uh[0x34 / 2] |= 0x10;
+        st = wrench->b[0x43];
         switch ((u8)st) {
         case 0:
             break;
         case 0xE:
-            if (m->b[0x60] & 2) {
-                func_003C3A10(m, 1, 0, 4);
+            if (wrench->b[0x60] & 2) {
+                func_003C3A10(wrench, 1, 0, 4);
             }
             return;
         default:
             if (D_001A4BE0.b[0x25EF] != 0) {
                 if ((u8)(st - 0xF) >= 2) {
-                    func_003C3A10(m, 0xF, 0, 3);
-                } else if ((m->b[0x60] & 2) && (u8)st == 0xF) {
-                    func_003C3A10(m, 0x10, 0, 4);
+                    func_003C3A10(wrench, 0xF, 0, 3);
+                } else if ((wrench->b[0x60] & 2) && (u8)st == 0xF) {
+                    func_003C3A10(wrench, 0x10, 0, 4);
                 }
                 return;
             }
             if ((u8)(st - 0xF) < 2) {
-                func_003C3A10(m, 0xE, 0, 2);
+                func_003C3A10(wrench, 0xE, 0, 2);
                 return;
             }
             break;
         }
-        if (((m->b[0x60] & 2) || m->b[0x43] == 6) && D_001A4BE0.i[0x25C4 / 4] != 0x37
-            && D_001A4BE0.i[0x25CC / 4] != 0x22 && m->b[0x43] != 1) {
-            func_003C3A10(m, 1, 0, 4);
+        if (((wrench->b[0x60] & 2) || wrench->b[0x43] == 6) && D_001A4BE0.i[0x25C4 / 4] != 0x37
+            && D_001A4BE0.i[0x25CC / 4] != 0x22 && wrench->b[0x43] != 1) {
+            func_003C3A10(wrench, 1, 0, 4);
         }
-        func_L01_00337E10(m);
+        func_L01_00337E10(wrench);
         {
             s32 hs = D_001A4BE0.i[0x25C4 / 4];
             if (hs != 0x13 && hs != 0x20 && hs != 0x2A && hs != 0x72 && hs != 0x14) {
-                if (m->b[0x43] >= 3) {
-                    if (m->b[0x43] < 6) {
-                        func_003C3A10(m, 1, 0, 3);
+                if (wrench->b[0x43] >= 3) {
+                    if (wrench->b[0x43] < 6) {
+                        func_003C3A10(wrench, 1, 0, 3);
                     }
                 }
             }
@@ -334,15 +335,15 @@ void func_L01_003386E0(Obj *m) {
                 pv->uh[0x74 / 2]++;
             }
         }
-        m->f[0x48 / 4] = D_001A4BE0.f[0xC00 / 4];
+        wrench->f[0x48 / 4] = D_001A4BE0.f[0xC00 / 4];
         row = &D_L01_002F62D0[D_001A4BE0.h[0xBDC / 2]];
         if (D_001A4BE0.i[0x25CC / 4] != 6 && D_001A4BE0.i[0x25C4 / 4] != 0x2A) {
             return;
         }
-        ok = 1;
+        can_hit = 1;
         if (D_001A4BE0.i[0xC0C / 4] != 0 || D_001A4BE0.f[0xC18 / 4] < (f32)row->w[0x1C / 4]
             || (f32)row->w[0x20 / 4] < D_001A4BE0.f[0xC18 / 4]) {
-            ok = 0;
+            can_hit = 0;
         }
         hit = 0;
         if (pv->h[0x7C / 2] != pv->h[0x74 / 2]) {
@@ -371,7 +372,7 @@ void func_L01_003386E0(Obj *m) {
         D_001A4BE0.q[0xB70 / 16] = D_001A4BE0.q[0xB50 / 16];
         *(u128_t *)(D_001A4BE0.b + 0xB60) = *(u128_t *)(D_001A4BE0.b + 0xB40);
         yaw = D_001A4BE0.f[0x98 / 4];
-        func_003C2F58(m, 1, D_001A4BE0.b + 0xB50);
+        func_003C2F58(wrench, 1, D_001A4BE0.b + 0xB50);
         func_003C2F58(D_001A4BE0.ptr[0x25C0 / 4], 0, D_001A4BE0.b + 0xB40);
         if (D_001A4BE0.i[0x25C4 / 4] == 0x13 || D_001A4BE0.i[0x25C4 / 4] == 0x72 || D_001A4BE0.i[0x25C4 / 4] == 0x2A) {
             yaw = func_0038D160(D_001A4BE0.f[0xB50 / 4] - D_001A4BE0.f[0x80 / 4], D_001A4BE0.f[0xB54 / 4] - D_001A4BE0.f[0x84 / 4]);
@@ -391,7 +392,7 @@ void func_L01_003386E0(Obj *m) {
             if (D_001A4BE0.i[0x25CC / 4] != 0xF && (hs = D_001A4BE0.i[0x25C4 / 4]) != 0x72 && hs != 0x14) {
                 d = func_0038DBA0(D_001A4BE0.f[0x98 / 4], func_0038D160(D_001A4BE0.f[0xB50 / 4] - D_001A4BE0.f[0x80 / 4], D_001A4BE0.f[0xB54 / 4] - D_001A4BE0.f[0x84 / 4]));
                 if (d > 1.5707964f) {
-                    ok = 0;
+                    can_hit = 0;
                 }
                 func_L01_00338628(&s0);
             }
@@ -415,9 +416,9 @@ void func_L01_003386E0(Obj *m) {
                 && (D_L01_001EAA00[0x18 / 4] == 0 || func_L01_0044AEB8(D_L01_001EAA00[0x18 / 4]) != 0)) {
                 D_001A4BE0.h[0xBDE / 2] = 1;
                 if (D_001A4BE0.i[0x1228 / 4] != 0x7F) {
-                    func_003A52A0(2, 0, m);
+                    func_003A52A0(2, 0, wrench);
                 }
-                func_L01_00338230(m);
+                func_L01_00338230(wrench);
                 if (D_L01_001EAA00[0x18 / 4] != 0) {
                     if (D_001A4BE0.b[0x25F4] == 0) {
                         s3.x = func_0038D098(yaw);
@@ -426,53 +427,53 @@ void func_L01_003386E0(Obj *m) {
                     } else {
                         *(u128_t *)&s3 = D_001A4BE0.q[0];
                     }
-                    func_L01_00446A70(D_L01_001EAA00[0x18 / 4], m, 0x10000, &D_L01_001EAA00[0x20 / 4], &s3, 1.0f);
+                    func_L01_00446A70(D_L01_001EAA00[0x18 / 4], wrench, 0x10000, &D_L01_001EAA00[0x20 / 4], &s3, 1.0f);
                 }
             }
         }
         if (D_001A4BE0.i[0x25C4 / 4] == 0x14 && func_L01_004EE7F8(27.0f) != 0) {
 
             if (D_001A4BE0.i[0x1228 / 4] != 0x7F) {
-                func_003A52A0(2, 0, m);
+                func_003A52A0(2, 0, wrench);
             }
             *(u128_t *)&s0 = D_001A4BE0.q[0xB50 / 16];
             *(u128_t *)&s1 = D_001A4BE0.q[0xB50 / 16];
             func_L01_00511158(&s0, &s0, 0.7f);
             func_L01_00511158(&s1, &s1, -0.9f);
             if (func_003D3CB0(&s0, &s1, 2, 0, 0) != 0) {
-                func_L01_00338230(m);
+                func_L01_00338230(wrench);
             }
         }
-        if (!ok) {
+        if (!can_hit) {
             return;
         }
         {
-            f32 rad;
+            f32 radius;
             f32 k;
-            RecF0 *tb = &D_L01_002C5600[D_001425C0[9]];
-            f32 dmg;
+            RecF0 *weapon_row = &D_L01_002C5600[D_001425C0[9]];
+            f32 damage;
 
             k = 1.0f;
-            dmg = *(f32 *)&tb->b[0x6C];
+            damage = *(f32 *)&weapon_row->b[0x6C];
             if (D_001A4BE0.i[0x25C4 / 4] == 0x14) {
-                dmg = *(f32 *)&tb->b[0x70];
+                damage = *(f32 *)&weapon_row->b[0x70];
                 k = 1.55f;
             }
             if (D_001A4BE0.i[0x234 / 4] != 0) {
-                dmg *= 50.0f;
+                damage *= 50.0f;
             }
             s3.x = func_0038D098(yaw);
             s3.y = func_0038D0B0(yaw);
             s3.z = 0.0f;
             if (D_001A4BE0.i[0x234 / 4] != 0) {
-                func_L01_00446760(&s0, m, 0x110000, dmg, &s3);
+                func_L01_00446760(&s0, wrench, 0x110000, damage, &s3);
             } else {
-                func_L01_00446760(&s0, m, 0x10000, dmg, &s3);
+                func_L01_00446760(&s0, wrench, 0x10000, damage, &s3);
             }
             func_0038CFB8(&s0, &s0, k);
             s0.w = 5627.925f;
             ((u8 *)&s0)[0x19] = 1;
-            ((u16 *)&s0)[0x1A / 2] = m->uh[0xAA / 2];
+            ((u16 *)&s0)[0x1A / 2] = wrench->uh[0xAA / 2];
             s0.z = 1.0f;
             ((u8 *)&s0)[0x18] = 0;
             if (D_001A4BE0.b[0x25F4] != 0) {
@@ -485,33 +486,34 @@ void func_L01_003386E0(Obj *m) {
                     || ((Obj *)D_L01_001EAA00[0x18 / 4]->ptr[0x24 / 4])->b[0x46] != 0x14) {
                     D_001A4BE0.h[0xBDE / 2] = 1;
                     if (D_001A4BE0.i[0x1228 / 4] != 0x7F) {
-                        func_003A52A0(func_L01_00337EA8(), 0, m);
+                        func_003A52A0(func_L01_00337EA8(), 0, wrench);
                     }
-                    func_L01_00338230(m);
+                    func_L01_00338230(wrench);
                 }
             }
             vec_sub_ab(&s5, D_001A4BE0.b + 0xB50, D_001A4BE0.b + 0xB40);
             func_0038CF68(&s5, &s5, func_0038CEA8(&s5) - 0.085f);
             vec_add_ab(&s4, &s5, D_001A4BE0.b + 0xB40);
-            rad = 0.35f;
+            radius = 0.35f;
             if (D_001A4BE0.i[0x25CC / 4] == 0xF) {
-                rad = 0.7f;
+                radius = 0.7f;
             }
             if (D_001A4BE0.i[0x25C4 / 4] == 0x14) {
-                rad = 0.47f;
+                radius = 0.47f;
             }
-            if (func_003D4D00(&s4, 0, rad, D_001A4BE0.ptr[0x25C0 / 4], &s0) != 0) {
+            if (func_003D4D00(&s4, 0, radius, D_001A4BE0.ptr[0x25C0 / 4], &s0) != 0) {
                 if ((D_L01_001EEA80[0] == 0 || D_L01_001EEA80[0]->ptr[0x24 / 4] == 0
                      || ((Obj *)D_L01_001EEA80[0]->ptr[0x24 / 4])->b[0x46] != 0x12)
                     && func_L01_00337EF8() == 0 && D_001A4BE0.h[0xBDE / 2] == 0) {
                     D_001A4BE0.h[0xBDE / 2] = 1;
-                    func_003A52A0(func_L01_00337EA8(), 0, m);
-                    func_L01_00338230(m);
+                    func_003A52A0(func_L01_00337EA8(), 0, wrench);
+                    func_L01_00338230(wrench);
                 }
             }
         }
         break;
     }
+    /* States 10 and 11: thrown, flying out and returning. */
     case 10:
     case 11: {
         s32 reached;
@@ -519,7 +521,7 @@ void func_L01_003386E0(Obj *m) {
         s32 hit;
         f32 dist;
         f32 k;
-        RecF0 *tb;
+        RecF0 *weapon_row;
 
         if (D_001A4BE0.i[0x234 / 4] != 0) {
             {
@@ -529,11 +531,11 @@ void func_L01_003386E0(Obj *m) {
                 for (i5 = 0; i5 < 8; i5++) {
                     u32 c;
                     u8 *r;
-                    func_003C2F58(m, func_00382498(2, 9), &s0);
+                    func_003C2F58(wrench, func_00382498(2, 9), &s0);
                     s0.x += func_003824E0(-0.02f, 0.02f);
                     s0.y += func_003824E0(-0.02f, 0.02f);
                     s0.z += func_003824E0(-0.02f, 0.02f);
-                    func_L01_004C7D98(&m->q[1], &s1);
+                    func_L01_004C7D98(&wrench->q[1], &s1);
                     func_0038CE20(&s1, &s1, func_003824E0(0.4f, 1.0f) * 0.020000001f);
                     if (func_00382468(4) != 0) {
                         c = func_00382498(0x40, 0x64) | 0x5F404000;
@@ -545,7 +547,7 @@ void func_L01_003386E0(Obj *m) {
                         r[2] = *D_L01_00221098[0x16C / 4];
                     }
                 }
-                func_L01_004C7D98(&m->q[1], &s1);
+                func_L01_004C7D98(&wrench->q[1], &s1);
                 func_0038CE20(&s1, &s1, func_003824E0(0.4f, 1.0f) * 0.020000001f);
                 s0.x += func_003824E0(-0.02f, 0.02f);
                 s0.y += func_003824E0(-0.02f, 0.02f);
@@ -570,7 +572,7 @@ void func_L01_003386E0(Obj *m) {
                         s2.x += func_003824E0(-0.02f, 0.02f);
                         s2.y += func_003824E0(-0.02f, 0.02f);
                         s2.z += func_003824E0(-0.02f, 0.02f);
-                        func_L01_004C7D98(&m->q[1], &s3);
+                        func_L01_004C7D98(&wrench->q[1], &s3);
                         func_0038CE20(&s3, &s3, func_003824E0(0.4f, 1.0f) * 0.020000001f);
                         if (func_00382468(4) != 0) {
                             c = func_00382498(0x40, 0x64) | 0x5F404000;
@@ -582,7 +584,7 @@ void func_L01_003386E0(Obj *m) {
                             r[2] = *D_L01_00221098[0x16C / 4];
                         }
                     }
-                    func_L01_004C7D98(&m->q[1], &s3);
+                    func_L01_004C7D98(&wrench->q[1], &s3);
                     func_0038CE20(&s3, &s3, func_003824E0(0.4f, 1.0f) * 0.020000001f);
                     s2.x += func_003824E0(-0.02f, 0.02f);
                     s2.y += func_003824E0(-0.02f, 0.02f);
@@ -597,62 +599,62 @@ void func_L01_003386E0(Obj *m) {
                 }
             }
         }
-        m->ptr[0xB8 / 4] = D_001A4BE0.ptr[0x25C0 / 4];
+        wrench->ptr[0xB8 / 4] = D_001A4BE0.ptr[0x25C0 / 4];
         D_001A4BE0.b[0x121C] = 2;
-        if (m->b[0x20] == 10) {
+        if (wrench->b[0x20] == 10) {
             s32 id = D_001A4BE0.i[0x2790 / 4];
             Snd80 *e;
             if (id == -1 || (e = &D_001A30B0[id], *(u8 **)&e->b[0xDC] != D_001A4BE0.ptr[0x25C0 / 4]) || e->b[0xD0] == 0) {
                 D_001A4BE0.i[0x2790 / 4] = func_003A52A0(0xB, 4, D_001A4BE0.ptr[0x25C0 / 4]);
             }
         }
-        func_L01_0044E298(m, 0.0f, 0.0f, 0.48869219f);
+        func_L01_0044E298(wrench, 0.0f, 0.0f, 0.48869219f);
         if (D_001A4BE0.h[0xBDE / 2] != 0 && func_0038CAD0(&pv->b[0x6C]) != 0) {
             D_001A4BE0.h[0xBDE / 2] = 0;
         }
         if (D_001A4BE0.b[0x25F4] == 0) {
-            f32 g = func_003C3D30(&m->q[1], 0, 0, 0.5f);
-            f32 y = m->f[0x18 / 4];
+            f32 g = func_003C3D30(&wrench->q[1], 0, 0, 0.5f);
+            f32 y = wrench->f[0x18 / 4];
             if (y - g < 0.8f) {
                 g += 0.55f;
                 if (y < g) {
-                    func_003C4138(&m->f[0x18 / 4], g, 0.080000006f);
+                    func_003C4138(&wrench->f[0x18 / 4], g, 0.080000006f);
                 } else {
-                    func_003C4138(&m->f[0x18 / 4], g, 0.020000001f);
+                    func_003C4138(&wrench->f[0x18 / 4], g, 0.020000001f);
                 }
             }
         }
-        *(u128_t *)&s0 = m->q[1];
-        if (m->b[0x20] == 10) {
+        *(u128_t *)&s0 = wrench->q[1];
+        if (wrench->b[0x20] == 10) {
             *(u128_t *)&s1 = D_001A4D30[0];
             func_0038CE20(&s1, &s1, 0.98f);
-            vec_add_ba(&m->q[1], &m->q[1], &s1);
+            vec_add_ba(&wrench->q[1], &wrench->q[1], &s1);
             func_0038CF68(&s1, &pv->q[4], pv->f[0x60 / 4]);
-            vec_add_ab(&m->q[1], &m->q[1], &s1);
+            vec_add_ab(&wrench->q[1], &wrench->q[1], &s1);
             pv->f[0x64 / 4] += 0.00136f;
             func_003C4138(&pv->f[0x60 / 4], 0.0f, pv->f[0x64 / 4]);
             if (pv->f[0x60 / 4] == 0.0f) {
-                m->b[0x20] = 11;
+                wrench->b[0x20] = 11;
             }
         } else {
             reached = 0;
             *(u128_t *)&s1 = D_001A4D30[0];
             func_0038CE20(&s1, &s1, 0.98f);
-            vec_add_ba(&m->q[1], &m->q[1], &s1);
-            func_L01_003384B0(m);
-            vec_sub_ab(&s1, (u8 *)D_001A4D30 + 0x1090, &m->q[1]);
+            vec_add_ba(&wrench->q[1], &wrench->q[1], &s1);
+            func_L01_003384B0(wrench);
+            vec_sub_ab(&s1, (u8 *)D_001A4D30 + 0x1090, &wrench->q[1]);
             pv->f[0x64 / 4] += 0.00036f;
             pv->f[0x60 / 4] += pv->f[0x64 / 4];
             dist = func_0038CEA8(&s1);
-            if (dist / pv->f[0x60 / 4] < 4.0f && m->b[0x43] != 1) {
-                func_003C3A10(m, 1, 0, 4);
+            if (dist / pv->f[0x60 / 4] < 4.0f && wrench->b[0x43] != 1) {
+                func_003C3A10(wrench, 1, 0, 4);
             }
             if (dist <= pv->f[0x60 / 4]) {
                 pv->f[0x60 / 4] = dist;
                 reached = 1;
             }
             func_0038CF68(&s1, &s1, pv->f[0x60 / 4]);
-            vec_add_ab(&m->q[1], &m->q[1], &s1);
+            vec_add_ab(&wrench->q[1], &wrench->q[1], &s1);
             if (dist / pv->f[0x60 / 4] < 3.0f && D_001A4BE0.i[0xC20 / 4] != -1) {
                 s32 id;
                 Snd80 *e;
@@ -681,11 +683,11 @@ void func_L01_003386E0(Obj *m) {
                 D_001A4BE0.i[0x2790 / 4] = -1;
                 func_L01_0044E740(D_001A4BE0.b + 0x1CE0);
                 D_001A4BE0.b[0x121A] = 0;
-                m->b[0x20] = 0;
+                wrench->b[0x20] = 0;
             }
         }
         hit = 0;
-        if (func_003D3CB0(&s0, &m->q[1], 2, 0, 0) != 0 && func_003D5630() != 0) {
+        if (func_003D3CB0(&s0, &wrench->q[1], 2, 0, 0) != 0 && func_003D5630() != 0) {
             if (D_L01_001EAA00[0x18 / 4] == 0 || func_003C4B50(D_L01_001EAA00[0x18 / 4]) == 0) {
                 hit = ((s32 *)D_L01_001EAA00)[0x1C / 4] != 0;
             }
@@ -695,26 +697,26 @@ void func_L01_003386E0(Obj *m) {
             if (D_001A4BE0.h[0xBDE / 2] == 0) {
                 pv->i[0x6C / 4] = 0x19;
                 D_001A4BE0.h[0xBDE / 2] = 1;
-                func_003A52A0(2, 0, m);
+                func_003A52A0(2, 0, wrench);
             }
-            if (m->b[0x20] == 10) {
-                func_L01_00338230(m);
+            if (wrench->b[0x20] == 10) {
+                func_L01_00338230(wrench);
                 pv->f[0x60 / 4] *= 0.5f;
-                m->b[0x20] = 11;
+                wrench->b[0x20] = 11;
             }
         }
         k = 1.2f;
-        if (m->b[0x20] == 11) {
+        if (wrench->b[0x20] == 11) {
             k = -0.37f;
         }
         func_0038CF68(&s4, &pv->q[4], k);
-        tb = &D_L01_002C5600[D_001425C0[9]];
+        weapon_row = &D_L01_002C5600[D_001425C0[9]];
         {
-            f32 dmg = *(f32 *)&tb->b[0x6C];
+            f32 damage = *(f32 *)&weapon_row->b[0x6C];
             if (D_001A4BE0.i[0x234 / 4] != 0) {
-                func_L01_00446760(&s1, m, 0x110000, dmg * 50.0f, &s4);
+                func_L01_00446760(&s1, wrench, 0x110000, damage * 50.0f, &s4);
             } else {
-                func_L01_00446760(&s1, m, 0x10000, dmg, &s4);
+                func_L01_00446760(&s1, wrench, 0x10000, damage, &s4);
             }
         }
         s1.z = 1.0f;
@@ -726,19 +728,19 @@ void func_L01_003386E0(Obj *m) {
         s1.w = 5627.925f;
         ((u16 *)&s1)[0x1A / 2] = D_001A4BE0.uh[0xBEC / 2] + 1;
         ((u8 *)&s1)[0x18] = 0;
-        func_003C2F58(m, 1, &s5);
+        func_003C2F58(wrench, 1, &s5);
         if (func_003D4D00(&s5, 0, 0.4f, D_001A4BE0.ptr[0x25C0 / 4], &s1) != 0
-            || (func_003C2F58(m, 0, &s5), func_003D4D00(&s5, 0, 0.4f, D_001A4BE0.ptr[0x25C0 / 4], &s1) != 0)) {
+            || (func_003C2F58(wrench, 0, &s5), func_003D4D00(&s5, 0, 0.4f, D_001A4BE0.ptr[0x25C0 / 4], &s1) != 0)) {
             if (D_001A4BE0.h[0xBDE / 2] == 0 && D_L01_001EAA00[0x18 / 4] != 0
                 && (D_L01_001EAA00[0x18 / 4]->ptr[0x24 / 4] == 0 || ((Obj *)D_L01_001EAA00[0x18 / 4]->ptr[0x24 / 4])->b[0x46] != 0x14)) {
                 Obj *q = func_00382348(D_L01_001EAA00[0x18 / 4]);
-                if (q == 0 || q->h[0x1C / 2] == 0 || (Obj *)q->ptr[0x18 / 4] != m) {
+                if (q == 0 || q->h[0x1C / 2] == 0 || (Obj *)q->ptr[0x18 / 4] != wrench) {
                     *(u128_t *)&s7 = D_L01_001EAA00[0x18 / 4]->q[1];
                     func_003C4098(&s6, &s5, &s7, 0.5f);
                     func_L01_00337F38(&s6, 5);
                     pv->i[0x6C / 4] = 0x19;
                     D_001A4BE0.h[0xBDE / 2] = 1;
-                    func_003A52A0(func_L01_00337EA8(), 0, m);
+                    func_003A52A0(func_L01_00337EA8(), 0, wrench);
                 }
             }
         }

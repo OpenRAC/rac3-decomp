@@ -138,15 +138,17 @@ extern void func_003BE6C0(void *);
 extern void func_003BE5B0(s32);
 
 /* localdecomp:start func_003BF498 */
-typedef struct { u8 pad[0x34]; u16 h34; u8 pad2[0x74]; s16 hAA; } S_3B9BE8;
+typedef struct { u8 pad[0x34]; u16 mode_bits; u8 pad2[0x74]; s16 class_id; } S_3B9BE8;
 extern s32 D_001D4B60[];
 extern u8 func_00381BC0(void);
-void func_003BF498(S_3B9BE8 *p) {
-    if (p->hAA == 0x50A) {
+/* Sets up one moby of a newly started scene: sets mode bit 2, and also bit 1 on class 0x50A when
+   the armor is number 4 or func_00381BC0 returns a positive value. */
+void func_003BF498(S_3B9BE8 *moby) {
+    if (moby->class_id == 0x50A) {
         if (D_001D4B60[0] == 4 || ((s32 (*)(void))func_00381BC0)() > 0) {
-            p->h34 |= 1;
+            moby->mode_bits |= 1;
         }
     }
-    p->h34 |= 2;
+    moby->mode_bits |= 2;
 }
 /* localdecomp:end func_003BF498 */

@@ -80,14 +80,16 @@ extern s32 D_L01_001D6694;
 __asm__(".extern D_L01_001D6690, 16");
 __asm__(".extern D_L01_001D6694, 16");
 
+/* Returns 1 if the value at D_L01_001D6690 or the game mode D_L01_001D6694 is 2 (cutscene),
+   otherwise 0. */
 s32 func_L01_004BA800(void) {
-    s32 r;
+    s32 in_cutscene;
 
-    r = 0;
+    in_cutscene = 0;
     if (D_L01_001D6690 == 2 || D_L01_001D6694 == 2) {
-        r = 1;
+        in_cutscene = 1;
     }
-    return r;
+    return in_cutscene;
 }
 /* localdecomp:end func_L01_004BA800 */
 
@@ -101,23 +103,26 @@ extern u8 D_001425C0[];
 extern S_002C5640 D_L01_002C5600[];
 extern s32 func_L01_00419E60(Info_004B6C98 *, s32, s32);
 
+/* Returns the price of the highlighted vendor row: the level-5 row for an upgrade entry,
+   otherwise the item's current row (0 if the entry's byte +0x10 is set), with 10% off when the
+   menu word at +0x77C is set. */
 s32 func_L01_004BA830(void) {
     Info_004B6C98 info;
-    s32 val = 0;
-    s32 cur = D_L01_002446C0[0].cur;
+    s32 price = 0;
+    s32 cursor = D_L01_002446C0[0].cur;
 
-    if (D_L01_002446C0[0].slots[cur].b17 != 0) {
-        val = 0;
-        if (func_L01_00419E60(&info, D_L01_002446C0[0].slots[cur].id, 5) != 0) {
-            val = info.value;
+    if (D_L01_002446C0[0].slots[cursor].b17 != 0) {
+        price = 0;
+        if (func_L01_00419E60(&info, D_L01_002446C0[0].slots[cursor].id, 5) != 0) {
+            price = info.value;
         }
-    } else if (D_L01_002446C0[0].slots[cur].b16 == 0) {
-        val = (D_001425C0[D_L01_002446C0[0].slots[cur].id])[D_L01_002C5600].value;
+    } else if (D_L01_002446C0[0].slots[cursor].b16 == 0) {
+        price = (D_001425C0[D_L01_002446C0[0].slots[cursor].id])[D_L01_002C5600].value;
     }
     if (D_L01_002446C0[0].unk77C != 0) {
-        val = val * 9 / 10;
+        price = price * 9 / 10;
     }
-    return val;
+    return price;
 }
 /* localdecomp:end func_L01_004BA830 */
 
@@ -138,14 +143,16 @@ typedef struct {
     E_004BA8F8 e[76];
 } T_004BA8F8;
 
-void func_L01_004BA8F8(s32 i, s32 id, u8 b4, u8 b17) {
-    ((T_004BA8F8 *)D_L01_002446C0)->e[i].id = id;
-    ((T_004BA8F8 *)D_L01_002446C0)->e[i].b4 = b4;
-    ((T_004BA8F8 *)D_L01_002446C0)->e[i].b18 = 0;
-    ((T_004BA8F8 *)D_L01_002446C0)->e[i].f12 = 0xCDB;
-    ((T_004BA8F8 *)D_L01_002446C0)->e[i].b16 = 0;
-    ((T_004BA8F8 *)D_L01_002446C0)->e[i].f8 = 0;
-    ((T_004BA8F8 *)D_L01_002446C0)->e[i].b17 = b17;
+/* Fills vendor row `row` with `item`; `is_ammo` marks an ammo row and `is_upgrade` an upgrade
+   row. */
+void func_L01_004BA8F8(s32 row, s32 item, u8 is_ammo, u8 is_upgrade) {
+    ((T_004BA8F8 *)D_L01_002446C0)->e[row].id = item;
+    ((T_004BA8F8 *)D_L01_002446C0)->e[row].b4 = is_ammo;
+    ((T_004BA8F8 *)D_L01_002446C0)->e[row].b18 = 0;
+    ((T_004BA8F8 *)D_L01_002446C0)->e[row].f12 = 0xCDB;
+    ((T_004BA8F8 *)D_L01_002446C0)->e[row].b16 = 0;
+    ((T_004BA8F8 *)D_L01_002446C0)->e[row].f8 = 0;
+    ((T_004BA8F8 *)D_L01_002446C0)->e[row].b17 = is_upgrade;
 }
 /* localdecomp:end func_L01_004BA8F8 */
 
@@ -166,14 +173,16 @@ typedef struct {
 } B_004BA940;
 extern S_00244740 D_L01_002446C0[];
 
-void func_L01_004BA940(s32 i, s32 type) {
-    (*(B_004BA940 *)&D_L01_002446C0).e[i].type = type;
-    (*(B_004BA940 *)&D_L01_002446C0).e[i].b4 = type == 0;
-    (*(B_004BA940 *)&D_L01_002446C0).e[i].b18 = type == 0;
-    (*(B_004BA940 *)&D_L01_002446C0).e[i].b19 = type == 1;
-    (*(B_004BA940 *)&D_L01_002446C0).e[i].b16 = 0;
-    (*(B_004BA940 *)&D_L01_002446C0).e[i].w12 = 0xCDB;
-    (*(B_004BA940 *)&D_L01_002446C0).e[i].b17 = 0;
+/* Fills vendor row `row` with a special entry: kind 0 sets bytes +4 and +0x12, kind 1 sets byte
+   +0x13. */
+void func_L01_004BA940(s32 row, s32 kind) {
+    (*(B_004BA940 *)&D_L01_002446C0).e[row].type = kind;
+    (*(B_004BA940 *)&D_L01_002446C0).e[row].b4 = kind == 0;
+    (*(B_004BA940 *)&D_L01_002446C0).e[row].b18 = kind == 0;
+    (*(B_004BA940 *)&D_L01_002446C0).e[row].b19 = kind == 1;
+    (*(B_004BA940 *)&D_L01_002446C0).e[row].b16 = 0;
+    (*(B_004BA940 *)&D_L01_002446C0).e[row].w12 = 0xCDB;
+    (*(B_004BA940 *)&D_L01_002446C0).e[row].b17 = 0;
 }
 /* localdecomp:end func_L01_004BA940 */
 
@@ -183,12 +192,14 @@ extern S_002C5640 D_L01_002C5600[];
 extern u8 D_001425C0[];
 extern void func_L01_00419248(s32);
 
+/* Adds to the vendor stock every item, except item 9, whose current weapon row has a nonzero
+   first byte. */
 void func_L01_004BA990(void) {
-    s32 i;
-    for (i = 0; i < 156; i++) {
-        u8 *p = &D_001425C0[i];
-        if (i != 9 && ((Ent4B6DF8 *)&D_L01_002C5600)[*p].active) {
-            func_L01_00419248(i);
+    s32 item;
+    for (item = 0; item < 156; item++) {
+        u8 *row_index = &D_001425C0[item];
+        if (item != 9 && ((Ent4B6DF8 *)&D_L01_002C5600)[*row_index].active) {
+            func_L01_00419248(item);
         }
     }
 }

@@ -10,14 +10,14 @@ typedef struct {
 } Dims_00574F20;
 
 typedef struct {
-    Dims_00574F20 d;
+    Dims_00574F20 size;
     u8 *data;
     u8 pad8[8];
 } Grid_00574F20;
 
 typedef struct {
     u8 pad0[0x18];
-    u8 f18;
+    u8 flags;
     u8 pad19[7];
 } Ent_00574F20;
 
@@ -36,41 +36,44 @@ extern s32 func_L39_005F3760(u32, s32);
 extern f32 func_L01_003EFA80(f32, f32, f32);
 extern f32 func_L01_003EFAA0(f32 *, f32, f32);
 
-void func_L39_00574F20(u8 *self) {
-    vu0_v4 d;
-    vu0_v4 r;
-    f32 s[4];
+/* Update of a box sound emitter whose volume comes from a 3D grid of bytes: while the listener
+   is inside, samples the grid at its position with trilinear interpolation and sets the sound to
+   that volume. */
+void func_L39_00574F20(u8 *emitter) {
+    vu0_v4 to_listener;
+    vu0_v4 local;
+    f32 corners[4];
     vu0_v4 t;
-    s32 *sub;
-    Grid_00574F20 *g;
+    s32 *pvars;
+    Grid_00574F20 *grid;
     s32 flags;
     u8 *slot;
     s32 x, y, z;
     s32 x1, y1, z1;
     f32 fx, fy, fz;
-    f32 a, b;
-    s32 v;
+    f32 near_layer, far_layer;
+    s32 volume;
 
-    sub = *(s32 **)(self + 8);
-    vec_sub_ab(&d, D_L39_0024DE00, self + 0x40);
-    d.w = 0.0f;
-    func_0038D000(&r, &d, self + 0x50);
+    pvars = *(s32 **)(emitter + 8);
+    vec_sub_ab(&to_listener, D_L39_0024DE00, emitter + 0x40);
+    to_listener.w = 0.0f;
+    func_0038D000(&local, &to_listener, emitter + 0x50);
     flags = 0x19;
-    if (fabs_asm(r.x) <= 1.0f && fabs_asm(r.y) <= 1.0f && fabs_asm(r.z) <= 1.0f) {
-        if (D_L39_0024BB6C_00574F20[sub[1]].f18) flags = 0x1D;
-        slot = D_001FE020 + (sub[5] << 7);
-        if (*(u8 **)(slot + 0x100) != self || slot[0xD0] == 0) {
-            sub[5] = func_L39_005F35D8(sub[1], flags, self, 0x400);
+    if (fabs_asm(local.x) <= 1.0f && fabs_asm(local.y) <= 1.0f && fabs_asm(local.z) <= 1.0f) {
+        if (D_L39_0024BB6C_00574F20[pvars[1]].flags) flags = 0x1D;
+        slot = D_001FE020 + (pvars[5] << 7);
+        if (*(u8 **)(slot + 0x100) != emitter || slot[0xD0] == 0) {
+            pvars[5] = func_L39_005F35D8(pvars[1], flags, emitter, 0x400);
         }
-        g = &D_L39_0024BC8C[sub[6]];
-        func_0038CE20(&t, &r, 0.5f);
+        grid = &D_L39_0024BC8C[pvars[6]];
+        func_0038CE20(&t, &local, 0.5f);
         vec_add_ab(&t, &t, &D_L39_0024B7B0);
-        func_0038CE20(&r, &t, (f32)g->d.x);
-        fz = r.z;
+        func_0038CE20(&local, &t, (f32)grid->size.x);
+        fz = local.z;
         z = fz;
-        fy = r.y;
+        fy = local.y;
         y = fy;
-        fx = r.x;
+        fx = local.x;
         x = fx;
         fx -= (f32)x;
         fy -= (f32)y;
@@ -79,81 +82,81 @@ void func_L39_00574F20(u8 *self) {
             s32 px = x;
             s32 py = y;
             s32 pz = z;
-            if (px == g->d.x) px--;
-            if (py == g->d.y) py--;
-            if (pz == g->d.z) pz--;
-            s[0] = g->data[px + py * g->d.x + pz * g->d.x * g->d.y];
+            if (px == grid->size.x) px--;
+            if (py == grid->size.y) py--;
+            if (pz == grid->size.z) pz--;
+            corners[0] = grid->data[px + py * grid->size.x + pz * grid->size.x * grid->size.y];
         }
         x1 = x + 1;
         {
             s32 px = x1;
             s32 py = y;
             s32 pz = z;
-            if (px == g->d.x) px--;
-            if (py == g->d.y) py--;
-            if (pz == g->d.z) pz--;
-            s[1] = g->data[px + py * g->d.x + pz * g->d.x * g->d.y];
+            if (px == grid->size.x) px--;
+            if (py == grid->size.y) py--;
+            if (pz == grid->size.z) pz--;
+            corners[1] = grid->data[px + py * grid->size.x + pz * grid->size.x * grid->size.y];
         }
         y1 = y + 1;
         {
             s32 px = x;
             s32 py = y1;
             s32 pz = z;
-            if (px == g->d.x) px--;
-            if (py == g->d.y) py--;
-            if (pz == g->d.z) pz--;
-            s[2] = g->data[px + py * g->d.x + pz * g->d.x * g->d.y];
+            if (px == grid->size.x) px--;
+            if (py == grid->size.y) py--;
+            if (pz == grid->size.z) pz--;
+            corners[2] = grid->data[px + py * grid->size.x + pz * grid->size.x * grid->size.y];
         }
         {
             s32 px = x1;
             s32 py = y1;
             s32 pz = z;
-            if (px == g->d.x) px--;
-            if (py == g->d.y) py--;
-            if (pz == g->d.z) pz--;
-            s[3] = g->data[px + py * g->d.x + pz * g->d.x * g->d.y];
+            if (px == grid->size.x) px--;
+            if (py == grid->size.y) py--;
+            if (pz == grid->size.z) pz--;
+            corners[3] = grid->data[px + py * grid->size.x + pz * grid->size.x * grid->size.y];
         }
-        a = func_L01_003EFAA0(s, fx, fy);
+        near_layer = func_L01_003EFAA0(corners, fx, fy);
         z1 = z + 1;
         {
             s32 px = x;
             s32 py = y;
             s32 pz = z1;
-            if (px == g->d.x) px--;
-            if (py == g->d.y) py--;
-            if (pz == g->d.z) pz--;
-            s[0] = g->data[px + py * g->d.x + pz * g->d.x * g->d.y];
+            if (px == grid->size.x) px--;
+            if (py == grid->size.y) py--;
+            if (pz == grid->size.z) pz--;
+            corners[0] = grid->data[px + py * grid->size.x + pz * grid->size.x * grid->size.y];
         }
         {
             s32 px = x1;
             s32 py = y;
             s32 pz = z1;
-            if (px == g->d.x) px--;
-            if (py == g->d.y) py--;
-            if (pz == g->d.z) pz--;
-            s[1] = g->data[px + py * g->d.x + pz * g->d.x * g->d.y];
+            if (px == grid->size.x) px--;
+            if (py == grid->size.y) py--;
+            if (pz == grid->size.z) pz--;
+            corners[1] = grid->data[px + py * grid->size.x + pz * grid->size.x * grid->size.y];
         }
         {
             s32 px = x;
             s32 py = y1;
             s32 pz = z1;
-            if (px == g->d.x) px--;
-            if (py == g->d.y) py--;
-            if (pz == g->d.z) pz--;
-            s[2] = g->data[px + py * g->d.x + pz * g->d.x * g->d.y];
+            if (px == grid->size.x) px--;
+            if (py == grid->size.y) py--;
+            if (pz == grid->size.z) pz--;
+            corners[2] = grid->data[px + py * grid->size.x + pz * grid->size.x * grid->size.y];
         }
         {
             s32 px = x1;
             s32 py = y1;
             s32 pz = z1;
-            if (px == g->d.x) px--;
-            if (py == g->d.y) py--;
-            if (pz == g->d.z) pz--;
-            s[3] = g->data[px + py * g->d.x + pz * g->d.x * g->d.y];
+            if (px == grid->size.x) px--;
+            if (py == grid->size.y) py--;
+            if (pz == grid->size.z) pz--;
+            corners[3] = grid->data[px + py * grid->size.x + pz * grid->size.x * grid->size.y];
         }
-        b = func_L01_003EFAA0(s, fx, fy);
-        v = (s32)(func_L01_003EFA80(a, b, fz) * D_L39_0024B7A0);
-        func_L39_005F3760(sub[5], v > 0x400 ? 0x400 : v);
+        far_layer = func_L01_003EFAA0(corners, fx, fy);
+        volume = (s32)(func_L01_003EFA80(near_layer, far_layer, fz) * D_L39_0024B7A0);
+        func_L39_005F3760(pvars[5], volume > 0x400 ? 0x400 : volume);
     }
 }
 /* localdecomp:end func_L39_00574F20 */
@@ -162,7 +165,7 @@ void func_L39_00574F20(u8 *self) {
 #include "vu0.h"
 typedef struct {
     u8 pad0[0x18];
-    u8 f18;
+    u8 flags;
     u8 pad19[7];
 } Ent_00575528;
 typedef struct { f32 x, y, z, w; } __attribute__((aligned(16))) V4_00575528;
@@ -175,63 +178,65 @@ extern s32 func_L39_005F35D8(s32, s32, void *, s32);
 extern s32 func_L39_005B4398(s32);
 extern void func_L39_005F3088(s32);
 
-void func_L39_00575528(u8 *self) {
-    s32 *sub = *(s32 **)(self + 8);
-    V4_00575528 d;
-    V4_00575528 l;
+/* Update of a box sound emitter: keeps its sound playing (restarting it after a random delay)
+   while the listener is inside the box, and stops it outside. */
+void func_L39_00575528(u8 *emitter) {
+    s32 *pvars = *(s32 **)(emitter + 8);
+    V4_00575528 to_listener;
+    V4_00575528 local;
     s32 flags = 0x19;
-    u8 *slot;
+    u8 *sound_slot;
 
-    vec_sub_ab(&d, D_L39_0024DE00, self + 0x40);
-    d.w = 0.0f;
-    func_0038D000(&l, &d, self + 0x50);
-    if (fabs_asm(l.x) <= 1.0f && fabs_asm(l.y) <= 1.0f && fabs_asm(l.z) <= 1.0f) {
-        if (D_L39_0024BB6C[sub[0]].f18) flags |= 4;
-        slot = D_001FE020 + (sub[4] << 7);
-        if (*(u8 **)(slot + 0x100) != self || !slot[0xD0]) {
-            if (func_0038CAD0(sub + 3)) {
-                sub[4] = func_L39_005F35D8(sub[0], flags, self, 0x400);
-                if (sub[2] > 0) {
-                    sub[3] = (s32)((sub[1] + func_L39_005B4398(sub[2] - sub[1])) * 50.0f);
+    vec_sub_ab(&to_listener, D_L39_0024DE00, emitter + 0x40);
+    to_listener.w = 0.0f;
+    func_0038D000(&local, &to_listener, emitter + 0x50);
+    if (fabs_asm(local.x) <= 1.0f && fabs_asm(local.y) <= 1.0f && fabs_asm(local.z) <= 1.0f) {
+        if (D_L39_0024BB6C[pvars[0]].flags) flags |= 4;
+        sound_slot = D_001FE020 + (pvars[4] << 7);
+        if (*(u8 **)(sound_slot + 0x100) != emitter || !sound_slot[0xD0]) {
+            if (func_0038CAD0(pvars + 3)) {
+                pvars[4] = func_L39_005F35D8(pvars[0], flags, emitter, 0x400);
+                if (pvars[2] > 0) {
+                    pvars[3] = (s32)((pvars[1] + func_L39_005B4398(pvars[2] - pvars[1])) * 50.0f);
                 }
             } else {
-                sub[4] = -1;
+                pvars[4] = -1;
             }
         } else {
-            *(s32 *)(slot + 0x118) = flags;
+            *(s32 *)(sound_slot + 0x118) = flags;
         }
     } else {
-        s32 index = sub[4];
+        s32 index = pvars[4];
         if (index != -1) {
-            u8 *slot2 = D_001FE020 + (index << 7);
-            if (*(u8 **)(slot2 + 0x100) == self && slot2[0xD0]) func_L39_005F3088(index);
+            u8 *stop_slot = D_001FE020 + (index << 7);
+            if (*(u8 **)(stop_slot + 0x100) == emitter && stop_slot[0xD0]) func_L39_005F3088(index);
         }
-        sub[4] = -1;
+        pvars[4] = -1;
     }
 }
 /* localdecomp:end func_L39_00575528 */
 
 /* localdecomp:start func_L39_005756C0 */
 typedef struct Ent_003F02D8 {
-    f32 f0;
-    f32 f4;
+    f32 near_distance;
+    f32 far_distance;
     u8 pad8[4];
-    s32 fC;
+    s32 volume;
     u8 pad10[8];
-    u8 f18;
+    u8 flags;
     u8 pad19[7];
 } Ent_003F02D8;
 
 typedef struct Sub_003F02D8 {
-    s32 ids[4];
-    s32 s10;
-    s32 s14;
-    s32 s18;
-    s32 sA;
-    s32 sB;
-    s32 k;
+    s32 sound_ids[4];
+    s32 min_delay;
+    s32 max_delay;
+    s32 delay_timer;
+    s32 ambient_slot;
+    s32 point_slot;
+    s32 current;
     s32 pad28;
-    s32 w2C;
+    s32 requested;
 } Sub_003F02D8;
 
 extern s32 D_L39_0024BB6C_005756C0;
@@ -246,170 +251,172 @@ extern void func_L39_005F3088(s32);
 extern s32 func_L39_005F3760(u32, s32);
 extern s32 func_L39_005B4398(s32);
 
-void func_L39_005756C0(u8 *self)
+/* Like the falloff box emitter func_L39_00573DE0, but it can switch between four sounds: when a
+   new one is requested, both slots are stopped before playing on with it. */
+void func_L39_005756C0(u8 *emitter)
 {
-    Sub_003F02D8 *sub = *(Sub_003F02D8 **)(self + 8);
-    vu0_v4 d;
-    vu0_v4 v;
-    vu0_v4 w;
-    Ent_003F02D8 *ent;
+    Sub_003F02D8 *pvars = *(Sub_003F02D8 **)(emitter + 8);
+    vu0_v4 to_listener;
+    vu0_v4 local;
+    vu0_v4 offset;
+    Ent_003F02D8 *sound_def;
     s32 inside;
     s32 flags;
-    f32 scale;
-    f32 len;
-    s32 a;
-    s32 b;
+    f32 falloff;
+    f32 distance;
+    s32 ambient_volume;
+    s32 point_volume;
 
-    if (sub->w2C != -1) {
+    if (pvars->requested != -1) {
         {
-            s32 idx = sub->sA;
+            s32 idx = pvars->ambient_slot;
             u8 *slot;
 
             if (idx != -1) {
                 slot = D_001FE020 + (idx << 7);
-                if (*(u8 **)(slot + 0x100) == self && slot[0xD0]) func_L39_005F3088(idx);
+                if (*(u8 **)(slot + 0x100) == emitter && slot[0xD0]) func_L39_005F3088(idx);
             }
         }
-        sub->sA = -1;
+        pvars->ambient_slot = -1;
         {
-            s32 idx = sub->sB;
+            s32 idx = pvars->point_slot;
             u8 *slot;
 
             if (idx != -1) {
                 slot = D_001FE020 + (idx << 7);
-                if (*(u8 **)(slot + 0x100) == self && slot[0xD0]) func_L39_005F3088(idx);
+                if (*(u8 **)(slot + 0x100) == emitter && slot[0xD0]) func_L39_005F3088(idx);
             }
         }
-        sub->k = sub->w2C;
-        sub->sB = -1;
-        sub->w2C = -1;
+        pvars->current = pvars->requested;
+        pvars->point_slot = -1;
+        pvars->requested = -1;
     }
-    vec_sub_ba(&d, D_L39_0024DE00_005756C0, self + 0x40);
-    d.w = 0;
+    vec_sub_ba(&to_listener, D_L39_0024DE00_005756C0, emitter + 0x40);
+    to_listener.w = 0;
     inside = 1;
-    func_0038D000(&v, &d, self + 0x50);
-    if (v.x > 1.0f) {
-        v.x = 1.0f;
+    func_0038D000(&local, &to_listener, emitter + 0x50);
+    if (local.x > 1.0f) {
+        local.x = 1.0f;
         inside = 0;
     }
-    if (v.x < -1.0f) {
-        v.x = -1.0f;
+    if (local.x < -1.0f) {
+        local.x = -1.0f;
         inside = 0;
     }
-    if (v.y > 1.0f) {
-        v.y = 1.0f;
+    if (local.y > 1.0f) {
+        local.y = 1.0f;
         inside = 0;
-    } else if (v.y < -1.0f) {
-        v.y = -1.0f;
-        inside = 0;
-    }
-    if (v.z > 1.0f) {
-        v.z = 1.0f;
-        inside = 0;
-    } else if (v.z < -1.0f) {
-        v.z = -1.0f;
+    } else if (local.y < -1.0f) {
+        local.y = -1.0f;
         inside = 0;
     }
-    ent = (Ent_003F02D8 *)(sub->ids[sub->k] * 32 + D_L39_0024BB6C_005756C0);
+    if (local.z > 1.0f) {
+        local.z = 1.0f;
+        inside = 0;
+    } else if (local.z < -1.0f) {
+        local.z = -1.0f;
+        inside = 0;
+    }
+    sound_def = (Ent_003F02D8 *)(pvars->sound_ids[pvars->current] * 32 + D_L39_0024BB6C_005756C0);
     flags = 0;
-    if (ent->f18) flags |= 4;
+    if (sound_def->flags) flags |= 4;
     if (inside == 1) {
         {
-            s32 idx = sub->sA;
+            s32 idx = pvars->ambient_slot;
             u8 *slot;
 
             if (idx != -1) {
                 slot = D_001FE020 + (idx << 7);
-                if (*(u8 **)(slot + 0x100) == self && slot[0xD0]) func_L39_005F3088(idx);
+                if (*(u8 **)(slot + 0x100) == emitter && slot[0xD0]) func_L39_005F3088(idx);
             }
         }
-        sub->sA = -1;
+        pvars->ambient_slot = -1;
         {
-            s32 idx = sub->sB;
+            s32 idx = pvars->point_slot;
             u8 *slot;
 
-            if (idx == -1 || (slot = D_001FE020 + (idx << 7), *(u8 **)(slot + 0x100) != self) || slot[0xD0] == 0) {
-                if (func_0038CAD0(&sub->s18)) {
-                    sub->sB = func_L39_005F35D8(sub->ids[sub->k], flags | 0x110, self, 0x400);
-                    if (sub->s14 > 0) {
-                        sub->s18 = (s32)((sub->s10 + func_L39_005B4398(sub->s14 - sub->s10)) * 50.0f);
+            if (idx == -1 || (slot = D_001FE020 + (idx << 7), *(u8 **)(slot + 0x100) != emitter) || slot[0xD0] == 0) {
+                if (func_0038CAD0(&pvars->delay_timer)) {
+                    pvars->point_slot = func_L39_005F35D8(pvars->sound_ids[pvars->current], flags | 0x110, emitter, 0x400);
+                    if (pvars->max_delay > 0) {
+                        pvars->delay_timer = (s32)((pvars->min_delay + func_L39_005B4398(pvars->max_delay - pvars->min_delay)) * 50.0f);
                     }
                 }
             }
         }
         return;
     }
-    scale = 1.0f;
-    func_0038D000(&v, &v, self + 0x10);
-    vec_add_ba(&v, &v, self + 0x40);
-    vec_sub_ab(&w, D_L39_0024DE00_005756C0, &v);
-    len = func_0038CEA8(&w);
-    if (ent->f4 < len) {
+    falloff = 1.0f;
+    func_0038D000(&local, &local, emitter + 0x10);
+    vec_add_ba(&local, &local, emitter + 0x40);
+    vec_sub_ab(&offset, D_L39_0024DE00_005756C0, &local);
+    distance = func_0038CEA8(&offset);
+    if (sound_def->far_distance < distance) {
         {
-            s32 idx = sub->sA;
+            s32 idx = pvars->ambient_slot;
             u8 *slot;
 
             if (idx != -1) {
                 slot = D_001FE020 + (idx << 7);
-                if (*(u8 **)(slot + 0x100) == self && slot[0xD0]) func_L39_005F3088(idx);
+                if (*(u8 **)(slot + 0x100) == emitter && slot[0xD0]) func_L39_005F3088(idx);
             }
         }
-        sub->sA = -1;
+        pvars->ambient_slot = -1;
         {
-            s32 idx = sub->sB;
+            s32 idx = pvars->point_slot;
             u8 *slot;
 
             if (idx != -1) {
                 slot = D_001FE020 + (idx << 7);
-                if (*(u8 **)(slot + 0x100) == self && slot[0xD0]) func_L39_005F3088(idx);
+                if (*(u8 **)(slot + 0x100) == emitter && slot[0xD0]) func_L39_005F3088(idx);
             }
         }
-        sub->sB = -1;
+        pvars->point_slot = -1;
     } else {
-        scale = len * (scale / (ent->f4 - ent->f0));
+        falloff = distance * (falloff / (sound_def->far_distance - sound_def->near_distance));
     }
-    if (scale < 0.2f) {
-        f32 t = (0.2f - scale) * 5.0f;
+    if (falloff < 0.2f) {
+        f32 t = (0.2f - falloff) * 5.0f;
         f32 u = 1.0f - t;
-        f32 k = ent->fC / sqrt_asm(t * t + u * u);
+        f32 k = sound_def->volume / sqrt_asm(t * t + u * u);
 
-        b = t * k;
-        a = u * k;
+        point_volume = t * k;
+        ambient_volume = u * k;
         {
-            s32 idx = sub->sB;
+            s32 idx = pvars->point_slot;
             u8 *slot;
 
-            if (idx == -1 || (slot = D_001FE020 + (idx << 7), *(u8 **)(slot + 0x100) != self) || slot[0xD0] == 0) {
-                sub->sB = func_L39_005F35D8(sub->ids[sub->k], flags | 0x110, self, 0x400);
+            if (idx == -1 || (slot = D_001FE020 + (idx << 7), *(u8 **)(slot + 0x100) != emitter) || slot[0xD0] == 0) {
+                pvars->point_slot = func_L39_005F35D8(pvars->sound_ids[pvars->current], flags | 0x110, emitter, 0x400);
             }
         }
-        func_L39_005F3760(sub->sB, b);
+        func_L39_005F3760(pvars->point_slot, point_volume);
     } else {
         {
-            s32 idx = sub->sB;
+            s32 idx = pvars->point_slot;
             u8 *slot;
 
             if (idx != -1) {
                 slot = D_001FE020 + (idx << 7);
-                if (*(u8 **)(slot + 0x100) == self && slot[0xD0]) {
+                if (*(u8 **)(slot + 0x100) == emitter && slot[0xD0]) {
                     func_L39_005F3088(idx);
-                    sub->sB = -1;
+                    pvars->point_slot = -1;
                 }
             }
         }
-        a = ent->fC * (1.0f - scale);
+        ambient_volume = sound_def->volume * (1.0f - falloff);
     }
     {
-        s32 idx = sub->sA;
+        s32 idx = pvars->ambient_slot;
         u8 *slot;
 
-        if (idx == -1 || (slot = D_001FE020 + (idx << 7), *(u8 **)(slot + 0x100) != self) || slot[0xD0] == 0) {
-            if (a > 0) sub->sA = func_L39_005F35D8(sub->ids[sub->k], flags | 0x10, self, 0x400);
+        if (idx == -1 || (slot = D_001FE020 + (idx << 7), *(u8 **)(slot + 0x100) != emitter) || slot[0xD0] == 0) {
+            if (ambient_volume > 0) pvars->ambient_slot = func_L39_005F35D8(pvars->sound_ids[pvars->current], flags | 0x10, emitter, 0x400);
         }
     }
-    if (sub->sA != -1) {
-        *(vu0_q *)(D_001FE100_005756C0 + (sub->sA << 7)) = *(vu0_q *)&v;
+    if (pvars->ambient_slot != -1) {
+        *(vu0_q *)(D_001FE100_005756C0 + (pvars->ambient_slot << 7)) = *(vu0_q *)&local;
     }
-    func_L39_005F3760(sub->sA, a);
+    func_L39_005F3760(pvars->ambient_slot, ambient_volume);
 }
 /* localdecomp:end func_L39_005756C0 */

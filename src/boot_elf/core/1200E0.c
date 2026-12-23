@@ -82,7 +82,7 @@ typedef struct {
     s32 fd;
     volatile s32 count;
     volatile u32 len;
-    volatile s32 xC;
+    volatile s32 busy;
     u8 *ptr;
     u8 *buf;
     R_120060 *ring;
@@ -95,48 +95,53 @@ extern char D_00150838[];
 extern void func_00120060_001200E0();
 extern void func_001217E0(const char *, ...);
 
-void func_001200E0(s32 type, s32 n, S_1200E0 *s) {
-    s32 r;
-    u32 t;
-    u16 *hdr;
+/* Event handler for the console's debug-link socket. On read events it collects the incoming
+   packet and, once complete, copies its payload into the input ring; on write events it sends
+   the next chunk, and on completion it marks the writer idle. */
+void func_001200E0(s32 event, s32 length, S_1200E0 *state) {
+    s32 sent;
+    u32 offset;
+    u16 *header;
 
-    switch (type) {
+    switch (event) {
     case 1:
     case 2:
-        if (n != 0) {
-            if (s->len + n > 0x140) {
+        if (length != 0) {
+            if (state->len + length > 0x140) {
                 func_001217E0(D_001507E0);
             }
-            t = s->len;
-            n = func_0011FF90(s->fd, (s32)(s->buf + t), n & 0xFFFF);
-            if (n < 0) {
+            offset = state->len;
+            length = func_0011FF90(state->fd, (s32)(state->buf + offset), length & 0xFFFF);
+            if (length < 0) {
                 func_001217E0(D_00150808);
             }
-            s->len += n;
+            state->len += length;
         } else {
-            hdr = (u16 *)s->buf;
-            for (n = 0xC; n < hdr[0]; n++) {
-                *s->ring->wr = s->buf[n];
-                func_00120060_001200E0(s->ring);
+            header = (u16 *)state->buf;
+            /* The payload follows a 12-byte packet header whose first halfword is the total
+               length. */
+            for (length = 0xC; length < header[0]; length++) {
+                *state->ring->wr = state->buf[length];
+                func_00120060_001200E0(state->ring);
             }
-            s->len = 0;
+            state->len = 0;
         }
         break;
     case 3:
-        r = func_0011FFC8(s->fd, (s32)s->ptr, s->count & 0xFFFF);
-        if (r < 0) {
-            func_001217E0(D_00150820, r);
+        sent = func_0011FFC8(state->fd, (s32)state->ptr, state->count & 0xFFFF);
+        if (sent < 0) {
+            func_001217E0(D_00150820, sent);
             goto end;
         }
-        s->ptr += r;
-        s->count -= r;
+        state->ptr += sent;
+        state->count -= sent;
         break;
     case 4:
-        if (s->count != 0) {
-            func_001217E0(D_00150838, s->count);
+        if (state->count != 0) {
+            func_001217E0(D_00150838, state->count);
         }
     end:
-        s->xC = 0;
+        state->busy = 0;
         break;
     }
 }
@@ -158,40 +163,43 @@ extern s32 func_00124970(void);
 extern s32 func_0011FF30(s32, s8);
 extern s32 func_0011FF60(s32);
 
-s32 func_00120278(s8 *buf, s32 len)
+/* Writes text to the debug console: copies it into the send packet, turning newlines into CR LF,
+   and waits until the send completes. At most 256 bytes go out per call. Returns the number of
+   source characters taken, or -1 if a write is already busy or the send fails. */
+s32 func_00120278(s8 *text, s32 length)
 {
     s32 count = 0;
-    s32 i = 0;
-    s32 r;
-    s8 *pkt;
-    s8 *dst;
+    s32 payload_length = 0;
+    s32 interrupts_were_on;
+    s8 *packet;
+    s8 *cursor;
 
     if (D_152D50.busy != 0) {
         return -1;
     }
-    r = func_00124920();
-    pkt = (s8 *)((u32)D_152D80 | 0x20000000);
+    interrupts_were_on = func_00124920();
+    packet = (s8 *)((u32)D_152D80 | 0x20000000);
     D_152D50.busy = 1;
-    D_152D50.pkt = pkt;
-    dst = pkt + 0xC;
-    while (--len != -1) {
-        if (*buf == '\n') {
-            *dst++ = '\r';
-            if (++i >= 0x100) {
+    D_152D50.pkt = packet;
+    cursor = packet + 0xC;
+    while (--length != -1) {
+        if (*text == '\n') {
+            *cursor++ = '\r';
+            if (++payload_length >= 0x100) {
                 break;
             }
         }
-        *dst++ = *buf++;
+        *cursor++ = *text++;
         count++;
-        if (++i >= 0x100) {
+        if (++payload_length >= 0x100) {
             break;
         }
     }
-    D_152D50.len = i + 0xC;
-    *(u16 *)pkt = D_152D50.len;
-    if (func_0011FF30(D_152D50.sock, pkt[7]) < 0) {
+    D_152D50.len = payload_length + 0xC;
+    *(u16 *)packet = D_152D50.len;
+    if (func_0011FF30(D_152D50.sock, packet[7]) < 0) {
         D_152D50.busy = 0;
-        if (r != 0) {
+        if (interrupts_were_on != 0) {
             func_00124970();
         }
         return -1;
@@ -199,7 +207,7 @@ s32 func_00120278(s8 *buf, s32 len)
     while (D_152D50.busy != 0) {
         ((void (*)(s32))func_0011FF60)(D_152D50.sock);
     }
-    if (r != 0) {
+    if (interrupts_were_on != 0) {
         func_00124970();
     }
     return count;
@@ -219,11 +227,13 @@ typedef struct {
 extern Sio_1203F0 D_152D50_001203F0;
 extern void func_001200A0();
 
-int func_001203F0(char *buf, int n)
+/* Reads from the console's input ring into buf, waiting for each byte, until n bytes are read or
+   a line ending arrives. Returns the number of bytes stored. */
+int func_001203F0(char *buf, int max_length)
 {
     int i;
 
-    for (i = 0; i < n; i++) {
+    for (i = 0; i < max_length; i++) {
         while (D_152D50_001203F0.f18->f4 == 0) {
         }
         buf[i] = *D_152D50_001203F0.f18->f8;

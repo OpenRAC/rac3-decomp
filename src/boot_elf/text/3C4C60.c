@@ -135,36 +135,38 @@ extern void func_0038D200(f32 *, void *, f32);
 #include "vu0.h"
 extern f32 func_0038D2B8(f32 *);
 extern f32 func_0038D540(f32, f32);
-void func_003C4C60(f32 *p, f32 *out) {
+/* Extracts the three Euler angles of the matrix p into out: yaw and pitch from the first row,
+   then roll from the second row with the other two removed. */
+void func_003C4C60(f32 *matrix, f32 *angles) {
     f32 a, b, c, s, x, y, z, r;
-    out[1] = func_0038D540(func_0038D2B8(p), -p[2]);
-    out[2] = func_0038D540(p[0], p[1]);
-    if (__builtin_fabsf(out[2]) > 1e-5f) {
-        c = func_0038D478(-out[2]);
-        s = func_0038D490(-out[2]);
-        x = c * p[4] - s * p[5];
-        y = s * p[4] + c * p[5];
+    angles[1] = func_0038D540(func_0038D2B8(matrix), -matrix[2]);
+    angles[2] = func_0038D540(matrix[0], matrix[1]);
+    if (__builtin_fabsf(angles[2]) > 1e-5f) {
+        c = func_0038D478(-angles[2]);
+        s = func_0038D490(-angles[2]);
+        x = c * matrix[4] - s * matrix[5];
+        y = s * matrix[4] + c * matrix[5];
     } else {
-        x = p[4];
-        y = p[5];
+        x = matrix[4];
+        y = matrix[5];
     }
-    if (__builtin_fabsf(out[1]) > 1e-5f) {
-        c = func_0038D478(-out[1]);
-        s = func_0038D490(-out[1]);
-        z = -s * x + c * p[6];
-        x = c * x + s * p[6];
+    if (__builtin_fabsf(angles[1]) > 1e-5f) {
+        c = func_0038D478(-angles[1]);
+        s = func_0038D490(-angles[1]);
+        z = -s * x + c * matrix[6];
+        x = c * x + s * matrix[6];
     } else {
-        z = p[6];
+        z = matrix[6];
     }
     {
         f32 q;
         q = sqrt_asm(x * x + y * y);
         r = func_0038D540(q, z);
     }
-    out[0] = r;
+    angles[0] = r;
     if (y < 0.0f) {
-        if (r < 0.0f) out[0] = -3.14159274f - r;
-        else out[0] = 3.14159274f - r;
+        if (r < 0.0f) angles[0] = -3.14159274f - r;
+        else angles[0] = 3.14159274f - r;
     }
 }
 /* localdecomp:end func_003C4C60 */
@@ -175,21 +177,24 @@ typedef struct State_003C4DF8 {
     u8 r,g,b,pad[5];
     s16 duration, previous;
 } State_003C4DF8;
-void func_003C4DF8(void *arg, State_003C4DF8 *st) {
+/* Starts or retimes the flash recorded at st, converting its duration from 60 to 50 ticks a
+   second. A new flash first saves the object's color; a running one keeps the same fraction of
+   its time left. */
+void func_003C4DF8(void *moby, State_003C4DF8 *flash) {
     extern void func_003C7368(void *, s32 *, s32 *, s32 *);
     s32 r,g,b;
-    s32 old=st->count;
-    if (old && !st->pending) return;
-    st->pending=0;
-    st->count=(st->duration*5+2)/6;
-    if (old) {
-        st->count=(s16)((f32)((st->duration*5+2)/6)*((f32)old/(f32)((st->previous*5+2)/6)));
-        if (st->count<=0) st->count=1;
+    s32 old_count=flash->count;
+    if (old_count && !flash->pending) return;
+    flash->pending=0;
+    flash->count=(flash->duration*5+2)/6;
+    if (old_count) {
+        flash->count=(s16)((f32)((flash->duration*5+2)/6)*((f32)old_count/(f32)((flash->previous*5+2)/6)));
+        if (flash->count<=0) flash->count=1;
     } else {
-        func_003C7368(arg,&r,&g,&b);
-        st->r=r;
-        st->g=g;
-        st->b=b;
+        func_003C7368(moby,&r,&g,&b);
+        flash->r=r;
+        flash->g=g;
+        flash->b=b;
     }
 }
 /* localdecomp:end func_003C4DF8 */

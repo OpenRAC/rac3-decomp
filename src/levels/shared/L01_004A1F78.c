@@ -74,7 +74,7 @@ extern s32 *func_003B9BD0(s32);
 extern s32 func_00381FF0(s32);
 
 /* localdecomp:start func_L01_004A1F78 */
-typedef struct { s32 f0; s32 f4; s32 f8; s32 fC; s32 f10; s32 f14; f32 f18; f32 f1C; f32 f20; f32 a24[4]; f32 a34[4]; f32 a44[4]; } S_004A1F78;
+typedef struct { s32 buffer_size; s32 cell_buffer; s32 parent_id; s32 row_count; s32 visible_rows; s32 column_count; f32 text_scale; f32 top_y; f32 row_spacing; f32 column_x[4]; f32 a34[4]; f32 a44[4]; } S_004A1F78;
 extern E_49E5B8 D_L01_002ED850[];
 extern char D_L01_001D96B8[];
 extern s32 func_L01_0047DAE0(void);
@@ -89,44 +89,46 @@ extern s32 func_003B9E30(void *, s32, s32);
 extern s32 func_00381FF0(s32);
 extern void func_11B2E8();
 
+/* Creates the list widget of the menu titled with text 0x106 with a line per table row; locked
+   rows are disabled and show text 0x1C8. */
 void func_L01_004A1F78(void) {
-    S_004A1F78 s;
-    s32 n;
-    s32 i;
+    S_004A1F78 desc;
+    s32 row_count;
+    s32 row;
 
-    for (n = 0; D_L01_002ED850[n].x0 > 0; n++);
-    s.f0 = func_L01_0047DAE0();
-    s.f4 = func_003BB118(0);
-    s.f8 = 0x14;
-    s.fC = n;
-    s.f10 = n < 6 ? n : 5;
-    s.f14 = 1;
-    s.f18 = 1.0f;
-    s.f20 = 0.09534f;
-    s.f1C = 0.722955f;
-    s.a24[0] = 0.5f;
-    s.a24[1] = 1.0f;
-    s.a24[2] = 1.0f;
-    s.a24[3] = 1.0f;
-    s.a34[0] = 0.795206f;
-    s.a34[1] = 0.0f;
-    s.a34[2] = 0.0f;
-    s.a34[3] = 0.0f;
-    s.a44[0] = 0.0f;
-    s.a44[1] = 0.0f;
-    s.a44[2] = 0.0f;
-    s.a44[3] = 0.0f;
-    func_003B9C68(func_003B9BD0(0), &s);
+    for (row_count = 0; D_L01_002ED850[row_count].x0 > 0; row_count++);
+    desc.buffer_size = func_L01_0047DAE0();
+    desc.cell_buffer = func_003BB118(0);
+    desc.parent_id = 0x14;
+    desc.row_count = row_count;
+    desc.visible_rows = row_count < 6 ? row_count : 5;
+    desc.column_count = 1;
+    desc.text_scale = 1.0f;
+    desc.row_spacing = 0.09534f;
+    desc.top_y = 0.722955f;
+    desc.column_x[0] = 0.5f;
+    desc.column_x[1] = 1.0f;
+    desc.column_x[2] = 1.0f;
+    desc.column_x[3] = 1.0f;
+    desc.a34[0] = 0.795206f;
+    desc.a34[1] = 0.0f;
+    desc.a34[2] = 0.0f;
+    desc.a34[3] = 0.0f;
+    desc.a44[0] = 0.0f;
+    desc.a44[1] = 0.0f;
+    desc.a44[2] = 0.0f;
+    desc.a44[3] = 0.0f;
+    func_003B9C68(func_003B9BD0(0), &desc);
     func_003BABB0(func_003B9BD0(0), 0.5f, 0.816536f, 0.045f, 0.0425f, 0.35f, 0);
     func_003BABD0(func_003B9BD0(0), 0.500369f, 0.764263f, 0.816536f, 0.165586f);
     func_003BA4E0(func_003B9BD0(0), 1, 0.04767f, 0.00666f, 0.03f);
-    for (i = 0; i < n; i++) {
-        if (D_L01_002ED850[i].x14) {
-            func_L01_00498948(func_003B9BD0(0), i, 0);
-            func_11B2E8(func_003B9E30(func_003B9BD0(0), 0, i), D_L01_001D96B8, func_00381FF0(D_L01_002ED850[i].x0));
+    for (row = 0; row < row_count; row++) {
+        if (D_L01_002ED850[row].x14) {
+            func_L01_00498948(func_003B9BD0(0), row, 0);
+            func_11B2E8(func_003B9E30(func_003B9BD0(0), 0, row), D_L01_001D96B8, func_00381FF0(D_L01_002ED850[row].x0));
         } else {
-            func_L01_00498948(func_003B9BD0(0), i, 1);
-            func_11B2E8(func_003B9E30(func_003B9BD0(0), 0, i), D_L01_001D96B8, func_00381FF0(0x1C8));
+            func_L01_00498948(func_003B9BD0(0), row, 1);
+            func_11B2E8(func_003B9E30(func_003B9BD0(0), 0, row), D_L01_001D96B8, func_00381FF0(0x1C8));
         }
     }
 }

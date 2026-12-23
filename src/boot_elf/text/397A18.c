@@ -470,91 +470,94 @@ extern s32 D_001D4BD4;
 extern s32 D_001D9E94;
 extern f32 func_0038D478(f32);
 extern f32 func_0038D490(f32);
-void func_00397A18(f32 x, f32 y, f32 w, f32 h, f32 ang, s32 tw, s32 th, unsigned long tex) {
-    V4_392DD8 a, b, c, p0, p1, p2, p3;
-    unsigned long *q;
-    c.x = x;
-    c.y = y;
-    a.x = h * func_0038D490(ang);
-    a.y = h * func_0038D478(ang);
-    b.x = -w * func_0038D478(ang);
-    b.y = w * func_0038D490(ang);
+/* Draws the texture described by the TEX0 value tex, texels 0 to (tw, th), as a half-transparent
+   quad centered on (x, y) and rotated by ang radians. h is the half-size along the direction of
+   ang and w the half-size across it. */
+void func_00397A18(f32 x, f32 y, f32 w, f32 h, f32 angle, s32 tex_width, s32 tex_height, unsigned long tex0) {
+    V4_392DD8 half_along, half_across, center, corner0, corner1, corner2, corner3;
+    unsigned long *packet;
+    center.x = x;
+    center.y = y;
+    half_along.x = h * func_0038D490(angle);
+    half_along.y = h * func_0038D478(angle);
+    half_across.x = -w * func_0038D478(angle);
+    half_across.y = w * func_0038D490(angle);
     {
         Q_392DD8 va, vb;
-        __asm__("lqc2 %0, %1" : "=j"(vb) : "m"(a));
-        __asm__("lqc2 %0, %1" : "=j"(va) : "m"(c));
+        __asm__("lqc2 %0, %1" : "=j"(vb) : "m"(half_along));
+        __asm__("lqc2 %0, %1" : "=j"(va) : "m"(center));
         __asm__("vadd.xyz %0, %1, %2" : "=j"(va) : "j"(va), "j"(vb));
-        __asm__("sqc2 %1, %0" : "=m"(p0) : "j"(va));
+        __asm__("sqc2 %1, %0" : "=m"(corner0) : "j"(va));
     }
     {
         Q_392DD8 va, vb;
-        __asm__("lqc2 %0, %1" : "=j"(vb) : "m"(b));
-        __asm__("lqc2 %0, %1" : "=j"(va) : "m"(p0));
+        __asm__("lqc2 %0, %1" : "=j"(vb) : "m"(half_across));
+        __asm__("lqc2 %0, %1" : "=j"(va) : "m"(corner0));
         __asm__("vsub.xyz %0, %1, %2" : "=j"(va) : "j"(va), "j"(vb));
-        __asm__("sqc2 %1, %0" : "=m"(p0) : "j"(va));
+        __asm__("sqc2 %1, %0" : "=m"(corner0) : "j"(va));
     }
     {
         Q_392DD8 va, vb;
-        __asm__("lqc2 %0, %1" : "=j"(vb) : "m"(a));
-        __asm__("lqc2 %0, %1" : "=j"(va) : "m"(c));
+        __asm__("lqc2 %0, %1" : "=j"(vb) : "m"(half_along));
+        __asm__("lqc2 %0, %1" : "=j"(va) : "m"(center));
         __asm__("vadd.xyz %0, %1, %2" : "=j"(va) : "j"(va), "j"(vb));
-        __asm__("sqc2 %1, %0" : "=m"(p1) : "j"(va));
+        __asm__("sqc2 %1, %0" : "=m"(corner1) : "j"(va));
     }
     {
         Q_392DD8 va, vb;
-        __asm__("lqc2 %0, %1" : "=j"(vb) : "m"(b));
-        __asm__("lqc2 %0, %1" : "=j"(va) : "m"(p1));
+        __asm__("lqc2 %0, %1" : "=j"(vb) : "m"(half_across));
+        __asm__("lqc2 %0, %1" : "=j"(va) : "m"(corner1));
         __asm__("vadd.xyz %0, %1, %2" : "=j"(va) : "j"(va), "j"(vb));
-        __asm__("sqc2 %1, %0" : "=m"(p1) : "j"(va));
+        __asm__("sqc2 %1, %0" : "=m"(corner1) : "j"(va));
     }
     {
         Q_392DD8 va, vb;
-        __asm__("lqc2 %0, %1" : "=j"(va) : "m"(c));
-        __asm__("lqc2 %0, %1" : "=j"(vb) : "m"(a));
+        __asm__("lqc2 %0, %1" : "=j"(va) : "m"(center));
+        __asm__("lqc2 %0, %1" : "=j"(vb) : "m"(half_along));
         __asm__("vsub.xyz %0, %1, %2" : "=j"(va) : "j"(va), "j"(vb));
-        __asm__("sqc2 %1, %0" : "=m"(p2) : "j"(va));
+        __asm__("sqc2 %1, %0" : "=m"(corner2) : "j"(va));
     }
     {
         Q_392DD8 va, vb;
-        __asm__("lqc2 %0, %1" : "=j"(vb) : "m"(b));
-        __asm__("lqc2 %0, %1" : "=j"(va) : "m"(p2));
+        __asm__("lqc2 %0, %1" : "=j"(vb) : "m"(half_across));
+        __asm__("lqc2 %0, %1" : "=j"(va) : "m"(corner2));
         __asm__("vsub.xyz %0, %1, %2" : "=j"(va) : "j"(va), "j"(vb));
-        __asm__("sqc2 %1, %0" : "=m"(p2) : "j"(va));
+        __asm__("sqc2 %1, %0" : "=m"(corner2) : "j"(va));
     }
     {
         Q_392DD8 va, vb;
-        __asm__("lqc2 %0, %1" : "=j"(va) : "m"(c));
-        __asm__("lqc2 %0, %1" : "=j"(vb) : "m"(a));
+        __asm__("lqc2 %0, %1" : "=j"(va) : "m"(center));
+        __asm__("lqc2 %0, %1" : "=j"(vb) : "m"(half_along));
         __asm__("vsub.xyz %0, %1, %2" : "=j"(va) : "j"(va), "j"(vb));
-        __asm__("sqc2 %1, %0" : "=m"(p3) : "j"(va));
+        __asm__("sqc2 %1, %0" : "=m"(corner3) : "j"(va));
     }
     {
         Q_392DD8 va, vb;
-        __asm__("lqc2 %0, %1" : "=j"(va) : "m"(p3));
-        __asm__("lqc2 %0, %1" : "=j"(vb) : "m"(b));
+        __asm__("lqc2 %0, %1" : "=j"(va) : "m"(corner3));
+        __asm__("lqc2 %0, %1" : "=j"(vb) : "m"(half_across));
         __asm__("vadd.xyz %0, %1, %2" : "=j"(va) : "j"(va), "j"(vb));
-        __asm__("sqc2 %1, %0" : "=m"(p3) : "j"(va));
+        __asm__("sqc2 %1, %0" : "=m"(corner3) : "j"(va));
     }
     D_001DA050[0] = 0x10000007;
     D_001DA050[1] = 0;
     D_001DA050[2] = 0;
     D_001DA050[3] = 0x50000007;
-    q = (unsigned long *)(D_001DA050 + 4);
-    D_001DA050 = (u32 *)q;
-    q[0] = 0xB400000000008001UL;
-    q[1] = 0x53535353106UL;
-    q[2] = tex;
-    q[3] = 0x154;
-    q[4] = 0x807F7F7F;
-    q[5] = tw << 4;
-    q[6] = (unsigned long)(((s32)p0.x + D_001D4BD0 - 8) | ((long)((s32)p0.y + D_001D4BD4 - 8) << 16)) | ((long)D_001D9E94 << 32);
-    q[7] = (th << 20) + (tw << 4);
-    q[8] = (unsigned long)(((s32)p1.x + D_001D4BD0 - 8) | ((long)((s32)p1.y + D_001D4BD4 - 8) << 16)) | ((long)D_001D9E94 << 32);
-    q[9] = 0;
-    q[10] = (unsigned long)(((s32)p2.x + D_001D4BD0 - 8) | ((long)((s32)p2.y + D_001D4BD4 - 8) << 16)) | ((long)D_001D9E94 << 32);
-    q[11] = th << 20;
-    q[12] = (unsigned long)(((s32)p3.x + D_001D4BD0 - 8) | ((long)((s32)p3.y + D_001D4BD4 - 8) << 16)) | ((long)D_001D9E94 << 32);
-    q[13] = 0;
+    packet = (unsigned long *)(D_001DA050 + 4);
+    D_001DA050 = (u32 *)packet;
+    packet[0] = 0xB400000000008001UL;
+    packet[1] = 0x53535353106UL;
+    packet[2] = tex0;
+    packet[3] = 0x154;
+    packet[4] = 0x807F7F7F;
+    packet[5] = tex_width << 4;
+    packet[6] = (unsigned long)(((s32)corner0.x + D_001D4BD0 - 8) | ((long)((s32)corner0.y + D_001D4BD4 - 8) << 16)) | ((long)D_001D9E94 << 32);
+    packet[7] = (tex_height << 20) + (tex_width << 4);
+    packet[8] = (unsigned long)(((s32)corner1.x + D_001D4BD0 - 8) | ((long)((s32)corner1.y + D_001D4BD4 - 8) << 16)) | ((long)D_001D9E94 << 32);
+    packet[9] = 0;
+    packet[10] = (unsigned long)(((s32)corner2.x + D_001D4BD0 - 8) | ((long)((s32)corner2.y + D_001D4BD4 - 8) << 16)) | ((long)D_001D9E94 << 32);
+    packet[11] = tex_height << 20;
+    packet[12] = (unsigned long)(((s32)corner3.x + D_001D4BD0 - 8) | ((long)((s32)corner3.y + D_001D4BD4 - 8) << 16)) | ((long)D_001D9E94 << 32);
+    packet[13] = 0;
     D_001DA050 += 0x1C;
 }
 /* localdecomp:end func_00397A18 */
@@ -564,33 +567,35 @@ extern u32 *D_001DA050_00397D60;
 extern int func_12C9A0(void *, s16, s16, s16, s32, s32, s16, s16);
 extern void func_11F0A0(s32);
 extern int func_12CCC8(void *, s32);
-void func_00397D60(s32 a0, s32 a1, s32 a2, s32 d, s32 e, s32 f) {
-    u32 tmp[24];
-    u32 *buf;
-    s32 c, m;
-    c = (1 << d) >> 6;
-    m = 1 << (d + e - 4);
-    if (c <= 0) c = 1;
-    if (f == 0) {
+/* Uploads a 1<<log2_width by 1<<log2_height image from pixels to GS memory at block vram_block.
+   It appends the transfer to the DMA chain, or performs it at once when immediate is nonzero. */
+void func_00397D60(s32 pixels, s32 vram_block, s32 psm, s32 log2_width, s32 log2_height, s32 immediate) {
+    u32 local_packet[24];
+    u32 *packet;
+    s32 buffer_width, qword_count;
+    buffer_width = (1 << log2_width) >> 6;
+    qword_count = 1 << (log2_width + log2_height - 4);
+    if (buffer_width <= 0) buffer_width = 1;
+    if (immediate == 0) {
         D_001DA050_00397D60[0] = 0x10000006;
         D_001DA050_00397D60[1] = 0;
         D_001DA050_00397D60[2] = 0;
         D_001DA050_00397D60[3] = 0x50000006;
-        buf = D_001DA050_00397D60 + 4;
+        packet = D_001DA050_00397D60 + 4;
         D_001DA050_00397D60 = (u32 *)((u8 *)D_001DA050_00397D60 + 0x70);
     } else {
-        buf = tmp;
+        packet = local_packet;
     }
-    func_12C9A0(buf, a1, c, a2, 0, 0, 1 << d, 1 << e);
-    if (f == 0) {
-        D_001DA050_00397D60[0] = m | 0x30000000;
-        D_001DA050_00397D60[1] = a0;
+    func_12C9A0(packet, vram_block, buffer_width, psm, 0, 0, 1 << log2_width, 1 << log2_height);
+    if (immediate == 0) {
+        D_001DA050_00397D60[0] = qword_count | 0x30000000;
+        D_001DA050_00397D60[1] = pixels;
         D_001DA050_00397D60[2] = 0;
-        D_001DA050_00397D60[3] = m | 0x50000000;
+        D_001DA050_00397D60[3] = qword_count | 0x50000000;
         D_001DA050_00397D60 += 4;
     } else {
         func_11F0A0(0);
-        func_12CCC8(buf, a0);
+        func_12CCC8(packet, pixels);
     }
 }
 /* localdecomp:end func_00397D60 */
@@ -599,33 +604,36 @@ LINKER_REMNANT("asm/boot_elf/remnants", func_00397ED0);
 
 /* localdecomp:start func_00397EF0 */
 typedef struct {
-    u8 pad0[8]; s32 f8; s32 *fC; u8 pad10[0x5C]; s32 f6C; u8 b[2]; u8 pad72[2]; s32 f74; u8 pad78[4]; s32 f7C;
+    u8 pad0[8]; s32 max_value; s32 *value_ptr; u8 pad10[0x5C]; s32 fade_level; u8 b[2]; u8 pad72[2]; s32 shown_value; u8 pad78[4]; s32 hold_timer;
 } S_00397EF0;
-void func_00397EF0(S_00397EF0 *p) {
-    u8 *b = p->b;
-    s32 t = *p->fC;
-    s32 a = p->f8;
-    p->f74 = t;
-    if (a < t) {
-        p->f74 = a;
-    } else if (t < 0) {
-        p->f74 = 0;
+/* Update handler of the ammo counter widget: copies the value, clamped to 0..max, into the shown
+   field. While the hold timer is at least 4 it advances two opening steps (each up to 8),
+   otherwise it winds them back and then lets the widget hide. */
+void func_00397EF0(S_00397EF0 *widget) {
+    u8 *open_steps = widget->b;
+    s32 value = *widget->value_ptr;
+    s32 max_value = widget->max_value;
+    widget->shown_value = value;
+    if (max_value < value) {
+        widget->shown_value = max_value;
+    } else if (value < 0) {
+        widget->shown_value = 0;
     }
-    if (p->f7C >= 4) {
-        p->f7C = 4;
-        if (b[0] < 8) {
-            b[0]++;
-        } else if (b[1] < 8) {
-            b[1]++;
+    if (widget->hold_timer >= 4) {
+        widget->hold_timer = 4;
+        if (open_steps[0] < 8) {
+            open_steps[0]++;
+        } else if (open_steps[1] < 8) {
+            open_steps[1]++;
         }
     } else {
-        p->f6C = 1;
-        if (b[1] != 0) {
-            b[1]--;
-        } else if (b[0] != 0) {
-            b[0]--;
+        widget->fade_level = 1;
+        if (open_steps[1] != 0) {
+            open_steps[1]--;
+        } else if (open_steps[0] != 0) {
+            open_steps[0]--;
         } else {
-            p->f6C = -6;
+            widget->fade_level = -6;
         }
     }
 }
@@ -635,6 +643,7 @@ LINKER_REMNANT("asm/boot_elf/remnants", func_00397FA0);
 
 /* localdecomp:start func_00397FB0 */
 extern u8 D_001D5EDC;
+/* Asks for the screen to be dimmed this frame. */
 void func_00397FB0(void) { D_001D5EDC = 1; }
 /* localdecomp:end func_00397FB0 */
 
@@ -644,9 +653,12 @@ __asm__(".extern D_001D5ED8, 4");
 extern u8 D_001D5EDC;
 extern s32 D_001D5ED8;
 extern void func_0038B200();
+/* Moves the screen dimming one step up if it was requested since the last call, else one step
+   down (0 to 10), and draws a black full-screen layer with alpha up to 48 when the level is
+   above zero. */
 void func_00397FC0(void) {
-    s32 v;
-    f32 t;
+    s32 alpha;
+    f32 level;
     if (D_001D5EDC) {
         D_001D5EDC = 0;
         D_001D5ED8 = D_001D5ED8 + 1;
@@ -655,11 +667,11 @@ void func_00397FC0(void) {
         D_001D5ED8 = D_001D5ED8 - 1;
         if (D_001D5ED8 < 0) D_001D5ED8 = 0;
     }
-    t = (f32)D_001D5ED8;
-    t = t / 10.0f;
-    t = t * 48.0f;
-    v = (s32)t;
-    if (v) func_0038B200(0, 0, 0, v);
+    level = (f32)D_001D5ED8;
+    level = level / 10.0f;
+    level = level * 48.0f;
+    alpha = (s32)level;
+    if (alpha) func_0038B200(0, 0, 0, alpha);
 }
 /* localdecomp:end func_00397FC0 */
 
@@ -667,6 +679,7 @@ LINKER_REMNANT("asm/boot_elf/remnants", func_00398058);
 
 /* localdecomp:start func_00398060 */
 extern u8 D_001D5EDD;
+/* Clears the byte flag D_001D5EDD. */
 void func_00398060(void) {
     D_001D5EDD = 0;
 }
@@ -674,6 +687,7 @@ void func_00398060(void) {
 
 /* localdecomp:start func_00398068 */
 extern s32 D_001D5EE0;
+/* Resets the state D_001D5EE0 to 0 (idle). */
 void func_00398068(void) {
     D_001D5EE0 = 0;
 }

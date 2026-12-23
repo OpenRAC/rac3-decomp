@@ -5,18 +5,20 @@
 
 extern void func_L01_0040E3C0_0044A850(void *, void *, f32);
 
-void func_L01_0044A850(vu0_v4 *a, vu0_v4 *b)
+/* For each axis on which b is negative, pulls b back along the line from a to where that
+   coordinate is 0.1. */
+void func_L01_0044A850(vu0_v4 *from, vu0_v4 *to)
 {
-    vu0_v4 c = *a;
-    vu0_v4 d;
-    vu0_v4 *pv = &c;
+    vu0_v4 start = *from;
+    vu0_v4 delta;
+    vu0_v4 *pv = &start;
     int i;
 
     for (i = 0; i < 3; i++) {
-        if ((&b->x)[i] < 0.0f) {
-            vec_sub_ba(&d, b, pv);
-            func_L01_0040E3C0_0044A850(&d, &d, fabs_asm(((&pv->x)[i] - 0.1f) / (&d.x)[i]));
-            vec_add_ab(b, pv, &d);
+        if ((&to->x)[i] < 0.0f) {
+            vec_sub_ba(&delta, to, pv);
+            func_L01_0040E3C0_0044A850(&delta, &delta, fabs_asm(((&pv->x)[i] - 0.1f) / (&delta.x)[i]));
+            vec_add_ab(to, pv, &delta);
         }
     }
 }

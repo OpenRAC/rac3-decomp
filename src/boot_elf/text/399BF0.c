@@ -140,27 +140,30 @@ extern s32 func_12A9F0(s32, s32);
 /* localdecomp:start func_00399BF0 */
 extern void func_00399538();
 extern void func_00399830();
-void func_00399BF0(s32 *a0, u8 *b, u8 *c, s32 n) {
-    s32 i, j, cnt, lo, idx;
-    s32 *e, *nx;
-    s32 *p = a0;
-    for (i = 0; i < n; i++) {
-        nx = p + 4;
-        cnt = p[1] >> 16;
-        lo = p[1] & 0xFFFF;
-        p[1] = lo;
-        e = (s32 *)((u8 *)p[0] + ((lo - cnt) << 4));
-        for (j = 0; j < cnt; j += 4) {
-            idx = e[8];
-            if (idx >= 0) idx = c[idx];
-            if (b) {
-                func_00399538(e, b + (idx << 4), e[0], e[1], e[4], e[5], idx);
+/* Walks group_count groups of texture register blocks and rebuilds each block's GS registers,
+   after mapping its texture index through remap. Uses the texture entries when given, otherwise
+   the preset table. */
+void func_00399BF0(s32 *groups, u8 *textures, u8 *remap, s32 group_count) {
+    s32 i, j, block_count, first_count, tex_index;
+    s32 *block, *next_group;
+    s32 *group = groups;
+    for (i = 0; i < group_count; i++) {
+        next_group = group + 4;
+        block_count = group[1] >> 16;
+        first_count = group[1] & 0xFFFF;
+        group[1] = first_count;
+        block = (s32 *)((u8 *)group[0] + ((first_count - block_count) << 4));
+        for (j = 0; j < block_count; j += 4) {
+            tex_index = block[8];
+            if (tex_index >= 0) tex_index = remap[tex_index];
+            if (textures) {
+                func_00399538(block, textures + (tex_index << 4), block[0], block[1], block[4], block[5], tex_index);
             } else {
-                func_00399830((unsigned long *)e, e[0], e[1], e[4], e[5], idx);
+                func_00399830((unsigned long *)block, block[0], block[1], block[4], block[5], tex_index);
             }
-            e += 16;
+            block += 16;
         }
-        p = nx;
+        group = next_group;
     }
 }
 /* localdecomp:end func_00399BF0 */
@@ -169,46 +172,50 @@ void func_00399BF0(s32 *a0, u8 *b, u8 *c, s32 n) {
 typedef struct { s32 pad[2]; s32 f8; s32 pad2[8]; } S_227600_00394B38;
 extern S_227600_00394B38 D_00227580_00399D08;
 extern void func_00399BF0();
-void func_00399D08(u8 *a, s32 b, u8 *tab) {
-    s32 n, i;
-    s32 *p, *q, *r, *r0;
-    u8 *s;
-    n = a[0] + a[1] + a[2];
-    p = (s32 *)(a + *(s32 *)(a + 4));
-    r0 = (s32 *)(a + *(s32 *)(a + 8));
-    q = p;
-    for (i = 0; i < n; i++) {
-        if (q[0] < D_00227580_00399D08.f8) {
-            q[0] = q[0] + (s32)a;
-            q[2] = q[2] + (s32)a;
+/* Turns the offsets in an armor model into pointers, remaps its texture index bytes through
+   texture_remap (each list ends with 0xFF) and builds its texture registers. */
+void func_00399D08(u8 *model, s32 textures, u8 *texture_remap) {
+    s32 part_count, i;
+    s32 *parts, *part, *list, *first_list;
+    u8 *slot;
+    part_count = model[0] + model[1] + model[2];
+    parts = (s32 *)(model + *(s32 *)(model + 4));
+    first_list = (s32 *)(model + *(s32 *)(model + 8));
+    part = parts;
+    for (i = 0; i < part_count; i++) {
+        if (part[0] < D_00227580_00399D08.f8) {
+            part[0] = part[0] + (s32)model;
+            part[2] = part[2] + (s32)model;
         }
-        q += 4;
+        part += 4;
     }
-    r = r0;
+    list = first_list;
     for (;;) {
-        r[3] = r[3] + (s32)a;
-        s = (u8 *)r;
-        if (*s != 0xFF) {
+        list[3] = list[3] + (s32)model;
+        slot = (u8 *)list;
+        if (*slot != 0xFF) {
             do {
-                *s = tab[*s];
-                s++;
-            } while (*s != 0xFF);
+                *slot = texture_remap[*slot];
+                slot++;
+            } while (*slot != 0xFF);
         }
-        if (r[3] < 0) break;
-        r += 4;
+        if (list[3] < 0) break;
+        list += 4;
     }
-    func_00399BF0(p, b, tab, n);
+    func_00399BF0(parts, textures, texture_remap, part_count);
 }
 /* localdecomp:end func_00399D08 */
 
 /* localdecomp:start func_00399DE8 */
-void func_00399DE8(u8 *d, u8 *s) {
-    d[4] = s[0];
-    d[5] = s[1];
-    d[6] = s[2];
-    d[7] = s[3];
-    *(u8 **)d = s + *(s32 *)(s + 4);
-    *(u8 **)(d + 0x20) = s + *(s32 *)(s + 8);
+/* Fills dest from a model header: copies its first four bytes to dest+4 and stores pointers to
+   the two tables at the header's offsets +4 and +8. */
+void func_00399DE8(u8 *dest, u8 *model) {
+    dest[4] = model[0];
+    dest[5] = model[1];
+    dest[6] = model[2];
+    dest[7] = model[3];
+    *(u8 **)dest = model + *(s32 *)(model + 4);
+    *(u8 **)(dest + 0x20) = model + *(s32 *)(model + 8);
 }
 /* localdecomp:end func_00399DE8 */
 
@@ -268,69 +275,72 @@ typedef struct
 extern R_394C58 D_1A1ED0_00399E28;
 extern u8 D_002DB190[];
 extern s32 D_002DE3B0[];
-void func_00399E28(s32 a, s32 b, void *cv, s32 d)
+/* Prepares a loaded moby class: turns its offsets (packets, tables, animation sequences) into
+   pointers, remaps its texture indices through remap, writes the CLUT block numbers it needs and
+   builds its texture registers. class_id of 0 or more also stores the class's 16-byte remap. */
+void func_00399E28(s32 class_addr, s32 textures, void *remap, s32 class_id)
 {
-  H_394C58 *p = (H_394C58 *) a;
-  T_394C58 *tbl = (T_394C58 *) b;
-  u8 *c = cv;
-  u32 n;
+  H_394C58 *moby_class = (H_394C58 *) class_addr;
+  T_394C58 *tbl = (T_394C58 *) textures;
+  u8 *remap_bytes = remap;
+  u32 packet_count;
   s32 i;
-  n = (p->b4 + p->b5) + p->b6;
-  if (p->b2C != 0)
+  packet_count = (moby_class->b4 + moby_class->b5) + moby_class->b6;
+  if (moby_class->b2C != 0)
   {
-    n += (((u8 *) p) + (p->b2C << 4))[1];
+    packet_count += (((u8 *) moby_class) + (moby_class->b2C << 4))[1];
   }
-  if (p->x0 != 0)
+  if (moby_class->x0 != 0)
   {
-    s32 *q = (s32 *) (p->x0 = ((s32) p) + p->x0);
-    if (n != 0)
+    s32 *q = (s32 *) (moby_class->x0 = ((s32) moby_class) + moby_class->x0);
+    if (packet_count != 0)
     {
-      u32 k0 = n;
+      u32 k0 = packet_count;
       do
       {
-        q[0] = q[0] + ((s32) p);
-        q[2] = q[2] + ((s32) p);
+        q[0] = q[0] + ((s32) moby_class);
+        q[2] = q[2] + ((s32) moby_class);
         q += 4;
       }
       while (--k0);
     }
   }
-  if (p->x10 != 0)
+  if (moby_class->x10 != 0)
   {
-    p->x10 = ((s32) p) + p->x10;
+    moby_class->x10 = ((s32) moby_class) + moby_class->x10;
   }
-  if (p->x14 != 0)
+  if (moby_class->x14 != 0)
   {
-    p->x14 = ((s32) p) + p->x14;
+    moby_class->x14 = ((s32) moby_class) + moby_class->x14;
   }
-  if (p->x18 != 0)
+  if (moby_class->x18 != 0)
   {
-    p->x18 = ((s32) p) + p->x18;
+    moby_class->x18 = ((s32) moby_class) + moby_class->x18;
   }
-  if (p->x1C != 0)
+  if (moby_class->x1C != 0)
   {
     s32 m;
-    p->x1C = ((s32) p) + p->x1C;
-    m = *((s32 *) p->x1C);
+    moby_class->x1C = ((s32) moby_class) + moby_class->x1C;
+    m = *((s32 *) moby_class->x1C);
     for (i = 0; i < m; i++)
     {
-      s32 *e = (s32 *) ((i << 2) + p->x1C);
-      e[1] = e[1] + ((s32) p);
+      s32 *e = (s32 *) ((i << 2) + moby_class->x1C);
+      e[1] = e[1] + ((s32) moby_class);
     }
 
   }
-  if (p->x20 != 0)
+  if (moby_class->x20 != 0)
   {
-    E_394C58 *e = (E_394C58 *) (p->x20 = ((s32) p) + p->x20);
+    E_394C58 *e = (E_394C58 *) (moby_class->x20 = ((s32) moby_class) + moby_class->x20);
     for (;;)
     {
       u8 *s = &e->b0;
-      e->xC = e->xC + ((s32) p);
+      e->xC = e->xC + ((s32) moby_class);
       if (*s != 0xFF)
       {
         do
         {
-          *s = c[*s];
+          *s = remap_bytes[*s];
           s++;
         }
         while ((*s) != 0xFF);
@@ -339,65 +349,66 @@ void func_00399E28(s32 a, s32 b, void *cv, s32 d)
       e++;
     }
   }
-  if (p->bB != 0)
+  if (moby_class->bB != 0)
   {
-    s32 hi = p->bB >> 4;
-    u16 *dst = (u16 *) ((p->x20 - (((p->bB & 0xF) * hi) * 1024)) - 0x10);
+    s32 hi = moby_class->bB >> 4;
+    u16 *clut_blocks = (u16 *) ((moby_class->x20 - (((moby_class->bB & 0xF) * hi) * 1024)) - 0x10);
     s32 j;
     for (j = 0; j < hi; j++)
     {
       if (tbl != 0)
       {
-        s32 t = tbl[c[j]].hA + (D_1A1ED0_00399E28.x20 >> 8);
-        dst[j] = t;
+        s32 t = tbl[remap_bytes[j]].hA + (D_1A1ED0_00399E28.x20 >> 8);
+        clut_blocks[j] = t;
       }
       else
       {
-        dst[j] = (D_0022CAD0[c[j] * 3] >> 37) & 0x3FFF;
+        clut_blocks[j] = (D_0022CAD0[remap_bytes[j] * 3] >> 37) & 0x3FFF;
       }
     }
   }
-  if (p->x28 != 0)
+  if (moby_class->x28 != 0)
   {
-    p->x28 = ((s32) p) + p->x28;
+    moby_class->x28 = ((s32) moby_class) + moby_class->x28;
   }
-  for (i = 0; i < p->bC; i++)
+  /* Animation sequences: each offset becomes a pointer, as do the pointers inside the sequence. */
+  for (i = 0; i < moby_class->bC; i++)
   {
-    if (p->x48[i] != 0)
+    if (moby_class->x48[i] != 0)
     {
-      O_394C58 *o = (O_394C58 *) (((s32) p) + p->x48[i]);
+      O_394C58 *sequence = (O_394C58 *) (((s32) moby_class) + moby_class->x48[i]);
       s32 j;
-      p->x48[i] = (s32) o;
-      if (p->b8 == 0)
+      moby_class->x48[i] = (s32) sequence;
+      if (moby_class->b8 == 0)
       {
-        if (o->b10 >= 2)
+        if (sequence->b10 >= 2)
         {
-          o->b10 = 1;
+          sequence->b10 = 1;
         }
       }
-      if (o->x14 != 0)
+      if (sequence->x14 != 0)
       {
-        o->x14 = ((s32) o) + o->x14;
+        sequence->x14 = ((s32) sequence) + sequence->x14;
       }
-      for (j = 0; j < o->b10; j++)
+      for (j = 0; j < sequence->b10; j++)
       {
-        o->x1C[j] = ((s32) p) + o->x1C[j];
+        sequence->x1C[j] = ((s32) moby_class) + sequence->x1C[j];
       }
 
     }
   }
 
-  if (d >= 0)
+  if (class_id >= 0)
   {
-    *(((u128_394C58 *) D_002DE3B0) + (*(D_002DB190 + d))) = *((u128_394C58 *) c);
+    *(((u128_394C58 *) D_002DE3B0) + (*(D_002DB190 + class_id))) = *((u128_394C58 *) remap_bytes);
   }
-  if (p->x0 != 0)
+  if (moby_class->x0 != 0)
   {
-    func_00399BF0((s32 *)p->x0, (u8 *)b, c, n);
+    func_00399BF0((s32 *)moby_class->x0, (u8 *)textures, remap_bytes, packet_count);
   }
-  if (p->b47 == 0xFF)
+  if (moby_class->b47 == 0xFF)
   {
-    p->b47 = 0;
+    moby_class->b47 = 0;
   }
 }
 /* localdecomp:end func_00399E28 */
@@ -420,21 +431,23 @@ extern int D_002DDC30[];
 extern void func_003CD318(int, int);
 
 
-void func_0039A148(char *object, s32 a, void *b, s32 id)
+/* Registers a moby class under class_id. With no class data it only gives the id the next
+   empty-class number; otherwise it adds the class to the loaded-class tables and relocates it. */
+void func_0039A148(char *class_data, s32 textures, void *remap, s32 class_id)
 {
-    if (object == 0) {
-        func_003CD318(id, 1);
-        D_002DB190[id] = *(unsigned char *)&D_001DA484;
+    if (class_data == 0) {
+        func_003CD318(class_id, 1);
+        D_002DB190[class_id] = *(unsigned char *)&D_001DA484;
         D_001DA484 = D_001DA484 + 1;
     } else {
-        D_002DAFB0[D_001DA480] = id;
-        D_002DB190[id] = *(unsigned char *)&D_001DA480;
-        D_002DA740_00399D68[D_001DA480] = object;
-        D_002DDC30[D_001DA480] = (unsigned char)object[0x2D] << 10;
-        if ((unsigned char)object[0x2D] == 255)
+        D_002DAFB0[D_001DA480] = class_id;
+        D_002DB190[class_id] = *(unsigned char *)&D_001DA480;
+        D_002DA740_00399D68[D_001DA480] = class_data;
+        D_002DDC30[D_001DA480] = (unsigned char)class_data[0x2D] << 10;
+        if ((unsigned char)class_data[0x2D] == 255)
             D_002DDC30[D_001DA480] = 0x100000;
-        func_00399E28((s32)object, a, b, id);
-        func_003CD318(id, 0);
+        func_00399E28((s32)class_data, textures, remap, class_id);
+        func_003CD318(class_id, 0);
         ++D_001DA480;
     }
 }
@@ -452,58 +465,63 @@ extern f32 D_001DA670[];
 extern s32 D_0022CC68 __attribute__((section(".data")));
 extern E_0039A260 *D_001DA660;
 extern void func_003CF1B0(void);
-void func_0039A260(s32 *a0, T_0039A260 *tab)
+/* Loads a table of records that trails the header: stores the count, a scale with its 6x, 4x and
+   2x multiples and one more word, turns each record's offset into a pointer, then builds the GS
+   texture registers of every 0x50-byte packet the records own. */
+void func_0039A260(s32 *header, T_0039A260 *textures)
 {
     s32 i, j, n, m;
-    E_0039A260 *p;
-    f32 f;
-    D_001DA664 = a0[1];
-    f = ((f32 *)a0)[2];
-    D_001DA66C = f;
-    D_0022CC68 = a0[3];
-    D_001DA670[0] = f * 6.0f;
-    D_001DA670[1] = f * 4.0f;
-    D_001DA670[2] = f + f;
+    E_0039A260 *records;
+    f32 scale;
+    D_001DA664 = header[1];
+    scale = ((f32 *)header)[2];
+    D_001DA66C = scale;
+    D_0022CC68 = header[3];
+    D_001DA670[0] = scale * 6.0f;
+    D_001DA670[1] = scale * 4.0f;
+    D_001DA670[2] = scale + scale;
     func_003CF1B0();
-    p = (E_0039A260 *)((u8 *)a0 + a0[0]);
-    D_001DA660 = p;
+    records = (E_0039A260 *)((u8 *)header + header[0]);
+    D_001DA660 = records;
     n = D_001DA664;
     for (m = 0; m < n; m++) {
-        p[m].x10 = (s32)p + p[m].x10;
+        records[m].x10 = (s32)records + records[m].x10;
     }
     for (i = 0; i < D_001DA664; i++) {
         for (j = 0; j < D_001DA660[i].b28; j++) {
-            unsigned long *pk = (unsigned long *)(D_001DA660[i].x10 + D_001DA660[i].h1C + j * 0x50);
-            s32 base = D_1A1ED0_00399E28.x20 >> 8;
-            s32 idx = ((s32 *)pk)[0];
-            s32 k = ((s32 *)pk)[4];
-            s32 mmin = ((s32 *)pk)[5];
-            s32 c0 = ((s32 *)pk)[8];
-            s32 c1 = ((s32 *)pk)[9];
-            T_0039A260 *t = &tab[idx];
-            s32 w = t->h4;
-            s32 h = t->h6;
-            s32 mxl = t->h8;
-            s32 cbp = t->hA + base;
-            s32 tbp2 = t->hC + base;
-            s32 tbp3 = t->hE + base;
+            unsigned long *packet = (unsigned long *)(D_001DA660[i].x10 + D_001DA660[i].h1C + j * 0x50);
+            s32 vram_block = D_1A1ED0_00399E28.x20 >> 8;
+            s32 tex_index = ((s32 *)packet)[0];
+            s32 lod_k = ((s32 *)packet)[4];
+            s32 min_filter = ((s32 *)packet)[5];
+            s32 wrap_s = ((s32 *)packet)[8];
+            s32 wrap_t = ((s32 *)packet)[9];
+            T_0039A260 *tex = &textures[tex_index];
+            s32 width = tex->h4;
+            s32 h = tex->h6;
+            s32 mip_count = tex->h8;
+            s32 clut_block = tex->hA + vram_block;
+            s32 mip2_block = tex->hC + vram_block;
+            s32 mip3_block = tex->hE + vram_block;
             s32 tw, th;
-            tw = plzcw_asm(w);
+            /* The register parameters were read from the packet before the writes below
+               overwrite it: TEX0, TEX1, CLAMP, then MIPTBP1. */
+            tw = plzcw_asm(width);
             th = plzcw_asm(h);
             /* TEX0: TBW, PSM 0x13, TW, TH, TCC, CBP, CLD 4 */
-            *pk = ((unsigned long)((w >> 6) > 0 ? (w >> 6) : 1) << 14) | ((unsigned long)0x13 << 20) |
+            *packet = ((unsigned long)((width >> 6) > 0 ? (width >> 6) : 1) << 14) | ((unsigned long)0x13 << 20) |
                   ((unsigned long)(30 - tw) << 26) | ((unsigned long)(30 - th) << 30) | ((unsigned long)1 << 34) |
-                  ((unsigned long)cbp << 37) | ((unsigned long)4 << 61);
-            pk += 2;
+                  ((unsigned long)clut_block << 37) | ((unsigned long)4 << 61);
+            packet += 2;
             /* TEX1: MXL, MMAG, MMIN, K */
-            *pk = ((unsigned long)(mxl - 1) << 2) | ((unsigned long)1 << 5) | ((long)mmin << 6) | ((long)k << 32);
-            pk += 2;
-            *pk = c0 | ((long)c1 << 2) | ((long)idx << 24);
-            pk += 2;
+            *packet = ((unsigned long)(mip_count - 1) << 2) | ((unsigned long)1 << 5) | ((long)min_filter << 6) | ((long)lod_k << 32);
+            packet += 2;
+            *packet = wrap_s | ((long)wrap_t << 2) | ((long)tex_index << 24);
+            packet += 2;
             /* MIPTBP1: TBW1, TBP2, TBW2, TBP3, TBW3 */
-            *pk = ((unsigned long)((w >> 7) > 0 ? (w >> 7) : 1) << 14) | ((unsigned long)tbp2 << 20) |
-                  ((unsigned long)1 << 34) | ((unsigned long)tbp3 << 40) | ((unsigned long)1 << 54);
-            pk[2] = 0;
+            *packet = ((unsigned long)((width >> 7) > 0 ? (width >> 7) : 1) << 14) | ((unsigned long)mip2_block << 20) |
+                  ((unsigned long)1 << 34) | ((unsigned long)mip3_block << 40) | ((unsigned long)1 << 54);
+            packet[2] = 0;
         }
     }
 }
@@ -517,13 +535,15 @@ extern s32 *D_001D4B50_0039A530;
 extern u8 D_01FF7FF0[];
 extern s32 func_003A2A80();
 /* localdecomp:start func_0039A530 */
+/* Places the level archive header just below the top of memory, sets its first word to 0x60 (the
+   offset of the data) and starts reading the data from disc after it. Returns 1. */
 s32 func_0039A530(void)
 {
-    S_395360 *toc = &D_00160C40;
-    s32 *p = (s32 *)((s32)(D_01FF7FF0 - (((toc->f66C << 11) + 0x1057) & 0xFFFFF000)) & -16);
-    D_001D4B50_0039A530 = p;
-    *p = 0x60;
-    func_003A2A80((u8 *)D_001D4B50_0039A530 + *D_001D4B50_0039A530, toc->f668 + toc->f64C, toc->f66C);
+    S_395360 *disc_toc = &D_00160C40;
+    s32 *archive = (s32 *)((s32)(D_01FF7FF0 - (((disc_toc->f66C << 11) + 0x1057) & 0xFFFFF000)) & -16);
+    D_001D4B50_0039A530 = archive;
+    *archive = 0x60;
+    func_003A2A80((u8 *)D_001D4B50_0039A530 + *D_001D4B50_0039A530, disc_toc->f668 + disc_toc->f64C, disc_toc->f66C);
     return 1;
 }
 /* localdecomp:end func_0039A530 */
@@ -558,6 +578,9 @@ extern void func_13BED0(void);
 typedef struct { s32 f0; s32 f4; } S_0039A5C0;
 extern S_0039A5C0 D_001D4B4C_0039A5C0;
 __asm__(".extern D_001D4B4C_0039A5C0, 16");
+/* Advances a background load one step per call (step number in D_001D4B48: two disc reads, then
+   set-up calls) and returns 1 when everything has finished, else 0. While a sound load is in
+   progress it only counts frames. */
 s32 func_0039A5C0(void) {
     func_13CA28();
     func_13B620();
@@ -580,22 +603,22 @@ s32 func_0039A5C0(void) {
     }
     switch (D_001D4B48) {
     case 0: {
-        S_160C40_003953F0 *b = &D_160C40_0039A5C0;
+        S_160C40_003953F0 *disc_toc = &D_160C40_0039A5C0;
         u32 m = 0xFFFFF000;
         s32 a, x, c;
-        x = ((b->f79C4 << 11) + 0xFFF) & m;
+        x = ((disc_toc->f79C4 << 11) + 0xFFF) & m;
         a = D_002275EC[0] - x;
         D_001D4B54 = a;
-        x = ((b->f79B4 << 11) + 0xFFF) & m;
+        x = ((disc_toc->f79B4 << 11) + 0xFFF) & m;
         c = a - x;
         D_001D4B4C_0039A5C0.f4 = c;
-        func_003A2A80(c, b->f79B0 + b->f79A4, b->f79B4);
+        func_003A2A80(c, disc_toc->f79B0 + disc_toc->f79A4, disc_toc->f79B4);
         D_001D4B48++;
         break;
     }
     case 1: {
-        S_160C40_003953F0 *b = &D_160C40_0039A5C0;
-        func_003A2A80(D_001D4B54, b->f79C0 + b->f79A4, b->f79C4);
+        S_160C40_003953F0 *disc_toc = &D_160C40_0039A5C0;
+        func_003A2A80(D_001D4B54, disc_toc->f79C0 + disc_toc->f79A4, disc_toc->f79C4);
         D_001D4B48++;
         break;
     }

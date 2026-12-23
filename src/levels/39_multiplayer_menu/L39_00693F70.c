@@ -52,15 +52,15 @@ typedef struct S_00693F70_self {
     char pad0[0x110];
     S_00693F70_obj *f110[9];
     char pad134[0x15C];
-    s32 f290;
+    s32 focus;
     char pad294[0x30];
-    s32 f2C4;
+    s32 member_count;
     char pad2C8[0x10C];
-    s32 f3D4;
+    s32 member_id;
 } S_00693F70_self;
 
 typedef struct S_00693F70_mgr {
-    s32 f0;
+    s32 clan_id;
 } S_00693F70_mgr;
 
 typedef struct S_00693F70_glob {
@@ -114,63 +114,63 @@ extern void func_L39_00689F00(S_00693F70_self *, s32, s32, s32, f32, f32, f32, f
 
 s32 func_L39_00693F70(S_00693F70_self *menu, s32 event)
 {
-    s32 id;
-    s32 a, b, c, d;
-    f32 x0, y0, x1, y1;
-    S_00693F70_mgr *m = ((S_00693F70_glob *)D_L39_0024D760)->f38;
-    s32 sel;
-    s32 n;
-    s32 cnt;
-    s32 flags;
-    s32 flags2;
+    s32 clan_world_id;
+    s32 opponent_clan_id, opponent_leader_id, challenge_world_id, d;
+    f32 list_x, list_y, button_x, button_y;
+    S_00693F70_mgr *clan = ((S_00693F70_glob *)D_L39_0024D760)->f38;
+    s32 selected;
+    s32 row;
+    s32 row_count;
+    s32 arrow_flags;
+    s32 button_arrow_flags;
     s32 i;
-    s32 first;
-    s32 last;
-    s32 type;
+    s32 first_enabled;
+    s32 last_enabled;
+    s32 widget_state;
 
-    sel = func_L39_00694418(menu, event);
-    if (sel != 0) {
+    selected = func_L39_00694418(menu, event);
+    if (selected != 0) {
         return 1;
     }
     func_L39_00694C70(menu);
     func_L39_006949F0(menu);
     func_L39_006944B0(menu);
     func_L39_006948A0(menu);
-    cnt = menu->f2C4;
-    if (cnt > 12) {
-        cnt = 12;
+    row_count = menu->member_count;
+    if (row_count > 12) {
+        row_count = 12;
     }
-    if (sel >= cnt) {
-        cnt = 1;
+    if (selected >= row_count) {
+        row_count = 1;
     }
-    func_L39_0068A4A8(menu, 0, cnt, 0.274f, 0.244999975f, 0.048f, 0.325000018f, 0x331465B7);
+    func_L39_0068A4A8(menu, 0, row_count, 0.274f, 0.244999975f, 0.048f, 0.325000018f, 0x331465B7);
     if (func_L39_00694770(menu, event)) {
         return 1;
     }
     if (func_L39_0068AEF8(menu, event)) {
         return 1;
     }
-    sel = menu->f290;
+    selected = menu->focus;
     if (event == 7) {
-        switch (sel) {
+        switch (selected) {
         case 1:
-            if (menu->f3D4 >= 0) {
-                func_L39_006B5288(((S_00693F70_sda204 *)D_001DC204_sda)->fD0, menu->f3D4, 1);
+            if (menu->member_id >= 0) {
+                func_L39_006B5288(((S_00693F70_sda204 *)D_001DC204_sda)->fD0, menu->member_id, 1);
                 D_L39_00247914->f284 = 0x1B;
             }
             return 1;
         case 8:
-            if (m->f0 != -1) {
-                if (func_L39_006DC308(D_001E2050_sda->f4C, m->f0, &id)) {
-                    func_L39_006BD408(((S_00693F70_sda204 *)D_001DC204_sda)->fE4, id);
+            if (clan->clan_id != -1) {
+                if (func_L39_006DC308(D_001E2050_sda->f4C, clan->clan_id, &clan_world_id)) {
+                    func_L39_006BD408(((S_00693F70_sda204 *)D_001DC204_sda)->fE4, clan_world_id);
                     D_L39_00247914->f284 = 0x20;
                 }
             }
             return 1;
         case 9:
-            if (func_L39_006D2F18(m, &a, &b)) {
-                if (func_L39_006DC228(D_001E2050_sda->f4C, a, m->f0, &c)) {
-                    func_L39_006BD408(((S_00693F70_sda204 *)D_001DC204_sda)->fE0, c);
+            if (func_L39_006D2F18(clan, &opponent_clan_id, &opponent_leader_id)) {
+                if (func_L39_006DC228(D_001E2050_sda->f4C, opponent_clan_id, clan->clan_id, &challenge_world_id)) {
+                    func_L39_006BD408(((S_00693F70_sda204 *)D_001DC204_sda)->fE0, challenge_world_id);
                     D_L39_00247914->f284 = 0x1F;
                 }
             } else {
@@ -193,37 +193,37 @@ s32 func_L39_00693F70(S_00693F70_self *menu, s32 event)
         }
         }
     }
-    if (sel == 1) {
+    if (selected == 1) {
         S_00693F70_obj **p = menu->f110;
 
-        menu->f110[1]->f60->f9C(menu->f110[1], &x0, &y0);
-        p += menu->f290;
-        n = (*p)->f60->f8C(*p);
-        flags = 0;
-        if (n > 0) {
-            flags = sel;
+        menu->f110[1]->f60->f9C(menu->f110[1], &list_x, &list_y);
+        p += menu->focus;
+        row = (*p)->f60->f8C(*p);
+        arrow_flags = 0;
+        if (row > 0) {
+            arrow_flags = selected;
         }
-        if (n < menu->f2C4 - 1) {
-            flags |= 2;
+        if (row < menu->member_count - 1) {
+            arrow_flags |= 2;
         }
-        func_L39_00689F00(menu, flags, 3, 3, 0.274f, y0 + -0.001f, 0.325000018f, 0.032f, 0.04f, 1.0f);
+        func_L39_00689F00(menu, arrow_flags, 3, 3, 0.274f, list_y + -0.001f, 0.325000018f, 0.032f, 0.04f, 1.0f);
     } else {
-        menu->f110[sel]->f60->f30(menu->f110[sel], &x1, &y1);
-    first = -1;
-    last = -1;
+        menu->f110[selected]->f60->f30(menu->f110[selected], &button_x, &button_y);
+    first_enabled = -1;
+    last_enabled = -1;
     for (i = 8; i < 11; i++) {
-        if ((type = menu->f110[i]->f4) == 3 || type == 4 || type == 5) {
-            if (first == -1) {
-                first = i;
+        if ((widget_state = menu->f110[i]->f4) == 3 || widget_state == 4 || widget_state == 5) {
+            if (first_enabled == -1) {
+                first_enabled = i;
             }
-            last = i;
+            last_enabled = i;
         }
     }
-    flags2 = menu->f290 != first;
-    if (menu->f290 != last) {
-        flags2 |= 2;
+    button_arrow_flags = menu->focus != first_enabled;
+    if (menu->focus != last_enabled) {
+        button_arrow_flags |= 2;
     }
-    func_L39_00689F00(menu, flags2, 3, 3, x1, y1 + 0.0005f, 0.405f, 0.032f, 0.041f, 1.0f);
+    func_L39_00689F00(menu, button_arrow_flags, 3, 3, button_x, button_y + 0.0005f, 0.405f, 0.032f, 0.041f, 1.0f);
     }
     return 0;
 }

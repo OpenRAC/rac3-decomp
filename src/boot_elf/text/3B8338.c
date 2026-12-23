@@ -162,6 +162,7 @@ extern void func_003B81F0();
 extern void func_003B8040();
 extern void func_003B82C0(void);
 extern void func_003B82E8();
+/* Returns the save slot screen object, constructing it with its callbacks on first use. */
 s32 func_003B8338(void) {
     if (D_001DA1A0 == 0) {
         func_003E7358(D_001DA188, (s32)func_003B7B58, (s32)func_003B81F0, (s32)func_003B8040, (s32)func_003B82C0, (s32)func_003B82E8);

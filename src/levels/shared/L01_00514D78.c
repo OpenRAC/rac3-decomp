@@ -3,11 +3,13 @@
 /* localdecomp:start func_L01_00514D78 */
 extern s32 func_003EDAF8(void *p, s32 mask);
 
-s32 func_L01_00514D78(void *o, s32 i, u8 *out) {
-    if ((u32)i < 0x23) {
-        if (*(s32 *)(i * 4 + *(s32 *)o + 0x50) != 0) {
-            s32 y = i * 4 + 0x50;
-            *out = func_003EDAF8(*(void **)(y + *(s32 *)o), 1);
+/* Writes to visible_out whether the element in a GUI page slot (below 35) is visible. Returns 0
+   if the slot is empty or out of range. */
+s32 func_L01_00514D78(void *page, s32 slot, u8 *visible_out) {
+    if ((u32)slot < 0x23) {
+        if (*(s32 *)(slot * 4 + *(s32 *)page + 0x50) != 0) {
+            s32 slot_offset = slot * 4 + 0x50;
+            *visible_out = func_003EDAF8(*(void **)(slot_offset + *(s32 *)page), 1);
             return 1;
         }
     }
@@ -18,11 +20,13 @@ s32 func_L01_00514D78(void *o, s32 i, u8 *out) {
 /* localdecomp:start func_L01_00514DD0 */
 extern void func_003EDAD0(void *p, s32 mask, s32 set);
 
-s32 func_L01_00514DD0(void *o, s32 i, s32 set) {
-    if ((u32)i < 0x23) {
-        if (*(s32 *)(i * 4 + *(s32 *)o + 0x50) != 0) {
-            s32 y = i * 4 + 0x50;
-            func_003EDAD0(*(void **)(y + *(s32 *)o), 1, set);
+/* Shows or hides the element in a GUI page slot (below 35). Returns 0 if the slot is empty or
+   out of range. */
+s32 func_L01_00514DD0(void *page, s32 slot, s32 visible) {
+    if ((u32)slot < 0x23) {
+        if (*(s32 *)(slot * 4 + *(s32 *)page + 0x50) != 0) {
+            s32 slot_offset = slot * 4 + 0x50;
+            func_003EDAD0(*(void **)(slot_offset + *(s32 *)page), 1, visible);
             return 1;
         }
     }

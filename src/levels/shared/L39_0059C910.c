@@ -2,9 +2,9 @@
 
 typedef struct {
     u32 data;
-    u16 address;
-    u8 width;
-    u8 height;
+    u16 vram_block;
+    u8 log2_width;
+    u8 log2_height;
 } TextureEntry_0059C910;
 typedef struct {
     u32 palette;
@@ -28,17 +28,19 @@ extern s32 D_001D4BE0_sda;
 
 extern Cfg_0059C910 D_001FC450;
 
-unsigned long func_L39_0059C910(int index)
+/* Returns the GS TEX0 register value for a HUD texture. A palette or image not yet in VRAM is
+   given space there and queued for upload; at most 64 uploads are queued. */
+unsigned long func_L39_0059C910(int texture)
 {
     int queued = 0;
-    short *pair = (short *)((index << 2) + (u32)D_L39_0024BD00);
+    short *pair = (short *)((texture << 2) + (u32)D_L39_0024BD00);
     TextureEntry_0059C910 *palette = D_L39_0024BD08 + pair[0];
     TextureEntry_0059C910 *image = D_L39_0024BD04 + pair[1];
-    int shift, format;
+    int buffer_width, psm;
     unsigned long result;
-    unsigned long paletteWord;
+    unsigned long palette_bits;
 
-    if (!palette->address || !image->address) {
+    if (!palette->vram_block || !image->vram_block) {
         Upload_0059C910 *slot = D_L39_0025D9C0 + D_L39_0024B9FC;
         slot->palette = palette->data;
         slot->zero = 0;
@@ -48,22 +50,22 @@ unsigned long func_L39_0059C910(int index)
         slot->height = 5;
         slot->imageAddress = 0x3ff0;
     }
-    if (!palette->address) {
-        palette->address = D_L39_002402F0 >> 8;
+    if (!palette->vram_block) {
+        palette->vram_block = D_L39_002402F0 >> 8;
         D_001D4BE0_sda = D_L39_002402F0 + 0x400;
         if (D_L39_0024B9FC < 64) {
             Upload_0059C910 *slot = D_L39_0025D9C0 + D_L39_0024B9FC;
             queued = 1;
             slot->palette = palette->data;
             slot->zero = 0;
-            slot->paletteAddress = palette->address;
+            slot->paletteAddress = palette->vram_block;
         }
     }
-    if (!image->address) {
+    if (!image->vram_block) {
         int base = D_001D4BE0_sda;
-        u8 ih = image->height;
-        u8 iw = image->width;
-        image->address = base >> 8;
+        u8 ih = image->log2_height;
+        u8 iw = image->log2_width;
+        image->vram_block = base >> 8;
         if (ih < iw) {
             ih += iw - ih;
         }
@@ -72,27 +74,27 @@ unsigned long func_L39_0059C910(int index)
             Upload_0059C910 *slot = D_L39_0025D9C0 + D_L39_0024B9FC;
             queued = 1;
             *(u32 *)((u8 *)D_L39_0025D9C0 + D_L39_0024B9FC * 16 + 8) = image->data;
-            slot->width = image->width;
-            slot->height = image->height;
-            slot->imageAddress = image->address;
+            slot->width = image->log2_width;
+            slot->height = image->log2_height;
+            slot->imageAddress = image->vram_block;
         }
     }
     if (queued)
         D_L39_0024B9FC++;
-    shift = image->width - 6;
-    if (shift < 0)
-        shift = 0;
-    shift = 1 << shift;
-    format = 0x13;
-    if (image->address < (D_001FC450.w4 >> 8))
-        format = 0x1b;
-    result = image->address | ((unsigned long)shift << 14);
-    result |= (unsigned long)format << 20;
-    result |= (unsigned long)image->width << 26;
-    result |= (unsigned long)image->height << 30;
-    paletteWord = (unsigned long)palette->address << 37;
-    paletteWord |= (unsigned long)0x8000 << 19;
-    result |= paletteWord;
+    buffer_width = image->log2_width - 6;
+    if (buffer_width < 0)
+        buffer_width = 0;
+    buffer_width = 1 << buffer_width;
+    psm = 0x13;
+    if (image->vram_block < (D_001FC450.w4 >> 8))
+        psm = 0x1b;
+    result = image->vram_block | ((unsigned long)buffer_width << 14);
+    result |= (unsigned long)psm << 20;
+    result |= (unsigned long)image->log2_width << 26;
+    result |= (unsigned long)image->log2_height << 30;
+    palette_bits = (unsigned long)palette->vram_block << 37;
+    palette_bits |= (unsigned long)0x8000 << 19;
+    result |= palette_bits;
     return result | 0x8000000000000000UL;
 }
 /* localdecomp:end func_L39_0059C910 */

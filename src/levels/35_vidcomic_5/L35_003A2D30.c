@@ -50,109 +50,112 @@ extern s32 func_0038CAD0(void *);
 extern s32 func_0038DBD8(s32, s32, f32);
 extern void func_L01_0044E820(void *, s32);
 
-void func_L35_003A2D30(u8 *a0) {
-    u8 *s2 = *(u8 **)(a0 + 0x68);
-    vu0_v4 pos = *(vu0_v4 *)(a0 + 0x10);
-    vu0_v4 rot = *(vu0_v4 *)(a0 + 0xF0);
-    vu0_v4 d;
-    vu0_v4 v;
-    vu0_v4 a;
-    u8 *p;
+/* Update of a breakable vid-comic block: intact (state 1), breaking with debris and sparks (2),
+   gone (3) and growing back (4). The variant without pvars+0x98 is removed for good and sets off
+   neighboring blocks. */
+void func_L35_003A2D30(u8 *moby) {
+    u8 *pvars = *(u8 **)(moby + 0x68);
+    vu0_v4 old_pos = *(vu0_v4 *)(moby + 0x10);
+    vu0_v4 old_angles = *(vu0_v4 *)(moby + 0xF0);
+    vu0_v4 movement;
+    vu0_v4 spark_pos;
+    vu0_v4 spark_velocity;
+    u8 *particle;
     s32 i;
-    f32 f;
-    u8 *g;
-    u8 *tbl;
+    f32 fraction;
+    u8 *hero;
+    u8 *textures;
 
-    switch (a0[0x20]) {
+    switch (moby[0x20]) {
     case 0:
-        func_L35_003A3758(a0);
-        func_L01_004450F0(a0, 1, -1);
+        func_L35_003A3758(moby);
+        func_L01_004450F0(moby, 1, -1);
         break;
     case 1:
-        if (func_L01_004561B8(a0) != 0) {
-            a0[0x23] = 0x80;
+        if (func_L01_004561B8(moby) != 0) {
+            moby[0x23] = 0x80;
         }
-        if (*(s32 *)(s2 + 0x98) != 0) {
-            g = D_001A4BE0;
-            if (*(f32 *)(g + 0x88) < *(f32 *)(a0 + 0x18) && *(u8 **)(g + 0x35C) != a0) {
-                *(s32 *)(a0 + 0x98) = 0;
+        if (*(s32 *)(pvars + 0x98) != 0) {
+            hero = D_001A4BE0;
+            if (*(f32 *)(hero + 0x88) < *(f32 *)(moby + 0x18) && *(u8 **)(hero + 0x35C) != moby) {
+                *(s32 *)(moby + 0x98) = 0;
             } else {
-                *(s32 *)(a0 + 0x98) = *(s32 *)(*(u8 **)(a0 + 0x24) + 0x10);
+                *(s32 *)(moby + 0x98) = *(s32 *)(*(u8 **)(moby + 0x24) + 0x10);
             }
         } else {
-            *(s32 *)(a0 + 0x98) = *(s32 *)(*(u8 **)(a0 + 0x24) + 0x10);
+            *(s32 *)(moby + 0x98) = *(s32 *)(*(u8 **)(moby + 0x24) + 0x10);
         }
-        func_L35_003A3500(a0);
-        vec_sub_ba(&d, a0 + 0x10, &pos);
-        func_003C4DA8(s2 + 0x30, &d, &rot, a0 + 0xF0);
+        func_L35_003A3500(moby);
+        vec_sub_ba(&movement, moby + 0x10, &old_pos);
+        func_003C4DA8(pvars + 0x30, &movement, &old_angles, moby + 0xF0);
         break;
     case 2:
-        if (func_L01_004561B8(a0) != 0) {
-            func_L01_004AAC98(1, 0, a0, 0x1D64);
-            if (*(void **)(s2 + 0xA4) != 0) {
-                func_L01_00456230(*(void **)(s2 + 0xA4), 1);
+        if (func_L01_004561B8(moby) != 0) {
+            func_L01_004AAC98(1, 0, moby, 0x1D64);
+            if (*(void **)(pvars + 0xA4) != 0) {
+                func_L01_00456230(*(void **)(pvars + 0xA4), 1);
             }
-            *(s32 *)(s2 + 0xB0) = D_L35_001DE9A8;
+            *(s32 *)(pvars + 0xB0) = D_L35_001DE9A8;
             D_L35_001E1D64 = D_L35_001DE990;
-            *(s32 *)(a0 + 0x98) = 0;
-            *(u16 *)(a0 + 0x34) = (*(u16 *)(a0 + 0x34) | 0x41) & 0xEFFF;
-            func_L01_004AA7E8(a0, 1);
-            func_L01_00451FE0(a0, 7, D_L35_001D66B0, 3.0f, 5.0f, 3.0f, 5.0f, 0xFF, 25.0f, -1.0f, 0xB4, 0, 0, 0x23, 1.0f, 1.0f, 0, 3);
+            *(s32 *)(moby + 0x98) = 0;
+            *(u16 *)(moby + 0x34) = (*(u16 *)(moby + 0x34) | 0x41) & 0xEFFF;
+            func_L01_004AA7E8(moby, 1);
+            func_L01_00451FE0(moby, 7, D_L35_001D66B0, 3.0f, 5.0f, 3.0f, 5.0f, 0xFF, 25.0f, -1.0f, 0xB4, 0, 0, 0x23, 1.0f, 1.0f, 0, 3);
         }
-        *(f32 *)(s2 + 0xB4) = func_L03_0034B440(1, 0, 0, (f32)*(s32 *)(s2 + 0xB0), (f32)D_L35_001DE9A8, 1.0f);
-        if (func_L30_0034D8D8(a0 + 0x10, 1.2f) != 0) {
-            func_L30_0034C8A8(&D_L35_001E1D60, a0);
+        *(f32 *)(pvars + 0xB4) = func_L03_0034B440(1, 0, 0, (f32)*(s32 *)(pvars + 0xB0), (f32)D_L35_001DE9A8, 1.0f);
+        if (func_L30_0034D8D8(moby + 0x10, 1.2f) != 0) {
+            func_L30_0034C8A8(&D_L35_001E1D60, moby);
         }
-        tbl = D_L35_0021F258;
+        textures = D_L35_0021F258;
         for (i = 0; i < 10; i++) {
-            func_00382580(&a, 0.0300000012f, 0.0600000024f);
-            func_00382580(&v, 0.0f, 1.5f);
-            vec_add_ab(&v, &v, a0 + 0x10);
-            p = func_L01_00475C60(&v, &a, 0x19, func_00382498(-3, 3), 0x7FFFF38F, 0x10FFF38F, 63000.004f, 42000.0f, 20.0f, 0);
-            if (p != 0) {
-                p[2] = func_00382468(3) != 0 ? (*(u8 **)(tbl + 0x1FC))[func_00382498(1, 3)] : **(u8 **)(tbl + 0xD4);
-                p[3] = func_00382468(2) != 0 ? 0x44 : 0x48;
+            func_00382580(&spark_velocity, 0.0300000012f, 0.0600000024f);
+            func_00382580(&spark_pos, 0.0f, 1.5f);
+            vec_add_ab(&spark_pos, &spark_pos, moby + 0x10);
+            particle = func_L01_00475C60(&spark_pos, &spark_velocity, 0x19, func_00382498(-3, 3), 0x7FFFF38F, 0x10FFF38F, 63000.004f, 42000.0f, 20.0f, 0);
+            if (particle != 0) {
+                particle[2] = func_00382468(3) != 0 ? (*(u8 **)(textures + 0x1FC))[func_00382498(1, 3)] : **(u8 **)(textures + 0xD4);
+                particle[3] = func_00382468(2) != 0 ? 0x44 : 0x48;
             }
         }
-        if (*(s32 *)(s2 + 0x98) == 0 && *(s32 *)(s2 + 0xB0) < D_L35_001DE9A8 - D_L35_001DE9B8) {
-            func_L35_003A3828(a0);
+        if (*(s32 *)(pvars + 0x98) == 0 && *(s32 *)(pvars + 0xB0) < D_L35_001DE9A8 - D_L35_001DE9B8) {
+            func_L35_003A3828(moby);
         }
-        if (func_0038CAD0(s2 + 0xB0) != 0) {
-            func_L35_003A3498(a0);
+        if (func_0038CAD0(pvars + 0xB0) != 0) {
+            func_L35_003A3498(moby);
         }
         break;
     case 3:
-        if (func_L01_004561B8(a0) != 0) {
-            *(s32 *)(a0 + 0x98) = 0;
-            *(u16 *)(a0 + 0x34) = (*(u16 *)(a0 + 0x34) | 0x41) & 0xEFFF;
-            func_L01_004AA7E8(a0, 1);
-            *(s32 *)(s2 + 0xB0) = D_L35_001DE9C4;
+        if (func_L01_004561B8(moby) != 0) {
+            *(s32 *)(moby + 0x98) = 0;
+            *(u16 *)(moby + 0x34) = (*(u16 *)(moby + 0x34) | 0x41) & 0xEFFF;
+            func_L01_004AA7E8(moby, 1);
+            *(s32 *)(pvars + 0xB0) = D_L35_001DE9C4;
         }
-        if (func_0038CAD0(s2 + 0xB0) != 0) {
-            func_L01_004450F0(a0, 4, -1);
+        if (func_0038CAD0(pvars + 0xB0) != 0) {
+            func_L01_004450F0(moby, 4, -1);
         }
         break;
     case 4:
-        if (func_L01_004561B8(a0) != 0) {
-            u8 *m = *(u8 **)(a0 + 0x24);
-            s32 n = D_L35_001DE9C0 - 1;
-            *(u16 *)(a0 + 0x34) &= 0xFFBE;
-            *(u16 *)(a0 + 0x34) |= *(u16 *)(m + 0x44) & 0x1000;
-            *(s32 *)(a0 + 0x98) = *(s32 *)(m + 0x10);
-            *(s32 *)(s2 + 0xB0) = n;
+        if (func_L01_004561B8(moby) != 0) {
+            u8 *class_data = *(u8 **)(moby + 0x24);
+            s32 frames = D_L35_001DE9C0 - 1;
+            *(u16 *)(moby + 0x34) &= 0xFFBE;
+            *(u16 *)(moby + 0x34) |= *(u16 *)(class_data + 0x44) & 0x1000;
+            *(s32 *)(moby + 0x98) = *(s32 *)(class_data + 0x10);
+            *(s32 *)(pvars + 0xB0) = frames;
         }
-        f = func_L03_0034B440(1, 0, 0, (f32)*(s32 *)(s2 + 0xB0), (f32)D_L35_001DE9C0, 1.0f);
-        *(f32 *)(s2 + 0xB4) = f;
-        a0[0x23] = (s32)(f * 128.0f);
-        func_L01_0044E820(a0, func_0038DBD8(0x8000C4C4, 0x80808080, *(f32 *)(s2 + 0xB4)));
-        if (*(f32 *)(s2 + 0xB4) > D_L35_001DE9AC) {
-            *(s32 *)(a0 + 0x98) = *(s32 *)(*(u8 **)(a0 + 0x24) + 0x10);
+        fraction = func_L03_0034B440(1, 0, 0, (f32)*(s32 *)(pvars + 0xB0), (f32)D_L35_001DE9C0, 1.0f);
+        *(f32 *)(pvars + 0xB4) = fraction;
+        moby[0x23] = (s32)(fraction * 128.0f);
+        func_L01_0044E820(moby, func_0038DBD8(0x8000C4C4, 0x80808080, *(f32 *)(pvars + 0xB4)));
+        if (*(f32 *)(pvars + 0xB4) > D_L35_001DE9AC) {
+            *(s32 *)(moby + 0x98) = *(s32 *)(*(u8 **)(moby + 0x24) + 0x10);
         } else {
-            *(s32 *)(a0 + 0x98) = 0;
+            *(s32 *)(moby + 0x98) = 0;
         }
-        if (func_0038CAD0(s2 + 0xB0) != 0) {
-            *(s32 *)(s2 + 0x90) = D_L35_001DE9A0;
-            func_L01_004450F0(a0, 1, -1);
+        if (func_0038CAD0(pvars + 0xB0) != 0) {
+            *(s32 *)(pvars + 0x90) = D_L35_001DE9A0;
+            func_L01_004450F0(moby, 1, -1);
         }
         break;
     }
@@ -214,57 +217,59 @@ extern void func_0038CF68(void *, void *, f32);
 extern f32 func_L03_0034B440(s32, s32, s32, f32, f32, f32);
 extern f32 func_003C4088(f32, f32, f32);
 
-void func_L35_003A3240(u8 *a0, u8 *a1) {
-    S_003A3240 *s = (S_003A3240 *)a0;
-    P_003A3240 *p = (P_003A3240 *)a1;
+/* Particle update for the block's effect: a new particle is placed around the block (drifting
+   outward while it breaks); each tick it fades, drifts and shrinks. */
+void func_L35_003A3240(u8 *particle, u8 *data) {
+    S_003A3240 *spark = (S_003A3240 *)particle;
+    P_003A3240 *info = (P_003A3240 *)data;
     u8 *moby;
-    u8 *vars;
+    u8 *pvars;
     s32 tex;
-    f32 t;
+    f32 fade;
     f32 size;
     s16 age;
-    vu0_v4 v;
+    vu0_v4 offset;
     vu0_v4 r0;
     vu0_v4 r1;
-    vu0_v4 d;
+    vu0_v4 outward;
 
-    if (p == 0)
+    if (info == 0)
         return;
-    moby = p->moby;
-    vars = *(u8 **)(moby + 0x68);
-    tex = p->tex;
+    moby = info->moby;
+    pvars = *(u8 **)(moby + 0x68);
+    tex = info->tex;
     if (moby == 0 || tex == 0)
         return;
-    if (p->flags & 1) {
-        qzero(&v);
-        func_L30_0034C958(&v, D_L35_001DE9A4);
-        if (*(s32 *)(vars + 0x98) != 0) {
-            func_L02_003BA9F8(&v, vars + 0x80, &r0, &r1);
+    if (info->flags & 1) {
+        qzero(&offset);
+        func_L30_0034C958(&offset, D_L35_001DE9A4);
+        if (*(s32 *)(pvars + 0x98) != 0) {
+            func_L02_003BA9F8(&offset, pvars + 0x80, &r0, &r1);
             func_0038CE20((s32)&r1, (s32)&r1, D_L35_001DE980);
-            vec_add_ab(&v, &r0, &r1);
-            v.y = func_003824E0(-D_L35_001DE9A4, D_L35_001DE9A4);
+            vec_add_ab(&offset, &r0, &r1);
+            offset.y = func_003824E0(-D_L35_001DE9A4, D_L35_001DE9A4);
         }
-        vec_add_ab(&s->x, moby + 0x10, &v);
+        vec_add_ab(&spark->x, moby + 0x10, &offset);
         if (moby[0x20] == 2) {
-            vec_sub_ba(&d, &s->x, moby + 0x10);
-            func_0038CF68(&d, &d, (1.0f - *(f32 *)(vars + 0xB4)) * D_L35_001DE970);
-            p->vx = d.x;
-            p->vz = d.z;
+            vec_sub_ba(&outward, &spark->x, moby + 0x10);
+            func_0038CF68(&outward, &outward, (1.0f - *(f32 *)(pvars + 0xB4)) * D_L35_001DE970);
+            info->vx = outward.x;
+            info->vz = outward.z;
         }
-        s->rgba = moby[0x20] == 2 ? D_L35_001DE964 : D_L35_001DE968;
-        s->alpha = p->alpha;
+        spark->rgba = moby[0x20] == 2 ? D_L35_001DE964 : D_L35_001DE968;
+        spark->alpha = info->alpha;
         size = func_003824E0(D_L35_001DE988, D_L35_001DE984);
-        s->size = size;
+        spark->size = size;
         if (moby[0x20] == 2) {
-            s->size = size * D_L35_001DE96C;
+            spark->size = size * D_L35_001DE96C;
         }
     }
-    t = func_L03_0034B440(1, 0, 0, (f32)s->age, (f32)p->life, 1.0f);
-    s->rgba = (s->rgba & 0xFFFFFF) | ((s32)func_003C4088(D_L35_001DE960, 128.0f, t) << 24);
-    p->vz += D_L35_001DE974;
-    s->x += p->vx;
-    age = s->age;
-    s->z += p->vz;
-    s->size *= (f32)age / (f32)(age + 1);
+    fade = func_L03_0034B440(1, 0, 0, (f32)spark->age, (f32)info->life, 1.0f);
+    spark->rgba = (spark->rgba & 0xFFFFFF) | ((s32)func_003C4088(D_L35_001DE960, 128.0f, fade) << 24);
+    info->vz += D_L35_001DE974;
+    spark->x += info->vx;
+    age = spark->age;
+    spark->z += info->vz;
+    spark->size *= (f32)age / (f32)(age + 1);
 }
 /* localdecomp:end func_L35_003A3240 */

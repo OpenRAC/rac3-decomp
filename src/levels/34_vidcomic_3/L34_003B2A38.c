@@ -10,13 +10,13 @@ typedef struct {
     u8 pad28[0x18];
     u8 *e[2];
     u8 pad48[0x18];
-    s32 count;
+    s32 supply;
     u8 pad64[4];
-    s32 f68;
+    s32 spline_index;
     s32 f6C;
-    s32 f70;
-    s32 timer;
-    s32 timer2;
+    s32 cuboid;
+    s32 spawn_timer;
+    s32 drop_timer;
 } Vars_003B2A38;
 
 typedef struct {
@@ -44,79 +44,83 @@ extern void func_L34_00352018(void *);
 extern void func_L01_004450F0(void *, s32, s32);
 extern void func_L01_00456230(u8 *, s32);
 
-void func_L34_003B2A38(u8 *a0) {
-    Vars_003B2A38 *v = *(Vars_003B2A38 **)(a0 + 0x68);
+/* Update of a spawner of flying craft: once the hero is in its cuboid it keeps up to two of them
+   in the air until its supply runs out, then triggers a linked moby when the last is gone. While
+   fighting it may also drop a class 0x1677 moby from above, probably a health pickup, when the
+   hero is low. */
+void func_L34_003B2A38(u8 *moby) {
+    Vars_003B2A38 *pvars = *(Vars_003B2A38 **)(moby + 0x68);
     s32 i;
-    s32 idx;
-    s32 n;
-    s32 k;
-    u8 *e;
-    u8 *m;
-    V_003B2A38 pos;
+    s32 free_slot;
+    s32 position_count;
+    s32 choice;
+    u8 *craft;
+    u8 *craft_pvars;
+    V_003B2A38 drop_pos;
 
-    switch (a0[0x20]) {
+    switch (moby[0x20]) {
     case 0:
-        func_L01_004450F0(a0, 1, -1);
+        func_L01_004450F0(moby, 1, -1);
         break;
     case 1:
-        if (func_00382380(&D_1A4BE0.pos, v->f70, 0)) {
-            if (__builtin_fabsf(*(f32 *)(a0 + 0x10) - D_1A4BE0.pos.x) > 2.5f) {
-                func_L01_004450F0(a0, 2, -1);
+        if (func_00382380(&D_1A4BE0.pos, pvars->cuboid, 0)) {
+            if (__builtin_fabsf(*(f32 *)(moby + 0x10) - D_1A4BE0.pos.x) > 2.5f) {
+                func_L01_004450F0(moby, 2, -1);
             }
         }
         break;
     case 2:
-        idx = -1;
-        for (i = 0; i < 2 && v->f[i] != 0.0f; i++) {
-            u8 *o = v->e[i];
+        free_slot = -1;
+        for (i = 0; i < 2 && pvars->f[i] != 0.0f; i++) {
+            u8 *o = pvars->e[i];
             if (o == 0 || o[0x20] == 0xFE || o[0x20] == 0xFD || *(s16 *)(o + 0xAA) != 0x16F5) {
-                idx = i;
+                free_slot = i;
                 break;
             }
         }
-        if (func_0038CAD0(&v->timer2) && D_1A4BE0.f1B08 < 5) {
-            s32 busy = 0;
+        if (func_0038CAD0(&pvars->drop_timer) && D_1A4BE0.f1B08 < 5) {
+            s32 already_dropped = 0;
             u8 *q;
             for (q = D_001DF7A8; q != 0; q = *(u8 **)(q + 0x28)) {
                 if (*(s16 *)(q + 0xAA) == 0x15D5 || *(s16 *)(q + 0xAA) == 0x1677) {
-                    busy = 1;
+                    already_dropped = 1;
                     break;
                 }
             }
-            if (!busy) {
-                v->timer2 = 0x21;
-                pos = *(V_003B2A38 *)(a0 + 0x10);
-                pos.y = D_1A4BE0.pos.y;
-                pos.z = 132.5f;
-                pos.x = func_003824E0(290.0f, 303.0f);
-                func_L31_0034E0F0(&pos, 1, 0x14, 1, -1);
+            if (!already_dropped) {
+                pvars->drop_timer = 0x21;
+                drop_pos = *(V_003B2A38 *)(moby + 0x10);
+                drop_pos.y = D_1A4BE0.pos.y;
+                drop_pos.z = 132.5f;
+                drop_pos.x = func_003824E0(290.0f, 303.0f);
+                func_L31_0034E0F0(&drop_pos, 1, 0x14, 1, -1);
             }
         }
-        if (idx != -1 && func_0038CAD0(&v->timer)) {
-            e = (u8 *)func_L34_00351C18((s32)a0);
-            if (e != 0) {
-                v->e[idx] = e;
-                v->timer = (func_00382498(0x32, 0x78) * 5 + 2) / 6;
-                n = 0;
-                for (i = 0; v->tbl[idx][i] != 0.0f && i < 3; i++) {
-                    n++;
+        if (free_slot != -1 && func_0038CAD0(&pvars->spawn_timer)) {
+            craft = (u8 *)func_L34_00351C18((s32)moby);
+            if (craft != 0) {
+                pvars->e[free_slot] = craft;
+                pvars->spawn_timer = (func_00382498(0x32, 0x78) * 5 + 2) / 6;
+                position_count = 0;
+                for (i = 0; pvars->tbl[free_slot][i] != 0.0f && i < 3; i++) {
+                    position_count++;
                 }
-                if (n != 0) {
-                    k = 1;
-                    if (n != 1) {
-                        k = func_00382468(n);
+                if (position_count != 0) {
+                    choice = 1;
+                    if (position_count != 1) {
+                        choice = func_00382468(position_count);
                     }
-                    *(V_003B2A38 *)(e + 0x10) = *(V_003B2A38 *)(a0 + 0x10);
-                    *(f32 *)(e + 0x10) = v->tbl[idx][k];
-                    func_003C7C38(e);
+                    *(V_003B2A38 *)(craft + 0x10) = *(V_003B2A38 *)(moby + 0x10);
+                    *(f32 *)(craft + 0x10) = pvars->tbl[free_slot][choice];
+                    func_003C7C38(craft);
                 }
-                m = *(u8 **)(e + 0x68);
-                *(s32 *)(m + 0x140) = v->f68;
-                func_L34_00352018(e);
-                e[0x20] = 1;
-                *(f32 *)(m + 0x16C) = v->f[idx];
-                if (--v->count <= 0) {
-                    func_L01_004450F0(a0, 3, -1);
+                craft_pvars = *(u8 **)(craft + 0x68);
+                *(s32 *)(craft_pvars + 0x140) = pvars->spline_index;
+                func_L34_00352018(craft);
+                craft[0x20] = 1;
+                *(f32 *)(craft_pvars + 0x16C) = pvars->f[free_slot];
+                if (--pvars->supply <= 0) {
+                    func_L01_004450F0(moby, 3, -1);
                 }
             }
         }
@@ -124,14 +128,14 @@ void func_L34_003B2A38(u8 *a0) {
     case 3: {
         s32 j;
         s32 done = 1;
-        for (j = 0; j < 2 && v->f[j] != 0.0f; j++) {
-            u8 *o = v->e[j];
+        for (j = 0; j < 2 && pvars->f[j] != 0.0f; j++) {
+            u8 *o = pvars->e[j];
             if (o != 0 && o[0x20] != 0xFE && o[0x20] != 0xFD && *(s16 *)(o + 0xAA) == 0x16F5) {
                 done = 0;
             }
         }
-        if (done && v->f6C != -1) {
-            func_L01_00456230(D_001DF79C + (v->f6C << 8), 1);
+        if (done && pvars->f6C != -1) {
+            func_L01_00456230(D_001DF79C + (pvars->f6C << 8), 1);
         }
         break;
     }

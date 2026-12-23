@@ -31,34 +31,37 @@ extern void func_00382E10(Obj_005796D0 *, s32);
 extern void func_00382D48(s32, void *);
 extern void func_L39_00578DB8(s32);
 
-s32 func_L39_005796D0(s32 arg0) {
-    Obj_005796D0 *best = ((Cam_005796D0 *)((u8 *)D_L39_0024DE80 + arg0 * 0x460))->cur;
-    s32 changed;
+/* Picks the player's camera for this frame: runs the current mode's check, switches to any
+   eligible mode object, runs the chosen mode's update, remembers its position and runs the
+   queued callbacks. Returns -1. */
+s32 func_L39_005796D0(s32 player) {
+    Obj_005796D0 *chosen = ((Cam_005796D0 *)((u8 *)D_L39_0024DE80 + player * 0x460))->cur;
+    s32 switched;
     s32 i;
-    ObjFn_005796D0 cb;
+    ObjFn_005796D0 update_fn;
     Obj_005796D0 *o;
     u8 *act;
 
-    func_L01_003F3D10(best);
-    changed = 0;
+    func_L01_003F3D10(chosen);
+    switched = 0;
     for (i = 0; i < 48; i++) {
-        if (D_L39_00259A90[arg0 * 48 + i] != 0 && &D_L39_0024F110[arg0 * 48 + i] != best && func_L39_005794E0(arg0, &D_L39_0024F110[arg0 * 48 + i], best)) {
-            best = &D_L39_0024F110[arg0 * 48 + i];
-            changed = 1;
+        if (D_L39_00259A90[player * 48 + i] != 0 && &D_L39_0024F110[player * 48 + i] != chosen && func_L39_005794E0(player, &D_L39_0024F110[player * 48 + i], chosen)) {
+            chosen = &D_L39_0024F110[player * 48 + i];
+            switched = 1;
         }
     }
-    if (changed) func_00382E10(best, 0);
-    cb = (ObjFn_005796D0)D_L39_004B2F80[best->kind].e[3];
-    func_00382D48(arg0, best);
-    if (cb != 0) cb(best);
+    if (switched) func_00382E10(chosen, 0);
+    update_fn = (ObjFn_005796D0)D_L39_004B2F80[chosen->kind].e[3];
+    func_00382D48(player, chosen);
+    if (update_fn != 0) update_fn(chosen);
     {
-        f32 *src = best->pos;
-        f32 *dst = best->last;
+        f32 *src = chosen->pos;
+        f32 *dst = chosen->last;
         dst[0] = src[0];
         dst[1] = src[1];
         dst[2] = src[2];
     }
-    func_L39_00578DB8(arg0);
+    func_L39_00578DB8(player);
     return -1;
 }
 /* localdecomp:end func_L39_005796D0 */

@@ -25,10 +25,9 @@ extern void func_0038D890(void *, void *, void *, f32);
 extern s32 func_L39_005B4398(s32);
 extern void func_L39_005CDE78(vu0_v4 *pos, vu0_v4 *vel, u32 colour, s32 a3, s32 a4, s32 a5, s32 a6, s32 a7, f32 f);
 
-/* orb_trail_emit_sparks: Emits two coloured sparks from a trail orb. The direction is the vector from D_L40_00249F40 to the orb, scaled and rotated by a random angle.
- * @param a0 the orb moby.
- * @param a1 the owner object (the player), whose vtable slot 0x10 gives its moby.
- */
+/* Emits two colored sparks from a trail orb. The direction is the vector from the orb to
+   D_L40_00249F40, combined with a scaled copy of the owner's vector at +0x250 by a random
+   amount. The owner's vtable slot 0x10 gives its moby. */
 void func_L40_003D9D28(u8 *orb, Obj_003D9D28 *owner) {
     vu0_v4 diff;
     vu0_v4 dir;
@@ -60,29 +59,27 @@ typedef struct {
     u8 pad4C[4];
     f32 angle[4];
 } M_003D9E78;
-/* orb_trail_flares_update: Updates the four flare sprites of a trail orb: ticks their timers, spins their angles, fades their colour and draws two billboards each.
- * @param self the orb moby; pVar +0x44 holds four s16 timers and +0x50 four f32 angles.
- * @param a1 the owner object.
- * @return 1 when at least one flare still has 0x29 or more ticks left.
- */
-s32 func_L40_003D9E78(u8 *self, Obj_003D9D28 *owner) {
+/* Updates the four flare sprites of a trail orb: ticks their timers (pvar +0x44), spins their
+   angles (+0x50), fades their color and draws two billboards each. Returns 1 when at least one
+   flare still has 0x29 or more ticks left. */
+s32 func_L40_003D9E78(u8 *orb, Obj_003D9D28 *owner) {
     vu0_v4 v;
     vu0_v4 step;
-    M_003D9E78 *flares = *(M_003D9E78 **)(self + 0x68);
+    M_003D9E78 *flares = *(M_003D9E78 **)(orb + 0x68);
     s32 k;
     s32 result = 0;
-    f32 z;
-    f32 t;
+    f32 base_z;
+    f32 progress;
     f32 size;
-    s32 c;
+    s32 color;
     s32 alpha;
-    u8 *p;
+    u8 *sprite;
 
-    vec_sub_ab(&v, &D_L40_00249F40, self + 0x10);
+    vec_sub_ab(&v, &D_L40_00249F40, orb + 0x10);
     func_0038CF68(&v, &v, -0.3f);
     func_0038CF68(&step, &v, 0.1f);
-    vec_add_ba(&v, &v, self + 0x10);
-    z = v.z;
+    vec_add_ba(&v, &v, orb + 0x10);
+    base_z = v.z;
     for (k = 0; k < 4; k++) {
         u8 *tbl = D_L40_0029AF58;
 
@@ -98,20 +95,20 @@ s32 func_L40_003D9E78(u8 *self, Obj_003D9D28 *owner) {
         } else if (flares->angle[k] <= 0.0f) {
             flares->angle[k] += 255.0f;
         }
-        c = func_0038DBD8(0x407F2020, 0x107F2020, fabs_asm(0.5f - (f32)(0xD4 - flares->timer[k]) / 212.0f));
-        t = 1.0f - (f32)flares->timer[k] / 75.0f;
-        v.z = z + D_L40_002469E0[k];
+        color = func_0038DBD8(0x407F2020, 0x107F2020, fabs_asm(0.5f - (f32)(0xD4 - flares->timer[k]) / 212.0f));
+        progress = 1.0f - (f32)flares->timer[k] / 75.0f;
+        v.z = base_z + D_L40_002469E0[k];
         size = D_L40_002469D0[k];
-        alpha = c >> 24;
-        alpha = (s32)((f32)alpha * (1.0f - t));
-        c = (alpha << 24) | (c & 0xFFFFFF);
-        p = func_L39_005CDCF0(&v, c, (s32)flares->angle[k], 0x35, 0, 2, 1, size * t, owner->vt->get(owner));
-        if (p != 0) {
-            p[2] = **(u8 **)(tbl + 0xF8);
+        alpha = color >> 24;
+        alpha = (s32)((f32)alpha * (1.0f - progress));
+        color = (alpha << 24) | (color & 0xFFFFFF);
+        sprite = func_L39_005CDCF0(&v, color, (s32)flares->angle[k], 0x35, 0, 2, 1, size * progress, owner->vt->get(owner));
+        if (sprite != 0) {
+            sprite[2] = **(u8 **)(tbl + 0xF8);
         }
-        p = func_L39_005CDCF0(&v, (alpha << 24) | 0xFFFFFF, (s32)flares->angle[k], 0x35, 0, 2, 1, size * (t * 0.7f), owner->vt->get(owner));
-        if (p != 0) {
-            p[2] = **(u8 **)(tbl + 0xF8);
+        sprite = func_L39_005CDCF0(&v, (alpha << 24) | 0xFFFFFF, (s32)flares->angle[k], 0x35, 0, 2, 1, size * (progress * 0.7f), owner->vt->get(owner));
+        if (sprite != 0) {
+            sprite[2] = **(u8 **)(tbl + 0xF8);
         }
         vec_add_ab(&v, &v, &step);
     }

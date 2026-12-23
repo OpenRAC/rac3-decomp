@@ -26,17 +26,19 @@ extern S_003C5C48 D_001A4BE0;
 extern s32 D_001D545C;
 extern void func_L02_003C5310(u8 *);
 
+/* Per-frame update of a camera swing volume: checks the one-shot, mission and hero-state
+   restrictions of its kind, then applies it. Always returns 0. */
 s32 func_L02_003C5C48(u8 *moby) {
-    u8 *st = D_L02_001DE184[*(s16 *)(moby + 0x84)].st;
+    u8 *vars = D_L02_001DE184[*(s16 *)(moby + 0x84)].st;
 
-    if (*(s16 *)(st + 0x48) == 1 && *(s16 *)(st + 0x4A) != 0) {
+    if (*(s16 *)(vars + 0x48) == 1 && *(s16 *)(vars + 0x4A) != 0) {
         return 0;
     }
-    if (*(s16 *)(st + 0x2C) == 11 && D_001A71C4[0] != 2) {
+    if (*(s16 *)(vars + 0x2C) == 11 && D_001A71C4[0] != 2) {
         return 0;
     }
-    if (*(s16 *)(st + 0x2C) == 1 || *(s16 *)(st + 0x2C) == 10) {
-        if (*(s16 *)(st + 0x2E) == 0) {
+    if (*(s16 *)(vars + 0x2C) == 1 || *(s16 *)(vars + 0x2C) == 10) {
+        if (*(s16 *)(vars + 0x2E) == 0) {
             if (D_001A4BE0.f36C != 0) {
                 if (D_001D545C != 14) {
                     return 0;
@@ -47,8 +49,8 @@ s32 func_L02_003C5C48(u8 *moby) {
             }
         }
     }
-    if (*(s16 *)(st + 0x2C) == 2 && D_001A71AC[0] != 26) {
-        *(s16 *)(st + 0x2E) = 0;
+    if (*(s16 *)(vars + 0x2C) == 2 && D_001A71AC[0] != 26) {
+        *(s16 *)(vars + 0x2E) = 0;
     } else {
         func_L02_003C5310(moby);
     }

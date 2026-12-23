@@ -31,6 +31,7 @@ extern void *func_003B42F8(s32 arg0);
 /* localdecomp:start func_003B4F98 */
 extern s32 func_003E85A8();
  
+/* Releases GUI slots 0x10 and 0x11 when the main menu closes. */
 void func_003B4F98(void) {
     func_003E85A8(0x10);
     func_003E85A8(0x11);
@@ -38,11 +39,13 @@ void func_003B4F98(void) {
 /* localdecomp:end func_003B4F98 */
 
 /* localdecomp:start func_003B4FC0 */
+/* Empty main menu screen callback. */
 s32 func_003B4FC0(void) {
 }
 /* localdecomp:end func_003B4FC0 */
 
 /* localdecomp:start func_003B4FC8 */
+/* Empty main menu screen callback. */
 s32 func_003B4FC8(void) {
 }
 /* localdecomp:end func_003B4FC8 */
@@ -56,6 +59,7 @@ extern void func_003B4F98(void);
 extern void func_003B4CD0();
 extern s32 func_003B4FC0(void);
 extern s32 func_003B4FC8(void);
+/* Returns the main menu screen object, setting it up with its callbacks on first use. */
 void *func_003B4FD0() {
     if (D_001DA160 == 0) {
         func_003E6FA0(D_001DA148, (s32)func_003B4878, (s32)func_003B4F98, (s32)func_003B4CD0, (s32)func_003B4FC0, (s32)func_003B4FC8);
@@ -66,14 +70,16 @@ void *func_003B4FD0() {
 /* localdecomp:end func_003B4FD0 */
 
 /* localdecomp:start func_003B5028 */
-void func_003B5028(s32 arg0) {
-    func_003B4FD0(arg0);
+/* Returns the main menu screen; the argument is passed on but not used. */
+void func_003B5028(s32 unused) {
+    func_003B4FD0(unused);
 }
 /* localdecomp:end func_003B5028 */
 
 /* localdecomp:start func_003B5048 */
 extern u8 D_00337690[];
  
+/* Returns buffer i of the 0x9000-byte buffers at D_00337690. */
 void *func_003B5048(s32 i) {
     return D_00337690 + i * 0x9000;
 }
@@ -95,40 +101,42 @@ extern s32 func_003E6CC0();
 extern s32 func_003F2388(s32, s32);
 extern s32 func_003EDF58();
 extern void func_003E6348();
-s32 func_003B5060(s32 a0) {
+/* Creates a GUI container element with the given id in the current context. Returns 1 on
+   success. */
+s32 func_003B5060(s32 element_id) {
     S_3AFAA8 *q;
-    void *x;
-    void *s;
-    void *w;
-    void *e;
-    P_3AFAA8 *p;
-    O_3AFAA8 *o;
-    s32 r = 0;
-    x = D_001DA938;
-    if (((S_3AFAA8 *)x)->f4 == 0) x = func_003E6C08();
-    s = (void *)func_003E6DE8(x);
+    void *gui;
+    void *context;
+    void *pool;
+    void *memory;
+    P_3AFAA8 *container;
+    O_3AFAA8 *allocator;
+    s32 created = 0;
+    gui = D_001DA938;
+    if (((S_3AFAA8 *)gui)->f4 == 0) gui = func_003E6C08();
+    context = (void *)func_003E6DE8(gui);
     func_003E73A0(0x30);
-    w = (void *)func_003E73A8();
-    if (s != 0) {
-        if (func_003E58F8(s, a0) == 0) {
+    pool = (void *)func_003E73A8();
+    if (context != 0) {
+        if (func_003E58F8(context, element_id) == 0) {
             q = (S_3AFAA8 *)D_001DA938;
-            if (q->f4 != 0) x = q; else x = func_003E6C08(q);
-            o = (O_3AFAA8 *)func_003E6CC0(x, 1);
-            e = o->vt->f8(o, w);
-            if (e != 0) {
-                p = (P_3AFAA8 *)func_003EDF58(func_003F2388(0x30, (s32)e));
-                r = ((s32 (*)())func_003E6348)(s, p, a0) != 0;
-                if (r == 0) {
-                    p->vt->f8(p, 2);
+            if (q->f4 != 0) gui = q; else gui = func_003E6C08(q);
+            allocator = (O_3AFAA8 *)func_003E6CC0(gui, 1);
+            memory = allocator->vt->f8(allocator, pool);
+            if (memory != 0) {
+                container = (P_3AFAA8 *)func_003EDF58(func_003F2388(0x30, (s32)memory));
+                created = ((s32 (*)())func_003E6348)(context, container, element_id) != 0;
+                if (created == 0) {
+                    container->vt->f8(container, 2);
                     q = (S_3AFAA8 *)D_001DA938;
-                    if (q->f4 != 0) x = q; else x = func_003E6C08(q);
-                    o = (O_3AFAA8 *)func_003E6CC0(x, 1);
-                    o->vt->fC(o, e);
+                    if (q->f4 != 0) gui = q; else gui = func_003E6C08(q);
+                    allocator = (O_3AFAA8 *)func_003E6CC0(gui, 1);
+                    allocator->vt->fC(allocator, memory);
                 }
             }
         }
     }
-    return r;
+    return created;
 }
 /* localdecomp:end func_003B5060 */
 
@@ -141,6 +149,7 @@ extern void func_003B57C8(void);
 extern void func_003B54D8();
 extern void func_003B5810(void);
 extern void func_003B5830(void);
+/* Returns the options screen object, setting it up with its callbacks on first use. */
 s32 func_003B51C8(void) {
     if (D_001DA180 == 0) {
         func_003E6FA0(D_001DA168, (s32)func_003B5220, (s32)func_003B57C8, (s32)func_003B54D8, (s32)func_003B5810, (s32)func_003B5830);

@@ -29,12 +29,14 @@ extern s32 func_L01_00518D40_00496B00(s32);
 extern void func_L01_00496B60(s32, Q_496B00 *);
 extern void func_L01_005176C8(s32, s32);
 
+/* Creates the root container 0x470000, builds the screen's layout inside the rectangle from
+   D_L01_001D91B8 and puts the root in GUI slot 0xE. */
 void func_L01_00496B00(void) {
-    Q_496B00 q;
+    Q_496B00 rect;
 
     func_L01_00518D40_00496B00(0x470000);
-    q = D_L01_001D91B8;
-    func_L01_00496B60(0x470000, &q);
+    rect = D_L01_001D91B8;
+    func_L01_00496B60(0x470000, &rect);
     func_L01_005176C8(0xE, 0x470000);
 }
 /* localdecomp:end func_L01_00496B00 */

@@ -43,22 +43,25 @@ extern f32 func_00382918(void);
 extern void func_003C4FD0(f32 *v, f32 r);
 /* localdecomp:start func_003A6578 */
 #include "vu0.h"
-void func_003A6578(V4_3A0D58 *start, V4_3A0D58 *step, s32 count, f32 a, f32 b, f32 scale, s32 color) {
+/* Draws a row of count sprites starting at start and advancing by step, each jittered by up to
+   scale on every axis and turned by a random angle. Sprite size goes linearly from a toward b;
+   the texture is 5 when the word at D_16C580 + 0x20 is 2, else 0x2E. */
+void func_003A6578(V4_3A0D58 *start, V4_3A0D58 *step, s32 count, f32 size_start, f32 size_end, f32 jitter, s32 color) {
     extern f32 func_00382918(void);
     extern void func_003C4FD0(f32 *, f32);
     extern void func_003D98C0(f32 *, s32, s32, s32, f32, f32, f32);
     V4_3A0D58 pos;
-    V4_3A0D58 tmp;
-    f32 inv;
+    V4_3A0D58 jittered;
+    f32 inv_count;
     s32 i;
     *(vu0_q *)&pos = *(vu0_q *)start;
-    inv = 1.0f / count;
+    inv_count = 1.0f / count;
     for (i = 0; i < count; i++) {
-        f32 value = a + (b - a) * ((f32)i * inv);
-        f32 random = func_00382918();
-        *(vu0_q *)&tmp = *(vu0_q *)&pos;
-        func_003C4FD0((f32 *)&tmp, scale);
-        func_003D98C0((f32 *)&tmp, D_16C580_003A6578.f20 == 2 ? 5 : 0x2E, color, 1, value, 0.0f, random);
+        f32 size = size_start + (size_end - size_start) * ((f32)i * inv_count);
+        f32 angle = func_00382918();
+        *(vu0_q *)&jittered = *(vu0_q *)&pos;
+        func_003C4FD0((f32 *)&jittered, jitter);
+        func_003D98C0((f32 *)&jittered, D_16C580_003A6578.f20 == 2 ? 5 : 0x2E, color, 1, size, 0.0f, angle);
         vec_add_ab(&pos, &pos, step);
     }
 }
@@ -87,19 +90,23 @@ extern f32 func_003828C0(f32, f32);
 extern s32 func_00382878(s32, s32);
 extern void func_003A8708(s32, s32);
 extern void func_003A8668(s32, u8 *);
-void func_003A66D0(u8 *p, s32 n, s32 special) {
+/* Draws the flame at one of a moby's emitter points (row n of the offset table D_001D6FA0, in
+   the moby's joint 0 space) and spawns one particle there. The byte at moby+0x95 scales the
+   flame's size and, unless special is set, its alpha; n == 0 adds a second, shorter row of
+   sprites. Probably an engine exhaust. */
+void func_003A66D0(u8 *moby, s32 n, s32 special) {
     f32 pos[4] __attribute__((aligned(16)));
-    f32 off[4] __attribute__((aligned(16)));
+    f32 step[4] __attribute__((aligned(16)));
     f32 mat[16] __attribute__((aligned(16)));
-    Packet_003A66D0 packet __attribute__((aligned(16)));
+    Packet_003A66D0 particle __attribute__((aligned(16)));
     f32 f, j, e, g, a, d, h, c, b;
     s32 color0, color1, time0, time1;
-    f32 *row;
+    f32 *offset;
 
-    func_003C3278(p, 0, (u8 *)mat);
-    row = (f32 *)D_001D6FA0 + n * 4;
-    func_0038D408_003A66D0(pos, row, mat);
-    f = p[0x95] * 0.0078125f * row[3];
+    func_003C3278(moby, 0, (u8 *)mat);
+    offset = (f32 *)D_001D6FA0 + n * 4;
+    func_0038D408_003A66D0(pos, offset, mat);
+    f = moby[0x95] * 0.0078125f * offset[3];
     time0 = f * 5.0f + 25.0f;
     time1 = f * 5.0f + 15.0f;
     a = f * 0.0599999987f + 0.0599999987f;
@@ -112,40 +119,40 @@ void func_003A66D0(u8 *p, s32 n, s32 special) {
     b = f * 0.0f + 0.0749999955f;
     color0 = func_0038DFB8_003A66D0(0x40204080, 0x40205080, f);
     color1 = func_0038DFB8_003A66D0(-1, -1, f);
-    if (!special && (s8)p[0x95] >= 0) {
-        color0 = (color0 & 0xFFFFFF) | ((((color0 >> 24) * p[0x95]) >> 7) << 24);
-        color1 = (color1 & 0xFFFFFF) | ((((color1 >> 24) * p[0x95]) >> 7) << 24);
+    if (!special && (s8)moby[0x95] >= 0) {
+        color0 = (color0 & 0xFFFFFF) | ((((color0 >> 24) * moby[0x95]) >> 7) << 24);
+        color1 = (color1 & 0xFFFFFF) | ((((color1 >> 24) * moby[0x95]) >> 7) << 24);
     }
-    func_0038D200(off, mat, -a);
-    func_003A6578((V4_3A0D58 *)pos, (V4_3A0D58 *)off, time0, e, g, j, color0);
+    func_0038D200(step, mat, -a);
+    func_003A6578((V4_3A0D58 *)pos, (V4_3A0D58 *)step, time0, e, g, j, color0);
     if (!n) {
-        func_0038D200(off, mat, -d);
-        func_003A6578((V4_3A0D58 *)pos, (V4_3A0D58 *)off, time1, c, h, b, color1);
+        func_0038D200(step, mat, -d);
+        func_003A6578((V4_3A0D58 *)pos, (V4_3A0D58 *)step, time1, c, h, b, color1);
     }
-    func_003A8708((s32)p, 0x3F3F3F);
-    packet.color1 = packet.color0 = func_0038DFB8_003A66D0(0x2F7F, 0x7F7F, func_003828C0(0.0f, 1.0f));
-    *(Quad_003A66D0 *)packet.pos = *(Quad_003A66D0 *)pos;
-    packet.pos[0] += func_003828C0(-0.025f, 0.025f);
-    packet.pos[1] += func_003828C0(-0.025f, 0.025f);
-    packet.pos[2] += func_003828C0(-0.025f, 0.025f);
-    *(Quad_003A66D0 *)packet.vel = *(Quad_003A66D0 *)D_001DA010;
-    packet.f24 = func_00382918();
-    packet.f20 = func_003828C0(90.0f, 180.0f) * 0.0174532924f * 0.0200000014f;
-    packet.kind = 5;
-    packet.flags = 1;
+    func_003A8708((s32)moby, 0x3F3F3F);
+    particle.color1 = particle.color0 = func_0038DFB8_003A66D0(0x2F7F, 0x7F7F, func_003828C0(0.0f, 1.0f));
+    *(Quad_003A66D0 *)particle.pos = *(Quad_003A66D0 *)pos;
+    particle.pos[0] += func_003828C0(-0.025f, 0.025f);
+    particle.pos[1] += func_003828C0(-0.025f, 0.025f);
+    particle.pos[2] += func_003828C0(-0.025f, 0.025f);
+    *(Quad_003A66D0 *)particle.vel = *(Quad_003A66D0 *)D_001DA010;
+    particle.f24 = func_00382918();
+    particle.f20 = func_003828C0(90.0f, 180.0f) * 0.0174532924f * 0.0200000014f;
+    particle.kind = 5;
+    particle.flags = 1;
     if (special) {
-        packet.time1 = packet.time0 = func_00382878(40, 56);
-        packet.time2 = packet.time3 = (func_00382878(50, 60) * 5 + 2) / 6;
-        packet.f28 = func_003828C0(0.8f, 1.5f);
-        if (p[0x95] > 64) {
-            func_003A8668((s32)p, (u8 *)&packet);
+        particle.time1 = particle.time0 = func_00382878(40, 56);
+        particle.time2 = particle.time3 = (func_00382878(50, 60) * 5 + 2) / 6;
+        particle.f28 = func_003828C0(0.8f, 1.5f);
+        if (moby[0x95] > 64) {
+            func_003A8668((s32)moby, (u8 *)&particle);
         }
     } else {
-        packet.time1 = packet.time0 = func_00382878(31, 63);
-        packet.time2 = packet.time3 = (func_00382878(70, 90) * 5 + 2) / 6;
-        packet.f28 = func_003828C0(1.0f, 2.0f);
-        packet.flags |= ((D_00225734[0] & 1) + 1) * 2;
-        func_003A8668((s32)p, (u8 *)&packet);
+        particle.time1 = particle.time0 = func_00382878(31, 63);
+        particle.time2 = particle.time3 = (func_00382878(70, 90) * 5 + 2) / 6;
+        particle.f28 = func_003828C0(1.0f, 2.0f);
+        particle.flags |= ((D_00225734[0] & 1) + 1) * 2;
+        func_003A8668((s32)moby, (u8 *)&particle);
     }
 }
 /* localdecomp:end func_003A66D0 */

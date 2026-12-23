@@ -208,6 +208,8 @@ extern u32 *D_001DA050;
 extern s32 D_001D4CF8_00392698; 
 extern s32 func_12C820(s32);
 
+/* Applies the first draw environment (+0x30): appends a reference to it to the DMA chain when a
+   chain is being built, and otherwise sends it at once. */
 void func_00392698(void) {
     if (D_001DA050 != 0) {
         D_001DA050[0] = 0x30000009;
@@ -224,10 +226,12 @@ void func_00392698(void) {
 /* localdecomp:start func_00392730 */
 extern u32 *D_001DA050;
 extern u8 D_1D07B0[], D_1D0900[];
-void func_00392730(s32 a) {
+/* When a DMA chain is being built, appends one of the two full-screen fill packets: D_001D07B0
+   if a is 0, D_001D0900 otherwise. */
+void func_00392730(s32 alternate) {
     if (D_001DA050 != 0) {
         D_001DA050[0] = 0x30000015;
-        if (a == 0) D_001DA050[1] = (u32)D_1D07B0;
+        if (alternate == 0) D_001DA050[1] = (u32)D_1D07B0;
         else D_001DA050[1] = (u32)D_1D0900;
         D_001DA050[2] = 0;
         D_001DA050[3] = 0x50000015;
@@ -239,6 +243,7 @@ void func_00392730(s32 a) {
 /* localdecomp:start func_003927B0 */
 extern u32 *D_001DA050;
 extern s32 D_001D4CF8_003927B0;
+/* Appends a reference to the second draw environment (+0xC0) to the DMA chain. */
 void func_003927B0(void) {
     D_001DA050[0] = 0x30000009;
     D_001DA050[1] = (D_001D4CF8_003927B0 + 0xC0) & 0xFFFFFFF;
@@ -264,22 +269,26 @@ extern s32 D_001DA050_00392820;
 extern long D_001D4C30;
 extern void func_0038CF80();
 extern int func_0012C638(s32, s32, s32, s32, s32, s32);
-void func_00392820(s32 tw, s32 th, s32 tbp, s32 mode) {
-    S_38DC08 *s = D_001CFEC0_00392820;
-    s32 tbw;
-    long tex;
-    u8 *p;
+/* Redirects drawing into a texture at texture_address, of size (1 << log2_width) by (1 <<
+   log2_height): records its TEX0 value in D_001D4C30, then queues a draw environment for it and
+   a clear sprite. With own_zbuffer 0 the usual depth buffer is kept; otherwise a depth buffer is
+   placed just below the texture. */
+void func_00392820(s32 log2_width, s32 log2_height, s32 texture_address, s32 own_zbuffer) {
+    S_38DC08 *env = D_001CFEC0_00392820;
+    s32 log2_buffer_width;
+    long tex0;
+    u8 *packet;
     long *q;
     long v;
     long w;
 
-    tbw = tw - 6;
-    if (tbw <= 0) tbw = 1;
-    s->h166 = tbp >> 13;
-    s->h160 = 1 << tw;
-    s->h162 = 1 << th;
-    tex = (tbp >> 8) | ((long)(1 << tbw) << 14) | ((long)tw << 26) | ((long)th << 30) | (0x8000UL << 19);
-    D_001D4C30 = tex;
+    log2_buffer_width = log2_width - 6;
+    if (log2_buffer_width <= 0) log2_buffer_width = 1;
+    env->h166 = texture_address >> 13;
+    env->h160 = 1 << log2_width;
+    env->h162 = 1 << log2_height;
+    tex0 = (texture_address >> 8) | ((long)(1 << log2_buffer_width) << 14) | ((long)log2_width << 26) | ((long)log2_height << 30) | (0x8000UL << 19);
+    D_001D4C30 = tex0;
     func_0038CF80(D_001DA050_00392820, 0xF0);
     *(u32 *)(D_001DA050_00392820 + 0) = 0x1000000E;
     *(u32 *)(D_001DA050_00392820 + 4) = 0;
@@ -293,17 +302,17 @@ void func_00392820(s32 tw, s32 th, s32 tbp, s32 mode) {
         t[0] = 0x1000000000000008UL;
         t[1] = 0xE;
     }
-    p = (u8 *)D_001DA050_00392820;
-    q = (long *)(p + 0x10);
+    packet = (u8 *)D_001DA050_00392820;
+    q = (long *)(packet + 0x10);
     D_001DA050_00392820 = (s32)q;
-    func_0012C638((s32)q, s->h164, s->h160, s->h162, 3, 0);
-    ((BF_38DC08 *)(p + 0x10))->lo = s->h166;
-    if (mode == 0) {
-        q[2] = s->h16E | ((long)(s->h16C & 0xF) << 24);
+    func_0012C638((s32)q, env->h164, env->h160, env->h162, 3, 0);
+    ((BF_38DC08 *)(packet + 0x10))->lo = env->h166;
+    if (own_zbuffer == 0) {
+        q[2] = env->h16E | ((long)(env->h16C & 0xF) << 24);
     } else {
-        s32 n = tw + th;
+        s32 n = log2_width + log2_height;
         if (n > 16) n = 16;
-        q[2] = ((tbp - (4 << n)) >> 13) | ((long)(s->h16C & 0xF) << 24);
+        q[2] = ((texture_address - (4 << n)) >> 13) | ((long)(env->h16C & 0xF) << 24);
     }
     {
         long *t = (long *)(D_001DA050_00392820 + 0x80);
@@ -328,6 +337,8 @@ void func_00392820(s32 tw, s32 th, s32 tbp, s32 mode) {
 /* localdecomp:start func_00392AC8 */
 extern u32 *D_001DA050;
 extern u8 D_001D0070[];
+/* Appends the prebuilt packet at D_001D0070, which copies the frame as a texture, to the DMA
+   chain. */
 void func_00392AC8(void) {
     D_001DA050[0] = 0x30000026;
     D_001DA050[1] = (u32)D_001D0070;
@@ -343,9 +354,11 @@ extern u8 D_001D7370[];
 extern u8 D_001D7390[];
 extern u8 D_001D02D0[];
 extern u8 D_001D7300[];
-void func_00392B28(s32 a0) {
+/* Queues three prebuilt packets: one of two short setup packets (D_001D7370 if a0 is nonzero,
+   else D_001D7390), then D_001D02D0, then D_001D7300. */
+void func_00392B28(s32 use_first) {
     D_001DA050[0] = 0x30000002;
-    if (a0 != 0) {
+    if (use_first != 0) {
         D_001DA050[1] = (u32)D_001D7370;
     } else {
         D_001DA050[1] = (u32)D_001D7390;
@@ -369,15 +382,17 @@ void func_00392B28(s32 a0) {
 /* localdecomp:start func_00392C48 */
 extern u32 *D_001DA050_00392C48;
 extern void func_003A97F8(s32, unsigned long);
-void func_00392C48(s32 x, s32 y) {
-    s32 n = x / 32;
+/* Draws a centered width by height rectangle as 32-pixel strips, with a blend mode that keeps
+   the existing color, so it probably only marks depth or alpha. */
+void func_00392C48(s32 width, s32 height) {
+    s32 strip_count = width / 32;
     unsigned long *p, *q, *r;
     s32 i, a, b, lo, hi;
     func_003A97F8(0x42, (0x8000UL << 24) | 0x4A);
-    D_001DA050_00392C48[0] = (n + 5) | 0x10000000;
+    D_001DA050_00392C48[0] = (strip_count + 5) | 0x10000000;
     D_001DA050_00392C48[1] = 0;
     D_001DA050_00392C48[2] = 0;
-    D_001DA050_00392C48[3] = (n + 5) | 0x50000000;
+    D_001DA050_00392C48[3] = (strip_count + 5) | 0x50000000;
     p = (unsigned long *)D_001DA050_00392C48;
     r = p + 2;
     D_001DA050_00392C48 = (u32 *)r;
@@ -389,15 +404,15 @@ void func_00392C48(s32 x, s32 y) {
     r[5] = 0x10;
     r[6] = 0x146;
     r[7] = (0x8000UL << 16) | 0x8080;
-    r[8] = n | 0x8000 | (0x9000UL << 46);
+    r[8] = strip_count | 0x8000 | (0x9000UL << 46);
     r[9] = 0x44;
     i = 0;
-    if (n > i) {
+    if (strip_count > i) {
         unsigned long t0, t1;
-        a = y * 8;
+        a = height * 8;
         t0 = (unsigned long)(0x8000 - a) << 16;
         t1 = (unsigned long)(a + 0x7FF0) << 16;
-        b = -(x * 8);
+        b = -(width * 8);
         lo = b + 0x8000;
         hi = b + 0x8200;
         q = p + 12;
@@ -407,8 +422,8 @@ void func_00392C48(s32 x, s32 y) {
             hi += 0x200;
             lo += 0x200;
             i++;
-        } while (i < n);
+        } while (i < strip_count);
     }
-    D_001DA050_00392C48 += n * 4 + 0x14;
+    D_001DA050_00392C48 += strip_count * 4 + 0x14;
 }
 /* localdecomp:end func_00392C48 */

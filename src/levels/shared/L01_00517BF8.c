@@ -24,31 +24,34 @@ extern s32 func_003E6DE8(S_513C08g *);
 extern S_513C08o *func_003E6378(s32, s32);
 extern void func_003F0B70(S_513C08o *, s32, s32);
 
-s32 func_L01_00517BF8(s32 a0, s32 a1, s32 a2, s32 a3, s32 a4, s32 a5) {
-    S_513C08g *g;
-    S_513C08g *x;
-    S_513C08o *o;
-    s32 ret = 0;
+/* Sets five option bits of a text block element (type D_L01_001DC210) from the flags: mask 4
+   from option_4, 8 from option_8, 16 from option_16, 32 from option_32 and 64 from option_64.
+   Returns 1 for such an element, else 0. */
+s32 func_L01_00517BF8(s32 element_id, s32 option_4, s32 option_32, s32 option_8, s32 option_16, s32 option_64) {
+    S_513C08g *manager;
+    S_513C08g *ready_manager;
+    S_513C08o *element;
+    s32 result = 0;
 
-    g = D_L01_001E15E0;
-    if (g->w4 != 0) {
-        x = g;
+    manager = D_L01_001E15E0;
+    if (manager->w4 != 0) {
+        ready_manager = manager;
     } else {
-        x = func_003E6C08();
+        ready_manager = func_003E6C08();
     }
-    o = func_003E6378(func_003E6DE8(x), a0);
-    if (o == 0 || o->vt->fn10(o, D_L01_001DC210) == 0) {
-        o = 0;
+    element = func_003E6378(func_003E6DE8(ready_manager), element_id);
+    if (element == 0 || element->vt->fn10(element, D_L01_001DC210) == 0) {
+        element = 0;
     }
-    if (o != 0) {
-        ret = 1;
-        func_003F0B70(o, 4, a1);
-        func_003F0B70(o, 8, a3);
-        func_003F0B70(o, 16, a4);
-        func_003F0B70(o, 32, a2);
-        func_003F0B70(o, 64, a5);
+    if (element != 0) {
+        result = 1;
+        func_003F0B70(element, 4, option_4);
+        func_003F0B70(element, 8, option_8);
+        func_003F0B70(element, 16, option_16);
+        func_003F0B70(element, 32, option_32);
+        func_003F0B70(element, 64, option_64);
     }
-    return ret;
+    return result;
 }
 /* localdecomp:end func_L01_00517BF8 */
 
@@ -82,23 +85,25 @@ extern int D_L01_001DC210;
 
 extern void func_003F0990(UnkObj513D28 *);
 
-int func_L01_00517D18(int id) {
-    UnkMgr513D28 *mgr;
-    UnkObj513D28 *obj;
-    UnkObj513D28 *cast;
-    int ret = 0;
+/* Restarts a text block element: resets the block's progress counters. Returns 1 for such an
+   element, else 0. */
+int func_L01_00517D18(int element_id) {
+    UnkMgr513D28 *manager;
+    UnkObj513D28 *element;
+    UnkObj513D28 *textbox;
+    int result = 0;
     if (((UnkMgr513D28 *)&D_L01_001E15E0)->w4 != 0) {
-        mgr = ((UnkMgr513D28 *)&D_L01_001E15E0);
+        manager = ((UnkMgr513D28 *)&D_L01_001E15E0);
     } else {
-        mgr = ((UnkMgr513D28 * (*)(UnkMgr513D28 *))func_003E6C08)(((UnkMgr513D28 *)&D_L01_001E15E0));
+        manager = ((UnkMgr513D28 * (*)(UnkMgr513D28 *))func_003E6C08)(((UnkMgr513D28 *)&D_L01_001E15E0));
     }
-    obj = ((UnkObj513D28 * (*)(void *, int))func_003E6378)(((void * (*)(UnkMgr513D28 *))func_003E6DE8)(mgr), id);
-    cast = (obj != 0 && obj->vtbl->isA(obj, D_L01_001DC210)) ? obj : 0;
-    if (cast != 0) {
-        func_003F0990(cast);
-        ret = 1;
+    element = ((UnkObj513D28 * (*)(void *, int))func_003E6378)(((void * (*)(UnkMgr513D28 *))func_003E6DE8)(manager), element_id);
+    textbox = (element != 0 && element->vtbl->isA(element, D_L01_001DC210)) ? element : 0;
+    if (textbox != 0) {
+        func_003F0990(textbox);
+        result = 1;
     }
-    return ret;
+    return result;
 }
 /* localdecomp:end func_L01_00517D18 */
 
@@ -114,26 +119,28 @@ extern void func_003F0B00(void *, f32);
 extern void func_003F0B20(void *, s32);
 extern void func_003F0B48(void *, s32);
 
-s32 func_L01_00517DB8(s32 a0, s32 a1, s32 a2, f32 f) {
-    S_00513DC8 *q = &(*(S_00513DC8 *)&D_L01_001E15E0);
-    void *base;
-    void *p;
-    s32 r = 0;
-    if (q->f4 != 0) {
-        base = q;
+/* Sets the timing of a text block element: a rate (scaled by 5/6) and two frame counts given in
+   60ths of a second, stored converted to 50ths. Returns 1 for such an element, else 0. */
+s32 func_L01_00517DB8(s32 element_id, s32 delay_a, s32 delay_b, f32 rate) {
+    S_00513DC8 *manager = &(*(S_00513DC8 *)&D_L01_001E15E0);
+    void *ready_manager;
+    void *element;
+    s32 result = 0;
+    if (manager->f4 != 0) {
+        ready_manager = manager;
     } else {
-        base = ((void * (*)())func_003E6C08)();
+        ready_manager = ((void * (*)())func_003E6C08)();
     }
-    p = (void *)((s32 (*)())func_003E6378)(((s32 (*)(void *))func_003E6DE8)(base), a0);
-    if (p == 0 || (*(s32 (**)(void *, s32))(*(u8 **)((u8 *)p + 8) + 0x10))(p, D_L01_001DC210) == 0) {
-        p = 0;
+    element = (void *)((s32 (*)())func_003E6378)(((s32 (*)(void *))func_003E6DE8)(ready_manager), element_id);
+    if (element == 0 || (*(s32 (**)(void *, s32))(*(u8 **)((u8 *)element + 8) + 0x10))(element, D_L01_001DC210) == 0) {
+        element = 0;
     }
-    if (p != 0) {
-        func_003F0B00(p, f);
-        r = 1;
-        func_003F0B20(p, a1);
-        func_003F0B48(p, a2);
+    if (element != 0) {
+        func_003F0B00(element, rate);
+        result = 1;
+        func_003F0B20(element, delay_a);
+        func_003F0B48(element, delay_b);
     }
-    return r;
+    return result;
 }
 /* localdecomp:end func_L01_00517DB8 */

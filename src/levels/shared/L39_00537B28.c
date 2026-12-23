@@ -182,6 +182,8 @@ extern void func_L01_0044BEC8(void *, s16 *);
 extern void func_003C2880(void *);
 extern void func_L01_004471A8(void *, f32);
 
+/* Reads a scrambled value of the player, using buf as work space: returns 0 when the byte at p
+   is 0, otherwise the word rebuilt from the table D_L39_004997E0. */
 static __inline__ u32 decode_00537B28(u8 *p, B_00537B28 *buf) {
     s32 n;
     s32 k;
@@ -204,6 +206,8 @@ static __inline__ u32 decode_00537B28(u8 *p, B_00537B28 *buf) {
     return buf->w[1];
 }
 
+/* Turns the shot's rotation toward the surface direction dir, at most rate radians per angle. d
+   and e are work vectors. */
 static __inline__ void face_00537B28(M_00537B28 *moby, vu0_v4 *d, vu0_v4 *e, vu0_v4 *dir, f32 rate) {
     f32 s;
     f32 c;
@@ -220,6 +224,8 @@ static __inline__ void face_00537B28(M_00537B28 *moby, vu0_v4 *d, vu0_v4 *e, vu0
     moby->fF4 = func_L39_00537908(moby->fF4, func_0038D160(e->z, e->x), rate);
 }
 
+/* Puts a stuck shot back into flight: stops its sound, sets the arming timer to 100 and clears
+   its vertical speed. */
 static __inline__ void detach_00537B28(M_00537B28 *moby, V_00537B28 *vars) {
     moby->b20 = 1;
     if (vars->i68 != -1) {
@@ -233,94 +239,100 @@ static __inline__ void detach_00537B28(M_00537B28 *moby, V_00537B28 *vars) {
     vars->vel.z = 0.0f;
 }
 
-static __inline__ R_00537B28 *row_00537B28(u8 *player, s32 mode) {
+/* Returns the weapon table entry for item item_id of the player, or the upgraded entry it links
+   to when the player has the upgrade. */
+static __inline__ R_00537B28 *row_00537B28(u8 *player, s32 item_id) {
     R_00537B28 *e;
 
-    if (func_L39_00648AE0(player, mode)) {
-        e = &D_L39_0049C890[((R_00537B28 *)((u8 *)D_L39_0049C890 + (mode << 7)))->b21];
+    if (func_L39_00648AE0(player, item_id)) {
+        e = &D_L39_0049C890[((R_00537B28 *)((u8 *)D_L39_0049C890 + (item_id << 7)))->b21];
     } else {
-        e = (R_00537B28 *)((u8 *)D_L39_0049C890 + (mode << 7));
+        e = (R_00537B28 *)((u8 *)D_L39_0049C890 + (item_id << 7));
     }
     return e;
 }
 
+/* Per-tick update of a shot (class 0x1099, probably a mine). Shots not lobbed by a vehicle or
+   turret go to func_L39_00539398. A lobbed one falls under gravity, damages what it hits, sinks
+   in water, bounces or sticks, homes on a target, and finally explodes with particles and is
+   removed. */
 void func_L39_00537B28(M_00537B28 *moby) {
-    V_00537B28 *vars;
+    V_00537B28 *pvars;
 
-    vars = moby->vars;
-    if (vars->b51 == 0) {
+    pvars = moby->vars;
+    if (pvars->b51 == 0) {
         func_L39_00539398(moby);
         return;
     }
     {
     u8 *player;
-    u8 *grab;
+    u8 *moving_surface;
     vu0_v4 v10 = { 0.0f, 0.0f, 0.040000003f, 0.0f };
-    vu0_v4 saved;
+    vu0_v4 prev_pos;
     vu0_v4 v30 = { 0.0f, 0.0f, 1.0f, 0.0f };
-    A_00537B28 args;
+    A_00537B28 damage;
     vu0_v4 t70;
     vu0_v4 t80;
     vu0_v4 t90;
     vu0_v4 tA0;
-    A_00537B28 hb;
-    f32 dist;
-    f32 rate;
+    A_00537B28 homing_damage;
+    f32 player_dist;
+    f32 turn_rate;
 
-    grab = 0;
-    if (vars->h7C >= 8) {
+    moving_surface = 0;
+    if (pvars->h7C >= 8) {
         func_003C2880(moby);
         return;
     }
-    player = D_L39_0024CE20[(s16)vars->h7C];
+    player = D_L39_0024CE20[(s16)pvars->h7C];
     moby->h34 &= ~0x100;
-    saved = moby->pos;
-    if (!(moby->b20 & 4) && vars->b51 != 0) {
-        vec_add_ab(&moby->pos, &moby->pos, &vars->vel);
-        vars->vel.z -= D_L39_0024AECC;
+    prev_pos = moby->pos;
+    if (!(moby->b20 & 4) && pvars->b51 != 0) {
+        vec_add_ab(&moby->pos, &moby->pos, &pvars->vel);
+        pvars->vel.z -= D_L39_0024AECC;
     }
-    args.p10 = moby;
-    args.i14 = 0x1030001;
-    if (vars->b51 != 0) {
-        args.f1C = D_L39_0024AD94;
+    damage.p10 = moby;
+    damage.i14 = 0x1030001;
+    if (pvars->b51 != 0) {
+        damage.f1C = D_L39_0024AD94;
     } else {
-        args.f1C = row_00537B28(player, 6)->f30;
+        damage.f1C = row_00537B28(player, 6)->f30;
     }
-    args.i20 = 1;
-    *(vu0_q *)&args.v0 = *(vu0_q *)&vars->vel;
-    func_0038CFB8(&args, &args, 1.0f);
-    args.v0.w = 5627.9248f;
-    args.b18 = 2;
-    args.b19 = 3;
-    args.h1A = *(u16 *)&moby->hAA;
-    args.v0.z = 1.0f;
-    if (vars->b51 != 0) {
-        args.i28 = vars->i74;
+    damage.i20 = 1;
+    *(vu0_q *)&damage.v0 = *(vu0_q *)&pvars->vel;
+    func_0038CFB8(&damage, &damage, 1.0f);
+    damage.v0.w = 5627.9248f;
+    damage.b18 = 2;
+    damage.b19 = 3;
+    damage.h1A = *(u16 *)&moby->hAA;
+    damage.v0.z = 1.0f;
+    if (pvars->b51 != 0) {
+        damage.i28 = pvars->i74;
     }
 
-    if (!(moby->b20 & 4) && func_003D3CB0((f32 *)&saved, (u8 *)&moby->pos, 0x10, (u8 *)moby, 0)) {
-        if (moby->iB8 == (s32)D_L39_0025F740.p18 && vars->b51 != 0) {
+    if (!(moby->b20 & 4) && func_003D3CB0((f32 *)&prev_pos, (u8 *)&moby->pos, 0x10, (u8 *)moby, 0)) {
+        if (moby->iB8 == (s32)D_L39_0025F740.p18 && pvars->b51 != 0) {
             return;
         }
         if (func_L39_00539268_00537B28(*(s32 *)(player + 0x2548), D_L39_0025F740.p18, 0)) {
-            func_L01_00446978(D_L39_0025F740.p18, &args);
+            func_L01_00446978(D_L39_0025F740.p18, &damage);
         }
-        if (vars->b51 != 0) {
+        if (pvars->b51 != 0) {
             moby->bBC = 1;
             *(vu0_q *)&moby->pos = *(vu0_q *)&D_L39_0025F740.v20;
-            func_L01_0040E790((f32 *)&v10, (f32 *)vars, (f32 *)&D_L39_0025F740.v40);
+            func_L01_0040E790((f32 *)&v10, (f32 *)pvars, (f32 *)&D_L39_0025F740.v40);
             func_0038CF68(&v10, &v10, 0.040000003f);
             func_0038CF68(&v30, &D_L39_0025F740.v40, 1.0f);
         }
-        if (vars->b50 == 0 && func_003D5630() == 0 && vars->vel.z < 0.0f) {
+        if (pvars->b50 == 0 && func_003D5630() == 0 && pvars->vel.z < 0.0f) {
             u8 *fx;
             s32 i;
             s32 n;
 
             func_L01_004C67A0(D_L39_0024CAF0, D_L39_0024CAF8, 1, moby->pos.x, moby->pos.y, 0.5f, -0.35f);
-            qzero(&vars->vel);
-            vars->b50 = 1;
-            vars->vel.z = -0.030000001f;
+            qzero(&pvars->vel);
+            pvars->b50 = 1;
+            pvars->vel.z = -0.030000001f;
             t70.x = moby->pos.x;
             t70.y = moby->pos.y;
             t70.z = D_L39_0025F740.v20.z;
@@ -337,7 +349,7 @@ void func_L39_00537B28(M_00537B28 *moby) {
                 n = func_L39_005B43C8(0x5A, 0x78);
                 func_L01_00468A68(&t70, &t80, func_L39_005B4398(2), n);
             }
-        } else if (vars->b50 != 0 || func_003D5630() != 0) {
+        } else if (pvars->b50 != 0 || func_003D5630() != 0) {
             if (D_L39_0025F740.p18 != 0
                 && func_L39_00539268_00537B28(*(s32 *)(player + 0x2548), D_L39_0025F740.p18, 0)
                 && D_L39_0025F740.p18->hAA != moby->hAA
@@ -351,53 +363,53 @@ void func_L39_00537B28(M_00537B28 *moby) {
                 }
             } else if (D_L39_0025F740.p18 != 0 && D_L39_0025F740.p18->hAA == moby->hAA) {
                 vec_sub_ba(&D_L39_0025F740.v40, &moby->pos, &D_L39_0025F740.p18->pos);
-                if (vars->vel.z < -0.19600002f) {
+                if (pvars->vel.z < -0.19600002f) {
                     moby->bBC = 1;
                     *(vu0_q *)&moby->pos = *(vu0_q *)&D_L39_0025F740.v20;
-                    func_L01_0040E790((f32 *)&v10, (f32 *)vars, (f32 *)&D_L39_0025F740.v40);
+                    func_L01_0040E790((f32 *)&v10, (f32 *)pvars, (f32 *)&D_L39_0025F740.v40);
                     func_0038CF68(&v10, &v10, 0.040000003f);
                     func_0038CF68(&v30, &D_L39_0025F740.v40, 1.0f);
                 } else {
                     *(vu0_q *)&moby->pos = *(vu0_q *)&D_L39_0025F740.v20;
                     func_0038CF68(&t70, &D_L39_0025F740.v40, 0.0038800002f);
-                    rate = 0.05235988f;
+                    turn_rate = 0.05235988f;
                     vec_add_ba(&moby->pos, &moby->pos, &t70);
-                    func_L01_0040E790((f32 *)vars, (f32 *)vars, (f32 *)&D_L39_0025F740.v40);
-                    func_0038CE20((f32 *)vars, vars, 0.4f);
+                    func_L01_0040E790((f32 *)pvars, (f32 *)pvars, (f32 *)&D_L39_0025F740.v40);
+                    func_0038CE20((f32 *)pvars, pvars, 0.4f);
                     func_0038CF68(&t70, &D_L39_0025F740.v40, 1.0f);
                     func_0038CE68(&t70, &v30);
-                    face_00537B28(moby, &t80, &t90, &D_L39_0025F740.v40, rate);
+                    face_00537B28(moby, &t80, &t90, &D_L39_0025F740.v40, turn_rate);
                 }
             } else if ((D_L39_0025F740.p18 != 0 && player != 0
                         && D_L39_0025F740.p18 != *(M_00537B28 **)(player + 0x2524)
                         && D_L39_0025F740.p18 != (M_00537B28 *)moby->iB8)
                        || D_L39_0025F740.i1C > 0) {
-                if (vars->b50 != 0 || func_003D5630() == 0 || vars->vel.z < -0.19600002f) {
+                if (pvars->b50 != 0 || func_003D5630() == 0 || pvars->vel.z < -0.19600002f) {
                     moby->bBC = 1;
                     *(vu0_q *)&moby->pos = *(vu0_q *)&D_L39_0025F740.v20;
-                    func_L01_0040E790((f32 *)&v10, (f32 *)vars, (f32 *)&D_L39_0025F740.v40);
+                    func_L01_0040E790((f32 *)&v10, (f32 *)pvars, (f32 *)&D_L39_0025F740.v40);
                     func_0038CF68(&v10, &v10, 0.040000003f);
                     func_0038CF68(&v30, &D_L39_0025F740.v40, 1.0f);
                 } else {
                     if (D_L39_0025F740.p18 != 0) {
-                        grab = func_003C4D58(D_L39_0025F740.p18);
+                        moving_surface = func_003C4D58(D_L39_0025F740.p18);
                     }
                     *(vu0_q *)&moby->pos = *(vu0_q *)&D_L39_0025F740.v20;
                     func_0038CF68(&t70, &D_L39_0025F740.v40, 0.0038800002f);
                     vec_add_ba(&moby->pos, &moby->pos, &t70);
-                    *(vu0_q *)&tA0 = *(vu0_q *)&vars->vel;
-                    func_L01_0040E790((f32 *)vars, (f32 *)vars, (f32 *)&D_L39_0025F740.v40);
-                    func_0038CE20((f32 *)vars, vars, 0.6f);
-                    vars->vel.z *= 0.5f;
-                    if (vars->f6C == 0.0f) {
+                    *(vu0_q *)&tA0 = *(vu0_q *)&pvars->vel;
+                    func_L01_0040E790((f32 *)pvars, (f32 *)pvars, (f32 *)&D_L39_0025F740.v40);
+                    func_0038CE20((f32 *)pvars, pvars, 0.6f);
+                    pvars->vel.z *= 0.5f;
+                    if (pvars->f6C == 0.0f) {
                         f32 a;
-                        vars->f6C = fabs_asm(tA0.z) * 2.0f;
+                        pvars->f6C = fabs_asm(tA0.z) * 2.0f;
                         a = -2.3561945f;
                         if (0.0f < tA0.z) {
                             a = 0.7853982f;
                         }
-                        vars->f70 = a;
-                        vars->i74 = D_L39_0024112C;
+                        pvars->f70 = a;
+                        pvars->i74 = D_L39_0024112C;
                     }
                     func_0038CF68(&t70, &D_L39_0025F740.v40, 1.0f);
                     if (func_0038CE68(&t70, &v30) > 0.707f && tA0.z < 0.0f) {
@@ -405,22 +417,22 @@ void func_L39_00537B28(M_00537B28 *moby) {
                         if (moby->pos.z < h) {
                             moby->pos.z = h;
                         }
-                        vars->vel.z = -vars->vel.z;
-                        if (func_0038CEA8(vars) < 0.010000001f || grab != 0) {
-                            qzero(&vars->vel);
+                        pvars->vel.z = -pvars->vel.z;
+                        if (func_0038CEA8(pvars) < 0.010000001f || moving_surface != 0) {
+                            qzero(&pvars->vel);
                             moby->b20 |= 4;
                             if (moby->b43 != 2) {
                                 func_003C3A10(moby, 2, 0, 10);
                             }
                             moby->i98 = *(s32 *)(moby->cls + 0x10);
                             moby->i9C = 0;
-                            if (D_L39_0025F740.p18 != 0 && grab != 0) {
-                                vars->p4C = D_L39_0025F740.p18;
+                            if (D_L39_0025F740.p18 != 0 && moving_surface != 0) {
+                                pvars->p4C = D_L39_0025F740.p18;
                             }
                         }
                     }
-                    rate = 0.05235988f;
-                    face_00537B28(moby, &t80, &t90, &D_L39_0025F740.v40, rate);
+                    turn_rate = 0.05235988f;
+                    face_00537B28(moby, &t80, &t90, &D_L39_0025F740.v40, turn_rate);
                 }
             }
         }
@@ -430,36 +442,36 @@ void func_L39_00537B28(M_00537B28 *moby) {
 
         func_003C4138(moby->v2C, *(f32 *)(moby->cls + 0x24) * 1.25f, *(f32 *)(moby->cls + 0x24) * 0.05f);
         h = func_003C3D30(&moby->pos, 0, 0, 0.5f);
-        if (vars->p4C != 0) {
-            M_00537B28 *o = vars->p4C;
-            if (o->b20 == 0xFE || vars->p4C->b20 == 0xFD) {
+        if (pvars->p4C != 0) {
+            M_00537B28 *o = pvars->p4C;
+            if (o->b20 == 0xFE || pvars->p4C->b20 == 0xFD) {
                 moby->bBC = 1;
-                vars->p4C = 0;
+                pvars->p4C = 0;
             } else if (D_L39_0025F740.p18 != 0) {
-                grab = func_003C4D58(D_L39_0025F740.p18);
-                if (grab != 0) {
-                    func_L01_0044C638(moby, vars->p4C, &moby->pos, &moby->fF0, &moby->pos, &moby->fF0);
+                moving_surface = func_003C4D58(D_L39_0025F740.p18);
+                if (moving_surface != 0) {
+                    func_L01_0044C638(moby, pvars->p4C, &moby->pos, &moby->fF0, &moby->pos, &moby->fF0);
                 }
             }
-            if (grab == 0) {
-                detach_00537B28(moby, vars);
-                vars->p4C = 0;
+            if (moving_surface == 0) {
+                detach_00537B28(moby, pvars);
+                pvars->p4C = 0;
             }
         } else if (!(moby->b20 & 0x10)) {
             if (moby->pos.z - h < 0.016f) {
                 moby->pos.z = h;
-                vars->h34 = 0;
+                pvars->h34 = 0;
                 if (D_L39_0025F740.p18 != 0 && func_003C4D58(D_L39_0025F740.p18) != 0) {
-                    vars->p4C = D_L39_0025F740.p18;
+                    pvars->p4C = D_L39_0025F740.p18;
                 }
             } else {
-                detach_00537B28(moby, vars);
+                detach_00537B28(moby, pvars);
             }
         }
 
         flag = 0;
-        if (vars->p54 != 0) {
-            u8 *r = (u8 *)func_L39_0061D7B0(vars->p54);
+        if (pvars->p54 != 0) {
+            u8 *r = (u8 *)func_L39_0061D7B0(pvars->p54);
             u8 *q = 0;
             if (r != 0 && (r[3] & 0xF) == 0) {
                 q = r;
@@ -471,38 +483,38 @@ void func_L39_00537B28(M_00537B28 *moby) {
                 }
             }
         }
-        if (vars->p54 == 0 || vars->p54->b20 == 0xFE || vars->p54->b20 == 0xFD || flag != 0
-            || !(vars->p54->h34 & 0x1000)) {
+        if (pvars->p54 == 0 || pvars->p54->b20 == 0xFE || pvars->p54->b20 == 0xFD || flag != 0
+            || !(pvars->p54->h34 & 0x1000)) {
             if (moby->b20 & 0x10) {
-                detach_00537B28(moby, vars);
-                vars->p54 = 0;
+                detach_00537B28(moby, pvars);
+                pvars->p54 = 0;
             }
         }
-        if (vars->p54 != 0 && (moby->b20 & 0x10)) {
+        if (pvars->p54 != 0 && (moby->b20 & 0x10)) {
             R_00537B28 *row;
 
             *(vu0_q *)&t80 = *(vu0_q *)&moby->pos;
-            if (func_L39_005F2FA0(moby, vars->i68) == 0) {
-                vars->i68 = func_L39_005F33E0(1, 4, moby);
+            if (func_L39_005F2FA0(moby, pvars->i68) == 0) {
+                pvars->i68 = func_L39_005F33E0(1, 4, moby);
             }
-            vars->f40 += 0.0032000002f;
-            if (vars->f40 > 0.16000001f) {
-                vars->f40 = 0.16000001f;
+            pvars->f40 += 0.0032000002f;
+            if (pvars->f40 > 0.16000001f) {
+                pvars->f40 = 0.16000001f;
             }
-            if (vars->h52 == 1) {
+            if (pvars->h52 == 1) {
                 moby->pos.z += 0.060000002f;
-                if (func_0038CAD0(&vars->i48)) {
-                    vars->i48 = 6;
-                    vars->h52 = 2;
+                if (func_0038CAD0(&pvars->i48)) {
+                    pvars->i48 = 6;
+                    pvars->h52 = 2;
                 }
-            } else if (vars->h52 == 2) {
+            } else if (pvars->h52 == 2) {
                 moby->pos.z -= 0.060000002f;
-                if (func_0038CAD0(&vars->i48)) {
-                    vars->h52 = 0;
+                if (func_0038CAD0(&pvars->i48)) {
+                    pvars->h52 = 0;
                 }
             }
-            vec_sub_ba(&t70, &vars->p54->pos, &moby->pos);
-            func_0038CF68(&t70, &t70, vars->f40);
+            vec_sub_ba(&t70, &pvars->p54->pos, &moby->pos);
+            func_0038CF68(&t70, &t70, pvars->f40);
             vec_add_ab(&moby->pos, &moby->pos, &t70);
             if (player != 0 ? func_L39_00648AE0(player, 6) : func_L39_00648AE0(func_L39_0061BF38(0), 6)) {
                 row = D_L39_0049C890 + D_L39_0049C890[6].b21;
@@ -510,13 +522,13 @@ void func_L39_00537B28(M_00537B28 *moby) {
                 row = D_L39_0049C890;
                 row += 6;
             }
-            func_L01_00446760(&hb, moby, 0x30001, row->f30, &t70);
-            if (vars->b51 != 0) {
-                hb.b19 = 3;
+            func_L01_00446760(&homing_damage, moby, 0x30001, row->f30, &t70);
+            if (pvars->b51 != 0) {
+                homing_damage.b19 = 3;
             }
             *(vu0_q *)&t90 = *(vu0_q *)&moby->pos;
             t90.z += 0.35f;
-            if (func_003D4D00(&t90, 0x10, moby, &hb, 0.35f) && D_L39_0025F740.p18 != 0
+            if (func_003D4D00(&t90, 0x10, moby, &homing_damage, 0.35f) && D_L39_0025F740.p18 != 0
                 && (D_L39_0025F740.p18->h34 & 0x1000)
                 && D_L39_0025F740.p18->hAA != 0x363 && D_L39_0025F740.p18->hAA != 0x1099
                 && D_L39_0025F740.p18->hAA != 0x458 && D_L39_0025F740.p18->hAA != 0x365
@@ -529,32 +541,32 @@ void func_L39_00537B28(M_00537B28 *moby) {
                 vec_sub_ba(&tA0, &D_L39_0025F740.v30, &t90);
                 vec_add_ba(&moby->pos, &moby->pos, &tA0);
             }
-            if (func_0038CAD0(&vars->i58)) {
+            if (func_0038CAD0(&pvars->i58)) {
                 moby->bBC = 1;
             }
         }
-        func_L01_0044EBA0(moby, vars->v60, vars->v64, 0.5235988f, 0.010471976f, 0.0059341197f);
+        func_L01_0044EBA0(moby, pvars->v60, pvars->v64, 0.5235988f, 0.010471976f, 0.0059341197f);
         if (moby->b20 & 4) {
-            vec_sub_ba(&t80, &moby->pos, &saved);
+            vec_sub_ba(&t80, &moby->pos, &prev_pos);
             *(vu0_q *)&t70 = *(vu0_q *)&t80;
-            *(vu0_q *)&vars->vel = *(vu0_q *)&t70;
+            *(vu0_q *)&pvars->vel = *(vu0_q *)&t70;
         }
     }
     if (moby->bBC != 0 && player != 0) {
-        dist = func_0038CF38(&moby->pos, player + 0x23A0);
-        if (vars->b50 == 0) {
+        player_dist = func_0038CF38(&moby->pos, player + 0x23A0);
+        if (pvars->b50 == 0) {
             s32 r;
             R_00537B28 *row;
             f32 f;
 
-            r = func_003D4D00(&moby->pos, 0x10, moby, 0, vars->b51 != 0 ? D_L39_0024AD98 : 2.0f);
+            r = func_003D4D00(&moby->pos, 0x10, moby, 0, pvars->b51 != 0 ? D_L39_0024AD98 : 2.0f);
             row = row_00537B28(player, 6);
             f = row->f30;
             *(vu0_q *)&t70 = *(vu0_q *)&moby->pos;
-            func_L01_00447718(moby, &t70, D_L39_002637C0, r, vars->b51 != 0 ? moby->iB8 : 0, 0x1010001, 4, 3, -1,
-                              vars->b51 != 0 ? D_L39_0024AD94 : f, 0.25f, 1.5f);
+            func_L01_00447718(moby, &t70, D_L39_002637C0, r, pvars->b51 != 0 ? moby->iB8 : 0, 0x1010001, 4, 3, -1,
+                              pvars->b51 != 0 ? D_L39_0024AD94 : f, 0.25f, 1.5f);
         }
-        if (vars->b50 != 0) {
+        if (pvars->b50 != 0) {
             f32 gz;
             s32 i;
             s32 j;
@@ -617,15 +629,15 @@ void func_L39_00537B28(M_00537B28 *moby) {
                 func_L39_005C7B40(&t80, &t90, ca, cb, life, n, 1, *D_L39_00296818[11], -1, 0);
             }
         } else {
-            func_L32_003B8498(&moby->pos, vars->b51 != 0 ? D_L39_0024AD9C : 1.0f, 2.0f, 1.0f, 0, 1.4f, 0x7F, 0x30,
+            func_L32_003B8498(&moby->pos, pvars->b51 != 0 ? D_L39_0024AD9C : 1.0f, 2.0f, 1.0f, 0, 1.4f, 0x7F, 0x30,
                               D_L39_0024ADA0, D_L39_0024ADA4, 0);
         }
         moby->bBC = 0;
         func_L39_005F33E0(2, 0, moby);
         if (player != 0 && player[0x1A14] != 0) {
             E_00537B28 *e = &D_L39_0024DE80[player[0x24C9]];
-            if (dist < 8.0f) {
-                e->f20 = 0.55f - dist * 0.0225f;
+            if (player_dist < 8.0f) {
+                e->f20 = 0.55f - player_dist * 0.0225f;
             } else {
                 e->f20 = 0.100000024f;
             }

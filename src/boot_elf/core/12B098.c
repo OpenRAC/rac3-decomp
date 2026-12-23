@@ -62,8 +62,10 @@ extern u8 D_0013F980[];
 extern u8 D_001513F8[];
 extern s32 func_00122A10(void *);
 extern s32 func_0011FC78(s32);
-s32 func_0012B098(s32 mode) {
-    if (mode == 0) {
+/* Waits for or polls the current disc command. With mode 0 it blocks until the command and its
+   RPC have finished and returns 0; otherwise it returns 1 if still busy and 0 if not. */
+s32 func_0012B098(s32 poll) {
+    if (poll == 0) {
         if (D_0013F910 > 0) {
             func_00121760(D_001513F8);
         }

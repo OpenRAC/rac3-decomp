@@ -30,7 +30,10 @@ extern void func_003E8630(s32, s32);
 extern void func_003E8348(s32, s32);
 extern void func_003E6FF0(s32, s32);
 
-void func_L39_005E0510(s32 arg0) {
+/* Start callback of the multiplayer radar: creates its frame models, eight blips, the two team
+   bars and their labels and the other elements around them, and places them for the number of
+   players. */
+void func_L39_005E0510(s32 screen) {
     s32 i;
     do { s32 idx = func_L01_00517688(); s32 v = 1; D_L39_00243970[idx] = v; func_L01_004D2110(1, v); } while (0);
     func_003B5060(0x30000);
@@ -150,7 +153,7 @@ void func_L39_005E0510(s32 arg0) {
         func_003E8630(0x30000, i);
     }
     func_003E8348(0x15, 0x30000);
-    func_003E6FF0(arg0, 1);
+    func_003E6FF0(screen, 1);
     func_L01_004D2110(0);
 }
 /* localdecomp:end func_L39_005E0510 */

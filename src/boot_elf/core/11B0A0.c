@@ -303,14 +303,16 @@ typedef union {
 /* localdecomp:start func_0011B0A0 */
 extern s32 func_0011F4F0();
 extern s32 D_1D48C0[];
-s32 func_0011B0A0(s32 *p, s32 a) {
-    s32 ret;
+/* Moves the end of the heap by incr bytes and returns the previous end, or -1. On failure copies
+   any error number into reent. */
+s32 func_0011B0A0(s32 *reent, s32 incr) {
+    s32 result;
     D_1D48C0[0] = 0;
-    ret = func_0011F4F0(a);
-    if (ret == -1 && D_1D48C0[0] != 0) {
-        *p = D_1D48C0[0];
+    result = func_0011F4F0(incr);
+    if (result == -1 && D_1D48C0[0] != 0) {
+        *reent = D_1D48C0[0];
     }
-    return ret;
+    return result;
 }
 /* localdecomp:end func_0011B0A0 */
 
@@ -321,19 +323,21 @@ typedef struct {
 } R_11B0F8;
 extern void *func_001197E0();
 
-s32 func_0011B0F8(R_11B0F8 *r)
+/* Allocates reent's table of 32 signal handlers, all cleared, if it has none. Returns 0, or -1
+   if the allocation fails. */
+s32 func_0011B0F8(R_11B0F8 *reent)
 {
     s32 i;
-    u32 *p;
+    u32 *slot;
 
-    if (r->freelist == 0) {
-        r->freelist = func_001197E0(r, 0x80);
-        if (r->freelist == 0) {
+    if (reent->freelist == 0) {
+        reent->freelist = func_001197E0(reent, 0x80);
+        if (reent->freelist == 0) {
             return -1;
         }
-        p = r->freelist + 31;
+        slot = reent->freelist + 31;
         for (i = 31; i >= 0; i--) {
-            *p-- = 0;
+            *slot-- = 0;
         }
     }
     return 0;
@@ -350,9 +354,11 @@ typedef struct {
 extern s32 func_0011B0F8();
 extern s32 func_0011B2D0(void *);
 extern s32 func_0011B270(s32 *, s32, s32);
-s32 func_0011B168(void *p, s32 sig) {
-    Reent_11B168 *reent = p;
-    SigFn_11B168 func;
+/* Delivers signal sig. A handler of 0 sends the signal to the process, 1 ignores it, -1 is an
+   error, and any other handler is reset and then called. Returns non-zero on error. */
+s32 func_0011B168(void *reent_ptr, s32 sig) {
+    Reent_11B168 *reent = reent_ptr;
+    SigFn_11B168 handler;
     if (sig < 0 || sig >= 32) {
         reent->err = 22;
         return -1;
@@ -362,17 +368,17 @@ s32 func_0011B168(void *p, s32 sig) {
             return -1;
         }
     }
-    func = reent->sig_func[sig];
-    if (func == (SigFn_11B168)0) {
+    handler = reent->sig_func[sig];
+    if (handler == (SigFn_11B168)0) {
         return func_0011B270((s32 *)reent, func_0011B2D0(reent), sig);
-    } else if (func == (SigFn_11B168)1) {
+    } else if (handler == (SigFn_11B168)1) {
         return 0;
-    } else if (func == (SigFn_11B168)-1) {
+    } else if (handler == (SigFn_11B168)-1) {
         reent->err = 22;
         return 1;
     } else {
         reent->sig_func[sig] = (SigFn_11B168)0;
-        func(sig);
+        handler(sig);
         return 0;
     }
 }
@@ -380,8 +386,9 @@ s32 func_0011B168(void *p, s32 sig) {
 
 /* localdecomp:start func_0011B240 */
 extern s32 func_0011B168(void *, s32);
-void func_0011B240(s32 a) {
-    func_0011B168(D_0013D770[0], a);
+/* Raises signal sig in the current reentrancy structure. */
+void func_0011B240(s32 sig) {
+    func_0011B168(D_0013D770[0], sig);
 }
 /* localdecomp:end func_0011B240 */
 
@@ -390,20 +397,23 @@ LINKER_REMNANT("asm/boot_elf/remnants", func_0011B260);
 /* localdecomp:start func_0011B270 */
 extern s32 func_0011F5C8(s32, s32);
 extern s32 D_1D48C0[];
-s32 func_0011B270(s32 *p, s32 a, s32 b) {
-    s32 ret;
+/* Sends signal sig to process pid. If the call fails and sets an error number, copies it into
+   reent. */
+s32 func_0011B270(s32 *reent, s32 pid, s32 sig) {
+    s32 result;
     D_1D48C0[0] = 0;
-    ret = func_0011F5C8(a, b);
-    if (ret == -1 && D_1D48C0[0] != 0) {
-        *p = D_1D48C0[0];
+    result = func_0011F5C8(pid, sig);
+    if (result == -1 && D_1D48C0[0] != 0) {
+        *reent = D_1D48C0[0];
     }
-    return ret;
+    return result;
 }
 /* localdecomp:end func_0011B270 */
 
 /* localdecomp:start func_0011B2D0 */
 extern s32 func_0011F5C0(void);
-s32 func_0011B2D0(void *ptr)
+/* Returns the current process id. The argument is unused. */
+s32 func_0011B2D0(void *reent)
 {
     return func_0011F5C0();
 }

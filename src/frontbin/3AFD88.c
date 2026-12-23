@@ -15,6 +15,8 @@ extern void func_003AFD88(void);
 extern void func_0011ECD0(s32 parameter);
 
 // Signature must be void to eliminate the implicit return zero instruction (0x102d)
+/* Calls func_0011ECD0 with 1; the movie loops do this between steps, probably to let other
+   threads run. */
 void func_003AFD88(void) {
     // Calling this function with 1 triggers the 'li $a0, 1' optimization pass, 
     // which naturally slides directly into the jal branch delay slot at offset c:
@@ -26,6 +28,8 @@ void func_003AFD88(void) {
 extern s32 func_003B03A8();
 extern s32 D_001DA0B8[];
 
+/* Calls func_003B03A8 on the movie's audio decoder, which reports whether enough audio is
+   preloaded. */
 void func_003AFDA8(void) {
     func_003B03A8(D_001DA0B8[0]);
 }

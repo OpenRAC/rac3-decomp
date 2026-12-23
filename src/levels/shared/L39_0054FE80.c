@@ -46,8 +46,11 @@ typedef struct {
     f32 v[4];
 } __attribute__((aligned(16))) Vec4;
 
+/* Draws the weapon scope overlay: with one local player it hands over to flux_scope_draw with
+   the same point and four floats, and otherwise draws texture 0x46 mirrored into the four
+   quarters of the screen. The second argument is unused. */
 void func_L39_0054FE80(Vec4 *pos, s32 unused, f32 x, f32 y, f32 z, f32 w) {
-    long tex;
+    long tex0;
 
     if (*D_L39_00241120 == 1) {
         func_L01_00346668(pos->v, x, y, z, w);
@@ -63,11 +66,11 @@ void func_L39_0054FE80(Vec4 *pos, s32 unused, f32 x, f32 y, f32 z, f32 w) {
         func_003A9440(0x42, (long)D_L39_0024B0F4_0054FE80 | ((long)D_L39_0024B0F8_0054FE80 << 2) | ((long)D_L39_0024B0FC_0054FE80 << 4) |
                                 ((long)D_L39_0024B100_0054FE80 << 6) | 0x8000000000L);
         func_003D1030();
-        tex = func_L39_00589890(D_L39_0024B0E8);
-        func_0038B4D0(0, 0, (s32)(D_L39_00240300 * 0.5f), (s32)(D_L39_00240304 * 0.5f), 0, 0, 0xFF, 0xFF, D_L39_0024B0EC, tex);
-        func_0038B4D0(D_L39_00240300, 0, -(s32)(D_L39_00240300 * 0.5f), (s32)(D_L39_00240304 * 0.5f), 0, 0, 0xFF, 0xFF, D_L39_0024B0EC, tex);
-        func_0038B4D0(0, D_L39_00240304, (s32)(D_L39_00240300 * 0.5f), -(s32)(D_L39_00240304 * 0.5f), 0, 0, 0xFF, 0xFF, D_L39_0024B0EC, tex);
-        func_0038B4D0(D_L39_00240300, D_L39_00240304, -(s32)(D_L39_00240300 * 0.5f), -(s32)(D_L39_00240304 * 0.5f), 0, 0, 0xFF, 0xFF, D_L39_0024B0EC, tex);
+        tex0 = func_L39_00589890(D_L39_0024B0E8);
+        func_0038B4D0(0, 0, (s32)(D_L39_00240300 * 0.5f), (s32)(D_L39_00240304 * 0.5f), 0, 0, 0xFF, 0xFF, D_L39_0024B0EC, tex0);
+        func_0038B4D0(D_L39_00240300, 0, -(s32)(D_L39_00240300 * 0.5f), (s32)(D_L39_00240304 * 0.5f), 0, 0, 0xFF, 0xFF, D_L39_0024B0EC, tex0);
+        func_0038B4D0(0, D_L39_00240304, (s32)(D_L39_00240300 * 0.5f), -(s32)(D_L39_00240304 * 0.5f), 0, 0, 0xFF, 0xFF, D_L39_0024B0EC, tex0);
+        func_0038B4D0(D_L39_00240300, D_L39_00240304, -(s32)(D_L39_00240300 * 0.5f), -(s32)(D_L39_00240304 * 0.5f), 0, 0, 0xFF, 0xFF, D_L39_0024B0EC, tex0);
         func_003A9440(0x42, (long)D_L39_0024B0F4_0054FE80 | ((long)D_L39_0024B0F8_0054FE80 << 2) | ((long)D_L39_0024B0FC_0054FE80 << 4) |
                                 ((long)D_L39_0024B100_0054FE80 << 6) | 0x8000000000L);
         func_003A9440(0x42, (long)D_L39_0024B104_0054FE80 | ((long)D_L39_0024B108_0054FE80 << 2) | ((long)D_L39_0024B10C_0054FE80 << 4) |
@@ -95,7 +98,7 @@ typedef struct {
     u8 flags;
     u8 kind;
     s32 w4;
-    u32 color;
+    u32 target_uid;
     V3_00550358 pos;
     V3_00550358 dir;
 } Out_00550358;
@@ -144,22 +147,26 @@ extern f32 func_0038CE68(void *, void *);
 extern void func_003C2F58(void *, s32, void *);
 extern u32 *func_L39_0061D7B0(s32);
 
-void func_L39_00550358(Obj_00550358 *a0, Out_00550358 *a1) {
-    H_00550358 *h;
-    G_00550358 *g;
-    V4_00550358 pos;
+/* Fills a shot message of kind 8: the target UID (all ones for none), the start position and the
+   aim direction of the shooter's shot. When the decoded hero byte is not 0x1D the position comes
+   from the hero's vectors at +0x1180, +0x11A0 and +0x11C0 and flag 0x80 is set; otherwise it is
+   point 0 of the moby. */
+void func_L39_00550358(Obj_00550358 *moby, Out_00550358 *msg) {
+    H_00550358 *pvars;
+    G_00550358 *hero;
+    V4_00550358 start;
     V4_00550358 tmp;
     s32 x;
-    V3_00550358 *pp;
+    V3_00550358 *out_pos;
 
-    h = a0->h;
-    a1->color = 0xFFFFFFFF;
-    a1->w4 = -1;
-    a1->flags |= 0x40;
-    if (a1->kind != 8)
+    pvars = moby->h;
+    msg->target_uid = 0xFFFFFFFF;
+    msg->w4 = -1;
+    msg->flags |= 0x40;
+    if (msg->kind != 8)
         return;
-    if (h->g != 0 && ({
-            u8 *p = &h->g->b19E4;
+    if (pvars->g != 0 && ({
+            u8 *p = &pvars->g->b19E4;
             u8 *b;
             s32 m;
             s32 k;
@@ -185,28 +192,28 @@ void func_L39_00550358(Obj_00550358 *a0, Out_00550358 *a1) {
         V4_00550358 b __attribute__((aligned(16)));
         V4_00550358 *q;
 
-        pos = h->g->v1180;
-        g = h->g;
-        q = &g->v11A0;
-        func_0038CE20(&tmp, &g->v11C0, -0.2f);
+        start = pvars->g->v1180;
+        hero = pvars->g;
+        q = &hero->v11A0;
+        func_0038CE20(&tmp, &hero->v11C0, -0.2f);
         func_0038CE20(&b, q, 0.1f);
-        vec_add_ba(&pos, &pos, &b);
-        vec_add_ab(&pos, &pos, &tmp);
-        a1->flags |= 0x80;
+        vec_add_ba(&start, &start, &b);
+        vec_add_ab(&start, &start, &tmp);
+        msg->flags |= 0x80;
     } else {
-        func_003C2F58(a0, 0, &pos);
+        func_003C2F58(moby, 0, &start);
     }
-    pp = &a1->pos;
-    pp->x = pos.x;
-    pp->y = pos.y;
-    pp->z = pos.z;
+    out_pos = &msg->pos;
+    out_pos->x = start.x;
+    out_pos->y = start.y;
+    out_pos->z = start.z;
     {
-        G_00550358 *gg = h->g;
+        G_00550358 *gg = pvars->g;
 
         if (gg != 0 && gg->b1A08 != 0) {
-            func_0038CF68(&tmp, &a0->vD0, -1.0f);
+            func_0038CF68(&tmp, &moby->vD0, -1.0f);
             {
-                V3_00550358 *dp = &a1->dir;
+                V3_00550358 *dp = &msg->dir;
 
                 dp->x = tmp.x;
                 dp->y = tmp.y;
@@ -214,30 +221,30 @@ void func_L39_00550358(Obj_00550358 *a0, Out_00550358 *a1) {
             }
         } else if (gg != 0 && gg->w1310 != 0) {
             if (gg->w122C != 0) {
-                u32 *e = func_L39_0061D7B0(h->w30);
-                if (e != 0 && 1.0f <= h->g->f1250)
-                    a1->color = *e;
+                u32 *e = func_L39_0061D7B0(pvars->w30);
+                if (e != 0 && 1.0f <= pvars->g->f1250)
+                    msg->target_uid = *e;
             }
-            vec_sub_ba(&tmp, &h->g->v12B0, &pos);
+            vec_sub_ba(&tmp, &pvars->g->v12B0, &start);
             func_0038CF68(&tmp, &tmp, 1.0f);
-            if (func_0038CE68(&tmp, &h->g->v3B0) < 0.5f) {
-                V4_00550358 *v = &h->g->v3B0;
-                V3_00550358 *dp = &a1->dir;
+            if (func_0038CE68(&tmp, &pvars->g->v3B0) < 0.5f) {
+                V4_00550358 *v = &pvars->g->v3B0;
+                V3_00550358 *dp = &msg->dir;
 
                 dp->x = v->x;
                 dp->y = v->y;
                 dp->z = v->z;
             } else {
-                V3_00550358 *dp = &a1->dir;
+                V3_00550358 *dp = &msg->dir;
 
                 dp->x = tmp.x;
                 dp->y = tmp.y;
                 dp->z = tmp.z;
             }
         } else {
-            func_0038CE20(&tmp, &a0->vD0, -1.0f);
+            func_0038CE20(&tmp, &moby->vD0, -1.0f);
             {
-                V3_00550358 *dp = &a1->dir;
+                V3_00550358 *dp = &msg->dir;
 
                 dp->x = tmp.x;
                 dp->y = tmp.y;

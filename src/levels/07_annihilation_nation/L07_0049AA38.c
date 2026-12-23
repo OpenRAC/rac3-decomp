@@ -11,6 +11,8 @@ extern Entry_0049AA38 D_L07_002EDE28[];
 extern u32 D_00142BA0[];
 extern u8 D_00142693[];
 __asm__(".extern D_00142693, 16");
+/* Recomputes the enabled byte of every entry in a level table from the saved flag bits: by one
+   bit, by all bits of a list, or by challenge mode, according to the entry type. */
 void func_L07_0049AA38(void) {
     extern s32 func_L01_0041A4F0(void);
     s32 i=0, j;
@@ -41,6 +43,7 @@ void func_L07_0049AA38(void) {
             break;
         case 3:
             D_L07_002EDE28[i].enabled=D_00142693[0]!=0;
+            /* This overwrites the line above, so only challenge mode counts here. */
             D_L07_002EDE28[i].enabled=func_L01_0041A4F0();
             break;
         case 4:

@@ -13,13 +13,14 @@ typedef struct {
 extern u8 D_001FE020[];
 typedef int Q_005F3718 __attribute__((mode(TI)));
 
-s32 func_L39_005F3718(s32 h, void *v) {
-    u8 *p;
+/* Sets a sound slot's offset from its moby and marks it to use it (flag 0x40). Returns 1. */
+s32 func_L39_005F3718(s32 slot, void *offset) {
+    u8 *sound;
 
-    if ((u32)h < 0x34) {
-        p = D_001FE020 + (h << 7);
-        *(u32 *)(p + 0x118) |= 0x40;
-        *(Q_005F3718 *)(D_001FE020 + (h << 7) + 0xF0) = *(Q_005F3718 *)v;
+    if ((u32)slot < 0x34) {
+        sound = D_001FE020 + (slot << 7);
+        *(u32 *)(sound + 0x118) |= 0x40;
+        *(Q_005F3718 *)(D_001FE020 + (slot << 7) + 0xF0) = *(Q_005F3718 *)offset;
     }
     return 1;
 }

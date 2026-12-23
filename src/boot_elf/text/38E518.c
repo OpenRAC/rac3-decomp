@@ -22,5 +22,6 @@ extern s32 D_001D9BC8[];
 /* localdecomp:start func_0038E518 */
 extern s32 D_001D9BC8[];
 extern s32 D_001D5B34;
+/* Marks the uploaded fonts as out of date, so the next func_0038E2B0 call uploads them again. */
 void func_0038E518(void) { D_001D5B34 = D_001D9BC8[0] - 1; }
 /* localdecomp:end func_0038E518 */

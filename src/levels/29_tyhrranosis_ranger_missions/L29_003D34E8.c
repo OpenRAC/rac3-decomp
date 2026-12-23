@@ -9,17 +9,17 @@ typedef struct {
     u8 pad74[0xA];
     u8 b7E;
     u8 pad7F;
-    s32 w80;
+    s32 reverse;
     u8 pad84[4];
-    f32 f88;
-    s32 w8C;
-    vu0_v4 v90;
-    vu0_v4 vA0;
-    f32 fB0;
-    f32 fB4;
-    f32 fB8;
-    f32 fBC;
-    s32 wC0;
+    f32 track_pos;
+    s32 driver_index;
+    vu0_v4 far_end;
+    vu0_v4 placed_pos;
+    f32 accel;
+    f32 velocity;
+    f32 max_speed;
+    f32 length;
+    s32 sound_slot;
 } P_003D34E8;
 typedef struct {
     u8 pad0[0x10];
@@ -45,107 +45,111 @@ extern s32 func_L01_004461B8(f32 *, f32 *, f32, f32, f32);
 extern s32 func_003A52A0(s32, s32, void *);
 extern void func_003A4F28(s32);
 
+/* Update of a moby that slides along a straight track (probably a platform or door). State 0
+   lays the track out sideways from its placed position; state 1 eases it towards the distance
+   reported by a linked driver moby, with limited acceleration and speed and a looping sound
+   while moving. */
 void func_L29_003D34E8(M_003D34E8 *self) {
-    P_003D34E8 *s1;
-    vu0_v4 d;
-    f32 t0, t1;
-    f32 ang, hf, f20, f21, f22, f23, g0, g1, g2, f1;
-    u8 *s0;
-    u8 *s0b;
-    u8 *e;
+    P_003D34E8 *pvars;
+    vu0_v4 offset;
+    f32 root_high, root_low;
+    f32 angle, start_dist, accel, f21, brake_time, goal_dist, distance_left, speed, g2, f1;
+    u8 *driver;
+    u8 *driver_now;
+    u8 *slot;
     s32 a0;
     s32 a1;
 
-    s1 = self->p68;
+    pvars = self->p68;
     switch (self->b20) {
     case 0:
-        s1->fB4 = 0.0f;
-        s1->wC0 = -1;
-        *(s128_003D34E8 *)&s1->vA0 = *(s128_003D34E8 *)&self->pos;
-        ang = func_0038DAB8(self->fF8, s1->w80 != 0 ? 4.71238899f : 1.57079637f);
-        d.x = func_0038D098(ang) * s1->fBC;
-        d.y = func_0038D0B0(ang) * s1->fBC;
-        d.z = 0.0f;
-        vec_add_ba(&self->pos, &self->pos, &d);
-        *(s128_003D34E8 *)&s1->v90 = *(s128_003D34E8 *)&self->pos;
-        if (s1->w70 >= 0) {
-            s1->fB8 = s1->fB8 * 0.020000001f;
-            s1->fB0 = s1->fB0 * 0.020000001f;
-            if (s1->w70 > 0) {
-                void (**tt)(u8 *) = func_L01_0043B548(0x19E1, 0x6C);
-                s1->w70 = -1;
-                s1->b7E = 2;
-                (*tt)((u8 *)self);
+        pvars->velocity = 0.0f;
+        pvars->sound_slot = -1;
+        *(s128_003D34E8 *)&pvars->placed_pos = *(s128_003D34E8 *)&self->pos;
+        angle = func_0038DAB8(self->fF8, pvars->reverse != 0 ? 4.71238899f : 1.57079637f);
+        offset.x = func_0038D098(angle) * pvars->length;
+        offset.y = func_0038D0B0(angle) * pvars->length;
+        offset.z = 0.0f;
+        vec_add_ba(&self->pos, &self->pos, &offset);
+        *(s128_003D34E8 *)&pvars->far_end = *(s128_003D34E8 *)&self->pos;
+        if (pvars->w70 >= 0) {
+            pvars->max_speed = pvars->max_speed * 0.020000001f;
+            pvars->accel = pvars->accel * 0.020000001f;
+            if (pvars->w70 > 0) {
+                void (**vtable)(u8 *) = func_L01_0043B548(0x19E1, 0x6C);
+                pvars->w70 = -1;
+                pvars->b7E = 2;
+                (*vtable)((u8 *)self);
                 return;
             }
         }
-        s1->f88 = 0.0f;
-        if (s1->w8C >= 0) {
-            s0 = D_L29_001DFB1C + (s1->w8C << 8);
-            hf = (*func_L01_0043B568(*(s16 *)(s0 + 0xAA), 6, 4))(s0) * s1->fBC;
-            s1->f88 = hf;
-            func_L01_00445438(&self->pos, &s1->v90, &s1->vA0, hf / s1->fBC);
+        pvars->track_pos = 0.0f;
+        if (pvars->driver_index >= 0) {
+            driver = D_L29_001DFB1C + (pvars->driver_index << 8);
+            start_dist = (*func_L01_0043B568(*(s16 *)(driver + 0xAA), 6, 4))(driver) * pvars->length;
+            pvars->track_pos = start_dist;
+            func_L01_00445438(&self->pos, &pvars->far_end, &pvars->placed_pos, start_dist / pvars->length);
             func_L01_004450F0(self, 1, -1);
         } else {
-            *(s128_003D34E8 *)&self->pos = *(s128_003D34E8 *)&s1->vA0;
+            *(s128_003D34E8 *)&self->pos = *(s128_003D34E8 *)&pvars->placed_pos;
             self->h34 = self->h34 | 2;
         }
         break;
     case 1:
-        if (s1->w8C == -1) {
+        if (pvars->driver_index == -1) {
             return;
         }
-        s0b = D_L29_001DFB1C + (s1->w8C << 8);
-        f23 = (*func_L01_0043B568(*(s16 *)(s0b + 0xAA), 6, 4))(s0b) * s1->fBC;
-        if (s1->f88 != f23) {
-            a0 = s1->wC0;
-            if (a0 == -1 || (e = D_001A30B0 + (a0 << 7), *(void **)(e + 0xDC) != self) || e[0xD0] == 0) {
-                s1->wC0 = func_003A52A0(0, 4, self);
+        driver_now = D_L29_001DFB1C + (pvars->driver_index << 8);
+        goal_dist = (*func_L01_0043B568(*(s16 *)(driver_now + 0xAA), 6, 4))(driver_now) * pvars->length;
+        if (pvars->track_pos != goal_dist) {
+            a0 = pvars->sound_slot;
+            if (a0 == -1 || (slot = D_001A30B0 + (a0 << 7), *(void **)(slot + 0xDC) != self) || slot[0xD0] == 0) {
+                pvars->sound_slot = func_003A52A0(0, 4, self);
             }
-            f20 = s1->fB0;
-            if (f23 < s1->f88) {
-                f20 = -f20;
+            accel = pvars->accel;
+            if (goal_dist < pvars->track_pos) {
+                accel = -accel;
             }
-            if (s1->fB4 != 0.0f) {
-                g0 = fabs_asm(f23 - s1->f88);
-                g1 = fabs_asm(s1->fB4);
-                f22 = g0 / g1;
-                t0 = 0.0f;
-                t1 = 0.0f;
-                if (func_L01_004461B8(&t0, &t1, s1->fB0 * -0.5f, g1, -g0) > 0) {
-                    if (t0 > 0.0f && f22 < t0) {
-                        f20 = -f20;
+            if (pvars->velocity != 0.0f) {
+                distance_left = fabs_asm(goal_dist - pvars->track_pos);
+                speed = fabs_asm(pvars->velocity);
+                brake_time = distance_left / speed;
+                root_high = 0.0f;
+                root_low = 0.0f;
+                if (func_L01_004461B8(&root_high, &root_low, pvars->accel * -0.5f, speed, -distance_left) > 0) {
+                    if (root_high > 0.0f && brake_time < root_high) {
+                        accel = -accel;
                     }
                 }
             }
-            s1->fB4 = s1->fB4 + f20;
-            if (s1->fB4 > s1->fB8) {
-                s1->fB4 = s1->fB8;
+            pvars->velocity = pvars->velocity + accel;
+            if (pvars->velocity > pvars->max_speed) {
+                pvars->velocity = pvars->max_speed;
             }
-            if (s1->fB4 < -s1->fB8) {
-                s1->fB4 = -s1->fB8;
+            if (pvars->velocity < -pvars->max_speed) {
+                pvars->velocity = -pvars->max_speed;
             }
-            s1->f88 = s1->f88 + s1->fB4;
-            if (s1->f88 > s1->fBC) {
-                s1->f88 = s1->fBC;
+            pvars->track_pos = pvars->track_pos + pvars->velocity;
+            if (pvars->track_pos > pvars->length) {
+                pvars->track_pos = pvars->length;
             }
-            if (s1->f88 < 0.0f) {
-                s1->f88 = 0.0f;
+            if (pvars->track_pos < 0.0f) {
+                pvars->track_pos = 0.0f;
             }
-            if ((s1->fB4 < 0.0f && s1->f88 < f23) || (s1->fB4 > 0.0f && s1->f88 > f23)) {
-                s1->f88 = f23;
+            if ((pvars->velocity < 0.0f && pvars->track_pos < goal_dist) || (pvars->velocity > 0.0f && pvars->track_pos > goal_dist)) {
+                pvars->track_pos = goal_dist;
             }
-            func_L01_00445438(&self->pos, &s1->v90, &s1->vA0, s1->f88 / s1->fBC);
+            func_L01_00445438(&self->pos, &pvars->far_end, &pvars->placed_pos, pvars->track_pos / pvars->length);
         } else {
-            s1->fB4 = 0.0f;
-            a1 = s1->wC0;
+            pvars->velocity = 0.0f;
+            a1 = pvars->sound_slot;
             if (a1 != -1) {
-                e = D_001A30B0 + (a1 << 7);
-                if (*(void **)(e + 0xDC) == self && e[0xD0] != 0) {
+                slot = D_001A30B0 + (a1 << 7);
+                if (*(void **)(slot + 0xDC) == self && slot[0xD0] != 0) {
                     func_003A4F28(a1);
                 }
             }
-            s1->wC0 = -1;
+            pvars->sound_slot = -1;
         }
         break;
     }
@@ -153,23 +157,26 @@ void func_L29_003D34E8(M_003D34E8 *self) {
 /* localdecomp:end func_L29_003D34E8 */
 
 /* localdecomp:start func_L29_003D3930 */
-typedef struct { u8 p0[4]; f32 f4; u8 p8[0x20]; s32 f28; u8 p2C[0x34]; f32 f60; f32 f64; } S_3930_S;
+typedef struct { u8 p0[4]; f32 length; u8 p8[0x20]; s32 driver_index; u8 p2C[0x34]; f32 max_speed; f32 accel; } S_3930_S;
 typedef struct { u8 p0[0x80]; s32 f80; u8 p84[8]; s32 f8C; u8 p90[0x20]; f32 fB0; u8 pB4[4]; f32 fB8; f32 fBC; } S_3930_D;
 typedef struct { u8 p0[0x68]; void *f68; } S_3930_O;
-void func_L29_003D3930(S_3930_O *a0, S_3930_O *a1) {
-    S_3930_D *d = a0->f68;
-    S_3930_S *s = a1->f68;
-    d->f80 = 0;
-    if (s->f4 != -1.0f) {
-        if (s->f4 < 0.0f) {
-            d->f80 = 1;
-            d->fBC = -s->f4;
+/* Copies a settings moby's values into a sliding moby's pvars: track length (a negative value
+   reverses the direction, -1 leaves it alone), acceleration (default 0.01), top speed (default
+   1.75) and the driver moby's index. */
+void func_L29_003D3930(S_3930_O *moby, S_3930_O *settings) {
+    S_3930_D *pvars = moby->f68;
+    S_3930_S *params = settings->f68;
+    pvars->f80 = 0;
+    if (params->length != -1.0f) {
+        if (params->length < 0.0f) {
+            pvars->f80 = 1;
+            pvars->fBC = -params->length;
         } else {
-            d->fBC = s->f4;
+            pvars->fBC = params->length;
         }
     }
-    if (s->f64 >= 0.0f) d->fB0 = s->f64; else d->fB0 = 0.01f;
-    if (s->f60 >= 0.0f) d->fB8 = s->f60; else d->fB8 = 1.75f;
-    d->f8C = s->f28;
+    if (params->accel >= 0.0f) pvars->fB0 = params->accel; else pvars->fB0 = 0.01f;
+    if (params->max_speed >= 0.0f) pvars->fB8 = params->max_speed; else pvars->fB8 = 1.75f;
+    pvars->f8C = params->driver_index;
 }
 /* localdecomp:end func_L29_003D3930 */

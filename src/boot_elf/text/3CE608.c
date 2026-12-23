@@ -37,33 +37,35 @@ extern int D_001D4BB0;
 extern int D_001D9BFC;
 __asm__(".extern D_001D9BFC, 4");
 
+/* Starts that pass: reserves a slot in the DMA chain, switches D_001D4BB0 to D_001D4BB4 and
+   clears the first 8 bytes of each 16-byte record in the buffer of D_001DA5F0. */
 void func_003CE608(void) {
-    register int old __asm__("$2");
+    register int value __asm__("$2");
     register int index __asm__("$5");
     register Config_003C8CE0 *config __asm__("$6");
-    register int saved __asm__("$3");
+    register int address __asm__("$3");
     register int count __asm__("$4");
 
-    old = D_001DA050;
+    value = D_001DA050;
     index = 0;
     config = D_001DA5F0_003CE608;
-    D_001DA600 = old;
-    saved = D_001D4BB4;
-    old += 0x10;
+    D_001DA600 = value;
+    address = D_001D4BB4;
+    value += 0x10;
     count = config->count;
-    D_001DA050 = old;
-    D_001D4BB0 = saved;
+    D_001DA050 = value;
+    D_001D4BB0 = address;
     D_001D9BFC = 0;
     if (count > 0) {
         do {
-            old = (int)config->buffer;
-            saved = index * 0x10;
+            value = (int)config->buffer;
+            address = index * 0x10;
             index++;
-            saved += old;
-            __asm__ volatile("" : "+r"(saved));
-            *(unsigned long *)saved = 0;
-            old = config->count;
-        } while (index < old);
+            address += value;
+            __asm__ volatile("" : "+r"(address));
+            *(unsigned long *)address = 0;
+            value = config->count;
+        } while (index < value);
     }
 }
 /* localdecomp:end func_003CE608 */

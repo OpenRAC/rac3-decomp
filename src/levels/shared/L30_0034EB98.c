@@ -79,10 +79,13 @@ extern s32 func_003A52A0(s32, s32, void *);
 extern void func_003C2880(u8 *p);
 extern void func_L30_0034CB68(u8 *, void *, s32, s32, s32, s32, f32, f32);
 
-void func_L30_0034EB98(O_34EB98 *o) {
-    V_34EB98 *v = o->x68;
+/* Update of the vid-comic bomb. It sets up five particle emitters once. In flight it moves,
+   emits particles and counts down its fuse; when it explodes it plays a sound and deals damage
+   whose radius grows over the first frames, then removes itself. */
+void func_L30_0034EB98(O_34EB98 *moby) {
+    V_34EB98 *pvars = moby->x68;
     s32 i;
-    s32 t;
+    s32 elapsed;
 
     if (D_L30_001DD61C == 0) {
         D_L30_001DD61C = 1;
@@ -96,28 +99,28 @@ void func_L30_0034EB98(O_34EB98 *o) {
             D_L30_001E1290[i] = 0;
         }
     }
-    switch (o->x20) {
+    switch (moby->x20) {
     case 0:
-        func_L30_0034EFB8(o);
-        if (func_0038CAD0(&v->x18) != 0) {
-            func_L01_004450F0(o, 1, -1);
+        func_L30_0034EFB8(moby);
+        if (func_0038CAD0(&pvars->x18) != 0) {
+            func_L01_004450F0(moby, 1, -1);
         }
-        func_L03_0034B248(&D_L30_001E12C0, o);
-        func_L30_0034C8A8(&D_L30_001E1320, o);
+        func_L03_0034B248(&D_L30_001E12C0, moby);
+        func_L30_0034C8A8(&D_L30_001E1320, moby);
         break;
     case 1:
-        if (func_L01_004561B8(o) != 0) {
-            func_L30_003B3200(o->x10, D_L30_001DD6A8, 5.0f);
-            t = D_L30_001DD600 + D_L30_001DD60C;
-            v->x18 = t;
-            func_003A52A0(1, 0, o);
+        if (func_L01_004561B8(moby) != 0) {
+            func_L30_003B3200(moby->x10, D_L30_001DD6A8, 5.0f);
+            elapsed = D_L30_001DD600 + D_L30_001DD60C;
+            pvars->x18 = elapsed;
+            func_003A52A0(1, 0, moby);
         }
-        if (func_0038CAD0(&v->x18) != 0) {
-            func_003C2880((u8 *)o);
+        if (func_0038CAD0(&pvars->x18) != 0) {
+            func_003C2880((u8 *)moby);
         } else {
-            t = D_L30_001DD600 + D_L30_001DD60C - v->x18;
-            if (t < D_L30_001DD5F0) {
-                func_L30_0034CB68((u8 *)o, v, 0, -1, 0, 0, (f32)D_L30_001DD5EC, (f32)t / (f32)D_L30_001DD5F0 * D_L30_001DD5F4);
+            elapsed = D_L30_001DD600 + D_L30_001DD60C - pvars->x18;
+            if (elapsed < D_L30_001DD5F0) {
+                func_L30_0034CB68((u8 *)moby, pvars, 0, -1, 0, 0, (f32)D_L30_001DD5EC, (f32)elapsed / (f32)D_L30_001DD5F0 * D_L30_001DD5F4);
             }
         }
         break;

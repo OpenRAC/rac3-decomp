@@ -8,11 +8,12 @@ void func_L03_003B0ED8(int, int);
 /* localdecomp:start func_L03_003B0ED8 */
 extern s32 D_L03_001DE858;
 
-void func_L03_003B0ED8(s32 arg0, s32 arg1) {
-    if (arg1 != 0) {
-        D_L03_001DE858 |= 1 << arg0;
+/* Sets (arg1 non-zero) or clears bit arg0 of the mask of characters present. */
+void func_L03_003B0ED8(s32 character, s32 present) {
+    if (present != 0) {
+        D_L03_001DE858 |= 1 << character;
         return;
     }
-    D_L03_001DE858 &= ~(1 << arg0);
+    D_L03_001DE858 &= ~(1 << character);
 }
 /* localdecomp:end func_L03_003B0ED8 */

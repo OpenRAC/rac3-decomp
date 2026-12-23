@@ -13,31 +13,34 @@ extern s32 D_001D7D14_sda;
 extern s32 D_001D7D18_sda;
 extern s32 D_001D7D1C_sda;
 
-s32 func_L39_005BF798(s32 a, s32 b, s32 c, s32 d, s8 *e) {
-    s32 r;
-    s32 t;
+/* Asks for a change of game mode. Returns 0 if accepted, -1 while another change is pending, -2
+   when pushing onto a full stack of 8 and -3 for a barred mode. With push set, the current mode
+   is stacked for func_L39_005BF840. */
+s32 func_L39_005BF798(s32 mode, s32 push, s32 arg, s32 arg2, s8 *done_flag) {
+    s32 result;
+    s32 barred;
 
-    if (e != 0) {
-        *e = 0;
+    if (done_flag != 0) {
+        *done_flag = 0;
     }
-    r = (D_L39_00242910 == -2) ? 0 : -1;
-    if (b == 1 && D_001D7D18_sda >= 8) {
-        r = -2;
+    result = (D_L39_00242910 == -2) ? 0 : -1;
+    if (push == 1 && D_001D7D18_sda >= 8) {
+        result = -2;
     }
-    t = (a >= 0) ? D_L39_002428F8[a] : 0;
-    if (t != 0) {
-        r = -3;
+    barred = (mode >= 0) ? D_L39_002428F8[mode] : 0;
+    if (barred != 0) {
+        result = -3;
     }
-    if (r == 0) {
-        D_L39_00242910 = a;
-        D_001D7D10_sda = c;
-        D_001D7D14_sda = d;
-        D_001D7D1C_sda = (s32)e;
-        if (b == 1) {
+    if (result == 0) {
+        D_L39_00242910 = mode;
+        D_001D7D10_sda = arg;
+        D_001D7D14_sda = arg2;
+        D_001D7D1C_sda = (s32)done_flag;
+        if (push == 1) {
             D_L39_0024C130[D_001D7D18_sda++] = D_L39_00241128;
         }
     }
-    return r;
+    return result;
 }
 /* localdecomp:end func_L39_005BF798 */
 
@@ -51,23 +54,25 @@ extern s32 D_001D7D14_sda;
 extern s32 D_001D7D18_sda;
 extern s32 D_001D7D1C_sda;
 
-s32 func_L39_005BF840(s32 a, s32 b) {
-    s32 r;
+/* Asks to return to the mode on top of the stack, passing two arguments. Returns 1 if a change
+   is already pending or the stack is empty, otherwise 0. */
+s32 func_L39_005BF840(s32 arg, s32 arg2) {
+    s32 failed;
 
     if (D_L39_00242910 != -2) {
-        r = 1;
+        failed = 1;
     } else {
-        r = 0;
+        failed = 0;
     }
     if (D_001D7D18_sda == 0) {
-        r = 1;
+        failed = 1;
     }
-    if (r == 0) {
-        D_001D7D10_sda = a;
-        D_001D7D14_sda = b;
+    if (failed == 0) {
+        D_001D7D10_sda = arg;
+        D_001D7D14_sda = arg2;
         D_L39_00242910 = D_L39_0024C130[--D_001D7D18_sda];
         D_001D7D1C_sda = 0;
     }
-    return r;
+    return failed;
 }
 /* localdecomp:end func_L39_005BF840 */

@@ -2,18 +2,18 @@
 
 /* localdecomp:start func_L40_0053DE38 */
 typedef struct {
-    s32 a;
-    s32 b;
-    s32 c;
+    s32 slot;
+    s32 alt_slot;
+    s32 part_group;
 } E_0053DE38;
 
 typedef struct {
     u8 pad0[0x40];
-    s32 a40[8];
-    s32 a60[8];
+    s32 slot_moby[8];
+    s32 alt_slot_moby[8];
     s32 a80[2];
-    s32 a88[8];
-    s32 aA8[8];
+    s32 slot_team[8];
+    s32 alt_slot_team[8];
 } T_0053DE38;
 
 typedef struct {
@@ -27,35 +27,33 @@ extern u8 *D_L40_0024845C;
 extern f32 func_L01_0040E548(void *, void *);
 extern s32 func_L40_0053E000(f32 radius, s32 a0, u8 *a1, u8 a2);
 
-/* target_find_base_unit: Fallback target search of target_find for the Siege bases: walks the 15-entry table D_L40_00347AB0 of base slots and, for a slot of the other team whose base is within the radius, looks for the nearest live decoration of that base (func_L40_0053E000).
- * @param radius the squared radius.
- * @param a0 the searching unit's team code.
- * @param a1 the searching unit.
- * @return the UID found, or -1.
- */
+/* target_find_base_unit: fallback search of target_find for the Siege bases. Walks the 15
+   entries of D_L40_00347AB0 and, for an entry whose slot belongs to another team and lies within
+   the squared radius of the searching unit, looks for a target on it with base_nearest_part_uid
+   (team is the searching unit's team code). Returns that UID or -1. */
 s32 func_L40_0053DE38(f32 radius, s32 team, u8 *unit) {
     s32 i;
     s32 uid;
 
     for (i = 0; i < 15; i++) {
-        if (D_L40_00347AB0[i].a == -1 && D_L40_00347AB0[i].b == -1) {
+        if (D_L40_00347AB0[i].slot == -1 && D_L40_00347AB0[i].alt_slot == -1) {
             return -1;
         }
-        if (D_L40_00347AB0[i].a != -1) {
+        if (D_L40_00347AB0[i].slot != -1) {
             T_0053DE38 *bases = D_L40_00357260.p20C;
-            if (bases->a88[D_L40_00347AB0[i].a] != team) {
-                if (func_L01_0040E548(unit + 0x10, D_L40_0024845C + (bases->a40[D_L40_00347AB0[i].a] << 8) + 0x10) < radius) {
-                    uid = func_L40_0053E000(radius, team, unit, D_L40_00347AB0[i].c);
+            if (bases->slot_team[D_L40_00347AB0[i].slot] != team) {
+                if (func_L01_0040E548(unit + 0x10, D_L40_0024845C + (bases->slot_moby[D_L40_00347AB0[i].slot] << 8) + 0x10) < radius) {
+                    uid = func_L40_0053E000(radius, team, unit, D_L40_00347AB0[i].part_group);
                     if (uid != -1 && uid != 0) {
                         return uid;
                     }
                 }
             }
-        } else if (D_L40_00347AB0[i].b != -1) {
+        } else if (D_L40_00347AB0[i].alt_slot != -1) {
             T_0053DE38 *bases = D_L40_00357260.p20C;
-            if (bases->aA8[D_L40_00347AB0[i].b] != team) {
-                if (func_L01_0040E548(unit + 0x10, D_L40_0024845C + (bases->a60[D_L40_00347AB0[i].b] << 8) + 0x10) < radius) {
-                    return func_L40_0053E000(radius, team, unit, D_L40_00347AB0[i].c);
+            if (bases->alt_slot_team[D_L40_00347AB0[i].alt_slot] != team) {
+                if (func_L01_0040E548(unit + 0x10, D_L40_0024845C + (bases->alt_slot_moby[D_L40_00347AB0[i].alt_slot] << 8) + 0x10) < radius) {
+                    return func_L40_0053E000(radius, team, unit, D_L40_00347AB0[i].part_group);
                 }
             }
         }
@@ -71,27 +69,24 @@ extern u8 *D_L40_0024845C;
 extern f32 func_L01_0040E548(void *, void *);
 extern s32 func_L39_0061D780(void *);
 
-/* base_nearest_part_uid: Finds the closest part of a base: goes through the group list of its decoration mobys (D_L40_0028EA20[a2]) in state 2 to 4 (to 5 for class 0x1A63) and returns the guber UID of the nearest when it is within 0.75 of the radius.
- * @param radius the squared radius.
- * @param a0 not used.
- * @param a1 the searching unit.
- * @param a2 the group index.
- * @return the UID, or -1.
- */
+/* base_nearest_part_uid: finds the live part of a base nearest to the searching unit, going
+   through the moby list D_L40_0028EA20[group] (live means state 2 to 4, or to 5 for class
+   0x1A63). Returns its guber UID when the squared distance is within 0.75 of radius, else -1.
+   radius is squared and team is not used. */
 s32 func_L40_0053E000(f32 radius, s32 a0, u8 *unit, u8 group) {
-    u16 *p;
+    u16 *list_entry;
     u8 *part;
-    u8 *best;
-    f32 bestd;
-    f32 d;
+    u8 *nearest;
+    f32 nearest_distance;
+    f32 distance;
     u32 usable;
 
-    best = 0;
-    bestd = 99999.0f;
-    p = D_L40_0028EA20[group];
-    if (group != 0xFF && group <= D_L40_00248498 && p != 0) {
+    nearest = 0;
+    nearest_distance = 99999.0f;
+    list_entry = D_L40_0028EA20[group];
+    if (group != 0xFF && group <= D_L40_00248498 && list_entry != 0) {
         do {
-            part = D_L40_0024845C + ((*p & 0x7FFF) << 8);
+            part = D_L40_0024845C + ((*list_entry & 0x7FFF) << 8);
             if (part == 0) break;
             if (*(s16 *)(part + 0xAA) == 0x1A63) {
                 usable = (u8)(part[0x20] - 2) < 4;
@@ -99,19 +94,19 @@ s32 func_L40_0053E000(f32 radius, s32 a0, u8 *unit, u8 group) {
                 usable = (u8)(part[0x20] - 2) < 3;
             }
             if (usable) {
-                d = func_L01_0040E548(unit + 0x10, part + 0x10);
-                if (d < bestd) {
-                    bestd = d;
-                    best = part;
+                distance = func_L01_0040E548(unit + 0x10, part + 0x10);
+                if (distance < nearest_distance) {
+                    nearest_distance = distance;
+                    nearest = part;
                 }
             }
-            p++;
-            if (group == 0xFF || group > D_L40_00248498 || p == 0) break;
-        } while ((s16)p[-1] >= 0 || p == D_L40_0028EA20[group]);
+            list_entry++;
+            if (group == 0xFF || group > D_L40_00248498 || list_entry == 0) break;
+        } while ((s16)list_entry[-1] >= 0 || list_entry == D_L40_0028EA20[group]);
     }
-    if (best != 0) {
-        if (!(radius * 0.75f < bestd)) {
-            return func_L39_0061D780(best);
+    if (nearest != 0) {
+        if (!(radius * 0.75f < nearest_distance)) {
+            return func_L39_0061D780(nearest);
         }
     }
     return -1;
@@ -124,146 +119,147 @@ typedef int Q_0053E1A8 __attribute__((mode(TI)));
 typedef union Buf_0053E1A8 { u8 b[8]; u32 w[2]; f32 f[2]; } Buf_0053E1A8;
 typedef struct { f32 x, y, z, w; } __attribute__((aligned(16))) V_0053E1A8;
 typedef struct { u8 pad0[0x10]; Q_0053E1A8 q10; } R_0053E1A8;
-typedef struct { s32 w0; s32 w1; u8 *w2; } Rec_0053E1A8;
+typedef struct { s32 uid; s32 team; u8 *guber; } Rec_0053E1A8;
 extern u8 D_L40_003BFE20[];
 extern Rec_0053E1A8 D_L40_003478D0[];
 extern u8 *D_L40_00249330[] __attribute__((section(".sdata")));
 extern u8 *D_L40_00241640[] __attribute__((section(".sdata")));
 extern u8 *D_L40_0035746C[];
 
-static __inline__ u32 DecU_0053E1A8(u8 *q) {
-    Buf_0053E1A8 buf;
-    u32 a;
-    s32 n;
-    s32 k;
-    s32 m;
+/* Reads a value the game keeps scrambled: the key byte at q selects eight bytes of
+   D_L40_003BFE20, which are XORed with q's address and with each other. Returns the second word
+   as an integer, or 0 when the key byte is 0. */
+static __inline__ u32 DecU_0053E1A8(u8 *key) {
+    Buf_0053E1A8 decoded;
+    u32 first_word;
+    s32 key_value;
+    s32 shift;
+    s32 column;
     s32 i;
-    u8 *d;
+    u8 *out_byte;
 
-    if (*q == 0) {
+    if (*key == 0) {
         return 0;
     }
-    n = *q;
-    k = ((u32)q - n) & 7;
-    m = n + 1;
-    d = buf.b;
+    key_value = *key;
+    shift = ((u32)key - key_value) & 7;
+    column = key_value + 1;
+    out_byte = decoded.b;
     for (i = 0; i < 40; i += 5) {
-        *d++ = D_L40_003BFE20[m + ((k + i) & 7) * 255];
+        *out_byte++ = D_L40_003BFE20[column + ((shift + i) & 7) * 255];
     }
-    a = buf.w[0] ^ (u32)q;
-    buf.w[0] = a;
-    buf.w[1] ^= a;
-    return buf.w[1];
+    first_word = decoded.w[0] ^ (u32)key;
+    decoded.w[0] = first_word;
+    decoded.w[1] ^= first_word;
+    return decoded.w[1];
 }
 
-static __inline__ f32 DecF_0053E1A8(u8 *q) {
-    Buf_0053E1A8 buf;
-    u32 a;
-    s32 n;
-    s32 k;
-    s32 m;
+/* Same decoding as DecU, but returns the second word as a float, or 0 when the key byte is 0. */
+static __inline__ f32 DecF_0053E1A8(u8 *key) {
+    Buf_0053E1A8 decoded;
+    u32 first_word;
+    s32 key_value;
+    s32 shift;
+    s32 column;
     s32 i;
-    u8 *d;
+    u8 *out_byte;
 
-    if (*q == 0) {
+    if (*key == 0) {
         return 0.0f;
     }
-    n = *q;
-    k = ((u32)q - n) & 7;
-    m = n + 1;
-    d = buf.b;
+    key_value = *key;
+    shift = ((u32)key - key_value) & 7;
+    column = key_value + 1;
+    out_byte = decoded.b;
     for (i = 0; i < 40; i += 5) {
-        *d++ = D_L40_003BFE20[m + ((k + i) & 7) * 255];
+        *out_byte++ = D_L40_003BFE20[column + ((shift + i) & 7) * 255];
     }
-    a = buf.w[0] ^ (u32)q;
-    buf.w[0] = a;
-    buf.w[1] ^= a;
-    return buf.f[1];
+    first_word = decoded.w[0] ^ (u32)key;
+    decoded.w[0] = first_word;
+    decoded.w[1] ^= first_word;
+    return decoded.f[1];
 }
 
-static __inline__ s32 GtF_0053E1A8(u8 *q, f32 v) {
-    return DecF_0053E1A8(q) > v;
+/* Returns 1 when the scrambled float at q is greater than v. */
+static __inline__ s32 GtF_0053E1A8(u8 *key, f32 threshold) {
+    return DecF_0053E1A8(key) > threshold;
 }
 
-/* target_find: The shared AI target finder (used by the Ranger, Ball Bot, Shock Droid and turrets). It looks through the target registry and the 8 players (on foot or in a vehicle) for the closest enemy within the radius (twice the radius for the unit's current target), with an optional height limit, skips the other squad's leader and, in Siege, the enemy base computer; when it finds nothing and a2 is set it asks target_find_base_unit.
- * The static decoders read values the game keeps scrambled in the player struct (+0x19E4, +0x19E6, +0x2476, +0x2554).
- * @param obj the searching unit.
- * @param a1 its team code.
- * @param a2 1 to fall back to the base search.
- * @param a3 its current target moby (gets double range).
- * @param radius the range.
- * @param radius2 the base-search range (-1 for the same).
- * @param zlimit the height limit (-1 for none).
- * @return a UID or -1.
- */
-s32 func_L40_0053E1A8(u8 *unit, s32 team, s32 use_fallback, s32 current_target, f32 radius, f32 radius2, f32 zlimit) {
+/* target_find: the shared AI target finder (Ranger, Ball Bot, Shock Droid and turrets). Looks
+   through the target registry and the 8 players (on foot or in a vehicle) for the closest enemy
+   within radius, with twice the range for current_target and an optional height_limit (-1 for
+   none). It skips the other squad's leader and, in Siege, also considers the enemy base
+   computer. When nothing is found and use_fallback is set it asks target_find_base_unit, with
+   fallback_radius (-1 to reuse radius). Returns a UID or -1. Some player fields are stored
+   scrambled and are decoded first. */
+s32 func_L40_0053E1A8(u8 *unit, s32 team, s32 use_fallback, s32 current_target, f32 radius, f32 fallback_radius, f32 height_limit) {
     extern f32 func_L01_0040E570(void *, void *);
     extern s32 func_L39_006481F8(void *);
     extern s32 *func_L39_0061D7B0(void *);
     extern s32 func_L40_0053DE38(f32, s32, u8 *);
-    f32 r2;
-    f32 bestA;
-    f32 bestB;
+    f32 radius_sq;
+    f32 unit_distance;
+    f32 other_distance;
     u8 *player;
-    u8 *h;
-    u8 *o;
-    s32 *res;
-    s32 bestIdx;
-    s32 bestId;
-    s32 in;
+    u8 *vehicle;
+    u8 *computer;
+    s32 *computer_guber;
+    s32 best_unit;
+    s32 best_uid;
+    s32 in_range;
     s32 i;
-    s32 x;
-    s32 y;
+    s32 computer_slot;
+    s32 computer_index;
 
-    r2 = radius * radius;
-    bestIdx = -1;
-    bestA = 999999.0f;
+    radius_sq = radius * radius;
+    best_unit = -1;
+    unit_distance = 999999.0f;
     for (i = 0; i < 40; i++) {
-        f32 d;
+        f32 distance;
 
-        if (D_L40_003478D0[i].w0 == 0) {
+        if (D_L40_003478D0[i].uid == 0) {
             continue;
         }
-        if (D_L40_003478D0[i].w2[0x31] != 1) {
+        if (D_L40_003478D0[i].guber[0x31] != 1) {
             continue;
         }
-        if (*(s32 *)D_L40_003478D0[i].w2 != D_L40_003478D0[i].w0) {
+        if (*(s32 *)D_L40_003478D0[i].guber != D_L40_003478D0[i].uid) {
             continue;
         }
-        if (D_L40_003478D0[i].w1 == team) {
+        if (D_L40_003478D0[i].team == team) {
             continue;
         }
-        if (*(s16 *)(*(u8 **)(D_L40_003478D0[i].w2 + 0x1C) + 0xAA) == 0x109D
-            && *(s32 *)(*(u8 **)(*(u8 **)(D_L40_003478D0[i].w2 + 0x1C) + 0x68) + 0x264) == 0x539) {
+        if (*(s16 *)(*(u8 **)(D_L40_003478D0[i].guber + 0x1C) + 0xAA) == 0x109D
+            && *(s32 *)(*(u8 **)(*(u8 **)(D_L40_003478D0[i].guber + 0x1C) + 0x68) + 0x264) == 0x539) {
             continue;
         }
-        d = func_L01_0040E570(unit + 0x10, *(u8 **)(D_L40_003478D0[i].w2 + 0x1C) + 0x10);
-        in = 0;
-        if (*(s32 *)(D_L40_003478D0[i].w2 + 0x1C) == current_target) {
-            if (d < r2 * 4.0f) {
-                in = 1;
+        distance = func_L01_0040E570(unit + 0x10, *(u8 **)(D_L40_003478D0[i].guber + 0x1C) + 0x10);
+        in_range = 0;
+        if (*(s32 *)(D_L40_003478D0[i].guber + 0x1C) == current_target) {
+            if (distance < radius_sq * 4.0f) {
+                in_range = 1;
             }
         } else {
-            if (d < r2) {
-                in = 1;
+            if (distance < radius_sq) {
+                in_range = 1;
             }
         }
-        if (zlimit != -1.0f) {
-            if (zlimit < __builtin_fabsf(*(f32 *)(unit + 0x18) - *(f32 *)(*(u8 **)(D_L40_003478D0[i].w2 + 0x1C) + 0x18))) {
-                in = 0;
+        if (height_limit != -1.0f) {
+            if (height_limit < __builtin_fabsf(*(f32 *)(unit + 0x18) - *(f32 *)(*(u8 **)(D_L40_003478D0[i].guber + 0x1C) + 0x18))) {
+                in_range = 0;
             }
         }
-        if (in == 0) {
+        if (in_range == 0) {
             continue;
         }
-        if (d < bestA) {
-            bestA = d;
-            bestIdx = i;
+        if (distance < unit_distance) {
+            unit_distance = distance;
+            best_unit = i;
         }
     }
 
-    bestId = -1;
-    bestB = 9999.0f;
+    best_uid = -1;
+    other_distance = 9999.0f;
     for (i = 0; i < 8; i++) {
 
         player = D_L40_00249330[i];
@@ -283,64 +279,64 @@ s32 func_L40_0053E1A8(u8 *unit, s32 team, s32 use_fallback, s32 current_target, 
             continue;
         }
         {
-            V_0053E1A8 vec;
-            f32 d;
-            s32 in;
+            V_0053E1A8 player_pos;
+            f32 distance;
+            s32 in_range;
 
-            h = *(u8 **)(player + 0x2528);
-            if (h != 0 && *(R_0053E1A8 **)(h + 0x2D0) != 0) {
-                *(Q_0053E1A8 *)&vec = (*(R_0053E1A8 **)(*(u8 **)(player + 0x2528) + 0x2D0))->q10;
+            vehicle = *(u8 **)(player + 0x2528);
+            if (vehicle != 0 && *(R_0053E1A8 **)(vehicle + 0x2D0) != 0) {
+                *(Q_0053E1A8 *)&player_pos = (*(R_0053E1A8 **)(*(u8 **)(player + 0x2528) + 0x2D0))->q10;
             } else if (*(s32 *)(player + 0x2558) != 0 && *(R_0053E1A8 **)(player + 0x2524) != 0) {
-                *(Q_0053E1A8 *)&vec = (*(R_0053E1A8 **)(player + 0x2524))->q10;
+                *(Q_0053E1A8 *)&player_pos = (*(R_0053E1A8 **)(player + 0x2524))->q10;
             } else {
-                qzero(&vec);
+                qzero(&player_pos);
             }
-            d = func_L01_0040E570(unit + 0x10, &vec);
-            in = 0;
+            distance = func_L01_0040E570(unit + 0x10, &player_pos);
+            in_range = 0;
             if ((*(u8 **)(player + 0x2528) != 0 && current_target == *(s32 *)(*(u8 **)(player + 0x2528) + 0x2D0))
                 || *(s32 *)(player + 0x2524) == current_target) {
-                if (d < r2 * 4.0f) {
-                    in = 1;
+                if (distance < radius_sq * 4.0f) {
+                    in_range = 1;
                 }
             } else {
-                if (d < r2) {
-                    in = 1;
+                if (distance < radius_sq) {
+                    in_range = 1;
                 }
             }
-            if (zlimit != -1.0f) {
-                if (zlimit < __builtin_fabsf(*(f32 *)(unit + 0x18) - ((f32 *)&vec)[2])) {
-                    in = 0;
+            if (height_limit != -1.0f) {
+                if (height_limit < __builtin_fabsf(*(f32 *)(unit + 0x18) - ((f32 *)&player_pos)[2])) {
+                    in_range = 0;
                 }
             }
-            if (in == 0) {
+            if (in_range == 0) {
                 continue;
             }
-            if (d < bestB) {
-                bestId = *(s32 *)player;
-                bestB = d;
+            if (distance < other_distance) {
+                best_uid = *(s32 *)player;
+                other_distance = distance;
             }
         }
     }
 
     if (*(s32 *)(D_L40_00241640[0] + 0x180) == 0) {
         if (team == 0) {
-            x = *(s32 *)(D_L40_0035746C[0] + 0x44);
+            computer_slot = *(s32 *)(D_L40_0035746C[0] + 0x44);
         } else {
-            x = *(s32 *)(D_L40_0035746C[0] + 0x40);
+            computer_slot = *(s32 *)(D_L40_0035746C[0] + 0x40);
         }
-        if (x != -1) {
-            y = *(s32 *)(*(u8 **)(D_L40_0024845C + 0x68 + (x << 8)) + 0xB4);
-            if (y != -1) {
-                f32 d;
+        if (computer_slot != -1) {
+            computer_index = *(s32 *)(*(u8 **)(D_L40_0024845C + 0x68 + (computer_slot << 8)) + 0xB4);
+            if (computer_index != -1) {
+                f32 distance;
 
-                o = D_L40_0024845C + (y << 8);
-                d = func_L01_0040E570(o + 0x10, unit + 0x10);
-                if (d < r2 && d < bestB) {
-                    if (__builtin_fabsf(*(f32 *)(o + 0x18) - *(f32 *)(unit + 0x18)) < 15.0f) {
-                        res = func_L39_0061D7B0(o);
-                        if (res != 0) {
-                            bestId = *res;
-                            bestB = d;
+                computer = D_L40_0024845C + (computer_index << 8);
+                distance = func_L01_0040E570(computer + 0x10, unit + 0x10);
+                if (distance < radius_sq && distance < other_distance) {
+                    if (__builtin_fabsf(*(f32 *)(computer + 0x18) - *(f32 *)(unit + 0x18)) < 15.0f) {
+                        computer_guber = func_L39_0061D7B0(computer);
+                        if (computer_guber != 0) {
+                            best_uid = *computer_guber;
+                            other_distance = distance;
                         }
                     }
                 }
@@ -348,23 +344,23 @@ s32 func_L40_0053E1A8(u8 *unit, s32 team, s32 use_fallback, s32 current_target, 
         }
     }
 
-    if (bestIdx == -1 && bestId == -1) {
+    if (best_unit == -1 && best_uid == -1) {
         if (use_fallback == 0) {
             return -1;
         }
-        if (radius2 == -1.0f) {
-            return func_L40_0053DE38(r2, team, unit);
+        if (fallback_radius == -1.0f) {
+            return func_L40_0053DE38(radius_sq, team, unit);
         }
-        return func_L40_0053DE38(radius2 * radius2, team, unit);
+        return func_L40_0053DE38(fallback_radius * fallback_radius, team, unit);
     }
-    return bestB < bestA ? bestId : D_L40_003478D0[bestIdx].w0;
+    return other_distance < unit_distance ? best_uid : D_L40_003478D0[best_unit].uid;
 }
 /* localdecomp:end func_L40_0053E1A8 */
 
 /* localdecomp:start func_L40_0053E760 */
 typedef int Q_0053E760 __attribute__((mode(TI)));
 typedef union Buf_0053E760 { u8 b[8]; u32 w[2]; f32 f[2]; } Buf_0053E760;
-typedef struct { u8 pad0[0x10]; Q_0053E760 q10; u8 b20; u8 pad21[0x1F]; s32 w40; } R_0053E760;
+typedef struct { u8 pad0[0x10]; Q_0053E760 q10; u8 state; u8 pad21[0x1F]; s32 team; } R_0053E760;
 typedef struct Obj_0053E760 Obj_0053E760;
 typedef struct { u8 pad0[0x10]; R_0053E760 *(*get)(Obj_0053E760 *); } VT_0053E760;
 struct Obj_0053E760 {
@@ -376,64 +372,71 @@ extern u8 *func_L40_0053F248(s32);
 extern u8 *func_L40_004EDEA8(s32);
 extern Obj_0053E760 *func_L40_004EF0D0(s32);
 
-static __inline__ u32 DecU_0053E760(u8 *q) {
-    Buf_0053E760 buf;
-    u32 a;
-    s32 n;
-    s32 k;
-    s32 m;
+/* Reads a value the game keeps scrambled: the key byte at q selects eight bytes of
+   D_L40_003BFE20, which are XORed with q's address and with each other. Returns the second word
+   as an integer, or 0 when the key byte is 0. */
+static __inline__ u32 DecU_0053E760(u8 *key) {
+    Buf_0053E760 decoded;
+    u32 first_word;
+    s32 key_value;
+    s32 shift;
+    s32 column;
     s32 i;
-    u8 *d;
+    u8 *out_byte;
 
-    if (*q == 0) {
+    if (*key == 0) {
         return 0;
     }
-    n = *q;
-    k = ((u32)q - n) & 7;
-    m = n + 1;
-    d = buf.b;
+    key_value = *key;
+    shift = ((u32)key - key_value) & 7;
+    column = key_value + 1;
+    out_byte = decoded.b;
     for (i = 0; i < 40; i += 5) {
-        *d++ = D_L40_003BFE20[m + ((k + i) & 7) * 255];
+        *out_byte++ = D_L40_003BFE20[column + ((shift + i) & 7) * 255];
     }
-    a = buf.w[0] ^ (u32)q;
-    buf.w[0] = a;
-    buf.w[1] ^= a;
-    return buf.w[1];
+    first_word = decoded.w[0] ^ (u32)key;
+    decoded.w[0] = first_word;
+    decoded.w[1] ^= first_word;
+    return decoded.w[1];
 }
 
-static __inline__ f32 DecF_0053E760(u8 *q) {
-    Buf_0053E760 buf;
-    u32 a;
-    s32 n;
-    s32 k;
-    s32 m;
+/* Same decoding as DecU, but returns the second word as a float, or 0 when the key byte is 0. */
+static __inline__ f32 DecF_0053E760(u8 *key) {
+    Buf_0053E760 decoded;
+    u32 first_word;
+    s32 key_value;
+    s32 shift;
+    s32 column;
     s32 i;
-    u8 *d;
+    u8 *out_byte;
 
-    if (*q == 0) {
+    if (*key == 0) {
         return 0.0f;
     }
-    n = *q;
-    k = ((u32)q - n) & 7;
-    m = n + 1;
-    d = buf.b;
+    key_value = *key;
+    shift = ((u32)key - key_value) & 7;
+    column = key_value + 1;
+    out_byte = decoded.b;
     for (i = 0; i < 40; i += 5) {
-        *d++ = D_L40_003BFE20[m + ((k + i) & 7) * 255];
+        *out_byte++ = D_L40_003BFE20[column + ((shift + i) & 7) * 255];
     }
-    a = buf.w[0] ^ (u32)q;
-    buf.w[0] = a;
-    buf.w[1] ^= a;
-    return buf.f[1];
+    first_word = decoded.w[0] ^ (u32)key;
+    decoded.w[0] = first_word;
+    decoded.w[1] ^= first_word;
+    return decoded.f[1];
 }
 
-static __inline__ s32 GtF_0053E760(u8 *q, f32 v) {
-    return DecF_0053E760(q) > v;
+/* Returns 1 when the scrambled float at q is greater than v. */
+static __inline__ s32 GtF_0053E760(u8 *key, f32 threshold) {
+    return DecF_0053E760(key) > threshold;
 }
 
-static __inline__ R_0053E760 *Get_0053E760(s32 a0) {
-    Obj_0053E760 *o = func_L40_004EF0D0(a0);
-    if (o != 0) {
-        return o->vt->get(o);
+/* Looks up the guber with this UID and returns the moby its virtual get method gives, or 0 when
+   there is no such guber. */
+static __inline__ R_0053E760 *Get_0053E760(s32 uid) {
+    Obj_0053E760 *guber = func_L40_004EF0D0(uid);
+    if (guber != 0) {
+        return guber->vt->get(guber);
     }
     return 0;
 }
@@ -447,56 +450,56 @@ static __inline__ R_0053E760 *Get_0053E760(s32 a0) {
  * @return the moby, or 0.
  */
 void *func_L40_0053E760(s32 uid, Q_0053E760 *out, s32 skip_team, s32 allow_other) {
-    u8 *unit;
+    u8 *entry;
     u8 *player;
-    u8 *h;
-    R_0053E760 *w;
+    u8 *vehicle;
+    R_0053E760 *team_info;
 
-    unit = func_L40_0053F248(uid);
-    if (unit == 0) {
+    entry = func_L40_0053F248(uid);
+    if (entry == 0) {
         player = func_L40_004EDEA8(uid);
         if (player != 0 && (DecU_0053E760(player + 0x19E4) ^ 0x39) != 0 && (DecU_0053E760(player + 0x19E6) ^ 0x14) != 0
             && (u8)GtF_0053E760(player + 0x2476, 0.0f) && *(u8 **)(player + 0x2558) != 0
-            && (w = *(R_0053E760 **)(*(u8 **)(player + 0x2558) + 4)) != 0 && w->w40 != skip_team) {
-            h = *(u8 **)(player + 0x2528);
-            if (h != 0 && *(R_0053E760 **)(h + 0x2D0) != 0) {
-                if (*(f32 *)(h + 0x308) <= 0.0f) {
+            && (team_info = *(R_0053E760 **)(*(u8 **)(player + 0x2558) + 4)) != 0 && team_info->team != skip_team) {
+            vehicle = *(u8 **)(player + 0x2528);
+            if (vehicle != 0 && *(R_0053E760 **)(vehicle + 0x2D0) != 0) {
+                if (*(f32 *)(vehicle + 0x308) <= 0.0f) {
                     return 0;
                 }
-                *out = (*(R_0053E760 **)(h + 0x2D0))->q10;
+                *out = (*(R_0053E760 **)(vehicle + 0x2D0))->q10;
                 return *(void **)(*(u8 **)(player + 0x2528) + 0x2D0);
             }
             *out = (*(R_0053E760 **)(player + 0x2524))->q10;
             return *(void **)(player + 0x2524);
         }
         {
-            R_0053E760 *r = Get_0053E760(uid);
-            if (r != 0) {
-                *out = r->q10;
-                return r;
+            R_0053E760 *target_moby = Get_0053E760(uid);
+            if (target_moby != 0) {
+                *out = target_moby->q10;
+                return target_moby;
             }
         }
         if (allow_other != 0 && player == 0) {
-            R_0053E760 *r = Get_0053E760(uid);
-            if (r != 0 && (u32)(r->b20 - 2) < 4) {
-                *out = r->q10;
-                return r;
+            R_0053E760 *target_moby = Get_0053E760(uid);
+            if (target_moby != 0 && (u32)(target_moby->state - 2) < 4) {
+                *out = target_moby->q10;
+                return target_moby;
             }
         }
         return 0;
     }
-    if (unit[0x31] != 0 && *(s32 *)(unit + 0x18) != skip_team && *(s32 *)(*(u8 **)(unit + 0x1C) + 0x98) != 0) {
-        *out = (*(R_0053E760 **)(unit + 0x1C))->q10;
-        if (*(s16 *)(*(u8 **)(unit + 0x1C) + 0xAA) == 0x109D) {
+    if (entry[0x31] != 0 && *(s32 *)(entry + 0x18) != skip_team && *(s32 *)(*(u8 **)(entry + 0x1C) + 0x98) != 0) {
+        *out = (*(R_0053E760 **)(entry + 0x1C))->q10;
+        if (*(s16 *)(*(u8 **)(entry + 0x1C) + 0xAA) == 0x109D) {
             ((f32 *)out)[2] += 0.35f;
         }
-        return *(void **)(unit + 0x1C);
+        return *(void **)(entry + 0x1C);
     }
-    if (allow_other != 0 && unit == 0) {
-        R_0053E760 *r = Get_0053E760(uid);
-        if (r != 0) {
-            *out = r->q10;
-            return r;
+    if (allow_other != 0 && entry == 0) {
+        R_0053E760 *target_moby = Get_0053E760(uid);
+        if (target_moby != 0) {
+            *out = target_moby->q10;
+            return target_moby;
         }
     }
     return 0;

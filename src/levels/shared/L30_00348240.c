@@ -23,23 +23,25 @@ extern f32 func_003824E0(f32, f32);
 extern int func_00382498(int, int);
 extern u8 *func_L01_0046FB40(void *, void *, s32, s32, s32, s32, s32, s32, f32, f32, f32);
 
-void func_L30_00348240(u8 *a0) {
+/* Emits two flame particles at the crawler with jittered positions and random velocities, using
+   a second set of tuning values when it is in state 3. */
+void func_L30_00348240(u8 *moby) {
     vu0_v4 pos;
-    vu0_v4 col;
-    s32 n;
-    f32 s;
+    vu0_v4 velocity;
+    s32 variant;
+    f32 size;
     s32 i;
 
     for (i = 1; i >= 0; i--) {
-        pos = *(vu0_v4 *)(a0 + 0x10);
-        func_003C4C18(&pos.x, *(u8 *)(a0 + 0x20) == 3 ? D_L30_001DD1B4 : D_L30_001DD19C);
-        col.x = func_003824E0(0.0f, *(u8 *)(a0 + 0x20) == 3 ? D_L30_001DD1C0 : D_L30_001DD1A0);
-        col.y = func_003824E0(0.0f, *(u8 *)(a0 + 0x20) == 3 ? D_L30_001DD1C4 : D_L30_001DD1A4);
-        col.z = func_003824E0(0.040000003f, *(u8 *)(a0 + 0x20) == 3 ? D_L30_001DD1C8 : D_L30_001DD1A8);
-        n = func_00382498(0, 2) - 1;
-        s = func_003824E0(0.25f, 1.25f) * 210000.0f;
-        func_L01_0046FB40(&pos, &col, 0x25, 0x808080, n, 0x60, 0, 0, s, s * 0.1f,
-                          *(u8 *)(a0 + 0x20) == 3 ? D_L30_001DD1B0 : D_L30_001DD198);
+        pos = *(vu0_v4 *)(moby + 0x10);
+        func_003C4C18(&pos.x, *(u8 *)(moby + 0x20) == 3 ? D_L30_001DD1B4 : D_L30_001DD19C);
+        velocity.x = func_003824E0(0.0f, *(u8 *)(moby + 0x20) == 3 ? D_L30_001DD1C0 : D_L30_001DD1A0);
+        velocity.y = func_003824E0(0.0f, *(u8 *)(moby + 0x20) == 3 ? D_L30_001DD1C4 : D_L30_001DD1A4);
+        velocity.z = func_003824E0(0.040000003f, *(u8 *)(moby + 0x20) == 3 ? D_L30_001DD1C8 : D_L30_001DD1A8);
+        variant = func_00382498(0, 2) - 1;
+        size = func_003824E0(0.25f, 1.25f) * 210000.0f;
+        func_L01_0046FB40(&pos, &velocity, 0x25, 0x808080, variant, 0x60, 0, 0, size, size * 0.1f,
+                          *(u8 *)(moby + 0x20) == 3 ? D_L30_001DD1B0 : D_L30_001DD198);
     }
 }
 /* localdecomp:end func_L30_00348240 */

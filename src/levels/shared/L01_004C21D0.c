@@ -123,17 +123,22 @@ extern s32 func_0039EF28(void);
 extern s32 func_L01_004BB0F0(s32);
 extern void func_L01_004BB120_004C21D0(u32);
 
+/* Runs the ordinary weapon vendor's message sequence: checks the memory cards, probably for an
+   earlier game's save, applies the vendor bonus and shows whether the discount applies, using
+   the popup box. */
 void func_L01_004C21D0(void) {
+    /* 0/1 start a card check, 2/3 report slot 1, 4 start slot 2, 5 report slot 2, 6 done, 7
+       follow-up message */
     switch (((Vendor_004C21D0 *)&D_L01_002446C0)->state) {
     case 0:
     case 1: {
-        Pads_004C21D0 *p;
+        Pads_004C21D0 *cards;
         if (((Vendor_004C21D0 *)&D_L01_002446C0)->active) { ((Vendor_004C21D0 *)&D_L01_002446C0)->state = 6; break; }
-        p = &D_00142430_004C21D0;
-        if (p->w15C < 3 && p->w164 < 0 && p->pad[0].type == 2 && p->pad[0].val && func_L01_004C1E78()) {
-            if (p->w164 < 0) {
-                p->w168 = 0;
-                p->w164 = 24;
+        cards = &D_00142430_004C21D0;
+        if (cards->w15C < 3 && cards->w164 < 0 && cards->pad[0].type == 2 && cards->pad[0].val && func_L01_004C1E78()) {
+            if (cards->w164 < 0) {
+                cards->w168 = 0;
+                cards->w164 = 24;
             }
             func_L01_004C1D38(0x17F4);
             ((Vendor_004C21D0 *)&D_L01_002446C0)->state = ((Vendor_004C21D0 *)&D_L01_002446C0)->state == 1 ? 3 : 2;
@@ -145,33 +150,33 @@ void func_L01_004C21D0(void) {
     }
     case 2:
     case 3: {
-        Vendor_004C21D0 *v;
-        Pads_004C21D0 *p = &D_00142430_004C21D0;
-        if (p->w15C >= 3 || p->w164 >= 0 || !func_L01_004C1E78()) return;
+        Vendor_004C21D0 *vendor;
+        Pads_004C21D0 *cards = &D_00142430_004C21D0;
+        if (cards->w15C >= 3 || cards->w164 >= 0 || !func_L01_004C1E78()) return;
         if (func_L01_004BF660()) {
             if (((Vendor_004C21D0 *)&D_L01_002446C0)->mode == 5) func_L01_004BB140();
             else func_L01_004BAA20(0);
         }
-        v = (Vendor_004C21D0 *)&D_L01_002446C0;
-        if (v->state == 3) {
+        vendor = (Vendor_004C21D0 *)&D_L01_002446C0;
+        if (vendor->state == 3) {
             if (!(D_00142660[18] & 0x40)) {
                 func_L01_004C1D38(0x5C5);
                 goto state_six;
             }
-            if (v->active == 0) {
+            if (vendor->active == 0) {
                 func_L01_004C1D38(0x17F8);
-                v->state = 7;
+                vendor->state = 7;
             } else {
                 func_L01_004C1D38(0x17F7);
-                v->state = 7;
+                vendor->state = 7;
             }
         } else {
-            if (!v->active || D_001426E0[0xE2]) {
+            if (!vendor->active || D_001426E0[0xE2]) {
                 goto state_six;
             } else if (func_L01_004C1D38(0x17F7)) {
                 D_001426E0[0xE2] |= 1;
                 func_0039EF28();
-                v->state = 7;
+                vendor->state = 7;
             } else {
                 goto state_six;
             }
@@ -179,11 +184,11 @@ void func_L01_004C21D0(void) {
         break;
     }
     case 4: {
-        Pads_004C21D0 *p = &D_00142430_004C21D0;
-        if (p->w15C >= 3 || p->w164 >= 0) return;
-        if (p->pad[1].type == 2 && p->pad[1].val) {
-            p->w164 = 24;
-            p->w168 = 1;
+        Pads_004C21D0 *cards = &D_00142430_004C21D0;
+        if (cards->w15C >= 3 || cards->w164 >= 0) return;
+        if (cards->pad[1].type == 2 && cards->pad[1].val) {
+            cards->w164 = 24;
+            cards->w168 = 1;
             func_L01_004C1D38(0x1B90);
             ((Vendor_004C21D0 *)&D_L01_002446C0)->state = 5;
         } else {
@@ -192,18 +197,18 @@ void func_L01_004C21D0(void) {
         break;
     }
     case 5: {
-        Pads_004C21D0 *p = &D_00142430_004C21D0;
-        Vendor_004C21D0 *v;
-        if (p->w15C >= 3 || p->w164 >= 0 || !func_L01_004C1E78()) return;
+        Pads_004C21D0 *cards = &D_00142430_004C21D0;
+        Vendor_004C21D0 *vendor;
+        if (cards->w15C >= 3 || cards->w164 >= 0 || !func_L01_004C1E78()) return;
         if (func_L01_004BF660()) func_L01_004BAA20(0);
         if (!(D_00142660[18] & 0x40)) {
             ((Vendor_004C21D0 *)&D_L01_002446C0)->state = 1;
             break;
         }
-        v = (Vendor_004C21D0 *)&D_L01_002446C0;
-        if (v->active) {
+        vendor = (Vendor_004C21D0 *)&D_L01_002446C0;
+        if (vendor->active) {
             func_L01_004C1D38(0x17F7);
-            v->state = 7;
+            vendor->state = 7;
         }
         break;
     }
@@ -231,15 +236,21 @@ extern s32 D_L01_001DC1B0;
 typedef struct Obj_004C2548 Obj_004C2548;
 typedef struct { u8 pad[16]; s32 (*test)(Obj_004C2548 *, s32); } Vt_004C2548;
 struct Obj_004C2548 { u8 pad[8]; Vt_004C2548 *vt; u8 padC[0x44]; VObj_4BEB00 *object; };
+/* Returns the GUI manager at D_L01_001E15E0, fetching it through func_003E6C08 when it is not
+   set up yet. */
 static __inline__ s32 *root_004C2548(void) {
     extern s32 *func_003E6C08(void);
     if (D_L01_001E15E0[1] == 0) return func_003E6C08();
     return D_L01_001E15E0;
 }
-static __inline__ Obj_004C2548 *test_004C2548(Obj_004C2548 *p) {
-    if (p && p->vt->test(p, D_L01_001DC1B0)) return p;
+/* Returns the element if it passes its type test against D_L01_001DC1B0 (the sprite type), else
+   0. */
+static __inline__ Obj_004C2548 *test_004C2548(Obj_004C2548 *element) {
+    if (element && element->vt->test(element, D_L01_001DC1B0)) return element;
     return 0;
 }
+/* Opens the weapon vendor screen: creates its GUI elements, loads the item pictures into image
+   loader 0, attaches that loader to the picture element and sets up the popup box. */
 void func_L01_004C2548(void) {
     extern void func_L01_00516468_004C2548(s32);
     extern s32 func_L01_0047B3D8(void);
@@ -255,18 +266,18 @@ void func_L01_004C2548(void) {
     extern s32 func_003E8348(s32, s32);
     extern void func_L01_004C13B0(s32, u8 *);
     extern void func_L01_004C17E8(s32, s32, s32, s32, s32, s32, f32);
-    s32 *root;
-    Obj_004C2548 *object;
+    s32 *manager;
+    Obj_004C2548 *element;
     func_L01_00516468_004C2548(1);
     func_L01_0047B3D8();
     func_L01_00479248();
     func_L01_0047B948();
     func_L01_004C1028(D_L01_002F1D18);
     func_003B4528(func_003B42F8(0), (s32)D_L01_00244E50, 0, D_00160C40[0].f4954, (s32)D_00160C40[0].fX);
-    root = root_004C2548();
-    object = func_003E6378(func_003E6DE8(root), 0x48001E);
-    object = test_004C2548(object);
-    object->object = func_003B42F8(0);
+    manager = root_004C2548();
+    element = func_003E6378(func_003E6DE8(manager), 0x48001E);
+    element = test_004C2548(element);
+    element->object = func_003B42F8(0);
     func_L01_00516AA0(0x48001E, 0x8000, 1);
     func_003E8348(27, 0x480000);
     func_L01_004C13B0(0, D_L01_002F1D18);
@@ -281,14 +292,16 @@ extern void func_003B9E90(s32);
 extern void func_L01_00517918(s32);
 extern VObj_4BEB00 *func_003B42F8(s32);
 extern void func_003A2750(s32);
+/* Tears down a vendor screen's GUI: clears the list widget, releases GUI slot 27 and resets both
+   image loaders. */
 void func_L01_004C26A8(void) {
-    VObj_4BEB00 *o;
+    VObj_4BEB00 *loader;
     func_003B9E90(func_003B9BD0(0));
     func_L01_00517918(27);
-    o = func_003B42F8(0);
-    o->vt->f(o);
-    o = func_003B42F8(1);
-    o->vt->f(o);
+    loader = func_003B42F8(0);
+    loader->vt->f(loader);
+    loader = func_003B42F8(1);
+    loader->vt->f(loader);
     func_003A2750(1);
 }
 /* localdecomp:end func_L01_004C26A8 */
@@ -304,6 +317,9 @@ extern s32 D_00142660[];
 extern s32 D_001427F0[];
 extern u8 D_00142CA0[];
 extern char D_L01_001E1020[8];
+/* Updates the second price tag at the vendor with +0x5C set: the cost of the selected rounds, or
+   of refilling every gun for the refill-all row, grayed when the player cannot afford it. Hides
+   it when `show` is 0 or the flag is clear. */
 void func_L01_004C2718(s32 show) {
     extern void func_L01_00516D60(s32,s32);
     extern void func_L01_004BEC88(char *,s32);
@@ -311,21 +327,21 @@ void func_L01_004C2718(s32 show) {
     extern void func_L01_00516470(s32,f32,f32);
     extern void func_L01_00517538(s32,f32,f32);
     extern s32 func_L01_005170B8(s32,u32);
-    f32 x,y,z;
-    Vendor_004C2718 *v=(Vendor_004C2718 *)&D_L01_002446C0;
-    Entry_004C2718 *entries=v->entries;
-    Entry_004C2718 *entry=&entries[v->selected];
+    f32 left,y,right;
+    Vendor_004C2718 *vendor=(Vendor_004C2718 *)&D_L01_002446C0;
+    Entry_004C2718 *entries=vendor->entries;
+    Entry_004C2718 *selected_entry=&entries[vendor->selected];
     Row_004C2718 *row;
     s32 visible=0;
-    u32 enabled=1;
+    u32 affordable=1;
     s32 i;
-    s32 color;
-    if(v->mode) visible=show;
+    s32 price_color;
+    if(vendor->mode) visible=show;
     func_L01_00516D60(0x48002E,visible);
     func_L01_00516D60(0x480030,visible);
     func_L01_00516D60(0x48002F,visible);
     if(!visible) return;
-    if(entry->all==1) {
+    if(selected_entry->all==1) {
         ((Vendor_004C2718 *)&D_L01_002446C0)->total=0;
         for(i=0;i<156;i++) {
             if(D_00142CA0[i]) {
@@ -337,24 +353,24 @@ void func_L01_004C2718(s32 show) {
             }
         }
         func_L01_004BEC88(D_L01_001E1020,((Vendor_004C2718 *)&D_L01_002446C0)->total);
-        if(D_00142660[0]<((Vendor_004C2718 *)&D_L01_002446C0)->total) enabled=0;
+        if(D_00142660[0]<((Vendor_004C2718 *)&D_L01_002446C0)->total) affordable=0;
     } else {
         row=(Row_004C2718 *)&D_L01_002C5600[D_001425C0[entries[((Vendor_004C2718 *)&D_L01_002446C0)->selected].id]];
-        enabled=D_00142660[0]>row->unit;
+        affordable=D_00142660[0]>row->unit;
         func_L01_004BEC88(D_L01_001E1020,row->unit);
     }
-    func_L01_00516EC8(0x480025,&x,&y,&z,&y);
-    color=0x80707070;
-    func_L01_00516470(0x48002E,z+0.05f,0.565f);
-    func_L01_00516470(0x48002F,x-0.03f,0.566f);
-    func_L01_00517538(0x48002F,z-x+0.04f,0.006f);
-    func_L01_00516EC8(0x48002E,&x,&y,&y,&y);
-    func_L01_00516470(0x480030,x-0.015f,0.565f);
+    func_L01_00516EC8(0x480025,&left,&y,&right,&y);
+    price_color=0x80707070;
+    func_L01_00516470(0x48002E,right+0.05f,0.565f);
+    func_L01_00516470(0x48002F,left-0.03f,0.566f);
+    func_L01_00517538(0x48002F,right-left+0.04f,0.006f);
+    func_L01_00516EC8(0x48002E,&left,&y,&y,&y);
+    func_L01_00516470(0x480030,left-0.015f,0.565f);
     func_L01_005170B8(0x480021,0x80707070);
     func_L01_005170B8(0x480025,0x80707070);
-    if(enabled) color=0x8066CCFF;
-    func_L01_005170B8(0x480030,color);
-    func_L01_005170B8(0x48002E,color);
+    if(affordable) price_color=0x8066CCFF;
+    func_L01_005170B8(0x480030,price_color);
+    func_L01_005170B8(0x48002E,price_color);
 }
 /* localdecomp:end func_L01_004C2718 */
 
@@ -464,6 +480,9 @@ extern s32 func_003E7F20(s32, s32);
 extern void func_L01_004C0FD8(u8 *, s32, u32);
 extern void func_L01_004C2718(s32);
 
+/* Updates the weapon screen for the selected row each frame: opening animation, item name,
+   description, picture and price against the player's bolts, the prompts, and whether buying and
+   trying out are offered. */
 void func_L01_004C2A80(void)
 {
     Row_4C2A80 row;
@@ -676,9 +695,12 @@ extern s32 func_0011B868(char *);
 extern void func_L01_00516EC8(s32, f32 *, f32 *, f32 *, f32 *);
 extern s32 func_L01_004BA830(void);
 
+/* Draws the weapon screen's confirm panel: the plain button labels while browsing, the number of
+   rounds and their total price when confirming ammo, or the yes/no question for an item the
+   player can afford. */
 void func_L01_004C3448(void)
 {
-    f32 v[2];
+    f32 bounds[2];
     s32 i;
 
     if (D_L01_002446C0.w132 == 0) {
@@ -710,8 +732,8 @@ void func_L01_004C3448(void)
         }
         D_L01_001E1009 = ' ';
         D_L01_001E1008[0] = ' ';
-        func_L01_00516EC8(0x48002D, &v[0], &v[1], &v[1], &v[1]);
-        func_L01_00516470(0x480022, v[0], 0.33f);
+        func_L01_00516EC8(0x48002D, &bounds[0], &bounds[1], &bounds[1], &bounds[1]);
+        func_L01_00516470(0x480022, bounds[0], 0.33f);
     } else if (func_L01_004BA830() <= D_00142660[0]) {
         func_L01_00516FD8(0x480026, func_00381FF0(2256));
         func_L01_00516818(0x480026, 1.0f);
@@ -734,21 +756,22 @@ extern u8 D_L01_002F2798[];
 extern f32 func_L01_004451A8(f32 f12);
 extern void func_L01_004C13B0(s32 a0, u8 *a1);
 
-void func_L01_004C3840(s32 arg0) {
-    f32 f;
+/* Fades the armor screen's element table in over 15 frames, or out when `closing` is set. */
+void func_L01_004C3840(s32 closing) {
+    f32 t;
 
     D_L01_001E0F80 = 1;
     ((void (*)(s32 a0, s32 a1, s32 a2))func_L01_00516AA0)(0x48000C, 1, 0);
-    f = (f32)D_L01_001E0F7C / 15.0f;
-    if (arg0 != 0) {
-        f = 1.0f - f;
+    t = (f32)D_L01_001E0F7C / 15.0f;
+    if (closing != 0) {
+        t = 1.0f - t;
     }
-    if (1.0f < f) {
-        f = 1.0f;
-    } else if (f < 0.0f) {
-        f = 0.0f;
+    if (1.0f < t) {
+        t = 1.0f;
+    } else if (t < 0.0f) {
+        t = 0.0f;
     }
-    func_L01_004C13B0((s32)(func_L01_004451A8(f) * 128.0f), D_L01_002F2798);
+    func_L01_004C13B0((s32)(func_L01_004451A8(t) * 128.0f), D_L01_002F2798);
 }
 /* localdecomp:end func_L01_004C3840 */
 
@@ -770,6 +793,8 @@ extern u8 D_L01_00244E50[];
 extern s16 D_001CCFD4[];
 extern s32 D_L01_001DC1B0_004C3910;
 extern s32 D_L01_001E15E0[];
+/* Opens the armor vendor screen: creates its GUI elements, loads the pictures into image loader
+   0, attaches it to the picture element and fills the screen. */
 void func_L01_004C3910(void) {
     extern void func_L01_00516468_004C3910(s32);
     extern s32 func_L01_0047B3D8(void);
@@ -788,7 +813,7 @@ void func_L01_004C3910(void) {
     extern void func_L01_004C3A48(void);
     extern void func_L01_004C3D70(void);
     s32 *manager;
-    Obj_004C3910 *obj;
+    Obj_004C3910 *element;
     func_L01_00516468_004C3910(1);
     func_L01_0047B3D8();
     func_L01_00479248();
@@ -799,9 +824,9 @@ void func_L01_004C3910(void) {
     func_L01_00516468_004C3910(0);
     func_003B4528(func_003B42F8(0), (s32)D_L01_00244E50, 0, D_00160C40[0].f4954, (s32)D_00160C40[0].fX);
     manager = D_L01_001E15E0[1] ? D_L01_001E15E0 : func_003E6C08(D_L01_001E15E0);
-    obj = func_003E6378(func_003E6DE8(manager), 0x480019);
-    if (obj == 0 || !obj->vt->isA(obj, D_L01_001DC1B0_004C3910)) obj = 0;
-    obj->f50 = func_003B42F8(0);
+    element = func_003E6378(func_003E6DE8(manager), 0x480019);
+    if (element == 0 || !element->vt->isA(element, D_L01_001DC1B0_004C3910)) element = 0;
+    element->f50 = func_003B42F8(0);
     if (D_001CCFD4[0] == 0) func_L01_00517190(0x480019, 42);
     func_L01_00516AA0(0x480019, 0x8000, 1);
     func_L01_004C3A48();
@@ -834,65 +859,68 @@ extern void func_L01_004C0FD8(u8 *, s32, u32);
 extern void func_L01_004C3840(s32);
 extern void func_L01_00516D60(s32, s32);
 
+/* Updates the armor screen for the selected entry: armor name and description, price against the
+   player's bolts and the opening fade. With no price it shows text 1196 and hides the price
+   elements. */
 void func_L01_004C3A48(void) {
-    G_4BFEA0 *g;
-    T_4BFEA0 t;
-    s32 idx;
-    s32 val;
-    s32 lt;
-    s32 on;
-    s32 n;
-    u32 col;
-    f32 sc;
-    f32 x;
+    G_4BFEA0 *vendor;
+    T_4BFEA0 desc_text_ids;
+    s32 armor;
+    s32 price;
+    s32 affordable;
+    s32 for_sale;
+    s32 frames_open;
+    u32 price_color;
+    f32 price_y;
+    f32 edge_x;
     f32 y;
 
-    g = &(*(G_4BFEA0 *)&D_L01_002446C0);
-    idx = g->ent[g->sel].idx;
-    if (idx == 0) {
-        idx = (*(H_4BFEA0 *)&D_00142660).w78;
+    vendor = &(*(G_4BFEA0 *)&D_L01_002446C0);
+    armor = vendor->ent[vendor->sel].idx;
+    if (armor == 0) {
+        armor = (*(H_4BFEA0 *)&D_00142660).w78;
     }
-    t = D_L01_001DAE28;
-    col = 0x80707070;
-    sc = 0.563f;
-    ((s32 (*)(s32, s32))func_L01_00516FD8)(0x48000B, ((s32 (*)(s32))func_00381FF0)(func_L01_00419D00(idx)));
-    ((s32 (*)(s32, s32))func_L01_00516FD8)(0x48000C, ((s32 (*)(s32))func_00381FF0)(t.a[idx]));
+    desc_text_ids = D_L01_001DAE28;
+    price_color = 0x80707070;
+    price_y = 0.563f;
+    ((s32 (*)(s32, s32))func_L01_00516FD8)(0x48000B, ((s32 (*)(s32))func_00381FF0)(func_L01_00419D00(armor)));
+    ((s32 (*)(s32, s32))func_L01_00516FD8)(0x48000C, ((s32 (*)(s32))func_00381FF0)(desc_text_ids.a[armor]));
     ((void (*)(u8 *, s32))func_L01_004BEC88)(D_L01_001E1038, (*(H_4BFEA0 *)&D_00142660).w0);
-    func_L01_00516EC8(0x480011, &x, &y, &y, &y);
-    ((s32 (*)(s32, f32, f32))func_L01_00516470)(0x48001B, x - 0.015f, 0.64f);
-    val = g->ent[g->sel].val;
-    lt = val < (*(H_4BFEA0 *)&D_00142660).w0;
-    ((void (*)(u8 *, s32))func_L01_004BEC88)(D_L01_001E0FF0, val);
-    func_L01_00516EC8(0x48000E, &y, &y, &x, &y);
-    ((s32 (*)(s32, f32, f32))func_L01_00516470)(0x48001A, x + 0.012f, sc);
-    func_L01_00516EC8(0x48001A, &y, &y, &x, &y);
-    ((s32 (*)(s32, f32, f32))func_L01_00516470)(0x48000F, x + 0.01f, sc);
-    if (lt) {
-        col = 0x8066CCFF;
+    func_L01_00516EC8(0x480011, &edge_x, &y, &y, &y);
+    ((s32 (*)(s32, f32, f32))func_L01_00516470)(0x48001B, edge_x - 0.015f, 0.64f);
+    price = vendor->ent[vendor->sel].val;
+    affordable = price < (*(H_4BFEA0 *)&D_00142660).w0;
+    ((void (*)(u8 *, s32))func_L01_004BEC88)(D_L01_001E0FF0, price);
+    func_L01_00516EC8(0x48000E, &y, &y, &edge_x, &y);
+    ((s32 (*)(s32, f32, f32))func_L01_00516470)(0x48001A, edge_x + 0.012f, price_y);
+    func_L01_00516EC8(0x48001A, &y, &y, &edge_x, &y);
+    ((s32 (*)(s32, f32, f32))func_L01_00516470)(0x48000F, edge_x + 0.01f, price_y);
+    if (affordable) {
+        price_color = 0x8066CCFF;
     }
-    func_L01_004C0FD8(D_L01_002F2798, 0x48001A, col);
-    func_L01_004C0FD8(D_L01_002F2798, 0x48000F, col);
-    n = g->w4;
-    if (n < 15) {
-        D_L01_001E0F7C = n;
+    func_L01_004C0FD8(D_L01_002F2798, 0x48001A, price_color);
+    func_L01_004C0FD8(D_L01_002F2798, 0x48000F, price_color);
+    frames_open = vendor->w4;
+    if (frames_open < 15) {
+        D_L01_001E0F7C = frames_open;
         func_L01_004C3840(0);
         ((void (*)(s32, s32, s32))func_L01_00516AA0)(0x48000C, 1, 0);
     } else {
         D_L01_001E0F80 = 0;
         ((void (*)(s32, s32, s32))func_L01_00516AA0)(0x48000C, 1, 1);
     }
-    if (val == 0) {
+    if (price == 0) {
         ((s32 (*)(s32, s32))func_L01_00516FD8)(0x48000B, ((s32 (*)(s32))func_00381FF0)(1196));
     }
-    on = val != 0;
-    func_L01_00516D60(0x480011, on);
-    func_L01_00516D60(0x48001B, on);
-    func_L01_00516D60(0x48000E, on);
-    func_L01_00516D60(0x48001A, on);
-    func_L01_00516D60(0x48000F, on);
-    func_L01_00516D60(0x480012, on);
-    if (val != 0) {
-        func_L01_00516D60(0x480012, lt);
+    for_sale = price != 0;
+    func_L01_00516D60(0x480011, for_sale);
+    func_L01_00516D60(0x48001B, for_sale);
+    func_L01_00516D60(0x48000E, for_sale);
+    func_L01_00516D60(0x48001A, for_sale);
+    func_L01_00516D60(0x48000F, for_sale);
+    func_L01_00516D60(0x480012, for_sale);
+    if (price != 0) {
+        func_L01_00516D60(0x480012, affordable);
     }
 }
 /* localdecomp:end func_L01_004C3A48 */
@@ -905,10 +933,12 @@ extern void func_L01_00516FD8(s32, char *);
 extern s32 D_L01_001E0F80;
 extern s32 func_L01_00516AA0(s32, s32, s32);
 
+/* Sets the armor screen's button labels: the plain ones while browsing, or the yes/no question
+   (or the cannot-afford message) while confirming a purchase. */
 void func_L01_004C3D70(void) {
-    S_4C01C8 *b = ((S_4C01C8 *)&(*(G_4BFEA0 *)&D_L01_002446C0));
+    S_4C01C8 *vendor = ((S_4C01C8 *)&(*(G_4BFEA0 *)&D_L01_002446C0));
 
-    if (b->f84 == 0) {
+    if (vendor->f84 == 0) {
         ((s32 (*)(s32, s32))func_L01_00516FD8)(0x480012, ((s32 (*)(s32))func_00381FF0)(2252));
         ((s32 (*)(s32, s32))func_L01_00516FD8)(0x480013, ((s32 (*)(s32))func_00381FF0)(256));
         func_L01_00516AA0(0x48000D, 1, 0);
@@ -916,7 +946,7 @@ void func_L01_004C3D70(void) {
             func_L01_00516AA0(0x48000C, 1, 1);
         }
     } else {
-        if (((s32 *)&(*(H_4BFEA0 *)&D_00142660))[0] >= b->e[b->f80].f0) {
+        if (((s32 *)&(*(H_4BFEA0 *)&D_00142660))[0] >= vendor->e[vendor->f80].f0) {
             ((s32 (*)(s32, s32))func_L01_00516FD8)(0x480012, ((s32 (*)(s32))func_00381FF0)(2274));
             ((s32 (*)(s32, s32))func_L01_00516FD8)(0x480013, ((s32 (*)(s32))func_00381FF0)(2271));
             ((s32 (*)(s32, s32))func_L01_00516FD8)(0x48000D, ((s32 (*)(s32))func_00381FF0)(2256));
@@ -935,55 +965,57 @@ typedef struct { u8 p0[4]; s32 timer; u8 p8[0x64]; s32 offset; u8 p70[0x10]; s32
 extern f32 D_L01_001E0FD0;
 extern s32 D_001D4BC0, D_001D4BC4;
 extern s32 D_L01_00244800[][4];
+/* Draws the vendor's scrolling column of item icons: the highlight box around the selection,
+   pulsing with time, and up to eight icons that fade toward the ends of the list. */
 void func_L01_004C3EB8(void) {
     extern void func_003A9500(s32,s32,s32,s32);
     extern s32 func_0038DBD8(s32,s32,f32);
     extern void func_L01_00415A58(s32,s32,s32,s32,s32,s32,s32);
     extern s32 func_00396968(s32,s32);
     extern void func_00396E50(s32,s32,s32,s32,s32,u32 *);
-    G_4BFEA0 *m;
-    s32 pulse, col, i, y, text, a, b;
+    G_4BFEA0 *vendor;
+    s32 pulse, highlight_color, i, row_y, icon_texture, top_alpha, bottom_alpha;
     u32 colors[4];
-    f64 d;
+    f64 distance;
     func_003A9500(58,426,(s32)(D_L01_001E0FD0*120.0f+0.5f)+176,
        (s32)(D_L01_001E0FD0*185.0f+0.5f)+(*(s32 *)D_00143950 ? 180:176));
-    { Menu_004C3EB8 *o=(Menu_004C3EB8 *)&D_L01_002446C0;
-    if(o->offset<0) o->offset+=4;
-    else if(o->offset>0) o->offset-=4; }
-    m=(G_4BFEA0 *)&D_L01_002446C0;
-    pulse=abs_asm(((m->w4*4)&63)-32);
+    { Menu_004C3EB8 *scroll=(Menu_004C3EB8 *)&D_L01_002446C0;
+    if(scroll->offset<0) scroll->offset+=4;
+    else if(scroll->offset>0) scroll->offset-=4; }
+    vendor=(G_4BFEA0 *)&D_L01_002446C0;
+    pulse=abs_asm(((vendor->w4*4)&63)-32);
     pulse+=64;
-    if(m->ent[m->sel].val>0) {
-        col=func_0038DBD8(0x331465B7,0,0.8f);
+    if(vendor->ent[vendor->sel].val>0) {
+        highlight_color=func_0038DBD8(0x331465B7,0,0.8f);
         func_L01_00415A58(229,(s32)(D_L01_001E0FD0*299.0f+0.5f)+(*(s32 *)D_00143950?4:0),285,(s32)(D_L01_001E0FD0*355.0f+0.5f)+(*(s32 *)D_00143950?4:0),D_001D4BC0,D_001D4BC4,(pulse*0x10202)|0x80000000);
-        func_L01_00415A58(231,(s32)(D_L01_001E0FD0*301.0f+0.5f)+(*(s32 *)D_00143950?4:0),283,(s32)(D_L01_001E0FD0*353.0f+0.5f)+(*(s32 *)D_00143950?4:0),D_001D4BC0,D_001D4BC4,col);
+        func_L01_00415A58(231,(s32)(D_L01_001E0FD0*301.0f+0.5f)+(*(s32 *)D_00143950?4:0),283,(s32)(D_L01_001E0FD0*353.0f+0.5f)+(*(s32 *)D_00143950?4:0),D_001D4BC0,D_001D4BC4,highlight_color);
     }
-    y=*(s32 *)((u8 *)m+0x6C)-61;
+    row_y=*(s32 *)((u8 *)vendor+0x6C)-61;
     {
-    for(i=-3;i<5;i++,y+=56) {
-        s32 n=i+((Menu_004C3EB8 *)&D_L01_002446C0)->selected;
-        s32 draw_y=y+130;
-        if(n>=0 && n<((Menu_004C3EB8 *)&D_L01_002446C0)->count) {
+    for(i=-3;i<5;i++,row_y+=56) {
+        s32 row=i+((Menu_004C3EB8 *)&D_L01_002446C0)->selected;
+        s32 draw_y=row_y+130;
+        if(row>=0 && row<((Menu_004C3EB8 *)&D_L01_002446C0)->count) {
             u32 rgb=0x66CCFF;
             u32 left, right;
-            text=func_00396968(((Menu_004C3EB8 *)&D_L01_002446C0)->entries[n][0],0);
-            d=128.0f-(f32)(y+2);
-            if(d<0.0) d=0.0-d;
-            a=128-(s32)(d*0.75);
-            d=128.0f-(f32)(y+40);
-            if(d<0.0) d=0.0-d;
-            b=128-(s32)(d*0.75);
-            if(a<0) a=0;
-            if(b<0) b=0;
-            a<<=24;
-            b<<=24;
-            left = a | rgb;
-            right = b | rgb;
+            icon_texture=func_00396968(((Menu_004C3EB8 *)&D_L01_002446C0)->entries[row][0],0);
+            distance=128.0f-(f32)(row_y+2);
+            if(distance<0.0) distance=0.0-distance;
+            top_alpha=128-(s32)(distance*0.75);
+            distance=128.0f-(f32)(row_y+40);
+            if(distance<0.0) distance=0.0-distance;
+            bottom_alpha=128-(s32)(distance*0.75);
+            if(top_alpha<0) top_alpha=0;
+            if(bottom_alpha<0) bottom_alpha=0;
+            top_alpha<<=24;
+            bottom_alpha<<=24;
+            left = top_alpha | rgb;
+            right = bottom_alpha | rgb;
             colors[1] = right;
             colors[3] = right;
             colors[0] = left;
             colors[2] = left;
-            func_00396E50(text,draw_y,(s32)(D_L01_001E0FD0*305.0f+0.5f)+(*(s32 *)D_00143950?6:2),40,(s32)(D_L01_001E0FD0*40.0f+0.5f),colors);
+            func_00396E50(icon_texture,draw_y,(s32)(D_L01_001E0FD0*305.0f+0.5f)+(*(s32 *)D_00143950?6:2),40,(s32)(D_L01_001E0FD0*40.0f+0.5f),colors);
         }
     }
     }
@@ -993,20 +1025,21 @@ void func_L01_004C3EB8(void) {
 /* localdecomp:start func_L01_004C42D0 */
 extern u8 D_L01_002F2CD8[];
 
-void func_L01_004C42D0(s32 arg0) {
-    f32 f;
+/* Fades the ship upgrade screen's element table in over 15 frames, or out when `closing` is set. */
+void func_L01_004C42D0(s32 closing) {
+    f32 t;
 
     D_L01_001E0F80 = 1;
-    f = (f32)D_L01_001E0F7C / 15.0f;
-    if (arg0 != 0) {
-        f = 1.0f - f;
+    t = (f32)D_L01_001E0F7C / 15.0f;
+    if (closing != 0) {
+        t = 1.0f - t;
     }
-    if (1.0f < f) {
-        f = 1.0f;
-    } else if (f < 0.0f) {
-        f = 0.0f;
+    if (1.0f < t) {
+        t = 1.0f;
+    } else if (t < 0.0f) {
+        t = 0.0f;
     }
-    func_L01_004C13B0((s32)(func_L01_004451A8(f) * 128.0f), D_L01_002F2CD8);
+    func_L01_004C13B0((s32)(func_L01_004451A8(t) * 128.0f), D_L01_002F2CD8);
 }
 /* localdecomp:end func_L01_004C42D0 */
 
@@ -1030,6 +1063,8 @@ extern s32 func_L01_00517190(s32, s32);
 extern s32 func_L01_00516AA0(s32, s32, s32);
 extern void func_L01_004C44D8(void);
 extern void func_L01_004C47A0(void);
+/* Opens the ship upgrade screen: creates its GUI elements, loads pictures into both image
+   loaders, attaches them to two picture elements and fills the screen. */
 void func_L01_004C4380(void) {
     func_L01_00516468_004C4380(1);
     func_L01_0047B3D8();
@@ -1059,14 +1094,18 @@ typedef struct { s32 id; s32 price; u8 p8[12]; char *label; u8 p18[8]; u8 flag; 
 typedef struct { u8 p0[4]; s32 timer; u8 p8[0x78]; s32 sel; u8 p84[0xBC]; E_004C44D8 e[1]; } V_004C44D8;
 extern char D_L01_001DAE40[];
 extern s32 func_L01_00517F50(s32, s32, s32);
-static __inline__ s32 ready_004C44D8(s32 i) { return func_003B42F8(i)->p0 == 2; }
-static __inline__ void enable_004C44D8(s32 id, u8 on) { ((s32 (*)(s32, s32))func_L01_00516D60)(id, on); }
+/* Returns whether image loader i is in state 2, probably loaded. */
+static __inline__ s32 ready_004C44D8(s32 index) { return func_003B42F8(index)->p0 == 2; }
+/* Shows or hides a GUI element. */
+static __inline__ void enable_004C44D8(s32 element_id, u8 visible) { ((s32 (*)(s32, s32))func_L01_00516D60)(element_id, visible); }
+/* Updates the ship upgrade screen for the selected part: title, picture, price against the
+   player's bolts and, for a part already owned, the owned marker in place of the price. */
 void func_L01_004C44D8(void) {
     s32 price;
-    s32 hide;
-    s32 rich;
-    u32 col;
-    f32 x;
+    s32 not_owned;
+    s32 affordable;
+    u32 price_color;
+    f32 edge_x;
     f32 y;
 
     ((s32 (*)(char *, char *, char *))func_0011B2E8)(D_L01_0024DE50, D_L01_001DAE40, ((V_004C44D8 *)&D_L01_002446C0)->e[((V_004C44D8 *)&D_L01_002446C0)->sel].label);
@@ -1078,15 +1117,15 @@ void func_L01_004C44D8(void) {
     }
     price = ((V_004C44D8 *)&D_L01_002446C0)->e[((V_004C44D8 *)&D_L01_002446C0)->sel].price;
     ((void (*)(u8 *, s32))func_L01_004BEC88)(D_L01_001E0FF0, price);
-    ((s32 (*)(s32, f32 *, f32 *, f32 *, f32 *))func_L01_00516EC8)(0x48000C, &y, &y, &x, &y);
-    ((s32 (*)(s32, f32, f32))func_L01_00516470)(0x48000F, x + 0.015f, 0.645f);
-    ((s32 (*)(s32, f32 *, f32 *, f32 *, f32 *))func_L01_00516EC8)(0x48000F, &y, &y, &x, &y);
-    ((s32 (*)(s32, f32, f32))func_L01_00516470)(0x48000D, x + 0.015f, 0.645f);
-    hide = ((V_004C44D8 *)&D_L01_002446C0)->e[((V_004C44D8 *)&D_L01_002446C0)->sel].flag ^ 1;
-    ((s32 (*)(s32, s32))func_L01_00516D60)(0x48000F, hide);
-    ((s32 (*)(s32, s32))func_L01_00516D60)(0x48000C, hide);
-    ((s32 (*)(s32, s32))func_L01_00516D60)(0x48000D, hide);
-    ((s32 (*)(s32, s32))func_L01_00516D60)(0x480017, hide ^ 1);
+    ((s32 (*)(s32, f32 *, f32 *, f32 *, f32 *))func_L01_00516EC8)(0x48000C, &y, &y, &edge_x, &y);
+    ((s32 (*)(s32, f32, f32))func_L01_00516470)(0x48000F, edge_x + 0.015f, 0.645f);
+    ((s32 (*)(s32, f32 *, f32 *, f32 *, f32 *))func_L01_00516EC8)(0x48000F, &y, &y, &edge_x, &y);
+    ((s32 (*)(s32, f32, f32))func_L01_00516470)(0x48000D, edge_x + 0.015f, 0.645f);
+    not_owned = ((V_004C44D8 *)&D_L01_002446C0)->e[((V_004C44D8 *)&D_L01_002446C0)->sel].flag ^ 1;
+    ((s32 (*)(s32, s32))func_L01_00516D60)(0x48000F, not_owned);
+    ((s32 (*)(s32, s32))func_L01_00516D60)(0x48000C, not_owned);
+    ((s32 (*)(s32, s32))func_L01_00516D60)(0x48000D, not_owned);
+    ((s32 (*)(s32, s32))func_L01_00516D60)(0x480017, not_owned ^ 1);
     if (ready_004C44D8(0) && ready_004C44D8(1)) {
         ((s32 (*)(s32, s32))func_L01_00516D60)(0x480019, 1);
         ((s32 (*)(s32, s32))func_L01_00516D60)(0x48001A, 1);
@@ -1095,15 +1134,15 @@ void func_L01_004C44D8(void) {
         ((s32 (*)(s32, s32))func_L01_00516D60)(0x48001A, 0);
     }
     ((void (*)(u8 *, s32))func_L01_004BEC88)(D_L01_001E1038, D_00142660[0]);
-    col = 0x80707070;
-    rich = price < D_00142660[0];
-    if (rich) {
-        col = 0x8066CCFF;
+    price_color = 0x80707070;
+    affordable = price < D_00142660[0];
+    if (affordable) {
+        price_color = 0x8066CCFF;
     }
-    func_L01_004C0FD8(D_L01_002F2CD8, 0x48000D, col);
-    func_L01_004C0FD8(D_L01_002F2CD8, 0x48000F, col);
+    func_L01_004C0FD8(D_L01_002F2CD8, 0x48000D, price_color);
+    func_L01_004C0FD8(D_L01_002F2CD8, 0x48000F, price_color);
     func_L01_00517F50(0x48000E, 0xEA97, ((V_004C44D8 *)&D_L01_002446C0)->e[((V_004C44D8 *)&D_L01_002446C0)->sel].id);
-    enable_004C44D8(0x480014, rich && hide);
+    enable_004C44D8(0x480014, affordable && not_owned);
 }
 /* localdecomp:end func_L01_004C44D8 */
 
@@ -1116,17 +1155,19 @@ extern s32 D_00142660[];
 extern char *func_00381FF0(s32 id);
 extern void func_L01_00516FD8(s32 id, char *s);
 
+/* Sets the ship upgrade screen's button labels: the plain ones while browsing, or the yes/no
+   question (or the cannot-afford message) while confirming a purchase. */
 void func_L01_004C47A0(void) {
-    B_4C0BF8 *b = &(*(B_4C0BF8 *)&D_L01_002446C0);
-    s32 idx = b->idx;
+    B_4C0BF8 *vendor = &(*(B_4C0BF8 *)&D_L01_002446C0);
+    s32 selected = vendor->idx;
 
-    if (b->active == 0) {
+    if (vendor->active == 0) {
         func_L01_00516FD8(0x480014, func_00381FF0(2252));
         func_L01_00516FD8(0x480015, func_00381FF0(256));
-        ((void (*)(s32 id, s32 a, s32 b))func_L01_00516AA0)(0x480016, 1, 0);
+        ((void (*)(s32 id, s32 a, s32 vendor))func_L01_00516AA0)(0x480016, 1, 0);
         return;
     }
-    if (b->e[idx].w32 <= D_00142660[0]) {
+    if (vendor->e[selected].w32 <= D_00142660[0]) {
         func_L01_00516FD8(0x480014, func_00381FF0(2274));
         func_L01_00516FD8(0x480015, func_00381FF0(2271));
         func_L01_00516FD8(0x480016, func_00381FF0(2256));
@@ -1134,7 +1175,7 @@ void func_L01_004C47A0(void) {
         func_L01_00516FD8(0x480016, func_00381FF0(2255));
         func_L01_00516FD8(0x480015, func_00381FF0(2251));
     }
-    ((void (*)(s32 id, s32 a, s32 b))func_L01_00516AA0)(0x480016, 1, 1);
+    ((void (*)(s32 id, s32 a, s32 vendor))func_L01_00516AA0)(0x480016, 1, 1);
 }
 /* localdecomp:end func_L01_004C47A0 */
 
@@ -1146,15 +1187,17 @@ extern f32 D_L01_001E0FD0;
 extern s32 D_001D4BC0, D_001D4BC4;
 extern s32 D_L01_001DAE44[];
 void func_L01_004C48D0(void) __attribute__((register_precision(s0, 128)));
+/* Draws the ship upgrade screen's scrolling column of icons with its pulsing selection box.
+   Entries with no icon id are drawn as a color swatch. */
 void func_L01_004C48D0(void) {
     extern void func_003A9500(s32,s32,s32,s32);
     extern s32 func_0038DBD8(s32,s32,f32);
     extern void func_L01_00415A58(s32,s32,s32,s32,s32,s32,s32);
     extern s32 func_00396968(s32,s32);
     extern void func_00396E50(s32,s32,s32,s32,s32,u32 *);
-    Menu_004C48D0 *m;
-    s32 pulse, col, i, y, text, a, b;
-    s32 *py;
+    Menu_004C48D0 *vendor;
+    s32 pulse, highlight_color, i, row_y, icon_texture, top_alpha, bottom_alpha;
+    s32 *list_x;
     u32 rgb;
     u32 colors[4];
     f64 d;
@@ -1163,37 +1206,37 @@ void func_L01_004C48D0(void) {
     { Menu_004C48D0 *o=(Menu_004C48D0 *)&D_L01_002446C0;
     if(o->offset<0) o->offset+=4;
     else if(o->offset>0) o->offset-=4; }
-    m=(Menu_004C48D0 *)&D_L01_002446C0;
-    pulse=abs_asm(((m->timer*4)&63)-32);
+    vendor=(Menu_004C48D0 *)&D_L01_002446C0;
+    pulse=abs_asm(((vendor->timer*4)&63)-32);
     pulse+=64;
     rgb=0x66CCFF;
-    col=func_0038DBD8(0x331465B7,0,0.8f);
+    highlight_color=func_0038DBD8(0x331465B7,0,0.8f);
     func_L01_00415A58(229,(s32)(D_L01_001E0FD0*297.0f+0.5f)+(*(s32 *)D_00143950?4:0),285,(s32)(D_L01_001E0FD0*353.0f+0.5f)+(*(s32 *)D_00143950?4:0),D_001D4BC0,D_001D4BC4,(pulse*0x10202)|0x80000000);
-    func_L01_00415A58(231,(s32)(D_L01_001E0FD0*299.0f+0.5f)+(*(s32 *)D_00143950?4:0),283,(s32)(D_L01_001E0FD0*351.0f+0.5f)+(*(s32 *)D_00143950?4:0),D_001D4BC0,D_001D4BC4,col);
-    py=D_L01_001DAE44;
+    func_L01_00415A58(231,(s32)(D_L01_001E0FD0*299.0f+0.5f)+(*(s32 *)D_00143950?4:0),283,(s32)(D_L01_001E0FD0*351.0f+0.5f)+(*(s32 *)D_00143950?4:0),D_001D4BC0,D_001D4BC4,highlight_color);
+    list_x=D_L01_001DAE44;
     /* FAKEMATCH: statement-expression pin of m->offset to $v0 (retail's y temp; py's hidden HIGH took $v0) */
-    y=({ register s32 t __asm__("$2") = m->offset; t; })-45;
-    for(i=-5;i<7;i++,y+=56) {
+    row_y=({ register s32 t __asm__("$2") = vendor->offset; t; })-45;
+    for(i=-5;i<7;i++,row_y+=56) {
         s32 n=i+((Menu_004C48D0 *)&D_L01_002446C0)->selected;
         if(n>=0 && n<((Menu_004C48D0 *)&D_L01_002446C0)->count) {
             Entry_004C48D0 *e=&((Menu_004C48D0 *)&D_L01_002446C0)->entries[n];
             /* FAKEMATCH: y+2 pinned to $s4, so e gets $s3 as in retail and the shadow arm can use rac2's shape */
-            register s32 y2 __asm__("$20")=y+2;
-            text=func_00396968(0xEA97,e->f0);
+            register s32 y2 __asm__("$20")=row_y+2;
+            icon_texture=func_00396968(0xEA97,e->f0);
             d=256.0f-(f32)(y2);
             if(d<0.0) d=0.0-d;
-            a=128-(s32)(d*0.75);
-            d=256.0f-(f32)(y+40);
+            top_alpha=128-(s32)(d*0.75);
+            d=256.0f-(f32)(row_y+40);
             if(d<0.0) d=0.0-d;
-            b=128-(s32)(d*0.75);
-            if(a<0) a=0;
-            if(b<0) b=0;
-            a<<=24;
-            b<<=24;
+            bottom_alpha=128-(s32)(d*0.75);
+            if(top_alpha<0) top_alpha=0;
+            if(bottom_alpha<0) bottom_alpha=0;
+            top_alpha<<=24;
+            bottom_alpha<<=24;
             if(e->f0==0) {
-                s32 shadow;
+                s32 swatch_texture;
                 rgb=((Menu_004C48D0 *)&D_L01_002446C0)->entries[n].rgb;
-                shadow=func_00396968(0xEA97,1);
+                swatch_texture=func_00396968(0xEA97,1);
 {
                     /* FAKEMATCH: asm body: retail issues the colors[2]/[0] stores and the shadow arg move before
                      * lui %hi(D_00143950); sched2 here sees the stack stores as aliasing *py and hoists the lui
@@ -1204,8 +1247,8 @@ void func_L01_004C48D0(void) {
                      *   func_00396E50(shadow,y2,(s32)((f32)(*py)*D_L01_001E0FD0+0.5f)+(*(s32 *)D_00143950?4:0),
                      *                 40,(s32)(D_L01_001E0FD0*40.0f+0.5f),colors);
                      */
-                    register u32 c0 __asm__("$3")=a|rgb;
-                    register f32 p __asm__("$f1")=(f32)(*py);
+                    register u32 c0 __asm__("$3")=top_alpha|rgb;
+                    register f32 p __asm__("$f1")=(f32)(*list_x);
                     register f32 d __asm__("$f0")=D_L01_001E0FD0;
                     register f32 w __asm__("$f2");
                     register s32 a0 __asm__("$4");
@@ -1221,7 +1264,7 @@ void func_L01_004C48D0(void) {
                         "sw %3,%0\n\t"
                         "lui %2,%%hi(D_00143950)"
                         : "=m"(colors[0]), "=&r"(a0), "=&r"(hi)
-                        : "r"(c0), "r"(shadow), "f"(w)
+                        : "r"(c0), "r"(swatch_texture), "f"(w)
                         : "memory");
                     p=p*d;
                     {
@@ -1237,7 +1280,7 @@ void func_L01_004C48D0(void) {
                         "sw %1,%0\n\t"
                         "lui %2,0xf0"
                         : "=m"(colors[3]), "=r"(c1), "=r"(rh)
-                        : "r"(b), "r"(rgb)
+                        : "r"(bottom_alpha), "r"(rgb)
                         : "memory");
                     p=p+0.5f;
                     /* FAKEMATCH: asm body: colors[1]=c1 after p+0.5f */
@@ -1257,8 +1300,8 @@ void func_L01_004C48D0(void) {
             }
             {
                 /* FAKEMATCH: c0/c1 pinned to $v0/$v1 (retail computes a|rgb first into $v0; stores come out 8,c,0,4) */
-                register u32 c0 __asm__("$2")=a|rgb;
-                register u32 c1 __asm__("$3")=b|rgb;
+                register u32 c0 __asm__("$2")=top_alpha|rgb;
+                register u32 c1 __asm__("$3")=bottom_alpha|rgb;
                 /* FAKEMATCH: empty asm on y2 ($s4, no copy) fills the sched2 slot beside the last store, so move $a0/$a1 land one cycle later as in retail */
                 __asm__("" : "+r"(y2));
                 colors[0]=c0;
@@ -1266,7 +1309,7 @@ void func_L01_004C48D0(void) {
                 colors[2]=c0;
                 colors[3]=c1;
             }
-            func_00396E50(text,y2,(s32)((f32)(*py)*D_L01_001E0FD0+0.5f)+(*(s32 *)D_00143950?4:0),40,(s32)(D_L01_001E0FD0*40.0f+0.5f),colors);
+            func_00396E50(icon_texture,y2,(s32)((f32)(*list_x)*D_L01_001E0FD0+0.5f)+(*(s32 *)D_00143950?4:0),40,(s32)(D_L01_001E0FD0*40.0f+0.5f),colors);
         }
     }
 }
@@ -1281,21 +1324,22 @@ extern u8 D_L01_002F3218[];
 extern f32 func_L01_004451A8(f32 f12);
 extern void func_L01_004C13B0(s32 a0, u8 *a1);
 
-void func_L01_004C4D90(s32 arg0) {
-    f32 f;
+/* Fades the skin screen's element table in over 15 frames, or out when `closing` is set. */
+void func_L01_004C4D90(s32 closing) {
+    f32 t;
 
     D_L01_001E0F80 = 1;
     ((void (*)(s32 a0, s32 a1, s32 a2))func_L01_00516AA0)(0x48000C, 1, 0);
-    f = (f32)D_L01_001E0F7C / 15.0f;
-    if (arg0 != 0) {
-        f = 1.0f - f;
+    t = (f32)D_L01_001E0F7C / 15.0f;
+    if (closing != 0) {
+        t = 1.0f - t;
     }
-    if (1.0f < f) {
-        f = 1.0f;
-    } else if (f < 0.0f) {
-        f = 0.0f;
+    if (1.0f < t) {
+        t = 1.0f;
+    } else if (t < 0.0f) {
+        t = 0.0f;
     }
-    func_L01_004C13B0((s32)(func_L01_004451A8(f) * 128.0f), D_L01_002F3218);
+    func_L01_004C13B0((s32)(func_L01_004451A8(t) * 128.0f), D_L01_002F3218);
 }
 /* localdecomp:end func_L01_004C4D90 */
 
@@ -1314,33 +1358,35 @@ extern s32 func_L01_004BB0F0(s32);
 extern void func_L01_00498948(s32, s32, s32);
 extern char *func_00381FF0(s32);
 extern void func_0011B2E8(char *, char *, char *, s32);
+/* Fills the skin list widget from the skin table: each offered skin gets its name, a state
+   (locked or not) and, for the one being worn or no skin at all, the worn mark. */
 void func_L01_004C4E60(void) {
-    E_004C4E60 *base = (E_004C4E60 *)D_L01_002F1C20;
-    s32 n = 0;
-    s32 off = 0;
-    s32 none = 0xFF;
+    E_004C4E60 *table = (E_004C4E60 *)D_L01_002F1C20;
+    s32 row = 0;
+    s32 offset = 0;
+    s32 not_offered = 0xFF;
     do {
-        if (((E_004C4E60 *)((u8 *)base + off))->w8 != none) {
-            char *text = func_003B9E30(func_003B9BD0(0), 0, n);
-            ((void (*)(char *, char *, char *))func_0011B2E8)(text, D_L01_001DAE40, func_00381FF0(((E_004C4E60 *)((u8 *)D_L01_002F1C20 + off))->w0));
-            if (func_L01_004BB0F0(((E_004C4E60 *)((u8 *)D_L01_002F1C20 + off))->wC)) {
-                func_L01_00498948(func_003B9BD0(0), n, 0);
+        if (((E_004C4E60 *)((u8 *)table + offset))->w8 != not_offered) {
+            char *label = func_003B9E30(func_003B9BD0(0), 0, row);
+            ((void (*)(char *, char *, char *))func_0011B2E8)(label, D_L01_001DAE40, func_00381FF0(((E_004C4E60 *)((u8 *)D_L01_002F1C20 + offset))->w0));
+            if (func_L01_004BB0F0(((E_004C4E60 *)((u8 *)D_L01_002F1C20 + offset))->wC)) {
+                func_L01_00498948(func_003B9BD0(0), row, 0);
             } else {
-                func_L01_00498948(func_003B9BD0(0), n, 2);
+                func_L01_00498948(func_003B9BD0(0), row, 2);
             }
-            if (D_L01_001DABD0 < 5 && ((E_004C4E60 *)((u8 *)D_L01_002F1C20 + off))->wC == -1) {
+            if (D_L01_001DABD0 < 5 && ((E_004C4E60 *)((u8 *)D_L01_002F1C20 + offset))->wC == -1) {
                 D_L01_001DABC9 = 0;
                 D_L01_001DABCC = 0;
-                func_L01_00498948(func_003B9BD0(0), n, 3);
-            } else if (((E_004C4E60 *)((u8 *)D_L01_002F1C20 + off))->wC == D_L01_001DABD0) {
-                D_L01_001DABCC = ((E_004C4E60 *)((u8 *)D_L01_002F1C20 + off))->wC;
+                func_L01_00498948(func_003B9BD0(0), row, 3);
+            } else if (((E_004C4E60 *)((u8 *)D_L01_002F1C20 + offset))->wC == D_L01_001DABD0) {
+                D_L01_001DABCC = ((E_004C4E60 *)((u8 *)D_L01_002F1C20 + offset))->wC;
                 D_L01_001DABC9 = 1;
-                func_L01_00498948(func_003B9BD0(0), n, 3);
+                func_L01_00498948(func_003B9BD0(0), row, 3);
             }
-            n++;
+            row++;
         }
-        off += 16;
-    } while ((E_004C4E60 *)((u8 *)D_L01_002F1C20 + off) < base + 10);
+        offset += 16;
+    } while ((E_004C4E60 *)((u8 *)D_L01_002F1C20 + offset) < table + 10);
 }
 /* localdecomp:end func_L01_004C4E60 */
 
@@ -1351,11 +1397,15 @@ extern u8 D_L01_002F3218[];
 extern s32 D_L01_001E15E0[];
 extern s32 D_L01_001DC1B0;
 extern s16 D_001CCFD4[];
+/* Returns the GUI manager at D_L01_001E15E0, fetching it through func_003E6C08 when it is not
+   set up yet. */
 static __inline__ s32 *root_004C4FE8(void) {
     extern s32 *func_003E6C08(void);
     if (D_L01_001E15E0[1] == 0) return func_003E6C08();
     return D_L01_001E15E0;
 }
+/* Opens the skin screen: creates its GUI elements, loads the pictures, sets up the preview
+   frames and the popup box, then fills the screen. */
 void func_L01_004C4FE8(void) {
     extern void func_L01_00516468_004C4FE8(s32);
     extern s32 func_L01_0047B3D8(void);
@@ -1376,8 +1426,8 @@ void func_L01_004C4FE8(void) {
     extern void func_L01_004C17E8(s32, s32, s32, s32, s32, s32, f32);
     extern void func_L01_004C51E0(void);
     extern void func_L01_004C5530(void);
-    Obj_004C2548 *object;
-    s32 *root;
+    Obj_004C2548 *element;
+    s32 *manager;
     func_L01_00516468_004C4FE8(1);
     func_L01_0047B3D8();
     func_L01_00479248();
@@ -1387,10 +1437,10 @@ void func_L01_004C4FE8(void) {
     func_L01_004C13B0(0, D_L01_002F3218);
     func_L01_00516468_004C4FE8(0);
     func_003B4528(func_003B42F8(0), (s32)D_L01_00244E50, 0, D_00160C40[0].f4954, (s32)D_00160C40[0].fX);
-    root = root_004C4FE8();
-    object = func_003E6378(func_003E6DE8(root), 0x480019);
-    if (object == 0 || !object->vt->test(object, D_L01_001DC1B0)) object = 0;
-    object->object = func_003B42F8(0);
+    manager = root_004C4FE8();
+    element = func_003E6378(func_003E6DE8(manager), 0x480019);
+    if (element == 0 || !element->vt->test(element, D_L01_001DC1B0)) element = 0;
+    element->object = func_003B42F8(0);
     if (D_001CCFD4[0] == 0) func_L01_00517190(0x480019, 42);
     func_L01_00516AA0(0x480019, 0x8000, 1);
     func_L01_005169C8(0x480004, 8.1f);
@@ -1428,45 +1478,48 @@ extern void func_L01_00516EC8(s32, f32 *, f32 *, f32 *, f32 *);
 extern void func_L01_005170B8_004C51E0(s32, u32);
 extern void func_L01_004C4D90(s32);
 
+/* Updates the skin screen for the selected skin: name, description, price in titanium bolts
+   against those left, and the owned text when the price is 0. A price of 255 means it cannot be
+   bought. */
 void func_L01_004C51E0(void) {
-    G_4C1638 *g;
-    s32 idx;
-    s32 val;
-    s32 en;
-    s32 on;
+    G_4C1638 *vendor;
+    s32 skin;
+    s32 price;
+    s32 affordable;
+    s32 for_sale;
     s32 n;
-    u32 col;
-    f32 sc;
-    f32 x;
+    u32 price_color;
+    f32 price_y;
+    f32 edge_x;
     f32 y;
 
-    g = &(*(G_4C1638 *)&D_L01_002446C0);
-    col = 0x80707070;
-    sc = 0.563f;
-    idx = g->ent[g->sel].idx;
-    ((void (*)(s32, s32))func_L01_00516FD8)(0x48000B, ((s32 (*)(s32))func_00381FF0)(D_L01_002F1C20[idx].w0));
-    ((void (*)(s32, s32))func_L01_00516FD8)(0x48000C, ((s32 (*)(s32))func_00381FF0)(D_L01_002F1C20[idx].w4));
+    vendor = &(*(G_4C1638 *)&D_L01_002446C0);
+    price_color = 0x80707070;
+    price_y = 0.563f;
+    skin = vendor->ent[vendor->sel].idx;
+    ((void (*)(s32, s32))func_L01_00516FD8)(0x48000B, ((s32 (*)(s32))func_00381FF0)(D_L01_002F1C20[skin].w0));
+    ((void (*)(s32, s32))func_L01_00516FD8)(0x48000C, ((s32 (*)(s32))func_00381FF0)(D_L01_002F1C20[skin].w4));
     func_L01_004C1838();
     n = func_L01_004526F8();
     ((void (*)(u8 *, s32))func_L01_004BEC88)(D_L01_001E1038, n);
-    func_L01_00516EC8(0x480011, &x, &y, &y, &y);
-    ((s32 (*)(s32, f32, f32))func_L01_00516470)(0x48001B, x - 0.015f, 0.64f);
-    val = g->ent[g->sel].val;
-    en = func_L01_004526F8() >= val;
-    if (val == 255) {
-        en = 0;
+    func_L01_00516EC8(0x480011, &edge_x, &y, &y, &y);
+    ((s32 (*)(s32, f32, f32))func_L01_00516470)(0x48001B, edge_x - 0.015f, 0.64f);
+    price = vendor->ent[vendor->sel].val;
+    affordable = func_L01_004526F8() >= price;
+    if (price == 255) {
+        affordable = 0;
     }
-    ((void (*)(u8 *, s32))func_L01_004BEC88)(D_L01_001E0FF0, val);
-    func_L01_00516EC8(0x48000E, &y, &y, &x, &y);
-    ((s32 (*)(s32, f32, f32))func_L01_00516470)(0x48001A, x + 0.012f, sc);
-    func_L01_00516EC8(0x48001A, &y, &y, &x, &y);
-    ((s32 (*)(s32, f32, f32))func_L01_00516470)(0x48000F, x + 0.01f, sc);
-    if (en) {
-        col = 0x8066CCFF;
+    ((void (*)(u8 *, s32))func_L01_004BEC88)(D_L01_001E0FF0, price);
+    func_L01_00516EC8(0x48000E, &y, &y, &edge_x, &y);
+    ((s32 (*)(s32, f32, f32))func_L01_00516470)(0x48001A, edge_x + 0.012f, price_y);
+    func_L01_00516EC8(0x48001A, &y, &y, &edge_x, &y);
+    ((s32 (*)(s32, f32, f32))func_L01_00516470)(0x48000F, edge_x + 0.01f, price_y);
+    if (affordable) {
+        price_color = 0x8066CCFF;
     }
-    func_L01_005170B8_004C51E0(0x48001A, col);
-    func_L01_005170B8_004C51E0(0x48000F, col);
-    n = g->w4;
+    func_L01_005170B8_004C51E0(0x48001A, price_color);
+    func_L01_005170B8_004C51E0(0x48000F, price_color);
+    n = vendor->w4;
     if (n < 15) {
         D_L01_001E0F7C = n;
         func_L01_004C4D90(0);
@@ -1475,27 +1528,27 @@ void func_L01_004C51E0(void) {
         D_L01_001E0F80 = 0;
         ((void (*)(s32, s32, s32))func_L01_00516AA0)(0x48000C, 1, 1);
     }
-    if (val == 0) {
+    if (price == 0) {
         ((s32 (*)(s32, s32))func_L01_00516D60)(0x480012, 1);
         ((void (*)(s32, s32))func_L01_00516FD8)(0x480012, ((s32 (*)(s32))func_00381FF0)(268));
     } else {
         ((s32 (*)(s32, s32))func_L01_00516D60)(0x480012, 0);
     }
-    on = val != 0;
-    ((s32 (*)(s32, s32))func_L01_00516D60)(0x480011, on);
-    ((s32 (*)(s32, s32))func_L01_00516D60)(0x48001B, on);
-    ((s32 (*)(s32, s32))func_L01_00516D60)(0x48000E, on);
-    ((s32 (*)(s32, s32))func_L01_00516D60)(0x48001A, on);
-    ((s32 (*)(s32, s32))func_L01_00516D60)(0x48000F, on);
-    if (val == 255) {
+    for_sale = price != 0;
+    ((s32 (*)(s32, s32))func_L01_00516D60)(0x480011, for_sale);
+    ((s32 (*)(s32, s32))func_L01_00516D60)(0x48001B, for_sale);
+    ((s32 (*)(s32, s32))func_L01_00516D60)(0x48000E, for_sale);
+    ((s32 (*)(s32, s32))func_L01_00516D60)(0x48001A, for_sale);
+    ((s32 (*)(s32, s32))func_L01_00516D60)(0x48000F, for_sale);
+    if (price == 255) {
         ((s32 (*)(s32, s32))func_L01_00516D60)(0x480011, 0);
         ((s32 (*)(s32, s32))func_L01_00516D60)(0x48001B, 0);
         ((s32 (*)(s32, s32))func_L01_00516D60)(0x48000E, 0);
         ((s32 (*)(s32, s32))func_L01_00516D60)(0x48001A, 0);
         ((s32 (*)(s32, s32))func_L01_00516D60)(0x48000F, 0);
     }
-    if (val != 0) {
-        ((s32 (*)(s32, s32))func_L01_00516D60)(0x480012, en);
+    if (price != 0) {
+        ((s32 (*)(s32, s32))func_L01_00516D60)(0x480012, affordable);
     }
 }
 /* localdecomp:end func_L01_004C51E0 */
@@ -1508,12 +1561,14 @@ extern s32 D_L01_001E0F80;
 extern s32 func_L01_004526F8(void);
 extern s32 func_L01_00516AA0(s32, s32, s32);
 
+/* Sets the skin screen's button labels: the plain ones while browsing, or the yes/no question
+   (or the cannot-afford message) while confirming a purchase. */
 void func_L01_004C5530(void) {
-    S_4C1988 *b = ((S_4C1988 *)&D_L01_002446C0);
-    s32 n = b->e[b->f80].f0;
+    S_4C1988 *vendor = ((S_4C1988 *)&D_L01_002446C0);
+    s32 price = vendor->e[vendor->f80].f0;
 
-    if (b->f84 == 0) {
-        if (n != 0) {
+    if (vendor->f84 == 0) {
+        if (price != 0) {
             ((s32 (*)(s32, s32))func_L01_00516FD8)(0x480012, ((s32 (*)(s32))func_00381FF0)(2252));
         }
         ((s32 (*)(s32, s32))func_L01_00516FD8)(0x480013, ((s32 (*)(s32))func_00381FF0)(256));
@@ -1522,7 +1577,7 @@ void func_L01_004C5530(void) {
             func_L01_00516AA0(0x48000C, 1, 1);
         }
     } else {
-        if (func_L01_004526F8() >= n) {
+        if (func_L01_004526F8() >= price) {
             ((s32 (*)(s32, s32))func_L01_00516FD8)(0x480012, ((s32 (*)(s32))func_00381FF0)(2274));
             ((s32 (*)(s32, s32))func_L01_00516FD8)(0x480013, ((s32 (*)(s32))func_00381FF0)(2271));
             ((s32 (*)(s32, s32))func_L01_00516FD8)(0x48000D, ((s32 (*)(s32))func_00381FF0)(2256));

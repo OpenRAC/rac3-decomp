@@ -152,16 +152,18 @@ extern void func_0013C1D0(s32);
 extern void func_003A1D00(void);
 extern s32 func_0013B620(void);
 
+/* Shuts the vendor menu down: stops its sounds, restores the camera and hero, moves the hero to
+   a spot in front of the vendor (or removes a temporary vendor), and resumes normal play. */
 void func_L01_004BBD90(void) {
-    vu0_v4 a;
-    vu0_v4 b;
-    vu0_v4 c;
-    vu0_v4 d;
-    vu0_v4 e;
-    vu0_v4 f;
+    vu0_v4 exit_position;
+    vu0_v4 exit_angles;
+    vu0_v4 exit_offset;
+    vu0_v4 up;
+    vu0_v4 line_start;
+    vu0_v4 line_end;
     f32 one;
     s32 hit;
-    Vt_004BBD90 *o;
+    Vt_004BBD90 *handler;
     u8 *w;
 
     if (D_L01_002446C0_004BBD90.w50 == 5) {
@@ -181,36 +183,36 @@ void func_L01_004BBD90(void) {
     D_001A4BE0_004BBD90.b25E5 = 0;
     func_L01_00510AD0();
     if (D_L01_002446C0_004BBD90.w60 == 0) {
-        c = *(vu0_v4 *)D_L01_001DAC20;
-        func_0038D000(&a, &c, D_L01_002446C0_004BBD90.w28 + 0xC0);
-        vec_add_ab(&a, &a, D_L01_002446C0_004BBD90.w28 + 0x10);
-        b.x = 0.0f;
-        b.y = 0.0f;
-        b.z = func_0038DAB8(*(f32 *)(D_L01_002446C0_004BBD90.w28 + 0xF8), 3.1415927f);
+        exit_offset = *(vu0_v4 *)D_L01_001DAC20;
+        func_0038D000(&exit_position, &exit_offset, D_L01_002446C0_004BBD90.w28 + 0xC0);
+        vec_add_ab(&exit_position, &exit_position, D_L01_002446C0_004BBD90.w28 + 0x10);
+        exit_angles.x = 0.0f;
+        exit_angles.y = 0.0f;
+        exit_angles.z = func_0038DAB8(*(f32 *)(D_L01_002446C0_004BBD90.w28 + 0xF8), 3.1415927f);
         if (D_L01_001D673C != 0) {
-            func_003C5180(&a, &d, 1);
+            func_003C5180(&exit_position, &up, 1);
             one = 1.0f;
-            func_L01_004515D8(D_001A4BE0_004BBD90.w25C0 + 0xC0, &d, 0);
-            func_003C48A8(D_001A4BE0_004BBD90.w25C0 + 0xC0, &b);
-            func_0038CF68(&e, D_001A4BE0_004BBD90.w25C0 + 0xE0, one);
-            func_0038CF68(&f, D_001A4BE0_004BBD90.w25C0 + 0xE0, one);
-            vec_add_ba(&e, &e, &a);
-            vec_add_ab(&f, &f, &a);
-            hit = func_003D3CB0(&e, &f, 0, D_001A4BE0_004BBD90.w25C0, 0);
+            func_L01_004515D8(D_001A4BE0_004BBD90.w25C0 + 0xC0, &up, 0);
+            func_003C48A8(D_001A4BE0_004BBD90.w25C0 + 0xC0, &exit_angles);
+            func_0038CF68(&line_start, D_001A4BE0_004BBD90.w25C0 + 0xE0, one);
+            func_0038CF68(&line_end, D_001A4BE0_004BBD90.w25C0 + 0xE0, one);
+            vec_add_ba(&line_start, &line_start, &exit_position);
+            vec_add_ab(&line_end, &line_end, &exit_position);
+            hit = func_003D3CB0(&line_start, &line_end, 0, D_001A4BE0_004BBD90.w25C0, 0);
             if (hit != 0) {
-                a = *(vu0_v4 *)D_L01_001EAA20;
-                func_003C5180(&a, &d, 1);
-                func_L01_004515D8(D_001A4BE0_004BBD90.w25C0 + 0xC0, &d, 0);
-                func_003C48A8(D_001A4BE0_004BBD90.w25C0 + 0xC0, &b);
+                exit_position = *(vu0_v4 *)D_L01_001EAA20;
+                func_003C5180(&exit_position, &up, 1);
+                func_L01_004515D8(D_001A4BE0_004BBD90.w25C0 + 0xC0, &up, 0);
+                func_003C48A8(D_001A4BE0_004BBD90.w25C0 + 0xC0, &exit_angles);
             }
         }
-        func_L01_004F50C8(&a, &b, 0, 0);
+        func_L01_004F50C8(&exit_position, &exit_angles, 0, 0);
         func_L01_003EB5E0(0, 2);
     }
     if (D_L01_002446C0_004BBD90.b758 != 0) {
-        o = func_L01_0043B548(0x1936, 0x10);
+        handler = func_L01_0043B548(0x1936, 0x10);
         func_L01_004A3610(D_001A4C60, D_001A4C60 + 0x10);
-        o->fn(D_L01_002446C0_004BBD90.w75C, D_L01_001DABDC);
+        handler->fn(D_L01_002446C0_004BBD90.w75C, D_L01_001DABDC);
         D_L01_001DABDC = 0;
     }
     D_L01_002446C0_004BBD90.w28[0x20] = 1;

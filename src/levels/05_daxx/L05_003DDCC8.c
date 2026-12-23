@@ -17,23 +17,25 @@ typedef struct S_3DDCC8 {
 extern u8 *D_001DFB9C_sda;
 __asm__(".extern D_001DFB9C_sda, 4");
 
-void func_L05_003DDCC8(void *m) {
-    S_3DDCC8 *a = m;
-    s32 *p;
-    s32 idx;
-    u8 *e;
+/* Keeps this hidden moby's collision in step with the moby its first pvars word names: off while
+   that moby's byte +0xBC is set, otherwise the class default. */
+void func_L05_003DDCC8(void *target) {
+    S_3DDCC8 *moby = target;
+    s32 *pvars;
+    s32 linked_index;
+    u8 *linked;
 
-    p = a->f68;
-    if (a->f20 == 0) {
-        a->f34 = a->f34 | 0x41;
+    pvars = moby->f68;
+    if (moby->f20 == 0) {
+        moby->f34 = moby->f34 | 0x41;
     }
-    idx = *p;
-    if (idx != -1) {
-        e = D_001DFB9C_sda + (idx << 8);
-        if (e[0xBC] != 0) {
-            a->f98 = 0;
+    linked_index = *pvars;
+    if (linked_index != -1) {
+        linked = D_001DFB9C_sda + (linked_index << 8);
+        if (linked[0xBC] != 0) {
+            moby->f98 = 0;
         } else {
-            a->f98 = ((s32 *)a->f24)[4];
+            moby->f98 = ((s32 *)moby->f24)[4];
         }
     }
 }
@@ -49,13 +51,15 @@ extern void func_L01_00451FE0(void *m, s32 a, void *b, f32 x1, f32 x2, f32 x3, f
                               s32 h, s32 k);
 extern u8 D_L05_001D66B0[8];
 
-void func_L05_003DDD20(void *m) {
-    if (func_L01_00447490(m, -1, 0) != 0) {
-        func_003A52A0(0, 0, m);
-        func_L01_00451FE0(m, 0xFFF, D_L05_001D66B0, 3.0f, 6.0f, 3.0f, 6.0f, 0xFF, -1.0f, -1.0f,
+/* Update of a breakable object: when hit it plays its sound, throws debris, drops bolts and is
+   removed. */
+void func_L05_003DDD20(void *moby) {
+    if (func_L01_00447490(moby, -1, 0) != 0) {
+        func_003A52A0(0, 0, moby);
+        func_L01_00451FE0(moby, 0xFFF, D_L05_001D66B0, 3.0f, 6.0f, 3.0f, 6.0f, 0xFF, -1.0f, -1.0f,
                           0xB4, 0, 0, 0x23, 1.0f, 1.0f, 0, 3);
-        func_L01_00451E78(m, 1, 0.0f);
-        func_003C2880(m);
+        func_L01_00451E78(moby, 1, 0.0f);
+        func_003C2880(moby);
     }
 }
 /* localdecomp:end func_L05_003DDD20 */

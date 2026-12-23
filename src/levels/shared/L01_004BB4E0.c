@@ -151,29 +151,33 @@ extern void func_L01_003EB350(s32, void *);
 extern void func_L01_003EB3C0(s32, void *);
 extern void func_00384D88(void);
 
-void func_L01_004BB4E0(s32 arg) {
-    vu0_v4 sp0;
-    vu0_v4 sp10;
-    vu0_v4 sp20;
-    vu0_v4 sp30;
-    u8 *o2;
-    u8 *rec;
-    u8 saved;
-    s32 savedId;
+/* Opens the vendor menu. The argument is either a menu kind below 7, for which a temporary
+   vendor is spawned, or the vendor moby that was used; sets the screen mode (0 weapons, 2 Ship
+   Upgrades, 3 armor, 5 skins), builds that list, restores the selection when reopening, and
+   places the hero and scripted camera in front of the vendor. */
+void func_L01_004BB4E0(s32 kind_or_moby) {
+    vu0_v4 vec;
+    vu0_v4 mtx_forward;
+    vu0_v4 mtx_side;
+    vu0_v4 mtx_up;
+    u8 *vendor;
+    u8 *weapon_row;
+    u8 was_reopen;
+    s32 reopen_item;
     s32 sel;
     s32 mode;
-    s32 cnt;
+    s32 row_count;
     s32 vis;
-    T_004BB4E0 *t;
-    s32 base;
+    T_004BB4E0 *menu;
+    s32 buffer_base;
     s32 i;
     s32 id;
     s32 v;
-    s32 lv;
+    s32 level_index;
     Q_004BB4E0 q;
 
-    saved = D_L01_002446C0_004BB4E0.b758;
-    savedId = D_L01_002446C0_004BB4E0.f760;
+    was_reopen = D_L01_002446C0_004BB4E0.b758;
+    reopen_item = D_L01_002446C0_004BB4E0.f760;
     func_0038CB78(&D_L01_002446C0_004BB4E0, 0, 0x790);
     if (*(s32 *)D_00143950 != 0) {
         D_L01_001E0FD0 = 1.0769230f;
@@ -184,29 +188,29 @@ void func_L01_004BB4E0(s32 arg) {
     D_L01_001DABD4 = D_001426A0[0];
     D_L01_002446C0_004BB4E0.f60 = 0;
     D_001D5470[7] = 0;
-    sel = arg;
-    if ((u32)arg < 7) {
+    sel = kind_or_moby;
+    if ((u32)kind_or_moby < 7) {
         D_L01_002446C0_004BB4E0.f60 = 1;
-        if (arg == 4) {
+        if (kind_or_moby == 4) {
             D_L01_002446C0_004BB4E0.f5C = 1;
             sel = 0;
         }
-        arg = (s32)func_003C24B0(0xB, 0x80);
-        *(s16 *)(((u8 *)arg) + 0x32) = 0x40;
-        *(u16 *)(((u8 *)arg) + 0x34) |= 0x80;
+        kind_or_moby = (s32)func_003C24B0(0xB, 0x80);
+        *(s16 *)(((u8 *)kind_or_moby) + 0x32) = 0x40;
+        *(u16 *)(((u8 *)kind_or_moby) + 0x34) |= 0x80;
         if (D_00143950[0xAD] != 0) {
-            *(Q_004BB4E0 *)&sp0 = *(Q_004BB4E0 *)D_L01_001DAC10;
+            *(Q_004BB4E0 *)&vec = *(Q_004BB4E0 *)D_L01_001DAC10;
         } else {
-            *(Q_004BB4E0 *)&sp0 = *(Q_004BB4E0 *)D_L01_001DAC00;
+            *(Q_004BB4E0 *)&vec = *(Q_004BB4E0 *)D_L01_001DAC00;
         }
-        sp0.z = -sp0.z;
-        vec_add_ab(((u8 *)arg) + 0x10, &D_L01_001E29C0, &sp0);
-        qzero(((u8 *)arg) + 0xF0);
-        *(f32 *)(((u8 *)arg) + 0xF8) = 3.1415927f;
-        func_003C7C38(((u8 *)arg));
+        vec.z = -vec.z;
+        vec_add_ab(((u8 *)kind_or_moby) + 0x10, &D_L01_001E29C0, &vec);
+        qzero(((u8 *)kind_or_moby) + 0xF0);
+        *(f32 *)(((u8 *)kind_or_moby) + 0xF8) = 3.1415927f;
+        func_003C7C38(((u8 *)kind_or_moby));
         D_L01_002446C0_004BB4E0.f60 = 1;
         D_L01_002446C0_004BB4E0.f744 = 0;
-        ((u8 *)arg)[0x20] = 3;
+        ((u8 *)kind_or_moby)[0x20] = 3;
         switch (sel) {
         case 0:
             D_L01_002446C0_004BB4E0.f744 = 0;
@@ -237,8 +241,8 @@ void func_L01_004BB4E0(s32 arg) {
             break;
         }
     } else {
-        if (*(s16 *)(((u8 *)arg) + 0xAA) == 0xB) {
-            v = *(s32 *)(*(u8 **)(((u8 *)arg) + 0x68) + 0x94);
+        if (*(s16 *)(((u8 *)kind_or_moby) + 0xAA) == 0xB) {
+            v = *(s32 *)(*(u8 **)(((u8 *)kind_or_moby) + 0x68) + 0x94);
             if (v == 0) {
                 D_L01_002446C0_004BB4E0.mode = 0;
                 func_L01_004C2548();
@@ -256,8 +260,8 @@ void func_L01_004BB4E0(s32 arg) {
                 D_L01_002446C0_004BB4E0.f744 = 1;
                 func_L01_004C2548();
             }
-        } else if (*(s16 *)(((u8 *)arg) + 0xAA) == 0x1D99) {
-            D_L01_002446C0_004BB4E0.obj = ((u8 *)arg);
+        } else if (*(s16 *)(((u8 *)kind_or_moby) + 0xAA) == 0x1D99) {
+            D_L01_002446C0_004BB4E0.obj = ((u8 *)kind_or_moby);
             D_L01_002446C0_004BB4E0.mode = 2;
             func_L01_004C4380();
         }
@@ -265,12 +269,12 @@ void func_L01_004BB4E0(s32 arg) {
     if (D_L01_001DABE0 != -1) {
         D_L01_002446C0_004BB4E0.mode = D_L01_001DABE0;
     }
-    lv = D_00143950[0xB7] - 1;
+    level_index = D_00143950[0xB7] - 1;
     D_L01_002446C0_004BB4E0.b88 = 0;
     D_L01_002446C0_004BB4E0.b89 = 0;
     D_L01_002446C0_004BB4E0.f38 = (D_L01_002446C0_004BB4E0.mode == 0) ? 2 : 6;
-    D_L01_002446C0_004BB4E0.f44 = lv;
-    if (lv < 0) {
+    D_L01_002446C0_004BB4E0.f44 = level_index;
+    if (level_index < 0) {
         D_L01_002446C0_004BB4E0.f44 = 0;
     }
     D_L01_002446C0_004BB4E0.f78 = -1;
@@ -305,15 +309,15 @@ void func_L01_004BB4E0(s32 arg) {
     } else if (mode == 5) {
         func_L01_004BB140();
     }
-    cnt = D_L01_002446C0_004BB4E0.count;
+    row_count = D_L01_002446C0_004BB4E0.count;
     /* RAC2 OpenVendorMenu computes this visible-row limit before selecting the cursor
        and uses it for scrolling (src/game/002F5220-open-g8.c). RAC3 retains the calculation. */
-    vis = cnt / 2;
-    if (cnt < 3) vis = 1;
-    if (saved != 0) {
+    vis = row_count / 2;
+    if (row_count < 3) vis = 1;
+    if (was_reopen != 0) {
         D_L01_002446C0_004BB4E0.cur = 0;
         for (i = 0; i < D_L01_002446C0_004BB4E0.count; i++) {
-            if (D_L01_002446C0_004BB4E0.slots[i].id == savedId) {
+            if (D_L01_002446C0_004BB4E0.slots[i].id == reopen_item) {
                 D_L01_002446C0_004BB4E0.cur = i;
                 break;
             }
@@ -324,38 +328,38 @@ void func_L01_004BB4E0(s32 arg) {
             D_L01_002446C0_004BB4E0.cur = 0;
         } else if (D_L01_002446C0_004BB4E0.f744 == 0) {
             s32 k = 0;
-            while (k < cnt && D_L01_002446C0_004BB4E0.slots[k].b4 == 0) {
+            while (k < row_count && D_L01_002446C0_004BB4E0.slots[k].b4 == 0) {
                 D_L01_002446C0_004BB4E0.cur = k;
                 k++;
             }
         } else {
-            D_L01_002446C0_004BB4E0.cur = cnt / 2;
+            D_L01_002446C0_004BB4E0.cur = row_count / 2;
         }
     }
-    t = &D_L01_002446C0_004BB4E0;
+    menu = &D_L01_002446C0_004BB4E0;
     func_L01_0041FE30();
     func_003E54E0(0);
-    if (t->mode == 0) {
-        if (t->slots[t->cur].b4 == 1) {
-            id = t->slots[t->cur].id;
-            rec = D_L01_002C5600[D_001425C0[id]];
-            if (rec[0] != 0 && D_00142CA0[id] != 0) {
-                func_L01_0047B798(*(u16 *)(rec + 0x38), 0);
+    if (menu->mode == 0) {
+        if (menu->slots[menu->cur].b4 == 1) {
+            id = menu->slots[menu->cur].id;
+            weapon_row = D_L01_002C5600[D_001425C0[id]];
+            if (weapon_row[0] != 0 && D_00142CA0[id] != 0) {
+                func_L01_0047B798(*(u16 *)(weapon_row + 0x38), 0);
                 func_L01_0047B820(D_001427F0[id], *(u16 *)(D_L01_002C5600[D_001425C0[id]] + 0x8A));
                 func_L01_0047B9B8(id);
             }
         }
     }
-    base = D_L01_001EA940[4] + 0x60000;
+    buffer_base = D_L01_001EA940[4] + 0x60000;
     D_L01_002446C0_004BB4E0.f764 = D_L01_001E2A40[0x27D];
     D_L01_002446C0_004BB4E0.f0 = 0;
     D_L01_002446C0_004BB4E0.f8 = 0;
     D_L01_002446C0_004BB4E0.fC = 1;
-    D_L01_002446C0_004BB4E0.f10 = base;
-    D_L01_002446C0_004BB4E0.obj = ((u8 *)arg);
+    D_L01_002446C0_004BB4E0.f10 = buffer_base;
+    D_L01_002446C0_004BB4E0.obj = ((u8 *)kind_or_moby);
     D_L01_002446C0_004BB4E0.f14 = D_L01_001EA940[3] + 0x60000;
-    D_L01_002446C0_004BB4E0.f1C = base + D_001D4BC0[0] * D_001D4BC0[1] * 4;
-    func_003A52A0(3, 0x11, ((u8 *)arg));
+    D_L01_002446C0_004BB4E0.f1C = buffer_base + D_001D4BC0[0] * D_001D4BC0[1] * 4;
+    func_003A52A0(3, 0x11, ((u8 *)kind_or_moby));
     D_L01_002446C0_004BB4E0.f4C = D_001D54D0;
     D_L01_002446C0_004BB4E0.f9C = D_0016C690[10];
     func_L01_0041A6E0();
@@ -378,22 +382,22 @@ void func_L01_004BB4E0(s32 arg) {
         vec_add_ab(&D_L01_002446C0_004BB4E0.pos, &D_L01_002446C0_004BB4E0.pos, D_L01_002446C0_004BB4E0.obj + 0x10);
         D_L01_002446C0_004BB4E0.rot.z = func_0038DAB8(*(f32 *)(D_L01_002446C0_004BB4E0.obj + 0xF8), 3.1415927f);
         if (D_L01_001D673C != 0) {
-            o2 = D_L01_002446C0_004BB4E0.obj;
-            *(Q_004BB4E0 *)&sp10 = *(Q_004BB4E0 *)(o2 + 0xC0);
-            *(Q_004BB4E0 *)&sp20 = *(Q_004BB4E0 *)(o2 + 0xD0);
-            *(Q_004BB4E0 *)&sp30 = *(Q_004BB4E0 *)(o2 + 0xE0);
-            func_003C5180(&D_L01_002446C0_004BB4E0.pos, &sp0, 1);
-            func_L01_004515D8(&sp10, &sp0, 0);
-            func_0038D890(&sp10, &sp10, &sp30, 3.1415927f);
-            func_0038D890(&sp20, &sp20, &sp30, 3.1415927f);
-            func_003C48A8(&sp10, &D_L01_002446C0_004BB4E0.rot);
+            vendor = D_L01_002446C0_004BB4E0.obj;
+            *(Q_004BB4E0 *)&mtx_forward = *(Q_004BB4E0 *)(vendor + 0xC0);
+            *(Q_004BB4E0 *)&mtx_side = *(Q_004BB4E0 *)(vendor + 0xD0);
+            *(Q_004BB4E0 *)&mtx_up = *(Q_004BB4E0 *)(vendor + 0xE0);
+            func_003C5180(&D_L01_002446C0_004BB4E0.pos, &vec, 1);
+            func_L01_004515D8(&mtx_forward, &vec, 0);
+            func_0038D890(&mtx_forward, &mtx_forward, &mtx_up, 3.1415927f);
+            func_0038D890(&mtx_side, &mtx_side, &mtx_up, 3.1415927f);
+            func_003C48A8(&mtx_forward, &D_L01_002446C0_004BB4E0.rot);
         }
         func_L01_003EB438(0, &D_L01_002446C0_004BB4E0.pos, &D_L01_002446C0_004BB4E0.rot, 1, 0, 0);
-        sp0 = D_L01_002446C0_004BB4E0.pos;
+        vec = D_L01_002446C0_004BB4E0.pos;
         if (D_L01_002446C0_004BB4E0.mode == 2) {
-            sp0.y += 5.0f;
+            vec.y += 5.0f;
         }
-        func_L01_003EB350(0, &sp0);
+        func_L01_003EB350(0, &vec);
         func_L01_003EB3C0(0, &D_L01_002446C0_004BB4E0.rot);
         D_L01_001E2A40[0x27D] = 0;
         func_00384D88();

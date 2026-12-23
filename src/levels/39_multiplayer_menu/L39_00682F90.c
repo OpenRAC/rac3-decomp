@@ -4,7 +4,7 @@ typedef s32 (*FnVcall_006826C0)(void *, s32, s32);
 
 typedef struct {
     u8 pad0[0x60];
-    void *f60;
+    void *vtable;
     s32 f64;
     s32 f68;
     s32 f6C;
@@ -79,7 +79,7 @@ void *func_L39_00682FC0(void *widget, void *item) {
     S_00683550 *self = (S_00683550 *)widget;
 
     func_L39_0067EE40(widget, item);
-    self->f60 = D_L39_0047BC68;
+    self->vtable = D_L39_0047BC68;
     self->f6C = -1;
     self->f70 = -1;
     self->f74 = -1;

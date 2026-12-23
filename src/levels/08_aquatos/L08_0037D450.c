@@ -9,10 +9,10 @@ typedef struct {
 } __attribute__((aligned(16))) V_0037D450;
 typedef struct {
     V_0037D450 h[3];
-    V_0037D450 v[8][8];
+    V_0037D450 vertex[8][8];
     V_0037D450 uv[8][8];
-    f32 a[8][8];
-    f32 b[8][8];
+    f32 ripple[8][8];
+    f32 phase[8][8];
 } E_0037D450;
 typedef struct {
     V_0037D450 m[4];
@@ -30,50 +30,53 @@ extern f32 func_0038D0B0(f32);
 extern long func_00389598(s32);
 extern void func_003D2DA0(void *, void *, s32);
 
+/* Draw callback for the two rippling sheets: advances each vertex's phase by a random step of up
+   to 4 degrees, offsets its screen-based texture coordinate by the ripple, then draws each grid
+   as 7x7 quads. */
 void func_L08_0037D450(void) {
-    S_0037D450 s;
+    S_0037D450 quad;
     s32 i;
     s32 j;
     s32 k;
     s32 m;
     s32 n;
-    s32 c;
-    f32 d;
+    s32 rgba;
+    f32 amplitude;
 
     for (i = 0; i < 2; i++) {
         for (j = 0; j < 8; j++) {
             for (k = 0; k < 8; k++) {
-                func_00389478(&D_0028FF60[i].v[j][k], &D_0028FF60[i].uv[j][k].x, &D_0028FF60[i].uv[j][k].y);
-                D_0028FF60[i].a[j][k] = func_0038D0B0(D_0028FF60[i].b[j][k] = func_0038DAB8(D_0028FF60[i].b[j][k], func_003824E0(0.0f, 4.0f) * 0.017453292f)) * 0.5f + 0.5f;
-                d = D_001DDA80;
-                D_0028FF60[i].uv[j][k].x += d + (-d - d) * D_0028FF60[i].a[j][k];
-                D_0028FF60[i].uv[j][k].y += -d + (d + d) * D_0028FF60[i].a[j][k];
+                func_00389478(&D_0028FF60[i].vertex[j][k], &D_0028FF60[i].uv[j][k].x, &D_0028FF60[i].uv[j][k].y);
+                D_0028FF60[i].ripple[j][k] = func_0038D0B0(D_0028FF60[i].phase[j][k] = func_0038DAB8(D_0028FF60[i].phase[j][k], func_003824E0(0.0f, 4.0f) * 0.017453292f)) * 0.5f + 0.5f;
+                amplitude = D_001DDA80;
+                D_0028FF60[i].uv[j][k].x += amplitude + (-amplitude - amplitude) * D_0028FF60[i].ripple[j][k];
+                D_0028FF60[i].uv[j][k].y += -amplitude + (amplitude + amplitude) * D_0028FF60[i].ripple[j][k];
             }
         }
-        s.x78 = func_00389598(-1);
-        s.x80 = 0xFF9000000260L;
-        s.x70 = 5;
-        s.x88 = 0x8000000000L;
-        c = 0x80808080;
-        s.c4C = c;
-        s.c48 = c;
-        s.c44 = c;
-        s.c40 = c;
+        quad.x78 = func_00389598(-1);
+        quad.x80 = 0xFF9000000260L;
+        quad.x70 = 5;
+        quad.x88 = 0x8000000000L;
+        rgba = 0x80808080;
+        quad.c4C = rgba;
+        quad.c48 = rgba;
+        quad.c44 = rgba;
+        quad.c40 = rgba;
         for (m = 0; m < 7; m++) {
             for (n = 0; n < 7; n++) {
-                *(q_0037CD98 *)&s.m[0] = *(q_0037CD98 *)&D_0028FF60[i].v[m + 1][n];
-                *(q_0037CD98 *)&s.m[1] = *(q_0037CD98 *)&D_0028FF60[i].v[m][n];
-                *(q_0037CD98 *)&s.m[2] = *(q_0037CD98 *)&D_0028FF60[i].v[m + 1][n + 1];
-                *(q_0037CD98 *)&s.m[3] = *(q_0037CD98 *)&D_0028FF60[i].v[m][n + 1];
-                s.uv[0][0] = D_0028FF60[i].uv[m + 1][n].x;
-                s.uv[0][1] = D_0028FF60[i].uv[m + 1][n].y;
-                s.uv[1][0] = D_0028FF60[i].uv[m][n].x;
-                s.uv[1][1] = D_0028FF60[i].uv[m][n].y;
-                s.uv[2][0] = D_0028FF60[i].uv[m + 1][n + 1].x;
-                s.uv[2][1] = D_0028FF60[i].uv[m + 1][n + 1].y;
-                s.uv[3][0] = D_0028FF60[i].uv[m][n + 1].x;
-                s.uv[3][1] = D_0028FF60[i].uv[m][n + 1].y;
-                func_003D2DA0(&s, 0, 0);
+                *(q_0037CD98 *)&quad.m[0] = *(q_0037CD98 *)&D_0028FF60[i].vertex[m + 1][n];
+                *(q_0037CD98 *)&quad.m[1] = *(q_0037CD98 *)&D_0028FF60[i].vertex[m][n];
+                *(q_0037CD98 *)&quad.m[2] = *(q_0037CD98 *)&D_0028FF60[i].vertex[m + 1][n + 1];
+                *(q_0037CD98 *)&quad.m[3] = *(q_0037CD98 *)&D_0028FF60[i].vertex[m][n + 1];
+                quad.uv[0][0] = D_0028FF60[i].uv[m + 1][n].x;
+                quad.uv[0][1] = D_0028FF60[i].uv[m + 1][n].y;
+                quad.uv[1][0] = D_0028FF60[i].uv[m][n].x;
+                quad.uv[1][1] = D_0028FF60[i].uv[m][n].y;
+                quad.uv[2][0] = D_0028FF60[i].uv[m + 1][n + 1].x;
+                quad.uv[2][1] = D_0028FF60[i].uv[m + 1][n + 1].y;
+                quad.uv[3][0] = D_0028FF60[i].uv[m][n + 1].x;
+                quad.uv[3][1] = D_0028FF60[i].uv[m][n + 1].y;
+                func_003D2DA0(&quad, 0, 0);
             }
         }
     }

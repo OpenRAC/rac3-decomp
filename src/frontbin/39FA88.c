@@ -22,18 +22,21 @@ extern s32 D_00143140[];
 extern void func_0039FB48();
 /* localdecomp:start func_0039FA88 */
 extern s32 func_0038DD20(void *, s32, s32, s32);
-void func_0039FA88(void *arg0) {
-    S_39AAF0 *p = &D_0022CF80_0039FA88;
-    s32 r;
-    if (p->f10 != 0) {
-        if (p->f28 == 0) {
-            func_0038CB78(arg0, 0, 0x800);
+/* Packs the current level's map data into the 0x800-byte buffer out when it is in use, falling
+   back to a 1-bit bitmap if the packed form does not fit, and records the largest packed size
+   per level. It is probably the map's explored-area mask. */
+void func_0039FA88(void *out) {
+    S_39AAF0 *map = &D_0022CF80_0039FA88;
+    s32 packed_size;
+    if (map->f10 != 0) {
+        if (map->f28 == 0) {
+            func_0038CB78(out, 0, 0x800);
             return;
         }
         func_0039F978(D_001D545C);
-        r = func_0038DD20(arg0, 0x800, p->f14, p->fC);
-        if (r == -1) func_0039FB48(arg0);
-        if (D_00143140[D_001D545C] < r) D_00143140[D_001D545C] = r;
+        packed_size = func_0038DD20(out, 0x800, map->f14, map->fC);
+        if (packed_size == -1) func_0039FB48(out);
+        if (D_00143140[D_001D545C] < packed_size) D_00143140[D_001D545C] = packed_size;
     }
 }
 /* localdecomp:end func_0039FA88 */
@@ -51,29 +54,32 @@ LINKER_REMNANT("asm/remnants", func_0039FB38);
 typedef struct { u8 b[0x40]; } T_39ABB0;
 extern T_39ABB0 D_001D6CF8;
 extern u8 *D_0022CF8C[];
+/* Builds a 128x128 one-bit image in out from a 128x512 four-bit source: each group of four rows
+   is summed through a 16-entry weight table and a pixel is set when the total reaches 8. The
+   first bit is always cleared. */
 void func_0039FB48(u8 *out) {
-    s32 acc[0x80];
-    s32 tbl2[16];
+    s32 column_sums[0x80];
+    s32 weights[16];
     u8 *src;
-    u8 *o;
-    s32 i, j, k, m;
+    u8 *dest;
+    s32 row, j, k, m;
     src = D_0022CF8C[0];
-    o = out;
-    *(T_39ABB0 *)tbl2 = D_001D6CF8;
-    for (i = 0; i < 0x200; i++) {
-        if (i % 4 == 0) func_0038CB78(acc, 0, 0x200);
+    dest = out;
+    *(T_39ABB0 *)weights = D_001D6CF8;
+    for (row = 0; row < 0x200; row++) {
+        if (row % 4 == 0) func_0038CB78(column_sums, 0, 0x200);
         for (k = 0; k < 0x80; k += 2) {
             u8 b = *src++;
-            acc[k] += tbl2[b & 0xF];
-            acc[k + 1] += tbl2[b >> 4];
+            column_sums[k] += weights[b & 0xF];
+            column_sums[k + 1] += weights[b >> 4];
         }
-        if (i % 4 == 3) {
+        if (row % 4 == 3) {
             for (j = 0; j < 0x80; j++) {
-                if (acc[j] < 8) acc[j] = 0;
-                else acc[j] = 1 << (j % 8);
+                if (column_sums[j] < 8) column_sums[j] = 0;
+                else column_sums[j] = 1 << (j % 8);
             }
             for (m = 0; m < 0x80; m += 8) {
-                *o++ = (u8)((u8)acc[m + 7] | ((u8)acc[m + 6] | ((u8)acc[m + 5] | ((u8)acc[m + 4] | ((u8)acc[m + 3] | ((u8)acc[m + 2] | ((u8)acc[m] | (u8)acc[m + 1])))))));
+                *dest++ = (u8)((u8)column_sums[m + 7] | ((u8)column_sums[m + 6] | ((u8)column_sums[m + 5] | ((u8)column_sums[m + 4] | ((u8)column_sums[m + 3] | ((u8)column_sums[m + 2] | ((u8)column_sums[m] | (u8)column_sums[m + 1])))))));
             }
         }
     }

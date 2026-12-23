@@ -29,7 +29,8 @@ extern s32 D_001D6D98;
 /* localdecomp:start func_003A12A8 */
 extern s32 D_001D5B90[];
 
-s32 func_003A12A8(s32 a0) {
-    return D_001D5B90[0] == a0;
+/* Returns whether the pending game mode change is to the given mode. */
+s32 func_003A12A8(s32 mode) {
+    return D_001D5B90[0] == mode;
 }
 /* localdecomp:end func_003A12A8 */

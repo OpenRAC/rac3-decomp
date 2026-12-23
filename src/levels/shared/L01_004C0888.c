@@ -100,97 +100,100 @@ typedef struct {
     s32 f744;
 } M_004C0888;
 
+/* Draws one frame of the vendor screen. The first request saves the game picture to the vendor's
+   background buffer and sets up its work buffers and camera; each later frame restores that
+   picture and draws the current screen (vendor +0x50) with its item models on top. */
 void func_L01_004C0888(void) {
     s32 tab[4];
-    M_004C0888 *s;
-    M_004C0888 *t;
-    M_004C0888 *u;
-    M_004C0888 *w;
-    u128_004C0888 *p;
+    M_004C0888 *vendor;
+    M_004C0888 *screen_vendor;
+    M_004C0888 *run_vendor;
+    M_004C0888 *draw_vendor;
+    u128_004C0888 *camera;
     u8 *q;
-    u128_004C0888 *r;
+    u128_004C0888 *camera_axes;
     u8 *g;
     u8 *g2;
-    u128_004C0888 *f;
-    s32 h;
-    s32 i;
+    u128_004C0888 *saved_camera;
+    s32 glow_color;
+    s32 stage;
     func_00392350(0);
-    s = (M_004C0888 *)D_L01_002446C0;
-    i = s->f8;
+    vendor = (M_004C0888 *)D_L01_002446C0;
+    stage = vendor->f8;
     g = D_L01_001E7580;
     *(f32 *)(g + 0xB0) = 0.62f;
-    switch (i) {
+    switch (stage) {
     case 0:
-        if (s->fC != 0) {
-            *(u16 *)(s->f28 + 0x34) |= 1;
+        if (vendor->fC != 0) {
+            *(u16 *)(vendor->f28 + 0x34) |= 1;
         }
         D_L01_001DF944 = 0x100FF;
-        if (s->fC != 0) {
+        if (vendor->fC != 0) {
             D_L01_001DF944 = 0x7F;
         }
         func_00388AF8(0);
-        *(u16 *)(s->f28 + 0x34) &= 0xFFFE;
-        if (s->fC == 0) {
+        *(u16 *)(vendor->f28 + 0x34) &= 0xFFFE;
+        if (vendor->fC == 0) {
             return;
         }
-        s->f8 = 1;
-        s->fC = 0;
+        vendor->f8 = 1;
+        vendor->fC = 0;
         func_003A92F0(1);
         func_0012C908(0);
         D_L01_001DF948 = D_L01_001DF948 + 1;
         func_003A91D0();
         func_003A9150();
         D_L01_001E1070 = 0x60000;
-        func_L01_00404F00(s->f10);
-        if (s->f60 != 0) {
-            f = (u128_004C0888 *)D_L01_001E0FA0;
-            p = (u128_004C0888 *)(D_L01_001E29C0 + 0x10);
-            r = p + 1;
-            q = (u8 *)p - 0x150;
-            *(u128_004C0888 *)(s->fE0) = p[0];
-            f[0] = p[1];
-            f[1] = r[1];
-            f[2] = r[2];
-            qzero(&p[1]);
-            qzero(&p[2]);
-            qzero(&p[3]);
+        func_L01_00404F00(vendor->f10);
+        if (vendor->f60 != 0) {
+            saved_camera = (u128_004C0888 *)D_L01_001E0FA0;
+            camera = (u128_004C0888 *)(D_L01_001E29C0 + 0x10);
+            camera_axes = camera + 1;
+            q = (u8 *)camera - 0x150;
+            *(u128_004C0888 *)(vendor->fE0) = camera[0];
+            saved_camera[0] = camera[1];
+            saved_camera[1] = camera_axes[1];
+            saved_camera[2] = camera_axes[2];
+            qzero(&camera[1]);
+            qzero(&camera[2]);
+            qzero(&camera[3]);
             *(f32 *)(q + 0x160) = 1.0f;
             *(f32 *)(q + 0x174) = 1.0f;
             *(f32 *)(q + 0x188) = 1.0f;
             *(f32 *)(q + 0x18C) = 1.0f;
             func_003861F0();
         }
-        s->f20 = s->f14;
-        s->f24 = s->f14 + 0x800;
-        s->f2C = s->f14 + 0x1000;
-        s->f3C = s->f14 + 0x2400;
-        func_0038CBA0(s->f3C, 0x400);
-        s->f90 = 0;
-        s->f8C = 0;
-        s->f18 = s->f3C + 0x400;
+        vendor->f20 = vendor->f14;
+        vendor->f24 = vendor->f14 + 0x800;
+        vendor->f2C = vendor->f14 + 0x1000;
+        vendor->f3C = vendor->f14 + 0x2400;
+        func_0038CBA0(vendor->f3C, 0x400);
+        vendor->f90 = 0;
+        vendor->f8C = 0;
+        vendor->f18 = vendor->f3C + 0x400;
         func_L01_004BF980();
     case 1:
-    u = (M_004C0888 *)D_L01_002446C0;
+    run_vendor = (M_004C0888 *)D_L01_002446C0;
     g2 = D_L01_001E7580;
     *(f32 *)(g2 + 0x238) = 255.0f;
     *(f32 *)(g2 + 0x23C) = 254.0f;
     func_003873C0();
-    func_L01_004C6030(u->f10, D_001A1ED4[0], D_001D4BC4 << 11);
+    func_L01_004C6030(run_vendor->f10, D_001A1ED4[0], D_001D4BC4 << 11);
     func_00389240(0);
     func_003861F0();
     func_00387F68();
-    if (D_L01_001DAC50 >= 1.0f && u->b88 != 0) {
+    if (D_L01_001DAC50 >= 1.0f && run_vendor->b88 != 0) {
         func_003C36C0();
         func_003C3638();
         func_003C3660();
     }
     func_003A9440(0x42, 0x8000000044UL);
-    t = (M_004C0888 *)D_L01_002446C0;
-    if (t->f50 == 0) {
+    screen_vendor = (M_004C0888 *)D_L01_002446C0;
+    if (screen_vendor->f50 == 0) {
         tab[0] = 0x13; tab[1] = 0x14; tab[2] = 0x15; tab[3] = 0x16;
-    } else if (t->f50 == 3 || t->f50 == 5) {
+    } else if (screen_vendor->f50 == 3 || screen_vendor->f50 == 5) {
         tab[0] = 0x17; tab[1] = 0x18; tab[2] = 0x19; tab[3] = 0x1A;
-    } else if (t->f50 == 2) {
+    } else if (screen_vendor->f50 == 2) {
         tab[0] = 0x1B; tab[1] = 0x1C; tab[2] = 0x1D; tab[3] = 0x1E;
     }
     func_L01_004CB540(0);
@@ -198,66 +201,66 @@ void func_L01_004C0888(void) {
     func_003B3158(0);
     func_L01_00478AD8();
     if (D_L01_001DAC50 >= 1.0f) {
-        w = (M_004C0888 *)D_L01_002446C0;
-        if (w->f50 == 0) {
+        draw_vendor = (M_004C0888 *)D_L01_002446C0;
+        if (draw_vendor->f50 == 0) {
             func_L01_004BF518();
             func_L01_004C3448();
             if (D_L01_001E0F80 == 0) {
                 func_L01_004BED50();
             }
-            if (w->f744 != 0) {
+            if (draw_vendor->f744 != 0) {
                 func_L01_004BF948();
             }
-            if (w->b88 != 0) {
+            if (draw_vendor->b88 != 0) {
                 func_003A9500(0x9E, 0x168, 0x73, 0xCE);
             }
-        } else if (w->f50 == 3) {
+        } else if (draw_vendor->f50 == 3) {
             func_L01_004BF538();
             func_L01_004BF5A0();
             func_L01_004BF5B8();
             if (D_L01_001E0F80 == 0) {
                 func_L01_004BF4D0();
             }
-            if (w->b88 != 0) {
+            if (draw_vendor->b88 != 0) {
                 func_003A9500(0, D_001D4BC0 - 1, 0, D_001D4BC4 - 1);
-                func_L01_00512BE0((s32)w->f2C, w->f2C + 0x100, w->f2C + 0x200, w->f2C + 0x300);
-                func_003C3780(w->f2C, w->f34);
+                func_L01_00512BE0((s32)draw_vendor->f2C, draw_vendor->f2C + 0x100, draw_vendor->f2C + 0x200, draw_vendor->f2C + 0x300);
+                func_003C3780(draw_vendor->f2C, draw_vendor->f34);
                 func_003C3690();
                 func_003C3800();
             }
-        } else if (w->f50 == 2) {
+        } else if (draw_vendor->f50 == 2) {
             func_L01_004BF5B0();
             func_L01_004BF5F8();
             if (D_L01_001E0F80 == 0) {
                 func_L01_004BF4F8();
             }
             func_L01_004BEA70();
-            if (w->b88 != 0) {
+            if (draw_vendor->b88 != 0) {
                 func_003A9500(0x38, 0x1C3, (s32)(D_L01_001E0FD0 * 68.0f + 0.5f), (s32)(D_L01_001E0FD0 * 245.0f + 0.5f));
-                h = func_003825F8(0xFFFFFF, 0x606060, 0x1E, 1, 0, 0);
-                if (w->f54 != -1) {
-                    func_003C6F90(w->f2C + (w->f54 << 8), h, 0xE, 0xE, 0);
+                glow_color = func_003825F8(0xFFFFFF, 0x606060, 0x1E, 1, 0, 0);
+                if (draw_vendor->f54 != -1) {
+                    func_003C6F90(draw_vendor->f2C + (draw_vendor->f54 << 8), glow_color, 0xE, 0xE, 0);
                 }
-                if (w->f58 != -1) {
-                    func_003C6F90(w->f2C + (w->f58 << 8), h, 0xE, 0xE, 0);
+                if (draw_vendor->f58 != -1) {
+                    func_003C6F90(draw_vendor->f2C + (draw_vendor->f58 << 8), glow_color, 0xE, 0xE, 0);
                 }
-                func_003C3780(w->f2C, w->f34);
+                func_003C3780(draw_vendor->f2C, draw_vendor->f34);
                 func_003C3690();
                 func_003C3800();
                 func_003A9500(0, D_001D4BC0 - 1, 0, D_001D4BC4 - 1);
                 func_L01_004BF578();
             }
-        } else if (w->f50 == 5) {
+        } else if (draw_vendor->f50 == 5) {
             func_L01_004BF558();
             func_L01_004BF5A8();
             func_L01_004BF5D8();
             if (D_L01_001E0F80 == 0) {
                 func_L01_004BF4F0();
             }
-            if (w->b88 != 0) {
+            if (draw_vendor->b88 != 0) {
                 func_003A9500(0, D_001D4BC0 - 1, 0, D_001D4BC4 - 1);
-                func_L01_00512BE0((s32)w->f2C, w->f2C + 0x100, w->f2C + 0x200, w->f2C + 0x300);
-                func_003C3780(w->f2C, w->f34);
+                func_L01_00512BE0((s32)draw_vendor->f2C, draw_vendor->f2C + 0x100, draw_vendor->f2C + 0x200, draw_vendor->f2C + 0x300);
+                func_003C3780(draw_vendor->f2C, draw_vendor->f34);
                 func_003C3690();
                 func_003C3800();
             }

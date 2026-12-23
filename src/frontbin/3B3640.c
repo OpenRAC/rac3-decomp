@@ -33,18 +33,20 @@ extern s32 func_003A2750(s32);
 extern void func_0013BFE0(s32);
 extern void func_003A8F50(void);
 
+/* Load completion callback: applies the loaded sound settings, then starts level 1 for a new
+   game or asks for game mode 6 with the saved level. */
 void func_003B3640(void) {
     D_001425AC[0] = 1;
     func_003A3FE0();
     func_003A2750(1);
     func_0013BFE0(D_00143958[0] == 0);
     {
-    s32 v = D_001D545C_gp_003B3640;
+    s32 level = D_001D545C_gp_003B3640;
     if (D_001D545C_003B3640 < 2 && D_001D5571_003B3640 == 0) {
         func_003A8F50();
         return;
     }
-    func_003A0EC0(6, 2, 5, v, 0);
+    func_003A0EC0(6, 2, 5, level, 0);
     }
 }
 /* localdecomp:end func_003B3640 */
@@ -62,6 +64,8 @@ extern void func_0013BFE0(s32);
 extern void func_003A8F50(void);
 /* localdecomp:start func_003B36C8 */
 extern u8 D_001D5570[8];
+/* Load completion callback that sets the saved level as the next level (D_001D9D04) without
+   changing game mode; a new game starts level 1. */
 void func_003B36C8(void) {
     D_001425AC[0] = 1;
     func_003A3FE0();

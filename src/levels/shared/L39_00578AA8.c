@@ -5,17 +5,17 @@
 
 typedef struct {
     u8 pad0[0x420];
-    f32 pos[1];
-    f32 f424;
-    f32 f428;
+    f32 spring[1];
+    f32 target_fov;
+    f32 fov;
     f32 f42C;
     f32 f430;
     f32 f434;
-    u8 state;
-    u8 flag;
-    s16 t;
-    f32 rate;
-    f32 f440;
+    u8 ease_mode;
+    u8 active;
+    s16 frames_left;
+    f32 progress_rate;
+    f32 start_fov;
     u8 pad444[0x460 - 0x444];
 } E_00578AA8;
 
@@ -29,45 +29,47 @@ extern s32 func_0038CB00(void *);
 extern f32 func_003C3BE8(f32, f32, f32);
 extern void func_L39_005872D8(void);
 
-void func_L39_00578AA8(s32 idx)
+/* Advances a player's field-of-view transition for one frame (spring, linear or cosine ease
+   towards the target) and, with a single player, updates the projection from it. */
+void func_L39_00578AA8(s32 player)
 {
-    E_00578AA8 *e = &D_L39_0024DE80[idx];
-    f32 h;
-    f32 v;
-    f32 k;
+    E_00578AA8 *camera = &D_L39_0024DE80[player];
+    f32 half_fov;
+    f32 new_fov;
+    f32 remaining;
 
-    if (e->flag == 1) {
-        switch (e->state) {
+    if (camera->active == 1) {
+        switch (camera->ease_mode) {
         case 0:
             if (*D_L39_00241120 == 1) {
-                e->flag = 0;
+                camera->active = 0;
             }
-            e->f428 = e->f424;
+            camera->fov = camera->target_fov;
             break;
         case 3:
-            v = func_00382C58(e->pos, e->f428, e->f424, e->f42C, e->f430, e->f434);
-            e->f428 = v;
-            if (fabs_asm(v - e->f424) < 0.0001f && *D_L39_00241120 == 1) {
-                e->flag = 0;
+            new_fov = func_00382C58(camera->spring, camera->fov, camera->target_fov, camera->f42C, camera->f430, camera->f434);
+            camera->fov = new_fov;
+            if (fabs_asm(new_fov - camera->target_fov) < 0.0001f && *D_L39_00241120 == 1) {
+                camera->active = 0;
             }
             break;
         case 1:
-            if (func_0038CB00(&e->t) != 0) {
-                e->flag = 0;
+            if (func_0038CB00(&camera->frames_left) != 0) {
+                camera->active = 0;
             }
-            k = (f32)e->t * e->rate;
-            e->f428 = e->f424 + (e->f440 - e->f424) * k;
+            remaining = (f32)camera->frames_left * camera->progress_rate;
+            camera->fov = camera->target_fov + (camera->start_fov - camera->target_fov) * remaining;
             break;
         case 2:
-            if (func_0038CB00(&e->t) != 0) {
-                e->flag = 0;
+            if (func_0038CB00(&camera->frames_left) != 0) {
+                camera->active = 0;
             }
-            e->f428 = func_003C3BE8(e->f424, e->f440, (f32)e->t * e->rate);
+            camera->fov = func_003C3BE8(camera->target_fov, camera->start_fov, (f32)camera->frames_left * camera->progress_rate);
             break;
         }
         if (*D_L39_00241120 == 1) {
-            h = e->f428 * 0.5f;
-            D_L39_0025D770[0] = func_0038D0B0(h) / func_0038D098(h);
+            half_fov = camera->fov * 0.5f;
+            D_L39_0025D770[0] = func_0038D0B0(half_fov) / func_0038D098(half_fov);
             func_L39_005872D8();
         }
     }

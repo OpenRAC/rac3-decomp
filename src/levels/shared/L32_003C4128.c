@@ -6,6 +6,9 @@ extern f32 func_0038CEA8(void *);
 extern f32 func_0038CE68(void *, void *);
 extern void func_0038CE20(f32 *, void *, f32);
 
+/* Splits a vector into the part along an axis (projected) and the part at right angles to it
+   (remainder). With a zero-length axis the whole vector goes to projected and the remainder is
+   zero. */
 void func_L32_003C4128(void *vector, void *axis, void *projected, void *remainder) {
     f32 dot;
 

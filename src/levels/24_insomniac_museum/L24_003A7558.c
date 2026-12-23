@@ -4,29 +4,31 @@
 extern s32 D_001DE300;
 extern u8 D_001CD0C0[];
 
-void func_L24_003A7558(s32 *a0, s32 *a1) {
+/* Reads the directions held on the controlling pad: x is -1 for right and 1 for left, y is 1 for
+   down and -1 for up. An output is left unchanged when neither of its directions is held. */
+void func_L24_003A7558(s32 *x_out, s32 *y_out) {
     {
         u8 *p = D_001CD0C0 + D_001DE300 * 0x5C0;
         if (*(u32 *)(p + 0x1A0) & 0x2000) {
-            *a0 = -1;
+            *x_out = -1;
         }
     }
     {
         u8 *p = D_001CD0C0 + D_001DE300 * 0x5C0;
         if (*(u32 *)(p + 0x1A0) & 0x8000) {
-            *a0 = 1;
+            *x_out = 1;
         }
     }
     {
         u8 *p = D_001CD0C0 + D_001DE300 * 0x5C0;
         if (*(u32 *)(p + 0x1A0) & 0x4000) {
-            *a1 = 1;
+            *y_out = 1;
         }
     }
     {
         u8 *p = D_001CD0C0 + D_001DE300 * 0x5C0;
         if (*(u32 *)(p + 0x1A0) & 0x1000) {
-            *a1 = -1;
+            *y_out = -1;
         }
     }
 }

@@ -13,20 +13,22 @@ extern void *D_L01_001DFC34[];
 extern void func_003CD250(void *);
 extern void func_003C2880(u8 *);
 
-void func_L01_00303658(u8 *m) {
-    void **p = (void **)(*(u8 **)(m + 0x68) + 0x30);
+/* Frees the holder's eight orb particles, then removes the holder, except the first holder,
+   which goes to state 4 and stays. */
+void func_L01_00303658(u8 *moby) {
+    void **orb = (void **)(*(u8 **)(moby + 0x68) + 0x30);
     s32 i;
 
-    for (i = 7; i >= 0; i--, p++) {
-        if (*p != 0) {
-            func_003CD250(*p);
-            *p = 0;
+    for (i = 7; i >= 0; i--, orb++) {
+        if (*orb != 0) {
+            func_003CD250(*orb);
+            *orb = 0;
         }
     }
-    if (D_L01_001DFC34[0] == m) {
-        m[0x20] = 4;
+    if (D_L01_001DFC34[0] == moby) {
+        moby[0x20] = 4;
     } else {
-        func_003C2880(m);
+        func_003C2880(moby);
     }
 }
 /* localdecomp:end func_L01_00303658 */

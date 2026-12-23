@@ -37,23 +37,23 @@ void func_L39_006AC1A0(LocalCreateItemsData *screen)
     s32 i;
     LocalCreateWidget *widget;
 
-    f32 x0, x1, y0, height;
+    f32 left_x, right_x, right_width, bar_width;
 
     func_L39_0067F100(0x360000);
-    x0 = 0.293f;
-    x1 = 0.708f;
+    left_x = 0.293f;
+    right_x = 0.708f;
     func_L39_0068A9B8(0);
-    y0 = 0.405f;
-    height = 0.39f;
+    right_width = 0.405f;
+    bar_width = 0.39f;
     func_L39_00689BD8(screen, func_00381FF0(0xFE5));
     func_L39_00689D28(screen, func_00381FF0(0x124));
     func_L39_00689E58(screen, func_00381FF0(0x132B), 0x706EC8FF, 1.0f, 1.0f);
     func_L39_00689DB8(screen, func_00381FF0(0xCD5));
-    func_L39_0068A6D0(screen, 0, x0, 0.5f, 0.41f, 0.725f, 0x332299DE);
-    func_L39_0068A6D0(screen, 1, x1, 0.266f, y0, 0.255f, 0x332299DE);
-    func_L39_0068A6D0(screen, 2, x1, 0.631f, y0, 0.461f, 0x332299DE);
-    func_L39_0068A4A8(screen, 0, 9, x0, 0.19685711f, 0.050357163f, height, 0x332299DE);
-    func_L39_00689F00(screen, 0, 3, 3, 1.5f, 1.5f, height, 0.035f, 0.041f, 0.1f);
+    func_L39_0068A6D0(screen, 0, left_x, 0.5f, 0.41f, 0.725f, 0x332299DE);
+    func_L39_0068A6D0(screen, 1, right_x, 0.266f, right_width, 0.255f, 0x332299DE);
+    func_L39_0068A6D0(screen, 2, right_x, 0.631f, right_width, 0.461f, 0x332299DE);
+    func_L39_0068A4A8(screen, 0, 9, left_x, 0.19685711f, 0.050357163f, bar_width, 0x332299DE);
+    func_L39_00689F00(screen, 0, 3, 3, 1.5f, 1.5f, bar_width, 0.035f, 0.041f, 0.1f);
     func_L39_0068AAB8(screen);
     for (i = 0; i < 5; i++) {
         widget = screen->items[i];

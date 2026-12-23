@@ -272,9 +272,10 @@ extern s32 D_001D4CEC_0039C270;
 
 /* localdecomp:start func_0039C288 */
 extern u8 D_001D9FA8_g;
+/* Returns the card trouble flag and clears it. */
 u8 func_0039C288(void) {
-    u8 v = D_001D9FA8_g;
+    u8 trouble = D_001D9FA8_g;
     D_001D9FA8_g = 0;
-    return v;
+    return trouble;
 }
 /* localdecomp:end func_0039C288 */

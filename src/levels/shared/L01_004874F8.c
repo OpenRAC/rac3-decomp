@@ -87,21 +87,24 @@ extern s32 func_L01_00486980(void);
 extern int func_L01_0047DB70(int);
 
 /* localdecomp:start func_L01_004874F8 */
-s32 func_L01_004874F8(s32 a) {
-    return a + 0xF001B;
+/* Returns the GUI element id of the icon in a gadget page slot (0xF001B onwards). */
+s32 func_L01_004874F8(s32 slot) {
+    return slot + 0xF001B;
 }
 /* localdecomp:end func_L01_004874F8 */
 
 /* localdecomp:start func_L01_00487508 */
 extern s32 D_L01_001D86F0[2];
-s32 func_L01_00487508(s32 a, s32 b) {
-    return D_L01_001D86F0[a + b * 5];
+/* Returns the item at a column and row of the gadget page's grid (five columns). */
+s32 func_L01_00487508(s32 column, s32 row) {
+    return D_L01_001D86F0[column + row * 5];
 }
 /* localdecomp:end func_L01_00487508 */
 
 /* localdecomp:start func_L01_00487528 */
-s32 func_L01_00487528(s32 a, s32 b) {
-    return a + b * 5;
+/* Returns the slot number of a column and row in the gadget page's five-column grid. */
+s32 func_L01_00487528(s32 column, s32 row) {
+    return column + row * 5;
 }
 /* localdecomp:end func_L01_00487528 */
 
@@ -113,6 +116,7 @@ extern Entry_00483CD8 D_L01_002C5600[];
 extern s32 func_L01_004874F8(s32);
 extern s32 func_L01_00517190(s32, s32);
 
+/* Gives each of the nine gadget page icons the sprite of its item's current weapon table row. */
 void func_L01_00487538(void)
 {
     s32 i;
@@ -125,11 +129,12 @@ void func_L01_00487538(void)
 
 /* localdecomp:start func_L01_004875C8 */
 extern s32 D_L01_001D86F0[2];
-s32 func_L01_004875C8(s32 k) {
+/* Returns the gadget page slot (0 to 8) that holds the item, or -1. */
+s32 func_L01_004875C8(s32 item) {
     s32 i;
-    s32 *p = &(*(s32 *)&D_L01_001D86F0);
+    s32 *items = &(*(s32 *)&D_L01_001D86F0);
     for (i = 0; i < 9; i++) {
-        if (p[i] == k) return i;
+        if (items[i] == item) return i;
     }
     return -1;
 }
@@ -144,12 +149,14 @@ extern s32 D_L01_001D86E8;
 extern s32 D_L01_001D86EC;
 extern void func_L01_00516470(s32, f32, f32);
 
+/* Moves the gadget page's cursor element (0xF0002) over the selected cell; rows after the first
+   are shifted half a cell to the right. */
 void func_L01_004875F8(void) {
-    f32 off = 0.0f;
+    f32 row_offset = 0.0f;
     if (D_L01_001D86EC > 0) {
-        off = D_L01_001D86D0 * 0.5f;
+        row_offset = D_L01_001D86D0 * 0.5f;
     }
-    func_L01_00516470(0xF0002, D_L01_001D86C8 + off + (f32)D_L01_001D86E8 * D_L01_001D86D0, D_L01_001D86CC + (f32)D_L01_001D86EC * D_L01_001D86D4);
+    func_L01_00516470(0xF0002, D_L01_001D86C8 + row_offset + (f32)D_L01_001D86E8 * D_L01_001D86D0, D_L01_001D86CC + (f32)D_L01_001D86EC * D_L01_001D86D4);
 }
 /* localdecomp:end func_L01_004875F8 */
 
@@ -182,11 +189,13 @@ extern s32 func_L01_00517190_00487670(s32, s32);
 extern s32 func_L01_00516D60_00487670(s32, s32);
 extern void func_L01_00517D18_00487670(s32);
 
+/* Updates the gadget page's text panel and preview images for the selected item; an item that is
+   not owned gets placeholder text. A change of selection also resets element 0xF0008. */
 void func_L01_00487670(void) {
-    s32 idx = func_L01_00487508_00487670(D_L01_001D86E8_00487670, D_L01_001D86EC_00487670);
-    if (D_00142CA0[idx] != 0) {
-        func_0011B2E8(D_L01_002EA828_00487670, D_L01_001D8778_00487670, func_00381FF0(((E_00487670 *)(D_001425C0[idx] * 0xF0 + (u8 *)D_L01_002C5600_00487670))->x4));
-        func_0011B2E8(D_L01_002EA8A8_00487670, D_L01_001D8778_00487670, func_00381FF0(D_L01_002C5600_00487670[D_001425C0[idx]].h3E));
+    s32 item = func_L01_00487508_00487670(D_L01_001D86E8_00487670, D_L01_001D86EC_00487670);
+    if (D_00142CA0[item] != 0) {
+        func_0011B2E8(D_L01_002EA828_00487670, D_L01_001D8778_00487670, func_00381FF0(((E_00487670 *)(D_001425C0[item] * 0xF0 + (u8 *)D_L01_002C5600_00487670))->x4));
+        func_0011B2E8(D_L01_002EA8A8_00487670, D_L01_001D8778_00487670, func_00381FF0(D_L01_002C5600_00487670[D_001425C0[item]].h3E));
         func_L01_00517190_00487670(0xF000B, D_L01_001D8718_00487670[func_L01_00487528_00487670(D_L01_001D86E8_00487670, D_L01_001D86EC_00487670)] + 1);
         func_L01_00517190_00487670(0xF000D, D_L01_001D8718_00487670[func_L01_00487528_00487670(D_L01_001D86E8_00487670, D_L01_001D86EC_00487670)] + 1);
         func_L01_00516D60_00487670(0xF000B, 1);
@@ -197,10 +206,10 @@ void func_L01_00487670(void) {
         func_L01_00517190_00487670(0xF000B, 3);
         func_L01_00517190_00487670(0xF000D, 3);
     }
-    if (D_L01_001D8770_00487670 != idx) {
+    if (D_L01_001D8770_00487670 != item) {
         func_L01_00517D18_00487670(0xF0008);
     }
-    D_L01_001D8770_00487670 = idx;
+    D_L01_001D8770_00487670 = item;
 }
 /* localdecomp:end func_L01_00487670 */
 
@@ -210,17 +219,18 @@ extern u8 D_00142CA0[];
 extern s32 func_L01_004874F8(s32);
 extern void func_L01_00516AA0(s32, s32, s32);
 
+/* Shows the gadget page icons of the items the player owns and hides the others. */
 void func_L01_00487840(void)
 {
     s32 i;
-    s32 *p = D_L01_001D86F0;
+    s32 *item = D_L01_001D86F0;
 
     for (i = 0; i < 9; i++) {
-        s32 r = func_L01_004874F8(i);
-        if (D_00142CA0[*p++]) {
-            func_L01_00516AA0(r, 1, 1);
+        s32 icon_id = func_L01_004874F8(i);
+        if (D_00142CA0[*item++]) {
+            func_L01_00516AA0(icon_id, 1, 1);
         } else {
-            func_L01_00516AA0(r, 1, 0);
+            func_L01_00516AA0(icon_id, 1, 0);
         }
     }
 }
@@ -231,6 +241,7 @@ extern s16 D_001A7464[];
 extern s32 func_L01_004875C8(s32 a0);
 extern s32 func_L01_004874F8(s32 a0);
 extern void func_L01_005170B8_004878D0(s32 a0, u32 a1);
+/* While D_001A7464 is nonzero, greys out the icons of items 2 and 3 on the gadget page. */
 void func_L01_004878D0(void) {
     if (D_001A7464[0] != 0) {
         func_L01_005170B8_004878D0(func_L01_004874F8(func_L01_004875C8(3)), 0x80808080);
@@ -281,26 +292,28 @@ typedef struct {
     u8 padC[0xF0 - 0xC];
 } E_00487930;
 
-void func_L01_00487930(s32 a0) {
-    s32 b;
+/* Per-frame update of the gadget page: handles leaving or changing page, moving the cursor and
+   equipping the selected item, then recolors the icons to show which items are equipped. */
+void func_L01_00487930(s32 screen) {
+    s32 pressed;
     s32 i;
-    s32 j;
-    s32 ok;
+    s32 gear_slot;
+    s32 not_equipped;
 
     func_L01_0047EC88();
     func_L01_00487840();
     func_003BB5D0();
     func_003BB590(0xF0002);
     func_L01_00487670();
-    b = *(s32 *)(D_001D52FC + 0x1C4);
-    if (b & 0x800) {
+    pressed = *(s32 *)(D_001D52FC + 0x1C4);
+    if (pressed & 0x800) {
         func_L01_00517748(func_L01_0047EBE0());
-        func_L01_00516090_00487930(a0);
-    } else if (b & 0x10) {
+        func_L01_00516090_00487930(screen);
+    } else if (pressed & 0x10) {
         func_003A5348(4, 0, 0);
         func_L01_00517748(func_L01_0047FE28());
-        func_L01_00516090_00487930(a0);
-    } else if (b & 0x1000) {
+        func_L01_00516090_00487930(screen);
+    } else if (pressed & 0x1000) {
         func_003A5348(3, 0, 0);
         if (D_L01_001D86E8 == 4 && D_L01_001D86EC == 0) {
             D_L01_001D86EC = 1;
@@ -309,7 +322,7 @@ void func_L01_00487930(s32 a0) {
             D_L01_001D86EC = (D_L01_001D86EC + 1) % 2;
         }
         func_L01_005170B8(0xF0002, 0x402299DE);
-    } else if (b & 0x4000) {
+    } else if (pressed & 0x4000) {
         func_003A5348(3, 0, 0);
         if (D_L01_001D86E8 == 4 && D_L01_001D86EC == 0) {
             D_L01_001D86EC = 1;
@@ -318,7 +331,7 @@ void func_L01_00487930(s32 a0) {
             D_L01_001D86EC = (D_L01_001D86EC + 1) % 2;
         }
         func_L01_005170B8(0xF0002, 0x402299DE);
-    } else if (b & 0x8000) {
+    } else if (pressed & 0x8000) {
         func_003A5348(3, 0, 0);
         if (D_L01_001D86EC > 0) {
             D_L01_001D86E8 = (D_L01_001D86E8 + 3) % 4;
@@ -326,7 +339,7 @@ void func_L01_00487930(s32 a0) {
             D_L01_001D86E8 = (D_L01_001D86E8 + 4) % 5;
         }
         func_L01_005170B8(0xF0002, 0x402299DE);
-    } else if (b & 0x2000) {
+    } else if (pressed & 0x2000) {
         func_003A5348(3, 0, 0);
         if (D_L01_001D86EC > 0) {
             D_L01_001D86E8 = (D_L01_001D86E8 + 1) % 4;
@@ -334,41 +347,41 @@ void func_L01_00487930(s32 a0) {
             D_L01_001D86E8 = (D_L01_001D86E8 + 1) % 5;
         }
         func_L01_005170B8(0xF0002, 0x402299DE);
-    } else if (b & 0x40) {
-        s32 idx = func_L01_00487508(D_L01_001D86E8, D_L01_001D86EC);
-        s32 a = D_00142CA0[idx] && !(idx == 2 || idx == 3);
-        s32 c = (idx == 2 || idx == 3) && D_001A7464[0] == 0;
-        if (a | c) {
-            s32 s;
+    } else if (pressed & 0x40) {
+        s32 item = func_L01_00487508(D_L01_001D86E8, D_L01_001D86EC);
+        s32 can_equip = D_00142CA0[item] && !(item == 2 || item == 3);
+        s32 can_equip_pack = (item == 2 || item == 3) && D_001A7464[0] == 0;
+        if (can_equip | can_equip_pack) {
+            s32 selected;
             func_003A5348(4, 0, 0);
-            s = func_L01_00487508(D_L01_001D86E8, D_L01_001D86EC);
-            if (((E_00487930 *)&D_L01_002C5600[D_001425C0[s]])->x8 == 1 && func_L01_0047DB70(1) == s) {
+            selected = func_L01_00487508(D_L01_001D86E8, D_L01_001D86EC);
+            if (((E_00487930 *)&D_L01_002C5600[D_001425C0[selected]])->x8 == 1 && func_L01_0047DB70(1) == selected) {
                 func_L01_0047EC38(0x1C);
             } else {
-                func_L01_0047EC38(s);
+                func_L01_0047EC38(selected);
             }
         } else {
             func_003A5348(5, 0, 0);
         }
-    } else if (b & 0x1) {
+    } else if (pressed & 0x1) {
         func_003A5348(4, 0, 0);
         func_L01_00517748(func_L01_00486980());
-        func_L01_00516090_00487930(a0);
-    } else if (b & 0x2) {
+        func_L01_00516090_00487930(screen);
+    } else if (pressed & 0x2) {
         func_003A5348(4, 0, 0);
         func_L01_00517748(func_L01_00489FD0());
-        func_L01_00516090_00487930(a0);
+        func_L01_00516090_00487930(screen);
     }
     func_L01_0047EDB0_00487930(func_L01_00487508(D_L01_001D86E8, D_L01_001D86EC), *(s32 *)(D_001D52FC + 0x1C4));
     func_L01_004875F8();
     for (i = 0; i < 9; i++) {
-        ok = 1;
-        for (j = 0; ok && j < 4; j++) {
-            if (func_L01_0047DB70(j) == D_L01_001D86F0[i]) {
-                ok = 0;
+        not_equipped = 1;
+        for (gear_slot = 0; not_equipped && gear_slot < 4; gear_slot++) {
+            if (func_L01_0047DB70(gear_slot) == D_L01_001D86F0[i]) {
+                not_equipped = 0;
             }
         }
-        if (ok) {
+        if (not_equipped) {
             func_L01_005170B8(i + 0xF001B, 0x8066CCFF);
             func_L01_00516D60(i + 0xF0026, 0);
         } else {
@@ -379,7 +392,7 @@ void func_L01_00487930(s32 a0) {
     func_L01_004878D0();
     if (func_L01_0047DAB0()) {
         func_L01_0047DAC8();
-        func_L01_00516090_00487930(a0);
+        func_L01_00516090_00487930(screen);
         if (D_L01_001D672C == 0) {
             func_L01_00517748(func_L01_0047EBE0());
         }
@@ -394,14 +407,16 @@ extern s32 D_L01_001D86E0;
 extern void func_003BB468(s32 a0);
 extern void func_003A2750(s32 a0);
 extern void func_L01_00517918(s32 a0);
+/* Exit handler of the gadget page: frees its image buffers, calls the release method of both
+   image loaders and releases its GUI slots. */
 void func_L01_00487DF8(void) {
-    Obj_484598 *o;
+    Obj_484598 *loader;
     func_003BB468(D_L01_001D86D8);
     func_003BB468(D_L01_001D86E0);
-    o = ((Obj_484598 * (*)(s32 a0))func_003B42F8)(0);
-    o->vt->fn(o);
-    o = ((Obj_484598 * (*)(s32 a0))func_003B42F8)(1);
-    o->vt->fn(o);
+    loader = ((Obj_484598 * (*)(s32 a0))func_003B42F8)(0);
+    loader->vt->fn(loader);
+    loader = ((Obj_484598 * (*)(s32 a0))func_003B42F8)(1);
+    loader->vt->fn(loader);
     func_003A2750(1);
     func_L01_00517918(16);
     func_L01_00517918(19);
@@ -411,6 +426,7 @@ void func_L01_00487DF8(void) {
 /* localdecomp:start func_L01_00487E70 */
 extern void func_L01_0047E4B8_00487E70();
 
+/* Gadget page screen callback that forwards to the shared handler func_L01_0047E4B8. */
 void func_L01_00487E70(void) {
     func_L01_0047E4B8_00487E70();
 }
@@ -419,6 +435,7 @@ void func_L01_00487E70(void) {
 /* localdecomp:start func_L01_00487E90 */
 extern void func_L01_0047E520_00487E90();
 
+/* Gadget page screen callback that forwards to the shared handler func_L01_0047E520. */
 void func_L01_00487E90(void) {
     func_L01_0047E520_00487E90();
 }
@@ -435,6 +452,7 @@ extern void func_L01_00487DF8();
 extern void func_L01_00487930();
 extern void func_L01_00487E70_00487EB0(void);
 extern void func_L01_00487E90_00487EB0();
+/* Returns the gadget page's screen record, registering its callbacks the first time. */
 s32 func_L01_00487EB0(void) {
     if (D_L01_001E0848 == 0) {
         func_003E6FA0(D_L01_001E0830, (s32)func_L01_00486B58, (s32)func_L01_00487DF8, (s32)func_L01_00487930, (s32)func_L01_00487E70_00487EB0, (s32)func_L01_00487E90_00487EB0);
@@ -445,6 +463,7 @@ s32 func_L01_00487EB0(void) {
 /* localdecomp:end func_L01_00487EB0 */
 
 /* localdecomp:start func_L01_00487F08 */
+/* Runs two empty loops and does nothing else. */
 void func_L01_00487F08(void) {
     s32 i;
     for (i = 0; i <= 20; i++) {
@@ -455,10 +474,11 @@ void func_L01_00487F08(void) {
 /* localdecomp:end func_L01_00487F08 */
 
 /* localdecomp:start func_L01_00487F50 */
-void func_L01_00487F50(s32 *a, s32 *b) {
+/* Copies 8 words; used for one ring of the quick select. */
+void func_L01_00487F50(s32 *src, s32 *dst) {
     s32 i;
     for (i = 7; i >= 0; i--) {
-        *b++ = *a++;
+        *dst++ = *src++;
     }
 }
 /* localdecomp:end func_L01_00487F50 */
@@ -468,15 +488,17 @@ extern s32 D_L01_002EAB28[];
 extern s32 D_L01_001D88F0[] __attribute__((section(".sdata")));
 __asm__(".extern D_L01_001D88F0, 8");
 
-s32 func_L01_00487F78(s32 a, s32 b, s32 c) {
-    s32 i;
-    switch (a) {
+/* Returns the item in a cell of the quick select page: grid 0 is the weapon grid (four rows,
+   stored column by column), grid 1 the gadget grid (two rows); any other grid gives 0. */
+s32 func_L01_00487F78(s32 grid, s32 column, s32 row) {
+    s32 index;
+    switch (grid) {
     case 0:
-        i = b * 4 + c;
-        return D_L01_002EAB28[i];
+        index = column * 4 + row;
+        return D_L01_002EAB28[index];
     case 1:
-        i = b * 2 + c;
-        return D_L01_001D88F0[i];
+        index = column * 2 + row;
+        return D_L01_001D88F0[index];
     }
     return 0;
 }
@@ -495,6 +517,8 @@ extern s32 D_L01_001D87A0_00487FC8[2];
 extern s32 D_L01_001D87C0_00487FC8[2];
 extern u8 D_001425C0[];
 
+/* Updates the eight icons of the quick select ring being edited: the slot under the ring cursor
+   is drawn bright, and empty slots are hidden. */
 void func_L01_00487FC8(void) {
     s32 i;
 
@@ -535,23 +559,25 @@ extern s32 D_L01_001D87A0[2];
 extern s32 D_L01_001D87C0[2];
 extern u8 D_001425C0[];
 extern void func_L01_00516AA0(s32, s32, s32);
+/* Shows in element 0x190083 the icon of the item under the ring cursor, or hides it for an empty
+   slot. */
 void func_L01_00488108(void) {
-    s32 x;
+    s32 item;
     switch (D_L01_001D8790) {
     case 0:
-        x = D_L01_001D87A0[D_L01_001D8844];
-        if (x != 0) {
+        item = D_L01_001D87A0[D_L01_001D8844];
+        if (item != 0) {
             func_L01_00516AA0(0x190083, 1, 1);
-            ((void (*)(s32, s32))func_L01_00517190)(0x190083, ((E_4848A8 *)(D_001425C0[x] * 240 + (s32)((E_4848A8 *)&D_L01_002C5600)))->h38);
+            ((void (*)(s32, s32))func_L01_00517190)(0x190083, ((E_4848A8 *)(D_001425C0[item] * 240 + (s32)((E_4848A8 *)&D_L01_002C5600)))->h38);
         } else {
             func_L01_00516AA0(0x190083, 1, 0);
         }
         break;
     case 1:
-        x = D_L01_001D87C0[D_L01_001D8844];
-        if (x != 0) {
+        item = D_L01_001D87C0[D_L01_001D8844];
+        if (item != 0) {
             func_L01_00516AA0(0x190083, 1, 1);
-            ((void (*)(s32, s32))func_L01_00517190)(0x190083, ((E_4848A8 *)(D_001425C0[x] * 240 + (s32)((E_4848A8 *)&D_L01_002C5600)))->h38);
+            ((void (*)(s32, s32))func_L01_00517190)(0x190083, ((E_4848A8 *)(D_001425C0[item] * 240 + (s32)((E_4848A8 *)&D_L01_002C5600)))->h38);
         } else {
             func_L01_00516AA0(0x190083, 1, 0);
         }
@@ -561,18 +587,22 @@ void func_L01_00488108(void) {
 /* localdecomp:end func_L01_00488108 */
 
 /* localdecomp:start func_L01_004881F0 */
-u8 *func_L01_004881F0(u8 *a0, s32 a1, s32 a2) {
-    if (a2 < 4 && a1 < 5) {
-        return a0 + a2 * 5 + a1;
+/* Returns the element id of a cell (base + column + row * 5) in a grid of 5 columns and 4 rows,
+   or 0 outside it. */
+u8 *func_L01_004881F0(u8 *base, s32 column, s32 row) {
+    if (row < 4 && column < 5) {
+        return base + row * 5 + column;
     }
     return 0;
 }
 /* localdecomp:end func_L01_004881F0 */
 
 /* localdecomp:start func_L01_00488220 */
-u8 *func_L01_00488220(u8 *a0, s32 a1, s32 a2) {
-    if (a2 < 2 && a1 < 4) {
-        return a0 + a1 + a2 * 4;
+/* Returns the element id of a cell (base + column + row * 4) in a grid of 4 columns and 2 rows,
+   or 0 outside it. */
+u8 *func_L01_00488220(u8 *base, s32 column, s32 row) {
+    if (row < 2 && column < 4) {
+        return base + column + row * 4;
     }
     return 0;
 }

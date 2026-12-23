@@ -423,6 +423,9 @@ extern u32 *D_001D9BF4_00389750;
 extern u32 *D_001D9BF8_00389750;
 extern void func_003A06E8();
 extern s32 func_003A99D0_00389750();
+/* Closes the DMA chain section opened by func_00389620: appends the data the section needs after
+   its drawing commands and writes link tags so that this data is transferred first, then the
+   commands, then whatever follows. */
 void func_00389750(void) {
     D_001D9BF8_00389750 = D_001DA050_00389750;
     D_001DA050_00389750 += 4;

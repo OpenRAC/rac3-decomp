@@ -1,56 +1,58 @@
 #include "common.h"
 
 /* localdecomp:start func_L39_00672118 */
-s32 func_L39_00672118(u32 value)
+/* Maps a damage source code to its statistics slot, 0 to 8; -1 if unknown. */
+s32 func_L39_00672118(u32 source)
 {
-    s32 result = -1;
-    switch (value) {
+    s32 slot = -1;
+    switch (source) {
     case 3:
-        result = 0;
+        slot = 0;
         break;
     case 1:
-        result = 1;
+        slot = 1;
         break;
     case 2:
-        result = 2;
+        slot = 2;
         break;
     case 4:
-        result = 3;
+        slot = 3;
         break;
     case 5:
-        result = 4;
+        slot = 4;
         break;
     case 6:
-        result = 5;
+        slot = 5;
         break;
     case 9:
-        result = 6;
+        slot = 6;
         break;
     case 7:
-        result = 7;
+        slot = 7;
         break;
     case 10:
-        result = 8;
+        slot = 8;
         break;
     }
-    return result;
+    return slot;
 }
 /* localdecomp:end func_L39_00672118 */
 
 /* localdecomp:start func_L39_00672190 */
-s32 func_L39_00672190(u32 a0) {
-    s32 r = -1;
-    switch (a0) {
-    case 0: r = 3; break;
-    case 1: r = 1; break;
-    case 2: r = 2; break;
-    case 3: r = 4; break;
-    case 4: r = 5; break;
-    case 5: r = 6; break;
-    case 6: r = 9; break;
-    case 7: r = 7; break;
-    case 8: r = 10; break;
+/* Maps a statistics slot, 0 to 8, back to its damage source code; -1 if out of range. */
+s32 func_L39_00672190(u32 slot) {
+    s32 source = -1;
+    switch (slot) {
+    case 0: source = 3; break;
+    case 1: source = 1; break;
+    case 2: source = 2; break;
+    case 3: source = 4; break;
+    case 4: source = 5; break;
+    case 5: source = 6; break;
+    case 6: source = 9; break;
+    case 7: source = 7; break;
+    case 8: source = 10; break;
     }
-    return r;
+    return source;
 }
 /* localdecomp:end func_L39_00672190 */

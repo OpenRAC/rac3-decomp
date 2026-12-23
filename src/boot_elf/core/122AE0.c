@@ -327,17 +327,19 @@ extern int func_0011EE20();
 /* localdecomp:start func_00122AE0 */
 extern s32 D_0013DC90;
 extern s32 func_0011EE60_00122AE0(s32);
-typedef struct { s32 x0; s32 x4; s32 x8; s32 xC; } F_122AE0;
+typedef struct { s32 x0; s32 flags; s32 x8; s32 xC; } F_122AE0;
 extern F_122AE0 D_156100_00122AE0[32];
+/* Takes the file table lock, claims the first unused entry of the 32 and returns it, or 0 if all
+   are in use. */
 void *func_00122AE0(void) {
-    F_122AE0 *p;
+    F_122AE0 *iob;
     func_00122A68();
     func_0011EE60_00122AE0(D_0013DC90);
-    for (p = D_156100_00122AE0; p < &D_156100_00122AE0[32]; p++) {
-        if (p->x4 == 0) {
-            p->x4 = 0x10000000;
+    for (iob = D_156100_00122AE0; iob < &D_156100_00122AE0[32]; iob++) {
+        if (iob->flags == 0) {
+            iob->flags = 0x10000000;
             func_0011EE40(D_0013DC90);
-            return p;
+            return iob;
         }
     }
     func_0011EE40(D_0013DC90);

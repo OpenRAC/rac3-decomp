@@ -33,31 +33,34 @@ extern s32 D_L39_00271B40[];
 extern S_0062BE20 *func_L39_005AAD08(void *, s32, void *, s32);
 extern void func_L39_005AAE60(void *, void *);
 
-void func_L39_0062BE20(u8 *g, s32 i, s32 a2, s32 a3, s32 a4) {
-    S_0062BE20 **tab = (S_0062BE20 **)(g + 0x740);
-    S_0062BE20 **slot = tab + i;
-    S_0062BE20 *o;
+/* Creates the hero moby's animation layer i if it does not exist yet, with weight 0, the given
+   sequence and keyframe and its two pose buffers; with masked set it also takes the layer's bone
+   mask. */
+void func_L39_0062BE20(u8 *hero, s32 layer, s32 masked, s32 sequence, s32 keyframe) {
+    S_0062BE20 **layers = (S_0062BE20 **)(hero + 0x740);
+    S_0062BE20 **slot = layers + layer;
+    S_0062BE20 *anim_layer;
     if (*slot == 0) {
-        s32 sz = D_L39_002460E8[i];
-        o = func_L39_005AAD08(*(void **)(g + 0x2524), sz, g + (i * 0x3C0 + 0x2580), 0x3C0);
-        *slot = o;
-        o->w8 = 0;
-        o->b32 = 0;
-        o->b22 = a3;
-        o->b20 = a4;
-        o->b23 = a3;
-        o->b21 = a4;
-        o->p38 = g + (i * 0x800 + 0x2D00);
-        o->p3C = g + (i * 0x800 + 0x3100);
-        o->b6 = a2;
-        o->b7 = a2;
-        o->w24 = 0;
-        o->w28 = 0;
-        o->w2C = 0;
-        if (a2) {
-            o->w18 = D_L39_00271B40[D_L39_00272590[D_L39_00246148[i]]];
+        s32 chain = D_L39_002460E8[layer];
+        anim_layer = func_L39_005AAD08(*(void **)(hero + 0x2524), chain, hero + (layer * 0x3C0 + 0x2580), 0x3C0);
+        *slot = anim_layer;
+        anim_layer->w8 = 0;
+        anim_layer->b32 = 0;
+        anim_layer->b22 = sequence;
+        anim_layer->b20 = keyframe;
+        anim_layer->b23 = sequence;
+        anim_layer->b21 = keyframe;
+        anim_layer->p38 = hero + (layer * 0x800 + 0x2D00);
+        anim_layer->p3C = hero + (layer * 0x800 + 0x3100);
+        anim_layer->b6 = masked;
+        anim_layer->b7 = masked;
+        anim_layer->w24 = 0;
+        anim_layer->w28 = 0;
+        anim_layer->w2C = 0;
+        if (masked) {
+            anim_layer->w18 = D_L39_00271B40[D_L39_00272590[D_L39_00246148[layer]]];
         }
-        func_L39_005AAE60(*(void **)(g + 0x2524), o);
+        func_L39_005AAE60(*(void **)(hero + 0x2524), anim_layer);
     }
 }
 /* localdecomp:end func_L39_0062BE20 */
@@ -129,173 +132,176 @@ extern f32 func_003C4138(f32 *, f32, f32);
 extern void func_L01_00439D70(void *, void *);
 extern void func_L01_0043A250(u8 *, u8 *, s32, s32, s32, s32);
 
-void func_L39_0062BF58(G_0062BF58 *g) {
-    Obj_0062BF58 *o;
+/* Per-tick update of the hero's two body animation layers: creates them when the current
+   sequence needs them, fades their weights in or out, keeps their sequence and keyframe in step
+   with the moby and frees them when faded out. */
+void func_L39_0062BF58(G_0062BF58 *hero) {
+    Obj_0062BF58 *anim_layer;
     s32 i;
     s32 j;
     s32 k;
-    s32 x;
-    s32 fg;
-    u8 flag8;
-    s32 diff;
+    s32 just_created;
+    s32 flags;
+    u8 masked;
+    s32 changing;
     s32 r;
-    u8 *tbl;
-    f32 f;
-    f32 c2;
-    f32 c1;
-    s32 fading = 1;
+    u8 *mask_table;
+    f32 twist;
+    f32 twist_damping;
+    f32 twist_stiffness;
+    s32 one = 1;
 
     for (i = 0; i < 2; i++) {
-        x = 0;
-        fg = func_L39_0062BC30(g, i, g->pl->b42[1]);
-        flag8 = (fg & 0x40) > 0;
-        if (g->objA[i] != 0 && g->objA[i]->w34 != 0) {
-            if (func_003C4138(g->objA[i]->v8, 0.0f, 0.12000000476837158f) == 0.0f) {
-                func_L01_00439D70(g->pl, &g->objA[i]);
+        just_created = 0;
+        flags = func_L39_0062BC30(hero, i, hero->pl->b42[1]);
+        masked = (flags & 0x40) > 0;
+        if (hero->objA[i] != 0 && hero->objA[i]->w34 != 0) {
+            if (func_003C4138(hero->objA[i]->v8, 0.0f, 0.12000000476837158f) == 0.0f) {
+                func_L01_00439D70(hero->pl, &hero->objA[i]);
             }
-        } else if (fg != 0) {
-            if (g->objA[i] == 0) {
-                x = 1;
-                if (fg & 0x20) {
-                    ((void (*)(u8 *, s32, s32, s32, s32, s32))func_L39_0062BE20)((u8 *)g, i, flag8, 0, 0, 0xC);
+        } else if (flags != 0) {
+            if (hero->objA[i] == 0) {
+                just_created = 1;
+                if (flags & 0x20) {
+                    ((void (*)(u8 *, s32, s32, s32, s32, s32))func_L39_0062BE20)((u8 *)hero, i, masked, 0, 0, 0xC);
                 } else {
-                    s32 v = func_L39_00631A08(g, g->pl, g->pl->b42[1]);
+                    s32 v = func_L39_00631A08(hero, hero->pl, hero->pl->b42[1]);
                     s32 a;
-                    if (g->w620 < 0) {
-                        a = 1.0f / g->f614;
+                    if (hero->w620 < 0) {
+                        a = 1.0f / hero->f614;
                     } else {
-                        a = D_L39_002460F0[g->w620];
+                        a = D_L39_002460F0[hero->w620];
                     }
-                    ((void (*)(u8 *, s32, s32, s32, s32, s32))func_L39_0062BE20)((u8 *)g, i, flag8, v, g->pl->b41, a);
+                    ((void (*)(u8 *, s32, s32, s32, s32, s32))func_L39_0062BE20)((u8 *)hero, i, masked, v, hero->pl->b41, a);
                 }
             }
         } else {
-            if (g->objA[i] == 0) {
+            if (hero->objA[i] == 0) {
                 continue;
             }
-            if (g->objA[i]->b32 == 0) {
-                g->objA[i]->w34 = fading;
-                if (func_003C4138(g->objA[i]->v8, 0.0f, 0.18f) == 0.0f) {
-                    func_L01_00439D70(g->pl, &g->objA[i]);
+            if (hero->objA[i]->b32 == 0) {
+                hero->objA[i]->w34 = one;
+                if (func_003C4138(hero->objA[i]->v8, 0.0f, 0.18f) == 0.0f) {
+                    func_L01_00439D70(hero->pl, &hero->objA[i]);
                 }
             }
         }
         {
-            Obj_0062BF58 *p = g->objA[i];
-            if (p == 0) {
+            Obj_0062BF58 *current_layer = hero->objA[i];
+            if (current_layer == 0) {
                 continue;
             }
-            if (flag8 && p->w18 == 0) {
-                tbl = D_L39_00272590;
-                p->w18 = D_L39_00271B40[tbl[D_L39_00246148[i]]];
+            if (masked && current_layer->w18 == 0) {
+                mask_table = D_L39_00272590;
+                current_layer->w18 = D_L39_00271B40[mask_table[D_L39_00246148[i]]];
             }
         }
-        o = g->objA[i];
-        if (o == 0) {
+        anim_layer = hero->objA[i];
+        if (anim_layer == 0) {
             continue;
         }
-        diff = (g->pl->b42[0] ^ g->pl->b42[1]) != 0;
-        if (g->objB[i] != 0 && g->w754 == 0) {
-            func_003C4138(o->v8, 0.0f, 0.18f);
-        } else if (g->pl->b42[1] == 0x2B) {
-            func_003C4138(o->v8, 0.0f, 0.18f);
-        } else if (o->w34 == 0) {
-            func_003C4138(o->v8, 1.0f, 0.3f);
+        changing = (hero->pl->b42[0] ^ hero->pl->b42[1]) != 0;
+        if (hero->objB[i] != 0 && hero->w754 == 0) {
+            func_003C4138(anim_layer->v8, 0.0f, 0.18f);
+        } else if (hero->pl->b42[1] == 0x2B) {
+            func_003C4138(anim_layer->v8, 0.0f, 0.18f);
+        } else if (anim_layer->w34 == 0) {
+            func_003C4138(anim_layer->v8, 1.0f, 0.3f);
         }
-        o->s30 = 0;
-        r = func_L39_00631A20(g, g->pl->b42[1], &f);
-        if (r != 0 || o->b32 != 0) {
-            if (f != 0.0f) {
-                c1 = 0.07200000435113907f;
-                c2 = 0.4320000410079956f;
-                g->fE34 = c1;
-                g->fE38 = c2;
-                g->fDF4 = f;
-                g->fD44 = f;
-                g->fD84 = c1;
-                g->fD88 = c2;
+        anim_layer->s30 = 0;
+        r = func_L39_00631A20(hero, hero->pl->b42[1], &twist);
+        if (r != 0 || anim_layer->b32 != 0) {
+            if (twist != 0.0f) {
+                twist_stiffness = 0.07200000435113907f;
+                twist_damping = 0.4320000410079956f;
+                hero->fE34 = twist_stiffness;
+                hero->fE38 = twist_damping;
+                hero->fDF4 = twist;
+                hero->fD44 = twist;
+                hero->fD84 = twist_stiffness;
+                hero->fD88 = twist_damping;
             }
-            if (r != 0 && (o->b32 == 0 || o->b22[1] != 0)) {
-                if (x == 0) {
-                    func_L01_0043A250((u8 *)g->pl, (u8 *)o, 0, 0, 0xC, 0);
+            if (r != 0 && (anim_layer->b32 == 0 || anim_layer->b22[1] != 0)) {
+                if (just_created == 0) {
+                    func_L01_0043A250((u8 *)hero->pl, (u8 *)anim_layer, 0, 0, 0xC, 0);
                 }
-                o->b33 = 0;
-                o->b32 = 1;
+                anim_layer->b33 = 0;
+                anim_layer->b32 = 1;
             }
             if (r == 0) {
-                s32 v = func_L39_00631A08(g, g->pl, g->pl->b42[1]);
-                if (o->b33 == 0) {
+                s32 v = func_L39_00631A08(hero, hero->pl, hero->pl->b42[1]);
+                if (anim_layer->b33 == 0) {
                     s32 a;
-                    o->b33 = 1;
-                    if (g->w620 < 0) {
-                        a = 1.0f / g->f614;
+                    anim_layer->b33 = 1;
+                    if (hero->w620 < 0) {
+                        a = 1.0f / hero->f614;
                     } else {
-                        a = D_L39_002460F0[g->w620];
+                        a = D_L39_002460F0[hero->w620];
                     }
-                    func_L01_0043A250((u8 *)g->pl, (u8 *)o, v, g->pl->b41, a, 0);
-                    if (fg != 0) {
-                        o->b32 = 0;
+                    func_L01_0043A250((u8 *)hero->pl, (u8 *)anim_layer, v, hero->pl->b41, a, 0);
+                    if (flags != 0) {
+                        anim_layer->b32 = 0;
                     }
-                } else if (o->b22[1] != v && diff) {
+                } else if (anim_layer->b22[1] != v && changing) {
                     s32 a;
-                    if (g->w620 < 0) {
-                        a = 1.0f / g->f614;
+                    if (hero->w620 < 0) {
+                        a = 1.0f / hero->f614;
                     } else {
-                        a = D_L39_002460F0[g->w620];
+                        a = D_L39_002460F0[hero->w620];
                     }
-                    func_L01_0043A250((u8 *)g->pl, (u8 *)o, v, g->pl->b41, a, 0);
-                } else if (!diff) {
-                    o->b32 = 0;
-                    o->w34 = fading;
+                    func_L01_0043A250((u8 *)hero->pl, (u8 *)anim_layer, v, hero->pl->b41, a, 0);
+                } else if (!changing) {
+                    anim_layer->b32 = 0;
+                    anim_layer->w34 = one;
                 }
             }
             for (j = 0; j < 2; j++) {
-                o->p38[j] = g->buf[i * 2 + j];
-                if (o->b22[j] < 0x17 && flag8) {
-                    o->b6[j] = 1;
-                } else if (o->b22[j] != 0xFF) {
-                    o->b6[j] = 0;
+                anim_layer->p38[j] = hero->buf[i * 2 + j];
+                if (anim_layer->b22[j] < 0x17 && masked) {
+                    anim_layer->b6[j] = 1;
+                } else if (anim_layer->b22[j] != 0xFF) {
+                    anim_layer->b6[j] = 0;
                 }
             }
-            func_L39_005AAE60(g->pl, o);
+            func_L39_005AAE60(hero->pl, anim_layer);
         } else {
-            if (x == 0) {
-                s32 v = func_L39_00631A08(g, g->pl, g->pl->b42[1]);
-                if (!diff && o->b22[0] != 0xFF) {
+            if (just_created == 0) {
+                s32 v = func_L39_00631A08(hero, hero->pl, hero->pl->b42[1]);
+                if (!changing && anim_layer->b22[0] != 0xFF) {
                     for (k = 0; k < 2; k++) {
-                        o->b22[k] = func_L39_00631A08(g, g->pl, g->pl->b42[k]);
+                        anim_layer->b22[k] = func_L39_00631A08(hero, hero->pl, hero->pl->b42[k]);
                     }
-                } else if (o->b22[1] != v && fg != 0) {
+                } else if (anim_layer->b22[1] != v && flags != 0) {
                     s32 a;
-                    if (g->w620 < 0) {
-                        a = 1.0f / g->f614;
+                    if (hero->w620 < 0) {
+                        a = 1.0f / hero->f614;
                     } else {
-                        a = D_L39_002460F0[g->w620];
+                        a = D_L39_002460F0[hero->w620];
                     }
-                    func_L01_0043A250((u8 *)g->pl, (u8 *)o, v, g->pl->b41, a, 0);
+                    func_L01_0043A250((u8 *)hero->pl, (u8 *)anim_layer, v, hero->pl->b41, a, 0);
                 }
-                if (!diff && o->b22[0] != 0xFF) {
-                    o->b20 = g->pl->b40;
-                    o->b21 = g->pl->b41;
-                    o->f24 = g->pl->f44;
-                    o->w28 = 0;
-                } else if (o->b22[0] != 0xFF && fg != 0) {
-                    o->b21 = g->pl->b41;
-                    o->f24 = g->pl->f44;
-                    o->w28 = 0;
+                if (!changing && anim_layer->b22[0] != 0xFF) {
+                    anim_layer->b20 = hero->pl->b40;
+                    anim_layer->b21 = hero->pl->b41;
+                    anim_layer->f24 = hero->pl->f44;
+                    anim_layer->w28 = 0;
+                } else if (anim_layer->b22[0] != 0xFF && flags != 0) {
+                    anim_layer->b21 = hero->pl->b41;
+                    anim_layer->f24 = hero->pl->f44;
+                    anim_layer->w28 = 0;
                 }
             }
             for (j = 0; j < 2; j++) {
-                o->p38[j] = g->buf[i * 2 + j];
-                if (o->b22[j] != 0xFF) {
-                    if (o->b22[j] < 0x17 && flag8) {
-                        o->b6[j] = 1;
-                    } else if (o->b22[j] != 0xFF) {
-                        o->b6[j] = 0;
+                anim_layer->p38[j] = hero->buf[i * 2 + j];
+                if (anim_layer->b22[j] != 0xFF) {
+                    if (anim_layer->b22[j] < 0x17 && masked) {
+                        anim_layer->b6[j] = 1;
+                    } else if (anim_layer->b22[j] != 0xFF) {
+                        anim_layer->b6[j] = 0;
                     }
                 }
             }
-            func_L39_005AAE60(g->pl, o);
+            func_L39_005AAE60(hero->pl, anim_layer);
         }
     }
 }
@@ -413,172 +419,175 @@ extern s32 func_L39_006212E8(void *);
 extern f32 func_0038DAB8(f32, f32);
 extern void func_0038D000(void *, void *, void *);
 
-void func_L39_0062C6A0(G_0062C6A0 *g) {
+/* Per-tick update of the held weapon's animation layers (+0x748): picks the weapon's hold
+   sequence, fades the layers in or out; then refreshes the hero's aim frame at +0x380 to +0x3CF
+   from the vehicle, the camera or the hero moby. */
+void func_L39_0062C6A0(G_0062C6A0 *hero) {
     Buf_0062C6A0 buf;
-    s32 i;
-    s32 id;
-    f32 f;
+    s32 layer;
+    s32 item;
+    f32 body_twist;
 
-    if (g->b1A07 != 0 && g->b1A05 != 0 && func_L39_00620CF8((u8 *)g, -1) == 0) {
-        func_L39_00622288(g);
+    if (hero->b1A07 != 0 && hero->b1A05 != 0 && func_L39_00620CF8((u8 *)hero, -1) == 0) {
+        func_L39_00622288(hero);
     }
-    for (i = 0; i < 2; i++) {
-        if (g->objs[i] == 0) {
+    for (layer = 0; layer < 2; layer++) {
+        if (hero->objs[layer] == 0) {
             continue;
         }
-        id = (g->w474 == 2) ? g->w478 : -1;
-        if (id == g->w244C) {
-            Ent_0062C6A0 *e;
-            s32 v;
-            u8 *q;
-            u32 dec;
+        item = (hero->w474 == 2) ? hero->w478 : -1;
+        if (item == hero->w244C) {
+            Ent_0062C6A0 *weapon;
+            s32 sequence;
+            u8 *handle;
+            u32 value;
 
-            if (func_L39_00648AE0((u8 *)g, id) != 0) {
-                e = &D_L39_0049C890[D_L39_0049C890[id].b21];
+            if (func_L39_00648AE0((u8 *)hero, item) != 0) {
+                weapon = &D_L39_0049C890[D_L39_0049C890[item].b21];
             } else {
-                e = &D_L39_0049C890[id];
+                weapon = &D_L39_0049C890[item];
             }
-            v = e->hE;
-            q = &g->b19E6;
-            if (*q == 0) {
-                dec = 0;
+            sequence = weapon->hE;
+            handle = &hero->b19E6;
+            if (*handle == 0) {
+                value = 0;
             } else {
-                u32 a;
-                u32 b;
-                s32 n;
-                s32 k;
-                s32 m;
+                u32 key;
+                u32 word;
+                s32 slot;
+                s32 rotation;
+                s32 column;
                 s32 j;
-                u8 *d;
+                u8 *out;
 
-                n = *q;
-                k = ((u32)q - n) & 7;
-                m = n + 1;
-                d = buf.b;
+                slot = *handle;
+                rotation = ((u32)handle - slot) & 7;
+                column = slot + 1;
+                out = buf.b;
                 for (j = 0; j < 40; j += 5) {
-                    *d++ = D_L39_004997E0[m + ((k + j) & 7) * 255];
+                    *out++ = D_L39_004997E0[column + ((rotation + j) & 7) * 255];
                 }
-                a = buf.w[0] ^ (u32)q;
-                b = buf.w[1] ^ a;
-                buf.w[0] = a;
-                buf.w[1] = b;
-                dec = b;
+                key = buf.w[0] ^ (u32)handle;
+                word = buf.w[1] ^ key;
+                buf.w[0] = key;
+                buf.w[1] = word;
+                value = word;
             }
-            if ((dec ^ 0xC) == 0) {
-                Ent_0062C6A0 *e2;
-                if (func_L39_00648AE0((u8 *)g, id) != 0) {
-                    e2 = &D_L39_0049C890[D_L39_0049C890[id].b21];
+            if ((value ^ 0xC) == 0) {
+                Ent_0062C6A0 *weapon_crouch;
+                if (func_L39_00648AE0((u8 *)hero, item) != 0) {
+                    weapon_crouch = &D_L39_0049C890[D_L39_0049C890[item].b21];
                 } else {
-                    e2 = &D_L39_0049C890[id];
+                    weapon_crouch = &D_L39_0049C890[item];
                 }
-                v = e2->h10;
+                sequence = weapon_crouch->h10;
             }
-            if (v != -1 && g->objs[i]->b23 != v) {
-                g->w2448 = v;
-                func_L01_0043A250((u8 *)g->p2524, (u8 *)g->objs[i], v, 0, 7, 0);
+            if (sequence != -1 && hero->objs[layer]->b23 != sequence) {
+                hero->w2448 = sequence;
+                func_L01_0043A250((u8 *)hero->p2524, (u8 *)hero->objs[layer], sequence, 0, 7, 0);
             }
         }
-        func_L39_005AAE60(g->p2524, g->objs[i]);
-        if (g->w754 != 0) {
-            if (g->w754 == 2) {
-                func_003C4138(&g->objs[i]->f8, 0.0f, 0.3f);
+        func_L39_005AAE60(hero->p2524, hero->objs[layer]);
+        if (hero->w754 != 0) {
+            if (hero->w754 == 2) {
+                func_003C4138(&hero->objs[layer]->f8, 0.0f, 0.3f);
             } else {
-                func_003C4138(&g->objs[i]->f8, 0.0f, 0.084000006f);
+                func_003C4138(&hero->objs[layer]->f8, 0.0f, 0.084000006f);
             }
-            if (g->objs[i]->f8 == 0.0f) {
-                func_L01_00439D70(g->p2524, &g->objs[i]);
+            if (hero->objs[layer]->f8 == 0.0f) {
+                func_L01_00439D70(hero->p2524, &hero->objs[layer]);
                 return;
             }
         } else {
-            func_003C4138(&g->objs[i]->f8, 1.0f, 0.24000001f);
-            if ((g->objs[i]->b5 & 2) != 0 && g->b1A05 == 0) {
-                s32 id2;
-                s32 c;
-                g->w754 = 1;
-                id2 = (g->w474 == 2) ? g->w478 : -1;
-                switch (id2) {
+            func_003C4138(&hero->objs[layer]->f8, 1.0f, 0.24000001f);
+            if ((hero->objs[layer]->b5 & 2) != 0 && hero->b1A05 == 0) {
+                s32 item_2;
+                s32 fast_fade;
+                hero->w754 = 1;
+                item_2 = (hero->w474 == 2) ? hero->w478 : -1;
+                switch (item_2) {
                 case 6:
                 case 12:
-                    c = 1;
+                    fast_fade = 1;
                     break;
                 default:
-                    c = 0;
+                    fast_fade = 0;
                     break;
                 }
-                if (c) {
-                    g->w754 = 2;
+                if (fast_fade) {
+                    hero->w754 = 2;
                 }
-                g->objs[i]->w28 = 0;
-                g->b1A07 = 0;
+                hero->objs[layer]->w28 = 0;
+                hero->b1A07 = 0;
                 return;
             }
         }
     }
-    f = 0.0f;
-    if (g->h3E4 != 0 || (g->w1310 == 1 && func_L01_004606E8(0x28, 2, 0, g->w2534) != 0 && func_L39_006212E8(g) != 10)) {
-        u8 *q = &g->b19E4;
-        u32 dec;
+    body_twist = 0.0f;
+    if (hero->h3E4 != 0 || (hero->w1310 == 1 && func_L01_004606E8(0x28, 2, 0, hero->w2534) != 0 && func_L39_006212E8(hero) != 10)) {
+        u8 *handle = &hero->b19E4;
+        u32 value;
 
-        if (*q == 0) {
-            dec = 0;
+        if (*handle == 0) {
+            value = 0;
         } else {
-            u32 a;
-            u32 b;
-            s32 n;
-            s32 k;
-            s32 m;
+            u32 key;
+            u32 word;
+            s32 slot;
+            s32 rotation;
+            s32 column;
             s32 j;
-            u8 *d;
+            u8 *out;
 
-            n = *q;
-            k = ((u32)q - n) & 7;
-            m = n + 1;
-            d = buf.b;
+            slot = *handle;
+            rotation = ((u32)handle - slot) & 7;
+            column = slot + 1;
+            out = buf.b;
             for (j = 0; j < 40; j += 5) {
-                *d++ = D_L39_004997E0[m + ((k + j) & 7) * 255];
+                *out++ = D_L39_004997E0[column + ((rotation + j) & 7) * 255];
             }
-            a = buf.w[0] ^ (u32)q;
-            b = buf.w[1] ^ a;
-            buf.w[0] = a;
-            buf.w[1] = b;
-            dec = b;
+            key = buf.w[0] ^ (u32)handle;
+            word = buf.w[1] ^ key;
+            buf.w[0] = key;
+            buf.w[1] = word;
+            value = word;
         }
-        if ((dec ^ 0x10) != 0) {
+        if ((value ^ 0x10) != 0) {
             goto skip;
         }
     }
-    f = func_0038DAB8(g->f908, g->f858);
+    body_twist = func_0038DAB8(hero->f908, hero->f858);
 skip:
-    if (g->w1310 < 3) {
-        if (g->w1310 > 0) {
-            if (g->b1A14 != 0) {
-                Src_0062C6A0 *s = g->p2530;
-                g->q380 = s->q380;
-                g->q390 = s->q390;
-                g->q3A0 = s->q3A0;
-                g->u3B0.q = s->q380;
-                g->u3C0.q = s->q10;
+    if (hero->w1310 < 3) {
+        if (hero->w1310 > 0) {
+            if (hero->b1A14 != 0) {
+                Src_0062C6A0 *source = hero->p2530;
+                hero->q380 = source->q380;
+                hero->q390 = source->q390;
+                hero->q3A0 = source->q3A0;
+                hero->u3B0.q = source->q380;
+                hero->u3C0.q = source->q10;
             } else {
-                g->q380 = g->q23C0;
-                g->q390 = g->q23D0;
-                g->q3A0 = g->q23E0;
-                g->u3B0.q = g->q23C0;
-                g->u3C0.q = g->q23B0;
+                hero->q380 = hero->q23C0;
+                hero->q390 = hero->q23D0;
+                hero->q3A0 = hero->q23E0;
+                hero->u3B0.q = hero->q23C0;
+                hero->u3C0.q = hero->q23B0;
             }
             return;
         }
     }
     {
-        Src_0062C6A0 *s = g->p2524;
-        g->q380 = s->qC0;
-        g->q390 = s->qD0;
-        g->q3A0 = s->qE0;
-        qzero(&g->u3B0);
-        g->u3B0.f[0] = 1.0f;
-        func_0038D000(&g->u3B0, &g->u3B0, &g->q380);
-        g->u3C0.q = g->qB0;
-        if (g->b1A06 == 0) {
-            g->u3C0.f[2] = func_0038DAB8(g->u3C0.f[2], f);
+        Src_0062C6A0 *source = hero->p2524;
+        hero->q380 = source->qC0;
+        hero->q390 = source->qD0;
+        hero->q3A0 = source->qE0;
+        qzero(&hero->u3B0);
+        hero->u3B0.f[0] = 1.0f;
+        func_0038D000(&hero->u3B0, &hero->u3B0, &hero->q380);
+        hero->u3C0.q = hero->qB0;
+        if (hero->b1A06 == 0) {
+            hero->u3C0.f[2] = func_0038DAB8(hero->u3C0.f[2], body_twist);
         }
     }
 }
@@ -619,83 +628,85 @@ extern u8 D_L39_004997E0[];
 extern s32 D_L39_002460E8[2];
 extern void func_L01_0043A1E8(void *, void *, s32, s32, s32, s32);
 
-void func_L39_0062CB60(G_0062CB60 *g, s32 a1, s32 a2) {
-    s32 x;
+/* Creates the held weapon's animation layers at +0x748 with the weapon's hold sequence, while
+   the weapon is out; the second one only when the protected byte at +0x1A17 is 2. */
+void func_L39_0062CB60(G_0062CB60 *hero, s32 arg_19e7, s32 state) {
+    s32 item;
     s32 i;
-    Ent_0062C6A0 *e;
-    s16 h;
-    Obj_0062CB60 *o;
+    Ent_0062C6A0 *weapon;
+    s16 sequence;
+    Obj_0062CB60 *anim_layer;
 
-    if (g->b1A07 == 0) {
+    if (hero->b1A07 == 0) {
         return;
     }
-    if (g->b1A05 == 0) {
+    if (hero->b1A05 == 0) {
         return;
     }
-    if (a1 != 0) {
+    if (arg_19e7 != 0) {
         return;
     }
-    if (a2 == 0) {
+    if (state == 0) {
         return;
     }
-    x = -1;
-    if (g->w474 == 2) {
-        x = g->w478;
+    item = -1;
+    if (hero->w474 == 2) {
+        item = hero->w478;
     }
-    if (x == -1 || x == 0) {
+    if (item == -1 || item == 0) {
         return;
     }
-    if (func_L39_00648AE0((u8 *)g, x)) {
-        e = &D_L39_0049C890[D_L39_0049C890[x].b21];
+    if (func_L39_00648AE0((u8 *)hero, item)) {
+        weapon = &D_L39_0049C890[D_L39_0049C890[item].b21];
     } else {
-        e = &D_L39_0049C890[x];
+        weapon = &D_L39_0049C890[item];
     }
-    h = e->hE;
-    if (h == -1) {
+    sequence = weapon->hE;
+    if (sequence == -1) {
         return;
     }
     for (i = 0; i < 2; i++) {
-        if (g->objs[i] == 0) {
+        if (hero->objs[i] == 0) {
             if (i == 1) {
-                u8 *q = &g->b1A17;
-                u8 r;
+                u8 *handle = &hero->b1A17;
+                u8 mode;
 
-                if (*q == 0) {
-                    r = 0;
+                if (*handle == 0) {
+                    mode = 0;
                 } else {
                     Buf_0062CB60 buf;
-                    u32 a;
-                    u32 b;
-                    s32 n;
-                    s32 k;
-                    s32 m;
+                    u32 key;
+                    u32 word;
+                    s32 slot;
+                    s32 rotation;
+                    s32 column;
                     s32 j;
-                    u8 *d;
+                    u8 *out;
 
-                    n = *q;
-                    k = ((u32)q - n) & 7;
-                    m = n + 1;
-                    d = buf.b;
+                    slot = *handle;
+                    rotation = ((u32)handle - slot) & 7;
+                    column = slot + 1;
+                    out = buf.b;
                     for (j = 0; j < 24; j += 3) {
-                        *d++ = D_L39_004997E0[m + ((k + j) & 7) * 255];
+                        *out++ = D_L39_004997E0[column + ((rotation + j) & 7) * 255];
                     }
-                    a = buf.w[0] ^ (u32)q;
-                    b = buf.w[1] ^ a;
-                    buf.w[0] = a;
-                    buf.w[1] = (b >> 16) / (((b ^ (b >> 16)) << 16) + 1);
-                    r = buf.b[4];
+                    key = buf.w[0] ^ (u32)handle;
+                    word = buf.w[1] ^ key;
+                    buf.w[0] = key;
+                    buf.w[1] = (word >> 16) / (((word ^ (word >> 16)) << 16) + 1);
+                    mode = buf.b[4];
                 }
-                if ((r ^ 2) != 0) {
+                if ((mode ^ 2) != 0) {
                     return;
                 }
             }
-            o = (Obj_0062CB60 *)func_L39_005AAD08(g->p2524, D_L39_002460E8[i], (u8 *)g + (i * 0x3C0 + 0x2580), 0x3C0);
-            g->objs[i] = o;
-            if (o != 0) {
-                g->w754 = 0;
-                o->w8 = 0;
-                func_L01_0043A1E8(g->p2524, o, h, 0, 12, 1);
-                o->f28 = 1.0f;
+            anim_layer = (Obj_0062CB60 *)func_L39_005AAD08(hero->p2524, D_L39_002460E8[i], (u8 *)hero + (i * 0x3C0 + 0x2580), 0x3C0);
+            hero->objs[i] = anim_layer;
+            if (anim_layer != 0) {
+                hero->w754 = 0;
+                anim_layer->w8 = 0;
+                func_L01_0043A1E8(hero->p2524, anim_layer, sequence, 0, 12, 1);
+                anim_layer->f28 = 1.0f;
             }
         }
     }
@@ -730,80 +741,87 @@ extern u8 D_L39_00483A00[];
 extern s32 D_L39_002429BC;
 extern s32 D_001D72B0_sda;
 
-static __inline__ u32 Dec_0062CD88(u8 *q) {
+/* Reads a protected 32-bit value: gathers its bytes from the pool column the handle selects and
+   unmasks them with the handle's address. An unused handle reads as 0. */
+static __inline__ u32 Dec_0062CD88(u8 *handle) {
     Buf_0062CD88 buf;
-    u32 a;
-    u32 b;
-    s32 n;
-    s32 k;
-    s32 m;
+    u32 key;
+    u32 word;
+    s32 slot;
+    s32 rotation;
+    s32 column;
     s32 i;
-    u8 *d;
+    u8 *out;
 
-    if (*q == 0) {
+    if (*handle == 0) {
         return 0;
     }
-    n = *q;
-    k = ((u32)q - n) & 7;
-    m = n + 1;
-    d = buf.b;
+    slot = *handle;
+    rotation = ((u32)handle - slot) & 7;
+    column = slot + 1;
+    out = buf.b;
     for (i = 0; i < 40; i += 5) {
-        *d++ = D_L39_004997E0[m + ((k + i) & 7) * 255];
+        *out++ = D_L39_004997E0[column + ((rotation + i) & 7) * 255];
     }
-    a = buf.w[0] ^ (u32)q;
-    b = buf.w[1] ^ a;
-    buf.w[0] = a;
-    buf.w[1] = b;
-    return b;
+    key = buf.w[0] ^ (u32)handle;
+    word = buf.w[1] ^ key;
+    buf.w[0] = key;
+    buf.w[1] = word;
+    return word;
 }
 
-static __inline__ s32 DecEq_0062CD88(u8 *q, s32 v) {
-    return Dec_0062CD88(q) == v;
+/* Tests whether a protected 32-bit value equals v. */
+static __inline__ s32 DecEq_0062CD88(u8 *handle, s32 value) {
+    return Dec_0062CD88(handle) == value;
 }
 
-static __inline__ u16 Dec2_0062CD88(u8 *q) {
+/* Reads a protected 16-bit value from the pool; the value is stored twice and copies that
+   disagree are divided away. An unused handle reads as 0. */
+static __inline__ u16 Dec2_0062CD88(u8 *handle) {
     Buf_0062CD88 buf;
-    u32 a;
-    u32 b;
-    s32 n;
-    s32 k;
-    s32 m;
+    u32 key;
+    u32 word;
+    s32 slot;
+    s32 rotation;
+    s32 column;
     s32 i;
-    u8 *d;
+    u8 *out;
 
-    if (*q == 0) {
+    if (*handle == 0) {
         return 0;
     }
-    n = *q;
-    k = ((u32)q - n) & 7;
-    m = n + 1;
-    d = buf.b;
+    slot = *handle;
+    rotation = ((u32)handle - slot) & 7;
+    column = slot + 1;
+    out = buf.b;
     for (i = 0; i < 24; i += 3) {
-        *d++ = D_L39_00483A00[((k + i) & 7) * 209 + m];
+        *out++ = D_L39_00483A00[((rotation + i) & 7) * 209 + column];
     }
-    a = buf.w[0] ^ (u32)q;
-    b = buf.w[1] ^ a;
-    buf.w[0] = a;
-    buf.w[1] = (b >> 16) / (((b ^ (b >> 16)) << 16) + 1);
+    key = buf.w[0] ^ (u32)handle;
+    word = buf.w[1] ^ key;
+    buf.w[0] = key;
+    buf.w[1] = (word >> 16) / (((word ^ (word >> 16)) << 16) + 1);
     return buf.h[2];
 }
 
-s32 func_L39_0062CD88(S_0062CD88 *s) {
-    s32 st = s->h2D8;
+/* Returns the gravity mode the hero should use this tick (0 world up, 1 or 2 a frame of its
+   own), from +0x2D8 and a few states and flags that force it. */
+s32 func_L39_0062CD88(S_0062CD88 *hero) {
+    s32 mode = hero->h2D8;
 
     if (D_L39_002429BC != 0 && D_001D72B0_sda == 0) {
-        st = 2;
+        mode = 2;
     }
-    if (D_001D72B0_sda != 0 || DecEq_0062CD88(&s->b19E4, 0x3B) ||
-        (DecEq_0062CD88(&s->b19E4, 0x70) && s->b378 == 0) ||
-        DecEq_0062CD88(&s->b19E4, 0x6F) || s->h33E != 0 ||
-        (s->b377 != 0 && ((Dec2_0062CD88(&s->b1A40) >> 14) & 1) &&
-         DecEq_0062CD88(&s->b19E4, 0) && s->h2DE < 3)) {
-        st = 1;
+    if (D_001D72B0_sda != 0 || DecEq_0062CD88(&hero->b19E4, 0x3B) ||
+        (DecEq_0062CD88(&hero->b19E4, 0x70) && hero->b378 == 0) ||
+        DecEq_0062CD88(&hero->b19E4, 0x6F) || hero->h33E != 0 ||
+        (hero->b377 != 0 && ((Dec2_0062CD88(&hero->b1A40) >> 14) & 1) &&
+         DecEq_0062CD88(&hero->b19E4, 0) && hero->h2DE < 3)) {
+        mode = 1;
     }
-    if (st == 1 && s->b378 != 0) {
-        st = 0;
+    if (mode == 1 && hero->b378 != 0) {
+        mode = 0;
     }
-    return st;
+    return mode;
 }
 /* localdecomp:end func_L39_0062CD88 */

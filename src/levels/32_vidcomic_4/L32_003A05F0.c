@@ -16,19 +16,21 @@ extern f32 D_L32_001DE780;
 extern u8 D_L32_001E2240[];
 extern u8 D_L32_001E2280[] __attribute__((section(".sdata")));
 
-void func_L32_003A05F0(void *arg0) {
-    void *p;
-    f32 f20;
+/* Ring state 0: spins the ring up as the state timer runs, keeps the orbiters in their spinning
+   mode, updates two particle emitters and then goes to ring state 3. */
+void func_L32_003A05F0(void *moby) {
+    void *pvars;
+    f32 spin_scale;
 
-    p = *(void **)((u8 *)arg0 + 0x68);
-    f20 = func_L03_0034B440(1, 0, 0, (f32)*(s32 *)((u8 *)p + 0x220), (f32)D_L32_001DE6DC, 1.0f);
-    func_L32_003A25B0(arg0, f20 * D_L32_001DE6CC, D_L32_001DE6C8);
-    func_L32_003A2508(arg0, f20, 2);
+    pvars = *(void **)((u8 *)moby + 0x68);
+    spin_scale = func_L03_0034B440(1, 0, 0, (f32)*(s32 *)((u8 *)pvars + 0x220), (f32)D_L32_001DE6DC, 1.0f);
+    func_L32_003A25B0(moby, spin_scale * D_L32_001DE6CC, D_L32_001DE6C8);
+    func_L32_003A2508(moby, spin_scale, 2);
     *(f32 *)(D_L32_001E2280 + 4) = D_L32_001DE780;
-    func_L30_0034C8A8(D_L32_001E2240, arg0);
-    func_L03_0034B248(D_L32_001E2280, arg0);
-    if (func_0038CAD0((u8 *)p + 0x220) != 0) {
-        func_L32_003A14C8(arg0, 3);
+    func_L30_0034C8A8(D_L32_001E2240, moby);
+    func_L03_0034B248(D_L32_001E2280, moby);
+    if (func_0038CAD0((u8 *)pvars + 0x220) != 0) {
+        func_L32_003A14C8(moby, 3);
     }
 }
 /* localdecomp:end func_L32_003A05F0 */

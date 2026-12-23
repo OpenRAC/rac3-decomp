@@ -14,25 +14,28 @@ extern f32 D_L02_001DDD24, D_L02_001DDD28;
 __asm__(".extern D_L02_001DDD24, 4");
 __asm__(".extern D_L02_001DDD28, 4");
 
-void func_L02_003A5030(u8 *a0)
+/* End-of-frame upkeep for the flying enemy: ticks its two timers and state frame counter,
+   updates a joint layer, probes the ground when it is drawn and within 24 units of
+   D_L02_001E1300, bobs it and banks it into its motion. */
+void func_L02_003A5030(u8 *moby)
 {
-    u8 *p = *(u8 **)(a0 + 0x68);
-    u16 value;
+    u8 *vars = *(u8 **)(moby + 0x68);
+    u16 state_frames;
 
-    func_0038CAD0(p + 0x2D0);
-    func_0038CB00(p + 0x2D4);
-    value = *(u16 *)(a0 + 0x96);
-    if (value <= 0xFFFEu) {
-        *(u16 *)(a0 + 0x96) = value + 1;
+    func_0038CAD0(vars + 0x2D0);
+    func_0038CB00(vars + 0x2D4);
+    state_frames = *(u16 *)(moby + 0x96);
+    if (state_frames <= 0xFFFEu) {
+        *(u16 *)(moby + 0x96) = state_frames + 1;
     }
-    func_L01_00451DF8(a0, p + 0x240, 1, 1, 2.5f);
-    if (a0[0x31] != 0) {
-        if (func_L01_0040E548(D_L02_001E1300, a0 + 0x10) < 576.0f) {
-            func_L01_004472C0(a0);
-            a0[0x6F] = 0x16;
+    func_L01_00451DF8(moby, vars + 0x240, 1, 1, 2.5f);
+    if (moby[0x31] != 0) {
+        if (func_L01_0040E548(D_L02_001E1300, moby + 0x10) < 576.0f) {
+            func_L01_004472C0(moby);
+            moby[0x6F] = 0x16;
         }
     }
-    func_L01_0044EAE0(a0, p + 0x308, p + 0x30C, D_L02_001DDD24, D_L02_001DDD28 * 0.017453292f * 0.020000001f, -1.0f);
-    func_L02_003A3898(a0, p + 0x110, *(f32 *)(p + 0x124));
+    func_L01_0044EAE0(moby, vars + 0x308, vars + 0x30C, D_L02_001DDD24, D_L02_001DDD28 * 0.017453292f * 0.020000001f, -1.0f);
+    func_L02_003A3898(moby, vars + 0x110, *(f32 *)(vars + 0x124));
 }
 /* localdecomp:end func_L02_003A5030 */

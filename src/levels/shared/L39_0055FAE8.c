@@ -29,56 +29,59 @@ extern s32 func_L39_006481F8(P_0055FAE8 *p);
 extern s32 func_L39_0055D7F8(void *p);
 extern f32 func_L01_0040E548(void *a, void *b);
 extern s32 func_003D3CB0(void *a, void *b, s32 c, void *d, s32 e);
-void *func_L39_0055FAE8(void *unused, void *bp, void *srcp) {
-    B_0055FAE8 *b = bp;
-    Vec4_0055FAE8 *src = srcp;
-    f32 *best;
-    f32 r0sq;
-    f32 r1sq;
-    f32 bestd;
-    f32 d;
-    f32 lim;
-    f32 *pos;
+/* Finds the nearest player of another team within the turret's range and line of sight, using
+   the second range for players in a class 0x107E vehicle, and returns his moby (or vehicle
+   moby); 0 if none or the turret has no team. */
+void *func_L39_0055FAE8(void *unused, void *vars_arg, void *from_arg) {
+    B_0055FAE8 *vars = vars_arg;
+    Vec4_0055FAE8 *from = from_arg;
+    f32 *nearest;
+    f32 range_sq;
+    f32 vehicle_range_sq;
+    f32 nearest_dist;
+    f32 dist;
+    f32 limit;
+    f32 *target;
     s32 i;
-    s32 isw;
+    s32 in_vehicle;
     Vec4_0055FAE8 tmp;
 
-    if (b->team == -2) {
+    if (vars->team == -2) {
         return 0;
     }
-    best = 0;
-    r0sq = b->r0 * b->r0;
-    r1sq = b->r1 * b->r1;
-    bestd = r1sq < r0sq ? r0sq : r1sq;
+    nearest = 0;
+    range_sq = vars->r0 * vars->r0;
+    vehicle_range_sq = vars->r1 * vars->r1;
+    nearest_dist = vehicle_range_sq < range_sq ? range_sq : vehicle_range_sq;
     for (i = 0; i < 8; i++) {
         if (D_L39_0024CE20[i] == 0) {
             continue;
         }
-        if (D_L39_0024CE20[i]->team == b->team) {
+        if (D_L39_0024CE20[i]->team == vars->team) {
             continue;
         }
         if (func_L39_006481F8(D_L39_0024CE20[i]) == 0) {
             continue;
         }
-        isw = 0;
-        pos = D_L39_0024CE20[i]->pos;
+        in_vehicle = 0;
+        target = D_L39_0024CE20[i]->pos;
         if (D_L39_0024CE20[i]->q != 0) {
-            pos = D_L39_0024CE20[i]->q->pos;
-            isw = func_L39_0055D7F8(pos);
+            target = D_L39_0024CE20[i]->q->pos;
+            in_vehicle = func_L39_0055D7F8(target);
         }
-        tmp.x = pos[0] * 0.0009765625f;
-        tmp.y = pos[1] * 0.0009765625f;
-        tmp.z = pos[2] * 0.0009765625f;
+        tmp.x = target[0] * 0.0009765625f;
+        tmp.y = target[1] * 0.0009765625f;
+        tmp.z = target[2] * 0.0009765625f;
         tmp.w = 0.0f;
-        d = func_L01_0040E548(src, &tmp);
-        lim = isw ? r1sq : r0sq;
-        if (d < bestd && d < lim) {
-            if (func_003D3CB0(src, &tmp, 18, pos, 0) == 0) {
-                bestd = d;
-                best = pos;
+        dist = func_L01_0040E548(from, &tmp);
+        limit = in_vehicle ? vehicle_range_sq : range_sq;
+        if (dist < nearest_dist && dist < limit) {
+            if (func_003D3CB0(from, &tmp, 18, target, 0) == 0) {
+                nearest_dist = dist;
+                nearest = target;
             }
         }
     }
-    return best;
+    return nearest;
 }
 /* localdecomp:end func_L39_0055FAE8 */

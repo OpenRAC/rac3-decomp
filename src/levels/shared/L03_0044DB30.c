@@ -8,15 +8,17 @@ extern char D_L03_001D7EA0[];
 extern char D_L03_001D7EB0[];
 extern s32 func_0011B2E8(char *, char *, ...);
 
-void func_L03_0044DB30(char *buf, s32 n, s32 k) {
-    T_0044DB30 tab = D_L03_001D7E78;
-    if (n > 999999) {
-        func_0011B2E8(buf, D_L03_001D7E90, n / 1000000, tab.s[k % 6], (n % 1000000) / 1000, tab.s[k % 6],
-                      (n % 1000000) % 1000);
-    } else if (n >= 1000) {
-        func_0011B2E8(buf, D_L03_001D7EA0, n / 1000, tab.s[k % 6], n % 1000);
+/* Writes a number to buf with a thousands separator chosen by language (k mod 6), up to
+   millions. */
+void func_L03_0044DB30(char *buf, s32 value, s32 language) {
+    T_0044DB30 separators = D_L03_001D7E78;
+    if (value > 999999) {
+        func_0011B2E8(buf, D_L03_001D7E90, value / 1000000, separators.s[language % 6], (value % 1000000) / 1000, separators.s[language % 6],
+                      (value % 1000000) % 1000);
+    } else if (value >= 1000) {
+        func_0011B2E8(buf, D_L03_001D7EA0, value / 1000, separators.s[language % 6], value % 1000);
     } else {
-        func_0011B2E8(buf, D_L03_001D7EB0, n);
+        func_0011B2E8(buf, D_L03_001D7EB0, value);
     }
 }
 /* localdecomp:end func_L03_0044DB30 */
@@ -24,11 +26,13 @@ void func_L03_0044DB30(char *buf, s32 n, s32 k) {
 /* localdecomp:start func_L03_0044DC40 */
 typedef char *va_list_44A4C8;
 extern void func_L03_0044DC88(s32, s32, va_list_44A4C8);
-void func_L03_0044DC40(s32 a0, s32 a1, ...) {
+/* Variadic front end of func_L03_0044DC88: writes format to out, filling in the numbers that
+   follow, ended by -1. */
+void func_L03_0044DC40(s32 out, s32 format, ...) {
     va_list_44A4C8 ap;
-    ap = (char *)__builtin_next_arg(a1)
+    ap = (char *)__builtin_next_arg(format)
          - (__builtin_args_info(2) >= 8 ? 0 : (8 - __builtin_args_info(2)) * 8);
-    func_L03_0044DC88(a0, a1, ap);
+    func_L03_0044DC88(out, format, ap);
 }
 /* localdecomp:end func_L03_0044DC40 */
 
@@ -37,27 +41,27 @@ extern void func_0011BB58(char *, char *, int);
 extern void func_L01_003242C8(char *, int, int);
 
 /* from rac2-decomp's func_L01_00324410, renamed */
-void func_L03_0044DC88(s32 a0, s32 a1, va_list_44A4C8 a2)
+void func_L03_0044DC88(s32 out_addr, s32 format_addr, va_list_44A4C8 args)
 {
-    char *out = (char *)a0;
-    char *src = (char *)a1;
-    int *nums = (int *)a2;
-    int tab[10];
-    unsigned char buf[32];
+    char *out = (char *)out_addr;
+    char *src = (char *)format_addr;
+    int *nums = (int *)args;
+    int numbers[10];
+    unsigned char text[32];
     int i;
     int *p;
     int *q;
-    unsigned char *s;
-    char *w;
-    int n;
-    int cnt;
+    unsigned char *read;
+    char *write;
+    int length;
+    int next_number;
     int v;
 
     p = nums;
     i = 0;
     func_0011BB58((char *)0x70000000, src, 0xFF);
 
-    q = tab;
+    q = numbers;
     for (;;) {
         p += 2;
         v = p[-2];
@@ -69,35 +73,35 @@ void func_L03_0044DC88(s32 a0, s32 a1, va_list_44A4C8 a2)
             break;
     }
 
-    s = (unsigned char *)0x70000000;
-    w = out;
-    cnt = 0;
-    while (*s != 0) {
-        if (*s == '%') {
-            if (s[1] == 'd') {
-                v = cnt++;
-                s += 2;
+    read = (unsigned char *)0x70000000;
+    write = out;
+    next_number = 0;
+    while (*read != 0) {
+        if (*read == '%') {
+            if (read[1] == 'd') {
+                v = next_number++;
+                read += 2;
             } else {
-                v = s[1] - '0';
-                s += 3;
+                v = read[1] - '0';
+                read += 3;
             }
-            func_L01_003242C8((char *)buf, tab[v], 0);
-            n = 0;
-            if (*buf != 0) {
-                while (buf[n] != 0 && n < 32) {
-                    *w = buf[n];
-                    n++;
-                    w++;
+            func_L01_003242C8((char *)text, numbers[v], 0);
+            length = 0;
+            if (*text != 0) {
+                while (text[length] != 0 && length < 32) {
+                    *write = text[length];
+                    length++;
+                    write++;
                 }
             }
-            *w = 0;
+            *write = 0;
         } else {
-            *w = *s;
-            s++;
-            w++;
+            *write = *read;
+            read++;
+            write++;
         }
     }
-    *w = 0;
+    *write = 0;
 }
 /* localdecomp:end func_L03_0044DC88 */
 

@@ -18,6 +18,7 @@ extern s32 func_003BB4B8(s32);
 /* localdecomp:start func_003BB490 */
 extern s32 D_0037FA44[];
  
+/* Sets the request word at D_0037F9D0+0x74 to 7. */
 void func_003BB490(void) {
     D_0037FA44[0] = 7;
 }
@@ -32,23 +33,28 @@ typedef struct {
 
 extern TargetStruct_0037BA20 D_0037F9D0;
 
-void func_003BB4A0(s32 arg_a0) {
+/* Sets the request word at D_0037F9D0+0x74 to 1 with the argument, a level number at its caller,
+   at +0x78. */
+void func_003BB4A0(s32 level) {
     D_0037F9D0.field_74 = 1;
-    D_0037F9D0.field_78 = arg_a0;
+    D_0037F9D0.field_78 = level;
 }
 /* localdecomp:end func_003BB4A0 */
 
 /* localdecomp:start func_003BB4B8 */
 extern s32 D_0037FA44[];
-s32 func_003BB4B8(s32 a0) {
-    return D_0037FA44[0] == a0;
+/* Returns whether the request word at D_0037F9D0+0x74 equals the argument. */
+s32 func_003BB4B8(s32 request) {
+    return D_0037FA44[0] == request;
 }
 /* localdecomp:end func_003BB4B8 */
 
 /* localdecomp:start func_003BB4D0 */
-s32 func_003BB4D0(u32 i) {
-    if (i < 4) {
-        return ((struct { s32 pad[3]; s32 arr[4]; } *)&D_0037F9D0)->arr[i];
+/* Returns the text buffer for column i (0 to 3) of the save slot list, or 0 if i is out of
+   range. */
+s32 func_003BB4D0(u32 column) {
+    if (column < 4) {
+        return ((struct { s32 pad[3]; s32 arr[4]; } *)&D_0037F9D0)->arr[column];
     }
     return 0;
 }
@@ -58,9 +64,11 @@ LINKER_REMNANT("asm/boot_elf/remnants", func_003BB4F8);
 
 /* localdecomp:start func_003BB500 */
 extern s8 D_001D8BF0[1];
-s32 func_003BB500(s32 i) {
-    if (i >= 60) return -1;
-    return D_001D8BF0[i];
+/* Returns entry i of the signed byte table at D_001D8BF0 (the save screen uses it as a per-level
+   image id), or -1 if i is 60 or more. */
+s32 func_003BB500(s32 level) {
+    if (level >= 60) return -1;
+    return D_001D8BF0[level];
 }
 /* localdecomp:end func_003BB500 */
 
@@ -75,9 +83,11 @@ typedef struct { u8 pad[0xC]; u8 *buf[4]; } S_3B5CA0;
 extern S_3B5CA0 D_0037F9D0_003BB538[];
 extern u8 D_2CFFC0[];
 extern void func_0038CF58();
+/* Points the four text column buffers at consecutive 0x800 byte blocks from D_2CFFC0 and clears
+   them. */
 void func_003BB538(void) {
     s32 i;
-    u8 *p = D_2CFFC0;
-    for (i = 0; i < 4; i++) { u8 *q = p + i * 0x800; D_0037F9D0_003BB538[0].buf[i] = q; func_0038CF58(q, 0, 0x800); }
+    u8 *base = D_2CFFC0;
+    for (i = 0; i < 4; i++) { u8 *buffer = base + i * 0x800; D_0037F9D0_003BB538[0].buf[i] = buffer; func_0038CF58(buffer, 0, 0x800); }
 }
 /* localdecomp:end func_003BB538 */

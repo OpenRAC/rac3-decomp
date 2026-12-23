@@ -10,8 +10,8 @@ typedef struct {
 } S_35DBA8_b;
 typedef struct {
     u8 pad[0x44];
-    s32 time;
-    s32 choice;
+    s32 vent_frames;
+    s32 vent_side;
 } Choice_35DBA8;
 extern S_35DBA8_f D_L14_001DD720;
 extern S_35DBA8_b D_L14_001DD738[];
@@ -25,53 +25,55 @@ extern f32 func_0038CE68(void *, void *);
 extern f32 func_0038D0C8(f32);
 extern void func_L14_0035DA48(void *, s32);
 extern void func_L01_004450F0(void *, s32, s32);
-void func_L14_0035DBA8(void *arg0, void *target) {
-    u8 *a0 = arg0;
-    S_35DBA8_f thr = D_L14_001DD720;
-    S_35DBA8_b l0 = D_L14_001DD738[0];
-    S_35DBA8_b l1 = D_L14_001DD740[0];
-    S_35DBA8_b l2 = D_L14_001DD748[0];
-    S_35DBA8_b l3 = D_L14_001DD750[0];
-    u8 *table[4] = { l0.b, l1.b, l2.b, l3.b };
-    vu0_v4 v;
-    u8 *s;
-    u8 *sel;
-    f32 f;
+/* Picks the side of the moby that was hit. If enough health is gone, breaks off the first bangle
+   still attached in that quadrant's order, starts venting from it and enters state 2. */
+void func_L14_0035DBA8(void *moby_ptr, void *hit_point) {
+    u8 *moby = moby_ptr;
+    S_35DBA8_f quadrant_bounds = D_L14_001DD720;
+    S_35DBA8_b order0 = D_L14_001DD738[0];
+    S_35DBA8_b order1 = D_L14_001DD740[0];
+    S_35DBA8_b order2 = D_L14_001DD748[0];
+    S_35DBA8_b order3 = D_L14_001DD750[0];
+    u8 *orders[4] = { order0.b, order1.b, order2.b, order3.b };
+    vu0_v4 to_hit;
+    u8 *pvars;
+    u8 *order;
+    f32 angle;
     s32 i;
     s32 j;
-    s32 d;
-    s32 b;
-    u16 mask;
-    s = *(u8 **)(a0 + 0x68);
-    vec_sub_ba(&v, target, a0 + 0x10);
-    v.z = 0.0f;
-    func_0038CF68(&v, &v, 1.0f);
-    f = fabs_asm(func_0038D0C8(func_0038CE68(&v, a0 + 0xD0)) - 1.5707964f);
-    if (0.0f < func_0038CE68(&v, a0 + 0xC0)) {
-        f = 6.2831855f - f;
+    s32 quarters_lost;
+    s32 bangle;
+    u16 bangles_left;
+    pvars = *(u8 **)(moby + 0x68);
+    vec_sub_ba(&to_hit, hit_point, moby + 0x10);
+    to_hit.z = 0.0f;
+    func_0038CF68(&to_hit, &to_hit, 1.0f);
+    angle = fabs_asm(func_0038D0C8(func_0038CE68(&to_hit, moby + 0xD0)) - 1.5707964f);
+    if (0.0f < func_0038CE68(&to_hit, moby + 0xC0)) {
+        angle = 6.2831855f - angle;
     }
-    d = 4 - (s32)(*(f32 *)s / (f32)*(s16 *)(s + 4) * 4.0f);
-    f += 0.7853982f;
-    sel = l1.b;
+    quarters_lost = 4 - (s32)(*(f32 *)pvars / (f32)*(s16 *)(pvars + 4) * 4.0f);
+    angle += 0.7853982f;
+    order = order1.b;
     i = 0;
     do {
-        mask = *(u16 *)(a0 + 0x7C);
+        bangles_left = *(u16 *)(moby + 0x7C);
 loop:
         if (i < 4) {
             j = i++;
-            if (!(thr.v[j] < f)) goto loop;
-            if (!(f <= thr.v[i])) goto loop;
-            sel = table[j];
+            if (!(quadrant_bounds.v[j] < angle)) goto loop;
+            if (!(angle <= quadrant_bounds.v[i])) goto loop;
+            order = orders[j];
         }
     } while (0);
     for (j = 0; j < 4; j++) {
-        b = sel[j];
-        if ((mask >> b) & 1) {
-            if (d + *(s16 *)(s + 0x36) >= 5) {
-                func_L14_0035DA48(a0, b);
-                func_L01_004450F0(a0, 2, -1);
-                ((Choice_35DBA8 *)s)->choice = b;
-                ((Choice_35DBA8 *)s)->time = (D_L14_001DD6E4 * 5 + 2) / 6;
+        bangle = order[j];
+        if ((bangles_left >> bangle) & 1) {
+            if (quarters_lost + *(s16 *)(pvars + 0x36) >= 5) {
+                func_L14_0035DA48(moby, bangle);
+                func_L01_004450F0(moby, 2, -1);
+                ((Choice_35DBA8 *)pvars)->vent_side = bangle;
+                ((Choice_35DBA8 *)pvars)->vent_frames = (D_L14_001DD6E4 * 5 + 2) / 6;
                 return;
             }
         }
@@ -83,19 +85,21 @@ loop:
 void func_L14_0035DBA8(void *, void *);
 void func_L01_004450F0(void *, s32, s32);
 
-void func_L14_0035DE68(void *arg0, void *arg1) {
-    f32 *temp_v0;
-    f32 temp_f0;
+/* Takes the hit's damage off the health in the first pvar word. While health and bangles remain
+   it reacts on the side that was hit; otherwise it clears the bangles and enters state 3. */
+void func_L14_0035DE68(void *moby, void *hit) {
+    f32 *health;
+    f32 health_left;
 
-    temp_v0 = *(f32 **)((u8 *)arg0 + 0x68);
-    temp_f0 = *temp_v0 - (*(f32 *)((u8 *)arg1 + 0x2C));
-    *temp_v0 = temp_f0;
-    if ((temp_f0 > 0.0f) && ((*(u16 *)((u8 *)arg0 + 0x7C)) != 0)) {
-        func_L14_0035DBA8(arg0, arg1);
+    health = *(f32 **)((u8 *)moby + 0x68);
+    health_left = *health - (*(f32 *)((u8 *)hit + 0x2C));
+    *health = health_left;
+    if ((health_left > 0.0f) && ((*(u16 *)((u8 *)moby + 0x7C)) != 0)) {
+        func_L14_0035DBA8(moby, hit);
         return;
     }
-    *(u16 *)((u8 *)arg0 + 0x7C) = 0U;
-    func_L01_004450F0(arg0, 3, -1);
+    *(u16 *)((u8 *)moby + 0x7C) = 0U;
+    func_L01_004450F0(moby, 3, -1);
 }
 /* localdecomp:end func_L14_0035DE68 */
 
@@ -106,34 +110,36 @@ void func_L01_00439880(u8 *a0, u16 *a1, s32 *a2);
 void func_L01_004450F0(void *a0, s32 a1, s32 a2);
 extern s32 func_L01_00447490(void *, s32, s32);
 extern s32 func_0038CAD0(void *);
-void func_L14_0035DED8(u8 *a0) {
-    u16 tmp;
-    s32 tmp2;
-    u8 *s = *(u8 **)(a0 + 0x68);
-    s32 p;
-    switch (a0[0x20]) {
+/* Update of a moby that loses bangles as it is damaged: state 0 reads the bangles and health,
+   state 1 waits for hits, state 2 vents from the broken side until a timer ends. */
+void func_L14_0035DED8(u8 *moby) {
+    u16 bangle_mask;
+    s32 bangle_count;
+    u8 *pvars = *(u8 **)(moby + 0x68);
+    s32 hit;
+    switch (moby[0x20]) {
     case 0:
-        func_L01_00439880(a0, &tmp, &tmp2);
-        *(u16 *)(a0 + 0x7C) = tmp;
-        *(f32 *)s = *(s32 *)(s + 0x40);
-        *(u16 *)(s + 4) = *(u16 *)(s + 0x40);
-        *(u16 *)(s + 0x36) = tmp2;
-        func_L01_004450F0(a0, 1, -1);
+        func_L01_00439880(moby, &bangle_mask, &bangle_count);
+        *(u16 *)(moby + 0x7C) = bangle_mask;
+        *(f32 *)pvars = *(s32 *)(pvars + 0x40);
+        *(u16 *)(pvars + 4) = *(u16 *)(pvars + 0x40);
+        *(u16 *)(pvars + 0x36) = bangle_count;
+        func_L01_004450F0(moby, 1, -1);
         break;
     case 1:
-        p = func_L01_00447490(a0, 1, 1);
-        if (p != 0) {
-            func_L14_0035DE68(a0, (void *)p);
+        hit = func_L01_00447490(moby, 1, 1);
+        if (hit != 0) {
+            func_L14_0035DE68(moby, (void *)hit);
         }
         break;
     case 2:
-        func_L14_0035D670(a0, *(s32 *)(s + 0x48));
-        if (func_0038CAD0(s + 0x44) != 0) {
-            func_L01_004450F0(a0, 1, -1);
+        func_L14_0035D670(moby, *(s32 *)(pvars + 0x48));
+        if (func_0038CAD0(pvars + 0x44) != 0) {
+            func_L01_004450F0(moby, 1, -1);
         }
         break;
     }
-    a0[0xA8] = 0xFF;
+    moby[0xA8] = 0xFF;
 }
 /* localdecomp:end func_L14_0035DED8 */
 
@@ -145,13 +151,15 @@ extern void func_L01_00451FE0(void *, s32, u8 *, s32, s32, s32, s32, s32, f32, f
 extern void func_L02_00429840(void *, void *, s32, s32, u8 *, u32, s32, s32, f32, f32, f32, f32);
 extern void func_L01_00451E78(void *, s32, f32);
 extern void func_003C2880(void *);
-void func_L14_0035DFE0(u8 *a0) {
-    if (func_L01_00447490(a0, -1, 0) != 0) {
-        func_003A52A0(0, 0, a0);
-        func_L01_00451FE0(a0, 0xF, &D_L14_001D66B0, 0xFF, 0xB4, 0, 0, 0x23, 3.0f, 6.0f, 3.0f, 6.0f, -1.0f, -1.0f, 1.0f, 1.0f, 0, 3);
-        func_L02_00429840(a0, a0 + 0x10, 5, 0, &D_L14_001D66B0, 0x463C5028, 0, 0xD0, 4.0f, 8.0f, 1.5f, 2.5f);
-        func_L01_00451E78(a0, 1, 0.0f);
-        func_003C2880(a0);
+/* Update of a breakable object: once hit it plays its class sound, throws debris and glinting
+   pieces, drops bolts and removes itself. */
+void func_L14_0035DFE0(u8 *moby) {
+    if (func_L01_00447490(moby, -1, 0) != 0) {
+        func_003A52A0(0, 0, moby);
+        func_L01_00451FE0(moby, 0xF, &D_L14_001D66B0, 0xFF, 0xB4, 0, 0, 0x23, 3.0f, 6.0f, 3.0f, 6.0f, -1.0f, -1.0f, 1.0f, 1.0f, 0, 3);
+        func_L02_00429840(moby, moby + 0x10, 5, 0, &D_L14_001D66B0, 0x463C5028, 0, 0xD0, 4.0f, 8.0f, 1.5f, 2.5f);
+        func_L01_00451E78(moby, 1, 0.0f);
+        func_003C2880(moby);
     }
 }
 /* localdecomp:end func_L14_0035DFE0 */

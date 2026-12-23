@@ -48,42 +48,46 @@ extern vu0_v4 D_L30_001E9020;
 extern s32 func_L01_003FB640(void *, s32, u8 *, f32);
 extern void func_0038CF68(void *, void *, f32);
 
-void func_L30_003427F8(u8 *self) {
-    vu0_v4 target, start, diff, t30, c40;
-    u8 *m = *(u8 **)(self + 0x68);
+/* Moves the dropped bomber for one frame: applies gravity to its z velocity (stopping the fall
+   on the ground), limits its x and z speeds, pushes it back out of whatever its collision sphere
+   runs into, and moves it by the result. The sphere sits one radius (pvars +0x70) above the
+   moby's origin. */
+void func_L30_003427F8(u8 *moby) {
+    vu0_v4 new_center, center, move, push, position;
+    u8 *pvars = *(u8 **)(moby + 0x68);
 
-    if (func_L30_00342980(self) && *(f32 *)(m + 0x68) < 0.0f) {
-        *(f32 *)(m + 0x68) = 0.0f;
+    if (func_L30_00342980(moby) && *(f32 *)(pvars + 0x68) < 0.0f) {
+        *(f32 *)(pvars + 0x68) = 0.0f;
     } else {
-        *(f32 *)(m + 0x68) += D_L30_001DCE28;
+        *(f32 *)(pvars + 0x68) += D_L30_001DCE28;
     }
-    if (*(f32 *)(m + 0x60) > D_L30_001DCE3C) {
-        *(f32 *)(m + 0x60) = D_L30_001DCE3C;
-    } else if (*(f32 *)(m + 0x60) < -D_L30_001DCE3C) {
-        *(f32 *)(m + 0x60) = -D_L30_001DCE3C;
+    if (*(f32 *)(pvars + 0x60) > D_L30_001DCE3C) {
+        *(f32 *)(pvars + 0x60) = D_L30_001DCE3C;
+    } else if (*(f32 *)(pvars + 0x60) < -D_L30_001DCE3C) {
+        *(f32 *)(pvars + 0x60) = -D_L30_001DCE3C;
     }
-    if (*(f32 *)(m + 0x68) > D_L30_001DCE40) {
-        *(f32 *)(m + 0x68) = D_L30_001DCE40;
-    } else if (*(f32 *)(m + 0x68) < -D_L30_001DCE40) {
-        *(f32 *)(m + 0x68) = -D_L30_001DCE40;
+    if (*(f32 *)(pvars + 0x68) > D_L30_001DCE40) {
+        *(f32 *)(pvars + 0x68) = D_L30_001DCE40;
+    } else if (*(f32 *)(pvars + 0x68) < -D_L30_001DCE40) {
+        *(f32 *)(pvars + 0x68) = -D_L30_001DCE40;
     }
-    *(u128_t *)&start = *(u128_t *)(self + 0x10);
-    start.z += *(f32 *)(m + 0x70);
-    vec_add_ab(&target, &start, m + 0x60);
-    if (func_L01_003FB640(&target, 2, self, *(f32 *)(m + 0x70))) {
-        vec_sub_ab(&t30, &target, &D_L30_001E9020);
-        func_0038CF68(&t30, &t30, 1.0f);
-        func_0038CF68(&t30, &t30, *(f32 *)(m + 0x70));
-        vec_add_ab(&target, &t30, &D_L30_001E9020);
+    *(u128_t *)&center = *(u128_t *)(moby + 0x10);
+    center.z += *(f32 *)(pvars + 0x70);
+    vec_add_ab(&new_center, &center, pvars + 0x60);
+    if (func_L01_003FB640(&new_center, 2, moby, *(f32 *)(pvars + 0x70))) {
+        vec_sub_ab(&push, &new_center, &D_L30_001E9020);
+        func_0038CF68(&push, &push, 1.0f);
+        func_0038CF68(&push, &push, *(f32 *)(pvars + 0x70));
+        vec_add_ab(&new_center, &push, &D_L30_001E9020);
     }
     {
-        vu0_q qb = vec_load(&start);
-        vu0_q qa = vec_load(&target);
+        vu0_q qb = vec_load(&center);
+        vu0_q qa = vec_load(&new_center);
         vu0_q q;
         qa = vec_sub_r(qa, qb);
-        q = vec_load(self + 0x10);
-        vec_store2(&c40, q, &diff, qa);
+        q = vec_load(moby + 0x10);
+        vec_store2(&position, q, &move, qa);
     }
-    vec_add_l1(self + 0x10, &diff, &c40);
+    vec_add_l1(moby + 0x10, &move, &position);
 }
 /* localdecomp:end func_L30_003427F8 */

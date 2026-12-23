@@ -55,28 +55,30 @@ extern s32 func_L01_003B3C48(u8 *, u8 *);
 extern void func_L01_003B4240(u8 *, u8 *);
 extern void func_L01_003B4D80(u8 *, u8 *);
 
-void func_L01_003B2F80(u8 *a0) {
-    u8 *v = *(u8 **)(a0 + 104);
-    if (a0[32] == 0) {
-        ((void (*)(u8 *, u8 *))func_L01_003B3050)(a0, v);
+/* Update of a challenge round: every 5 frames it tests the success conditions, then the failure
+   conditions, and otherwise refreshes the on-screen counters. */
+void func_L01_003B2F80(u8 *moby) {
+    u8 *vars = *(u8 **)(moby + 104);
+    if (moby[32] == 0) {
+        ((void (*)(u8 *, u8 *))func_L01_003B3050)(moby, vars);
     }
-    switch (a0[32]) {
+    switch (moby[32]) {
     case 1:
-        *(u16 *)(a0 + 52) |= 2;
+        *(u16 *)(moby + 52) |= 2;
         break;
     case 2:
-        if (func_0038CAD0(v + 44) != 0) {
-            *(s32 *)(v + 44) = 5;
-            if (func_L01_003B36A8(a0, v) != 0) {
-                func_L01_003B41E0(a0, (s32 *)v);
+        if (func_0038CAD0(vars + 44) != 0) {
+            *(s32 *)(vars + 44) = 5;
+            if (func_L01_003B36A8(moby, vars) != 0) {
+                func_L01_003B41E0(moby, (s32 *)vars);
                 return;
             }
-            if (func_L01_003B3C48(a0, v) != 0) {
-                func_L01_003B4240(a0, v);
+            if (func_L01_003B3C48(moby, vars) != 0) {
+                func_L01_003B4240(moby, vars);
                 return;
             }
         }
-        func_L01_003B4D80(a0, v);
+        func_L01_003B4D80(moby, vars);
         break;
     }
 }
@@ -91,7 +93,9 @@ extern s32 D_L01_001DE63C;
 extern s32 D_L01_001DE640;
 extern s32 D_L01_001DE644;
 extern s32 D_L01_001DE648;
-void func_L01_003B3050(u8 *a0) {
+/* Clears the current round, the tracked member list and the pending message, then puts the moby
+   into state 1. */
+void func_L01_003B3050(u8 *moby) {
     D_L01_001DE630 = 0;
     D_L01_001DE634 = 0;
     D_L01_001DE638 = 0;
@@ -99,7 +103,7 @@ void func_L01_003B3050(u8 *a0) {
     D_L01_001DE640 = 0;
     D_L01_001DE644 = 0;
     D_L01_001DE648 = 0;
-    a0[48] = 255;
-    ((void (*)(u8 *, s32, s32))func_L01_004450F0)(a0, 1, -1);
+    moby[48] = 255;
+    ((void (*)(u8 *, s32, s32))func_L01_004450F0)(moby, 1, -1);
 }
 /* localdecomp:end func_L01_003B3050 */

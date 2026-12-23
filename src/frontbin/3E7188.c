@@ -19,6 +19,9 @@ extern s32 D_001DA944;
 extern s32 D_001D55E8;
 extern void func_003873C0();
 extern void func_003A9440(s32, unsigned long);
+/* Prepares for GUI drawing: saves the view's value at D_00225900+0xB0 (probably the horizontal
+   half-angle tangent), sets it to 0.62, rebuilds the projection, sets GS register 0x47 and saves
+   the current font. */
 void func_003E7188(void) {
     D_001DA940 = D_00225900[0xB0/4];
     D_00225900[0xB0/4] = 0.62f;
@@ -34,6 +37,8 @@ extern f32 D_001DA940;
 extern f32 D_002259B0[];
 extern void func_0038E150();
 extern void func_003873C0();
+/* Undoes the GUI drawing setup: reselects the saved font, restores the saved view value and
+   rebuilds the projection. */
 void func_003E71E0(void) {
     func_0038E150(D_001DA944);
     D_002259B0[0] = D_001DA940;
@@ -43,6 +48,7 @@ void func_003E71E0(void) {
 
 extern void func_00389240();
 /* localdecomp:start func_003E7218 */
+/* Calls func_00389240 with 0, which resets the per-frame effect texture state. */
 void func_003E7218(void) {
     func_00389240(0);
 }
@@ -50,6 +56,7 @@ void func_003E7218(void) {
 
 extern void func_00389370();
 /* localdecomp:start func_003E7238 */
+/* Calls func_00389370, which flushes the queued GIF drawing. */
 void func_003E7238(void) {
     func_00389370();
 }
@@ -77,13 +84,15 @@ extern f32 D_001D96A0;
 extern f32 D_001D96A4;
 extern f32 D_001D96A8;
 extern f32 D_001D96AC;
+/* Recomputes the GUI's two scale factors: screen width over reference width, and screen height
+   over reference height. */
 void func_003E7268(void) {
-    f32 a = D_001D9698;
-    f32 b = D_001D96A0;
-    f32 c = D_001D969C;
-    f32 d = D_001D96A4;
-    D_001D96A8 = a / b;
-    D_001D96AC = c / d;
+    f32 screen_width = D_001D9698;
+    f32 reference_width = D_001D96A0;
+    f32 screen_height = D_001D969C;
+    f32 reference_height = D_001D96A4;
+    D_001D96A8 = screen_width / reference_width;
+    D_001D96AC = screen_height / reference_height;
 }
 /* localdecomp:end func_003E7268 */
 
@@ -101,7 +110,8 @@ __asm__(".extern D_001D96A8, 4");
 __asm__(".extern D_001D96AC, 4");
 extern f32 D_001D96A8;
 extern f32 D_001D96AC;
-void func_003E72A0(f32 *a, f32 *b) { *a = D_001D96A8; *b = D_001D96AC; }
+/* Returns the GUI's horizontal and vertical screen scale factors. */
+void func_003E72A0(f32 *out_x_scale, f32 *out_y_scale) { *out_x_scale = D_001D96A8; *out_y_scale = D_001D96AC; }
 /* localdecomp:end func_003E72A0 */
 
 /* localdecomp:start func_003E72B8 */
@@ -118,8 +128,11 @@ extern s32 D_001D9694;
 extern f32 D_001D96B0;
 extern f32 D_001D96B4;
 extern void func_00390C88(f32 *, f32 *, s32);
+/* Sets up the GUI's screen metrics for video mode 0 (512 x 416) or 1 (512 x 448): the screen and
+   reference sizes, the scale factors and two screen-relative values derived from what
+   func_00390C88 returns (probably font metrics). */
 void func_003E72B8(s32 mode) {
-    f32 v[2];
+    f32 metrics[2];
     D_001D9688 = 1.0f;
     D_001D968C = 1.0f;
     D_001D9690 = 0;
@@ -138,9 +151,9 @@ void func_003E72B8(s32 mode) {
         break;
     }
     func_003E7268();
-    v[1] = v[0] = 0.0f;
-    func_00390C88(&v[0], &v[1], 1);
-    D_001D96B0 = v[0] * 1.0769231f / D_001D969C;
-    D_001D96B4 = (v[1] + v[0] * 0.5f) * 1.0769231f / D_001D969C;
+    metrics[1] = metrics[0] = 0.0f;
+    func_00390C88(&metrics[0], &metrics[1], 1);
+    D_001D96B0 = metrics[0] * 1.0769231f / D_001D969C;
+    D_001D96B4 = (metrics[1] + metrics[0] * 0.5f) * 1.0769231f / D_001D969C;
 }
 /* localdecomp:end func_003E72B8 */

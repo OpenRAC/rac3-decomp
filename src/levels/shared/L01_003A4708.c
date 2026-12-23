@@ -4,6 +4,7 @@
 typedef void (*fn_3A2780)(u8 *);
 
 /* localdecomp:start func_L01_003A4708 */
+/* Returns the constant 0.7. */
 float func_L01_003A4708(void)
 {
     return 0.7f;
@@ -16,8 +17,10 @@ extern void func_L01_003A4720(void *p);
 extern void func_L01_003A4720(void *);
 
  
-void func_L01_003A4720(void *p) {
-    ((void (*)(void *, s32))func_L01_003A3EC8_003A4720)(p, 0);
+/* Ends a Mecha-Tyhrranoid's life through func_L01_003A3EC8, without calling the second interface
+   entry. */
+void func_L01_003A4720(void *moby) {
+    ((void (*)(void *, s32))func_L01_003A3EC8_003A4720)(moby, 0);
 }
 /* localdecomp:end func_L01_003A4720 */
 
@@ -26,27 +29,29 @@ typedef int s128 __attribute__((mode(TI)));
 extern void func_L01_004450F0(u8 *, s32, s32);
 extern void func_003C3A10(u8 *, s32, s32, s32);
 
-void func_L01_003A4740(u8 *a0) {
-    u8 *s = *(u8 **)(a0 + 0x68);
-    u8 *t;
-    *(u8 *)(s + 0x5E) = 0;
-    *(u8 *)(s + 0x60) = 0;
-    *(u8 *)(s + 0x5F) = 0;
-    qzero(a0 + 0xF0);
-    t = *(u8 **)(a0 + 0x24);
-    *(f32 *)(a0 + 0x2C) = *(f32 *)(t + 0x24);
-    *(s128 *)(a0 + 0x10) = *(s128 *)(s + 0x380);
-    *(f32 *)(a0 + 0xF8) = *(f32 *)(s + 0x420);
-    *(u16 *)(a0 + 0x34) &= 0xFFBE;
-    *(u16 *)(a0 + 0x34) |= *(u16 *)(t + 0x44) & 0x1000;
-    *(s32 *)(a0 + 0x98) = *(s32 *)(t + 0x10);
-    *(u16 *)(a0 + 0x34) &= 0xFFFD;
-    func_L01_004450F0(a0, 7, 2);
-    if (*(u8 *)(a0 + 0x43) != 8) {
-        func_003C3A10(a0, 8, 0, 0);
+/* Returns a Mecha-Tyhrranoid to its spawn position and yaw at full size, restores its collision
+   and drawing flags and puts it in state 7. */
+void func_L01_003A4740(u8 *moby) {
+    u8 *pvars = *(u8 **)(moby + 0x68);
+    u8 *class_data;
+    *(u8 *)(pvars + 0x5E) = 0;
+    *(u8 *)(pvars + 0x60) = 0;
+    *(u8 *)(pvars + 0x5F) = 0;
+    qzero(moby + 0xF0);
+    class_data = *(u8 **)(moby + 0x24);
+    *(f32 *)(moby + 0x2C) = *(f32 *)(class_data + 0x24);
+    *(s128 *)(moby + 0x10) = *(s128 *)(pvars + 0x380);
+    *(f32 *)(moby + 0xF8) = *(f32 *)(pvars + 0x420);
+    *(u16 *)(moby + 0x34) &= 0xFFBE;
+    *(u16 *)(moby + 0x34) |= *(u16 *)(class_data + 0x44) & 0x1000;
+    *(s32 *)(moby + 0x98) = *(s32 *)(class_data + 0x10);
+    *(u16 *)(moby + 0x34) &= 0xFFFD;
+    func_L01_004450F0(moby, 7, 2);
+    if (*(u8 *)(moby + 0x43) != 8) {
+        func_003C3A10(moby, 8, 0, 0);
     }
-    if (*(s32 *)(s + 0x2EC) != -1) {
-        func_L01_004450F0(a0, 9, -1);
+    if (*(s32 *)(pvars + 0x2EC) != -1) {
+        func_L01_004450F0(moby, 9, -1);
     }
 }
 /* localdecomp:end func_L01_003A4740 */
@@ -71,40 +76,43 @@ extern s32 func_L01_004AA710(u8 *, s32);
 extern void func_L01_004AA878(s32);
 extern void func_L01_004450F0(u8 *, s32, s32);
 
-void func_L01_003A4810(u8 *a0) {
+/* Puts a Mecha-Tyhrranoid into hiding: hides it, turns its collision off, stops its sounds and
+   sets state 0x10. */
+void func_L01_003A4810(u8 *moby) {
     S_003A4810 *p;
     S_003A4810 *q;
     s32 i = 0;
-    *(u8 *)(a0 + 0x7F) = 0;
-    p = func_L01_00443828(a0);
+    *(u8 *)(moby + 0x7F) = 0;
+    p = func_L01_00443828(moby);
     p->f0 = p->h4;
-    q = func_L01_00448FF0(a0);
+    q = func_L01_00448FF0(moby);
     q->h38 = 0;
     q->b7 = 0;
     q->b9 = 0;
     q->b8 = 0;
-    func_L01_00456C98(a0, -1, 0, 0, 0, 0, 3, 0, 0.0f, 0.0f, 1.0f, 0, 0);
-    *(s32 *)(a0 + 0x98) = 0;
-    *(u8 *)(a0 + 0xA8) = 0xFF;
-    *(u16 *)(a0 + 0x34) = (*(u16 *)(a0 + 0x34) | 0x43) & 0xEFFF;
-    func_L01_004AA7E8(a0, 1);
+    func_L01_00456C98(moby, -1, 0, 0, 0, 0, 3, 0, 0.0f, 0.0f, 1.0f, 0, 0);
+    *(s32 *)(moby + 0x98) = 0;
+    *(u8 *)(moby + 0xA8) = 0xFF;
+    *(u16 *)(moby + 0x34) = (*(u16 *)(moby + 0x34) | 0x43) & 0xEFFF;
+    func_L01_004AA7E8(moby, 1);
     for (; i < 0x34; i++) {
-        if (func_L01_004AA710(a0, i) != 0) {
+        if (func_L01_004AA710(moby, i) != 0) {
             func_L01_004AA878(i);
         }
     }
-    func_L01_004450F0(a0, 0x10, 6);
+    func_L01_004450F0(moby, 0x10, 6);
 }
 /* localdecomp:end func_L01_003A4810 */
 
 /* localdecomp:start func_L01_003A4910 */
-long func_L01_003A4910(u8 *s) {
-    long r = 0;
+/* Returns 1 when the moby is in state 0x10 (hidden) with sub-state 6, else 0. */
+long func_L01_003A4910(u8 *moby) {
+    long result = 0;
 
-    if (s[0x95] == 6) {
-        int t = s[0x20] == 0x10;
-        r = t;
+    if (moby[0x95] == 6) {
+        int hidden = moby[0x20] == 0x10;
+        result = hidden;
     }
-    return r;
+    return result;
 }
 /* localdecomp:end func_L01_003A4910 */

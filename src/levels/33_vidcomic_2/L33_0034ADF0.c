@@ -21,34 +21,37 @@ typedef struct {
 
 extern void func_L01_004AA7E8(void *, s32);
 
-void func_L33_0034ADF0(u8 *a0) {
-    P_0034ADF0 *p = *(P_0034ADF0 **)(a0 + 0x68);
+/* Initializes a moby with two weighted lists of up to eight entries: finds each list's length
+   (ended by weight 0xFF and by a weight of 0 or less) and total weight, then hides and silences
+   the moby. */
+void func_L33_0034ADF0(u8 *moby) {
+    P_0034ADF0 *pvars = *(P_0034ADF0 **)(moby + 0x68);
     s32 i;
-    E_0034ADF0 *e;
+    E_0034ADF0 *entry;
 
-    p->f1A4 = 8;
-    p->f194 = 0;
-    e = p->e;
-    for (i = 0; i < 8 && p->f1A4 == 8; i++, e++) {
-        if (e->b2 == 0xFF) {
-            p->f1A4 = i;
+    pvars->f1A4 = 8;
+    pvars->f194 = 0;
+    entry = pvars->e;
+    for (i = 0; i < 8 && pvars->f1A4 == 8; i++, entry++) {
+        if (entry->b2 == 0xFF) {
+            pvars->f1A4 = i;
         } else {
-            p->f194 += e->b2;
+            pvars->f194 += entry->b2;
         }
     }
-    p->f190 = 0;
-    p->f1A5 = 8;
-    p->f1A0 = 0;
-    p->f198 = 0;
-    for (i = 0; i < 8 && p->f1A5 == 8; i++) {
-        if (p->s180[i] <= 0) {
-            p->f1A5 = i;
+    pvars->f190 = 0;
+    pvars->f1A5 = 8;
+    pvars->f1A0 = 0;
+    pvars->f198 = 0;
+    for (i = 0; i < 8 && pvars->f1A5 == 8; i++) {
+        if (pvars->s180[i] <= 0) {
+            pvars->f1A5 = i;
         } else {
-            p->f1A0 += p->s180[i];
+            pvars->f1A0 += pvars->s180[i];
         }
     }
-    *(s32 *)(a0 + 0x98) = 0;
-    *(u16 *)(a0 + 0x34) = (*(u16 *)(a0 + 0x34) | 0x41) & ~0x1000;
-    func_L01_004AA7E8(a0, 1);
+    *(s32 *)(moby + 0x98) = 0;
+    *(u16 *)(moby + 0x34) = (*(u16 *)(moby + 0x34) | 0x41) & ~0x1000;
+    func_L01_004AA7E8(moby, 1);
 }
 /* localdecomp:end func_L33_0034ADF0 */

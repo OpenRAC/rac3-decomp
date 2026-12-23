@@ -720,9 +720,12 @@ extern void func_0011F0A0(s32);
 extern void func_0011A0B0(void *, void *, s32);
 extern s32 func_0013B818(void);
 extern void func_0013C908(void);
+/* Sends one sound server command and waits for its reply, which it returns. Command 0x68 copies
+   a 12-byte header and then appends the block it points to; any command queued meanwhile is sent
+   afterwards. */
 s32 func_0013C348(s32 cmd, s32 len, void *data) {
     s32 i;
-    s32 r;
+    s32 result;
 
     if (cmd != 0x68) {
         for (i = 0; i < len; i++) D_15C1C0[i] = ((u8 *)data)[i];
@@ -750,9 +753,9 @@ s32 func_0013C348(s32 cmd, s32 len, void *data) {
         func_00122810(&D_1D4900, cmd, 1, 0, 0, D_1D4940, 0xC, 0, 0);
     }
     do {} while (func_0013B818() == 0);
-    r = D_1D4940[1];
+    result = D_1D4940[1];
     if (*D_001D4DC0[D_001D4DE0] != 0 && D_001D4DE4 == 0) func_0013C908();
-    return r;
+    return result;
 }
 /* localdecomp:end func_0013C348 */
 
@@ -761,12 +764,15 @@ extern char D_001D5270[];
 extern char D_001D5298[];
 extern char D_00152330[];
 extern s32 func_0013C8D0(void);
-s32 func_0013C578(s32 cmd, s32 len, void *data, s32 a3, long a4) {
-    s32 n, i, cnt, flag, idx;
-    u8 *p;
+/* Adds a command (number, length, data, reply callback and argument) to the current command
+   buffer, waiting while the buffer is full. A command with no data and no callback is sent
+   straight away when the link is idle. */
+s32 func_0013C578(s32 cmd, s32 len, void *data, s32 done_callback, long done_arg) {
+    s32 entry_size, i, wait_count, was_held, buffer;
+    u8 *write_ptr;
 
-    flag = 0;
-    if (D_001D4DE4 == 0 && D_001D4DA0 == 0 && len == 0 && a3 == 0) {
+    was_held = 0;
+    if (D_001D4DE4 == 0 && D_001D4DA0 == 0 && len == 0 && done_callback == 0) {
         func_0013B8B0(D_1D4940, 1);
         while (func_00122A10(&D_1D4900) != 0) {
             if (D_001D4E18 == 0) func_0011AF48(D_001D4E98);
@@ -775,41 +781,41 @@ s32 func_0013C578(s32 cmd, s32 len, void *data, s32 a3, long a4) {
         }
         return func_00122810(&D_1D4900, cmd, 1, 0, 0, D_1D4940, 0xC, 0, 0);
     }
-    n = len + 4;
-    cnt = 0;
-    if (n % 4) n += 4 - n % 4;
-    if (n > 0x200) {
+    entry_size = len + 4;
+    wait_count = 0;
+    if (entry_size % 4) entry_size += 4 - entry_size % 4;
+    if (entry_size > 0x200) {
         func_0011AF48(D_001D5270);
         for (;;) ;
     }
-    while (*D_001D4DC0[D_001D4DE0] == 0x100 || D_001D4DC8[D_001D4DE0] < n) {
+    while (*D_001D4DC0[D_001D4DE0] == 0x100 || D_001D4DC8[D_001D4DE0] < entry_size) {
         if (D_001D4DE4 != 0) {
             D_001D4DE4 = 0;
-            flag = 1;
+            was_held = 1;
         }
         func_0013B620();
-        if (cnt == 1 && D_001D4E18 == 0) {
+        if (wait_count == 1 && D_001D4E18 == 0) {
             func_0011AF48(D_00152330, D_001D4DE0, *D_001D4DC0[D_001D4DE0]);
         }
-        cnt++;
+        wait_count++;
     }
-    if (cnt != 0 && D_001D4E18 == 0) func_0011AF48(D_001D5298, cnt);
-    if (flag) D_001D4DE4 = 1;
-    idx = D_001D4DE0;
-    p = (u8 *)D_001D4DC0[idx] - (D_001D4DC8[idx] - 0x1000);
-    *(s16 *)p = cmd;
-    p += 2;
-    *(s16 *)p = len;
-    p += 2;
+    if (wait_count != 0 && D_001D4E18 == 0) func_0011AF48(D_001D5298, wait_count);
+    if (was_held) D_001D4DE4 = 1;
+    buffer = D_001D4DE0;
+    write_ptr = (u8 *)D_001D4DC0[buffer] - (D_001D4DC8[buffer] - 0x1000);
+    *(s16 *)write_ptr = cmd;
+    write_ptr += 2;
+    *(s16 *)write_ptr = len;
+    write_ptr += 2;
     if (cmd != 0x68) {
-        for (i = 0; i < len; i++) p[i] = ((u8 *)data)[i];
+        for (i = 0; i < len; i++) write_ptr[i] = ((u8 *)data)[i];
     } else {
-        for (i = 0; i < 0xC; i++) p[i] = ((u8 *)data)[i];
-        func_0011A0B0(p + 0xC, ((void **)data)[3], ((s32 *)data)[2]);
+        for (i = 0; i < 0xC; i++) write_ptr[i] = ((u8 *)data)[i];
+        func_0011A0B0(write_ptr + 0xC, ((void **)data)[3], ((s32 *)data)[2]);
     }
-    D_001D4DC8[D_001D4DE0] -= n;
-    D_001D4DD0[D_001D4DE0][*D_001D4DC0[D_001D4DE0]].a = a3;
-    D_001D4DD0[D_001D4DE0][*D_001D4DC0[D_001D4DE0]].b = a4;
+    D_001D4DC8[D_001D4DE0] -= entry_size;
+    D_001D4DD0[D_001D4DE0][*D_001D4DC0[D_001D4DE0]].a = done_callback;
+    D_001D4DD0[D_001D4DE0][*D_001D4DC0[D_001D4DE0]].b = done_arg;
     return func_0013C8D0();
 }
 /* localdecomp:end func_0013C578 */

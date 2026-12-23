@@ -439,19 +439,23 @@ typedef struct { u8 pad[0x10]; f32 f10, f14, f18, f1C, f20, f24; } O_3EC3D0;
 extern s32 func_0011A264(void *, s32, s32);
 
 /* localdecomp:start func_003F1FB0 */
-s32 func_003F1FB0(void *p, s32 a) {
-    void (*fn)(s32) = *(void (**)(s32))(*(u8 **)((u8 *)p + 0x2C) + 0x8);
-    if (fn != 0) {
-        fn(a);
+/* Calls the function stored at +8 of the element's text block, if there is one, with arg.
+   Returns 0. */
+s32 func_003F1FB0(void *element, s32 arg) {
+    void (*callback_fn)(s32) = *(void (**)(s32))(*(u8 **)((u8 *)element + 0x2C) + 0x8);
+    if (callback_fn != 0) {
+        callback_fn(arg);
     }
     return 0;
 }
 /* localdecomp:end func_003F1FB0 */
 
 /* localdecomp:start func_003F1FE0 */
-s32 func_003F1FE0(s32 p, s32 k) {
-    if (k != 3) {
-        return func_003EDF60(p, k);
+/* Class test for the text box: returns 1 for class 3 and otherwise asks the base class
+   (func_003EDF60). */
+s32 func_003F1FE0(s32 element, s32 class_id) {
+    if (class_id != 3) {
+        return func_003EDF60(element, class_id);
     }
     return 1;
 }
@@ -463,35 +467,40 @@ LINKER_REMNANT("asm/boot_elf/remnants", func_003F2010);
 extern void func_003EDE88(void *, s32, s32);
 extern void func_003EDD40(void);
 extern u8 D_001D97F8[];
-void *func_003F2060(void *arg0)
+/* Constructs a 2D model element: centered at (0.5, 0.5) with scale 1, the default color, no
+   model yet and flag 0x100 set. Returns it. */
+void *func_003F2060(void *element)
 {
   func_003EDD40();
-  *((s32 *) (((u8 *) arg0) + 0x2C)) = 0;
-  *((s32 *) (((u8 *) arg0) + 0x30)) = 0;
-  *((s32 *) (((u8 *) arg0) + 0x44)) = 0;
-  *((s32 *) (((u8 *) arg0) + 0x40)) = 0;
-  *((s32 *) (((u8 *) arg0) + 0x34)) = 0;
-  *((s32 **) (((u8 *) arg0) + 8)) = D_001D97F8;
-  *((f32 *) (((u8 *) arg0) + 0x14)) = (*((f32 *) (((u8 *) arg0) + 0x10)) = 0.5f);
-  *((s32 *) (((u8 *) arg0) + 0x38)) = 0x60F00000;
-  *((f32 *) (((u8 *) arg0) + 0x18)) = 1.0f;
-  *((f32 *) (((u8 *) arg0) + 0x1C)) = 1.0f;
-  func_003EDE88(arg0, 0x100, 1);
-  return arg0;
+  *((s32 *) (((u8 *) element) + 0x2C)) = 0;
+  *((s32 *) (((u8 *) element) + 0x30)) = 0;
+  *((s32 *) (((u8 *) element) + 0x44)) = 0;
+  *((s32 *) (((u8 *) element) + 0x40)) = 0;
+  *((s32 *) (((u8 *) element) + 0x34)) = 0;
+  *((s32 **) (((u8 *) element) + 8)) = D_001D97F8;
+  *((f32 *) (((u8 *) element) + 0x14)) = (*((f32 *) (((u8 *) element) + 0x10)) = 0.5f);
+  *((s32 *) (((u8 *) element) + 0x38)) = 0x60F00000;
+  *((f32 *) (((u8 *) element) + 0x18)) = 1.0f;
+  *((f32 *) (((u8 *) element) + 0x1C)) = 1.0f;
+  func_003EDE88(element, 0x100, 1);
+  return element;
 }
 /* localdecomp:end func_003F2060 */
 
 /* localdecomp:start func_003F20E0 */
 extern s32 D_001D97F0_g;
 extern s32 func_003EDF60(s32, s32);
-s32 func_003F20E0(s32 p, s32 k) {
-    if (k != D_001D97F0_g) return func_003EDF60(p, k);
+/* Class test for the model element: returns 1 for its own class number and otherwise asks the
+   base class (func_003EDF60). */
+s32 func_003F20E0(s32 element, s32 class_id) {
+    if (class_id != D_001D97F0_g) return func_003EDF60(element, class_id);
     return 1;
 }
 /* localdecomp:end func_003F20E0 */
 
 /* localdecomp:start func_003F2110 */
 extern s32 D_001D97F0_g;
+/* Returns the model element's class number. */
 s32 func_003F2110(void) {
     return D_001D97F0_g;
 }

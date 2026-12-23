@@ -384,52 +384,58 @@ extern int D_001D9E8C __attribute__((section(".sdata")));
 extern void func_00393830(char *);
 extern void func_00396AB8(void);
 
-int func_00396948(int arg)
+/* Ticks the 13 HUD widget slots: counts down each slot's hold timer, moves its fade level up (to
+   30) while the timer runs and down (to -6) after, and applies pending contents once a slot is
+   fully hidden. Runs the slots' update handlers when run_update is nonzero, and returns the
+   number of slots still held. */
+int func_00396948(int run_update)
 {
-    char *rec;
-    char *end;
-    int count = 0;
+    char *widget;
+    char *widgets_end;
+    int shown_count = 0;
     func_00396AB8();
-    rec = (char *)D_00331AE0;
-    end = (char *)D_00331AE0 + 0x750;
+    widget = (char *)D_00331AE0;
+    widgets_end = (char *)D_00331AE0 + 0x750;
     do {
-        int v;
-        if ((*(int *)(rec + 4) & 0x10) || D_001D9E8C) {
-            v = *(int *)(rec + 0x7C);
-            if (v < 8) {
-                *(int *)(rec + 0x7C) = 8;
+        int hold_timer;
+        /* Flag 0x10 (or the global override) keeps the slot on screen for at least 8 more
+           frames. */
+        if ((*(int *)(widget + 4) & 0x10) || D_001D9E8C) {
+            hold_timer = *(int *)(widget + 0x7C);
+            if (hold_timer < 8) {
+                *(int *)(widget + 0x7C) = 8;
             }
-            v = *(int *)(rec + 0x7C);
+            hold_timer = *(int *)(widget + 0x7C);
         } else {
-            v = *(int *)(rec + 0x7C);
+            hold_timer = *(int *)(widget + 0x7C);
         }
-        if (v > 0) {
-            v = v - 1;
-            *(int *)(rec + 0x7C) = v;
-            if (v > 0) {
-                count++;
-                if (*(int *)(rec + 0x6C) < 30) {
-                    *(int *)(rec + 0x6C) = *(int *)(rec + 0x6C) + 1;
+        if (hold_timer > 0) {
+            hold_timer = hold_timer - 1;
+            *(int *)(widget + 0x7C) = hold_timer;
+            if (hold_timer > 0) {
+                shown_count++;
+                if (*(int *)(widget + 0x6C) < 30) {
+                    *(int *)(widget + 0x6C) = *(int *)(widget + 0x6C) + 1;
                 }
-            } else if (*(int *)(rec + 0x6C) >= -5) {
-                *(int *)(rec + 0x6C) = *(int *)(rec + 0x6C) - 1;
+            } else if (*(int *)(widget + 0x6C) >= -5) {
+                *(int *)(widget + 0x6C) = *(int *)(widget + 0x6C) - 1;
             }
-        } else if (*(int *)(rec + 0x6C) >= -5) {
-            *(int *)(rec + 0x6C) = *(int *)(rec + 0x6C) - 1;
+        } else if (*(int *)(widget + 0x6C) >= -5) {
+            *(int *)(widget + 0x6C) = *(int *)(widget + 0x6C) - 1;
         }
-        if (*(int *)(rec + 0x68) != 0) {
-            if (*(int *)(rec + 0x6C) == -6) {
-                func_00393830(rec);
-            }
-        }
-        if (arg != 0) {
-            void (*handler)(char *) = *(void (**)(char *))(rec + 0x14);
-            if (handler) {
-                handler(rec);
+        if (*(int *)(widget + 0x68) != 0) {
+            if (*(int *)(widget + 0x6C) == -6) {
+                func_00393830(widget);
             }
         }
-        rec += 0x90;
-    } while ((int)rec < (int)end);
-    return count;
+        if (run_update != 0) {
+            void (*update)(char *) = *(void (**)(char *))(widget + 0x14);
+            if (update) {
+                update(widget);
+            }
+        }
+        widget += 0x90;
+    } while ((int)widget < (int)widgets_end);
+    return shown_count;
 }
 /* localdecomp:end func_00396948 */

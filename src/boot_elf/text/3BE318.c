@@ -347,14 +347,17 @@ extern s32 D_001DA5CC;
 
 /* localdecomp:start func_003BE318 */
 extern f32 D_001D8CF0;
-void func_003BE318(s32 arg0, s32 arg1, s32 arg2, s32 arg3) {
-  arg1 = arg1 - 1;
-  if (arg0 <= 0 || arg0 >= arg1) {
+/* Sets the screen fade for a frame of a timed sequence: fully black outside it, ramping from
+   black over the first fade_in frames and back to black over the last fade_out frames, and clear
+   in between. */
+void func_003BE318(s32 frame, s32 length, s32 fade_in, s32 fade_out) {
+  length = length - 1;
+  if (frame <= 0 || frame >= length) {
     D_001D8CF0 = 0.0f;
-  } else if (arg2 >= arg0) {
-    D_001D8CF0 = (f32)arg0 / (f32)arg2;
-  } else if (arg1 - arg3 < arg0) {
-    D_001D8CF0 = (f32)(arg1 - arg0) / (f32)arg3;
+  } else if (fade_in >= frame) {
+    D_001D8CF0 = (f32)frame / (f32)fade_in;
+  } else if (length - fade_out < frame) {
+    D_001D8CF0 = (f32)(length - frame) / (f32)fade_out;
   } else {
     D_001D8CF0 = 1.0f;
   }
@@ -364,7 +367,8 @@ void func_003BE318(s32 arg0, s32 arg1, s32 arg2, s32 arg3) {
 
 /* localdecomp:start func_003BE3C0 */
 extern f32 D_001D8CF0;
-void func_003BE3C0(f32 a) {
-    D_001D8CF0 = a;
+/* Sets the screen fade amount directly: 0 is clear, 1 is black. */
+void func_003BE3C0(f32 amount) {
+    D_001D8CF0 = amount;
 }
 /* localdecomp:end func_003BE3C0 */

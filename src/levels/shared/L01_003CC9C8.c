@@ -46,53 +46,57 @@ extern O_3CC9C8 *func_003C24B0(s32, s32);
 extern void func_003A52A0(s32, s32, void *);
 extern void func_003C7C38(void *);
 
-O_3CC9C8 *func_L01_003CC9C8(S_3CC9C8 *a0, q128_3CC9C8 *a1, q128_3CC9C8 *a2, u8 a3, s32 a4, s32 a5, s32 a6, s32 a7, s32 a8, s32 a9) {
-    O_3CC9C8 *o;
-    V_3CC9C8 *v;
-    u16 h;
+/* Teleports a moby with a fade, run by a new effect moby (class 0x1B10): turns the target's
+   collision off, then fades it out, moves it to pos and rot and fades it in; a hidden target
+   only fades in. vanish marks a fade that ends hidden. a4 to a7 are fade frame counts and a8 and
+   a9 colors. With no free moby slot the target is moved at once and 0 returned. */
+O_3CC9C8 *func_L01_003CC9C8(S_3CC9C8 *target, q128_3CC9C8 *pos, q128_3CC9C8 *rot, u8 vanish, s32 a4, s32 a5, s32 a6, s32 a7, s32 a8, s32 a9) {
+    O_3CC9C8 *effect;
+    V_3CC9C8 *vars;
+    u16 mode;
 
-    o = func_003C24B0(0x1B10, 0x80);
-    if (o != 0) {
-        if (a3 != 0) {
-            func_003A52A0(0, 0, o);
+    effect = func_003C24B0(0x1B10, 0x80);
+    if (effect != 0) {
+        if (vanish != 0) {
+            func_003A52A0(0, 0, effect);
         } else {
-            func_003A52A0(1, 0, o);
+            func_003A52A0(1, 0, effect);
         }
-        a0->w98 = 0;
-        a0->h34 = (a0->h34 & 0xEFFF) | 0x42;
-        o->b30 = 0xFF;
-        o->wB8 = a0;
-        o->h32 = 0;
-        o->b31 = 0;
-        v = o->w68;
-        o->q10 = a0->q10;
-        v->b2E = a4;
-        v->b2F = a5;
-        v->h2C = a7;
-        v->w20 = a8;
-        v->w24 = a9;
-        if ((u8)a3 != 0) {
-            v->b30 = 1;
+        target->w98 = 0;
+        target->h34 = (target->h34 & 0xEFFF) | 0x42;
+        effect->b30 = 0xFF;
+        effect->wB8 = target;
+        effect->h32 = 0;
+        effect->b31 = 0;
+        vars = effect->w68;
+        effect->q10 = target->q10;
+        vars->b2E = a4;
+        vars->b2F = a5;
+        vars->h2C = a7;
+        vars->w20 = a8;
+        vars->w24 = a9;
+        if ((u8)vanish != 0) {
+            vars->b30 = 1;
         }
-        h = a0->h34;
-        if (h & 1) {
-            a0->b23 = 0;
-            a0->h34 = h & 0xFFFE;
-            v->h2A = v->h2C;
-            a0->q10 = *a1;
-            a0->qF0 = *a2;
-            v->h28 = 1;
+        mode = target->h34;
+        if (mode & 1) {
+            target->b23 = 0;
+            target->h34 = mode & 0xFFFE;
+            vars->h2A = vars->h2C;
+            target->q10 = *pos;
+            target->qF0 = *rot;
+            vars->h28 = 1;
         } else {
-            v->h2A = a6;
-            v->q0 = *a1;
-            v->q10 = *a2;
-            v->h28 = 0;
+            vars->h2A = a6;
+            vars->q0 = *pos;
+            vars->q10 = *rot;
+            vars->h28 = 0;
         }
-        func_003C7C38(a0);
+        func_003C7C38(target);
     } else {
-        a0->q10 = *a1;
-        a0->qF0 = *a2;
+        target->q10 = *pos;
+        target->qF0 = *rot;
     }
-    return o;
+    return effect;
 }
 /* localdecomp:end func_L01_003CC9C8 */

@@ -9,25 +9,28 @@ typedef struct {
 extern void func_0038CE20(void *out, void *in, f32 s);
 extern f32 func_0038CE68(void *a, void *b);
 extern void func_0038CE90(void *out, void *a, void *b);
-void func_L39_005607A0(void *m, void *n) {
+/* Builds an orthonormal basis of three vectors in out from the direction in dir: the third is
+   the negated input, and the other two are cross products with the x axis (or the y axis when
+   the input is nearly parallel to x). */
+void func_L39_005607A0(void *out, void *dir) {
     V_005607A0 x;
     V_005607A0 y;
-    V_005607A0 d;
-    f32 t;
+    V_005607A0 forward;
+    f32 alignment;
 
     *(u128_t *)&x = 0;
     *(u128_t *)&y = 0;
     x.f[0] = 1.0f;
     y.f[1] = 1.0f;
-    func_0038CE20(&d, n, -1.0f);
-    t = func_0038CE68(&x, &d);
-    if (fabs_asm(t) > 0.98f) {
-        func_0038CE90(m, &d, &y);
+    func_0038CE20(&forward, dir, -1.0f);
+    alignment = func_0038CE68(&x, &forward);
+    if (fabs_asm(alignment) > 0.98f) {
+        func_0038CE90(out, &forward, &y);
     } else {
-        func_0038CE90(m, &d, &x);
+        func_0038CE90(out, &forward, &x);
     }
-    func_0038CE90((u8 *)m + 16, m, &d);
-    *(u128_t *)((u8 *)m + 32) = *(u128_t *)&d;
+    func_0038CE90((u8 *)out + 16, out, &forward);
+    *(u128_t *)((u8 *)out + 32) = *(u128_t *)&forward;
 }
 /* localdecomp:end func_L39_005607A0 */
 
@@ -119,128 +122,138 @@ extern void func_L01_00451F60(s32, s32, s32);
 extern void func_L39_005DB1A8(void *, s32);
 extern void func_L01_004450F0(void *, s32, s32);
 
-static inline u16 Dec16_00560868(u8 *q) {
+/* Decodes the obfuscated 16-bit value whose key byte is at q. A zero key decodes to 0. */
+static inline u16 Dec16_00560868(u8 *key) {
     Buf_00560868 buf;
     u32 a;
     u32 b;
-    s32 n;
-    s32 k;
+    s32 seed;
+    s32 phase;
     s32 m;
     s32 i;
-    u8 *d;
+    u8 *dst;
 
-    if (*q == 0) {
+    if (*key == 0) {
         return 0;
     }
-    n = *q;
-    k = ((u32)q - n) & 7;
-    m = n + 1;
-    d = buf.b;
+    seed = *key;
+    phase = ((u32)key - seed) & 7;
+    m = seed + 1;
+    dst = buf.b;
     for (i = 0; i < 24; i += 3) {
-        s32 x = ((k + i) & 7) * 209 + m;
-        *d++ = D_L39_00483A00[x];
+        s32 x = ((phase + i) & 7) * 209 + m;
+        *dst++ = D_L39_00483A00[x];
     }
-    a = buf.w[0] ^ (u32)q;
+    a = buf.w[0] ^ (u32)key;
     b = buf.w[1] ^ a;
     buf.w[0] = a;
     buf.w[1] = (b >> 16) / (((b ^ (b >> 16)) << 16) + 1);
     return buf.h[2];
 }
 
-static inline void Prep_00560868(u8 *q) {
-    s32 t;
-    if (*q == 0) {
-        *q = ++D_L39_00483A00[0];
+/* Gives the key byte at q a new value before encoding: a fresh counter value if it was 0,
+   otherwise it swaps with a spare value. */
+static inline void Prep_00560868(u8 *key) {
+    s32 old_key;
+    if (*key == 0) {
+        *key = ++D_L39_00483A00[0];
     } else {
-        t = *q;
-        *q = D_L39_00483A01[0];
-        D_L39_00483A01[0] = t;
+        old_key = *key;
+        *key = D_L39_00483A01[0];
+        D_L39_00483A01[0] = old_key;
     }
 }
 
-static inline void Set16_00560868(u8 *q, s16 v) {
-    u8 *hk = q;
+/* Stores the 16-bit value v in obfuscated form under the key byte at q, picking a new key and
+   writing the encoded bytes into the lookup table. */
+static inline void Set16_00560868(u8 *key_byte, s16 value) {
+    u8 *hk = key_byte;
     Buf_00560868 buf;
     u32 key;
     s32 k;
     s32 m;
     s32 i;
-    u8 *d;
+    u8 *src;
 
-    Prep_00560868(q);
+    Prep_00560868(key_byte);
     key = ((u32 *)D_L39_00483A00)[((u32)hk * D_L39_0024B9C8) % 418];
-    k = ((u32)q - *q) & 7;
-    buf.h[2] = v;
-    buf.w[0] = (u32)q ^ key;
+    k = ((u32)key_byte - *key_byte) & 7;
+    buf.h[2] = value;
+    buf.w[0] = (u32)key_byte ^ key;
     buf.w[1] = ((buf.w[1] & 0xFFFF) | (buf.w[1] << 16)) ^ key;
-    m = *q + 1;
-    d = buf.b;
+    m = *key_byte + 1;
+    src = buf.b;
     for (i = 0; i < 24; i += 3) {
         s32 x = ((k + i) & 7) * 209 + m;
-        D_L39_00483A00[x] = *d++;
+        D_L39_00483A00[x] = *src++;
     }
 }
 
-static __inline__ void set_00560868(V4_00560868 *d, V3_00560868 *v) {
-    d->x = v->x;
-    d->y = v->y;
-    d->z = v->z;
-    d->w = 0;
+/* Copies the three components of v into d and sets w to 0. */
+static __inline__ void set_00560868(V4_00560868 *dst, V3_00560868 *src) {
+    dst->x = src->x;
+    dst->y = src->y;
+    dst->z = src->z;
+    dst->w = 0;
 }
 
-void func_L39_00560868(Self_00560868 *self, Strm_00560868 *s) {
-    Sub_00560868 *d = self->x68;
+/* Handles a network event for a weapon pickup. The sender's own event only sets its position,
+   orientation and weapon masks. Other events give the named player the weapons and upgrades in
+   the masks and refill ammo for weapons already held (kind 0), replace the masks (kind 1), or
+   remove it (kind 2). */
+void func_L39_00560868(Self_00560868 *moby, Strm_00560868 *event) {
+    Sub_00560868 *pvars = moby->x68;
     u8 ok;
-    if ((ok = s != 0 && s->w8 == *D_L39_00246330)) {
-        if ((s->w0 & 0xF) == 0) {
+    if ((ok = event != 0 && event->w8 == *D_L39_00246330)) {
+        if ((event->w0 & 0xF) == 0) {
             V3_00560868 v;
             V3_00560868 w;
             V4_00560868 t;
-            u8 *e = self->xC0;
-            func_L39_00662B18(s, &v, 12);
-            func_L39_00662B18(s, &w, 12);
-            set_00560868(&self->v10, &v);
+            u8 *e = moby->xC0;
+            func_L39_00662B18(event, &v, 12);
+            func_L39_00662B18(event, &w, 12);
+            set_00560868(&moby->v10, &v);
             set_00560868(&t, &w);
             func_L39_005607A0(e, &t);
-            func_003C48A8(e, self->xF0);
-            func_L39_00662B18(s, &d->h8, 2);
-            func_L39_00662B18(s, &d->hA, 2);
+            func_003C48A8(e, moby->xF0);
+            func_L39_00662B18(event, &pvars->h8, 2);
+            func_L39_00662B18(event, &pvars->hA, 2);
         }
     } else {
-        switch (s->w0 & 0xF) {
+        switch (event->w0 & 0xF) {
         case 0: {
             s32 id;
             s32 i;
             Rec_00560868 *p;
             u32 *flags;
-            func_L39_00662B18(s, &id, 4);
+            func_L39_00662B18(event, &id, 4);
             p = func_L39_0061BFB0(id);
             if (p != 0 && p->b1A14 != 0) {
-                func_L39_005F3488(0, 0, self, 0x1AFC);
+                func_L39_005F3488(0, 0, moby, 0x1AFC);
             }
-            d->w4 = id;
+            pvars->w4 = id;
             D_L39_0024B440 = 0;
             flags = D_L39_0024D5D8;
             for (i = 0; i < 16; i++) {
                 flags[i] = 0;
-                if ((d->hA >> i) & 1) {
+                if ((pvars->hA >> i) & 1) {
                     if (!((s16)Dec16_00560868(&p->b1A40) >> i & 1)) {
                         func_L39_00673540(&p->b1A40, i, 0);
-                        d->h8 &= ~(1 << i);
+                        pvars->h8 &= ~(1 << i);
                     }
-                    d->hA &= ~(1 << i);
+                    pvars->hA &= ~(1 << i);
                     if (!((s16)Dec16_00560868(&p->b1A41) >> i & 1)) {
                         flags[i] = 2;
                         D_L39_0024B440++;
                         func_L39_00673B68(&p->b1A40, i);
                     }
-                } else if ((d->h8 >> i) & 1) {
+                } else if ((pvars->h8 >> i) & 1) {
                     if (!((s16)Dec16_00560868(&p->b1A40) >> i & 1)) {
                         flags[i] = 1;
                         D_L39_0024B440++;
                         func_L39_00673540(&p->b1A40, i, 0);
-                        d->h8 &= ~(1 << i);
-                    } else if (((d->h8 >> i) & 1) && ((s16)Dec16_00560868(&p->b1A40) >> i & 1)) {
+                        pvars->h8 &= ~(1 << i);
+                    } else if (((pvars->h8 >> i) & 1) && ((s16)Dec16_00560868(&p->b1A40) >> i & 1)) {
                         s16 h;
                         Ent_00560868 *q;
                         if (func_L39_00648AE0(p, i)) {
@@ -262,16 +275,16 @@ void func_L39_00560868(Self_00560868 *self, Strm_00560868 *s) {
                 }
                 func_L39_005DB1A8(flags, p->b24C9);
             }
-            func_L01_004450F0(self, 3, -1);
+            func_L01_004450F0(moby, 3, -1);
             break;
         }
         case 1:
-            func_L39_00662B18(s, &d->h8, 2);
-            func_L39_00662B18(s, &d->hA, 2);
-            func_L01_004450F0(self, 5, -1);
+            func_L39_00662B18(event, &pvars->h8, 2);
+            func_L39_00662B18(event, &pvars->hA, 2);
+            func_L01_004450F0(moby, 5, -1);
             break;
         case 2:
-            func_L01_004450F0(self, 5, -1);
+            func_L01_004450F0(moby, 5, -1);
             break;
         }
     }
@@ -296,41 +309,44 @@ __asm__(".extern D_L39_0024B40C, 4");
 extern s32 D_L39_0024B43C;
 extern f32 D_L39_0024B40C;
 
-s32 func_L39_00560FC0(u8 *a0, s32 a1) {
-    u8 *q = *(u8 **)(a0 + 0x68);
+/* Update function of the weapon pickup. With init set it resets the pvars and records the spawn
+   time. Otherwise it expires after a time limit, sends a take event for a nearby eligible
+   player, and in state 3 broadcasts its contents. */
+s32 func_L39_00560FC0(u8 *moby, s32 init) {
+    u8 *pvars = *(u8 **)(moby + 0x68);
     s32 i;
-    u8 *p;
-    if (a1 != 0) {
-        *(s32 *)q = -1;
-        *(u32 *)(q + 4) = 0xFFFFFFFF;
-        *(s32 *)(q + 0xC) = D_001A5DF8[0];
+    u8 *player;
+    if (init != 0) {
+        *(s32 *)pvars = -1;
+        *(u32 *)(pvars + 4) = 0xFFFFFFFF;
+        *(s32 *)(pvars + 0xC) = D_001A5DF8[0];
         return 0;
     }
-    switch (a0[0x20]) {
+    switch (moby[0x20]) {
     case 0:
         return 0;
     case 1:
     case 2:
-        if (*(s32 *)(q + 0xC) + D_L39_0024B43C < D_001A5DF8[0]) {
-            func_L01_004450F0(a0, 4, -1);
-            if (func_L39_00560220_00560FC0((s32)a0) == 0) {
-                func_L39_00560308_00560FC0((s32)a0);
+        if (*(s32 *)(pvars + 0xC) + D_L39_0024B43C < D_001A5DF8[0]) {
+            func_L01_004450F0(moby, 4, -1);
+            if (func_L39_00560220_00560FC0((s32)moby) == 0) {
+                func_L39_00560308_00560FC0((s32)moby);
             }
             return 0;
         }
         for (i = 0; i < 8; i++) {
-            p = D_L39_0024CE20[i];
-            if (p != 0 && func_L01_0040E548(p + 0xA0, a0 + 0x10) < D_L39_0024B40C
-                && (func_L39_00560618(p, a0, 1) != 0 || func_L39_00560330(p, a0) != 0)) {
-                func_L39_00560248_00560FC0((s32)a0, *(s32 *)p);
+            player = D_L39_0024CE20[i];
+            if (player != 0 && func_L01_0040E548(player + 0xA0, moby + 0x10) < D_L39_0024B40C
+                && (func_L39_00560618(player, moby, 1) != 0 || func_L39_00560330(player, moby) != 0)) {
+                func_L39_00560248_00560FC0((s32)moby, *(s32 *)player);
                 break;
             }
         }
         return 0;
     case 3:
-        if (func_L01_004561B8(a0) != 0) {
-            if (func_L39_005601F8_00560FC0((s32)a0) == 0) {
-                func_L39_00560290(a0);
+        if (func_L01_004561B8(moby) != 0) {
+            if (func_L39_005601F8_00560FC0((s32)moby) == 0) {
+                func_L39_00560290(moby);
             }
         }
         return 0;

@@ -20,27 +20,29 @@ extern s32 func_13B620(void);
 extern void func_13BED0(void);
 extern s32 func_13B918(s32, s32);
 
-void func_L01_0045E798(int index)
+/* Unloads the three sound banks in slots 1 to 3, then loads the bank listed for index, if there
+   is one, into its slot, waiting for the loader each time. */
+void func_L01_0045E798(int bank_index)
 {
-    int i;
-    int address;
-    for (i = 0; i < 3; i++) {
-        Handles_0045E798 *rs = &D_1A30B0;
-        u32 *handle = &rs->handles[i + 1];
-        if (*handle != 0) {
-            func_13BF00(*handle);
-            *handle = 0;
+    int slot;
+    int sector;
+    for (slot = 0; slot < 3; slot++) {
+        Handles_0045E798 *banks = &D_1A30B0;
+        u32 *bank = &banks->handles[slot + 1];
+        if (*bank != 0) {
+            func_13BF00(*bank);
+            *bank = 0;
         }
     }
     func_13CA28();
     while (func_13B620() != 0) { }
     func_13BED0();
     while (func_13B620() != 0) { }
-    address = D_160C40.entries[index][0];
-    if (address != 0) {
-        address += D_160C40.base;
-        D_1A30B0.handles[index + 1] = 0xFFFFFFFF;
-        D_1A30B0.handles[index + 1] = func_13B918(address, 0);
+    sector = D_160C40.entries[bank_index][0];
+    if (sector != 0) {
+        sector += D_160C40.base;
+        D_1A30B0.handles[bank_index + 1] = 0xFFFFFFFF;
+        D_1A30B0.handles[bank_index + 1] = func_13B918(sector, 0);
     }
     func_13BED0();
 }

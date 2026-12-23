@@ -22,7 +22,10 @@ __asm__(".extern D_L07_001DE8F4, 4");
 __asm__(".extern D_L07_001DE8F8, 4");
 __asm__(".extern D_L07_001DE8FC, 4");
 __asm__(".extern D_L07_001DE900, 4");
-void func_L07_003D8B18(u8 *obj) {
+/* Update for a destructible object. Damage accumulates and breaks pieces off each time it passes
+   a threshold; when hit points run out it throws debris, drops bolts, hides, keeps bursting for
+   a while and is then removed. */
+void func_L07_003D8B18(u8 *moby) {
     extern u8 *func_L01_00447490(void *, s32, s32);
     extern void func_L07_003D89A8(void *, s32, s32, f32, f32, f32, f32, s32);
     extern void func_003A52A0(s32, s32, void *);
@@ -35,127 +38,130 @@ void func_L07_003D8B18(u8 *obj) {
     extern void func_L01_004450F0(s32, s32, s32);
     extern s32 func_0038CAD0(void *);
     extern void func_003C2880(void *);
-    u8 *state = *(u8 **)(obj + 0x68);
-    u8 *actor;
-    f32 ratio, zero, size;
+    u8 *pvars = *(u8 **)(moby + 0x68);
+    u8 *damage_entry;
+    f32 size_ratio, zero, size;
     s32 life;
-    switch (obj[0x20]) {
+    switch (moby[0x20]) {
     case 0:
-        actor = func_L01_00447490(obj, -1, 1);
-        if (actor == 0) break;
-        *(f32 *)(state + 8) += *(f32 *)(actor + 0x2C);
-        if (*(f32 *)(state + 8) > *(f32 *)(state + 0xC)) {
+        damage_entry = func_L01_00447490(moby, -1, 1);
+        if (damage_entry == 0) break;
+        *(f32 *)(pvars + 8) += *(f32 *)(damage_entry + 0x2C);
+        if (*(f32 *)(pvars + 8) > *(f32 *)(pvars + 0xC)) {
             f32 radius = 4.0f;
             f32 speed = 1.5f;
-            *(f32 *)(state + 4) -= *(f32 *)(state + 0xC);
-            *(s32 *)(state + 8) = 0;
-            zero = *(f32 *)(state + 8);
-            ratio = *(f32 *)(obj + 0x2C) / *(f32 *)(*(u8 **)(obj + 0x24) + 0x24);
-            func_L07_003D89A8(obj, 5, 255, zero, radius, speed, ratio, 1);
-            func_L07_003D89A8(obj, 5, 255, zero, radius, speed, ratio, 1);
+            *(f32 *)(pvars + 4) -= *(f32 *)(pvars + 0xC);
+            *(s32 *)(pvars + 8) = 0;
+            zero = *(f32 *)(pvars + 8);
+            size_ratio = *(f32 *)(moby + 0x2C) / *(f32 *)(*(u8 **)(moby + 0x24) + 0x24);
+            func_L07_003D89A8(moby, 5, 255, zero, radius, speed, size_ratio, 1);
+            func_L07_003D89A8(moby, 5, 255, zero, radius, speed, size_ratio, 1);
         }
-        if (*(f32 *)(state + 4) <= 0.0f) {
-            func_003A52A0(0, 0, obj);
+        if (*(f32 *)(pvars + 4) <= 0.0f) {
+            func_003A52A0(0, 0, moby);
             {
                 Vec_003D8B18 v = {0};
                 v.z = 1.0f;
                 func_0038CE20(&v, &v, D_L07_001DE8F4 * 0.020000001415610313f);
                 size = func_003824E0(20.0f, 40.0f);
                 life = func_00382498(70, 100);
-                func_L01_00451FE0(obj, 127, &v, 255, life, 0, 0, 35, 0, 3,
+                func_L01_00451FE0(moby, 127, &v, 255, life, 0, 0, 35, 0, 3,
                                   3.0f, 6.0f, 3.0f, 6.0f, D_L07_001DE8F8, size, 1.0f, 1.0f);
             }
-            func_L01_00451E78(obj, 1, 0.0f);
+            func_L01_00451E78(moby, 1, 0.0f);
             {
                 State_003D8B18 *g = &D_L07_001E1EC0;
                 g->state = 0;
                 g->timer = 25;
                 g->scale = 1.0f;
             }
-            obj[0x31] = 0;
+            moby[0x31] = 0;
             {
                 s32 count = D_L07_001DE8FC;
-                *(u16 *)(obj + 0x34) |= 1;
-                *(s32 *)state = (count * 5 + 2) / 6;
+                *(u16 *)(moby + 0x34) |= 1;
+                *(s32 *)pvars = (count * 5 + 2) / 6;
             }
-            func_L01_004450F0((s32)obj, 1, -1);
+            func_L01_004450F0((s32)moby, 1, -1);
         }
         break;
     case 1:
         if (D_L07_001DEF40 % D_L07_001DE900 == 0) {
-            ratio = *(f32 *)(obj + 0x2C) / *(f32 *)(*(u8 **)(obj + 0x24) + 0x24);
-            func_L07_003D89A8(obj, 5, 255, 0.0f, 4.0f, 1.5f, ratio, 2);
+            size_ratio = *(f32 *)(moby + 0x2C) / *(f32 *)(*(u8 **)(moby + 0x24) + 0x24);
+            func_L07_003D89A8(moby, 5, 255, 0.0f, 4.0f, 1.5f, size_ratio, 2);
         }
-        if (func_0038CAD0(state)) func_L01_004450F0((s32)obj, 2, -1);
+        if (func_0038CAD0(pvars)) func_L01_004450F0((s32)moby, 2, -1);
         break;
     case 2:
-        func_003C2880(obj);
+        func_003C2880(moby);
         return;
     }
-    obj[0xA8] = 255;
+    moby[0xA8] = 255;
 }
 /* localdecomp:end func_L07_003D8B18 */
 
 /* localdecomp:start func_L07_003D8E28 */
-void func_L07_003D8E28(s32 self) {
+/* Update for a hatch with two sliding doors that sends out enemies. pvars+0x2C is how far the
+   doors are open and pvars+0x28 how far the platform has travelled; states 1 to 7 open, deliver,
+   wait and close. */
+void func_L07_003D8E28(s32 moby) {
     extern void func_L07_003D90A8(s32);
     extern s32 func_L07_003D9630(u8 *);
     extern void func_L01_004450F0(s32, s32, s32);
     extern void func_L07_003D9298(s32);
     extern void func_L07_003D9330(s32);
-    u8 *v;
-    func_L07_003D90A8(self);
-    v = *(u8 **)(self + 0x68);
-    switch (*(u8 *)(self + 0x20)) {
+    u8 *pvars;
+    func_L07_003D90A8(moby);
+    pvars = *(u8 **)(moby + 0x68);
+    switch (*(u8 *)(moby + 0x20)) {
     case 1: break;
     case 2:
-        if (*(f32 *)(v + 0x2C) != 0.0f) {
-            *(f32 *)(v + 0x2C) -= 0.018000001087784767f;
-            if (*(f32 *)(v + 0x2C) <= 0.0f) *(f32 *)(v + 0x2C) = 0.0f;
+        if (*(f32 *)(pvars + 0x2C) != 0.0f) {
+            *(f32 *)(pvars + 0x2C) -= 0.018000001087784767f;
+            if (*(f32 *)(pvars + 0x2C) <= 0.0f) *(f32 *)(pvars + 0x2C) = 0.0f;
         }
-        if (func_L07_003D9630((u8 *)self)) func_L01_004450F0(self, 7, -1);
-        func_L07_003D9298(self);
+        if (func_L07_003D9630((u8 *)moby)) func_L01_004450F0(moby, 7, -1);
+        func_L07_003D9298(moby);
         break;
     case 3:
-        if (func_L07_003D9630((u8 *)self)) func_L01_004450F0(self, 6, -1);
+        if (func_L07_003D9630((u8 *)moby)) func_L01_004450F0(moby, 6, -1);
         break;
     case 4:
-        *(f32 *)(v + 0x2C) += 0.018000001087784767f;
-        if (*(f32 *)(v + 0x2C) > 1.0f) {
-            *(f32 *)(v + 0x2C) = 1.0f;
-            if (v[0x3C]) func_L01_004450F0(self, 5, -1);
-            else func_L01_004450F0(self, 3, -1);
+        *(f32 *)(pvars + 0x2C) += 0.018000001087784767f;
+        if (*(f32 *)(pvars + 0x2C) > 1.0f) {
+            *(f32 *)(pvars + 0x2C) = 1.0f;
+            if (pvars[0x3C]) func_L01_004450F0(moby, 5, -1);
+            else func_L01_004450F0(moby, 3, -1);
         }
-        func_L07_003D9298(self);
+        func_L07_003D9298(moby);
         break;
     case 5:
-        *(f32 *)(v + 0x28) += 0.012f;
-        if (*(f32 *)(v + 0x28) > 1.0f) {
-            *(f32 *)(v + 0x28) = 1.0f;
-            func_L01_004450F0(self, 2, -1);
+        *(f32 *)(pvars + 0x28) += 0.012f;
+        if (*(f32 *)(pvars + 0x28) > 1.0f) {
+            *(f32 *)(pvars + 0x28) = 1.0f;
+            func_L01_004450F0(moby, 2, -1);
         }
-        func_L07_003D9330(self);
+        func_L07_003D9330(moby);
         break;
     case 6:
-        *(f32 *)(v + 0x2C) -= 0.018000001087784767f;
-        if (*(f32 *)(v + 0x2C) <= 0.0f) {
-            *(f32 *)(v + 0x2C) = 0.0f;
-            func_L01_004450F0(self, 1, -1);
+        *(f32 *)(pvars + 0x2C) -= 0.018000001087784767f;
+        if (*(f32 *)(pvars + 0x2C) <= 0.0f) {
+            *(f32 *)(pvars + 0x2C) = 0.0f;
+            func_L01_004450F0(moby, 1, -1);
         }
-        func_L07_003D9298(self);
+        func_L07_003D9298(moby);
         break;
     case 7:
-        if (*(f32 *)(v + 0x2C) != 0.0f) {
-            *(f32 *)(v + 0x2C) -= 0.018000001087784767f;
-            if (*(f32 *)(v + 0x2C) <= 0.0f) *(f32 *)(v + 0x2C) = 0.0f;
-            func_L07_003D9298(self);
+        if (*(f32 *)(pvars + 0x2C) != 0.0f) {
+            *(f32 *)(pvars + 0x2C) -= 0.018000001087784767f;
+            if (*(f32 *)(pvars + 0x2C) <= 0.0f) *(f32 *)(pvars + 0x2C) = 0.0f;
+            func_L07_003D9298(moby);
         }
-        *(f32 *)(v + 0x28) += 0.012f;
-        if (*(f32 *)(v + 0x28) >= 2.0f && *(f32 *)(v + 0x2C) <= 0.0f) {
-            *(f32 *)(v + 0x28) = 0.0f;
-            func_L01_004450F0(self, 1, -1);
+        *(f32 *)(pvars + 0x28) += 0.012f;
+        if (*(f32 *)(pvars + 0x28) >= 2.0f && *(f32 *)(pvars + 0x2C) <= 0.0f) {
+            *(f32 *)(pvars + 0x28) = 0.0f;
+            func_L01_004450F0(moby, 1, -1);
         }
-        func_L07_003D9330(self);
+        func_L07_003D9330(moby);
         break;
     }
 }
@@ -168,43 +174,45 @@ extern void func_003C7C38(void *);
 extern void func_L07_003D9218(s32);
 extern void func_L07_003D9260(s32);
 
-void func_L07_003D90A8(s32 arg0) {
-    u8 *obj = (u8 *)arg0;
-    u8 *vars;
-    u8 *out;
-    u8 **slot;
-    u8 *row;
+/* On the first frame copies this moby's placement to the linked moby, spawns the two door mobys
+   (class 0x1CA1, turned opposite ways) and resets the hatch. */
+void func_L07_003D90A8(s32 moby_address) {
+    u8 *moby = (u8 *)moby_address;
+    u8 *pvars;
+    u8 *door;
+    u8 **doors;
+    u8 *linked_moby;
     s32 i;
-    if (obj[0x20] == 0) {
-        vars = *(u8 **)(obj + 0x68);
-        row = (u8 *)D_L07_001DF41C + (*(s32 *)(vars + 0x30) << 8);
-        *(Quad_3D90A8 *)(row + 0x10) = *(Quad_3D90A8 *)(obj + 0x10);
-        *(Quad_3D90A8 *)(row + 0xF0) = *(Quad_3D90A8 *)(obj + 0xF0);
-        row[0x30] = obj[0x30];
-        *(u16 *)(row + 0x32) = *(u16 *)(obj + 0x32);
-        slot = (u8 **)(vars + 0x34);
+    if (moby[0x20] == 0) {
+        pvars = *(u8 **)(moby + 0x68);
+        linked_moby = (u8 *)D_L07_001DF41C + (*(s32 *)(pvars + 0x30) << 8);
+        *(Quad_3D90A8 *)(linked_moby + 0x10) = *(Quad_3D90A8 *)(moby + 0x10);
+        *(Quad_3D90A8 *)(linked_moby + 0xF0) = *(Quad_3D90A8 *)(moby + 0xF0);
+        linked_moby[0x30] = moby[0x30];
+        *(u16 *)(linked_moby + 0x32) = *(u16 *)(moby + 0x32);
+        doors = (u8 **)(pvars + 0x34);
         i = 0;
         do {
-            out = func_003C24B0(0x1CA1, 0x80);
-            if (out != 0) {
-                out[0x31] = 1;
-                *(u16 *)(out + 0x32) = *(u16 *)(obj + 0x32);
-                out[0x30] = obj[0x30];
-                *(unsigned long *)(out + 0x38) = *(unsigned long *)(obj + 0x38);
+            door = func_003C24B0(0x1CA1, 0x80);
+            if (door != 0) {
+                door[0x31] = 1;
+                *(u16 *)(door + 0x32) = *(u16 *)(moby + 0x32);
+                door[0x30] = moby[0x30];
+                *(unsigned long *)(door + 0x38) = *(unsigned long *)(moby + 0x38);
                 if (i != 0) {
-                    *(u16 *)(out + 0x34) |= 0x8000;
+                    *(u16 *)(door + 0x34) |= 0x8000;
                 }
-                *(Quad_3D90A8 *)(out + 0x10) = *(Quad_3D90A8 *)(obj + 0x10);
-                *(f32 *)(out + 0x14) -= 7.07f;
-                *(f32 *)(out + 0xF8) = (f32)i * 3.1415927f;
-                func_003C7C38(out);
+                *(Quad_3D90A8 *)(door + 0x10) = *(Quad_3D90A8 *)(moby + 0x10);
+                *(f32 *)(door + 0x14) -= 7.07f;
+                *(f32 *)(door + 0xF8) = (f32)i * 3.1415927f;
+                func_003C7C38(door);
             }
-            slot[i] = out;
+            doors[i] = door;
             i++;
         } while (i < 2);
-        *(void (**)(s32))(vars + 4) = func_L07_003D9218;
-        *(void (**)(s32))(vars + 8) = func_L07_003D9260;
-        func_L07_003D9218(arg0);
+        *(void (**)(s32))(pvars + 4) = func_L07_003D9218;
+        *(void (**)(s32))(pvars + 8) = func_L07_003D9260;
+        func_L07_003D9218(moby_address);
     }
 }
 /* localdecomp:end func_L07_003D90A8 */
@@ -214,13 +222,14 @@ extern void func_L01_004450F0(s32 a0, s32 a1, s32 a2);
 extern void func_L07_003D9298(s32 a0);
 extern void func_L07_003D9330(s32 a0);
 
-void func_L07_003D9218(s32 a0) {
-    s32 *p = *(s32 **)(a0 + 0x68);
-    p[11] = 0;
-    p[10] = 0;
-    func_L07_003D9298(a0);
-    func_L07_003D9330(a0);
-    func_L01_004450F0(a0, 1, -1);
+/* Resets the hatch: doors closed, platform home, state 1. */
+void func_L07_003D9218(s32 moby) {
+    s32 *pvars = *(s32 **)(moby + 0x68);
+    pvars[11] = 0;
+    pvars[10] = 0;
+    func_L07_003D9298(moby);
+    func_L07_003D9330(moby);
+    func_L01_004450F0(moby, 1, -1);
 }
 /* localdecomp:end func_L07_003D9218 */
 
@@ -228,9 +237,10 @@ void func_L07_003D9218(s32 a0) {
 void func_L01_004450F0(s32, s32, s32);
 void func_L07_003D93F0();
 
-void func_L07_003D9260(s32 arg0) {
+/* Triggers the hatch: spawns its enemies and starts the doors opening (state 4). */
+void func_L07_003D9260(s32 moby) {
     func_L07_003D93F0();
-    func_L01_004450F0(arg0, 4, -1);
+    func_L01_004450F0(moby, 4, -1);
 }
 /* localdecomp:end func_L07_003D9260 */
 
@@ -238,24 +248,25 @@ void func_L07_003D9260(s32 arg0) {
 extern f32 func_003C3BE8(f32, f32, f32);
 extern void func_003C7C38(void *);
 
-void func_L07_003D9298(s32 a0) {
-    s32 *e = *(s32 **)(a0 + 0x68);
-    s32 *p = (s32 *)((u8 *)e + 0x34);
-    f32 d = func_003C3BE8(0.0f, 8.0f, *(f32 *)((u8 *)e + 0x2C));
+/* Slides the two doors apart along x by up to 8 units, according to how far open the hatch is. */
+void func_L07_003D9298(s32 moby) {
+    s32 *pvars = *(s32 **)(moby + 0x68);
+    s32 *door_slot = (s32 *)((u8 *)pvars + 0x34);
+    f32 slide = func_003C3BE8(0.0f, 8.0f, *(f32 *)((u8 *)pvars + 0x2C));
     s32 i = 0;
 
     do {
-        f32 f = *(f32 *)((u8 *)a0 + 0x10);
-        s32 *v = (s32 *)*p;
+        f32 x = *(f32 *)((u8 *)moby + 0x10);
+        s32 *door = (s32 *)*door_slot;
         if (i == 0) {
-            f = f - d;
+            x = x - slide;
         } else {
-            f = f + d;
+            x = x + slide;
         }
-        *(f32 *)((u8 *)v + 0x10) = f;
+        *(f32 *)((u8 *)door + 0x10) = x;
         i++;
-        func_003C7C38((void *)*p);
-        p++;
+        func_003C7C38((void *)*door_slot);
+        door_slot++;
     } while (i < 2);
 }
 /* localdecomp:end func_L07_003D9298 */
@@ -264,25 +275,27 @@ void func_L07_003D9298(s32 a0) {
 extern f32 func_003C3BE8(f32, f32, f32);
 
 
-void func_L07_003D9330(s32 a0) {
-    u8 *e = *(u8 **)(a0 + 0x68);
-    f32 t = *(f32 *)(e + 0x28);
-    f32 one;
-    f32 rest;
-    S_3D9330 *g;
-    s32 idx;
+/* Places the linked platform from the travel value: the first unit moves it up to 15.01 along y,
+   the second lowers it by up to 3. */
+void func_L07_003D9330(s32 moby) {
+    u8 *pvars = *(u8 **)(moby + 0x68);
+    f32 t = *(f32 *)(pvars + 0x28);
+    f32 slide;
+    f32 lower;
+    S_3D9330 *platform;
+    s32 platform_index;
 
     if (1.0f < t) {
-        one = 1.0f;
-        rest = t - 1.0f;
+        slide = 1.0f;
+        lower = t - 1.0f;
     } else {
-        one = t;
-        rest = 0.0f;
+        slide = t;
+        lower = 0.0f;
     }
-    idx = *(s32 *)(e + 0x30);
-    g = &D_L07_001DF41C[idx];
-    g->f14 = *(f32 *)(a0 + 0x14) - func_003C3BE8(0.0f, 15.01f, one);
-    g->f18 = *(f32 *)(a0 + 0x18) - func_003C3BE8(0.0f, 3.0f, rest);
+    platform_index = *(s32 *)(pvars + 0x30);
+    platform = &D_L07_001DF41C[platform_index];
+    platform->f14 = *(f32 *)(moby + 0x14) - func_003C3BE8(0.0f, 15.01f, slide);
+    platform->f18 = *(f32 *)(moby + 0x18) - func_003C3BE8(0.0f, 3.0f, lower);
 }
 /* localdecomp:end func_L07_003D9330 */
 
@@ -293,30 +306,32 @@ extern void func_L07_003A2380(s32, s32, s32, s32);
 extern u8 *func_L07_00333CF8(void *, s32);
 extern void func_L07_003D9548(void *, void *, s32, s32, f32);
 
-void func_L07_003D93F0(u8 *obj) {
-    u8 *sub = *(u8 **)(obj + 0x68);
+/* Spawns what the hatch has been asked for, one enemy in the middle or two side by side, queuing
+   a voice line the first time, then clears the request bytes. */
+void func_L07_003D93F0(u8 *moby) {
+    u8 *pvars = *(u8 **)(moby + 0x68);
     s32 i;
     s32 j;
     u8 *p;
 
     for (i = 1; i >= 0; i--) {
-        *(s32 *)(sub + 0x20 + i * 4) = 0;
+        *(s32 *)(pvars + 0x20 + i * 4) = 0;
     }
-    if (sub[0x13] != 0) {
+    if (pvars[0x13] != 0) {
         if (D_00142764[0] == 0) {
-            func_L07_003A2380(0x1C, *(s32 *)sub, 0, 0x64);
+            func_L07_003A2380(0x1C, *(s32 *)pvars, 0, 0x64);
         }
-        sub[0x3C] = 1;
-        func_L07_003D9548(obj, func_L07_00333CF8(*(void **)sub, 0), sub[0x3C], 0, 0.0f);
-    } else if (*(u16 *)(sub + 0x14) != 0) {
+        pvars[0x3C] = 1;
+        func_L07_003D9548(moby, func_L07_00333CF8(*(void **)pvars, 0), pvars[0x3C], 0, 0.0f);
+    } else if (*(u16 *)(pvars + 0x14) != 0) {
         if (D_00142763[0] == 0) {
-            func_L07_003A2380(0x1B, *(s32 *)sub, 0, 0x64);
+            func_L07_003A2380(0x1B, *(s32 *)pvars, 0, 0x64);
         }
-        sub[0x3C] = 1;
-        func_L07_003D9548(obj, func_L07_00333CF8(*(void **)sub, 1), sub[0x3C], 0, 1.0f);
-        func_L07_003D9548(obj, func_L07_00333CF8(*(void **)sub, 2), sub[0x3C], 1, -1.0f);
+        pvars[0x3C] = 1;
+        func_L07_003D9548(moby, func_L07_00333CF8(*(void **)pvars, 1), pvars[0x3C], 0, 1.0f);
+        func_L07_003D9548(moby, func_L07_00333CF8(*(void **)pvars, 2), pvars[0x3C], 1, -1.0f);
     }
-    p = sub + 0x15;
+    p = pvars + 0x15;
     for (j = 2; j >= 0; j--) {
         *p = 0;
         p--;
@@ -327,25 +342,27 @@ void func_L07_003D93F0(u8 *obj) {
 /* localdecomp:start func_L07_003D9548 */
 typedef unsigned int Q_003D9548 __attribute__((mode(TI)));
 typedef struct { u8 pad[0x20]; void *objects[2]; } State_003D9548;
-void func_L07_003D9548(void *arg0, void *arg1, s32 arg2, s32 arg3, f32 offset) {
+/* Places a newly taken group member at the hatch, 1.5 above it and offset sideways by 3 times
+   offset, and records it in the given pvars slot. */
+void func_L07_003D9548(void *hatch, void *member, s32 unused, s32 slot, f32 offset) {
     extern u8 *func_L07_00333918(void *);
     extern void func_L07_00333D40(void *, void *);
     extern void func_L07_00333C70(void *, void *);
-    u8 *obj = arg0;
-    u8 *other = arg1;
-    u8 *state = *(u8 **)(obj + 0x68);
-    u8 index = arg3;
-    u8 *data = func_L07_00333918(other);
-    *(s16 *)(data + 0xE) = 0x3E;
-    if (state[0x3C]) *(s16 *)(data + 0xE) = 0x91;
-    data[0x1E] = 0;
-    *(Q_003D9548 *)(other + 0x10) = *(Q_003D9548 *)(obj + 0x10);
-    *(f32 *)(other + 0x18) += 1.5f;
-    if (offset != 0.0f) *(f32 *)(other + 0x10) += offset * 3.0f;
-    func_L07_00333D40(*(void **)(data + 4), other);
-    *(f32 *)(other + 0xF8) = *(f32 *)(obj + 0xF8);
-    func_L07_00333C70(*(void **)state, other);
-    ((State_003D9548 *)state)->objects[index] = other;
+    u8 *moby = hatch;
+    u8 *spawned = member;
+    u8 *pvars = *(u8 **)(moby + 0x68);
+    u8 slot_index = slot;
+    u8 *group_block = func_L07_00333918(spawned);
+    *(s16 *)(group_block + 0xE) = 0x3E;
+    if (pvars[0x3C]) *(s16 *)(group_block + 0xE) = 0x91;
+    group_block[0x1E] = 0;
+    *(Q_003D9548 *)(spawned + 0x10) = *(Q_003D9548 *)(moby + 0x10);
+    *(f32 *)(spawned + 0x18) += 1.5f;
+    if (offset != 0.0f) *(f32 *)(spawned + 0x10) += offset * 3.0f;
+    func_L07_00333D40(*(void **)(group_block + 4), spawned);
+    *(f32 *)(spawned + 0xF8) = *(f32 *)(moby + 0xF8);
+    func_L07_00333C70(*(void **)pvars, spawned);
+    ((State_003D9548 *)pvars)->objects[slot_index] = spawned;
 }
 /* localdecomp:end func_L07_003D9548 */
 
@@ -353,24 +370,26 @@ void func_L07_003D9548(void *arg0, void *arg1, s32 arg2, s32 arg3, f32 offset) {
 extern s32 func_L07_00333AB8(void *);
 extern f32 func_L01_0040E570(void *, void *);
 
-s32 func_L07_003D9630(u8 *arg0) {
-    s32 *p;
-    u8 *a;
+/* Forgets each of the two spawned members for which func_L07_00333AB8 is true or that is within
+   22 units of the moby in pvars word 0. Returns 0 at the first one that is neither, else 1. */
+s32 func_L07_003D9630(u8 *moby) {
+    s32 *member_slot;
+    u8 *pvars;
     s32 i = 0;
 
-    a = *(u8 **)(arg0 + 0x68);
-    p = (s32 *)(a + 0x20);
+    pvars = *(u8 **)(moby + 0x68);
+    member_slot = (s32 *)(pvars + 0x20);
     do {
-        if (*p != 0) {
-            if (func_L07_00333AB8((void *)*p) == 0) {
-                if (484.0f < func_L01_0040E570((u8 *)*p + 0x10, *(u8 **)a + 0x10)) {
+        if (*member_slot != 0) {
+            if (func_L07_00333AB8((void *)*member_slot) == 0) {
+                if (484.0f < func_L01_0040E570((u8 *)*member_slot + 0x10, *(u8 **)pvars + 0x10)) {
                     return 0;
                 }
             }
-            *p = 0;
+            *member_slot = 0;
         }
         i++;
-        p++;
+        member_slot++;
     } while (i < 2);
     return 1;
 }

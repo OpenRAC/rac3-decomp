@@ -47,74 +47,77 @@ extern void func_L03_00411E60();
 extern void func_L03_00411F50();
 extern void func_L03_00411778();
 
+/* Per-frame extras for the scenes on level 3: gives the scene's mobys their color pulses and
+   draw callbacks by class, then, depending on the scene number and frame, clears a few bytes on
+   some of them and runs the particle and squash effects. */
 void func_L03_004121B8(void) {
     int i;
-    O_004121B8 *o;
+    O_004121B8 *scene_moby;
     int j;
     func_L01_00423AB8();
     for (i = 0; i < D_L03_001E6800.n; i++) {
-        o = D_L03_001E6800.list[i];
-        if (o != 0 && o->id == 0xE29) o->flags |= 0x800;
-        if (o->id == 0xD54) {
-            o->b63 = 0;
+        scene_moby = D_L03_001E6800.list[i];
+        if (scene_moby != 0 && scene_moby->id == 0xE29) scene_moby->flags |= 0x800;
+        if (scene_moby->id == 0xD54) {
+            scene_moby->b63 = 0;
             for (j = 0; D_L03_00238E70[j] != 0; j++) {
                 if (D_L03_00238E70[j]->b63 != 0) D_L03_00238E70[j]->b63 = 1;
             }
-            func_003A58C0(o, 0);
-            func_L01_004048D0(func_003A7AF8, o);
+            func_003A58C0(scene_moby, 0);
+            func_L01_004048D0(func_003A7AF8, scene_moby);
         }
-        if (o != 0) {
-            if (o->id == 0xFA0) {
-                if (o->p68 != 0)
-                    func_L01_00451DB8(o, o->p68 + 12, 0x80AAAAD2, 0x80396464, 0.07330383f);
-            } else if (o->id == 0x1DEE || o->id == 0x19BC) {
-                func_L01_00451DB8(o, D_L03_001D6AB0, 0x80505080, 0x80404038, 0.038397245f);
-            } else if (o->id == 0x1977) {
-                func_L01_00451DB8(o, &D_L03_001D6AB4, 0x8080AAAA, 0x80464646, 0.045378566f);
-            } else if (o->id == 0x1766) {
-                func_L01_00451DB8(o, &D_L03_001D6AB8, 0x80AAAAFF, 0x80646496, 0.13264504f);
-            } else if (o->id == 0x195B || o->id == 0x1B58 || o->id == 0x195C || o->id == 0x175A) {
-                func_L01_00404808(func_L01_00424168, o);
+        if (scene_moby != 0) {
+            if (scene_moby->id == 0xFA0) {
+                if (scene_moby->p68 != 0)
+                    func_L01_00451DB8(scene_moby, scene_moby->p68 + 12, 0x80AAAAD2, 0x80396464, 0.07330383f);
+            } else if (scene_moby->id == 0x1DEE || scene_moby->id == 0x19BC) {
+                func_L01_00451DB8(scene_moby, D_L03_001D6AB0, 0x80505080, 0x80404038, 0.038397245f);
+            } else if (scene_moby->id == 0x1977) {
+                func_L01_00451DB8(scene_moby, &D_L03_001D6AB4, 0x8080AAAA, 0x80464646, 0.045378566f);
+            } else if (scene_moby->id == 0x1766) {
+                func_L01_00451DB8(scene_moby, &D_L03_001D6AB8, 0x80AAAAFF, 0x80646496, 0.13264504f);
+            } else if (scene_moby->id == 0x195B || scene_moby->id == 0x1B58 || scene_moby->id == 0x195C || scene_moby->id == 0x175A) {
+                func_L01_00404808(func_L01_00424168, scene_moby);
             }
         }
     }
     if (D_001D545C == 3) {
-        G_004121B8 *g = &D_L03_001E6800;
-        O_004121B8 *t;
-        if (g->v30 == 0) {
-            g->list[2]->b6f = 0;
-            g->list[4]->b6f = 0;
-            g->list[5]->b6f = 0;
-            g->list[3]->b63 = 0;
-            if (g->v34 < 0xC0) func_L03_00411BD0(3);
-        } else if (g->v30 == 0xB) {
-            func_L03_00411C40(g->list[4], 0x96, 0x40400000, 0x40404040);
-            func_L03_00411C40(g->list[5], 0xC8, 0x40400000, 0x40404040);
-            func_L03_00411E60(g->list[4], 0xD56, 0xD5C);
-            func_L03_00411E60(g->list[5], 0xD56, 0xD5C);
-        } else if (g->v30 == 0xC) {
-            if (g->v34 >= 0) {
-                t = g->list[5];
-                if (t != 0) {
-                    func_L03_00411F50(t, 0);
-                    func_L03_00411F50(t, 1);
+        G_004121B8 *scene = &D_L03_001E6800;
+        O_004121B8 *actor;
+        if (scene->v30 == 0) {
+            scene->list[2]->b6f = 0;
+            scene->list[4]->b6f = 0;
+            scene->list[5]->b6f = 0;
+            scene->list[3]->b63 = 0;
+            if (scene->v34 < 0xC0) func_L03_00411BD0(3);
+        } else if (scene->v30 == 0xB) {
+            func_L03_00411C40(scene->list[4], 0x96, 0x40400000, 0x40404040);
+            func_L03_00411C40(scene->list[5], 0xC8, 0x40400000, 0x40404040);
+            func_L03_00411E60(scene->list[4], 0xD56, 0xD5C);
+            func_L03_00411E60(scene->list[5], 0xD56, 0xD5C);
+        } else if (scene->v30 == 0xC) {
+            if (scene->v34 >= 0) {
+                actor = scene->list[5];
+                if (actor != 0) {
+                    func_L03_00411F50(actor, 0);
+                    func_L03_00411F50(actor, 1);
                 }
             }
-        } else if (g->v30 == 0xD) {
-            if (g->v34 < 0x167) {
-                t = g->list[5];
-                if (t != 0) {
-                    func_L03_00411F50(t, 0);
-                    func_L03_00411F50(t, 1);
+        } else if (scene->v30 == 0xD) {
+            if (scene->v34 < 0x167) {
+                actor = scene->list[5];
+                if (actor != 0) {
+                    func_L03_00411F50(actor, 0);
+                    func_L03_00411F50(actor, 1);
                 }
             }
-        } else if (g->v30 == 0x11) {
+        } else if (scene->v30 == 0x11) {
             func_L03_00411778(0xCAD, 0xD09);
-            if (g->v34 >= 0x7D0) {
-                t = g->list[7];
-                if (t != 0) {
-                    func_L03_00411F50(t, 0);
-                    func_L03_00411F50(t, 1);
+            if (scene->v34 >= 0x7D0) {
+                actor = scene->list[7];
+                if (actor != 0) {
+                    func_L03_00411F50(actor, 0);
+                    func_L03_00411F50(actor, 1);
                 }
             }
         }

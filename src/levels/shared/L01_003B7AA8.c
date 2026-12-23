@@ -54,60 +54,62 @@ extern u8 D_001BBC40[];
 extern s32 D_001D545C_003B7AA8;
 extern s32 func_L01_00326DD0(s32, s32);
 
-s32 func_L01_003B7AA8(u8 *a0, u8 *s) {
-    s32 n;
-    s32 c;
-    s32 r;
-    s32 t;
-    s32 lim;
-    s32 d;
-    if (*(s32 *)(s + 0x110) != -1 && !(D_001BBC40[*(s32 *)(s + 0x110) + D_001D545C_003B7AA8 * 16] & 0x80)) {
+/* Returns how many enemies the spawner should spawn now, or 0: it checks its progress flags, the
+   live limit, the wave size, free pool mobys and the remaining budget. */
+s32 func_L01_003B7AA8(u8 *self, u8 *spawner) {
+    s32 max_alive;
+    s32 alive;
+    s32 count;
+    s32 free_count;
+    s32 wave_size;
+    s32 remaining;
+    if (*(s32 *)(spawner + 0x110) != -1 && !(D_001BBC40[*(s32 *)(spawner + 0x110) + D_001D545C_003B7AA8 * 16] & 0x80)) {
         return 0;
     }
-    if (*(s32 *)(s + 0x114) != -1 && (D_001BBC40[*(s32 *)(s + 0x114) + D_001D545C_003B7AA8 * 16] & 0x80)) {
+    if (*(s32 *)(spawner + 0x114) != -1 && (D_001BBC40[*(s32 *)(spawner + 0x114) + D_001D545C_003B7AA8 * 16] & 0x80)) {
         return 0;
     }
-    n = *(s32 *)(s + 0x18);
-    if (n <= 0) {
+    max_alive = *(s32 *)(spawner + 0x18);
+    if (max_alive <= 0) {
         return 0;
     }
-    if (*(s32 *)(s + 0x30) == 0) {
+    if (*(s32 *)(spawner + 0x30) == 0) {
         return 0;
     }
-    if (*(s32 *)(s + 0x88) != 0 && *(s32 *)(s + 0x8C) >= *(s32 *)(s + 0x88)) {
+    if (*(s32 *)(spawner + 0x88) != 0 && *(s32 *)(spawner + 0x8C) >= *(s32 *)(spawner + 0x88)) {
         return 0;
     }
-    c = *(s32 *)(s + 0xC0) - *(s32 *)(s + 0xC4);
-    if (c >= n) {
+    alive = *(s32 *)(spawner + 0xC0) - *(s32 *)(spawner + 0xC4);
+    if (alive >= max_alive) {
         return 0;
     }
-    r = n - c;
-    if (r < *(s32 *)(s + 0x1C)) {
+    count = max_alive - alive;
+    if (count < *(s32 *)(spawner + 0x1C)) {
         return 0;
     }
-    t = func_L01_00326DD0(*(s32 *)s, r);
-    if (t < r) {
-        r = t;
+    free_count = func_L01_00326DD0(*(s32 *)spawner, count);
+    if (free_count < count) {
+        count = free_count;
     }
-    if (r == 0) {
+    if (count == 0) {
         return 0;
     }
-    lim = *(s32 *)(s + 0x1C);
-    if (lim < r) {
-        r = lim;
+    wave_size = *(s32 *)(spawner + 0x1C);
+    if (wave_size < count) {
+        count = wave_size;
     }
-    if (*(s32 *)(s + 0x30) > 0) {
-        d = *(s32 *)(s + 0xBC) - *(s32 *)(s + 0xC0);
-        if (d <= 0) {
+    if (*(s32 *)(spawner + 0x30) > 0) {
+        remaining = *(s32 *)(spawner + 0xBC) - *(s32 *)(spawner + 0xC0);
+        if (remaining <= 0) {
             return 0;
         }
-        if (d < r) {
-            r = d;
+        if (remaining < count) {
+            count = remaining;
         }
-        if (r < lim) {
+        if (count < wave_size) {
             return 0;
         }
     }
-    return r;
+    return count;
 }
 /* localdecomp:end func_L01_003B7AA8 */

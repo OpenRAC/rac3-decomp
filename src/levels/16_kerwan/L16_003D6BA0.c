@@ -12,14 +12,16 @@ extern f32 func_0038CEA8(void *);
 extern void func_0038CF68(void *, void *, f32);
 extern f32 func_0038CE68(void *, void *);
 
-void func_L16_003D6BA0(u8 *self, s32 unused, vu0_v4 *pos, f32 *outA, f32 *outB) {
-    vu0_v4 p = *pos;
-    vu0_v4 d;
-    vec_sub_ab(&d, self + 0x10, &p);
-    if (D_L16_001DEC98 < func_0038CEA8(&d)) {
-        func_0038CF68(&d, &d, D_L16_001DEC98);
+/* Takes the offset from a point to the moby, capped in length, and writes its scaled components
+   along the moby's left (+0xD0) and forward (+0xC0) axes. */
+void func_L16_003D6BA0(u8 *moby, s32 unused, vu0_v4 *point, f32 *out_left, f32 *out_forward) {
+    vu0_v4 p = *point;
+    vu0_v4 offset;
+    vec_sub_ab(&offset, moby + 0x10, &p);
+    if (D_L16_001DEC98 < func_0038CEA8(&offset)) {
+        func_0038CF68(&offset, &offset, D_L16_001DEC98);
     }
-    *outA = func_0038CE68(&d, self + 0xD0) * D_L16_001DEC9C;
-    *outB = func_0038CE68(&d, self + 0xC0) * D_L16_001DECA0;
+    *out_left = func_0038CE68(&offset, moby + 0xD0) * D_L16_001DEC9C;
+    *out_forward = func_0038CE68(&offset, moby + 0xC0) * D_L16_001DECA0;
 }
 /* localdecomp:end func_L16_003D6BA0 */

@@ -126,63 +126,65 @@ extern void func_L01_004BA940(s32 i, s32 type);
 extern void func_L01_004BF660(void);
 extern s32 func_L01_004BB0F0(s32 a0);
 
-void func_L01_004BAA20(s32 a0) {
-    s32 flag;
-    s32 type;
+/* Rebuilds the vendor's list: ammo rows for items short of ammo, a special row, then weapons not
+   yet owned and, in challenge mode, upgrades. The cursor stays on the previously selected item. */
+void func_L01_004BAA20(s32 remote_ammo_only) {
+    s32 ammo_only;
+    s32 selected_item;
     s32 i;
-    s32 id;
-    u32 e;
-    u32 hi;
+    s32 item;
+    u32 stock_entry;
+    u32 owned;
 
-    flag = 1;
+    ammo_only = 1;
     if (((Menu_004BAA20 *)D_L01_002446C0)->f5C == 0) {
-        flag = a0;
+        ammo_only = remote_ammo_only;
     }
     ((Menu_004BAA20 *)D_L01_002446C0)->count = 0;
-    type = ((Menu_004BAA20 *)D_L01_002446C0)->e[((Menu_004BAA20 *)D_L01_002446C0)->cur].type;
+    selected_item = ((Menu_004BAA20 *)D_L01_002446C0)->e[((Menu_004BAA20 *)D_L01_002446C0)->cur].type;
     if (func_L01_0041A4F0() != 0) {
         func_L01_004BA990();
     }
     if (((Menu_004BAA20 *)D_L01_002446C0)->f744 == 0) {
         for (i = 0; i < 32; i++) {
-            e = D_001D54D8[i];
-            if ((u16)e == 0xFFFF) {
+            stock_entry = D_001D54D8[i];
+            if ((u16)stock_entry == 0xFFFF) {
                 continue;
             }
-            hi = (u16)e >> 15;
-            id = e & 0x3FFF;
-            if (!hi) {
+            owned = (u16)stock_entry >> 15;
+            item = stock_entry & 0x3FFF;
+            if (!owned) {
                 continue;
             }
-            if (((Ent_004BAA20 *)D_L01_002C5600)[D_001425C0[id]].h84 == 0) {
+            if (((Ent_004BAA20 *)D_L01_002C5600)[D_001425C0[item]].h84 == 0) {
                 continue;
             }
-            if (D_001427F0[id] >= ((Ent_004BAA20 *)D_L01_002C5600)[D_001425C0[id]].h8A) {
+            if (D_001427F0[item] >= ((Ent_004BAA20 *)D_L01_002C5600)[D_001425C0[item]].h8A) {
                 continue;
             }
-            if (((Menu_004BAA20 *)D_L01_002446C0)->f5C != 0 && (id == 16 || id == 17 || id == 19 || id == 21 || id == 22)) {
+            if (((Menu_004BAA20 *)D_L01_002446C0)->f5C != 0 && (item == 16 || item == 17 || item == 19 || item == 21 || item == 22)) {
                 continue;
             }
-            func_L01_004BA8F8(((Menu_004BAA20 *)D_L01_002446C0)->count, id, 1, 0);
+            func_L01_004BA8F8(((Menu_004BAA20 *)D_L01_002446C0)->count, item, 1, 0);
             ((Menu_004BAA20 *)D_L01_002446C0)->count++;
         }
         func_L01_004BA940(((Menu_004BAA20 *)D_L01_002446C0)->count, 0);
         ((Menu_004BAA20 *)D_L01_002446C0)->count++;
         for (i = 0; i < 32; i++) {
-            e = D_001D54D8[i];
-            if ((u16)e == 0xFFFF) {
+            stock_entry = D_001D54D8[i];
+            if ((u16)stock_entry == 0xFFFF) {
                 continue;
             }
-            hi = (u16)e >> 15;
-            id = e & 0x3FFF;
-            if (!hi && flag == 0 && !(e & 0x4000)
-                && (!(id == 16 || id == 17 || id == 19 || id == 21 || id == 22)
-                    || (func_L01_0041A4F0() != 0 && ((Ent_004BAA20 *)D_L01_002C5600)[D_001425C0[id]].b1 != 4))) {
-                func_L01_004BA8F8(((Menu_004BAA20 *)D_L01_002446C0)->count, id, 0, 0);
+            owned = (u16)stock_entry >> 15;
+            item = stock_entry & 0x3FFF;
+            if (!owned && ammo_only == 0 && !(stock_entry & 0x4000)
+                && (!(item == 16 || item == 17 || item == 19 || item == 21 || item == 22)
+                    || (func_L01_0041A4F0() != 0 && ((Ent_004BAA20 *)D_L01_002C5600)[D_001425C0[item]].b1 != 4))) {
+                func_L01_004BA8F8(((Menu_004BAA20 *)D_L01_002446C0)->count, item, 0, 0);
                 ((Menu_004BAA20 *)D_L01_002446C0)->count++;
-            } else if (flag == 0 && (D_001D54D8[i] & 0x8000) && func_L01_0041A4F0() != 0
-                       && ((Ent_004BAA20 *)D_L01_002C5600)[D_001425C0[id]].b1 == 4 && id != 151) {
-                func_L01_004BA8F8(((Menu_004BAA20 *)D_L01_002446C0)->count, id, 0, 1);
+            } else if (ammo_only == 0 && (D_001D54D8[i] & 0x8000) && func_L01_0041A4F0() != 0
+                       && ((Ent_004BAA20 *)D_L01_002C5600)[D_001425C0[item]].b1 == 4 && item != 151) {
+                func_L01_004BA8F8(((Menu_004BAA20 *)D_L01_002446C0)->count, item, 0, 1);
                 ((Menu_004BAA20 *)D_L01_002446C0)->count++;
             }
         }
@@ -191,9 +193,9 @@ void func_L01_004BAA20(s32 a0) {
             if (D_001D54D8[i] == 0xFFFF) {
                 continue;
             }
-            id = D_001D54D8[i] & 0x3FFF;
-            if (id == 16 || id == 17 || id == 19 || id == 21 || id == 22) {
-                func_L01_004BA8F8(((Menu_004BAA20 *)D_L01_002446C0)->count, id, D_00142CA0[id] != 0, 0);
+            item = D_001D54D8[i] & 0x3FFF;
+            if (item == 16 || item == 17 || item == 19 || item == 21 || item == 22) {
+                func_L01_004BA8F8(((Menu_004BAA20 *)D_L01_002446C0)->count, item, D_00142CA0[item] != 0, 0);
                 ((Menu_004BAA20 *)D_L01_002446C0)->count++;
             }
         }
@@ -205,7 +207,7 @@ void func_L01_004BAA20(s32 a0) {
         ((Menu_004BAA20 *)D_L01_002446C0)->count++;
     }
     for (i = 0; i < ((Menu_004BAA20 *)D_L01_002446C0)->count; i++) {
-        if (((Menu_004BAA20 *)D_L01_002446C0)->e[i].type == type) {
+        if (((Menu_004BAA20 *)D_L01_002446C0)->e[i].type == selected_item) {
             ((Menu_004BAA20 *)D_L01_002446C0)->cur = i;
         }
     }

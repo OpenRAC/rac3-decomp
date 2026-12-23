@@ -51,117 +51,124 @@ extern void func_0038D570(void *, void *);
 extern void func_L01_00441558(s32, void *, f32);
 extern void func_0038CD28(void *, void *, s32);
 
-static __inline__ s32 hash_0062B838(u8 *p) {
+/* Reads a protected value from the first inventory pool (the copies check of a 16-bit value
+   applies). An unused handle reads as 0. */
+static __inline__ s32 hash_0062B838(u8 *handle) {
     u32 buf[2];
-    s32 r;
-    long t = *p;
-    if (t == 0) {
-        r = 0;
+    s32 result;
+    long handle_value = *handle;
+    if (handle_value == 0) {
+        result = 0;
     } else {
-        u8 *bp = (u8 *)buf;
-        s32 n = *p;
-        s32 m = n + 1;
-        s32 k = ((s32)p - n) & 7;
-        u32 x;
+        u8 *out = (u8 *)buf;
+        s32 slot = *handle;
+        s32 column = slot + 1;
+        s32 rotation = ((s32)handle - slot) & 7;
+        u32 word;
         s32 h;
         for (h = 0; h < 24; h += 3) {
-            *bp++ = D_L39_00480760[m + ((k + h) & 7) * 193];
+            *out++ = D_L39_00480760[column + ((rotation + h) & 7) * 193];
         }
-        buf[0] ^= (u32)p;
-        x = buf[1] ^ buf[0];
-        buf[1] = (x >> 16) / (((x ^ (x >> 16)) << 16) + 1);
-        r = buf[1];
+        buf[0] ^= (u32)handle;
+        word = buf[1] ^ buf[0];
+        buf[1] = (word >> 16) / (((word ^ (word >> 16)) << 16) + 1);
+        result = buf[1];
     }
-    return r;
+    return result;
 }
 
-static __inline__ s32 teamId_0062B838(Obj_0062B838 *o) {
-    s32 id = -1;
-    if (o->w474 == 2) id = o->w478;
-    return id;
+/* Returns the id of the item in the hero's hand (+0x478 while +0x474 is 2), else -1. */
+static __inline__ s32 teamId_0062B838(Obj_0062B838 *hero) {
+    s32 item = -1;
+    if (hero->w474 == 2) item = hero->w478;
+    return item;
 }
 
-static __inline__ s32 playerId_0062B838(Obj_0062B838 *o) {
-    s32 id = hash_0062B838(&o->b1A1F);
-    if (id == -1) id = teamId_0062B838(o);
-    return id;
+/* Returns the protected item id at +0x1A1F, or the item in hand when that reads -1. */
+static __inline__ s32 playerId_0062B838(Obj_0062B838 *hero) {
+    s32 item = hash_0062B838(&hero->b1A1F);
+    if (item == -1) item = teamId_0062B838(hero);
+    return item;
 }
 
-static __inline__ s32 isSpecial_0062B838(s32 id) {
-    s32 r;
-    if (id == 6 || id == 12) r = 1; else r = 0;
-    return r;
+/* Tests whether the item id is 6 or 12. */
+static __inline__ s32 isSpecial_0062B838(s32 item) {
+    s32 result;
+    if (item == 6 || item == 12) result = 1; else result = 0;
+    return result;
 }
 
-void func_L39_0062B838(Obj_0062B838 *o, Sub_0062B838 *s) {
-    s32 idx;
-    q128_0062B838 saved[3];
-    if (s == 0) {
-        s = o->sub;
+/* Builds the hero moby's joint matrices in world space and keeps three of them at +0x640 (the
+   joints depend on the item held); for items 6 and 12 it also keeps a fourth at +0x700. */
+void func_L39_0062B838(Obj_0062B838 *hero, Sub_0062B838 *moby) {
+    s32 item;
+    q128_0062B838 saved_bones[3];
+    if (moby == 0) {
+        moby = hero->sub;
     }
-    idx = o->w478;
-    if (idx != 0) {
+    item = hero->w478;
+    if (item != 0) {
         E_0062B838 *e;
-        s32 v;
-        if (func_L39_00648AE0(o, idx)) {
-            E_0062B838 *q = &D_L39_0049C890[idx];
+        s32 joint_set;
+        if (func_L39_00648AE0(hero, item)) {
+            E_0062B838 *q = &D_L39_0049C890[item];
             e = &D_L39_0049C890[q->b21];
         } else {
-            e = &D_L39_0049C890[idx];
+            e = &D_L39_0049C890[item];
         }
-        v = e->b0A;
-        if (v != D_001DA928_sda[0]) {
-            D_001DA928_sda[0] = v;
+        joint_set = e->b0A;
+        if (joint_set != D_001DA928_sda[0]) {
+            D_001DA928_sda[0] = joint_set;
             D_L39_0024CF08 = 0;
         }
     }
     if (D_L39_00246040[1] == -1) {
-        s32 n = 0x1D;
-        u8 *j = s->cls->jl->joints[n];
-        (&D_L39_0024CF08)[3] = j[j[0] + 4];
-        D_L39_00246040[1] = n;
+        s32 joint = 0x1D;
+        u8 *chain = moby->cls->jl->joints[joint];
+        (&D_L39_0024CF08)[3] = chain[chain[0] + 4];
+        D_L39_00246040[1] = joint;
     }
     if (D_L39_0024CF08 == 0) {
-        u8 **joints = s->cls->jl->joints;
-        s32 n;
-        for (n = 0; n < 3; n++) {
-            u8 *j = joints[D_001DA928_sda[n]];
-            (&D_L39_0024CF08)[n] = j[j[0] + 4];
+        u8 **chains = moby->cls->jl->joints;
+        s32 joint;
+        for (joint = 0; joint < 3; joint++) {
+            u8 *chain = chains[D_001DA928_sda[joint]];
+            (&D_L39_0024CF08)[joint] = chain[chain[0] + 4];
         }
     }
-    saved[0] = o->qA40;
-    saved[1] = o->qAF0;
-    saved[2] = o->qF10;
-    func_L01_0040E388(&o->qA40);
-    func_L01_0040E388(&o->qAF0);
-    func_L01_0040E388(&o->qF10);
-    func_L01_00440AD8(s);
-    if (o->w4C4 != 0 || (o->w474 == 0 && isSpecial_0062B838(playerId_0062B838(o))) ||
-        isSpecial_0062B838(teamId_0062B838(o))) {
+    saved_bones[0] = hero->qA40;
+    saved_bones[1] = hero->qAF0;
+    saved_bones[2] = hero->qF10;
+    func_L01_0040E388(&hero->qA40);
+    func_L01_0040E388(&hero->qAF0);
+    func_L01_0040E388(&hero->qF10);
+    func_L01_00440AD8(moby);
+    if (hero->w4C4 != 0 || (hero->w474 == 0 && isSpecial_0062B838(playerId_0062B838(hero))) ||
+        isSpecial_0062B838(teamId_0062B838(hero))) {
         func_L01_00441740(D_L39_002FA500, (void *)0x70000000, 0x50);
     }
-    o->qA40 = saved[0];
-    o->qAF0 = saved[1];
-    o->qF10 = saved[2];
+    hero->qA40 = saved_bones[0];
+    hero->qAF0 = saved_bones[1];
+    hero->qF10 = saved_bones[2];
     {
-    u8 world[0x40] __attribute__((aligned(16)));
+    u8 world_matrix[0x40] __attribute__((aligned(16)));
     s32 i;
-    func_0038D570(world, s->rot);
-    *(q128_0062B838 *)(world + 0x30) = s->pos;
-    func_L01_00441558(s->cls->jointCount, world, s->scale * 0.0009765625f);
+    func_0038D570(world_matrix, moby->rot);
+    *(q128_0062B838 *)(world_matrix + 0x30) = moby->pos;
+    func_L01_00441558(moby->cls->jointCount, world_matrix, moby->scale * 0.0009765625f);
     for (i = 0; i < 3; i++) {
         if ((&D_L39_0024CF08)[i] == 0) {
-            o->q18F0 = *(q128_0062B838 *)(o->m640 + 0x30 + 0x40 * i);
+            hero->q18F0 = *(q128_0062B838 *)(hero->m640 + 0x30 + 0x40 * i);
         }
-        func_0038CD28(o->m640 + 0x40 * i, (u8 *)0x70000000 + ((&D_L39_0024CF08)[i] << 6), 0x40);
+        func_0038CD28(hero->m640 + 0x40 * i, (u8 *)0x70000000 + ((&D_L39_0024CF08)[i] << 6), 0x40);
     }
     }
     {
-        if (isSpecial_0062B838(teamId_0062B838(o))) {
-            o->q18F0 = *(q128_0062B838 *)((u8 *)o + 0x730);
-            func_0038CD28((u8 *)o + 0x700, (u8 *)0x70000000 + ((&D_L39_0024CF08)[3] << 6), 0x40);
+        if (isSpecial_0062B838(teamId_0062B838(hero))) {
+            hero->q18F0 = *(q128_0062B838 *)((u8 *)hero + 0x730);
+            func_0038CD28((u8 *)hero + 0x700, (u8 *)0x70000000 + ((&D_L39_0024CF08)[3] << 6), 0x40);
         } else {
-            qzero(&o->q18F0);
+            qzero(&hero->q18F0);
         }
     }
 }

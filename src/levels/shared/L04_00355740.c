@@ -30,111 +30,114 @@ extern f32 func_00382538(void);
 extern void func_003D9508(void *, s32, u32, s32, f32, f32, f32);
 extern vu0_v4 D_L04_001E27C0;
 
-void func_L04_00355740(void *unused, u32 c0, u32 c1, u8 *o) {
-    Q_355740 q;
-    vu0_v4 a;
-    vu0_v4 b;
-    vu0_v4 c;
-    vu0_v4 d;
-    vu0_v4 f;
-    u8 *t;
+/* Draws an energy bolt's streak: a scrolling quad behind the head, two colored quads with the
+   given colors, a narrower one trailing and a glow billboard. The streak is at most 4 units
+   long. The first parameter is not used. */
+void func_L04_00355740(void *unused, u32 color_head, u32 color_tail, u8 *moby) {
+    Q_355740 quad;
+    vu0_v4 back;
+    vu0_v4 from_camera;
+    vu0_v4 tail;
+    vu0_v4 far_end;
+    vu0_v4 side;
+    u8 *pvars;
     s32 i;
 
-    t = *(u8 **)(o + 0x68);
-    func_L01_0040D198((u8 *)&q);
-    func_003D93B0(&q, 0x2F, 0, 0x80);
-    q.col[1] = -1;
-    q.col[3] = 0x40FFFFFF;
-    q.col[2] = 0x40FFFFFF;
-    q.col[0] = -1;
-    q.uv[0].u = 0.0f;
-    q.uv[0].v = 0.0f;
-    q.uv[1].u = 0.0f;
-    q.uv[1].v = 1.0f;
-    q.uv[2].u = 1.0f;
-    q.uv[2].v = 0.0f;
-    q.uv[3].u = 1.0f;
-    q.uv[3].v = 1.0f;
+    pvars = *(u8 **)(moby + 0x68);
+    func_L01_0040D198((u8 *)&quad);
+    func_003D93B0(&quad, 0x2F, 0, 0x80);
+    quad.col[1] = -1;
+    quad.col[3] = 0x40FFFFFF;
+    quad.col[2] = 0x40FFFFFF;
+    quad.col[0] = -1;
+    quad.uv[0].u = 0.0f;
+    quad.uv[0].v = 0.0f;
+    quad.uv[1].u = 0.0f;
+    quad.uv[1].v = 1.0f;
+    quad.uv[2].u = 1.0f;
+    quad.uv[2].v = 0.0f;
+    quad.uv[3].u = 1.0f;
+    quad.uv[3].v = 1.0f;
     for (i = 0; i < 4; i++) {
-        q.uv[i].u -= *(f32 *)(t + 0x28);
-        if (q.uv[i].u <= 7.0f) {
-            q.uv[i].u += 7.0f;
+        quad.uv[i].u -= *(f32 *)(pvars + 0x28);
+        if (quad.uv[i].u <= 7.0f) {
+            quad.uv[i].u += 7.0f;
         }
     }
-    *(f32 *)(t + 0x28) += 0.1f;
-    if (4.0f <= *(f32 *)(t + 0x28)) {
-        *(f32 *)(t + 0x28) -= 4.0f;
+    *(f32 *)(pvars + 0x28) += 0.1f;
+    if (4.0f <= *(f32 *)(pvars + 0x28)) {
+        *(f32 *)(pvars + 0x28) -= 4.0f;
     }
-    func_0038CF68(&a, t, -0.17f);
-    vec_add_ba(&a, o + 0x10, &a);
-    vec_sub_ab(&b, o + 0x10, &D_L04_001E27C0);
-    if (t[0x34] != 0 && *(f32 *)(t + 0x38) < 4.0f) {
-        func_0038CF68(&c, t, -*(f32 *)(t + 0x38));
+    func_0038CF68(&back, pvars, -0.17f);
+    vec_add_ba(&back, moby + 0x10, &back);
+    vec_sub_ab(&from_camera, moby + 0x10, &D_L04_001E27C0);
+    if (pvars[0x34] != 0 && *(f32 *)(pvars + 0x38) < 4.0f) {
+        func_0038CF68(&tail, pvars, -*(f32 *)(pvars + 0x38));
     } else {
-        func_0038CF68(&c, t, -4.0f);
+        func_0038CF68(&tail, pvars, -4.0f);
     }
-    vec_add_ba(&d, &a, &c);
-    func_0038CE90(&f, &b, &c);
-    func_0038CF68(&f, &f, 0.1f);
-    vec_add_ba(&q.v[0], o + 0x10, &f);
-    vec_sub_ab(&q.v[1], o + 0x10, &f);
-    vec_add_ba(&q.v[2], &d, &f);
-    vec_sub_ab(&q.v[3], &d, &f);
-    func_003D2DA0(&q, 0, 0);
-    q.col[0] = q.col[2];
-    q.col[1] = q.col[3];
-    q.col[3] = 0x801010;
-    q.col[2] = 0x801010;
-    *(vu0_q *)&q.v[0] = *(vu0_q *)&q.v[2];
-    *(vu0_q *)&q.v[1] = *(vu0_q *)&q.v[3];
-    vec_add_ba(&q.v[2], &q.v[2], &c);
-    vec_add_ab(&q.v[3], &q.v[3], &c);
-    func_003D2DA0(&q, 0, 0);
-    func_003D93B0(&q, 0x29, 1, 0x80);
-    q.col[1] = c0;
-    q.col[0] = c0;
-    q.col[3] = c1;
-    q.col[2] = c1;
-    q.uv[0].u = 0.0f;
-    q.uv[0].v = 0.0f;
-    q.uv[1].u = 0.0f;
-    q.uv[1].v = 1.0f;
-    q.uv[2].u = 1.0f;
-    q.uv[2].v = 0.0f;
-    q.uv[3].u = 1.0f;
-    q.uv[3].v = 1.0f;
-    func_0038CF68(&f, &f, 0.2f);
-    vec_add_ab(&q.v[0], o + 0x10, &f);
-    vec_sub_ab(&q.v[1], o + 0x10, &f);
-    vec_add_ab(&d, o + 0x10, &c);
-    vec_add_ba(&d, &d, &c);
-    vec_add_ab(&q.v[2], &d, &f);
-    vec_sub_ab(&q.v[3], &d, &f);
-    func_003D2DA0(&q, 0, 0);
-    q.col[1] = c0;
-    q.col[3] = c1;
-    q.col[0] = c0;
-    q.col[2] = c1;
-    func_0038CF68(&f, &f, 0.4f);
-    func_0038CF68(&a, t, -0.1f);
+    vec_add_ba(&far_end, &back, &tail);
+    func_0038CE90(&side, &from_camera, &tail);
+    func_0038CF68(&side, &side, 0.1f);
+    vec_add_ba(&quad.v[0], moby + 0x10, &side);
+    vec_sub_ab(&quad.v[1], moby + 0x10, &side);
+    vec_add_ba(&quad.v[2], &far_end, &side);
+    vec_sub_ab(&quad.v[3], &far_end, &side);
+    func_003D2DA0(&quad, 0, 0);
+    quad.col[0] = quad.col[2];
+    quad.col[1] = quad.col[3];
+    quad.col[3] = 0x801010;
+    quad.col[2] = 0x801010;
+    *(vu0_q *)&quad.v[0] = *(vu0_q *)&quad.v[2];
+    *(vu0_q *)&quad.v[1] = *(vu0_q *)&quad.v[3];
+    vec_add_ba(&quad.v[2], &quad.v[2], &tail);
+    vec_add_ab(&quad.v[3], &quad.v[3], &tail);
+    func_003D2DA0(&quad, 0, 0);
+    func_003D93B0(&quad, 0x29, 1, 0x80);
+    quad.col[1] = color_head;
+    quad.col[0] = color_head;
+    quad.col[3] = color_tail;
+    quad.col[2] = color_tail;
+    quad.uv[0].u = 0.0f;
+    quad.uv[0].v = 0.0f;
+    quad.uv[1].u = 0.0f;
+    quad.uv[1].v = 1.0f;
+    quad.uv[2].u = 1.0f;
+    quad.uv[2].v = 0.0f;
+    quad.uv[3].u = 1.0f;
+    quad.uv[3].v = 1.0f;
+    func_0038CF68(&side, &side, 0.2f);
+    vec_add_ab(&quad.v[0], moby + 0x10, &side);
+    vec_sub_ab(&quad.v[1], moby + 0x10, &side);
+    vec_add_ab(&far_end, moby + 0x10, &tail);
+    vec_add_ba(&far_end, &far_end, &tail);
+    vec_add_ab(&quad.v[2], &far_end, &side);
+    vec_sub_ab(&quad.v[3], &far_end, &side);
+    func_003D2DA0(&quad, 0, 0);
+    quad.col[1] = color_head;
+    quad.col[3] = color_tail;
+    quad.col[0] = color_head;
+    quad.col[2] = color_tail;
+    func_0038CF68(&side, &side, 0.4f);
+    func_0038CF68(&back, pvars, -0.1f);
     {
         vu0_q x, y, r;
-        __asm__("lqc2 %0, %1" : "=j"(y) : "m"(a));
-        __asm__("lqc2 %0, %1" : "=j"(x) : "m"(*(vu0_v4 *)(o + 0x10)));
+        __asm__("lqc2 %0, %1" : "=j"(y) : "m"(back));
+        __asm__("lqc2 %0, %1" : "=j"(x) : "m"(*(vu0_v4 *)(moby + 0x10)));
         __asm__("vadd.xyz %0, %1, %2" : "=j"(x) : "j"(x), "j"(y));
-        __asm__("sqc2 %1, %0" : "=m"(a) : "j"(x));
-        __asm__("lqc2 %0, %1" : "=j"(r) : "m"(f));
-        __asm__("lqc2 %0, %1" : "=j"(y) : "m"(a));
+        __asm__("sqc2 %1, %0" : "=m"(back) : "j"(x));
+        __asm__("lqc2 %0, %1" : "=j"(r) : "m"(side));
+        __asm__("lqc2 %0, %1" : "=j"(y) : "m"(back));
         __asm__("vadd.xyz %0, %1, %2" : "=j"(y) : "j"(y), "j"(r));
-        __asm__("sqc2 %1, %0" : "=m"(q.v[0]) : "j"(y));
+        __asm__("sqc2 %1, %0" : "=m"(quad.v[0]) : "j"(y));
     }
-    vec_sub_ba(&q.v[1], &a, &f);
-    vec_add_ab(&d, &a, &c);
-    vec_add_ba(&d, &d, &c);
-    vec_add_ab(&q.v[2], &d, &f);
-    vec_sub_ab(&q.v[3], &d, &f);
-    func_003D2DA0(&q, 0, 0);
-    func_003D9508(o + 0x10, 0x13, 0x60804020, 1, 0.3f, 0.08f, func_00382538());
+    vec_sub_ba(&quad.v[1], &back, &side);
+    vec_add_ab(&far_end, &back, &tail);
+    vec_add_ba(&far_end, &far_end, &tail);
+    vec_add_ab(&quad.v[2], &far_end, &side);
+    vec_sub_ab(&quad.v[3], &far_end, &side);
+    func_003D2DA0(&quad, 0, 0);
+    func_003D9508(moby + 0x10, 0x13, 0x60804020, 1, 0.3f, 0.08f, func_00382538());
 }
 /* localdecomp:end func_L04_00355740 */
 
@@ -146,13 +149,15 @@ extern void func_L01_00404A10_00355BF8(void (*a0)(u8 *), S_34A460 *a1);
 extern void func_L04_00355C60(u8 *o);
 extern void func_003C2880(S_34A460 *a0);
 
-void func_L04_00355BF8(S_34A460 *a0) {
-    S_34A460b *t = a0->p68;
-    if (func_0038CB00(&t->w0) == 0) {
-        func_0038CB00(&t->w4);
-        func_L01_00404A10_00355BF8(func_L04_00355C60, a0);
+/* Update of an explosion moby: counts its two timers down and queues the draw callback, and
+   removes the moby when the first timer has run out. */
+void func_L04_00355BF8(S_34A460 *moby) {
+    S_34A460b *timers = moby->p68;
+    if (func_0038CB00(&timers->w0) == 0) {
+        func_0038CB00(&timers->w4);
+        func_L01_00404A10_00355BF8(func_L04_00355C60, moby);
     } else {
-        func_003C2880(a0);
+        func_003C2880(moby);
     }
 }
 /* localdecomp:end func_L04_00355BF8 */
@@ -172,17 +177,20 @@ extern void func_0038AF30(s32, s32, s32, s32, unsigned long);
 extern void func_L04_00355DE0(void *, s32, f32, f32, f32, f32, f32, s32);
 extern s16 D_L04_001CFEC0[];
 
-void func_L04_00355C60(u8 *o) {
-    S_355C60 *s = *(S_355C60 **)(o + 0x68);
-    if (s->h2 - s->h0 < 2 && s->h4 != 0 && s->w1C != 0) {
+/* Draw callback of an explosion: a full-screen white flash in its first two frames, and a screen
+   distortion quad that grows during the first ten frames (and again for a few frames near the
+   end of its life). */
+void func_L04_00355C60(u8 *moby) {
+    S_355C60 *pvars = *(S_355C60 **)(moby + 0x68);
+    if (pvars->h2 - pvars->h0 < 2 && pvars->h4 != 0 && pvars->w1C != 0) {
         func_003A9440(0x42, 0x48);
         func_0038AF30(0, D_L04_001CFEC0[0xA9], 0, D_L04_001CFEC0[0xA8], (s32)0x80808080);
     }
-    if (s->w18 != 0) {
-        if (s->h2 - s->h0 < 10) {
-            func_L04_00355DE0(o + 0x10, 0x3B, s->f8 + (s->fC - s->f8) * ((f32)(s->h2 - s->h0) / 10.0f), 0.5f, 0.0f, 0.0f, 0.0f, 0);
-        } else if ((u16)(s->h0 - 0x2E) < 4) {
-            func_L04_00355DE0(o + 0x10, 0x3B, s->f8 + (s->fC - s->f8) * ((f32)(s->h0 - 0x2D) / 10.0f), 0.5f, 0.0f, 0.0f, 0.0f, 0);
+    if (pvars->w18 != 0) {
+        if (pvars->h2 - pvars->h0 < 10) {
+            func_L04_00355DE0(moby + 0x10, 0x3B, pvars->f8 + (pvars->fC - pvars->f8) * ((f32)(pvars->h2 - pvars->h0) / 10.0f), 0.5f, 0.0f, 0.0f, 0.0f, 0);
+        } else if ((u16)(pvars->h0 - 0x2E) < 4) {
+            func_L04_00355DE0(moby + 0x10, 0x3B, pvars->f8 + (pvars->fC - pvars->f8) * ((f32)(pvars->h0 - 0x2D) / 10.0f), 0.5f, 0.0f, 0.0f, 0.0f, 0);
         }
     }
 }
@@ -213,15 +221,18 @@ extern void func_00389478(void *, f32 *, f32 *);
 extern s32 func_00382468(s32);
 extern f32 func_003824E0(f32, f32);
 
+/* Draws a camera-facing quad whose texture coordinates are taken from where its corners (pulled
+   in by 20% when shrink is set) land on screen, so it distorts what is behind it, then draws it
+   again with the given texture. jitter randomly shifts the coordinates; unused is ignored. */
 void func_L04_00355DE0(void *pos, s32 tex, f32 size, f32 lift, f32 roll, f32 unused, f32 jitter, s32 shrink) {
     Q_355DE0 q;
-    vu0_v4 d;
-    vu0_v4 e;
-    vu0_v4 f;
-    vu0_v4 p;
-    vu0_v4 z;
-    vu0_v4 c;
-    vu0_v4 t;
+    vu0_v4 to_camera;
+    vu0_v4 side_axis;
+    vu0_v4 up_axis;
+    vu0_v4 center;
+    vu0_v4 offset;
+    vu0_v4 spin;
+    vu0_v4 corner;
     vu0_v4 w;
     s32 i;
     s32 j;
@@ -243,38 +254,38 @@ void func_L04_00355DE0(void *pos, s32 tex, f32 size, f32 lift, f32 roll, f32 unu
     q.uv[2].v = 0.0f;
     q.uv[3].u = 1.0f;
     q.uv[3].v = 1.0f;
-    p = *(vu0_v4 *)pos;
-    vec_sub_ba(&d, &D_L04_001E2840[D_L04_001D52F0], &p);
-    func_0038CF68(&d, &d, 1.0f);
+    center = *(vu0_v4 *)pos;
+    vec_sub_ba(&to_camera, &D_L04_001E2840[D_L04_001D52F0], &center);
+    func_0038CF68(&to_camera, &to_camera, 1.0f);
     cam = &D_L04_001E2840[D_L04_001D52F0];
-    func_0038CE90(&e, &d, &cam->up);
-    func_0038CF68(&e, &e, 1.0f);
-    func_0038CE90(&f, &e, &d);
+    func_0038CE90(&side_axis, &to_camera, &cam->up);
+    func_0038CF68(&side_axis, &side_axis, 1.0f);
+    func_0038CE90(&up_axis, &side_axis, &to_camera);
     if (roll != 0.0f) {
-        *(vu0_q *)&z = 0;
-        z.x = roll;
-        func_0038D308(&c, &z);
-        func_0038D5F0(&d, &d, &c);
+        *(vu0_q *)&offset = 0;
+        offset.x = roll;
+        func_0038D308(&spin, &offset);
+        func_0038D5F0(&to_camera, &to_camera, &spin);
     }
-    func_0038CE20(&z, &d, lift);
-    vec_add_ab(&p, &p, &z);
+    func_0038CE20(&offset, &to_camera, lift);
+    vec_add_ab(&center, &center, &offset);
     for (i = 0; i < 4; i++) {
         func_0038CE20(&q.v[i], &D_L04_001D7AD0[i], size);
-        func_0038D028(&q.v[i], &q.v[i], &d);
+        func_0038D028(&q.v[i], &q.v[i], &to_camera);
     }
     func_003A9440(0x47, 0x31001);
     func_003D2DA0(&q, 0, 0);
     if (shrink != 0) {
-        c = q.v[0];
+        spin = q.v[0];
         for (k = 1; k < 4; k++) {
-            vec_add_ba(&c, &c, &q.v[k]);
+            vec_add_ba(&spin, &spin, &q.v[k]);
         }
-        func_0038CE20(&c, &c, 0.25f);
+        func_0038CE20(&spin, &spin, 0.25f);
         for (j = 0; j < 4; j++) {
-            vec_sub_ba(&t, &q.v[j], &c);
-            func_0038CE20(&t, &t, 0.8f);
-            vec_add_ab(&t, &c, &t);
-            func_00389478(&t, &q.uv[j].u, &q.uv[j].v);
+            vec_sub_ba(&corner, &q.v[j], &spin);
+            func_0038CE20(&corner, &corner, 0.8f);
+            vec_add_ab(&corner, &spin, &corner);
+            func_00389478(&corner, &q.uv[j].u, &q.uv[j].v);
             if (func_00382468(1) == 0) {
                 q.uv[j].u += func_003824E0(-jitter, jitter);
                 q.uv[j].v += func_003824E0(-jitter, jitter);

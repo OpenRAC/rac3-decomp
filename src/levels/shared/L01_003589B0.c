@@ -24,34 +24,37 @@ extern void func_L01_00446760(S_357DC0 *s, u8 *o, s32 a, f32 f, Vec4 *v);
 extern s32 func_003D3CB0(s32 a, s32 b, s32 c, u8 *o, S_357DC0 *s);
 extern u8 D_001A4BE0[];
 
-s32 func_L01_003589B0(u8 *a0, s32 a1, s32 a2, s32 a3, s32 a4, s32 a5, s32 a6, f32 f12, f32 f13) {
-    Vec4 v;
-    S_357DC0 s;
-    u8 *b;
-    u8 *p;
-    s32 r;
+/* Tests the line between two points of the whip with a damage record that pushes along the
+   whip's facing and upwards, ignoring the hero, and returns the result of the line test. */
+s32 func_L01_003589B0(u8 *moby, s32 from, s32 to, s32 damage_flags, s32 a4, s32 a5, s32 line_mask, f32 f12, f32 f13) {
+    Vec4 push;
+    S_357DC0 damage;
+    u8 *hero;
+    u8 *hero_moby;
+    s32 result;
 
-    if (*(u16 *)(a0 + 52) & 0x100) {
-        v.q = *(u128_t *)(a0 + 192);
+    if (*(u16 *)(moby + 52) & 0x100) {
+        push.q = *(u128_t *)(moby + 192);
     } else {
-        v.f[0] = func_0038D098(*(f32 *)(a0 + 248));
-        v.f[1] = func_0038D0B0(*(f32 *)(a0 + 248));
-        v.f[2] = 0.0f;
+        push.f[0] = func_0038D098(*(f32 *)(moby + 248));
+        push.f[1] = func_0038D0B0(*(f32 *)(moby + 248));
+        push.f[2] = 0.0f;
     }
-    func_0038CE20(v.f, v.f, f13);
-    v.f[2] = 1.0f;
-    v.f[3] = 5627.9248046875f;
-    func_L01_00446760(&s, a0, a3, f12, &v);
-    b = D_001A4BE0;
-    s.b18 = a4;
-    s.b19 = a5;
-    s.h1A = *(u16 *)(a0 + 170);
-    s.o = a0;
-    *(s32 *)(*(u8 **)(b + 9664) + 152) = 0;
-    r = func_003D3CB0(a1, a2, a6, a0, &s);
-    p = *(u8 **)(b + 9664);
-    *(s32 *)(p + 152) = *(s32 *)(*(u8 **)(p + 36) + 16);
-    return r;
+    func_0038CE20(push.f, push.f, f13);
+    push.f[2] = 1.0f;
+    push.f[3] = 5627.9248046875f;
+    func_L01_00446760(&damage, moby, damage_flags, f12, &push);
+    hero = D_001A4BE0;
+    damage.b18 = a4;
+    damage.b19 = a5;
+    damage.h1A = *(u16 *)(moby + 170);
+    damage.o = moby;
+    /* The hero's collision is removed during the test so the line does not hit him. */
+    *(s32 *)(*(u8 **)(hero + 9664) + 152) = 0;
+    result = func_003D3CB0(from, to, line_mask, moby, &damage);
+    hero_moby = *(u8 **)(hero + 9664);
+    *(s32 *)(hero_moby + 152) = *(s32 *)(*(u8 **)(hero_moby + 36) + 16);
+    return result;
 }
 /* localdecomp:end func_L01_003589B0 */
 
@@ -138,31 +141,34 @@ extern u8 *func_L01_004713C8(void *, void *, s32, s32, s32, s32, s32, f32, f32, 
 extern void func_L01_004739D8(void *, void *, s32, f32, s32, s16, s32);
 extern void func_L01_00359E10(u8 *);
 
-void func_L01_00358B00(u8 *a0) {
+/* The Plasma Whip's rope step for a frame: places the nine links, hits along them while the hero
+   is attacking (sparks, scorch mark, sound and rumble), spawns particles along the links
+   according to weapon level, and queues the rope drawing. */
+void func_L01_00358B00(u8 *moby) {
     Vec4 v0, v10, v20, v30, v40;
     s32 i = 1, t, ta, tb, col, n;
-    u8 *q = *(u8 **)(a0 + 0x68);
-    s32 k = D_L01_002C5600_00358B00[D_0014263F[0]].b1;
-    u8 *obj;
+    u8 *pvars = *(u8 **)(moby + 0x68);
+    s32 level = D_L01_002C5600_00358B00[D_0014263F[0]].b1;
+    u8 *particle;
     s32 particle_col;
     u8 **p;
     s32 nin = 19;
     s32 one = 1;
     s32 lim = -1;
     s32 zero = 0;
-    s32 C;
-    Vec4 *w;
-    f32 *e;
+    s32 below_top_level;
+    Vec4 *hit_point;
+    f32 *spark_position;
     f32 *e2;
-    D_00358B00 *d;
-    Vec4 *p60;
+    D_00358B00 *hit_info;
+    Vec4 *scorch_position;
 
     for (; i < 10; i++) {
         s32 skip = 0;
         if (D_L01_001DD658 != 0 && D_001A4BE0_00358B00.f25C4 == nin) {
             skip = zero; if (i <= lim) skip = one;
         }
-        if (*(f32 *)(q + 0x14) >= D_L01_001DD650 && skip == 0) {
+        if (*(f32 *)(pvars + 0x14) >= D_L01_001DD650 && skip == 0) {
             v0.q = D_L01_00284320_00358B00[i].q;
             func_L01_00358338(D_L01_001E1A24_00358B00[i - 2], D_L01_001E1A24_00358B00[i - 1], 0, &v0, i, D_L01_001E1A20);
         } else {
@@ -173,17 +179,17 @@ void func_L01_00358B00(u8 *a0) {
     s32 j2, j3;
     if ((D_001A4BE0_00358B00.f25C4 == 19 && D_001A4BE0_00358B00.f1B8 >= 6) ||
         (D_001A4BE0_00358B00.f25C4 == 20 && D_001A4BE0_00358B00.f1B8 >= 18) ||
-        *(s32 *)(q + 0x20) != 0) {
-        w = D_L01_001EAA20;
-        d = (D_00358B00 *)((u8 *)w - 0x20);
-        p60 = (Vec4 *)D_L01_001E1A60_00358B00;
+        *(s32 *)(pvars + 0x20) != 0) {
+        hit_point = D_L01_001EAA20;
+        hit_info = (D_00358B00 *)((u8 *)hit_point - 0x20);
+        scorch_position = (Vec4 *)D_L01_001E1A60_00358B00;
         for (j2 = 1; j2 < 10; j2++) {
             col = 0x10000;
-            if ((k == 0 || k == 1)) {
+            if ((level == 0 || level == 1)) {
                 col = 0x110000;
-            } else if (k == 2 || k == 3) {
+            } else if (level == 2 || level == 3) {
                 col = 0x210000;
-            } else if (k >= 4) {
+            } else if (level >= 4) {
                 col = 0x210000;
             }
             func_003C2F58((s32)D_L01_001E1A20_00358B00[j2 - 1], 0, &v0);
@@ -195,164 +201,164 @@ void func_L01_00358B00(u8 *a0) {
                     vec_sub_ab(&v40, &v30, &v20);
                     func_0038CE20(v40.f, &v40, 1.5f);
                     vec_add_ab(&v30, &v40, &v20);
-                    func_L01_003589B0(a0, (s32)&v20, (s32)&v30, col, 1, 3, 0, (D_L01_002C5600_00358B00 + D_001425C0[0x7F])->f6C, 0.75f);
+                    func_L01_003589B0(moby, (s32)&v20, (s32)&v30, col, 1, 3, 0, (D_L01_002C5600_00358B00 + D_001425C0[0x7F])->f6C, 0.75f);
                 }
-                if (func_L01_003589B0(a0, (s32)&v0, (s32)&v10, col, 1, 3, 0, (D_L01_002C5600_00358B00 + D_001425C0[0x7F])->f6C, 0.75f)) {
-                    p60->q = w[0].q;
-                    v20.q = w[2].q;
-                    e = v30.f;
+                if (func_L01_003589B0(moby, (s32)&v0, (s32)&v10, col, 1, 3, 0, (D_L01_002C5600_00358B00 + D_001425C0[0x7F])->f6C, 0.75f)) {
+                    scorch_position->q = hit_point[0].q;
+                    v20.q = hit_point[2].q;
+                    spark_position = v30.f;
                     for (n = 0; n < 10; n++) {
                         func_0038CDF8(v30.f, ((Vec4 *)((u8 *)D_L01_001E1A24_00358B00 + 0x3c)), (Vec4 *)((u8 *)D_L01_001EAA00 + 0x20), func_003824E0(0.0f, 1.0f));
                         func_L01_003586F8(v30.f);
                     }
-                    func_0038CDF8(e, p60, w, func_003824E0(0.0f, 1.0f));
-                    if (!(d->p18 != 0 && d->p18->p24 != 0 && d->p18->p24[0x46] == 5)) {
-                        func_L01_0035AC28((s32)a0, e, &v20, (Vec4 *)D_L01_001D66B0);
+                    func_0038CDF8(spark_position, scorch_position, hit_point, func_003824E0(0.0f, 1.0f));
+                    if (!(hit_info->p18 != 0 && hit_info->p18->p24 != 0 && hit_info->p18->p24[0x46] == 5)) {
+                        func_L01_0035AC28((s32)moby, spark_position, &v20, (Vec4 *)D_L01_001D66B0);
                     }
-                    func_003A52A0(6, 0, a0);
-                    if (*(s32 *)(q + 0x20) == 0) {
-                        *(s32 *)(q + 0x2C) = func_L01_003F2058(D_L01_002B2B00, 0);
+                    func_003A52A0(6, 0, moby);
+                    if (*(s32 *)(pvars + 0x20) == 0) {
+                        *(s32 *)(pvars + 0x2C) = func_L01_003F2058(D_L01_002B2B00, 0);
                     }
                 }
             }
         }
     }
     if (D_001A4BE0_00358B00.b25ED == 0 && D_L01_001E1A24 != 0 && (D_L01_001E1A24[0x34] ^ 1) & 1) {
-        s32 m;
-        m = 0;
+        s32 sprite_variant;
+        sprite_variant = 0;
         func_L01_004C7D98(&D_001A4BE0_00358B00.v80, &v0);
-        if ((k == 0 || k == 1)) {
-            C = k < 4;
-        } else if (k == 2 || k == 3) {
-            C = k < 4;
-            m = 1;
+        if ((level == 0 || level == 1)) {
+            below_top_level = level < 4;
+        } else if (level == 2 || level == 3) {
+            below_top_level = level < 4;
+            sprite_variant = 1;
         } else {
-            m = (k < 4) ^ 1;
-            C = k < 4;
+            sprite_variant = (level < 4) ^ 1;
+            below_top_level = level < 4;
         }
         for (j3 = 2; j3 < 10; j3++) {
-            if (D_001A4BE0_00358B00.f25C4 == 19 || D_001A4BE0_00358B00.f25C4 == 20 || *(s32 *)(q + 0x20) != 0) {
+            if (D_001A4BE0_00358B00.f25C4 == 19 || D_001A4BE0_00358B00.f25C4 == 20 || *(s32 *)(pvars + 0x20) != 0) {
                 for (t = 0; t < 8; t++) {
                     s32 six = 6;
-                    obj = 0;
-                    if (C) {
+                    particle = 0;
+                    if (below_top_level) {
                         func_0038CDF8(&v10, &D_L01_00284310[j3], &D_L01_00284320_00358B00[j3], func_003824E0(0.0f, 1.0f));
-                        if ((k == 0 || k == 1)) {
-                            obj = func_L01_004713C8(&v10, D_L01_001D66B0, (func_00382498(2, 3) * 5 + 2) / six, func_00382498(0x40, 0x64) | 0x5F404000, 1, 0x4F, 0, 42000.0f, 63000.004f, 0.0f, 1);
-                        } else if (k == 2 || k == 3) {
-                            obj = func_L01_004713C8(&v10, D_L01_001D66B0, (func_00382498(2, 3) * 5 + 2) / six, 0x5FC8C8C8, 1, 0x4F, 0, 52500.0f, 73500.0f, 0.0f, 1);
+                        if ((level == 0 || level == 1)) {
+                            particle = func_L01_004713C8(&v10, D_L01_001D66B0, (func_00382498(2, 3) * 5 + 2) / six, func_00382498(0x40, 0x64) | 0x5F404000, 1, 0x4F, 0, 42000.0f, 63000.004f, 0.0f, 1);
+                        } else if (level == 2 || level == 3) {
+                            particle = func_L01_004713C8(&v10, D_L01_001D66B0, (func_00382498(2, 3) * 5 + 2) / six, 0x5FC8C8C8, 1, 0x4F, 0, 52500.0f, 73500.0f, 0.0f, 1);
                         }
                     }
-                    if (obj != 0) {
-                        obj[2] = D_L01_00221098[91][m];
-                        if (k >= 2) {
-                            obj[3] = func_00382468(4) ? 0x48 : 0x44;
+                    if (particle != 0) {
+                        particle[2] = D_L01_00221098[91][sprite_variant];
+                        if (level >= 2) {
+                            particle[3] = func_00382468(4) ? 0x48 : 0x44;
                         }
                     }
-                    if (!C) {
+                    if (!below_top_level) {
                         func_0038CDF8(&v10, &D_L01_00284310[j3], &D_L01_00284320_00358B00[j3], func_003824E0(0.0f, 1.0f));
-                        obj = func_L01_004713C8(&v10, D_L01_001D66B0, (func_00382498(2, 3) * 5 + 2) / 6, 0, (s32)func_L01_00443A18(2.0f, 3.0f), 0x7F, 0x7F, func_003824E0(0.4f, 0.7f) * 210000.0f, 6300.0f, 0.0f, 6);
-                        if (obj != 0) {
-                            obj[3] = 0x44;
-                            obj[2] = *D_L01_00221098[53];
+                        particle = func_L01_004713C8(&v10, D_L01_001D66B0, (func_00382498(2, 3) * 5 + 2) / 6, 0, (s32)func_L01_00443A18(2.0f, 3.0f), 0x7F, 0x7F, func_003824E0(0.4f, 0.7f) * 210000.0f, 6300.0f, 0.0f, 6);
+                        if (particle != 0) {
+                            particle[3] = 0x44;
+                            particle[2] = *D_L01_00221098[53];
                         }
-                        obj = func_L01_004713C8(&v10, D_L01_001D66B0, (func_00382498(2, 3) * 5 + 2) / 6, 0x7C0030, (s32)func_L01_00443A18(2.0f, 3.0f), 0x30, 0x30, func_003824E0(0.4f, 0.7f) * 210000.0f * 1.3f, 12600.0f, 0.0f, 0);
-                        if (obj != 0) {
-                            obj[3] = 0x44;
-                            obj[2] = *D_L01_00221098[53];
+                        particle = func_L01_004713C8(&v10, D_L01_001D66B0, (func_00382498(2, 3) * 5 + 2) / 6, 0x7C0030, (s32)func_L01_00443A18(2.0f, 3.0f), 0x30, 0x30, func_003824E0(0.4f, 0.7f) * 210000.0f * 1.3f, 12600.0f, 0.0f, 0);
+                        if (particle != 0) {
+                            particle[3] = 0x44;
+                            particle[2] = *D_L01_00221098[53];
                         }
                     }
                 }
                 for (ta = 0; ta < 2; ++ta) {
                     func_0038CDF8(&v10, &D_L01_00284310[j3], &D_L01_00284320_00358B00[j3], func_003824E0(0.0f, 1.0f));
                     func_0038CF68(&v0, &v0, func_003824E0(0.0025f, 0.01f));
-                    if ((k == 0 || k == 1)) {
+                    if ((level == 0 || level == 1)) {
                         if (func_0013D3E0() % 100 == 0) {
                             func_L01_00466F50(&v10, &v0, 0, -1.0f, 0.0f);
                         }
-                    } else if (k == 2 || k == 3) {
+                    } else if (level == 2 || level == 3) {
                         if (func_0013D3E0() % 200 == 0) {
                             func_L01_004739D8(&v10, &v0, (func_00382498(0x40, 0x64) << 16) | 0x64004040, func_003824E0(0.1f, 0.2f) * 210000.0f, 0xFF0A0A, (s16)((func_00382498(0x78, 0xF0) * 5 + 2) / 6), 0);
                         }
-                    } else if (!C) {
+                    } else if (!below_top_level) {
                         if (func_0013D3E0() % 200 == 0) {
                             func_L01_004739D8(&v10, &v0, (func_00382498(0x40, 0x64) << 16) | 0x64004040, func_003824E0(0.1f, 0.2f) * 210000.0f, 0xFF0A0A, (s16)((func_00382498(0x78, 0xF0) * 5 + 2) / 6), 0);
                         }
                     }
                 }
             } else {
-                if (*(s32 *)(q + 0x2C) >= 0) {
-                    func_L01_003F2278(*(s32 *)(q + 0x2C), 0);
-                    *(s32 *)(q + 0x2C) = -1;
+                if (*(s32 *)(pvars + 0x2C) >= 0) {
+                    func_L01_003F2278(*(s32 *)(pvars + 0x2C), 0);
+                    *(s32 *)(pvars + 0x2C) = -1;
                 }
                 for (tb = 0; tb < 2; tb++) {
                     f32 fa, fb;
                     particle_col = func_00382498(0x40, 0x64) | 0x5F404000;
                     fa = 0.1f;
                     fb = 0.22f;
-                    if (!C) {
+                    if (!below_top_level) {
                         particle_col = 0x3F804020;
                         fa = 0.11f;
                         fb = 0.2f;
                     }
-                    if (tb == 0 && !C) {
+                    if (tb == 0 && !below_top_level) {
                         func_0038CDF8(&v10, &D_L01_00284310[j3], &D_L01_00284320_00358B00[j3], func_003824E0(0.0f, 1.0f));
-                        obj = func_L01_004713C8(&v10, D_L01_001D66B0, (func_00382498(6, 12) * 5 + 2) / 6, particle_col, 1, 0x3F, 0, fa * 210000.0f, fb * 210000.0f, 0.0f, 1);
-                        if (obj != 0) {
-                            obj[2] = D_L01_00221098[104][func_00382498(0, 3)];
+                        particle = func_L01_004713C8(&v10, D_L01_001D66B0, (func_00382498(6, 12) * 5 + 2) / 6, particle_col, 1, 0x3F, 0, fa * 210000.0f, fb * 210000.0f, 0.0f, 1);
+                        if (particle != 0) {
+                            particle[2] = D_L01_00221098[104][func_00382498(0, 3)];
                         }
                     } else {
                         func_0038CDF8(&v10, &D_L01_00284310[j3], &D_L01_00284320_00358B00[j3], func_003824E0(0.0f, 1.0f));
-                        obj = func_L01_004713C8(&v10, D_L01_001D66B0, (func_00382498(6, 12) * 5 + 2) / 6, particle_col, 1, 0x3F, 0, fa * 210000.0f, fb * 210000.0f, 0.0f, 1);
-                        if (obj != 0) {
-                            obj[2] = D_L01_00221098[91][m];
+                        particle = func_L01_004713C8(&v10, D_L01_001D66B0, (func_00382498(6, 12) * 5 + 2) / 6, particle_col, 1, 0x3F, 0, fa * 210000.0f, fb * 210000.0f, 0.0f, 1);
+                        if (particle != 0) {
+                            particle[2] = D_L01_00221098[91][sprite_variant];
                         }
                     }
-                    if (!C) {
+                    if (!below_top_level) {
                         func_0038CDF8(&v10, &D_L01_00284310[j3], &D_L01_00284320_00358B00[j3], func_003824E0(0.0f, 1.0f));
-                        obj = func_L01_004713C8(&v10, D_L01_001D66B0, 7, 0, (s32)func_L01_00443A18(2.0f, 3.0f), 0x7F, 0x7F, func_003824E0(0.25f, 0.35f) * 210000.0f, 2100.0f, 0.0f, 6);
-                        if (obj != 0) {
-                            obj[3] = 0x44;
-                            obj[2] = D_L01_00221098[D_L01_001DD688][D_L01_001DD68C];
+                        particle = func_L01_004713C8(&v10, D_L01_001D66B0, 7, 0, (s32)func_L01_00443A18(2.0f, 3.0f), 0x7F, 0x7F, func_003824E0(0.25f, 0.35f) * 210000.0f, 2100.0f, 0.0f, 6);
+                        if (particle != 0) {
+                            particle[3] = 0x44;
+                            particle[2] = D_L01_00221098[D_L01_001DD688][D_L01_001DD68C];
                         }
-                        obj = func_L01_004713C8(&v10, D_L01_001D66B0, 7, 0x7C0030, (s32)func_L01_00443A18(2.0f, 3.0f), 0x30, 0, func_003824E0(0.25f, 0.35f) * 210000.0f * 1.1f, 4200.0f, 0.0f, 0);
-                        if (obj != 0) {
-                            obj[3] = 0x44;
-                            obj[2] = D_L01_00221098[D_L01_001DD688][D_L01_001DD68C];
+                        particle = func_L01_004713C8(&v10, D_L01_001D66B0, 7, 0x7C0030, (s32)func_L01_00443A18(2.0f, 3.0f), 0x30, 0, func_003824E0(0.25f, 0.35f) * 210000.0f * 1.1f, 4200.0f, 0.0f, 0);
+                        if (particle != 0) {
+                            particle[3] = 0x44;
+                            particle[2] = D_L01_00221098[D_L01_001DD688][D_L01_001DD68C];
                         }
                     }
-                    if (tb == 0 && k != 4) {
+                    if (tb == 0 && level != 4) {
                         func_0038CF68(&v0, &v0, func_003824E0(0.0025f, 0.01f));
-                        if ((k == 0 || k == 1)) {
+                        if ((level == 0 || level == 1)) {
                             n = func_00382468(5) + 1;
-                            obj = func_L01_004669B0(0.0f, 0.99f, 0.995f, func_003824E0(0.1f, 0.2f) * 210000.0f, &v10, n, &v0, func_00382498(0x46, 0x96) | 0x404000, 2);
-                        } else if (k == 2 || k == 3) {
+                            particle = func_L01_004669B0(0.0f, 0.99f, 0.995f, func_003824E0(0.1f, 0.2f) * 210000.0f, &v10, n, &v0, func_00382498(0x46, 0x96) | 0x404000, 2);
+                        } else if (level == 2 || level == 3) {
                             n = func_00382468(5) + 1;
-                            obj = func_L01_004669B0(0.0f, 0.99f, 0.995f, func_003824E0(0.1f, 0.2f) * 210000.0f, &v10, n, &v0, 0x606060, 2);
-                            if (obj != 0) {
-                                obj[2] = D_L01_00221098[91][m];
+                            particle = func_L01_004669B0(0.0f, 0.99f, 0.995f, func_003824E0(0.1f, 0.2f) * 210000.0f, &v10, n, &v0, 0x606060, 2);
+                            if (particle != 0) {
+                                particle[2] = D_L01_00221098[91][sprite_variant];
                             }
-                        } else if (!C) {
+                        } else if (!below_top_level) {
                             n = func_00382468(5) + 1;
-                            obj = func_L01_004669B0(0.0f, 0.99f, 0.995f, func_003824E0(0.1f, 0.2f) * 210000.0f, &v10, n, &v0, 0x606060, 2);
-                            if (obj != 0) {
-                                obj[2] = D_L01_00221098[91][m];
+                            particle = func_L01_004669B0(0.0f, 0.99f, 0.995f, func_003824E0(0.1f, 0.2f) * 210000.0f, &v10, n, &v0, 0x606060, 2);
+                            if (particle != 0) {
+                                particle[2] = D_L01_00221098[91][sprite_variant];
                             }
                         }
-                        if (obj != 0) {
-                            obj[3] = func_00382468(3) ? 0x48 : 0x44;
+                        if (particle != 0) {
+                            particle[3] = func_00382468(3) ? 0x48 : 0x44;
                         }
                     }
                     func_0038CF68(&v0, &v0, func_003824E0(0.0025f, 0.01f));
-                    if ((k == 0 || k == 1)) {
+                    if ((level == 0 || level == 1)) {
                         if (func_0013D3E0() % 100 == 0) {
                             func_L01_00466F50(&v10, &v0, 0, -1.0f, 0.0f);
                         }
-                    } else if (k == 2 || k == 3) {
+                    } else if (level == 2 || level == 3) {
                         if (func_0013D3E0() % 200 == 0) {
                             func_L01_004739D8(&v10, &v0, (func_00382498(0x40, 0x64) << 16) | 0x64004040, func_003824E0(0.1f, 0.2f) * 210000.0f, 0xFF4646, (s16)((func_00382498(0x78, 0xF0) * 5 + 2) / 6), 1);
                         }
-                    } else if (!C) {
+                    } else if (!below_top_level) {
                         if (func_0013D3E0() % 200 == 0) {
                             func_L01_004739D8(&v10, &v0, (func_00382498(0x40, 0x64) << 16) | 0x64004040, func_003824E0(0.1f, 0.2f) * 210000.0f, 0xFF4646, (s16)((func_00382498(0x78, 0xF0) * 5 + 2) / 6), 1);
                         }
@@ -360,7 +366,7 @@ void func_L01_00358B00(u8 *a0) {
                 }
             }
         }
-        func_L01_00404808(func_L01_00359E10, a0);
+        func_L01_00404808(func_L01_00359E10, moby);
     }
     }
 }
@@ -385,106 +391,111 @@ extern void func_L01_0035B0A0(u8 *);
 extern void func_L01_0035A6B0(u8 *, void *, void *);
 extern void func_L01_0035A218(u8 *, s32, s32, s32, s32, s32, f32, f32);
 
-void func_L01_00359E10(u8 *a0) {
-    f32 v0[4] __attribute__((aligned(16)));
-    f32 v1[4] __attribute__((aligned(16)));
-    u8 *o;
-    s32 t;
+/* Draw callback of the whip: draws the scorch marks, scrolls the rope texture, draws a quad for
+   each link and a glowing strand through the link ends, plus a jittered second strand from level
+   3. */
+void func_L01_00359E10(u8 *moby) {
+    f32 start[4] __attribute__((aligned(16)));
+    f32 end[4] __attribute__((aligned(16)));
+    u8 *pvars;
+    s32 level;
     s32 i, j, k;
-    s32 c1;
-    s32 c2;
-    s32 c3;
-    f32 f, g;
-    f32 hi, lo;
-    f32 h;
-    s32 **pp;
+    s32 core_color;
+    s32 glow_color;
+    s32 arc_color;
+    f32 half_width, glow_scale;
+    f32 jitter, lo;
+    f32 scroll;
+    s32 **links;
 
-    func_L01_0035B0A0(a0);
-    o = *(u8 **)(a0 + 104);
-    h = *(f32 *)(o + 16) + 0.1f;
-    t = ((R240_00359E10 *)(D_0014263F[0] * sizeof(R240_00359E10) + (s32)D_L01_002C5600))->b1;
-    *(f32 *)(o + 16) = h;
-    if (h >= 4.0f) {
-        *(f32 *)(o + 16) = h - 4.0f;
+    func_L01_0035B0A0(moby);
+    pvars = *(u8 **)(moby + 104);
+    scroll = *(f32 *)(pvars + 16) + 0.1f;
+    level = ((R240_00359E10 *)(D_0014263F[0] * sizeof(R240_00359E10) + (s32)D_L01_002C5600))->b1;
+    *(f32 *)(pvars + 16) = scroll;
+    if (scroll >= 4.0f) {
+        *(f32 *)(pvars + 16) = scroll - 4.0f;
     }
-    pp = (s32 **)D_L01_001E1A20_00359E10;
+    links = (s32 **)D_L01_001E1A20_00359E10;
     for (i = 1; i < 10; i++) {
-        func_003C2F58((s32)pp[i - 1], 0, v0);
-        func_003C2F58((s32)pp[i], 1, v1);
-        func_L01_0035A6B0(a0, v0, v1);
+        func_003C2F58((s32)links[i - 1], 0, start);
+        func_003C2F58((s32)links[i], 1, end);
+        func_L01_0035A6B0(moby, start, end);
     }
     for (j = 0; j < 10; j++) {
         ((u128_t *)D_L01_00284460)[j] = ((u128_t *)D_L01_00284320)[j];
     }
-    f = func_003824E0(0.03f, 0.05f);
-    g = func_003824E0(3.0f, 5.0f);
-    if ((u32)(D_001A4BE0_00359E10.i[0x25C4 / 4] - 0x13) < 2 || *(s32 *)(o + 32) != 0) {
-        f = func_003824E0(0.01f, 0.03f);
-        g = func_003824E0(3.0f, 5.0f);
+    half_width = func_003824E0(0.03f, 0.05f);
+    glow_scale = func_003824E0(3.0f, 5.0f);
+    if ((u32)(D_001A4BE0_00359E10.i[0x25C4 / 4] - 0x13) < 2 || *(s32 *)(pvars + 32) != 0) {
+        half_width = func_003824E0(0.01f, 0.03f);
+        glow_scale = func_003824E0(3.0f, 5.0f);
     }
     func_003C2F58(D_L01_001E1A20, 0, (void *)D_L01_00284460);
-    c1 = 0;
-    c2 = 0;
-    if (t < 2) {
-        c1 = 0x7F7F7F;
-        c2 = 0x2020FF;
-    } else if ((u32)(t - 2) < 2) {
-        c1 = 0x7F7F7F;
-        c2 = 0xFF8040;
-    } else if (t >= 4) {
-        c1 = 0xFF0000;
-        c2 = 0xFF1010;
+    core_color = 0;
+    glow_color = 0;
+    if (level < 2) {
+        core_color = 0x7F7F7F;
+        glow_color = 0x2020FF;
+    } else if ((u32)(level - 2) < 2) {
+        core_color = 0x7F7F7F;
+        glow_color = 0xFF8040;
+    } else if (level >= 4) {
+        core_color = 0xFF0000;
+        glow_color = 0xFF1010;
     }
-    func_L01_0035A218((u8 *)D_L01_00284460, 9, 0x4F, c1, c2, 0, f, g);
-    if (t >= 3) {
-        c3 = 0x2020FF;
-        if (t >= 4) {
-            c3 = 0xFF2020;
+    func_L01_0035A218((u8 *)D_L01_00284460, 9, 0x4F, core_color, glow_color, 0, half_width, glow_scale);
+    if (level >= 3) {
+        arc_color = 0x2020FF;
+        if (level >= 4) {
+            arc_color = 0xFF2020;
         }
-        hi = 0.12f;
-        if ((u32)(D_001A4BE0_00359E10.i[0x25C4 / 4] - 0x13) < 2 || *(s32 *)(o + 32) != 0) {
-            hi = 0.15f;
+        jitter = 0.12f;
+        if ((u32)(D_001A4BE0_00359E10.i[0x25C4 / 4] - 0x13) < 2 || *(s32 *)(pvars + 32) != 0) {
+            jitter = 0.15f;
         }
-        lo = -hi;
+        lo = -jitter;
         for (k = 0; k < 10; k++) {
-            D_L01_00284460[k].x += func_003824E0(lo, hi);
-            D_L01_00284460[k].y += func_003824E0(lo, hi);
-            D_L01_00284460[k].z += func_003824E0(lo, hi);
+            D_L01_00284460[k].x += func_003824E0(lo, jitter);
+            D_L01_00284460[k].y += func_003824E0(lo, jitter);
+            D_L01_00284460[k].z += func_003824E0(lo, jitter);
         }
-        func_L01_0035A218((u8 *)D_L01_00284460, 9, 0x4F, 0x7F7F7F, c3, 0, 0.032f, 1.2f);
+        func_L01_0035A218((u8 *)D_L01_00284460, 9, 0x4F, 0x7F7F7F, arc_color, 0, 0.032f, 1.2f);
     }
 }
 /* localdecomp:end func_L01_00359E10 */
 
 /* localdecomp:start func_L01_0035A190 */
-void func_L01_0035A190(u8 *p)
+/* Fills a quad packet with a unit square in the y-z plane, its corner texture coordinates from 0
+   to 1, no wrap and the default filter. */
+void func_L01_0035A190(u8 *quad)
 {
-    *(unsigned long *)(p + 128) = 0xFF9000000260;
-    *(unsigned long *)(p + 112) = 0;
-    *(f32 *)(p + 80) = 0.0f;
-    *(f32 *)(p + 84) = 0.0f;
-    *(f32 *)(p + 88) = 1.0f;
-    *(f32 *)(p + 92) = 0.0f;
-    *(f32 *)(p + 96) = 0.0f;
-    *(f32 *)(p + 100) = 1.0f;
-    *(f32 *)(p + 104) = 1.0f;
-    *(f32 *)(p + 108) = 1.0f;
-    *(f32 *)(p + 8) = -1.0f;
-    *(f32 *)(p + 24) = 1.0f;
-    *(f32 *)(p + 40) = -1.0f;
-    *(f32 *)(p + 56) = 1.0f;
-    *(f32 *)(p + 4) = -1.0f;
-    *(f32 *)(p + 36) = 1.0f;
-    *(f32 *)(p + 52) = 1.0f;
-    *(f32 *)(p + 0) = 0.0f;
-    *(f32 *)(p + 16) = 0.0f;
-    *(f32 *)(p + 32) = 0.0f;
-    *(f32 *)(p + 48) = 0.0f;
-    *(f32 *)(p + 12) = 1.0f;
-    *(f32 *)(p + 28) = 1.0f;
-    *(f32 *)(p + 20) = -1.0f;
-    *(f32 *)(p + 44) = 1.0f;
-    *(f32 *)(p + 60) = 1.0f;
+    *(unsigned long *)(quad + 128) = 0xFF9000000260;
+    *(unsigned long *)(quad + 112) = 0;
+    *(f32 *)(quad + 80) = 0.0f;
+    *(f32 *)(quad + 84) = 0.0f;
+    *(f32 *)(quad + 88) = 1.0f;
+    *(f32 *)(quad + 92) = 0.0f;
+    *(f32 *)(quad + 96) = 0.0f;
+    *(f32 *)(quad + 100) = 1.0f;
+    *(f32 *)(quad + 104) = 1.0f;
+    *(f32 *)(quad + 108) = 1.0f;
+    *(f32 *)(quad + 8) = -1.0f;
+    *(f32 *)(quad + 24) = 1.0f;
+    *(f32 *)(quad + 40) = -1.0f;
+    *(f32 *)(quad + 56) = 1.0f;
+    *(f32 *)(quad + 4) = -1.0f;
+    *(f32 *)(quad + 36) = 1.0f;
+    *(f32 *)(quad + 52) = 1.0f;
+    *(f32 *)(quad + 0) = 0.0f;
+    *(f32 *)(quad + 16) = 0.0f;
+    *(f32 *)(quad + 32) = 0.0f;
+    *(f32 *)(quad + 48) = 0.0f;
+    *(f32 *)(quad + 12) = 1.0f;
+    *(f32 *)(quad + 28) = 1.0f;
+    *(f32 *)(quad + 20) = -1.0f;
+    *(f32 *)(quad + 44) = 1.0f;
+    *(f32 *)(quad + 60) = 1.0f;
 }
 /* localdecomp:end func_L01_0035A190 */
 
@@ -509,110 +520,112 @@ extern void func_0038CE90(void *, void *, void *);
 extern void func_0038D028(void *, void *, void *);
 extern void func_003D2DA0();
 
-void func_L01_0035A218(u8 *a0, s32 n, s32 a2, s32 a3, s32 a4, s32 a5, f32 f12, f32 f13) {
-    Vec4 v0, v1, v2, v3;
-    S_35A218 A;
-    S_35A218 B;
-    Vec4 q0, q1;
+/* Draws a strand through a list of points as camera-facing quads: a narrow textured core and a
+   glow glow_scale times as wide with a scrolling texture, both fading out over the last segment. */
+void func_L01_0035A218(u8 *points, s32 point_count, s32 alpha_fix, s32 core_color, s32 glow_color, s32 a5, f32 half_width, f32 glow_scale) {
+    Vec4 along, to_camera, side, v3;
+    S_35A218 core;
+    S_35A218 glow;
+    Vec4 core_edge, glow_edge;
     s32 i;
-    f32 x, y;
+    f32 u0, u1;
 
-    A.f78 = func_00389598(D_L01_001DD690);
-    A.f80 = 0xFF9000000260;
-    A.f88 = ((long)a2 << 32) | 0x68;
-    A.col[3] = a3;
-    A.col[2] = a3;
-    A.col[1] = a3;
-    A.col[0] = a3;
-    A.f70 = 0;
-    func_L01_0035A190_0035A218(&A);
-    A.uv[0][0] = 0.0f;
-    A.uv[0][1] = 0.0f;
-    A.uv[1][0] = 0.0f;
-    A.uv[1][1] = 1.0f;
-    A.uv[2][0] = 1.0f;
-    A.uv[2][1] = 0.0f;
-    A.uv[3][0] = 1.0f;
-    A.uv[3][1] = 1.0f;
-    B.f78 = func_00389598(D_L01_001DD690);
-    B.f80 = 0xFF9000000260;
-    B.col[3] = a4;
-    B.col[2] = a4;
-    B.col[1] = a4;
-    B.col[0] = a4;
-    B.f70 = 0;
-    B.f88 = ((long)(a2 / 3) << 32) | 0x68;
-    func_L01_0035A190_0035A218(&B);
-    q0.q = 0;
-    q1.q = 0;
-    B.uv[0][0] = 0.0f;
-    B.uv[0][1] = 0.0f;
-    B.uv[1][0] = 0.0f;
-    B.uv[1][1] = 1.0f;
-    B.uv[2][0] = 0.33f;
-    B.uv[2][1] = 0.0f;
-    B.uv[3][0] = 0.33f;
-    B.uv[3][1] = 1.0f;
-    q0.f[3] = 1.0f;
-    q1.f[3] = 1.0f;
-    q0.f[2] = f12;
-    q1.f[2] = f12 * f13;
-    vec_sub_ba(&v0, a0 + 16, a0);
-    func_0038CF68(&v0, &v0, 1.0f);
-    vec_sub_ba(&v1, D_L01_001E29C0_0035A218, a0);
-    func_0038CE90(&v2, &v1, &v0);
-    func_0038CF68(&v2, &v2, 1.0f);
-    func_0038CE90(&v1, &v0, &v2);
-    A.v[0].q = q0.q;
-    v3.q = *(u128_t *)a0;
-    func_0038CE20(A.v[1].f, &A.v[0], -1.0f);
-    func_0038D028(&A.v[0], &A.v[0], &v0);
-    func_0038D028(&A.v[1], &A.v[1], &v0);
-    B.v[0].q = q1.q;
-    func_0038CE20(B.v[1].f, &B.v[0], -1.0f);
-    func_0038D028(&B.v[0], &B.v[0], &v0);
-    func_0038D028(&B.v[1], &B.v[1], &v0);
-    for (i = 1; i < n; i++) {
-        A.v[2].q = q0.q;
-        func_0038CE20(A.v[3].f, &A.v[2], -1.0f);
-        B.v[2].q = q1.q;
-        func_0038CE20(B.v[3].f, &B.v[2], -1.0f);
-        vec_sub_ab(&v0, a0 + i * 16 + 16, a0 + i * 16);
-        func_0038CF68(&v0, &v0, 1.0f);
-        vec_sub_ab(&v1, D_L01_001E29C0_0035A218, a0 + i * 16);
-        func_0038CE90(&v2, &v1, &v0);
-        func_0038CF68(&v2, &v2, 1.0f);
-        func_0038CE90(&v1, &v0, &v2);
-        v3.q = *(u128_t *)(a0 + i * 16);
-        func_0038D028(&A.v[2], &A.v[2], &v0);
-        func_0038D028(&A.v[3], &A.v[3], &v0);
-        func_0038D028(&B.v[2], &B.v[2], &v0);
-        func_0038D028(&B.v[3], &B.v[3], &v0);
-        if (i == n - 1) {
-            A.col[2] = 0;
-            A.col[3] = 0;
-            B.col[2] = 0;
-            B.col[3] = 0;
+    core.f78 = func_00389598(D_L01_001DD690);
+    core.f80 = 0xFF9000000260;
+    core.f88 = ((long)alpha_fix << 32) | 0x68;
+    core.col[3] = core_color;
+    core.col[2] = core_color;
+    core.col[1] = core_color;
+    core.col[0] = core_color;
+    core.f70 = 0;
+    func_L01_0035A190_0035A218(&core);
+    core.uv[0][0] = 0.0f;
+    core.uv[0][1] = 0.0f;
+    core.uv[1][0] = 0.0f;
+    core.uv[1][1] = 1.0f;
+    core.uv[2][0] = 1.0f;
+    core.uv[2][1] = 0.0f;
+    core.uv[3][0] = 1.0f;
+    core.uv[3][1] = 1.0f;
+    glow.f78 = func_00389598(D_L01_001DD690);
+    glow.f80 = 0xFF9000000260;
+    glow.col[3] = glow_color;
+    glow.col[2] = glow_color;
+    glow.col[1] = glow_color;
+    glow.col[0] = glow_color;
+    glow.f70 = 0;
+    glow.f88 = ((long)(alpha_fix / 3) << 32) | 0x68;
+    func_L01_0035A190_0035A218(&glow);
+    core_edge.q = 0;
+    glow_edge.q = 0;
+    glow.uv[0][0] = 0.0f;
+    glow.uv[0][1] = 0.0f;
+    glow.uv[1][0] = 0.0f;
+    glow.uv[1][1] = 1.0f;
+    glow.uv[2][0] = 0.33f;
+    glow.uv[2][1] = 0.0f;
+    glow.uv[3][0] = 0.33f;
+    glow.uv[3][1] = 1.0f;
+    core_edge.f[3] = 1.0f;
+    glow_edge.f[3] = 1.0f;
+    core_edge.f[2] = half_width;
+    glow_edge.f[2] = half_width * glow_scale;
+    vec_sub_ba(&along, points + 16, points);
+    func_0038CF68(&along, &along, 1.0f);
+    vec_sub_ba(&to_camera, D_L01_001E29C0_0035A218, points);
+    func_0038CE90(&side, &to_camera, &along);
+    func_0038CF68(&side, &side, 1.0f);
+    func_0038CE90(&to_camera, &along, &side);
+    core.v[0].q = core_edge.q;
+    v3.q = *(u128_t *)points;
+    func_0038CE20(core.v[1].f, &core.v[0], -1.0f);
+    func_0038D028(&core.v[0], &core.v[0], &along);
+    func_0038D028(&core.v[1], &core.v[1], &along);
+    glow.v[0].q = glow_edge.q;
+    func_0038CE20(glow.v[1].f, &glow.v[0], -1.0f);
+    func_0038D028(&glow.v[0], &glow.v[0], &along);
+    func_0038D028(&glow.v[1], &glow.v[1], &along);
+    for (i = 1; i < point_count; i++) {
+        core.v[2].q = core_edge.q;
+        func_0038CE20(core.v[3].f, &core.v[2], -1.0f);
+        glow.v[2].q = glow_edge.q;
+        func_0038CE20(glow.v[3].f, &glow.v[2], -1.0f);
+        vec_sub_ab(&along, points + i * 16 + 16, points + i * 16);
+        func_0038CF68(&along, &along, 1.0f);
+        vec_sub_ab(&to_camera, D_L01_001E29C0_0035A218, points + i * 16);
+        func_0038CE90(&side, &to_camera, &along);
+        func_0038CF68(&side, &side, 1.0f);
+        func_0038CE90(&to_camera, &along, &side);
+        v3.q = *(u128_t *)(points + i * 16);
+        func_0038D028(&core.v[2], &core.v[2], &along);
+        func_0038D028(&core.v[3], &core.v[3], &along);
+        func_0038D028(&glow.v[2], &glow.v[2], &along);
+        func_0038D028(&glow.v[3], &glow.v[3], &along);
+        if (i == point_count - 1) {
+            core.col[2] = 0;
+            core.col[3] = 0;
+            glow.col[2] = 0;
+            glow.col[3] = 0;
         }
-        A.f78 = func_00389598(D_L01_001DD694);
-        A.f88 = ((long)a2 << 32) | 0x68;
-        A.f78 = func_00389598(0x2B);
-        func_003D2DA0(&A, 0, 0);
-        func_003D2DA0(&B, 0, 0);
-        x = i * 0.33f;
-        y = x + 0.33f;
-        if (x >= 1.0f) {
-            x -= 1.0f;
-            y -= 1.0f;
+        core.f78 = func_00389598(D_L01_001DD694);
+        core.f88 = ((long)alpha_fix << 32) | 0x68;
+        core.f78 = func_00389598(0x2B);
+        func_003D2DA0(&core, 0, 0);
+        func_003D2DA0(&glow, 0, 0);
+        u0 = i * 0.33f;
+        u1 = u0 + 0.33f;
+        if (u0 >= 1.0f) {
+            u0 -= 1.0f;
+            u1 -= 1.0f;
         }
-        B.uv[0][0] = x;
-        B.uv[2][0] = y;
-        B.uv[1][0] = x;
-        B.uv[3][0] = y;
-        A.v[0].q = A.v[2].q;
-        A.v[1].q = A.v[3].q;
-        B.v[0].q = B.v[2].q;
-        B.v[1].q = B.v[3].q;
+        glow.uv[0][0] = u0;
+        glow.uv[2][0] = u1;
+        glow.uv[1][0] = u0;
+        glow.uv[3][0] = u1;
+        core.v[0].q = core.v[2].q;
+        core.v[1].q = core.v[3].q;
+        glow.v[0].q = glow.v[2].q;
+        glow.v[1].q = glow.v[3].q;
     }
 }
 /* localdecomp:end func_L01_0035A218 */
@@ -639,187 +652,193 @@ extern void func_0038CF68(void *, void *, f32);
 extern void func_0038CE90(void *, void *, void *);
 extern void func_003D2DA0();
 
-void func_L01_0035A6B0(u8 *o, void *pa, void *pb) {
+/* Draws one link of the whip rope from start to end as two camera-facing quads, a wide one and a
+   half-width one over it, with colors and width by weapon level and attack state. */
+void func_L01_0035A6B0(u8 *moby, void *start_point, void *end_point) {
     extern void func_003D93B0(void *, s32, s32, s32);
     vu0_v4 ca;
     vu0_v4 cb;
-    vu0_v4 *a;
-    vu0_v4 *b;
-    Q_0035A6B0 q;
-    vu0_v4 e;
-    vu0_v4 f;
-    vu0_v4 d;
+    vu0_v4 *start;
+    vu0_v4 *end;
+    Q_0035A6B0 quad;
+    vu0_v4 start_side;
+    vu0_v4 end_side;
+    vu0_v4 direction;
     vu0_v4 t;
     vu0_v4 u;
-    S_0035A6B0 *s;
-    R240_00359E10 *ent;
-    s32 b1;
+    S_0035A6B0 *pvars;
+    R240_00359E10 *weapon_row;
+    s32 level;
     s32 small;
     s16 flag;
     s32 i;
-    f32 w;
+    f32 half_width;
 
-    ent = &D_L01_002C5600[D_0014263F[0]];
-    ca = *(vu0_v4 *)pa;
-    a = &ca;
-    cb = *(vu0_v4 *)pb;
-    b = &cb;
-    s = *(S_0035A6B0 **)(o + 0x68);
-    b1 = ent->b1;
+    weapon_row = &D_L01_002C5600[D_0014263F[0]];
+    ca = *(vu0_v4 *)start_point;
+    start = &ca;
+    cb = *(vu0_v4 *)end_point;
+    end = &cb;
+    pvars = *(S_0035A6B0 **)(moby + 0x68);
+    level = weapon_row->b1;
     if ((u32)(D_001A4BE0_00359E10.i[0x25C4 / 4] - 0x13) >= 2) {
-        if (!(small = (b1 < 4))) {
-            w = 0.06f;
+        if (!(small = (level < 4))) {
+            half_width = 0.06f;
             goto wdone;
         }
     } else {
-        if (!(small = (b1 < 4))) {
-            w = 0.09f;
+        if (!(small = (level < 4))) {
+            half_width = 0.09f;
             goto wdone;
         }
     }
-    w = 0.12f;
+    half_width = 0.12f;
 wdone:
-    D_L01_001DD6A4 = D_L01_001DD6A0 = w;
-    if (b1 == 0 || b1 == 1) {
+    D_L01_001DD6A4 = D_L01_001DD6A0 = half_width;
+    if (level == 0 || level == 1) {
         D_L01_001DD698 = 0x5F204080;
         D_L01_001DD69C = 0x5F202080;
-    } else if (b1 == 2 || b1 == 3) {
+    } else if (level == 2 || level == 3) {
         D_L01_001DD69C = D_L01_001DD698 = 0x5F804020;
     } else if (!small) {
         D_L01_001DD69C = D_L01_001DD698 = 0x7F000000;
     }
     flag = small;
-    func_003D93B0(&q, D_L01_001DD6A8, small, 0x80);
-    q.c[3] = D_L01_001DD698;
-    q.c[2] = D_L01_001DD698;
-    q.c[1] = D_L01_001DD698;
-    q.c[0] = D_L01_001DD698;
-    q.uv[0].u = 0.0f;
-    q.uv[0].v = 0.0f;
-    q.uv[1].u = 0.0f;
-    q.uv[1].v = 1.0f;
-    q.uv[2].u = 1.0f;
-    q.uv[2].v = 0.0f;
-    q.uv[3].u = 1.0f;
-    q.uv[3].v = 1.0f;
+    func_003D93B0(&quad, D_L01_001DD6A8, small, 0x80);
+    quad.c[3] = D_L01_001DD698;
+    quad.c[2] = D_L01_001DD698;
+    quad.c[1] = D_L01_001DD698;
+    quad.c[0] = D_L01_001DD698;
+    quad.uv[0].u = 0.0f;
+    quad.uv[0].v = 0.0f;
+    quad.uv[1].u = 0.0f;
+    quad.uv[1].v = 1.0f;
+    quad.uv[2].u = 1.0f;
+    quad.uv[2].v = 0.0f;
+    quad.uv[3].u = 1.0f;
+    quad.uv[3].v = 1.0f;
     for (i = 0; i < 4; i++) {
-        q.uv[i].u -= s->f10;
-        if (q.uv[i].u <= 7.0f) {
-            q.uv[i].u += 7.0f;
+        quad.uv[i].u -= pvars->f10;
+        if (quad.uv[i].u <= 7.0f) {
+            quad.uv[i].u += 7.0f;
         }
     }
-    vec_sub_ba(&d, a, b);
-    func_0038CF68(&d, &d, 1.0f);
-    vec_sub_ba(&e, a, D_L01_001E29C0_0035A6B0);
-    vec_sub_ba(&f, b, D_L01_001E29C0_0035A6B0);
-    func_0038CE90(&e, &e, &d);
-    func_0038CF68(&e, &e, D_L01_001DD6A0);
-    func_0038CE90(&f, &f, &d);
-    func_0038CF68(&f, &f, D_L01_001DD6A4);
-    vec_sub_ba(&u, a, &e);
+    vec_sub_ba(&direction, start, end);
+    func_0038CF68(&direction, &direction, 1.0f);
+    vec_sub_ba(&start_side, start, D_L01_001E29C0_0035A6B0);
+    vec_sub_ba(&end_side, end, D_L01_001E29C0_0035A6B0);
+    func_0038CE90(&start_side, &start_side, &direction);
+    func_0038CF68(&start_side, &start_side, D_L01_001DD6A0);
+    func_0038CE90(&end_side, &end_side, &direction);
+    func_0038CF68(&end_side, &end_side, D_L01_001DD6A4);
+    vec_sub_ba(&u, start, &start_side);
     t = u;
-    q.p[0] = t;
-    vec_add_ba(&u, a, &e);
+    quad.p[0] = t;
+    vec_add_ba(&u, start, &start_side);
     t = u;
-    q.p[1] = t;
-    vec_sub_ba(&u, b, &f);
+    quad.p[1] = t;
+    vec_sub_ba(&u, end, &end_side);
     t = u;
-    q.p[2] = t;
-    vec_add_ba(&u, b, &f);
+    quad.p[2] = t;
+    vec_add_ba(&u, end, &end_side);
     t = u;
-    q.p[3] = t;
-    func_003D2DA0(&q, 0, 0);
+    quad.p[3] = t;
+    func_003D2DA0(&quad, 0, 0);
 
-    func_003D93B0(&q, 0xE, flag, 0x80);
-    q.c[3] = D_L01_001DD69C;
-    q.c[2] = D_L01_001DD69C;
-    q.c[1] = D_L01_001DD69C;
-    q.c[0] = D_L01_001DD69C;
-    q.uv[0].u = 0.0f;
-    q.uv[0].v = 0.0f;
-    q.uv[1].u = 0.0f;
-    q.uv[1].v = 1.0f;
-    q.uv[2].u = 1.0f;
-    q.uv[2].v = 0.0f;
-    q.uv[3].u = 1.0f;
-    q.uv[3].v = 1.0f;
+    func_003D93B0(&quad, 0xE, flag, 0x80);
+    quad.c[3] = D_L01_001DD69C;
+    quad.c[2] = D_L01_001DD69C;
+    quad.c[1] = D_L01_001DD69C;
+    quad.c[0] = D_L01_001DD69C;
+    quad.uv[0].u = 0.0f;
+    quad.uv[0].v = 0.0f;
+    quad.uv[1].u = 0.0f;
+    quad.uv[1].v = 1.0f;
+    quad.uv[2].u = 1.0f;
+    quad.uv[2].v = 0.0f;
+    quad.uv[3].u = 1.0f;
+    quad.uv[3].v = 1.0f;
     for (i = 0; i < 4; i++) {
-        q.uv[i].u -= s->f10;
-        if (q.uv[i].u <= 7.0f) {
-            q.uv[i].u += 7.0f;
+        quad.uv[i].u -= pvars->f10;
+        if (quad.uv[i].u <= 7.0f) {
+            quad.uv[i].u += 7.0f;
         }
     }
-    vec_sub_ba(&d, a, b);
-    func_0038CF68(&d, &d, 1.0f);
-    vec_sub_ba(&e, a, D_L01_001E29C0_0035A6B0);
-    vec_sub_ba(&f, b, D_L01_001E29C0_0035A6B0);
-    func_0038CE90(&e, &e, &d);
-    func_0038CF68(&e, &e, D_L01_001DD6A0 * 0.5f);
-    func_0038CE90(&f, &f, &d);
-    func_0038CF68(&f, &f, D_L01_001DD6A4 * 0.5f);
-    vec_sub_ba(&u, a, &e);
+    vec_sub_ba(&direction, start, end);
+    func_0038CF68(&direction, &direction, 1.0f);
+    vec_sub_ba(&start_side, start, D_L01_001E29C0_0035A6B0);
+    vec_sub_ba(&end_side, end, D_L01_001E29C0_0035A6B0);
+    func_0038CE90(&start_side, &start_side, &direction);
+    func_0038CF68(&start_side, &start_side, D_L01_001DD6A0 * 0.5f);
+    func_0038CE90(&end_side, &end_side, &direction);
+    func_0038CF68(&end_side, &end_side, D_L01_001DD6A4 * 0.5f);
+    vec_sub_ba(&u, start, &start_side);
     t = u;
-    q.p[0] = t;
-    vec_add_ba(&u, a, &e);
+    quad.p[0] = t;
+    vec_add_ba(&u, start, &start_side);
     t = u;
-    q.p[1] = t;
-    vec_sub_ba(&u, b, &f);
+    quad.p[1] = t;
+    vec_sub_ba(&u, end, &end_side);
     t = u;
-    q.p[2] = t;
-    vec_add_ba(&u, b, &f);
+    quad.p[2] = t;
+    vec_add_ba(&u, end, &end_side);
     t = u;
-    q.p[3] = t;
-    func_003D2DA0(&q, 0, 0);
+    quad.p[3] = t;
+    func_003D2DA0(&quad, 0, 0);
 }
 /* localdecomp:end func_L01_0035A6B0 */
 
 /* localdecomp:start func_L01_0035AB50 */
 /* Ported from rac2-decomp rac2-decomp/src/levels/shared/L00_003EA0E0.c:145-165. */
 
-void func_L01_0035AB50(char *quadPacket)
+/* Fills a quad packet with a unit square in the y-z plane (no texture coordinates), no wrap and
+   the default filter. */
+void func_L01_0035AB50(char *quad)
 {
-    *(long *)(quadPacket + 112) = 0;
-    *(float *)(quadPacket + 8) = -1.0f;
-    *(float *)(quadPacket + 24) = 1.0f;
-    *(float *)(quadPacket + 40) = -1.0f;
-    *(float *)(quadPacket + 56) = 1.0f;
-    *(float *)(quadPacket + 4) = -1.0f;
-    *(float *)(quadPacket + 36) = 1.0f;
-    *(float *)(quadPacket + 52) = 1.0f;
-    *(int *)(quadPacket + 0) = 0;
-    *(int *)(quadPacket + 16) = 0;
-    *(int *)(quadPacket + 32) = 0;
-    *(int *)(quadPacket + 48) = 0;
-    *(float *)(quadPacket + 12) = 1.0f;
-    *(float *)(quadPacket + 28) = 1.0f;
-    *(float *)(quadPacket + 44) = 1.0f;
-    *(long *)(quadPacket + 128) = 0x0000FF9000000260L;
-    *(float *)(quadPacket + 20) = -1.0f;
-    *(float *)(quadPacket + 60) = 1.0f;
+    *(long *)(quad + 112) = 0;
+    *(float *)(quad + 8) = -1.0f;
+    *(float *)(quad + 24) = 1.0f;
+    *(float *)(quad + 40) = -1.0f;
+    *(float *)(quad + 56) = 1.0f;
+    *(float *)(quad + 4) = -1.0f;
+    *(float *)(quad + 36) = 1.0f;
+    *(float *)(quad + 52) = 1.0f;
+    *(int *)(quad + 0) = 0;
+    *(int *)(quad + 16) = 0;
+    *(int *)(quad + 32) = 0;
+    *(int *)(quad + 48) = 0;
+    *(float *)(quad + 12) = 1.0f;
+    *(float *)(quad + 28) = 1.0f;
+    *(float *)(quad + 44) = 1.0f;
+    *(long *)(quad + 128) = 0x0000FF9000000260L;
+    *(float *)(quad + 20) = -1.0f;
+    *(float *)(quad + 60) = 1.0f;
 }
 /* localdecomp:end func_L01_0035AB50 */
 
 /* localdecomp:start func_L01_0035ABB8 */
-void func_L01_0035ABB8(char *packet)
+/* Fills a quad packet with a square standing on its local origin, from z 0 to 2 and y -1 to 1,
+   with no wrap and the default filter. */
+void func_L01_0035ABB8(char *quad)
 {
-    *(long *)(packet + 112) = 0L;
-    *(int *)(packet + 8) = 0;
-    *(float *)(packet + 24) = 2.0f;
-    *(int *)(packet + 40) = 0;
-    *(float *)(packet + 4) = -1.0f;
-    *(float *)(packet + 36) = 1.0f;
-    *(float *)(packet + 52) = 1.0f;
-    *(int *)(packet + 0) = 0;
-    *(int *)(packet + 16) = 0;
-    *(int *)(packet + 32) = 0;
-    *(int *)(packet + 48) = 0;
-    *(float *)(packet + 12) = 1.0f;
-    *(float *)(packet + 28) = 1.0f;
-    *(float *)(packet + 44) = 1.0f;
-    *(long *)(packet + 128) = 0x0000FF9000000260L;
-    *(float *)(packet + 56) = 2.0f;
-    *(float *)(packet + 20) = -1.0f;
-    *(float *)(packet + 60) = 1.0f;
+    *(long *)(quad + 112) = 0L;
+    *(int *)(quad + 8) = 0;
+    *(float *)(quad + 24) = 2.0f;
+    *(int *)(quad + 40) = 0;
+    *(float *)(quad + 4) = -1.0f;
+    *(float *)(quad + 36) = 1.0f;
+    *(float *)(quad + 52) = 1.0f;
+    *(int *)(quad + 0) = 0;
+    *(int *)(quad + 16) = 0;
+    *(int *)(quad + 32) = 0;
+    *(int *)(quad + 48) = 0;
+    *(float *)(quad + 12) = 1.0f;
+    *(float *)(quad + 28) = 1.0f;
+    *(float *)(quad + 44) = 1.0f;
+    *(long *)(quad + 128) = 0x0000FF9000000260L;
+    *(float *)(quad + 56) = 2.0f;
+    *(float *)(quad + 20) = -1.0f;
+    *(float *)(quad + 60) = 1.0f;
 }
 /* localdecomp:end func_L01_0035ABB8 */
 
@@ -846,21 +865,23 @@ extern void func_L01_0035ABB8_0035AC28(char *packet);
 extern f32 func_003824E0(f32, f32);
 extern s32 func_0013D3E0(void);
 
-void func_L01_0035AC28(s32 unused, f32 *pos, Vec4 *a, Vec4 *b) {
-    int index, k;
-    Rec_35AC28_0035AC28 *rec;
-    Rec_35AC28_0035AC28 *base = D_L01_00284500_0035AC28;
+/* Leaves a scorch mark at position in the first free of 25 slots: two randomly sized upright
+   flames around the point, with their scroll speeds, plus the vectors for the mark under them. */
+void func_L01_0035AC28(s32 unused, f32 *pos, Vec4 *normal, Vec4 *b) {
+    int slot, flame;
+    Rec_35AC28_0035AC28 *mark;
+    Rec_35AC28_0035AC28 *marks = D_L01_00284500_0035AC28;
     f32 f, g;
     char *p;
 
-    for (index = 0; index < 25; index++) {
-        rec = &base[index];
-        if (rec->x514 != 0)
+    for (slot = 0; slot < 25; slot++) {
+        mark = &marks[slot];
+        if (mark->x514 != 0)
             continue;
-        for (k = 0; k < 2; k++) {
-            p = (char *)rec + k * 0x90;
-            func_L01_0035ABB8_0035AC28((char *)rec + (k * 0x90 + 0x2A0));
-            func_L01_0035ABB8_0035AC28((char *)rec + (k * 0x90 + 0x60));
+        for (flame = 0; flame < 2; flame++) {
+            p = (char *)mark + flame * 0x90;
+            func_L01_0035ABB8_0035AC28((char *)mark + (flame * 0x90 + 0x2A0));
+            func_L01_0035ABB8_0035AC28((char *)mark + (flame * 0x90 + 0x60));
             f = func_003824E0(0.3f, 0.5f);
             ((f32 *)(p + 0x60))[1] *= f;
             ((f32 *)(p + 0x60))[5] *= f;
@@ -871,20 +892,20 @@ void func_L01_0035AC28(s32 unused, f32 *pos, Vec4 *a, Vec4 *b) {
             ((f32 *)(p + 0x60))[14] *= g;
             ((f32 *)(p + 0x60))[5] *= 0.4f;
             ((f32 *)(p + 0x60))[13] *= 0.4f;
-            rec->pos[k].f[0] = pos[0] + func_003824E0(-0.1f, 0.1f);
-            rec->pos[k].f[1] = pos[1] + func_003824E0(-0.1f, 0.1f);
-            rec->pos[k].f[2] = pos[2];
-            rec->pos[k].f[3] = 1.0f;
-            rec->vel[k] = func_003824E0(-0.03f, -0.01f);
-            rec->off[k] = func_003824E0(-7.99f, 0.0f);
-            rec->r[k] = func_0013D3E0() % 2;
+            mark->pos[flame].f[0] = pos[0] + func_003824E0(-0.1f, 0.1f);
+            mark->pos[flame].f[1] = pos[1] + func_003824E0(-0.1f, 0.1f);
+            mark->pos[flame].f[2] = pos[2];
+            mark->pos[flame].f[3] = 1.0f;
+            mark->vel[flame] = func_003824E0(-0.03f, -0.01f);
+            mark->off[flame] = func_003824E0(-7.99f, 0.0f);
+            mark->r[flame] = func_0013D3E0() % 2;
         }
-        rec->x510 = 0;
-        rec->x514 = 1;
-        rec->x518 = 0;
-        rec->x51C = 0;
-        rec->b.q = b->q;
-        rec->a.q = a->q;
+        mark->x510 = 0;
+        mark->x514 = 1;
+        mark->x518 = 0;
+        mark->x51C = 0;
+        mark->b.q = b->q;
+        mark->a.q = normal->q;
         return;
     }
 }
@@ -896,42 +917,44 @@ extern void func_L01_004CAB30(void *, void *);
 extern void func_L01_004482A0(f32 *, f32, f32 *, f32, f32, f32);
 extern s32 func_0038CAD0(s32 *);
 
+/* Updates the 25 scorch marks: scrolls the flames' textures, grows each mark's strength to 0.5,
+   holds it for 50 frames, then fades it to 0 and frees the slot. */
 void func_L01_0035AEB8(void)
 {
-    int index, axis;
-    char *record;
-    float *position, *velocity, value, cur;
+    int slot, flame;
+    char *mark;
+    float *scroll, *scroll_speed, value, cur;
 
     char *base = (char *)D_L01_00284500;
 
-    for (index = 0; index < 25; index++) {
-        record = (char *)(index * 0x530 + (int)base);
-        if (*(int *)(record + 0x514) != 1)
+    for (slot = 0; slot < 25; slot++) {
+        mark = (char *)(slot * 0x530 + (int)base);
+        if (*(int *)(mark + 0x514) != 1)
             continue;
-        velocity = (float *)(record + 0x4f0);
-        position = (float *)(record + 0x500);
-        for (axis = 0; axis < 2; axis++) {
-            func_L01_004CAB30(record + 0x20 + axis * 16, record + 0x20 + axis * 16);
-            cur = position[axis];
-            value = cur + velocity[axis];
-            position[axis] = value;
+        scroll_speed = (float *)(mark + 0x4f0);
+        scroll = (float *)(mark + 0x500);
+        for (flame = 0; flame < 2; flame++) {
+            func_L01_004CAB30(mark + 0x20 + flame * 16, mark + 0x20 + flame * 16);
+            cur = scroll[flame];
+            value = cur + scroll_speed[flame];
+            scroll[flame] = value;
             if (value <= -8.0f)
-                position[axis] = value + 8.0f;
+                scroll[flame] = value + 8.0f;
         }
-        if (*(int *)(record + 0x518) == 0) {
-            func_L01_004482A0((float *)(record + 0x510), 0.5f, (float *)(record + 0x51c), 0.0024f, 0.00024000001f, 0.024f);
-            cur = *(float *)(record + 0x510);
+        if (*(int *)(mark + 0x518) == 0) {
+            func_L01_004482A0((float *)(mark + 0x510), 0.5f, (float *)(mark + 0x51c), 0.0024f, 0.00024000001f, 0.024f);
+            cur = *(float *)(mark + 0x510);
             if (cur == 0.5f) {
-                *(int *)(record + 0x518) = 2;
-                *(int *)(record + 0x520) = 50;
+                *(int *)(mark + 0x518) = 2;
+                *(int *)(mark + 0x520) = 50;
             }
-        } else if (*(int *)(record + 0x518) == 1) {
-            func_L01_004482A0((float *)(record + 0x510), 0.0f, (float *)(record + 0x51c), 0.0024f, 0.00024000001f, 0.024f);
-            cur = *(float *)(record + 0x510);
+        } else if (*(int *)(mark + 0x518) == 1) {
+            func_L01_004482A0((float *)(mark + 0x510), 0.0f, (float *)(mark + 0x51c), 0.0024f, 0.00024000001f, 0.024f);
+            cur = *(float *)(mark + 0x510);
             if (cur == 0.0f)
-                *(int *)(record + 0x514) = 0;
-        } else if (func_0038CAD0((int *)(record + 0x520))) {
-            *(int *)(record + 0x518) = 1;
+                *(int *)(mark + 0x514) = 0;
+        } else if (func_0038CAD0((int *)(mark + 0x520))) {
+            *(int *)(mark + 0x518) = 1;
         }
     }
 }
@@ -992,12 +1015,14 @@ static __inline__ s32 whip_flame_color(s32 level, s32 base, s32 middle, s32 fina
     return color;
 }
 
-void func_L01_0035B0A0(u8 *object)
+/* Draws the active scorch marks: two decals on the surface and two camera-facing flame quads per
+   mark, colored by the whip's level and faded with the mark's strength. */
+void func_L01_0035B0A0(u8 *moby)
 {
-    struct { vu0_v4 forward, right, up, translation; } basis;
+    struct { vu0_v4 forward, right, up, translation; } facing;
     vu0_v4 to_camera;
     vu0_v4 surface;
-    WhipFlame_0035B0A0 *flame;
+    WhipFlame_0035B0A0 *mark;
     s32 alpha;
     s32 i;
     s32 layer;
@@ -1007,70 +1032,70 @@ void func_L01_0035B0A0(u8 *object)
     level = (D_001425C0[0x7F] + D_L01_002C5600_0035B0A0)->level;
     rgb = whip_flame_color(level, 0x103080, 0x803010, 0x803010);
     for (i = 0; i < 25; i++) {
-        flame = &D_L01_00284500_0035B0A0[i];
-        if (flame->active != 1) {
+        mark = &D_L01_00284500_0035B0A0[i];
+        if (mark->active != 1) {
             continue;
         }
-        if (flame->phase == 1) {
-            alpha = (s32)(flame->strength * 64.0f * 2.0f);
+        if (mark->phase == 1) {
+            alpha = (s32)(mark->strength * 64.0f * 2.0f);
         } else {
             alpha = 0x40;
         }
-        func_L01_0035B5A0((s32)object, (f32 *)flame->position, (f32 *)flame,
+        func_L01_0035B5A0((s32)moby, (f32 *)mark->position, (f32 *)mark,
                           rgb + (s32)((u32)alpha << 24), 0.35f);
-        func_L01_0035B5A0((s32)object, (f32 *)flame->position, (f32 *)flame,
+        func_L01_0035B5A0((s32)moby, (f32 *)mark->position, (f32 *)mark,
                           (s32)((u32)alpha << 24) | 0xFFFFFF, 0.075f);
         for (layer = 0; layer < 2; ++layer) {
-            flame->draw[layer].texture = func_00389598(0x17);
+            mark->draw[layer].texture = func_00389598(0x17);
             /* Alternate the GS blend source between the two quads. */
-            flame->draw[layer].blend = ((long)(layer % 2 + 1) << 2) | 0x8000000040L;
-            flame->draw[layer].filter = 0xFF9000000260L;
-            flame->draw[layer].wrap = 0;
-            flame->draw[layer].color[2] = rgb + (s32)((u32)alpha << 24);
-            flame->draw[layer].color[0] = rgb + (s32)((u32)alpha << 24);
-            flame->draw[layer].color[3] = rgb;
-            flame->draw[layer].color[1] = rgb;
-            if (flame->flip[layer] != 0) {
-                flame->draw[layer].uv[0] = flame->scroll[layer] + 0.0f;
-                flame->draw[layer].uv[1] = 0.0f;
-                flame->draw[layer].uv[2] = flame->scroll[layer] + 1.0f;
-                flame->draw[layer].uv[3] = 0.0f;
-                flame->draw[layer].uv[4] = flame->scroll[layer] + 0.0f;
-                flame->draw[layer].uv[5] = 1.0f;
-                flame->draw[layer].uv[6] = flame->scroll[layer] + 1.0f;
-                flame->draw[layer].uv[7] = 1.0f;
+            mark->draw[layer].blend = ((long)(layer % 2 + 1) << 2) | 0x8000000040L;
+            mark->draw[layer].filter = 0xFF9000000260L;
+            mark->draw[layer].wrap = 0;
+            mark->draw[layer].color[2] = rgb + (s32)((u32)alpha << 24);
+            mark->draw[layer].color[0] = rgb + (s32)((u32)alpha << 24);
+            mark->draw[layer].color[3] = rgb;
+            mark->draw[layer].color[1] = rgb;
+            if (mark->flip[layer] != 0) {
+                mark->draw[layer].uv[0] = mark->scroll[layer] + 0.0f;
+                mark->draw[layer].uv[1] = 0.0f;
+                mark->draw[layer].uv[2] = mark->scroll[layer] + 1.0f;
+                mark->draw[layer].uv[3] = 0.0f;
+                mark->draw[layer].uv[4] = mark->scroll[layer] + 0.0f;
+                mark->draw[layer].uv[5] = 1.0f;
+                mark->draw[layer].uv[6] = mark->scroll[layer] + 1.0f;
+                mark->draw[layer].uv[7] = 1.0f;
             } else {
-                flame->draw[layer].uv[0] = flame->scroll[layer] + 0.0f;
-                flame->draw[layer].uv[1] = 1.0f;
-                flame->draw[layer].uv[2] = flame->scroll[layer] + 1.0f;
-                flame->draw[layer].uv[3] = 1.0f;
-                flame->draw[layer].uv[4] = flame->scroll[layer] + 0.0f;
-                flame->draw[layer].uv[5] = 0.0f;
-                flame->draw[layer].uv[6] = flame->scroll[layer] + 1.0f;
-                flame->draw[layer].uv[7] = 0.0f;
+                mark->draw[layer].uv[0] = mark->scroll[layer] + 0.0f;
+                mark->draw[layer].uv[1] = 1.0f;
+                mark->draw[layer].uv[2] = mark->scroll[layer] + 1.0f;
+                mark->draw[layer].uv[3] = 1.0f;
+                mark->draw[layer].uv[4] = mark->scroll[layer] + 0.0f;
+                mark->draw[layer].uv[5] = 0.0f;
+                mark->draw[layer].uv[6] = mark->scroll[layer] + 1.0f;
+                mark->draw[layer].uv[7] = 0.0f;
             }
-            vec_sub_ab(&to_camera, &D_L01_001E29C0_0035B0A0, &flame->position[layer]);
-            func_003C5180_0035B0A0(&flame->position[layer], &surface.x, 1);
-            func_0038CF68(&basis.forward, &to_camera, 1.0f);
-            func_0038CE90(&basis.right, &basis.forward, &surface);
-            func_0038CF68(&basis.right, &basis.right, 1.0f);
-            func_0038CE90(&basis.up, &basis.right, &basis.forward);
-            basis.translation.x = flame->position[layer].x;
-            basis.translation.y = flame->position[layer].y;
-            basis.translation.z = flame->position[layer].z;
-            basis.translation.w = 1.0f;
-            if (flame->phase == 1) {
-                func_0038CE20((f32 *)&flame->draw[layer].vertex[0], &flame->model[layer].vertex[0], 0.5f);
-                func_0038CE20((f32 *)&flame->draw[layer].vertex[1], &flame->model[layer].vertex[1], 0.5f);
-                func_0038CE20((f32 *)&flame->draw[layer].vertex[2], &flame->model[layer].vertex[2], 0.5f);
-                func_0038CE20((f32 *)&flame->draw[layer].vertex[3], &flame->model[layer].vertex[3], 0.5f);
+            vec_sub_ab(&to_camera, &D_L01_001E29C0_0035B0A0, &mark->position[layer]);
+            func_003C5180_0035B0A0(&mark->position[layer], &surface.x, 1);
+            func_0038CF68(&facing.forward, &to_camera, 1.0f);
+            func_0038CE90(&facing.right, &facing.forward, &surface);
+            func_0038CF68(&facing.right, &facing.right, 1.0f);
+            func_0038CE90(&facing.up, &facing.right, &facing.forward);
+            facing.translation.x = mark->position[layer].x;
+            facing.translation.y = mark->position[layer].y;
+            facing.translation.z = mark->position[layer].z;
+            facing.translation.w = 1.0f;
+            if (mark->phase == 1) {
+                func_0038CE20((f32 *)&mark->draw[layer].vertex[0], &mark->model[layer].vertex[0], 0.5f);
+                func_0038CE20((f32 *)&mark->draw[layer].vertex[1], &mark->model[layer].vertex[1], 0.5f);
+                func_0038CE20((f32 *)&mark->draw[layer].vertex[2], &mark->model[layer].vertex[2], 0.5f);
+                func_0038CE20((f32 *)&mark->draw[layer].vertex[3], &mark->model[layer].vertex[3], 0.5f);
             } else {
-                func_0038CE20((f32 *)&flame->draw[layer].vertex[0], &flame->model[layer].vertex[0], flame->strength);
-                func_0038CE20((f32 *)&flame->draw[layer].vertex[1], &flame->model[layer].vertex[1], flame->strength);
-                func_0038CE20((f32 *)&flame->draw[layer].vertex[2], &flame->model[layer].vertex[2], flame->strength);
-                func_0038CE20((f32 *)&flame->draw[layer].vertex[3], &flame->model[layer].vertex[3], flame->strength);
+                func_0038CE20((f32 *)&mark->draw[layer].vertex[0], &mark->model[layer].vertex[0], mark->strength);
+                func_0038CE20((f32 *)&mark->draw[layer].vertex[1], &mark->model[layer].vertex[1], mark->strength);
+                func_0038CE20((f32 *)&mark->draw[layer].vertex[2], &mark->model[layer].vertex[2], mark->strength);
+                func_0038CE20((f32 *)&mark->draw[layer].vertex[3], &mark->model[layer].vertex[3], mark->strength);
             }
-            func_003D2DA0_0035B0A0(&flame->draw[layer], &basis, 0);
+            func_003D2DA0_0035B0A0(&mark->draw[layer], &facing, 0);
         }
     }
 }
@@ -1096,39 +1121,41 @@ extern f32 func_0038CED8(f32 *);
 extern void func_0038D328(f32 *, f32 *);
 extern void func_003D2DA0(S_35A8A0 *, f32 *, s32);
 
-void func_L01_0035B5A0(s32 unused, f32 *pos, f32 *dir, s32 color, f32 scale) {
-    S_35A8A0 s;
+/* Draws a flat textured quad of the given color and size at position, turned to lie along the
+   direction given as the surface normal. */
+void func_L01_0035B5A0(s32 unused, f32 *position, f32 *normal, s32 color, f32 scale) {
+    S_35A8A0 quad;
 
-    func_L01_0035AB50_0035B5A0(&s);
-    s.x50 = 0;
-    s.x5C = 1.0f;
-    s.x60 = 1.0f;
-    s.x68 = 1.0f;
-    s.x6C = 1.0f;
-    s.x54 = 0;
-    s.x58 = 0;
-    s.x64 = 0;
-    s.x78 = func_00389598(11);
-    s.x80 = 0xFF9000000260L;
-    s.x88 = 0x8000000048L;
-    s.x70 = 0;
-    s.c4C = color;
-    s.c48 = color;
-    s.c44 = color;
-    s.c40 = color;
-    s.rot[3] = 0.0f;
-    s.rot[2] = func_0038D160(dir[0], dir[1]);
-    s.rot[1] = -func_0038D160(func_0038CED8(dir), dir[2]);
-    s.rot[0] = 0.0f;
-    func_0038D328(s.r[0], s.rot);
-    s.r[3][3] = 1.0f;
-    s.r[3][0] = pos[0];
-    s.r[3][1] = pos[1];
-    s.r[3][2] = pos[2];
-    func_0038CE20(s.m[0], s.m[0], scale);
-    func_0038CE20(s.m[1], s.m[1], scale);
-    func_0038CE20(s.m[2], s.m[2], scale);
-    func_0038CE20(s.m[3], s.m[3], scale);
-    func_003D2DA0(&s, s.r[0], 0);
+    func_L01_0035AB50_0035B5A0(&quad);
+    quad.x50 = 0;
+    quad.x5C = 1.0f;
+    quad.x60 = 1.0f;
+    quad.x68 = 1.0f;
+    quad.x6C = 1.0f;
+    quad.x54 = 0;
+    quad.x58 = 0;
+    quad.x64 = 0;
+    quad.x78 = func_00389598(11);
+    quad.x80 = 0xFF9000000260L;
+    quad.x88 = 0x8000000048L;
+    quad.x70 = 0;
+    quad.c4C = color;
+    quad.c48 = color;
+    quad.c44 = color;
+    quad.c40 = color;
+    quad.rot[3] = 0.0f;
+    quad.rot[2] = func_0038D160(normal[0], normal[1]);
+    quad.rot[1] = -func_0038D160(func_0038CED8(normal), normal[2]);
+    quad.rot[0] = 0.0f;
+    func_0038D328(quad.r[0], quad.rot);
+    quad.r[3][3] = 1.0f;
+    quad.r[3][0] = position[0];
+    quad.r[3][1] = position[1];
+    quad.r[3][2] = position[2];
+    func_0038CE20(quad.m[0], quad.m[0], scale);
+    func_0038CE20(quad.m[1], quad.m[1], scale);
+    func_0038CE20(quad.m[2], quad.m[2], scale);
+    func_0038CE20(quad.m[3], quad.m[3], scale);
+    func_003D2DA0(&quad, quad.r[0], 0);
 }
 /* localdecomp:end func_L01_0035B5A0 */

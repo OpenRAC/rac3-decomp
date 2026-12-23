@@ -57,47 +57,49 @@ extern void func_003E8710(s32, s32);
 extern void func_L01_00516D60(s32, s32);
 extern void func_003E87B8(s32, s32, s32);
 
+/* Builds the pause menu page with the collection counters and the ten item slots (two rows of
+   five), then fills it. */
 void func_L01_0048C4A0(void) {
     s32 i;
-    s32 j;
-    s32 k;
-    s32 step;
-    s32 p;
-    s32 t;
-    s32 *pp;
-    f32 zero;
-    f32 yoff;
-    f32 fk;
-    s32 b0;
-    s32 b1;
+    s32 row;
+    s32 column;
+    s32 buffer_size;
+    s32 buffer;
+    s32 temp;
+    s32 *buffers;
+    f32 x_offset;
+    f32 y_offset;
+    f32 column_x;
+    s32 icon_base;
+    s32 box_base;
 
     D_L01_001D8BB8 = func_003BB3A8(0);
     D_L01_001D8BBC = D_L01_001D8BB8 + 0x9600;
-    t = func_003B42F8(0);
-    func_003B4528(t, D_L01_001D8BB8, D_L01_001D8BBC, D_00160C40.f4954, (s32)&D_00160C40 + 0x67F0);
+    temp = func_003B42F8(0);
+    func_003B4528(temp, D_L01_001D8BB8, D_L01_001D8BBC, D_00160C40.f4954, (s32)&D_00160C40 + 0x67F0);
     func_L01_0047DE68();
-    step = 16;
-    pp = &D_L01_001D8BC0;
+    buffer_size = 16;
+    buffers = &D_L01_001D8BC0;
     for (i = 0; i < 8; i++) {
-        p = func_003BB118(0) + i * step;
-        *pp = p;
-        *(u8 *)p = 0x30;
-        pp++;
+        buffer = func_003BB118(0) + i * buffer_size;
+        *buffers = buffer;
+        *(u8 *)buffer = 0x30;
+        buffers++;
     }
-    t = (s32)func_00381FF0(0x105);
-    func_003B9298(0xf, 0xd000b, 0xd0002, 0xd0003, 0xd0004, 0xd0000, 0xd0001, 0xd0005, 0xd0008, t, 0xd0006, 0x124, 0xd0007, 0xcd5, 8.16499996f);
-    t = (s32)func_00381FF0(0x1b80);
-    func_003E8FE8(0xd0009, t, 0x8066ccff, 0.0350000001f, 0.5f, 1.0f, 1.0f);
+    temp = (s32)func_00381FF0(0x105);
+    func_003B9298(0xf, 0xd000b, 0xd0002, 0xd0003, 0xd0004, 0xd0000, 0xd0001, 0xd0005, 0xd0008, temp, 0xd0006, 0x124, 0xd0007, 0xcd5, 8.16499996f);
+    temp = (s32)func_00381FF0(0x1b80);
+    func_003E8FE8(0xd0009, temp, 0x8066ccff, 0.0350000001f, 0.5f, 1.0f, 1.0f);
     func_003E7F20(0xd0009, 1);
-    t = (s32)func_00381FF0(0x1b81);
-    func_003E8FE8(0xd000a, t, 0x8066ccff, 0.970000029f, 0.5f, 1.0f, 1.0f);
+    temp = (s32)func_00381FF0(0x1b81);
+    func_003E8FE8(0xd000a, temp, 0x8066ccff, 0.970000029f, 0.5f, 1.0f, 1.0f);
     func_003E7F20(0xd000a, 1);
     func_003E8A08(0xd000b, 0xd0009, 0xd000a);
     func_L01_00518D40_0048C4A0(0);
     func_003E9270(9, 0x332299de, 0.707952976f, 0.566191971f, 0.409435987f, 0.129615992f, 0.00350000011f, 0.00600000005f);
     func_003E9138(8, 0x332299de, 0.582019985f, 0.566191971f, 0.00400000019f, 0.109616004f, 0);
-    t = (s32)func_00381FF0(0x16a);
-    func_003E8FE8(1, t, 0x8066ccff, 0.592019975f, 0.530357957f, 0.800000012f, 0.800000012f);
+    temp = (s32)func_00381FF0(0x16a);
+    func_003E8FE8(1, temp, 0x8066ccff, 0.592019975f, 0.530357957f, 0.800000012f, 0.800000012f);
     func_L01_00516B90(1, 1, 3);
     func_003E7F20(1, 1);
     func_L01_00516AA0(1, 0x40, 1);
@@ -107,8 +109,8 @@ void func_L01_0048C4A0(void) {
     func_003E7F20(2, 1);
     func_L01_00516AA0(2, 0x40, 1);
     func_L01_00516728(2, (1.0f / D_L01_001DC0E8), (1.0f / D_L01_001DC0EC));
-    t = (s32)func_00381FF0(0x16c);
-    func_003E8FE8(3, t, 0x8066ccff, 0.592019975f, 0.566191971f, 0.800000012f, 0.800000012f);
+    temp = (s32)func_00381FF0(0x16c);
+    func_003E8FE8(3, temp, 0x8066ccff, 0.592019975f, 0.566191971f, 0.800000012f, 0.800000012f);
     func_L01_00516B90(3, 1, 3);
     func_003E7F20(3, 1);
     func_L01_00516AA0(3, 0x40, 1);
@@ -118,8 +120,8 @@ void func_L01_0048C4A0(void) {
     func_003E7F20(4, 1);
     func_L01_00516AA0(4, 0x40, 1);
     func_L01_00516728(4, (1.0f / D_L01_001DC0E8), (1.0f / D_L01_001DC0EC));
-    t = (s32)func_00381FF0(0x16b);
-    func_003E8FE8(5, t, 0x8066ccff, 0.592019975f, 0.602025986f, 0.800000012f, 0.800000012f);
+    temp = (s32)func_00381FF0(0x16b);
+    func_003E8FE8(5, temp, 0x8066ccff, 0.592019975f, 0.602025986f, 0.800000012f, 0.800000012f);
     func_L01_00516B90(5, 1, 3);
     func_003E7F20(5, 1);
     func_L01_00516AA0(5, 0x40, 1);
@@ -137,8 +139,8 @@ void func_L01_0048C4A0(void) {
     func_L01_00518D40_0048C4A0(0xa);
     func_003E9270(0x13, 0x332299de, 0.707952976f, 0.702393949f, 0.409435987f, 0.127212003f, 0.00350000011f, 0.00600000005f);
     func_003E9138(0x12, 0x332299de, 0.582019985f, 0.702393949f, 0.00400000019f, 0.107212f, 0);
-    t = (s32)func_00381FF0(0x16a);
-    func_003E8FE8(0xb, t, 0x8066ccff, 0.592019975f, 0.666559935f, 0.800000012f, 0.800000012f);
+    temp = (s32)func_00381FF0(0x16a);
+    func_003E8FE8(0xb, temp, 0x8066ccff, 0.592019975f, 0.666559935f, 0.800000012f, 0.800000012f);
     func_L01_00516B90(0xb, 1, 3);
     func_003E7F20(0xb, 1);
     func_L01_00516AA0(0xb, 0x40, 1);
@@ -148,8 +150,8 @@ void func_L01_0048C4A0(void) {
     func_003E7F20(0xc, 1);
     func_L01_00516AA0(0xc, 0x40, 1);
     func_L01_00516728(0xc, (1.0f / D_L01_001DC0E8), (1.0f / D_L01_001DC0EC));
-    t = (s32)func_00381FF0(0x16c);
-    func_003E8FE8(0xd, t, 0x8066ccff, 0.592019975f, 0.702393949f, 0.800000012f, 0.800000012f);
+    temp = (s32)func_00381FF0(0x16c);
+    func_003E8FE8(0xd, temp, 0x8066ccff, 0.592019975f, 0.702393949f, 0.800000012f, 0.800000012f);
     func_L01_00516B90(0xd, 1, 3);
     func_003E7F20(0xd, 1);
     func_L01_00516AA0(0xd, 0x40, 1);
@@ -159,8 +161,8 @@ void func_L01_0048C4A0(void) {
     func_003E7F20(0xe, 1);
     func_L01_00516AA0(0xe, 0x40, 1);
     func_L01_00516728(0xe, (1.0f / D_L01_001DC0E8), (1.0f / D_L01_001DC0EC));
-    t = (s32)func_00381FF0(0x16b);
-    func_003E8FE8(0xf, t, 0x8066ccff, 0.592019975f, 0.738227963f, 0.800000012f, 0.800000012f);
+    temp = (s32)func_00381FF0(0x16b);
+    func_003E8FE8(0xf, temp, 0x8066ccff, 0.592019975f, 0.738227963f, 0.800000012f, 0.800000012f);
     func_L01_00516B90(0xf, 1, 3);
     func_003E7F20(0xf, 1);
     func_L01_00516AA0(0xf, 0x40, 1);
@@ -208,31 +210,31 @@ void func_L01_0048C4A0(void) {
     func_003E9138(0x24, 0x332299de, 0.292070478f, 0.760807991f, 0.410858989f, 0.00722000003f, 0);
     func_003E8630(0x23, 0x24);
 
-    for (j = 0; j < 2; j++) {
-        yoff = 0.0f;
-        if (j > 0) {
-            zero = yoff;
-            yoff = 0.00240399991f;
+    for (row = 0; row < 2; row++) {
+        y_offset = 0.0f;
+        if (row > 0) {
+            x_offset = y_offset;
+            y_offset = 0.00240399991f;
         } else {
-            zero = yoff;
-            yoff = -0.00240399991f;
+            x_offset = y_offset;
+            y_offset = -0.00240399991f;
         }
-        b1 = j * 5 + 0x25;
-        b0 = j * 5 + 0x30;
-        for (k = 0; k < 5; k++) {
-            fk = (f32)k;
-            func_003E9270(k + b1, 0x332299de, (fk * 0.0829647481f + 0.126140997f) + zero, (f32)j * 0.112999998f + 0.702808022f, 0.0780000016f, 0.0900000036f, 0.00350000011f, 0.00600000005f);
-            func_003E8630(0x23, k + b1);
-            func_003E9138(k + b0, 0x706ec8ff, (fk * 0.0829765052f + 0.126140997f) + zero, ((f32)j * 0.109999999f + 0.704807997f) + yoff, 0.0549999997f, 0.0649999976f, 0);
-            func_003E8630(0x2f, k + b0);
+        box_base = row * 5 + 0x25;
+        icon_base = row * 5 + 0x30;
+        for (column = 0; column < 5; column++) {
+            column_x = (f32)column;
+            func_003E9270(column + box_base, 0x332299de, (column_x * 0.0829647481f + 0.126140997f) + x_offset, (f32)row * 0.112999998f + 0.702808022f, 0.0780000016f, 0.0900000036f, 0.00350000011f, 0.00600000005f);
+            func_003E8630(0x23, column + box_base);
+            func_003E9138(column + icon_base, 0x706ec8ff, (column_x * 0.0829765052f + 0.126140997f) + x_offset, ((f32)row * 0.109999999f + 0.704807997f) + y_offset, 0.0549999997f, 0.0649999976f, 0);
+            func_003E8630(0x2f, column + icon_base);
         }
     }
     func_003E8348(0x13, 0x2f);
     func_003E8348(0x14, 0x23);
     func_L01_00516AA0(0x19, 0x40, 1);
     func_L01_0048C0F0();
-    t = func_003B42F8(0);
-    func_003E8710(0x1c, t);
+    temp = func_003B42F8(0);
+    func_003E8710(0x1c, temp);
     func_L01_00516D60(0x1c, 0);
     func_003E87B8(0x1c, 1, 8);
     func_L01_00517190(0x1c, 0);

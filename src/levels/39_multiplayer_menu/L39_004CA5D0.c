@@ -71,13 +71,13 @@ extern Cipher_004CA5D0 D_L39_00465130[];
  * preference and ID lists. Return the preference list or null. */
 CipherStack_004CA5D0 *func_L39_004CA5D0(SslMethod_004CA5D0 *ssl_method, CipherStack_004CA5D0 **cipher_list,
                                CipherStack_004CA5D0 **cipher_list_by_id, char *str) {
-    Cipher_004CA5D0 *c;
-    char *l;
+    Cipher_004CA5D0 *cipher;
+    char *scan;
     CipherStack_004CA5D0 *ret = 0, *ok = 0;
     char buf[40];
     char *tmp_str = 0;
     unsigned long mask, algorithms, ma, id;
-    s32 i, j, k, num = 0, ch, multi;
+    s32 i, j, k, num = 0, symbol, multi;
     unsigned long al;
     CipherStack_004CA5D0 *ca_list = 0;
     CipherStack_004CA5D0 *ca_id = 0;
@@ -89,7 +89,7 @@ CipherStack_004CA5D0 *func_L39_004CA5D0(SslMethod_004CA5D0 *ssl_method, CipherSt
     s32 exact;
     s32 op;
     char *name;
-    Cipher_004CA5D0 c_tmp, *cp;
+    Cipher_004CA5D0 c_tmp, *found;
 
     if (str == 0) return 0;
 
@@ -132,15 +132,15 @@ CipherStack_004CA5D0 *func_L39_004CA5D0(SslMethod_004CA5D0 *ssl_method, CipherSt
 
     list_num = 0;
     for (i = 0; i < num; i++) {
-        c = ssl_method->get_cipher(i);
-        if ((c != 0) && c->valid && !(c->algorithms & mask)) {
-            list[list_num].cipher = c;
+        cipher = ssl_method->get_cipher(i);
+        if ((cipher != 0) && cipher->valid && !(cipher->algorithms & mask)) {
+            list[list_num].cipher = cipher;
             list[list_num].next = 0;
             list[list_num].prev = 0;
             list[list_num].active = 0;
             list_num++;
-            if (!func_L39_004CC3E0(ca_list, c)) goto err;
-            if (!func_L39_004CC3E0(ca_id, c)) goto err;
+            if (!func_L39_004CC3E0(ca_list, cipher)) goto err;
+            if (!func_L39_004CC3E0(ca_id, cipher)) goto err;
         }
     }
 
@@ -170,64 +170,64 @@ CipherStack_004CA5D0 *func_L39_004CA5D0(SslMethod_004CA5D0 *ssl_method, CipherSt
     }
 
     num = 1;
-    for (l = str; *l; l++)
-        if (*l == ':' || *l == ' ' || *l == ';' || *l == ',')
+    for (scan = str; *scan; scan++)
+        if (*scan == ':' || *scan == ' ' || *scan == ';' || *scan == ',')
             num++;
     ops = func_L39_004BEED8(sizeof(CipherRule_004CA5D0) * num);
     if (ops == 0) goto err;
     func_0011D534(ops, 0, sizeof(CipherRule_004CA5D0) * num);
 
-    l = str;
+    scan = str;
     current_x = 0;
 
     for (;;) {
-        ch = *l;
+        symbol = *scan;
 
-        if (ch == '\0') break;
+        if (symbol == '\0') break;
 
-        if (ch == '-') {
-            op = 3; l++;
-        } else if (ch == '+') {
-            op = 4; l++;
-        } else if (ch == '!') {
-            op = 2; l++;
+        if (symbol == '-') {
+            op = 3; scan++;
+        } else if (symbol == '+') {
+            op = 4; scan++;
+        } else if (symbol == '!') {
+            op = 2; scan++;
         } else {
             op = 1;
         }
 
-        if (ch == ':' || ch == ' ' || ch == ';' || ch == ',') {
-            l++;
+        if (symbol == ':' || symbol == ' ' || symbol == ';' || symbol == ',') {
+            scan++;
             continue;
         }
 
         for (;;) {
-            ch = *l;
+            symbol = *scan;
             i = 0;
-            while (((ch >= 'A') && (ch <= 'Z')) ||
-                   ((ch >= '0') && (ch <= '9')) ||
-                   ((ch >= 'a') && (ch <= 'z')) ||
-                   (ch == '-')) {
-                buf[i] = ch;
-                ch = *(++l);
+            while (((symbol >= 'A') && (symbol <= 'Z')) ||
+                   ((symbol >= '0') && (symbol <= '9')) ||
+                   ((symbol >= 'a') && (symbol <= 'z')) ||
+                   (symbol == '-')) {
+                buf[i] = symbol;
+                symbol = *(++scan);
                 i++;
                 if (i >= 38) break;
             }
             buf[i] = '\0';
 
-            if (ch == '+') {
+            if (symbol == '+') {
                 multi = 1;
-                l++;
-                if (!(((*l >= 'A') && (*l <= 'Z')) ||
-                      ((*l >= '0') && (*l <= '9')) ||
-                      ((*l >= 'a') && (*l <= 'z')) ||
-                      (*l == '-'))) {
-                    while (!(*l == ':' || *l == ' ' || *l == ';' || *l == ',') && *l != '\0') l++;
+                scan++;
+                if (!(((*scan >= 'A') && (*scan <= 'Z')) ||
+                      ((*scan >= '0') && (*scan <= '9')) ||
+                      ((*scan >= 'a') && (*scan <= 'z')) ||
+                      (*scan == '-'))) {
+                    while (!(*scan == ':' || *scan == ' ' || *scan == ';' || *scan == ',') && *scan != '\0') scan++;
                     goto end_loop;
                 }
             } else {
                 multi = 0;
-                if (!((*l == ':' || *l == ' ' || *l == ';' || *l == ',') || *l == '\0') || i == 0) {
-                    while (!(*l == ':' || *l == ' ' || *l == ';' || *l == ',') && *l != '\0') l++;
+                if (!((*scan == ':' || *scan == ' ' || *scan == ';' || *scan == ',') || *scan == '\0') || i == 0) {
+                    while (!(*scan == ':' || *scan == ' ' || *scan == ';' || *scan == ',') && *scan != '\0') scan++;
                     goto end_loop;
                 }
             }
@@ -235,38 +235,38 @@ CipherStack_004CA5D0 *func_L39_004CA5D0(SslMethod_004CA5D0 *ssl_method, CipherSt
             c_tmp.name = buf;
             j = func_L39_004CC2C8(ca_list, &c_tmp);
             if (j < 0) {
-                char *p = buf;
-                unsigned long v = 0;
-                if (buf[0] == '0' && buf[1] == 'x') p = buf + 2;
-                while (*p) {
-                    v <<= 4;
-                    if (*p >= '0' && *p <= '9') v += *p - '0';
-                    else if (*p >= 'A' && *p <= 'F') v += *p - 'A' + 10;
-                    else if (*p >= 'a' && *p <= 'f') v += *p - 'a' + 10;
+                char *hex = buf;
+                unsigned long value = 0;
+                if (buf[0] == '0' && buf[1] == 'x') hex = buf + 2;
+                while (*hex) {
+                    value <<= 4;
+                    if (*hex >= '0' && *hex <= '9') value += *hex - '0';
+                    else if (*hex >= 'A' && *hex <= 'F') value += *hex - 'A' + 10;
+                    else if (*hex >= 'a' && *hex <= 'f') value += *hex - 'a' + 10;
                     else goto end_loop;
-                    p++;
+                    hex++;
                 }
-                c_tmp.id = v;
+                c_tmp.id = value;
                 j = func_L39_004CC2C8(ca_id, &c_tmp);
                 if (j < 0) goto end_loop;
-                cp = (Cipher_004CA5D0 *)ca_id->data[j];
-                ops[current_x].id = cp->id;
+                found = (Cipher_004CA5D0 *)ca_id->data[j];
+                ops[current_x].id = found->id;
             } else {
-                cp = (Cipher_004CA5D0 *)ca_list->data[j];
+                found = (Cipher_004CA5D0 *)ca_list->data[j];
                 ops[current_x].id = 0;
             }
             ops[current_x].type = op;
-            ops[current_x].name = cp->name;
-            ops[current_x].algorithms |= cp->algorithms;
-            ops[current_x].mask |= cp->mask;
-            ops[current_x].exact = (cp->valid == 1);
+            ops[current_x].name = found->name;
+            ops[current_x].algorithms |= found->algorithms;
+            ops[current_x].mask |= found->mask;
+            ops[current_x].exact = (found->valid == 1);
             if (!multi || ops[current_x].exact) break;
         }
         current_x++;
-        if (ch == '\0') break;
+        if (symbol == '\0') break;
 end_loop:
-        while ((*l != '\0') && (*l == ':' || *l == ' ' || *l == ';' || *l == ','))
-            l++;
+        while ((*scan != '\0') && (*scan == ':' || *scan == ' ' || *scan == ';' || *scan == ','))
+            scan++;
     }
 
     num_x = current_x;
@@ -288,10 +288,10 @@ end_loop:
             curr = curr2;
             curr2 = curr->next;
 
-            cp = curr->cipher;
-            if (exact && func_001205B0(name, cp->name)) continue;
-            if (id && cp->id != id) continue;
-            ma = mask & cp->algorithms;
+            found = curr->cipher;
+            if (exact && func_001205B0(name, found->name)) continue;
+            if (id && found->id != id) continue;
+            ma = mask & found->algorithms;
             if ((ma == 0) || ((ma & algorithms) != ma)) continue;
 
             if (type == 1) {

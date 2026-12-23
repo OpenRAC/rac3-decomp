@@ -28,27 +28,31 @@ __asm__(".extern D_L01_001DB780, 4");
 extern f32 func_0038D098(f32);
 extern f32 func_0038D0B0(f32);
 
-void func_L01_004D21E0(Obj_004CE458 (*base)[26], s32 row, s32 cx, s32 cy, s32 z) {
+/* Places eight widgets of a row on an ellipse of radius 74 (scaled per axis) around (cx, cy),
+   probably the quick select ring; the angle step is a full turn over D_L01_001DFD60, and the
+   widget numbered D_L01_001DB780 is moved down by D_L01_001DB77C. Does nothing when the count is
+   0. */
+void func_L01_004D21E0(Obj_004CE458 (*widgets)[26], s32 row, s32 cx, s32 cy, s32 alpha) {
     u32 i;
-    f32 a;
+    f32 angle;
     s32 x, y;
 
     if (D_L01_001DFD60 != 0) {
-        f32 fx = cx;
-        f32 sx = D_L01_001DB76C;
-        f32 fy = cy;
-        f32 sy = D_L01_001DB770;
-        f32 ox = D_L01_001DB774;
-        f32 oy = D_L01_001DB778;
+        f32 center_x = cx;
+        f32 scale_x = D_L01_001DB76C;
+        f32 center_y = cy;
+        f32 scale_y = D_L01_001DB770;
+        f32 offset_x = D_L01_001DB774;
+        f32 offset_y = D_L01_001DB778;
 
         for (i = 0; i < 8; i++) {
-            a = (f32)i * 2.0f * 3.1415927f / (f32)D_L01_001DFD60 - 3.1415927f + 1.5707964f;
-            x = fx + ox + (f32)(s32)(func_0038D098(a) * 74.0f * sx);
-            y = fy + oy + (f32)(s32)(func_0038D0B0(a) * 74.0f * sy);
+            angle = (f32)i * 2.0f * 3.1415927f / (f32)D_L01_001DFD60 - 3.1415927f + 1.5707964f;
+            x = center_x + offset_x + (f32)(s32)(func_0038D098(angle) * 74.0f * scale_x);
+            y = center_y + offset_y + (f32)(s32)(func_0038D0B0(angle) * 74.0f * scale_y);
             if (i == D_L01_001DB780) {
-                func_L01_004D2118(base, row, i, x, y + D_L01_001DB77C, z);
+                func_L01_004D2118(widgets, row, i, x, y + D_L01_001DB77C, alpha);
             } else {
-                func_L01_004D2118(base, row, i, x, y, z);
+                func_L01_004D2118(widgets, row, i, x, y, alpha);
             }
         }
     }

@@ -401,16 +401,18 @@ extern s32 D_00156400_00123B98[];
 extern s32 D_00156440_00123B98[];
 extern s32 func_00122810();
 
-s32 func_00123B98(s32 a0, s32 a1, s32 a2) {
-    s32 r;
+/* Calls function 4 of the IOP heap server with size, mode and address, probably to allocate IOP
+   memory, and returns the reply. Returns 0 if the server is not bound or the call fails. */
+s32 func_00123B98(s32 mode, s32 size, s32 address) {
+    s32 result;
     if (D_0013DC9C_00123B98[0] < 0) {
         return 0;
     }
-    D_00156480_00123B98[0] = a1;
-    D_00156480_00123B98[1] = a0;
-    D_00156480_00123B98[2] = a2;
-    r = func_00122810(D_00156400_00123B98, 4, 0, D_00156480_00123B98, 0xC, D_00156440_00123B98, 4, 0, 0);
-    if (r >= 0) {
+    D_00156480_00123B98[0] = size;
+    D_00156480_00123B98[1] = mode;
+    D_00156480_00123B98[2] = address;
+    result = func_00122810(D_00156400_00123B98, 4, 0, D_00156480_00123B98, 0xC, D_00156440_00123B98, 4, 0, 0);
+    if (result >= 0) {
         return D_00156440_00123B98[0];
     }
     return 0;
@@ -425,14 +427,16 @@ extern u8 D_156400[];
 extern s32 D_156440[];
 extern s32 func_00122810();
 
+/* Calls function 6 of the IOP heap server with no arguments and returns the reply. Returns 0 if
+   the server is not bound and 0xFFFFFFFF if the call fails. */
 u32 func_00123C20(void) {
-    s32 r;
+    s32 result;
 
     if (D_0013DC9C[0] < 0) {
         return 0;
     }
-    r = func_00122810(D_156400, 6, 0, 0, 0, D_156440, 4, 0, 0);
-    if (r < 0) {
+    result = func_00122810(D_156400, 6, 0, 0, 0, D_156440, 4, 0, 0);
+    if (result < 0) {
         return 0xFFFFFFFF;
     }
     return D_156440[0];
@@ -443,6 +447,8 @@ u32 func_00123C20(void) {
 extern s32 D_0013DC9C[];
 extern u8 D_156400[];
 extern s32 D_156440[];
+/* Calls function 7 of the IOP heap server with no arguments and returns the reply. Returns 0 if
+   the server is not bound and 0xFFFFFFFF if the call fails. */
 u32 func_00123C90(void) {
     if (D_0013DC9C[0] < 0) {
         return 0;
@@ -470,6 +476,8 @@ extern u8 D_1565C0_123D10[];
 extern s32 func_00122630(void *, u32, s32);
 extern s32 func_00122810();
 
+/* Binds to the IOP module loader (RPC id 0x80000006) if not yet bound and reads its 4-byte
+   version. Returns 0, -1 if binding fails, or 0xFFFEFFFF if the version request fails. */
 s32 func_00123D10(void)
 {
     s32 i;
@@ -502,15 +510,17 @@ extern u8 D_0013DBE4[];
 extern s32 D_0013DCA4;
 extern s32 func_0011A01C(void *, s32, s32);
 
+/* Compares the module loader's 4-byte version with the two expected versions (D_0013DBE4 and
+   D_0013DCA4). Returns 1 only if all three differ from one another, otherwise 0. */
 s32 func_00123E10(void) {
-    s32 r = 0;
-    u8 *b = D_0013DBE4;
+    s32 mismatch = 0;
+    u8 *expected_version = D_0013DBE4;
 
-    if (func_0011A01C(D_1567E8, (s32)b, 4) != 0) {
+    if (func_0011A01C(D_1567E8, (s32)expected_version, 4) != 0) {
         if (func_0011A01C(D_1567E8, D_0013DCA4, 4) != 0) {
-            r = func_0011A01C(b, D_0013DCA4, 4) != 0;
+            mismatch = func_0011A01C(expected_version, D_0013DCA4, 4) != 0;
         }
     }
-    return r;
+    return mismatch;
 }
 /* localdecomp:end func_00123E10 */

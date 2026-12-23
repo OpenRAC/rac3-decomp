@@ -81,17 +81,20 @@ typedef int u128_37F420 __attribute__((mode(TI)));
 extern void func_0038D348(s32 a, s32 b, f32 x);
 extern void func_003838B0();
 extern u8 D_00222480_00383AA8[];
-void func_00383AA8(s32 idx) {
-    u128_37F420 v[3];
-    u8 *p = D_00222480_00383AA8 + idx * 0x460;
-    u8 *q = p + 0x150;
-    func_0038D348((s32)&v[0], *(s32 *)(q + 0xF0) + 0xC0, 1.0f);
-    func_0038D348((s32)&v[1], *(s32 *)(q + 0xF0) + 0xD0, 1.0f);
-    func_0038D348((s32)&v[2], *(s32 *)(q + 0xF0) + 0xE0, 1.0f);
-    *(u128_37F420 *)(p + 0x330) = v[0];
-    *(u128_37F420 *)(p + 0x340) = v[2];
-    func_003838B0(p + 0x310, p + 0x360, p + 0x190, &v[0], &v[1], &v[2]);
-    *(u128_37F420 *)(p + 0x350) = *(u128_37F420 *)(p + 0x370);
+/* Re-expresses a player's blend target position (camera+0x360) relative to the hero: takes the
+   hero object's three rotation axes, stores its forward and up, and turns the position into yaw,
+   pitch and distance around the hero (camera+0x310). */
+void func_00383AA8(s32 player) {
+    u128_37F420 axes[3];
+    u8 *camera = D_00222480_00383AA8 + player * 0x460;
+    u8 *hero_info = camera + 0x150;
+    func_0038D348((s32)&axes[0], *(s32 *)(hero_info + 0xF0) + 0xC0, 1.0f);
+    func_0038D348((s32)&axes[1], *(s32 *)(hero_info + 0xF0) + 0xD0, 1.0f);
+    func_0038D348((s32)&axes[2], *(s32 *)(hero_info + 0xF0) + 0xE0, 1.0f);
+    *(u128_37F420 *)(camera + 0x330) = axes[0];
+    *(u128_37F420 *)(camera + 0x340) = axes[2];
+    func_003838B0(camera + 0x310, camera + 0x360, camera + 0x190, &axes[0], &axes[1], &axes[2]);
+    *(u128_37F420 *)(camera + 0x350) = *(u128_37F420 *)(camera + 0x370);
 }
 /* localdecomp:end func_00383AA8 */
 
@@ -99,18 +102,21 @@ void func_00383AA8(s32 idx) {
 typedef int u128_37F4F8 __attribute__((mode(TI)));
 typedef struct { u8 p0[2]; u8 b2; u8 b3; u8 p4[0x50 - 4]; u128_37F4F8 q50; u128_37F4F8 q60; u8 p70[0xC0 - 0x70]; u128_37F4F8 qC0; u128_37F4F8 qD0; u8 pE0[0x460 - 0xE0]; } E_37F4F8;
 extern E_37F4F8 D_00222720_00383B80[];
-void func_00383B80(s32 idx) {
-    s32 off = idx * 0x460;
-    E_37F4F8 *e = (E_37F4F8 *)((u8 *)D_00222720_00383B80 + off);
-    u8 *b;
-    if (e->b2 == 0) {
-        e->qC0 = e->q50;
-        if (e->b3 == 2) {
-            b = (u8 *)D_00222720_00383B80 - 0xE0;
-            __asm__ __volatile__("lqc2 $vf2, 0xC0(%0)" : : "r"(e));
-            __asm__ __volatile__("lqc2 $vf1, 0(%0)\n\tvadd.xyz $vf1, $vf1, $vf2\n\tsqc2 $vf1, 0xC0(%1)" : : "r"((u8 *)(off + (s32)b)), "r"(e) : "memory");
+/* When the previous blend mode was 0, copies the stored world-space position and rotation into
+   the target slots used by the other modes. If the current mode is 2, the hero's per-frame
+   movement (camera+0x1C0, probably) is added to the position. */
+void func_00383B80(s32 player) {
+    s32 offset = player * 0x460;
+    E_37F4F8 *blend = (E_37F4F8 *)((u8 *)D_00222720_00383B80 + offset);
+    u8 *player_base;
+    if (blend->b2 == 0) {
+        blend->qC0 = blend->q50;
+        if (blend->b3 == 2) {
+            player_base = (u8 *)D_00222720_00383B80 - 0xE0;
+            __asm__ __volatile__("lqc2 $vf2, 0xC0(%0)" : : "r"(blend));
+            __asm__ __volatile__("lqc2 $vf1, 0(%0)\n\tvadd.xyz $vf1, $vf1, $vf2\n\tsqc2 $vf1, 0xC0(%1)" : : "r"((u8 *)(offset + (s32)player_base)), "r"(blend) : "memory");
         }
-        e->qD0 = e->q60;
+        blend->qD0 = blend->q60;
     }
 }
 /* localdecomp:end func_00383B80 */
@@ -118,11 +124,13 @@ void func_00383B80(s32 idx) {
 /* localdecomp:start func_00383BD8 */
 typedef int u128_t __attribute__((mode(TI)));
 extern u8 D_00222720[];
-void func_00383BD8(s32 arg0) {
-    u8 *p = D_00222720 + arg0 * 0x460;
-    if (p[2] != 0) {
-        *(u128_t *)(p + 0x50) = *(u128_t *)(p + 0xC0);
-        *(u128_t *)(p + 0x60) = *(u128_t *)(p + 0xD0);
+/* The reverse of func_00383B80: when the previous blend mode was not 0, copies the position and
+   rotation from the relative-mode slots back into the mode 0 slots. */
+void func_00383BD8(s32 player) {
+    u8 *blend = D_00222720 + player * 0x460;
+    if (blend[2] != 0) {
+        *(u128_t *)(blend + 0x50) = *(u128_t *)(blend + 0xC0);
+        *(u128_t *)(blend + 0x60) = *(u128_t *)(blend + 0xD0);
     }
 }
 /* localdecomp:end func_00383BD8 */
@@ -131,61 +139,67 @@ void func_00383BD8(s32 arg0) {
 typedef struct { f32 f0,f4,f8,fC,f10,f14,f18,f1C; } Floats_00383C10;
 typedef struct { s32 pad[3]; s32 ticks; f32 rate; s32 counter; } Rate_00383C10;
 typedef struct { s16 state; u8 previous, mode; u8 pad[12]; Floats_00383C10 a; u128_t q30,q40,q50,q60; Rate_00383C10 r; } State_00383C10;
-void func_00383C10(u8 *obj) {
+/* Sets up the current blend for the player of camera cam. A newly requested blend (state 1)
+   records cam's pose as the target of its mode; a change of mode on a running blend converts the
+   stored pose. The blend is then marked running, and the pending progress values (mode 0) or the
+   frame count (modes 1 and 2) are set. */
+void func_00383C10(u8 *cam) {
     extern void func_00383AA8(s32);
     extern void func_00383B80(s32);
     extern void func_00383BD8(s32);
     extern void func_0038D348(s32, s32, f32);
     extern void func_003838B0();
     extern void func_003C4BA0(void *, void *);
-    u128_t v[3];
-    s32 idx = *(s32 *)(obj+0x94);
-    u8 *p = (u8 *)&D_00222480[idx];
-    State_00383C10 *s = (State_00383C10 *)(p+0x2A0);
-    if (s->state == 1) {
-        if (s->mode == 0) {
-            *(u128_t *)(p+0x2F0)=*(u128_t *)(obj+0x30);
-            func_003C4BA0(p+0x300,obj);
-        } else if (s->mode == 2) {
-            *(u128_t *)(p+0x360)=*(u128_t *)(obj+0x30);
-            func_003C4BA0(p+0x370,obj);
-            func_00383AA8(idx);
+    u128_t axes[3];
+    s32 player = *(s32 *)(cam+0x94);
+    u8 *camera = (u8 *)&D_00222480[player];
+    State_00383C10 *blend = (State_00383C10 *)(camera+0x2A0);
+    if (blend->state == 1) {
+        if (blend->mode == 0) {
+            *(u128_t *)(camera+0x2F0)=*(u128_t *)(cam+0x30);
+            func_003C4BA0(camera+0x300,cam);
+        } else if (blend->mode == 2) {
+            *(u128_t *)(camera+0x360)=*(u128_t *)(cam+0x30);
+            func_003C4BA0(camera+0x370,cam);
+            func_00383AA8(player);
         } else {
-            func_0038D348((s32)&v[0],*(s32 *)(p+0x240)+0xC0,1.0f);
-            func_0038D348((s32)&v[1],*(s32 *)(p+0x240)+0xD0,1.0f);
-            func_0038D348((s32)&v[2],*(s32 *)(p+0x240)+0xE0,1.0f);
-            func_003838B0(p+0x310,obj+0x30,*(s32 *)(p+0x50)+0x30,&v[0],&v[1],&v[2]);
-            func_003C4BA0(p+0x350,obj);
-            *(u128_t *)(p+0x370)=*(u128_t *)(p+0x350);
+            func_0038D348((s32)&axes[0],*(s32 *)(camera+0x240)+0xC0,1.0f);
+            func_0038D348((s32)&axes[1],*(s32 *)(camera+0x240)+0xD0,1.0f);
+            func_0038D348((s32)&axes[2],*(s32 *)(camera+0x240)+0xE0,1.0f);
+            func_003838B0(camera+0x310,cam+0x30,*(s32 *)(camera+0x50)+0x30,&axes[0],&axes[1],&axes[2]);
+            func_003C4BA0(camera+0x350,cam);
+            *(u128_t *)(camera+0x370)=*(u128_t *)(camera+0x350);
         }
     } else {
-        if (s->mode==2) {
-            func_00383B80(idx);
-            func_00383AA8(idx);
-        } else if (s->mode==1) {
-            func_00383B80(idx);
-            *(u128_t *)(p+0x350)=*(u128_t *)(p+0x370);
-        } else if (s->mode==0) {
-            func_00383BD8(idx);
+        if (blend->mode==2) {
+            func_00383B80(player);
+            func_00383AA8(player);
+        } else if (blend->mode==1) {
+            func_00383B80(player);
+            *(u128_t *)(camera+0x350)=*(u128_t *)(camera+0x370);
+        } else if (blend->mode==0) {
+            func_00383BD8(player);
         }
     }
-    s->state=3;
-    s->previous=s->mode;
-    if(s->mode==0) {
-        Floats_00383C10 *a=&s->a;
-        a->f10=a->f1C;
-        a->f14=a->f18;
-        a->f1C=0;
-        s->q40=s->q50;
-        s->a.f0=a->fC;
-        a->fC=0;
-        a->f4=a->f8;
-        s->q30=s->q60;
+    blend->state=3;
+    blend->previous=blend->mode;
+    if(blend->mode==0) {
+        Floats_00383C10 *pending=&blend->a;
+        pending->f10=pending->f1C;
+        pending->f14=pending->f18;
+        pending->f1C=0;
+        blend->q40=blend->q50;
+        blend->a.f0=pending->fC;
+        pending->fC=0;
+        pending->f4=pending->f8;
+        blend->q30=blend->q60;
     } else {
-        Rate_00383C10 *r=&s->r;
-        r->counter++;
-        r->ticks=(r->counter*5+2)/6;
-        r->rate=1.0f/r->ticks;
+        Rate_00383C10 *timing=&blend->r;
+        /* The duration grows by 5/6 of a frame per request, rounded up: the 60 to 50 Hz ratio,
+           probably. */
+        timing->counter++;
+        timing->ticks=(timing->counter*5+2)/6;
+        timing->rate=1.0f/timing->ticks;
     }
 }
 /* localdecomp:end func_00383C10 */

@@ -65,78 +65,82 @@ extern f32 func_003C4088(f32, f32, f32);
 extern s32 func_0038DBD8(s32, s32, f32);
 extern f32 func_L03_0034B148(s32, s32, f32);
 
-void func_L30_003502D0(A_003502D0 *a, B_003502D0 *b) {
-    MM_003502D0 *m;
-    MV_003502D0 *v;
-    f32 ang;
-    f32 r;
+/* Particle update callback for the burst left by the exploding shot. On the first frame it
+   places the particle at a random point near the shot and gives it an outward speed with a
+   constant deceleration; every frame it moves it and animates color, size and roll. */
+void func_L30_003502D0(A_003502D0 *particle, B_003502D0 *data) {
+    MM_003502D0 *owner;
+    MV_003502D0 *owner_vars;
+    f32 angle;
+    f32 radius;
     f32 t;
-    f32 len;
-    f32 d;
-    f32 h;
+    f32 start_distance;
+    f32 travel;
+    f32 life;
     s32 n;
-    f32 s;
+    f32 age_phase;
     f32 sa;
     f32 sb;
-    f32 lo;
-    f32 hi;
+    f32 roll_start;
+    f32 roll_end;
     V4_003502D0 tmp;
     u16 e;
     f32 fb;
     f32 fa;
-    s32 mode;
-    s32 k;
+    s32 color_index;
+    s32 data_valid;
 
-    if (b == 0) {
+    if (data == 0) {
         return;
     }
-    m = b->x0;
-    k = b->x4;
-    v = m->x68;
-    if (m == 0 || k == 0) {
+    owner = data->x0;
+    data_valid = data->x4;
+    owner_vars = owner->x68;
+    if (owner == 0 || data_valid == 0) {
         return;
     }
-    if (b->hA & 1) {
-        ang = func_0038DB48(func_003824E0(0.0f, 6.2831855f));
-        r = func_003824E0(0.0f, D_L30_001DD82C);
-        a->x10.x = func_0038D098(ang) * r;
-        a->x10.z = func_0038D0B0(ang) * r;
-        a->x10.y = 0.0f;
-        vec_add_ba(&a->x10, &a->x10, &m->x10);
-        t = func_L03_0034B440(1, 0, 0, v->x4 - D_L30_001DD740 + D_L30_001DD850, D_L30_001DD850 + 1, 1.0f);
-        vec_sub_ba(&tmp, &a->x10, &m->x10);
-        len = func_0038CEA8(&tmp);
-        d = func_003C4088(D_L30_001DD830, D_L30_001DD834, t) - len;
+    if (data->hA & 1) {
+        angle = func_0038DB48(func_003824E0(0.0f, 6.2831855f));
+        radius = func_003824E0(0.0f, D_L30_001DD82C);
+        particle->x10.x = func_0038D098(angle) * radius;
+        particle->x10.z = func_0038D0B0(angle) * radius;
+        particle->x10.y = 0.0f;
+        vec_add_ba(&particle->x10, &particle->x10, &owner->x10);
+        t = func_L03_0034B440(1, 0, 0, owner_vars->x4 - D_L30_001DD740 + D_L30_001DD850, D_L30_001DD850 + 1, 1.0f);
+        vec_sub_ba(&tmp, &particle->x10, &owner->x10);
+        start_distance = func_0038CEA8(&tmp);
+        travel = func_003C4088(D_L30_001DD830, D_L30_001DD834, t) - start_distance;
         n = D_L30_001DD850;
-        h = b->h8;
-        b->x14 = ang;
-        b->x10 = (d + d) / h;
-        b->x18 = (d * -2.0f) / (h * h);
-        if (D_L30_001DD740 - n / 3 < v->x4) {
-            b->hE = b->hE & ~3;
-        } else if (D_L30_001DD740 - n * 2 / 3 < v->x4) {
-            b->hE = (b->hE & ~3) | 1;
+        life = data->h8;
+        data->x14 = angle;
+        /* Initial speed and deceleration that cover the distance d in exactly h frames. */
+        data->x10 = (travel + travel) / life;
+        data->x18 = (travel * -2.0f) / (life * life);
+        if (D_L30_001DD740 - n / 3 < owner_vars->x4) {
+            data->hE = data->hE & ~3;
+        } else if (D_L30_001DD740 - n * 2 / 3 < owner_vars->x4) {
+            data->hE = (data->hE & ~3) | 1;
         } else {
-            b->hE = (b->hE & ~3) | 2;
+            data->hE = (data->hE & ~3) | 2;
         }
     }
-    s = func_L03_0034B440(1, 0, 0, a->hA, b->h8, 1.0f);
-    e = b->hE;
+    age_phase = func_L03_0034B440(1, 0, 0, particle->hA, data->h8, 1.0f);
+    e = data->hE;
     fb = (e >> 9) * 0.0078125f;
     fa = ((e & 0x1FC) >> 2) * 0.0078125f;
-    mode = e & 3;
+    color_index = e & 3;
     sa = func_003C4088(D_L30_001DD83C, D_L30_001DD838, fa);
     sb = sa * func_003C4088(D_L30_001DD844, D_L30_001DD840, fb);
-    tmp.x = func_0038D098(b->x14) * b->x10;
-    tmp.z = func_0038D0B0(b->x14) * b->x10;
+    tmp.x = func_0038D098(data->x14) * data->x10;
+    tmp.z = func_0038D0B0(data->x14) * data->x10;
     tmp.y = 0.0f;
-    b->x10 += b->x18;
-    vec_add_ba(&a->x10, &a->x10, &tmp);
-    a->x4 = func_0038DBD8(D_L30_001DD810[mode], D_L30_001DD81C, s);
-    lo = b->hC & 0xFF;
-    hi = lo + (lo + D_L30_001DD828 * b->h8 * (b->hC >> 8) * 0.00390625f);
-    a->b8 = func_003C4088(lo, hi, func_L03_0034B148(a->hA, b->h8, 0.0f));
-    a->xC = func_003C4088(sa, sb, s);
+    data->x10 += data->x18;
+    vec_add_ba(&particle->x10, &particle->x10, &tmp);
+    particle->x4 = func_0038DBD8(D_L30_001DD810[color_index], D_L30_001DD81C, age_phase);
+    roll_start = data->hC & 0xFF;
+    roll_end = roll_start + (roll_start + D_L30_001DD828 * data->h8 * (data->hC >> 8) * 0.00390625f);
+    particle->b8 = func_003C4088(roll_start, roll_end, func_L03_0034B148(particle->hA, data->h8, 0.0f));
+    particle->xC = func_003C4088(sa, sb, age_phase);
 }
 /* localdecomp:end func_L30_003502D0 */
 
@@ -144,10 +148,10 @@ void func_L30_003502D0(A_003502D0 *a, B_003502D0 *b) {
 typedef int q_00350690 __attribute__((mode(TI)));
 typedef struct {
     u8 pad0[4];
-    s32 x4;
-    f32 x8;
+    s32 explosion_frames_left;
+    f32 spark_accumulator;
     u8 padC[4];
-    q_00350690 x10;
+    q_00350690 light_id;
 } V_00350690;
 typedef struct {
     u8 pad0[0x10];
@@ -206,65 +210,68 @@ extern f32 func_L03_0034B440(s32, s32, s32, f32, f32, f32);
 extern f32 func_003C4088(f32, f32, f32);
 extern void func_L30_0034CF28(void *, void *, s32, f32, f32);
 extern void func_L30_0034DAC0(u8 *p);
-void func_L30_00350690(void *o) {
-    M_00350690 *m = o;
-    V_00350690 *v;
+/* Draws the exploding shot's blast for this frame from its remaining explosion time: debris from
+   the emitter, spinning sparks, and a light that fades out. Once the blast is over it only
+   releases the light. */
+void func_L30_00350690(void *moby_ptr) {
+    M_00350690 *moby = moby_ptr;
+    V_00350690 *vars;
     q_00350690 pos;
-    s32 a;
-    s32 b;
-    s32 c;
-    s32 col;
-    s32 rgb;
-    s32 r;
-    s32 g;
-    s32 bl;
-    u8 *p;
-    f32 f;
+    s32 life;
+    s32 spin_speed;
+    s32 spin;
+    s32 color;
+    s32 end_color;
+    s32 red;
+    s32 green;
+    s32 blue;
+    u8 *spark;
+    f32 size;
     s32 t;
 
-    v = m->x68;
-    if (D_L30_001DD740 >= v->x4) {
-        if (D_L30_001DD740 - D_L30_001DD850 < v->x4) {
-            func_L30_0034C8A8(D_L30_001E1340, m);
+    vars = moby->x68;
+    if (D_L30_001DD740 >= vars->explosion_frames_left) {
+        if (D_L30_001DD740 - D_L30_001DD850 < vars->explosion_frames_left) {
+            func_L30_0034C8A8(D_L30_001E1340, moby);
         }
-        if (D_L30_001DD740 >= v->x4) {
-            if (D_L30_001DD740 - D_L30_001DD808 < v->x4) {
-                v->x8 += D_L30_001DD800;
-                while (1.0f < v->x8) {
+        if (D_L30_001DD740 >= vars->explosion_frames_left) {
+            if (D_L30_001DD740 - D_L30_001DD808 < vars->explosion_frames_left) {
+                vars->spark_accumulator += D_L30_001DD800;
+                while (1.0f < vars->spark_accumulator) {
                     {
                         u8 *tb = D_L30_0021F098;
-                        v->x8 -= 1.0f;
-                        pos = m->x10;
+                        vars->spark_accumulator -= 1.0f;
+                        pos = moby->x10;
                         func_L30_0034C958(&pos, D_L30_001DD7E8);
-                        a = func_00382498(D_L30_001DD7E4, D_L30_001DD7E0);
-                        b = func_00382498(D_L30_001DD7F0, D_L30_001DD7EC);
-                        c = func_00382498(0, 1) ? b * -1 : b;
-                        col = func_0038DBD8(D_L30_001DD7D4, D_L30_001DD7D8, func_003824E0(0.0f, 1.0f));
-                        r = (col >> 8) & 0xFF;
-                        g = (col >> 16) & 0xFF;
-                        bl = col & 0xFF;
-                        r = r * 2 > 0x80 ? 0x80 : r * 2;
-                        g = g * 2 > 0x80 ? 0x80 : g * 2;
-                        bl = bl * 2 > 0x80 ? 0x80 : bl * 2;
-                        rgb = (g << 16) | (r << 8) | bl;
-                        f = func_003824E0(D_L30_001DD7FC, D_L30_001DD7F8);
-                        p = func_L01_00475C60(&pos, D_L30_001D66B0, a, c, col, rgb, f, f * D_L30_001DD7F4, 0.0f, 0);
-                        if (p != 0) {
-                            p[2] = (*(u8 **)(tb + 0x1D4))[D_L30_001DD804];
-                            p[3] = D_L30_001DD7DC;
+                        life = func_00382498(D_L30_001DD7E4, D_L30_001DD7E0);
+                        spin_speed = func_00382498(D_L30_001DD7F0, D_L30_001DD7EC);
+                        spin = func_00382498(0, 1) ? spin_speed * -1 : spin_speed;
+                        color = func_0038DBD8(D_L30_001DD7D4, D_L30_001DD7D8, func_003824E0(0.0f, 1.0f));
+                        red = (color >> 8) & 0xFF;
+                        green = (color >> 16) & 0xFF;
+                        blue = color & 0xFF;
+                        red = red * 2 > 0x80 ? 0x80 : red * 2;
+                        green = green * 2 > 0x80 ? 0x80 : green * 2;
+                        blue = blue * 2 > 0x80 ? 0x80 : blue * 2;
+                        end_color = (green << 16) | (red << 8) | blue;
+                        size = func_003824E0(D_L30_001DD7FC, D_L30_001DD7F8);
+                        spark = func_L01_00475C60(&pos, D_L30_001D66B0, life, spin, color, end_color, size, size * D_L30_001DD7F4, 0.0f, 0);
+                        if (spark != 0) {
+                            spark[2] = (*(u8 **)(tb + 0x1D4))[D_L30_001DD804];
+                            spark[3] = D_L30_001DD7DC;
                         }
                     }
                 }
             }
             t = D_L30_001DD740;
-            if (t >= v->x4 && t - D_L30_001DD85C < v->x4) {
-                f = func_L03_0034B440(1, 0, 5, (f32)(v->x4 - t + D_L30_001DD85C), (f32)(D_L30_001DD85C + 1), 1.0f);
-                f = func_003C4088(0.0f, D_L30_001DD858, 1.0f - f);
-                func_L30_0034CF28(&m->x10, &v->x10, D_L30_001DD854, f, 0.0f);
+            if (t >= vars->explosion_frames_left && t - D_L30_001DD85C < vars->explosion_frames_left) {
+                size = func_L03_0034B440(1, 0, 5, (f32)(vars->explosion_frames_left - t + D_L30_001DD85C), (f32)(D_L30_001DD85C + 1), 1.0f);
+                size = func_003C4088(0.0f, D_L30_001DD858, 1.0f - size);
+                func_L30_0034CF28(&moby->x10, &vars->light_id, D_L30_001DD854, size, 0.0f);
                 return;
             }
         }
     }
-    func_L30_0034DAC0(&v->x10);
+    func_L30_0034DAC0(&vars->light_id);
 }
 /* localdecomp:end func_L30_00350690 */

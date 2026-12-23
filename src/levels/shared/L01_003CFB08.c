@@ -60,15 +60,15 @@ typedef struct {
 } G_3CC220;
 typedef struct {
     u8 pad0[44];
-    s32 w2C;
+    s32 group;
     u8 pad1[64 - 48];
-    s32 w40;
+    s32 linked_moby;
 } Obj3CEDD0;
 typedef struct {
     u8 pad0[32];
-    u8 b20;
+    u8 state;
     u8 pad1[170 - 33];
-    s16 hAA;
+    s16 o_class;
 } Moby3CEDD0;
 typedef struct {
     void (*f0)(Moby3CEDD0 *);
@@ -78,12 +78,12 @@ typedef struct {
 typedef int s128 __attribute__((mode(TI)));
 typedef struct S_3CF0C0o {
     u8 pad0[0x10];
-    s128 x10;
-    u8 x20;
+    s128 pos;
+    u8 state;
     u8 pad21[0xAA - 0x21];
-    s16 xAA;
+    s16 o_class;
     u8 padac[0xF8 - 0xAC];
-    f32 xF8;
+    f32 yaw;
     u8 padfc[4];
 } S_3CF0C0o;
 typedef struct S_3CF0C0f {
@@ -94,10 +94,10 @@ typedef struct S_3CF0C0f {
 } S_3CF0C0f;
 typedef struct S_3CF0C0p {
     u8 pad0[0x28];
-    s32 x28;
-    s32 x2C;
+    s32 slot_moby;
+    s32 group;
     u8 pad30[0x10];
-    s32 x40;
+    s32 linked_moby;
     u8 pad44[0xE8 - 0x44];
     s32 xE8;
     s32 xEC;
@@ -105,23 +105,23 @@ typedef struct S_3CF0C0p {
 
 typedef struct {
     u8 pad0[0xF8];
-    f32 xF8;
+    f32 yaw;
 } Self_003D0850;
 typedef struct {
     u8 pad0[0x2C];
-    s32 w2C;
+    s32 group;
     u8 pad30[0x40 - 0x30];
-    s32 w40;
+    s32 linked_moby;
     u8 pad44[0xBC - 0x44];
     s32 xBC[4];
     u8 padCC[0x130 - 0xCC];
-    f32 x130;
+    f32 axis_origin;
 } Obj_003D0850;
 typedef struct {
     u8 pad0[32];
-    u8 b20;
+    u8 state;
     u8 pad1[170 - 33];
-    s16 hAA;
+    s16 o_class;
 } Moby_003D0850;
 typedef struct {
     void (*f0)(Moby_003D0850 *);
@@ -157,15 +157,15 @@ typedef struct {
 } Self_003CFB08;
 
 typedef struct {
-    s32 i0;                  /* 0x00 */
+    s32 trigger_cuboid;                  /* 0x00 */
     u8 pad4[0x24 - 0x4];
-    s32 i24;                 /* 0x24 */
-    s32 i28;                 /* 0x28 */
+    s32 progress_flag;       /* 0x24 */
+    s32 origin_moby;         /* 0x28 */
     s32 i2C;                 /* 0x2C */
     u8 pad30[0x38 - 0x30];
     s32 i38;                 /* 0x38 */
     u8 pad3C[0x40 - 0x3C];
-    s32 i40;                 /* 0x40 */
+    s32 linked_moby;         /* 0x40 */
     s32 i44;                 /* 0x44 */
     u8 pad48[0x4C - 0x48];
     s32 sound;               /* 0x4C */
@@ -174,16 +174,16 @@ typedef struct {
     u8 pad58[0x60 - 0x58];
     s32 i60;                 /* 0x60 */
     s32 i64;                 /* 0x64 */
-    s32 i68;                 /* 0x68 */
+    s32 teleport_cuboid;     /* 0x68 */
     s32 i6C;                 /* 0x6C */
     u8 pad70[0xB0 - 0x70];
     u8 bB0;                  /* 0xB0 */
-    u8 bB1;                  /* 0xB1 */
+    u8 camera_was_reset;     /* 0xB1 */
     u8 padB2[0xB4 - 0xB2];
-    s32 iB4;                 /* 0xB4 */
-    s32 iB8;                 /* 0xB8 */
+    s32 timer;               /* 0xB4 */
+    s32 timer_reload;        /* 0xB8 */
     u8 padBC[0x130 - 0xBC];
-    f32 f130;                /* 0x130 */
+    f32 axis_origin;         /* 0x130 */
     f32 f134;                /* 0x134 */
     u8 pad138[0x140 - 0x138];
     vu0_v4 v140;             /* 0x140 */
@@ -261,23 +261,23 @@ void func_L01_003CFB08(Self_003CFB08 *self) {
     extern void func_L01_004F50C8(void *, void *, s32, s32);
     extern s32 func_L01_005003D0(s32, s32);
     extern void func_L01_00511A40(void *, s32, f32);
-    Obj_003CFB08 *obj = (Obj_003CFB08 *)*(void **)((u8 *)self + 0x68);
+    Obj_003CFB08 *pvars = (Obj_003CFB08 *)*(void **)((u8 *)self + 0x68);
     vu0_v4 v;
-    vu0_v4 *m;
-    Ent_003CFB08 *ent;
+    vu0_v4 *axis;
+    Ent_003CFB08 *cuboid;
     s32 t;
     s32 state;
-    s32 h1, h2, h3;
-    s32 idx;
-    f32 d;
+    s32 leaving_slot, loop_slot, idle_slot;
+    s32 linked_index;
+    f32 hero_offset;
 
     if (self->state == 0) {
-        func_L01_003D0530(self, obj);
+        func_L01_003D0530(self, pvars);
         return;
     }
     switch (self->state) {
     case 1:
-        if ((obj->i2C == -1 && obj->i40 == -1) || func_L01_003D06E0(self, obj)) {
+        if ((pvars->i2C == -1 && pvars->linked_moby == -1) || func_L01_003D06E0(self, pvars)) {
             func_L01_004450F0(self, 2, -1);
         }
         break;
@@ -286,199 +286,199 @@ void func_L01_003CFB08(Self_003CFB08 *self) {
         if (t == 0x74 || t == 0x31 || t == 0x65) {
             break;
         }
-        if (obj->iB4 == D_L01_001DFB40 - 1) {
-        if (obj->i6C != -1 && func_00382380(&HERO.pos, obj->i6C, 0)) {
-            ent = &D_L01_001E0100_003CFB08[obj->i68];
-            if (obj->i60) {
-                func_L01_003D2158(self, obj);
-                func_L01_004F50C8(&ent->pos, &ent->v70, 0x74, 1);
-                func_L01_003D1848(self, obj);
-                func_L01_003D09D0(self, obj);
-                func_L01_003D1C60(self, obj);
-                func_L01_003D0B70(self, obj);
-                func_L01_003D0BD0(self, obj);
+        if (pvars->timer == D_L01_001DFB40 - 1) {
+        if (pvars->i6C != -1 && func_00382380(&HERO.pos, pvars->i6C, 0)) {
+            cuboid = &D_L01_001E0100_003CFB08[pvars->teleport_cuboid];
+            if (pvars->i60) {
+                func_L01_003D2158(self, pvars);
+                func_L01_004F50C8(&cuboid->pos, &cuboid->v70, 0x74, 1);
+                func_L01_003D1848(self, pvars);
+                func_L01_003D09D0(self, pvars);
+                func_L01_003D1C60(self, pvars);
+                func_L01_003D0B70(self, pvars);
+                func_L01_003D0BD0(self, pvars);
                 func_L01_004450F0(self, 6, -1);
                 break;
             }
-            if (obj->i64 != -1) {
-                func_L01_003D2158(self, obj);
+            if (pvars->i64 != -1) {
+                func_L01_003D2158(self, pvars);
             }
-            func_L01_004F50C8(&ent->pos, &ent->v70, 0xB0, 1);
-            func_L01_003D1848(self, obj);
-            func_L01_003D09D0(self, obj);
-            func_L01_003D0B70(self, obj);
+            func_L01_004F50C8(&cuboid->pos, &cuboid->v70, 0xB0, 1);
+            func_L01_003D1848(self, pvars);
+            func_L01_003D09D0(self, pvars);
+            func_L01_003D0B70(self, pvars);
             self->b30 = 0xFF;
-            obj->i38 = 0;
-            obj->v150 = obj->v140;
-            obj->f134 = obj->f54;
-            obj->i44 = 0;
+            pvars->i38 = 0;
+            pvars->v150 = pvars->v140;
+            pvars->f134 = pvars->f54;
+            pvars->i44 = 0;
             func_L01_004450F0(self, 9, -1);
             break;
         }
-        if (func_00382380(&HERO.pos, obj->i0, 0)) {
-            func_L01_003D1848(self, obj);
-            func_L01_003D09D0(self, obj);
-            func_L01_003D1A50(self, obj);
-            func_L01_003D0B70(self, obj);
+        if (func_00382380(&HERO.pos, pvars->trigger_cuboid, 0)) {
+            func_L01_003D1848(self, pvars);
+            func_L01_003D09D0(self, pvars);
+            func_L01_003D1A50(self, pvars);
+            func_L01_003D0B70(self, pvars);
             func_L01_004450F0(self, 3, -1);
         }
         } else {
-            if ((obj->i6C != -1 && func_00382380(&HERO.pos, obj->i6C, 0)) || func_00382380(&HERO.pos, obj->i0, 0)) {
+            if ((pvars->i6C != -1 && func_00382380(&HERO.pos, pvars->i6C, 0)) || func_00382380(&HERO.pos, pvars->trigger_cuboid, 0)) {
                 func_L01_003D22A8(self);
             }
-            obj->iB4 = D_L01_001DFB40;
-            obj->bB1 = 0;
+            pvars->timer = D_L01_001DFB40;
+            pvars->camera_was_reset = 0;
         }
         break;
     case 3:
         t = func_L01_004561B8(self);
-        m = self->mtx;
+        axis = self->mtx;
         if (t) {
-            if (obj->i28 != -1) {
-                obj->f130 = func_0038CE68(&D_L01_001E001C_003CFB08[obj->i28].pos, m);
+            if (pvars->origin_moby != -1) {
+                pvars->axis_origin = func_0038CE68(&D_L01_001E001C_003CFB08[pvars->origin_moby].pos, axis);
             } else {
-                obj->f130 = func_0038CE68(&self->pos, m);
+                pvars->axis_origin = func_0038CE68(&self->pos, axis);
             }
         }
-        func_L01_003D1848(self, obj);
-        func_L01_003D0BD0(self, obj);
-        func_L01_003D09D0(self, obj);
-        func_L01_003D18C0(self, obj);
-        d = func_0038CE68(&HERO.pos, m) - obj->f130;
-        if (D_L01_001DF2BC < d) {
-            func_0038CE20(&v, m, 20.0f);
-            vec_add_ab(&v, &v, &D_L01_001E0100_003CFB08[obj->i0].pos);
+        func_L01_003D1848(self, pvars);
+        func_L01_003D0BD0(self, pvars);
+        func_L01_003D09D0(self, pvars);
+        func_L01_003D18C0(self, pvars);
+        hero_offset = func_0038CE68(&HERO.pos, axis) - pvars->axis_origin;
+        if (D_L01_001DF2BC < hero_offset) {
+            func_0038CE20(&v, axis, 20.0f);
+            vec_add_ab(&v, &v, &D_L01_001E0100_003CFB08[pvars->trigger_cuboid].pos);
             func_L01_00511A40(&v, 0, self->fF8);
-            func_L01_003D0850(self, obj);
+            func_L01_003D0850(self, pvars);
             func_L01_004450F0(self, 4, -1);
         }
         break;
     case 4:
-        func_L01_003D1848(self, obj);
-        func_L01_003D0BD0(self, obj);
-        func_L01_003D18C0(self, obj);
-        d = func_0038CE68(&HERO.pos, self->mtx) - obj->f130;
-        if (D_L01_001DF2C0 < d || (obj->i60 && D_L01_001DF2C4 < d)) {
+        func_L01_003D1848(self, pvars);
+        func_L01_003D0BD0(self, pvars);
+        func_L01_003D18C0(self, pvars);
+        hero_offset = func_0038CE68(&HERO.pos, self->mtx) - pvars->axis_origin;
+        if (D_L01_001DF2C0 < hero_offset || (pvars->i60 && D_L01_001DF2C4 < hero_offset)) {
             func_L01_005003D0(0x69, 1);
             func_L01_004450F0(self, 5, -1);
         }
         break;
     case 5:
-        func_L01_003D1848(self, obj);
-        func_L01_003D0BD0(self, obj);
-        func_L01_003D18C0(self, obj);
-        if (HERO.pos.z < D_L01_001E0100_003CFB08[obj->i0].pos.z && 3.0f < HERO.f33C) {
+        func_L01_003D1848(self, pvars);
+        func_L01_003D0BD0(self, pvars);
+        func_L01_003D18C0(self, pvars);
+        if (HERO.pos.z < D_L01_001E0100_003CFB08[pvars->trigger_cuboid].pos.z && 3.0f < HERO.f33C) {
             func_L01_005003D0(0xB0, 1);
             self->b30 = 0xFF;
             func_L01_004450F0(self, 10, -1);
-            obj->v150 = obj->v140;
-            obj->f134 = obj->f54;
-            obj->i38 = 0;
-            obj->i44 = 0;
+            pvars->v150 = pvars->v140;
+            pvars->f134 = pvars->f54;
+            pvars->i38 = 0;
+            pvars->i44 = 0;
         }
         break;
     case 6:
         if (func_L01_004561B8(self)) {
-            if (obj->i28 != -1) {
-                obj->f130 = func_0038CE68(&D_L01_001E001C_003CFB08[obj->i28].pos, self->mtx);
+            if (pvars->origin_moby != -1) {
+                pvars->axis_origin = func_0038CE68(&D_L01_001E001C_003CFB08[pvars->origin_moby].pos, self->mtx);
             } else {
-                obj->f130 = func_0038CE68(&self->pos, self->mtx);
+                pvars->axis_origin = func_0038CE68(&self->pos, self->mtx);
             }
-            obj->iB4 = 0x43;
+            pvars->timer = 0x43;
         }
-        func_L01_003D1848(self, obj);
-        func_L01_003D0BD0(self, obj);
-        func_L01_003D09D0(self, obj);
-        func_L01_003D18C0(self, obj);
-        if (func_0038CAD0(&obj->iB4)) {
+        func_L01_003D1848(self, pvars);
+        func_L01_003D0BD0(self, pvars);
+        func_L01_003D09D0(self, pvars);
+        func_L01_003D18C0(self, pvars);
+        if (func_0038CAD0(&pvars->timer)) {
             func_0038CE20(&v, self->mtx, 20.0f);
-            vec_add_ab(&v, &v, &D_L01_001E0100_003CFB08[obj->i0].pos);
+            vec_add_ab(&v, &v, &D_L01_001E0100_003CFB08[pvars->trigger_cuboid].pos);
             func_L01_00511A40(&v, 0, self->fF8);
             func_L01_004450F0(self, 7, -1);
         }
         break;
     case 7:
-        func_L01_003D1848(self, obj);
-        func_L01_003D0BD0(self, obj);
-        func_L01_003D09D0(self, obj);
-        func_L01_003D18C0(self, obj);
-        d = func_0038CE68(&HERO.pos, self->mtx) - obj->f130;
-        if (D_L01_001DF2C0 < d || (obj->i60 && D_L01_001DF2C4 < d)) {
+        func_L01_003D1848(self, pvars);
+        func_L01_003D0BD0(self, pvars);
+        func_L01_003D09D0(self, pvars);
+        func_L01_003D18C0(self, pvars);
+        hero_offset = func_0038CE68(&HERO.pos, self->mtx) - pvars->axis_origin;
+        if (D_L01_001DF2C0 < hero_offset || (pvars->i60 && D_L01_001DF2C4 < hero_offset)) {
             func_L01_005003D0(0x69, 1);
             func_L01_004450F0(self, 8, -1);
         }
         break;
     case 8:
-        func_L01_003D1848(self, obj);
-        func_L01_003D0BD0(self, obj);
-        func_L01_003D09D0(self, obj);
-        func_L01_003D18C0(self, obj);
-        if (HERO.pos.z < D_L01_001E0100_003CFB08[obj->i0].pos.z && 3.0f < HERO.f33C) {
-            func_L01_003D2278(self, obj);
+        func_L01_003D1848(self, pvars);
+        func_L01_003D0BD0(self, pvars);
+        func_L01_003D09D0(self, pvars);
+        func_L01_003D18C0(self, pvars);
+        if (HERO.pos.z < D_L01_001E0100_003CFB08[pvars->trigger_cuboid].pos.z && 3.0f < HERO.f33C) {
+            func_L01_003D2278(self, pvars);
             func_L01_005003D0(0xB0, 1);
             self->b30 = 0xFF;
             func_L01_004450F0(self, 9, -1);
-            obj->v150 = obj->v140;
-            obj->f134 = obj->f54;
-            obj->i38 = 0;
-            obj->i44 = 0;
+            pvars->v150 = pvars->v140;
+            pvars->f134 = pvars->f54;
+            pvars->i38 = 0;
+            pvars->i44 = 0;
         }
         break;
     case 9:
-        func_L01_003D1848(self, obj);
+        func_L01_003D1848(self, pvars);
         if (func_L01_004561B8(self)) {
-            obj->iB4 = obj->iB8;
-            func_L01_003D1A50(self, obj);
+            pvars->timer = pvars->timer_reload;
+            func_L01_003D1A50(self, pvars);
         }
-        func_L01_003D09D0(self, obj);
-        func_L01_003D18C0(self, obj);
-        func_L01_003D1210(self, obj);
-        func_L01_003D0D48(self, obj, 1);
-        if (func_0038CAD0(&obj->iB4)) {
-            func_L01_003D0850(self, obj);
+        func_L01_003D09D0(self, pvars);
+        func_L01_003D18C0(self, pvars);
+        func_L01_003D1210(self, pvars);
+        func_L01_003D0D48(self, pvars, 1);
+        if (func_0038CAD0(&pvars->timer)) {
+            func_L01_003D0850(self, pvars);
             func_L01_004450F0(self, 10, -1);
         }
         break;
     case 10:
         func_L01_00452560(0, 5, 0, 1, 0, 0, 0);
-        func_L01_003D1848(self, obj);
+        func_L01_003D1848(self, pvars);
         state = HERO.state;
         if (state != 0xB0 && state != 0x16 && state != 0x39) {
-            if (obj->i24 != -1 && HERO.i2850 > 0) {
-                func_L01_0043B510(obj->i24);
+            if (pvars->progress_flag != -1 && HERO.i2850 > 0) {
+                func_L01_0043B510(pvars->progress_flag);
             }
-            func_L01_003D0D48(self, obj, 0);
-            h1 = obj->sound;
-            if (h1 != -1 && CHAN(h1)->owner == self && CHAN(h1)->playing) {
-                func_003A4F28(h1);
+            func_L01_003D0D48(self, pvars, 0);
+            leaving_slot = pvars->sound;
+            if (leaving_slot != -1 && CHAN(leaving_slot)->owner == self && CHAN(leaving_slot)->playing) {
+                func_003A4F28(leaving_slot);
             }
-            obj->sound = -1;
+            pvars->sound = -1;
             func_L01_004450F0(self, 12, -1);
             break;
         }
-        func_L01_003D1210(self, obj);
+        func_L01_003D1210(self, pvars);
         if (D_L01_001DF2A8 < HERO.f33C ||
             (HERO.m35C != 0 && (u32)(HERO.m35C->oClass - 0x191F) < 2)) {
-            func_L01_003D0D48(self, obj, 1);
-            h2 = obj->sound;
-            if (h2 == -1 || CHAN(h2)->owner != self || !CHAN(h2)->playing) {
-                obj->sound = func_L01_004AAC98(2, 4, self, 0x1D84);
+            func_L01_003D0D48(self, pvars, 1);
+            loop_slot = pvars->sound;
+            if (loop_slot == -1 || CHAN(loop_slot)->owner != self || !CHAN(loop_slot)->playing) {
+                pvars->sound = func_L01_004AAC98(2, 4, self, 0x1D84);
             }
         } else {
-            func_L01_003D0D48(self, obj, 0);
-            h3 = obj->sound;
-            if (h3 != -1 && CHAN(h3)->owner == self && CHAN(h3)->playing) {
-                func_003A4F28(h3);
+            func_L01_003D0D48(self, pvars, 0);
+            idle_slot = pvars->sound;
+            if (idle_slot != -1 && CHAN(idle_slot)->owner == self && CHAN(idle_slot)->playing) {
+                func_003A4F28(idle_slot);
             }
-            obj->sound = -1;
+            pvars->sound = -1;
         }
-        func_L01_003D3090(self, obj);
-        func_L01_003D18C0(self, obj);
+        func_L01_003D3090(self, pvars);
+        func_L01_003D18C0(self, pvars);
         break;
     case 11:
-        idx = obj->i40;
-        if (idx != -1) {
-            if (((Spot_003CFB08 *)((u8 *)D_L01_001E001C_003CFB08 + (idx << 8)))->flags & 2) {
+        linked_index = pvars->linked_moby;
+        if (linked_index != -1) {
+            if (((Spot_003CFB08 *)((u8 *)D_L01_001E001C_003CFB08 + (linked_index << 8)))->flags & 2) {
                 func_L01_004450F0(self, 1, -1);
             }
         } else {
@@ -487,7 +487,7 @@ void func_L01_003CFB08(Self_003CFB08 *self) {
         break;
     case 12:
         if (HERO.i360 != 0 && HERO.h36E == 0) {
-            if (obj->bB0 != 0 || obj->i40 != -1) {
+            if (pvars->bB0 != 0 || pvars->linked_moby != -1) {
                 func_L01_004450F0(self, 11, -1);
             } else {
                 func_003C2880(self);
@@ -513,15 +513,15 @@ struct Node_003D0530 {
 };
 typedef struct {
     u8 pad0[0x24];
-    s32 w24;
+    s32 progress_flag;
     u8 pad28[0x40 - 0x28];
-    s32 w40;
+    s32 linked_moby;
     u8 pad44[0x48 - 0x44];
     s32 w48;
     s32 w4C;
     s32 w50;
     u8 pad54[0x6C - 0x54];
-    s32 w6C;
+    s32 teleport_cuboid;
     u8 pad70[0xB0 - 0x70];
     u8 bB0;
     u8 bB1;
@@ -547,52 +547,55 @@ extern u8 D_0014275B[];
 extern f32 D_L01_001DAA38;
 extern f32 D_L01_002F16F0[];
 
-s32 func_L01_003D0530(u8 *a0, V_003D0530 *v) {
-    Vt_003D0530 *t;
-    Node_003D0530 *p;
+/* First update of the object: asks class 0x19E1 whether its position counts (stored at +0xB0),
+   removes itself and returns 0 if its progress flag is already set, links 160 nodes into a free
+   list, scales a value by a per-level factor in challenge mode, and enters state 1. Returns 1. */
+s32 func_L01_003D0530(u8 *moby, V_003D0530 *pvars) {
+    Vt_003D0530 *iface;
+    Node_003D0530 *node_pool;
     s32 level;
 
-    t = func_L01_0043B548(0x19E1, 0x6C);
-    if (t != 0 && t->f50(a0 + 0x10) != 0) {
-        v->bB0 = 1;
+    iface = func_L01_0043B548(0x19E1, 0x6C);
+    if (iface != 0 && iface->f50(moby + 0x10) != 0) {
+        pvars->bB0 = 1;
     } else {
-        v->bB0 = 0;
+        pvars->bB0 = 0;
     }
-    v->bB1 = 0;
-    if (v->w24 != -1 && (D_001BBC40[D_001D545C][v->w24] & 0x80) && v->bB0 == 0 && v->w40 == -1) {
-        func_003C2880(a0);
+    pvars->bB1 = 0;
+    if (pvars->progress_flag != -1 && (D_001BBC40[D_001D545C][pvars->progress_flag] & 0x80) && pvars->bB0 == 0 && pvars->linked_moby == -1) {
+        func_003C2880(moby);
         return 0;
     }
-    if (v->w6C == -1) {
-        a0[0x30] = 0x40;
+    if (pvars->teleport_cuboid == -1) {
+        moby[0x30] = 0x40;
     } else {
-        a0[0x30] = 0xFF;
+        moby[0x30] = 0xFF;
     }
     do {
-        Node_003D0530 *n;
+        Node_003D0530 *node;
         s32 i;
 
-        p = v->nodes;
-        func_0038CB78(p, 0, 0x1E00);
-        n = p;
+        node_pool = pvars->nodes;
+        func_0038CB78(node_pool, 0, 0x1E00);
+        node = node_pool;
         for (i = 0; i < 159; i++) {
-            n->next = n + 1;
-            n++;
+            node->next = node + 1;
+            node++;
         }
     } while (0);
-    v->w138 = p;
-    if (v->wE4 < 0) {
-        v->wE4 = 0;
+    pvars->w138 = node_pool;
+    if (pvars->wE4 < 0) {
+        pvars->wE4 = 0;
     }
-    func_0038D308(a0 + 0xC0, a0 + 0xF0);
-    v->w50 = 0;
-    v->wB4 = 0;
-    v->w4C = -1;
+    func_0038D308(moby + 0xC0, moby + 0xF0);
+    pvars->w50 = 0;
+    pvars->wB4 = 0;
+    pvars->w4C = -1;
     if (func_L01_0041A4F0()) {
         level = D_001D545C;
-        v->w48 = (s32)((f32)v->w48 * (level == 7 && D_0014275B[0] ? D_L01_001DAA38 : D_L01_002F16F0[level]));
+        pvars->w48 = (s32)((f32)pvars->w48 * (level == 7 && D_0014275B[0] ? D_L01_001DAA38 : D_L01_002F16F0[level]));
     }
-    func_L01_004450F0(a0, 1, -1);
+    func_L01_004450F0(moby, 1, -1);
     return 1;
 }
 /* localdecomp:end func_L01_003D0530 */
@@ -605,49 +608,52 @@ extern M_3C9E88 *D_L01_001E001C;
 extern s32 D_L01_001E0058;
 extern u16 *D_L01_0021DE20[];
 extern Vt3CEDD0 *func_L01_0043B568(s32, s32, s32);
-s32 func_L01_003D06E0(s32 a0, Obj3CEDD0 *obj) {
-    u8 *m;
+/* Calls class 7032's interface function on each live member of the object's moby group, first
+   taking the group number from the linked moby if there is one (and skipping members whose own
+   class interface returns nonzero). Returns 0 if the linked moby is not ready, else 1. */
+s32 func_L01_003D06E0(s32 self, Obj3CEDD0 *pvars) {
+    u8 *linked;
     u8 *p;
-    u16 *list;
-    Moby3CEDD0 *e;
-    Vt3CEDD0 *h;
+    u16 *member;
+    Moby3CEDD0 *member_moby;
+    Vt3CEDD0 *iface;
 
-    if (obj->w40 != -1) {
-        m = (*(u8 * *)&D_L01_001E001C) + (obj->w40 << 8);
-        if (*(u16 *)(m + 52) & 2) {
+    if (pvars->linked_moby != -1) {
+        linked = (*(u8 * *)&D_L01_001E001C) + (pvars->linked_moby << 8);
+        if (*(u16 *)(linked + 52) & 2) {
             return 0;
         }
-        p = *(u8 **)(*(u8 **)(m + 104) + 284);
+        p = *(u8 **)(*(u8 **)(linked + 104) + 284);
         if (p == 0) {
             return 0;
         }
-        obj->w2C = p[33];
+        pvars->group = p[33];
     }
-    for (list = D_L01_0021DE20[obj->w2C];
-         (obj->w2C & 0xFF) != 255 && obj->w2C <= D_L01_001E0058 && list != 0
-         && (((s16 *)list)[-1] >= 0 || list == D_L01_0021DE20[obj->w2C]);
-         list++) {
-        e = (Moby3CEDD0 *)((*(u8 * *)&D_L01_001E001C) + ((*list & 0x7FFF) << 8));
-        if (e == 0) {
+    for (member = D_L01_0021DE20[pvars->group];
+         (pvars->group & 0xFF) != 255 && pvars->group <= D_L01_001E0058 && member != 0
+         && (((s16 *)member)[-1] >= 0 || member == D_L01_0021DE20[pvars->group]);
+         member++) {
+        member_moby = (Moby3CEDD0 *)((*(u8 * *)&D_L01_001E001C) + ((*member & 0x7FFF) << 8));
+        if (member_moby == 0) {
             break;
         }
-        if (e->b20 == 254) {
+        if (member_moby->state == 254) {
             continue;
         }
-        if (e->b20 == 253) {
+        if (member_moby->state == 253) {
             continue;
         }
-        if (obj->w40 != -1) {
-            h = func_L01_0043B568(e->hAA, 1, 28);
-            if (h == 0) {
+        if (pvars->linked_moby != -1) {
+            iface = func_L01_0043B568(member_moby->o_class, 1, 28);
+            if (iface == 0) {
                 continue;
             }
-            if (h->f8(e) != 0) {
+            if (iface->f8(member_moby) != 0) {
                 continue;
             }
         }
-        h = func_L01_0043B568(7032, 0, 16);
-        h->f0(e);
+        iface = func_L01_0043B568(7032, 0, 16);
+        iface->f0(member_moby);
     }
     return 1;
 }
@@ -661,42 +667,45 @@ extern u16 *D_L01_0021DE20[];
 extern f32 D_L01_001DF2C0;
 extern f32 D_L01_001DF2C8[2];
 
-void func_L01_003D0850(Self_003D0850 *self, Obj_003D0850 *obj) {
-    u16 *list;
-    Moby_003D0850 *e;
-    Vt_003D0850 *h;
-    s32 n;
+/* Calls class 7032's second interface function on each live member of the object's moby group
+   with the object's yaw, a per-slot value from D_L01_001DF2C8 and the object's axis origin plus
+   an offset. Clears each slot's word at +0xBC. */
+void func_L01_003D0850(Self_003D0850 *self, Obj_003D0850 *pvars) {
+    u16 *member;
+    Moby_003D0850 *member_moby;
+    Vt_003D0850 *iface;
+    s32 slot;
 
-    n = 0;
-    for (list = D_L01_0021DE20[obj->w2C];
-         (obj->w2C & 0xFF) != 255 && obj->w2C <= D_L01_001E0058 && list != 0
-         && (((s16 *)list)[-1] >= 0 || list == D_L01_0021DE20[obj->w2C]);
-         list++) {
-        e = (Moby_003D0850 *)((*(u8 **)&D_L01_001E001C) + ((*list & 0x7FFF) << 8));
-        if (e == 0) {
+    slot = 0;
+    for (member = D_L01_0021DE20[pvars->group];
+         (pvars->group & 0xFF) != 255 && pvars->group <= D_L01_001E0058 && member != 0
+         && (((s16 *)member)[-1] >= 0 || member == D_L01_0021DE20[pvars->group]);
+         member++) {
+        member_moby = (Moby_003D0850 *)((*(u8 **)&D_L01_001E001C) + ((*member & 0x7FFF) << 8));
+        if (member_moby == 0) {
             break;
         }
-        obj->xBC[n] = 0;
-        if (e->b20 == 254) {
-            n++;
+        pvars->xBC[slot] = 0;
+        if (member_moby->state == 254) {
+            slot++;
             continue;
         }
-        if (e->b20 == 253) {
-            n++;
+        if (member_moby->state == 253) {
+            slot++;
             continue;
         }
-        if (obj->w40 != -1) {
-            h = ((Vt_003D0850 * (*)(s32, s32, s32))func_L01_0043B568)(e->hAA, 1, 28);
-            if (h == 0) {
+        if (pvars->linked_moby != -1) {
+            iface = ((Vt_003D0850 * (*)(s32, s32, s32))func_L01_0043B568)(member_moby->o_class, 1, 28);
+            if (iface == 0) {
                 continue;
             }
-            if (h->f8(e) != 0) {
+            if (iface->f8(member_moby) != 0) {
                 continue;
             }
         }
-        h = ((Vt_003D0850 * (*)(s32, s32, s32))func_L01_0043B568)(7032, 0, 16);
-        h->f4(e, self->xF8, D_L01_001DF2C8[n], obj->x130 + D_L01_001DF2C0);
-        n++;
+        iface = ((Vt_003D0850 * (*)(s32, s32, s32))func_L01_0043B568)(7032, 0, 16);
+        iface->f4(member_moby, self->yaw, D_L01_001DF2C8[slot], pvars->axis_origin + D_L01_001DF2C0);
+        slot++;
     }
 }
 /* localdecomp:end func_L01_003D0850 */
@@ -709,52 +718,54 @@ extern M_3C9E88 *D_L01_001E001C;
 extern s32 D_L01_001E0058;
 extern u16 *D_L01_0021DE20[];
 
-void func_L01_003D09D0(s32 a0, S_3CF0C0p *p) {
-    S_3CF0C0o *src;
-    S_3CF0C0o *o;
-    S_3CF0C0f *h;
-    S_3CF0C0f *f;
-    u16 *list;
-    s32 n;
-    s128 buf;
-    f32 val;
+/* Places the live members of the object's moby group on the numbered slots of the linked moby:
+   class 6877's interface gives each slot's position and yaw. */
+void func_L01_003D09D0(s32 self, S_3CF0C0p *pvars) {
+    S_3CF0C0o *linked;
+    S_3CF0C0o *member_moby;
+    S_3CF0C0f *slot_iface;
+    S_3CF0C0f *iface;
+    u16 *member;
+    s32 slot;
+    s128 slot_pos;
+    f32 slot_yaw;
 
-    if (p->x2C == -1 || p->x28 == -1) {
+    if (pvars->group == -1 || pvars->slot_moby == -1) {
         return;
     }
-    src = &(*(S_3CF0C0o * *)&D_L01_001E001C)[p->x28];
-    h = ((S_3CF0C0f * (*)(s32, s32, s32))func_L01_0043B568)(6877, 0, 104);
-    n = 0;
-    for (list = D_L01_0021DE20[p->x2C];
-         (p->x2C & 0xFF) != 255 && p->x2C <= D_L01_001E0058 && list != 0
-         && (((s16 *)list)[-1] >= 0 || list == D_L01_0021DE20[p->x2C]);
-         list++) {
-        o = &(*(S_3CF0C0o * *)&D_L01_001E001C)[*list & 0x7FFF];
-        if (o == 0) {
+    linked = &(*(S_3CF0C0o * *)&D_L01_001E001C)[pvars->slot_moby];
+    slot_iface = ((S_3CF0C0f * (*)(s32, s32, s32))func_L01_0043B568)(6877, 0, 104);
+    slot = 0;
+    for (member = D_L01_0021DE20[pvars->group];
+         (pvars->group & 0xFF) != 255 && pvars->group <= D_L01_001E0058 && member != 0
+         && (((s16 *)member)[-1] >= 0 || member == D_L01_0021DE20[pvars->group]);
+         member++) {
+        member_moby = &(*(S_3CF0C0o * *)&D_L01_001E001C)[*member & 0x7FFF];
+        if (member_moby == 0) {
             break;
         }
-        if (o->x20 == 254) {
+        if (member_moby->state == 254) {
             continue;
         }
-        if (o->x20 == 253) {
+        if (member_moby->state == 253) {
             continue;
         }
-        if (p->x40 != -1) {
-            f = ((S_3CF0C0f * (*)(s32, s32, s32))func_L01_0043B568)(o->xAA, 1, 28);
-            if (f == 0) {
+        if (pvars->linked_moby != -1) {
+            iface = ((S_3CF0C0f * (*)(s32, s32, s32))func_L01_0043B568)(member_moby->o_class, 1, 28);
+            if (iface == 0) {
                 continue;
             }
-            if (f->x8(o) != 0) {
+            if (iface->x8(member_moby) != 0) {
                 continue;
             }
         }
-        h->x14(src, n, &buf, &val);
-        n++;
-        o->x10 = buf;
-        o->xF8 = val;
+        slot_iface->x14(linked, slot, &slot_pos, &slot_yaw);
+        slot++;
+        member_moby->pos = slot_pos;
+        member_moby->yaw = slot_yaw;
     }
-    p->xEC = 0;
-    p->xE8 = 5;
+    pvars->xEC = 0;
+    pvars->xE8 = 5;
 }
 /* localdecomp:end func_L01_003D09D0 */
 
@@ -764,12 +775,15 @@ extern s32 func_L01_00513EF0(void);
 extern void func_L01_003F5AC0(s32, s32);
 extern u8 *D_L01_001E2A90[];
 
-void func_L01_003D0B70(s32 a0, u8 *a1) {
-    func_L01_003D22A8(a0);
+/* Calls func_L01_003D22A8, then, unless hero_camera_allowed returns nonzero or the camera's word
+   at +0x86 is set, resets the follow camera and records in the pvars (+0xB1) that it has done
+   so. */
+void func_L01_003D0B70(s32 self, u8 *pvars) {
+    func_L01_003D22A8(self);
     if (func_L01_00513EF0()) return;
     if (*(s16 *)(D_L01_001E2A90[0] + 134)) return;
     func_L01_003F5AC0(0, 1);
-    a1[177] = 1;
+    pvars[177] = 1;
 }
 /* localdecomp:end func_L01_003D0B70 */
 
@@ -800,21 +814,26 @@ extern f32 D_L01_001DF27C_003D0BD0;
 extern f32 D_L01_001DF280_003D0BD0;
 extern f32 D_L01_001DF284_003D0BD0;
 
-static inline void func_L01_003D0BD0_aim(u8 *self, f32 off) {
-    f32 v[3];
-    f32 ang = func_0038DAB8(*(f32 *)(self + 0xF8), off);
-    v[0] = func_0038D098(ang);
-    v[1] = func_0038D0B0(ang);
-    v[2] = 0.0f;
-    func_L01_003E9250_003D0BD0(0, v, 0.2617994f, v[2]);
+/* Steers the camera to face the object's yaw plus off (radians), horizontally. */
+static inline void func_L01_003D0BD0_aim(u8 *self, f32 yaw_offset) {
+    f32 direction[3];
+    f32 yaw = func_0038DAB8(*(f32 *)(self + 0xF8), yaw_offset);
+    direction[0] = func_0038D098(yaw);
+    direction[1] = func_0038D0B0(yaw);
+    direction[2] = 0.0f;
+    func_L01_003E9250_003D0BD0(0, direction, 0.2617994f, direction[2]);
 }
 
-void func_L01_003D0BD0(u8 *self, u8 *a1) {
+/* Per-frame camera control while the object is in use: resets the follow camera once, locks the
+   camera stick, sets distance and height targets and steers the view. The heading depends on the
+   object's state: offset from its yaw in state 3 and states 6 to 8, otherwise along its matrix's
+   first row. Does nothing under the same conditions as func_L01_003D0B70. */
+void func_L01_003D0BD0(u8 *self, u8 *pvars) {
 
     func_L01_003D22A8_003D0BD0((s32)self);
     if (func_L01_00513EF0_003D0BD0()) return;
     if (*(s16 *)(D_L01_001E2A90_003D0BD0[0] + 134)) return;
-    if (!a1[0xB1]) func_L01_003D0B70_003D0BD0((s32)self, a1);
+    if (!pvars[0xB1]) func_L01_003D0B70_003D0BD0((s32)self, pvars);
     func_L01_003E8F90_003D0BD0(0, -1);
     func_L01_003E8BD0_003D0BD0(0, 0, D_L01_001DF270_003D0BD0, 0.003f);
     func_L01_003E8C28_003D0BD0(0, D_L01_001DF274_003D0BD0, 0.003f);

@@ -10,19 +10,19 @@ typedef struct {
 } M_45AF28;
 typedef struct {
     u8 pad0[0x28];
-    f32 x28;
+    f32 max_speed;
     u8 pad2C[0xC];
-    unsigned long x38;
+    unsigned long flags;
     u8 pad40[0x20];
-    vu0_v4 x60;
-    vu0_v4 x70;
-    s32 x80;
-    s32 x84;
+    vu0_v4 contact;
+    vu0_v4 movement;
+    s32 blocked_frames;
+    s32 touched_moby;
     u8 pad88[8];
-    f32 x90;
+    f32 ground_z;
     u8 pad94[0xC];
-    vu0_v4 xA0;
-    f32 xB0;
+    vu0_v4 velocity;
+    f32 speed_limit;
 } S_45AF28;
 extern u128_t D_L01_001E0240[] __attribute__((section(".sdata")));
 extern s32 func_L01_0045B968(u8 *, u8 *);
@@ -31,61 +31,64 @@ extern f32 func_0038CEA8(u8 *);
 extern void func_0038CF68(void *, void *, f32);
 extern s32 func_0038CAD0(void *);
 
-void func_L01_0045AF28(u8 *a0, u8 *a1) {
-    M_45AF28 *self = (M_45AF28 *)a0;
-    S_45AF28 *m = (S_45AF28 *)a1;
-    vu0_q old;
-    s32 any;
-    s32 i;
-    s32 r;
-    f32 len;
+/* Adds the walker's velocity to the moby's position and pushes it out of the level and its
+   boundary in up to 8 passes; then derives the velocity actually achieved, keeps the moby above
+   the ground and counts blocked frames. */
+void func_L01_0045AF28(u8 *moby, u8 *walker) {
+    M_45AF28 *body = (M_45AF28 *)moby;
+    S_45AF28 *vars = (S_45AF28 *)walker;
+    vu0_q start_position;
+    s32 hit_any;
+    s32 pass;
+    s32 hit;
+    f32 moved;
 
-    if ((m->x38 & 0x404) == 4) {
-        m->xA0.z = 0.0f;
+    if ((vars->flags & 0x404) == 4) {
+        vars->velocity.z = 0.0f;
     }
-    vec_add_ab(&self->pos, &self->pos, &m->xA0);
-    any = 0;
-    old = *(vu0_q *)&self->pos;
-    m->x84 = 0;
-    qzero(&m->x60);
-    for (i = 0; i < 8; i++) {
-        r = func_L01_0045B968(a0, a1);
-        r |= func_L01_0045BAC0(a0, a1);
-        any |= r;
-        if (r == 0) {
+    vec_add_ab(&body->pos, &body->pos, &vars->velocity);
+    hit_any = 0;
+    start_position = *(vu0_q *)&body->pos;
+    vars->touched_moby = 0;
+    qzero(&vars->contact);
+    for (pass = 0; pass < 8; pass++) {
+        hit = func_L01_0045B968(moby, walker);
+        hit |= func_L01_0045BAC0(moby, walker);
+        hit_any |= hit;
+        if (hit == 0) {
             break;
         }
     }
-    if (any) {
-        vec_sub_ab(&m->xA0, &self->pos, (vu0_v4 *)D_L01_001E0240);
-        len = func_0038CEA8((u8 *)&m->xA0);
-        if (m->xB0 < len) {
-            func_0038CF68(&m->xA0, &m->xA0, m->xB0);
+    if (hit_any) {
+        vec_sub_ab(&vars->velocity, &body->pos, (vu0_v4 *)D_L01_001E0240);
+        moved = func_0038CEA8((u8 *)&vars->velocity);
+        if (vars->speed_limit < moved) {
+            func_0038CF68(&vars->velocity, &vars->velocity, vars->speed_limit);
         } else {
-            m->xB0 = len;
+            vars->speed_limit = moved;
         }
-        if (self->pos.z <= m->x90) {
-            if (0.0f < m->x90) {
-                if (self->pos.z < m->x90) {
-                    self->pos.z = m->x90;
+        if (body->pos.z <= vars->ground_z) {
+            if (0.0f < vars->ground_z) {
+                if (body->pos.z < vars->ground_z) {
+                    body->pos.z = vars->ground_z;
                 }
             } else {
-                if (self->pos.z < ((vu0_v4 *)D_L01_001E0240)->z) {
-                    self->pos.z = ((vu0_v4 *)D_L01_001E0240)->z;
+                if (body->pos.z < ((vu0_v4 *)D_L01_001E0240)->z) {
+                    body->pos.z = ((vu0_v4 *)D_L01_001E0240)->z;
                 }
             }
-            if (m->xA0.z < 0.0f) {
-                m->xA0.z = 0.0f;
+            if (vars->velocity.z < 0.0f) {
+                vars->velocity.z = 0.0f;
             }
         }
-        if (m->xB0 < m->x28 * 0.5f) {
-            m->x80++;
+        if (vars->speed_limit < vars->max_speed * 0.5f) {
+            vars->blocked_frames++;
         } else {
-            func_0038CAD0(&m->x80);
+            func_0038CAD0(&vars->blocked_frames);
         }
     } else {
-        func_0038CAD0(&m->x80);
+        func_0038CAD0(&vars->blocked_frames);
     }
-    vec_sub_ab(&m->x70, &self->pos, &old);
+    vec_sub_ab(&vars->movement, &body->pos, &start_position);
 }
 /* localdecomp:end func_L01_0045AF28 */

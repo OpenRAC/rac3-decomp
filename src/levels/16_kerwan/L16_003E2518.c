@@ -32,8 +32,10 @@ typedef struct Q_003E2638 {
 /* PAL port of the NTSC-U match src/us/levels/func_L16_003E0740.c */
 extern int func_L01_003D5C98(s32, s32, s32, s32, s32, s32, f32, f32, f32, f32, f32, s32);
 
-void func_L16_003E2518(s32 a0, s32 a1, s32 a2, s32 a3, s32 a4, u8 a5, u8 a6, f32 f12, f32 f13) {
-    func_L01_003D5C98(a0, a1, a4, a6, a2, a3, 1.0f, 0.3f, 0.013f, f12, f13, a5);
+/* Forwards to func_L01_003D5C98 with fixed values 1.0, 0.3 and 0.013, passing on the moby,
+   point, piece kinds, count, sizes and flags; callers use it to throw pieces from a point. */
+void func_L16_003E2518(s32 moby, s32 point, s32 a2, s32 a3, s32 count, u8 a5, u8 a6, f32 f12, f32 f13) {
+    func_L01_003D5C98(moby, point, count, a6, a2, a3, 1.0f, 0.3f, 0.013f, f12, f13, a5);
 }
 /* localdecomp:end func_L16_003E2518 */
 
@@ -43,33 +45,35 @@ extern s32 func_L01_00447490(u8 *, s32, s32);
 extern void func_L01_004450F0(u8 *, s32, s32);
 extern void func_L16_003E2638(u8 *, s32);
 
-void func_L16_003E2578(u8 *a0) {
-    u8 *s;
-    u16 x;
-    s32 w;
-    s32 r;
-    s32 t;
+/* Update of a damageable object with breakable parts: state 0 records its full part mask, part
+   count and health, and state 1 applies any queued hit. */
+void func_L16_003E2578(u8 *moby) {
+    u8 *pvars;
+    u16 part_mask;
+    s32 part_count;
+    s32 hit;
+    s32 state;
 
-    t = a0[0x20];
-    s = *(u8 **)(a0 + 0x68);
-    if (t != 1) {
-        if (t < 2) {
-            if (t == 0) {
-                func_L01_00439880(a0, &x, (u16 *)&w);
-                *(u16 *)(a0 + 0x7C) = x;
-                *(u16 *)(s + 4) = *(u16 *)(s + 0x40);
-                *(f32 *)s = (f32)*(s32 *)(s + 0x40);
-                *(u16 *)(s + 0x36) = *(u16 *)&w;
-                func_L01_004450F0(a0, 1, -1);
+    state = moby[0x20];
+    pvars = *(u8 **)(moby + 0x68);
+    if (state != 1) {
+        if (state < 2) {
+            if (state == 0) {
+                func_L01_00439880(moby, &part_mask, (u16 *)&part_count);
+                *(u16 *)(moby + 0x7C) = part_mask;
+                *(u16 *)(pvars + 4) = *(u16 *)(pvars + 0x40);
+                *(f32 *)pvars = (f32)*(s32 *)(pvars + 0x40);
+                *(u16 *)(pvars + 0x36) = *(u16 *)&part_count;
+                func_L01_004450F0(moby, 1, -1);
             }
         }
     } else {
-        r = func_L01_00447490(a0, 1, 1);
-        if (r != 0) {
-            func_L16_003E2638(a0, r);
+        hit = func_L01_00447490(moby, 1, 1);
+        if (hit != 0) {
+            func_L16_003E2638(moby, hit);
         }
     }
-    a0[0xA8] = 0xFF;
+    moby[0xA8] = 0xFF;
 }
 /* localdecomp:end func_L16_003E2578 */
 
@@ -78,32 +82,35 @@ extern Ent_003E2638 *func_L01_00452460(Obj_003E2638 *, s32, s32);
 extern void func_L01_004450F0(u8 *, s32, s32);
 extern void func_L16_003E26E8(Obj_003E2638 *, Q_003E2638 *);
 
-void func_L16_003E2638(u8 *p0, s32 p1) {
-    Obj_003E2638 *a0 = (Obj_003E2638 *)p0;
-    Q_003E2638 *a1 = (Q_003E2638 *)p1;
-    f32 d;
+/* Subtracts a hit's damage from the object's health. While health and parts remain it sheds
+   parts; otherwise it spawns moby 0x1C7B in its place, turns off its own collision and goes to
+   state 2. */
+void func_L16_003E2638(u8 *moby_ptr, s32 hit_ptr) {
+    Obj_003E2638 *moby = (Obj_003E2638 *)moby_ptr;
+    Q_003E2638 *hit = (Q_003E2638 *)hit_ptr;
+    f32 health;
     s32 id;
-    Ent_003E2638 *e;
+    Ent_003E2638 *wreck;
 
-    d = *a0->f68 - a1->f2C;
-    *a0->f68 = d;
-    if (d > 0.0f && a0->f7C != 0) {
-        func_L16_003E26E8(a0, a1);
+    health = *moby->f68 - hit->f2C;
+    *moby->f68 = health;
+    if (health > 0.0f && moby->f7C != 0) {
+        func_L16_003E26E8(moby, hit);
         return;
     }
     id = 0x1C7B;
-    e = func_L01_00452460(a0, id, 0);
-    if (e != 0) {
-        Sub_003E2638 *s = e->f24;
-        u16 fl = e->f34;
-        s32 v = s->f10;
-        fl |= 1;
-        e->f98 = v;
-        e->f34 = fl;
-        e->f31 = 0;
+    wreck = func_L01_00452460(moby, id, 0);
+    if (wreck != 0) {
+        Sub_003E2638 *s = wreck->f24;
+        u16 mode_flags = wreck->f34;
+        s32 collision = s->f10;
+        mode_flags |= 1;
+        wreck->f98 = collision;
+        wreck->f34 = mode_flags;
+        wreck->f31 = 0;
     }
-    a0->f98 = 0;
-    a0->f7C = 0;
-    func_L01_004450F0((u8 *)a0, 2, -1);
+    moby->f98 = 0;
+    moby->f7C = 0;
+    func_L01_004450F0((u8 *)moby, 2, -1);
 }
 /* localdecomp:end func_L16_003E2638 */

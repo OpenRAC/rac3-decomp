@@ -204,41 +204,45 @@ extern void func_00121F38(void *, s32);
 extern s32 func_0011F1F0(Dma_121C38 *, s32);
 extern s32 func_0011F1E0(Dma_121C38 *, s32);
 
-s32 func_00121C38(s32 cid, s32 mode, Hdr_121C38 *pkt, s32 pktsize, s32 src, s32 dest, s32 size)
+/* Sends a SIF command packet of 16 to 112 bytes, optionally with a data block copied from src to
+   dest on the other side. Mode bit 0 uses the interrupt-context DMA call and bit 2 writes src
+   back from the data cache first. Returns the DMA call's result, or 0 if the packet size is out
+   of range. */
+s32 func_00121C38(s32 cid, s32 mode, Hdr_121C38 *packet, s32 packet_size, s32 src, s32 dest, s32 size)
 {
-    Dma_121C38 dmat[2];
-    s32 n;
+    Dma_121C38 transfers[2];
+    s32 transfer_count;
 
-    if ((u32)(pktsize - 16) > 0x60) {
+    if ((u32)(packet_size - 16) > 0x60) {
         return 0;
     }
-    n = 0;
+    transfer_count = 0;
     if (size > 0) {
-        n = 1;
-        dmat[0].src = (u32)src;
-        dmat[0].dest = (u32)dest;
-        dmat[0].size = size;
-        dmat[0].attr = 0;
-        pkt->dest = (void *)dest;
-        pkt->dsize = size;
+        transfer_count = 1;
+        transfers[0].src = (u32)src;
+        transfers[0].dest = (u32)dest;
+        transfers[0].size = size;
+        transfers[0].attr = 0;
+        packet->dest = (void *)dest;
+        packet->dsize = size;
         if (mode & 4) {
             func_00121F38((void *)src, size);
         }
     } else {
-        pkt->dsize = 0;
-        pkt->dest = 0;
+        packet->dsize = 0;
+        packet->dest = 0;
     }
-    dmat[n].src = (u32)pkt;
-    dmat[n].dest = (u32)D_153160;
-    dmat[n].size = pktsize;
-    pkt->cid = cid;
-    pkt->psize = pktsize;
-    dmat[n].attr = 0x44;
-    n++;
-    func_00121F38(pkt, pktsize);
+    transfers[transfer_count].src = (u32)packet;
+    transfers[transfer_count].dest = (u32)D_153160;
+    transfers[transfer_count].size = packet_size;
+    packet->cid = cid;
+    packet->psize = packet_size;
+    transfers[transfer_count].attr = 0x44;
+    transfer_count++;
+    func_00121F38(packet, packet_size);
     if (mode & 1) {
-        return func_0011F1F0(dmat, n);
+        return func_0011F1F0(transfers, transfer_count);
     }
-    return func_0011F1E0(dmat, n);
+    return func_0011F1E0(transfers, transfer_count);
 }
 /* localdecomp:end func_00121C38 */

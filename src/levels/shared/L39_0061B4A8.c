@@ -3,62 +3,66 @@
 /* localdecomp:start func_L39_0061B4A8 */
 /* from rac3's func_003EEE20 (src/frontbin/3EE160.c), the same code as func_L39_006196C0 */
 typedef struct { u8 b[16]; } B16_0061B4A8;
-typedef struct { u8 pad[0x10]; f32 f10, f14, f18, f1C, f20, f24; } O_0061B4A8;
+typedef struct { u8 pad[0x10]; f32 x, y, width, height, shadow_x, shadow_y; } O_0061B4A8;
 extern void func_003EDB40(void *, s32 *, s32 *);
 extern s32 func_003EDAF8(void *, s32);
 extern void func_0011D534(void *, s32, s32);
-void func_L39_0061B4A8(O_0061B4A8 *o, f32 *p, f32 *out, s32 flag) {
-    f32 sy = 2.0f;
-    f32 ay = 0.0f;
-    f32 sx = 2.0f;
-    f32 ax = 0.0f;
-    f32 t[4];
-    f32 x0, y0, h, dx, dy;
-    s32 k1, k2;
-    if (flag) do {
-        k1 = 0;
-        k2 = 0;
-        func_003EDB40(o, &k1, &k2);
-        if (k1 != 3) {
-            if (k1 == 1) {
-                ax = 1.0f;
+/* Computes a widget's rectangle (left, top, right, bottom) inside parent_rect: its position is a
+   fraction of the parent and its size is taken as is, centered on the position unless
+   use_alignment lets the widget's alignment bits choose an edge. With flag 0x40 the rectangle
+   grows to cover the drop shadow. */
+void func_L39_0061B4A8(O_0061B4A8 *widget, f32 *parent_rect, f32 *bounds, s32 use_alignment) {
+    f32 divisor_y = 2.0f;
+    f32 anchor_y = 0.0f;
+    f32 divisor_x = 2.0f;
+    f32 anchor_x = 0.0f;
+    f32 shadow_bounds[4];
+    f32 x, y, height, shadow_dx, shadow_dy;
+    s32 align_x, align_y;
+    if (use_alignment) do {
+        align_x = 0;
+        align_y = 0;
+        func_003EDB40(widget, &align_x, &align_y);
+        if (align_x != 3) {
+            if (align_x == 1) {
+                anchor_x = 1.0f;
             } else {
-                sx = 2.0f;
-                ax = -1.0f;
+                divisor_x = 2.0f;
+                anchor_x = -1.0f;
             }
         }
-        if (k2 != 3) {
-            if (k2 == 2) {
-                sy = 2.0f;
-                ay = -1.0f;
+        if (align_y != 3) {
+            if (align_y == 2) {
+                divisor_y = 2.0f;
+                anchor_y = -1.0f;
             } else {
-                sy = 2.0f;
-                ay = 1.0f;
+                divisor_y = 2.0f;
+                anchor_y = 1.0f;
             }
         }
     } while (0);
-    x0 = o->f10;
-    x0 = (p[2] - p[0]) * x0 + p[0];
-    y0 = o->f14;
-    y0 = (p[3] - p[1]) * y0 + p[1];
-    out[0] = (x0 - o->f18 / sx) + (ax * o->f18) / sx;
-    h = o->f1C;
-    out[1] = (y0 - h / sy) + (ay * h) / sy;
-    out[2] = out[0] + o->f18;
-    out[3] = out[1] + o->f1C;
-    if (func_003EDAF8(o, 0x40)) {
-        dx = o->f20;
-        dy = o->f24;
-        func_0011D534(t, 0, 0x10);
-        *(B16_0061B4A8 *)t = *(B16_0061B4A8 *)out;
-        t[0] += dx;
-        t[2] += dx;
-        t[1] += dy;
-        t[3] += dy;
-        out[0] = (t[0] < out[0]) ? t[0] : out[0];
-        out[2] = (out[2] < t[2]) ? t[2] : out[2];
-        out[3] = (out[3] < t[3]) ? t[3] : out[3];
-        out[1] = (t[1] < out[1]) ? t[1] : out[1];
+    x = widget->x;
+    x = (parent_rect[2] - parent_rect[0]) * x + parent_rect[0];
+    y = widget->y;
+    y = (parent_rect[3] - parent_rect[1]) * y + parent_rect[1];
+    bounds[0] = (x - widget->width / divisor_x) + (anchor_x * widget->width) / divisor_x;
+    height = widget->height;
+    bounds[1] = (y - height / divisor_y) + (anchor_y * height) / divisor_y;
+    bounds[2] = bounds[0] + widget->width;
+    bounds[3] = bounds[1] + widget->height;
+    if (func_003EDAF8(widget, 0x40)) {
+        shadow_dx = widget->shadow_x;
+        shadow_dy = widget->shadow_y;
+        func_0011D534(shadow_bounds, 0, 0x10);
+        *(B16_0061B4A8 *)shadow_bounds = *(B16_0061B4A8 *)bounds;
+        shadow_bounds[0] += shadow_dx;
+        shadow_bounds[2] += shadow_dx;
+        shadow_bounds[1] += shadow_dy;
+        shadow_bounds[3] += shadow_dy;
+        bounds[0] = (shadow_bounds[0] < bounds[0]) ? shadow_bounds[0] : bounds[0];
+        bounds[2] = (bounds[2] < shadow_bounds[2]) ? shadow_bounds[2] : bounds[2];
+        bounds[3] = (bounds[3] < shadow_bounds[3]) ? shadow_bounds[3] : bounds[3];
+        bounds[1] = (shadow_bounds[1] < bounds[1]) ? shadow_bounds[1] : bounds[1];
     }
 }
 /* localdecomp:end func_L39_0061B4A8 */

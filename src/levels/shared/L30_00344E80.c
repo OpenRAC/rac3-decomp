@@ -3,15 +3,15 @@
 /* localdecomp:start func_L30_00344E80 */
 typedef struct {
     u8 pad_0[0x130];
-    f32 p130[4];            /* 0x130 */
-    f32 p140[4];            /* 0x140 */
-    f32 p150[4];            /* 0x150 */
-    f32 f160;               /* 0x160 */
-    f32 f164;               /* 0x164 */
+    f32 position[4];        /* 0x130 */
+    f32 start[4];           /* 0x140 */
+    f32 end[4];             /* 0x150 */
+    f32 progress;           /* 0x160 */
+    f32 speed;              /* 0x164 */
     f32 pad_168[2];
-    f32 f170;               /* 0x170 */
+    f32 acceleration;       /* 0x170 */
     f32 f174;               /* 0x174 */
-    f32 f178;               /* 0x178 */
+    f32 max_speed;          /* 0x178 */
     u8 pad_17C[0x180 - 0x17C];
     s32 timer;              /* 0x180 */
     u8 pad_184[0x194 - 0x184];
@@ -19,7 +19,7 @@ typedef struct {
     u8 pad_198[0x1A0 - 0x198];
     s32 sound;              /* 0x1A0 */
     u8 pad_1A4[0x1B5 - 0x1A4];
-    u8 b1B5;                /* 0x1B5 */
+    u8 hero_on;             /* 0x1B5 */
     u8 b1B6;                /* 0x1B6 */
     u8 b1B7;                /* 0x1B7 */
 } Vars_00344E80;
@@ -50,93 +50,97 @@ extern void func_L30_003435C0(u8 *);
 extern void func_L30_00343798(u8 *, f32);
 extern void func_003C41A0(f32 *, void *, f32, f32, f32, f32);
 
+/* Update of a platform that shuttles between its two end points. In state 0xB it keeps changing
+   ends; after the hero has been off it for long enough it enters state 0xC and heads back to its
+   rest end, or follows its progress when it is below the hero, until he boards again. Class
+   0x19B9 and 0x1B16 also run a movement sound. */
 void func_L30_00344E80(u8 *moby)
 {
-    Vars_00344E80 *pv = *(Vars_00344E80 **)(moby + 0x68);
+    Vars_00344E80 *pvars = *(Vars_00344E80 **)(moby + 0x68);
     u8 state = moby[0x20];
-    s32 saved;
-    f32 t;
-    f32 r;
-    u8 *e;
+    s32 saved_side;
+    f32 target_fraction;
+    f32 fraction;
+    u8 *sound_slot;
 
     switch (state) {
     case 0xB:
         if (func_L01_004561B8(moby) != 0) {
-            if (pv->b1B7 == 0) {
-                pv->side = (pv->side + 1) % 2;
+            if (pvars->b1B7 == 0) {
+                pvars->side = (pvars->side + 1) % 2;
             }
-            pv->b1B7 = 0;
-            pv->b1B5 = 1;
-            pv->timer = 0;
+            pvars->b1B7 = 0;
+            pvars->hero_on = 1;
+            pvars->timer = 0;
         }
         func_L30_003434E8(moby);
         if (*(s16 *)(moby + 0xAA) == 0x19B9) {
-            if ((pv->side != 0 && func_0038CF00(pv->p130, pv->p150) <= 0.0f)
-                || (pv->side == 0 && func_0038CF00(pv->p130, pv->p140) <= 0.0f)) {
-                if (pv->sound != -1) {
-                    e = D_1A30B0 + (pv->sound << 7);
-                    if (*(u8 **)(e + 0xDC) == moby && e[0xD0] != 0) {
-                        func_003A4F28(pv->sound);
+            if ((pvars->side != 0 && func_0038CF00(pvars->position, pvars->end) <= 0.0f)
+                || (pvars->side == 0 && func_0038CF00(pvars->position, pvars->start) <= 0.0f)) {
+                if (pvars->sound != -1) {
+                    sound_slot = D_1A30B0 + (pvars->sound << 7);
+                    if (*(u8 **)(sound_slot + 0xDC) == moby && sound_slot[0xD0] != 0) {
+                        func_003A4F28(pvars->sound);
                     }
                 }
-                pv->sound = -1;
+                pvars->sound = -1;
             } else {
-                if (pv->sound != -1) {
-                    e = D_1A30B0 + (pv->sound << 7);
-                    if (*(u8 **)(e + 0xDC) == moby && e[0xD0] != 0) {
+                if (pvars->sound != -1) {
+                    sound_slot = D_1A30B0 + (pvars->sound << 7);
+                    if (*(u8 **)(sound_slot + 0xDC) == moby && sound_slot[0xD0] != 0) {
                         goto skip;
                     }
                 }
-                pv->sound = func_003A52A0(0, 4, moby);
+                pvars->sound = func_003A52A0(0, 4, moby);
             }
         }
     skip:
         if (func_L05_00328FF8(moby) == 0) {
-            if (pv->b1B5 != 0) {
-                pv->b1B5 = 0;
-                pv->timer = 0;
+            if (pvars->hero_on != 0) {
+                pvars->hero_on = 0;
+                pvars->timer = 0;
             } else {
-                pv->timer++;
+                pvars->timer++;
             }
-            if (pv->timer > D_L30_001DCE94) {
-                pv->b1B7 = 1;
+            if (pvars->timer > D_L30_001DCE94) {
+                pvars->b1B7 = 1;
                 func_L01_004450F0(moby, 0xC, -1);
             }
         } else {
-            if (pv->b1B5 == 0) {
-                pv->timer = 0;
-                pv->b1B5 = 1;
-            } else if ((pv->side != 0 && func_0038CF00(pv->p130, pv->p150) <= 0.0f)
-                       || (pv->side == 0 && func_0038CF00(pv->p130, pv->p140) <= 0.0f)) {
-                pv->timer++;
+            if (pvars->hero_on == 0) {
+                pvars->timer = 0;
+                pvars->hero_on = 1;
+            } else if ((pvars->side != 0 && func_0038CF00(pvars->position, pvars->end) <= 0.0f)
+                       || (pvars->side == 0 && func_0038CF00(pvars->position, pvars->start) <= 0.0f)) {
+                pvars->timer++;
             }
-            if (pv->timer > D_L30_001DCE98) {
-                pv->timer = 0;
-                pv->side = !pv->side;
+            if (pvars->timer > D_L30_001DCE98) {
+                pvars->timer = 0;
+                pvars->side = !pvars->side;
             }
         }
         break;
     case 0xC:
-        if (pv->b1B7 == 0 || pv->b1B6 == 0xFF) {
+        if (pvars->b1B7 == 0 || pvars->b1B6 == 0xFF) {
             func_L30_003435C0(moby);
         } else {
-            saved = pv->side;
-            pv->side = pv->b1B6;
-            if (pv->p130[2] < D_1A4BE0.z - D_L30_001DCF14) {
-                r = func_0038CF00(pv->p130, pv->p140);
-                r = r / func_0038CF00(pv->p140, pv->p150);
-                t = r;
-                func_003C41A0(&t, &pv->f164, r, pv->f170, pv->f174, pv->f178);
-                if (t > 1.0f) {
-                    t = 1.0f;
-                } else if (t < 0.0f) {
-                    t = 0.0f;
+            saved_side = pvars->side;
+            pvars->side = pvars->b1B6;
+            if (pvars->position[2] < D_1A4BE0.z - D_L30_001DCF14) {
+                fraction = func_0038CF00(pvars->position, pvars->start);
+                fraction = fraction / func_0038CF00(pvars->start, pvars->end);
+                target_fraction = fraction;
+                func_003C41A0(&target_fraction, &pvars->speed, fraction, pvars->acceleration, pvars->f174, pvars->max_speed);
+                if (target_fraction > 1.0f) {
+                    target_fraction = 1.0f;
+                } else if (target_fraction < 0.0f) {
+                    target_fraction = 0.0f;
                 }
-                func_L30_00343798(moby, t);
-                pv->side = saved;
+                func_L30_00343798(moby, target_fraction);
+                pvars->side = saved_side;
             } else {
                 func_L30_003434E8(moby);
-                pv->side = saved;
+                pvars->side = saved_side;
             }
         }
         if (D_1A4BE0.h36E == 0 && D_1A4BE0.p35C == moby) {
@@ -145,30 +149,30 @@ void func_L30_00344E80(u8 *moby)
         break;
     }
     if (*(s16 *)(moby + 0xAA) == 0x1B16) {
-        if (moby[0x20] == 0xB && pv->f164 > 0.0f) {
-            if (pv->sound != -1) {
-                e = D_1A30B0 + (pv->sound << 7);
-                if (*(u8 **)(e + 0xDC) == moby && e[0xD0] != 0) {
+        if (moby[0x20] == 0xB && pvars->speed > 0.0f) {
+            if (pvars->sound != -1) {
+                sound_slot = D_1A30B0 + (pvars->sound << 7);
+                if (*(u8 **)(sound_slot + 0xDC) == moby && sound_slot[0xD0] != 0) {
                     return;
                 }
             }
-            pv->sound = func_003A52A0(0, 4, moby);
-        } else if (moby[0x20] == 0xB && pv->f164 < 0.0f) {
-            if (pv->sound != -1) {
-                e = D_1A30B0 + (pv->sound << 7);
-                if (*(u8 **)(e + 0xDC) == moby && e[0xD0] != 0) {
+            pvars->sound = func_003A52A0(0, 4, moby);
+        } else if (moby[0x20] == 0xB && pvars->speed < 0.0f) {
+            if (pvars->sound != -1) {
+                sound_slot = D_1A30B0 + (pvars->sound << 7);
+                if (*(u8 **)(sound_slot + 0xDC) == moby && sound_slot[0xD0] != 0) {
                     return;
                 }
             }
-            pv->sound = func_003A52A0(1, 4, moby);
+            pvars->sound = func_003A52A0(1, 4, moby);
         } else {
-            if (pv->sound != -1) {
-                e = D_1A30B0 + (pv->sound << 7);
-                if (*(u8 **)(e + 0xDC) == moby && e[0xD0] != 0) {
-                    func_003A4F28(pv->sound);
+            if (pvars->sound != -1) {
+                sound_slot = D_1A30B0 + (pvars->sound << 7);
+                if (*(u8 **)(sound_slot + 0xDC) == moby && sound_slot[0xD0] != 0) {
+                    func_003A4F28(pvars->sound);
                 }
             }
-            pv->sound = -1;
+            pvars->sound = -1;
         }
     }
 }

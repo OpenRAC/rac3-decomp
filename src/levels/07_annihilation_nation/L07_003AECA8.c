@@ -4,23 +4,26 @@
 void func_L07_00334740();
 void func_L07_003AEAA0(s32, s32);
 
-void func_L07_003AECA8(s32 arg0) {
+/* Reset callback of the hovering enemy: resets the shared enemy data and returns it to state 1. */
+void func_L07_003AECA8(s32 moby) {
     func_L07_00334740();
-    func_L07_003AEAA0(arg0, 1);
+    func_L07_003AEAA0(moby, 1);
 }
 /* localdecomp:end func_L07_003AECA8 */
 
 /* localdecomp:start func_L07_003AECD8 */
 extern void func_L07_00334800(int *);
 void func_L07_003AEAA0(int, int);
-void func_L07_003AECD8(int *obj)
+/* Activate callback of the hovering enemy: restores its class scale, sets pvars +0x108 to -1,
+   switches it on and puts it in state 2. */
+void func_L07_003AECD8(int *moby)
 {
-    int *state;
-    *(float *)((char *)obj + 0x2C) = *(float *)(*(char **)((char *)obj + 0x24) + 0x24);
-    state = (int *)obj[0x68/4];
-    state[0x108/4] = -1;
-    func_L07_00334800(obj);
-    func_L07_003AEAA0((int)obj, 2);
+    int *pvars;
+    *(float *)((char *)moby + 0x2C) = *(float *)(*(char **)((char *)moby + 0x24) + 0x24);
+    pvars = (int *)moby[0x68/4];
+    pvars[0x108/4] = -1;
+    func_L07_00334800(moby);
+    func_L07_003AEAA0((int)moby, 2);
 }
 /* localdecomp:end func_L07_003AECD8 */
 
@@ -29,14 +32,16 @@ s32 func_L07_00331008(s32, s32);
 void func_L07_003310E8(s32, s32);
 void func_L07_003AEAA0(s32, s32);
 
-s32 func_L07_003AED20(u8 *arg0) {
-    u8 *p = *(u8 **)(arg0 + 0x68);
+/* Returns 1 while the hovering enemy holds the group's attack token. Otherwise gives the token
+   back, sends it to state 6 to circle again and returns 0. */
+s32 func_L07_003AED20(u8 *moby) {
+    u8 *pvars = *(u8 **)(moby + 0x68);
 
-    if (func_L07_00331008(*(s32 *)(p + 0x240), (s32)arg0) != 0) {
+    if (func_L07_00331008(*(s32 *)(pvars + 0x240), (s32)moby) != 0) {
         return 1;
     }
-    func_L07_003310E8(*(s32 *)(p + 0x240), (s32)arg0);
-    func_L07_003AEAA0((s32)arg0, 6);
+    func_L07_003310E8(*(s32 *)(pvars + 0x240), (s32)moby);
+    func_L07_003AEAA0((s32)moby, 6);
     return 0;
 }
 /* localdecomp:end func_L07_003AED20 */
@@ -45,7 +50,9 @@ s32 func_L07_003AED20(u8 *arg0) {
 #include "vu0.h"
 extern vu0_v4 D_L07_001D9AE0 __attribute__((section(".sdata")));
 extern void func_L01_003B2DC8();
-void func_L07_003AED80(u8 *obj) {
+/* Flies the hovering enemy around the controller towards its chosen bearing, radius and height,
+   turning to face the controller; picks a new spot once it is close. */
+void func_L07_003AED80(u8 *moby) {
     extern float func_0038D160(float, float);
     extern float func_0038CEA8(void *);
     extern float func_0038DB00(float, float);
@@ -55,35 +62,35 @@ void func_L07_003AED80(u8 *obj) {
     extern void func_L07_003AF240(u8 *);
     extern void func_L01_00448890(void *, void *, s32, f32, f32, f32, f32);
     extern void func_L07_003AF010(u8 *, vu0_q *, void (*)(void *, void *));
-    vu0_v4 diff, step;
-    vu0_v4 *step_ptr;
-    u8 *state = *(u8 **)(obj + 0x68);
-    u8 *target = *(u8 **)(state + 0x240);
-    float angle, length, turn, squared, height;
-    vec_sub_ba(&diff, target + 0x10, obj + 0x10);
-    angle = func_0038D160(diff.x, diff.y);
-    length = func_0038CEA8(&diff);
-    turn = func_0038DB00(angle, *(float *)(state + 0x260));
+    vu0_v4 to_center, step;
+    vu0_v4 *step_arg;
+    u8 *pvars = *(u8 **)(moby + 0x68);
+    u8 *controller = *(u8 **)(pvars + 0x240);
+    float angle, distance, turn, step_length_sq, height;
+    vec_sub_ba(&to_center, controller + 0x10, moby + 0x10);
+    angle = func_0038D160(to_center.x, to_center.y);
+    distance = func_0038CEA8(&to_center);
+    turn = func_0038DB00(angle, *(float *)(pvars + 0x260));
     if (turn > 0.0f) {
-        func_0038CE90((step_ptr = &step), &diff, &D_L07_001D9AE0);
+        func_0038CE90((step_arg = &step), &to_center, &D_L07_001D9AE0);
     } else {
-        func_0038CE90((step_ptr = &step), &D_L07_001D9AE0, &diff);
+        func_0038CE90((step_arg = &step), &D_L07_001D9AE0, &to_center);
     }
     step.z = 0.0f;
-    func_0038CF68(step_ptr, step_ptr, fabs_asm(length * turn));
-    func_0038CF68(&diff, &diff, length - *(float *)(state + 0x264));
-    height = *(float *)(obj + 0x18);
-    vec_add_ab(&step, &step, &diff);
-    step.z = *(float *)(state + 0x268) - (height - *(float *)(*(u8 **)(state + 0x240)+0x18));
-    squared = func_L01_0040E4C0(step_ptr);
-    if (squared > 25.0f) {
-        func_0038CF68(step_ptr, step_ptr, 5.0f);
-    } else if (squared < 0.25f) {
-        func_L07_003AF240(obj);
+    func_0038CF68(step_arg, step_arg, fabs_asm(distance * turn));
+    func_0038CF68(&to_center, &to_center, distance - *(float *)(pvars + 0x264));
+    height = *(float *)(moby + 0x18);
+    vec_add_ab(&step, &step, &to_center);
+    step.z = *(float *)(pvars + 0x268) - (height - *(float *)(*(u8 **)(pvars + 0x240)+0x18));
+    step_length_sq = func_L01_0040E4C0(step_arg);
+    if (step_length_sq > 25.0f) {
+        func_0038CF68(step_arg, step_arg, 5.0f);
+    } else if (step_length_sq < 0.25f) {
+        func_L07_003AF240(moby);
     }
-    vec_add_ba(&step, obj + 0x10, &step);
-    func_L01_00448890(obj + 0xF8, state + 0xE4, 0, angle, *(f32 *)(state + 0x44),
-                      *(f32 *)(state + 0x48), *(f32 *)(state + 0x4C));
-    func_L07_003AF010(obj, (vu0_q *)step_ptr, func_L01_003B2DC8);
+    vec_add_ba(&step, moby + 0x10, &step);
+    func_L01_00448890(moby + 0xF8, pvars + 0xE4, 0, angle, *(f32 *)(pvars + 0x44),
+                      *(f32 *)(pvars + 0x48), *(f32 *)(pvars + 0x4C));
+    func_L07_003AF010(moby, (vu0_q *)step_arg, func_L01_003B2DC8);
 }
 /* localdecomp:end func_L07_003AED80 */

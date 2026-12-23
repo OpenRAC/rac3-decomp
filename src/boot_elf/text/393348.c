@@ -15,6 +15,8 @@ typedef struct LookupEntry_38E730 {
     u8 reserved[6];
 } LookupEntry_38E730;
 extern LookupEntry_38E730 *D_001D9EA4_00393348[];
+/* Looks up key in the HUD's animation table (8-byte entries ending with 0xFFFF) and returns its
+   index; a missing key gives the index of the terminator. Returns -1 past index 0x3FF. */
 s32 func_00393348(s32 key) {
     LookupEntry_38E730 *entry = *D_001D9EA4_00393348;
     s32 index = 0;
@@ -40,24 +42,27 @@ typedef struct { u32 w; u32 x; } E_0038E798;
 extern S_0038E798 *D_001D9EA0_003933B0[];
 extern E_0038E798 *D_001D9EAC_003933B0[];
 extern E_0038E798 *D_001D9EB0_003933B0[];
-void func_003933B0(s32 n, s32 size) {
+/* Records base (rounded up to 16) as the load address of a HUD texture bank and adds it to the
+   source address of each of the bank's palette and image pages. Does nothing if the bank already
+   has an address. */
+void func_003933B0(s32 bank, s32 base) {
     s32 i;
     s32 j;
     s32 end;
-    if (D_001D9EA0_003933B0[0]->c[n] == 0) {
-        size = (size + 0xF) & 0xFFFFFFF0;
-        D_001D9EA0_003933B0[0]->c[n] = size;
-        i = (n != 0) ? D_001D9EA0_003933B0[0]->a[n - 1] : 0;
-        end = D_001D9EA0_003933B0[0]->a[n];
+    if (D_001D9EA0_003933B0[0]->c[bank] == 0) {
+        base = (base + 0xF) & 0xFFFFFFF0;
+        D_001D9EA0_003933B0[0]->c[bank] = base;
+        i = (bank != 0) ? D_001D9EA0_003933B0[0]->a[bank - 1] : 0;
+        end = D_001D9EA0_003933B0[0]->a[bank];
         for (j = i; j < end; j++) {
             D_001D9EB0_003933B0[0][j].w &= 0x7FFFFFFF;
-            D_001D9EB0_003933B0[0][j].w += size;
+            D_001D9EB0_003933B0[0][j].w += base;
         }
-        i = (n != 0) ? D_001D9EA0_003933B0[0]->b[n - 1] : 0;
-        end = D_001D9EA0_003933B0[0]->b[n];
+        i = (bank != 0) ? D_001D9EA0_003933B0[0]->b[bank - 1] : 0;
+        end = D_001D9EA0_003933B0[0]->b[bank];
         for (j = i; j < end; j++) {
             D_001D9EAC_003933B0[0][j].w &= 0x7FFFFFFF;
-            D_001D9EAC_003933B0[0][j].w += size;
+            D_001D9EAC_003933B0[0][j].w += base;
         }
     }
 }
@@ -67,10 +72,12 @@ LINKER_REMNANT("asm/boot_elf/remnants", func_00393510);
 
 /* localdecomp:start func_00393518 */
 extern u32 D_001D5D50;
+/* Returns a quarter of the space left between D_001D5D50 (the end of the uploaded HUD textures)
+   and 0x1D0000, or 0 if past it. */
 u32 func_00393518(void) {
-    u32 v = D_001D5D50;
-    u32 r = 0;
-    if (v <= 0x1CFFFF) r = (0x1D0000 - v) >> 2;
-    return r;
+    u32 used_end = D_001D5D50;
+    u32 words_free = 0;
+    if (used_end <= 0x1CFFFF) words_free = (0x1D0000 - used_end) >> 2;
+    return words_free;
 }
 /* localdecomp:end func_00393518 */

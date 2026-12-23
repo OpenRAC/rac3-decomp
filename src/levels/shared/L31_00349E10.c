@@ -63,64 +63,67 @@ extern s32 func_0038DBD8(s32, s32, f32);
 extern f32 func_L03_0034B148(s32, s32, f32);
 extern void func_L31_00349D18(void *, f32 *, f32 *, f32);
 
-void func_L31_00349E10(M_00349E10 *m, P_00349E10 *p) {
-    O_00349E10 *o;
-    V_00349E10 *ov;
-    f32 v[4] __attribute__((aligned(16)));
-    f32 w1[4] __attribute__((aligned(16)));
-    f32 w2[4] __attribute__((aligned(16)));
+/* Particle update for the hazard's emitter: a new particle starts at a random spot round the
+   hazard and drifts towards an older point of the arc; every tick it moves, fades, spins and
+   changes size. */
+void func_L31_00349E10(M_00349E10 *particle, P_00349E10 *data) {
+    O_00349E10 *owner;
+    V_00349E10 *owner_vars;
+    f32 offset[4] __attribute__((aligned(16)));
+    f32 tail_pos[4] __attribute__((aligned(16)));
+    f32 tail_rot[4] __attribute__((aligned(16)));
     f32 zero;
     f32 one;
-    f32 ang;
-    f32 rad;
+    f32 angle;
+    f32 radius;
     f32 t;
     f32 dx;
     f32 dz;
     f32 lo;
     f32 hi;
-    s32 n;
+    s32 live;
 
-    if (p == 0) {
+    if (data == 0) {
         return;
     }
-    o = p->owner;
-    n = p->w4;
-    ov = o->w68;
-    if (o == 0) {
+    owner = data->owner;
+    live = data->w4;
+    owner_vars = owner->w68;
+    if (owner == 0) {
         return;
     }
-    if (n == 0) {
+    if (live == 0) {
         return;
     }
-    if (p->hA & 1) {
+    if (data->hA & 1) {
         zero = 0.0f;
         one = 1.0f;
-        ang = func_0038DB48(func_003824E0(zero, 6.2831855f));
-        rad = D_L31_001DD0F8 * func_003824E0(zero, one);
-        *(vu0_q *)m->v10 = *(vu0_q *)&o->x10;
-        v[0] = func_0038D098(ang) * rad;
-        v[2] = func_0038D0B0(ang) * rad;
-        v[1] = zero;
-        vec_add_ab(m->v10, m->v10, v);
-        func_L31_00349D18(o, w1, w2, ov->f54);
-        dx = o->x10 - w1[0];
-        p->f10 = dx * D_L31_001DD104;
-        dz = o->z18 - w1[2];
-        p->f14 = dz * D_L31_001DD104;
-        t = D_L31_001DD108 * rad;
+        angle = func_0038DB48(func_003824E0(zero, 6.2831855f));
+        radius = D_L31_001DD0F8 * func_003824E0(zero, one);
+        *(vu0_q *)particle->v10 = *(vu0_q *)&owner->x10;
+        offset[0] = func_0038D098(angle) * radius;
+        offset[2] = func_0038D0B0(angle) * radius;
+        offset[1] = zero;
+        vec_add_ab(particle->v10, particle->v10, offset);
+        func_L31_00349D18(owner, tail_pos, tail_rot, owner_vars->f54);
+        dx = owner->x10 - tail_pos[0];
+        data->f10 = dx * D_L31_001DD104;
+        dz = owner->z18 - tail_pos[2];
+        data->f14 = dz * D_L31_001DD104;
+        t = D_L31_001DD108 * radius;
         t = t / D_L31_001DD0F8;
         one = one - t;
-        p->h8 = (s32)((f32)p->h8 * one);
-        m->hA = (s32)((f32)m->hA * one);
-        rad = rad / D_L31_001DD0F8;
-        m->w4 = func_0038DBD8(D_L31_001DD110, D_L31_001DD114, sqrt_asm(rad));
+        data->h8 = (s32)((f32)data->h8 * one);
+        particle->hA = (s32)((f32)particle->hA * one);
+        radius = radius / D_L31_001DD0F8;
+        particle->w4 = func_0038DBD8(D_L31_001DD110, D_L31_001DD114, sqrt_asm(radius));
     }
-    m->v10[0] += p->f10;
-    m->v10[2] += p->f14;
-    m->w4 = (m->w4 & 0xFFFFFF) | ((s32)((f32)m->hA * 128.0f / (f32)p->h8) << 24);
-    lo = (f32)(p->hE & 0xFF);
-    hi = lo + D_L31_001DD10C * (f32)p->h8 * (f32)(p->hE >> 8) * 0.00390625f;
-    m->b8 = (s32)func_003C4088(lo, hi, func_L03_0034B148(m->hA, p->h8, 0.0f)) % 256;
-    m->fC = func_003C4088(D_L31_001DD100, D_L31_001DD0FC, (f32)m->hA / (f32)p->h8);
+    particle->v10[0] += data->f10;
+    particle->v10[2] += data->f14;
+    particle->w4 = (particle->w4 & 0xFFFFFF) | ((s32)((f32)particle->hA * 128.0f / (f32)data->h8) << 24);
+    lo = (f32)(data->hE & 0xFF);
+    hi = lo + D_L31_001DD10C * (f32)data->h8 * (f32)(data->hE >> 8) * 0.00390625f;
+    particle->b8 = (s32)func_003C4088(lo, hi, func_L03_0034B148(particle->hA, data->h8, 0.0f)) % 256;
+    particle->fC = func_003C4088(D_L31_001DD100, D_L31_001DD0FC, (f32)particle->hA / (f32)data->h8);
 }
 /* localdecomp:end func_L31_00349E10 */

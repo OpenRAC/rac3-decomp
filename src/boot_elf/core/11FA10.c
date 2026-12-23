@@ -10,7 +10,7 @@ typedef struct {
 } Ent_11FA10;
 
 typedef struct {
-    s32 x0;
+    s32 read_index;
     s32 x4;
     Ent_11FA10 ent[0x200];
 } Q_11FA10;
@@ -23,22 +23,25 @@ extern void func_0011ECD0(s32);
 extern void func_0011ED90(s32);
 extern void func_001217E0(const char *, ...);
 
-void func_0011FA10(Q_11FA10 *q) {
-    s32 i;
+/* Thread body that serves a ring of deferred requests: waits on the semaphore, takes the next
+   entry and calls one of three kernel routines on its id according to its type, reporting
+   unknown types. Never returns. */
+void func_0011FA10(Q_11FA10 *queue) {
+    s32 index;
 
     while (1) {
         func_0011EE60_0011FA10(D_152800);
-        i = q->x0 & 0x1FF;
-        q->x0 = i + 1;
-        switch (q->ent[i].type) {
+        index = queue->read_index & 0x1FF;
+        queue->read_index = index + 1;
+        switch (queue->ent[index].type) {
         case 0:
-            func_0011ED50(q->ent[i].id);
+            func_0011ED50(queue->ent[index].id);
             break;
         case 1:
-            func_0011ECD0(q->ent[i].id);
+            func_0011ECD0(queue->ent[index].id);
             break;
         case 2:
-            func_0011ED90(q->ent[i].id);
+            func_0011ED90(queue->ent[index].id);
             break;
         default:
             func_001217E0(D_00150788);
@@ -83,28 +86,31 @@ extern int func_0011ED10();
 extern int func_0011ECB0();
 extern void func_0011FA10();
 
+/* Creates the request semaphore and the thread that serves the request queue, empties the queue,
+   starts the thread and changes the calling thread's priority to 1. Returns the thread id, or -1
+   if it already exists or cannot be created. */
 int func_0011FAE8(void)
 {
-    ThreadParam_11FAE8 tp;
-    SemaParam_11FAE8 sp;
+    ThreadParam_11FAE8 thread_param;
+    SemaParam_11FAE8 sema_param;
 
     if (D_0013DBF0 > 0) {
         return -1;
     }
-    sp.max_count = 0xFF;
-    sp.init_count = 0;
-    sp.option = (u32)D_001507B0;
-    D_152800 = func_0011EE20(&sp);
+    sema_param.max_count = 0xFF;
+    sema_param.init_count = 0;
+    sema_param.option = (u32)D_001507B0;
+    D_152800 = func_0011EE20(&sema_param);
     if (D_152800 < 0) {
         return -1;
     }
-    tp.entry = func_0011FA10;
-    tp.stack = D_152400;
-    tp.stackSize = 0x400;
-    tp.gpReg = D_1DC8B0;
-    tp.initPriority = 0;
-    tp.option = (u32)D_001507B0;
-    D_0013DBF0 = func_0011EC20(&tp);
+    thread_param.entry = func_0011FA10;
+    thread_param.stack = D_152400;
+    thread_param.stackSize = 0x400;
+    thread_param.gpReg = D_1DC8B0;
+    thread_param.initPriority = 0;
+    thread_param.option = (u32)D_001507B0;
+    D_0013DBF0 = func_0011EC20(&thread_param);
     if (D_0013DBF0 < 0) {
         func_0011EE30(D_152800);
         return -1;

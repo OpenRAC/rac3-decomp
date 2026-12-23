@@ -45,84 +45,88 @@ static __inline__ void steer_003C5EA8(u8 *s) {
     }
 }
 
-void func_L13_003C5EA8(u8 *o) {
-    V4_003C5EA8 v90;
-    u8 *s;
-    u8 *r;
-    s32 n;
-    s32 hit;
-    s32 owner;
-    f32 rnd;
+/* Update of a homing projectile. It leaves embers, after 60 frames steers towards the wanted
+   velocity, turns to face its motion and moves. It explodes when it hits something or after 100
+   frames, and keeps a short history of nose positions for its trail. */
+void func_L13_003C5EA8(u8 *moby) {
+    V4_003C5EA8 tip_pos;
+    u8 *pvars;
+    u8 *ember;
+    s32 ember_arg;
+    s32 hit_something;
+    s32 owner_moby;
+    f32 ember_size;
     s32 i;
-    u8 *p;
+    u8 *trail_point;
 
-    s = *(u8 **)(o + 0x68);
-    if (*(u16 *)(o + 0x96) >= 0x65) {
-        func_L01_003303B8(o + 0x10, 0, 6, 6, 6, 6, 10, 0, 1.0f, 0.0f, 0.0f, 2.0f,
+    pvars = *(u8 **)(moby + 0x68);
+    if (*(u16 *)(moby + 0x96) >= 0x65) {
+        func_L01_003303B8(moby + 0x10, 0, 6, 6, 6, 6, 10, 0, 1.0f, 0.0f, 0.0f, 2.0f,
                           0, 1, 0, 0, 0, 0, 0x1010000, 0, 0x388EF7, 0x63F7, 0x407FFF, 0x20FF, 0x8FFF,
                           0x3064FF, 0x7F60A0FF, 0x280000FF, 0x3064FF, 0);
-        func_003C2880(o);
+        func_003C2880(moby);
         return;
     }
-    func_003C2F58(o, 0, (u8 *)&v90);
-    n = func_00382468(0x28);
-    rnd = func_003824E0(500.0f, 1500.0f);
-    r = func_L01_0046A610(&v90, D_L13_001D66B0, 0x11, 0x60, 0x101010, n, 252000.016f, rnd, 1.0f, 0.0f, 0.0f);
-    if (r != 0) {
-        r[2] = *D_L13_0021EF74[0];
-        r[3] = 0x44;
+    func_003C2F58(moby, 0, (u8 *)&tip_pos);
+    ember_arg = func_00382468(0x28);
+    ember_size = func_003824E0(500.0f, 1500.0f);
+    ember = func_L01_0046A610(&tip_pos, D_L13_001D66B0, 0x11, 0x60, 0x101010, ember_arg, 252000.016f, ember_size, 1.0f, 0.0f, 0.0f);
+    if (ember != 0) {
+        ember[2] = *D_L13_0021EF74[0];
+        ember[3] = 0x44;
     }
-    if (*(u16 *)(o + 0x96) >= 0x3D) {
-        if (*(s32 *)(s + 0x20) != 0) {
-            steer_003C5EA8(s);
+    if (*(u16 *)(moby + 0x96) >= 0x3D) {
+        if (*(s32 *)(pvars + 0x20) != 0) {
+            steer_003C5EA8(pvars);
         }
     }
     {
         V4_003C5EA8 a;
         u8 *pos;
-        *(vu0_q *)&a = *(vu0_q *)(o + 0x10);
-        pos = o + 0x10;
-        func_0038D890(s, s, s + 0x10, 0.13962635f);
-        *(f32 *)(o + 0xF4) = -func_0038D160(func_0038CED8(s), *(f32 *)(s + 8));
-        *(f32 *)(o + 0xF8) = func_0038D160(*(f32 *)s, *(f32 *)(s + 4));
-        *(f32 *)(o + 0xF0) = func_0038DAB8(*(f32 *)(o + 0xF0), 0.13962635f);
-        vec_add_ba(o + 0x10, o + 0x10, s);
-        owner = *(s32 *)(o + 0xB8);
+        *(vu0_q *)&a = *(vu0_q *)(moby + 0x10);
+        pos = moby + 0x10;
+        func_0038D890(pvars, pvars, pvars + 0x10, 0.13962635f);
+        *(f32 *)(moby + 0xF4) = -func_0038D160(func_0038CED8(pvars), *(f32 *)(pvars + 8));
+        *(f32 *)(moby + 0xF8) = func_0038D160(*(f32 *)pvars, *(f32 *)(pvars + 4));
+        *(f32 *)(moby + 0xF0) = func_0038DAB8(*(f32 *)(moby + 0xF0), 0.13962635f);
+        vec_add_ba(moby + 0x10, moby + 0x10, pvars);
+        owner_moby = *(s32 *)(moby + 0xB8);
         func_L01_004CB320();
-        hit = func_003D3CB0(&a, pos, 0, owner, 0);
+        hit_something = func_003D3CB0(&a, pos, 0, owner_moby, 0);
     }
-    if (hit != 0) {
+    if (hit_something != 0) {
         u8 *g = D_L13_001E8E80[0x18 / 4];
         if (g != 0 && *(s16 *)(g + 0xAA) == 0x186D && g[0x20] != 2 && g[0x20] != 5) {
             g[0x20] = 4;
         }
     }
     func_L01_004CB358();
-    if (hit != 0) {
+    if (hit_something != 0) {
         u8 *g = D_L13_001E8E80[0x18 / 4];
         if (g == 0 || (u32)(*(u16 *)(g + 0xAA) - 0x199A) >= 3) {
             func_L01_003303B8(&D_L13_001E8E80[0x20 / 4], 0, 6, 6, 6, 6, 10, 0, 1.0f, 0.0f, 0.0f, 2.0f,
                               0, 1, 0, 0, 0, 0, 0x1010000, 0, 0x388EF7, 0x63F7, 0x407FFF, 0x20FF, 0x8FFF,
                               0x3064FF, 0x7F60A0FF, 0x280000FF, 0x3064FF, 0);
-            func_003C2880(o);
+            func_003C2880(moby);
             return;
         }
     }
     {
         V4_003C5EA8 b;
-        *(vu0_q *)&b = *(vu0_q *)&v90;
+        *(vu0_q *)&b = *(vu0_q *)&tip_pos;
+        /* Shift the trail history along and put the newest point first. */
         i = 3;
-        p = s + 0x50;
+        trail_point = pvars + 0x50;
         for (; i > 0; i--) {
-            *(vu0_q *)(p + 0x10) = *(vu0_q *)p;
-            p -= 0x10;
+            *(vu0_q *)(trail_point + 0x10) = *(vu0_q *)trail_point;
+            trail_point -= 0x10;
         }
-        *(vu0_q *)(s + 0x30) = *(vu0_q *)&b;
+        *(vu0_q *)(pvars + 0x30) = *(vu0_q *)&b;
     }
-    *(s32 *)(s + 0x24) = *(s32 *)(s + 0x24) + 1;
-    if (*(s32 *)(s + 0x24) >= 4) {
-        func_L01_00404A10_003C5EA8(func_L13_003C5E20, o);
+    *(s32 *)(pvars + 0x24) = *(s32 *)(pvars + 0x24) + 1;
+    if (*(s32 *)(pvars + 0x24) >= 4) {
+        func_L01_00404A10_003C5EA8(func_L13_003C5E20, moby);
     }
-    *(u16 *)(o + 0x96) = *(u16 *)(o + 0x96) + 1;
+    *(u16 *)(moby + 0x96) = *(u16 *)(moby + 0x96) + 1;
 }
 /* localdecomp:end func_L13_003C5EA8 */

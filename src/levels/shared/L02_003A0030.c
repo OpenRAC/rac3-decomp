@@ -50,9 +50,10 @@ typedef struct {
 /* localdecomp:start func_L02_003A0030 */
 extern void func_L02_003A0200_003A0030(u8 *);
 
-void func_L02_003A0030(u8 *obj) {
-    if (obj[32] == 0) {
-        func_L02_003A0200_003A0030(obj);
+/* Initializes the item machine while it is still in state 0. */
+void func_L02_003A0030(u8 *moby) {
+    if (moby[32] == 0) {
+        func_L02_003A0200_003A0030(moby);
     }
 }
 /* localdecomp:end func_L02_003A0030 */

@@ -321,68 +321,72 @@ extern s32 func_0011EE20_00122810(Sema_122810 *);
 extern s32 func_0011EE30(s32);
 extern void func_0011EE60(s32);
 
-s32 func_00122810(Cd_122810 *cd, s32 fno, s32 mode, void *send, s32 ssize, void *recv, s32 rsize,
+/* Calls function fno on a bound RPC server, sending ssize bytes and receiving rsize bytes. Mode
+   bit 0 returns without waiting and bit 1 skips the data cache write-back. end_func, if given,
+   runs on completion of a call that does not wait. Returns 0, -1 if no packet is free, -2 if the
+   send fails or -3 if the semaphore cannot be created. */
+s32 func_00122810(Cd_122810 *client, s32 fno, s32 mode, void *send, s32 send_size, void *recv, s32 recv_size,
                   void *end_func, void *end_param) {
-    Pkt_122810 *pkt;
-    Sema_122810 sp;
+    Pkt_122810 *packet;
+    Sema_122810 sema_params;
 
-    pkt = func_001221B0(D_154B80);
-    if (pkt == 0) {
+    packet = func_001221B0(D_154B80);
+    if (packet == 0) {
         return -1;
     }
-    cd->end_param = end_param;
-    cd->rpc_id = pkt->rpc_id;
-    cd->pkt = pkt;
-    cd->end_func = end_func;
-    cd->gp = (s32)CpuGetGp();
-    pkt->fno = fno;
-    pkt->ssize = ssize;
-    pkt->recv = (s32)recv;
-    pkt->rsize = rsize;
-    pkt->paddr = pkt;
-    pkt->client = cd;
-    pkt->server = cd->server;
+    client->end_param = end_param;
+    client->rpc_id = packet->rpc_id;
+    client->pkt = packet;
+    client->end_func = end_func;
+    client->gp = (s32)CpuGetGp();
+    packet->fno = fno;
+    packet->ssize = send_size;
+    packet->recv = (s32)recv;
+    packet->rsize = recv_size;
+    packet->paddr = packet;
+    packet->client = client;
+    packet->server = client->server;
     if (!(mode & 2)) {
         if (send == recv) {
-            func_00121F38(send, ssize < rsize ? rsize : ssize);
+            func_00121F38(send, send_size < recv_size ? recv_size : send_size);
         } else {
-            if (ssize > 0) {
-                func_00121F38(send, ssize);
+            if (send_size > 0) {
+                func_00121F38(send, send_size);
             }
-            if (rsize > 0) {
-                func_00121F38(recv, rsize);
+            if (recv_size > 0) {
+                func_00121F38(recv, recv_size);
             }
         }
     }
     if (mode & 1) {
         if (end_func == 0) {
-            pkt->rmode = 0;
+            packet->rmode = 0;
         } else {
-            pkt->rmode = 1;
+            packet->rmode = 1;
         }
-        cd->sema = -1;
-        if (func_00121D70(0x8000000A, (s32)pkt, 0x40, (s32)send, cd->buff, ssize) != 0) {
+        client->sema = -1;
+        if (func_00121D70(0x8000000A, (s32)packet, 0x40, (s32)send, client->buff, send_size) != 0) {
             return 0;
         }
-        func_00122258((S_122258 *)pkt);
+        func_00122258((S_122258 *)packet);
         return -2;
     }
-    sp.init_count = 0;
-    sp.option = 1;
-    sp.name = D_00150A38;
-    cd->sema = func_0011EE20_00122810(&sp);
-    if (cd->sema < 0) {
-        func_00122258((S_122258 *)pkt);
+    sema_params.init_count = 0;
+    sema_params.option = 1;
+    sema_params.name = D_00150A38;
+    client->sema = func_0011EE20_00122810(&sema_params);
+    if (client->sema < 0) {
+        func_00122258((S_122258 *)packet);
         return -3;
     }
-    pkt->rmode = 1;
-    if (func_00121D70(0x8000000A, (s32)pkt, 0x40, (s32)send, cd->buff, ssize) == 0) {
-        func_0011EE30(cd->sema);
-        func_00122258((S_122258 *)pkt);
+    packet->rmode = 1;
+    if (func_00121D70(0x8000000A, (s32)packet, 0x40, (s32)send, client->buff, send_size) == 0) {
+        func_0011EE30(client->sema);
+        func_00122258((S_122258 *)packet);
         return -2;
     }
-    func_0011EE60(cd->sema);
-    func_0011EE30(cd->sema);
+    func_0011EE60(client->sema);
+    func_0011EE30(client->sema);
     return 0;
 }
 /* localdecomp:end func_00122810 */

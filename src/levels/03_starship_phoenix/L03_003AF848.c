@@ -20,59 +20,61 @@ f32 func_0038CED8(void *);
 void func_00382760(void *, f32, f32, f32);
 void func_L01_0044E850(void *, void *, s32, f32, f32);
 
-void func_L03_003AF848(void *self) {
-    M_003AF848 *a = (M_003AF848 *)self;
-    P_003AF848 *p = a->f68;
-    vu0_v4 d;
+/* Turns the character's head and upper body. It looks at a forced point, at the hero when he is
+   close and in front, or at a random point picked every few seconds, within angle limits. */
+void func_L03_003AF848(void *moby_ptr) {
+    M_003AF848 *moby = (M_003AF848 *)moby_ptr;
+    P_003AF848 *pvars = moby->f68;
+    vu0_v4 to_target;
     vu0_q qa, qb;
-    vu0_v4 tgt;
-    vu0_v4 pos;
-    f32 pitch, yaw, r, e;
-    f32 s1 = 0.02f;
-    f32 s2 = 0.3f;
+    vu0_v4 target;
+    vu0_v4 eye_pos;
+    f32 pitch, yaw, rand_yaw, rand_pitch;
+    f32 spring = 0.02f;
+    f32 max_step = 0.3f;
 
-    if (a->f42 == 1) {
+    if (moby->f42 == 1) {
         pitch = 0.0f;
         yaw = pitch;
     } else {
-        if (p->f144 != 0) {
-            __asm__("lqc2 %0, %1" : "=j"(qb) : "m"(a->pos));
-            __asm__("lqc2 %0, %1" : "=j"(qa) : "m"(p->v100));
+        if (pvars->f144 != 0) {
+            __asm__("lqc2 %0, %1" : "=j"(qb) : "m"(moby->pos));
+            __asm__("lqc2 %0, %1" : "=j"(qa) : "m"(pvars->v100));
         } else {
-            if (func_0038CF38(&a->pos, &D_001A4BE0.pos) < 8.0f &&
-                func_0038DBA0(a->fF8, func_0038D160(D_001A4BE0.pickup_point.x - a->pos.x, D_001A4BE0.pickup_point.y - a->pos.y)) < 1.5707964f) {
+            if (func_0038CF38(&moby->pos, &D_001A4BE0.pos) < 8.0f &&
+                func_0038DBA0(moby->fF8, func_0038D160(D_001A4BE0.pickup_point.x - moby->pos.x, D_001A4BE0.pickup_point.y - moby->pos.y)) < 1.5707964f) {
                 if (0.01f < func_0038CEA8(&D_001A4BE0.vel)) {
-                    p->f114 = 100;
+                    pvars->f114 = 100;
                 } else {
-                    func_0038CAD0(&p->f114);
+                    func_0038CAD0(&pvars->f114);
                 }
-            } else if (p->f114 != 0) {
-                p->f114 = 0;
-                p->v100 = *(vu0_v4 *)&D_001A4BE0.pickup_point;
+            } else if (pvars->f114 != 0) {
+                pvars->f114 = 0;
+                pvars->v100 = *(vu0_v4 *)&D_001A4BE0.pickup_point;
             }
-            if (((s32 (*)(s32 *))func_0038CAD0)(&p->f118)) {
-                p->f118 = (func_003824E0(180.0f, 300.0f) * 5.0f + 2.0f) / 6.0f;
-                r = func_0038DAB8(a->fF8, func_003824E0(-90.0f, 90.0f) * 0.017453292f);
-                e = func_003824E0(0.0f, 30.0f) * 0.017453292f;
-                func_00382760(&p->v100, 6.0f, r, e);
-                vec_add_ab(&p->v100, &p->v100, &a->pos);
+            if (((s32 (*)(s32 *))func_0038CAD0)(&pvars->f118)) {
+                pvars->f118 = (func_003824E0(180.0f, 300.0f) * 5.0f + 2.0f) / 6.0f;
+                rand_yaw = func_0038DAB8(moby->fF8, func_003824E0(-90.0f, 90.0f) * 0.017453292f);
+                rand_pitch = func_003824E0(0.0f, 30.0f) * 0.017453292f;
+                func_00382760(&pvars->v100, 6.0f, rand_yaw, rand_pitch);
+                vec_add_ab(&pvars->v100, &pvars->v100, &moby->pos);
             }
-            if (p->f114 != 0) {
-                s1 = 0.04f;
-                s2 = 0.3f;
-                tgt = *(vu0_v4 *)&D_001A4BE0.pickup_point;
+            if (pvars->f114 != 0) {
+                spring = 0.04f;
+                max_step = 0.3f;
+                target = *(vu0_v4 *)&D_001A4BE0.pickup_point;
             } else {
-                tgt = p->v100;
+                target = pvars->v100;
             }
-            pos = a->pos;
-            pos.z += 2.0f;
-            __asm__("lqc2 %0, %1" : "=j"(qa) : "m"(tgt));
-            __asm__("lqc2 %0, %1" : "=j"(qb) : "m"(pos));
+            eye_pos = moby->pos;
+            eye_pos.z += 2.0f;
+            __asm__("lqc2 %0, %1" : "=j"(qa) : "m"(target));
+            __asm__("lqc2 %0, %1" : "=j"(qb) : "m"(eye_pos));
         }
         __asm__("vsub.xyz %0, %1, %2" : "=j"(qa) : "j"(qa), "j"(qb));
-        __asm__("sqc2 %1, %0" : "=m"(d) : "j"(qa));
-        yaw = func_0038DB00(func_0038D160(d.x, d.y), a->fF8);
-        pitch = -func_0038D160(func_0038CED8(&d), d.z);
+        __asm__("sqc2 %1, %0" : "=m"(to_target) : "j"(qa));
+        yaw = func_0038DB00(func_0038D160(to_target.x, to_target.y), moby->fF8);
+        pitch = -func_0038D160(func_0038CED8(&to_target), to_target.z);
     }
     if (yaw > 1.2217305f) {
         yaw = 1.2217305f;
@@ -84,11 +86,11 @@ void func_L03_003AF848(void *self) {
     } else if (pitch < -0.5235988f) {
         pitch = -0.5235988f;
     }
-    p->f68 = yaw * 0.8f;
-    p->fE8 = yaw * 0.2f;
-    p->f64 = pitch;
-    func_L01_0044E850(a, p, 0, s1 * 1.44f, s2 * 1.44f);
-    func_L01_0044E850(a, p->j80, 1, s1 * 1.44f, s2 * 1.44f);
+    pvars->f68 = yaw * 0.8f;
+    pvars->fE8 = yaw * 0.2f;
+    pvars->f64 = pitch;
+    func_L01_0044E850(moby, pvars, 0, spring * 1.44f, max_step * 1.44f);
+    func_L01_0044E850(moby, pvars->j80, 1, spring * 1.44f, max_step * 1.44f);
 }
 /* localdecomp:end func_L03_003AF848 */
 

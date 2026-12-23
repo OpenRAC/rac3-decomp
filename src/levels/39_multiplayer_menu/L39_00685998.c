@@ -18,8 +18,8 @@ typedef struct {
 
 typedef struct Vt_00685D48 {
     u8 pad_00[0x30];
-    s32 (*f30)(void *, void *, void *);
-    s32 (*f34)(void *, void *, void *);
+    s32 (*get_position)(void *, void *, void *);
+    s32 (*get_size)(void *, void *, void *);
 } Vt_00685D48;
 
 typedef void (*Fn_00686768)(void *);
@@ -92,14 +92,14 @@ extern void func_001202F4(s32, void *);
 extern u8 D_00247790[];
 
 void func_L39_006859E8(s32 self, s32 text) {
-    s32 n;
+    s32 name_len;
     s32 i;
 
     func_00120D28(self + 0x64, text, 0xC8);
     *(u8 *)(self + 0x12B) = 0;
     func_0011D534(self + 0x3DC, 0, 0xC8);
-    n = func_00120884(self + 0x64);
-    for (i = 0; i < n; i++) {
+    name_len = func_00120884(self + 0x64);
+    for (i = 0; i < name_len; i++) {
         func_001202F4(self + 0x3DC, D_00247790);
     }
     *(s32 *)(self + 0x234) = 0;
@@ -124,12 +124,12 @@ s32 func_L39_00685A78(s32 self) {
  */
 typedef struct Type1 {
     char _p0[0x144];
-    u8 f144[32];
+    u8 allowed_chars[32];
 } Type1;
 
 /* from rac4-decomp's func_L00_00717A08 */
 void func_L39_00685A80(Type1 *self, u8 ch) {
-    self->f144[ch >> 3] |= 1 << (ch & 7);
+    self->allowed_chars[ch >> 3] |= 1 << (ch & 7);
 }
 /* localdecomp:end func_L39_00685A80 */
 
@@ -140,12 +140,12 @@ void func_L39_00685A80(Type1 *self, u8 ch) {
  */
 typedef struct {
     char _p0[0x144];
-    u8 flags[32];
+    u8 allowed_chars[32];
 } S_685AB0;
 
 /* from rac4-decomp's func_L00_00717A38 */
 void func_L39_00685AB0(S_685AB0 *self, u8 ch) {
-    self->flags[ch >> 3] &= ~(1 << (ch & 7));
+    self->allowed_chars[ch >> 3] &= ~(1 << (ch & 7));
 }
 /* localdecomp:end func_L39_00685AB0 */
 
@@ -156,14 +156,14 @@ void func_L39_00685AB0(S_685AB0 *self, u8 ch) {
  * (vtable +0xC8).
  */
 void func_L39_00685AE0(u8 *self, u8 *chars) {
-    u8 *p;
+    u8 *next_char;
 
     if (chars != 0 && *chars != 0) {
-        p = chars;
+        next_char = chars;
         do {
-            (*(void (**)(u8 *, s32))(*(u8 **)(self + 0x60) + 0xC8))(self, *p);
-            p++;
-        } while (chars != 0 && *p != 0);
+            (*(void (**)(u8 *, s32))(*(u8 **)(self + 0x60) + 0xC8))(self, *next_char);
+            next_char++;
+        } while (chars != 0 && *next_char != 0);
     }
 }
 /* localdecomp:end func_L39_00685AE0 */
@@ -175,14 +175,14 @@ void func_L39_00685AE0(u8 *self, u8 *chars) {
  * widget's forbid method (vtable +0xCC).
  */
 void func_L39_00685B50(u8 *self, u8 *chars) {
-    u8 *p;
+    u8 *next_char;
 
     if (chars != 0 && *chars != 0) {
-        p = chars;
+        next_char = chars;
         do {
-            (*(void (**)(u8 *, s32))(*(u8 **)(self + 0x60) + 0xCC))(self, *p);
-            p++;
-        } while (chars != 0 && *p != 0);
+            (*(void (**)(u8 *, s32))(*(u8 **)(self + 0x60) + 0xCC))(self, *next_char);
+            next_char++;
+        } while (chars != 0 && *next_char != 0);
     }
 }
 /* localdecomp:end func_L39_00685B50 */
@@ -240,15 +240,15 @@ void func_L39_00685C48(void *widget, s32 flags)
  */
 typedef struct S_00685C70 {
     u8 pad0[0x50];
-    f32 f50;
-    f32 f54;
-    f32 f58;
-    f32 f5C;
+    f32 x;
+    f32 y;
+    f32 width;
+    f32 height;
     u8 pad60[4];
-    s32 f64;
-    s32 f68;
+    s32 element_id;
+    s32 sprite;
     u8 pad6C[4];
-    f32 f70;
+    f32 rotation;
 } S_00685C70;
 
 extern s32 func_L39_0067F1B0(void);
@@ -260,11 +260,11 @@ extern s32 D_001DBC5C_sda;
 void func_L39_00685C70(void *widget) {
     S_00685C70 *self = (S_00685C70 *)widget;
 
-    if (self->f64 == -1) {
-        self->f64 = func_L39_0067F1B0();
-        func_003E9138_00685C70(self->f64, 0x80808080, self->f50, self->f54, self->f58, self->f5C, self->f68);
-        ((void (*)(s32, f32))func_L01_005168F0)(self->f64, self->f70);
-        func_003E8630(D_001DBC5C_sda, self->f64);
+    if (self->element_id == -1) {
+        self->element_id = func_L39_0067F1B0();
+        func_003E9138_00685C70(self->element_id, 0x80808080, self->x, self->y, self->width, self->height, self->sprite);
+        ((void (*)(s32, f32))func_L01_005168F0)(self->element_id, self->rotation);
+        func_003E8630(D_001DBC5C_sda, self->element_id);
     }
 }
 /* localdecomp:end func_L39_00685C70 */
@@ -288,10 +288,10 @@ void func_L39_00685CE8(void *self) {
  */
 extern void func_L01_005168F0(s32);
 
-void func_L39_00685CF8(void *self, f32 value) {
+void func_L39_00685CF8(void *self, f32 rotation) {
     s32 element_id;
 
-    *(f32 *)((u8 *)self + 0x70) = value;
+    *(f32 *)((u8 *)self + 0x70) = rotation;
     element_id = *(s32 *)((u8 *)self + 0x64);
     if (element_id >= 0) {
         func_L01_005168F0(element_id);
@@ -305,8 +305,8 @@ void func_L39_00685CF8(void *self, f32 value) {
  * element at +0x64, blend mode +0x68, colour +0x6C, a float at +0x70): sets the blend mode
  * (+0x68). Returns 1.
  */
-s32 func_L39_00685D28(void *self, s32 mode) {
-    *(s32 *)((u8 *)self + 0x68) = mode;
+s32 func_L39_00685D28(void *self, s32 sprite) {
+    *(s32 *)((u8 *)self + 0x68) = sprite;
     return 1;
 }
 /* localdecomp:end func_L39_00685D28 */
@@ -340,8 +340,8 @@ extern s32 func_L01_00517190(s32, s32);
 void func_L39_00685D48(void *self) {
     f32 x;
     f32 y;
-    f32 w;
-    f32 h;
+    f32 width;
+    f32 height;
 
     if (*(s32 *)((u8 *)self + 0x64) == -1) {
         return;
@@ -351,10 +351,10 @@ void func_L39_00685D48(void *self) {
         return;
     }
     func_L01_00516AA0(*(s32 *)((u8 *)self + 0x64), 1, 1);
-    (*(Vt_00685D48 **)((u8 *)self + 0x60))->f30(self, &x, &y);
+    (*(Vt_00685D48 **)((u8 *)self + 0x60))->get_position(self, &x, &y);
     func_L01_00516470(*(s32 *)((u8 *)self + 0x64), x, y);
-    (*(Vt_00685D48 **)((u8 *)self + 0x60))->f34(self, &w, &h);
-    func_L01_00517538(*(s32 *)((u8 *)self + 0x64), w, h);
+    (*(Vt_00685D48 **)((u8 *)self + 0x60))->get_size(self, &width, &height);
+    func_L01_00517538(*(s32 *)((u8 *)self + 0x64), width, height);
     func_L01_005170B8(*(s32 *)((u8 *)self + 0x64), *(s32 *)((u8 *)self + 0x6C));
     func_L01_00517190(*(s32 *)((u8 *)self + 0x64), *(s32 *)((u8 *)self + 0x68));
 }

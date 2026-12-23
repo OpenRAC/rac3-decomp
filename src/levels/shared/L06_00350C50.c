@@ -14,25 +14,28 @@ extern void func_003C2EC0(void *, s32, Mtx4 *);
 extern void func_0038CE20(void *, void *, f32);
 __asm__(".extern D_L06_001DD2D0, 8");
 extern s32 D_L06_001DD2D0[2];
-void func_L06_00350C50(u8 *a0, u8 *a1, s32 a2, u8 *a3, u8 *t0, u8 *t1) {
-    vu0_v4 tmp;
+/* Gets the muzzle of one turret cannon (side 0 or 1): the cannon's joint matrix, with two axes
+   flipped for side 0, a muzzle position offset from the joint, and the direction the cannon
+   points. */
+void func_L06_00350C50(u8 *moby, u8 *pvars, s32 side, u8 *joint_matrix, u8 *muzzle_position, u8 *muzzle_direction) {
+    vu0_v4 offset;
 
-    func_003C2EC0(*(void **)(a1 + 0x260), D_L06_001DD2D0[a2], (Mtx4 *)a3);
-    if (a2 == 0) {
-        vec_neg(a3 + 0x10, a3 + 0x10);
-        vec_neg(a3, a3);
+    func_003C2EC0(*(void **)(pvars + 0x260), D_L06_001DD2D0[side], (Mtx4 *)joint_matrix);
+    if (side == 0) {
+        vec_neg(joint_matrix + 0x10, joint_matrix + 0x10);
+        vec_neg(joint_matrix, joint_matrix);
     }
-    func_0038CE20(&tmp, a3 + 0x10, 0.5f);
-    vec_add_ba(t0, &tmp, a3 + 0x30);
-    func_0038CE20(&tmp, a3 + 0x20, 0.775f);
-    vec_add_ba(t0, &tmp, t0);
-    if (a2 == 0) {
-        func_0038CE20(&tmp, a3, -0.3f);
-        vec_add_ba(t0, &tmp, t0);
+    func_0038CE20(&offset, joint_matrix + 0x10, 0.5f);
+    vec_add_ba(muzzle_position, &offset, joint_matrix + 0x30);
+    func_0038CE20(&offset, joint_matrix + 0x20, 0.775f);
+    vec_add_ba(muzzle_position, &offset, muzzle_position);
+    if (side == 0) {
+        func_0038CE20(&offset, joint_matrix, -0.3f);
+        vec_add_ba(muzzle_position, &offset, muzzle_position);
     } else {
-        func_0038CE20(&tmp, a3, 0.3f);
-        vec_add_ba(t0, &tmp, t0);
+        func_0038CE20(&offset, joint_matrix, 0.3f);
+        vec_add_ba(muzzle_position, &offset, muzzle_position);
     }
-    *(vu0_q *)t1 = *(vu0_q *)(a3 + 0x10);
+    *(vu0_q *)muzzle_direction = *(vu0_q *)(joint_matrix + 0x10);
 }
 /* localdecomp:end func_L06_00350C50 */

@@ -58,33 +58,36 @@ extern f32 func_0038D098(f32 angle);
 extern void func_0038D850(f32 *out, f32 *in, f32 *quat);
 extern f32 func_00382C58(void *, f32, f32, f32, f32, f32);
 
-void func_L01_0044C3C0(Vec_44C3C0 *from, Vec_44C3C0 *dir, Vec_44C3C0 *to, void *state, Vec_44C3C0 *axis, Vec_44C3C0 *out, f32 low, f32 high, f32 rate, f32 distance)
+/* Turns a direction towards the point to by a sprung step, returning the rotation used in out if
+   given. When the target is almost straight behind, axis picks the turning plane; a close target
+   in front gets stronger spring settings. */
+void func_L01_0044C3C0(Vec_44C3C0 *origin, Vec_44C3C0 *direction, Vec_44C3C0 *to, void *state, Vec_44C3C0 *axis, Vec_44C3C0 *rotation_out, f32 low, f32 high, f32 rate, f32 near_distance)
 {
-    Vec_44C3C0 delta, cross, rotation;
+    Vec_44C3C0 to_target, turn_axis, rotation;
     f32 length, dot, lengths, angle, half;
 
-    vec_sub_ba(&delta, to, from);
-    length = func_0038CEA8(&delta.x);
+    vec_sub_ba(&to_target, to, origin);
+    length = func_0038CEA8(&to_target.x);
     if (length == 0.0f) return;
-    func_0038CE90(&cross.x, &delta.x, &dir->x);
-    dot = func_0038CE68(&dir->x, &delta.x);
-    lengths = func_0038CEA8(&dir->x) * func_0038CEA8(&delta.x);
+    func_0038CE90(&turn_axis.x, &to_target.x, &direction->x);
+    dot = func_0038CE68(&direction->x, &to_target.x);
+    lengths = func_0038CEA8(&direction->x) * func_0038CEA8(&to_target.x);
     if (lengths == 0.0f) return;
     angle = 1.5707964f - func_0038D0C8(dot / lengths);
     if (angle > 2.8797932f) {
-        func_0038CE90(&rotation.x, &dir->x, &axis->x);
-        func_0038CE90(&cross.x, &rotation.x, &dir->x);
+        func_0038CE90(&rotation.x, &direction->x, &axis->x);
+        func_0038CE90(&turn_axis.x, &rotation.x, &direction->x);
     } else {
-        if (length < distance && angle < 1.5707964f) {
+        if (length < near_distance && angle < 1.5707964f) {
             high = 1.0f;
             low = 0.5f;
         }
     }
     half = func_00382C58(state, 0.0f, angle, low, high, rate) * 0.5f;
-    func_0038CF68(&rotation.x, &cross.x, func_0038D0B0(half));
+    func_0038CF68(&rotation.x, &turn_axis.x, func_0038D0B0(half));
     rotation.w = func_0038D098(half);
-    func_0038D850(&dir->x, &dir->x, &rotation.x);
-    if (out) *out = rotation;
+    func_0038D850(&direction->x, &direction->x, &rotation.x);
+    if (rotation_out) *rotation_out = rotation;
 }
 /* localdecomp:end func_L01_0044C3C0 */
 

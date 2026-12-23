@@ -7,15 +7,15 @@ typedef struct {
     s32 w[2];
     s32 w8;
     u8 padC[0x1C - 0xC];
-    s16 f1C;
-    s16 f1E;
-    s16 f20;
-    s16 f22;
+    s16 image_buffer;
+    s16 image_index;
+    s16 frame_count;
+    s16 page;
     s16 f24;
-    s16 f26;
-    s16 f28;
+    s16 image_ready;
+    s16 state;
     u8 pad2A[2];
-    s32 f2C;
+    s32 timer;
     u8 pad30[0x370 - 0x30];
     s32 f370;
     s32 f374;
@@ -68,50 +68,54 @@ extern s32 func_L39_0059A4A8(void *);
 extern s32 func_L01_004BA800(void);
 extern void func_L39_005F1718(void);
 
+/* Runs one frame of a slideshow of 17 text pages over 13 pictures, a state machine in
+   D_L39_0025C600: loads the current language's text, then keeps loading the next picture into
+   the spare buffer while the pages play. Certain pad buttons end it. Probably the help or
+   attract screens. */
 void func_L39_00584698(void) {
-    s32 n;
+    s32 page_count;
     D_001D6D84_sda = 0;
     if (D_L39_002403FC & 1) {
         D_001D6D84_sda = 1;
         func_L39_005BF798(4, 1, 1, 0, 0);
         return;
     }
-    if (D_L39_0025C600.f28 >= 1 && D_L39_0025C600.f28 <= 4) {
+    if (D_L39_0025C600.state >= 1 && D_L39_0025C600.state <= 4) {
         if (D_L39_00241164->f1A0 & 0xF000000000UL) {
-            D_L39_0025C600.f28 = 5;
+            D_L39_0025C600.state = 5;
         }
     }
-    switch (D_L39_0025C600.f28) {
+    switch (D_L39_0025C600.state) {
     case 0:
         if (D_L39_00225664[0] == 0) {
-            n = 0;
-            func_L01_003FF4E8(0x1FDC, 0x1FDD, 0x2056, 1, 0x28, 0x50, 1, 0xA, 0x20, 0, n++);
-            func_L01_003FF4E8(0x20B9, 0x20BA, 0x20BB, 2, 0x28, 0x50, 0, 2, 0x82, 2, n++);
-            func_L01_003FF4E8(0x2090, 0x2091, 0x2096, 3, 0x28, 0x50, 0, 6, 0x38, 6, n++);
-            func_L01_003FF4E8(0x2097, 0x2098, 0x2099, 4, 0x28, 0x50, 0, 2, 0x50, 2, n++);
-            func_L01_003FF4E8(0x209A, 0x209B, 0x20A4, 5, 0x28, 0x50, 0, 0xA, 0x20, 0xA, n++);
-            func_L01_003FF4E8(0x2090, 0x20A5, 0x20B4, 6, 0x28, 0x50, 0, 2, 0xA0, 6, n++);
-            func_L01_003FF4E8(0x20B5, 0x20B6, 0x20B8, 7, 0x28, 0x50, 0, 2, 0xA0, 6, n++);
-            func_L01_003FF4E8(0x20C2, 0x20C3, 0x20D0, 8, 0x28, 0x50, 0, 2, 0x96, 5, n++);
-            func_L01_003FF4E8(0x20BC, 0x20BD, 0x20C1, 9, 0x28, 0x50, 0, 5, 0x38, 5, n++);
-            func_L01_003FF4E8(0, 0x208B, 0x208B, 0xA, 0, 0xA0, 0, 1, 0x64, 1, n++);
-            func_L01_003FF4E8(0, 0x20E8, 0x20E8, 0xB, 0, 0xA0, 0, 1, 0x64, 1, n++);
-            func_L01_003FF4E8(0, 0x208A, 0x208A, 0xC, 0, 0xA0, 0, 1, 0x64, 1, n++);
-            func_L01_003FF4E8(0, 0x20D2, 0x20D2, 0xD, 0, 0xA0, 0, 1, 0x64, 1, n++);
-            func_L01_003FF4E8(0, 0x20D4, 0x20D4, 0xE, 0, 0x50, 0, 1, 0xC8, 6, n++);
-            func_L01_003FF4E8(0x20D5, 0x20D6, 0x20E5, 0xF, 0x28, 0x50, 0, 5, 0x38, 5, n++);
-            func_L01_003FF4E8(0x20D5, 0x20E6, 0x20E7, 0x10, 0x28, 0x50, 0, 2, 0x96, 9, n++);
-            func_L01_003FF4E8(0, 0x20E9, 0x20E9, 0x11, 0, 0x50, 0, 1, 0xC8, 6, n++);
-            D_L39_0025C600.f1E = 0;
-            D_L39_0025CE90[0] = n;
-            D_L39_0025C600.f1C = 0;
-            D_L39_0025C600.f26 = 0;
+            page_count = 0;
+            func_L01_003FF4E8(0x1FDC, 0x1FDD, 0x2056, 1, 0x28, 0x50, 1, 0xA, 0x20, 0, page_count++);
+            func_L01_003FF4E8(0x20B9, 0x20BA, 0x20BB, 2, 0x28, 0x50, 0, 2, 0x82, 2, page_count++);
+            func_L01_003FF4E8(0x2090, 0x2091, 0x2096, 3, 0x28, 0x50, 0, 6, 0x38, 6, page_count++);
+            func_L01_003FF4E8(0x2097, 0x2098, 0x2099, 4, 0x28, 0x50, 0, 2, 0x50, 2, page_count++);
+            func_L01_003FF4E8(0x209A, 0x209B, 0x20A4, 5, 0x28, 0x50, 0, 0xA, 0x20, 0xA, page_count++);
+            func_L01_003FF4E8(0x2090, 0x20A5, 0x20B4, 6, 0x28, 0x50, 0, 2, 0xA0, 6, page_count++);
+            func_L01_003FF4E8(0x20B5, 0x20B6, 0x20B8, 7, 0x28, 0x50, 0, 2, 0xA0, 6, page_count++);
+            func_L01_003FF4E8(0x20C2, 0x20C3, 0x20D0, 8, 0x28, 0x50, 0, 2, 0x96, 5, page_count++);
+            func_L01_003FF4E8(0x20BC, 0x20BD, 0x20C1, 9, 0x28, 0x50, 0, 5, 0x38, 5, page_count++);
+            func_L01_003FF4E8(0, 0x208B, 0x208B, 0xA, 0, 0xA0, 0, 1, 0x64, 1, page_count++);
+            func_L01_003FF4E8(0, 0x20E8, 0x20E8, 0xB, 0, 0xA0, 0, 1, 0x64, 1, page_count++);
+            func_L01_003FF4E8(0, 0x208A, 0x208A, 0xC, 0, 0xA0, 0, 1, 0x64, 1, page_count++);
+            func_L01_003FF4E8(0, 0x20D2, 0x20D2, 0xD, 0, 0xA0, 0, 1, 0x64, 1, page_count++);
+            func_L01_003FF4E8(0, 0x20D4, 0x20D4, 0xE, 0, 0x50, 0, 1, 0xC8, 6, page_count++);
+            func_L01_003FF4E8(0x20D5, 0x20D6, 0x20E5, 0xF, 0x28, 0x50, 0, 5, 0x38, 5, page_count++);
+            func_L01_003FF4E8(0x20D5, 0x20E6, 0x20E7, 0x10, 0x28, 0x50, 0, 2, 0x96, 9, page_count++);
+            func_L01_003FF4E8(0, 0x20E9, 0x20E9, 0x11, 0, 0x50, 0, 1, 0xC8, 6, page_count++);
+            D_L39_0025C600.image_index = 0;
+            D_L39_0025CE90[0] = page_count;
+            D_L39_0025C600.image_buffer = 0;
+            D_L39_0025C600.image_ready = 0;
             if (func_L01_0045A6F0() == 3) {
-                D_L39_0025C600.f2C = 0;
+                D_L39_0025C600.timer = 0;
             } else {
-                D_L39_0025C600.f2C = 100;
+                D_L39_0025C600.timer = 100;
             }
-            D_L39_0025C600.f22 = -1;
+            D_L39_0025C600.page = -1;
             D_L39_0025C600.f24 = -1;
             D_L39_0025C600.f370 = 8;
             D_L39_0025C600.f374 = 0x17F;
@@ -123,34 +127,34 @@ void func_L39_00584698(void) {
             func_L39_005C29A0(D_L39_0025C600.w8,
                               D_L39_001F0A00.t0[D_001A58C7[0]].a + D_L39_001F0A00.base,
                               D_L39_001F0A00.t0[D_001A58C7[0]].b);
-            D_L39_0025C600.f28 = 1;
+            D_L39_0025C600.state = 1;
         }
         break;
     case 1:
         if (D_L39_00225664[0] == 0) {
             func_L01_00400100();
-            D_L39_0025C600.f28 = 2;
+            D_L39_0025C600.state = 2;
         }
         break;
     case 2:
-        func_L39_005C29A0(D_L39_0025C600.w[D_L39_0025C600.f1C],
-                          D_L39_001F0A00.t1[D_L39_0025C600.f1E].a + D_L39_001F0A00.base,
-                          D_L39_001F0A00.t1[D_L39_0025C600.f1E].b);
-        D_L39_0025C600.f28 = 3;
+        func_L39_005C29A0(D_L39_0025C600.w[D_L39_0025C600.image_buffer],
+                          D_L39_001F0A00.t1[D_L39_0025C600.image_index].a + D_L39_001F0A00.base,
+                          D_L39_001F0A00.t1[D_L39_0025C600.image_index].b);
+        D_L39_0025C600.state = 3;
         break;
     case 3:
         if (D_L39_00225664[0] == 0) {
-            if (func_0038CAD0(&D_L39_0025C600.f2C)) {
-                D_L39_0025C600.f26 = 1;
-                D_L39_0025C600.f1C ^= 1;
-                D_L39_0025C600.f1E++;
-                if (D_L39_0025C600.f1E >= 0xD) {
-                    D_L39_0025C600.f1E -= 0xD;
+            if (func_0038CAD0(&D_L39_0025C600.timer)) {
+                D_L39_0025C600.image_ready = 1;
+                D_L39_0025C600.image_buffer ^= 1;
+                D_L39_0025C600.image_index++;
+                if (D_L39_0025C600.image_index >= 0xD) {
+                    D_L39_0025C600.image_index -= 0xD;
                 }
-                func_L39_005C29A0(D_L39_0025C600.w[D_L39_0025C600.f1C],
-                                  D_L39_001F0A00.t1[D_L39_0025C600.f1E].a + D_L39_001F0A00.base,
-                                  D_L39_001F0A00.t1[D_L39_0025C600.f1E].b);
-                D_L39_0025C600.f28 = 4;
+                func_L39_005C29A0(D_L39_0025C600.w[D_L39_0025C600.image_buffer],
+                                  D_L39_001F0A00.t1[D_L39_0025C600.image_index].a + D_L39_001F0A00.base,
+                                  D_L39_001F0A00.t1[D_L39_0025C600.image_index].b);
+                D_L39_0025C600.state = 4;
             }
         }
         break;
@@ -158,11 +162,11 @@ void func_L39_00584698(void) {
         func_003C4138(&D_L39_0024B9D0, 0.0f, 0.080000006f);
         if (func_L01_0032CA80()) {
             func_L01_004001E8();
-            if (D_L39_0025C600.f28 != 5) {
-                D_L39_0025C600.f20++;
-                if (D_L39_0025C600.f20 >= 5) {
-                    D_L39_0025C600.f20 = 0;
-                    D_L39_0025C600.f28 = 3;
+            if (D_L39_0025C600.state != 5) {
+                D_L39_0025C600.frame_count++;
+                if (D_L39_0025C600.frame_count >= 5) {
+                    D_L39_0025C600.frame_count = 0;
+                    D_L39_0025C600.state = 3;
                 }
             }
         }
@@ -170,17 +174,17 @@ void func_L39_00584698(void) {
     case 5:
         if (func_L01_0045A6F0() == 3) {
             func_L39_005BF840(0, 0);
-            D_L39_0025C600.f28 = 0;
+            D_L39_0025C600.state = 0;
         } else if (func_00392B20(D_L39_0025F500, 0x1C)) {
             func_L39_0059A4A8(D_L39_0025F500);
-            D_L39_0025C600.f28 = 6;
+            D_L39_0025C600.state = 6;
         }
         break;
     case 6:
         if (D_001A4B6C[0] & 0x10000000) {
             if (func_L01_004BA800() == 0) {
                 func_L39_005BF798(3, 1, 7, 0, 0);
-                D_L39_0025C600.f28 = 0;
+                D_L39_0025C600.state = 0;
             }
         }
         break;
@@ -192,10 +196,10 @@ void func_L39_00584698(void) {
 /* localdecomp:start func_L39_00584E70 */
 typedef struct {
     u8 pad0[0x18];
-    s32 type;
-    s32 count;
+    s32 style;
+    s32 line_count;
     u8 pad20[4];
-    s32 end;
+    s32 duration;
 } T_00584E70;
 extern T_00584E70 D_L39_0025C990[];
 extern s32 D_001FC454[];
@@ -208,39 +212,42 @@ extern void func_L01_003FFC88(s32, f32);
 extern void func_L01_003FF570(s32, f32);
 extern void func_00389370(void);
 extern void func_L39_0058B1B8(s32, s32, s32, s32);
+/* Draws the slideshow: once a picture is ready it copies it to the frame, draws the page title
+   and then the lines, fading them in and out together (style 0) or sliding them through one
+   after another (styles 1 and 2). The fade to black is drawn on top. */
 void func_L39_00584E70(void) {
     s32 i;
-    s32 a;
-    s32 j;
-    s32 k;
-    s32 b;
-    f32 f;
-    if (D_L39_0025C600.f26 != 0) {
+    s32 timer;
+    s32 next_line;
+    s32 line;
+    s32 fade_frames;
+    f32 opacity;
+    if (D_L39_0025C600.image_ready != 0) {
         func_L39_00589538(0);
-        func_L39_005FD458(D_L39_0025C600.w[(s16)(D_L39_0025C600.f1C ^ 1)] + 0x10, D_001FC454[0], 0x200, 0x1A0);
+        func_L39_005FD458(D_L39_0025C600.w[(s16)(D_L39_0025C600.image_buffer ^ 1)] + 0x10, D_001FC454[0], 0x200, 0x1A0);
         func_L01_003FFED0();
-        switch (D_L39_0025C990[D_L39_0025C600.f22].type) {
+        switch (D_L39_0025C990[D_L39_0025C600.page].style) {
         case 0:
-            for (i = 0; i < D_L39_0025C990[D_L39_0025C600.f22].count; i++) {
-                b = (D_001D6D80_sda * 5 + 2) / 6;
-                a = D_L39_0025C600.f2C;
-                if (a < b) {
-                    f = (f32)a / (f32)b;
-                } else if (D_L39_0025C990[D_L39_0025C600.f22].end - b < a) {
-                    f = (f32)(D_L39_0025C990[D_L39_0025C600.f22].end - a) / (f32)b;
+            for (i = 0; i < D_L39_0025C990[D_L39_0025C600.page].line_count; i++) {
+                fade_frames = (D_001D6D80_sda * 5 + 2) / 6;
+                timer = D_L39_0025C600.timer;
+                if (timer < fade_frames) {
+                    opacity = (f32)timer / (f32)fade_frames;
+                } else if (D_L39_0025C990[D_L39_0025C600.page].duration - fade_frames < timer) {
+                    opacity = (f32)(D_L39_0025C990[D_L39_0025C600.page].duration - timer) / (f32)fade_frames;
                 } else {
-                    f = 1.0f;
+                    opacity = 1.0f;
                 }
-                func_L01_003FFC88(i, f);
+                func_L01_003FFC88(i, opacity);
             }
             break;
         case 1:
         case 2:
-            k = 0;
-            while (k < D_L39_0025C990[D_L39_0025C600.f22].count) {
-                j = k + 1;
-                func_L01_003FF570(k, 1.0f - ((f32)D_L39_0025C600.f2C - (f32)(D_L39_0025C990[D_L39_0025C600.f22].count - j) * (f32)D_L39_0025C600.f370) / (f32)D_L39_0025C600.f374);
-                k = j;
+            line = 0;
+            while (line < D_L39_0025C990[D_L39_0025C600.page].line_count) {
+                next_line = line + 1;
+                func_L01_003FF570(line, 1.0f - ((f32)D_L39_0025C600.timer - (f32)(D_L39_0025C990[D_L39_0025C600.page].line_count - next_line) * (f32)D_L39_0025C600.f370) / (f32)D_L39_0025C600.f374);
+                line = next_line;
             }
             break;
         }

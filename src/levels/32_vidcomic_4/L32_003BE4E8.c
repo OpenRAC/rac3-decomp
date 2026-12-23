@@ -22,19 +22,21 @@ extern s32 D_L32_001DF1DC;
 __asm__(".extern D_L32_001DF1DC, 4");
 void func_003D9508(void *, s32, s32, s32, f32, f32, f32);
 
-void func_L32_003BE4E8(u8 *a0) {
-    u8 *p;
-    f32 f20;
+/* Draws the three spinning sprites at the base of the flame jet; during warm-up (state 1) they
+   grow as the timer runs down. */
+void func_L32_003BE4E8(u8 *moby) {
+    u8 *pvars;
+    f32 scale;
 
-    p = *(u8 **)(a0 + 0x68);
-    if (a0[0x20] == 1) {
-        f20 = 1.0f - (f32)*(s32 *)(p + 0x4) / (f32)*(s32 *)(p + 0x8);
+    pvars = *(u8 **)(moby + 0x68);
+    if (moby[0x20] == 1) {
+        scale = 1.0f - (f32)*(s32 *)(pvars + 0x4) / (f32)*(s32 *)(pvars + 0x8);
     } else {
-        f20 = 1.0f;
+        scale = 1.0f;
     }
-    func_003D9508(a0 + 0x10, 0x43, D_L32_001DF1DC, 1, f20 * 2.25f, -0.1f, *(f32 *)(p + 0x10));
-    func_003D9508(a0 + 0x10, 0x31, 0x7FFFFFFF, 1, f20, 0.0f, -*(f32 *)(p + 0xC));
-    func_003D9508(a0 + 0x10, 0x4B, 0x7FFFFFFF, 3, f20 + f20, 0.025f, -*(f32 *)(p + 0x10));
+    func_003D9508(moby + 0x10, 0x43, D_L32_001DF1DC, 1, scale * 2.25f, -0.1f, *(f32 *)(pvars + 0x10));
+    func_003D9508(moby + 0x10, 0x31, 0x7FFFFFFF, 1, scale, 0.0f, -*(f32 *)(pvars + 0xC));
+    func_003D9508(moby + 0x10, 0x4B, 0x7FFFFFFF, 3, scale + scale, 0.025f, -*(f32 *)(pvars + 0x10));
 }
 /* localdecomp:end func_L32_003BE4E8 */
 
@@ -78,44 +80,46 @@ extern f32 func_L03_0034B440(f32, f32, f32, s32, s32, s32);
 extern f32 func_003C4088(f32, f32, f32);
 extern s32 func_0038DBD8(s32, s32, f32);
 
-void func_L32_003BE5E0(P_003BE5E0 *a0, Q_003BE5E0 *a1) {
-    u8 *p;
-    void *q;
-    f32 f21, f20, d, t, t2, f4, alpha;
-    u16 v;
-    if (a1 == 0) return;
-    p = a1->moby;
-    q = a1->v4;
-    if (p == 0 || q == 0) return;
-    if (a1->hA & 1) {
-        *(u128_t *)&a0->pos = *(u128_t *)(p + 0x10);
-        a1->f10 = func_003824E0(D_L32_001DF1A8, D_L32_001DF1A4);
-        a1->f14 = func_003824E0(-D_L32_001DF1AC, D_L32_001DF1AC);
-        a0->pos.x += func_003824E0(-D_L32_001DF1C4, D_L32_001DF1C4);
-        a0->fC = func_003824E0(D_L32_001DF18C, D_L32_001DF188);
-        a0->w4 = func_0038DBD8(D_L32_001DF178, D_L32_001DF17C, func_003824E0(0.0f, 1.0f));
+/* Particle update for the flame jet's rising embers: starts near the moby with random upward and
+   sideways speed, then slows, stops drifting sideways, spins and fades. */
+void func_L32_003BE5E0(P_003BE5E0 *particle, Q_003BE5E0 *info) {
+    u8 *moby;
+    void *emitter;
+    f32 rotation_change, start_rotation, d, drift, new_drift, age_fraction, alpha;
+    u16 spin;
+    if (info == 0) return;
+    moby = info->moby;
+    emitter = info->v4;
+    if (moby == 0 || emitter == 0) return;
+    if (info->hA & 1) {
+        *(u128_t *)&particle->pos = *(u128_t *)(moby + 0x10);
+        info->f10 = func_003824E0(D_L32_001DF1A8, D_L32_001DF1A4);
+        info->f14 = func_003824E0(-D_L32_001DF1AC, D_L32_001DF1AC);
+        particle->pos.x += func_003824E0(-D_L32_001DF1C4, D_L32_001DF1C4);
+        particle->fC = func_003824E0(D_L32_001DF18C, D_L32_001DF188);
+        particle->w4 = func_0038DBD8(D_L32_001DF178, D_L32_001DF17C, func_003824E0(0.0f, 1.0f));
     }
-    f4 = func_L03_0034B440((f32)a0->hA, (f32)a1->h8, 1.0f, 1, 0, 0);
-    if (*(f32 *)(p + 0x18) < a0->pos.z || a1->f10 > 0.0f) {
-        a1->f10 -= D_L32_001DF1A0;
-        a0->pos.z += a1->f10;
+    age_fraction = func_L03_0034B440((f32)particle->hA, (f32)info->h8, 1.0f, 1, 0, 0);
+    if (*(f32 *)(moby + 0x18) < particle->pos.z || info->f10 > 0.0f) {
+        info->f10 -= D_L32_001DF1A0;
+        particle->pos.z += info->f10;
     }
-    t = a1->f14;
-    if (t < 0.0f) {
+    drift = info->f14;
+    if (drift < 0.0f) {
         d = D_L32_001DF19C;
-        t2 = t + d;
+        new_drift = drift + d;
     } else {
         d = -D_L32_001DF19C;
-        t2 = t + d;
+        new_drift = drift + d;
     }
-    alpha = D_L32_001DF1B0 * (1.0f - f4);
-    a1->f14 = t2;
-    a0->w4 = (a0->w4 & 0xFFFFFF) | ((s32)alpha << 24);
-    a0->pos.x += t2;
-    v = a1->hE;
-    f21 = D_L32_001DF198 * (f32)a1->h8 * (f32)(v >> 8) * 0.00390625f;
-    f20 = (f32)(v & 0xFF);
-    a0->b8 = (s32)func_003C4088(f20, f20 + (f20 + f21), func_L03_0034B148(a0->hA, a1->h8, 0.0f)) % 256;
+    alpha = D_L32_001DF1B0 * (1.0f - age_fraction);
+    info->f14 = new_drift;
+    particle->w4 = (particle->w4 & 0xFFFFFF) | ((s32)alpha << 24);
+    particle->pos.x += new_drift;
+    spin = info->hE;
+    rotation_change = D_L32_001DF198 * (f32)info->h8 * (f32)(spin >> 8) * 0.00390625f;
+    start_rotation = (f32)(spin & 0xFF);
+    particle->b8 = (s32)func_003C4088(start_rotation, start_rotation + (start_rotation + rotation_change), func_L03_0034B148(particle->hA, info->h8, 0.0f)) % 256;
 }
 /* localdecomp:end func_L32_003BE5E0 */
 
@@ -132,13 +136,15 @@ extern f32 func_0038DB48(f32);
 extern void func_L03_0034B218(void *, s32, s32, f32, s32, void *);
 extern void func_L32_003BE5E0();
 
-void func_L32_003BE830(void *a)
+/* Initializes the flame jet: random angles for the base sprites, no sound yet, and the ember
+   emitter set up the first time. */
+void func_L32_003BE830(void *moby)
 {
-    S_003BED60 *p = ((S_003BED60_arg *)a)->f68;
+    S_003BED60 *pvars = ((S_003BED60_arg *)moby)->f68;
 
-    p->f0C = func_0038DB48(func_003824E0(0.0f, 6.2831855f));
-    p->f10 = func_0038DB48(func_003824E0(0.0f, 6.2831855f));
-    p->f3C = -1;
+    pvars->f0C = func_0038DB48(func_003824E0(0.0f, 6.2831855f));
+    pvars->f10 = func_0038DB48(func_003824E0(0.0f, 6.2831855f));
+    pvars->f3C = -1;
     if (D_L32_001DF1BC == 0) {
         D_L32_001DF1BC = 1;
         func_L03_0034B218(&D_L32_001E2590, D_L32_001DF180, D_L32_001DF184, D_L32_001DF190,

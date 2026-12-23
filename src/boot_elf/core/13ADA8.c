@@ -570,9 +570,10 @@ ASM_FUNC("asm/boot_elf/handwritten", func_0013ADA8);
 
 /* localdecomp:start func_0013AFE8 */
 
-void func_0013AFE8(s32 a) {
+/* Exits the program with the given status by way of func_00124F20. */
+void func_0013AFE8(s32 status) {
     extern void func_00124F20(s32);
-    func_00124F20(a);
+    func_00124F20(status);
 }
 /* localdecomp:end func_0013AFE8 */
 

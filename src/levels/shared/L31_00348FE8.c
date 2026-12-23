@@ -38,10 +38,11 @@ extern void func_L01_004450F0(void *, s32, s32);
 extern void func_003C3A10(void *, s32, s32, s32);
 extern void func_003A52A0(s32, s32, void *);
 
-void func_L31_00348FE8(void *arg0, s32 a1) {
-    Moby_00348FE8 *m = arg0;
+/* Puts a vid-comic enemy into state a1 and starts the matching animation, speed and sound. */
+void func_L31_00348FE8(void *moby, s32 state) {
+    Moby_00348FE8 *m = moby;
 
-    func_L01_004450F0(m, a1, -1);
+    func_L01_004450F0(m, state, -1);
     switch (m->unk20) {
     case 0:
         break;

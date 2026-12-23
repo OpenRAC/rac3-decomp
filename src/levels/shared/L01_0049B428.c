@@ -32,36 +32,40 @@ extern void func_003BB468(s32);
 extern u8 D_001426E0[];
 extern Ent_497BC8 D_L01_002EBDEC[];
 
-s32 func_L01_0049B428(s32 cur)
+/* Returns the previous model viewer entry, wrapping around the 15, whose item is owned; returns
+   cur if there is no other. */
+s32 func_L01_0049B428(s32 current)
 {
-    s32 j;
-    s32 k;
+    s32 step;
+    s32 index;
 
-    for (j = 1; j < 15; j++) {
-        k = cur - j;
-        if (k < 0) {
-            k += 15;
+    for (step = 1; step < 15; step++) {
+        index = current - step;
+        if (index < 0) {
+            index += 15;
         }
-        if (D_001426E0[D_L01_002EBDEC[k].id] != 0) {
-            return k;
+        if (D_001426E0[D_L01_002EBDEC[index].id] != 0) {
+            return index;
         }
     }
-    return cur;
+    return current;
 }
 /* localdecomp:end func_L01_0049B428 */
 
 /* localdecomp:start func_L01_0049B490 */
 extern Ent_497BC8 D_L01_002EBDEC[];
 extern u8 D_001426E0[];
-s32 func_L01_0049B490(s32 a0) {
-    s32 i;
-    s32 j;
-    for (i = 1; i < 15; i++) {
-        j = a0 + i;
-        if (j >= 15) j -= 15;
-        if (D_001426E0[((Ent_00497C30 *)&D_L01_002EBDEC)[j].a]) return j;
+/* Returns the next model viewer entry, wrapping around the 15, whose item is owned; returns a0
+   if there is no other. Passing -1 finds the first. */
+s32 func_L01_0049B490(s32 current) {
+    s32 step;
+    s32 index;
+    for (step = 1; step < 15; step++) {
+        index = current + step;
+        if (index >= 15) index -= 15;
+        if (D_001426E0[((Ent_00497C30 *)&D_L01_002EBDEC)[index].a]) return index;
     }
-    return a0;
+    return current;
 }
 /* localdecomp:end func_L01_0049B490 */
 
@@ -76,6 +80,7 @@ extern void func_L01_0049B008();
 extern void func_L01_0049AC88();
 extern void func_L01_0049B068_0049B4F8(void);
 extern void func_L01_0049B088();
+/* Returns the model viewer screen record, setting it up with its five callbacks on first use. */
 s32 func_L01_0049B4F8(void) {
     if (D_L01_001E0BD0 == 0) {
         func_003E6FA0(D_L01_001E0BB8, (s32)func_L01_0049A868, (s32)func_L01_0049B008, (s32)func_L01_0049AC88, (s32)func_L01_0049B068_0049B4F8, (s32)func_L01_0049B088);
@@ -96,6 +101,8 @@ extern void func_L01_0049B878_0049B550();
 extern void func_L01_0049B7D0();
 extern void func_L01_0049B8B8_0049B550(void);
 extern void func_L01_0049B8D8_0049B550();
+/* Returns the screen record of the unlockable-entries menu (title string 0x1C2), setting it up
+   with its five callbacks on first use. */
 s32 func_L01_0049B550(void) {
     if (D_L01_001E0BF0 == 0) {
         func_003E6FA0(D_L01_001E0BD8, (s32)func_L01_0049B5A8, (s32)func_L01_0049B878_0049B550, (s32)func_L01_0049B7D0, (s32)func_L01_0049B8B8_0049B550, (s32)func_L01_0049B8D8_0049B550);

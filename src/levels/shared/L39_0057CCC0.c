@@ -8,12 +8,12 @@ typedef struct {
 
 typedef struct {
     s32 w0;
-    s16 n1;
-    s16 n2;
-    s32 total1;
-    s32 total2;
-    Region_0057CCC0 r1[50];
-    Region_0057CCC0 r2[50];
+    s16 iop_count;
+    s16 ee_count;
+    s32 iop_bytes;
+    s32 ee_bytes;
+    Region_0057CCC0 iop_regions[50];
+    Region_0057CCC0 ee_regions[50];
 } S_0057CCC0;
 
 typedef struct {
@@ -33,32 +33,35 @@ extern s32 D_001D6D24_sda;
 extern s32 func_00129E18(void *, s32, s32, void *, s32, void *, s32, s32, s32);
 extern void func_0038CC88(void *, void *, s32);
 
+/* Builds the two lists of memory regions that are checksummed: asks the IOP for its regions over
+   RPC, appends two EE regions, word-aligns every region and totals each list. Probably part of
+   an anti-cheat check. It also counts the nonzero words among 0xC0 at D_001A6A80. */
 void func_L39_0057CCC0(void) {
-    u8 buf[16];
-    s32 n = D_L39_00480D78.n2;
+    u8 send_buffer[16];
+    s32 ee_count = D_L39_00480D78.ee_count;
     s32 i;
     s32 k;
 
-    func_00129E18(D_L39_00240248, 5, 0, buf, 16, &D_L39_00480D78, 0x1A0, 0, 0);
+    func_00129E18(D_L39_00240248, 5, 0, send_buffer, 16, &D_L39_00480D78, 0x1A0, 0, 0);
     func_0038CC88(D_L39_00228700, &D_L39_00480D78, 0x330);
-    D_L39_00480D78.r2[n].start = (s32)D_L39_0049C890;
-    D_L39_00480D78.r2[n].end = (s32)D_L39_0049C890 + 0xC80;
-    n++;
-    D_L39_00480D78.r2[n].start = D_L39_0025F680[10];
-    D_L39_00480D78.r2[n].end = D_L39_0025F680[11];
-    n++;
-    D_L39_00480D78.n2 = n;
-    D_L39_00480D78.total2 = 0;
-    for (i = 0; i < D_L39_00480D78.n2; i++) {
-        D_L39_00480D78.r2[i].start = (D_L39_00480D78.r2[i].start + 3) & ~3;
-        D_L39_00480D78.r2[i].end &= ~3;
-        D_L39_00480D78.total2 += D_L39_00480D78.r2[i].end - D_L39_00480D78.r2[i].start;
+    D_L39_00480D78.ee_regions[ee_count].start = (s32)D_L39_0049C890;
+    D_L39_00480D78.ee_regions[ee_count].end = (s32)D_L39_0049C890 + 0xC80;
+    ee_count++;
+    D_L39_00480D78.ee_regions[ee_count].start = D_L39_0025F680[10];
+    D_L39_00480D78.ee_regions[ee_count].end = D_L39_0025F680[11];
+    ee_count++;
+    D_L39_00480D78.ee_count = ee_count;
+    D_L39_00480D78.ee_bytes = 0;
+    for (i = 0; i < D_L39_00480D78.ee_count; i++) {
+        D_L39_00480D78.ee_regions[i].start = (D_L39_00480D78.ee_regions[i].start + 3) & ~3;
+        D_L39_00480D78.ee_regions[i].end &= ~3;
+        D_L39_00480D78.ee_bytes += D_L39_00480D78.ee_regions[i].end - D_L39_00480D78.ee_regions[i].start;
     }
-    D_L39_00480D78.total1 = 0;
-    for (i = 0; i < D_L39_00480D78.n1; i++) {
-        D_L39_00480D78.r1[i].start = (D_L39_00480D78.r1[i].start + 3) & ~3;
-        D_L39_00480D78.r1[i].end &= ~3;
-        D_L39_00480D78.total1 += D_L39_00480D78.r1[i].end - D_L39_00480D78.r1[i].start;
+    D_L39_00480D78.iop_bytes = 0;
+    for (i = 0; i < D_L39_00480D78.iop_count; i++) {
+        D_L39_00480D78.iop_regions[i].start = (D_L39_00480D78.iop_regions[i].start + 3) & ~3;
+        D_L39_00480D78.iop_regions[i].end &= ~3;
+        D_L39_00480D78.iop_bytes += D_L39_00480D78.iop_regions[i].end - D_L39_00480D78.iop_regions[i].start;
     }
     D_001D6D24_sda = 0;
     for (k = 0; k < 0xC0; k++) {

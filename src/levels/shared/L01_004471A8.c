@@ -6,24 +6,24 @@ typedef struct {
         s128 q;
         f32 f[4];
     } pos;
-    s128 col;
+    s128 normal;
 } E_001E8D00;
 
 typedef struct {
     u8 pad0[4];
     s16 s4;
     u8 pad6[0x11];
-    u8 b17;
-    u8 *p18;
-    s16 s1C;
+    u8 weapon_item;
+    u8 *attacker;
+    s16 hit_frames;
 } Rec_004474E8;
 typedef struct {
     u8 pad0[0x20];
-    u8 *p20;
-    u32 f24;
+    u8 *attacker;
+    u32 flags;
     u8 b28;
     u8 pad29[3];
-    f32 f2C;
+    f32 damage;
 } Src_004474E8;
 
 /* localdecomp:start func_L01_004471A8 */
@@ -35,34 +35,36 @@ extern s128 D_L01_001EAA40[];
 extern f32 func_003C3D30(void *, s32, s32, f32);
 extern s32 func_003D5630(void);
 
-void func_L01_004471A8(u8 *a0, f32 scale)
+/* Adds a blob shadow on the ground under a moby to this frame's list (at most 32). The shadow
+   shrinks, down to a quarter of size, as the moby gets further from the ground. */
+void func_L01_004471A8(u8 *moby, f32 size)
 {
-    f32 h;
-    f32 t;
-    E_001E8D00 *e;
-    s32 n;
+    f32 ground_z;
+    f32 height_factor;
+    E_001E8D00 *shadow;
+    s32 count;
 
-    if (a0[49] == 0) {
+    if (moby[49] == 0) {
         return;
     }
     if (D_L01_001DF9E0 >= 32) {
         return;
     }
-    D_L01_001E8C80[D_L01_001DF9E0].pos.q = *(s128 *)(a0 + 16);
-    h = func_003C3D30(a0 + 16, 0, 0, 0.5f);
+    D_L01_001E8C80[D_L01_001DF9E0].pos.q = *(s128 *)(moby + 16);
+    ground_z = func_003C3D30(moby + 16, 0, 0, 0.5f);
     if (func_003D5630() == 0) {
         return;
     }
-    n = D_L01_001DF9E0;
-    e = &D_L01_001E8C80[n];
-    e->pos.f[2] = h + 0.025f;
-    D_L01_001E8C80[n].col = D_L01_001EAA40[0];
-    t = (8.0f - __builtin_fabsf(*(f32 *)(a0 + 24) - h)) * 0.125f;
-    if (t < 0.25f) {
-        t = 0.25f;
+    count = D_L01_001DF9E0;
+    shadow = &D_L01_001E8C80[count];
+    shadow->pos.f[2] = ground_z + 0.025f;
+    D_L01_001E8C80[count].normal = D_L01_001EAA40[0];
+    height_factor = (8.0f - __builtin_fabsf(*(f32 *)(moby + 24) - ground_z)) * 0.125f;
+    if (height_factor < 0.25f) {
+        height_factor = 0.25f;
     }
-    D_L01_001DF9E0 = n + 1;
-    e->pos.f[3] = scale * t;
+    D_L01_001DF9E0 = count + 1;
+    shadow->pos.f[3] = size * height_factor;
 }
 /* localdecomp:end func_L01_004471A8 */
 
@@ -77,45 +79,50 @@ typedef struct {
 extern s32 D_L01_001D673C;
 __asm__(".extern D_L01_001D673C, 16");
 extern vu0_v4 D_L01_001EAA20[];
-void func_L01_004472C0(Obj_004472C0 *o) {
+/* Finds the ground under a moby and stores its distance and a second value at +0x70 and +0x74
+   (both 0 without a hit). Normally it casts straight down and only for a nearly upright moby;
+   with D_L01_001D673C set it casts along the moby's down axis. */
+void func_L01_004472C0(Obj_004472C0 *moby) {
     extern s32 func_003D3CB0(void *, void *, s32, s32, s32);
     extern void func_0038CE50(void *, void *, f32);
     extern void func_0038CE20(void *, void *, f32);
     extern f32 func_0038CE68(void *, void *);
-    vu0_v4 a, b, c;
+    vu0_v4 line_start, line_end, to_hit;
     f32 h, scale;
     if (D_L01_001D673C == 0) {
-        if (o->normal.z < 0.9f) goto fail;
-        *(vu0_q *)&a = *(vu0_q *)&o->pos;
-        a.z -= 16.0f;
-        if (a.z < 0.5f) a.z = 0.5f;
-        *(vu0_q *)&b = *(vu0_q *)&o->pos;
-        b.z += 0.5f;
-        if (!func_003D3CB0(&b, &a, 0x22, 0, 0)) goto fail;
-        *(f32 *)((u8 *)o + 0x70) = D_L01_001EAA20[0].z - o->pos.z;
-        *(f32 *)((u8 *)o + 0x74) = o->v0.w * 0.000244140625f;
+        /* Tilted mobys get no ground on the straight-down path. */
+        if (moby->normal.z < 0.9f) goto fail;
+        *(vu0_q *)&line_start = *(vu0_q *)&moby->pos;
+        line_start.z -= 16.0f;
+        if (line_start.z < 0.5f) line_start.z = 0.5f;
+        *(vu0_q *)&line_end = *(vu0_q *)&moby->pos;
+        line_end.z += 0.5f;
+        if (!func_003D3CB0(&line_end, &line_start, 0x22, 0, 0)) goto fail;
+        *(f32 *)((u8 *)moby + 0x70) = D_L01_001EAA20[0].z - moby->pos.z;
+        *(f32 *)((u8 *)moby + 0x74) = moby->v0.w * 0.000244140625f;
         return;
 
     } else {
-        func_0038CE50(&a, o, 0.0009765625f);
-        func_0038CE20(&b, &o->normal, -8.0f);
-        vec_add_ab(&b, &a, &b);
-        if (!func_003D3CB0(&a, &b, 0x22, 0, 0)) goto fail;
-        vec_sub_ba(&c, D_L01_001EAA20, &o->pos);
-        *(f32 *)((u8 *)o + 0x70) = func_0038CE68(&c, &o->normal);
-        *(f32 *)((u8 *)o + 0x74) = 0.2f;
-        o->bBD = 255;
+        func_0038CE50(&line_start, moby, 0.0009765625f);
+        func_0038CE20(&line_end, &moby->normal, -8.0f);
+        vec_add_ab(&line_end, &line_start, &line_end);
+        if (!func_003D3CB0(&line_start, &line_end, 0x22, 0, 0)) goto fail;
+        vec_sub_ba(&to_hit, D_L01_001EAA20, &moby->pos);
+        *(f32 *)((u8 *)moby + 0x70) = func_0038CE68(&to_hit, &moby->normal);
+        *(f32 *)((u8 *)moby + 0x74) = 0.2f;
+        moby->bBD = 255;
     }
     return;
 fail:
-    *(s32 *)((u8 *)o + 0x70) = 0;
-    *(s32 *)((u8 *)o + 0x74) = 0;
+    *(s32 *)((u8 *)moby + 0x70) = 0;
+    *(s32 *)((u8 *)moby + 0x74) = 0;
 }
 /* localdecomp:end func_L01_004472C0 */
 
 /* localdecomp:start func_L01_00447450 */
 extern void func_L01_004472C0_00447450();
  
+/* Calls the ground probe (func_L01_004472C0), passing its argument straight through. */
 void func_L01_00447450(void) {
     func_L01_004472C0_00447450();
 }
@@ -124,6 +131,7 @@ void func_L01_00447450(void) {
 /* localdecomp:start func_L01_00447470 */
 extern void func_0038DBD8_00447470();
  
+/* Calls the color lerp (func_0038DBD8), passing its arguments straight through. */
 void func_L01_00447470(void) {
     func_0038DBD8_00447470();
 }
@@ -141,17 +149,17 @@ typedef struct {
 extern Slot_00447490 D_L01_001EEC80[];
 
 /* Returns the effect slot this object owns if its flags match the mask, else frees the slot unless asked to keep it. */
-void *func_L01_00447490(u8 *a0, s32 mask, s32 keep) {
-    Slot_00447490 *p;
+void *func_L01_00447490(u8 *moby, s32 mask, s32 keep) {
+    Slot_00447490 *hit;
 
-    if (a0[168] == 255 || (p = &D_L01_001EEC80[a0[168]])->owner != a0) {
+    if (moby[168] == 255 || (hit = &D_L01_001EEC80[moby[168]])->owner != moby) {
         return 0;
     }
-    if (p->flags & mask) {
-        return p;
+    if (hit->flags & mask) {
+        return hit;
     }
     if (keep == 0) {
-        p->owner[168] = 255;
+        hit->owner[168] = 255;
     }
     return 0;
 }
@@ -162,70 +170,73 @@ extern Rec_004474E8 *func_00382348(s32 a0);
 extern u8 func_L01_0044CE88(u8 *p);
 extern u8 *func_L01_00448FF0(s32 a0);
 
-f32 func_L01_004474E8(s32 a0, Src_004474E8 *a1) {
-    Rec_004474E8 *p = func_00382348(a0);
-    f32 f = 0.0f;
-    if (p != 0) {
-        u8 *q = p->p18;
-        if (q != 0) {
-            u8 c = q[0x20];
-            if (c != 0xFE) {
-                if (c == 0xFD) {
-                    p->s1C = 0;
-                    p->p18 = 0;
+/* Returns how much damage a hit does a moby after the repeat check on its damage record: the
+   same attacker does nothing again within a few frames. It also records the attacker and its
+   weapon item, and sets an effect type (0 to 4) from the hit's flags. */
+f32 func_L01_004474E8(s32 moby, Src_004474E8 *hit) {
+    Rec_004474E8 *record = func_00382348(moby);
+    f32 damage = 0.0f;
+    if (record != 0) {
+        u8 *last_attacker = record->attacker;
+        if (last_attacker != 0) {
+            u8 state = last_attacker[0x20];
+            if (state != 0xFE) {
+                if (state == 0xFD) {
+                    record->hit_frames = 0;
+                    record->attacker = 0;
                 }
             } else {
-                p->s1C = 0;
-                p->p18 = 0;
+                record->hit_frames = 0;
+                record->attacker = 0;
             }
         }
         {
-            short t = p->s1C;
-            if (t != 0) {
-                p->s1C = (unsigned short)p->s1C + 1;
-                if (t >= 0x65) {
-                    p->p18 = 0;
-                    p->s1C = 0;
+            short frames = record->hit_frames;
+            if (frames != 0) {
+                record->hit_frames = (unsigned short)record->hit_frames + 1;
+                if (frames >= 0x65) {
+                    record->attacker = 0;
+                    record->hit_frames = 0;
                 }
             }
         }
-        if (a1 != 0) {
-            u8 *x = a1->p20;
-            f = a1->f2C;
-            if (x != 0) {
-                if (p->p18 != x) {
-                    p->p18 = x;
-                    p->b17 = func_L01_0044CE88(a1->p20);
-                    p->s1C = 1;
+        if (hit != 0) {
+            u8 *attacker = hit->attacker;
+            damage = hit->damage;
+            if (attacker != 0) {
+                if (record->attacker != attacker) {
+                    record->attacker = attacker;
+                    record->weapon_item = func_L01_0044CE88(hit->attacker);
+                    record->hit_frames = 1;
                 } else {
-                    if (a1->b28 == 9) {
-                        if (p->s1C < 0x32) f = 0.0f;
-                        else p->s1C = 1;
+                    if (hit->b28 == 9) {
+                        if (record->hit_frames < 0x32) damage = 0.0f;
+                        else record->hit_frames = 1;
                     } else {
-                        if (p->s1C < 8) f = 0.0f;
-                        p->s1C = 1;
+                        if (record->hit_frames < 8) damage = 0.0f;
+                        record->hit_frames = 1;
                     }
                 }
             }
-            if ((f32)p->s4 <= 1.0f && f > 0.0f && f < 1.0f) f = 1.0f;
-            if (a1->f24 & 0x100000) {
-                u8 *o = func_L01_00448FF0(a0);
+            if ((f32)record->s4 <= 1.0f && damage > 0.0f && damage < 1.0f) damage = 1.0f;
+            if (hit->flags & 0x100000) {
+                u8 *o = func_L01_00448FF0(moby);
                 if (o != 0) o[0x18] = 1;
-            } else if (a1->f24 & 0x200000) {
-                u8 *o = func_L01_00448FF0(a0);
+            } else if (hit->flags & 0x200000) {
+                u8 *o = func_L01_00448FF0(moby);
                 if (o != 0) o[0x18] = 2;
-            } else if (a1->f24 & 0x400000) {
-                u8 *o = func_L01_00448FF0(a0);
+            } else if (hit->flags & 0x400000) {
+                u8 *o = func_L01_00448FF0(moby);
                 if (o != 0) o[0x18] = 3;
-            } else if (a1->f24 & 0x10000000) {
-                u8 *o = func_L01_00448FF0(a0);
+            } else if (hit->flags & 0x10000000) {
+                u8 *o = func_L01_00448FF0(moby);
                 if (o != 0) o[0x18] = 4;
             } else {
-                u8 *o = func_L01_00448FF0(a0);
+                u8 *o = func_L01_00448FF0(moby);
                 if (o != 0) o[0x18] = 0;
             }
         }
     }
-    return f;
+    return damage;
 }
 /* localdecomp:end func_L01_004474E8 */

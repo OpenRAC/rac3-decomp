@@ -11,6 +11,8 @@ extern s32 func_L39_005B25C8(void *, void *, s32, s32);
 extern char *D_L39_0024BF58;
 extern s32 D_L39_0024BF58_gp_005ABFE8 __attribute__((section(".sdata")));
 
+/* Appends an object's draw packets to the render packet list: sets the pixel test register, lets
+   func_L39_005B25C8 write at the list pointer, then moves the pointer back one quadword. */
 void func_L39_005ABFE8(void *object, s32 mode)
 {
     func_003A9440(0x47, 0x5360B);

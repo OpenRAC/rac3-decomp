@@ -563,28 +563,31 @@ typedef struct {
 extern Days_13AB10 D_00152280;
 
 /* localdecomp:start func_0013ABC8 */
-void func_0013ABC8(u8 *t)
+/* Moves a binary clock time back by one day, borrowing from the month and the two-digit year (0
+   wraps to 99). Every fourth year is a leap year. */
+void func_0013ABC8(u8 *time)
 {
-    Days_13AB10 days;
-    s32 y;
+    Days_13AB10 month_days;
+    s32 year;
 
-    y = t[7];
-    days = D_00152280;
-    t[5]--;
-    if ((y & 3) == 0) {
-        days.d[1] = 29;
+    year = time[7];
+    month_days = D_00152280;
+    /* Bytes 5, 6 and 7 are the day, month and year. */
+    time[5]--;
+    if ((year & 3) == 0) {
+        month_days.d[1] = 29;
     }
-    if (t[5] == 0) {
-        t[6]--;
-        if (t[6] == 0) {
-            if (t[7] == 0) {
-                t[7] = 99;
+    if (time[5] == 0) {
+        time[6]--;
+        if (time[6] == 0) {
+            if (time[7] == 0) {
+                time[7] = 99;
             } else {
-                t[7]--;
+                time[7]--;
             }
-            t[6] = 12;
+            time[6] = 12;
         }
-        t[5] = days.d[t[6] - 1];
+        time[5] = month_days.d[time[6] - 1];
     }
 }
 /* localdecomp:end func_0013ABC8 */
@@ -592,23 +595,25 @@ void func_0013ABC8(u8 *t)
 /* localdecomp:start func_0013AC70 */
 extern void func_0013AB10(u8 *t);
 
-void func_0013AC70(u8 *t)
+/* Advances a binary clock time by one hour, moving to the next day after 23. */
+void func_0013AC70(u8 *time)
 {
-    t[3]++;
-    if (t[3] == 24) {
-        t[3] = 0;
-        func_0013AB10(t);
+    time[3]++;
+    if (time[3] == 24) {
+        time[3] = 0;
+        func_0013AB10(time);
     }
 }
 /* localdecomp:end func_0013AC70 */
 
 /* localdecomp:start func_0013ACA0 */
-void func_0013ACA0(u8 *t) {
-    if (t[3] == 0) {
-        t[3] = 0x17;
-        func_0013ABC8(t);
+/* Moves a binary clock time back by one hour, going to the previous day from 0. */
+void func_0013ACA0(u8 *time) {
+    if (time[3] == 0) {
+        time[3] = 0x17;
+        func_0013ABC8(time);
     } else {
-        t[3]--;
+        time[3]--;
     }
 }
 /* localdecomp:end func_0013ACA0 */
@@ -618,24 +623,26 @@ extern void func_0013AA40(u8 *p);
 extern void func_0013AAA8(u8 *p);
 extern void func_0013AC70(u8 *p);
 extern void func_0013ACA0(u8 *p);
-void func_0013ACC8(u8 *p, s32 n) {
-    s32 v;
-    func_0013AA40(p);
-    v = p[2] + n;
-    if (v >= 0) {
-        if (v >= 60) {
+/* Adds a signed number of minutes to a binary-coded decimal clock time, carrying into hours and
+   days. */
+void func_0013ACC8(u8 *time, s32 minutes) {
+    s32 minute;
+    func_0013AA40(time);
+    minute = time[2] + minutes;
+    if (minute >= 0) {
+        if (minute >= 60) {
             do {
-                v -= 60;
-                func_0013AC70(p);
-            } while (v >= 60);
+                minute -= 60;
+                func_0013AC70(time);
+            } while (minute >= 60);
         }
     } else {
         do {
-            v += 60;
-            func_0013ACA0(p);
-        } while (v < 0);
+            minute += 60;
+            func_0013ACA0(time);
+        } while (minute < 0);
     }
-    p[2] = v;
-    func_0013AAA8(p);
+    time[2] = minute;
+    func_0013AAA8(time);
 }
 /* localdecomp:end func_0013ACC8 */

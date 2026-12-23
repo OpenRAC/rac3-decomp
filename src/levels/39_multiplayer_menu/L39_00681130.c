@@ -52,12 +52,12 @@ typedef struct S_00681158 {
 } S_00681158;
 typedef struct O_00681158 {
     u8 pad0[0x64];
-    s32 ids[2];
-    u8 f6C;
-    s32 f70;
-    s32 f74;
+    s32 sprite_ids[2];
+    u8 fading;
+    s32 buffer_slot;
+    s32 active_sprite;
     s32 f78;
-    s32 f7C;
+    s32 image_index;
 } O_00681158;
 extern s32 D_001DBE08_sda[2];
 extern s32 D_001DBE00_sda;
@@ -68,40 +68,40 @@ void func_L39_00681158(struct S_006814B0 *widget) {
     O_00681158 *self = (O_00681158 *)widget;
     s32 *buffers;
 
-    if (self->f70 >= 0) {
+    if (self->buffer_slot >= 0) {
         return;
     }
-    if (self->ids[self->f74] < 0) {
+    if (self->sprite_ids[self->active_sprite] < 0) {
         return;
     }
-    if (self->f6C) {
+    if (self->fading) {
         if (D_001DBE08_sda[0] == 0 && ((void **)&D_L39_00247514)[2] == 0) {
             D_001DBE08_sda[0] = (s32)self;
             ((void **)&D_L39_00247514)[2] = self;
             func_003B4528((void *)func_003B42F8(0), D_001DBE00_sda, 0, D_001F0A00.f4954, (s32)D_001F0A00.f4958);
             func_003B4528((void *)func_003B42F8(1), D_L39_00247514, 0, D_001F0A00.f4954, (s32)D_001F0A00.f4958);
-            func_003E8710(self->ids[0], (s32)func_003B42F8(0));
-            func_003E8710(self->ids[1], (s32)func_003B42F8(1));
-            func_L01_00517190(self->ids[self->f74], self->f7C + 1);
-            self->f70 = 0;
+            func_003E8710(self->sprite_ids[0], (s32)func_003B42F8(0));
+            func_003E8710(self->sprite_ids[1], (s32)func_003B42F8(1));
+            func_L01_00517190(self->sprite_ids[self->active_sprite], self->image_index + 1);
+            self->buffer_slot = 0;
         } else {
-            self->f6C = 0;
+            self->fading = 0;
         }
-        if (self->f6C) {
+        if (self->fading) {
             return;
         }
     }
     if (D_001DBE08_sda[0] == 0) {
-        self->f70 = 0;
+        self->buffer_slot = 0;
     } else if (((void **)&D_L39_00247514)[2] == 0) {
-        self->f70 = 1;
+        self->buffer_slot = 1;
     }
-    if (self->f70 >= 0) {
+    if (self->buffer_slot >= 0) {
         buffers = &D_001DBE00_sda;
-        D_001DBE08_sda[self->f70] = (s32)self;
-        func_003B4528((void *)func_003B42F8(self->f70), buffers[self->f70], 0, D_001F0A00.f4954, (s32)D_001F0A00.f4958);
-        func_003E8710(self->ids[0], (s32)func_003B42F8(self->f70));
-        func_L01_00517190(self->ids[0], self->f7C + 1);
+        D_001DBE08_sda[self->buffer_slot] = (s32)self;
+        func_003B4528((void *)func_003B42F8(self->buffer_slot), buffers[self->buffer_slot], 0, D_001F0A00.f4954, (s32)D_001F0A00.f4958);
+        func_003E8710(self->sprite_ids[0], (s32)func_003B42F8(self->buffer_slot));
+        func_L01_00517190(self->sprite_ids[0], self->image_index + 1);
     }
 }
 /* localdecomp:end func_L39_00681158 */
@@ -230,13 +230,13 @@ void func_L39_00681470(void) {
  */
 typedef struct S_006814B0 {
     u8 pad[0x64];
-    s32 ids[2];
-    u8 f6C;
+    s32 sprite_ids[2];
+    u8 fading;
     u8 pad2[5];
-    s32 f74;
-    u8 f78;
+    s32 active_sprite;
+    u8 swap_pending;
     u8 pad3[3];
-    s32 f7C;
+    s32 image_index;
 } S_006814B0;
 
 extern s32 func_L01_00516AA0(s32, s32, s32);
@@ -244,30 +244,30 @@ extern void func_L39_00681158(S_006814B0 *);
 extern s32 func_L01_00517190(s32, s32);
 
 s32 func_L39_006814B0(S_006814B0 *self, s32 image) {
-    if (self->f7C == image) {
+    if (self->image_index == image) {
         return 1;
     }
-    if (self->ids[0] == -1) {
+    if (self->sprite_ids[0] == -1) {
         return 0;
     }
-    if (self->ids[1] == -1) {
+    if (self->sprite_ids[1] == -1) {
         return 0;
     }
-    self->f7C = image;
-    if (self->f6C != 0) {
-        if (self->f78 == 0) {
-            self->f78 = 1;
-            self->f74 = (self->f74 + 1) % 2;
+    self->image_index = image;
+    if (self->fading != 0) {
+        if (self->swap_pending == 0) {
+            self->swap_pending = 1;
+            self->active_sprite = (self->active_sprite + 1) % 2;
         }
     }
-    if (self->ids[0] >= 0) {
-        func_L01_00516AA0(self->ids[0], 0x8000, self->f6C ^ 1);
+    if (self->sprite_ids[0] >= 0) {
+        func_L01_00516AA0(self->sprite_ids[0], 0x8000, self->fading ^ 1);
     }
-    if (self->ids[1] >= 0) {
-        func_L01_00516AA0(self->ids[1], 0x8000, self->f6C ^ 1);
+    if (self->sprite_ids[1] >= 0) {
+        func_L01_00516AA0(self->sprite_ids[1], 0x8000, self->fading ^ 1);
     }
     func_L39_00681158(self);
-    return func_L01_00517190(self->ids[self->f74], self->f7C + 1);
+    return func_L01_00517190(self->sprite_ids[self->active_sprite], self->image_index + 1);
 }
 /* localdecomp:end func_L39_006814B0 */
 
@@ -305,22 +305,22 @@ s32 func_L39_00681598(void *self, s32 colour) {
 typedef struct S_006815F0 S_006815F0;
 typedef struct V_006815F0 {
     u8 pad[0x30];
-    void (*get)(S_006815F0 *, f32 *, f32 *);
+    void (*get_position)(S_006815F0 *, f32 *, f32 *);
 } V_006815F0;
 struct S_006815F0 {
     u8 pad0[4];
-    s32 f4;
+    s32 state;
     u8 pad8[0x50];
-    f32 f58;
-    f32 f5C;
+    f32 scale_x;
+    f32 scale_y;
     V_006815F0 *vt;
-    s32 ids[2];
-    u8 f6C;
+    s32 sprite_ids[2];
+    u8 fading;
     u8 pad2[7];
-    s32 f74;
-    u8 f78;
+    s32 active_sprite;
+    u8 swap_pending;
     u8 pad3[7];
-    s32 f80;
+    s32 colour;
 };
 
 extern s32 *func_003B42F8(s32);
@@ -330,25 +330,25 @@ extern void func_L01_00517538(s32, f32, f32);
 void func_L39_006815F0(S_006815F0 *self) {
     f32 x, y;
 
-    if (self->ids[0] == -1) {
+    if (self->sprite_ids[0] == -1) {
         return;
     }
-    if (self->f78 != 0 && self->f6C != 0 && (*func_003B42F8(self->f74) ^ 2) == 0) {
-        func_L01_005170B8(self->ids[self->f74], self->f80);
-        func_L01_005170B8(self->ids[(self->f74 + 1) % 2], 0);
-        self->f78 = 0;
+    if (self->swap_pending != 0 && self->fading != 0 && (*func_003B42F8(self->active_sprite) ^ 2) == 0) {
+        func_L01_005170B8(self->sprite_ids[self->active_sprite], self->colour);
+        func_L01_005170B8(self->sprite_ids[(self->active_sprite + 1) % 2], 0);
+        self->swap_pending = 0;
     }
-    if (self->f4 == 0) {
-        func_L01_00516AA0(self->ids[0], 1, 0);
-        func_L01_00516AA0(self->ids[1], 1, 0);
+    if (self->state == 0) {
+        func_L01_00516AA0(self->sprite_ids[0], 1, 0);
+        func_L01_00516AA0(self->sprite_ids[1], 1, 0);
     } else {
-        func_L01_00516AA0(self->ids[0], 1, 1);
-        func_L01_00516AA0(self->ids[1], 1, 1);
-        self->vt->get(self, &x, &y);
-        func_L01_00516470(self->ids[0], x, y);
-        func_L01_00516470(self->ids[1], x, y);
-        func_L01_00517538(self->ids[0], self->f58, self->f5C);
-        func_L01_00517538(self->ids[1], self->f58, self->f5C);
+        func_L01_00516AA0(self->sprite_ids[0], 1, 1);
+        func_L01_00516AA0(self->sprite_ids[1], 1, 1);
+        self->vt->get_position(self, &x, &y);
+        func_L01_00516470(self->sprite_ids[0], x, y);
+        func_L01_00516470(self->sprite_ids[1], x, y);
+        func_L01_00517538(self->sprite_ids[0], self->scale_x, self->scale_y);
+        func_L01_00517538(self->sprite_ids[1], self->scale_x, self->scale_y);
     }
 }
 /* localdecomp:end func_L39_006815F0 */

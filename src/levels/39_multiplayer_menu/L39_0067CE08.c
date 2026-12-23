@@ -21,9 +21,7 @@ void func_L39_0067CE08(void) {
 /* localdecomp:end func_L39_0067CE08 */
 
 /* localdecomp:start func_L39_0067CE40 */
-/*
- * Returns the byte at +0x9D of the object arg0. Called by func_L39_0067C408.
- */
+/* Returns the byte at +0x9D of the object obj. Called by func_L39_0067C408. */
 u8 func_L39_0067CE40(void *obj) {
     return (*(u8 *)((u8 *)obj + 0x9D));
 }

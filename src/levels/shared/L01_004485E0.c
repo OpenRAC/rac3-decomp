@@ -4,19 +4,21 @@
 /* localdecomp:start func_L01_004485E0 */
 extern f32 func_0038DB00(f32, f32);
 
-f32 func_L01_004485E0(f32 target, f32 pos, u8 *mode) {
-    f32 d = func_0038DB00(target, pos);
+/* Returns the angle from pos to target. With a non-zero direction the result must turn that way,
+   going the long way round if need be, but differences within 0.1 degree count as 0. */
+f32 func_L01_004485E0(f32 target, f32 angle, u8 *direction) {
+    f32 difference = func_0038DB00(target, angle);
 
-    if (mode == 0 || d * (f32)(s32)mode > 0.0f) {
-        return d;
+    if (direction == 0 || difference * (f32)(s32)direction > 0.0f) {
+        return difference;
     }
-    if (fabs_asm(d) <= 0.0017453292f) {
+    if (fabs_asm(difference) <= 0.0017453292f) {
         return 0.0f;
     }
-    if (d > 0.0f) {
-        return d - 6.2831855f;
+    if (difference > 0.0f) {
+        return difference - 6.2831855f;
     }
-    return d + 6.2831855f;
+    return difference + 6.2831855f;
 }
 /* localdecomp:end func_L01_004485E0 */
 
@@ -24,17 +26,19 @@ f32 func_L01_004485E0(f32 target, f32 pos, u8 *mode) {
 extern f32 func_L01_004485E0(f32, f32, u8 *);
 extern f32 func_0038DAB8(f32, f32);
 
-void func_L01_00448690(f32 *val, u8 *obj, f32 a, f32 lim)
+/* Turns an angle towards a target by at most lim, in the given direction (0 for the shortest
+   way). */
+void func_L01_00448690(f32 *angle, u8 *direction, f32 target, f32 max_step)
 {
-    f32 d = func_L01_004485E0(a, *val, obj);
+    f32 step = func_L01_004485E0(target, *angle, direction);
 
-    if (lim < d) {
-        d = lim;
-    } else if (d < -lim) {
-        d = -lim;
+    if (max_step < step) {
+        step = max_step;
+    } else if (step < -max_step) {
+        step = -max_step;
     }
-    *val = func_0038DAB8(*val, d);
-    func_L01_004485E0(a, *val, obj);
+    *angle = func_0038DAB8(*angle, step);
+    func_L01_004485E0(target, *angle, direction);
 }
 /* localdecomp:end func_L01_00448690 */
 
@@ -42,29 +46,32 @@ void func_L01_00448690(f32 *val, u8 *obj, f32 a, f32 lim)
 extern f32 func_L01_004485E0(f32, f32, u8 *);
 extern void func_L01_00448148(f32 *vel, f32 d, f32 a, f32 b, f32 c);
 extern f32 func_0038DAB8(f32 a, f32 b);
-f32 func_L01_00448728(f32 *pos, f32 *vel, s32 mode, f32 target, f32 a, f32 b, f32 c) {
-    f32 d;
+/* Springs an angle towards target with a turn rate and returns the angle left, snapping within
+   1% of the cap. Mode 2 picks the direction that passes through zero when target and angle have
+   opposite signs. */
+f32 func_L01_00448728(f32 *angle, f32 *rate, s32 direction, f32 target, f32 gain, f32 damping, f32 cap) {
+    f32 left;
 
-    if (mode == 2) {
-        if ((target > 0.0f && *pos < 0.0f) || (target < 0.0f && *pos > 0.0f)) {
+    if (direction == 2) {
+        if ((target > 0.0f && *angle < 0.0f) || (target < 0.0f && *angle > 0.0f)) {
             if (target < 0.0f) {
-                mode = -1;
+                direction = -1;
             } else {
-                mode = 1;
+                direction = 1;
             }
         } else {
-            mode = 0;
+            direction = 0;
         }
     }
-    func_L01_00448148(vel, ((f32 (*)(f32 target, f32 pos, s32 mode))func_L01_004485E0)(target, *pos, mode), a, b, c);
-    *pos = func_0038DAB8(*pos, *vel);
-    d = ((f32 (*)(f32 target, f32 pos, s32 mode))func_L01_004485E0)(target, *pos, mode);
-    if (fabs_asm(d) < c * 0.01f) {
-        *pos = target;
-        *vel = 0.0f;
-        return *vel;
+    func_L01_00448148(rate, ((f32 (*)(f32 target, f32 angle, s32 direction))func_L01_004485E0)(target, *angle, direction), gain, damping, cap);
+    *angle = func_0038DAB8(*angle, *rate);
+    left = ((f32 (*)(f32 target, f32 angle, s32 direction))func_L01_004485E0)(target, *angle, direction);
+    if (fabs_asm(left) < cap * 0.01f) {
+        *angle = target;
+        *rate = 0.0f;
+        return *rate;
     }
-    return d;
+    return left;
 }
 /* localdecomp:end func_L01_00448728 */
 

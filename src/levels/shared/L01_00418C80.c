@@ -3,12 +3,12 @@
 typedef struct {
     u8 b0;
     u8 pad1[0x45];
-    s16 h46;
-    s16 h48;
+    s16 next_row;
+    s16 prev_row;
     u8 pad4A[0x1E];
-    s32 f68;
+    s32 level_xp;
     u8 pad6C[0x1E];
-    u16 h8A;
+    u16 max_ammo;
     u8 pad8C[0xF0 - 0x8C];
 } E_416790;
 typedef struct {
@@ -32,7 +32,7 @@ typedef struct {
     u8 pad0[0x84];
     u16 field_84;
     u8 pad86[8];
-    u16 field_8E;
+    u16 start_ammo;
     u8 pad90[0x60];
 } Entry;
 typedef struct {
@@ -45,18 +45,18 @@ typedef struct {
     u8 pad3[106];
 } Ent_00416BF8;
 typedef struct {
-    s32 key;
-    s32 val;
+    s32 item;
+    s32 level;
 } Pair_00417670;
 typedef struct { s32 a[5]; } S5_004176B0;
 typedef struct {
     u8 b0;
     u8 pad1[71];
-    s16 h72;
+    s16 prev_row;
     u8 pad2[58];
     u16 h132;
     u8 pad3[4];
-    u16 h138;
+    u16 max_ammo;
     u8 pad4[100];
 } S_004176F8;
 typedef int s128_417810 __attribute__((mode(TI)));
@@ -79,6 +79,7 @@ extern void func_L01_00418C80(void);
 
 extern s16 D_L01_001EA744[];
  
+/* Clears the halfword D_L01_001EA744 (+0x84 of the screen state). */
 void func_L01_00418C80(void) {
     D_L01_001EA744[0] = 0;
 }
@@ -90,24 +91,26 @@ extern u8 D_001425C0[];
 extern s32 D_00142DE0[];
 extern s32 D_001427F0[];
 
-void func_L01_00418C90(s32 idx) {
-    E_416790 *s = &D_L01_002C5600[D_001425C0[idx]];
-    s16 v = s->h46;
-    if (v == 0) {
+/* Moves an item to its weapon row's next level, if it has one: raises the item's XP to at least
+   the old row's threshold and, for a weapon, refills its ammo to the new row's maximum. */
+void func_L01_00418C90(s32 item) {
+    E_416790 *row = &D_L01_002C5600[D_001425C0[item]];
+    s16 next_row = row->next_row;
+    if (next_row == 0) {
         return;
     }
     {
-        s32 x = s->f68;
-        if (x >= 0) {
-            x <<= 5;
-            if (D_00142DE0[idx] < x) {
-                D_00142DE0[idx] = x;
+        s32 level_xp = row->level_xp;
+        if (level_xp >= 0) {
+            level_xp <<= 5;
+            if (D_00142DE0[item] < level_xp) {
+                D_00142DE0[item] = level_xp;
             }
         }
     }
-    D_001425C0[idx] = v;
-    if (D_L01_002C5600[D_001425C0[idx]].b0 != 0) {
-        D_001427F0[idx] = D_L01_002C5600[D_001425C0[idx]].h8A;
+    D_001425C0[item] = next_row;
+    if (D_L01_002C5600[D_001425C0[item]].b0 != 0) {
+        D_001427F0[item] = D_L01_002C5600[D_001425C0[item]].max_ammo;
     }
 }
 /* localdecomp:end func_L01_00418C90 */
@@ -117,18 +120,19 @@ LINKER_REMNANT("asm/levels", func_L01_00418D40);
 /* localdecomp:start func_L01_00418D48 */
 extern E_416790 D_L01_002C5600[];
 
-s32 func_L01_00418D48(s32 index) {
+/* Returns how many levels above its first one the weapon row chain containing this row has. */
+s32 func_L01_00418D48(s32 row) {
     s32 count = 0;
-    s32 i = index;
+    s32 cur_row = row;
 
-    while (((E_416790 *)(i * 240 + (s32)D_L01_002C5600))->h48 != 0) {
-        i = ((E_416790 *)(i * 240 + (s32)D_L01_002C5600))->h48;
+    while (((E_416790 *)(cur_row * 240 + (s32)D_L01_002C5600))->prev_row != 0) {
+        cur_row = ((E_416790 *)(cur_row * 240 + (s32)D_L01_002C5600))->prev_row;
     }
-    if (((E_416790 *)(i * 240 + (s32)D_L01_002C5600))->h46 != 0) {
+    if (((E_416790 *)(cur_row * 240 + (s32)D_L01_002C5600))->next_row != 0) {
         do {
-            i = ((E_416790 *)(i * 240 + (s32)D_L01_002C5600))->h46;
+            cur_row = ((E_416790 *)(cur_row * 240 + (s32)D_L01_002C5600))->next_row;
             count++;
-        } while (((E_416790 *)(i * 240 + (s32)D_L01_002C5600))->h46 != 0);
+        } while (((E_416790 *)(cur_row * 240 + (s32)D_L01_002C5600))->next_row != 0);
     }
     return count;
 }
@@ -138,22 +142,24 @@ s32 func_L01_00418D48(s32 index) {
 extern E_416790 D_L01_002C5600[];
 extern u8 D_001425C0[];
 extern s32 func_L01_00418D48(s32);
-s32 func_L01_00418DE0(s32 root, s32 n) {
-    s32 cur = root;
-    s32 r = 0;
+/* Sets an item to the given level of its weapon row chain. Returns 1, or 0 if the chain does not
+   go that high. */
+s32 func_L01_00418DE0(s32 item, s32 level) {
+    s32 row = item;
+    s32 ok = 0;
     s32 i;
-    if (func_L01_00418D48(cur) >= n) {
-        while (((E_416790 *)(cur * 240 + (s32)D_L01_002C5600))->h48 != 0) {
-            cur = ((E_416790 *)(cur * 240 + (s32)D_L01_002C5600))->h48;
-            root = cur;
+    if (func_L01_00418D48(row) >= level) {
+        while (((E_416790 *)(row * 240 + (s32)D_L01_002C5600))->prev_row != 0) {
+            row = ((E_416790 *)(row * 240 + (s32)D_L01_002C5600))->prev_row;
+            item = row;
         }
-        for (i = 0; i < n; i++) {
-            cur = ((E_416790 *)(cur * 240 + (s32)D_L01_002C5600))->h46;
+        for (i = 0; i < level; i++) {
+            row = ((E_416790 *)(row * 240 + (s32)D_L01_002C5600))->next_row;
         }
-        D_001425C0[root] = cur;
-        r = 1;
+        D_001425C0[item] = row;
+        ok = 1;
     }
-    return r;
+    return ok;
 }
 /* localdecomp:end func_L01_00418DE0 */
 
@@ -161,18 +167,20 @@ s32 func_L01_00418DE0(s32 root, s32 n) {
 
 extern T416878 D_L01_001D6620;
 
-s32 func_L01_00418EC8(s32 x) {
-    T416878 t = D_L01_001D6620;
-    s32 *p;
+/* Returns 1 if the item is in the zero-terminated list at D_L01_001D6620, which keeps items off
+   quick select. */
+s32 func_L01_00418EC8(s32 item) {
+    T416878 list = D_L01_001D6620;
+    s32 *entry;
 
-    if (t.v[0] != 0) {
-        p = t.v;
+    if (list.v[0] != 0) {
+        entry = list.v;
         do {
-            if (x == *p) {
+            if (item == *entry) {
                 return 1;
             }
-            p++;
-        } while (*p != 0);
+            entry++;
+        } while (*entry != 0);
     }
     return 0;
 }
@@ -180,10 +188,12 @@ s32 func_L01_00418EC8(s32 x) {
 
 /* localdecomp:start func_L01_00418F70 */
 extern S_00416920 D_L01_002E9F38[];
-s32 func_L01_00418F70(s32 id) {
+/* Returns 1 if the item appears in the -1 terminated table at D_L01_002E9F38, which makes it
+   available on quick select. */
+s32 func_L01_00418F70(s32 item) {
     s32 i;
     for (i = 0; D_L01_002E9F38[i].f6 != -1; i++) {
-        if (id == D_L01_002E9F38[i].f6) {
+        if (item == D_L01_002E9F38[i].f6) {
             return 1;
         }
     }
@@ -196,26 +206,28 @@ extern E_416790 D_L01_002C5600[];
 extern u8 D_001425C0[];
 extern s32 func_L01_00418EC8(s32);
 extern s32 func_L01_00418F70(s32);
-s32 func_L01_00418FB8(s32 a0) {
-    if (a0 == 9) {
+/* Returns whether an item may be put on quick select: not items 2, 3, 9 or those in the
+   exclusion list; items 36 to 38, weapons and those in the extra table may. */
+s32 func_L01_00418FB8(s32 item) {
+    if (item == 9) {
         return 0;
     }
-    if (a0 == 3) {
+    if (item == 3) {
         return 0;
     }
-    if (a0 == 2) {
+    if (item == 2) {
         return 0;
     }
-    if ((u32)(a0 - 36) < 3) {
+    if ((u32)(item - 36) < 3) {
         return 1;
     }
-    if (func_L01_00418EC8(a0)) {
+    if (func_L01_00418EC8(item)) {
         return 0;
     }
-    if (((E_00416968 *)&D_L01_002C5600)[D_001425C0[a0]].b0) {
+    if (((E_00416968 *)&D_L01_002C5600)[D_001425C0[item]].b0) {
         return 1;
     }
-    return func_L01_00418F70(a0) != 0;
+    return func_L01_00418F70(item) != 0;
 }
 /* localdecomp:end func_L01_00418FB8 */
 
@@ -227,28 +239,30 @@ extern u8 D_001425C0[];
 extern s32 D_001D4C60;
 extern s32 D_001D4C80;
 
-void func_L01_00419060(s32 id) {
-    s32 i;
+/* Puts a quick-selectable hand item into the first free slot of the two quick-select rings,
+   unless it is already on one. */
+void func_L01_00419060(s32 item) {
+    s32 slot;
 
-    if (func_L01_00418FB8(id) == 0) {
+    if (func_L01_00418FB8(item) == 0) {
         return;
     }
-    if ((((S_416A10 *)&D_L01_002C5600) + D_001425C0[id])->w8 != 0 && id != 30) {
+    if ((((S_416A10 *)&D_L01_002C5600) + D_001425C0[item])->w8 != 0 && item != 30) {
         return;
     }
-    for (i = 0; i < 8 && (&D_001D4C60)[i] != 0; i++) {
-        if ((&D_001D4C60)[i] == id || (&D_001D4C80)[i] == id) {
+    for (slot = 0; slot < 8 && (&D_001D4C60)[slot] != 0; slot++) {
+        if ((&D_001D4C60)[slot] == item || (&D_001D4C80)[slot] == item) {
             return;
         }
     }
-    if (i < 8) {
-        (&D_001D4C60)[i] = id;
+    if (slot < 8) {
+        (&D_001D4C60)[slot] = item;
         return;
     }
-    for (i = 0; i < 8 && (&D_001D4C80)[i] != 0; i++) {
+    for (slot = 0; slot < 8 && (&D_001D4C80)[slot] != 0; slot++) {
     }
-    if (i < 8) {
-        (&D_001D4C80)[i] = id;
+    if (slot < 8) {
+        (&D_001D4C80)[slot] = item;
     }
 }
 /* localdecomp:end func_L01_00419060 */
@@ -264,19 +278,21 @@ extern s32 D_001427F0[];
 extern s32 func_0039EF28(void);
 extern void func_L01_00419060(s32);
 
-void func_L01_00419188(s32 idx) {
-    Entry *e;
+/* Gives the player an item if not already owned: marks it owned and new, gives a gun without
+   ammo its starting rounds, and adds it to the vendor stock and quick select. */
+void func_L01_00419188(s32 item) {
+    Entry *row;
 
-    if (D_00142CA0[idx] == 0) {
-        D_00142CA0[idx] = 1;
-        D_00142D40[idx] = 1;
-        e = &((Entry *)&D_L01_002C5600)[D_001425C0[idx]];
+    if (D_00142CA0[item] == 0) {
+        D_00142CA0[item] = 1;
+        D_00142D40[item] = 1;
+        row = &((Entry *)&D_L01_002C5600)[D_001425C0[item]];
         func_0039EF28();
-        if (e->field_84 != 0 && D_001427F0[idx] == 0) {
-            D_001427F0[idx] = e->field_8E;
+        if (row->field_84 != 0 && D_001427F0[item] == 0) {
+            D_001427F0[item] = row->start_ammo;
         }
-        ((void (*)(s32))func_L01_00419248)(idx);
-        func_L01_00419060(idx);
+        ((void (*)(s32))func_L01_00419248)(item);
+        func_L01_00419060(item);
     }
 }
 /* localdecomp:end func_L01_00419188 */
@@ -289,25 +305,28 @@ extern u8 D_00142CA0[];
 /* Real table holds 32 slots; declared small so the address is one la. */
 extern u16 D_001D54D8[4];
 
-s32 func_L01_00419248(s32 idx) {
-    Ent_00416BF8 *e = &((Ent_00416BF8 *)&D_L01_002C5600)[D_001425C0[idx]];
-    s32 r = 0;
+/* Adds an item to the vendor's stock list if its weapon row is one the vendor handles: fills the
+   item's existing for-sale slot or the first empty one, with bit 15 set if owned. Returns 1 if
+   stored. */
+s32 func_L01_00419248(s32 item) {
+    Ent_00416BF8 *row = &((Ent_00416BF8 *)&D_L01_002C5600)[D_001425C0[item]];
+    s32 stored = 0;
     s32 i;
-    u16 v;
-    s32 f;
+    u16 entry;
+    s32 owned_bit;
 
-    if (e->b0 != 0 && e->b1 == 0 && (e->f124 != 0 || e->h132 != 0)) {
+    if (row->b0 != 0 && row->b1 == 0 && (row->f124 != 0 || row->h132 != 0)) {
         for (i = 0; i < 32; i++) {
-            v = D_001D54D8[i];
-            if (((v & 0x3FFF) == idx && !(v & 0x4000)) || v == 0xFFFF) {
-                f = D_00142CA0[idx] ? 0x8000 : 0;
-                D_001D54D8[i] = idx | f;
-                r = 1;
+            entry = D_001D54D8[i];
+            if (((entry & 0x3FFF) == item && !(entry & 0x4000)) || entry == 0xFFFF) {
+                owned_bit = D_00142CA0[item] ? 0x8000 : 0;
+                D_001D54D8[i] = item | owned_bit;
+                stored = 1;
                 break;
             }
         }
     }
-    return r;
+    return stored;
 }
 /* localdecomp:end func_L01_00419248 */
 
@@ -489,18 +508,21 @@ extern unsigned char D_0014271D[];
 __asm__(".extern D_0014271D, 16");
 extern unsigned char D_001D5570[8];
 extern int func_L01_0041A4F0(int a0, int a1);
-s32 func_L01_00419C18(s32 a0, s32 a1) {
+/* Returns whether the vendor offers an item on the given level: always in challenge mode, for
+   item 0x67 when D_0014271D is set, and for listed items on their level or once that level's
+   byte at D_001D5570 is set. */
+s32 func_L01_00419C18(s32 item, s32 level) {
     s32 i;
 
-    if (func_L01_0041A4F0(a0, a1) != 0) {
+    if (func_L01_0041A4F0(item, level) != 0) {
         return 1;
     }
-    if (a0 == 0x67) {
+    if (item == 0x67) {
         return D_0014271D[0] != 0;
     }
-    for (i = 0; D_L01_002D1540[i].key != 0; i++) {
-        if (a0 == D_L01_002D1540[i].key) {
-            if (D_L01_002D1540[i].val == a1 || D_001D5570[D_L01_002D1540[i].val] != 0) {
+    for (i = 0; D_L01_002D1540[i].item != 0; i++) {
+        if (item == D_L01_002D1540[i].item) {
+            if (D_L01_002D1540[i].level == level || D_001D5570[D_L01_002D1540[i].level] != 0) {
                 return 1;
             }
             return 0;
@@ -512,10 +534,11 @@ s32 func_L01_00419C18(s32 a0, s32 a1) {
 
 /* localdecomp:start func_L01_00419CC0 */
 extern Pair_00417670 D_L01_002D1540[];
-s32 func_L01_00419CC0(s32 a0) {
+/* Returns 1 if the item is in the vendor's item table D_L01_002D1540. */
+s32 func_L01_00419CC0(s32 item) {
     s32 i;
-    for (i = 0; D_L01_002D1540[i].key != 0; i++) {
-        if (a0 == D_L01_002D1540[i].key) {
+    for (i = 0; D_L01_002D1540[i].item != 0; i++) {
+        if (item == D_L01_002D1540[i].item) {
             return 1;
         }
     }
@@ -525,9 +548,10 @@ s32 func_L01_00419CC0(s32 a0) {
 
 /* localdecomp:start func_L01_00419D00 */
 extern S5_004176B0 D_L01_001D6650;
-s32 func_L01_00419D00(s32 i) {
-    S5_004176B0 t = D_L01_001D6650;
-    return t.a[i];
+/* Returns entry i of the five-word table at D_L01_001D6650. */
+s32 func_L01_00419D00(s32 index) {
+    S5_004176B0 table = D_L01_001D6650;
+    return table.a[index];
 }
 /* localdecomp:end func_L01_00419D00 */
 
@@ -538,24 +562,27 @@ extern s32 D_001427F0[];
 extern s32 D_00142DE0[];
 extern s32 func_L01_00418DE0(s32, s32);
 extern s32 func_L01_0044CD60(s32);
-s32 func_L01_00419D48(s32 a0) {
-    s32 r = 0;
-    S_004176F8 *t;
-    if ((((S_004176F8 *)&D_L01_002C5600) + D_001425C0[a0])->b0 != 0) {
-        while ((((S_004176F8 *)&D_L01_002C5600) + a0)->h72 != 0) {
-            a0 = (((S_004176F8 *)&D_L01_002C5600) + a0)->h72;
+/* Buys the Mega upgrade for an item: sets its chain to level 5, gives a gun full ammo, requests
+   the new item on the hero and zeroes its XP. Returns 0 if it is not a weapon or has no such
+   level. */
+s32 func_L01_00419D48(s32 item) {
+    s32 ok = 0;
+    S_004176F8 *row;
+    if ((((S_004176F8 *)&D_L01_002C5600) + D_001425C0[item])->b0 != 0) {
+        while ((((S_004176F8 *)&D_L01_002C5600) + item)->prev_row != 0) {
+            item = (((S_004176F8 *)&D_L01_002C5600) + item)->prev_row;
         }
-        r = func_L01_00418DE0(a0, 5);
-        if (r != 0) {
-            t = ((S_004176F8 *)&D_L01_002C5600) + D_001425C0[a0];
-            if (t->h132 != 0) {
-                D_001427F0[a0] = t->h138;
+        ok = func_L01_00418DE0(item, 5);
+        if (ok != 0) {
+            row = ((S_004176F8 *)&D_L01_002C5600) + D_001425C0[item];
+            if (row->h132 != 0) {
+                D_001427F0[item] = row->max_ammo;
             }
-            func_L01_0044CD60(a0);
-            D_00142DE0[a0] = 0;
+            func_L01_0044CD60(item);
+            D_00142DE0[item] = 0;
         }
     }
-    return r;
+    return ok;
 }
 /* localdecomp:end func_L01_00419D48 */
 
@@ -564,23 +591,25 @@ extern E_416790 D_L01_002C5600[];
 
 
 
-s32 func_L01_00419E60(S_417810 *out, s32 idx, s32 depth) {
-    s32 ok = 0;
+/* Copies the weapon row for the given level of an item's chain into out (the vendor's preview).
+   Returns 1 if a row with that level exists. */
+s32 func_L01_00419E60(S_417810 *out, s32 item, s32 level) {
+    s32 found = 0;
     s32 i;
 
-    if (depth < 255) {
-        while (((S_417810 *)&D_L01_002C5600)[idx].u.f.parent != 0) {
-            idx = ((S_417810 *)&D_L01_002C5600)[idx].u.f.parent;
+    if (level < 255) {
+        while (((S_417810 *)&D_L01_002C5600)[item].u.f.parent != 0) {
+            item = ((S_417810 *)&D_L01_002C5600)[item].u.f.parent;
         }
-        for (i = 0; i < depth && ((S_417810 *)&D_L01_002C5600)[idx].u.f.child != 0; i++) {
-            idx = ((S_417810 *)&D_L01_002C5600)[idx].u.f.child;
+        for (i = 0; i < level && ((S_417810 *)&D_L01_002C5600)[item].u.f.child != 0; i++) {
+            item = ((S_417810 *)&D_L01_002C5600)[item].u.f.child;
         }
-        if (((S_417810 *)&D_L01_002C5600)[idx].u.f.depth == depth) {
-            ok = 1;
-            *out = ((S_417810 *)&D_L01_002C5600)[idx];
+        if (((S_417810 *)&D_L01_002C5600)[item].u.f.depth == level) {
+            found = 1;
+            *out = ((S_417810 *)&D_L01_002C5600)[item];
         }
     }
-    return ok;
+    return found;
 }
 /* localdecomp:end func_L01_00419E60 */
 
@@ -589,13 +618,15 @@ LINKER_REMNANT("asm/levels", func_L01_00419F68);
 /* localdecomp:start func_L01_00419F70 */
 extern E_416790 D_L01_002C5600[];
 extern unsigned char D_001425C9[];
+/* Returns a tier from 0 to 2 for item 9 (probably the wrench) from its row's level byte: 2 from
+   level 4, 1 above level 1, else 0. */
 int func_L01_00419F70(void)
 {
-    int r = 1;
-    int v = (((S_00417920 *)&D_L01_002C5600) + D_001425C9[0])->b;
-    if (v >= 4) {
+    int one = 1;
+    int level = (((S_00417920 *)&D_L01_002C5600) + D_001425C9[0])->b;
+    if (level >= 4) {
         return 2;
     }
-    return r < v;
+    return one < level;
 }
 /* localdecomp:end func_L01_00419F70 */

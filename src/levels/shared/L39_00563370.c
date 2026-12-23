@@ -37,21 +37,23 @@ typedef struct {
     u8 *f40;
 } V_00563370;
 
-u8 *func_L39_00563370(u8 *arg0)
+/* Spawns the shield moby (class 0x1B37) for a player, clears the trail and lightning arc state,
+   takes its axes from the moby's orientation and returns it. */
+u8 *func_L39_00563370(u8 *player)
 {
-    u8 *m;
-    V_00563370 *v;
-    u8 *b;
+    u8 *moby;
+    V_00563370 *pvars;
+    u8 *trail_points;
     vu0_v4 *r2;
 
-    m = func_003C24B0(0x1B37, 0x80);
-    if (m != 0) {
-        v = *(V_00563370 **)(m + 0x68);
-        v->f40 = arg0;
-        m[0x30] = 0xFF;
-        m[0x20] = 1;
-        *(u16 *)(m + 0x34) |= 0x41;
-        func_0038D308(m + 0xC0, m + 0xF0);
+    moby = func_003C24B0(0x1B37, 0x80);
+    if (moby != 0) {
+        pvars = *(V_00563370 **)(moby + 0x68);
+        pvars->f40 = player;
+        moby[0x30] = 0xFF;
+        moby[0x20] = 1;
+        *(u16 *)(moby + 0x34) |= 0x41;
+        func_0038D308(moby + 0xC0, moby + 0xF0);
         {
             s32 j;
 
@@ -59,17 +61,17 @@ u8 *func_L39_00563370(u8 *arg0)
                 D_L39_0024D680[j] = 0;
             }
         }
-        b = D_L39_003CCF80;
-        func_0038CF68(b, m + 0xC0, D_L39_0024B518);
-        r2 = (vu0_v4 *)(m + 0xE0);
+        trail_points = D_L39_003CCF80;
+        func_0038CF68(trail_points, moby + 0xC0, D_L39_0024B518);
+        r2 = (vu0_v4 *)(moby + 0xE0);
         D_L39_0024D640 = *r2;
-        func_0038CF68(b + 0x140, m + 0xD0, D_L39_0024B518);
-        D_L39_0024D650 = *(vu0_v4 *)(m + 0xC0);
-        func_0038CF68(b + 0x280, r2, D_L39_0024B518);
-        D_L39_0024D660 = *(vu0_v4 *)(m + 0xD0);
-        vec_add_ba(b + 0x3C0, m + 0xC0, r2);
-        func_0038CF68(b + 0x3C0, b + 0x3C0, D_L39_0024B518);
-        func_0038CE90(D_L39_0024D670, b + 0x3C0, m + 0xD0);
+        func_0038CF68(trail_points + 0x140, moby + 0xD0, D_L39_0024B518);
+        D_L39_0024D650 = *(vu0_v4 *)(moby + 0xC0);
+        func_0038CF68(trail_points + 0x280, r2, D_L39_0024B518);
+        D_L39_0024D660 = *(vu0_v4 *)(moby + 0xD0);
+        vec_add_ba(trail_points + 0x3C0, moby + 0xC0, r2);
+        func_0038CF68(trail_points + 0x3C0, trail_points + 0x3C0, D_L39_0024B518);
+        func_0038CE90(D_L39_0024D670, trail_points + 0x3C0, moby + 0xD0);
         {
             s32 j;
 
@@ -86,28 +88,28 @@ u8 *func_L39_00563370(u8 *arg0)
         }
         D_L39_0024D714 = 1.0f;
         func_L01_004C93E0(0);
-        v->f0 = func_L01_004C93D8();
-        *(vu0_v4 *)(m + 0x10) = *(vu0_v4 *)(v->f40 + 0xA0);
-        v->fC = -1;
-        v->f10 = 0;
-        v->f14 = 0x19;
+        pvars->f0 = func_L01_004C93D8();
+        *(vu0_v4 *)(moby + 0x10) = *(vu0_v4 *)(pvars->f40 + 0xA0);
+        pvars->fC = -1;
+        pvars->f10 = 0;
+        pvars->f14 = 0x19;
         {
             s32 j;
 
             for (j = 3; j >= 0; j--) {
-                v->a18[j] = 0;
+                pvars->a18[j] = 0;
             }
         }
         {
             s32 j;
 
             for (j = 3; j >= 0; j--) {
-                v->a20[j] = 0;
+                pvars->a20[j] = 0;
             }
         }
-        func_L39_005F33E0(1, 0, m);
+        func_L39_005F33E0(1, 0, moby);
     }
-    return m;
+    return moby;
 }
 /* localdecomp:end func_L39_00563370 */
 
@@ -264,72 +266,76 @@ extern void func_0038D890(void *, void *, void *, f32);
 extern void func_L01_00404808(void *, void *);
 extern void func_L39_00563DB8(u8 *);
 
-static __inline__ void vcopy_005635D0(vu0_v4 *d, vu0_v4 *v)
+/* Copies the vector at v to d. */
+static __inline__ void vcopy_005635D0(vu0_v4 *dst, vu0_v4 *src)
 {
-    *d = *v;
+    *dst = *src;
 }
 
-void func_L39_005635D0(u8 *arg0)
+/* Update function of the player's shield. It follows the player, pulses its color, spawns
+   sparkle particles and lightning arcs, damages nearby enemies, and removes itself when the
+   shield runs out. */
+void func_L39_005635D0(u8 *moby)
 {
-    Moby_005635D0 *self = (Moby_005635D0 *)arg0;
-    Vars_005635D0 *v;
+    Moby_005635D0 *self = (Moby_005635D0 *)moby;
+    Vars_005635D0 *pvars;
     s32 h;
-    f32 t;
+    f32 shield_points;
     s32 i;
     s32 j;
     s32 k;
     s32 b;
     Part_005635D0 *p;
-    vu0_v4 off;
+    vu0_v4 offset;
     vu0_v4 base;
     vu0_v4 pos;
-    f32 f;
+    f32 pulse;
     u8 *g;
 
-    v = self->vars;
+    pvars = self->vars;
     if (D_L39_00241128 != 0) {
         return;
     }
-    vcopy_005635D0(&self->pos, &v->ship->pos);
+    vcopy_005635D0(&self->pos, &pvars->ship->pos);
     func_L01_004C93B0();
     if (D_L39_00241128 == 0) {
-        if (func_L39_005F2FA0((s32)self, v->handle) == 0) {
-            v->handle = ((s32 (*)(s32, s32, void *))func_L39_005F33E0)(3, 4, self);
+        if (func_L39_005F2FA0((s32)self, pvars->handle) == 0) {
+            pvars->handle = ((s32 (*)(s32, s32, void *))func_L39_005F33E0)(3, 4, self);
         }
-    } else if (func_L39_005F2FA0((s32)self, v->handle) != 0) {
-        h = v->handle;
+    } else if (func_L39_005F2FA0((s32)self, pvars->handle) != 0) {
+        h = pvars->handle;
         if (h != -1 && ((Slot_005635D0 *)(D_001FE020 + (h << 7)))->owner == (u8 *)self && ((Slot_005635D0 *)(D_001FE020 + (h << 7)))->active != 0) {
             func_L39_005F3088(h);
         }
-        v->handle = -1;
+        pvars->handle = -1;
     }
-    t = func_L01_004C93D8();
-    if (func_L39_00565008(arg0, t) == 0 || D_L39_0024B514 == 40) {
-        h = v->handle;
+    shield_points = func_L01_004C93D8();
+    if (func_L39_00565008(moby, shield_points) == 0 || D_L39_0024B514 == 40) {
+        h = pvars->handle;
         if (h != -1 && ((Slot_005635D0 *)(D_001FE020 + (h << 7)))->owner == (u8 *)self && ((Slot_005635D0 *)(D_001FE020 + (h << 7)))->active != 0) {
             func_L39_005F3088(h);
         }
-        v->handle = -1;
+        pvars->handle = -1;
         D_L39_0024B514 = 0;
         func_L01_003119E0();
         func_L39_005F33E0(2, 0, self);
         func_003C2880(self);
         return;
     }
-    if (t != v->t) {
-        v->timer = (D_L39_0024B548 * 5 + 2) / 6;
-        v->t = t;
+    if (shield_points != pvars->t) {
+        pvars->timer = (D_L39_0024B548 * 5 + 2) / 6;
+        pvars->t = shield_points;
     }
-    f = (f32)v->timer / (f32)((D_L39_0024B548 * 5 + 2) / 6);
+    pulse = (f32)pvars->timer / (f32)((D_L39_0024B548 * 5 + 2) / 6);
     if (self->oclass == 0x1B37) {
-        v->color = func_0038DBD8(D_L39_0024B4E8, D_L39_0024B4EC, f);
+        pvars->color = func_0038DBD8(D_L39_0024B4E8, D_L39_0024B4EC, pulse);
     } else {
-        v->color = func_0038DBD8(D_L39_0024B4F0, D_L39_0024B4F4, f);
+        pvars->color = func_0038DBD8(D_L39_0024B4F0, D_L39_0024B4F4, pulse);
     }
-    func_0038CB00(&v->timer);
-    func_0038CE20(&off, v->ship->moby->mE0, 0.75f);
-    vec_add_ba(&self->pos, &v->ship->pos, &off);
-    func_003C2F58((s32)v->ship->moby, 10, (u8 *)&base);
+    func_0038CB00(&pvars->timer);
+    func_0038CE20(&offset, pvars->ship->moby->mE0, 0.75f);
+    vec_add_ba(&self->pos, &pvars->ship->pos, &offset);
+    func_003C2F58((s32)pvars->ship->moby, 10, (u8 *)&base);
 
     g = D_L39_00296818;
     for (i = 0; i < 8; i++) {
@@ -346,7 +352,7 @@ void func_L39_005635D0(u8 *arg0)
                 q->y = p->y - self->pos.y;
                 q->z = p->z - self->pos.z;
                 q->owner = self;
-                p->color = D_L39_0024B53C | v->color;
+                p->color = D_L39_0024B53C | pvars->color;
                 p->size = D_L39_0024B538 * 210000.0f;
                 p->b2 = (*(u8 **)(g + 0xF8))[1];
                 D_L39_0024D6B0[i] = n2;
@@ -368,15 +374,15 @@ void func_L39_005635D0(u8 *arg0)
         }
     }
 
-    func_0038CAD0(&v->t14);
+    func_0038CAD0(&pvars->t14);
     for (j = 0; j < 4; j++) {
-        if (func_0038CB00(&v->t18[j]) != 0) {
-            v->i20[j] = 0;
+        if (func_0038CB00(&pvars->t18[j]) != 0) {
+            pvars->i20[j] = 0;
         }
     }
 
-    if (func_L01_0040E050(&v->hitTimer) != 0) {
-        s32 count = func_003D4D00(&self->pos, 1, v->ship->moby, 0, D_L39_0024B504 * 0.3f);
+    if (func_L01_0040E050(&pvars->hitTimer) != 0) {
+        s32 count = func_003D4D00(&self->pos, 1, pvars->ship->moby, 0, D_L39_0024B504 * 0.3f);
 
         if (count != 0) {
             Hit_005635D0 hit;
@@ -416,8 +422,8 @@ void func_L39_005635D0(u8 *arg0)
                 func_L01_00446978(m, &hit);
                 func_0038CE20(&a, &hit, D_L39_0024B504 * 0.3f);
                 vec_add_ba(&tip, &self->pos, &a);
-                func_L01_00343658(&tip, v->color);
-                v->hitTimer = 0.5f;
+                func_L01_00343658(&tip, pvars->color);
+                pvars->hitTimer = 0.5f;
             }
         }
     }
@@ -451,6 +457,6 @@ void func_L39_005635D0(u8 *arg0)
             }
         }
     }
-    func_L01_00404808(func_L39_00563DB8, arg0);
+    func_L01_00404808(func_L39_00563DB8, moby);
 }
 /* localdecomp:end func_L39_005635D0 */

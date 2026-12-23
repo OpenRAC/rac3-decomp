@@ -15,23 +15,27 @@ extern u8 D_2D2100[];
 extern s32 D_1A1F0C[];
 extern s32 func_003A2AF0(s32, s32, s32);
 extern void func_003824D0_003826A8(void *, unsigned long *, s32, s32);
+/* Reads an image from disc into D_2D2100, uploads it to GS memory and stores its texture
+   register value in D_001D4D38. */
 void func_003826A8(void) {
-    unsigned long out[4];
-    S_160C40_3826C8 *g = &D_160C40_003826A8;
-    func_003A2AF0((s32)D_2D2100, g->f650 + g->f64C, g->f654);
-    func_003824D0_003826A8(D_2D2100, out, D_1A1F0C[0], 0x3FFC00);
-    D_001D4D38_003826A8 = out[0];
+    unsigned long tex_regs[4];
+    S_160C40_3826C8 *toc = &D_160C40_003826A8;
+    func_003A2AF0((s32)D_2D2100, toc->f650 + toc->f64C, toc->f654);
+    func_003824D0_003826A8(D_2D2100, tex_regs, D_1A1F0C[0], 0x3FFC00);
+    D_001D4D38_003826A8 = tex_regs[0];
 }
 /* localdecomp:end func_003826A8 */
 
 LINKER_REMNANT("asm/boot_elf/remnants", func_00382714);
 
 /* localdecomp:start func_00382728 */
-s32 func_00382728(u8 *p) {
-    s32 *q;
-    if (p == 0 || (q = *(s32 **)(p + 0x68)) == 0 || !(*(u16 *)(p + 0x34) & 0x20)) {
+/* Returns the first word of a moby's pvars when its flags at +0x34 have bit 0x20 set, otherwise
+   0. */
+s32 func_00382728(u8 *moby) {
+    s32 *pvars;
+    if (moby == 0 || (pvars = *(s32 **)(moby + 0x68)) == 0 || !(*(u16 *)(moby + 0x34) & 0x20)) {
         return 0;
     }
-    return *q;
+    return *pvars;
 }
 /* localdecomp:end func_00382728 */

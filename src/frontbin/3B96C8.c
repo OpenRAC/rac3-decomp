@@ -16,6 +16,7 @@ extern void func_003B9890(void);
 
 /* localdecomp:start func_003B96C8 */
 extern s32 D_001D8BC0;
+/* Clears the popup's result. */
 void func_003B96C8(void) {
     D_001D8BC0 = 0;
 }
@@ -23,6 +24,7 @@ void func_003B96C8(void) {
 
 /* localdecomp:start func_003B96D0 */
 extern s32 D_001D8BC0;
+/* Returns the popup's result: 0 none yet, 1 confirmed, 2 canceled. */
 s32 func_003B96D0(void) {
     return D_001D8BC0;
 }
@@ -31,13 +33,16 @@ s32 func_003B96D0(void) {
 /* localdecomp:start func_003B96D8 */
 extern s32 D_001D8BD4;
 extern s32 D_001D8BD8;
-void func_003B96D8(s32 a0, s32 a1) {
+/* Sets the popup's button masks. A confirm mask of 0xFFFF keeps the default, Cross (0x40). The
+   cancel mask is always the second argument, so passing 0xFFFF there lets any other button
+   cancel. */
+void func_003B96D8(s32 confirm_mask, s32 cancel_mask) {
     D_001D8BD4 = 0x40;
     D_001D8BD8 = 0x10;
-    if (a0 != 0xFFFF) {
-        D_001D8BD4 = a0;
+    if (confirm_mask != 0xFFFF) {
+        D_001D8BD4 = confirm_mask;
     }
-    D_001D8BD8 = a1;
+    D_001D8BD8 = cancel_mask;
 }
 /* localdecomp:end func_003B96D8 */
 
@@ -51,17 +56,19 @@ extern s32 D_001D8BC4;
 extern s32 D_001D8BC8;
 extern s32 D_001D8BCC;
 extern s8 D_001D8BD0;
-s32 func_003B9700(s32 arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4) {
+/* Opens a popup of the given kind (0 has confirm and cancel, 1 only confirm) with optional left
+   label, right label and body text (0 gives the default). Returns 0 if a popup is already open. */
+s32 func_003B9700(s32 kind, s32 left_label, s32 right_label, s32 body, s32 flag) {
     if (D_001D8BBC != 1) {
         return 0;
     }
         D_001D8BBC = 0;
         func_003B96C8();
-        D_001D8BB8 = arg0;
-        D_001D8BC4 = arg1;
-        D_001D8BC8 = arg2;
-        D_001D8BCC = arg3;
-        D_001D8BD0 = arg4;
+        D_001D8BB8 = kind;
+        D_001D8BC4 = left_label;
+        D_001D8BC8 = right_label;
+        D_001D8BCC = body;
+        D_001D8BD0 = flag;
         func_003B97A0(0x60, 0x1A0);
         func_003B96D8(0xFFFF, 0xFFFF);
     return 1;
@@ -73,7 +80,8 @@ extern s32 D_001D8BE0;
 /* localdecomp:start func_003B97A0 */
 extern s32 D_001D8BDC;
 extern s32 D_001D8BE0;
-void func_003B97A0(s32 a, s32 b) { D_001D8BDC = a; D_001D8BE0 = b; }
+/* Sets the popup box's left and right edges. */
+void func_003B97A0(s32 left, s32 right) { D_001D8BDC = left; D_001D8BE0 = right; }
 /* localdecomp:end func_003B97A0 */
 
 /* localdecomp:start func_003B97B0 */
@@ -86,22 +94,25 @@ extern void *D_001D52FC_003B97B0[];
 extern s32 D_001D8BD4;
 extern s32 D_001D8BC0;
 extern s32 D_001D8BD8;
+/* Per-frame input of the open popup: the confirm or cancel button stores the result, closes the
+   popup and plays a sound. Returns 0 if no popup was open. */
 s32 func_003B97B0(void) {
-    s32 t;
-    s32 m;
+    s32 kind;
+    s32 pressed;
+    /* D_001D8BBC is 1 while no popup is open. */
     if (D_001D8BBC == 1) {
         return 0;
     }
     func_003820B0();
-    t = D_001D8BB8;
-    switch (t) {
+    kind = D_001D8BB8;
+    switch (kind) {
     case 0:
-        m = *(s32 *)((u8 *)D_001D52FC + 0x1C4);
-        if (m & D_001D8BD4) {
+        pressed = *(s32 *)((u8 *)D_001D52FC + 0x1C4);
+        if (pressed & D_001D8BD4) {
             D_001D8BC0 = 1;
             D_001D8BBC = 1;
             func_003A5348(4, 0, 0);
-        } else if (m & D_001D8BD8) {
+        } else if (pressed & D_001D8BD8) {
             D_001D8BBC = 1;
             D_001D8BC0 = 2;
             func_003A5348(4, 0, 0);
@@ -109,9 +120,9 @@ s32 func_003B97B0(void) {
         break;
     case 1:
         if (*(s32 *)((u8 *)D_001D52FC_003B97B0[0] + 0x1C4) & D_001D8BD4) {
-            D_001D8BC0 = t;
+            D_001D8BC0 = kind;
             func_003A5348(0x12, 0, 0);
-            D_001D8BBC = t;
+            D_001D8BBC = kind;
         }
         break;
     }
@@ -122,6 +133,7 @@ s32 func_003B97B0(void) {
 /* localdecomp:start func_003B9890 */
 extern s32 D_001D8BC0;
 extern s32 D_001D8BBC;
+/* Closes any popup and clears its result. */
 void func_003B9890(void) {
     D_001D8BC0 = 0;
     D_001D8BBC = 1;

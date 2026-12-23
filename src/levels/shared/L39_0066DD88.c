@@ -1,18 +1,21 @@
 #include "common.h"
 
 /* localdecomp:start func_L39_0066DD88 */
-s32 func_L39_0066DD88(u8 *a0, s32 a1) {
-    return *(s32 *)(a0 + 0x28) == a1;
+/* Returns whether the word at +0x28 of obj equals value. */
+s32 func_L39_0066DD88(u8 *obj, s32 value) {
+    return *(s32 *)(obj + 0x28) == value;
 }
 /* localdecomp:end func_L39_0066DD88 */
 
 /* localdecomp:start func_L39_0066DD98 */
+/* Does nothing. */
 void func_L39_0066DD98(void) {
 
 }
 /* localdecomp:end func_L39_0066DD98 */
 
 /* localdecomp:start func_L39_0066DDA0 */
+/* Does nothing. */
 void func_L39_0066DDA0(void) {
 
 }
@@ -42,16 +45,18 @@ typedef struct {
 extern S_66B4A0b *func_L39_0061D1D8(s32 a0);
 extern S_66B4A0c *func_L39_005C1018(s32 a0);
 
-void func_L39_0066DDA8(S_66B4A0 *a0) {
-    S_66B4A0c *r;
-    a0->w10 = func_L39_0061D1D8(a0->w0)->w18;
-    r = func_L39_005C1018(a0->w10);
-    if (r != 0) {
-        a0->fn14 = r->fnC;
-        a0->fn14(a0->w10, 1);
+/* Looks up the moby for the reference's object ID, takes the handler at +0xC of its class
+   interface and, if there is one, calls it with 1. Clears the stored time at +0x18. */
+void func_L39_0066DDA8(S_66B4A0 *ref) {
+    S_66B4A0c *interface;
+    ref->w10 = func_L39_0061D1D8(ref->w0)->w18;
+    interface = func_L39_005C1018(ref->w10);
+    if (interface != 0) {
+        ref->fn14 = interface->fnC;
+        ref->fn14(ref->w10, 1);
     } else {
-        a0->fn14 = 0;
+        ref->fn14 = 0;
     }
-    a0->w18 = 0;
+    ref->w18 = 0;
 }
 /* localdecomp:end func_L39_0066DDA8 */

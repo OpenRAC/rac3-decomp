@@ -17,9 +17,9 @@ typedef struct {
 
 typedef struct {
     u8 pad0[0x18];
-    u8 *moby;
+    u8 *hit_moby;
     u8 pad1C[4];
-    vu0_v4 pos;
+    vu0_v4 hit_position;
 } T_00350470;
 
 typedef struct {
@@ -31,44 +31,46 @@ extern E_00350470 D_L33_001E1830_00350470 __attribute__((section(".sdata")));
 extern T_00350470 D_L33_001E9600;
 extern H_00350470 D_001A4BE0;
 
-void func_L33_00350470(u8 *m) {
-    u8 *v;
-    u8 *t;
-    vu0_v4 d;
+/* State 1 of a glob, flying: moves under gravity and spins; on running into something other than
+   its owner or a splitting blob it damages the hero if that is what it hit, splits and bursts. */
+void func_L33_00350470(u8 *moby) {
+    u8 *pvars;
+    u8 *hit_moby;
+    vu0_v4 to_hit;
 
-    v = *(u8 **)(m + 0x68);
-    *(f32 *)(v + 0x8) += *(f32 *)(v + 0x14);
-    vec_add_ba(m + 0x10, m + 0x10, v);
-    *(f32 *)(m + 0xF4) = func_0038DAB8(*(f32 *)(m + 0xF4), *(f32 *)(v + 0x28));
-    func_L30_0034C8A8(D_L33_001E1830_00350470.obj, m);
-    if (func_L01_003FB640(m + 0x10, 0x10, *(f32 *)(v + 0x20), *(void **)(v + 0x1C)) == 0) {
+    pvars = *(u8 **)(moby + 0x68);
+    *(f32 *)(pvars + 0x8) += *(f32 *)(pvars + 0x14);
+    vec_add_ba(moby + 0x10, moby + 0x10, pvars);
+    *(f32 *)(moby + 0xF4) = func_0038DAB8(*(f32 *)(moby + 0xF4), *(f32 *)(pvars + 0x28));
+    func_L30_0034C8A8(D_L33_001E1830_00350470.obj, moby);
+    if (func_L01_003FB640(moby + 0x10, 0x10, *(f32 *)(pvars + 0x20), *(void **)(pvars + 0x1C)) == 0) {
         return;
     }
-    vec_sub_ba(&d, &D_L33_001E9600.pos, m + 0x10);
-    if (!(0.0f < func_0038CE68(&d, v))) {
+    vec_sub_ba(&to_hit, &D_L33_001E9600.hit_position, moby + 0x10);
+    if (!(0.0f < func_0038CE68(&to_hit, pvars))) {
         return;
     }
-    t = D_L33_001E9600.moby;
-    if (t != 0) {
-        if (t == *(void **)(v + 0x1C)) {
+    hit_moby = D_L33_001E9600.hit_moby;
+    if (hit_moby != 0) {
+        if (hit_moby == *(void **)(pvars + 0x1C)) {
             return;
         }
-        if (*(s16 *)(t + 0xAA) == 0x1761) {
+        if (*(s16 *)(hit_moby + 0xAA) == 0x1761) {
             return;
         }
-        if (*(s16 *)(t + 0xAA) == 0x1760) {
+        if (*(s16 *)(hit_moby + 0xAA) == 0x1760) {
             return;
         }
-        if (*(s16 *)(t + 0xAA) == 0x175F) {
+        if (*(s16 *)(hit_moby + 0xAA) == 0x175F) {
             return;
         }
-        if (t != 0 && t == D_001A4BE0.moby) {
-            func_L01_00446BC8(t, m, 0x30001, &D_L33_001E9600.pos, 20.0f);
+        if (hit_moby != 0 && hit_moby == D_001A4BE0.moby) {
+            func_L01_00446BC8(hit_moby, moby, 0x30001, &D_L33_001E9600.hit_position, 20.0f);
         }
     }
-    func_L33_00350188(m, &D_L33_001E9600.pos);
-    *(vu0_q *)(m + 0x10) = *(vu0_q *)&D_L33_001E9600.pos;
-    func_L01_004450F0(m, 0, -1);
+    func_L33_00350188(moby, &D_L33_001E9600.hit_position);
+    *(vu0_q *)(moby + 0x10) = *(vu0_q *)&D_L33_001E9600.hit_position;
+    func_L01_004450F0(moby, 0, -1);
 }
 /* localdecomp:end func_L33_00350470 */
 
@@ -99,51 +101,54 @@ static __inline__ void explode_003505D8(u8 *self, u8 *p) {
         }
     }
     *(s32 *)(p + 0x24) = -1;
-    func_L33_00350188(self, &D_L33_001E9600.pos);
+    func_L33_00350188(self, &D_L33_001E9600.hit_position);
     func_L01_004450F0(self, 0, -1);
 }
 
-void func_L33_003505D8(u8 *self) {
-    vu0_v4 grav;
-    vu0_v4 d;
-    vu0_v4 v20;
-    vu0_v4 v30;
-    vu0_v4 v40;
-    u8 *p = *(u8 **)(self + 0x68);
-    u8 *m;
+/* State 2 of a glob, bouncing: falls with gravity, loops a sound and reflects off floors. It
+   splits and bursts on running into a wall, or into a moby of the same class as the one in
+   D_001A71A0 (probably the hero), stopping the sound first. */
+void func_L33_003505D8(u8 *moby) {
+    vu0_v4 gravity;
+    vu0_v4 to_hit;
+    vu0_v4 reflected;
+    vu0_v4 unused_part;
+    vu0_v4 push_out;
+    u8 *pvars = *(u8 **)(moby + 0x68);
+    u8 *hit_moby;
 
-    qzero(&grav);
-    grav.z = D_L33_001DD84C;
-    func_L30_0034C8A8(D_L33_001E1830, self);
-    vec_add_ba(self + 0x10, self + 0x10, p);
-    *(f32 *)(self + 0xF4) = func_0038DAB8(*(f32 *)(self + 0xF4), func_0038DB48(*(f32 *)p / *(f32 *)(p + 0x20)));
+    qzero(&gravity);
+    gravity.z = D_L33_001DD84C;
+    func_L30_0034C8A8(D_L33_001E1830, moby);
+    vec_add_ba(moby + 0x10, moby + 0x10, pvars);
+    *(f32 *)(moby + 0xF4) = func_0038DAB8(*(f32 *)(moby + 0xF4), func_0038DB48(*(f32 *)pvars / *(f32 *)(pvars + 0x20)));
     {
-        s32 h = *(s32 *)(p + 0x24);
-        u8 *e;
-        if (h == -1 || (e = D_001A30B0 + h * 128, *(u8 **)(e + 0xDC) != self) || e[0xD0] == 0) {
-            *(s32 *)(p + 0x24) = func_003A52A0(1, 4, self);
+        s32 handle = *(s32 *)(pvars + 0x24);
+        u8 *sound_slot;
+        if (handle == -1 || (sound_slot = D_001A30B0 + handle * 128, *(u8 **)(sound_slot + 0xDC) != moby) || sound_slot[0xD0] == 0) {
+            *(s32 *)(pvars + 0x24) = func_003A52A0(1, 4, moby);
         }
     }
-    if (func_L01_003FB640(self + 0x10, 0, *(f32 *)(p + 0x20), self) != 0) {
-        vec_sub_ba(&d, &D_L33_001E9600.pos, self + 0x10);
-        d.y = 0.0f;
-        m = D_L33_001E9600.moby;
-        if (m != 0) {
-            if (*(s16 *)(m + 0xAA) == *(s16 *)(D_001A71A0[0] + 0xAA)) {
-                explode_003505D8(self, p);
+    if (func_L01_003FB640(moby + 0x10, 0, *(f32 *)(pvars + 0x20), moby) != 0) {
+        vec_sub_ba(&to_hit, &D_L33_001E9600.hit_position, moby + 0x10);
+        to_hit.y = 0.0f;
+        hit_moby = D_L33_001E9600.hit_moby;
+        if (hit_moby != 0) {
+            if (*(s16 *)(hit_moby + 0xAA) == *(s16 *)(D_001A71A0[0] + 0xAA)) {
+                explode_003505D8(moby, pvars);
             }
-        } else if (D_L33_001DD850 * fabs_asm(d.z) < fabs_asm(d.x)) {
-            explode_003505D8(self, p);
+        } else if (D_L33_001DD850 * fabs_asm(to_hit.z) < fabs_asm(to_hit.x)) {
+            explode_003505D8(moby, pvars);
         } else {
-            func_L02_003BA9F8(p, &d, &v30, &v20);
-            *(vu0_q *)p = *(vu0_q *)&v20;
-            if (func_0038CEA8(&d) < *(f32 *)(p + 0x20)) {
-                func_0038CF68(&v40, &d, func_0038CEA8(&d) - *(f32 *)(p + 0x20));
-                vec_add_ab(self + 0x10, self + 0x10, &v40);
+            func_L02_003BA9F8(pvars, &to_hit, &unused_part, &reflected);
+            *(vu0_q *)pvars = *(vu0_q *)&reflected;
+            if (func_0038CEA8(&to_hit) < *(f32 *)(pvars + 0x20)) {
+                func_0038CF68(&push_out, &to_hit, func_0038CEA8(&to_hit) - *(f32 *)(pvars + 0x20));
+                vec_add_ab(moby + 0x10, moby + 0x10, &push_out);
             }
         }
     } else {
-        vec_add_ab(p, p, &grav);
+        vec_add_ab(pvars, pvars, &gravity);
     }
 }
 /* localdecomp:end func_L33_003505D8 */

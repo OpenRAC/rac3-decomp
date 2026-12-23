@@ -51,85 +51,89 @@ extern u8 *D_001D9A84;
 extern u8 D_002251D0[];
 extern void func_00382E60(s32);
 extern void func_003831A8(u8 *);
-void func_003831F0(u8 *o, s32 a1) {
-    s32 idx = *(s32 *)(o + 0x94);
-    s32 j = idx;
-    u8 *e = (u8 *)D_00222480_003831F0 + idx * 0x460;
-    u8 *q = *(u8 **)(e + 0x50);
-    s32 k = *(s16 *)(q + 0x7E);
-    u8 *t;
-    s32 m;
-    s32 off;
-    f32 f;
-    if (a1 != 0 || *(s32 *)(e + 0x458) > 0) k = 4;
-    t = *(u8 **)((u8 *)((*(s16 *)(o + 0x84) << 5) + (s32)D_001D9A84) + 0x1C);
-    m = 0;
-    if (t != 0) m = t[0x1D];
-    if (k == 4) {
-        *(s16 *)(e + 0x2A0) = 0;
-        *(s16 *)(o + 0x8E) = 1;
-    } else if (k == 2 || m == 1 || m == 5) {
-        if (m == 1) {
-            f = *(f32 *)(o + 0x78);
-            e[0x2A3] = 0;
-            if (0.0f < f) {
-                ((E_37EB68 *)((u8 *)D_00222480_003831F0 + j * 0x460))->f2C8 = f;
-                ((E_37EB68 *)((u8 *)D_00222480_003831F0 + j * 0x460))->f2B8 = f;
+/* Makes camera the active camera of its view. How it takes over depends on the outgoing camera's
+   request and the new camera's blend setting: a cut, a timed blend, or starting from the old
+   camera's orientation and position. A nonzero force_cut forces the cut. */
+void func_003831F0(u8 *camera, s32 force_cut) {
+    s32 view_index = *(s32 *)(camera + 0x94);
+    s32 view_slot = view_index;
+    u8 *view = (u8 *)D_00222480_003831F0 + view_index * 0x460;
+    u8 *previous = *(u8 **)(view + 0x50);
+    s32 transition = *(s16 *)(previous + 0x7E);
+    u8 *settings;
+    s32 blend_mode;
+    s32 pvar_offset;
+    f32 blend_speed;
+    if (force_cut != 0 || *(s32 *)(view + 0x458) > 0) transition = 4;
+    settings = *(u8 **)((u8 *)((*(s16 *)(camera + 0x84) << 5) + (s32)D_001D9A84) + 0x1C);
+    blend_mode = 0;
+    if (settings != 0) blend_mode = settings[0x1D];
+    if (transition == 4) {
+        *(s16 *)(view + 0x2A0) = 0;
+        *(s16 *)(camera + 0x8E) = 1;
+    } else if (transition == 2 || blend_mode == 1 || blend_mode == 5) {
+        if (blend_mode == 1) {
+            blend_speed = *(f32 *)(camera + 0x78);
+            view[0x2A3] = 0;
+            if (0.0f < blend_speed) {
+                ((E_37EB68 *)((u8 *)D_00222480_003831F0 + view_slot * 0x460))->f2C8 = blend_speed;
+                ((E_37EB68 *)((u8 *)D_00222480_003831F0 + view_slot * 0x460))->f2B8 = blend_speed;
             } else {
-                ((E_37EB68 *)((u8 *)D_00222480_003831F0 + j * 0x460))->f2C8 = 0.018f;
-                ((E_37EB68 *)((u8 *)D_00222480_003831F0 + j * 0x460))->f2B8 = 0.018f;
+                ((E_37EB68 *)((u8 *)D_00222480_003831F0 + view_slot * 0x460))->f2C8 = 0.018f;
+                ((E_37EB68 *)((u8 *)D_00222480_003831F0 + view_slot * 0x460))->f2B8 = 0.018f;
             }
-        } else if (m == 5) {
-            f = *(f32 *)(o + 0x78);
-            e[0x2A3] = 2;
-            if (0.0f < f) {
-                ((E_37EB68 *)((u8 *)D_00222480_003831F0 + j * 0x460))->f324 = f;
+        } else if (blend_mode == 5) {
+            blend_speed = *(f32 *)(camera + 0x78);
+            view[0x2A3] = 2;
+            if (0.0f < blend_speed) {
+                ((E_37EB68 *)((u8 *)D_00222480_003831F0 + view_slot * 0x460))->f324 = blend_speed;
             } else {
-                ((E_37EB68 *)((u8 *)D_00222480_003831F0 + j * 0x460))->f324 = 0x28;
+                ((E_37EB68 *)((u8 *)D_00222480_003831F0 + view_slot * 0x460))->f324 = 0x28;
             }
         }
-        if (*(s16 *)(e + 0x2A0) == 0) {
-            *(s16 *)(e + 0x2A0) = 1;
+        if (*(s16 *)(view + 0x2A0) == 0) {
+            *(s16 *)(view + 0x2A0) = 1;
         } else {
-            *(s16 *)(e + 0x2A0) = 2;
+            *(s16 *)(view + 0x2A0) = 2;
         }
-    } else if (*(s16 *)(q + 0x7E) == 3 || *(s16 *)(q + 0x7E) == 5 || m == 3 || m == 6) {
-        *(u128_37EB68 *)(o + 0x30) = *(u128_37EB68 *)(q + 0x30);
-        *(u128_37EB68 *)(o + 0x00) = *(u128_37EB68 *)(q + 0x00);
-        *(u128_37EB68 *)(o + 0x10) = *(u128_37EB68 *)(q + 0x10);
-        *(u128_37EB68 *)(o + 0x20) = *(u128_37EB68 *)(q + 0x20);
-        o[0x7D] = 2;
-        if (*(s16 *)(q + 0x7E) == 5 || m == 6) {
-            f = *(f32 *)(o + 0x78);
-            e[0x2A3] = 0;
-            if (0.0f < f) {
-                ((E_37EB68 *)((u8 *)D_00222480_003831F0 + j * 0x460))->f2C8 = f;
-                ((E_37EB68 *)((u8 *)D_00222480_003831F0 + j * 0x460))->f2B8 = f;
+    } else if (*(s16 *)(previous + 0x7E) == 3 || *(s16 *)(previous + 0x7E) == 5 || blend_mode == 3 || blend_mode == 6) {
+        *(u128_37EB68 *)(camera + 0x30) = *(u128_37EB68 *)(previous + 0x30);
+        *(u128_37EB68 *)(camera + 0x00) = *(u128_37EB68 *)(previous + 0x00);
+        *(u128_37EB68 *)(camera + 0x10) = *(u128_37EB68 *)(previous + 0x10);
+        *(u128_37EB68 *)(camera + 0x20) = *(u128_37EB68 *)(previous + 0x20);
+        camera[0x7D] = 2;
+        if (*(s16 *)(previous + 0x7E) == 5 || blend_mode == 6) {
+            blend_speed = *(f32 *)(camera + 0x78);
+            view[0x2A3] = 0;
+            if (0.0f < blend_speed) {
+                ((E_37EB68 *)((u8 *)D_00222480_003831F0 + view_slot * 0x460))->f2C8 = blend_speed;
+                ((E_37EB68 *)((u8 *)D_00222480_003831F0 + view_slot * 0x460))->f2B8 = blend_speed;
             } else {
-                ((E_37EB68 *)((u8 *)D_00222480_003831F0 + j * 0x460))->f2C8 = 0.018f;
-                ((E_37EB68 *)((u8 *)D_00222480_003831F0 + j * 0x460))->f2B8 = 0.018f;
+                ((E_37EB68 *)((u8 *)D_00222480_003831F0 + view_slot * 0x460))->f2C8 = 0.018f;
+                ((E_37EB68 *)((u8 *)D_00222480_003831F0 + view_slot * 0x460))->f2B8 = 0.018f;
             }
         }
     } else {
-        *(s16 *)(o + 0x8E) = 1;
+        *(s16 *)(camera + 0x8E) = 1;
     }
-    off = j * 0x780;
-    *(s16 *)(q + 0x7E) = 0;
-    q[0x7D] = 0;
-    *(s16 *)(q + 0x8E) = 0;
-    *(u8 **)(e + 0x54) = q;
-    func_0038D108(D_002251D0 + off, D_002251D0 - 0x280 + off, 0x280);
-    *(u8 **)(*(u8 **)(e + 0x54) + 0x70) = D_002251D0 + off;
-    *(u8 **)(e + 0x50) = o;
-    *(u8 **)(o + 0x70) = D_002251D0 - 0x280 + off;
-    q = o;
-    *(s32 *)(e + 0x454) = 0;
-    func_003831A8(q);
-    func_00382E60(idx);
-    *(u128_37EB68 *)e = *(u128_37EB68 *)(q + 0x30);
+    pvar_offset = view_slot * 0x780;
+    *(s16 *)(previous + 0x7E) = 0;
+    previous[0x7D] = 0;
+    *(s16 *)(previous + 0x8E) = 0;
+    *(u8 **)(view + 0x54) = previous;
+    func_0038D108(D_002251D0 + pvar_offset, D_002251D0 - 0x280 + pvar_offset, 0x280);
+    *(u8 **)(*(u8 **)(view + 0x54) + 0x70) = D_002251D0 + pvar_offset;
+    *(u8 **)(view + 0x50) = camera;
+    *(u8 **)(camera + 0x70) = D_002251D0 - 0x280 + pvar_offset;
+    /* From here on the variable refers to the new camera. */
+    previous = camera;
+    *(s32 *)(view + 0x454) = 0;
+    func_003831A8(previous);
+    func_00382E60(view_index);
+    *(u128_37EB68 *)view = *(u128_37EB68 *)(previous + 0x30);
     {
-        f32 *src = (f32 *)(q + 0x30);
-        f32 *dst = (f32 *)(q + 0x64);
+        f32 *src = (f32 *)(previous + 0x30);
+        f32 *dst = (f32 *)(previous + 0x64);
         dst[0] = src[0];
         dst[1] = src[1];
         dst[2] = src[2];
@@ -149,41 +153,44 @@ extern A_37EE80 D_001A4BE0_00383508;
 extern E_37EE80 D_00222480_00383508[];
 extern u8 D_002225D0[];
 extern s32 func_00382760(void *, s32, s32);
-s32 func_00383508(s32 idx, u8 *o, u8 *t) {
-    u8 *s = o + 0x74;
-    s32 (*f)(u8 *, u8 *);
-    s32 r;
-    if (o[0x7C] == 0) return 0;
-    f = (s32 (*)(u8 *, u8 *))D_00380F80[*(s16 *)(o + 0x8C)].b;
-    if (f != 0) {
-        r = f(o, t);
-        if (r == -1) return 0;
-        if (r == 1) return 1;
+/* Decides whether a camera may take over a view from the current one, using its type's own check
+   and then its activation rule (priority at +0x7C, a trigger cuboid, or hero state). Returns 1
+   if it may. */
+s32 func_00383508(s32 view_index, u8 *camera, u8 *current) {
+    u8 *rule = camera + 0x74;
+    s32 (*type_check)(u8 *, u8 *);
+    s32 verdict;
+    if (camera[0x7C] == 0) return 0;
+    type_check = (s32 (*)(u8 *, u8 *))D_00380F80[*(s16 *)(camera + 0x8C)].b;
+    if (type_check != 0) {
+        verdict = type_check(camera, current);
+        if (verdict == -1) return 0;
+        if (verdict == 1) return 1;
     }
-    switch (*(s32 *)s) {
+    switch (*(s32 *)rule) {
     case 1:
     case 2:
-        if (s[9] == 0) break;
+        if (rule[9] == 0) break;
     case 0:
-        if (t == 0) return 1;
-        if (*(s16 *)(t + 0x7E) != 0) return 1;
-        if (s[8] > t[0x7C]) return 1;
+        if (current == 0) return 1;
+        if (*(s16 *)(current + 0x7E) != 0) return 1;
+        if (rule[8] > current[0x7C]) return 1;
         break;
     case 4: {
-        T_37EE80 *e = ((R_37EE80 *)(D_001D9A84_00383508 + *(s16 *)(o + 0x84) * 32))->f1C;
-        if (t != 0 && *(s16 *)(t + 0x7E) == 0 && !(s[8] > t[0x7C])) break;
-        { u8 *p = D_002225D0 + idx * 0x460; if (func_00382760(p + 0x40, e->fC, 0) != 0) return 1; }
+        T_37EE80 *e = ((R_37EE80 *)(D_001D9A84_00383508 + *(s16 *)(camera + 0x84) * 32))->f1C;
+        if (current != 0 && *(s16 *)(current + 0x7E) == 0 && !(rule[8] > current[0x7C])) break;
+        { u8 *p = D_002225D0 + view_index * 0x460; if (func_00382760(p + 0x40, e->fC, 0) != 0) return 1; }
         break;
     }
     case 7: {
-        s32 h = *(s16 *)(o + 0x86);
+        s32 kind = *(s16 *)(camera + 0x86);
         T_37EE80 *e;
         s32 a5, a7, k;
-        if (h != ((E_37EE80 *)(idx * 0x460 + (s32)D_00222480_00383508))->f24C) break;
+        if (kind != ((E_37EE80 *)(view_index * 0x460 + (s32)D_00222480_00383508))->f24C) break;
 
-        if (*(s16 *)(t + 0x7E) == 0 && !(s[8] > t[0x7C])) break;
-        if (h != 3) return 1;
-        e = ((R_37EE80 *)((s32)D_001D9A84_00383508 + (*(s16 *)(o + 0x84) << 5)))->f1C;
+        if (*(s16 *)(current + 0x7E) == 0 && !(rule[8] > current[0x7C])) break;
+        if (kind != 3) return 1;
+        e = ((R_37EE80 *)((s32)D_001D9A84_00383508 + (*(s16 *)(camera + 0x84) << 5)))->f1C;
         if (D_001A4BE0_00383508.f25CC == 0x1A) {
             a5 = D_001A4BE0_00383508.f690;
             a7 = D_001A4BE0_00383508.f6A0;
@@ -204,10 +211,11 @@ s32 func_00383508(s32 idx, u8 *o, u8 *t) {
 
 extern S_37D000 D_00380F80[];
 /* localdecomp:start func_00383718 */
-void func_00383718(u8 *p) {
-    void (*f)(u8 *) = (void (*)(u8 *))D_00380F80[*(s16 *)(p + 0x8C)].e;
-    if (f != 0) {
-        f(p);
+/* Calls the camera type's first per-frame handler, if it has one. */
+void func_00383718(u8 *camera) {
+    void (*handler)(u8 *) = (void (*)(u8 *))D_00380F80[*(s16 *)(camera + 0x8C)].e;
+    if (handler != 0) {
+        handler(camera);
     }
 }
 /* localdecomp:end func_00383718 */
@@ -220,40 +228,43 @@ extern s32 func_00383508(s32, u8 *, u8 *);
 extern void func_003831F0(u8 *, s32);
 extern void func_00383128(s32, void *);
 extern void func_00382F00(s32);
-s32 func_00383760(s32 a) {
-    s32 found = 0;
+/* Runs one frame of camera view a0: pre-updates the current camera, switches to any of the 48
+   camera slots that may take over, updates it, stores its position and runs the view's queued
+   callbacks. Returns -1. */
+s32 func_00383760(s32 view_index) {
+    s32 changed = 0;
     s32 i;
-    u8 *cur = (u8 *)((S_00222500_0037E7D8 *)(a * 0x460 + (s32)D_00222480))->f50;
-    u8 *p;
-    u8 *q;
-    void (*f)(u8 *);
+    u8 *current = (u8 *)((S_00222500_0037E7D8 *)(view_index * 0x460 + (s32)D_00222480))->f50;
+    u8 *candidate;
+    u8 *slot_in_use;
+    void (*handler)(u8 *);
     f32 *src;
     f32 *dst;
-    func_00383718(cur);
-    p = (u8 *)(a * 0x2100 + (s32)D_00222A10_00383760);
-    q = (u8 *)(a * 0x30 + (s32)D_001D9B10_00383760);
+    func_00383718(current);
+    candidate = (u8 *)(view_index * 0x2100 + (s32)D_00222A10_00383760);
+    slot_in_use = (u8 *)(view_index * 0x30 + (s32)D_001D9B10_00383760);
     for (i = 0; i < 48; i++) {
-        if (*q != 0 && p != cur && func_00383508(a, p, cur) != 0) {
-            cur = p;
-            found = 1;
+        if (*slot_in_use != 0 && candidate != current && func_00383508(view_index, candidate, current) != 0) {
+            current = candidate;
+            changed = 1;
         }
-        p += 0xB0;
-        q++;
+        candidate += 0xB0;
+        slot_in_use++;
     }
-    if (found != 0) {
-        func_003831F0(cur, 0);
+    if (changed != 0) {
+        func_003831F0(current, 0);
     }
-    f = (void (*)(u8 *))D_00380F80[*(s16 *)(cur + 0x8C)].d;
-    func_00383128(a, cur);
-    if (f != 0) {
-        f(cur);
+    handler = (void (*)(u8 *))D_00380F80[*(s16 *)(current + 0x8C)].d;
+    func_00383128(view_index, current);
+    if (handler != 0) {
+        handler(current);
     }
-    src = (f32 *)(cur + 0x30);
-    dst = (f32 *)(cur + 0x64);
+    src = (f32 *)(current + 0x30);
+    dst = (f32 *)(current + 0x64);
     dst[0] = src[0];
     dst[1] = src[1];
     dst[2] = src[2];
-    func_00382F00(a);
+    func_00382F00(view_index);
     return -1;
 }
 /* localdecomp:end func_00383760 */
@@ -266,42 +277,44 @@ extern f32 func_0038D288(void *);
 extern f32 func_0038D4A8(f32);
 extern void func_0038DC70(void *, void *, void *, f32);
 extern void func_0038D348(s32 a, s32 b, f32 x);
-void func_003838B0(f32 *out, V_37F228 *a, V_37F228 *b, V_37F228 *c, V_37F228 *d4, V_37F228 *n) {
-    V_37F228 d, p, e, w, r;
-    f32 t, l, ang, h;
+/* Expresses the offset from b to a as angles: out[0] is the yaw from forward c around up n
+   (signed using d4), out[1] the pitch above that heading, and out[2] the distance. */
+void func_003838B0(f32 *out, V_37F228 *target, V_37F228 *origin, V_37F228 *forward, V_37F228 *side, V_37F228 *up) {
+    V_37F228 offset, vertical, flat, unit, heading;
+    f32 dot, length, angle, half_pi;
     {
         Q_37F228 x, y;
-        __asm__("lqc2 %0, %1" : "=j"(y) : "m"(*b));
-        __asm__("lqc2 %0, %1" : "=j"(x) : "m"(*a));
+        __asm__("lqc2 %0, %1" : "=j"(y) : "m"(*origin));
+        __asm__("lqc2 %0, %1" : "=j"(x) : "m"(*target));
         __asm__("vsub.xyz %0, %0, %1" : "+j"(x) : "j"(y));
-        __asm__("sqc2 %1, %0" : "=m"(d) : "j"(x));
+        __asm__("sqc2 %1, %0" : "=m"(offset) : "j"(x));
     }
-    t = func_0038D248(&d, n);
-    func_0038D348((s32)&p, (s32)n, t);
+    dot = func_0038D248(&offset, up);
+    func_0038D348((s32)&vertical, (s32)up, dot);
     {
         Q_37F228 x, y;
-        __asm__("lqc2 %0, %1" : "=j"(x) : "m"(d));
-        __asm__("lqc2 %0, %1" : "=j"(y) : "m"(p));
+        __asm__("lqc2 %0, %1" : "=j"(x) : "m"(offset));
+        __asm__("lqc2 %0, %1" : "=j"(y) : "m"(vertical));
         __asm__("vsub.xyz %0, %0, %1" : "+j"(x) : "j"(y));
-        __asm__("sqc2 %1, %0" : "=m"(e) : "j"(x));
+        __asm__("sqc2 %1, %0" : "=m"(flat) : "j"(x));
     }
-    t = func_0038D248(c, &e);
-    l = func_0038D288(&e);
-    if (l == 0.0f) l = 0.0001f;
-    h = 1.5707964f;
-    ang = h - func_0038D4A8(t / l);
-    func_0038D348((s32)&w, (s32)&e, 1.0f);
-    if (func_0038D248(d4, &w) < 0.0f) ang = -ang;
-    out[0] = ang;
-    func_0038DC70(&r, c, n, ang);
-    t = func_0038D248(&r, &d);
-    l = func_0038D288(&d);
-    if (l == 0.0f) l = 0.0001f;
-    h = h - func_0038D4A8(t / l);
-    func_0038D348((s32)&w, (s32)&d, 1.0f);
-    ang = -h;
-    if (func_0038D248(n, &w) < 0.0f) ang = h;
-    out[1] = ang;
-    out[2] = func_0038D288(&d);
+    dot = func_0038D248(forward, &flat);
+    length = func_0038D288(&flat);
+    if (length == 0.0f) length = 0.0001f;
+    half_pi = 1.5707964f;
+    angle = half_pi - func_0038D4A8(dot / length);
+    func_0038D348((s32)&unit, (s32)&flat, 1.0f);
+    if (func_0038D248(side, &unit) < 0.0f) angle = -angle;
+    out[0] = angle;
+    func_0038DC70(&heading, forward, up, angle);
+    dot = func_0038D248(&heading, &offset);
+    length = func_0038D288(&offset);
+    if (length == 0.0f) length = 0.0001f;
+    half_pi = half_pi - func_0038D4A8(dot / length);
+    func_0038D348((s32)&unit, (s32)&offset, 1.0f);
+    angle = -half_pi;
+    if (func_0038D248(up, &unit) < 0.0f) angle = half_pi;
+    out[1] = angle;
+    out[2] = func_0038D288(&offset);
 }
 /* localdecomp:end func_003838B0 */

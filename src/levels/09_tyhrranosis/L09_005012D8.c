@@ -5,14 +5,14 @@ typedef struct A_4BDA00 { char p0[0x24]; B_4BDA00 *x24; } A_4BDA00;
 typedef struct S_4BDA00 {
     char p0[0x88]; f32 x88;
     char p1[0x118 - 0x8C]; f32 x118;
-    char p2[0x1DC - 0x11C]; s16 x1DC; s16 x1DE;
+    char p2[0x1DC - 0x11C]; s16 hurt_repeat_timer; s16 x1DE;
     char p3[0x338 - 0x1E0]; f32 x338; f32 x33C;
     char p4[0x350 - 0x340]; f32 x350; f32 x354;
     char p5[0x360 - 0x358]; s32 x360;
     char p6[4]; s16 x368;
     char p7[2]; s16 x36C;
     char p8[0x46E - 0x36E]; u8 x46E;
-    char p9[0x1470 - 0x46F]; s16 x1470;
+    char p9[0x1470 - 0x46F]; s16 floor_material;
     char p10[0x1474 - 0x1472]; u8 x1474; u8 x1475; u8 x1476; u8 x1477; u8 x1478; u8 x1479;
     u8 x147A; u8 x147B; u8 x147C; u8 x147D; u8 x147E; u8 x147F;
     char p11[0x25C0 - 0x1480]; A_4BDA00 *x25C0; s32 x25C4;
@@ -38,52 +38,55 @@ extern void func_L01_004DFEA0();
 extern void func_L01_004E7C88();
 extern void func_L09_005164C0();
 
+/* Reacts to the collision material under the hero: clears and then sets the per-material flags,
+   hurts him on material 0x11 for an eighth of maximum health, and changes hero state on other
+   materials (probably bouncy surfaces and water). */
 void func_L09_005012D8(void) {
-    s16 id;
-    u8 sv;
-    id = D_001A4BE0.x1470;
-    sv = D_001A4BE0.x147F;
-    func_0038CBA0(&D_001A4BE0.x1470, 0x10);
-    D_001A4BE0.x147F = sv;
-    D_001A4BE0.x1470 = id;
+    s16 material;
+    u8 saved_flag;
+    material = D_001A4BE0.floor_material;
+    saved_flag = D_001A4BE0.x147F;
+    func_0038CBA0(&D_001A4BE0.floor_material, 0x10);
+    D_001A4BE0.x147F = saved_flag;
+    D_001A4BE0.floor_material = material;
     D_001A4BE0.x25EA = 0;
     D_001A4BE0.x368 = 0;
     if (D_001A4BE0.x25EE != 0) return;
     if (D_001A4BE0.x360 != 0) {
-        if (id == -1) return;
+        if (material == -1) return;
     } else {
-        if (id == -1) return;
+        if (material == -1) return;
     }
-    if (id == 2 || id == 0x11 || id == 0x12) {
+    if (material == 2 || material == 0x11 || material == 0x12) {
         if (D_001A4BE0.x1DE == 0 && (D_001A4BE0.x36C == 0 || D_001A4BE0.x33C < 2.5f)) {
             D_001A4BE0.x1479 = 1;
             if (D_001A4BE0.x25E4 == 0 && D_00142CAD[0] != 0) D_001A4BE0.x368 = 1;
         }
     }
-    if (id == 0x11) {
-        if (D_001A4BE0.x1DC == 0 && D_001A4BE0.x36C == 0 && D_001A4BE0.x25CC != 7) {
+    if (material == 0x11) {
+        if (D_001A4BE0.hurt_repeat_timer == 0 && D_001A4BE0.x36C == 0 && D_001A4BE0.x25CC != 7) {
             func_L01_004DFEA0(D_00142668[0] / 8);
-            D_001A4BE0.x1DC = 0x4B;
+            D_001A4BE0.hurt_repeat_timer = 0x4B;
             func_L09_005164C0(0xB1, 1);
         }
     }
-    if (id == 0xE) {
+    if (material == 0xE) {
         D_001A4BE0.x1476 = 1;
         D_001A4BE0.x2848 = 0.2f;
         D_001A4BE0.x350 = D_001A4BE0.x338 + 0.2f;
     }
-    if (id == 0) {
+    if (material == 0) {
         f32 d = D_001A4BE0.x350 - D_001A4BE0.x338;
         D_001A4BE0.x2848 = d;
         if (d < 0.85f && 0.25f < d) D_001A4BE0.x25EA = 1;
         D_001A4BE0.x1476 = 1;
     }
-    if (id == 3) D_001A4BE0.x1478 = 1;
-    if (id == 0xB) D_001A4BE0.x147D = 1;
-    if (id == 7) D_001A4BE0.x1474 = 1;
-    if (id == 0xD) D_001A4BE0.x147E = 1;
-    if (id == 8 || id == 0x12) D_001A4BE0.x147C = 1;
-    if (id == 0xC) D_001A4BE0.x147C = 1;
+    if (material == 3) D_001A4BE0.x1478 = 1;
+    if (material == 0xB) D_001A4BE0.x147D = 1;
+    if (material == 7) D_001A4BE0.x1474 = 1;
+    if (material == 0xD) D_001A4BE0.x147E = 1;
+    if (material == 8 || material == 0x12) D_001A4BE0.x147C = 1;
+    if (material == 0xC) D_001A4BE0.x147C = 1;
     if (D_001A4BE0.x25E4 == 1) {
         if (D_001A4BE0.x147E != 0 && D_001A4BE0.x25C4 != 0x50) {
             f32 a = D_001A4BE0.x88; f32 b = D_001A4BE0.x350;

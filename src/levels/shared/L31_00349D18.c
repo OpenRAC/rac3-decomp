@@ -33,19 +33,21 @@ extern f32 func_003C4088(f32, f32, f32);
 extern f32 func_0038DB48(f32);
 extern f32 func_0038D0B0(f32);
 
-void func_L31_00349D18(Obj_00349D18 *o, f32 *out1, f32 *out2, f32 t) {
-    Vec_00349D18 *p;
-    f32 g;
-    f32 s;
-    f32 r;
-    p = o->w68;
-    out1[0] = func_003C4088(p->f10, p->f0, t);
-    s = func_003C4088(p->f18, p->f8, t);
-    out1[2] = s;
-    s = s + p->f24 * 4.0f * t * (1.0f - t);
-    g = D_L31_001DD0EC * t;
-    out1[2] = s;
-    r = func_0038DB48(g);
-    out2[0] = D_L31_001DD0E8 * func_0038D0B0(r);
+/* Computes the point at progress t on the hazard's arc: x and z are interpolated from start to
+   target with a parabolic rise, and the first angle of out2 swings with t. */
+void func_L31_00349D18(Obj_00349D18 *moby, f32 *pos, f32 *rotation, f32 t) {
+    Vec_00349D18 *arc;
+    f32 swing;
+    f32 z;
+    f32 wrapped;
+    arc = moby->w68;
+    pos[0] = func_003C4088(arc->f10, arc->f0, t);
+    z = func_003C4088(arc->f18, arc->f8, t);
+    pos[2] = z;
+    z = z + arc->f24 * 4.0f * t * (1.0f - t);
+    swing = D_L31_001DD0EC * t;
+    pos[2] = z;
+    wrapped = func_0038DB48(swing);
+    rotation[0] = D_L31_001DD0E8 * func_0038D0B0(wrapped);
 }
 /* localdecomp:end func_L31_00349D18 */

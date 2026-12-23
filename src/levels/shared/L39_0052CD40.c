@@ -11,14 +11,14 @@ extern void func_00382810(s32, s32, s32, f32, f32, f32, f32);
 
 typedef struct Aux_0052CD40 {
     u8 pad0[0x1A4];
-    u32 w1A4;
+    u32 pressed_buttons;
 } Aux_0052CD40;
 
 typedef struct Sub2_0052CD40 {
     u8 pad0[0x1A14];
-    u8 b1A14;
+    u8 is_local;
     u8 pad1A15[0x24C9 - 0x1A15];
-    u8 b24C9;
+    u8 player_index;
     u8 pad24CA[0x2534 - 0x24CA];
     Aux_0052CD40 *p2534;
     u8 pad2538[0x2544 - 0x2538];
@@ -32,7 +32,7 @@ typedef struct Sub1_0052CD40 {
 
 typedef struct Obj_0052CD40 {
     u8 pad0[0x1F0];
-    s32 w1F0;
+    s32 zoomed;
     u8 pad1F4[4];
     Sub1_0052CD40 *p1F8;
     u8 pad1FC[4];
@@ -64,22 +64,24 @@ extern void func_00382810(s32, s32, s32, f32, f32, f32, f32);
 extern void func_L39_00595C18(void *, void *, void *, void *, void *, s32, f32);
 extern void func_L39_00596E58(void *, s32);
 
-void func_L39_0052CD40(Self_0052CD40 *self) {
-    Obj_0052CD40 *o = self->p68;
-    Sub2_0052CD40 *m = o->p1F8->p2D8;
-    u8 b = D_001A5810.bA4[m->w2544];
-    vu0_v4 v;
+/* Drives the vehicle camera from the driver's pad and, for a local driver, applies it and sets
+   the field of view. A press of pad bit 4 toggles between the two field-of-view angles. */
+void func_L39_0052CD40(Self_0052CD40 *moby) {
+    Obj_0052CD40 *pvars = moby->p68;
+    Sub2_0052CD40 *driver = pvars->p1F8->p2D8;
+    u8 camera_option = D_001A5810.bA4[driver->w2544];
+    vu0_v4 camera_target;
 
-    if (m != 0 && (m->p2534->w1A4 & 4) != 0) {
-        o->w1F0 ^= 1;
+    if (driver != 0 && (driver->p2534->pressed_buttons & 4) != 0) {
+        pvars->zoomed ^= 1;
     }
-    func_0038D000(&v, D_L39_0024AAB0, self->bC0);
-    vec_add_ba(&v, &v, &self->v10);
-    func_L39_00595C18(o->b200, m->p2534, &v, D_L39_00242930, &v, b, 1.0f);
-    if (m->b1A14 != 0) {
-        s32 c = o->p1F8->p2D8->b24C9;
-        func_L39_00596E58(o->b200, c);
-        func_00382810(c, 0, 0, D_L39_0024AAD8[o->w1F0] * 0.017453292f, 0.005f, 0.2f, 0.0f);
+    func_0038D000(&camera_target, D_L39_0024AAB0, moby->bC0);
+    vec_add_ba(&camera_target, &camera_target, &moby->v10);
+    func_L39_00595C18(pvars->b200, driver->p2534, &camera_target, D_L39_00242930, &camera_target, camera_option, 1.0f);
+    if (driver->is_local != 0) {
+        s32 player_index = pvars->p1F8->p2D8->player_index;
+        func_L39_00596E58(pvars->b200, player_index);
+        func_00382810(player_index, 0, 0, D_L39_0024AAD8[pvars->zoomed] * 0.017453292f, 0.005f, 0.2f, 0.0f);
     }
 }
 /* localdecomp:end func_L39_0052CD40 */

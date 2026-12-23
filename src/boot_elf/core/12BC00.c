@@ -135,23 +135,24 @@ extern s32 D_00140B00_0012BC00[];
 extern u8 D_00141480_0012BC00[];
 extern s32 D_0013F92C_0012BC00[];
 
+/* Returns the CD/DVD drive's last error code, or -1 if the request could not be sent. */
 s32 func_0012BC00(void) {
-    s32 r;
-    s32 *rb;
-    s32 v;
+    s32 result;
+    s32 *recv_buf;
+    s32 error;
 
     if (func_0012B1A8(3) == 0) {
         return -1;
     }
-    rb = (s32 *)D_00140B00_0012BC00;
-    r = func_00122810(D_00141480_0012BC00, 4, 0, 0, 0, rb, 4, 0, 0);
-    if (r < 0) {
+    recv_buf = (s32 *)D_00140B00_0012BC00;
+    result = func_00122810(D_00141480_0012BC00, 4, 0, 0, 0, recv_buf, 4, 0, 0);
+    if (result < 0) {
         func_0011EE40(D_0013F92C_0012BC00[0]);
         return -1;
     }
-    v = *(s32 *)((u32)rb | 0x20000000);
+    error = *(s32 *)((u32)recv_buf | 0x20000000);
     func_0011EE40(D_0013F92C_0012BC00[0]);
-    return v;
+    return error;
 }
 /* localdecomp:end func_0012BC00 */
 
@@ -161,9 +162,11 @@ extern u8 D_00141480[];
 extern int D_00140B00_0012BC98[];
 extern int func_0012B1A8(int n);
 
+/* Sends the CD/DVD break command, which probably aborts the command in progress. Returns the
+   drive's result, or 0 if the request could not be sent. */
 int func_0012BC98(void)
 {
-    int r;
+    int result;
 
     if (func_0012B1A8(0x1E) == 0) {
         return 0;
@@ -175,9 +178,9 @@ int func_0012BC98(void)
         return 0;
     }
     D_0013F960 = 0;
-    r = *(int *)((u32)D_00140B00_0012BC98 | 0x20000000);
+    result = *(int *)((u32)D_00140B00_0012BC98 | 0x20000000);
     func_0011EE40(D_0013F92C);
-    return r;
+    return result;
 }
 /* localdecomp:end func_0012BC98 */
 
@@ -194,22 +197,24 @@ extern void func_00121F38(void *, s32);
 extern s32 func_00122810();
 extern s32 func_0011EE40(s32);
 
-s32 func_0012BD50(s32 arg)
+/* Tells the CD/DVD driver which media type to expect. The command number and transfer sizes come
+   from D_001414A8, D_001414AC and D_001414B0. Returns the driver's result, or 0 on failure. */
+s32 func_0012BD50(s32 media_type)
 {
-    s32 *buf = &D_00140F40;
-    s32 r;
+    s32 *send_buf = &D_00140F40;
+    s32 result;
 
     if (func_0012B1A8(0x22) == 0) {
         return 0;
     }
-    *buf = arg;
-    func_00121F38(buf, 4);
-    if (func_00122810(D_00141480, D_001414A8, 0, buf, D_001414AC, D_00140B00, D_001414B0, 0, 0) < 0) {
+    *send_buf = media_type;
+    func_00121F38(send_buf, 4);
+    if (func_00122810(D_00141480, D_001414A8, 0, send_buf, D_001414AC, D_00140B00, D_001414B0, 0, 0) < 0) {
         func_0011EE40(D_0013F92C_0012BD50);
         return 0;
     }
-    r = *(s32 *)((u32)D_00140B00 | 0x20000000);
+    result = *(s32 *)((u32)D_00140B00 | 0x20000000);
     func_0011EE40(D_0013F92C_0012BD50);
-    return r;
+    return result;
 }
 /* localdecomp:end func_0012BD50 */

@@ -236,17 +236,17 @@ extern void func_00132A98();
 /* localdecomp:start func_00132AD8 */
 typedef struct {
     u8 pad[0x1C];
-    s32 x1C;
+    s32 no_residual;
     u8 pad20[0x120];
 } Pic_132AD8;
 
 typedef struct {
     u8 pad[0x160];
-    s32 x160;
+    s32 picture_coding_type;
     u8 pad164[0x20];
-    s32 x184;
+    s32 picture_structure;
     u8 pad188[0x38];
-    s32 x1C0;
+    s32 reset_dc;
     u8 pad1C4[0x4FC];
     Pic_132AD8 pics[1];
 } Dec_132AD8;
@@ -262,32 +262,35 @@ typedef struct {
 extern char D_00151D70[];
 extern s32 func_0013A0F8();
 
-s32 func_00132AD8(Dec_132AD8 *d, Rect_132AD8 *r, s32 *a, s32 *b, s32 *flags) {
-    s32 ret;
-    s32 t;
+/* Sets up a skipped macroblock: no residual, zero forward vectors in P pictures, and frame or
+   same-parity field prediction. Returns 0 with an error report if this is an I picture,
+   otherwise 1. */
+s32 func_00132AD8(Dec_132AD8 *dec, Rect_132AD8 *pmv, s32 *motion_type, s32 *field_select, s32 *mb_type) {
+    s32 result;
+    s32 bottom_field;
 
-    ret = 1;
-    d->pics[*(s32 *)((u8 *)d + 0x820)].x1C = 1;
-    d->x1C0 = 1;
-    if (d->x160 == 2) {
-        r->x14 = 0;
-        r->x10 = 0;
-        r->x4 = 0;
-        r->x0 = 0;
+    result = 1;
+    dec->pics[*(s32 *)((u8 *)dec + 0x820)].no_residual = 1;
+    dec->reset_dc = 1;
+    if (dec->picture_coding_type == 2) {
+        pmv->x14 = 0;
+        pmv->x10 = 0;
+        pmv->x4 = 0;
+        pmv->x0 = 0;
     }
-    if (d->x184 == 3) {
-        *a = 2;
+    if (dec->picture_structure == 3) {
+        *motion_type = 2;
     } else {
-        *a = 1;
-        t = d->x184 == 2;
-        b[1] = t;
-        b[0] = t;
+        *motion_type = 1;
+        bottom_field = dec->picture_structure == 2;
+        field_select[1] = bottom_field;
+        field_select[0] = bottom_field;
     }
-    if (d->x160 == 1) {
-        func_0013A0F8(d, D_00151D70);
-        ret = 0;
+    if (dec->picture_coding_type == 1) {
+        func_0013A0F8(dec, D_00151D70);
+        result = 0;
     }
-    *flags &= ~1;
-    return ret;
+    *mb_type &= ~1;
+    return result;
 }
 /* localdecomp:end func_00132AD8 */

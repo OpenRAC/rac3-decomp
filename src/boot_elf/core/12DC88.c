@@ -278,6 +278,8 @@ extern int func_00121760();
 /* localdecomp:start func_0012DC88 */
 extern s32 D_00141540;
 extern void func_0011EE50(s32);
+/* Completion callback for memory card requests: signals the semaphore that func_0012E2E0 polls
+   or waits on. */
 void func_0012DC88(void) {
     func_0011EE50(D_00141540);
 }

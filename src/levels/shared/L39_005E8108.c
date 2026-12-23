@@ -3,18 +3,18 @@
 /* localdecomp:start func_L39_005E8108 */
 typedef struct O_005E8108 {
     u8 pad0[0x10];
-    s32 f10;
-    s32 f14;
-    s32 f18;
+    s32 visible_rows;
+    s32 column_count;
+    s32 gui_slot;
     s32 f1C;
-    f32 a20[4];
+    f32 column_x[4];
     u8 pad30[0x20];
-    f32 f50;
-    f32 f54;
+    f32 top_y;
+    f32 row_height;
     u8 pad58[0x44];
     s32 f9C;
     u8 padA0[0xC];
-    f32 fAC;
+    f32 text_scale;
 } O_005E8108;
 
 extern s32 func_003B9E90(u8 *);
@@ -31,11 +31,14 @@ extern s32 func_003E7AC8(s32, s32);
 extern s32 func_003E9138(s32, s32, s32, f32, f32, f32, f32);
 extern s32 func_003E8348(s32, s32);
 
-void func_L39_005E8108(O_005E8108 *o) {
-    s32 i;
-    s32 j;
+/* Creates a list widget's GUI elements: the root and highlight containers, one container per
+   column, a shadowed text element for each column and visible row plus two spare rows for
+   scrolling, and the highlight sprite; then puts the root in the list's GUI slot. */
+void func_L39_005E8108(O_005E8108 *list) {
+    s32 column;
+    s32 row;
 
-    func_003B9E90((u8 *)o);
+    func_003B9E90((u8 *)list);
     func_L01_00484A80_005E8108(0x4F00A8);
     func_L01_00517538(0x4F00A8, 0.5f, 0.5f);
     func_003E8E18_005E8108(0x4F00A8, 1);
@@ -43,21 +46,21 @@ void func_L39_005E8108(O_005E8108 *o) {
     func_L01_00484A80_005E8108(0x4F00AE);
     func_003E8630(0x4F00A8, 0x4F00AE);
     func_L01_00516AA0(0x4F00AE, 0x2000, 1);
-    for (i = 0; i < o->f14; i++) {
-        func_L01_00484A80_005E8108(func_L01_00498938((s32)o, i));
-        func_003E8630(0x4F00A8, func_L01_00498938((s32)o, i));
-        for (j = 0; j < o->f10 + 2; j++) {
-            func_003E8FE8(func_003B9E50(o, i, j), func_L39_005E7FF8(o, i, j), 0x8066CCFF, o->a20[i],
-                          o->f50 + (f32)j * o->f54, o->fAC, o->fAC);
-            func_L01_00516AA0(func_003B9E50(o, i, j), 0x2000, 1);
-            func_003E7AC8(func_003B9E50(o, i, j), 1);
-            func_003E8630(func_L01_00498938((s32)o, i), func_003B9E50(o, i, j));
+    for (column = 0; column < list->column_count; column++) {
+        func_L01_00484A80_005E8108(func_L01_00498938((s32)list, column));
+        func_003E8630(0x4F00A8, func_L01_00498938((s32)list, column));
+        for (row = 0; row < list->visible_rows + 2; row++) {
+            func_003E8FE8(func_003B9E50(list, column, row), func_L39_005E7FF8(list, column, row), 0x8066CCFF, list->column_x[column],
+                          list->top_y + (f32)row * list->row_height, list->text_scale, list->text_scale);
+            func_L01_00516AA0(func_003B9E50(list, column, row), 0x2000, 1);
+            func_003E7AC8(func_003B9E50(list, column, row), 1);
+            func_003E8630(func_L01_00498938((s32)list, column), func_003B9E50(list, column, row));
         }
     }
-    o->f9C = 0;
+    list->f9C = 0;
     func_003E9138(0x4F00AF, 0x706EC8FF, 0, 0.5f, 0.5f, 1.0f, 0.1f);
     func_003E8630(0x4F00AE, 0x4F00AF);
     func_L01_00516AA0(0x4F00AF, 0x2000, 1);
-    func_003E8348(o->f18, 0x4F00A8);
+    func_003E8348(list->gui_slot, 0x4F00A8);
 }
 /* localdecomp:end func_L39_005E8108 */

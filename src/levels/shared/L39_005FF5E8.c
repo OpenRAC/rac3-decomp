@@ -17,10 +17,12 @@ extern s32 D_L39_0024CB84;
 __asm__(".extern D_L39_0024CB84, 4");
 extern u8 *func_L01_00303D30(void *, s32);
 extern void func_L01_004CB068(void);
+/* Clears the pools of the projectile effects, spawns their helper moby hidden from update and
+   collects the class 0x135F mobys. */
 void func_L39_005FF5E8(void) {
     f32 v[4];
     s32 i;
-    u8 *r;
+    u8 *moby;
     s32 m;
     T50 *p;
     for (i = 0; i < 64; i++) {
@@ -39,10 +41,10 @@ void func_L39_005FF5E8(void) {
     v[1] = 5.0f;
     v[2] = 5.0f;
     v[3] = 1.0f;
-    r = func_L01_00303D30(v, 0);
-    D_L39_0024CB78 = r;
-    *(s32 *)(r + 0x98) = 0;
-    *(u16 *)(r + 0x34) |= 2;
+    moby = func_L01_00303D30(v, 0);
+    D_L39_0024CB78 = moby;
+    *(s32 *)(moby + 0x98) = 0;
+    *(u16 *)(moby + 0x34) |= 2;
     D_L39_0024CB80 = 0;
     D_L39_0024CB84 = 0;
     func_L01_004CB068();

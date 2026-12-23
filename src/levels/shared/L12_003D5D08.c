@@ -63,82 +63,84 @@ extern f32 func_0038D0B0(f32);
 extern s32 func_00382498(s32, s32);
 extern u8 *func_L01_004713C8(void *, void *, s32, u32, s32, s32, s32, f32, f32, f32, s32);
 
-void func_L12_003D5D08(void *o, void *unused) {
-    u8 *self = o;
+/* Spawns the three bursts of explosion sprites around the rocket, thrown in a fan toward the
+   camera; how many of each comes from the level's tuning values. */
+void func_L12_003D5D08(void *moby_ptr, void *unused) {
+    u8 *moby = moby_ptr;
     V_003D5D08 pos;
     V_003D5D08 vel;
-    E_003D63D8 *p;
-    f32 ang;
-    f32 a;
-    f32 s;
-    f32 t;
-    s32 n;
+    E_003D63D8 *camera;
+    f32 camera_yaw;
+    f32 yaw;
+    f32 size;
+    f32 speed;
+    s32 spin;
     s32 i;
     s32 j;
     s32 life;
-    u8 *q;
+    u8 *particle;
 
-    p = &D_L12_001E2780[D_001D52F0];
-    ang = func_0038D160(p->x - *(f32 *)(self + 0x10), p->y - *(f32 *)(self + 0x14));
+    camera = &D_L12_001E2780[D_001D52F0];
+    camera_yaw = func_0038D160(camera->x - *(f32 *)(moby + 0x10), camera->y - *(f32 *)(moby + 0x14));
     for (i = 0; i < D_L12_001DEFB4; i++) {
         u8 *g = D_L12_00220DD8.p0;
-        n = func_L01_00443A18(2.0f, 5.0f);
-        pos.x = *(f32 *)(self + 0x10) + func_L12_003D5A20() * 0.1f * 1.75f;
-        pos.y = *(f32 *)(self + 0x14) + func_L12_003D5A20() * 0.1f * 1.75f;
-        pos.z = *(f32 *)(self + 0x18) + func_L12_003D5A20() * 0.1f * 1.75f * 0.25f;
-        s = func_003824E0(0.6f, 1.0f) * 1.75f;
-        t = func_003824E0(9.0f, 12.0f) * 1.75f;
-        a = func_0038DAB8(ang, func_L01_00443A18(0.0f, 1.3962634f));
-        t *= 0.020000001f;
-        vel.x = func_0038D098(a) * t;
-        vel.y = func_0038D0B0(a) * t;
+        spin = func_L01_00443A18(2.0f, 5.0f);
+        pos.x = *(f32 *)(moby + 0x10) + func_L12_003D5A20() * 0.1f * 1.75f;
+        pos.y = *(f32 *)(moby + 0x14) + func_L12_003D5A20() * 0.1f * 1.75f;
+        pos.z = *(f32 *)(moby + 0x18) + func_L12_003D5A20() * 0.1f * 1.75f * 0.25f;
+        size = func_003824E0(0.6f, 1.0f) * 1.75f;
+        speed = func_003824E0(9.0f, 12.0f) * 1.75f;
+        yaw = func_0038DAB8(camera_yaw, func_L01_00443A18(0.0f, 1.3962634f));
+        speed *= 0.020000001f;
+        vel.x = func_0038D098(yaw) * speed;
+        vel.y = func_0038D0B0(yaw) * speed;
         vel.z = 0.0f;
-        t = func_003824E0(0.0f, 12.0f) * 1.75f;
-        vel.z = t * 0.020000001f * 0.25f;
-        func_L01_004713C8(&pos, &vel, (func_00382498(30, 50) * 5 + 2) / 6, D_L12_001DEFE4, n, 0x7F, 0x7F,
-                          s * 210000.0f, 3675.0f, 0.00584f, 1);
-        n = -(n * 2);
+        speed = func_003824E0(0.0f, 12.0f) * 1.75f;
+        vel.z = speed * 0.020000001f * 0.25f;
+        func_L01_004713C8(&pos, &vel, (func_00382498(30, 50) * 5 + 2) / 6, D_L12_001DEFE4, spin, 0x7F, 0x7F,
+                          size * 210000.0f, 3675.0f, 0.00584f, 1);
+        spin = -(spin * 2);
         life = (func_00382498(30, 50) * 5 + 2) / 6;
-        s *= 6.0f;
-        q = func_L01_004713C8(&pos, &vel, life, D_L12_001DEFE8, n, 0x30, 0x30,
-                              s * 210000.0f, 7350.0f, 0.00584f, 0);
-        if (q != 0) {
-            q[2] = (*(u8 **)(g + 0xD4))[0];
+        size *= 6.0f;
+        particle = func_L01_004713C8(&pos, &vel, life, D_L12_001DEFE8, spin, 0x30, 0x30,
+                              size * 210000.0f, 7350.0f, 0.00584f, 0);
+        if (particle != 0) {
+            particle[2] = (*(u8 **)(g + 0xD4))[0];
         }
     }
     for (j = 0; j < D_L12_001DEFB8; j++) {
-        n = func_L01_00443A18(2.0f, 5.0f);
-        pos.x = *(f32 *)(self + 0x10) + func_L12_003D5A20() * 0.1f * 1.75f;
-        pos.y = *(f32 *)(self + 0x14) + func_L12_003D5A20() * 0.1f * 1.75f;
-        pos.z = *(f32 *)(self + 0x18) + func_L12_003D5A20() * 0.1f * 1.75f * 0.25f;
-        s = func_003824E0(0.75f, 1.5f) * 1.75f;
-        t = func_003824E0(9.0f, 12.0f) * 1.75f;
-        a = func_0038DAB8(ang, func_L01_00443A18(0.0f, 1.3962634f));
-        t *= 0.020000001f;
-        vel.x = func_0038D098(a) * t;
-        vel.y = func_0038D0B0(a) * t;
+        spin = func_L01_00443A18(2.0f, 5.0f);
+        pos.x = *(f32 *)(moby + 0x10) + func_L12_003D5A20() * 0.1f * 1.75f;
+        pos.y = *(f32 *)(moby + 0x14) + func_L12_003D5A20() * 0.1f * 1.75f;
+        pos.z = *(f32 *)(moby + 0x18) + func_L12_003D5A20() * 0.1f * 1.75f * 0.25f;
+        size = func_003824E0(0.75f, 1.5f) * 1.75f;
+        speed = func_003824E0(9.0f, 12.0f) * 1.75f;
+        yaw = func_0038DAB8(camera_yaw, func_L01_00443A18(0.0f, 1.3962634f));
+        speed *= 0.020000001f;
+        vel.x = func_0038D098(yaw) * speed;
+        vel.y = func_0038D0B0(yaw) * speed;
         vel.z = 0.0f;
-        t = func_003824E0(0.0f, 12.0f) * 1.75f;
-        vel.z = t * 0.020000001f * 0.25f;
-        func_L01_004713C8(&pos, &vel, (func_00382498(30, 50) * 5 + 2) / 6, D_L12_001DEFEC, n, 0x7F, 0x7F,
-                          s * 210000.0f, 3675.0f, 0.00584f, 5);
+        speed = func_003824E0(0.0f, 12.0f) * 1.75f;
+        vel.z = speed * 0.020000001f * 0.25f;
+        func_L01_004713C8(&pos, &vel, (func_00382498(30, 50) * 5 + 2) / 6, D_L12_001DEFEC, spin, 0x7F, 0x7F,
+                          size * 210000.0f, 3675.0f, 0.00584f, 5);
     }
     for (j = 0; j < D_L12_001DEFBC; j++) {
-        n = func_L01_00443A18(2.0f, 5.0f);
-        pos.x = *(f32 *)(self + 0x10) + func_L12_003D5A20() * 0.1f * 1.75f;
-        pos.y = *(f32 *)(self + 0x14) + func_L12_003D5A20() * 0.1f * 1.75f;
-        pos.z = *(f32 *)(self + 0x18) + func_L12_003D5A20() * 0.1f * 1.75f * 0.25f;
-        s = func_003824E0(0.6f, 1.0f) * 1.75f;
-        t = func_003824E0(9.0f, 12.0f) * 1.75f;
-        a = func_0038DAB8(ang, func_L01_00443A18(0.0f, 1.3962634f));
-        t *= 0.020000001f;
-        vel.x = func_0038D098(a) * t;
-        vel.y = func_0038D0B0(a) * t;
+        spin = func_L01_00443A18(2.0f, 5.0f);
+        pos.x = *(f32 *)(moby + 0x10) + func_L12_003D5A20() * 0.1f * 1.75f;
+        pos.y = *(f32 *)(moby + 0x14) + func_L12_003D5A20() * 0.1f * 1.75f;
+        pos.z = *(f32 *)(moby + 0x18) + func_L12_003D5A20() * 0.1f * 1.75f * 0.25f;
+        size = func_003824E0(0.6f, 1.0f) * 1.75f;
+        speed = func_003824E0(9.0f, 12.0f) * 1.75f;
+        yaw = func_0038DAB8(camera_yaw, func_L01_00443A18(0.0f, 1.3962634f));
+        speed *= 0.020000001f;
+        vel.x = func_0038D098(yaw) * speed;
+        vel.y = func_0038D0B0(yaw) * speed;
         vel.z = 0.0f;
-        t = func_003824E0(0.0f, 12.0f) * 1.75f;
-        vel.z = t * 0.020000001f * 0.25f;
-        func_L01_004713C8(&pos, &vel, (func_00382498(30, 50) * 5 + 2) / 6, D_L12_001DEFF0, n, 0x7F, 0x7F,
-                          s * 210000.0f, 3675.0f, 0.00584f, 3);
+        speed = func_003824E0(0.0f, 12.0f) * 1.75f;
+        vel.z = speed * 0.020000001f * 0.25f;
+        func_L01_004713C8(&pos, &vel, (func_00382498(30, 50) * 5 + 2) / 6, D_L12_001DEFF0, spin, 0x7F, 0x7F,
+                          size * 210000.0f, 3675.0f, 0.00584f, 3);
     }
 }
 /* localdecomp:end func_L12_003D5D08 */
@@ -188,40 +190,43 @@ extern s32 func_L01_003FB640(void *, f32, s32, void *);
 extern void func_L01_00404A10(void *, void *);
 extern void func_L12_003D6C70(u8 *);
 
-void func_L12_003D63D8(u8 *m, u8 *v) {
+/* Runs the explosion after impact, one effect on each of particular frames of the countdown at
+   pvars +0x24 (glares, smoke with debris, and two rings of sprites), queues the flash draw, and
+   deletes the moby when the countdown ends. */
+void func_L12_003D63D8(u8 *moby, u8 *pvars) {
     vu0_v4 a;
     vu0_v4 b;
     vu0_v4 c;
     vu0_v4 d;
     vu0_v4 g;
-    f32 yaw;
+    f32 camera_yaw;
     f32 ang;
     s32 i1, i2, i3, i4, i5;
     u8 *p1, *p2, *p3, *p4;
 
-    if (func_0038CAD0(v + 0x24) == 0) {
+    if (func_0038CAD0(pvars + 0x24) == 0) {
     {
         E_003D63D8 *e = &D_L12_001E2780[D_001D52F0];
-        yaw = func_0038D160(e->x - *(f32 *)(m + 0x10), e->y - *(f32 *)(m + 0x14));
+        camera_yaw = func_0038D160(e->x - *(f32 *)(moby + 0x10), e->y - *(f32 *)(moby + 0x14));
     }
-    if (*(s32 *)(v + 0x24) == 0x3A) {
+    if (*(s32 *)(pvars + 0x24) == 0x3A) {
         for (i1 = 0; i1 < D_L12_001DEFC4; i1++) {
             func_00382580(&a, 0.52500004f, 0.70000005f);
             a.z *= 0.25f;
-            func_L01_00470668(m + 0x10, &a, (func_00382498(0x19, 0x28) * 5 + 2) / 6, 0.00584f);
+            func_L01_00470668(moby + 0x10, &a, (func_00382498(0x19, 0x28) * 5 + 2) / 6, 0.00584f);
         }
     }
-    if (*(s32 *)(v + 0x24) == 0x39) {
+    if (*(s32 *)(pvars + 0x24) == 0x39) {
         s32 sign = 1;
         for (i2 = 0; i2 < D_L12_001DEFC0; i2++) {
             f32 sp, pitch, roll;
             sign = -sign;
-            a.x = *(f32 *)(m + 0x10) + func_L12_003D5A20() * 1.75f;
-            a.y = *(f32 *)(m + 0x14) + func_L12_003D5A20() * 1.75f;
-            a.z = *(f32 *)(m + 0x18) + func_L12_003D5A20() * 1.75f * 0.25f;
+            a.x = *(f32 *)(moby + 0x10) + func_L12_003D5A20() * 1.75f;
+            a.y = *(f32 *)(moby + 0x14) + func_L12_003D5A20() * 1.75f;
+            a.z = *(f32 *)(moby + 0x18) + func_L12_003D5A20() * 1.75f * 0.25f;
             sp = func_003824E0(0.020000001f, 0.040000003f) * 1.75f;
             pitch = func_L01_00443A18(0.0f, 1.3962634f);
-            roll = func_0038DAB8(yaw, func_L01_00443A18(0.0f, 1.5707964f));
+            roll = func_0038DAB8(camera_yaw, func_L01_00443A18(0.0f, 1.5707964f));
             func_00382760(&b, sp, roll, pitch);
             b.z *= 0.25f;
             p1 = func_L01_004669B0(&a, 0.0f, 1.0f, 1.01f, 551250.0f, sign, &b, D_L12_001DEFF4, 0);
@@ -238,10 +243,10 @@ void func_L12_003D63D8(u8 *m, u8 *v) {
             }
         }
     }
-    if (*(s32 *)(v + 0x24) == 0x37 && D_L12_001DEFD8 != 0) {
+    if (*(s32 *)(pvars + 0x24) == 0x37 && D_L12_001DEFD8 != 0) {
         ang = func_00382538();
         func_00382580(&a, 1.0f, 1.0f);
-        vec_sub_ba(&b, &D_L12_001E2780[D_001D52F0], m + 0x10);
+        vec_sub_ba(&b, &D_L12_001E2780[D_001D52F0], moby + 0x10);
         func_0038CE90(&c, &b, &a);
         func_0038CF68(&c, &c, 1.0f);
         for (i3 = 0; i3 < 100; i3++) {
@@ -249,7 +254,7 @@ void func_L12_003D63D8(u8 *m, u8 *v) {
             func_0038D890(&d, &c, &a, ang);
             func_0038CF68(&d, &d, 0.52500004f);
             d.z *= 0.25f;
-            p2 = func_L01_004713C8(m + 0x10, &d, (func_00382498(0x14, 0x1B) * 5 + 2) / 6, D_L12_001DEFF8, k, 0x4F, 0, 404250.0f,
+            p2 = func_L01_004713C8(moby + 0x10, &d, (func_00382498(0x14, 0x1B) * 5 + 2) / 6, D_L12_001DEFF8, k, 0x4F, 0, 404250.0f,
                                   441000.03f, 0.0f, 1);
             if (p2 != 0) {
                 p2[2] = *D_L12_00220DD8.p170;
@@ -257,19 +262,19 @@ void func_L12_003D63D8(u8 *m, u8 *v) {
             ang = func_0038DAB8(ang, 0.06346652f);
         }
     }
-    if (*(s32 *)(v + 0x24) == 0x36 && D_L12_001DEFD4 != 0) {
+    if (*(s32 *)(pvars + 0x24) == 0x36 && D_L12_001DEFD4 != 0) {
         ang = func_00382538();
-        if (func_L01_003FB640(m + 0x10, 1.0f, 0x14, (void *)D_001A71A0[0]) != 0) {
+        if (func_L01_003FB640(moby + 0x10, 1.0f, 0x14, (void *)D_001A71A0[0]) != 0) {
             a = D_L12_001EA780[0];
             b = D_L12_001EA780[-2];
         } else {
             func_00382580(&a, 1.0f, 1.0f);
-            b = *(vu0_v4 *)(m + 0x10);
+            b = *(vu0_v4 *)(moby + 0x10);
         }
         func_0038CF68(&a, &a, 0.05f);
         vec_add_ba(&b, &b, &a);
         func_0038CF68(&a, &a, 1.0f);
-        vec_sub_ba(&c, &D_L12_001E2780[D_001D52F0], m + 0x10);
+        vec_sub_ba(&c, &D_L12_001E2780[D_001D52F0], moby + 0x10);
         func_0038CE90(&d, &c, &a);
         func_0038CF68(&d, &d, 1.0f);
         if (D_L12_001DEFFC != 0) {
@@ -302,10 +307,10 @@ void func_L12_003D63D8(u8 *m, u8 *v) {
             }
         }
     }
-    func_0038CAD0(v + 0x34);
-    func_L01_00404A10(func_L12_003D6C70, m);
+    func_0038CAD0(pvars + 0x34);
+    func_L01_00404A10(func_L12_003D6C70, moby);
     } else {
-        func_003C2880(m);
+        func_003C2880(moby);
     }
 }
 /* localdecomp:end func_L12_003D63D8 */
@@ -348,66 +353,68 @@ extern void func_0038CF68(void *, void *, f32);
 extern void func_0038CE90(void *, void *, void *);
 extern void func_003D2DA0(S_3D6C70 *, vu0_v4 *, s32);
 
-void func_L12_003D6C70(u8 *o) {
-    S_3D6C70 s;
-    u8 *d;
+/* Draw callback for the explosion: flashes the whole screen for the first frames when flagged,
+   draws a growing then shrinking glow quad, and a fading camera-facing quad at the blast. */
+void func_L12_003D6C70(u8 *moby) {
+    S_3D6C70 quad;
+    u8 *pvars;
     s32 n;
-    s32 col;
-    f32 f;
+    s32 colour;
+    f32 size;
     f32 k;
 
-    d = *(u8 **)(o + 0x68);
+    pvars = *(u8 **)(moby + 0x68);
     if (D_L12_001DEFCC != 0) {
-        if (0x32 - *(s32 *)(d + 0x24) < 2 && *(s32 *)(d + 0x34) != 0) {
+        if (0x32 - *(s32 *)(pvars + 0x24) < 2 && *(s32 *)(pvars + 0x34) != 0) {
             func_003A9440(0x42, 0x48);
             func_0038AF30(0, D_001CFEC0.h152, 0, D_001CFEC0.h150, (s32)0x80808080);
         }
     }
-    if (*(s32 *)(d + 0x30) != 0) {
-        n = 0x32 - *(s32 *)(d + 0x24);
+    if (*(s32 *)(pvars + 0x30) != 0) {
+        n = 0x32 - *(s32 *)(pvars + 0x24);
         if (n < 10) {
-            f = D_L12_001DF000 + (D_L12_001DF004 - D_L12_001DF000) * ((f32)n / 10.0f);
-            func_L12_003D6FC0(o + 0x10, 0x3B, f, 0.5f);
-        } else if ((u32)(*(s32 *)(d + 0x24) - 0x2E) < 4) {
-            n = *(s32 *)(d + 0x24) - 0x2D;
-            f = D_L12_001DF000 + (D_L12_001DF004 - D_L12_001DF000) * ((f32)n / 10.0f);
-            func_L12_003D6FC0(o + 0x10, 0x3B, f, 0.5f);
+            size = D_L12_001DF000 + (D_L12_001DF004 - D_L12_001DF000) * ((f32)n / 10.0f);
+            func_L12_003D6FC0(moby + 0x10, 0x3B, size, 0.5f);
+        } else if ((u32)(*(s32 *)(pvars + 0x24) - 0x2E) < 4) {
+            n = *(s32 *)(pvars + 0x24) - 0x2D;
+            size = D_L12_001DF000 + (D_L12_001DF004 - D_L12_001DF000) * ((f32)n / 10.0f);
+            func_L12_003D6FC0(moby + 0x10, 0x3B, size, 0.5f);
         }
     }
     if (D_L12_001DEFD0 != 0) {
-        if (*(s32 *)(d + 0x34) != 0) {
-            func_003C5180(o + 0x10, &s.axis, 1);
-            f = (f32)*(s32 *)(d + 0x34);
-            f = f * D_L12_001DF008;
-            func_003D93B0(&s, 0xB, 4, 0x80);
-            col = ((s32)(f * 255.0f) << 24) | 0xFFFFFF;
+        if (*(s32 *)(pvars + 0x34) != 0) {
+            func_003C5180(moby + 0x10, &quad.axis, 1);
+            size = (f32)*(s32 *)(pvars + 0x34);
+            size = size * D_L12_001DF008;
+            func_003D93B0(&quad, 0xB, 4, 0x80);
+            colour = ((s32)(size * 255.0f) << 24) | 0xFFFFFF;
             k = 0.075f;
-            s.x50 = 0;
-            s.x54 = 0;
-            s.x58 = 0;
-            s.x5C = 1.0f;
-            s.x60 = 1.0f;
-            s.c4C = col;
-            s.c48 = col;
-            s.c44 = col;
-            s.c40 = col;
-            s.x64 = 0;
-            s.x68 = 1.0f;
-            s.x6C = 1.0f;
-            vec_sub_ab(&s.r[0], o + 0x10, &D_L12_001E2780[D_001D52F0]);
-            func_0038CF68(&s.r[1], &s.r[0], 0.1f);
-            vec_add_ba(&s.r[2], &D_L12_001E2780[D_001D52F0], &s.r[1]);
-            func_0038CE90(&s.r[3], &s.r[0], &s.axis);
-            func_0038CF68(&s.r[3], &s.r[3], k);
-            func_0038CE90(&s.r[4], &s.r[3], &s.r[0]);
-            func_0038CF68(&s.r[4], &s.r[4], k);
-            vec_add_ab(&s.r[5], &s.r[2], &s.r[4]);
-            vec_add_ab(&s.m[0], &s.r[5], &s.r[3]);
-            vec_sub_ab(&s.m[1], &s.r[5], &s.r[3]);
-            vec_sub_ab(&s.r[5], &s.r[2], &s.r[4]);
-            vec_add_ba(&s.m[2], &s.r[5], &s.r[3]);
-            vec_sub_ab(&s.m[3], &s.r[5], &s.r[3]);
-            func_003D2DA0(&s, 0, 0);
+            quad.x50 = 0;
+            quad.x54 = 0;
+            quad.x58 = 0;
+            quad.x5C = 1.0f;
+            quad.x60 = 1.0f;
+            quad.c4C = colour;
+            quad.c48 = colour;
+            quad.c44 = colour;
+            quad.c40 = colour;
+            quad.x64 = 0;
+            quad.x68 = 1.0f;
+            quad.x6C = 1.0f;
+            vec_sub_ab(&quad.r[0], moby + 0x10, &D_L12_001E2780[D_001D52F0]);
+            func_0038CF68(&quad.r[1], &quad.r[0], 0.1f);
+            vec_add_ba(&quad.r[2], &D_L12_001E2780[D_001D52F0], &quad.r[1]);
+            func_0038CE90(&quad.r[3], &quad.r[0], &quad.axis);
+            func_0038CF68(&quad.r[3], &quad.r[3], k);
+            func_0038CE90(&quad.r[4], &quad.r[3], &quad.r[0]);
+            func_0038CF68(&quad.r[4], &quad.r[4], k);
+            vec_add_ab(&quad.r[5], &quad.r[2], &quad.r[4]);
+            vec_add_ab(&quad.m[0], &quad.r[5], &quad.r[3]);
+            vec_sub_ab(&quad.m[1], &quad.r[5], &quad.r[3]);
+            vec_sub_ab(&quad.r[5], &quad.r[2], &quad.r[4]);
+            vec_add_ba(&quad.m[2], &quad.r[5], &quad.r[3]);
+            vec_sub_ab(&quad.m[3], &quad.r[5], &quad.r[3]);
+            func_003D2DA0(&quad, 0, 0);
         }
     }
 }
@@ -432,17 +439,19 @@ extern void func_00389478(void *, f32 *, f32 *);
  * and retail sets $a1 the 64-bit way, so the calls cast to that */
 extern void func_003A9440(s32, u32);
 
-void func_L12_003D6FC0(void *p, s32 n, f32 f, f32 g) {
+/* Draws a camera-facing quad of texture n and the given size at p, moved g toward the camera and
+   squashed vertically to a quarter, in two passes with different pixel test settings. */
+void func_L12_003D6FC0(void *pos, s32 texture, f32 size, f32 camera_offset) {
     Q_003D6FC0 q;
-    vu0_v4 m[4];
-    vu0_v4 x;
+    vu0_v4 basis[4];
+    vu0_v4 shift;
     s32 i;
     s32 j;
-    Cam_003D6FC0 *c;
+    Cam_003D6FC0 *camera;
 
-    func_003D93B0(&q, n, 1, 0x80);
+    func_003D93B0(&q, texture, 1, 0x80);
     q.x88 = 0x800000004A;
-    m[3] = *(vu0_v4 *)p;
+    basis[3] = *(vu0_v4 *)pos;
     q.col[3] = 0x80808080;
     q.col[2] = 0x80808080;
     q.col[1] = 0x80808080;
@@ -455,20 +464,20 @@ void func_L12_003D6FC0(void *p, s32 n, f32 f, f32 g) {
     q.uv[2].v = 0.0f;
     q.uv[3].u = 1.0f;
     q.uv[3].v = 1.0f;
-    vec_sub_ba(&m[0], &D_L12_001E2780[D_001D52F0], &m[3]);
-    func_0038CF68(&m[0], &m[0], 1.0f);
-    c = &((Cam_003D6FC0 *)D_L12_001E2780)[D_001D52F0];
-    func_0038CE90(&m[1], &m[0], &c->up);
-    func_0038CF68(&m[1], &m[1], 1.0f);
-    func_0038CE90(&m[2], &m[1], &m[0]);
-    m[0].z *= 0.25f;
-    m[1].z *= 0.25f;
-    m[2].z *= 0.25f;
-    func_0038CE20(&x, &m[0], g);
-    vec_add_ab(&m[3], &m[3], &x);
+    vec_sub_ba(&basis[0], &D_L12_001E2780[D_001D52F0], &basis[3]);
+    func_0038CF68(&basis[0], &basis[0], 1.0f);
+    camera = &((Cam_003D6FC0 *)D_L12_001E2780)[D_001D52F0];
+    func_0038CE90(&basis[1], &basis[0], &camera->up);
+    func_0038CF68(&basis[1], &basis[1], 1.0f);
+    func_0038CE90(&basis[2], &basis[1], &basis[0]);
+    basis[0].z *= 0.25f;
+    basis[1].z *= 0.25f;
+    basis[2].z *= 0.25f;
+    func_0038CE20(&shift, &basis[0], camera_offset);
+    vec_add_ab(&basis[3], &basis[3], &shift);
     for (i = 0; i < 4; i++) {
-        func_0038CE20(&q.v[i], &D_L12_001D7B50[i], f);
-        func_0038D028(&q.v[i], &q.v[i], m);
+        func_0038CE20(&q.v[i], &D_L12_001D7B50[i], size);
+        func_0038D028(&q.v[i], &q.v[i], basis);
     }
     ((void (*)(s32, unsigned long))func_003A9440)(0x47, 0x31001);
     func_003D2DA0((void *)&q, 0, 0);

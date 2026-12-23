@@ -131,32 +131,36 @@ extern s32 func_00132970_001349F8(S_1349F8 *, s32);
 extern u32 func_00132888_001349F8(S_1349F8 *, s32);
 extern u8 D_00151FB8[];
 
-static __inline__ void next_1349F8(S_1349F8 *p) {
-    func_00134D68_001349F8(p);
-    while (func_00132970_001349F8(p, 0x18) != 1) {
-        if (p->x878 != 0) {
+/* Moves to the next start code: byte aligns, then skips bytes until the next 24 bits are 1,
+   unless decoding is aborted. */
+static __inline__ void next_1349F8(S_1349F8 *dec) {
+    func_00134D68_001349F8(dec);
+    while (func_00132970_001349F8(dec, 0x18) != 1) {
+        if (dec->x878 != 0) {
             break;
         }
-        func_00134C00_001349F8(p, 8);
+        func_00134C00_001349F8(dec, 8);
     }
 }
 
-void func_001349F8(S_1349F8 *p) {
-    T_1349F8 tbl = *(T_1349F8 *)D_00151FB8;
-    s32 c;
+/* Consumes the extension and user data sections that follow a header, passing each extension to
+   the handler chosen by its 4-bit identifier and ignoring user data. */
+void func_001349F8(S_1349F8 *dec) {
+    T_1349F8 handlers = *(T_1349F8 *)D_00151FB8;
+    s32 code;
 
-    next_1349F8(p);
-    while ((c = func_00132970_001349F8(p, 0x20)) == 0x1B5 || c == 0x1B2) {
-        if (c == 0x1B5) {
-            u32 n;
-            func_00134D60_001349F8(p);
-            n = func_00132888_001349F8(p, 4);
-            n = n > 10 ? 0 : n;
-            tbl.f[n](p);
-            next_1349F8(p);
+    next_1349F8(dec);
+    while ((code = func_00132970_001349F8(dec, 0x20)) == 0x1B5 || code == 0x1B2) {
+        if (code == 0x1B5) {
+            u32 extension_id;
+            func_00134D60_001349F8(dec);
+            extension_id = func_00132888_001349F8(dec, 4);
+            extension_id = extension_id > 10 ? 0 : extension_id;
+            handlers.f[extension_id](dec);
+            next_1349F8(dec);
         } else {
-            func_00134D60_001349F8(p);
-            next_1349F8(p);
+            func_00134D60_001349F8(dec);
+            next_1349F8(dec);
         }
     }
 }

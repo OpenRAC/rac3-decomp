@@ -523,6 +523,8 @@ extern Pd_12F2A0 *func_0012F2A0(s32, s32, Pd_12F2A0 *);
 extern void func_0011F698(void *, void *);
 
 /* localdecomp:start func_0012F5A8 */
+/* Returns the request state (byte 0x71 of the newest pad block) of a port and slot, or 0 if it
+   is not open. */
 s32 func_0012F5A8(s32 port, s32 slot) {
     if (D_15BB90_0012F470[port][slot].open == 0) {
         return 0;

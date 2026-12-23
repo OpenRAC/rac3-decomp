@@ -32,6 +32,9 @@ extern void func_003A8F50(void);
 /* localdecomp:start func_003B66F0 */
 /* from boot_elf's func_003B6AA8 (its twin), without its volatile casts */
 extern u8 D_001D5570[8];
+/* Load completion callback used when D_001D5BDC is set: applies the sound settings and starts
+   level 1 for a new game, else sets the saved level as the next one. With card flag 0x40 set it
+   instead restores the game from the card buffer. */
 void func_003B66F0(void) {
     if (func_0039C048()) {
         func_0039C220(D_001D8A9C);
@@ -78,6 +81,9 @@ extern s32 D_001425AC[];
 extern s32 D_00143958[];
 extern s8 D_001D5638_003B67A8;
 extern s32 D_0022CF90[];
+/* Load completion callback used when D_001D5BDC is clear: applies the sound settings, leaves for
+   the loaded level and sets the screen to its closing state. With card flag 0x40 set it instead
+   restores the game from the card buffer. */
 void func_003B67A8(void) {
     if (func_0039C048() != 0) {
         func_0039C220(D_001D8A9C);

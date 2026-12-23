@@ -25,11 +25,11 @@ extern s32 func_L39_004F5D60(void *, void (*)(void));
 /* alg_obj_call_method_10: Checks that the record is an algorithm object (type tag func_L39_00507B18), then calls method +0x10 of the inner object's method table with seven pass-through arguments.
  * Parameters: arg0 the record (inner object at +0x28), a1 to a7 the arguments. Returns the type check error, or the method's result. */
 s32 func_L39_00507878(S_00507878 *rec, s32 a1, s32 a2, s32 a3, s32 a4, s32 a5, s32 a6, s32 a7) {
-    s32 r = func_L39_004F5D60(rec, func_L39_00507B18);
-    if (r == 0) {
-        r = rec->inner->vt->f10(rec->inner, a1, a2, a3, a4, a5, a6, a7);
+    s32 status = func_L39_004F5D60(rec, func_L39_00507B18);
+    if (status == 0) {
+        status = rec->inner->vt->f10(rec->inner, a1, a2, a3, a4, a5, a6, a7);
     }
-    return r;
+    return status;
 }
 /* localdecomp:end func_L39_00507878 */
 
@@ -39,12 +39,12 @@ typedef struct O_00507930 { u8 pad[0xC]; V_00507930 *vt; } O_00507930;
 /* alg_obj_call_method_14: Like alg_obj_call_method_10 but calls method +0x14 of the inner object's method table.
  * Parameters: arg0 the record, arg1 to arg7 the arguments. Returns the type check error, or 0 (the method's result is ignored). */
 s32 func_L39_00507930(void *rec, s32 arg1, s32 arg2, s32 arg3, s32 arg4, s32 arg5, s32 arg6, s32 arg7) {
-    s32 ret;
+    s32 status;
     O_00507930 *obj;
 
-    ret = func_L39_004F5D60(rec, func_L39_00507B18);
-    if (ret != 0) {
-        return ret;
+    status = func_L39_004F5D60(rec, func_L39_00507B18);
+    if (status != 0) {
+        return status;
     }
     obj = *(O_00507930 **)((u8 *)rec + 0x28);
     obj->vt->fn(obj, arg1, arg2, arg3, arg4, arg5, arg6, arg7);
@@ -58,12 +58,12 @@ typedef s32 (*Fn_005079E8)(void *, s32, s32, s32, s32, s32);
 /* alg_obj_call_method_18: Like alg_obj_call_method_10 but calls method +0x18 with five arguments.
  * Parameters: arg0 the record, arg1 to arg5 the arguments. */
 s32 func_L39_005079E8(void *rec, s32 arg1, s32 arg2, s32 arg3, s32 arg4, s32 arg5) {
-    s32 r = func_L39_004F5D60(rec, func_L39_00507B18);
-    if (r == 0) {
+    s32 status = func_L39_004F5D60(rec, func_L39_00507B18);
+    if (status == 0) {
         void *obj = *(void **)((u8 *)rec + 0x28);
-        r = (*(Fn_005079E8 *)((u8 *)(*(void **)((u8 *)obj + 0xC)) + 0x18))(obj, arg1, arg2, arg3, arg4, arg5);
+        status = (*(Fn_005079E8 *)((u8 *)(*(void **)((u8 *)obj + 0xC)) + 0x18))(obj, arg1, arg2, arg3, arg4, arg5);
     }
-    return r;
+    return status;
 }
 /* localdecomp:end func_L39_005079E8 */
 
@@ -74,12 +74,12 @@ typedef s32 (*Fn_00507A80)(void *, s32, s32, s32, s32, s32);
 /* alg_obj_call_method_1c: Like alg_obj_call_method_10 but calls method +0x1C with five arguments.
  * Parameters: arg0 the record, arg1 to arg5 the arguments. */
 s32 func_L39_00507A80(void *rec, s32 arg1, s32 arg2, s32 arg3, s32 arg4, s32 arg5) {
-    s32 r = func_L39_004F5D60(rec, func_L39_00507B18);
-    if (r == 0) {
+    s32 status = func_L39_004F5D60(rec, func_L39_00507B18);
+    if (status == 0) {
         void *obj = *(void **)((u8 *)rec + 0x28);
-        r = (*(Fn_00507A80 *)((u8 *)(*(void **)((u8 *)obj + 0xC)) + 0x1C))(obj, arg1, arg2, arg3, arg4, arg5);
+        status = (*(Fn_00507A80 *)((u8 *)(*(void **)((u8 *)obj + 0xC)) + 0x1C))(obj, arg1, arg2, arg3, arg4, arg5);
     }
-    return r;
+    return status;
 }
 /* localdecomp:end func_L39_00507A80 */
 
@@ -167,26 +167,26 @@ extern u8 D_L39_0046EF40[];
 s32 func_L39_00507D00(void *key, void *ctx, A_00507D00 *info) {
     A_00507D00 *rec;
     B_00507D00 *hook;
-    s32 ret;
+    s32 status;
 
-    ret = func_L39_004F6060(ctx, &rec, 8);
-    if (ret != 0) {
-        return ret;
+    status = func_L39_004F6060(ctx, &rec, 8);
+    if (status != 0) {
+        return status;
     }
-    ret = func_L39_004F60D8(ctx, rec, info->f0, info->f4);
-    if (ret != 0) {
-        return ret;
+    status = func_L39_004F60D8(ctx, rec, info->f0, info->f4);
+    if (status != 0) {
+        return status;
     }
     rec->f4 = info->f4;
-    ret = func_L39_004F6060(ctx, &hook, 8);
-    if (ret != 0) {
-        return ret;
+    status = func_L39_004F6060(ctx, &hook, 8);
+    if (status != 0) {
+        return status;
     }
     hook->f0 = rec;
     hook->f4 = func_L39_005070D0;
-    ret = func_L39_004F5EA0(ctx, D_L39_0046EF40, hook);
-    if (ret != 0) {
-        return ret;
+    status = func_L39_004F5EA0(ctx, D_L39_0046EF40, hook);
+    if (status != 0) {
+        return status;
     }
     return func_L39_004F5EA0(ctx, key, rec);
 }
@@ -225,27 +225,27 @@ extern u8 D_L39_0046EF40[];
 s32 func_L39_00507E28(void *key, void *ctx, A_00507E28 *info) {
     A_00507E28 *rec;
     B_00507E28 *hook;
-    s32 ret;
+    s32 status;
 
-    ret = func_L39_004F6060(ctx, &rec, 12);
-    if (ret != 0) {
-        return ret;
+    status = func_L39_004F6060(ctx, &rec, 12);
+    if (status != 0) {
+        return status;
     }
-    ret = func_L39_004F60D8(ctx, rec, info->f0, info->f4);
-    if (ret != 0) {
-        return ret;
+    status = func_L39_004F60D8(ctx, rec, info->f0, info->f4);
+    if (status != 0) {
+        return status;
     }
     rec->f4 = info->f4;
     rec->f8 = info->f8;
-    ret = func_L39_004F6060(ctx, &hook, 8);
-    if (ret != 0) {
-        return ret;
+    status = func_L39_004F6060(ctx, &hook, 8);
+    if (status != 0) {
+        return status;
     }
     hook->f0 = rec;
     hook->f4 = func_L39_005070D0;
-    ret = func_L39_004F5EA0(ctx, D_L39_0046EF40, hook);
-    if (ret != 0) {
-        return ret;
+    status = func_L39_004F5EA0(ctx, D_L39_0046EF40, hook);
+    if (status != 0) {
+        return status;
     }
     return func_L39_004F5EA0(ctx, key, rec);
 }
@@ -278,30 +278,30 @@ s32 func_L39_004F5EA0(void *, void *, void *);
 
 /* alg_register_length_entry: Finds two entries of the context (keys D_L39_0046EEE0 and D_L39_0046EEF0), allocates a pool record with a copy of the length word of the argument, links it in and adds it as an entry; clears bit 2 of the context flags. Returns 0 or an error code (0x203 when the second entry is missing).
  * Parameters: arg0 the entry key, arg1 the context, arg2 the two-word argument. */
-s32 func_L39_00507F68(void *key, void *ctx, s32 *arg) {
+s32 func_L39_00507F68(void *key, void *ctx, s32 *length_arg) {
     void *first;
     s32 *slot_ptr;
     s32 *rec;
-    s32 r;
+    s32 status;
 
-    r = func_L39_004F5F38(ctx, &first, D_L39_0046EEE0);
-    if (r != 0) {
-        r = func_L39_004F5F38(ctx, &slot_ptr, D_L39_0046EEF0);
-        if (r != 0) {
+    status = func_L39_004F5F38(ctx, &first, D_L39_0046EEE0);
+    if (status != 0) {
+        status = func_L39_004F5F38(ctx, &slot_ptr, D_L39_0046EEF0);
+        if (status != 0) {
             return 0x203;
         }
-        r = func_L39_004F6060(ctx, &rec, 8);
-        if (r == 0) {
-            rec[1] = arg[1];
+        status = func_L39_004F6060(ctx, &rec, 8);
+        if (status == 0) {
+            rec[1] = length_arg[1];
             *slot_ptr = (s32)rec;
-            r = func_L39_004F60D8(ctx, rec, arg[0], rec[1]);
-            if (r == 0) {
+            status = func_L39_004F60D8(ctx, rec, length_arg[0], rec[1]);
+            if (status == 0) {
                 *(s32 *)((u8 *)ctx + 0x2C) &= ~4;
-                r = func_L39_004F5EA0(ctx, key, rec);
+                status = func_L39_004F5EA0(ctx, key, rec);
             }
         }
     }
-    return r;
+    return status;
 }
 /* localdecomp:end func_L39_00507F68 */
 
@@ -334,13 +334,13 @@ S_00508080 *func_L39_0050C878(s32, void *);
 /* alg_make_slot_flagged: Creates a slot object for the context (func_L39_0050C878) and sets its flags word (+0x2C) to 0xF1.
  * Parameters: arg0 unused, arg1 the context. Returns the object, or 0. */
 S_00508080 *func_L39_00508080(void *arg0, u8 *ctx) {
-    S_00508080 *p;
+    S_00508080 *slot;
 
-    p = func_L39_0050C878(0, ctx + 0x14);
-    if (p != 0) {
-        p->unk2C = 0xF1;
+    slot = func_L39_0050C878(0, ctx + 0x14);
+    if (slot != 0) {
+        slot->unk2C = 0xF1;
     }
-    return p;
+    return slot;
 }
 /* localdecomp:end func_L39_00508080 */
 
@@ -354,18 +354,18 @@ typedef struct {
 
 /* alg_call_registered_hook: Calls the hook registered under D_L39_0046EF40 (a function and its data) with the record's object and a user argument. Returns 0x203 when the record lacks flag 8, otherwise the lookup error or the hook's result.
  * Parameters: arg0 unused, arg1 the record, arg2 the argument. */
-s32 func_L39_005080B8(void *arg0, u8 *rec, void *arg) {
+s32 func_L39_005080B8(void *arg0, u8 *rec, void *user_arg) {
     S_005080B8 *hook;
-    s32 ret;
+    s32 status;
 
     if (!(*(s32 *)(rec + 0x2C) & 8)) {
         return 0x203;
     }
-    ret = func_L39_004F5F38(rec, &hook, D_L39_0046EF40);
-    if (ret != 0) {
-        return ret;
+    status = func_L39_004F5F38(rec, &hook, D_L39_0046EF40);
+    if (status != 0) {
+        return status;
     }
-    return hook->f4(*(s32 *)(rec + 0x28), hook->f0, arg);
+    return hook->f4(*(s32 *)(rec + 0x28), hook->f0, user_arg);
 }
 /* localdecomp:end func_L39_005080B8 */
 
@@ -473,8 +473,9 @@ s32 func_L39_00508340(s32 *out, s32 *in) {
 /* localdecomp:start func_L39_00508388 */
 extern void func_L39_00508E58(void **p, void *a0, void *a1, void *a2, void *a3, void *a4, void *a5, void *a6);
 extern void func_L39_005090B8(void *, void *);
-/* alg_reset_and_release: Clears the table at +0x24 of the record (func_L39_00508E58 with zero arguments), then releases the record with func_L39_005090B8.
- * Parameters: a0 the record, a1 passed on. */
+/* Puts the default big number operations back into the table at +0x24 of the record
+   (func_L39_00508E58 with no replacements), then releases the record with func_L39_005090B8.
+   Parameters: rec the record, ctx passed on. */
 void func_L39_00508388(void *rec, void *ctx) {
     func_L39_00508E58((void **)((u8 *)rec + 0x24), 0, 0, 0, 0, 0, 0, 0);
     func_L39_005090B8(rec, ctx);

@@ -15,6 +15,7 @@ extern s32 func_003B5418(s32);
 /* localdecomp:start func_003B5350 */
 extern s32 func_003E8960();
  
+/* Exit callback of the screen made by func_003B5388: releases GUI slots 16 and 17. */
 void func_003B5350(void) {
     func_003E8960(0x10);
     func_003E8960(0x11);
@@ -22,11 +23,13 @@ void func_003B5350(void) {
 /* localdecomp:end func_003B5350 */
 
 /* localdecomp:start func_003B5378 */
+/* Empty draw callback of the screen made by func_003B5388. */
 s32 func_003B5378(void) {
 }
 /* localdecomp:end func_003B5378 */
 
 /* localdecomp:start func_003B5380 */
+/* Second empty draw callback of the screen made by func_003B5388. */
 s32 func_003B5380(void) {
 }
 /* localdecomp:end func_003B5380 */
@@ -40,6 +43,8 @@ extern void func_003B5350(void);
 extern void func_003B5088();
 extern s32 func_003B5378(void);
 extern s32 func_003B5380(void);
+/* Returns the screen object with the callbacks func_003B4C30, func_003B5350, func_003B5088 and
+   two empty ones, constructing it on first use. It is probably the pause menu. */
 void *func_003B5388() {
     if (D_001DA160 == 0) {
         func_003E7358(D_001DA148, (s32)func_003B4C30, (s32)func_003B5350, (s32)func_003B5088, (s32)func_003B5378, (s32)func_003B5380);
@@ -50,14 +55,16 @@ void *func_003B5388() {
 /* localdecomp:end func_003B5388 */
 
 /* localdecomp:start func_003B53E0 */
-void func_003B53E0(s32 arg0) {
-    func_003B5388(arg0);
+/* Calls func_003B5388, so it returns that screen; the argument is not used by it. */
+void func_003B53E0(s32 unused) {
+    func_003B5388(unused);
 }
 /* localdecomp:end func_003B53E0 */
 
 /* localdecomp:start func_003B5400 */
 extern u8 D_00337690[];
  
+/* Returns the address of the i-th 0x9000-byte buffer in D_00337690. */
 void *func_003B5400(s32 i) {
     return D_00337690 + i * 0x9000;
 }
@@ -79,40 +86,43 @@ extern s32 func_003E7078();
 extern s32 func_003F2740(s32, s32);
 extern s32 func_003EE310();
 extern void func_003E6700();
-s32 func_003B5418(s32 a0) {
-    S_3AFAA8 *q;
-    void *x;
-    void *s;
-    void *w;
-    void *e;
-    P_3AFAA8 *p;
-    O_3AFAA8 *o;
-    s32 r = 0;
-    x = D_001DA938;
-    if (((S_3AFAA8 *)x)->f4 == 0) x = func_003E6FC0();
-    s = (void *)func_003E71A0(x);
+/* Creates the GUI element with id a0 on the current page unless one is already there, using
+   memory from the manager's pool. Returns 1 when a new element was registered, else 0; if
+   registering fails the element is destroyed and freed again. */
+s32 func_003B5418(s32 id) {
+    S_3AFAA8 *manager;
+    void *manager_ptr;
+    void *page;
+    void *pool_arg;
+    void *memory;
+    P_3AFAA8 *element;
+    O_3AFAA8 *pool;
+    s32 created = 0;
+    manager_ptr = D_001DA938;
+    if (((S_3AFAA8 *)manager_ptr)->f4 == 0) manager_ptr = func_003E6FC0();
+    page = (void *)func_003E71A0(manager_ptr);
     func_003E7758(0x30);
-    w = (void *)func_003E7760();
-    if (s != 0) {
-        if (func_003E5CB0(s, a0) == 0) {
-            q = (S_3AFAA8 *)D_001DA938;
-            if (q->f4 != 0) x = q; else x = func_003E6FC0(q);
-            o = (O_3AFAA8 *)func_003E7078(x, 1);
-            e = o->vt->f8(o, w);
-            if (e != 0) {
-                p = (P_3AFAA8 *)func_003EE310(func_003F2740(0x30, (s32)e));
-                r = ((s32 (*)())func_003E6700)(s, p, a0) != 0;
-                if (r == 0) {
-                    p->vt->f8(p, 2);
-                    q = (S_3AFAA8 *)D_001DA938;
-                    if (q->f4 != 0) x = q; else x = func_003E6FC0(q);
-                    o = (O_3AFAA8 *)func_003E7078(x, 1);
-                    o->vt->fC(o, e);
+    pool_arg = (void *)func_003E7760();
+    if (page != 0) {
+        if (func_003E5CB0(page, id) == 0) {
+            manager = (S_3AFAA8 *)D_001DA938;
+            if (manager->f4 != 0) manager_ptr = manager; else manager_ptr = func_003E6FC0(manager);
+            pool = (O_3AFAA8 *)func_003E7078(manager_ptr, 1);
+            memory = pool->vt->f8(pool, pool_arg);
+            if (memory != 0) {
+                element = (P_3AFAA8 *)func_003EE310(func_003F2740(0x30, (s32)memory));
+                created = ((s32 (*)())func_003E6700)(page, element, id) != 0;
+                if (created == 0) {
+                    element->vt->f8(element, 2);
+                    manager = (S_3AFAA8 *)D_001DA938;
+                    if (manager->f4 != 0) manager_ptr = manager; else manager_ptr = func_003E6FC0(manager);
+                    pool = (O_3AFAA8 *)func_003E7078(manager_ptr, 1);
+                    pool->vt->fC(pool, memory);
                 }
             }
         }
     }
-    return r;
+    return created;
 }
 /* localdecomp:end func_003B5418 */
 
@@ -125,6 +135,8 @@ extern void func_003B5B80(void);
 extern void func_003B5890();
 extern void func_003B5BC8(void);
 extern void func_003B5BE8(void);
+/* Returns the address of the options screen object (func_003B55D8 enters it, func_003B5890
+   updates it), constructing it on first use. */
 s32 func_003B5580(void) {
     if (D_001DA180 == 0) {
         func_003E7358(D_001DA168, (s32)func_003B55D8, (s32)func_003B5B80, (s32)func_003B5890, (s32)func_003B5BC8, (s32)func_003B5BE8);

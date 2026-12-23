@@ -46,27 +46,31 @@ extern void func_003BFE58();
 extern s32 func_003BDF10();
 extern s32 func_003BDF18();
 u8 func_003BDBF8(void);
-s32 func_003C08A8(s32 a) {
-    s32 r = 0;
-    s32 arg;
-    u8 t;
-    s32 v;
-    v = func_003BDBF8();
-    *(u8 *)0x1DA344 = v;
-    if ((v & 0xFF) != 0) {
+/* Per-frame update of the ship screen: advances the scene, moves on to a random or the closing
+   scene when it ends (recreating the particle pool and dropping the glows), sets the fade and
+   counts the frame. Returns 1 once a leave request has been taken and the scene playing then has
+   ended. */
+s32 func_003C08A8(s32 leave_requested) {
+    s32 done = 0;
+    s32 next_scene;
+    u8 leaving;
+    s32 scene_ended;
+    scene_ended = func_003BDBF8();
+    *(u8 *)0x1DA344 = scene_ended;
+    if ((scene_ended & 0xFF) != 0) {
         func_003BC768();
         if (func_003BDF10() == 1) func_003BE168();
         if (func_003BDF10() > 0 && func_003BDF18() != 0) func_003BB968();
-        t = D_001DA344_003C08A8[1];
-        if (a) { if (t != 0) r = 1; }
-        if (t == 0) {
-            if (func_003BDF10() > 0 && a) {
-                arg = D_001D8E30;
+        leaving = D_001DA344_003C08A8[1];
+        if (leave_requested) { if (leaving != 0) done = 1; }
+        if (leaving == 0) {
+            if (func_003BDF10() > 0 && leave_requested) {
+                next_scene = D_001D8E30;
                 D_001DA344_003C08A8[1] = 1;
             } else {
-                arg = func_003BDD38();
+                next_scene = func_003BDD38();
             }
-            func_003BDE60(arg);
+            func_003BDE60(next_scene);
             func_003BDF40();
             func_003BF8C0();
             func_003BFE58();
@@ -75,7 +79,7 @@ s32 func_003C08A8(s32 a) {
     }
     func_003BDF60(D_00225700[0].f34, D_00225700[0].f40, 12, 12);
     D_001DA338_003C08A8 = D_001DA338_003C08A8 + 1;
-    return r;
+    return done;
 }
 /* localdecomp:end func_003C08A8 */
 
@@ -84,10 +88,12 @@ extern void func_003A8450();
 extern s32 func_003BF848(void);
 extern void func_003BFEB0(void *);
 extern void func_003C03A8(void *);
-void func_003C09E8(void *p) {
-    func_003A8450(p);
-    if (func_003BF848()) func_003BFEB0(p);
-    func_003C03A8(p);
+/* Draw callback of the ship moby: draws its particles, its engine exhaust while the current
+   scene is number 1, and its engine flames. */
+void func_003C09E8(void *moby) {
+    func_003A8450(moby);
+    if (func_003BF848()) func_003BFEB0(moby);
+    func_003C03A8(moby);
 }
 /* localdecomp:end func_003C09E8 */
 
@@ -96,6 +102,8 @@ extern void func_003BDF40();
 extern void func_003BC768();
 extern void func_003BFE58();
  
+/* Leaves the ship screen: resets the state cleared by func_003BDF40, removes the scene's mobys,
+   frees the engine glows and reinitializes the particle pool. */
 void func_003C0A30(void) {
     func_003BDF40();
     func_003BC768();
@@ -114,6 +122,8 @@ extern S_3BB558 D_002D1FC0[];
 extern void func_003BBA08(s32, s32);
 extern s32 func_00381FF0(s32); extern s32 func_11BB58(void *, s32, s32);
 extern void func_003BE008(f32);
+/* Enters a text message screen: copies message 0x14D7 into the screen's buffer, starts a
+   150-frame timer in the first state and blacks the screen. Returns 1. */
 s32 func_003C0A68(void) {
     func_003BBA08(0, 0);
     func_11BB58(D_002D1FC0, func_00381FF0(0x14D7), 0x40);

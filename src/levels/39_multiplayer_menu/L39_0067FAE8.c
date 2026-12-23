@@ -2,9 +2,9 @@
 
 typedef struct S_00680198 {
     u8 pad[0x68];
-    s32 f68;
-    s32 f6C;
-    s32 f70;
+    s32 label_id;
+    s32 separator_id;
+    s32 value_id;
 } S_00680198;
 
 /* localdecomp:start func_L39_0067FAE8 */
@@ -145,11 +145,11 @@ s32 func_L39_0067FC20(u8 *self) {
 extern s32 func_L01_00518010(s32, s32);
 extern s32 func_003E8898(s32, f32, f32);
 
-s32 func_L39_0067FC50(u8 *self, s32 enable, f32 a, f32 b) {
+s32 func_L39_0067FC50(u8 *self, s32 enable, f32 limit_a, f32 limit_b) {
     if (*(s32 *)(self + 0x64) != -1) {
         if (func_L01_00518010(*(s32 *)(self + 0x64), enable) != 0) {
             if (enable != 0) {
-                return func_003E8898(*(s32 *)(self + 0x64), a, b);
+                return func_003E8898(*(s32 *)(self + 0x64), limit_a, limit_b);
             }
             return 1;
         }
@@ -209,11 +209,11 @@ s32 func_L01_005170B8(s32, s32);
 u32 func_003825F8(u32, u32, s32, s32, s32, s32);
 s32 func_L01_00516470(s32, f32, f32);
 
-void func_L39_0067FD38(void *arg0) {
-    u8 *self = arg0;
+void func_L39_0067FD38(void *widget) {
+    u8 *self = widget;
     u32 colour;
     f32 x, y;
-    u32 override;
+    u32 colour_override;
     s32 state;
 
     if (*(s32 *)(self + 0x64) == -1) {
@@ -226,9 +226,9 @@ void func_L39_0067FD38(void *arg0) {
         return;
     }
     func_L01_00516AA0(*(s32 *)(self + 0x64), 1, 1);
-    override = *(u32 *)(self + 0x68);
+    colour_override = *(u32 *)(self + 0x68);
     state = *(s32 *)(self + 0x4);
-    if (override == 0) {
+    if (colour_override == 0) {
         if (state == 2) {
             colour = 0x80808080;
         } else if (state == 3) {
@@ -239,9 +239,9 @@ void func_L39_0067FD38(void *arg0) {
             colour = 0x66D6EEFA;
         }
     } else if (state == 4) {
-        colour = func_003825F8(override, 0x66D6EEFA, 0x25, 1, 0, 1);
+        colour = func_003825F8(colour_override, 0x66D6EEFA, 0x25, 1, 0, 1);
     } else {
-        colour = override;
+        colour = colour_override;
     }
     func_L01_005170B8(*(s32 *)(self + 0x64), colour);
     (*(void (**)(void *, f32 *, f32 *))(*(u8 **)(self + 0x60) + 0x30))(self, &x, &y);
@@ -348,11 +348,11 @@ s32 func_L39_0067FF80(u8 *self, s32 value) {
 extern s32 func_L01_00518010(s32, s32);
 extern s32 func_003E8898(s32, f32, f32);
 
-s32 func_L39_00680010(u8 *self, s32 enable, f32 a, f32 b) {
+s32 func_L39_00680010(u8 *self, s32 enable, f32 limit_a, f32 limit_b) {
     if (*(s32 *)(self + 0x68) != -1) {
         if (func_L01_00518010(*(s32 *)(self + 0x68), enable) != 0) {
             if (enable != 0) {
-                return func_003E8898(*(s32 *)(self + 0x68), a, b);
+                return func_003E8898(*(s32 *)(self + 0x68), limit_a, limit_b);
             }
             return 1;
         }
@@ -419,17 +419,17 @@ s32 func_L39_00680100(void *self, s32 mask, s32 value) {
 s32 func_L01_00516C78(s32, s32, s32);
 
 
-s32 func_L39_00680198(S_00680198 *self, s32 a1, s32 a2) {
+s32 func_L39_00680198(S_00680198 *self, s32 anchor_x, s32 anchor_y) {
     s32 any = 0;
 
-    if (self->f68 != -1) {
-        any = func_L01_00516C78(self->f68, a1, a2);
+    if (self->label_id != -1) {
+        any = func_L01_00516C78(self->label_id, anchor_x, anchor_y);
     }
-    if (self->f6C != -1) {
-        any |= func_L01_00516C78(self->f6C, a1, a2);
+    if (self->separator_id != -1) {
+        any |= func_L01_00516C78(self->separator_id, anchor_x, anchor_y);
     }
-    if (self->f70 != -1) {
-        any |= func_L01_00516C78(self->f70, a1, a2);
+    if (self->value_id != -1) {
+        any |= func_L01_00516C78(self->value_id, anchor_x, anchor_y);
     }
     return any != 0;
 }

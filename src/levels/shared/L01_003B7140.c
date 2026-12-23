@@ -55,14 +55,15 @@ extern u8 *func_L01_00326A10(s32);
 extern Fn_003B52B0 *func_L01_00326D98(void);
 extern u8 *D_L01_001E001C_003B7140[];
 
-void func_L01_003B7140(u8 *a0, s32 *a1) {
-    Fn_003B52B0 *r;
-    u8 *p;
+/* Resets the spawner's carrier moby, owned by the spawner, and runs its class setup. */
+void func_L01_003B7140(u8 *self, s32 *spawner) {
+    Fn_003B52B0 *iface;
+    u8 *carrier;
 
-    r = func_L01_00326D98();
-    p = D_L01_001E001C_003B7140[0] + (a1[27] << 8);
-    func_L01_003B6848(a0, (M_3B5048 *)p, 0);
-    (*r)(p, 0);
+    iface = func_L01_00326D98();
+    carrier = D_L01_001E001C_003B7140[0] + (spawner[27] << 8);
+    func_L01_003B6848(self, (M_3B5048 *)carrier, 0);
+    (*iface)(carrier, 0);
 }
 /* localdecomp:end func_L01_003B7140 */
 
@@ -71,24 +72,26 @@ extern Fn_003B52B0 *func_L01_00326D98(void);
 extern u8 *func_L01_00326A10(s32);
 extern u8 *D_L01_001E001C_003B71B0[];
 
-s32 func_L01_003B71B0(u8 *a0, u8 *a1) {
-    Fn_003B52B0 *r;
-    u8 *p;
-    u8 *q;
+/* Used when the spawned class is the carrier class itself: creates one, copies the template
+   carrier's settings into it, sets it up and counts it. Returns 0 if the pool is empty. */
+s32 func_L01_003B71B0(u8 *self, u8 *spawner) {
+    Fn_003B52B0 *iface;
+    u8 *carrier_template;
+    u8 *carrier;
     s32 i;
-    r = func_L01_00326D98();
-    p = D_L01_001E001C_003B71B0[0] + (*(s32 *)(a1 + 0x6C) << 8);
+    iface = func_L01_00326D98();
+    carrier_template = D_L01_001E001C_003B71B0[0] + (*(s32 *)(spawner + 0x6C) << 8);
     for (i = 3; i >= 0; i--) {
-        *(s32 *)(a1 + 0xA0 + i * 4) = -1;
+        *(s32 *)(spawner + 0xA0 + i * 4) = -1;
     }
-    q = func_L01_00326A10(*(s32 *)a1);
-    if (q == 0) {
+    carrier = func_L01_00326A10(*(s32 *)spawner);
+    if (carrier == 0) {
         return 0;
     }
-    ((void (*)(u8 *, u8 *))r[5])(q, p);
-    func_L01_003B6848(a0, (M_3B5048 *)q, 0);
-    (*r)(q, 0);
-    *(s32 *)(a1 + 0xC0) += 1;
+    ((void (*)(u8 *, u8 *))iface[5])(carrier, carrier_template);
+    func_L01_003B6848(self, (M_3B5048 *)carrier, 0);
+    (*iface)(carrier, 0);
+    *(s32 *)(spawner + 0xC0) += 1;
     return 1;
 }
 /* localdecomp:end func_L01_003B71B0 */
@@ -102,81 +105,84 @@ extern void func_L01_003B69A0_003B7290(void *a, void *b, Obj_003B51A0 *o);
 extern void func_L01_003B6A80_003B7290(void *a, char *b, char *c);
 extern void func_L01_003B6B68_003B7290(u8 *a0, u8 *a1, s32 a2, s32 a3, s32 a4);
 
-void func_L01_003B7290(u8 *a0, u8 *a1, s32 count, f32 f) {
+/* Spawns up to count Tyhrranoid saucers (class 0x18AD). The spawn point's settings can add a
+   two-eyed Tyhrranoid rider (0x16E4) and a squad of one-eyed ones (0x16BD), which are linked to
+   the saucer. */
+void func_L01_003B7290(u8 *self, u8 *spawner, s32 count, f32 f) {
     s32 i;
-    Fn_003B52B0 *t1;
-    Fn_003B52B0 *t2;
-    f32 v1;
-    f32 v2;
-    s32 color;
-    s32 idx;
-    s32 idx2;
-    u8 *tbl;
+    Fn_003B52B0 *saucer_iface;
+    Fn_003B52B0 *rider_iface;
+    f32 saucer_clearance;
+    f32 rider_clearance;
+    s32 group;
+    s32 set_index;
+    s32 rider_set_index;
+    u8 *group_slots;
 
-    t1 = func_L01_00326D78_003B7290(0x18AD);
-    if (t1[1] != 0) {
-        v1 = ((f32 (*)(void))t1[1])();
+    saucer_iface = func_L01_00326D78_003B7290(0x18AD);
+    if (saucer_iface[1] != 0) {
+        saucer_clearance = ((f32 (*)(void))saucer_iface[1])();
     } else {
-        v1 = 0.0f;
+        saucer_clearance = 0.0f;
     }
-    v2 = 0.0f;
-    t2 = func_L01_00326D78_003B7290(0x16E4);
-    if (t2 != 0 && t2[1] != 0) {
-        v2 = ((f32 (*)(void))t2[1])();
+    rider_clearance = 0.0f;
+    rider_iface = func_L01_00326D78_003B7290(0x16E4);
+    if (rider_iface != 0 && rider_iface[1] != 0) {
+        rider_clearance = ((f32 (*)(void))rider_iface[1])();
     }
-    tbl = a1 + 0xF0;
-    color = 0xFF;
+    group_slots = spawner + 0xF0;
+    group = 0xFF;
     for (i = 0; i < count; i++) {
-        u8 *obj;
-        u8 *info;
-        s32 s19;
-        u8 *r21;
-        u8 *r22;
-        s32 x;
+        u8 *point;
+        u8 *point_vars;
+        s32 slot;
+        u8 *saucer;
+        u8 *rider;
+        s32 troop_group;
 
-        obj = func_L01_003B64F0_003B7290(a1, f, v1, &idx);
-        if (obj == 0) {
-            *(s32 *)(a1 + 0x24) = 1;
+        point = func_L01_003B64F0_003B7290(spawner, f, saucer_clearance, &set_index);
+        if (point == 0) {
+            *(s32 *)(spawner + 0x24) = 1;
             break;
         }
-        info = *(u8 **)(obj + 0x68);
-        if (idx < 0) {
-            s19 = *(s32 *)(a1 + 0x124);
+        point_vars = *(u8 **)(point + 0x68);
+        if (set_index < 0) {
+            slot = *(s32 *)(spawner + 0x124);
         } else {
-            s19 = *(s32 *)(tbl + (idx << 2));
+            slot = *(s32 *)(group_slots + (set_index << 2));
         }
-        r21 = func_L01_003B6AB0_003B7290(a0, (s32 *)a1, (s32)obj, 0x18AD, t1);
-        if (r21 == 0) {
+        saucer = func_L01_003B6AB0_003B7290(self, (s32 *)spawner, (s32)point, 0x18AD, saucer_iface);
+        if (saucer == 0) {
             return;
         }
-        if ((*(s32 *)(a1 + 0x28) != 0 && count >= 2) || s19 >= 0) {
-            color = func_L01_003B69E0_003B7290((s32)a0, (s32)a1, (s32)r21, color, s19);
+        if ((*(s32 *)(spawner + 0x28) != 0 && count >= 2) || slot >= 0) {
+            group = func_L01_003B69E0_003B7290((s32)self, (s32)spawner, (s32)saucer, group, slot);
         }
-        r22 = 0;
-        if (*(s32 *)(info + 0x3C) != 0 && func_L01_003B64F0_003B7290(a1, 0.0f, v2, &idx2) != 0) {
-            s32 s17;
-            if (idx2 < 0) {
-                s17 = *(s32 *)(a1 + 0x124);
+        rider = 0;
+        if (*(s32 *)(point_vars + 0x3C) != 0 && func_L01_003B64F0_003B7290(spawner, 0.0f, rider_clearance, &rider_set_index) != 0) {
+            s32 rider_slot;
+            if (rider_set_index < 0) {
+                rider_slot = *(s32 *)(spawner + 0x124);
             } else {
-                s17 = *(s32 *)(tbl + (idx2 << 2));
+                rider_slot = *(s32 *)(group_slots + (rider_set_index << 2));
             }
-            r22 = func_L01_003B6AB0_003B7290(a0, (s32 *)a1, (s32)obj, 0x16E4, t2);
-            if (r22 != 0) {
-                if ((*(s32 *)(a1 + 0x28) != 0 && count >= 2) || s19 >= 0) {
-                    color = func_L01_003B69E0_003B7290((s32)a0, (s32)a1, (s32)r22, color, s17);
+            rider = func_L01_003B6AB0_003B7290(self, (s32 *)spawner, (s32)point, 0x16E4, rider_iface);
+            if (rider != 0) {
+                if ((*(s32 *)(spawner + 0x28) != 0 && count >= 2) || slot >= 0) {
+                    group = func_L01_003B69E0_003B7290((s32)self, (s32)spawner, (s32)rider, group, rider_slot);
                 }
-                func_L01_003B69A0_003B7290(a0, a1, (Obj_003B51A0 *)r22);
+                func_L01_003B69A0_003B7290(self, spawner, (Obj_003B51A0 *)rider);
             }
         }
-        *(s32 *)(a1 + 0x78) = 2;
-        x = 0xFF;
-        if (*(s32 *)(info + 0x4C) != 0) {
-            x = ((s32 (*)(u8 *, u8 *, f32, s32, s32, s32))func_L01_003B6B68_003B7290)(a0, a1, 0.0f, 0x16BD, *(s32 *)(info + 0x4C), 0);
+        *(s32 *)(spawner + 0x78) = 2;
+        troop_group = 0xFF;
+        if (*(s32 *)(point_vars + 0x4C) != 0) {
+            troop_group = ((s32 (*)(u8 *, u8 *, f32, s32, s32, s32))func_L01_003B6B68_003B7290)(self, spawner, 0.0f, 0x16BD, *(s32 *)(point_vars + 0x4C), 0);
         }
-        *(s32 *)(a1 + 0x78) = 0;
-        ((void (*)(u8 *, u8 *, s32))t1[6])(r21, r22, x);
-        func_L01_003B69A0_003B7290(a0, a1, (Obj_003B51A0 *)r21);
-        ((void (*)(void *, u8 *, u8 *, s32, s32))func_L01_003B6A80_003B7290)(a0, a1, r21, 0, 0);
+        *(s32 *)(spawner + 0x78) = 0;
+        ((void (*)(u8 *, u8 *, s32))saucer_iface[6])(saucer, rider, troop_group);
+        func_L01_003B69A0_003B7290(self, spawner, (Obj_003B51A0 *)saucer);
+        ((void (*)(void *, u8 *, u8 *, s32, s32))func_L01_003B6A80_003B7290)(self, spawner, saucer, 0, 0);
     }
 }
 /* localdecomp:end func_L01_003B7290 */

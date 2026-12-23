@@ -65,82 +65,86 @@ void func_L01_004234E8(s128 *a0, s32 a1);
 void func_L01_00423530(s128 *a0, s32 a1);
 void func_L01_00423580(void);
 
-void func_L01_00423068(L_00423068 *l, s32 *a1, s32 a2, s32 a3, O_00423068 *a4, s32 a5, s32 a6) {
-    s128 mtx[3];
-    vu0_v4 tmp;
-    vu0_v4 q;
-    s32 flag;
+/* Sets up this frame's quads for a screen effect in the playing scene while the scene frame is
+   inside its time window: transforms the four corners onto a moby and registers the picture and
+   static draw callbacks. Also sets or clears the scene's pointer to the effect record and its
+   four extra mobys. */
+void func_L01_00423068(L_00423068 *screen, s32 *picture, s32 noise, s32 show_noise, O_00423068 *moby, s32 a5, s32 slot) {
+    s128 basis[3];
+    vu0_v4 corner;
+    vu0_v4 local;
+    s32 keep_view;
     s32 i;
     s32 j;
     s32 c;
-    s32 base;
+    s32 first_corner;
     f32 scale;
-    f32 r;
+    f32 moby_scale;
 
-    flag = 1;
-    if ((l->lo * 5 + 2) / 6 <= D_L01_001E6D80.f34 && D_L01_001E6D80.f34 <= (l->hi * 5 + 2) / 6) {
+    keep_view = 1;
+    if ((screen->lo * 5 + 2) / 6 <= D_L01_001E6D80.f34 && D_L01_001E6D80.f34 <= (screen->hi * 5 + 2) / 6) {
         scale = -1.0f;
         if (D_L01_002E68E0.buf == 0) {
             D_L01_002E68E0.buf = (s128 *)&D_L01_001D6B00;
         }
-        func_0038D308(mtx, &l->rot);
+        func_0038D308(basis, &screen->rot);
         for (i = 0; i < 4; i++) {
-            *(s128 *)&q = 0;
-            q.y = l->size;
+            *(s128 *)&local = 0;
+            local.y = screen->size;
             if (i < 2) {
-                q.y = -l->size;
+                local.y = -screen->size;
             }
             if (i & 1) {
-                q.z = 1.0f;
+                local.z = 1.0f;
             } else {
-                q.z = -1.0f;
+                local.z = -1.0f;
             }
-            *(s128 *)&tmp = *(s128 *)&q;
-            func_0038D000((s128 *)&D_L01_001D6B40 + i, &tmp, mtx);
+            *(s128 *)&corner = *(s128 *)&local;
+            func_0038D000((s128 *)&D_L01_001D6B40 + i, &corner, basis);
             if (scale < 0.0f) {
-                *(s128 *)&q = ((s128 *)&D_L01_001D6B40)[i];
-                func_0038CF68(&q, &q, 1.0f);
-                scale = 1.0f / fabs_asm(q.z);
+                *(s128 *)&local = ((s128 *)&D_L01_001D6B40)[i];
+                func_0038CF68(&local, &local, 1.0f);
+                scale = 1.0f / fabs_asm(local.z);
             }
         }
-        D_L01_002E68E0.f28 = 1.0f / l->size;
+        D_L01_002E68E0.f28 = 1.0f / screen->size;
         D_L01_002E68E0.f24 = D_L01_001D6B94;
-        *(s128 *)&D_L01_002E68E0.pos = *(s128 *)&l->pos;
-        func_0038D000(&D_L01_001D6B80, l, mtx);
-        if (a4 == 0) {
-            a4 = D_L01_001E6D80.list[l->idx];
+        *(s128 *)&D_L01_002E68E0.pos = *(s128 *)&screen->pos;
+        func_0038D000(&D_L01_001D6B80, screen, basis);
+        if (moby == 0) {
+            moby = D_L01_001E6D80.list[screen->idx];
         }
-        r = a4->f2C / *(f32 *)(a4->f24 + 0x24);
-        base = a6 * 4;
+        moby_scale = moby->f2C / *(f32 *)(moby->f24 + 0x24);
+        first_corner = slot * 4;
         for (j = 0; j < 4; j++) {
-            func_0038CF68(&tmp, (s128 *)&D_L01_001D6B40 + j, l->f30 * scale);
-            func_0038D000(D_L01_002E68E0.buf + (base + j), &tmp, a4->mtx);
-            func_0038CE20(D_L01_002E68E0.buf + (base + j), D_L01_002E68E0.buf + (base + j), r);
-            vec_add_ba(&D_L01_002E68E0.buf[base + j], &D_L01_002E68E0.buf[base + j], &a4->pos);
-            vec_add_ba(&D_L01_002E68E0.buf[base + j], &D_L01_002E68E0.buf[base + j], &D_L01_001D6B80);
+            func_0038CF68(&corner, (s128 *)&D_L01_001D6B40 + j, screen->f30 * scale);
+            func_0038D000(D_L01_002E68E0.buf + (first_corner + j), &corner, moby->mtx);
+            func_0038CE20(D_L01_002E68E0.buf + (first_corner + j), D_L01_002E68E0.buf + (first_corner + j), moby_scale);
+            vec_add_ba(&D_L01_002E68E0.buf[first_corner + j], &D_L01_002E68E0.buf[first_corner + j], &moby->pos);
+            vec_add_ba(&D_L01_002E68E0.buf[first_corner + j], &D_L01_002E68E0.buf[first_corner + j], &D_L01_001D6B80);
         }
-        if (a1 != 0 && (a1[0] * 5 + 2) / 6 <= D_L01_001E6D80.f34 && D_L01_001E6D80.f34 <= (a1[1] * 5 + 2) / 6) {
-            func_L01_004234E8(D_L01_002E68E0.buf + base, (s32)a1);
+        if (picture != 0 && (picture[0] * 5 + 2) / 6 <= D_L01_001E6D80.f34 && D_L01_001E6D80.f34 <= (picture[1] * 5 + 2) / 6) {
+            func_L01_004234E8(D_L01_002E68E0.buf + first_corner, (s32)picture);
             func_L01_00404808(func_L01_00423580, 0);
-            if (a1[5] == 0) {
-                flag = 0;
+            if (picture[5] == 0) {
+                keep_view = 0;
             }
         }
-        if (a2 != 0 && a3 != 0) {
-            func_L01_00423530(D_L01_002E68E0.buf, a2);
+        if (noise != 0 && show_noise != 0) {
+            func_L01_00423530(D_L01_002E68E0.buf, noise);
             func_L01_00404808(func_L01_00423690, 0);
             if (D_L01_001D6AF5 != 0) {
-                flag = 0;
+                keep_view = 0;
             }
         }
     } else {
-        flag = 0;
+        keep_view = 0;
     }
-    if (flag != 0 && l->f44[0] >= 0) {
+    if (keep_view != 0 && screen->f44[0] >= 0) {
         D_L01_001E6D80.f50 = &D_L01_002E68E0;
         for (c = 0; c < 4; c++) {
-            if (l->f44[c] >= 0) {
-                D_L01_001E6D80.f50->f40[c] = D_L01_001E6D80.list[l->f44[c]];
+            if (screen->f44[c] >= 0) {
+                D_L01_001E6D80.f50->f40[c] = D_L01_001E6D80.list[screen->f44[c]];
             } else {
                 D_L01_001E6D80.f50->f40[c] = 0;
             }

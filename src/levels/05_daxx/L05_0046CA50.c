@@ -25,38 +25,41 @@ extern S_46CA50 *func_L01_004618E0(s32 size);
 extern s32 func_00382468(s32);
 extern u8 *D_L05_00220918[];
 extern void func_L01_00473860(void);
-S_46CA50 *func_L05_0046CA50(V4_46CA50 *a0, f32 *a1, s32 a2, s32 a3, s32 t0, s32 t1, s32 t2, s32 t3, f32 f12, f32 f13, f32 f14, s32 st) {
-    S_46CA50 *p;
-    S_46CA50_Sub *s;
-    s32 d, n;
-    p = func_L01_004618E0(0x70);
-    if (p) {
-        p->v10 = *a0;
-        p->v10.w = (f32)st;
-        p->w4 = (t1 << 24) | a3;
-        p->b9 = 0x44;
-        p->b3 = 0x48;
-        p->b1 = 0;
-        p->fC = f12;
-        p->b8 = func_00382468(255);
-        d = t2 - t1;
-        n = d / a2;
-        p->b2 = D_L05_00220918[0][t3];
-        s = &p->sub;
-        s->pos[0] = a1[0];
-        s->pos[1] = a1[1];
-        s->pos[2] = a1[2];
-        s->f0C = f14;
-        s->b15 = t0;
-        if (n != 0) {
-            a2 = d / n;
+/* Spawns a particle that drifts, grows from size_start to size_end and steps its alpha from
+   alpha_start toward alpha_end over its lifetime, which is rounded to whole alpha steps. Returns
+   it, or 0. */
+S_46CA50 *func_L05_0046CA50(V4_46CA50 *position, f32 *velocity, s32 lifetime, s32 color, s32 spin, s32 alpha_start, s32 alpha_end, s32 texture_index, f32 size_start, f32 size_end, f32 gravity, s32 st) {
+    S_46CA50 *particle;
+    S_46CA50_Sub *motion;
+    s32 alpha_change, alpha_step;
+    particle = func_L01_004618E0(0x70);
+    if (particle) {
+        particle->v10 = *position;
+        particle->v10.w = (f32)st;
+        particle->w4 = (alpha_start << 24) | color;
+        particle->b9 = 0x44;
+        particle->b3 = 0x48;
+        particle->b1 = 0;
+        particle->fC = size_start;
+        particle->b8 = func_00382468(255);
+        alpha_change = alpha_end - alpha_start;
+        alpha_step = alpha_change / lifetime;
+        particle->b2 = D_L05_00220918[0][texture_index];
+        motion = &particle->sub;
+        motion->pos[0] = velocity[0];
+        motion->pos[1] = velocity[1];
+        motion->pos[2] = velocity[2];
+        motion->f0C = gravity;
+        motion->b15 = spin;
+        if (alpha_step != 0) {
+            lifetime = alpha_change / alpha_step;
         }
-        s->b14 = n;
-        s->f10 = (f13 - f12) / (f32)a2;
-        a2 = abs_asm(a2);
-        p->hA = a2;
-        s->fn = func_L01_00473860;
+        motion->b14 = alpha_step;
+        motion->f10 = (size_end - size_start) / (f32)lifetime;
+        lifetime = abs_asm(lifetime);
+        particle->hA = lifetime;
+        motion->fn = func_L01_00473860;
     }
-    return p;
+    return particle;
 }
 /* localdecomp:end func_L05_0046CA50 */

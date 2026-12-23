@@ -17,6 +17,8 @@ extern void func_00193590(void);
 extern void func_00194668(void);
 extern void func_0038CB50(s32);
 
+/* Runs one stream update and sound pump; with wait set, repeats until the current disc read has
+   finished. Returns the read status. */
 /* SPDX-License-Identifier: MIT
  * MIT License
  *
@@ -41,9 +43,9 @@ extern void func_0038CB50(s32);
  * SOFTWARE.
  */
 /* from rac2-decomp's func_002B7CE0, renamed */
-s16 func_L39_005C2B10(s32 arg0) {
-    s16 *q;
-    if (arg0 != 0) {
+s16 func_L39_005C2B10(s32 wait) {
+    s16 *stream;
+    if (wait != 0) {
         while (1) {
             func_L39_005C2148();
             func_00194670();
@@ -63,8 +65,8 @@ s16 func_L39_005C2B10(s32 arg0) {
         func_00193590();
         func_00194668();
     }
-    q = D_00225660;
-    return q[2];
+    stream = D_00225660;
+    return stream[2];
 }
 /* localdecomp:end func_L39_005C2B10 */
 
@@ -73,30 +75,32 @@ extern S_005C2BB8 D_225660;
 extern s32 func_194B40(void);
 extern void func_1264E0(s32);
 
-void func_L39_005C2BB8(s32 a0) {
-    S_005C2BB8 *p;
-    void (*cb)(s32, s32);
-    s32 data;
-    s32 flag;
+/* The disc completion callback (reason 1): on a disc error marks the read for retry, otherwise
+   flushes the cache and calls the read's own callback with its argument and a success flag. */
+void func_L39_005C2BB8(s32 reason) {
+    S_005C2BB8 *stream;
+    void (*callback)(s32, s32);
+    s32 callback_arg;
+    s32 succeeded;
 
-    if (a0 == 1) {
-        p = &D_225660;
-        if (p->h4 == 0) {
-            p->f18 = 0;
-            p->f1C = 0;
+    if (reason == 1) {
+        stream = &D_225660;
+        if (stream->h4 == 0) {
+            stream->f18 = 0;
+            stream->f1C = 0;
         } else if (func_194B40() != 0) {
-            p->h4 = 2;
+            stream->h4 = 2;
         } else {
             func_1264E0(0);
-            flag = p->b6 == 0;
-            cb = p->f18;
-            p->h4 = 0;
-            p->b6 = 0;
-            if (cb != 0) {
-                data = p->f1C;
-                p->f18 = 0;
-                p->f1C = 0;
-                cb(data, flag);
+            succeeded = stream->b6 == 0;
+            callback = stream->f18;
+            stream->h4 = 0;
+            stream->b6 = 0;
+            if (callback != 0) {
+                callback_arg = stream->f1C;
+                stream->f18 = 0;
+                stream->f1C = 0;
+                callback(callback_arg, succeeded);
             }
         }
     }

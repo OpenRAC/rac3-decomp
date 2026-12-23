@@ -509,13 +509,15 @@ typedef struct Req_0012EDD0 {
 extern s32 D_00141560;
 extern void *D_15BE00;
 
-void func_0012EDD0(Req_0012EDD0 *req) {
-    void (*fn)(s32) = (void (*)(s32))D_00141560;
+/* Handler for the pad library's SIF command: calls the registered callback, if any, with the
+   packet's argument, with the global pointer switched for the call. */
+void func_0012EDD0(Req_0012EDD0 *packet) {
+    void (*callback)(s32) = (void (*)(s32))D_00141560;
 
-    if (fn != 0) {
-        void *old = CpuLoadGp(&D_15BE00);
-        fn(req->arg);
-        CpuSetGp(old);
+    if (callback != 0) {
+        void *saved_gp = CpuLoadGp(&D_15BE00);
+        callback(packet->arg);
+        CpuSetGp(saved_gp);
     }
     CpuSync();
     CpuEnableInt();
@@ -530,13 +532,16 @@ extern s32 D_15BD80_0012EF10[];
 extern u8 D_15BB40_0012EF10[];
 extern s32 D_00141564;
 extern s32 D_00141560;
+/* Clears the pad slot table, initializes the IOP pad module (RPC command 16) and registers
+   func_0012EDD0 as the SIF command handler. Returns the module's result, or 0 if the RPC call
+   fails. */
 s32 func_0012EE18(s32 unused) {
     extern s32 func_00122810(void *, s32, s32, void *, s32, void *, s32, void *, void *);
     extern s32 func_00124920(void);
     extern s32 func_00124970(void);
     extern void func_00121B70();
     extern void func_0012EDD0();
-    s32 i, state;
+    s32 i, interrupts_were_on;
     for (i = 0; i < 4; i++) {
         D_0015BB90_0012EE18[0][i].a = 0;
         D_0015BB90_0012EE18[0][i].c = 0;
@@ -550,9 +555,9 @@ s32 func_0012EE18(s32 unused) {
     ((Packet_0012EE18 *)D_15BD80_0012EF10)->mode = D_00141564;
     if (func_00122810(D_15BB40_0012EF10, 1, 0, (void *)D_15BD80_0012EF10, 128, (void *)D_15BD80_0012EF10, 128, 0, 0) < 0) return 0;
     D_00141560 = 0;
-    state = func_00124920();
+    interrupts_were_on = func_00124920();
     func_00121B70(0x80000019, func_0012EDD0, 0);
-    if (state == 1) func_00124970();
+    if (interrupts_were_on == 1) func_00124970();
     return ((Packet_0012EE18 *)D_15BD80_0012EF10)->result;
 }
 /* localdecomp:end func_0012EE18 */
@@ -563,65 +568,71 @@ extern u8 D_15BB40_0012EF10[];
 extern s32 D_00141558;
 extern s32 func_0012FD50(s32);
 extern void func_00121BE8(u32);
+/* Shuts the pad library down: sends RPC command 0xF, removes the SIF command handler and, if the
+   module reports 1, clears the library's active flag. Returns the module's result, or 0 if the
+   RPC call fails. */
 s32 func_0012EF10(void) {
-    s32 r;
+    s32 status;
     func_0012FD50(0);
     D_15BD80_0012EF10[0] = 0xF;
     if (func_00122810(D_15BB40_0012EF10, 1, 0, D_15BD80_0012EF10, 0x80, D_15BD80_0012EF10, 0x80, 0, 0) < 0) {
         return 0;
     }
     func_00121BE8(0x80000019);
-    r = D_15BD80_0012EF10[3];
-    if (r == 1) {
+    status = D_15BD80_0012EF10[3];
+    if (status == 1) {
         D_00141558 = 0;
     }
-    return r;
+    return status;
 }
 /* localdecomp:end func_0012EF10 */
 
 /* localdecomp:start func_0012EFA0 */
-typedef struct { u32 f0; s32 *f4; u8 *f8; s32 fC; u8 pad10[0xC]; } Slot_12EFA0;
+typedef struct { u32 f0; s32 *request; u8 *iop_buffer; s32 dma_id; u8 pad10[0xC]; } Slot_12EFA0;
 typedef struct { Slot_12EFA0 s[4]; } Chan_12EFA0;
 typedef struct { u32 src; u32 dest; s32 size; s32 attr; } Dma_12EFA0;
 extern Chan_12EFA0 D_15BB90_0012EFA0[];
 extern s32 D_0014155C;
 extern char D_00151BB0[];
 
-s32 func_0012EFA0(s32 ch, s32 n) {
+/* Sends a pad slot's 32-byte request block to the IOP by DMA, bumping its sequence number and
+   alternating between two IOP buffers. Returns 1 if queued, 0 if the previous transfer is still
+   pending or the DMA cannot be started. */
+s32 func_0012EFA0(s32 port, s32 slot) {
     extern s32 func_0011F1C0(s32);
     extern void func_0011F698(void *, void *);
     extern s32 func_0011F1E0();
-    Dma_12EFA0 dmat[16];
-    s32 *q;
-    s32 v;
-    s32 id;
-    u8 *buf;
-    q = D_15BB90_0012EFA0[ch].s[n].f4;
-    if (D_15BB90_0012EFA0[ch].s[n].fC != 0) {
-        if (func_0011F1C0(D_15BB90_0012EFA0[ch].s[n].fC) >= 0) {
+    Dma_12EFA0 transfers[16];
+    s32 *request;
+    s32 sequence;
+    s32 transfer_id;
+    u8 *iop_dest;
+    request = D_15BB90_0012EFA0[port].s[slot].request;
+    if (D_15BB90_0012EFA0[port].s[slot].dma_id != 0) {
+        if (func_0011F1C0(D_15BB90_0012EFA0[port].s[slot].dma_id) >= 0) {
             if (D_0014155C != 0) {
                 func_00121760(D_00151BB0);
             }
             return 0;
         }
     }
-    v = *q + 1;
-    buf = D_15BB90_0012EFA0[ch].s[n].f8;
-    *q = v;
-    buf += (v & 1) << 5;
-    func_0011F698(q, (u8 *)q + 0x1F);
-    dmat[0].dest = (u32)buf;
-    dmat[0].src = (u32)q;
-    dmat[0].size = 0x20;
-    dmat[0].attr = 0;
-    id = func_0011F1E0(dmat, 1);
-    if (id == 0) {
+    sequence = *request + 1;
+    iop_dest = D_15BB90_0012EFA0[port].s[slot].iop_buffer;
+    *request = sequence;
+    iop_dest += (sequence & 1) << 5;
+    func_0011F698(request, (u8 *)request + 0x1F);
+    transfers[0].dest = (u32)iop_dest;
+    transfers[0].src = (u32)request;
+    transfers[0].size = 0x20;
+    transfers[0].attr = 0;
+    transfer_id = func_0011F1E0(transfers, 1);
+    if (transfer_id == 0) {
         if (D_0014155C != 0) {
             func_00121760(D_00151BB0);
         }
         return 0;
     }
-    D_15BB90_0012EFA0[ch].s[n].fC = id;
+    D_15BB90_0012EFA0[port].s[slot].dma_id = transfer_id;
     return 1;
 }
 /* localdecomp:end func_0012EFA0 */
@@ -640,11 +651,11 @@ typedef struct {
     u8 pad72[0xE];
 } Cmd_12F0B8;
 typedef struct {
-    Cmd_12F0B8 *f0;             /* 0x00 the pad area (64-byte aligned, two Cmd_12F0B8) */
-    void *f4;                   /* 0x04 this slot's entry in D_15BC80 */
-    void *f8;                   /* 0x08 the IOP's buffer, from the RPC reply */
-    s32 fC;
-    s32 f10;                    /* 0x10 open */
+    Cmd_12F0B8 *pad_area;       /* 0x00 the pad area (64-byte aligned, two Cmd_12F0B8) */
+    void *request;              /* 0x04 this slot's entry in D_15BC80 */
+    void *iop_buffer;           /* 0x08 the IOP's buffer, from the RPC reply */
+    s32 dma_id;
+    s32 is_open;                    /* 0x10 open */
     u8 pad14[8];
 } Slot_12F0B8;
 typedef struct { Slot_12F0B8 s[4]; } Chan_12F0B8;
@@ -657,48 +668,48 @@ extern char D_00151BD0[];
 extern char D_00151C00[];
 /* libpad's port open, like ps2sdk's padPortOpen; the RPC reply's buffer is read as a pointer
    (*(void **)&req[5]), and the slot's fields are pointers: their alias sets order the tail's stores. */
-s32 func_0012F0B8(s32 ch, s32 n, Cmd_12F0B8 *buf) {
+s32 func_0012F0B8(s32 port, s32 slot, Cmd_12F0B8 *pad_area) {
     s32 i;
-    Cmd_12F0B8 *c;
-    s32 *req;
-    s32 *q;
-    if ((u32)buf & 0x3F) {
+    Cmd_12F0B8 *data;
+    s32 *packet;
+    s32 *request;
+    if ((u32)pad_area & 0x3F) {
         if (D_0014155C != 0) {
-            func_00121760(D_00151BD0, buf);
+            func_00121760(D_00151BD0, pad_area);
         }
         return 0;
     }
-    if (D_15BB90[ch].s[n].f10 == 1) {
+    if (D_15BB90[port].s[slot].is_open == 1) {
         if (D_0014155C != 0) {
-            func_00121760(D_00151C00, ch, n);
+            func_00121760(D_00151C00, port, slot);
         }
         return 0;
     }
-    c = buf;
+    data = pad_area;
     for (i = 0; i < 2; i++) {
-        c->x58 = 0;
-        c->b70 = 5;
-        c->b71 = 2;
-        c->b67 = 0;
-        func_0011A264(c, 0xFF, 0x20);
-        c->x60 = 0;
-        c++;
+        data->x58 = 0;
+        data->b70 = 5;
+        data->b71 = 2;
+        data->b67 = 0;
+        func_0011A264(data, 0xFF, 0x20);
+        data->x60 = 0;
+        data++;
     }
-    req = D_15BD80;
-    req[0] = 1;
-    req[1] = ch;
-    req[2] = n;
-    req[4] = (s32)buf;
-    if (func_00122810(D_15BB40, 1, 0, req, 0x80, req, 0x80, 0, 0) < 0) {
+    packet = D_15BD80;
+    packet[0] = 1;
+    packet[1] = port;
+    packet[2] = slot;
+    packet[4] = (s32)pad_area;
+    if (func_00122810(D_15BB40, 1, 0, packet, 0x80, packet, 0x80, 0, 0) < 0) {
         return 0;
     }
-    q = D_15BC80[ch][n];
-    D_15BB90[ch].s[n].f10 = 1;
-    D_15BB90[ch].s[n].f0 = buf;
-    D_15BB90[ch].s[n].f8 = *(void **)&req[5];
-    D_15BB90[ch].s[n].f4 = q;
-    *q = 0;
-    D_15BB90[ch].s[n].fC = 0;
-    return req[3];
+    request = D_15BC80[port][slot];
+    D_15BB90[port].s[slot].is_open = 1;
+    D_15BB90[port].s[slot].pad_area = pad_area;
+    D_15BB90[port].s[slot].iop_buffer = *(void **)&packet[5];
+    D_15BB90[port].s[slot].request = request;
+    *request = 0;
+    D_15BB90[port].s[slot].dma_id = 0;
+    return packet[3];
 }
 /* localdecomp:end func_0012F0B8 */

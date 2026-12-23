@@ -47,18 +47,18 @@ extern s32 func_L01_00517538(s32, f32, f32);
 
 /* localdecomp:start func_L01_004903F0 */
 typedef struct {
-    s32 f0;
-    s32 f4;
+    s32 id;
+    s32 parent_id;
     s32 type;
-    s32 fC;
-    f32 f10;
-    f32 f14;
-    f32 f18;
-    f32 f1C;
-    s32 f20;
-    s32 f24;
-    f32 f28;
-    s32 f2C;
+    s32 colour;
+    f32 x;
+    f32 y;
+    f32 width;
+    f32 height;
+    s32 align;
+    s32 content;
+    f32 thickness;
+    s32 flags;
 } E_004903F0;
 extern s32 func_L01_00518D40_004903F0(s32);
 extern void func_L01_00518590(s32, s32, s32);
@@ -77,52 +77,58 @@ extern void func_L01_00516B90_004903F0(s32, s32, s32);
 extern void func_003E8630(s32, s32);
 extern s32 func_00381FF0_004903F0(s32);
 
-void func_L01_004903F0(E_004903F0 *tbl) {
-    s32 a = 3;
-    s32 b = 3;
+/* Creates the GUI elements listed in a table ended by a zero id (the options screen's): by type
+   a container (0), model (1), sprite (2), outline (3), shadowed text (4) or text box (5). It
+   then applies each entry's alignment, hides those with flag 2 and adds each to its parent
+   container. Flag 4 means the content is a text number. */
+void func_L01_004903F0(E_004903F0 *table) {
+    s32 align_x = 3;
+    s32 align_y = 3;
     s32 i = 0;
-    E_004903F0 *e;
+    E_004903F0 *entry;
 
-    while (tbl[i].f0 != 0) {
-        e = &tbl[i];
-        switch (e->type) {
+    while (table[i].id != 0) {
+        entry = &table[i];
+        switch (entry->type) {
         case 0:
-            func_L01_00518D40_004903F0(e->f0);
-            if (e->f2C & 1) {
-                func_L01_00518590(e->f0, 1, 1);
-                func_L01_00516470_004903F0(e->f0, e->f10, e->f14);
-                func_L01_00517538_004903F0(e->f0, e->f18, e->f1C);
+            func_L01_00518D40_004903F0(entry->id);
+            if (entry->flags & 1) {
+                func_L01_00518590(entry->id, 1, 1);
+                func_L01_00516470_004903F0(entry->id, entry->x, entry->y);
+                func_L01_00517538_004903F0(entry->id, entry->width, entry->height);
             }
             break;
         case 1:
-            func_003E8EF0(e->f0, e->f24, e->fC, e->f10, e->f14, e->f18, e->f1C, 0.0f);
+            func_003E8EF0(entry->id, entry->content, entry->colour, entry->x, entry->y, entry->width, entry->height, 0.0f);
             break;
         case 2:
-            func_003E9138(e->f0, e->fC, e->f10, e->f14, e->f18, e->f1C, e->f24);
+            func_003E9138(entry->id, entry->colour, entry->x, entry->y, entry->width, entry->height, entry->content);
             break;
         case 3:
-            func_003E9270(e->f0, e->fC, e->f10, e->f14, e->f18, e->f1C, e->f28, e->f28);
+            func_003E9270(entry->id, entry->colour, entry->x, entry->y, entry->width, entry->height, entry->thickness, entry->thickness);
             break;
         case 4:
-            func_003E90B8(e->f0, (e->f2C & 4) ? func_00381FF0_004903F0(e->f24) : e->f24, e->fC, e->f10, e->f14, e->f18, e->f1C, 0.005f, 0.005f);
+            func_003E90B8(entry->id, (entry->flags & 4) ? func_00381FF0_004903F0(entry->content) : entry->content, entry->colour, entry->x, entry->y, entry->width, entry->height, 0.005f, 0.005f);
             break;
         case 5:
-            func_003E9358(e->f0, (e->f2C & 4) ? func_00381FF0_004903F0(e->f24) : e->f24, e->fC, e->f10, e->f14, e->f18, e->f1C, 1.0f);
-            func_L01_00516818(e->f0, e->f28);
-            func_L01_00516728(e->f0, e->f28 * 0.005f, e->f28 * 0.005f);
-            func_L01_00516AA0(e->f0, 0x40, 1);
-            if (e->f2C & 8) func_L01_00518670(e->f0, 1, 1);
+            func_003E9358(entry->id, (entry->flags & 4) ? func_00381FF0_004903F0(entry->content) : entry->content, entry->colour, entry->x, entry->y, entry->width, entry->height, 1.0f);
+            func_L01_00516818(entry->id, entry->thickness);
+            func_L01_00516728(entry->id, entry->thickness * 0.005f, entry->thickness * 0.005f);
+            func_L01_00516AA0(entry->id, 0x40, 1);
+            if (entry->flags & 8) func_L01_00518670(entry->id, 1, 1);
             break;
         }
-        if (e->f20 != 0) {
-            if (e->f20 & 1) a = 1;
-            else if (e->f20 & 2) a = 2;
-            if (e->f20 & 8) b = 1;
-            else if (e->f20 & 0x10) b = 2;
-            func_L01_00516B90_004903F0(e->f0, a, b);
+        /* The two alignments are not reset between entries, so an axis with no bit set keeps the
+           previous value. */
+        if (entry->align != 0) {
+            if (entry->align & 1) align_x = 1;
+            else if (entry->align & 2) align_x = 2;
+            if (entry->align & 8) align_y = 1;
+            else if (entry->align & 0x10) align_y = 2;
+            func_L01_00516B90_004903F0(entry->id, align_x, align_y);
         }
-        if (e->f2C & 2) func_L01_00516AA0(e->f0, 1, 0);
-        if (e->f4 != 0) func_003E8630(e->f4, e->f0);
+        if (entry->flags & 2) func_L01_00516AA0(entry->id, 1, 0);
+        if (entry->parent_id != 0) func_003E8630(entry->parent_id, entry->id);
         i++;
     }
 }
@@ -175,38 +181,40 @@ extern void func_003BA4E0(s32 *, s32, f32, f32, f32);
 extern void func_003BA358(s32 *, s32, s32, s32);
 extern void func_L01_00490A50(void);
 
+/* Sets up the options screen's list of seven rows from a descriptor, with its highlight,
+   rectangle, panel style and column alignment, then fills the rows. */
 void func_L01_004906D0(void) {
-    S_004906D0 d;
-    s32 n;
-    s32 x;
+    S_004906D0 desc;
+    s32 visible_rows;
+    s32 row_count;
 
-    n = 7;
-    D_L01_001D8D60 = n;
-    d.f0 = func_L01_0047DAE0();
-    d.f4 = func_003BB118(0);
-    x = D_L01_001D8D60;
-    n = x < 9 ? x : 8;
-    d.f18 = 1.0f;
-    d.f1C = D_L01_001D8D7C;
-    d.f8 = 0x14;
-    D_L01_001D8D84 = (f32)(x + 1) * 0.0532f / (f32)x;
-    d.f20 = D_L01_001D8D84;
-    d.f24 = D_L01_001D8D88;
-    d.f28 = D_L01_001D8D8C;
-    d.f2C = 1.0f;
-    d.f30 = 1.0f;
-    d.f34 = D_L01_001D8D90;
-    d.f10 = n;
-    d.f14 = 2;
-    d.fC = x;
-    d.f38 = d.f28 - d.f24 - d.f34;
-    d.f3C = 0;
-    d.f40 = 0;
-    d.f44 = 0;
-    d.f48 = 0;
-    d.f4C = 0;
-    d.f50 = 0;
-    func_003B9C68(func_003B9BD0(0), &d);
+    visible_rows = 7;
+    D_L01_001D8D60 = visible_rows;
+    desc.f0 = func_L01_0047DAE0();
+    desc.f4 = func_003BB118(0);
+    row_count = D_L01_001D8D60;
+    visible_rows = row_count < 9 ? row_count : 8;
+    desc.f18 = 1.0f;
+    desc.f1C = D_L01_001D8D7C;
+    desc.f8 = 0x14;
+    D_L01_001D8D84 = (f32)(row_count + 1) * 0.0532f / (f32)row_count;
+    desc.f20 = D_L01_001D8D84;
+    desc.f24 = D_L01_001D8D88;
+    desc.f28 = D_L01_001D8D8C;
+    desc.f2C = 1.0f;
+    desc.f30 = 1.0f;
+    desc.f34 = D_L01_001D8D90;
+    desc.f10 = visible_rows;
+    desc.f14 = 2;
+    desc.fC = row_count;
+    desc.f38 = desc.f28 - desc.f24 - desc.f34;
+    desc.f3C = 0;
+    desc.f40 = 0;
+    desc.f44 = 0;
+    desc.f48 = 0;
+    desc.f4C = 0;
+    desc.f50 = 0;
+    func_003B9C68(func_003B9BD0(0), &desc);
     func_003BABB0(func_003B9BD0(0), 0, 0.5f, 0.817342f, 0.045f, 0.0425f, 0.35f);
     func_003BABD0(func_003B9BD0(0), 0.5f, 0.632204f, 0.817342f, 0.439128f);
     func_003BA4E0(func_003B9BD0(0), 1, D_L01_001D8D80, 0.00666f, 0.03f);

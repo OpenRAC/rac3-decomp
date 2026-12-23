@@ -177,30 +177,33 @@ extern void func_L01_00412FE0(void *, V4 *, f32, f32);
 
 /* Changes the player's action, initializes its movement parameters and selects animation. */
 s32 func_L09_005164C0(s32 action, s32 animate) {
-    u8 *objectSnapshot;
-    u8 *hit_10, *hit_29, *hit_44, *hit_45, *hit_52;
-    s32 oldStep;
-    u8 wasGliding;
-    u8 oldWeapon;
-    s32 current, mode, index;
-    f32 angle_13;
-    u32 animation_13;
-    u32 animation_14;
-    s32 selected_13;
-    s32 selected_14;
-    s32 selected_15;
-    s32 selected_83;
-    s32 selected_8, selected_9, selected_18, selected_21, selected_22, selected_52;
-    u32 animation_16, animation_21, animation_22, animation_41, animation_43, animation_53;
+    u8 *hero_moby;
+    u8 *damage_hurt, *damage_knock, *damage_launch, *damage_state_91, *hit_52;
+    s32 old_state_step;
+    u8 was_gliding;
+    u8 footstep_set;
+    s32 start_keyframe, combo_step, frame_index;
+    f32 aim_angle;
+    u32 combo_item_moby;
+    u32 throw_item_moby;
+    s32 combo_blend_frames;
+    s32 throw_blend_frames;
+    s32 second_blend_frames;
+    s32 state_88_blend_frames;
+    s32 blend_frames, splash_drops, run_blend_frames, walk_sequence, goal_sequence, selected_52;
+    u32 idle_sequence, previous_sequence, goal_previous_sequence, jump_sequence, animation_43, animation_53;
     f32 frames;
-    f32 angle_53;
-    f32 value_18, value_21, value_22, value_37;
+    f32 knock_yaw;
+    f32 heading_change, anim_frame, goal_anim_frame, value_37;
     u8 wasFlag;
+    /* Hero words used throughout: i[0x971] is the state, i[0x973] its type, i[0x974] and
+       i[0x975] the previous state and type; `animate` is 0 to change state without starting an
+       animation. */
     if (!func_L01_005002B8(action, animate)) return 0;
-    objectSnapshot = D_001A4BE0.ptr[0x970];
+    hero_moby = D_001A4BE0.ptr[0x970];
     func_L01_00500188();
-    oldStep = D_001A4BE0.i[0x972];
-    wasGliding = D_001A4BE0.b[0x25e8];
+    old_state_step = D_001A4BE0.i[0x972];
+    was_gliding = D_001A4BE0.b[0x25e8];
     wasFlag = D_001A4BE0.b[0x25e7];
     D_001A4BE0.i[0x971] = action;
     D_001A4BE0.i[0x972] = 0;
@@ -279,38 +282,38 @@ s32 func_L09_005164C0(s32 action, s32 animate) {
         if (!animate) goto finish;
         func_L01_0050FB40(0x23, 0, 9.0f); goto finish;
     case 0x32: {
-        s32 n;
+        s32 ticks;
         D_001A4BE0.i[0x973] = 17; D_001A4BE0.u[0xa03] = 11; D_001A4BE0.b[0x25e8] = 1; D_001A4BE0.u[0x26f] = 0;
         if (D_001A4BE0.i[0x975] == 0x12) { func_L01_004F4E70(3, 0); D_001A4BE0.i[0x972] = 1; }
         else D_001A4BE0.i[0x26d] = 37;
         D_001A4BE0.i[0x45a] = 0x68; D_001A4BE0.u[0x268] = 0;
-        n = 10;
+        ticks = 10;
         if (!animate) goto finish;
-        func_L01_0050FB40(0x36, 0, n); goto finish; }
+        func_L01_0050FB40(0x36, 0, ticks); goto finish; }
     case 0x34: {
-        s32 f;
+        s32 blend_ticks;
         D_001A4BE0.i[0x973] = 17; D_001A4BE0.u[0xa03] = 11; D_001A4BE0.b[0x25e8] = 1; D_001A4BE0.i[0x26d] = 50;
         if (D_001A4BE0.i[0x975] == 0x12) { func_L01_004F4E70(3, 0); D_001A4BE0.i[0x972] = 1; }
         D_001A4BE0.i[0x45a] = 0x68; D_001A4BE0.u[0x268] = 0;
-        f = D_001A4BE0.i[0x974] == 0x32 ? 12 : 9;
-        if (animate) func_L01_0050FB40(0x38, 0, f);
+        blend_ticks = D_001A4BE0.i[0x974] == 0x32 ? 12 : 9;
+        if (animate) func_L01_0050FB40(0x38, 0, blend_ticks);
         goto finish;
     }
     case 0x33:
         D_001A4BE0.i[0x973] = 17; D_001A4BE0.u[0xa03] = 11; D_001A4BE0.b[0x25e8] = 1;
         (*(u128_t *)(D_001A4BE0.b + 0x160) = *(u128_t *)(D_001A4BE0.b + 0x120)); D_001A4BE0.i[0x45a] = 0x68;
-        selected_8 = D_001A4BE0.i[0x974] == 0x34 ? -2 : 29;
+        blend_frames = D_001A4BE0.i[0x974] == 0x34 ? -2 : 29;
         if (!animate) goto finish;
-        func_L01_0050FB40(0x37, 0, (f32)selected_8); goto finish;
+        func_L01_0050FB40(0x37, 0, (f32)blend_frames); goto finish;
     case 0x36:
         D_001A4BE0.i[0x973] = 18; D_001A4BE0.b[0x25e8] = 1; D_001A4BE0.u[0xa03] = 0; D_001A4BE0.uh[0x4e5] = 0;
         if (D_001A4BE0.i[0x975] == 0x11) {
             func_L01_004E5EB8(3, 10, 0);
             if (D_L09_001E1110) func_L01_004C67A0(D_L09_001E1110, D_L09_001E1118, 0, D_001A4BE0.f[0x20], D_001A4BE0.f[0x21], 0.4f, 0.3f);
         } else if (D_001A4BE0.f[0x46] < -0.010000001f) {
-            selected_9 = (s32)(fabs_asm(D_001A4BE0.f[0x46]) * 300.0f);
-            if (selected_9 > 40) selected_9 = 40;
-            func_L01_004E5EB8(3, selected_9, 1);
+            splash_drops = (s32)(fabs_asm(D_001A4BE0.f[0x46]) * 300.0f);
+            if (splash_drops > 40) splash_drops = 40;
+            func_L01_004E5EB8(3, splash_drops, 1);
             if (D_L09_001E1110) func_L01_004C67A0(D_L09_001E1110, D_L09_001E1118, 0, D_001A4BE0.f[0x20], D_001A4BE0.f[0x21], 0.5f, -0.4f);
             D_001A4BE0.uh[0x4e5] = 62;
         }
@@ -326,8 +329,8 @@ s32 func_L09_005164C0(s32 action, s32 animate) {
     case 0x77: case 0x78:
         D_001A4BE0.i[0x973] = 7; D_001A4BE0.u[0xa03] = 0;
         func_L01_004F1190(0.5f); D_001A4BE0.b[0x25e8] = 1; (*(u128_t *)(D_001A4BE0.b + 0xf0) = *(u128_t *)(D_001A4BE0.b + 0x110));
-        hit_10 = func_L01_00447490(D_001A4BE0.ptr[0x970], 1, 0);
-        if (hit_10) func_L01_004DFEA0((s32)(*(f32 *)(hit_10 + 0x2C)));
+        damage_hurt = func_L01_00447490(D_001A4BE0.ptr[0x970], 1, 0);
+        if (damage_hurt) func_L01_004DFEA0((s32)(*(f32 *)(damage_hurt + 0x2C)));
         else func_L01_004DFEA0(1);
         D_001A4BE0.uh[0xee] = 64;
         if (animate) {
@@ -342,6 +345,8 @@ s32 func_L09_005164C0(s32 action, s32 animate) {
         D_001A4BE0.b[0x25e8] = 1; D_001A4BE0.i[0x1ca] = 37; D_001A4BE0.i[0x45a] = 0x68;
         if (!animate) goto finish;
         func_L01_0050FB40(0x52, 0, 14.0f); goto finish;
+    /* Probably updates two statistics entries (12 and 29): a saturating count, the highest value
+       of a time taken from D_001D4C38 and a bit mask of the levels where it happened. */
     case 0x6c:
         D_001A4BE0.i[0x973] = 20; D_001A4BE0.b[0x25e8] = 1; D_001A4BE0.u[0xa03] = 0;
         if (D_001A4BE0.h[0x4e7] > 42 && D_001A7C10[12].count < 0xFFFF) D_001A7C10[12].count++;
@@ -369,9 +374,9 @@ s32 func_L09_005164C0(s32 action, s32 animate) {
             func_L01_00513FD8();
         }
         if (D_001A4BE0.b[0x25eb]) goto finish;
-        animation_16 = func_L02_004B6308(1);
-        if (D_001A4BE0.ptr[0x970][0x43] == animation_16 || !animate) goto finish;
-        func_L01_0050FB40(animation_16, 0, 15.0f); goto finish;
+        idle_sequence = func_L02_004B6308(1);
+        if (D_001A4BE0.ptr[0x970][0x43] == idle_sequence || !animate) goto finish;
+        func_L01_0050FB40(idle_sequence, 0, 15.0f); goto finish;
     case 0x2f:
         D_001A4BE0.i[0x973] = 8; (*(u128_t *)(D_001A4BE0.b + 0x160) = *(u128_t *)(D_001A4BE0.b + 0x110)); D_001A4BE0.u[0xa03] = 0;
         func_L01_0050FB40(func_L02_004B6308(0), 0, 4.0f); D_001A4BE0.uh[0xf6] = 6;
@@ -386,8 +391,8 @@ s32 func_L09_005164C0(s32 action, s32 animate) {
         if (D_001A4BE0.f[0x6d] > 0.14000002f) D_001A4BE0.f[0x6d] = 0.14000002f;
         D_001A4BE0.b[0x3ef] = 0;
         func_L01_004EE850(0, 1.0f);
-        value_18 = func_0038DBA0(D_001A4BE0.f[0x26], D_001A4BE0.f[0x68]);
-        if (value_18 > 1.5707964f &&
+        heading_change = func_0038DBA0(D_001A4BE0.f[0x26], D_001A4BE0.f[0x68]);
+        if (heading_change > 1.5707964f &&
             (D_001A4BE0.i[0x975] == 0x4 || D_001A4BE0.i[0x974] == 0x3 || D_001A4BE0.i[0x977] == 0x3)) D_001A4BE0.f[0x6d] = 0;
         D_001A4BE0.i[0x45a] = 0x68;
         if (D_001A4BE0.b[0x147c]) {
@@ -409,22 +414,22 @@ s32 func_L09_005164C0(s32 action, s32 animate) {
         D_001A4BE0.i[0x972] = 0;
         D_001A4BE0.b[0x3ec] = 0; D_001A4BE0.b[0x3ee] = 0;
         if (!animate) goto finish;
-        selected_18 = 7;
-        if (func_L01_004DFD60()) selected_18 = 10;
-        if (D_001A4BE0.i[0x977] == 0x22 || D_001A4BE0.i[0x974] == 0x22) selected_18 = 12;
-        if (D_001A4BE0.i[0x977] == 0x88 || D_001A4BE0.i[0x974] == 0x88) selected_18 = 12;
-        if (D_001A4BE0.i[0x974] == 0x13) selected_18 = 11;
-        if (D_001A4BE0.i[0x977] == 0x6 || D_001A4BE0.i[0x977] == 0x2c) selected_18 = 15;
-        if (D_001A4BE0.i[0x978] == 0x4 && D_001A4BE0.b[0x46c] > 4) selected_18 = 11;
-        func_L01_0050FB40(D_001A4BE0.i[0x972] + 3, D_L09_001DBDF0[D_001A4BE0.i[0x972]], (f32)selected_18); goto finish;
+        run_blend_frames = 7;
+        if (func_L01_004DFD60()) run_blend_frames = 10;
+        if (D_001A4BE0.i[0x977] == 0x22 || D_001A4BE0.i[0x974] == 0x22) run_blend_frames = 12;
+        if (D_001A4BE0.i[0x977] == 0x88 || D_001A4BE0.i[0x974] == 0x88) run_blend_frames = 12;
+        if (D_001A4BE0.i[0x974] == 0x13) run_blend_frames = 11;
+        if (D_001A4BE0.i[0x977] == 0x6 || D_001A4BE0.i[0x977] == 0x2c) run_blend_frames = 15;
+        if (D_001A4BE0.i[0x978] == 0x4 && D_001A4BE0.b[0x46c] > 4) run_blend_frames = 11;
+        func_L01_0050FB40(D_001A4BE0.i[0x972] + 3, D_L09_001DBDF0[D_001A4BE0.i[0x972]], (f32)run_blend_frames); goto finish;
     case 0x80: {
-        s32 n;
+        s32 ticks;
         D_001A4BE0.i[0x973] = 28; D_001A4BE0.i[0x45a] = 0x68; (*(u128_t *)(D_001A4BE0.b + 0xf0) = *(u128_t *)(D_001A4BE0.b + 0x110)); D_001A4BE0.u[0xa03] = 0;
         D_001A4BE0.i[0x261] = 0;
         if (D_001A4BE0.i[0x49e] != 0x1d) { D_001A4BE0.i[0x98d] = D_001A4BE0.i[0x49e]; D_001A4BE0.i[0x97f] = 0x1d; }
-        n = -2;
+        ticks = -2;
         if (!animate) goto finish;
-        func_L01_0050FB40(0x69, 0, n); goto finish; }
+        func_L01_0050FB40(0x69, 0, ticks); goto finish; }
     case 0x66:
         D_001A4BE0.i[0x973] = 1; D_001A4BE0.u[0xa03] = 0; D_001A4BE0.f[0x6d] = func_0038CED8((D_001A4BE0.b + 0x120));
         D_001A4BE0.b[0x25ed] = 1;
@@ -446,21 +451,21 @@ s32 func_L09_005164C0(s32 action, s32 animate) {
             return 0;
         }
         if (!animate) goto finish;
-        animation_21 = objectSnapshot[0x42];
+        previous_sequence = hero_moby[0x42];
         {
-            value_21 = D_001A4BE0.f[0x306]; selected_21 = 6;
-            if (func_L01_004DFE80(animation_21) == 4 && value_21 > 3.0f && value_21 < 16.0f) selected_21 = 5;
-            func_L01_0050FB40(selected_21, 4, 7.0f);
+            anim_frame = D_001A4BE0.f[0x306]; walk_sequence = 6;
+            if (func_L01_004DFE80(previous_sequence) == 4 && anim_frame > 3.0f && anim_frame < 16.0f) walk_sequence = 5;
+            func_L01_0050FB40(walk_sequence, 4, 7.0f);
             goto finish;
         }
     case 0x67:
         D_001A4BE0.i[0x973] = 1; D_001A4BE0.u[0xa03] = 0;
         D_001A4BE0.f[0x6d] = func_L01_00511408((char *)(D_001A4BE0.b + 0x120)); (*(u128_t *)(D_001A4BE0.b + 0x160) = *(u128_t *)(D_001A4BE0.b + 0x120));
         if (!animate) goto finish;
-        animation_22 = objectSnapshot[0x42]; {
-            value_22 = D_001A4BE0.f[0x306]; selected_22 = 6;
-            if (func_L01_004DFE80(animation_22) == 4 && value_22 > 3.0f && value_22 < 16.0f) selected_22 = 5;
-            func_L01_0050FB40(selected_22, 4, 7.0f);
+        goal_previous_sequence = hero_moby[0x42]; {
+            goal_anim_frame = D_001A4BE0.f[0x306]; goal_sequence = 6;
+            if (func_L01_004DFE80(goal_previous_sequence) == 4 && goal_anim_frame > 3.0f && goal_anim_frame < 16.0f) goal_sequence = 5;
+            func_L01_0050FB40(goal_sequence, 4, 7.0f);
             goto finish;
         }
     case 0x4:
@@ -507,18 +512,20 @@ s32 func_L09_005164C0(s32 action, s32 animate) {
         D_001A4BE0.f[0x28f] = func_0038CF00(D_001A4BE0.b + 0x80, D_001A4BE0.ptr[0x289] + 0x10);
         if (!animate) goto finish;
         func_L01_0050FB40(0x2b, 1, 4.0f); goto finish;
+    /* Probably a swing state: the target moby gives the point and, through its pvars, the
+       constants. */
     case 0x2b: {
-        u8 *p = D_001A4BE0.ptr[0x294], *q; f32 t;
-        D_001A4BE0.u[0x29a] = 0; D_001A4BE0.i[0x973] = 14; D_001A4BE0.u[0xa03] = 7; D_001A4BE0.ptr[0x295] = p; D_001A4BE0.uh[0x52e] = 0;
+        u8 *target_moby = D_001A4BE0.ptr[0x294], *target_pvars; f32 t;
+        D_001A4BE0.u[0x29a] = 0; D_001A4BE0.i[0x973] = 14; D_001A4BE0.u[0xa03] = 7; D_001A4BE0.ptr[0x295] = target_moby; D_001A4BE0.uh[0x52e] = 0;
         D_001A4BE0.uh[0x53e] = 0; D_001A4BE0.uh[0x53f] = 1; D_001A4BE0.b[0x25ed] = 1; D_001A4BE0.u[0x29d] = 0; D_001A4BE0.u[0x29e] = 0;
-        q = *(u8 **)(p + 0x68);
-        D_001A4BE0.f[0x298] = *(f32 *)(q + 4);
-        if (*(f32 *)(q + 0x10) == D_001A4BE0.f[0x29a]) *(f32 *)(q + 0x14) = *(f32 *)(q + 0xc); else *(f32 *)(q + 0x14) = *(f32 *)(q + 0x10);
+        target_pvars = *(u8 **)(target_moby + 0x68);
+        D_001A4BE0.f[0x298] = *(f32 *)(target_pvars + 4);
+        if (*(f32 *)(target_pvars + 0x10) == D_001A4BE0.f[0x29a]) *(f32 *)(target_pvars + 0x14) = *(f32 *)(target_pvars + 0xc); else *(f32 *)(target_pvars + 0x14) = *(f32 *)(target_pvars + 0x10);
         D_001A4BE0.f[0x2a1] = 0.036000002f; D_001A4BE0.f[0x2a2] = 0.47520003f; qzero(D_001A4BE0.b + 0xa0); D_001A4BE0.f[0x2a3] = 0.22000001f;
         D_001A4BE0.uh[0x103] = 0x21;
-        if (*(f32 *)(q + 0x24) != 0.0f) D_001A4BE0.f[0x2a1] = *(f32 *)(q + 0x24);
-        if (*(f32 *)(q + 0x28) != 0.0f) D_001A4BE0.f[0x2a2] = *(f32 *)(q + 0x28);
-        if (*(f32 *)(q + 0x2c) != 0.0f) D_001A4BE0.f[0x2a3] = *(f32 *)(q + 0x2c);
+        if (*(f32 *)(target_pvars + 0x24) != 0.0f) D_001A4BE0.f[0x2a1] = *(f32 *)(target_pvars + 0x24);
+        if (*(f32 *)(target_pvars + 0x28) != 0.0f) D_001A4BE0.f[0x2a2] = *(f32 *)(target_pvars + 0x28);
+        if (*(f32 *)(target_pvars + 0x2c) != 0.0f) D_001A4BE0.f[0x2a3] = *(f32 *)(target_pvars + 0x2c);
         D_001A4BE0.f[0x29b] = func_0038D160(*(f32 *)(D_001A4BE0.ptr[0x295] + 0x10) - D_001A4BE0.f[0x20], *(f32 *)(D_001A4BE0.ptr[0x295] + 0x14) - D_001A4BE0.f[0x21]);
         D_001A4BE0.f[0x299] = func_0038CF00(D_001A4BE0.b + 0x80, D_001A4BE0.ptr[0x295] + 0x10);
         D_001A4BE0.f[0x29c] = 0.0108f;
@@ -578,12 +585,12 @@ s32 func_L09_005164C0(s32 action, s32 animate) {
         if (!animate) goto finish;
         func_L01_0050FB40(0x7a, 0, 6.0f); goto finish;
     case 0x8: {
-        s32 n = -2;
+        s32 ticks = -2;
         D_001A4BE0.i[0x973] = 5; D_001A4BE0.i[0x45a] = 0x68; D_001A4BE0.u[0xa03] = 0;
         if (D_001A4BE0.f[0x5c] > 0.09f) func_L01_004F1190(0.09f / D_001A4BE0.f[0x5c]);
         D_001A4BE0.i[0xa13] = 0; (*(u128_t *)(D_001A4BE0.b + 0xf0) = *(u128_t *)(D_001A4BE0.b + 0x110));
         if (!animate) goto finish;
-        func_L01_0050FB40(0x13, 0, n); goto finish; }
+        func_L01_0050FB40(0x13, 0, ticks); goto finish; }
     case 0x7: case 0x9: case 0xa: case 0xb: case 0xc: case 0xd: case 0xe: case 0xf: case 0x10: case 0x11: case 0x12: case 0x1b: case 0x28: case 0x29: case 0x38: case 0x45: case 0x48: case 0x54: case 0x5f: case 0x69: case 0x6b: case 0x73: case 0x86: case 0xa2: case 0xa7: case 0xac:
         if (D_001A4BE0.i[0x971] != 0x86 && D_001A4BE0.ptr[0xd7] &&
             (*(s16 *)(D_001A4BE0.ptr[0xd7] + 0xAA) == 0x9B9 || *(s16 *)(D_001A4BE0.ptr[0xd7] + 0xAA) == 0xF05)) {
@@ -597,16 +604,16 @@ s32 func_L09_005164C0(s32 action, s32 animate) {
         if (D_001A4BE0.i[0x974] == 0x11 && !D_001A4BE0.b[0x285e]) D_001A4BE0.b[0x285f]++;
         else D_001A4BE0.b[0x285f] = 0;
         if (D_001A4BE0.h[0x109]) {
-            D_001A4BE0.i[0x971] = D_001A4BE0.i[0x974]; D_001A4BE0.i[0x972] = oldStep; D_001A4BE0.i[0x6e] = D_001A4BE0.i[0x976];
+            D_001A4BE0.i[0x971] = D_001A4BE0.i[0x974]; D_001A4BE0.i[0x972] = old_state_step; D_001A4BE0.i[0x6e] = D_001A4BE0.i[0x976];
             return 0;
         }
         D_001A4BE0.i[0x973] = 4;
         if ((u32)(action - 0x28) < 2) D_001A4BE0.u[0xa03] = 3; else D_001A4BE0.u[0xa03] = 0x50;
         if (D_001A4BE0.i[0x971] == 0x7 || D_001A4BE0.i[0x971] == 0xf || D_001A4BE0.i[0x971] == 0xd ||
             (D_001A4BE0.i[0x971] == 0xb && D_001A4BE0.i[0x975] != 0x4) || D_001A4BE0.i[0x971] == 0x69) {
-            oldWeapon = D_001A4BE0.b[0x147f];
-            func_L01_004E11C0(oldWeapon, 0, 0, 30);
-            func_L01_004E11C0(oldWeapon, 1, 0, 30);
+            footstep_set = D_001A4BE0.b[0x147f];
+            func_L01_004E11C0(footstep_set, 0, 0, 30);
+            func_L01_004E11C0(footstep_set, 1, 0, 30);
         }
         (*(u128_t *)(D_001A4BE0.b + 0xf0) = *(u128_t *)(D_001A4BE0.b + 0x120));
         if (D_001A4BE0.i[0x971] != 0x12 && D_001A4BE0.b[0x1476] && D_001A4BE0.f[0x22] < D_001A4BE0.f[0xd4] + 0.5f)
@@ -648,11 +655,11 @@ s32 func_L09_005164C0(s32 action, s32 animate) {
             D_001A4BE0.b[0x25e8] = 1;
         }
         else if (D_001A4BE0.i[0x971] == 0x6b) {
-            f32 height;
+            f32 rise_height;
             D_001A4BE0.i[0x973] = 25;
-            if (D_001A4BE0.f[0x22] < D_001A4BE0.f[0xd5]) height = D_001A4BE0.f[0xd5] - D_001A4BE0.f[0x22]; else height = D_001A4BE0.f[0x120];
-            D_001A4BE0.f[0x11e] = height + 1.7f; D_001A4BE0.h[0x23e] = 4; D_001A4BE0.f[0x122] = 0.6f; D_001A4BE0.f[0x126] = 18.0f; D_001A4BE0.f[0x127] = 30.0f;
-            D_001A4BE0.f[0x128] = 12.0f; D_001A4BE0.f[0x137] = height + 1.75f; D_001A4BE0.f[0x136] = height + 1.7f; D_001A4BE0.uh[0x274] = 16; D_001A4BE0.b[0x46f] = 1;
+            if (D_001A4BE0.f[0x22] < D_001A4BE0.f[0xd5]) rise_height = D_001A4BE0.f[0xd5] - D_001A4BE0.f[0x22]; else rise_height = D_001A4BE0.f[0x120];
+            D_001A4BE0.f[0x11e] = rise_height + 1.7f; D_001A4BE0.h[0x23e] = 4; D_001A4BE0.f[0x122] = 0.6f; D_001A4BE0.f[0x126] = 18.0f; D_001A4BE0.f[0x127] = 30.0f;
+            D_001A4BE0.f[0x128] = 12.0f; D_001A4BE0.f[0x137] = rise_height + 1.75f; D_001A4BE0.f[0x136] = rise_height + 1.7f; D_001A4BE0.uh[0x274] = 16; D_001A4BE0.b[0x46f] = 1;
         }
         else if (D_001A4BE0.i[0x971] == 0x9) {
             D_001A4BE0.f[0x11e] = 1.42f; D_001A4BE0.h[0x23e] = 1; D_001A4BE0.f[0x122] = 0.6f; D_001A4BE0.f[0x126] = 18.0f;
@@ -708,10 +715,10 @@ s32 func_L09_005164C0(s32 action, s32 animate) {
             D_001A4BE0.h[0x23e] = 7; D_001A4BE0.f[0x122] = 0.6f; D_001A4BE0.f[0x126] = 12.0f; D_001A4BE0.f[0x127] = 20.0f;
             D_001A4BE0.f[0x128] = 10.0f; D_001A4BE0.uh[0x274] = 10;
             if (D_001A4BE0.b[0x285e]) {
-                f32 lim = 7.0f, w = D_001A4BE0.f[0xa18];
+                f32 limit = 7.0f, w = D_001A4BE0.f[0xa18];
                 D_001A4BE0.f[0x11a] = 0.09800001f; D_001A4BE0.f[0x137] = 3.35f; D_001A4BE0.f[0x136] = 3.3f;
-                if (w > lim) {
-                    f32 t = (w - lim) / 4.2f;
+                if (w > limit) {
+                    f32 t = (w - limit) / 4.2f;
                     if (t > 0.7f) t = 0.7f;
                     t += 1.0f;
                     D_001A4BE0.f[0x11a] = t * 0.09800001f;
@@ -752,8 +759,8 @@ s32 func_L09_005164C0(s32 action, s32 animate) {
 
         }
         else if (D_001A4BE0.i[0x971] == 0xe) {
-            f32 h = D_001A4BE0.f[0xcf], v = 0.7f;
-            if (h < 2.0f) v = (2.5f - h) * 0.5f + v;
+            f32 ground_distance = D_001A4BE0.f[0xcf], v = 0.7f;
+            if (ground_distance < 2.0f) v = (2.5f - ground_distance) * 0.5f + v;
             D_001A4BE0.f[0x11e] = v; D_001A4BE0.h[0x23e] = -1; D_001A4BE0.f[0x122] = 0.6f; D_001A4BE0.f[0x126] = 32.0f; D_001A4BE0.f[0x127] = 43.0f; D_001A4BE0.f[0x128] = 19.0f; D_001A4BE0.f[0x137] = v + 0.05f; D_001A4BE0.f[0x136] = v; D_001A4BE0.uh[0x274] = 12; D_001A4BE0.f[0x139] = 1.0f; D_001A4BE0.f[0x11d] = 0.095000006f; D_001A4BE0.uh[0x27b] = 0x19;
         }
         else if (D_001A4BE0.i[0x971] == 0xb) {
@@ -785,10 +792,10 @@ s32 func_L09_005164C0(s32 action, s32 animate) {
         else if (D_001A4BE0.i[0x971] == 0x12) func_L01_0050FB40(0x59, 1, -4.0f);
         else if (D_001A4BE0.i[0x971] == 0x6b) func_L01_0050FB40(7, 0, 4.0f);
         else if (D_001A4BE0.i[0x971] == 0x9) {
-            index = (s32)D_001A4BE0.f[0x306];
-            animation_41 = 8;
-            if (func_L01_004DFE80(objectSnapshot[0x42]) == 4) animation_41 = D_L09_001DBDF8[index];
-            func_L01_0050FB40(animation_41, 0, 4.0f);
+            frame_index = (s32)D_001A4BE0.f[0x306];
+            jump_sequence = 8;
+            if (func_L01_004DFE80(hero_moby[0x42]) == 4) jump_sequence = D_L09_001DBDF8[frame_index];
+            func_L01_0050FB40(jump_sequence, 0, 4.0f);
         }
         else if (D_001A4BE0.i[0x971] == 0x54) func_L01_0050FB40(3, 5, 2.0f);
         else if (D_001A4BE0.i[0x971] == 0xa) func_L01_0050FB40(0x12, 0, 4.0f);
@@ -804,18 +811,18 @@ s32 func_L09_005164C0(s32 action, s32 animate) {
         else if (D_001A4BE0.i[0x971] == 0xe) { func_L01_0050FB40(0x16, 3, 6.0f); D_001A4BE0.f[0x300] = 0.96000004f; }
         else if (D_001A4BE0.i[0x971] == 0xf) func_L01_0050FB40(0x15, 0, 4.0f);
         else if (D_001A4BE0.i[0x971] == 0xb) {
-            s32 a = D_001A4BE0.i[0x129] + 0x1c;
+            s32 flip_sequence = D_001A4BE0.i[0x129] + 0x1c;
             if (D_001D545C_b[0xd]) {
-                if (a == 0x1c) a = 0x1d;
-                else if (a == 0x1d) a = 0x1c;
+                if (flip_sequence == 0x1c) flip_sequence = 0x1d;
+                else if (flip_sequence == 0x1d) flip_sequence = 0x1c;
             }
-            if (D_001A4BE0.i[0x975] == 4) { func_L01_0050FB40(a, 1, 3.0f); D_001A4BE0.h[0x23e] = 1; }
-            else func_L01_0050FB40(a, 0, 4.0f);
+            if (D_001A4BE0.i[0x975] == 4) { func_L01_0050FB40(flip_sequence, 1, 3.0f); D_001A4BE0.h[0x23e] = 1; }
+            else func_L01_0050FB40(flip_sequence, 0, 4.0f);
         }
         goto finish;
     case 0x13: case 0x14: case 0x15: case 0x22: case 0x4d: case 0x88:
         if (D_001A4BE0.h[0x1445] && D_001A4BE0.i[0x971] == 0x15) {
-            D_001A4BE0.i[0x971] = D_001A4BE0.i[0x974]; D_001A4BE0.i[0x972] = oldStep; D_001A4BE0.i[0x6e] = D_001A4BE0.i[0x976];
+            D_001A4BE0.i[0x971] = D_001A4BE0.i[0x974]; D_001A4BE0.i[0x972] = old_state_step; D_001A4BE0.i[0x6e] = D_001A4BE0.i[0x976];
             return 0;
         }
         D_001A4BE0.i[0x973] = 6;
@@ -842,12 +849,12 @@ s32 func_L09_005164C0(s32 action, s32 animate) {
             D_001A4BE0.u[0xa03] = 0x50; D_001A4BE0.h[0x5ee] = 4; D_001A4BE0.i[0x98c] = 0;
             func_L01_004F2880(8.0f, 1.0471976f, -1.0f); D_001A4BE0.u[0x2f8] = 0;
             if (animate) {
-                selected_14 = D_001A4BE0.i[0x974] == 0xb && D_001A4BE0.i[0x976] < 35 ? 14 : 9;
+                throw_blend_frames = D_001A4BE0.i[0x974] == 0xb && D_001A4BE0.i[0x976] < 35 ? 14 : 9;
                 func_L01_005118D0(-1, 1);
                 D_L09_001DD82C = 1;
-                func_L01_0050FB40(0x28, 4, (f32)selected_14);
-                animation_14 = func_L01_004E9200(0);
-                if (func_L01_004EDFA8((u8 *)animation_14)) func_003C3A10((u8 *)animation_14, 10, 4, selected_14 + 2);
+                func_L01_0050FB40(0x28, 4, (f32)throw_blend_frames);
+                throw_item_moby = func_L01_004E9200(0);
+                if (func_L01_004EDFA8((u8 *)throw_item_moby)) func_003C3A10((u8 *)throw_item_moby, 10, 4, throw_blend_frames + 2);
             }
             goto finish;
         case 0x15:
@@ -861,42 +868,42 @@ s32 func_L09_005164C0(s32 action, s32 animate) {
                 D_001A4BE0.i[0x2f2] = 1; D_001A4BE0.f[0x2f3] = D_001A4BE0.f[0x26];
             }
             if (animate) {
-                selected_15 = D_001A4BE0.ptr[0x970][0x43] == 0x1A ? 2 : 4;
-                if (D_001A4BE0.i[0x974] == 0x1) selected_15 = 14;
-                func_L01_0050FB40(0x1A, 0, (f32)selected_15); func_L01_0050FE88(6, 21);
+                second_blend_frames = D_001A4BE0.ptr[0x970][0x43] == 0x1A ? 2 : 4;
+                if (D_001A4BE0.i[0x974] == 0x1) second_blend_frames = 14;
+                func_L01_0050FB40(0x1A, 0, (f32)second_blend_frames); func_L01_0050FE88(6, 21);
             }
             goto finish;
         case 0x88:
             D_001A4BE0.h[0x5ee] = 3;
             if (animate) {
-                selected_83 = D_001A4BE0.ptr[0x970][0x43] == 0x1A ? 2 : 8;
-                if (D_001A4BE0.i[0x974] == 0x1) selected_83 = 14;
-                func_L01_0050FB40(0x1A, 0, (f32)selected_83);
+                state_88_blend_frames = D_001A4BE0.ptr[0x970][0x43] == 0x1A ? 2 : 8;
+                if (D_001A4BE0.i[0x974] == 0x1) state_88_blend_frames = 14;
+                func_L01_0050FB40(0x1A, 0, (f32)state_88_blend_frames);
             }
             goto finish;
         case 0x13:
         {
-        s32 *entry = D_L09_002F6B10[D_001A4BE0.h[0x5ee]];
-        D_001A4BE0.i[0x98c] = 0; mode = 0;
-        if ((D_001A4BE0.i[0x974] == 0x13 && (f32)entry[2] > D_001A4BE0.f[0x306]) ||
-            (D_001A4BE0.i[0x977] == 0x13 && D_001A4BE0.i[0x6e] + D_001A4BE0.i[0x976] < 22)) mode = (entry[1] + 1) % 3;
+        s32 *attack_data = D_L09_002F6B10[D_001A4BE0.h[0x5ee]];
+        D_001A4BE0.i[0x98c] = 0; combo_step = 0;
+        if ((D_001A4BE0.i[0x974] == 0x13 && (f32)attack_data[2] > D_001A4BE0.f[0x306]) ||
+            (D_001A4BE0.i[0x977] == 0x13 && D_001A4BE0.i[0x6e] + D_001A4BE0.i[0x976] < 22)) combo_step = (attack_data[1] + 1) % 3;
         }
-        D_001A4BE0.h[0x5ee] = mode;
+        D_001A4BE0.h[0x5ee] = combo_step;
         func_L01_004F2880(5.0f, 0.7853982f, 0.7853982f);
         if (animate) {
-            current = 0;
-            if (mode == 0) { func_L01_005118D0(-1, 1); selected_13 = 4; D_L09_001DD82C = 1; }
-            else if (mode == 1) { func_L01_005118D0(-1, 1); current = 2; D_L09_001DD82C = 1; selected_13 = 6; }
-            else { func_L01_005118D0(-1, 1); current = 4; D_L09_001DD82C = 1; selected_13 = 6; }
-            if (D_001A4BE0.i[0x2f2] && mode < 2) {
-                if (D_001A4BE0.b[0x25f4]) angle_13 = func_L01_004F4E20((D_001A4BE0.b + 0xba0), 0);
-                else angle_13 = func_0038DBA0(D_001A4BE0.f[0x2f3], D_001A4BE0.f[0x26]);
-                selected_13 += (s32)(angle_13 * 1.5f);
+            start_keyframe = 0;
+            if (combo_step == 0) { func_L01_005118D0(-1, 1); combo_blend_frames = 4; D_L09_001DD82C = 1; }
+            else if (combo_step == 1) { func_L01_005118D0(-1, 1); start_keyframe = 2; D_L09_001DD82C = 1; combo_blend_frames = 6; }
+            else { func_L01_005118D0(-1, 1); start_keyframe = 4; D_L09_001DD82C = 1; combo_blend_frames = 6; }
+            if (D_001A4BE0.i[0x2f2] && combo_step < 2) {
+                if (D_001A4BE0.b[0x25f4]) aim_angle = func_L01_004F4E20((D_001A4BE0.b + 0xba0), 0);
+                else aim_angle = func_0038DBA0(D_001A4BE0.f[0x2f3], D_001A4BE0.f[0x26]);
+                combo_blend_frames += (s32)(aim_angle * 1.5f);
             }
-            current /= 2;
-            func_L01_0050FB40(mode + 0x17, current, (f32)selected_13);
-            animation_13 = func_L01_004E9200(0);
-            if (func_L01_004EDFA8((u8 *)animation_13)) func_L01_00444F38((u8 *)animation_13, mode + 3, current, selected_13, 0x10);
+            start_keyframe /= 2;
+            func_L01_0050FB40(combo_step + 0x17, start_keyframe, (f32)combo_blend_frames);
+            combo_item_moby = func_L01_004E9200(0);
+            if (func_L01_004EDFA8((u8 *)combo_item_moby)) func_L01_00444F38((u8 *)combo_item_moby, combo_step + 3, start_keyframe, combo_blend_frames, 0x10);
         }
         goto finish;
         case 0x22:
@@ -914,8 +921,8 @@ s32 func_L09_005164C0(s32 action, s32 animate) {
         D_001A4BE0.u[0xa03] = 0; D_001A4BE0.i[0x973] = 7;
         func_L01_004F1190(0.5f); func_L01_003F1F20(18, 0);
         D_001A4BE0.uh[0x107] = 0x25; (*(u128_t *)(D_001A4BE0.b + 0xf0) = *(u128_t *)(D_001A4BE0.b + 0x120)); func_003C4BB0((f32 *)(D_001A4BE0.b + 0xf0), 0.14000002f);
-        hit_44 = func_L01_00447490(D_001A4BE0.ptr[0x970], 1, 0);
-        if (hit_44) func_L01_004DFEA0((s32)(*(f32 *)(hit_44 + 0x2C)));
+        damage_launch = func_L01_00447490(D_001A4BE0.ptr[0x970], 1, 0);
+        if (damage_launch) func_L01_004DFEA0((s32)(*(f32 *)(damage_launch + 0x2C)));
         else func_L01_004DFEA0(1);
         D_001A4BE0.uh[0xee] = 64;
         if (!animate) goto finish;
@@ -925,8 +932,8 @@ s32 func_L09_005164C0(s32 action, s32 animate) {
     case 0x91:
         D_001A4BE0.i[0x973] = 7; D_001A4BE0.u[0xa03] = 0; func_L01_004F1190(0.5f);
         D_001A4BE0.b[0x25ed] = 1; func_L01_003F1F20(18, 0);
-        hit_45 = func_L01_00447490(D_001A4BE0.ptr[0x970], 8, 0);
-        if (hit_45) func_L01_004DFEA0((s32)(*(f32 *)(hit_45 + 0x2C)));
+        damage_state_91 = func_L01_00447490(D_001A4BE0.ptr[0x970], 8, 0);
+        if (damage_state_91) func_L01_004DFEA0((s32)(*(f32 *)(damage_state_91 + 0x2C)));
         else func_L01_004DFEA0(1);
         D_001A4BE0.uh[0xee] = 64;
         if (!animate) goto finish;
@@ -981,8 +988,8 @@ s32 func_L09_005164C0(s32 action, s32 animate) {
         D_001A4BE0.i[0x973] = 7; D_001A4BE0.u[0xa03] = 0;
         func_L01_004F1190(0.5f);
         (*(u128_t *)(D_001A4BE0.b + 0xf0) = *(u128_t *)(D_001A4BE0.b + 0x120)); func_003C4BB0((f32 *)(D_001A4BE0.b + 0xf0), 0.10000001f);
-        hit_29 = func_L01_00447490(D_001A4BE0.ptr[0x970], 1, 0);
-        if (hit_29) func_L01_004DFEA0((s32)(*(f32 *)(hit_29 + 0x2C)));
+        damage_knock = func_L01_00447490(D_001A4BE0.ptr[0x970], 1, 0);
+        if (damage_knock) func_L01_004DFEA0((s32)(*(f32 *)(damage_knock + 0x2C)));
         else func_L01_004DFEA0(1);
         D_001A4BE0.uh[0xee] = 64;
         if (!animate) goto finish;
@@ -997,10 +1004,10 @@ s32 func_L09_005164C0(s32 action, s32 animate) {
         }
         func_L01_004F4E70(20, 0);
         if (D_001A4BE0.i[0xa14] < 1) {
-            angle_53 = func_0038DAB8(func_0038D160(D_001A4BE0.f[0x3c], D_001A4BE0.f[0x3d]), 3.1415927f);
-            angle_53 = func_0038DAB8(angle_53, func_L01_00443A18(0.5235988f, 0.61086524f));
-            D_001A4BE0.f[0x48] = func_0038D098(angle_53) * (D_001A4BE0.f[0x179] * 0.7f);
-            D_001A4BE0.f[0x49] = func_0038D0B0(angle_53) * (D_001A4BE0.f[0x179] * 0.7f); D_001A4BE0.f[0x4a] = 0.09f;
+            knock_yaw = func_0038DAB8(func_0038D160(D_001A4BE0.f[0x3c], D_001A4BE0.f[0x3d]), 3.1415927f);
+            knock_yaw = func_0038DAB8(knock_yaw, func_L01_00443A18(0.5235988f, 0.61086524f));
+            D_001A4BE0.f[0x48] = func_0038D098(knock_yaw) * (D_001A4BE0.f[0x179] * 0.7f);
+            D_001A4BE0.f[0x49] = func_0038D0B0(knock_yaw) * (D_001A4BE0.f[0x179] * 0.7f); D_001A4BE0.f[0x4a] = 0.09f;
             if (D_001A4BE0.i[0x178] > 12 && D_001A4BE0.i[0xa14] < 2) D_001A4BE0.i[0xa14] = 2;
             D_001A4BE0.ptr[0x970][0xA8] = 255; func_L09_005164C0(0x16, 1); D_001A4BE0.uh[0xfa] = 0x7d; D_001A4BE0.uh[0xe8] = 0x3a;
             return 0;
@@ -1044,7 +1051,7 @@ s32 func_L09_005164C0(s32 action, s32 animate) {
         goto finish;
     }
 finish:
-    if (wasGliding && !D_001A4BE0.b[0x25e8]) D_001A4BE0.i[0x993] = 1;
+    if (was_gliding && !D_001A4BE0.b[0x25e8]) D_001A4BE0.i[0x993] = 1;
     if (wasFlag && !D_001A4BE0.b[0x25e7]) D_001A4BE0.i[0x993] = 1;
     if (D_001A4BE0.i[0x975] == 0x1A && D_001A4BE0.i[0x973] != D_001A4BE0.i[0x975] && D_001A4BE0.i[0x98d]) D_001A4BE0.i[0x993] = 1;
     if (D_001A4BE0.h[0x1b4] == 0 && D_001A4BE0.i[0x49e] == 0xD && D_001A4BE0.i[0x98d]) D_001A4BE0.i[0x994] = 1;

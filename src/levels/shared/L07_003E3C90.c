@@ -7,32 +7,35 @@ extern u8 *func_003C24B0(s32, s32);
 extern void func_L01_00456160(u8 *, u8 *);
 extern f32 func_00382538(void);
 
-u8 *func_L07_003E3C90(u8 *parent, u128_003E3C90 *pos, u128_003E3C90 *vec, f32 fa, s32 a3, s32 t0, s32 t1, f32 fb, f32 fc)
+/* Spawns a shot moby (class 0x1EC4) from parent at pos with the given velocity and returns it,
+   or 0. lifetime is in frames, coll_mask goes to the collision line test, scale multiplies the
+   class size and gravity is added to the vertical speed each frame. */
+u8 *func_L07_003E3C90(u8 *parent, u128_003E3C90 *pos, u128_003E3C90 *velocity, f32 damage, s32 damage_flags, s32 lifetime, s32 coll_mask, f32 scale, f32 gravity)
 {
-    u8 *o = func_003C24B0(0x1EC4, 0x80);
-    u8 *v;
-    u128_003E3C90 t;
+    u8 *moby = func_003C24B0(0x1EC4, 0x80);
+    u8 *vars;
+    u128_003E3C90 velocity_copy;
 
-    if (o != 0) {
-        func_L01_00456160(o, parent);
-        o[0x20] = 0;
-        o[0x30] = *(u16 *)(o + 0x32) = 0xFF;
-        v = *(u8 **)(o + 0x68);
-        *(u128_003E3C90 *)(o + 0x10) = *pos;
-        t = *vec;
-        *(s32 *)(v + 0x28) = a3;
-        *(u128_003E3C90 *)v = t;
-        *(u8 **)(v + 0x1C) = parent;
-        *(f32 *)(v + 0x10) = func_00382538();
-        *(f32 *)(v + 0x24) = fa;
-        *(s32 *)(v + 0x18) = -1;
-        *(s32 *)(v + 0x14) = 0;
-        *(f32 *)(o + 0x2C) = *(f32 *)(*(u8 **)(o + 0x24) + 0x24) * fb;
-        *(s32 *)(v + 0x2C) = t0;
-        *(f32 *)(v + 0x34) = fc;
-        *(s32 *)(v + 0x38) = t1;
-        *(s32 *)(o + 0x98) = 0;
+    if (moby != 0) {
+        func_L01_00456160(moby, parent);
+        moby[0x20] = 0;
+        moby[0x30] = *(u16 *)(moby + 0x32) = 0xFF;
+        vars = *(u8 **)(moby + 0x68);
+        *(u128_003E3C90 *)(moby + 0x10) = *pos;
+        velocity_copy = *velocity;
+        *(s32 *)(vars + 0x28) = damage_flags;
+        *(u128_003E3C90 *)vars = velocity_copy;
+        *(u8 **)(vars + 0x1C) = parent;
+        *(f32 *)(vars + 0x10) = func_00382538();
+        *(f32 *)(vars + 0x24) = damage;
+        *(s32 *)(vars + 0x18) = -1;
+        *(s32 *)(vars + 0x14) = 0;
+        *(f32 *)(moby + 0x2C) = *(f32 *)(*(u8 **)(moby + 0x24) + 0x24) * scale;
+        *(s32 *)(vars + 0x2C) = lifetime;
+        *(f32 *)(vars + 0x34) = gravity;
+        *(s32 *)(vars + 0x38) = coll_mask;
+        *(s32 *)(moby + 0x98) = 0;
     }
-    return o;
+    return moby;
 }
 /* localdecomp:end func_L07_003E3C90 */

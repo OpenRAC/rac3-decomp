@@ -1,18 +1,21 @@
 #include "common.h"
 
 /* localdecomp:start func_L39_00620240 */
-void func_L39_00620240(f32 *out, s32 *outi, s32 base, f32 *a, f32 *b, s32 *p1, s32 *p2, f32 unused, f32 minv) {
-    f32 d = *p2 - *p1;
-    f32 m = (d < minv) ? minv : d;
-    f32 t;
-    f32 u;
+/* Predicts a point by linear interpolation: the time `base + max(*p2 - *p1, min_ticks)` goes to
+   `time_out`, and the point is `a` + (`b` - `a`) scaled by that span over `*p2 - *p1`. `unused`
+   is not read. */
+void func_L39_00620240(f32 *position_out, s32 *time_out, s32 base, f32 *a, f32 *b, s32 *t_a, s32 *t_b, f32 unused, f32 min_ticks) {
+    f32 span = *t_b - *t_a;
+    f32 ahead = (span < min_ticks) ? min_ticks : span;
+    f32 blend;
+    f32 rest;
 
-    t = m / d;
-    *outi = base + (s32)m;
-    u = 1.0f - t;
-    out[0] = u * a[0] + t * b[0];
-    out[1] = u * a[1] + t * b[1];
-    out[2] = u * a[2] + t * b[2];
+    blend = ahead / span;
+    *time_out = base + (s32)ahead;
+    rest = 1.0f - blend;
+    position_out[0] = rest * a[0] + blend * b[0];
+    position_out[1] = rest * a[1] + blend * b[1];
+    position_out[2] = rest * a[2] + blend * b[2];
 }
 /* localdecomp:end func_L39_00620240 */
 
@@ -23,35 +26,37 @@ extern f32 D_L39_0024118C_006202E0;
 extern f32 func_L39_00590690_006202E0(f32 *a, f32 *b);
 extern void func_L39_00590508_006202E0(f32 *out, f32 *in, f32 s);
 
-void func_L39_006202E0(f32 *vel, f32 *acc, f32 *p0, f32 *p1, f32 *p2, s32 *t0, s32 *t1, s32 *t2) {
-    f32 scale = D_L39_0024118C_006202E0 * 1000.0f;
-    f32 dt1 = (f32)(*t2 - *t1) / scale;
-    f32 dt0 = (f32)(*t1 - *t0) / scale;
-    f32 sum = dt0 + dt1;
+/* Fits a parabola through three timed points and writes the velocity and acceleration at the
+   middle one, with the same special cases as func_L39_0061FEA8 for a still or missing step. */
+void func_L39_006202E0(f32 *velocity, f32 *acceleration, f32 *p0, f32 *p1, f32 *p2, s32 *t0, s32 *t1, s32 *t2) {
+    f32 ticks_per_second = D_L39_0024118C_006202E0 * 1000.0f;
+    f32 dt_new = (f32)(*t2 - *t1) / ticks_per_second;
+    f32 dt_old = (f32)(*t1 - *t0) / ticks_per_second;
+    f32 sum = dt_old + dt_new;
     f32 a, b, c, d, e, f, g;
 
-    if (dt1 == 0.0f || func_L39_00590690_006202E0(p1, p2) < 0.02f) {
-        qzero(vel);
-        qzero(acc);
+    if (dt_new == 0.0f || func_L39_00590690_006202E0(p1, p2) < 0.02f) {
+        qzero(velocity);
+        qzero(acceleration);
         return;
     }
-    if (dt0 == 0.0f || func_L39_00590690_006202E0(p0, p1) < 0.02f) {
-        vec_sub_ab(vel, p2, p1);
-        func_L39_00590508_006202E0(vel, vel, 1.0f / dt1);
-        qzero(acc);
+    if (dt_old == 0.0f || func_L39_00590690_006202E0(p0, p1) < 0.02f) {
+        vec_sub_ab(velocity, p2, p1);
+        func_L39_00590508_006202E0(velocity, velocity, 1.0f / dt_new);
+        qzero(acceleration);
         return;
     }
-    a = dt1 / (dt0 * sum);
-    b = 1.0f / dt0 - 1.0f / dt1;
-    c = dt0 / (sum * dt1);
-    vel[0] = a * -p0[0] + b * p1[0] + c * p2[0];
-    vel[1] = a * -p0[1] + b * p1[1] + c * p2[1];
-    vel[2] = a * -p0[2] + b * p1[2] + c * p2[2];
-    d = 2.0f / (dt0 * sum);
-    e = 2.0f / (dt0 * dt1);
-    f = 2.0f / (sum * dt1);
-    acc[0] = d * p0[0] - e * p1[0] + f * p2[0];
-    acc[1] = d * p0[1] - e * p1[1] + f * p2[1];
-    acc[2] = d * p0[2] - e * p1[2] + f * p2[2];
+    a = dt_new / (dt_old * sum);
+    b = 1.0f / dt_old - 1.0f / dt_new;
+    c = dt_old / (sum * dt_new);
+    velocity[0] = a * -p0[0] + b * p1[0] + c * p2[0];
+    velocity[1] = a * -p0[1] + b * p1[1] + c * p2[1];
+    velocity[2] = a * -p0[2] + b * p1[2] + c * p2[2];
+    d = 2.0f / (dt_old * sum);
+    e = 2.0f / (dt_old * dt_new);
+    f = 2.0f / (sum * dt_new);
+    acceleration[0] = d * p0[0] - e * p1[0] + f * p2[0];
+    acceleration[1] = d * p0[1] - e * p1[1] + f * p2[1];
+    acceleration[2] = d * p0[2] - e * p1[2] + f * p2[2];
 }
 /* localdecomp:end func_L39_006202E0 */

@@ -41,8 +41,8 @@ typedef struct M_003D65D0 {
 } M_003D65D0;
 typedef struct V_003D65D0 {
     u8 pad_0[0x30];
-    f32 f30; /* 0x30 */
-    s16 f34; /* 0x34 */
+    f32 health;     /* 0x30 */
+    s16 max_health; /* 0x34 */
     u8 pad_36[0x3];
     u8 f39; /* 0x39 */
     u8 pad_3A[0x4];
@@ -85,12 +85,12 @@ typedef struct V_003D65D0 {
     u8 pad_1DC[0x3C];
     s32 f218; /* 0x218 */
     u8 pad_21C[0xDC];
-    struct M_003D65D0 * f2F8; /* 0x2F8 */
-    struct M_003D65D0 * f2FC; /* 0x2FC */
+    struct M_003D65D0 * right_arm; /* 0x2F8 */
+    struct M_003D65D0 * left_arm;  /* 0x2FC */
     u8 pad_300[0x2B0];
     u128_003D65D0 f5B0; /* 0x5B0 */
     u8 pad_5C0[0xC];
-    s32 f5CC; /* 0x5CC */
+    s32 phase; /* 0x5CC */
     u8 pad_5D0[0x44];
     s32 f614; /* 0x614 */
     struct M_003D65D0 * f618; /* 0x618 */
@@ -133,116 +133,120 @@ extern u128_003D65D0 D_L20_001E2610 __attribute__((section(".sdata")));
 extern u128_003D65D0 D_L20_001E2620 __attribute__((section(".sdata")));
 extern u128_003D65D0 D_L20_001E2630 __attribute__((section(".sdata")));
 
+/* Sets up the final boss: spawns and hides its two attachments, builds the four orbiting trail
+   vectors, sets combat and movement parameters and its health, which is lowered the more often
+   the hero has died (and fixed at 32000 in challenge mode). Sets the health thresholds for the
+   fight phases; returns 0. */
 s32 func_L20_003D65D0(void *arg) {
-    M_003D65D0 *a0 = arg;
-    V_003D65D0 *p = a0->pvar;
+    M_003D65D0 *moby = arg;
+    V_003D65D0 *pvars = moby->pvar;
     s32 i;
     s32 *ip;
-    u128_003D65D0 *vb;
-    u128_003D65D0 *vc;
+    u128_003D65D0 *axis_y;
+    u128_003D65D0 *axis_z;
 
-    a0->flags |= 0x800;
-    p->f5B0 = a0->pos;
-    p->f2F8 = func_003C24B0(0x1CB4, 0x80);
-    p->f2FC = func_003C24B0(0x1CB4, 0x80);
-    func_L01_00456160(p->f2F8, a0);
-    func_L01_00456160(p->f2FC, a0);
-    a0->f30 = 0xFF;
-    a0->f32 = 0xFF;
+    moby->flags |= 0x800;
+    pvars->f5B0 = moby->pos;
+    pvars->right_arm = func_003C24B0(0x1CB4, 0x80);
+    pvars->left_arm = func_003C24B0(0x1CB4, 0x80);
+    func_L01_00456160(pvars->right_arm, moby);
+    func_L01_00456160(pvars->left_arm, moby);
+    moby->f30 = 0xFF;
+    moby->f32 = 0xFF;
     D_L20_001DEBEC = 0;
     D_L20_001DEBF0 = 0;
     D_L20_001DEBF4 = 0;
-    p->f2F8->flags |= 0x41;
-    p->f2F8->flags &= ~0x1000;
-    p->f2F8->f98 = 0;
-    func_L01_004AA7E8(p->f2F8, 1);
-    p->f2FC->flags |= 0x41;
-    p->f2FC->flags &= ~0x1000;
-    p->f2FC->f98 = 0;
-    func_L01_004AA7E8(p->f2FC, 1);
+    pvars->right_arm->flags |= 0x41;
+    pvars->right_arm->flags &= ~0x1000;
+    pvars->right_arm->f98 = 0;
+    func_L01_004AA7E8(pvars->right_arm, 1);
+    pvars->left_arm->flags |= 0x41;
+    pvars->left_arm->flags &= ~0x1000;
+    pvars->left_arm->f98 = 0;
+    func_L01_004AA7E8(pvars->left_arm, 1);
     i = 3;
     ip = &D_L20_001E2640[3];
     for (; i >= 0; i--) {
         *ip-- = 0;
     }
-    func_0038CF68(D_L20_002A2940, &a0->m0, D_L20_001DEBF8);
-    vb = &a0->m1;
-    vc = &a0->m2;
-    D_L20_001E2600 = a0->m2;
-    func_0038CF68(D_L20_002A2940 + 0x140, vb, D_L20_001DEBF8);
-    D_L20_001E2610 = a0->m0;
-    func_0038CF68(D_L20_002A2940 + 0x280, vc, D_L20_001DEBF8);
-    D_L20_001E2620 = a0->m1;
-    vec_add_ab(D_L20_002A2940 + 0x3C0, &a0->m0, &a0->m2);
+    func_0038CF68(D_L20_002A2940, &moby->m0, D_L20_001DEBF8);
+    axis_y = &moby->m1;
+    axis_z = &moby->m2;
+    D_L20_001E2600 = moby->m2;
+    func_0038CF68(D_L20_002A2940 + 0x140, axis_y, D_L20_001DEBF8);
+    D_L20_001E2610 = moby->m0;
+    func_0038CF68(D_L20_002A2940 + 0x280, axis_z, D_L20_001DEBF8);
+    D_L20_001E2620 = moby->m1;
+    vec_add_ab(D_L20_002A2940 + 0x3C0, &moby->m0, &moby->m2);
     func_0038CF68(D_L20_002A2940 + 0x3C0, D_L20_002A2940 + 0x3C0, D_L20_001DEBF8);
-    func_0038CE90(&D_L20_001E2630, D_L20_002A2940 + 0x3C0, vb);
-    if (p->f614 != -1) {
-        p->f618 = &D_L20_001E029C[p->f614];
-        p->f618->flags |= 0x41;
+    func_0038CE90(&D_L20_001E2630, D_L20_002A2940 + 0x3C0, axis_y);
+    if (pvars->f614 != -1) {
+        pvars->f618 = &D_L20_001E029C[pvars->f614];
+        pvars->f618->flags |= 0x41;
     }
-    if (p->f678 != -1) {
-        p->f67C = &D_L20_001E029C[p->f678];
-        p->f67C->flags |= 0x41;
+    if (pvars->f678 != -1) {
+        pvars->f67C = &D_L20_001E029C[pvars->f678];
+        pvars->f67C->flags |= 0x41;
     }
-    p->f170 = 0x23;
-    p->f1A8 = 3;
-    p->f1D7 = 1;
-    p->f1DB = 0xFF;
-    p->f1D8 = 0;
-    p->f1D9 = 0;
-    p->f1DA = 0;
-    p->f190 = 0.5f;
-    p->f194 = 0.5f;
-    p->f74 = 0.5f;
-    p->f19C = 0.15f;
-    p->f218 = 1;
-    p->f70 = 0.7f;
-    p->f78 = 1.0f;
-    p->f7C = 2.0f;
-    p->f80 = 1.553343f;
-    p->fA0 = 0.34906584f;
-    p->f9C = 0.00392f;
-    func_L01_0045BD78(a0, D_L20_001DEBC0 * 0.00040000002f, D_L20_001DEBBC * 0.020000001f, 0.010053097f, 0.25132743f);
-    p->f58 = 0x14;
-    p->f5A = 0xE;
-    if (p->f34 == 0) {
-        p->f34 = 2000;
-        p->f30 = 2000.0f;
+    pvars->f170 = 0x23;
+    pvars->f1A8 = 3;
+    pvars->f1D7 = 1;
+    pvars->f1DB = 0xFF;
+    pvars->f1D8 = 0;
+    pvars->f1D9 = 0;
+    pvars->f1DA = 0;
+    pvars->f190 = 0.5f;
+    pvars->f194 = 0.5f;
+    pvars->f74 = 0.5f;
+    pvars->f19C = 0.15f;
+    pvars->f218 = 1;
+    pvars->f70 = 0.7f;
+    pvars->f78 = 1.0f;
+    pvars->f7C = 2.0f;
+    pvars->f80 = 1.553343f;
+    pvars->fA0 = 0.34906584f;
+    pvars->f9C = 0.00392f;
+    func_L01_0045BD78(moby, D_L20_001DEBC0 * 0.00040000002f, D_L20_001DEBBC * 0.020000001f, 0.010053097f, 0.25132743f);
+    pvars->f58 = 0x14;
+    pvars->f5A = 0xE;
+    if (pvars->max_health == 0) {
+        pvars->max_health = 2000;
+        pvars->health = 2000.0f;
     }
-    if (p->f44 == 0) {
-        p->f44 = 60;
-        p->f45 = 60;
-        p->f46 = 60;
+    if (pvars->f44 == 0) {
+        pvars->f44 = 60;
+        pvars->f45 = 60;
+        pvars->f46 = 60;
     }
     if (func_L01_0041A4F0() != 0) {
-        p->f34 = 32000;
-        p->f30 = 32000.0f;
+        pvars->max_health = 32000;
+        pvars->health = 32000.0f;
     }
     if (D_L20_001D67A8 == 5 || D_L20_001D67A8 == 6) {
-        p->f34 = p->f34 * 0.9f;
-        p->f30 = p->f34;
+        pvars->max_health = pvars->max_health * 0.9f;
+        pvars->health = pvars->max_health;
     } else if (D_L20_001D67A8 == 7) {
-        p->f34 = p->f34 * 0.8f;
-        p->f30 = p->f34;
+        pvars->max_health = pvars->max_health * 0.8f;
+        pvars->health = pvars->max_health;
     } else if (D_L20_001D67A8 == 8) {
-        p->f34 = p->f34 * 0.75f;
-        p->f30 = p->f34;
+        pvars->max_health = pvars->max_health * 0.75f;
+        pvars->health = pvars->max_health;
     } else if (D_L20_001D67A8 >= 9) {
-        p->f34 = p->f34 * 0.5f;
-        p->f30 = p->f34;
+        pvars->max_health = pvars->max_health * 0.5f;
+        pvars->health = pvars->max_health;
     }
-    p->f620 = p->f34 * 0.75f;
-    p->f40 = 2.0f;
-    p->f624 = p->f34 * 0.5f;
-    p->f3F = 0;
-    p->f628 = p->f34 * 0.25f;
-    p->f39 = p->f5CC = 1;
-    p->f3E = 3;
-    p->f64 = 0;
-    p->f650 = p->f34;
-    func_L01_004450F0(a0, 2, 0);
-    if (a0->f43 != 0) {
-        func_003C3A10(a0, 0, 0, 0);
+    pvars->f620 = pvars->max_health * 0.75f;
+    pvars->f40 = 2.0f;
+    pvars->f624 = pvars->max_health * 0.5f;
+    pvars->f3F = 0;
+    pvars->f628 = pvars->max_health * 0.25f;
+    pvars->f39 = pvars->phase = 1;
+    pvars->f3E = 3;
+    pvars->f64 = 0;
+    pvars->f650 = pvars->max_health;
+    func_L01_004450F0(moby, 2, 0);
+    if (moby->f43 != 0) {
+        func_003C3A10(moby, 0, 0, 0);
     }
     return 0;
 }

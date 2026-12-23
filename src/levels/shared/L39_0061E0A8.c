@@ -1,14 +1,16 @@
 #include "common.h"
 
 /* localdecomp:start func_L39_0061E0A8 */
+/* Always returns 0; probably an empty method of a guber vtable. */
 s32 func_L39_0061E0A8(void) {
     return 0;
 }
 /* localdecomp:end func_L39_0061E0A8 */
 
 /* localdecomp:start func_L39_0061E0B0 */
-s32 func_L39_0061E0B0(u8 *a0, s32 a1) {
-    return *(s32 *)(a0 + 0x18) == a1;
+/* Returns whether the word at +0x18 of the object equals `value`. */
+s32 func_L39_0061E0B0(u8 *object, s32 value) {
+    return *(s32 *)(object + 0x18) == value;
 }
 /* localdecomp:end func_L39_0061E0B0 */
 
@@ -22,6 +24,7 @@ extern void func_L39_0061E930(s32);
 extern void func_L39_0061EA48(s32);
 extern void func_L39_0061EB60(s32);
 
+/* Initializes the 8 owned-record pools, one per guber type. */
 void func_L39_0061E0C0(void) {
     func_L39_0061E3B8(0);
     func_L39_0061E4D0(1);

@@ -25,7 +25,7 @@ typedef struct Vt_00685D48 {
 typedef void (*Fn_00686768)(void *);
 typedef struct S_00686768 {
     u8 pad[0x110];
-    u8 *arr[1];
+    u8 *screens[1];
 } S_00686768;
 
 /* declared by functions of L39_00681758.c, which this file was cut from */
@@ -43,7 +43,7 @@ void func_L39_00686768(void *self_ptr) {
     s32 i;
     s32 current = *(s32 *)(manager_bytes + 0x270);
     if (current >= 0) {
-        u8 *screen = manager->arr[current];
+        u8 *screen = manager->screens[current];
         u8 *vt = *(u8 **)(screen + 0x60);
         Fn_00686768 draw = *(Fn_00686768 *)(vt + 0x18);
         draw(screen);
@@ -232,15 +232,15 @@ s32 func_L39_00686810(void *manager, s32 id) {
  */
 typedef struct Vt_00686E40 {
     u8 pad0[0xEC];
-    void (*fEC)(void *);
-    void (*fF0)(void *);
+    void (*open)(void *);
+    void (*close)(void *);
 } Vt_00686E40;
 
 typedef struct O_00686E40 {
     u8 pad0[0x60];
     Vt_00686E40 *vt;
     u8 pad64[0x29C - 0x64];
-    u8 f29C;
+    u8 is_popup;
 } O_00686E40;
 
 typedef struct S_00686E40 {
@@ -266,13 +266,13 @@ void func_L39_00686E40(void *self_ptr) {
 
     if (manager->goto_id == 0x2C) {
         if (manager->popup_top > manager->current) {
-            manager->stack[manager->popup_top]->vt->fF0(manager->stack[manager->popup_top]);
+            manager->stack[manager->popup_top]->vt->close(manager->stack[manager->popup_top]);
             manager->stack[manager->popup_top] = 0;
             manager->ids[manager->popup_top] = 0x2D;
             manager->popup_top--;
         } else if (manager->current >= 0) {
             parent = D_004AE240[manager->ids[manager->current]];
-            manager->stack[manager->current]->vt->fF0(manager->stack[manager->current]);
+            manager->stack[manager->current]->vt->close(manager->stack[manager->current]);
             manager->stack[manager->current] = 0;
             manager->ids[manager->current] = 0x2D;
             if (parent != 0x2C) {
@@ -283,8 +283,8 @@ void func_L39_00686E40(void *self_ptr) {
                 manager->current--;
             }
             if (manager->current >= 0) {
-                manager->stack[manager->current]->f29C = 0;
-                manager->stack[manager->current]->vt->fEC(manager->stack[manager->current]);
+                manager->stack[manager->current]->is_popup = 0;
+                manager->stack[manager->current]->vt->open(manager->stack[manager->current]);
             }
         }
         if (manager->popup_top <= manager->current) {
@@ -292,7 +292,7 @@ void func_L39_00686E40(void *self_ptr) {
         }
     } else if (manager->goto_id != 0x2D) {
         if (manager->current >= 0) {
-            manager->stack[manager->current]->vt->fF0(manager->stack[manager->current]);
+            manager->stack[manager->current]->vt->close(manager->stack[manager->current]);
         }
         if (D_004AE240[manager->goto_id] != 0x2C) {
             manager->current = 0;
@@ -307,19 +307,19 @@ void func_L39_00686E40(void *self_ptr) {
         }
         manager->stack[manager->current] = manager->screens[manager->goto_id];
         manager->ids[manager->current] = manager->goto_id;
-        manager->stack[manager->current]->f29C = 0;
-        manager->stack[manager->current]->vt->fEC(manager->stack[manager->current]);
+        manager->stack[manager->current]->is_popup = 0;
+        manager->stack[manager->current]->vt->open(manager->stack[manager->current]);
     } else if (manager->replace_id != 0x2D) {
         if (manager->current >= 0) {
-            manager->stack[manager->current]->vt->fF0(manager->stack[manager->current]);
+            manager->stack[manager->current]->vt->close(manager->stack[manager->current]);
         }
         if (D_004AE240[manager->replace_id] != 0x2C) {
             manager->current = 0;
         }
         manager->stack[manager->current] = manager->screens[manager->replace_id];
         manager->ids[manager->current] = manager->replace_id;
-        manager->stack[manager->current]->f29C = 0;
-        manager->stack[manager->current]->vt->fEC(manager->stack[manager->current]);
+        manager->stack[manager->current]->is_popup = 0;
+        manager->stack[manager->current]->vt->open(manager->stack[manager->current]);
     } else if (manager->popup_id != 0x2D) {
         if (manager->popup_top < manager->current) {
             manager->popup_top = manager->current;
@@ -327,8 +327,8 @@ void func_L39_00686E40(void *self_ptr) {
         manager->popup_top++;
         manager->stack[manager->popup_top] = manager->screens[manager->popup_id];
         manager->ids[manager->popup_top] = manager->popup_id;
-        manager->stack[manager->popup_top]->f29C = 1;
-        manager->stack[manager->popup_top]->vt->fEC(manager->stack[manager->popup_top]);
+        manager->stack[manager->popup_top]->is_popup = 1;
+        manager->stack[manager->popup_top]->vt->open(manager->stack[manager->popup_top]);
     }
     if (manager->goto_id != 0x2D || manager->replace_id != manager->goto_id || manager->popup_id != manager->replace_id) {
         manager->changed = 0;
@@ -384,7 +384,7 @@ extern void func_L39_00699668(void *, u8 *);
 extern void func_L39_00699690_006872E8(void *, s32, f32, s32);
 extern s32 func_L39_00699828(void *);
 
-s32 func_L39_006872E8(void *manager, u8 *text1, u8 *text2, s32 buttons, f32 arg5, s32 arg4) {
+s32 func_L39_006872E8(void *manager, u8 *text1, u8 *text2, s32 buttons, f32 box_size, s32 is_tall) {
     u8 text[0xD0];
     void *box = *(void **)((u8 *)manager + 0x90);
 
@@ -401,7 +401,7 @@ s32 func_L39_006872E8(void *manager, u8 *text1, u8 *text2, s32 buttons, f32 arg5
         } else {
             return 0;
         }
-        func_L39_00699690_006872E8(box, buttons, arg5, arg4);
+        func_L39_00699690_006872E8(box, buttons, box_size, is_tall);
         func_L39_00687268(manager, 11);
         return func_L39_00699828(box);
     }

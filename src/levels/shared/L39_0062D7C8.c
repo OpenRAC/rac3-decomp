@@ -75,65 +75,68 @@ extern s32 func_L39_005C42E8(s32, s32);
 extern s32 func_L39_006212E8(void *);
 extern s32 func_L39_00629DE0(void *);
 
-s32 func_L39_0062D7C8(Self_0062D7C8 *s, s32 a1, s32 a2) {
-    s32 out;
-    s32 window;
+/* Starts a jump if the jump button was pressed within the last window ticks: a flip jump (state
+   0xB) with R1, or when strafing and pushing sideways or back, otherwise the normal jump (state
+   7). Returns 1 if the state changed; with flip_only set it never does the normal jump. */
+s32 func_L39_0062D7C8(Self_0062D7C8 *hero, s32 press_frames, s32 flip_only) {
+    s32 pressed_at;
+    s32 flip_window;
 
-    if (func_L01_004606E8(func_L39_005C42E8(0x40, s->s2544), a1, &out, s->p2534) == 0) {
+    if (func_L01_004606E8(func_L39_005C42E8(0x40, hero->s2544), press_frames, &pressed_at, hero->p2534) == 0) {
         return 0;
     }
-    window = func_L01_004FF5D8(s);
-    if ((s->p2534->w1A0 & func_L39_005C42E8(8, s->s2544)) != 0 && window > 0 &&
-        (D_001A5810.bA4[s->s2544] != 2 || s->b3E7 != 3) &&
-        func_L01_00460778(func_L39_005C42E8(0x40, s->s2544), 0x1F000, a1 + window, window,
-                          s->p2534) != 0) {
-        s->vt->fn34(s, 0xB, 1, 0, 1);
+    flip_window = func_L01_004FF5D8(hero);
+    if ((hero->p2534->w1A0 & func_L39_005C42E8(8, hero->s2544)) != 0 && flip_window > 0 &&
+        (D_001A5810.bA4[hero->s2544] != 2 || hero->b3E7 != 3) &&
+        func_L01_00460778(func_L39_005C42E8(0x40, hero->s2544), 0x1F000, press_frames + flip_window, flip_window,
+                          hero->p2534) != 0) {
+        hero->vt->fn34(hero, 0xB, 1, 0, 1);
         return 1;
     }
-    if (s->h3E4 != 0 ||
-        (s->s1310 == 1 && func_L01_004606E8(0x28, 2, 0, s->p2534) != 0 &&
-         func_L39_006212E8(s) != 10)) {
-        u8 *q = &s->b19E4;
-        u32 dec;
-        s32 eq;
-        if (*q == 0) {
-            dec = 0;
+    if (hero->h3E4 != 0 ||
+        (hero->s1310 == 1 && func_L01_004606E8(0x28, 2, 0, hero->p2534) != 0 &&
+         func_L39_006212E8(hero) != 10)) {
+        u8 *handle = &hero->b19E4;
+        u32 value;
+        s32 is_state_10;
+        if (*handle == 0) {
+            value = 0;
         } else {
             Buf_0062D7C8 buf;
             u32 a;
             u32 b;
-            s32 n;
-            s32 k;
-            s32 m;
+            s32 slot;
+            s32 rotation;
+            s32 column;
             s32 i;
-            u8 *d;
+            u8 *out_byte;
 
-            n = *q;
-            k = ((u32)q - n) & 7;
-            m = n + 1;
-            d = buf.b;
+            slot = *handle;
+            rotation = ((u32)handle - slot) & 7;
+            column = slot + 1;
+            out_byte = buf.b;
             for (i = 0; i < 40; i += 5) {
-                *d++ = D_L39_004997E0[m + ((k + i) & 7) * 255];
+                *out_byte++ = D_L39_004997E0[column + ((rotation + i) & 7) * 255];
             }
-            a = buf.w[0] ^ (u32)q;
+            a = buf.w[0] ^ (u32)handle;
             b = buf.w[1] ^ a;
             buf.w[0] = a;
             buf.w[1] = b;
-            dec = b;
+            value = b;
         }
-        eq = dec == 0x10;
-        if (!eq && 0.9f < s->f2468) {
-            s32 r = func_L39_00629DE0(s);
-            if (r != 2 && !(D_001A5810.bA4[s->s2544] == 2 && r == 3)) {
-                s->vt->fn34(s, 0xB, 1, 0, 1);
+        is_state_10 = value == 0x10;
+        if (!is_state_10 && 0.9f < hero->f2468) {
+            s32 direction = func_L39_00629DE0(hero);
+            if (direction != 2 && !(D_001A5810.bA4[hero->s2544] == 2 && direction == 3)) {
+                hero->vt->fn34(hero, 0xB, 1, 0, 1);
                 return 1;
             }
         }
     }
-    if (a2 != 0) {
+    if (flip_only != 0) {
         return 0;
     }
-    s->vt->fn34(s, 7, 1, 0, 1);
+    hero->vt->fn34(hero, 7, 1, 0, 1);
     return 1;
 }
 /* localdecomp:end func_L39_0062D7C8 */

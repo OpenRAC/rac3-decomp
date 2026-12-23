@@ -41,20 +41,23 @@ extern f32 func_L01_00448728(s32, f32, s32, f32, f32, f32, s32);
 extern void func_L39_006331D0(u8 *m, f32 x, f32 y, f32 z);
 extern void func_L39_006302E0(u8 *s);
 
-void func_L39_0062FE58(u8 *s) {
+/* Updates the multiplayer hero's tilt. With normal gravity it springs roll and pitch back to
+   level, except in a few states; in the other gravity modes it aligns him with
+   func_L39_006302E0. */
+void func_L39_0062FE58(u8 *hero) {
     Buf_0062FE58 buf;
     u32 dec;
     s32 eq;
-    s32 mode;
+    s32 gravity_mode;
 
-    mode = s[0x1A06];
-    if (*(s16 *)(s + 0x33E) != 0) {
-        mode = 1;
+    gravity_mode = hero[0x1A06];
+    if (*(s16 *)(hero + 0x33E) != 0) {
+        gravity_mode = 1;
     }
-    switch (mode) {
+    switch (gravity_mode) {
     case 0:
         {
-            u8 *q = s + 0x19E4;
+            u8 *q = hero + 0x19E4;
             if (*q == 0) {
                 dec = 0;
             } else {
@@ -85,7 +88,7 @@ void func_L39_0062FE58(u8 *s) {
             return;
         }
         {
-            u8 *q = s + 0x19E4;
+            u8 *q = hero + 0x19E4;
             if (*q == 0) {
                 dec = 0;
             } else {
@@ -116,7 +119,7 @@ void func_L39_0062FE58(u8 *s) {
             return;
         }
         {
-            u8 *q = s + 0x19E6;
+            u8 *q = hero + 0x19E6;
             if (*q == 0) {
                 dec = 0;
             } else {
@@ -147,7 +150,7 @@ void func_L39_0062FE58(u8 *s) {
             return;
         }
         {
-            u8 *q = s + 0x19E4;
+            u8 *q = hero + 0x19E4;
             if (*q == 0) {
                 dec = 0;
             } else {
@@ -178,7 +181,7 @@ void func_L39_0062FE58(u8 *s) {
             return;
         }
         {
-            u8 *q = s + 0x19E4;
+            u8 *q = hero + 0x19E4;
             if (*q == 0) {
                 dec = 0;
             } else {
@@ -209,7 +212,7 @@ void func_L39_0062FE58(u8 *s) {
             return;
         }
         {
-            u8 *q = s + 0x19E4;
+            u8 *q = hero + 0x19E4;
             if (*q == 0) {
                 dec = 0;
             } else {
@@ -240,7 +243,7 @@ void func_L39_0062FE58(u8 *s) {
             return;
         }
         {
-            u8 *q = s + 0x19E4;
+            u8 *q = hero + 0x19E4;
             if (*q == 0) {
                 dec = 0;
             } else {
@@ -270,14 +273,14 @@ void func_L39_0062FE58(u8 *s) {
         if (eq) {
             return;
         }
-        buf.q = *(u128_t *)(s + 0xB0);
-        func_L01_00448728((s32)&buf.f[0], 0.0f, (s32)(s + 0xC0), 0.0216f, 0.43200004f, 0.10471976f, 0);
-        func_L01_00448728((s32)&buf.f[1], 0.0f, (s32)(s + 0xC4), 0.0216f, 0.43200004f, 0.10471976f, 0);
-        func_L39_006331D0(s, *(f32 *)(s + 0xC0), *(f32 *)(s + 0xC4), 0.0f);
+        buf.q = *(u128_t *)(hero + 0xB0);
+        func_L01_00448728((s32)&buf.f[0], 0.0f, (s32)(hero + 0xC0), 0.0216f, 0.43200004f, 0.10471976f, 0);
+        func_L01_00448728((s32)&buf.f[1], 0.0f, (s32)(hero + 0xC4), 0.0216f, 0.43200004f, 0.10471976f, 0);
+        func_L39_006331D0(hero, *(f32 *)(hero + 0xC0), *(f32 *)(hero + 0xC4), 0.0f);
         break;
     case 1:
     case 2:
-        func_L39_006302E0(s);
+        func_L39_006302E0(hero);
         break;
     }
 }
@@ -288,15 +291,15 @@ typedef struct {
     u8 pad0[0x20];
     f32 m20[16];
     f32 m60[16];
-    Vec4 vA0;
+    Vec4 position;
     u8 padB0[0x230 - 0xB0];
-    Vec4 v230;
+    Vec4 ground_normal;
     u8 pad240[0x10];
-    Vec4 v250;
+    Vec4 down_dir;
     u8 pad260[0x2AC - 0x260];
-    f32 f2AC;
+    f32 ground_distance;
     u8 pad2B0[0x2DE - 0x2B0];
-    s16 h2DE;
+    s16 air_frames;
     u8 pad2E0[0x33E - 0x2E0];
     s16 h33E;
     u8 pad340[0x1290 - 0x340];
@@ -304,7 +307,7 @@ typedef struct {
     u8 pad12D0[0x1310 - 0x12D0];
     s32 s1310;
     u8 pad1314[0x1A06 - 0x1314];
-    u8 mode;
+    u8 gravity_mode;
 } S_006302E0;
 
 extern void func_0038D028(Vec4 *, Vec4 *, u8 *);
@@ -312,45 +315,48 @@ extern void func_0038CE20(void *, void *, f32);
 extern void func_0038D000(f32 *, f32 *, u8 *);
 extern void func_L39_006339B0(void *, Vec4 *, f32 *, s32, f32, f32, f32);
 
-void func_L39_006302E0(u8 *s) {
-    S_006302E0 *p = (S_006302E0 *)s;
-    f32 m[16];
-    Vec4 pos;
-    Vec4 fwd;
-    Vec4 off;
+/* Turns the multiplayer hero so that his up axis follows the ground normal, or the opposite of
+   the down direction in gravity mode 2. In the air in gravity mode 1 he pivots about a point 0.8
+   above his origin. */
+void func_L39_006302E0(u8 *hero_bytes) {
+    S_006302E0 *hero = (S_006302E0 *)hero_bytes;
+    f32 old_matrix[16];
+    Vec4 target_up;
+    Vec4 old_center;
+    Vec4 new_center;
     Vec4 tmp;
-    f32 a;
-    f32 b;
+    f32 gain;
+    f32 damping;
 
-    pos.q = 0;
-    pos.f[2] = 1.0f;
-    fwd.q = 0;
-    fwd.f[2] = 0.8f;
-    off.q = 0;
-    off.f[2] = 0.8f;
-    func_0038D028(&fwd, &fwd, (u8 *)p->m20);
-    a = 0.0504000038f;
-    pos.q = p->v230.q;
-    b = 0.432000041f;
-    if (p->mode == 2) {
-        func_0038CE20(&pos, &p->v250, -1.0f);
+    target_up.q = 0;
+    target_up.f[2] = 1.0f;
+    old_center.q = 0;
+    old_center.f[2] = 0.8f;
+    new_center.q = 0;
+    new_center.f[2] = 0.8f;
+    func_0038D028(&old_center, &old_center, (u8 *)hero->m20);
+    gain = 0.0504000038f;
+    target_up.q = hero->ground_normal.q;
+    damping = 0.432000041f;
+    if (hero->gravity_mode == 2) {
+        func_0038CE20(&target_up, &hero->down_dir, -1.0f);
     }
-    if (p->mode == 1 && (p->h2DE < 8 || p->f2AC < 1.0f)) {
-        pos.q = p->v230.q;
+    if (hero->gravity_mode == 1 && (hero->air_frames < 8 || hero->ground_distance < 1.0f)) {
+        target_up.q = hero->ground_normal.q;
     }
-    if (p->h2DE != 0 && p->h33E != 0) {
-        b = 0.00144000014f;
-        a = b;
+    if (hero->air_frames != 0 && hero->h33E != 0) {
+        damping = 0.00144000014f;
+        gain = damping;
     }
-    if (p->s1310 != 0) {
-        func_0038D000(p->m1290, p->m1290, (u8 *)p->m60);
+    if (hero->s1310 != 0) {
+        func_0038D000(hero->m1290, hero->m1290, (u8 *)hero->m60);
     }
-    func_L39_006339B0(p, &pos, m, 0, a, b, 0.0f);
-    if (p->s1310 != 0) {
-        func_0038D000(p->m1290, p->m1290, (u8 *)m);
+    func_L39_006339B0(hero, &target_up, old_matrix, 0, gain, damping, 0.0f);
+    if (hero->s1310 != 0) {
+        func_0038D000(hero->m1290, hero->m1290, (u8 *)old_matrix);
     }
-    if (p->mode == 1 && p->h2DE != 0) {
-        func_0038D028(&off, &off, (u8 *)m);
+    if (hero->gravity_mode == 1 && hero->air_frames != 0) {
+        func_0038D028(&new_center, &new_center, (u8 *)old_matrix);
         __asm__ __volatile__(
             "lqc2 $vf1, %2\n"
             "lqc2 $vf2, %0\n"
@@ -362,7 +368,7 @@ void func_L39_006302E0(u8 *s) {
             "lqc2 $vf2, %1\n"
             "vadd.xyz $vf1, $vf1, $vf2\n"
             "sqc2 $vf1, %0\n"
-            : "+m"(p->vA0), "=m"(tmp) : "m"(off), "m"(fwd) : "memory");
+            : "+m"(hero->position), "=m"(tmp) : "m"(new_center), "m"(old_center) : "memory");
     }
 }
 /* localdecomp:end func_L39_006302E0 */
@@ -374,16 +380,18 @@ extern f32 func_0038D160(f32, f32);
 extern void func_0038D328(float *, void *);
 extern void func_0038D5B0(float *, float *);
 
-void func_L39_006304A8(u8 *p, Vec4 *in, f32 *out) {
-    float m[16];
-    float inv[16];
-    Vec4 v;
+/* Takes a world vector into the frame of the hero's body moby and returns its two tilt angles
+   from that frame's up axis in out[0] and out[1]. */
+void func_L39_006304A8(u8 *hero, Vec4 *world_dir, f32 *tilt) {
+    float body_matrix[16];
+    float inverse[16];
+    Vec4 local_dir;
 
-    v.q = in->q;
-    func_0038D328(m, (void *)(*(s32 *)(p + 9508) + 240));
-    func_0038D5B0(inv, m);
-    ((void (*)(Vec4 *, Vec4 *, void *))func_0038D028)(&v, &v, inv);
-    out[0] = func_0038D160(sqrt_asm(v.f[0] * v.f[0] + v.f[2] * v.f[2]), v.f[1]);
-    out[1] = -func_0038D160(v.f[2], v.f[0]);
+    local_dir.q = world_dir->q;
+    func_0038D328(body_matrix, (void *)(*(s32 *)(hero + 9508) + 240));
+    func_0038D5B0(inverse, body_matrix);
+    ((void (*)(Vec4 *, Vec4 *, void *))func_0038D028)(&local_dir, &local_dir, inverse);
+    tilt[0] = func_0038D160(sqrt_asm(local_dir.f[0] * local_dir.f[0] + local_dir.f[2] * local_dir.f[2]), local_dir.f[1]);
+    tilt[1] = -func_0038D160(local_dir.f[2], local_dir.f[0]);
 }
 /* localdecomp:end func_L39_006304A8 */

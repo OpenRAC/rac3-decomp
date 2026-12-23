@@ -259,25 +259,26 @@ extern s32 func_001360A8();
 /* localdecomp:start func_001352E0 */
 typedef struct {
     u8 pad0[0x1C0];
-    s32 f1C0;
+    s32 reset_dc;
     u8 pad1C4[0x828 - 0x1C4];
-    s32 f828;
+    s32 refill_needed;
 } Ctx_1352E0;
 
-void func_001352E0(Ctx_1352E0 *p)
+/* Resets the decoder's IPU state and stops the IPU and scratchpad DMA channels. */
+void func_001352E0(Ctx_1352E0 *dec)
 {
     extern void func_0013A4B8();
-    s32 di;
+    s32 interrupts_were_on;
 
-    p->f828 = 1;
-    p->f1C0 = 0;
-    di = func_00124920();
+    dec->refill_needed = 1;
+    dec->reset_dc = 0;
+    interrupts_were_on = func_00124920();
     *(volatile u32 *)0x1000F590 = *(volatile u32 *)0x1000F520 | 0x10000;
     *(volatile u32 *)0x1000B000 = 0;
     *(volatile u32 *)0x1000B400 = 0;
     *(volatile u32 *)0x1000D400 = 0;
     *(volatile u32 *)0x1000F590 = *(volatile u32 *)0x1000F520 & 0xFFFEFFFF;
-    if (di) {
+    if (interrupts_were_on) {
         func_00124970_00133BB8();
     }
     *(volatile u32 *)0x1000B020 = 0;
@@ -290,25 +291,25 @@ void func_001352E0(Ctx_1352E0 *p)
 
 /* localdecomp:start func_001353A8 */
 typedef struct {
-    s32 f0;
+    s32 end_of_sequence;
     u8 pad4[0xA8 - 4];
-    s32 fA8;
-    s32 fAC;
-    s32 fB0;
-    s32 fB4;
-    s32 fB8;
-    s32 fBC;
+    s32 i_limit;
+    s32 p_limit;
+    s32 b_limit;
+    s32 i_count;
+    s32 p_count;
+    s32 b_count;
     u8 padC0[0xE8 - 0xC0];
-    s32 fE8;
-    u32 fEC;
+    s32 first_structure;
+    u32 image_address;
     u8 padF0[0x184 - 0xF0];
-    s32 f184;
+    s32 picture_structure;
     u8 pad188[0x834 - 0x188];
     s32 f834;
     u8 pad838[0x858 - 0x838];
-    s32 f858;
+    s32 is_mpeg2;
     u8 pad85C[0x878 - 0x85C];
-    s32 f878;
+    s32 aborted;
 } C_1353A8;
 typedef struct {
     u8 pad0[0x40];
@@ -318,73 +319,76 @@ extern char D_00152080[];
 extern char D_001520C0[];
 extern char D_00152100[];
 
-s32 func_001353A8(O_1353A8 *o)
+/* Decodes pictures until one is output or the sequence ends, decoding or skipping each according
+   to the limit for its coding type. Returns 1 on success and -1 on a misaligned image buffer or
+   abort. */
+s32 func_001353A8(O_1353A8 *mpeg)
 {
     extern s32 func_00134C08();
     extern s32 func_00135E40();
     extern s32 func_00136A40();
-    C_1353A8 *c;
-    s32 ret;
-    s32 st;
+    C_1353A8 *dec;
+    s32 decode_result;
+    s32 coding_type;
 
-    ret = 0;
-    st = 1;
-    c = o->x40;
-    c->f0 = 0;
-    if (c->fEC & 0x3F) {
-        func_0013A150(c, D_00152080, c->fEC);
+    decode_result = 0;
+    coding_type = 1;
+    dec = mpeg->x40;
+    dec->end_of_sequence = 0;
+    if (dec->image_address & 0x3F) {
+        func_0013A150(dec, D_00152080, dec->image_address);
         return -1;
     }
-    if (c->f878) {
+    if (dec->aborted) {
         func_00121760(D_001520C0);
         return -1;
     }
-    c->f834 = 0;
+    dec->f834 = 0;
     do {
-        if (ret != -1) {
+        if (decode_result != -1) {
             do {
-                st = func_00134C08(c);
-                if (st < 0) {
+                coding_type = func_00134C08(dec);
+                if (coding_type < 0) {
                     return -1;
                 }
-                if (st == 0) {
+                if (coding_type == 0) {
                     break;
                 }
-                if (c->f184 == c->fE8) {
+                if (dec->picture_structure == dec->first_structure) {
                     break;
                 }
-            } while (c->f858 != 0);
+            } while (dec->is_mpeg2 != 0);
         }
-        switch (st) {
+        switch (coding_type) {
         case 0:
-            func_00136A40(o);
-            c->f0 = 1;
+            func_00136A40(mpeg);
+            dec->end_of_sequence = 1;
             break;
         case 1:
-            c->fBC = 0;
-            c->fB8 = 0;
-            c->fB4 = 0;
-            ret = func_00135E40(o, 0, c->fA8);
-            c->fB4++;
+            dec->b_count = 0;
+            dec->p_count = 0;
+            dec->i_count = 0;
+            decode_result = func_00135E40(mpeg, 0, dec->i_limit);
+            dec->i_count++;
             break;
         case 2:
-            ret = func_00135E40(o, c->fB8, c->fAC);
-            c->fB8++;
+            decode_result = func_00135E40(mpeg, dec->p_count, dec->p_limit);
+            dec->p_count++;
             break;
         case 3:
         case 4:
-            ret = func_00135E40(o, c->fBC, c->fB0);
-            c->fBC++;
+            decode_result = func_00135E40(mpeg, dec->b_count, dec->b_limit);
+            dec->b_count++;
             break;
         }
-        if (c->f878) {
+        if (dec->aborted) {
             func_00121760(D_00152100);
             return -1;
         }
-        if (c->f834) {
+        if (dec->f834) {
             return 1;
         }
-    } while (c->f0 == 0);
+    } while (dec->end_of_sequence == 0);
     return 1;
 }
 /* localdecomp:end func_001353A8 */
@@ -392,9 +396,9 @@ s32 func_001353A8(O_1353A8 *o)
 /* localdecomp:start func_00135560 */
 typedef struct Rec_00135560 {
     /* 0x00 */ u8 pad0[0x18];
-    /* 0x18 */ long v18;
-    /* 0x20 */ long v20;
-    /* 0x28 */ s32 state;
+    /* 0x18 */ long pts;
+    /* 0x20 */ long dts;
+    /* 0x28 */ s32 decoded;
     /* 0x2C */ s32 f2C;
     /* 0x30 */ s32 f30;
     /* 0x34 */ s32 f34;
@@ -413,8 +417,8 @@ typedef struct Rec_00135560 {
 
 typedef struct Obj_00135560 {
     /* 0x000 */ u8 pad0[0xB4];
-    /* 0x0B4 */ s32 cntA;
-    /* 0x0B8 */ s32 cntB;
+    /* 0x0B4 */ s32 i_count;
+    /* 0x0B8 */ s32 p_count;
     /* 0x0BC */ u8 pad1[0xFC - 0xBC];
     /* 0x0FC */ s32 flagFC;
     /* 0x100 */ u8 pad2[0x14C - 0x100];
@@ -422,9 +426,9 @@ typedef struct Obj_00135560 {
     /* 0x150 */ u8 pad3[0x158 - 0x150];
     /* 0x158 */ s32 f158;
     /* 0x15C */ s32 f15C;
-    /* 0x160 */ s32 mode;
+    /* 0x160 */ s32 coding_type;
     /* 0x164 */ u8 pad4[0x184 - 0x164];
-    /* 0x184 */ s32 type;
+    /* 0x184 */ s32 picture_structure;
     /* 0x188 */ s32 f188;
     /* 0x18C */ u8 pad5[0x194 - 0x18C];
     /* 0x194 */ s32 f194;
@@ -438,137 +442,140 @@ typedef struct Obj_00135560 {
     /* 0x1B4 */ s32 flag1B4;
     /* 0x1B8 */ s32 flag1B8;
     /* 0x1BC */ u8 pad6[0x1C8 - 0x1BC];
-    /* 0x1C8 */ Rec_00135560 *r1C8;
-    /* 0x1CC */ Rec_00135560 *r1CC;
-    /* 0x1D0 */ Rec_00135560 *r1D0;
-    /* 0x1D4 */ Rec_00135560 *r1D4;
-    /* 0x1D8 */ Rec_00135560 *r1D8;
-    /* 0x1DC */ Rec_00135560 *r1DC;
-    /* 0x1E0 */ Rec_00135560 *r1E0;
-    /* 0x1E4 */ Rec_00135560 *r1E4;
-    /* 0x1E8 */ Rec_00135560 *r1E8;
-    /* 0x1EC */ Rec_00135560 *r1EC;
-    /* 0x1F0 */ Rec_00135560 *r1F0;
-    /* 0x1F4 */ Rec_00135560 *r1F4;
+    /* 0x1C8 */ Rec_00135560 *forward_frame;
+    /* 0x1CC */ Rec_00135560 *backward_frame;
+    /* 0x1D0 */ Rec_00135560 *current_frame;
+    /* 0x1D4 */ Rec_00135560 *b_frame;
+    /* 0x1D8 */ Rec_00135560 *forward_top;
+    /* 0x1DC */ Rec_00135560 *backward_top;
+    /* 0x1E0 */ Rec_00135560 *current_top;
+    /* 0x1E4 */ Rec_00135560 *b_top;
+    /* 0x1E8 */ Rec_00135560 *forward_bottom;
+    /* 0x1EC */ Rec_00135560 *backward_bottom;
+    /* 0x1F0 */ Rec_00135560 *current_bottom;
+    /* 0x1F4 */ Rec_00135560 *b_bottom;
     /* 0x1F8 */ u8 pad7[0x838 - 0x1F8];
-    /* 0x838 */ long v838;
-    /* 0x840 */ long v840;
+    /* 0x838 */ long pts;
+    /* 0x840 */ long dts;
 } Obj_00135560;
 
-s32 func_00135560(Obj_00135560 *p, s32 arg1) {
-    Rec_00135560 *rec;
-    s32 ret;
-    s32 n;
+/* Rotates the reference pictures for the new picture, picks the record to decode into and stamps
+   it with the header values. Returns 1 if the references it needs are available. second_field
+   stops the references rotating again for a field pair. */
+s32 func_00135560(Obj_00135560 *dec, s32 second_field) {
+    Rec_00135560 *picture;
+    s32 can_decode;
+    s32 refs_needed;
     Rec_00135560 *tmp;
-    Rec_00135560 *cur;
-    s32 type;
-    s32 mode;
+    Rec_00135560 *reference;
+    s32 structure;
+    s32 coding_type;
 
-    rec = 0;
-    ret = 0;
-    type = p->type;
-    mode = p->mode;
-    n = (type == 3) ? 2 : 4;
-    if (mode == 3) {
-        p->r1D0 = p->r1D4;
-        p->r1E0 = p->r1E4;
-        p->r1F0 = p->r1F4;
-        if (p->cntA + p->cntB >= n) {
-            p->flagFC = 0;
-            p->flag1B8 = 0;
-            p->flag1B4 = 0;
+    picture = 0;
+    can_decode = 0;
+    structure = dec->picture_structure;
+    coding_type = dec->coding_type;
+    refs_needed = (structure == 3) ? 2 : 4;
+    if (coding_type == 3) {
+        dec->current_frame = dec->b_frame;
+        dec->current_top = dec->b_top;
+        dec->current_bottom = dec->b_bottom;
+        if (dec->i_count + dec->p_count >= refs_needed) {
+            dec->flagFC = 0;
+            dec->flag1B8 = 0;
+            dec->flag1B4 = 0;
         }
-        if ((p->flagFC != 0 || p->flag1B8 != 0) && p->flag1B4 == 0) {
-            Rec_00135560 *ra = p->r1C8;
-            Rec_00135560 *rb = p->r1D8;
+        if ((dec->flagFC != 0 || dec->flag1B8 != 0) && dec->flag1B4 == 0) {
+            Rec_00135560 *ra = dec->forward_frame;
+            Rec_00135560 *rb = dec->forward_top;
             Rec_00135560 *rc;
-            ra->state = 0;
-            rc = p->r1E8;
-            rb->state = 0;
-            rc->state = 0;
-            type = p->type;
+            ra->decoded = 0;
+            rc = dec->forward_bottom;
+            rb->decoded = 0;
+            rc->decoded = 0;
+            structure = dec->picture_structure;
         }
-        p->flagFC = 0;
-        p->flag1B8 = 0;
-        if (type == 3) {
-            if (p->r1C8->state == 1 || p->flag1B4 != 0) {
-                if (p->r1CC->state == 1) {
-                    ret = 1;
+        dec->flagFC = 0;
+        dec->flag1B8 = 0;
+        if (structure == 3) {
+            if (dec->forward_frame->decoded == 1 || dec->flag1B4 != 0) {
+                if (dec->backward_frame->decoded == 1) {
+                    can_decode = 1;
                 }
             }
         } else {
-            if ((p->r1D8->state == 1 && p->r1E8->state == 1) || p->flag1B4 != 0) {
-                if (p->r1DC->state == 1) {
-                    if (p->r1EC->state == 1) {
-                        ret = 1;
+            if ((dec->forward_top->decoded == 1 && dec->forward_bottom->decoded == 1) || dec->flag1B4 != 0) {
+                if (dec->backward_top->decoded == 1) {
+                    if (dec->backward_bottom->decoded == 1) {
+                        can_decode = 1;
                     }
                 }
             }
         }
     } else {
-        if (arg1 == 0) {
-            tmp = p->r1C8;
-            p->r1C8 = p->r1CC;
-            p->r1CC = tmp;
-            tmp = p->r1D8;
-            p->r1D8 = p->r1DC;
-            p->r1DC = tmp;
-            tmp = p->r1E8;
-            p->r1E8 = p->r1EC;
-            p->r1EC = tmp;
+        if (second_field == 0) {
+            tmp = dec->forward_frame;
+            dec->forward_frame = dec->backward_frame;
+            dec->backward_frame = tmp;
+            tmp = dec->forward_top;
+            dec->forward_top = dec->backward_top;
+            dec->backward_top = tmp;
+            tmp = dec->forward_bottom;
+            dec->forward_bottom = dec->backward_bottom;
+            dec->backward_bottom = tmp;
         }
-        p->r1D0 = p->r1CC;
-        p->r1E0 = p->r1DC;
-        p->r1F0 = p->r1EC;
-        if (type == 3) {
-            if (mode != 2 || p->r1C8->state == 1) {
-                ret = 1;
+        dec->current_frame = dec->backward_frame;
+        dec->current_top = dec->backward_top;
+        dec->current_bottom = dec->backward_bottom;
+        if (structure == 3) {
+            if (coding_type != 2 || dec->forward_frame->decoded == 1) {
+                can_decode = 1;
             }
         } else {
-            cur = (type == 1) ? p->r1F0 : p->r1E0;
-            if (mode != 2 || (arg1 != 0 && cur->state == 1) ||
-                (p->r1D8->state == 1 && p->r1E8->state == 1)) {
-                ret = 1;
+            reference = (structure == 1) ? dec->current_bottom : dec->current_top;
+            if (coding_type != 2 || (second_field != 0 && reference->decoded == 1) ||
+                (dec->forward_top->decoded == 1 && dec->forward_bottom->decoded == 1)) {
+                can_decode = 1;
             }
         }
     }
-    switch (type) {
+    switch (structure) {
     case 3:
-        rec = p->r1D0;
+        picture = dec->current_frame;
         break;
     case 1:
-        rec = p->r1E0;
+        picture = dec->current_top;
         break;
     case 2:
-        rec = p->r1F0;
+        picture = dec->current_bottom;
         break;
     }
-    rec->state = 0;
+    picture->decoded = 0;
     {
-        long la = p->v838;
-        s32 sa = p->mode;
-        rec->v18 = la;
-        rec->f2C = sa;
+        long pts = dec->pts;
+        s32 coding_type_value = dec->coding_type;
+        picture->pts = pts;
+        picture->f2C = coding_type_value;
     }
     {
-        long lb = p->v840;
-        s32 sb = p->type;
-        rec->v20 = lb;
-        rec->f30 = sb;
+        long dts = dec->dts;
+        s32 structure_value = dec->picture_structure;
+        picture->dts = dts;
+        picture->f30 = structure_value;
     }
-    rec->f34 = p->f14C;
-    rec->f38 = p->f198;
-    rec->f3C = p->f188;
-    rec->f40 = p->f194;
-    rec->f44 = p->f19C;
-    rec->f48 = p->f1A0;
-    rec->f4C = p->f1A4;
-    rec->f50 = p->f1A8;
-    rec->f54 = p->f1AC;
-    rec->f58 = p->f1B0;
-    rec->f5C = p->f158;
-    rec->f60 = p->f15C;
-    return ret;
+    picture->f34 = dec->f14C;
+    picture->f38 = dec->f198;
+    picture->f3C = dec->f188;
+    picture->f40 = dec->f194;
+    picture->f44 = dec->f19C;
+    picture->f48 = dec->f1A0;
+    picture->f4C = dec->f1A4;
+    picture->f50 = dec->f1A8;
+    picture->f54 = dec->f1AC;
+    picture->f58 = dec->f1B0;
+    picture->f5C = dec->f158;
+    picture->f60 = dec->f15C;
+    return can_decode;
 }
 /* localdecomp:end func_00135560 */
 
@@ -576,21 +583,21 @@ s32 func_00135560(Obj_00135560 *p, s32 arg1) {
 typedef struct Ctx_135818 {
     u8 pad0[4];
     s32 f4;
-    s32 f8;
+    s32 started;
     u8 padC[0x18 - 0xC];
-    s32 (*fn)(void *, s32 *, s32);
+    s32 (*nodata_callback)(void *, s32 *, s32);
     s32 pad1C;
     s32 gp;
     u8 pad24[0xC0 - 0x24];
-    s32 fC0;
+    s32 frame_base;
     u8 padC4[0x128 - 0xC4];
-    s32 f128;
+    s32 frame_index;
     s32 pad12C;
-    s32 f130;
+    s32 second_field;
     u8 pad134[0x184 - 0x134];
-    s32 f184;
+    s32 picture_structure;
     u8 pad188[0x878 - 0x188];
-    s32 f878;
+    s32 aborted;
 } Ctx_135818;
 typedef struct S_135818 {
     u8 pad0[8];
@@ -599,84 +606,87 @@ typedef struct S_135818 {
     Ctx_135818 *ctx;
 } S_135818;
 
-s32 func_00135818(S_135818 *s, s32 b, s32 c) {
+/* Handles a frame picture: decodes it while count is below limit (or limit is -1), otherwise
+   skips it and calls callback 1, then outputs the next frame. Returns whether the picture was
+   decoded or, when skipped, could have been. */
+s32 func_00135818(S_135818 *mpeg, s32 count, s32 limit) {
     extern s32 func_00135F08(Ctx_135818 *);
     extern void func_00136B00(Ctx_135818 *, s32, s32);
-    Ctx_135818 *ctx = s->ctx;
-    s32 r16 = 0;
-    s32 r19;
-    s32 loc[8];
+    Ctx_135818 *dec = mpeg->ctx;
+    s32 skipped = 0;
+    s32 result;
+    s32 event[8];
 
-    if (c == -1 || b < c) {
-        if (ctx->f8 == 0) {
-            s->f8 = 0;
-            ctx->f8 = 1;
+    if (limit == -1 || count < limit) {
+        if (dec->started == 0) {
+            mpeg->f8 = 0;
+            dec->started = 1;
         }
         {
             s32 v;
-            s32 t = func_00135560((Obj_00135560 *)ctx, 0);
+            s32 t = func_00135560((Obj_00135560 *)dec, 0);
             v = 0;
             if (t != 0) {
-                v = func_00135F08(ctx) != 0;
+                v = func_00135F08(dec) != 0;
             }
-            r19 = v;
+            result = v;
         }
     } else {
-        r19 = func_00135560((Obj_00135560 *)ctx, 0);
-        loc[0] = 1;
-        if (s != 0) {
-            Ctx_135818 *t = s->ctx;
+        result = func_00135560((Obj_00135560 *)dec, 0);
+        event[0] = 1;
+        if (mpeg != 0) {
+            Ctx_135818 *t = mpeg->ctx;
             if (t != 0) {
-                s32 (*fn)(void *, s32 *, s32) = t->fn;
+                s32 (*fn)(void *, s32 *, s32) = t->nodata_callback;
                 if (fn != 0) {
                     s32 old;
                     s32 cur;
                     s32 r;
                     old = (s32)CpuSwapGp((void *)t->gp);
-                    r = fn(s, loc, *(s32 *)((u8 *)t + loc[0] * 12 + 0x10));
+                    r = fn(mpeg, event, *(s32 *)((u8 *)t + event[0] * 12 + 0x10));
                     cur = (s32)CpuSwapGp((void *)old);
                 }
             }
         }
-        r16 = 1;
+        skipped = 1;
     }
-    if (ctx->f878 != 0) {
+    if (dec->aborted != 0) {
         return 0;
     }
-    func_00136B00(ctx, ctx->f128, ctx->f4);
-    if (ctx->f184 != 3 && r16 == 0) {
-        ctx->f130 = ctx->f130 == 0;
+    func_00136B00(dec, dec->frame_index, dec->f4);
+    if (dec->picture_structure != 3 && skipped == 0) {
+        dec->second_field = dec->second_field == 0;
     }
-    s->f8 = ctx->f128 - ctx->fC0;
-    if (ctx->f130 == 0) {
-        ctx->f128 += 1;
-        ctx->f4 += 1;
+    mpeg->f8 = dec->frame_index - dec->frame_base;
+    if (dec->second_field == 0) {
+        dec->frame_index += 1;
+        dec->f4 += 1;
     }
-    return r19;
+    return result;
 }
 /* localdecomp:end func_00135818 */
 
 /* localdecomp:start func_00135988 */
 typedef struct Ctx_135988 {
-    s32 f0;
+    s32 end_of_sequence;
     s32 f4;
-    s32 f8;
+    s32 started;
     u8 padC[0x18 - 0xC];
-    s32 (*fn)(void *, s32 *, s32);
+    s32 (*nodata_callback)(void *, s32 *, s32);
     s32 pad1C;
     s32 gp;
     u8 pad24[0xC0 - 0x24];
-    s32 fC0;
+    s32 frame_base;
     u8 padC4[0xE8 - 0xC4];
-    s32 fE8;
+    s32 first_structure;
     u8 padEC[0x128 - 0xEC];
-    s32 f128;
+    s32 frame_index;
     s32 pad12C;
-    s32 f130;
+    s32 second_field;
     u8 pad134[0x184 - 0x134];
-    s32 f184;
+    s32 picture_structure;
     u8 pad188[0x878 - 0x188];
-    s32 f878;
+    s32 aborted;
 } Ctx_135988;
 typedef struct S_135988 {
     u8 pad0[8];
@@ -685,92 +695,96 @@ typedef struct S_135988 {
     Ctx_135988 *ctx;
 } S_135988;
 
-s32 func_00135988(S_135988 *s, s32 b, s32 c) {
+/* Handles a field picture pair: decodes or skips the first field, parses the second field's
+   header, checks it has the opposite parity, does the same for it and outputs the frame. Returns
+   -1 on a parity mismatch, otherwise whether the second field was decoded. */
+s32 func_00135988(S_135988 *mpeg, s32 count, s32 limit) {
     extern s32 func_00135F08(Ctx_135988 *);
     extern s32 func_00134C08(Ctx_135988 *);
     extern s32 func_00136A40(S_135988 *);
     extern void func_00136B00(Ctx_135988 *, s32, s32);
-    Ctx_135988 *ctx = s->ctx;
-    s32 r19 = 0;
-    s32 r20;
-    s32 want;
-    s32 loc[8];
+    Ctx_135988 *dec = mpeg->ctx;
+    s32 decode = 0;
+    s32 result;
+    s32 expected_structure;
+    s32 event[8];
 
-    ctx->f130 = 0;
-    if (c == -1 || b < c) {
-        r19 = 1;
+    dec->second_field = 0;
+    if (limit == -1 || count < limit) {
+        decode = 1;
     }
-    if (ctx->f8 == 0) {
-        s->f8 = 0;
-        ctx->f8 = 1;
+    if (dec->started == 0) {
+        mpeg->f8 = 0;
+        dec->started = 1;
     }
-    if (func_00135560((Obj_00135560 *)ctx, 0) != 0 && r19 != 0) {
-        func_00135F08(ctx);
+    if (func_00135560((Obj_00135560 *)dec, 0) != 0 && decode != 0) {
+        func_00135F08(dec);
     }
-    if (ctx->f878 != 0) {
+    if (dec->aborted != 0) {
         return 0;
     }
-    ctx->f130 = 1;
-    if (func_00134C08(ctx) == 0) {
-        func_00136A40(s);
-        ctx->f0 = 1;
+    dec->second_field = 1;
+    if (func_00134C08(dec) == 0) {
+        func_00136A40(mpeg);
+        dec->end_of_sequence = 1;
         return 0;
     }
-    want = (ctx->fE8 ^ 1) != 0 ? 1 : 2;
-    if (ctx->f184 != want) {
+    expected_structure = (dec->first_structure ^ 1) != 0 ? 1 : 2;
+    if (dec->picture_structure != expected_structure) {
         return -1;
     }
     {
         s32 t = 0;
-        if (func_00135560((Obj_00135560 *)ctx, 1) != 0) {
+        if (func_00135560((Obj_00135560 *)dec, 1) != 0) {
             t = 1;
         }
-        r20 = 0;
-        if (t != 0 && r19 != 0) {
-            if (func_00135F08(ctx) != 0) {
-                r20 = 1;
+        result = 0;
+        if (t != 0 && decode != 0) {
+            if (func_00135F08(dec) != 0) {
+                result = 1;
             }
         }
     }
-    if (ctx->f878 != 0) {
+    if (dec->aborted != 0) {
         return 0;
     }
-    func_00136B00(ctx, ctx->f128, ctx->f4);
-    ctx->f130 = 0;
-    s->f8 = ctx->f128 - ctx->fC0;
-    ctx->f128 += 1;
-    ctx->f4 += 1;
-    if (r19 == 0) {
-        loc[0] = 1;
-        if (s != 0) {
-            Ctx_135988 *t = s->ctx;
+    func_00136B00(dec, dec->frame_index, dec->f4);
+    dec->second_field = 0;
+    mpeg->f8 = dec->frame_index - dec->frame_base;
+    dec->frame_index += 1;
+    dec->f4 += 1;
+    if (decode == 0) {
+        event[0] = 1;
+        if (mpeg != 0) {
+            Ctx_135988 *t = mpeg->ctx;
             if (t != 0) {
-                s32 (*fn)(void *, s32 *, s32) = t->fn;
+                s32 (*fn)(void *, s32 *, s32) = t->nodata_callback;
                 if (fn != 0) {
                     s32 old;
                     s32 cur;
                     s32 r;
                     old = (s32)CpuSwapGp((void *)t->gp);
-                    r = fn(s, loc, *(s32 *)((u8 *)t + loc[0] * 12 + 0x10));
+                    r = fn(mpeg, event, *(s32 *)((u8 *)t + event[0] * 12 + 0x10));
                     cur = (s32)CpuSwapGp((void *)old);
                 }
             }
         }
     }
-    return r20;
+    return result;
 }
 /* localdecomp:end func_00135988 */
 
 /* localdecomp:start func_00135B50 */
 extern s32 func_00124970(void);
 extern void func_0013A598(void);
+/* Stops both IPU DMA channels and initializes the IPU. Always returns 1. */
 s32 func_00135B50(void) {
-    s32 s = func_00124920();
+    s32 interrupts_were_on = func_00124920();
     *(volatile u32 *)0x1000F590 = *(volatile u32 *)0x1000F520 | 0x10000;
     *(volatile u32 *)0x1000B000 &= 0xFFFFFEFF;
     *(volatile u32 *)0x1000B400 &= 0xFFFFFEFF;
     *(volatile u32 *)0x1000F590 = *(volatile u32 *)0x1000F520 & 0xFFFEFFFF;
-    if (s) {
+    if (interrupts_were_on) {
         func_00124970();
     }
     *(volatile u32 *)0x1000B020 = 0;
@@ -781,6 +795,7 @@ s32 func_00135B50(void) {
 /* localdecomp:end func_00135B50 */
 
 /* localdecomp:start func_00135C00 */
+/* Returns 1. */
 s32 func_00135C00(void) {
     return 1;
 }

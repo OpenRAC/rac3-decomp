@@ -33,34 +33,37 @@ extern s32 func_00382380(void *, s32, s32);
 extern void func_L01_004AA7E8(void *, s32);
 extern void func_L01_004B0EE0(void);
 
-void func_L16_00320F08(M_00320F08 *a0) {
-    s32 *v = a0->pvar;
-    M_00320F08 *m;
-    s16 *q;
+/* Update of a level controller: asks for two help messages when their conditions hold, hides a
+   moby group in a certain cutscene or once a game bit is set, and early on may skip the
+   departure sequence. */
+void func_L16_00320F08(M_00320F08 *moby) {
+    s32 *pvars = moby->pvar;
+    M_00320F08 *member;
+    s16 *entry;
 
-    if (a0->state == 0) {
-        a0->f30 = 0xFF;
-        a0->state = 1;
+    if (moby->state == 0) {
+        moby->f30 = 0xFF;
+        moby->state = 1;
     }
-    if (a0->state != 1) {
+    if (moby->state != 1) {
         return;
     }
     if (D_00142CA5[0] != 0 && !(D_001A8B28[0] & (1 << D_001D545C))) {
         func_L01_0041A5B0(0x1428, 0x116);
     }
-    if (func_00382380(D_001A4C60, v[0], 0) != 0 && !(D_001A85C4[0] & (1 << D_001D545C))) {
+    if (func_00382380(D_001A4C60, pvars[0], 0) != 0 && !(D_001A85C4[0] & (1 << D_001D545C))) {
         func_L01_0041A5B0(0xCFC, 0xA3);
     }
-    if (v[2] != -1) {
+    if (pvars[2] != -1) {
         if ((D_L16_001D6694 == 2 && D_L16_001E6EF0 == 3) || (D_00142C50[0] & 0x10000)) {
-            q = D_L16_0021D460[v[2]];
-            while ((v[2] & 0xFF) != 0xFF && v[2] <= D_L16_001E0198 && q != 0 && (q[-1] >= 0 || q == D_L16_0021D460[v[2]])) {
-                m = (M_00320F08 *)(D_L16_001E015C + ((*(u16 *)q & 0x7FFF) << 8));
-                if (m == 0) break;
-                m->f98 = 0;
-                m->flags = (m->flags | 0x41) & ~0x1000;
-                func_L01_004AA7E8(m, 1);
-                q++;
+            entry = D_L16_0021D460[pvars[2]];
+            while ((pvars[2] & 0xFF) != 0xFF && pvars[2] <= D_L16_001E0198 && entry != 0 && (entry[-1] >= 0 || entry == D_L16_0021D460[pvars[2]])) {
+                member = (M_00320F08 *)(D_L16_001E015C + ((*(u16 *)entry & 0x7FFF) << 8));
+                if (member == 0) break;
+                member->f98 = 0;
+                member->flags = (member->flags | 0x41) & ~0x1000;
+                func_L01_004AA7E8(member, 1);
+                entry++;
             }
         }
     }

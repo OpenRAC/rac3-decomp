@@ -21,23 +21,25 @@ extern void func_L30_0034C428(void *);
 extern long func_00389598(s32);
 extern void func_003D2DA0(void *, void *, s32);
 
-void func_L32_003554C0(u8 *a0) {
-    f32 x0, x1, y0, y1;
-    f32 w;
-    u8 *h;
-    u8 *p = *(u8 **)(a0 + 0x68);
+/* Draws a textured band along the top and the bottom edge of the vid-comic view, just in front
+   of the hero's plane; their height grows with the value at pvars +0xD0. */
+void func_L32_003554C0(u8 *moby) {
+    f32 left, right, bottom, top;
+    f32 height;
+    u8 *hero;
+    u8 *pvars = *(u8 **)(moby + 0x68);
 
-    func_L30_0034CDC0(&x0, &x1, &y0, &y1, 1.0f);
-    w = *(f32 *)(p + 0xD0) * D_L32_001DD6A0 * (y1 - y0);
+    func_L30_0034CDC0(&left, &right, &bottom, &top, 1.0f);
+    height = *(f32 *)(pvars + 0xD0) * D_L32_001DD6A0 * (top - bottom);
     func_L24_00358F70((f32 *)&D_L32_00284700, 1, 0.0f, 1.0f, 0.0f, 1.0f, 0.0f);
     func_L30_0034C460(&D_L32_00284700, 0x80808080, -1, -1, -1);
     func_L30_0034C428(&D_L32_00284700);
     D_L32_00284700.f78 = func_00389598(D_L32_001DD6A8);
     D_L32_00284700.f88 = (0x8000L << 24) | 0x8A;
-    h = D_001A4BE0;
-    func_L24_00358F70((f32 *)&D_L32_00284700, 0, x0, x1, y1, y1 - w, *(f32 *)(h + 0x84) - 3.0f);
+    hero = D_001A4BE0;
+    func_L24_00358F70((f32 *)&D_L32_00284700, 0, left, right, top, top - height, *(f32 *)(hero + 0x84) - 3.0f);
     func_003D2DA0(&D_L32_00284700, 0, 0);
-    func_L24_00358F70((f32 *)&D_L32_00284700, 0, x0, x1, y0 + w, y0, *(f32 *)(h + 0x84) - 3.0f);
+    func_L24_00358F70((f32 *)&D_L32_00284700, 0, left, right, bottom + height, bottom, *(f32 *)(hero + 0x84) - 3.0f);
     func_003D2DA0(&D_L32_00284700, 0, 0);
 }
 /* localdecomp:end func_L32_003554C0 */

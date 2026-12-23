@@ -25,36 +25,38 @@ extern u8 *func_003AD608(u8 *p);
 
 /* localdecomp:start func_003AEB48 */
 
-void func_003AEB48(void *arg0, s32 arg1) {
-    void *temp_s0;
-    void *temp_s1;
-    void *temp_s2;
-    void *temp_s3;
-    void *temp_s4;
-    void *temp_s5;
+/* Stores `value` in the panel; if its flag at +0xB3C was set, clears it, hides the wheel
+   highlight and snaps the six wheel tweens to their end in the forward direction. */
+void func_003AEB48(void *panel, s32 value) {
+    void *tween5;
+    void *tween4;
+    void *tween3;
+    void *tween2;
+    void *tween0;
+    void *tween1;
 
-    (*(s32 *)((u8 *)(arg0) + 0xB38)) = arg1;
-    if ((*(s32 *)((u8 *)(arg0) + 0xB3C)) != 0) {
-        (*(s32 *)((u8 *)(arg0) + 0xB3C)) = 0;
-        temp_s4 = arg0 + 0x7E8;
-        func_003AAF00(arg0 + 0x628, 0);
-        temp_s5 = arg0 + 0x870;
-        func_003AD590(temp_s4, 1);
-        temp_s3 = arg0 + 0x8F8;
-        func_003AD590(temp_s5, 1);
-        temp_s2 = arg0 + 0x980;
-        func_003AD590(temp_s3, 1);
-        temp_s1 = arg0 + 0xA08;
-        func_003AD590(temp_s2, 1);
-        temp_s0 = arg0 + 0xA90;
-        func_003AD590(temp_s1, 1);
-        func_003AD590(temp_s0, 1);
-        func_003AD500(temp_s4);
-        func_003AD500(temp_s5);
-        func_003AD500(temp_s3);
-        func_003AD500(temp_s2);
-        func_003AD500(temp_s1);
-        func_003AD500(temp_s0);
+    (*(s32 *)((u8 *)(panel) + 0xB38)) = value;
+    if ((*(s32 *)((u8 *)(panel) + 0xB3C)) != 0) {
+        (*(s32 *)((u8 *)(panel) + 0xB3C)) = 0;
+        tween0 = panel + 0x7E8;
+        func_003AAF00(panel + 0x628, 0);
+        tween1 = panel + 0x870;
+        func_003AD590(tween0, 1);
+        tween2 = panel + 0x8F8;
+        func_003AD590(tween1, 1);
+        tween3 = panel + 0x980;
+        func_003AD590(tween2, 1);
+        tween4 = panel + 0xA08;
+        func_003AD590(tween3, 1);
+        tween5 = panel + 0xA90;
+        func_003AD590(tween4, 1);
+        func_003AD590(tween5, 1);
+        func_003AD500(tween0);
+        func_003AD500(tween1);
+        func_003AD500(tween2);
+        func_003AD500(tween3);
+        func_003AD500(tween4);
+        func_003AD500(tween5);
     }
 }
 /* localdecomp:end func_003AEB48 */
@@ -71,40 +73,45 @@ extern s32 func_003825F8(s32, s32, s32, s32, s32, s32);
 extern s32 func_003AAEB8();
 extern s32 func_003AB390();
 extern void func_003AAF00();
-void func_003AEC40(u8 *base, s32 b, f32 f) {
-    s32 *r;
-    f32 *q;
-    u8 *p;
+/* Updates the quick-select highlight: gives it the pulsing color from func_003825F8 and
+   animation time `time`, and shows it when `visible` is set. The pulse is restarted while a
+   direction button (mask 0xF000) is set. */
+void func_003AEC40(u8 *panel, s32 visible, f32 time) {
+    s32 *color;
+    f32 *anim_time;
+    u8 *highlight;
     if ((D_001D52FC[0]->f1C4 & 0xF000) != 0) {
         func_003825F8(0, 0, 1, 0, 1, 0);
     }
-    p = base + 0x628;
-    r = func_003AAEB8(p);
-    *r = func_003825F8(0x331465B7, 0x706EC8FF, 0x14, 0, 0, 0);
-    q = func_003AB390(p);
-    *q = f;
-    func_003AAF00(p, b);
+    highlight = panel + 0x628;
+    color = func_003AAEB8(highlight);
+    *color = func_003825F8(0x331465B7, 0x706EC8FF, 0x14, 0, 0, 0);
+    anim_time = func_003AB390(highlight);
+    *anim_time = time;
+    func_003AAF00(highlight, visible);
 }
 /* localdecomp:end func_003AEC40 */
 
 LINKER_REMNANT("asm/remnants", func_003AED00);
 
 /* localdecomp:start func_003AED10 */
-u8 *func_003AED10(u8 *p) {
-    u8 *q; u8 *base; s32 i, j, k;
-    base = p;
+/* Constructor of the whole in-game GUI: four sets of 26 bar widgets, one more bar, four weapon
+   panels, a sprite and five message boxes. */
+u8 *func_003AED10(u8 *hud) {
+    u8 *item; u8 *bar_set; s32 i, j, k;
+    bar_set = hud;
     for (j = 3; j != -1; j--) {
-        q = base;
-        for (k = 25; k != -1; k--) { func_003AB468(q); q += 0x3C; }
-        base += 0x618;
+        item = bar_set;
+        for (k = 25; k != -1; k--) { func_003AB468(item); item += 0x3C; }
+        bar_set += 0x618;
     }
-    func_003AB468(p + 0x1860);
-    q = p + 0x18A0;
-    for (i = 3; i != -1; i--) { func_003AD608(q); q += 0xB50; }
-    func_003AB738(p + 0x45E0);
-    q = p + 0x4610;
-    for (i = 3; i != -1; i--) { func_003ABF70(q); q += 0x230; }
-    func_003ABF70(p + 0x4ED0);
-    return p;
+    func_003AB468(hud + 0x1860);
+    item = hud + 0x18A0;
+    for (i = 3; i != -1; i--) { func_003AD608(item); item += 0xB50; }
+    func_003AB738(hud + 0x45E0);
+    item = hud + 0x4610;
+    for (i = 3; i != -1; i--) { func_003ABF70(item); item += 0x230; }
+    func_003ABF70(hud + 0x4ED0);
+    return hud;
 }
 /* localdecomp:end func_003AED10 */

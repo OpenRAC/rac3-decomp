@@ -15,34 +15,36 @@ extern u8 *D_L39_0024CE20[8] __attribute__((section(".sdata")));
 __asm__(".extern D_L39_0024CE20, 32");
 extern s32 D_L39_00241118;
 
-void func_L39_0053BA68(u8 *a0) {
-    u8 *p;
-    u8 *t;
-    u16 idx;
+/* Draw callback: shows the landing marker of a shot still in the hand, only in the view of the
+   player holding it. */
+void func_L39_0053BA68(u8 *moby) {
+    u8 *pvars;
+    u8 *player;
+    u16 player_index;
 
-    if (a0 == 0 || a0[0x20] == 0xFE) {
+    if (moby == 0 || moby[0x20] == 0xFE) {
         return;
     }
-    if (a0[0x20] == 0xFD) {
+    if (moby[0x20] == 0xFD) {
         return;
     }
-    p = *(u8 **)(a0 + 0x68);
-    if (p == 0) {
+    pvars = *(u8 **)(moby + 0x68);
+    if (pvars == 0) {
         return;
     }
-    idx = *(u16 *)(p + 0x7C);
-    t = 0;
-    if (idx < 8) {
-        t = D_L39_0024CE20[(s16)idx];
+    player_index = *(u16 *)(pvars + 0x7C);
+    player = 0;
+    if (player_index < 8) {
+        player = D_L39_0024CE20[(s16)player_index];
     }
-    if (t == 0) {
+    if (player == 0) {
         return;
     }
-    if (t[0x24C9] != D_L39_00241118) {
+    if (player[0x24C9] != D_L39_00241118) {
         return;
     }
-    if (*(s16 *)(p + 0x36) == 0) {
-        func_L39_005FE358(p + 0x10, p + 0x20, 0, 1, 1.0f);
+    if (*(s16 *)(pvars + 0x36) == 0) {
+        func_L39_005FE358(pvars + 0x10, pvars + 0x20, 0, 1, 1.0f);
     }
 }
 /* localdecomp:end func_L39_0053BA68 */
@@ -66,86 +68,88 @@ extern f32 func_L01_0040E548(void *, void *);
 extern s32 func_L39_005B4398(s32);
 
 /* from func_L39_00537998 (same spawn sequence) */
-u8 *func_L39_0053BB08(s32 a0, u8 *a1, u128_t *a2) {
-    u8 *p;
-    u8 *q;
-    u8 *best;
-    s32 count;
-    s32 n;
-    s32 row;
+u8 *func_L39_0053BB08(s32 owner, u8 *player, u128_t *pos) {
+    u8 *moby;
+    u8 *pvars;
+    u8 *victim;
+    s32 nearby;
+    s32 victim_index;
+    s32 list;
     s32 i;
-    u8 *m;
+    u8 *other;
     s32 idx;
 
-    p = func_003C24B0(0x1099, 0x80);
-    if (p != 0) {
-        q = *(u8 **)(p + 0x68);
+    /* Spawns the shot held by player. When a local player already has more than 10 stuck shots
+       close by, a random one of them is marked for destruction. */
+    moby = func_003C24B0(0x1099, 0x80);
+    if (moby != 0) {
+        pvars = *(u8 **)(moby + 0x68);
         if (D_001D5BCC_sda == 0x30) {
             D_L39_0024ADA8 = 0x20;
         }
-        p[0x30] = 0xFF;
-        *(s16 *)(p + 0x32) = 0x40;
-        *(f32 *)(p + 0x2C) *= 0.5f;
-        p[0x31] = 1;
-        *(s32 *)(p + 0xB8) = a0;
-        p[0x20] = 0;
-        *(s16 *)(q + 0x36) = 0;
-        qzero(q);
-        *(s32 *)(q + 0x74) = 0;
-        q[0x51] = 0;
-        *(u16 *)(q + 0x7C) = *(u16 *)(a1 + 0x2544);
-        *(s32 *)(p + 0x90) = *(s32 *)a1;
-        idx = *(s32 *)(a1 + 0x2548);
-        *(u16 *)(p + 0x34) |= 0x10;
-        *(s32 *)(p + 0x78) = D_L39_0024ADB0[idx];
-        *(u128_t *)(p + 0x10) = *a2;
-        *(f32 *)(q + 0x38) = func_L39_005B4410(0.020943953f, 0.06283186f);
+        moby[0x30] = 0xFF;
+        *(s16 *)(moby + 0x32) = 0x40;
+        *(f32 *)(moby + 0x2C) *= 0.5f;
+        moby[0x31] = 1;
+        *(s32 *)(moby + 0xB8) = owner;
+        moby[0x20] = 0;
+        *(s16 *)(pvars + 0x36) = 0;
+        qzero(pvars);
+        *(s32 *)(pvars + 0x74) = 0;
+        pvars[0x51] = 0;
+        *(u16 *)(pvars + 0x7C) = *(u16 *)(player + 0x2544);
+        *(s32 *)(moby + 0x90) = *(s32 *)player;
+        idx = *(s32 *)(player + 0x2548);
+        *(u16 *)(moby + 0x34) |= 0x10;
+        *(s32 *)(moby + 0x78) = D_L39_0024ADB0[idx];
+        *(u128_t *)(moby + 0x10) = *pos;
+        *(f32 *)(pvars + 0x38) = func_L39_005B4410(0.020943953f, 0.06283186f);
         {
             s32 d;
             f32 t = func_L39_005B4410(0.020943953f, 0.06283186f);
             f32 z = 0.0f;
             d = D_L39_0024112C;
-            *(f32 *)(q + 0x64) = z;
-            *(f32 *)(q + 0x3C) = t;
-            *(f32 *)(q + 0x60) = z;
-            *(f32 *)(q + 0x70) = z;
-            *(f32 *)(q + 0x6C) = z;
-            *(s32 *)(q + 0x5C) = d;
-            *(s32 *)(q + 0x68) = -1;
+            *(f32 *)(pvars + 0x64) = z;
+            *(f32 *)(pvars + 0x3C) = t;
+            *(f32 *)(pvars + 0x60) = z;
+            *(f32 *)(pvars + 0x70) = z;
+            *(f32 *)(pvars + 0x6C) = z;
+            *(s32 *)(pvars + 0x5C) = d;
+            *(s32 *)(pvars + 0x68) = -1;
         }
-        *(s32 *)(p + 0x98) = 0;
-        if (a1 != 0) {
-            if ((*(unsigned long *)(a1 + 0x1A08) & 0xFFFF0000) != 0 || *(s32 *)(a1 + 0x1310) == 2 || *(s16 *)(a1 + 0x2488) != 0) {
-                *(u16 *)(p + 0x34) |= 0x41;
+        *(s32 *)(moby + 0x98) = 0;
+        if (player != 0) {
+            if ((*(unsigned long *)(player + 0x1A08) & 0xFFFF0000) != 0 || *(s32 *)(player + 0x1310) == 2 || *(s16 *)(player + 0x2488) != 0) {
+                *(u16 *)(moby + 0x34) |= 0x41;
             }
         }
-        if (a1[0x1A14] != 0) {
-            best = 0;
-            count = 0;
-            n = func_L39_005B4398(10);
-            for (row = 0; row < 8; row++) {
-                for (i = 1; i <= D_L39_00293F38[row][0]; i++) {
-                    m = D_L39_0024BF5C + D_L39_00293F38[row][i] * 256;
-                    if (m != 0 && m[0x20] != 0xFE && m[0x20] != 0xFD && m[0xBC] == 0
-                        && *(s32 *)(*(u8 **)(m + 0x68) + 0x5C) != -1 && m != p
-                        && (*(unsigned long *)(m + 0x20) & 0x16) == 6) {
-                        if (func_L01_0040E548(m + 0x10, p + 0x10) < 900.0f) {
-                            if (count == n) {
-                                best = m;
+        if (player[0x1A14] != 0) {
+            victim = 0;
+            nearby = 0;
+            victim_index = func_L39_005B4398(10);
+            for (list = 0; list < 8; list++) {
+                for (i = 1; i <= D_L39_00293F38[list][0]; i++) {
+                    other = D_L39_0024BF5C + D_L39_00293F38[list][i] * 256;
+                    if (other != 0 && other[0x20] != 0xFE && other[0x20] != 0xFD && other[0xBC] == 0
+                        && *(s32 *)(*(u8 **)(other + 0x68) + 0x5C) != -1 && other != moby
+                        && (*(unsigned long *)(other + 0x20) & 0x16) == 6) {
+                        if (func_L01_0040E548(other + 0x10, moby + 0x10) < 900.0f) {
+                            if (nearby == victim_index) {
+                                victim = other;
                             }
-                            count++;
+                            nearby++;
                         }
                     }
                 }
             }
-            if (count > 10 && best != 0) {
-                *(s32 *)(*(u8 **)(best + 0x68) + 0x5C) = -2;
-                best[0x30] = 0xFF;
+            if (nearby > 10 && victim != 0) {
+                *(s32 *)(*(u8 **)(victim + 0x68) + 0x5C) = -2;
+                victim[0x30] = 0xFF;
             }
         }
-        func_003C7C38(p);
+        func_003C7C38(moby);
     }
-    return p;
+    return moby;
 }
 /* localdecomp:end func_L39_0053BB08 */
 
@@ -153,16 +157,17 @@ u8 *func_L39_0053BB08(s32 a0, u8 *a1, u128_t *a2) {
 extern s16 D_L39_00293F38[][64];
 extern u8 *D_L39_0024BF5C;
 
-u8 *func_L39_0053BE50(s32 idx, s32 id) {
+/* Returns the shot with shot id shot_id from player player_index's list of deployed mobys, or 0. */
+u8 *func_L39_0053BE50(s32 player_index, s32 shot_id) {
     s32 i;
-    u8 *m;
-    u8 *p;
+    u8 *moby;
+    u8 *pvars;
 
-    for (i = 1; i <= D_L39_00293F38[idx][0]; i++) {
-        m = D_L39_0024BF5C + D_L39_00293F38[idx][i] * 256;
-        p = *(u8 **)(m + 104);
-        if (p != 0 && *(s16 *)(p + 126) == id) {
-            return m;
+    for (i = 1; i <= D_L39_00293F38[player_index][0]; i++) {
+        moby = D_L39_0024BF5C + D_L39_00293F38[player_index][i] * 256;
+        pvars = *(u8 **)(moby + 104);
+        if (pvars != 0 && *(s16 *)(pvars + 126) == shot_id) {
+            return moby;
         }
     }
     return 0;
@@ -214,46 +219,49 @@ static __inline__ void start_0053BED0(u8 *x, u8 *o, s32 timer, s16 n, s32 state)
     *(s32 *)(x + 0x40) = 0;
 }
 
-void func_L39_0053BED0(Ev_53BED0 *ev) {
-    s32 idx;
-    s32 id;
-    u8 *m;
-    u8 *x;
-    u8 *o;
-    O_53BED0 *ob;
-    idx = ev->key >> 16;
-    id = ev->key & 0xFFFF;
-    m = func_L39_0053BE50(idx, id);
-    if (m == 0) {
-        if (ev->type == 0x40 && D_L39_0024CE20[idx] != 0) {
-            func_L39_00646940(D_L39_0024CE20[idx], id);
+/* Applies a network event about a shot: type 0x10 destroys it, 0x20 gives it a homing target
+   (the earliest claim wins) and 0x40 says where it landed, destroying the local copy if it is
+   more than 15 away (squared distance). */
+void func_L39_0053BED0(Ev_53BED0 *event) {
+    s32 player_index;
+    s32 shot_id;
+    u8 *moby;
+    u8 *pvars;
+    u8 *target;
+    O_53BED0 *guber;
+    player_index = event->key >> 16;
+    shot_id = event->key & 0xFFFF;
+    moby = func_L39_0053BE50(player_index, shot_id);
+    if (moby == 0) {
+        if (event->type == 0x40 && D_L39_0024CE20[player_index] != 0) {
+            func_L39_00646940(D_L39_0024CE20[player_index], shot_id);
         }
         return;
     }
-    x = *(u8 **)(m + 0x68);
-    switch (ev->type) {
+    pvars = *(u8 **)(moby + 0x68);
+    switch (event->type) {
     case 0x10:
-        if (ev->w14 == 0) {
-            m[0xBC] = 1;
+        if (event->w14 == 0) {
+            moby[0xBC] = 1;
         } else {
-            *(s32 *)(x + 0x5C) = -1;
+            *(s32 *)(pvars + 0x5C) = -1;
         }
-        m[0x30] = 0xFF;
+        moby[0x30] = 0xFF;
         break;
     case 0x20:
-        if (*(s32 *)(x + 0x30) == 0 || *(s32 *)(x + 0x30) >= ev->w0C) {
-            *(s32 *)(x + 0x30) = ev->w0C;
-            ob = func_L39_0061D1D8(ev->w14);
-            o = ob->vt->fn(ob);
-            if (o != 0 && o[0x20] != 0xFE && o[0x20] != 0xFD) {
-                if (!(func_0038CF00(m + 0x10, o + 0x10) > 20.0f)) {
-                    if (m[0x20] & 0x10) {
-                        *(u8 **)(x + 0x54) = o;
-                        *(s32 *)(x + 0x58) = 500;
+        if (*(s32 *)(pvars + 0x30) == 0 || *(s32 *)(pvars + 0x30) >= event->w0C) {
+            *(s32 *)(pvars + 0x30) = event->w0C;
+            guber = func_L39_0061D1D8(event->w14);
+            target = guber->vt->fn(guber);
+            if (target != 0 && target[0x20] != 0xFE && target[0x20] != 0xFD) {
+                if (!(func_0038CF00(moby + 0x10, target + 0x10) > 20.0f)) {
+                    if (moby[0x20] & 0x10) {
+                        *(u8 **)(pvars + 0x54) = target;
+                        *(s32 *)(pvars + 0x58) = 500;
                     } else {
-                        m[0x20] |= 0x10;
-                        func_L39_005F33E0(0, 0, m);
-                        start_0053BED0(x, o, 500, 1, 6);
+                        moby[0x20] |= 0x10;
+                        func_L39_005F33E0(0, 0, moby);
+                        start_0053BED0(pvars, target, 500, 1, 6);
                     }
                 }
             }
@@ -261,15 +269,15 @@ void func_L39_0053BED0(Ev_53BED0 *ev) {
         break;
     case 0x40: {
         f32 v[4];
-        v[0] = ev->x;
-        v[1] = ev->y;
-        v[2] = ev->z;
+        v[0] = event->x;
+        v[1] = event->y;
+        v[2] = event->z;
         v[3] = 0;
-        if (func_L01_0040E548(m + 0x10, v) > 15.0f) {
-            m[0xBC] = 1;
-            m[0x30] = 0xFF;
-            if (D_L39_0024CE20[idx] != 0) {
-                func_L39_00646940(D_L39_0024CE20[idx], id);
+        if (func_L01_0040E548(moby + 0x10, v) > 15.0f) {
+            moby[0xBC] = 1;
+            moby[0x30] = 0xFF;
+            if (D_L39_0024CE20[player_index] != 0) {
+                func_L39_00646940(D_L39_0024CE20[player_index], shot_id);
             }
         }
         break;

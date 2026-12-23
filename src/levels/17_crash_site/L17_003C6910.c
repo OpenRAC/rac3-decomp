@@ -4,17 +4,17 @@
 typedef struct {
     u8 p0[0x20];
     s32 path;
-    s32 f24;
-    s32 f28;
-    s32 f2C;
+    s32 route;
+    s32 positions;
+    s32 markers;
     s32 mode;
-    s16 h34;
+    s16 prepared;
     u8 p36[6];
-    u8 b3C;
+    u8 alt_hero_path;
 } E_3C6910;
 typedef struct {
     u8 p0[0x1C];
-    E_3C6910 *f1C;
+    E_3C6910 *params;
 } R_3C6910;
 typedef struct {
     f32 x, y, z, w;
@@ -26,7 +26,7 @@ typedef struct {
 } P_3C6910;
 typedef struct {
     u8 p0[0x10];
-    P_3C6910 *f10;
+    P_3C6910 *spline;
     u8 p14[0xC];
 } T_3C6910;
 
@@ -40,27 +40,30 @@ __asm__(".extern D_L17_001DE708, 4");
 extern s32 func_L01_00476B98(void *, void *, void *, s32 *, f32 *, s32, f32, f32, f32);
 
 /* localdecomp:start func_L17_003C6910 */
-void func_L17_003C6910(u8 *self) {
-    E_3C6910 *e = D_L17_001DE884[*(s16 *)(self + 0x84)].f1C;
+/* Sets up a rail camera from its settings: initializes its spring parameters and, once for mode
+   2, converts both marker splines so that each point holds the nearest segment on its path and
+   the length travelled from the previous marker. */
+void func_L17_003C6910(u8 *camera) {
+    E_3C6910 *params = D_L17_001DE884[*(s16 *)(camera + 0x84)].params;
     u8 *g80, *gE0, *g00, *g30, *g100, *g150;
     u8 *s74;
-    P_3C6910 *a, *b, *c, *d;
-    s32 i, k, n, j0, j1;
-    vu0_v4 out;
-    s32 idx;
+    P_3C6910 *markers, *path, *route_markers, *route;
+    s32 i, previous, segments, first_segment, j;
+    vu0_v4 nearest;
+    s32 segment;
     f32 t;
 
-    g80 = *(u8 **)(self + 0x70) + 0x80;
+    g80 = *(u8 **)(camera + 0x70) + 0x80;
     *(s32 *)(g80 + 0x40) = 0;
-    if (e->b3C) *(f32 *)(g80 + 0x4C) = D_L17_001DE708; else *(f32 *)(g80 + 0x4C) = 1.5f;
-    if (e->mode == 3) *(f32 *)(g80 + 0x4C) = 0.5f;
-    s74 = self + 0x74;
+    if (params->alt_hero_path) *(f32 *)(g80 + 0x4C) = D_L17_001DE708; else *(f32 *)(g80 + 0x4C) = 1.5f;
+    if (params->mode == 3) *(f32 *)(g80 + 0x4C) = 0.5f;
+    s74 = camera + 0x74;
     *(f32 *)(g80 + 0x48) = 0.20943952f;
-    gE0 = *(u8 **)(self + 0x70) + 0xE0;
+    gE0 = *(u8 **)(camera + 0x70) + 0xE0;
     *(f32 *)(gE0 + 0x00) = 6.0f;
     *(f32 *)(gE0 + 0x04) = 0.5f;
     *(f32 *)(gE0 + 0x10) = 2.0f;
-    g00 = *(u8 **)(self + 0x70);
+    g00 = *(u8 **)(camera + 0x70);
     qzero(g00);
     *(f32 *)(g00 + 0x14) = 0.175f;
     *(f32 *)(g00 + 0x20) = 0.0005f;
@@ -68,13 +71,13 @@ void func_L17_003C6910(u8 *self) {
     *(s16 *)(g00 + 0x1C) = 0;
     *(s32 *)(g00 + 0x24) = 0;
     *(f32 *)(g00 + 0x10) = 0.01f;
-    g30 = *(u8 **)(self + 0x70) + 0x30;
+    g30 = *(u8 **)(camera + 0x70) + 0x30;
     *(f32 *)(g30 + 0x24) = 0.3f;
     *(f32 *)(g30 + 0x20) = 0.01f;
     *(f32 *)(g30 + 0x28) = 0.2f;
     *(s16 *)(g30 + 0x2C) = 0;
     qzero(g30);
-    g100 = *(u8 **)(self + 0x70);
+    g100 = *(u8 **)(camera + 0x70);
     qzero(g100 + 0x120);
     qzero(g100 + 0x100);
     g100 += 0x100;
@@ -83,43 +86,44 @@ void func_L17_003C6910(u8 *self) {
     *(f32 *)(g100 + 0x34) = 0.1f;
     *(f32 *)(g100 + 0x38) = 0.2f;
     *(s32 *)(g100 + 0x3C) = 0;
-    g150 = *(u8 **)(self + 0x70) + 0x150;
+    g150 = *(u8 **)(camera + 0x70) + 0x150;
     *(s32 *)(g150 + 0x00) = 0;
     *(s32 *)(g150 + 0x04) = 0;
     *(s32 *)(g150 + 0x08) = 0;
     *(s32 *)(g150 + 0x0C) = 0;
     *(s32 *)(g150 + 0x10) = 1;
-    if (e->mode == 2 && e->h34 == 0) {
-        b = D_L17_0021CD80[e->path];
-        d = D_L17_001DED10[e->f24].f10;
-        a = D_L17_0021CD80[e->f28];
-        c = D_L17_0021CD80[e->f2C];
-        e->h34 = 1;
-        for (i = 0; i < a->count; i++) {
-            func_L01_00476B98(b, &a->pts[i], &out, &idx, &t, 0, 20.0f, 5.0f, 0.0f);
-            *(f32 *)((u8 *)a + (i << 4) + 16) = *(f32 *)((u8 *)a + (i << 4) + 28);
-            *(f32 *)((u8 *)a + (i << 4) + 28) = (f32)idx;
+    if (params->mode == 2 && params->prepared == 0) {
+        path = D_L17_0021CD80[params->path];
+        route = D_L17_001DED10[params->route].spline;
+        markers = D_L17_0021CD80[params->positions];
+        route_markers = D_L17_0021CD80[params->markers];
+        params->prepared = 1;
+        for (i = 0; i < markers->count; i++) {
+            func_L01_00476B98(path, &markers->pts[i], &nearest, &segment, &t, 0, 20.0f, 5.0f, 0.0f);
+            *(f32 *)((u8 *)markers + (i << 4) + 16) = *(f32 *)((u8 *)markers + (i << 4) + 28);
+            *(f32 *)((u8 *)markers + (i << 4) + 28) = (f32)segment;
         }
-        for (i = 0, k = a->count - 1; i < a->count; k = i, i++) {
-            j0 = (s32)*(f32 *)((u8 *)a + (k << 4) + 28);
-            n = (s32)*(f32 *)((u8 *)a + (i << 4) + 28) - j0;
-            if (n < 0) n += b->count;
+        for (i = 0, previous = markers->count - 1; i < markers->count; previous = i, i++) {
+            first_segment = (s32)*(f32 *)((u8 *)markers + (previous << 4) + 28);
+            segments = (s32)*(f32 *)((u8 *)markers + (i << 4) + 28) - first_segment;
+            if (segments < 0) segments += path->count;
             t = 0.0f;
-            for (j1 = 0; j1 < n; j1++) t += *(f32 *)((u8 *)b + (((j0 + i) % b->count) << 4) + 28);
-            *(f32 *)((u8 *)a + (i << 4) + 20) = t;
+            /* The index uses i rather than j1, so the same segment length is added n times. */
+            for (j = 0; j < segments; j++) t += *(f32 *)((u8 *)path + (((first_segment + i) % path->count) << 4) + 28);
+            *(f32 *)((u8 *)markers + (i << 4) + 20) = t;
         }
-        for (i = 0; i < c->count; i++) {
-            func_L01_00476B98(d, &c->pts[i], &out, &idx, &t, 0, 20.0f, 5.0f, 0.0f);
-            *(f32 *)((u8 *)c + (i << 4) + 16) = *(f32 *)((u8 *)c + (i << 4) + 28);
-            *(f32 *)((u8 *)c + (i << 4) + 28) = (f32)idx;
+        for (i = 0; i < route_markers->count; i++) {
+            func_L01_00476B98(route, &route_markers->pts[i], &nearest, &segment, &t, 0, 20.0f, 5.0f, 0.0f);
+            *(f32 *)((u8 *)route_markers + (i << 4) + 16) = *(f32 *)((u8 *)route_markers + (i << 4) + 28);
+            *(f32 *)((u8 *)route_markers + (i << 4) + 28) = (f32)segment;
         }
-        for (i = 0, k = c->count - 1; i < c->count; k = i, i++) {
-            j0 = (s32)*(f32 *)((u8 *)c + (k << 4) + 28);
-            n = (s32)*(f32 *)((u8 *)c + (i << 4) + 28) - j0;
-            if (n < 0) n += d->count;
+        for (i = 0, previous = route_markers->count - 1; i < route_markers->count; previous = i, i++) {
+            first_segment = (s32)*(f32 *)((u8 *)route_markers + (previous << 4) + 28);
+            segments = (s32)*(f32 *)((u8 *)route_markers + (i << 4) + 28) - first_segment;
+            if (segments < 0) segments += route->count;
             t = 0.0f;
-            for (j1 = 0; j1 < n; j1++) t += *(f32 *)((u8 *)d + (((j0 + i) % d->count) << 4) + 28);
-            *(f32 *)((u8 *)c + (i << 4) + 20) = t;
+            for (j = 0; j < segments; j++) t += *(f32 *)((u8 *)route + (((first_segment + i) % route->count) << 4) + 28);
+            *(f32 *)((u8 *)route_markers + (i << 4) + 20) = t;
         }
     }
     *(s16 *)(s74 + 0xA) = 0;
@@ -149,17 +153,22 @@ typedef struct {
     s32 positions;
     s32 markers;
     s32 mode;
-    s16 h34;
-    s16 sample_mode;
+    s16 prepared;
+    s16 camera_ahead;
     f32 sample_distance;
-    u8 b3C;
+    u8 alt_hero_path;
 } CS_3C6DA0;
 typedef union { vu0_q quad; f32 f[4]; } V_3C6DA0;
 typedef struct { s32 count; s32 reserved[3]; V_3C6DA0 point[0]; } CP_3C6DA0;
 
-static inline u8 *cam_view(s32 i) { return D_L17_001E19E0 + i * 0x460; }
+/* Returns the record of view i, 0x460 bytes each. */
+static inline u8 *cam_view(s32 view) { return D_L17_001E19E0 + view * 0x460; }
 
-void func_L17_003C6DA0(u8 *self) {
+/* Per-frame update of a rail camera. Depending on its mode it follows the hero's progress along
+   his spline proportionally, moves by timed markers, or tracks the nearest point on its path; it
+   eases the position there with springs, then turns towards a point ahead of the hero and
+   rebuilds the view axes. */
+void func_L17_003C6DA0(u8 *camera_ptr) {
     vu0_v4 desired;
     vu0_v4 eye_offset;
     vu0_v4 direction;
@@ -205,21 +214,21 @@ void func_L17_003C6DA0(u8 *self) {
     CP_3C6DA0 *look_path;
     f32 direction_length;
     f32 angle;
-    u8 *camera = self;
-    u8 *private = *(u8 **)(camera + 0x70);
-    u8 *turn = private + 0x30;
-    u8 *motion = private + 0x80;
-    u8 *run = private + 0x150;
-    CS_3C6DA0 *cs;
+    u8 *camera = camera_ptr;
+    u8 *cam_data = *(u8 **)(camera + 0x70);
+    u8 *turn = cam_data + 0x30;
+    u8 *motion = cam_data + 0x80;
+    u8 *follow = cam_data + 0x150;
+    CS_3C6DA0 *params;
     CP_3C6DA0 *hero_path;
     s32 hero_index;
     f32 hero_distance;
-    cs = (CS_3C6DA0 *)D_L17_001DE884[*(s16 *)(camera + 0x84)].f1C;
-    look_ahead = cs->look_ahead;
+    params = (CS_3C6DA0 *)D_L17_001DE884[*(s16 *)(camera + 0x84)].params;
+    look_ahead = params->look_ahead;
     angular_rate = 0.01f;
     position_rate = 0.01f;
-    path_index = cs->path;
-    if (cs->b3C) {
+    path_index = params->path;
+    if (params->alt_hero_path) {
         u8 *hero = D_001A4BE0;
         hero_path = *(CP_3C6DA0 **)(hero + 0x690);
         hero_index = *(s32 *)(hero + 0x694);
@@ -230,14 +239,14 @@ void func_L17_003C6DA0(u8 *self) {
         hero_index = *(s32 *)(hero + 0x5D4);
         hero_distance = *(f32 *)(hero + 0x5D8);
     }
-    mode = cs->mode;
+    mode = params->mode;
     if (mode == 0) {
         cursor_index = hero_index;
         cursor_distance = hero_distance;
         path_slot = (CP_3C6DA0 **)&D_L17_0021CD80[path_index];
-        *(f32 *)(run + 4) = hero_distance;
-        *(s32 *)(run + 0) = hero_index;
-        func_L01_00476498(*path_slot, &desired, (s32 *)run, (f32 *)(run + 4), 0, 1.0f);
+        *(f32 *)(follow + 4) = hero_distance;
+        *(s32 *)(follow + 0) = hero_index;
+        func_L01_00476498(*path_slot, &desired, (s32 *)follow, (f32 *)(follow + 4), 0, 1.0f);
         *(vu0_q *)motion = *(vu0_q *)&desired;
         path0 = *path_slot;
         fraction = cursor_distance / hero_path->point[cursor_index].f[3];
@@ -246,17 +255,17 @@ void func_L17_003C6DA0(u8 *self) {
         vec_sub_ab(&tangent, &path0->point[cursor_index + 1], &path0->point[cursor_index]);
         func_0038CF68(&point, &tangent, interpolation_distance);
         vec_add_ba(&interpolated, &path0->point[cursor_index], &point);
-        *(f32 *)(camera + 0x30) = func_00382BC8((f32 *)private, *(f32 *)(camera + 0x30), interpolated.x, 0.01f, 0.175f, 0.0f);
-        *(f32 *)(camera + 0x34) = func_00382BC8((f32 *)(private + 4), *(f32 *)(camera + 0x34), interpolated.y, 0.01f, 0.175f, 0.0f);
-        *(f32 *)(camera + 0x38) = func_00382BC8((f32 *)(private + 8), *(f32 *)(camera + 0x38), interpolated.z, 0.01f, 0.175f, 0.0f);
+        *(f32 *)(camera + 0x30) = func_00382BC8((f32 *)cam_data, *(f32 *)(camera + 0x30), interpolated.x, 0.01f, 0.175f, 0.0f);
+        *(f32 *)(camera + 0x34) = func_00382BC8((f32 *)(cam_data + 4), *(f32 *)(camera + 0x34), interpolated.y, 0.01f, 0.175f, 0.0f);
+        *(f32 *)(camera + 0x38) = func_00382BC8((f32 *)(cam_data + 8), *(f32 *)(camera + 0x38), interpolated.z, 0.01f, 0.175f, 0.0f);
     } else if (mode == 2) {
         CP_3C6DA0 *path2;
         CP_3C6DA0 *route;
         CP_3C6DA0 *positions;
-        path2 = (CP_3C6DA0 *)D_L17_0021CD80[cs->path];
-        route = (CP_3C6DA0 *)D_L17_001DED10[cs->route].f10;
-        positions = (CP_3C6DA0 *)D_L17_0021CD80[cs->positions];
-        markers = (CP_3C6DA0 *)D_L17_0021CD80[cs->markers];
+        path2 = (CP_3C6DA0 *)D_L17_0021CD80[params->path];
+        route = (CP_3C6DA0 *)D_L17_001DED10[params->route].spline;
+        positions = (CP_3C6DA0 *)D_L17_0021CD80[params->positions];
+        markers = (CP_3C6DA0 *)D_L17_0021CD80[params->markers];
         previous = markers->count - 1;
         for (i = 0; i < markers->count; i++) {
             begin = (s32)markers->point[previous].f[3];
@@ -266,7 +275,7 @@ void func_L17_003C6DA0(u8 *self) {
             } else if (hero_index >= begin && hero_index < end) break;
             previous = i;
         }
-        *(s32 *)(run + 0x10) = i;
+        *(s32 *)(follow + 0x10) = i;
         path_distance = 0.0f;
         last = markers->count - 1;
         previous = (i + last) % markers->count;
@@ -291,37 +300,37 @@ void func_L17_003C6DA0(u8 *self) {
             angular_rate *= speed;
             speed *= 0.01f;
         }
-        if (fabs_asm(*(f32 *)(private + 0x10) - speed) < 0.00015f)
-            *(f32 *)(private + 0x10) = speed;
-        else if (*(f32 *)(private + 0x10) < speed)
-            *(f32 *)(private + 0x10) += 0.00015f;
+        if (fabs_asm(*(f32 *)(cam_data + 0x10) - speed) < 0.00015f)
+            *(f32 *)(cam_data + 0x10) = speed;
+        else if (*(f32 *)(cam_data + 0x10) < speed)
+            *(f32 *)(cam_data + 0x10) += 0.00015f;
         else
-            *(f32 *)(private + 0x10) -= 0.00015f;
-        *(f32 *)(camera + 0x30) = func_00382BC8((f32 *)private, *(f32 *)(camera + 0x30), point.x, *(f32 *)(private + 0x10), 0.175f, 0.0f);
-        *(f32 *)(camera + 0x34) = func_00382BC8((f32 *)(private + 4), *(f32 *)(camera + 0x34), point.y, *(f32 *)(private + 0x10), 0.175f, 0.0f);
-        *(f32 *)(camera + 0x38) = func_00382BC8((f32 *)(private + 8), *(f32 *)(camera + 0x38), point.z, *(f32 *)(private + 0x10), 0.175f, 0.0f);
+            *(f32 *)(cam_data + 0x10) -= 0.00015f;
+        *(f32 *)(camera + 0x30) = func_00382BC8((f32 *)cam_data, *(f32 *)(camera + 0x30), point.x, *(f32 *)(cam_data + 0x10), 0.175f, 0.0f);
+        *(f32 *)(camera + 0x34) = func_00382BC8((f32 *)(cam_data + 4), *(f32 *)(camera + 0x34), point.y, *(f32 *)(cam_data + 0x10), 0.175f, 0.0f);
+        *(f32 *)(camera + 0x38) = func_00382BC8((f32 *)(cam_data + 8), *(f32 *)(camera + 0x38), point.z, *(f32 *)(cam_data + 0x10), 0.175f, 0.0f);
     } else {
         other_path = (CP_3C6DA0 *)D_L17_0021CD80[path_index];
-        if (cs->route < 0) {
+        if (params->route < 0) {
             func_L01_00476B98(other_path, D_001A4BE0 + 0x80, &sampled, &cursor_index, &cursor_distance, 0, 20.0f, 1.0f, 0.0f);
-            sample_distance = cs->sample_mode == 1 ? -(cs->sample_distance * 4.0f) : cs->sample_distance;
+            sample_distance = params->camera_ahead == 1 ? -(params->sample_distance * 4.0f) : params->sample_distance;
             func_L01_00476498(other_path, &sampled, &cursor_index, &cursor_distance, 1, sample_distance);
             *(vu0_q *)&desired = *(vu0_q *)&sampled;
         } else {
-            sample_distance = cs->sample_distance;
+            sample_distance = params->sample_distance;
             advance_index = hero_index;
             advance_distance = hero_distance;
             func_L01_00476498(hero_path, &sampled, &advance_index, &advance_distance, 1, sample_distance);
             func_L01_00476B98(other_path, &sampled, &desired, &cursor_index, &cursor_distance, 0, 20.0f, 1.0f, 0.0f);
         }
-        *(f32 *)(camera + 0x30) = func_00382BC8((f32 *)private, *(f32 *)(camera + 0x30), desired.x, position_rate, 0.175f, 0.0f);
-        *(f32 *)(camera + 0x34) = func_00382BC8((f32 *)(private + 4), *(f32 *)(camera + 0x34), desired.y, position_rate, 0.175f, 0.0f);
-        *(f32 *)(camera + 0x38) = func_00382BC8((f32 *)(private + 8), *(f32 *)(camera + 0x38), desired.z, position_rate, 0.175f, 0.0f);
+        *(f32 *)(camera + 0x30) = func_00382BC8((f32 *)cam_data, *(f32 *)(camera + 0x30), desired.x, position_rate, 0.175f, 0.0f);
+        *(f32 *)(camera + 0x34) = func_00382BC8((f32 *)(cam_data + 4), *(f32 *)(camera + 0x34), desired.y, position_rate, 0.175f, 0.0f);
+        *(f32 *)(camera + 0x38) = func_00382BC8((f32 *)(cam_data + 8), *(f32 *)(camera + 0x38), desired.z, position_rate, 0.175f, 0.0f);
     }
-    if (cs->route < 0) {
-        look_path = (CP_3C6DA0 *)D_L17_0021CD80[cs->path];
+    if (params->route < 0) {
+        look_path = (CP_3C6DA0 *)D_L17_0021CD80[params->path];
         func_L01_00476B98(look_path, D_001A4BE0 + 0x80, &point, &cursor_index, &cursor_distance, 0, 20.0f, 1.0f, 0.0f);
-        if (D_001D545C == 14 && cs->mode == 0)
+        if (D_001D545C == 14 && params->mode == 0)
             func_L01_00476498(look_path, &tangent, &cursor_index, &cursor_distance, 0, look_ahead);
         else
             func_L01_00476498(look_path, &tangent, &cursor_index, &cursor_distance, 1, look_ahead);

@@ -13,18 +13,18 @@ extern void func_003B5C10();
 /* localdecomp:start func_003B5C10 */
 /* the copy of func_L01_00491AF0 */
 typedef struct {
-    s32 f0;
-    s32 f4;
+    s32 id;
+    s32 parent_id;
     s32 type;
-    s32 fC;
-    f32 f10;
-    f32 f14;
-    f32 f18;
-    f32 f1C;
-    s32 f20;
-    s32 f24;
+    s32 colour;
+    f32 x;
+    f32 y;
+    f32 width;
+    f32 height;
+    s32 align_bits;
+    s32 content;
     f32 f28;
-    s32 f2C;
+    s32 flags;
 } E_003B5C10;
 extern s32 func_003E9808_a003B5C10(s32) __asm__("func_003E9808");
 extern void func_003E9110_a003B5C10(s32, s32, s32) __asm__("func_003E9110");
@@ -43,52 +43,56 @@ extern void func_003E7CE0_a003B5C10(s32, s32, s32) __asm__("func_003E7CE0");
 extern void func_003E89E8_a003B5C10(s32, s32) __asm__("func_003E89E8");
 extern s32 func_003823D0_003B5C10(s32);
 
-void func_003B5C10(E_003B5C10 *tbl) {
-    s32 a = 3;
-    s32 b = 3;
+/* Builds GUI elements from a table that ends at a zero id. Each entry gives the element's type,
+   position, size, color and contents, optional alignment and flags, and the container to add it
+   to. */
+void func_003B5C10(E_003B5C10 *table) {
+    s32 align_x = 3;
+    s32 align_y = 3;
     s32 i = 0;
-    E_003B5C10 *e;
+    E_003B5C10 *entry;
 
-    while (tbl[i].f0 != 0) {
-        e = &tbl[i];
-        switch (e->type) {
+    while (table[i].id != 0) {
+        entry = &table[i];
+        switch (entry->type) {
         case 0:
-            func_003E9808_a003B5C10(e->f0);
-            if (e->f2C & 1) {
-                func_003E9110_a003B5C10(e->f0, 1, 1);
-                func_003E7770_a003B5C10(e->f0, e->f10, e->f14);
-                func_003E85A8_a003B5C10(e->f0, e->f18, e->f1C);
+            func_003E9808_a003B5C10(entry->id);
+            if (entry->flags & 1) {
+                func_003E9110_a003B5C10(entry->id, 1, 1);
+                func_003E7770_a003B5C10(entry->id, entry->x, entry->y);
+                func_003E85A8_a003B5C10(entry->id, entry->width, entry->height);
             }
             break;
         case 1:
-            func_003E92A8_a003B5C10(e->f0, e->f24, e->fC, e->f10, e->f14, e->f18, e->f1C, 0.0f);
+            func_003E92A8_a003B5C10(entry->id, entry->content, entry->colour, entry->x, entry->y, entry->width, entry->height, 0.0f);
             break;
         case 2:
-            func_003E94F0_a003B5C10(e->f0, e->fC, e->f10, e->f14, e->f18, e->f1C, e->f24);
+            func_003E94F0_a003B5C10(entry->id, entry->colour, entry->x, entry->y, entry->width, entry->height, entry->content);
             break;
         case 3:
-            func_003E9628_a003B5C10(e->f0, e->fC, e->f10, e->f14, e->f18, e->f1C, e->f28, e->f28);
+            func_003E9628_a003B5C10(entry->id, entry->colour, entry->x, entry->y, entry->width, entry->height, entry->f28, entry->f28);
             break;
         case 4:
-            func_003E9470_a003B5C10(e->f0, (e->f2C & 4) ? func_003823D0_003B5C10(e->f24) : e->f24, e->fC, e->f10, e->f14, e->f18, e->f1C, 0.005f, 0.005f);
+            func_003E9470_a003B5C10(entry->id, (entry->flags & 4) ? func_003823D0_003B5C10(entry->content) : entry->content, entry->colour, entry->x, entry->y, entry->width, entry->height, 0.005f, 0.005f);
             break;
         case 5:
-            func_003E9710_a003B5C10(e->f0, (e->f2C & 4) ? func_003823D0_003B5C10(e->f24) : e->f24, e->fC, e->f10, e->f14, e->f18, e->f1C, 1.0f);
-            func_003E7A38_a003B5C10(e->f0, e->f28);
-            func_003E7948_a003B5C10(e->f0, e->f28 * 0.005f, e->f28 * 0.005f);
-            func_003E7BF0(e->f0, 0x40, 1);
-            if (e->f2C & 8) func_003E91F0_a003B5C10(e->f0, 1, 1);
+            func_003E9710_a003B5C10(entry->id, (entry->flags & 4) ? func_003823D0_003B5C10(entry->content) : entry->content, entry->colour, entry->x, entry->y, entry->width, entry->height, 1.0f);
+            func_003E7A38_a003B5C10(entry->id, entry->f28);
+            func_003E7948_a003B5C10(entry->id, entry->f28 * 0.005f, entry->f28 * 0.005f);
+            func_003E7BF0(entry->id, 0x40, 1);
+            if (entry->flags & 8) func_003E91F0_a003B5C10(entry->id, 1, 1);
             break;
         }
-        if (e->f20 != 0) {
-            if (e->f20 & 1) a = 1;
-            else if (e->f20 & 2) a = 2;
-            if (e->f20 & 8) b = 1;
-            else if (e->f20 & 0x10) b = 2;
-            func_003E7CE0_a003B5C10(e->f0, a, b);
+        /* An axis without a bit set keeps the alignment of an earlier entry (3 at the start). */
+        if (entry->align_bits != 0) {
+            if (entry->align_bits & 1) align_x = 1;
+            else if (entry->align_bits & 2) align_x = 2;
+            if (entry->align_bits & 8) align_y = 1;
+            else if (entry->align_bits & 0x10) align_y = 2;
+            func_003E7CE0_a003B5C10(entry->id, align_x, align_y);
         }
-        if (e->f2C & 2) func_003E7BF0(e->f0, 1, 0);
-        if (e->f4 != 0) func_003E89E8_a003B5C10(e->f4, e->f0);
+        if (entry->flags & 2) func_003E7BF0(entry->id, 1, 0);
+        if (entry->parent_id != 0) func_003E89E8_a003B5C10(entry->parent_id, entry->id);
         i++;
     }
 }

@@ -95,14 +95,16 @@ typedef struct {
 } S_004C17E8;
 extern S_004C17E8 D_L01_001E0F38 __attribute__((section(".sdata")));
 
-void func_L01_004C17E8(s32 a, s32 b, s32 c, s32 d, s32 e, s32 f, f32 g) {
-    D_L01_001E0F38.a = a;
-    D_L01_001E0F38.c = c;
-    D_L01_001E0F38.d = d;
-    D_L01_001E0F38.e = e;
-    D_L01_001E0F38.f = f;
-    D_L01_001E0F38.b = b;
-    D_L01_001E0F38.g = g;
+/* Sets up the popup box: records the GUI ids of its text, button prompt and frame pieces and the
+   frame's padding, and puts it in the idle state (1). */
+void func_L01_004C17E8(s32 text_element, s32 prompt_element, s32 panel_element, s32 frame_element, s32 border_element, s32 extra_element, f32 padding) {
+    D_L01_001E0F38.a = text_element;
+    D_L01_001E0F38.c = panel_element;
+    D_L01_001E0F38.d = frame_element;
+    D_L01_001E0F38.e = border_element;
+    D_L01_001E0F38.f = extra_element;
+    D_L01_001E0F38.b = prompt_element;
+    D_L01_001E0F38.g = padding;
     D_L01_001E0F38.state = 1;
 }
 /* localdecomp:end func_L01_004C17E8 */

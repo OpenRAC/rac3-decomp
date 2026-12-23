@@ -117,12 +117,15 @@ extern s32 func_L01_00518110(s32, s32, s32, s32);
 extern s32 func_L01_00516470(s32, f32, f32);
 extern s32 func_L01_00517538(s32, f32, f32);
 
+/* Start callback of a three-option menu: builds four corner pieces, a panel and a center piece,
+   then the three option texts (the third with control byte 0x12 and colons removed) stacked
+   vertically. */
 void func_L01_00483928(void) {
-    u8 *s;
+    u8 *label;
     u32 i;
-    s32 j;
+    s32 length;
     s32 k;
-    f32 h;
+    f32 spacing;
 
     func_003E9138(0x100000, 0x80808080, 0, D_L01_001D84F4 + 0.5f, D_L01_001D84F8 + 0.5f, D_L01_001D84E4, D_L01_001D84E4);
     func_L01_00516B90(0x100000, 2, 2);
@@ -145,16 +148,16 @@ void func_L01_00483928(void) {
     func_003E8B98(0xD000B, 0x100004, 0x100000, 0x100001, 0x100002, 0x100003, 0xD0028);
     func_003E8348(0x10, 0xD000B);
 
-    s = (u8 *)func_00381FF0(D_L01_001D84B0[2].text);
+    label = (u8 *)func_00381FF0(D_L01_001D84B0[2].text);
     func_003E8FE8(0xD000C, func_00381FF0(D_L01_001D84B0[0].text), 0x8066CCFF, 0.0f, 0.0f, 1.0f, 1.0f);
     func_003E8FE8(0xD000D, func_00381FF0(D_L01_001D84B0[1].text), 0x8066CCFF, 0.0f, 0.0f, 1.0f, 1.0f);
-    j = 0;
-    for (i = 0; i < func_0011B868(s); i++) {
-        if (s[i] != 0x12 && s[i] != ':') {
-            D_L01_001E06F0[j++] = s[i];
+    length = 0;
+    for (i = 0; i < func_0011B868(label); i++) {
+        if (label[i] != 0x12 && label[i] != ':') {
+            D_L01_001E06F0[length++] = label[i];
         }
     }
-    D_L01_001E06F0[j] = 0;
+    D_L01_001E06F0[length] = 0;
     func_003E8FE8(0xD000E, (s32)D_L01_001E06F0, 0x8066CCFF, 0.0f, 0.0f, 1.0f, 1.0f);
     func_L01_00516AA0(0xD000C, 0x40, 1);
     func_L01_00516AA0(0xD000D, 0x40, 1);
@@ -163,9 +166,9 @@ void func_L01_00483928(void) {
     func_L01_00518110(0xD0025, 0xD000C, 0xD000D, 0xD000E);
     func_003E8348(0x11, 0xD0025);
 
-    h = D_L01_001D84F0 * 2.0f;
+    spacing = D_L01_001D84F0 * 2.0f;
     for (k = 0; k < 3; k++) {
-        func_L01_00516470(D_L01_001D84B0_00483928[k].id, 0.5f, 0.5f - h * 0.5f + h * (f32)k * 0.5f);
+        func_L01_00516470(D_L01_001D84B0_00483928[k].id, 0.5f, 0.5f - spacing * 0.5f + spacing * (f32)k * 0.5f);
         if (D_00143950[0xB7] >= 2) {
             func_L01_00517538(D_L01_001D84B0_00483928[k].id, 0.7f, 0.8f);
         }

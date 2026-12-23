@@ -4,6 +4,8 @@
 extern s32 D_00241418;
 extern u16 D_00201558[];
 
+/* Moves id to the end of the list D_00201558 (D_00241418 entries), adding it if it is not there.
+   The caller does this for each help message it starts. */
 void func_L39_0059BC28(u16 id) {
     s32 i;
 

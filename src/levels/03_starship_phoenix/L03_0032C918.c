@@ -65,50 +65,54 @@ void func_L03_0032CED0(void *);
 s32 func_L01_0044C078(void *, s32);
 void func_L01_004450F0(void *, s32, s32);
 
-void func_L03_0032C918(void *arg0) {
-    S_0032C918 *a = arg0;
-    S_0032C918b *p;
+/* On the first update, resets the course controller's pvars, points every enemy in its three
+   groups back at the controller and sets each group's attack token count. If the hero is already
+   inside a sphere named in its pvars it sends him to the start (state 2), otherwise it goes to
+   state 1. */
+void func_L03_0032C918(void *moby) {
+    S_0032C918 *self = moby;
+    S_0032C918b *vars;
     s32 i, j, k, m;
-    if (a->f20 == 0) {
-        p = a->p;
+    if (self->f20 == 0) {
+        vars = self->p;
         if (D_001BBB30[0] == 0) {
-            *(u16 *)(D_L03_001DF99C + (p->fDC << 8) + 0x34) |= 3;
+            *(u16 *)(D_L03_001DF99C + (vars->fDC << 8) + 0x34) |= 3;
         }
-        D_001DD104_sda = a;
+        D_001DD104_sda = self;
         func_L03_0032F520();
-        for (j = 0; j < 4; j++) p->a50[j] = -1;
+        for (j = 0; j < 4; j++) vars->a50[j] = -1;
         for (k = 0; k < 4; k++) {
-            p->a30[k].a = -1;
-            p->a30[k].b = -1;
+            vars->a30[k].a = -1;
+            vars->a30[k].b = -1;
         }
-        p->f104 = -1;
-        for (m = 0; m < 2; m++) p->aE0[m] = 0;
+        vars->f104 = -1;
+        for (m = 0; m < 2; m++) vars->aE0[m] = 0;
         for (i = 0; i < 3; i++) {
-            short *cur;
-            p->pB4[i] = D_001DCF18_sda[i];
-            cur = (short *)D_L03_0021C620[p->aA8[i]];
-            while ((p->aA8[i] & 0xFF) != 0xFF && D_L03_001DF9D8 >= p->aA8[i] && cur != 0 &&
-                   (cur[-1] >= 0 || cur == (short *)D_L03_0021C620[p->aA8[i]])) {
-                u8 *buf = D_L03_001DF99C + ((*(u16 *)cur & 0x7FFF) << 8);
-                if (buf == 0) break;
-                cur++;
-                *(void **)func_L03_0032F6A8(buf) = a;
+            short *member;
+            vars->pB4[i] = D_001DCF18_sda[i];
+            member = (short *)D_L03_0021C620[vars->aA8[i]];
+            while ((vars->aA8[i] & 0xFF) != 0xFF && D_L03_001DF9D8 >= vars->aA8[i] && member != 0 &&
+                   (member[-1] >= 0 || member == (short *)D_L03_0021C620[vars->aA8[i]])) {
+                u8 *member_moby = D_L03_001DF99C + ((*(u16 *)member & 0x7FFF) << 8);
+                if (member_moby == 0) break;
+                member++;
+                *(void **)func_L03_0032F6A8(member_moby) = self;
             }
         }
         if (D_001426E0[0xE3] != 0) {
-            s32 t = D_001426E0[0xE3];
+            s32 stashed_ammo = D_001426E0[0xE3];
             D_001426E0[0xE3] = 0;
-            D_00142848[0] = t - 1;
+            D_00142848[0] = stashed_ammo - 1;
         }
-        p->fE8 = 0;
-        p->fF5 = 0;
-        p->fFE = 0;
-        p->fEC = -1;
-        func_L03_0032EC38((int)a);
-        if (func_L01_0044C078(D_001A4C60, p->fC4) != 0) {
-            func_L03_0032CED0(a);
+        vars->fE8 = 0;
+        vars->fF5 = 0;
+        vars->fFE = 0;
+        vars->fEC = -1;
+        func_L03_0032EC38((int)self);
+        if (func_L01_0044C078(D_001A4C60, vars->fC4) != 0) {
+            func_L03_0032CED0(self);
         } else {
-            func_L01_004450F0(a, 1, -1);
+            func_L01_004450F0(self, 1, -1);
         }
     }
 }
@@ -138,53 +142,56 @@ void func_L03_003307D0(void *a);
 s32 func_L03_0032F660(void *a);
 void func_L01_004126C8(void);
 
-void func_L03_0032CBD8(u8 *arg0) {
-    u8 *s3 = *(u8 **)(arg0 + 0x68);
-    s32 v, q, r;
-    func_L03_0032CE38(arg0);
-    if ((u8)(arg0[0x20] - 5) < 4) {
-        v = *(s32 *)(s3 + 0xEC);
-        if (v != -1) {
-            q = v / 50;
-            r = v % 50;
-            if (r == 0) {
-                if (q == 5) func_L01_004AAC98(2, 0, arg0, 0x1936);
-                else if (q == 4) func_L01_004AAC98(3, 0, arg0, 0x1936);
-                else if (q == 3) func_L01_004AAC98(4, 0, arg0, 0x1936);
-                else if (q == 2) func_L01_004AAC98(5, 0, arg0, 0x1936);
-                else if (q == 1) func_L01_004AAC98(6, 0, arg0, 0x1936);
-                func_L03_00330380(arg0);
+/* Per-frame work of the course controller: the countdown with a beep in each of the last five
+   seconds (50 frames a second), ending the course when it runs out, holding the course's forced
+   item in the hero's hands, and drawing. */
+void func_L03_0032CBD8(u8 *moby) {
+    u8 *vars = *(u8 **)(moby + 0x68);
+    s32 frames_left, seconds_left, frame_remainder;
+    func_L03_0032CE38(moby);
+    if ((u8)(moby[0x20] - 5) < 4) {
+        frames_left = *(s32 *)(vars + 0xEC);
+        if (frames_left != -1) {
+            seconds_left = frames_left / 50;
+            frame_remainder = frames_left % 50;
+            if (frame_remainder == 0) {
+                if (seconds_left == 5) func_L01_004AAC98(2, 0, moby, 0x1936);
+                else if (seconds_left == 4) func_L01_004AAC98(3, 0, moby, 0x1936);
+                else if (seconds_left == 3) func_L01_004AAC98(4, 0, moby, 0x1936);
+                else if (seconds_left == 2) func_L01_004AAC98(5, 0, moby, 0x1936);
+                else if (seconds_left == 1) func_L01_004AAC98(6, 0, moby, 0x1936);
+                func_L03_00330380(moby);
             }
-            if (func_0038CAD0(s3 + 0xEC)) {
-                *(s32 *)(s3 + 0x104) = func_L01_004AAC98(6, 0, arg0, 0x1936);
-                *(s32 *)(s3 + 0xEC) = 0x11;
-                func_L03_0032D228(arg0);
+            if (func_0038CAD0(vars + 0xEC)) {
+                *(s32 *)(vars + 0x104) = func_L01_004AAC98(6, 0, moby, 0x1936);
+                *(s32 *)(vars + 0xEC) = 0x11;
+                func_L03_0032D228(moby);
             }
         }
     }
-    if ((u8)(arg0[0x20] - 4) < 5) {
+    if ((u8)(moby[0x20] - 4) < 5) {
         
-        u8 *t = D_L03_002AE4D0 + s3[0xF1] * 0x28;
-        if (*(s32 *)(t + 0x18) != -1) {
+        u8 *course = D_L03_002AE4D0 + vars[0xF1] * 0x28;
+        if (*(s32 *)(course + 0x18) != -1) {
             func_L01_00452560(0, 5, 0, 1, 0, 0, 0);
-            if (D_001A4BE0.f1200 == 0 || D_001A4BE0.f1228 != *(s32 *)(t + 0x18)) {
-                func_L01_0044CD60(*(s32 *)(t + 0x18));
+            if (D_001A4BE0.f1200 == 0 || D_001A4BE0.f1228 != *(s32 *)(course + 0x18)) {
+                func_L01_0044CD60(*(s32 *)(course + 0x18));
                 D_001A4BE0.f28C9 = 0;
             } else {
                 D_001A4BE0.f28C9 = 1;
             }
-            if (func_L03_0032E0D8(arg0, *(s32 *)(t + 0x18))) func_L03_0032D228(arg0);
+            if (func_L03_0032E0D8(moby, *(s32 *)(course + 0x18))) func_L03_0032D228(moby);
         }
         D_001A4BE0.f2824 = 25.0f;
     }
-    if (arg0[0x20] >= 2) func_L01_00404808(func_L03_003307D0, arg0);
-    if (func_L03_0032F660(arg0)) {
+    if (moby[0x20] >= 2) func_L01_00404808(func_L03_003307D0, moby);
+    if (func_L03_0032F660(moby)) {
         s32 w = D_001D4C38_sda;
-        if (s3[0xF1] < 9) D_L03_001D7C20 = s3[0xF1]; else D_L03_001D7C20 = 9;
+        if (vars[0xF1] < 9) D_L03_001D7C20 = vars[0xF1]; else D_L03_001D7C20 = 9;
         D_L03_001DFA98 = w;
     }
-    if (D_001A4BE0.f25CC == 0x14 && s3[0xF5] == 0) {
-        s3[0xF5] = 1;
+    if (D_001A4BE0.f25CC == 0x14 && vars[0xF5] == 0) {
+        vars[0xF5] = 1;
         func_L01_004126C8();
     }
 }

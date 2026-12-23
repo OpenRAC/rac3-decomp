@@ -466,15 +466,17 @@ extern s32 func_0011F1E0_00124138(M_124138 *, s32);
 extern void func_00121F38();
 extern R_124138 D_156800;
 
+/* Sends the IOP a reset command carrying the string arg and mode over SIF DMA, then updates the
+   SIF registers. Returns 1 if the transfer was queued, 0 if not. */
 s32 func_00124138(const char *arg, s32 mode) {
-    M_124138 dmat;
-    u32 dest;
+    M_124138 transfer;
+    u32 iop_address;
     s32 i;
 
     func_00125F70(0, 0);
     func_00125F70(1, 0);
     func_0011F0F0();
-    dest = func_0011F230(0x80000000);
+    iop_address = func_0011F230(0x80000000);
     D_156800.mode = mode;
     for (i = 0; arg[i] != 0; i++) {
         D_156800.arg[i] = arg[i];
@@ -484,13 +486,13 @@ s32 func_00124138(const char *arg, s32 mode) {
     D_156800.cid = 0x80000003;
     D_156800.dsize = 0;
     D_156800.psize = 0x68;
-    dmat.src = &D_156800;
-    dmat.dest = dest;
-    dmat.size = 0x68;
-    dmat.attr = 0x44;
+    transfer.src = &D_156800;
+    transfer.dest = iop_address;
+    transfer.size = 0x68;
+    transfer.attr = 0x44;
     func_00121F38(&D_156800, 0x68);
     func_0011F220_00124138(4, 0x40000);
-    if (func_0011F1E0_00124138(&dmat, 1) != 0) {
+    if (func_0011F1E0_00124138(&transfer, 1) != 0) {
         func_0011F220_00124138(4, 0x10000);
         func_0011F220_00124138(4, 0x20000);
         func_0011F220_00124138(0x80000002, 0);

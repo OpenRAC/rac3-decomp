@@ -30,21 +30,24 @@ extern f32 func_0038D098(f32);
 extern f32 func_0038D0B0(f32);
 extern void *func_L39_005CDE78(vu0_v4 *pos, vu0_v4 *vel, u32 colour, s32 a3, s32 a4, s32 a5, s32 a6, s32 a7, f32 f);
 
-void func_L39_00647730(void *obj, void *a1) {
-    u8 *o = obj;
+/* Spawns the smoke-like particles of the hero's teleport at position, D_001DA970 of them, half
+   rising and half falling; for a local player in first person it also puts 50 in front of the
+   camera. */
+void func_L39_00647730(void *hero_data, void *position) {
+    u8 *hero = hero_data;
     f32 b0[4];
     f32 b1[4];
     f32 b2[4];
     f32 b3[4];
     s32 i;
     s32 j;
-    s32 cnt;
-    f32 r, ang;
+    s32 upward;
+    f32 radius, angle;
 
-    if (o[0x1A14] != 0) {
-        if (func_L39_00639D90(o) == 2) {
-            func_0038CE20(b3, *(u8 **)(o + 0x2530) + 0x380, 1.5f);
-            vec_add_ab(b1, b3, *(void **)(o + 0x2530));
+    if (hero[0x1A14] != 0) {
+        if (func_L39_00639D90(hero) == 2) {
+            func_0038CE20(b3, *(u8 **)(hero + 0x2530) + 0x380, 1.5f);
+            vec_add_ab(b1, b3, *(void **)(hero + 0x2530));
             qzero(b2);
             for (j = 0; j < 50; j++) {
                 func_00382580(b0, 0.0f, 0.75f);
@@ -56,19 +59,19 @@ void func_L39_00647730(void *obj, void *a1) {
         }
     }
     for (i = 0; i < D_001DA970_sda; i++) {
-        cnt = func_L39_005B4398(2);
-        r = func_L39_005B4410(0.0f, 0.4f);
-        ang = func_L39_005B44C8();
-        b0[0] = func_0038D098(ang) * r;
-        b0[1] = func_0038D0B0(ang) * r;
+        upward = func_L39_005B4398(2);
+        radius = func_L39_005B4410(0.0f, 0.4f);
+        angle = func_L39_005B44C8();
+        b0[0] = func_0038D098(angle) * radius;
+        b0[1] = func_0038D0B0(angle) * radius;
         b0[2] = 0.0f;
         b0[2] = b0[2] + func_L39_005B4410(D_001DA974_sda, D_001DA978_sda);
-        vec_add_ba(b0, b0, a1);
+        vec_add_ba(b0, b0, position);
         *(vu0_q *)b2 = 0;
         b2[2] = func_L39_005B4410(D_001DA964_sda, D_001DA968_sda) * 0.020000001f;
         *(vu0_q *)b1 = *(vu0_q *)b2;
-        b1[2] = b1[2] + D_001DA96C_sda * 0.020000001f * (0.4f - r) / 0.4f;
-        if (cnt != 0) {
+        b1[2] = b1[2] + D_001DA96C_sda * 0.020000001f * (0.4f - radius) / 0.4f;
+        if (upward != 0) {
             b0[2] = b0[2] + 2.0f;
             func_0038CE20(b1, b1, -1.0f);
         }

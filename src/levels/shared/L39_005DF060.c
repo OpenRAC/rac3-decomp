@@ -22,7 +22,9 @@ extern s32 func_003E8630(s32, s32);
 extern s32 func_003E8348(s32, s32);
 extern void func_003E6FF0(s32, s32);
 extern void func_L39_005DEDD8(void);
-void func_L39_005DF060(s32 a0) {
+/* Start callback of the multiplayer scoreboard: creates the column headings, sixteen rows of
+   three texts and the respawn message, then hides it. */
+void func_L39_005DF060(s32 screen) {
     s32 i;
     s32 id;
     D_001D821C_sda = 1;
@@ -96,16 +98,16 @@ void func_L39_005DF060(s32 a0) {
     func_003E8630(0x60000, 0x60003);
     func_003E8630(0x60000, 0x60004);
     func_003E8348(0x18, 0x60000);
-    func_003E6FF0(a0, 1);
+    func_003E6FF0(screen, 1);
     func_L39_005DEDD8();
     func_L01_004D2110_005DF060(0);
 }
 /* localdecomp:end func_L39_005DF060 */
 
 /* localdecomp:start func_L39_005DF510 */
-typedef struct B_005DF510 B_005DF510;
-typedef struct { void *f0; s32 f4, f8, fC, f10; B_005DF510 *f14; } A_005DF510;
-struct B_005DF510 { void *f0; s32 f4, f8, fC, f10, f14; B_005DF510 *f18; };
+typedef struct PlayerRow PlayerRow;
+typedef struct { void *f0; s32 f4, f8, fC, f10; PlayerRow *f14; } TeamRow;
+struct PlayerRow { void *f0; s32 f4, f8, fC, f10, f14; PlayerRow *f18; };
 typedef struct {
     u8 pad0[0x18];
     s16 a[8][2];
@@ -120,67 +122,70 @@ __asm__(".extern D_L39_00241640, 16");
 extern u8 *D_L39_0024CE20[] __attribute__((section(".sdata")));
 extern T_005DF510 D_L39_00352940;
 extern s32 func_L39_0066C7D8(s32);
-s32 func_L39_005DF510(A_005DF510 *a, B_005DF510 *b) {
-    u8 *p = D_L39_00241640;
+/* Builds the scoreboard: one row per active player, grouped into a list per team sorted by the
+   difference of the two scores, with team totals. Teams are ordered by the first score, ties
+   going to the lower second score. Returns the number of teams. */
+s32 func_L39_005DF510(TeamRow *a, PlayerRow *b) {
+    u8 *settings = D_L39_00241640;
     s32 flag = 0;
-    s32 n = 0;
-    s32 i, j, k, cnt;
-    if (p != 0) {
-        flag = *(s32 *)(p + 0x180) == 1;
+    s32 count = 0;
+    s32 i, j, k, player_count;
+    if (settings != 0) {
+        flag = *(s32 *)(settings + 0x180) == 1;
     }
     for (i = 0; i < 8; i++) {
         if (D_L39_0024CE20[i] != 0) {
-            b[n].f0 = p + i * 16;
-            b[n].f18 = 0;
+            b[count].f0 = settings + i * 16;
+            b[count].f18 = 0;
             if (flag) {
-                b[n].f8 = D_L39_00352940.c[i];
-                b[n].f4 = D_L39_00352940.b[i];
+                b[count].f8 = D_L39_00352940.c[i];
+                b[count].f4 = D_L39_00352940.b[i];
             } else {
-                b[n].f8 = D_L39_00352940.a[i][1];
-                b[n].f4 = D_L39_00352940.a[i][0] - D_L39_00352940.d[i];
+                b[count].f8 = D_L39_00352940.a[i][1];
+                b[count].f4 = D_L39_00352940.a[i][0] - D_L39_00352940.d[i];
             }
-            b[n].f10 = i;
-            b[n].f14 = *(s32 *)(D_L39_0024CE20[i] + 0x2548);
-            b[n].fC = b[n].f4 - b[n].f8;
-            n++;
+            b[count].f10 = i;
+            b[count].f14 = *(s32 *)(D_L39_0024CE20[i] + 0x2548);
+            b[count].fC = b[count].f4 - b[count].f8;
+            count++;
         }
         a[i].f14 = 0;
         a[i].f10 = -1;
     }
-    cnt = n;
-    n = 0;
+    player_count = count;
+    count = 0;
     for (i = 0; i < 8; i++) {
-        for (j = 0; j < cnt; j++) {
+        for (j = 0; j < player_count; j++) {
             if (b[j].f14 == i) {
-                B_005DF510 *q;
-                if (a[n].f14 == 0) {
-                    a[n].f0 = (void *)func_L39_0066C7D8(i);
-                    a[n].f14 = &b[j];
-                    a[n].f8 = b[j].f8;
-                    a[n].f4 = b[j].f4;
-                    a[n].fC = b[j].fC;
-                    a[n].f10 = i;
+                PlayerRow *entry;
+                if (a[count].f14 == 0) {
+                    a[count].f0 = (void *)func_L39_0066C7D8(i);
+                    a[count].f14 = &b[j];
+                    a[count].f8 = b[j].f8;
+                    a[count].f4 = b[j].f4;
+                    a[count].fC = b[j].fC;
+                    a[count].f10 = i;
                 } else {
-                    q = a[n].f14;
-                    a[n].f8 += b[j].f8;
-                    a[n].f4 += b[j].f4;
-                    if (q->fC < b[j].fC) {
-                        b[j].f18 = q;
-                        a[n].f14 = &b[j];
+                    entry = a[count].f14;
+                    a[count].f8 += b[j].f8;
+                    a[count].f4 += b[j].f4;
+                    if (entry->fC < b[j].fC) {
+                        b[j].f18 = entry;
+                        a[count].f14 = &b[j];
                     } else {
-                        for (; q->f18 != 0 && q->f18->fC >= b[j].fC; q = q->f18) ;
-                        b[j].f18 = q->f18;
-                        q->f18 = &b[j];
+                        for (; entry->f18 != 0 && entry->f18->fC >= b[j].fC; entry = entry->f18) ;
+                        b[j].f18 = entry->f18;
+                        entry->f18 = &b[j];
                     }
                 }
             }
         }
-        if (a[n].f14 != 0) {
-            n++;
+        if (a[count].f14 != 0) {
+            count++;
         }
     }
-    for (i = 1; i < n; i++) {
-        A_005DF510 t = a[i];
+    for (i = 1; i < count; i++) {
+        TeamRow t = a[i];
         k = i;
         while (k > 0 && (a[k - 1].f4 < t.f4 || (a[k - 1].f4 == t.f4 && t.f8 < a[k - 1].f8))) {
             a[k] = a[k - 1];
@@ -190,7 +195,7 @@ s32 func_L39_005DF510(A_005DF510 *a, B_005DF510 *b) {
             a[k] = t;
         }
     }
-    return n;
+    return count;
 }
 /* localdecomp:end func_L39_005DF510 */
 
@@ -227,51 +232,54 @@ extern s32 func_L39_0066C788(s32);
 extern s32 func_00120048(char *, char *, ...);
 extern s32 func_001321C8(f32);
 
+/* Update callback of the multiplayer scoreboard: runs its visibility timer, shows the respawn
+   countdown or prompt, then fills the team and player rows, highlighting the viewing player's
+   own row in green. */
 void func_L39_005DF8F8(void) {
     Buf_005DF8F8 buf;
-    A_005DF510 arr[8];
-    B_005DF510 scratch[8];
-    s32 pl;
-    s32 mode = 0;
-    u8 *g;
-    s32 n;
-    s32 cnt = 0;
+    TeamRow teams[8];
+    PlayerRow players[8];
+    s32 context;
+    s32 screen_state = 0;
+    u8 *hero;
+    s32 row;
+    s32 team_count = 0;
     s32 i = 0;
-    f32 y;
-    f32 sub;
-    f32 z;
-    f32 dy;
-    B_005DF510 *node = 0;
+    f32 row_y;
+    f32 name_offset;
+    f32 text_y;
+    f32 row_height;
+    PlayerRow *player_row = 0;
 
-    pl = func_L01_00517688();
-    if (D_001D8208_sda[pl] != 0) {
-        D_001D8208_sda[pl]--;
+    context = func_L01_00517688();
+    if (D_001D8208_sda[context] != 0) {
+        D_001D8208_sda[context]--;
     } else {
         func_L39_005DEDD8();
-        D_001D8218_sda[pl] = 1;
+        D_001D8218_sda[context] = 1;
     }
-    if (D_001D8218_sda[pl] != 0) {
+    if (D_001D8218_sda[context] != 0) {
         return;
     }
-    mode = func_L39_00610490((void *)func_L39_005E0310(pl));
-    if (mode != 1) {
+    screen_state = func_L39_00610490((void *)func_L39_005E0310(context));
+    if (screen_state != 1) {
         return;
     }
-    g = func_L39_0061BF38(pl);
+    hero = func_L39_0061BF38(context);
     if (D_L39_00241640 != 0) {
         s32 t = *(s32 *)(D_L39_00241640 + 0x180);
         if (t == 2) {
             func_L01_00516FD8(0x60006, func_00381FF0(0x1336));
             func_L01_00516FD8(0x60007, func_00381FF0(0x1337));
-        } else if (t == mode) {
+        } else if (t == screen_state) {
             func_L01_00516FD8(0x60006, func_00381FF0(0x1B73));
             func_L01_00516FD8(0x60007, func_00381FF0(0x1B74));
         }
     }
-    if (D_L39_0024C4E0[pl] != 0) {
+    if (D_L39_0024C4E0[context] != 0) {
         u32 x;
         {
-            u8 *q = g + 0x19E4;
+            u8 *q = hero + 0x19E4;
             s32 k, m, ii, nn;
             u8 *d;
             if (*q == 0) {
@@ -293,7 +301,7 @@ void func_L39_005DF8F8(void) {
             u16 v;
             ((Fn3_005DF8F8)func_L01_00516AA0)(0x60038, 1, 1);
             {
-                u8 *q = g + 0x31C;
+                u8 *q = hero + 0x31C;
                 s32 k, m, ii, nn;
                 u32 a, b;
                 u8 *d;
@@ -321,7 +329,7 @@ void func_L39_005DF8F8(void) {
                 s32 r;
                 char *out;
                 {
-                    u8 *q = g + 0x31C;
+                    u8 *q = hero + 0x31C;
                     s32 k, m, ii, nn;
                     u32 a, b;
                     u8 *d;
@@ -342,7 +350,7 @@ void func_L39_005DF8F8(void) {
                         v = buf.h[2];
                     }
                 }
-                out = D_L39_002B59B0[pl];
+                out = D_L39_002B59B0[context];
                 r = func_001321C8((f32)(s16)v / 50.0f);
                 func_00120048(out, D_L39_00243930, r, func_00381FF0(0x12BD));
                 func_L01_00516FD8(0x60038, (s32)out);
@@ -356,66 +364,66 @@ void func_L39_005DF8F8(void) {
     }
 
     func_L01_00516470(0x60005, 0.28f, 0.25f);
-    y = 0.06f;
-    n = 0;
+    row_y = 0.06f;
+    row = 0;
     func_L01_00516470(0x60006, 0.62f, 0.25f);
-    sub = 0.0f;
+    name_offset = 0.0f;
     func_L01_00516470(0x60007, 0.83f, 0.25f);
     ((Fn3_005DF8F8)func_L01_00516AA0)(0x60005, 1, 1);
     ((Fn3_005DF8F8)func_L01_00516AA0)(0x60006, 1, 1);
     ((Fn3_005DF8F8)func_L01_00516AA0)(0x60007, 1, 1);
-    cnt = func_L39_005DF510(arr, scratch);
+    team_count = func_L39_005DF510(teams, players);
     if (((s8 *)D_L39_00241640)[0x19D] != 0) {
-        sub = 0.13f;
+        name_offset = 0.13f;
     }
-    for (i = 0; i < cnt; i++) {
-        node = arr[i].f14;
+    for (i = 0; i < team_count; i++) {
+        player_row = teams[i].f14;
         if (((s8 *)D_L39_00241640)[0x19D] != 0) {
-            s32 a = 0x60008 + n;
-            s32 b = 0x60018 + n;
-            func_00120048(D_L39_002B5AB0[n], D_001D8228_sda, arr[i].f4);
-            z = y + 0.25f;
-            func_00120048(D_L39_002B5B50[n], D_001D8228_sda, arr[i].f8);
-            func_L01_00516FD8(a, (s32)arr[i].f0);
-            func_L01_00516FD8(b, (s32)D_L39_002B5AB0[n]);
-            func_L01_00516FD8(0x60028 + n, (s32)D_L39_002B5B50[n]);
+            s32 a = 0x60008 + row;
+            s32 b = 0x60018 + row;
+            func_00120048(D_L39_002B5AB0[row], D_001D8228_sda, teams[i].f4);
+            text_y = row_y + 0.25f;
+            func_00120048(D_L39_002B5B50[row], D_001D8228_sda, teams[i].f8);
+            func_L01_00516FD8(a, (s32)teams[i].f0);
+            func_L01_00516FD8(b, (s32)D_L39_002B5AB0[row]);
+            func_L01_00516FD8(0x60028 + row, (s32)D_L39_002B5B50[row]);
             ((Fn3_005DF8F8)func_L01_00516AA0)(a, 0x200, 1);
             ((Fn3_005DF8F8)func_L01_00516AA0)(a, 0x400, 0);
-            func_L01_00516470(a, 0.28f - sub, z);
-            func_L01_00516470(b, 0.62f, z);
-            func_L01_00516470(0x60028 + n, 0.83f, z);
+            func_L01_00516470(a, 0.28f - name_offset, text_y);
+            func_L01_00516470(b, 0.62f, text_y);
+            func_L01_00516470(0x60028 + row, 0.83f, text_y);
             ((Fn3_005DF8F8)func_L01_00516AA0)(a, 1, 1);
             ((Fn3_005DF8F8)func_L01_00516AA0)(b, 1, 1);
-            ((Fn3_005DF8F8)func_L01_00516AA0)(0x60028 + n, 1, 1);
+            ((Fn3_005DF8F8)func_L01_00516AA0)(0x60028 + row, 1, 1);
             {
-                s32 col = func_L39_0066C788(arr[i].f10);
-                func_L01_005170B8(a, col);
-                func_L01_005170B8(b, col);
-                func_L01_005170B8(0x60028 + n, col);
+                s32 colour = func_L39_0066C788(teams[i].f10);
+                func_L01_005170B8(a, colour);
+                func_L01_005170B8(b, colour);
+                func_L01_005170B8(0x60028 + row, colour);
             }
-            dy = 0.04f;
-            y += dy;
-            n++;
+            row_height = 0.04f;
+            row_y += row_height;
+            row++;
         }
-        for (; node != 0; node = node->f18) {
-            s32 a = 0x60008 + n;
-            s32 b = 0x60018 + n;
-            s32 c = 0x60028 + n;
-            func_00120048(D_L39_002B5AB0[n], D_L39_00243938, node->f4);
-            z = y + 0.25f;
-            func_00120048(D_L39_002B5AB0[n + 16], D_L39_00243938, node->f8);
-            func_L01_00516FD8(a, (s32)node->f0);
-            func_L01_00516FD8(b, (s32)D_L39_002B5AB0[n]);
-            func_L01_00516FD8(c, (s32)D_L39_002B5AB0[n + 16]);
-            func_L01_00516470(a, 0.28f, z);
-            func_L01_00516470(b, 0.62f, z);
-            func_L01_00516470(c, 0.83f, z);
+        for (; player_row != 0; player_row = player_row->f18) {
+            s32 a = 0x60008 + row;
+            s32 b = 0x60018 + row;
+            s32 c = 0x60028 + row;
+            func_00120048(D_L39_002B5AB0[row], D_L39_00243938, player_row->f4);
+            text_y = row_y + 0.25f;
+            func_00120048(D_L39_002B5AB0[row + 16], D_L39_00243938, player_row->f8);
+            func_L01_00516FD8(a, (s32)player_row->f0);
+            func_L01_00516FD8(b, (s32)D_L39_002B5AB0[row]);
+            func_L01_00516FD8(c, (s32)D_L39_002B5AB0[row + 16]);
+            func_L01_00516470(a, 0.28f, text_y);
+            func_L01_00516470(b, 0.62f, text_y);
+            func_L01_00516470(c, 0.83f, text_y);
             ((Fn3_005DF8F8)func_L01_00516AA0)(a, 0x200, 1);
             ((Fn3_005DF8F8)func_L01_00516AA0)(a, 0x400, 1);
             ((Fn3_005DF8F8)func_L01_00516AA0)(a, 1, 1);
             ((Fn3_005DF8F8)func_L01_00516AA0)(b, 1, 1);
             ((Fn3_005DF8F8)func_L01_00516AA0)(c, 1, 1);
-            if (node->f10 == *(s32 *)(g + 0x2544)) {
+            if (player_row->f10 == *(s32 *)(hero + 0x2544)) {
                 func_L01_005170B8(a, 0x8000FF00);
                 func_L01_005170B8(b, 0x8000FF00);
                 func_L01_005170B8(c, 0x8000FF00);
@@ -424,12 +432,12 @@ void func_L39_005DF8F8(void) {
                 func_L01_005170B8(b, 0x8066CCFF);
                 func_L01_005170B8(c, 0x8066CCFF);
             }
-            dy = 0.04f;
-            y += dy;
-            n++;
+            row_height = 0.04f;
+            row_y += row_height;
+            row++;
         }
     }
-    for (i = n; i < 16; i++) {
+    for (i = row; i < 16; i++) {
         ((Fn3_005DF8F8)func_L01_00516AA0)(0x60008 + i, 1, 0);
         ((Fn3_005DF8F8)func_L01_00516AA0)(0x60018 + i, 1, 0);
         ((Fn3_005DF8F8)func_L01_00516AA0)(0x60028 + i, 1, 0);

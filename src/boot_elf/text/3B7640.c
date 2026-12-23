@@ -76,32 +76,33 @@ __asm__(".extern D_001D8A18_003B7640, 4");
 extern s32 D_001D8A18_003B7640;
 extern s32 func_003823D0();
 extern s32 func_003B9650(s32, s32, s32, s32, s32, s32, s32, s32, f32, s32, s32, s32, s32, s32, s32);
+/* Builds the save screen's frame with the title for its mode and two footer texts. */
 void func_003B7640(void) {
-    s32 a = 0;
-    s32 b = 0;
-    s32 c = 0;
+    s32 title_text_id = 0;
+    s32 left_text_id = 0;
+    s32 right_text_id = 0;
     switch (D_001D8A18_003B7640) {
     case 0:
-        a = 0x143;
-        b = 0x124;
-        c = 0x100;
+        title_text_id = 0x143;
+        left_text_id = 0x124;
+        right_text_id = 0x100;
         break;
     case 1:
-        a = 0x144;
-        b = 0x124;
-        c = 0x100;
+        title_text_id = 0x144;
+        left_text_id = 0x124;
+        right_text_id = 0x100;
         break;
     case 2:
-        a = 0x14E;
-        b = 0x124;
-        c = 0x100;
+        title_text_id = 0x14E;
+        left_text_id = 0x124;
+        right_text_id = 0x100;
         break;
     case 3:
-        a = 0x1750;
-        b = 0x124;
-        c = 0x100;
+        title_text_id = 0x1750;
+        left_text_id = 0x124;
+        right_text_id = 0x100;
         break;
     }
-    func_003B9650(0x10, 0xD000B, 0xD0002, 0xD0003, 0xD0004, 0xD0000, 0xD0001, 0xD0005, 8.7f, 0xD0008, func_003823D0(a), 0xD0006, b, 0xD0007, c);
+    func_003B9650(0x10, 0xD000B, 0xD0002, 0xD0003, 0xD0004, 0xD0000, 0xD0001, 0xD0005, 8.7f, 0xD0008, func_003823D0(title_text_id), 0xD0006, left_text_id, 0xD0007, right_text_id);
 }
 /* localdecomp:end func_003B7640 */

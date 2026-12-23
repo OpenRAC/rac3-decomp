@@ -10,18 +10,18 @@ extern E_004AD678 D_L01_0023B2E0[];
 /* localdecomp:start func_L01_004B1160 */
 extern int func_0011F1E0(int *dma, int flag);
 /* from rac2-decomp's func_002EEE50 */
-int func_L01_004B1160(int tag, unsigned int index, int start, int count)
+int func_L01_004B1160(int source, unsigned int slot, int first, int count)
 {
-    int request[4];
-    if (index >= 64 || D_L01_0023B2E0[index].count == 0)
+    int transfer[4];
+    if (slot >= 64 || D_L01_0023B2E0[slot].count == 0)
         return -3;
-    if (D_L01_0023B2E0[index].count < start + count)
+    if (D_L01_0023B2E0[slot].count < first + count)
         return -1;
-    request[0] = tag;
-    request[1] = (int)(D_L01_0023B2E0[index].base + start * 16);
-    request[2] = count * 16;
-    request[3] = 0;
-    func_0011F1E0(request, 1);
+    transfer[0] = source;
+    transfer[1] = (int)(D_L01_0023B2E0[slot].base + first * 16);
+    transfer[2] = count * 16;
+    transfer[3] = 0;
+    func_0011F1E0(transfer, 1);
     return 0;
 }
 /* localdecomp:end func_L01_004B1160 */
@@ -30,30 +30,33 @@ int func_L01_004B1160(int tag, unsigned int index, int start, int count)
 extern s32 D_001D4B08;
 extern s32 func_L01_004B12F0(u32);
 extern s32 func_00122810(void *, s32, s32, u8 **, s32, u8 *, s32, s32, s32);
-s32 func_L01_004B11E0(u8 *buf, u32 idx, s32 start, s32 n, s32 arg) {
-    u8 *dst;
-    s32 c;
-    s32 sz;
-    if (n == -1) {
-        n = func_L01_004B12F0(idx);
+/* Reads `count` quadwords (the whole slot if -1) from IOP stash slot `slot`, starting at
+   quadword `first`, into `dest`, in pieces of at most 0xFFFF. Returns 0, -3 for a bad slot or -1
+   for a range past its end. */
+s32 func_L01_004B11E0(u8 *dest, u32 slot, s32 first, s32 count, s32 rpc_mode) {
+    u8 *address;
+    s32 chunk;
+    s32 bytes;
+    if (count == -1) {
+        count = func_L01_004B12F0(slot);
     }
-    if (idx >= 64 || D_L01_0023B2E0[idx].count == 0) {
+    if (slot >= 64 || D_L01_0023B2E0[slot].count == 0) {
         return -3;
     }
-    if (D_L01_0023B2E0[idx].count < start + n) {
+    if (D_L01_0023B2E0[slot].count < first + count) {
         return -1;
     }
-    dst = D_L01_0023B2E0[idx].base + start * 16;
-    while (n != 0) {
-        c = n;
-        if (c > 0xFFFF) {
-            c = 0xFFFF;
+    address = D_L01_0023B2E0[slot].base + first * 16;
+    while (count != 0) {
+        chunk = count;
+        if (chunk > 0xFFFF) {
+            chunk = 0xFFFF;
         }
-        sz = c * 16;
-        func_00122810(&D_001D4B08, 1, arg, &dst, 16, buf, sz, 0, 0);
-        n -= c;
-        buf += sz;
-        dst += sz;
+        bytes = chunk * 16;
+        func_00122810(&D_001D4B08, 1, rpc_mode, &address, 16, dest, bytes, 0, 0);
+        count -= chunk;
+        dest += bytes;
+        address += bytes;
     }
     return 0;
 }

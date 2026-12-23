@@ -7,16 +7,19 @@ extern s32 func_L01_0051CB00(void *arg0, f32 *arg1, f32 *arg2, f32 *arg3, f32 *a
 
 extern s32 D_L01_001DC240_0051CB00;
 extern V16_003E6F50 D_L01_001DC110;
-s32 func_L01_0051CB00(void *arg0, f32 *arg1, f32 *arg2, f32 *arg3, f32 *arg4) {
-    V16_003E6F50 v;
-    f32 out[4];
-    if ((*(s32 (**)(void *, s32))((u8 *)(*(void **)((u8 *)arg0 + 8)) + 0x10))(arg0, D_L01_001DC240_0051CB00) != 0) {
-        v = D_L01_001DC110;
-        (*(s32 (**)(void *, void *, f32 *, s32))((u8 *)(*(void **)((u8 *)arg0 + 8)) + 0x20))(arg0, &v, out, 1);
-        *arg1 = out[0];
-        *arg2 = out[1];
-        *arg3 = out[2];
-        *arg4 = out[3];
+/* Computes the element's bounds with D_L01_001DC110 as the parent rectangle and writes left,
+   top, right and bottom to the four outputs if it is an element of type D_L01_001DC240. Returns
+   1 then, else 0. */
+s32 func_L01_0051CB00(void *element, f32 *left_out, f32 *top_out, f32 *right_out, f32 *bottom_out) {
+    V16_003E6F50 parent_rect;
+    f32 rect[4];
+    if ((*(s32 (**)(void *, s32))((u8 *)(*(void **)((u8 *)element + 8)) + 0x10))(element, D_L01_001DC240_0051CB00) != 0) {
+        parent_rect = D_L01_001DC110;
+        (*(s32 (**)(void *, void *, f32 *, s32))((u8 *)(*(void **)((u8 *)element + 8)) + 0x20))(element, &parent_rect, rect, 1);
+        *left_out = rect[0];
+        *top_out = rect[1];
+        *right_out = rect[2];
+        *bottom_out = rect[3];
         return 1;
     }
     return 0;

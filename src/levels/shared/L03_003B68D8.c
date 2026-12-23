@@ -3,15 +3,15 @@
 
 /* localdecomp:start func_L03_003B68D8 */
 typedef struct {
-    vu0_v4 v0;
-    vu0_v4 v10;
-    f32 f20;
-    f32 f24;
-    s32 w28;
+    vu0_v4 end;
+    vu0_v4 start;
+    f32 speed;
+    f32 progress;
+    s32 ring;
     u8 pad2C[4];
-    s32 w30;
+    s32 joint;
     u8 pad34[0x48 - 0x34];
-    f32 f48;
+    f32 sink;
 } V_003B68D8;
 
 extern void func_003C2F58(s32, s32, void *);
@@ -50,94 +50,97 @@ extern f32 D_L03_001DEA5C;
 __asm__(".extern D_L03_001DEA60, 4");
 extern f32 D_L03_001DEA60;
 
-void func_L03_003B68D8(u8 *o) {
-    V_003B68D8 *v;
+/* Update of a ring blocker (class 0x1C06): rises into its lane, travels along it oriented to the
+   ring, then sinks and is removed at the end. */
+void func_L03_003B68D8(u8 *moby) {
+    V_003B68D8 *vars;
     vu0_v4 a;
     vu0_v4 b;
     vu0_v4 c;
     vu0_v4 d;
     vu0_v4 t;
-    vu0_v4 m[3];
+    vu0_v4 basis[3];
     u8 *p;
 
-    v = *(V_003B68D8 **)(o + 0x68);
-    switch (o[0x20]) {
+    vars = *(V_003B68D8 **)(moby + 0x68);
+    switch (moby[0x20]) {
+    /* Rising. */
     case 5:
-        func_L03_003B7458(o);
-        *(vu0_q *)&a = *(vu0_q *)(o + 0xE0);
+        func_L03_003B7458(moby);
+        *(vu0_q *)&a = *(vu0_q *)(moby + 0xE0);
         func_0038CF68(&a, &a, -D_L03_001DEA54);
-        vec_add_ba(o + 0x10, &a, o + 0x10);
-        *(vu0_q *)&b = *(vu0_q *)(o + 0xE0);
-        v->f48 += D_L03_001DEA5C;
-        func_0038CF68(&b, &b, v->f48);
-        vec_add_ba(o + 0x10, &b, o + 0x10);
-        if (*(u16 *)(o + 0x96) >= D_L03_001DEA58) {
-            v->f48 = 0.0f;
-            func_L01_004450F0(o, 0, -1);
+        vec_add_ba(moby + 0x10, &a, moby + 0x10);
+        *(vu0_q *)&b = *(vu0_q *)(moby + 0xE0);
+        vars->sink += D_L03_001DEA5C;
+        func_0038CF68(&b, &b, vars->sink);
+        vec_add_ba(moby + 0x10, &b, moby + 0x10);
+        if (*(u16 *)(moby + 0x96) >= D_L03_001DEA58) {
+            vars->sink = 0.0f;
+            func_L01_004450F0(moby, 0, -1);
         }
-        func_L01_00404808(func_L03_003B6F98, o);
+        func_L01_00404808(func_L03_003B6F98, moby);
         break;
     case 0:
-        func_003C2F58(v->w28, v->w30, &v->v10);
-        func_003C2F58(v->w28, v->w30 + 0x20, v);
-        v->f24 += v->f20;
-        func_003C2F58(v->w28, 0x40, &t);
-        vec_sub_ab(&b, &t, &v->v10);
+        func_003C2F58(vars->ring, vars->joint, &vars->start);
+        func_003C2F58(vars->ring, vars->joint + 0x20, vars);
+        vars->progress += vars->speed;
+        func_003C2F58(vars->ring, 0x40, &t);
+        vec_sub_ab(&b, &t, &vars->start);
         func_0038CF68(&b, &b, D_L03_001DEA4C);
-        vec_sub_ab(&a, v, &v->v10);
+        vec_sub_ab(&a, vars, &vars->start);
         func_0038CF68(&c, &a, D_L03_001DEA48);
-        func_0038CF68(&a, &a, v->f24);
-        vec_add_ba(o + 0x10, &v->v10, &a);
+        func_0038CF68(&a, &a, vars->progress);
+        vec_add_ba(moby + 0x10, &vars->start, &a);
         func_0038CE90(&d, &b, &c);
         func_0038CF68(&d, &d, D_L03_001DEA50);
         func_0038CE68(&b, &c);
         func_0038CE68(&c, &d);
         func_0038CE68(&d, &b);
-        *(vu0_q *)&m[D_L03_001DEA3C] = *(vu0_q *)&c;
-        *(vu0_q *)&m[D_L03_001DEA40] = *(vu0_q *)&b;
-        *(vu0_q *)&m[D_L03_001DEA44] = *(vu0_q *)&d;
-        func_003C48A8(m, o + 0xF0);
-        *(f32 *)(o + 0xF0) = func_0038DAB8(*(f32 *)(o + 0xF0), 1.5707964f);
-        func_0038D308(o + 0xC0, o + 0xF0);
-        if (func_0038CF38(o + 0x10, v) <= v->f20 * 0.88f) {
-            func_L01_004450F0(o, 6, -1);
+        *(vu0_q *)&basis[D_L03_001DEA3C] = *(vu0_q *)&c;
+        *(vu0_q *)&basis[D_L03_001DEA40] = *(vu0_q *)&b;
+        *(vu0_q *)&basis[D_L03_001DEA44] = *(vu0_q *)&d;
+        func_003C48A8(basis, moby + 0xF0);
+        *(f32 *)(moby + 0xF0) = func_0038DAB8(*(f32 *)(moby + 0xF0), 1.5707964f);
+        func_0038D308(moby + 0xC0, moby + 0xF0);
+        if (func_0038CF38(moby + 0x10, vars) <= vars->speed * 0.88f) {
+            func_L01_004450F0(moby, 6, -1);
         }
-        o[0xA8] = 0xFF;
-        func_L01_00404808(func_L03_003B6F98, o);
+        moby[0xA8] = 0xFF;
+        func_L01_00404808(func_L03_003B6F98, moby);
         break;
     case 1:
-        if (func_L01_004561B8(o) != 0) {
-            *(s32 *)(o + 0x98) = 0;
+        if (func_L01_004561B8(moby) != 0) {
+            *(s32 *)(moby + 0x98) = 0;
         }
-        func_L01_00404808(func_L03_003B6F98, o);
+        func_L01_00404808(func_L03_003B6F98, moby);
         break;
     case 4:
-        o[0x31] = 1;
-        *(u16 *)(o + 0x34) &= 0xFFFE;
-        func_L01_004450F0(o, 0, -1);
+        moby[0x31] = 1;
+        *(u16 *)(moby + 0x34) &= 0xFFFE;
+        func_L01_004450F0(moby, 0, -1);
         break;
     case 2:
-        p = *(u8 **)(o + 0xB8);
+        p = *(u8 **)(moby + 0xB8);
         if (p != 0 && *(s16 *)(p + 0xAA) == 0x1AE0) {
             func_L03_003ADB38(p);
         }
-        func_003C2880(o);
+        func_003C2880(moby);
         return;
     case 6:
-        func_L03_003B7458(o);
-        *(vu0_q *)&a = *(vu0_q *)(o + 0xE0);
-        v->f48 -= D_L03_001DEA60;
-        func_0038CF68(&a, &a, v->f48);
-        vec_add_ba(o + 0x10, &a, v);
-        if (*(u16 *)(o + 0x96) >= D_L03_001DEA58) {
-            v->f48 = 0.0f;
-            func_003C2880(o);
+        func_L03_003B7458(moby);
+        *(vu0_q *)&a = *(vu0_q *)(moby + 0xE0);
+        vars->sink -= D_L03_001DEA60;
+        func_0038CF68(&a, &a, vars->sink);
+        vec_add_ba(moby + 0x10, &a, vars);
+        if (*(u16 *)(moby + 0x96) >= D_L03_001DEA58) {
+            vars->sink = 0.0f;
+            func_003C2880(moby);
             return;
         }
-        func_L01_00404808(func_L03_003B6F98, o);
+        func_L01_00404808(func_L03_003B6F98, moby);
         break;
     }
-    *(u16 *)(o + 0x96) += 1;
+    *(u16 *)(moby + 0x96) += 1;
 }
 /* localdecomp:end func_L03_003B68D8 */
 
@@ -199,38 +202,40 @@ extern f32 D_L03_001DEA64_003B6CB8;
 __asm__(".extern D_L03_001DEA38_003B6CB8, 4");
 extern s32 D_L03_001DEA38_003B6CB8;
 
-S_3B6CB8m_003B6CB8 *func_L03_003B6CB8(S_3B6CB8m_003B6CB8 *a0, s32 a1, f32 f)
+/* Spawns a ring blocker (class 0x1C06) on a lane with the given speed, starting in the rising
+   state, and creates the shared particle emitter on first use. */
+S_3B6CB8m_003B6CB8 *func_L03_003B6CB8(S_3B6CB8m_003B6CB8 *owner, s32 joint, f32 speed)
 {
-    S_3B6CB8m_003B6CB8 *m = func_003C24B0(0x1C06, 0x80);
-    if (m != 0) {
-        S_3B6CB8v_003B6CB8 *v;
-        S_3B6CB8p_003B6CB8 *p;
-        m->b30 = 0xFF;
-        m->b31 = 1;
-        m->b20 = 5;
-        v = m->vars;
-        m->h32 = 0x40;
-        m->pB8 = a0;
-        m->h96 = 0;
-        v->f20 = f * 0.020000001f;
-        v->f38 = D_L03_001DEA68_003B6CB8;
-        v->f3C = D_L03_001DEA64_003B6CB8;
-        v->w24 = 0;
-        v->w30 = a1;
-        v->w34 = 0;
-        v->w48 = 0;
-        p = a0->vars;
-        func_003C2F58((s32)p->owner, a1, &v->pos);
-        func_003C2F58((s32)p->owner, a1 + 0x20, v);
-        v->f44 = p->owner->fF0;
-        v->p28 = p->owner;
-        m->pos = v->pos;
+    S_3B6CB8m_003B6CB8 *blocker = func_003C24B0(0x1C06, 0x80);
+    if (blocker != 0) {
+        S_3B6CB8v_003B6CB8 *vars;
+        S_3B6CB8p_003B6CB8 *owner_vars;
+        blocker->b30 = 0xFF;
+        blocker->b31 = 1;
+        blocker->b20 = 5;
+        vars = blocker->vars;
+        blocker->h32 = 0x40;
+        blocker->pB8 = owner;
+        blocker->h96 = 0;
+        vars->f20 = speed * 0.020000001f;
+        vars->f38 = D_L03_001DEA68_003B6CB8;
+        vars->f3C = D_L03_001DEA64_003B6CB8;
+        vars->w24 = 0;
+        vars->w30 = joint;
+        vars->w34 = 0;
+        vars->w48 = 0;
+        owner_vars = owner->vars;
+        func_003C2F58((s32)owner_vars->owner, joint, &vars->pos);
+        func_003C2F58((s32)owner_vars->owner, joint + 0x20, vars);
+        vars->f44 = owner_vars->owner->fF0;
+        vars->p28 = owner_vars->owner;
+        blocker->pos = vars->pos;
     }
     if (D_L03_001DEA38_003B6CB8 == 0) {
         D_L03_001DEA38_003B6CB8 = 1;
         func_L03_0034B218_003B6CB8((u8 *)&D_L03_001E1DE8_003B6CB8, 0x19, 0x11, 2.1f, 0, func_L03_003B7190_003B6CB8);
     }
-    return m;
+    return blocker;
 }
 /* localdecomp:end func_L03_003B6CB8 */
 
@@ -259,47 +264,49 @@ extern vu0_v4 D_L03_001D7C90[];
 __asm__(".extern D_L03_001DEA70, 4");
 extern f32 D_L03_001DEA70;
 
-void func_L03_003B6DF8(u8 *a0, s32 a1, s32 c, s32 a3, f32 size, f32 off, f32 rot) {
-    S_003B6DF8 s;
-    vu0_v4 m[4];
-    vu0_v4 t;
-    vu0_v4 d;
-    vu0_v4 r[3];
+/* Draws a textured square of the given size in the moby's frame, set back along one axis,
+   shifted along another and rolled by an angle. */
+void func_L03_003B6DF8(u8 *moby, s32 texture, s32 color, s32 a3, f32 size, f32 offset, f32 roll) {
+    S_003B6DF8 quad;
+    vu0_v4 frame[4];
+    vu0_v4 set_back;
+    vu0_v4 tmp;
+    vu0_v4 roll_matrix[3];
     s32 i;
 
-    func_003D93B0(&s, a1, a3, 0x80);
-    s.c[3] = c;
-    s.c[2] = c;
-    s.c[1] = c;
-    s.c[0] = c;
-    s.z0 = 0.0f;
-    s.z1 = 0.0f;
-    s.z2 = 0.0f;
-    s.g0 = 1.0f;
-    s.g1 = 1.0f;
-    s.z3 = 0.0f;
-    s.g2 = 1.0f;
-    s.g3 = 1.0f;
-    *(vu0_q *)&m[3] = *(vu0_q *)(a0 + 0x10);
-    *(vu0_q *)&m[0] = *(vu0_q *)(a0 + 0xD0);
-    *(vu0_q *)&m[1] = *(vu0_q *)(a0 + 0xC0);
-    *(vu0_q *)&m[2] = *(vu0_q *)(a0 + 0xE0);
-    *(vu0_q *)&t = *(vu0_q *)(a0 + 0xE0);
-    func_0038CF68(&t, &t, D_L03_001DEA70);
-    vec_add_ab(&m[3], &t, &m[3]);
-    if (rot != 0.0f) {
-        *(vu0_q *)&d = 0;
-        d.x = rot;
-        func_0038D308(r, &d);
-        func_0038D5F0(m, m, r);
+    func_003D93B0(&quad, texture, a3, 0x80);
+    quad.c[3] = color;
+    quad.c[2] = color;
+    quad.c[1] = color;
+    quad.c[0] = color;
+    quad.z0 = 0.0f;
+    quad.z1 = 0.0f;
+    quad.z2 = 0.0f;
+    quad.g0 = 1.0f;
+    quad.g1 = 1.0f;
+    quad.z3 = 0.0f;
+    quad.g2 = 1.0f;
+    quad.g3 = 1.0f;
+    *(vu0_q *)&frame[3] = *(vu0_q *)(moby + 0x10);
+    *(vu0_q *)&frame[0] = *(vu0_q *)(moby + 0xD0);
+    *(vu0_q *)&frame[1] = *(vu0_q *)(moby + 0xC0);
+    *(vu0_q *)&frame[2] = *(vu0_q *)(moby + 0xE0);
+    *(vu0_q *)&set_back = *(vu0_q *)(moby + 0xE0);
+    func_0038CF68(&set_back, &set_back, D_L03_001DEA70);
+    vec_add_ab(&frame[3], &set_back, &frame[3]);
+    if (roll != 0.0f) {
+        *(vu0_q *)&tmp = 0;
+        tmp.x = roll;
+        func_0038D308(roll_matrix, &tmp);
+        func_0038D5F0(frame, frame, roll_matrix);
     }
-    func_0038CE20(&d, m, off);
-    vec_add_ab(&m[3], &m[3], &d);
+    func_0038CE20(&tmp, frame, offset);
+    vec_add_ab(&frame[3], &frame[3], &tmp);
     for (i = 0; i < 4; i++) {
-        func_0038CE20(&s.v[i], &D_L03_001D7C90[i], size);
-        func_0038D028(&s.v[i], &s.v[i], m);
+        func_0038CE20(&quad.v[i], &D_L03_001D7C90[i], size);
+        func_0038D028(&quad.v[i], &quad.v[i], frame);
     }
-    func_003D2DA0(&s, 0, 1);
+    func_003D2DA0(&quad, 0, 1);
 }
 /* localdecomp:end func_L03_003B6DF8 */
 
@@ -326,58 +333,60 @@ extern s32 D_L03_001DEA80;
 __asm__(".extern D_L03_001DEA84, 4");
 extern f32 D_L03_001DEA84;
 
-void func_L03_003B6F98(void *self) {
-    O_003B6F98 *o = (O_003B6F98 *)self;
-    S_003B6F98 *st;
-    f32 ang;
-    u32 a;
-    u32 b;
-    s32 al;
+/* Draw callback of a ring blocker: two counter-rolling quads whose size pulses, fading out while
+   the blocker sinks (state 6). */
+void func_L03_003B6F98(void *moby_ptr) {
+    O_003B6F98 *moby = (O_003B6F98 *)moby_ptr;
+    S_003B6F98 *vars;
+    f32 roll;
+    u32 color_a;
+    u32 color_b;
+    s32 alpha;
     u32 r;
     u32 g;
-    u32 bl;
+    u32 blue;
 
-    st = o->st;
-    if (func_003C4138(&st->f38, st->f3C, D_L03_001DEA6C) == 0.0f) {
-        if (st->f3C == D_L03_001DEA64) {
-            st->f3C = D_L03_001DEA68;
+    vars = moby->st;
+    if (func_003C4138(&vars->f38, vars->f3C, D_L03_001DEA6C) == 0.0f) {
+        if (vars->f3C == D_L03_001DEA64) {
+            vars->f3C = D_L03_001DEA68;
         } else {
-            st->f3C = D_L03_001DEA64;
+            vars->f3C = D_L03_001DEA64;
         }
     }
-    ang = func_0038DAB8(0.0f, st->f34 * 0.017453292f);
-    if (o->b20 == 6) {
-        a = D_L03_001DEA74;
-        b = D_L03_001DEA78;
-        r = a & 0xFF;
-        g = (a >> 8) & 0xFF;
-        bl = (a >> 16) & 0xFF;
-        al = a >> 24;
-        al -= o->h96 * 5;
-        if (al < 0) {
-            al = 0;
+    roll = func_0038DAB8(0.0f, vars->f34 * 0.017453292f);
+    if (moby->b20 == 6) {
+        color_a = D_L03_001DEA74;
+        color_b = D_L03_001DEA78;
+        r = color_a & 0xFF;
+        g = (color_a >> 8) & 0xFF;
+        blue = (color_a >> 16) & 0xFF;
+        alpha = color_a >> 24;
+        alpha -= moby->h96 * 5;
+        if (alpha < 0) {
+            alpha = 0;
         }
-        a = (al << 24) | (bl << 16) | (g << 8) | r;
-        r = b & 0xFF;
-        g = (b >> 8) & 0xFF;
-        bl = (b >> 16) & 0xFF;
-        al = b >> 24;
-        al -= o->h96 * 5;
-        if (al < 0) {
-            al = 0;
+        color_a = (alpha << 24) | (blue << 16) | (g << 8) | r;
+        r = color_b & 0xFF;
+        g = (color_b >> 8) & 0xFF;
+        blue = (color_b >> 16) & 0xFF;
+        alpha = color_b >> 24;
+        alpha -= moby->h96 * 5;
+        if (alpha < 0) {
+            alpha = 0;
         }
-        b = (al << 24) | (bl << 16) | (g << 8) | r;
-        func_L03_003B6DF8((u8 *)o, D_L03_001DEA80, b, 1, st->f38, D_L03_001DEA84, -ang);
-        func_L03_003B6DF8((u8 *)o, D_L03_001DEA7C, a, 1, st->f38, D_L03_001DEA84, ang);
+        color_b = (alpha << 24) | (blue << 16) | (g << 8) | r;
+        func_L03_003B6DF8((u8 *)moby, D_L03_001DEA80, color_b, 1, vars->f38, D_L03_001DEA84, -roll);
+        func_L03_003B6DF8((u8 *)moby, D_L03_001DEA7C, color_a, 1, vars->f38, D_L03_001DEA84, roll);
     } else {
-        func_L03_003B6DF8((u8 *)o, D_L03_001DEA80, D_L03_001DEA78, 1, st->f38, D_L03_001DEA84, -ang);
-        func_L03_003B6DF8((u8 *)o, D_L03_001DEA7C, D_L03_001DEA74, 1, st->f38, D_L03_001DEA84, ang);
+        func_L03_003B6DF8((u8 *)moby, D_L03_001DEA80, D_L03_001DEA78, 1, vars->f38, D_L03_001DEA84, -roll);
+        func_L03_003B6DF8((u8 *)moby, D_L03_001DEA7C, D_L03_001DEA74, 1, vars->f38, D_L03_001DEA84, roll);
     }
-    st->f34 = st->f34 + 1.0f;
-    if (st->f34 > 359.0f) {
-        st->f34 = 0.0f;
-    } else if (st->f34 < 0.0f) {
-        st->f34 = 359.0f;
+    vars->f34 = vars->f34 + 1.0f;
+    if (vars->f34 > 359.0f) {
+        vars->f34 = 0.0f;
+    } else if (vars->f34 < 0.0f) {
+        vars->f34 = 359.0f;
     }
 }
 /* localdecomp:end func_L03_003B6F98 */
@@ -390,54 +399,56 @@ extern f32 func_0038D0B0(f32);
 extern f32 func_L03_0034B148(s32, s32, f32);
 extern f32 func_003C4088(f32, f32, f32);
 
-void func_L03_003B7190(u8 *a0, u8 *a1) {
-    u8 *o;
+/* Particle update for a ring blocker's sparks: places a new particle near the blocker, then each
+   frame fades it and moves it along with the blocker. */
+void func_L03_003B7190(u8 *particle, u8 *source) {
+    u8 *moby;
     s32 n;
     f32 zero;
-    f32 ang;
-    f32 rad;
+    f32 angle;
+    f32 radius;
     u16 e;
     f32 lo;
     f32 hi;
 
-    if (a1 == 0) {
+    if (source == 0) {
         return;
     }
-    o = *(u8 **)a1;
-    n = *(s32 *)(a1 + 4);
-    if (o == 0 || n == 0) {
+    moby = *(u8 **)source;
+    n = *(s32 *)(source + 4);
+    if (moby == 0 || n == 0) {
         return;
     }
-    if ((u8)(o[0x20] + 2) < 2) {
-        *(s16 *)(a0 + 0xA) = 0;
+    if ((u8)(moby[0x20] + 2) < 2) {
+        *(s16 *)(particle + 0xA) = 0;
         return;
     }
-    if (*(u16 *)(a1 + 0xA) & 1) {
+    if (*(u16 *)(source + 0xA) & 1) {
         zero = 0.0f;
-        ang = func_0038DB48(func_003824E0(zero, 6.2831855f));
-        rad = func_003824E0(0.25f, 0.6f);
-        *(vu0_q *)(a0 + 0x10) = *(vu0_q *)(o + 0x10);
-        *(f32 *)(a0 + 0x10) += rad * func_0038D098(ang);
-        *(f32 *)(a0 + 0x14) += rad * func_0038D098(ang);
-        *(f32 *)(a0 + 0x18) += rad * func_0038D0B0(ang);
-        *(f32 *)(a1 + 0x10) = *(f32 *)(o + 0x10);
-        *(f32 *)(a1 + 0x14) = *(f32 *)(o + 0x14);
-        *(f32 *)(a1 + 0x18) = *(f32 *)(o + 0x18);
-        *(s32 *)(a0 + 4) = 0x88880220;
-        *(s32 *)(a0 + 4) = ((s32)((f32)*(s16 *)(a0 + 0xA) * 128.0f / (f32)*(s16 *)(a1 + 8)) << 24) | 0x880220;
-        e = *(u16 *)(a1 + 0xE);
+        angle = func_0038DB48(func_003824E0(zero, 6.2831855f));
+        radius = func_003824E0(0.25f, 0.6f);
+        *(vu0_q *)(particle + 0x10) = *(vu0_q *)(moby + 0x10);
+        *(f32 *)(particle + 0x10) += radius * func_0038D098(angle);
+        *(f32 *)(particle + 0x14) += radius * func_0038D098(angle);
+        *(f32 *)(particle + 0x18) += radius * func_0038D0B0(angle);
+        *(f32 *)(source + 0x10) = *(f32 *)(moby + 0x10);
+        *(f32 *)(source + 0x14) = *(f32 *)(moby + 0x14);
+        *(f32 *)(source + 0x18) = *(f32 *)(moby + 0x18);
+        *(s32 *)(particle + 4) = 0x88880220;
+        *(s32 *)(particle + 4) = ((s32)((f32)*(s16 *)(particle + 0xA) * 128.0f / (f32)*(s16 *)(source + 8)) << 24) | 0x880220;
+        e = *(u16 *)(source + 0xE);
         lo = (f32)(e & 0xFF);
-        hi = lo + (f32)*(s16 *)(a1 + 8) * (f32)(e >> 8) * 0.00390625f;
-        a0[8] = (s32)func_003C4088(lo, hi, func_L03_0034B148(*(s16 *)(a0 + 0xA), *(s16 *)(a1 + 8), zero));
-        *(f32 *)(a0 + 0xC) = 210000.0f;
+        hi = lo + (f32)*(s16 *)(source + 8) * (f32)(e >> 8) * 0.00390625f;
+        particle[8] = (s32)func_003C4088(lo, hi, func_L03_0034B148(*(s16 *)(particle + 0xA), *(s16 *)(source + 8), zero));
+        *(f32 *)(particle + 0xC) = 210000.0f;
     }
-    *(s32 *)(a0 + 4) = (*(s32 *)(a0 + 4) & 0xFFFFFF) | ((s32)((f32)*(s16 *)(a0 + 0xA) * 128.0f / (f32)*(s16 *)(a1 + 8)) << 24);
-    *(f32 *)(a0 + 0x10) += *(f32 *)(o + 0x10) - *(f32 *)(a1 + 0x10);
-    *(f32 *)(a1 + 0x10) = *(f32 *)(o + 0x10);
-    *(f32 *)(a0 + 0x14) += *(f32 *)(o + 0x14) - *(f32 *)(a1 + 0x14);
-    *(f32 *)(a1 + 0x14) = *(f32 *)(o + 0x14);
-    *(f32 *)(a0 + 0x18) += *(f32 *)(o + 0x18) - *(f32 *)(a1 + 0x18);
-    *(f32 *)(a1 + 0x18) = *(f32 *)(o + 0x18);
+    *(s32 *)(particle + 4) = (*(s32 *)(particle + 4) & 0xFFFFFF) | ((s32)((f32)*(s16 *)(particle + 0xA) * 128.0f / (f32)*(s16 *)(source + 8)) << 24);
+    *(f32 *)(particle + 0x10) += *(f32 *)(moby + 0x10) - *(f32 *)(source + 0x10);
+    *(f32 *)(source + 0x10) = *(f32 *)(moby + 0x10);
+    *(f32 *)(particle + 0x14) += *(f32 *)(moby + 0x14) - *(f32 *)(source + 0x14);
+    *(f32 *)(source + 0x14) = *(f32 *)(moby + 0x14);
+    *(f32 *)(particle + 0x18) += *(f32 *)(moby + 0x18) - *(f32 *)(source + 0x18);
+    *(f32 *)(source + 0x18) = *(f32 *)(moby + 0x18);
 }
 /* localdecomp:end func_L03_003B7190 */
 
@@ -462,36 +473,38 @@ extern f32 D_L03_001DEA4C;
 __asm__(".extern D_L03_001DEA50, 4");
 extern f32 D_L03_001DEA50;
 
-void func_L03_003B7458(u8 *a0) {
-    u8 *v;
+/* Advances a ring blocker along its lane and orients it to the ring, using the joints it travels
+   between. */
+void func_L03_003B7458(u8 *moby) {
+    u8 *vars;
     vu0_v4 a;
     vu0_v4 b;
     vu0_v4 c;
     vu0_v4 d;
     vu0_v4 t;
-    vu0_v4 m[3];
+    vu0_v4 basis[3];
 
-    v = *(u8 **)(a0 + 0x68);
-    func_003C2F58(*(s32 *)(v + 0x28), *(s32 *)(v + 0x30), v + 0x10);
-    func_003C2F58(*(s32 *)(v + 0x28), *(s32 *)(v + 0x30) + 0x20, v);
-    *(f32 *)(v + 0x24) += *(f32 *)(v + 0x20);
-    func_003C2F58(*(s32 *)(v + 0x28), 0x40, &t);
-    vec_sub_ab(&b, &t, v + 0x10);
+    vars = *(u8 **)(moby + 0x68);
+    func_003C2F58(*(s32 *)(vars + 0x28), *(s32 *)(vars + 0x30), vars + 0x10);
+    func_003C2F58(*(s32 *)(vars + 0x28), *(s32 *)(vars + 0x30) + 0x20, vars);
+    *(f32 *)(vars + 0x24) += *(f32 *)(vars + 0x20);
+    func_003C2F58(*(s32 *)(vars + 0x28), 0x40, &t);
+    vec_sub_ab(&b, &t, vars + 0x10);
     func_0038CF68(&b, &b, D_L03_001DEA4C);
-    vec_sub_ab(&a, v, v + 0x10);
+    vec_sub_ab(&a, vars, vars + 0x10);
     func_0038CF68(&c, &a, D_L03_001DEA48);
-    func_0038CF68(&a, &a, *(f32 *)(v + 0x24));
-    vec_add_ba(a0 + 0x10, v + 0x10, &a);
+    func_0038CF68(&a, &a, *(f32 *)(vars + 0x24));
+    vec_add_ba(moby + 0x10, vars + 0x10, &a);
     func_0038CE90(&d, &b, &c);
     func_0038CF68(&d, &d, D_L03_001DEA50);
     func_0038CE68(&b, &c);
     func_0038CE68(&c, &d);
     func_0038CE68(&d, &b);
-    *(vu0_q *)&m[D_L03_001DEA3C] = *(vu0_q *)&c;
-    *(vu0_q *)&m[D_L03_001DEA40] = *(vu0_q *)&b;
-    *(vu0_q *)&m[D_L03_001DEA44] = *(vu0_q *)&d;
-    func_003C48A8(m, a0 + 0xF0);
-    *(f32 *)(a0 + 0xF0) = func_0038DAB8(*(f32 *)(a0 + 0xF0), 1.5707964f);
-    func_0038D308(a0 + 0xC0, a0 + 0xF0);
+    *(vu0_q *)&basis[D_L03_001DEA3C] = *(vu0_q *)&c;
+    *(vu0_q *)&basis[D_L03_001DEA40] = *(vu0_q *)&b;
+    *(vu0_q *)&basis[D_L03_001DEA44] = *(vu0_q *)&d;
+    func_003C48A8(basis, moby + 0xF0);
+    *(f32 *)(moby + 0xF0) = func_0038DAB8(*(f32 *)(moby + 0xF0), 1.5707964f);
+    func_0038D308(moby + 0xC0, moby + 0xF0);
 }
 /* localdecomp:end func_L03_003B7458 */

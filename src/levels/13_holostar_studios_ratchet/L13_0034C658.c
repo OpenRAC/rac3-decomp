@@ -15,16 +15,17 @@ __asm__(".extern D_L13_001DF5D8, 16");
 extern M_0034C658 *D_L13_001DF59C;
 __asm__(".extern D_L13_001DF59C, 16");
 
-M_0034C658 *func_L13_0034C658(s32 g) {
-    s16 *q = D_L13_0021C2A0[g];
+/* Walks moby group g and returns the first member of class 0x16BD or 0x1BA0 in state 0x12, or 0. */
+M_0034C658 *func_L13_0034C658(s32 group) {
+    s16 *member = D_L13_0021C2A0[group];
 
-    while ((g & 0xFF) != 0xFF && g <= D_L13_001DF5D8 && q != 0 && (q[-1] >= 0 || q == D_L13_0021C2A0[g])) {
-        M_0034C658 *r = &D_L13_001DF59C[*q & 0x7FFF];
-        if (r == 0) break;
-        if ((r->hAA == 0x16BD || r->hAA == 0x1BA0) && r->b20 == 0x12) {
-            return r;
+    while ((group & 0xFF) != 0xFF && group <= D_L13_001DF5D8 && member != 0 && (member[-1] >= 0 || member == D_L13_0021C2A0[group])) {
+        M_0034C658 *moby = &D_L13_001DF59C[*member & 0x7FFF];
+        if (moby == 0) break;
+        if ((moby->hAA == 0x16BD || moby->hAA == 0x1BA0) && moby->b20 == 0x12) {
+            return moby;
         }
-        q++;
+        member++;
     }
     return 0;
 }
@@ -70,22 +71,24 @@ typedef struct {
 extern f32 func_0038D160(f32, f32);
 extern void func_L01_004450F0(M_34C730 *, s32, s32);
 
-void func_L13_0034C730(M_34C730 *self, V4_34C730 *a, V4_34C730 *b) {
-    V4_34C730 t0 = *a;
-    V4_34C730 t1 = *b;
-    X_34C730 *x = self->f68;
+/* Launches a moby from start towards target: places it at start facing the target, restores its
+   collision, stores both points in its pvars and enters state 0x18. */
+void func_L13_0034C730(M_34C730 *moby, V4_34C730 *start, V4_34C730 *target) {
+    V4_34C730 start_pos = *start;
+    V4_34C730 target_pos = *target;
+    X_34C730 *vars = moby->f68;
 
-    self->s32 = 0x50;
-    x->s198 = 0;
-    x->f30 = x->s34;
-    self->u34 &= 0xFFBE;
-    self->u34 |= self->f24->f44 & 0x1000;
-    self->f98 = self->f24->f10;
-    x->v320 = t1;
-    self->v10 = t0;
-    x->v2F0 = t0;
-    x->f5F = 0;
-    self->fF8 = func_0038D160(t1.x - t0.x, t1.y - t0.y);
-    func_L01_004450F0(self, 0x18, 9);
+    moby->s32 = 0x50;
+    vars->s198 = 0;
+    vars->f30 = vars->s34;
+    moby->u34 &= 0xFFBE;
+    moby->u34 |= moby->f24->f44 & 0x1000;
+    moby->f98 = moby->f24->f10;
+    vars->v320 = target_pos;
+    moby->v10 = start_pos;
+    vars->v2F0 = start_pos;
+    vars->f5F = 0;
+    moby->fF8 = func_0038D160(target_pos.x - start_pos.x, target_pos.y - start_pos.y);
+    func_L01_004450F0(moby, 0x18, 9);
 }
 /* localdecomp:end func_L13_0034C730 */

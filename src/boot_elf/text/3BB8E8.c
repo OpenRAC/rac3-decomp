@@ -42,14 +42,16 @@ extern void func_003A2958();
 /* localdecomp:start func_003BB8E8 */
 extern s32 D_001DA1B0_003BB8E8[];
 extern s32 D_001DA1B4_003BB8E8[];
-s32 func_003BB8E8(s32 arg0) {
+/* Returns the size of the pool buffer at the given address (0x4F000 or 0x12C00), or -1 if it is
+   not one. */
+s32 func_003BB8E8(s32 address) {
     s32 i = 0;
-    s32 c1 = 0x4F000;
+    s32 large_size = 0x4F000;
     s32 *q = D_001DA1B4_003BB8E8;
     s32 *p = D_001DA1B0_003BB8E8;
     do {
         i++;
-        if (p[0] == arg0) return (q[0] & 1) ? c1 : 0x12C00;
+        if (p[0] == address) return (q[0] & 1) ? large_size : 0x12C00;
         q += 2;
         p += 2;
     } while (i < 7);

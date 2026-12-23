@@ -80,81 +80,87 @@ __asm__(".extern D_L01_001E001C_003B64F0, 16");
 extern s32 func_00382468(s32);
 extern s32 func_L01_003FB640(void *, f32, s32, void *);
 
-static __inline__ u8 *MobyFromHandle_003B64F0(s32 h) {
-    return D_L01_001E001C_003B64F0 + ((h & 0x7FFF) << 8);
+/* Returns the moby a group list entry refers to: the low 15 bits are its index. */
+static __inline__ u8 *MobyFromHandle_003B64F0(s32 handle) {
+    return D_L01_001E001C_003B64F0 + ((handle & 0x7FFF) << 8);
 }
 
-u8 *func_L01_003B64F0(u8 *a0, f32 r, f32 radius, s32 *out) {
-    S_003B64F0 *s = (S_003B64F0 *)a0;
-    f32 ratio;
+/* Picks the next spawn point moby, from the first or second set so that the first set's share
+   stays near first_set_share, randomly or in turn. Skips points blocked within clearance.
+   Returns 0 if none is free; out receives -1 for the first set, else the group or single index. */
+u8 *func_L01_003B64F0(u8 *pvars, f32 first_set_share, f32 clearance, s32 *out) {
+    S_003B64F0 *spawner = (S_003B64F0 *)pvars;
+    f32 used_share;
     s32 idx;
     s32 i;
-    u8 *m;
+    u8 *point;
 
-    if (s->used == 0) {
-        ratio = 0.0f;
-    } else if (s->used2 == 0) {
-        ratio = 1.0f;
+    if (spawner->used == 0) {
+        used_share = 0.0f;
+    } else if (spawner->used2 == 0) {
+        used_share = 1.0f;
     } else {
-        ratio = (f32)s->used / (f32)(s->used + s->used2);
+        used_share = (f32)spawner->used / (f32)(spawner->used + spawner->used2);
     }
-    if ((ratio == 0.0f && 0.0f < r) || ratio <= r) {
+    if ((used_share == 0.0f && 0.0f < first_set_share) || used_share <= first_set_share) {
         if (out != 0) {
             *out = -1;
         }
-        if (s->random != 0) {
-            idx = func_00382468(s->count);
+        if (spawner->random != 0) {
+            idx = func_00382468(spawner->count);
         } else {
-            idx = s->used % s->count;
+            idx = spawner->used % spawner->count;
         }
-        for (i = 0; i < s->count; i++) {
+        for (i = 0; i < spawner->count; i++) {
             V4_003B64F0 v;
-            if (idx == s->oneIdx) {
-                m = D_L01_001E001C_003B64F0 + (s->one << 8);
+            if (idx == spawner->oneIdx) {
+                point = D_L01_001E001C_003B64F0 + (spawner->one << 8);
             } else {
-                m = MobyFromHandle_003B64F0(*(u16 *)((u8 *)D_L01_0021DE20[s->group] + (idx << 1)));
+                point = MobyFromHandle_003B64F0(*(u16 *)((u8 *)D_L01_0021DE20[spawner->group] + (idx << 1)));
             }
-            v = ((Mob_003B64F0 *)m)->pos;
-            v.z += radius;
-            if (radius == 0.0f || func_L01_003FB640(&v, radius, 1, 0) == 0) {
-                s->used++;
-                return m;
+            v = ((Mob_003B64F0 *)point)->pos;
+            v.z += clearance;
+            if (clearance == 0.0f || func_L01_003FB640(&v, clearance, 1, 0) == 0) {
+                spawner->used++;
+                return point;
             }
-            idx = (idx + 1) % s->count;
+            idx = (idx + 1) % spawner->count;
         }
     } else {
         if (out != 0) {
             *out = 0;
         }
-        if (s->random != 0) {
-            idx = func_00382468(s->count2);
+        if (spawner->random != 0) {
+            idx = func_00382468(spawner->count2);
         } else {
-            idx = s->used2 % s->count2;
+            idx = spawner->used2 % spawner->count2;
         }
-        m = 0;
-        for (i = 0; i < s->count; i++) {
+        point = 0;
+        for (i = 0; i < spawner->count; i++) {
+            /* The number of attempts is the first set's size, while the index wraps on the
+               second set's. */
             s32 k = idx;
             s32 j;
-            for (j = 0; j < s->nGroups; j++) {
-                if (k < s->sizes[j]) {
-                    m = MobyFromHandle_003B64F0(*(u16 *)((u8 *)D_L01_0021DE20[s->groups[j]] + (k << 1)));
+            for (j = 0; j < spawner->nGroups; j++) {
+                if (k < spawner->sizes[j]) {
+                    point = MobyFromHandle_003B64F0(*(u16 *)((u8 *)D_L01_0021DE20[spawner->groups[j]] + (k << 1)));
                     break;
                 }
-                k -= s->sizes[j];
+                k -= spawner->sizes[j];
             }
-            if (j == s->nGroups) {
-                m = D_L01_001E001C_003B64F0 + (s->singles[k] << 8);
+            if (j == spawner->nGroups) {
+                point = D_L01_001E001C_003B64F0 + (spawner->singles[k] << 8);
                 if (out != 0) {
                     *out = k;
                 }
             } else if (out != 0) {
                 *out = j;
             }
-            if (func_L01_003FB640(m + 0x10, radius, 1, 0) == 0) {
-                s->used2++;
-                return m;
+            if (func_L01_003FB640(point + 0x10, clearance, 1, 0) == 0) {
+                spawner->used2++;
+                return point;
             }
-            idx = (idx + 1) % s->count2;
+            idx = (idx + 1) % spawner->count2;
         }
     }
     return 0;

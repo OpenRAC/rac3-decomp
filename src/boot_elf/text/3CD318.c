@@ -22,10 +22,12 @@ extern s32 D_002DD190[];
 extern u8 D_002DD390[];
 extern s32 D_002DAB00[];
 extern u8 D_002DAEC0[];
-void func_003CD318(s32 key, s32 flag) {
+/* Looks class id key up in the D_00380F00 table and records its update function and data index
+   in the next class slot; flag selects the tables used for classes whose model is not loaded. */
+void func_003CD318(s32 oclass, s32 not_loaded) {
     s32 i = 0;
-    while (D_00380F00[i].k != -1 && D_00380F00[i].k != key) i++;
-    if (flag) {
+    while (D_00380F00[i].k != -1 && D_00380F00[i].k != oclass) i++;
+    if (not_loaded) {
         D_002DD190[D_001DA484] = D_00380F00[i].f4;
         D_002DD390[D_001DA484] = D_00380F00[i].f8 - D_00380F0C;
     } else {

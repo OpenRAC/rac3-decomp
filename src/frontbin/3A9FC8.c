@@ -19,7 +19,7 @@ extern void func_003A9F70(void);
 /* localdecomp:start func_003A9FC8 */
 /* from the NTSC decomp's (OpenRAC games/rac3/ntsc) func_003A4A78 */
 typedef struct { s16 n; u8 p2[4]; s16 bone; u8 p8[8]; } E_003A9FC8;
-typedef struct { s16 n; u8 p2[6]; s16 h8; u8 pA[2]; f32 fC; void *e10; u8 p14[0x10]; s32 f24; } O_003A9FC8;
+typedef struct { s16 vertex_count; u8 p2[6]; s16 h8; u8 pA[2]; f32 fC; void *e10; u8 p14[0x10]; s32 f24; } O_003A9FC8;
 typedef struct { u8 p0[0xB0]; f32 fB0; f32 fB4; } S_003A9FC8;
 __asm__(".extern D_001D8064, 1");
 __asm__(".extern D_001D8060, 4");
@@ -36,64 +36,68 @@ extern void func_0038D028_003A9FC8(void *, void *, void *);
 extern void func_0038CDD0_003A9FC8(void *, void *, void *);
 extern void func_0038CDB8_003A9FC8(void *, void *, void *);
 
-void func_003A9FC8(O_003A9FC8 *a, f32 *ow, f32 *oh, f32 sx, f32 sy, f32 t) {
-    f32 m[16];
-    f32 mn[4];
-    f32 mx[4];
-    f32 v[4];
-    f32 v2[4];
-    u8 *spr;
+/* Measures how large a widget model appears on screen: projects every vertex, posed at animation
+   time `time` with scale (`scale_x`, `scale_y`), and returns the width and height of the
+   bounding box. */
+void func_003A9FC8(O_003A9FC8 *model, f32 *out_width, f32 *out_height, f32 scale_x, f32 scale_y, f32 time) {
+    f32 projection[16];
+    f32 box_min[4];
+    f32 box_max[4];
+    f32 vertex[4];
+    f32 unpacked_vertex[4];
+    u8 *bones;
 
     if (D_001D8064 != 0) {
-        sx *= a->fC * 1.18f;
-        sy *= a->fC * 1.126f * D_001D8060;
+        scale_x *= model->fC * 1.18f;
+        scale_y *= model->fC * 1.126f * D_001D8060;
     } else {
-        sx *= a->fC;
-        sy *= a->fC;
+        scale_x *= model->fC;
+        scale_y *= model->fC;
     }
-    func_0038CBA0(m, 0x40);
-    spr = (u8 *)0x70002000;
-    m[0] = ((f32)(D_001D4BC0 >> 1) / D_00225900_003A9FC8.fB0) * sx;
-    m[9] = -((f32)(D_001D4BC4 >> 1) / D_00225900_003A9FC8.fB4) * sy;
+    func_0038CBA0(projection, 0x40);
+    bones = (u8 *)0x70002000;
+    projection[0] = ((f32)(D_001D4BC0 >> 1) / D_00225900_003A9FC8.fB0) * scale_x;
+    projection[9] = -((f32)(D_001D4BC4 >> 1) / D_00225900_003A9FC8.fB4) * scale_y;
     func_0038D2A0((void *)0x70001FC0);
-    if (a->h8 != 0) {
-        func_003A9DB0(a, (void *)0x70002000, t);
+    if (model->h8 != 0) {
+        func_003A9DB0(model, (void *)0x70002000, time);
     }
-    mn[0] = 100000.0f;
-    mn[1] = 1000000.0f;
-    mx[0] = -100000.0f;
-    mx[1] = -1000000.0f;
-    if (a->f24 == 0) {
-        E_003A9FC8 *p = a->e10;
+    box_min[0] = 100000.0f;
+    box_min[1] = 1000000.0f;
+    box_max[0] = -100000.0f;
+    box_max[1] = -1000000.0f;
+    /* Vertices are stored either as full points with a bone index, or packed into one word each. */
+    if (model->f24 == 0) {
+        E_003A9FC8 *p = model->e10;
         s32 i;
-        for (i = 0; i < a->n; i++) {
-            func_0038D080_003A9FC8(v, *(long *)p);
-            v[3] = 1.0f;
-            func_0038D028_003A9FC8(v, v, spr + p->bone * 64);
-            func_0038D028_003A9FC8(v, v, m);
-            func_0038CDD0_003A9FC8(mn, mn, v);
-            func_0038CDB8_003A9FC8(mx, mx, v);
+        for (i = 0; i < model->vertex_count; i++) {
+            func_0038D080_003A9FC8(vertex, *(long *)p);
+            vertex[3] = 1.0f;
+            func_0038D028_003A9FC8(vertex, vertex, bones + p->bone * 64);
+            func_0038D028_003A9FC8(vertex, vertex, projection);
+            func_0038CDD0_003A9FC8(box_min, box_min, vertex);
+            func_0038CDB8_003A9FC8(box_max, box_max, vertex);
             p++;
         }
     } else {
-        s32 *p = a->e10;
+        s32 *p = model->e10;
         s32 i;
-        for (i = 0; i < a->n; i++) {
+        for (i = 0; i < model->vertex_count; i++) {
             s32 j;
-            ((s32 *)v)[0] = (*p << 18) >> 16;
-            ((s32 *)v)[1] = (*p << 4) >> 16;
+            ((s32 *)vertex)[0] = (*p << 18) >> 16;
+            ((s32 *)vertex)[1] = (*p << 4) >> 16;
             j = *p >> 28;
-            func_0038D080_003A9FC8(v2, *(long *)v);
-            v2[3] = 1.0f;
-            func_0038D028_003A9FC8(v2, v2, spr + j * 64);
-            func_0038D028_003A9FC8(v2, v2, m);
-            func_0038CDD0_003A9FC8(mn, mn, v2);
-            func_0038CDB8_003A9FC8(mx, mx, v2);
+            func_0038D080_003A9FC8(unpacked_vertex, *(long *)vertex);
+            unpacked_vertex[3] = 1.0f;
+            func_0038D028_003A9FC8(unpacked_vertex, unpacked_vertex, bones + j * 64);
+            func_0038D028_003A9FC8(unpacked_vertex, unpacked_vertex, projection);
+            func_0038CDD0_003A9FC8(box_min, box_min, unpacked_vertex);
+            func_0038CDB8_003A9FC8(box_max, box_max, unpacked_vertex);
             p++;
         }
     }
-    *ow = (mx[0] - mn[0]) * 0.0625f;
-    *oh = (mx[1] - mn[1]) * 0.0625f;
+    *out_width = (box_max[0] - box_min[0]) * 0.0625f;
+    *out_height = (box_max[1] - box_min[1]) * 0.0625f;
 }
 /* localdecomp:end func_003A9FC8 */
 
@@ -102,16 +106,18 @@ void func_003A9FC8(O_003A9FC8 *a, f32 *ow, f32 *oh, f32 sx, f32 sy, f32 t) {
 
 
 /* localdecomp:start func_003AA320 */
-typedef struct { u8 p0[0xC]; f32 fC; } O_A4DC8;
+typedef struct { u8 p0[0xC]; f32 scale; } O_A4DC8;
 extern void func_0038D2A0();
 extern void func_003AA3C8(O_A4DC8 *, f32, f32, s32, f32, f32 *);
-void func_003AA320(O_A4DC8 *o, s32 flag, f32 a, f32 b, f32 c, f32 d, f32 e) {
+/* Draws a widget model at screen position (x, y) with the given scale and animation time;
+   `color` is the tint, and nothing is drawn when its alpha byte is zero. */
+void func_003AA320(O_A4DC8 *model, s32 color, f32 x, f32 y, f32 scale_x, f32 scale_y, f32 time) {
     f32 m[16];
-    if ((flag >> 24) != 0) {
+    if ((color >> 24) != 0) {
         func_0038D2A0(m);
-        m[0] = c * o->fC;
-        m[10] = d * o->fC;
-        func_003AA3C8(o, a, b, flag, e, m);
+        m[0] = scale_x * model->scale;
+        m[10] = scale_y * model->scale;
+        func_003AA3C8(model, x, y, color, time, m);
     }
 }
 /* localdecomp:end func_003AA320 */
@@ -154,40 +160,44 @@ extern void func_0038CE20_003AA3C8(f32 *, f32 *, f32);
 extern void func_003A9DB0_003AA3C8(V_003AA3C8 *, void *, f32);
 extern void func_003A04E8_003AA3C8(void *, f32 *, s32, s32);
 extern void func_003A0628_003AA3C8(void *, f32 *, s32, s32, s32);
-void func_003AA3C8(O_A4DC8 *oa, f32 x, f32 y, s32 flag, f32 z, f32 *m) {
-    V_003AA3C8 *o = (V_003AA3C8 *)oa;
-    f32 s[16];
+/* Draws a widget model: registers its textures, builds the screen transform from matrix
+   `transform` and position (`x`, `y`), poses it at animation time `time`, transforms the
+   vertices into the scratchpad and emits one textured quad per face. Nothing is drawn when the
+   alpha byte of `color` is zero. */
+void func_003AA3C8(O_A4DC8 *model, f32 x, f32 y, s32 color, f32 time, f32 *transform) {
+    V_003AA3C8 *view = (V_003AA3C8 *)model;
+    f32 screen_matrix[16];
     s32 i;
     s32 base;
     unsigned long tex;
-    unsigned long prim;
+    unsigned long prim_bits;
     u8 *q;
-    T_003AA3C8 *e;
-    if ((flag >> 24) != 0) {
-        for (i = 0; i < o->h6; i++) {
+    T_003AA3C8 *texture;
+    if ((color >> 24) != 0) {
+        for (i = 0; i < view->h6; i++) {
             s32 w, b0, b1, n, sz;
             unsigned long t;
-            e = &o->p18[i];
+            texture = &view->p18[i];
             base = D_001D4BB0;
-            sz = 1 << ((s16)e->hC + (s16)e->hE);
-            w = (s16)e->hC - 6;
+            sz = 1 << ((s16)texture->hC + (s16)texture->hE);
+            w = (s16)texture->hC - 6;
             if (w < 0) w = 0;
             w = 1 << w;
             b0 = base >> 8;
             base += 0x400;
             b1 = base >> 8;
             n = D_001D9BFC;
-            t = ((unsigned long)b1 | ((unsigned long)w << 14) | ((unsigned long)0x13 << 20) | (((long)e->hC << 48) >> 22) |
-                (((long)e->hE << 48) >> 18) | ((unsigned long)1 << 34) | ((unsigned long)b0 << 37) | ((unsigned long)4 << 61));
+            t = ((unsigned long)b1 | ((unsigned long)w << 14) | ((unsigned long)0x13 << 20) | (((long)texture->hC << 48) >> 22) |
+                (((long)texture->hE << 48) >> 18) | ((unsigned long)1 << 34) | ((unsigned long)b0 << 37) | ((unsigned long)4 << 61));
             D_001D4BB0 = base + sz;
-            e->v = t;
+            texture->v = t;
             if (n < 0x40) {
-                D_00225C00[n].w0 = (s32)o->p1C + (e->hA << 4);
+                D_00225C00[n].w0 = (s32)view->p1C + (texture->hA << 4);
                 D_00225C00[n].h4 = 0;
                 D_00225C00[n].h6 = b0;
-                D_00225C00[n].w8 = (s32)o->p1C + (e->h8 << 4);
-                D_00225C00[n].bC = e->hC;
-                D_00225C00[n].bD = e->hE;
+                D_00225C00[n].w8 = (s32)view->p1C + (texture->h8 << 4);
+                D_00225C00[n].bC = texture->hC;
+                D_00225C00[n].bD = texture->hE;
                 D_00225C00[n].hE = b1;
                 D_001D9BFC = n + 1;
             }
@@ -195,10 +205,10 @@ void func_003AA3C8(O_A4DC8 *oa, f32 x, f32 y, s32 flag, f32 z, f32 *m) {
         func_003A9F70();
         if (D_001D8064 != 0) {
             f32 k = D_001D8060 * 1.126f;
-            m[0] *= 1.18f;
-            m[10] *= k;
+            transform[0] *= 1.18f;
+            transform[10] *= k;
         }
-        func_0038CE20_003AA3C8(m + 12, m + 12, 166.666f);
+        func_0038CE20_003AA3C8(transform + 12, transform + 12, 166.666f);
         {
             f32 a, b;
             f32 *p = &D_001D8070;
@@ -207,22 +217,24 @@ void func_003AA3C8(O_A4DC8 *oa, f32 x, f32 y, s32 flag, f32 z, f32 *m) {
             D_001D8070 = a;
             (&D_001D8070)[9] = b;
             if (D_00143950_b_003AA3C8.bAD != 0) (&D_001D8070)[9] = b * 0.75000006f;
-            func_0038D640(s, p, m);
+            func_0038D640(screen_matrix, p, transform);
         }
-        s[12] += (f32)D_001D4BD0 + x * 16.0f;
-        s[13] += (f32)D_001D4BD4 + y * 16.0f;
+        screen_matrix[12] += (f32)D_001D4BD0 + x * 16.0f;
+        screen_matrix[13] += (f32)D_001D4BD4 + y * 16.0f;
         func_0038D2A0((void *)0x70001FC0);
-        if (o->h8 != 0) func_003A9DB0_003AA3C8(o, (void *)0x70002000, z);
-        if (o->w24 == 0) func_003A04E8_003AA3C8(o->p10, s, o->h0, flag);
-        else func_003A0628_003AA3C8(o->p10, s, o->h0, o->w28, flag);
+        if (view->h8 != 0) func_003A9DB0_003AA3C8(view, (void *)0x70002000, time);
+        if (view->w24 == 0) func_003A04E8_003AA3C8(view->p10, screen_matrix, view->h0, color);
+        else func_003A0628_003AA3C8(view->p10, screen_matrix, view->h0, view->w28, color);
         tex = 0x80000004CC007FFBUL;
-        e = (T_003AA3C8 *)0x70000000;
-        if (o->h6 != 0) { q = o->p14; prim = 0x5C; }
-        else { q = o->p14 + 4; prim = 0x4C; }
-        for (base = 0; base < o->h2; base++, q += 4) {
+        texture = (T_003AA3C8 *)0x70000000;
+        if (view->h6 != 0) { q = view->p14; prim_bits = 0x5C; }
+        else { q = view->p14 + 4; prim_bits = 0x4C; }
+        for (base = 0; base < view->h2; base++, q += 4) {
             unsigned long *d, *v;
-            if (o->h6 != 0 && (*(s32 *)q >> 8) == -1) {
-                if (q[0] < o->h6) tex = o->p18[q[0]].v;
+            /* An entry whose upper three bytes are all ones only selects the texture for the
+               quads that follow. */
+            if (view->h6 != 0 && (*(s32 *)q >> 8) == -1) {
+                if (q[0] < view->h6) tex = view->p18[q[0]].v;
                 else tex = 0x80000004CC007FFBUL;
                 base--;
                 continue;
@@ -236,14 +248,14 @@ void func_003AA3C8(O_A4DC8 *oa, f32 x, f32 y, s32 flag, f32 z, f32 *m) {
             D_001DA050_003AA3C8 += 0x10;
             d = (unsigned long *)D_001DA050_003AA3C8;
             d[0] = tex;
-            d[1] = prim;
-            v = (unsigned long *)((u8 *)e + q[0] * 32);
+            d[1] = prim_bits;
+            v = (unsigned long *)((u8 *)texture + q[0] * 32);
             d[2] = *v++; d[3] = v[0]; d[4] = v[1];
-            v = (unsigned long *)((u8 *)e + q[1] * 32);
+            v = (unsigned long *)((u8 *)texture + q[1] * 32);
             d[5] = *v++; d[6] = v[0]; d[7] = v[1];
-            v = (unsigned long *)((u8 *)e + q[3] * 32);
+            v = (unsigned long *)((u8 *)texture + q[3] * 32);
             d[8] = *v++; d[9] = v[0]; d[10] = v[1];
-            v = (unsigned long *)((u8 *)e + q[2] * 32);
+            v = (unsigned long *)((u8 *)texture + q[2] * 32);
             d[11] = *v++; d[12] = v[0]; d[13] = v[1];
             D_001DA050_003AA3C8 += 0x70;
         }

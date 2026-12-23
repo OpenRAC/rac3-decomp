@@ -27,9 +27,9 @@ typedef struct {
     u8 f13;
     s32 f14;
     s32 f18;
-    Obj_004A9E58 *obj;
+    Obj_004A9E58 *owner;
     vu0_v4 pos;
-    vu0_v4 v30;
+    vu0_v4 local_offset;
     s32 f40;
     u8 pad44[8];
     s32 f4C;
@@ -38,20 +38,20 @@ typedef struct {
     u8 pad5C[0x24];
 } Ent_004A9E58;
 typedef struct {
-    s32 vol[6];
+    s32 group_volume[6];
     u8 pad18[0x28];
-    u8 f40;
-    u8 f41;
-    u8 f42;
-    u8 f43;
+    u8 reverb_type;
+    u8 reverb_delay;
+    u8 reverb_feedback;
+    u8 reverb_dirty;
     s32 f44;
     u8 pad48[0x48];
-    s32 f90[9];
-    s32 fB4;
+    s32 bank_handles[9];
+    s32 reverb_depth;
     u8 padB8[8];
     Ent_004A9E58 ent[52];
     u8 pad1AC0[0x60];
-    s32 f1B20;
+    s32 volume_dirty;
 } S_004A9E58;
 extern u8 D_001A30B0[];
 extern s32 D_L01_001D6698;
@@ -85,66 +85,69 @@ static __inline__ void track_004A9E58(vu0_v4 *vel, vu0_v4 *cur, vu0_v4 *prev) {
     *prev = *cur;
 }
 
+/* The per-frame sound update: applies pending reverb and group volume changes, moves and
+   attenuates every active sound slot for each listener view, then starts, updates or stops the
+   voices. Returns 0. */
 s32 func_L01_004A9E58(void) {
-    s32 *arr[4];
-    vu0_v4 delta;
+    s32 *listener_volumes[4];
+    vu0_v4 movement;
     f32 zero;
-    s32 n;
+    s32 listener_count;
     s32 dim;
     s32 i;
     s32 ja, jb, jc, jd, je;
     u8 *p;
-    u32 *fl;
+    u32 *actions;
 
-    n = D_L01_001D6698 + 1;
+    listener_count = D_L01_001D6698 + 1;
     dim = D_L01_001E2E90[0];
     func_0013B620();
     zero = 0.0f;
     func_003A3FE0();
-    if (((S_004A9E58 *)D_001A30B0)->f43 & 8) {
+    if (((S_004A9E58 *)D_001A30B0)->reverb_dirty & 8) {
         func_0013CF80(2, 0, 0, 0, 0);
-    } else if (((S_004A9E58 *)D_001A30B0)->f43 & 0x13) {
-        func_0013CF80(2, ((S_004A9E58 *)D_001A30B0)->f40, ((S_004A9E58 *)D_001A30B0)->fB4, ((S_004A9E58 *)D_001A30B0)->f41, ((S_004A9E58 *)D_001A30B0)->f42);
-    } else if (((S_004A9E58 *)D_001A30B0)->f43 & 4) {
-        func_0013CFF8(2, ((S_004A9E58 *)D_001A30B0)->fB4, 0xC, 3);
+    } else if (((S_004A9E58 *)D_001A30B0)->reverb_dirty & 0x13) {
+        func_0013CF80(2, ((S_004A9E58 *)D_001A30B0)->reverb_type, ((S_004A9E58 *)D_001A30B0)->reverb_depth, ((S_004A9E58 *)D_001A30B0)->reverb_delay, ((S_004A9E58 *)D_001A30B0)->reverb_feedback);
+    } else if (((S_004A9E58 *)D_001A30B0)->reverb_dirty & 4) {
+        func_0013CFF8(2, ((S_004A9E58 *)D_001A30B0)->reverb_depth, 0xC, 3);
     }
-    ((S_004A9E58 *)D_001A30B0)->f43 = 0;
-    if (((S_004A9E58 *)D_001A30B0)->f1B20 & 2) {
-        s32 v = ((S_004A9E58 *)D_001A30B0)->vol[1];
+    ((S_004A9E58 *)D_001A30B0)->reverb_dirty = 0;
+    if (((S_004A9E58 *)D_001A30B0)->volume_dirty & 2) {
+        s32 v = ((S_004A9E58 *)D_001A30B0)->group_volume[1];
         if (dim) {
             v = v * 3 / 5;
         }
-        ((S_004A9E58 *)D_001A30B0)->vol[1] = v;
+        ((S_004A9E58 *)D_001A30B0)->group_volume[1] = v;
         func_0013BF30(1, v);
     }
-    if (((S_004A9E58 *)D_001A30B0)->f1B20 & 1) {
-        func_0013BF30(0, ((S_004A9E58 *)D_001A30B0)->vol[0]);
+    if (((S_004A9E58 *)D_001A30B0)->volume_dirty & 1) {
+        func_0013BF30(0, ((S_004A9E58 *)D_001A30B0)->group_volume[0]);
     }
-    if (((S_004A9E58 *)D_001A30B0)->f1B20 & 8) {
-        func_0013BF30(3, ((S_004A9E58 *)D_001A30B0)->vol[3]);
+    if (((S_004A9E58 *)D_001A30B0)->volume_dirty & 8) {
+        func_0013BF30(3, ((S_004A9E58 *)D_001A30B0)->group_volume[3]);
     }
-    if (((S_004A9E58 *)D_001A30B0)->f1B20 & 0x10) {
-        func_0013BF30(4, ((S_004A9E58 *)D_001A30B0)->vol[4]);
+    if (((S_004A9E58 *)D_001A30B0)->volume_dirty & 0x10) {
+        func_0013BF30(4, ((S_004A9E58 *)D_001A30B0)->group_volume[4]);
     }
-    if (((S_004A9E58 *)D_001A30B0)->f1B20 & 4) {
-        func_0013BF30(2, ((S_004A9E58 *)D_001A30B0)->vol[2]);
-        func_0013BF30(6, ((S_004A9E58 *)D_001A30B0)->vol[2]);
+    if (((S_004A9E58 *)D_001A30B0)->volume_dirty & 4) {
+        func_0013BF30(2, ((S_004A9E58 *)D_001A30B0)->group_volume[2]);
+        func_0013BF30(6, ((S_004A9E58 *)D_001A30B0)->group_volume[2]);
     }
-    if (((S_004A9E58 *)D_001A30B0)->f1B20 & 0x20) {
-        func_0013BF30(5, ((S_004A9E58 *)D_001A30B0)->vol[5]);
+    if (((S_004A9E58 *)D_001A30B0)->volume_dirty & 0x20) {
+        func_0013BF30(5, ((S_004A9E58 *)D_001A30B0)->group_volume[5]);
     }
 
-    fl = (u32 *)0x70000000;
+    actions = (u32 *)0x70000000;
     p = (u8 *)0x70000000 + 0xD0;
-    for (ja = 0; ja < n; ja++) {
-        arr[ja] = (s32 *)p;
+    for (ja = 0; ja < listener_count; ja++) {
+        listener_volumes[ja] = (s32 *)p;
         p += 0xD0;
     }
     func_0038CB78((void *)0x70000000, 0, p - (u8 *)0x70000000);
 
     for (i = 0; i < 52; i++) {
         Obj_004A9E58 *obj;
-        s32 dead;
+        s32 owner_gone;
         s32 mode;
 
         if (((S_004A9E58 *)D_001A30B0)->ent[i].state != 7) {
@@ -155,8 +158,8 @@ s32 func_L01_004A9E58(void) {
                 continue;
             }
         }
-        obj = ((S_004A9E58 *)D_001A30B0)->ent[i].obj;
-        dead = 0;
+        obj = ((S_004A9E58 *)D_001A30B0)->ent[i].owner;
+        owner_gone = 0;
         if (obj != 0) {
             u8 st = obj->f20;
             if (st == 0xFE) {
@@ -164,70 +167,70 @@ s32 func_L01_004A9E58(void) {
             }
             if (st == 0xFD) {
             is_dead:
-                dead = 1;
+                owner_gone = 1;
             }
         }
-        if (dead) {
-            ((S_004A9E58 *)D_001A30B0)->ent[i].obj = 0;
+        if (owner_gone) {
+            ((S_004A9E58 *)D_001A30B0)->ent[i].owner = 0;
         }
-        if (((S_004A9E58 *)D_001A30B0)->ent[i].state == 4 || (((S_004A9E58 *)D_001A30B0)->ent[i].state != 6 && dead && ((S_004A9E58 *)D_001A30B0)->ent[i].info->f18 != 0)) {
-            fl[i] = 0x20;
+        if (((S_004A9E58 *)D_001A30B0)->ent[i].state == 4 || (((S_004A9E58 *)D_001A30B0)->ent[i].state != 6 && owner_gone && ((S_004A9E58 *)D_001A30B0)->ent[i].info->f18 != 0)) {
+            actions[i] = 0x20;
             continue;
         }
         mode = D_L01_001D6694;
         if (mode != 0 && mode != 2 && mode != 6 && ((S_004A9E58 *)D_001A30B0)->ent[i].state != 7) {
-            fl[i] = 0x10;
+            actions[i] = 0x10;
             continue;
         }
         {
-            if (((S_004A9E58 *)D_001A30B0)->ent[i].obj != 0 && !(((S_004A9E58 *)D_001A30B0)->ent[i].flags & 8)) {
+            if (((S_004A9E58 *)D_001A30B0)->ent[i].owner != 0 && !(((S_004A9E58 *)D_001A30B0)->ent[i].flags & 8)) {
                 if (((S_004A9E58 *)D_001A30B0)->ent[i].flags & 0x40) {
                     vu0_v4 tmp;
-                    func_0038D000(&tmp, &((S_004A9E58 *)D_001A30B0)->ent[i].v30, obj->mC0);
+                    func_0038D000(&tmp, &((S_004A9E58 *)D_001A30B0)->ent[i].local_offset, obj->mC0);
                     vec_add_ba(&tmp, &tmp, &obj->v10);
-                    track_004A9E58(&delta, &tmp, &((S_004A9E58 *)D_001A30B0)->ent[i].pos);
+                    track_004A9E58(&movement, &tmp, &((S_004A9E58 *)D_001A30B0)->ent[i].pos);
                 } else {
                     ((S_004A9E58 *)D_001A30B0)->ent[i].pos.z -= 1.0f;
-                    track_004A9E58(&delta, &((S_004A9E58 *)D_001A30B0)->ent[i].obj->v10, &((S_004A9E58 *)D_001A30B0)->ent[i].pos);
+                    track_004A9E58(&movement, &((S_004A9E58 *)D_001A30B0)->ent[i].owner->v10, &((S_004A9E58 *)D_001A30B0)->ent[i].pos);
                     ((S_004A9E58 *)D_001A30B0)->ent[i].pos.z += 1.0f;
                 }
             } else {
-                qzero(&delta);
+                qzero(&movement);
             }
         }
         {
             s32 share[4];
             if (!(((S_004A9E58 *)D_001A30B0)->ent[i].flags & 0x10)) {
-                for (jb = 0; jb < n; jb++) {
+                for (jb = 0; jb < listener_count; jb++) {
                     share[jb] = func_003A3DC8(&((S_004A9E58 *)D_001A30B0)->ent[i], &((S_004A9E58 *)D_001A30B0)->ent[i].pos, D_L01_001E2A40 + jb * 0x460, (void *)1);
-                    arr[jb][i] = share[jb] * ((S_004A9E58 *)D_001A30B0)->ent[i].vol / 1024;
+                    listener_volumes[jb][i] = share[jb] * ((S_004A9E58 *)D_001A30B0)->ent[i].vol / 1024;
                 }
                 if (!(((S_004A9E58 *)D_001A30B0)->ent[i].info->f19 & 2)) {
-                    fl[i] |= 8;
+                    actions[i] |= 8;
                 }
             } else {
-                for (jc = 0; jc < n; jc++) {
+                for (jc = 0; jc < listener_count; jc++) {
                     share[jc] = 0x400;
-                    arr[jc][i] = ((S_004A9E58 *)D_001A30B0)->ent[i].vol;
+                    listener_volumes[jc][i] = ((S_004A9E58 *)D_001A30B0)->ent[i].vol;
                 }
             }
             if (dim && !(((S_004A9E58 *)D_001A30B0)->ent[i].info->f19 & 4) && zero < ((S_004A9E58 *)D_001A30B0)->ent[i].pos.z) {
-                for (jd = 0; jd < n; jd++) {
-                    arr[jd][i] /= 2;
+                for (jd = 0; jd < listener_count; jd++) {
+                    listener_volumes[jd][i] /= 2;
                 }
             }
-            fl[i] |= 1;
+            actions[i] |= 1;
             {
-                s32 s1 = 0;
-                s32 s2 = 0;
-                for (je = 0; je < n; je++) {
-                    s1 += share[je];
-                    s2 += arr[je][i];
+                s32 audibility_total = 0;
+                s32 volume_total = 0;
+                for (je = 0; je < listener_count; je++) {
+                    audibility_total += share[je];
+                    volume_total += listener_volumes[je][i];
                 }
-                s1 = s1 < 0x400 - D_L01_001D52E4 ? s1 : 0x400 - D_L01_001D52E4;
-                s2 = s2 < 0x400 - D_L01_001D52E4 ? s2 : 0x400 - D_L01_001D52E4;
-                if (s1 < 0x20 && s2 < 0x20 && (((S_004A9E58 *)D_001A30B0)->ent[i].flags & 4)) {
-                    fl[i] = 0x20;
+                audibility_total = audibility_total < 0x400 - D_L01_001D52E4 ? audibility_total : 0x400 - D_L01_001D52E4;
+                volume_total = volume_total < 0x400 - D_L01_001D52E4 ? volume_total : 0x400 - D_L01_001D52E4;
+                if (audibility_total < 0x20 && volume_total < 0x20 && (((S_004A9E58 *)D_001A30B0)->ent[i].flags & 4)) {
+                    actions[i] = 0x20;
                 }
             }
         }
@@ -236,15 +239,15 @@ s32 func_L01_004A9E58(void) {
     for (i = 0; i < 52; i++) {
         u32 f;
         u32 h;
-        if (fl[i] == 0) {
+        if (actions[i] == 0) {
             continue;
         }
         h = ((S_004A9E58 *)D_001A30B0)->ent[i].handle;
         ((S_004A9E58 *)D_001A30B0)->ent[i].handle = 0xFFFFFFFF;
-        f = fl[i];
+        f = actions[i];
         if (f & 0x20) {
             if (((S_004A9E58 *)D_001A30B0)->ent[i].state == 7) {
-                ((S_004A9E58 *)D_001A30B0)->ent[i].obj = 0;
+                ((S_004A9E58 *)D_001A30B0)->ent[i].owner = 0;
                 ((S_004A9E58 *)D_001A30B0)->ent[i].f40 = 0;
                 ((S_004A9E58 *)D_001A30B0)->ent[i].state = 0;
                 continue;
@@ -274,8 +277,8 @@ s32 func_L01_004A9E58(void) {
                 pan = func_003A3E28(&((S_004A9E58 *)D_001A30B0)->ent[i], &((S_004A9E58 *)D_001A30B0)->ent[i].pos);
             }
             sum = 0;
-            for (k = 0; k < n; k++) {
-                sum += arr[k][i];
+            for (k = 0; k < listener_count; k++) {
+                sum += listener_volumes[k][i];
             }
             sum = sum < 0x400 - D_L01_001D52E4 ? sum : 0x400 - D_L01_001D52E4;
             if (((S_004A9E58 *)D_001A30B0)->ent[i].state != 7) {
@@ -283,13 +286,13 @@ s32 func_L01_004A9E58(void) {
                 ((S_004A9E58 *)D_001A30B0)->ent[i].f4C = ((S_004A9E58 *)D_001A30B0)->ent[i].f13;
             } else {
                 info = ((S_004A9E58 *)D_001A30B0)->ent[i].info;
-                if (info == 0 || ((S_004A9E58 *)D_001A30B0)->f90[info->f1C] == -1 || ((S_004A9E58 *)D_001A30B0)->f90[info->f1C] == 0) {
-                    ((S_004A9E58 *)D_001A30B0)->ent[i].obj = 0;
+                if (info == 0 || ((S_004A9E58 *)D_001A30B0)->bank_handles[info->f1C] == -1 || ((S_004A9E58 *)D_001A30B0)->bank_handles[info->f1C] == 0) {
+                    ((S_004A9E58 *)D_001A30B0)->ent[i].owner = 0;
                     ((S_004A9E58 *)D_001A30B0)->ent[i].f40 = 0;
                     ((S_004A9E58 *)D_001A30B0)->ent[i].state = 0;
                 } else {
                     ((S_004A9E58 *)D_001A30B0)->ent[i].state = 1;
-                    func_0013C0B8(((S_004A9E58 *)D_001A30B0)->f90[info->f1C], info->f1A, sum, pan, aux, f14, func_003A5508, &((S_004A9E58 *)D_001A30B0)->ent[i]);
+                    func_0013C0B8(((S_004A9E58 *)D_001A30B0)->bank_handles[info->f1C], info->f1A, sum, pan, aux, f14, func_003A5508, &((S_004A9E58 *)D_001A30B0)->ent[i]);
                 }
             }
         }
@@ -306,13 +309,15 @@ s32 func_L01_004A9E58(void) {
 /* localdecomp:start func_L01_004AA710 */
 extern u8 D_001A30B0[];
 
-int func_L01_004AA710(int a0, int a1)
+/* Returns 1 if `slot` belongs to `owner` and is in state 1, 2 or 7 (starting, playing or waiting
+   to start), otherwise 0. */
+int func_L01_004AA710(int owner, int slot)
 {
-    if (a1 >= 0) {
-        u8 *p = D_001A30B0 + a1 * 128;
-        if (*(int *)(p + 220) == a0) {
-            u8 b = p[208];
-            if ((u32)(b - 1) < 2 || b == 7) {
+    if (slot >= 0) {
+        u8 *slot_base = D_001A30B0 + slot * 128;
+        if (*(int *)(slot_base + 220) == owner) {
+            u8 state = slot_base[208];
+            if ((u32)(state - 1) < 2 || state == 7) {
                 return 1;
             }
         }
@@ -333,14 +338,16 @@ typedef struct {
 extern Ent_004A6D70 D_001A3170[];
 extern void func_003A4F28(s32);
 
-void func_L01_004AA760(s32 arg0, s32 arg1)
+/* Stops every sound slot playing sound `sound_index`; a nonzero `owner` limits this to slots
+   owned by that object. */
+void func_L01_004AA760(s32 sound_index, s32 owner)
 {
-    Ent_004A6D70 *p;
+    Ent_004A6D70 *slot;
     s32 i;
 
-    p = D_001A3170;
-    for (i = 0; i < 52; i++, p++) {
-        if ((arg1 == 0 || arg1 == p->f28) && arg0 == p->f10) {
+    slot = D_001A3170;
+    for (i = 0; i < 52; i++, slot++) {
+        if ((owner == 0 || owner == slot->f28) && sound_index == slot->f10) {
             func_003A4F28(i);
         }
     }
@@ -359,22 +366,24 @@ typedef struct {
 
 extern void func_003A4F28(s32);
 
-void func_L01_004AA7E8(u8 *obj, s32 check)
+/* Stops the sound slots owned by `owner`, or only those with flag 4 set when `flagged_only` is
+   nonzero, then writes 0xFF to the object's byte at +0x6D. */
+void func_L01_004AA7E8(u8 *owner, s32 flagged_only)
 {
     s32 i;
-    Entry_004A6DF8 *e;
+    Entry_004A6DF8 *slot;
 
-    if (obj == 0) {
+    if (owner == 0) {
         return;
     }
-    e = ((Entry_004A6DF8 *)&D_001A3170);
-    for (i = 0; i < 52; i++, e++) {
-        if (obj == e->owner) {
-            if (check == 0 || (e->flags & 4)) {
+    slot = ((Entry_004A6DF8 *)&D_001A3170);
+    for (i = 0; i < 52; i++, slot++) {
+        if (owner == slot->owner) {
+            if (flagged_only == 0 || (slot->flags & 4)) {
                 func_003A4F28(i);
             }
         }
     }
-    obj[109] = 255;
+    owner[109] = 255;
 }
 /* localdecomp:end func_L01_004AA7E8 */

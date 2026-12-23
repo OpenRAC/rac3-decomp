@@ -35,85 +35,85 @@ extern void func_L41_0053FB18(s32, s32, s32 *);
  * @param team_arg team word
  * @param out_uids receives the five UIDs */
 void func_L41_003ED748(V_003ED748 *centre, s32 spawn_group, s32 team_arg, s32 *out_uids, s32 unused, s32 arg5, s32 arg6) {
-    V_003ED748 tmp;
-    s32 ids[5];
-    s32 list[8];
-    V_003ED748 v;
+    V_003ED748 centre_copy;
+    s32 uids[5];
+    s32 spawn_mobys[8];
+    V_003ED748 position;
     u8 *message;
-    s16 *s;
-    M_003ED748 *m;
-    s32 n;
+    s16 *group_entry;
+    M_003ED748 *spawn_moby;
+    s32 spawn_count;
     s32 i;
     s32 uid;
     s32 group_uid;
-    s32 off;
-    f32 ang;
-    Msg_003ED748 *q;
+    s32 header_size;
+    f32 angle;
+    Msg_003ED748 *first_body;
     V_003ED748 *centre_ptr;
-    s32 *w;
+    s32 *first_words;
 
-    tmp = *centre;
-    centre_ptr = &tmp;
+    centre_copy = *centre;
+    centre_ptr = &centre_copy;
     message = func_L39_0066C2B8();
-    n = 0;
-    s = D_L41_0028EB60[spawn_group];
-    while ((spawn_group & 0xFF) != 0xFF && spawn_group <= D_L41_00248698 && s != 0
-           && (s[-1] >= 0 || s == D_L41_0028EB60[spawn_group])) {
-        m = &D_L41_0024865C[*s & 0x7FFF];
-        if (m == 0) break;
-        list[n++] = m - D_L41_0024865C;
-        s++;
+    spawn_count = 0;
+    group_entry = D_L41_0028EB60[spawn_group];
+    while ((spawn_group & 0xFF) != 0xFF && spawn_group <= D_L41_00248698 && group_entry != 0
+           && (group_entry[-1] >= 0 || group_entry == D_L41_0028EB60[spawn_group])) {
+        spawn_moby = &D_L41_0024865C[*group_entry & 0x7FFF];
+        if (spawn_moby == 0) break;
+        spawn_mobys[spawn_count++] = spawn_moby - D_L41_0024865C;
+        group_entry++;
     }
     if (message == 0) return;
-    ang = 3.1415927f;
+    angle = 3.1415927f;
     uid = func_00197498(2);
     group_uid = func_00197498(2);
-    ids[0] = uid;
-    off = func_L39_0066C280(0, uid, D_1A5CD0.time + 0x1F4, 0x109D, message);
-    q = (Msg_003ED748 *)(message + off);
-    q->x = centre_ptr->x;
-    q->y = centre_ptr->y;
-    q->z = centre_ptr->z;
-    q->w = centre_ptr->w;
-    w = (s32 *)&q->a2;
-    w[0] = team_arg;
-    w[1] = group_uid;
-    w[2] = 0x539;
-    w[3] = 0;
-    w[4] = arg5;
-    w[5] = arg6;
-    w[6] = list[0];
-    *(s32 *)message = off + 0x2C;
+    uids[0] = uid;
+    header_size = func_L39_0066C280(0, uid, D_1A5CD0.time + 0x1F4, 0x109D, message);
+    first_body = (Msg_003ED748 *)(message + header_size);
+    first_body->x = centre_ptr->x;
+    first_body->y = centre_ptr->y;
+    first_body->z = centre_ptr->z;
+    first_body->w = centre_ptr->w;
+    first_words = (s32 *)&first_body->a2;
+    first_words[0] = team_arg;
+    first_words[1] = group_uid;
+    first_words[2] = 0x539;
+    first_words[3] = 0;
+    first_words[4] = arg5;
+    first_words[5] = arg6;
+    first_words[6] = spawn_mobys[0];
+    *(s32 *)message = header_size + 0x2C;
     out_uids[0] = uid;
     for (i = 1; i < 5; i++) {
-        s32 noff;
-        Msg_003ED748 *r;
+        s32 body_offset;
+        Msg_003ED748 *body;
 
-        v.x = func_0038D098(ang) * 2.0f;
-        v.y = func_0038D0B0(ang) * 2.0f;
-        v.z = 0.0f;
-        ang = func_0038DAB8(ang, 0.5235988f);
-        vec_add_ab(&v, &v, centre_ptr);
+        position.x = func_0038D098(angle) * 2.0f;
+        position.y = func_0038D0B0(angle) * 2.0f;
+        position.z = 0.0f;
+        angle = func_0038DAB8(angle, 0.5235988f);
+        vec_add_ab(&position, &position, centre_ptr);
         message = func_L39_0066C2B8();
         if (message == 0) return;
         uid = func_00197498(2);
-        noff = func_L39_0066C280(0, uid, D_1A5CD0.time + 0x1F4, 0x109D, message);
-        r = (Msg_003ED748 *)(message + noff);
-        r->x = v.x;
-        r->y = v.y;
-        r->z = v.z;
-        r->w = v.w;
-        r->a2 = team_arg;
-        r->uid = group_uid;
-        r->x18 = 0;
-        r->x1C = 0;
-        r->a5 = arg5;
-        r->a6 = arg6;
-        r->index = list[i];
-        ids[i] = uid;
+        body_offset = func_L39_0066C280(0, uid, D_1A5CD0.time + 0x1F4, 0x109D, message);
+        body = (Msg_003ED748 *)(message + body_offset);
+        body->x = position.x;
+        body->y = position.y;
+        body->z = position.z;
+        body->w = position.w;
+        body->a2 = team_arg;
+        body->uid = group_uid;
+        body->x18 = 0;
+        body->x1C = 0;
+        body->a5 = arg5;
+        body->a6 = arg6;
+        body->index = spawn_mobys[i];
+        uids[i] = uid;
         out_uids[i] = uid;
-        *(s32 *)message = noff + 0x2C;
+        *(s32 *)message = body_offset + 0x2C;
     }
-    func_L41_0053FB18(group_uid, i, ids);
+    func_L41_0053FB18(group_uid, i, uids);
 }
 /* localdecomp:end func_L41_003ED748 */

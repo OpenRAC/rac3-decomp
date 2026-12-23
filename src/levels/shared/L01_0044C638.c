@@ -12,31 +12,34 @@ extern void func_0038D000(void *, void *, void *);
 extern void func_0038D640(void *, void *, void *);
 extern void func_003C48A8(void *, void *);
 
-s32 func_L01_0044C638(s32 a0, u8 *a1, s128 *a2, s128 *a3, s128 *a4, s128 *a5) {
+/* Carries a position and facing through a platform moby's motion this frame, writing the results
+   to a4 and a5. Without a moving-collision record they are copied unchanged and it returns 0,
+   else 1. */
+s32 func_L01_0044C638(s32 unused, u8 *platform, s128 *position, s128 *angles, s128 *position_out, s128 *angles_out) {
     s128 m0[4];
     s128 m1[4];
     s128 m2[4];
-    u8 *p = func_003C4D58(a1);
-    if (p == 0) {
-        *a4 = *a2;
-        *a5 = *a3;
+    u8 *collision = func_003C4D58(platform);
+    if (collision == 0) {
+        *position_out = *position;
+        *angles_out = *angles;
         return 0;
     }
-    func_0038D328(m0, p);
-    vec_add_ba(a4, a2, p + 16);
-    vec_sub_ab(a4, a4, a1 + 16);
-    if (*(s32 *)(p + 60) & 2) {
-        func_0038D328(m2, p + 32);
+    func_0038D328(m0, collision);
+    vec_add_ba(position_out, position, collision + 16);
+    vec_sub_ab(position_out, position_out, platform + 16);
+    if (*(s32 *)(collision + 60) & 2) {
+        func_0038D328(m2, collision + 32);
         func_0038D5B0(m1, m2);
-        func_0038D000(a4, a4, m1);
-        func_0038D000(a4, a4, a1 + 192);
+        func_0038D000(position_out, position_out, m1);
+        func_0038D000(position_out, position_out, platform + 192);
     } else {
-        func_0038D000(a4, a4, m0);
+        func_0038D000(position_out, position_out, m0);
     }
-    vec_add_ba(a4, a4, a1 + 16);
-    func_0038D328(m1, a3);
+    vec_add_ba(position_out, position_out, platform + 16);
+    func_0038D328(m1, angles);
     func_0038D640(m1, m0, m1);
-    func_003C48A8(m1, a5);
+    func_003C48A8(m1, angles_out);
     return 1;
 }
 /* localdecomp:end func_L01_0044C638 */
@@ -48,23 +51,25 @@ extern void func_0038D328(void *, void *);
 extern void func_0038D5B0(void *, void *);
 extern void func_0038D000(void *, void *, void *);
 
-s32 func_L01_0044C790(s32 a0, u8 *a1, s128 *a2, s128 *a3) {
+/* Turns a vector by a platform moby's motion this frame, without moving it. Without a
+   moving-collision record it is copied and 0 returned, else 1. */
+s32 func_L01_0044C790(s32 unused, u8 *platform, s128 *vector, s128 *vector_out) {
     s128 m0[4];
     s128 m1[4];
     s128 m2[4];
-    u8 *p = func_003C4D58(a1);
-    if (p == 0) {
-        *a3 = *a2;
+    u8 *collision = func_003C4D58(platform);
+    if (collision == 0) {
+        *vector_out = *vector;
         return 0;
     }
-    func_0038D328(m0, p);
-    if (*(s32 *)(p + 60) & 2) {
-        func_0038D328(m2, p + 32);
+    func_0038D328(m0, collision);
+    if (*(s32 *)(collision + 60) & 2) {
+        func_0038D328(m2, collision + 32);
         func_0038D5B0(m1, m2);
-        func_0038D000(a3, a2, m1);
-        func_0038D000(a3, a3, a1 + 192);
+        func_0038D000(vector_out, vector, m1);
+        func_0038D000(vector_out, vector_out, platform + 192);
     } else {
-        func_0038D000(a3, a2, m0);
+        func_0038D000(vector_out, vector, m0);
     }
     return 1;
 }
@@ -79,36 +84,38 @@ extern void func_0038D328(void *, void *);
 extern void func_0038D5B0(void *, void *);
 extern void func_0038D000(void *, void *, void *);
 
-s32 func_L01_0044C870(s32 a0, u8 *a1, s128 *a2, s128 *a3) {
+/* Stores how far a platform moby's motion this frame moves the point. Returns 1, or 0 with a
+   zero vector when the platform has no moving-collision record. */
+s32 func_L01_0044C870(s32 unused, u8 *platform, s128 *point, s128 *delta_out) {
     s128 m0[4];
-    vu0_v4 v;
+    vu0_v4 carried;
     s128 m1[4];
     s128 m2[4];
     vu0_v4 t;
     vu0_q qa, qb;
-    u8 *p = func_003C4D58(a1);
-    if (p == 0) {
-        qzero(a3);
+    u8 *collision = func_003C4D58(platform);
+    if (collision == 0) {
+        qzero(delta_out);
         return 0;
     }
-    func_0038D328(m0, p);
-    __asm__("lqc2 %0, %1" : "=j"(qb) : "m"(*(vu0_v4 *)(p + 16)));
-    __asm__("lqc2 %0, %1" : "=j"(qa) : "m"(*(vu0_v4 *)a2));
+    func_0038D328(m0, collision);
+    __asm__("lqc2 %0, %1" : "=j"(qb) : "m"(*(vu0_v4 *)(collision + 16)));
+    __asm__("lqc2 %0, %1" : "=j"(qa) : "m"(*(vu0_v4 *)point));
     __asm__("vadd.xyz %0, %1, %2" : "=j"(qa) : "j"(qa), "j"(qb));
-    __asm__("lqc2 %0, %1" : "=j"(qb) : "m"(*(vu0_v4 *)(a1 + 16)));
+    __asm__("lqc2 %0, %1" : "=j"(qb) : "m"(*(vu0_v4 *)(platform + 16)));
     __asm__("sqc2 %1, %0" : "=m"(t) : "j"(qb));
-    __asm__("sqc2 %1, %0" : "=m"(v) : "j"(qa));
-    vec_sub_ab(&v, &v, &t);
-    if (*(s32 *)(p + 60) & 2) {
-        func_0038D328(m2, p + 32);
+    __asm__("sqc2 %1, %0" : "=m"(carried) : "j"(qa));
+    vec_sub_ab(&carried, &carried, &t);
+    if (*(s32 *)(collision + 60) & 2) {
+        func_0038D328(m2, collision + 32);
         func_0038D5B0(m1, m2);
-        func_0038D000(&v, &v, m1);
-        func_0038D000(&v, &v, a1 + 192);
+        func_0038D000(&carried, &carried, m1);
+        func_0038D000(&carried, &carried, platform + 192);
     } else {
-        func_0038D000(&v, &v, m0);
+        func_0038D000(&carried, &carried, m0);
     }
-    vec_add_ba(&v, &v, a1 + 16);
-    vec_sub_ba(a3, &v, a2);
+    vec_add_ba(&carried, &carried, platform + 16);
+    vec_sub_ba(delta_out, &carried, point);
     return 1;
 }
 /* localdecomp:end func_L01_0044C870 */
@@ -127,36 +134,38 @@ extern void func_003C4BB0(void *, f32);
 extern s32 func_L01_0044CB18_0044C998(s32 a0, u8 *a1, s128 *a2, s128 *a3, s128 *a4, s128 *a5);
 extern u8 *D_001A71A0[];
 
-s32 func_L01_0044C998(u8 *a0, u8 *a1, s128 *a2, s128 *a3, s128 *a4, s128 *a5) {
+/* Turns a pin (position and facing in a platform moby's frame) back into world space, so a rider
+   stays put on it. Returns 0 without a moving-collision record, else 1. */
+s32 func_L01_0044C998(u8 *rider, u8 *platform, s128 *pin_position, s128 *pin_angles, s128 *position_out, s128 *angles_out) {
     s128 m0[4];
     s128 m1[4];
     s128 v;
-    u8 *p = func_003C4D58(a1);
-    if (p == 0) {
+    u8 *collision = func_003C4D58(platform);
+    if (collision == 0) {
         return 0;
     }
-    if (*(s32 *)(p + 60) & 0x40) {
-        func_0038D328(m0, a1 + 240);
+    if (*(s32 *)(collision + 60) & 0x40) {
+        func_0038D328(m0, platform + 240);
     } else {
-        func_0038D570(m0, a1 + 192);
+        func_0038D570(m0, platform + 192);
     }
-    func_0038D000(a4, a2, m0);
-    vec_add_ba(a4, a4, a1 + 16);
-    func_0038D328(m1, a3);
+    func_0038D000(position_out, pin_position, m0);
+    vec_add_ba(position_out, position_out, platform + 16);
+    func_0038D328(m1, pin_angles);
     func_0038D640(m1, m0, m1);
-    func_003C48A8(m1, a5);
-    if (*(s32 *)(p + 60) & 4) {
-        vec_add_ba(a4, a4, p + 16);
-        func_L01_0044CB18_0044C998((s32)a0, a1, a4, a5, a2, a3);
+    func_003C48A8(m1, angles_out);
+    if (*(s32 *)(collision + 60) & 4) {
+        vec_add_ba(position_out, position_out, collision + 16);
+        func_L01_0044CB18_0044C998((s32)rider, platform, position_out, angles_out, pin_position, pin_angles);
         return 1;
     }
-    if (a0 == D_001A71A0[0]) {
+    if (rider == D_001A71A0[0]) {
         return 1;
     }
-    if (a0[0x22] < a1[0x22]) {
-        v = *(s128 *)(p + 16);
+    if (rider[0x22] < platform[0x22]) {
+        v = *(s128 *)(collision + 16);
         func_003C4BB0(&v, 1.0f);
-        vec_add_ab(a4, a4, &v);
+        vec_add_ab(position_out, position_out, &v);
     }
     return 1;
 }
@@ -173,25 +182,27 @@ extern void func_0038D028(void *, void *, void *);
 extern void func_0038D640(void *, void *, void *);
 extern void func_003C48A8(void *, void *);
 
-s32 func_L01_0044CB18(s32 a0, u8 *a1, s128 *a2, s128 *a3, s128 *a4, s128 *a5) {
+/* Takes a pin: converts a world position and facing into a platform moby's own frame. Returns 0
+   without a moving-collision record, else 1. */
+s32 func_L01_0044CB18(s32 unused, u8 *platform, s128 *position, s128 *angles, s128 *pin_position, s128 *pin_angles) {
     s128 m0[4];
-    vu0_v4 v;
+    vu0_v4 offset;
     s128 m1[4];
-    u8 *p = func_003C4D58(a1);
-    if (p == 0) {
+    u8 *collision = func_003C4D58(platform);
+    if (collision == 0) {
         return 0;
     }
-    if (*(s32 *)(p + 60) & 0x40) {
-        func_0038D328(m0, a1 + 240);
+    if (*(s32 *)(collision + 60) & 0x40) {
+        func_0038D328(m0, platform + 240);
         func_0038D5B0(m0, m0);
     } else {
-        func_0038D5B0(m0, a1 + 192);
+        func_0038D5B0(m0, platform + 192);
     }
-    vec_sub_ab(&v, a2, a1 + 16);
-    func_0038D028(a4, &v, m0);
-    func_0038D328(m1, a3);
+    vec_sub_ab(&offset, position, platform + 16);
+    func_0038D028(pin_position, &offset, m0);
+    func_0038D328(m1, angles);
     func_0038D640(m1, m0, m1);
-    func_003C48A8(m1, a5);
+    func_003C48A8(m1, pin_angles);
     return 1;
 }
 /* localdecomp:end func_L01_0044CB18 */

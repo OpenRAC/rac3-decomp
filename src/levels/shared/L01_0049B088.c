@@ -32,9 +32,9 @@ extern void func_003BB468(s32);
 
 typedef int u128_0049B088 __attribute__((mode(TI)));
 typedef struct {
-    s32 id;
-    s32 idx;
-    s32 flag;
+    s32 moby_class;
+    s32 item;
+    s32 mode;
     s32 pad;
 } Ent_0049B088;
 extern f32 D_L01_001D93FC;
@@ -88,60 +88,63 @@ extern void func_003A9C70(u32);
 extern void func_003A92F0(s32);
 extern void func_003C31B0(void);
 
+/* Post-draw callback of the model viewer: spawns the selected entry's moby on first use, resets
+   its pose when the selection changes and draws it with its own view and a scissor around the
+   picture area. */
 void func_L01_0049B088(void) {
-    u8 *g;
-    u8 *g2;
-    f32 save;
-    f32 h;
-    f32 c;
-    s32 b;
-    s32 a;
-    u8 *o;
-    u8 *obj;
-    f32 f;
+    u8 *view;
+    u8 *view2;
+    f32 old_tan;
+    f32 half_height;
+    f32 center_y;
+    s32 top_row;
+    s32 bottom_row;
+    u8 *spawned;
+    u8 *model;
+    f32 scale;
 
     func_L01_0047E520();
-    h = D_L01_001D93FC * 0.5f;
-    c = D_L01_001D93F4;
-    g = D_L01_001E7580;
-    save = *(f32 *)(g + 0xB0);
-    b = (s32)(D_L01_001DC0EC * (c - h) + 2.0f);
-    a = (s32)(D_L01_001DC0EC * (c + h) - 3.0f);
+    half_height = D_L01_001D93FC * 0.5f;
+    center_y = D_L01_001D93F4;
+    view = D_L01_001E7580;
+    old_tan = *(f32 *)(view + 0xB0);
+    top_row = (s32)(D_L01_001DC0EC * (center_y - half_height) + 2.0f);
+    bottom_row = (s32)(D_L01_001DC0EC * (center_y + half_height) - 3.0f);
     if (D_L01_001D9384 < 0) {
         return;
     }
-    if (D_001426E0[D_L01_002EBDE8[D_L01_001D9384].idx] == 0) {
+    if (D_001426E0[D_L01_002EBDE8[D_L01_001D9384].item] == 0) {
         return;
     }
     func_00392868((s32)D_L01_001DC0E8, (s32)D_L01_001DC0EC);
     if (D_L01_001D9340[D_L01_001D9384] == 0) {
-        o = func_003C24B0(D_L01_002EBDE8[D_L01_001D9384].id, 0);
-        if (o != 0) {
-            func_003C25D8(o, D_L01_002EBDE8[D_L01_001D9384].id);
-            *(s16 *)(o + 0x32) = 0xC0;
-            func_003C6F90(o, 0x5669E, 0, 0, 0);
-            *(u128_0049B088 *)(o + 0x10) = *(u128_0049B088 *)D_L01_001D93B0;
+        spawned = func_003C24B0(D_L01_002EBDE8[D_L01_001D9384].moby_class, 0);
+        if (spawned != 0) {
+            func_003C25D8(spawned, D_L01_002EBDE8[D_L01_001D9384].moby_class);
+            *(s16 *)(spawned + 0x32) = 0xC0;
+            func_003C6F90(spawned, 0x5669E, 0, 0, 0);
+            *(u128_0049B088 *)(spawned + 0x10) = *(u128_0049B088 *)D_L01_001D93B0;
         }
-        D_L01_001D9340[D_L01_001D9384] = o;
+        D_L01_001D9340[D_L01_001D9384] = spawned;
     }
     if (D_L01_001D9380 != D_L01_001D9384) {
-        obj = D_L01_001D9340[D_L01_001D9384];
-        if (obj != 0) {
-            if (D_L01_002EBDE8[D_L01_001D9384].flag == 0) {
-                qzero(obj + 0xF0);
-                *(f32 *)(obj + 0xF0) = 3.1415927f;
-                *(f32 *)(obj + 0xF4) = 1.5707964f;
-                f = *(f32 *)(*(u8 **)(obj + 0x24) + 0x24) * D_L01_001D93C8;
+        model = D_L01_001D9340[D_L01_001D9384];
+        if (model != 0) {
+            if (D_L01_002EBDE8[D_L01_001D9384].mode == 0) {
+                qzero(model + 0xF0);
+                *(f32 *)(model + 0xF0) = 3.1415927f;
+                *(f32 *)(model + 0xF4) = 1.5707964f;
+                scale = *(f32 *)(*(u8 **)(model + 0x24) + 0x24) * D_L01_001D93C8;
             } else {
-                qzero(obj + 0xF0);
-                f = *(f32 *)(*(u8 **)(obj + 0x24) + 0x24) * D_L01_001D93CC * D_L01_001D93C8;
+                qzero(model + 0xF0);
+                scale = *(f32 *)(*(u8 **)(model + 0x24) + 0x24) * D_L01_001D93CC * D_L01_001D93C8;
             }
-            *(f32 *)(obj + 0x2C) = f;
-            func_003C7C38(obj);
+            *(f32 *)(model + 0x2C) = scale;
+            func_003C7C38(model);
             D_L01_001D9380 = D_L01_001D9384;
         }
     }
-    g2 = D_L01_001E7580;
+    view2 = D_L01_001E7580;
     func_0038D308(D_L01_001E29C0 + 0x20, D_L01_001D9390);
     D_L01_001DFB94 = 0;
     func_00387218();
@@ -149,7 +152,7 @@ void func_L01_0049B088(void) {
     *(u128_0049B088 *)(D_L01_001E2A40 + 0x10) = *(u128_0049B088 *)(D_L01_001E29C0 + 0x10);
     func_0038CC88(D_L01_001E2A40 + 0x380, D_L01_001E29C0 + 0x20, 0x30);
     func_003861F0();
-    *(f32 *)(g2 + 0xB0) = 0.62f;
+    *(f32 *)(view2 + 0xB0) = 0.62f;
     func_003873C0();
     func_003C36C0();
     func_003C3638();
@@ -158,7 +161,7 @@ void func_L01_0049B088(void) {
     func_003861F0();
     func_003C2DC0();
     func_00387F68();
-    func_003A9500(0, (s32)D_L01_001DC0E8, b, a);
+    func_003A9500(0, (s32)D_L01_001DC0E8, top_row, bottom_row);
     func_003C6FE0(D_L01_001D9340[D_L01_001D9384]);
     func_003C7C38(D_L01_001D9340[D_L01_001D9384]);
     func_003C3780(D_L01_001D9340[D_L01_001D9384], 1);
@@ -168,7 +171,7 @@ void func_L01_0049B088(void) {
     func_003A9500(0, (s32)D_L01_001DC0E8 - 1, 0, (s32)D_L01_001DC0EC - 1);
     func_003A92F0(16);
     func_003C31B0();
-    *(f32 *)(g2 + 0xB0) = save;
+    *(f32 *)(view2 + 0xB0) = old_tan;
     func_003873C0();
 }
 /* localdecomp:end func_L01_0049B088 */

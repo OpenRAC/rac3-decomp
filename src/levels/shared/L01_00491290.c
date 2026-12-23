@@ -45,13 +45,15 @@ struct O_490778 {
 extern u8 D_00143950[];
 extern s32 func_003A5348(s32, s32, s32);
 extern s32 func_0013BFE0(s32);
-void func_L01_00491290(s32 a0) {
-    if (a0 & 0xA040) {
-        s32 *p;
+/* Options row handler: on left, right or Cross toggles the setting at +8 and sends its new value
+   to the sound server (probably stereo or mono). */
+void func_L01_00491290(s32 buttons) {
+    if (buttons & 0xA040) {
+        s32 *settings;
         func_003A5348(4, 0, 0);
-        p = (s32 *)D_00143950;
-        p[2] = p[2] == 0;
-        func_0013BFE0(p[2] ^ 1);
+        settings = (s32 *)D_00143950;
+        settings[2] = settings[2] == 0;
+        func_0013BFE0(settings[2] ^ 1);
     }
 }
 /* localdecomp:end func_L01_00491290 */
@@ -59,10 +61,11 @@ void func_L01_00491290(s32 a0) {
 /* localdecomp:start func_L01_004912D8 */
 extern u8 D_00143950[];
 extern s32 func_003A5348(s32, s32, s32);
-void func_L01_004912D8(s32 a0) {
-    if (a0 & 0xA040) {
-        u8 *p = D_00143950;
-        p[6] = p[6] == 0;
+/* Options row handler: on left, right or Cross flips the settings byte at +6. */
+void func_L01_004912D8(s32 buttons) {
+    if (buttons & 0xA040) {
+        u8 *settings = D_00143950;
+        settings[6] = settings[6] == 0;
         func_003A5348(4, 0, 0);
     }
 }
@@ -71,16 +74,18 @@ void func_L01_004912D8(s32 a0) {
 /* localdecomp:start func_L01_00491318 */
 extern u8 D_00143950[];
 extern s32 func_003A5348(s32 a0, s32 a1, s32 a2);
+/* Options slider handler: left and right lower or raise the setting at +0xC by 30, held within 0
+   to 1024 (probably a volume). */
 void func_L01_00491318(s32 buttons) {
-    s32 v;
+    s32 level;
     if (buttons & 0x8000) {
-        S_48DA70 *p = &(*(S_48DA70 *)&D_00143950);
-        v = p->val - 30;
-        p->val = (v < 0) ? 0 : v;
+        S_48DA70 *settings = &(*(S_48DA70 *)&D_00143950);
+        level = settings->val - 30;
+        settings->val = (level < 0) ? 0 : level;
     } else if (buttons & 0x2000) {
-        S_48DA70 *p = &(*(S_48DA70 *)&D_00143950);
-        v = p->val + 30;
-        p->val = (v > 1024) ? 1024 : v;
+        S_48DA70 *settings = &(*(S_48DA70 *)&D_00143950);
+        level = settings->val + 30;
+        settings->val = (level > 1024) ? 1024 : level;
     }
     func_003A5348(3, 0, 0);
 }
@@ -93,16 +98,18 @@ typedef struct {
 } S_491390;
 extern u8 D_00143950[];
 extern s32 func_003A5348(s32 a0, s32 a1, s32 a2);
+/* Options slider handler: left and right lower or raise the setting at +0x10 by 30, held within
+   0 to 1024 (probably a volume). */
 void func_L01_00491390(s32 buttons) {
-    s32 v;
+    s32 level;
     if (buttons & 0x8000) {
-        S_491390 *p = &(*(S_491390 *)&D_00143950);
-        v = p->val - 30;
-        p->val = (v < 0) ? 0 : v;
+        S_491390 *settings = &(*(S_491390 *)&D_00143950);
+        level = settings->val - 30;
+        settings->val = (level < 0) ? 0 : level;
     } else if (buttons & 0x2000) {
-        S_491390 *p = &(*(S_491390 *)&D_00143950);
-        v = p->val + 30;
-        p->val = (v > 1024) ? 1024 : v;
+        S_491390 *settings = &(*(S_491390 *)&D_00143950);
+        level = settings->val + 30;
+        settings->val = (level > 1024) ? 1024 : level;
     }
     func_003A5348(3, 0, 0);
 }
@@ -111,12 +118,13 @@ void func_L01_00491390(s32 buttons) {
 /* localdecomp:start func_L01_00491408 */
 extern u8 D_00143950[];
 extern s32 func_003A5348(s32, s32, s32);
-void func_L01_00491408(s32 a0) {
-    if (a0 & 0xA040) {
-        u8 *p;
+/* Options row handler: on left, right or Cross flips the settings byte at +5. */
+void func_L01_00491408(s32 buttons) {
+    if (buttons & 0xA040) {
+        u8 *settings;
         func_003A5348(4, 0, 0);
-        p = D_00143950;
-        p[5] = p[5] == 0;
+        settings = D_00143950;
+        settings[5] = settings[5] == 0;
     }
 }
 /* localdecomp:end func_L01_00491408 */
@@ -124,12 +132,13 @@ void func_L01_00491408(s32 a0) {
 /* localdecomp:start func_L01_00491448 */
 extern u8 D_00143950[];
 extern s32 func_003A5348(s32, s32, s32);
-void func_L01_00491448(s32 a0) {
-    if (a0 & 0xA040) {
-        u8 *p;
+/* Options row handler: on left, right or Cross flips the settings byte at +4. */
+void func_L01_00491448(s32 buttons) {
+    if (buttons & 0xA040) {
+        u8 *settings;
         func_003A5348(4, 0, 0);
-        p = D_00143950;
-        p[4] = p[4] == 0;
+        settings = D_00143950;
+        settings[4] = settings[4] == 0;
     }
 }
 /* localdecomp:end func_L01_00491448 */
@@ -138,12 +147,14 @@ void func_L01_00491448(s32 a0) {
 extern u8 D_00143950[];
 extern s32 func_003A5348(s32, s32, s32);
 extern void func_003873C0(void);
-void func_L01_00491488(s32 a0) {
-    if (a0 & 0xA040) {
-        u8 *p;
+/* Options row handler: on left, right or Cross toggles the widescreen setting and recomputes the
+   view projection. */
+void func_L01_00491488(s32 buttons) {
+    if (buttons & 0xA040) {
+        u8 *settings;
         func_003A5348(3, 0, 0);
-        p = D_00143950;
-        p[173] = p[173] == 0;
+        settings = D_00143950;
+        settings[173] = settings[173] == 0;
         func_003873C0();
     }
 }
@@ -165,8 +176,10 @@ extern s32 D_L01_001E0A20[2];
 extern s32 D_L01_001E0A40[2];
 extern s32 D_L01_001E0A60[2];
 extern V16_48DCD8 D_L01_001D8E28[];
-s32 func_L01_004914D0(s32 idx) {
-    V16_48DCD8 v;
+/* Returns the pause options menu's screen record for a GUI context (0 to 3), constructing all
+   four on first use. */
+s32 func_L01_004914D0(s32 context) {
+    V16_48DCD8 screens;
     if (D_L01_001E0A18 == 0) {
         func_003E6FA0(D_L01_001E0A00, (s32)func_L01_00491630, (s32)func_L01_00491A30_004914D0, (s32)func_L01_00491938, (s32)func_L01_00491AB0_004914D0, (s32)func_L01_00491AD0_004914D0);
         D_L01_001E0A18 = 1;
@@ -183,7 +196,7 @@ s32 func_L01_004914D0(s32 idx) {
         func_003E6FA0(D_L01_001E0A60, (s32)func_L01_00491630, (s32)func_L01_00491A30_004914D0, (s32)func_L01_00491938, (s32)func_L01_00491AB0_004914D0, (s32)func_L01_00491AD0_004914D0);
         D_L01_001E0A78 = 1;
     }
-    v = D_L01_001D8E28[0];
-    return *(s32 *)(v.b + (idx << 2));
+    screens = D_L01_001D8E28[0];
+    return *(s32 *)(screens.b + (context << 2));
 }
 /* localdecomp:end func_L01_004914D0 */

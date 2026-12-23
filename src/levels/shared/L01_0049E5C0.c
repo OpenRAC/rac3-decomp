@@ -81,21 +81,23 @@ extern s32 D_L01_001D94C4;
 extern s32 D_L01_001D94D4;
 extern void func_L01_00517190(s32, s32);
 
+/* Finds the next row after the selected one that can be shown and gives its picture to the
+   next-picture element. */
 void func_L01_0049E5C0(void) {
-    S_2EC7A8 *p;
-    s32 cont;
+    S_2EC7A8 *row;
+    s32 searching;
 
-    p = &((S_2EC7A8 *)&D_L01_002EC758)[D_L01_001D94C8];
-    cont = 1;
+    row = &((S_2EC7A8 *)&D_L01_002EC758)[D_L01_001D94C8];
+    searching = 1;
     do {
-        p++;
-        if (p->f0 == 0) {
-            cont = 0;
-        } else if (p->f14 != 0 || D_L01_001D94C4 != 0) {
-            cont = 0;
-            func_L01_00517190(D_L01_001D94D4, p->f8 + 1);
+        row++;
+        if (row->f0 == 0) {
+            searching = 0;
+        } else if (row->f14 != 0 || D_L01_001D94C4 != 0) {
+            searching = 0;
+            func_L01_00517190(D_L01_001D94D4, row->f8 + 1);
         }
-    } while (cont);
+    } while (searching);
 }
 /* localdecomp:end func_L01_0049E5C0 */
 
@@ -107,25 +109,27 @@ extern void func_L01_00517190(s32, s32);
 
 extern S_2EC760_0049E648 D_L01_002EC760[];
 
+/* Finds the nearest row before the selected one that can be shown and gives its picture to the
+   previous-picture element. */
 void func_L01_0049E648(void) {
-    s32 cont = 1;
+    s32 searching = 1;
     s32 i = D_L01_001D94C8;
-    s32 off = i * 24;
+    s32 row_offset = i * 24;
 
-    off -= 24;
+    row_offset -= 24;
 
     do {
         i--;
         if (i < 0) {
-            cont = 0;
+            searching = 0;
         } else {
-            if (((S_2EC7A8 *)((u8 *)&D_L01_002EC760 + off - 8))->f14 != 0 || D_L01_001D94C4 != 0) {
-                cont = 0;
-                func_L01_00517190(D_L01_001D94D0, ((S_2EC760_0049E648 *)((u8 *)&D_L01_002EC760 + off))->f0 + 1);
+            if (((S_2EC7A8 *)((u8 *)&D_L01_002EC760 + row_offset - 8))->f14 != 0 || D_L01_001D94C4 != 0) {
+                searching = 0;
+                func_L01_00517190(D_L01_001D94D0, ((S_2EC760_0049E648 *)((u8 *)&D_L01_002EC760 + row_offset))->f0 + 1);
             }
         }
-        off -= 24;
-    } while (cont);
+        row_offset -= 24;
+    } while (searching);
 }
 /* localdecomp:end func_L01_0049E648 */
 

@@ -19,41 +19,44 @@ extern S_0048A810 D_L03_002EB928[];
 extern s32 D_00142BA0[];
 extern u8 D_00142693 __attribute__((section(".data")));
 extern s32 func_L01_0041A4F0(void);
+/* Refreshes the flag of every entry in the table at D_L03_002EB928: set when any of the bits it
+   lists in D_00142BA0 is set (types 0 to 2), when D_00142693 is set (types 3, 4 and others), or
+   whenever challenge mode is active. Probably decides which choices are unlocked. */
 void func_L03_0048A810(void) {
     s32 i = 0;
-    s32 j;
-    s32 m;
-    u32 id;
-    u32 y;
-    s32 q;
-    u32 x;
-    s32 k;
+    s32 bit_index;
+    s32 mask;
+    u32 bit;
+    u32 first_bit;
+    s32 first_mask;
+    u32 listed_bit;
+    s32 listed_mask;
     s32 n;
     while (D_L03_002EB928[i].active != 0) {
         switch (D_L03_002EB928[i].type) {
         case 0:
-            y = (u32)D_L03_002EB928[i].list;
-            q = 1 << (y & 0x1F);
-            D_L03_002EB928[i].flag = (D_00142BA0[y >> 2] & q) || func_L01_0041A4F0() != 0;
+            first_bit = (u32)D_L03_002EB928[i].list;
+            first_mask = 1 << (first_bit & 0x1F);
+            D_L03_002EB928[i].flag = (D_00142BA0[first_bit >> 2] & first_mask) || func_L01_0041A4F0() != 0;
             n = i + 1;
             break;
         case 1:
             D_L03_002EB928[i].flag = 0;
             n = i + 1;
-            j = 0;
+            bit_index = 0;
             if (D_L03_002EB928[i].list[0] != 0) {
                 do {
                     D_L03_002EB928[i].flag = D_L03_002EB928[i].flag != 0
-                        || (x = D_L03_002EB928[i].list[j], k = 1 << (x & 0x1F), D_00142BA0[x >> 2] & k)
+                        || (listed_bit = D_L03_002EB928[i].list[bit_index], listed_mask = 1 << (listed_bit & 0x1F), D_00142BA0[listed_bit >> 2] & listed_mask)
                         || func_L01_0041A4F0() != 0;
-                    j++;
-                } while (D_L03_002EB928[i].list[j] != 0);
+                    bit_index++;
+                } while (D_L03_002EB928[i].list[bit_index] != 0);
             }
             break;
         case 2:
-            id = (u32)D_L03_002EB928[i].list;
-            m = 1 << (id & 0x1F);
-            D_L03_002EB928[i].flag = (D_00142BA0[id >> 2] & m) || func_L01_0041A4F0() != 0;
+            bit = (u32)D_L03_002EB928[i].list;
+            mask = 1 << (bit & 0x1F);
+            D_L03_002EB928[i].flag = (D_00142BA0[bit >> 2] & mask) || func_L01_0041A4F0() != 0;
             n = i + 1;
             break;
         case 3:

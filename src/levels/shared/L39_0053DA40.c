@@ -7,31 +7,34 @@ typedef struct {
 } S_352C4C_0053DA40;
 typedef struct { u32 w0; s32 w4; } M_0053DA40;
 typedef struct {
-    u8 p0[0x1C]; s32 f1C; u8 p20[0x20]; s32 f40; u8 p44[0x24]; s32 f68; u8 p6C[0x40]; s32 fAC; u8 pB0[8]; s32 fB8; s32 fBC;
+    u8 p0[0x1C]; s32 node_index; u8 p20[0x20]; s32 f40; u8 p44[0x24]; s32 f68; u8 p6C[0x40]; s32 turret_group; u8 pB0[8]; s32 rebuild_count; s32 turrets_down_frames;
 } O_0053DA40;
 extern S_352C4C_0053DA40 *D_L39_00352B4C[];
 extern s32 D_L39_00352950[];
 extern void func_L39_00662B18(M_0053DA40 *, void *, s32);
 extern void func_L39_0055D948(s32, s32);
 
-void func_L39_0053DA40(u8 *a0, M_0053DA40 *m) {
-    O_0053DA40 *o = *(O_0053DA40 **)(a0 + 0x68);
-    s32 buf;
-    switch (m->w0 & 0xF) {
+/* Applies one network event to a multiplayer node: event 0 sets the flag at pvar +0x40, event 1
+   keeps the value of the earliest such event (probably the winning team), and event 2 rebuilds
+   the node's turret group and counts the rebuild. */
+void func_L39_0053DA40(u8 *moby, M_0053DA40 *event) {
+    O_0053DA40 *pvars = *(O_0053DA40 **)(moby + 0x68);
+    s32 value;
+    switch (event->w0 & 0xF) {
     case 0:
-        o->f40 = 1;
+        pvars->f40 = 1;
         break;
     case 1:
-        func_L39_00662B18(m, &buf, 4);
-        if (o->f68 == -1 || m->w4 + (s32)(m->w0 >> 13) < o->f68) {
-            D_L39_00352950[0] = buf;
-            o->f68 = m->w4 + (s32)(m->w0 >> 13);
+        func_L39_00662B18(event, &value, 4);
+        if (pvars->f68 == -1 || event->w4 + (s32)(event->w0 >> 13) < pvars->f68) {
+            D_L39_00352950[0] = value;
+            pvars->f68 = event->w4 + (s32)(event->w0 >> 13);
         }
         break;
     case 2:
-        func_L39_0055D948(o->fAC, D_L39_00352B4C[0]->f88[o->f1C]);
-        o->fBC = 0;
-        o->fB8++;
+        func_L39_0055D948(pvars->turret_group, D_L39_00352B4C[0]->f88[pvars->node_index]);
+        pvars->turrets_down_frames = 0;
+        pvars->rebuild_count++;
         break;
     }
 }
@@ -75,27 +78,32 @@ extern void func_L39_0053D960(u8 *);
 extern s32 func_L39_0053D9E8(s32);
 extern void func_L39_0053DA10(s32);
 
-s32 func_L39_0053DB28(Obj_0053DB28 *a0, s32 a1) {
-    Cur_0053DB28 *p;
-    if (a1 == 0 && a0->f20 == 2) {
-        p = (Cur_0053DB28 *)a0->f68;
-        if (p->f40 == 0) {
-            if (!func_L01_00445AD0(p->fB0, 5, 0)) {
-                if (!func_L39_0053D8E8_0053DB28((s32)a0)) {
-                    func_L39_0053D910((s32)a0);
+/* Sends the node's network events when their conditions are met and the event is not already
+   queued: 0 once every member of its first group is in state 5, then 1 when the core moby
+   reaches the node's state (game mode 0 only), and 2 after the turrets have stayed down long
+   enough. Always returns 0. */
+s32 func_L39_0053DB28(Obj_0053DB28 *moby, s32 mode) {
+    Cur_0053DB28 *pvars;
+    if (mode == 0 && moby->f20 == 2) {
+        pvars = (Cur_0053DB28 *)moby->f68;
+        if (pvars->f40 == 0) {
+            if (!func_L01_00445AD0(pvars->fB0, 5, 0)) {
+                if (!func_L39_0053D8E8_0053DB28((s32)moby)) {
+                    func_L39_0053D910((s32)moby);
                 }
             }
         } else {
-            if (D_L39_00241640->f180 == 0 && p->fB4 >= 0) {
-                Ent_0053DB28 *e = (Ent_0053DB28 *)((p->fB4 << 8) + (s32)D_L39_0024BF5C);
-                if (e->fAA == 0x1C57 && e->f20 == a0->f20) {
-                    if (!func_L39_0053D938_0053DB28((s32)a0)) func_L39_0053D960((u8 *)a0);
+            if (D_L39_00241640->f180 == 0 && pvars->fB4 >= 0) {
+                Ent_0053DB28 *core = (Ent_0053DB28 *)((pvars->fB4 << 8) + (s32)D_L39_0024BF5C);
+                if (core->fAA == 0x1C57 && core->f20 == moby->f20) {
+                    if (!func_L39_0053D938_0053DB28((s32)moby)) func_L39_0053D960((u8 *)moby);
                 }
             }
-            if (!func_L01_00445AD0(p->fAC, 7, 0)) {
-                if (p->fBC >= (s32)((f32)(p->fB8 * 10 + 30) * 50.0f)) {
-                    if (!func_L39_0053D9E8((s32)a0)) {
-                        func_L39_0053DA10((s32)a0);
+            if (!func_L01_00445AD0(pvars->fAC, 7, 0)) {
+                /* 30 s at 50 frames per second, plus 10 s for every earlier rebuild. */
+                if (pvars->fBC >= (s32)((f32)(pvars->fB8 * 10 + 30) * 50.0f)) {
+                    if (!func_L39_0053D9E8((s32)moby)) {
+                        func_L39_0053DA10((s32)moby);
                     }
                 }
             }
@@ -112,7 +120,7 @@ typedef struct {
     f32 f8;
     u8 padC[0xC];
     s32 f18;
-    s32 f1C;
+    s32 node_index;
     u8 pad20[4];
     s32 f24;
     u8 pad28[0x18];
@@ -126,13 +134,13 @@ typedef struct {
     u8 pad7C[0x14];
     s32 f90[6];
     u8 padA8[4];
-    s32 fAC;
-    s32 fB0;
-    s32 fB4;
-    s32 fB8;
-    s32 fBC;
-    s32 fC0;
-    s32 fC4;
+    s32 turret_group;
+    s32 structure_group;
+    s32 core_index;
+    s32 rebuild_count;
+    s32 turrets_down_frames;
+    s32 warning_timer;
+    s32 critical_warning_armed;
     u8 padC8[0x54];
     s32 f11C;
     u8 pad120[0x30];
@@ -205,142 +213,147 @@ extern u8 *func_L39_0061BF38(s32);
 extern void func_L39_0053E300();
 extern s32 func_L01_00445AD0(s32, s32, s32);
 
-void func_L39_0053DC78(O_0053DC78 *a0) {
-    S_0053DC78 *s = a0->f68;
+/* Per-frame update of a multiplayer node: registers its draw callback, sets up its pvars, totals
+   the maximum and current health of its structures, warns the owning team's local players when
+   the health drops, and counts the frames all its turrets have been down. */
+void func_L39_0053DC78(O_0053DC78 *moby) {
+    S_0053DC78 *pvars = moby->f68;
     s32 i;
     s32 j;
-    s32 idx;
+    s32 node_index;
 
-    if (a0->f20 != 0) {
-        func_L01_00404808(func_L39_0053E300, a0);
+    if (moby->f20 != 0) {
+        func_L01_00404808(func_L39_0053E300, moby);
     }
-    if (a0->f20 == 0) {
+    if (moby->f20 == 0) {
         if (((G_0053DC78 *)D_L39_00241640)->f190 == 0) {
-            func_003C2880(a0);
+            func_003C2880(moby);
             return;
         }
-        func_L39_0066C828(a0, -1, 1);
-        a0->f20 = 1;
-        a0->f30 = 0xFF;
-        a0->f32 = 0x1FF;
-        s->f18 = 0;
-        s->f4 = func_L39_005B44C8();
-        s->f8 = func_L39_005B44C8();
-        s->fC0 = 500;
-        s->fC4 = 1;
-        s->fB8 = 0;
-        idx = 0;
+        func_L39_0066C828(moby, -1, 1);
+        moby->f20 = 1;
+        moby->f30 = 0xFF;
+        moby->f32 = 0x1FF;
+        pvars->f18 = 0;
+        pvars->f4 = func_L39_005B44C8();
+        pvars->f8 = func_L39_005B44C8();
+        pvars->warning_timer = 500;
+        pvars->critical_warning_armed = 1;
+        pvars->rebuild_count = 0;
+        node_index = 0;
         for (i = 0; i < 8; i++) {
-            if ((u8 *)D_L39_0024BF5C + (D_L39_00352940.f20C->f40[i] << 8) == (u8 *)a0) {
-                idx = i;
+            if ((u8 *)D_L39_0024BF5C + (D_L39_00352940.f20C->f40[i] << 8) == (u8 *)moby) {
+                node_index = i;
                 break;
             }
         }
-        D_L39_00352940.f20C->f108[idx] = 100.0f;
-        D_L39_00352940.f20C->f148[idx] = 100.0f;
-        D_L39_00352940.f20C->f128[idx] = 100.0f;
+        D_L39_00352940.f20C->f108[node_index] = 100.0f;
+        D_L39_00352940.f20C->f148[node_index] = 100.0f;
+        D_L39_00352940.f20C->f128[node_index] = 100.0f;
         for (i = 0; i < 4; i++) {
             for (j = 0; j < 2; j++) {
-                s->f44[i][j] = 0;
-                s->f150[i][j] = 0;
+                pvars->f44[i][j] = 0;
+                pvars->f150[i][j] = 0;
             }
         }
         for (i = 0; i < 6; i++) {
-            s->f90[i] = 0;
-            s->f170[i] = 0;
+            pvars->f90[i] = 0;
+            pvars->f170[i] = 0;
         }
-        s->f1C = idx;
-        s->f68 = -1;
-        s->f188 = 0;
-        s->f11C = 0;
-        s->f18C = 0;
-        s->f74 = 0;
-        s->f190 = 0;
-        s->f78 = 0;
-        s->f24 = 0;
-    } else if (a0->f20 == 1) {
-        s16 *p;
-        P_0053DC78 *q;
-        D_L39_00352940.f20C->f108[s->f1C] = 0;
+        pvars->node_index = node_index;
+        pvars->f68 = -1;
+        pvars->f188 = 0;
+        pvars->f11C = 0;
+        pvars->f18C = 0;
+        pvars->f74 = 0;
+        pvars->f190 = 0;
+        pvars->f78 = 0;
+        pvars->f24 = 0;
+    } else if (moby->f20 == 1) {
+        s16 *member;
+        P_0053DC78 *damage_record;
+        D_L39_00352940.f20C->f108[pvars->node_index] = 0;
         if (((G_0053DC78 *)D_L39_00241640)->f194 != 0) {
-            for (p = D_L39_002927E0[s->fB0];
-                 (s->fB0 & 0xFF) != 0xFF && s->fB0 <= D_L39_0024BF98 && p != 0 && (p[-1] >= 0 || p == D_L39_002927E0[s->fB0]);
-                 p++) {
-                u8 *o = (u8 *)D_L39_0024BF5C + ((u16)p[0] & 0x7FFF) * 256;
+            for (member = D_L39_002927E0[pvars->structure_group];
+                 (pvars->structure_group & 0xFF) != 0xFF && pvars->structure_group <= D_L39_0024BF98 && member != 0 && (member[-1] >= 0 || member == D_L39_002927E0[pvars->structure_group]);
+                 member++) {
+                u8 *o = (u8 *)D_L39_0024BF5C + ((u16)member[0] & 0x7FFF) * 256;
                 if (o == 0) break;
-                q = func_00382348(o);
-                if (q != 0) {
-                    D_L39_00352940.f20C->f108[s->f1C] += q->f4;
+                damage_record = func_00382348(o);
+                if (damage_record != 0) {
+                    D_L39_00352940.f20C->f108[pvars->node_index] += damage_record->f4;
                 }
             }
         }
-        if (s->fB4 >= 0) {
-            q = func_00382348(D_L39_0024BF5C_0053DC78 + (s->fB4 << 8));
-            if (q != 0) {
-                D_L39_00352940.f20C->f108[s->f1C] += q->f4;
+        if (pvars->core_index >= 0) {
+            damage_record = func_00382348(D_L39_0024BF5C_0053DC78 + (pvars->core_index << 8));
+            if (damage_record != 0) {
+                D_L39_00352940.f20C->f108[pvars->node_index] += damage_record->f4;
             }
         }
-        D_L39_00352940.f20C->f148[s->f1C] = D_L39_00352940.f20C->f108[s->f1C];
-        D_L39_00352940.f20C->f128[s->f1C] = D_L39_00352940.f20C->f108[s->f1C];
-        a0->f20 = 2;
-    } else if (a0->f20 == 2) {
-        s16 *p;
-        P_0053DC78 *q;
-        f32 *fp;
-        u8 *vec;
-        s32 flag;
-        D_L39_00352940.f20C->f148[s->f1C] = 0;
-        vec = (u8 *)&s->fC0;
+        D_L39_00352940.f20C->f148[pvars->node_index] = D_L39_00352940.f20C->f108[pvars->node_index];
+        D_L39_00352940.f20C->f128[pvars->node_index] = D_L39_00352940.f20C->f108[pvars->node_index];
+        moby->f20 = 2;
+    } else if (moby->f20 == 2) {
+        s16 *member;
+        P_0053DC78 *damage_record;
+        f32 *health;
+        u8 *warning_timer;
+        s32 went_critical;
+        D_L39_00352940.f20C->f148[pvars->node_index] = 0;
+        warning_timer = (u8 *)&pvars->warning_timer;
         if (((G_0053DC78 *)D_L39_00241640)->f194 != 0) {
-            for (p = D_L39_002927E0[s->fB0];
-                 (s->fB0 & 0xFF) != 0xFF && s->fB0 <= D_L39_0024BF98 && p != 0 && (p[-1] >= 0 || p == D_L39_002927E0[s->fB0]);
-                 p++) {
-                u8 *o = (u8 *)D_L39_0024BF5C + ((u16)p[0] & 0x7FFF) * 256;
+            for (member = D_L39_002927E0[pvars->structure_group];
+                 (pvars->structure_group & 0xFF) != 0xFF && pvars->structure_group <= D_L39_0024BF98 && member != 0 && (member[-1] >= 0 || member == D_L39_002927E0[pvars->structure_group]);
+                 member++) {
+                u8 *o = (u8 *)D_L39_0024BF5C + ((u16)member[0] & 0x7FFF) * 256;
                 if (o == 0) break;
-                fp = (f32 *)func_00382348(o);
-                if (fp != 0) {
-                    D_L39_00352940.f20C->f148[s->f1C] += *fp;
+                health = (f32 *)func_00382348(o);
+                if (health != 0) {
+                    D_L39_00352940.f20C->f148[pvars->node_index] += *health;
                 }
             }
         }
-        if (s->fB4 >= 0) {
-            fp = (f32 *)func_00382348(D_L39_0024BF5C_0053DC78 + (s->fB4 << 8));
-            if (fp != 0) {
-                D_L39_00352940.f20C->f148[s->f1C] += *fp;
+        if (pvars->core_index >= 0) {
+            health = (f32 *)func_00382348(D_L39_0024BF5C_0053DC78 + (pvars->core_index << 8));
+            if (health != 0) {
+                D_L39_00352940.f20C->f148[pvars->node_index] += *health;
             }
         }
-        func_0038CAD0(vec);
+        func_0038CAD0(warning_timer);
         if (((G_0053DC78 *)D_L39_00241640)->f180 == 0) {
-            if (D_L39_00352940.f20C->f148[s->f1C] != D_L39_00352940.f20C->f128[s->f1C]) {
-                flag = 0;
-                if (s->fC4 == 1) {
-                    if (D_L39_00352940.f20C->f148[s->f1C] < D_L39_00352940.f20C->f108[s->f1C] * 0.2f) {
-                        s->fC4 = 0;
-                        flag = 1;
+            if (D_L39_00352940.f20C->f148[pvars->node_index] != D_L39_00352940.f20C->f128[pvars->node_index]) {
+                went_critical = 0;
+                if (pvars->critical_warning_armed == 1) {
+                    /* Below 20% health the critical message is sent once, without waiting for
+                       the timer. */
+                    if (D_L39_00352940.f20C->f148[pvars->node_index] < D_L39_00352940.f20C->f108[pvars->node_index] * 0.2f) {
+                        pvars->critical_warning_armed = 0;
+                        went_critical = 1;
                     }
                 }
-                if ((s->fC4 != 0 && s->fC0 == 0) || flag != 0) {
-                    s32 id = D_L39_00352940.f20C->f88[s->f1C];
+                if ((pvars->critical_warning_armed != 0 && pvars->warning_timer == 0) || went_critical != 0) {
+                    s32 team = D_L39_00352940.f20C->f88[pvars->node_index];
                     s32 k;
-                    s->fC0 = 0x8CA;
+                    pvars->warning_timer = 0x8CA;
                     for (k = 0; k < *D_L39_00241120; k++) {
-                        u8 *pl = func_L39_0061BF38(k);
-                        if (pl != 0 && *(s32 *)(pl + 0x2548) == id) {
-                            if (flag != 0) {
-                                func_L01_00451F60(0x1160, -1, pl[0x24C9]);
+                        u8 *player = func_L39_0061BF38(k);
+                        if (player != 0 && *(s32 *)(player + 0x2548) == team) {
+                            if (went_critical != 0) {
+                                func_L01_00451F60(0x1160, -1, player[0x24C9]);
                             } else {
-                                func_L01_00451F60(0x115F, -1, pl[0x24C9]);
+                                func_L01_00451F60(0x115F, -1, player[0x24C9]);
                             }
                         }
                     }
                 }
             }
         }
-        if (s->f40 != 0) {
-            if (func_L01_00445AD0(s->fAC, 7, 0) == 0) {
-                s->fBC = s->fBC + 1;
+        if (pvars->f40 != 0) {
+            if (func_L01_00445AD0(pvars->turret_group, 7, 0) == 0) {
+                pvars->turrets_down_frames = pvars->turrets_down_frames + 1;
             } else {
-                s->fBC = 0;
+                pvars->turrets_down_frames = 0;
             }
         }
     }

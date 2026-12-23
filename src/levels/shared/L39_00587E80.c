@@ -11,6 +11,8 @@ extern u32 *D_L39_0024CAD0_b;
 extern void func_0038CC88(void *, void *, s32);
 extern void func_003A9440(s32, long);
 
+/* Appends to the draw chain the fixed setup packet, the draw environment and the view's scissor
+   rectangle, then sets the fog color from the view and register 0x51 to 0. */
 void func_L39_00587E80(void) {
     D_L39_0024CAD0[0] = 0x30000013;
     D_L39_0024CAD0[1] = (u32)D_001A4160;

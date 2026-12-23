@@ -10,43 +10,45 @@ extern s32 func_L01_0043B568(s32, s32, s32);
 extern s32 func_00382468(s32);
 extern void func_L21_00337BF0(void *);
 
-void func_L21_00338638(void *arg0, s32 arg1) {
-    u8 *p;
-    u8 *r;
-    S_00338638 *list;
+/* While fewer than the wanted number of helpers are attacking, picks a random idle helper in the
+   fight positions and orders it into state 1. */
+void func_L21_00338638(void *moby, s32 wanted) {
+    u8 *pvars;
+    u8 *helper_funcs;
+    S_00338638 *positions;
     s32 tries;
-    s32 n;
+    s32 idle_count;
     s32 i;
-    void *m;
-    s32 buf[6];
+    void *helper;
+    s32 idle_slots[6];
 
-    p = *(u8 **)((u8 *)arg0 + 0x68);
-    r = (u8 *)func_L01_0043B568(0x1C18, 0, 0x44);
-    if (r == 0) {
+    pvars = *(u8 **)((u8 *)moby + 0x68);
+    helper_funcs = (u8 *)func_L01_0043B568(0x1C18, 0, 0x44);
+    if (helper_funcs == 0) {
         return;
     }
-    for (tries = 0; p[0x7B] + p[0x7E] < arg1 && p[0x7A] != 0 && tries < 12;) {
-        list = (S_00338638 *)(p + 0x60);
-        n = 0;
+    for (tries = 0; pvars[0x7B] + pvars[0x7E] < wanted && pvars[0x7A] != 0 && tries < 12;) {
+        positions = (S_00338638 *)(pvars + 0x60);
+        idle_count = 0;
         for (i = 0; i < 6; i++) {
-            m = list->m[i];
-            if (m == 0) {
+            helper = positions->m[i];
+            if (helper == 0) {
                 continue;
             }
-            if (*(s16 *)((u8 *)m + 0xAA) == 0x1BC5) {
+            if (*(s16 *)((u8 *)helper + 0xAA) == 0x1BC5) {
                 continue;
             }
-            if (((s32 (*)(void *))(*(void **)(r + 0x34)))(m) != 0) {
+            if (((s32 (*)(void *))(*(void **)(helper_funcs + 0x34)))(helper) != 0) {
                 continue;
             }
-            buf[n++] = i;
+            idle_slots[idle_count++] = i;
         }
-        if (n <= 0) {
+        if (idle_count <= 0) {
             return;
         }
         tries++;
-        ((void (*)(void *, s32))(*(void **)(r + 0x8)))(list->m[buf[func_00382468(n)]], 1);
-        func_L21_00337BF0(arg0);
+        ((void (*)(void *, s32))(*(void **)(helper_funcs + 0x8)))(positions->m[idle_slots[func_00382468(idle_count)]], 1);
+        func_L21_00337BF0(moby);
     }
 }
 /* localdecomp:end func_L21_00338638 */

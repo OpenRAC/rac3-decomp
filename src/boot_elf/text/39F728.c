@@ -433,36 +433,40 @@ extern u32 D_142BA0[];
 extern u8 D_1BBB18[];
 extern u8 D_1D5570[];
 extern s32 func_00381C58_0039F728(s32, s32);
-s32 func_0039F728(a0, kind, a2)
-    s32 a0;
+/* Tests one mission condition: kind picks what is checked (item owned, item new, a flag or bit
+   in one of several save tables, or a callback) and arg is its argument. Returns nonzero when
+   the condition holds; kinds 0 and 12 never do. */
+s32 func_0039F728(level, kind, arg)
+    s32 level;
     s16 kind;
-    s32 a2;
+    s32 arg;
 {
     switch (kind) {
     case 1:
-        return D_1D5530[a2] != 0;
+        return D_1D5530[arg] != 0;
     case 2:
-        return D_142CA0[a2] != 0;
+        return D_142CA0[arg] != 0;
     case 3:
-        return D_142D40[a2] != 0;
+        return D_142D40[arg] != 0;
     case 4:
-        if (a2 < 0x72) return D_143230_0039F728[a2].fC != 0;
+        if (arg < 0x72) return D_143230_0039F728[arg].fC != 0;
         return 0;
     case 5:
-        if (a2 < 0x72) return D_143230_0039F728[a2].fC >= 2;
+        if (arg < 0x72) return D_143230_0039F728[arg].fC >= 2;
         return 0;
     case 6:
-        return D_1426E0[a2] != 0;
+        return D_1426E0[arg] != 0;
     case 7:
-        if (a2 != 0) return ((s32 (*)())a2)() != 0;
+        /* A null callback falls through to the bit test of case 9. */
+        if (arg != 0) return ((s32 (*)())arg)() != 0;
     case 9:
-        return (D_142BA0[(u32)a2 >> 2] & (1 << (a2 & 0x1F))) != 0;
+        return (D_142BA0[(u32)arg >> 2] & (1 << (arg & 0x1F))) != 0;
     case 8:
-        return D_1BBB18[(a2 & 0xFFFF) + (a2 >> 16) * 8] != 0;
+        return D_1BBB18[(arg & 0xFFFF) + (arg >> 16) * 8] != 0;
     case 10:
-        return func_00381C58_0039F728(a0, a2);
+        return func_00381C58_0039F728(level, arg);
     case 11:
-        return D_1D5570[a2] != 0;
+        return D_1D5570[arg] != 0;
     case 12:
         break;
     }

@@ -7,8 +7,9 @@ extern void func_L01_003B1040(void *);
 extern void func_L01_003B0F18(void *);
 
 extern void func_L01_003B0F48();
-void func_L01_003B0F18(void *p) {
-    func_L01_003B0F48(p);
-    func_L01_003B1040(p);
+/* Runs func_L01_003B0F48 and then func_L01_003B1040 on the same argument. */
+void func_L01_003B0F18(void *moby) {
+    func_L01_003B0F48(moby);
+    func_L01_003B1040(moby);
 }
 /* localdecomp:end func_L01_003B0F18 */

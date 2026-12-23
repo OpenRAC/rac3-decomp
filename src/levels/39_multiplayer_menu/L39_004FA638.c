@@ -115,74 +115,76 @@ extern void func_L39_004FA538(u8 *, s32);
 extern void func_L39_004FAB48(S_NAME_004FA638 *);
 extern u8 D_L39_0050A710[];
 
-/* d2i_X509_NAME: Decodes a DER X509_NAME: a SEQUENCE of SETs of name entries. Each SET gets a set number in its entries, and the original encoded bytes are kept in the name.
- * Parameters: arg0 an optional in/out name (the local a), pp the in/out read pointer, length the bytes available. Returns the name, or 0 on error (reason 0xA7). */
-void *func_L39_004FA7F8(void *arg0, u8 **pp, s64 length) {
-    S_NAME_004FA638 **a = arg0;
-    s32 set = 0, i;
+/* d2i_X509_NAME: from OpenSSL. Decodes a DER X509_NAME: a SEQUENCE of SETs of name entries. Each
+   SET gets its own set number in its entries, and the original encoded bytes are kept in the
+   name. name_ptr is an optional in/out name, pp the in/out read pointer and length the bytes
+   available. Returns the name, or 0 on error (reason 0xA7). */
+void *func_L39_004FA7F8(void *name_ptr, u8 **pp, s64 length) {
+    S_NAME_004FA638 **name_out = name_ptr;
+    s32 set = 0, encoded_len;
     s32 idx = 0;
-    u8 *orig;
-    ASN1_CTX_004FA7F8 c;
+    u8 *encoded_start;
+    ASN1_CTX_004FA7F8 ctx;
     S_NAME_004FA638 *ret = 0;
 
-    c.pp = pp;
-    c.q = *pp;
-    c.error = 4;
-    if (a == 0 || *a == 0) {
+    ctx.pp = pp;
+    ctx.q = *pp;
+    ctx.error = 4;
+    if (name_out == 0 || *name_out == 0) {
         if ((ret = func_L39_004FAAB0_004FA7F8()) == 0) {
-            c.line = 0xB0;
+            ctx.line = 0xB0;
             goto err;
         }
     } else {
-        ret = *a;
+        ret = *name_out;
     }
-    orig = *pp;
+    encoded_start = *pp;
     if (ret->entries->num > 0) {
         while (ret->entries->num > 0) {
             func_L39_004FAC00(func_L39_004CC408(ret->entries));
         }
     }
-    c.p = *pp;
-    c.max = (length == 0) ? 0 : c.p + (s32)length;
-    if (!func_L39_004FA2A8(&c, &length)) {
-        c.line = 0xBB;
+    ctx.p = *pp;
+    ctx.max = (length == 0) ? 0 : ctx.p + (s32)length;
+    if (!func_L39_004FA2A8(&ctx, &length)) {
+        ctx.line = 0xBB;
         goto err;
     }
     for (;;) {
-        if (((c.inf & 1) == 0) ? (c.slen <= 0) : (c.eos = func_L39_0050A5A0(&c.p, c.slen))) {
+        if (((ctx.inf & 1) == 0) ? (ctx.slen <= 0) : (ctx.eos = func_L39_0050A5A0(&ctx.p, ctx.slen))) {
             break;
         }
-        c.q = c.p;
-        if (func_L39_004FADD8(&ret->entries, &c.p, c.slen, D_L39_0050A710, func_L39_004FAC00, 0x11, 0) == 0) {
-            c.line = 0xC0;
+        ctx.q = ctx.p;
+        if (func_L39_004FADD8(&ret->entries, &ctx.p, ctx.slen, D_L39_0050A710, func_L39_004FAC00, 0x11, 0) == 0) {
+            ctx.line = 0xC0;
             goto err;
         }
-        c.slen -= (c.p - c.q);
+        ctx.slen -= (ctx.p - ctx.q);
         for (; idx < ret->entries->num; idx++) {
             ((S_ENTRY_004FA638 *)ret->entries->data[idx])->set = set;
         }
         set++;
     }
-    i = (s32)(c.p - orig);
-    if (!func_L39_004DB1C0(ret->bytes, i)) {
+    encoded_len = (s32)(ctx.p - encoded_start);
+    if (!func_L39_004DB1C0(ret->bytes, encoded_len)) {
         goto err;
     }
-    func_0011D380(ret->bytes->data, orig, i);
-    ret->bytes->length = i;
+    func_0011D380(ret->bytes->data, encoded_start, encoded_len);
+    ret->bytes->length = encoded_len;
     ret->modified = 0;
-    if (!func_L39_004FA228(&c)) {
-        c.line = 0xCF;
+    if (!func_L39_004FA228(&ctx)) {
+        ctx.line = 0xCF;
         goto err;
     }
-    *pp = c.p;
-    if (a != 0) {
-        *a = ret;
+    *pp = ctx.p;
+    if (name_out != 0) {
+        *name_out = ret;
     }
     return ret;
 err:
-    func_L39_004BC6C8(0xD, 0xA7, c.error, 0, 0);
-    func_L39_004FA538(*pp, (s32)(c.q - *pp));
-    if (ret != 0 && (a == 0 || *a != ret)) {
+    func_L39_004BC6C8(0xD, 0xA7, ctx.error, 0, 0);
+    func_L39_004FA538(*pp, (s32)(ctx.q - *pp));
+    if (ret != 0 && (name_out == 0 || *name_out != ret)) {
         func_L39_004FAB48(ret);
     }
     return 0;

@@ -13,12 +13,12 @@ typedef struct {
     vu0_v4 spot[8];
     s32 a110[8];
     s32 step[8];
-    s32 a150[8];
-    s32 a170[8];
+    s32 camera_volume_active[8];
+    s32 camera_volume[8];
     u8 *owner[8];
     f32 len[8];
 } V_00413978;
-typedef struct { u8 p0[0xD0]; u8 bD0; u8 pD1[0xB]; u8 *pDC; } Slot_00413978;
+typedef struct { u8 p0[0xD0]; u8 in_use; u8 pD1[0xB]; u8 *owner; } Slot_00413978;
 
 extern s32 D_L40_00241128;
 extern u8 *D_L40_00248500;
@@ -31,21 +31,24 @@ extern u8 D_L40_003BFE20[];
 extern f32 D_L40_00247480[] __attribute__((section(".sdata")));
 extern f32 D_L40_00247490[] __attribute__((section(".sdata")));
 
-static __inline__ u32 decode_00413978(u8 *q) {
+/* Unscrambles the byte-keyed value stored at q: gathers 8 bytes from a table picked by the key
+   byte and the address, XORs them with the address and returns the second word; 0 when the key
+   byte is 0. */
+static __inline__ u32 decode_00413978(u8 *field) {
     Buf_00413978 buf;
-    s32 n, k, m, i;
-    u8 *d;
+    s32 key, phase, base, i;
+    u8 *out;
     u32 a, b;
 
-    if (*q == 0) return 0;
-    n = *q;
-    k = ((u32)q - n) & 7;
-    m = n + 1;
-    d = buf.b;
+    if (*field == 0) return 0;
+    key = *field;
+    phase = ((u32)field - key) & 7;
+    base = key + 1;
+    out = buf.b;
     for (i = 0; i < 40; i += 5) {
-        *d++ = D_L40_003BFE20[m + ((k + i) & 7) * 255];
+        *out++ = D_L40_003BFE20[base + ((phase + i) & 7) * 255];
     }
-    a = buf.w[0] ^ (u32)q;
+    a = buf.w[0] ^ (u32)field;
     b = buf.w[1] ^ a;
     buf.w[0] = a;
     buf.w[1] = b;
@@ -77,7 +80,7 @@ void func_L40_00413978(u8 *moby) {
     V_00413978 *anchor = *(V_00413978 **)(moby + 0x68);
     s32 i;
     s32 j;
-    u8 *e;
+    u8 *target_record;
     f32 half;
 
     if (D_L40_00241128 == 2) {
@@ -86,22 +89,22 @@ void func_L40_00413978(u8 *moby) {
     switch (moby[0x20]) {
     case 0:
         if (anchor->target != -1) {
-            e = (u8 *)(anchor->target * 128 + (s32)D_L40_00248500);
-            *(f32 *)(moby + 0xF8) = func_0038D160(*(f32 *)(moby + 0x10) - *(f32 *)(e + 0x30),
-                                               *(f32 *)(moby + 0x14) - *(f32 *)(e + 0x34));
+            target_record = (u8 *)(anchor->target * 128 + (s32)D_L40_00248500);
+            *(f32 *)(moby + 0xF8) = func_0038D160(*(f32 *)(moby + 0x10) - *(f32 *)(target_record + 0x30),
+                                               *(f32 *)(moby + 0x14) - *(f32 *)(target_record + 0x34));
         } else if (anchor->path == anchor->target) {
             func_003C2880(moby);
             return;
         } else {
-            e = (u8 *)((anchor->path << 8) + (s32)D_L40_0024845C);
-            *(f32 *)(moby + 0xF8) = func_0038D160(*(f32 *)(moby + 0x10) - *(f32 *)(e + 0x10),
-                                               *(f32 *)(moby + 0x14) - *(f32 *)(e + 0x14));
+            target_record = (u8 *)((anchor->path << 8) + (s32)D_L40_0024845C);
+            *(f32 *)(moby + 0xF8) = func_0038D160(*(f32 *)(moby + 0x10) - *(f32 *)(target_record + 0x10),
+                                               *(f32 *)(moby + 0x14) - *(f32 *)(target_record + 0x14));
         }
         *(u16 *)(moby + 0x34) |= 0x2000;
         for (j = 0; j < 8; j++) {
             anchor->step[j] = (*(s16 *)(moby + 0xB2) + j) % 8;
             anchor->a110[j] = -1;
-            anchor->a170[j] = 0;
+            anchor->camera_volume[j] = 0;
             anchor->owner[j] = 0;
         }
         moby[0x30] = 0xFF;
@@ -111,83 +114,83 @@ void func_L40_00413978(u8 *moby) {
         func_L01_004450F0(moby, 1, -1);
         break;
     case 1:
-        if (anchor->sound == -1 || ((Slot_00413978 *)(D_001FE020 + (anchor->sound << 7)))->pDC != moby
-            || ((Slot_00413978 *)(D_001FE020 + (anchor->sound << 7)))->bD0 == 0) {
+        if (anchor->sound == -1 || ((Slot_00413978 *)(D_001FE020 + (anchor->sound << 7)))->owner != moby
+            || ((Slot_00413978 *)(D_001FE020 + (anchor->sound << 7)))->in_use == 0) {
             anchor->sound = func_L39_005F33E0(0, 4, moby);
         }
         half = 0.5f;
         for (i = 0; i < 8; i++) {
-            u8 *p = D_L40_00249330[i];
-            f32 f20, f21;
+            u8 *player = D_L40_00249330[i];
+            f32 pull_length, distance;
 
-            if (p == 0) {
+            if (player == 0) {
                 continue;
             }
-            if (anchor->owner[i] == p) {
-                if ((decode_00413978(p + 0x19E4) ^ 0x83) == 0) {
-                    vu0_v4 tmp;
+            if (anchor->owner[i] == player) {
+                if ((decode_00413978(player + 0x19E4) ^ 0x83) == 0) {
+                    vu0_v4 offset;
 
-                    f20 = func_0038CED8(&anchor->push[i]);
-                    if (func_0038CF38(p + 0xA0, &anchor->spot[i]) < half) {
-                        f20 = 0.0f;
+                    pull_length = func_0038CED8(&anchor->push[i]);
+                    if (func_0038CF38(player + 0xA0, &anchor->spot[i]) < half) {
+                        pull_length = 0.0f;
                     } else {
-                        f21 = 0.0f;
-                        if (f20 != f21) {
-                            vec_sub_ba(&tmp, &anchor->spot[i], p + 0xA0);
-                            tmp.z = f21;
-                            if (func_0038CE68(&tmp, &anchor->push[i]) < f21) {
-                                f20 = 0.0f;
+                        distance = 0.0f;
+                        if (pull_length != distance) {
+                            vec_sub_ba(&offset, &anchor->spot[i], player + 0xA0);
+                            offset.z = distance;
+                            if (func_0038CE68(&offset, &anchor->push[i]) < distance) {
+                                pull_length = 0.0f;
                             }
                         }
                     }
-                    func_0038CFB8(&anchor->push[i], &anchor->push[i], f20 - anchor->len[i]);
-                    func_0038CFB8(p + 0x120, p + 0x120, 0.0f);
-                    *(vu0_v4 *)(p + 0x130) = *(vu0_v4 *)((u8 *)anchor->push + i * 16);
-                    *(f32 *)(p + 0x13C) = 0.0f;
+                    func_0038CFB8(&anchor->push[i], &anchor->push[i], pull_length - anchor->len[i]);
+                    func_0038CFB8(player + 0x120, player + 0x120, 0.0f);
+                    *(vu0_v4 *)(player + 0x130) = *(vu0_v4 *)((u8 *)anchor->push + i * 16);
+                    *(f32 *)(player + 0x13C) = 0.0f;
                 } else {
-                    if (anchor->a150[i] != 0) {
-                        *(s16 *)(anchor->a170[i] + 0x1A) = 0;
-                        if (p[0x1A14] != 0) {
-                            func_L01_003F2AF8(p[0x24C9], anchor->a170[i]);
+                    if (anchor->camera_volume_active[i] != 0) {
+                        *(s16 *)(anchor->camera_volume[i] + 0x1A) = 0;
+                        if (player[0x1A14] != 0) {
+                            func_L01_003F2AF8(player[0x24C9], anchor->camera_volume[i]);
                         }
-                        anchor->a150[i] = 0;
+                        anchor->camera_volume_active[i] = 0;
                     }
                     anchor->owner[i] = 0;
                 }
                 continue;
             }
-            if (*(u8 **)(p + 0x2CC) == moby) {
+            if (*(u8 **)(player + 0x2CC) == moby) {
                 func_L40_00414200(moby, &anchor->spot[i]);
-                *(f32 *)(p + 0x2498) = (anchor->spot[i].z - *(f32 *)(p + 0xA8)) + 6.0f;
-                if (func_L39_00648840(p, 0x13) == 0) {
-                    func_L39_00648960(p, 0x13);
+                *(f32 *)(player + 0x2498) = (anchor->spot[i].z - *(f32 *)(player + 0xA8)) + 6.0f;
+                if (func_L39_00648840(player, 0x13) == 0) {
+                    func_L39_00648960(player, 0x13);
                 }
             }
-            if ((decode_00413978(p + 0x19E4) ^ 0x83) == 0 && *(u8 **)(p + 0x2CC) == moby && *(s32 *)(p + 0x2F0) == 0) {
-                vu0_v4 tmp;
-                vu0_v4 tmp2;
+            if ((decode_00413978(player + 0x19E4) ^ 0x83) == 0 && *(u8 **)(player + 0x2CC) == moby && *(s32 *)(player + 0x2F0) == 0) {
+                vu0_v4 offset;
+                vu0_v4 to_spot;
 
                 func_L39_005F33E0(1, 0, moby);
                 if (++anchor->step[i] >= 12) {
                     anchor->step[i] = 0;
                 }
-                f21 = D_L40_00247480[anchor->step[i] % 4];
-                tmp.x = func_0038D098(D_L40_00247490[anchor->step[i]]) * f21;
-                tmp.y = func_0038D0B0(D_L40_00247490[anchor->step[i]]) * f21;
-                tmp.z = 0.0f;
-                vec_add_ba(&anchor->spot[i], &anchor->spot[i], &tmp);
-                f21 = func_0038CF38(p + 0xA0, &anchor->spot[i]);
-                f20 = *(f32 *)(p + 0x249C);
-                f20 = f20 * 0.000400000019f;
-                f20 = f20 * f21;
-                f20 = f20 * half;
-                f20 = f20 / *(f32 *)(p + 0x2498);
-                vec_sub_ab(&tmp2, &anchor->spot[i], p + 0xA0);
-                tmp2.z = 0.0f;
-                func_0038CFB8(&anchor->push[i], &tmp2, sqrt_asm((f20 + f20) * f21));
-                func_0038CFB8(p + 0x120, p + 0x120, 0.0f);
-                anchor->len[i] = f20;
-                anchor->owner[i] = p;
+                distance = D_L40_00247480[anchor->step[i] % 4];
+                offset.x = func_0038D098(D_L40_00247490[anchor->step[i]]) * distance;
+                offset.y = func_0038D0B0(D_L40_00247490[anchor->step[i]]) * distance;
+                offset.z = 0.0f;
+                vec_add_ba(&anchor->spot[i], &anchor->spot[i], &offset);
+                distance = func_0038CF38(player + 0xA0, &anchor->spot[i]);
+                pull_length = *(f32 *)(player + 0x249C);
+                pull_length = pull_length * 0.000400000019f;
+                pull_length = pull_length * distance;
+                pull_length = pull_length * half;
+                pull_length = pull_length / *(f32 *)(player + 0x2498);
+                vec_sub_ab(&to_spot, &anchor->spot[i], player + 0xA0);
+                to_spot.z = 0.0f;
+                func_0038CFB8(&anchor->push[i], &to_spot, sqrt_asm((pull_length + pull_length) * distance));
+                func_0038CFB8(player + 0x120, player + 0x120, 0.0f);
+                anchor->len[i] = pull_length;
+                anchor->owner[i] = player;
             }
         }
         break;

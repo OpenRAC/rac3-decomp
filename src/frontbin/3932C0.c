@@ -16,6 +16,8 @@ extern s32 D_001D9E9C;
 /* localdecomp:start func_003932C0 */
 __asm__(".extern D_001D9E98, 16");
 __asm__(".extern D_001D9E9C, 16");
+/* Allocates size bytes, rounded up to 16, from the HUD heap, setting it up first if needed.
+   Returns 0 when it does not fit. */
 s32 func_003932C0(s32 size) {
     register s32 amount __asm__("$16") = size;
     register s32 current __asm__("$4");

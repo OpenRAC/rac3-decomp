@@ -35,24 +35,28 @@ extern void func_003850A8(s32);
 LINKER_REMNANT("asm/boot_elf/remnants", func_003E5C60);
 
 /* localdecomp:start func_003E5C78 */
-void func_003E5C78(f32 *p, f32 lo, f32 hi) {
-    *p = (*p < lo) ? lo : *p;
-    *p = (hi < *p) ? hi : *p;
+/* Clamps *p to the range lo to hi. */
+void func_003E5C78(f32 *value, f32 lo, f32 hi) {
+    *value = (*value < lo) ? lo : *value;
+    *value = (hi < *value) ? hi : *value;
 }
 /* localdecomp:end func_003E5C78 */
 
 /* localdecomp:start func_003E5CB0 */
 extern s32 func_003E6730();
  
-s32 func_003E5CB0(void **p) {
-    return func_003E6730(p) != 0;
+/* Returns 1 if the context already has an element with the id passed through in the second
+   argument register, else 0. */
+s32 func_003E5CB0(void **context) {
+    return func_003E6730(context) != 0;
 }
 /* localdecomp:end func_003E5CB0 */
 
 /* localdecomp:start func_003E5CD0 */
-s32 *func_003E5CD0(s32 *p) {
-    *p = 0;
-    return p;
+/* Clears the word at p and returns p. */
+s32 *func_003E5CD0(s32 *ref) {
+    *ref = 0;
+    return ref;
 }
 /* localdecomp:end func_003E5CD0 */
 
@@ -61,26 +65,28 @@ typedef struct { u8 p0[0x50]; s32 *arr[35]; u8 pad[0x41DC - 0xDC]; } O_3E03D8;
 extern O_3E03D8 D_00306E00_003E5CE0[];
 extern O_3E03D8 D_0031B74C[];
 extern s32 func_003E74D0();
+/* Exit handler: walks the four GUI contexts from last to first and releases every element
+   reference held in their 35 slots. */
 void func_003E5CE0(void) {
-    O_3E03D8 *s = D_00306E00_003E5CE0;
-    O_3E03D8 *p;
-    s32 **q;
-    if (s != 0) {
-        p = D_0031B74C;
-        if (p != s) {
+    O_3E03D8 *contexts = D_00306E00_003E5CE0;
+    O_3E03D8 *context;
+    s32 **slot;
+    if (contexts != 0) {
+        context = D_0031B74C;
+        if (context != contexts) {
             do {
-                p--;
-                if (p->arr != 0) {
-                    q = p->arr + 35;
-                    if (p->arr != q) {
+                context--;
+                if (context->arr != 0) {
+                    slot = context->arr + 35;
+                    if (context->arr != slot) {
                         do {
-                            q--;
-                            if (*q) func_003E74D0(*q);
-                            *q = 0;
-                        } while (p->arr != q);
+                            slot--;
+                            if (*slot) func_003E74D0(*slot);
+                            *slot = 0;
+                        } while (context->arr != slot);
                     }
                 }
-            } while (p != D_00306E00_003E5CE0);
+            } while (context != D_00306E00_003E5CE0);
         }
     }
 }
@@ -92,25 +98,27 @@ extern s32 D_001DA878;
 extern void *func_003E6A28();
 extern s32 func_116FD0();
 extern void func_003E5CE0();
-void *func_003E5D80(s32 idx) {
-    u8 *q;
-    s32 *w;
-    s32 n, j;
+/* Returns GUI context number index of the four static ones (0x41DC bytes each). On first use
+   clears their slots, constructs their two hash tables and registers the exit handler. */
+void *func_003E5D80(s32 index) {
+    u8 *context;
+    s32 *slot;
+    s32 contexts_left, i;
     if (D_001DA878 == 0) {
-        q = D_00306E00;
-        n = 4;
+        context = D_00306E00;
+        contexts_left = 4;
         do {
-            w = (s32 *)(q + 0x50);
-            for (j = 0x22; j != -1; j--) *w++ = 0;
-            func_003E6A28(q + 0x1C4);
-            func_003E6A28(q + 0x21CC);
-            q += 0x41DC;
-            n--;
-        } while (n != -1);
+            slot = (s32 *)(context + 0x50);
+            for (i = 0x22; i != -1; i--) *slot++ = 0;
+            func_003E6A28(context + 0x1C4);
+            func_003E6A28(context + 0x21CC);
+            context += 0x41DC;
+            contexts_left--;
+        } while (contexts_left != -1);
         D_001DA878 = 1;
         func_116FD0(func_003E5CE0);
     }
-    return D_00306E00 + idx * 0x41DC;
+    return D_00306E00 + index * 0x41DC;
 }
 /* localdecomp:end func_003E5D80 */
 
@@ -118,27 +126,30 @@ void *func_003E5D80(s32 idx) {
 typedef struct { u8 b[16]; } B16_003E0550;
 typedef struct { B16_003E0550 hdr; s32 a[16]; s32 b[16]; u8 p90[0x4C]; s32 c[16]; s32 d[16]; s32 e[16]; u8 f[16]; u8 g[16]; s32 f1BC; u32 f1C0; u8 p1C4[0x41D4 - 0x1C4]; s32 f41D4; s32 f41D8; } O_003E0550;
 extern void func_003E6238();
-s32 func_003E5E58(O_003E0550 **o, u32 mode) {
-    B16_003E0550 tmp;
+/* Binds *context_ref to static GUI context number index (0-4), clears its slot and screen
+   tables, records its index and resets it. Returns 0 for an index of 5 or more. The 16-byte
+   header is copied from an unset local before the reset overwrites it. */
+s32 func_003E5E58(O_003E0550 **context_ref, u32 index) {
+    B16_003E0550 header;
     s32 i;
-    if (mode < 5) {
-        *o = func_003E5D80(mode);
-        (*o)->hdr = tmp;
-        for (i = 0; i < 16; i++) (*o)->a[i] = 0;
-        for (i = 0; i < 16; i++) *(s32 *)((u8 *)(*o) + i * 4 + 0x50) = 0;
+    if (index < 5) {
+        *context_ref = func_003E5D80(index);
+        (*context_ref)->hdr = header;
+        for (i = 0; i < 16; i++) (*context_ref)->a[i] = 0;
+        for (i = 0; i < 16; i++) *(s32 *)((u8 *)(*context_ref) + i * 4 + 0x50) = 0;
         for (i = 0; i < 16; i++) {
-            (*o)->c[i] = 0;
-            (*o)->d[i] = 0;
-            (*o)->e[i] = 0;
-            (*o)->f[i] = 0;
-            (*o)->g[i] = 0;
+            (*context_ref)->c[i] = 0;
+            (*context_ref)->d[i] = 0;
+            (*context_ref)->e[i] = 0;
+            (*context_ref)->f[i] = 0;
+            (*context_ref)->g[i] = 0;
         }
-        (*o)->f1BC = 0;
-        (*o)->f1C0 = 0;
-        (*o)->f41D4 = 0;
-        (*o)->f1C0 = mode;
-        (*o)->f41D8 = 0;
-        func_003E6238(o);
+        (*context_ref)->f1BC = 0;
+        (*context_ref)->f1C0 = 0;
+        (*context_ref)->f41D4 = 0;
+        (*context_ref)->f1C0 = index;
+        (*context_ref)->f41D8 = 0;
+        func_003E6238(context_ref);
         return 1;
     }
     return 0;
@@ -146,8 +157,9 @@ s32 func_003E5E58(O_003E0550 **o, u32 mode) {
 /* localdecomp:end func_003E5E58 */
 
 /* localdecomp:start func_003E5F88 */
-s32 func_003E5F88(void **p) {
-    return *(s32 *)((u8 *)*p + 0x1C0);
+/* Returns the context's own index (+0x1C0). */
+s32 func_003E5F88(void **context_ref) {
+    return *(s32 *)((u8 *)*context_ref + 0x1C0);
 }
 /* localdecomp:end func_003E5F88 */
 
@@ -155,49 +167,54 @@ LINKER_REMNANT("asm/boot_elf/remnants", func_003E5F98);
 
 /* localdecomp:start func_003E5FA8 */
 typedef struct { u8 pad[0x10]; s32 a[16]; } S_3E06A0;
-void func_003E5FA8(S_3E06A0 **p) {
+/* Clears the 16 words at +0x10 of the context. */
+void func_003E5FA8(S_3E06A0 **context_ref) {
     s32 i;
-    for (i = 0; i < 16; i++) (*p)->a[i] = 0;
+    for (i = 0; i < 16; i++) (*context_ref)->a[i] = 0;
 }
 /* localdecomp:end func_003E5FA8 */
 
 /* localdecomp:start func_003E5FD8 */
 extern void func_003E7398(void *);
 
-void func_003E5FD8(s32 *arg0) {
-    s32 temp_s0;
-    s32 temp_v1;
-    s32 var_s2;
-    void *temp_v0;
+/* Empties the context's 16 screen places: resets the state of each running screen, then clears
+   the running, queued and drawn entries and the two per-place flag bytes. */
+void func_003E5FD8(s32 *context_ref) {
+    s32 offset;
+    s32 screen;
+    s32 i;
+    void *byte_base;
 
-    var_s2 = 0;
+    i = 0;
     do {
-        temp_s0 = var_s2 * 4;
-        temp_v1 = (*(s32 *)((u8 *)((*arg0 + temp_s0)) + 0xDC));
-        if (temp_v1 != 0) {
-            func_003E7398(temp_v1);
+        offset = i * 4;
+        screen = (*(s32 *)((u8 *)((*context_ref + offset)) + 0xDC));
+        if (screen != 0) {
+            func_003E7398(screen);
         }
-        (*(s32 *)((u8 *)((*arg0 + temp_s0)) + 0xDC)) = 0;
-        (*(s32 *)((u8 *)((*arg0 + temp_s0)) + 0x11C)) = 0;
-        (*(s32 *)((u8 *)((*arg0 + temp_s0)) + 0x15C)) = 0;
-        (*(s8 *)((u8 *)((*arg0 + var_s2)) + 0x1AC)) = 0;
-        temp_v0 = *arg0 + var_s2;
-        var_s2 += 1;
-        (*(s8 *)((u8 *)(temp_v0) + 0x19C)) = 0;
-    } while (var_s2 < 0x10);
+        (*(s32 *)((u8 *)((*context_ref + offset)) + 0xDC)) = 0;
+        (*(s32 *)((u8 *)((*context_ref + offset)) + 0x11C)) = 0;
+        (*(s32 *)((u8 *)((*context_ref + offset)) + 0x15C)) = 0;
+        (*(s8 *)((u8 *)((*context_ref + i)) + 0x1AC)) = 0;
+        byte_base = *context_ref + i;
+        i += 1;
+        (*(s8 *)((u8 *)(byte_base) + 0x19C)) = 0;
+    } while (i < 0x10);
 }
 /* localdecomp:end func_003E5FD8 */
 
 /* localdecomp:start func_003E6078 */
-s32 func_003E6078(void **p) {
-    return *(s32 *)((u8 *)*p + 0x1BC);
+/* Returns the index of the screen place currently being run (+0x1BC), -1 when none is. */
+s32 func_003E6078(void **context_ref) {
+    return *(s32 *)((u8 *)*context_ref + 0x1BC);
 }
 /* localdecomp:end func_003E6078 */
 
 /* localdecomp:start func_003E6088 */
 typedef struct { u8 pad[0xDC]; s32 arr[1]; } S_3E0780;
  
-s32 func_003E6088(S_3E0780 **p, s32 i) {
-    return (*p)->arr[i];
+/* Returns the running screen in place i of the context. */
+s32 func_003E6088(S_3E0780 **context_ref, s32 place) {
+    return (*context_ref)->arr[place];
 }
 /* localdecomp:end func_003E6088 */

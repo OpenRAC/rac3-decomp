@@ -54,9 +54,12 @@ extern void func_003923D0(void);
 extern void func_00392748(s32);
 extern s32 func_00139E08(s32);
 
+/* The split-screen main loop, running while the game mode is 0 and there is more than one view:
+   each frame renders the views in the order func_L01_003F17C0 returns (probably by recorded
+   render time), draws the divider bars, and paces the frame against the hardware timer. */
 void func_L39_005771D0(void) {
-    s32 out[8];
-    s32 t;
+    s32 view_order[8];
+    s32 timer_count;
 
     /* Both arms set the same layout in this build: gcc cross-jumps them after reload and the
      * compare's two operand loads stay behind as dead instructions, as in retail's prologue. */
@@ -89,29 +92,29 @@ void func_L39_005771D0(void) {
         D_L39_0024B9C4 = 0xBF;
         switch (D_L39_00242914) {
         case 1:
-            func_L01_003F17C0(2, &out[0]);
-            func_L39_00576E48(out[0], out[0] + 1, 1, 0);
+            func_L01_003F17C0(2, &view_order[0]);
+            func_L39_00576E48(view_order[0], view_order[0] + 1, 1, 0);
             func_0038E138();
-            func_L39_00576E48(out[1], out[1] + 1, 0, 1);
+            func_L39_00576E48(view_order[1], view_order[1] + 1, 0, 1);
             break;
         case 2:
-            func_L01_003F17C0(3, &out[4]);
-            func_L39_00576E48(out[4], out[4] + 3, 1, 0);
+            func_L01_003F17C0(3, &view_order[4]);
+            func_L39_00576E48(view_order[4], view_order[4] + 3, 1, 0);
             func_0038E138();
-            func_L39_00576E48(out[5], out[5] + 3, 0, 0);
+            func_L39_00576E48(view_order[5], view_order[5] + 3, 0, 0);
             func_0038E138();
-            func_L39_00576E48(out[6], out[6] + 3, 0, 1);
+            func_L39_00576E48(view_order[6], view_order[6] + 3, 0, 1);
             break;
         case 3:
         default:
-            func_L01_003F17C0(4, &out[0]);
-            func_L39_00576E48(out[0], out[0] + 6, 1, 0);
+            func_L01_003F17C0(4, &view_order[0]);
+            func_L39_00576E48(view_order[0], view_order[0] + 6, 1, 0);
             func_0038E138();
-            func_L39_00576E48(out[1], out[1] + 6, 0, 0);
+            func_L39_00576E48(view_order[1], view_order[1] + 6, 0, 0);
             func_0038E138();
-            func_L39_00576E48(out[2], out[2] + 6, 0, 0);
+            func_L39_00576E48(view_order[2], view_order[2] + 6, 0, 0);
             func_0038E138();
-            func_L39_00576E48(out[3], out[3] + 6, 0, 1);
+            func_L39_00576E48(view_order[3], view_order[3] + 6, 0, 1);
             break;
         }
         func_L01_003F6F10(0);
@@ -149,11 +152,11 @@ void func_L39_005771D0(void) {
         {
             s32 limit = 0x2580;
             s32 c = D_L39_001A5810[0];
-            t = *(volatile s32 *)0x10000800;
+            timer_count = *(volatile s32 *)0x10000800;
             if (c != 0) {
                 limit = 0x2D00;
             }
-            if (t < limit) {
+            if (timer_count < limit) {
                 func_00139E08(0);
             }
         }
@@ -167,11 +170,11 @@ void func_L39_005771D0(void) {
         {
             s32 limit = 0x4B00;
             s32 c = D_L39_001A5810[0];
-            t = *(volatile s32 *)0x10000800;
+            timer_count = *(volatile s32 *)0x10000800;
             if (c != 0) {
                 limit = 0x5A00;
             }
-            if (limit < t) {
+            if (limit < timer_count) {
                 D_L39_0024111C = 2;
                 func_L01_003F6F10(0);
                 func_L39_00577148();

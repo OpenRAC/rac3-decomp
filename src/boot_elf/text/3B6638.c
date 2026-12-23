@@ -400,72 +400,74 @@ extern s32 func_003E8048_003B6638();
 extern void func_003BB308();
 extern s32 func_003E85A8_003B6638(s32, f32, f32);
 extern s32 func_003E7B18_003B6638(s32, f32);
+/* Unpacks the string table of the current language, turns its offsets into pointers, then
+   refreshes the screen's title and footer texts and refits the title to its width. */
 void func_003B6638(void)
 {
-  u8 *base;
-  s32 off;
-  s32 *q;
-  s32 *p;
+  u8 *text_bundle;
+  s32 packed_strings;
+  s32 *table;
+  s32 *entry;
   s32 i;
-  f32 v[2];
-  int new_var2;
+  f32 fit_scale[2];
+  int zero;
   f32 z;
   f32 new_var;
   f32 new_var3;
   f32 w;
-  off = 0;
-  base = D_00227580.f18 + 0x400000;
+  packed_strings = 0;
+  text_bundle = D_00227580.f18 + 0x400000;
   switch (D_00143A07[0])
   {
     case 0:
 
     case 1:
-      off = ((s32) base) + (*((s32 *) (base + 0)));
+      packed_strings = ((s32) text_bundle) + (*((s32 *) (text_bundle + 0)));
       break;
 
     case 2:
-      off = ((s32) base) + (*((s32 *) (base + 8)));
+      packed_strings = ((s32) text_bundle) + (*((s32 *) (text_bundle + 8)));
       break;
 
     case 3:
-      off = ((s32) base) + (*((s32 *) (base + 0x10)));
+      packed_strings = ((s32) text_bundle) + (*((s32 *) (text_bundle + 0x10)));
       break;
 
     case 4:
-      off = ((s32) base) + (*((s32 *) (base + 0x18)));
+      packed_strings = ((s32) text_bundle) + (*((s32 *) (text_bundle + 0x18)));
       break;
 
     case 5:
-      off = ((s32) base) + (*((s32 *) (base + 0x20)));
+      packed_strings = ((s32) text_bundle) + (*((s32 *) (text_bundle + 0x20)));
       break;
 
   }
 
-  func_003A0B60(off, D_00227580.f18);
-  q = (s32 *) D_00227580.f18;
-  D_0031CC80.f2C = ((u32) q[0]) >> 4;
-  D_001D99A0 = q;
-  p = q;
-  new_var2 = 0;
+  func_003A0B60(packed_strings, D_00227580.f18);
+  table = (s32 *) D_00227580.f18;
+  D_0031CC80.f2C = ((u32) table[0]) >> 4;
+  D_001D99A0 = table;
+  entry = table;
+  zero = 0;
   for (i = 0; i < D_0031CC80.f2C; i++)
   {
-    p[new_var2] = p[new_var2] + ((s32) q);
-    p += 4;
+    entry[zero] = entry[zero] + ((s32) table);
+    entry += 4;
   }
 
   w = 1.2f;
   z = 0.0f;
-  v[0] = w;
-  v[1] = z;
+  fit_scale[0] = w;
+  fit_scale[1] = z;
   func_003E8048_003B6638(0xD0005, func_003823D0(0x107));
   func_003E8048_003B6638(0xD0006, func_003823D0(0xFF));
   func_003E8048_003B6638(0xD0007, func_003823D0(0xCD5));
-  func_003BB308(0x107, v, &v[1]);
-  func_003E85A8_003B6638(0xD0005, v[0], v[0]);
-  func_003E7B18_003B6638(0xD0002, v[1]);
-  new_var3 = v[1];
+  func_003BB308(0x107, fit_scale, &fit_scale[1]);
+  func_003E85A8_003B6638(0xD0005, fit_scale[0], fit_scale[0]);
+  func_003E7B18_003B6638(0xD0002, fit_scale[1]);
+  new_var3 = fit_scale[1];
   func_003E7B18_003B6638(0xD0003, new_var3);
-  func_003E7B18_003B6638(0xD0000, v[1]);
-  func_003E7B18_003B6638(0xD0001, new_var = v[1]);
+  func_003E7B18_003B6638(0xD0000, fit_scale[1]);
+  func_003E7B18_003B6638(0xD0001, new_var = fit_scale[1]);
 }
 /* localdecomp:end func_003B6638 */

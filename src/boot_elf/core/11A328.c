@@ -196,13 +196,15 @@ extern s32 D_0013DBD4;
 extern s32 D_0013E310;
 extern s32 func_0011ED10(void);
 extern void func_0011EE60(s32);
-void func_0011A328(void *ptr) {
-    s32 tid = func_0011ED10();
-    if (D_0013DBD0 == tid) {
+/* Takes the recursive heap lock: waits on the semaphore unless the current thread already owns
+   it, then counts one more level. */
+void func_0011A328(void *reent) {
+    s32 thread_id = func_0011ED10();
+    if (D_0013DBD0 == thread_id) {
         D_0013DBD4 = D_0013DBD4 + 1;
     } else {
         func_0011EE60(D_0013E310);
-        D_0013DBD0 = tid;
+        D_0013DBD0 = thread_id;
         D_0013DBD4 = D_0013DBD4 + 1;
     }
 }
@@ -213,7 +215,9 @@ extern s32 D_0013DBD0;
 extern s32 D_0013DBD4;
 extern s32 D_0013E310;
 extern void func_0011EE40(s32);
-void func_0011A3A8(void *ptr) {
+/* Releases one level of the recursive heap lock, signaling the semaphore when the last level is
+   released. */
+void func_0011A3A8(void *reent) {
     D_0013DBD4 = D_0013DBD4 - 1;
     if (D_0013DBD4 == 0) {
         D_0013DBD0 = -1;

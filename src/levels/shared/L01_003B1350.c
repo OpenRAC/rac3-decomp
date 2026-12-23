@@ -6,6 +6,7 @@ typedef int s64_003AFF80 __attribute__((mode(DI)));
 typedef int u128_t __attribute__((mode(TI)));
 
 /* localdecomp:start func_L01_003B1350 */
+/* Does nothing. */
 void func_L01_003B1350(void) {
 
 }
@@ -17,7 +18,11 @@ extern u8 D_L01_001D66B0[] __attribute__((section(".sdata")));
 void func_L01_003B1848(char *);
 typedef struct { u8 pad[0x18]; u8 *hit; u8 pad1C[4]; vu0_v4 pos; } Hit_003B1358;
 extern Hit_003B1358 D_L01_001EAA00;
-void func_L01_003B1358(u8 *obj) {
+/* Update of a beam bolt: each frame the tail advances along the bolt's direction and the head is
+   placed a growing distance ahead of it, with the tail moving faster after 15 frames. On hitting
+   something it spawns an explosion and removes itself; its damage fades after 84 frames and it
+   ends at 90. */
+void func_L01_003B1358(u8 *moby) {
     extern f32 func_00382538(void);
     extern u8 *func_L01_0046A610(void *, void *, s32, s32, s32, s32, f32, f32, f32, f32, f32);
     extern void func_0038CF68(void *, void *, f32);
@@ -30,82 +35,82 @@ void func_L01_003B1358(u8 *obj) {
     extern void func_L01_00456230(void *, s32);
     extern void func_003C2880(u8 *);
     extern void func_L01_003B1DB8(void *);
-    vu0_v4 old, velocity;
-    u8 info[0x30];
-    vu0_v4 back, acceleration;
-    u8 *state = *(u8 **)(obj + 0x68);
-    f32 power = *(f32 *)(state + 0x3C);
-    vu0_v4 *point;
-    s32 hit;
-    s32 rotation;
-    *(f32 *)(state + 0x38) += 1.0f;
-    if (*(f32 *)(state + 0x38) > 84.0f) power *= 1.0f - (*(f32 *)(state + 0x38) - 84.0f) / 6.0f;
-    if (*(f32 *)(state + 0x38) > 2.0f) old = *(vu0_v4 *)(state + 0x10);
-    else old = *(vu0_v4 *)state;
-    rotation = (s32)func_00382538();
-    func_L01_0046A610(state + 0x10, D_L01_001D66B0, 3, 96, *(s32 *)(state + 0x50), rotation, 210000.0f, 200.0f, 0.95f, 0.0f, 0.0f);
-    if (*(f32 *)(state + 0x38) < 15.0f) {
-        *(f32 *)(state + 0x34) += 0.40000004f;
-        func_0038CF68((f32 *)(state + 0x10), (f32 *)(state + 0x20), *(f32 *)(state + 0x34));
-        func_0038CF68((f32 *)&velocity, (f32 *)(state + 0x20), 0.08000000566244125f);
-        func_L01_00446760(info, obj, 0x10000, power, &velocity);
-        *(u16 *)(info + 0x1A) = *(u16 *)(obj + 0xAA);
-        vec_add_ba(state + 0x10, state, state + 0x10);
-        func_0038CF68((f32 *)&back, (f32 *)(state + 0x20), -0.40000004f);
-        vec_add_ab(&back, &back, state + 0x10);
-        hit = func_003D3CB0(state + 0x10, &old, 16, *(void **)(obj + 0xB8), info);
-        if (hit) {
+    vu0_v4 previous_head, velocity;
+    u8 damage_info[0x30];
+    vu0_v4 trail_point, tail_step;
+    u8 *vars = *(u8 **)(moby + 0x68);
+    f32 damage = *(f32 *)(vars + 0x3C);
+    vu0_v4 *hit_point;
+    s32 was_hit;
+    s32 ember_angle;
+    *(f32 *)(vars + 0x38) += 1.0f;
+    if (*(f32 *)(vars + 0x38) > 84.0f) damage *= 1.0f - (*(f32 *)(vars + 0x38) - 84.0f) / 6.0f;
+    if (*(f32 *)(vars + 0x38) > 2.0f) previous_head = *(vu0_v4 *)(vars + 0x10);
+    else previous_head = *(vu0_v4 *)vars;
+    ember_angle = (s32)func_00382538();
+    func_L01_0046A610(vars + 0x10, D_L01_001D66B0, 3, 96, *(s32 *)(vars + 0x50), ember_angle, 210000.0f, 200.0f, 0.95f, 0.0f, 0.0f);
+    if (*(f32 *)(vars + 0x38) < 15.0f) {
+        *(f32 *)(vars + 0x34) += 0.40000004f;
+        func_0038CF68((f32 *)(vars + 0x10), (f32 *)(vars + 0x20), *(f32 *)(vars + 0x34));
+        func_0038CF68((f32 *)&velocity, (f32 *)(vars + 0x20), 0.08000000566244125f);
+        func_L01_00446760(damage_info, moby, 0x10000, damage, &velocity);
+        *(u16 *)(damage_info + 0x1A) = *(u16 *)(moby + 0xAA);
+        vec_add_ba(vars + 0x10, vars, vars + 0x10);
+        func_0038CF68((f32 *)&trail_point, (f32 *)(vars + 0x20), -0.40000004f);
+        vec_add_ab(&trail_point, &trail_point, vars + 0x10);
+        was_hit = func_003D3CB0(vars + 0x10, &previous_head, 16, *(void **)(moby + 0xB8), damage_info);
+        if (was_hit) {
             Hit_003B1358 *collision = &D_L01_001EAA00;
             u8 *other = collision->hit;
-            if (other != *(u8 **)(obj + 0xB8) && (other == 0 || *(s16 *)(other + 0xAA) != 0x1C7F)) {
-                point = &collision->pos;
-                *(vu0_q *)(state + 0x10) = *(vu0_q *)point;
-                if (!func_L01_00456250(obj)) {
-                    func_L01_003B1D10((s32)point, 20, *(s32 *)(state + 0x4C));
-                    func_L01_00456230(obj, 1);
+            if (other != *(u8 **)(moby + 0xB8) && (other == 0 || *(s16 *)(other + 0xAA) != 0x1C7F)) {
+                hit_point = &collision->pos;
+                *(vu0_q *)(vars + 0x10) = *(vu0_q *)hit_point;
+                if (!func_L01_00456250(moby)) {
+                    func_L01_003B1D10((s32)hit_point, 20, *(s32 *)(vars + 0x4C));
+                    func_L01_00456230(moby, 1);
                 }
-                func_003C2880(obj);
+                func_003C2880(moby);
                 return;
             }
         }
-        func_0038CF68((f32 *)&acceleration, (f32 *)(state + 0x20), 0.40000004f);
-        vec_add_ab(state, state, &acceleration);
-        func_L01_00404A10_003B1358(func_L01_003B1848, obj);
-    } else if (*(f32 *)(state + 0x38) < 90.0f) {
-        if (0.40000004f < func_0038CF38(state, state + 0x10)) {
-            *(f32 *)(state + 0x34) += 0.40000004f;
-            func_0038CF68((f32 *)(state + 0x10), (f32 *)(state + 0x20), *(f32 *)(state + 0x34));
-            func_0038CF68((f32 *)&velocity, (f32 *)(state + 0x20), 0.08000000566244125f);
-            func_L01_00446760(info, obj, 0x10000, power, &velocity);
-            *(u16 *)(info + 0x1A) = *(u16 *)(obj + 0xAA);
-            vec_add_ba(state + 0x10, state, state + 0x10);
-            func_0038CF68((f32 *)&back, (f32 *)(state + 0x20), -0.40000004f);
-            vec_add_ab(&back, &back, state + 0x10);
-            hit = func_003D3CB0(state + 0x10, &old, 16, obj, info);
+        func_0038CF68((f32 *)&tail_step, (f32 *)(vars + 0x20), 0.40000004f);
+        vec_add_ab(vars, vars, &tail_step);
+        func_L01_00404A10_003B1358(func_L01_003B1848, moby);
+    } else if (*(f32 *)(vars + 0x38) < 90.0f) {
+        if (0.40000004f < func_0038CF38(vars, vars + 0x10)) {
+            *(f32 *)(vars + 0x34) += 0.40000004f;
+            func_0038CF68((f32 *)(vars + 0x10), (f32 *)(vars + 0x20), *(f32 *)(vars + 0x34));
+            func_0038CF68((f32 *)&velocity, (f32 *)(vars + 0x20), 0.08000000566244125f);
+            func_L01_00446760(damage_info, moby, 0x10000, damage, &velocity);
+            *(u16 *)(damage_info + 0x1A) = *(u16 *)(moby + 0xAA);
+            vec_add_ba(vars + 0x10, vars, vars + 0x10);
+            func_0038CF68((f32 *)&trail_point, (f32 *)(vars + 0x20), -0.40000004f);
+            vec_add_ab(&trail_point, &trail_point, vars + 0x10);
+            was_hit = func_003D3CB0(vars + 0x10, &previous_head, 16, moby, damage_info);
             {
                 u8 *other;
-                if (hit) {
+                if (was_hit) {
                     Hit_003B1358 *collision = &D_L01_001EAA00;
                     other = collision->hit;
-                    if (other != *(u8 **)(obj + 0xB8) && (other == 0 || *(s16 *)(other + 0xAA) != 0x1625)) {
-                        point = &collision->pos;
-                        *(vu0_q *)(state + 0x10) = *(vu0_q *)point;
-                        if (!func_L01_00456250(obj)) {
-                            func_L01_003B1D10((s32)point, 20, *(s32 *)(state + 0x4C));
-                            func_L01_00456230(obj, 1);
+                    if (other != *(u8 **)(moby + 0xB8) && (other == 0 || *(s16 *)(other + 0xAA) != 0x1625)) {
+                        hit_point = &collision->pos;
+                        *(vu0_q *)(vars + 0x10) = *(vu0_q *)hit_point;
+                        if (!func_L01_00456250(moby)) {
+                            func_L01_003B1D10((s32)hit_point, 20, *(s32 *)(vars + 0x4C));
+                            func_L01_00456230(moby, 1);
                         }
-                        func_003C2880(obj);
+                        func_003C2880(moby);
                         return;
                     }
                 }
             }
-            func_0038CF68((f32 *)&acceleration, (f32 *)(state + 0x20), 1.0000001f);
-            vec_add_ab(state, state, &acceleration);
-            func_L01_00404A10_003B1358(func_L01_003B1848, obj);
+            func_0038CF68((f32 *)&tail_step, (f32 *)(vars + 0x20), 1.0000001f);
+            vec_add_ab(vars, vars, &tail_step);
+            func_L01_00404A10_003B1358(func_L01_003B1848, moby);
         }
     } else {
-        func_L01_003B1DB8(state + 0x10);
-        func_003C2880(obj);
+        func_L01_003B1DB8(vars + 0x10);
+        func_003C2880(moby);
     }
 }
 /* localdecomp:end func_L01_003B1358 */
@@ -114,49 +119,53 @@ void func_L01_003B1358(u8 *obj) {
 
 extern u8 *func_003C24B0(s32, s32);
 
-u8 *func_L01_003B1750(u8 *parent, s128 *a, s128 *b, s32 a3, s32 t0, s32 t1, s32 t2, f32 fa, f32 fb) {
-    s128 v[2];
-    u8 *p;
-    u8 *q;
+/* Spawns a class 0x19C5 beam bolt starting at position a heading along b, with the given outer,
+   inner, explosion and particle colors, damage and width. Returns it, or 0 if no moby slot is
+   free. */
+u8 *func_L01_003B1750(u8 *parent, s128 *start, s128 *direction, s32 outer_color, s32 inner_color, s32 explosion_color, s32 particle_color, f32 damage, f32 width) {
+    s128 vectors[2];
+    u8 *moby;
+    u8 *vars;
 
-    v[0] = *a;
-    v[1] = *b;
-    p = func_003C24B0(6597, 128);
+    vectors[0] = *start;
+    vectors[1] = *direction;
+    moby = func_003C24B0(6597, 128);
 
-    if (p != 0) {
-        p[48] = 255;
-        *(s16 *)(p + 50) = 255;
-        p[49] = 1;
-        q = *(u8 **)(p + 104);
-        p[32] = 0;
+    if (moby != 0) {
+        moby[48] = 255;
+        *(s16 *)(moby + 50) = 255;
+        moby[49] = 1;
+        vars = *(u8 **)(moby + 104);
+        moby[32] = 0;
         if (parent != 0) {
-            *(u8 **)(p + 184) = parent;
-            *(s64_003AFF80 *)(p + 56) = *(s64_003AFF80 *)(parent + 56);
+            *(u8 **)(moby + 184) = parent;
+            *(s64_003AFF80 *)(moby + 56) = *(s64_003AFF80 *)(parent + 56);
         }
-        *(s128 *)(p + 16) = *(s128 *)q;
-        *(s128 *)q = v[0];
-        *(s128 *)(q + 32) = v[1];
-        *(f32 *)(q + 84) = fb;
-        *(f32 *)(q + 60) = fa;
-        *(s32 *)(q + 68) = a3;
-        *(s32 *)(q + 72) = t0;
-        *(s32 *)(q + 76) = t1;
-        *(s32 *)(q + 80) = t2;
-        *(s32 *)(q + 56) = 0;
-        *(s32 *)(q + 52) = 0;
+        *(s128 *)(moby + 16) = *(s128 *)vars;
+        *(s128 *)vars = vectors[0];
+        *(s128 *)(vars + 32) = vectors[1];
+        *(f32 *)(vars + 84) = width;
+        *(f32 *)(vars + 60) = damage;
+        *(s32 *)(vars + 68) = outer_color;
+        *(s32 *)(vars + 72) = inner_color;
+        *(s32 *)(vars + 76) = explosion_color;
+        *(s32 *)(vars + 80) = particle_color;
+        *(s32 *)(vars + 56) = 0;
+        *(s32 *)(vars + 52) = 0;
     }
-    return p;
+    return moby;
 }
 /* localdecomp:end func_L01_003B1750 */
 
 /* localdecomp:start func_L01_003B1848 */
 extern void func_L01_003B1870(char *, void *);
 
-void func_L01_003B1848(char *arg0)
+/* Draw callback for a beam bolt: passes the start point stored in its pvars to the beam drawing. */
+void func_L01_003B1848(char *moby)
 {
-    u128_t v;
-    v = **(u128_t **)(arg0 + 0x68);
-    func_L01_003B1870(arg0, &v);
+    u128_t start;
+    start = **(u128_t **)(moby + 0x68);
+    func_L01_003B1870(moby, &start);
 }
 /* localdecomp:end func_L01_003B1848 */
 
@@ -194,85 +203,87 @@ extern void func_0038CF68(void *, void *, f32);
 extern f32 func_L01_00443A18(f32, f32);
 extern void func_003D2DA0(void *, s32, s32);
 
-void func_L01_003B1870(char *arg0, void *arg1) {
+/* Draws a beam bolt as two camera-facing textured quads between its two ends, a wide outer one
+   and a narrower inner one, with flickering width that shrinks near the end of its life. */
+void func_L01_003B1870(char *moby, void *start_point) {
     vu0_v4 v;
-    Pkt_003B1870 P;
-    vu0_v4 A;
-    vu0_v4 B;
-    vu0_v4 C;
+    Pkt_003B1870 quad;
+    vu0_v4 head_side;
+    vu0_v4 tail_side;
+    vu0_v4 axis;
     vu0_v4 X;
     vu0_v4 T;
-    S_003B1870 *s;
-    f32 f23;
+    S_003B1870 *vars;
+    f32 width;
     s32 i;
     s32 j;
     f32 *pu;
     f32 *pv;
 
-    v = *(vu0_v4 *)arg1;
-    s = *(S_003B1870 **)(arg0 + 0x68);
-    f23 = s->f54;
-    if (s->f38 > 84.0f) {
-        f23 = f23 * (1.0f - (s->f38 - 84.0f) / 6.0f);
-        if (f23 < 0.001f) {
-            f23 = 0.001f;
+    v = *(vu0_v4 *)start_point;
+    vars = *(S_003B1870 **)(moby + 0x68);
+    width = vars->f54;
+    if (vars->f38 > 84.0f) {
+        width = width * (1.0f - (vars->f38 - 84.0f) / 6.0f);
+        if (width < 0.001f) {
+            width = 0.001f;
         }
     }
-    vec_sub_ba(&C, &s->p0, &s->p1);
-    vec_sub_ba(&A, &s->p0, &D_L01_001E29C0);
-    vec_sub_ba(&B, &s->p1, &D_L01_001E29C0);
-    func_0038CE90(&A, &A, &C);
-    func_0038CF68(&A, &A, (s->f54 + func_L01_00443A18(0.1f, 0.3f)) * f23);
-    func_0038CE90(&B, &B, &C);
-    func_0038CF68(&B, &B, (s->f54 + func_L01_00443A18(0.1f, 0.3f)) * f23);
+    vec_sub_ba(&axis, &vars->p0, &vars->p1);
+    vec_sub_ba(&head_side, &vars->p0, &D_L01_001E29C0);
+    vec_sub_ba(&tail_side, &vars->p1, &D_L01_001E29C0);
+    func_0038CE90(&head_side, &head_side, &axis);
+    func_0038CF68(&head_side, &head_side, (vars->f54 + func_L01_00443A18(0.1f, 0.3f)) * width);
+    func_0038CE90(&tail_side, &tail_side, &axis);
+    func_0038CF68(&tail_side, &tail_side, (vars->f54 + func_L01_00443A18(0.1f, 0.3f)) * width);
 
-    P.l78 = func_00389598(0x3E);
-    P.l80 = 0x0000FF9000000260L;
-    P.l88 = 0x0000003000000048L;
-    P.l70 = 0;
-    P.col[0] = P.col[1] = P.col[2] = P.col[3] = s->w44;
-    pu = &P.uv[0];
-    pv = &P.uv[1];
+    quad.l78 = func_00389598(0x3E);
+    quad.l80 = 0x0000FF9000000260L;
+    quad.l88 = 0x0000003000000048L;
+    quad.l70 = 0;
+    quad.col[0] = quad.col[1] = quad.col[2] = quad.col[3] = vars->w44;
+    pu = &quad.uv[0];
+    pv = &quad.uv[1];
     for (i = 0; i < 4; i++) {
         pu[i * 2] = D_L01_001DE610[i * 2];
         pv[i * 2] = D_L01_001DE614[i * 2];
     }
-    vec_sub_ba(&T, &s->p0, &A);
-    P.m[0] = X = T;
-    vec_add_ba(&T, &s->p0, &A);
-    P.m[1] = X = T;
-    vec_sub_ba(&T, &s->p1, &B);
-    P.m[2] = X = T;
-    vec_add_ba(&T, &s->p1, &B);
-    P.m[3] = X = T;
-    func_003D2DA0(&P, 0, 0);
+    vec_sub_ba(&T, &vars->p0, &head_side);
+    quad.m[0] = X = T;
+    vec_add_ba(&T, &vars->p0, &head_side);
+    quad.m[1] = X = T;
+    vec_sub_ba(&T, &vars->p1, &tail_side);
+    quad.m[2] = X = T;
+    vec_add_ba(&T, &vars->p1, &tail_side);
+    quad.m[3] = X = T;
+    func_003D2DA0(&quad, 0, 0);
 
-    vec_sub_ba(&C, &s->p0, &s->p1);
-    vec_sub_ba(&A, &s->p0, &D_L01_001E29C0);
-    vec_sub_ba(&B, &s->p1, &D_L01_001E29C0);
-    func_0038CE90(&A, &A, &C);
-    func_0038CF68(&A, &A, (s->f54 * 0.5f + func_L01_00443A18(0.05f, 0.15f)) * f23);
-    func_0038CE90(&B, &B, &C);
-    func_0038CF68(&B, &B, (s->f54 * 0.5f + func_L01_00443A18(0.05f, 0.15f)) * f23);
+    vec_sub_ba(&axis, &vars->p0, &vars->p1);
+    vec_sub_ba(&head_side, &vars->p0, &D_L01_001E29C0);
+    vec_sub_ba(&tail_side, &vars->p1, &D_L01_001E29C0);
+    func_0038CE90(&head_side, &head_side, &axis);
+    func_0038CF68(&head_side, &head_side, (vars->f54 * 0.5f + func_L01_00443A18(0.05f, 0.15f)) * width);
+    func_0038CE90(&tail_side, &tail_side, &axis);
+    func_0038CF68(&tail_side, &tail_side, (vars->f54 * 0.5f + func_L01_00443A18(0.05f, 0.15f)) * width);
 
-    P.l78 = func_00389598(0x3F);
-    P.l80 = 0x0000FF9000000260L;
-    P.l88 = 0x0000003000000048L;
-    P.l70 = 0;
-    P.col[0] = P.col[1] = P.col[2] = P.col[3] = s->w48;
+    quad.l78 = func_00389598(0x3F);
+    quad.l80 = 0x0000FF9000000260L;
+    quad.l88 = 0x0000003000000048L;
+    quad.l70 = 0;
+    quad.col[0] = quad.col[1] = quad.col[2] = quad.col[3] = vars->w48;
     for (j = 0; j < 4; j++) {
         pu[j * 2] = D_L01_001DE610[j * 2];
         pv[j * 2] = D_L01_001DE614[j * 2];
     }
-    vec_sub_ba(&T, &s->p0, &A);
-    P.m[0] = X = T;
-    vec_add_ba(&T, &s->p0, &A);
-    P.m[1] = X = T;
-    vec_sub_ba(&T, &s->p1, &B);
-    P.m[2] = X = T;
-    vec_add_ba(&T, &s->p1, &B);
-    P.m[3] = X = T;
-    func_003D2DA0(&P, 0, 0);
+    vec_sub_ba(&T, &vars->p0, &head_side);
+    quad.m[0] = X = T;
+    vec_add_ba(&T, &vars->p0, &head_side);
+    quad.m[1] = X = T;
+    vec_sub_ba(&T, &vars->p1, &tail_side);
+    quad.m[2] = X = T;
+    vec_add_ba(&T, &vars->p1, &tail_side);
+    quad.m[3] = X = T;
+    func_003D2DA0(&quad, 0, 0);
 }
 /* localdecomp:end func_L01_003B1870 */
 
@@ -281,15 +292,17 @@ extern void func_L01_003303B8(s32, s32, s32, s32, s32, s32, s32, s32,
                           float, float, float, float,
                           s32, s32, s32, s32, s32, s32, s32, s32, s32,
                           s32, s32, s32, s32, s32, s32, s32, s32, s32);
-void func_L01_003B1D10(s32 a, s32 b, s32 c) {
-    func_L01_003303B8(a, 0, 5, 0, 5, 5, 0, 0,
+/* Spawns an explosion at the point, tinted with one color; the middle argument is ignored. */
+void func_L01_003B1D10(s32 position, s32 b, s32 color) {
+    func_L01_003303B8(position, 0, 5, 0, 5, 5, 0, 0,
                   0.4f, 0.0f, 0.0f, 0.0f,
-                  0, 0, 0, 0, 0, 0, 0x10000, 0, c,
-                  c, c, c, c, c, c, c, 0x3064FF, 0);
+                  0, 0, 0, 0, 0, 0, 0x10000, 0, color,
+                  color, color, color, color, color, color, color, 0x3064FF, 0);
 }
 /* localdecomp:end func_L01_003B1D10 */
 
 /* localdecomp:start func_L01_003B1DB8 */
+/* Does nothing; the beam bolt calls it when its life ends. */
 void func_L01_003B1DB8(void) {
 
 }

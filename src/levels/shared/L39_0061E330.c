@@ -17,17 +17,18 @@ struct S_61BBB8 {
 
 extern S_61BBB8 *D_L39_0024CEA0[];
 
+/* Calls the per-frame function of every owned record in use, of all 8 types. */
 void func_L39_0061E330(void) {
     s32 i;
-    S_61BBB8 *p;
-    S_61BBB8 *q;
+    S_61BBB8 *record;
+    S_61BBB8 *current;
 
     for (i = 0; i < 8; i++) {
-        p = D_L39_0024CEA0[i];
-        while (p != 0) {
-            q = p;
-            p = p->next;
-            q->vt->fn(q);
+        record = D_L39_0024CEA0[i];
+        while (record != 0) {
+            current = record;
+            record = record->next;
+            current->vt->fn(current);
         }
     }
 }

@@ -6,8 +6,8 @@ typedef struct {
     u8 p0[0x10]; V4_3A9BF8 pos; u8 b20; u8 p21[0x47]; void *w68; u8 p6C[0x29]; u8 b95; u8 p96[0x14]; s16 hAA;
 } M_3A9BF8;
 typedef struct {
-    u8 p0[0x5E]; u8 b5E; u8 p5F[0x1D1]; M_3A9BF8 *w230; s16 h234; u8 p236[0x22]; f32 f258; f32 f25C; s32 w260;
-    u8 p264[0x1C]; f32 f280; f32 f284; f32 f288;
+    u8 p0[0x5E]; u8 b5E; u8 p5F[0x1D1]; M_3A9BF8 *target; s16 target_found; u8 p236[0x22]; f32 f258; f32 f25C; s32 shape_group;
+    u8 p264[0x1C]; f32 home_x; f32 home_y; f32 ground_z;
 } V_3A9BF8;
 extern void func_L19_003AB928(M_3A9BF8 *);
 extern void func_L01_00456BD0(M_3A9BF8 *, s32);
@@ -17,38 +17,42 @@ extern f32 func_003C3D30(V4_3A9BF8 *, s32, f32, s32);
 extern s32 func_L01_00456500(V4_3A9BF8 *, s32);
 extern void func_L01_00456C98(M_3A9BF8 *, s32, f32 *, s32, s32, s32, s32, s32, s32, s32, f32, f32, f32);
 
-s32 func_L19_003AB7D0(M_3A9BF8 *m) {
-    V_3A9BF8 *v = m->w68;
-    s32 r;
-    if (m->b20 == 0) {
-        func_L19_003AB928(m);
+/* Common per-frame step of the enemy: initializes it in state 0, registers it on the enemy
+   roster, takes hits, records its position and the ground below, and keeps or finds a target.
+   Returns 1 when it was killed and should be removed. */
+s32 func_L19_003AB7D0(M_3A9BF8 *moby) {
+    V_3A9BF8 *pvars = moby->w68;
+    s32 keep_target;
+    if (moby->b20 == 0) {
+        func_L19_003AB928(moby);
     }
-    func_L01_00456BD0(m, 1);
-    func_L01_00452F78(m, 0, 0, 0);
-    if (v->b5E != 0) {
-        func_L02_003516A8(m);
+    func_L01_00456BD0(moby, 1);
+    func_L01_00452F78(moby, 0, 0, 0);
+    if (pvars->b5E != 0) {
+        func_L02_003516A8(moby);
         return 1;
     }
-    func_L01_00456BD0(m, 3);
-    v->f280 = m->pos.x;
-    v->f284 = m->pos.y;
-    v->f288 = func_003C3D30(&m->pos, 0, 0.5f, 0);
-    if (v->w230 != 0) {
-        r = func_L01_00456500(&v->w230->pos, v->w260);
+    func_L01_00456BD0(moby, 3);
+    pvars->home_x = moby->pos.x;
+    pvars->home_y = moby->pos.y;
+    pvars->ground_z = func_003C3D30(&moby->pos, 0, 0.5f, 0);
+    /* A current target is kept only while it stays inside the shape group given by the pvars. */
+    if (pvars->target != 0) {
+        keep_target = func_L01_00456500(&pvars->target->pos, pvars->shape_group);
     } else {
-        if (m->b95 != 1) {
+        if (moby->b95 != 1) {
             return 0;
         }
-        func_L01_00456C98(m, -1, &v->f280, 0, 0, 1, 1, 0, 0, 0, v->f25C * 0.5f, v->f258, 1.0f);
-        if (v->w230 != 0 && v->w230->hAA == 2404) {
+        func_L01_00456C98(moby, -1, &pvars->home_x, 0, 0, 1, 1, 0, 0, 0, pvars->f25C * 0.5f, pvars->f258, 1.0f);
+        if (pvars->target != 0 && pvars->target->hAA == 2404) {
             goto clear;
         }
-        r = v->h234;
+        keep_target = pvars->target_found;
     }
-    if (r == 0) {
+    if (keep_target == 0) {
 clear:
-        v->w230 = 0;
-        v->h234 = 0;
+        pvars->target = 0;
+        pvars->target_found = 0;
     }
     return 0;
 }

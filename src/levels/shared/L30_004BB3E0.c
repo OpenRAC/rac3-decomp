@@ -67,32 +67,35 @@ extern void func_L01_004ED658(s32);
 extern void func_L30_004BC210(s32);
 extern void func_L30_004CF4B0(s32, s32);
 
-void func_L30_004BB3E0(s32 a0, s32 a1, M_004BB3E0 *a2) {
-    G_004BB3E0 *s0 = &D_001A4BE0;
+/* Changes the hero's body to the given kind and moby if it differs: stops firing and sounds,
+   sets up health and per-body values (Clank, or the vid-comic form with its movement limits),
+   then enters the given state. */
+void func_L30_004BB3E0(s32 body_kind, s32 state, M_004BB3E0 *body_moby) {
+    G_004BB3E0 *hero_data = &D_001A4BE0;
 
-    if (s0->b25E4 != a0) {
-        if (s0->b25E4 != 0) {
+    if (hero_data->b25E4 != body_kind) {
+        if (hero_data->b25E4 != 0) {
             func_L01_004ED658(0);
         }
-        a2->h34 &= 0xFFBE;
+        body_moby->h34 &= 0xFFBE;
         func_L01_004EAA80();
-        s0->b25E6 = 1;
+        hero_data->b25E6 = 1;
         func_L01_004ED188();
-        s0->w25C0 = s0->wBF8;
-        func_L01_0044E740(s0->a1B90);
-        func_L01_0044E740(s0->a1CE0);
-        s0->w25C0->w9C = -1;
+        hero_data->w25C0 = hero_data->wBF8;
+        func_L01_0044E740(hero_data->a1B90);
+        func_L01_0044E740(hero_data->a1CE0);
+        hero_data->w25C0->w9C = -1;
         func_L01_005108C0(1);
         func_L01_004E1560();
         func_L01_004E04E8();
-        s0->b25E4 = a0;
-        s0->wBF4 = a2;
-        s0->w25C0 = a2;
-        if (s0->b25E4 == 2) {
-            s0->f16CC = D_L30_001DBBD8;
+        hero_data->b25E4 = body_kind;
+        hero_data->wBF4 = body_moby;
+        hero_data->w25C0 = body_moby;
+        if (hero_data->b25E4 == 2) {
+            hero_data->f16CC = D_L30_001DBBD8;
         }
-        if (s0->b25E4 == 1) {
-            s0->f16CC = 1.1f;
+        if (hero_data->b25E4 == 1) {
+            hero_data->f16CC = 1.1f;
             if (D_001D52FC->w1A0 & 0x10) {
                 func_00393348(0x23, 0, func_00394F48, func_00394F90, func_00395478, 0, 0);
                 func_L01_0041C828(3);
@@ -100,24 +103,24 @@ void func_L30_004BB3E0(s32 a0, s32 a1, M_004BB3E0 *a2) {
         }
         func_L30_004BC210(1);
         {
-            G_004BB3E0 *s1 = &D_001A4BE0;
+            G_004BB3E0 *hero_data2 = &D_001A4BE0;
 
-            s1->w25C0->h34 |= 6;
-            s1->fC00 = 1.0f;
-            s1->fC04 = 1.0f;
+            hero_data2->w25C0->h34 |= 6;
+            hero_data2->fC00 = 1.0f;
+            hero_data2->fC04 = 1.0f;
             func_L01_0050FED0();
-            func_L01_004436F4(s1->w25C0);
+            func_L01_004436F4(hero_data2->w25C0);
             func_L01_004E2ED0();
-            switch (a0) {
+            switch (body_kind) {
             case 1:
-                s1->h2858 = *(u16 *)&s1->w2850;
-                s1->w2850 = s1->w2854;
-                if (s1->w2854 >= 5) {
-                    s1->w2850 = 4;
+                hero_data2->h2858 = *(u16 *)&hero_data2->w2850;
+                hero_data2->w2850 = hero_data2->w2854;
+                if (hero_data2->w2854 >= 5) {
+                    hero_data2->w2850 = 4;
                 }
-                s1->w1A50 = 0;
-                s1->w1A58 = 0;
-                if (D_001D545C == 0x17 && D_001D4BA0 != a0) {
+                hero_data2->w1A50 = 0;
+                hero_data2->w1A58 = 0;
+                if (D_001D545C == 0x17 && D_001D4BA0 != body_kind) {
                     func_L01_00425FE0(1);
                 }
                 func_L01_0050FDD8(0x14, 0);
@@ -125,17 +128,17 @@ void func_L30_004BB3E0(s32 a0, s32 a1, M_004BB3E0 *a2) {
             case 3:
                 break;
             case 5:
-                *(s32 *)((u8 *)s1 + 0x98) = 0;
-                *(f32 *)((u8 *)s1 + 0x1B0C) = *(f32 *)((u8 *)s1 + 0x84);
-                *(f32 *)((u8 *)s1 + 0x1AF4) = *(f32 *)((u8 *)s1 + 0x1AF0) = *(f32 *)((u8 *)s1 + 0x1AEC) = 14.5f;
-                *(f32 *)((u8 *)s1 + 0x1AE4) = *(f32 *)((u8 *)s1 + 0x1AE0) = 1.0f;
-                *(f32 *)((u8 *)s1 + 0x1AE8) = 3.0f;
-                *(s32 *)((u8 *)s1 + 0x1B34) = -1;
-                *(s32 *)((u8 *)s1 + 0x1B04) = 1;
-                *(s32 *)((u8 *)s1 + 0x1B08) = 0;
+                *(s32 *)((u8 *)hero_data2 + 0x98) = 0;
+                *(f32 *)((u8 *)hero_data2 + 0x1B0C) = *(f32 *)((u8 *)hero_data2 + 0x84);
+                *(f32 *)((u8 *)hero_data2 + 0x1AF4) = *(f32 *)((u8 *)hero_data2 + 0x1AF0) = *(f32 *)((u8 *)hero_data2 + 0x1AEC) = 14.5f;
+                *(f32 *)((u8 *)hero_data2 + 0x1AE4) = *(f32 *)((u8 *)hero_data2 + 0x1AE0) = 1.0f;
+                *(f32 *)((u8 *)hero_data2 + 0x1AE8) = 3.0f;
+                *(s32 *)((u8 *)hero_data2 + 0x1B34) = -1;
+                *(s32 *)((u8 *)hero_data2 + 0x1B04) = 1;
+                *(s32 *)((u8 *)hero_data2 + 0x1B08) = 0;
                 break;
             }
-            func_L30_004CF4B0(a1, 2);
+            func_L30_004CF4B0(state, 2);
         }
     }
 }

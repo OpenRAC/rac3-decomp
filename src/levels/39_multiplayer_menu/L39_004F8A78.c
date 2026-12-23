@@ -216,15 +216,17 @@ extern long func_L39_004DE120(void);
 extern long func_L39_004DE0F0(void);
 extern void func_L39_004DB168(S_004F8EB8_buf *);
 
-/* follows SSLeay's ASN1_d2i_bio */
-/* ASN1_d2i_bio: Reads one DER object from a BIO-like source and decodes it: the buffer grows as the header, then the content, are read, tracking indefinite-length nesting with eos, and the result is passed to d2i.
- * Parameters: xnew (unused here), d2i the decoder, in the source, x the in/out object. Returns the decoded object, or 0 on a read error (ERR codes 0x21 out of memory, 0x80 read failure). */
+/* ASN1_d2i_bio: follows SSLeay's ASN1_d2i_bio. Reads one DER object from a BIO-like source and
+   decodes it: the buffer grows as the header, then the content, are read, eos_depth tracks
+   indefinite-length nesting, and the result is passed to decode. new_fn is unused, source is the
+   input and out_obj the in/out object. Returns the decoded object, or 0 on a read error (ERR
+   codes 0x21 out of memory, 0x80 read failure). */
 char *func_L39_004F8EB8(char *(*new_fn)(), char *(*decode)(), void *source, u8 **out_obj) {
     S_004F8EB8_buf *buf;
-    u8 *p;
+    u8 *cursor;
     s32 nread;
     char *ret = 0;
-    S_004F8EB8_ctx c;
+    S_004F8EB8_ctx ctx;
     s32 need = 8;
     s32 eos_depth = 0;
     s32 offset = 0;
@@ -254,26 +256,26 @@ char *func_L39_004F8EB8(char *(*new_fn)(), char *(*decode)(), void *source, u8 *
             }
         }
 
-        p = (u8 *)&buf->data[offset];
-        c.p = p;
-        c.inf = func_L39_004F9E08(&c.p, &c.slen, &c.tag, &c.xclass, filled - offset);
-        if (c.inf & 0x80) {
-            unsigned long e;
+        cursor = (u8 *)&buf->data[offset];
+        ctx.p = cursor;
+        ctx.inf = func_L39_004F9E08(&ctx.p, &ctx.slen, &ctx.tag, &ctx.xclass, filled - offset);
+        if (ctx.inf & 0x80) {
+            unsigned long reason;
 
-            e = (int)(func_L39_004DE120() & 0xFFF);
-            if (e != 0x89) {
+            reason = (int)(func_L39_004DE120() & 0xFFF);
+            if (reason != 0x89) {
                 goto err;
             } else {
                 func_L39_004DE0F0();
             }
         }
-        nread = c.p - p;
+        nread = ctx.p - cursor;
         offset += nread;
 
-        if (c.inf & 1) {
+        if (ctx.inf & 1) {
             eos_depth++;
             need = 8;
-        } else if (eos_depth && (c.slen == 0) && (c.tag == 0)) {
+        } else if (eos_depth && (ctx.slen == 0) && (ctx.tag == 0)) {
             eos_depth--;
             if (eos_depth <= 0) {
                 break;
@@ -281,7 +283,7 @@ char *func_L39_004F8EB8(char *(*new_fn)(), char *(*decode)(), void *source, u8 *
                 need = 8;
             }
         } else {
-            need = (s32)c.slen;
+            need = (s32)ctx.slen;
             if (need > (filled - offset)) {
                 need -= (filled - offset);
                 if (!func_L39_004DB1C0(buf, filled + need)) {
@@ -298,7 +300,7 @@ char *func_L39_004F8EB8(char *(*new_fn)(), char *(*decode)(), void *source, u8 *
                     need -= nread;
                 }
             }
-            offset += (s32)c.slen;
+            offset += (s32)ctx.slen;
             if (eos_depth <= 0) {
                 break;
             } else {
@@ -307,8 +309,8 @@ char *func_L39_004F8EB8(char *(*new_fn)(), char *(*decode)(), void *source, u8 *
         }
     }
 
-    p = (u8 *)buf->data;
-    ret = decode(out_obj, &p, offset);
+    cursor = (u8 *)buf->data;
+    ret = decode(out_obj, &cursor, offset);
 err:
     if (buf != 0) {
         func_L39_004DB168(buf);
@@ -399,61 +401,63 @@ char *func_L39_004F9278(s32 (*i2d)(), char *(*d2i)(), char *x) {
 typedef struct S_004F9340 { s32 len; s32 type; u8 *data; } S_004F9340;
 
 
-/* i2d_ASN1_INTEGER: Encodes an ASN1_INTEGER as DER. A positive integer whose first byte is 0x80 or more gets a zero pad byte; a negative one (type 0x102) with first byte above 0x80 gets an 0xFF pad. A null string or null data returns 0.
- * Parameters: p is the integer (length, type, data), pp the in/out write pointer (0 asks only for the size). Returns the encoded length. */
-s32 func_L39_004F9340(S_004F9340 *a, u8 **pp) {
+/* i2d_ASN1_INTEGER: Encodes an ASN1_INTEGER as DER. A positive integer whose first byte is 0x80
+   or more gets a zero pad byte; a negative one (type 0x102, stored as a magnitude) with first
+   byte above 0x80 gets an 0xFF pad. A null integer or null data returns 0. pp is the in/out
+   write pointer (0 asks only for the size). Returns the encoded length. */
+s32 func_L39_004F9340(S_004F9340 *integer, u8 **pp) {
     s32 first;
     s32 pad;
     s32 padbyte;
     s32 total;
     s32 type;
     s32 ret;
-    u8 *q;
-    u8 *s;
+    u8 *out;
+    u8 *src;
     u8 *start;
 
     pad = 0;
     padbyte = 0;
-    if (a == 0 || a->data == 0) {
+    if (integer == 0 || integer->data == 0) {
         return 0;
     }
-    type = a->type;
+    type = integer->type;
     total = 1;
-    if (a->len != 0) {
-        first = a->data[0];
+    if (integer->len != 0) {
+        first = integer->data[0];
         if (type == 2 && first >= 0x80) {
             pad = 1;
         } else if (type == 0x102 && first > 0x80) {
             pad = 1;
             padbyte = 0xFF;
         }
-        total = a->len + pad;
+        total = integer->len + pad;
     }
     ret = func_L39_004FA1A0(0, total, 2);
     if (pp == 0) {
         return ret;
     }
-    q = *pp;
-    func_L39_004F9FF8(&q, 0, total, 2, 0);
+    out = *pp;
+    func_L39_004F9FF8(&out, 0, total, 2, 0);
     if (pad) {
-        *q++ = padbyte;
+        *out++ = padbyte;
     }
-    if (a->len == 0) {
-        *q++ = 0;
+    if (integer->len == 0) {
+        *out++ = 0;
     } else if (type == 2) {
-        func_0011D380(q, a->data, a->len);
-        q += a->len;
+        func_0011D380(out, integer->data, integer->len);
+        out += integer->len;
     } else {
-        start = q;
-        s = a->data;
-        for (first = a->len; first > 0; first--) {
-            *q++ = ~*s++ + 1;
+        start = out;
+        src = integer->data;
+        for (first = integer->len; first > 0; first--) {
+            *out++ = ~*src++ + 1;
         }
         if (!pad) {
             *start |= 0x80;
         }
     }
-    *pp = q;
+    *pp = out;
     return ret;
 }
 /* localdecomp:end func_L39_004F9340 */

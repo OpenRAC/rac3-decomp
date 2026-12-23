@@ -15,22 +15,24 @@ __asm__(".extern D_L39_0024BB6C, 4");
 extern int D_L39_0024BB6C;
 extern char D_001FE020[];
 
-int func_L39_005F35D8(int index, int a1, int a2, int a3)
+/* Plays entry number index of the sound table at the position of an object (+0x40) with the
+   given volume. Returns the slot or -1. */
+int func_L39_005F35D8(int index, int flags, int object, int volume)
 {
-    int r;
-    char *p;
+    int slot;
+    char *sound;
     if (index >= D_L39_0024BB68)
         return -1;
     if (index == 0xFFFFFFFFU) {
         return -1;
     } else {
-        r = func_L39_005F3138((char *)(D_L39_0024BB6C + index * 32), a1, 0, a2 + 0x40, a3);
-        if (r >= 0) {
-            p = D_001FE020 + r * 128;
-            *(int *)(p + 256) = a2;
-            *(short *)(p + 202) = index;
+        slot = func_L39_005F3138((char *)(D_L39_0024BB6C + index * 32), flags, 0, object + 0x40, volume);
+        if (slot >= 0) {
+            sound = D_001FE020 + slot * 128;
+            *(int *)(sound + 256) = object;
+            *(short *)(sound + 202) = index;
         }
-        return r;
+        return slot;
     }
 }
 /* localdecomp:end func_L39_005F35D8 */

@@ -185,34 +185,37 @@ extern void func_11B2E8();
 /* localdecomp:start func_003B8390 */
 extern void func_0038E530(s32);
 
+/* Draws the message box for the current step of the memory card save screen (D_001D4CE8): picks
+   the body text and the confirm and cancel labels for that step and draws them in a box. Steps
+   without a message draw nothing. */
 void func_003B8390(void) {
     char *text;
-    s32 left = 0, right = 0, show = 1;
-    T_3B2AF8 copy, box;
+    s32 confirm_label = 0, cancel_label = 0, has_message = 1;
+    T_3B2AF8 layout_copy, layout;
     
     s32 a, b;
     func_0038E530(0);
     text = (char *)D_001D8B48;
     switch (D_001D4CE8_003B8390) {
     case 8:
-        left = func_003823D0(0x8e3); right = func_003823D0(0x8df);
+        confirm_label = func_003823D0(0x8e3); cancel_label = func_003823D0(0x8df);
         text = func_003823D0(0x1a3); break;
     case 14:
         if (!D_001D9FA0_003B8390) break;
         goto msg196;
     case 15:
-        left = func_003823D0(0x8e3); right = func_003823D0(0x8df);
+        confirm_label = func_003823D0(0x8e3); cancel_label = func_003823D0(0x8df);
         text = (char *)func_00382468(0x1a0); break;
     case 33:
-        left = func_003823D0(0x8e3); right = func_003823D0(0x8df);
+        confirm_label = func_003823D0(0x8e3); cancel_label = func_003823D0(0x8df);
         text = (char *)func_00382468(0x1a9); break;
     case 12: case 13: case 31: case 32: text = (char *)func_00382468(0x1af); break;
     case 9: case 10: text = (char *)func_00382468(0x1ad); break;
     case 16: case 17: text = (char *)func_00382468(0x1ae); break;
     case 25: case 29: text = (char *)func_00382468(0x1ab); break;
     case 23: case 30: text = (char *)func_00382468(0x1ac); break;
-    case 19: text = (char *)func_00382468(0x1b0); left=func_003823D0(0x8de); break;
-    case 20: text = (char *)func_00382468(0x1b2); left=func_003823D0(0x8de); break;
+    case 19: text = (char *)func_00382468(0x1b0); confirm_label=func_003823D0(0x8de); break;
+    case 20: text = (char *)func_00382468(0x1b2); confirm_label=func_003823D0(0x8de); break;
     case 3: text = (char *)func_00382468(0x194); break;
     case 21: {
         if (D_001D9FA0_003B8390) goto msg196;
@@ -220,53 +223,53 @@ void func_003B8390(void) {
             char *dst=D_00280AF0, *fmt=D_001D8B50;
             func_11B2E8(dst,fmt,func_003823D0(0x199),1,1,func_003823D0(0x19a));
             text=dst;
-            left=func_003823D0(0x8e2); right=func_003823D0(0x8df);
+            confirm_label=func_003823D0(0x8e2); cancel_label=func_003823D0(0x8df);
         } else {
             char *dst=D_00280AF0, *fmt=D_001D8B50;
             func_11B2E8(dst,fmt,func_00382468(0x199),1,1,func_00382468(0x19a));
             text=dst;
-            left=func_003823D0(0x8e2);
+            confirm_label=func_003823D0(0x8e2);
         }
         break;
     }
     case 24:
         if (D_001D5BDC_003B8390) text=(char *)func_00382468(0x1b2);
         else text=(char *)func_00382468(0x1b3);
-        left=func_003823D0(0x8de); break;
-    case 22: text=(char *)func_00382468(0x1b1); left=func_003823D0(0x8de); break;
+        confirm_label=func_003823D0(0x8de); break;
+    case 22: text=(char *)func_00382468(0x1b1); confirm_label=func_003823D0(0x8de); break;
     case 27: {
         char *dst, *fmt;
-        left=func_003823D0(0x8e2); right=func_003823D0(0x8df);
+        confirm_label=func_003823D0(0x8e2); cancel_label=func_003823D0(0x8df);
         dst=D_00280AF0; fmt=D_001D8B50;
         func_11B2E8(dst,fmt,func_00382468(0x1a2),1,1,func_00382468(0x19a));
             text=dst; break;
     }
     case 26:
-        left=func_003823D0(0x8e2); right=func_003823D0(0x8df);
+        confirm_label=func_003823D0(0x8e2); cancel_label=func_003823D0(0x8df);
         text=(char *)func_00382468(0x1a5); break;
     case 4: case 5: case 6:
         if (D_001D5BDC_003B8390 && !D_001D9FA0_003B8390) {
-            left=func_003823D0(0x8e2); right=func_003823D0(0x8df);
+            confirm_label=func_003823D0(0x8e2); cancel_label=func_003823D0(0x8df);
             text=(char *)func_00382468(0x19c);
         } else if (D_001D5BDD) {
-            left=func_003823D0(0x8e3); text=(char *)func_00382468(0x19c);
+            confirm_label=func_003823D0(0x8e3); text=(char *)func_00382468(0x19c);
         } else {
             if (D_001D9FA0_003B8390) text=(char *)func_00382468(0x196);
             else text=(char *)func_00382468(0x19e);
-            left=func_003823D0(0x197);
+            confirm_label=func_003823D0(0x197);
         }
         break;
     case 7:
-    msg196: text=(char *)func_00382468(0x196); left=func_003823D0(0x197); break;
-    default: show=0; break;
+    msg196: text=(char *)func_00382468(0x196); confirm_label=func_003823D0(0x197); break;
+    default: has_message=0; break;
     }
-    if (show) {
-        func_0011A264(&box,0,0x1c);
-        box.f2=D_001D4BC4; box.f4=0x60; box.f6=0x1a0; box.f8=0x100;
-        box.fA=0x68; box.f10=0x10; box.f12=1;
-        copy=box;
+    if (has_message) {
+        func_0011A264(&layout,0,0x1c);
+        layout.f2=D_001D4BC4; layout.f4=0x60; layout.f6=0x1a0; layout.f8=0x100;
+        layout.fA=0x68; layout.f10=0x10; layout.f12=1;
+        layout_copy=layout;
         func_0038E530(1);
-        func_003AF7C0(&copy,0x8066ccff,(void *)text,1,1,-1,0,(void *)left,(void *)right,0);
+        func_003AF7C0(&layout_copy,0x8066ccff,(void *)text,1,1,-1,0,(void *)confirm_label,(void *)cancel_label,0);
     }
 }
 /* localdecomp:end func_003B8390 */
@@ -295,8 +298,11 @@ extern void func_003A9308(void);
 extern void func_003B68C8();
 extern s32 D_00142438[];
 
+/* Handles pad input for the current step of the memory card save screen (D_001D4CE8): acts on
+   cross, circle and triangle, updates the save screen flags (D_001D4CEC) and picks the next step
+   (D_001D8A40). Cross or triangle also plays sound 4. */
 void func_003B87E8(void) {
-    s32 t1, t2, t3, t4, t5, t6;
+    s32 pressed_8, pressed_15, pressed_33, pressed_21, pressed_21b, pressed_26;
 
     if (D_001D52FC_003B87E8->f1A4 & 0x50) {
         func_003A5748(4, 0, 0);
@@ -309,12 +315,12 @@ void func_003B87E8(void) {
         }
         break;
     case 8:
-        t1 = D_001D52FC_003B87E8->f1A4;
-        if (t1 & 0x20) {
+        pressed_8 = D_001D52FC_003B87E8->f1A4;
+        if (pressed_8 & 0x20) {
             D_001D4CEC.b3 = 1;
             break;
         }
-        if (t1 & 0x10) {
+        if (pressed_8 & 0x10) {
             if (D_001D5BDD != 0) {
                 func_003B8DF0(-1);
                 func_003A9308();
@@ -332,12 +338,12 @@ void func_003B87E8(void) {
         }
         break;
     case 15:
-        t2 = D_001D52FC_003B87E8->f1A4;
-        if (t2 & 0x20) {
+        pressed_15 = D_001D52FC_003B87E8->f1A4;
+        if (pressed_15 & 0x20) {
             func_0039C270();
             return;
         }
-        if (!(t2 & 0x10)) break;
+        if (!(pressed_15 & 0x10)) break;
         if (D_001D5BDD != 0) {
             if (D_00142438[0] != 2) {
                 func_003B8DF0(-1);
@@ -356,12 +362,12 @@ void func_003B87E8(void) {
         func_0039C3B8();
         return;
     case 33:
-        t3 = D_001D52FC_003B87E8->f1A4;
-        if (t3 & 0x20) {
+        pressed_33 = D_001D52FC_003B87E8->f1A4;
+        if (pressed_33 & 0x20) {
             func_0039C270();
             return;
         }
-        if (!(t3 & 0x10)) return;
+        if (!(pressed_33 & 0x10)) return;
         func_0039C3B8();
         func_0039C3D0();
         if (D_001D5BDD != 0) {
@@ -435,15 +441,15 @@ void func_003B87E8(void) {
         break;
     case 21:
         if (D_001D5BDC_003B87E8 != 0 && D_001D9FA0_003B87E8 == 0) {
-            t4 = D_001D52FC_003B87E8->f1A4;
-            if (t4 & 0x40) {
+            pressed_21 = D_001D52FC_003B87E8->f1A4;
+            if (pressed_21 & 0x40) {
                 func_0039C6E0();
                 func_0039C270();
                 func_0039C3D0();
                 func_003A9308();
                 return;
             }
-            if (t4 & 0x10) {
+            if (pressed_21 & 0x10) {
                 D_001D4CEC.b1 = 0;
                 D_001D4CEC.b2 = 0;
                 func_0039C3B8();
@@ -458,8 +464,8 @@ void func_003B87E8(void) {
             }
             return;
         }
-        t5 = D_001D52FC_003B87E8->f1A4;
-        if (((t5 & 0x40) && D_001D9FA0_003B87E8 == 0) || ((t5 & 0x10) && D_001D9FA0_003B87E8 != 0)) {
+        pressed_21b = D_001D52FC_003B87E8->f1A4;
+        if (((pressed_21b & 0x40) && D_001D9FA0_003B87E8 == 0) || ((pressed_21b & 0x10) && D_001D9FA0_003B87E8 != 0)) {
             D_001D4CEC.b1 = 0;
             D_001D4CEC.b2 = 0;
             D_001D8A40 = 6;
@@ -467,15 +473,15 @@ void func_003B87E8(void) {
         break;
     case 26:
     case 27:
-        t6 = D_001D52FC_003B87E8->f1A4;
-        if (t6 & 0x40) {
+        pressed_26 = D_001D52FC_003B87E8->f1A4;
+        if (pressed_26 & 0x40) {
             func_0039C6E0();
             func_0039C270();
             func_0039C3D0();
             func_003A9308();
             return;
         }
-        if (!(t6 & 0x10)) return;
+        if (!(pressed_26 & 0x10)) return;
         func_0039C3B8();
         func_0039C3D0();
         D_001D8A40 = 6;

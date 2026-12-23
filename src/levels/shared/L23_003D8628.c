@@ -11,13 +11,15 @@ typedef struct {
 
 extern E_003D8628 D_L23_001E1A40[];
 
-void func_L23_003D8628(s32 i, s32 a1, f32 t) {
-    E_003D8628 *e = &D_L23_001E1A40[i];
+/* Starts a timed blend on entry i of D_L23_001E1A40 (probably a camera) unless one is already
+   running: records the mode, sets the progress to 1 and the per-frame step to 1 / duration. */
+void func_L23_003D8628(s32 i, s32 mode, f32 duration) {
+    E_003D8628 *entry = &D_L23_001E1A40[i];
 
-    if (e->f12C == 0.0f) {
-        e->w130 = a1;
-        e->f12C = 1.0f;
-        e->f128 = 1.0f / t;
+    if (entry->f12C == 0.0f) {
+        entry->w130 = mode;
+        entry->f12C = 1.0f;
+        entry->f128 = 1.0f / duration;
     }
 }
 /* localdecomp:end func_L23_003D8628 */

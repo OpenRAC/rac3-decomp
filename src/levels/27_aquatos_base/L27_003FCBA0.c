@@ -12,30 +12,33 @@ extern f32 func_003824E0(f32, f32);
 extern s32 func_00382468(s32);
 extern u8 *func_L01_004637C8(void *, void *, s32, s32, s32, s32, s32, s32);
 
-void func_L27_003FCBA0(void *arg0, s32 arg1) {
-    u8 m[0x40] __attribute__((aligned(16)));
+/* Spawns two smoke puffs at one of the moby's joints, thrown along the joint's negative z axis
+   with a random speed: a main one and a smaller one of a fixed color, with sizes and lifetime
+   from the settings at D_L27_001D6C20. */
+void func_L27_003FCBA0(void *moby, s32 joint) {
+    u8 joint_matrix[0x40] __attribute__((aligned(16)));
     V4_FCBA0 pos;
-    V4_FCBA0 vec;
+    V4_FCBA0 velocity;
     S_FCBA0 cfg;
-    u8 *r;
+    u8 *puff;
     V4_FCBA0 *pp;
-    s32 y;
-    s32 x;
-    s32 z;
-    *(u128_FCBA0 *)&vec = 0;
-    vec.z = -1.0f;
+    s32 base_size;
+    s32 life;
+    s32 size_growth;
+    *(u128_FCBA0 *)&velocity = 0;
+    velocity.z = -1.0f;
     cfg = D_L27_001D6C20;
-    func_003C2EC0(arg0, arg1, m);
-    pos = *(V4_FCBA0 *)(m + 0x30);
-    func_0038D028(&vec, &vec, m);
-    func_0038CF68(&vec, &vec, func_003824E0(cfg.f10, cfg.fC));
+    func_003C2EC0(moby, joint, joint_matrix);
+    pos = *(V4_FCBA0 *)(joint_matrix + 0x30);
+    func_0038D028(&velocity, &velocity, joint_matrix);
+    func_0038CF68(&velocity, &velocity, func_003824E0(cfg.f10, cfg.fC));
     pp = &pos;
-    x = cfg.h0 + func_00382468(cfg.h2);
-    y = (s32)cfg.f8;
-    z = (s32)cfg.f4 + func_00382468(2);
-    r = func_L01_004637C8(pp, &vec, cfg.f14, cfg.f18, x, y, z, 0);
-    if (r) r[9] = 0x40;
-    r = func_L01_004637C8(pp, &vec, 0x80002080, cfg.f18, (s32)((f32)(cfg.h0 + func_00382468(cfg.h2)) * 0.75f), (s32)cfg.f8 >> 1, (s32)cfg.f4 >> 1, 1);
-    if (r) r[9] = 0x40;
+    life = cfg.h0 + func_00382468(cfg.h2);
+    base_size = (s32)cfg.f8;
+    size_growth = (s32)cfg.f4 + func_00382468(2);
+    puff = func_L01_004637C8(pp, &velocity, cfg.f14, cfg.f18, life, base_size, size_growth, 0);
+    if (puff) puff[9] = 0x40;
+    puff = func_L01_004637C8(pp, &velocity, 0x80002080, cfg.f18, (s32)((f32)(cfg.h0 + func_00382468(cfg.h2)) * 0.75f), (s32)cfg.f8 >> 1, (s32)cfg.f4 >> 1, 1);
+    if (puff) puff[9] = 0x40;
 }
 /* localdecomp:end func_L27_003FCBA0 */

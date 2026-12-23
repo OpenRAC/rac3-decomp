@@ -52,59 +52,62 @@ extern char *func_00381FF0(s32);
 extern char *func_003B9E30(s32, s32, s32);
 extern s32 func_0011B2E8(char *, char *, ...);
 
+/* Sets up the D_L01_002EB498 menu's list and writes its rows. Row text 0x526 shows a replacement
+   text outside challenge mode and is disabled on two levels until a flag is set; row 0x139E is
+   disabled while hero +0x25E4 is nonzero. */
 void func_L01_004931E0(void) {
-    S_004931E0 s;
-    s32 n;
-    s32 i;
+    S_004931E0 desc;
+    s32 row_count;
+    s32 cell_row;
     s32 j;
 
-    i = 0;
-    for (n = 0; D_L01_002EB498[n].w0 > 0; n++)
+    cell_row = 0;
+    for (row_count = 0; D_L01_002EB498[row_count].w0 > 0; row_count++)
         ;
-    s.f0 = func_L01_0047DAE0();
-    s.f4 = func_003BB118(0);
-    s.f8 = 0x14;
-    s.fC = 4;
-    s.f10 = 4;
-    s.f14 = 1;
-    s.f18 = 1.0f;
-    s.f1C = D_L01_001D8E80;
-    s.f20 = D_L01_001D8E84;
-    s.a24[0] = 0.5f;
-    s.a24[1] = 1.0f;
-    s.a24[2] = 1.0f;
-    s.a24[3] = 1.0f;
-    s.a34[0] = 0.79520601f;
-    s.a34[1] = 0.0f;
-    s.a34[2] = 0.0f;
-    s.a34[3] = 0.0f;
-    s.a44[0] = 0.0f;
-    s.a44[1] = 0.0f;
-    s.a44[2] = 0.0f;
-    s.a44[3] = 0.0f;
-    func_003B9C68(func_003B9BD0(0), &s);
+    desc.f0 = func_L01_0047DAE0();
+    desc.f4 = func_003BB118(0);
+    desc.f8 = 0x14;
+    desc.fC = 4;
+    desc.f10 = 4;
+    desc.f14 = 1;
+    desc.f18 = 1.0f;
+    desc.f1C = D_L01_001D8E80;
+    desc.f20 = D_L01_001D8E84;
+    desc.a24[0] = 0.5f;
+    desc.a24[1] = 1.0f;
+    desc.a24[2] = 1.0f;
+    desc.a24[3] = 1.0f;
+    desc.a34[0] = 0.79520601f;
+    desc.a34[1] = 0.0f;
+    desc.a34[2] = 0.0f;
+    desc.a34[3] = 0.0f;
+    desc.a44[0] = 0.0f;
+    desc.a44[1] = 0.0f;
+    desc.a44[2] = 0.0f;
+    desc.a44[3] = 0.0f;
+    func_003B9C68(func_003B9BD0(0), &desc);
     func_L01_00499760(func_003B9BD0(0), 0.500369012f, 0.816536009f, 0.0649999976f, 0.00824999996f, 0.0425000004f, 0.349999994f, 0);
     func_003BABD0(func_003B9BD0(0), 0.500369012f, 0.698702991f, 0.816536009f, 0.304706007f);
     func_003BA4E0(func_003B9BD0(0), 1, 0.0329999998f, 0.00665999996f, 0.0299999993f);
-    for (j = 0; j < n; j++) {
+    for (j = 0; j < row_count; j++) {
         if (D_L01_002EB498[j].w0 == 0x526 && !func_L01_0041A4F0()) {
-            func_0011B2E8(func_003B9E30(func_003B9BD0(0), 0, i), D_L01_001D8E88, func_00381FF0(0x16F));
-            func_L01_00498948(func_003B9BD0(0), i, 1);
+            func_0011B2E8(func_003B9E30(func_003B9BD0(0), 0, cell_row), D_L01_001D8E88, func_00381FF0(0x16F));
+            func_L01_00498948(func_003B9BD0(0), cell_row, 1);
         } else {
             D_L01_002EB498[j].b4 = 1;
-            func_0011B2E8(func_003B9E30(func_003B9BD0(0), 0, i), D_L01_001D8E88, func_00381FF0(D_L01_002EB498[j].w0));
+            func_0011B2E8(func_003B9E30(func_003B9BD0(0), 0, cell_row), D_L01_001D8E88, func_00381FF0(D_L01_002EB498[j].w0));
             if (D_L01_002EB498[j].w0 == 0x526) {
                 if ((D_001D545C == 0x17 && D_001D5570[13] == 0) || (D_001D545C == 0x1B && D_001D5570[28] == 0)) {
                     D_L01_002EB498[j].b4 = 0;
-                    func_L01_00498948(func_003B9BD0(0), i, 1);
+                    func_L01_00498948(func_003B9BD0(0), cell_row, 1);
                 }
             }
         }
         if (D_L01_002EB498[j].w0 == 0x139E && D_001A4BE0.f25E4 != 0) {
             D_L01_002EB498[j].b4 = 0;
-            func_L01_00498948(func_003B9BD0(0), i, 1);
+            func_L01_00498948(func_003B9BD0(0), cell_row, 1);
         }
-        i++;
+        cell_row++;
     }
 }
 /* localdecomp:end func_L01_004931E0 */

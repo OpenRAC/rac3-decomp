@@ -201,53 +201,56 @@ extern void func_0038D000(void *, void *, void *);
 extern void func_0038CF68(void *, void *, f32);
 extern void func_0038B4D0(s32, s32, s32, s32, s32, s32, s32, s32, long, long);
 
-void func_L01_00328598(u8 *a0, s32 mode, void *a2, void *a3, long a4) {
-    vu0_v4 d;
-    vu0_v4 e;
-    vu0_v4 g;
-    f32 k;
-    f32 len;
-    f32 s;
-    u8 *p;
+/* Draws one radar marker for a moby: its offset from the hero, flattened to the camera plane,
+   clamped in range and drawn as a textured square. The marker kind picks the color; the class in
+   its damage record picks the size. */
+void func_L01_00328598(u8 *moby, s32 kind, void *view_dir, void *view_matrix, long texture) {
+    vu0_v4 offset;
+    vu0_v4 along_view;
+    vu0_v4 screen_pos;
+    f32 half_size;
+    f32 distance;
+    f32 scale;
+    u8 *damage;
 
-    k = D_L01_001DCA5C;
-    p = func_00382348(a0);
-    if (p != 0) {
-        switch (p[8]) {
+    half_size = D_L01_001DCA5C;
+    damage = func_00382348(moby);
+    if (damage != 0) {
+        switch (damage[8]) {
         case 0:
-            k = D_L01_001DCA58;
+            half_size = D_L01_001DCA58;
             break;
         case 2:
-            k = D_L01_001DCA60;
+            half_size = D_L01_001DCA60;
             break;
         case 3:
-            k = D_L01_001DCA64;
+            half_size = D_L01_001DCA64;
             break;
         }
     }
-    if (mode == 3) {
-        k += D_L01_001DCA68;
+    if (kind == 3) {
+        half_size += D_L01_001DCA68;
     }
-    vec_sub_ab(&d, a0 + 0x10, D_001A4C60);
-    s = func_0038CE68(&d, a2);
-    func_0038CE20(&e, a2, s);
-    vec_sub_ab(&d, &d, &e);
-    len = func_0038CEA8(&d);
-    if (len > D_L01_001DCA44) {
-        len = D_L01_001DCA44;
-    } else if (len < D_L01_001DCA48) {
-        len = D_L01_001DCA48;
+    vec_sub_ab(&offset, moby + 0x10, D_001A4C60);
+    scale = func_0038CE68(&offset, view_dir);
+    func_0038CE20(&along_view, view_dir, scale);
+    vec_sub_ab(&offset, &offset, &along_view);
+    distance = func_0038CEA8(&offset);
+    if (distance > D_L01_001DCA44) {
+        distance = D_L01_001DCA44;
+    } else if (distance < D_L01_001DCA48) {
+        distance = D_L01_001DCA48;
     }
-    s = len * (1.0f / D_L01_001DCA44);
-    func_0038D000(&d, &d, a3);
-    func_0038CF68(&g, &d, s * D_L01_001DCA54);
+    scale = distance * (1.0f / D_L01_001DCA44);
+    func_0038D000(&offset, &offset, view_matrix);
+    func_0038CF68(&screen_pos, &offset, scale * D_L01_001DCA54);
     if (D_001D5477) {
-        g.x = -g.x;
+        screen_pos.x = -screen_pos.x;
     }
-    g.x = g.x * D_L01_001DCA4C + D_L01_001DCA34 - k;
-    g.y = g.y * D_L01_001DCA50 + D_L01_001DCA38 - k;
-    func_0038B4D0((s32)(g.x * D_L01_001DC0E8), (s32)(g.y * D_L01_001DC0EC), (s32)((k + k) * D_L01_001DC0E8),
-                  (s32)((k + k) * D_L01_001DC0EC), 0, 0, D_L01_001DCA80, D_L01_001DCA80, D_L01_001DCA88[mode], a4);
+    screen_pos.x = screen_pos.x * D_L01_001DCA4C + D_L01_001DCA34 - half_size;
+    screen_pos.y = screen_pos.y * D_L01_001DCA50 + D_L01_001DCA38 - half_size;
+    func_0038B4D0((s32)(screen_pos.x * D_L01_001DC0E8), (s32)(screen_pos.y * D_L01_001DC0EC), (s32)((half_size + half_size) * D_L01_001DC0E8),
+                  (s32)((half_size + half_size) * D_L01_001DC0EC), 0, 0, D_L01_001DCA80, D_L01_001DCA80, D_L01_001DCA88[kind], texture);
 }
 /* localdecomp:end func_L01_00328598 */
 
@@ -313,152 +316,155 @@ __asm__(".extern D_L01_001DCA74, 4");
 __asm__(".extern D_L01_001DCA78, 4");
 __asm__(".extern D_L01_001DCA7C, 4");
 
+/* Draws the radar: the background rectangle, then a marker for every live pooled moby (and those
+   on the list at data +0x60) whose class reports a kind, in the kind order of D_L01_001DCA98,
+   and finally one for the position func_L01_003B3508 returns. */
 void func_L01_003287D8(void) {
-    s32 usedA[4];
-    s32 usedB[16][4];
-    s32 usedC[4];
-    vu0_v4 cam;
-    vu0_v4 ang;
-    vu0_v4 mat[3];
-    vu0_v4 v180;
+    s32 pending_kinds[4];
+    s32 pending_by_slot[16][4];
+    s32 pending_extra[4];
+    vu0_v4 view_dir;
+    vu0_v4 angles;
+    vu0_v4 basis[3];
+    vu0_v4 view_matrix;
     vu0_v4 v190;
     vu0_v4 v1A0;
-    Col_003287D8 d;
-    vu0_v4 e;
-    vu0_v4 g;
-    long tex;
-    St_003287D8 *vars;
+    Col_003287D8 tint;
+    vu0_v4 size;
+    vu0_v4 screen_pos;
+    long texture;
+    St_003287D8 *data;
     s32 i;
     s32 j;
     s32 k;
     s32 kind;
-    Mo_003287D8 *o;
-    Mo_003287D8 *q;
-    Vt_003287D8 *vt;
-    u8 *node;
+    Mo_003287D8 *moby;
+    Mo_003287D8 *head;
+    Vt_003287D8 *iface;
+    u8 *link;
     u8 *p;
 
-    func_0038CB78(usedA, 0, sizeof(usedA));
-    func_0038CB78(usedB, 0, sizeof(usedB));
-    func_0038CB78(usedC, 0, sizeof(usedC));
-    vars = *(St_003287D8 **)(func_L01_003257E8() + 0x68);
-    tex = func_00389598(D_L01_001DCA7C);
-    qzero(&ang);
-    ang.z = -1.5707964f;
-    func_0038D308(mat, &ang);
-    *(vu0_q *)&cam = *(vu0_q *)(D_001A71A0[0] + 0xE0);
+    func_0038CB78(pending_kinds, 0, sizeof(pending_kinds));
+    func_0038CB78(pending_by_slot, 0, sizeof(pending_by_slot));
+    func_0038CB78(pending_extra, 0, sizeof(pending_extra));
+    data = *(St_003287D8 **)(func_L01_003257E8() + 0x68);
+    texture = func_00389598(D_L01_001DCA7C);
+    qzero(&angles);
+    angles.z = -1.5707964f;
+    func_0038D308(basis, &angles);
+    *(vu0_q *)&view_dir = *(vu0_q *)(D_001A71A0[0] + 0xE0);
     *(vu0_q *)&v190 = D_L01_001E2DD0;
-    *(vu0_q *)&v1A0 = *(vu0_q *)&cam;
-    func_0038CE90(&v180, &v190, &v1A0);
-    func_0038CF68(&v180, &v180, 1.0f);
-    func_0038D5F0(&v180, &v180, mat);
-    func_L01_0040EE50(&v180, &v180);
+    *(vu0_q *)&v1A0 = *(vu0_q *)&view_dir;
+    func_0038CE90(&view_matrix, &v190, &v1A0);
+    func_0038CF68(&view_matrix, &view_matrix, 1.0f);
+    func_0038D5F0(&view_matrix, &view_matrix, basis);
+    func_L01_0040EE50(&view_matrix, &view_matrix);
     {
         f32 w;
         f32 h;
         w = (D_L01_001DCA6C + D_L01_001DCA6C) * (f32)D_001D4BC0;
         h = (D_L01_001DCA70 + D_L01_001DCA70) * (f32)D_001D4BC4;
-        e.x = (D_L01_001DCA74 - D_L01_001DCA6C) * (f32)D_001D4BC0;
-        e.y = (D_L01_001DCA78 - D_L01_001DCA70) * (f32)D_001D4BC4;
-        d.w[3] = D_L01_001DCA8C;
-        d.w[2] = D_L01_001DCA8C;
-        d.w[1] = D_L01_001DCA8C;
-        d.w[0] = D_L01_001DCA8C;
-        func_003972A0(func_00396968(0xE99A, 3), d.w, e.x, e.y, w, h, 0.0f);
+        size.x = (D_L01_001DCA74 - D_L01_001DCA6C) * (f32)D_001D4BC0;
+        size.y = (D_L01_001DCA78 - D_L01_001DCA70) * (f32)D_001D4BC4;
+        tint.w[3] = D_L01_001DCA8C;
+        tint.w[2] = D_L01_001DCA8C;
+        tint.w[1] = D_L01_001DCA8C;
+        tint.w[0] = D_L01_001DCA8C;
+        func_003972A0(func_00396968(0xE99A, 3), tint.w, size.x, size.y, w, h, 0.0f);
     }
     k = D_L01_001DCA98[0];
     for (i = 0; i < 16; i++) {
-        q = vars->head[i];
-        if (q != 0) {
-            vt = vars->vt[i];
-            if (vt->fn10 != 0) {
-                o = q;
+        head = data->head[i];
+        if (head != 0) {
+            iface = data->vt[i];
+            if (iface->fn10 != 0) {
+                moby = head;
                 do {
-                    node = (u8 *)func_L01_00449050(o);
-                    kind = vt->fn10(o);
+                    link = (u8 *)func_L01_00449050(moby);
+                    kind = iface->fn10(moby);
                     if (kind != 0) {
-                        if (vt->fn8(o) == 0) {
-                            if ((o->fl30 & (0x8208UL << 29)) != (0x8200UL << 23) || o->w98 != 0) {
+                        if (iface->fn8(moby) == 0) {
+                            if ((moby->fl30 & (0x8208UL << 29)) != (0x8200UL << 23) || moby->w98 != 0) {
                                 if (kind == k) {
-                                    func_L01_00328598((u8 *)o, kind, &cam, &v180, tex);
+                                    func_L01_00328598((u8 *)moby, kind, &view_dir, &view_matrix, texture);
                                 } else {
-                                    usedA[kind] = 1;
-                                    usedB[i][kind] = 1;
+                                    pending_kinds[kind] = 1;
+                                    pending_by_slot[i][kind] = 1;
                                 }
                             }
                         }
                     }
-                    o = *(Mo_003287D8 **)(node + 4);
-                } while (o != 0);
+                    moby = *(Mo_003287D8 **)(link + 4);
+                } while (moby != 0);
             }
         }
     }
-    if (vars->w60 != 0) {
-        vt = func_L01_00326D98();
-        o = vars->w60;
-        if (o != 0) {
+    if (data->w60 != 0) {
+        iface = func_L01_00326D98();
+        moby = data->w60;
+        if (moby != 0) {
             do {
-                node = (u8 *)func_L01_00449050(o);
-                kind = vt->fn10(o);
+                link = (u8 *)func_L01_00449050(moby);
+                kind = iface->fn10(moby);
                 if (kind != 0) {
-                    if (vt->fn8(o) == 0) {
+                    if (iface->fn8(moby) == 0) {
                         if (kind == k) {
-                            func_L01_00328598((u8 *)o, kind, &cam, &v180, tex);
+                            func_L01_00328598((u8 *)moby, kind, &view_dir, &view_matrix, texture);
                         } else {
-                            usedC[kind] = 1;
+                            pending_extra[kind] = 1;
                         }
                     }
                 }
-                o = *(Mo_003287D8 **)(node + 4);
-            } while (o != 0);
+                moby = *(Mo_003287D8 **)(link + 4);
+            } while (moby != 0);
         }
     }
     for (j = 1; j < 4; j++) {
         k = D_L01_001DCA98[j];
-        if (usedA[k] != 0) {
+        if (pending_kinds[k] != 0) {
             for (i = 0; i < 16; i++) {
-                if (usedB[i][k] != 0) {
-                    o = vars->head[i];
-                    vt = vars->vt[i];
-                    if (o != 0) {
+                if (pending_by_slot[i][k] != 0) {
+                    moby = data->head[i];
+                    iface = data->vt[i];
+                    if (moby != 0) {
                         do {
-                            node = (u8 *)func_L01_00449050(o);
-                            kind = vt->fn10(o);
+                            link = (u8 *)func_L01_00449050(moby);
+                            kind = iface->fn10(moby);
                             if (kind == k) {
-                                if (vt->fn8(o) == 0) {
-                                    if ((o->fl30 & (0x8208UL << 29)) != (0x8200UL << 23) || o->w98 != 0) {
-                                        func_L01_00328598((u8 *)o, kind, &cam, &v180, tex);
+                                if (iface->fn8(moby) == 0) {
+                                    if ((moby->fl30 & (0x8208UL << 29)) != (0x8200UL << 23) || moby->w98 != 0) {
+                                        func_L01_00328598((u8 *)moby, kind, &view_dir, &view_matrix, texture);
                                     }
                                 }
                             }
-                            o = *(Mo_003287D8 **)(node + 4);
-                        } while (o != 0);
+                            moby = *(Mo_003287D8 **)(link + 4);
+                        } while (moby != 0);
                     }
                 }
             }
         }
     }
-    if (vars->w60 != 0) {
-        vt = func_L01_00326D98();
+    if (data->w60 != 0) {
+        iface = func_L01_00326D98();
         for (j = 1; j < 4; j++) {
             k = D_L01_001DCA98[j];
-            if (usedC[k] != 0) {
-                o = vars->w60;
-                if (o != 0) {
+            if (pending_extra[k] != 0) {
+                moby = data->w60;
+                if (moby != 0) {
                     do {
-                        node = (u8 *)func_L01_00449050(o);
-                        kind = vt->fn10(o);
+                        link = (u8 *)func_L01_00449050(moby);
+                        kind = iface->fn10(moby);
                         if (kind != 0) {
-                            if (vt->fn8(o) == 0) {
+                            if (iface->fn8(moby) == 0) {
                                 if (kind == k) {
-                                    func_L01_00328598((u8 *)o, kind, &cam, &v180, tex);
+                                    func_L01_00328598((u8 *)moby, kind, &view_dir, &view_matrix, texture);
                                 } else {
-                                    usedC[kind] = 1;
+                                    pending_extra[kind] = 1;
                                 }
                             }
                         }
-                        o = *(Mo_003287D8 **)(node + 4);
-                    } while (o != 0);
+                        moby = *(Mo_003287D8 **)(link + 4);
+                    } while (moby != 0);
                 }
             }
         }
@@ -469,25 +475,25 @@ void func_L01_003287D8(void) {
         f32 s;
         f32 kk;
         s32 sz;
-        vec_sub_ab(&d.v, p, D_001A4C60);
-        s = func_0038CE68(&d.v, &cam);
-        func_0038CE20(&e, &cam, s);
-        vec_sub_ab(&d.v, &d.v, &e);
-        len = func_0038CEA8(&d.v);
+        vec_sub_ab(&tint.v, p, D_001A4C60);
+        s = func_0038CE68(&tint.v, &view_dir);
+        func_0038CE20(&size, &view_dir, s);
+        vec_sub_ab(&tint.v, &tint.v, &size);
+        len = func_0038CEA8(&tint.v);
         if (len > D_L01_001DCA44) {
             len = D_L01_001DCA44;
         } else if (len < D_L01_001DCA48) {
             len = D_L01_001DCA48;
         }
         s = len * (1.0f / D_L01_001DCA44);
-        func_0038D000(&d.v, &d.v, &v180);
-        func_0038CF68(&g, &d.v, s * D_L01_001DCA54);
+        func_0038D000(&tint.v, &tint.v, &view_matrix);
+        func_0038CF68(&screen_pos, &tint.v, s * D_L01_001DCA54);
         sz = D_L01_001DCA80;
-        g.x = g.x * D_L01_001DCA4C + D_L01_001DCA34 - D_L01_001DCA5C;
-        g.y = g.y * D_L01_001DCA50 + D_L01_001DCA38 - D_L01_001DCA5C;
+        screen_pos.x = screen_pos.x * D_L01_001DCA4C + D_L01_001DCA34 - D_L01_001DCA5C;
+        screen_pos.y = screen_pos.y * D_L01_001DCA50 + D_L01_001DCA38 - D_L01_001DCA5C;
         kk = D_L01_001DCA5C;
-        func_0038B4D0((s32)(g.x * D_L01_001DC0E8), (s32)(g.y * D_L01_001DC0EC), (s32)((kk + kk) * D_L01_001DC0E8),
-                      (s32)((kk + kk) * D_L01_001DC0EC), 0, 0, sz, sz, D_L01_001DCA94, tex);
+        func_0038B4D0((s32)(screen_pos.x * D_L01_001DC0E8), (s32)(screen_pos.y * D_L01_001DC0EC), (s32)((kk + kk) * D_L01_001DC0E8),
+                      (s32)((kk + kk) * D_L01_001DC0EC), 0, 0, sz, sz, D_L01_001DCA94, texture);
     }
 }
 /* localdecomp:end func_L01_003287D8 */

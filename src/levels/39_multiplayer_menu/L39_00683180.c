@@ -42,15 +42,15 @@ typedef struct S_00683180 {
     u8 pad0[0x64];
     s32 f64;
     s32 f68;
-    s32 f6C;
-    s32 f70;
-    s32 f74;
+    s32 track_id;
+    s32 thumb_id;
+    s32 thumb_highlight_id;
 } S_00683180;
 
 void func_L39_00683180(S_00683180 *self) {
-    self->f6C = -1;
-    self->f70 = -1;
-    self->f74 = -1;
+    self->track_id = -1;
+    self->thumb_id = -1;
+    self->thumb_highlight_id = -1;
     self->f64 = -1;
     self->f68 = -1;
 }

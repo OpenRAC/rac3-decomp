@@ -3,7 +3,9 @@
 /* localdecomp:start func_L01_004980C0 */
 extern void func_003B9298(s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32);
 
-void func_L01_004980C0(s32 a0, s32 a1, s32 a2, s32 a3, s32 a4, s32 a5, s32 a6, s32 a7, s32 a8, s32 a9, s32 a10, s32 a11) {
-    func_003B9298(a0, a1, a2, a3, a4, a5, a6, a7, a8, a9, a10, 0x124, a11, 0x177);
+/* Builds a GUI frame with gui_frame_build using the fixed footer strings 0x124 (left) and 0x177
+   (right). A frame angle passed in f12 goes straight through. */
+void func_L01_004980C0(s32 layer, s32 root_id, s32 image33_id, s32 image34_id, s32 image35_id, s32 image36_id, s32 panel_id, s32 title_id, s32 border_id, s32 title, s32 left_id, s32 right_id) {
+    func_003B9298(layer, root_id, image33_id, image34_id, image35_id, image36_id, panel_id, title_id, border_id, title, left_id, 0x124, right_id, 0x177);
 }
 /* localdecomp:end func_L01_004980C0 */

@@ -4,33 +4,34 @@
 extern s32 D_001A6D90[];
 extern u32 D_L39_004810A8[];
 
+/* Returns a CRC, starting from -1, of the 16-byte-aligned part of the 0x1D4 bytes at D_001A6D90. */
 s32 func_L39_00672700(void) {
     s32 crc = -1;
-    s32 *pc;
+    s32 *crc_ptr;
     s32 start = (s32)D_001A6D90;
     s32 end = start + 0x1D4;
-    s32 r;
-    u32 *p;
-    u32 c;
+    s32 misalign;
+    u32 *word;
+    u32 value;
 
-    r = start % 16;
-    if (r != 0) {
-        start += 16 - r;
+    misalign = start % 16;
+    if (misalign != 0) {
+        start += 16 - misalign;
     }
-    r = end % 16;
-    if (r != 0) {
-        end = end - r;
+    misalign = end % 16;
+    if (misalign != 0) {
+        end = end - misalign;
     }
-    pc = &crc;
-    c = (u32)*pc;
-    for (p = (u32 *)start; p < (u32 *)end; p++) {
-        c ^= *p;
-        c = (c >> 8) ^ D_L39_004810A8[c & 0xFF];
-        c = (c >> 8) ^ D_L39_004810A8[c & 0xFF];
-        c = (c >> 8) ^ D_L39_004810A8[c & 0xFF];
-        c = (c >> 8) ^ D_L39_004810A8[c & 0xFF];
+    crc_ptr = &crc;
+    value = (u32)*crc_ptr;
+    for (word = (u32 *)start; word < (u32 *)end; word++) {
+        value ^= *word;
+        value = (value >> 8) ^ D_L39_004810A8[value & 0xFF];
+        value = (value >> 8) ^ D_L39_004810A8[value & 0xFF];
+        value = (value >> 8) ^ D_L39_004810A8[value & 0xFF];
+        value = (value >> 8) ^ D_L39_004810A8[value & 0xFF];
     }
-    *pc = c;
+    *crc_ptr = value;
     return crc;
 }
 /* localdecomp:end func_L39_00672700 */

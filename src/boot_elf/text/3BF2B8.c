@@ -138,8 +138,12 @@ extern void func_003BE2F8();
 extern void func_003882D0();
 extern void func_003BE8E0();
 extern void func_003BE318();
-void func_003BF2B8(s32 a0) {
-    s32 v;
+/* Per-frame update of a front-end screen that plays background scenes: advances the current
+   scene and, when it ends, removes its mobys and starts a random next one, or the closing scene
+   chosen by D_001DA2D0 if the caller asked to leave. Then sets the screen fade, 12 frames at
+   each end of the scene. */
+void func_003BF2B8(s32 leave_requested) {
+    s32 next_scene;
     if (D_001DA2D4_003BF2B8 != 0) {
         func_003BCB20();
         if (func_003BE2C8() == 1) {
@@ -149,21 +153,21 @@ void func_003BF2B8(s32 a0) {
             func_003BBD20();
         }
         if (D_001DA2FC_003BF2B8.b4 == 0) {
-            v = 0;
-            if (func_003BE2C8() > 0 && a0 != 0) {
+            next_scene = 0;
+            if (func_003BE2C8() > 0 && leave_requested != 0) {
                 switch (D_001DA2D0) {
                 case 0:
-                    v = D_001D8D28;
+                    next_scene = D_001D8D28;
                     break;
                 case 1:
-                    v = D_001D8D40;
+                    next_scene = D_001D8D40;
                     break;
                 }
                 D_001DA2FC_003BF2B8.b4 = 1;
             } else {
-                v = func_003BE0F0();
+                next_scene = func_003BE0F0();
             }
-            func_003BE218(v);
+            func_003BE218(next_scene);
             func_003BE6C0(func_003BE8E0);
             func_003BE2F8();
             func_003882D0();
@@ -180,6 +184,8 @@ void func_003BF2B8(s32 a0) {
 extern void func_003BE2F8();
 extern void func_003BCB20();
  
+/* Leaves a front-end screen: resets the state cleared by func_003BE2F8 and removes the scene's
+   mobys. */
 void func_003BF3E8(void) {
     func_003BE2F8();
     func_003BCB20();
@@ -204,6 +210,8 @@ extern void func_003BE5B0(s32);
 __asm__(".extern D_001DA310, 16");
 __asm__(".extern D_001DA311, 16");
 __asm__(".extern D_001D8DF4, 16");
+/* Enters a front-end screen: loads its four scenes (the first is the closing one, the other
+   three are picked at random), starts one and installs the streak particle update. Returns 1. */
 /* Inline-asm form (same as the frontbin twin at 0x3B9B60): retail sets $a0 before the two byte stores and
  * $a1 in the jal delay slot; no plain-C form found keeps $a1 after the stores (sched1 issues both argument
  * moves first). The $a0/$a1 pins and the empty memory barrier reproduce it. Mode S (frontbin's N-mode

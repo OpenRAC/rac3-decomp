@@ -121,19 +121,23 @@ extern s32 func_00120010();
 
 /* localdecomp:start func_00120668 */
 extern s32 func_00120580(s32);
-void func_00120668(s32 c) {
-    if (c == '\n') {
+/* Sends a character to the serial port, expanding a newline into CR LF. */
+void func_00120668(s32 ch) {
+    if (ch == '\n') {
         func_00120580('\r');
         func_00120580('\n');
     } else {
-        func_00120580(c);
+        func_00120580(ch);
     }
 }
 /* localdecomp:end func_00120668 */
 
 /* localdecomp:start func_001206A0 */
-int func_001206A0(long raw) {
-    unsigned long bits = raw;
+/* Converts a double, given as its raw bits, to an integer without floating-point instructions,
+   ignoring the sign. Returns 0 for tiny values and 9999 for large ones; a fraction rounds up
+   only from three quarters. */
+int func_001206A0(long double_bits) {
+    unsigned long bits = double_bits;
     long exponent = (long)((bits << 1) >> 53);
     exponent -= 1075;
     if (exponent < -53) return 0;
@@ -163,19 +167,22 @@ extern char D_00150860[];
 extern s32 func_001206A0(long);
 extern s32 func_001216C8(Out_00120730, s32, s32 *, char *, ...);
 
-s32 func_00120730(Out_00120730 out, s32 a1, s32 *a2, double value) {
+/* Prints a double in scientific form through a character callback: a minus sign if needed, the
+   value scaled into 0.1 to 1 as six digits, then the decimal exponent. Returns the number of
+   characters written, or 0 if there is no room. */
+s32 func_00120730(Out_00120730 put_char, s32 cookie, s32 *room, double value) {
     s32 exponent = 0;
-    s32 n = 0;
+    s32 written = 0;
     s32 digits;
 
-    if (*a2 == 0) {
+    if (*room == 0) {
         return 0;
     }
     if (value < 0.0) {
         value = 0.0 - value;
-        out(a1, a2, '-');
-        *a2 -= 1;
-        n = 1;
+        put_char(cookie, room, '-');
+        *room -= 1;
+        written = 1;
     }
     if (value < 0.1) {
         while (value < 0.1) {
@@ -189,12 +196,12 @@ s32 func_00120730(Out_00120730 out, s32 a1, s32 *a2, double value) {
         }
     }
     digits = func_001206A0((unsigned long)(value * 1000000.0));
-    n += func_001216C8(out, a1, a2, D_00150850, digits);
+    written += func_001216C8(put_char, cookie, room, D_00150850, digits);
     if (exponent >= 0) {
-        n += func_001216C8(out, a1, a2, D_00150858, exponent);
+        written += func_001216C8(put_char, cookie, room, D_00150858, exponent);
     } else {
-        n += func_001216C8(out, a1, a2, D_00150860, exponent);
+        written += func_001216C8(put_char, cookie, room, D_00150860, exponent);
     }
-    return n;
+    return written;
 }
 /* localdecomp:end func_00120730 */

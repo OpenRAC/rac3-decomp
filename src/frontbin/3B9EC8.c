@@ -32,44 +32,46 @@ extern s32 func_003E8A08(s32, s32, s32);
 extern s32 func_003E7A18(s32, s32);
 extern s32 func_003E8348(s32, s32);
 /* localdecomp:start func_003B9EC8 */
-void func_003B9EC8(S_3B49E8 *o) {
-    s32 j, i;
+/* Builds a list's GUI elements (column groups of text rows, row panels, the selection highlight
+   with its two end images and a dimming overlay) and attaches them to its GUI slot. */
+void func_003B9EC8(S_3B49E8 *list) {
+    s32 column, row;
     u32 k;
-    f32 t;
-    func_003B9E90((u8 *)o);
+    f32 panel_width;
+    func_003B9E90((u8 *)list);
     func_003E9450(0x4F00A8);
     func_003E81F0(0x4F00A8, 0.5f, 0.5f);
     func_003E8E18_003B9EC8(0x4F00A8, 1);
     func_003E9450(0x4F00AE);
     func_003E8630(0x4F00A8, 0x4F00AE);
-    for (j = 0; j < o->f14; j++) {
-        func_003E9450(func_003B9E80((s32)o, j));
-        func_003E8630(0x4F00A8, func_003B9E80((s32)o, j));
-        for (i = 0; i < o->f10 + 2; i++) {
-            func_003E8FE8(func_003B9E50(o, j, i), func_003B9E30(o, j, i), 0x8066CCFF, o->a20[j], o->f50 + (f32)i * o->f54, o->fAC, o->fAC);
-            func_003E8898(func_003B9E50(o, j, i), o->a40[j], o->a30[j]);
-            func_003E8958(func_003B9E50(o, j, i), 1);
-            func_003E7AC8(func_003B9E50(o, j, i), 1);
-            func_003E8630(func_003B9E80((s32)o, j), func_003B9E50(o, j, i));
+    for (column = 0; column < list->f14; column++) {
+        func_003E9450(func_003B9E80((s32)list, column));
+        func_003E8630(0x4F00A8, func_003B9E80((s32)list, column));
+        for (row = 0; row < list->f10 + 2; row++) {
+            func_003E8FE8(func_003B9E50(list, column, row), func_003B9E30(list, column, row), 0x8066CCFF, list->a20[column], list->f50 + (f32)row * list->f54, list->fAC, list->fAC);
+            func_003E8898(func_003B9E50(list, column, row), list->a40[column], list->a30[column]);
+            func_003E8958(func_003B9E50(list, column, row), 1);
+            func_003E7AC8(func_003B9E50(list, column, row), 1);
+            func_003E8630(func_003B9E80((s32)list, column), func_003B9E50(list, column, row));
         }
     }
-    t = o->f60 - o->fA0;
-    if (t < 0.0f) t = 0.0f;
+    panel_width = list->f60 - list->fA0;
+    if (panel_width < 0.0f) panel_width = 0.0f;
     func_003E9450(0x4F00AD);
     func_003E8630(0x4F00A8, 0x4F00AD);
-    o->f9C = o->f10 + 3;
-    for (k = 0; k < o->f9C; k++) {
-        func_003E9138_003B9EC8(func_003B9E70((s32)o, k), 0x331465B7, o->f5C, o->f50 + (f32)(k - 1) * o->f54 + o->f70, t, o->fA4, 0);
-        func_003E8630(0x4F00AD, func_003B9E70((s32)o, k));
+    list->f9C = list->f10 + 3;
+    for (k = 0; k < list->f9C; k++) {
+        func_003E9138_003B9EC8(func_003B9E70((s32)list, k), 0x331465B7, list->f5C, list->f50 + (f32)(k - 1) * list->f54 + list->f70, panel_width, list->fA4, 0);
+        func_003E8630(0x4F00AD, func_003B9E70((s32)list, k));
     }
     func_003E9138_003B9EC8(0x4F00AF, 0x706EC8FF, 0.5f, 0.5f, 1.0f, 0.1f, 0);
     func_003E8630(0x4F00AE, 0x4F00AF);
-    func_003E8EF0(0x4F00B0, 0x80, 0x331465B7, 0.5f, 0.5f, 1.0f, 0.6f, o->f6C);
-    func_003E8EF0(0x4F00B1, 0x80, 0x331465B7, 0.5f, 0.5f, 1.0f, -0.6f, o->f6C);
+    func_003E8EF0(0x4F00B0, 0x80, 0x331465B7, 0.5f, 0.5f, 1.0f, 0.6f, list->f6C);
+    func_003E8EF0(0x4F00B1, 0x80, 0x331465B7, 0.5f, 0.5f, 1.0f, -0.6f, list->f6C);
     func_003E8A08(0x4F00AE, 0x4F00B0, 0x4F00B1);
     func_003E9138_003B9EC8(0x4F00B3, 0x70000000, 0.5f, 0.5f, 0.25f, 0.25f, 0);
     func_003E7A18(0x4F00B3, 0);
     func_003E8630(0x4F00A8, 0x4F00B3);
-    func_003E8348(o->f18, 0x4F00A8);
+    func_003E8348(list->f18, 0x4F00A8);
 }
 /* localdecomp:end func_003B9EC8 */

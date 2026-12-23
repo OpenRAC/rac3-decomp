@@ -16,12 +16,15 @@ typedef struct { u8 pad[0x78]; s32 f78; } S_003BD7A0;
 extern s32 D_001D9D00;
 extern f32 func_0038D0B0(f32);
 extern s32 func_0038DBD8(s32, s32, f32);
-void func_003BD7A0(S_003BD7A0 *p, s32 b, s32 g, s32 r, s32 a, s32 db, s32 dg, s32 dr, s32 period) {
-    s32 duration = (period * 5 + 2) / 6;
-    f32 v = func_0038D0B0(((f32)(D_001D9D00 % duration) / (f32)duration) * 2.0f * 3.1415927f + -3.1415927f);
-    r += (s32)(v * dr) + dr / 2;
-    g += (s32)(v * dg) + dg / 2;
-    b += (s32)(v * db) + db / 2;
-    p->f78 = func_0038DBD8(p->f78, (a << 24) | (r << 16) | (g << 8) | b, 0.06000000238418579f);
+/* Pulses a moby's color: each channel oscillates around its base value plus half its swing as a
+   sine of the frame counter, and the color at +0x78 moves 6% of the way there on each call. The
+   period is given in 60 Hz frames and scaled by 5/6 for PAL. */
+void func_003BD7A0(S_003BD7A0 *moby, s32 red, s32 green, s32 blue, s32 alpha, s32 red_swing, s32 green_swing, s32 blue_swing, s32 period) {
+    s32 pal_period = (period * 5 + 2) / 6;
+    f32 wave = func_0038D0B0(((f32)(D_001D9D00 % pal_period) / (f32)pal_period) * 2.0f * 3.1415927f + -3.1415927f);
+    blue += (s32)(wave * blue_swing) + blue_swing / 2;
+    green += (s32)(wave * green_swing) + green_swing / 2;
+    red += (s32)(wave * red_swing) + red_swing / 2;
+    moby->f78 = func_0038DBD8(moby->f78, (alpha << 24) | (blue << 16) | (green << 8) | red, 0.06000000238418579f);
 }
 /* localdecomp:end func_003BD7A0 */

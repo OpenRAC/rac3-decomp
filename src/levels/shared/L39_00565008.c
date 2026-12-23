@@ -16,7 +16,10 @@ typedef struct Self_00565008 {
 } Self_00565008;
 extern u8 D_L39_004997E0[];
 
-s32 func_L39_00565008(u8 *self, f32 arg) {
+/* Returns 1 while the shield should stay up: points is positive, the player's two encoded state
+   bytes (+0x19E4, +0x19E6) do not decode to 0x31 or 0x14, and the encoded value at +0x2476 is
+   positive. Returns 0 otherwise. */
+s32 func_L39_00565008(u8 *self, f32 points) {
     Self_00565008 *s = (Self_00565008 *)self;
     Inner_00565008 *o;
     u8 *q1;
@@ -30,7 +33,7 @@ s32 func_L39_00565008(u8 *self, f32 arg) {
     Buf_00565008 buf;
 
     o = s->p68;
-    if (arg <= 0.0f) {
+    if (points <= 0.0f) {
         goto fail;
     }
     q1 = o->p40 + 0x19E4;
@@ -183,115 +186,118 @@ extern void func_L01_00404A10(void *, void *);
 extern void func_L01_003500C0_005651F0(void *);
 extern void func_003C2880(void *);
 
-void func_L39_005651F0(u8 *obj) {
-    P_005651F0 *p = *(P_005651F0 **)(obj + 0x68);
+/* Update function of a bolt projectile. Its head advances along its direction and is
+   collision-tested; after 15 frames it stops growing and the tail catches up. A hit spawns an
+   impact effect and damage and removes it. */
+void func_L39_005651F0(u8 *moby) {
+    P_005651F0 *pvars = *(P_005651F0 **)(moby + 0x68);
     vu0_q seg[2];
     vu0_v4 dir;
     H_005651F0 hit;
     vu0_v4 back;
-    f32 t;
+    f32 age;
     f32 s;
     f32 scale;
-    s32 r;
+    s32 collided;
     s32 last;
     f32 step;
     s32 team;
     G_005651F0 *g;
     vu0_v4 *pos;
 
-    t = p->f38 + 1.0f;
-    s = p->f3C;
-    p->f38 = t;
-    if (t > 32.0f) {
-        s *= 1.0f - (t - 32.0f) / 6.0f;
+    age = pvars->f38 + 1.0f;
+    s = pvars->f3C;
+    pvars->f38 = age;
+    if (age > 32.0f) {
+        s *= 1.0f - (age - 32.0f) / 6.0f;
     }
     scale = (s > 1.0f) ? s : 1.0f;
-    if (t > 2.0f) {
-        seg[0] = *(vu0_q *)&p->v10;
+    if (age > 2.0f) {
+        seg[0] = *(vu0_q *)&pvars->v10;
     } else {
-        seg[0] = *(vu0_q *)&p->v0;
+        seg[0] = *(vu0_q *)&pvars->v0;
     }
-    seg[1] = *(vu0_q *)&p->v10;
+    seg[1] = *(vu0_q *)&pvars->v10;
     ((f32 *)&seg[1])[3] = 0.5f;
     if (func_L39_005BE900(&seg[1], 0, D_L39_0024B554) != -1) {
-        func_L01_0046A610(&p->v10, &D_L39_00242930, 3, 0x60, p->f44, (s32)func_L39_005B44C8(),
-                          *(f32 *)(obj + 0x2C) * 210000.0f, 200.0f, 0.95f, 0.0f, 0.0f);
+        func_L01_0046A610(&pvars->v10, &D_L39_00242930, 3, 0x60, pvars->f44, (s32)func_L39_005B44C8(),
+                          *(f32 *)(moby + 0x2C) * 210000.0f, 200.0f, 0.95f, 0.0f, 0.0f);
     }
-    if (p->f38 < 15.0f) {
-        p->f34 += p->f4C * 0.020000001f;
-        func_0038CF68(&p->v10, &p->v20, p->f34);
-        func_0038CF68(&dir, &p->v20, 0.080000006f);
-        func_L01_00446760(&hit, obj, 0x10001, scale, &dir);
-        hit.f1A = *(u16 *)(obj + 0xAA);
-        vec_add_ba(&p->v10, &p->v0, &p->v10);
-        func_0038CF68(&hit.v30, &p->v20, -(p->f4C * 0.020000001f));
-        vec_add_ab(&hit.v30, &hit.v30, &p->v10);
+    if (pvars->f38 < 15.0f) {
+        pvars->f34 += pvars->f4C * 0.020000001f;
+        func_0038CF68(&pvars->v10, &pvars->v20, pvars->f34);
+        func_0038CF68(&dir, &pvars->v20, 0.080000006f);
+        func_L01_00446760(&hit, moby, 0x10001, scale, &dir);
+        hit.f1A = *(u16 *)(moby + 0xAA);
+        vec_add_ba(&pvars->v10, &pvars->v0, &pvars->v10);
+        func_0038CF68(&hit.v30, &pvars->v20, -(pvars->f4C * 0.020000001f));
+        vec_add_ab(&hit.v30, &hit.v30, &pvars->v10);
         team = -1;
         if (D_L39_0024CE1C != 0) {
             team = D_L39_0024CE1C->team;
         }
         func_L39_005FFDF8(team);
-        r = func_003D3CB0(&p->v10, seg, 0x10, obj, &hit);
+        collided = func_003D3CB0(&pvars->v10, seg, 0x10, moby, &hit);
         func_L39_005FFE78();
-        if (r != 0 && (g = &D_L39_0025F740)->f18 != *(u8 **)(obj + 0xB8)) {
+        if (collided != 0 && (g = &D_L39_0025F740)->f18 != *(u8 **)(moby + 0xB8)) {
             last = g->f18 == 0;
             pos = &g->v20;
-            *(vu0_q *)&p->v10 = *(vu0_q *)pos;
-            if (func_L01_00456250(obj) == 0) {
-                func_L39_00565D30(pos, 0x14, p->f48, *(f32 *)(obj + 0x2C));
-                func_L01_00456230(obj, 1);
+            *(vu0_q *)&pvars->v10 = *(vu0_q *)pos;
+            if (func_L01_00456250(moby) == 0) {
+                func_L39_00565D30(pos, 0x14, pvars->f48, *(f32 *)(moby + 0x2C));
+                func_L01_00456230(moby, 1);
                 if (last) {
-                    func_L01_00446780((s32)obj, 0.75f, (s32)pos, 0x10001, scale, 1.0f, 0, 1, 0);
+                    func_L01_00446780((s32)moby, 0.75f, (s32)pos, 0x10001, scale, 1.0f, 0, 1, 0);
                 }
             }
-            func_003C2880(obj);
+            func_003C2880(moby);
             return;
         }
-        func_L01_00404A10(func_L01_0031BC78, obj);
-    } else if (p->f38 < 38.0f) {
-        f32 d = func_0038CF38(p, &p->v10);
-        step = p->f4C * 0.020000001f;
+        func_L01_00404A10(func_L01_0031BC78, moby);
+    } else if (pvars->f38 < 38.0f) {
+        f32 d = func_0038CF38(pvars, &pvars->v10);
+        step = pvars->f4C * 0.020000001f;
         if (step < d) {
-            p->f34 += step;
-            func_0038CF68(&p->v10, &p->v20, p->f34);
-            func_0038CF68(&dir, &p->v20, 0.080000006f);
-            func_L01_00446760(&hit, obj, 0x10001, scale, &dir);
-            hit.f1A = *(u16 *)(obj + 0xAA);
-            vec_add_ba(&p->v10, &p->v0, &p->v10);
-            func_0038CF68(&hit.v30, &p->v20, -(p->f4C * 0.020000001f));
-            vec_add_ab(&hit.v30, &hit.v30, &p->v10);
+            pvars->f34 += step;
+            func_0038CF68(&pvars->v10, &pvars->v20, pvars->f34);
+            func_0038CF68(&dir, &pvars->v20, 0.080000006f);
+            func_L01_00446760(&hit, moby, 0x10001, scale, &dir);
+            hit.f1A = *(u16 *)(moby + 0xAA);
+            vec_add_ba(&pvars->v10, &pvars->v0, &pvars->v10);
+            func_0038CF68(&hit.v30, &pvars->v20, -(pvars->f4C * 0.020000001f));
+            vec_add_ab(&hit.v30, &hit.v30, &pvars->v10);
             team = -1;
             if (D_L39_0024CE1C != 0) {
                 team = D_L39_0024CE1C->team;
             }
             func_L39_005FFDF8(team);
-            r = func_003D3CB0(&p->v10, seg, 0x10, obj, &hit);
+            collided = func_003D3CB0(&pvars->v10, seg, 0x10, moby, &hit);
             func_L39_005FFE78();
-            if (r != 0 && (g = &D_L39_0025F740)->f18 != *(u8 **)(obj + 0xB8)) {
+            if (collided != 0 && (g = &D_L39_0025F740)->f18 != *(u8 **)(moby + 0xB8)) {
                 last = g->f18 == 0;
                 if (g->f18 == 0 || *(s16 *)(g->f18 + 0xAA) != 0x1625) {
                     pos = &g->v20;
-                    *(vu0_q *)&p->v10 = *(vu0_q *)pos;
-                    if (func_L01_00456250(obj) == 0) {
-                        func_L39_00565D30(pos, 0x14, p->f48, *(f32 *)(obj + 0x2C));
-                        func_L01_00456230(obj, 1);
+                    *(vu0_q *)&pvars->v10 = *(vu0_q *)pos;
+                    if (func_L01_00456250(moby) == 0) {
+                        func_L39_00565D30(pos, 0x14, pvars->f48, *(f32 *)(moby + 0x2C));
+                        func_L01_00456230(moby, 1);
                         if (last) {
-                            func_L01_00446780((s32)obj, 0.75f, (s32)pos, 0x10001, scale, 1.0f, 0, 1, 0);
+                            func_L01_00446780((s32)moby, 0.75f, (s32)pos, 0x10001, scale, 1.0f, 0, 1, 0);
                         }
                     }
-                    func_003C2880(obj);
+                    func_003C2880(moby);
                     return;
                 }
             }
-            func_0038CF68(&back, &p->v20, p->f4C * 2.0f * 0.020000001f);
-            vec_add_ab(&p->v0, &p->v0, &back);
-            func_L01_00404A10(func_L01_0031BC78, obj);
+            func_0038CF68(&back, &pvars->v20, pvars->f4C * 2.0f * 0.020000001f);
+            vec_add_ab(&pvars->v0, &pvars->v0, &back);
+            func_L01_00404A10(func_L01_0031BC78, moby);
         }
     } else {
-        func_L01_003500C0_005651F0(&p->v10);
-        func_003C2880(obj);
+        func_L01_003500C0_005651F0(&pvars->v10);
+        func_003C2880(moby);
         return;
     }
-    *(vu0_q *)(obj + 0x10) = *(vu0_q *)&p->v0;
+    *(vu0_q *)(moby + 0x10) = *(vu0_q *)&pvars->v0;
 }
 /* localdecomp:end func_L39_005651F0 */

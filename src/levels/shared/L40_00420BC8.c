@@ -31,116 +31,116 @@ extern void func_0038CB78(void *, s32, s32);
  * resets the spawner; state 0x27 re-sends the create message at once.
  * @param moby the spawner */
 void func_L40_00420BC8(u8 *moby) {
-    u8 *vars = *(u8 **)(moby + 0x68);
-    s16 *p;
-    u8 *o;
+    u8 *pvar = *(u8 **)(moby + 0x68);
+    s16 *group_entry;
+    u8 *linked_moby;
     u8 *msg;
-    u8 *q;
+    u8 *write_ptr;
     s32 st;
 
-    if (*(s32 *)(vars + 0x290) == -1 && moby[0x20] == 0) {
+    if (*(s32 *)(pvar + 0x290) == -1 && moby[0x20] == 0) {
         if (D_L40_00241640_00420BC8[0x18D] == 0) {
             func_003C2880(moby);
             return;
         }
         func_L39_0061C1E0(moby, -1);
         moby[0x20] = 0x26;
-        *(s32 *)(vars + 0x2A0) = 2;
+        *(s32 *)(pvar + 0x2A0) = 2;
         *(s32 *)(moby + 0x98) = 0;
         *(u16 *)(moby + 0x34) = (*(u16 *)(moby + 0x34) | 0x41) & 0xEFFF;
         func_L39_005F2FF8(moby, 1);
         func_L40_0053D8C8(0x1A91, (s32)func_L40_00421C08, (s32)func_L40_00421550, (s32)func_L40_00421148);
         func_L40_0053D8C8(0x1A1B, (s32)func_L40_003F47B0, (s32)func_L40_003F3C60, (s32)func_L40_003F4638);
-        *(s32 *)(vars + 0x2AC) = -1;
-        p = D_L40_0028EA20[*(s32 *)(vars + 0x464)];
-        while ((*(s32 *)(vars + 0x464) & 0xFF) != 0xFF && *(s32 *)(vars + 0x464) <= D_L40_00248498 && p != 0
-               && (p[-1] >= 0 || p == D_L40_0028EA20[*(s32 *)(vars + 0x464)])) {
-            o = D_L40_0024845C + ((*p & 0x7FFF) << 8);
-            if (o == 0) {
+        *(s32 *)(pvar + 0x2AC) = -1;
+        group_entry = D_L40_0028EA20[*(s32 *)(pvar + 0x464)];
+        while ((*(s32 *)(pvar + 0x464) & 0xFF) != 0xFF && *(s32 *)(pvar + 0x464) <= D_L40_00248498 && group_entry != 0
+               && (group_entry[-1] >= 0 || group_entry == D_L40_0028EA20[*(s32 *)(pvar + 0x464)])) {
+            linked_moby = D_L40_0024845C + ((*group_entry & 0x7FFF) << 8);
+            if (linked_moby == 0) {
                 break;
             }
-            func_L39_0061C1E0(o, -1);
-            p++;
+            func_L39_0061C1E0(linked_moby, -1);
+            group_entry++;
         }
         return;
     }
-    if (*(s32 *)(vars + 0x2A0) == 0) {
+    if (*(s32 *)(pvar + 0x2A0) == 0) {
         if (D_L40_00241640_00420BC8[0x18D] == 0) {
             func_003C2880(moby);
             return;
         }
-        *(s32 *)(vars + 0x2AC) = -1;
+        *(s32 *)(pvar + 0x2AC) = -1;
         func_L39_0061C1E0(moby, -1);
-        *(s32 *)(vars + 0x2A0) = 1;
+        *(s32 *)(pvar + 0x2A0) = 1;
         moby[0x30] = 0xFF;
         func_L40_0053D8C8(0x1A91, (s32)func_L40_00421C08, (s32)func_L40_00421550, (s32)func_L40_00421148);
         func_L40_0053D8C8(0x1A1B, (s32)func_L40_003F47B0, (s32)func_L40_003F3C60, (s32)func_L40_003F4638);
         *(f32 *)(moby + 0x18) = func_003C3D30(moby + 0x10, 0, 0, 0.5f) + 0.6f;
-        p = D_L40_0028EA20[*(s32 *)(vars + 0x464)];
-        while ((*(s32 *)(vars + 0x464) & 0xFF) != 0xFF && *(s32 *)(vars + 0x464) <= D_L40_00248498 && p != 0
-               && (p[-1] >= 0 || p == D_L40_0028EA20[*(s32 *)(vars + 0x464)])) {
-            o = D_L40_0024845C + ((*p & 0x7FFF) << 8);
-            if (o == 0) {
+        group_entry = D_L40_0028EA20[*(s32 *)(pvar + 0x464)];
+        while ((*(s32 *)(pvar + 0x464) & 0xFF) != 0xFF && *(s32 *)(pvar + 0x464) <= D_L40_00248498 && group_entry != 0
+               && (group_entry[-1] >= 0 || group_entry == D_L40_0028EA20[*(s32 *)(pvar + 0x464)])) {
+            linked_moby = D_L40_0024845C + ((*group_entry & 0x7FFF) << 8);
+            if (linked_moby == 0) {
                 break;
             }
-            func_L39_0061C1E0(o, -1);
-            p++;
+            func_L39_0061C1E0(linked_moby, -1);
+            group_entry++;
         }
     } else if (D_001A5CD0.b168 != 0) {
-        if (*(s32 *)(vars + 0x2A0) == 1) {
+        if (*(s32 *)(pvar + 0x2A0) == 1) {
             msg = func_L39_0066C2B8();
             if (msg == 0) {
                 return;
             }
-            q = msg + func_L39_0066C280(0, func_00197498(2), D_001A5CD0.w128 + 500, 0x1A91, msg);
-            *(s32 *)q = (moby - D_L40_0024845C) >> 8;
-            q += 4;
-            *(s32 *)msg = q - msg;
-            *(s32 *)(vars + 0x2A0) = 2;
+            write_ptr = msg + func_L39_0066C280(0, func_00197498(2), D_001A5CD0.w128 + 500, 0x1A91, msg);
+            *(s32 *)write_ptr = (moby - D_L40_0024845C) >> 8;
+            write_ptr += 4;
+            *(s32 *)msg = write_ptr - msg;
+            *(s32 *)(pvar + 0x2A0) = 2;
             func_L40_0053D8C8(0x1A91, (s32)func_L40_00421C08, (s32)func_L40_00421550, (s32)func_L40_00421148);
             func_L40_0053D8C8(0x1A1B, (s32)func_L40_003F47B0, (s32)func_L40_003F3C60, (s32)func_L40_003F4638);
-            *(s32 *)(vars + 0x2B0) = 0;
+            *(s32 *)(pvar + 0x2B0) = 0;
             *(u16 *)(moby + 0x34) &= 0xFFBE;
             *(u16 *)(moby + 0x34) |= *(u16 *)(*(u8 **)(moby + 0x24) + 0x44) & 0x1000;
             *(s32 *)(moby + 0x98) = *(s32 *)(*(u8 **)(moby + 0x24) + 0x10);
         }
-    } else if (*(s32 *)(vars + 0x2A0) == 1) {
+    } else if (*(s32 *)(pvar + 0x2A0) == 1) {
         func_L40_0053D8C8(0x1A91, (s32)func_L40_00421C08, (s32)func_L40_00421550, (s32)func_L40_00421148);
         func_L40_0053D8C8(0x1A1B, (s32)func_L40_003F47B0, (s32)func_L40_003F3C60, (s32)func_L40_003F4638);
-        *(s32 *)(vars + 0x2B0) = 0;
-        *(s32 *)(vars + 0x2A0) = 2;
+        *(s32 *)(pvar + 0x2B0) = 0;
+        *(s32 *)(pvar + 0x2A0) = 2;
         *(u16 *)(moby + 0x34) &= 0xFFBE;
         *(u16 *)(moby + 0x34) |= *(u16 *)(*(u8 **)(moby + 0x24) + 0x44) & 0x1000;
         *(s32 *)(moby + 0x98) = *(s32 *)(*(u8 **)(moby + 0x24) + 0x10);
     }
     if (moby[0x20] == 0x25) {
         func_003C2880(moby);
-        if (++*(s32 *)(vars + 0x2B0) >= 0x1A2) {
-            *(s32 *)(vars + 0x2B0) = 0;
+        if (++*(s32 *)(pvar + 0x2B0) >= 0x1A2) {
+            *(s32 *)(pvar + 0x2B0) = 0;
             moby[0x20] = 0;
-            *(s32 *)(vars + 0x2A4) = 0;
-            *(s32 *)(vars + 0x2A0) = 1;
-            func_0038CB78(vars + 0x294, 0, 0x1D8);
+            *(s32 *)(pvar + 0x2A4) = 0;
+            *(s32 *)(pvar + 0x2A0) = 1;
+            func_0038CB78(pvar + 0x294, 0, 0x1D8);
         }
     }
     if (moby[0x20] == 0x27) {
-        *(s32 *)(vars + 0x2B0) = 0;
+        *(s32 *)(pvar + 0x2B0) = 0;
         moby[0x20] = 0;
-        *(s32 *)(vars + 0x2A4) = 0;
-        *(s32 *)(vars + 0x2A0) = 1;
-        func_0038CB78(vars + 0x294, 0, 0x1D8);
+        *(s32 *)(pvar + 0x2A4) = 0;
+        *(s32 *)(pvar + 0x2A0) = 1;
+        func_0038CB78(pvar + 0x294, 0, 0x1D8);
         msg = func_L39_0066C2B8();
         if (msg == 0) {
             return;
         }
-        q = msg + func_L39_0066C280(0, func_00197498(2), D_001A5CD0.w128 + 500, 0x1A91, msg);
-        *(s32 *)q = (moby - D_L40_0024845C) >> 8;
-        q += 4;
-        *(s32 *)msg = q - msg;
-        *(s32 *)(vars + 0x2A0) = 2;
+        write_ptr = msg + func_L39_0066C280(0, func_00197498(2), D_001A5CD0.w128 + 500, 0x1A91, msg);
+        *(s32 *)write_ptr = (moby - D_L40_0024845C) >> 8;
+        write_ptr += 4;
+        *(s32 *)msg = write_ptr - msg;
+        *(s32 *)(pvar + 0x2A0) = 2;
         func_L40_0053D8C8(0x1A91, (s32)func_L40_00421C08, (s32)func_L40_00421550, (s32)func_L40_00421148);
         func_L40_0053D8C8(0x1A1B, (s32)func_L40_003F47B0, (s32)func_L40_003F3C60, (s32)func_L40_003F4638);
-        *(s32 *)(vars + 0x2B0) = 0;
+        *(s32 *)(pvar + 0x2B0) = 0;
         *(u16 *)(moby + 0x34) &= 0xFFBE;
         *(u16 *)(moby + 0x34) |= *(u16 *)(*(u8 **)(moby + 0x24) + 0x44) & 0x1000;
         *(s32 *)(moby + 0x98) = *(s32 *)(*(u8 **)(moby + 0x24) + 0x10);
@@ -162,54 +162,54 @@ extern s32 *D_L40_00241120;
 u8 *func_L40_00421148(s32 unused0, s32 unused1, u8 *create_msg) {
     s32 index = *(s32 *)(create_msg + 0x18);
     u8 *moby;
-    u8 *vars;
-    s32 *h = (s32 *)(create_msg + 8);
-    s32 n;
-    f32 f2b4;
+    u8 *pvar;
+    s32 *uid_words = (s32 *)(create_msg + 8);
+    s32 spawn_count;
+    f32 max_health;
     s32 w2c0;
     f32 f2b8;
-    s32 w464;
+    s32 group_index;
     s32 w468;
-    s32 w454;
+    s32 path_index;
 
-    moby = func_L40_0053F570(0x1A91, h[1], *(s32 *)(create_msg + 4), func_L40_0053F2D8(create_msg), index);
+    moby = func_L40_0053F570(0x1A91, uid_words[1], *(s32 *)(create_msg + 4), func_L40_0053F2D8(create_msg), index);
     if (moby != 0) {
         ((S_00421148 *)moby)->x30 = 0x7F;
         ((S_00421148 *)moby)->x34 |= 0x20;
         ((S_00421148 *)moby)->x32 = 0x7F;
-        vars = *(u8 **)(moby + 0x68);
+        pvar = *(u8 **)(moby + 0x68);
         if (*D_L40_00241120 >= 2) {
             *(u8 *)(moby + 0x62) = 1;
         }
-        *(s32 *)(vars + 0x2B0) = 0;
+        *(s32 *)(pvar + 0x2B0) = 0;
         *(u8 *)(moby + 0x20) = 0;
-        *(s32 *)(vars + 0x2A4) = 0;
-        n = *(s32 *)(vars + 0x44C);
-        if (n < 100) {
-            n = 100;
+        *(s32 *)(pvar + 0x2A4) = 0;
+        spawn_count = *(s32 *)(pvar + 0x44C);
+        if (spawn_count < 100) {
+            spawn_count = 100;
         }
-        f2b4 = *(f32 *)(vars + 0x2B4);
-        w2c0 = *(s32 *)(vars + 0x2C0);
-        f2b8 = *(f32 *)(vars + 0x2B8);
-        w464 = *(s32 *)(vars + 0x464);
-        w468 = *(s32 *)(vars + 0x468);
-        w454 = *(s32 *)(vars + 0x454);
-        func_0038CB78(vars + 0x294, 0, 0x1D8);
-        *(f32 *)(vars + 0x2B4) = f2b4;
-        *(s32 *)(vars + 0x2C0) = w2c0;
-        *(f32 *)(vars + 0x2B8) = f2b8;
-        *(s32 *)(vars + 0x468) = w468;
-        *(s32 *)(vars + 0x464) = w464;
-        *(s32 *)(vars + 0x454) = w454;
-        *(s32 *)(vars + 0x2A0) = 2;
+        max_health = *(f32 *)(pvar + 0x2B4);
+        w2c0 = *(s32 *)(pvar + 0x2C0);
+        f2b8 = *(f32 *)(pvar + 0x2B8);
+        group_index = *(s32 *)(pvar + 0x464);
+        w468 = *(s32 *)(pvar + 0x468);
+        path_index = *(s32 *)(pvar + 0x454);
+        func_0038CB78(pvar + 0x294, 0, 0x1D8);
+        *(f32 *)(pvar + 0x2B4) = max_health;
+        *(s32 *)(pvar + 0x2C0) = w2c0;
+        *(f32 *)(pvar + 0x2B8) = f2b8;
+        *(s32 *)(pvar + 0x468) = w468;
+        *(s32 *)(pvar + 0x464) = group_index;
+        *(s32 *)(pvar + 0x454) = path_index;
+        *(s32 *)(pvar + 0x2A0) = 2;
         func_003C7C38(moby);
         func_L01_0045BD78(moby, 0.0012f, 0.060000002f, 0.0025132743f, 0.12566371f);
-        *(f32 *)(vars + 0x1B0) = 1.3f;
-        *(f32 *)(vars + 0x1AC) = 2.5f;
-        *(f32 *)(vars + 0x1A8) = 1.0f;
-        *(s32 *)(vars + 0x44C) = n;
-        *(f32 *)(vars + 0x30) = *(f32 *)(vars + 0x2B4);
-        *(s16 *)(vars + 0x34) = *(f32 *)(vars + 0x2B4);
+        *(f32 *)(pvar + 0x1B0) = 1.3f;
+        *(f32 *)(pvar + 0x1AC) = 2.5f;
+        *(f32 *)(pvar + 0x1A8) = 1.0f;
+        *(s32 *)(pvar + 0x44C) = spawn_count;
+        *(f32 *)(pvar + 0x30) = *(f32 *)(pvar + 0x2B4);
+        *(s16 *)(pvar + 0x34) = *(f32 *)(pvar + 0x2B4);
     }
     return moby;
 }

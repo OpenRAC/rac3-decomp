@@ -284,11 +284,14 @@ typedef struct { u8 pad[0x184]; s32 x184; } T_135E40;
 typedef struct { u8 pad[0x40]; T_135E40 *x40; } S_135E40;
 extern s32 func_00135818(S_135E40 *, s32, s32);
 extern s32 func_00135988(S_135E40 *, s32, s32);
-void func_00135E40(S_135E40 *p, s32 b, s32 c) {
-    if (p->x40->x184 != 3) {
-        func_00135988(p, b, c);
+/* Decodes the next picture, or passes over it, using the frame-picture path when the picture
+   structure is 3 and the field-picture path otherwise. `index` counts pictures of this kind so
+   far and `limit` is how many to decode (-1 for all). */
+void func_00135E40(S_135E40 *mpeg, s32 index, s32 limit) {
+    if (mpeg->x40->x184 != 3) {
+        func_00135988(mpeg, index, limit);
     } else {
-        func_00135818(p, b, c);
+        func_00135818(mpeg, index, limit);
     }
 }
 /* localdecomp:end func_00135E40 */
@@ -297,14 +300,15 @@ void func_00135E40(S_135E40 *p, s32 b, s32 c) {
 typedef struct { u8 pad[0x28]; s32 x28; } C_135E88;
 typedef struct { u8 pad[0x1C8]; C_135E88 *a0; C_135E88 *b0; u8 p1[8]; C_135E88 *a1; C_135E88 *b1; u8 p2[8]; C_135E88 *a2; C_135E88 *b2; } T_135E88;
 typedef struct { u8 pad[0x40]; T_135E88 *x40; } S_135E88;
-s32 func_00135E88(S_135E88 *p) {
-    T_135E88 *q = p->x40;
-    if (q->a0 != 0) q->a0->x28 = 0;
-    if (q->a1 != 0) q->a1->x28 = 0;
-    if (q->a2 != 0) q->a2->x28 = 0;
-    if (q->b0 != 0) q->b0->x28 = 0;
-    if (q->b1 != 0) q->b1->x28 = 0;
-    if (q->b2 != 0) q->b2->x28 = 0;
+/* Clears the decoded flag of the six reference and output pictures that exist. Returns 1. */
+s32 func_00135E88(S_135E88 *mpeg) {
+    T_135E88 *work = mpeg->x40;
+    if (work->a0 != 0) work->a0->x28 = 0;
+    if (work->a1 != 0) work->a1->x28 = 0;
+    if (work->a2 != 0) work->a2->x28 = 0;
+    if (work->b0 != 0) work->b0->x28 = 0;
+    if (work->b1 != 0) work->b1->x28 = 0;
+    if (work->b2 != 0) work->b2->x28 = 0;
     return 1;
 }
 /* localdecomp:end func_00135E88 */

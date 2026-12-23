@@ -75,10 +75,12 @@ extern void *D_0013D770[];
 extern void func_001188C0(Reent_00118720 *);
 extern s32 func_00119258(void *, void *);
 
+/* Writes out the buffered output of stream fp, or of every open stream when fp is 0. Returns 0
+   on success; on a write error it sets the stream's error flag (0x40) and returns -1. */
 s32 func_00118720(File_00118720 *fp)
 {
-    u8 *p;
-    s32 n;
+    u8 *data_start;
+    s32 remaining;
     s32 t;
 
     if (fp == 0) {
@@ -94,19 +96,19 @@ s32 func_00118720(File_00118720 *fp)
     } while (0);
     t = fp->flags;
     if ((t & 8) != 0) {
-        p = fp->base;
-        if (p != 0) {
-            n = fp->p - p;
-            fp->p = p;
+        data_start = fp->base;
+        if (data_start != 0) {
+            remaining = fp->p - data_start;
+            fp->p = data_start;
             fp->w = (t & 3) ? 0 : fp->size;
-            while (n > 0) {
-                t = fp->write(fp->cookie, p, n);
+            while (remaining > 0) {
+                t = fp->write(fp->cookie, data_start, remaining);
                 if (t <= 0) {
                     fp->flags |= 0x40;
                     return -1;
                 }
-                p += t;
-                n -= t;
+                data_start += t;
+                remaining -= t;
             }
         }
     }

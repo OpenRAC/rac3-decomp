@@ -22,17 +22,17 @@ typedef struct Rec_3B4FB0 {
 #include "vu0.h"
 
 typedef struct Vars_3B4870 {
-    s32 idx;
+    s32 cuboid_index;
     f32 alpha;
-    s32 count;
-    s32 on;
+    s32 charge_frames;
+    s32 triggered;
     f32 angle;
-    s32 snd;
-    s32 total;
+    s32 sound_slot;
+    s32 charge_time;
     u8 rgb[4];
     s32 pad20;
-    s32 evOff;
-    s32 evOn;
+    s32 off_group;
+    s32 on_group;
 } Vars_3B4870;
 
 typedef struct Snd_3B4870 {
@@ -63,151 +63,155 @@ extern u8 *func_L01_0046B458(void *, s32, f32, f32, s32, s32, s32, void *, f32, 
 extern void func_L01_004048D0_003B4870(void *, void *);
 extern void func_L03_003A5388_003B4870(void *);
 
-void func_L11_003B4870(u8 *obj) {
-    Vars_3B4870 *vars = *(Vars_3B4870 **)(obj + 0x68);
-    s32 light;
-    s32 dark;
-    f32 fade;
-    s32 n;
+/* Update of an effect volume tied to a cuboid that cycles between charging (state 3), active
+   (state 2) and off (state 1), driven by its own timer, its trigger flag and two optional shape
+   groups the hero can enter. It spawns sparkle particles that fade with the hero's distance and
+   facing, and plays the matching sounds. */
+void func_L11_003B4870(u8 *moby) {
+    Vars_3B4870 *pvars = *(Vars_3B4870 **)(moby + 0x68);
+    s32 charge_colour;
+    s32 active_colour;
+    f32 intensity;
+    s32 particle_count;
     vu0_v4 pos;
     vu0_v4 tgt;
     vu0_v4 vel;
     vu0_v4 r;
 
-    dark = 0x80000000 | (vars->rgb[2] << 16) | (vars->rgb[1] << 8) | vars->rgb[0];
-    light = 0x60000000 | ((vars->rgb[2] + 32) << 16) | ((vars->rgb[1] + 32) << 8) | (vars->rgb[0] + 32);
-    if (obj[0x20] == 0) {
-        func_L11_003B4FB0(obj);
+    active_colour = 0x80000000 | (pvars->rgb[2] << 16) | (pvars->rgb[1] << 8) | pvars->rgb[0];
+    charge_colour = 0x60000000 | ((pvars->rgb[2] + 32) << 16) | ((pvars->rgb[1] + 32) << 8) | (pvars->rgb[0] + 32);
+    if (moby[0x20] == 0) {
+        func_L11_003B4FB0(moby);
     }
-    if (obj[0x95] == 0) {
+    if (moby[0x95] == 0) {
         return;
     }
-    fade = 0.0f;
-    if (obj[0x20] != 1) {
+    intensity = 0.0f;
+    if (moby[0x20] != 1) {
         f32 dist;
-        vec_sub_ab(&pos, obj + 0x10, D_L11_001E15C0 + 0x140);
-        dist = func_L01_0040E548(obj + 0x10, D_001A4C60);
+        vec_sub_ab(&pos, moby + 0x10, D_L11_001E15C0 + 0x140);
+        dist = func_L01_0040E548(moby + 0x10, D_001A4C60);
         if (dist < 2304.0f) {
             u8 *hero = D_L11_001E15C0;
             if (*(f32 *)(hero + 0x160) * pos.x + *(f32 *)(hero + 0x164) * pos.y > 0.0f) {
-                fade = 1.0f - (dist - 576.0f) / 1728.0f;
+                intensity = 1.0f - (dist - 576.0f) / 1728.0f;
                 /* MAX(MIN(fade, 1), 0), expanded */
-                fade = ((fade > 1.0f ? 1.0f : fade) < 0.0f) ? 0.0f : (fade > 1.0f ? 1.0f : fade);
+                intensity = ((intensity > 1.0f ? 1.0f : intensity) < 0.0f) ? 0.0f : (intensity > 1.0f ? 1.0f : intensity);
             }
         }
     }
-    switch (obj[0x20]) {
+    switch (moby[0x20]) {
     case 1:
-        if (func_L01_004561B8(obj) != 0) {
-            s32 h = vars->snd;
-            if (h >= 0 && ((Snd_3B4870 *)(D_001A30B0 + h * 128))->owner == obj) {
+        if (func_L01_004561B8(moby) != 0) {
+            s32 h = pvars->sound_slot;
+            if (h >= 0 && ((Snd_3B4870 *)(D_001A30B0 + h * 128))->owner == moby) {
                 func_003A4F28(h);
             }
-            vars->snd = -1;
+            pvars->sound_slot = -1;
         }
-        if (vars->total == -1) {
+        if (pvars->charge_time == -1) {
             return;
         }
-        vars->alpha = (vars->alpha - 0.1f < 0.0f) ? 0.0f : vars->alpha - 0.1f; /* MAX(alpha - 0.1, 0) */
-        vars->count = 0;
-        if (vars->on == 0 || func_L01_00456250(obj) == 0) {
-            func_L01_004450F0(obj, 3, -1);
+        pvars->alpha = (pvars->alpha - 0.1f < 0.0f) ? 0.0f : pvars->alpha - 0.1f; /* MAX(alpha - 0.1, 0) */
+        pvars->charge_frames = 0;
+        if (pvars->triggered == 0 || func_L01_00456250(moby) == 0) {
+            func_L01_004450F0(moby, 3, -1);
         }
-        if (vars->evOff != -1 && func_L01_00456500(D_001A4C60, vars->evOff) != 0) {
-            vars->on = 0;
-            func_L01_004450F0(obj, 3, -1);
+        if (pvars->off_group != -1 && func_L01_00456500(D_001A4C60, pvars->off_group) != 0) {
+            pvars->triggered = 0;
+            func_L01_004450F0(moby, 3, -1);
         }
         break;
     case 2:
-        func_L01_004561B8(obj);
+        func_L01_004561B8(moby);
         {
-            s32 h = vars->snd;
-            if (h == -1 || ((Snd_3B4870 *)(D_001A30B0 + h * 128))->owner != obj) {
-                vars->snd = func_003A52A0(1, 4, obj);
+            s32 h = pvars->sound_slot;
+            if (h == -1 || ((Snd_3B4870 *)(D_001A30B0 + h * 128))->owner != moby) {
+                pvars->sound_slot = func_003A52A0(1, 4, moby);
             }
         }
-        vars->alpha = (vars->alpha + 0.05f > 1.0f) ? 1.0f : vars->alpha + 0.05f; /* MIN(alpha + 0.05, 1) */
-        vars->count = vars->total;
-        if (vars->on > 0 || func_L01_00456250(obj) > 0) {
-            func_L01_004450F0(obj, 1, -1);
+        pvars->alpha = (pvars->alpha + 0.05f > 1.0f) ? 1.0f : pvars->alpha + 0.05f; /* MIN(alpha + 0.05, 1) */
+        pvars->charge_frames = pvars->charge_time;
+        if (pvars->triggered > 0 || func_L01_00456250(moby) > 0) {
+            func_L01_004450F0(moby, 1, -1);
         }
-        if (vars->evOn != -1 && func_L01_00456500(D_001A4C60, vars->evOn) != 0) {
-            vars->on = 1;
-            func_L01_004450F0(obj, 1, -1);
+        if (pvars->on_group != -1 && func_L01_00456500(D_001A4C60, pvars->on_group) != 0) {
+            pvars->triggered = 1;
+            func_L01_004450F0(moby, 1, -1);
         }
-        n = (s32)(fade * 10.0f);
+        particle_count = (s32)(intensity * 10.0f);
         {
             s32 i;
-            for (i = 0; i < n; i++) {
+            for (i = 0; i < particle_count; i++) {
                 f32 s;
-                func_L03_003A51E0_003B4870(&pos, vars->idx);
-                *(vu0_q *)&tgt = *(vu0_q *)(D_L11_001DEF00 + vars->idx * 128 + 0x30);
+                func_L03_003A51E0_003B4870(&pos, pvars->cuboid_index);
+                *(vu0_q *)&tgt = *(vu0_q *)(D_L11_001DEF00 + pvars->cuboid_index * 128 + 0x30);
                 vec_sub_ab(&r, &tgt, &pos);
                 vel = r;
                 s = func_003824E0(0.0f, 0.2f);
                 func_0038CE20(&vel, &vel, s * func_003824E0(0.0f, 0.1f));
                 s = func_003824E0(0.5f, 1.0f);
-                func_L01_0046B458(&pos, 0x28, 0.1f, s, dark, 0, func_00382498(-10, 10), &vel, 0.0f, 0);
+                func_L01_0046B458(&pos, 0x28, 0.1f, s, active_colour, 0, func_00382498(-10, 10), &vel, 0.0f, 0);
             }
         }
         break;
     case 3:
-        if (func_L01_004561B8(obj) != 0) {
-            s32 h = vars->snd;
+        if (func_L01_004561B8(moby) != 0) {
+            s32 h = pvars->sound_slot;
             if (h >= 0) {
                 if (h != -1) {
                     Snd_3B4870 *e = (Snd_3B4870 *)(D_001A30B0 + h * 128);
-                    if (e->owner == obj && e->active != 0) {
+                    if (e->owner == moby && e->active != 0) {
                         func_003A4F28(h);
                     }
                 }
-                vars->snd = -1;
+                pvars->sound_slot = -1;
             }
-            vars->snd = func_003A52A0(0, 0, obj);
+            pvars->sound_slot = func_003A52A0(0, 0, moby);
         }
-        vars->alpha = 0.0f;
-        vars->count++;
-        if (vars->count >= vars->total) {
-            vars->snd = -1;
-            func_L01_004450F0(obj, 2, -1);
+        pvars->alpha = 0.0f;
+        pvars->charge_frames++;
+        if (pvars->charge_frames >= pvars->charge_time) {
+            pvars->sound_slot = -1;
+            func_L01_004450F0(moby, 2, -1);
         }
-        if (vars->on > 0 || func_L01_00456250(obj) > 0) {
-            s32 h = vars->snd;
+        if (pvars->triggered > 0 || func_L01_00456250(moby) > 0) {
+            s32 h = pvars->sound_slot;
             if (h >= 0) {
                 if (h != -1) {
                     Snd_3B4870 *e = (Snd_3B4870 *)(D_001A30B0 + h * 128);
-                    if (e->owner == obj && e->active != 0) {
+                    if (e->owner == moby && e->active != 0) {
                         func_003A4F28(h);
                     }
                 }
-                vars->snd = -1;
+                pvars->sound_slot = -1;
             }
-            func_L01_004450F0(obj, 1, -1);
+            func_L01_004450F0(moby, 1, -1);
         }
-        n = (s32)(fade * ((f32)(vars->count * 10) * 0.5f / (vars->total != 0 ? (f32)vars->total : 3.0f)));
+        particle_count = (s32)(intensity * ((f32)(pvars->charge_frames * 10) * 0.5f / (pvars->charge_time != 0 ? (f32)pvars->charge_time : 3.0f)));
         {
             s32 i;
-            for (i = 0; i < n; i++) {
+            for (i = 0; i < particle_count; i++) {
                 s32 life;
                 f32 s;
-                func_L03_003A51E0_003B4870(&pos, vars->idx);
+                func_L03_003A51E0_003B4870(&pos, pvars->cuboid_index);
                 qzero(&tgt);
                 life = func_00382498(20, 30);
                 s = func_003824E0(0.3f, 0.8f);
-                func_L01_0046B458(&pos, life, 0.08f, s, light, 0, func_00382498(-6, 6), &tgt, 0.0f, 0);
+                func_L01_0046B458(&pos, life, 0.08f, s, charge_colour, 0, func_00382498(-6, 6), &tgt, 0.0f, 0);
             }
         }
         break;
     }
-    vars->angle += 0.05235988f;
-    if (vars->angle >= 3.1415927f) {
-        vars->angle -= 6.2831855f;
+    pvars->angle += 0.05235988f;
+    if (pvars->angle >= 3.1415927f) {
+        pvars->angle -= 6.2831855f;
     }
-    if (vars->alpha > 0.0f) {
-        func_L01_004048D0_003B4870(func_L03_003A5388_003B4870, obj);
-        *(s32 *)(obj + 0x98) = *(s32 *)(*(u8 **)(obj + 0x24) + 0x10);
+    if (pvars->alpha > 0.0f) {
+        func_L01_004048D0_003B4870(func_L03_003A5388_003B4870, moby);
+        *(s32 *)(moby + 0x98) = *(s32 *)(*(u8 **)(moby + 0x24) + 0x10);
     } else {
-        *(s32 *)(obj + 0x98) = 0;
+        *(s32 *)(moby + 0x98) = 0;
     }
 }
 /* localdecomp:end func_L11_003B4870 */

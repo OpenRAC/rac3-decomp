@@ -63,12 +63,12 @@ typedef struct {
 } G_0068EFE0;
 typedef struct {
     u8 pad0[0x110];
-    O_0068EFE0 *f110[(0x290 - 0x110) / 4];
-    s32 f290;
+    O_0068EFE0 *widgets[(0x290 - 0x110) / 4];
+    s32 highlighted_widget;
     u8 pad294[0x2A8 - 0x294];
-    u8 f2A8;
+    u8 list_dirty;
     u8 pad2A9[0x2B4 - 0x2A9];
-    s32 f2B4[1];
+    s32 player_ids[1];
 } S_0068EFE0;
 typedef struct {
     u8 pad0[0xD0];
@@ -102,21 +102,24 @@ void func_L39_006B5288(void *, s32, s8);
 s32 func_L39_006D6398(void *, s32);
 void func_L39_00689F00(void *, s32, s32, s32, f32, f32, f32, f32, f32, f32);
 
-static __inline__ E_0068EFE0 *cur_0068EFE0(L_0068EFE0 *l) {
-    E_0068EFE0 *e = 0;
-    if (l->valid && l->cur >= 0) {
-        e = &l->e[l->cur];
+/* Returns the current entry of a player list, or 0 when the list is not valid or has no current
+   entry. */
+static __inline__ E_0068EFE0 *cur_0068EFE0(L_0068EFE0 *list) {
+    E_0068EFE0 *entry = 0;
+    if (list->valid && list->cur >= 0) {
+        entry = &list->e[list->cur];
     }
-    return e;
+    return entry;
 }
 
-static __inline__ s8 contains_0068EFE0(L_0068EFE0 *l, s32 id) {
+/* Returns 1 if the list's current entry holds the player with the given account id, else 0. */
+static __inline__ s8 contains_0068EFE0(L_0068EFE0 *list, s32 account_id) {
     s32 found = 0;
-    E_0068EFE0 *e = cur_0068EFE0(l);
+    E_0068EFE0 *entry = cur_0068EFE0(list);
     s32 i;
-    if (e != 0) {
-        for (i = 0; i < e->n; i++) {
-            if (e->items[i]->f1C == id) {
+    if (entry != 0) {
+        for (i = 0; i < entry->n; i++) {
+            if (entry->items[i]->f1C == account_id) {
                 found = 1;
                 break;
             }
@@ -128,71 +131,71 @@ static __inline__ s8 contains_0068EFE0(L_0068EFE0 *l, s32 id) {
 s32 func_L39_0068EFE0(S_0068EFE0 *menu, s32 event) {
     u8 name[0x20];
     u8 message[0x70];
-    f32 x, y;
+    f32 cursor_x, cursor_y;
     G_0068EFE0 *state = D_L39_0024D760;
     void *players = state->f48;
     L_0068EFE0 *ignored = state->f40;
 
     func_L39_0068F810(menu);
-    if (menu->f110[0]->vt->f78(menu->f110[0]) > 0) {
-        menu->f110[0]->vt->f20(menu->f110[0], 3, 0);
+    if (menu->widgets[0]->vt->f78(menu->widgets[0]) > 0) {
+        menu->widgets[0]->vt->f20(menu->widgets[0], 3, 0);
         func_L39_0068FA80(menu);
     } else {
-        menu->f110[0]->vt->f20(menu->f110[0], 2, 0);
+        menu->widgets[0]->vt->f20(menu->widgets[0], 2, 0);
     }
     if (func_L39_0068AEF8(menu, event) == 1) {
         return 1;
     }
-    if (menu->f290 == 0) {
+    if (menu->highlighted_widget == 0) {
         func_00120048(name, D_L39_00247CC8, func_00381FF0(0xF91));
         func_L39_00689E58(menu, name, 1.0f, 1.0f, 0x706EC8FF);
     } else {
         func_L39_00689E58(menu, D_L39_00247CA0, 1.0f, 1.0f, 0x706EC8FF);
     }
-    if (menu->f290 != 0 && menu->f110[0]->vt->f78(menu->f110[0]) > 0 && (u32)(event - 3) < 2) {
+    if (menu->highlighted_widget != 0 && menu->widgets[0]->vt->f78(menu->widgets[0]) > 0 && (u32)(event - 3) < 2) {
         func_L39_0068B2F8(menu, 0, 0);
         return 1;
     }
-    if (event == 1 && menu->f290 == 1) {
+    if (event == 1 && menu->highlighted_widget == 1) {
         func_L39_00688340(3, 0, 0);
         func_L39_0068B2F8(menu, 3, 0);
         return 1;
     }
-    if ((event == 2 && menu->f290 == 3) || (menu->f290 == 0 && (u32)(event - 3) < 2)) {
+    if ((event == 2 && menu->highlighted_widget == 3) || (menu->highlighted_widget == 0 && (u32)(event - 3) < 2)) {
         func_L39_00688340(3, 0, 0);
         func_L39_0068B2F8(menu, 1, 0);
         return 1;
     }
-    if (menu->f290 == 0) {
+    if (menu->highlighted_widget == 0) {
         if (event == 1) {
-            if (menu->f110[0]->vt->f8C(menu->f110[0]) == 0) {
+            if (menu->widgets[0]->vt->f8C(menu->widgets[0]) == 0) {
                 return 1;
             }
         }
         if (event == 2) {
-            s32 sel = menu->f110[menu->f290]->vt->f8C(menu->f110[menu->f290]);
-            if (sel == menu->f110[menu->f290]->vt->f78(menu->f110[menu->f290]) - 1) {
+            s32 selected_row = menu->widgets[menu->highlighted_widget]->vt->f8C(menu->widgets[menu->highlighted_widget]);
+            if (selected_row == menu->widgets[menu->highlighted_widget]->vt->f78(menu->widgets[menu->highlighted_widget]) - 1) {
                 return 1;
             }
         }
     }
     if (event == 7) {
         func_L39_00688340(4, 0, 0);
-        switch (menu->f290) {
+        switch (menu->highlighted_widget) {
         case 2:
             D_L39_00247914->f284 = 0x1E;
             return 1;
         case 1: {
-            E_0068EFE0 *e;
-            R_0068EFE0 *r;
+            E_0068EFE0 *entry;
+            R_0068EFE0 *result;
 
-            if (menu->f2A8) {
+            if (menu->list_dirty) {
                 return 0;
             }
-            e = cur_0068EFE0(ignored);
-            if (e->n >= 26) {
-                D_0068EFE0 *m = D_L39_00247914;
-                func_L39_006872E8(m, func_00381FF0(0x18D3), D_L39_00247CA0, 4, 0, 0.6f);
+            entry = cur_0068EFE0(ignored);
+            if (entry->n >= 26) {
+                D_0068EFE0 *menu_stack = D_L39_00247914;
+                func_L39_006872E8(menu_stack, func_00381FF0(0x18D3), D_L39_00247CA0, 4, 0, 0.6f);
                 return 1;
             }
             name[0] = 0;
@@ -200,29 +203,29 @@ s32 func_L39_0068EFE0(S_0068EFE0 *menu, s32 event) {
             if (func_001205B0(name, D_L39_00247CA0) == 0) {
                 break;
             }
-            r = func_L39_006D9C90(players, name);
-            if (r != 0) {
-                if (r->f18 >= 0) {
-                    if (contains_0068EFE0(ignored, r->f18)) {
+            result = func_L39_006D9C90(players, name);
+            if (result != 0) {
+                if (result->f18 >= 0) {
+                    if (contains_0068EFE0(ignored, result->f18)) {
                         return 1;
                     }
                     {
-                        L_0068EFE0 *l2 = D_L39_0024D760->f34;
-                        s32 id = r->f18;
-                        if (contains_0068EFE0(l2, id)) {
-                            func_L39_006CDDB0(l2, id);
+                        L_0068EFE0 *buddy_list = D_L39_0024D760->f34;
+                        s32 account_id = result->f18;
+                        if (contains_0068EFE0(buddy_list, account_id)) {
+                            func_L39_006CDDB0(buddy_list, account_id);
                         }
                     }
-                    if (func_L39_006D6210(ignored, r->f18)) {
-                        menu->f2A8 = 1;
+                    if (func_L39_006D6210(ignored, result->f18)) {
+                        menu->list_dirty = 1;
                         func_00120048(message, D_L39_00247CD0, func_00381FF0(0xF9E));
                     } else {
                         func_00120048(message, D_L39_00247CD0, func_00381FF0(0xF9F));
                     }
                     func_L39_006872E8(D_L39_00247914, message, D_L39_00247CA0, 4, 0, 0.6f);
                 } else {
-                    D_0068EFE0 *m = D_L39_00247914;
-                    func_L39_006872E8(m, func_00381FF0(0x128F), D_L39_00247CA0, 4, 0, 0.6f);
+                    D_0068EFE0 *menu_stack = D_L39_00247914;
+                    func_L39_006872E8(menu_stack, func_00381FF0(0x128F), D_L39_00247CA0, 4, 0, 0.6f);
                 }
             } else {
                 func_00120048(message, func_00381FF0(0x1175), name);
@@ -231,9 +234,9 @@ s32 func_L39_0068EFE0(S_0068EFE0 *menu, s32 event) {
             return 1;
         }
         case 0: {
-            s32 sel = menu->f110[0]->vt->f8C(menu->f110[0]);
-            if (sel != -1) {
-                func_L39_006B5288(D_L39_00247914->fD0, menu->f2B4[sel], 1);
+            s32 selected_row = menu->widgets[0]->vt->f8C(menu->widgets[0]);
+            if (selected_row != -1) {
+                func_L39_006B5288(D_L39_00247914->fD0, menu->player_ids[selected_row], 1);
                 D_L39_00247914->f284 = 0x1B;
                 return 1;
             }
@@ -244,39 +247,41 @@ s32 func_L39_0068EFE0(S_0068EFE0 *menu, s32 event) {
             return 1;
         }
     }
-    if (event == 8 && menu->f290 == 0) {
-        s32 sel = menu->f110[0]->vt->f8C(menu->f110[0]);
-        s32 v;
-        u8 *fmt;
-        s32 r;
+    /* Square on the list removes the highlighted player from the ignore list after a
+       confirmation box. */
+    if (event == 8 && menu->highlighted_widget == 0) {
+        s32 selected_row = menu->widgets[0]->vt->f8C(menu->widgets[0]);
+        s32 highlighted_id;
+        u8 *format;
+        s32 result;
 
-        if (sel == -1) {
+        if (selected_row == -1) {
             return 1;
         }
-        v = menu->f2B4[sel];
-        if (v < 0) {
+        highlighted_id = menu->player_ids[selected_row];
+        if (highlighted_id < 0) {
             return 1;
         }
-        fmt = func_00381FF0(0x1035);
-        func_00120048(name, fmt, menu->f110[0]->vt->f98(menu->f110[0]));
+        format = func_00381FF0(0x1035);
+        func_00120048(name, format, menu->widgets[0]->vt->f98(menu->widgets[0]));
         {
-            D_0068EFE0 *m = D_L39_00247914;
-            r = func_L39_006872E8(m, name, func_00381FF0(0x1031), 3, 0, 0.6f);
+            D_0068EFE0 *menu_stack = D_L39_00247914;
+            result = func_L39_006872E8(menu_stack, name, func_00381FF0(0x1031), 3, 0, 0.6f);
         }
-        if (r == 1) {
-            func_L39_006D6398(D_L39_0024D760->f40, v);
-            menu->f2A8 = r;
+        if (result == 1) {
+            func_L39_006D6398(D_L39_0024D760->f40, highlighted_id);
+            menu->list_dirty = result;
         }
         return 1;
     }
-    if (menu->f290 == 0) {
-        if (menu->f110[0]->vt->f9C(menu->f110[0], &x, &y)) {
-            func_L39_00689F00(menu, 0, 3, 3, x + 0.175f, y, 0.35f, 0.035f, 0.027f, 0.25f);
+    if (menu->highlighted_widget == 0) {
+        if (menu->widgets[0]->vt->f9C(menu->widgets[0], &cursor_x, &cursor_y)) {
+            func_L39_00689F00(menu, 0, 3, 3, cursor_x + 0.175f, cursor_y, 0.35f, 0.035f, 0.027f, 0.25f);
         }
         return 0;
     }
-    menu->f110[menu->f290]->vt->f30(menu->f110[menu->f290], &x, &y);
-    func_L39_00689F00(menu, 0, 3, 3, x, y, 0.43f, 0.032f, 0.027f, 0.25f);
+    menu->widgets[menu->highlighted_widget]->vt->f30(menu->widgets[menu->highlighted_widget], &cursor_x, &cursor_y);
+    func_L39_00689F00(menu, 0, 3, 3, cursor_x, cursor_y, 0.43f, 0.032f, 0.027f, 0.25f);
     return 0;
 }
 /* localdecomp:end func_L39_0068EFE0 */

@@ -358,19 +358,21 @@ extern void func_00397040();
 extern void func_003974B8();
 extern void func_00393A70();
 extern s16 D_001A666A[];
-s32 func_00396658(O_91A18 *o) {
-    s32 x, y, h;
-    x = o->w50;
-    y = o->w54;
-    o->w58 = 0x100;
-    o->w5C = 0x40;
-    func_00393A00(o, &x, &y);
-    func_00393A70(o, &x, &y, o->w6C, 0);
-    h = o->w74 * 0xDD / o->w8 + 0x1B;
-    func_003974B8(func_00396D48(0x7558, 1), x, y, h, 0x40, 0x80);
+/* Draws a counter as a bar: a background, a fill proportional to the shown number over the
+   maximum, and a small icon hidden when D_001A666A is 0. Returns the widget's width. */
+s32 func_00396658(O_91A18 *widget) {
+    s32 x, y, fill_width;
+    x = widget->w50;
+    y = widget->w54;
+    widget->w58 = 0x100;
+    widget->w5C = 0x40;
+    func_00393A00(widget, &x, &y);
+    func_00393A70(widget, &x, &y, widget->w6C, 0);
+    fill_width = widget->w74 * 0xDD / widget->w8 + 0x1B;
+    func_003974B8(func_00396D48(0x7558, 1), x, y, fill_width, 0x40, 0x80);
     func_00397040(func_00396D48(0x7558, 0), x, y, 0x100, 0x40, 0x80);
     func_00397040(func_00396D48(0x7558, 2), x, y, 0x20, 0x20, D_001A666A[0] == 0 ? 0 : 0x80);
-    return o->w58;
+    return widget->w58;
 }
 /* localdecomp:end func_00396658 */
 
@@ -381,15 +383,17 @@ s32 func_00396658(O_91A18 *o) {
 /* localdecomp:start func_00396770 */
 extern void func_00393BE8(void *);
  
-void func_00396770(void *p) {
-    *(s32 *)((u8 *)p + 0x7C) = 0x82;
-    *(s32 *)((u8 *)p + 0x58) = 0x20;
-    *(s32 *)((u8 *)p + 0x5C) = 0x20;
-    func_00393BE8(p);
+/* Initializes a 32 by 32 counter widget with a 130-frame display time. */
+void func_00396770(void *widget) {
+    *(s32 *)((u8 *)widget + 0x7C) = 0x82;
+    *(s32 *)((u8 *)widget + 0x58) = 0x20;
+    *(s32 *)((u8 *)widget + 0x5C) = 0x20;
+    func_00393BE8(widget);
 }
 /* localdecomp:end func_00396770 */
 
 /* localdecomp:start func_003967A0 */
+/* Does nothing and returns 0. */
 s32 func_003967A0(void) {
     return 0;
 }

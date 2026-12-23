@@ -60,73 +60,77 @@ extern f32 func_0038D098(f32);
 extern f32 func_003C4088(f32, f32, f32);
 
 static __inline__ void vcopy_003A5978(V_003A5978 *d, V_003A5978 *s) { *(vu0_q *)d = *(vu0_q *)s; }
-void func_L35_003A5978(void *arg0) {
-    S_003A5978 *s = *(S_003A5978 **)((u8 *)arg0 + 0x68);
+/* Rebuilds the hazard's shape for this frame across the camera's view: its box matrix and
+   inverse, the two mobys that follow the camera, and the strip of point pairs for the surface
+   and front face. */
+void func_L35_003A5978(void *moby) {
+    S_003A5978 *pvars = *(S_003A5978 **)((u8 *)moby + 0x68);
     u8 *hero;
-    f32 v[4];
-    f32 mid;
+    f32 bounds[4];
+    f32 center_x;
     s32 i;
     s32 k;
-    M_003A5978 *p;
-    M_003A5978 *q;
+    M_003A5978 *moby_a;
+    M_003A5978 *moby_b;
 
-    func_L30_0034CDC0(&v[0], &v[1], &v[2], &v[3], 1.0f);
+    /* View edges at the hero's depth: left, right, bottom, top. */
+    func_L30_0034CDC0(&bounds[0], &bounds[1], &bounds[2], &bounds[3], 1.0f);
     hero = D_001A4BE0;
-    mid = (v[0] + v[1]) * 0.5f;
-    qzero(&s->f60[0]);
-    s->f60[0].x = fabs_asm(v[1] - mid);
-    qzero(&s->f60[1]);
-    s->f60[1].y = fabs_asm(D_L35_001DEAC4) * 0.5f;
-    qzero(&s->f60[2]);
-    s->f60[2].z = D_L35_001DEACC * 0.5f;
-    s->f60[3].x = mid;
-    s->f60[3].y = *(f32 *)(hero + 0x84) + D_L35_001DEABC + D_L35_001DEAC4 * 0.5f;
-    s->f60[3].z = s->f48;
-    s->f60[3].w = 1.0f;
-    qzero(&s->f60[4]);
-    s->f60[4].x = 1.0f / s->f60[0].x;
-    qzero(&s->f60[5]);
-    s->f60[5].y = 1.0f / s->f60[1].y;
-    qzero(&s->f60[6]);
-    s->f60[6].z = 1.0f / s->f60[2].z;
-    qzero(&s->f60[7]);
+    center_x = (bounds[0] + bounds[1]) * 0.5f;
+    qzero(&pvars->f60[0]);
+    pvars->f60[0].x = fabs_asm(bounds[1] - center_x);
+    qzero(&pvars->f60[1]);
+    pvars->f60[1].y = fabs_asm(D_L35_001DEAC4) * 0.5f;
+    qzero(&pvars->f60[2]);
+    pvars->f60[2].z = D_L35_001DEACC * 0.5f;
+    pvars->f60[3].x = center_x;
+    pvars->f60[3].y = *(f32 *)(hero + 0x84) + D_L35_001DEABC + D_L35_001DEAC4 * 0.5f;
+    pvars->f60[3].z = pvars->f48;
+    pvars->f60[3].w = 1.0f;
+    qzero(&pvars->f60[4]);
+    pvars->f60[4].x = 1.0f / pvars->f60[0].x;
+    qzero(&pvars->f60[5]);
+    pvars->f60[5].y = 1.0f / pvars->f60[1].y;
+    qzero(&pvars->f60[6]);
+    pvars->f60[6].z = 1.0f / pvars->f60[2].z;
+    qzero(&pvars->f60[7]);
 
-    p = &D_L35_001DF89C[s->f74];
-    *(vu0_q *)&p->pos = *(vu0_q *)&D_L35_001E2500;
-    p->pos.z -= 1.0f;
-    q = &D_L35_001DF89C[s->f70];
-    *(vu0_q *)&q->pos = *(vu0_q *)&D_L35_001E2500;
-    q->pos.z -= 1.0f;
-    func_L35_003A5878(q, s->f58, s->f50);
+    moby_a = &D_L35_001DF89C[pvars->f74];
+    *(vu0_q *)&moby_a->pos = *(vu0_q *)&D_L35_001E2500;
+    moby_a->pos.z -= 1.0f;
+    moby_b = &D_L35_001DF89C[pvars->f70];
+    *(vu0_q *)&moby_b->pos = *(vu0_q *)&D_L35_001E2500;
+    moby_b->pos.z -= 1.0f;
+    func_L35_003A5878(moby_b, pvars->f58, pvars->f50);
 
     for (k = 0; k < D_L35_001DEAB8; k += 2) {
         u8 *h = D_001A4BE0;
-        s->f68->pts[k].x = v[0] - 5.0f;
-        s->f68->pts[k].y = *(f32 *)(h + 0x84) + 8.0f + D_L35_001DEAC8 * ((f32)k / (f32)D_L35_001DEAB4);
-        s->f68->pts[k].z = s->f48;
-        vcopy_003A5978(&s->f68->pts[k + 1], &s->f68->pts[k]);
-        s->f68->pts[k + 1].x = v[1] + 5.0f;
+        pvars->f68->pts[k].x = bounds[0] - 5.0f;
+        pvars->f68->pts[k].y = *(f32 *)(h + 0x84) + 8.0f + D_L35_001DEAC8 * ((f32)k / (f32)D_L35_001DEAB4);
+        pvars->f68->pts[k].z = pvars->f48;
+        vcopy_003A5978(&pvars->f68->pts[k + 1], &pvars->f68->pts[k]);
+        pvars->f68->pts[k + 1].x = bounds[1] + 5.0f;
     }
     for (i = 0; i < D_L35_001DEAB0; i += 2) {
         u8 *h = D_001A4BE0;
         k = D_L35_001DEAB8 + i;
-        s->f68->pts[k].x = v[0];
-        s->f68->pts[k].y = *(f32 *)(h + 0x84) + D_L35_001DEABC + D_L35_001DEAC8
+        pvars->f68->pts[k].x = bounds[0];
+        pvars->f68->pts[k].y = *(f32 *)(h + 0x84) + D_L35_001DEABC + D_L35_001DEAC8
             + (D_L35_001DEAC0 - D_L35_001DEAC8) * (f32)i / (f32)D_L35_001DEAB0;
-        s->f68->pts[k].z = s->f48 + (D_L35_001DEAC0 - D_L35_001DEAC8)
+        pvars->f68->pts[k].z = pvars->f48 + (D_L35_001DEAC0 - D_L35_001DEAC8)
             * (1.0f - func_0038D098(func_0038DB48((f32)i * 1.5707964f / (f32)D_L35_001DEAB0)));
-        vcopy_003A5978(&s->f68->pts[k + 1], &s->f68->pts[k]);
-        s->f68->pts[k + 1].x = v[1];
+        vcopy_003A5978(&pvars->f68->pts[k + 1], &pvars->f68->pts[k]);
+        pvars->f68->pts[k + 1].x = bounds[1];
     }
     for (i = 0; i < D_L35_001DEAB4; i += 2) {
         u8 *h = D_001A4BE0;
         k = D_L35_001DEAB8 + D_L35_001DEAB0 + i;
-        s->f68->pts[k].x = v[0];
-        s->f68->pts[k].y = *(f32 *)(h + 0x84) + D_L35_001DEABC + D_L35_001DEAC0;
-        s->f68->pts[k].z = func_003C4088(s->f48 + D_L35_001DEAC0 - D_L35_001DEAC8,
-                               v[2] - D_L35_001DEAD0, (f32)i / (f32)(D_L35_001DEAB4 - 2));
-        vcopy_003A5978(&s->f68->pts[k + 1], &s->f68->pts[k]);
-        s->f68->pts[k + 1].x = v[1];
+        pvars->f68->pts[k].x = bounds[0];
+        pvars->f68->pts[k].y = *(f32 *)(h + 0x84) + D_L35_001DEABC + D_L35_001DEAC0;
+        pvars->f68->pts[k].z = func_003C4088(pvars->f48 + D_L35_001DEAC0 - D_L35_001DEAC8,
+                               bounds[2] - D_L35_001DEAD0, (f32)i / (f32)(D_L35_001DEAB4 - 2));
+        vcopy_003A5978(&pvars->f68->pts[k + 1], &pvars->f68->pts[k]);
+        pvars->f68->pts[k + 1].x = bounds[1];
     }
 }
 /* localdecomp:end func_L35_003A5978 */

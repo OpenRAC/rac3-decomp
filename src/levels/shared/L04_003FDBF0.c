@@ -10,17 +10,19 @@ typedef struct {
 extern S_3FB828 D_L04_001E2840[];
 extern u8 *func_L01_003F34E0(s32 a0, s32 a1);
 
-void func_L04_003FDBF0(s32 idx, f32 a, f32 b) {
-    S_3FB828 *e = &D_L04_001E2840[idx];
-    u8 *p;
+/* Sets two floats in the variables of a viewport's class 5 camera, using the current camera if
+   it already is one. */
+void func_L04_003FDBF0(s32 viewport, f32 value_a, f32 value_b) {
+    S_3FB828 *camera_state = &D_L04_001E2840[viewport];
+    u8 *camera;
 
-    if (*(s16 *)(e->p50 + 134) != 5) {
-        p = func_L01_003F34E0(idx, 5);
+    if (*(s16 *)(camera_state->p50 + 134) != 5) {
+        camera = func_L01_003F34E0(viewport, 5);
     } else {
-        p = e->p50;
+        camera = camera_state->p50;
     }
-    p = *(u8 **)(p + 112) + 224;
-    *(f32 *)(p + 68) = a;
-    *(f32 *)(p + 72) = b;
+    camera = *(u8 **)(camera + 112) + 224;
+    *(f32 *)(camera + 68) = value_a;
+    *(f32 *)(camera + 72) = value_b;
 }
 /* localdecomp:end func_L04_003FDBF0 */

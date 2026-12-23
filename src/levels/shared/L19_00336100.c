@@ -20,19 +20,20 @@ typedef struct {
 extern P_00336100 *D_L19_0021D500[];
 extern void func_L19_00336008(void *, void *, s32);
 
-void func_L19_00336100(u8 *m) {
-    V_00336100 *v = *(V_00336100 **)(m + 0x68);
-    vu0_v4 o;
+/* Moves each of the obstacle's four paths so that its center sits at the offset stored in pvars. */
+void func_L19_00336100(u8 *moby) {
+    V_00336100 *pvars = *(V_00336100 **)(moby + 0x68);
+    vu0_v4 center;
     s32 i;
     s32 j;
 
     for (i = 0; i < 4; i++) {
-        P_00336100 *p = D_L19_0021D500[v->path[i]];
-        if (p != 0) {
-            func_L19_00336008(&o, p, v->count);
-            for (j = 0; j < v->count; j++) {
-                vec_sub_ab(&p->pt[j], &p->pt[j], &o);
-                vec_add_ab(&p->pt[j], &p->pt[j], &v->offset);
+        P_00336100 *path = D_L19_0021D500[pvars->path[i]];
+        if (path != 0) {
+            func_L19_00336008(&center, path, pvars->count);
+            for (j = 0; j < pvars->count; j++) {
+                vec_sub_ab(&path->pt[j], &path->pt[j], &center);
+                vec_add_ab(&path->pt[j], &path->pt[j], &pvars->offset);
             }
         }
     }

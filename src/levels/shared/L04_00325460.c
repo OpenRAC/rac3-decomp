@@ -42,67 +42,71 @@ extern f32 func_L01_0040E548(void *, void *);
 extern f32 func_0038CE68(void *, void *);
 extern f32 func_0038D0C8(f32);
 extern void func_L04_00325C08(void *, void *, void *, f32);
-M_325460 *func_L04_00325460(vu0_v4 *pos, s32 flag, s32 w20, s32 w24, s32 w28, s32 w2C, s32 w30, s32 w18,
-                            s32 w34, s32 w1C, s32 w38, void *parent, f32 scale, f32 extra) {
-    vu0_v4 dir, basis, shift, box, aim;
-    M_325460 *m = func_003C24B0(0x13A0, 0x80);
-    if (m) {
-        P_325460 *p;
-        m->b30 = 0xFF;
-        m->h32 = 0x1FF;
-        m->b20 = 0;
-        p = m->vars;
-        *(vu0_q *)&m->pos = *(vu0_q *)pos;
-        m->pos.w = 1.0f;
-        vec_sub_ba(&dir, &D_L04_001E2840[D_001D52F0].pos, &m->pos);
-        func_0038CF68(&dir, &dir, 1.0f);
-        func_003C5180(&m->pos, &basis, 1);
-        m->vC0 = dir;
-        func_0038CE90(&m->vD0, &m->vC0, &basis);
-        func_0038CF68(&m->vD0, &m->vD0, 1.0f);
-        func_0038CE90(&m->vE0, &m->vD0, &m->vC0);
-        m->vC0.w = m->vD0.w = m->vE0.w = 0.0f;
-        p->f14 = scale;
-        p->h0 = 50;
-        p->w20 = w20;
-        p->w24 = w24;
-        p->w28 = w28;
-        p->w2C = w2C;
-        p->w30 = w30;
-        p->w34 = w34;
-        p->h2 = 50;
-        p->f8 = scale + scale;
-        p->fC = scale * 4.0f;
-        p->w1C = w1C;
-        p->w38 = w38;
-        p->w18 = w18;
-        p->p3C = parent;
-        qzero(&shift);
-        if (parent) func_L01_0044C870(m, parent, &m->pos, &shift);
-        box = m->pos;
-        box.w = scale * 3.0f;
-        if (func_0038DC20(&box, 511.0f) == 1) {
-            p->h4 = 8;
-            p->f10 = 0.125f;
-            if (flag && func_L01_0040E548(pos, &D_L04_001E2840[D_001D52F0].pos) < 2304.0f) {
+/* Spawns an explosion moby (class 0x13A0) at a position, sets its particle counts and flags and
+   bursts its particles; returns the moby, or 0. With shake set, a fully visible blast within 48
+   units of the camera also shakes it; the screen distortion is kept only when the camera faces
+   the blast. */
+M_325460 *func_L04_00325460(vu0_v4 *pos, s32 shake, s32 flame_count, s32 orange_count, s32 red_count, s32 smoke_count, s32 spark_count, s32 distort,
+                            s32 dome, s32 screen_flash, s32 w38, void *parent, f32 scale, f32 blast_size) {
+    vu0_v4 to_camera, basis, carry, bounds, aim;
+    M_325460 *moby = func_003C24B0(0x13A0, 0x80);
+    if (moby) {
+        P_325460 *pvars;
+        moby->b30 = 0xFF;
+        moby->h32 = 0x1FF;
+        moby->b20 = 0;
+        pvars = moby->vars;
+        *(vu0_q *)&moby->pos = *(vu0_q *)pos;
+        moby->pos.w = 1.0f;
+        vec_sub_ba(&to_camera, &D_L04_001E2840[D_001D52F0].pos, &moby->pos);
+        func_0038CF68(&to_camera, &to_camera, 1.0f);
+        func_003C5180(&moby->pos, &basis, 1);
+        moby->vC0 = to_camera;
+        func_0038CE90(&moby->vD0, &moby->vC0, &basis);
+        func_0038CF68(&moby->vD0, &moby->vD0, 1.0f);
+        func_0038CE90(&moby->vE0, &moby->vD0, &moby->vC0);
+        moby->vC0.w = moby->vD0.w = moby->vE0.w = 0.0f;
+        pvars->f14 = scale;
+        pvars->h0 = 50;
+        pvars->w20 = flame_count;
+        pvars->w24 = orange_count;
+        pvars->w28 = red_count;
+        pvars->w2C = smoke_count;
+        pvars->w30 = spark_count;
+        pvars->w34 = dome;
+        pvars->h2 = 50;
+        pvars->f8 = scale + scale;
+        pvars->fC = scale * 4.0f;
+        pvars->w1C = screen_flash;
+        pvars->w38 = w38;
+        pvars->w18 = distort;
+        pvars->p3C = parent;
+        qzero(&carry);
+        if (parent) func_L01_0044C870(moby, parent, &moby->pos, &carry);
+        bounds = moby->pos;
+        bounds.w = scale * 3.0f;
+        if (func_0038DC20(&bounds, 511.0f) == 1) {
+            pvars->h4 = 8;
+            pvars->f10 = 0.125f;
+            if (shake && func_L01_0040E548(pos, &D_L04_001E2840[D_001D52F0].pos) < 2304.0f) {
                 D_L04_001E2840[0].w28 = 33;
                 D_L04_001E2840[0].f20 = 0.075f;
                 D_L04_001E2840[0].w2C = 0;
             }
-            if (p->w18) {
-                f32 a;
-                vec_sub_ab(&aim, &m->pos, &D_L04_001E2840[D_001D52F0].pos);
+            if (pvars->w18) {
+                f32 angle;
+                vec_sub_ab(&aim, &moby->pos, &D_L04_001E2840[D_001D52F0].pos);
                 func_0038CF68(&aim, &aim, 1.0f);
-                a = func_0038D0C8(func_0038CE68(&aim, &D_L04_001E2840[D_001D52F0].v380));
-                if (1.5707963705062866f - a < 0.45378559827804565f) p->w18 = 1;
-                else p->w18 = 0;
+                angle = func_0038D0C8(func_0038CE68(&aim, &D_L04_001E2840[D_001D52F0].v380));
+                if (1.5707963705062866f - angle < 0.45378559827804565f) pvars->w18 = 1;
+                else pvars->w18 = 0;
             }
         } else {
-            p->h4 = 0;
-            p->w18 = 0;
+            pvars->h4 = 0;
+            pvars->w18 = 0;
         }
-        func_L04_00325C08(m, &basis, &shift, extra);
+        func_L04_00325C08(moby, &basis, &carry, blast_size);
     }
-    return m;
+    return moby;
 }
 /* localdecomp:end func_L04_00325460 */

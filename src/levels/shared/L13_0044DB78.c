@@ -7,38 +7,40 @@ extern u8 *func_L01_004618E0(s32);
 extern f32 func_003824E0(f32, f32);
 extern u8 *D_L13_0021F038[];
 
-void func_L13_0044DB78(u128_t *pos, s32 kind, V4_0044DB78 vec, f32 scale)
+/* Spawns one particle of system 0x49 at pos carrying the vector vec, in one of two kinds
+   (opacity, size and texture differ) with a random spin. */
+void func_L13_0044DB78(u128_t *pos, s32 kind, V4_0044DB78 velocity, f32 scale)
 {
-    u8 *p = func_L01_004618E0(0x49);
-    f32 f;
-    s32 c;
+    u8 *particle = func_L01_004618E0(0x49);
+    f32 size;
+    s32 alpha;
 
-    if (p != 0) {
-        f = 0.0f;
-        c = 0;
+    if (particle != 0) {
+        size = 0.0f;
+        alpha = 0;
         switch (kind) {
         case 0:
-            f = 0.12f;
+            size = 0.12f;
             func_003824E0(0.25f, 0.25f);
-            c = 0x20;
+            alpha = 0x20;
             break;
         case 1:
-            f = 0.5f;
+            size = 0.5f;
             func_003824E0(1.0f, 1.0f);
-            c = 0xD;
+            alpha = 0xD;
             break;
         }
-        *(s16 *)(p + 0xA) = 0x2E;
-        *(u32 *)(p + 4) = (c << 24) | 0xFFFFFF;
-        p[9] = 0x24;
-        p[3] = 0x48;
-        p[1] = 0;
-        p[2] = D_L13_0021F038[1][kind];
-        *(f32 *)(p + 0xC) = f * 210000.0f;
-        p[8] = (s32)func_003824E0(0.0f, 360.0f);
-        *(u128_t *)(p + 0x10) = *pos;
-        *(V4_0044DB78 *)(p + 0x20) = vec;
-        *(f32 *)(p + 0x2C) = scale;
+        *(s16 *)(particle + 0xA) = 0x2E;
+        *(u32 *)(particle + 4) = (alpha << 24) | 0xFFFFFF;
+        particle[9] = 0x24;
+        particle[3] = 0x48;
+        particle[1] = 0;
+        particle[2] = D_L13_0021F038[1][kind];
+        *(f32 *)(particle + 0xC) = size * 210000.0f;
+        particle[8] = (s32)func_003824E0(0.0f, 360.0f);
+        *(u128_t *)(particle + 0x10) = *pos;
+        *(V4_0044DB78 *)(particle + 0x20) = velocity;
+        *(f32 *)(particle + 0x2C) = scale;
     }
 }
 /* localdecomp:end func_L13_0044DB78 */

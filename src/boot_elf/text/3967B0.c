@@ -369,54 +369,57 @@ typedef struct { u16 h0; u16 h2; u16 h4; u8 b6; u8 b7; } E_391B70;
 extern u8 *D_001D9EA4_003967B0;
 extern s32 D_001D9D00_003967B0;
 extern s32 func_00382848(s32, s32);
-s32 func_003967B0(O_391B70 *o) {
-    E_391B70 *e = (E_391B70 *)(D_001D9EA4_003967B0 + o->f0 * 8);
-    s32 r = 0;
-    if (e->h0 != 0xFFFF) {
-        switch (o->b2) {
+/* Picks the current frame of a HUD icon animation and stores it at +4. Mode 0 holds the first
+   frame, 1 loops, 2 plays forwards and back, and 3 plays forwards and back with a random pause
+   between runs. */
+s32 func_003967B0(O_391B70 *anim) {
+    E_391B70 *entry = (E_391B70 *)(D_001D9EA4_003967B0 + anim->f0 * 8);
+    s32 frame = 0;
+    if (entry->h0 != 0xFFFF) {
+        switch (anim->b2) {
         case 0:
-            r = e->h4;
+            frame = entry->h4;
             break;
         case 1:
-            r = e->h4 + ((D_001D9D00_003967B0 - o->fC) / e->b7) % e->h2;
+            frame = entry->h4 + ((D_001D9D00_003967B0 - anim->fC) / entry->b7) % entry->h2;
             break;
         case 2: {
-            s32 n = e->h2 * 2;
-            r = ((D_001D9D00_003967B0 - o->fC) / e->b7) % (n - 2);
-            if (r >= e->h2) {
-                s32 u = r + 2;
-                r = n - u;
+            s32 n = entry->h2 * 2;
+            frame = ((D_001D9D00_003967B0 - anim->fC) / entry->b7) % (n - 2);
+            if (frame >= entry->h2) {
+                s32 mirrored = frame + 2;
+                frame = n - mirrored;
             }
             goto add;
         }
         case 3: {
-            s32 t = o->fC;
+            s32 start = anim->fC;
             do {
-                if (t < D_001D9D00_003967B0) {
+                if (start < D_001D9D00_003967B0) {
                     s32 n;
-                    r = (D_001D9D00_003967B0 - t) / e->b7;
-                    n = e->h2 * 2;
-                    if (r < n - 2) {
-                        if (r >= e->h2) {
-                            s32 u = r + 2;
-                            r = n - u;
+                    frame = (D_001D9D00_003967B0 - start) / entry->b7;
+                    n = entry->h2 * 2;
+                    if (frame < n - 2) {
+                        if (frame >= entry->h2) {
+                            s32 mirrored = frame + 2;
+                            frame = n - mirrored;
                         }
                     add:
-                        r += e->h4;
+                        frame += entry->h4;
                     } else {
-                        s32 k;
-                        r = e->h4;
-                        k = func_00382848(0x19, t) + 8;
-                        o->fC = e->h2 * 2 + k;
+                        s32 pause_end;
+                        frame = entry->h4;
+                        pause_end = func_00382848(0x19, start) + 8;
+                        anim->fC = entry->h2 * 2 + pause_end;
                     }
                 } else {
-                    r = *(s32 *)((u8 *)o + 4);
+                    frame = *(s32 *)((u8 *)anim + 4);
                 }
             } while (0);
         }
         }
     }
-    *(s32 *)((u8 *)o + 4) = r;
-    return r;
+    *(s32 *)((u8 *)anim + 4) = frame;
+    return frame;
 }
 /* localdecomp:end func_003967B0 */

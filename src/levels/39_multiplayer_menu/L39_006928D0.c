@@ -29,11 +29,11 @@ extern S_006928D0_slot *D_001DC204_sda;
 
 s32 func_L39_006928D0(void)
 {
-    S_006928D0_inner *inner = D_L39_0024D760->f38;
+    S_006928D0_inner *clan = D_L39_0024D760->f38;
     s32 result = 0;
 
-    if (inner->f34 == 0) {
-        if (inner->f0 == -1) {
+    if (clan->f34 == 0) {
+        if (clan->f0 == -1) {
             D_001DC204_sda->f284 = 8;
             result = 1;
         } else {
@@ -101,14 +101,14 @@ struct Widget_00692918 {
 
 typedef struct {
     /* 0x000 */ u8 pad0[0x110];
-    /* 0x110 */ Widget_00692918 *unk110;
+    /* 0x110 */ Widget_00692918 *sent_list;
     /* 0x114 */ u8 pad114[0x2A8 - 0x114];
-    /* 0x2A8 */ s32 unk2A8;
-    /* 0x2AC */ u8 unk2AC;
-    /* 0x2AD */ u8 unk2AD;
-    /* 0x2B0 */ s32 unk2B0;
-    /* 0x2B4 */ s32 unk2B4[16];
-    /* 0x2F4 */ char unk2F4[16][0x20];
+    /* 0x2A8 */ s32 sent_serial;
+    /* 0x2AC */ u8 sent_dirty;
+    /* 0x2AD */ u8 sent_waiting;
+    /* 0x2B0 */ s32 sent_count;
+    /* 0x2B4 */ s32 sent_ids[16];
+    /* 0x2F4 */ char sent_names[16][0x20];
     /* 0x4F4 */ u8 pad4F4[5];
     /* 0x4F9 */ u8 unk4F9;
     /* 0x4FA */ u8 pad4FA[0x745 - 0x4FA];
@@ -124,8 +124,8 @@ extern void func_L39_005958F8(char *, char *, s32);
 
 void func_L39_00692918(S_00692918 *menu) {
     char *names[16];
-    char bufs[16][0x50];
-    Net_00692918 *net = (Net_00692918 *)D_L39_0024D760->f38;
+    char font_names[16][0x50];
+    Net_00692918 *clan = (Net_00692918 *)D_L39_0024D760->f38;
     List_00692918 *list;
     /* Dead initialiser: count is set again from list->count below before anything reads it. Jump turns
      * the ?: into `count = 0; if (net->unk4E8 != 0) count = net->unk4F0;` (the load may trap, so no
@@ -142,89 +142,89 @@ void func_L39_00692918(S_00692918 *menu) {
      * `f32 sp = (f < 20.0f) ? f : 20.0f;`, a dead ?: initialiser whose branch and compare go after
      * reload), after rac2 src/pal/levels/06_notak/L06_00405FA8-hz.c. */
     /* FAKEMATCH: dead ?: initialiser of count (overwritten before any read); its test and load steer register choice and the sched2 block split of the prologue, then flow2 deletes them */
-    s32 count = (net->unk4E8 != 0) ? net->unk4F0 : 0;
-    s32 cur;
-    s32 sel;
+    s32 count = (clan->unk4E8 != 0) ? clan->unk4F0 : 0;
+    s32 selected_id;
+    s32 new_row;
     s32 i;
     s32 j;
-    s32 old;
-    s32 id;
+    s32 selected_row;
+    s32 serial;
 
-    if (menu->unk2AC == 1) {
-        if (net->unk4E4 != 0) {
+    if (menu->sent_dirty == 1) {
+        if (clan->unk4E4 != 0) {
             return;
         }
-        if (menu->unk2AD == 0 && menu->unk4F9 == 0 && menu->unk745 == 0) {
-            func_L39_006D2500(net, 0, 0);
-            menu->unk2AD = 1;
-            menu->unk2A8 = net->unk4EC;
-            menu->unk2AC = 0;
+        if (menu->sent_waiting == 0 && menu->unk4F9 == 0 && menu->unk745 == 0) {
+            func_L39_006D2500(clan, 0, 0);
+            menu->sent_waiting = 1;
+            menu->sent_serial = clan->unk4EC;
+            menu->sent_dirty = 0;
         }
     }
-    if (net->unk4E4 != 0) {
+    if (clan->unk4E4 != 0) {
         return;
     }
-    if (menu->unk2AD == 0) {
+    if (menu->sent_waiting == 0) {
         return;
     }
-    if (net->unk4EC == menu->unk2A8) {
+    if (clan->unk4EC == menu->sent_serial) {
         return;
     }
     list = 0;
-    if (net->unk4DC != 0 && net->unk4E0 >= 0) {
-        list = &net->lists[net->unk4E0];
+    if (clan->unk4DC != 0 && clan->unk4E0 >= 0) {
+        list = &clan->lists[clan->unk4E0];
     }
-    menu->unk2AD = 0;
-    if (menu->unk2AC == 1 && net->unk4E4 == 0) {
-        func_L39_006D2500(net, 0, 0);
-        id = net->unk4EC;
-        menu->unk2A8 = id;
-        menu->unk2AC = 0;
+    menu->sent_waiting = 0;
+    if (menu->sent_dirty == 1 && clan->unk4E4 == 0) {
+        func_L39_006D2500(clan, 0, 0);
+        serial = clan->unk4EC;
+        menu->sent_serial = serial;
+        menu->sent_dirty = 0;
     }
     if (list == 0) {
         return;
     }
-    id = net->unk4EC;
-    if (id == menu->unk2A8) {
+    serial = clan->unk4EC;
+    if (serial == menu->sent_serial) {
         return;
     }
-    cur = -1;
-    menu->unk2A8 = id;
+    selected_id = -1;
+    menu->sent_serial = serial;
     count = list->count;
-    menu->unk2B0 = 0;
-    sel = 0;
-    old = menu->unk110->vtbl->unk8C(menu->unk110);
-    if (old != -1) {
-        cur = menu->unk2B4[old];
+    menu->sent_count = 0;
+    new_row = 0;
+    selected_row = menu->sent_list->vtbl->unk8C(menu->sent_list);
+    if (selected_row != -1) {
+        selected_id = menu->sent_ids[selected_row];
     }
-    for (i = 0; i < count && menu->unk2B0 < 16; i++) {
+    for (i = 0; i < count && menu->sent_count < 16; i++) {
         Item_00692918 *item = list->items[i];
         char *name;
 
-        if (item->unk1C == net->unk0) {
-            menu->unk2B4[menu->unk2B0] = item->unk1C0;
-            name = func_L39_006D31B8(net, item->unk20, item->unk20);
-            func_001206F4(menu->unk2F4[menu->unk2B0], name + 0x20);
-            names[menu->unk2B0] = menu->unk2F4[menu->unk2B0];
-            if (cur == menu->unk2B4[menu->unk2B0]) {
-                sel = menu->unk2B0;
+        if (item->unk1C == clan->unk0) {
+            menu->sent_ids[menu->sent_count] = item->unk1C0;
+            name = func_L39_006D31B8(clan, item->unk20, item->unk20);
+            func_001206F4(menu->sent_names[menu->sent_count], name + 0x20);
+            names[menu->sent_count] = menu->sent_names[menu->sent_count];
+            if (selected_id == menu->sent_ids[menu->sent_count]) {
+                new_row = menu->sent_count;
             }
-            menu->unk2B0++;
+            menu->sent_count++;
         }
     }
-    for (j = 0; j < menu->unk2B0; j++) {
-        func_L39_005958F8(bufs[j], names[j], func_00120884(names[j]));
-        names[j] = bufs[j];
+    for (j = 0; j < menu->sent_count; j++) {
+        func_L39_005958F8(font_names[j], names[j], func_00120884(names[j]));
+        names[j] = font_names[j];
     }
-    menu->unk110->vtbl->unk6C(menu->unk110, menu->unk2B0, names);
-    menu->unk110->vtbl->unk88(menu->unk110, sel);
-    if (menu->unk2B0 > 0) {
-        if (menu->unk110->unk4 < 3) {
-            menu->unk110->vtbl->unk1C(menu->unk110, 3, 0);
+    menu->sent_list->vtbl->unk6C(menu->sent_list, menu->sent_count, names);
+    menu->sent_list->vtbl->unk88(menu->sent_list, new_row);
+    if (menu->sent_count > 0) {
+        if (menu->sent_list->unk4 < 3) {
+            menu->sent_list->vtbl->unk1C(menu->sent_list, 3, 0);
         }
     } else {
-        if (menu->unk110->unk4 >= 3) {
-            menu->unk110->vtbl->unk1C(menu->unk110, 2, 0);
+        if (menu->sent_list->unk4 >= 3) {
+            menu->sent_list->vtbl->unk1C(menu->sent_list, 2, 0);
         }
     }
 }
@@ -284,16 +284,16 @@ struct Widget_00692C38 {
 
 typedef struct {
     /* 0x000 */ u8 pad0[0x114];
-    /* 0x114 */ Widget_00692C38 *unk114;
+    /* 0x114 */ Widget_00692C38 *received_list;
     /* 0x118 */ u8 pad118[0x195];
     /* 0x2AD */ u8 unk2AD;
     /* 0x2AE */ u8 pad2AE[0x246];
-    /* 0x4F4 */ s32 unk4F4;
-    /* 0x4F8 */ u8 unk4F8;
-    /* 0x4F9 */ u8 unk4F9;
-    /* 0x4FC */ s32 unk4FC;
-    /* 0x500 */ s32 unk500[16];
-    /* 0x540 */ char unk540[16][0x20];
+    /* 0x4F4 */ s32 received_serial;
+    /* 0x4F8 */ u8 received_dirty;
+    /* 0x4F9 */ u8 received_waiting;
+    /* 0x4FC */ s32 received_count;
+    /* 0x500 */ s32 received_ids[16];
+    /* 0x540 */ char received_names[16][0x20];
     /* 0x740 */ u8 pad740[5];
     /* 0x745 */ u8 unk745;
 } S_00692C38;
@@ -306,84 +306,84 @@ extern void func_L39_005958F8(char *, char *, s32);
 
 void func_L39_00692C38(S_00692C38 *menu) {
     char *names[16];
-    char bufs[16][0x50];
-    Net_00692C38 *net = (Net_00692C38 *)D_L39_0024D760->f38;
+    char font_names[16][0x50];
+    Net_00692C38 *clan = (Net_00692C38 *)D_L39_0024D760->f38;
     List_00692C38 *list;
     s32 count;
-    s32 cur;
-    s32 sel;
+    s32 selected_id;
+    s32 new_row;
     s32 i;
     s32 j;
-    s32 old;
+    s32 selected_row;
 
-    if (menu->unk4F8 == 1) {
-        if (net->unk4E4 != 0) {
+    if (menu->received_dirty == 1) {
+        if (clan->unk4E4 != 0) {
             return;
         }
-        if (menu->unk2AD == 0 && menu->unk4F9 == 0 && menu->unk745 == 0) {
-            func_L39_006D2500(net, 0, 0);
-            menu->unk4F9 = 1;
-            menu->unk4F4 = net->unk4EC;
-            menu->unk4F8 = 0;
+        if (menu->unk2AD == 0 && menu->received_waiting == 0 && menu->unk745 == 0) {
+            func_L39_006D2500(clan, 0, 0);
+            menu->received_waiting = 1;
+            menu->received_serial = clan->unk4EC;
+            menu->received_dirty = 0;
         }
     }
-    if (net->unk4E4 != 0) {
+    if (clan->unk4E4 != 0) {
         return;
     }
-    if (menu->unk4F9 == 0) {
+    if (menu->received_waiting == 0) {
         return;
     }
-    if (net->unk4EC == menu->unk4F4) {
+    if (clan->unk4EC == menu->received_serial) {
         return;
     }
     list = 0;
-    if (net->unk4DC != 0 && net->unk4E0 >= 0) {
-        list = &net->lists[net->unk4E0];
+    if (clan->unk4DC != 0 && clan->unk4E0 >= 0) {
+        list = &clan->lists[clan->unk4E0];
     }
-    menu->unk4F9 = 0;
+    menu->received_waiting = 0;
     if (list == 0) {
         return;
     }
-    if (net->unk4EC == menu->unk4F4) {
+    if (clan->unk4EC == menu->received_serial) {
         return;
     }
-    cur = -1;
-    menu->unk4F4 = net->unk4EC;
+    selected_id = -1;
+    menu->received_serial = clan->unk4EC;
     count = list->count;
-    menu->unk4FC = 0;
-    sel = 0;
-    old = menu->unk114->vtbl->unk8C(menu->unk114);
-    if (old != -1) {
-        cur = menu->unk500[old];
+    menu->received_count = 0;
+    new_row = 0;
+    selected_row = menu->received_list->vtbl->unk8C(menu->received_list);
+    if (selected_row != -1) {
+        selected_id = menu->received_ids[selected_row];
     }
-    for (i = 0; i < count && menu->unk4FC < 16; i++) {
+    for (i = 0; i < count && menu->received_count < 16; i++) {
         Item_00692C38 *item = list->items[i];
         char *name;
 
-        if (item->unk20 == net->unk0) {
-            menu->unk500[menu->unk4FC] = item->unk1C0;
-            name = func_L39_006D31B8(net, item->unk1C, item->unk1C);
-            func_001206F4(menu->unk540[menu->unk4FC], name + 0x20);
-            names[menu->unk4FC] = menu->unk540[menu->unk4FC];
-            if (cur == menu->unk500[menu->unk4FC]) {
-                sel = menu->unk4FC;
+        if (item->unk20 == clan->unk0) {
+            menu->received_ids[menu->received_count] = item->unk1C0;
+            name = func_L39_006D31B8(clan, item->unk1C, item->unk1C);
+            func_001206F4(menu->received_names[menu->received_count], name + 0x20);
+            names[menu->received_count] = menu->received_names[menu->received_count];
+            if (selected_id == menu->received_ids[menu->received_count]) {
+                new_row = menu->received_count;
             }
-            menu->unk4FC++;
+            menu->received_count++;
         }
     }
-    for (j = 0; j < menu->unk4FC; j++) {
-        func_L39_005958F8(bufs[j], names[j], func_00120884(names[j]));
-        names[j] = bufs[j];
+    for (j = 0; j < menu->received_count; j++) {
+        func_L39_005958F8(font_names[j], names[j], func_00120884(names[j]));
+        names[j] = font_names[j];
     }
-    menu->unk114->vtbl->unk6C(menu->unk114, menu->unk4FC, names);
-    menu->unk114->vtbl->unk88(menu->unk114, sel);
-    if (menu->unk4FC > 0) {
-        if (menu->unk114->unk4 < 3) {
-            menu->unk114->vtbl->unk1C(menu->unk114, 3, 0);
+    menu->received_list->vtbl->unk6C(menu->received_list, menu->received_count, names);
+    menu->received_list->vtbl->unk88(menu->received_list, new_row);
+    if (menu->received_count > 0) {
+        if (menu->received_list->unk4 < 3) {
+            menu->received_list->vtbl->unk1C(menu->received_list, 3, 0);
         }
     } else {
-        if (menu->unk114->unk4 >= 3) {
-            menu->unk114->vtbl->unk1C(menu->unk114, 2, 0);
+        if (menu->received_list->unk4 >= 3) {
+            menu->received_list->vtbl->unk1C(menu->received_list, 2, 0);
         }
     }
 }
@@ -450,22 +450,22 @@ struct S_00692F20_list {
 
 typedef struct S_00692F20_self {
     char pad0[0x118];
-    S_00692F20_list *f118;
+    S_00692F20_list *accepted_list;
     char pad11C[0x191];
     u8 f2AD;
     char pad2AE[0x24B];
     u8 f4F9;
     char pad4FA[0x246];
-    s32 f740;
-    u8 f744;
-    u8 f745;
-    s32 f748;
-    s32 f74C[16];
-    char f78C[16][0xC8];
-    u8 f140C[16];
-    s32 f141C[16];
-    s32 f145C[16];
-    char f149C[16][0x20];
+    s32 accepted_serial;
+    u8 accepted_dirty;
+    u8 accepted_waiting;
+    s32 accepted_count;
+    s32 accepted_ids[16];
+    char accepted_names[16][0xC8];
+    u8 is_incoming[16];
+    s32 challenger_clan_ids[16];
+    s32 contact_ids[16];
+    char contact_names[16][0x20];
 } S_00692F20_self;
 
 extern void func_L39_006D2500(Net_00692C38 *, s32, s32);
@@ -477,84 +477,84 @@ extern void func_L39_005958F8(char *, char *, s32);
 void func_L39_00692F20(S_00692F20_self *menu)
 {
     char *names[16];
-    char bufs[16][0x50];
-    S_00692F20_mgr *m = (S_00692F20_mgr *)D_L39_0024D760->f38;
+    char font_names[16][0x50];
+    S_00692F20_mgr *clan = (S_00692F20_mgr *)D_L39_0024D760->f38;
     S_00692F20_entry *entry;
-    s32 sel;
-    s32 selIdx;
+    s32 selected_id;
+    s32 new_row;
     s32 i;
-    s32 r;
+    s32 selected_row;
     s32 j;
-    s32 id;
+    s32 serial;
 
-    if (menu->f744 == 1) {
-        if (m->f4E4) {
+    if (menu->accepted_dirty == 1) {
+        if (clan->f4E4) {
             return;
         }
-        if (!menu->f2AD && !menu->f4F9 && !menu->f745) {
-            func_L39_006D2500((Net_00692C38 *)m, 0, 1);
-            menu->f745 = 1;
-            id = m->f4EC;
-            menu->f744 = 0;
-            menu->f740 = id;
+        if (!menu->f2AD && !menu->f4F9 && !menu->accepted_waiting) {
+            func_L39_006D2500((Net_00692C38 *)clan, 0, 1);
+            menu->accepted_waiting = 1;
+            serial = clan->f4EC;
+            menu->accepted_dirty = 0;
+            menu->accepted_serial = serial;
         }
     }
-    if (m->f4E4 == 0 && menu->f745 != 0 && m->f4EC != menu->f740) {
+    if (clan->f4E4 == 0 && menu->accepted_waiting != 0 && clan->f4EC != menu->accepted_serial) {
         entry = 0;
-        if (m->f4DC && m->f4E0 >= 0) {
-            entry = &m->f4F4[m->f4E0];
+        if (clan->f4DC && clan->f4E0 >= 0) {
+            entry = &clan->f4F4[clan->f4E0];
         }
-        menu->f745 = 0;
-        if (entry && m->f4EC != menu->f740) {
-            menu->f740 = m->f4EC;
-            menu->f748 = entry->f4;
-            if (menu->f748 > 16) {
-                menu->f748 = 16;
+        menu->accepted_waiting = 0;
+        if (entry && clan->f4EC != menu->accepted_serial) {
+            menu->accepted_serial = clan->f4EC;
+            menu->accepted_count = entry->f4;
+            if (menu->accepted_count > 16) {
+                menu->accepted_count = 16;
             }
-            sel = -1;
-            selIdx = 0;
-            r = menu->f118->f60->f8C(menu->f118);
-            if (r != -1) {
-                sel = menu->f74C[r];
+            selected_id = -1;
+            new_row = 0;
+            selected_row = menu->accepted_list->f60->f8C(menu->accepted_list);
+            if (selected_row != -1) {
+                selected_id = menu->accepted_ids[selected_row];
             }
-            for (i = 0; i < menu->f748; i++) {
-                S_00692F20_item *p = entry->f8[i];
-                S_00692F20_info *info;
+            for (i = 0; i < menu->accepted_count; i++) {
+                S_00692F20_item *challenge = entry->f8[i];
+                S_00692F20_info *other_clan;
 
-                menu->f74C[i] = p->f1C0;
-                if (p->f20 == m->f0) {
-                    info = (S_00692F20_info *)func_L39_006D31B8((Net_00692C38 *)m, p->f1C, p->f1C);
-                    func_001206F4(menu->f78C[i], info->f20);
-                    menu->f140C[i] = 0;
-                    names[i] = menu->f78C[i];
-                    menu->f145C[i] = info->f40;
-                    func_001206F4(menu->f149C[i], info->f44);
+                menu->accepted_ids[i] = challenge->f1C0;
+                if (challenge->f20 == clan->f0) {
+                    other_clan = (S_00692F20_info *)func_L39_006D31B8((Net_00692C38 *)clan, challenge->f1C, challenge->f1C);
+                    func_001206F4(menu->accepted_names[i], other_clan->f20);
+                    menu->is_incoming[i] = 0;
+                    names[i] = menu->accepted_names[i];
+                    menu->contact_ids[i] = other_clan->f40;
+                    func_001206F4(menu->contact_names[i], other_clan->f44);
                 } else {
-                    info = (S_00692F20_info *)func_L39_006D31B8((Net_00692C38 *)m, p->f20, p->f20);
-                    func_001206F4(menu->f78C[i], info->f20);
-                    names[i] = menu->f78C[i];
-                    menu->f140C[i] = 1;
-                    menu->f141C[i] = p->f20;
-                    menu->f145C[i] = info->f40;
-                    func_001206F4(menu->f149C[i], info->f44);
+                    other_clan = (S_00692F20_info *)func_L39_006D31B8((Net_00692C38 *)clan, challenge->f20, challenge->f20);
+                    func_001206F4(menu->accepted_names[i], other_clan->f20);
+                    names[i] = menu->accepted_names[i];
+                    menu->is_incoming[i] = 1;
+                    menu->challenger_clan_ids[i] = challenge->f20;
+                    menu->contact_ids[i] = other_clan->f40;
+                    func_001206F4(menu->contact_names[i], other_clan->f44);
                 }
-                if (sel == menu->f74C[i]) {
-                    selIdx = i;
+                if (selected_id == menu->accepted_ids[i]) {
+                    new_row = i;
                 }
             }
-            for (j = 0; j < menu->f748; j++) {
-                func_L39_005958F8(bufs[j], names[j], func_00120884(names[j]));
-                names[j] = bufs[j];
+            for (j = 0; j < menu->accepted_count; j++) {
+                func_L39_005958F8(font_names[j], names[j], func_00120884(names[j]));
+                names[j] = font_names[j];
             }
-            menu->f118->f60->f6C(menu->f118, menu->f748, names);
-            menu->f118->f60->f88(menu->f118, selIdx);
-            if (menu->f748 > 0) {
-                if (menu->f118->f4 < 3) {
-                    menu->f118->f60->f1C(menu->f118, 3, 0);
+            menu->accepted_list->f60->f6C(menu->accepted_list, menu->accepted_count, names);
+            menu->accepted_list->f60->f88(menu->accepted_list, new_row);
+            if (menu->accepted_count > 0) {
+                if (menu->accepted_list->f4 < 3) {
+                    menu->accepted_list->f60->f1C(menu->accepted_list, 3, 0);
                 }
             } else {
-                if (menu->f118->f4 >= 3) {
-                    menu->f118->f60->f1C(menu->f118, 2, 0);
+                if (menu->accepted_list->f4 >= 3) {
+                    menu->accepted_list->f60->f1C(menu->accepted_list, 2, 0);
                 }
             }
         }

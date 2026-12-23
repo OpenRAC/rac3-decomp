@@ -37,10 +37,10 @@ typedef struct {
     s16 h23D0;
     s16 h23D2;
     u8 pad23D4[0x1EC];
-    u8 * f25C0;
-    s32 f25C4;
+    u8 * moby;
+    s32 state;
     u8 pad25C8[0x1C];
-    u8 b25E4;
+    u8 body;
     u8 b25E5;
     u8 pad25E6[0x1];
     u8 b25E7;
@@ -109,64 +109,67 @@ extern void func_L01_004436F4(void *);
 extern void func_L02_004B8AE0(void);
 extern void func_L01_004E48C8(void);
 
+/* Florana's per-frame hero update: movement, floor material, ledge and target searches, state
+   transitions, camera and effects. When the body byte is nonzero it runs the shorter other-body
+   update instead. */
 void func_L02_004B8000(void) {
-    s32 flag;
-    s32 near;
-    vu0_v4 v, u, w;
+    s32 run_search;
+    s32 in_search_area;
+    vu0_v4 point, probe_top, probe_bottom;
 
     D_001A4BE0.h23D2 = 0;
     D_001A4BE0.h23D0 = 0;
-    if (D_001A4BE0.b25E4 != 0) {
+    if (D_001A4BE0.body != 0) {
         func_L02_004B7370();
         func_L01_004E1F00(0);
-        if (D_001A4BE0.b25E4 == 5) func_L01_004E1638();
+        if (D_001A4BE0.body == 5) func_L01_004E1638();
         return;
     }
-    flag = 0;
+    run_search = 0;
     func_L01_0050FF00();
     func_L01_004EE4E0();
     func_L02_004BDA00();
     func_L02_004BDFD8(&D_001A4BE0.v80, D_001A4BE0.v90, &D_001A4BE0.v500);
     func_L01_004E90C8();
     if (D_001A4BE0.f338 == 0.0f || 2.0f < D_001A4BE0.f308 - D_001A4BE0.f338 || D_001A4BE0.b147D ||
-        D_001A4BE0.b1476 || D_001A4BE0.b147E || D_001A4BE0.b1477 || D_001A4BE0.b1478) flag = 1;
+        D_001A4BE0.b1476 || D_001A4BE0.b147E || D_001A4BE0.b1477 || D_001A4BE0.b1478) run_search = 1;
     if (func_L01_004606E8(0x20, 0x11, 0, 0) != 0) {
         if (0.7f < D_001A4BE0.f33C && 0.10000001f < D_001A4BE0.f178) {
-            func_0038CE20(&v, &D_001A4BE0.v110, 20.0f);
-            v.z = 0.0f;
-            vec_add_ba(&v, &v, &D_001A4BE0.v80);
-            u = v;
-            w = v;
-            u.z += 1.0f;
-            w.z -= 1.5f;
-            if (func_003D3CB0(&u, &w, 2, 0, 0) == 0) flag = 1;
+            func_0038CE20(&point, &D_001A4BE0.v110, 20.0f);
+            point.z = 0.0f;
+            vec_add_ba(&point, &point, &D_001A4BE0.v80);
+            probe_top = point;
+            probe_bottom = point;
+            probe_top.z += 1.0f;
+            probe_bottom.z -= 1.5f;
+            if (func_003D3CB0(&probe_top, &probe_bottom, 2, 0, 0) == 0) run_search = 1;
         }
     }
-    if (D_L02_001D673C != 0) flag = 0;
+    if (D_L02_001D673C != 0) run_search = 0;
     if (func_L01_004606E8(0x20, 4, 0, 0) != 0) {
         if (D_001A4BE0.f1228 == 0xB) goto force;
-        near = D_001D545C == 5;
+        in_search_area = D_001D545C == 5;
         if (D_001D545C == 0x11) {
-            *(u128_t *)&v = 0;
-            v.x = 424.5f;
-            v.y = 455.7f;
-            v.z = 120.27f;
-            if (func_0038CF38(&D_001A4BE0.v80, &v) < 11.5f) {
-                if (func_0038DBA0(D_001A4BE0.f98, func_0038D160(v.x - D_001A4BE0.v80.x, v.y - D_001A4BE0.v80.y)) < 30.0f) near = 1;
+            *(u128_t *)&point = 0;
+            point.x = 424.5f;
+            point.y = 455.7f;
+            point.z = 120.27f;
+            if (func_0038CF38(&D_001A4BE0.v80, &point) < 11.5f) {
+                if (func_0038DBA0(D_001A4BE0.f98, func_0038D160(point.x - D_001A4BE0.v80.x, point.y - D_001A4BE0.v80.y)) < 30.0f) in_search_area = 1;
             }
         }
-        if (near) {
+        if (in_search_area) {
             func_L01_004FFF58();
-            if (D_001A4BE0.fAC4 != 0) flag = 1;
+            if (D_001A4BE0.fAC4 != 0) run_search = 1;
         }
     }
-    if (D_001A4BE0.f1228 == 0xB || flag != 0) {
+    if (D_001A4BE0.f1228 == 0xB || run_search != 0) {
 force:
         func_L01_004FF780();
         func_L01_004FFA10();
         func_L01_004FFD00();
         func_L01_004FFF58();
-        if ((D_001A4BE0.fA28 != 0 || D_001A4BE0.hA5E != 0 || D_001A4BE0.fAC4 != 0) && flag != 0 &&
+        if ((D_001A4BE0.fA28 != 0 || D_001A4BE0.hA5E != 0 || D_001A4BE0.fAC4 != 0) && run_search != 0 &&
             D_001A4BE0.b25E8 == 0 && D_001A4BE0.b25F0 == 0 && D_00142CAB[0] != 0) {
             D_001A4BE0.b25E7 = 1;
         }
@@ -178,9 +181,9 @@ force:
         func_L01_004E1F00(0);
         return;
     }
-    func_L01_005129A8(D_001A4BE0.f25C0);
+    func_L01_005129A8(D_001A4BE0.moby);
     func_L01_004E9450();
-    if (D_001A4BE0.b25E4 != 0) {
+    if (D_001A4BE0.body != 0) {
         func_L01_004E1F00(0);
         return;
     }
@@ -214,8 +217,8 @@ force:
     func_L01_005138F8();
     func_L01_004E1218();
     func_L01_00512E68();
-    if (D_001A4BE0.f25C4 != 0x31 || func_L01_004E26A0() != 0) func_L01_00430118(&D_001A4BE0.v80);
-    func_L01_004436F4(D_001A4BE0.f25C0);
+    if (D_001A4BE0.state != 0x31 || func_L01_004E26A0() != 0) func_L01_00430118(&D_001A4BE0.v80);
+    func_L01_004436F4(D_001A4BE0.moby);
     func_L02_004B8AE0();
     func_L01_004E48C8();
     if (func_L01_00513EF0() != 0 && D_001A4BE0.f280C != 4 && D_001A4BE0.f280C != 0x51) D_001A4BE0.f280C = 0x20;

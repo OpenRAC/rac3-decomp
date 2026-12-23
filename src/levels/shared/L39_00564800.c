@@ -15,12 +15,15 @@ extern void func_0038CE90(void *, void *, void *);
 extern void func_003D2DA0(void *, void *, s32);
 extern f32 func_0038CEA8(void *);
 
-void func_L39_00564800(void *pts_, s32 n, s32 texA, s32 texB, s32 colA, s32 colAmask,
-                       s32 colBmix, s32 colB, s32 start, s32 end, s32 count,
+/* Draws a ribbon along a ring buffer of n points from index start to end in two camera-facing
+   layers, fading colors along its length. The second layer has half-width halfw and overlaps
+   each segment by the fraction ext. */
+void func_L39_00564800(void *points, s32 n, s32 texture_a, s32 texture_b, s32 color_a, s32 colAmask,
+                       s32 colBmix, s32 color_b, s32 start, s32 end, s32 count,
                        f32 width, f32 halfw, f32 ext) {
     extern void func_003D93B0(void *, s32, s32, s32);
     extern s32 func_0038DBD8(s32, s32, f32);
-    vu0_v4 *pts = pts_;
+    vu0_v4 *pts = points;
     P_00564800 q1;
     P_00564800 q2;
     vu0_v4 S;
@@ -44,7 +47,7 @@ void func_L39_00564800(void *pts_, s32 n, s32 texA, s32 texB, s32 colA, s32 colA
     f32 len0;
     f32 len1;
 
-    func_003D93B0(&q1, texA, 1, 0x80);
+    func_003D93B0(&q1, texture_a, 1, 0x80);
     q1.col[3] = colAmask;
     q1.col[2] = colAmask;
     q1.col[1] = colAmask;
@@ -57,11 +60,11 @@ void func_L39_00564800(void *pts_, s32 n, s32 texA, s32 texB, s32 colA, s32 colA
     q1.uv[5] = 0.0f;
     q1.uv[6] = 1.0f;
     q1.uv[7] = 1.0f;
-    func_003D93B0(&q2, texB, 1, 0x80);
-    q2.col[3] = colB;
-    q2.col[2] = colB;
-    q2.col[1] = colB;
-    q2.col[0] = colB;
+    func_003D93B0(&q2, texture_b, 1, 0x80);
+    q2.col[3] = color_b;
+    q2.col[2] = color_b;
+    q2.col[1] = color_b;
+    q2.col[0] = color_b;
     q2.uv[0] = 0.0f;
     q2.uv[1] = 0.0f;
     q2.uv[2] = 0.0f;
@@ -90,7 +93,7 @@ void func_L39_00564800(void *pts_, s32 n, s32 texA, s32 texB, s32 colA, s32 colA
         func_0038CF68(&S, &S, width);
         vec_add_ba(&q1.v[2], &pts[j], &S);
         vec_sub_ab(&q1.v[3], &pts[j], &S);
-        col = func_0038DBD8(colAmask, colA, t);
+        col = func_0038DBD8(colAmask, color_a, t);
         t += step;
         q1.col[3] = col;
         q1.col[2] = col;
@@ -138,7 +141,7 @@ void func_L39_00564800(void *pts_, s32 n, s32 texA, s32 texB, s32 colA, s32 colA
         vec_sub_ab(&q2.v[1], &A, &W);
         vec_add_ba(&q2.v[2], &B, &W);
         vec_sub_ab(&q2.v[3], &B, &W);
-        col = func_0038DBD8(colB, colBmix, t);
+        col = func_0038DBD8(color_b, colBmix, t);
         t += step;
         q2.col[3] = col;
         q2.col[2] = col;

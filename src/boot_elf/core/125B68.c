@@ -98,15 +98,16 @@ int func_00124920(void);
 int func_00124970(void);
 extern s32 func_00125A70_00125B68();
 
-s32 func_00125B68(s32 a0, s32 a1, s32 a2, s32 a3) {
-    s32 di;
-    s32 r;
+/* Sets a counter's alarm handler with interrupts disabled and returns the result. */
+s32 func_00125B68(s32 id, s32 time, s32 handler, s32 arg) {
+    s32 interrupts_were_enabled;
+    s32 result;
 
-    di = func_00124920();
-    r = func_00125A70_00125B68(a0, a1, a2, a3);
-    if (di) {
+    interrupts_were_enabled = func_00124920();
+    result = func_00125A70_00125B68(id, time, handler, arg);
+    if (interrupts_were_enabled) {
         func_00124970();
     }
-    return r;
+    return result;
 }
 /* localdecomp:end func_00125B68 */

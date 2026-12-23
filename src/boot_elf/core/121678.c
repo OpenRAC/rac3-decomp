@@ -123,9 +123,11 @@ extern s32 func_00120010();
 
 /* localdecomp:start func_00121678 */
 extern void func_001205B8(s32);
-s32 func_00121678(s32 a, s32 b, s32 c) {
-    if (c != 0) {
-        func_001205B8(c);
+/* Character output callback for the formatter: sends c through func_001205B8 (the DECI2 putchar)
+   unless it is 0. Always returns 1; the first two arguments are unused. */
+s32 func_00121678(s32 cursor, s32 remaining, s32 ch) {
+    if (ch != 0) {
+        func_001205B8(ch);
     }
     return 1;
 }
@@ -133,9 +135,11 @@ s32 func_00121678(s32 a, s32 b, s32 c) {
 
 /* localdecomp:start func_001216A0 */
 extern void func_00120668(s32);
-s32 func_001216A0(s32 a, s32 b, s32 c) {
-    if (c != 0) {
-        func_00120668(c);
+/* Character output callback for the formatter: sends c through func_00120668 (the serial
+   putchar) unless it is 0. Always returns 1; the first two arguments are unused. */
+s32 func_001216A0(s32 cursor, s32 remaining, s32 ch) {
+    if (ch != 0) {
+        func_00120668(ch);
     }
     return 1;
 }
@@ -143,14 +147,17 @@ s32 func_001216A0(s32 a, s32 b, s32 c) {
 
 /* localdecomp:start func_001216C8 */
 typedef char *va_list_1216C8;
-s32 func_001216C8(Out_00120730 out, s32 ctx, s32 *p, char *fmt, ...) {
+/* Runs the formatter with the trailing arguments, sending characters to out with context ctx and
+   a limit of *remaining. Subtracts the number of characters produced from *remaining and returns
+   that number. */
+s32 func_001216C8(Out_00120730 out, s32 ctx, s32 *remaining, char *fmt, ...) {
     extern s32 func_00120908();
     va_list_1216C8 ap;
-    s32 n;
+    s32 written;
     ap = (char *)__builtin_next_arg(fmt)
          - (__builtin_args_info(2) >= 8 ? 0 : (8 - __builtin_args_info(2)) * 8);
-    n = func_00120908(out, ctx, *p, fmt, ap);
-    *p -= n;
-    return n;
+    written = func_00120908(out, ctx, *remaining, fmt, ap);
+    *remaining -= written;
+    return written;
 }
 /* localdecomp:end func_001216C8 */

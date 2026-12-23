@@ -34,8 +34,8 @@ extern void func_L39_00688460(void *menu, f32 f1, f32 f2, f32 f3, f32 f4, f32 f5
 
 void func_L39_0068D1F0(void *menu)
 {
-    s32 v[4];
-    func_L39_00688460(menu, D_001DC46C_sda, D_001DC470_sda, D_001DC474_sda, D_001DC478_sda, D_001DC47C_sda, v, v, v, v, v);
+    s32 element_args[4];
+    func_L39_00688460(menu, D_001DC46C_sda, D_001DC470_sda, D_001DC474_sda, D_001DC478_sda, D_001DC47C_sda, element_args, element_args, element_args, element_args, element_args);
 }
 /* localdecomp:end func_L39_0068D1F0 */
 
@@ -79,48 +79,48 @@ struct S_0068D230_obj {
 
 typedef struct {
     u8 pad000[0x110];
-    S_0068D230_obj *objs[6];
+    S_0068D230_obj *rows[6];
     u8 pad128[0x180];
     s32 mode;
-    s32 v2AC;
+    s32 time_limit;
     u8 v2B0;
     u8 pad2B1[3];
-    s32 v2B4;
+    s32 score_limit;
     s32 v2B8;
-    s32 v2BC;
+    s32 capture_limit;
     s32 v2C0;
 } S_0068D230;
 
 void func_L39_0068D230(S_0068D230 *screen)
 {
-    u8 text[64];
-    S_0068D230_obj **row;
+    u8 line_text[64];
+    S_0068D230_obj **widget_ptr;
     s32 i;
 
     func_L39_0067F100(0x320000);
     func_L39_0068AAB8(screen);
-    row = screen->objs;
+    widget_ptr = screen->rows;
     for (i = 5; i >= 0; i--) {
-        (*row)->vt->f40(*row, 1);
-        (*row)->vt->f4C(*row, 0x40, 1);
-        (*row)->vt->f1C(*row, 1, 0);
-        (*row)->vt->f48(*row, 3, 3);
-        row++;
+        (*widget_ptr)->vt->f40(*widget_ptr, 1);
+        (*widget_ptr)->vt->f4C(*widget_ptr, 0x40, 1);
+        (*widget_ptr)->vt->f1C(*widget_ptr, 1, 0);
+        (*widget_ptr)->vt->f48(*widget_ptr, 3, 3);
+        widget_ptr++;
     }
 
     if (screen->mode == 1) {
-        if (screen->v2BC == 0) {
-            screen->objs[4]->vt->fB8(screen->objs[4], func_00381FF0(0x166C));
-        } else if (screen->v2BC == 1) {
-            screen->objs[4]->vt->fB8(screen->objs[4], func_00381FF0(0x166E));
+        if (screen->capture_limit == 0) {
+            screen->rows[4]->vt->fB8(screen->rows[4], func_00381FF0(0x166C));
+        } else if (screen->capture_limit == 1) {
+            screen->rows[4]->vt->fB8(screen->rows[4], func_00381FF0(0x166E));
         } else {
-            func_00120048(text, (u8 *)func_00381FF0(0x166D), screen->v2BC);
-            screen->objs[4]->vt->fB8(screen->objs[4], (s32)text);
+            func_00120048(line_text, (u8 *)func_00381FF0(0x166D), screen->capture_limit);
+            screen->rows[4]->vt->fB8(screen->rows[4], (s32)line_text);
         }
         if (screen->v2C0 == 0) {
-            screen->objs[5]->vt->fB8(screen->objs[5], func_00381FF0(0x1670));
+            screen->rows[5]->vt->fB8(screen->rows[5], func_00381FF0(0x1670));
         } else {
-            screen->objs[5]->vt->fB8(screen->objs[5], func_00381FF0(0x166F));
+            screen->rows[5]->vt->fB8(screen->rows[5], func_00381FF0(0x166F));
         }
         func_L39_0068A4A8(screen, 0, 5, 0x332299DE, D_001DC480_sda,
                           D_001DC484_sda + (D_001DC48C_sda - D_001DC490_sda) * -3.0f * 0.125f,
@@ -128,11 +128,11 @@ void func_L39_0068D230(S_0068D230 *screen)
                               - (D_001DC484_sda + (D_001DC48C_sda - D_001DC490_sda) * -3.0f * 0.125f),
                           D_001DC488_sda - D_001DC490_sda);
     } else if (screen->mode == 0) {
-        screen->objs[4]->vt->f1C(screen->objs[4], 0, 0);
+        screen->rows[4]->vt->f1C(screen->rows[4], 0, 0);
         if (screen->v2C0 == 0) {
-            screen->objs[5]->vt->fB8(screen->objs[5], func_00381FF0(0x185A));
+            screen->rows[5]->vt->fB8(screen->rows[5], func_00381FF0(0x185A));
         } else {
-            screen->objs[5]->vt->fB8(screen->objs[5], func_00381FF0(0x185B));
+            screen->rows[5]->vt->fB8(screen->rows[5], func_00381FF0(0x185B));
         }
         func_L39_0068A4A8(screen, 0, 3, 0x332299DE, D_001DC480_sda,
                           D_001DC484_sda + (D_001DC48C_sda - D_001DC490_sda) * -3.0f * 0.125f,
@@ -140,8 +140,8 @@ void func_L39_0068D230(S_0068D230 *screen)
                               - (D_001DC484_sda + (D_001DC48C_sda - D_001DC490_sda) * -3.0f * 0.125f),
                           D_001DC488_sda - D_001DC490_sda);
     } else {
-        screen->objs[4]->vt->f1C(screen->objs[4], 0, 0);
-        screen->objs[5]->vt->f1C(screen->objs[5], 0, 0);
+        screen->rows[4]->vt->f1C(screen->rows[4], 0, 0);
+        screen->rows[5]->vt->f1C(screen->rows[5], 0, 0);
         func_L39_0068A4A8(screen, 0, 3, 0x332299DE, D_001DC480_sda,
                           D_001DC484_sda + (D_001DC48C_sda - D_001DC490_sda) * -3.0f * 0.125f,
                           D_001DC484_sda + (D_001DC48C_sda - D_001DC490_sda) * -2.0f * 0.125f
@@ -149,27 +149,27 @@ void func_L39_0068D230(S_0068D230 *screen)
                           D_001DC488_sda - D_001DC490_sda);
     }
 
-    if (screen->v2AC == 0) {
-        screen->objs[0]->vt->fB8(screen->objs[0], func_00381FF0(0x1672));
+    if (screen->time_limit == 0) {
+        screen->rows[0]->vt->fB8(screen->rows[0], func_00381FF0(0x1672));
     } else {
-        func_00120048(text, (u8 *)func_00381FF0(0x1671), screen->v2AC);
-        screen->objs[0]->vt->fB8(screen->objs[0], (s32)text);
+        func_00120048(line_text, (u8 *)func_00381FF0(0x1671), screen->time_limit);
+        screen->rows[0]->vt->fB8(screen->rows[0], (s32)line_text);
     }
-    if (screen->v2B4 == 0) {
-        screen->objs[1]->vt->fB8(screen->objs[1], func_00381FF0(0x168C));
+    if (screen->score_limit == 0) {
+        screen->rows[1]->vt->fB8(screen->rows[1], func_00381FF0(0x168C));
     } else {
-        func_00120048(text, (u8 *)func_00381FF0(0x168D), screen->v2B4);
-        screen->objs[1]->vt->fB8(screen->objs[1], (s32)text);
+        func_00120048(line_text, (u8 *)func_00381FF0(0x168D), screen->score_limit);
+        screen->rows[1]->vt->fB8(screen->rows[1], (s32)line_text);
     }
     if (screen->v2B0 != 0) {
-        screen->objs[2]->vt->fB8(screen->objs[2], func_00381FF0(0x1673));
+        screen->rows[2]->vt->fB8(screen->rows[2], func_00381FF0(0x1673));
     } else {
-        screen->objs[2]->vt->fB8(screen->objs[2], func_00381FF0(0x1674));
+        screen->rows[2]->vt->fB8(screen->rows[2], func_00381FF0(0x1674));
     }
     if (screen->v2B8 != 0) {
-        screen->objs[3]->vt->fB8(screen->objs[3], func_00381FF0(0x192E));
+        screen->rows[3]->vt->fB8(screen->rows[3], func_00381FF0(0x192E));
     } else {
-        screen->objs[3]->vt->fB8(screen->objs[3], func_00381FF0(0x192D));
+        screen->rows[3]->vt->fB8(screen->rows[3], func_00381FF0(0x192D));
     }
 }
 /* localdecomp:end func_L39_0068D230 */

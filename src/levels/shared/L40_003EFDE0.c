@@ -131,18 +131,18 @@ extern void func_L40_003F1688(void *);
  * @param self the bot moby.
  */
 void func_L40_003EFDE0(Moby *self) {
-    u8 *pvar;
-    u8 *m;
+    u8 *pvars;
+    u8 *damage_record;
     void *uid;
-    S90_003EFDE0 *unit;
+    S90_003EFDE0 *guber;
     u8 state;
     s32 k;
-    s32 old;
-    f32 ang;
-    f32 z;
-    f32 step;
-    Vec4 save;
-    Vec4 *pos;
+    s32 saved_flags;
+    f32 yaw;
+    f32 bot_z;
+    f32 fall_step;
+    Vec4 old_pos;
+    Vec4 *bot_pos;
     Vec4 a;
     Vec4 b;
     Vec4 c;
@@ -151,13 +151,13 @@ void func_L40_003EFDE0(Moby *self) {
     if (self == 0) {
         return;
     }
-    pvar = self->pVar;
-    unit = ((SM_003EFDE0 *)self)->p90;
-    uid = unit->x;
-    unit->f18 = *(s32 *)(pvar + 0x2C0);
+    pvars = self->pVar;
+    guber = ((SM_003EFDE0 *)self)->p90;
+    uid = guber->x;
+    guber->f18 = *(s32 *)(pvars + 0x2C0);
     ((SM_003EFDE0 *)self)->scale = ((SM_003EFDE0 *)self)->cls->scale * D_L40_00246E18;
 
-    if (pvar[0x3E] == 2) {
+    if (pvars[0x3E] == 2) {
         func_L40_003F1568(self);
         func_L39_0066C470(uid);
         func_L40_0053F6E0(self);
@@ -167,9 +167,9 @@ void func_L40_003EFDE0(Moby *self) {
         func_L39_005F2FF8(self, 1);
         return;
     }
-    if (*(s32 *)(pvar + 0x264) == 0x539) {
+    if (*(s32 *)(pvars + 0x264) == 0x539) {
         func_L40_003F1858(self);
-        if (*(s32 *)(pvar + 0x2FC) == 1) {
+        if (*(s32 *)(pvars + 0x2FC) == 1) {
             func_L40_003F1568(self);
             func_L40_0053F6E0(self);
             func_L01_004450F0(self, 0x25, -1);
@@ -185,7 +185,7 @@ void func_L40_003EFDE0(Moby *self) {
     if (self->field_20 == 0xFD || self->field_20 == 0xFE || self->field_20 == 0x25) {
         return;
     }
-    func_L40_003EDA10((u8 *)self, pvar);
+    func_L40_003EDA10((u8 *)self, pvars);
     {
         f32 px = self->pos.x;
         if (!(px < 0.0f || self->pos.y < 0.0f)) {
@@ -194,9 +194,9 @@ void func_L40_003EFDE0(Moby *self) {
             state = 0;
         }
     }
-    func_L40_003ED980((u8 *)self, *(s32 *)(pvar + 0x2C0));
+    func_L40_003ED980((u8 *)self, *(s32 *)(pvars + 0x2C0));
     state = self->field_20;
-    save = self->pos;
+    old_pos = self->pos;
     k = 0x50;
     *(u16 *)((u8 *)self + 0x32) = k;
     *((u8 *)self + 0x30) = k;
@@ -206,31 +206,31 @@ void func_L40_003EFDE0(Moby *self) {
         if (func_L01_004561B8(self) != 0) {
             func_L40_003F1660((u8 *)self, 6, 0, 8);
         }
-        if (*(s16 *)(pvar + 0x234) == 1) {
-            func_L01_00448728((u8 *)self + 0xF8, func_0038D160(*(f32 *)(pvar + 0x220) - self->pos.x, *(f32 *)(pvar + 0x224) - self->pos.y), pvar + 0x274, 0.010053097f, 0.00083775813f, 0.50265485f, 0);
+        if (*(s16 *)(pvars + 0x234) == 1) {
+            func_L01_00448728((u8 *)self + 0xF8, func_0038D160(*(f32 *)(pvars + 0x220) - self->pos.x, *(f32 *)(pvars + 0x224) - self->pos.y), pvars + 0x274, 0.010053097f, 0.00083775813f, 0.50265485f, 0);
             if (func_L01_0044E1B8(self, D_L40_00246E0C) != 0) {
-                if (*(s32 *)(pvar + 0x264) != 0x539) {
-                    s32 s;
+                if (*(s32 *)(pvars + 0x264) != 0x539) {
+                    s32 team;
                     s32 k0;
                     s32 k1;
                     func_003C2F58(self, D_L40_00246D8C, &a);
-                    c = *(Vec4 *)(pvar + 0x220);
-                    if (*(s32 *)(pvar + 0x230) != 0) {
-                        m = func_00382348(*(s32 *)(pvar + 0x230));
-                        if (m != 0) {
-                            func_0038CF68(&d, &D_L40_00242960, *(f32 *)(m + 0x10));
+                    c = *(Vec4 *)(pvars + 0x220);
+                    if (*(s32 *)(pvars + 0x230) != 0) {
+                        damage_record = func_00382348(*(s32 *)(pvars + 0x230));
+                        if (damage_record != 0) {
+                            func_0038CF68(&d, &D_L40_00242960, *(f32 *)(damage_record + 0x10));
                             vec_add_ab(&c, &c, &d);
                         }
                     }
                     vec_sub_ab(&b, &c, &a);
                     func_0038CF68(&b, &b, 1.2f);
-                    s = *(s32 *)(pvar + 0x2C0);
+                    team = *(s32 *)(pvars + 0x2C0);
                     k0 = D_L40_00246E24;
                     k1 = D_L40_00246E30;
-                    if (s == 0) {
+                    if (team == 0) {
                         k0 = D_L40_00246E28;
                         k1 = D_L40_00246E34;
-                    } else if (s == 1) {
+                    } else if (team == 1) {
                         k0 = D_L40_00246E2C;
                         k1 = D_L40_00246E38;
                     }
@@ -238,9 +238,9 @@ void func_L40_003EFDE0(Moby *self) {
                 }
                 func_L01_004450F0(self, 0xD, -1);
             }
-            if (pvar[0x33D] == 1 && *(s32 *)(pvar + 0x2B8) != -1) {
-                S_003EFDE0 *path = D_L40_0028FD80[*(s32 *)(pvar + 0x2B8)];
-                if (!(0.2f < func_0038CF38(&self->pos, &path->pts[*(s32 *)(pvar + 0x280)]))) {
+            if (pvars[0x33D] == 1 && *(s32 *)(pvars + 0x2B8) != -1) {
+                S_003EFDE0 *path = D_L40_0028FD80[*(s32 *)(pvars + 0x2B8)];
+                if (!(0.2f < func_0038CF38(&self->pos, &path->pts[*(s32 *)(pvars + 0x280)]))) {
                     if (*((u8 *)self + 0x43) != 6) {
                         func_003C3A10((u8 *)self, 6, 0, 8);
                     }
@@ -252,18 +252,18 @@ void func_L40_003EFDE0(Moby *self) {
         if (*(u16 *)((u8 *)self + 0x96) >= 0x33) {
             func_L01_004450F0(self, 0xD, -1);
         }
-        if (*(s32 *)(pvar + 0x354) == 1) {
-            s32 old = *(s32 *)(pvar + 0xA8);
-            *(s32 *)(pvar + 0xA8) = old | 0x10;
-            func_L40_003EEC40((u8 *)self, pvar + 0x2E0, *(f32 *)(pvar + 0x350));
-            *(s32 *)(pvar + 0xA8) = old;
+        if (*(s32 *)(pvars + 0x354) == 1) {
+            s32 saved_flags = *(s32 *)(pvars + 0xA8);
+            *(s32 *)(pvars + 0xA8) = saved_flags | 0x10;
+            func_L40_003EEC40((u8 *)self, pvars + 0x2E0, *(f32 *)(pvars + 0x350));
+            *(s32 *)(pvars + 0xA8) = saved_flags;
             func_L40_003F1958(self);
         }
         func_L01_0045A9F0(self);
         break;
     case 13:
         if (func_L01_004561B8(self) != 0) {
-            if (*(s16 *)(pvar + 0x234) == 1) {
+            if (*(s16 *)(pvars + 0x234) == 1) {
                 func_003C3A10((u8 *)self, 7, 0, 0x11);
             } else {
                 func_003C3A10((u8 *)self, 0, 0, 8);
@@ -278,19 +278,19 @@ void func_L40_003EFDE0(Moby *self) {
         if (*(u16 *)((u8 *)self + 0x96) >= 0x3F) {
             func_L01_004450F0(self, 0xC, -1);
         }
-        if (pvar[0x33D] == 1 && *(s32 *)(pvar + 0x2B8) != -1) {
-            S_003EFDE0 *path = D_L40_0028FD80[*(s32 *)(pvar + 0x2B8)];
-            if (!(0.2f < func_0038CF38(&self->pos, &path->pts[*(s32 *)(pvar + 0x280)]))) {
+        if (pvars[0x33D] == 1 && *(s32 *)(pvars + 0x2B8) != -1) {
+            S_003EFDE0 *path = D_L40_0028FD80[*(s32 *)(pvars + 0x2B8)];
+            if (!(0.2f < func_0038CF38(&self->pos, &path->pts[*(s32 *)(pvars + 0x280)]))) {
                 if (*((u8 *)self + 0x43) != 6) {
                     func_003C3A10((u8 *)self, 6, 0, 8);
                 }
             }
         }
-        if (*(s32 *)(pvar + 0x354) == 1) {
-            s32 old = *(s32 *)(pvar + 0xA8);
-            *(s32 *)(pvar + 0xA8) = old | 0x10;
-            func_L40_003EEC40((u8 *)self, pvar + 0x2E0, *(f32 *)(pvar + 0x350));
-            *(s32 *)(pvar + 0xA8) = old;
+        if (*(s32 *)(pvars + 0x354) == 1) {
+            s32 saved_flags = *(s32 *)(pvars + 0xA8);
+            *(s32 *)(pvars + 0xA8) = saved_flags | 0x10;
+            func_L40_003EEC40((u8 *)self, pvars + 0x2E0, *(f32 *)(pvars + 0x350));
+            *(s32 *)(pvars + 0xA8) = saved_flags;
             func_L40_003F1958(self);
         }
         break;
@@ -298,58 +298,58 @@ void func_L40_003EFDE0(Moby *self) {
         if (func_L01_004561B8(self) != 0) {
             func_003C3A10((u8 *)self, 0, 0, 0x11);
         }
-        *(s32 *)(pvar + 0xA8) |= 5;
-        if (*(s32 *)(pvar + 0x264) == 0x539) {
-            if (*(s32 *)(pvar + 0x354) != 0) {
-                Vec4 *pos = &self->pos;
-                u8 *dst = pvar + 0x2E0;
-                if (func_0038CF38(pos, dst) > D_L40_00246D9C) {
-                    s32 old = *(s32 *)(pvar + 0xA8);
-                    *(s32 *)(pvar + 0xA8) = old | 0x10;
-                    func_L40_003EEC40((u8 *)self, dst, *(f32 *)(pvar + 0x350));
-                    *(s32 *)(pvar + 0xA8) = old;
-                    if (func_0038CF38(pos, dst) > *(f32 *)(pvar + 0xA4) * 2.0f) {
-                        func_L01_00448728((u8 *)self + 0xF8, *(f32 *)(pvar + 0x350), pvar + 0x274, 0.0025132743f, 0.0025132743f, 0.12566371f, 0);
+        *(s32 *)(pvars + 0xA8) |= 5;
+        if (*(s32 *)(pvars + 0x264) == 0x539) {
+            if (*(s32 *)(pvars + 0x354) != 0) {
+                Vec4 *bot_pos = &self->pos;
+                u8 *destination = pvars + 0x2E0;
+                if (func_0038CF38(bot_pos, destination) > D_L40_00246D9C) {
+                    s32 saved_flags = *(s32 *)(pvars + 0xA8);
+                    *(s32 *)(pvars + 0xA8) = saved_flags | 0x10;
+                    func_L40_003EEC40((u8 *)self, destination, *(f32 *)(pvars + 0x350));
+                    *(s32 *)(pvars + 0xA8) = saved_flags;
+                    if (func_0038CF38(bot_pos, destination) > *(f32 *)(pvars + 0xA4) * 2.0f) {
+                        func_L01_00448728((u8 *)self + 0xF8, *(f32 *)(pvars + 0x350), pvars + 0x274, 0.0025132743f, 0.0025132743f, 0.12566371f, 0);
                     }
                 }
             }
         } else {
             a = self->pos;
-            pos = &self->pos;
-            if (*(s32 *)(pvar + 0x354) != 0) {
-                u8 *dst = pvar + 0x2E0;
-                s32 old = *(s32 *)(pvar + 0xA8);
-                *(s32 *)(pvar + 0xA8) = old | 0x10;
-                func_L40_003EEC40((u8 *)self, dst, *(f32 *)(pvar + 0x350));
-                *(s32 *)(pvar + 0xA8) = old;
-                if (func_0038CF38(pos, dst) > *(f32 *)(pvar + 0xA4) * 2.0f) {
-                    func_L01_00448728((u8 *)self + 0xF8, *(f32 *)(pvar + 0x350), pvar + 0x274, 0.0025132743f, 0.0025132743f, 0.12566371f, 0);
+            bot_pos = &self->pos;
+            if (*(s32 *)(pvars + 0x354) != 0) {
+                u8 *destination = pvars + 0x2E0;
+                s32 saved_flags = *(s32 *)(pvars + 0xA8);
+                *(s32 *)(pvars + 0xA8) = saved_flags | 0x10;
+                func_L40_003EEC40((u8 *)self, destination, *(f32 *)(pvars + 0x350));
+                *(s32 *)(pvars + 0xA8) = saved_flags;
+                if (func_0038CF38(bot_pos, destination) > *(f32 *)(pvars + 0xA4) * 2.0f) {
+                    func_L01_00448728((u8 *)self + 0xF8, *(f32 *)(pvars + 0x350), pvars + 0x274, 0.0025132743f, 0.0025132743f, 0.12566371f, 0);
                 }
             }
         }
         func_L40_003F1958(self);
         break;
     case 25: {
-        Vec4 *pp;
+        Vec4 *bot_pos_ptr;
         a = self->pos;
-        pp = &self->pos;
+        bot_pos_ptr = &self->pos;
         if (func_L01_004561B8(self) != 0) {
             func_003C3A10((u8 *)self, 0, 0, 0x11);
-            *(s32 *)(pvar + 0x2CC) = 0;
+            *(s32 *)(pvars + 0x2CC) = 0;
         }
-        if (*(s32 *)(pvar + 0x264) == 0x539) {
-            if (*(s32 *)(pvar + 0x354) != 0) {
-                u8 *dst = pvar + 0x2E0;
-                if (func_0038CF38(pp, dst) > D_L40_00246D9C) {
-                    func_L40_003EEC40((u8 *)self, dst, *(f32 *)(pvar + 0x350));
+        if (*(s32 *)(pvars + 0x264) == 0x539) {
+            if (*(s32 *)(pvars + 0x354) != 0) {
+                u8 *destination = pvars + 0x2E0;
+                if (func_0038CF38(bot_pos_ptr, destination) > D_L40_00246D9C) {
+                    func_L40_003EEC40((u8 *)self, destination, *(f32 *)(pvars + 0x350));
                     goto moved;
                 }
             }
-        } else if (*(s32 *)(pvar + 0x354) != 0) {
-            func_L40_003EEC40((u8 *)self, pvar + 0x2E0, *(f32 *)(pvar + 0x350));
+        } else if (*(s32 *)(pvars + 0x354) != 0) {
+            func_L40_003EEC40((u8 *)self, pvars + 0x2E0, *(f32 *)(pvars + 0x350));
             goto moved;
         }
-        qzero(pvar + 0x110);
+        qzero(pvars + 0x110);
 moved:
         func_L40_003F1958(self);
     }
@@ -361,43 +361,43 @@ moved:
     case 3:
         if (*(s32 *)((u8 *)self + 0x28) != 0 || self == D_L40_0024846C) {
             func_L01_0045BD78(self, 0.002f, 0.080000006f, 0.50265485f, 0.50265485f);
-            vec_sub_ba(&c, pvar + 0x390, &self->pos);
+            vec_sub_ba(&c, pvars + 0x390, &self->pos);
             b = c;
             a = c;
-            ang = func_0038D160(*(f32 *)(pvar + 0x390) - self->pos.x, *(f32 *)(pvar + 0x394) - self->pos.y);
-            old = *(s32 *)(pvar + 0xA8);
-            *(s32 *)(pvar + 0xA8) = old | 0x14;
-            func_L01_0045A898(self, pvar + 0x390, ang);
-            if (self->pos.z < *(f32 *)(pvar + 0x100) + 0.5f) {
-                self->pos.z = *(f32 *)(pvar + 0x100) + 0.5f;
+            yaw = func_0038D160(*(f32 *)(pvars + 0x390) - self->pos.x, *(f32 *)(pvars + 0x394) - self->pos.y);
+            saved_flags = *(s32 *)(pvars + 0xA8);
+            *(s32 *)(pvars + 0xA8) = saved_flags | 0x14;
+            func_L01_0045A898(self, pvars + 0x390, yaw);
+            if (self->pos.z < *(f32 *)(pvars + 0x100) + 0.5f) {
+                self->pos.z = *(f32 *)(pvars + 0x100) + 0.5f;
             }
-            func_L01_00448728((u8 *)self + 0xF8, ang, pvar + 0x274, 0.010053097f, 0.010053097f, 0.20943952f, 0);
-            if (self->pos.z < *(f32 *)(pvar + 0x398)) {
+            func_L01_00448728((u8 *)self + 0xF8, yaw, pvars + 0x274, 0.010053097f, 0.010053097f, 0.20943952f, 0);
+            if (self->pos.z < *(f32 *)(pvars + 0x398)) {
                 self->pos.z += 0.20000002f;
             }
-            *(s32 *)(pvar + 0xA8) = old;
+            *(s32 *)(pvars + 0xA8) = saved_flags;
         }
         break;
     case 22:
         if (func_L01_004561B8(self) != 0 && *((u8 *)self + 0x43) != 8) {
             func_003C3A10((u8 *)self, 8, 0, 8);
         }
-        if (*(s32 *)(pvar + 0x354) != 0) {
-            Vec4 *pos = &self->pos;
-            u8 *dst = pvar + 0x2E0;
-            if (func_0038CF38(pos, dst) > D_L40_00246D9C) {
-                s32 old = *(s32 *)(pvar + 0xA8);
-                *(s32 *)(pvar + 0xA8) = old | 0x10;
-                func_L40_003EEC40((u8 *)self, dst, *(f32 *)(pvar + 0x350));
-                *(s32 *)(pvar + 0xA8) = old;
-                if (func_0038CF38(pos, dst) > *(f32 *)(pvar + 0xA4) * 2.0f) {
-                    func_L01_00448728((u8 *)self + 0xF8, *(f32 *)(pvar + 0x350), pvar + 0x274, 0.0025132743f, 0.0025132743f, 0.12566371f, 0);
+        if (*(s32 *)(pvars + 0x354) != 0) {
+            Vec4 *bot_pos = &self->pos;
+            u8 *destination = pvars + 0x2E0;
+            if (func_0038CF38(bot_pos, destination) > D_L40_00246D9C) {
+                s32 saved_flags = *(s32 *)(pvars + 0xA8);
+                *(s32 *)(pvars + 0xA8) = saved_flags | 0x10;
+                func_L40_003EEC40((u8 *)self, destination, *(f32 *)(pvars + 0x350));
+                *(s32 *)(pvars + 0xA8) = saved_flags;
+                if (func_0038CF38(bot_pos, destination) > *(f32 *)(pvars + 0xA4) * 2.0f) {
+                    func_L01_00448728((u8 *)self + 0xF8, *(f32 *)(pvars + 0x350), pvars + 0x274, 0.0025132743f, 0.0025132743f, 0.12566371f, 0);
                 }
             }
         }
         if (*((u8 *)self + 0x60) & 2) {
-            if (*(s32 *)(pvar + 0x308) == -1 || *(s32 *)(pvar + 0x308) == 0) {
-                if (*(s32 *)(pvar + 0x29C) != 0) {
+            if (*(s32 *)(pvars + 0x308) == -1 || *(s32 *)(pvars + 0x308) == 0) {
+                if (*(s32 *)(pvars + 0x29C) != 0) {
                     func_L01_004450F0(self, 0x17, -1);
                 } else {
                     func_L01_004450F0(self, 1, -1);
@@ -409,7 +409,7 @@ moved:
         break;
     case 28:
         if (func_L01_004561B8(self) != 0) {
-            f32 h;
+            f32 floor_z;
             if (*((u8 *)self + 0x43) != 9) {
                 func_003C3A10((u8 *)self, 9, 0, 8);
             }
@@ -418,37 +418,37 @@ moved:
             b.z += 1.0f;
             a.z -= 4.0f;
             if (func_003D3CB0(&b, &a, 0, self, 0) != 0) {
-                h = D_L40_0025B9A0.z;
-            } else if (*(s32 *)(pvar + 0x2C0) == -1) {
-                h = self->pos.z;
+                floor_z = D_L40_0025B9A0.z;
+            } else if (*(s32 *)(pvars + 0x2C0) == -1) {
+                floor_z = self->pos.z;
             } else {
-                h = a.z;
+                floor_z = a.z;
             }
-            *(f32 *)(pvar + 0x260) = h;
+            *(f32 *)(pvars + 0x260) = floor_z;
             if (func_L40_0053F018(self) != 0) {
-                s32 *n = func_L39_0066C2B8();
-                if (n == 0) {
+                s32 *msg = func_L39_0066C2B8();
+                if (msg == 0) {
                     return;
                 }
-                *n = func_L39_0066C280(2, uid, D_001A5DF8, uid, n);
+                *msg = func_L39_0066C280(2, uid, D_001A5DF8, uid, msg);
             }
         }
-        z = self->pos.z;
-        if (*(f32 *)(pvar + 0x260) < z) {
-            step = D_L40_00246E20 * 0.020000001f;
-            if (step < z - *(f32 *)(pvar + 0x260)) {
-                self->pos.z = z - step;
+        bot_z = self->pos.z;
+        if (*(f32 *)(pvars + 0x260) < bot_z) {
+            fall_step = D_L40_00246E20 * 0.020000001f;
+            if (fall_step < bot_z - *(f32 *)(pvars + 0x260)) {
+                self->pos.z = bot_z - fall_step;
             }
         }
         if (*((u8 *)self + 0x60) & 2) {
-            u8 *e;
+            u8 *explosion;
             func_L40_003F1568(self);
             func_L40_0053F6E0(self);
-            e = (u8 *)func_L01_003303B8(&self->pos, 0, 5, 5, 5, 10, 10, 3, 1.0f, 0.0f, 0.0f, 2.0f,
+            explosion = (u8 *)func_L01_003303B8(&self->pos, 0, 5, 5, 5, 10, 10, 3, 1.0f, 0.0f, 0.0f, 2.0f,
                                        0, 1, 0, 0, 0, 0, 0x1010000, 0, 0x388EF7, 0x63F7, 0x407FFF, 0x20FF,
                                        0x8FFF, 0x3064FF, 0x7F60A0FF, 0x280000FF, 0x3064FF, 0);
-            if (e != 0) {
-                *(Moby **)(e + 0xB8) = self;
+            if (explosion != 0) {
+                *(Moby **)(explosion + 0xB8) = self;
             }
             func_L01_004450F0(self, 0x25, -1);
             *(s32 *)((u8 *)self + 0x98) = 0;
@@ -462,7 +462,7 @@ moved:
         break;
     }
 
-    if (pvar[0x33D] == 1 && *(s32 *)(pvar + 0x2B8) == -1) {
+    if (pvars[0x33D] == 1 && *(s32 *)(pvars + 0x2B8) == -1) {
         func_L40_003F0E18(self, uid);
     }
     func_L40_003F1688(self);
@@ -471,7 +471,7 @@ moved:
             func_L39_0066C470(uid);
         }
     }
-    if (*(s32 *)(pvar + 0x264) == 0x539) {
+    if (*(s32 *)(pvars + 0x264) == 0x539) {
         *(s32 *)((u8 *)self + 0x98) = 0;
         *(u16 *)((u8 *)self + 0x34) = (*(u16 *)((u8 *)self + 0x34) | 0x41) & 0xEFFF;
         func_L39_005F2FF8(self, 1);

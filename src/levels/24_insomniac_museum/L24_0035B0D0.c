@@ -22,29 +22,32 @@ typedef struct {
     f32 f204;
 } S_0035B0D0;
 
-s32 func_L24_0035B0D0(void *arg0) {
-    u8 *a = arg0;
-    S_0035B0D0 *s = *(S_0035B0D0 **)(a + 0x68);
+/* Looks for a random point to move to: tries up to eight jittered directions from the moby and
+   accepts the first that has ground under it and a clear line to it. Returns 1 if one was found;
+   the point is left in pvars+0x160. */
+s32 func_L24_0035B0D0(void *moby_ptr) {
+    u8 *moby = moby_ptr;
+    S_0035B0D0 *pvars = *(S_0035B0D0 **)(moby + 0x68);
     vu0_v4 pos;
     s32 found;
     s32 i = 0;
 
-    pos = *(vu0_v4 *)(a + 0x10);
+    pos = *(vu0_v4 *)(moby + 0x10);
     pos.z += D_L24_001DD5C8;
     do {
-        s->v160 = D_L24_001D66B0;
+        pvars->v160 = D_L24_001D66B0;
         i++;
-        func_003C4C18(&s->v160, 4.0f);
+        func_003C4C18(&pvars->v160, 4.0f);
         found = 0;
-        s->v160.z = 0.0f;
-        func_0038CF68(&s->v160, &s->v160, D_L24_001DD5D4);
-        vec_add_ab(&s->v160, a + 0x10, &s->v160);
-        s->v160.z += D_L24_001DD5C8;
-        if (func_L24_0042C1C8(&s->v160, 0, 0, s->f200, s->f204) != 0) {
-            found = func_003D3CB0(&pos, &s->v160, 2, a, 0) == 0;
+        pvars->v160.z = 0.0f;
+        func_0038CF68(&pvars->v160, &pvars->v160, D_L24_001DD5D4);
+        vec_add_ab(&pvars->v160, moby + 0x10, &pvars->v160);
+        pvars->v160.z += D_L24_001DD5C8;
+        if (func_L24_0042C1C8(&pvars->v160, 0, 0, pvars->f200, pvars->f204) != 0) {
+            found = func_003D3CB0(&pos, &pvars->v160, 2, moby, 0) == 0;
         }
     } while (!found && i < 8);
-    s->v160.z -= D_L24_001DD5C8;
+    pvars->v160.z -= D_L24_001DD5C8;
     return found;
 }
 /* localdecomp:end func_L24_0035B0D0 */

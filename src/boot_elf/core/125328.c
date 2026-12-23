@@ -79,40 +79,43 @@ typedef struct {
 } T_125328;
 extern T_125328 D_0013F288_00125328;
 
+/* Programs timer 2 for the next alarm in the active list, given the current time now. Alarms due
+   within 0x7333 ticks of each other share one interrupt, which is set at least 0x7333 ticks
+   ahead. Does nothing while an alarm callback is running. */
 void func_00125328(u64 now) {
-    T_125328 *t = &D_0013F288_00125328;
-    N_125328 *n;
-    u64 cur;
-    u64 v;
+    T_125328 *timers = &D_0013F288_00125328;
+    N_125328 *alarm;
+    u64 deadline;
+    u64 next_deadline;
     u32 mode;
-    u32 sh;
+    u32 clock_select;
 
-    n = t->head;
-    if (t->f1C >= 0) {
+    alarm = timers->head;
+    if (timers->f1C >= 0) {
         return;
     }
     mode = *(volatile u32 *)0x10001010;
-    if (n == 0) {
+    if (alarm == 0) {
         func_00125120(0);
         func_00125110(mode & ~0x800);
         return;
     }
-    cur = n->f20 + n->f10 - n->f18;
-    for (n = n->next; n != 0; n = n->next) {
-        v = n->f20 + n->f10 - n->f18;
-        if (v < cur + 0x7333) {
-            cur = v;
+    deadline = alarm->f20 + alarm->f10 - alarm->f18;
+    for (alarm = alarm->next; alarm != 0; alarm = alarm->next) {
+        next_deadline = alarm->f20 + alarm->f10 - alarm->f18;
+        if (next_deadline < deadline + 0x7333) {
+            deadline = next_deadline;
         } else {
             break;
         }
     }
-    sh = mode & 3;
-    if ((long)(cur - now) < 0x7333) {
-        func_00125120(*(volatile u32 *)0x10001000 + (int)(0x7333UL >> (sh << 2)));
+    clock_select = mode & 3;
+    if ((long)(deadline - now) < 0x7333) {
+        func_00125120(*(volatile u32 *)0x10001000 + (int)(0x7333UL >> (clock_select << 2)));
         func_00125110(mode & ~0x800);
         return;
     }
     func_00125110(mode & ~0x800);
-    func_00125120((int)(cur >> (sh << 2)));
+    func_00125120((int)(deadline >> (clock_select << 2)));
 }
 /* localdecomp:end func_00125328 */

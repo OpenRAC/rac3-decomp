@@ -83,13 +83,16 @@ __asm__(".extern D_001DA0B4_003AFC48, 16");
 __asm__(".extern D_001DA0B8_003AFC48, 16");
 __asm__(".extern D_001DA09C_003AFC48, 16");
 __asm__(".extern D_001D4D40, 16");
-s32 func_003AFC48(s32 a, s32 b, s32 (*alloc)(s32, s32), s32 d, s32 e) {
+/* Plays a movie: allocates the movie player's buffers through `alloc` (size, alignment), sets up
+   the decoders for the stream of size_bytes at start_sector with the given audio channel, runs
+   playback and shuts everything down. Returns nonzero if the movie was skipped. */
+s32 func_003AFC48(s32 start_sector, s32 size_bytes, s32 (*alloc)(s32, s32), s32 audio_channel, s32 setup_flag) {
     extern void func_00391880();
     extern void func_003B0188();
     extern s32 func_003AFE10();
     extern void func_003B0360();
     s32 i;
-    s32 *p = D_001DA0C0;
+    s32 *display_list = D_001DA0C0;
     s32 result;
     D_001DA08C = alloc(0x1A0000, 0x40);
     D_001DA090 = alloc(0x4FC80, 0x40);
@@ -104,9 +107,9 @@ s32 func_003AFC48(s32 a, s32 b, s32 (*alloc)(s32, s32), s32 d, s32 e) {
     D_001DA0B0_003AFC48 = alloc(0xC, 0x40);
     D_001DA0B4_003AFC48 = alloc(0xB8, 0x40);
     D_001DA0B8_003AFC48 = alloc(0x68, 0x40);
-    for (i=1; i>=0; i--) *p++ = alloc(0x4000, 0x80);
-    func_00391880(e != 0, e != 0);
-    func_003B0188(a,b,d);
+    for (i=1; i>=0; i--) *display_list++ = alloc(0x4000, 0x80);
+    func_00391880(setup_flag != 0, setup_flag != 0);
+    func_003B0188(start_sector,size_bytes,audio_channel);
     result = func_003AFE10(D_001DA0B4_003AFC48,D_001DA09C_003AFC48,D_001DA0B0_003AFC48);
     func_003B0360();
     D_001D4D40 &= ~0x80;

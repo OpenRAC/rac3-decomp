@@ -366,24 +366,28 @@ extern s32 func_00117170(void *, s32);
 /* localdecomp:start func_0011BDA0 */
 typedef struct { s32 err; } Reent_11BD9C;
 extern u8 D_001500B1;
-long func_0011BDA0(void *rptr_, s32 nptr_, s32 endptr_, s32 base) {
-    Reent_11BD9C *rptr = rptr_;
-    const char *nptr = (const char *)nptr_;
-    char **endptr = (char **)endptr_;
+/* Parses a signed 64-bit integer in the given base from the string, after leading whitespace and
+   an optional sign; base 0 picks 8, 10 or 16 from the prefix. On overflow returns the limit and
+   sets the error number to 34. Stores the end of the number, or the start of the string if there
+   were no digits, in end_arg when it is not 0. */
+long func_0011BDA0(void *reent_arg, s32 str_arg, s32 end_arg, s32 base) {
+    Reent_11BD9C *reent = reent_arg;
+    const char *str = (const char *)str_arg;
+    char **end_ptr = (char **)end_arg;
     extern long long func_00128580();
     extern long long func_00127FB0();
     extern long long func_00127F48();
-    const char *s = nptr;
-    unsigned long long acc;
+    const char *s = str;
+    unsigned long long value;
     int c;
     unsigned long long cutoff;
-    int neg = 0, any, cutlim;
+    int negative = 0, digit_state, cutlim;
 
     do {
         c = *s++;
     } while (((u8 *)&D_001500B1)[c] & 8);
     if (c == '-') {
-        neg = 1;
+        negative = 1;
         c = *s++;
     } else if (c == '+') {
         c = *s++;
@@ -396,10 +400,10 @@ long func_0011BDA0(void *rptr_, s32 nptr_, s32 endptr_, s32 base) {
     if (base == 0) {
         base = c == '0' ? 8 : 10;
     }
-    cutoff = neg ? 0x8000000000000000ULL : 0x7FFFFFFFFFFFFFFFULL;
+    cutoff = negative ? 0x8000000000000000ULL : 0x7FFFFFFFFFFFFFFFULL;
     cutlim = cutoff % (unsigned long long)base;
     cutoff /= (unsigned long long)base;
-    for (acc = 0, any = 0;; c = *s++) {
+    for (value = 0, digit_state = 0;; c = *s++) {
         if (((u8 *)&D_001500B1)[c] & 4) {
             c -= '0';
         } else if (((u8 *)&D_001500B1)[c] & 3) {
@@ -408,27 +412,27 @@ long func_0011BDA0(void *rptr_, s32 nptr_, s32 endptr_, s32 base) {
             break;
         }
         if (c < base) {
-            if (any < 0 || acc > cutoff || (acc == cutoff && c > cutlim)) {
-                any = -1;
+            if (digit_state < 0 || value > cutoff || (value == cutoff && c > cutlim)) {
+                digit_state = -1;
             } else {
-                any = 1;
-                acc *= base;
-                acc += c;
+                digit_state = 1;
+                value *= base;
+                value += c;
             }
         } else {
             break;
         }
     }
-    if (any < 0) {
-        acc = neg ? 0x8000000000000000ULL : 0x7FFFFFFFFFFFFFFFULL;
-        rptr->err = 34;
-    } else if (neg) {
-        acc = -acc;
+    if (digit_state < 0) {
+        value = negative ? 0x8000000000000000ULL : 0x7FFFFFFFFFFFFFFFULL;
+        reent->err = 34;
+    } else if (negative) {
+        value = -value;
     }
-    if (endptr != 0) {
-        *endptr = (char *)(any ? s - 1 : nptr);
+    if (end_ptr != 0) {
+        *end_ptr = (char *)(digit_state ? s - 1 : str);
     }
-    return acc;
+    return value;
 }
 /* localdecomp:end func_0011BDA0 */
 
@@ -436,9 +440,11 @@ long func_0011BDA0(void *rptr_, s32 nptr_, s32 endptr_, s32 base) {
 extern void *D_0013D770[];
 extern long func_0011BDA0(void *, s32, s32, s32);
 
-long func_0011BFD8(s32 s, s32 endp, s32 base)
+/* Parses a long integer from string str in the given base, storing the end position in end_ptr
+   if it is not 0. */
+long func_0011BFD8(s32 str, s32 end_ptr, s32 base)
 {
-    return func_0011BDA0(D_0013D770[0], s, endp, base);
+    return func_0011BDA0(D_0013D770[0], str, end_ptr, base);
 }
 /* localdecomp:end func_0011BFD8 */
 

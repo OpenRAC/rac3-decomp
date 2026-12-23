@@ -200,6 +200,9 @@ extern f32 D_L01_001DBD58;
 extern f32 D_L01_001DBD5C;
 __asm__(".extern D_L01_001DBD58, 4");
 __asm__(".extern D_L01_001DBD5C, 4");
+/* Moves the first-person camera's eye: eases its height above the hero toward the target for the
+   character and camera mode, places the eye along his up, keeps it above the water height while
+   swimming and shifts it forward when looking down. */
 void func_L01_00513FD8(void) {
     extern void func_L01_00511508(Vec4 *, Vec4 *, f32);
     extern f32 func_L01_005114B0(f32 *);
@@ -210,7 +213,7 @@ void func_L01_00513FD8(void) {
     extern void func_0038D000(void *, void *, void *);
     extern f32 func_0038D098(f32);
     extern f32 func_0038D0B0(f32);
-    f32 scale;
+    f32 target_height;
     Vec4 out;
     if (((Hero_00513FD8 *)&D_001A4BE0)->scale == 0.0f) {
         if (((Hero_00513FD8 *)&D_001A4BE0)->character == 1) ((Hero_00513FD8 *)&D_001A4BE0)->scale = 1.1f;
@@ -219,20 +222,20 @@ void func_L01_00513FD8(void) {
     }
     switch (((Hero_00513FD8 *)&D_001A4BE0)->character) {
     case 1:
-        scale = 1.1f;
-        if (((Hero_00513FD8 *)&D_001A4BE0)->scale > scale) ((Hero_00513FD8 *)&D_001A4BE0)->scale = scale;
+        target_height = 1.1f;
+        if (((Hero_00513FD8 *)&D_001A4BE0)->scale > target_height) ((Hero_00513FD8 *)&D_001A4BE0)->scale = target_height;
         if (((Hero_00513FD8 *)&D_001A4BE0)->offset != 0.0f) ((Hero_00513FD8 *)&D_001A4BE0)->offset = -3.0f;
         break;
     case 2:
-        scale = D_L01_001DBD58;
-        if (((Hero_00513FD8 *)&D_001A4BE0)->scale > scale) ((Hero_00513FD8 *)&D_001A4BE0)->scale = scale;
+        target_height = D_L01_001DBD58;
+        if (((Hero_00513FD8 *)&D_001A4BE0)->scale > target_height) ((Hero_00513FD8 *)&D_001A4BE0)->scale = target_height;
         if (((Hero_00513FD8 *)&D_001A4BE0)->offset != 0.0f) ((Hero_00513FD8 *)&D_001A4BE0)->offset = D_L01_001DBD5C;
         break;
     default:
         if (((Hero_00513FD8 *)&D_001A4BE0)->mode == 2) {
-            scale = 1.75f;
-            if (((Hero_00513FD8 *)&D_001A4BE0)->state == 4) scale = 1.0f;
-        } else scale = 2.0f;
+            target_height = 1.75f;
+            if (((Hero_00513FD8 *)&D_001A4BE0)->state == 4) target_height = 1.0f;
+        } else target_height = 2.0f;
         if (((Hero_00513FD8 *)&D_001A4BE0)->offset != 0.0f) ((Hero_00513FD8 *)&D_001A4BE0)->offset = -6.0f;
     }
     {
@@ -243,28 +246,28 @@ void func_L01_00513FD8(void) {
     if (h->mode == 1) {
         if (h->state_type == 4 && h->state != 0x86) {
             if (h->distance < 3.0f && !h->blocked) {
-                f32 d;
+                f32 clearance;
                 func_L01_00511508(transformed, velocity, 0.0f);
                 h->scale -= func_L01_005114B0(velocity->f);
-                d = func_0038CF00(h->point, h->origin);
-                if (d > 1.0f) d = h->distance;
-                scale = 2.0f - d;
+                clearance = func_0038CF00(h->point, h->origin);
+                if (clearance > 1.0f) clearance = h->distance;
+                target_height = 2.0f - clearance;
             } else ((Hero_00513FD8 *)&D_001A4BE0)->blocked = 1;
         } else ((Hero_00513FD8 *)&D_001A4BE0)->blocked = 0;
     }
     }
     {
-    f32 *current = (f32 *)((u8 *)&D_001A4BE0 + 0x16CC);
-    Hero_00513FD8 *h = (Hero_00513FD8 *)((u8 *)current - 0x16CC);
-    func_003C41A0(current, current + 1, scale, 0.006400000303983688f, 0.006400000303983688f, 0.64000004529953f);
-    func_0038CF68((u8 *)current - 0x1AC, (u8 *)current - 0x22C, h->scale);
+    f32 *eye_height = (f32 *)((u8 *)&D_001A4BE0 + 0x16CC);
+    Hero_00513FD8 *h = (Hero_00513FD8 *)((u8 *)eye_height - 0x16CC);
+    func_003C41A0(eye_height, eye_height + 1, target_height, 0.006400000303983688f, 0.006400000303983688f, 0.64000004529953f);
+    func_0038CF68((u8 *)eye_height - 0x1AC, (u8 *)eye_height - 0x22C, h->scale);
     {
         vu0_q result;
         vu0_q origin;
         __asm__("lqc2 %0, %2\n\tlqc2 %1, %3\n\tvadd.xyz %0, %0, %1"
             : "=j"(result), "=j"(origin)
-            : "m"(*(Vec4 *)((u8 *)current - 0x1AC)), "m"(*(Vec4 *)h->origin));
-        __asm__("sqc2 %1, %0" : "=m"(*(Vec4 *)((u8 *)current - 0x1AC)) : "j"(result));
+            : "m"(*(Vec4 *)((u8 *)eye_height - 0x1AC)), "m"(*(Vec4 *)h->origin));
+        __asm__("sqc2 %1, %0" : "=m"(*(Vec4 *)((u8 *)eye_height - 0x1AC)) : "j"(result));
     }
     if (h->state_type == 25 || h->state == 107) {
         if (h->position.f[2] < h->height + 0.75f) h->position.f[2] = h->height + 0.75f;

@@ -338,6 +338,7 @@ extern s32 func_0011EE20(void *);
 extern void func_00123080(void);
 extern void func_0011EE60(s32);
 extern s32 D_0013DC8C[];
+/* Takes the file I/O semaphore, creating it first if needed. Always returns 0. */
 s32 func_001230D8(void) {
     func_00123080();
     func_0011EE60(D_0013DC8C[0]);
@@ -346,6 +347,7 @@ s32 func_001230D8(void) {
 /* localdecomp:end func_001230D8 */
 
 /* localdecomp:start func_00123108 */
+/* Releases the file I/O semaphore. */
 void func_00123108(void) {
     func_0011EE40(D_0013DC8C[0]);
 }
@@ -358,13 +360,16 @@ typedef struct Cb_00123118 {
 } Cb_00123118;
 extern void *D_1563C0;
 
-void func_00123118(void *data, Cb_00123118 *cb) {
-    void (*fn)(void *) = cb->fn;
+/* SIF command handler for the file system: calls the callback in cb, if one is set, under the
+   global pointer loaded from D_1563C0, then syncs and re-enables interrupts. The packet itself
+   is ignored. */
+void func_00123118(void *packet, Cb_00123118 *cb) {
+    void (*handler)(void *) = cb->fn;
 
-    if (fn != 0) {
-        void *old = CpuLoadGp(&D_1563C0);
-        fn(cb->arg);
-        CpuSetGp(old);
+    if (handler != 0) {
+        void *old_gp = CpuLoadGp(&D_1563C0);
+        handler(cb->arg);
+        CpuSetGp(old_gp);
     }
     CpuSync();
     CpuEnableInt();
@@ -389,6 +394,10 @@ extern char D_156328[];
 extern s32 D_0013DC84;
 extern s32 D_0013DC88[];
 
+/* Initializes file I/O: registers the two SIF command handlers, binds to the IOP file server
+   (RPC id 0x80000001), creates the semaphores, frees all 32 file slots and reads the server's
+   version and reply mode. Returns 0, -0x16 if binding fails, or 0xFFFEFFFF if the version
+   request fails. */
 s32 func_00123160(void)
 {
     extern void func_00121FE8(s32);
@@ -400,23 +409,23 @@ s32 func_00123160(void)
     extern s32 func_00122630();
     extern void func_00122A68(void);
     extern s32 func_00122B68();
-    s32 r, i;
-    char *p;
-    W4_123160 w;
+    s32 result, i;
+    char *entry;
+    W4_123160 reply_mode;
 
-    RpcCb_123160 *rq = &D_156380;
+    RpcCb_123160 *callback = &D_156380;
     func_00121FE8(0);
     D_156380.cb = 0;
-    rq->data = 0;
-    r = func_00124920();
+    callback->data = 0;
+    result = func_00124920();
     func_00121B70(0x80000011, func_00122CC8, D_156340);
-    func_00121B70(0x80000013, func_00123118, rq);
-    if (r != 0) {
+    func_00121B70(0x80000013, func_00123118, callback);
+    if (result != 0) {
         func_00124970();
     }
     for (;;) {
-        r = func_00122630(D_156300, 0x80000001, 0);
-        if (r < 0) {
+        result = func_00122630(D_156300, 0x80000001, 0);
+        if (result < 0) {
             return -0x16;
         }
         if (*(s32 *)(D_156300 + 0x24) != 0) {
@@ -427,19 +436,19 @@ s32 func_00123160(void)
     }
     func_00122A68();
     func_0011EE60_00122C58(D_0013DC90);
-    for (p = (char *)D_156100; p < (char *)D_156100 + 0x200; p += 0x10) {
-        *(s32 *)(p + 4) = 0;
+    for (entry = (char *)D_156100; entry < (char *)D_156100 + 0x200; entry += 0x10) {
+        *(s32 *)(entry + 4) = 0;
     }
     func_0011EE40(D_0013DC90);
     D_154BC0[0] = D_155880;
     D_154BC0[1] = D_155880 + 0x440;
-    r = func_00122B68(D_156300, 0xFF, 0, D_154BC0, 8, D_155840, 8, 0, 0, 0);
-    if (r < 0) {
+    result = func_00122B68(D_156300, 0xFF, 0, D_154BC0, 8, D_155840, 8, 0, 0, 0);
+    if (result < 0) {
         return (s32)0xFFFEFFFF;
     }
     *(W4_123160 *)D_156328 = *(W4_123160 *)((u32)D_155840 | 0x20000000);
-    w = *(W4_123160 *)((u32)(D_155840 + 4) | 0x20000000);
-    D_0013DC88[0] = (*(s32 *)&w == 2);
+    reply_mode = *(W4_123160 *)((u32)(D_155840 + 4) | 0x20000000);
+    D_0013DC88[0] = (*(s32 *)&reply_mode == 2);
     D_0013DC84 = 1;
     return 0;
 }

@@ -255,10 +255,10 @@ typedef struct {
 } Sub_3BA5B8;
 typedef struct {
     u8 b0, b1, b2, b3;
-    s32 w4;
+    s32 color;
     u8 b8, b9;
     u16 hA;
-    f32 fC;
+    f32 size;
     Q_3BA5B8 q10;
     Sub_3BA5B8 s20;
 } S_3BA5B8;
@@ -266,46 +266,48 @@ extern void *func_003CD4C0(s32);
 extern s32 func_00382848();
 extern u8 *D_002FCFFC[];
 extern void func_0038D3E0(void *, void *, void *);
-S_3BA5B8 *func_003BFE80(Q_3BA5B8 *pos, B_3BA5B8 *b, s32 a2, f32 f0, s32 a3, s32 a4, s32 a5, s32 a6, s32 a7, f32 f1, f32 f2, u8 a8, s32 a9) {
-    S_3BA5B8 *p = func_003CD4C0(0x59);
-    Sub_3BA5B8 *s;
+/* Spawns a glow particle, optionally attached to a joint of a moby, at the given offset. Returns
+   the particle, or 0 if none is free. */
+S_3BA5B8 *func_003BFE80(Q_3BA5B8 *pos, B_3BA5B8 *moby, s32 color, f32 size, s32 joint, s32 texture, s32 lifetime, s32 a6, s32 a7, f32 f1, f32 growth, u8 spin_speed, s32 a9) {
+    S_3BA5B8 *particle = func_003CD4C0(0x59);
+    Sub_3BA5B8 *attach;
     Q_3BA5B8 t;
     s32 v;
-    if (p) {
-        p->w4 = a2;
-        p->fC = f0;
-        p->b1 = 0;
-        p->b9 = 0x44;
-        p->b3 = 0x48;
-        p->b8 = func_00382848(0xFF);
-        p->b2 = D_002FCFFC[0][a4];
-        p->hA = a5;
-        s = &p->s20;
-        s->b = b;
-        s->w4 = a3;
-        s->f8 = f1;
-        s->bC = a6;
-        s->bD = a8;
-        s->q10.q = *pos;
-        s->q10.f[3] = f2;
-        if (a4 == 0) s->bE = 1;
-        s->bF = a9;
-        if (b) {
-            p->q10 = b->q10;
-            func_0038D3E0(&t, &s->q10.q, (u8 *)b + 0xC0);
+    if (particle) {
+        particle->color = color;
+        particle->size = size;
+        particle->b1 = 0;
+        particle->b9 = 0x44;
+        particle->b3 = 0x48;
+        particle->b8 = func_00382848(0xFF);
+        particle->b2 = D_002FCFFC[0][texture];
+        particle->hA = lifetime;
+        attach = &particle->s20;
+        attach->b = moby;
+        attach->w4 = joint;
+        attach->f8 = f1;
+        attach->bC = a6;
+        attach->bD = spin_speed;
+        attach->q10.q = *pos;
+        attach->q10.f[3] = growth;
+        if (texture == 0) attach->bE = 1;
+        attach->bF = a9;
+        if (moby) {
+            particle->q10 = moby->q10;
+            func_0038D3E0(&t, &attach->q10.q, (u8 *)moby + 0xC0);
             __asm__ __volatile__(
                 "lqc2 $vf1, %0\n"
                 "lqc2 $vf2, %1\n"
                 "vadd.xyz $vf1, $vf1, $vf2\n"
                 "sqc2 $vf1, %0\n"
-                : "+m"(p->q10) : "m"(t));
+                : "+m"(particle->q10) : "m"(t));
             if (a7 > 0) v = a7 >> 5;
-            else v = b->h32 >> 5;
-            p->b9 = v * 16 + 4;
+            else v = moby->h32 >> 5;
+            particle->b9 = v * 16 + 4;
         } else {
-            p->q10 = *pos;
+            particle->q10 = *pos;
         }
     }
-    return p;
+    return particle;
 }
 /* localdecomp:end func_003BFE80 */

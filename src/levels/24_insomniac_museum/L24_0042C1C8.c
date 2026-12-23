@@ -7,21 +7,24 @@ typedef struct { s32 pad[6]; s32 f18; s32 f1C; } L24Flags;
 extern L24Flags D_L24_001E8F40;
 extern s32 func_003D3CB0(void *a, void *b, s32 c, void *d, s32 e);
 
-s32 func_L24_0042C1C8(void *a0, void *a1, s32 a2, f32 f12, f32 f13) {
-    f32 v1[4] __attribute__((aligned(16)));
-    f32 v2[4] __attribute__((aligned(16)));
-    s32 r;
-    *(u128_t *)v1 = *(u128_t *)a0;
-    v1[2] += f12;
-    *(u128_t *)v2 = *(u128_t *)a0;
-    v2[2] -= f13;
-    if (v2[2] < 0.0f)
-        v2[2] = 0.0f;
-    r = func_003D3CB0(v1, v2, 0x22, a1, 0);
+/* Probes for ground with a vertical line from a height above the point to a depth below it (not
+   below z 0). Returns the line test's result, but 0 if the surface value hit is negative, or,
+   when the third argument is set, if a moby was hit. */
+s32 func_L24_0042C1C8(void *point, void *skip_moby, s32 reject_mobys, f32 above, f32 below) {
+    f32 top[4] __attribute__((aligned(16)));
+    f32 bottom[4] __attribute__((aligned(16)));
+    s32 hit;
+    *(u128_t *)top = *(u128_t *)point;
+    top[2] += above;
+    *(u128_t *)bottom = *(u128_t *)point;
+    bottom[2] -= below;
+    if (bottom[2] < 0.0f)
+        bottom[2] = 0.0f;
+    hit = func_003D3CB0(top, bottom, 0x22, skip_moby, 0);
     if (D_L24_001E8F40.f1C <= -1)
-        r = 0;
-    if (a2 != 0 && D_L24_001E8F40.f18 != 0)
-        r = 0;
-    return r;
+        hit = 0;
+    if (reject_mobys != 0 && D_L24_001E8F40.f18 != 0)
+        hit = 0;
+    return hit;
 }
 /* localdecomp:end func_L24_0042C1C8 */

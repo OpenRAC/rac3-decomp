@@ -47,36 +47,42 @@ extern void func_L01_003EE650(s32);
 extern s32 func_L01_003B3548(u8 *);
 
 /* localdecomp:start func_L01_003B5EF0 */
-s32 func_L01_003B5EF0(u8 *a) {
-    return *(s32 *)(*(u8 **)(a + 0x68) + 0xC4);
+/* Returns the spawner's kill count. */
+s32 func_L01_003B5EF0(u8 *self) {
+    return *(s32 *)(*(u8 **)(self + 0x68) + 0xC4);
 }
 /* localdecomp:end func_L01_003B5EF0 */
 
 /* localdecomp:start func_L01_003B5F00 */
-s32 func_L01_003B5F00(u8 *a) {
-    return *(s32 *)(*(u8 **)(a + 0x68) + 0x44);
+/* Returns the spawner's flag at +0x44: non-zero when its objective is marking its mobys rather
+   than killing them. */
+s32 func_L01_003B5F00(u8 *self) {
+    return *(s32 *)(*(u8 **)(self + 0x68) + 0x44);
 }
 /* localdecomp:end func_L01_003B5F00 */
 
 /* localdecomp:start func_L01_003B5F10 */
-s32 func_L01_003B5F10(u8 *a0) {
-    u8 *p = *(u8 **)(a0 + 104);
-    s32 r = 0;
-    if (*(s32 *)(p + 68) != 0) {
-        r = *(s32 *)(p + 72) != 0;
+/* Returns 1 for a marking spawner (+0x44) that also has +0x48 set, which makes its marks count
+   toward failing the mission. */
+s32 func_L01_003B5F10(u8 *self) {
+    u8 *spawner = *(u8 **)(self + 104);
+    s32 result = 0;
+    if (*(s32 *)(spawner + 68) != 0) {
+        result = *(s32 *)(spawner + 72) != 0;
     }
-    return r;
+    return result;
 }
 /* localdecomp:end func_L01_003B5F10 */
 
 /* localdecomp:start func_L01_003B5F30 */
-int func_L01_003B5F30(char *a) {
-    char *p = *(char **)(a + 104);
-    int x = *(int *)(p + 192);
-    if (x == 0) {
+/* Returns 1 when every living spawned moby is marked. Returns 0 before anything has spawned. */
+int func_L01_003B5F30(char *self) {
+    char *spawner = *(char **)(self + 104);
+    int spawned = *(int *)(spawner + 192);
+    if (spawned == 0) {
         return 0;
     }
-    return *(int *)(p + 76) == x - *(int *)(p + 196);
+    return *(int *)(spawner + 76) == spawned - *(int *)(spawner + 196);
 }
 /* localdecomp:end func_L01_003B5F30 */
 
@@ -93,19 +99,21 @@ typedef struct {
     V_003B5F60 *v;
 } M_003B5F60;
 
-f32 func_L01_003B5F60(M_003B5F60 *m) {
-    V_003B5F60 *v = m->v;
-    s32 a = v->x4C;
-    s32 b;
-    if (a == 0) return 0.0f;
-    b = v->xC0 - v->xC4;
-    if (a == b) return 1.0f;
-    return (f32)a / (f32)b;
+/* Returns the fraction of the living spawned mobys that are marked. */
+f32 func_L01_003B5F60(M_003B5F60 *self) {
+    V_003B5F60 *spawner = self->v;
+    s32 marked = spawner->x4C;
+    s32 alive;
+    if (marked == 0) return 0.0f;
+    alive = spawner->xC0 - spawner->xC4;
+    if (marked == alive) return 1.0f;
+    return (f32)marked / (f32)alive;
 }
 /* localdecomp:end func_L01_003B5F60 */
 
 /* localdecomp:start func_L01_003B5FC8 */
-s32 func_L01_003B5FC8(u8 *a) {
-    return *(s32 *)(*(u8 **)(a + 0x68) + 0x4C);
+/* Returns the number of marked spawned mobys. */
+s32 func_L01_003B5FC8(u8 *self) {
+    return *(s32 *)(*(u8 **)(self + 0x68) + 0x4C);
 }
 /* localdecomp:end func_L01_003B5FC8 */

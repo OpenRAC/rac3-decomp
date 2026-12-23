@@ -246,14 +246,16 @@ extern void func_003E74C0();
 extern s32 func_003E74D0();
 typedef struct { s32 a[0x12]; s32 x48; } S_E8;
 typedef struct { u8 p[0x2C]; S_E8 *x2C; } T_E8;
-void func_003EE290(T_E8 *a0) {
+/* Releases the reference to each of a container's children and clears their slots. The child
+   count is left as it is. */
+void func_003EE290(T_E8 *container) {
     s32 i;
-    for (i = 0; i < a0->x2C->x48; i++) {
-        s32 *p = (s32 *)((u8 *)(i << 2) + (s32)a0->x2C);
-        if (*p != 0) {
-            func_003E74D0(*p);
+    for (i = 0; i < container->x2C->x48; i++) {
+        s32 *slot = (s32 *)((u8 *)(i << 2) + (s32)container->x2C);
+        if (*slot != 0) {
+            func_003E74D0(*slot);
         }
-        *p = 0;
+        *slot = 0;
     }
 }
 /* localdecomp:end func_003EE290 */

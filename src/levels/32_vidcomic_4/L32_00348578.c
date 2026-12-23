@@ -7,28 +7,30 @@ extern void func_L01_00445208(void *, void *, void *, void *, void *, f32);
 
 /* a curve: the point count, then the points from offset 0x10 (row 0 is the header) */
 typedef struct {
-    s32 n;
+    s32 count;
 } C_00348578;
 
-void func_L32_00348578(C_00348578 *c, vu0_v4 *out, f32 t) {
-    vu0_v4 *v = (vu0_v4 *)c;
-    vu0_v4 a;
-    vu0_v4 b;
+/* Writes the point at t (0 to 1) along a smooth curve through a path's points to out, making up
+   the missing neighbors at either end. Writes zero for no path. */
+void func_L32_00348578(C_00348578 *path, vu0_v4 *out, f32 t) {
+    vu0_v4 *points = (vu0_v4 *)path;
+    vu0_v4 before;
+    vu0_v4 after;
     s32 n;
-    s32 seg;
-    f32 f;
+    s32 segment;
+    f32 position;
     f32 frac;
 
     qzero(out);
-    if (c == 0) {
+    if (path == 0) {
         return;
     }
-    n = c->n;
+    n = path->count;
     if (n <= 0) {
         return;
     }
     if (n == 1) {
-        *out = v[1];
+        *out = points[1];
         return;
     }
     if (1.0f < t) {
@@ -36,25 +38,25 @@ void func_L32_00348578(C_00348578 *c, vu0_v4 *out, f32 t) {
     } else if (t < 0.0f) {
         t = 0.0f;
     }
-    seg = (s32)(t * (f32)(n - 1));
-    if (n - 2 < seg) {
-        *out = v[n];
+    segment = (s32)(t * (f32)(n - 1));
+    if (n - 2 < segment) {
+        *out = points[n];
         return;
     }
-    if (seg == 0) {
-        vec_sub_ba(&a, &v[1], &v[2]);
-        vec_add_ba(&a, &a, &v[1]);
+    if (segment == 0) {
+        vec_sub_ba(&before, &points[1], &points[2]);
+        vec_add_ba(&before, &before, &points[1]);
     } else {
-        a = v[seg];
+        before = points[segment];
     }
-    if (seg == c->n - 2) {
-        vec_sub_ba(&b, &v[c->n], &v[c->n - 1]);
-        vec_add_ab(&b, &b, &v[c->n]);
+    if (segment == path->count - 2) {
+        vec_sub_ba(&after, &points[path->count], &points[path->count - 1]);
+        vec_add_ab(&after, &after, &points[path->count]);
     } else {
-        b = v[seg + 3];
+        after = points[segment + 3];
     }
-    f = t * (f32)(c->n - 1);
-    frac = f - cvtsw_asm(cvtws_asm(f));
-    func_L01_00445208(out, &v[seg + 1], &v[seg + 2], &a, &b, frac);
+    position = t * (f32)(path->count - 1);
+    frac = position - cvtsw_asm(cvtws_asm(position));
+    func_L01_00445208(out, &points[segment + 1], &points[segment + 2], &before, &after, frac);
 }
 /* localdecomp:end func_L32_00348578 */

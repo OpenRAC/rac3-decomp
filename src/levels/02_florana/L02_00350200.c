@@ -10,41 +10,44 @@ extern f32 func_0038DB00(f32, f32);
 extern f32 func_0038CED8(void *);
 extern void func_L01_0044E850(void *, void *, s32, f32, f32);
 
-void func_L02_00350200(u8 *a0, s32 a1)
+/* Turns the enemy's head and torso joints. With `aim` set, the yaw and pitch toward the hero's
+   aim point (clamped to 90 and 30 degrees) are written to pvars first; the joint spring is
+   stepped either way. */
+void func_L02_00350200(u8 *moby, s32 aim)
 {
-    u8 *v;
-    V4 a;
-    V4 b;
-    V4 d;
-    f32 ang;
-    f32 p;
-    f32 rate;
-    f32 rate2;
+    u8 *pvars;
+    V4 target;
+    V4 eye;
+    V4 to_target;
+    f32 yaw;
+    f32 pitch;
+    f32 gain;
+    f32 damping;
 
-    v = *(u8 **)(a0 + 0x68);
-    rate = 0.04f;
-    rate2 = 0.3f;
-    *(u128_t *)&a = *(u128_t *)D_001A4CC0;
-    if (a1) {
-        *(u128_t *)&b = *(u128_t *)(a0 + 0x10);
-        b.z += 2.0f;
-        vec_sub_ab(&d, &a, &b);
-        ang = func_0038DB00(func_0038D160(d.x, d.y), *(f32 *)(a0 + 0xF8));
-        p = -func_0038D160(func_0038CED8(&d), d.z);
-        if (ang > 1.5707964f) {
-            ang = 1.5707964f;
-        } else if (ang < -1.5707964f) {
-            ang = -1.5707964f;
+    pvars = *(u8 **)(moby + 0x68);
+    gain = 0.04f;
+    damping = 0.3f;
+    *(u128_t *)&target = *(u128_t *)D_001A4CC0;
+    if (aim) {
+        *(u128_t *)&eye = *(u128_t *)(moby + 0x10);
+        eye.z += 2.0f;
+        vec_sub_ab(&to_target, &target, &eye);
+        yaw = func_0038DB00(func_0038D160(to_target.x, to_target.y), *(f32 *)(moby + 0xF8));
+        pitch = -func_0038D160(func_0038CED8(&to_target), to_target.z);
+        if (yaw > 1.5707964f) {
+            yaw = 1.5707964f;
+        } else if (yaw < -1.5707964f) {
+            yaw = -1.5707964f;
         }
-        if (p > 0.5235988f) {
-            p = 0.5235988f;
-        } else if (p < -0.5235988f) {
-            p = -0.5235988f;
+        if (pitch > 0.5235988f) {
+            pitch = 0.5235988f;
+        } else if (pitch < -0.5235988f) {
+            pitch = -0.5235988f;
         }
-        *(f32 *)(v + 0x2A4) = p;
-        *(f32 *)(v + 0x2A8) = ang * 0.6f;
-        *(f32 *)(v + 0x9A8) = ang * 0.4f;
+        *(f32 *)(pvars + 0x2A4) = pitch;
+        *(f32 *)(pvars + 0x2A8) = yaw * 0.6f;
+        *(f32 *)(pvars + 0x9A8) = yaw * 0.4f;
     }
-    func_L01_0044E850(a0, v + 0x940, 3, rate * 1.44f, rate2 * 1.44f);
+    func_L01_0044E850(moby, pvars + 0x940, 3, gain * 1.44f, damping * 1.44f);
 }
 /* localdecomp:end func_L02_00350200 */

@@ -10,7 +10,7 @@
  */
 typedef struct {
     u8 pad0[0x64];
-    s32 unk64[0x29];
+    s32 ids[0x29];
 } S_00688460;
 extern s32 func_L39_0067F1B0(void);
 extern s32 func_003E8EF0(s32, s32, s32, f32, f32, f32, f32, f32);
@@ -22,57 +22,57 @@ extern s32 func_L01_00516C78(s32, s32, s32);
 extern s32 D_L39_0024736C;
 __asm__(".extern D_L39_0024736C, 16");
 extern s32 D_001DBC5C_sda;
-void func_L39_00688460(void *menu, f32 x, f32 y, f32 width, f32 height, f32 depth, void *p1, void *p2, void *p3, void *p4, void *p5) {
+void func_L39_00688460(void *menu, f32 x, f32 y, f32 width, f32 height, f32 depth, void *corner_a_id, void *corner_b_id, void *frame_id, void *fill_id, void *shadow_id) {
     S_00688460 *table = (S_00688460 *)menu;
     s32 i;
 
-    table->unk64[0] = *(s32 *)p5 = func_L39_0067F1B0();
-    func_003E8EF0(*(s32 *)p5, 0x3F, 0x80000000, x, y, width + 0.006f, height + 0.006f, depth);
-    func_003E8630(D_L39_0024736C, *(s32 *)p5);
-    table->unk64[1] = *(s32 *)p3 = func_L39_0067F1B0();
-    func_003E8EF0(*(s32 *)p3, 0x3F, 0x331465B7, x, y, width + 0.001f, height + 0.001f, depth);
-    func_003E8630(D_001DBC5C_sda, *(s32 *)p3);
-    table->unk64[2] = *(s32 *)p4 = func_L39_0067F1B0();
-    func_003E8EF0(*(s32 *)p4, 0x40, 0x802299DE, x, y, width, height, depth);
-    func_003E8630(D_001DBC5C_sda, *(s32 *)p4);
-    table->unk64[3] = *(s32 *)p1 = func_L39_0067F1B0();
-    func_003E8EF0(*(s32 *)p1, 0x3D, 0x332299DE, x, y, width, height, depth);
-    func_003E8630(D_001DBC5C_sda, *(s32 *)p1);
-    table->unk64[4] = *(s32 *)p2 = func_L39_0067F1B0();
-    func_003E8EF0(*(s32 *)p2, 0x3E, 0x332299DE, x, y, width, height, depth);
-    func_003E8630(D_001DBC5C_sda, *(s32 *)p2);
-    table->unk64[5] = func_L39_0067F1B0();
-    func_003E51F8(table->unk64[5]);
-    func_L01_00516AA0(table->unk64[5], 1, 0);
-    func_L01_00516C78(table->unk64[5], 3, 3);
-    func_003E8630(D_L39_0024736C, table->unk64[5]);
-    table->unk64[6] = func_L39_0067F1B0();
-    func_003E8EF0(table->unk64[6], 0x80, 0x332299DE, 0.5f, 0.5f, 1.0f, 1.0f, 0.5f);
-    func_L01_00516AA0(table->unk64[6], 1, 0);
-    func_003E8630(D_L39_0024736C, table->unk64[6]);
-    table->unk64[7] = func_L39_0067F1B0();
-    func_003E8EF0(table->unk64[7], 0x80, 0x332299DE, 0.5f, 0.5f, 1.0f, -1.0f, 0.5f);
-    func_L01_00516AA0(table->unk64[7], 1, 0);
-    func_003E8630(D_L39_0024736C, table->unk64[7]);
+    table->ids[0] = *(s32 *)shadow_id = func_L39_0067F1B0();
+    func_003E8EF0(*(s32 *)shadow_id, 0x3F, 0x80000000, x, y, width + 0.006f, height + 0.006f, depth);
+    func_003E8630(D_L39_0024736C, *(s32 *)shadow_id);
+    table->ids[1] = *(s32 *)frame_id = func_L39_0067F1B0();
+    func_003E8EF0(*(s32 *)frame_id, 0x3F, 0x331465B7, x, y, width + 0.001f, height + 0.001f, depth);
+    func_003E8630(D_001DBC5C_sda, *(s32 *)frame_id);
+    table->ids[2] = *(s32 *)fill_id = func_L39_0067F1B0();
+    func_003E8EF0(*(s32 *)fill_id, 0x40, 0x802299DE, x, y, width, height, depth);
+    func_003E8630(D_001DBC5C_sda, *(s32 *)fill_id);
+    table->ids[3] = *(s32 *)corner_a_id = func_L39_0067F1B0();
+    func_003E8EF0(*(s32 *)corner_a_id, 0x3D, 0x332299DE, x, y, width, height, depth);
+    func_003E8630(D_001DBC5C_sda, *(s32 *)corner_a_id);
+    table->ids[4] = *(s32 *)corner_b_id = func_L39_0067F1B0();
+    func_003E8EF0(*(s32 *)corner_b_id, 0x3E, 0x332299DE, x, y, width, height, depth);
+    func_003E8630(D_001DBC5C_sda, *(s32 *)corner_b_id);
+    table->ids[5] = func_L39_0067F1B0();
+    func_003E51F8(table->ids[5]);
+    func_L01_00516AA0(table->ids[5], 1, 0);
+    func_L01_00516C78(table->ids[5], 3, 3);
+    func_003E8630(D_L39_0024736C, table->ids[5]);
+    table->ids[6] = func_L39_0067F1B0();
+    func_003E8EF0(table->ids[6], 0x80, 0x332299DE, 0.5f, 0.5f, 1.0f, 1.0f, 0.5f);
+    func_L01_00516AA0(table->ids[6], 1, 0);
+    func_003E8630(D_L39_0024736C, table->ids[6]);
+    table->ids[7] = func_L39_0067F1B0();
+    func_003E8EF0(table->ids[7], 0x80, 0x332299DE, 0.5f, 0.5f, 1.0f, -1.0f, 0.5f);
+    func_L01_00516AA0(table->ids[7], 1, 0);
+    func_003E8630(D_L39_0024736C, table->ids[7]);
     for (i = 0; i < 30; i++) {
-        table->unk64[8 + i] = func_L39_0067F1B0();
-        func_003E51F8(table->unk64[8 + i]);
-        func_L01_00516AA0(table->unk64[8 + i], 1, 0);
-        func_L01_00516C78(table->unk64[8 + i], 3, 3);
-        func_003E8630(D_L39_0024736C, table->unk64[8 + i]);
+        table->ids[8 + i] = func_L39_0067F1B0();
+        func_003E51F8(table->ids[8 + i]);
+        func_L01_00516AA0(table->ids[8 + i], 1, 0);
+        func_L01_00516C78(table->ids[8 + i], 3, 3);
+        func_003E8630(D_L39_0024736C, table->ids[8 + i]);
     }
     for (i = 0; i < 1; i++) {
-        table->unk64[0x26 + i] = func_L39_0067F1B0();
-        func_003E9270(table->unk64[0x26 + i], 0x332299DE, 0.5f, 0.5f, 0.5f, 0.5f, 0.05f, 0.05f);
-        func_L01_00516AA0(table->unk64[0x26 + i], 1, 0);
-        func_003E8630(D_L39_0024736C, table->unk64[0x26 + i]);
+        table->ids[0x26 + i] = func_L39_0067F1B0();
+        func_003E9270(table->ids[0x26 + i], 0x332299DE, 0.5f, 0.5f, 0.5f, 0.5f, 0.05f, 0.05f);
+        func_L01_00516AA0(table->ids[0x26 + i], 1, 0);
+        func_003E8630(D_L39_0024736C, table->ids[0x26 + i]);
     }
     for (i = 0; i < 2; i++) {
-        table->unk64[0x27 + i] = func_L39_0067F1B0();
-        func_003E51F8(table->unk64[0x27 + i]);
-        func_L01_00516AA0(table->unk64[0x27 + i], 1, 0);
-        func_L01_00516C78(table->unk64[0x27 + i], 3, 3);
-        func_003E8630(D_L39_0024736C, table->unk64[0x27 + i]);
+        table->ids[0x27 + i] = func_L39_0067F1B0();
+        func_003E51F8(table->ids[0x27 + i]);
+        func_L01_00516AA0(table->ids[0x27 + i], 1, 0);
+        func_L01_00516C78(table->ids[0x27 + i], 3, 3);
+        func_003E8630(D_L39_0024736C, table->ids[0x27 + i]);
     }
 }
 /* localdecomp:end func_L39_00688460 */
@@ -146,7 +146,7 @@ extern s32 func_00120048(u8 *, u8 *, ...);
 void func_L39_006888B8(void) {
     s32 i;
     s32 j;
-    s32 s;
+    s32 sector;
 
     D_L39_003D2880[4] = func_L39_0067F0A0();
     func_003E9138(D_L39_003D2880[4], 0, 0.5f, 0.5f, 1.999f, 1.0f, 0);
@@ -156,8 +156,8 @@ void func_L39_006888B8(void) {
     func_003E9138(D_L39_003D2880[5], 0, 0.5f, 0.5f, 1.999f, 1.0f, 0);
     func_003E87B8(D_L39_003D2880[5], 1, 8);
     func_003E8630(D_L39_0024737C, D_L39_003D2880[5]);
-    s = D_001F0A00.e[func_L39_005B43C8(0x41, 0x46)].off + D_001F0A00.base;
-    func_003A26F0(D_L39_00247520, s, D_001F0A00.e[func_L39_005B43C8(0x41, 0x46)].len);
+    sector = D_001F0A00.e[func_L39_005B43C8(0x41, 0x46)].off + D_001F0A00.base;
+    func_003A26F0(D_L39_00247520, sector, D_001F0A00.e[func_L39_005B43C8(0x41, 0x46)].len);
     func_L39_005DBEE8(func_003B43B0(0), D_L39_00247520, 0);
     func_003E8710(D_L39_003D2880[4], func_003B43B0(0));
     func_003E8710(D_L39_003D2880[5], func_003B43B0(0));

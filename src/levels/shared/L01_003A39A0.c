@@ -144,142 +144,142 @@ extern void func_L01_003A4810(Moby_3A2258 *);
 
 /* Moby init: resets the state block, picks up to 8 nearby objects and chooses the first animation. */
 /* Float literals carry 9 significant digits: this gcc rounds shorter decimals one ulp off. */
-s32 func_L01_003A39A0(Moby_3A2258 *self) {
-    Ctx_3A2258 *s;
-    Moby_3A2258 *o;
-    s32 n;
+s32 func_L01_003A39A0(Moby_3A2258 *moby) {
+    Ctx_3A2258 *pvars;
+    Moby_3A2258 *other;
+    s32 count;
     s32 i;
 
-    s = self->pCtx;
-    if (D_001D545C == 1 && self->bB0 != 0xFF && (u16)(self->hB2 - 0x5E) < 2 &&
-        (D_001BBC40[self->bB0 + (D_001D545C << 4)] & 0x80)) {
-        func_003C2880(self);
+    pvars = moby->pCtx;
+    if (D_001D545C == 1 && moby->bB0 != 0xFF && (u16)(moby->hB2 - 0x5E) < 2 &&
+        (D_001BBC40[moby->bB0 + (D_001D545C << 4)] & 0x80)) {
+        func_003C2880(moby);
         return 1;
     }
     D_L01_001D67AC = 0;
     if (func_00382468(2) != 0) {
-        self->h34 |= 0x8000;
+        moby->h34 |= 0x8000;
     }
-    self->f2C = self->pTbl->f24;
-    s->b3F = 0;
-    if (s->w3C0 == 0) {
-        self->h7C = 0x7FF;
+    moby->f2C = moby->pTbl->f24;
+    pvars->b3F = 0;
+    if (pvars->w3C0 == 0) {
+        moby->h7C = 0x7FF;
     } else {
-        self->h7C = 0;
+        moby->h7C = 0;
     }
-    s->w418 = 0;
-    s->w2F0 = 0;
-    s->w2F4 = 0;
-    s->w3DC = 0;
+    pvars->w418 = 0;
+    pvars->w2F0 = 0;
+    pvars->w2F4 = 0;
+    pvars->w3DC = 0;
     for (i = 0; i < 8; i++) {
-        s->a3F0[i] = 0;
+        pvars->a3F0[i] = 0;
     }
-    n = 0;
-    o = D_L01_001E001C;
-    if (o < D_L01_001E0020) {
+    count = 0;
+    other = D_L01_001E001C;
+    if (other < D_L01_001E0020) {
         do {
-            if (o->hAA == 0x1BAF || o->hAA == 0x1E8D) {
-                s->a3F0[n] = o;
-                o->w98 = 0;
-                o->h34 = (o->h34 | 0x41) & 0xEFFF;
-                func_L01_004AA7E8(o, 1);
-                n++;
-                if (n >= 8) {
+            if (other->hAA == 0x1BAF || other->hAA == 0x1E8D) {
+                pvars->a3F0[count] = other;
+                other->w98 = 0;
+                other->h34 = (other->h34 | 0x41) & 0xEFFF;
+                func_L01_004AA7E8(other, 1);
+                count++;
+                if (count >= 8) {
                     break;
                 }
             }
-            o++;
-        } while (o < D_L01_001E0020_3A39A0);
+            other++;
+        } while (other < D_L01_001E0020_3A39A0);
     }
-    s->q380 = self->v10.q;
-    s->f420 = self->fF8;
-    s->f190 = 0.5f;
-    s->f194 = 0.5f;
-    s->b1D7 = 1;
-    s->b170 = 0xF;
-    s->b1A8 = 4;
-    s->f19C = 0.150000006f;
-    s->b171 = 5;
-    s->b172 = 5;
+    pvars->q380 = moby->v10.q;
+    pvars->f420 = moby->fF8;
+    pvars->f190 = 0.5f;
+    pvars->f194 = 0.5f;
+    pvars->b1D7 = 1;
+    pvars->b170 = 0xF;
+    pvars->b1A8 = 4;
+    pvars->f19C = 0.150000006f;
+    pvars->b171 = 5;
+    pvars->b172 = 5;
     if (func_00382468(2) != 0) {
-        s->b176 = 9;
+        pvars->b176 = 9;
     }
-    s->b1A9 = 1;
-    s->b1DB = 0xFF;
-    s->b1D8 = 1;
-    s->b1D9 = 1;
-    s->b1DA = 0;
-    s->f1A0 = self->v10.f.z - 10.0f;
-    s->w1DC = s->w3D8;
+    pvars->b1A9 = 1;
+    pvars->b1DB = 0xFF;
+    pvars->b1D8 = 1;
+    pvars->b1D9 = 1;
+    pvars->b1DA = 0;
+    pvars->f1A0 = moby->v10.f.z - 10.0f;
+    pvars->w1DC = pvars->w3D8;
     if (D_001D545C == 0xC) {
-        s->h1AA = 0x280B;
+        pvars->h1AA = 0x280B;
     }
-    s->f210 = 1.0f;
-    s->f74 = 0.5f;
-    s->pBC = s->b300;
-    s->f70 = 0.699999988f;
-    s->f78 = 0.649999976f;
-    s->f7C = 1.0f;
-    s->f80 = 1.48352981f;
-    s->fA0 = 0.34906584f;
-    s->f9C = 0.00392000005f;
-    func_L01_0045BD78(self, 0.0112000005f, 0.120000005f, 0.0201061945f, 0.502654850f);
-    s->b58 = 0x14;
-    s->b5A = 0xE;
-    if (s->h34 == 0) {
-        s->h34 = 5;
-        s->f30 = 5.0f;
+    pvars->f210 = 1.0f;
+    pvars->f74 = 0.5f;
+    pvars->pBC = pvars->b300;
+    pvars->f70 = 0.699999988f;
+    pvars->f78 = 0.649999976f;
+    pvars->f7C = 1.0f;
+    pvars->f80 = 1.48352981f;
+    pvars->fA0 = 0.34906584f;
+    pvars->f9C = 0.00392000005f;
+    func_L01_0045BD78(moby, 0.0112000005f, 0.120000005f, 0.0201061945f, 0.502654850f);
+    pvars->b58 = 0x14;
+    pvars->b5A = 0xE;
+    if (pvars->h34 == 0) {
+        pvars->h34 = 5;
+        pvars->f30 = 5.0f;
     }
-    s->f40 = 2.0f;
-    s->b38 = 1;
-    s->b39 = 1;
-    s->b3E = 1;
-    s->b5E = 0;
-    s->b5F = 0;
-    s->w2E0 = 0;
-    s->h2E4 = 0;
-    s->h2E6 = 0;
-    s->w2E8 = 0;
-    s->w3A4 = 0;
-    if (s->w240 > 0) {
-        void **p = (void **)func_L01_0043B548(0x19E1, 0x6C);
+    pvars->f40 = 2.0f;
+    pvars->b38 = 1;
+    pvars->b39 = 1;
+    pvars->b3E = 1;
+    pvars->b5E = 0;
+    pvars->b5F = 0;
+    pvars->w2E0 = 0;
+    pvars->h2E4 = 0;
+    pvars->h2E6 = 0;
+    pvars->w2E8 = 0;
+    pvars->w3A4 = 0;
+    if (pvars->w240 > 0) {
+        void **vtable = (void **)func_L01_0043B548(0x19E1, 0x6C);
 
-        s->w240 = -1;
-        if (self->b43 != 0) {
-            func_003C3A10(self, 0, 0, 0);
+        pvars->w240 = -1;
+        if (moby->b43 != 0) {
+            func_003C3A10(moby, 0, 0, 0);
         }
-        s->b24E = 0x12;
-        s->b24F = 8;
-        ((void (*)(Moby_3A2258 *))*p)(self);
-    } else if (s->w3B4 != 0) {
-        func_L01_004450F0(self, 0x10, 6);
-        self->w98 = 0;
-        self->h34 = (self->h34 | 0x41) & 0xEFFF;
-        func_L01_004AA7E8(self, 1);
-    } else if (s->w41C != 0) {
-        func_L01_003A4810(self);
-    } else if (s->w3AC != -1 && s->w2F8 == 0) {
-        func_L01_004450F0(self, 1, 5);
-        if (self->b43 != 0) {
-            func_003C3A10(self, 0, 0, 0);
+        pvars->b24E = 0x12;
+        pvars->b24F = 8;
+        ((void (*)(Moby_3A2258 *))*vtable)(moby);
+    } else if (pvars->w3B4 != 0) {
+        func_L01_004450F0(moby, 0x10, 6);
+        moby->w98 = 0;
+        moby->h34 = (moby->h34 | 0x41) & 0xEFFF;
+        func_L01_004AA7E8(moby, 1);
+    } else if (pvars->w41C != 0) {
+        func_L01_003A4810(moby);
+    } else if (pvars->w3AC != -1 && pvars->w2F8 == 0) {
+        func_L01_004450F0(moby, 1, 5);
+        if (moby->b43 != 0) {
+            func_003C3A10(moby, 0, 0, 0);
         }
     } else {
-        func_L01_004450F0(self, 2, 0);
-        if (self->b43 != 0) {
-            func_003C3A10(self, 0, 0, 0);
+        func_L01_004450F0(moby, 2, 0);
+        if (moby->b43 != 0) {
+            func_003C3A10(moby, 0, 0, 0);
         }
-        if (s->w2F8 != -1) {
-            func_L01_004450F0(self, 4, -1);
-            if (self->b43 != 8) {
-                func_003C3A10(self, 8, 0, 0);
+        if (pvars->w2F8 != -1) {
+            func_L01_004450F0(moby, 4, -1);
+            if (moby->b43 != 8) {
+                func_003C3A10(moby, 8, 0, 0);
             }
         }
     }
-    if (s->w3C0 != 0) {
+    if (pvars->w3C0 != 0) {
         return 0;
     }
-    if (s->b44 < 5) {
-        s->b44 = 5;
+    if (pvars->b44 < 5) {
+        pvars->b44 = 5;
     }
     return 0;
 }

@@ -67,19 +67,21 @@ extern void func_00125110(int);
 extern u64 func_00125820(void);
 extern void func_00125328(u64);
 
+/* Starts timer 2 and schedules the next alarm interrupt. Returns 1 if the timer was already
+   counting, 0 if this call started it. */
 s32 func_00125290(void) {
-    s32 r = func_00124920();
-    u32 v = *(volatile u32 *)0x10001010;
+    s32 interrupts_were_enabled = func_00124920();
+    u32 timer_mode = *(volatile u32 *)0x10001010;
 
-    if (v & 0x80) {
-        if (r != 0) {
+    if (timer_mode & 0x80) {
+        if (interrupts_were_enabled != 0) {
             func_00124970();
         }
         return 1;
     }
-    func_00125110((int)((v & 0xFFFFF3FF) | 0x80));
+    func_00125110((int)((timer_mode & 0xFFFFF3FF) | 0x80));
     func_00125328(func_00125820());
-    if (r != 0) {
+    if (interrupts_were_enabled != 0) {
         func_00124970();
     }
     return 0;

@@ -29,96 +29,99 @@ extern void func_L01_0031F258(u8 *);
 extern void func_003C2880(u8 *);
 extern void func_L01_00303658(u8 *);
 
-void func_L01_004596E8(s32 (*filter)(u8 *), void (*deflt)(u8 *))
+/* Calls the class-specific routine for every live moby that passes filter (all of them when
+   filter is 0), and fallback for classes not listed; probably used to end or set off every
+   active weapon device. */
+void func_L01_004596E8(s32 (*filter)(u8 *), void (*fallback)(u8 *))
 {
-    u8 *m;
-    s32 (*f)(u8 *) = filter;
-    void (*d)(u8 *) = deflt;
+    u8 *moby;
+    s32 (*filter_fn)(u8 *) = filter;
+    void (*fallback_fn)(u8 *) = fallback;
 
-    for (m = D_L01_001E0020; m < D_L01_001E0024; m += 256) {
-        if (m == 0) continue;
-        if (m[32] == 254) continue;
-        if (m[32] == 253) continue;
-        if (filter != 0 && f(m) == 0) continue;
-        switch (*(s16 *)(m + 170)) {
+    for (moby = D_L01_001E0020; moby < D_L01_001E0024; moby += 256) {
+        if (moby == 0) continue;
+        if (moby[32] == 254) continue;
+        if (moby[32] == 253) continue;
+        if (filter != 0 && filter_fn(moby) == 0) continue;
+        switch (*(s16 *)(moby + 170)) {
         case 6225:
-            func_L01_0035C6B0(m);
+            func_L01_0035C6B0(moby);
             break;
         case 6273:
-            func_L01_00385EA0(m);
+            func_L01_00385EA0(moby);
             break;
         case 6874:
-            func_L01_003C38D0(m);
+            func_L01_003C38D0(moby);
             break;
         case 4966:
-            func_L01_0032E2B0(m);
+            func_L01_0032E2B0(moby);
             break;
         case 4967:
-            func_L01_00330390(m);
+            func_L01_00330390(moby);
             break;
         case 6253:
-            func_L01_00379368(m);
+            func_L01_00379368(moby);
             break;
         case 7107:
-            func_L01_003D42D0(m);
+            func_L01_003D42D0(moby);
             break;
         case 6299:
-            func_L01_0039FEB0(m);
+            func_L01_0039FEB0(moby);
             break;
         case 7486:
-            func_L01_003DABC8(m);
+            func_L01_003DABC8(moby);
             break;
         case 2473:
-            func_L01_00309B70(m);
+            func_L01_00309B70(moby);
             break;
         case 6247:
-            func_L01_00371C98(m);
+            func_L01_00371C98(moby);
             break;
         case 7685:
-            func_L01_003E1550(m);
+            func_L01_003E1550(moby);
             break;
         case 6282:
-            func_L01_0038FCA8(m);
+            func_L01_0038FCA8(moby);
             break;
         case 6234:
-            func_L01_00362600(m);
+            func_L01_00362600(moby);
             break;
         case 6232:
-            func_L01_0035FEB8(m);
+            func_L01_0035FEB8(moby);
             break;
         case 6280:
-            func_L01_0038C9A0(m);
+            func_L01_0038C9A0(moby);
             break;
         case 6258:
-            func_L01_003837A8(m);
+            func_L01_003837A8(moby);
             break;
         case 6291:
-            func_L01_003968E8(m);
+            func_L01_003968E8(moby);
             break;
         case 6292:
-            func_L01_00399A40(m);
+            func_L01_00399A40(moby);
             break;
         case 2690:
-            func_L01_00344A40(m);
+            func_L01_00344A40(moby);
             break;
         case 2715:
-            func_L01_0030C860(m);
+            func_L01_0030C860(moby);
             break;
         case 3684:
-            func_L01_0031DB60(m);
+            func_L01_0031DB60(moby);
             break;
         case 3790:
         case 6295:
-            func_L01_0031F258(m);
+            func_L01_0031F258(moby);
             break;
         case 3291:
-            func_003C2880(m);
+            func_003C2880(moby);
             break;
         case 806:
-            if (*(u8 **)(m + 184) == m) func_L01_00303658(m);
+            if (*(u8 **)(moby + 184) == moby) func_L01_00303658(moby);
             break;
         default:
-            if (deflt != 0) d(m);
+            if (fallback != 0) fallback_fn(moby);
             break;
         }
     }
@@ -130,27 +133,28 @@ LINKER_REMNANT("asm/levels", func_L01_00459AF0);
 /* localdecomp:start func_L01_00459AF8 */
 typedef struct {
     u8 f0;
-    u8 f1;
+    u8 upgrade_level;
     u8 pad2[130];
     u16 f84;
     u8 pad86[4];
-    u16 f8A;
+    u16 max_ammo;
     u8 pad8C[100];
 } __attribute__((aligned(16))) Ent_00456808;
 extern Ent_00456808 D_L01_002C5600[];
 extern u8 D_00142CA0[];
 extern u8 D_001425C0[];
 extern s32 D_001427F0[];
+/* Refills the ammo of every owned item to the maximum of its current weapon-table row. */
 void func_L01_00459AF8(void) {
-    Ent_00456808 e;
-    s32 i;
-    for (i = 0; i < 156; i++) {
-        e = D_L01_002C5600[i];
-        if (e.f0 != 0 && e.f1 == 0) {
-            if (D_00142CA0[i] != 0) {
-                e = D_L01_002C5600[D_001425C0[i]];
-                if (e.f84 != 0) {
-                    D_001427F0[i] = e.f8A;
+    Ent_00456808 row;
+    s32 item;
+    for (item = 0; item < 156; item++) {
+        row = D_L01_002C5600[item];
+        if (row.f0 != 0 && row.upgrade_level == 0) {
+            if (D_00142CA0[item] != 0) {
+                row = D_L01_002C5600[D_001425C0[item]];
+                if (row.f84 != 0) {
+                    D_001427F0[item] = row.max_ammo;
                 }
             }
         }
@@ -161,12 +165,14 @@ void func_L01_00459AF8(void) {
 /* localdecomp:start func_L01_00459BE8 */
 extern s32 D_L01_001E0200[2];
 extern s32 D_L01_0021FF38[];
-void func_L01_00459BE8(s32 a0, s32 a1, f32 f12) {
-    s32 i;
-    for (i = 0; i < 2; i++) {
-        if (D_L01_001E0200[i] == a0) {
-            s32 *q = (s32 *)((u8 *)D_L01_0021FF38 + a1 * 4 + i * 0x270);
-            *q += (s32)(f12 * 32.0f);
+/* Adds damage, in 1/32 units, to the per-item damage tally of moby when it is one of the two
+   tracked targets; the tallies later share out weapon experience. */
+void func_L01_00459BE8(s32 moby, s32 item, f32 damage) {
+    s32 slot;
+    for (slot = 0; slot < 2; slot++) {
+        if (D_L01_001E0200[slot] == moby) {
+            s32 *tally = (s32 *)((u8 *)D_L01_0021FF38 + item * 4 + slot * 0x270);
+            *tally += (s32)(damage * 32.0f);
         }
     }
 }
@@ -185,11 +191,13 @@ extern void func_003A5348(s32, s32, s32);
 extern void func_L01_00451F60(s32, s32, s32);
 extern void func_0039EF28(void);
 
-void func_L01_00459C50(s32 idx) {
+/* Awards skill point idx if it is new: marks it, plays a sound and shows a message; once all 30
+   are held it shows a further message, one time only. */
+void func_L01_00459C50(s32 skill_point) {
     s32 i;
 
-    if (D_001D54B0[idx] == 0) {
-        D_001D54B0[idx] = 1;
+    if (D_001D54B0[skill_point] == 0) {
+        D_001D54B0[skill_point] = 1;
         func_003A5348(1, 0, 0);
         func_L01_00451F60(1734, -1, 0);
         D_L01_001D6790 = 1;
@@ -212,8 +220,8 @@ extern Ent_00456808 D_L01_002C5600[];
 typedef int s128 __attribute__((mode(TI)));
 
 typedef struct {
-    u8 b0;
-    u8 b1;
+    u8 in_use;
+    u8 upgrade_level;
     u8 pad2[14];
     s128 rest[14];
 } E_00456A28;
@@ -221,19 +229,21 @@ typedef struct {
 extern u8 D_00142CA0[];
 extern u8 D_001425C0[];
 
+/* Returns 1 when every owned weapon is at its top upgrade level (level 4 for item 151, 7 for the
+   rest), else 0. */
 s32 func_L01_00459D18(void) {
-    E_00456A28 e;
-    s32 i;
+    E_00456A28 row;
+    s32 item;
 
-    for (i = 0; i < 156; i++) {
-        e = ((E_00456A28 *)&D_L01_002C5600)[i];
-        if (e.b0 != 0 && e.b1 == 0 && D_00142CA0[i] != 0) {
-            e = ((E_00456A28 *)&D_L01_002C5600)[D_001425C0[i]];
-            if (i == 151) {
-                if (e.b1 < 4) {
+    for (item = 0; item < 156; item++) {
+        row = ((E_00456A28 *)&D_L01_002C5600)[item];
+        if (row.in_use != 0 && row.upgrade_level == 0 && D_00142CA0[item] != 0) {
+            row = ((E_00456A28 *)&D_L01_002C5600)[D_001425C0[item]];
+            if (item == 151) {
+                if (row.upgrade_level < 4) {
                     return 0;
                 }
-            } else if (e.b1 < 7) {
+            } else if (row.upgrade_level < 7) {
                 return 0;
             }
         }
@@ -250,6 +260,8 @@ extern s32 D_L01_001D545C;
 extern s32 D_L01_001DFB90;
 extern void func_L01_00415DC8_00459EF0(s32);
 
+/* While the requested game mode is 3 or 4, passes D_L01_001DFB90 to func_L01_00415DC8, first
+   forcing it to 2 on levels 18, 20, 26 and 29. */
 void func_L01_00459EF0(void) {
     if ((u32)(D_L01_001D6690 - 3) < 2) {
         switch (D_L01_001D545C) {
@@ -531,6 +543,7 @@ void func_L01_00459F60(void) {
 /* localdecomp:start func_L01_0045A520 */
 extern s32 D_L01_001D7DB8_0045A520;
 __asm__(".extern D_L01_001D7DB8_0045A520, 4");
+/* Returns whether the frame countdown D_L01_001D7DB8 is still running. */
 s32 func_L01_0045A520(void) {
     return D_L01_001D7DB8_0045A520 > 0;
 }
@@ -539,8 +552,10 @@ s32 func_L01_0045A520(void) {
 /* localdecomp:start func_L01_0045A530 */
 extern s32 D_L01_001D7DB8;
 
-void func_L01_0045A530(s32 arg0) {
-    D_L01_001D7DB8 = (s32) ((arg0 * 5) + 2) / 6;
+/* Starts the frame countdown D_L01_001D7DB8; the argument is in 60 Hz frames and is converted to
+   50 Hz frames, rounded. */
+void func_L01_0045A530(s32 ntsc_frames) {
+    D_L01_001D7DB8 = (s32) ((ntsc_frames * 5) + 2) / 6;
 }
 /* localdecomp:end func_L01_0045A530 */
 
@@ -548,6 +563,7 @@ void func_L01_0045A530(s32 arg0) {
 extern s32 D_L01_001D7DB8;
 __asm__(".extern D_L01_001D7DB8, 4");
 
+/* Counts the frame countdown D_L01_001D7DB8 down by one, stopping at zero. */
 void func_L01_0045A550(void) {
     D_L01_001D7DB8--;
     if (D_L01_001D7DB8 < 0) {
@@ -559,7 +575,8 @@ void func_L01_0045A550(void) {
 /* localdecomp:start func_L01_0045A570 */
 extern s32 D_L01_001D7DBC;
 
-void func_L01_0045A570(s32 a) {
-    D_L01_001D7DBC = a;
+/* Sets how many frames game_mode_apply waits before it acts on a requested game mode. */
+void func_L01_0045A570(s32 frames) {
+    D_L01_001D7DBC = frames;
 }
 /* localdecomp:end func_L01_0045A570 */

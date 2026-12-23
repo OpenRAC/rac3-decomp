@@ -16,7 +16,7 @@ s32 func_L39_0068B1E0();
 s32 func_L39_0068B260();
 s32 func_L39_0068B2F8();
 s32 func_L39_00688340(s32, s32, s32);
-typedef struct { u8 pad[0x284]; s32 unk284; } S_0068AF68;
+typedef struct { u8 pad[0x284]; s32 request; } S_0068AF68;
 extern S_0068AF68 *D_L39_00247914[];
 
 s32 func_L39_0068AF68(void *menu, s32 event) {
@@ -36,7 +36,7 @@ s32 func_L39_0068AF68(void *menu, s32 event) {
         }
         func_L39_0068B2F8(menu, index, 1);
     } else if (event == 5) {
-        D_L39_00247914[0]->unk284 = 0x2C;
+        D_L39_00247914[0]->request = 0x2C;
         func_L39_00688340(0x17, 0, 0);
     } else {
         return 0;

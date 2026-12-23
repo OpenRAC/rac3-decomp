@@ -8,14 +8,16 @@ extern u8 D_001426E0[];
 extern u8 D_00142660[];
 extern u8 D_001A4BE0[];
 extern void func_00392DF0(s32 a0, s32 a1);
-void func_L03_0034B348(s32 a0) {
-    u8 c = D_001D545C;
+/* Records the current level number, clears a set of per-visit counters and flags, and requests a
+   change to the given level. */
+void func_L03_0034B348(s32 level) {
+    u8 current_level = D_001D545C;
     u8 *p = D_001426E0;
     u8 *g = D_001A4BE0;
     u8 *q;
-    s32 *w;
+    s32 *slot;
     s32 i;
-    p[80] = c;
+    p[80] = current_level;
     p[82] = 0;
     p[85] = 0;
     p[86] = 0;
@@ -29,10 +31,10 @@ void func_L03_0034B348(s32 a0) {
     q[118] = 0;
     q[117] = 0;
     q[119] = 0;
-    w = (s32 *)(q + 108);
+    slot = (s32 *)(q + 108);
     for (i = 3; i >= 0; i--) {
-        *w-- = 0;
+        *slot-- = 0;
     }
-    func_00392DF0(a0, 1);
+    func_00392DF0(level, 1);
 }
 /* localdecomp:end func_L03_0034B348 */

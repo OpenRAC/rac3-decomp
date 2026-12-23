@@ -300,6 +300,9 @@ extern char *func_0011BB58(char *, char *, s32);
 extern s32 func_00122810();
 extern void func_0012DC88();
 
+/* Starts opening a file on a memory card without waiting for the result. Returns 0 if the
+   request was queued, -100 if the library is not initialized, -200 if another command is in
+   progress, -210 for an empty name and -91 if sending fails. */
 s32 func_0012DCA0(s32 port, s32 slot, char *name, s32 mode)
 {
     if (D_15A400_12DCA0.server == 0) {

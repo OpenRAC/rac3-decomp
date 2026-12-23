@@ -514,20 +514,23 @@ typedef struct {
 } St_12F470;
 extern St_12F470 D_15BB90_0012F470[2][4];
 
+/* Returns the pad state of a port and slot (byte 0x70 of the newest block), or 0x63 if it is not
+   open. State 6 is reported as 5 while the request state (byte 0x71) is 2, probably meaning a
+   request is still running. */
 s32 func_0012F470(s32 port, s32 slot)
 {
-    Pd_12F2A0 out;
+    Pd_12F2A0 data;
 
     if (D_15BB90_0012F470[port][slot].open == 0) {
         return 0x63;
     }
-    func_0012F2A0(port, slot, &out);
-    if (out.pad5C[0x14] == 6) {
-        if (out.pad5C[0x15] == 2) {
+    func_0012F2A0(port, slot, &data);
+    if (data.pad5C[0x14] == 6) {
+        if (data.pad5C[0x15] == 2) {
             return 5;
         }
     }
-    return out.pad5C[0x14];
+    return data.pad5C[0x14];
 }
 /* localdecomp:end func_0012F470 */
 
@@ -546,19 +549,21 @@ extern s32 func_00124970(void);
 extern Pd_12F2A0 *func_0012F2A0(s32, s32, Pd_12F2A0 *);
 extern void func_0011F698(void *, void *);
 
-s32 func_0012F4F0(s32 port, s32 slot, s32 state)
+/* Sets the request state (byte 0x71) in the newest pad block of an open port and slot and syncs
+   the cache over it, with interrupts disabled. Returns 1, or 0 if the port and slot is not open. */
+s32 func_0012F4F0(s32 port, s32 slot, s32 request_state)
 {
-    s32 r;
-    u8 *pd;
+    s32 interrupts_were_on;
+    u8 *area;
 
     if (D_15BB90_12F4F0[port][slot].open == 0) {
         return 0;
     }
-    r = func_00124920();
-    pd = (u8 *)func_0012F2A0(port, slot, 0);
-    pd[0x71] = state;
-    func_0011F698(pd, pd + 0x7F);
-    if (r == 1) {
+    interrupts_were_on = func_00124920();
+    area = (u8 *)func_0012F2A0(port, slot, 0);
+    area[0x71] = request_state;
+    func_0011F698(area, area + 0x7F);
+    if (interrupts_were_on == 1) {
         func_00124970();
     }
     return 1;

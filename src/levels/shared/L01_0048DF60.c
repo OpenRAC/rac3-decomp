@@ -48,30 +48,32 @@ __asm__(".extern D_L01_001D8CCC, 4");
 extern s32 D_L01_001E0958[] __attribute__((section(".sdata")));
 extern f32 D_L01_001D8CCC;
 
+/* Advances the list's scroll offset for the scroll state in D_L01_001E0958: 1 and 3 move it
+   negative, 2 and 4 positive, with 3 and 4 four times as fast. */
 void func_L01_0048DF60(void) {
     f32 speed;
-    f32 dir;
+    f32 direction;
 
     speed = 0.0048076923f;
     switch (D_L01_001E0958[0]) {
     case 1:
-        dir = -1.0f;
+        direction = -1.0f;
         break;
     case 3:
-        dir = -1.0f;
+        direction = -1.0f;
         speed = 0.01923077f;
         break;
     case 2:
-        dir = 1.0f;
+        direction = 1.0f;
         break;
     case 4:
-        dir = 1.0f;
+        direction = 1.0f;
         speed = 0.01923077f;
         break;
     default:
-        dir = 0.0f;
+        direction = 0.0f;
         break;
     }
-    D_L01_001D8CCC += dir * speed;
+    D_L01_001D8CCC += direction * speed;
 }
 /* localdecomp:end func_L01_0048DF60 */

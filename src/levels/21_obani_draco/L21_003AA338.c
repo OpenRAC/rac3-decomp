@@ -1,15 +1,16 @@
 #include "common.h"
 
 /* localdecomp:start func_L21_003AA338 */
-s32 func_L21_003AA338(void *arg0) {
-    s32 var_a1;
-    u8 temp_v1;
+/* Returns 1 when the moby is in substate 0, or in both substate 1 and state 1. */
+s32 func_L21_003AA338(void *moby) {
+    s32 result;
+    u8 substate;
 
-    temp_v1 = *(u8 *)((u8 *)arg0 + 0x95);
-    var_a1 = 0;
-    if ((temp_v1 == 0) || ((temp_v1 == 1) && ((*(u8 *)((u8 *)arg0 + 0x20)) == temp_v1))) {
-        var_a1 = 1;
+    substate = *(u8 *)((u8 *)moby + 0x95);
+    result = 0;
+    if ((substate == 0) || ((substate == 1) && ((*(u8 *)((u8 *)moby + 0x20)) == substate))) {
+        result = 1;
     }
-    return var_a1;
+    return result;
 }
 /* localdecomp:end func_L21_003AA338 */

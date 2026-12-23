@@ -16,10 +16,12 @@ extern void func_003C0CA0();
 extern void func_003A6790(void *);
 extern void func_003A7AF8(void *);
 extern void func_003A8450();
-void func_003C1490(u8 *p) {
-    if (p[0x95] < 11) return;
-    func_003A6790(p);
-    func_003A7AF8(p);
+/* Once the byte at +0x95 of the moby (probably its opacity) reaches 11, runs func_003A6790 and
+   func_003A7AF8 on it and then func_003A8450. */
+void func_003C1490(u8 *moby) {
+    if (moby[0x95] < 11) return;
+    func_003A6790(moby);
+    func_003A7AF8(moby);
     func_003A8450();
 }
 /* localdecomp:end func_003C1490 */
@@ -33,21 +35,23 @@ extern void func_0038E150(s32);
 extern void func_00389240();
 extern void func_00389370();
 extern void func_0038E7E8_003C14D8(f32, f32, s32, u8 *, s32, f32, f32, s32, s32, unsigned long, f32, f32);
+/* While the message screen is leaving (+0x51 of D_002D2008), draws the message near the bottom
+   of the screen, fading it in as the scene nears its end. */
 void func_003C14D8(void) {
-    s32 v;
-    u8 *s;
-    S_3BBFC8 *g;
+    s32 alpha;
+    u8 *screen;
+    S_3BBFC8 *scene;
     func_003BCAF8();
-    s = D_002D2008;
-    if (s[0x51] != 0) {
+    screen = D_002D2008;
+    if (screen[0x51] != 0) {
         func_0038E150(1);
         func_00389240(1);
-        g = &D_00225700_003C14D8;
-        v = 0xE0 - (g->h40 - g->f34) * 3;
-        if (v < 0) v = 0;
-        if (v > 0xC0) v = 0xC0;
-        if (v > 0) {
-            func_0038E7E8_003C14D8(70.0f, (f32)(*(s32 *)0x1D4BC4 - 0x5A), (v << 24) | 0xC37A33, s + 0x10, -1, 1.5f, 1.5f, 0, 1, (unsigned long)(s32)0x80000000, 2.0f, 2.0f);
+        scene = &D_00225700_003C14D8;
+        alpha = 0xE0 - (scene->h40 - scene->f34) * 3;
+        if (alpha < 0) alpha = 0;
+        if (alpha > 0xC0) alpha = 0xC0;
+        if (alpha > 0) {
+            func_0038E7E8_003C14D8(70.0f, (f32)(*(s32 *)0x1D4BC4 - 0x5A), (alpha << 24) | 0xC37A33, screen + 0x10, -1, 1.5f, 1.5f, 0, 1, (unsigned long)(s32)0x80000000, 2.0f, 2.0f);
         }
         func_00389370();
     }
@@ -57,6 +61,8 @@ void func_003C14D8(void) {
 /* localdecomp:start func_003C15C8 */
 extern s16 D_0016C5AC[];
  
+/* Finish callback of the message screen: resets the state cleared by func_003BDF40, removes the
+   scene's mobys, reinitializes the particle pool and sets D_0016C5AC to 1. */
 void func_003C15C8(void) {
     func_003BDF40();
     func_003BC768();
@@ -77,22 +83,26 @@ typedef struct { u8 pad[0x1AF8]; s32 f1AF8; u8 p2[0x1B14-0x1AFC]; s32 f1B14, f1B
 extern S_BC0F0b D_001A4BE0[];
 /* localdecomp:start func_003C1600 */
 __asm__(".extern D_001D4B4C, 16");
-s32 func_003C1600(s32 arg0, s32 arg1) {
-    S_BC0F0 *p = D_002D2060;
-    S_BC0F0b *q;
-    func_0011B754(p->n0, func_00381FF0(0x1645));
-    func_0011B754(p->n1, func_00381FF0(0x1646));
-    func_0011B754(p->n2, func_00381FF0(0xF07));
-    p->f30 = 0;
-    q = D_001A4BE0;
-    p->f34 = q->f1B14;
-    p->f38 = q->f1B1C;
-    p->f3C = q->f1B18;
-    p->f40 = arg1;
-    if (arg1 != 0 && q->f1AF8 != 0) {
-        p->f40 = 0;
+/* Sets up the panel state at D_002D2060, probably an end-of-challenge results screen: loads its
+   three label strings and copies the time and two totals from the hero data. title is the panel
+   image index; show_tally selects the full results panel rather than the emblem animation.
+   Returns 1. */
+s32 func_003C1600(s32 title, s32 show_tally) {
+    S_BC0F0 *screen = D_002D2060;
+    S_BC0F0b *hero_data;
+    func_0011B754(screen->n0, func_00381FF0(0x1645));
+    func_0011B754(screen->n1, func_00381FF0(0x1646));
+    func_0011B754(screen->n2, func_00381FF0(0xF07));
+    screen->f30 = 0;
+    hero_data = D_001A4BE0;
+    screen->f34 = hero_data->f1B14;
+    screen->f38 = hero_data->f1B1C;
+    screen->f3C = hero_data->f1B18;
+    screen->f40 = show_tally;
+    if (show_tally != 0 && hero_data->f1AF8 != 0) {
+        screen->f40 = 0;
     }
-    D_002D2060->f44 = arg0;
+    D_002D2060->f44 = title;
     D_002D2060->f60 = 0;
     func_003BBA08(0, 0);
     if (D_002D2060->f40 == 0) {
@@ -123,6 +133,8 @@ extern void func_003BB968();
 extern s32 func_003BE300(void);
 extern void func_003BB8F0(s32, f32);
 extern f32 func_0038DAB8(f32, f32);
+/* Advances the panel at D_002D2060 by one tick through its fade-in, hold, counting and fade-out
+   phases (the phase is at +0x48, its countdown at +0x4C). Returns 1 when the panel has finished. */
 s32 func_003C1728(void) {
     s32 done = 0;
 
@@ -162,6 +174,7 @@ s32 func_003C1728(void) {
                 ((T_3C1728 *)D_002D2060)->f48 = 4;
                 ((T_3C1728 *)D_002D2060)->f4C = 100;
             }
+            /* Probably a button press that cuts the wait short. */
             if (*(u32 *)(D_001D52FC + 0x1C4) & 0x40) {
                 ((T_3C1728 *)D_002D2060)->f4C = 0;
             }

@@ -15,9 +15,9 @@ typedef struct {
     s16 class_id;  /* 0xAA */
 } M_00351558;
 typedef struct {
-    V_00351558 dir;    /* 0x00 */
-    M_00351558 *src;   /* 0x10 */
-    s32 flags;         /* 0x14 */
+    V_00351558 dir;       /* 0x00 */
+    M_00351558 *attacker; /* 0x10 */
+    s32 flags;            /* 0x14 */
     u8 b18;
     u8 b19;
     u16 class_id;      /* 0x1A */
@@ -106,75 +106,78 @@ extern void func_0038CF68(void *, void *, f32);
 extern void func_L01_00446978(void *, void *);
 extern void func_L01_00471BF0(void *, void *, s32);
 
-void func_L30_00351558(O_00351558 *o, A_00351558 *a) {
-    M_00351558 *m;
-    u8 *g;
-    f32 t;
+/* Particle update callback for the particles a flame leaves behind. It drifts and sways, fades
+   out, occasionally tests for collision and queues damage on what it touches, and sometimes
+   spawns a further puff. */
+void func_L30_00351558(O_00351558 *particle, A_00351558 *data) {
+    M_00351558 *moby;
+    u8 *emitter;
+    f32 age_phase;
     f32 f;
     f32 dz;
 
-    if (a == 0) return;
-    m = a->moby;
-    g = D_L30_001E1380;
-    if (m == 0) return;
-    if (g == 0) return;
-    if (a->b9 & 1) {
-        qzero(&o->v10);
-        qzero(&o->v20);
-        a->fC = 0;
-        o->i4 = func_L30_0034DBA0(D_L30_001DD8AC, D_L30_001DD8B0);
-        o->iC = func_L30_0034DBA0(D_L30_001DD8AC, D_L30_001DD8B0);
+    if (data == 0) return;
+    moby = data->moby;
+    emitter = D_L30_001E1380;
+    if (moby == 0) return;
+    if (emitter == 0) return;
+    if (data->b9 & 1) {
+        qzero(&particle->v10);
+        qzero(&particle->v20);
+        data->fC = 0;
+        particle->i4 = func_L30_0034DBA0(D_L30_001DD8AC, D_L30_001DD8B0);
+        particle->iC = func_L30_0034DBA0(D_L30_001DD8AC, D_L30_001DD8B0);
         if (func_00382498(0, 1) == 0) {
-            o->b2 = D_L30_0021F278[0][D_L30_001DD8F4];
+            particle->b2 = D_L30_0021F278[0][D_L30_001DD8F4];
         }
-        *(f32 *)((u8 *)o + 0x2C) = func_003824E0(D_L30_001DD8B4, D_L30_001DD8B8);
-        o->b3 = g[0x10];
+        *(f32 *)((u8 *)particle + 0x2C) = func_003824E0(D_L30_001DD8B4, D_L30_001DD8B8);
+        particle->b3 = emitter[0x10];
     }
-    t = func_L03_0034B148(o->hA, a->b8 << 2, 0.0f);
-    f = func_003C4088(D_L30_001DD8C8, D_L30_001DD8C4, a->hA * (1.0f / 65536.0f));
-    dz = ((a->b8 * 4 - o->hA) + f) * D_L30_001DD8C0;
-    o->v10.x = o->v20.x = o->v20.x + a->fC;
-    o->v20.z += dz;
-    o->v10.z = o->v20.z + func_003C4088(D_L30_001DD8CC, D_L30_001DD8D0, t);
-    if ((D_L30_001DF2C0 & 0xF) == (((s32)o >> 8) & 0xF) &&
-        func_003D3CB0(&o->v10, &o->v20, 1, m, 0) != 0) {
-        C_00351558 *c = &D_L30_001E9000;
-        if (c->hit != 0) {
-            V_00351558 d;
-            I_00351558 info;
-            M_00351558 *h;
-            qzero(&d);
-            d.x = a->fC;
-            info.dir = d;
-            info.flags = 0x1010000;
-            info.f1C = D_L30_001DD860;
-            info.f20 = 1;
-            info.src = m;
-            func_0038CF68(&info, &info, 1.0f);
-            info.b18 = 3;
-            info.b19 = 2;
-            info.dir.w = 5627.925f;
-            info.class_id = m->class_id;
-            func_L01_00446978(c->hit, &info);
-            h = c->hit;
-            if (h != 0 && h->class_id >= 0x175F && h->class_id < 0x1762) {
-                *(s32 *)(h->vars + 0xA8) = D_L30_001DD900;
+    age_phase = func_L03_0034B148(particle->hA, data->b8 << 2, 0.0f);
+    f = func_003C4088(D_L30_001DD8C8, D_L30_001DD8C4, data->hA * (1.0f / 65536.0f));
+    dz = ((data->b8 * 4 - particle->hA) + f) * D_L30_001DD8C0;
+    particle->v10.x = particle->v20.x = particle->v20.x + data->fC;
+    particle->v20.z += dz;
+    particle->v10.z = particle->v20.z + func_003C4088(D_L30_001DD8CC, D_L30_001DD8D0, age_phase);
+    if ((D_L30_001DF2C0 & 0xF) == (((s32)particle >> 8) & 0xF) &&
+        func_003D3CB0(&particle->v10, &particle->v20, 1, moby, 0) != 0) {
+        C_00351558 *collision = &D_L30_001E9000;
+        if (collision->hit != 0) {
+            V_00351558 push;
+            I_00351558 damage;
+            M_00351558 *hit_moby;
+            qzero(&push);
+            push.x = data->fC;
+            damage.dir = push;
+            damage.flags = 0x1010000;
+            damage.f1C = D_L30_001DD860;
+            damage.f20 = 1;
+            damage.attacker = moby;
+            func_0038CF68(&damage, &damage, 1.0f);
+            damage.b18 = 3;
+            damage.b19 = 2;
+            damage.dir.w = 5627.925f;
+            damage.class_id = moby->class_id;
+            func_L01_00446978(collision->hit, &damage);
+            hit_moby = collision->hit;
+            if (hit_moby != 0 && hit_moby->class_id >= 0x175F && hit_moby->class_id < 0x1762) {
+                *(s32 *)(hit_moby->vars + 0xA8) = D_L30_001DD900;
             }
         }
     }
-    o->i4 = (o->i4 & 0xFFFFFF) + ((s32)(func_L03_0034B148(a->b8 - o->hA, a->b8, D_L30_001DD8BC) * 128.0f) << 24);
-    o->iC = (o->iC & 0xFFFFFF) + ((s32)(func_L03_0034B148(a->b8 - o->hA, a->b8, D_L30_001DD8BC) * 128.0f) << 24);
-    o->v10.w = func_003C4088(D_L30_001DD8F8, D_L30_001DD8FC, t);
-    D_L30_001DD968 += func_003C4088(D_L30_001DD964, D_L30_001DD960, t);
+    particle->i4 = (particle->i4 & 0xFFFFFF) + ((s32)(func_L03_0034B148(data->b8 - particle->hA, data->b8, D_L30_001DD8BC) * 128.0f) << 24);
+    particle->iC = (particle->iC & 0xFFFFFF) + ((s32)(func_L03_0034B148(data->b8 - particle->hA, data->b8, D_L30_001DD8BC) * 128.0f) << 24);
+    particle->v10.w = func_003C4088(D_L30_001DD8F8, D_L30_001DD8FC, age_phase);
+    D_L30_001DD968 += func_003C4088(D_L30_001DD964, D_L30_001DD960, age_phase);
     if (D_L30_001DD968 > 1.0f) {
-        V_00351558 d;
+        V_00351558 push;
         V_00351558 p;
         D_L30_001DD968 -= 1.0f;
-        qzero(&d);
-        d.z = D_L30_001DD96C;
-        *(q_00351558 *)&p = *(q_00351558 *)&o->v20;
+        qzero(&push);
+        push.z = D_L30_001DD96C;
+        *(q_00351558 *)&p = *(q_00351558 *)&particle->v20;
         p.y += D_L30_001DD970;
-        func_L01_00471BF0(&p, &d, func_00382498(D_L30_001DD95C, D_L30_001DD958));
+        func_L01_00471BF0(&p, &push, func_00382498(D_L30_001DD95C, D_L30_001DD958));
     }
 }
 /* localdecomp:end func_L30_00351558 */
@@ -249,70 +252,72 @@ extern f32 func_L03_0034B148(s32, s32, f32);
 extern f32 func_003C4088(f32, f32, f32);
 extern s32 func_003D3CB0(void *, void *, s32, void *, s32);
 
-void func_L30_003518F0(O_003518F0 *o, A_003518F0 *a) {
+/* Particle update callback for the third flamethrower emitter: a spark sprayed around the aim
+   angle that falls under gravity, rebounds off the world and fades out. */
+void func_L30_003518F0(O_003518F0 *particle, A_003518F0 *data) {
     extern f32 func_0038DB48(f32);
     extern f32 func_0038DAB8(f32, f32);
     extern f32 func_0038D098(f32);
     extern f32 func_0038D0B0(f32);
     extern s32 func_0038DBD8(s32, s32, f32);
-    V_003518F0 p;
-    V_003518F0 d;
-    V_003518F0 v;
-    M_003518F0 *m;
+    V_003518F0 next_pos;
+    V_003518F0 spawn_offset;
+    V_003518F0 velocity;
+    M_003518F0 *moby;
     u8 *vars;
-    f32 fE;
-    f32 dur;
-    f32 w;
-    f32 ang;
-    f32 spin;
-    f32 off;
-    f32 c;
-    s32 i4;
+    f32 roll_start;
+    f32 roll_range;
+    f32 size;
+    f32 angle;
+    f32 speed;
+    f32 offset_angle;
+    f32 roll_end;
+    s32 data_valid;
 
-    if (a == 0) return;
-    m = a->moby;
-    vars = m->vars;
-    i4 = a->i4;
-    if (m == 0) return;
-    if (i4 == 0) return;
-    dur = D_L30_001DD930 * (f32)a->h8 * (f32)(a->hE >> 8) * (1.0f / 256.0f);
-    fE = (f32)(a->hE & 0xFF);
-    w = func_003C4088(D_L30_001DD938, D_L30_001DD934, (f32)a->bC * (1.0f / 256.0f));
-    if (a->hA & 1) {
-        ang = func_0038DAB8(func_0038DB48(func_003824E0(-D_L30_001DD908, D_L30_001DD908)), *(f32 *)(vars + 0x18));
-        spin = func_003824E0(D_L30_001DD950, D_L30_001DD94C);
-        off = func_0038DB48(func_003824E0(0.0f, 6.2831855f));
-        d.x = func_0038D098(off) * D_L30_001DD944;
-        d.z = func_0038D0B0(off) * D_L30_001DD944;
-        d.y = 0.0f;
+    if (data == 0) return;
+    moby = data->moby;
+    vars = moby->vars;
+    data_valid = data->i4;
+    if (moby == 0) return;
+    if (data_valid == 0) return;
+    roll_range = D_L30_001DD930 * (f32)data->h8 * (f32)(data->hE >> 8) * (1.0f / 256.0f);
+    roll_start = (f32)(data->hE & 0xFF);
+    size = func_003C4088(D_L30_001DD938, D_L30_001DD934, (f32)data->bC * (1.0f / 256.0f));
+    if (data->hA & 1) {
+        angle = func_0038DAB8(func_0038DB48(func_003824E0(-D_L30_001DD908, D_L30_001DD908)), *(f32 *)(vars + 0x18));
+        speed = func_003824E0(D_L30_001DD950, D_L30_001DD94C);
+        offset_angle = func_0038DB48(func_003824E0(0.0f, 6.2831855f));
+        spawn_offset.x = func_0038D098(offset_angle) * D_L30_001DD944;
+        spawn_offset.z = func_0038D0B0(offset_angle) * D_L30_001DD944;
+        spawn_offset.y = 0.0f;
         __asm__("lqc2 $vf2, %2\n\tlqc2 $vf1, %1\n\tvadd.xyz $vf1, $vf1, $vf2\n\tsqc2 $vf1, %0"
-                : "=m"(o->pos) : "m"(m->pos), "m"(d) : "vf1", "vf2");
-        o->pos.y += D_L30_001DD954;
-        v.x = func_0038D098(ang) * spin;
-        v.z = func_0038D0B0(ang) * spin;
-        v.y = 0.0f;
-        a->vx = v.x;
-        a->vz = v.z;
-        a->c18 = func_0038DBD8(D_L30_001DD91C, D_L30_001DD918, func_003824E0(0.0f, 1.0f));
-        *(s32 *)((u8 *)a + 0x1C) = func_0038DBD8(D_L30_001DD914, D_L30_001DD910, func_003824E0(0.0f, 1.0f));
-        a->h8 = a->h8 + (s32)(D_L30_001DD924 / spin);
-        o->hA = a->h8;
+                : "=m"(particle->pos) : "m"(moby->pos), "m"(spawn_offset) : "vf1", "vf2");
+        particle->pos.y += D_L30_001DD954;
+        velocity.x = func_0038D098(angle) * speed;
+        velocity.z = func_0038D0B0(angle) * speed;
+        velocity.y = 0.0f;
+        data->vx = velocity.x;
+        data->vz = velocity.z;
+        data->c18 = func_0038DBD8(D_L30_001DD91C, D_L30_001DD918, func_003824E0(0.0f, 1.0f));
+        *(s32 *)((u8 *)data + 0x1C) = func_0038DBD8(D_L30_001DD914, D_L30_001DD910, func_003824E0(0.0f, 1.0f));
+        data->h8 = data->h8 + (s32)(D_L30_001DD924 / speed);
+        particle->hA = data->h8;
     }
-    a->vz += D_L30_001DD90C;
-    p = o->pos;
-    p.x += a->vx;
-    p.z += a->vz;
-    if (func_003D3CB0(&o->pos, &p, 1, m, 0) != 0 && D_L30_001E9000.hit != 0) {
-        f32 h = a->vx * 0.74f;
-        f32 z = p.z;
-        p.x = o->pos.x + h;
-        p.z = o->pos.y <= *(f32 *)((u8 *)&D_L30_001E9000 + 0x24) ? z - h : z + h;
+    data->vz += D_L30_001DD90C;
+    next_pos = particle->pos;
+    next_pos.x += data->vx;
+    next_pos.z += data->vz;
+    if (func_003D3CB0(&particle->pos, &next_pos, 1, moby, 0) != 0 && D_L30_001E9000.hit != 0) {
+        f32 h = data->vx * 0.74f;
+        f32 z = next_pos.z;
+        next_pos.x = particle->pos.x + h;
+        next_pos.z = particle->pos.y <= *(f32 *)((u8 *)&D_L30_001E9000 + 0x24) ? z - h : z + h;
     }
-    o->pos = p;
-    c = fE + dur;
-    o->fC = func_003C4088(D_L30_001DD93C, w, func_L03_0034B148(o->hA, a->h8, 0.0f));
-    o->color = func_0038DBD8(a->c18, a->c1C, func_L03_0034B148(o->hA, a->h8, 0.0f));
-    o->color = (o->color & 0xFFFFFF) + ((s32)(func_L03_0034B148(a->h8 - o->hA, a->h8, D_L30_001DD904) * 128.0f) << 24);
-    o->b8 = (s32)func_003C4088(fE, c, func_L03_0034B148(o->hA, a->h8, 0.0f)) % 256;
+    particle->pos = next_pos;
+    roll_end = roll_start + roll_range;
+    particle->fC = func_003C4088(D_L30_001DD93C, size, func_L03_0034B148(particle->hA, data->h8, 0.0f));
+    particle->color = func_0038DBD8(data->c18, data->c1C, func_L03_0034B148(particle->hA, data->h8, 0.0f));
+    particle->color = (particle->color & 0xFFFFFF) + ((s32)(func_L03_0034B148(data->h8 - particle->hA, data->h8, D_L30_001DD904) * 128.0f) << 24);
+    particle->b8 = (s32)func_003C4088(roll_start, roll_end, func_L03_0034B148(particle->hA, data->h8, 0.0f)) % 256;
 }
 /* localdecomp:end func_L30_003518F0 */

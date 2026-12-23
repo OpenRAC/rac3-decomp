@@ -5,7 +5,7 @@ typedef s32 (*FnVcall_006826C0)(void *, s32, s32);
 typedef struct {
     u8 pad0[0x60];
     void *f60;
-    s32 f64;
+    s32 text_id;
     s32 f68;
     s32 f6C;
     s32 f70;
@@ -45,18 +45,18 @@ s32 func_L01_00516AA0(s32, s32, s32);
  */
 typedef struct {
     char _p0[0x64];
-    s32 f64;
-    s32 f68;
-    s32 f6C;
-    s32 f70;
+    s32 text_id;
+    s32 frame_id;
+    s32 highlight_id;
+    s32 shadow_id;
 } S_683718;
 
 /* from rac4-decomp's func_L00_004F7328 */
 void func_L39_00683718(S_683718 *self) {
-    self->f64 = -1;
-    self->f68 = -1;
-    self->f6C = -1;
-    self->f70 = -1;
+    self->text_id = -1;
+    self->frame_id = -1;
+    self->highlight_id = -1;
+    self->shadow_id = -1;
 }
 /* localdecomp:end func_L39_00683718 */
 
@@ -88,11 +88,13 @@ s32 func_L39_00683730(void *self, s32 value) {
 extern s32 func_L01_00518010(s32, s32);
 extern s32 func_003E8898(s32, f32, f32);
 
-s32 func_L39_00683760(S_00683550 *self, s32 arg1, f32 x, f32 y) {
-    if (self->f64 != -1) {
-        if (func_L01_00518010(self->f64, arg1) != 0) {
-            if (arg1 != 0) {
-                return func_003E8898(self->f64, x, y);
+s32 func_L39_00683760(S_00683550 *self, s32 enable, f32 max_width, f32 min_scale) {
+    if (self->text_id != -1) {
+        /* This turns shrink-to-fit on or off; func_003E8898 then sets the width the text must
+           fit and the smallest scale it may shrink to. */
+        if (func_L01_00518010(self->text_id, enable) != 0) {
+            if (enable != 0) {
+                return func_003E8898(self->text_id, max_width, min_scale);
             }
             return 1;
         }

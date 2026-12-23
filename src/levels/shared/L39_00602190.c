@@ -1,12 +1,12 @@
 #include "common.h"
 
 typedef struct {
-    u8 *f0;
-    u32 f4;
-    u32 f8;
-    u32 fC;
-    s32 f10;
-    u32 f14;
+    u8 *base;
+    u32 capacity;
+    u32 element_size;
+    u32 used;
+    s32 count;
+    u32 free_list;
 } Pool_00602190;
 
 /* localdecomp:start func_L39_00602190 */
@@ -14,29 +14,31 @@ extern u8 D_L39_00245348[];
 extern u8 D_L39_00245390[];
 extern void func_118E98(u8 *a0, s32 a1, u8 *a2);
 
-void *func_L39_00602190(Pool_00602190 *p)
+/* Returns a free element of the pool, taken from the free list first and then from unused space,
+   and counts it; returns 0 and asserts when the pool is full. */
+void *func_L39_00602190(Pool_00602190 *pool)
 {
-    u32 off, size;
-    u32 *x;
-    u8 *r;
+    u32 used, element_size;
+    u32 *element;
+    u8 *element_new;
 
-    if (p->f14 != 0)
+    if (pool->free_list != 0)
     {
-        x = (u32 *)p->f14;
-        p->f14 = x[0];
-        p->f10 = p->f10 + 1;
-        return x;
+        element = (u32 *)pool->free_list;
+        pool->free_list = element[0];
+        pool->count = pool->count + 1;
+        return element;
     }
-    off = p->fC;
-    size = p->f8;
-    if (p->f4 < off + size)
+    used = pool->used;
+    element_size = pool->element_size;
+    if (pool->capacity < used + element_size)
     {
         func_118E98(D_L39_00245348, 84, D_L39_00245390);
         return 0;
     }
-    r = p->f0 + off;
-    p->fC = off + size;
-    p->f10 = p->f10 + 1;
-    return r;
+    element_new = pool->base + used;
+    pool->used = used + element_size;
+    pool->count = pool->count + 1;
+    return element_new;
 }
 /* localdecomp:end func_L39_00602190 */

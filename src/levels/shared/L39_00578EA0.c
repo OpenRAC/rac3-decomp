@@ -7,30 +7,34 @@ __asm__(".extern D_L39_0024111C, 16");
 extern s32 *D_L39_00241120;
 extern s32 D_L39_0024111C;
 
-f32 func_L39_00578EA0(f32 *p, f32 a, f32 b, f32 c, f32 d, f32 e) {
-    b = b - a;
+/* One step of a damped spring from current towards target, with *velocity as its state; returns
+   the new value. The velocity is limited to max_step (if non-zero) and to the remaining
+   distance. In split screen, while the frame-step flag is 1, gain and max_step are doubled. */
+f32 func_L39_00578EA0(f32 *velocity, f32 current, f32 target, f32 gain, f32 damping, f32 max_step) {
+    /* From here on the second value is the distance still to go. */
+    target = target - current;
     if (*D_L39_00241120 >= 2) {
         if (D_L39_0024111C == 1) {
-            c = c * 60.0f / 30.0f;
-            if (e != 0.0f) {
-                e = e * 60.0f / 30.0f;
+            gain = gain * 60.0f / 30.0f;
+            if (max_step != 0.0f) {
+                max_step = max_step * 60.0f / 30.0f;
             }
         }
     }
-    *p = *p + (c * b - d * *p);
-    if (e != 0.0f) {
-        if (*p > e) {
-            *p = e;
-        } else if (*p < -e) {
-            *p = -e;
+    *velocity = *velocity + (gain * target - damping * *velocity);
+    if (max_step != 0.0f) {
+        if (*velocity > max_step) {
+            *velocity = max_step;
+        } else if (*velocity < -max_step) {
+            *velocity = -max_step;
         }
     }
-    b = fabs_asm(b);
-    if (*p > b) {
-        *p = b;
-    } else if (*p < -b) {
-        *p = -b;
+    target = fabs_asm(target);
+    if (*velocity > target) {
+        *velocity = target;
+    } else if (*velocity < -target) {
+        *velocity = -target;
     }
-    return a + *p;
+    return current + *velocity;
 }
 /* localdecomp:end func_L39_00578EA0 */

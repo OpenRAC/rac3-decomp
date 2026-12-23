@@ -37,46 +37,49 @@ extern void func_L01_00404808(void *, void *);
 extern void func_L05_0035B1A0(u8 *);
 extern void func_L05_0035B308(u8 *);
 
-void func_L20_003FEBA8(u8 *a0) {
-    P_003FEBA8 *p = *(P_003FEBA8 **)(a0 + 0x68);
-    vu0_v4 v;
-    vu0_v4 m[3];
-    f32 f;
+/* Per-frame upkeep: ticks two timers and the frame counter, turns a joint of the companion
+   toward the target point at pvars +0x220 (or lets it settle back when the target is behind),
+   and queues the draw callbacks while the moby is visible. */
+void func_L20_003FEBA8(u8 *moby) {
+    P_003FEBA8 *pvars = *(P_003FEBA8 **)(moby + 0x68);
+    vu0_v4 to_target;
+    vu0_v4 inverse_rotation[3];
+    f32 angle;
 
-    func_0038CAD0(p->x3D0);
-    func_0038CB00(p->x3D4);
-    if (*(u16 *)(a0 + 0x96) < 0xFFFF) {
-        *(u16 *)(a0 + 0x96) = *(u16 *)(a0 + 0x96) + 1;
+    func_0038CAD0(pvars->x3D0);
+    func_0038CB00(pvars->x3D4);
+    if (*(u16 *)(moby + 0x96) < 0xFFFF) {
+        *(u16 *)(moby + 0x96) = *(u16 *)(moby + 0x96) + 1;
     }
-    func_L01_00451DF8(p->x3EC, p->x2D0, 3, 1, 2.5f);
-    if (a0[0x31] != 0) {
-        if (func_L01_0040E548(D_L20_001E2E80, a0 + 0x10) < 576.0f) {
-            func_L01_004472C0(a0);
-            a0[0x6F] = 0x16;
+    func_L01_00451DF8(pvars->x3EC, pvars->x2D0, 3, 1, 2.5f);
+    if (moby[0x31] != 0) {
+        if (func_L01_0040E548(D_L20_001E2E80, moby + 0x10) < 576.0f) {
+            func_L01_004472C0(moby);
+            moby[0x6F] = 0x16;
         }
     }
-    vec_sub_ba(&v, &p->v220, a0 + 0x10);
-    func_L01_0040EE50(m, a0 + 0xC0);
-    func_0038D000(&v, &v, m);
-    if (v.x > 0.0f || func_L20_003FB350(p->x3EC) != 0) {
-        func_0038CF68(&v, &v, 1.0f);
-        f = func_0038D0C8(v.y);
-        func_L01_00448728((s32)p->x3EC->xF8, f, (s32)p->x3CC,
+    vec_sub_ba(&to_target, &pvars->v220, moby + 0x10);
+    func_L01_0040EE50(inverse_rotation, moby + 0xC0);
+    func_0038D000(&to_target, &to_target, inverse_rotation);
+    if (to_target.x > 0.0f || func_L20_003FB350(pvars->x3EC) != 0) {
+        func_0038CF68(&to_target, &to_target, 1.0f);
+        angle = func_0038D0C8(to_target.y);
+        func_L01_00448728((s32)pvars->x3EC->xF8, angle, (s32)pvars->x3CC,
                           D_L20_001DF5F0 * 0.017453292f * 0.00040000002f,
                           D_L20_001DF5F4 * 0.017453292f * 0.00040000002f,
                           D_L20_001DF5F8 * 0.017453292f * 0.020000001f, 0);
     } else {
-        func_L01_00448728((s32)p->x3EC->xF8, 0.0f, (s32)p->x3CC,
+        func_L01_00448728((s32)pvars->x3EC->xF8, 0.0f, (s32)pvars->x3CC,
                           D_L20_001DF5F0 * 0.017453292f * 0.00040000002f,
                           D_L20_001DF5F4 * 0.017453292f * 0.00040000002f,
                           D_L20_001DF5F8 * 0.017453292f * 0.020000001f, 0);
     }
-    if (a0[0x31] != 0) {
-        if (func_L20_003FB3B0(a0) != 0) {
-            func_L20_003FF448(a0);
-            func_L01_00404808(func_L05_0035B308, a0);
+    if (moby[0x31] != 0) {
+        if (func_L20_003FB3B0(moby) != 0) {
+            func_L20_003FF448(moby);
+            func_L01_00404808(func_L05_0035B308, moby);
         }
-        func_L01_00404808(func_L05_0035B1A0, a0);
+        func_L01_00404808(func_L05_0035B1A0, moby);
     }
 }
 /* localdecomp:end func_L20_003FEBA8 */

@@ -51,31 +51,34 @@ __asm__(".extern D_L01_001DEEE4, 4");
 __asm__(".extern D_L01_001DEF0C, 4");
 __asm__(".extern D_L12_001DEF10, 4");
 
-void func_L12_003D3978(u8 *obj, u8 *p) {
-    V4_003D3978 t;
-    V4_003D3978 q;
-    V4_003D3978 d;
-    f32 k;
-    f32 r;
+/* Turns the turret's aim toward the target position: yaw from joint 1 to the target plus a fixed
+   offset and the current aim error, and pitch, which is offset only when the target is far. Does
+   nothing without a target. */
+void func_L12_003D3978(u8 *moby, u8 *pvars) {
+    V4_003D3978 muzzle;
+    V4_003D3978 target_pos;
+    V4_003D3978 delta;
+    f32 deg;
+    f32 angle;
     f32 dist;
 
-    if (*(s16 *)(p + 0x14C) != 0) {
-        k = 0.017453292f;
-        func_003C2F58(obj, 1, &t);
-        q = *(V4_003D3978 *)(p + 0x130);
-        vec_sub_ab(&d, &q, &t);
-        r = func_0038D160(d.x, d.y);
-        r = func_0038DAB8(r, D_L01_001DEEE4 * k);
-        *(f32 *)(p + 0x274) = r;
-        *(f32 *)(p + 0x274) = func_0038DAB8(r, *(f32 *)(p + 0x27C));
-        dist = func_L01_0040E570(obj + 0x10, &q);
+    if (*(s16 *)(pvars + 0x14C) != 0) {
+        deg = 0.017453292f;
+        func_003C2F58(moby, 1, &muzzle);
+        target_pos = *(V4_003D3978 *)(pvars + 0x130);
+        vec_sub_ab(&delta, &target_pos, &muzzle);
+        angle = func_0038D160(delta.x, delta.y);
+        angle = func_0038DAB8(angle, D_L01_001DEEE4 * deg);
+        *(f32 *)(pvars + 0x274) = angle;
+        *(f32 *)(pvars + 0x274) = func_0038DAB8(angle, *(f32 *)(pvars + 0x27C));
+        dist = func_L01_0040E570(moby + 0x10, &target_pos);
         if (dist < D_L12_001DEF10 * D_L12_001DEF10) {
-            r = -func_0038D160(func_0038CED8(&d), d.z);
+            angle = -func_0038D160(func_0038CED8(&delta), delta.z);
         } else {
-            r = -func_0038D160(func_0038CED8(&d), d.z);
-            r = func_0038DAB8(r, D_L01_001DEF0C * k);
+            angle = -func_0038D160(func_0038CED8(&delta), delta.z);
+            angle = func_0038DAB8(angle, D_L01_001DEF0C * deg);
         }
-        *(f32 *)(p + 0x278) = r;
+        *(f32 *)(pvars + 0x278) = angle;
     }
 }
 /* localdecomp:end func_L12_003D3978 */
@@ -89,14 +92,16 @@ extern void func_003C2EC0(void *, s32, void *);
 extern void func_0038CE20(void *, void *, f32);
 extern u8 *func_L12_003D50C8(u8 *, u8 *, u8 *, u8 *, f32);
 
-void func_L12_003D3A80(u8 *obj, u8 *other) {
-    vu0_v4 v0;
-    T_003D3A80 t;
-    vu0_v4 w;
+/* Fires a projectile from joint 1 of the turret at its target, with the damage taken from pvars
+   byte +0x44. */
+void func_L12_003D3A80(u8 *moby, u8 *pvars) {
+    vu0_v4 velocity;
+    T_003D3A80 joint;
+    vu0_v4 muzzle;
 
-    func_003C2EC0(obj, 1, &t);
-    vec_neg(&t.b, &t.b);
-    func_0038CE20(&v0, &t.b, D_L12_001DEF18);
-    func_L12_003D50C8(obj, *(u8 **)(other + 0x140), (u8 *)&w, (u8 *)&v0, (f32)other[0x44]);
+    func_003C2EC0(moby, 1, &joint);
+    vec_neg(&joint.b, &joint.b);
+    func_0038CE20(&velocity, &joint.b, D_L12_001DEF18);
+    func_L12_003D50C8(moby, *(u8 **)(pvars + 0x140), (u8 *)&muzzle, (u8 *)&velocity, (f32)pvars[0x44]);
 }
 /* localdecomp:end func_L12_003D3A80 */

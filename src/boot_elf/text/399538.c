@@ -142,95 +142,99 @@ typedef struct { u8 p0[0x20]; s32 x20; u8 p24[0x10]; s32 x34; } S_1A1ED0_0039953
 extern S_1A1ED0_00399538 D_001A1ED0_00399538;
 extern unsigned long D_001D9F60[];
 extern unsigned long D_001D9F78[];
+/* Returns the base-2 logarithm of x, rounded down, for a positive x (30 - plzcw). */
 static __inline__ s32 log2dim_00399538(s32 x) {
     return 30 - plzcw_asm(x);
 }
-/* the same function as rac1-decomp's build_indexed_resident_render_packet, with log2dim inlined */
-void func_00399538(unsigned long *p, T_00399538 *t, s32 a, s32 b, s32 c, s32 d, s32 idx) {
+/* Writes the GS register values for one texture (TEX1, CLAMP, TEX0 and MIPTBP1) into packet. A
+   tex_index of 0 or more uses the texture entry's VRAM layout; -2 and -3 use preset TEX0/MIPTBP1
+   pairs, and -1 a fixed TEX0. The counterpart of build_indexed_resident_render_packet in the
+   first game, with log2dim inlined. */
+void func_00399538(unsigned long *packet, T_00399538 *tex, s32 lod_k, s32 min_filter, s32 wrap_s, s32 wrap_t, s32 tex_index) {
     S_1A1ED0_00399538 *r = &D_001A1ED0_00399538;
-    s32 bw64, bw128, tw, th, base, mip1, cbp, mip0, n;
-    unsigned long *q;
+    s32 buffer_width, mip_buffer_width, tw, th, base, mip3_block, clut_block, mip2_block, mip_count;
+    unsigned long *preset;
 
-    bw64 = t->width >> 6;
-    bw128 = t->width >> 7;
-    if (bw64 <= 0) bw64 = 1;
-    if (bw128 <= 0) bw128 = 1;
-    tw = log2dim_00399538(t->width);
-    th = log2dim_00399538(t->height);
+    buffer_width = tex->width >> 6;
+    mip_buffer_width = tex->width >> 7;
+    if (buffer_width <= 0) buffer_width = 1;
+    if (mip_buffer_width <= 0) mip_buffer_width = 1;
+    tw = log2dim_00399538(tex->width);
+    th = log2dim_00399538(tex->height);
     base = r->x20 >> 8;
-    cbp = t->cbp + base;
-    mip0 = t->mip0 + base;
-    mip1 = t->mip1 + base;
-    n = t->count;
-    if (idx >= 0) {
-        if (n == 0) {
+    clut_block = tex->cbp + base;
+    mip2_block = tex->mip0 + base;
+    mip3_block = tex->mip1 + base;
+    mip_count = tex->count;
+    if (tex_index >= 0) {
+        if (mip_count == 0) {
             unsigned long w0, w1;
-            s32 tbp = t->f0;
+            s32 tbp = tex->f0;
             tbp = (r->x34 + tbp * 4) >> 8;
             {
-                unsigned long v = (unsigned long)b << 6;
-                unsigned long u = ((unsigned long)a << 32) | 0x20;
-                p[0] = v | u;
+                unsigned long v = (unsigned long)min_filter << 6;
+                unsigned long u = ((unsigned long)lod_k << 32) | 0x20;
+                packet[0] = v | u;
             }
-            p += 2;
-            p[0] = c | ((unsigned long)d << 2) | ((unsigned long)idx << 24);
-            p += 2;
+            packet += 2;
+            packet[0] = wrap_s | ((unsigned long)wrap_t << 2) | ((unsigned long)tex_index << 24);
+            packet += 2;
             {
                 unsigned long adr;
-                w0 = ((((unsigned long)tbp | ((unsigned long)bw64 << 14)) | ((unsigned long)0x1B << 20)) | ((unsigned long)tw << 26)) | ((unsigned long)th << 30);
-                adr = ((unsigned long)cbp << 37) | ((unsigned long)0x8000 << 19);
+                w0 = ((((unsigned long)tbp | ((unsigned long)buffer_width << 14)) | ((unsigned long)0x1B << 20)) | ((unsigned long)tw << 26)) | ((unsigned long)th << 30);
+                adr = ((unsigned long)clut_block << 37) | ((unsigned long)0x8000 << 19);
                 w0 |= adr;
                 w0 |= (unsigned long)-1 << 63;
             }
             w1 = 0x40000400004000;
-            p[0] = w0;
-            p[2] = w1;
+            packet[0] = w0;
+            packet[2] = w1;
         } else {
             unsigned long w0, w1;
             unsigned long filter, hdr, fmt, adr, madr;
-            filter = ((unsigned long)b << 6) | 0x20;
-            hdr = ((unsigned long)(n - 1) << 2) | filter;
-            hdr |= (unsigned long)a << 32;
-            p[0] = hdr;
-            p += 2;
-            p[0] = c | ((unsigned long)d << 2) | ((unsigned long)idx << 24);
-            p += 2;
+            filter = ((unsigned long)min_filter << 6) | 0x20;
+            hdr = ((unsigned long)(mip_count - 1) << 2) | filter;
+            hdr |= (unsigned long)lod_k << 32;
+            packet[0] = hdr;
+            packet += 2;
+            packet[0] = wrap_s | ((unsigned long)wrap_t << 2) | ((unsigned long)tex_index << 24);
+            packet += 2;
             fmt = ((unsigned long)tw << 26) | 0x1300000;
-            w0 = (((unsigned long)bw64 << 14) | fmt) | ((unsigned long)th << 30);
-            adr = ((unsigned long)0x8000 << 19) | ((unsigned long)cbp << 37);
-            w1 = ((unsigned long)bw128 << 14) | ((unsigned long)mip0 << 20);
-            madr = ((unsigned long)mip1 << 40) | ((unsigned long)0x8000 << 19);
+            w0 = (((unsigned long)buffer_width << 14) | fmt) | ((unsigned long)th << 30);
+            adr = ((unsigned long)0x8000 << 19) | ((unsigned long)clut_block << 37);
+            w1 = ((unsigned long)mip_buffer_width << 14) | ((unsigned long)mip2_block << 20);
+            madr = ((unsigned long)mip3_block << 40) | ((unsigned long)0x8000 << 19);
             w1 |= madr;
             w0 |= adr;
             w0 |= (unsigned long)-1 << 63;
             w1 |= (unsigned long)0x8000 << 39;
-            p[0] = w0;
-            p[2] = w1;
+            packet[0] = w0;
+            packet[2] = w1;
         }
-    } else if (idx < -1) {
-        q = D_001D9F60;
-        if (idx == -3) q = D_001D9F78;
+    } else if (tex_index < -1) {
+        preset = D_001D9F60;
+        if (tex_index == -3) preset = D_001D9F78;
         {
-            unsigned long v = (unsigned long)b << 6;
-            unsigned long u = ((unsigned long)a << 32) | 0x20;
-            p[0] = v | u;
+            unsigned long v = (unsigned long)min_filter << 6;
+            unsigned long u = ((unsigned long)lod_k << 32) | 0x20;
+            packet[0] = v | u;
         }
-        p += 2;
-        p[0] = 5;
-        p += 2;
-        p[0] = q[0];
-        p[2] = q[2];
+        packet += 2;
+        packet[0] = 5;
+        packet += 2;
+        packet[0] = preset[0];
+        packet[2] = preset[2];
     } else {
         {
-            unsigned long v = (unsigned long)b << 6;
-            unsigned long u = ((unsigned long)a << 32) | 0x20;
-            p[0] = v | u;
+            unsigned long v = (unsigned long)min_filter << 6;
+            unsigned long u = ((unsigned long)lod_k << 32) | 0x20;
+            packet[0] = v | u;
         }
-        p += 2;
-        p[0] = 5;
-        p += 2;
-        p[0] = 0x80000004CC007FFBUL;
-        p[2] = 0;
+        packet += 2;
+        packet[0] = 5;
+        packet += 2;
+        packet[0] = 0x80000004CC007FFBUL;
+        packet[2] = 0;
     }
 }
 /* localdecomp:end func_00399538 */

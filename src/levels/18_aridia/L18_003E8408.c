@@ -2,9 +2,11 @@
 
 /* localdecomp:start func_L18_003E8408 */
 extern s32 D_L18_001DF420;
-s32 *func_L18_003E8408(s32 a0, s32 a1, s32 *a2) {
-    if (a1 == 1) {
-        *a2 = 28;
+/* Returns D_L18_001DF420 and writes 28 to *a2 when a1 is 1, otherwise returns 0; probably a moby
+   class's lookup of a table by kind. */
+s32 *func_L18_003E8408(s32 a0, s32 kind, s32 *size) {
+    if (kind == 1) {
+        *size = 28;
         return &D_L18_001DF420;
     }
     return 0;

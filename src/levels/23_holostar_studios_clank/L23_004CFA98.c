@@ -61,15 +61,18 @@ extern void func_L23_003098F8(s32);
 extern void func_0038CE20(void *, void *, f32);
 
 /* localdecomp:start func_L23_004CFA98 */
+/* Processes a hit on the hero moby: scales and applies the damage, picks a hurt state for the
+   body being controlled and adds knockback. With `arg` zero it only takes the damage. Returns 1
+   when the hit was handled, 0 when there was none or it was handled another way. */
 s32 func_L23_004CFA98(s32 arg) {
-    vu0_v4 v;
-    struct MobyHit *o;
-    struct Moby *m;
-    struct MobyHit *h;
+    vu0_v4 knockback;
+    struct MobyHit *hit;
+    struct Moby *attacker;
+    struct MobyHit *queued_hit;
     s32 n;
-    s32 fl;
-    s32 s;
-    f32 f;
+    s32 full_momentum;
+    s32 oclass;
+    f32 reduced_damage;
 
     if (D_001A4BE0.state_type == 0x14 || D_001A4BE0.state_type == 7) {
         return 0;
@@ -90,32 +93,32 @@ s32 func_L23_004CFA98(s32 arg) {
     if (D_001A4BE0.hero_moby->hit == 0xFF) {
         return 0;
     }
-    o = &D_001ECA00[D_001A4BE0.hero_moby->hit];
-    if (o->victim != D_001A4BE0.hero_moby) {
+    hit = &D_001ECA00[D_001A4BE0.hero_moby->hit];
+    if (hit->victim != D_001A4BE0.hero_moby) {
         return 0;
     }
     if (D_001A4BE0.body_kind == 2) {
-        if (!(o->flags & 2)) {
+        if (!(hit->flags & 2)) {
             return 0;
         }
-    } else if (!(o->flags & 9)) {
+    } else if (!(hit->flags & 9)) {
         return 0;
     }
     if (D_001A4BE0.giant_clank != 0) {
         return 0;
     }
-    if (o->damage != 0.0f && func_L01_0041A4F0() != 0 && D_001A4BE0.body_kind != 5) {
+    if (hit->damage != 0.0f && func_L01_0041A4F0() != 0 && D_001A4BE0.body_kind != 5) {
         D_00142660[0x5A] = 0;
         D_00142660[0x5B] = 0;
     }
-    if (func_L01_004C93D8() != 0.0f && D_001A4BE0.body_kind == 0 && !(o->flags & 0x20000000)) {
-        f = func_L01_004C9360(o->damage);
-        o->damage = f;
-        if (f == 0.0f) {
+    if (func_L01_004C93D8() != 0.0f && D_001A4BE0.body_kind == 0 && !(hit->flags & 0x20000000)) {
+        reduced_damage = func_L01_004C9360(hit->damage);
+        hit->damage = reduced_damage;
+        if (reduced_damage == 0.0f) {
             return 0;
         }
     }
-    if ((o->flags & 0x20000000) && D_001A4BE0.body_kind == 0) {
+    if ((hit->flags & 0x20000000) && D_001A4BE0.body_kind == 0) {
         {
             s32 k = *(s16 *)(D_00142660 + 0x40);
             if (k >= 5) {
@@ -124,17 +127,17 @@ s32 func_L23_004CFA98(s32 arg) {
             if (k < 0) {
                 k = 0;
             }
-            o->damage = o->damage / func_L01_004DFE88(k);
+            hit->damage = hit->damage / func_L01_004DFE88(k);
         }
     }
-    D_001A4BE0.x2808 = o->attacker;
+    D_001A4BE0.x2808 = hit->attacker;
     if (D_001A4BE0.state_type == 0xF) {
-        D_001A4BE0.x664 = o;
+        D_001A4BE0.x664 = hit;
         D_001A4BE0.x62E = 1;
         return 0;
     }
     if (D_001A4BE0.body_kind == 2) {
-        s32 hp = D_001A4BE0.x1A84 - (s32)o->damage;
+        s32 hp = D_001A4BE0.x1A84 - (s32)hit->damage;
         D_001A4BE0.x1A84 = hp;
         if (hp < 0) {
             D_001A4BE0.x1A84 = 0;
@@ -142,32 +145,32 @@ s32 func_L23_004CFA98(s32 arg) {
     }
     if (arg != 0) {
     func_L01_004E1560();
-    fl = 0;
-    if (o->pushed & 1) {
-        v = *(vu0_v4 *)&o->momentum;
-        if (o->momentum.w == 5627.9248f) {
-            fl = 1;
+    full_momentum = 0;
+    if (hit->pushed & 1) {
+        knockback = *(vu0_v4 *)&hit->momentum;
+        if (hit->momentum.w == 5627.9248f) {
+            full_momentum = 1;
         }
-    } else if (o->attacker != 0) {
-        vec_sub_ba(&v, &D_001A4BE0.pos, &o->attacker->position);
+    } else if (hit->attacker != 0) {
+        vec_sub_ba(&knockback, &D_001A4BE0.pos, &hit->attacker->position);
     } else {
-        func_L01_005110E8(&v, 0, -1.0f, 0.0f, 0.0f);
+        func_L01_005110E8(&knockback, 0, -1.0f, 0.0f, 0.0f);
     }
     switch (D_001A4BE0.body_kind) {
     case 0:
-        m = D_001A4BE0.x2808;
-        if (m != 0) {
-            s = m->oclass;
-            if (s == 0x4EB || s == 0x558 || s == 0x1C5F) {
+        attacker = D_001A4BE0.x2808;
+        if (attacker != 0) {
+            oclass = attacker->oclass;
+            if (oclass == 0x4EB || oclass == 0x558 || oclass == 0x1C5F) {
                 func_L23_004E3428(0x82, 1);
                 return 1;
             }
         }
         if ((D_001A4BE0.state == 1 || D_001A4BE0.state == 0x1D ||
-             D_001A4BE0.hero_camera_mode == 2) && !(o->flags & 8)) {
-            h = func_L01_00447490(D_001A4BE0.hero_moby, 1, 0);
-            if (h != 0) {
-                func_L01_004DFEA0((s32)h->damage);
+             D_001A4BE0.hero_camera_mode == 2) && !(hit->flags & 8)) {
+            queued_hit = func_L01_00447490(D_001A4BE0.hero_moby, 1, 0);
+            if (queued_hit != 0) {
+                func_L01_004DFEA0((s32)queued_hit->damage);
             }
             if (D_001A4BE0.health == 0) {
                 func_L23_004E3428(0x16, 1);
@@ -185,44 +188,44 @@ s32 func_L23_004CFA98(s32 arg) {
             func_L23_004E3428(0x77, 1);
         } else if (D_001A4BE0.state_type == 0x11) {
             func_L23_004E3428(0x78, 1);
-        } else if (o->flags & 8) {
+        } else if (hit->flags & 8) {
             func_L23_004E3428(0x91, 1);
         } else {
             func_L23_004E3428(0x16, 1);
         }
         if (D_001A4BE0.state == 0x91) {
-            qzero(&v);
+            qzero(&knockback);
             break;
         }
-        func_L01_004ED838(&v, fl, D_001A4BE0.walk_slow_flag ? 0.0f : 0.0660000071f, 0.034f);
-        if (fl != 0 && o->unk_28 == 4) {
-            func_L01_00511618(&v, &v, 2.0f);
+        func_L01_004ED838(&knockback, full_momentum, D_001A4BE0.walk_slow_flag ? 0.0f : 0.0660000071f, 0.034f);
+        if (full_momentum != 0 && hit->unk_28 == 4) {
+            func_L01_00511618(&knockback, &knockback, 2.0f);
         }
         break;
     case 1:
         func_L23_004E3428(0x42, 1);
-        func_L01_004ED838(&v, fl, 0.0600000024f, 0.0600000024f);
+        func_L01_004ED838(&knockback, full_momentum, 0.0600000024f, 0.0600000024f);
         break;
     case 2:
-        if ((o->flags & 4) || D_001A4BE0.x1A84 <= 0) {
+        if ((hit->flags & 4) || D_001A4BE0.x1A84 <= 0) {
             func_L23_004E3428(0x5D, 1);
             func_L23_003098F8((s32)D_001A4BE0.hero_moby);
-            func_0038CE20(&v, &v, 0.114000008f);
+            func_0038CE20(&knockback, &knockback, 0.114000008f);
         } else {
-            qzero(&v);
+            qzero(&knockback);
         }
         break;
     case 3:
         func_L23_004E3428(0x55, 1);
-        func_L01_004ED838(&v, fl, 0.100000009f, 0.0480000041f);
+        func_L01_004ED838(&knockback, full_momentum, 0.100000009f, 0.0480000041f);
         break;
     }
-    vec_add_ba(&D_001A4BE0.intended_vel, &D_001A4BE0.intended_vel, &v);
-    vec_add_ba(&D_001A4BE0.vel, &D_001A4BE0.vel, &v);
+    vec_add_ba(&D_001A4BE0.intended_vel, &D_001A4BE0.intended_vel, &knockback);
+    vec_add_ba(&D_001A4BE0.vel, &D_001A4BE0.vel, &knockback);
     } else if (D_001A4BE0.timer_1fc == 0) {
-        h = func_L01_00447490(D_001A4BE0.hero_moby, 1, 0);
-        if (h != 0) {
-            func_L01_004DFEA0((s32)h->damage);
+        queued_hit = func_L01_00447490(D_001A4BE0.hero_moby, 1, 0);
+        if (queued_hit != 0) {
+            func_L01_004DFEA0((s32)queued_hit->damage);
         } else {
             func_L01_004DFEA0(1);
         }

@@ -32,12 +32,12 @@ typedef struct {
 
 typedef struct {
     u8 p0[0x44];
-    s32 w44;
-    s32 w48;
+    s32 point_count;
+    s32 newest_point;
     u8 p4C[4];
-    f32 f50;
+    f32 strength;
     u8 p54[0x14];
-    s32 w68;
+    s32 sound_cooldown;
 } State_00304C48;
 
 typedef struct {
@@ -112,16 +112,20 @@ extern s32 func_L01_0041A4F0(void);
 extern void func_L01_00305970(void *, void *, void *);
 extern void func_L01_00306628(s32, f32 *, void *, void *);
 
-static __inline__ s32 scale_00304C48(s32 n) {
-    return (f32)n * ((D_001D545C == 7 && D_0014275B[0]) ? D_L01_001DAA34 : D_L01_002F1600[D_001D545C]);
+/* Returns n scaled by the current level's factor (D_L01_002F1600, or D_L01_001DAA34 in one case
+   on level 7). */
+static __inline__ s32 scale_00304C48(s32 amount) {
+    return (f32)amount * ((D_001D545C == 7 && D_0014275B[0]) ? D_L01_001DAA34 : D_L01_002F1600[D_001D545C]);
 }
 
-static __inline__ s32 slot_00304C48(s32 w) {
-    return D_001425C0[w];
+/* Returns the current weapon-table row number of item w. */
+static __inline__ s32 slot_00304C48(s32 item) {
+    return D_001425C0[item];
 }
 
-static __inline__ Row_00304C48 *row_00304C48(s32 w) {
-    return D_L01_002C5600 + slot_00304C48(w);
+/* Returns the weapon-table row for item w at its current level. */
+static __inline__ Row_00304C48 *row_00304C48(s32 item) {
+    return D_L01_002C5600 + slot_00304C48(item);
 }
 
 /* FAKEMATCH: the -pi/4 lower bound of v30.y read through an inline helper (permuter-found); it moves the
@@ -130,109 +134,115 @@ static __inline__ f32 negq_00304C48(void) {
     return -0.7853982f;
 }
 
-static __inline__ void xyzero_00304C48(vu0_v4 *v) {
-    v->x = 0;
-    v->y = 0;
-    v->z = 0;
+/* Zeroes the x, y and z of a vector. */
+static __inline__ void xyzero_00304C48(vu0_v4 *vector) {
+    vector->x = 0;
+    vector->y = 0;
+    vector->z = 0;
 }
 
-static __inline__ void hitdesc_00304C48(void *h, void *self, void *d, f32 dmg) {
+/* Fills the damage record h for a Lava Gun hit with push d and damage dmg; from level 4 (V5) the
+   hit carries different flags. */
+static __inline__ void hitdesc_00304C48(void *info, void *self, void *push, f32 damage) {
     if (row_00304C48(0x11)->b1 >= 4) {
-        func_L01_00446760(h, self, 0x11010000, d, dmg);
+        func_L01_00446760(info, self, 0x11010000, push, damage);
     } else {
-        func_L01_00446760(h, self, 0x1110000, d, dmg);
+        func_L01_00446760(info, self, 0x1110000, push, damage);
     }
 }
 
+/* Moves the Lava Gun's stream points and stops those that meet the world, with a splash. A moby
+   that is hit takes damage, as do those near it; from level 4 (V5) a killing hit on a suitable
+   enemy freezes it instead, and credits the gun with experience for it. */
 void func_L01_00304C48(u8 *self) {
-    State_00304C48 *s;
+    State_00304C48 *pvars;
     s32 idx;
     s32 i;
-    Ent_00304C48 *e;
-    vu0_v4 v0;
-    vu0_v4 v10;
-    vu0_v4 v20;
-    vu0_v4 v30;
-    vu0_v4 m40[4];
-    u8 *t;
-    u8 *st;
-    u8 *m;
-    s32 n;
+    Ent_00304C48 *point;
+    vu0_v4 next_position;
+    vu0_v4 surface_push;
+    vu0_v4 splash_velocity;
+    vu0_v4 angles;
+    vu0_v4 rotation[4];
+    u8 *hit_moby;
+    u8 *damage_record;
+    u8 *enemy;
+    s32 hit_count;
     s32 k;
-    s32 nx;
+    s32 next_index;
 
     if (D_L01_001DC5C4 == 0) {
         return;
     }
-    s = *(State_00304C48 **)(self + 0x68);
-    idx = s->w48;
-    for (i = 0; i < s->w44; i++) {
-        e = &D_L01_001DC5C4[idx];
+    pvars = *(State_00304C48 **)(self + 0x68);
+    idx = pvars->newest_point;
+    for (i = 0; i < pvars->point_count; i++) {
+        point = &D_L01_001DC5C4[idx];
         if (i != 0) {
-            func_L01_004CAB30(e, e);
+            func_L01_004CAB30(point, point);
         }
-        if (e->w38 >= 0) {
-            func_L01_004C8688(e->w38, &e->vel, e);
+        if (point->w38 >= 0) {
+            func_L01_004C8688(point->w38, &point->vel, point);
         }
-        vec_add_ab(&v0, e, &e->vel);
-        if (e->w34 == 0) {
-            if (func_003D3CB0(e, &v0, 0x10, self, 0) != 0) {
-                e->pos = *(vu0_q *)&D_L01_001EAA00.v20;
-                qzero(&e->vel);
-                func_0038CF68(&v10, &D_L01_001EAA00.v40, 0.1f);
-                vec_add_ba(e, e, &v10);
-                e->w34 = 1;
-                func_L01_004C8668(e->w38);
-                e->w38 = -1;
-                e->q20 = *(vu0_q *)&v10;
-                func_0038CF68(&v20, &v10, 0.01f);
-                v30.x = func_003824E0(-0.7853982f, 0.7853982f);
-                v30.y = func_003824E0(negq_00304C48(), 0.7853982f); /* FAKEMATCH: see negq_00304C48 */
-                v30.z = func_003824E0(-0.7853982f, 0.7853982f);
-                func_0038D328(m40, &v30);
-                xyzero_00304C48(&m40[3]);
-                func_0038D028(&v20, &v20, m40);
+        vec_add_ab(&next_position, point, &point->vel);
+        if (point->w34 == 0) {
+            if (func_003D3CB0(point, &next_position, 0x10, self, 0) != 0) {
+                point->pos = *(vu0_q *)&D_L01_001EAA00.v20;
+                qzero(&point->vel);
+                func_0038CF68(&surface_push, &D_L01_001EAA00.v40, 0.1f);
+                vec_add_ba(point, point, &surface_push);
+                point->w34 = 1;
+                func_L01_004C8668(point->w38);
+                point->w38 = -1;
+                point->q20 = *(vu0_q *)&surface_push;
+                func_0038CF68(&splash_velocity, &surface_push, 0.01f);
+                angles.x = func_003824E0(-0.7853982f, 0.7853982f);
+                angles.y = func_003824E0(negq_00304C48(), 0.7853982f); /* FAKEMATCH: see negq_00304C48 */
+                angles.z = func_003824E0(-0.7853982f, 0.7853982f);
+                func_0038D328(rotation, &angles);
+                xyzero_00304C48(&rotation[3]);
+                func_0038D028(&splash_velocity, &splash_velocity, rotation);
                 if (row_00304C48(0x11)->b1 >= 4) {
                     if ((func_0013D3E0() & 1) != 0) {
-                        func_L01_004739D8(e, &v20, (func_00382498(0x40, 0x64) << 16) | 0x64004040, func_003824E0(0.1f, 0.2f) * 210000.0f, 0xFF0A0A, (func_00382498(0x14, 0x50) * 5 + 2) / 6, 0);
+                        func_L01_004739D8(point, &splash_velocity, (func_00382498(0x40, 0x64) << 16) | 0x64004040, func_003824E0(0.1f, 0.2f) * 210000.0f, 0xFF0A0A, (func_00382498(0x14, 0x50) * 5 + 2) / 6, 0);
                     }
                 } else {
-                    func_L01_00466F50(e, &v20, 0, -1.0f, 0.0f);
+                    func_L01_00466F50(point, &splash_velocity, 0, -1.0f, 0.0f);
                 }
-                qzero(&v30);
-                t = D_L01_001EAA00.w18;
-                if (t != 0 && t != D_001A4BE0.x25C0 && ((*(u16 *)(t + 0x34) & 0x1000) != 0 || (*(u8 **)(t + 0x24))[0x46] == 5)) {
-                    st = func_00382348(t);
-                    if (st != 0 && *(f32 *)st <= row_00304C48(0x11)->f6C && row_00304C48(0x11)->b1 >= 4 && func_003C4B50(D_L01_001EAA00.w18) == 0) {
-                        if (st[0xE] == 3) {
+                qzero(&angles);
+                hit_moby = D_L01_001EAA00.w18;
+                if (hit_moby != 0 && hit_moby != D_001A4BE0.x25C0 && ((*(u16 *)(hit_moby + 0x34) & 0x1000) != 0 || (*(u8 **)(hit_moby + 0x24))[0x46] == 5)) {
+                    damage_record = func_00382348(hit_moby);
+                    if (damage_record != 0 && *(f32 *)damage_record <= row_00304C48(0x11)->f6C && row_00304C48(0x11)->b1 >= 4 && func_003C4B50(D_L01_001EAA00.w18) == 0) {
+                        if (damage_record[0xE] == 3) {
                             Src_00304C48 hit;
                             func_L01_00446748(&hit, D_L01_001EAA00.w18, 0x10010000, row_00304C48(0x11)->f6C);
                             hit.b18 = 9;
                             func_L01_00446978(D_L01_001EAA00.w18, &hit);
-                            nx = idx - 1;
+                            next_index = idx - 1;
                         } else {
                             s32 bonus;
                             s32 bits;
                             s32 id;
-                            s32 reward;
-                            m = D_L01_001EAA00.w18;
+                            s32 xp;
+                            enemy = D_L01_001EAA00.w18;
                             func_L01_004AAC98(1, 0, self, 0xC59);
-                            func_L01_00315900(m, 5, func_L01_003DE198);
-                            func_L01_003E31A8(m);
+                            func_L01_00315900(enemy, 5, func_L01_003DE198);
+                            func_L01_003E31A8(enemy);
                             bonus = (D_00142660[14] + 49) / 50;
-                            id = *(u16 *)(m + 0xB2);
+                            id = *(u16 *)(enemy + 0xB2);
                             bits = D_001BBE90[((s16)id >> 1) + (D_001D545C << 10)];
                             if (((id & 1) ? bits >> 4 : bits) & 8) {
-                                reward = func_L01_004006C8(D_L01_001D60E0, *(u16 *)(m + 0xB6), *(s16 *)(m + 0xB2));
+                                xp = func_L01_004006C8(D_L01_001D60E0, *(u16 *)(enemy + 0xB6), *(s16 *)(enemy + 0xB2));
                             } else {
-                                reward = func_L01_004006C8(D_L01_001D60D8, *(u16 *)(m + 0xB6), *(s16 *)(m + 0xB2));
+                                xp = func_L01_004006C8(D_L01_001D60D8, *(u16 *)(enemy + 0xB6), *(s16 *)(enemy + 0xB2));
                             }
-                            reward <<= D_001A4BE0.shift;
+                            xp <<= D_001A4BE0.shift;
                             if (func_L01_0041A4F0()) {
-                                reward = scale_00304C48(reward);
+                                xp = scale_00304C48(xp);
                             }
-                            D_00142DE0.w44 += reward + bonus;
-                            nx = idx - 1;
+                            D_00142DE0.w44 += xp + bonus;
+                            next_index = idx - 1;
                         }
                     } else {
                         vu0_v4 dir;
@@ -248,27 +258,27 @@ void func_L01_00304C48(u8 *self) {
                         hit.b19 = 1;
                         hit.h1A = *(u16 *)(D_L01_001EAA00.w18 + 0xAA);
                         func_L01_00446978(D_L01_001EAA00.w18, &hit);
-                        if (s->w68 == 0) {
+                        if (pvars->sound_cooldown == 0) {
                             if (row_00304C48(0x11)->b1 >= 4) {
-                                s->w68 = 7;
+                                pvars->sound_cooldown = 7;
                                 func_L01_004AAC98(1, 0, self, 0xC59);
                             } else {
-                                s->w68 = 7;
+                                pvars->sound_cooldown = 7;
                                 func_L01_004AAC98(1, 0, self, 0x5C9);
                             }
                         }
-                        n = func_003D4D00(D_L01_001EAA00.w18 + 0x10, 0x10, self, 0, 1.5f);
-                        if (s->w68 == 0) {
+                        hit_count = func_003D4D00(D_L01_001EAA00.w18 + 0x10, 0x10, self, 0, 1.5f);
+                        if (pvars->sound_cooldown == 0) {
                             if (row_00304C48(0x11)->b1 >= 4) {
-                                s->w68 = 7;
+                                pvars->sound_cooldown = 7;
                                 func_L01_004AAC98(1, 0, self, 0xC59);
                             } else {
-                                s->w68 = 7;
+                                pvars->sound_cooldown = 7;
                                 func_L01_004AAC98(1, 0, self, 0x5C9);
                             }
                         }
-                        nx = idx - 1;
-                        for (k = 0; k < n; k++) {
+                        next_index = idx - 1;
+                        for (k = 0; k < hit_count; k++) {
                             if (D_L01_001EEA80[k] != D_001A4BE0.x25C0) {
                                 vec_sub_ab(&dir, D_L01_001EEA80[k] + 0x10, self + 0x10);
                                 func_0038CF68(&dir, &dir, 1.0f);
@@ -281,12 +291,12 @@ void func_L01_00304C48(u8 *self) {
                                 hit.b19 = 1;
                                 hit.h1A = *(u16 *)(D_L01_001EEA80[k] + 0xAA);
                                 func_L01_00446978(D_L01_001EEA80[k], &hit);
-                                if (s->w68 == 0) {
+                                if (pvars->sound_cooldown == 0) {
                                     if (row_00304C48(0x11)->b1 >= 4) {
-                                        s->w68 = 7;
+                                        pvars->sound_cooldown = 7;
                                         func_L01_004AAC98(1, 0, self, 0xC59);
                                     } else {
-                                        s->w68 = 7;
+                                        pvars->sound_cooldown = 7;
                                         func_L01_004AAC98(1, 0, self, 0x5C9);
                                     }
                                 }
@@ -294,33 +304,33 @@ void func_L01_00304C48(u8 *self) {
                         }
                     }
                 } else {
-                    nx = idx - 1;
+                    next_index = idx - 1;
                     if (func_0013D3E0() % 11 == 0) {
-                        func_L01_00306628((s32)self, &D_L01_001EAA00.v20.x, &v10, &v30);
+                        func_L01_00306628((s32)self, &D_L01_001EAA00.v20.x, &surface_push, &angles);
                     }
                 }
             } else {
-                func_L01_004C7D40(e, &e->vel, 0.006f);
-                nx = idx - 1;
+                func_L01_004C7D40(point, &point->vel, 0.006f);
+                next_index = idx - 1;
             }
         } else {
-            nx = idx - 1;
+            next_index = idx - 1;
         }
-        vec_add_ab(e, e, &e->vel);
-        idx = nx;
-        if (nx < 0) idx = 0x22;
+        vec_add_ab(point, point, &point->vel);
+        idx = next_index;
+        if (next_index < 0) idx = 0x22;
         if (func_0013D3E0() % 7 == 0) {
-            func_0038CF68(&v10, &e->vel, 0.05f);
-            func_L01_00305970(self, e, &e->vel);
+            func_0038CF68(&surface_push, &point->vel, 0.05f);
+            func_L01_00305970(self, point, &point->vel);
         }
         if (func_0013D3E0() % 22 == 0) {
-            func_0038CF68(&v10, &e->vel, 0.05f);
+            func_0038CF68(&surface_push, &point->vel, 0.05f);
             if (row_00304C48(0x11)->b1 >= 4) {
                 if ((func_0013D3E0() & 1) != 0) {
-                    func_L01_004739D8(e, &v10, (func_00382498(0x40, 0x64) << 16) | 0x64004040, func_003824E0(0.1f, 0.2f) * 210000.0f, 0xFF0A0A, (func_00382498(0x14, 0x50) * 5 + 2) / 6, 0);
+                    func_L01_004739D8(point, &surface_push, (func_00382498(0x40, 0x64) << 16) | 0x64004040, func_003824E0(0.1f, 0.2f) * 210000.0f, 0xFF0A0A, (func_00382498(0x14, 0x50) * 5 + 2) / 6, 0);
                 }
             } else {
-                func_L01_00466F50(e, &v10, 0, -1.0f, 0.0f);
+                func_L01_00466F50(point, &surface_push, 0, -1.0f, 0.0f);
             }
         }
     }

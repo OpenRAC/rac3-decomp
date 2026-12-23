@@ -9,10 +9,13 @@ extern s32 D_001D4BD4;
 __asm__(".extern D_001D4BD0, 16");
 __asm__(".extern D_001D4BD4, 16");
 
-s32 func_L01_00406210(f32 x, f32 y, f32 w, f32 h, s32 u, s32 v, s32 tw, s32 th, u32 *col, long tex0) {
+/* Appends a GIF packet drawing a textured, four-color rectangle at (x, y, w, h) pixels with
+   texels (u, v, tw, th) and the given TEX0. Returns 0 without drawing when it is wholly off
+   screen. */
+s32 func_L01_00406210(f32 x, f32 y, f32 w, f32 h, s32 u, s32 v, s32 tw, s32 th, u32 *corner_colours, long tex0) {
     s32 x0, x1, y0, y1;
     s32 uv0, uv1, uv2, uv3;
-    long *p;
+    long *regs;
 
     x0 = (s32)(x * 16.0f) + D_001D4BD0 - 8;
     x1 = (s32)((x + w) * 16.0f) + D_001D4BD0 - 9;
@@ -33,23 +36,23 @@ s32 func_L01_00406210(f32 x, f32 y, f32 w, f32 h, s32 u, s32 v, s32 tw, s32 th, 
     D_L01_001E1068[0] = 0x0400000000008001L;
     D_L01_001E1068[1] = 0x8531531531531068L;
     D_L01_001E1068 += 2;
-    p = D_L01_001E1068;
-    p[0] = 2 | (2 << 2) | ((long)u << 4) | ((long)(u + tw - 1) << 14) | ((long)v << 24) | ((long)(v + th - 1) << 34);
-    p[1] = tex0;
-    p[2] = 0x15C;
-    p[3] = col[0];
-    p[4] = uv0;
-    p[5] = x0 | ((long)y0 << 16) | 0xFFFFF000000000L;
-    p[6] = col[1];
-    p[7] = uv1;
-    p[8] = x1 | ((long)y0 << 16) | 0xFFFFF000000000L;
-    p[9] = col[2];
-    p[10] = uv2;
-    p[11] = x0 | ((long)y1 << 16) | 0xFFFFF000000000L;
-    p[12] = col[3];
-    p[13] = uv3;
-    p[14] = x1 | ((long)y1 << 16) | 0xFFFFF000000000L;
-    p[15] = 5;
+    regs = D_L01_001E1068;
+    regs[0] = 2 | (2 << 2) | ((long)u << 4) | ((long)(u + tw - 1) << 14) | ((long)v << 24) | ((long)(v + th - 1) << 34);
+    regs[1] = tex0;
+    regs[2] = 0x15C;
+    regs[3] = corner_colours[0];
+    regs[4] = uv0;
+    regs[5] = x0 | ((long)y0 << 16) | 0xFFFFF000000000L;
+    regs[6] = corner_colours[1];
+    regs[7] = uv1;
+    regs[8] = x1 | ((long)y0 << 16) | 0xFFFFF000000000L;
+    regs[9] = corner_colours[2];
+    regs[10] = uv2;
+    regs[11] = x0 | ((long)y1 << 16) | 0xFFFFF000000000L;
+    regs[12] = corner_colours[3];
+    regs[13] = uv3;
+    regs[14] = x1 | ((long)y1 << 16) | 0xFFFFF000000000L;
+    regs[15] = 5;
     D_L01_001E1068 = D_L01_001E1068 + 16;
     return 1;
 }

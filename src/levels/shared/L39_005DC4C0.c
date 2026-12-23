@@ -4,17 +4,19 @@
 extern u8 *D_L39_0024BF5C;
 extern void func_L01_004512E8(u8 *, s32 *, s32 *);
 
-s32 func_L39_005DC4C0(s32 i, s32 *a, s32 *b) {
-    s32 r;
+/* Gives the map screen position of the moby with the given index. Returns 0, with the position
+   zeroed, when the index is negative. */
+s32 func_L39_005DC4C0(s32 moby_index, s32 *out_x, s32 *out_y) {
+    s32 found;
 
-    *a = 0;
-    r = 0;
-    *b = 0;
-    if (i >= 0) {
-        r = 1;
-        func_L01_004512E8(D_L39_0024BF5C + (i << 8), a, b);
+    *out_x = 0;
+    found = 0;
+    *out_y = 0;
+    if (moby_index >= 0) {
+        found = 1;
+        func_L01_004512E8(D_L39_0024BF5C + (moby_index << 8), out_x, out_y);
     }
-    return r;
+    return found;
 }
 /* localdecomp:end func_L39_005DC4C0 */
 
@@ -36,32 +38,35 @@ extern u8 *D_L39_0024BF5C;
 extern u8 *D_L39_0024CE20[] __attribute__((section(".sdata")));
 extern f32 func_L01_0040E548(void *, void *);
 
-s32 func_L39_005DC508(void *a0, s32 a1, s32 a2) {
-    s32 r;
+/* Returns whether something of the given team at this position appears on the viewing team's
+   map: always for its own team, otherwise only within 35 units of a hero of that team or 50
+   units of a node the team owns. */
+s32 func_L39_005DC508(void *position, s32 team, s32 viewer_team) {
+    s32 visible;
     s32 i;
     s32 j;
 
-    r = a1 == a2;
-    if (r == 0) {
+    visible = team == viewer_team;
+    if (visible == 0) {
         for (j = 0; j < 8; j++) {
-            u8 *p = D_L39_0024CE20[j];
-            if (p != 0 && *(s32 *)(p + 0x2548) == a2) {
-                if (func_L01_0040E548(p + 0xA0, a0) < 1225.0f) {
-                    r = 1;
+            u8 *hero = D_L39_0024CE20[j];
+            if (hero != 0 && *(s32 *)(hero + 0x2548) == viewer_team) {
+                if (func_L01_0040E548(hero + 0xA0, position) < 1225.0f) {
+                    visible = 1;
                     break;
                 }
             }
         }
         for (i = 0; i < 8; i++) {
-            if (D_L39_00352940_005DC508.f20C->f60[i] >= 0 && D_L39_00352940_005DC508.f20C->fA8[i] == a2) {
-                if (func_L01_0040E548(D_L39_0024BF5C + (D_L39_00352940_005DC508.f20C->f60[i] << 8) + 0x10, a0) < 2500.0f) {
-                    r = 1;
+            if (D_L39_00352940_005DC508.f20C->f60[i] >= 0 && D_L39_00352940_005DC508.f20C->fA8[i] == viewer_team) {
+                if (func_L01_0040E548(D_L39_0024BF5C + (D_L39_00352940_005DC508.f20C->f60[i] << 8) + 0x10, position) < 2500.0f) {
+                    visible = 1;
                     break;
                 }
             }
         }
     }
-    return r;
+    return visible;
 }
 /* localdecomp:end func_L39_005DC508 */
 
@@ -112,9 +117,11 @@ extern f32 func_L39_005DD390(s32);
 extern s32 func_L39_005DC4C0(s32, s32 *, s32 *);
 extern s32 func_L39_005DBF90(s32);
 
-void func_L39_005DC648(s32 arg0) {
-    f32 x0, y0, x1, y1, x2, y2;
-    S_005DC648_obj *o;
+/* Start callback of the multiplayer map screen: creates its containers, background, texts and
+   the icons for the two bases, eight nodes, eight players and eight vehicles, then hides it. */
+void func_L39_005DC648(s32 screen) {
+    f32 base0_x, base0_y, base1_x, base1_y, node_x, node_y;
+    S_005DC648_obj *element;
     void *g;
     S_005DC648_g *list;
     s32 i;
@@ -166,11 +173,11 @@ void func_L39_005DC648(s32 arg0) {
     list = D_L39_0024CD50;
     if (list->f4) g = list;
     else g = func_003E6C08();
-    o = func_003E6378(func_003E6DE8(g), 0x50006);
-    if (o == 0 || o->f8->f10(o, D_L39_00245D00) == 0) {
-        o = 0;
+    element = func_003E6378(func_003E6DE8(g), 0x50006);
+    if (element == 0 || element->f8->f10(element, D_L39_00245D00) == 0) {
+        element = 0;
     }
-    o->f50 = func_003B43B0(0);
+    element->f50 = func_003B43B0(0);
     func_L01_00517190(0x50006, 1);
     func_L01_00516FD8(0x50023, func_00381FF0(0x12A5));
     func_L01_00516FD8(0x50024, func_00381FF0(0x12A6));
@@ -192,8 +199,8 @@ void func_L39_005DC648(s32 arg0) {
     func_L01_00517538(0x50008, 0.05f, 0.062000003f);
     func_L01_00517190(0x50008, 0xED1C);
     func_L01_00516AA0(0x50008, 1, 1);
-    func_L39_005DC4C0(D_L39_00352940_005DC648.f20C->f40, (s32 *)&x0, (s32 *)&y0);
-    func_L01_00516470(0x50009, x0, y0);
+    func_L39_005DC4C0(D_L39_00352940_005DC648.f20C->f40, (s32 *)&base0_x, (s32 *)&base0_y);
+    func_L01_00516470(0x50009, base0_x, base0_y);
     func_L01_00517538(0x50009, 0.05f, 0.062000003f);
     func_L01_00516AA0(0x50009, 1, 1);
     func_L01_00516AA0(0x50009, 0x40, 1);
@@ -206,8 +213,8 @@ void func_L39_005DC648(s32 arg0) {
     } else {
         func_L01_005170B8(0x50009, 0x60000000 | (D_L39_00499FF8[2] << 16) | (D_L39_00499FF8[1] << 8) | D_L39_00499FF8[0]);
     }
-    func_L39_005DC4C0(D_L39_00352940_005DC648.f20C->f44, (s32 *)&x1, (s32 *)&y1);
-    func_L01_00516470(0x5000A, x1, y1);
+    func_L39_005DC4C0(D_L39_00352940_005DC648.f20C->f44, (s32 *)&base1_x, (s32 *)&base1_y);
+    func_L01_00516470(0x5000A, base1_x, base1_y);
     func_L01_00517538(0x5000A, 0.05f, 0.062000003f);
     func_L01_00516AA0(0x5000A, 1, 1);
     func_L01_00516AA0(0x5000A, 0x40, 1);
@@ -223,8 +230,8 @@ void func_L39_005DC648(s32 arg0) {
     }
     i = 0x5000B;
     do {
-        if (func_L39_005DC4C0(D_L39_00352940_005DC648.f20C->f60[i - 0x5000B], (s32 *)&x2, (s32 *)&y2) != 0) {
-            func_L01_00516470(i, x2, y2);
+        if (func_L39_005DC4C0(D_L39_00352940_005DC648.f20C->f60[i - 0x5000B], (s32 *)&node_x, (s32 *)&node_y) != 0) {
+            func_L01_00516470(i, node_x, node_y);
             func_L01_00516AA0(i, 1, 1);
         } else {
             func_L01_00516AA0(i, 1, 0);
@@ -278,7 +285,7 @@ void func_L39_005DC648(s32 arg0) {
     func_003E8630(0x50000, 0x50004);
     func_003E8630(0x50000, 0x50005);
     func_003E8348(0x17, 0x50000);
-    func_003E6FF0(arg0, 1);
+    func_003E6FF0(screen, 1);
     func_L39_005DBF90(-1);
     func_L01_004D2110(0);
 }
@@ -292,21 +299,22 @@ typedef struct {
 
 extern S_005DD258 *D_L39_00352B4C[];
 
-long func_L39_005DD258(u8 *a0) {
-    s32 v = *(s32 *)(a0 + 0x2548);
-    S_005DD258 *p = D_L39_00352B4C[0];
-    long r;
+/* Returns the index, 0 or 1, of the base that belongs to the hero's team. */
+long func_L39_005DD258(u8 *hero) {
+    s32 team = *(s32 *)(hero + 0x2548);
+    S_005DD258 *bases = D_L39_00352B4C[0];
+    long index;
 
-    if (p->f88[0] == v) {
-        r = 0;
-    } else if (p->f88[1] == v) {
-        r = 1;
-    } else if (v) {
-        r = 1;
+    if (bases->f88[0] == team) {
+        index = 0;
+    } else if (bases->f88[1] == team) {
+        index = 1;
+    } else if (team) {
+        index = 1;
     } else {
-        r = 0;
+        index = 0;
     }
-    return r;
+    return index;
 }
 /* localdecomp:end func_L39_005DD258 */
 
@@ -335,19 +343,21 @@ extern u8 *D_L39_0024BF5C;
 extern long func_L39_005DD258(u8 *);
 extern void func_L01_004512E8(u8 *, s32 *, s32 *);
 
-void func_L39_005DD290(u8 *a0, s32 *a1, s32 *a2) {
-    S_005DD290_g *g = *(S_005DD290_g **)(a0 + 0x2558);
-    s32 idx = g->fC64;
-    u8 *p;
+/* Gives the map position of what the hero has selected: the chosen node if the hero's team still
+   owns it, otherwise the chosen base, after resetting the selection to the team's own base. */
+void func_L39_005DD290(u8 *hero, s32 *out_x, s32 *out_y) {
+    S_005DD290_g *selection = *(S_005DD290_g **)(hero + 0x2558);
+    s32 node = selection->fC64;
+    u8 *moby;
 
-    if (idx >= 0 && D_L39_00352940.f20C->fA8[idx] == *(s32 *)(a0 + 0x2548)) {
-        p = D_L39_0024BF5C + (D_L39_00352940.f20C->f60[idx] << 8);
+    if (node >= 0 && D_L39_00352940.f20C->fA8[node] == *(s32 *)(hero + 0x2548)) {
+        moby = D_L39_0024BF5C + (D_L39_00352940.f20C->f60[node] << 8);
     } else {
-        (*(S_005DD290_g **)(a0 + 0x2558))->fC64 = -1;
-        (*(S_005DD290_g **)(a0 + 0x2558))->fC60 = ((s32 (*)(u8 *))func_L39_005DD258)(a0);
-        p = D_L39_0024BF5C + (D_L39_00352940.f20C->f40[(*(S_005DD290_g **)(a0 + 0x2558))->fC60] << 8);
+        (*(S_005DD290_g **)(hero + 0x2558))->fC64 = -1;
+        (*(S_005DD290_g **)(hero + 0x2558))->fC60 = ((s32 (*)(u8 *))func_L39_005DD258)(hero);
+        moby = D_L39_0024BF5C + (D_L39_00352940.f20C->f40[(*(S_005DD290_g **)(hero + 0x2558))->fC60] << 8);
     }
-    func_L01_004512E8(p, a1, a2);
+    func_L01_004512E8(moby, out_x, out_y);
 }
 /* localdecomp:end func_L39_005DD290 */
 
@@ -356,17 +366,20 @@ __asm__(".extern D_001D81E0_sda, 4");
 extern float D_001D81E0_sda;
 extern float func_0038DAB8(float, float);
 
-float func_L39_005DD370(void *m) {
-    return func_0038DAB8(*(float *)((char *)m + 0xF8), D_001D81E0_sda);
+/* Returns the map icon rotation for a moby: its yaw (+0xF8) plus a constant offset. */
+float func_L39_005DD370(void *moby) {
+    return func_0038DAB8(*(float *)((char *)moby + 0xF8), D_001D81E0_sda);
 }
 /* localdecomp:end func_L39_005DD370 */
 
 /* localdecomp:start func_L39_005DD390 */
 extern u8 *D_L39_0024BF5C;
 extern float func_L39_005DD370(void *);
-float func_L39_005DD390(s32 a0) {
-    float r = 0.0f;
-    if (a0 >= 0) r = func_L39_005DD370(D_L39_0024BF5C + (a0 << 8));
-    return r;
+/* Returns the map icon rotation of the moby with the given index, or 0 when the index is
+   negative. */
+float func_L39_005DD390(s32 moby_index) {
+    float rotation = 0.0f;
+    if (moby_index >= 0) rotation = func_L39_005DD370(D_L39_0024BF5C + (moby_index << 8));
+    return rotation;
 }
 /* localdecomp:end func_L39_005DD390 */

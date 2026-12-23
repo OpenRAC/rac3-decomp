@@ -47,29 +47,31 @@ extern s32 D_001D8BDC;
 extern s32 D_001D8BE0;
 extern f32 D_001DA074;
 extern s32 D_001DA070;
+/* Draws the open prompt: a box with the body text and, for style 0, confirm and cancel labels
+   (style 1: confirm only). Missing strings fall back to default string ids. */
 void func_003B9C58(void) {
-    s16 buf[16];
-    s32 v;
+    s16 box[16];
+    s32 box_value;
     if (D_001D8BBC == 1) return;
     func_0038E530(1);
     switch (D_001D8BB8) {
     case 0: {
         char *a, *b, *c;
-        { f32 z0 = 0.0f, z1 = 0.0f; v = (s32)(D_001DA074 * 100.0f + 0.5f + (D_001DA070 == 1 ? z0 : z1)); }
-        func_003914A0(buf, 0xF0, 0x1E0, D_001D8BDC, D_001D8BE0, 0x100, v, 0x10, 3);
+        { f32 z0 = 0.0f, z1 = 0.0f; box_value = (s32)(D_001DA074 * 100.0f + 0.5f + (D_001DA070 == 1 ? z0 : z1)); }
+        func_003914A0(box, 0xF0, 0x1E0, D_001D8BDC, D_001D8BE0, 0x100, box_value, 0x10, 3);
         if ((a = (char *)D_001D8BC4) == 0) a = (char *)func_003823D0(0x8E2);
         if ((b = (char *)D_001D8BC8) == 0) b = (char *)func_003823D0(0x8DF);
         if ((c = (char *)D_001D8BCC) == 0) c = (char *)func_003823D0(0x17C);
-        func_003AF7C0(buf, 0x8066CCFF, c, 1, 1, -1, 0, a, b, *(u8 *)&D_001D8BD0);
+        func_003AF7C0(box, 0x8066CCFF, c, 1, 1, -1, 0, a, b, *(u8 *)&D_001D8BD0);
         break;
     }
     case 1: {
         char *a, *c;
-        { f32 z0 = 0.0f, z1 = 0.0f; v = (s32)(D_001DA074 * 100.0f + 0.5f + (D_001DA070 == 1 ? z0 : z1)); }
-        func_003914A0(buf, 0xF0, 0x1E0, D_001D8BDC, D_001D8BE0, 0x100, v, 0x10, 3);
+        { f32 z0 = 0.0f, z1 = 0.0f; box_value = (s32)(D_001DA074 * 100.0f + 0.5f + (D_001DA070 == 1 ? z0 : z1)); }
+        func_003914A0(box, 0xF0, 0x1E0, D_001D8BDC, D_001D8BE0, 0x100, box_value, 0x10, 3);
         if ((a = (char *)D_001D8BC4) == 0) a = (char *)func_003823D0(0x8E2);
         if ((c = (char *)D_001D8BCC) == 0) c = (char *)func_003823D0(0x17C);
-        func_003AF7C0(buf, 0x8066CCFF, c, 1, 1, -1, 0, a, 0, *(u8 *)&D_001D8BD0);
+        func_003AF7C0(box, 0x8066CCFF, c, 1, 1, -1, 0, a, 0, *(u8 *)&D_001D8BD0);
         break;
     }
     }

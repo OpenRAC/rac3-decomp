@@ -9,14 +9,16 @@ extern u8 D_00142CBE[];
 /* localdecomp:start func_L07_003C1430 */
 extern u8 D_001D5551[];
 
-u8 func_L07_003C1430(s32 arg0) {
-    u8 var_v0;
+/* Returns 1 for every challenge except the first, for which it returns the byte D_001D5551[0];
+   the result screen uses it to decide whether it may move on. */
+u8 func_L07_003C1430(s32 challenge) {
+    u8 allowed;
 
-    var_v0 = 1;
-    if (arg0 == 0) {
-        var_v0 = D_001D5551[0];
+    allowed = 1;
+    if (challenge == 0) {
+        allowed = D_001D5551[0];
     }
-    return var_v0;
+    return allowed;
 }
 /* localdecomp:end func_L07_003C1430 */
 
@@ -29,30 +31,32 @@ extern s32 func_00382380(void *, s32, s32);
 extern s32 func_L01_0041A5B0(s32, s32);
 extern s32 func_L07_003A2380(s32, s32, s32, s32);
 
-void func_L07_003C1448(u8 *a0) {
-    u8 *s2;
-    u8 *s1;
-    u8 s0;
+/* While the terminal is idle, shows a help message and queues a voice line once each, when the
+   hero enters the terminal's cuboid and the progress conditions hold. */
+void func_L07_003C1448(u8 *moby) {
+    u8 *vars;
+    u8 *progress;
+    u8 in_cuboid;
 
-    s0 = 0xFF;
-    s2 = *(u8 **)(a0 + 0x68);
+    in_cuboid = 0xFF;
+    vars = *(u8 **)(moby + 0x68);
     if (D_00142CBE[0] == 0) {
         if (D_001A8070[0] == 0) {
-            s0 = func_00382380(D_001A4C60, *(s32 *)(s2 + 0x14), 0);
-            if (s0 != 0) {
+            in_cuboid = func_00382380(D_001A4C60, *(s32 *)(vars + 0x14), 0);
+            if (in_cuboid != 0) {
                 func_L01_0041A5B0(0xB8F, 0x32);
             }
         }
     }
-    s1 = D_001426E0;
-    if (s1[0x8F] != 0) {
-        if ((s1[0xD9] ^ 1) & 1) {
-            if (s0 == 0xFF) {
-                s0 = func_00382380(D_001A4C60, *(s32 *)(s2 + 0x14), 0);
+    progress = D_001426E0;
+    if (progress[0x8F] != 0) {
+        if ((progress[0xD9] ^ 1) & 1) {
+            if (in_cuboid == 0xFF) {
+                in_cuboid = func_00382380(D_001A4C60, *(s32 *)(vars + 0x14), 0);
             }
-            if (s0 != 0) {
+            if (in_cuboid != 0) {
                 func_L07_003A2380(0x73, 0, 0, 0x64);
-                s1[0xD9] |= 1;
+                progress[0xD9] |= 1;
             }
         }
     }

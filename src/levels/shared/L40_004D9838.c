@@ -20,41 +20,45 @@ extern f32 func_0038D098(f32);
 extern f32 func_0038D0B0(f32);
 extern void func_L01_004D2118(void *, void *, s32, s32, s32, s32);
 
-void func_L39_006070C0(void *a0, void *a1, s32 a2, s32 a3, s32 a4) {
+/* Draws up to eight widgets of one row in a ring around a point, spaced by 360 degrees /
+   D_L40_00248240 (probably the quick select wheel); nothing when that count is 0. The selected
+   one (D_001D9FD8) is shifted down by D_001D9FD4, and the ring is made smaller and offset
+   differently with two or with more local players. */
+void func_L39_006070C0(void *widgets, void *row, s32 center_x, s32 center_y, s32 alpha) {
     u32 i;
-    s32 lvl;
-    f32 sx, sy, c, d;
-    f32 ang, pi, half, rad;
+    s32 view_count;
+    f32 scale_x, scale_y, offset_x, offset_y;
+    f32 angle, pi, half, radius;
     s32 x, y;
 
     if (D_L40_00248240 != 0) {
-        lvl = *D_L40_00241120;
-        sx = D_001D9FC4_sda;
-        sy = D_001D9FC8_sda;
-        c = D_001D9FCC_sda;
-        d = D_001D9FD0_sda;
-        if (lvl >= 2) {
-            if (lvl >= 3) {
-                sx = sy = 0.65f;
-                c = 60.0f;
-                d = 17.5f;
+        view_count = *D_L40_00241120;
+        scale_x = D_001D9FC4_sda;
+        scale_y = D_001D9FC8_sda;
+        offset_x = D_001D9FCC_sda;
+        offset_y = D_001D9FD0_sda;
+        if (view_count >= 2) {
+            if (view_count >= 3) {
+                scale_x = scale_y = 0.65f;
+                offset_x = 60.0f;
+                offset_y = 17.5f;
             } else {
-                sx = sy = 0.727f;
-                c = 110.0f;
-                d = -2.0f;
+                scale_x = scale_y = 0.727f;
+                offset_x = 110.0f;
+                offset_y = -2.0f;
             }
         }
         pi = 3.1415927f;
         half = 1.5707964f;
-        rad = 74.0f;
+        radius = 74.0f;
         for (i = 0; i < 8; i++) {
-            ang = (f32)i * 2.0f * pi / (f32)D_L40_00248240 - pi + half;
-            x = (s32)((f32)a2 + c + (f32)(s32)(func_0038D098(ang) * rad * sx));
-            y = (s32)((f32)a3 + d + (f32)(s32)(func_0038D0B0(ang) * rad * sy));
+            angle = (f32)i * 2.0f * pi / (f32)D_L40_00248240 - pi + half;
+            x = (s32)((f32)center_x + offset_x + (f32)(s32)(func_0038D098(angle) * radius * scale_x));
+            y = (s32)((f32)center_y + offset_y + (f32)(s32)(func_0038D0B0(angle) * radius * scale_y));
             if (i == D_001D9FD8_sda)
-                func_L01_004D2118(a0, a1, i, x, y + D_001D9FD4_sda, a4);
+                func_L01_004D2118(widgets, row, i, x, y + D_001D9FD4_sda, alpha);
             else
-                func_L01_004D2118(a0, a1, i, x, y, a4);
+                func_L01_004D2118(widgets, row, i, x, y, alpha);
         }
     }
 }

@@ -46,43 +46,45 @@ extern Ent_00546278 D_L39_0024DE80[];
 extern s32 func_L01_003F1F20(s32, void *);
 extern s32 func_L39_005F33E0(s32, s32, void *);
 
-void func_L39_00546278(Self_00546278 *self) {
-    Obj_00546278 *o = self->p68;
-    Aux_00546278 *m = o->p384->p2D8;
-    s32 idx;
+/* Rumbles the pads and shakes the cameras of a vehicle's local occupants and plays the vehicle's
+   sound 6. */
+void func_L39_00546278(Self_00546278 *moby) {
+    Obj_00546278 *pvars = moby->p68;
+    Aux_00546278 *player = pvars->p384->p2D8;
+    s32 camera_index;
 
-    if (m != 0) {
-        if (m->b1A14 != 0) {
-            func_L01_003F1F20(0x12, m->p2534);
-            ((Ent_00546278 *)(m->b24C9 * 0x460 + (s32)D_L39_0024DE80))->f20 = 0.5f;
-            ((Ent_00546278 *)(m->b24C9 * 0x460 + (s32)D_L39_0024DE80))->w28 = 0x19;
-            ((Ent_00546278 *)(m->b24C9 * 0x460 + (s32)D_L39_0024DE80))->w2C = 0;
-            ((Ent_00546278 *)(m->b24C9 * 0x460 + (s32)D_L39_0024DE80))->f30 = 0.2f;
-            ((Ent_00546278 *)(m->b24C9 * 0x460 + (s32)D_L39_0024DE80))->w38 = 0x19;
-            ((Ent_00546278 *)(m->b24C9 * 0x460 + (s32)D_L39_0024DE80))->w2C = 0;
-            ((Ent_00546278 *)(m->b24C9 * 0x460 + (s32)D_L39_0024DE80))->f40 = 0.02f;
-            ((Ent_00546278 *)(m->b24C9 * 0x460 + (s32)D_L39_0024DE80))->w48 = 0x19;
-            ((Ent_00546278 *)(m->b24C9 * 0x460 + (s32)D_L39_0024DE80))->w2C = 0;
+    if (player != 0) {
+        if (player->b1A14 != 0) {
+            func_L01_003F1F20(0x12, player->p2534);
+            ((Ent_00546278 *)(player->b24C9 * 0x460 + (s32)D_L39_0024DE80))->f20 = 0.5f;
+            ((Ent_00546278 *)(player->b24C9 * 0x460 + (s32)D_L39_0024DE80))->w28 = 0x19;
+            ((Ent_00546278 *)(player->b24C9 * 0x460 + (s32)D_L39_0024DE80))->w2C = 0;
+            ((Ent_00546278 *)(player->b24C9 * 0x460 + (s32)D_L39_0024DE80))->f30 = 0.2f;
+            ((Ent_00546278 *)(player->b24C9 * 0x460 + (s32)D_L39_0024DE80))->w38 = 0x19;
+            ((Ent_00546278 *)(player->b24C9 * 0x460 + (s32)D_L39_0024DE80))->w2C = 0;
+            ((Ent_00546278 *)(player->b24C9 * 0x460 + (s32)D_L39_0024DE80))->f40 = 0.02f;
+            ((Ent_00546278 *)(player->b24C9 * 0x460 + (s32)D_L39_0024DE80))->w48 = 0x19;
+            ((Ent_00546278 *)(player->b24C9 * 0x460 + (s32)D_L39_0024DE80))->w2C = 0;
         }
     }
-    m = o->p384->p2DC;
-    idx = -1;
-    if (m != 0) {
-        if (m->b1A14 != 0) {
-            func_L01_003F1F20(0x12, m->p2534);
-            idx = m->b24C9;
+    player = pvars->p384->p2DC;
+    camera_index = -1;
+    if (player != 0) {
+        if (player->b1A14 != 0) {
+            func_L01_003F1F20(0x12, player->p2534);
+            camera_index = player->b24C9;
         }
     }
-    if (idx >= 0) {
-        ((Ent_00546278 *)(idx * 0x460 + (s32)D_L39_0024DE80))->w28 = 0x19;
-        ((Ent_00546278 *)(idx * 0x460 + (s32)D_L39_0024DE80))->w38 = 0x19;
-        ((Ent_00546278 *)(idx * 0x460 + (s32)D_L39_0024DE80))->f20 = 0.5f;
-        ((Ent_00546278 *)(idx * 0x460 + (s32)D_L39_0024DE80))->f30 = 0.2f;
-        ((Ent_00546278 *)(idx * 0x460 + (s32)D_L39_0024DE80))->f40 = 0.02f;
-        ((Ent_00546278 *)(idx * 0x460 + (s32)D_L39_0024DE80))->w48 = 0x19;
-        ((Ent_00546278 *)(idx * 0x460 + (s32)D_L39_0024DE80))->w2C = 0;
+    if (camera_index >= 0) {
+        ((Ent_00546278 *)(camera_index * 0x460 + (s32)D_L39_0024DE80))->w28 = 0x19;
+        ((Ent_00546278 *)(camera_index * 0x460 + (s32)D_L39_0024DE80))->w38 = 0x19;
+        ((Ent_00546278 *)(camera_index * 0x460 + (s32)D_L39_0024DE80))->f20 = 0.5f;
+        ((Ent_00546278 *)(camera_index * 0x460 + (s32)D_L39_0024DE80))->f30 = 0.2f;
+        ((Ent_00546278 *)(camera_index * 0x460 + (s32)D_L39_0024DE80))->f40 = 0.02f;
+        ((Ent_00546278 *)(camera_index * 0x460 + (s32)D_L39_0024DE80))->w48 = 0x19;
+        ((Ent_00546278 *)(camera_index * 0x460 + (s32)D_L39_0024DE80))->w2C = 0;
     }
-    func_L39_005F33E0(6, 0, self);
+    func_L39_005F33E0(6, 0, moby);
 }
 /* localdecomp:end func_L39_00546278 */
 
@@ -115,160 +117,163 @@ extern f32 func_0038CEA8(void *);
 extern f32 func_0038DAB8(f32, f32);
 extern f32 func_0038D0B0(f32);
 
-void func_L39_00546428(void *self) {
-    Self_00546428 *o = (Self_00546428 *)self;
-    St_00546428 *st = o->st;
+/* Sound update of a vehicle: keeps a distant loop while someone else flies it, and for the local
+   driver an engine loop whose pitch follows the speed, plus loops for rolling and thrust; in
+   states 7, 8 and 10 (probably destroyed) it stops them all and plays sound 0. */
+void func_L39_00546428(void *vehicle_moby) {
+    Self_00546428 *moby = (Self_00546428 *)vehicle_moby;
+    St_00546428 *pvars = moby->st;
     u8 *e;
 
-    switch (st->state) {
+    switch (pvars->state) {
     case 2:
-        if (o->type != 0xA && o->type != 7 && o->type != 8) st->state = 1;
+        if (moby->type != 0xA && moby->type != 7 && moby->type != 8) pvars->state = 1;
         break;
     case 1:
-        if (func_L39_00546250(self) == 1) {
-            if (st->h1 != -1) {
-                u8 *e = D_001FE020 + (st->h1 << 7);
-                if (*(void **)(e + 0xDC) == self && e[0xD0] != 0) func_L39_005F3088(st->h1);
+        if (func_L39_00546250(vehicle_moby) == 1) {
+            if (pvars->h1 != -1) {
+                u8 *e = D_001FE020 + (pvars->h1 << 7);
+                if (*(void **)(e + 0xDC) == vehicle_moby && e[0xD0] != 0) func_L39_005F3088(pvars->h1);
             }
-            st->h1 = -1;
-            st->state = 0;
-        } else if (o->type == 0xA) {
-            if (st->h1 != -1) {
-                u8 *e = D_001FE020 + (st->h1 << 7);
-                if (*(void **)(e + 0xDC) == self && e[0xD0] != 0) func_L39_005F3088(st->h1);
+            pvars->h1 = -1;
+            pvars->state = 0;
+        } else if (moby->type == 0xA) {
+            if (pvars->h1 != -1) {
+                u8 *e = D_001FE020 + (pvars->h1 << 7);
+                if (*(void **)(e + 0xDC) == vehicle_moby && e[0xD0] != 0) func_L39_005F3088(pvars->h1);
             }
-            st->h1 = -1;
-            if (st->h2 != -1) {
-                u8 *e = D_001FE020 + (st->h2 << 7);
-                if (*(void **)(e + 0xDC) == self && e[0xD0] != 0) func_L39_005F3088(st->h2);
+            pvars->h1 = -1;
+            if (pvars->h2 != -1) {
+                u8 *e = D_001FE020 + (pvars->h2 << 7);
+                if (*(void **)(e + 0xDC) == vehicle_moby && e[0xD0] != 0) func_L39_005F3088(pvars->h2);
             }
-            st->h2 = -1;
-            if (st->h0 != -1) {
-                u8 *e = D_001FE020 + (st->h0 << 7);
-                if (*(void **)(e + 0xDC) == self && e[0xD0] != 0) func_L39_005F3088(st->h0);
+            pvars->h2 = -1;
+            if (pvars->h0 != -1) {
+                u8 *e = D_001FE020 + (pvars->h0 << 7);
+                if (*(void **)(e + 0xDC) == vehicle_moby && e[0xD0] != 0) func_L39_005F3088(pvars->h0);
             }
-            st->h0 = -1;
-            if (st->h3 != -1) {
-                u8 *e = D_001FE020 + (st->h3 << 7);
-                if (*(void **)(e + 0xDC) == self && e[0xD0] != 0) func_L39_005F3088(st->h3);
+            pvars->h0 = -1;
+            if (pvars->h3 != -1) {
+                u8 *e = D_001FE020 + (pvars->h3 << 7);
+                if (*(void **)(e + 0xDC) == vehicle_moby && e[0xD0] != 0) func_L39_005F3088(pvars->h3);
             }
-            st->h3 = -1;
-            func_L39_005F33E0(0, 0, self);
-            st->state = 2;
+            pvars->h3 = -1;
+            func_L39_005F33E0(0, 0, vehicle_moby);
+            pvars->state = 2;
         } else {
-            if (st->h1 == -1 || (e = D_001FE020 + (st->h1 << 7), *(void **)(e + 0xDC) != self) || e[0xD0] == 0) {
-                st->h1 = func_L39_005F33E0(3, 4, self);
+            if (pvars->h1 == -1 || (e = D_001FE020 + (pvars->h1 << 7), *(void **)(e + 0xDC) != vehicle_moby) || e[0xD0] == 0) {
+                pvars->h1 = func_L39_005F33E0(3, 4, vehicle_moby);
             }
-            if (st->h1 != -1) {
-                u8 *g = D_001FE020 + (st->h1 << 7);
-                if (*(void **)(g + 0xDC) == self && g[0xD0] != 0) func_L39_005F3760(st->h1, 0x300);
+            if (pvars->h1 != -1) {
+                u8 *g = D_001FE020 + (pvars->h1 << 7);
+                if (*(void **)(g + 0xDC) == vehicle_moby && g[0xD0] != 0) func_L39_005F3760(pvars->h1, 0x300);
             }
         }
         break;
     case 0:
-        if (func_L39_00546250(self) == 0) {
-            if (st->h2 != -1) {
-                u8 *e = D_001FE020 + (st->h2 << 7);
-                if (*(void **)(e + 0xDC) == self && e[0xD0] != 0) func_L39_005F3088(st->h2);
+        if (func_L39_00546250(vehicle_moby) == 0) {
+            if (pvars->h2 != -1) {
+                u8 *e = D_001FE020 + (pvars->h2 << 7);
+                if (*(void **)(e + 0xDC) == vehicle_moby && e[0xD0] != 0) func_L39_005F3088(pvars->h2);
             }
-            st->h2 = -1;
-            if (st->h0 != -1) {
-                u8 *e = D_001FE020 + (st->h0 << 7);
-                if (*(void **)(e + 0xDC) == self && e[0xD0] != 0) func_L39_005F3088(st->h0);
+            pvars->h2 = -1;
+            if (pvars->h0 != -1) {
+                u8 *e = D_001FE020 + (pvars->h0 << 7);
+                if (*(void **)(e + 0xDC) == vehicle_moby && e[0xD0] != 0) func_L39_005F3088(pvars->h0);
             }
-            st->h0 = -1;
-            if (st->h3 != -1) {
-                u8 *e = D_001FE020 + (st->h3 << 7);
-                if (*(void **)(e + 0xDC) == self && e[0xD0] != 0) func_L39_005F3088(st->h3);
+            pvars->h0 = -1;
+            if (pvars->h3 != -1) {
+                u8 *e = D_001FE020 + (pvars->h3 << 7);
+                if (*(void **)(e + 0xDC) == vehicle_moby && e[0xD0] != 0) func_L39_005F3088(pvars->h3);
             }
-            st->h3 = -1;
-            st->state = 1;
-        } else if (o->type == 0xA) {
-            if (st->h2 != -1) {
-                u8 *e = D_001FE020 + (st->h2 << 7);
-                if (*(void **)(e + 0xDC) == self && e[0xD0] != 0) func_L39_005F3088(st->h2);
+            pvars->h3 = -1;
+            pvars->state = 1;
+        } else if (moby->type == 0xA) {
+            if (pvars->h2 != -1) {
+                u8 *e = D_001FE020 + (pvars->h2 << 7);
+                if (*(void **)(e + 0xDC) == vehicle_moby && e[0xD0] != 0) func_L39_005F3088(pvars->h2);
             }
-            st->h2 = -1;
-            if (st->h0 != -1) {
-                u8 *e = D_001FE020 + (st->h0 << 7);
-                if (*(void **)(e + 0xDC) == self && e[0xD0] != 0) func_L39_005F3088(st->h0);
+            pvars->h2 = -1;
+            if (pvars->h0 != -1) {
+                u8 *e = D_001FE020 + (pvars->h0 << 7);
+                if (*(void **)(e + 0xDC) == vehicle_moby && e[0xD0] != 0) func_L39_005F3088(pvars->h0);
             }
-            st->h0 = -1;
-            if (st->h3 != -1) {
-                u8 *e = D_001FE020 + (st->h3 << 7);
-                if (*(void **)(e + 0xDC) == self && e[0xD0] != 0) func_L39_005F3088(st->h3);
+            pvars->h0 = -1;
+            if (pvars->h3 != -1) {
+                u8 *e = D_001FE020 + (pvars->h3 << 7);
+                if (*(void **)(e + 0xDC) == vehicle_moby && e[0xD0] != 0) func_L39_005F3088(pvars->h3);
             }
-            st->h3 = -1;
-            func_L39_005F33E0(0, 0, self);
-            st->state = 2;
+            pvars->h3 = -1;
+            func_L39_005F33E0(0, 0, vehicle_moby);
+            pvars->state = 2;
         } else {
-            if (st->h0 == -1 || (e = D_001FE020 + (st->h0 << 7), *(void **)(e + 0xDC) != self) || e[0xD0] == 0) {
-                st->h0 = func_L39_005F33E0(2, 4, self);
+            if (pvars->h0 == -1 || (e = D_001FE020 + (pvars->h0 << 7), *(void **)(e + 0xDC) != vehicle_moby) || e[0xD0] == 0) {
+                pvars->h0 = func_L39_005F33E0(2, 4, vehicle_moby);
             }
-            if (st->h3 != -1) {
-                u8 *g = D_001FE020 + (st->h3 << 7);
-                if (*(void **)(g + 0xDC) == self && g[0xD0] != 0) {
-                    f32 len = func_0038CEA8(st->v290);
-                    f32 sn;
-                    s32 lo;
-                    st->f438 = func_0038DAB8(st->f438, 0.07853982f);
-                    sn = func_0038D0B0(st->f438);
-                    lo = func_L01_00448070(-381, 1143, len);
-                    func_L39_005F3788(st->h0, lo + (s32)(sn * 40.0f));
-                    func_L39_005F3760(st->h0, 0x300);
+            if (pvars->h3 != -1) {
+                u8 *g = D_001FE020 + (pvars->h3 << 7);
+                if (*(void **)(g + 0xDC) == vehicle_moby && g[0xD0] != 0) {
+                    f32 speed = func_0038CEA8(pvars->v290);
+                    f32 wobble;
+                    s32 base_pitch;
+                    pvars->f438 = func_0038DAB8(pvars->f438, 0.07853982f);
+                    wobble = func_0038D0B0(pvars->f438);
+                    base_pitch = func_L01_00448070(-381, 1143, speed);
+                    func_L39_005F3788(pvars->h0, base_pitch + (s32)(wobble * 40.0f));
+                    func_L39_005F3760(pvars->h0, 0x300);
                 }
             }
             {
-                f32 w = fabs_asm(st->f2B0);
-                if (w > 0.00001f) {
+                f32 roll = fabs_asm(pvars->f2B0);
+                if (roll > 0.00001f) {
                     s32 vol;
-                    if (st->h3 == -1 || (e = D_001FE020 + (st->h3 << 7), *(void **)(e + 0xDC) != self) || e[0xD0] == 0) {
-                        st->h3 = func_L39_005F33E0(5, 4, self);
+                    if (pvars->h3 == -1 || (e = D_001FE020 + (pvars->h3 << 7), *(void **)(e + 0xDC) != vehicle_moby) || e[0xD0] == 0) {
+                        pvars->h3 = func_L39_005F33E0(5, 4, vehicle_moby);
                     }
-                    w = w * 3.3333333f;
-                    vol = func_L01_00448070(0x28A, 0x348, w);
-                    if (st->h3 != -1) {
-                        u8 *g = D_001FE020 + (st->h3 << 7);
-                        if (*(void **)(g + 0xDC) == self && g[0xD0] != 0) {
+                    roll = roll * 3.3333333f;
+                    vol = func_L01_00448070(0x28A, 0x348, roll);
+                    if (pvars->h3 != -1) {
+                        u8 *g = D_001FE020 + (pvars->h3 << 7);
+                        if (*(void **)(g + 0xDC) == vehicle_moby && g[0xD0] != 0) {
                             s32 pitch;
-                            func_L39_005F3760(st->h3, vol);
-                            pitch = func_L01_00448070(0, 0x2FA, w);
-                            func_L39_005F3788(st->h3, pitch);
+                            func_L39_005F3760(pvars->h3, vol);
+                            pitch = func_L01_00448070(0, 0x2FA, roll);
+                            func_L39_005F3788(pvars->h3, pitch);
                         }
                     }
                 } else {
-                    if (st->h3 != -1) {
-                        u8 *g = D_001FE020 + (st->h3 << 7);
-                        if (*(void **)(g + 0xDC) == self && g[0xD0] != 0) func_L39_005F3088(st->h3);
+                    if (pvars->h3 != -1) {
+                        u8 *g = D_001FE020 + (pvars->h3 << 7);
+                        if (*(void **)(g + 0xDC) == vehicle_moby && g[0xD0] != 0) func_L39_005F3088(pvars->h3);
                     }
-                    st->h3 = -1;
+                    pvars->h3 = -1;
                 }
             }
             {
-                f32 lv = 0.0f;
-                S2_00546428 *q = st->p384->p2D8;
+                f32 thrust = 0.0f;
+                S2_00546428 *q = pvars->p384->p2D8;
                 s32 valid = q != 0;
-                if (valid) lv = q->f114;
-                if (q != 0 && q->s320 > 0) lv = 0.0f;
-                if (lv > 0.0001f) {
-                    if (st->h2 == -1 || (e = D_001FE020 + (st->h2 << 7), *(void **)(e + 0xDC) != self) || e[0xD0] == 0) {
-                        st->h2 = func_L39_005F33E0(4, 4, self);
+                if (valid) thrust = q->f114;
+                if (q != 0 && q->s320 > 0) thrust = 0.0f;
+                if (thrust > 0.0001f) {
+                    if (pvars->h2 == -1 || (e = D_001FE020 + (pvars->h2 << 7), *(void **)(e + 0xDC) != vehicle_moby) || e[0xD0] == 0) {
+                        pvars->h2 = func_L39_005F33E0(4, 4, vehicle_moby);
                     }
-                    if (st->h2 != -1) {
-                        u8 *g = D_001FE020 + (st->h2 << 7);
-                        if (*(void **)(g + 0xDC) == self && g[0xD0] != 0) {
-                            s32 v1 = func_L01_00448070(0, 0x200, lv);
-                            s32 v2 = func_L01_00448070(-0xFE, 0xFE, lv);
-                            func_L39_005F3760(st->h2, v1);
-                            func_L39_005F3788(st->h2, v2);
+                    if (pvars->h2 != -1) {
+                        u8 *g = D_001FE020 + (pvars->h2 << 7);
+                        if (*(void **)(g + 0xDC) == vehicle_moby && g[0xD0] != 0) {
+                            s32 v1 = func_L01_00448070(0, 0x200, thrust);
+                            s32 v2 = func_L01_00448070(-0xFE, 0xFE, thrust);
+                            func_L39_005F3760(pvars->h2, v1);
+                            func_L39_005F3788(pvars->h2, v2);
                         }
                     }
                 } else {
-                    if (st->h2 != -1) {
-                        u8 *g = D_001FE020 + (st->h2 << 7);
-                        if (*(void **)(g + 0xDC) == self && g[0xD0] != 0) func_L39_005F3088(st->h2);
+                    if (pvars->h2 != -1) {
+                        u8 *g = D_001FE020 + (pvars->h2 << 7);
+                        if (*(void **)(g + 0xDC) == vehicle_moby && g[0xD0] != 0) func_L39_005F3088(pvars->h2);
                     }
-                    st->h2 = -1;
+                    pvars->h2 = -1;
                 }
             }
         }
@@ -375,65 +380,68 @@ extern void func_L39_005437C8();
 extern void func_L39_00545B20();
 extern void func_L39_00546278();
 
-void func_L39_00546B38(Self_00546B38 *self)
+/* Main update of a vehicle moby: on the first frame creates its vehicle record, registers the
+   class callbacks and initializes the pvars; afterwards releases the gunner camera when the seat
+   empties, updates the sounds and tracks its occupants. */
+void func_L39_00546B38(Self_00546B38 *moby)
 {
-    Pv_00546B38 *pv = self->pv;
-    Obj_00546B38 *obj;
+    Pv_00546B38 *pvars = moby->pv;
+    Obj_00546B38 *vehicle;
     s32 v;
 
-    if (pv->f62 == 1) {
-        func_003C2880(self);
+    if (pvars->f62 == 1) {
+        func_003C2880(moby);
         return;
     }
-    obj = pv->f384;
-    switch (self->state) {
+    vehicle = pvars->f384;
+    switch (moby->state) {
     case 0: {
         u8 *mobys = D_L39_0024BF5C;
         s32 i;
         for (i = 0; i < 18; i++) {
-            v = pv->f308[i];
+            v = pvars->f308[i];
             if (v != -1) {
                 Self_00546B38 *m = (Self_00546B38 *)(mobys + (v << 8));
                 m->f98 = 0;
                 m->flags |= 0x41;
             }
         }
-        self->f32 = 0x1FF;
-        self->f30 = 0xFF;
+        moby->f32 = 0x1FF;
+        moby->f30 = 0xFF;
         if (D_L39_0024AEC0[0] == 0)
-            D_L39_0024AEC0[0] = self;
+            D_L39_0024AEC0[0] = moby;
         else if (D_L39_0024AEC0_00546B38[1] == 0)
-            D_L39_0024AEC0_00546B38[1] = self;
-        func_L39_00668CD8(self, self->pos, 2.5f);
-        self->f18 += 1.0f;
-        pv->f0 = (u8 *)pv + 0x30;
-        self->flags |= 0x5820;
-        self->pclass->f46 = 5;
+            D_L39_0024AEC0_00546B38[1] = moby;
+        func_L39_00668CD8(moby, moby->pos, 2.5f);
+        moby->f18 += 1.0f;
+        pvars->f0 = (u8 *)pvars + 0x30;
+        moby->flags |= 0x5820;
+        moby->pclass->f46 = 5;
         func_L39_00668C90(1, func_L39_00543238, func_L39_00543278, func_L39_00543410, func_L01_00423020_00546B38, func_L39_005437C8, func_L39_00545B20, func_L39_00546278);
-        self->f90 = pv->f384 = func_L39_00666FB8(1, self, 0xFFFFFFFF, 3000, 0x8000000, 2.5f);
-        self->fBE &= 0xE7;
-        func_L39_0061C1E0(self, -1);
-        func_L39_00543818(self);
-        if (pv->f3D0 != 0) {
+        moby->f90 = pvars->f384 = func_L39_00666FB8(1, moby, 0xFFFFFFFF, 3000, 0x8000000, 2.5f);
+        moby->fBE &= 0xE7;
+        func_L39_0061C1E0(moby, -1);
+        func_L39_00543818(moby);
+        if (pvars->f3D0 != 0) {
             if (D_001D5F30_sda[0x189] == 0)
-                pv->f3D0 = 0;
+                pvars->f3D0 = 0;
         }
-        if (pv->f3D0 == 0)
-            self->fBC = 8;
-        pv->f431 = pv->f430 = pv->f432 = -1;
-        pv->f433 = -1;
-        pv->f434 = 2;
-        pv->f438 = 0;
-        pv->f382 = 0;
+        if (pvars->f3D0 == 0)
+            moby->fBC = 8;
+        pvars->f431 = pvars->f430 = pvars->f432 = -1;
+        pvars->f433 = -1;
+        pvars->f434 = 2;
+        pvars->f438 = 0;
+        pvars->f382 = 0;
         break;
     }
     case 2:
-        if (obj->f2DC == 0 && pv->f3AC >= 0) {
+        if (vehicle->f2DC == 0 && pvars->f3AC >= 0) {
             D_L39_0024BB90 = 0;
-            func_L01_003EB5E0(pv->f3AC, 0);
-            self->f23 = 0x80;
-            self->flags &= 0xF7FF;
-            pv->f3AC = -1;
+            func_L01_003EB5E0(pvars->f3AC, 0);
+            moby->f23 = 0x80;
+            moby->flags &= 0xF7FF;
+            pvars->f3AC = -1;
         }
         break;
     case 1:
@@ -445,29 +453,29 @@ void func_L39_00546B38(Self_00546B38 *self)
     case 8:
         break;
     }
-    func_L39_00546428(self);
-    if (self->fBC != 10 && self->f31 != 0) {
-        if (func_L01_0040E548(D_L39_0024DE80, self->pos) < 484.0f) {
-            func_L01_004472C0(self);
-            self->f6F = 20;
+    func_L39_00546428(moby);
+    if (moby->fBC != 10 && moby->f31 != 0) {
+        if (func_L01_0040E548(D_L39_0024DE80, moby->pos) < 484.0f) {
+            func_L01_004472C0(moby);
+            moby->f6F = 20;
         }
     }
-    if (obj != 0) {
-        if (obj->f328 != 0) {
-            pv->f382 = obj->f328;
-            obj->f328 = 0;
+    if (vehicle != 0) {
+        if (vehicle->f328 != 0) {
+            pvars->f382 = vehicle->f328;
+            vehicle->f328 = 0;
         }
-        if (obj->f2D8 != 0) {
-            if (obj->f2D8->f1A14 != 0)
+        if (vehicle->f2D8 != 0) {
+            if (vehicle->f2D8->f1A14 != 0)
                 D_L39_0024BB90 = 2;
         }
-        if (obj->f2DC != 0) {
-            if (obj->f2DC->f1A14 != 0)
+        if (vehicle->f2DC != 0) {
+            if (vehicle->f2DC->f1A14 != 0)
                 D_L39_0024BB90 = 2;
         }
     }
-    if (pv->f382 != 0) {
-        Pl_00546B38 *pl = func_L39_0061BF38(pv->f382 - 1);
+    if (pvars->f382 != 0) {
+        Pl_00546B38 *pl = func_L39_0061BF38(pvars->f382 - 1);
         if (pl != 0 && pl->f2D0 != 0) {
             u32 w[2];
             u32 c;
@@ -488,7 +496,7 @@ void func_L39_00546B38(Self_00546B38 *self)
                 c = w[1];
             }
             if ((c ^ 0x14) != 0) {
-                pv->f382 = 0;
+                pvars->f382 = 0;
                 D_L39_0024BB90 = 0;
                 return;
             }

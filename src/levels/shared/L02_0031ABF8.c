@@ -34,74 +34,78 @@ extern void func_0038D5F0(void *, void *, void *);
 extern void func_003C48A8(void *, void *);
 extern void func_L01_0044F450(void *, void *);
 
-void func_L02_0031ABF8(char *self)
+/* Update function of a moving moby with attached parts. On the first frame it builds the
+   attachments; after that, while its level chunk is current, it bobs, wobbles and spins (either
+   itself or every attachment transform) and places the parts. */
+void func_L02_0031ABF8(char *moby)
 {
-    float angles[4];
-    char mat[48];
-    State_0031ABF8 *st = *(State_0031ABF8 **)(self + 0x68);
+    float spin_step[4];
+    char spin_matrix[48];
+    State_0031ABF8 *pvars = *(State_0031ABF8 **)(moby + 0x68);
     int i;
-    int last;
+    int is_last;
 
-    switch (*(unsigned char *)(self + 0x20)) {
+    switch (*(unsigned char *)(moby + 0x20)) {
     case 0:
-        if (*(long *)st == -1)
+        /* Both ids are -1: nothing to attach, so it stays in state 0. */
+        if (*(long *)pvars == -1)
             break;
         {
             int alpha = 255;
-            *(unsigned char *)(self + 0x30) = alpha;
+            *(unsigned char *)(moby + 0x30) = alpha;
         }
-        func_L01_0044ED88(self, st->entries, 0x50, st->id1, st->id0, st->flags, 7, 0);
-        if (!st->present) {
-            func_003C2880(self);
+        func_L01_0044ED88(moby, pvars->entries, 0x50, pvars->id1, pvars->id0, pvars->flags, 7, 0);
+        if (!pvars->present) {
+            func_003C2880(moby);
             break;
         }
-        if (!st->mode) {
-            st->update = 1;
-            *(unsigned short *)(self + 0x34) |= 0x104;
-            func_0038D308(self + 0xC0, self + 0xF0);
+        if (!pvars->mode) {
+            pvars->update = 1;
+            *(unsigned short *)(moby + 0x34) |= 0x104;
+            func_0038D308(moby + 0xC0, moby + 0xF0);
         }
-        if (st->firstAngle != 0.0f)
-            st->firstAngle *= 0.017453292f;
-        st->firstVelocity = func_0038D0B0(st->firstAngle) * st->firstSpeed;
-        st->active = 1;
-        self[0x20] = 1;
+        if (pvars->firstAngle != 0.0f)
+            pvars->firstAngle *= 0.017453292f;
+        pvars->firstVelocity = func_0038D0B0(pvars->firstAngle) * pvars->firstSpeed;
+        pvars->active = 1;
+        moby[0x20] = 1;
         break;
     case 1:
-        if (!st->active)
+        if (!pvars->active)
             break;
-        if (D_L02_001F1580[0] != st->level)
+        if (D_L02_001F1580[0] != pvars->level)
             break;
-        if (st->firstStep > 0.0f)
-            func_L01_0044EAE0(self, &st->firstAngle, &st->firstVelocity, st->firstSpeed,
-                              st->firstStep * 0.017453292f * 0.020000001f, -1.0f);
-        if (st->secondStep > 0.0f) {
-            func_L01_0044EBA0(self, &st->secondAngle, &st->secondVelocity,
-                              st->secondSpeed * 0.017453292f,
-                              st->secondStep * 0.017453292f * 0.020000001f, 0.0069813174f);
-            if (st->update)
-                func_0038D308(self + 0xC0, self + 0xF0);
+        if (pvars->firstStep > 0.0f)
+            func_L01_0044EAE0(moby, &pvars->firstAngle, &pvars->firstVelocity, pvars->firstSpeed,
+                              pvars->firstStep * 0.017453292f * 0.020000001f, -1.0f);
+        if (pvars->secondStep > 0.0f) {
+            func_L01_0044EBA0(moby, &pvars->secondAngle, &pvars->secondVelocity,
+                              pvars->secondSpeed * 0.017453292f,
+                              pvars->secondStep * 0.017453292f * 0.020000001f, 0.0069813174f);
+            if (pvars->update)
+                func_0038D308(moby + 0xC0, moby + 0xF0);
         }
-        if (!st->mode) {
-            angles[0] = st->angles[0] * 0.017453292f * 0.020000001f;
-            angles[1] = st->angles[1] * 0.017453292f * 0.020000001f;
-            angles[2] = st->angles[2] * 0.017453292f * 0.020000001f;
-            func_0038D308(mat, angles);
-            func_0038D5F0(self + 0xC0, self + 0xC0, mat);
-            if (st->secondStep > 0.0f)
-                func_003C48A8(self + 0xC0, self + 0xF0);
+        if (!pvars->mode) {
+            spin_step[0] = pvars->angles[0] * 0.017453292f * 0.020000001f;
+            spin_step[1] = pvars->angles[1] * 0.017453292f * 0.020000001f;
+            spin_step[2] = pvars->angles[2] * 0.017453292f * 0.020000001f;
+            func_0038D308(spin_matrix, spin_step);
+            func_0038D5F0(moby + 0xC0, moby + 0xC0, spin_matrix);
+            if (pvars->secondStep > 0.0f)
+                func_003C48A8(moby + 0xC0, moby + 0xF0);
         } else {
-            angles[0] = st->angles[0] * 0.017453292f * 0.020000001f;
-            angles[1] = st->angles[1] * 0.017453292f * 0.020000001f;
-            angles[2] = st->angles[2] * 0.017453292f * 0.020000001f;
-            func_0038D308(mat, angles);
+            spin_step[0] = pvars->angles[0] * 0.017453292f * 0.020000001f;
+            spin_step[1] = pvars->angles[1] * 0.017453292f * 0.020000001f;
+            spin_step[2] = pvars->angles[2] * 0.017453292f * 0.020000001f;
+            func_0038D308(spin_matrix, spin_step);
             i = 0;
             do {
-                func_0038D5F0(st->entries + i * 0x50, st->entries + i * 0x50, mat);
-                last = *(unsigned char *)(st->entries + i * 0x50 + 0x4A);
+                func_0038D5F0(pvars->entries + i * 0x50, pvars->entries + i * 0x50, spin_matrix);
+                is_last = *(unsigned char *)(pvars->entries + i * 0x50 + 0x4A);
                 i++;
-            } while (last != 1);
+            } while (is_last != 1);
         }
-        func_L01_0044F450(self, st->entries);
+        func_L01_0044F450(moby, pvars->entries);
         break;
     }
 }

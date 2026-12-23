@@ -75,17 +75,18 @@ typedef struct Blk_1254B8 {
 /* localdecomp:start func_00125540 */
 typedef struct N_125540 { struct N_125540 *next; struct N_125540 *prev; } N_125540;
 extern N_125540 *D_0013F2A0[];
-N_125540 *func_00125540(N_125540 *p) {
-    N_125540 *next = p->next;
-    if (p->prev != 0) {
-        p->prev->next = next;
+/* Unlinks a counter from the active alarm list and returns the one that followed it. */
+N_125540 *func_00125540(N_125540 *counter) {
+    N_125540 *next = counter->next;
+    if (counter->prev != 0) {
+        counter->prev->next = next;
     } else {
         D_0013F2A0[0] = next;
     }
     if (next != 0) {
-        next->prev = p->prev;
+        next->prev = counter->prev;
     }
-    p->prev = 0;
+    counter->prev = 0;
     return next;
 }
 /* localdecomp:end func_00125540 */

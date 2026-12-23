@@ -260,6 +260,9 @@ extern s16 D_001D9EB8;
 extern s16 D_001D9EBA;
 extern s16 D_001D9EBC;
 
+/* Zeroes six words at D_001D9C08-D_001D9C40; then, when the hero is Clank, bit 0x10 of the pad's
+   word at +0x1A0 is clear and neither D_001D5B90 nor D_001D5B94 is 4, also zeroes the five
+   halfwords at D_001D9EB4-D_001D9EBC. */
 void func_003E58D8(void) {
     D_001D9C08 = 0;
     D_001D9C10 = 0;
@@ -295,18 +298,21 @@ extern s32 D_001D5BC4_003E5970;
 extern s32 D_001DA580_003E5970;
 extern s32 D_001D9110_003E5970;
 extern s32 D_001A91E8_003E5970[];
+/* Per-frame counters: counts how long the sticks and buttons have been idle, advances the frame
+   count, adds a frame to this level's bolt-rate total while the rate is on and the player was
+   active in the last 750 frames, and resets D_001D9110 when a frame was skipped. */
 void func_003E5970(void) {
-    u8 *o = D_001D52FC_003E5970;
-    s32 *c;
-    if (*(s32 *)(o + 0x1A0) != 0) {
+    u8 *pad = D_001D52FC_003E5970;
+    s32 *level_frames;
+    if (*(s32 *)(pad + 0x1A0) != 0) {
         D_001D95C8_003E5970 = 0;
-    } else if (*(f32 *)(o + 0x108) != 0.0f) {
+    } else if (*(f32 *)(pad + 0x108) != 0.0f) {
         D_001D95C8_003E5970 = 0;
-    } else if (*(f32 *)(o + 0x10C) != 0.0f) {
+    } else if (*(f32 *)(pad + 0x10C) != 0.0f) {
         D_001D95C8_003E5970 = 0;
-    } else if (*(f32 *)(o + 0x100) != 0.0f) {
+    } else if (*(f32 *)(pad + 0x100) != 0.0f) {
         D_001D95C8_003E5970 = 0;
-    } else if (*(f32 *)(o + 0x104) != 0.0f) {
+    } else if (*(f32 *)(pad + 0x104) != 0.0f) {
         D_001D95C8_003E5970 = 0;
     } else {
         D_001D95C8_003E5970 = D_001D95C8_003E5970 + 1;
@@ -314,8 +320,8 @@ void func_003E5970(void) {
     D_001D9D00_003E5970 += 1;
     D_001D4C38_gp_003E0068 = D_001D4C38_003E5970 + 1;
     if (D_001D5BC4_003E5970 != 0 && D_001D95C8_003E5970 < 0x2EE) {
-        c = &D_001A91E8_003E5970[D_001D545C_003E5970];
-        *c += 1;
+        level_frames = &D_001A91E8_003E5970[D_001D545C_003E5970];
+        *level_frames += 1;
     }
     if (D_001DA580_003E5970 != D_001D4C38_003E5970 - 1) {
         D_001D9110_003E5970 = -1;
@@ -348,33 +354,37 @@ extern void func_0038D348(s32, s32, f32);
 extern void func_00384640(s32, void *, s32);
 extern void func_003850A8(s32);
 
+/* Places the camera from the current entry of the list at D_00225700: copies its position, takes
+   its field of view (scaled while D_001D5471 is set) and builds the view axes from its three
+   angles; with that flag set the camera is also pushed back by D_001D5BCC. Returns the entry's
+   tag byte. */
 s32 func_003E5A98(void) {
-    f32 m[16] __attribute__((aligned(16)));
-    f32 v[4] __attribute__((aligned(16)));
-    E_003E5A98 *e = &D_00225700.entries[D_00225700.index];
-    f32 *r = e->r;
-    s32 tag = e->tag;
-    D_00225900_003E5A98.fB0 = r[3];
+    f32 rotation[16] __attribute__((aligned(16)));
+    f32 offset[4] __attribute__((aligned(16)));
+    E_003E5A98 *entry = &D_00225700.entries[D_00225700.index];
+    f32 *angles_fov = entry->r;
+    s32 tag = entry->tag;
+    D_00225900_003E5A98.fB0 = angles_fov[3];
     if (D_001D5471) D_00225900_003E5A98.fB0 *= D_001D5BC8;
     func_003877A0();
-    *(Q_003E5A98 *)D_00222480_003E5A98 = *(Q_003E5A98 *)e;
-    func_0012FF40(m);
-    func_00130088(m, m, r[0]);
-    func_00130130(m, m, r[1]);
-    func_0012FFE0(m, m, r[2]);
-    D_00222480_003E5A98[0x380 / 4] = -m[8];
-    D_00222480_003E5A98[0x390 / 4] = -m[0];
-    D_00222480_003E5A98[0x3A0 / 4] = m[4];
-    D_00222480_003E5A98[0x384 / 4] = -m[9];
-    D_00222480_003E5A98[0x394 / 4] = -m[1];
-    D_00222480_003E5A98[0x3A4 / 4] = m[5];
-    D_00222480_003E5A98[0x388 / 4] = -m[10];
-    D_00222480_003E5A98[0x398 / 4] = -m[2];
-    D_00222480_003E5A98[0x3A8 / 4] = m[6];
+    *(Q_003E5A98 *)D_00222480_003E5A98 = *(Q_003E5A98 *)entry;
+    func_0012FF40(rotation);
+    func_00130088(rotation, rotation, angles_fov[0]);
+    func_00130130(rotation, rotation, angles_fov[1]);
+    func_0012FFE0(rotation, rotation, angles_fov[2]);
+    D_00222480_003E5A98[0x380 / 4] = -rotation[8];
+    D_00222480_003E5A98[0x390 / 4] = -rotation[0];
+    D_00222480_003E5A98[0x3A0 / 4] = rotation[4];
+    D_00222480_003E5A98[0x384 / 4] = -rotation[9];
+    D_00222480_003E5A98[0x394 / 4] = -rotation[1];
+    D_00222480_003E5A98[0x3A4 / 4] = rotation[5];
+    D_00222480_003E5A98[0x388 / 4] = -rotation[10];
+    D_00222480_003E5A98[0x398 / 4] = -rotation[2];
+    D_00222480_003E5A98[0x3A8 / 4] = rotation[6];
     if (D_001D5471 && D_001D5BCC != 0.0f) {
-        *(Q_003E5A98 *)v = *(Q_003E5A98 *)&D_00222480_003E5A98[0x380 / 4];
-        func_0038D348((s32)v, (s32)v, D_001D5BCC);
-        vec_sub_ab(D_00222480_003E5A98, D_00222480_003E5A98, v);
+        *(Q_003E5A98 *)offset = *(Q_003E5A98 *)&D_00222480_003E5A98[0x380 / 4];
+        func_0038D348((s32)offset, (s32)offset, D_001D5BCC);
+        vec_sub_ab(D_00222480_003E5A98, D_00222480_003E5A98, offset);
     }
     func_00384640(0, D_002224A0, 0);
     func_00384640(0, D_002224A0 + 4, 1);

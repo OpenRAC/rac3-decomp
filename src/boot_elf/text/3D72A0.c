@@ -17,23 +17,26 @@ extern s32 D_001D4BD0_003D6F78;
 extern s32 D_001D4BD4_003D6F78;
 
 /* localdecomp:start func_003D72A0 */
-void func_003D72A0(long **pp, s32 a1, s32 a2, s32 a3, s32 a4, s32 a5, s32 a6, s32 a7, s32 a8, s32 a9, s32 a10, s32 a11, s32 a12) {
-    *(*pp)++ = 0x2000000000000001UL;
-    *(*pp)++ = 0xEEEEEEEEEEEEEEEEUL;
-    *(*pp)++ = ((long)(a2 - 1) << 16) | ((long)(a3 - 1) << 48);
-    *(*pp)++ = 0x41;
-    *(*pp)++ = (a1 >> 13) | ((long)a4 << 16);
-    *(*pp)++ = 0x4D;
-    *(*pp)++ = 0x4400000000008001UL;
-    *(*pp)++ = 0x5510;
-    *(*pp)++ = 0x306;
-    *(*pp)++ = a9 | ((long)a10 << 8) | ((long)a11 << 16) | ((long)a12 << 24);
-    *(*pp)++ = a5 | ((long)a6 << 16);
-    *(*pp)++ = a7 | ((long)a8 << 16);
-    *(*pp)++ = 0x1000000000008001UL;
-    *(*pp)++ = 0xEEEEEEEEEEEEEEEEUL;
-    *(*pp)++ = 0;
-    *(*pp)++ = 0x3F;
+/* Draws a flat rectangle of color (r, g, b, a) into the frame buffer at address dest: sets the
+   scissor and frame registers, draws one sprite from (x0, y0) to (x1, y1) and flushes the
+   texture cache. */
+void func_003D72A0(long **packet, s32 dest, s32 width, s32 height, s32 buffer_width, s32 x0, s32 y0, s32 x1, s32 y1, s32 r, s32 g, s32 b, s32 a) {
+    *(*packet)++ = 0x2000000000000001UL;
+    *(*packet)++ = 0xEEEEEEEEEEEEEEEEUL;
+    *(*packet)++ = ((long)(width - 1) << 16) | ((long)(height - 1) << 48);
+    *(*packet)++ = 0x41;
+    *(*packet)++ = (dest >> 13) | ((long)buffer_width << 16);
+    *(*packet)++ = 0x4D;
+    *(*packet)++ = 0x4400000000008001UL;
+    *(*packet)++ = 0x5510;
+    *(*packet)++ = 0x306;
+    *(*packet)++ = r | ((long)g << 8) | ((long)b << 16) | ((long)a << 24);
+    *(*packet)++ = x0 | ((long)y0 << 16);
+    *(*packet)++ = x1 | ((long)y1 << 16);
+    *(*packet)++ = 0x1000000000008001UL;
+    *(*packet)++ = 0xEEEEEEEEEEEEEEEEUL;
+    *(*packet)++ = 0;
+    *(*packet)++ = 0x3F;
 }
 /* localdecomp:end func_003D72A0 */
 
@@ -41,25 +44,28 @@ LINKER_REMNANT("asm/boot_elf/remnants", func_003D7430);
 
 /* localdecomp:start func_003D7438 */
 extern void func_003D6E98(long **, s32, s32, s32, s32, s32, s32, s32, s32);
-void func_003D7438(long **pp, s32 a1, s32 a2, s32 a3, s32 a4, s32 a5, s32 a6, s32 a7, s32 a8, s32 a9, s32 a10, s32 a11, s32 a12, s32 a13, s32 a14, s32 a15, s32 a16, s32 a17, s32 a18) {
-    *(*pp)++ = 0x4000000000000001UL;
-    *(*pp)++ = 0xEEEEEEEEEEEEEEEEUL;
-    *(*pp)++ = ((long)(a8 - 1) << 16) | ((long)(a9 - 1) << 48);
-    *(*pp)++ = 0x41;
-    *(*pp)++ = (a1 >> 8) | ((long)a4 << 14) | ((long)a5 << 26) | ((long)a6 << 30) | 0x400000000UL;
-    *(*pp)++ = 7;
-    *(*pp)++ = (a7 >> 13) | ((long)a10 << 16);
-    *(*pp)++ = 0x4D;
-    *(*pp)++ = 0x30802;
-    *(*pp)++ = 0x48;
-    *(*pp)++ = 0x2400000000000001UL;
-    *(*pp)++ = 1;
-    *(*pp)++ = 0x80808080;
-    *(*pp)++ = 0x316;
-    func_003D6E98(pp, a11, a12, a15, a16, a13, a14, a17, a18);
-    *(*pp)++ = 0x1000000000008001UL;
-    *(*pp)++ = 0xEEEEEEEEEEEEEEEEUL;
-    *(*pp)++ = 0;
-    *(*pp)++ = 0x3F;
+/* Draws a texture rectangle into another buffer: sets the scissor, texture and frame registers
+   for the given source and destination, then draws columns of textured sprites and flushes the
+   texture cache. */
+void func_003D7438(long **packet, s32 src, s32 src_width, s32 src_height, s32 src_buffer_width, s32 tex_log2_width, s32 tex_log2_height, s32 dest, s32 dest_width, s32 dest_height, s32 dest_buffer_width, s32 x0, s32 y0, s32 x1, s32 y1, s32 u0, s32 v0, s32 u1, s32 v1) {
+    *(*packet)++ = 0x4000000000000001UL;
+    *(*packet)++ = 0xEEEEEEEEEEEEEEEEUL;
+    *(*packet)++ = ((long)(dest_width - 1) << 16) | ((long)(dest_height - 1) << 48);
+    *(*packet)++ = 0x41;
+    *(*packet)++ = (src >> 8) | ((long)src_buffer_width << 14) | ((long)tex_log2_width << 26) | ((long)tex_log2_height << 30) | 0x400000000UL;
+    *(*packet)++ = 7;
+    *(*packet)++ = (dest >> 13) | ((long)dest_buffer_width << 16);
+    *(*packet)++ = 0x4D;
+    *(*packet)++ = 0x30802;
+    *(*packet)++ = 0x48;
+    *(*packet)++ = 0x2400000000000001UL;
+    *(*packet)++ = 1;
+    *(*packet)++ = 0x80808080;
+    *(*packet)++ = 0x316;
+    func_003D6E98(packet, x0, y0, u0, v0, x1, y1, u1, v1);
+    *(*packet)++ = 0x1000000000008001UL;
+    *(*packet)++ = 0xEEEEEEEEEEEEEEEEUL;
+    *(*packet)++ = 0;
+    *(*packet)++ = 0x3F;
 }
 /* localdecomp:end func_003D7438 */

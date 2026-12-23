@@ -228,228 +228,247 @@ extern void func_00382760(void *, f32, f32, f32);
 extern s32 func_L39_00673A80(void *, s32);
 extern void func_003C3A10(void *, s32, s32, s32);
 
-static __inline__ void Prep_00666518(u8 *q) {
-    s32 t;
-    if (*q == 0) {
-        *q = ++D_L39_004997E0[0];
+/* Picks the table slot for a new write of the scrambled value at scrambled: a first write takes
+   the next slot number, a later one trades its slot for the spare one, so the bytes move on
+   every write. */
+static __inline__ void Prep_00666518(u8 *scrambled) {
+    s32 old_index;
+    if (*scrambled == 0) {
+        *scrambled = ++D_L39_004997E0[0];
     } else {
-        t = *q;
-        *q = D_L39_004997E1[0];
-        D_L39_004997E1[0] = t;
+        old_index = *scrambled;
+        *scrambled = D_L39_004997E1[0];
+        D_L39_004997E1[0] = old_index;
     }
 }
 
-static __inline__ void SetF_00666518(u8 *q, f32 v) {
-    u8 *hk = q;
-    Buf_00666518 buf;
+/* Stores value as a scrambled float at scrambled: moves it to another table slot, masks it with
+   a key picked by the address and scatters the eight bytes through the table. */
+static __inline__ void SetF_00666518(u8 *scrambled, f32 value) {
+    u8 *address = scrambled;
+    Buf_00666518 work;
     u32 key;
     s32 k;
     s32 m;
     s32 i;
-    u8 *d;
+    u8 *in_byte;
 
-    Prep_00666518(q);
-    key = ((u32 *)D_L39_004997E0)[((u32)hk * D_L39_0024B9C8) % 510];
-    k = ((u32)q - *q) & 7;
-    buf.w[0] = (u32)q ^ key;
-    buf.f[1] = v;
-    buf.w[1] ^= key;
-    m = *q + 1;
-    d = buf.b;
+    Prep_00666518(scrambled);
+    key = ((u32 *)D_L39_004997E0)[((u32)address * D_L39_0024B9C8) % 510];
+    k = ((u32)scrambled - *scrambled) & 7;
+    work.w[0] = (u32)scrambled ^ key;
+    work.f[1] = value;
+    work.w[1] ^= key;
+    m = *scrambled + 1;
+    in_byte = work.b;
     for (i = 0; i < 40; i += 5) {
-        D_L39_004997E0[m + ((k + i) & 7) * 255] = *d++;
+        D_L39_004997E0[m + ((k + i) & 7) * 255] = *in_byte++;
     }
 }
 
-static __inline__ void Set_00666518(u8 *q, u32 v) {
-    u8 *hk = q;
-    Buf_00666518 buf;
+/* Stores value as a scrambled 32-bit value at scrambled: moves it to another table slot, masks
+   it with a key picked by the address and scatters the eight bytes through the table. */
+static __inline__ void Set_00666518(u8 *scrambled, u32 value) {
+    u8 *address = scrambled;
+    Buf_00666518 work;
     u32 key;
     s32 k;
     s32 m;
     s32 i;
-    u8 *d;
+    u8 *in_byte;
 
-    Prep_00666518(q);
-    key = ((u32 *)D_L39_004997E0)[((u32)hk * D_L39_0024B9C8) % 510];
-    k = ((u32)q - *q) & 7;
-    buf.w[1] = v ^ key;
-    buf.w[0] = (u32)q ^ key;
-    m = *q + 1;
-    d = buf.b;
+    Prep_00666518(scrambled);
+    key = ((u32 *)D_L39_004997E0)[((u32)address * D_L39_0024B9C8) % 510];
+    k = ((u32)scrambled - *scrambled) & 7;
+    work.w[1] = value ^ key;
+    work.w[0] = (u32)scrambled ^ key;
+    m = *scrambled + 1;
+    in_byte = work.b;
     for (i = 0; i < 40; i += 5) {
-        D_L39_004997E0[m + ((k + i) & 7) * 255] = *d++;
+        D_L39_004997E0[m + ((k + i) & 7) * 255] = *in_byte++;
     }
 }
 
-static __inline__ f32 DecF_00666518(u8 *q) {
-    Buf_00666518 buf;
+/* Decodes the scrambled float kept at scrambled. Returns 0 when its slot byte is 0. */
+static __inline__ f32 DecF_00666518(u8 *scrambled) {
+    Buf_00666518 work;
     u32 a;
-    s32 n;
+    s32 index;
     s32 k;
     s32 m;
     s32 i;
-    u8 *d;
+    u8 *out_byte;
 
-    if (*q == 0) {
+    if (*scrambled == 0) {
         return 0.0f;
     }
-    n = *q;
-    k = ((u32)q - n) & 7;
-    m = n + 1;
-    d = buf.b;
+    index = *scrambled;
+    k = ((u32)scrambled - index) & 7;
+    m = index + 1;
+    out_byte = work.b;
     for (i = 0; i < 40; i += 5) {
-        *d++ = D_L39_004997E0[m + ((k + i) & 7) * 255];
+        *out_byte++ = D_L39_004997E0[m + ((k + i) & 7) * 255];
     }
-    a = buf.w[0] ^ (u32)q;
-    buf.w[0] = a;
-    buf.w[1] ^= a;
-    return buf.f[1];
+    a = work.w[0] ^ (u32)scrambled;
+    work.w[0] = a;
+    work.w[1] ^= a;
+    return work.f[1];
 }
 
-static __inline__ void PrepC_00666518(u8 *q) {
-    s32 t;
-    if (*q == 0) {
-        *q = ++D_L39_00483A00[0];
+/* Picks the table slot for a new write of the scrambled value at scrambled: a first write takes
+   the next slot number, a later one trades its slot for the spare one, so the bytes move on
+   every write. */
+static __inline__ void PrepC_00666518(u8 *scrambled) {
+    s32 old_index;
+    if (*scrambled == 0) {
+        *scrambled = ++D_L39_00483A00[0];
     } else {
-        t = *q;
-        *q = D_L39_00483A01[0];
-        D_L39_00483A01[0] = t;
+        old_index = *scrambled;
+        *scrambled = D_L39_00483A01[0];
+        D_L39_00483A01[0] = old_index;
     }
 }
 
-static __inline__ void Set16C_00666518(u8 *q, s16 v) {
-    u8 *hk = q;
-    Buf_00666518 buf;
+/* Stores value as a scrambled 16-bit value at scrambled: moves it to another table slot, masks
+   it with a key picked by the address and scatters the eight bytes through the table. */
+static __inline__ void Set16C_00666518(u8 *scrambled, s16 value) {
+    u8 *address = scrambled;
+    Buf_00666518 work;
     u32 key;
     s32 k;
     s32 m;
     s32 i;
-    u8 *d;
+    u8 *in_byte;
 
-    PrepC_00666518(q);
-    key = ((u32 *)D_L39_00483A00)[((u32)hk * D_L39_0024B9C8) % 418];
-    k = ((u32)q - *q) & 7;
-    buf.h[2] = v;
-    buf.w[0] = (u32)q ^ key;
-    buf.w[1] = ((buf.w[1] & 0xFFFF) | (buf.w[1] << 16)) ^ key;
-    m = *q + 1;
-    d = buf.b;
+    PrepC_00666518(scrambled);
+    key = ((u32 *)D_L39_00483A00)[((u32)address * D_L39_0024B9C8) % 418];
+    k = ((u32)scrambled - *scrambled) & 7;
+    work.h[2] = value;
+    work.w[0] = (u32)scrambled ^ key;
+    work.w[1] = ((work.w[1] & 0xFFFF) | (work.w[1] << 16)) ^ key;
+    m = *scrambled + 1;
+    in_byte = work.b;
     for (i = 0; i < 24; i += 3) {
-        D_L39_00483A00[((k + i) & 7) * 209 + m] = *d++;
+        D_L39_00483A00[((k + i) & 7) * 209 + m] = *in_byte++;
     }
 }
 
-static __inline__ Pl_00666518 *Ctor_00666518(Pl_00666518 *p) {
-    func_L39_00662510((u8 *)p);
-    p->vt = (Vt_00666518 *)D_L39_0047B338;
-    return p;
+/* Runs the base hero constructor and installs the remote hero method table. Returns the record. */
+static __inline__ Pl_00666518 *Ctor_00666518(Pl_00666518 *hero) {
+    func_L39_00662510((u8 *)hero);
+    hero->vt = (Vt_00666518 *)D_L39_0047B338;
+    return hero;
 }
 
-static __inline__ Ob_00666518 *moby_00666518(Pl_00666518 *g) { return g->p2524; }
+/* Returns the hero's moby. */
+static __inline__ Ob_00666518 *moby_00666518(Pl_00666518 *hero) { return hero->p2524; }
 
-static __inline__ void Copy_00666518(V4_00666518 *d, V4_00666518 *s) {
-    d->q = s->q;
+/* Copies a quadword from s to d. */
+static __inline__ void Copy_00666518(V4_00666518 *dest, V4_00666518 *source) {
+    dest->q = source->q;
 }
 
-void func_L39_00666518(Own_00666518 *o) {
-    V_00666518 v;
-    s32 idx;
-    Pl_00666518 *g;
-    Mdl_00666518 *m;
+/* Spawns the hero of a remote player from his shared player data: builds the record and its
+   moby, places it at the received position and rotation, and sets up health, weapon settings,
+   model and camera. */
+void func_L39_00666518(Own_00666518 *net_data) {
+    V_00666518 rotation;
+    s32 player;
+    Pl_00666518 *hero;
+    Mdl_00666518 *moby;
     s32 i;
     f32 f;
     u8 team;
-    f32 hp;
+    f32 health;
 
     func_L39_00620BE8();
-    idx = o->p4->w54;
-    g = Ctor_00666518(&D_L39_00310900[idx]);
-    m = func_003C24B0(D_L39_0047A6C0[D_L39_00241640->hC0[idx]], 0x80);
-    func_L01_00456160(m, 0);
-    m->b7E = (m->b7E | 0x80) & 0x8F | D_L39_00241640->hD0[idx] * 16;
-    v.x = o->p4->f10;
-    v.y = o->p4->f14;
-    v.z = o->p4->f18;
-    v.w = 0;
-    g->vt->fn24(g, m, o->p4, &v, idx);
-    team = o->p4->b3C;
-    g->b255F = 0xFF;
-    g->b251A = team;
-    g->p2520 = &D_L39_0049C750[g->b251A];
-    g->w0 = o->p4->w38;
-    g->w2548 = o->p4->w40;
-    SetF_00666518(&g->h2476, o->p4->f44);
-    SetF_00666518(&g->h2554, o->p4->f44);
+    player = net_data->p4->w54;
+    hero = Ctor_00666518(&D_L39_00310900[player]);
+    moby = func_003C24B0(D_L39_0047A6C0[D_L39_00241640->hC0[player]], 0x80);
+    func_L01_00456160(moby, 0);
+    moby->b7E = (moby->b7E | 0x80) & 0x8F | D_L39_00241640->hD0[player] * 16;
+    rotation.x = net_data->p4->f10;
+    rotation.y = net_data->p4->f14;
+    rotation.z = net_data->p4->f18;
+    rotation.w = 0;
+    hero->vt->fn24(hero, moby, net_data->p4, &rotation, player);
+    team = net_data->p4->b3C;
+    hero->b255F = 0xFF;
+    hero->b251A = team;
+    hero->p2520 = &D_L39_0049C750[hero->b251A];
+    hero->w0 = net_data->p4->w38;
+    hero->w2548 = net_data->p4->w40;
+    SetF_00666518(&hero->h2476, net_data->p4->f44);
+    SetF_00666518(&hero->h2554, net_data->p4->f44);
     for (i = 0; i < 3; i++) {
-        D_001A58D0[i][idx] = o->p4->w58[i];
-        D_001A5930[i][idx] = o->p4->w64[i];
-        D_001A5990[i][idx] = o->p4->w70[i];
+        D_001A58D0[i][player] = net_data->p4->w58[i];
+        D_001A5930[i][player] = net_data->p4->w64[i];
+        D_001A5990[i][player] = net_data->p4->w70[i];
     }
-    func_001206F4(o->a1B0, D_L39_00241640->a0[idx]);
-    func_L39_0055D598((u8 *)g);
-    g->w4D84 = 0;
-    if (moby_00666518(g) != 0) {
-        moby_00666518(g)->p68->p0 = &moby_00666518(g)->p68->f30;
-        hp = DecF_00666518(&g->h2476);
-        moby_00666518(g)->p68->f30 = hp;
-        moby_00666518(g)->p68->h34 = 0xF;
-        moby_00666518(g)->p68->f40 = 0.65f;
-        moby_00666518(g)->p68->b38 = g->w2548;
-        moby_00666518(g)->p68->b3E = 1;
-        moby_00666518(g)->p68->p70 = g;
-        moby_00666518(g)->h34 |= 0x1020;
-        moby_00666518(g)->h34 |= 0x46;
-        moby_00666518(g)->b7E |= 2;
-        moby_00666518(g)->p24->b46 = 5;
-        moby_00666518(g)->b62 = 0;
-        Copy_00666518(&moby_00666518(g)->q10, &g->vA0);
-        Copy_00666518(&moby_00666518(g)->qF0, &g->vB0);
-        func_003C7C38(moby_00666518(g));
+    func_001206F4(net_data->a1B0, D_L39_00241640->a0[player]);
+    func_L39_0055D598((u8 *)hero);
+    hero->w4D84 = 0;
+    if (moby_00666518(hero) != 0) {
+        moby_00666518(hero)->p68->p0 = &moby_00666518(hero)->p68->f30;
+        health = DecF_00666518(&hero->h2476);
+        moby_00666518(hero)->p68->f30 = health;
+        moby_00666518(hero)->p68->h34 = 0xF;
+        moby_00666518(hero)->p68->f40 = 0.65f;
+        moby_00666518(hero)->p68->b38 = hero->w2548;
+        moby_00666518(hero)->p68->b3E = 1;
+        moby_00666518(hero)->p68->p70 = hero;
+        moby_00666518(hero)->h34 |= 0x1020;
+        moby_00666518(hero)->h34 |= 0x46;
+        moby_00666518(hero)->b7E |= 2;
+        moby_00666518(hero)->p24->b46 = 5;
+        moby_00666518(hero)->b62 = 0;
+        Copy_00666518(&moby_00666518(hero)->q10, &hero->vA0);
+        Copy_00666518(&moby_00666518(hero)->qF0, &hero->vB0);
+        func_003C7C38(moby_00666518(hero));
     }
-    g->w234C = 0;
-    g->w2348 = 0;
-    g->f1F4 = D_L39_0049C750[g->b251A].f10;
-    g->f1E0 = D_L39_0049C750[g->b251A].f14;
-    g->f1E4 = D_L39_0049C750[g->b251A].f18;
-    func_L39_0061C1E0(moby_00666518(g), g->w2544);
-    if (g->w2548 == 0) {
-        moby_00666518(g)->bBE |= 0x10;
-        moby_00666518(g)->bBE &= ~8;
-    } else if (g->w2548 == 1) {
-        moby_00666518(g)->bBE |= 8;
-        moby_00666518(g)->bBE &= ~0x10;
+    hero->w234C = 0;
+    hero->w2348 = 0;
+    hero->f1F4 = D_L39_0049C750[hero->b251A].f10;
+    hero->f1E0 = D_L39_0049C750[hero->b251A].f14;
+    hero->f1E4 = D_L39_0049C750[hero->b251A].f18;
+    func_L39_0061C1E0(moby_00666518(hero), hero->w2544);
+    if (hero->w2548 == 0) {
+        moby_00666518(hero)->bBE |= 0x10;
+        moby_00666518(hero)->bBE &= ~8;
+    } else if (hero->w2548 == 1) {
+        moby_00666518(hero)->bBE |= 8;
+        moby_00666518(hero)->bBE &= ~0x10;
     }
-    D_L39_0024CE20[idx] = (u8 *)g;
-    g->p2558 = o;
+    D_L39_0024CE20[player] = (u8 *)hero;
+    hero->p2558 = net_data;
     {
-        V_00666518 p;
+        V_00666518 position;
         s32 t;
-        t = o->p4->w1C;
-        p.x = o->p4->f0;
-        p.y = o->p4->f4;
-        p.z = o->p4->f8;
-        o->p100 = D_L39_002461B0 + g->b251A * 0x28;
-        func_L39_0061ECE0(o->a10, &p, t);
+        t = net_data->p4->w1C;
+        position.x = net_data->p4->f0;
+        position.y = net_data->p4->f4;
+        position.z = net_data->p4->f8;
+        net_data->p100 = D_L39_002461B0 + hero->b251A * 0x28;
+        func_L39_0061ECE0(net_data->a10, &position, t);
     }
-    Copy_00666518((V4_00666518 *)(g->p2530 + 0x10), &g->vB0);
-    Copy_00666518(&g->v23B0, &g->vB0);
-    func_0038D308(g->p2530 + 0x380, &g->vB0);
-    func_0038D328(&g->v20, &g->vB0);
-    func_0038D308(moby_00666518(g)->aC0, &g->vB0);
-    g->f1200 = 0.0f;
-    g->f11E0 = g->vB0.f[2];
-    Copy_00666518(&g->v1290, &g->v20);
-    f = g->f1200;
-    func_L39_00632180((u8 *)g, g->aE0, 1, f, f, 0.7f);
-    func_0038CC88(g->a23C0, g->p2530 + 0x380, 0x30);
-    func_L01_00412E70(g->a11A0, &g->vA0, g->vB0.f[2], g->p424, f);
-    g->w12CC = 0;
-    g->w12D8 = g->w2544;
-    func_00382760(&g->v1290, 1.0f, g->f11E0, -g->f1200);
-    func_L39_00673A80(g->a1A40, 1);
-    Set16C_00666518(&g->h1A53, D_L39_0049C890[1].h1E);
-    Set_00666518(&g->h19E4, 0);
-    func_003C3A10(moby_00666518(g), 0, 0, -1);
+    Copy_00666518((V4_00666518 *)(hero->p2530 + 0x10), &hero->vB0);
+    Copy_00666518(&hero->v23B0, &hero->vB0);
+    func_0038D308(hero->p2530 + 0x380, &hero->vB0);
+    func_0038D328(&hero->v20, &hero->vB0);
+    func_0038D308(moby_00666518(hero)->aC0, &hero->vB0);
+    hero->f1200 = 0.0f;
+    hero->f11E0 = hero->vB0.f[2];
+    Copy_00666518(&hero->v1290, &hero->v20);
+    f = hero->f1200;
+    func_L39_00632180((u8 *)hero, hero->aE0, 1, f, f, 0.7f);
+    func_0038CC88(hero->a23C0, hero->p2530 + 0x380, 0x30);
+    func_L01_00412E70(hero->a11A0, &hero->vA0, hero->vB0.f[2], hero->p424, f);
+    hero->w12CC = 0;
+    hero->w12D8 = hero->w2544;
+    func_00382760(&hero->v1290, 1.0f, hero->f11E0, -hero->f1200);
+    func_L39_00673A80(hero->a1A40, 1);
+    Set16C_00666518(&hero->h1A53, D_L39_0049C890[1].h1E);
+    Set_00666518(&hero->h19E4, 0);
+    func_003C3A10(moby_00666518(hero), 0, 0, -1);
 }
 /* localdecomp:end func_L39_00666518 */

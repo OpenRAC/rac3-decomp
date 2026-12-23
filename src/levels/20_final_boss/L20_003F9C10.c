@@ -14,26 +14,29 @@ extern u8 *func_003C24B0(s32, s32);
 extern void func_L01_00456160(u8 *, u8 *);
 extern void func_L01_004AA7E8(u8 *, s32);
 
-u8 *func_L20_003F9C10(u8 *self, Q16 *src1, Q16 *src2, f32 f) {
-    Q32 tmp;
-    u8 *obj;
-    u8 *sub;
+/* Spawns a lobbed energy ball (class 0x1DF8) at position src2 with velocity src1 and gravity f,
+   following self. It starts 1 unit up at size 0.35, with no collision. Returns the moby, or 0 if
+   none was free. */
+u8 *func_L20_003F9C10(u8 *parent, Q16 *velocity, Q16 *position, f32 gravity) {
+    Q32 args;
+    u8 *ball;
+    u8 *pvars;
 
-    tmp.a = *src1;
-    tmp.b = *src2;
-    obj = func_003C24B0(0x1DF8, 0x20);
-    if (obj != 0) {
-        sub = *(u8 **)(obj + 0x68);
-        func_L01_00456160(obj, self);
-        *(Q16 *)(obj + 0x10) = tmp.b;
-        *(s16 *)(obj + 0x34) = (*(u16 *)(obj + 0x34) | 0x41) & 0xEFFF;
-        *(s32 *)(obj + 0x98) = 0;
-        *(f32 *)(obj + 0x18) = *(f32 *)(obj + 0x18) + 1.0f;
-        func_L01_004AA7E8(obj, 1);
-        *(Q16 *)(sub + 0x10) = tmp.a;
-        *(f32 *)(sub + 4) = f;
-        *(f32 *)(sub + 0) = 0.35f;
+    args.a = *velocity;
+    args.b = *position;
+    ball = func_003C24B0(0x1DF8, 0x20);
+    if (ball != 0) {
+        pvars = *(u8 **)(ball + 0x68);
+        func_L01_00456160(ball, parent);
+        *(Q16 *)(ball + 0x10) = args.b;
+        *(s16 *)(ball + 0x34) = (*(u16 *)(ball + 0x34) | 0x41) & 0xEFFF;
+        *(s32 *)(ball + 0x98) = 0;
+        *(f32 *)(ball + 0x18) = *(f32 *)(ball + 0x18) + 1.0f;
+        func_L01_004AA7E8(ball, 1);
+        *(Q16 *)(pvars + 0x10) = args.a;
+        *(f32 *)(pvars + 4) = gravity;
+        *(f32 *)(pvars + 0) = 0.35f;
     }
-    return obj;
+    return ball;
 }
 /* localdecomp:end func_L20_003F9C10 */

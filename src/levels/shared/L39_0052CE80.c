@@ -11,22 +11,24 @@ extern void func_003C2F58(void *, s32, void *);
 extern f32 D_L39_0024AAE0;
 extern R_0052CE80 *func_L39_005422E8(f32, void *, s32, void *, s32, s32, s32, s32);
 
-void func_L39_0052CE80(O_0052CE80 *arg0, s32 arg1, s32 arg2, s16 arg3, s32 arg4, u32 arg5) {
-    T_0052CE80 *t = arg0->f68;
-    u8 buf[16];
-    R_0052CE80 *r;
-    if (arg3 == 10) {
-        t->f1D8 = 0;
+/* Replays a gun shot from a shot event: fires from muzzle joint 0 for event type 10 and joint 1
+   otherwise, and gives the projectile the sender's object ID when one is supplied. */
+void func_L39_0052CE80(O_0052CE80 *moby, s32 velocity, s32 target, s16 event_type, s32 style, u32 object_id) {
+    T_0052CE80 *pvars = moby->f68;
+    u8 muzzle_pos[16];
+    R_0052CE80 *projectile;
+    if (event_type == 10) {
+        pvars->f1D8 = 0;
     } else {
-        t->f1D8 = 1;
+        pvars->f1D8 = 1;
     }
-    func_003C2F58(arg0, t->f1D8, buf);
-    r = func_L39_005422E8(D_L39_0024AAE0, arg0, arg1, buf, 0x10001, arg2, 1, (D_L39_00241640->f180 != 2) ? arg4 : 0);
-    if (r != 0) {
-        if (arg5 != 0xFFFFFFFF) {
-            r->f90 = arg5;
+    func_003C2F58(moby, pvars->f1D8, muzzle_pos);
+    projectile = func_L39_005422E8(D_L39_0024AAE0, moby, velocity, muzzle_pos, 0x10001, target, 1, (D_L39_00241640->f180 != 2) ? style : 0);
+    if (projectile != 0) {
+        if (object_id != 0xFFFFFFFF) {
+            projectile->f90 = object_id;
         }
     }
-    t->f1D8 = t->f1D8 ^ 1;
+    pvars->f1D8 = pvars->f1D8 ^ 1;
 }
 /* localdecomp:end func_L39_0052CE80 */

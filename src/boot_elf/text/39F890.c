@@ -433,8 +433,9 @@ extern u8 D_1D5570[];
 extern s32 func_00381C58_0039F728(s32, s32);
 
 /* localdecomp:start func_0039F890 */
-s32 func_0039F890(u8 *p) {
-    return *p == 0;
+/* Returns whether a mission list slot is empty (its first byte, level plus one, is 0). */
+s32 func_0039F890(u8 *slot) {
+    return *slot == 0;
 }
 /* localdecomp:end func_0039F890 */
 
@@ -443,11 +444,13 @@ LINKER_REMNANT("asm/boot_elf/remnants", func_0039F8A0);
 /* localdecomp:start func_0039F8C8 */
 extern u8 D_00142734[];
 
-s32 func_0039F8C8(s32 k) {
-    if ((u32)(k - 0x1F) < 5) {
-        k -= 0x1E;
-        if ((u32)k < 8) {
-            return (D_00142734[0] >> k) & 1;
+/* For ids 0x1F to 0x23, returns bit (id - 0x1E) of the byte at D_00142734; returns 0 for any
+   other id. */
+s32 func_0039F8C8(s32 id) {
+    if ((u32)(id - 0x1F) < 5) {
+        id -= 0x1E;
+        if ((u32)id < 8) {
+            return (D_00142734[0] >> id) & 1;
         }
         return 0;
     }
@@ -457,14 +460,16 @@ s32 func_0039F8C8(s32 k) {
 
 /* localdecomp:start func_0039F908 */
 extern u8 D_00142734[];
+/* Returns whether bits 1 to 4 of the byte at D_00142734 (ids 0x1F to 0x22) are all set. */
 s32 func_0039F908(void) {
-    s32 v = D_00142734[0] & 0x1e;
-    return v == 0x1e;
+    s32 bits = D_00142734[0] & 0x1e;
+    return bits == 0x1e;
 }
 /* localdecomp:end func_0039F908 */
 
 /* localdecomp:start func_0039F920 */
 extern s32 func_0039F8C8();
+/* Calls func_0039F8C8 for id 0x21 and discards the result. */
 void func_0039F920(void) {
     func_0039F8C8(0x21);
 }
@@ -472,6 +477,7 @@ void func_0039F920(void) {
 
 /* localdecomp:start func_0039F940 */
 extern s32 func_0039F8C8();
+/* Returns the func_0039F8C8 flag for id 0x22. */
 s32 func_0039F940(void) {
     return func_0039F8C8(0x22);
 }
@@ -483,15 +489,18 @@ extern u8 D_001D5550_0039F960[];
 extern u8 D_001D5550_s_0039F960;
 __asm__(".extern D_001D5550_s_0039F960, 16");
 extern s32 func_0039F940_0039F960();
+/* Returns 1 if the byte at D_001D5550 is nonzero and the flag for id 0x22 (func_0039F940) is
+   set. */
 s32 func_0039F960(void) {
-    s32 r = 0;
-    if (D_001D5550_s_0039F960 != 0) r = func_0039F940_0039F960() != 0;
-    return r;
+    s32 result = 0;
+    if (D_001D5550_s_0039F960 != 0) result = func_0039F940_0039F960() != 0;
+    return result;
 }
 /* localdecomp:end func_0039F960 */
 
 /* localdecomp:start func_0039F998 */
 extern s32 func_0039F8C8();
+/* Calls func_0039F8C8 for id 0x20 and discards the result. */
 void func_0039F998(void) {
     func_0039F8C8(0x20);
 }
@@ -503,15 +512,18 @@ extern u8 D_00142CA0[];
 extern u32 D_00142C34[];
 extern s32 func_0039FA58();
 extern s32 func_00381B98(s32, s32);
+/* Returns 0 unless bit 0x200000 of D_00142C34 is set. Then returns 1 if all five items listed at
+   D_001D68B8 are owned, or if func_00381B98 accepts one that is not (in this program it always
+   returns 0). */
 s32 func_0039F9B8(void) {
     s32 i;
-    s32 *p;
+    s32 *item;
     if ((D_00142C34[0] & 0x200000) == 0) return 0;
     if (func_0039FA58()) return 1;
     i = 0;
-    p = D_001D68B8;
-    for (; i < 5; i++, p++) {
-        if (func_00381B98(*p, -1) && D_00142CA0[*p] == 0) return 1;
+    item = D_001D68B8;
+    for (; i < 5; i++, item++) {
+        if (func_00381B98(*item, -1) && D_00142CA0[*item] == 0) return 1;
     }
     return 0;
 }
@@ -520,6 +532,7 @@ s32 func_0039F9B8(void) {
 /* localdecomp:start func_0039FA58 */
 extern u8 D_142CA0[];
 extern s32 D_001D68B8[2];
+/* Returns whether all five items listed at D_001D68B8 are owned. */
 s32 func_0039FA58(void) {
     s32 i;
     for (i = 0; i < 5; i++) {
@@ -532,6 +545,7 @@ s32 func_0039FA58(void) {
 /* localdecomp:start func_0039FA98 */
 extern u8 D_001427B2[];
  
+/* Returns bit 0 of the byte at D_001427B2. */
 s32 func_0039FA98(void) {
     return D_001427B2[0] & 1;
 }
@@ -540,6 +554,7 @@ s32 func_0039FA98(void) {
 /* localdecomp:start func_0039FAA8 */
 extern u8 D_001427B2[];
  
+/* Returns bit 1 of the byte at D_001427B2, still in place (0 or 2). */
 s32 func_0039FAA8(void) {
     return D_001427B2[0] & 2;
 }
@@ -548,6 +563,7 @@ s32 func_0039FAA8(void) {
 /* localdecomp:start func_0039FAB8 */
 typedef struct { u8 pad[0x25]; u8 f25; u8 pad2[0x0d]; u8 f33; } S_1426E0;
 extern S_1426E0 D_001426E0;
+/* Returns whether the bytes at +0x25 and +0x33 of D_001426E0 are both nonzero. */
 s32 func_0039FAB8(void) {
     return D_001426E0.f25 != 0 && D_001426E0.f33 != 0;
 }
@@ -555,15 +571,18 @@ s32 func_0039FAB8(void) {
 
 /* localdecomp:start func_0039FAE0 */
 extern s32 D_00142C4C[];
+/* Returns whether bit 0x4000 of the word at D_00142C4C is set. */
 s32 func_0039FAE0(void) {
-    s32 v = D_00142C4C[0] & 0x4000;
-    return v != 0;
+    s32 bit = D_00142C4C[0] & 0x4000;
+    return bit != 0;
 }
 /* localdecomp:end func_0039FAE0 */
 
 /* localdecomp:start func_0039FAF8 */
 extern u16 D_001A8E74[];
 extern u8 D_00142CBF[];
+/* Returns 1 if the halfword at D_001A8E74 is nonzero and item 0x1F is not owned (byte
+   D_00142CBF). */
 s32 func_0039FAF8(void) {
     if (D_001A8E74[0] != 0) {
         return D_00142CBF[0] == 0;
@@ -575,9 +594,11 @@ s32 func_0039FAF8(void) {
 LINKER_REMNANT("asm/boot_elf/remnants", func_0039FB20);
 
 /* localdecomp:start func_0039FB28 */
-s32 func_0039FB28(u8 *p, s32 a, s32 b, s32 i) {
-    for (; i < 0x60; i++) {
-        if (p[i * 2] - 1 == a && p[i * 2 + 1] == b) return i;
+/* Searches a 96-slot mission list from the given slot for the entry (level, index). Returns its
+   slot, or -1. */
+s32 func_0039FB28(u8 *list, s32 level, s32 index, s32 slot) {
+    for (; slot < 0x60; slot++) {
+        if (list[slot * 2] - 1 == level && list[slot * 2 + 1] == index) return slot;
     }
     return -1;
 }
@@ -587,22 +608,25 @@ s32 func_0039FB28(u8 *p, s32 a, s32 b, s32 i) {
 extern s32 func_0039F890(u8 *);
 extern s32 func_0039FB28(u8 *, s32, s32, s32);
 extern void func_0038D068(u8 *, u8 *, s32);
-s32 func_0039FB70(u8 *p, s32 a, s32 b) {
-    s32 i;
-    s32 j;
-    u8 *q;
-    for (i = 0; i < 0x5F && !(p[i * 2] - 1 == a && p[i * 2 + 1] == b); i++) {
-        j = i * 2;
-        q = p + j;
-        if (func_0039F890(q) == 0) {
-            if (func_0039F890(q) != 0) continue;
-            if ((D_00333AC8_0039F3B8[q[0] - 1][q[1]].f0 & 0xFF) < (D_00333AC8_0039F3B8[a][b].f0 & 0xFF)) continue;
+/* Inserts a level's mission into a mission list, in order of the priority in the low byte of
+   each mission's first halfword, shifting later slots up by way of scratchpad. Returns 1 if
+   inserted, 0 if it is already listed or no place is found. */
+s32 func_0039FB70(u8 *list, s32 level, s32 index) {
+    s32 slot;
+    s32 offset;
+    u8 *entry;
+    for (slot = 0; slot < 0x5F && !(list[slot * 2] - 1 == level && list[slot * 2 + 1] == index); slot++) {
+        offset = slot * 2;
+        entry = list + offset;
+        if (func_0039F890(entry) == 0) {
+            if (func_0039F890(entry) != 0) continue;
+            if ((D_00333AC8_0039F3B8[entry[0] - 1][entry[1]].f0 & 0xFF) < (D_00333AC8_0039F3B8[level][index].f0 & 0xFF)) continue;
         }
-        if (func_0039FB28(p, a, b, i) != -1) continue;
-        func_0038D068((u8 *)0x70000000, q, (0x5F - i) * 2);
-        q[1] = b;
-        q[0] = a + 1;
-        func_0038D068(&p[j + 2], (u8 *)0x70000000, (0x5F - i) * 2);
+        if (func_0039FB28(list, level, index, slot) != -1) continue;
+        func_0038D068((u8 *)0x70000000, entry, (0x5F - slot) * 2);
+        entry[1] = index;
+        entry[0] = level + 1;
+        func_0038D068(&list[offset + 2], (u8 *)0x70000000, (0x5F - slot) * 2);
         return 1;
     }
     return 0;
@@ -612,11 +636,13 @@ s32 func_0039FB70(u8 *p, s32 a, s32 b) {
 /* localdecomp:start func_0039FCF8 */
 extern s32 func_0039FB28(u8 *, s32, s32, s32);
 extern void func_0038D068(u8 *, u8 *, s32);
-s32 func_0039FCF8(u8 *p, s32 a, s32 b) {
-    s32 r = func_0039FB28(p, a, b, 0);
-    if (r >= 0) {
-        func_0038D068(&p[r * 2], &p[r * 2 + 2], (0x5F - r) * 2);
-        p[0xBE] = 0;
+/* Removes a level's mission from a mission list and closes the gap. Returns 1 if it was there,
+   otherwise 0. */
+s32 func_0039FCF8(u8 *list, s32 level, s32 index) {
+    s32 slot = func_0039FB28(list, level, index, 0);
+    if (slot >= 0) {
+        func_0038D068(&list[slot * 2], &list[slot * 2 + 2], (0x5F - slot) * 2);
+        list[0xBE] = 0;
         return 1;
     }
     return 0;
@@ -626,14 +652,17 @@ s32 func_0039FCF8(u8 *p, s32 a, s32 b) {
 /* localdecomp:start func_0039FD58 */
 extern u8 D_001426E0_0039FD58[];
 extern s32 func_0039F308();
+/* Sets bit `bit` of the byte array at D_00142720, updates all mission states and returns the
+   bit's previous value. It is passed the current level, so the array is probably the visited
+   levels. */
 s32 func_0039FD58(s32 bit) {
-    s32 b = bit % 8;
-    s32 i = bit / 8;
-    s32 r;
-    if ((u32)b < 8) { r = (D_001426E0_0039FD58[0x40 + i] >> b) & 1; } else { r = 0; }
-    if ((u32)b < 8) { D_001426E0_0039FD58[0x40 + i] |= 1 << b; }
+    s32 bit_in_byte = bit % 8;
+    s32 byte_index = bit / 8;
+    s32 was_set;
+    if ((u32)bit_in_byte < 8) { was_set = (D_001426E0_0039FD58[0x40 + byte_index] >> bit_in_byte) & 1; } else { was_set = 0; }
+    if ((u32)bit_in_byte < 8) { D_001426E0_0039FD58[0x40 + byte_index] |= 1 << bit_in_byte; }
     func_0039F308();
-    return r;
+    return was_set;
 }
 /* localdecomp:end func_0039FD58 */
 

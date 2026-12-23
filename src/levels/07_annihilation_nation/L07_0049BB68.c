@@ -19,54 +19,56 @@ extern S_0048A810 D_L07_002EE2B8[];
 extern s32 D_00142BA0[];
 extern u8 D_00142693 __attribute__((section(".data")));
 extern s32 func_L01_0041A4F0(void);
+/* Recomputes the flag of every entry in another level table: set by challenge mode or, according
+   to type, by one saved bit, by any bit of a list or by a global byte. */
 void func_L07_0049BB68(void) {
     s32 i = 0;
     s32 j;
-    s32 m;
-    u32 id;
-    u32 y;
-    s32 q;
-    u32 x;
-    s32 k;
-    s32 n;
+    s32 bit_mask;
+    u32 bit_id;
+    u32 bit_index;
+    s32 mask;
+    u32 list_bit;
+    s32 list_mask;
+    s32 next;
     while (D_L07_002EE2B8[i].active != 0) {
         switch (D_L07_002EE2B8[i].type) {
         case 0:
-            y = (u32)D_L07_002EE2B8[i].list;
-            q = 1 << (y & 0x1F);
-            D_L07_002EE2B8[i].flag = (D_00142BA0[y >> 2] & q) || func_L01_0041A4F0() != 0;
-            n = i + 1;
+            bit_index = (u32)D_L07_002EE2B8[i].list;
+            mask = 1 << (bit_index & 0x1F);
+            D_L07_002EE2B8[i].flag = (D_00142BA0[bit_index >> 2] & mask) || func_L01_0041A4F0() != 0;
+            next = i + 1;
             break;
         case 1:
             D_L07_002EE2B8[i].flag = 0;
-            n = i + 1;
+            next = i + 1;
             j = 0;
             if (D_L07_002EE2B8[i].list[0] != 0) {
                 do {
                     D_L07_002EE2B8[i].flag = D_L07_002EE2B8[i].flag != 0
-                        || (x = D_L07_002EE2B8[i].list[j], k = 1 << (x & 0x1F), D_00142BA0[x >> 2] & k)
+                        || (list_bit = D_L07_002EE2B8[i].list[j], list_mask = 1 << (list_bit & 0x1F), D_00142BA0[list_bit >> 2] & list_mask)
                         || func_L01_0041A4F0() != 0;
                     j++;
                 } while (D_L07_002EE2B8[i].list[j] != 0);
             }
             break;
         case 2:
-            id = (u32)D_L07_002EE2B8[i].list;
-            m = 1 << (id & 0x1F);
-            D_L07_002EE2B8[i].flag = (D_00142BA0[id >> 2] & m) || func_L01_0041A4F0() != 0;
-            n = i + 1;
+            bit_id = (u32)D_L07_002EE2B8[i].list;
+            bit_mask = 1 << (bit_id & 0x1F);
+            D_L07_002EE2B8[i].flag = (D_00142BA0[bit_id >> 2] & bit_mask) || func_L01_0041A4F0() != 0;
+            next = i + 1;
             break;
         case 3:
             D_L07_002EE2B8[i].flag = D_00142693 != 0 || func_L01_0041A4F0() != 0;
-            n = i + 1;
+            next = i + 1;
             break;
         case 4:
         default:
             D_L07_002EE2B8[i].flag = D_00142693 != 0 || func_L01_0041A4F0() != 0;
-            n = i + 1;
+            next = i + 1;
             break;
         }
-        i = n;
+        i = next;
     }
 }
 /* localdecomp:end func_L07_0049BB68 */

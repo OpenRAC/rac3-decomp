@@ -140,28 +140,31 @@ static __inline__ s32 slot_offset_00486B58(s32 i, s32 j, f32 *off) {
     return ok;
 }
 
+/* Builds the pause menu's gadget page (probably): sets up its image loaders, then creates the
+   title, button prompts, description panel, preview images and the two rows of five and four
+   item cells. */
 void func_L01_00486B58(void) {
-    f32 scale = 1.0f, zero = 0.0f;
-    s32 i, j, index;
-    f32 offset;
-    s32 a, b, c;
+    f32 title_scale = 1.0f, frame_width = 0.0f;
+    s32 i, j, cell;
+    f32 row_offset;
+    s32 box_id, frame_id, highlight_id;
     D_L01_001D86D8 = (s32)func_003BB3A8(0);
     D_L01_001D86E0 = (s32)func_003BB3A8(0);
     D_L01_001D86DC = D_L01_001D86D8 + 0x9600;
     D_L01_001D86E4 = D_L01_001D86E0 + 0x9600;
-    func_L01_00486A38(0x103, &scale, &zero);
+    func_L01_00486A38(0x103, &title_scale, &frame_width);
     func_003B4528(func_003B42F8(0), D_L01_001D86D8, D_L01_001D86DC, D_00160C40_00486B58.f4954, (s32)&D_00160C40_00486B58 + 0x6478);
     func_003B4528(func_003B42F8(1), D_L01_001D86E0, D_L01_001D86E4, D_00160C40_00486B58.f4954, (s32)&D_00160C40_00486B58 + 0x5800);
     D_L01_002EA828[0] = 0;
     D_L01_002EA8A8[0] = 0;
     func_003B9298(0x10, 0xD000B, 0xD0002, 0xD0003, 0xD0004, 0xD0000, 0xD0001, 0xD0005, 0xD0008,
-        func_00381FF0(0x103), 0xD0006, 0x124, 0xD0007, 0xCD5, zero);
+        func_00381FF0(0x103), 0xD0006, 0x124, 0xD0007, 0xCD5, frame_width);
     func_003E8FE8(0xD0009, func_00381FF0(0x1B80), 0x8066CCFF, 0.035f, 0.5f, 1.0f, 1.0f);
     func_003E7F20(0xD0009, 1);
     func_003E8FE8(0xD000A, func_00381FF0(0x1B81), 0x8066CCFF, 0.97f, 0.5f, 1.0f, 1.0f);
     func_003E7F20(0xD000A, 1);
     func_003E8A08(0xD000B, 0xD0009, 0xD000A);
-    func_L01_00517538(0xD0005, scale, scale);
+    func_L01_00517538(0xD0005, title_scale, title_scale);
     func_003B5060(0xF0001);
     func_003B5060(0xF000E);
     func_003B5060(0xF001A);
@@ -194,21 +197,21 @@ void func_L01_00486B58(void) {
     func_003E87B8(0xF000D, 1, 8);
     for (i = 0; i < 5; i++) {
         for (j = 0; j < 2; j++) {
-            if (slot_offset_00486B58(i, j, &offset)) {
-                index = i + j * 5;
-                a = index + 0xF000F;
-                func_003E9270(a, 0x332299DE, (D_L01_001D86C8 + offset) + (f32)i * D_L01_001D86D0,
+            if (slot_offset_00486B58(i, j, &row_offset)) {
+                cell = i + j * 5;
+                box_id = cell + 0xF000F;
+                func_003E9270(box_id, 0x332299DE, (D_L01_001D86C8 + row_offset) + (f32)i * D_L01_001D86D0,
                     D_L01_001D86CC + (f32)j * D_L01_001D86D4, D_L01_001D8760, D_L01_001D8764, D_L01_001D8768, D_L01_001D876C);
-                b = index + 0xF001B;
-                func_003E9138(b, 0x8066CCFF, (D_L01_001D86C8 + offset) + (f32)i * D_L01_001D86D0,
+                frame_id = cell + 0xF001B;
+                func_003E9138(frame_id, 0x8066CCFF, (D_L01_001D86C8 + row_offset) + (f32)i * D_L01_001D86D0,
                     D_L01_001D86CC + (f32)j * D_L01_001D86D4, D_L01_001D8760 - D_L01_001D8768 * 6.0f, D_L01_001D8764 - D_L01_001D8768 * 8.0f, 0);
-                c = index + 0xF0026;
-                func_003E9138(c, 0x192299DE, (D_L01_001D86C8 + offset) + (f32)i * D_L01_001D86D0,
+                highlight_id = cell + 0xF0026;
+                func_003E9138(highlight_id, 0x192299DE, (D_L01_001D86C8 + row_offset) + (f32)i * D_L01_001D86D0,
                     D_L01_001D86CC + (f32)j * D_L01_001D86D4, D_L01_001D8760 - D_L01_001D8768 * 2.0f, D_L01_001D8764 - D_L01_001D876C * 2.0f, 0);
-                func_003E8630(0xF001A, b);
-                func_003E8630(0xF000E, a);
-                func_003E8630(0xF0025, c);
-                func_L01_00516D60(c, 0);
+                func_003E8630(0xF001A, frame_id);
+                func_003E8630(0xF000E, box_id);
+                func_003E8630(0xF0025, highlight_id);
+                func_L01_00516D60(highlight_id, 0);
             }
         }
     }

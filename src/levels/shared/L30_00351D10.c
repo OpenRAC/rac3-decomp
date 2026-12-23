@@ -42,7 +42,9 @@ __asm__(".extern D_L30_001DDA10, 4");
 __asm__(".extern D_L30_001DDA04, 4");
 __asm__(".extern D_L30_001DDA14, 1");
 
-void func_L30_00351D10(void *a0, void *a1, void *a2) {
+/* Emits the puffs and sparks at the flamethrower's nozzle from a spawn position and a flame
+   velocity, offset to a random side. */
+void func_L30_00351D10(void *moby, void *position, void *velocity) {
     vu0_v4 c;
     vu0_v4 a;
     vu0_v4 b;
@@ -50,22 +52,22 @@ void func_L30_00351D10(void *a0, void *a1, void *a2) {
     vu0_v4 d;
     f32 s;
     u8 *p;
-    s32 col;
-    u8 lo;
+    s32 blend;
+    u8 alpha;
 
-    func_0038CE20(&a, a2, func_003824E0(2.0f, 3.0f));
+    func_0038CE20(&a, velocity, func_003824E0(2.0f, 3.0f));
     a.z += D_L30_001DD96C;
     func_0038CE20(&b, &D_L30_001E2110[1], -0.3f);
-    vec_add_ab(&c, &b, a1);
+    vec_add_ab(&c, &b, position);
     c.y += D_L30_001DD970;
     func_0038CE20(&b, &D_L30_001E2110[1], D_L30_001DDA00);
     vec_add_ba(&a, &b, &a);
     func_003C4C18(&a, D_L30_001DD9DC);
     func_L01_00471BF0(&c, &a, func_00382498(D_L30_001DD95C, D_L30_001DD958));
     func_0038CE20(&d, &D_L30_001E2110[1], -0.2f);
-    vec_add_ba(&c, &d, a1);
-    b = *(vu0_v4 *)a2;
-    func_0038CE20(&e, a2, D_L30_001DDA08);
+    vec_add_ba(&c, &d, position);
+    b = *(vu0_v4 *)velocity;
+    func_0038CE20(&e, velocity, D_L30_001DDA08);
     func_0038CE20(&d, &D_L30_001E2110[0], func_003824E0(1.2f, 2.0f));
     vec_add_ba(&e, &d, &e);
     func_0038CE20(&d, &D_L30_001E2110[1], 0.15f);
@@ -80,9 +82,9 @@ void func_L30_00351D10(void *a0, void *a1, void *a2) {
         vec_add_ab(&b, &d, &b);
     }
     if (D_L30_001DD978) {
-        col = func_00382468(2) ? 0x48 : 0x44;
-        lo = (s32)(func_003824E0(0.05f, 0.15f) * 128.0f);
-        p = func_L01_004729D8(&c, &b, &e, col, (D_L30_001DDA10 * 5 + 2) / 6, lo,
+        blend = func_00382468(2) ? 0x48 : 0x44;
+        alpha = (s32)(func_003824E0(0.05f, 0.15f) * 128.0f);
+        p = func_L01_004729D8(&c, &b, &e, blend, (D_L30_001DDA10 * 5 + 2) / 6, alpha,
                           (s32)(func_003824E0(0.7f, 1.3f) * 128.0f), (s32)s,
                           D_L30_001DDA04 * 0.0200000014f, D_L30_001DDA14, 1);
         if (p != 0) {

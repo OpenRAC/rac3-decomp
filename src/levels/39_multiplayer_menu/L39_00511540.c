@@ -2,16 +2,16 @@
 
 /* localdecomp:start func_L39_00511540 */
 typedef struct { s32 cap; s32 n; unsigned long *d; } S_00511540;
-/* bigint_bit_length: Returns the number of significant bits of a big number (0 when it has no data).
- * Parameter s is the number. */
-s32 func_L39_00511540(S_00511540 *s) {
-    unsigned long *d = s->d;
-    if (d != 0) {
-        s32 i = s->n - 1;
-        s32 c = 1;
-        unsigned long v = d[i] >> 1;
-        while (v != 0) { v >>= 1; c++; }
-        return i * 64 + c;
+/* Returns the number of significant bits of a big number (0 when it has no data). Parameter num
+   is the number. */
+s32 func_L39_00511540(S_00511540 *num) {
+    unsigned long *words = num->d;
+    if (words != 0) {
+        s32 i = num->n - 1;
+        s32 bit_count = 1;
+        unsigned long rest = words[i] >> 1;
+        while (rest != 0) { rest >>= 1; bit_count++; }
+        return i * 64 + bit_count;
     }
     return 0;
 }

@@ -100,14 +100,16 @@ extern s32 func_00118CA8(void *, u32);
 /* localdecomp:start func_00118E18 */
 extern s32 func_0011F5A8();
 extern s32 D_1D48C0[];
-s32 func_00118E18(s32 *p, s32 a, void *b) {
-    s32 ret;
+/* Gets the status of file descriptor fd into st. If the call fails and sets an error number,
+   copies it into reent. */
+s32 func_00118E18(s32 *reent, s32 fd, void *st) {
+    s32 result;
     D_1D48C0[0] = 0;
-    ret = func_0011F5A8(a, b);
-    if (ret == -1 && D_1D48C0[0] != 0) {
-        *p = D_1D48C0[0];
+    result = func_0011F5A8(fd, st);
+    if (result == -1 && D_1D48C0[0] != 0) {
+        *reent = D_1D48C0[0];
     }
-    return ret;
+    return result;
 }
 /* localdecomp:end func_00118E18 */
 

@@ -237,7 +237,8 @@ extern char D_001D9670[];
 extern f32 D_001D9698;
 extern f32 D_001D969C;
 extern void func_003A98B8(s32, s32, s32, s32);
-void func_003EE0F8(f32 a, f32 b, f32 c, f32 d) {
-    func_003A98B8((s32)(a * D_001D9698), (s32)(c * D_001D9698), (s32)(b * D_001D969C), (s32)(d * D_001D969C));
+/* Sets the drawing scissor to a rectangle given in fractions of the screen. */
+void func_003EE0F8(f32 left, f32 top, f32 right, f32 bottom) {
+    func_003A98B8((s32)(left * D_001D9698), (s32)(right * D_001D9698), (s32)(top * D_001D969C), (s32)(bottom * D_001D969C));
 }
 /* localdecomp:end func_003EE0F8 */

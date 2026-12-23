@@ -62,40 +62,43 @@ extern void func_0038CFB8(void *, void *, f32);
 extern f32 func_L01_0040F518(f32, f32);
 extern void func_003D2DA0(void *, s32, s32);
 
-void func_L01_00303228(u8 *m)
+/* Draw callback of a nanotech holder: draws its rolling billboard glow and, while it rides a
+   crate, four quads over the crate whose texture coordinates follow the direction to the camera,
+   like a reflection. */
+void func_L01_00303228(u8 *moby)
 {
     S_00303228 s;
     vu0_q q;
-    u8 *info;
-    u8 *owner;
-    u8 *o2;
-    V_00303228 *tbl;
-    V_00303228 *r;
+    u8 *pvars;
+    u8 *crate;
+    u8 *box;
+    V_00303228 *corners;
+    V_00303228 *view_axis;
     s32 i;
     s32 j;
-    f32 ang;
+    f32 roll;
     f32 u;
     f32 v;
 
-    info = *(u8 **)(m + 0x68);
-    if (info != 0) {
+    pvars = *(u8 **)(moby + 0x68);
+    if (pvars != 0) {
         s.x78 = func_00389598(D_L01_001DC594);
         s.x88 = (long)D_L01_001DC580 | ((long)D_L01_001DC584 << 2) | ((long)D_L01_001DC588 << 4) | ((long)D_L01_001DC58C << 6)
                 | ((long)D_L01_001DC590 << 32);
         s.x80 = 0xFF9000000260L;
         s.x70 = 0;
         func_003A9440(0x47, 0x53001);
-        if (m[0x20] == 1) {
-            owner = *(u8 **)(m + 0xB8);
-            *(vu0_q *)(m + 0x10) = *(vu0_q *)(owner + 0x10);
-            *(vu0_q *)(info + 0x10) = *(vu0_q *)(owner + 0x10);
-            func_003C5278(m + 0x10, info + 0x10, info + 0x10, -0.5f);
+        if (moby[0x20] == 1) {
+            crate = *(u8 **)(moby + 0xB8);
+            *(vu0_q *)(moby + 0x10) = *(vu0_q *)(crate + 0x10);
+            *(vu0_q *)(pvars + 0x10) = *(vu0_q *)(crate + 0x10);
+            func_003C5278(moby + 0x10, pvars + 0x10, pvars + 0x10, -0.5f);
         }
-        r = &s.b0;
-        s.c.x = *(f32 *)(m + 0x10);
-        s.c.y = *(f32 *)(m + 0x14);
-        s.c.z = *(f32 *)(m + 0x18);
-        func_003C5278(m + 0x10, &s.c, &s.c, -0.5f - *(f32 *)info);
+        view_axis = &s.b0;
+        s.c.x = *(f32 *)(moby + 0x10);
+        s.c.y = *(f32 *)(moby + 0x14);
+        s.c.z = *(f32 *)(moby + 0x18);
+        func_003C5278(moby + 0x10, &s.c, &s.c, -0.5f - *(f32 *)pvars);
         {
             vu0_q qa, qr, qc, qd, qs;
             __asm__("lqc2 %0, %1" : "=j"(q) : "m"(D_L01_001E16D0));
@@ -108,35 +111,35 @@ void func_L01_00303228(u8 *m)
             __asm__("vsub.xyz %0, %1, %2" : "=j"(qs) : "j"(qd), "j"(qc));
             __asm__("sqc2 %1, %0" : "=m"(*(vu0_v4 *)&s.e) : "j"(qs));
         }
-        func_0038CF68(r, &s.e, 1.0f);
-        func_0038CE90(&s.b1, r, *(u8 **)(m + 0xB8) + 0xE0);
+        func_0038CF68(view_axis, &s.e, 1.0f);
+        func_0038CE90(&s.b1, view_axis, *(u8 **)(moby + 0xB8) + 0xE0);
         func_0038CF68(&s.b1, &s.b1, 1.0f);
-        func_0038CE90(&s.b2, &s.b1, r);
-        if (info[0x57] != 0) {
+        func_0038CE90(&s.b2, &s.b1, view_axis);
+        if (pvars[0x57] != 0) {
             s.c40 = s.c44 = s.c48 = s.c4C = D_L01_001DC59C;
         } else {
             s.c40 = s.c44 = s.c48 = s.c4C = D_L01_001DC598;
         }
-        ang = func_0038DAB8(D_L01_001E16E4, func_003824E0(-0.15f, -0.3f) * 0.017453292f);
-        D_L01_001E16E4 = ang;
-        func_003D9508(info + 0x10, 0x59, info[0x57] != 0 ? 0x4F7F207F : 0x4FFF2020, 1, 0.4f, 0.0f, ang);
-        if (func_L01_00301788(m) != 0) {
+        roll = func_0038DAB8(D_L01_001E16E4, func_003824E0(-0.15f, -0.3f) * 0.017453292f);
+        D_L01_001E16E4 = roll;
+        func_003D9508(pvars + 0x10, 0x59, pvars[0x57] != 0 ? 0x4F7F207F : 0x4FFF2020, 1, 0.4f, 0.0f, roll);
+        if (func_L01_00301788(moby) != 0) {
             s.x78 = func_00389598(D_L01_001DC5AC);
             s.c40 = s.c44 = s.c48 = s.c4C = 0x107F7F7F;
             s.x88 = 0x8000000044L;
-            o2 = *(u8 **)(m + 0xB8);
-            *(vu0_q *)&s.b0 = *(vu0_q *)(o2 + 0xC0);
-            *(vu0_q *)&s.b1 = *(vu0_q *)(o2 + 0xD0);
-            *(vu0_q *)&s.b2 = *(vu0_q *)(o2 + 0xE0);
-            s.c.z = *(f32 *)(m + 0x18);
-            if (*(s16 *)(o2 + 0xAA) == 0x1F5) {
-                tbl = D_L01_002A7DA0;
+            box = *(u8 **)(moby + 0xB8);
+            *(vu0_q *)&s.b0 = *(vu0_q *)(box + 0xC0);
+            *(vu0_q *)&s.b1 = *(vu0_q *)(box + 0xD0);
+            *(vu0_q *)&s.b2 = *(vu0_q *)(box + 0xE0);
+            s.c.z = *(f32 *)(moby + 0x18);
+            if (*(s16 *)(box + 0xAA) == 0x1F5) {
+                corners = D_L01_002A7DA0;
             } else {
-                tbl = D_L01_002A7CA0;
+                corners = D_L01_002A7CA0;
             }
             for (i = 0; i < 4; i++) {
                 for (j = 0; j < 4; j++) {
-                    func_0038D028(&s.m[j], &tbl[D_L01_001DC560[i * 4 + j]], &s.b0);
+                    func_0038D028(&s.m[j], &corners[D_L01_001DC560[i * 4 + j]], &s.b0);
                     vec_sub_ab(&s.d, &s.m[j], &D_L01_001E29C0);
                     s.d.y = s.d.z;
                     func_0038CFB8(&s.d, &s.d, D_L01_001DC5B0);

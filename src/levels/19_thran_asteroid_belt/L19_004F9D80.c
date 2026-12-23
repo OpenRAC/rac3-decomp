@@ -136,6 +136,7 @@ __asm__(".extern D_L19_001DBC90, 4");
 extern u8 D_L19_001D60F8;
 
 
+/* Copies one 16-byte quadword from src to dst. */
 static __inline__ void qcopy_4F9D80(void *dst, void *src) {
     *(vu0_q *)dst = *(vu0_q *)src;
 }
@@ -143,32 +144,32 @@ static __inline__ void qcopy_4F9D80(void *dst, void *src) {
 void func_L19_004F9D80(void) {
     f32 v10[4] __attribute__((aligned(16)));
     f32 v20[4] __attribute__((aligned(16)));
-    f32 v30[4] __attribute__((aligned(16)));
-    f32 v40[4] __attribute__((aligned(16)));
+    f32 particle_velocity[4] __attribute__((aligned(16)));
+    f32 rotated_offset[4] __attribute__((aligned(16)));
     f32 v50[4] __attribute__((aligned(16)));
     f32 v60[4] __attribute__((aligned(16)));
-    s32 sp70;
-    s32 sp74;
-    f32 sp78;
-    void *sp7C;
+    s32 fidget_index;
+    s32 spline_segment;
+    f32 spline_param;
+    void *nearest_rail;
     s32 sp80;
     s32 sp84;
     s32 sp88;
-    s32 sp8C;
-    s32 sp90;
-    s32 sp94;
-    s32 sp98;
-    s32 sp9C;
-    s32 spA0;
-    u8 *cur;
-    s32 state0;
-    s32 sub0;
-    s32 anim0;
+    s32 ticks_to_apex_8c;
+    s32 ticks_to_apex_90;
+    s32 ticks_to_apex_94;
+    s32 press_age;
+    s32 ticks_to_apex_9c;
+    s32 ticks_to_apex_a0;
+    u8 *hero_moby;
+    s32 start_state_type;
+    s32 start_state_step;
+    s32 start_sequence;
 
-    cur = (((struct { u8 pad[0x25C0]; u8 * v; } *)D_001A4BE0)->v);
-    state0 = (((struct { u8 pad[0x25CC]; s32 v; } *)D_001A4BE0)->v);
-    sub0 = (((struct { u8 pad[0x25C8]; s32 v; } *)D_001A4BE0)->v);
-    anim0 = (((struct { u8 pad[0x43]; u8 v; } *)cur)->v);
+    hero_moby = (((struct { u8 pad[0x25C0]; u8 * v; } *)D_001A4BE0)->v);
+    start_state_type = (((struct { u8 pad[0x25CC]; s32 v; } *)D_001A4BE0)->v);
+    start_state_step = (((struct { u8 pad[0x25C8]; s32 v; } *)D_001A4BE0)->v);
+    start_sequence = (((struct { u8 pad[0x43]; u8 v; } *)hero_moby)->v);
     if ((((struct { u8 pad[0x234]; s32 v; } *)D_001A4BE0)->v) != 0) {
         func_L19_004E1D60(0);
     } else if (func_L19_004E1D60(1) != 0) {
@@ -219,7 +220,7 @@ void func_L19_004F9D80(void) {
     switch ((((struct { u8 pad[0x25C4]; u32 v; } *)D_001A4BE0)->v)) {
     case 0x0:
     {
-        s32 notcrouch;
+        s32 not_crouching;
         s32 anim;
         u8 *obj;
         if (((((struct { u8 pad[0x1A0]; s32 v; } *)D_001D52FC)->v) & func_L01_00512DF8(func_003A3BB8(4, 0)))
@@ -233,7 +234,7 @@ void func_L19_004F9D80(void) {
             func_L19_004F32A0(0x87, 1);
             break;
         }
-        notcrouch = (((struct { u8 pad[0x1474]; u8 v; } *)D_001A4BE0)->v) == 0;
+        not_crouching = (((struct { u8 pad[0x1474]; u8 v; } *)D_001A4BE0)->v) == 0;
         {
         s32 one = 1;
         (((struct { u8 pad[0x1436]; s8 v; } *)D_001A4BE0)->v) = 0;
@@ -258,13 +259,13 @@ void func_L19_004F9D80(void) {
                 func_003C3A10(obj, 1, 0, 0xA);
             }
         }
-        anim = func_L01_004DFE80((((struct { u8 pad[0x43]; u8 v; } *)cur)->v));
-        if ((anim == func_L01_004DFDB0(0)) && notcrouch && ((((struct { u8 pad[0x1228]; s32 v; } *)D_001A4BE0)->v) != 0x12)) {
-            if (func_L01_00506888(&sp70) != 0) {
+        anim = func_L01_004DFE80((((struct { u8 pad[0x43]; u8 v; } *)hero_moby)->v));
+        if ((anim == func_L01_004DFDB0(0)) && not_crouching && ((((struct { u8 pad[0x1228]; s32 v; } *)D_001A4BE0)->v) != 0x12)) {
+            if (func_L01_00506888(&fidget_index) != 0) {
                 u8 *rec;
-                (((struct { u8 pad[0x27F8]; s32 v; } *)D_001A4BE0)->v) = sp70;
+                (((struct { u8 pad[0x27F8]; s32 v; } *)D_001A4BE0)->v) = fidget_index;
                 (((struct { u8 pad[0x208]; s16 v; } *)D_001A4BE0)->v) = 0x64;
-                rec = D_L19_002F6C30 + sp70 * 0x70;
+                rec = D_L19_002F6C30 + fidget_index * 0x70;
                 (((struct { u8 pad[0x60]; s32 v; } *)rec)->v) = (((struct { u8 pad[0x5C]; f32 v; } *)rec)->v) * 50.0f;
                 if ((((struct { u8 pad[0x44]; s32 v; } *)rec)->v) != 0) {
                     func_L19_004F32A0(0x3C, 1);
@@ -287,8 +288,8 @@ void func_L19_004F9D80(void) {
             }
         }
         if ((((struct { u8 pad[0x1B8]; s32 v; } *)D_001A4BE0)->v) >= 9) {
-            u8 *o2 = (((struct { u8 pad[0x12F4]; u8 * v; } *)D_001A4BE0)->v);
-            if ((o2 != 0) && ((((struct { u8 pad[0x43]; u8 v; } *)o2)->v) == 1) && (func_0038CAD0(D_001A4BE0 + 0x2870) != 0) && ((((struct { u8 pad[0x258]; f32 v; } *)D_L19_002F6E40)->v) < 0.55850536f) && ((((struct { u8 pad[0x254]; f32 v; } *)D_L19_002F6E40)->v) < 0.34906584f) && ((((struct { u8 pad[0x1314]; s32 v; } *)D_001A4BE0)->v) == 2)) {
+            u8 *off_hand_obj = (((struct { u8 pad[0x12F4]; u8 * v; } *)D_001A4BE0)->v);
+            if ((off_hand_obj != 0) && ((((struct { u8 pad[0x43]; u8 v; } *)off_hand_obj)->v) == 1) && (func_0038CAD0(D_001A4BE0 + 0x2870) != 0) && ((((struct { u8 pad[0x258]; f32 v; } *)D_L19_002F6E40)->v) < 0.55850536f) && ((((struct { u8 pad[0x254]; f32 v; } *)D_L19_002F6E40)->v) < 0.34906584f) && ((((struct { u8 pad[0x1314]; s32 v; } *)D_001A4BE0)->v) == 2)) {
                 (((struct { u8 pad[0x2870]; s32 v; } *)D_001A4BE0)->v) = func_00382498(0x5C, 0xE1);
                 func_L01_0050F368();
             }
@@ -658,7 +659,7 @@ void func_L19_004F9D80(void) {
         s32 n;
         s32 turned;
         u32 st;
-        if (((((struct { u8 pad[0x3EE]; u8 v; } *)D_001A4BE0)->v) != 0) && (((((struct { u8 pad[0x44]; f32 v; } *)cur)->v) > 0.9f) || ((((struct { u8 pad[0x42]; u8 v; } *)cur)->v) != 0xFF))) {
+        if (((((struct { u8 pad[0x3EE]; u8 v; } *)D_001A4BE0)->v) != 0) && (((((struct { u8 pad[0x44]; f32 v; } *)hero_moby)->v) > 0.9f) || ((((struct { u8 pad[0x42]; u8 v; } *)hero_moby)->v) != 0xFF))) {
             (((struct { u8 pad[0x3EE]; u8 v; } *)D_001A4BE0)->v) = 0;
         }
         if (((((struct { u8 pad[0x147C]; u8 v; } *)D_001A4BE0)->v) != 0) && ((((struct { u8 pad[0x36C]; s16 v; } *)D_001A4BE0)->v) == 0)) {
@@ -780,7 +781,7 @@ void func_L19_004F9D80(void) {
             if (((((struct { u8 pad[0x1D4]; s32 v; } *)D_001D52FC)->v) != 0) && (func_0038CED8(D_001A4BE0 + 0xF0) < 0.001f) && ((((struct { u8 pad[0x340]; f32 v; } *)D_001A4BE0)->v) < 0.08726646f) && (func_L19_004F32A0(0, 0) != 0)) {
                 func_L01_0050FB40(func_L01_004DFDB0(0), 0, 14.0f);
             }
-            if (((((struct { u8 pad[0x43]; u8 v; } *)cur)->v) == 0x32) || ((((struct { u8 pad[0x43]; u8 v; } *)cur)->v) == 0x7B)) {
+            if (((((struct { u8 pad[0x43]; u8 v; } *)hero_moby)->v) == 0x32) || ((((struct { u8 pad[0x43]; u8 v; } *)hero_moby)->v) == 0x7B)) {
                 (((struct { u8 pad[0xC00]; f32 v; } *)D_001A4BE0)->v) = (1.0f - (((struct { u8 pad[0x3E0]; f32 v; } *)D_001A4BE0)->v)) * 2.0f;
                 if ((((struct { u8 pad[0xC00]; f32 v; } *)D_001A4BE0)->v) > 1.7f) {
                     (((struct { u8 pad[0xC00]; f32 v; } *)D_001A4BE0)->v) = 1.7f;
@@ -788,7 +789,7 @@ void func_L19_004F9D80(void) {
                 if ((((struct { u8 pad[0xC00]; f32 v; } *)D_001A4BE0)->v) < 0.75f) {
                     (((struct { u8 pad[0xC00]; f32 v; } *)D_001A4BE0)->v) = 0.75f;
                 }
-            } else if ((((struct { u8 pad[0x43]; u8 v; } *)cur)->v) == 0x54) {
+            } else if ((((struct { u8 pad[0x43]; u8 v; } *)hero_moby)->v) == 0x54) {
                 (((struct { u8 pad[0xC00]; f32 v; } *)D_001A4BE0)->v) = (((struct { u8 pad[0x170]; f32 v; } *)D_001A4BE0)->v) * 8.333333f;
                 if ((((struct { u8 pad[0xC00]; f32 v; } *)D_001A4BE0)->v) > 1.1f) {
                     (((struct { u8 pad[0xC00]; f32 v; } *)D_001A4BE0)->v) = 1.1f;
@@ -852,14 +853,14 @@ void func_L19_004F9D80(void) {
                     break;
                 }
             }
-            *(vu0_q *)v30 = 0;
-            v30[0] = -0.10000001f;
+            *(vu0_q *)particle_velocity = 0;
+            particle_velocity[0] = -0.10000001f;
             func_003C2F58((((struct { u8 pad[0x25C0]; s8 * v; } *)D_001A4BE0)->v), 0x16, (s8 *)v10);
             func_003C2F58((((struct { u8 pad[0x25C0]; s8 * v; } *)D_001A4BE0)->v), 0x17, (s8 *)v20);
-            func_L01_0046E078((((struct { u8 pad[0x25C0]; s8 * v; } *)D_001A4BE0)->v), v10, v30, (s32 *)D_L19_001DBC10, 1);
-            func_L01_0046E078((((struct { u8 pad[0x25C0]; s8 * v; } *)D_001A4BE0)->v), v10, v30, (s32 *)D_L19_001DBC20, 1);
-            func_L01_0046E078((((struct { u8 pad[0x25C0]; s8 * v; } *)D_001A4BE0)->v), v20, v30, (s32 *)D_L19_001DBC10, 1);
-            func_L01_0046E078((((struct { u8 pad[0x25C0]; s8 * v; } *)D_001A4BE0)->v), v20, v30, (s32 *)D_L19_001DBC20, 1);
+            func_L01_0046E078((((struct { u8 pad[0x25C0]; s8 * v; } *)D_001A4BE0)->v), v10, particle_velocity, (s32 *)D_L19_001DBC10, 1);
+            func_L01_0046E078((((struct { u8 pad[0x25C0]; s8 * v; } *)D_001A4BE0)->v), v10, particle_velocity, (s32 *)D_L19_001DBC20, 1);
+            func_L01_0046E078((((struct { u8 pad[0x25C0]; s8 * v; } *)D_001A4BE0)->v), v20, particle_velocity, (s32 *)D_L19_001DBC10, 1);
+            func_L01_0046E078((((struct { u8 pad[0x25C0]; s8 * v; } *)D_001A4BE0)->v), v20, particle_velocity, (s32 *)D_L19_001DBC20, 1);
         }
         break;
     }
@@ -1133,11 +1134,11 @@ void func_L19_004F9D80(void) {
                 qzero(v10);
                 v10[1] = -(((struct { u8 pad[0x5F0]; f32 v; } *)D_001A4BE0)->v);
                 v10[2] = (((struct { u8 pad[0x5EC]; f32 v; } *)D_001A4BE0)->v);
-                func_0038D308(v40, v10);
+                func_0038D308(rotated_offset, v10);
                 *(vu0_q *)v20 = 0;
                 v20[0] = 0.25f;
                 v20[2] = up + half;
-                func_0038D000(v20, v20, v40);
+                func_0038D000(v20, v20, rotated_offset);
                 vec_add_ba(v20, v20, D_001A4BE0 + 0x80);
                 hit = func_L01_003FB640(v20, 2, 0, half) != 0;
             }
@@ -1275,23 +1276,23 @@ void func_L19_004F9D80(void) {
                     pv = v10;
                     for (d = 2.0f; d <= lim; d += 0.75f) {
                         *(vu0_q *)v10 = (((struct { u8 pad[0x80]; vu0_q v; } *)D_001A4BE0)->v);
-                        sp74 = (((struct { u8 pad[0x5D4]; s32 v; } *)D_001A4BE0)->v);
-                        sp78 = (((struct { u8 pad[0x5D8]; f32 v; } *)D_001A4BE0)->v);
-                        if (func_L01_00476498((((struct { u8 pad[0x5D0]; void * v; } *)D_001A4BE0)->v), pv, &sp74, &sp78, (((struct { u8 pad[0x5F4]; s32 v; } *)D_001A4BE0)->v), (((struct { u8 pad[0x170]; f32 v; } *)D_001A4BE0)->v) * 0.0f) != 0) {
+                        spline_segment = (((struct { u8 pad[0x5D4]; s32 v; } *)D_001A4BE0)->v);
+                        spline_param = (((struct { u8 pad[0x5D8]; f32 v; } *)D_001A4BE0)->v);
+                        if (func_L01_00476498((((struct { u8 pad[0x5D0]; void * v; } *)D_001A4BE0)->v), pv, &spline_segment, &spline_param, (((struct { u8 pad[0x5F4]; s32 v; } *)D_001A4BE0)->v), (((struct { u8 pad[0x170]; f32 v; } *)D_001A4BE0)->v) * 0.0f) != 0) {
                             func_0038CE20(pw, D_001A4BE0 + 0x110, 40.0f);
                             vec_add_ba(v10, D_001A4BE0 + 0x80, v20);
                         }
                         v10[0] += func_0038D098(ang) * d;
                         v10[1] += func_0038D0B0(ang) * d;
-                        if (func_L01_004E8BC8((s8 *)pv, &sp7C, (vu0_q *)pw, &sp80, &sp84, &sp88, (((struct { u8 pad[0x5D0]; void * v; } *)D_001A4BE0)->v), 0, 1) != 0) {
+                        if (func_L01_004E8BC8((s8 *)pv, &nearest_rail, (vu0_q *)pw, &sp80, &sp84, &sp88, (((struct { u8 pad[0x5D0]; void * v; } *)D_001A4BE0)->v), 0, 1) != 0) {
                             (((struct { u8 pad[0x604]; void * v; } *)D_001A4BE0)->v) = (((struct { u8 pad[0x5D0]; void * v; } *)D_001A4BE0)->v);
                             (((struct { u8 pad[0x608]; s32 v; } *)D_001A4BE0)->v) = (((struct { u8 pad[0x5D4]; s32 v; } *)D_001A4BE0)->v);
                             (((struct { u8 pad[0x60C]; f32 v; } *)D_001A4BE0)->v) = (((struct { u8 pad[0x5D8]; f32 v; } *)D_001A4BE0)->v);
                             (((struct { u8 pad[0x610]; s32 v; } *)D_001A4BE0)->v) = (((struct { u8 pad[0x5F4]; s32 v; } *)D_001A4BE0)->v);
                             (((struct { u8 pad[0x5B0]; vu0_q v; } *)D_001A4BE0)->v) = (((struct { u8 pad[0x570]; vu0_q v; } *)D_001A4BE0)->v);
-                            (((struct { u8 pad[0x5D0]; void * v; } *)D_001A4BE0)->v) = sp7C;
+                            (((struct { u8 pad[0x5D0]; void * v; } *)D_001A4BE0)->v) = nearest_rail;
                             (((struct { u8 pad[0x5F4]; s32 v; } *)D_001A4BE0)->v) = sp88;
-                            func_L01_00476B98(sp7C, D_001A4C60, D_001A4BE0 + 0x570, (s32 *)(D_001A4BE0 + 0x5D4), (f32 *)(D_001A4BE0 + 0x5D8), sp88, 999.0f, 2.0f, 0.0f);
+                            func_L01_00476B98(nearest_rail, D_001A4C60, D_001A4BE0 + 0x570, (s32 *)(D_001A4BE0 + 0x5D4), (f32 *)(D_001A4BE0 + 0x5D8), sp88, 999.0f, 2.0f, 0.0f);
                             (((struct { u8 pad[0x600]; s32 v; } *)D_001A4BE0)->v) = 1;
                             (((struct { u8 pad[0x618]; s32 v; } *)D_001A4BE0)->v) = 0;
                             func_L19_004F32A0(0x29, 1);
@@ -1306,8 +1307,8 @@ void func_L19_004F9D80(void) {
             lo = (((struct { u8 pad[0x47C]; s16 v; } *)D_001A4BE0)->v);
             now = (((struct { u8 pad[0x1B8]; s32 v; } *)D_001A4BE0)->v);
             if ((now >= lo + 1) && (now < lo + 7) && ((((struct { u8 pad[0x46E]; u8 v; } *)D_001A4BE0)->v) == 0) && ((((struct { u8 pad[0xC0C]; s32 v; } *)D_001A4BE0)->v) == 0)) {
-                func_L01_00511748((f32 *)(D_001A4BE0 + 0x80), (f32 *)(D_001A4BE0 + 0xF0), &sp8C, (((struct { u8 pad[0x4F0]; f32 v; } *)D_001A4BE0)->v));
-                func_L01_004E5030((((struct { u8 pad[0x498]; f32 v; } *)D_001A4BE0)->v), (f32)sp8C, 0.5f, 0.36f);
+                func_L01_00511748((f32 *)(D_001A4BE0 + 0x80), (f32 *)(D_001A4BE0 + 0xF0), &ticks_to_apex_8c, (((struct { u8 pad[0x4F0]; f32 v; } *)D_001A4BE0)->v));
+                func_L01_004E5030((((struct { u8 pad[0x498]; f32 v; } *)D_001A4BE0)->v), (f32)ticks_to_apex_8c, 0.5f, 0.36f);
                 if ((((struct { u8 pad[0x600]; s32 v; } *)D_001A4BE0)->v) != 0) {
                     if ((((struct { u8 pad[0xC00]; f32 v; } *)D_001A4BE0)->v) > 2.0f) {
                         (((struct { u8 pad[0xC00]; f32 v; } *)D_001A4BE0)->v) = 2.0f;
@@ -1365,8 +1366,8 @@ void func_L19_004F9D80(void) {
             }
         } else if (st == 0x3E) {
             if ((((struct { u8 pad[0xF8]; f32 v; } *)D_001A4BE0)->v) > 0.0f) {
-                func_L01_00511748((f32 *)(D_001A4BE0 + 0x80), (f32 *)(D_001A4BE0 + 0xF0), &sp90, 0.0092f);
-                func_L01_004E5030(9.0f, (f32)sp90, 0.5f, -1.0f);
+                func_L01_00511748((f32 *)(D_001A4BE0 + 0x80), (f32 *)(D_001A4BE0 + 0xF0), &ticks_to_apex_90, 0.0092f);
+                func_L01_004E5030(9.0f, (f32)ticks_to_apex_90, 0.5f, -1.0f);
             }
             if (((((struct { u8 pad[0x5E0]; s32 v; } *)D_001A4BE0)->v) != 0) && ((((struct { u8 pad[0x360]; s32 v; } *)D_001A4BE0)->v) != 0)) {
                 if (func_L19_004F32A0(0, 0) != 0) {
@@ -1752,8 +1753,8 @@ void func_L19_004F9D80(void) {
                     func_L01_004E5030((((struct { u8 pad[0x408]; f32 v; } *)D_001A4BE0)->v), left, (((struct { u8 pad[0x4E4]; f32 v; } *)D_001A4BE0)->v), -1.0f);
                 }
             } else if ((((struct { u8 pad[0x25C4]; u32 v; } *)D_001A4BE0)->v) != 0xE) {
-                func_L01_00511748((f32 *)(D_001A4BE0 + 0x80), (f32 *)(D_001A4BE0 + 0xF0), &sp94, (((struct { u8 pad[0x4F0]; f32 v; } *)D_001A4BE0)->v));
-                func_L01_004E5030((((struct { u8 pad[0x498]; f32 v; } *)D_001A4BE0)->v), (f32)sp94, (((struct { u8 pad[0x4E4]; f32 v; } *)D_001A4BE0)->v), -1.0f);
+                func_L01_00511748((f32 *)(D_001A4BE0 + 0x80), (f32 *)(D_001A4BE0 + 0xF0), &ticks_to_apex_94, (((struct { u8 pad[0x4F0]; f32 v; } *)D_001A4BE0)->v));
+                func_L01_004E5030((((struct { u8 pad[0x498]; f32 v; } *)D_001A4BE0)->v), (f32)ticks_to_apex_94, (((struct { u8 pad[0x4E4]; f32 v; } *)D_001A4BE0)->v), -1.0f);
                 if ((((struct { u8 pad[0xC00]; f32 v; } *)D_001A4BE0)->v) > 1.5f) {
                     (((struct { u8 pad[0xC00]; f32 v; } *)D_001A4BE0)->v) = 1.5f;
                 }
@@ -1786,7 +1787,7 @@ void func_L19_004F9D80(void) {
                 if (near == 0) {
                     s32 k = (s32)(((struct { u8 pad[0x4A0]; f32 v; } *)D_001A4BE0)->v) + 2;
                     if ((((struct { u8 pad[0xC18]; f32 v; } *)D_001A4BE0)->v) < (((struct { u8 pad[0x49C]; f32 v; } *)D_001A4BE0)->v) - 1.5f) {
-                        func_L01_0050FB40(func_L01_004DFE80((((struct { u8 pad[0x43]; u8 v; } *)cur)->v)), k, 6.0f);
+                        func_L01_0050FB40(func_L01_004DFE80((((struct { u8 pad[0x43]; u8 v; } *)hero_moby)->v)), k, 6.0f);
                     }
                 }
             }
@@ -1795,7 +1796,7 @@ void func_L19_004F9D80(void) {
             (((struct { u8 pad[0xC00]; f32 v; } *)D_001A4BE0)->v) = 1.0f;
         } else if ((((struct { u8 pad[0x46E]; u8 v; } *)D_001A4BE0)->v) != 0) {
             u32 st9;
-            if ((s32)(((struct { u8 pad[0x41]; u8 v; } *)cur)->v) < (s32)(((struct { u8 pad[0x4A0]; f32 v; } *)D_001A4BE0)->v)) {
+            if ((s32)(((struct { u8 pad[0x41]; u8 v; } *)hero_moby)->v) < (s32)(((struct { u8 pad[0x4A0]; f32 v; } *)D_001A4BE0)->v)) {
                 if (((((struct { u8 pad[0x25C4]; u32 v; } *)D_001A4BE0)->v) == 0xE) && ((((struct { u8 pad[0xC18]; f32 v; } *)D_001A4BE0)->v) < 37.0f)) {
                     func_003C4138((f32 *)(D_001A4BE0 + 0xC00), 1.0f, 0.21600002f);
                 } else {
@@ -1805,7 +1806,7 @@ void func_L19_004F9D80(void) {
                 if (near == 0) {
                     s32 k = (s32)(((struct { u8 pad[0x4A0]; f32 v; } *)D_001A4BE0)->v) + 2;
                     if ((((struct { u8 pad[0xC00]; f32 v; } *)D_001A4BE0)->v) > 1.8f) {
-                        func_L01_0050FB40(func_L01_004DFE80((((struct { u8 pad[0x43]; u8 v; } *)cur)->v)), k, (f32)((((struct { u8 pad[0x47E]; s16 v; } *)D_001A4BE0)->v) + 3));
+                        func_L01_0050FB40(func_L01_004DFE80((((struct { u8 pad[0x43]; u8 v; } *)hero_moby)->v)), k, (f32)((((struct { u8 pad[0x47E]; s16 v; } *)D_001A4BE0)->v) + 3));
                     }
                 }
                 if ((((struct { u8 pad[0xC00]; f32 v; } *)D_001A4BE0)->v) < 0.2f) {
@@ -1816,7 +1817,7 @@ void func_L19_004F9D80(void) {
                 }
             }
             st9 = (((struct { u8 pad[0x25C4]; u32 v; } *)D_001A4BE0)->v);
-            if ((st9 == 9) && (((((struct { u8 pad[0x49C]; f32 v; } *)D_001A4BE0)->v) - (((struct { u8 pad[0xC18]; f32 v; } *)D_001A4BE0)->v)) > 6.0f) && ((func_L01_004DFE80((((struct { u8 pad[0x42]; u8 v; } *)cur)->v)) == 8) || (func_L01_004DFE80((((struct { u8 pad[0x42]; u8 v; } *)cur)->v)) == st9)) && ((((struct { u8 pad[0x42]; u8 v; } *)cur)->v) == (((struct { u8 pad[0x43]; u8 v; } *)cur)->v)) && ((((struct { u8 pad[0x1B0]; f32 v; } *)D_001A4BE0)->v) < D_L19_001DBD54[1] * 0.020000001f * 0.1f) && ((((struct { u8 pad[0x174]; f32 v; } *)D_001A4BE0)->v) < 0.050000004f)) {
+            if ((st9 == 9) && (((((struct { u8 pad[0x49C]; f32 v; } *)D_001A4BE0)->v) - (((struct { u8 pad[0xC18]; f32 v; } *)D_001A4BE0)->v)) > 6.0f) && ((func_L01_004DFE80((((struct { u8 pad[0x42]; u8 v; } *)hero_moby)->v)) == 8) || (func_L01_004DFE80((((struct { u8 pad[0x42]; u8 v; } *)hero_moby)->v)) == st9)) && ((((struct { u8 pad[0x42]; u8 v; } *)hero_moby)->v) == (((struct { u8 pad[0x43]; u8 v; } *)hero_moby)->v)) && ((((struct { u8 pad[0x1B0]; f32 v; } *)D_001A4BE0)->v) < D_L19_001DBD54[1] * 0.020000001f * 0.1f) && ((((struct { u8 pad[0x174]; f32 v; } *)D_001A4BE0)->v) < 0.050000004f)) {
                 f32 rate = 7.0f / (((struct { u8 pad[0xC00]; f32 v; } *)D_001A4BE0)->v);
                 s32 at;
                 if (rate > 8.0f) {
@@ -1868,7 +1869,7 @@ void func_L19_004F9D80(void) {
             if ((s == 7) || (s == 9) || (s == 0x11)) {
                 ok = 1;
             }
-            if (((((struct { u8 pad[0x1D4]; s32 v; } *)D_001A4BE0)->v) != 0) && ((((struct { u8 pad[0x46C]; u8 v; } *)D_001A4BE0)->v) == 0) && (ok != 0) && (((((struct { u8 pad[0x25C4]; u32 v; } *)D_001A4BE0)->v) != 0x11) || ((((struct { u8 pad[0x1B8]; s32 v; } *)D_001A4BE0)->v) >= 0x16)) && (func_L01_004606E8(func_003A3BB8(0x40, 0), 6, &sp98, 0) != 0) && (sp98 < (((struct { u8 pad[0x1B8]; s32 v; } *)D_001A4BE0)->v))) {
+            if (((((struct { u8 pad[0x1D4]; s32 v; } *)D_001A4BE0)->v) != 0) && ((((struct { u8 pad[0x46C]; u8 v; } *)D_001A4BE0)->v) == 0) && (ok != 0) && (((((struct { u8 pad[0x25C4]; u32 v; } *)D_001A4BE0)->v) != 0x11) || ((((struct { u8 pad[0x1B8]; s32 v; } *)D_001A4BE0)->v) >= 0x16)) && (func_L01_004606E8(func_003A3BB8(0x40, 0), 6, &press_age, 0) != 0) && (press_age < (((struct { u8 pad[0x1B8]; s32 v; } *)D_001A4BE0)->v))) {
                 func_L19_004F32A0(0x11, 1);
                 break;
             }
@@ -2058,8 +2059,8 @@ void func_L19_004F9D80(void) {
             break;
         }
         if (now == lo + 1) {
-            func_L01_00511748((f32 *)(D_001A4BE0 + 0x80), (f32 *)(D_001A4BE0 + 0xF0), &sp9C, (((struct { u8 pad[0x4F0]; f32 v; } *)D_001A4BE0)->v));
-            func_L01_004E5030((((struct { u8 pad[0x498]; f32 v; } *)D_001A4BE0)->v), (f32)sp9C, (((struct { u8 pad[0x4E4]; f32 v; } *)D_001A4BE0)->v), 0.36f);
+            func_L01_00511748((f32 *)(D_001A4BE0 + 0x80), (f32 *)(D_001A4BE0 + 0xF0), &ticks_to_apex_9c, (((struct { u8 pad[0x4F0]; f32 v; } *)D_001A4BE0)->v));
+            func_L01_004E5030((((struct { u8 pad[0x498]; f32 v; } *)D_001A4BE0)->v), (f32)ticks_to_apex_9c, (((struct { u8 pad[0x4E4]; f32 v; } *)D_001A4BE0)->v), 0.36f);
             break;
         }
         if (((((struct { u8 pad[0x46D]; u8 v; } *)D_001A4BE0)->v) != 0) && (now >= (((struct { u8 pad[0x400]; s32 v; } *)D_001A4BE0)->v)) && (now < (((struct { u8 pad[0x404]; s32 v; } *)D_001A4BE0)->v))) {
@@ -2078,20 +2079,20 @@ void func_L19_004F9D80(void) {
                 (((struct { u8 pad[0x46C]; u8 v; } *)D_001A4BE0)->v) = 1;
                 k = (s32)(((struct { u8 pad[0x4A0]; f32 v; } *)D_001A4BE0)->v) + 3;
                 if ((((struct { u8 pad[0xC18]; f32 v; } *)D_001A4BE0)->v) < (((struct { u8 pad[0x49C]; f32 v; } *)D_001A4BE0)->v)) {
-                    func_L01_0050FB40((((struct { u8 pad[0x43]; u8 v; } *)cur)->v), k, 5.0f);
+                    func_L01_0050FB40((((struct { u8 pad[0x43]; u8 v; } *)hero_moby)->v), k, 5.0f);
                 }
             }
         }
         if ((((struct { u8 pad[0x46C]; u8 v; } *)D_001A4BE0)->v) != 0) {
             (((struct { u8 pad[0xC00]; f32 v; } *)D_001A4BE0)->v) = 1.0f;
         } else if ((((struct { u8 pad[0x46E]; u8 v; } *)D_001A4BE0)->v) != 0) {
-            if ((s32)(((struct { u8 pad[0x41]; u8 v; } *)cur)->v) < (s32)(((struct { u8 pad[0x4A0]; f32 v; } *)D_001A4BE0)->v)) {
+            if ((s32)(((struct { u8 pad[0x41]; u8 v; } *)hero_moby)->v) < (s32)(((struct { u8 pad[0x4A0]; f32 v; } *)D_001A4BE0)->v)) {
                 s32 k;
                 (((struct { u8 pad[0x47E]; s16 v; } *)D_001A4BE0)->v) = (s32)func_L19_00501FE0(60.0f, (((struct { u8 pad[0x4F0]; f32 v; } *)D_001A4BE0)->v), -1.0f);
                 func_L01_004E5030((((struct { u8 pad[0x49C]; f32 v; } *)D_001A4BE0)->v), (f32)(((struct { u8 pad[0x47E]; s16 v; } *)D_001A4BE0)->v), (((struct { u8 pad[0x4E4]; f32 v; } *)D_001A4BE0)->v), -1.0f);
                 k = (s32)(((struct { u8 pad[0x4A0]; f32 v; } *)D_001A4BE0)->v) + 1;
                 if ((((struct { u8 pad[0xC00]; f32 v; } *)D_001A4BE0)->v) > 1.8f) {
-                    func_L01_0050FB40((((struct { u8 pad[0x43]; u8 v; } *)cur)->v), k, (f32)((((struct { u8 pad[0x47E]; s16 v; } *)D_001A4BE0)->v) + 2));
+                    func_L01_0050FB40((((struct { u8 pad[0x43]; u8 v; } *)hero_moby)->v), k, (f32)((((struct { u8 pad[0x47E]; s16 v; } *)D_001A4BE0)->v) + 2));
                 }
                 if ((((struct { u8 pad[0xC00]; f32 v; } *)D_001A4BE0)->v) < 0.2f) {
                     (((struct { u8 pad[0xC00]; f32 v; } *)D_001A4BE0)->v) = 0.2f;
@@ -2422,8 +2423,8 @@ void func_L19_004F9D80(void) {
             break;
         }
         if (now == lo + 1) {
-            func_L01_00511748((f32 *)(D_001A4BE0 + 0x80), (f32 *)(D_001A4BE0 + 0xF0), &spA0, (((struct { u8 pad[0x4F0]; f32 v; } *)D_001A4BE0)->v));
-            func_L01_004E5030((((struct { u8 pad[0x498]; f32 v; } *)D_001A4BE0)->v), (f32)spA0, (((struct { u8 pad[0x4E4]; f32 v; } *)D_001A4BE0)->v), 0.36f);
+            func_L01_00511748((f32 *)(D_001A4BE0 + 0x80), (f32 *)(D_001A4BE0 + 0xF0), &ticks_to_apex_a0, (((struct { u8 pad[0x4F0]; f32 v; } *)D_001A4BE0)->v));
+            func_L01_004E5030((((struct { u8 pad[0x498]; f32 v; } *)D_001A4BE0)->v), (f32)ticks_to_apex_a0, (((struct { u8 pad[0x4E4]; f32 v; } *)D_001A4BE0)->v), 0.36f);
             break;
         }
         if (((((struct { u8 pad[0x46D]; u8 v; } *)D_001A4BE0)->v) != 0) && (now >= (((struct { u8 pad[0x400]; s32 v; } *)D_001A4BE0)->v)) && (now < (((struct { u8 pad[0x404]; s32 v; } *)D_001A4BE0)->v))) {
@@ -2442,20 +2443,20 @@ void func_L19_004F9D80(void) {
                 (((struct { u8 pad[0x46C]; u8 v; } *)D_001A4BE0)->v) = 1;
                 k = (s32)(((struct { u8 pad[0x4A0]; f32 v; } *)D_001A4BE0)->v) + 3;
                 if ((((struct { u8 pad[0xC18]; f32 v; } *)D_001A4BE0)->v) < (((struct { u8 pad[0x49C]; f32 v; } *)D_001A4BE0)->v)) {
-                    func_L01_0050FB40((((struct { u8 pad[0x43]; u8 v; } *)cur)->v), k, 5.0f);
+                    func_L01_0050FB40((((struct { u8 pad[0x43]; u8 v; } *)hero_moby)->v), k, 5.0f);
                 }
             }
         }
         if ((((struct { u8 pad[0x46C]; u8 v; } *)D_001A4BE0)->v) != 0) {
             (((struct { u8 pad[0xC00]; f32 v; } *)D_001A4BE0)->v) = 1.0f;
         } else if ((((struct { u8 pad[0x46E]; u8 v; } *)D_001A4BE0)->v) != 0) {
-            if ((s32)(((struct { u8 pad[0x41]; u8 v; } *)cur)->v) < (s32)(((struct { u8 pad[0x4A0]; f32 v; } *)D_001A4BE0)->v)) {
+            if ((s32)(((struct { u8 pad[0x41]; u8 v; } *)hero_moby)->v) < (s32)(((struct { u8 pad[0x4A0]; f32 v; } *)D_001A4BE0)->v)) {
                 s32 k;
                 (((struct { u8 pad[0x47E]; s16 v; } *)D_001A4BE0)->v) = (s32)func_L19_00501FE0(60.0f, (((struct { u8 pad[0x4F0]; f32 v; } *)D_001A4BE0)->v), -1.0f);
                 func_L01_004E5030((((struct { u8 pad[0x49C]; f32 v; } *)D_001A4BE0)->v), (f32)(((struct { u8 pad[0x47E]; s16 v; } *)D_001A4BE0)->v), (((struct { u8 pad[0x4E4]; f32 v; } *)D_001A4BE0)->v), -1.0f);
                 k = (s32)(((struct { u8 pad[0x4A0]; f32 v; } *)D_001A4BE0)->v) + 1;
                 if ((((struct { u8 pad[0xC00]; f32 v; } *)D_001A4BE0)->v) > 1.8f) {
-                    func_L01_0050FB40((((struct { u8 pad[0x43]; u8 v; } *)cur)->v), k, (f32)((((struct { u8 pad[0x47E]; s16 v; } *)D_001A4BE0)->v) + 2));
+                    func_L01_0050FB40((((struct { u8 pad[0x43]; u8 v; } *)hero_moby)->v), k, (f32)((((struct { u8 pad[0x47E]; s16 v; } *)D_001A4BE0)->v) + 2));
                 }
                 if ((((struct { u8 pad[0xC00]; f32 v; } *)D_001A4BE0)->v) < 0.2f) {
                     (((struct { u8 pad[0xC00]; f32 v; } *)D_001A4BE0)->v) = 0.2f;
@@ -2596,8 +2597,10 @@ void func_L19_004F9D80(void) {
     default:
         break;
     }
+/* Common exit: resets whatever belongs to the state, state step or animation sequence that
+   changed during this frame. */
 end:
-    if (state0 != (((struct { u8 pad[0x25CC]; s32 v; } *)D_001A4BE0)->v)) {
+    if (start_state_type != (((struct { u8 pad[0x25CC]; s32 v; } *)D_001A4BE0)->v)) {
         func_L01_004E1560();
     }
     {
@@ -2606,10 +2609,10 @@ end:
             func_L01_00506820();
         }
     }
-    if (sub0 != (((struct { u8 pad[0x25C8]; s32 v; } *)D_001A4BE0)->v)) {
+    if (start_state_step != (((struct { u8 pad[0x25C8]; s32 v; } *)D_001A4BE0)->v)) {
         (((struct { u8 pad[0x1C0]; s32 v; } *)D_001A4BE0)->v) = 0;
     }
-    if (anim0 != (((struct { u8 pad[0x43]; u8 v; } *)cur)->v)) {
+    if (start_sequence != (((struct { u8 pad[0x43]; u8 v; } *)hero_moby)->v)) {
         (((struct { u8 pad[0x1C4]; s32 v; } *)D_001A4BE0)->v) = 0;
     }
 }

@@ -44,333 +44,335 @@ extern void func_L40_003F19E0(V_003EE130 *);
  * 0xC follows the path table D_L40_0028FD80 towards the target and sends kind 3 with the path index. Several fields are scrambled values read through the same decode as the pickups.
  * @param moby the unit moby */
 void func_L40_003EE130(u8 *moby) {
-    u8 *vars;
+    u8 *pvars;
     s32 uid;
-    f32 best;
-    s32 idx;
-    s32 target;
-    s32 found;
+    f32 best_distance;
+    s32 best_index;
+    s32 target_uid;
+    s32 has_sight;
     s32 i;
-    V_003EE130 out;
-    V_003EE130 pos;
+    V_003EE130 scratch_pos;
+    V_003EE130 eye_pos;
 
     if (moby == 0) {
         return;
     }
-    vars = *(u8 **)(moby + 0x68);
+    pvars = *(u8 **)(moby + 0x68);
     uid = **(s32 **)(moby + 0x90);
-    if (vars[0x33D] == 0) {
-        best = 99999.0f;
-        idx = -1;
-        if (*(s32 *)(vars + 0x300) == 0) {
-            *(s32 *)(vars + 0x304) = -1;
-            *(s32 *)(vars + 0x300) = 1;
-            *(s32 *)(vars + 0x308) = -1;
+    if (pvars[0x33D] == 0) {
+        best_distance = 99999.0f;
+        best_index = -1;
+        if (*(s32 *)(pvars + 0x300) == 0) {
+            *(s32 *)(pvars + 0x304) = -1;
+            *(s32 *)(pvars + 0x300) = 1;
+            *(s32 *)(pvars + 0x308) = -1;
         }
-        switch (*(s32 *)(vars + 0x300)) {
+        switch (*(s32 *)(pvars + 0x300)) {
         case 1: {
-            P_003EE130 *e;
-            u8 *p;
-            u8 *q;
+            P_003EE130 *entry;
+            u8 *msg;
+            u8 *cursor;
             for (i = 0; i < 8; i++) {
-                u8 *ent = D_L40_0022F3D0[i].ent;
-                u8 *pl;
+                u8 *player_guber = D_L40_0022F3D0[i].ent;
+                u8 *player;
                 u8 *m;
-                f32 d;
-                if (ent == 0) {
+                f32 distance;
+                if (player_guber == 0) {
                     continue;
                 }
-                pl = func_L39_0061BFB0(*(s32 *)(ent + 0x38));
-                if (pl == 0) {
+                player = func_L39_0061BFB0(*(s32 *)(player_guber + 0x38));
+                if (player == 0) {
                     continue;
                 }
-                m = *(u8 **)(pl + 0x2558);
+                m = *(u8 **)(player + 0x2558);
                 if (m != 0) {
-                    out = *(V_003EE130 *)(m + 0x180);
+                    scratch_pos = *(V_003EE130 *)(m + 0x180);
                 } else {
-                    out = *(V_003EE130 *)(*(u8 **)(pl + 0x2524) + 0x10);
+                    scratch_pos = *(V_003EE130 *)(*(u8 **)(player + 0x2524) + 0x10);
                 }
-                d = func_L01_0040E570(moby + 0x10, &out);
-                if (d <= best) {
-                    if (*(s32 *)(vars + 0x2C0) == -1 ||
-                        *(s32 *)(D_L40_0022F3D0[i].ent + 0x40) == *(s32 *)(vars + 0x2C0)) {
-                        best = d;
-                        idx = i;
+                distance = func_L01_0040E570(moby + 0x10, &scratch_pos);
+                if (distance <= best_distance) {
+                    if (*(s32 *)(pvars + 0x2C0) == -1 ||
+                        *(s32 *)(D_L40_0022F3D0[i].ent + 0x40) == *(s32 *)(pvars + 0x2C0)) {
+                        best_distance = distance;
+                        best_index = i;
                     }
                 }
             }
-            if (!(best < 400.0f)) {
+            if (!(best_distance < 400.0f)) {
                 return;
             }
-            p = func_L39_0066C2B8();
-            if (p == 0) {
+            msg = func_L39_0066C2B8();
+            if (msg == 0) {
                 return;
             }
-            q = p + func_L39_0066C280(1, (void *)uid, D_001A5DF8[0] + 0x1F4, 0, p);
-            e = &D_L40_0022F3D0[idx];
-            *(s32 *)q = *(s32 *)(e->ent + 0x38);
-            q += 4;
-            *(s32 *)(vars + 0x304) = *(s32 *)(e->ent + 0x38);
-            *(s32 *)p = q - p;
-            *(s32 *)(vars + 0x300) = 0x17;
+            cursor = msg + func_L39_0066C280(1, (void *)uid, D_001A5DF8[0] + 0x1F4, 0, msg);
+            entry = &D_L40_0022F3D0[best_index];
+            *(s32 *)cursor = *(s32 *)(entry->ent + 0x38);
+            cursor += 4;
+            *(s32 *)(pvars + 0x304) = *(s32 *)(entry->ent + 0x38);
+            *(s32 *)msg = cursor - msg;
+            *(s32 *)(pvars + 0x300) = 0x17;
             break;
         }
         case 2: {
-            u8 *p;
-            u8 *q;
-            p = func_L39_0066C2B8();
-            if (p == 0) {
+            u8 *msg;
+            u8 *cursor;
+            msg = func_L39_0066C2B8();
+            if (msg == 0) {
                 return;
             }
-            q = p + func_L39_0066C280(1, (void *)uid, D_001A5DF8[0] + 0x1F4, 0, p);
-            *(s32 *)q = *(s32 *)(vars + 0x26C);
-            q += 4;
-            *(s32 *)(vars + 0x304) = *(s32 *)(vars + 0x26C);
-            *(s32 *)p = q - p;
-            *(s32 *)(vars + 0x300) = 0x17;
+            cursor = msg + func_L39_0066C280(1, (void *)uid, D_001A5DF8[0] + 0x1F4, 0, msg);
+            *(s32 *)cursor = *(s32 *)(pvars + 0x26C);
+            cursor += 4;
+            *(s32 *)(pvars + 0x304) = *(s32 *)(pvars + 0x26C);
+            *(s32 *)msg = cursor - msg;
+            *(s32 *)(pvars + 0x300) = 0x17;
             break;
         }
         case 23: {
-            u8 *pl;
+            u8 *player;
             u8 *m;
-            u8 *p;
-            u8 *q;
+            u8 *msg;
+            u8 *cursor;
             if (moby[0x20] == 0x18) {
-                *(s32 *)(vars + 0x300) = 0x18;
+                *(s32 *)(pvars + 0x300) = 0x18;
             }
-            target = -1;
-            pl = func_L39_0061BFB0(*(s32 *)(vars + 0x304));
-            if (pl != 0 && *(u8 **)(pl + 0x2558) != 0) {
-                target = func_L40_0053E1A8(moby, *(s32 *)(*(u8 **)(*(u8 **)(pl + 0x2558) + 4) + 0x40), 1, 0,
+            target_uid = -1;
+            player = func_L39_0061BFB0(*(s32 *)(pvars + 0x304));
+            if (player != 0 && *(u8 **)(player + 0x2558) != 0) {
+                target_uid = func_L40_0053E1A8(moby, *(s32 *)(*(u8 **)(*(u8 **)(player + 0x2558) + 4) + 0x40), 1, 0,
                                            43.0f, -1.0f, 30.0f);
             }
-            if (++*(s32 *)(vars + 0x2F8) >= 61) {
-                *(s32 *)(vars + 0x2F8) = 0;
+            if (++*(s32 *)(pvars + 0x2F8) >= 61) {
+                *(s32 *)(pvars + 0x2F8) = 0;
             }
-            found = 0;
-            if (target != -1) {
-                m = func_L40_0053E760(target, &out, -1, 1);
+            has_sight = 0;
+            if (target_uid != -1) {
+                m = func_L40_0053E760(target_uid, &scratch_pos, -1, 1);
                 if (m != 0) {
-                    pos = *(V_003EE130 *)(moby + 0x10);
-                    pos.z += 0.5f;
-                    out.z += 0.1f;
-                    if (func_003D3CB0(&pos, &out, 0x10, moby, 0) == 0 ||
+                    eye_pos = *(V_003EE130 *)(moby + 0x10);
+                    eye_pos.z += 0.5f;
+                    scratch_pos.z += 0.1f;
+                    if (func_003D3CB0(&eye_pos, &scratch_pos, 0x10, moby, 0) == 0 ||
                         (D_L40_0025B998[0] != 0 && D_L40_0025B998[0] == m)) {
-                        found = 1;
+                        has_sight = 1;
                     } else {
-                        target = -1;
+                        target_uid = -1;
                     }
                 }
             }
-            if (target != -1 && found) {
-                p = func_L39_0066C2B8();
-                if (p == 0) {
+            if (target_uid != -1 && has_sight) {
+                msg = func_L39_0066C2B8();
+                if (msg == 0) {
                     return;
                 }
-                q = p + func_L39_0066C280(1, (void *)uid, D_001A5DF8[0] + 0x1F4, (void *)1, p);
-                *(s32 *)q = target;
-                q += 4;
-                *(s32 *)p = q - p;
-                *(s32 *)(vars + 0x2A4) = target;
-                *(s32 *)(vars + 0x300) = 0xC;
+                cursor = msg + func_L39_0066C280(1, (void *)uid, D_001A5DF8[0] + 0x1F4, (void *)1, msg);
+                *(s32 *)cursor = target_uid;
+                cursor += 4;
+                *(s32 *)msg = cursor - msg;
+                *(s32 *)(pvars + 0x2A4) = target_uid;
+                *(s32 *)(pvars + 0x300) = 0xC;
                 return;
             }
-            pl = func_L39_0061BFB0(*(s32 *)(vars + 0x304));
-            if (pl == 0) {
+            player = func_L39_0061BFB0(*(s32 *)(pvars + 0x304));
+            if (player == 0) {
                 return;
             }
             {
-                u8 *g = *(u8 **)(pl + 0x2528);
-                if (g == 0) {
+                u8 *ride = *(u8 **)(player + 0x2528);
+                if (ride == 0) {
                     return;
                 }
-                if (*(s16 *)(g + 0x2FC) == 2) {
+                if (*(s16 *)(ride + 0x2FC) == 2) {
                     return;
                 }
             }
-            p = func_L39_0066C2B8();
-            if (p == 0) {
+            msg = func_L39_0066C2B8();
+            if (msg == 0) {
                 return;
             }
-            *(s32 *)p = func_L39_0066C280(1, (void *)uid, D_001A5DF8[0] + 0x1F4, (void *)4, p);
-            *(s32 *)(vars + 0x300) = 0x1B;
+            *(s32 *)msg = func_L39_0066C280(1, (void *)uid, D_001A5DF8[0] + 0x1F4, (void *)4, msg);
+            *(s32 *)(pvars + 0x300) = 0x1B;
             break;
         }
         case 12: {
-            u8 *pl;
+            u8 *player;
             u8 *m;
-            u8 *p;
-            u8 *q;
-            if (++*(s32 *)(vars + 0x2F0) >= 26) {
-                *(s32 *)(vars + 0x2F0) = 0;
-                target = -1;
-                pl = func_L39_0061BFB0(*(s32 *)(vars + 0x304));
-                if (pl != 0 && *(u8 **)(pl + 0x2558) != 0) {
-                    target = func_L40_0053E1A8(moby, *(s32 *)(*(u8 **)(*(u8 **)(pl + 0x2558) + 4) + 0x40), 1, 0,
+            u8 *msg;
+            u8 *cursor;
+            if (++*(s32 *)(pvars + 0x2F0) >= 26) {
+                *(s32 *)(pvars + 0x2F0) = 0;
+                target_uid = -1;
+                player = func_L39_0061BFB0(*(s32 *)(pvars + 0x304));
+                if (player != 0 && *(u8 **)(player + 0x2558) != 0) {
+                    target_uid = func_L40_0053E1A8(moby, *(s32 *)(*(u8 **)(*(u8 **)(player + 0x2558) + 4) + 0x40), 1, 0,
                                                48.0f, -1.0f, 30.0f);
                 }
-                if (++*(s32 *)(vars + 0x2F8) >= 61) {
-                    *(s32 *)(vars + 0x2F8) = 0;
+                if (++*(s32 *)(pvars + 0x2F8) >= 61) {
+                    *(s32 *)(pvars + 0x2F8) = 0;
                 }
-                if (*(s32 *)(vars + 0x2A4) != target) {
-                    found = 0;
-                    if (target != -1) {
-                        m = func_L40_0053E760(target, &out, -1, 1);
+                if (*(s32 *)(pvars + 0x2A4) != target_uid) {
+                    has_sight = 0;
+                    if (target_uid != -1) {
+                        m = func_L40_0053E760(target_uid, &scratch_pos, -1, 1);
                         if (m != 0) {
-                            pos = *(V_003EE130 *)(moby + 0x10);
-                            pos.z += 0.5f;
-                            out.z += 0.1f;
-                            if (func_003D3CB0(&pos, &out, 0x10, moby, 0) == 0 ||
+                            eye_pos = *(V_003EE130 *)(moby + 0x10);
+                            eye_pos.z += 0.5f;
+                            scratch_pos.z += 0.1f;
+                            if (func_003D3CB0(&eye_pos, &scratch_pos, 0x10, moby, 0) == 0 ||
                                 (D_L40_0025B998[0] != 0 && D_L40_0025B998[0] == m)) {
-                                found = 1;
+                                has_sight = 1;
                             } else {
-                                target = -1;
+                                target_uid = -1;
                             }
                         }
                     }
-                    if (found || target == -1) {
-                        p = func_L39_0066C2B8();
-                        if (p == 0) {
+                    if (has_sight || target_uid == -1) {
+                        msg = func_L39_0066C2B8();
+                        if (msg == 0) {
                             return;
                         }
-                        q = p + func_L39_0066C280(1, (void *)uid, D_001A5DF8[0] + 0x1F4, (void *)1, p);
-                        *(s32 *)q = target;
-                        q += 4;
-                        *(s32 *)p = q - p;
-                        *(s32 *)(vars + 0x300) = 0xC;
-                        *(s32 *)(vars + 0x2A4) = target;
+                        cursor = msg + func_L39_0066C280(1, (void *)uid, D_001A5DF8[0] + 0x1F4, (void *)1, msg);
+                        *(s32 *)cursor = target_uid;
+                        cursor += 4;
+                        *(s32 *)msg = cursor - msg;
+                        *(s32 *)(pvars + 0x300) = 0xC;
+                        *(s32 *)(pvars + 0x2A4) = target_uid;
                     }
                 } else {
                     if ((D_L40_0024112C & 0x3F) == (((s32)moby >> 8) & 0x3F) &&
-                        func_L40_0053E760(target, &out, -1, 1) != 0 &&
-                        func_L39_005BEAF8(moby + 0x10, &out, 0) == 0) {
-                        target = -1;
-                        p = func_L39_0066C2B8();
-                        if (p == 0) {
+                        func_L40_0053E760(target_uid, &scratch_pos, -1, 1) != 0 &&
+                        func_L39_005BEAF8(moby + 0x10, &scratch_pos, 0) == 0) {
+                        target_uid = -1;
+                        msg = func_L39_0066C2B8();
+                        if (msg == 0) {
                             return;
                         }
-                        q = p + func_L39_0066C280(1, (void *)uid, D_001A5DF8[0] + 0x1F4, (void *)1, p);
-                        *(s32 *)q = target;
-                        q += 4;
-                        *(s32 *)p = q - p;
-                        *(s32 *)(vars + 0x300) = 0xC;
-                        *(s32 *)(vars + 0x2A4) = target;
+                        cursor = msg + func_L39_0066C280(1, (void *)uid, D_001A5DF8[0] + 0x1F4, (void *)1, msg);
+                        *(s32 *)cursor = target_uid;
+                        cursor += 4;
+                        *(s32 *)msg = cursor - msg;
+                        *(s32 *)(pvars + 0x300) = 0xC;
+                        *(s32 *)(pvars + 0x2A4) = target_uid;
                     }
                 }
-                if (target == -1) {
-                    *(s32 *)(vars + 0x300) = 0x17;
+                if (target_uid == -1) {
+                    *(s32 *)(pvars + 0x300) = 0x17;
                 }
             }
-            pl = func_L39_0061BFB0(*(s32 *)(vars + 0x304));
-            if (pl == 0) {
+            player = func_L39_0061BFB0(*(s32 *)(pvars + 0x304));
+            if (player == 0) {
                 return;
             }
             {
-                u8 *g = *(u8 **)(pl + 0x2528);
-                if (g == 0) {
+                u8 *ride = *(u8 **)(player + 0x2528);
+                if (ride == 0) {
                     return;
                 }
-                if (*(s16 *)(g + 0x2FC) == 2) {
+                if (*(s16 *)(ride + 0x2FC) == 2) {
                     return;
                 }
             }
-            p = func_L39_0066C2B8();
-            if (p == 0) {
+            msg = func_L39_0066C2B8();
+            if (msg == 0) {
                 return;
             }
-            *(s32 *)p = func_L39_0066C280(1, (void *)uid, D_001A5DF8[0] + 0x1F4, (void *)4, p);
-            *(s32 *)(vars + 0x300) = 0x1B;
+            *(s32 *)msg = func_L39_0066C280(1, (void *)uid, D_001A5DF8[0] + 0x1F4, (void *)4, msg);
+            *(s32 *)(pvars + 0x300) = 0x1B;
             break;
         }
         case 27: {
-            u8 *pl;
-            u8 *p;
-            u8 *q;
-            s32 x;
-            f32 f;
+            u8 *player;
+            u8 *msg;
+            u8 *cursor;
+            s32 decoded;
+            f32 health;
             f32 zero;
-            s32 ok;
-            s32 r;
-            f32 fr;
-            u8 *src;
+            s32 alive;
+            s32 offset_y;
+            f32 offset_x;
+            u8 *hero_moby;
 
-            pl = func_L39_0061BFB0(*(s32 *)(vars + 0x304));
-            if (pl == 0) {
+            player = func_L39_0061BFB0(*(s32 *)(pvars + 0x304));
+            if (player == 0) {
                 return;
             }
-            if (*(u8 **)(pl + 0x2528) != 0) {
+            if (*(u8 **)(player + 0x2528) != 0) {
                 return;
             }
             {
                 u8 *b;
-                u8 *pp = pl + 0x19E4;
+                /* The game keeps this player byte scrambled; this is the inline decode through
+                   the table D_L40_003BFE20. */
+                u8 *scrambled = player + 0x19E4;
                 long t;
-                x = 0;
-                t = *pp;
+                decoded = 0;
+                t = *scrambled;
                 if (t != 0) {
                     s32 mm, k, j;
-                    s32 n = *pp;
+                    s32 n = *scrambled;
                     mm = n + 1;
-                    k = ((s32)pp - n) & 7;
-                    b = (u8 *)&out;
+                    k = ((s32)scrambled - n) & 7;
+                    b = (u8 *)&scratch_pos;
                     for (j = 0; j < 40; j += 5) {
                         *b++ = D_L40_003BFE20[mm + ((k + j) & 7) * 255];
                     }
-                    ((u32 *)&out)[0] ^= (u32)pp;
-                    ((u32 *)&out)[1] ^= ((u32 *)&out)[0];
-                    x = ((u32 *)&out)[1];
+                    ((u32 *)&scratch_pos)[0] ^= (u32)scrambled;
+                    ((u32 *)&scratch_pos)[1] ^= ((u32 *)&scratch_pos)[0];
+                    decoded = ((u32 *)&scratch_pos)[1];
                 }
             }
-            if ((x ^ 0x39) == 0) {
+            if ((decoded ^ 0x39) == 0) {
                 return;
             }
             {
                 u8 *b;
-                u8 *pp = pl + 0x2476;
+                u8 *scrambled = player + 0x2476;
                 long t;
-                t = *pp;
+                t = *scrambled;
                 zero = 0.0f;
                 if (t == 0) {
-                    f = zero;
+                    health = zero;
                 } else {
                     s32 mm, k, j;
-                    s32 n = *pp;
+                    s32 n = *scrambled;
                     mm = n + 1;
-                    k = ((s32)pp - n) & 7;
-                    b = (u8 *)&out;
+                    k = ((s32)scrambled - n) & 7;
+                    b = (u8 *)&scratch_pos;
                     for (j = 0; j < 40; j += 5) {
                         *b++ = D_L40_003BFE20[mm + ((k + j) & 7) * 255];
                     }
-                    ((u32 *)&out)[0] ^= (u32)pp;
-                    ((u32 *)&out)[1] ^= ((u32 *)&out)[0];
-                    f = out.y;
+                    ((u32 *)&scratch_pos)[0] ^= (u32)scrambled;
+                    ((u32 *)&scratch_pos)[1] ^= ((u32 *)&scratch_pos)[0];
+                    health = scratch_pos.y;
                 }
             }
-            ok = f > zero;
-            if (!(u8)ok) {
+            alive = health > zero;
+            if (!(u8)alive) {
                 return;
             }
-            p = func_L39_0066C2B8();
-            if (p == 0) {
+            msg = func_L39_0066C2B8();
+            if (msg == 0) {
                 return;
             }
-            q = p + func_L39_0066C280(1, (void *)uid, D_001A5DF8[0] + 0x1F4, (void *)5, p);
-            fr = func_L39_005B43C8(3, 7);
-            r = func_L39_005B43C8(3, 7);
-            src = *(u8 **)(pl + 0x2524);
+            cursor = msg + func_L39_0066C280(1, (void *)uid, D_001A5DF8[0] + 0x1F4, (void *)5, msg);
+            offset_x = func_L39_005B43C8(3, 7);
+            offset_y = func_L39_005B43C8(3, 7);
+            hero_moby = *(u8 **)(player + 0x2524);
             {
-                f32 px = fr + *(f32 *)(src + 0x10);
-                f32 py = (f32)r + *(f32 *)(src + 0x14);
-                f32 pz = *(f32 *)(src + 0x18);
-                *(f32 *)q = px;
-                q += 4;
-                *(f32 *)q = py;
-                q += 4;
-                *(f32 *)q = pz;
-                q += 4;
+                f32 px = offset_x + *(f32 *)(hero_moby + 0x10);
+                f32 py = (f32)offset_y + *(f32 *)(hero_moby + 0x14);
+                f32 pz = *(f32 *)(hero_moby + 0x18);
+                *(f32 *)cursor = px;
+                cursor += 4;
+                *(f32 *)cursor = py;
+                cursor += 4;
+                *(f32 *)cursor = pz;
+                cursor += 4;
             }
-            *(s32 *)p = q - p;
-            *(s32 *)(vars + 0x300) = 7;
+            *(s32 *)msg = cursor - msg;
+            *(s32 *)(pvars + 0x300) = 7;
             break;
         }
         case 24:
@@ -379,115 +381,115 @@ void func_L40_003EE130(u8 *moby) {
             }
             /* fallthrough */
         case 7:
-            *(s32 *)(vars + 0x300) = 0x17;
+            *(s32 *)(pvars + 0x300) = 0x17;
             break;
         }
     } else {
-        s32 st;
-        if (*(s32 *)(vars + 0x300) == 0) {
-            *(s32 *)(vars + 0x300) = 1;
+        s32 step;
+        if (*(s32 *)(pvars + 0x300) == 0) {
+            *(s32 *)(pvars + 0x300) = 1;
         }
-        st = *(s32 *)(vars + 0x300);
-        switch (st) {
+        step = *(s32 *)(pvars + 0x300);
+        switch (step) {
         case 1:
-            if (*(s32 *)(vars + 0x2C0) != -1) {
-                u8 *p;
-                u8 *q;
-                target = func_L40_0053E1A8(moby, *(s32 *)(vars + 0x2C0), 1, 0, 35.0f, -1.0f, 30.0f);
-                if (target == -1) {
+            if (*(s32 *)(pvars + 0x2C0) != -1) {
+                u8 *msg;
+                u8 *cursor;
+                target_uid = func_L40_0053E1A8(moby, *(s32 *)(pvars + 0x2C0), 1, 0, 35.0f, -1.0f, 30.0f);
+                if (target_uid == -1) {
                     return;
                 }
-                p = func_L39_0066C2B8();
-                if (p == 0) {
+                msg = func_L39_0066C2B8();
+                if (msg == 0) {
                     return;
                 }
-                q = p + func_L39_0066C280(1, (void *)uid, D_001A5DF8[0] + 0x1F4, (void *)1, p);
-                *(s32 *)q = target;
-                q += 4;
-                *(s32 *)p = q - p;
-                *(s32 *)(vars + 0x2A4) = target;
-                *(s32 *)(vars + 0x300) = 0xC;
+                cursor = msg + func_L39_0066C280(1, (void *)uid, D_001A5DF8[0] + 0x1F4, (void *)1, msg);
+                *(s32 *)cursor = target_uid;
+                cursor += 4;
+                *(s32 *)msg = cursor - msg;
+                *(s32 *)(pvars + 0x2A4) = target_uid;
+                *(s32 *)(pvars + 0x300) = 0xC;
             } else {
-                u8 *p;
-                u8 *q;
+                u8 *msg;
+                u8 *cursor;
                 if (func_L39_005B4398(2500000 - 1) == 0) {
                     func_L40_003EE008(moby);
                 }
-                if (*(s32 *)(vars + 0x2B0) == 0) {
+                if (*(s32 *)(pvars + 0x2B0) == 0) {
                     return;
                 }
-                *(s32 *)(vars + 0x2B0) = 0;
-                p = func_L39_0066C2B8();
-                if (p == 0) {
+                *(s32 *)(pvars + 0x2B0) = 0;
+                msg = func_L39_0066C2B8();
+                if (msg == 0) {
                     return;
                 }
-                q = p + func_L39_0066C280(1, (void *)uid, D_001A5DF8[0] + 0x1F4, (void *)7, p);
-                *(B_003EE130 *)q = *(B_003EE130 *)(vars + 0x390);
-                q += 0x10;
-                *(s32 *)p = q - p;
-                out = *(V_003EE130 *)(vars + 0x390);
-                func_L40_003F19E0(&out);
+                cursor = msg + func_L39_0066C280(1, (void *)uid, D_001A5DF8[0] + 0x1F4, (void *)7, msg);
+                *(B_003EE130 *)cursor = *(B_003EE130 *)(pvars + 0x390);
+                cursor += 0x10;
+                *(s32 *)msg = cursor - msg;
+                scratch_pos = *(V_003EE130 *)(pvars + 0x390);
+                func_L40_003F19E0(&scratch_pos);
             }
             break;
         case 12: {
             s32 *path;
-            u8 *p;
-            u8 *q;
-            s32 tg;
+            u8 *msg;
+            u8 *cursor;
+            s32 new_target;
             path = 0;
-            if (*(s32 *)(vars + 0x2B8) != -1) {
-                path = D_L40_0028FD80[*(s32 *)(vars + 0x2B8)];
+            if (*(s32 *)(pvars + 0x2B8) != -1) {
+                path = D_L40_0028FD80[*(s32 *)(pvars + 0x2B8)];
             }
-            tg = func_L40_0053E1A8(moby, *(s32 *)(vars + 0x2C0), 1, 0, 42.0f, -1.0f, 30.0f);
-            if (*(s32 *)(vars + 0x2A4) != tg) {
-                p = func_L39_0066C2B8();
-                if (p == 0) {
+            new_target = func_L40_0053E1A8(moby, *(s32 *)(pvars + 0x2C0), 1, 0, 42.0f, -1.0f, 30.0f);
+            if (*(s32 *)(pvars + 0x2A4) != new_target) {
+                msg = func_L39_0066C2B8();
+                if (msg == 0) {
                     return;
                 }
-                q = p + func_L39_0066C280(1, (void *)uid, D_001A5DF8[0] + 0x1F4, (void *)1, p);
-                *(s32 *)q = tg;
-                q += 4;
-                *(s32 *)p = q - p;
-                *(s32 *)(vars + 0x300) = st;
-                *(s32 *)(vars + 0x2A4) = tg;
+                cursor = msg + func_L39_0066C280(1, (void *)uid, D_001A5DF8[0] + 0x1F4, (void *)1, msg);
+                *(s32 *)cursor = new_target;
+                cursor += 4;
+                *(s32 *)msg = cursor - msg;
+                *(s32 *)(pvars + 0x300) = step;
+                *(s32 *)(pvars + 0x2A4) = new_target;
             }
-            if (tg == -1) {
-                *(s32 *)(vars + 0x300) = 1;
+            if (new_target == -1) {
+                *(s32 *)(pvars + 0x300) = 1;
                 return;
             }
-            idx = *(s32 *)(vars + 0x30C);
-            if (*(s32 *)(vars + 0x2B8) == -1) {
+            best_index = *(s32 *)(pvars + 0x30C);
+            if (*(s32 *)(pvars + 0x2B8) == -1) {
                 return;
             }
-            if (func_0038CF38(moby + 0x10, (u8 *)path + (idx * 16 + 16)) < 0.5f) {
+            if (func_0038CF38(moby + 0x10, (u8 *)path + (best_index * 16 + 16)) < 0.5f) {
                 s32 j;
-                best = 99999.0f;
-                if (func_L40_0053E760(*(s32 *)(vars + 0x2A4), &out, -1, 1) == 0) {
+                best_distance = 99999.0f;
+                if (func_L40_0053E760(*(s32 *)(pvars + 0x2A4), &scratch_pos, -1, 1) == 0) {
                     return;
                 }
                 for (j = 0; j < path[0]; j++) {
-                    f32 d = func_0038CF38(&out, (u8 *)path + j * 16 + 16);
-                    if (d < best) {
-                        best = d;
-                        idx = j;
+                    f32 distance = func_0038CF38(&scratch_pos, (u8 *)path + j * 16 + 16);
+                    if (distance < best_distance) {
+                        best_distance = distance;
+                        best_index = j;
                     }
                 }
             }
-            if (*(s32 *)(vars + 0x2B8) == -1) {
+            if (*(s32 *)(pvars + 0x2B8) == -1) {
                 return;
             }
-            if (idx == *(s32 *)(vars + 0x30C)) {
+            if (best_index == *(s32 *)(pvars + 0x30C)) {
                 return;
             }
-            *(s32 *)(vars + 0x30C) = idx;
-            p = func_L39_0066C2B8();
-            if (p == 0) {
+            *(s32 *)(pvars + 0x30C) = best_index;
+            msg = func_L39_0066C2B8();
+            if (msg == 0) {
                 return;
             }
-            q = p + func_L39_0066C280(1, (void *)uid, D_001A5DF8[0] + 0x1F4, (void *)3, p);
-            *(s32 *)q = idx;
-            q += 4;
-            *(s32 *)p = q - p;
+            cursor = msg + func_L39_0066C280(1, (void *)uid, D_001A5DF8[0] + 0x1F4, (void *)3, msg);
+            *(s32 *)cursor = best_index;
+            cursor += 4;
+            *(s32 *)msg = cursor - msg;
             break;
         }
         }

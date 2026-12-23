@@ -13,8 +13,11 @@ extern s32 D_L39_0024D028_00677D78;
 extern f32 D_L39_0024D038_00677D78;
 extern S_00677D78 D_L39_00352CE0_00677D78;
 
-s32 func_L39_00677D78(s32 a0) {
-    s32 r = 0;
+/* Per-frame update of the loading splash: fades in over 75 frames, holds until the timer ends,
+   then fades out over 25 frames. Returns the given value once the last timer has expired and 0
+   before that. */
+s32 func_L39_00677D78(s32 result_when_done) {
+    s32 result = 0;
     if (func_003BDF18() != 0) {
         (&D_L39_00240288_00677D78)[1] = 0;
     }
@@ -36,12 +39,12 @@ s32 func_L39_00677D78(s32 a0) {
         break;
     case 2:
         if (func_0038CAD0(&(&D_L39_0024D028_00677D78)[1]) != 0) {
-            r = a0;
+            result = result_when_done;
         }
         (&D_L39_0024D038_00677D78)[1] = 1.0f - (f32)D_L39_00352CE0_00677D78.f10 / 25.0f;
         break;
     }
     func_003BE008(0.0f);
-    return r;
+    return result;
 }
 /* localdecomp:end func_L39_00677D78 */

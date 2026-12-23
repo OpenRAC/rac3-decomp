@@ -13,43 +13,45 @@ extern void *func_L01_0046C470(void *, void *, s32, f32, s32, s32, s32, s32, s32
 extern f32 func_0038D098(f32);
 extern f32 func_0038D0B0(f32);
 
-void func_L07_004249A0(s32 a0, s32 a1) {
-    vu0_v4 p;
-    vu0_v4 s;
-    vu0_v4 b;
-    u8 *m;
+/* On one cutscene frame (given as a 60 Hz count, converted to 50 Hz) bursts particles around
+   scene moby number actor and winds a spiral of them down around it. */
+void func_L07_004249A0(s32 frame, s32 actor) {
+    vu0_v4 pos;
+    vu0_v4 velocity;
+    vu0_v4 centre;
+    u8 *moby;
     s32 i;
-    f32 r;
-    f32 f;
-    f32 a;
+    f32 radius;
+    f32 degrees;
+    f32 angle;
 
-    if (D_L07_001E6200.f34 == (a0 * 5 + 2) / 6) {
-        m = D_L07_001E6200.f1A0[a1];
-        qzero(&b);
-        b.z = 0.6f;
-        vec_add_ab(&b, m + 0x10, &b);
-        r = 0.1f;
+    if (D_L07_001E6200.f34 == (frame * 5 + 2) / 6) {
+        moby = D_L07_001E6200.f1A0[actor];
+        qzero(&centre);
+        centre.z = 0.6f;
+        vec_add_ab(&centre, moby + 0x10, &centre);
+        radius = 0.1f;
         for (i = 0; i < 8; i++) {
-            p = b;
-            func_003C4C18(&p, 0.6f);
-            qzero(&s);
-            s.z = func_003824E0(0.0f, 0.010000001f);
-            func_L01_0046C470(&p, &s, 0x60008060, func_003824E0(1.5f, 2.5f), 100, func_00382468(0xFF) & 0xFF, 0, 0x40, 0);
+            pos = centre;
+            func_003C4C18(&pos, 0.6f);
+            qzero(&velocity);
+            velocity.z = func_003824E0(0.0f, 0.010000001f);
+            func_L01_0046C470(&pos, &velocity, 0x60008060, func_003824E0(1.5f, 2.5f), 100, func_00382468(0xFF) & 0xFF, 0, 0x40, 0);
         }
-        qzero(&b);
-        b.z = 0.90000004f;
-        vec_add_ab(&b, m + 0x10, &b);
+        qzero(&centre);
+        centre.z = 0.90000004f;
+        vec_add_ab(&centre, moby + 0x10, &centre);
         for (i = 0; i < 720; i += 10) {
-            f = (f32)i;
-            p = b;
-            a = f * 0.017453292f;
-            p.x += r * func_0038D098(a);
-            p.y += r * func_0038D0B0(a);
-            p.z -= f * 0.003f;
-            r += 0.015f;
-            qzero(&s);
-            s.z = 0.026f;
-            func_L01_0046C470(&p, &s, 0x50008030, func_003824E0(0.2f, 0.5f), 100, func_00382468(0xFF) & 0xFF, 0, 0x40, 0);
+            degrees = (f32)i;
+            pos = centre;
+            angle = degrees * 0.017453292f;
+            pos.x += radius * func_0038D098(angle);
+            pos.y += radius * func_0038D0B0(angle);
+            pos.z -= degrees * 0.003f;
+            radius += 0.015f;
+            qzero(&velocity);
+            velocity.z = 0.026f;
+            func_L01_0046C470(&pos, &velocity, 0x50008030, func_003824E0(0.2f, 0.5f), 100, func_00382468(0xFF) & 0xFF, 0, 0x40, 0);
         }
     }
 }

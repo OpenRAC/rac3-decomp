@@ -18,20 +18,22 @@ extern f32 D_L39_0024B30C;
 extern f32 func_0038CF38(void *, void *);
 extern void func_0038CF68(void *, void *, f32);
 
-s32 func_L39_00558DB8(u8 *a0, u8 *a1, V4_00558DB8 *out) {
-    if (func_0038CF38(a1 + 0x10, *(u8 **)(a0 + 0x2524) + 0x10) < D_L39_0024B30C) {
-        V4_00558DB8 v;
+/* When a squad bot is within a set horizontal distance of the hero's moby, writes the flat unit
+   vector pointing from the bot towards the hero and returns 1; else returns 0. */
+s32 func_L39_00558DB8(u8 *hero, u8 *bot, V4_00558DB8 *direction) {
+    if (func_0038CF38(bot + 0x10, *(u8 **)(hero + 0x2524) + 0x10) < D_L39_0024B30C) {
+        V4_00558DB8 delta;
         V4_00558DB8 d;
         Q_00558DB8 qa, qb, qr;
-        __asm__("lqc2 %0, %1" : "=j"(qa) : "m"(*(V4_00558DB8 *)(a1 + 0x10)));
-        __asm__("lqc2 %0, %1" : "=j"(qb) : "m"(*(V4_00558DB8 *)(*(u8 **)(a0 + 0x2524) + 0x10)));
+        __asm__("lqc2 %0, %1" : "=j"(qa) : "m"(*(V4_00558DB8 *)(bot + 0x10)));
+        __asm__("lqc2 %0, %1" : "=j"(qb) : "m"(*(V4_00558DB8 *)(*(u8 **)(hero + 0x2524) + 0x10)));
         __asm__("vsub.xyz %0, %1, %2" : "=j"(qr) : "j"(qa), "j"(qb));
         __asm__("sqc2 %1, %0" : "=m"(d) : "j"(qr));
-        v = d;
-        out->x = -v.x;
-        out->y = -v.y;
-        out->z = 0.0f;
-        func_0038CF68(out, out, 1.0f);
+        delta = d;
+        direction->x = -delta.x;
+        direction->y = -delta.y;
+        direction->z = 0.0f;
+        func_0038CF68(direction, direction, 1.0f);
         return 1;
     }
     return 0;

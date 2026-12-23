@@ -20,13 +20,15 @@ typedef struct {
 /* localdecomp:start func_L31_00349350 */
 extern f32 D_L31_001DD018;
 
-s32 func_L31_00349350(void *arg0, void *arg1) {
-    s32 var_v0;
+/* Returns 1 if the point's height is below the moby's z plus a margin, so the hero is not far
+   above it. */
+s32 func_L31_00349350(void *moby, void *point) {
+    s32 result;
 
-    var_v0 = 1;
-    if (!((*(f32 *)((u8 *)arg1 + 8)) < ((*(f32 *)((u8 *)arg0 + 0x18)) + D_L31_001DD018))) {
-        var_v0 = 0;
+    result = 1;
+    if (!((*(f32 *)((u8 *)point + 8)) < ((*(f32 *)((u8 *)moby + 0x18)) + D_L31_001DD018))) {
+        result = 0;
     }
-    return var_v0;
+    return result;
 }
 /* localdecomp:end func_L31_00349350 */

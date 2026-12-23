@@ -8,6 +8,7 @@ extern u8 D_001A7700[];
 extern u8 D_001AD500[];
 extern u8 D_001ADB00[];
 
+/* Loads the two fonts into slots 0 and 1 and selects font 0. */
 void func_L39_00591B38(void) {
     func_0038DE18(0, D_001A7700, D_001A7100);
     func_0038DE18(1, D_001ADB00, D_001AD500);

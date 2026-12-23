@@ -31,13 +31,15 @@ __asm__(".extern D_001D6E90, 16");
 extern s32 D_001D6E90;
 extern s32 func_003BB7C0();
 extern s32 func_003BB7B8();
-s32 func_003BE010(s32 a, s32 b, s32 c) {
-    u32 w;
-    if (a == -1 || func_003BB7C0() == a) {
-        if (b == -1 || func_003BB7B8() == b) {
-            w = (u32)c >> 2;
-            if (!(D_00142BA0[w] & (1 << (c & 0x1F)))) {
-                D_001D6E90 = c;
+/* Queues a cutscene (probably) for a level change if the change matches and its seen bit is
+   still clear. A level of -1 matches any. Returns 1 when it was queued. */
+s32 func_003BE010(s32 from_level, s32 to_level, s32 cutscene) {
+    u32 word;
+    if (from_level == -1 || func_003BB7C0() == from_level) {
+        if (to_level == -1 || func_003BB7B8() == to_level) {
+            word = (u32)cutscene >> 2;
+            if (!(D_00142BA0[word] & (1 << (cutscene & 0x1F)))) {
+                D_001D6E90 = cutscene;
                 return 1;
             }
         }
@@ -70,6 +72,9 @@ s32 func_003BE010(s32 a, s32 b, s32 c) {
 extern s32 func_003BE010(s32, s32, s32);
 extern u8 D_001D558C;
 __asm__(".extern D_001D558C, 16");
+/* Looks for a one-off cutscene for the current level change. A few changes involving level 8 or
+   0x1C are queued with id 0, which only stops the search; otherwise arriving at level 8 queues
+   cutscene 0x11, and leaving it queues 0x12 when D_001D558C is set. */
 void func_003BE0C0(void) {
     if (func_003BE010(0x1C, 8, 0)) return;
     if (func_003BE010(8, 8, 0)) return;
@@ -92,6 +97,8 @@ void func_003A7618(s32);
 __asm__(".extern D_001D6E90, 16");
 __asm__(".extern D_001D5B94, 16");
 
+/* Runs the pending cutscene, if any (ids 17 and 18 are handled), then returns to game mode 6 and
+   clears the request. */
 void func_003BE168(void) {
     s32 v = D_001D6E90;
     if (v != 0) {
@@ -113,8 +120,9 @@ void func_003BE168(void) {
 
 /* localdecomp:start func_003BE1F8 */
 extern u8 D_001D8CF4;
-void func_003BE1F8(s32 a) {
-    D_001D8CF4 = a;
+/* Sets whether the transition screen's renderer also sends the fixed packets of func_003BE200. */
+void func_003BE1F8(s32 enabled) {
+    D_001D8CF4 = enabled;
 }
 /* localdecomp:end func_003BE1F8 */
 
@@ -124,6 +132,8 @@ extern u32 *D_001DA050;
 extern u8 D_001D02D0[];
 extern u8 D_001D7300[];
 extern s32 D_001D8D00;
+/* Appends three DMA reference tags to the display list, each sending a prebuilt block straight
+   to the GS path: 2 quadwords from D_001D8D00, 0x29 from D_001D02D0 and 3 from D_001D7300. */
 void func_003BE200(void) {
     D_001DA050[0] = 0x30000002;
     D_001DA050[1] = (u32)&D_001D8D00;
@@ -145,6 +155,7 @@ void func_003BE200(void) {
 
 /* localdecomp:start func_003BE300 */
 extern u8 D_001D8CD1;
+/* Returns the flag that is set once the background level load has completed. */
 u8 func_003BE300(void) {
     return D_001D8CD1;
 }
@@ -167,15 +178,17 @@ extern u32 D_001DA49C;
 extern u32 D_001DA4A0;
 __asm__(".extern D_001DA49C, 16");
 __asm__(".extern D_001DA4A0, 16");
-void func_003BE308(void (*cb)(u32)) {
-    u32 p;
+/* Calls a function on every moby in the main moby array, then on every moby of the current
+   scene. */
+void func_003BE308(void (*callback)(u32)) {
+    u32 moby;
     s32 i;
-    for (p = D_001DA49C; p != D_001DA4A0; p += 0x100) {
-        cb(p);
+    for (moby = D_001DA49C; moby != D_001DA4A0; moby += 0x100) {
+        callback(moby);
     }
     for (i = 0; i < D_00225700.n; i++) {
         if (D_00225700.slot[i] != 0) {
-            ((void (*)(void *))cb)(D_00225700.slot[i]);
+            ((void (*)(void *))callback)(D_00225700.slot[i]);
         }
     }
 }
@@ -198,6 +211,8 @@ extern void func_003BBA08(s32, s32);
 extern void func_0038A238(s32);
 extern s32 D_001DA2C0;
 __asm__(".extern D_001DA2C0, 16");
+/* Init callback of a timed screen: resets the level state and starts a 250-frame timer. Returns
+   1. */
 s32 func_003BE3B8(void) {
     func_003BBA08(0, 0);
     func_0038A238(5);
@@ -219,16 +234,19 @@ extern s32 func_0038CAD0_003BE3F0(s32 *);
 void func_003BDF60(s16, s32, s32, s32);
 extern u8 D_001DA2C0_003BE3F0_003BE3F0;
 
+/* Step callback of the timed screen: counts the timer down and fades in and out over 12 frames.
+   Returns 1 when the timer has run out. */
 s32 func_003BE3F0(void) {
-    s32 temp_s0;
+    s32 done;
 
-    temp_s0 = func_0038CAD0_003BE3F0(&D_001DA2C0_003BE3F0_003BE3F0) != 0;
+    done = func_0038CAD0_003BE3F0(&D_001DA2C0_003BE3F0_003BE3F0) != 0;
     func_003BDF60(D_0016C5A2_003BE3F0[0], 0xFA, 0xC, 0xC);
-    return temp_s0;
+    return done;
 }
 /* localdecomp:end func_003BE3F0 */
 
 /* localdecomp:start func_003BE440 */
+/* Does nothing. */
 s32 func_003BE440(void) {
 }
 /* localdecomp:end func_003BE440 */

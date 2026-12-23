@@ -9,30 +9,32 @@ extern void func_L05_003C9318(void *);
 extern void func_003C2880(void *);
 extern void func_L01_00404A10(void *, void *);
 
-void func_L05_003C87A8(u8 *a0) {
-    u8 *m;
-    vu0_v4 p;
+/* Update for the class 0x1C33 projectile: moves it by its velocity, checks for hits, emits a
+   trail and removes it when its lifetime runs out. It also queues its draw callback. */
+void func_L05_003C87A8(u8 *moby) {
+    u8 *pvars;
+    vu0_v4 previous_position;
 
-    a0[0x31] = 0;
-    *(u16 *)(a0 + 0x34) |= 1;
-    m = *(u8 **)(a0 + 0x68);
-    switch (a0[0x20]) {
+    moby[0x31] = 0;
+    *(u16 *)(moby + 0x34) |= 1;
+    pvars = *(u8 **)(moby + 0x68);
+    switch (moby[0x20]) {
     case 0:
-        a0[0x20] = 1;
+        moby[0x20] = 1;
     case 1:
-        *(vu0_q *)&p = *(vu0_q *)(a0 + 0x10);
-        vec_add_ba(a0 + 0x10, m, a0 + 0x10);
-        func_L05_003C8B78(a0, &p);
-        if (func_0038CAD0(m + 0x20)) {
-            a0[0x20] = 2;
+        *(vu0_q *)&previous_position = *(vu0_q *)(moby + 0x10);
+        vec_add_ba(moby + 0x10, pvars, moby + 0x10);
+        func_L05_003C8B78(moby, &previous_position);
+        if (func_0038CAD0(pvars + 0x20)) {
+            moby[0x20] = 2;
         }
-        func_L05_003C9318(a0 + 0x10);
+        func_L05_003C9318(moby + 0x10);
         break;
     case 2:
-        func_003C2880(a0);
+        func_003C2880(moby);
         return;
     }
-    func_L01_00404A10(func_L05_003C8CE8, a0);
+    func_L01_00404A10(func_L05_003C8CE8, moby);
 }
 /* localdecomp:end func_L05_003C87A8 */
 
@@ -59,50 +61,52 @@ extern f32 D_L05_001DECB0_003C8890[2];
 __asm__(".extern D_L05_001DECD0_003C8890, 8");
 extern s32 D_L05_001DECD0_003C8890[2];
 
-u8 *func_L05_003C8890(void *a0, void *a1, void *pos, void *dir, f32 scale)
+/* Spawns a class 0x1C33 projectile at a position with a velocity, owner, intended target and
+   damage amount, with muzzle particles. Returns the new moby, or 0. */
+u8 *func_L05_003C8890(void *owner, void *target, void *position, void *velocity, f32 damage)
 {
-    V_3C8890 v;
-    V_3C8890 d;
-    u8 *obj;
-    u8 *m;
-    f32 t;
+    V_3C8890 up;
+    V_3C8890 unit_velocity;
+    u8 *shot;
+    u8 *pvars;
+    f32 angle;
     s32 i;
 
-    func_003C5180(pos, &v, 1);
-    obj = func_003C24B0(0x1C33, 0x80);
-    if (obj != 0) {
-        m = *(u8 **)(obj + 0x68);
-        *(u16 *)(obj + 0x34) |= 0x100;
-        *(s32 *)(m + 0x20) = 0xFA;
-        obj[0x30] = 0xFF;
-        *(s16 *)(obj + 0x32) = 0xFF;
-        *(f32 *)(obj + 0x2C) = 0.003f;
-        obj[0x20] = 0;
-        *(u128_t *)(obj + 0x10) = *(u128_t *)pos;
-        *(u128_t *)m = *(u128_t *)dir;
-        *(void **)(m + 0x34) = a1;
-        func_L01_00443B88_003C8890(m + 0x10, 0.2f, 1.0f);
-        t = func_003824E0(-1000.0f, 1000.0f) * 0.017453292f * 0.020000001f;
-        func_0038CF68(m + 0x10, m + 0x10, func_0038D0B0(t));
-        *(f32 *)(m + 0x1C) = func_0038D098(t);
-        *(f32 *)(m + 0x2C) = scale;
-        *(s32 *)(m + 0x28) = 0;
-        *(s32 *)(m + 0x24) = 0;
-        func_0038CF68(&d, dir, 1.0f);
-        *(V_3C8890 *)(obj + 0xC0) = d;
-        func_0038CE90(obj + 0xD0, obj + 0xC0, &v);
-        func_0038CF68(obj + 0xD0, obj + 0xD0, 1.0f);
-        func_0038CE90(obj + 0xE0, obj + 0xD0, obj + 0xC0);
-        *(f32 *)(obj + 0xCC) = *(f32 *)(obj + 0xDC) = *(f32 *)(obj + 0xEC) = 0.0f;
-        *(void **)(m + 0x30) = a0;
+    func_003C5180(position, &up, 1);
+    shot = func_003C24B0(0x1C33, 0x80);
+    if (shot != 0) {
+        pvars = *(u8 **)(shot + 0x68);
+        *(u16 *)(shot + 0x34) |= 0x100;
+        *(s32 *)(pvars + 0x20) = 0xFA;
+        shot[0x30] = 0xFF;
+        *(s16 *)(shot + 0x32) = 0xFF;
+        *(f32 *)(shot + 0x2C) = 0.003f;
+        shot[0x20] = 0;
+        *(u128_t *)(shot + 0x10) = *(u128_t *)position;
+        *(u128_t *)pvars = *(u128_t *)velocity;
+        *(void **)(pvars + 0x34) = target;
+        func_L01_00443B88_003C8890(pvars + 0x10, 0.2f, 1.0f);
+        angle = func_003824E0(-1000.0f, 1000.0f) * 0.017453292f * 0.020000001f;
+        func_0038CF68(pvars + 0x10, pvars + 0x10, func_0038D0B0(angle));
+        *(f32 *)(pvars + 0x1C) = func_0038D098(angle);
+        *(f32 *)(pvars + 0x2C) = damage;
+        *(s32 *)(pvars + 0x28) = 0;
+        *(s32 *)(pvars + 0x24) = 0;
+        func_0038CF68(&unit_velocity, velocity, 1.0f);
+        *(V_3C8890 *)(shot + 0xC0) = unit_velocity;
+        func_0038CE90(shot + 0xD0, shot + 0xC0, &up);
+        func_0038CF68(shot + 0xD0, shot + 0xD0, 1.0f);
+        func_0038CE90(shot + 0xE0, shot + 0xD0, shot + 0xC0);
+        *(f32 *)(shot + 0xCC) = *(f32 *)(shot + 0xDC) = *(f32 *)(shot + 0xEC) = 0.0f;
+        *(void **)(pvars + 0x30) = owner;
         for (i = 0; i < 4; i++) {
-            func_L01_0046B458_003C8890(pos, 0xC, D_L05_001DEC90_003C8890[i], D_L05_001DECB0_003C8890[i], D_L05_001DEC70_003C8890[i], 2, 1, &D_001D66B0, 0.0f, 1);
+            func_L01_0046B458_003C8890(position, 0xC, D_L05_001DEC90_003C8890[i], D_L05_001DECB0_003C8890[i], D_L05_001DEC70_003C8890[i], 2, 1, &D_001D66B0, 0.0f, 1);
         }
         for (; i < 7; i++) {
-            func_L01_00470C78_003C8890(pos, 0x11, D_L05_001DEC90_003C8890[i], D_L05_001DECB0_003C8890[i], D_L05_001DEC70_003C8890[i], 2, 2, &D_001D66B0, 0, D_L05_001DECD0_003C8890[i - 4], 6, 1);
+            func_L01_00470C78_003C8890(position, 0x11, D_L05_001DEC90_003C8890[i], D_L05_001DECB0_003C8890[i], D_L05_001DEC70_003C8890[i], 2, 2, &D_001D66B0, 0, D_L05_001DECD0_003C8890[i - 4], 6, 1);
         }
     }
-    return obj;
+    return shot;
 }
 /* localdecomp:end func_L05_003C8890 */
 
@@ -116,37 +120,40 @@ extern s32 func_003A52A0(s32, s32, void *);
 extern u8 *D_L05_001EA6D8_003C8B78[];
 extern s32 D_001D545C;
 
-void func_L05_003C8B78(u8 *a0, void *p) {
-    u8 *m;
-    u8 *t;
-    s32 r;
-    u8 *pos;
+/* Checks the projectile's path since the previous position. On a hit it damages a valid moby
+   (flag 0x4000, not the owner, and of another class unless it is the intended target), otherwise
+   plays a sound, and switches the projectile to its removal state. */
+void func_L05_003C8B78(u8 *moby, void *previous_position) {
+    u8 *pvars;
+    u8 *hit_moby;
+    s32 hit;
+    u8 *position;
 
-    pos = a0 + 0x10;
-    m = *(u8 **)(a0 + 0x68);
+    position = moby + 0x10;
+    pvars = *(u8 **)(moby + 0x68);
     func_L01_004CB320();
-    r = func_003D3CB0(p, pos, 0, a0, 0);
-    if (r != 0) {
-        t = D_L05_001EA6D8_003C8B78[0];
-        if (t != 0 && *(s16 *)(t + 0xAA) == 0x186D && t[0x20] != 2 && t[0x20] != 5) {
-            t[0x20] = 4;
+    hit = func_003D3CB0(previous_position, position, 0, moby, 0);
+    if (hit != 0) {
+        hit_moby = D_L05_001EA6D8_003C8B78[0];
+        if (hit_moby != 0 && *(s16 *)(hit_moby + 0xAA) == 0x186D && hit_moby[0x20] != 2 && hit_moby[0x20] != 5) {
+            hit_moby[0x20] = 4;
         }
     }
     func_L01_004CB358();
-    if (r != 0) {
-        func_L01_003CD248_003C8B78(a0 + 0x10, 10, 3, 0, a0);
-        t = D_L05_001EA6D8_003C8B78[0];
-        if (t != 0 && t != *(u8 **)(m + 0x30) && (*(u16 *)(t + 0x34) & 0x4000) &&
-            (*(s16 *)(t + 0xAA) != *(s16 *)(*(u8 **)(m + 0x30) + 0xAA) || t == *(u8 **)(m + 0x34))) {
+    if (hit != 0) {
+        func_L01_003CD248_003C8B78(moby + 0x10, 10, 3, 0, moby);
+        hit_moby = D_L05_001EA6D8_003C8B78[0];
+        if (hit_moby != 0 && hit_moby != *(u8 **)(pvars + 0x30) && (*(u16 *)(hit_moby + 0x34) & 0x4000) &&
+            (*(s16 *)(hit_moby + 0xAA) != *(s16 *)(*(u8 **)(pvars + 0x30) + 0xAA) || hit_moby == *(u8 **)(pvars + 0x34))) {
             if (D_001D545C != 0x14) {
-                func_L01_00446BC8(t, a0, 0x10001, a0 + 0x10, *(f32 *)(m + 0x2C));
+                func_L01_00446BC8(hit_moby, moby, 0x10001, moby + 0x10, *(f32 *)(pvars + 0x2C));
             } else {
-                func_L01_00446BC8(t, a0, 1, a0 + 0x10, *(f32 *)(m + 0x2C));
+                func_L01_00446BC8(hit_moby, moby, 1, moby + 0x10, *(f32 *)(pvars + 0x2C));
             }
         } else {
-            func_003A52A0(0, 0, a0);
+            func_003A52A0(0, 0, moby);
         }
-        a0[0x20] = 2;
+        moby[0x20] = 2;
     }
 }
 /* localdecomp:end func_L05_003C8B78 */
@@ -164,18 +171,20 @@ extern s32 D_L05_001DED00[2];
 __asm__(".extern D_L05_001DED10, 8");
 extern s32 D_L05_001DED10[2];
 
-void func_L05_003C8CE8(u8 *a0) {
-    u8 *pv = *(u8 **)(a0 + 0x68);
-    f32 t;
+/* Draw callback for the class 0x1C33 projectile: scrolls its texture offset, advances an angle
+   by the speed and draws two billboards. */
+void func_L05_003C8CE8(u8 *moby) {
+    u8 *pvars = *(u8 **)(moby + 0x68);
+    f32 scroll;
     s32 i;
-    t = *(f32 *)(pv + 0x24) - 0.1f;
-    *(f32 *)(pv + 0x24) = t;
-    if (t <= -8.0f) {
-        *(f32 *)(pv + 0x24) = t + 8.0f;
+    scroll = *(f32 *)(pvars + 0x24) - 0.1f;
+    *(f32 *)(pvars + 0x24) = scroll;
+    if (scroll <= -8.0f) {
+        *(f32 *)(pvars + 0x24) = scroll + 8.0f;
     }
-    *(f32 *)(pv + 0x28) = *(f32 *)(pv + 0x28) + func_0038CEA8(pv);
+    *(f32 *)(pvars + 0x28) = *(f32 *)(pvars + 0x28) + func_0038CEA8(pvars);
     for (i = 0; i < 2; i++) {
-        func_003D9508(a0 + 0x10, D_L05_001DED00[i], D_L05_001DECF0[i], D_L05_001DED10[i], D_L05_001DECE0[i], 0.0f, func_00382538());
+        func_003D9508(moby + 0x10, D_L05_001DED00[i], D_L05_001DECF0[i], D_L05_001DED10[i], D_L05_001DECE0[i], 0.0f, func_00382538());
     }
 }
 /* localdecomp:end func_L05_003C8CE8 */

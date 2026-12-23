@@ -1,42 +1,45 @@
 #include "common.h"
 
 /* localdecomp:start func_L06_0045B290 */
-f32 func_L06_0045B290(u8 *p, s32 a, s32 b, f32 x, f32 y) {
-    f32 r;
+/* Returns the signed distance along the path from from_offset in from_segment to to_offset in
+   to_segment, negative when the destination is behind. Each point's w (at +0x1C for point 0)
+   holds the length of its segment. */
+f32 func_L06_0045B290(u8 *path, s32 from_segment, s32 to_segment, f32 from_offset, f32 to_offset) {
+    f32 distance;
     s32 i;
 
-    if (a == b) {
-        return y - x;
+    if (from_segment == to_segment) {
+        return to_offset - from_offset;
     }
-    r = 0.0f;
-    if (a < b) {
-        u8 *e = p + a * 16;
-        r = *(f32 *)(e + 0x1C) - x;
-        i = a + 1;
-        if (i < b) {
-            a = b - i;
+    distance = 0.0f;
+    if (from_segment < to_segment) {
+        u8 *e = path + from_segment * 16;
+        distance = *(f32 *)(e + 0x1C) - from_offset;
+        i = from_segment + 1;
+        if (i < to_segment) {
+            from_segment = to_segment - i;
             do {
-                r += *(f32 *)(p + i * 16 + 0x1C);
+                distance += *(f32 *)(path + i * 16 + 0x1C);
                 i++;
-                a--;
-            } while (a != 0);
+                from_segment--;
+            } while (from_segment != 0);
         }
-        r = r + y;
+        distance = distance + to_offset;
     } else {
-        a--;
-        r = r - x;
-        if (b < a) {
+        from_segment--;
+        distance = distance - from_offset;
+        if (to_segment < from_segment) {
             do {
-                r = r - *(f32 *)(p + a * 16 + 0x1C);
-                a--;
-            } while (b < a);
+                distance = distance - *(f32 *)(path + from_segment * 16 + 0x1C);
+                from_segment--;
+            } while (to_segment < from_segment);
         }
         {
-            u8 *e = p + b * 16;
-            r = r - (*(f32 *)(e + 0x1C) - y);
+            u8 *e = path + to_segment * 16;
+            distance = distance - (*(f32 *)(e + 0x1C) - to_offset);
         }
     }
-    return r;
+    return distance;
 }
 /* localdecomp:end func_L06_0045B290 */
 

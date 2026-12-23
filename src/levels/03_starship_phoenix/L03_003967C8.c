@@ -58,20 +58,23 @@ typedef struct { u8 pad0[0x30]; u8 b30[0x40]; u8 b70[0x30]; vu0_q vA0; vu0_q vB0
 extern void func_L01_004450F0(void *, s32, s32);
 extern void func_003C4DA8(void *, void *, void *, void *);
 extern void func_L03_0043C610(void *, void *, s32);
-void func_L03_003967C8(void *arg) {
-    A_003967C8 *a = arg;
-    P_003967C8 *p = *(P_003967C8 **)((u8 *)arg + 0x68);
-    vu0_v4 v;
-    if (*(u8 *)((u8 *)arg + 0x20) == 0) {
-        p->vA0 = a->v10;
-        p->vB0 = a->vF0;
-        func_L01_004450F0(arg, 1, -1);
+/* Keeps data in pvars in step with a moving, turning moby: passes its movement and old and new
+   rotation to func_003C4DA8 and func_L03_0043C610, then remembers the current position and
+   rotation. */
+void func_L03_003967C8(void *moby_arg) {
+    A_003967C8 *moby = moby_arg;
+    P_003967C8 *pvars = *(P_003967C8 **)((u8 *)moby_arg + 0x68);
+    vu0_v4 movement;
+    if (*(u8 *)((u8 *)moby_arg + 0x20) == 0) {
+        pvars->vA0 = moby->v10;
+        pvars->vB0 = moby->vF0;
+        func_L01_004450F0(moby_arg, 1, -1);
     }
-    vec_sub_ba(&v, &a->v10, &p->vA0);
-    func_003C4DA8(p->b30, &v, &p->vB0, &a->vF0);
-    func_L03_0043C610(arg, p->b70, p->fC0);
-    p->vA0 = a->v10;
-    p->vB0 = a->vF0;
+    vec_sub_ba(&movement, &moby->v10, &pvars->vA0);
+    func_003C4DA8(pvars->b30, &movement, &pvars->vB0, &moby->vF0);
+    func_L03_0043C610(moby_arg, pvars->b70, pvars->fC0);
+    pvars->vA0 = moby->v10;
+    pvars->vB0 = moby->vF0;
 }
 /* localdecomp:end func_L03_003967C8 */
 
@@ -100,152 +103,155 @@ extern void func_003C3A10(void *, s32, s32, s32);
 extern void func_L01_0045A9F0(void *);
 extern s32 func_0038CB00(void *);
 
-void func_L03_00396860(Obj_003951E8 *o) {
-    St_003951E8 *s;
-    Path_003951E8 *path;
-    Path_003951E8 *path2;
-    s32 flags;
-    Obj_003951E8 *other;
-    s32 dir;
-    f32 ang;
-    f32 d;
+/* Update of a patrolling character that carries a second moby: walks its path, turns back to
+   keep clear of a watched moby, keeps order with another patroller, and pauses when something is
+   in its way. */
+void func_L03_00396860(Obj_003951E8 *moby) {
+    St_003951E8 *pvars;
+    Path_003951E8 *node_path;
+    Path_003951E8 *walk_path;
+    s32 walk_flags;
+    Obj_003951E8 *other_walker;
+    s32 wanted_direction;
+    f32 yaw;
+    f32 distance;
 
-    if (o->b20 == 0) {
-        func_L03_00396E00(o);
+    if (moby->b20 == 0) {
+        func_L03_00396E00(moby);
     }
-    if (o != 0 && o->b20 != 0xFE && o->b20 != 0xFD) {
-        s = o->st;
+    if (moby != 0 && moby->b20 != 0xFE && moby->b20 != 0xFD) {
+        pvars = moby->st;
         if (D_L03_001D6694_003951E8 == 2) {
-            o->b31 = 0;
-            o->h34 = o->h34 | 1;
-            ((Obj_003951E8 *)D_L03_001DF99C)[s->f140].h34 = ((Obj_003951E8 *)D_L03_001DF99C)[s->f140].h34 | 1;
-            ((Obj_003951E8 *)D_L03_001DF99C)[s->f140].b31 = 0;
+            moby->b31 = 0;
+            moby->h34 = moby->h34 | 1;
+            ((Obj_003951E8 *)D_L03_001DF99C)[pvars->f140].h34 = ((Obj_003951E8 *)D_L03_001DF99C)[pvars->f140].h34 | 1;
+            ((Obj_003951E8 *)D_L03_001DF99C)[pvars->f140].b31 = 0;
             return;
         }
         if (func_L01_004BA800() == 0) {
-            o->b31 = 1;
-            o->h34 = o->h34 & 0xFFFE;
-            ((Obj_003951E8 *)D_L03_001DF99C)[s->f140].h34 = ((Obj_003951E8 *)D_L03_001DF99C)[s->f140].h34 & 0xFFFE;
-            ((Obj_003951E8 *)D_L03_001DF99C)[s->f140].b31 = 1;
+            moby->b31 = 1;
+            moby->h34 = moby->h34 & 0xFFFE;
+            ((Obj_003951E8 *)D_L03_001DF99C)[pvars->f140].h34 = ((Obj_003951E8 *)D_L03_001DF99C)[pvars->f140].h34 & 0xFFFE;
+            ((Obj_003951E8 *)D_L03_001DF99C)[pvars->f140].b31 = 1;
         }
-        if (o->h34 & 2) {
+        if (moby->h34 & 2) {
             return;
         }
-        func_L03_00396FF0(o);
-        switch (o->b20) {
+        func_L03_00396FF0(moby);
+        switch (moby->b20) {
         case 1:
             break;
         case 2:
-            flags = func_L01_0045A748(o, &s->v120);
-            func_L03_00397260(o);
-            if (s->fB4 != 0) {
-                if (s->f148 != -1 && s->fB4 == ((Obj_003951E8 *)D_L03_001DF99C) + s->f148) {
+            walk_flags = func_L01_0045A748(moby, &pvars->v120);
+            func_L03_00397260(moby);
+            if (pvars->fB4 != 0) {
+                if (pvars->f148 != -1 && pvars->fB4 == ((Obj_003951E8 *)D_L03_001DF99C) + pvars->f148) {
                     goto walk;
                 }
-                if (s->f158 != -1 && s->fB4 == ((Obj_003951E8 *)D_L03_001DF99C) + s->f158) {
+                if (pvars->f158 != -1 && pvars->fB4 == ((Obj_003951E8 *)D_L03_001DF99C) + pvars->f158) {
                     goto walk;
                 }
                 if (func_L01_00446720() == 0) {
-                    s->f174 = s->fB4;
-                    func_L03_00397138(o, 6, 0, 10);
-                    func_L01_004450F0(o, 5, -1);
+                    pvars->f174 = pvars->fB4;
+                    func_L03_00397138(moby, 6, 0, 10);
+                    func_L01_004450F0(moby, 5, -1);
                     return;
                 }
             }
         walk:
-            if (flags & 0x80) {
-                path2 = (Path_003951E8 *)D_L03_0021D8C0[s->f14C];
-                s->h15C = s->h15C + s->h15E;
-                if (s->h15C >= path2->n) {
-                    s->h15C = path2->n - 2;
-                    s->h15E = -1;
+            if (walk_flags & 0x80) {
+                walk_path = (Path_003951E8 *)D_L03_0021D8C0[pvars->f14C];
+                pvars->h15C = pvars->h15C + pvars->h15E;
+                if (pvars->h15C >= walk_path->n) {
+                    pvars->h15C = walk_path->n - 2;
+                    pvars->h15E = -1;
                 }
-                if (s->h15C < 0) {
-                    s->h15C = 1;
-                    s->h15E = 1;
+                if (pvars->h15C < 0) {
+                    pvars->h15C = 1;
+                    pvars->h15E = 1;
                 }
-                s->v120 = *(&path2->pt[0] + s->h15C);
-                s->v130 = o->v0C0;
-                if (func_L03_003971B0(o) < 0.0f) {
-                    func_L01_004450F0(o, 3, -1);
+                pvars->v120 = *(&walk_path->pt[0] + pvars->h15C);
+                pvars->v130 = moby->v0C0;
+                if (func_L03_003971B0(moby) < 0.0f) {
+                    func_L01_004450F0(moby, 3, -1);
                     return;
                 }
             }
             break;
         case 5:
-            d = func_L01_0040E570(&s->f174->x, &o->x);
-            if (!(16.0f < d)) {
-                if (func_L03_00397260(o) == 0) {
+            distance = func_L01_0040E570(&pvars->f174->x, &moby->x);
+            if (!(16.0f < distance)) {
+                if (func_L03_00397260(moby) == 0) {
                     break;
                 }
             }
-            func_L03_00397138(o, 2, 0, 8);
-            func_L01_004450F0(o, 2, -1);
+            func_L03_00397138(moby, 2, 0, 8);
+            func_L01_004450F0(moby, 2, -1);
             return;
         case 3:
-            if (o->b42 == 2) {
-                ang = func_0038D160(s->v120.x - o->x, s->v120.y - o->y);
-                func_L01_0045AA10(o, ang);
-                d = func_0038DBA0(ang, o->fF8);
-                if (d < 0.08726646f) {
-                    if (o->b43 != 0) {
-                        func_003C3A10(o, 0, 0, 7);
+            if (moby->b42 == 2) {
+                yaw = func_0038D160(pvars->v120.x - moby->x, pvars->v120.y - moby->y);
+                func_L01_0045AA10(moby, yaw);
+                distance = func_0038DBA0(yaw, moby->fF8);
+                if (distance < 0.08726646f) {
+                    if (moby->b43 != 0) {
+                        func_003C3A10(moby, 0, 0, 7);
                     }
                 }
             } else {
-                func_L01_0045A9F0(o);
+                func_L01_0045A9F0(moby);
             }
-            if (func_L03_003971B0(o) >= 0.0f) {
-                if (s->b179 ? s->h15E == 1 : s->h15E == -1) {
+            if (func_L03_003971B0(moby) >= 0.0f) {
+                if (pvars->b179 ? pvars->h15E == 1 : pvars->h15E == -1) {
                     goto fin3;
                 }
-                s->h17A = 42;
-                func_L01_004450F0(o, 4, -1);
+                pvars->h17A = 42;
+                func_L01_004450F0(moby, 4, -1);
                 return;
             }
-            other = ((Obj_003951E8 *)D_L03_001DF99C) + s->f148;
-            if (other->b20 != 3) {
+            other_walker = ((Obj_003951E8 *)D_L03_001DF99C) + pvars->f148;
+            if (other_walker->b20 != 3) {
                 return;
             }
-            dir = s->h15C < other->st->h15C ? 1 : -1;
-            if (dir != s->h15E) {
-                path = (Path_003951E8 *)D_L03_0021D8C0[s->f14C];
-                s->h15E = dir;
-                s->h15C = s->h15C + dir;
-                if (s->h15C >= path->n) {
-                    s->h15C = path->n - 2;
-                    s->h15E = -1;
+            wanted_direction = pvars->h15C < other_walker->st->h15C ? 1 : -1;
+            if (wanted_direction != pvars->h15E) {
+                node_path = (Path_003951E8 *)D_L03_0021D8C0[pvars->f14C];
+                pvars->h15E = wanted_direction;
+                pvars->h15C = pvars->h15C + wanted_direction;
+                if (pvars->h15C >= node_path->n) {
+                    pvars->h15C = node_path->n - 2;
+                    pvars->h15E = -1;
                 }
-                if (s->h15C < 0) {
-                    s->h15C = 1;
-                    s->h15E = 1;
+                if (pvars->h15C < 0) {
+                    pvars->h15C = 1;
+                    pvars->h15E = 1;
                 }
-                s->v120 = *(&path->pt[0] + s->h15C);
+                pvars->v120 = *(&node_path->pt[0] + pvars->h15C);
             }
         fin3:
-            if (o->b43 != 2) {
-                func_003C3A10(o, 2, 0, 7);
+            if (moby->b43 != 2) {
+                func_003C3A10(moby, 2, 0, 7);
             }
-            func_L01_004450F0(o, 2, -1);
+            func_L01_004450F0(moby, 2, -1);
             return;
         case 4:
-            if (o->b42 == 2) {
-                ang = func_0038D160(s->v120.x - o->x, s->v120.y - o->y);
-                func_L01_0045AA10(o, ang);
-                d = func_0038DBA0(ang, o->fF8);
-                if (d < 0.08726646f) {
-                    if (o->b43 != 0) {
-                        func_003C3A10(o, 0, 0, 7);
+            if (moby->b42 == 2) {
+                yaw = func_0038D160(pvars->v120.x - moby->x, pvars->v120.y - moby->y);
+                func_L01_0045AA10(moby, yaw);
+                distance = func_0038DBA0(yaw, moby->fF8);
+                if (distance < 0.08726646f) {
+                    if (moby->b43 != 0) {
+                        func_003C3A10(moby, 0, 0, 7);
                     }
                 }
             } else {
-                func_L01_0045A9F0(o);
+                func_L01_0045A9F0(moby);
             }
-            if (func_0038CB00(&s->h17A) != 0) {
-                if (o->b43 != 2) {
-                    func_003C3A10(o, 2, 0, 7);
+            if (func_0038CB00(&pvars->h17A) != 0) {
+                if (moby->b43 != 2) {
+                    func_003C3A10(moby, 2, 0, 7);
                 }
-                func_L01_004450F0(o, 2, -1);
+                func_L01_004450F0(moby, 2, -1);
             }
             break;
         }
@@ -267,53 +273,55 @@ extern f32 func_003C3D30(void *, s32, s32, f32);
 extern void func_L03_00397138(void *, s32, s32, s32);
 extern void func_L01_004450F0(void *, s32, s32);
 
-void func_L03_00396E00(u8 *self) {
-    u8 *s = *(u8 **)(self + 0x68);
-    u8 *e;
-    s32 id;
+/* First-frame setup of the patroller: removes it and its passenger when D_001426E8 selects the
+   other variant, otherwise puts it on the first node of its path with walking parameters. */
+void func_L03_00396E00(u8 *moby) {
+    u8 *pvars = *(u8 **)(moby + 0x68);
+    u8 *path;
+    s32 path_index;
 
     if (D_001426E8[0] == 0) {
-        if (s[0x17C] == 1) {
-            func_003C2880(self);
-            func_003C2880(D_L03_001DF99C + (*(s32 *)(s + 0x140) << 8));
+        if (pvars[0x17C] == 1) {
+            func_003C2880(moby);
+            func_003C2880(D_L03_001DF99C + (*(s32 *)(pvars + 0x140) << 8));
             return;
         }
     } else {
-        if (s[0x17C] == 2) {
-            func_003C2880(self);
-            func_003C2880(D_L03_001DF99C + (*(s32 *)(s + 0x140) << 8));
+        if (pvars[0x17C] == 2) {
+            func_003C2880(moby);
+            func_003C2880(D_L03_001DF99C + (*(s32 *)(pvars + 0x140) << 8));
             return;
         }
     }
-    id = *(s32 *)(s + 0x14C);
-    if (id != -1) {
-        e = D_L03_0021D8C0[id];
-        if (*(s32 *)e >= 2) {
-            *(s32 *)(s + 0x170) = 0;
-            *(s16 *)(s + 0x15E) = 1;
-            *(s16 *)(s + 0x15C) = 1;
-            *(s128 *)(self + 0x10) = *(s128 *)(e + 0x10);
-            *(f32 *)(self + 0x18) = func_003C3D30(self + 0x10, 0, 0, 0.5f);
-            *(s128 *)(s + 0x120) = *(s128 *)(e + 0x10 + (*(s16 *)(s + 0x15C) << 4));
-            *(f32 *)(s + 0x30) = 0.6f;
-            *(f32 *)(s + 0x38) = 1.0f;
-            *(f32 *)(s + 0x34) = 0.4f;
-            *(f32 *)(s + 0x3C) = 1.0f;
-            *(f32 *)(s + 0x50) = 0.0050265486f;
-            *(f32 *)(s + 0x40) = 1.4835298f;
-            *(f32 *)(s + 0x60) = 0.34906584f;
-            *(f32 *)(s + 0x5C) = 0.00392f;
-            *(f32 *)(s + 0x64) = 0.01f;
-            *(f32 *)(s + 0x58) = 0.050000004f;
-            *(f32 *)(s + 0x4C) = 0.25132743f;
-            *(f32 *)(s + 0x54) = 0.0050265486f;
-            func_L03_00397138(self, 2, 0, 0);
-            func_L01_004450F0(self, 2, -1);
+    path_index = *(s32 *)(pvars + 0x14C);
+    if (path_index != -1) {
+        path = D_L03_0021D8C0[path_index];
+        if (*(s32 *)path >= 2) {
+            *(s32 *)(pvars + 0x170) = 0;
+            *(s16 *)(pvars + 0x15E) = 1;
+            *(s16 *)(pvars + 0x15C) = 1;
+            *(s128 *)(moby + 0x10) = *(s128 *)(path + 0x10);
+            *(f32 *)(moby + 0x18) = func_003C3D30(moby + 0x10, 0, 0, 0.5f);
+            *(s128 *)(pvars + 0x120) = *(s128 *)(path + 0x10 + (*(s16 *)(pvars + 0x15C) << 4));
+            *(f32 *)(pvars + 0x30) = 0.6f;
+            *(f32 *)(pvars + 0x38) = 1.0f;
+            *(f32 *)(pvars + 0x34) = 0.4f;
+            *(f32 *)(pvars + 0x3C) = 1.0f;
+            *(f32 *)(pvars + 0x50) = 0.0050265486f;
+            *(f32 *)(pvars + 0x40) = 1.4835298f;
+            *(f32 *)(pvars + 0x60) = 0.34906584f;
+            *(f32 *)(pvars + 0x5C) = 0.00392f;
+            *(f32 *)(pvars + 0x64) = 0.01f;
+            *(f32 *)(pvars + 0x58) = 0.050000004f;
+            *(f32 *)(pvars + 0x4C) = 0.25132743f;
+            *(f32 *)(pvars + 0x54) = 0.0050265486f;
+            func_L03_00397138(moby, 2, 0, 0);
+            func_L01_004450F0(moby, 2, -1);
         } else {
-            func_L01_004450F0(self, 1, -1);
+            func_L01_004450F0(moby, 1, -1);
         }
     } else {
-        func_L01_004450F0(self, 1, -1);
+        func_L01_004450F0(moby, 1, -1);
     }
 }
 /* localdecomp:end func_L03_00396E00 */
@@ -330,24 +338,26 @@ extern void func_003C2F58(void *, s32, void *);
 extern void func_L01_00448890(void *, void *, s32, f32, f32, f32, f32);
 extern f32 func_L01_0040E548(void *, void *);
 extern void func_L01_004472C0(void *);
-void func_L03_00396FF0(void *arg) {
-    A_00396FF0 *a = arg;
-    S_00396FF0 *p = a->p;
-    func_003C2F58(a, 0, D_L03_001DF99C_00396FF0[p->idx].b + 0x10);
-    func_L01_00448890(D_L03_001DF99C_00396FF0[p->idx].b + 0xF8, (u8 *)p + 0x144, 0, a->f, 0.0025132743f, 0.0025132743f, 0.12566371f);
-    if (a->on) {
-        if (func_L01_0040E548(D_L03_001E24C0, a->pos) < 576.0f) {
-            func_L01_004472C0(a);
-            ((u8 *)a)[0x6F] = 0x16;
+/* Keeps the passenger moby attached to the patroller's point 0 and turned with it, and
+   ground-probes both when they are near the camera. */
+void func_L03_00396FF0(void *moby_arg) {
+    A_00396FF0 *moby = moby_arg;
+    S_00396FF0 *pvars = moby->p;
+    func_003C2F58(moby, 0, D_L03_001DF99C_00396FF0[pvars->idx].b + 0x10);
+    func_L01_00448890(D_L03_001DF99C_00396FF0[pvars->idx].b + 0xF8, (u8 *)pvars + 0x144, 0, moby->f, 0.0025132743f, 0.0025132743f, 0.12566371f);
+    if (moby->on) {
+        if (func_L01_0040E548(D_L03_001E24C0, moby->pos) < 576.0f) {
+            func_L01_004472C0(moby);
+            ((u8 *)moby)[0x6F] = 0x16;
         }
     }
     {
-        E_00396FF0 *e;
-        if (D_L03_001DF99C_00396FF0[p->idx].b[0x31]) {
-            e = D_L03_001DF99C_00396FF0 + p->idx;
-            if (func_L01_0040E548(D_L03_001E24C0, e->b + 0x10) < 576.0f) {
-                func_L01_004472C0(D_001DF99C_sda[p->idx].b);
-                D_L03_001DF99C_00396FF0[p->idx].b[0x6F] = 0x16;
+        E_00396FF0 *passenger;
+        if (D_L03_001DF99C_00396FF0[pvars->idx].b[0x31]) {
+            passenger = D_L03_001DF99C_00396FF0 + pvars->idx;
+            if (func_L01_0040E548(D_L03_001E24C0, passenger->b + 0x10) < 576.0f) {
+                func_L01_004472C0(D_001DF99C_sda[pvars->idx].b);
+                D_L03_001DF99C_00396FF0[pvars->idx].b[0x6F] = 0x16;
             }
         }
     }
@@ -359,13 +369,15 @@ typedef struct { u8 pad0[0x140]; s32 idx; } S_00397138;
 typedef struct { u8 pad0[0x43]; u8 st; u8 pad1[0x24]; S_00397138 *p; } A_00397138;
 extern u8 *D_L03_001DF99C;
 extern void func_003C3A10(void *, s32, s32, s32);
-void func_L03_00397138(void *a, s32 b, s32 c, s32 d) {
-    A_00397138 *o = a;
-    S_00397138 *s;
-    if (o->st != b) {
-        s = o->p;
-        func_003C3A10(a, b, c, d);
-        func_003C3A10(D_L03_001DF99C + (s->idx << 8), b, c, d);
+/* Changes the animation of both the patroller and its passenger, unless the patroller already
+   plays it. */
+void func_L03_00397138(void *moby, s32 anim, s32 start_frame, s32 blend) {
+    A_00397138 *walker = moby;
+    S_00397138 *pvars;
+    if (walker->st != anim) {
+        pvars = walker->p;
+        func_003C3A10(moby, anim, start_frame, blend);
+        func_003C3A10(D_L03_001DF99C + (pvars->idx << 8), anim, start_frame, blend);
     }
 }
 /* localdecomp:end func_L03_00397138 */
@@ -376,20 +388,22 @@ typedef struct { u8 pad0[0x10]; vu0_v4 v10; u8 pad20[0x48]; u8 *p68; } A_003971B
 typedef struct { u8 pad0[0x10]; vu0_v4 v10; } E_003971B0;
 typedef struct { u8 pad0[0x120]; vu0_v4 v120; vu0_v4 v130; u8 pad140[8]; s32 i148; u8 pad14C[0x12]; s16 h15E; u8 pad160[0x19]; u8 b179; } P_003971B0;
 extern f32 func_0038CE68(void *, void *);
-f32 func_L03_003971B0(void *arg) {
-    A_003971B0 *a = arg;
-    P_003971B0 *p = (P_003971B0 *)a->p68;
-    vu0_v4 v;
-    vu0_v4 w;
-    E_003971B0 *e;
-    if (p->i148 != -1) {
-        e = (E_003971B0 *)D_001DF99C_sda[p->i148].b;
-        vec_sub_ba(&v, &e->v10, &a->v10);
-        if (p->b179 != 0 ? p->h15E == 1 : p->h15E == -1) {
-            vec_sub_ab(&w, &p->v120, &a->v10);
-            return func_0038CE68(&v, &w);
+/* Returns a value that is positive when the other patroller (pvars+0x148) is ahead in the
+   walking direction, and 0 when there is none. */
+f32 func_L03_003971B0(void *moby_arg) {
+    A_003971B0 *moby = moby_arg;
+    P_003971B0 *pvars = (P_003971B0 *)moby->p68;
+    vu0_v4 to_other;
+    vu0_v4 to_goal;
+    E_003971B0 *other;
+    if (pvars->i148 != -1) {
+        other = (E_003971B0 *)D_001DF99C_sda[pvars->i148].b;
+        vec_sub_ba(&to_other, &other->v10, &moby->v10);
+        if (pvars->b179 != 0 ? pvars->h15E == 1 : pvars->h15E == -1) {
+            vec_sub_ab(&to_goal, &pvars->v120, &moby->v10);
+            return func_0038CE68(&to_other, &to_goal);
         }
-        return func_0038CE68(&v, &p->v130) + 0.1f;
+        return func_0038CE68(&to_other, &pvars->v130) + 0.1f;
     }
     return 0.0f;
 }
@@ -418,28 +432,30 @@ extern u8 *D_L03_001DF99C;
 extern f32 func_L03_00397390(void *);
 extern void func_L03_003975A8(void *, int, int);
 
-int func_L03_00397260(void *a) {
-    O_00397260 *o = a;
-    S_00397260 *s = o->p68;
-    u128_t *t = D_L03_0021D8C0[s->i14C];
-    int d, c;
-    f32 f;
-    if (s->i150 != -1) {
-        c = s->s15C;
-        d = c - s->s15E;
-        if (c >= s->i150) {
-            if (s->i154 >= c) {
-                f = func_L03_00397390(a);
-                if (f != 0.0f) {
-                    if (f > 0.0f) {
-                        s->s15E = -1;
-                        s->s15C = d < s->s15C ? d : s->s15C;
-                    } else if (f < 0.0f) {
-                        s->s15E = 1;
-                        s->s15C = s->s15C < d ? d : s->s15C;
+/* If the watched moby is on the patroller's stretch of path, turns the walk direction away from
+   it, tells the other patroller and returns 1. */
+int func_L03_00397260(void *moby) {
+    O_00397260 *walker = moby;
+    S_00397260 *pvars = walker->p68;
+    u128_t *path = D_L03_0021D8C0[pvars->i14C];
+    int previous_node, node;
+    f32 side;
+    if (pvars->i150 != -1) {
+        node = pvars->s15C;
+        previous_node = node - pvars->s15E;
+        if (node >= pvars->i150) {
+            if (pvars->i154 >= node) {
+                side = func_L03_00397390(moby);
+                if (side != 0.0f) {
+                    if (side > 0.0f) {
+                        pvars->s15E = -1;
+                        pvars->s15C = previous_node < pvars->s15C ? previous_node : pvars->s15C;
+                    } else if (side < 0.0f) {
+                        pvars->s15E = 1;
+                        pvars->s15C = pvars->s15C < previous_node ? previous_node : pvars->s15C;
                     }
-                    s->v120 = t[s->s15C + 1];
-                    if (s->i148 != -1) func_L03_003975A8(D_L03_001DF99C + (s->i148 << 8), s->s15C, s->s15E);
+                    pvars->v120 = path[pvars->s15C + 1];
+                    if (pvars->i148 != -1) func_L03_003975A8(D_L03_001DF99C + (pvars->i148 << 8), pvars->s15C, pvars->s15E);
                     return 1;
                 }
             }
@@ -469,40 +485,43 @@ extern f32 func_0038CE68(void *, void *);
 extern void func_0038CE90(void *, void *, void *);
 extern void func_0038CF68(void *, void *, f32);
 
-f32 func_L03_00397390(void *arg) {
-    O_00397390 *a = arg;
-    S_00397390 *s = a->p68;
-    P_00397390 *t;
-    u8 *e;
+/* Tests whether the watched moby is within a 4-unit-wide band around the patroller's path
+   segment and returns its signed distance along that segment from the patroller, or 0. Only the
+   first valid segment of the range is tested. */
+f32 func_L03_00397390(void *moby_arg) {
+    O_00397390 *moby = moby_arg;
+    S_00397390 *pvars = moby->p68;
+    P_00397390 *path;
+    u8 *watched;
     int i;
-    if (s->i158 != -1 && s->i14C != -1) {
-        t = (P_00397390 *)D_L03_0021D8C0[s->i14C];
-        e = D_L03_001DF99C + (s->i158 << 8);
-        for (i = s->i150; i < s->i154; i++) {
-            if (i >= 0 && i + 1 < t->count) {
-                vu0_v4 p;
-                vu0_v4 d;
-                vu0_v4 nrm;
-                vu0_v4 w;
-                vu0_v4 q;
+    if (pvars->i158 != -1 && pvars->i14C != -1) {
+        path = (P_00397390 *)D_L03_0021D8C0[pvars->i14C];
+        watched = D_L03_001DF99C + (pvars->i158 << 8);
+        for (i = pvars->i150; i < pvars->i154; i++) {
+            if (i >= 0 && i + 1 < path->count) {
+                vu0_v4 start;
+                vu0_v4 segment;
+                vu0_v4 normal;
+                vu0_v4 offset;
+                vu0_v4 corner;
                 f32 r;
-                u128_t *cur = &t->pts[i];
-                *(u128_t *)&p = *cur;
-                vec_sub_ba(&d, &t->pts[i + 1], &p);
-                func_0038CE90(&nrm, &D_L03_001D9BE0, &d);
-                func_0038CF68(&nrm, &nrm, 2.0f);
-                vec_add_ab(&q, &p, &nrm);
-                vec_sub_ab(&w, e + 0x10, &q);
-                r = func_0038CE68(&nrm, &w);
-                vec_sub_ab(&q, &p, &nrm);
-                vec_sub_ab(&w, e + 0x10, &q);
-                if (r * func_0038CE68(&nrm, &w) >= 0.0f) return 0.0f;
-                r = func_0038CE68(&d, &w);
-                vec_add_ab(&q, &q, &d);
-                vec_sub_ab(&w, e + 0x10, &q);
-                if (r * func_0038CE68(&d, &w) >= 0.0f) return 0.0f;
-                vec_sub_ab(&w, e + 0x10, &a->pos);
-                return func_0038CE68(&d, &w);
+                u128_t *cur = &path->pts[i];
+                *(u128_t *)&start = *cur;
+                vec_sub_ba(&segment, &path->pts[i + 1], &start);
+                func_0038CE90(&normal, &D_L03_001D9BE0, &segment);
+                func_0038CF68(&normal, &normal, 2.0f);
+                vec_add_ab(&corner, &start, &normal);
+                vec_sub_ab(&offset, watched + 0x10, &corner);
+                r = func_0038CE68(&normal, &offset);
+                vec_sub_ab(&corner, &start, &normal);
+                vec_sub_ab(&offset, watched + 0x10, &corner);
+                if (r * func_0038CE68(&normal, &offset) >= 0.0f) return 0.0f;
+                r = func_0038CE68(&segment, &offset);
+                vec_add_ab(&corner, &corner, &segment);
+                vec_sub_ab(&offset, watched + 0x10, &corner);
+                if (r * func_0038CE68(&segment, &offset) >= 0.0f) return 0.0f;
+                vec_sub_ab(&offset, watched + 0x10, &moby->pos);
+                return func_0038CE68(&segment, &offset);
             }
         }
     }
@@ -529,16 +548,18 @@ typedef struct {
 extern u128_t *D_L03_0021D8C0[];
 __asm__(".extern D_L03_0021D8C0, 16");
 
-void func_L03_003975A8(void *a, int b, int c) {
-    O_003975A8 *o = a;
-    S_003975A8 *s;
-    if (o->sAA == 0x18DE) {
-        s = o->p68;
-        if (s->i14C != -1 && s->s15E != c) {
-            u128_t *t = D_L03_0021D8C0[s->i14C];
-            s->s15E = c;
-            s->s15C = b;
-            s->v120 = t[b + 1];
+/* For a moby of class 0x18DE with a path, sets its walk direction and node and the matching goal
+   point, if the direction differs. */
+void func_L03_003975A8(void *moby, int node, int direction) {
+    O_003975A8 *walker = moby;
+    S_003975A8 *pvars;
+    if (walker->sAA == 0x18DE) {
+        pvars = walker->p68;
+        if (pvars->i14C != -1 && pvars->s15E != direction) {
+            u128_t *path = D_L03_0021D8C0[pvars->i14C];
+            pvars->s15E = direction;
+            pvars->s15C = node;
+            pvars->v120 = path[node + 1];
         }
     }
 }
@@ -553,9 +574,11 @@ extern s32 D_00142C10[];
 extern void func_L03_0034B348(s32);
 extern void func_L01_004450F0(void *, s32, s32);
 
-void func_L03_00397608(s32 idx) {
+/* Starts vid-comic issue idx (probably) by going to its level, once flag 0x80000 of D_00142C10
+   is set. */
+void func_L03_00397608(s32 issue) {
     if (D_00142C10[0] & 0x80000) {
-        func_L03_0034B348(D_001DE308_sda[idx]);
+        func_L03_0034B348(D_001DE308_sda[issue]);
         func_L01_004450F0(D_001DE310_sda, 3, 0);
     }
 }
@@ -565,5 +588,6 @@ void func_L03_00397608(s32 idx) {
 extern u8 D_001DE308_sda[4];
 __asm__(".extern D_001DE308_sda, 4");
 extern u8 D_001D5530[8];
-s32 func_L03_00397650(s32 i) { return D_001D5530[D_001DE308_sda[i]] != 0; }
+/* Returns 1 if vid-comic issue i (probably) is available, going by D_001D5530 for its level. */
+s32 func_L03_00397650(s32 issue) { return D_001D5530[D_001DE308_sda[issue]] != 0; }
 /* localdecomp:end func_L03_00397650 */

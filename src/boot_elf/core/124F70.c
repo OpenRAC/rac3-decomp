@@ -29,11 +29,12 @@ extern void func_00124ED0(s32);
 extern void func_0011EA40(s32);
 
 /* localdecomp:start func_00124F70 */
-long func_00124F70(u32 *d, u32 *s, u32 n) {
+/* Copies n bytes from s to d a word at a time and returns 0. */
+long func_00124F70(u32 *dst, u32 *src, u32 n) {
     s32 i;
     n = n >> 2;
     for (i = 0; i < n; i++) {
-        *d++ = *s++;
+        *dst++ = *src++;
     }
     return 0;
 }

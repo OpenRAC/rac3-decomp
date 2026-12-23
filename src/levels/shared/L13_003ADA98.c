@@ -8,13 +8,15 @@ typedef struct {
 /* localdecomp:start func_L13_003ADA98 */
 extern void func_L13_003AE698(u8 *a);
 
-void func_L13_003ADA98(u8 *a, u8 *b) {
-    if (b[939] != 0) {
-        a[149] = 0;
+/* Chooses flying (byte +0x95 = 0, when pvars +0x3AB is set) or on foot (1), clears the
+   has-retreated flag at pvars +0x3AF and enters the starting state. */
+void func_L13_003ADA98(u8 *moby, u8 *pvars) {
+    if (pvars[939] != 0) {
+        moby[149] = 0;
     } else {
-        a[149] = 1;
+        moby[149] = 1;
     }
-    b[943] = 0;
-    func_L13_003AE698(a);
+    pvars[943] = 0;
+    func_L13_003AE698(moby);
 }
 /* localdecomp:end func_L13_003ADA98 */

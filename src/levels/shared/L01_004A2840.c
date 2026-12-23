@@ -69,6 +69,7 @@ typedef struct {
 } S_2EC760_0049E648;
 
 /* localdecomp:start func_L01_004A2840 */
+/* Does nothing. */
 void func_L01_004A2840(void) {
 
 }
@@ -76,9 +77,10 @@ void func_L01_004A2840(void) {
 
 /* localdecomp:start func_L01_004A2848 */
 extern void *func_003B42F8(s32);
+/* Shuts down image loader 1. */
 void func_L01_004A2848(void) {
-    void *o = func_003B42F8(1);
-    ((void (*)(void *))(*(void ***)((u8 *)o + 0x4))[3])(o);
+    void *loader = func_003B42F8(1);
+    ((void (*)(void *))(*(void ***)((u8 *)loader + 0x4))[3])(loader);
 }
 /* localdecomp:end func_L01_004A2848 */
 
@@ -89,10 +91,11 @@ extern s32 func_L01_004A1128(void);
 extern s32 func_L01_00517748(s32);
 extern void func_L01_00516090_004A2878(s32);
 
-void func_L01_004A2878(s32 a0) {
+/* On triangle, select or start, leaves the help log for the menu titled with text 0x106. */
+void func_L01_004A2878(s32 screen) {
     if (*(s32 *)(D_001D52FC + 0x1C4) & 0x910) {
         func_L01_00517748(func_L01_004A1128());
-        func_L01_00516090_004A2878(a0);
+        func_L01_00516090_004A2878(screen);
     }
 }
 /* localdecomp:end func_L01_004A2878 */

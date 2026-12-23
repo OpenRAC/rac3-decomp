@@ -17,7 +17,7 @@ extern void func_003BF8E0(s32 a0, u8 *src);
 typedef struct {
     u128_t q0;
     u128_t q10;
-    f32 f20; f32 f24; f32 f28; s32 w2C; s32 w30; s32 w34; s32 w38; s32 w3C; s32 w40; s32 w44; s32 w48; s32 w4C;
+    f32 spin_speed; f32 angle; f32 f28; s32 base_color; s32 color; s32 base_size; s32 size; s32 w3C; s32 frames_left; s32 total_frames; s32 w48; s32 w4C;
 } P_003BF988;
 extern void func_003BF8E0(s32, u8 *);
 extern void func_003A8308(s32, s32);
@@ -26,28 +26,31 @@ extern f32 func_00382538(void);
 extern s32 func_00382498(s32, s32);
 extern s32 func_0038DBD8(s32, s32, f32);
 
-void func_003BF988(s32 a0, u128_t *a1, u128_t *a2) {
-    P_003BF988 p;
-    s32 c, r;
+/* Spawns one exhaust particle for a moby from a start and end point, with random color blend,
+   size, spin and lifetime, after first tinting the moby's existing particles toward 0x502020. */
+void func_003BF988(s32 moby, u128_t *start_pos, u128_t *end_pos) {
+    P_003BF988 particle;
+    s32 color, lifetime;
 
-    func_003A8308(a0, 0x502020);
-    c = func_0038DBD8(0x7F2F00, 0x800000, func_003824E0(0.0f, 1.0f));
-    p.w2C = c;
-    p.w30 = c;
-    c = func_00382498(0x1F, 0x3F);
-    p.w34 = c;
-    p.w38 = c;
-    p.f28 = func_003824E0(0.1f, 0.8f);
-    p.q0 = *a1;
-    p.q10 = *a2;
-    p.f24 = func_00382538();
-    p.f20 = func_003824E0(90.0f, 180.0f) * 0.017453292f * 0.020000001f;
-    r = func_00382498(150, 180);
-    p.w4C = 5;
-    p.w3C = 1;
-    r = (r * 5 + 2) / 6;
-    p.w44 = r;
-    p.w40 = r;
-    func_003BF8E0(a0, (u8 *)&p);
+    func_003A8308(moby, 0x502020);
+    color = func_0038DBD8(0x7F2F00, 0x800000, func_003824E0(0.0f, 1.0f));
+    particle.base_color = color;
+    particle.color = color;
+    color = func_00382498(0x1F, 0x3F);
+    particle.base_size = color;
+    particle.size = color;
+    particle.f28 = func_003824E0(0.1f, 0.8f);
+    particle.q0 = *start_pos;
+    particle.q10 = *end_pos;
+    particle.angle = func_00382538();
+    particle.spin_speed = func_003824E0(90.0f, 180.0f) * 0.017453292f * 0.020000001f;
+    lifetime = func_00382498(150, 180);
+    particle.w4C = 5;
+    particle.w3C = 1;
+    /* Converts a duration in 60 Hz frames to 50 Hz frames. */
+    lifetime = (lifetime * 5 + 2) / 6;
+    particle.total_frames = lifetime;
+    particle.frames_left = lifetime;
+    func_003BF8E0(moby, (u8 *)&particle);
 }
 /* localdecomp:end func_003BF988 */

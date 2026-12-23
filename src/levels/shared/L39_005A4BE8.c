@@ -10,31 +10,34 @@ extern s32 D_L39_001F0A00[];
 extern void func_L39_005C29A0(s32, s32);
 extern void func_L39_005C2B10(s32);
 
+/* Reads chunk index of the current scene (probably a cinematic) from disc into its staging
+   buffer and waits for the read. The sector offsets come from a table with 332 words per scene.
+   Returns 1. */
 s32 func_L39_005A4BE8(s32 index)
 {
-    s32 hold = D_L39_0025CEC0.w6C;
+    s32 buffer = D_L39_0025CEC0.w6C;
     s32 d = 0x8000;
-    s32 v = D_L39_0025CEC0.w30;
+    s32 scene = D_L39_0025CEC0.w30;
     s32 k = 332;
-    s32 n = v * k;
-    s32 *b = D_L39_001F0A00;
+    s32 n = scene * k;
+    s32 *toc_base = D_L39_001F0A00;
     u8 *x;
     u8 *t;
     s32 j = index + 1;
     s32 j4 = j * 4;
-    s32 cur;
-    s32 next;
+    s32 start_sector;
+    s32 end_sector;
 
-    k = (s32)b + d;
+    k = (s32)toc_base + d;
     x = (u8 *)k;
     t = x + 0x1258;
 
-    cur = *(s32 *)((u8 *)t + (n + index * 4));
-    next = *(s32 *)((u8 *)t + (j4 + n));
+    start_sector = *(s32 *)((u8 *)t + (n + index * 4));
+    end_sector = *(s32 *)((u8 *)t + (j4 + n));
 
-    d = next - cur;
+    d = end_sector - start_sector;
     if (d > 0) {
-        func_L39_005C29A0(hold, cur + *(s32 *)(x + 0x121c));
+        func_L39_005C29A0(buffer, start_sector + *(s32 *)(x + 0x121c));
         func_L39_005C2B10(0);
     }
     return 1;
@@ -48,61 +51,64 @@ extern void func_001264E0(s32);
 extern void func_003A0760(u8 *, u32);
 extern void func_003C25D8(O_5A3010 *, s32);
 extern O_5A3010 *func_003C24B0(s32, s32);
+/* Unpacks the scene chunk just read (probably a cinematic) and prepares its actors: spawns any
+   moby not yet created, gives it an animation slot and points its animation sequences and pvars
+   into the chunk. */
 void func_L39_005A4C78(void) {
-    u8 *h;
-    s32 *tp;
-    s32 *e;
-    s32 i, k, kind, b, x;
-    s32 off;
-    O_5A3010 *o;
+    u8 *chunk;
+    s32 *entry_offsets;
+    s32 *entry;
+    s32 i, k, moby_class, b, x;
+    s32 pvar_addr;
+    O_5A3010 *actor;
     func_001264E0(0);
     func_003A0760((u8 *)D_L39_0025CEC0.w6C, (u32)D_L39_0025CEC0.w68);
     func_001264E0(0);
-    h = D_L39_0025CEC0.w68;
+    chunk = D_L39_0025CEC0.w68;
     D_L39_0025CEC0.w38 = 0;
-    tp = (s32 *)(h + 0x14);
-    D_L39_0025CEC0.h40 = *(u16 *)(h + 0);
-    x = *(s32 *)(h + 4);
-    D_L39_0025CEC0.h48 = *(u16 *)(h + 8);
-    D_L39_0025CEC0.h44 = *(u16 *)(h + 0xC);
-    D_L39_0025CEC0.w64 = (s32)h + *(s32 *)(h + 0x10);
+    entry_offsets = (s32 *)(chunk + 0x14);
+    D_L39_0025CEC0.h40 = *(u16 *)(chunk + 0);
+    x = *(s32 *)(chunk + 4);
+    D_L39_0025CEC0.h48 = *(u16 *)(chunk + 8);
+    D_L39_0025CEC0.h44 = *(u16 *)(chunk + 0xC);
+    D_L39_0025CEC0.w64 = (s32)chunk + *(s32 *)(chunk + 0x10);
     if (x != 0) {
         D_L39_0025CEC0.h7C = x;
         D_L39_0025CEC0.h7E = (x >> 16) + 1;
     }
     for (i = 0; i < D_L39_0025CEC0.h44; i++) {
-        e = (s32 *)(h + *tp++);
-        kind = *e;
-        e += 3;
-        off = (s32)h + *e++;
-        if (kind == 0x215 || kind == 0x10D1) kind = 0xD54;
-        o = D_L39_0025CEC0.arr[i];
-        if (o == 0) {
-            if (kind == 0) {
-                o = D_L39_0024B9CC;
-                func_003C25D8(o, 0);
+        entry = (s32 *)(chunk + *entry_offsets++);
+        moby_class = *entry;
+        entry += 3;
+        pvar_addr = (s32)chunk + *entry++;
+        if (moby_class == 0x215 || moby_class == 0x10D1) moby_class = 0xD54;
+        actor = D_L39_0025CEC0.arr[i];
+        if (actor == 0) {
+            if (moby_class == 0) {
+                actor = D_L39_0024B9CC;
+                func_003C25D8(actor, 0);
             } else {
-                o = func_003C24B0(kind, 0);
+                actor = func_003C24B0(moby_class, 0);
             }
-            o->h32 = 0x1FF;
-            o->b62 = 0xFF;
-            o->h34 |= 6;
-            o->w98 = 0;
-            o->hB4 = 0;
-            o->d38 = 0x0038383800000000L;
-            if (o->w24->b6 != 0) o->b63 = 0x18;
-            b = o->w24->bC;
-            o->w24->bC = b + 1;
-            o->b42 = b;
-            o->b43 = b;
-            D_L39_0025CEC0.arr[i] = o;
-            if (o->hAA == 0xD54) D_L39_0025CEC0.w54 = (s32)o;
+            actor->h32 = 0x1FF;
+            actor->b62 = 0xFF;
+            actor->h34 |= 6;
+            actor->w98 = 0;
+            actor->hB4 = 0;
+            actor->d38 = 0x0038383800000000L;
+            if (actor->w24->b6 != 0) actor->b63 = 0x18;
+            b = actor->w24->bC;
+            actor->w24->bC = b + 1;
+            actor->b42 = b;
+            actor->b43 = b;
+            D_L39_0025CEC0.arr[i] = actor;
+            if (actor->hAA == 0xD54) D_L39_0025CEC0.w54 = (s32)actor;
         }
-        o->w68 = off;
-        o->w24->w48[o->b42] = (s32)e;
-        for (k = 0; k < ((u8 *)e)[0x10]; k++) {
-            s32 *q = (s32 *)((u8 *)e + 0x1C);
-            q[k] = (s32)e + q[k];
+        actor->w68 = pvar_addr;
+        actor->w24->w48[actor->b42] = (s32)entry;
+        for (k = 0; k < ((u8 *)entry)[0x10]; k++) {
+            s32 *q = (s32 *)((u8 *)entry + 0x1C);
+            q[k] = (s32)entry + q[k];
         }
     }
 }

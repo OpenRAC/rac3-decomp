@@ -10,10 +10,11 @@ extern void func_0038CF68(void *, void *, f32);
 extern f32 func_0038CE68(void *, void *);
 extern void func_L39_0053C1E8(void *, void *, f32);
 
-void func_L39_0053C2A0(u8 *a0) {
-    f32 v[4];
-    u8 *p = *(u8 **)(a0 + 104);
-    func_0038CF68(v, p + 32, 1.0f);
-    func_L39_0053C1E8(a0, p, -func_0038CE68(p, v));
+/* Removes from the shot's velocity its component along the shot's up direction. */
+void func_L39_0053C2A0(u8 *moby) {
+    f32 up[4];
+    u8 *velocity = *(u8 **)(moby + 104);
+    func_0038CF68(up, velocity + 32, 1.0f);
+    func_L39_0053C1E8(moby, velocity, -func_0038CE68(velocity, up));
 }
 /* localdecomp:end func_L39_0053C2A0 */

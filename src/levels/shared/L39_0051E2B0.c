@@ -10,25 +10,27 @@ extern s32 D_L39_0024D490_0051E2B0[] __attribute__((section(".sdata")));
 extern s32 func_L39_005B4398(s32);
 extern void func_L39_0051DD30(s32, s32, s32);
 
-void func_L39_0051E2B0(s32 arg0) {
+/* Adds a moby to the live morph creature list. When the list is full, first ends a random entry
+   and takes its slot. */
+void func_L39_0051E2B0(s32 moby) {
     s32 i;
-    s32 n;
+    s32 count;
 
     if (func_L39_0051E230() == 0) {
         for (i = 0; i < 16; i++) {
             if (D_L39_0024D450_0051E2B0[i] == 0) {
-                D_L39_0024D450_0051E2B0[i] = arg0;
+                D_L39_0024D450_0051E2B0[i] = moby;
                 return;
             }
         }
-        n = D_L39_0024D490_b;
+        count = D_L39_0024D490_b;
     } else {
         i = func_L39_005B4398(16);
         func_L39_0051DD30(D_L39_0024D450_0051E2B0[i], 0, 0);
         func_L39_0051E268(D_L39_0024D450_0051E2B0[i]);
-        D_L39_0024D450_0051E2B0[i] = arg0;
-        n = D_L39_0024D490_0051E2B0[0];
+        D_L39_0024D450_0051E2B0[i] = moby;
+        count = D_L39_0024D490_0051E2B0[0];
     }
-    D_L39_0024D490_0051E2B0[0] = n + 1;
+    D_L39_0024D490_0051E2B0[0] = count + 1;
 }
 /* localdecomp:end func_L39_0051E2B0 */

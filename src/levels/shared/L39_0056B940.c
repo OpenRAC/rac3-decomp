@@ -59,8 +59,10 @@ extern void func_0038CF68(void *, void *, f32);
 extern void func_0038CE90(void *, void *, void *);
 extern vu0_v4 D_L39_0025F760;
 
-void func_L39_0056B940(s32 idx, s32 flag) {
-    Ent_0056B080 *ent = &D_L39_0024DE80[idx];
+/* Builds the camera's position and axes for a player. With flag set it first places the camera
+   behind the hero, pulled in front of any wall between. */
+void func_L39_0056B940(s32 player, s32 snap) {
+    Ent_0056B080 *ent = &D_L39_0024DE80[player];
     u8 *H = (u8 *)&ent->st;
     u8 *P = *(u8 **)((u8 *)ent + 0x50);
     u8 *st = *(u8 **)(P + 0x70);
@@ -78,10 +80,10 @@ void func_L39_0056B940(s32 idx, s32 flag) {
     vu0_v4 vB0;
     f32 mC0[12];
     vu0_v4 vF0;
-    f32 len;
+    f32 wall_distance;
     f32 len2;
 
-    if (flag != 0) {
+    if (snap != 0) {
         v50.x = -*(f32 *)(e + 0x2C);
         v50.y = 0.0f;
         v50.z = *(f32 *)(e + 0x30);
@@ -91,10 +93,10 @@ void func_L39_0056B940(s32 idx, s32 flag) {
         vec_add_ba(P + 0x30, sb, &v40);
         func_0038CE20(&v10, *(u8 **)(sb + 0xE0) + 0xE0, *(f32 *)(sb + 0xD0));
         vec_add_ab(&v30, sb, &v10);
-        if (func_003D3CB0(&v30, P + 0x30, D_L39_0024B858[idx], *(s32 *)(H + 0xF0), 0) != 0) {
+        if (func_003D3CB0(&v30, P + 0x30, D_L39_0024B858[player], *(s32 *)(H + 0xF0), 0) != 0) {
             vec_sub_ba(&v90, &D_L39_0025F760, &v30);
-            len = func_0038CEA8(&v90);
-            if (len <= 2.5f) {
+            wall_distance = func_0038CEA8(&v90);
+            if (wall_distance <= 2.5f) {
                 vB0.x = *(f32 *)(e + 0x2C);
                 vB0.y = 0.0f;
                 vB0.z = *(f32 *)(e + 0x30);
@@ -104,7 +106,7 @@ void func_L39_0056B940(s32 idx, s32 flag) {
                 vec_add_ba(P + 0x30, sb, &vA0);
                 func_0038CE20(&v10, *(u8 **)(sb + 0xE0) + 0xE0, *(f32 *)(sb + 0xD0));
                 vec_add_ab(&v30, sb, &v10);
-                if (func_003D3CB0(&v30, P + 0x30, D_L39_0024B858[idx], *(s32 *)(H + 0xF0), 0) != 0) {
+                if (func_003D3CB0(&v30, P + 0x30, D_L39_0024B858[player], *(s32 *)(H + 0xF0), 0) != 0) {
                     vec_sub_ba(&vF0, &D_L39_0025F760, &v30);
                     len2 = func_0038CEA8(&vF0);
                     if (len2 == 0.0f) {
@@ -115,7 +117,7 @@ void func_L39_0056B940(s32 idx, s32 flag) {
                     }
                 }
             } else {
-                func_0038CE20(&v90, &v90, (len - 0.5f) / len);
+                func_0038CE20(&v90, &v90, (wall_distance - 0.5f) / wall_distance);
                 vec_add_ab(P + 0x30, &v30, &v90);
             }
         }

@@ -4,10 +4,10 @@
 extern char D_L12_001DF220;
 
 /* from rac4-decomp's func_L01_003D78E0 */
-void *func_L12_003DEA50(long a1, long a2, int *a3)
+void *func_L12_003DEA50(long class_id, long kind, int *count)
 {
-    if (a2 == 0) {
-        *a3 = 4;
+    if (kind == 0) {
+        *count = 4;
         return &D_L12_001DF220;
     }
     return 0;

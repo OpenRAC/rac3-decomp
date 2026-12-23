@@ -20,34 +20,37 @@ typedef struct {
     M_00644878 ring[16];
 } G_00644878;
 
-void func_L39_00644878(u8 *g, u8 *a1, void *a2, s32 a3)
+/* Smooths a held item's orientation: pushes attach_matrix into a 16-entry history at +0x2040
+   and, when apply is set, writes to the moby's angles the average of the last few entries,
+   leaving out outliers. The number of entries eases towards 5 or 11. */
+void func_L39_00644878(u8 *hero, u8 *item, void *attach_matrix, s32 apply)
 {
-    u128_00644878 acc[4];
+    u128_00644878 sum_rows[4];
     u32 buf[2];
-    f32 score[16];
+    f32 difference[16];
     u8 *p;
     s32 x;
-    s32 n;
+    s32 window;
     s32 i, j;
-    s32 k;
-    s32 cnt;
-    f32 max;
+    s32 outlier_count;
+    s32 used_count;
+    f32 max_difference;
     long t;
 
-    func_0038D590(g + 0x2040 + *(s32 *)(g + 0x2350) * 0x30, a2);
-    func_L01_00448E10(g + 0x2040 + *(s32 *)(g + 0x2350) * 0x30);
-    *(s32 *)(g + 0x2350) = (*(s32 *)(g + 0x2350) + 1) % 16;
-    *(s32 *)(g + 0x2354) += 1;
-    if (*(s32 *)(g + 0x2354) > 16) {
-        *(s32 *)(g + 0x2354) = 16;
+    func_0038D590(hero + 0x2040 + *(s32 *)(hero + 0x2350) * 0x30, attach_matrix);
+    func_L01_00448E10(hero + 0x2040 + *(s32 *)(hero + 0x2350) * 0x30);
+    *(s32 *)(hero + 0x2350) = (*(s32 *)(hero + 0x2350) + 1) % 16;
+    *(s32 *)(hero + 0x2354) += 1;
+    if (*(s32 *)(hero + 0x2354) > 16) {
+        *(s32 *)(hero + 0x2354) = 16;
     }
-    if (a3 == 0) {
+    if (apply == 0) {
         return;
     }
     for (j = 0; j < 3; j++) {
-        qzero(&acc[j]);
+        qzero(&sum_rows[j]);
     }
-    p = g + 0x19E4;
+    p = hero + 0x19E4;
     x = 0;
     t = *p;
     if (t != 0) {
@@ -67,61 +70,61 @@ void func_L39_00644878(u8 *g, u8 *a1, void *a2, s32 a3)
         x = buf[1];
     }
     if ((x ^ 2) == 0) {
-        *(s32 *)(g + 0x24B4) = 5;
+        *(s32 *)(hero + 0x24B4) = 5;
     } else {
-        *(s32 *)(g + 0x24B4) = 11;
+        *(s32 *)(hero + 0x24B4) = 11;
     }
-    if (*(s32 *)(g + 0x24B4) > *(s32 *)(g + 0x24B0)) {
-        *(s32 *)(g + 0x24B0) = *(s32 *)(g + 0x24B0) + 1;
-    } else if (*(s32 *)(g + 0x24B4) < *(s32 *)(g + 0x24B0)) {
-        *(s32 *)(g + 0x24B0) = *(s32 *)(g + 0x24B0) - 1;
+    if (*(s32 *)(hero + 0x24B4) > *(s32 *)(hero + 0x24B0)) {
+        *(s32 *)(hero + 0x24B0) = *(s32 *)(hero + 0x24B0) + 1;
+    } else if (*(s32 *)(hero + 0x24B4) < *(s32 *)(hero + 0x24B0)) {
+        *(s32 *)(hero + 0x24B0) = *(s32 *)(hero + 0x24B0) - 1;
     }
-    n = *(s32 *)(g + 0x24B0);
-    if (n < 2) {
-        n = 2;
+    window = *(s32 *)(hero + 0x24B0);
+    if (window < 2) {
+        window = 2;
     }
-    if (g[0x1A07] != 0 && *(s32 *)(g + 0x30C) < 8) {
-        if (n > 3) {
-            n = 3;
+    if (hero[0x1A07] != 0 && *(s32 *)(hero + 0x30C) < 8) {
+        if (window > 3) {
+            window = 3;
         }
     }
-    if (*(s32 *)(g + 0x2354) < n) {
+    if (*(s32 *)(hero + 0x2354) < window) {
         return;
     }
-    k = 0;
-    for (i = 0; i < n; i++) {
-        s32 r = (*(s32 *)(g + 0x2350) + 15 - i) % 16;
-        for (j = 0; j < n; j++) {
+    outlier_count = 0;
+    for (i = 0; i < window; i++) {
+        s32 r = (*(s32 *)(hero + 0x2350) + 15 - i) % 16;
+        for (j = 0; j < window; j++) {
             if (i != j) {
-                s32 r2 = (*(s32 *)(g + 0x2350) + 15 - j) % 16;
-                score[i] += func_L39_00644820(g, (f32 *)&((G_00644878 *)g)->ring[r], (f32 *)&((G_00644878 *)g)->ring[r2]);
+                s32 r2 = (*(s32 *)(hero + 0x2350) + 15 - j) % 16;
+                difference[i] += func_L39_00644820(hero, (f32 *)&((G_00644878 *)hero)->ring[r], (f32 *)&((G_00644878 *)hero)->ring[r2]);
             }
         }
     }
-    max = 0.0f;
-    for (i = 0; i < n; i++) {
-        if (max < score[i]) {
-            max = score[i];
+    max_difference = 0.0f;
+    for (i = 0; i < window; i++) {
+        if (max_difference < difference[i]) {
+            max_difference = difference[i];
         }
     }
-    for (i = 0; i < n; i++) {
-        if (max * 0.2f < score[i]) {
-            k++;
+    for (i = 0; i < window; i++) {
+        if (max_difference * 0.2f < difference[i]) {
+            outlier_count++;
         }
     }
-    cnt = 0;
-    for (i = 0; i < n; i++) {
-        if (!(max * 0.2f < score[i]) || k <= 0 || k >= 3) {
-            s32 r = (*(s32 *)(g + 0x2350) + 15 - i) % 16;
-            cnt++;
+    used_count = 0;
+    for (i = 0; i < window; i++) {
+        if (!(max_difference * 0.2f < difference[i]) || outlier_count <= 0 || outlier_count >= 3) {
+            s32 r = (*(s32 *)(hero + 0x2350) + 15 - i) % 16;
+            used_count++;
             for (j = 0; j < 3; j++) {
-                vec_add_ab(&acc[j], &acc[j], &((G_00644878 *)g)->ring[r].row[j]);
+                vec_add_ab(&sum_rows[j], &sum_rows[j], &((G_00644878 *)hero)->ring[r].row[j]);
             }
         }
     }
     for (j = 0; j < 3; j++) {
-        func_0038CE20(&acc[j], &acc[j], 1.0f / (f32)cnt);
+        func_0038CE20(&sum_rows[j], &sum_rows[j], 1.0f / (f32)used_count);
     }
-    func_003C48A8(acc, a1 + 0xF0);
+    func_003C48A8(sum_rows, item + 0xF0);
 }
 /* localdecomp:end func_L39_00644878 */

@@ -29,71 +29,74 @@ extern void func_003D2DA0(void *, s32, s32);
 extern void func_00389478(void *, f32 *, f32 *);
 
 /* Adapted from the repository's matched func_L20_003E6150 family member. */
-void func_L20_003CE2D0(u8 *a0, f32 size) {
-    Q_003CE2D0 q;
-    vu0_v4 d;
-    vu0_v4 e;
-    vu0_v4 f;
-    vu0_v4 p;
-    vu0_v4 z;
+/* Draws a camera-facing quad of the given size at the moby, pulled 0.05 toward the camera, in
+   two passes: a textured one, then one whose texture coordinates are the corners' screen
+   positions (probably a distortion of what is behind it). */
+void func_L20_003CE2D0(u8 *moby, f32 size) {
+    Q_003CE2D0 quad;
+    vu0_v4 to_camera;
+    vu0_v4 side;
+    vu0_v4 up;
+    vu0_v4 center;
+    vu0_v4 pull;
     vu0_v4 c[3];
     s32 i;
     s32 j;
 
-    func_003D93B0(&q, D_L20_001DEB00, 1, 0x80);
-    q.gif = (0x8000L << 24) | 0x4A;
-    p = *(vu0_v4 *)(a0 + 0x10);
-    q.col[3] = 0x80808080;
-    q.col[2] = 0x80808080;
-    q.col[1] = 0x80808080;
-    q.col[0] = 0x80808080;
-    q.uv[0][0] = 0.0f;
-    q.uv[0][1] = 0.0f;
-    q.uv[1][0] = 0.0f;
-    q.uv[1][1] = 1.0f;
-    q.uv[2][0] = 1.0f;
-    q.uv[2][1] = 0.0f;
-    q.uv[3][0] = 1.0f;
-    q.uv[3][1] = 1.0f;
-    vec_sub_ab(&d, D_L20_001E2E80, &p);
-    func_0038CF68(&d, &d, 1.0f);
-    func_0038CE90(&e, &d, &D_001A4EC0);
-    func_0038CF68(&e, &e, 1.0f);
-    func_0038CE90(&f, &e, &d);
-    func_0038CE20(&z, &d, 0.05f);
-    vec_add_ab(&p, &p, &z);
+    func_003D93B0(&quad, D_L20_001DEB00, 1, 0x80);
+    quad.gif = (0x8000L << 24) | 0x4A;
+    center = *(vu0_v4 *)(moby + 0x10);
+    quad.col[3] = 0x80808080;
+    quad.col[2] = 0x80808080;
+    quad.col[1] = 0x80808080;
+    quad.col[0] = 0x80808080;
+    quad.uv[0][0] = 0.0f;
+    quad.uv[0][1] = 0.0f;
+    quad.uv[1][0] = 0.0f;
+    quad.uv[1][1] = 1.0f;
+    quad.uv[2][0] = 1.0f;
+    quad.uv[2][1] = 0.0f;
+    quad.uv[3][0] = 1.0f;
+    quad.uv[3][1] = 1.0f;
+    vec_sub_ab(&to_camera, D_L20_001E2E80, &center);
+    func_0038CF68(&to_camera, &to_camera, 1.0f);
+    func_0038CE90(&side, &to_camera, &D_001A4EC0);
+    func_0038CF68(&side, &side, 1.0f);
+    func_0038CE90(&up, &side, &to_camera);
+    func_0038CE20(&pull, &to_camera, 0.05f);
+    vec_add_ab(&center, &center, &pull);
     for (i = 0; i < 4; i++) {
-        func_0038CE20(&q.v[i], &D_L20_001D7C50[i], size);
-        func_0038D028(&q.v[i], &q.v[i], &d);
+        func_0038CE20(&quad.v[i], &D_L20_001D7C50[i], size);
+        func_0038D028(&quad.v[i], &quad.v[i], &to_camera);
     }
     func_003A9440(0x47, 0x31001);
-    func_003D2DA0(&q, 0, 0);
+    func_003D2DA0(&quad, 0, 0);
     for (j = 0; j < 4; j++) {
-        func_00389478(&q.v[j], &q.uv[j][0], &q.uv[j][1]);
+        func_00389478(&quad.v[j], &quad.uv[j][0], &quad.uv[j][1]);
     }
-    func_003D93B0(&q, -1, 1, 0x80);
-    q.gif = (0x8000L << 22) | 0x54;
-    func_003D2DA0(&q, 0, 0);
+    func_003D93B0(&quad, -1, 1, 0x80);
+    quad.gif = (0x8000L << 22) | 0x54;
+    func_003D2DA0(&quad, 0, 0);
     func_003A9440(0x47, 0x5360B);
 }
 /* localdecomp:end func_L20_003CE2D0 */
 
 /* localdecomp:start func_L20_003CE4F8 */
 typedef struct {
-    vu0_v4 p[32];
-    vu0_v4 q[32];
-    vu0_v4 grid[4][4];
-    vu0_v4 gvel[4][4];
-    f32 ang[3];
+    vu0_v4 points[32];
+    vu0_v4 velocities[32];
+    vu0_v4 fork_points[4][4];
+    vu0_v4 fork_velocities[4][4];
+    f32 angles[3];
 } Rope_003CE4F8;
 
 typedef struct {
     u8 pad0[8];
-    s32 total;
+    s32 lifetime;
     u8 padC[0x22 - 0xC];
     s16 timer;
     s32 color;
-    u8 idx[4];
+    u8 fork_start[4];
     u8 pad2C[4];
     Rope_003CE4F8 r[2];
 } V_003CE4F8;
@@ -136,39 +139,43 @@ extern void func_0038D328(void *, void *);
 extern s32 func_00382468(s32);
 extern s32 func_L01_00463378(void *, void *, void *, s32, s32, s32, s32, s32, s32);
 
-static __inline__ void copy_003CE4F8(vu0_v4 *d, vu0_v4 *s) {
-    *d = *s;
+/* Copies one quadword vector. */
+static __inline__ void copy_003CE4F8(vu0_v4 *dest, vu0_v4 *src) {
+    *dest = *src;
 }
 
-void func_L20_003CE4F8(u8 *obj) {
-    vu0_v4 a[32];
-    vu0_v4 b[32];
-    V_003CE4F8 *v;
-    s32 r;
-    f32 spread;
+/* Builds a pair of lightning bolts in the moby's pvars from the same random base points, with a
+   random lifetime, and, if the camera is at least 4 units away, spawns glow particles along
+   each, turned by the moby's angles with some random spread. */
+void func_L20_003CE4F8(u8 *moby) {
+    vu0_v4 raw_points[32];
+    vu0_v4 raw_velocities[32];
+    V_003CE4F8 *pvars;
+    s32 lifetime;
+    f32 length;
 
-    ((M_003CE4F8 *)obj)->pos.w = 1.0f;
-    v = ((M_003CE4F8 *)obj)->pvar;
-    r = func_00382498((D_L20_001DEB70 * 5 + 2) / 6, (D_L20_001DEB74 * 5 + 2) / 6);
-    v->timer = r;
-    v->total = v->timer;
-    spread = func_003824E0(4.0f, 5.0f);
+    ((M_003CE4F8 *)moby)->pos.w = 1.0f;
+    pvars = ((M_003CE4F8 *)moby)->pvar;
+    lifetime = func_00382498((D_L20_001DEB70 * 5 + 2) / 6, (D_L20_001DEB74 * 5 + 2) / 6);
+    pvars->timer = lifetime;
+    pvars->lifetime = pvars->timer;
+    length = func_003824E0(4.0f, 5.0f);
     {
         s32 i;
 
         for (i = 0; i < 32; i++) {
-            f32 f = (f32)i / 31.0f;
+            f32 along = (f32)i / 31.0f;
 
-            f = (0.5f - f) * spread;
+            along = (0.5f - along) * length;
             if (i < 3 || i > 28) {
-                qzero(&a[i]);
-                qzero(&b[i]);
+                qzero(&raw_points[i]);
+                qzero(&raw_velocities[i]);
             } else {
-                func_L01_00443B88(&a[i], 0.0f, D_L20_001DEB48);
-                func_L01_00443B88(&b[i], 0.0f, D_L20_001DEB4C * 0.020000001f);
+                func_L01_00443B88(&raw_points[i], 0.0f, D_L20_001DEB48);
+                func_L01_00443B88(&raw_velocities[i], 0.0f, D_L20_001DEB4C * 0.020000001f);
             }
-            a[i].w = 1.0f;
-            a[i].y += f;
+            raw_points[i].w = 1.0f;
+            raw_points[i].y += along;
         }
     }
     {
@@ -176,16 +183,16 @@ void func_L20_003CE4F8(u8 *obj) {
 
         for (i = 0; i < 32; i++) {
             if (i == 0 || i == 31) {
-                copy_003CE4F8(&v->r[0].p[i], &a[i]);
-                copy_003CE4F8(&v->r[0].q[i], &b[i]);
+                copy_003CE4F8(&pvars->r[0].points[i], &raw_points[i]);
+                copy_003CE4F8(&pvars->r[0].velocities[i], &raw_velocities[i]);
             } else {
-                vu0_v4 t;
-                vec_add_ab(&t, &a[i - 1], &a[i]);
-                vec_add_ab(&t, &t, &a[i + 1]);
-                func_0038CE20(&v->r[0].p[i], &t, 0.333f);
-                vec_add_ab(&t, &b[i - 1], &b[i]);
-                vec_add_ab(&t, &t, &b[i + 1]);
-                func_0038CE20(&v->r[0].q[i], &t, 0.333f);
+                vu0_v4 sum;
+                vec_add_ab(&sum, &raw_points[i - 1], &raw_points[i]);
+                vec_add_ab(&sum, &sum, &raw_points[i + 1]);
+                func_0038CE20(&pvars->r[0].points[i], &sum, 0.333f);
+                vec_add_ab(&sum, &raw_velocities[i - 1], &raw_velocities[i]);
+                vec_add_ab(&sum, &sum, &raw_velocities[i + 1]);
+                func_0038CE20(&pvars->r[0].velocities[i], &sum, 0.333f);
             }
         }
     }
@@ -194,148 +201,149 @@ void func_L20_003CE4F8(u8 *obj) {
 
         for (i = 0; i < 32; i++) {
             if (i == 0 || i == 31) {
-                copy_003CE4F8(&v->r[1].p[i], &a[i]);
-                copy_003CE4F8(&v->r[1].q[i], &b[i]);
+                copy_003CE4F8(&pvars->r[1].points[i], &raw_points[i]);
+                copy_003CE4F8(&pvars->r[1].velocities[i], &raw_velocities[i]);
             } else {
-                vu0_v4 t;
-                vec_add_ab(&t, &a[i - 1], &a[i]);
-                vec_add_ab(&t, &t, &a[i + 1]);
-                func_0038CE20(&v->r[1].p[i], &t, 0.333f);
-                vec_add_ab(&t, &b[i - 1], &b[i]);
-                vec_add_ab(&t, &t, &b[i + 1]);
-                func_0038CE20(&v->r[1].q[i], &t, 0.333f);
+                vu0_v4 sum;
+                vec_add_ab(&sum, &raw_points[i - 1], &raw_points[i]);
+                vec_add_ab(&sum, &sum, &raw_points[i + 1]);
+                func_0038CE20(&pvars->r[1].points[i], &sum, 0.333f);
+                vec_add_ab(&sum, &raw_velocities[i - 1], &raw_velocities[i]);
+                vec_add_ab(&sum, &sum, &raw_velocities[i + 1]);
+                func_0038CE20(&pvars->r[1].velocities[i], &sum, 0.333f);
             }
         }
     }
     {
-        s32 k = 0;
+        s32 fork = 0;
 
-        while (k < 4) {
-            vu0_v4 t0;
-            s32 n;
-            s32 j;
+        while (fork < 4) {
+            vu0_v4 direction;
+            s32 fork_start;
+            s32 segment;
 
-            func_L01_00443B88(&t0, D_L20_001DEB48, D_L20_001DEB48);
-            n = (s32)func_003824E0((f32)k * 6.0f, (f32)(k + 1) * 6.0f) + 4;
-            v->idx[k] = n;
-            copy_003CE4F8(&v->r[0].grid[0][k], &v->r[0].p[n]);
-            copy_003CE4F8(&v->r[0].gvel[0][k], &v->r[0].q[n]);
-            for (j = 1; j < 4; j++) {
-                vu0_v4 t1;
-                func_L01_00443B88(&t1, 0.1f, 0.1f);
-                func_L01_00443B88(&v->r[0].gvel[j][k], 0.0f, D_L20_001DEB4C * 0.020000001f);
-                vec_add_ab(&v->r[0].grid[j][k], &v->r[0].grid[j - 1][k], &t0);
-                vec_add_ab(&v->r[0].grid[j][k], &v->r[0].grid[j][k], &t1);
+            func_L01_00443B88(&direction, D_L20_001DEB48, D_L20_001DEB48);
+            fork_start = (s32)func_003824E0((f32)fork * 6.0f, (f32)(fork + 1) * 6.0f) + 4;
+            pvars->fork_start[fork] = fork_start;
+            copy_003CE4F8(&pvars->r[0].fork_points[0][fork], &pvars->r[0].points[fork_start]);
+            copy_003CE4F8(&pvars->r[0].fork_velocities[0][fork], &pvars->r[0].velocities[fork_start]);
+            for (segment = 1; segment < 4; segment++) {
+                vu0_v4 jitter;
+                func_L01_00443B88(&jitter, 0.1f, 0.1f);
+                func_L01_00443B88(&pvars->r[0].fork_velocities[segment][fork], 0.0f, D_L20_001DEB4C * 0.020000001f);
+                vec_add_ab(&pvars->r[0].fork_points[segment][fork], &pvars->r[0].fork_points[segment - 1][fork], &direction);
+                vec_add_ab(&pvars->r[0].fork_points[segment][fork], &pvars->r[0].fork_points[segment][fork], &jitter);
             }
-            k++;
+            fork++;
         }
     }
     {
-        s32 k = 0;
+        s32 fork = 0;
 
-        while (k < 4) {
-            vu0_v4 t0;
-            s32 n;
-            s32 j;
+        while (fork < 4) {
+            vu0_v4 direction;
+            s32 fork_start;
+            s32 segment;
 
-            func_L01_00443B88(&t0, D_L20_001DEB48, D_L20_001DEB48);
-            n = (s32)func_003824E0((f32)k * 6.0f, (f32)(k + 1) * 6.0f) + 4;
-            v->idx[k] = n;
-            copy_003CE4F8(&v->r[1].grid[0][k], &v->r[1].p[n]);
-            copy_003CE4F8(&v->r[1].gvel[0][k], &v->r[1].q[n]);
-            for (j = 1; j < 4; j++) {
-                vu0_v4 t1;
-                func_L01_00443B88(&t1, 0.1f, 0.1f);
-                func_L01_00443B88(&v->r[1].gvel[j][k], 0.0f, D_L20_001DEB4C * 0.020000001f);
-                vec_add_ab(&v->r[1].grid[j][k], &v->r[1].grid[j - 1][k], &t0);
-                vec_add_ab(&v->r[1].grid[j][k], &v->r[1].grid[j][k], &t1);
+            func_L01_00443B88(&direction, D_L20_001DEB48, D_L20_001DEB48);
+            fork_start = (s32)func_003824E0((f32)fork * 6.0f, (f32)(fork + 1) * 6.0f) + 4;
+            pvars->fork_start[fork] = fork_start;
+            copy_003CE4F8(&pvars->r[1].fork_points[0][fork], &pvars->r[1].points[fork_start]);
+            copy_003CE4F8(&pvars->r[1].fork_velocities[0][fork], &pvars->r[1].velocities[fork_start]);
+            for (segment = 1; segment < 4; segment++) {
+                vu0_v4 jitter;
+                func_L01_00443B88(&jitter, 0.1f, 0.1f);
+                func_L01_00443B88(&pvars->r[1].fork_velocities[segment][fork], 0.0f, D_L20_001DEB4C * 0.020000001f);
+                vec_add_ab(&pvars->r[1].fork_points[segment][fork], &pvars->r[1].fork_points[segment - 1][fork], &direction);
+                vec_add_ab(&pvars->r[1].fork_points[segment][fork], &pvars->r[1].fork_points[segment][fork], &jitter);
             }
-            k++;
+            fork++;
         }
     }
     {
-        f32 d = func_0038CF38((f32 *)(obj + 0x10), D_L20_001E2E00);
+        f32 camera_distance = func_0038CF38((f32 *)(moby + 0x10), D_L20_001E2E00);
 
-        if (d >= 4.0f) {
-            vu0_v4 m[4];
-            vu0_v4 out;
-            vu0_v4 vel;
+        if (camera_distance >= 4.0f) {
+            vu0_v4 matrix[4];
+            vu0_v4 world_pos;
+            vu0_v4 velocity;
 
-            v->r[0].ang[2] = ((M_003CE4F8 *)obj)->rot[2];
-            v->r[0].ang[1] = ((M_003CE4F8 *)obj)->rot[1];
-            v->r[0].ang[1] += func_L01_00443A18(0.0f, 30.0f) * 0.017453292f;
-            v->r[0].ang[0] = func_00382538();
-            func_0038D328(m, v->r[0].ang);
-            copy_003CE4F8(&m[3], &((M_003CE4F8 *)obj)->pos);
+            pvars->r[0].angles[2] = ((M_003CE4F8 *)moby)->rot[2];
+            pvars->r[0].angles[1] = ((M_003CE4F8 *)moby)->rot[1];
+            pvars->r[0].angles[1] += func_L01_00443A18(0.0f, 30.0f) * 0.017453292f;
+            /* Random roll. */
+            pvars->r[0].angles[0] = func_00382538();
+            func_0038D328(matrix, pvars->r[0].angles);
+            copy_003CE4F8(&matrix[3], &((M_003CE4F8 *)moby)->pos);
             {
                 s32 i;
 
                 for (i = 0; i < 32; i += 8) {
-                    s32 c;
+                    s32 color;
 
-                    func_0038D028(&out, &v->r[0].p[i], m);
-                    copy_003CE4F8(&vel, &v->r[0].q[i]);
-                    vel.w = D_L20_001DEB60;
-                    c = func_00382468(2) ? D_L20_001DEB68 : D_L20_001DEB6C;
-                    func_L01_00463378(&out, &vel, &vel, D_L20_001DEB54, D_L20_001DEB58, i >> 1, 0xF,
-                        ((func_00382468(10) + 20) * 5 + 2) / 6, c);
+                    func_0038D028(&world_pos, &pvars->r[0].points[i], matrix);
+                    copy_003CE4F8(&velocity, &pvars->r[0].velocities[i]);
+                    velocity.w = D_L20_001DEB60;
+                    color = func_00382468(2) ? D_L20_001DEB68 : D_L20_001DEB6C;
+                    func_L01_00463378(&world_pos, &velocity, &velocity, D_L20_001DEB54, D_L20_001DEB58, i >> 1, 0xF,
+                        ((func_00382468(10) + 20) * 5 + 2) / 6, color);
                 }
             }
             {
                 s32 i;
 
                 for (i = 0; i < 2; i++) {
-                    s32 c;
+                    s32 color;
 
-                    func_0038D028(&out, &v->r[0].grid[3][i], m);
-                    copy_003CE4F8(&vel, &v->r[0].gvel[3][i]);
-                    vel.w = D_L20_001DEB60;
-                    c = func_00382468(2) ? D_L20_001DEB68 : D_L20_001DEB6C;
-                    func_L01_00463378(&out, &vel, &vel, D_L20_001DEB54, D_L20_001DEB58, v->idx[i] >> 1, 0xF,
+                    func_0038D028(&world_pos, &pvars->r[0].fork_points[3][i], matrix);
+                    copy_003CE4F8(&velocity, &pvars->r[0].fork_velocities[3][i]);
+                    velocity.w = D_L20_001DEB60;
+                    color = func_00382468(2) ? D_L20_001DEB68 : D_L20_001DEB6C;
+                    func_L01_00463378(&world_pos, &velocity, &velocity, D_L20_001DEB54, D_L20_001DEB58, pvars->fork_start[i] >> 1, 0xF,
                         ((func_00382468(10) + 20) * 5 + 2) / 6, D_L20_001DEB6C);
                 }
             }
         }
     }
     {
-        f32 d = func_0038CF38((f32 *)(obj + 0x10), D_L20_001E2E00);
+        f32 camera_distance = func_0038CF38((f32 *)(moby + 0x10), D_L20_001E2E00);
 
-        if (d >= 4.0f) {
-            vu0_v4 m[4];
-            vu0_v4 out;
-            vu0_v4 vel;
+        if (camera_distance >= 4.0f) {
+            vu0_v4 matrix[4];
+            vu0_v4 world_pos;
+            vu0_v4 velocity;
 
-            v->r[1].ang[2] = ((M_003CE4F8 *)obj)->rot[2];
-            v->r[1].ang[1] = ((M_003CE4F8 *)obj)->rot[1];
-            v->r[1].ang[1] += func_L01_00443A18(0.0f, 30.0f) * 0.017453292f;
-            v->r[1].ang[0] = func_00382538();
-            func_0038D328(m, v->r[1].ang);
-            copy_003CE4F8(&m[3], &((M_003CE4F8 *)obj)->pos);
+            pvars->r[1].angles[2] = ((M_003CE4F8 *)moby)->rot[2];
+            pvars->r[1].angles[1] = ((M_003CE4F8 *)moby)->rot[1];
+            pvars->r[1].angles[1] += func_L01_00443A18(0.0f, 30.0f) * 0.017453292f;
+            pvars->r[1].angles[0] = func_00382538();
+            func_0038D328(matrix, pvars->r[1].angles);
+            copy_003CE4F8(&matrix[3], &((M_003CE4F8 *)moby)->pos);
             {
                 s32 i;
 
                 for (i = 0; i < 32; i += 8) {
-                    s32 c;
+                    s32 color;
 
-                    func_0038D028(&out, &v->r[1].p[i], m);
-                    copy_003CE4F8(&vel, &v->r[1].q[i]);
-                    vel.w = D_L20_001DEB60;
-                    c = func_00382468(2) ? D_L20_001DEB68 : D_L20_001DEB6C;
-                    func_L01_00463378(&out, &vel, &vel, D_L20_001DEB54, D_L20_001DEB58, i >> 1, 0xF,
-                        ((func_00382468(10) + 20) * 5 + 2) / 6, c);
+                    func_0038D028(&world_pos, &pvars->r[1].points[i], matrix);
+                    copy_003CE4F8(&velocity, &pvars->r[1].velocities[i]);
+                    velocity.w = D_L20_001DEB60;
+                    color = func_00382468(2) ? D_L20_001DEB68 : D_L20_001DEB6C;
+                    func_L01_00463378(&world_pos, &velocity, &velocity, D_L20_001DEB54, D_L20_001DEB58, i >> 1, 0xF,
+                        ((func_00382468(10) + 20) * 5 + 2) / 6, color);
                 }
             }
             {
                 s32 i;
 
                 for (i = 0; i < 2; i++) {
-                    s32 c;
+                    s32 color;
 
-                    func_0038D028(&out, &v->r[1].grid[3][i], m);
-                    copy_003CE4F8(&vel, &v->r[1].gvel[3][i]);
-                    vel.w = D_L20_001DEB60;
-                    c = func_00382468(2) ? D_L20_001DEB68 : D_L20_001DEB6C;
-                    func_L01_00463378(&out, &vel, &vel, D_L20_001DEB54, D_L20_001DEB58, v->idx[i] >> 1, 0xF,
+                    func_0038D028(&world_pos, &pvars->r[1].fork_points[3][i], matrix);
+                    copy_003CE4F8(&velocity, &pvars->r[1].fork_velocities[3][i]);
+                    velocity.w = D_L20_001DEB60;
+                    color = func_00382468(2) ? D_L20_001DEB68 : D_L20_001DEB6C;
+                    func_L01_00463378(&world_pos, &velocity, &velocity, D_L20_001DEB54, D_L20_001DEB58, pvars->fork_start[i] >> 1, 0xF,
                         ((func_00382468(10) + 20) * 5 + 2) / 6, D_L20_001DEB6C);
                 }
             }
@@ -347,23 +355,23 @@ void func_L20_003CE4F8(u8 *obj) {
 /* localdecomp:start func_L20_003CEEB0 */
 typedef struct {
     u8 pad0[8];
-    s32 total;
+    s32 lifetime;
     u8 padC[0x22-0xC];
     s16 timer;
     s32 color;
-    u8 idx[4];
+    u8 fork_start[4];
     u8 pad2C[4];
-    vu0_v4 src[4];
-    vu0_v4 pos[32];
-    vu0_v4 vel[28];
-    vu0_v4 grid[4][4];
-    vu0_v4 gvel[4][4];
+    vu0_v4 points[4];
+    vu0_v4 inner_points[32];
+    vu0_v4 inner_velocities[28];
+    vu0_v4 fork_points[4][4];
+    vu0_v4 fork_velocities[4][4];
     u8 pad630[0x10];
-    vu0_v4 src2[4];
-    vu0_v4 pos2[32];
-    vu0_v4 vel2[28];
-    vu0_v4 grid2[4][4];
-    vu0_v4 gvel2[4][4];
+    vu0_v4 points2[4];
+    vu0_v4 inner_points2[32];
+    vu0_v4 inner_velocities2[28];
+    vu0_v4 fork_points2[4][4];
+    vu0_v4 fork_velocities2[4][4];
 } V_003CEEB0;
 
 extern s32 D_L20_001DEB78;
@@ -378,48 +386,51 @@ __asm__(".extern D_L20_001DEB20, 4");
 __asm__(".extern D_L20_001DEB24, 4");
 extern s32 func_0038DBD8(s32, s32, f32);
 
-void func_L20_003CEEB0(u8 *self) {
-    V_003CEEB0 *v = *(V_003CEEB0 **)(self + 0x68);
+/* Advances the pair of lightning bolts by one frame: drifts their points and forks and sets
+   their shared color from the timer, fading through three stages. */
+void func_L20_003CEEB0(u8 *moby) {
+    V_003CEEB0 *pvars = *(V_003CEEB0 **)(moby + 0x68);
     s32 i;
-    s32 k;
-    s32 j;
-    s32 j2;
+    s32 segment;
+    s32 fork;
+    s32 fork2;
 
-    if (v->timer != 0) {
-        v->timer--;
+    /* The timer is counted down here and again for the second bolt, so it loses two a frame. */
+    if (pvars->timer != 0) {
+        pvars->timer--;
         for (i = 0; i < 23; i++) {
-            vec_add_ab(&v->pos[i], &v->pos[i], &v->vel[i]);
+            vec_add_ab(&pvars->inner_points[i], &pvars->inner_points[i], &pvars->inner_velocities[i]);
         }
         for (i = 0; (f32)i < 4.0f; i++) {
-            for (k = 1; k < 4; k++) {
-                vec_add_ab(&v->grid[k][i], &v->grid[k][i], &v->gvel[k][i]);
+            for (segment = 1; segment < 4; segment++) {
+                vec_add_ab(&pvars->fork_points[segment][i], &pvars->fork_points[segment][i], &pvars->fork_velocities[segment][i]);
             }
         }
-        for (j = 0; j < 4; j++) {
-            *(vu0_q *)&v->grid[0][j] = *(vu0_q *)&v->src[v->idx[j]];
+        for (fork = 0; fork < 4; fork++) {
+            *(vu0_q *)&pvars->fork_points[0][fork] = *(vu0_q *)&pvars->points[pvars->fork_start[fork]];
         }
     }
-    if (D_L20_001DEB78 < v->timer) {
-        v->color = func_0038DBD8(D_L20_001DEB20, D_L20_001DEB1C,
-            (f32)(v->timer - D_L20_001DEB78) / (f32)(v->total - D_L20_001DEB78));
-    } else if (D_L20_001DEB7C < v->timer) {
-        v->color = func_0038DBD8(D_L20_001DEB24, D_L20_001DEB20,
-            (f32)(v->timer - D_L20_001DEB7C) / (f32)(D_L20_001DEB78 - D_L20_001DEB7C));
+    if (D_L20_001DEB78 < pvars->timer) {
+        pvars->color = func_0038DBD8(D_L20_001DEB20, D_L20_001DEB1C,
+            (f32)(pvars->timer - D_L20_001DEB78) / (f32)(pvars->lifetime - D_L20_001DEB78));
+    } else if (D_L20_001DEB7C < pvars->timer) {
+        pvars->color = func_0038DBD8(D_L20_001DEB24, D_L20_001DEB20,
+            (f32)(pvars->timer - D_L20_001DEB7C) / (f32)(D_L20_001DEB78 - D_L20_001DEB7C));
     } else {
-        v->color = 0;
+        pvars->color = 0;
     }
-    if (v->timer != 0) {
-        v->timer--;
+    if (pvars->timer != 0) {
+        pvars->timer--;
         for (i = 0; i < 23; i++) {
-            vec_add_ab(&v->pos2[i], &v->pos2[i], &v->vel2[i]);
+            vec_add_ab(&pvars->inner_points2[i], &pvars->inner_points2[i], &pvars->inner_velocities2[i]);
         }
         for (i = 0; (f32)i < 4.0f; i++) {
-            for (k = 1; k < 4; k++) {
-                vec_add_ab(&v->grid2[k][i], &v->grid2[k][i], &v->gvel2[k][i]);
+            for (segment = 1; segment < 4; segment++) {
+                vec_add_ab(&pvars->fork_points2[segment][i], &pvars->fork_points2[segment][i], &pvars->fork_velocities2[segment][i]);
             }
         }
-        for (j2 = 0; j2 < 4; j2++) {
-            *(vu0_q *)&v->grid2[0][j2] = *(vu0_q *)&v->src2[v->idx[j2]];
+        for (fork2 = 0; fork2 < 4; fork2++) {
+            *(vu0_q *)&pvars->fork_points2[0][fork2] = *(vu0_q *)&pvars->points2[pvars->fork_start[fork2]];
         }
     }
 }

@@ -16,54 +16,57 @@ extern s32 func_L01_003303B8(u8 *, s32, s32, s32, s32, s32, s32, s32, f32, f32, 
     s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32);
 extern void func_L01_004AA7E8(void *, s32);
 
-void func_L24_003B6050(u8 *a0) {
-    u8 *p = *(u8 **)(a0 + 0x68);
-    s32 t;
-    if (func_L24_003B6320(a0) != 0) {
-        func_003C2880(a0);
+/* Update of one player in the museum's bomb-dropping game (probably the first): waits for the
+   game, then lets its pad walk it and drop bombs, and when a hit arrives shows an explosion and
+   hides it. */
+void func_L24_003B6050(u8 *moby) {
+    u8 *pvars = *(u8 **)(moby + 0x68);
+    s32 level;
+    if (func_L24_003B6320(moby) != 0) {
+        func_003C2880(moby);
         return;
     }
-    t = D_001D545C;
-    if (t != 0x539 && t != 0x18 && t != 3) {
+    level = D_001D545C;
+    if (level != 0x539 && level != 0x18 && level != 3) {
         return;
     }
-    if (*(s32 *)(p + 0x938) != 0) {
+    if (*(s32 *)(pvars + 0x938) != 0) {
         return;
     }
-    if (D_L24_001DD570 != 0 && a0[0x20] < 2) {
+    if (D_L24_001DD570 != 0 && moby[0x20] < 2) {
         return;
     }
-    if (a0[0x20] == 1) {
-        *(u16 *)(*(u8 **)(p + 0x8DC) + 0x34) &= 0xFFBE;
-        *(u16 *)(*(u8 **)(p + 0x8DC) + 0x34) |= *(u16 *)(*(u8 **)(*(u8 **)(p + 0x8DC) + 0x24) + 0x44) & 0x1000;
-        *(s32 *)(*(u8 **)(p + 0x8DC) + 0x98) = *(s32 *)(*(u8 **)(*(u8 **)(p + 0x8DC) + 0x24) + 0x10);
-        *(u16 *)(a0 + 0x34) &= 0xFFBE;
-        *(u16 *)(a0 + 0x34) |= *(u16 *)(*(u8 **)(a0 + 0x24) + 0x44) & 0x1000;
-        *(s32 *)(a0 + 0x98) = *(s32 *)(*(u8 **)(a0 + 0x24) + 0x10);
-        func_L24_00355C18(a0, 1, 0, p + 0x910, *(s32 *)(p + 0x90C), *(f32 *)(p + 0x930));
-        if (func_L01_00447490(a0, -1, 0) != 0) {
-            func_L01_004450F0(a0, 2, -1);
-            if (a0[0x43] != 4) {
-                func_003C3A10(a0, 4, 0, 3);
+    if (moby[0x20] == 1) {
+        *(u16 *)(*(u8 **)(pvars + 0x8DC) + 0x34) &= 0xFFBE;
+        *(u16 *)(*(u8 **)(pvars + 0x8DC) + 0x34) |= *(u16 *)(*(u8 **)(*(u8 **)(pvars + 0x8DC) + 0x24) + 0x44) & 0x1000;
+        *(s32 *)(*(u8 **)(pvars + 0x8DC) + 0x98) = *(s32 *)(*(u8 **)(*(u8 **)(pvars + 0x8DC) + 0x24) + 0x10);
+        *(u16 *)(moby + 0x34) &= 0xFFBE;
+        *(u16 *)(moby + 0x34) |= *(u16 *)(*(u8 **)(moby + 0x24) + 0x44) & 0x1000;
+        *(s32 *)(moby + 0x98) = *(s32 *)(*(u8 **)(moby + 0x24) + 0x10);
+        func_L24_00355C18(moby, 1, 0, pvars + 0x910, *(s32 *)(pvars + 0x90C), *(f32 *)(pvars + 0x930));
+        if (func_L01_00447490(moby, -1, 0) != 0) {
+            func_L01_004450F0(moby, 2, -1);
+            if (moby[0x43] != 4) {
+                func_003C3A10(moby, 4, 0, 3);
             }
         }
-    } else if (a0[0x20] == 2) {
-        if (a0[0x60] & 2) {
-            u8 v[16] __attribute__((aligned(16)));
-            func_003C2F58(a0, 5, v);
-            func_L01_003303B8(v, 0, 0x19, 0x14, 0x14, 0x14, 0x2D, 2, 0.75f, 0.0f, 0.0f, 2.0f,
+    } else if (moby[0x20] == 2) {
+        if (moby[0x60] & 2) {
+            u8 blast_pos[16] __attribute__((aligned(16)));
+            func_003C2F58(moby, 5, blast_pos);
+            func_L01_003303B8(blast_pos, 0, 0x19, 0x14, 0x14, 0x14, 0x2D, 2, 0.75f, 0.0f, 0.0f, 2.0f,
                 0, 1, 0, 0, 1, 0, 0x1010000, 0, 0x388EF7, 0x63F7, 0x407FFF, 0x20FF, 0x8FFF,
                 0x3064FF, 0x7F60A0FF, 0x280000FF, 0x3064FF, 0);
-            a0[0xA8] = 0xFF;
-            *(u16 *)(*(u8 **)(p + 0x8DC) + 0x34) |= 0x41;
-            *(u16 *)(*(u8 **)(p + 0x8DC) + 0x34) &= 0xEFFF;
-            *(s32 *)(*(u8 **)(p + 0x8DC) + 0x98) = 0;
-            func_L01_004AA7E8(*(u8 **)(p + 0x8DC), 1);
-            *(u16 *)(a0 + 0x34) = (*(u16 *)(a0 + 0x34) | 0x41) & 0xEFFF;
-            *(s32 *)(a0 + 0x98) = 0;
-            func_L01_004AA7E8(a0, 1);
-            *(u16 *)(a0 + 0x34) |= 2;
-            func_L01_004450F0(a0, 3, -1);
+            moby[0xA8] = 0xFF;
+            *(u16 *)(*(u8 **)(pvars + 0x8DC) + 0x34) |= 0x41;
+            *(u16 *)(*(u8 **)(pvars + 0x8DC) + 0x34) &= 0xEFFF;
+            *(s32 *)(*(u8 **)(pvars + 0x8DC) + 0x98) = 0;
+            func_L01_004AA7E8(*(u8 **)(pvars + 0x8DC), 1);
+            *(u16 *)(moby + 0x34) = (*(u16 *)(moby + 0x34) | 0x41) & 0xEFFF;
+            *(s32 *)(moby + 0x98) = 0;
+            func_L01_004AA7E8(moby, 1);
+            *(u16 *)(moby + 0x34) |= 2;
+            func_L01_004450F0(moby, 3, -1);
         }
     }
 }
@@ -79,32 +82,35 @@ extern void func_L24_003B69F8(void *);
 extern f32 func_L01_004395E0(void *);
 extern void func_003C4138(void *, f32, f32);
 
-s32 func_L24_003B6320(u8 *a0) {
-    u8 *p = *(u8 **)(a0 + 0x68);
-    f32 f1;
-    if (a0[0x20] == 0 && func_L24_003B64C8() != 0) {
+/* Shared start of the first player's update: runs its set-up in state 0, keeps the carried part
+   attached and its trails drawn, eases the two trail lengths by animation, and fixes the height
+   for the level. Returns 1 if set-up failed (the caller then removes the moby). */
+s32 func_L24_003B6320(u8 *moby) {
+    u8 *pvars = *(u8 **)(moby + 0x68);
+    f32 anim_frame;
+    if (moby[0x20] == 0 && func_L24_003B64C8() != 0) {
         return 1;
     }
-    if (*(s32 *)(p + 0x900) < 6) {
-        *(s32 *)(p + 0x900) += 1;
+    if (*(s32 *)(pvars + 0x900) < 6) {
+        *(s32 *)(pvars + 0x900) += 1;
     }
-    if (*(s32 *)(p + 0x8DC) != 0) {
-        func_L01_0044FD88(a0, *(s32 *)(p + 0x8DC), 0, 0);
-        func_L01_00404808(func_L24_003B66C8, a0);
-        func_L24_003B69F8(a0);
+    if (*(s32 *)(pvars + 0x8DC) != 0) {
+        func_L01_0044FD88(moby, *(s32 *)(pvars + 0x8DC), 0, 0);
+        func_L01_00404808(func_L24_003B66C8, moby);
+        func_L24_003B69F8(moby);
     }
-    f1 = func_L01_004395E0(a0);
-    if (a0[0x43] == 0 || (a0[0x42] == 3 && f1 > 17.0f)) {
-        func_003C4138(p + 0x8E4, 2.0f, 0.12000000476837158f);
-        func_003C4138(p + 0x8E8, 2.0f, 0.12000000476837158f);
-    } else if (a0[0x42] == 5 && f1 > 16.0f) {
-        func_003C4138(p + 0x8E4, 3.5f, 0.12000000476837158f);
-        func_003C4138(p + 0x8E8, 1.5f, 0.12000000476837158f);
+    anim_frame = func_L01_004395E0(moby);
+    if (moby[0x43] == 0 || (moby[0x42] == 3 && anim_frame > 17.0f)) {
+        func_003C4138(pvars + 0x8E4, 2.0f, 0.12000000476837158f);
+        func_003C4138(pvars + 0x8E8, 2.0f, 0.12000000476837158f);
+    } else if (moby[0x42] == 5 && anim_frame > 16.0f) {
+        func_003C4138(pvars + 0x8E4, 3.5f, 0.12000000476837158f);
+        func_003C4138(pvars + 0x8E8, 1.5f, 0.12000000476837158f);
     }
     if (D_001D545C == 0x18) {
-        *(f32 *)(a0 + 0x18) = 101.86f;
+        *(f32 *)(moby + 0x18) = 101.86f;
     } else {
-        *(f32 *)(a0 + 0x18) = 48.84f;
+        *(f32 *)(moby + 0x18) = 48.84f;
     }
     return 0;
 }
@@ -174,44 +180,46 @@ extern void func_L01_00456160(void *, void *);
 extern void func_L01_0045BD78(void *, f32, f32, f32, f32);
 extern void func_L01_004450F0(void *, s32, s32);
 
-s32 func_L24_003B64C8(u8 *arg) {
-    M_003B64C8 *a0 = (M_003B64C8 *)arg;
-    S_003B64C8 *p = *(S_003B64C8 **)(arg + 0x68);
-    M_003B64C8 *e;
-    p->x70 = 0.5f;
-    p->x74 = 0.1f;
-    p->x78 = 0.5f;
-    p->x7C = 1.0f;
-    p->x80 = 0.785398185f;
-    p->xA0 = 0.34906584f;
-    p->x9C = 0.00392000005f;
-    if (p->x34 == 0) {
-        p->x34 = 100;
-        p->x30 = 100.0f;
+/* Sets up the first player: health, walker settings, spawns the attached moby of class 0x1B5C,
+   copies the bomb size and limit, and goes to state 1. Returns 0. */
+s32 func_L24_003B64C8(u8 *moby_ptr) {
+    M_003B64C8 *moby = (M_003B64C8 *)moby_ptr;
+    S_003B64C8 *pvars = *(S_003B64C8 **)(moby_ptr + 0x68);
+    M_003B64C8 *part;
+    pvars->x70 = 0.5f;
+    pvars->x74 = 0.1f;
+    pvars->x78 = 0.5f;
+    pvars->x7C = 1.0f;
+    pvars->x80 = 0.785398185f;
+    pvars->xA0 = 0.34906584f;
+    pvars->x9C = 0.00392000005f;
+    if (pvars->x34 == 0) {
+        pvars->x34 = 100;
+        pvars->x30 = 100.0f;
     }
-    p->x39 = 1;
-    p->x40 = 2.0f;
-    p->x58 = 0x14;
-    p->x5A = 0xE;
-    func_L01_00456160(p->x8DC = func_003C24B0(0x1B5C, 0x80), a0);
-    a0->x2C = *(f32 *)(a0->x24 + 0x24) * D_L24_001DE800;
-    p->x8F0 = 0x4096006B;
-    p->x8F4 = 0x450030;
-    p->x8E4 = 2.0f;
-    p->x8E8 = 2.0f;
-    e = p->x8DC;
-    e->x2C = *(f32 *)(e->x24 + 0x24) * 0.300000012f * D_L24_001DE800;
-    a0->x34 &= 0xFFBE;
-    a0->x34 |= *(u16 *)(a0->x24 + 0x44) & 0x1000;
-    a0->x98 = *(s32 *)(a0->x24 + 0x10);
-    p->x8DC->x34 &= 0xFFBE;
-    p->x8DC->x34 |= *(u16 *)(p->x8DC->x24 + 0x44) & 0x1000;
-    p->x8DC->x98 = *(s32 *)(p->x8DC->x24 + 0x10);
-    p->x90C = D_L24_001DD584;
-    p->x930 = D_L24_001DD580;
-    func_L01_0045BD78(a0, D_L24_001DD57C, D_L24_001DD57C, 0.50265485f, 0.50265485f);
-    p->x940 = a0->x10;
-    func_L01_004450F0(a0, 1, -1);
+    pvars->x39 = 1;
+    pvars->x40 = 2.0f;
+    pvars->x58 = 0x14;
+    pvars->x5A = 0xE;
+    func_L01_00456160(pvars->x8DC = func_003C24B0(0x1B5C, 0x80), moby);
+    moby->x2C = *(f32 *)(moby->x24 + 0x24) * D_L24_001DE800;
+    pvars->x8F0 = 0x4096006B;
+    pvars->x8F4 = 0x450030;
+    pvars->x8E4 = 2.0f;
+    pvars->x8E8 = 2.0f;
+    part = pvars->x8DC;
+    part->x2C = *(f32 *)(part->x24 + 0x24) * 0.300000012f * D_L24_001DE800;
+    moby->x34 &= 0xFFBE;
+    moby->x34 |= *(u16 *)(moby->x24 + 0x44) & 0x1000;
+    moby->x98 = *(s32 *)(moby->x24 + 0x10);
+    pvars->x8DC->x34 &= 0xFFBE;
+    pvars->x8DC->x34 |= *(u16 *)(pvars->x8DC->x24 + 0x44) & 0x1000;
+    pvars->x8DC->x98 = *(s32 *)(pvars->x8DC->x24 + 0x10);
+    pvars->x90C = D_L24_001DD584;
+    pvars->x930 = D_L24_001DD580;
+    func_L01_0045BD78(moby, D_L24_001DD57C, D_L24_001DD57C, 0.50265485f, 0.50265485f);
+    pvars->x940 = moby->x10;
+    func_L01_004450F0(moby, 1, -1);
     return 0;
 }
 /* localdecomp:end func_L24_003B64C8 */
@@ -228,49 +236,51 @@ __asm__(".extern D_L24_001DE804, 4");
 extern const u32 D_L24_001DE808;
 extern s32 D_L24_001DE804;
 
-void func_L24_003B66C8(u8 *a0) {
-    u8 *s = *(u8 **)(a0 + 0x68);
-    f32 a[4] __attribute__((aligned(16)));
-    f32 b[4] __attribute__((aligned(16)));
-    f32 c[4] __attribute__((aligned(16)));
-    f32 d[4] __attribute__((aligned(16)));
+/* Draw callback for the attached part: two pairs of scrolling beams between its points and a
+   trail ribbon behind it. */
+void func_L24_003B66C8(u8 *moby) {
+    u8 *pvars = *(u8 **)(moby + 0x68);
+    f32 point0[4] __attribute__((aligned(16)));
+    f32 point2[4] __attribute__((aligned(16)));
+    f32 point1[4] __attribute__((aligned(16)));
+    f32 point3[4] __attribute__((aligned(16)));
     f32 w1[4] __attribute__((aligned(16)));
     f32 w2[4] __attribute__((aligned(16)));
-    f32 m[16] __attribute__((aligned(16)));
+    f32 matrix[16] __attribute__((aligned(16)));
     f32 w[4] __attribute__((aligned(16)));
-    f32 t;
-    u8 *q;
+    f32 scroll;
+    u8 *trail_colour;
 
-    t = *(f32 *)(s + 0x8E0) - 0.1f;
-    *(f32 *)(s + 0x8E0) = t;
-    if (t <= -8.0f) {
-        *(f32 *)(s + 0x8E0) = t + 8.0f;
+    scroll = *(f32 *)(pvars + 0x8E0) - 0.1f;
+    *(f32 *)(pvars + 0x8E0) = scroll;
+    if (scroll <= -8.0f) {
+        *(f32 *)(pvars + 0x8E0) = scroll + 8.0f;
     }
-    func_003C2F58(*(u8 **)(s + 0x8DC), 0, a);
-    func_003C2F58(*(u8 **)(s + 0x8DC), 2, b);
-    func_003C2F58(*(u8 **)(s + 0x8DC), 1, c);
-    func_003C2F58(*(u8 **)(s + 0x8DC), 3, d);
-    vec_sub_ba(w1, a, c);
-    func_0038CF68(w1, w1, *(f32 *)(s + 0x8E8));
-    vec_add_ba(c, w1, a);
-    vec_sub_ba(w2, b, d);
-    func_0038CF68(w2, w2, *(f32 *)(s + 0x8E4));
-    vec_add_ab(d, w2, b);
-    func_003C2EC0(*(u8 **)(s + 0x8DC), 1, m);
-    *(vu0_q *)w = *(vu0_q *)m;
+    func_003C2F58(*(u8 **)(pvars + 0x8DC), 0, point0);
+    func_003C2F58(*(u8 **)(pvars + 0x8DC), 2, point2);
+    func_003C2F58(*(u8 **)(pvars + 0x8DC), 1, point1);
+    func_003C2F58(*(u8 **)(pvars + 0x8DC), 3, point3);
+    vec_sub_ba(w1, point0, point1);
+    func_0038CF68(w1, w1, *(f32 *)(pvars + 0x8E8));
+    vec_add_ba(point1, w1, point0);
+    vec_sub_ba(w2, point2, point3);
+    func_0038CF68(w2, w2, *(f32 *)(pvars + 0x8E4));
+    vec_add_ab(point3, w2, point2);
+    func_003C2EC0(*(u8 **)(pvars + 0x8DC), 1, matrix);
+    *(vu0_q *)w = *(vu0_q *)matrix;
     func_0038CF68(w, w, -2.75f);
-    *(vu0_q *)(s + 0x6D0) = *(vu0_q *)w;
-    *(f32 *)(s + 0x6DC) = 1.0f;
-    *(vu0_q *)w = *(vu0_q *)m;
+    *(vu0_q *)(pvars + 0x6D0) = *(vu0_q *)w;
+    *(f32 *)(pvars + 0x6DC) = 1.0f;
+    *(vu0_q *)w = *(vu0_q *)matrix;
     func_0038CF68(w, w, 0.75f);
-    *(vu0_q *)(s + 0x6C0) = *(vu0_q *)w;
-    *(f32 *)(s + 0x6CC) = 1.0f;
-    q = s + 0x6C0;
-    func_L01_0040A8C0(a, c, D_L24_001DE808, 1, 0x6FFFFFFF, 0x6FFFFFFF, 0x6FFFFFFF, 0x6FFFFFFF, 0.035f, 0.45f, *(f32 *)(s + 0x8E0));
-    func_L01_0040A8C0(b, d, D_L24_001DE808, 1, 0x6FFFFFFF, 0x6FFFFFFF, 0x6FFFFFFF, 0x6FFFFFFF, 0.035f, 0.45f, *(f32 *)(s + 0x8E0));
-    func_L01_0040A8C0(a, c, D_L24_001DE808, 1, 0x7F96006B, 0x7F96006B, 0x7F96006B, 0x7F96006B, 0.08f, 0.75f, *(f32 *)(s + 0x8E0));
-    func_L01_0040A8C0(b, d, D_L24_001DE808, 1, 0x7F96006B, 0x7F96006B, 0x7F96006B, 0x7F96006B, 0.08f, 0.75f, *(f32 *)(s + 0x8E0));
-    func_L01_00408C98(q, D_L24_001DE804, s + 0x2C0, s + 0x4C0, *(s32 *)(s + 0x8EC), *(s32 *)(s + 0x8FC), *(f32 *)(s + 0x8F8), *(s32 *)(s + 0x8F0), *(s32 *)(s + 0x8F4), 5);
+    *(vu0_q *)(pvars + 0x6C0) = *(vu0_q *)w;
+    *(f32 *)(pvars + 0x6CC) = 1.0f;
+    trail_colour = pvars + 0x6C0;
+    func_L01_0040A8C0(point0, point1, D_L24_001DE808, 1, 0x6FFFFFFF, 0x6FFFFFFF, 0x6FFFFFFF, 0x6FFFFFFF, 0.035f, 0.45f, *(f32 *)(pvars + 0x8E0));
+    func_L01_0040A8C0(point2, point3, D_L24_001DE808, 1, 0x6FFFFFFF, 0x6FFFFFFF, 0x6FFFFFFF, 0x6FFFFFFF, 0.035f, 0.45f, *(f32 *)(pvars + 0x8E0));
+    func_L01_0040A8C0(point0, point1, D_L24_001DE808, 1, 0x7F96006B, 0x7F96006B, 0x7F96006B, 0x7F96006B, 0.08f, 0.75f, *(f32 *)(pvars + 0x8E0));
+    func_L01_0040A8C0(point2, point3, D_L24_001DE808, 1, 0x7F96006B, 0x7F96006B, 0x7F96006B, 0x7F96006B, 0.08f, 0.75f, *(f32 *)(pvars + 0x8E0));
+    func_L01_00408C98(trail_colour, D_L24_001DE804, pvars + 0x2C0, pvars + 0x4C0, *(s32 *)(pvars + 0x8EC), *(s32 *)(pvars + 0x8FC), *(f32 *)(pvars + 0x8F8), *(s32 *)(pvars + 0x8F0), *(s32 *)(pvars + 0x8F4), 5);
 }
 /* localdecomp:end func_L24_003B66C8 */
 
@@ -283,47 +293,49 @@ extern void func_0038CF68(void *, void *, f32);
 extern void func_L01_0044C280(void *, void *, void *, s32, f32);
 extern void func_003C3FC0(void *, void *);
 
-void func_L24_003B69F8(void *arg0) {
-    u8 *a0 = arg0;
-    f32 a[4] __attribute__((aligned(16)));
-    f32 d[16] __attribute__((aligned(16)));
+/* Adds this frame's position to the trail ring in pvars (16-byte points at +0x2C0), lagging the
+   previous point towards it, and advances the write index. */
+void func_L24_003B69F8(void *moby_ptr) {
+    u8 *moby = moby_ptr;
+    f32 tip[4] __attribute__((aligned(16)));
+    f32 matrix[16] __attribute__((aligned(16)));
     f32 e[4] __attribute__((aligned(16)));
     f32 f[4] __attribute__((aligned(16)));
     f32 g[4] __attribute__((aligned(16)));
     f32 h[4] __attribute__((aligned(16)));
     f32 i[4] __attribute__((aligned(16)));
     f32 j[4] __attribute__((aligned(16)));
-    u8 *p = *(u8 **)(a0 + 0x68);
-    *(s32 *)(p + 0x8F8) = 0;
-    func_003C2F58(*(u8 **)(p + 0x8DC), 3, a);
-    func_003C2EC0(*(u8 **)(p + 0x8DC), 3, d);
-    func_003C2F58(*(u8 **)(p + 0x8DC), 2, e);
-    vec_sub_ab(f, e, a);
-    func_0038CF68(f, f, *(f32 *)(p + 0x8E4));
-    vec_add_ab(a, f, e);
-    if (*(f32 *)(p + 0x8F8) == 0.0f) {
+    u8 *pvars = *(u8 **)(moby + 0x68);
+    *(s32 *)(pvars + 0x8F8) = 0;
+    func_003C2F58(*(u8 **)(pvars + 0x8DC), 3, tip);
+    func_003C2EC0(*(u8 **)(pvars + 0x8DC), 3, matrix);
+    func_003C2F58(*(u8 **)(pvars + 0x8DC), 2, e);
+    vec_sub_ab(f, e, tip);
+    func_0038CF68(f, f, *(f32 *)(pvars + 0x8E4));
+    vec_add_ab(tip, f, e);
+    if (*(f32 *)(pvars + 0x8F8) == 0.0f) {
         s32 n = D_L24_001DE804;
-        *(s32 *)(p + 0x8EC) = (*(s32 *)(p + 0x8EC) + 1) % n;
-        if (*(s32 *)(p + 0x8FC) < n) {
-            *(s32 *)(p + 0x8FC) = *(s32 *)(p + 0x8FC) + 1;
+        *(s32 *)(pvars + 0x8EC) = (*(s32 *)(pvars + 0x8EC) + 1) % n;
+        if (*(s32 *)(pvars + 0x8FC) < n) {
+            *(s32 *)(pvars + 0x8FC) = *(s32 *)(pvars + 0x8FC) + 1;
         }
     }
     g[0] = 0;
     g[1] = 0;
     g[2] = 0;
     g[3] = 0;
-    if (*(s32 *)(p + 0x900) >= 2) {
+    if (*(s32 *)(pvars + 0x900) >= 2) {
         s32 n = D_L24_001DE804;
         s32 t = n - 1;
-        s32 k = (*(s32 *)(p + 0x8EC) + t) % n;
-        vec_sub_ab(h, a, a0 + 0x10);
-        vec_sub_ba(i, p + 0x2C0 + k * 16, a0 + 0x10);
+        s32 k = (*(s32 *)(pvars + 0x8EC) + t) % n;
+        vec_sub_ab(h, tip, moby + 0x10);
+        vec_sub_ba(i, pvars + 0x2C0 + k * 16, moby + 0x10);
         func_L01_0044C280(j, i, h, 0, 0.5f);
-        func_003C3FC0(p + 0x4C0 + *(s32 *)(p + 0x8EC) * 16, g);
-        vec_add_ba(p + 0x2C0 + *(s32 *)(p + 0x8EC) * 16, j, a0 + 0x10);
-        *(s32 *)(p + 0x8EC) = (*(s32 *)(p + 0x8EC) + 1) % D_L24_001DE804;
+        func_003C3FC0(pvars + 0x4C0 + *(s32 *)(pvars + 0x8EC) * 16, g);
+        vec_add_ba(pvars + 0x2C0 + *(s32 *)(pvars + 0x8EC) * 16, j, moby + 0x10);
+        *(s32 *)(pvars + 0x8EC) = (*(s32 *)(pvars + 0x8EC) + 1) % D_L24_001DE804;
     }
-    func_003C3FC0(p + 0x4C0 + *(s32 *)(p + 0x8EC) * 16, g);
-    *(vu0_q *)(p + 0x2C0 + *(s32 *)(p + 0x8EC) * 16) = *(vu0_q *)a;
+    func_003C3FC0(pvars + 0x4C0 + *(s32 *)(pvars + 0x8EC) * 16, g);
+    *(vu0_q *)(pvars + 0x2C0 + *(s32 *)(pvars + 0x8EC) * 16) = *(vu0_q *)tip;
 }
 /* localdecomp:end func_L24_003B69F8 */

@@ -87,19 +87,21 @@ extern s32 func_L01_00494160(s32);
 extern s32 func_L01_00517A80(s32, s32);
 extern s32 func_L01_00517B28(s32, s32, s32);
 
+/* Start callback of the options screen: creates the image loader buffers and elements, the
+   titled frame, the option list and the two slider bars with their knobs. */
 void func_L01_0048FBF0(void) {
-    f32 scale;
-    f32 val;
+    f32 title_scale;
+    f32 title_angle;
 
-    scale = 1.0f;
-    val = 0.0f;
+    title_scale = 1.0f;
+    title_angle = 0.0f;
     D_L01_001D8D68 = -1;
     func_L01_004908D8();
     func_L01_004903F0(D_L01_002EB098);
-    func_L01_00499B20(0xCBD, (s32)&scale, (s32)&val);
+    func_L01_00499B20(0xCBD, (s32)&title_scale, (s32)&title_angle);
     func_L01_00497C90(0x10, 0xD000B, 0xD0000, 0xD0001, 0xD0002, 0xD0003, 0xD0004, 0xD0005, 0xD0008,
-                      func_L01_0041A878(0xCBD), 0xD0006, 0xFF, 0xD0007, 0xCD5, val);
-    func_L01_00517538(0xD0005, scale, scale);
+                      func_L01_0041A878(0xCBD), 0xD0006, 0xFF, 0xD0007, 0xCD5, title_angle);
+    func_L01_00517538(0xD0005, title_scale, title_scale);
     func_L01_005176C8(0x11, 0x1E0000);
     func_L01_004906D0();
     func_L01_00518D40_0048FBF0(0x1E0006);
@@ -185,34 +187,37 @@ static inline s32 pad_axis(u8 *q, u32 neg, u32 pos) {
     return (w & pos) != 0;
 }
 
-void func_L01_00490050(u8 *a0) {
-    char *bf;
-    char *fm;
-    char *s3;
-    char *s2;
-    char *s1;
-    u32 pad;
-    s32 r;
+/* Update callback of the options screen. State 0 runs the list; states 1 to 4 run the
+   progressive scan confirmation, with a countdown that switches the mode back unless confirmed;
+   state 5 moves the picture on screen with the d-pad until the popup closes. */
+void func_L01_00490050(u8 *screen) {
+    char *body;
+    char *format;
+    char *text_before;
+    char *text_middle;
+    char *text_after;
+    u32 buttons;
+    s32 result;
     u8 *p;
-    s32 a;
-    s32 b;
+    s32 dx;
+    s32 dy;
 
     switch (D_L01_001D8D98_00490050) {
     case 1:
         if (func_003B97B0() == 0) {
-            r = func_L01_00498110_00490050();
-            switch (r) {
+            result = func_L01_00498110_00490050();
+            switch (result) {
             case 1:
 
                 D_L01_001D8DA0 = D_L01_001D8D6C;
                 D_L01_001D8D9C_00490050 = D_L01_001D8D70;
-                bf = D_L01_002EAF38;
-                fm = D_L01_001D8DA8;
-                s3 = func_00381FF0(0x511);
-                s2 = func_00381FF0(0x512);
-                s1 = (char *)func_00381FF0(0x513);
-                func_0011B2E8(bf, fm, s3, s2, D_L01_001D8DA0, s1);
-                func_003B9700(0, (s32)func_00381FF0(0x8E3), (s32)func_00381FF0(0x8DF), (s32)bf, 0);
+                body = D_L01_002EAF38;
+                format = D_L01_001D8DA8;
+                text_before = func_00381FF0(0x511);
+                text_middle = func_00381FF0(0x512);
+                text_after = (char *)func_00381FF0(0x513);
+                func_0011B2E8(body, format, text_before, text_middle, D_L01_001D8DA0, text_after);
+                func_003B9700(0, (s32)func_00381FF0(0x8E3), (s32)func_00381FF0(0x8DF), (s32)body, 0);
                 func_003B96D8(0x20, 0x10);
                 D_L01_001D8D98_00490050 = 2;
                 break;
@@ -229,18 +234,18 @@ void func_L01_00490050(u8 *a0) {
         break;
     case 3:
         {
-        char *bf3 = D_L01_002EAF38;
-        char *fm3 = D_L01_001D8DA8;
-        s3 = func_00381FF0(0x511);
-        s2 = func_00381FF0(0x512);
-        s1 = func_00381FF0(0x513);
-        func_0011B2E8(bf3, fm3, s3, s2, D_L01_001D8DA0, s1);
+        char *countdown_body = D_L01_002EAF38;
+        char *countdown_format = D_L01_001D8DA8;
+        text_before = func_00381FF0(0x511);
+        text_middle = func_00381FF0(0x512);
+        text_after = func_00381FF0(0x513);
+        func_0011B2E8(countdown_body, countdown_format, text_before, text_middle, D_L01_001D8DA0, text_after);
         }
         if (func_003B97B0() == 0) {
-            r = func_L01_00498110_00490050();
-            if (r == 1) {
+            result = func_L01_00498110_00490050();
+            if (result == 1) {
                 D_L01_001D8D98_00490050 = 0;
-            } else if (r == 2) {
+            } else if (result == 2) {
                 D_L01_001D8D98_00490050 = 4;
             }
         } else {
@@ -249,8 +254,8 @@ void func_L01_00490050(u8 *a0) {
                 D_L01_001D8DA0 = D_L01_001D8DA0 - 1;
                 if (D_L01_001D8DA0 <= 0) {
                     func_003B9890();
-                    r = 4;
-                    D_L01_001D8D98_00490050 = r;
+                    result = 4;
+                    D_L01_001D8D98_00490050 = result;
                 }
                 D_L01_001D8D9C_00490050 = D_L01_001D8D70;
             }
@@ -265,23 +270,23 @@ void func_L01_00490050(u8 *a0) {
         if (func_003B97B0() == 0) {
             D_L01_001D8D98_00490050 = 0;
         } else {
-            a = pad_axis(D_001D52FC_00490050, 0x8000, 0x2000);
-            b = pad_axis(D_001D52FC_00490050, 0x1000, 0x4000);
-            func_00391408(a, b, 1);
+            dx = pad_axis(D_001D52FC_00490050, 0x8000, 0x2000);
+            dy = pad_axis(D_001D52FC_00490050, 0x1000, 0x4000);
+            func_00391408(dx, dy, 1);
         }
         break;
     case 0:
-        pad = *(u32 *)(D_001D52FC[0] + 0x1C4);
-        func_003BA4F8(func_003B9BD0(0), pad);
+        buttons = *(u32 *)(D_001D52FC[0] + 0x1C4);
+        func_003BA4F8(func_003B9BD0(0), buttons);
         D_L01_001D8D64 = func_003B9C58(func_003B9BD0(0));
-        func_L01_00490970(a0, pad);
+        func_L01_00490970(screen, buttons);
         func_L01_00490A50();
         func_L01_00490FC8();
         break;
     }
     if (func_L01_0047DAB0() != 0) {
         func_L01_0047DAC8();
-        func_L01_00516090_00490050(a0);
+        func_L01_00516090_00490050(screen);
         if (D_L01_001D672C == 0) {
             func_L01_00517748(func_L01_0047EBE0());
         }

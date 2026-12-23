@@ -50,45 +50,48 @@ extern f32 func_L03_0034B440(f32, f32, f32, s32, s32, s32);
 extern s32 func_0038DBD8(s32, s32, f32);
 extern f32 func_003C4088(f32, f32, f32);
 
-void func_L32_003B5C98(void *arg0, void *arg1) {
-    A_003B5C98 *a0 = arg0;
-    B_003B5C98 *a1 = arg1;
+/* Particle update for a streak (two end points) on the platform: placed around the moby's point
+   0 on the first frame, then carried in x while its ends close in, with colors pulsing on the
+   frame counter. */
+void func_L32_003B5C98(void *particle, void *info) {
+    A_003B5C98 *streak = particle;
+    B_003B5C98 *state = info;
     u8 *moby;
-    u8 *sys;
-    u8 *m68;
-    f32 d;
-    f32 s;
+    u8 *emitter;
+    u8 *pvars;
+    f32 height_change;
+    f32 age_fraction;
     f32 t;
 
-    if (a1 == 0) {
+    if (state == 0) {
         return;
     }
-    moby = a1->moby;
-    sys = D_L32_001E24A0;
-    m68 = *(u8 **)(moby + 0x68);
-    if (moby == 0 || m68 == 0 || sys == 0) {
+    moby = state->moby;
+    emitter = D_L32_001E24A0;
+    pvars = *(u8 **)(moby + 0x68);
+    if (moby == 0 || pvars == 0 || emitter == 0) {
         return;
     }
-    if (a1->b9 & 1) {
-        func_003C2F58(moby, 0, a0->p0);
-        a0->p0[2] += D_L32_001DEF00 * 0.5f;
-        *(u128_t *)a0->p1 = *(u128_t *)a0->p0;
-        a0->p1[2] -= D_L32_001DEF00;
-        a0->p1[3] = 1.0f;
-        a0->p0[3] = D_L32_001DEF14;
-        a1->fC = D_L32_001DEF04 * *(f32 *)(m68 + 0x140);
-        a0->alpha = sys[0x10];
+    if (state->b9 & 1) {
+        func_003C2F58(moby, 0, streak->p0);
+        streak->p0[2] += D_L32_001DEF00 * 0.5f;
+        *(u128_t *)streak->p1 = *(u128_t *)streak->p0;
+        streak->p1[2] -= D_L32_001DEF00;
+        streak->p1[3] = 1.0f;
+        streak->p0[3] = D_L32_001DEF14;
+        state->fC = D_L32_001DEF04 * *(f32 *)(pvars + 0x140);
+        streak->alpha = emitter[0x10];
     }
-    s = 1.0f - (f32)a0->hA * 0.25f / (f32)a1->b8;
-    a0->p0[0] += a1->fC;
-    a0->p1[0] += a1->fC;
-    d = D_L32_001DEEFC - D_L32_001DEF00;
-    a0->p0[2] += d / ((f32)a1->b8 * 4.0f);
-    a0->p1[2] -= d / ((f32)a1->b8 * 4.0f);
-    a0->p0[3] += D_L32_001DEF14 * d / (D_L32_001DEF00 * 4.0f * (f32)a1->b8);
+    age_fraction = 1.0f - (f32)streak->hA * 0.25f / (f32)state->b8;
+    streak->p0[0] += state->fC;
+    streak->p1[0] += state->fC;
+    height_change = D_L32_001DEEFC - D_L32_001DEF00;
+    streak->p0[2] += height_change / ((f32)state->b8 * 4.0f);
+    streak->p1[2] -= height_change / ((f32)state->b8 * 4.0f);
+    streak->p0[3] += D_L32_001DEF14 * height_change / (D_L32_001DEF00 * 4.0f * (f32)state->b8);
     t = func_L03_0034B440((f32)(D_L32_001DF9C0 % D_L32_001DEEF4), (f32)D_L32_001DEEF4, 1.0f, 0, 0, 5);
-    a0->col0 = func_0038DBD8(D_L32_001DEEEC, D_L32_001DEEF0, t);
+    streak->col0 = func_0038DBD8(D_L32_001DEEEC, D_L32_001DEEF0, t);
     t = func_L03_0034B440((f32)(D_L32_001DF9C0 % D_L32_001DEEE8), (f32)D_L32_001DEEE8, 1.0f, 0, 0, 5);
-    a0->col1 = a0->col0 = (a0->col0 & 0xFFFFFF) + ((s32)(func_003C4088(D_L32_001DEEE4, D_L32_001DEEE0, t) * (1.0f - s)) << 24);
+    streak->col1 = streak->col0 = (streak->col0 & 0xFFFFFF) + ((s32)(func_003C4088(D_L32_001DEEE4, D_L32_001DEEE0, t) * (1.0f - age_fraction)) << 24);
 }
 /* localdecomp:end func_L32_003B5C98 */

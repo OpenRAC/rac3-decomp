@@ -53,9 +53,11 @@ extern void func_L01_003B54C0(Moby_003B3CC0 *m, s32 value);
 
 /* localdecomp:start func_L01_003B5498 */
 extern void func_L01_004450F0(s32, s32, s32);
-void func_L01_003B5498(u8 *obj) {
-    obj[48] = 255;
-    ((void (*)(u8 *, s32, s32))func_L01_004450F0)(obj, 1, -1);
+/* Sets up the mission result controller: sets its byte at +0x30 to 255 and enters the idle state
+   1. */
+void func_L01_003B5498(u8 *self) {
+    self[48] = 255;
+    ((void (*)(u8 *, s32, s32))func_L01_004450F0)(self, 1, -1);
 }
 /* localdecomp:end func_L01_003B5498 */
 
@@ -63,27 +65,33 @@ void func_L01_003B5498(u8 *obj) {
 extern void func_L01_004450F0(s32, s32, s32);
 
 
-void func_L01_003B54C0(Moby_003B3CC0 *m, s32 value) {
-    m->w68[3] = value;
-    ((void (*)(Moby_003B3CC0 *, s32, s32))func_L01_004450F0)(m, 2, -1);
-    m->h34 &= ~2;
+/* Starts the mission result sequence: stores whether the mission succeeded, enters state 2 and
+   clears the moby's mode bit 1. */
+void func_L01_003B54C0(Moby_003B3CC0 *self, s32 succeeded) {
+    self->w68[3] = succeeded;
+    ((void (*)(Moby_003B3CC0 *, s32, s32))func_L01_004450F0)(self, 2, -1);
+    self->h34 &= ~2;
 }
 /* localdecomp:end func_L01_003B54C0 */
 
 /* localdecomp:start func_L01_003B5500 */
 extern u8 *D_L01_001E0100[];
 extern void func_L01_004F50C8(u8 *, u8 *, s32, s32);
-void func_L01_003B5500(s32 a0, s32 a1, s32 a2) {
-    u8 *p = D_L01_001E0100[0] + (a2 << 7);
-    func_L01_004F50C8(p + 48, p + 112, 0, 1);
+/* Teleports the hero to the position and angles of the given cuboid, resetting the camera. The
+   first two arguments are unused. */
+void func_L01_003B5500(s32 a0, s32 a1, s32 cuboid) {
+    u8 *cuboid_data = D_L01_001E0100[0] + (cuboid << 7);
+    func_L01_004F50C8(cuboid_data + 48, cuboid_data + 112, 0, 1);
 }
 /* localdecomp:end func_L01_003B5500 */
 
 /* localdecomp:start func_L01_003B5538 */
 extern s32 D_L01_001DE758;
-s32 *func_L01_003B5538(s32 a0, s32 a1, s32 *a2) {
-    if (a1 == 6) {
-        *a2 = 4;
+/* Class interface lookup: for kind 6 returns the table D_L01_001DE758 and stores its size, 4;
+   returns 0 for other kinds. */
+s32 *func_L01_003B5538(s32 a0, s32 kind, s32 *size_out) {
+    if (kind == 6) {
+        *size_out = 4;
         return &D_L01_001DE758;
     }
     return 0;
@@ -97,41 +105,44 @@ extern void func_L01_003B78F8(u8 *a0, u8 *s, s32 a2, f32 t);
 extern Fn_003B52B0 *func_L01_00326D98(void);
 extern u8 *D_L01_001E001C_003B5558[];
 
-void func_L01_003B5558(u8 *a0) {
-    u8 *s = *(u8 **)(a0 + 104);
-    Fn_003B52B0 *t;
-    s32 r;
-    if (a0[32] == 0) {
-        func_L01_003B56B8(a0, s);
+/* Update of the enemy spawner. While active it waits for its respawn timer and spawns the next
+   wave; state 3 waits for the remaining enemies to die, and state 4 waits for the carrier to be
+   ready again. */
+void func_L01_003B5558(u8 *self) {
+    u8 *spawner = *(u8 **)(self + 104);
+    Fn_003B52B0 *iface;
+    s32 count;
+    if (self[32] == 0) {
+        func_L01_003B56B8(self, spawner);
     }
-    switch (a0[32]) {
+    switch (self[32]) {
     case 1:
-        *(u16 *)(a0 + 52) |= 2;
+        *(u16 *)(self + 52) |= 2;
         break;
     case 2:
-        if (*(s32 *)(s + 36) != 0) {
-            if (func_0038CAD0(s + 36) != 0) {
-                r = func_L01_003B7AA8(a0, s);
-                if (r != 0) {
-                    func_L01_003B78F8(a0, s, r, *(f32 *)(s + 12));
+        if (*(s32 *)(spawner + 36) != 0) {
+            if (func_0038CAD0(spawner + 36) != 0) {
+                count = func_L01_003B7AA8(self, spawner);
+                if (count != 0) {
+                    func_L01_003B78F8(self, spawner, count, *(f32 *)(spawner + 12));
                 }
             }
         } else {
-            if (func_L01_003B7AA8(a0, s) != 0) {
-                *(s32 *)(s + 36) = *(s32 *)(s + 32);
+            if (func_L01_003B7AA8(self, spawner) != 0) {
+                *(s32 *)(spawner + 36) = *(s32 *)(spawner + 32);
             }
         }
         break;
     case 3:
-        if (*(s32 *)(s + 196) == *(s32 *)(s + 192)) {
-            func_L01_004450F0(a0, 1, -1);
+        if (*(s32 *)(spawner + 196) == *(s32 *)(spawner + 192)) {
+            func_L01_004450F0(self, 1, -1);
         }
         break;
     case 4:
-        if (func_0038CAD0(s + 36) != 0) {
-            t = func_L01_00326D98();
-            if (((s32 (*)(u8 *))t[2])(D_L01_001E001C_003B5558[0] + (*(s32 *)(s + 108) << 8)) != 0) {
-                func_L01_004450F0(a0, a0[188], -1);
+        if (func_0038CAD0(spawner + 36) != 0) {
+            iface = func_L01_00326D98();
+            if (((s32 (*)(u8 *))iface[2])(D_L01_001E001C_003B5558[0] + (*(s32 *)(spawner + 108) << 8)) != 0) {
+                func_L01_004450F0(self, self[188], -1);
             }
         }
         break;

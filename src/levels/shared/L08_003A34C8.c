@@ -57,70 +57,75 @@ extern void func_L01_004AA7E8(void *, s32);
 extern void func_L01_004443E8(u8 *, s32, s32);
 extern void func_003C2880(u8 *);
 
-s32 func_L08_003A34C8(S_Moby3A1638 *arg) {
-    M_003A34C8 *m = (M_003A34C8 *)arg;
-    P_003A34C8 *p = (P_003A34C8 *)m->p68;
+/* Sets up this enemy's damage record, walking limits and animation; one with a linked moby
+   starts hidden. Returns 1 if it was already killed (after removing the linked mobys), else 0
+   after saving its starting position. */
+s32 func_L08_003A34C8(S_Moby3A1638 *self) {
+    M_003A34C8 *moby = (M_003A34C8 *)self;
+    P_003A34C8 *pvars = (P_003A34C8 *)moby->p68;
     s32 id;
     s32 b;
 
-    p->b170 = 10;
-    p->b1A8 = 2;
-    p->b171 = 7;
-    p->b176 = 7;
-    p->f19C = 0.15f;
-    p->b1D7 = 1;
-    p->b1DB = 0xFF;
-    p->f190 = 0.5f;
-    p->f194 = 0.5f;
-    p->b1D8 = 0;
-    p->b1D9 = 0;
-    p->b1DA = 0;
-    p->w218 = 1;
-    m->f2C = *(f32 *)(m->p24 + 0x24) * 1.25f;
-    p->f70 = 2.6f;
-    p->f74 = 0.5f;
-    p->f78 = 0.5f;
-    p->f7C = 1.0f;
-    p->f80 = 0.7853982f;
-    p->fA0 = 0.34906584f;
-    p->f9C = 0.00392f;
-    func_L01_0045BD78(m, 0.016f, 0.120000005f, 0.010053097f, 0.25132743f);
-    p->b58 = 0x14;
-    p->b5A = 0xE;
-    if (p->h34 == 0) {
-        p->h34 = 20;
-        p->f30 = 20.0f;
+    pvars->b170 = 10;
+    pvars->b1A8 = 2;
+    pvars->b171 = 7;
+    pvars->b176 = 7;
+    pvars->f19C = 0.15f;
+    pvars->b1D7 = 1;
+    pvars->b1DB = 0xFF;
+    pvars->f190 = 0.5f;
+    pvars->f194 = 0.5f;
+    pvars->b1D8 = 0;
+    pvars->b1D9 = 0;
+    pvars->b1DA = 0;
+    pvars->w218 = 1;
+    moby->f2C = *(f32 *)(moby->p24 + 0x24) * 1.25f;
+    pvars->f70 = 2.6f;
+    pvars->f74 = 0.5f;
+    pvars->f78 = 0.5f;
+    pvars->f7C = 1.0f;
+    pvars->f80 = 0.7853982f;
+    pvars->fA0 = 0.34906584f;
+    pvars->f9C = 0.00392f;
+    func_L01_0045BD78(moby, 0.016f, 0.120000005f, 0.010053097f, 0.25132743f);
+    pvars->b58 = 0x14;
+    pvars->b5A = 0xE;
+    if (pvars->h34 == 0) {
+        pvars->h34 = 20;
+        pvars->f30 = 20.0f;
     }
-    p->f40 = 2.0f;
-    p->b39 = 1;
-    p->b3F = 0;
-    p->b64 = 0;
-    p->b3E = 1;
-    func_L01_004450F0(m, 1, 0);
-    if (m->b43 != 1) func_003C3A10(m, 1, 0, 8);
-    if (p->w2E0 != -1 || p->w2F8 != -1) {
-        func_L01_004450F0(m, 11, 3);
-        m->w98 = 0;
-        m->h34 = (m->h34 | 0x41) & 0xEFFF;
-        func_L01_004AA7E8(m, 1);
+    pvars->f40 = 2.0f;
+    pvars->b39 = 1;
+    pvars->b3F = 0;
+    pvars->b64 = 0;
+    pvars->b3E = 1;
+    func_L01_004450F0(moby, 1, 0);
+    if (moby->b43 != 1) func_003C3A10(moby, 1, 0, 8);
+    if (pvars->w2E0 != -1 || pvars->w2F8 != -1) {
+        func_L01_004450F0(moby, 11, 3);
+        moby->w98 = 0;
+        moby->h34 = (moby->h34 | 0x41) & 0xEFFF;
+        func_L01_004AA7E8(moby, 1);
     }
-    id = m->hB2;
+    /* Killed earlier: either its UID is flagged as gone or its kill count for this level is
+       above zero. */
+    id = moby->hB2;
     if (D_L08_00235280.spent[(s16)id] || (b = D_001BBE90[((s16)id >> 1) + (D_001D545C << 10)], (id & 1) ? (b >> 4) & 7 : b & 7)) {
-        if (p->w2E0 != -1) {
-            u8 *o = D_L08_001DF21C + (p->w2E0 << 8);
-            func_L01_004443E8(o, 0, 3);
-            func_003C2880(o);
+        if (pvars->w2E0 != -1) {
+            u8 *linked = D_L08_001DF21C + (pvars->w2E0 << 8);
+            func_L01_004443E8(linked, 0, 3);
+            func_003C2880(linked);
         }
-        if (p->w2F8 != -1) {
-            u8 *o = D_L08_001DF21C + (p->w2F8 << 8);
-            func_L01_004443E8(o, 0, 3);
-            func_003C2880(o);
+        if (pvars->w2F8 != -1) {
+            u8 *linked = D_L08_001DF21C + (pvars->w2F8 << 8);
+            func_L01_004443E8(linked, 0, 3);
+            func_003C2880(linked);
         }
         return 1;
     }
-    p->v2C0 = m->pos;
-    p->w320 = 0;
-    p->w324 = 0;
+    pvars->v2C0 = moby->pos;
+    pvars->w320 = 0;
+    pvars->w324 = 0;
     return 0;
 }
 /* localdecomp:end func_L08_003A34C8 */
@@ -132,56 +137,58 @@ extern void func_L01_00456160(u8 *, u8 *);
 extern void func_L01_00451FE0(u8 *, s32, void *, f32, f32, f32, f32, s32, f32, f32,
                               s32, s32, s32, s32, f32, f32, s32, s32);
 
+/* Death routine of this enemy: the first time, spawns a moby of class 0x8C4 and adds to the
+   UID's kill count; then breaks up and removes the two linked mobys and reports the kill. */
 void func_L08_003A37A0(S_Moby3A1638 *self) {
-    u8 *a0 = (u8 *)self;
-    u8 *v = *(u8 **)(a0 + 0x68);
-    u8 *o;
-    s32 id;
-    s32 id2;
-    s32 b;
+    u8 *moby = (u8 *)self;
+    u8 *pvars = *(u8 **)(moby + 0x68);
+    u8 *spawned;
+    s32 uid;
+    s32 uid_again;
+    s32 kill_count;
 
-    id = *(u16 *)(a0 + 0xB2);
-    if (D_L08_00235280.spent[(s16)id] == 0) {
-        b = D_001BBE90[((s16)id >> 1) + (D_001D545C << 10)];
-        if (id & 1)
-            b = (b >> 4) & 7;
+    uid = *(u16 *)(moby + 0xB2);
+    if (D_L08_00235280.spent[(s16)uid] == 0) {
+        kill_count = D_001BBE90[((s16)uid >> 1) + (D_001D545C << 10)];
+        if (uid & 1)
+            kill_count = (kill_count >> 4) & 7;
         else
-            b = b & 7;
-        if (b == 0) {
-            o = func_003C24B0(0x8C4, 0x80);
-            func_L01_00456160(o, a0);
-            *(f32 *)(o + 0x18) += 1.5f;
-            *(f32 *)(o + 0x2C) = *(f32 *)(*(u8 **)(o + 0x24) + 0x24) * 0.5f;
-            id2 = *(u16 *)(a0 + 0xB2);
-            if (id2 & 1) {
-                if (((D_001BBE90[((s16)id2 >> 1) + (D_001D545C << 10)] >> 4) & 7) != 7)
-                    D_001BBE90[((s16)id2 >> 1) + (D_001D545C << 10)] += 0x10;
+            kill_count = kill_count & 7;
+        if (kill_count == 0) {
+            spawned = func_003C24B0(0x8C4, 0x80);
+            func_L01_00456160(spawned, moby);
+            *(f32 *)(spawned + 0x18) += 1.5f;
+            *(f32 *)(spawned + 0x2C) = *(f32 *)(*(u8 **)(spawned + 0x24) + 0x24) * 0.5f;
+            uid_again = *(u16 *)(moby + 0xB2);
+            if (uid_again & 1) {
+                if (((D_001BBE90[((s16)uid_again >> 1) + (D_001D545C << 10)] >> 4) & 7) != 7)
+                    D_001BBE90[((s16)uid_again >> 1) + (D_001D545C << 10)] += 0x10;
             } else {
-                if ((D_001BBE90[((s16)id2 >> 1) + (D_001D545C << 10)] & 7) != 7)
-                    D_001BBE90[((s16)id2 >> 1) + (D_001D545C << 10)] += 1;
+                if ((D_001BBE90[((s16)uid_again >> 1) + (D_001D545C << 10)] & 7) != 7)
+                    D_001BBE90[((s16)uid_again >> 1) + (D_001D545C << 10)] += 1;
             }
         }
     }
-    if (*(s32 *)(v + 0x2E0) != -1) {
-        u8 *m = D_L08_001DF21C + (*(s32 *)(v + 0x2E0) << 8);
+    if (*(s32 *)(pvars + 0x2E0) != -1) {
+        u8 *m = D_L08_001DF21C + (*(s32 *)(pvars + 0x2E0) << 8);
         func_L01_00451FE0(m, 0x4FFF, D_L08_001D66B0, 3.0f, 6.0f, 3.0f, 6.0f, 255,
                           -1.0f, -1.0f, 180, 0, 0, 35, 1.0f, 1.0f, 0, 3);
         func_L01_00451FE0(m, 0x4FFF, D_L08_001D66B0, 3.0f, 6.0f, 3.0f, 6.0f, 255,
                           -1.0f, -1.0f, 180, 0, 0, 35, 1.0f, 1.0f, 0, 3);
         func_L01_004443E8(m, 0, 3);
         func_003C2880(m);
-        *(s32 *)(v + 0x2E0) = -1;
+        *(s32 *)(pvars + 0x2E0) = -1;
     }
-    if (*(s32 *)(v + 0x2F8) != -1) {
-        u8 *m = D_L08_001DF21C + (*(s32 *)(v + 0x2F8) << 8);
+    if (*(s32 *)(pvars + 0x2F8) != -1) {
+        u8 *m = D_L08_001DF21C + (*(s32 *)(pvars + 0x2F8) << 8);
         func_L01_00451FE0(m, 0x4FFF, D_L08_001D66B0, 3.0f, 6.0f, 3.0f, 6.0f, 255,
                           -1.0f, -1.0f, 180, 0, 0, 35, 1.0f, 1.0f, 0, 3);
         func_L01_00451FE0(m, 0x4FFF, D_L08_001D66B0, 3.0f, 6.0f, 3.0f, 6.0f, 255,
                           -1.0f, -1.0f, 180, 0, 0, 35, 1.0f, 1.0f, 0, 3);
         func_L01_004443E8(m, 0, 3);
         func_003C2880(m);
-        *(s32 *)(v + 0x2F8) = -1;
+        *(s32 *)(pvars + 0x2F8) = -1;
     }
-    func_L01_004443E8(a0, 0, 3);
+    func_L01_004443E8(moby, 0, 3);
 }
 /* localdecomp:end func_L08_003A37A0 */

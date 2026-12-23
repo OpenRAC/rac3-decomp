@@ -140,12 +140,14 @@ __asm__(".extern D_L01_001DF714, 4");
 extern s32 D_L01_001DF718;
 extern s32 D_L01_001DF710;
 extern s32 D_L01_001DF714;
+/* Draws a full-screen overlay: one texture (0x42) mirrored into the four quarters of the screen,
+   then a second texture stretched over the whole of it. */
 void func_L01_003EB750(void) {
     extern void func_L01_004C5E28(void);
     extern void func_003A9440(s32, unsigned long);
     extern unsigned long func_00389598(s32);
     extern void func_0038B4D0(s32, s32, s32, s32, s32, s32, s32, s32, unsigned long, unsigned long);
-    unsigned long texture, last_texture;
+    unsigned long quarter_texture, overlay_texture;
     func_L01_004C5E28();
     if (D_L01_001D5520) {
         D_L01_001DF718 = -1;
@@ -154,14 +156,14 @@ void func_L01_003EB750(void) {
     }
     func_003A9440(0x47, 0x513F1);
     func_003A9440(0x42, 0x800000006AUL);
-    texture = func_00389598(0x42);
-    func_0038B4D0(0, 0, (s32)(D_L01_001CFEC0.width * 0.5f), (s32)(D_L01_001CFEC0.height * 0.5f), 0, 0, 255, 255, 0x647F7F7F, texture);
-    func_0038B4D0(D_L01_001CFEC0.width, 0, -(s32)(D_L01_001CFEC0.width * 0.5f), (s32)(D_L01_001CFEC0.height * 0.5f), 0, 0, 255, 255, 0x647F7F7F, texture);
-    func_0038B4D0(0, D_L01_001CFEC0.height, (s32)(D_L01_001CFEC0.width * 0.5f), -(s32)(D_L01_001CFEC0.height * 0.5f), 0, 0, 255, 255, 0x647F7F7F, texture);
-    func_0038B4D0(D_L01_001CFEC0.width, D_L01_001CFEC0.height, -(s32)(D_L01_001CFEC0.width * 0.5f), -(s32)(D_L01_001CFEC0.height * 0.5f), 0, 0, 255, 255, 0x647F7F7F, texture);
+    quarter_texture = func_00389598(0x42);
+    func_0038B4D0(0, 0, (s32)(D_L01_001CFEC0.width * 0.5f), (s32)(D_L01_001CFEC0.height * 0.5f), 0, 0, 255, 255, 0x647F7F7F, quarter_texture);
+    func_0038B4D0(D_L01_001CFEC0.width, 0, -(s32)(D_L01_001CFEC0.width * 0.5f), (s32)(D_L01_001CFEC0.height * 0.5f), 0, 0, 255, 255, 0x647F7F7F, quarter_texture);
+    func_0038B4D0(0, D_L01_001CFEC0.height, (s32)(D_L01_001CFEC0.width * 0.5f), -(s32)(D_L01_001CFEC0.height * 0.5f), 0, 0, 255, 255, 0x647F7F7F, quarter_texture);
+    func_0038B4D0(D_L01_001CFEC0.width, D_L01_001CFEC0.height, -(s32)(D_L01_001CFEC0.width * 0.5f), -(s32)(D_L01_001CFEC0.height * 0.5f), 0, 0, 255, 255, 0x647F7F7F, quarter_texture);
     func_003A9440(0x42, 0x800000006AUL);
     func_003A9440(0x42, 0x8000000054UL);
-    last_texture = func_00389598(D_L01_001DF718);
-    func_0038B4D0(0, 0, D_L01_001CFEC0.width, D_L01_001CFEC0.height, 10, 8, D_L01_001DF710, D_L01_001DF714, 0x7F6F6F6F, last_texture);
+    overlay_texture = func_00389598(D_L01_001DF718);
+    func_0038B4D0(0, 0, D_L01_001CFEC0.width, D_L01_001CFEC0.height, 10, 8, D_L01_001DF710, D_L01_001DF714, 0x7F6F6F6F, overlay_texture);
 }
 /* localdecomp:end func_L01_003EB750 */

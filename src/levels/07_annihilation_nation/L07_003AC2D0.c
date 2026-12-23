@@ -8,45 +8,48 @@ extern void func_L01_0045BD78(void *, f32, f32, f32, f32);
 void func_L07_003ACA00(void *);
 void func_L07_003ACA48(void *);
 
-void func_L07_003AC2D0(u8 *self) {
-    u8 *v = *(u8 **)(self + 0x68);
+/* Initializes the trail enemy: scales health and damage by the arena mode (changing class in
+   modes 1 and 3), sets its movement and reaction tuning and its activate and reset callbacks,
+   then resets it. */
+void func_L07_003AC2D0(u8 *moby) {
+    u8 *pvars = *(u8 **)(moby + 0x68);
     s32 mode = func_L07_003C1AF8();
-    u8 *p = v + 0x30;
-    f32 factor = func_L07_003C1B40(mode);
-    *(s16 *)(p + 4) = *(s16 *)(v + 0x34) * factor;
-    *(f32 *)(v + 0x30) = *(s16 *)(p + 4);
-    p[0x14] = v[0x44] * factor;
-    p[0x15] = v[0x45] * factor;
-    p[0x16] = v[0x46] * factor;
-    if (mode == 1 || mode == 3) func_L01_00446058(self, 0x1D89, 0x19BE);
-    p[0x28] = 20;
-    p[0x2A] = 14;
-    *(f32 *)(p + 0x10) = 1.0f;
-    p[0xF] = 0;
-    p[9] = 0;
-    *(f32 *)(v + 0xA0) = 1.0f;
-    *(f32 *)(v + 0xA4) = 0.5f;
-    *(f32 *)(v + 0xAC) = 0.15f;
-    *(f32 *)(v + 0x158) = 0.5f;
-    v[0xB8] = 255;
-    v[0x80] = 5;
-    *(f32 *)(v + 0x120) = 1.0f;
-    *(s32 *)(v + 0x124) |= 1;
-    *(f32 *)(v + 0x150) = 0.9749999642372131f;
-    *(f32 *)(v + 0x154) = 0.15f;
-    *(f32 *)(v + 0x15C) = 0.5f;
-    *(f32 *)(v + 0x160) = 3.1415927f;
-    *(f32 *)(v + 0x180) = 0.7853982f;
-    *(f32 *)(v + 0x17C) = 0.003920000046491623f;
-    *(s32 *)(v + 0x23C) = 0;
-    *(void (**)(void *))(v + 0x244) = func_L07_003ACA48;
-    *(void (**)(void *))(v + 0x248) = func_L07_003ACA00;
-    v[0x25D] = 0;
-    *(s16 *)(v + 0x24C) = -1;
-    v[0x25F] = 7;
-    *(s16 *)(v + 0x564) = 0;
-    func_L01_0045BD78(self, 0.0014000000664964318f, 0.07000000774860382f, 0.005026548635214567f, 0.12566371262073517f);
-    func_L07_003ACA00(self);
+    u8 *health_block = pvars + 0x30;
+    f32 scale = func_L07_003C1B40(mode);
+    *(s16 *)(health_block + 4) = *(s16 *)(pvars + 0x34) * scale;
+    *(f32 *)(pvars + 0x30) = *(s16 *)(health_block + 4);
+    health_block[0x14] = pvars[0x44] * scale;
+    health_block[0x15] = pvars[0x45] * scale;
+    health_block[0x16] = pvars[0x46] * scale;
+    if (mode == 1 || mode == 3) func_L01_00446058(moby, 0x1D89, 0x19BE);
+    health_block[0x28] = 20;
+    health_block[0x2A] = 14;
+    *(f32 *)(health_block + 0x10) = 1.0f;
+    health_block[0xF] = 0;
+    health_block[9] = 0;
+    *(f32 *)(pvars + 0xA0) = 1.0f;
+    *(f32 *)(pvars + 0xA4) = 0.5f;
+    *(f32 *)(pvars + 0xAC) = 0.15f;
+    *(f32 *)(pvars + 0x158) = 0.5f;
+    pvars[0xB8] = 255;
+    pvars[0x80] = 5;
+    *(f32 *)(pvars + 0x120) = 1.0f;
+    *(s32 *)(pvars + 0x124) |= 1;
+    *(f32 *)(pvars + 0x150) = 0.9749999642372131f;
+    *(f32 *)(pvars + 0x154) = 0.15f;
+    *(f32 *)(pvars + 0x15C) = 0.5f;
+    *(f32 *)(pvars + 0x160) = 3.1415927f;
+    *(f32 *)(pvars + 0x180) = 0.7853982f;
+    *(f32 *)(pvars + 0x17C) = 0.003920000046491623f;
+    *(s32 *)(pvars + 0x23C) = 0;
+    *(void (**)(void *))(pvars + 0x244) = func_L07_003ACA48;
+    *(void (**)(void *))(pvars + 0x248) = func_L07_003ACA00;
+    pvars[0x25D] = 0;
+    *(s16 *)(pvars + 0x24C) = -1;
+    pvars[0x25F] = 7;
+    *(s16 *)(pvars + 0x564) = 0;
+    func_L01_0045BD78(moby, 0.0014000000664964318f, 0.07000000774860382f, 0.005026548635214567f, 0.12566371262073517f);
+    func_L07_003ACA00(moby);
 }
 /* localdecomp:end func_L07_003AC2D0 */
 
@@ -123,7 +126,10 @@ typedef struct {
 extern u8 D_L07_001D66B0[] __attribute__((section(".sdata")));
 extern u8 D_L07_001E1EC0[];
 
-void func_L07_003AC500(O_003AC500 *a) {
+/* Per-frame upkeep of the trail enemy: handles hits and explodes it when its health is gone,
+   turns the torso towards the target, rolls the lower joint, turns the head to watch its look
+   target and applies contact damage. */
+void func_L07_003AC500(O_003AC500 *moby) {
     extern s32 func_L01_00452FB0(void *, void *, s32, s32, s32);
     extern void func_L07_003333F8(s32, f32, f32);
     extern void func_L07_00334588(void *);
@@ -144,80 +150,80 @@ void func_L07_003AC500(O_003AC500 *a) {
     extern f32 func_L01_0040E548(void *, void *);
     extern void func_L01_004472C0(void *);
     extern void func_L01_00446780(void *, void *, s32, f32, f32, f32, s32, s32, s32);
-    S_003AC500 *s;
-    V4_003AC500 v;
-    f32 f;
-    f32 d;
+    S_003AC500 *pvars;
+    V4_003AC500 point;
+    f32 health_before;
+    f32 angle;
 
-    s = a->p68;
-    if (a->b20 == 1) {
+    pvars = moby->p68;
+    if (moby->b20 == 1) {
         return;
     }
-    f = s->f30;
-    if (func_L01_00452FB0(a, s->b70, 0, 0, 0) != 0) {
-        func_L07_003333F8(s->w240, f, s->f30);
-        s->w188 = s->w188 & ~0x10;
-        func_L07_00334588(a);
+    health_before = pvars->f30;
+    if (func_L01_00452FB0(moby, pvars->b70, 0, 0, 0) != 0) {
+        func_L07_003333F8(pvars->w240, health_before, pvars->f30);
+        pvars->w188 = pvars->w188 & ~0x10;
+        func_L07_00334588(moby);
     }
-    if (s->f30 <= 0.0f) {
-        v.q = a->v10.q;
-        v.f[2] = v.f[2] + s->f40;
-        func_L01_003303B8(v.f, 0, 10, 5, 4, 10, 15, 0, 0.5f, 0.0f, 0.0f, 2.0f,
+    if (pvars->f30 <= 0.0f) {
+        point.q = moby->v10.q;
+        point.f[2] = point.f[2] + pvars->f40;
+        func_L01_003303B8(point.f, 0, 10, 5, 4, 10, 15, 0, 0.5f, 0.0f, 0.0f, 2.0f,
                           0, 0, 0, 0, 0, 0, 0x1010000, 0, 0x388EF7, 0x63F7, 0x407FFF, 0x20FF, 0x8FFF, 0x3064FF, 0x7F60A0FF,
                           0x280000FF, 0x3064FF, 0);
-        func_L01_00451FE0(a, 0x7FFF, D_L07_001D66B0, 3.0f, 6.0f, 3.0f, 6.0f, 0xFF, -1.0f, -1.0f, 0xB4, 0, 0, 0x23, 1.0f, 1.0f, 0, 3);
-        func_L07_003315B0(a);
-        func_003A52A0(8, 0, a);
+        func_L01_00451FE0(moby, 0x7FFF, D_L07_001D66B0, 3.0f, 6.0f, 3.0f, 6.0f, 0xFF, -1.0f, -1.0f, 0xB4, 0, 0, 0x23, 1.0f, 1.0f, 0, 3);
+        func_L07_003315B0(moby);
+        func_003A52A0(8, 0, moby);
         return;
     }
-    if (s->w228 == 1) {
-        qzero(&v);
-        func_L01_00446A70(a, a, 0x10000, &v, &v, (f32)s->h34);
-    } else if (s->b5E != 0 || s->b60 != 0 || s->b3E == 2) {
-        func_L07_003315B0(a);
+    if (pvars->w228 == 1) {
+        qzero(&point);
+        func_L01_00446A70(moby, moby, 0x10000, &point, &point, (f32)pvars->h34);
+    } else if (pvars->b5E != 0 || pvars->b60 != 0 || pvars->b3E == 2) {
+        func_L07_003315B0(moby);
         return;
     }
-    func_L07_00331158(a);
-    if ((s->w188 & 0x10) != 0) {
-        d = func_0038D160(s->f130 - a->v10.f[0], s->f134 - a->v10.f[1]);
-        d = func_0038DB00(d, a->fF8);
-        s->f2C8 = d;
-        if (d > 1.5707964f) {
-            s->f2C8 = 1.5707964f;
-        } else if (d < -1.5707964f) {
-            s->f2C8 = -1.5707964f;
+    func_L07_00331158(moby);
+    if ((pvars->w188 & 0x10) != 0) {
+        angle = func_0038D160(pvars->f130 - moby->v10.f[0], pvars->f134 - moby->v10.f[1]);
+        angle = func_0038DB00(angle, moby->fF8);
+        pvars->f2C8 = angle;
+        if (angle > 1.5707964f) {
+            pvars->f2C8 = 1.5707964f;
+        } else if (angle < -1.5707964f) {
+            pvars->f2C8 = -1.5707964f;
         }
     } else {
-        s->f2C8 = 0.0f;
+        pvars->f2C8 = 0.0f;
     }
-    func_L01_0044E850(a, s->b260, 2, 0.0144000007f, 0.43200004f);
-    s->f344 = s->f56C;
-    func_L01_0044E850(a, s->b2E0, 3, 0.0432f, 0.43200004f);
-    if (s->h144 == 1) {
-        func_003C2F58(a, 4, &v);
-        d = func_0038D160(s->p140->f10 - v.f[0], s->p140->f14 - v.f[1]);
-        d = func_0038DB48(d - s->f2A8 - a->fF8);
-        s->f3C8 = d;
-        if (d > 0.7853982f) {
-            s->f3C8 = 0.7853982f;
-        } else if (d < -0.7853982f) {
-            s->f3C8 = -0.7853982f;
+    func_L01_0044E850(moby, pvars->b260, 2, 0.0144000007f, 0.43200004f);
+    pvars->f344 = pvars->f56C;
+    func_L01_0044E850(moby, pvars->b2E0, 3, 0.0432f, 0.43200004f);
+    if (pvars->h144 == 1) {
+        func_003C2F58(moby, 4, &point);
+        angle = func_0038D160(pvars->p140->f10 - point.f[0], pvars->p140->f14 - point.f[1]);
+        angle = func_0038DB48(angle - pvars->f2A8 - moby->fF8);
+        pvars->f3C8 = angle;
+        if (angle > 0.7853982f) {
+            pvars->f3C8 = 0.7853982f;
+        } else if (angle < -0.7853982f) {
+            pvars->f3C8 = -0.7853982f;
         }
-        d = func_0038D160(func_0038CF38(&v, (u8 *)s->p140 + 0x10), s->p140->f18 - v.f[2]);
-        d = -d;
-        s->f3C4 = d;
-        if (d > 0.2617994f) {
-            s->f3C4 = 0.2617994f;
-        } else if (d < -0.2617994f) {
-            s->f3C4 = -0.2617994f;
+        angle = func_0038D160(func_0038CF38(&point, (u8 *)pvars->p140 + 0x10), pvars->p140->f18 - point.f[2]);
+        angle = -angle;
+        pvars->f3C4 = angle;
+        if (angle > 0.2617994f) {
+            pvars->f3C4 = 0.2617994f;
+        } else if (angle < -0.2617994f) {
+            pvars->f3C4 = -0.2617994f;
         }
     }
-    func_L01_0044E850(a, s->b360, 4, 0.0432f, 0.43200004f);
-    func_L07_004522E8(a, 5, s->b3E0, 2.5f);
-    if (a->b31 != 0 && func_L01_0040E548(D_L07_001E1EC0, &a->v10) < 576.0f) {
-        func_L01_004472C0(a);
-        a->b6F = 0x16;
+    func_L01_0044E850(moby, pvars->b360, 4, 0.0432f, 0.43200004f);
+    func_L07_004522E8(moby, 5, pvars->b3E0, 2.5f);
+    if (moby->b31 != 0 && func_L01_0040E548(D_L07_001E1EC0, &moby->v10) < 576.0f) {
+        func_L01_004472C0(moby);
+        moby->b6F = 0x16;
     }
-    func_L01_00446780(a, &a->v10, 0x8000000, 1.6f, 1.0f, 1.0f, 0, 1, 0);
+    func_L01_00446780(moby, &moby->v10, 0x8000000, 1.6f, 1.0f, 1.0f, 0, 1, 0);
 }
 /* localdecomp:end func_L07_003AC500 */

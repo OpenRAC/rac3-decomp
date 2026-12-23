@@ -77,11 +77,13 @@ extern Type_004A3A90 *D_L01_001E001C;
 extern Type_004A3A90 *D_L01_001E0020;
 __asm__(".extern D_L01_001E001C, 16");
 __asm__(".extern D_L01_001E0020, 16");
-u8 *func_L01_004A3A90(s32 unused, s32 id) {
-    Type_004A3A90 *p;
-    for (p = D_L01_001E001C; p != D_L01_001E0020; p++) {
-        if (p->fB2 == id) {
-            return (u8 *)p;
+/* Returns the moby whose halfword at +0xB2 (probably its unique id) equals `uid`, or 0. The
+   first argument is not used. */
+u8 *func_L01_004A3A90(s32 unused, s32 uid) {
+    Type_004A3A90 *moby;
+    for (moby = D_L01_001E001C; moby != D_L01_001E0020; moby++) {
+        if (moby->fB2 == uid) {
+            return (u8 *)moby;
         }
     }
     return 0;
@@ -94,19 +96,21 @@ u8 *func_L01_004A3A90(s32 unused, s32 id) {
 extern u8 *func_L01_004A3A90(s32 a, s32 b);
 extern void func_0038CC88(void *dst, void *src, s32 size);
 
+/* Applies a table of saved patches: each entry finds a moby by id and copies `size` bytes into
+   it, or into its pvars when the entry's kind is not 1. Entries whose moby is gone are skipped. */
 void func_L01_004A3AD0(Table_4A0270 *table) {
     s32 i;
     for (i = 0; i < table->count; i++) {
-        Entry_4A0270 *e = &table->entries[i];
-        u8 *obj = func_L01_004A3A90(e->arg0, e->arg1);
-        if (obj != 0) {
-            u8 *dst;
-            if (e->kind == 1) {
-                dst = (u8 *)e->offset + (s32)obj;
+        Entry_4A0270 *entry = &table->entries[i];
+        u8 *moby = func_L01_004A3A90(entry->arg0, entry->arg1);
+        if (moby != 0) {
+            u8 *target;
+            if (entry->kind == 1) {
+                target = (u8 *)entry->offset + (s32)moby;
             } else {
-                dst = (u8 *)e->offset + *(s32 *)(obj + 104);
+                target = (u8 *)entry->offset + *(s32 *)(moby + 104);
             }
-            func_0038CC88(dst, &e->data, e->size);
+            func_0038CC88(target, &entry->data, entry->size);
         }
     }
 }
@@ -116,6 +120,7 @@ void func_L01_004A3AD0(Table_4A0270 *table) {
 extern u8 D_L01_00237860[];
 extern void func_L01_004A3AD0_004A3B88(void *a0);
 
+/* Applies the moby patch table of the saved checkpoint (D_L01_00237860). */
 void func_L01_004A3B88(void) {
     func_L01_004A3AD0_004A3B88(D_L01_00237860);
 }

@@ -15,40 +15,43 @@ extern int func_0019D510(void);
 extern unsigned char *D_L39_00296984[];
 
 /* from this file's neighbour func_L39_005C8990 (same effect-spawn shape) */
-void *func_L39_005D1AB8(void *a0, void *a1, int a2, int a3, int a4, int a5, int a6, int a7, float f, float g, int h)
+/* Spawns a type 91 particle with a position, velocity, color, lifetime, size and pull (`g` times
+   0.0004); a texture or blend of -1 takes the default. Returns the particle, or 0 if the
+   lifetime is 0 or none is free. */
+void *func_L39_005D1AB8(void *position, void *velocity, int color, int a3, int life, int a5, int texture, int blend, float size, float gravity, int h)
 {
-    char *p;
-    char *q;
+    char *particle;
+    char *data;
 
-    if (a4 == 0)
+    if (life == 0)
         return 0;
-    p = (char *)func_L39_005C4390(0x5B);
-    if (p != 0) {
-        *(u128_t *)(p + 0x10) = *(u128_t *)a0;
-        *(int *)(p + 4) = a2;
-        *(float *)(p + 0x1C) = h;
-        *(unsigned char *)(p + 9) = 0xA4;
-        if (a7 != -1)
-            *(unsigned char *)(p + 3) = a7;
+    particle = (char *)func_L39_005C4390(0x5B);
+    if (particle != 0) {
+        *(u128_t *)(particle + 0x10) = *(u128_t *)position;
+        *(int *)(particle + 4) = color;
+        *(float *)(particle + 0x1C) = h;
+        *(unsigned char *)(particle + 9) = 0xA4;
+        if (blend != -1)
+            *(unsigned char *)(particle + 3) = blend;
         else
-            *(unsigned char *)(p + 3) = 0x48;
-        *(unsigned char *)(p + 1) = 0;
-        *(float *)(p + 0xC) = f;
-        *(unsigned char *)(p + 8) = func_0019D510();
-        if (a6 == -1)
-            *(unsigned char *)(p + 2) = (*D_L39_00296984)[0];
+            *(unsigned char *)(particle + 3) = 0x48;
+        *(unsigned char *)(particle + 1) = 0;
+        *(float *)(particle + 0xC) = size;
+        *(unsigned char *)(particle + 8) = func_0019D510();
+        if (texture == -1)
+            *(unsigned char *)(particle + 2) = (*D_L39_00296984)[0];
         else
-            *(unsigned char *)(p + 2) = (*D_L39_00296984)[a6];
-        *(short *)(p + 0xA) = a4;
-        q = p + 0x20;
-        *(short *)(q + 0x18) = a4;
-        *(float *)(q + 0x1C) = f;
-        *(int *)(q + 0x10) = a2;
-        *(int *)(q + 0x14) = a3;
-        *(short *)(q + 0x1A) = a5;
-        *(u128_t *)q = *(u128_t *)a1;
-        *(float *)(q + 0xC) = g * 0.000400000019f;
+            *(unsigned char *)(particle + 2) = (*D_L39_00296984)[texture];
+        *(short *)(particle + 0xA) = life;
+        data = particle + 0x20;
+        *(short *)(data + 0x18) = life;
+        *(float *)(data + 0x1C) = size;
+        *(int *)(data + 0x10) = color;
+        *(int *)(data + 0x14) = a3;
+        *(short *)(data + 0x1A) = a5;
+        *(u128_t *)data = *(u128_t *)velocity;
+        *(float *)(data + 0xC) = gravity * 0.000400000019f;
     }
-    return p;
+    return particle;
 }
 /* localdecomp:end func_L39_005D1AB8 */

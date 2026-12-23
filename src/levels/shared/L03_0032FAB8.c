@@ -1,15 +1,17 @@
 #include "common.h"
 
 /* localdecomp:start func_L03_0032FAB8 */
-void func_L03_0032FAB8(s32 arg0, s32 *arg1, s32 *arg2) {
-    s32 temp_lo;
-    s32 temp_lo_2;
+/* Converts a frame count at 50 frames a second, rounded up to whole seconds, into minutes and
+   seconds. */
+void func_L03_0032FAB8(s32 frames, s32 *minutes, s32 *seconds) {
+    s32 total_seconds;
+    s32 whole_minutes;
 
-    temp_lo = (s32) (arg0 + 0x31) / 50;
-    temp_lo_2 = temp_lo / 60;
-    *arg2 = temp_lo;
-    *arg1 = temp_lo_2;
-    *arg2 -= temp_lo_2 * 0x3C;
+    total_seconds = (s32) (frames + 0x31) / 50;
+    whole_minutes = total_seconds / 60;
+    *seconds = total_seconds;
+    *minutes = whole_minutes;
+    *seconds -= whole_minutes * 0x3C;
 }
 /* localdecomp:end func_L03_0032FAB8 */
 
@@ -17,6 +19,8 @@ void func_L03_0032FAB8(s32 arg0, s32 *arg1, s32 *arg2) {
 extern f32 func_0038D098(f32 a);
 extern f32 func_0038D0B0(f32 a);
 
+/* Sets out to the point at the given angle and radius from in, in the horizontal plane; the
+   height is copied and w is 0. */
 void func_L03_0032FAF0(f32 *out, f32 *in, f32 angle, f32 radius) {
     out[0] = in[0] + radius * func_0038D098(angle);
     out[1] = in[1] + radius * func_0038D0B0(angle);
@@ -26,8 +30,9 @@ void func_L03_0032FAF0(f32 *out, f32 *in, f32 angle, f32 radius) {
 /* localdecomp:end func_L03_0032FAF0 */
 
 /* localdecomp:start func_L03_0032FB70 */
-float func_L03_0032FB70(float x) {
-    if (x < 0.0f) return x + 6.2831855f;
-    return x;
+/* Adds a full turn to a negative angle, so that -pi..pi becomes 0..2 pi. */
+float func_L03_0032FB70(float angle) {
+    if (angle < 0.0f) return angle + 6.2831855f;
+    return angle;
 }
 /* localdecomp:end func_L03_0032FB70 */

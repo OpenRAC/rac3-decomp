@@ -135,25 +135,28 @@ extern void func_003A96A8(s32);
 extern void func_00388518(void);
 extern void func_003A7CB8(void);
 
+/* Runs the boot front end: loads its data and the text for the selected language, then draws
+   frames until D_001D5B74 is set. A button sequence opens a hidden list, probably a level
+   select, whose choice is stored on exit. */
 void func_00381250(void) {
-    u8 *img;
+    u8 *data;
     u8 *dst;
-    u8 *lang;
-    u8 *heap;
-    s32 *p;
+    u8 *section;
+    u8 *text_table;
+    s32 *word;
     s32 i;
     s32 state;
     s32 idx;
-    s32 cnt;
-    s32 mode;
+    s32 cooldown;
+    s32 step;
     s32 handle;
 
     D_001D5BDC = 1;
     func_003983C8();
 
-    img = D_00227580_00381250.f18 + 0x400000;
-    func_003A2998((s32)img, D_00160C40_00381250.f688 + D_00160C40_00381250.f64C, D_00160C40_00381250.f68C);
-    dst = img + 0x200000;
+    data = D_00227580_00381250.f18 + 0x400000;
+    func_003A2998((s32)data, D_00160C40_00381250.f688 + D_00160C40_00381250.f64C, D_00160C40_00381250.f68C);
+    dst = data + 0x200000;
     func_00392640(0, 0, 0);
     func_00392698();
     func_00392730(0);
@@ -171,48 +174,48 @@ void func_00381250(void) {
     func_12C908(0);
     func_00392670();
     func_003A2B50(1);
-    func_003A0B60(img + *(s32 *)(img + 0x60), (u32)dst);
+    func_003A0B60(data + *(s32 *)(data + 0x60), (u32)dst);
     func_003A15F0((s32)dst, 0);
-    lang = img + *(s32 *)(img + 0x58);
+    section = data + *(s32 *)(data + 0x58);
     D_001D5B9C = 0x13;
     D_001D9D2C = (s32)D_0031CCD0;
     dst += 0x32000;
-    func_003A0B60(lang, (u32)dst);
-    p = (s32 *)(img + 0x28);
+    func_003A0B60(section, (u32)dst);
+    word = (s32 *)(data + 0x28);
     for (i = 5; i >= 0; i--) {
-        *p -= 0x10;
-        p += 2;
+        *word -= 0x10;
+        word += 2;
     }
     /* D_001D4B50, as the word after D_001D4B4C: a declared scalar goes into the jal's delay slot */
-    (&D_001D4B4C)[1] = (s32)(img + 0x10);
+    (&D_001D4B4C)[1] = (s32)(data + 0x10);
     func_00399230();
 
-    lang = 0;
+    section = 0;
     switch (D_00143950_00381250.fB7) {
     case 0:
     case 1:
-        lang = img + *(s32 *)(img + 0x00);
+        section = data + *(s32 *)(data + 0x00);
         break;
     case 2:
-        lang = img + *(s32 *)(img + 0x08);
+        section = data + *(s32 *)(data + 0x08);
         break;
     case 3:
-        lang = img + *(s32 *)(img + 0x10);
+        section = data + *(s32 *)(data + 0x10);
         break;
     case 4:
-        lang = img + *(s32 *)(img + 0x18);
+        section = data + *(s32 *)(data + 0x18);
         break;
     case 5:
-        lang = img + *(s32 *)(img + 0x20);
+        section = data + *(s32 *)(data + 0x20);
         break;
     }
-    func_003A0B60(lang, (u32)D_00227580_00381250.f18);
+    func_003A0B60(section, (u32)D_00227580_00381250.f18);
 
-    heap = D_00227580_00381250.f18;
-    D_0031CC80_00381250.f2C = *(u32 *)heap >> 4;
-    D_001D99A0 = heap;
+    text_table = D_00227580_00381250.f18;
+    D_0031CC80_00381250.f2C = *(u32 *)text_table >> 4;
+    D_001D99A0 = text_table;
     for (i = 0; i < D_0031CC80_00381250.f2C; i++) {
-        *(s32 *)(heap + i * 16) += (s32)heap;
+        *(s32 *)(text_table + i * 16) += (s32)text_table;
     }
     func_003A1148();
     func_003811E8();
@@ -235,6 +238,7 @@ void func_00381250(void) {
         case 0:
         case 1:
             func_003A3F70();
+            /* D_001D5750 is the highlighted row of the hidden list, negative while it is closed. */
             if (D_001D5750 >= 0) {
                 if (D_001D5750 > 0 && (D_001D52FC_00381250->f1A4 & 4)) {
                     D_001D5750--;
@@ -264,12 +268,12 @@ void func_00381250(void) {
             if (D_001D568C != 0) {
                 func_00381C98();
             } else {
-                cnt = D_001D5680;
-                if (cnt < 0) {
-                    cnt = 0;
+                cooldown = D_001D5680;
+                if (cooldown < 0) {
+                    cooldown = 0;
                 }
-                D_001D5680 = --cnt;
-                if (cnt <= 0 && (D_001D52FC_00381250->f1A0 & 0xF) == 0xF) {
+                D_001D5680 = --cooldown;
+                if (cooldown <= 0 && (D_001D52FC_00381250->f1A0 & 0xF) == 0xF) {
                     D_001D568C = 1;
                     D_001D5690 = 9;
                     D_001D5680 = 0;
@@ -288,11 +292,11 @@ void func_00381250(void) {
                             func_13D3C0(5);
                         }
                     }
-                    mode = func_13D3C8();
+                    step = func_13D3C8();
                     func_0038E530(0);
                     func_003B3408();
                     func_003B3440(0);
-                    switch (mode) {
+                    switch (step) {
                     case 0:
                         func_003A9BE8((s32)(dst + 0x10), D_001A1ED0_00381250.f4, 0x200, 0x1A0);
                         func_0038B200(0, 0, 0, 0x60);
@@ -360,9 +364,9 @@ void func_00381250(void) {
                 func_003B3510(0);
                 func_003B34D8();
                 if (D_001D5750 >= 0) {
-                    f32 sz = 32.0f;
-                    s32 tex = func_003823D0(D_001D5758_00381250[D_001D5750].b);
-                    func_0038EBC8_00381250(sz, sz, 1.0f, 0x80808080, tex, -1, 1.0f, 0, 0, 0x80000000, 0.0f, 0.0f);
+                    f32 size = 32.0f;
+                    s32 text = func_003823D0(D_001D5758_00381250[D_001D5750].b);
+                    func_0038EBC8_00381250(size, size, 1.0f, 0x80808080, text, -1, 1.0f, 0, 0, 0x80000000, 0.0f, 0.0f);
                 }
                 func_00389750();
             }

@@ -27,55 +27,58 @@ extern const F3_3C1130 D_001D9240;
 extern void func_0038D000(void *, void *, void *);
 extern f32 func_00382538(void);
 /* localdecomp:start func_003C6680 */
+/* Initializes the state of a swaying moby: the pivot (given in the moby's space), the rest
+   angles and per-axis spring, damping, push, limit and wobble values, with defaults for any that
+   are null. Wobble rates are given in degrees per second. */
 void func_003C6680(void *o_, void *c_, s32 pos_, s32 dir_, void *amp_, void *rate_, void *k48_, void *k54_, void *k6C_, void *k60_, void *k78_) {
-    O_3C1130 *o = o_;
-    C_3C1130 *c = c_;
-    V_3C1130 *pos = (V_3C1130 *)pos_;
-    V_3C1130 *dir = (V_3C1130 *)dir_;
-    f32 *amp = amp_, *rate = rate_, *k48 = k48_, *k54 = k54_, *k6C = k6C_, *k60 = k60_, *k78 = k78_;
-    F3_3C1130 l0, l10, l20, l30, l40, l50, l60;
+    O_3C1130 *moby = o_;
+    C_3C1130 *sway = c_;
+    V_3C1130 *pivot = (V_3C1130 *)pos_;
+    V_3C1130 *angles = (V_3C1130 *)dir_;
+    f32 *wobble_amp = amp_, *wobble_rate = rate_, *stiffness = k48_, *damping = k54_, *push_gain = k6C_, *limits = k60_, *kick_scale = k78_;
+    F3_3C1130 default_stiffness, default_damping, default_push_gain, default_kick_scale, default_limits, default_wobble_amp, default_wobble_rate;
     s32 i;
-    l0 = D_001D91F0;
-    l10 = D_001D9200;
-    l20 = D_001D9210;
-    l30 = D_001D9220;
-    l40 = D_001D9230;
-    l50 = D_001D9220;
-    l60 = D_001D9240;
-    o->f34 |= 0x100;
-    if (pos != 0) {
-        func_0038D000(c, pos, o->fC0);
+    default_stiffness = D_001D91F0;
+    default_damping = D_001D9200;
+    default_push_gain = D_001D9210;
+    default_kick_scale = D_001D9220;
+    default_limits = D_001D9230;
+    default_wobble_amp = D_001D9220;
+    default_wobble_rate = D_001D9240;
+    moby->f34 |= 0x100;
+    if (pivot != 0) {
+        func_0038D000(sway, pivot, moby->fC0);
         __asm__(
             "lqc2 $vf1, %1\n"
             "lqc2 $vf2, %2\n"
             "vadd.xyz $vf1, $vf1, $vf2\n"
             "sqc2 $vf1, %0\n"
-            : "=m"(c->f0) : "m"(c->f0), "m"(o->f10) : "vf1", "vf2");
-        *(Q_3C1130 *)&c->f10 = *(Q_3C1130 *)pos;
+            : "=m"(sway->f0) : "m"(sway->f0), "m"(moby->f10) : "vf1", "vf2");
+        *(Q_3C1130 *)&sway->f10 = *(Q_3C1130 *)pivot;
     } else {
-        *(Q_3C1130 *)&c->f0 = *(Q_3C1130 *)&o->f10;
+        *(Q_3C1130 *)&sway->f0 = *(Q_3C1130 *)&moby->f10;
     }
-    if (dir != 0) {
-        *(Q_3C1130 *)&c->f20 = *(Q_3C1130 *)dir;
+    if (angles != 0) {
+        *(Q_3C1130 *)&sway->f20 = *(Q_3C1130 *)angles;
     } else {
-        *(Q_3C1130 *)&c->f20 = *(Q_3C1130 *)&o->fF0;
+        *(Q_3C1130 *)&sway->f20 = *(Q_3C1130 *)&moby->fF0;
     }
-    if (amp == 0) amp = l50.v;
-    if (rate == 0) rate = l60.v;
-    if (k78 == 0) k78 = l30.v;
-    if (k60 == 0) k60 = l40.v;
-    if (k48 == 0) k48 = l0.v;
-    if (k54 == 0) k54 = l10.v;
-    if (k6C == 0) k6C = l20.v;
+    if (wobble_amp == 0) wobble_amp = default_wobble_amp.v;
+    if (wobble_rate == 0) wobble_rate = default_wobble_rate.v;
+    if (kick_scale == 0) kick_scale = default_kick_scale.v;
+    if (limits == 0) limits = default_limits.v;
+    if (stiffness == 0) stiffness = default_stiffness.v;
+    if (damping == 0) damping = default_damping.v;
+    if (push_gain == 0) push_gain = default_push_gain.v;
     for (i = 0; i < 3; i++) {
-        c->f78[i] = k78[i];
-        c->f48[i] = k48[i];
-        c->f60[i] = k60[i];
-        c->f54[i] = k54[i];
-        c->f6C[i] = k6C[i];
-        c->f84[i] = func_00382538();
-        c->f9C[i] = amp[i];
-        c->f90[i] = rate[i] * 0.017453292f * 0.020000001f;
+        sway->f78[i] = kick_scale[i];
+        sway->f48[i] = stiffness[i];
+        sway->f60[i] = limits[i];
+        sway->f54[i] = damping[i];
+        sway->f6C[i] = push_gain[i];
+        sway->f84[i] = func_00382538();
+        sway->f9C[i] = wobble_amp[i];
+        sway->f90[i] = wobble_rate[i] * 0.017453292f * 0.020000001f;
     }
 }
 /* localdecomp:end func_003C6680 */

@@ -18,11 +18,13 @@ extern u8 *D_L39_00246330;
 typedef struct { u8 pad[0x1C]; void (*fn)(s32, s32); } V_66AA40;
 typedef struct { u8 pad[0x18]; s32 x18; } A_66AA40;
 extern void func_L39_0066D580(void);
-void func_L39_0066D348(A_66AA40 *a, s32 b) {
-    if (a == (*(A_66AA40 * *)&D_L39_00246330)) {
+/* Delivers a guber event to a type-7 guber: the special channel guber handles control events
+   itself, any other passes it to its moby's class interface. */
+void func_L39_0066D348(A_66AA40 *guber, s32 event) {
+    if (guber == (*(A_66AA40 * *)&D_L39_00246330)) {
         func_L39_0066D580();
     } else {
-        ((V_66AA40 * (*)(s32))func_L39_005C1018)(a->x18)->fn(a->x18, b);
+        ((V_66AA40 * (*)(s32))func_L39_005C1018)(guber->x18)->fn(guber->x18, event);
     }
 }
 /* localdecomp:end func_L39_0066D348 */

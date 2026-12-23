@@ -18,12 +18,15 @@ extern s32 func_00382468(s32);
 extern u8 *func_L39_005C4390(s32);
 extern u8 func_0019D510(void);
 
-u8 *func_L39_005C7F38(s128 *a0, s128 *a1, s32 a2, s32 a3, s32 t0, s32 t1, f32 f12) {
-    u8 *o;
-    Sub_00462578 *e;
-    u8 *p;
+/* Spawns a type 16 particle with a position, velocity, color, lifetime, texture variant and
+   size, and records a height 0.5 below the start. Returns 0 if the lifetime is 0 or none is
+   free; when the frame time runs high it also skips spawns at random. */
+u8 *func_L39_005C7F38(s128 *position, s128 *velocity, s32 color, s32 a3, s32 life, s32 variant, f32 size) {
+    u8 *particle;
+    Sub_00462578 *data;
+    u8 *texture_ptr;
 
-    if (t0 == 0) {
+    if (life == 0) {
         return 0;
     }
     {
@@ -43,30 +46,30 @@ u8 *func_L39_005C7F38(s128 *a0, s128 *a1, s32 a2, s32 a3, s32 t0, s32 t1, f32 f1
             }
         }
     }
-    o = func_L39_005C4390(16);
-    if (o != 0) {
-        *(s128 *)(o + 16) = *a0;
-        *(s32 *)(o + 4) = a2;
-        o[1] = 0;
-        *(f32 *)(o + 12) = f12;
-        o[9] = 68;
-        o[3] = 68;
-        o[8] = func_0019D510();
-        p = D_L39_00296858[0] + t1;
-        if (t1 == 3) {
-            p = D_L39_00296858[0];
+    particle = func_L39_005C4390(16);
+    if (particle != 0) {
+        *(s128 *)(particle + 16) = *position;
+        *(s32 *)(particle + 4) = color;
+        particle[1] = 0;
+        *(f32 *)(particle + 12) = size;
+        particle[9] = 68;
+        particle[3] = 68;
+        particle[8] = func_0019D510();
+        texture_ptr = D_L39_00296858[0] + variant;
+        if (variant == 3) {
+            texture_ptr = D_L39_00296858[0];
         }
-        e = (Sub_00462578 *)(o + 32);
-        o[2] = *p;
-        *(s16 *)(o + 10) = t0;
-        e->h24 = t0;
-        e->f28 = f12;
-        e->w16 = a2;
-        e->w20 = a3;
-        e->h26 = t1;
-        e->v = *a1;
-        ((f32 *)e)[3] = ((f32 *)a0)[2] - 0.5f;
+        data = (Sub_00462578 *)(particle + 32);
+        particle[2] = *texture_ptr;
+        *(s16 *)(particle + 10) = life;
+        data->h24 = life;
+        data->f28 = size;
+        data->w16 = color;
+        data->w20 = a3;
+        data->h26 = variant;
+        data->v = *velocity;
+        ((f32 *)data)[3] = ((f32 *)position)[2] - 0.5f;
     }
-    return o;
+    return particle;
 }
 /* localdecomp:end func_L39_005C7F38 */

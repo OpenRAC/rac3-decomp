@@ -65,28 +65,30 @@ extern f32 func_00382538(void);
 extern s32 func_00382498(s32, s32);
 extern void func_00382760(void *, f32, f32, f32);
 
-s32 func_L02_00353398(A_L02_00352C80 *a0, B_L02_00352C80 *a1) {
-    f32 v[4];
-    f32 w[4];
+/* Throws one piece of debris upward from a random spawn point, with random speed and direction.
+   Returns 0 if no point qualified and 1 otherwise. */
+s32 func_L02_00353398(A_L02_00352C80 *moby, B_L02_00352C80 *pvars) {
+    f32 point[4];
+    f32 velocity[4];
     s32 r;
-    f32 f21;
-    f32 f20;
-    void *o;
+    f32 pitch;
+    f32 yaw;
+    void *piece;
 
-    r = func_L02_00352F60(a0, a1, v, 0.8f);
+    r = func_L02_00352F60(moby, pvars, point, 0.8f);
     if (r == 0) {
         return 0;
     }
     if (r == -1) {
         return 1;
     }
-    f21 = func_003824E0(0.7853982f, 1.5707964f);
-    f20 = func_00382538();
-    func_00382760(w, func_003824E0(D_L02_001DCF98, D_L02_001DCF9C) * 0.020000001f, f20, f21);
-    v[2] = v[2] + 0.1f;
-    o = func_L01_002FB660(v, w, func_00382498((D_L02_001DCF90 * 5 + 2) / 6, (D_L02_001DCF94 * 5 + 2) / 6), 2, 0, 0);
-    if (o != 0) {
-        func_L01_0043B9E8(o, 0x7F, 0x40, 0x20);
+    pitch = func_003824E0(0.7853982f, 1.5707964f);
+    yaw = func_00382538();
+    func_00382760(velocity, func_003824E0(D_L02_001DCF98, D_L02_001DCF9C) * 0.020000001f, yaw, pitch);
+    point[2] = point[2] + 0.1f;
+    piece = func_L01_002FB660(point, velocity, func_00382498((D_L02_001DCF90 * 5 + 2) / 6, (D_L02_001DCF94 * 5 + 2) / 6), 2, 0, 0);
+    if (piece != 0) {
+        func_L01_0043B9E8(piece, 0x7F, 0x40, 0x20);
     }
     return 1;
 }
@@ -138,48 +140,50 @@ extern s32 func_00382498(s32, s32);
 extern f32 func_003824E0(f32, f32);
 extern u8 *func_L01_0046FB40(void *, void *, s32, s32, s32, s32, s32, s32, f32, f32, f32);
 
-s32 func_L02_003534D8(A_L02_00352C80 *a0, B_L02_00352C80 *b) {
-    O_003534D8 *o = (O_003534D8 *)b;
-    V4_003534D8 v0;
-    V4_003534D8 v1;
+/* Spawns one rising flame particle at a random spawn point, fading its color toward 0 beyond
+   three quarters of the range. Returns 0 if no point qualified and 1 otherwise. */
+s32 func_L02_003534D8(A_L02_00352C80 *moby, B_L02_00352C80 *pvars) {
+    O_003534D8 *o = (O_003534D8 *)pvars;
+    V4_003534D8 point;
+    V4_003534D8 velocity;
     s32 r;
-    s32 s0;
-    s32 s1;
-    s32 s3;
-    f32 d;
-    f32 f20;
-    f32 f22;
-    u8 *rr;
+    s32 spin;
+    s32 lifetime;
+    s32 color;
+    f32 range_fraction;
+    f32 start_size;
+    f32 size_scale;
+    u8 *particle;
     V4_003534D8 *pv;
 
-    r = func_L02_00352F60(a0, b, &v0, D_L02_001DCFC8);
+    r = func_L02_00352F60(moby, pvars, &point, D_L02_001DCFC8);
     if (r == 0) {
         return 0;
     }
     if (r == -1) {
         return 1;
     }
-    qzero(&v1);
-    v0.z = v0.z - D_L02_001DCFA0;
-    v1.z = D_L02_001DCFB8 * 0.020000001f;
-    d = func_0038CF00(&v0, D_L02_001E1280);
-    d = d / (D_L02_001DCFC8 * o->f4);
-    if (d < 0.75f) {
-        s3 = o->w5C;
+    qzero(&velocity);
+    point.z = point.z - D_L02_001DCFA0;
+    velocity.z = D_L02_001DCFB8 * 0.020000001f;
+    range_fraction = func_0038CF00(&point, D_L02_001E1280);
+    range_fraction = range_fraction / (D_L02_001DCFC8 * o->f4);
+    if (range_fraction < 0.75f) {
+        color = o->w5C;
     } else {
-        s3 = func_0038DBD8(o->w5C, 0, (d - 0.75f) * 4.0f);
+        color = func_0038DBD8(o->w5C, 0, (range_fraction - 0.75f) * 4.0f);
     }
-    f22 = 1.0f;
+    size_scale = 1.0f;
     if (o->bA != 0) {
-        f22 = D_L02_001DCFCC;
+        size_scale = D_L02_001DCFCC;
     }
-    pv = &v1;
-    s1 = func_00382498((D_L02_001DCFBC * 5 + 2) / 6, (D_L02_001DCFC0 * 5 + 2) / 6);
-    s0 = func_00382498(-D_L02_001DCFB4, D_L02_001DCFB4);
-    f20 = func_003824E0(D_L02_001DCFA4, D_L02_001DCFA8) * f22 * 210000.0f;
-    rr = func_L01_0046FB40(&v0, pv, s1, s3, s0, 0x7F, 0, 0, f20, func_003824E0(D_L02_001DCFAC, D_L02_001DCFB0) * f22 * 210000.0f, D_L02_001DCFC4);
-    if (rr != 0) {
-        rr[2] = D_L02_0021E134[0][0];
+    pv = &velocity;
+    lifetime = func_00382498((D_L02_001DCFBC * 5 + 2) / 6, (D_L02_001DCFC0 * 5 + 2) / 6);
+    spin = func_00382498(-D_L02_001DCFB4, D_L02_001DCFB4);
+    start_size = func_003824E0(D_L02_001DCFA4, D_L02_001DCFA8) * size_scale * 210000.0f;
+    particle = func_L01_0046FB40(&point, pv, lifetime, color, spin, 0x7F, 0, 0, start_size, func_003824E0(D_L02_001DCFAC, D_L02_001DCFB0) * size_scale * 210000.0f, D_L02_001DCFC4);
+    if (particle != 0) {
+        particle[2] = D_L02_0021E134[0][0];
     }
     return 1;
 }

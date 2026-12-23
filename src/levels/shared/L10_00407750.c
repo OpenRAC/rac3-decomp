@@ -13,22 +13,24 @@ extern void func_L01_0040C8A0(void *, void *);
 extern s32 D_L10_001D6C50;
 __asm__(".extern D_L10_001D6C50, 4");
 
-void func_L10_00407750(void *obj, void *rec_) {
-    u8 *rec = (u8 *)rec_;
-    s32 d;
+/* Moves one curve's ends to points 0 (jittered) and 1 of the moby (kept when moby is null),
+   resets its colors and re-randomizes its wobble handles. */
+void func_L10_00407750(void *moby, void *arc_ptr) {
+    u8 *arc = (u8 *)arc_ptr;
+    s32 target;
 
-    if (obj != 0) {
-        func_003C2F58(obj, 0, rec);
-        func_003C4C18(rec, 0.1f);
-        func_003C2F58(obj, 1, rec + 0x10);
+    if (moby != 0) {
+        func_003C2F58(moby, 0, arc);
+        func_003C4C18(arc, 0.1f);
+        func_003C2F58(moby, 1, arc + 0x10);
     }
-    d = D_L10_001D6C50;
-    *(s32 *)(rec + 0x24) = 0x7F7F7F7F;
-    *(s32 *)(rec + 0x20) = 0x7F7F7F7F;
-    *(s32 *)(rec + 0x2C) = 0x7F7F2000;
-    *(s32 *)(rec + 0x28) = 0x7F7F2000;
-    if (d != 0) {
-        func_L01_0040C8A0(rec, (void *)d);
+    target = D_L10_001D6C50;
+    *(s32 *)(arc + 0x24) = 0x7F7F7F7F;
+    *(s32 *)(arc + 0x20) = 0x7F7F7F7F;
+    *(s32 *)(arc + 0x2C) = 0x7F7F2000;
+    *(s32 *)(arc + 0x28) = 0x7F7F2000;
+    if (target != 0) {
+        func_L01_0040C8A0(arc, (void *)target);
     }
 }
 /* localdecomp:end func_L10_00407750 */

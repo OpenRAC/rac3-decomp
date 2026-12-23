@@ -28,8 +28,11 @@ extern s32 func_L01_0049E408(void);
 extern s32 func_L01_0049E4B0(void);
 extern void func_L01_0049E558(void);
 
+/* Update callback of the menu titled with text 0x1C4. While idle it handles input and refreshes
+   the selected row; while a picture slide runs it advances it and, when it ends, rotates the
+   current, previous and next picture element ids. */
 void func_L01_0049D9E8(void) {
-    s32 t;
+    s32 swap_id;
 
     switch (D_L01_001D94C0) {
     case 0:
@@ -38,20 +41,20 @@ void func_L01_0049D9E8(void) {
         break;
     case 1:
         if (func_L01_0049E408() == 0) {
-            t = D_L01_001D94D0;
+            swap_id = D_L01_001D94D0;
             D_L01_001D94D0 = D_L01_001D94CC;
             D_L01_001D94CC = D_L01_001D94D4;
-            D_L01_001D94D4 = t;
+            D_L01_001D94D4 = swap_id;
             D_L01_001D94C0 = 0;
             func_L01_0049E558();
         }
         break;
     case 2:
         if (func_L01_0049E4B0() == 0) {
-            t = D_L01_001D94D4;
+            swap_id = D_L01_001D94D4;
             D_L01_001D94D4 = D_L01_001D94CC;
             D_L01_001D94CC = D_L01_001D94D0;
-            D_L01_001D94D0 = t;
+            D_L01_001D94D0 = swap_id;
             D_L01_001D94C0 = 0;
             func_L01_0049E558();
         }
@@ -65,6 +68,8 @@ extern void func_L01_00517918(int);
 extern void func_L01_0049E1E8(void);
 extern void func_003A2750(int);
 
+/* Exit callback of the menu titled with text 0x1C4: frees its GUI slots and image loader, then
+   waits for any pending disc read. */
 void func_L01_0049DAB8(void) {
     func_L01_00517918(16);
     func_L01_00517918(17);
@@ -76,6 +81,8 @@ void func_L01_0049DAB8(void) {
 /* localdecomp:start func_L01_0049DAF0 */
 extern void func_L01_0047E4B8_0049DAF0();
 
+/* Pre-draw callback of the menu screen: calls the shared pause menu hook func_L01_0047E4B8,
+   which is empty. */
 void func_L01_0049DAF0(void) {
     func_L01_0047E4B8_0049DAF0();
 }
@@ -84,6 +91,7 @@ void func_L01_0049DAF0(void) {
 /* localdecomp:start func_L01_0049DB10 */
 extern void func_L01_0047E520_0049DB10();
 
+/* Post-draw callback of the menu screen: calls the shared pause menu hook func_L01_0047E520. */
 void func_L01_0049DB10(void) {
     func_L01_0047E520_0049DB10();
 }

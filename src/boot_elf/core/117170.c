@@ -36,15 +36,16 @@ extern s32 func_0011A160();
 
 /* localdecomp:start func_00117170 */
 extern s32 D_1D48C0;
-s32 func_00117170(s32 *ptr, s32 a) {
+/* Closes file descriptor fd. If the call fails and sets an error number, copies it into reent. */
+s32 func_00117170(s32 *reent, s32 fd) {
     extern s32 func_0011F4E0(s32);
-    s32 r;
+    s32 result;
     D_1D48C0 = 0;
-    r = func_0011F4E0(a);
-    if (r == -1 && D_1D48C0 != 0) {
-        *ptr = D_1D48C0;
+    result = func_0011F4E0(fd);
+    if (result == -1 && D_1D48C0 != 0) {
+        *reent = D_1D48C0;
     }
-    return r;
+    return result;
 }
 /* localdecomp:end func_00117170 */
 
@@ -59,7 +60,9 @@ typedef struct Bigint_1171C8 {
 } Bigint_1171C8;
 extern s32 func_0011ABB8(Bigint_1171C8 *, Bigint_1171C8 *);
 
-s32 func_001171C8(Bigint_1171C8 *b, Bigint_1171C8 *S)
+/* Divides big integer b by divisor, leaving the remainder in b and returning the quotient, which
+   is expected to be a single decimal digit. */
+s32 func_001171C8(Bigint_1171C8 *b, Bigint_1171C8 *divisor)
 {
     s32 n;
     s32 borrow, y;
@@ -68,11 +71,11 @@ s32 func_001171C8(Bigint_1171C8 *b, Bigint_1171C8 *S)
     s32 z;
     u32 si, zs;
 
-    n = S->wds;
+    n = divisor->wds;
     if (b->wds < n) {
         return 0;
     }
-    sx = S->x;
+    sx = divisor->x;
     sxe = sx + --n;
     bx = b->x;
     bxe = bx + n;
@@ -101,12 +104,12 @@ s32 func_001171C8(Bigint_1171C8 *b, Bigint_1171C8 *S)
             b->wds = n;
         }
     }
-    if (func_0011ABB8(b, S) >= 0) {
+    if (func_0011ABB8(b, divisor) >= 0) {
         q++;
         borrow = 0;
         carry = 0;
         bx = b->x;
-        sx = S->x;
+        sx = divisor->x;
         do {
             si = *sx++;
             ys = (si & 0xFFFF) + carry;
@@ -146,7 +149,11 @@ typedef struct Reent_1173F8 {
 extern double D_00150278[];
 extern double D_00150340[];
 
-char *func_001173F8(Reent_1173F8 *ptr, double _d, s32 mode, s32 ndigits, s32 *decpt, s32 *sign, char **rve)
+/* Converts a double to a string of decimal digits without a decimal point. mode selects shortest
+   or fixed-count output and ndigits the count; decpt receives the decimal exponent (9999 for
+   infinity or NaN), sign is set for negative values and rve, if given, receives the end of the
+   string. The buffer belongs to reent and is reused by the next call. */
+char *func_001173F8(Reent_1173F8 *reent, double value, s32 mode, s32 ndigits, s32 *decpt, s32 *sign, char **rve)
 {
     extern void *func_0011A3F8();
     extern void func_0011A4A0();
@@ -169,13 +176,13 @@ char *func_001173F8(Reent_1173F8 *ptr, double _d, s32 mode, s32 ndigits, s32 *de
     double ds;
     char *s, *s0;
 
-    d.d = _d;
+    d.d = value;
 
-    if (ptr->result) {
-        ptr->result->k = ptr->result_k;
-        ptr->result->maxwds = 1 << ptr->result_k;
-        func_0011A4A0(ptr, ptr->result);
-        ptr->result = 0;
+    if (reent->result) {
+        reent->result->k = reent->result_k;
+        reent->result->maxwds = 1 << reent->result_k;
+        func_0011A4A0(reent, reent->result);
+        reent->result = 0;
     }
 
     if (d.L[1] & 0x80000000) {
@@ -202,7 +209,7 @@ char *func_001173F8(Reent_1173F8 *ptr, double _d, s32 mode, s32 ndigits, s32 *de
         return s;
     }
 
-    b = (Bigint_1171C8 *)func_0011ADB0(ptr, d.d, &be, &bbits);
+    b = (Bigint_1171C8 *)func_0011ADB0(reent, d.d, &be, &bbits);
     if ((i = (s32)(d.L[1] >> 20 & (0x7ff00000 >> 20))) != 0) {
         d2.d = d.d;
         d2.L[1] &= 0xfffff;
@@ -283,11 +290,11 @@ char *func_001173F8(Reent_1173F8 *ptr, double _d, s32 mode, s32 ndigits, s32 *de
         }
     }
     j = sizeof(u32);
-    for (ptr->result_k = 0; sizeof(Bigint_1171C8) - sizeof(u32) + j <= i; j <<= 1) {
-        ptr->result_k++;
+    for (reent->result_k = 0; sizeof(Bigint_1171C8) - sizeof(u32) + j <= i; j <<= 1) {
+        reent->result_k++;
     }
-    ptr->result = (Bigint_1171C8 *)func_0011A3F8(ptr, ptr->result_k);
-    s = s0 = (char *)ptr->result;
+    reent->result = (Bigint_1171C8 *)func_0011A3F8(reent, reent->result_k);
+    s = s0 = (char *)reent->result;
 
     if (ilim >= 0 && ilim <= 14 && try_quick) {
         i = 0;
@@ -442,7 +449,7 @@ char *func_001173F8(Reent_1173F8 *ptr, double _d, s32 mode, s32 ndigits, s32 *de
         }
         b2 += i;
         s2 += i;
-        mhi = (Bigint_1171C8 *)func_0011A718(ptr, 1);
+        mhi = (Bigint_1171C8 *)func_0011A718(reent, 1);
     }
     if (m2 > 0 && s2 > 0) {
         i = m2 < s2 ? m2 : s2;
@@ -453,21 +460,21 @@ char *func_001173F8(Reent_1173F8 *ptr, double _d, s32 mode, s32 ndigits, s32 *de
     if (b5 > 0) {
         if (leftright) {
             if (m5 > 0) {
-                mhi = (Bigint_1171C8 *)func_0011A960(ptr, mhi, m5);
-                b1 = (Bigint_1171C8 *)func_0011A750(ptr, mhi, b);
-                func_0011A4A0(ptr, b);
+                mhi = (Bigint_1171C8 *)func_0011A960(reent, mhi, m5);
+                b1 = (Bigint_1171C8 *)func_0011A750(reent, mhi, b);
+                func_0011A4A0(reent, b);
                 b = b1;
             }
             if ((j = b5 - m5) != 0) {
-                b = (Bigint_1171C8 *)func_0011A960(ptr, b, j);
+                b = (Bigint_1171C8 *)func_0011A960(reent, b, j);
             }
         } else {
-            b = (Bigint_1171C8 *)func_0011A960(ptr, b, b5);
+            b = (Bigint_1171C8 *)func_0011A960(reent, b, b5);
         }
     }
-    S = (Bigint_1171C8 *)func_0011A718(ptr, 1);
+    S = (Bigint_1171C8 *)func_0011A718(reent, 1);
     if (s5 > 0) {
-        S = (Bigint_1171C8 *)func_0011A960(ptr, S, s5);
+        S = (Bigint_1171C8 *)func_0011A960(reent, S, s5);
     }
 
     spec_case = 0;
@@ -494,23 +501,23 @@ char *func_001173F8(Reent_1173F8 *ptr, double _d, s32 mode, s32 ndigits, s32 *de
         s2 += i;
     }
     if (b2 > 0) {
-        b = (Bigint_1171C8 *)func_0011AA60(ptr, b, b2);
+        b = (Bigint_1171C8 *)func_0011AA60(reent, b, b2);
     }
     if (s2 > 0) {
-        S = (Bigint_1171C8 *)func_0011AA60(ptr, S, s2);
+        S = (Bigint_1171C8 *)func_0011AA60(reent, S, s2);
     }
     if (k_check) {
         if (func_0011ABB8(b, S) < 0) {
             k--;
-            b = (Bigint_1171C8 *)func_0011A4D0(ptr, b, 10, 0);
+            b = (Bigint_1171C8 *)func_0011A4D0(reent, b, 10, 0);
             if (leftright) {
-                mhi = (Bigint_1171C8 *)func_0011A4D0(ptr, mhi, 10, 0);
+                mhi = (Bigint_1171C8 *)func_0011A4D0(reent, mhi, 10, 0);
             }
             ilim = ilim1;
         }
     }
     if (ilim <= 0 && mode > 2) {
-        if (ilim < 0 || func_0011ABB8(b, S = (Bigint_1171C8 *)func_0011A4D0(ptr, S, 5, 0)) <= 0) {
+        if (ilim < 0 || func_0011ABB8(b, S = (Bigint_1171C8 *)func_0011A4D0(reent, S, 5, 0)) <= 0) {
         no_digits:
             k = -1 - ndigits;
             goto ret;
@@ -522,22 +529,22 @@ char *func_001173F8(Reent_1173F8 *ptr, double _d, s32 mode, s32 ndigits, s32 *de
     }
     if (leftright) {
         if (m2 > 0) {
-            mhi = (Bigint_1171C8 *)func_0011AA60(ptr, mhi, m2);
+            mhi = (Bigint_1171C8 *)func_0011AA60(reent, mhi, m2);
         }
 
         mlo = mhi;
         if (spec_case) {
-            mhi = (Bigint_1171C8 *)func_0011A3F8(ptr, mhi->k);
+            mhi = (Bigint_1171C8 *)func_0011A3F8(reent, mhi->k);
             func_0011A0B0((char *)&mhi->sign, (char *)&mlo->sign, mlo->wds * sizeof(s32) + 2 * sizeof(int));
-            mhi = (Bigint_1171C8 *)func_0011AA60(ptr, mhi, 1);
+            mhi = (Bigint_1171C8 *)func_0011AA60(reent, mhi, 1);
         }
 
         for (i = 1;; i++) {
             dig = func_001171C8(b, S) + '0';
             j = func_0011ABB8(b, mlo);
-            delta = (Bigint_1171C8 *)func_0011AC20(ptr, S, mhi);
+            delta = (Bigint_1171C8 *)func_0011AC20(reent, S, mhi);
             j1 = delta->sign ? 1 : func_0011ABB8(b, delta);
-            func_0011A4A0(ptr, delta);
+            func_0011A4A0(reent, delta);
             if (j1 == 0 && !mode && !(d.L[0] & 1)) {
                 if (dig == '9') {
                     goto round_9_up;
@@ -550,7 +557,7 @@ char *func_001173F8(Reent_1173F8 *ptr, double _d, s32 mode, s32 ndigits, s32 *de
             }
             if (j < 0 || (j == 0 && !mode && !(d.L[0] & 1))) {
                 if (j1 > 0) {
-                    b = (Bigint_1171C8 *)func_0011AA60(ptr, b, 1);
+                    b = (Bigint_1171C8 *)func_0011AA60(reent, b, 1);
                     j1 = func_0011ABB8(b, S);
                     if ((j1 > 0 || (j1 == 0 && dig & 1)) && dig++ == '9') {
                         goto round_9_up;
@@ -572,12 +579,12 @@ char *func_001173F8(Reent_1173F8 *ptr, double _d, s32 mode, s32 ndigits, s32 *de
             if (i == ilim) {
                 break;
             }
-            b = (Bigint_1171C8 *)func_0011A4D0(ptr, b, 10, 0);
+            b = (Bigint_1171C8 *)func_0011A4D0(reent, b, 10, 0);
             if (mlo == mhi) {
-                mlo = mhi = (Bigint_1171C8 *)func_0011A4D0(ptr, mhi, 10, 0);
+                mlo = mhi = (Bigint_1171C8 *)func_0011A4D0(reent, mhi, 10, 0);
             } else {
-                mlo = (Bigint_1171C8 *)func_0011A4D0(ptr, mlo, 10, 0);
-                mhi = (Bigint_1171C8 *)func_0011A4D0(ptr, mhi, 10, 0);
+                mlo = (Bigint_1171C8 *)func_0011A4D0(reent, mlo, 10, 0);
+                mhi = (Bigint_1171C8 *)func_0011A4D0(reent, mhi, 10, 0);
             }
         }
     } else {
@@ -586,11 +593,11 @@ char *func_001173F8(Reent_1173F8 *ptr, double _d, s32 mode, s32 ndigits, s32 *de
             if (i >= ilim) {
                 break;
             }
-            b = (Bigint_1171C8 *)func_0011A4D0(ptr, b, 10, 0);
+            b = (Bigint_1171C8 *)func_0011A4D0(reent, b, 10, 0);
         }
     }
 
-    b = (Bigint_1171C8 *)func_0011AA60(ptr, b, 1);
+    b = (Bigint_1171C8 *)func_0011AA60(reent, b, 1);
     j = func_0011ABB8(b, S);
     if (j > 0 || (j == 0 && dig & 1)) {
     roundoff:
@@ -608,15 +615,15 @@ char *func_001173F8(Reent_1173F8 *ptr, double _d, s32 mode, s32 ndigits, s32 *de
         s++;
     }
 ret:
-    func_0011A4A0(ptr, S);
+    func_0011A4A0(reent, S);
     if (mhi) {
         if (mlo && mlo != mhi) {
-            func_0011A4A0(ptr, mlo);
+            func_0011A4A0(reent, mlo);
         }
-        func_0011A4A0(ptr, mhi);
+        func_0011A4A0(reent, mhi);
     }
 ret1:
-    func_0011A4A0(ptr, b);
+    func_0011A4A0(reent, b);
     *s = 0;
     *decpt = k + 1;
     if (rve) {

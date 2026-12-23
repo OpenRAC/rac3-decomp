@@ -158,10 +158,13 @@ extern void func_L01_004A3B88(void);
 extern void func_0038CF68(void *, void *, f32);
 extern void func_L01_00412FE0(void *, void *, f32, f32);
 
+/* Restores the saved checkpoint: hero position, rotation and settings, the level chunk, the
+   hero's character and the patched moby variables, then resets the camera. With no saved
+   checkpoint it only clears the working copy. */
 void func_L01_004A3848(void) {
-    vu0_v4 v;
+    vu0_v4 camera_target;
     s32 i;
-    s32 id;
+    s32 character;
     D_001A4BE0.b25F7 = 15;
     if (D_L01_00237800.valid == 0) {
         func_0038CB78(&D_L01_00236B90, 0, 0xC70);
@@ -188,21 +191,21 @@ void func_L01_004A3848(void) {
     D_L01_001DF9EC = D_L01_00237800.f48;
     D_L01_001DF9F0 = D_L01_00237800.f4C;
     D_L01_001DF9F4 = D_L01_00237800.f50;
-    id = D_L01_00237800.w54;
-    if (id != 0 && id != 3) {
-        s32 want = 0;
-        switch (id) {
+    character = D_L01_00237800.w54;
+    if (character != 0 && character != 3) {
+        s32 class_id = 0;
+        switch (character) {
         case 1:
-            want = 0x57;
+            class_id = 0x57;
             break;
         case 2:
-            want = 0x1A3;
+            class_id = 0x1A3;
             break;
         default:
             break;
         }
         for (i = 0; &D_L01_001E001C[i] < D_L01_001E0020; i++) {
-            if (D_L01_001E001C[i].fAA == want) {
+            if (D_L01_001E001C[i].fAA == class_id) {
                 func_L01_004ED3F8(D_L01_00237800.w54, D_L01_00237800.w5C, &D_L01_001E001C[i]);
                 break;
             }
@@ -212,8 +215,8 @@ void func_L01_004A3848(void) {
     func_0038D308(D_001A4BE0.p25C0 + 0xC0, (u8 *)&D_001A4BE0 + 0x90);
     func_L01_003F5AC0(0, 1);
     func_L01_004A3B88();
-    func_0038CF68(&v, D_001A4BE0.v20, D_001A4BE0.f16CC);
-    vec_add_ab(&v, &v, (u8 *)&D_001A4BE0 + 0x80);
-    func_L01_00412FE0(D_001A4BE0.b1540, &v, D_001A4BE0.f98, 0.0f);
+    func_0038CF68(&camera_target, D_001A4BE0.v20, D_001A4BE0.f16CC);
+    vec_add_ab(&camera_target, &camera_target, (u8 *)&D_001A4BE0 + 0x80);
+    func_L01_00412FE0(D_001A4BE0.b1540, &camera_target, D_001A4BE0.f98, 0.0f);
 }
 /* localdecomp:end func_L01_004A3848 */

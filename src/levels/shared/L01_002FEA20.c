@@ -16,11 +16,11 @@ typedef union {
 
 typedef struct {
     u8 pad0[0x14];
-    u8 *proxy;
-    f32 phase;
-    f32 blend;
-    f32 speed;
-    s32 flags;
+    u8 *hook;
+    f32 wave_phase;
+    f32 wave_length;
+    f32 wave_amplitude;
+    s32 uv_scroll;
 } State_2FEA20;
 
 typedef struct {
@@ -112,6 +112,9 @@ extern s32 func_0038CAD0(s32 *);
 extern s32 func_L01_004DFDB0(s32);
 extern void func_L01_0050FB40(s32, s32, f32);
 
+/* Update of the hero's hook gadget, probably the Hypershot: shows target markers, throws the
+   hook moby at a swing or pull target and reels it back, and, for a marked target, damages it
+   and starts electric arcs to it. The moby's state byte selects the phase. */
 void func_L01_002FEA20(u8 *moby) {
     struct {
         Vector_2FEA20 delta, origin, work, probe;
@@ -125,21 +128,21 @@ void func_L01_002FEA20(u8 *moby) {
             s32 active;
         } hit;
     } frame;
-    State_2FEA20 *state;
-    f32 *proxyVars;
+    State_2FEA20 *vars;
+    f32 *hook_vars;
     u8 *target;
 
     if (D_001A4BE0_002FEA20.state == 1)
         func_L01_005003D0(0x1D, 1);
-    state = *(State_2FEA20 **)(moby + 0x68);
-    if (!state)
+    vars = *(State_2FEA20 **)(moby + 0x68);
+    if (!vars)
         return;
     frame.delta.q = 0;
-    proxyVars = 0;
-    if (!state->proxy)
-        state->proxy = func_L01_002FFBC8(moby, 0.960000038f);
-    if (state->proxy)
-        proxyVars = *(f32 **)(state->proxy + 0x68);
+    hook_vars = 0;
+    if (!vars->hook)
+        vars->hook = func_L01_002FFBC8(moby, 0.960000038f);
+    if (vars->hook)
+        hook_vars = *(f32 **)(vars->hook + 0x68);
 
     if ((D_001A4BE0_002FEA20.state == 1 || D_001A4BE0_002FEA20.state == 0x1D) && D_001A4BE0_002FEA20.timer >= 2) {
         const f32 half = 0.5f;
@@ -161,13 +164,13 @@ void func_L01_002FEA20(u8 *moby) {
     frame.origin.q = *(vu0_q *)D_L01_001E16B0_u;
     D_L01_001E16C8_002FEA20 -= 0.02f;
 
-    if ((u32)(moby[0x20] - 2) >= 0x13 && state->proxy) {
-        u8 *proxy;
-        func_003C2F58(moby, 0, state->proxy + 0x10);
-        proxy = state->proxy;
-        *(vu0_q *)(proxy + 0xC0) = *(vu0_q *)(moby + 0xC0);
-        *(vu0_q *)(proxy + 0xD0) = *(vu0_q *)(moby + 0xD0);
-        *(vu0_q *)(proxy + 0xE0) = *(vu0_q *)(moby + 0xE0);
+    if ((u32)(moby[0x20] - 2) >= 0x13 && vars->hook) {
+        u8 *hook;
+        func_003C2F58(moby, 0, vars->hook + 0x10);
+        hook = vars->hook;
+        *(vu0_q *)(hook + 0xC0) = *(vu0_q *)(moby + 0xC0);
+        *(vu0_q *)(hook + 0xD0) = *(vu0_q *)(moby + 0xD0);
+        *(vu0_q *)(hook + 0xE0) = *(vu0_q *)(moby + 0xE0);
     }
 
     switch (moby[0x20]) {
@@ -176,35 +179,35 @@ void func_L01_002FEA20(u8 *moby) {
         if (moby[0x60] & 2)
             moby[0x20] = 1;
         if (D_001A4BE0_002FEA20.state == 0x23 || (D_001A4BE0_002FEA20.stateType == 0xF && D_001A4BE0_002FEA20.hasTarget)) {
-            if (proxyVars) {
-                state->speed = 0.28f;
-                state->blend = 1.0f;
-                state->flags = 0;
-                state->phase = 0;
-                proxyVars[1] = 0.960000038f;
+            if (hook_vars) {
+                vars->wave_amplitude = 0.28f;
+                vars->wave_length = 1.0f;
+                vars->uv_scroll = 0;
+                vars->wave_phase = 0;
+                hook_vars[1] = 0.960000038f;
                 func_003A52A0(0, 0, moby);
                 moby[0x20] = 2;
             }
         } else if (D_001A4BE0_002FEA20.state == 0x8F) {
-            if (proxyVars) {
-                state->speed = 0.28f;
-                state->blend = 1.0f;
-                state->phase = 0;
-                proxyVars[1] = 0.960000038f;
+            if (hook_vars) {
+                vars->wave_amplitude = 0.28f;
+                vars->wave_length = 1.0f;
+                vars->wave_phase = 0;
+                hook_vars[1] = 0.960000038f;
                 func_003A52A0(0, 0, moby);
                 moby[0x20] = 15;
             }
-        } else if (D_001A4BE0_002FEA20.state == 0x2B && proxyVars) {
+        } else if (D_001A4BE0_002FEA20.state == 0x2B && hook_vars) {
             s32 ticks;
-            f32 d = func_0038CF00(D_001A4BE0_002FEA20.facingTarget + 0x10, state->proxy + 0x10);
+            f32 target_distance = func_0038CF00(D_001A4BE0_002FEA20.facingTarget + 0x10, vars->hook + 0x10);
             if (D_001A4BE0_002FEA20.handTicks <= 24)
                 ticks = 4;
             else
                 ticks = 6;
-            proxyVars[1] = d / (f32)ticks;
-            state->speed = 0.28f;
-            state->blend = 1.0f;
-            state->phase = 0;
+            hook_vars[1] = target_distance / (f32)ticks;
+            vars->wave_amplitude = 0.28f;
+            vars->wave_length = 1.0f;
+            vars->wave_phase = 0;
             func_003A52A0(0, 0, moby);
             moby[0x20] = 9;
         }
@@ -229,19 +232,19 @@ void func_L01_002FEA20(u8 *moby) {
         break;
     case 2: {
         f32 distance;
-        u8 *pp;
+        u8 *position_ptr;
         Hero_2FEA20 *hero;
         func_L01_00404808((s32)func_L01_002FE280, (s32)moby);
-        vec_sub_ba(&frame.work, D_001A4BE0_002FEA20.focus + 0x10, state->proxy + 0x10);
-        distance = proxyVars[1];
+        vec_sub_ba(&frame.work, D_001A4BE0_002FEA20.focus + 0x10, vars->hook + 0x10);
+        distance = hook_vars[1];
         distance += func_0038CEA8(&D_001A4BE0_002FEA20.velocity);
         if (D_001A4BE0_002FEA20.stateType == 0xF)
             distance += D_001A4BE0_002FEA20.verticalSpeed;
         else if ((D_001A4BE0_002FEA20.movementMode == 4 || D_001A4BE0_002FEA20.movementMode == 2) && D_001A4BE0_002FEA20.speed > 2.0f)
             distance = 0.960000038f;
-        pp = (u8 *)&D_001A4C60_002FEA20;
-        frame.probe = *(Vector_2FEA20 *)pp;
-        hero = (Hero_2FEA20 *)(pp - 0x80);
+        position_ptr = (u8 *)&D_001A4C60_002FEA20;
+        frame.probe = *(Vector_2FEA20 *)position_ptr;
+        hero = (Hero_2FEA20 *)(position_ptr - 0x80);
         frame.probe.f[2] += 0.5f;
         if (func_003D3CB0(&frame.probe, hero->focus + 0x10, 2, 0, 0)) {
             if (hero->speed > 0.5f)
@@ -251,11 +254,11 @@ void func_L01_002FEA20(u8 *moby) {
                 func_L01_0050FB40(func_L01_004DFDB0(0), 0, 12.0f);
             }
             moby[0x20] = 6;
-        } else if (distance < func_0038CF00(state->proxy + 0x10, hero->focus + 0x10)) {
+        } else if (distance < func_0038CF00(vars->hook + 0x10, hero->focus + 0x10)) {
             func_0038CF68(&frame.work, &frame.work, distance);
-            vec_add_ba(state->proxy + 0x10, state->proxy + 0x10, &frame.work);
+            vec_add_ba(vars->hook + 0x10, vars->hook + 0x10, &frame.work);
         } else {
-            *(vu0_q *)(state->proxy + 0x10) = *(vu0_q *)(hero->focus + 0x10);
+            *(vu0_q *)(vars->hook + 0x10) = *(vu0_q *)(hero->focus + 0x10);
             moby[0x20] = 3;
         }
         break;
@@ -263,16 +266,16 @@ void func_L01_002FEA20(u8 *moby) {
     case 3:
         func_003A52A0(1, 0, moby);
         func_L01_00404808((s32)func_L01_002FE280, (s32)moby);
-        *(vu0_q *)(state->proxy + 0x10) = *(vu0_q *)(D_001A4BE0_002FEA20.focus + 0x10);
+        *(vu0_q *)(vars->hook + 0x10) = *(vu0_q *)(D_001A4BE0_002FEA20.focus + 0x10);
         moby[0x20] = 4;
         break;
     case 4: {
-        u8 *pp;
+        u8 *position_ptr;
         Hero_2FEA20 *hero;
         func_003C2F58(moby, 0, (u8 *)&frame.work);
-        pp = (u8 *)&D_001A4C60_002FEA20;
-        frame.work = *(Vector_2FEA20 *)pp;
-        hero = (Hero_2FEA20 *)(pp - 0x80);
+        position_ptr = (u8 *)&D_001A4C60_002FEA20;
+        frame.work = *(Vector_2FEA20 *)position_ptr;
+        hero = (Hero_2FEA20 *)(position_ptr - 0x80);
         frame.work.f[2] += 0.5f;
         if (func_003D3CB0(&frame.work, hero->focus + 0x10, 2, 0, 0)) {
             if (*(s16 *)((u8 *)hero + 0x36E))
@@ -283,11 +286,11 @@ void func_L01_002FEA20(u8 *moby) {
             break;
         }
         func_L01_00404808((s32)func_L01_002FE280, (s32)moby);
-        state->speed *= 0.88f;
-        state->phase += 0.69813168f;
-        if (state->speed < 0.1680000126f) {
+        vars->wave_amplitude *= 0.88f;
+        vars->wave_phase += 0.69813168f;
+        if (vars->wave_amplitude < 0.1680000126f) {
             hero->hasTarget = 0;
-            if (state->proxy && func_0038CF00(state->proxy + 0x10, &D_001A4C60_002FEA20) > 3.5f) {
+            if (vars->hook && func_0038CF00(vars->hook + 0x10, &D_001A4C60_002FEA20) > 3.5f) {
                 if (!(*(u32 *)(D_001D52FC_002FEA20 + 0x1A0) & hero->inputMask)) {
                     hero->interrupted = 1;
                     func_L01_005003D0(0, 0);
@@ -309,42 +312,42 @@ void func_L01_002FEA20(u8 *moby) {
         break;
     }
     case 5:
-        *(vu0_q *)(state->proxy + 0x10) = *(vu0_q *)(D_001A4BE0_002FEA20.focus + 0x10);
-        state->speed *= 0.88f;
-        state->phase += 0.69813168f;
+        *(vu0_q *)(vars->hook + 0x10) = *(vu0_q *)(D_001A4BE0_002FEA20.focus + 0x10);
+        vars->wave_amplitude *= 0.88f;
+        vars->wave_phase += 0.69813168f;
         func_L01_00404808((s32)func_L01_002FE280, (s32)moby);
         if ((u32)(D_001A4BE0_002FEA20.state - 0x24) >= 2)
             moby[0x20] = 6;
         break;
     case 6:
         func_L01_00404808((s32)func_L01_002FE280, (s32)moby);
-        proxyVars[1] = 1.600000143f;
+        hook_vars[1] = 1.600000143f;
         moby[0x20] = 7;
         break;
     case 7: {
         f32 distance;
         func_003C2F58(moby, 0, (u8 *)&frame.probe);
-        vec_sub_ab(&frame.work, &frame.probe, state->proxy + 0x10);
-        distance = proxyVars[1];
+        vec_sub_ab(&frame.work, &frame.probe, vars->hook + 0x10);
+        distance = hook_vars[1];
         distance += func_0038CEA8(&D_001A4D30_002FEA20);
-        if (distance < func_0038CF00(state->proxy + 0x10, &frame.probe)) {
+        if (distance < func_0038CF00(vars->hook + 0x10, &frame.probe)) {
             func_0038CF68(&frame.work, &frame.work, distance);
-            vec_add_ba(state->proxy + 0x10, state->proxy + 0x10, &frame.work);
+            vec_add_ba(vars->hook + 0x10, vars->hook + 0x10, &frame.work);
             func_L01_00404808((s32)func_L01_002FE280, (s32)moby);
         } else {
-            *(vu0_q *)(state->proxy + 0x10) = frame.probe.q;
+            *(vu0_q *)(vars->hook + 0x10) = frame.probe.q;
             moby[0x20] = 1;
         }
         break;
     }
     case 9:
         func_L01_00404808((s32)func_L01_002FE280, (s32)moby);
-        vec_sub_ba(&frame.work, D_001A4BE0_002FEA20.facingTarget + 0x10, state->proxy + 0x10);
-        if (func_0038CEA8(&frame.work) > proxyVars[1]) {
-            func_0038CF68(&frame.work, &frame.work, proxyVars[1]);
-            vec_add_ba(state->proxy + 0x10, state->proxy + 0x10, &frame.work);
+        vec_sub_ba(&frame.work, D_001A4BE0_002FEA20.facingTarget + 0x10, vars->hook + 0x10);
+        if (func_0038CEA8(&frame.work) > hook_vars[1]) {
+            func_0038CF68(&frame.work, &frame.work, hook_vars[1]);
+            vec_add_ba(vars->hook + 0x10, vars->hook + 0x10, &frame.work);
         } else {
-            *(vu0_q *)(state->proxy + 0x10) = *(vu0_q *)(D_001A4BE0_002FEA20.facingTarget + 0x10);
+            *(vu0_q *)(vars->hook + 0x10) = *(vu0_q *)(D_001A4BE0_002FEA20.facingTarget + 0x10);
             moby[0x20] = 11;
             func_003A52A0(1, 0, moby);
         }
@@ -355,53 +358,53 @@ void func_L01_002FEA20(u8 *moby) {
         break;
     case 11:
         func_L01_00404808((s32)func_L01_002FE280, (s32)moby);
-        state->speed *= 0.2799999714f;
-        state->phase += 0.69813168f;
-        if (state->speed < 0.1680000126f) {
+        vars->wave_amplitude *= 0.2799999714f;
+        vars->wave_phase += 0.69813168f;
+        if (vars->wave_amplitude < 0.1680000126f) {
             D_001A4BE0_002FEA20.release = 1;
             moby[0x20] = 12;
         }
         break;
     case 12:
         if (D_001A4BE0_002FEA20.facingTarget)
-            *(vu0_q *)(state->proxy + 0x10) = *(vu0_q *)(D_001A4BE0_002FEA20.facingTarget + 0x10);
-        state->speed *= 0.2799999714f;
-        state->phase += 0.69813168f;
+            *(vu0_q *)(vars->hook + 0x10) = *(vu0_q *)(D_001A4BE0_002FEA20.facingTarget + 0x10);
+        vars->wave_amplitude *= 0.2799999714f;
+        vars->wave_phase += 0.69813168f;
         func_L01_00404808((s32)func_L01_002FE280, (s32)moby);
         if (D_001A4BE0_002FEA20.state != 0x2B)
             moby[0x20] = 13;
         break;
     case 13:
         func_L01_00404808((s32)func_L01_002FE280, (s32)moby);
-        proxyVars[1] = 1.600000143f;
+        hook_vars[1] = 1.600000143f;
         moby[0x20] = 14;
         break;
     case 14:
         func_003C2F58(moby, 0, (u8 *)&frame.probe);
-        vec_sub_ab(&frame.work, &frame.probe, state->proxy + 0x10);
-        if (func_0038CF00(state->proxy + 0x10, &frame.probe) > proxyVars[1]) {
-            func_0038CF68(&frame.work, &frame.work, proxyVars[1]);
-            vec_add_ba(state->proxy + 0x10, state->proxy + 0x10, &frame.work);
+        vec_sub_ab(&frame.work, &frame.probe, vars->hook + 0x10);
+        if (func_0038CF00(vars->hook + 0x10, &frame.probe) > hook_vars[1]) {
+            func_0038CF68(&frame.work, &frame.work, hook_vars[1]);
+            vec_add_ba(vars->hook + 0x10, vars->hook + 0x10, &frame.work);
             func_L01_00404808((s32)func_L01_002FE280, (s32)moby);
         } else {
-            *(vu0_q *)(state->proxy + 0x10) = frame.probe.q;
+            *(vu0_q *)(vars->hook + 0x10) = frame.probe.q;
             moby[0x20] = 1;
         }
-        if (D_001A4BE0_002FEA20.state == 0x2B && proxyVars) {
-            proxyVars[1] = func_0038CF00(D_001A4BE0_002FEA20.facingTarget + 0x10, state->proxy + 0x10) / 10.0f;
-            state->blend = 1.0f;
-            state->speed = 0;
-            state->phase = 0;
+        if (D_001A4BE0_002FEA20.state == 0x2B && hook_vars) {
+            hook_vars[1] = func_0038CF00(D_001A4BE0_002FEA20.facingTarget + 0x10, vars->hook + 0x10) / 10.0f;
+            vars->wave_length = 1.0f;
+            vars->wave_amplitude = 0;
+            vars->wave_phase = 0;
             moby[0x20] = 9;
         }
         break;
     case 15: {
-        u8 *pp;
+        u8 *position_ptr;
         Hero_2FEA20 *hero;
         func_L01_00404808((s32)func_L01_002FE280, (s32)moby);
-        pp = (u8 *)&D_001A4C60_002FEA20;
-        frame.work = *(Vector_2FEA20 *)pp;
-        hero = (Hero_2FEA20 *)(pp - 0x80);
+        position_ptr = (u8 *)&D_001A4C60_002FEA20;
+        frame.work = *(Vector_2FEA20 *)position_ptr;
+        hero = (Hero_2FEA20 *)(position_ptr - 0x80);
         frame.work.f[2] += 0.5f;
         if (func_003D3CB0(&frame.work, hero->secondTarget + 0x10, 2, 0, 0)) {
             if (hero->speed > 0.5f)
@@ -412,12 +415,12 @@ void func_L01_002FEA20(u8 *moby) {
             }
             moby[0x20] = 19;
         } else {
-            vec_sub_ba(&frame.probe, hero->secondTarget + 0x10, state->proxy + 0x10);
-            if (func_0038CEA8(&frame.probe) > proxyVars[1]) {
-                func_0038CF68(&frame.probe, &frame.probe, proxyVars[1]);
-                vec_add_ba(state->proxy + 0x10, state->proxy + 0x10, &frame.probe);
+            vec_sub_ba(&frame.probe, hero->secondTarget + 0x10, vars->hook + 0x10);
+            if (func_0038CEA8(&frame.probe) > hook_vars[1]) {
+                func_0038CF68(&frame.probe, &frame.probe, hook_vars[1]);
+                vec_add_ba(vars->hook + 0x10, vars->hook + 0x10, &frame.probe);
             } else {
-                *(vu0_q *)(state->proxy + 0x10) = *(vu0_q *)(hero->secondTarget + 0x10);
+                *(vu0_q *)(vars->hook + 0x10) = *(vu0_q *)(hero->secondTarget + 0x10);
                 moby[0x20] = 17;
                 func_003A52A0(1, 0, moby);
             }
@@ -430,43 +433,43 @@ void func_L01_002FEA20(u8 *moby) {
         break;
     case 17:
         func_L01_00404808((s32)func_L01_002FE280, (s32)moby);
-        state->speed *= 0.2799999714f;
-        state->phase += 0.69813168f;
-        if (state->speed < 0.1680000126f) {
+        vars->wave_amplitude *= 0.2799999714f;
+        vars->wave_phase += 0.69813168f;
+        if (vars->wave_amplitude < 0.1680000126f) {
             D_001A4BE0_002FEA20.secondRelease = 1;
             moby[0x20] = 18;
         }
         break;
     case 18:
         if (D_001A4BE0_002FEA20.secondTarget)
-            *(vu0_q *)(state->proxy + 0x10) = *(vu0_q *)(D_001A4BE0_002FEA20.secondTarget + 0x10);
-        state->speed *= 0.2799999714f;
-        state->phase += 0.69813168f;
+            *(vu0_q *)(vars->hook + 0x10) = *(vu0_q *)(D_001A4BE0_002FEA20.secondTarget + 0x10);
+        vars->wave_amplitude *= 0.2799999714f;
+        vars->wave_phase += 0.69813168f;
         func_L01_00404808((s32)func_L01_002FE280, (s32)moby);
         if (D_001A4BE0_002FEA20.stateType != 0x21)
             moby[0x20] = 19;
         break;
     case 19:
         func_L01_00404808((s32)func_L01_002FE280, (s32)moby);
-        proxyVars[1] = 1.600000143f;
+        hook_vars[1] = 1.600000143f;
         moby[0x20] = 20;
         break;
     case 20:
         func_003C2F58(moby, 0, (u8 *)&frame.probe);
-        vec_sub_ab(&frame.work, &frame.probe, state->proxy + 0x10);
-        if (func_0038CF00(state->proxy + 0x10, &frame.probe) > proxyVars[1]) {
-            func_0038CF68(&frame.work, &frame.work, proxyVars[1]);
-            vec_add_ba(state->proxy + 0x10, state->proxy + 0x10, &frame.work);
+        vec_sub_ab(&frame.work, &frame.probe, vars->hook + 0x10);
+        if (func_0038CF00(vars->hook + 0x10, &frame.probe) > hook_vars[1]) {
+            func_0038CF68(&frame.work, &frame.work, hook_vars[1]);
+            vec_add_ba(vars->hook + 0x10, vars->hook + 0x10, &frame.work);
             func_L01_00404808((s32)func_L01_002FE280, (s32)moby);
         } else {
-            *(vu0_q *)(state->proxy + 0x10) = frame.probe.q;
+            *(vu0_q *)(vars->hook + 0x10) = frame.probe.q;
             moby[0x20] = 1;
         }
-        if (D_001A4BE0_002FEA20.stateType == 0x21 && proxyVars) {
-            proxyVars[1] = func_0038CF00(D_001A4BE0_002FEA20.secondTarget + 0x10, state->proxy + 0x10) / 10.0f;
-            state->blend = 1.0f;
-            state->speed = 0;
-            state->phase = 0;
+        if (D_001A4BE0_002FEA20.stateType == 0x21 && hook_vars) {
+            hook_vars[1] = func_0038CF00(D_001A4BE0_002FEA20.secondTarget + 0x10, vars->hook + 0x10) / 10.0f;
+            vars->wave_length = 1.0f;
+            vars->wave_amplitude = 0;
+            vars->wave_phase = 0;
             moby[0x20] = 15;
         }
         break;

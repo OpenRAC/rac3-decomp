@@ -7,29 +7,31 @@ extern u8 *D_L03_001DF99C;
 __asm__(".extern D_L03_001DF99C, 16");
 extern s32 D_L03_001DF9D8;
 
-void func_L03_0032DA08(u8 *a0) {
-    u8 *self;
-    u8 *e;
-    u16 *p;
-    s32 h;
+/* Removes an enemy from the attack order, moving every later token holder of its class and group
+   up one place. */
+void func_L03_0032DA08(u8 *moby) {
+    u8 *block;
+    u8 *other;
+    u16 *member;
+    s32 order;
 
-    self = func_L03_0032F6A8(a0);
-    h = *(s16 *)(self + 0x1A);
-    if (h == -1) return;
-    p = D_L03_0021C620[a0[0x21]];
-    while (a0[0x21] != 0xFF && a0[0x21] <= D_L03_001DF9D8 && p != 0 &&
-           ((s16)p[-1] >= 0 || p == D_L03_0021C620[a0[0x21]])) {
-        e = D_L03_001DF99C + ((*p & 0x7FFF) << 8);
-        if (e == 0) break;
-        if (e != a0 && *(s16 *)(e + 0xAA) == *(s16 *)(a0 + 0xAA) && e[0x20] != 1) {
-            u8 *r = func_L03_0032F6A8(e);
-            if (r[0x1C] == 1) {
-                s16 v = *(s16 *)(r + 0x1A);
-                if (v != -1 && v >= h) *(s16 *)(r + 0x1A) = *(u16 *)(r + 0x1A) - 1;
+    block = func_L03_0032F6A8(moby);
+    order = *(s16 *)(block + 0x1A);
+    if (order == -1) return;
+    member = D_L03_0021C620[moby[0x21]];
+    while (moby[0x21] != 0xFF && moby[0x21] <= D_L03_001DF9D8 && member != 0 &&
+           ((s16)member[-1] >= 0 || member == D_L03_0021C620[moby[0x21]])) {
+        other = D_L03_001DF99C + ((*member & 0x7FFF) << 8);
+        if (other == 0) break;
+        if (other != moby && *(s16 *)(other + 0xAA) == *(s16 *)(moby + 0xAA) && other[0x20] != 1) {
+            u8 *other_block = func_L03_0032F6A8(other);
+            if (other_block[0x1C] == 1) {
+                s16 other_order = *(s16 *)(other_block + 0x1A);
+                if (other_order != -1 && other_order >= order) *(s16 *)(other_block + 0x1A) = *(u16 *)(other_block + 0x1A) - 1;
             }
         }
-        p++;
+        member++;
     }
-    *(s16 *)(self + 0x1A) = -1;
+    *(s16 *)(block + 0x1A) = -1;
 }
 /* localdecomp:end func_L03_0032DA08 */

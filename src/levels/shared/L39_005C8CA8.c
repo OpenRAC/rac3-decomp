@@ -7,30 +7,32 @@ extern void *func_003CD108(s32);
 extern s32 func_0019D510(void);
 extern u8 *D_L39_00296870[];
 
-void func_L39_005C8CA8(void *pos, void *dir, s32 color, s32 flags, s32 frames, f32 size) {
-    u8 *e;
-    u8 *p;
-    f32 d;
+/* Spawns a type 22 particle that starts at a fifth of `size` and is given the per-frame step
+   that grows it to `size` over `frames` frames. */
+void func_L39_005C8CA8(void *pos, void *velocity, s32 color, s32 flags, s32 frames, f32 size) {
+    u8 *particle;
+    u8 *data;
+    f32 size_gain;
 
-    e = func_003CD108(0x16);
-    if (e != 0) {
-        *(s32 *)(e + 4) = color;
-        *(f32 *)(e + 0xC) = size * 0.2f;
-        e[1] = 0;
-        e[9] = 0x74;
-        e[3] = 0x44;
-        e[8] = func_0019D510();
-        p = e + 0x20;
-        e[2] = *D_L39_00296870[0];
-        *(s16 *)(e + 0xA) = frames;
-        *(s16 *)(p + 0x18) = frames;
-        d = size - *(f32 *)(e + 0xC);
-        *(s32 *)(p + 0x10) = color;
-        *(s32 *)(p + 0x14) = flags;
-        *(f32 *)(p + 0x1C) = d / (f32)frames;
-        *(Q_005C8CA8 *)p = *(Q_005C8CA8 *)dir;
-        *(Q_005C8CA8 *)(e + 0x10) = *(Q_005C8CA8 *)pos;
-        *(f32 *)(p + 0xC) = 0.00049600005f;
+    particle = func_003CD108(0x16);
+    if (particle != 0) {
+        *(s32 *)(particle + 4) = color;
+        *(f32 *)(particle + 0xC) = size * 0.2f;
+        particle[1] = 0;
+        particle[9] = 0x74;
+        particle[3] = 0x44;
+        particle[8] = func_0019D510();
+        data = particle + 0x20;
+        particle[2] = *D_L39_00296870[0];
+        *(s16 *)(particle + 0xA) = frames;
+        *(s16 *)(data + 0x18) = frames;
+        size_gain = size - *(f32 *)(particle + 0xC);
+        *(s32 *)(data + 0x10) = color;
+        *(s32 *)(data + 0x14) = flags;
+        *(f32 *)(data + 0x1C) = size_gain / (f32)frames;
+        *(Q_005C8CA8 *)data = *(Q_005C8CA8 *)velocity;
+        *(Q_005C8CA8 *)(particle + 0x10) = *(Q_005C8CA8 *)pos;
+        *(f32 *)(data + 0xC) = 0.00049600005f;
     }
 }
 /* localdecomp:end func_L39_005C8CA8 */

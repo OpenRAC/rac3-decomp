@@ -10,7 +10,7 @@ typedef struct M_005338A8 {
     u8 pAC[0xC]; void *xB8;
 } M_005338A8;
 typedef struct P_005338A8 {
-    vu0_v4 vel; f32 f10; s32 w14; f32 f18; s32 w1C; s32 w20; s32 w24; u8 *p28; u8 b2C; u8 b2D;
+    vu0_v4 vel; f32 f10; s32 age; f32 f18; s32 w1C; s32 variant; s32 w24; u8 *p28; u8 frames_to_impact; u8 b2D;
     u8 p2E[2]; vu0_v4 v30; vu0_v4 v40;
 } P_005338A8;
 typedef struct { u8 p0[0x18]; void *w18; u8 p1C[4]; vu0_v4 v20; } T_005338A8;
@@ -37,126 +37,129 @@ extern void func_L39_00534220();
 extern void func_L39_00534880(void *, void *, void *);
 extern void func_L39_00534530(void *, void *, void *);
 
-void func_L39_005338A8(M_005338A8 *m) {
-    s32 st = m->b20;
-    P_005338A8 *p = m->p68;
-    vu0_v4 v90;
-    vu0_v4 vA0;
-    S_005338A8 sB0;
-    f32 d0;
-    f32 d1;
-    switch (st) {
+/* Update of the projectile: moves it, explodes it with splash damage when it reaches the
+   predicted impact or hits something, removes it when it leaves the world or after 150 frames,
+   and draws it and its trail when in view. */
+void func_L39_005338A8(M_005338A8 *moby) {
+    s32 state = moby->b20;
+    P_005338A8 *pvars = moby->p68;
+    vu0_v4 prev_pos;
+    vu0_v4 scratch_vec;
+    S_005338A8 damage_info;
+    f32 view_dist;
+    f32 trail_dist;
+    switch (state) {
     case 0: {
-        s32 mask;
-        v90 = m->pos;
-        vec_add_ab(&m->pos, &p->vel, &m->pos);
-        if (m->pos.x < 2.0f || 1021.0f < m->pos.x || m->pos.y < 2.0f || 1021.0f < m->pos.y ||
-            m->pos.z < 2.0f || 1021.0f < m->pos.z) goto kill;
-        p->w14++;
-        if (p->b2C != 0) p->b2C--;
-        func_L39_00533600(m);
-        if (p->b2C == 0) {
-            vu0_v4 *pv = &p->v30;
-            m->pos = *pv;
-            m->b20 = 1;
-            vA0 = p->vel;
-            func_0038CE20(&vA0, &vA0, 0.5f);
-            vA0.w = 5627.925f;
-            func_L01_00446760(&sB0, m, p->w1C, p->f18, &vA0);
-            sB0.b19 = 1;
-            sB0.h1A = m->hAA;
-            sB0.b18 = 0;
-            func_003D4D00(pv, 0, m, &sB0, 1.0f);
+        s32 check_interval;
+        prev_pos = moby->pos;
+        vec_add_ab(&moby->pos, &pvars->vel, &moby->pos);
+        if (moby->pos.x < 2.0f || 1021.0f < moby->pos.x || moby->pos.y < 2.0f || 1021.0f < moby->pos.y ||
+            moby->pos.z < 2.0f || 1021.0f < moby->pos.z) goto kill;
+        pvars->age++;
+        if (pvars->frames_to_impact != 0) pvars->frames_to_impact--;
+        func_L39_00533600(moby);
+        if (pvars->frames_to_impact == 0) {
+            vu0_v4 *pv = &pvars->v30;
+            moby->pos = *pv;
+            moby->b20 = 1;
+            scratch_vec = pvars->vel;
+            func_0038CE20(&scratch_vec, &scratch_vec, 0.5f);
+            scratch_vec.w = 5627.925f;
+            func_L01_00446760(&damage_info, moby, pvars->w1C, pvars->f18, &scratch_vec);
+            damage_info.b19 = 1;
+            damage_info.h1A = moby->hAA;
+            damage_info.b18 = 0;
+            func_003D4D00(pv, 0, moby, &damage_info, 1.0f);
         } else {
-            mask = 0;
-            if (p->w14 < 0x96) {
-                if (0.65f < D_L39_0024BB4C && D_L39_0024BB4C < 0.8f) mask = 1;
-                else if (0.8f <= D_L39_0024BB4C) mask = 3;
+            check_interval = 0;
+            if (pvars->age < 0x96) {
+                if (0.65f < D_L39_0024BB4C && D_L39_0024BB4C < 0.8f) check_interval = 1;
+                else if (0.8f <= D_L39_0024BB4C) check_interval = 3;
             }
-            if ((p->w14 & mask) == mask) {
-                func_L39_005FFDF8(*(s32 *)(p->p28 + 0x2548));
-                if (func_003D3CB0(&p->v40, &m->pos, 1, m, 0)) {
+            if ((pvars->age & check_interval) == check_interval) {
+                func_L39_005FFDF8(*(s32 *)(pvars->p28 + 0x2548));
+                if (func_003D3CB0(&pvars->v40, &moby->pos, 1, moby, 0)) {
                     T_005338A8 *t = &D_L39_0025F740;
-                    if (t->w18 == 0 || t->w18 != m->xB8) {
+                    if (t->w18 == 0 || t->w18 != moby->xB8) {
                         vu0_v4 *tv;
                         tv = &t->v20;
-                        m->pos = *tv;
-                        m->b20 = 1;
-                        vA0 = p->vel;
-                        func_0038CE20(&vA0, &vA0, 0.5f);
-                        vA0.w = 5627.925f;
-                        func_L01_00446760(&sB0, m, p->w1C, p->f18, &vA0);
-                        sB0.b19 = 1;
-                        sB0.h1A = m->hAA;
-                        sB0.b18 = 0;
+                        moby->pos = *tv;
+                        moby->b20 = 1;
+                        scratch_vec = pvars->vel;
+                        func_0038CE20(&scratch_vec, &scratch_vec, 0.5f);
+                        scratch_vec.w = 5627.925f;
+                        func_L01_00446760(&damage_info, moby, pvars->w1C, pvars->f18, &scratch_vec);
+                        damage_info.b19 = 1;
+                        damage_info.h1A = moby->hAA;
+                        damage_info.b18 = 0;
                         if (t->w18 != 0) {
-                            if (t->w18 != m->xB8) func_L01_00446978(t->w18, &sB0);
+                            if (t->w18 != moby->xB8) func_L01_00446978(t->w18, &damage_info);
                         } else {
-                            func_003D4D00(tv, 0, m, &sB0, 0.6f);
+                            func_003D4D00(tv, 0, moby, &damage_info, 0.6f);
                         }
                     }
                 }
                 func_L39_005FFE78();
-                p->v40 = m->pos;
+                pvars->v40 = moby->pos;
             }
         }
-        if (p->w14 < 0x97) break;
+        if (pvars->age < 0x97) break;
         goto kill;
     }
     case 1:
-        func_0038CF68(p, p, -0.1f);
-        vec_add_ba(&vA0, &m->pos, &p->vel);
-        func_L39_005F3488(2, 0, m, 0x1094);
-        if (p->w20 != 0) {
-            sB0.v = m->pos;
-            sB0.v.w = 0.5f;
-            if (func_L39_005BE900(&sB0, &d0, 96.0f) > 0) {
-                if (d0 < 144.0f) {
-                    func_L01_003303B8(&vA0, 0, 5, 2, 2, 2, 2, 1, 0.17f, 0.0f, 0.0f, 0.0f, 0, 1, 0, 0, 1, 0,
+        func_0038CF68(pvars, pvars, -0.1f);
+        vec_add_ba(&scratch_vec, &moby->pos, &pvars->vel);
+        func_L39_005F3488(2, 0, moby, 0x1094);
+        if (pvars->variant != 0) {
+            damage_info.v = moby->pos;
+            damage_info.v.w = 0.5f;
+            if (func_L39_005BE900(&damage_info, &view_dist, 96.0f) > 0) {
+                if (view_dist < 144.0f) {
+                    func_L01_003303B8(&scratch_vec, 0, 5, 2, 2, 2, 2, 1, 0.17f, 0.0f, 0.0f, 0.0f, 0, 1, 0, 0, 1, 0,
                                       0x1010000, 0, 0x388EF7, 0x63F7, 0x407FFF, 0x20FF, 0x8FFF, 0x3064FF,
                                       0x7F60A0FF, 0x280000FF, 0x3064FF, 0);
-                } else if (d0 < 576.0f) {
-                    func_L01_003303B8(&vA0, 0, 3, 0, 0, 0, 0, 0, 0.17f, 0.0f, 0.0f, 0.0f, 0, 1, 0, 0, 1, 0,
+                } else if (view_dist < 576.0f) {
+                    func_L01_003303B8(&scratch_vec, 0, 3, 0, 0, 0, 0, 0, 0.17f, 0.0f, 0.0f, 0.0f, 0, 1, 0, 0, 1, 0,
                                       0x1010000, 0, 0x388EF7, 0x63F7, 0x407FFF, 0x20FF, 0x8FFF, 0x3064FF,
                                       0x7F60A0FF, 0x280000FF, 0x3064FF, 0);
                 } else {
-                    func_L01_003303B8(&vA0, 0, 0, 0, 0, 0, 0, 0, 0.17f, 0.0f, 0.0f, 0.0f, 0, 1, 0, 0, 1, 0,
+                    func_L01_003303B8(&scratch_vec, 0, 0, 0, 0, 0, 0, 0, 0.17f, 0.0f, 0.0f, 0.0f, 0, 1, 0, 0, 1, 0,
                                       0x1010000, 0, 0x388EF7, 0x63F7, 0x407FFF, 0x20FF, 0x8FFF, 0x3064FF,
                                       0x7F60A0FF, 0x280000FF, 0x3064FF, 0);
                 }
             }
         } else {
-            func_L01_003303B8(&vA0, 0, 5, 2, 2, 2, 2, 0, 0.14f, 0.0f, 0.0f, 0.0f, 0, 1, 0, 0, 1, 0,
+            func_L01_003303B8(&scratch_vec, 0, 5, 2, 2, 2, 2, 0, 0.14f, 0.0f, 0.0f, 0.0f, 0, 1, 0, 0, 1, 0,
                               0x1010000, 0, 0x388EF7, 0x63F7, 0x407FFF, 0x20FF, 0x8FFF, 0x3064FF,
                               0x7F60A0FF, 0x280000FF, 0x3064FF, 0);
         }
     kill:
-        func_003C2880(m);
+        func_003C2880(moby);
         return;
     }
     if (*D_001D5A10_sda == 1) {
-        vA0 = m->pos;
-        vA0.w = 0.5f;
-        if (func_L39_005BE900(&vA0, &d1, 96.0f) > 0) {
-            func_L01_00404A10(func_L39_00534220, m);
-            if (d1 < 576.0f) {
-                if (p->w20 != 0) {
-                    sB0.v = m->pos;
-                    func_L39_00534880(m, &sB0, &v90);
+        scratch_vec = moby->pos;
+        scratch_vec.w = 0.5f;
+        if (func_L39_005BE900(&scratch_vec, &trail_dist, 96.0f) > 0) {
+            func_L01_00404A10(func_L39_00534220, moby);
+            if (trail_dist < 576.0f) {
+                if (pvars->variant != 0) {
+                    damage_info.v = moby->pos;
+                    func_L39_00534880(moby, &damage_info, &prev_pos);
                 } else {
-                    sB0.v = m->pos;
-                    func_L39_00534530(m, &sB0, &v90);
+                    damage_info.v = moby->pos;
+                    func_L39_00534530(moby, &damage_info, &prev_pos);
                 }
             }
         }
     } else {
-        func_L01_00404A10(func_L39_00534220, m);
-        if (p->w20 != 0) {
-            vA0 = m->pos;
-            func_L39_00534880(m, &vA0, &v90);
+        func_L01_00404A10(func_L39_00534220, moby);
+        if (pvars->variant != 0) {
+            scratch_vec = moby->pos;
+            func_L39_00534880(moby, &scratch_vec, &prev_pos);
         } else {
-            vA0 = m->pos;
-            func_L39_00534530(m, &vA0, &v90);
+            scratch_vec = moby->pos;
+            func_L39_00534530(moby, &scratch_vec, &prev_pos);
         }
     }
 }

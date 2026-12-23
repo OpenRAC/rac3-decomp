@@ -58,8 +58,8 @@ s32 func_L39_004C6BA0(SSL_004C6BA0 *ssl) {
     u8 *cursor;
     u8 *header;
     s32 i;
-    unsigned long l;
-    s32 t;
+    unsigned long length;
+    s32 timestamp;
     S3_004C6BA0 *s3;
 
     buf = ssl->init_buf->data;
@@ -73,15 +73,15 @@ s32 func_L39_004C6BA0(SSL_004C6BA0 *ssl) {
         header = buf + 4;
         s3 = ssl->s3;
         cursor = s3->client_random;
-        t = func_L39_004E5108();
-        func_L39_004E5260(t, 3, cursor, 8);
+        timestamp = func_L39_004E5108();
+        func_L39_004E5260(timestamp, 3, cursor, 8);
         cursor[0] = cursor[4];
         cursor[1] = cursor[5];
         cursor[2] = cursor[6];
         cursor[3] = cursor[7];
         cursor += 4;
         func_L39_004E4FC8(func_L39_004E5090(), cursor, 0x1C);
-        func_L39_004E5168(t);
+        func_L39_004E5168(timestamp);
 
         cursor = header;
         *(cursor++) = ssl->version >> 8;
@@ -115,11 +115,11 @@ s32 func_L39_004C6BA0(SSL_004C6BA0 *ssl) {
         *(cursor++) = 1;
         *(cursor++) = 0;
 
-        l = cursor - header;
+        length = cursor - header;
         header = buf;
         *(header++) = 1;
-        (header[0] = (u8)((l >> 16) & 0xff), header[1] = (u8)((l >> 8) & 0xff),
-         header[2] = (u8)(l & 0xff)), header += 3;
+        (header[0] = (u8)((length >> 16) & 0xff), header[1] = (u8)((length >> 8) & 0xff),
+         header[2] = (u8)(length & 0xff)), header += 3;
 
         ssl->state = 0x1111;
         ssl->init_num = cursor - buf;

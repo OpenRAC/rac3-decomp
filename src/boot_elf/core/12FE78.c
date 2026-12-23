@@ -612,6 +612,8 @@ extern s32 func_00124920(void);
 extern s32 func_00124970(void);
 
 /* localdecomp:start func_0012FE78 */
+/* VU0 routine that writes the unit vector of the xyz of the vector at a1 to a0, with w set to 0.
+   It takes its arguments straight from the registers. */
 void func_0012FE78(void) {
     __asm__ __volatile__(
         "sqc2 $vf9, 0($4)\n"
@@ -641,7 +643,9 @@ void func_0012FE78(void) {
 /* localdecomp:end func_0012FE78 */
 
 /* localdecomp:start func_0012FED8 */
-void func_0012FED8(void *a, void *b, void *c) {
+/* VU0 routine that stores lhs - rhs, all four components, at out. On the way it also overwrites
+   the quadword at out+0x30 with whatever VF4 held on entry. */
+void func_0012FED8(void *out, void *lhs, void *rhs) {
     __asm__ __volatile__(
         "sq $11, 0x30($4)\n"
         "nop\n"
@@ -653,12 +657,13 @@ void func_0012FED8(void *a, void *b, void *c) {
         "lqc2 $vf5, 0($6)\n"
         "vsub.xyzw $vf6, $vf4, $vf5\n"
         "sqc2 $vf6, 0($4)\n"
-        : : "r"(a), "r"(b), "r"(c) : "memory", "$11");
+        : : "r"(out), "r"(lhs), "r"(rhs) : "memory", "$11");
 }
 /* localdecomp:end func_0012FED8 */
 
 /* localdecomp:start func_0012FF08 */
-void func_0012FF08(void *p, void *q, f32 f) {
+/* VU0 routine that stores the vector at in multiplied by scale, all four components, at out. */
+void func_0012FF08(void *out, void *in, f32 scale) {
     __asm__ __volatile__(
         "sqc2 $vf6, 0($4)\n"
         "nop\n"
@@ -674,7 +679,8 @@ void func_0012FF08(void *p, void *q, f32 f) {
 LINKER_REMNANT("asm/boot_elf/remnants", func_0012FF28);
 
 /* localdecomp:start func_0012FF40 */
-void func_0012FF40(void *p) {
+/* Writes the 4x4 identity matrix to the 64 bytes at matrix. */
+void func_0012FF40(void *matrix) {
     __asm__ __volatile__(
         "vsub.xyzw $vf4, $vf0, $vf0\n"
         "vadd.w $vf4, $vf4, $vf0\n"

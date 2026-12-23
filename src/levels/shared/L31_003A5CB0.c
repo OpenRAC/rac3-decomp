@@ -46,41 +46,43 @@ typedef struct {
     s32 f98;
 } O_003A5CB0;
 
-void func_L31_003A5CB0(O_003A5CB0 *o) {
-    V_003A5CB0 *p = o->p;
-    H_003A5CB0 *h;
-    f32 t;
-    s32 n;
+/* Update of a bobbing object that waits to be triggered: it floats around its start point and,
+   once triggered, plays a sound, bursts into sparkles and hides. */
+void func_L31_003A5CB0(O_003A5CB0 *moby) {
+    V_003A5CB0 *home = moby->p;
+    H_003A5CB0 *moby_class;
+    f32 wave;
+    s32 period;
 
-    switch (o->state) {
+    switch (moby->state) {
     case 0:
-        *(Q_003A5CB0 *)p = *(Q_003A5CB0 *)&o->pos;
-        func_L01_004450F0(o, 1, -1);
+        *(Q_003A5CB0 *)home = *(Q_003A5CB0 *)&moby->pos;
+        func_L01_004450F0(moby, 1, -1);
         break;
     case 1:
-        if (func_L01_004561B8(o)) {
-            o->f34 &= ~0x41;
-            h = o->h;
-            o->f34 |= h->f44 & 0x1000;
-            o->f98 = h->f10;
+        if (func_L01_004561B8(moby)) {
+            moby->f34 &= ~0x41;
+            moby_class = moby->h;
+            moby->f34 |= moby_class->f44 & 0x1000;
+            moby->f98 = moby_class->f10;
         }
-        *(Q_003A5CB0 *)&o->pos = *(Q_003A5CB0 *)p;
-        n = D_L31_001DEA20;
-        t = func_0038D0B0(func_0038DB48(func_L03_0034B148(D_L31_001DF340 % n, n, 0.0f) * 6.2831855f));
-        o->pos.z += D_L31_001DEA18 * t;
-        o->f2C = D_L31_001DEA1C * *(f32 *)((u8 *)o->h + 0x24);
-        func_L01_0043B9E8(o, 0, 0xFF, 0);
-        if (func_L01_00456250(o)) {
-            func_L01_004450F0(o, 2, -1);
+        *(Q_003A5CB0 *)&moby->pos = *(Q_003A5CB0 *)home;
+        period = D_L31_001DEA20;
+        wave = func_0038D0B0(func_0038DB48(func_L03_0034B148(D_L31_001DF340 % period, period, 0.0f) * 6.2831855f));
+        moby->pos.z += D_L31_001DEA18 * wave;
+        moby->f2C = D_L31_001DEA1C * *(f32 *)((u8 *)moby->h + 0x24);
+        func_L01_0043B9E8(moby, 0, 0xFF, 0);
+        if (func_L01_00456250(moby)) {
+            func_L01_004450F0(moby, 2, -1);
         }
         break;
     case 2:
-        if (func_L01_004561B8(o)) {
-            func_003A52A0(0, 0, o);
-            func_L03_0034A4B8(&o->pos, 0x1E);
-            o->f98 = 0;
-            o->f34 = (o->f34 | 0x41) & ~0x1000;
-            func_L01_004AA7E8(o, 1);
+        if (func_L01_004561B8(moby)) {
+            func_003A52A0(0, 0, moby);
+            func_L03_0034A4B8(&moby->pos, 0x1E);
+            moby->f98 = 0;
+            moby->f34 = (moby->f34 | 0x41) & ~0x1000;
+            func_L01_004AA7E8(moby, 1);
         }
         break;
     }

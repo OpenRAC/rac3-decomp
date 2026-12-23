@@ -279,37 +279,39 @@ extern f32 D_L01_001E02B0_00463038;
 __asm__(".extern D_L01_001E02B0_00463038, 16");
 extern f32 D_L01_001E02A8_00463038;
 __asm__(".extern D_L01_001E02A8_00463038, 16");
-void func_L01_00463038(u8 *p) {
+/* Update for particle type 0, a two-ended particle (probably a falling streak): moves both ends
+   by its velocity, applies gravity, and frees it below the ground or outside the level. */
+void func_L01_00463038(u8 *particle) {
     extern void func_003CD250(u8 *);
     extern f32 func_L01_00451768(void *);
-    u8 *vars=p+0x30;
-    vu0_v4 delta;
-    s32 x,y;
+    u8 *motion=particle+0x30;
+    vu0_v4 step;
+    s32 old_cell_x,old_cell_y;
     f32 oldx,oldy;
-    f32 floor=*(f32 *)(vars+12);
+    f32 floor_z=*(f32 *)(motion+12);
     if(D_L01_001D545C==15) {
-        if(*(f32 *)(p+24)<floor) {func_003CD250(p);return;}
-    } else if(*(f32 *)(p+24)<floor || *(f32 *)(p+16)<0.0f || *(f32 *)(p+20)<0.0f || *(f32 *)(p+16)>1024.0f || *(f32 *)(p+20)>1024.0f) goto kill;
-    vec_add_ab(&delta, vars, &D_L01_001E02A0_00463038);
-    oldx=*(f32 *)(p+32);
-    oldy=*(f32 *)(p+36);
-    x=(s32)oldx;
-    y=(s32)oldy;
-    vec_add_ab(p+32, p+32, &delta);
-    vec_add_ab(p+16, p+16, &delta);
-    if(*(s16 *)(p+10)!=2 && (x!=(s32)*(f32 *)(p+32) || y!=(s32)*(f32 *)(p+36))) {
+        if(*(f32 *)(particle+24)<floor_z) {func_003CD250(particle);return;}
+    } else if(*(f32 *)(particle+24)<floor_z || *(f32 *)(particle+16)<0.0f || *(f32 *)(particle+20)<0.0f || *(f32 *)(particle+16)>1024.0f || *(f32 *)(particle+20)>1024.0f) goto kill;
+    vec_add_ab(&step, motion, &D_L01_001E02A0_00463038);
+    oldx=*(f32 *)(particle+32);
+    oldy=*(f32 *)(particle+36);
+    old_cell_x=(s32)oldx;
+    old_cell_y=(s32)oldy;
+    vec_add_ab(particle+32, particle+32, &step);
+    vec_add_ab(particle+16, particle+16, &step);
+    if(*(s16 *)(particle+10)!=2 && (old_cell_x!=(s32)*(f32 *)(particle+32) || old_cell_y!=(s32)*(f32 *)(particle+36))) {
         vu0_v4 first,second;
-        first=*(vu0_v4 *)(p+32);
-        if(func_L01_00451768(&first)<D_L01_001E02B0_00463038) floor=D_L01_001E02B0_00463038;
-        else {second=*(vu0_v4 *)(p+32);floor=func_L01_00451768(&second);}
-        if(*(f32 *)(p+40)<floor) {
+        first=*(vu0_v4 *)(particle+32);
+        if(func_L01_00451768(&first)<D_L01_001E02B0_00463038) floor_z=D_L01_001E02B0_00463038;
+        else {second=*(vu0_v4 *)(particle+32);floor_z=func_L01_00451768(&second);}
+        if(*(f32 *)(particle+40)<floor_z) {
 kill:
-            func_003CD250(p);
+            func_003CD250(particle);
             return;
         }
     }
-    *(f32 *)(vars+8)-=0.003920000046491623f;
-    *(f32 *)(vars+12)=floor+D_L01_001E02A8_00463038;
+    *(f32 *)(motion+8)-=0.003920000046491623f;
+    *(f32 *)(motion+12)=floor_z+D_L01_001E02A8_00463038;
     return;
 }
 /* localdecomp:end func_L01_00463038 */
@@ -319,20 +321,22 @@ typedef int Q_463218 __attribute__((mode(TI)));
 extern u8 *D_L01_0022109C[];
 extern u8 *func_L01_004618E0(s32);
 
-void func_L01_00463218(void *a0, s32 a1, s32 a2) {
-    u8 *p = func_L01_004618E0(1);
-    if (p != 0) {
-        ((f32 *)a0)[2] += 0.2f;
-        *(Q_463218 *)(p + 0x10) = *(Q_463218 *)a0;
-        *(u32 *)(p + 4) = (a1 << 24) | 0x907070;
-        p[9] = 0x42;
-        p[3] = 0x44;
-        p[1] = 0;
-        p[2] = *D_L01_0022109C[0];
-        *(f32 *)(p + 0xC) = 63000.004f;
-        p[8] = 0xA0;
-        *(s16 *)(p + 0xA) = 0x16;
-        *(s32 *)(p + 0x20) = a1;
+/* Spawns a type 1 particle just above position with the given starting alpha; it lives 22
+   frames. a2 is unused. */
+void func_L01_00463218(void *position, s32 alpha, s32 a2) {
+    u8 *particle = func_L01_004618E0(1);
+    if (particle != 0) {
+        ((f32 *)position)[2] += 0.2f;
+        *(Q_463218 *)(particle + 0x10) = *(Q_463218 *)position;
+        *(u32 *)(particle + 4) = (alpha << 24) | 0x907070;
+        particle[9] = 0x42;
+        particle[3] = 0x44;
+        particle[1] = 0;
+        particle[2] = *D_L01_0022109C[0];
+        *(f32 *)(particle + 0xC) = 63000.004f;
+        particle[8] = 0xA0;
+        *(s16 *)(particle + 0xA) = 0x16;
+        *(s32 *)(particle + 0x20) = alpha;
     }
 }
 /* localdecomp:end func_L01_00463218 */
@@ -342,13 +346,15 @@ extern s32 func_0038CB00(u8 *);
 extern void func_003CD250(u8 *);
 extern u8 *D_L01_0022109C[];
 
-void func_L01_004632D0(u8 *self) {
-    s32 alpha = *(s16 *)(self + 0xA) * *(s32 *)(self + 0x20) / 22;
-    *(u32 *)(self + 4) = (*(u32 *)(self + 4) & 0xFFFFFFu) | (alpha << 24);
-    if (func_0038CB00(self + 0xA)) {
-        func_003CD250(self);
+/* Update for particle type 1: fades alpha and steps through the texture animation over 22
+   frames, then frees it. */
+void func_L01_004632D0(u8 *particle) {
+    s32 alpha = *(s16 *)(particle + 0xA) * *(s32 *)(particle + 0x20) / 22;
+    *(u32 *)(particle + 4) = (*(u32 *)(particle + 4) & 0xFFFFFFu) | (alpha << 24);
+    if (func_0038CB00(particle + 0xA)) {
+        func_003CD250(particle);
     } else {
-        self[2] = D_L01_0022109C[0][(22 - *(s16 *)(self + 0xA)) * 9 / 22];
+        particle[2] = D_L01_0022109C[0][(22 - *(s16 *)(particle + 0xA)) * 9 / 22];
     }
 }
 /* localdecomp:end func_L01_004632D0 */

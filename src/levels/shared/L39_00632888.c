@@ -27,30 +27,31 @@ extern f32 func_0038D0B0(f32);
 extern void func_0038D328(Vec4 *, Vec4 *);
 extern void func_0038D028(Vec4 *out, void *a, void *b);
 
-void func_L39_00632888(u8 *self, Vec4 *out, Vec4 *in, f32 scale) {
-    Vec4 m[4];
-    Vec4 v;
+/* Writes in plus a step of length distance along the hero's facing direction to out. */
+void func_L39_00632888(u8 *hero, Vec4 *out, Vec4 *in, f32 distance) {
+    Vec4 matrix[4];
+    Vec4 step;
 
-    switch (self[0x1A06]) {
+    switch (hero[0x1A06]) {
     case 0:
         *out = *in;
-        out->f[0] += func_0038D098(*(f32 *)(*(u8 **)(self + 0x2524) + 0xF8)) * scale;
-        out->f[1] += func_0038D0B0(*(f32 *)(*(u8 **)(self + 0x2524) + 0xF8)) * scale;
+        out->f[0] += func_0038D098(*(f32 *)(*(u8 **)(hero + 0x2524) + 0xF8)) * distance;
+        out->f[1] += func_0038D0B0(*(f32 *)(*(u8 **)(hero + 0x2524) + 0xF8)) * distance;
         break;
     case 1:
     case 2: {
         f32 zero = 0.0f;
-        v.f[0] = func_0038D098(zero) * scale;
-        v.f[1] = func_0038D0B0(zero) * scale;
-        v.f[2] = zero;
-        func_0038D328(m, (Vec4 *)(*(u8 **)(self + 0x2524) + 0xF0));
-        func_0038D028(&v, &v, m);
+        step.f[0] = func_0038D098(zero) * distance;
+        step.f[1] = func_0038D0B0(zero) * distance;
+        step.f[2] = zero;
+        func_0038D328(matrix, (Vec4 *)(*(u8 **)(hero + 0x2524) + 0xF0));
+        func_0038D028(&step, &step, matrix);
         __asm__ __volatile__(
             "lqc2 $vf1, 0(%1)\n"
             "lqc2 $vf2, %2\n"
             "vadd.xyz $vf1, $vf1, $vf2\n"
             "sqc2 $vf1, 0(%0)\n"
-            : : "r"(out), "r"(in), "m"(v) : "memory");
+            : : "r"(out), "r"(in), "m"(step) : "memory");
         break;
     }
     }
@@ -70,30 +71,31 @@ typedef struct {
     u8 *ctx;
 } S_00632988;
 
-void func_L39_00632988(S_00632988 *s, Vec4 *out, Vec4 *in, f32 z) {
-    s32 m = s->mode;
+/* Writes in plus distance along the hero's up axis to out. */
+void func_L39_00632988(S_00632988 *hero, Vec4 *out, Vec4 *in, f32 distance) {
+    s32 gravity_mode = hero->mode;
 
-    if (m == 0) {
+    if (gravity_mode == 0) {
         out->q = in->q;
-        out->f[2] += z;
+        out->f[2] += distance;
         return;
     }
-    if (m < 0) {
+    if (gravity_mode < 0) {
         return;
     }
-    if (m < 3) {
-        Vec4 mat[4];
-        Vec4 t;
-        qzero(&t);
-        t.f[2] = z;
-        func_0038D328(mat, (Vec4 *)(s->ctx + 240));
-        func_0038D028(&t, &t, mat);
+    if (gravity_mode < 3) {
+        Vec4 matrix[4];
+        Vec4 step;
+        qzero(&step);
+        step.f[2] = distance;
+        func_0038D328(matrix, (Vec4 *)(hero->ctx + 240));
+        func_0038D028(&step, &step, matrix);
         __asm__ __volatile__(
             "lqc2 $vf1, 0(%1)\n"
             "lqc2 $vf2, %2\n"
             "vadd.xyz $vf1, $vf1, $vf2\n"
             "sqc2 $vf1, 0(%0)\n"
-            : : "r"(out), "r"(in), "m"(t) : "memory");
+            : : "r"(out), "r"(in), "m"(step) : "memory");
     }
 }
 /* localdecomp:end func_L39_00632988 */

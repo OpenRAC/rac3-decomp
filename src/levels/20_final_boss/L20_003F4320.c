@@ -9,25 +9,27 @@ extern void func_L01_004450F0(void *, s32, s32);
 extern u8 *func_003C24B0(s32, s32);
 extern void func_L01_004450F0(void *, s32, s32);
 
-u8 *func_L20_003F4320(u8 *a0, f32 x, f32 y) {
-    u8 *o;
-    u8 *p;
+/* Spawns a moby of class 0x1D91 at the position a0 with radius x and a second value y, and puts
+   it in state 0. Returns it, or 0 if none was free. */
+u8 *func_L20_003F4320(u8 *position, f32 radius, f32 y) {
+    u8 *moby;
+    u8 *pvars;
 
-    o = func_003C24B0(0x1D91, 0xB0);
-    if (o == 0) {
+    moby = func_003C24B0(0x1D91, 0xB0);
+    if (moby == 0) {
         return 0;
     }
-    o[0x20] = 0;
-    o[0x30] = 0xFF;
-    *(s16 *)(o + 0x32) = 0xFF;
-    p = *(u8 **)(o + 0x68);
-    *(vu0_q *)(o + 0x10) = *(vu0_q *)a0;
-    *(f32 *)(p + 0x90) = 10.0f;
-    qzero(p);
-    *(f32 *)(p + 0x94) = 10.0f;
-    *(f32 *)(p + 0x98) = x;
-    *(f32 *)(p + 0x9C) = y;
-    func_L01_004450F0(o, 0, -1);
-    return o;
+    moby[0x20] = 0;
+    moby[0x30] = 0xFF;
+    *(s16 *)(moby + 0x32) = 0xFF;
+    pvars = *(u8 **)(moby + 0x68);
+    *(vu0_q *)(moby + 0x10) = *(vu0_q *)position;
+    *(f32 *)(pvars + 0x90) = 10.0f;
+    qzero(pvars);
+    *(f32 *)(pvars + 0x94) = 10.0f;
+    *(f32 *)(pvars + 0x98) = radius;
+    *(f32 *)(pvars + 0x9C) = y;
+    func_L01_004450F0(moby, 0, -1);
+    return moby;
 }
 /* localdecomp:end func_L20_003F4320 */

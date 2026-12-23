@@ -522,18 +522,20 @@ extern void func_0013A190_0013A368(u32);
 extern void func_0013A208_0013A368(u32);
 
 /* localdecomp:start func_0013A4B8 */
+/* With mode 0, waits until the IPU is no longer busy and returns 0. With mode 1, returns the
+   busy bit without waiting. Any other mode returns 0. */
 s32 func_0013A4B8(s32 mode) {
-    s32 r = 0;
+    s32 result = 0;
     switch (mode) {
     case 0:
         while (*(volatile s32 *)0x10002010 < 0) {
         }
-        r = 0;
+        result = 0;
         break;
     case 1:
-        r = *(volatile u32 *)0x10002010 >> 31;
+        result = *(volatile u32 *)0x10002010 >> 31;
         break;
     }
-    return r;
+    return result;
 }
 /* localdecomp:end func_0013A4B8 */

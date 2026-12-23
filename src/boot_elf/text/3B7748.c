@@ -103,11 +103,13 @@ typedef struct {
 } Save_003B7748;
 extern Save_003B7748 D_00142430_003B7748;
 
+/* Refreshes the text and picture of all four save slots: location name, date, play time as hours
+   and minutes, bolts and the counter. A slot whose level is 0 or less is shown as empty. */
 void func_003B7748(void) {
-    s32 t, r;
+    s32 play_frames, picture;
     s32 i;
-    s32 state;
-    s32 message;
+    s32 level;
+    s32 text_id;
     s32 text;
     s32 hours;
     s32 minutes;
@@ -115,8 +117,8 @@ void func_003B7748(void) {
 
     for (i = 0; i < 4; i++) {
         func_003E8128(i + 0x4C0008, 0x80808080);
-        state = D_00142430_003B7748.slots[i].state;
-        if (state <= 0) {
+        level = D_00142430_003B7748.slots[i].state;
+        if (level <= 0) {
             s32 text = func_003BB4D0(0) + i * 0x20;
             func_0011B2E8((char *)text, D_001D8AE8, func_003823D0(0x238));
             func_0011B2E8((char *)(func_003BB4D0(1) + i * 0x20), D_001D8AF0);
@@ -126,28 +128,29 @@ void func_003B7748(void) {
             func_003E7DD0(i + 0x4C0040, 1);
             func_003E7DD0(i + 0x4C0044, 0);
         } else {
-            if ((u32)(state - 1) < 2 || state == 4 || state == 8 || state == 27 || state == 28 ||
-                state == 9 || state == 29 || state == 5 || state == 13 || state == 23 ||
-                state == 10 || state == 18 || state == 14) {
-                if (state > 0) {
-                    message = D_0037FA58_003B7748[state % 60].f4;
+            if ((u32)(level - 1) < 2 || level == 4 || level == 8 || level == 27 || level == 28 ||
+                level == 9 || level == 29 || level == 5 || level == 13 || level == 23 ||
+                level == 10 || level == 18 || level == 14) {
+                if (level > 0) {
+                    text_id = D_0037FA58_003B7748[level % 60].f4;
                 } else {
-                    message = D_0037FA58_003B7748[1].f4;
+                    text_id = D_0037FA58_003B7748[1].f4;
                 }
             } else {
-                if (state > 0) {
-                    message = D_0037FA58_003B7748[state % 60].f0;
+                if (level > 0) {
+                    text_id = D_0037FA58_003B7748[level % 60].f0;
                 } else {
-                    message = D_0037FA58_003B7748[1].f0;
+                    text_id = D_0037FA58_003B7748[1].f0;
                 }
             }
-            text = func_003823D0(message);
+            text = func_003823D0(text_id);
             func_0011B2E8((char *)(func_003BB4D0(0) + i * 0x20), D_001D8AE8, text);
             func_0011B2E8((char *)(func_003BB4D0(1) + i * 0x20), D_001D8B18,
                           D_00142430_003B7748.slots[i].b[0], D_00142430_003B7748.slots[i].b[1], D_00142430_003B7748.slots[i].b[2]);
-            t = D_00142430_003B7748.slots[i].time;
-            hours = t / 216000;
-            minutes = t / 3600 - hours * 60;
+            play_frames = D_00142430_003B7748.slots[i].time;
+            /* Play time is in frames at 60 per second. */
+            hours = play_frames / 216000;
+            minutes = play_frames / 3600 - hours * 60;
             if (hours >= 100) {
                 hours = 99;
                 minutes = 59;
@@ -158,12 +161,12 @@ void func_003B7748(void) {
                 value = 9999999;
             }
             func_0011B2E8((char *)(func_003BB4D0(3) + i * 0x20), D_001D8B28, value);
-            r = func_003BB500(state);
-            if (r <= 0) {
+            picture = func_003BB500(level);
+            if (picture <= 0) {
                 func_003E8200(i + 0x4C0008, func_003BB500(0));
                 func_003E7DD0(i + 0x4C0040, 1);
             } else {
-                func_003E8200(i + 0x4C0008, r);
+                func_003E8200(i + 0x4C0008, picture);
                 func_003E7DD0(i + 0x4C0040, 0);
             }
             value = D_00142430_003B7748.slots[i].count;

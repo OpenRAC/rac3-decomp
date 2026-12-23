@@ -12,43 +12,46 @@ extern s32 func_0038CB00(void *);
 extern void func_003CD250(u8 *);
 extern s32 func_0038DBD8(s32, s32, f32);
 
-void func_L39_005CDFD8(u8 *p) {
-    vu0_v4 v;
-    vu0_v4 g;
-    u8 *q = p + 0x20;
+/* Updates a type 60 particle: moves it by its velocity (relative to its target in follow mode
+   1), frees it when it leaves the 2 to 1021 world box or its lifetime ends, and fades its alpha
+   out once under 250 frames remain. */
+void func_L39_005CDFD8(u8 *particle) {
+    vu0_v4 velocity;
+    vu0_v4 target_pos;
+    u8 *data = particle + 0x20;
     s32 life;
 
-    v.w = 0.0f;
-    v.x = *(f32 *)(p + 0x20);
-    v.y = *(f32 *)(q + 4);
-    v.z = *(f32 *)(q + 8);
-    if (*(s32 *)(q + 0x1C) == 1) {
-        vu0_v4 *src = *(vu0_v4 **)(q + 0xC);
+    velocity.w = 0.0f;
+    velocity.x = *(f32 *)(particle + 0x20);
+    velocity.y = *(f32 *)(data + 4);
+    velocity.z = *(f32 *)(data + 8);
+    if (*(s32 *)(data + 0x1C) == 1) {
+        vu0_v4 *target = *(vu0_v4 **)(data + 0xC);
 
-        qzero(&g);
-        if (src != 0) {
-            g = src[1];
+        qzero(&target_pos);
+        if (target != 0) {
+            target_pos = target[1];
         }
-        *(f32 *)(p + 0x10) = g.x + *(f32 *)(q + 0x10);
-        *(f32 *)(p + 0x14) = g.y + *(f32 *)(q + 0x14);
-        *(f32 *)(p + 0x18) = g.z + *(f32 *)(q + 0x18);
-        vec_add_ab(p + 0x10, p + 0x10, &v);
-        *(f32 *)(q + 0x10) = *(f32 *)(p + 0x10) - g.x;
-        *(f32 *)(q + 0x14) = *(f32 *)(p + 0x14) - g.y;
-        *(f32 *)(q + 0x18) = *(f32 *)(p + 0x18) - g.z;
+        *(f32 *)(particle + 0x10) = target_pos.x + *(f32 *)(data + 0x10);
+        *(f32 *)(particle + 0x14) = target_pos.y + *(f32 *)(data + 0x14);
+        *(f32 *)(particle + 0x18) = target_pos.z + *(f32 *)(data + 0x18);
+        vec_add_ab(particle + 0x10, particle + 0x10, &velocity);
+        *(f32 *)(data + 0x10) = *(f32 *)(particle + 0x10) - target_pos.x;
+        *(f32 *)(data + 0x14) = *(f32 *)(particle + 0x14) - target_pos.y;
+        *(f32 *)(data + 0x18) = *(f32 *)(particle + 0x18) - target_pos.z;
     } else {
-        vec_add_ab(p + 0x10, p + 0x10, &v);
+        vec_add_ab(particle + 0x10, particle + 0x10, &velocity);
     }
-    if (*(f32 *)(p + 0x10) < 2.0f || 1021.0f < *(f32 *)(p + 0x10) ||
-        *(f32 *)(p + 0x14) < 2.0f || 1021.0f < *(f32 *)(p + 0x14) ||
-        *(f32 *)(p + 0x18) < 2.0f || 1021.0f < *(f32 *)(p + 0x18) ||
-        func_0038CB00(p + 0xA) != 0) {
-        func_003CD250(p);
+    if (*(f32 *)(particle + 0x10) < 2.0f || 1021.0f < *(f32 *)(particle + 0x10) ||
+        *(f32 *)(particle + 0x14) < 2.0f || 1021.0f < *(f32 *)(particle + 0x14) ||
+        *(f32 *)(particle + 0x18) < 2.0f || 1021.0f < *(f32 *)(particle + 0x18) ||
+        func_0038CB00(particle + 0xA) != 0) {
+        func_003CD250(particle);
         return;
     }
-    life = *(s16 *)(p + 0xA);
+    life = *(s16 *)(particle + 0xA);
     if (life < 250) {
-        *(s32 *)(p + 4) = func_0038DBD8(*(s32 *)(p + 4) & 0xFFFFFF, *(s32 *)(p + 4), (f32)(life - 1) / (f32)life);
+        *(s32 *)(particle + 4) = func_0038DBD8(*(s32 *)(particle + 4) & 0xFFFFFF, *(s32 *)(particle + 4), (f32)(life - 1) / (f32)life);
     }
 }
 /* localdecomp:end func_L39_005CDFD8 */

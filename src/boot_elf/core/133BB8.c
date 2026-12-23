@@ -9,22 +9,24 @@ extern void func_00133BB8();
 /* libmpeg/libipu: IPU command word from the sync value; 2.9-ee-991111 */
 extern s32 func_00124920(void);
 extern void func_00124970_00133BB8(void);
-void func_00133BB8(s32 a, s32 b) {
-    u32 x;
-    s32 ei;
+/* Starts a DMA transfer from the IPU output FIFO to memory or scratchpad. Only complete 16-byte
+   blocks are transferred. */
+void func_00133BB8(s32 address, s32 byte_count) {
+    u32 madr;
+    s32 interrupts_were_on;
 
-    x = a;
-    ei = func_00124920();
-    if ((x >> 28) == 7) {
-        x &= 0xFFFFFFF;
-        x |= 0x80000000;
+    madr = address;
+    interrupts_were_on = func_00124920();
+    if ((madr >> 28) == 7) {
+        madr &= 0xFFFFFFF;
+        madr |= 0x80000000;
     } else {
-        x &= 0xFFFFFFF;
+        madr &= 0xFFFFFFF;
     }
-    *(volatile u32 *)0x1000B010 = x;
-    *(volatile s32 *)0x1000B020 = b >> 4;
+    *(volatile u32 *)0x1000B010 = madr;
+    *(volatile s32 *)0x1000B020 = byte_count >> 4;
     *(volatile u32 *)0x1000B000 = 0x100;
-    if (ei) {
+    if (interrupts_were_on) {
         func_00124970_00133BB8();
     }
 }
@@ -33,14 +35,14 @@ void func_00133BB8(s32 a, s32 b) {
 /* localdecomp:start func_00133C58 */
 typedef struct {
     u8 pad0[0x12C];
-    int f12C;
+    int error;
     u8 pad130[0x13C - 0x130];
-    int f13C;
+    int mb_width;
     u8 pad140[0x1C0 - 0x140];
-    int f1C0;
-    int f1C4;
+    int reset_dc;
+    int quantizer_scale_code;
     u8 pad1C8[0x878 - 0x1C8];
-    int f878;
+    int aborted;
 } S_133C58;
 void func_00134D68(void *s);
 void func_00134D60(void *s);
@@ -53,47 +55,50 @@ extern s32 func_0013A0F8();
 extern char D_00151DF8[];
 extern char D_00151E20[];
 
-int func_00133C58(S_133C58 *s, int a1, int *mbaddr, int *first, int *pred)
+/* Finds the next slice start code, reads the slice header and its first macroblock address
+   increment, and resets the predictors. Returns 0 on success, 1 on a bad address increment and 2
+   on a bad start code. */
+int func_00133C58(S_133C58 *dec, int a1, int *mb_address, int *mba_increment, int *pmv)
 {
     int code;
-    int v;
+    int increment;
 
-    s->f12C = 0;
-    func_00134D68(s);
-    while (func_00132970(s, 0x18) != 1 && s->f878 == 0) {
-        func_00134C00_00133C58(s, 8);
+    dec->error = 0;
+    func_00134D68(dec);
+    while (func_00132970(dec, 0x18) != 1 && dec->aborted == 0) {
+        func_00134C00_00133C58(dec, 8);
     }
-    code = func_00132970(s, 0x20);
+    code = func_00132970(dec, 0x20);
     if ((u32)(code - 0x101) >= 0xAF) {
-        func_0013A150(s, D_00151DF8, code);
+        func_0013A150(dec, D_00151DF8, code);
         return 2;
     }
-    func_00134D60(s);
-    s->f1C4 = func_00132888_00133C58(s, 5);
-    if (func_00132888_00133C58(s, 1)) {
-        func_00132888_00133C58(s, 1);
-        func_00134C00_00133C58(s, 7);
-        while (func_00132888_00133C58(s, 1)) {
-            func_00134C00_00133C58(s, 8);
+    func_00134D60(dec);
+    dec->quantizer_scale_code = func_00132888_00133C58(dec, 5);
+    if (func_00132888_00133C58(dec, 1)) {
+        func_00132888_00133C58(dec, 1);
+        func_00134C00_00133C58(dec, 7);
+        while (func_00132888_00133C58(dec, 1)) {
+            func_00134C00_00133C58(dec, 8);
         }
     }
-    v = func_00132428(s);
-    *first = v;
-    if (s->f12C) {
-        func_0013A0F8(s, D_00151E20);
+    increment = func_00132428(dec);
+    *mba_increment = increment;
+    if (dec->error) {
+        func_0013A0F8(dec, D_00151E20);
         return 1;
     }
-    *mbaddr = ((code & 0xFF) - 1) * s->f13C + v - 1;
-    *first = 1;
-    s->f1C0 = 1;
-    pred[5] = 0;
-    pred[4] = 0;
-    pred[1] = 0;
-    pred[0] = 0;
-    pred[7] = 0;
-    pred[6] = 0;
-    pred[3] = 0;
-    pred[2] = 0;
+    *mb_address = ((code & 0xFF) - 1) * dec->mb_width + increment - 1;
+    *mba_increment = 1;
+    dec->reset_dc = 1;
+    pmv[5] = 0;
+    pmv[4] = 0;
+    pmv[1] = 0;
+    pmv[0] = 0;
+    pmv[7] = 0;
+    pmv[6] = 0;
+    pmv[3] = 0;
+    pmv[2] = 0;
     return 0;
 }
 /* localdecomp:end func_00133C58 */
@@ -101,10 +106,10 @@ int func_00133C58(S_133C58 *s, int a1, int *mbaddr, int *first, int *pred)
 /* localdecomp:start func_00133DF8 */
 typedef struct {
     s32 f0;
-    s32 f4;
-    s32 f8;
-    s32 fC;
-    s32 f10;
+    s32 width;
+    s32 height;
+    s32 mb_width;
+    s32 mb_height;
     u8 pad14[0x68 - 0x14];
 } Fb_133DF8;
 
@@ -116,16 +121,16 @@ typedef struct {
     s32 f118[3];
     s32 f124;
     u8 pad128[0x134 - 0x128];
-    s32 f134;
-    s32 f138;
-    s32 f13C;
-    s32 f140;
+    s32 width;
+    s32 height;
+    s32 mb_width;
+    s32 mb_height;
     u8 pad144[0x14C - 0x144];
-    s32 f14C;
+    s32 progressive_sequence;
     s32 f150;
-    s32 f154;
+    s32 matrix_coefficients;
     u8 pad158[0x184 - 0x158];
-    s32 f184;
+    s32 picture_structure;
     s32 f188;
     s32 f18C;
     u8 pad190[0x198 - 0x190];
@@ -133,9 +138,9 @@ typedef struct {
     u8 pad19C[0x1F8 - 0x19C];
     Fb_133DF8 fb[9];
     u8 pad5A0[0x858 - 0x5A0];
-    s32 f858;
+    s32 is_mpeg2;
     u8 pad85C[0x87C - 0x85C];
-    s32 f87C;
+    s32 buffer_type;
 } S_133DF8;
 
 typedef struct {
@@ -148,93 +153,98 @@ typedef struct {
 extern void func_00136000();
 extern u32 func_00136010();
 
-static __inline__ void setfb_133DF8(Fb_133DF8 *f, s32 w, s32 h)
+/* Records a picture's size in pixels and in macroblocks. */
+static __inline__ void setfb_133DF8(Fb_133DF8 *picture, s32 width, s32 height)
 {
-    f->f4 = w;
-    f->f8 = h;
-    f->fC = w >> 4;
-    f->f10 = h >> 4;
+    picture->width = width;
+    picture->height = height;
+    picture->mb_width = width >> 4;
+    picture->mb_height = height >> 4;
 }
 
-void func_00133DF8(H_133DF8 *hd)
+/* Derives the macroblock dimensions from the sequence header and, when the picture size changes,
+   allocates three frames from the work area and lays out the frame and field picture records.
+   MPEG-1 streams get progressive frame defaults first. */
+void func_00133DF8(H_133DF8 *mpeg)
 {
-    S_133DF8 *q;
-    s32 mode;
+    S_133DF8 *dec;
+    s32 is_mpeg2;
     s32 w;
     s32 h;
-    u32 sz;
-    u32 a;
-    u32 b;
-    u32 c;
-    s32 k;
-    s32 v;
+    u32 frame_bytes;
+    u32 frame0;
+    u32 frame1;
+    u32 frame2;
+    s32 mb_bytes;
+    s32 mb_rows;
 
-    q = hd->q;
-    mode = q->f858;
-    if (mode == 0) {
-        q->f184 = 3;
-        q->f14C = 1;
-        q->f150 = 1;
-        q->f198 = 1;
-        q->f18C = 1;
-        q->f154 = 5;
+    dec = mpeg->q;
+    is_mpeg2 = dec->is_mpeg2;
+    if (is_mpeg2 == 0) {
+        dec->picture_structure = 3;
+        dec->progressive_sequence = 1;
+        dec->f150 = 1;
+        dec->f198 = 1;
+        dec->f18C = 1;
+        dec->matrix_coefficients = 5;
     }
-    q->f13C = (q->f134 + 15) >> 4;
-    if (mode != 0 && q->f14C == 0) {
-        v = ((q->f138 + 31) >> 5) << 1;
+    dec->mb_width = (dec->width + 15) >> 4;
+    if (is_mpeg2 != 0 && dec->progressive_sequence == 0) {
+        mb_rows = ((dec->height + 31) >> 5) << 1;
     } else {
-        v = (q->f138 + 15) >> 4;
+        mb_rows = (dec->height + 15) >> 4;
     }
-    q->f140 = v;
-    h = v << 4;
-    w = q->f13C << 4;
-    if (w == hd->w && h == hd->h) {
+    dec->mb_height = mb_rows;
+    h = mb_rows << 4;
+    w = dec->mb_width << 4;
+    if (w == mpeg->w && h == mpeg->h) {
         return;
     }
-    k = 0x180;
-    hd->w = w;
-    hd->h = h;
-    sz = (u32)(w * (h * k)) >> 8;
-    func_00136000(q->f118);
-    q->f10C = func_00136010(q, q->f118, sz, 0x40);
-    q->f110 = func_00136010(q, q->f118, sz, 0x40);
-    q->f114 = func_00136010(q, q->f118, sz, 0x40);
-    if (q->f87C == 0) {
+    mb_bytes = 0x180;
+    mpeg->w = w;
+    mpeg->h = h;
+    frame_bytes = (u32)(w * (h * mb_bytes)) >> 8;
+    func_00136000(dec->f118);
+    dec->f10C = func_00136010(dec, dec->f118, frame_bytes, 0x40);
+    dec->f110 = func_00136010(dec, dec->f118, frame_bytes, 0x40);
+    dec->f114 = func_00136010(dec, dec->f118, frame_bytes, 0x40);
+    if (dec->buffer_type == 0) {
         s32 n;
-        a = (q->f10C & 0x0FFFFFFF) | 0x20000000;
-        b = (q->f110 & 0x0FFFFFFF) | 0x20000000;
-        c = (q->f114 & 0x0FFFFFFF) | 0x20000000;
-        n = hd->w * hd->h / 512 * k;
-        q->fb[0].f0 = a;
-        q->fb[1].f0 = b;
-        q->fb[2].f0 = c;
-        q->fb[3].f0 = a;
-        q->fb[4].f0 = b;
-        q->fb[5].f0 = c;
-        q->fb[6].f0 = a + n;
-        q->fb[7].f0 = b + n;
-        q->fb[8].f0 = c + n;
-    } else if (q->f87C == 1) {
+        frame0 = (dec->f10C & 0x0FFFFFFF) | 0x20000000;
+        frame1 = (dec->f110 & 0x0FFFFFFF) | 0x20000000;
+        frame2 = (dec->f114 & 0x0FFFFFFF) | 0x20000000;
+        /* Half a frame: the offset of the bottom field's data. */
+        n = mpeg->w * mpeg->h / 512 * mb_bytes;
+        dec->fb[0].f0 = frame0;
+        dec->fb[1].f0 = frame1;
+        dec->fb[2].f0 = frame2;
+        dec->fb[3].f0 = frame0;
+        dec->fb[4].f0 = frame1;
+        dec->fb[5].f0 = frame2;
+        dec->fb[6].f0 = frame0 + n;
+        dec->fb[7].f0 = frame1 + n;
+        dec->fb[8].f0 = frame2 + n;
+    } else if (dec->buffer_type == 1) {
         s32 n;
-        n = hd->w * hd->h / 512 * k;
-        q->fb[0].f0 = q->f10C;
-        q->fb[1].f0 = q->f110;
-        q->fb[2].f0 = q->f114;
-        q->fb[3].f0 = q->f10C;
-        q->fb[4].f0 = q->f110;
-        q->fb[5].f0 = q->f114;
-        q->fb[6].f0 = q->f10C + n;
-        q->fb[7].f0 = q->f110 + n;
-        q->fb[8].f0 = q->f114 + n;
+        n = mpeg->w * mpeg->h / 512 * mb_bytes;
+        dec->fb[0].f0 = dec->f10C;
+        dec->fb[1].f0 = dec->f110;
+        dec->fb[2].f0 = dec->f114;
+        dec->fb[3].f0 = dec->f10C;
+        dec->fb[4].f0 = dec->f110;
+        dec->fb[5].f0 = dec->f114;
+        dec->fb[6].f0 = dec->f10C + n;
+        dec->fb[7].f0 = dec->f110 + n;
+        dec->fb[8].f0 = dec->f114 + n;
     }
-    setfb_133DF8(&q->fb[0], w, h);
-    setfb_133DF8(&q->fb[1], w, h);
-    setfb_133DF8(&q->fb[2], w, h);
-    setfb_133DF8(&q->fb[3], w, h / 2);
-    setfb_133DF8(&q->fb[4], w, h / 2);
-    setfb_133DF8(&q->fb[5], w, h / 2);
-    setfb_133DF8(&q->fb[6], w, h / 2);
-    setfb_133DF8(&q->fb[7], w, h / 2);
-    setfb_133DF8(&q->fb[8], w, h / 2);
+    setfb_133DF8(&dec->fb[0], w, h);
+    setfb_133DF8(&dec->fb[1], w, h);
+    setfb_133DF8(&dec->fb[2], w, h);
+    setfb_133DF8(&dec->fb[3], w, h / 2);
+    setfb_133DF8(&dec->fb[4], w, h / 2);
+    setfb_133DF8(&dec->fb[5], w, h / 2);
+    setfb_133DF8(&dec->fb[6], w, h / 2);
+    setfb_133DF8(&dec->fb[7], w, h / 2);
+    setfb_133DF8(&dec->fb[8], w, h / 2);
 }
 /* localdecomp:end func_00133DF8 */

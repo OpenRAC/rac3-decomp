@@ -129,35 +129,37 @@ void func_003A0B60(u8 *, u32);
 /* localdecomp:start func_00399830 */
 extern unsigned long D_001D9F60[];
 extern unsigned long D_001D9F78[];
-void func_00399830(unsigned long *p, s32 a, s32 b, s32 c, s32 d, s32 idx) {
-    unsigned long t0 = D_0022CAD0[idx * 3];
-    unsigned long t1 = D_0022CAD0[idx * 3 + 1];
-    unsigned long t2 = D_0022CAD0[idx * 3 + 2];
-    if (idx >= 0) {
-        p[0] = (((t1 & 0x1C) | 0x20) | ((unsigned long)b << 6)) | ((unsigned long)a << 32);
-        p += 2;
-        p[0] = c | ((unsigned long)d << 2) | ((unsigned long)idx << 24);
-        p += 2;
-        p[0] = t0;
-        p[2] = t2;
+/* Like func_00399538, but takes TEX0, MIPTBP1 and the mip level bits from the preset table
+   D_0022CAD0 (three words per texture) and not from a texture entry. */
+void func_00399830(unsigned long *packet, s32 lod_k, s32 min_filter, s32 wrap_s, s32 wrap_t, s32 tex_index) {
+    unsigned long tex0 = D_0022CAD0[tex_index * 3];
+    unsigned long tex1_bits = D_0022CAD0[tex_index * 3 + 1];
+    unsigned long miptbp = D_0022CAD0[tex_index * 3 + 2];
+    if (tex_index >= 0) {
+        packet[0] = (((tex1_bits & 0x1C) | 0x20) | ((unsigned long)min_filter << 6)) | ((unsigned long)lod_k << 32);
+        packet += 2;
+        packet[0] = wrap_s | ((unsigned long)wrap_t << 2) | ((unsigned long)tex_index << 24);
+        packet += 2;
+        packet[0] = tex0;
+        packet[2] = miptbp;
         return;
     }
-    if (idx < -1) {
-        unsigned long *q = D_001D9F60;
-        if (idx == -3) q = D_001D9F78;
-        p[0] = (((unsigned long)b << 6) | 0x20) | ((unsigned long)a << 32);
-        p += 2;
-        p[0] = 5;
-        p += 2;
-        p[0] = q[0];
-        p[2] = q[2];
+    if (tex_index < -1) {
+        unsigned long *preset = D_001D9F60;
+        if (tex_index == -3) preset = D_001D9F78;
+        packet[0] = (((unsigned long)min_filter << 6) | 0x20) | ((unsigned long)lod_k << 32);
+        packet += 2;
+        packet[0] = 5;
+        packet += 2;
+        packet[0] = preset[0];
+        packet[2] = preset[2];
     } else {
-        p[0] = (((unsigned long)b << 6) | 0x20) | ((unsigned long)a << 32);
-        p += 2;
-        p[0] = 5;
-        p += 2;
-        p[0] = 0x80000004CC007FFBUL;
-        p[2] = 0;
+        packet[0] = (((unsigned long)min_filter << 6) | 0x20) | ((unsigned long)lod_k << 32);
+        packet += 2;
+        packet[0] = 5;
+        packet += 2;
+        packet[0] = 0x80000004CC007FFBUL;
+        packet[2] = 0;
     }
 }
 /* localdecomp:end func_00399830 */
@@ -172,58 +174,62 @@ typedef s32 (*F12C9A0_3947B0)(void *, s16, s16, s32, s32, s32, s16, s16);
 extern void func_11F0A0(s32);
 extern int func_12CCC8(void *, void *);
 extern s32 func_12A9F0(s32, s32);
-void func_00399980(u8 *base, s32 n, s32 m, s32 *e) {
+/* Uploads textures from base to GS memory: first image_count entries (8-bit, 16-bit or 32-bit,
+   chosen by the entry's pixel format) at consecutive blocks, then indexed_count PSMT8H images
+   from a second VRAM base. Each entry is four words: format, height << 16 | width and two data
+   offsets. */
+void func_00399980(u8 *base, s32 image_count, s32 indexed_count, s32 *entry) {
     u8 buf[0x60];
-    s32 x, r, i, j;
-    { S_1A1ED0_003947B0 *g = &D_1A1ED0_00399980; x = g->x20; }
-    D_001D4BB0 = x;
-    D_001D4BB4 = x;
-    if (n > 0) {
+    s32 vram_start, high_vram, i, j;
+    { S_1A1ED0_003947B0 *g = &D_1A1ED0_00399980; vram_start = g->x20; }
+    D_001D4BB0 = vram_start;
+    D_001D4BB4 = vram_start;
+    if (image_count > 0) {
         s32 one = 1;
-        i = n;
+        i = image_count;
         do {
-            u8 *off = base + e[3];
-            s32 lo = e[1] & 0xFFFF;
-            s32 hi = e[1] >> 16;
-            s32 cur = D_001D4BB0;
-            if (e[0] == 0x13) {
-                s32 t = lo >> 6;
-                s32 k;
+            u8 *pixels = base + entry[3];
+            s32 width = entry[1] & 0xFFFF;
+            s32 height = entry[1] >> 16;
+            s32 vram_addr = D_001D4BB0;
+            if (entry[0] == 0x13) {
+                s32 t = width >> 6;
+                s32 size;
                 if (t == 0) t = one;
-                ((F12C9A0_3947B0)func_12C9A0)(buf, cur >> 8, t, 0x13, 0, 0, lo, hi);
-                k = lo * hi;
-                if (k <= 0xFF) k = 0x100;
-                D_001D4BB0 += k;
-            } else if (e[0] == 2) {
-                ((F12C9A0_3947B0)func_12C9A0)(buf, cur >> 8, 1, 2, 0, 0, 0x10, 0x10);
+                ((F12C9A0_3947B0)func_12C9A0)(buf, vram_addr >> 8, t, 0x13, 0, 0, width, height);
+                size = width * height;
+                if (size <= 0xFF) size = 0x100;
+                D_001D4BB0 += size;
+            } else if (entry[0] == 2) {
+                ((F12C9A0_3947B0)func_12C9A0)(buf, vram_addr >> 8, 1, 2, 0, 0, 0x10, 0x10);
                 D_001D4BB0 += 0x200;
-            } else if (e[0] == 0) {
-                ((F12C9A0_3947B0)func_12C9A0)(buf, cur >> 8, 1, 0, 0, 0, 0x10, 0x10);
+            } else if (entry[0] == 0) {
+                ((F12C9A0_3947B0)func_12C9A0)(buf, vram_addr >> 8, 1, 0, 0, 0, 0x10, 0x10);
                 D_001D4BB0 += 0x400;
             }
             func_11F0A0(0);
             i--;
-            e += 4;
-            func_12CCC8(buf, off);
+            entry += 4;
+            func_12CCC8(buf, pixels);
             func_12A9F0(0, 0);
         } while (i != 0);
     }
-    r = D_1A1ED0_00399980.x34;
+    high_vram = D_1A1ED0_00399980.x34;
     D_001D4BB4 = D_001D4BB0;
-    if (m > 0) {
-        j = m;
+    if (indexed_count > 0) {
+        j = indexed_count;
         do {
-            s32 lo = e[1] & 0xFFFF;
-            s32 hi = e[1] >> 16;
-            u8 *off = base + e[2];
-            s32 t = lo >> 6;
+            s32 width = entry[1] & 0xFFFF;
+            s32 height = entry[1] >> 16;
+            u8 *pixels = base + entry[2];
+            s32 t = width >> 6;
             if (t == 0) t = 1;
-            ((F12C9A0_3947B0)func_12C9A0)(buf, r >> 8, t, 0x1B, 0, 0, lo, hi);
+            ((F12C9A0_3947B0)func_12C9A0)(buf, high_vram >> 8, t, 0x1B, 0, 0, width, height);
             j--;
-            e += 4;
-            r += lo * hi * 4;
+            entry += 4;
+            high_vram += width * height * 4;
             func_11F0A0(0);
-            func_12CCC8(buf, off);
+            func_12CCC8(buf, pixels);
             func_12A9F0(0, 0);
         } while (j != 0);
     }

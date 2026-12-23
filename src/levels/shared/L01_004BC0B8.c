@@ -82,9 +82,11 @@ extern S_00244740 D_L01_002446C0[];
 extern u8 D_L01_001DACC8[];
 extern void func_0011B2E8(s32, u8 *, s32);
 
-void func_L01_004BC0B8(s32 a0) {
+/* Copies a message into the vendor's scrolling text line and restarts the scroll from the
+   beginning. */
+void func_L01_004BC0B8(s32 message) {
     u8 *s = ((u8 *)&D_L01_002446C0);
-    func_0011B2E8(*(s32 *)(s + 60), D_L01_001DACC8, a0);
+    func_0011B2E8(*(s32 *)(s + 60), D_L01_001DACC8, message);
     *(s32 *)(s + 100) = 0;
 }
 /* localdecomp:end func_L01_004BC0B8 */

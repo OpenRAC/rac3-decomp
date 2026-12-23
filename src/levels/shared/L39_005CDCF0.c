@@ -6,33 +6,35 @@ typedef int s128 __attribute__((mode(TI)));
 extern u8 *D_L39_00296818[];
 extern void *func_003CD108(s32);
 
-u8 *func_L39_005CDCF0(s128 *a0, s32 a1, u8 a2, s32 a3, s32 t0, s32 t1, s32 t2, u8 *t3, f32 f12) {
-    u8 *o;
-    u8 *p;
+/* Spawns a type 59 particle. In follow mode 1 with a target moby it keeps its offset from the
+   target, so it can move with it. Returns the particle, or 0 if none is free. */
+u8 *func_L39_005CDCF0(s128 *position, s32 color, u8 roll, s32 texture_index, s32 normal_blend, s32 life, s32 follow_mode, u8 *target, f32 size) {
+    u8 *particle;
+    u8 *data;
 
-    o = func_003CD108(59);
-    if (o != 0) {
-        p = o + 0x20;
-        *(s32 *)(p + 0x10) = t2;
-        *(u8 **)(p + 0x14) = t3;
-        if (t2 == 1 && t3 != 0) {
+    particle = func_003CD108(59);
+    if (particle != 0) {
+        data = particle + 0x20;
+        *(s32 *)(data + 0x10) = follow_mode;
+        *(u8 **)(data + 0x14) = target;
+        if (follow_mode == 1 && target != 0) {
             __asm__ __volatile__(
                 "lqc2 $vf2, 0x10(%1)\n"
                 "lqc2 $vf1, 0(%2)\n"
                 "vsub.xyz $vf1, $vf1, $vf2\n"
                 "sqc2 $vf1, 0x20(%0)\n"
-                : : "r"(o), "r"(t3), "r"(a0) : "memory");
+                : : "r"(particle), "r"(target), "r"(position) : "memory");
         }
-        *(s128 *)(o + 0x10) = *a0;
-        *(s32 *)(o + 4) = a1;
-        o[9] = 0x21;
-        o[3] = t0 ? 0x44 : 0x48;
-        o[8] = a2;
-        o[1] = 0;
-        *(f32 *)(o + 0xC) = f12 * 210000.0f;
-        o[2] = *D_L39_00296818[a3];
-        *(s16 *)(o + 0xA) = t1;
+        *(s128 *)(particle + 0x10) = *position;
+        *(s32 *)(particle + 4) = color;
+        particle[9] = 0x21;
+        particle[3] = normal_blend ? 0x44 : 0x48;
+        particle[8] = roll;
+        particle[1] = 0;
+        *(f32 *)(particle + 0xC) = size * 210000.0f;
+        particle[2] = *D_L39_00296818[texture_index];
+        *(s16 *)(particle + 0xA) = life;
     }
-    return o;
+    return particle;
 }
 /* localdecomp:end func_L39_005CDCF0 */

@@ -44,37 +44,39 @@ extern f32 func_0038D0B0(f32);
 extern void func_0038CE90(void *, void *, void *);
 extern void func_0038CF68(void *, void *, f32);
 
-void func_L31_0034BB58(void *m, vu0_v4 *out, f32 t) {
-    vu0_v4 side;
-    vu0_v4 mid;
+/* Writes to out the point at fraction t of the boss's path, pushed sideways by a sine wave that
+   varies with the distance along the path, so that the body wriggles. */
+void func_L31_0034BB58(void *moby, vu0_v4 *out, f32 t) {
+    vu0_v4 sideways;
+    vu0_v4 point;
     vu0_v4 ahead;
     vu0_v4 behind;
-    vu0_v4 dir;
-    f32 a;
-    f32 b;
-    f32 s;
+    vu0_v4 tangent;
+    f32 ahead_t;
+    f32 behind_t;
+    f32 wave_offset;
 
     if (t > 1.0f) {
         t = 1.0f;
     } else if (t < 0.0f) {
         t = 0.0f;
     }
-    a = t + D_L31_001DD218;
-    if (a > 1.0f) {
-        a = 1.0f;
+    ahead_t = t + D_L31_001DD218;
+    if (ahead_t > 1.0f) {
+        ahead_t = 1.0f;
     }
-    b = t - D_L31_001DD218;
-    if (b < 0.0f) {
-        b = 0.0f;
+    behind_t = t - D_L31_001DD218;
+    if (behind_t < 0.0f) {
+        behind_t = 0.0f;
     }
-    func_L31_0034BA10(m, &ahead, a);
-    func_L31_0034BA10(m, &mid, t);
-    func_L31_0034BA10(m, &behind, b);
-    s = D_L31_001DD220 * func_0038D0B0(func_0038DB48(D_L31_001E12B4 * 6.2831855f * D_L31_001DD224 * t));
-    vec_sub_ba(&dir, &ahead, &behind);
-    func_0038CE90(&side, &dir, &D_L31_001E22A0);
-    func_0038CF68(&side, &side, s);
-    vec_add_ab(out, &mid, &side);
+    func_L31_0034BA10(moby, &ahead, ahead_t);
+    func_L31_0034BA10(moby, &point, t);
+    func_L31_0034BA10(moby, &behind, behind_t);
+    wave_offset = D_L31_001DD220 * func_0038D0B0(func_0038DB48(D_L31_001E12B4 * 6.2831855f * D_L31_001DD224 * t));
+    vec_sub_ba(&tangent, &ahead, &behind);
+    func_0038CE90(&sideways, &tangent, &D_L31_001E22A0);
+    func_0038CF68(&sideways, &sideways, wave_offset);
+    vec_add_ab(out, &point, &sideways);
 }
 /* localdecomp:end func_L31_0034BB58 */
 
@@ -120,64 +122,67 @@ extern f32 D_L31_001DD1FC;
 extern void *D_L31_001E12D0[] __attribute__((section(".sdata")));
 extern Row_0034BCA8 D_L31_00284130[];
 
+/* Runs one frame of the boss's death: a position moving from joint 30 down to joint 0 as the
+   timer runs out spawns explosions and throws off body pieces, and shrinks the joints near it
+   through their joint layers. */
 /* t is one temporary used twice: the integer part of pos in the then-block, then the loop divisor
  * read once before the loop. Retail keeps both values in $f1, one after the other, as one variable
  * does; with the divisor read inside the loop, cse merges the two cvt.s.w (2 rows). */
-void func_L31_0034BCA8(Moby_0034BCA8 *m) {
+void func_L31_0034BCA8(Moby_0034BCA8 *moby) {
     extern s32 func_L01_003303B8(V4_0034BCA8 *, s32, s32, s32, s32, s32, s32, s32, f32, f32, f32, f32,
                                  s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32,
                                  s32, s32);
     extern void func_L31_0034ADF0(Moby_0034BCA8 *, V4_0034BCA8 *, s32);
     extern void func_003C2F58(void *, s32, void *);
     extern void func_0038CE20(void *, void *, f32);
-    Vars_0034BCA8 *v = m->vars;
-    Cv_0034BCA8 *cv = v->child->vars;
-    V4_0034BCA8 a;
-    V4_0034BCA8 b;
-    V4_0034BCA8 col;
-    f32 p;
-    f32 pos;
+    Vars_0034BCA8 *vars = moby->vars;
+    Cv_0034BCA8 *pieces_vars = vars->child->vars;
+    V4_0034BCA8 point;
+    V4_0034BCA8 next_point;
+    V4_0034BCA8 joint_scale;
+    f32 progress;
+    f32 joint_pos;
     f32 frac;
-    f32 d;
+    f32 joint_f;
     f32 t;
-    s32 idx;
-    s32 seg;
+    s32 piece;
+    s32 joint;
     s32 i;
 
-    p = 1.0f - (f32)v->timer / (f32)D_L31_001DD250;
-    idx = p / 0.0714286f;
-    pos = (1.0f - p) * 30.0f;
-    if ((cv != 0 && D_L31_001E12D0[idx] == 0) || (cv->owner == m && cv->w8 == 0)) {
-        seg = pos;
-        func_003C2F58(m, seg, &a);
-        func_003C2F58(m, seg + 1, &b);
-        t = cvtws_asm(pos);
-        d = t;
-        d = cvtsw_asm(d);
-        if (pos - d != 0.0f) {
+    progress = 1.0f - (f32)vars->timer / (f32)D_L31_001DD250;
+    piece = progress / 0.0714286f;
+    joint_pos = (1.0f - progress) * 30.0f;
+    if ((pieces_vars != 0 && D_L31_001E12D0[piece] == 0) || (pieces_vars->owner == moby && pieces_vars->w8 == 0)) {
+        joint = joint_pos;
+        func_003C2F58(moby, joint, &point);
+        func_003C2F58(moby, joint + 1, &next_point);
+        t = cvtws_asm(joint_pos);
+        joint_f = t;
+        joint_f = cvtsw_asm(joint_f);
+        if (joint_pos - joint_f != 0.0f) {
             t = cvtsw_asm(t);
-            frac = pos - t;
-            func_0038CE20(&b, &b, frac);
-            func_0038CE20(&a, &a, 1.0f - frac);
-            vec_add_ab(&a, &a, &b);
+            frac = joint_pos - t;
+            func_0038CE20(&next_point, &next_point, frac);
+            func_0038CE20(&point, &point, 1.0f - frac);
+            vec_add_ab(&point, &point, &next_point);
         }
-        func_L01_003303B8(&a, 0, 0x19, 0x14, 0x14, 0x14, 0x2D, 1, 0.9f, 0.0f, 0.0f, 2.0f,
+        func_L01_003303B8(&point, 0, 0x19, 0x14, 0x14, 0x14, 0x2D, 1, 0.9f, 0.0f, 0.0f, 2.0f,
                           1, 1, 0, 0, 1, 1, 0x1010000, 0, 0x388EF7, 0x63F7, 0x407FFF, 0x20FF, 0x8FFF,
                           0x3064FF, 0x7F60A0FF, 0x280000FF, 0x3064FF, 0);
-        func_L31_0034ADF0(m, &a, idx);
+        func_L31_0034ADF0(moby, &point, piece);
     }
     t = D_L31_001DD1FC;
     for (i = 0; i < 30; i++) {
-        d = i;
-        if (pos < d) {
+        joint_f = i;
+        if (joint_pos < joint_f) {
             D_L31_00284130[i].colour = *(vu0_q *)D_L31_001D66B0;
         } else {
-            d = fabs_asm(d - pos) / t;
-            if (1.0f < d) {
-                d = 1.0f;
+            joint_f = fabs_asm(joint_f - joint_pos) / t;
+            if (1.0f < joint_f) {
+                joint_f = 1.0f;
             }
-            col.x = col.y = col.z = d;
-            D_L31_00284130[i].colour = *(vu0_q *)&col;
+            joint_scale.x = joint_scale.y = joint_scale.z = joint_f;
+            D_L31_00284130[i].colour = *(vu0_q *)&joint_scale;
         }
     }
 }
@@ -228,15 +233,15 @@ typedef struct {
 
 typedef struct Vars_0034BF90 {
     u8 pad0[0x30];
-    f32 f30;
-    s16 h34;
+    f32 health;
+    s16 max_health;
     u8 pad36[0xE];
     u8 b44;
     u8 pad45[0x2B];
     u8 w70[0x7];
     u8 b77;
     u8 pad78[0x60];
-    s32 wD8;
+    s32 hit_cooldown;
     u8 padDC[0x34];
     u8 w110[0xC];
     s32 w11C;
@@ -283,115 +288,120 @@ extern void func_0038D308(void *, void *);
 extern void func_L31_00412DF0(void *);
 extern s32 func_L01_004450F0(void *, s32, s32);
 
-void func_L31_0034BF90(Moby_0034BF90 *m) {
-    Vars_0034BF90 *v = m->vars;
+/* Per-frame upkeep of the boss's body: takes damage from hits, plays a sound when the head
+   leaves view near the hero, switches to the dying state once health is gone and both ends are
+   in view, makes every joint damaging, updates the animation and health meter, and sets the
+   bounding sphere around the body. */
+void func_L31_0034BF90(Moby_0034BF90 *moby) {
+    Vars_0034BF90 *vars = moby->vars;
     Hit_0034BF90 *hit;
-    V4_0034BF90 a;
-    V4_0034BF90 b;
-    V4_0034BF90 dir;
-    V4_0034BF90 pos;
-    s32 i;
-    u8 st;
+    V4_0034BF90 head_pos;
+    V4_0034BF90 tail_pos;
+    V4_0034BF90 away;
+    V4_0034BF90 joint_pos;
+    s32 joint;
+    u8 state;
 
-    hit = func_L01_00447490(m, 0x10000, 0);
-    func_L01_0044ABD0(m, v->w70);
+    hit = func_L01_00447490(moby, 0x10000, 0);
+    func_L01_0044ABD0(moby, vars->w70);
     if (hit != 0) {
-        if (0.0f < hit->f2C && m->state != 0x42 && hit->moby != 0) {
-            s16 c = ((Other_0034BF90 *)hit->moby)->oClass;
-            if ((c == 0x1363 || c == 0x1EF9 || c == 0x15C6) && v->wD8 == 0) {
-                v->f30 -= hit->f2C;
-                if (!(v->f30 <= 0.0f)) {
-                    func_L01_004AAC98(2, 0, hit->moby ? (s32)hit->moby : (s32)m, 0x165E);
-                    v->b77 = 0xFF;
-                    func_003C4A40(m, v->w70);
-                    v->wD8 = D_L31_001DD258;
-                    func_L01_004D5C70(m, hit);
-                    if (m->b43 != 1) {
-                        func_003C3A10(m, 1, 0, (D_L31_001DD1B0 * 5 + 2) / 6);
+        if (0.0f < hit->f2C && moby->state != 0x42 && hit->moby != 0) {
+            s16 source_class = ((Other_0034BF90 *)hit->moby)->oClass;
+            if ((source_class == 0x1363 || source_class == 0x1EF9 || source_class == 0x15C6) && vars->hit_cooldown == 0) {
+                vars->health -= hit->f2C;
+                if (!(vars->health <= 0.0f)) {
+                    func_L01_004AAC98(2, 0, hit->moby ? (s32)hit->moby : (s32)moby, 0x165E);
+                    vars->b77 = 0xFF;
+                    func_003C4A40(moby, vars->w70);
+                    vars->hit_cooldown = D_L31_001DD258;
+                    func_L01_004D5C70(moby, hit);
+                    if (moby->b43 != 1) {
+                        func_003C3A10(moby, 1, 0, (D_L31_001DD1B0 * 5 + 2) / 6);
                     }
                 }
             }
         }
-        m->bA8 = 0xFF;
+        moby->bA8 = 0xFF;
     }
-    func_003C2F58(m, 0, &a);
-    if (func_L30_0034D8D8(&a, 1.5f)) {
-        v->w11C = 1;
+    func_003C2F58(moby, 0, &head_pos);
+    if (func_L30_0034D8D8(&head_pos, 1.5f)) {
+        vars->w11C = 1;
     } else {
-        if (v->w11C != 0) {
+        if (vars->w11C != 0) {
             u8 *hero = D_001A4C60;
-            if (func_0038CF00(&a, hero) < 30.0f) {
+            if (func_0038CF00(&head_pos, hero) < 30.0f) {
                 func_L01_004AAC98(6, 0, *(s32 *)(hero + 0x2540), 0x165E);
             }
         }
-        v->w11C = 0;
+        vars->w11C = 0;
     }
-    func_003C2F58(m, 0x1E, &b);
-    st = m->state;
-    if (st != 0x42 && st != 4 && st != 0xFE && st != 0xFD && v->f30 <= 0.0f) {
-        if (func_L30_0034D8D8(&a, 1.5f) && func_L30_0034D8D8(&b, 1.5f)) {
-            func_L01_004450F0(m, 4, -1);
+    func_003C2F58(moby, 0x1E, &tail_pos);
+    state = moby->state;
+    if (state != 0x42 && state != 4 && state != 0xFE && state != 0xFD && vars->health <= 0.0f) {
+        if (func_L30_0034D8D8(&head_pos, 1.5f) && func_L30_0034D8D8(&tail_pos, 1.5f)) {
+            func_L01_004450F0(moby, 4, -1);
         }
     }
-    func_0038CAD0(&v->wD8);
-    func_0038CAD0(v->w110);
-    st = m->state;
-    if (st != 0x42 && st != 4 && st != 1 && st != 5 && st != 6 && st != 0xFD && st != 0xFE && v->wD8 == 0) {
-        for (i = 0; i < 0x1F; i++) {
-            func_003C2F58(m, i, &pos);
-            vec_sub_ba(&dir, D_001A4C60, &pos);
-            func_0038CF68(&dir, &dir, 1.0f);
-            func_L30_0034CB68((s32)m, (u8 *)&dir, 1, -1, (s32)&pos, 0, (f32)v->b44,
-                              D_L31_001DD214 * m->f2C / m->cls->f24);
+    func_0038CAD0(&vars->hit_cooldown);
+    func_0038CAD0(vars->w110);
+    state = moby->state;
+    if (state != 0x42 && state != 4 && state != 1 && state != 5 && state != 6 && state != 0xFD && state != 0xFE && vars->hit_cooldown == 0) {
+        for (joint = 0; joint < 0x1F; joint++) {
+            func_003C2F58(moby, joint, &joint_pos);
+            vec_sub_ba(&away, D_001A4C60, &joint_pos);
+            func_0038CF68(&away, &away, 1.0f);
+            func_L30_0034CB68((s32)moby, (u8 *)&away, 1, -1, (s32)&joint_pos, 0, (f32)vars->b44,
+                              D_L31_001DD214 * moby->f2C / moby->cls->f24);
         }
     }
-    if (v->w150 != 0) {
-        if ((u8)(v->w150->state + 3) < 2) {
-            v->w150 = 0;
+    if (vars->w150 != 0) {
+        if ((u8)(vars->w150->state + 3) < 2) {
+            vars->w150 = 0;
         } else {
-            func_L31_003478E8(v->w150, (u8 *)v->w150 + 0x10, v->w140, -0.0095f, 0.5f, 0.07f, 0.05f, 0.05f, 0.08f, 0.0f, 0);
+            func_L31_003478E8(vars->w150, (u8 *)vars->w150 + 0x10, vars->w140, -0.0095f, 0.5f, 0.07f, 0.05f, 0.05f, 0.08f, 0.0f, 0);
         }
     }
-    if (m->flags & 2) {
-        st = m->state;
-        if (st == 4 || st == 0x42) {
-            if (m->b43 != 1) {
-                func_003C3A10(m, 1, 0, (D_L31_001DD1B0 * 5 + 2) / 6);
+    if (moby->flags & 2) {
+        state = moby->state;
+        if (state == 4 || state == 0x42) {
+            if (moby->b43 != 1) {
+                func_003C3A10(moby, 1, 0, (D_L31_001DD1B0 * 5 + 2) / 6);
             }
-        } else if (m->b43 != 0) {
-            func_003C3A10(m, 0, 0, (D_L31_001DD1B0 * 5 + 2) / 6);
+        } else if (moby->b43 != 0) {
+            func_003C3A10(moby, 0, 0, (D_L31_001DD1B0 * 5 + 2) / 6);
         }
     }
-    if (v->w154 == 0 && (st = m->state) != 0x42 && st != 4 && st != 0 && st != 5 && st != 6) {
-        s32 third = v->h34 / 3;
+    if (vars->w154 == 0 && (state = moby->state) != 0x42 && state != 4 && state != 0 && state != 5 && state != 6) {
+        /* The health meter is split into three parts. */
+        s32 third = vars->max_health / 3;
         D_L31_001E14F4 = third;
         D_L31_001E14FC = third;
-        D_L31_001E1504 = (f32)v->h34 - D_L31_001E14F4 - D_L31_001E14FC;
-        D_L31_001E14F0 = v->f30 - D_L31_001E14F4 - D_L31_001E1504;
+        D_L31_001E1504 = (f32)vars->max_health - D_L31_001E14F4 - D_L31_001E14FC;
+        D_L31_001E14F0 = vars->health - D_L31_001E14F4 - D_L31_001E1504;
         if (D_L31_001E14F0 < 0.0f) {
             D_L31_001E14F0 = 0.0f;
         }
-        D_L31_001E14F8 = v->f30 - D_L31_001E1504;
+        D_L31_001E14F8 = vars->health - D_L31_001E1504;
         if (D_L31_001E14F8 > D_L31_001E14FC) {
             D_L31_001E14F8 = D_L31_001E14FC;
         } else if (D_L31_001E14F8 < 0.0f) {
             D_L31_001E14F8 = 0.0f;
         }
-        D_L31_001E1500 = v->f30;
+        D_L31_001E1500 = vars->health;
         if (D_L31_001E1500 > D_L31_001E1504) {
             D_L31_001E1500 = D_L31_001E1504;
         } else if (D_L31_001E1500 < 0.0f) {
             D_L31_001E1500 = 0.0f;
         }
-    } else if (v->w154 == 0) {
+    } else if (vars->w154 == 0) {
         D_L31_001E14F4 = 0.0f;
     }
-    m->pos[0] = D_L31_001E12C0.x * 1024.0f;
-    m->pos[1] = D_L31_001E12C0.y * 1024.0f;
-    m->pos[2] = D_L31_001E12C0.z * 1024.0f;
-    m->pos[3] = D_L31_001DD29C * 1024.0f;
-    func_0038D308(m->c0, m->f0);
-    func_L31_00412DF0(m);
+    moby->pos[0] = D_L31_001E12C0.x * 1024.0f;
+    moby->pos[1] = D_L31_001E12C0.y * 1024.0f;
+    moby->pos[2] = D_L31_001E12C0.z * 1024.0f;
+    moby->pos[3] = D_L31_001DD29C * 1024.0f;
+    func_0038D308(moby->c0, moby->f0);
+    func_L31_00412DF0(moby);
 }
 /* localdecomp:end func_L31_0034BF90 */
 
@@ -455,49 +465,53 @@ extern f32 func_0038DB48(f32);
 extern f32 func_0038D098(f32);
 extern f32 func_0038D0B0(f32);
 
-void func_L31_0034C5A0(Moby_0034C5A0 *m, f32 t) {
-    Vars_0034C5A0 *v = m->vars;
-    V4_0034C5A0 a;
-    V4_0034C5A0 b;
-    V4_0034C5A0 d;
-    V4_0034C5A0 c;
-    f32 prev = 0.0f;
-    f32 ang;
-    f32 k;
+/* Lays the boss along its path with the head at fraction t: places 30 segments at fixed
+   distances behind the head, sets each joint's turn relative to the one before, records where
+   the body crosses either side edge, centers the bounding point on the segments and animates
+   joint layers 32 to 35. */
+void func_L31_0034C5A0(Moby_0034C5A0 *moby, f32 t) {
+    Vars_0034C5A0 *vars = moby->vars;
+    V4_0034C5A0 previous_pos;
+    V4_0034C5A0 segment_pos;
+    V4_0034C5A0 blend;
+    V4_0034C5A0 segment_t;
+    f32 previous_angle = 0.0f;
+    f32 angle;
+    f32 side;
     s32 i;
-    f32 s;
+    f32 swing;
 
     qzero(&D_L31_001E12C0_0034C5A0);
-    v->w138 = 0;
+    vars->w138 = 0;
     if (t > 1.0f - D_L31_001DD218 * 0) {
         t = 1.0f - D_L31_001DD218 * 0;
     } else if (t < D_L31_001DD218 * 30) {
         t = D_L31_001DD218 * 30;
     }
-    func_L31_0034BB58(m, (vu0_v4 *)&a, t);
-    m->v10 = a;
+    func_L31_0034BB58(moby, (vu0_v4 *)&previous_pos, t);
+    moby->v10 = previous_pos;
     for (i = 0; i < 30; i++) {
-        func_L31_0034B700(m, &b, &c, &a, t, D_L31_002B2D00[i]);
-        vec_add_ab(&D_L31_001E12C0_0034C5A0, &D_L31_001E12C0_0034C5A0, &b);
-        ang = func_L31_0034B688(&b, &a);
-        func_0038D750(&D_L31_00284120[i], 1, ang - prev);
-        k = (t - v->f130) * (c.x - v->f130);
-        if (k < 0.0f) {
-            v->w138 = 1;
-            func_0038CE20(&d, &b, fabs_asm((t - v->f130) / (t - c.x)));
-            func_0038CE20(&v->pos, &a, fabs_asm((c.x - v->f130) / (t - c.x)));
-            vec_add_ab(&v->pos, &v->pos, &d);
+        func_L31_0034B700(moby, &segment_pos, &segment_t, &previous_pos, t, D_L31_002B2D00[i]);
+        vec_add_ab(&D_L31_001E12C0_0034C5A0, &D_L31_001E12C0_0034C5A0, &segment_pos);
+        angle = func_L31_0034B688(&segment_pos, &previous_pos);
+        func_0038D750(&D_L31_00284120[i], 1, angle - previous_angle);
+        side = (t - vars->f130) * (segment_t.x - vars->f130);
+        if (side < 0.0f) {
+            vars->w138 = 1;
+            func_0038CE20(&blend, &segment_pos, fabs_asm((t - vars->f130) / (t - segment_t.x)));
+            func_0038CE20(&vars->pos, &previous_pos, fabs_asm((segment_t.x - vars->f130) / (t - segment_t.x)));
+            vec_add_ab(&vars->pos, &vars->pos, &blend);
         }
-        k = (t - v->f134) * (c.x - v->f134);
-        if (k < 0.0f) {
-            v->w138 = 2;
-            func_0038CE20(&d, &b, fabs_asm((t - v->f134) / (t - c.x)));
-            func_0038CE20(&v->pos, &a, fabs_asm((c.x - v->f134) / (t - c.x)));
-            vec_add_ab(&v->pos, &v->pos, &d);
+        side = (t - vars->f134) * (segment_t.x - vars->f134);
+        if (side < 0.0f) {
+            vars->w138 = 2;
+            func_0038CE20(&blend, &segment_pos, fabs_asm((t - vars->f134) / (t - segment_t.x)));
+            func_0038CE20(&vars->pos, &previous_pos, fabs_asm((segment_t.x - vars->f134) / (t - segment_t.x)));
+            vec_add_ab(&vars->pos, &vars->pos, &blend);
         }
-        prev = ang;
-        t = c.x;
-        a = b;
+        previous_angle = angle;
+        t = segment_t.x;
+        previous_pos = segment_pos;
         if (t > 1.0f - D_L31_001DD218 * i) {
             t = 1.0f - D_L31_001DD218 * i;
         } else if (t < (30 - i) * D_L31_001DD218) {
@@ -507,14 +521,14 @@ void func_L31_0034C5A0(Moby_0034C5A0 *m, f32 t) {
     func_0038CE20(&D_L31_001E12C0_0034C5A0, &D_L31_001E12C0_0034C5A0, 1.0f / 30.0f);
     D_L31_00284110.m[34].m[1][0] = D_L31_00284110.m[32].m[1][0] = D_L31_001DD228;
     D_L31_00284110.m[34].m[1][2] = D_L31_00284110.m[32].m[1][2] = D_L31_001DD22C;
-    s = D_L31_001DD230 * 0.5f * (func_0038D098(func_0038DB48(D_L31_001DF340 * 6.2831855f / D_L31_001DD238)) + 1.0f);
-    func_0038D750(&D_L31_00284110.m[32], 1, s);
-    s = D_L31_001DD230 * 0.5f * (func_0038D0B0(func_0038DB48(D_L31_001DF340 * 6.2831855f / D_L31_001DD238)) + 1.0f);
-    func_0038D750(&D_L31_00284110.m[34], 1, -s);
-    s = D_L31_001DD234 * 0.5f * (func_0038D098(func_0038DB48(D_L31_001DF340 * 6.2831855f / D_L31_001DD23C)) + 1.0f);
-    func_0038D750(&D_L31_00284110.m[33], 1, s);
-    s = D_L31_001DD234 * 0.5f * (func_0038D0B0(func_0038DB48(D_L31_001DF340 * 6.2831855f / D_L31_001DD23C)) + 1.0f);
-    func_0038D750(&D_L31_00284110.m[35], 1, -s);
+    swing = D_L31_001DD230 * 0.5f * (func_0038D098(func_0038DB48(D_L31_001DF340 * 6.2831855f / D_L31_001DD238)) + 1.0f);
+    func_0038D750(&D_L31_00284110.m[32], 1, swing);
+    swing = D_L31_001DD230 * 0.5f * (func_0038D0B0(func_0038DB48(D_L31_001DF340 * 6.2831855f / D_L31_001DD238)) + 1.0f);
+    func_0038D750(&D_L31_00284110.m[34], 1, -swing);
+    swing = D_L31_001DD234 * 0.5f * (func_0038D098(func_0038DB48(D_L31_001DF340 * 6.2831855f / D_L31_001DD23C)) + 1.0f);
+    func_0038D750(&D_L31_00284110.m[33], 1, swing);
+    swing = D_L31_001DD234 * 0.5f * (func_0038D0B0(func_0038DB48(D_L31_001DF340 * 6.2831855f / D_L31_001DD23C)) + 1.0f);
+    func_0038D750(&D_L31_00284110.m[35], 1, -swing);
 }
 /* localdecomp:end func_L31_0034C5A0 */
 
@@ -572,37 +586,39 @@ extern f32 func_003C4088(f32, f32, f32);
  * this interleaving gives retail's argument-move order */
 extern u8 *func_L31_003AC0B0(vu0_q *, vu0_q *, s32, s32, f32, f32, s32, s32, f32, f32);
 
-void func_L31_0034CA18(Moby_0034CA18 *m) {
-    Vars_0034CA18 *v = m->vars;
-    V4_0034CA18 dir;
+/* While the body is crossing a side edge of the arena, plays a sound and throws a lump of debris
+   from the crossing point at intervals, sent inwards with a random height, speed, size and spin. */
+void func_L31_0034CA18(Moby_0034CA18 *moby) {
+    Vars_0034CA18 *vars = moby->vars;
+    V4_0034CA18 velocity;
     V4_0034CA18 pos;
-    f32 r;
-    f32 t;
-    f32 s;
+    f32 scale;
+    f32 radius;
+    f32 spin;
 
-    if (v->w138 == 0) {
+    if (vars->w138 == 0) {
         return;
     }
     func_L01_004AAC98(1, 0, D_001A71A0[0], 0x165E);
-    v->f13C += D_L31_001DD27C;
-    if (!(1.0f < v->f13C)) {
+    vars->f13C += D_L31_001DD27C;
+    if (!(1.0f < vars->f13C)) {
         return;
     }
-    r = func_003824E0(D_L31_001DD28C, D_L31_001DD288);
-    v->f13C -= 1.0f;
-    pos = v->pos;
+    scale = func_003824E0(D_L31_001DD28C, D_L31_001DD288);
+    vars->f13C -= 1.0f;
+    pos = vars->pos;
     pos.z += func_003824E0(-D_L31_001DD274, D_L31_001DD274);
-    qzero(&dir);
-    if (v->w138 == 1) {
-        dir.x = func_003824E0(D_L31_001DD298, D_L31_001DD294);
+    qzero(&velocity);
+    if (vars->w138 == 1) {
+        velocity.x = func_003824E0(D_L31_001DD298, D_L31_001DD294);
         pos.x += D_L31_001DD270;
     } else {
-        dir.x = -func_003824E0(D_L31_001DD298, D_L31_001DD294);
+        velocity.x = -func_003824E0(D_L31_001DD298, D_L31_001DD294);
         pos.x -= D_L31_001DD270;
     }
-    t = func_003C4088(D_L31_001DD284, D_L31_001DD280,
-                      (r - D_L31_001DD28C) / (D_L31_001DD288 - D_L31_001DD28C));
-    s = func_003824E0(-D_L31_001DD290, D_L31_001DD290);
-    func_L31_003AC0B0((vu0_q *)&pos, (vu0_q *)&dir, D_L31_001DD278, 0, r, D_L31_001DD26C, D_L31_001DD264, (s32)m, t, s);
+    radius = func_003C4088(D_L31_001DD284, D_L31_001DD280,
+                      (scale - D_L31_001DD28C) / (D_L31_001DD288 - D_L31_001DD28C));
+    spin = func_003824E0(-D_L31_001DD290, D_L31_001DD290);
+    func_L31_003AC0B0((vu0_q *)&pos, (vu0_q *)&velocity, D_L31_001DD278, 0, scale, D_L31_001DD26C, D_L31_001DD264, (s32)moby, radius, spin);
 }
 /* localdecomp:end func_L31_0034CA18 */

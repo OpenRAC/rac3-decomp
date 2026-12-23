@@ -316,11 +316,13 @@ extern s32 func_0011EE30(s32);
 extern void func_0011EE60(s32);
 
 /* localdecomp:start func_00122A10 */
-typedef struct { u8 pad[0x10]; s32 x10; u8 pad2[4]; s32 x18; } T_122A10;
-typedef struct { T_122A10 *x0; s32 x4; } S_122A10;
-s32 func_00122A10(S_122A10 *p) {
-    T_122A10 *q = p->x0;
-    if (q == 0 || p->x4 != q->x18 || !(q->x10 & 1)) {
+typedef struct { u8 pad[0x10]; s32 rec_id; u8 pad2[4]; s32 rpc_id; } T_122A10;
+typedef struct { T_122A10 *packet; s32 rpc_id; } S_122A10;
+/* Returns 1 while the client's last RPC request is still pending, meaning its packet is in use
+   and carries the same sequence number, otherwise 0. */
+s32 func_00122A10(S_122A10 *client) {
+    T_122A10 *packet = client->packet;
+    if (packet == 0 || client->rpc_id != packet->rpc_id || !(packet->rec_id & 1)) {
         return 0;
     }
     return 1;

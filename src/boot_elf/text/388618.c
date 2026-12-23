@@ -313,6 +313,8 @@ extern void func_00392C48(s32, s32);
 
 /* localdecomp:start func_00388618 */
 extern void func_00392698(void);
+/* Switches drawing back to the normal draw environment, for example after rendering into a
+   texture. */
 void func_00388618(void) {
     func_00392698();
 }

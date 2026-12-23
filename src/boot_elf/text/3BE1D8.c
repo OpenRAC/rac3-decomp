@@ -334,9 +334,11 @@ typedef struct { u8 pad[0x64]; s32 f64; s32 f68; } S_16C580b;
 extern S_16C580b D_16C580;
 extern void func_003BCA50(s32);
 extern void func_0039AA70(s32);
-void func_003BE1D8(s32 a) {
-    func_003BCA50(a);
-    D_16C580.f64 = a;
+/* Loads a scene and makes it current: resets the word at +0x68 of the state and uploads the
+   scene's first set. */
+void func_003BE1D8(s32 scene) {
+    func_003BCA50(scene);
+    D_16C580.f64 = scene;
     D_16C580.f68 = 0;
     func_0039AA70(0);
 }
@@ -347,10 +349,12 @@ extern void func_003BCA50(s32);
 extern void func_0039AA70(s32);
 extern void func_003BDE10(void);
 extern void func_003C2D68();
-void func_003BE218(s32 a) {
+/* Switches to another scene while the screen is running: loads it, poses its mobys and resolves
+   their animation frame data. */
+void func_003BE218(s32 scene) {
     s32 i;
-    func_003BCA50(a);
-    D_16C580.f64 = a;
+    func_003BCA50(scene);
+    D_16C580.f64 = scene;
     func_0039AA70(0);
     func_003BDE10();
     for (i = 0; i < D_00225700.n; i++) {
@@ -364,6 +368,7 @@ void func_003BE218(s32 a) {
 /* localdecomp:start func_003BE2A8 */
 extern s32 D_0016C5E4[];
  
+/* Returns the number of the current scene. */
 s32 func_003BE2A8(void) {
     return D_0016C5E4[0];
 }
@@ -371,6 +376,7 @@ s32 func_003BE2A8(void) {
 
 /* localdecomp:start func_003BE2B8 */
 extern s32 D_00225734[];
+/* Returns the current scene's frame counter. */
 s32 func_003BE2B8(void) {
     return D_00225734[0];
 }
@@ -378,5 +384,6 @@ s32 func_003BE2B8(void) {
 
 /* localdecomp:start func_003BE2C8 */
 extern s32 D_001D8CDC;
+/* Returns how many times a scene has reached its end. */
 s32 func_003BE2C8(void) { return D_001D8CDC; }
 /* localdecomp:end func_003BE2C8 */

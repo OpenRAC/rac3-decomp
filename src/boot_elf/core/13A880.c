@@ -539,21 +539,23 @@ extern void func_0013A7D0_0013A840(void);
 extern s32 func_0013A840(void);
 extern void func_0011EED0(u32 *);
 extern u8 D_00141834[];
+/* Returns the system language setting. Consoles with the old configuration format only give
+   Japanese or English (0 or 1); a development console returns a stored value instead. */
 s32 func_0013A880(void) {
-    u32 buf[4];
-    s32 r;
-    func_0011EED0(buf);
+    u32 config[4];
+    s32 language;
+    func_0011EED0(config);
     if (func_0013A840() != 0) {
-        r = D_00141834[0];
+        language = D_00141834[0];
     } else {
-        func_0011EED0(buf);
-        if (((buf[0] >> 13) & 7) == 0) {
-            r = (buf[0] >> 4) & 1;
+        func_0011EED0(config);
+        if (((config[0] >> 13) & 7) == 0) {
+            language = (config[0] >> 4) & 1;
         } else {
-            r = (buf[0] >> 16) & 0x1F;
+            language = (config[0] >> 16) & 0x1F;
         }
     }
-    return r;
+    return language;
 }
 /* localdecomp:end func_0013A880 */
 
@@ -563,11 +565,13 @@ LINKER_REMNANT("asm/boot_elf/remnants", func_0013A8E0);
 extern s32 func_0013A840(void);
 extern void func_0011EED0(u32 *);
 extern u8 D_00141832[];
+/* Returns the two-bit screen type (probably the TV aspect ratio) from the system configuration,
+   or a stored value on a development console. */
 s32 func_0013A8E8(void) {
-    u32 buf[4];
+    u32 config[4];
     if (func_0013A840() == 0) {
-        func_0011EED0(buf);
-        return (buf[0] >> 1) & 3;
+        func_0011EED0(config);
+        return (config[0] >> 1) & 3;
     }
     return D_00141832[0];
 }
@@ -579,9 +583,11 @@ LINKER_REMNANT("asm/boot_elf/remnants", func_0013A928);
 extern s16 D_00141830[];
 extern s32 func_0013A840(void);
 extern void func_0011EED0(u32 *);
+/* Returns the time zone as an offset from UTC in minutes. Consoles with the old configuration
+   format report 540 (Japan); a development console returns a stored value. */
 s32 func_0013A930(void) {
- u32 buf[4];
-s32 r; if (func_0013A840() != 0) { r = D_00141830[0]; } else { func_0011EED0(buf); r = (s32)buf[0] >> 21; if (((buf[0] >> 13) & 7) == 0) { r = 0x21C; } } return r;
+ u32 config[4];
+s32 offset; if (func_0013A840() != 0) { offset = D_00141830[0]; } else { func_0011EED0(config); offset = (s32)config[0] >> 21; if (((config[0] >> 13) & 7) == 0) { offset = 0x21C; } } return offset;
 }
 /* localdecomp:end func_0013A930 */
 
@@ -592,36 +598,39 @@ extern s32 func_0013A840(void);
 extern void func_0011EED0(u32 *);
 extern s32 func_0011F130(u8 *, s32, s32);
 extern u8 D_00141836[];
+/* Returns 1 when summer time (daylight saving) is on. It is always 0 with the old configuration
+   format; a development console returns a stored value. */
 s32 func_0013A988(void) {
-    u32 buf[4];
-    s32 r;
+    u32 config[4];
+    s32 summer_time;
     if (func_0013A840() != 0) {
-        r = D_00141836[0];
+        summer_time = D_00141836[0];
     } else {
-        func_0011EED0(buf);
-        if (((buf[0] >> 13) & 7) == 0) {
-            r = 0;
+        func_0011EED0(config);
+        if (((config[0] >> 13) & 7) == 0) {
+            summer_time = 0;
         } else {
-            func_0011F130((u8 *)buf + 4, 1, 1);
-            r = (((u8 *)buf)[4] >> 4) & 1;
+            func_0011F130((u8 *)config + 4, 1, 1);
+            summer_time = (((u8 *)config)[4] >> 4) & 1;
         }
     }
-    return r;
+    return summer_time;
 }
 /* localdecomp:end func_0013A988 */
 
 /* localdecomp:start func_0013A9F0 */
 /* from rac4-decomp's func_00155730 */
-s32 func_0013A9F0(u32 arg0) {
-    u32 v = arg0 & 0xFF;
-    return (v / 10 * 6 + v) & 0xFF;
+s32 func_0013A9F0(u32 value) {
+    u32 binary = value & 0xFF;
+    return (binary / 10 * 6 + binary) & 0xFF;
 }
 /* localdecomp:end func_0013A9F0 */
 
 /* localdecomp:start func_0013AA20 */
-u8 func_0013AA20(u8 x) {
-    u32 q = x >> 4;
-    u8 r = (u8)(q * 6);
-    return x - r;
+/* Converts a binary-coded decimal byte into its binary value. */
+u8 func_0013AA20(u8 bcd) {
+    u32 tens = bcd >> 4;
+    u8 excess = (u8)(tens * 6);
+    return bcd - excess;
 }
 /* localdecomp:end func_0013AA20 */

@@ -10,7 +10,7 @@ typedef struct {
     u8 pad0[0x10];
     vu0_v4 pos;
     u8 pad20[0xC0 - 0x20];
-    vu0_v4 mC0;
+    vu0_v4 matrix;
 } O_003A2DE8;
 
 __asm__(".extern D_L30_001DEA00, 8");
@@ -39,34 +39,36 @@ extern u8 *func_L01_004713C8(void *, void *, s32, u32, s32, s32, s32, f32, f32, 
 extern s32 func_0038DBD8(s32, s32, f32);
 extern u8 *func_L30_004437E8(void *, s32, s32, s32, f32, f32);
 
-void func_L30_003A2DE8(O_003A2DE8 *a0) {
-    vu0_v4 dir;
-    vu0_v4 p;
-    f32 f;
-    s32 c;
-    u8 *r;
+/* Draws the glow at an offset point of the moby: two particles whose size, opacity and color
+   grow as the offset points towards negative y (probably towards the camera). */
+void func_L30_003A2DE8(O_003A2DE8 *moby) {
+    vu0_v4 offset;
+    vu0_v4 position;
+    f32 facing;
+    s32 alpha;
+    u8 *particle;
 
-    func_0038D000(&dir, &D_L30_001DEA00, &a0->mC0);
-    vec_add_ba(&p, &dir, &a0->pos);
-    f = -dir.y / func_0038CEA8(&dir);
-    if (f >= -0.1f) {
-        if (f < 0.6f) {
-            f = 0.6f;
+    func_0038D000(&offset, &D_L30_001DEA00, &moby->matrix);
+    vec_add_ba(&position, &offset, &moby->pos);
+    facing = -offset.y / func_0038CEA8(&offset);
+    if (facing >= -0.1f) {
+        if (facing < 0.6f) {
+            facing = 0.6f;
         }
-        c = (u8)(s32)(f * 96.0f);
-        r = func_L01_004713C8(&p, &D_L30_001D66B0_003A2DE8, 2, D_L30_001DE908 | (c << 24), 0, c, c, (f * (D_L30_001DE90C * 0.5f) + D_L30_001DE90C * 0.5f) * 210000.0f,
-                              (f * (D_L30_001DE90C * 0.5f) + D_L30_001DE90C * 0.5f) * 210000.0f,
+        alpha = (u8)(s32)(facing * 96.0f);
+        particle = func_L01_004713C8(&position, &D_L30_001D66B0_003A2DE8, 2, D_L30_001DE908 | (alpha << 24), 0, alpha, alpha, (facing * (D_L30_001DE90C * 0.5f) + D_L30_001DE90C * 0.5f) * 210000.0f,
+                              (facing * (D_L30_001DE90C * 0.5f) + D_L30_001DE90C * 0.5f) * 210000.0f,
                               0.0f, 0);
-        if (r != 0) {
-            r[2] = D_L30_0021F16C[0];
+        if (particle != 0) {
+            particle[2] = D_L30_0021F16C[0];
         }
     }
     {
-        s32 col = func_0038DBD8(D_L30_001DE914, D_L30_001DE918, f);
-        r = func_L30_004437E8(&p, col, col & 0xFFFFFF, (D_L30_001DE924 * 5 + 2) / 6,
-                              D_L30_001DE91C * (f * 0.35f + 0.35f + 0.3f), D_L30_001DE920);
-        if (r != 0) {
-            r[2] = D_L30_0021F208[1];
+        s32 color = func_0038DBD8(D_L30_001DE914, D_L30_001DE918, facing);
+        particle = func_L30_004437E8(&position, color, color & 0xFFFFFF, (D_L30_001DE924 * 5 + 2) / 6,
+                              D_L30_001DE91C * (facing * 0.35f + 0.35f + 0.3f), D_L30_001DE920);
+        if (particle != 0) {
+            particle[2] = D_L30_0021F208[1];
         }
     }
 }

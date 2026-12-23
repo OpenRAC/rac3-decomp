@@ -17,10 +17,11 @@ u8 func_003BDBF8(void);
 /* localdecomp:start func_003BF5B0 */
 extern s32 func_003BDEF0(void);
 extern void func_003BF390(void *a);
-void func_003BF5B0(void *a) {
+/* Emits the streak particles over a moby unless func_003BDEF0 returns 2 or 3. */
+void func_003BF5B0(void *moby) {
     if (func_003BDEF0() == 2) return;
     if (func_003BDEF0() == 3) return;
-    func_003BF390(a);
+    func_003BF390(moby);
 }
 /* localdecomp:end func_003BF5B0 */
 
@@ -57,14 +58,18 @@ extern void func_003BDF60();
 extern void func_003BF5B0();
 __asm__(".extern D_001DA49C, 16");
 __asm__(".extern D_001DA4A0, 16");
-s32 func_003BF600(s32 a) {
-    u32 p;
-    s32 r;
-    u8 t;
-    S_3BA108 *g;
-    r = 0;
-    for (p = D_001DA49C; p < D_001DA4A0; p += 0x100) {
-        func_003C7DD8(p);
+/* Per-frame update of a front-end screen that plays background scenes: updates the mobys,
+   advances the scene and moves on to a random or the closing scene when it ends, emits streaks
+   from the first scene moby and sets the fade. Returns 1 once a leave request has been taken and
+   the scene playing then has ended. */
+s32 func_003BF600(s32 leave_requested) {
+    u32 moby;
+    s32 done;
+    u8 leaving;
+    S_3BA108 *scene;
+    done = 0;
+    for (moby = D_001DA49C; moby < D_001DA4A0; moby += 0x100) {
+        func_003C7DD8(moby);
     }
     D_001DA310 = func_003BDBF8();
     if (D_001DA310 != 0) {
@@ -75,26 +80,26 @@ s32 func_003BF600(s32 a) {
         if (func_003BDF10() > 0 && func_003BDF18() != 0) {
             func_003BB968();
         }
-        t = D_001DA310_003BF600[1];
-        if (a != 0) { if (t != 0) r = 1; }
-        if (t == 0) {
-            s32 v4;
-            if (func_003BDF10() > 0 && a != 0) {
-                v4 = D_001D8DF0;
+        leaving = D_001DA310_003BF600[1];
+        if (leave_requested != 0) { if (leaving != 0) done = 1; }
+        if (leaving == 0) {
+            s32 next_scene;
+            if (func_003BDF10() > 0 && leave_requested != 0) {
+                next_scene = D_001D8DF0;
                 D_001DA310_003BF600[1] = 1;
             } else {
-                v4 = func_003BDD38();
+                next_scene = func_003BDD38();
             }
-            func_003BDE60(v4);
+            func_003BDE60(next_scene);
             func_003BE308(func_003BF0E0);
             func_003BDF40();
             func_00387EF0();
         }
     }
-    g = D_00225700_003BF600;
-    if (g->w1A0 != 0) func_003BF5B0(g->w1A0);
-    func_003BDF60(g->w34, g->h40, 12, 12);
-    return r;
+    scene = D_00225700_003BF600;
+    if (scene->w1A0 != 0) func_003BF5B0(scene->w1A0);
+    func_003BDF60(scene->w34, scene->h40, 12, 12);
+    return done;
 }
 /* localdecomp:end func_003BF600 */
 
@@ -102,6 +107,8 @@ s32 func_003BF600(s32 a) {
 extern void func_003BDF40();
 extern void func_003BC768();
  
+/* Leaves a front-end screen: resets the state cleared by func_003BDF40 and removes the scene's
+   mobys. */
 void func_003BF778(void) {
     func_003BDF40();
     func_003BC768();
@@ -135,6 +142,8 @@ __asm__(".extern D_001DA33C_003BF7A0, 16");
 __asm__(".extern D_001DA344_003BF7A0, 16");
 extern void func_003BDCB0(s32, s32 *, s32);
 extern void func_003BF8C0(void);
+/* Enters the front-end screen with the engine-powered ship: resets its counters, loads its
+   scenes, creates the particle pool and installs the glow particle update. Returns 1. */
 s32 func_003BF7A0(void) {
     D_001DA340_003BF7A0 = 1.0f;
     D_001DA338_003BF7A0 = 0;
@@ -154,6 +163,7 @@ s32 func_003BF7A0(void) {
 
 /* localdecomp:start func_003BF848 */
 extern s32 D_0016C5E4[];
+/* Returns whether the current scene is number 1. */
 s32 func_003BF848(void) {
     return D_0016C5E4[0] == 1;
 }
@@ -167,15 +177,17 @@ s32 func_003BF848(void) {
 typedef struct { u8 pad[0x34]; u16 h34; u8 pad2[0x2E]; void *x64; u8 pad3[0x42]; s16 hAA; } S_3BA368;
 extern void func_003C0720();
 extern void func_003BFD60(S_3BA368 *p);
-void func_003BF860(S_3BA368 *p) {
-    s32 r = 0;
-    if (p->hAA == 0x1E01) {
-        p->x64 = func_003C0720;
-        func_003BFD60(p);
-        r = 1;
+/* Sets up one moby of a newly started scene: class 0x1E01 (probably a ship) gets its update
+   function and engine glows and has mode bit 2 cleared; every other moby has it set. */
+void func_003BF860(S_3BA368 *moby) {
+    s32 keep = 0;
+    if (moby->hAA == 0x1E01) {
+        moby->x64 = func_003C0720;
+        func_003BFD60(moby);
+        keep = 1;
     }
-    if (r) p->h34 &= ~2;
-    else p->h34 |= 2;
+    if (keep) moby->h34 &= ~2;
+    else moby->h34 |= 2;
 }
 /* localdecomp:end func_003BF860 */
 
@@ -183,6 +195,7 @@ void func_003BF860(S_3BA368 *p) {
 extern void func_003A8220(void *);
 extern u8 D_0031D130[];
  
+/* Initializes the particle pool at D_0031D130. */
 void func_003BF8C0(void) {
     func_003A8220(D_0031D130);
 }
@@ -190,32 +203,34 @@ void func_003BF8C0(void) {
 
 /* localdecomp:start func_003BF8E0 */
 extern u8 *D_001D6EEC[];
-void func_003BF8E0(s32 a0, u8 *src) {
-    u8 *p;
+/* Copies a particle template into the first free slot of the particle pool (350 slots of 0x50
+   bytes) and tags it with its owner. Does nothing if there is no pool or no free slot. */
+void func_003BF8E0(s32 owner, u8 *source) {
+    u8 *particle;
     s32 i;
     if (D_001D6EEC[0] == 0) return;
-    p = D_001D6EEC[0];
+    particle = D_001D6EEC[0];
     i = 0;
     do {
         i++;
-        if (*(s32 *)(p + 0x48) == 0) {
-            *(s32 *)(p + 0x38) = *(s32 *)(src + 0x38);
-            *(s32 *)(p + 0x3C) = *(s32 *)(src + 0x3C);
-            *(s32 *)(p + 0x30) = *(s32 *)(src + 0x30);
-            *(s32 *)(p + 0x44) = *(s32 *)(src + 0x44);
-            *(f32 *)(p + 0x24) = *(f32 *)(src + 0x24);
-            *(f32 *)(p + 0x20) = *(f32 *)(src + 0x20);
-            *(f32 *)(p + 0x28) = *(f32 *)(src + 0x28);
-            *(s32 *)(p + 0x34) = *(s32 *)(src + 0x34);
-            *(s32 *)(p + 0x2C) = *(s32 *)(src + 0x2C);
-            *(s32 *)(p + 0x40) = *(s32 *)(src + 0x40);
-            *(s32 *)(p + 0x4C) = *(s32 *)(src + 0x4C);
-            *(u128_t *)(p + 0) = *(u128_t *)(src + 0);
-            *(u128_t *)(p + 0x10) = *(u128_t *)(src + 0x10);
-            *(s32 *)(p + 0x48) = a0;
+        if (*(s32 *)(particle + 0x48) == 0) {
+            *(s32 *)(particle + 0x38) = *(s32 *)(source + 0x38);
+            *(s32 *)(particle + 0x3C) = *(s32 *)(source + 0x3C);
+            *(s32 *)(particle + 0x30) = *(s32 *)(source + 0x30);
+            *(s32 *)(particle + 0x44) = *(s32 *)(source + 0x44);
+            *(f32 *)(particle + 0x24) = *(f32 *)(source + 0x24);
+            *(f32 *)(particle + 0x20) = *(f32 *)(source + 0x20);
+            *(f32 *)(particle + 0x28) = *(f32 *)(source + 0x28);
+            *(s32 *)(particle + 0x34) = *(s32 *)(source + 0x34);
+            *(s32 *)(particle + 0x2C) = *(s32 *)(source + 0x2C);
+            *(s32 *)(particle + 0x40) = *(s32 *)(source + 0x40);
+            *(s32 *)(particle + 0x4C) = *(s32 *)(source + 0x4C);
+            *(u128_t *)(particle + 0) = *(u128_t *)(source + 0);
+            *(u128_t *)(particle + 0x10) = *(u128_t *)(source + 0x10);
+            *(s32 *)(particle + 0x48) = owner;
             return;
         }
-        p += 0x50;
+        particle += 0x50;
     } while (i < 0x15E);
 }
 /* localdecomp:end func_003BF8E0 */

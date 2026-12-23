@@ -197,35 +197,38 @@ extern void func_0038C0B8(f32, f32, f32, f32, f32, s32, s32, long, s32, s32, s32
 extern long func_00389978(s32);
 extern f32 func_0038D478(f32);
 extern f32 func_0038D490(f32);
-void func_00385778(S_3810C0 *o, f32 x, f32 y) {
+/* Draws one queued HUD sprite record at screen position (x, y). Its mode (+0x2C) selects several
+   copies stepped in rotation (0), four mirrored quadrants around the point (1), or one sprite
+   anchored at its middle (2). */
+void func_00385778(S_3810C0 *sprite, f32 x, f32 y) {
     long tex;
-    f32 w, h, a;
-    f32 p[4], q[4];
+    f32 w, h, angle;
+    f32 down_step[4], across_step[4];
     s32 i;
-    if (o == 0) return;
-    w = o->f38;
-    h = o->f3C;
-    tex = func_00389978(o->f18);
-    a = o->f1C;
-    switch (o->f2C) {
+    if (sprite == 0) return;
+    w = sprite->f38;
+    h = sprite->f3C;
+    tex = func_00389978(sprite->f18);
+    angle = sprite->f1C;
+    switch (sprite->f2C) {
     case 0:
-        for (i = 0; i < o->h26; i++) {
-            func_0038C0B8(x, y, w * o->f10, h * o->f10, a, 0x3F, 0x3F, tex, 0xFFFFF3, o->f14, 0, 0, 0.0f, 0.0f);
-            a = ((f32 (*)(f32, f32))func_0038DE98)(a, o->f28);
+        for (i = 0; i < sprite->h26; i++) {
+            func_0038C0B8(x, y, w * sprite->f10, h * sprite->f10, angle, 0x3F, 0x3F, tex, 0xFFFFF3, sprite->f14, 0, 0, 0.0f, 0.0f);
+            angle = ((f32 (*)(f32, f32))func_0038DE98)(angle, sprite->f28);
         }
         break;
     case 1:
-        p[0] = h * func_0038D490(a) * o->f10;
-        p[1] = h * func_0038D478(a) * o->f10;
-        q[0] = w * func_0038D478(a) * o->f10;
-        q[1] = -w * func_0038D490(a) * o->f10;
-        func_0038C0B8(x, y, w * o->f10, h * o->f10, a, 0x3F, 0x3F, tex, 0xFFFFF3, o->f14, 0, 0, 0.0f, 0.0f);
-        func_0038C0B8(x + q[0], y + q[1], w * o->f10, h * o->f10, a, 0x3F, 0x3F, tex, 0xFFFFF3, o->f14, 1, 0, 0.0f, 0.0f);
-        func_0038C0B8(x - p[0], y - p[1], w * o->f10, h * o->f10, a, 0x3F, 0x3F, tex, 0xFFFFF3, o->f14, 0, 1, 0.0f, 0.0f);
-        func_0038C0B8(x + q[0] - p[0], y + q[1] - p[1], w * o->f10, h * o->f10, a, 0x3F, 0x3F, tex, 0xFFFFF3, o->f14, 1, 1, 0.0f, 0.0f);
+        down_step[0] = h * func_0038D490(angle) * sprite->f10;
+        down_step[1] = h * func_0038D478(angle) * sprite->f10;
+        across_step[0] = w * func_0038D478(angle) * sprite->f10;
+        across_step[1] = -w * func_0038D490(angle) * sprite->f10;
+        func_0038C0B8(x, y, w * sprite->f10, h * sprite->f10, angle, 0x3F, 0x3F, tex, 0xFFFFF3, sprite->f14, 0, 0, 0.0f, 0.0f);
+        func_0038C0B8(x + across_step[0], y + across_step[1], w * sprite->f10, h * sprite->f10, angle, 0x3F, 0x3F, tex, 0xFFFFF3, sprite->f14, 1, 0, 0.0f, 0.0f);
+        func_0038C0B8(x - down_step[0], y - down_step[1], w * sprite->f10, h * sprite->f10, angle, 0x3F, 0x3F, tex, 0xFFFFF3, sprite->f14, 0, 1, 0.0f, 0.0f);
+        func_0038C0B8(x + across_step[0] - down_step[0], y + across_step[1] - down_step[1], w * sprite->f10, h * sprite->f10, angle, 0x3F, 0x3F, tex, 0xFFFFF3, sprite->f14, 1, 1, 0.0f, 0.0f);
         break;
     case 2:
-        func_0038C0B8(x, y, w * o->f10, h * o->f10, a, 0x3F, 0x3F, tex, 0xFFFFF3, o->f14, 0, 0, 0.5f, 0.5f);
+        func_0038C0B8(x, y, w * sprite->f10, h * sprite->f10, angle, 0x3F, 0x3F, tex, 0xFFFFF3, sprite->f14, 0, 0, 0.5f, 0.5f);
         break;
     }
 }
@@ -276,15 +279,18 @@ __asm__(".extern D_001D5828, 4");
 __asm__(".extern D_001D582C, 4");
 __asm__(".extern D_001D5830, 4");
 __asm__(".extern D_001D5834, 4");
+/* Draws the targeting reticle on the hero's current target: three spinning, four-part rings that
+   fade in and out as the target changes, sized by camera distance. If the target has a health
+   record, also draws an arc gauge showing how much of its maximum remains, probably. */
 void func_00385A98(void) {
     f32 scr[4];
     f32 pos[2];
     V4_3813E0 v;
     s32 rgb4[4];
     s32 clr2[4];
-    u8 *obj;
-    P_3813E0 *info;
-    f32 total, part, zoom, size;
+    u8 *target;
+    P_3813E0 *target_info;
+    f32 max_health, health, radius, size;
     s32 i;
     if (D_001A4BE0.f1430 == 0 && D_001A4BE0.f1464 == 0.0f) return;
     if (D_001A4BE0.f1430 != (s32)D_001A4BE0.f1460) {
@@ -295,54 +301,54 @@ void func_00385A98(void) {
         D_001A4BE0.f1468 = ((f32 (*)(f32, f32))func_0038DE98)(D_001A4BE0.f1468, D_001D5808 * 0.017453292f * 0.020000001f);
     }
     D_001A4BE0.f1468 = ((f32 (*)(f32, f32))func_0038DE98)(D_001A4BE0.f1468, D_001D5808 * 0.017453292f * 0.020000001f);
-    obj = D_001A4BE0.f1460;
-    if (obj == 0) return;
+    target = D_001A4BE0.f1460;
+    if (target == 0) return;
     if (D_001A4BE0.f1464 == 0.0f) return;
-    part = 0.0f;
-    info = func_00382728(obj);
-    total = part;
-    if (info != 0) {
+    health = 0.0f;
+    target_info = func_00382728(target);
+    max_health = health;
+    if (target_info != 0) {
         Q_3813E0 qa, qb;
-        func_0038D348((s32)&v, (s32)(obj + 0xE0), info->f10);
+        func_0038D348((s32)&v, (s32)(target + 0xE0), target_info->f10);
         __asm__("lqc2 %0, %1" : "=j"(qa) : "m"(v));
-        __asm__("lqc2 %0, %1" : "=j"(qb) : "m"(*(V4_3813E0 *)(obj + 0x10)));
+        __asm__("lqc2 %0, %1" : "=j"(qb) : "m"(*(V4_3813E0 *)(target + 0x10)));
         __asm__("vadd.xyz %0, %0, %1" : "+j"(qa) : "j"(qb));
         __asm__("sqc2 %1, %0" : "=m"(v) : "j"(qa));
-        total = (f32)info->h4;
-        part = info->f0;
+        max_health = (f32)target_info->h4;
+        health = target_info->f0;
     } else {
-        v = *(V4_3813E0 *)(obj + 0x10);
+        v = *(V4_3813E0 *)(target + 0x10);
     }
-    zoom = 0.75f;
+    radius = 0.75f;
     func_00386488(scr, &v);
     pos[0] = (scr[0] - (f32)D_001D4BD0_00385A98) * 0.0625f;
     pos[1] = (scr[1] - (f32)D_001D4BD4_00385A98) * 0.0625f;
-    if (info != 0) zoom = info->f10;
-    if (zoom > 2.0f) zoom = 2.0f;
-    size = func_0038D540(func_0038D2E0(D_00222480, obj + 0x10), zoom) * D_001D57C8;
+    if (target_info != 0) radius = target_info->f10;
+    if (radius > 2.0f) radius = 2.0f;
+    size = func_0038D540(func_0038D2E0(D_00222480, target + 0x10), radius) * D_001D57C8;
     if (size > D_001D57CC) size = D_001D57CC;
     else if (size < D_001D57D0) size = D_001D57D0;
     for (i = 0; i < 3; i++) {
-        f32 ang, sc;
+        f32 ring_angle, ring_size;
         long tex;
         s32 rgba;
         switch (i) {
-        case 0: ang = D_001A4BE0.f1468; break;
-        case 1: ang = -D_001A4BE0.f1468; break;
-        case 2: default: ang = D_001D5804 * 0.017453292f; break;
+        case 0: ring_angle = D_001A4BE0.f1468; break;
+        case 1: ring_angle = -D_001A4BE0.f1468; break;
+        case 2: default: ring_angle = D_001D5804 * 0.017453292f; break;
         }
         tex = func_00389978(i + 0x33);
         rgba = ((s32 (*)(s32, s32, f32))func_0038DFB8)((&D_001D57E8)[i], (&D_001D57D8)[i], D_001A4BE0.f1464);
-        sc = (((&D_001D57F8)[i] - 1.0f) * (1.0f - D_001A4BE0.f1464) + 1.0f) * size;
-        func_0038C0B8(pos[0], pos[1], sc, sc, ang, 0x40, 0x40, tex, 0xFFFFF3, rgba, 0, 0, 0.0f, 0.0f);
-        func_0038C0B8(pos[0], pos[1], sc, sc, ((f32 (*)(f32, f32))func_0038DE98)(ang, 1.5707964f), 0x40, 0x40, tex, 0xFFFFF3, rgba, 0, 0, 0.0f, 0.0f);
-        func_0038C0B8(pos[0], pos[1], sc, sc, ((f32 (*)(f32, f32))func_0038DE98)(ang, 3.1415927f), 0x40, 0x40, tex, 0xFFFFF3, rgba, 0, 0, 0.0f, 0.0f);
-        func_0038C0B8(pos[0], pos[1], sc, sc, func_0038DEE0(ang, 1.5707964f), 0x40, 0x40, tex, 0xFFFFF3, rgba, 0, 0, 0.0f, 0.0f);
+        ring_size = (((&D_001D57F8)[i] - 1.0f) * (1.0f - D_001A4BE0.f1464) + 1.0f) * size;
+        func_0038C0B8(pos[0], pos[1], ring_size, ring_size, ring_angle, 0x40, 0x40, tex, 0xFFFFF3, rgba, 0, 0, 0.0f, 0.0f);
+        func_0038C0B8(pos[0], pos[1], ring_size, ring_size, ((f32 (*)(f32, f32))func_0038DE98)(ring_angle, 1.5707964f), 0x40, 0x40, tex, 0xFFFFF3, rgba, 0, 0, 0.0f, 0.0f);
+        func_0038C0B8(pos[0], pos[1], ring_size, ring_size, ((f32 (*)(f32, f32))func_0038DE98)(ring_angle, 3.1415927f), 0x40, 0x40, tex, 0xFFFFF3, rgba, 0, 0, 0.0f, 0.0f);
+        func_0038C0B8(pos[0], pos[1], ring_size, ring_size, func_0038DEE0(ring_angle, 1.5707964f), 0x40, 0x40, tex, 0xFFFFF3, rgba, 0, 0, 0.0f, 0.0f);
     }
-    if (total != 0.0f) {
+    if (max_health != 0.0f) {
         long x, y;
-        f32 half;
-        f32 half2;
+        f32 arc_half;
+        f32 health_end;
         s32 rgba;
         clr2[0] = D_001D5810;
         clr2[1] = D_001D5814;
@@ -355,15 +361,15 @@ void func_00385A98(void) {
         rgb4[0] = rgba;
         x = (s32)scr[0];
         y = (s32)scr[1];
-        half = D_001D5834 * func_0038D540(D_001D5830, total);
-        func_0038C8E0(x, y, (s32)(size * (f32)D_001D5820), (s32)(size * (f32)D_001D5824), rgb4, clr2, D_001D580C, 0x10, half, -half);
+        arc_half = D_001D5834 * func_0038D540(D_001D5830, max_health);
+        func_0038C8E0(x, y, (s32)(size * (f32)D_001D5820), (s32)(size * (f32)D_001D5824), rgb4, clr2, D_001D580C, 0x10, arc_half, -arc_half);
         rgba = ((s32 (*)(s32, s32, f32))func_0038DFB8)(D_001D582C & 0xFFFFFF, D_001D582C, D_001A4BE0.f1464);
         rgb4[3] = rgba;
         rgb4[2] = rgba;
         rgb4[1] = rgba;
         rgb4[0] = rgba;
-        half2 = half - (half + half) * (part / total);
-        func_0038C8E0(x, y, (s32)(size * (f32)D_001D5820), (s32)(size * (f32)D_001D5824), rgb4, clr2, D_001D580C, 0x10, half, half2);
+        health_end = arc_half - (arc_half + arc_half) * (health / max_health);
+        func_0038C8E0(x, y, (s32)(size * (f32)D_001D5820), (s32)(size * (f32)D_001D5824), rgb4, clr2, D_001D580C, 0x10, arc_half, health_end);
     }
 }
 /* localdecomp:end func_00385A98 */

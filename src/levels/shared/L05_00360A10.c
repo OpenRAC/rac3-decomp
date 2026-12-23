@@ -6,26 +6,28 @@ extern f32 func_0038CF00(void *, void *);
 extern u8 D_001A4C60[];
 extern u8 *D_L05_001DFC80;
 
-s32 func_L05_00360A10(u8 *a0) {
-    u8 *v = *(u8 **)(a0 + 0x68);
-    s32 r;
-    if (*(s32 *)(v + 0x90) != -1) {
-        f32 d = func_0038CF00(D_001A4C60, v + 0x70);
-        f32 e = func_0038CF00(D_001A4C60, D_L05_001DFC80 + (*(s32 *)(v + 0x90) << 7) + 0x30);
-        r = 0;
-        if (!(e < d)) {
-            r = 1;
+/* Says which end of the platform's run the hero is nearer: 1 the start, 0 the far end (cuboid at
+   pvars+0x90, or pvars+0xAC above the moby), 2 if it has neither. */
+s32 func_L05_00360A10(u8 *moby) {
+    u8 *pvars = *(u8 **)(moby + 0x68);
+    s32 side;
+    if (*(s32 *)(pvars + 0x90) != -1) {
+        f32 start_distance = func_0038CF00(D_001A4C60, pvars + 0x70);
+        f32 end_distance = func_0038CF00(D_001A4C60, D_L05_001DFC80 + (*(s32 *)(pvars + 0x90) << 7) + 0x30);
+        side = 0;
+        if (!(end_distance < start_distance)) {
+            side = 1;
         }
-        return r;
+        return side;
     }
-    if (*(f32 *)(v + 0xAC) == 0.0f) {
+    if (*(f32 *)(pvars + 0xAC) == 0.0f) {
         return 2;
     }
-    r = 0;
-    if (!(fabs_asm(*(f32 *)(D_001A4C60 + 8) - (*(f32 *)(a0 + 0x18) + *(f32 *)(v + 0xAC))) < fabs_asm(*(f32 *)(D_001A4C60 + 8) - *(f32 *)(a0 + 0x18)))) {
-        r = 1;
+    side = 0;
+    if (!(fabs_asm(*(f32 *)(D_001A4C60 + 8) - (*(f32 *)(moby + 0x18) + *(f32 *)(pvars + 0xAC))) < fabs_asm(*(f32 *)(D_001A4C60 + 8) - *(f32 *)(moby + 0x18)))) {
+        side = 1;
     }
-    return r;
+    return side;
 }
 /* localdecomp:end func_L05_00360A10 */
 
@@ -35,38 +37,38 @@ typedef struct B_360AE0 {
     vu0_v4 v30;
     u8 pad40[0x2c];
     u32 f6C;
-    vu0_v4 v70;
-    vu0_v4 v80;
-    s32 f90;
-    f32 f94;
-    f32 f98;
+    vu0_v4 start_pos;
+    vu0_v4 start_rot;
+    s32 end_cuboid;
+    f32 travel_frames;
+    f32 progress;
     s16 f9C;
-    u8 f9E;
-    u8 f9F;
-    s8 fA0;
-    s8 fA1;
-    s8 fA2;
-    s8 fA3;
-    u8 fA4;
-    u8 fA5;
-    u8 fA6;
-    u8 fA7;
-    s32 fA8;
+    u8 starts_at_end;
+    u8 one_way;
+    s8 anim_at_start;
+    s8 anim_leave_start;
+    s8 anim_at_end;
+    s8 anim_leave_end;
+    u8 triggered;
+    u8 rider_frames;
+    u8 sound_index;
+    u8 sound_looped;
+    s32 sound_handle;
     f32 fAC;
     f32 fB0;
     f32 fB4;
     f32 fB8;
     f32 fBC;
-    f32 fC0;
-    s32 fC4;
+    f32 last_z;
+    s32 pulse_timer;
 } B_360AE0;
 
 typedef struct O_360AE0 {
     u8 pad0[0x10];
-    vu0_v4 v10;
-    u8 f20;
+    vu0_v4 pos;
+    u8 state;
     u8 pad21[0x13];
-    u16 f34;
+    u16 flags;
     u8 pad36[0xc];
     u8 f42;
     u8 f43;
@@ -75,11 +77,11 @@ typedef struct O_360AE0 {
     u8 pad4c[0x14];
     u8 f60;
     u8 pad61[7];
-    B_360AE0 *p68;
+    B_360AE0 *pvars;
     u8 pad6c[0xc];
     s32 f78;
     u8 pad7c[0x74];
-    vu0_v4 vF0;
+    vu0_v4 rot;
 } O_360AE0;
 
 typedef struct G_360AE0 {
@@ -126,125 +128,129 @@ extern void func_L01_0044EBA0(void *, void *, void *, f32, f32, f32);
 extern void func_003C4DA8(void *, void *, void *, void *);
 extern void func_L01_00404808(void *, void *);
 
+/* Update for a moving platform that travels between its start and a destination cuboid. It
+   leaves when the hero rides it for 8 frames, triggers it or is nearer the other end, pauses if
+   the hero is just underneath, and stays put for good after one trip if it is one-way. */
 void func_L05_00360AE0(O_360AE0 *self) {
-    B_360AE0 *b = self->p68;
-    vu0_v4 old = self->v10;
-    vu0_v4 oldrot = self->vF0;
-    vu0_v4 d;
-    s32 ok;
-    s32 near;
-    s32 s0;
+    B_360AE0 *pvars = self->pvars;
+    vu0_v4 prev_pos = self->pos;
+    vu0_v4 prev_rot = self->rot;
+    vu0_v4 movement;
+    s32 anim_ready;
+    s32 hero_underneath;
+    s32 hero_at_other_end;
 
     if (D_001A4BE0_360AE0.f35C == self && D_001A4BE0_360AE0.f360 >= 2 && D_001A4BE0_360AE0.f36E <= 0) {
-        b->fA5 = b->fA5 + 1;
-    } else if (D_001A4BE0_360AE0.f35C != self && b->fA5 != 0) {
-        b->fA5 = b->fA5 - 1;
+        pvars->rider_frames = pvars->rider_frames + 1;
+    } else if (D_001A4BE0_360AE0.f35C != self && pvars->rider_frames != 0) {
+        pvars->rider_frames = pvars->rider_frames - 1;
     }
-    if (b->fA5 >= 9) {
-        b->fA5 = 8;
+    if (pvars->rider_frames >= 9) {
+        pvars->rider_frames = 8;
     }
-    switch (self->f20) {
+    switch (self->state) {
     case 0:
-        if (b->f90 == -1 && b->fA0 == -1) {
-            self->f34 |= 2;
+        if (pvars->end_cuboid == -1 && pvars->anim_at_start == -1) {
+            self->flags |= 2;
             func_L01_004450F0(self, 6, -1);
             return;
         }
-        b->f98 = 0.0f;
-        b->f6C |= 1;
-        b->v70 = self->v10;
-        b->v80 = self->vF0;
-        func_L05_00451150(self, b->f9C);
-        b->fA4 = 0;
-        if (b->f9E != 0) {
-            if (b->f90 != -1) {
-                *(vu0_q *)&self->v10 = *(vu0_q *)(D_L05_001DFC80_00360AE0 + b->f90 * 128 + 0x30);
-                *(vu0_q *)&self->vF0 = *(vu0_q *)(D_L05_001DFC80 + b->f90 * 128 + 0x70);
+        pvars->progress = 0.0f;
+        pvars->f6C |= 1;
+        pvars->start_pos = self->pos;
+        pvars->start_rot = self->rot;
+        func_L05_00451150(self, pvars->f9C);
+        pvars->triggered = 0;
+        if (pvars->starts_at_end != 0) {
+            if (pvars->end_cuboid != -1) {
+                *(vu0_q *)&self->pos = *(vu0_q *)(D_L05_001DFC80_00360AE0 + pvars->end_cuboid * 128 + 0x30);
+                *(vu0_q *)&self->rot = *(vu0_q *)(D_L05_001DFC80 + pvars->end_cuboid * 128 + 0x70);
             }
-            if (b->fA2 != -1) {
-                func_003C3938(self, b->fA2, 0);
+            if (pvars->anim_at_end != -1) {
+                func_003C3938(self, pvars->anim_at_end, 0);
             }
             func_L01_004450F0(self, 3, -1);
-            b->fB0 = 0.0f;
-            b->fB4 = 0.0f;
-            b->fB8 = 0.0f;
-            b->fBC = 0.0f;
+            pvars->fB0 = 0.0f;
+            pvars->fB4 = 0.0f;
+            pvars->fB8 = 0.0f;
+            pvars->fBC = 0.0f;
         } else {
-            if (b->fA0 != -1) {
-                func_003C3938(self, b->fA0, 0);
+            if (pvars->anim_at_start != -1) {
+                func_003C3938(self, pvars->anim_at_start, 0);
             }
             func_L01_004450F0(self, 1, -1);
         }
-        b->fC0 = self->v10.z;
+        pvars->last_z = self->pos.z;
         break;
     case 1:
-        ok = 1;
+        anim_ready = 1;
         if (self->f60 & 2) {
-            if (b->fA0 != -1 && self->f43 != b->fA0) {
-                func_003C3A10(self, b->fA0, 0, 5);
+            if (pvars->anim_at_start != -1 && self->f43 != pvars->anim_at_start) {
+                func_003C3A10(self, pvars->anim_at_start, 0, 5);
             } else {
                 self->f48 = 0;
             }
         }
-        if (b->fA0 != -1 && self->f42 != b->fA0) {
-            ok = 0;
+        if (pvars->anim_at_start != -1 && self->f42 != pvars->anim_at_start) {
+            anim_ready = 0;
         }
-        s0 = func_L05_00360A10((u8 *)self) == 0;
-        if (ok && b->fA4 == 0 && (func_L01_00456250(self) != 0 || s0 || b->fA5 >= 8)) {
-            b->fA4 = 1;
-            if (b->fA1 != -1 && self->f43 != b->fA1) {
-                func_003C3A10(self, b->fA1, 0, 5);
+        hero_at_other_end = func_L05_00360A10((u8 *)self) == 0;
+        if (anim_ready && pvars->triggered == 0 && (func_L01_00456250(self) != 0 || hero_at_other_end || pvars->rider_frames >= 8)) {
+            pvars->triggered = 1;
+            if (pvars->anim_leave_start != -1 && self->f43 != pvars->anim_leave_start) {
+                func_003C3A10(self, pvars->anim_leave_start, 0, 5);
             }
             func_L01_004450F0(self, 2, -1);
-        } else if (func_L01_00456250(self) == 0 && b->fA5 == 0) {
-            b->fA4 = 0;
+        } else if (func_L01_00456250(self) == 0 && pvars->rider_frames == 0) {
+            pvars->triggered = 0;
         }
         func_L05_003615D8((u8 *)self);
         break;
     case 2:
         if (func_L01_004561B8(self) != 0) {
-            if (b->fA7 != 0) {
-                b->fA8 = func_003A52A0(b->fA6, 4, self);
+            if (pvars->sound_looped != 0) {
+                pvars->sound_handle = func_003A52A0(pvars->sound_index, 4, self);
             } else {
-                func_003A52A0(b->fA6, 0, self);
+                func_003A52A0(pvars->sound_index, 0, self);
             }
         }
-        near = 0;
-        if (*(f32 *)(D_L05_001DFC80 + (b->f90 << 7) + 0x38) <= self->v10.z) {
-            if (func_0038CF38(&self->v10, D_001A4C60) < 3.5f) {
-                if (*(f32 *)(D_001A4C60 + 8) < self->v10.z) {
-                    if (self->v10.z < *(f32 *)(D_001A4C60 + 8) + 3.0f) {
-                        near = 1;
+        hero_underneath = 0;
+        if (*(f32 *)(D_L05_001DFC80 + (pvars->end_cuboid << 7) + 0x38) <= self->pos.z) {
+            if (func_0038CF38(&self->pos, D_001A4C60) < 3.5f) {
+                if (*(f32 *)(D_001A4C60 + 8) < self->pos.z) {
+                    if (self->pos.z < *(f32 *)(D_001A4C60 + 8) + 3.0f) {
+                        hero_underneath = 1;
                     }
                 }
             }
         }
-        if (near == 0) {
-            b->f98 = b->f98 + 1.0f / ((b->f94 * 5.0f + 2.0f) / 6.0f);
-            if (b->f98 > 1.0f) {
-                b->f98 = 1.0f;
+        if (hero_underneath == 0) {
+            /* The travel time is stored in 60 Hz frames and converted to 50 Hz here. */
+            pvars->progress = pvars->progress + 1.0f / ((pvars->travel_frames * 5.0f + 2.0f) / 6.0f);
+            if (pvars->progress > 1.0f) {
+                pvars->progress = 1.0f;
             }
-            func_L05_004512F8(self, &b->v70, &b->v80, b->f90, (1.0f - func_0038D098(b->f98 * 3.14159274f)) * 0.5f);
+            func_L05_004512F8(self, &pvars->start_pos, &pvars->start_rot, pvars->end_cuboid, (1.0f - func_0038D098(pvars->progress * 3.14159274f)) * 0.5f);
             if (self->f60 & 2) {
-                if (b->fA2 != -1 && self->f43 != b->fA2) {
-                    func_003C3A10(self, b->fA2, 0, 5);
+                if (pvars->anim_at_end != -1 && self->f43 != pvars->anim_at_end) {
+                    func_003C3A10(self, pvars->anim_at_end, 0, 5);
                 } else {
                     self->f48 = 0;
                 }
             }
         }
-        b->fC0 = self->v10.z;
-        if (b->f98 >= 1.0f) {
-            if (b->fA7 != 0) {
-                if (b->fA8 != -1) {
-                    if (((M_360AE0 *)(D_001A30B0 + (b->fA8 << 7)))->fDC == self && ((M_360AE0 *)(D_001A30B0 + (b->fA8 << 7)))->fD0 != 0) {
-                        func_003A4F28(b->fA8);
+        pvars->last_z = self->pos.z;
+        if (pvars->progress >= 1.0f) {
+            if (pvars->sound_looped != 0) {
+                if (pvars->sound_handle != -1) {
+                    if (((M_360AE0 *)(D_001A30B0 + (pvars->sound_handle << 7)))->fDC == self && ((M_360AE0 *)(D_001A30B0 + (pvars->sound_handle << 7)))->fD0 != 0) {
+                        func_003A4F28(pvars->sound_handle);
                     }
                 }
-                b->fA8 = -1;
+                pvars->sound_handle = -1;
             }
-            b->f98 = 1.0f;
-            if (b->f9F != 0) {
+            pvars->progress = 1.0f;
+            if (pvars->one_way != 0) {
                 func_L01_004450F0(self, 5, -1);
             } else {
                 func_L01_004450F0(self, 3, -1);
@@ -252,71 +258,71 @@ void func_L05_00360AE0(O_360AE0 *self) {
         }
         break;
     case 3:
-        ok = 1;
+        anim_ready = 1;
         if (self->f60 & 2) {
-            if (b->fA2 != -1 && self->f43 != b->fA2) {
-                func_003C3A10(self, b->fA2, 0, 5);
+            if (pvars->anim_at_end != -1 && self->f43 != pvars->anim_at_end) {
+                func_003C3A10(self, pvars->anim_at_end, 0, 5);
             } else {
                 self->f48 = 0;
             }
         }
-        if (b->fA2 != -1 && self->f42 != b->fA2) {
-            ok = 0;
+        if (pvars->anim_at_end != -1 && self->f42 != pvars->anim_at_end) {
+            anim_ready = 0;
         }
-        s0 = func_L05_00360A10((u8 *)self) == 1;
-        if (ok && b->fA4 == 0 && (func_L01_00456250(self) != 0 || s0 || b->fA5 >= 8)) {
-            b->fA4 = 1;
-            if (b->fA3 != -1 && self->f43 != b->fA3) {
-                func_003C3A10(self, b->fA3, 0, 5);
+        hero_at_other_end = func_L05_00360A10((u8 *)self) == 1;
+        if (anim_ready && pvars->triggered == 0 && (func_L01_00456250(self) != 0 || hero_at_other_end || pvars->rider_frames >= 8)) {
+            pvars->triggered = 1;
+            if (pvars->anim_leave_end != -1 && self->f43 != pvars->anim_leave_end) {
+                func_003C3A10(self, pvars->anim_leave_end, 0, 5);
             }
             func_L01_004450F0(self, 4, -1);
-        } else if (func_L01_00456250(self) == 0 && b->fA5 == 0) {
-            b->fA4 = 0;
+        } else if (func_L01_00456250(self) == 0 && pvars->rider_frames == 0) {
+            pvars->triggered = 0;
         }
         break;
     case 4:
         if (func_L01_004561B8(self) != 0) {
-            if (b->fA7 != 0) {
-                b->fA8 = func_003A52A0(b->fA6, 4, self);
+            if (pvars->sound_looped != 0) {
+                pvars->sound_handle = func_003A52A0(pvars->sound_index, 4, self);
             } else {
-                func_003A52A0(b->fA6, 0, self);
+                func_003A52A0(pvars->sound_index, 0, self);
             }
         }
-        near = 0;
-        if (b->fC0 >= b->v70.z) {
-            if (func_0038CF38(&self->v10, D_001A4C60) < 3.5f) {
-                if (*(f32 *)(D_001A4C60 + 8) < b->fC0) {
-                    if (b->fC0 < *(f32 *)(D_001A4C60 + 8) + 3.0f) {
-                        near = 1;
+        hero_underneath = 0;
+        if (pvars->last_z >= pvars->start_pos.z) {
+            if (func_0038CF38(&self->pos, D_001A4C60) < 3.5f) {
+                if (*(f32 *)(D_001A4C60 + 8) < pvars->last_z) {
+                    if (pvars->last_z < *(f32 *)(D_001A4C60 + 8) + 3.0f) {
+                        hero_underneath = 1;
                     }
                 }
             }
         }
-        if (near == 0) {
-            b->f98 = b->f98 - 1.0f / ((b->f94 * 5.0f + 2.0f) / 6.0f);
-            if (b->f98 < 0.0f) {
-                b->f98 = 0.0f;
+        if (hero_underneath == 0) {
+            pvars->progress = pvars->progress - 1.0f / ((pvars->travel_frames * 5.0f + 2.0f) / 6.0f);
+            if (pvars->progress < 0.0f) {
+                pvars->progress = 0.0f;
             }
-            func_L05_004512F8(self, &b->v70, &b->v80, b->f90, (1.0f - func_0038D098(b->f98 * 3.14159274f)) * 0.5f);
-            b->fC0 = self->v10.z;
+            func_L05_004512F8(self, &pvars->start_pos, &pvars->start_rot, pvars->end_cuboid, (1.0f - func_0038D098(pvars->progress * 3.14159274f)) * 0.5f);
+            pvars->last_z = self->pos.z;
             if (self->f60 & 2) {
-                if (b->fA0 != -1 && self->f43 != b->fA0) {
-                    func_003C3A10(self, b->fA0, 0, 5);
+                if (pvars->anim_at_start != -1 && self->f43 != pvars->anim_at_start) {
+                    func_003C3A10(self, pvars->anim_at_start, 0, 5);
                 } else {
                     self->f48 = 0;
                 }
             }
         }
-        if (b->f98 <= 0.0f) {
-            if (b->fA7 != 0) {
-                if (b->fA8 != -1) {
-                    if (((M_360AE0 *)(D_001A30B0 + (b->fA8 << 7)))->fDC == self && ((M_360AE0 *)(D_001A30B0 + (b->fA8 << 7)))->fD0 != 0) {
-                        func_003A4F28(b->fA8);
+        if (pvars->progress <= 0.0f) {
+            if (pvars->sound_looped != 0) {
+                if (pvars->sound_handle != -1) {
+                    if (((M_360AE0 *)(D_001A30B0 + (pvars->sound_handle << 7)))->fDC == self && ((M_360AE0 *)(D_001A30B0 + (pvars->sound_handle << 7)))->fD0 != 0) {
+                        func_003A4F28(pvars->sound_handle);
                     }
                 }
-                b->fA8 = -1;
+                pvars->sound_handle = -1;
             }
-            if (b->f9F != 0) {
+            if (pvars->one_way != 0) {
                 func_L01_004450F0(self, 5, -1);
             } else {
                 func_L01_004450F0(self, 1, -1);
@@ -324,19 +330,19 @@ void func_L05_00360AE0(O_360AE0 *self) {
         }
         break;
     case 5:
-        self->f34 |= 2;
+        self->flags |= 2;
         break;
     }
-    func_L01_0044EAE0(self, &b->fB0, &b->fB4, 0.1f, 0.05f, b->fC0);
-    func_L01_0044EBA0(self, &b->fB8, &b->fBC, 0.05f, 0.02f, 0.02f);
-    if (self->f20 < 5) {
-        vec_sub_ba(&d, &self->v10, &old);
-        func_003C4DA8(&b->v30, &d, &oldrot, &self->vF0);
+    func_L01_0044EAE0(self, &pvars->fB0, &pvars->fB4, 0.1f, 0.05f, pvars->last_z);
+    func_L01_0044EBA0(self, &pvars->fB8, &pvars->fBC, 0.05f, 0.02f, 0.02f);
+    if (self->state < 5) {
+        vec_sub_ba(&movement, &self->pos, &prev_pos);
+        func_003C4DA8(&pvars->v30, &movement, &prev_rot, &self->rot);
     }
-    if (func_0038CAD0(&b->fC4) != 0) {
-        b->fC4 = 50;
+    if (func_0038CAD0(&pvars->pulse_timer) != 0) {
+        pvars->pulse_timer = 50;
     }
-    self->f78 = func_0038DBD8(0x80B0B000, 0x80303000, func_0038D0B0((f32)b->fC4 * 6.2831855f / 50.0f) * 0.5f + 0.5f);
+    self->f78 = func_0038DBD8(0x80B0B000, 0x80303000, func_0038D0B0((f32)pvars->pulse_timer * 6.2831855f / 50.0f) * 0.5f + 0.5f);
     func_L05_00361498((u8 *)self);
     func_L01_00404808(func_L05_00361718, self);
 }
@@ -369,24 +375,26 @@ extern f32 D_L05_001DD8CC;
 __asm__(".extern D_L05_001DD8D0, 4");
 extern f32 D_L05_001DD8D0;
 
-void func_L05_00361498(u8 *a0) {
-    vu0_v4 r;
-    vu0_v4 p;
-    vu0_v4 d;
+/* Spawns a puff of particles at a fixed offset from the moby, nudged toward the camera, with
+   small random velocities. */
+void func_L05_00361498(u8 *moby) {
+    vu0_v4 velocity;
+    vu0_v4 pos;
+    vu0_v4 to_camera;
     s32 i;
 
-    *(vu0_q *)&r = 0;
-    func_0038D000(&p, D_L05_001DD8E0, a0 + 0xC0);
-    vec_add_ba(&p, a0 + 0x10, &p);
-    vec_sub_ab(&d, &D_L05_001E2680, &p);
-    func_0038CF68(&d, &d, D_L05_001DD8D0);
-    vec_add_ab(&p, &p, &d);
+    *(vu0_q *)&velocity = 0;
+    func_0038D000(&pos, D_L05_001DD8E0, moby + 0xC0);
+    vec_add_ba(&pos, moby + 0x10, &pos);
+    vec_sub_ab(&to_camera, &D_L05_001E2680, &pos);
+    func_0038CF68(&to_camera, &to_camera, D_L05_001DD8D0);
+    vec_add_ab(&pos, &pos, &to_camera);
     for (i = 0; i < D_L05_001DD8B8; i++) {
-        func_003C4C18(&p, D_L05_001DD8BC);
-        r.x = func_003824E0(D_L05_001DD8C0, D_L05_001DD8C4) * 0.020000001f;
-        r.y = func_003824E0(D_L05_001DD8C0, D_L05_001DD8C4) * 0.020000001f;
-        r.z = func_003824E0(D_L05_001DD8C8, D_L05_001DD8CC) * 0.020000001f;
-        func_L05_00468EA8(&p, &r, D_L05_001DD8A0, func_00382468(2), func_00382468(3) - 1);
+        func_003C4C18(&pos, D_L05_001DD8BC);
+        velocity.x = func_003824E0(D_L05_001DD8C0, D_L05_001DD8C4) * 0.020000001f;
+        velocity.y = func_003824E0(D_L05_001DD8C0, D_L05_001DD8C4) * 0.020000001f;
+        velocity.z = func_003824E0(D_L05_001DD8C8, D_L05_001DD8CC) * 0.020000001f;
+        func_L05_00468EA8(&pos, &velocity, D_L05_001DD8A0, func_00382468(2), func_00382468(3) - 1);
     }
 }
 /* localdecomp:end func_L05_00361498 */
@@ -418,24 +426,26 @@ extern f32 D_L05_001DD93C;
 __asm__(".extern D_L05_001DD940, 4");
 extern f32 D_L05_001DD940;
 
-void func_L05_003615D8(u8 *a0) {
-    vu0_v4 r;
-    vu0_v4 p;
-    vu0_v4 d;
+/* Like func_L05_00361498, with its own offset and tuning values: spawns randomly drifting
+   particles at a point on the moby. */
+void func_L05_003615D8(u8 *moby) {
+    vu0_v4 velocity;
+    vu0_v4 pos;
+    vu0_v4 to_camera;
     s32 i;
 
-    *(vu0_q *)&r = 0;
-    func_0038D000(&p, D_L05_001DD950, a0 + 0xC0);
-    vec_add_ba(&p, a0 + 0x10, &p);
-    vec_sub_ab(&d, &D_L05_001E2680, &p);
-    func_0038CF68(&d, &d, D_L05_001DD940);
-    vec_add_ab(&p, &p, &d);
+    *(vu0_q *)&velocity = 0;
+    func_0038D000(&pos, D_L05_001DD950, moby + 0xC0);
+    vec_add_ba(&pos, moby + 0x10, &pos);
+    vec_sub_ab(&to_camera, &D_L05_001E2680, &pos);
+    func_0038CF68(&to_camera, &to_camera, D_L05_001DD940);
+    vec_add_ab(&pos, &pos, &to_camera);
     for (i = 0; i < D_L05_001DD928; i++) {
-        func_003C4C18(&p, D_L05_001DD92C);
-        r.x = func_003824E0(D_L05_001DD930, D_L05_001DD934) * 0.020000001f;
-        r.y = func_003824E0(D_L05_001DD930, D_L05_001DD934) * 0.020000001f;
-        r.z = func_003824E0(D_L05_001DD938, D_L05_001DD93C) * 0.020000001f;
-        func_L05_00468EA8(&p, &r, D_L05_001DD910, func_00382468(2), func_00382468(3) - 1);
+        func_003C4C18(&pos, D_L05_001DD92C);
+        velocity.x = func_003824E0(D_L05_001DD930, D_L05_001DD934) * 0.020000001f;
+        velocity.y = func_003824E0(D_L05_001DD930, D_L05_001DD934) * 0.020000001f;
+        velocity.z = func_003824E0(D_L05_001DD938, D_L05_001DD93C) * 0.020000001f;
+        func_L05_00468EA8(&pos, &velocity, D_L05_001DD910, func_00382468(2), func_00382468(3) - 1);
     }
 }
 /* localdecomp:end func_L05_003615D8 */
@@ -461,20 +471,22 @@ __asm__(".extern D_L05_001DD964, 4");
 extern f32 D_L05_001DD960;
 __asm__(".extern D_L05_001DD960, 4");
 
-void func_L05_00361718(u8 *a0) {
-    vu0_v4 p;
-    vu0_v4 d;
-    vu0_v4 n;
+/* Draw callback: draws a glow at an offset from the moby when its reversed axis at +0xE0
+   (probably down) points toward the camera, brighter the more directly it does. */
+void func_L05_00361718(u8 *moby) {
+    vu0_v4 pos;
+    vu0_v4 to_camera;
+    vu0_v4 facing;
     f32 dot;
-    func_0038D000(&p, D_L05_001DD970, a0 + 0xC0);
-    vec_add_ba(&p, a0 + 0x10, &p);
-    vec_sub_ab(&d, &D_L05_001E2680, &p);
-    func_0038CF68(&d, &d, 1.0f);
-    func_0038CE20(&n, a0 + 0xE0, -1.0f);
-    dot = func_0038CE68(&d, &n);
+    func_0038D000(&pos, D_L05_001DD970, moby + 0xC0);
+    vec_add_ba(&pos, moby + 0x10, &pos);
+    vec_sub_ab(&to_camera, &D_L05_001E2680, &pos);
+    func_0038CF68(&to_camera, &to_camera, 1.0f);
+    func_0038CE20(&facing, moby + 0xE0, -1.0f);
+    dot = func_0038CE68(&to_camera, &facing);
     if (D_L05_001DD980 < dot) {
         dot = dot * dot;
-        func_003C5458(&p, func_0038DBD8(D_L05_001DD988, D_L05_001DD984, dot), D_L05_001DD964, D_L05_001DD960);
+        func_003C5458(&pos, func_0038DBD8(D_L05_001DD988, D_L05_001DD984, dot), D_L05_001DD964, D_L05_001DD960);
     }
 }
 /* localdecomp:end func_L05_00361718 */

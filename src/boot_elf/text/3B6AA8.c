@@ -64,8 +64,11 @@ extern void func_003A43E0(void);
 extern s32 func_003A2B50(s32);
 extern void func_0013BFE0(s32);
 extern void func_003A9308(void);
+/* Finishes a load in one flow (the screen probably opened from the pause menu): on a card error
+   restores the old data; otherwise applies the settings and travels to the loaded level, or
+   starts a new game if the data is that of a fresh one. */
 void func_003B6AA8(void) {
-    s32 v;
+    s32 level;
     if (func_0039C428()) {
         func_0039C600(D_001D8A9C);
         D_001D8A40_003B6AA8 = 5;
@@ -75,12 +78,12 @@ void func_003B6AA8(void) {
     func_003A43E0();
     func_003A2B50(1);
     func_0013BFE0(D_00143958[0] == 0);
-    v = D_001D545C_gp_003B1210;
+    level = D_001D545C_gp_003B1210;
     if (D_001D545C_003B6AA8 < 2 && D_001D5571_003B6AA8 == 0) {
         func_003A9308();
     } else {
         *(volatile s32 *)&D_001D5B74 = 1;
-        *(volatile s32 *)&D_001D9D04 = v;
+        *(volatile s32 *)&D_001D9D04 = level;
     }
     D_001D5638 = 1;
     D_0022CF90[0] = 0;
@@ -106,6 +109,9 @@ extern s32 D_001425AC[];
 extern s32 D_00143958[];
 extern s8 D_001D5638_003B6B60;
 extern s32 D_0022CF90[];
+/* Finishes a load in the other flow (the screen probably not opened from the pause menu): on a
+   card error restores the old data; otherwise applies the settings, passes the choice on to the
+   front end and moves the screen to state 6 so it closes. */
 void func_003B6B60(void) {
     if (func_0039C428() != 0) {
         func_0039C600(D_001D8A9C);

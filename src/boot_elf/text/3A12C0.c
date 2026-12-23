@@ -65,22 +65,26 @@ extern s32 D_001D6D9C_003A12C0;
 extern s32 D_001D6DA0_003A12C0;
 extern s32 D_001D6DA8_003A12C0;
 
-s32 func_003A12C0(s32 screenId, s32 mode, s32 arg2, s32 arg3, u8 *outPtr) {
+/* Requests a change to game mode new_mode with two arguments for it; push 1 keeps the current
+   mode on a stack to return to. Returns 0 if accepted, -1 if a change is already pending or the
+   hero is dead (with one exception in mode 0), -2 if the stack is full, and -3 if the mode is
+   flagged in D_001D5B78. done_flag, if not 0, is cleared now and set when the change is applied. */
+s32 func_003A12C0(s32 new_mode, s32 push, s32 mode_arg, s32 mode_arg2, u8 *done_flag) {
     s32 result;
-    s32 flag;
+    s32 blocked;
 
-    if (outPtr != 0) {
-        *outPtr = 0;
+    if (done_flag != 0) {
+        *done_flag = 0;
     }
     result = (D_001D5B90_003A12C0 == -2) ? 0 : -1;
-    if (mode == 1) {
+    if (push == 1) {
         result = (D_001D6DA4_003A12C0 < 8) ? result : -2;
     }
     do {
-        flag = 0;
+        blocked = 0;
     } while (0);
-    if (screenId >= 0) flag = D_001D5B78[screenId];
-    if (flag) {
+    if (new_mode >= 0) blocked = D_001D5B78[new_mode];
+    if (blocked) {
         result = -3;
     }
     if (D_001A7430[0] == 0) {
@@ -89,11 +93,11 @@ s32 func_003A12C0(s32 screenId, s32 mode, s32 arg2, s32 arg3, u8 *outPtr) {
         }
     }
     if (result == 0) {
-        D_001D5B90_003A12C0 = screenId;
-        D_001D6D9C_003A12C0 = arg2;
-        D_001D6DA0_003A12C0 = arg3;
-        D_001D6DA8_003A12C0 = (s32)outPtr;
-        if (mode == 1) {
+        D_001D5B90_003A12C0 = new_mode;
+        D_001D6D9C_003A12C0 = mode_arg;
+        D_001D6DA0_003A12C0 = mode_arg2;
+        D_001D6DA8_003A12C0 = (s32)done_flag;
+        if (push == 1) {
             D_001D9FD0_003A12C0[D_001D6DA4_003A12C0++] = D_001D5B94_003A12C0;
         }
     }
@@ -114,7 +118,10 @@ extern s32 D_001D6DA4_003A1398;
 extern s32 D_001D6D9C_003A1398;
 extern s32 D_001D6DA0_003A1398;
 extern s32 D_001D6DA8_003A1398;
-s32 func_003A1398(s32 screenId, s32 arg1) {
+/* Requests a return to the game mode on top of the stack, with two arguments for it. Returns 0
+   if accepted, 1 if a change is already pending or the stack is empty, and -1 if the hero is
+   dead outside mode 4. */
+s32 func_003A1398(s32 mode_arg, s32 mode_arg2) {
     s32 result;
     if (D_001D5B90_003A1398 != -2) result = 1; else result = 0;
     if (D_001D6DA4_003A1398 == 0) result = 1;
@@ -122,11 +129,11 @@ s32 func_003A1398(s32 screenId, s32 arg1) {
         if (D_001A7430_003A1398[0] == 0) result = -1;
     }
     if (result == 0) {
-        s32 i = D_001D6DA4_003A1398 - 1;
-        D_001D6D9C_003A1398 = screenId;
-        D_001D6DA0_003A1398 = arg1;
-        D_001D6DA4_003A1398 = i;
-        D_001D5B90_003A1398 = D_001D9FD0_003A1398[i];
+        s32 depth = D_001D6DA4_003A1398 - 1;
+        D_001D6D9C_003A1398 = mode_arg;
+        D_001D6DA0_003A1398 = mode_arg2;
+        D_001D6DA4_003A1398 = depth;
+        D_001D5B90_003A1398 = D_001D9FD0_003A1398[depth];
         D_001D6DA8_003A1398 = 0;
     }
     return result;
@@ -150,9 +157,11 @@ extern u32 D_001D4CF8_003A1428;
 extern u8 D_001D0560[];
 extern void func_0038A798();
 extern void func_0038A8F8();
-void func_003A1428(u32 *a0) {
-    D_001DA050_003A1428 = a0;
-    a0[0] = 0x30000009;
+/* Writes the start of the frame's DMA chain at packet: two referenced data blocks sent to VIF1,
+   then whatever func_0038A798 or func_0038A8F8 appends (chosen by D_00227400), then the end tag. */
+void func_003A1428(u32 *packet) {
+    D_001DA050_003A1428 = packet;
+    packet[0] = 0x30000009;
     D_001DA050_003A1428[1] = (D_001D4CF8_003A1428_lui + 0xC0) & 0x0FFFFFFF;
     D_001DA050_003A1428[2] = 0;
     D_001DA050_003A1428[3] = 0x50000009;
@@ -164,12 +173,12 @@ void func_003A1428(u32 *a0) {
     D_00225700_003A1428[13] += 1;
     if (D_00227400_003A1428[0] != 0) {
         func_0038A798();
-        a0 = D_001DA050_0039C02A;
+        packet = D_001DA050_0039C02A;
     } else {
         func_0038A8F8();
-        a0 = D_001DA050_003A1428;
+        packet = D_001DA050_003A1428;
     }
-    a0[0] = 0x70000000;
+    packet[0] = 0x70000000;
     D_001DA050_003A1428[1] = 0;
     D_001DA050_003A1428 += 4;
 }

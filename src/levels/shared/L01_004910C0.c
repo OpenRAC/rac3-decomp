@@ -58,8 +58,10 @@ extern s32 D_L01_001E09A0[2];
 extern s32 D_L01_001E09C0[2];
 extern s32 D_L01_001E09E0[2];
 extern V16_48DCD8 D_L01_001D8DD8[];
-s32 func_L01_004910C0(s32 idx) {
-    V16_48DCD8 v;
+/* Returns the options screen record of a GUI context (0 to 3), constructing all four on first
+   use. */
+s32 func_L01_004910C0(s32 context) {
+    V16_48DCD8 screens;
     if (D_L01_001E0998 == 0) {
         func_003E6FA0(D_L01_001E0980, (s32)func_L01_0048FBF0, (s32)func_L01_00490370_004910C0, (s32)func_L01_00490050, (s32)func_L01_004903B0_004910C0, (s32)func_L01_004903D0_004910C0);
         D_L01_001E0998 = 1;
@@ -76,7 +78,7 @@ s32 func_L01_004910C0(s32 idx) {
         func_003E6FA0(D_L01_001E09E0, (s32)func_L01_0048FBF0, (s32)func_L01_00490370_004910C0, (s32)func_L01_00490050, (s32)func_L01_004903B0_004910C0, (s32)func_L01_004903D0_004910C0);
         D_L01_001E09F8 = 1;
     }
-    v = D_L01_001D8DD8[0];
-    return *(s32 *)(v.b + (idx << 2));
+    screens = D_L01_001D8DD8[0];
+    return *(s32 *)(screens.b + (context << 2));
 }
 /* localdecomp:end func_L01_004910C0 */

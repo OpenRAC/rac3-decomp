@@ -57,31 +57,34 @@ extern void func_0038CE20(void *, void *, f32);
 extern void func_L01_004450F0(void *, s32, s32);
 extern void func_003C3938(void *, s32, s32);
 
-void func_L01_003A44C8(Q_003A2D80 *a0, W4_003A2D80 *a1, s32 a2, f32 f) {
-    W4_003A2D80 v;
-    P_003A2D80 *p;
+/* Launches a Mecha-Tyhrranoid: places it at position facing yaw, gives it forward and upward
+   speed, remembers the launching moby in pvars +0x3B8, starts it small and puts it in state
+   0x11. */
+void func_L01_003A44C8(Q_003A2D80 *moby, W4_003A2D80 *position, s32 launcher, f32 yaw) {
+    W4_003A2D80 rotation;
+    P_003A2D80 *pvars;
 
-    qzero(&v);
-    p = a0->f68;
-    v.z = f;
-    a0->f10 = *a1;
-    a0->fF0 = v;
-    func_0038D308((char *)a0 + 0xC0, &v);
-    a0->f34 = (a0->f34 & 0xFFBE);
-    a0->f34 |= a0->f24->f44 & 0x1000;
-    a0->f98 = a0->f24->f10;
-    p->f3BC = D_L01_001DE264_3A44C8;
-    a0->f2c = a0->f24->f24 * p->f3BC;
-    p->f3B8 = a2;
-    func_0038CE20((char *)p + 0x110, (char *)a0 + 0xC0, D_L01_001DE25C_3A44C8 * 0.020000001f);
-    p->f120 = D_L01_001DE25C_3A44C8 * 0.020000001f;
-    p->f118 = D_L01_001DE260_3A44C8 * 0.020000001f;
-    p->f148 = -1;
-    p->f100 = 0;
-    p->fF8 = 0;
-    p->fFC = 0;
-    qzero((char *)p + 0xC0);
-    func_L01_004450F0(a0, 0x11, 7);
-    func_003C3938(a0, D_L01_001DE248_3A44C8, D_L01_001DE24C_3A44C8);
+    qzero(&rotation);
+    pvars = moby->f68;
+    rotation.z = yaw;
+    moby->f10 = *position;
+    moby->fF0 = rotation;
+    func_0038D308((char *)moby + 0xC0, &rotation);
+    moby->f34 = (moby->f34 & 0xFFBE);
+    moby->f34 |= moby->f24->f44 & 0x1000;
+    moby->f98 = moby->f24->f10;
+    pvars->f3BC = D_L01_001DE264_3A44C8;
+    moby->f2c = moby->f24->f24 * pvars->f3BC;
+    pvars->f3B8 = launcher;
+    func_0038CE20((char *)pvars + 0x110, (char *)moby + 0xC0, D_L01_001DE25C_3A44C8 * 0.020000001f);
+    pvars->f120 = D_L01_001DE25C_3A44C8 * 0.020000001f;
+    pvars->f118 = D_L01_001DE260_3A44C8 * 0.020000001f;
+    pvars->f148 = -1;
+    pvars->f100 = 0;
+    pvars->fF8 = 0;
+    pvars->fFC = 0;
+    qzero((char *)pvars + 0xC0);
+    func_L01_004450F0(moby, 0x11, 7);
+    func_003C3938(moby, D_L01_001DE248_3A44C8, D_L01_001DE24C_3A44C8);
 }
 /* localdecomp:end func_L01_003A44C8 */

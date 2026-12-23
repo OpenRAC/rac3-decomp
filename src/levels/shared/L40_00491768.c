@@ -13,35 +13,31 @@ extern void func_003D2DA0(void *, void *, s32);
 extern void func_0038CF68(void *, void *, f32);
 extern void func_0038CE90(void *, void *, void *);
 
-/* debug_line_draw: Draws a thick line between two points as three textured quads (a start cap, the body, an end cap).
- * @param p start.
- * @param q end.
- * @param a the colour.
- * @param sz the half width.
- */
+/* debug_line_draw: draws a thick line between two points as three textured quads (start cap,
+   body, end cap). */
 void func_L40_00491768(vu0_v4 *from, vu0_v4 *to, s32 colour, f32 half_width) {
     Box_00491768 quads[3];
     vu0_v4 dir, side, up;
     s32 i;
 
     for (i = 0; i < 3; i++) {
-        Box_00491768 *e = &quads[i];
-        e->d78 = func_L39_00589890(6);
-        e->d80 = 0xFF9000000260LL;
-        e->d70 = 5;
-        e->d88 = 0x8000000044LL;
-        e->f50 = 0.0f;
-        e->f54 = 0.0f;
-        e->f58 = 0.0f;
-        e->f5C = 1.0f;
-        e->f60 = 1.0f;
-        e->f64 = 0.0f;
-        e->f68 = 1.0f;
-        e->f6C = 1.0f;
-        e->w4C = colour;
-        e->w48 = colour;
-        e->w44 = colour;
-        e->w40 = colour;
+        Box_00491768 *quad = &quads[i];
+        quad->d78 = func_L39_00589890(6);
+        quad->d80 = 0xFF9000000260LL;
+        quad->d70 = 5;
+        quad->d88 = 0x8000000044LL;
+        quad->f50 = 0.0f;
+        quad->f54 = 0.0f;
+        quad->f58 = 0.0f;
+        quad->f5C = 1.0f;
+        quad->f60 = 1.0f;
+        quad->f64 = 0.0f;
+        quad->f68 = 1.0f;
+        quad->f6C = 1.0f;
+        quad->w4C = colour;
+        quad->w48 = colour;
+        quad->w44 = colour;
+        quad->w40 = colour;
     }
     quads[0].f50 = 0.5f;
     quads[0].f58 = 0.5f;
@@ -98,50 +94,46 @@ typedef struct {
 extern long func_L39_00589890(s32);
 extern void func_003D2DA0(void *, void *, s32);
 
-/* debug_marker_draw: Draws a small square marker (one textured quad) at a point.
- * @param p the position.
- * @param a the colour.
- * @param sz the half size.
- */
+/* debug_marker_draw: draws a small square marker (one textured quad) at a point. */
 void func_L40_00491A38(vu0_v4 *pos, s32 colour, f32 half_size) {
-    Box_00491A38 b;
-    b.d78 = func_L39_00589890(6);
-    b.w4C = colour;
-    b.w48 = colour;
-    b.w44 = colour;
-    b.w50 = 0;
-    b.w54 = 0;
-    b.w58 = 0;
-    b.f5C = 1.0f;
-    b.f60 = 1.0f;
-    b.w64 = 0;
-    b.f68 = 1.0f;
-    *(vu0_q *)&b.l4 = 0;
-    *(vu0_q *)&b.l1 = 0;
-    *(vu0_q *)&b.l2 = 0;
-    b.d80 = 0xFF9000000260LL;
-    b.d70 = 5;
-    b.d88 = 0x8000000044LL;
-    b.w40 = colour;
-    b.f6C = 1.0f;
-    b.l1.x = half_size;
-    b.l2.y = half_size;
-    b.l4.y = half_size + half_size;
-    b.l3 = b.l4;
+    Box_00491A38 quad;
+    quad.d78 = func_L39_00589890(6);
+    quad.w4C = colour;
+    quad.w48 = colour;
+    quad.w44 = colour;
+    quad.w50 = 0;
+    quad.w54 = 0;
+    quad.w58 = 0;
+    quad.f5C = 1.0f;
+    quad.f60 = 1.0f;
+    quad.w64 = 0;
+    quad.f68 = 1.0f;
+    *(vu0_q *)&quad.l4 = 0;
+    *(vu0_q *)&quad.l1 = 0;
+    *(vu0_q *)&quad.l2 = 0;
+    quad.d80 = 0xFF9000000260LL;
+    quad.d70 = 5;
+    quad.d88 = 0x8000000044LL;
+    quad.w40 = colour;
+    quad.f6C = 1.0f;
+    quad.l1.x = half_size;
+    quad.l2.y = half_size;
+    quad.l4.y = half_size + half_size;
+    quad.l3 = quad.l4;
     {
         vu0_q qa, qb, qr, qc;
         __asm__("lqc2 %0, %1" : "=j"(qc) : "m"(*(vu0_s_00491A38 *)pos));
         __asm__("lqc2 %0, %1" : "=j"(qa) : "m"(*pos));
-        __asm__("sqc2 %1, %0" : "=m"(b.pp) : "j"(qc), "j"(qa));
-        __asm__("lqc2 %0, %1" : "=j"(qb) : "m"(b.l1));
+        __asm__("sqc2 %1, %0" : "=m"(quad.pp) : "j"(qc), "j"(qa));
+        __asm__("lqc2 %0, %1" : "=j"(qb) : "m"(quad.l1));
         __asm__("vadd.xyz %0, %1, %2" : "=j"(qr) : "j"(qa), "j"(qb));
-        __asm__("sqc2 %1, %0" : "=m"(b.v0) : "j"(qr));
+        __asm__("sqc2 %1, %0" : "=m"(quad.v0) : "j"(qr));
     }
-    vec_add_ba(&b.v0, &b.v0, &b.l2);
-    vec_sub_ab(&b.v1, &b.v0, &b.l3);
-    gp_sub_ab_s_00491A38(&b.v2, &b.pp, &b.l1);
-    vec_add_ba(&b.v2, &b.v2, &b.l2);
-    vec_sub_ab(&b.v3, &b.v2, &b.l3);
-    func_003D2DA0(&b, 0, 0);
+    vec_add_ba(&quad.v0, &quad.v0, &quad.l2);
+    vec_sub_ab(&quad.v1, &quad.v0, &quad.l3);
+    gp_sub_ab_s_00491A38(&quad.v2, &quad.pp, &quad.l1);
+    vec_add_ba(&quad.v2, &quad.v2, &quad.l2);
+    vec_sub_ab(&quad.v3, &quad.v2, &quad.l3);
+    func_003D2DA0(&quad, 0, 0);
 }
 /* localdecomp:end func_L40_00491A38 */

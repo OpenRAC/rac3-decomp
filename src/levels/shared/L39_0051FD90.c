@@ -46,89 +46,91 @@ extern void func_L01_003006C0(u8 *, u8 *, s32, s32);
 extern u32 func_L01_00448D88(u32, s32);
 extern void func_L39_005C7B40(void *, void *, u32, u32, s32, s32, s32, s32, s32, f32);
 
-void func_L39_0051FD90(u8 *obj, u8 *pos)
+/* Spawns the visuals of the dome explosion at pos: debris, fireballs, a flash of light and
+   sparks, in amounts that depend on how close the camera is and whether the blast is in view. */
+void func_L39_0051FD90(u8 *moby, u8 *pos)
 {
-    vu0_v4 dir;
-    vu0_v4 sphere;
+    vu0_v4 to_camera;
+    vu0_v4 bounds;
     vu0_v4 sum;
     vu0_v4 v;
     s32 c1[6];
     s32 c2[6];
-    f32 qd;
-    s32 count;
-    s32 flag;
-    u8 *p;
-    f32 dist;
-    s32 n;
-    s32 m;
+    f32 view_distance;
+    s32 spark_count;
+    s32 visible;
+    u8 *owner;
+    f32 camera_distance;
+    s32 debris_count;
+    s32 fireball_count;
     s32 i;
     f32 a, b, s;
     s32 *x, *y;
     s32 k;
     u32 u, w;
-    S_0051FD90_P *e;
+    S_0051FD90_P *light;
 
-    p = *(u8 **)(*(u8 **)(obj + 0x68) + 0x30);
-    if (p != 0)
-        vec_sub_ba(&dir, &D_L39_0024DE80[p[0x24C9]], pos);
+    owner = *(u8 **)(*(u8 **)(moby + 0x68) + 0x30);
+    if (owner != 0)
+        vec_sub_ba(&to_camera, &D_L39_0024DE80[owner[0x24C9]], pos);
     else
-        vec_sub_ba(&dir, &D_L39_0024DE80[0], pos);
-    dist = func_0038CEA8(&dir);
-    n = 5;
-    m = 10;
-    sphere = *(vu0_v4 *)(obj + 0x10);
-    count = 50;
-    flag = 1;
-    sphere.w = 0.5f;
-    if (func_L39_005BE900(&sphere, &qd, D_L39_0024A944) > 0) {
-        if (qd < D_L39_0024A938 * D_L39_0024A938) {
-        } else if (qd < D_L39_0024A93C * D_L39_0024A93C) {
-            n = 2;
-            m = 5;
-            count = 25;
-        } else if (qd < D_L39_0024A940 * D_L39_0024A940) {
-            n = 0;
-            m = 5;
-            count = 10;
+        vec_sub_ba(&to_camera, &D_L39_0024DE80[0], pos);
+    camera_distance = func_0038CEA8(&to_camera);
+    debris_count = 5;
+    fireball_count = 10;
+    bounds = *(vu0_v4 *)(moby + 0x10);
+    spark_count = 50;
+    visible = 1;
+    bounds.w = 0.5f;
+    if (func_L39_005BE900(&bounds, &view_distance, D_L39_0024A944) > 0) {
+        if (view_distance < D_L39_0024A938 * D_L39_0024A938) {
+        } else if (view_distance < D_L39_0024A93C * D_L39_0024A93C) {
+            debris_count = 2;
+            fireball_count = 5;
+            spark_count = 25;
+        } else if (view_distance < D_L39_0024A940 * D_L39_0024A940) {
+            debris_count = 0;
+            fireball_count = 5;
+            spark_count = 10;
         } else {
-            n = 0;
-            m = 3;
-            count = 0;
+            debris_count = 0;
+            fireball_count = 3;
+            spark_count = 0;
         }
     } else {
-        count = 0;
-        n = 0;
-        flag = 0;
-        m = 0;
+        spark_count = 0;
+        debris_count = 0;
+        visible = 0;
+        fireball_count = 0;
     }
 
-    if (n != 0) {
+    if (debris_count != 0) {
         *(u128_t *)&v = 0;
         v.x = func_L39_005B4410(-1.0f, 1.0f);
         v.y = func_L39_005B4410(-1.0f, 1.0f);
         v.z = func_L39_005B4410(-1.0f, 1.0f);
         sum = v;
-        dir.z += dist * 0.5f;
-        func_0038CF68(&sum, &sum, dist / 5.0f * 0.0200000014f);
-        func_0038CF68(&dir, &dir, (dist + dist) * 0.0200000014f);
-        vec_add_ab(&sum, &sum, &dir);
+        to_camera.z += camera_distance * 0.5f;
+        func_0038CF68(&sum, &sum, camera_distance / 5.0f * 0.0200000014f);
+        func_0038CF68(&to_camera, &to_camera, (camera_distance + camera_distance) * 0.0200000014f);
+        vec_add_ab(&sum, &sum, &to_camera);
         func_L01_0040E6B8(&sum, &sum, 0.2000000179f);
-        func_0038D000(&sum, &sum, obj + 0xC0);
+        func_0038D000(&sum, &sum, moby + 0xC0);
         func_L01_002FB660(pos, &sum, func_L39_005B43C8(50, 75), 0, 0, 0);
-        n--;
-        for (i = 0; i < n; i++) {
+        debris_count--;
+        for (i = 0; i < debris_count; i++) {
             a = func_L39_005B4410(0.43633232f, 0.7853982f);
             b = func_L39_005B44C8();
             s = func_L39_005B4410(13.0f, 20.0f);
             func_00382760(&v, s * 0.0200000014f, b, a);
-            func_0038D000(&v, &v, obj + 0xC0);
+            func_0038D000(&v, &v, moby + 0xC0);
             func_L01_002FB660(pos, &v, func_L39_005B43C8(50, 75), 1, 0, 0);
         }
     }
 
     qzero(&sum);
-    while (m != 0) {
-        m--;
+    while (fireball_count != 0) {
+        fireball_count--;
         s = func_L39_005B4410(8.0f, 10.0f) * 0.0200000014f;
         *(S_0051FD90_C *)c1 = D_L39_0024A948;
         *(S_0051FD90_C *)c2 = D_L39_0024A960;
@@ -138,21 +140,21 @@ void func_L39_0051FD90(u8 *obj, u8 *pos)
         func_L39_005C6E90(pos, &sum, *x, *y, k, func_L39_005B43C8(42, 58), 0, 0, 600000.0f, s * 1.5f);
     }
 
-    e = &D_L39_0046F5E0;
-    e->y = 40.0f;
-    e->z = 40.0f;
-    e->x = 40.0f;
-    if (flag != 0)
-        func_L01_003006C0((u8 *)e, pos, 0, 0);
+    light = &D_L39_0046F5E0;
+    light->y = 40.0f;
+    light->z = 40.0f;
+    light->x = 40.0f;
+    if (visible != 0)
+        func_L01_003006C0((u8 *)light, pos, 0, 0);
 
-    for (m = 0; m < count; m++) {
+    for (fireball_count = 0; fireball_count < spark_count; fireball_count++) {
         a = func_L39_005B4410(0.13962634f, 0.61086523f);
         b = func_L39_005B44C8();
         s = func_L39_005B4410(16.0f, 30.0f);
         func_00382760(&v, s * 0.0200000014f, b, a);
         u = func_L01_00448D88(0x4F007FFF, 0);
         w = func_L01_00448D88(0x1F00007F, 0);
-        func_0038D000(&v, &v, obj + 0xC0);
+        func_0038D000(&v, &v, moby + 0xC0);
         func_L39_005C7B40(pos, &v, u, w, func_L39_005B43C8(50, 100) - 10, 1, -1, -1, 0, 40000.0f);
     }
 }

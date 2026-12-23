@@ -510,22 +510,24 @@ extern s32 func_00124920(void);
 extern s32 func_00124970(void);
 extern void func_0011F848(void *, void *);
 
+/* Picks the newer of the two 0x80-byte blocks in this port and slot's pad area, by frame
+   counter. Copies it to out if out is not null and returns its address in the pad area. */
 Pd_12F2A0 *func_0012F2A0(s32 port, s32 slot, Pd_12F2A0 *out)
 {
-    s32 r;
-    Pd_12F2A0 *pd;
-    s32 i;
+    s32 interrupts_were_on;
+    Pd_12F2A0 *area;
+    s32 newest;
 
-    r = func_00124920();
-    pd = D_15BB90[port][slot].area;
-    func_0011F848(pd, (u8 *)pd + 0xFF);
-    i = pd[0].frame < pd[1].frame;
+    interrupts_were_on = func_00124920();
+    area = D_15BB90[port][slot].area;
+    func_0011F848(area, (u8 *)area + 0xFF);
+    newest = area[0].frame < area[1].frame;
     if (out != 0) {
-        *out = pd[i];
+        *out = area[newest];
     }
-    if (r == 1) {
+    if (interrupts_were_on == 1) {
         func_00124970();
     }
-    return &pd[i];
+    return &area[newest];
 }
 /* localdecomp:end func_0012F2A0 */

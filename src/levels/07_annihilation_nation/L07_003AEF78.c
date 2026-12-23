@@ -9,16 +9,18 @@ extern f32 func_0038DB00(f32, f32);
 extern s32 func_L01_0045A7A8(void *, f32 *, f32);
 extern void func_L07_00333DB8(s32, void *, s32, s32, f32);
 
-void func_L07_003AEF78(O_003AEF78 *a0, f32 *a1) {
-    S_003AEF78 *s = a0->s68;
-    f32 f = func_0038DB00(s->f250, s->f254);
-    s32 g;
-    s32 b;
-    func_L01_0045A7A8(a0, a1, f * 0.4f);
-    g = D_L07_001DEF40[0] & 0xF;
-    b = ((s32)a0 >> 8) & 0xF;
-    if (g == b) {
-        func_L07_00333DB8(s->f240, a0, 0, 0, 8.0f);
+/* Movement step used while charging: weaves towards the point and, one frame in 16, updates the
+   spacing data against the other group members. */
+void func_L07_003AEF78(O_003AEF78 *moby, f32 *point) {
+    S_003AEF78 *pvars = moby->s68;
+    f32 angle_error = func_0038DB00(pvars->f250, pvars->f254);
+    s32 frame_slot;
+    s32 moby_slot;
+    func_L01_0045A7A8(moby, point, angle_error * 0.4f);
+    frame_slot = D_L07_001DEF40[0] & 0xF;
+    moby_slot = ((s32)moby >> 8) & 0xF;
+    if (frame_slot == moby_slot) {
+        func_L07_00333DB8(pvars->f240, moby, 0, 0, 8.0f);
     }
 }
 /* localdecomp:end func_L07_003AEF78 */
@@ -30,17 +32,19 @@ extern f32 func_0038DAB8(f32, f32);
 extern f32 func_0038D0B0(f32);
 extern void func_L07_003AF0B0(void *, void *, f32);
 
-void func_L07_003AF010(u8 *self, Quad_003AF010 *in, void (*fn)(void *, void *)) {
-    u8 *s = *(u8 **)(self + 0x68);
-    Quad_003AF010 tmp;
+/* Moves the hovering enemy for a frame with the given movement function, keeping a sine bob of
+   0.2 units on its height and tilting it with its velocity. */
+void func_L07_003AF010(u8 *moby, Quad_003AF010 *goal, void (*move)(void *, void *)) {
+    u8 *pvars = *(u8 **)(moby + 0x68);
+    Quad_003AF010 goal_copy;
 
-    *(f32 *)(self + 0x18) = *(f32 *)(self + 0x18) - *(f32 *)(s + 0x27C);
-    tmp = *in;
-    fn(self, &tmp);
-    *(f32 *)(s + 0x278) = func_0038DAB8(*(f32 *)(s + 0x278), 0.12566371f);
-    *(f32 *)(s + 0x27C) = func_0038D0B0(*(f32 *)(s + 0x278)) * 0.2f;
-    *(f32 *)(self + 0x18) = *(f32 *)(self + 0x18) + *(f32 *)(s + 0x27C);
-    func_L07_003AF0B0(self, s + 0xD0, *(f32 *)(s + 0xE4));
+    *(f32 *)(moby + 0x18) = *(f32 *)(moby + 0x18) - *(f32 *)(pvars + 0x27C);
+    goal_copy = *goal;
+    move(moby, &goal_copy);
+    *(f32 *)(pvars + 0x278) = func_0038DAB8(*(f32 *)(pvars + 0x278), 0.12566371f);
+    *(f32 *)(pvars + 0x27C) = func_0038D0B0(*(f32 *)(pvars + 0x278)) * 0.2f;
+    *(f32 *)(moby + 0x18) = *(f32 *)(moby + 0x18) + *(f32 *)(pvars + 0x27C);
+    func_L07_003AF0B0(moby, pvars + 0xD0, *(f32 *)(pvars + 0xE4));
 }
 /* localdecomp:end func_L07_003AF010 */
 
@@ -53,36 +57,38 @@ typedef struct {
 
 extern f32 func_0038CE68(void *, void *);
 
-void func_L07_003AF0B0(void *a0, void *a1, f32 d) {
-    S_003AF0B0 *s = (S_003AF0B0 *)a0;
-    u8 *p = (u8 *)a0;
-    f32 t = d * 6.0f * 0.03f;
-    f32 b;
+/* Eases the moby's roll and pitch (+0xF0, +0xF4) towards angles of up to 20 degrees set by its
+   velocity across its side and forward axes; the turn speed adds extra roll. */
+void func_L07_003AF0B0(void *moby, void *velocity, f32 turn_speed) {
+    S_003AF0B0 *rotation = (S_003AF0B0 *)moby;
+    u8 *moby_bytes = (u8 *)moby;
+    f32 turn_roll = turn_speed * 6.0f * 0.03f;
+    f32 goal_angle;
 
-    s->f0F0 = s->f0F0 - t;
-    if (func_0038CE68(a1, p + 0xD0) / 0.6f < 1.0f) {
-        b = func_0038CE68(a1, p + 0xD0) / 0.6f * -0.34906584f;
+    rotation->f0F0 = rotation->f0F0 - turn_roll;
+    if (func_0038CE68(velocity, moby_bytes + 0xD0) / 0.6f < 1.0f) {
+        goal_angle = func_0038CE68(velocity, moby_bytes + 0xD0) / 0.6f * -0.34906584f;
     } else {
-        b = -0.34906584f;
+        goal_angle = -0.34906584f;
     }
-    s->f0F0 = s->f0F0 * 0.97f + b * 0.03f;
-    if (func_0038CE68(a1, p + 0xC0) / 0.6f < 1.0f) {
-        b = func_0038CE68(a1, p + 0xC0) / 0.6f * 0.34906584f;
+    rotation->f0F0 = rotation->f0F0 * 0.97f + goal_angle * 0.03f;
+    if (func_0038CE68(velocity, moby_bytes + 0xC0) / 0.6f < 1.0f) {
+        goal_angle = func_0038CE68(velocity, moby_bytes + 0xC0) / 0.6f * 0.34906584f;
     } else {
-        b = 0.34906584f;
+        goal_angle = 0.34906584f;
     }
-    s->f0F4 = s->f0F4 * 0.97f + b * 0.03f;
+    rotation->f0F4 = rotation->f0F4 * 0.97f + goal_angle * 0.03f;
 }
 /* localdecomp:end func_L07_003AF0B0 */
 
 /* localdecomp:start func_L07_003AF240 */
 typedef struct {
     u8 pad[0x240];
-    void *p240;
+    void *controller;
     u8 pad2[0x1C];
-    f32 f260;
-    f32 f264;
-    f32 f268;
+    f32 circle_bearing;
+    f32 circle_radius;
+    f32 circle_height;
 } S_3AF240;
 typedef struct { u8 pad[0x68]; S_3AF240 *s68; } O_3AF240;
 
@@ -90,36 +96,41 @@ extern f32 func_00382538(void);
 extern f32 func_003824E0(f32, f32);
 extern s32 func_L07_00331FF0(u8 *);
 
-void func_L07_003AF240(O_3AF240 *a0) {
-    S_3AF240 *s = a0->s68;
-    s32 t;
+/* Picks a new random place for the hovering enemy to circle to: a bearing, a radius from 15 (up
+   to 24.8 while func_L07_00331FF0 is true of the controller, else 30) and a height from 0.5 to
+   6. */
+void func_L07_003AF240(O_3AF240 *moby) {
+    S_3AF240 *pvars = moby->s68;
+    s32 tighter;
 
-    s->f260 = func_00382538();
-    t = func_L07_00331FF0(s->p240);
-    s->f264 = func_003824E0(15.0f, t ? 24.8f : 30.0f);
-    s->f268 = func_003824E0(0.5f, 6.0f);
+    pvars->circle_bearing = func_00382538();
+    tighter = func_L07_00331FF0(pvars->controller);
+    pvars->circle_radius = func_003824E0(15.0f, tighter ? 24.8f : 30.0f);
+    pvars->circle_height = func_003824E0(0.5f, 6.0f);
 }
 /* localdecomp:end func_L07_003AF240 */
 
 /* localdecomp:start func_L07_003AF2B8 */
 typedef int Q_003AF2B8 __attribute__((mode(TI)));
 typedef struct { f32 x, y, z, w; } __attribute__((aligned(16))) V_003AF2B8;
-s32 func_L07_003AF2B8(u8 *self, u8 index, f32 offset) {
+/* Damages everything in a small ball just above the moby, optionally moved along its forward
+   axis by offset, using the damage byte pvars +0x134 + index. Returns 1 when something is hit. */
+s32 func_L07_003AF2B8(u8 *moby, u8 index, f32 offset) {
     extern void func_0038CF68(void *, void *, f32);
     extern s32 func_L01_00446780(void *, void *, s32, s32, s32, s32, f32, f32, f32);
-    V_003AF2B8 pos, delta;
-    u8 *state = *(u8 **)(self + 0x68);
-    *(Q_003AF2B8 *)&pos = *(Q_003AF2B8 *)(self + 0x10);
-    pos.z += 0.15f;
+    V_003AF2B8 center, forward;
+    u8 *pvars = *(u8 **)(moby + 0x68);
+    *(Q_003AF2B8 *)&center = *(Q_003AF2B8 *)(moby + 0x10);
+    center.z += 0.15f;
     if (offset != 0.0f) {
-        func_0038CF68(&delta, self + 0xC0, offset);
+        func_0038CF68(&forward, moby + 0xC0, offset);
         __asm__("lqc2 $vf1, %1
 	lqc2 $vf2, %2
 	vadd.xyz $vf1, $vf1, $vf2
 	sqc2 $vf1, %0"
-            : "=m"(pos) : "m"(pos), "m"(delta) : "vf1", "vf2");
+            : "=m"(center) : "m"(center), "m"(forward) : "vf1", "vf2");
     }
-    return func_L01_00446780(self, &pos, state[0x14F] ? 0x10001 : 1, 0, 1, 0,
-                             0.9f, (f32)*(state + index + 0x134), 1.0f) != 0;
+    return func_L01_00446780(moby, &center, pvars[0x14F] ? 0x10001 : 1, 0, 1, 0,
+                             0.9f, (f32)*(pvars + index + 0x134), 1.0f) != 0;
 }
 /* localdecomp:end func_L07_003AF2B8 */

@@ -448,49 +448,52 @@ FLO_type func_00128F28 (FLO_type arg_a, FLO_type arg_b)
 /* localdecomp:end func_00128F28 */
 
 /* localdecomp:start func_00128F90 */
+/* Multiplies two unpacked floating-point numbers. NaN, infinity and zero operands return one of
+   the operands with the product's sign (infinity times zero returns the NaN value); otherwise
+   the rounded product is built in result and returned. */
 static INLINE fp_number_type *
-_fpmul_parts ( fp_number_type *  a,
-	       fp_number_type *  b,
-	       fp_number_type * tmp)
+_fpmul_parts ( fp_number_type *  lhs,
+	       fp_number_type *  rhs,
+	       fp_number_type * result)
 {
   fractype low = 0;
   fractype high = 0;
 
-  if (isnan (a))
+  if (isnan (lhs))
     {
-      a->sign = a->sign != b->sign;
-      return a;
+      lhs->sign = lhs->sign != rhs->sign;
+      return lhs;
     }
-  if (isnan (b))
+  if (isnan (rhs))
     {
-      b->sign = a->sign != b->sign;
-      return b;
+      rhs->sign = lhs->sign != rhs->sign;
+      return rhs;
     }
-  if (isinf (a))
+  if (isinf (lhs))
     {
-      if (iszero (b))
+      if (iszero (rhs))
 	return nan ();
-      a->sign = a->sign != b->sign;
-      return a;
+      lhs->sign = lhs->sign != rhs->sign;
+      return lhs;
     }
-  if (isinf (b))
+  if (isinf (rhs))
     {
-      if (iszero (a))
+      if (iszero (lhs))
 	{
 	  return nan ();
 	}
-      b->sign = a->sign != b->sign;
-      return b;
+      rhs->sign = lhs->sign != rhs->sign;
+      return rhs;
     }
-  if (iszero (a))
+  if (iszero (lhs))
     {
-      a->sign = a->sign != b->sign;
-      return a;
+      lhs->sign = lhs->sign != rhs->sign;
+      return lhs;
     }
-  if (iszero (b))
+  if (iszero (rhs))
     {
-      b->sign = a->sign != b->sign;
-      return b;
+      rhs->sign = lhs->sign != rhs->sign;
+      return rhs;
     }
 
   /* Calculate the mantissa by multiplying both 64bit numbers to get a
@@ -498,8 +501,8 @@ _fpmul_parts ( fp_number_type *  a,
   {
 #if defined(NO_DI_MODE)
     {
-      fractype x = a->fraction.ll;
-      fractype ylow = b->fraction.ll;
+      fractype x = lhs->fraction.ll;
+      fractype ylow = rhs->fraction.ll;
       fractype yhigh = 0;
       int bit;
 
@@ -527,7 +530,7 @@ _fpmul_parts ( fp_number_type *  a,
       /* Multiplying two 32 bit numbers to get a 64 bit number  on 
         a machine with DI, so we're safe */
 
-      DItype answer = (DItype)(a->fraction.ll) * (DItype)(b->fraction.ll);
+      DItype answer = (DItype)(lhs->fraction.ll) * (DItype)(rhs->fraction.ll);
       
       high = answer >> 32;
       low = answer;
@@ -535,40 +538,40 @@ _fpmul_parts ( fp_number_type *  a,
 #else
     /* Doing a 64*64 to 128 */
     {
-      UDItype nl = a->fraction.ll & 0xffffffff;
-      UDItype nh = a->fraction.ll >> 32;
-      UDItype ml = b->fraction.ll & 0xffffffff;
-      UDItype mh = b->fraction.ll >>32;
-      UDItype pp_ll = ml * nl;
-      UDItype pp_hl = mh * nl;
-      UDItype pp_lh = ml * nh;
-      UDItype pp_hh = mh * nh;
-      UDItype res2 = 0;
-      UDItype res0 = 0;
-      UDItype ps_hh__ = pp_hl + pp_lh;
-      if (ps_hh__ < pp_hl)
-	res2 += 0x100000000LL;
-      pp_hl = (ps_hh__ << 32) & 0xffffffff00000000LL;
-      res0 = pp_ll + pp_hl;
-      if (res0 < pp_ll)
-	res2++;
-      res2 += ((ps_hh__ >> 32) & 0xffffffffL) + pp_hh;
-      high = res2;
-      low = res0;
+      UDItype lhs_low = lhs->fraction.ll & 0xffffffff;
+      UDItype lhs_high = lhs->fraction.ll >> 32;
+      UDItype rhs_low = rhs->fraction.ll & 0xffffffff;
+      UDItype rhs_high = rhs->fraction.ll >>32;
+      UDItype pp_ll = rhs_low * lhs_low;
+      UDItype pp_hl = rhs_high * lhs_low;
+      UDItype pp_lh = rhs_low * lhs_high;
+      UDItype pp_hh = rhs_high * lhs_high;
+      UDItype product_high = 0;
+      UDItype product_low = 0;
+      UDItype cross_sum = pp_hl + pp_lh;
+      if (cross_sum < pp_hl)
+	product_high += 0x100000000LL;
+      pp_hl = (cross_sum << 32) & 0xffffffff00000000LL;
+      product_low = pp_ll + pp_hl;
+      if (product_low < pp_ll)
+	product_high++;
+      product_high += ((cross_sum >> 32) & 0xffffffffL) + pp_hh;
+      high = product_high;
+      low = product_low;
     }
 #endif
   }
 
-  tmp->normal_exp = a->normal_exp + b->normal_exp;
-  tmp->sign = a->sign != b->sign;
+  result->normal_exp = lhs->normal_exp + rhs->normal_exp;
+  result->sign = lhs->sign != rhs->sign;
 #ifdef FLOAT
-  tmp->normal_exp += 2;		/* ??????????????? */
+  result->normal_exp += 2;		/* ??????????????? */
 #else
-  tmp->normal_exp += 4;		/* ??????????????? */
+  result->normal_exp += 4;		/* ??????????????? */
 #endif
   while (high >= IMPLICIT_2)
     {
-      tmp->normal_exp++;
+      result->normal_exp++;
       if (high & 1)
 	{
 	  low >>= 1;
@@ -578,7 +581,7 @@ _fpmul_parts ( fp_number_type *  a,
     }
   while (high < IMPLICIT_1)
     {
-      tmp->normal_exp--;
+      result->normal_exp--;
 
       high <<= 1;
       if (low & FRACHIGH)
@@ -613,9 +616,9 @@ _fpmul_parts ( fp_number_type *  a,
 	  high += GARDROUND + 1;
 	}
     }
-  tmp->fraction.ll = high;
-  tmp->class = CLASS_NUMBER;
-  return tmp;
+  result->fraction.ll = high;
+  result->class = CLASS_NUMBER;
+  return result;
 }
 
 /* multiply (dpmul) */
@@ -636,43 +639,46 @@ FLO_type func_00128F90 (FLO_type arg_a, FLO_type arg_b)
 /* localdecomp:end func_00128F90 */
 
 /* localdecomp:start func_00129238 */
+/* Divides one unpacked floating-point number by another. The quotient is written over the
+   dividend, which is normally what is returned; a NaN divisor is returned as is, and zero by
+   zero or infinity by infinity gives the NaN value. */
 static INLINE fp_number_type *
-_fpdiv_parts (fp_number_type * a,
-	      fp_number_type * b)
+_fpdiv_parts (fp_number_type * dividend,
+	      fp_number_type * divisor)
 {
   fractype bit;
   fractype numerator;
   fractype denominator;
   fractype quotient;
 
-  if (isnan (a))
+  if (isnan (dividend))
     {
-      return a;
+      return dividend;
     }
-  if (isnan (b))
+  if (isnan (divisor))
     {
-      return b;
+      return divisor;
     }
 
-  a->sign = a->sign ^ b->sign;
+  dividend->sign = dividend->sign ^ divisor->sign;
 
-  if (isinf (a) || iszero (a))
+  if (isinf (dividend) || iszero (dividend))
     {
-      if (a->class == b->class)
+      if (dividend->class == divisor->class)
 	return nan ();
-      return a;
+      return dividend;
     }
 
-  if (isinf (b))
+  if (isinf (divisor))
     {
-      a->fraction.ll = 0;
-      a->normal_exp = 0;
-      return a;
+      dividend->fraction.ll = 0;
+      dividend->normal_exp = 0;
+      return dividend;
     }
-  if (iszero (b))
+  if (iszero (divisor))
     {
-      a->class = CLASS_INFINITY;
-      return a;
+      dividend->class = CLASS_INFINITY;
+      return dividend;
     }
 
   /* Calculate the mantissa by multiplying both 64bit numbers to get a
@@ -682,15 +688,15 @@ _fpdiv_parts (fp_number_type * a,
        ( numerator / denominator) * 2^(numerator exponent -  denominator exponent)
      */
 
-    a->normal_exp = a->normal_exp - b->normal_exp;
-    numerator = a->fraction.ll;
-    denominator = b->fraction.ll;
+    dividend->normal_exp = dividend->normal_exp - divisor->normal_exp;
+    numerator = dividend->fraction.ll;
+    denominator = divisor->fraction.ll;
 
     if (numerator < denominator)
       {
 	/* Fraction will be less than 1.0 */
 	numerator *= 2;
-	a->normal_exp--;
+	dividend->normal_exp--;
       }
     bit = IMPLICIT_1;
     quotient = 0;
@@ -720,8 +726,8 @@ _fpdiv_parts (fp_number_type * a,
 	  }
       }
 
-    a->fraction.ll = quotient;
-    return (a);
+    dividend->fraction.ll = quotient;
+    return (dividend);
   }
 }
 

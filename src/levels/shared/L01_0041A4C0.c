@@ -11,6 +11,7 @@ typedef struct {
 /* localdecomp:start func_L01_0041A4C0 */
 extern s32 D_L01_001D6674;
 
+/* Returns whether D_L01_001D6674 is nonzero. */
 s32 func_L01_0041A4C0(void) {
     return D_L01_001D6674 != 0;
 }
@@ -21,6 +22,7 @@ LINKER_REMNANT("asm/levels", func_L01_0041A4D0);
 /* localdecomp:start func_L01_0041A4F0 */
 extern u8 D_00142692[];
 
+/* Returns whether challenge mode is active. */
 s32 func_L01_0041A4F0(void) {
     return D_00142692[0] != 0;
 }
@@ -31,6 +33,7 @@ LINKER_REMNANT("asm/levels", func_L01_0041A500);
 /* localdecomp:start func_L01_0041A508 */
 extern u8 D_L01_001D551C;
 
+/* Clears the byte D_L01_001D551C. */
 void func_L01_0041A508(void) {
     D_L01_001D551C = 0;
 }
@@ -39,14 +42,17 @@ void func_L01_0041A508(void) {
 LINKER_REMNANT("asm/levels", func_L01_0041A510);
 
 /* localdecomp:start func_L01_0041A518 */
-s32 func_L01_0041A518(s32 a0) {
-    return (u32)(a0 - 30) < 7;
+/* Returns whether a level number is one of the Vid-Comic levels, 30 to 36. */
+s32 func_L01_0041A518(s32 level) {
+    return (u32)(level - 30) < 7;
 }
 /* localdecomp:end func_L01_0041A518 */
 
 /* localdecomp:start func_L01_0041A528 */
 extern S_0041A528 D_L01_002E5F30_0041A528;
 
+/* Dismisses the current help message: sends an opening or open one into its closing state at the
+   matching point, and drops a queued request when none is up. */
 void func_L01_0041A528(void) {
     switch (D_L01_002E5F30_0041A528.f0) {
     case 0:
@@ -108,24 +114,26 @@ extern s32 D_L01_001D6694;
 extern s32 D_L01_001DFB40;
 extern void func_L01_0041BD48(s32);
 
-s32 func_L01_0041A5B0(s32 id, s32 idx) {
-    S_00417F60 *s = &D_L01_002E5F30;
-    P_00417F60 *p;
+/* Asks for a help message from the help table, recorded under the given help slot, unless one is
+   already up or blocked. Returns whether the request was taken. */
+s32 func_L01_0041A5B0(s32 text, s32 slot) {
+    S_00417F60 *help = &D_L01_002E5F30;
+    P_00417F60 *stream;
 
-    if (s->f0 != 0) {
+    if (help->f0 != 0) {
         return 0;
     }
-    if (s->f24 == -1) {
-        p = &D_001CCFD0;
-        if (p->f6C == 0 && p->f24 == s->f24 && p->f94 == 0) {
-            if (D_001A7E18[idx].h0 == 0xFFFF || D_L01_001D6694 == 6 || D_L01_001DFB40 < 6) {
+    if (help->f24 == -1) {
+        stream = &D_001CCFD0;
+        if (stream->f6C == 0 && stream->f24 == help->f24 && stream->f94 == 0) {
+            if (D_001A7E18[slot].h0 == 0xFFFF || D_L01_001D6694 == 6 || D_L01_001DFB40 < 6) {
                 return 0;
             }
-            s->f28 = idx;
-            s->f24 = id;
-            s->f40 = 0;
-            s->f44 = 0;
-            func_L01_0041BD48(id);
+            help->f28 = slot;
+            help->f24 = text;
+            help->f40 = 0;
+            help->f44 = 0;
+            func_L01_0041BD48(text);
             return 1;
         }
     }
@@ -141,6 +149,8 @@ extern u8 D_00163F08[];
 extern u8 D_00164548[];
 extern u8 D_00164B88[];
 
+/* Returns one of five word tables chosen by the setting byte D_00143A07 (probably the language);
+   the help code treats a zero entry as a message with no voice line. */
 u32 *func_L01_0041A678(void)
 {
     switch (D_00143A07[0]) {
@@ -167,24 +177,26 @@ extern u8 *D_L01_001DFCC0;
 extern u8 D_L01_001CCFD0[];
 __asm__(".extern D_L01_001DFCC0, 4");
 
+/* Resets the help system if a message is active: stops its voice line if it is the one
+   streaming, then clears the state. */
 void func_L01_0041A6E0(void) {
-    S_0041A528 *s = &D_L01_002E5F30_0041A6E0;
-    u32 *tab;
-    s32 idx;
-    u8 *c;
+    S_0041A528 *help = &D_L01_002E5F30_0041A6E0;
+    u32 *voices;
+    s32 voice;
+    u8 *stream;
 
     if (D_L01_002E5F30_0041A6E0.f0 != 0) {
-        tab = func_L01_0041A678();
-        if (s->f20 != -1) {
-            idx = *(s32 *)(D_L01_001DFCC0 + s->f20 * 16 + 8);
-            if (idx != -1 && tab[idx] != 0) {
-                c = D_L01_001CCFD0;
-                if (idx == *(s16 *)(c + 0x98) - 0x1B58 || idx == *(s16 *)(c + 0x70) - 0x1B58) {
-                    if ((u16)(*(u16 *)(c + 0x76) - 6) >= 2) {
-                        *(s16 *)(c + 0x76) = 5;
+        voices = func_L01_0041A678();
+        if (help->f20 != -1) {
+            voice = *(s32 *)(D_L01_001DFCC0 + help->f20 * 16 + 8);
+            if (voice != -1 && voices[voice] != 0) {
+                stream = D_L01_001CCFD0;
+                if (voice == *(s16 *)(stream + 0x98) - 0x1B58 || voice == *(s16 *)(stream + 0x70) - 0x1B58) {
+                    if ((u16)(*(u16 *)(stream + 0x76) - 6) >= 2) {
+                        *(s16 *)(stream + 0x76) = 5;
                     }
-                    if ((u16)(*(u16 *)(c + 0x9E) - 6) >= 2) {
-                        *(s16 *)(c + 0x9E) = 5;
+                    if ((u16)(*(u16 *)(stream + 0x9E) - 6) >= 2) {
+                        *(s16 *)(stream + 0x9E) = 5;
                     }
                 }
             }
@@ -198,6 +210,7 @@ void func_L01_0041A6E0(void) {
 /* localdecomp:end func_L01_0041A6E0 */
 
 /* localdecomp:start func_L01_0041A7D0 */
+/* Clears the top bit of the flags word in all 356 help slot records. */
 void func_L01_0041A7D0(void) {
     s32 i;
     for (i = 0; i < 0x164; i++) {

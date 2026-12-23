@@ -55,40 +55,42 @@ extern int D_001FC488[];
 extern int D_001D7420_sda;
 extern void func_L39_0059D6B0(unsigned int, int, int, int, int, int);
 
+/* Uploads every image page of HUD texture bank `bank` to video memory and records where each one
+   went. If the bank has no data address yet, it first links bank 0 to base. */
 void func_L39_0059C088(int bank, int base, int immediate)
 {
     struct HudTexCounts *counts;
-    int address;
-    int bank_offset;
+    int gs_address;
+    int bank_bytes;
     int first;
     int end;
     int i;
-    int page;
+    int gs_block;
     int width_log2;
     int height_log2;
     int size;
     if (D_L39_0024BCE0.header.counts->loaded[bank] == 0) {
         func_00392FD0(0, base);
-        address = D_001FC488[0];
+        gs_address = D_001FC488[0];
     } else {
-        address = D_001FC488[0];
+        gs_address = D_001FC488[0];
     }
     counts = D_L39_0024BCE0.header.counts;
-    bank_offset = bank << 2;
+    bank_bytes = bank << 2;
     first = bank == 0 ? 0 : counts->ends[bank - 1];
     i = first;
-    end = *(int *)((unsigned char *)D_L39_0024BCE0.header.counts + bank_offset + 0x34);
+    end = *(int *)((unsigned char *)D_L39_0024BCE0.header.counts + bank_bytes + 0x34);
     do {
         for (; i < end; i++) {
-            page = address >> 8;
+            gs_block = gs_address >> 8;
             width_log2 = D_L39_0024BCE0.image_pages[i].width_log2;
             height_log2 = D_L39_0024BCE0.image_pages[i].height_log2;
             size = 1 << (width_log2 + height_log2);
-            func_L39_0059D6B0(D_L39_0024BCE0.image_pages[i].source_address, page, 0x1B, width_log2,
+            func_L39_0059D6B0(D_L39_0024BCE0.image_pages[i].source_address, gs_block, 0x1B, width_log2,
                           height_log2, immediate);
-            address += size * 4;
-            D_L39_0024BCE0.image_pages[i].gs_block_offset = page;
-            D_001D7420_sda = address;
+            gs_address += size * 4;
+            D_L39_0024BCE0.image_pages[i].gs_block_offset = gs_block;
+            D_001D7420_sda = gs_address;
         }
     } while (0);
 }

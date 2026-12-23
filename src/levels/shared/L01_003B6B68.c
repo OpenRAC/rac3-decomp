@@ -93,80 +93,84 @@ extern u8 *D_L01_001E001C_003B6B68;
 extern s32 D_L01_001E0058_003B6B68;
 extern u16 *D_L01_0021DE20[];
 
-static __inline__ u8 *moby_003B6B68(s32 idx) {
-    return D_L01_001E001C_003B6B68 + (idx << 8);
+/* Returns the moby at an index of the level's moby array. */
+static __inline__ u8 *moby_003B6B68(s32 index) {
+    return D_L01_001E001C_003B6B68 + (index << 8);
 }
 
-s32 func_L01_003B6B68(u8 *a0, u8 *a1, f32 f, s32 oclass, s32 count, s32 flag) {
-    S_003B6B68 *s = (S_003B6B68 *)a1;
-    Fn_003B6B68 *t;
-    f32 v1;
-    s32 color;
+/* Spawns up to count mobys of class oclass at free spawn points, grouping them and running a
+   first update; first_set_share applies to the first spawn point set and with_effect adds the
+   spawn effect. Returns the last group index (255 for none). */
+s32 func_L01_003B6B68(u8 *self, u8 *pvars, f32 first_set_share, s32 oclass, s32 count, s32 with_effect) {
+    S_003B6B68 *spawner = (S_003B6B68 *)pvars;
+    Fn_003B6B68 *iface;
+    f32 clearance;
+    s32 group;
     s32 i;
-    s32 idx;
-    s32 k;
-    u8 *obj;
-    M_003B6B68 *r;
+    s32 set_index;
+    s32 slot;
+    u8 *point;
+    M_003B6B68 *moby;
 
-    t = func_L01_00326D78(oclass);
-    if (t[1] != 0) {
-        v1 = ((f32 (*)(void))t[1])();
+    iface = func_L01_00326D78(oclass);
+    if (iface[1] != 0) {
+        clearance = ((f32 (*)(void))iface[1])();
     } else {
-        v1 = 0.0f;
+        clearance = 0.0f;
     }
-    color = 0xFF;
-    if (s->w28 != 0 && s->w2C != 0) {
-        color = s->w68;
+    group = 0xFF;
+    if (spawner->w28 != 0 && spawner->w2C != 0) {
+        group = spawner->w68;
     }
     for (i = 0; i < count; i++) {
-        obj = func_L01_003B64F0(a1, f, v1, &idx);
-        if (obj == 0) {
-            s->w24 = 1;
+        point = func_L01_003B64F0(pvars, first_set_share, clearance, &set_index);
+        if (point == 0) {
+            spawner->w24 = 1;
             break;
         }
-        if (idx < 0) {
-            k = s->w124;
+        if (set_index < 0) {
+            slot = spawner->w124;
         } else {
-            k = s->wF0[idx];
+            slot = spawner->wF0[set_index];
         }
-        r = (M_003B6B68 *)func_L01_003B6AB0(a0, (s32 *)a1, (s32)obj, oclass, t);
-        if (r == 0) {
+        moby = (M_003B6B68 *)func_L01_003B6AB0(self, (s32 *)pvars, (s32)point, oclass, iface);
+        if (moby == 0) {
             break;
         }
-        if ((s->w28 != 0 && count >= 2) || k >= 0) {
-            color = func_L01_003B69E0((s32)a0, (s32)a1, (s32)r, color, k);
+        if ((spawner->w28 != 0 && count >= 2) || slot >= 0) {
+            group = func_L01_003B69E0((s32)self, (s32)pvars, (s32)moby, group, slot);
         }
-        if (color == 0xFF) {
-            func_L01_003B69A0_003B6B68(a0, a1, r);
+        if (group == 0xFF) {
+            func_L01_003B69A0_003B6B68(self, pvars, moby);
         }
-        if (flag != 0) {
-            ((void (*)(void *, u8 *, u8 *, s32, s32))func_L01_003B6A80)(a0, a1, (u8 *)r, 0, 0);
+        if (with_effect != 0) {
+            ((void (*)(void *, u8 *, u8 *, s32, s32))func_L01_003B6A80)(self, pvars, (u8 *)moby, 0, 0);
         }
     }
-    if (color != 0xFF) {
+    if (group != 0xFF) {
         if (func_003C4B40(oclass) != 0) {
-            u16 *q;
-            for (q = D_L01_0021DE20[color]; (color & 0xFF) != 0xFF && color <= D_L01_001E0058_003B6B68 && q != 0 && ((s16)q[-1] >= 0 || q == D_L01_0021DE20[color]); q++) {
-                r = (M_003B6B68 *)moby_003B6B68(*q & 0x7FFF);
-                if (r == 0) break;
-                r->h34 &= ~0x41;
-                r->h34 |= r->w24->h44 & 0x1000;
-                r->w98 = r->w24->w10;
-                func_003C7C38_003B6B68(r);
+            u16 *entry;
+            for (entry = D_L01_0021DE20[group]; (group & 0xFF) != 0xFF && group <= D_L01_001E0058_003B6B68 && entry != 0 && ((s16)entry[-1] >= 0 || entry == D_L01_0021DE20[group]); entry++) {
+                moby = (M_003B6B68 *)moby_003B6B68(*entry & 0x7FFF);
+                if (moby == 0) break;
+                moby->h34 &= ~0x41;
+                moby->h34 |= moby->w24->h44 & 0x1000;
+                moby->w98 = moby->w24->w10;
+                func_003C7C38_003B6B68(moby);
             }
         }
         {
-            u16 *q;
-            for (q = D_L01_0021DE20[color]; (color & 0xFF) != 0xFF && color <= D_L01_001E0058_003B6B68 && q != 0 && ((s16)q[-1] >= 0 || q == D_L01_0021DE20[color]); q++) {
-                r = (M_003B6B68 *)moby_003B6B68(*q & 0x7FFF);
-                if (r == 0) break;
-                if (r->b20 == 0) {
-                    func_L01_003B69A0_003B6B68(a0, a1, r);
+            u16 *entry;
+            for (entry = D_L01_0021DE20[group]; (group & 0xFF) != 0xFF && group <= D_L01_001E0058_003B6B68 && entry != 0 && ((s16)entry[-1] >= 0 || entry == D_L01_0021DE20[group]); entry++) {
+                moby = (M_003B6B68 *)moby_003B6B68(*entry & 0x7FFF);
+                if (moby == 0) break;
+                if (moby->b20 == 0) {
+                    func_L01_003B69A0_003B6B68(self, pvars, moby);
                 }
             }
         }
     }
-    s->w68 = color;
-    return color;
+    spawner->w68 = group;
+    return group;
 }
 /* localdecomp:end func_L01_003B6B68 */

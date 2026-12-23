@@ -7,16 +7,18 @@ extern s32 D_L01_001DE278;
 extern s32 D_L01_001DE298;
 extern s32 D_L01_001DE2A8;
 
-s32 *func_L01_003A0710(s32 a0, s32 a1, s32 *out) {
-    switch (a1) {
+/* Returns the data block for a query id (5, 1 or 2) and stores its size in bytes in out_size;
+   returns 0 for any other id. a0 is unused. */
+s32 *func_L01_003A0710(s32 a0, s32 query, s32 *out_size) {
+    switch (query) {
     case 5:
-        *out = 0xC;
+        *out_size = 0xC;
         return &D_L01_001DE2A8;
     case 1:
-        *out = 0x1C;
+        *out_size = 0x1C;
         return &D_L01_001DE278;
     case 2:
-        *out = 0xC;
+        *out_size = 0xC;
         return &D_L01_001DE298;
     default:
         return 0;

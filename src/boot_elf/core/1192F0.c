@@ -146,7 +146,7 @@ LINKER_REMNANT("asm/boot_elf/remnants", func_001192F0);
 /* localdecomp:start func_001192F8 */
 /* newlib's _localeconv_r (locale.c): the C locale's struct lconv, for any reent */
 extern u8 D_00150220[];
-void *func_001192F8(void *data) {
+void *func_001192F8(void *reent) {
     return D_00150220;
 }
 /* localdecomp:end func_001192F8 */
@@ -156,6 +156,8 @@ LINKER_REMNANT("asm/boot_elf/remnants", func_00119308);
 /* localdecomp:start func_00119310 */
 extern void *D_0013D770[];
 extern void *func_001192F8(void *);
+/* Returns the locale's numeric and monetary formatting table for the current reentrancy
+   structure. */
 void *func_00119310(void) {
     return func_001192F8(D_0013D770[0]);
 }

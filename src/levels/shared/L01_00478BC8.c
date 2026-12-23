@@ -45,10 +45,13 @@ extern s32 func_L01_00516AA0(s32, s32, s32);
 extern void func_003E6FF0(s32, s32);
 extern void func_L01_004796B8(void);
 
-void func_L01_00478BD0(s32 arg0) {
-    O_478BD0 *p;
-    O_478BD0 *r;
-    void *q;
+/* Start callback of the bolt HUD screen: creates the model, text and sprite elements, places,
+   sizes and colors them, adds them to container 0x10000 in root slot 5 and draws the first
+   values. */
+void func_L01_00478BD0(s32 screen) {
+    O_478BD0 *element;
+    O_478BD0 *sprite;
+    void *manager;
 
     D_L01_001D8058_00478BD0 = 1;
     func_L01_00516468_00478BD0(1);
@@ -86,29 +89,29 @@ void func_L01_00478BD0(s32 arg0) {
     func_L01_00516B90(0x10005, 2, 1);
     func_L01_00516FD8(0x10006, D_L01_001E03A0);
     func_L01_00516B90(0x10006, 2, 1);
-    if (D_L01_001E15E0_00478BD0.f4 != 0) { q = &D_L01_001E15E0_00478BD0; } else { q = func_003E6C08(); }
-    p = (O_478BD0 *)func_003E6378(func_003E6DE8(q), 0x10003);
-    if ((p == 0) || (((s32 (*)(void *, s32))p->f8[4])(p, D_L01_001DC1E0_00478BD0) == 0)) { p = 0; }
-    func_003EDAD0(p, 0x40, 1);
-    p->f20 = 0.00499999989f;
-    p->f24 = 0.00499999989f;
-    if (D_L01_001E15E0_00478BD0.f4 != 0) { q = &D_L01_001E15E0_00478BD0; } else { q = func_003E6C08(); }
-    p = (O_478BD0 *)func_003E6378(func_003E6DE8(q), 0x10005);
-    if ((p == 0) || (((s32 (*)(void *, s32))p->f8[4])(p, D_L01_001DC1E0_00478BD0) == 0)) { p = 0; }
-    func_003EDAD0(p, 0x40, 1);
-    p->f20 = 0.00499999989f;
-    p->f24 = 0.00499999989f;
-    if (D_L01_001E15E0_00478BD0.f4 != 0) { q = &D_L01_001E15E0_00478BD0; } else { q = func_003E6C08(); }
-    p = (O_478BD0 *)func_003E6378(func_003E6DE8(q), 0x10006);
-    if ((p == 0) || (((s32 (*)(void *, s32))p->f8[4])(p, D_L01_001DC1E0_00478BD0) == 0)) { p = 0; }
-    func_003EDAD0(p, 0x40, 1);
-    p->f20 = 0.00499999989f;
-    p->f24 = 0.00499999989f;
+    if (D_L01_001E15E0_00478BD0.f4 != 0) { manager = &D_L01_001E15E0_00478BD0; } else { manager = func_003E6C08(); }
+    element = (O_478BD0 *)func_003E6378(func_003E6DE8(manager), 0x10003);
+    if ((element == 0) || (((s32 (*)(void *, s32))element->f8[4])(element, D_L01_001DC1E0_00478BD0) == 0)) { element = 0; }
+    func_003EDAD0(element, 0x40, 1);
+    element->f20 = 0.00499999989f;
+    element->f24 = 0.00499999989f;
+    if (D_L01_001E15E0_00478BD0.f4 != 0) { manager = &D_L01_001E15E0_00478BD0; } else { manager = func_003E6C08(); }
+    element = (O_478BD0 *)func_003E6378(func_003E6DE8(manager), 0x10005);
+    if ((element == 0) || (((s32 (*)(void *, s32))element->f8[4])(element, D_L01_001DC1E0_00478BD0) == 0)) { element = 0; }
+    func_003EDAD0(element, 0x40, 1);
+    element->f20 = 0.00499999989f;
+    element->f24 = 0.00499999989f;
+    if (D_L01_001E15E0_00478BD0.f4 != 0) { manager = &D_L01_001E15E0_00478BD0; } else { manager = func_003E6C08(); }
+    element = (O_478BD0 *)func_003E6378(func_003E6DE8(manager), 0x10006);
+    if ((element == 0) || (((s32 (*)(void *, s32))element->f8[4])(element, D_L01_001DC1E0_00478BD0) == 0)) { element = 0; }
+    func_003EDAD0(element, 0x40, 1);
+    element->f20 = 0.00499999989f;
+    element->f24 = 0.00499999989f;
     func_L01_00517190(0x10004, 0xED26);
-    if (D_L01_001E15E0_00478BD0.f4 != 0) { q = &D_L01_001E15E0_00478BD0; } else { q = func_003E6C08(); }
-    p = (O_478BD0 *)func_003E6378(func_003E6DE8(q), 0x10004);
-    r = ((p == 0) || (((s32 (*)(void *, s32))p->f8[4])(p, D_L01_001DC1B0_00478BD0) == 0)) ? 0 : p;
-    *(u16 *)((u8 *)r + 0x4A) = 0;
+    if (D_L01_001E15E0_00478BD0.f4 != 0) { manager = &D_L01_001E15E0_00478BD0; } else { manager = func_003E6C08(); }
+    element = (O_478BD0 *)func_003E6378(func_003E6DE8(manager), 0x10004);
+    sprite = ((element == 0) || (((s32 (*)(void *, s32))element->f8[4])(element, D_L01_001DC1B0_00478BD0) == 0)) ? 0 : element;
+    *(u16 *)((u8 *)sprite + 0x4A) = 0;
     func_003E8630(0x10000, 0x10001);
     func_003E8630(0x10000, 0x10002);
     func_003E8630(0x10000, 0x10003);
@@ -119,7 +122,7 @@ void func_L01_00478BD0(s32 arg0) {
     func_003E8630(0x10000, 0x10007);
     func_003E8348(5, 0x10000);
     func_L01_00516AA0(0x10000, 1, 0);
-    func_003E6FF0(arg0, 1);
+    func_003E6FF0(screen, 1);
     func_L01_004796B8();
     func_L01_00516468_00478BD0(0);
 }
@@ -131,6 +134,8 @@ extern u8 D_L01_001D8058;
 extern s32 func_L01_00516AA0(s32, s32, s32);
 extern s32 func_L01_00479578(s32);
 extern s32 func_L01_00516010(s32);
+/* If the bolt HUD is built, hides its container and moves its screen from state 1 to 2. Returns
+   whether it did. */
 s32 func_L01_00479200(void) {
     if (D_L01_001D8058 != 0) {
         func_L01_00516AA0(0x10000, 1, 0);
@@ -144,6 +149,7 @@ s32 func_L01_00479200(void) {
 __asm__(".extern D_L01_001D8058, 1");
 extern u8 D_L01_001D8058;
 extern s32 func_L01_00516AA0(s32, s32, s32);
+/* Hides the bolt HUD if it is built; returns 1 if so, else 0. */
 s32 func_L01_00479248(void) {
     if (D_L01_001D8058 != 0) {
         func_L01_00516AA0(0x10000, 1, 0);
@@ -156,6 +162,7 @@ s32 func_L01_00479248(void) {
 /* localdecomp:start func_L01_00479280 */
 extern s32 func_L01_00479578_00479280(s32);
 extern s32 func_L01_00516050(s32);
+/* Moves the bolt HUD screen from state 2 back to 1. */
 void func_L01_00479280(void) {
     func_L01_00516050(func_L01_00479578_00479280(0));
 }

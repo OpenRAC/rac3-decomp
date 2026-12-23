@@ -11,33 +11,36 @@ typedef struct {
 } S_005D62B8;
 extern void func_0038CF68(void *, void *, f32);
 
-void func_L39_005D62B8(S_005D62B8 *path, s32 *idx, f32 *frac, vu0_v4 *out, f32 t, f32 len) {
-    vu0_v4 s;
-    vu0_v4 r;
+/* Finds the point a distance `distance` along a path whose segments are taken to be
+   `segment_len` long: stores the segment index, the distance into that segment and the point,
+   clamped to the first or last point. */
+void func_L39_005D62B8(S_005D62B8 *path, s32 *segment, f32 *segment_dist, vu0_v4 *out, f32 distance, f32 segment_len) {
+    vu0_v4 tmp;
+    vu0_v4 delta;
     s32 i;
-    s32 n;
+    s32 last;
 
-    i = (s32)(t / len);
-    *idx = i;
-    n = path->count - 1;
-    if (i >= n) {
-        *idx = n;
-        *frac = 0.0f;
-        *out = *(path->pts + *idx);
+    i = (s32)(distance / segment_len);
+    *segment = i;
+    last = path->count - 1;
+    if (i >= last) {
+        *segment = last;
+        *segment_dist = 0.0f;
+        *out = *(path->pts + *segment);
         return;
     }
     if (i < 0) {
-        *idx = 0;
-        *frac = 0.0f;
-        *out = *(path->pts + *idx);
+        *segment = 0;
+        *segment_dist = 0.0f;
+        *out = *(path->pts + *segment);
         return;
     }
-    *frac = t - (f32)i * len;
-    vec_sub_ba(&r, &path->pts[*idx + 1], &path->pts[*idx]);
-    *out = s = r;
-    func_0038CF68(out, out, *frac);
-    vec_add_ab(&r, out, &path->pts[*idx]);
-    *out = s = r;
+    *segment_dist = distance - (f32)i * segment_len;
+    vec_sub_ba(&delta, &path->pts[*segment + 1], &path->pts[*segment]);
+    *out = tmp = delta;
+    func_0038CF68(out, out, *segment_dist);
+    vec_add_ab(&delta, out, &path->pts[*segment]);
+    *out = tmp = delta;
 }
 /* localdecomp:end func_L39_005D62B8 */
 

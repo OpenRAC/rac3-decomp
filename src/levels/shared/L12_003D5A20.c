@@ -24,6 +24,8 @@ typedef int u128_t __attribute__((mode(TI)));
 /* localdecomp:start func_L12_003D5A20 */
 extern int D_L12_001DEFAC;
 extern float D_L12_002BB570[];
+/* Returns the next value from a table of 44 numbers, stepping and wrapping the index; used to
+   scatter the explosion particles. */
 float func_L12_003D5A20(void) {
     D_L12_001DEFAC = (D_L12_001DEFAC + 1) % 44;
     return D_L12_002BB570[D_L12_001DEFAC];

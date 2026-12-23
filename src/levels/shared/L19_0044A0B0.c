@@ -15,40 +15,44 @@ extern int func_L01_00477C80(int, int, int *, int *);
 extern void func_0038CE20(void *, void *, float);
 extern float func_0038CF38(void *, void *);
 
-int func_L19_0044A0C0(void *unused, int *ids, RegionRecord *records, int capacity) {
+/* Builds a route graph from a list of path ids: starting at the first, it collects every path
+   connected to it through shared segments, links neighbors with the edge they share, and gives
+   each a bounding circle. Returns the number of nodes. The first argument is unused. */
+int func_L19_0044A0C0(void *moby, int *ids, RegionRecord *records, int capacity) {
     unsigned char depth[256];
     RegionPoint center;
     unsigned int visited;
-    int pass = 1;
+    int depth_level = 1;
     int count = 0;
-    int changed, edgeA, edgeB;
-    int sourceEdge, targetEdge;
+    int changed, edge_a, edge_b;
+    int source_edge, target_edge;
     RegionGeometry *geometry;
     float distance;
     func_0038CBA0(depth, 0x100);
-    depth[0] = pass;
+    depth[0] = depth_level;
     visited = (unsigned int)depth;
+    /* Breadth-first: each pass adds the paths found at the previous depth, up to 31 levels. */
     { int i, j;
     do {
         changed = 0;
         for (i = 0; i < capacity && count < capacity && ids[i] != -1; i++) {
-            if (*(unsigned char *)(visited + i) == pass) {
+            if (*(unsigned char *)(visited + i) == depth_level) {
                 records[count++].id = ids[i];
                 for (j = 0; j < capacity; j++) {
                     if (i == j || *(unsigned char *)(visited + j))
                         continue;
                     if (ids[j] == -1)
                         break;
-                    if (func_L01_00477C80(ids[i], ids[j], &sourceEdge, &targetEdge)) {
+                    if (func_L01_00477C80(ids[i], ids[j], &source_edge, &target_edge)) {
                         changed = 1;
-                        *(unsigned char *)(visited + j) = pass + 1;
+                        *(unsigned char *)(visited + j) = depth_level + 1;
                     }
                 }
             }
         }
-        pass++;
+        depth_level++;
         if (!changed) break;
-    } while (pass < 0x20);
+    } while (depth_level < 0x20);
     }
     { int i, j;
     for (i = 0; i < count; i++) {
@@ -65,19 +69,19 @@ int func_L19_0044A0C0(void *unused, int *ids, RegionRecord *records, int capacit
     for (i = 0; i < count; i++) {
         for (j = i + 1; j < count; j++) {
             int none = 255;
-            if (func_L01_00477C80(records[i].id, records[j].id, &edgeA, &edgeB)) {
-                ((RegionGeometry *)D_L19_0021D500[records[i].id])->points[edgeA].w = 0;
-                ((RegionGeometry *)D_L19_0021D500[records[j].id])->points[edgeB].w = 0;
+            if (func_L01_00477C80(records[i].id, records[j].id, &edge_a, &edge_b)) {
+                ((RegionGeometry *)D_L19_0021D500[records[i].id])->points[edge_a].w = 0;
+                ((RegionGeometry *)D_L19_0021D500[records[j].id])->points[edge_b].w = 0;
                 for (k = 0; k < 4; k++) {
                     if (records[i].links[k] == none) {
                         records[i].links[k] = j;
-                        records[i].edges[k] = edgeA;
+                        records[i].edges[k] = edge_a;
                         break;
                     }
                 }
                 { int m = 0;
                 int none = 255;
-                unsigned char edge = edgeB;
+                unsigned char edge = edge_b;
                 for (; m < 4; m++) {
                     if (records[j].links[m] == none) {
                         records[j].links[m] = i;
@@ -124,22 +128,25 @@ extern f32 func_0038DAB8(f32, f32);
 extern s32 func_L19_0044A9A0(f32 *, RouteNode_0044A568 *, s32, s32 *);
 extern f32 func_L19_0044A860(char *, char *, f32 *, f32, f32);
 
-s32 func_L19_0044A568(f32 *position, f32 *target, f32 *heading, RouteNode_0044A568 *nodes, s32 count, s32 *sourceNode, s32 *targetNode, f32 override, f32 margin) {
+/* Breadth-first search from the target's node back to the position's node over unblocked
+   neighbors. Returns 0 if there is no route, else 1, and writes to heading the direction to
+   travel, narrowed so it passes through the next portals. */
+s32 func_L19_0044A568(f32 *position, f32 *target, f32 *heading, RouteNode_0044A568 *nodes, s32 count, s32 *source_node, s32 *target_node, f32 angle_offset, f32 margin) {
     u8 visited[256];
-    s32 i, j, found, portal, step, routeDepth;
-    s32 layer;
+    s32 i, j, found, portal, step, route_depth;
+    s32 depth;
     char *path;
     f32 angle;
     *heading = func_0038D160(target[0] - position[0], target[1] - position[1]);
-    if (override != 0.0f)
-        *heading = func_0038DAB8(override, *heading);
-    if (!func_L19_0044A9A0(position, nodes, count, sourceNode))
+    if (angle_offset != 0.0f)
+        *heading = func_0038DAB8(angle_offset, *heading);
+    if (!func_L19_0044A9A0(position, nodes, count, source_node))
         return 0;
-    if (!func_L19_0044A9A0(target, nodes, count, targetNode))
+    if (!func_L19_0044A9A0(target, nodes, count, target_node))
         return 0;
-    if (nodes[*targetNode].flags & 1)
+    if (nodes[*target_node].flags & 1)
         return 0;
-    if (*sourceNode == *targetNode)
+    if (*source_node == *target_node)
         return 1;
     {
         s32 clear;
@@ -148,15 +155,15 @@ s32 func_L19_0044A568(f32 *position, f32 *target, f32 *heading, RouteNode_0044A5
     }
     found = -1;
     portal = -1;
-    visited[*targetNode] = 1;
-    for (layer = 1; layer < 50; layer++) {
+    visited[*target_node] = 1;
+    for (depth = 1; depth < 50; depth++) {
         for (i = 0; i < count; i++) {
-            if (visited[i] == layer) {
+            if (visited[i] == depth) {
                 for (j = 0; j < 4; j++) {
                     u32 neighbor = nodes[i].neighbors[j];
                     if (!(neighbor & 0x80) && !visited[neighbor] && (((u8)nodes[neighbor].flags ^ 1) & 1)) {
-                        visited[neighbor] = layer + 1;
-                        if (neighbor == *sourceNode) {
+                        visited[neighbor] = depth + 1;
+                        if (neighbor == *source_node) {
                             portal = nodes[i].portals[j];
                             found = i;
                         }
@@ -173,10 +180,10 @@ s32 func_L19_0044A568(f32 *position, f32 *target, f32 *heading, RouteNode_0044A5
         return 0;
     path = D_L19_0021D500[nodes[found].path];
     angle = *heading;
-    routeDepth = visited[found];
-    if (routeDepth >= 3) {
+    route_depth = visited[found];
+    if (route_depth >= 3) {
         s32 edge;
-        step = routeDepth - 1;
+        step = route_depth - 1;
         for (edge = 0; edge < 4; edge++) {
             if (visited[nodes[found].neighbors[edge]] == step) {
                 s32 offset = nodes[found].portals[edge] * 16;
@@ -195,32 +202,34 @@ s32 func_L19_0044A568(f32 *position, f32 *target, f32 *heading, RouteNode_0044A5
 extern void func_0038CF68(float *, float *, float);
 extern f32 func_0038DB00(f32, f32);
 
-f32 func_L19_0044A860(char *a0, char *a1, f32 *position, f32 angle, f32 margin)
+/* Clamps a heading to the arc that the edge from edge_start to edge_end, shortened by margin at
+   each end, covers as seen from position. */
+f32 func_L19_0044A860(char *edge_start, char *edge_end, f32 *position, f32 angle, f32 margin)
 {
-    float v0[4] __attribute__((aligned(16)));
-    float v1[4] __attribute__((aligned(16)));
-    float v2[4] __attribute__((aligned(16)));
-    float half;
-    float start;
-    float mid;
-    float f;
+    float inset[4] __attribute__((aligned(16)));
+    float inner_start[4] __attribute__((aligned(16)));
+    float inner_end[4] __attribute__((aligned(16)));
+    float half_width;
+    float start_angle;
+    float mid_angle;
+    float limit;
 
-    vec_sub_ab(v0, a1, a0);
-    func_0038CF68(v0, v0, margin);
-    vec_add_ba(v1, a0, v0);
-    vec_sub_ab(v2, a1, v0);
+    vec_sub_ab(inset, edge_end, edge_start);
+    func_0038CF68(inset, inset, margin);
+    vec_add_ba(inner_start, edge_start, inset);
+    vec_sub_ab(inner_end, edge_end, inset);
 
-    start = func_0038D160(v1[0] - *(float *)position, v1[1] - *(float *)((char *)position + 4));
-    half = func_0038DB00(func_0038D160(v2[0] - *(float *)position,
-                                       v2[1] - *(float *)((char *)position + 4)), start) * 0.5f;
-    mid = func_0038DAB8(half, start);
-    angle = func_0038DB00(angle, mid);
-    f = fabs_asm(half);
-    if (f < angle)
-        angle = f;
-    if (angle < -f)
-        angle = -f;
-    return func_0038DAB8(angle, mid);
+    start_angle = func_0038D160(inner_start[0] - *(float *)position, inner_start[1] - *(float *)((char *)position + 4));
+    half_width = func_0038DB00(func_0038D160(inner_end[0] - *(float *)position,
+                                       inner_end[1] - *(float *)((char *)position + 4)), start_angle) * 0.5f;
+    mid_angle = func_0038DAB8(half_width, start_angle);
+    angle = func_0038DB00(angle, mid_angle);
+    limit = fabs_asm(half_width);
+    if (limit < angle)
+        angle = limit;
+    if (angle < -limit)
+        angle = -limit;
+    return func_0038DAB8(angle, mid_angle);
 }
 /* localdecomp:end func_L19_0044A860 */
 
@@ -229,32 +238,34 @@ extern s32 func_L01_004463F8(f32 *p, f32 *v, s32 n);
 extern f32 func_0038CF38(void *a, void *b);
 
 /* from rac2-decomp's func_L02_0032EDD8 */
-s32 func_L19_0044A9A0(f32 *point, RouteNode_0044A568 *nodes, s32 count, s32 *index) {
+/* Finds the node whose polygon contains the point, trying the node in index first and then those
+   whose bounding circle covers it. Writes the index and returns 1, or writes -1 and returns 0. */
+s32 func_L19_0044A9A0(f32 *point, RouteNode_0044A568 *nodes, s32 count, s32 *node_index) {
     s32 i;
-    if (*index != -1) {
-        char *entry;
+    if (*node_index != -1) {
+        char *polygon;
         s32 n;
-        entry = D_L19_0021D500[nodes[*index].path];
-        n = *(s32 *)entry;
-        entry += 0x10;
-        if (func_L01_004463F8(point, (f32 *)entry, n) != 0)
+        polygon = D_L19_0021D500[nodes[*node_index].path];
+        n = *(s32 *)polygon;
+        polygon += 0x10;
+        if (func_L01_004463F8(point, (f32 *)polygon, n) != 0)
             return 1;
     }
     for (i = 0; i < count; i++) {
-        if (i != *index
+        if (i != *node_index
             && func_0038CF38(point, (char *)&nodes[i] + 0x10) <= *(f32 *)((char *)&nodes[i] + 0x1C)) {
-            char *entry;
+            char *polygon;
             s32 n;
-            entry = D_L19_0021D500[nodes[i].path];
-            n = *(s32 *)entry;
-            entry += 0x10;
-            if (func_L01_004463F8(point, (f32 *)entry, n) != 0) {
-                *index = i;
+            polygon = D_L19_0021D500[nodes[i].path];
+            n = *(s32 *)polygon;
+            polygon += 0x10;
+            if (func_L01_004463F8(point, (f32 *)polygon, n) != 0) {
+                *node_index = i;
                 return 1;
             }
         }
     }
-    *index = -1;
+    *node_index = -1;
     return 0;
 }
 /* localdecomp:end func_L19_0044A9A0 */

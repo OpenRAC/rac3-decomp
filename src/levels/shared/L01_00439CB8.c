@@ -16,27 +16,29 @@ typedef struct Slot_00436BD8 {
 
 extern Slot_00436BD8 D_L01_001F4740[];
 
-Slot_00436BD8 *func_L01_00439CB8(u8 *self, s32 id, s32 arg) {
+/* Takes one of the 16 animation layers for the moby's class point `point`, with `buffer` as its
+   buffer, and links it into the moby's list. Returns 0 when all are in use. */
+Slot_00436BD8 *func_L01_00439CB8(u8 *moby, s32 point, s32 buffer) {
     s32 i;
-    Slot_00436BD8 *e;
-    u8 *d;
+    Slot_00436BD8 *layer;
+    u8 *point_data;
 
     for (i = 0; i < 16 && D_L01_001F4740[i].state != 0; i++) {
     }
     if (i == 16) {
         return 0;
     }
-    e = &D_L01_001F4740[i];
-    e->state = 2;
-    e->arg = arg;
-    e->id = id;
-    e->owner = *(s32 *)(self + 36);
-    d = (*(u8 ***)(*(u8 **)(self + 36) + 28))[(s16)id + 1];
-    e->count = d[2];
-    e->data = d + (d[0] + 4);
-    e->next = *(Slot_00436BD8 **)(self + 80);
-    *(Slot_00436BD8 **)(self + 80) = e;
-    return e;
+    layer = &D_L01_001F4740[i];
+    layer->state = 2;
+    layer->arg = buffer;
+    layer->id = point;
+    layer->owner = *(s32 *)(moby + 36);
+    point_data = (*(u8 ***)(*(u8 **)(moby + 36) + 28))[(s16)point + 1];
+    layer->count = point_data[2];
+    layer->data = point_data + (point_data[0] + 4);
+    layer->next = *(Slot_00436BD8 **)(moby + 80);
+    *(Slot_00436BD8 **)(moby + 80) = layer;
+    return layer;
 }
 /* localdecomp:end func_L01_00439CB8 */
 
@@ -53,25 +55,26 @@ typedef struct {
 
 extern void func_0038CB78(void *, s32, s32);
 
-void func_L01_00439D70(L436C90 *l, N436C90 **pp) {
-    N436C90 *p;
+/* Unlinks the layer at `*pp` from the moby, clears it and zeroes the pointer. */
+void func_L01_00439D70(L436C90 *moby, N436C90 **layer_ptr) {
+    N436C90 *prev;
 
-    if (*pp == 0) {
+    if (*layer_ptr == 0) {
         return;
     }
-    if (l->head == *pp) {
-        l->head = (*pp)->next;
+    if (moby->head == *layer_ptr) {
+        moby->head = (*layer_ptr)->next;
     } else {
-        p = l->head;
-        while (p->next != 0 && p->next != *pp) {
-            p = p->next;
+        prev = moby->head;
+        while (prev->next != 0 && prev->next != *layer_ptr) {
+            prev = prev->next;
         }
-        if (p->next == *pp) {
-            p->next = (*pp)->next;
+        if (prev->next == *layer_ptr) {
+            prev->next = (*layer_ptr)->next;
         }
     }
-    func_0038CB78(*pp, 0, 64);
-    *pp = 0;
+    func_0038CB78(*layer_ptr, 0, 64);
+    *layer_ptr = 0;
 }
 /* localdecomp:end func_L01_00439D70 */
 
@@ -258,6 +261,8 @@ void func_L01_0043A1E8(Moby_43A1E8 *moby, Layer_43A1E8 *layer, s32 sequence, s32
 /* localdecomp:end func_L01_0043A1E8 */
 
 /* localdecomp:start func_L01_0043A250 */
+/* Starts a layer blending from the pose it has now to `sequence`/`keyframe` over `ticks`,
+   updating the layer first if `update` is set. */
 void func_L01_0043A250(Moby_43A1E8 *moby, Layer_43A1E8 *layer, s32 sequence, s32 keyframe, s32 ticks, s32 update) {
     if (update) func_L01_00439E10(moby, layer);
     layer->to_sequence = sequence;
@@ -315,10 +320,12 @@ extern void func_0038CBA0(void *, s32);
 extern void func_0038CC88(void *, void *, s32);
 extern void func_0011F0A0(s32);
 
-void func_L01_0043A2E0(S_437200_O *obj, s32 i, s32 j, S_437200_B *dest) {
-    S_437200_B *src;
-    s32 n;
-    s32 m;
+/* Builds into `out` keyframe `keyframe` of sequence `sequence` in the layer's own class, spread
+   over the moby's joint set. */
+void func_L01_0043A2E0(S_437200_O *layer, s32 sequence, s32 keyframe, S_437200_B *out) {
+    S_437200_B *frame;
+    s32 moby_joints;
+    s32 class_joints;
     s32 k;
     s32 n8;
     s32 m8;
@@ -328,33 +335,33 @@ void func_L01_0043A2E0(S_437200_O *obj, s32 i, s32 j, S_437200_B *dest) {
     unsigned long *sp;
     unsigned long *q;
 
-    m = obj->h->cnt;
-    n = obj->c->cnt;
-    src = obj->h->arr[i]->arr[j];
-    func_0038CBA0(dest, ((n + 3) * 8) & 0xFF0);
-    n8 = n * 8;
-    m8 = m * 8;
-    dest->h6 = (n + src->h10 + src->h14 + 1) >> 1;
-    dest->h8 = n8;
-    t = src->h10;
-    dest->h10 = t;
-    dest->h12 = (t + n) * 8;
-    dest->h14 = src->h14;
+    class_joints = layer->h->cnt;
+    moby_joints = layer->c->cnt;
+    frame = layer->h->arr[sequence]->arr[keyframe];
+    func_0038CBA0(out, ((moby_joints + 3) * 8) & 0xFF0);
+    n8 = moby_joints * 8;
+    m8 = class_joints * 8;
+    out->h6 = (moby_joints + frame->h10 + frame->h14 + 1) >> 1;
+    out->h8 = n8;
+    t = frame->h10;
+    out->h10 = t;
+    out->h12 = (t + moby_joints) * 8;
+    out->h14 = frame->h14;
     {
-        u8 *from = (u8 *)src + (m8 + 16);
-        size = src->h6 * 16 - m8;
+        u8 *from = (u8 *)frame + (m8 + 16);
+        size = frame->h6 * 16 - m8;
         if (size != 0) {
-            func_0038CC88((u8 *)dest + (n8 + 16), from, size);
+            func_0038CC88((u8 *)out + (n8 + 16), from, size);
         }
     }
-    idx = obj->h->ix->idx;
-    sp = src->q;
-    for (k = 0; k < m; k++) {
-        ((unsigned long *)dest)[*idx + 2] = *sp;
+    idx = layer->h->ix->idx;
+    sp = frame->q;
+    for (k = 0; k < class_joints; k++) {
+        ((unsigned long *)out)[*idx + 2] = *sp;
         idx++;
         sp++;
     }
-    q = (unsigned long *)((u8 *)dest + dest->h6 * 16);
+    q = (unsigned long *)((u8 *)out + out->h6 * 16);
     if (*q == 0) {
         *q = 1;
     }
@@ -363,22 +370,24 @@ void func_L01_0043A2E0(S_437200_O *obj, s32 i, s32 j, S_437200_B *dest) {
 /* localdecomp:end func_L01_0043A2E0 */
 
 /* localdecomp:start func_L01_0043A430 */
-void func_L01_0043A430(u8 *a0, s32 a1, u8 *a2) {
-    u8 *p;
-    if (a2[1] != 0) {
+/* Hooks a joint layer onto the joint of class point `point`, unless it is hooked already, with
+   its scale set to 1. */
+void func_L01_0043A430(u8 *moby, s32 point, u8 *layer) {
+    u8 *point_data;
+    if (layer[1] != 0) {
         return;
     }
-    a2[0] = a1;
-    a2[1] = 1;
-    *(f32 *)(a2 + 0x1c) = 1.0f;
-    *(f32 *)(a2 + 0x20) = 1.0f;
-    *(f32 *)(a2 + 0x24) = 1.0f;
-    *(f32 *)(a2 + 0x28) = 1.0f;
-    if (a1 < *(s32 *)(*(u8 **)(*(u8 **)(a0 + 0x24) + 0x1c))) {
-        p = *(u8 **)(*(u8 **)(*(u8 **)(a0 + 0x24) + 0x1c) + (u8)a1 * 4 + 4);
-        *(u32 *)(a2 + 4) = p[p[0] + 4] * 0x40 + 0x70000000;
-        *(u8 **)(a2 + 8) = *(u8 **)(a0 + 0x54);
-        *(u8 **)(a0 + 0x54) = a2;
+    layer[0] = point;
+    layer[1] = 1;
+    *(f32 *)(layer + 0x1c) = 1.0f;
+    *(f32 *)(layer + 0x20) = 1.0f;
+    *(f32 *)(layer + 0x24) = 1.0f;
+    *(f32 *)(layer + 0x28) = 1.0f;
+    if (point < *(s32 *)(*(u8 **)(*(u8 **)(moby + 0x24) + 0x1c))) {
+        point_data = *(u8 **)(*(u8 **)(*(u8 **)(moby + 0x24) + 0x1c) + (u8)point * 4 + 4);
+        *(u32 *)(layer + 4) = point_data[point_data[0] + 4] * 0x40 + 0x70000000;
+        *(u8 **)(layer + 8) = *(u8 **)(moby + 0x54);
+        *(u8 **)(moby + 0x54) = layer;
     }
 }
 /* localdecomp:end func_L01_0043A430 */

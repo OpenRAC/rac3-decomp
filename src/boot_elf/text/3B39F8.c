@@ -84,18 +84,20 @@ extern s32 func_003A12C0(s32, s32, s32, s32, u8 *);
 extern void func_003A43E0(void);
 extern void func_0013BFE0(s32);
 extern void func_003A9308(void);
+/* Card prompt callback that carries on without the save operation: then either calls
+   func_003A9308 or requests screen 6 with D_001D545C as argument. */
 void func_003B39F8(void) {
     D_001425AC[0] = 1;
     func_003A43E0();
     ((s32 (*)(s32))func_003A2B50)(1);
     func_0013BFE0(D_00143958[0] == 0);
     {
-    s32 v = D_001D545C_gp_003AE098;
+    s32 level = D_001D545C_gp_003AE098;
     if (D_001D545C < 2 && D_001D5571 == 0) {
         func_003A9308();
         return;
     }
-    func_003A12C0(6, 2, 5, v, 0);
+    func_003A12C0(6, 2, 5, level, 0);
     }
 }
 /* localdecomp:end func_003B39F8 */
@@ -113,18 +115,20 @@ extern void func_003A43E0(void);
 extern s32 func_003A2B50(s32);
 extern void func_0013BFE0(s32);
 extern void func_003A9308(void);
+/* Like func_003B39F8, but ends the front-end main loop (D_001D5B74 = 1) with D_001D545C copied
+   to D_001D9D04, unless func_003A9308 is called instead. */
 void func_003B3A80(void) {
-    s32 v;
+    s32 level;
     D_001425AC[0] = 1;
     func_003A43E0();
     func_003A2B50(1);
     func_0013BFE0(D_00143958[0] == 0);
-    v = D_001D545C_gp_003AE120;
+    level = D_001D545C_gp_003AE120;
     if (D_001D545C < 2 && D_001D5571 == 0) {
         func_003A9308();
         return;
     }
     *(volatile s32 *)&D_001D5B74 = 1;
-    *(volatile s32 *)&D_001D9D04 = v;
+    *(volatile s32 *)&D_001D9D04 = level;
 }
 /* localdecomp:end func_003B3A80 */

@@ -25,25 +25,26 @@ extern void func_0039BDC0();
 extern void func_003B3610();
 extern void func_003B3640_003B3750();
 extern s32 D_001D888C;
+/* Card screen 3: requests a load from slot 0, enters game mode 4, then closes the card screen. */
 void func_003B3750(void)
 {
-  s32 (*new_var)();
-  s32 *new_var2;
-  s32 temp_3;
-  temp_3 = D_001D888C;
-  new_var2 = &D_001D888C;
-  switch (*new_var2)
+  s32 (*on_start)();
+  s32 *step_ptr;
+  s32 step;
+  step = D_001D888C;
+  step_ptr = &D_001D888C;
+  switch (*step_ptr)
   {
     case 0:
-      new_var = &func_003B3610;
-      func_0039BDC0(new_var, 0, &func_003B3640_003B3750);
+      on_start = &func_003B3610;
+      func_0039BDC0(on_start, 0, &func_003B3640_003B3750);
 
     case 1:
       func_003A0EC0(4, 1, 1, 0, 0);
  do { } while (0);
-      temp_3 = *new_var2;
-      temp_3 = (s32) (temp_3 + 1);
-      D_001D888C = temp_3;
+      step = *step_ptr;
+      step = (s32) (step + 1);
+      D_001D888C = step;
       return;
 
     case 2:
@@ -64,6 +65,8 @@ extern void func_003B36C8();
 extern void func_003B39E0(void);
 extern void func_003B3E60(void);
 extern void func_003B39D8(void);
+/* Card screen 8: requests a load from slot 0, shows the card message for 30 frames and then lets
+   the player answer it. */
 void func_003B37E8(void) {
     switch (D_001D888C) {
     case 0:
@@ -74,7 +77,7 @@ void func_003B37E8(void) {
         break;
     case 1:
         func_003B39E0();
-        { s32 t = D_001D8898; if (t > 0) { t--; D_001D8898 = t; } D_001D8898 = t; if (t == 0) func_003B3E60(); }
+        { s32 frames_left = D_001D8898; if (frames_left > 0) { frames_left--; D_001D8898 = frames_left; } D_001D8898 = frames_left; if (frames_left == 0) func_003B3E60(); }
         break;
     case 2:
         func_003B39D8();
@@ -86,6 +89,7 @@ void func_003B37E8(void) {
 /* localdecomp:start func_003B38A8 */
 extern s32 D_001D888C;
 extern void func_003B39D8(void);
+/* Card screen 5: does nothing for two frames and then closes the card screen. */
 void func_003B38A8(void) {
     switch (D_001D888C) {
     case 0: D_001D888C = 1; break;
@@ -107,6 +111,8 @@ extern void func_003B38A8(void);
 extern void func_003B3378_003B3910(void);
 extern void func_003B32D8_003B3910(void);
 extern s32 func_003A0F98(s32, s32);
+/* Runs one frame of whichever memory card screen is open (D_001D8888). With none open it leaves
+   the current game mode. */
 void func_003B3910(void) {
     switch (D_001D8888) {
     case 1:
@@ -143,6 +149,7 @@ void func_003B3910(void) {
 
 /* localdecomp:start func_003B39D8 */
 extern s32 D_001D8888;
+/* Closes the memory card screen. */
 void func_003B39D8(void) {
     D_001D8888 = 0;
 }

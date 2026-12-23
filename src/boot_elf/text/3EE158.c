@@ -247,31 +247,33 @@ extern s32 func_003E6730();
 extern s32 D_001D96D0;
 extern s32 func_003E74D0();
 extern void func_003E74C0();
-s32 func_003EE158(S_3E7EC8 *a, s32 key) {
-    T_003E8838 *self = (T_003E8838 *)a;
-    S_003E8838 *q;
-    S_003E8838 *p;
-    void *t;
-    s32 v;
-    s32 i, cnt;
+/* Adds the element with id element_id to a container. Returns 0 if there is no such element, it
+   is already a child, or the 16 slots are used; otherwise takes a reference to it and returns 1. */
+s32 func_003EE158(S_3E7EC8 *container, s32 element_id) {
+    T_003E8838 *self = (T_003E8838 *)container;
+    S_003E8838 *manager;
+    S_003E8838 *manager_global;
+    void *element;
+    s32 child;
+    s32 i, duplicates;
     s32 *slot;
-    p = D_001DA938_003EE158;
-    if (p->x4) q = p;
-    else q = (S_003E8838 *)func_003E6FC0(p);
-    t = (void *)func_003E6730(func_003E71A0(q), key);
-    if (t == 0 || (*(s32 (**)(void *, s32))((u8 *)(*(void **)((u8 *)t + 8)) + 0x10))(t, D_001D96D0) == 0) t = 0;
-    v = (s32)t;
-    if (v == 0) return 0;
-    cnt = 0;
+    manager_global = D_001DA938_003EE158;
+    if (manager_global->x4) manager = manager_global;
+    else manager = (S_003E8838 *)func_003E6FC0(manager_global);
+    element = (void *)func_003E6730(func_003E71A0(manager), element_id);
+    if (element == 0 || (*(s32 (**)(void *, s32))((u8 *)(*(void **)((u8 *)element + 8)) + 0x10))(element, D_001D96D0) == 0) element = 0;
+    child = (s32)element;
+    if (child == 0) return 0;
+    duplicates = 0;
     for (i = 0; i < self->x2C->n; i++) {
-        if (*(s32 *)((i << 2) + (s32)self->x2C) == v) cnt++;
+        if (*(s32 *)((i << 2) + (s32)self->x2C) == child) duplicates++;
     }
-    if (cnt != 0) return 0;
+    if (duplicates != 0) return 0;
     if (self->x2C->n < 16) {
         slot = (s32 *)((self->x2C->n << 2) + (s32)self->x2C);
         if (*slot != 0) func_003E74D0(*slot);
-        *slot = v;
-        if (v != 0) func_003E74C0(v);
+        *slot = child;
+        if (child != 0) func_003E74C0(child);
         self->x2C->n = self->x2C->n + 1;
         return 1;
     }

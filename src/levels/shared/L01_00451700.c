@@ -7,11 +7,12 @@ typedef struct {
 } __attribute__((aligned(16))) Vec4;
 extern void func_003C5060(s32, Vec4 *, Vec4 *, s32);
 extern f32 func_0038D160(f32, f32);
-f32 func_L01_00451700(s32 a0, Vec4 *a1, s32 a2) {
-    Vec4 t;
-    t = *a1;
-    func_003C5060(a0, &t, &t, a2);
-    return func_0038D160(t.v[0], t.v[1]);
+/* Returns the yaw of a direction as seen in the moby's frame. */
+f32 func_L01_00451700(s32 moby, Vec4 *direction, s32 player) {
+    Vec4 local;
+    local = *direction;
+    func_003C5060(moby, &local, &local, player);
+    return func_0038D160(local.v[0], local.v[1]);
 }
 /* localdecomp:end func_L01_00451700 */
 
@@ -21,13 +22,14 @@ f32 func_L01_00451700(s32 a0, Vec4 *a1, s32 a2) {
    retail's. */
 extern f32 func_L01_00451700_00451738(s32, void *, s32);
 
-f32 func_L01_00451738(s32 a0, Vec4 *a1, s32 a2) {
-    Vec4 t;
-    f32 r;
+/* Returns the size of the yaw between the moby's facing and a direction, ignoring the side. */
+f32 func_L01_00451738(s32 moby, Vec4 *direction, s32 player) {
+    Vec4 local;
+    f32 yaw;
 
-    t = *a1;
-    r = func_L01_00451700_00451738(a0, &t, a2);
-    return fabs_asm(r);
+    local = *direction;
+    yaw = func_L01_00451700_00451738(moby, &local, player);
+    return fabs_asm(yaw);
 }
 /* localdecomp:end func_L01_00451738 */
 
@@ -40,28 +42,30 @@ extern f32 D_L01_001DFEF0;
 extern s32 D_L01_001D6D00;
 extern s32 D_L01_001F3F40[];
 
-f32 func_L01_00451768(Vec4 *a0) {
+/* Returns the height stored in the level's 256 by 256 height map under a point: 0 when there is
+   no map, 1023 outside it, in an empty cell or when the map is not current. */
+f32 func_L01_00451768(Vec4 *point) {
     Vec4 t;
-    Vec4 d;
+    Vec4 cell_pos;
     u8 *map;
-    s32 c;
+    s32 cell;
 
-    t = *a0;
+    t = *point;
     map = D_L01_001DFF00;
     if (map == 0) {
         return 0.0f;
     }
-    vec_sub_ab(&d, &t, &D_L01_001DFEC0);
-    d.v[0] = d.v[0] / D_L01_001DFEF0;
-    d.v[1] = d.v[1] / (&D_L01_001DFEF0)[1];
-    if (d.v[0] < 0.0f || d.v[0] > 256.0f || d.v[1] < 0.0f || d.v[1] > 256.0f
+    vec_sub_ab(&cell_pos, &t, &D_L01_001DFEC0);
+    cell_pos.v[0] = cell_pos.v[0] / D_L01_001DFEF0;
+    cell_pos.v[1] = cell_pos.v[1] / (&D_L01_001DFEF0)[1];
+    if (cell_pos.v[0] < 0.0f || cell_pos.v[0] > 256.0f || cell_pos.v[1] < 0.0f || cell_pos.v[1] > 256.0f
         || D_L01_001D6D00 != D_L01_001F3F40[0]) {
         return 1023.0f;
     }
-    c = map[((s32)d.v[1] << 8) + (s32)d.v[0]];
-    if (c == 0xFF) {
+    cell = map[((s32)cell_pos.v[1] << 8) + (s32)cell_pos.v[0]];
+    if (cell == 0xFF) {
         return 1023.0f;
     }
-    return (f32)c * (&D_L01_001DFEF0)[2] + (&D_L01_001DFEC0)[2];
+    return (f32)cell * (&D_L01_001DFEF0)[2] + (&D_L01_001DFEC0)[2];
 }
 /* localdecomp:end func_L01_00451768 */

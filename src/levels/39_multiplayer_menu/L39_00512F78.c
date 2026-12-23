@@ -22,58 +22,61 @@ extern void func_L39_00515438(void *, void *);
 extern s32 func_L39_00510F60(void *, void *);
 extern s32 func_L39_00514AA0(void *, void *);
 
-/* montgomery_square: Montgomery squaring: r = a * a * R^-1 mod m, computing the cross products once, doubling, adding the squares and then reducing word by word with the constant minv; a final subtraction of m keeps the result below m.
- * Parameters: a the number, m the modulus, minv its Montgomery constant, r the result. Returns 0 or an error. */
-s32 func_L39_00512F78(S_00512F78 *a, S_00512F78 *m, unsigned long minv, S_00512F78 *r) {
-    s32 n;
-    s32 n2;
-    s32 an;
+/* Montgomery squaring, result = value * value * R^-1 mod modulus: it computes the cross products
+   once, doubles them, adds the squares and then reduces word by word with the constant minv; a
+   final subtraction of the modulus keeps the result below it. Parameters: value the number,
+   modulus the modulus, minv its Montgomery constant, result receives the square. Returns 0 or an
+   error. */
+s32 func_L39_00512F78(S_00512F78 *value, S_00512F78 *modulus, unsigned long minv, S_00512F78 *result) {
+    s32 modulus_words;
+    s32 product_words;
+    s32 value_words;
     s32 last;
     s32 i;
     s32 err;
-    s32 c;
-    unsigned long *d;
+    s32 comparison;
+    unsigned long *result_words;
 
-    n = m->size;
-    n2 = n * 2;
-    an = a->size;
-    if (r->cap < n2 + 3) {
-        err = func_L39_00512A40(n2 + 3, r);
+    modulus_words = modulus->size;
+    product_words = modulus_words * 2;
+    value_words = value->size;
+    if (result->cap < product_words + 3) {
+        err = func_L39_00512A40(product_words + 3, result);
         if (err != 0) {
             return err;
         }
     }
-    d = r->data;
-    last = an - 1;
-    func_L39_004F74E8(d, 0, n * 16 + 24);
-    r->size = 1;
+    result_words = result->data;
+    last = value_words - 1;
+    func_L39_004F74E8(result_words, 0, modulus_words * 16 + 24);
+    result->size = 1;
     for (i = 0; i < last; i++) {
-        func_L39_00515258(a->data[i], a, i + 1, a->size - i - 1, r, i * 2 + 1);
+        func_L39_00515258(value->data[i], value, i + 1, value->size - i - 1, result, i * 2 + 1);
     }
-    err = func_L39_00515180(n2, r);
+    err = func_L39_00515180(product_words, result);
     if (err != 0) {
         return err;
     }
-    err = func_L39_00514EB8(1, r);
+    err = func_L39_00514EB8(1, result);
     if (err != 0) {
         return err;
     }
-    func_L39_00515438(a, r);
-    for (i = 0; i < n; i++) {
-        func_L39_00515258(func_1306F8(d[i], minv), m, 0, n, r, i);
+    func_L39_00515438(value, result);
+    for (i = 0; i < modulus_words; i++) {
+        func_L39_00515258(func_1306F8(result_words[i], minv), modulus, 0, modulus_words, result, i);
     }
-    r->size = n2 + 1;
-    func_L39_00515030(n, r);
-    func_L39_00515180(n, r);
-    c = func_L39_00510F60(m, r);
-    if (c < 0) {
-        err = func_L39_00514AA0(m, r);
+    result->size = product_words + 1;
+    func_L39_00515030(modulus_words, result);
+    func_L39_00515180(modulus_words, result);
+    comparison = func_L39_00510F60(modulus, result);
+    if (comparison < 0) {
+        err = func_L39_00514AA0(modulus, result);
         if (err != 0) {
             return err;
         }
-    } else if (c == 0) {
-        r->data[0] = 0;
-        r->size = 1;
+    } else if (comparison == 0) {
+        result->data[0] = 0;
+        result->size = 1;
     }
     return 0;
 }
@@ -95,43 +98,45 @@ extern s32 func_L39_00515180(s32, void *);
 extern s32 func_L39_00510F60(void *, void *);
 extern s32 func_L39_00514AA0(void *, void *);
 
-/* montgomery_multiply: Montgomery multiplication: r = a * b * R^-1 mod m, interleaving the multiply and the reduction word by word with the constant minv, and subtracting m at the end when needed.
- * Parameters: a, b the factors, m the modulus, minv its constant, r the result. Returns 0 or an error. */
-s32 func_L39_00513178(S_00513178 *a, S_00513178 *b, S_00513178 *m, unsigned long minv, S_00513178 *r) {
-    s32 n;
-    s32 n2;
+/* Montgomery multiplication, result = multiplicand * multiplier * R^-1 mod modulus, interleaving
+   the multiply and the reduction word by word with the constant minv, and subtracting the
+   modulus at the end when needed. Parameters: multiplicand and multiplier the factors, modulus
+   the modulus, minv its constant, result receives the product. Returns 0 or an error. */
+s32 func_L39_00513178(S_00513178 *multiplicand, S_00513178 *multiplier, S_00513178 *modulus, unsigned long minv, S_00513178 *result) {
+    s32 modulus_words;
+    s32 product_words;
     s32 i;
-    s32 an;
+    s32 multiplicand_words;
     s32 err;
-    unsigned long *ad;
-    unsigned long *d;
+    unsigned long *multiplicand_data;
+    unsigned long *result_words;
 
-    n = m->size;
-    n2 = n * 2;
-    if (r->cap < n2 + 3) {
-        err = func_L39_00512A40(n2 + 3, r);
+    modulus_words = modulus->size;
+    product_words = modulus_words * 2;
+    if (result->cap < product_words + 3) {
+        err = func_L39_00512A40(product_words + 3, result);
         if (err != 0) {
             return err;
         }
     }
-    d = r->data;
+    result_words = result->data;
     i = 0;
-    func_L39_004F74E8(d, 0, n * 16 + 24);
-    r->size = 1;
-    an = a->size;
-    ad = a->data;
-    for (; i < an; i++) {
-        func_L39_00515258(ad[i], b, 0, b->size, r, i);
-        func_L39_00515258(func_1306F8(d[i], minv), m, 0, n, r, i);
+    func_L39_004F74E8(result_words, 0, modulus_words * 16 + 24);
+    result->size = 1;
+    multiplicand_words = multiplicand->size;
+    multiplicand_data = multiplicand->data;
+    for (; i < multiplicand_words; i++) {
+        func_L39_00515258(multiplicand_data[i], multiplier, 0, multiplier->size, result, i);
+        func_L39_00515258(func_1306F8(result_words[i], minv), modulus, 0, modulus_words, result, i);
     }
-    for (; i < n; i++) {
-        func_L39_00515258(func_1306F8(d[i], minv), m, 0, n, r, i);
+    for (; i < modulus_words; i++) {
+        func_L39_00515258(func_1306F8(result_words[i], minv), modulus, 0, modulus_words, result, i);
     }
-    r->size = n2 + 1;
-    func_L39_00515030(n, r);
-    func_L39_00515180(n, r);
-    if (func_L39_00510F60(r, m) >= 0) {
-        err = func_L39_00514AA0(m, r);
+    result->size = product_words + 1;
+    func_L39_00515030(modulus_words, result);
+    func_L39_00515180(modulus_words, result);
+    if (func_L39_00510F60(result, modulus) >= 0) {
+        err = func_L39_00514AA0(modulus, result);
         if (err != 0) {
             return err;
         }

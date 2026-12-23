@@ -79,49 +79,52 @@ extern u8 D_L39_002C1B40[];
 extern unsigned long D_L39_00268A40[];
 extern s32 D_001FC450[];
 
-void func_L39_005A0440(Obj_005A0440 *p, Tex_005A0440 *tex, u128_005A0440 *src, s32 slot) {
+/* Registers and prepares a loaded scenery class, probably a tie class with three levels of
+   detail: records its scale in the class tables, turns its offsets into pointers and writes each
+   texture's GS registers, using the texture entries if given and the preset table otherwise. */
+void func_L39_005A0440(Obj_005A0440 *tie_class, Tex_005A0440 *tex, u128_005A0440 *remap, s32 class_index) {
     s32 i;
     s32 j;
     s32 k;
-    u8 *pal;
-    Rec_005A0440 *r;
+    u8 *class_remap;
+    Rec_005A0440 *block;
 
-    D_L39_002BA740[slot] = D_L39_0024C9E0;
-    D_L39_002BA640[D_L39_0024C9E0] = slot;
-    D_L39_002BA440[D_L39_0024C9E0] = (u8 *)p;
-    p->f46 = D_L39_0024C9E0;
-    D_L39_002C1740[D_L39_0024C9E0++] = p->f48 * 1024.0f;
-    p->f20 = -1;
-    p->f3E = 0;
+    D_L39_002BA740[class_index] = D_L39_0024C9E0;
+    D_L39_002BA640[D_L39_0024C9E0] = class_index;
+    D_L39_002BA440[D_L39_0024C9E0] = (u8 *)tie_class;
+    tie_class->f46 = D_L39_0024C9E0;
+    D_L39_002C1740[D_L39_0024C9E0++] = tie_class->f48 * 1024.0f;
+    tie_class->f20 = -1;
+    tie_class->f3E = 0;
 
     for (i = 0; i < 3; i++) {
-        if (p->f[i] != 0) {
-            p->f[i] += (s32)p;
-            for (j = 0; j < p->b[i]; j++) {
-                ((Sub_005A0440 *)p->f[i])[j].f0 += p->f[i];
+        if (tie_class->f[i] != 0) {
+            tie_class->f[i] += (s32)tie_class;
+            for (j = 0; j < tie_class->b[i]; j++) {
+                ((Sub_005A0440 *)tie_class->f[i])[j].f0 += tie_class->f[i];
             }
         }
     }
-    if (p->b[1] == 0) {
-        p->f14 = 8190.0f;
+    if (tie_class->b[1] == 0) {
+        tie_class->f14 = 8190.0f;
     }
-    if (p->b[2] == 0) {
-        p->f18 = 8192.0f;
+    if (tie_class->b[2] == 0) {
+        tie_class->f18 = 8192.0f;
     }
-    p->f30 = 0;
-    p->f34 += (s32)p;
-    p->f1C += (s32)p;
+    tie_class->f30 = 0;
+    tie_class->f34 += (s32)tie_class;
+    tie_class->f1C += (s32)tie_class;
 
-    pal = D_L39_002C1B40 + (D_L39_002BA740[slot] << 4);
-    *(u128_005A0440 *)pal = *src;
+    class_remap = D_L39_002C1B40 + (D_L39_002BA740[class_index] << 4);
+    *(u128_005A0440 *)class_remap = *remap;
 
-    r = (Rec_005A0440 *)p->f1C;
-    for (k = 0; k < p->b[3]; k++) {
-        s32 t = pal[k];
-        s32 k10 = r->w.f10;
-        s32 k14 = r->w.f14;
-        s32 k30 = r->w.f30;
-        s32 k34 = r->w.f34;
+    block = (Rec_005A0440 *)tie_class->f1C;
+    for (k = 0; k < tie_class->b[3]; k++) {
+        s32 t = class_remap[k];
+        s32 lod_k = block->w.f10;
+        s32 min_filter = block->w.f14;
+        s32 wrap_s = block->w.f30;
+        s32 wrap_t = block->w.f34;
 
         if (tex != 0) {
             Tex_005A0440 *e = &tex[t];
@@ -129,36 +132,36 @@ void func_L39_005A0440(Obj_005A0440 *p, Tex_005A0440 *tex, u128_005A0440 *src, s
             s32 w = (s16)e->w;
             s32 tw = 30 - plzcw_asm(w);
             s32 th = 30 - plzcw_asm(e->h);
-            s32 tbw1 = w >> 7;
-            s32 tbw = w >> 6;
-            s32 cbp = e->cbp + base;
-            s32 mxl = e->nmip - 1;
-            s32 tbp2 = e->tbp2 + base;
-            s32 tbp3 = e->tbp3 + base;
-            if (tbw < 1) tbw = 1;
-            if (tbw1 < 1) tbw1 = 1;
+            s32 mip_buffer_width = w >> 7;
+            s32 buffer_width = w >> 6;
+            s32 clut_block = e->cbp + base;
+            s32 mip_count = e->nmip - 1;
+            s32 mip2_block = e->tbp2 + base;
+            s32 mip3_block = e->tbp3 + base;
+            if (buffer_width < 1) buffer_width = 1;
+            if (mip_buffer_width < 1) mip_buffer_width = 1;
 
-            r->q.d0 = ((unsigned long)0 << 0) | ((unsigned long)tbw << 14) | ((unsigned long)0x13 << 20) |
+            block->q.d0 = ((unsigned long)0 << 0) | ((unsigned long)buffer_width << 14) | ((unsigned long)0x13 << 20) |
                       ((unsigned long)tw << 26) | ((unsigned long)th << 30) | ((unsigned long)1 << 34) |
-                      ((unsigned long)0 << 35) | ((unsigned long)cbp << 37) |
+                      ((unsigned long)0 << 35) | ((unsigned long)clut_block << 37) |
                       ((unsigned long)0 << 51) | ((unsigned long)0 << 55) | ((unsigned long)0 << 56) |
                       ((unsigned long)4 << 61);
-            r->q.d10 = ((unsigned long)0 << 0) | ((unsigned long)mxl << 2) | ((unsigned long)1 << 5) |
-                       ((unsigned long)k14 << 6) | ((unsigned long)0 << 9) | ((unsigned long)0 << 19) |
-                       ((unsigned long)k10 << 32);
-            r->q.d20 = ((unsigned long)0 << 0) | ((unsigned long)tbw1 << 14) | ((unsigned long)tbp2 << 20) |
-                       ((unsigned long)1 << 34) | ((unsigned long)tbp3 << 40) | ((unsigned long)1 << 54);
-            r->q.d30 = ((unsigned long)k30 << 0) | ((unsigned long)k34 << 2) | ((unsigned long)t << 24);
+            block->q.d10 = ((unsigned long)0 << 0) | ((unsigned long)mip_count << 2) | ((unsigned long)1 << 5) |
+                       ((unsigned long)min_filter << 6) | ((unsigned long)0 << 9) | ((unsigned long)0 << 19) |
+                       ((unsigned long)lod_k << 32);
+            block->q.d20 = ((unsigned long)0 << 0) | ((unsigned long)mip_buffer_width << 14) | ((unsigned long)mip2_block << 20) |
+                       ((unsigned long)1 << 34) | ((unsigned long)mip3_block << 40) | ((unsigned long)1 << 54);
+            block->q.d30 = ((unsigned long)wrap_s << 0) | ((unsigned long)wrap_t << 2) | ((unsigned long)t << 24);
         } else {
             unsigned long v0 = D_L39_00268A40[t * 3];
             unsigned long v1 = D_L39_00268A40[t * 3 + 1];
             unsigned long v2 = D_L39_00268A40[t * 3 + 2];
-            r->q.d0 = v0;
-            r->q.d10 = (v1 & 0x1C) | ((unsigned long)1 << 5) | ((unsigned long)k14 << 6) | ((unsigned long)k10 << 32);
-            r->q.d20 = v2;
-            r->q.d30 = ((unsigned long)k30 << 0) | ((unsigned long)k34 << 2) | ((unsigned long)t << 24);
+            block->q.d0 = v0;
+            block->q.d10 = (v1 & 0x1C) | ((unsigned long)1 << 5) | ((unsigned long)min_filter << 6) | ((unsigned long)lod_k << 32);
+            block->q.d20 = v2;
+            block->q.d30 = ((unsigned long)wrap_s << 0) | ((unsigned long)wrap_t << 2) | ((unsigned long)t << 24);
         }
-        r++;
+        block++;
     }
 }
 /* localdecomp:end func_L39_005A0440 */
@@ -235,37 +238,40 @@ extern u8 *D_L39_002B6A20[];
 extern s32 D_L39_002B83A0[];
 extern u8 D_L39_002B89A0[];
 
-void func_L39_005A0818(Obj_005A0818 *o, Tex_005A0818 *tex, u128_005A0818 *src, s16 *ti, s32 id) {
+/* Registers and prepares a loaded scenery class, probably a shrub class: records its scale in
+   the class tables, turns its offsets into pointers, builds the GS registers of its own
+   billboard texture (from ti, or the last preset entry) and of every packet in its lists. */
+void func_L39_005A0818(Obj_005A0818 *shrub_class, Tex_005A0818 *tex, u128_005A0818 *remap, s16 *ti, s32 class_index) {
     s32 i;
     s32 j;
-    u8 *pal;
+    u8 *class_remap;
     Rec_005A0818 *r;
 
-    D_L39_002B6BA0[id] = D_L39_0024C8F0;
-    D_L39_002B6B20[D_L39_0024C8F0] = id;
-    D_L39_002B6A20[D_L39_0024C8F0] = (u8 *)o;
-    o->f26 = D_L39_0024C8F0;
-    D_L39_002B83A0[D_L39_0024C8F0++] = o->f10 * 1024.0f;
-    o->f18 = 0;
-    o->f16 = 0;
-    if (o->f2C != 0) {
-        o->f2C += (s32)o;
+    D_L39_002B6BA0[class_index] = D_L39_0024C8F0;
+    D_L39_002B6B20[D_L39_0024C8F0] = class_index;
+    D_L39_002B6A20[D_L39_0024C8F0] = (u8 *)shrub_class;
+    shrub_class->f26 = D_L39_0024C8F0;
+    D_L39_002B83A0[D_L39_0024C8F0++] = shrub_class->f10 * 1024.0f;
+    shrub_class->f18 = 0;
+    shrub_class->f16 = 0;
+    if (shrub_class->f2C != 0) {
+        shrub_class->f2C += (s32)shrub_class;
     }
     {
         s32 n;
 
-        for (n = 0; n < o->f28; n++) {
-            o->list[n].f0 += (s32)o;
+        for (n = 0; n < shrub_class->f28; n++) {
+            shrub_class->list[n].f0 += (s32)shrub_class;
         }
     }
-    if (o->f1C != 0) {
-        s32 k10;
-        s32 k14;
+    if (shrub_class->f1C != 0) {
+        s32 wrap_s;
+        s32 wrap_t;
 
-        o->f1C += (s32)o;
-        r = (Rec_005A0818 *)o->f1C;
-        k10 = r->w.f10;
-        k14 = r->w.f14;
+        shrub_class->f1C += (s32)shrub_class;
+        r = (Rec_005A0818 *)shrub_class->f1C;
+        wrap_s = r->w.f10;
+        wrap_t = r->w.f14;
         if (ti != 0) {
             s32 buf[4];
             s32 b;
@@ -285,8 +291,8 @@ void func_L39_005A0818(Obj_005A0818 *o, Tex_005A0818 *tex, u128_005A0818 *src, s
                 s32 tbp2 = ti[6] + base;
                 s32 tbp3 = ti[7] + base;
 
-                r->q.d10 = ((unsigned long)mxl << 2) | ((unsigned long)1 << 5) | ((unsigned long)k14 << 6) |
-                           ((unsigned long)k10 << 32);
+                r->q.d10 = ((unsigned long)mxl << 2) | ((unsigned long)1 << 5) | ((unsigned long)wrap_t << 6) |
+                           ((unsigned long)wrap_s << 32);
                 r->q.d20 = ((unsigned long)tbp0 << 0) | ((unsigned long)buf[0] << 14) | ((unsigned long)0x13 << 20) |
                            ((unsigned long)tw << 26) | ((unsigned long)th << 30) | ((unsigned long)1 << 34) |
                            ((unsigned long)cbp << 37) | ((unsigned long)4 << 61);
@@ -304,25 +310,25 @@ void func_L39_005A0818(Obj_005A0818 *o, Tex_005A0818 *tex, u128_005A0818 *src, s
                 unsigned long v2 = D_L39_00268A40[d * 3 + 2];
                 r->q.d20 = v0;
                 r->q.d30 = v2;
-                r->q.d10 = (v1 & 0x1C) | ((unsigned long)1 << 5) | ((unsigned long)k14 << 6) | ((unsigned long)k10 << 32);
+                r->q.d10 = (v1 & 0x1C) | ((unsigned long)1 << 5) | ((unsigned long)wrap_t << 6) | ((unsigned long)wrap_s << 32);
             }
         }
     }
 
-    pal = D_L39_002B89A0 + (D_L39_002B6BA0[id] << 4);
-    *(u128_005A0818 *)pal = *src;
+    class_remap = D_L39_002B89A0 + (D_L39_002B6BA0[class_index] << 4);
+    *(u128_005A0818 *)class_remap = *remap;
 
-    for (i = 0; i < o->f28; i++) {
-        u8 *sub = (u8 *)o->list[i].f0;
+    for (i = 0; i < shrub_class->f28; i++) {
+        u8 *sub = (u8 *)shrub_class->list[i].f0;
         s32 *g = (s32 *)(sub + 0x10);
-        Rec_005A0818 *pkt = (Rec_005A0818 *)((u8 *)g + (g[1] << 4) + 0x10);
+        Rec_005A0818 *block = (Rec_005A0818 *)((u8 *)g + (g[1] << 4) + 0x10);
 
         for (j = 0; j < g[0]; j++) {
-            s32 t = pal[pkt->w.f20];
-            s32 k0 = pkt->w.f0;
-            s32 k4 = pkt->w.f4;
-            s32 k10 = pkt->w.f10;
-            s32 k14 = pkt->w.f14;
+            s32 t = class_remap[block->w.f20];
+            s32 lod_k = block->w.f0;
+            s32 min_filter = block->w.f4;
+            s32 wrap_s = block->w.f10;
+            s32 wrap_t = block->w.f14;
 
             if (tex != 0) {
                 Tex_005A0818 *e = &tex[t];
@@ -340,24 +346,24 @@ void func_L39_005A0818(Obj_005A0818 *o, Tex_005A0818 *tex, u128_005A0818 *src, s
                 tbp2 = e->tbp2 + base;
                 tbp3 = e->tbp3 + base;
 
-                pkt->q.d0 = ((unsigned long)mxl << 2) | ((unsigned long)1 << 5) | ((unsigned long)k4 << 6) |
-                            ((unsigned long)k0 << 32);
-                pkt->q.d10 = ((unsigned long)k10 << 0) | ((unsigned long)k14 << 2) | ((unsigned long)t << 24);
-                pkt->q.d20 = ((unsigned long)tbw1 << 14) | ((unsigned long)tbp2 << 20) | ((unsigned long)1 << 34) |
+                block->q.d0 = ((unsigned long)mxl << 2) | ((unsigned long)1 << 5) | ((unsigned long)min_filter << 6) |
+                            ((unsigned long)lod_k << 32);
+                block->q.d10 = ((unsigned long)wrap_s << 0) | ((unsigned long)wrap_t << 2) | ((unsigned long)t << 24);
+                block->q.d20 = ((unsigned long)tbw1 << 14) | ((unsigned long)tbp2 << 20) | ((unsigned long)1 << 34) |
                              ((unsigned long)tbp3 << 40) | ((unsigned long)1 << 54);
-                pkt->q.d30 = ((unsigned long)tbw << 14) | ((unsigned long)0x13 << 20) | ((unsigned long)tw << 26) |
+                block->q.d30 = ((unsigned long)tbw << 14) | ((unsigned long)0x13 << 20) | ((unsigned long)tw << 26) |
                              ((unsigned long)th << 30) | ((unsigned long)1 << 34) | ((unsigned long)cbp << 37) |
                              ((unsigned long)4 << 61);
             } else {
                 unsigned long v0 = D_L39_00268A40[t * 3];
                 unsigned long v1 = D_L39_00268A40[t * 3 + 1];
                 unsigned long v2 = D_L39_00268A40[t * 3 + 2];
-                pkt->q.d0 = (v1 & 0x1C) | ((unsigned long)1 << 5) | ((unsigned long)k4 << 6) | ((unsigned long)k0 << 32);
-                pkt->q.d10 = ((unsigned long)k10 << 0) | ((unsigned long)k14 << 2) | ((unsigned long)t << 24);
-                pkt->q.d20 = v2;
-                pkt->q.d30 = v0;
+                block->q.d0 = (v1 & 0x1C) | ((unsigned long)1 << 5) | ((unsigned long)min_filter << 6) | ((unsigned long)lod_k << 32);
+                block->q.d10 = ((unsigned long)wrap_s << 0) | ((unsigned long)wrap_t << 2) | ((unsigned long)t << 24);
+                block->q.d20 = v2;
+                block->q.d30 = v0;
             }
-            pkt++;
+            block++;
         }
     }
 }
@@ -385,66 +391,69 @@ extern s32 D_L39_001FC450[];
 extern void func_003CEDF8(void);
 
 /* from rac2-decomp's func_00292B88 (its storage arm, inlined here) */
-void func_L39_005A0DB0(u8 *h, Tex_005A0DB0 *texs) {
-    Rec_005A0DB0 *r;
+/* Loads a table of records that trails the header: stores the count, a scale with its 6x, 4x and
+   2x multiples and one more word, turns each record's offset into a pointer, then builds the GS
+   texture registers of every 0x50-byte packet the records own. */
+void func_L39_005A0DB0(u8 *header, Tex_005A0DB0 *textures) {
+    Rec_005A0DB0 *records;
     s32 i, j, m;
-    f32 s;
+    f32 scale;
 
-    D_L39_0024C9A4 = *(s32 *)(h + 4);
-    s = *(f32 *)(h + 8);
-    D_L39_0024C9AC = s;
-    D_L39_00268BD8 = *(s32 *)(h + 0xC);
-    D_L39_0024C9B0[0] = s * 6.0f;
-    D_L39_0024C9B0[1] = s * 4.0f;
-    D_L39_0024C9B0[2] = s + s;
+    D_L39_0024C9A4 = *(s32 *)(header + 4);
+    scale = *(f32 *)(header + 8);
+    D_L39_0024C9AC = scale;
+    D_L39_00268BD8 = *(s32 *)(header + 0xC);
+    D_L39_0024C9B0[0] = scale * 6.0f;
+    D_L39_0024C9B0[1] = scale * 4.0f;
+    D_L39_0024C9B0[2] = scale + scale;
     func_003CEDF8();
-    r = (Rec_005A0DB0 *)(h + *(s32 *)h);
-    D_L39_0024C9A0 = r;
+    records = (Rec_005A0DB0 *)(header + *(s32 *)header);
+    D_L39_0024C9A0 = records;
     for (m = 0; m < D_L39_0024C9A4; m++) {
-        r[m].packets = (u8 *)r + (s32)r[m].packets;
+        records[m].packets = (u8 *)records + (s32)records[m].packets;
     }
     for (i = 0; i < D_L39_0024C9A4; i++) {
         for (j = 0; j < D_L39_0024C9A0[i].count; j++) {
-            long *out = (long *)(D_L39_0024C9A0[i].packets + D_L39_0024C9A0[i].offset + j * 0x50);
-            s32 tb = D_L39_001FC450[8] >> 8;
-            s32 idx = ((s32 *)out)[0];
-            s32 k = ((s32 *)out)[4];
-            s32 filter = ((s32 *)out)[5];
-            Tex_005A0DB0 *t = &texs[idx];
-            s32 width = t->width >> 6;
-            s32 half_width = t->width >> 7;
-            s32 log_width, log_height, base, first, second, storage, address, clamp;
+            long *packet = (long *)(D_L39_0024C9A0[i].packets + D_L39_0024C9A0[i].offset + j * 0x50);
+            s32 vram_block = D_L39_001FC450[8] >> 8;
+            s32 tex_index = ((s32 *)packet)[0];
+            s32 lod_k = ((s32 *)packet)[4];
+            s32 min_filter = ((s32 *)packet)[5];
+            Tex_005A0DB0 *texture_entry = &textures[tex_index];
+            s32 buffer_width = texture_entry->width >> 6;
+            s32 mip_buffer_width = texture_entry->width >> 7;
+            s32 log_width, log_height, clut_block, mip2_block, mip3_block, mip_count, wrap_s, wrap_t;
             long format, tex, tex_address, flags, control, other, other_address;
-            if (width <= 0) width = 1;
-            if (half_width <= 0) half_width = 1;
-            log_width = 30 - plzcw_asm(t->width);
-            log_height = 30 - plzcw_asm(t->height);
-            base = t->base + tb;
-            first = t->first + tb;
-            second = t->second + tb;
-            storage = t->storage;
+            if (buffer_width <= 0) buffer_width = 1;
+            if (mip_buffer_width <= 0) mip_buffer_width = 1;
+            log_width = 30 - plzcw_asm(texture_entry->width);
+            log_height = 30 - plzcw_asm(texture_entry->height);
+            clut_block = texture_entry->base + vram_block;
+            mip2_block = texture_entry->first + vram_block;
+            mip3_block = texture_entry->second + vram_block;
+            mip_count = texture_entry->storage;
             format = ((long)log_width << 26) | 0x01300000;
-            tex = (((long)width << 14) | format) | ((long)log_height << 30);
-            tex_address = 0x400000000L | ((long)base << 37);
+            tex = (((long)buffer_width << 14) | format) | ((long)log_height << 30);
+            tex_address = 0x400000000L | ((long)clut_block << 37);
             tex |= tex_address;
             tex |= 0x8000000000000000UL;
-            *out = tex;
-            address = ((s32 *)out)[8];
-            clamp = ((s32 *)out)[9];
-            flags = ((long)filter << 6) | 0x20;
-            control = ((long)(storage - 1) << 2) | flags;
-            control |= (long)k << 32;
-            out += 2;
-            *out = control;
-            out += 2;
-            *out = address | ((long)clamp << 2) | ((long)idx << 24);
-            out += 2;
-            other = ((long)half_width << 14) | ((long)first << 20);
-            other_address = ((long)second << 40) | 0x400000000L;
+            *packet = tex;
+            wrap_s = ((s32 *)packet)[8];
+            wrap_t = ((s32 *)packet)[9];
+            flags = ((long)min_filter << 6) | 0x20;
+            control = ((long)(mip_count - 1) << 2) | flags;
+            control |= (long)lod_k << 32;
+            packet += 2;
+            *packet = control;
+            packet += 2;
+            *packet = wrap_s | ((long)wrap_t << 2) | ((long)tex_index << 24);
+            packet += 2;
+            other = ((long)mip_buffer_width << 14) | ((long)mip2_block << 20);
+            other_address = ((long)mip3_block << 40) | 0x400000000L;
             other |= other_address;
             other |= 0x40000000000000L;
-            *out = other;
-            out[2] = 0;
+            *packet = other;
+            packet[2] = 0;
         }
     }
 }

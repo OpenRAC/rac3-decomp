@@ -13,14 +13,15 @@ extern void func_0039AAC0(void);
 /* localdecomp:start func_0039AAC0 */
 extern void func_0038CF58(void *, s32, s32);
 extern u8 D_0016C690[];
+/* Clears the gadget buffer area and marks its three resident-gadget slots empty (-1). */
 void func_0039AAC0(void) {
-    s32 *p;
+    s32 *slot_id;
     s32 i;
     func_0038CF58(D_0016C690, 0, 0x35840);
     *(s16 *)(D_0016C690 + 0x14) = -1;
-    p = (s32 *)(D_0016C690 + 0x3C);
+    slot_id = (s32 *)(D_0016C690 + 0x3C);
     for (i = 2; i >= 0; i--) {
-        *p-- = -1;
+        *slot_id-- = -1;
     }
 }
 /* localdecomp:end func_0039AAC0 */
@@ -31,15 +32,17 @@ typedef struct { u8 pad[0x34]; s32 arr[8]; } T_00395958;
 extern T_00395958 D_0016C690_0039AB28;
 typedef struct { s32 f0; s32 f4; } S_00395958;
 
-void func_0039AB28(S_00395958 *arg0, s32 arg1) {
-    if (arg1 != 0) {
-        if (arg0->f4 >= 0) {
-            D_0016C690_0039AB28.arr[arg0->f4] = arg0->f0;
-            if (arg0->f4 == D_001D600C) {
-                D_001D600C = arg0->f4 ^ 1;
+/* Disc read callback for a gadget: when the read succeeded, records the gadget as resident in
+   its slot. Marks the request free either way. */
+void func_0039AB28(S_00395958 *request, s32 success) {
+    if (success != 0) {
+        if (request->f4 >= 0) {
+            D_0016C690_0039AB28.arr[request->f4] = request->f0;
+            if (request->f4 == D_001D600C) {
+                D_001D600C = request->f4 ^ 1;
             }
         }
     }
-    arg0->f0 = -1;
+    request->f0 = -1;
 }
 /* localdecomp:end func_0039AB28 */

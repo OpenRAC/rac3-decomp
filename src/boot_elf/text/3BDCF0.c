@@ -290,23 +290,26 @@ extern void func_003BDB18(void);
 __asm__(".extern D_001DA2BC, 4");
 __asm__(".extern D_001DA2B0_003BDCF0, 4");
 extern void func_003BDB58(void *, s32, s32, s32, s32, s32, s32, s32, s32);
-void func_003BDCF0(u8 *p) {
-    u128_3B8440 v;
-    s32 k;
-    s32 m;
-    f32 f;
-    *(u16 *)(p + 0x34) |= 0x10;
-    func_003BDB58(p, 0x38, 0x88, 0x40, 0x80, 0x18, 0x40, 0x18, 0x64);
-    k = *(s16 *)(p + 0xAA);
-    if (k == 10) m = 1; else { s32 e = k ^ 0x259; m = e ? 0 : 8; }
-    func_003C3310_003BDCF0(p, m, &v);
-    f = ((f32 (*)(f32, f32))func_0038DE98)(D_001DA2BC, 0.0802851543f);
-    D_001DA2BC = f;
-    f = (func_0038D490(f) * 0.5f + 0.5f) * 13.0f;
-    *(u128_3B8440 *)D_001DA2A0_003BDCF0 = v;
+/* Adds the glow effect to a scene moby (probably a ship's engine): pulses its color, finds the
+   world position of one of its joints (chosen by class), and queues a glow sprite there whose
+   opacity oscillates. */
+void func_003BDCF0(u8 *moby) {
+    u128_3B8440 joint_pos;
+    s32 class_id;
+    s32 joint;
+    f32 phase;
+    *(u16 *)(moby + 0x34) |= 0x10;
+    func_003BDB58(moby, 0x38, 0x88, 0x40, 0x80, 0x18, 0x40, 0x18, 0x64);
+    class_id = *(s16 *)(moby + 0xAA);
+    if (class_id == 10) joint = 1; else { s32 e = class_id ^ 0x259; joint = e ? 0 : 8; }
+    func_003C3310_003BDCF0(moby, joint, &joint_pos);
+    phase = ((f32 (*)(f32, f32))func_0038DE98)(D_001DA2BC, 0.0802851543f);
+    D_001DA2BC = phase;
+    phase = (func_0038D490(phase) * 0.5f + 0.5f) * 13.0f;
+    *(u128_3B8440 *)D_001DA2A0_003BDCF0 = joint_pos;
     D_001DA2B4_003BDCF0 = 0.04f;
     D_001DA2B8_003BDCF0 = 0.07f;
-    D_001DA2B0_003BDCF0 = (((s32)f + 0x17) << 24) | 0xC0;
-    func_0038A140(func_003BDB18, (s32)p);
+    D_001DA2B0_003BDCF0 = (((s32)phase + 0x17) << 24) | 0xC0;
+    func_0038A140(func_003BDB18, (s32)moby);
 }
 /* localdecomp:end func_003BDCF0 */

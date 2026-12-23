@@ -38,7 +38,7 @@ extern s32 D_L39_001A5810[];
 __asm__(".extern D_L39_0024680C, 4");
 extern s32 D_L39_0024680C;
 extern u8 D_L39_00247A1A;
-typedef struct { u8 b0; u8 b1; u8 pad[6]; s32 f8; } S_0067CAC0;
+typedef struct { u8 b0; u8 timing; u8 pad[6]; s32 start_time; } S_0067CAC0;
 void func_L39_0067C9C0(void);
 void func_L39_005A61D8(void);
 void func_003A92F0(s32);
@@ -89,8 +89,8 @@ void func_L39_0067CAC0(void) {
         func_L39_006D8B88(D_L39_0024D760);
         menu_state = D_L39_0024D760;
         waited = 0;
-        if (menu_state->b1 != 0) {
-            waited = (s32)func_00130760(func_0012DCB0(), 0x24000) - menu_state->f8;
+        if (menu_state->timing != 0) {
+            waited = (s32)func_00130760(func_0012DCB0(), 0x24000) - menu_state->start_time;
         }
         if (D_L39_0024680C < waited && D_L39_00247A1A != 0) {
             func_L39_00689420();

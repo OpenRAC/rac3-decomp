@@ -18,39 +18,41 @@ extern f32 func_0040E518(void *, void *);
 extern s32 func_00443948(s32);
 extern void func_0044BF48(void *, f32);
 extern void func_L01_004637C8(void *, void *, u32, u32, s32, s32, s32, s32);
+/* Finds the class 0x19B1 moby nearest to the scene's first moby and spawns a smoke puff just
+   below it, with a little random drift and extra lifetime. */
 void func_L01_00423E20(void) {
-    S_Obj_423E20 *p = D_L01_001E001C;
-    u8 *hero = (u8 *)D_L01_001E6F20[0];
-    S_Obj_423E20 *best = 0;
-    f32 bd = 9999.0f;
-    S_A_423E20 a;
-    V4_423E20 va;
-    V4_423E20 vb;
-    s32 r;
-    if (p < D_L01_001E0020) {
+    S_Obj_423E20 *other = D_L01_001E001C;
+    u8 *lead_moby = (u8 *)D_L01_001E6F20[0];
+    S_Obj_423E20 *nearest = 0;
+    f32 nearest_distance = 9999.0f;
+    S_A_423E20 puff;
+    V4_423E20 position;
+    V4_423E20 velocity;
+    s32 extra_life;
+    if (other < D_L01_001E0020) {
         do {
-            if (p->fAA == 0x19B1) {
-                f32 d = func_0040E518(hero + 0x10, (u8 *)p + 0x10);
-                if (d < bd) { bd = d; best = p; }
+            if (other->fAA == 0x19B1) {
+                f32 distance = func_0040E518(lead_moby + 0x10, (u8 *)other + 0x10);
+                if (distance < nearest_distance) { nearest_distance = distance; nearest = other; }
             }
-            p++;
-        } while (p < D_001E0020_sda);
+            other++;
+        } while (other < D_001E0020_sda);
     }
-    if (best != 0) {
-        a = *(S_A_423E20 *)&D_001D6AC0_sda;
-        a.f14 = 0x20406070;
-        a.f18 = 0x152030;
-        a.f0 = 0x50;
-        a.f4 = 120.0f;
-        a.f8 = 80.0f;
-        a.fC = 0.080000005f;
-        r = func_00443948(0x32);
-        va = best->v;
-        va.z -= 2.8f;
-        qzero(&vb);
-        func_0044BF48(&vb, a.fC);
-        vb.z = 0;
-        func_L01_004637C8(&va, &vb, a.f14, a.f18, a.f0, (s32)(a.f8 + r), (s32)(a.f4 + r), func_00443948(2));
+    if (nearest != 0) {
+        puff = *(S_A_423E20 *)&D_001D6AC0_sda;
+        puff.f14 = 0x20406070;
+        puff.f18 = 0x152030;
+        puff.f0 = 0x50;
+        puff.f4 = 120.0f;
+        puff.f8 = 80.0f;
+        puff.fC = 0.080000005f;
+        extra_life = func_00443948(0x32);
+        position = nearest->v;
+        position.z -= 2.8f;
+        qzero(&velocity);
+        func_0044BF48(&velocity, puff.fC);
+        velocity.z = 0;
+        func_L01_004637C8(&position, &velocity, puff.f14, puff.f18, puff.f0, (s32)(puff.f8 + extra_life), (s32)(puff.f4 + extra_life), func_00443948(2));
     }
 }
 /* localdecomp:end func_L01_00423E20 */
@@ -65,29 +67,32 @@ extern void *func_003CD878(s32, void *, void *, s32, s32, f32);
 extern void *func_003AEA58(s32, void *, void *, s32, f32);
 extern void func_004AAC98(s32, s32, void *, s32);
 
-void func_L01_00424010(u8 *a0, V4_424010 *a1) {
-    V4_424010 v;
-    V4_424010 pos;
-    V4_424010 t;
-    V4_424010 u;
-    void *r;
-    v = *a1;
-    t.x = func_004439C0(-15.0f, 15.0f);
-    t.y = func_004439C0(-15.0f, 15.0f);
-    t.z = func_004439C0(10.0f, 20.0f);
-    u = t;
-    func_0040E620(&u, &u, -0.5f);
-    func_0044BF48(&u, 0.3f);
-    vec_add_ba(&pos, a0 + 0x10, &t);
-    vec_add_ab(&pos, &pos, &v);
+/* Sends one projectile or falling object (two kinds, chosen at random) at the moby's position
+   plus offset: it starts 10 to 20 units higher and up to 15 to each side and heads back with
+   some jitter. The second kind of roll may add a sound. */
+void func_L01_00424010(u8 *moby, V4_424010 *offset) {
+    V4_424010 offset_copy;
+    V4_424010 start;
+    V4_424010 from_offset;
+    V4_424010 velocity;
+    void *spawned;
+    offset_copy = *offset;
+    from_offset.x = func_004439C0(-15.0f, 15.0f);
+    from_offset.y = func_004439C0(-15.0f, 15.0f);
+    from_offset.z = func_004439C0(10.0f, 20.0f);
+    velocity = from_offset;
+    func_0040E620(&velocity, &velocity, -0.5f);
+    func_0044BF48(&velocity, 0.3f);
+    vec_add_ba(&start, moby + 0x10, &from_offset);
+    vec_add_ab(&start, &start, &offset_copy);
     if (func_00443948(2) == 0) {
-        r = func_003CD878(0, &pos, &u, 0, 200, 0.0f);
+        spawned = func_003CD878(0, &start, &velocity, 0, 200, 0.0f);
     } else {
-        r = func_003AEA58(0, &u, &pos, 0, 0.0f);
+        spawned = func_003AEA58(0, &velocity, &start, 0, 0.0f);
     }
-    if (r != 0) {
+    if (spawned != 0) {
         if (func_00443948(2) == 0) {
-            func_004AAC98(0, 0, r, 0x1F7C);
+            func_004AAC98(0, 0, spawned, 0x1F7C);
         }
     }
 }

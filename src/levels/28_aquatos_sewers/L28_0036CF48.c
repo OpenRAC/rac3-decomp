@@ -8,35 +8,35 @@ typedef struct {
     u8 padB[0xE - 0xB];
     u8 xE;
     u8 padF;
-    f32 x10;
+    f32 aim_height;
 } S_372D20r;
 
 typedef struct {
     u8 pad0[0x10];
-    void *x10;
+    void *collision;
     u8 pad14[0x46 - 0x14];
-    u8 x46;
+    u8 category;
 } S_372D20c;
 
 typedef struct {
     u8 pad0[0x10];
     vu0_v4 pos;
-    u8 x20;
+    u8 state;
     u8 pad21[0x24 - 0x21];
-    S_372D20c *x24;
+    S_372D20c *pclass;
     u8 pad28[0x68 - 0x28];
-    void *x68;
+    void *pvars;
     u8 pad6C[0x98 - 0x6C];
-    void *x98;
+    void *collision;
     u8 pad9C[0xAA - 0x9C];
-    s16 xAA;
+    s16 class_id;
     u8 padAC[0xC0 - 0xAC];
-    vu0_v4 xC0;
+    vu0_v4 forward;
     vu0_v4 xD0;
-    vu0_v4 xE0;
+    vu0_v4 up;
     f32 xF0;
     f32 xF4;
-    f32 xF8;
+    f32 yaw;
 } S_372D20m;
 
 __asm__(".extern D_L28_001DD4F4, 4");
@@ -62,180 +62,184 @@ extern f32 func_0038D0C8(f32);
 extern void func_00382760(void *, f32, f32, f32);
 
 /* from this repo's func_L36_00384358 (its twin) */
-S_372D20m *func_L28_0036CF48(S_372D20m *self, vu0_v4 *from, f32 *yaw, f32 *pitch) {
+/* Picks an auto-aim target near *yaw and *pitch as seen from `origin`: a very close moby in
+   front of the hero at once, otherwise the nearest inside the aim cone with a clear line. Writes
+   the angles to it and returns the moby, or 0. */
+S_372D20m *func_L28_0036CF48(S_372D20m *self, vu0_v4 *origin, f32 *yaw, f32 *pitch) {
     vu0_v4 pos;
-    vu0_v4 off;
-    vu0_v4 to;
-    S_372D20m *list[0x80];
-    vu0_v4 mpos;
+    vu0_v4 hero_offset;
+    vu0_v4 hero_point;
+    S_372D20m *see_through[0x80];
+    vu0_v4 target_pos;
     vu0_v4 v240;
     vu0_v4 v250;
     vu0_v4 v260;
-    f32 best;
-    void *x68;
+    f32 best_distance;
+    void *pvars;
     S_372D20m *found;
-    S_372D20m *m;
-    S_372D20m *o;
-    S_372D20r *r;
-    s32 n;
+    S_372D20m *moby;
+    S_372D20m *blocker;
+    S_372D20r *record;
+    s32 see_through_count;
     s32 i;
     s32 j;
     s32 k;
-    s32 flag;
-    f32 ay;
-    f32 ap;
-    f32 dy;
-    f32 dist;
+    s32 accept;
+    f32 target_yaw;
+    f32 target_pitch;
+    f32 yaw_diff;
+    f32 distance;
     f32 d;
-    f32 len;
-    f32 a;
+    f32 length;
+    f32 angle;
     f32 w;
-    f32 c;
-    vu0_v4 *pp;
-    u8 *h1;
-    u8 *h2;
-    u8 *h3;
-    u8 *h4;
-    u8 *h5;
+    f32 angular_radius;
+    vu0_v4 *ray_origin;
+    u8 *hero_base;
+    u8 *hero_mode;
+    u8 *hero_near;
+    u8 *hero_sight;
+    u8 *hero_arc;
 
-    pp = &pos;
-    h1 = D_001A4BE0;
-    *pp = *from;
-    best = D_L28_001DD4F4;
-    x68 = self->x68;
+    ray_origin = &pos;
+    hero_base = D_001A4BE0;
+    *ray_origin = *origin;
+    best_distance = D_L28_001DD4F4;
+    pvars = self->pvars;
     found = 0;
-    func_0038CE20(&off, &(*(S_372D20m **)(h1 + 0x25C0))->xE0, 0.5f);
-    vec_add_ba(&to, &(*(S_372D20m **)(h1 + 0x25C0))->pos, &off);
-    if (func_003D3CB0(&to, pp, 6, *(S_372D20m **)(h1 + 0x25C0), 0) != 0) {
-        *pp = D_L28_001E82A0[0];
+    func_0038CE20(&hero_offset, &(*(S_372D20m **)(hero_base + 0x25C0))->up, 0.5f);
+    vec_add_ba(&hero_point, &(*(S_372D20m **)(hero_base + 0x25C0))->pos, &hero_offset);
+    if (func_003D3CB0(&hero_point, ray_origin, 6, *(S_372D20m **)(hero_base + 0x25C0), 0) != 0) {
+        *ray_origin = D_L28_001E82A0[0];
         return 0;
     }
-    n = 0;
-    for (i = 0; (m = D_L28_0021BAE0[i]) != 0; i++) {
+    see_through_count = 0;
+    for (i = 0; (moby = D_L28_0021BAE0[i]) != 0; i++) {
         vu0_v4 *hit = D_L28_001E82A0;
 
-        if (m->x20 == 0xFE) {
+        if (moby->state == 0xFE) {
             continue;
         }
-        if (m->x20 == 0xFD) {
+        if (moby->state == 0xFD) {
             continue;
         }
-        if (m->xAA == 0x1BC3 || m->xAA == 0x189B || m->xAA == 0x1D3E || m->xAA == 0x1A90) {
+        if (moby->class_id == 0x1BC3 || moby->class_id == 0x189B || moby->class_id == 0x1D3E || moby->class_id == 0x1A90) {
             continue;
         }
-        mpos = m->pos;
-        r = func_00382348(m);
-        if (r == 0 || r->xE == 3) {
+        target_pos = moby->pos;
+        record = func_00382348(moby);
+        if (record == 0 || record->xE == 3) {
             continue;
         }
-        func_0038CE20(&v240, &m->xE0, r->x10);
-        vec_add_ab(&mpos, &mpos, &v240);
-        if (m == 0 || m->x24 == 0 || m->x24->x46 != 5) {
+        func_0038CE20(&v240, &moby->up, record->aim_height);
+        vec_add_ab(&target_pos, &target_pos, &v240);
+        if (moby == 0 || moby->pclass == 0 || moby->pclass->category != 5) {
             continue;
         }
-        flag = 0;
-        ay = func_0038D160(mpos.x - pp->x, mpos.y - pp->y);
-        ap = func_0038D160(func_0038CF38(pp, &mpos), mpos.z - pp->z);
-        dy = func_0038DBA0(*yaw, ay);
-        dist = func_0038CF00(pp, &mpos);
-        if (D_L28_001D673C != 0 || (h2 = D_001A4BE0, *(s16 *)(h2 + 0x368) != 0) || D_L28_001D6740 != 0) {
-            if (dist < 2.5f) {
-                h3 = D_001A4BE0;
-                vec_sub_ab(&v250, &m->pos, &(*(S_372D20m **)(h3 + 0x25C0))->pos);
-                d = func_0038CE68(&v250, &(*(S_372D20m **)(h3 + 0x25C0))->xE0);
+        accept = 0;
+        target_yaw = func_0038D160(target_pos.x - ray_origin->x, target_pos.y - ray_origin->y);
+        target_pitch = func_0038D160(func_0038CF38(ray_origin, &target_pos), target_pos.z - ray_origin->z);
+        yaw_diff = func_0038DBA0(*yaw, target_yaw);
+        distance = func_0038CF00(ray_origin, &target_pos);
+        if (D_L28_001D673C != 0 || (hero_mode = D_001A4BE0, *(s16 *)(hero_mode + 0x368) != 0) || D_L28_001D6740 != 0) {
+            if (distance < 2.5f) {
+                hero_near = D_001A4BE0;
+                vec_sub_ab(&v250, &moby->pos, &(*(S_372D20m **)(hero_near + 0x25C0))->pos);
+                d = func_0038CE68(&v250, &(*(S_372D20m **)(hero_near + 0x25C0))->up);
                 if (__builtin_fabsf(d) < 2.0f) {
-                    func_0038CE20(&v260, &(*(S_372D20m **)(h3 + 0x25C0))->xE0, d);
+                    func_0038CE20(&v260, &(*(S_372D20m **)(hero_near + 0x25C0))->up, d);
                     vec_sub_ab(&v250, &v250, &v260);
-                    w = func_0038CE68(&v250, &(*(S_372D20m **)(h3 + 0x25C0))->xC0);
-                    len = func_0038CEA8(&v250);
-                    if (len != 0.0f) {
-                        if (1.5707964f - func_0038D0C8(w / len) < 1.0471976f) {
-                            flag = 1;
+                    w = func_0038CE68(&v250, &(*(S_372D20m **)(hero_near + 0x25C0))->forward);
+                    length = func_0038CEA8(&v250);
+                    if (length != 0.0f) {
+                        if (1.5707964f - func_0038D0C8(w / length) < 1.0471976f) {
+                            accept = 1;
                         }
                     }
                 }
             }
         } else {
-            if (dist < 2.5f) {
-                if (func_0038DBA0((*(S_372D20m **)(h2 + 0x25C0))->xF8,
-                                  func_0038D160(m->pos.x - *(f32 *)(h2 + 0x80),
-                                                m->pos.y - *(f32 *)(h2 + 0x84))) < 1.0471976f) {
-                    if (__builtin_fabsf(pp->z - mpos.z) < 2.0f) {
-                        flag = 1;
+            if (distance < 2.5f) {
+                if (func_0038DBA0((*(S_372D20m **)(hero_mode + 0x25C0))->yaw,
+                                  func_0038D160(moby->pos.x - *(f32 *)(hero_mode + 0x80),
+                                                moby->pos.y - *(f32 *)(hero_mode + 0x84))) < 1.0471976f) {
+                    if (__builtin_fabsf(ray_origin->z - target_pos.z) < 2.0f) {
+                        accept = 1;
                     }
                 }
             }
         }
-        if (flag != 0 && (h4 = D_001A4BE0, func_003D3CB0(pp, &mpos, 6, *(S_372D20m **)(h4 + 0x25C0), 0) == 0)) {
-            *pitch = -ap;
-            found = m;
-            *yaw = ay;
+        if (accept != 0 && (hero_sight = D_001A4BE0, func_003D3CB0(ray_origin, &target_pos, 6, *(S_372D20m **)(hero_sight + 0x25C0), 0) == 0)) {
+            *pitch = -target_pitch;
+            found = moby;
+            *yaw = target_yaw;
             break;
         }
-        if (best < dist && m != ((S_372D20m **)x68)[4]) {
+        if (best_distance < distance && moby != ((S_372D20m **)pvars)[4]) {
             continue;
         }
-        if (D_L28_001DD4F4 < dist) {
+        if (D_L28_001DD4F4 < distance) {
             continue;
         }
-        h5 = D_001A4BE0;
-        func_00382760(&v240, dist, *yaw, *pitch + *(f32 *)(h5 + 0x344) * 0.5f);
-        vec_add_ab(&v240, &v240, pp);
-        a = func_0038D0C8(func_0038CF00(&v240, &mpos) / (dist + dist));
-        a = a + a;
-        if (D_L28_001DD4F0 * 0.017453292f < a) {
-            r = func_00382348(m);
-            if (r != 0) {
-                w = r->xA;
+        hero_arc = D_001A4BE0;
+        func_00382760(&v240, distance, *yaw, *pitch + *(f32 *)(hero_arc + 0x344) * 0.5f);
+        vec_add_ab(&v240, &v240, ray_origin);
+        angle = func_0038D0C8(func_0038CF00(&v240, &target_pos) / (distance + distance));
+        angle = angle + angle;
+        if (D_L28_001DD4F0 * 0.017453292f < angle) {
+            record = func_00382348(moby);
+            if (record != 0) {
+                w = record->xA;
                 w *= 0.125f;
-                c = func_0038D0C8(w / dist);
-                if (w < dist) {
-                    a -= c;
-                    if (a < 0.0f) {
-                        a = 0.0f;
+                angular_radius = func_0038D0C8(w / distance);
+                if (w < distance) {
+                    angle -= angular_radius;
+                    if (angle < 0.0f) {
+                        angle = 0.0f;
                     }
                 }
             }
         }
-        if (!(a < D_L28_001DD4F0 * 0.017453292f)) {
+        if (!(angle < D_L28_001DD4F0 * 0.017453292f)) {
             continue;
         }
-        flag = 1;
-        v250 = *pp;
+        accept = 1;
+        v250 = *ray_origin;
         j = 0;
-        while (func_003D3CB0(&v250, &mpos, 6, self, 0) != 0 && ++j < 7) {
-            o = D_L28_001E8298[0];
-            if (o != 0) {
-                if (o->xAA == 0x1BC3 || o->xAA == 0x189B || o->xAA == 0x1D3E) {
-                    list[n++] = o;
-                    o->x98 = 0;
-                    if (n >= 0x80) {
+        while (func_003D3CB0(&v250, &target_pos, 6, self, 0) != 0 && ++j < 7) {
+            blocker = D_L28_001E8298[0];
+            if (blocker != 0) {
+                if (blocker->class_id == 0x1BC3 || blocker->class_id == 0x189B || blocker->class_id == 0x1D3E) {
+                    see_through[see_through_count++] = blocker;
+                    blocker->collision = 0;
+                    if (see_through_count >= 0x80) {
                         break;
                     }
                     v250 = *hit;
                     continue;
                 }
-                if (o == m) {
+                if (blocker == moby) {
                     break;
                 }
             }
-            flag = 0;
+            accept = 0;
             break;
         }
-        if (flag != 0) {
-            *pitch = -ap;
-            best = dist;
-            if (dy < 0.17453292f) {
-                *yaw = ay;
+        if (accept != 0) {
+            *pitch = -target_pitch;
+            best_distance = distance;
+            if (yaw_diff < 0.17453292f) {
+                *yaw = target_yaw;
             }
-            found = m;
-            if (m == ((S_372D20m **)x68)[4]) {
+            found = moby;
+            if (moby == ((S_372D20m **)pvars)[4]) {
                 return found;
             }
         }
     }
-    for (k = 0; k < n; k++) {
-        list[k]->x98 = list[k]->x24->x10;
+    for (k = 0; k < see_through_count; k++) {
+        /* Give back the collision of the mobys the sight line was allowed to pass through. */
+        see_through[k]->collision = see_through[k]->pclass->collision;
     }
     return found;
 }

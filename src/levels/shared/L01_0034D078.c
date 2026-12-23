@@ -16,74 +16,77 @@ typedef struct {
 
 /* localdecomp:start func_L01_0034D078 */
 typedef struct {
-    s128 q0;
-    s128 q10;
+    s128 start_bend;
+    s128 end_bend;
     u8 pad20[0x20];
-    s128 pos;
-    s128 dir;
-    f32 rot[3];
-    f32 rotSpeed[3];
-    f32 scale[3];
-    f32 rot2[3];
-    f32 rotSpeed2[3];
-    f32 scale2[3];
-    s32 xA8;
-    s32 xAC;
-    s32 xB0;
-    s32 xB4;
-    s32 xB8;
-    s32 xBC;
-    s32 xC0;
-    s32 xC4;
-    f32 xC8;
-    s32 xCC;
+    s128 source_offset;
+    s128 target_offset;
+    f32 phase[3];
+    f32 phase_speed[3];
+    f32 amplitude[3];
+    f32 phase2[3];
+    f32 phase_speed2[3];
+    f32 amplitude2[3];
+    s32 linger_frames;
+    s32 owner;
+    s32 target;
+    s32 source;
+    s32 reach_left;
+    s32 reach_frames;
+    s32 struck;
+    s32 deals_damage;
+    f32 damage;
+    s32 shock_slot;
 } Slot_0034D078;
 
 extern Entry_0034CC80 D_L01_0027FB20[];
 extern f32 func_003824E0(f32, f32);
 extern f32 func_L01_00443A18(f32, f32);
 
-void func_L01_0034D078(s32 a0, s32 a1, s32 a2, s128 *pos, s128 *dir, s32 t1, s32 t2, s32 t3, f32 f, s32 s0)
+/* Takes the first free of the 48 shock arcs and sets it from source to target, with a point
+   offset at each end, random wobble, the frames it takes to reach the target, the frames it then
+   lingers, and whether it deals damage on arrival. Does nothing if all are in use. */
+void func_L01_0034D078(s32 owner, s32 source, s32 target, s128 *source_offset, s128 *target_offset, s32 deals_damage, s32 reach_frames, s32 linger_frames, f32 damage, s32 shock_slot)
 {
     s32 i;
-    Slot_0034D078 *e;
-    Slot_0034D078 *base = (Slot_0034D078 *)D_L01_0027FB20;
+    Slot_0034D078 *arc;
+    Slot_0034D078 *arcs = (Slot_0034D078 *)D_L01_0027FB20;
 
     for (i = 0; i < 48; i++) {
-        e = &base[i];
-        if (e->xAC == 0) {
-            e->xAC = a0;
-            e->pos = *pos;
-            e->dir = *dir;
-            e->rot[0] = func_003824E0(-3.14159274f, 3.14159274f);
-            e->rot[1] = func_003824E0(-3.14159274f, 3.14159274f);
-            e->rot[2] = func_003824E0(-3.14159274f, 3.14159274f);
-            e->rot2[0] = func_003824E0(-3.14159274f, 3.14159274f);
-            e->rot2[1] = func_003824E0(-3.14159274f, 3.14159274f);
-            e->rot2[2] = func_003824E0(-3.14159274f, 3.14159274f);
-            e->rotSpeed[0] = func_L01_00443A18(0.001f, 0.005f);
-            e->rotSpeed[1] = func_L01_00443A18(0.001f, 0.005f);
-            e->rotSpeed[2] = func_L01_00443A18(0.001f, 0.005f);
-            e->rotSpeed2[0] = func_L01_00443A18(0.001f, 0.005f);
-            e->rotSpeed2[1] = func_L01_00443A18(0.001f, 0.005f);
-            e->rotSpeed2[2] = func_L01_00443A18(0.001f, 0.005f);
-            e->scale[0] = func_003824E0(3.25f, 4.75f);
-            e->scale[1] = func_003824E0(3.25f, 4.75f);
-            e->scale[2] = func_003824E0(3.25f, 4.75f);
-            e->scale2[0] = func_003824E0(3.25f, 4.75f);
-            e->scale2[1] = func_003824E0(3.25f, 4.75f);
-            e->scale2[2] = func_003824E0(3.25f, 4.75f);
-            e->xBC = t2;
-            e->xB0 = a2;
-            e->xB4 = a1;
-            e->xC4 = t1;
-            e->xC0 = 0;
-            e->xC8 = f;
-            qzero(&e->q0);
-            e->xB8 = t2;
-            e->xA8 = t3;
-            qzero(&e->q10);
-            e->xCC = s0;
+        arc = &arcs[i];
+        if (arc->owner == 0) {
+            arc->owner = owner;
+            arc->source_offset = *source_offset;
+            arc->target_offset = *target_offset;
+            arc->phase[0] = func_003824E0(-3.14159274f, 3.14159274f);
+            arc->phase[1] = func_003824E0(-3.14159274f, 3.14159274f);
+            arc->phase[2] = func_003824E0(-3.14159274f, 3.14159274f);
+            arc->phase2[0] = func_003824E0(-3.14159274f, 3.14159274f);
+            arc->phase2[1] = func_003824E0(-3.14159274f, 3.14159274f);
+            arc->phase2[2] = func_003824E0(-3.14159274f, 3.14159274f);
+            arc->phase_speed[0] = func_L01_00443A18(0.001f, 0.005f);
+            arc->phase_speed[1] = func_L01_00443A18(0.001f, 0.005f);
+            arc->phase_speed[2] = func_L01_00443A18(0.001f, 0.005f);
+            arc->phase_speed2[0] = func_L01_00443A18(0.001f, 0.005f);
+            arc->phase_speed2[1] = func_L01_00443A18(0.001f, 0.005f);
+            arc->phase_speed2[2] = func_L01_00443A18(0.001f, 0.005f);
+            arc->amplitude[0] = func_003824E0(3.25f, 4.75f);
+            arc->amplitude[1] = func_003824E0(3.25f, 4.75f);
+            arc->amplitude[2] = func_003824E0(3.25f, 4.75f);
+            arc->amplitude2[0] = func_003824E0(3.25f, 4.75f);
+            arc->amplitude2[1] = func_003824E0(3.25f, 4.75f);
+            arc->amplitude2[2] = func_003824E0(3.25f, 4.75f);
+            arc->reach_frames = reach_frames;
+            arc->target = target;
+            arc->source = source;
+            arc->deals_damage = deals_damage;
+            arc->struck = 0;
+            arc->damage = damage;
+            qzero(&arc->start_bend);
+            arc->reach_left = reach_frames;
+            arc->linger_frames = linger_frames;
+            qzero(&arc->end_bend);
+            arc->shock_slot = shock_slot;
             return;
         }
     }

@@ -31,9 +31,11 @@ static __inline__ void init_004BAD40(S_004BAD40 *p) {
     p->w18 = -1;
 }
 
+/* Claims a free line-sound record out of 12, resets it and gives it a new id. Returns it, or 0
+   if all are in use. */
 u8 *func_L04_004BAD40(void) {
     u16 i;
-    S_004BAD40 *p;
+    S_004BAD40 *record;
 
     for (i = 0; D_L04_00239370[i].active != 0 && i < 12; i++) {
     }
@@ -41,9 +43,9 @@ u8 *func_L04_004BAD40(void) {
         return 0;
     }
     init_004BAD40(&D_L04_00239370[i]);
-    p = &D_L04_00239370[i];
-    p->id = D_L04_001D96B6++;
-    p->active = 1;
-    return (u8 *)p;
+    record = &D_L04_00239370[i];
+    record->id = D_L04_001D96B6++;
+    record->active = 1;
+    return (u8 *)record;
 }
 /* localdecomp:end func_L04_004BAD40 */

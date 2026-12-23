@@ -61,21 +61,24 @@ extern s32 func_L40_003F0C68(s32);
 extern s32 func_L40_003F0CB0(s32);
 extern void func_L40_003F0D10(char *, int);
 
-static __inline__ u32 decode_003F0E18(u8 *q) {
+/* Decodes a value the game keeps scrambled in the player struct: the byte at q selects 8 bytes
+   of the table D_L40_003BFE20, which are XORed with the address to give the returned second
+   word. Returns 0 when the byte is 0. */
+static __inline__ u32 decode_003F0E18(u8 *scrambled) {
     Buf_003F0E18 buf;
-    s32 n, k, m, j;
-    u8 *d;
-    if (*q == 0) {
+    s32 key, shift, table_base, j;
+    u8 *out;
+    if (*scrambled == 0) {
         return 0;
     }
-    n = *q;
-    k = ((u32)q - n) & 7;
-    m = n + 1;
-    d = buf.b;
+    key = *scrambled;
+    shift = ((u32)scrambled - key) & 7;
+    table_base = key + 1;
+    out = buf.b;
     for (j = 0; j < 40; j += 5) {
-        *d++ = D_L40_003BFE20[m + ((k + j) & 7) * 255];
+        *out++ = D_L40_003BFE20[table_base + ((shift + j) & 7) * 255];
     }
-    buf.w[0] ^= (u32)q;
+    buf.w[0] ^= (u32)scrambled;
     buf.w[1] ^= buf.w[0];
     return buf.w[1];
 }
@@ -85,18 +88,18 @@ static __inline__ u32 decode_003F0E18(u8 *q) {
  * @param moby the unit moby (class 0x109D)
  * @param uid the unit's UID */
 void func_L40_003F0E18(u8 *moby, void *uid) {
-    u8 *vars = *(u8 **)(moby + 0x68);
+    u8 *pvars = *(u8 **)(moby + 0x68);
     u8 *player;
     s32 player_index;
     u8 flag;
-    u8 *r;
+    u8 *block;
 
-    if (*(s32 *)(vars + 0x304) != 0) {
+    if (*(s32 *)(pvars + 0x304) != 0) {
         return;
     }
     for (player_index = 0; player_index < *D_L40_00241120; player_index++) {
         player = func_L39_0061BF38(player_index);
-        if (*(s32 *)(vars + 0x264) != 0x539) {
+        if (*(s32 *)(pvars + 0x264) != 0x539) {
             continue;
         }
         if (*(u8 **)(player + 0x2558) == 0) {
@@ -108,14 +111,14 @@ void func_L40_003F0E18(u8 *moby, void *uid) {
         if (func_L40_003F0C68(*(s32 *)(*(u8 **)(*(u8 **)(player + 0x2558) + 4) + 0x38)) != 0) {
             continue;
         }
-        if (*(s32 *)(vars + 0x2C0) != -1) {
+        if (*(s32 *)(pvars + 0x2C0) != -1) {
             if (player == 0) {
                 continue;
             }
             if (*(u8 **)(player + 0x2558) == 0) {
                 continue;
             }
-            if (*(s32 *)(*(u8 **)(*(u8 **)(player + 0x2558) + 4) + 0x40) != *(s32 *)(vars + 0x2C0)) {
+            if (*(s32 *)(*(u8 **)(*(u8 **)(player + 0x2558) + 4) + 0x40) != *(s32 *)(pvars + 0x2C0)) {
                 continue;
             }
         }
@@ -128,8 +131,8 @@ void func_L40_003F0E18(u8 *moby, void *uid) {
         if ((decode_003F0E18(player + 0x19E6) ^ 20) == 0) {
             continue;
         }
-        r = *(u8 **)(player + 0x2530);
-        if ((flag = r != 0 ? (r[0x27B] != 0 && (decode_003F0E18(player + 0x19E4) ^ 0x31) == 0) : 0)) {
+        block = *(u8 **)(player + 0x2530);
+        if ((flag = block != 0 ? (block[0x27B] != 0 && (decode_003F0E18(player + 0x19E4) ^ 0x31) == 0) : 0)) {
             continue;
         }
         if (func_L39_00648840(player, 0x15) == 0) {
@@ -152,13 +155,13 @@ void func_L40_003F0E18(u8 *moby, void *uid) {
             func_L39_00648960(player, 0x10);
         }
         func_L39_005F3488(10, 0, moby, 0x109D);
-        vars[0x33E] = 1;
+        pvars[0x33E] = 1;
         func_L40_003F0D10((char *)moby, *(s32 *)player);
         break;
     }
-    if (vars[0x33E] != 0) {
+    if (pvars[0x33E] != 0) {
         func_L40_003EDB38(uid, (void *)D_001A5CD8[0], moby);
-        vars[0x33E] = 0;
+        pvars[0x33E] = 0;
     }
 }
 /* localdecomp:end func_L40_003F0E18 */

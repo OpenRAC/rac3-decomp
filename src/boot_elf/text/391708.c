@@ -14,6 +14,9 @@ extern s32 D_001D5520;
 extern void func_12A950(void);
 extern void func_12BEE8(s32, s32, s32, s32);
 /* localdecomp:start func_00391708 */
+/* Resets the GS video mode: 480p when the progressive flag (D_001D5520) is set, otherwise
+   interlaced PAL or NTSC depending on D_00143950[0]. A nonzero D_00143950[0] also clears the
+   progressive flag. */
 void func_00391708(void) {
     func_12A950();
     if (D_00143950[0]) D_001D5520 = 0;

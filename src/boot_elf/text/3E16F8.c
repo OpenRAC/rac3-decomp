@@ -26,6 +26,9 @@ extern void func_003A96A8(s32);
 extern void func_00391708(void);
 extern void func_00391A58(s32, s32, s32, s32, s32, s32);
 extern void func_003D96F0(void);
+/* Reapplies the display setup after a mode change: resets the GS, sets up the anti-aliasing
+   buffers 640 or 512 pixels wide depending on D_001D5520, and reinitialises the screen blur
+   effects. */
 void func_003E1728(void) {   /* same as func_003B67F0 plus the call below */
     func_003A96A8(1);
     func_00391708();
@@ -43,6 +46,7 @@ LINKER_REMNANT("asm/boot_elf/remnants", func_003E17A0);
 /* localdecomp:start func_003E17A8 */
 extern s32 D_00306D40[];
  
+/* Returns the current overlay state (the word at D_00306D00 + 0x40). */
 s32 func_003E17A8(void) {
     return D_00306D40[0];
 }

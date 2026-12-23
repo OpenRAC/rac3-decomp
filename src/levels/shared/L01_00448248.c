@@ -23,45 +23,50 @@ LINKER_REMNANT("asm/levels", func_L01_00448298);
 /* localdecomp:start func_L01_004482A0 */
 extern void func_L01_00448148(f32 *, f32);
 
-f32 func_L01_004482A0(f32 *a0, f32 *a1, f32 f1, f32 f2, f32 f3, f32 f4)
+/* Springs a value towards a target through its rate and returns the distance left. Within 1% of
+   the cap it snaps to the target and returns 0. */
+f32 func_L01_004482A0(f32 *value, f32 *rate, f32 target, f32 gain, f32 damping, f32 cap)
 {
-    f32 s = f1;
-    f32 u = f4;
-    f32 t;
-    f32 r;
+    f32 s = target;
+    f32 u = cap;
+    f32 left;
+    f32 abs_left;
 
     f32 sum;
 
-    func_L01_00448148(a1, s - a0[0]);
-    sum = a0[0] + a1[0];
-    a0[0] = sum;
-    t = s - sum;
-    r = fabs_asm(t);
-    if (r < u * 0.01f) {
-        a0[0] = s;
-        a1[0] = 0.0f;
-        return a1[0];
+    func_L01_00448148(rate, s - value[0]);
+    sum = value[0] + rate[0];
+    value[0] = sum;
+    left = s - sum;
+    abs_left = fabs_asm(left);
+    if (abs_left < u * 0.01f) {
+        value[0] = s;
+        rate[0] = 0.0f;
+        return rate[0];
     }
-    return t;
+    return left;
 }
 /* localdecomp:end func_L01_004482A0 */
 
 /* localdecomp:start func_L01_00448340 */
 #include "vu0.h"
 typedef struct { f32 x, y, z, w; } __attribute__((aligned(16))) Vec_00448340;
+/* Springs a position towards a target point, moving it along the line between them by a sprung
+   rate, and returns the distance left. Within 1% of the cap it snaps to the target and returns
+   0. */
 f32 func_L01_00448340(Vec_00448340 *position, Vec_00448340 *target, f32 *rate, f32 gain, f32 damping, f32 cap) {
     extern f32 func_0038CEA8(void *);
     extern void func_L01_00448148_00448340(f32 *, f32, f32, f32, f32);
     extern void func_0038CF68(void *, void *, f32);
-    Vec_00448340 delta;
+    Vec_00448340 to_target;
     f32 distance, left;
-    vec_sub_ab(&delta, target, position);
-    distance = func_0038CEA8(&delta);
+    vec_sub_ab(&to_target, target, position);
+    distance = func_0038CEA8(&to_target);
     /* The owning file's callee declaration accepts only these two arguments.
        Retail additionally passes gain, damping and cap in f13-f15. */
     func_L01_00448148_00448340(rate, distance, gain, damping, cap);
-    func_0038CF68(&delta, &delta, *rate);
-    vec_add_ab(position, position, &delta);
+    func_0038CF68(&to_target, &to_target, *rate);
+    vec_add_ab(position, position, &to_target);
     left = distance - *rate;
     if (fabs_asm(left) < cap * 0.01f) {
         *(vu0_q *)position = *(vu0_q *)target;

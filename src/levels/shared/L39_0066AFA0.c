@@ -55,18 +55,18 @@ typedef struct Slf_0066AFA0 {
     vu0_q q290;
     vu0_q q2A0;
     u8 pad2B0[0x2D0 - 0x2B0];
-    Obj_0066AFA0 *o2D0;
+    Obj_0066AFA0 *moby;
     u8 pad2D4[4];
-    Ply_0066AFA0 *p2D8;
-    Ply_0066AFA0 *p2DC;
+    Ply_0066AFA0 *driver;
+    Ply_0066AFA0 *gunner;
     u8 pad2E0[0x2EC - 0x2E0];
     s32 w2EC;
-    s32 w2F0;
-    s32 w2F4;
-    s32 w2F8;
-    s16 h2FC;
+    s32 respawn_timer;
+    s32 respawn_frames;
+    s32 flags;
+    s16 type;
     u8 pad2FE[0x308 - 0x2FE];
-    f32 f308;
+    f32 health;
     u8 pad30C[0x314 - 0x30C];
     f32 f314;
     u8 pad318[0x31C - 0x318];
@@ -110,7 +110,7 @@ static __inline__ u32 decrypt_0066AFA0(u8 *q) {
     s32 k;
     s32 m;
     s32 j;
-    u8 *dp;
+    u8 *out;
 
     if (*q == 0) {
         return 0;
@@ -118,9 +118,9 @@ static __inline__ u32 decrypt_0066AFA0(u8 *q) {
     n = *q;
     k = ((u32)q - n) & 7;
     m = n + 1;
-    dp = buf.b;
+    out = buf.b;
     for (j = 0; j < 40; j += 5) {
-        *dp++ = D_L39_004997E0[m + ((k + j) & 7) * 255];
+        *out++ = D_L39_004997E0[m + ((k + j) & 7) * 255];
     }
     a = buf.w[0] ^ (u32)q;
     buf.w[0] = a;
@@ -128,37 +128,40 @@ static __inline__ u32 decrypt_0066AFA0(u8 *q) {
     return buf.w[1];
 }
 
+/* Per-frame update of all vehicles: keeps riders in the vehicle state, tints by team, sends
+   unused vehicles that strayed from home back after 6000 frames, respawns wrecked ones, runs
+   damage, movement and seat handling, then updates each local gunner. */
 void func_L39_0066AFA0(void) {
     s32 i;
     s32 k;
-    u8 flag;
-    s32 t;
-    Slf_0066AFA0 *e;
-    Ply_0066AFA0 *pl;
-    Obj_0066AFA0 *o;
+    u8 seat_done;
+    s32 now;
+    Slf_0066AFA0 *vehicle;
+    Ply_0066AFA0 *hero;
+    Obj_0066AFA0 *moby;
     u8 b;
     s32 v;
 
-    flag = 0;
-    t = D_001A5CD0.w128;
+    seat_done = 0;
+    now = D_001A5CD0.w128;
     for (i = 0; i < D_L39_002461F8; i++) {
-        e = (Slf_0066AFA0 *)&D_L39_00337700[i];
-        if (e != 0 && e->o2D0 != 0) {
-            if (++e->w330 > 100) {
-                e->w330 = 100;
+        vehicle = (Slf_0066AFA0 *)&D_L39_00337700[i];
+        if (vehicle != 0 && vehicle->moby != 0) {
+            if (++vehicle->w330 > 100) {
+                vehicle->w330 = 100;
             }
-            if (e->w330 > 60 && e->f308 <= 0.0f && e->w324 != 0) {
-                b = e->o2D0->bBC;
+            if (vehicle->w330 > 60 && vehicle->health <= 0.0f && vehicle->w324 != 0) {
+                b = vehicle->moby->bBC;
                 if (b != 9) {
                     if (b != 10) {
                         if (b != 11) {
                             if (b != 7) {
                                 if (b != 8) {
-                                    if (e->p2D8 != 0) {
-                                        e->p2D8->h320 = 2;
+                                    if (vehicle->driver != 0) {
+                                        vehicle->driver->h320 = 2;
                                     }
-                                    if (e->p2DC != 0) {
-                                        e->p2D8->h320 = 2;
+                                    if (vehicle->gunner != 0) {
+                                        vehicle->driver->h320 = 2;
                                     }
                                 }
                             }
@@ -167,139 +170,139 @@ void func_L39_0066AFA0(void) {
                 }
             }
             if (D_001A5CD0.b168 != 0) {
-                func_0038CAD0(&e->w31C);
-                func_0038CAD0(&e->w320);
+                func_0038CAD0(&vehicle->w31C);
+                func_0038CAD0(&vehicle->w320);
             }
-            e->w32C = -1;
-            if (e->p2D8 != 0) {
-                u32 dec = decrypt_0066AFA0(&e->p2D8->b19E4);
-                if ((dec ^ 0x31) != 0 && e->o2D0->hAA != 0x10C2) {
-                    e->p2D8->vt->f34(e->p2D8, 0x31, 1, 0, 1);
-                    if (!(e->w2F8 & 0x4000000)) {
-                        e->p2D8->b1A0A = 1;
+            vehicle->w32C = -1;
+            if (vehicle->driver != 0) {
+                u32 dec = decrypt_0066AFA0(&vehicle->driver->b19E4);
+                if ((dec ^ 0x31) != 0 && vehicle->moby->hAA != 0x10C2) {
+                    vehicle->driver->vt->f34(vehicle->driver, 0x31, 1, 0, 1);
+                    if (!(vehicle->flags & 0x4000000)) {
+                        vehicle->driver->b1A0A = 1;
                     }
                 }
             }
-            if (e->p2DC != 0) {
-                u32 dec = decrypt_0066AFA0(&e->p2DC->b19E4);
+            if (vehicle->gunner != 0) {
+                u32 dec = decrypt_0066AFA0(&vehicle->gunner->b19E4);
                 if ((dec ^ 0x31) != 0) {
-                    e->p2DC->vt->f34(e->p2DC, 0x31, 1, 0, 1);
-                    if (!(e->w2F8 & 0x4000000)) {
-                        e->p2DC->b1A0A = 1;
+                    vehicle->gunner->vt->f34(vehicle->gunner, 0x31, 1, 0, 1);
+                    if (!(vehicle->flags & 0x4000000)) {
+                        vehicle->gunner->b1A0A = 1;
                     }
                 }
             }
-            if (e->p2D8 != 0) {
-                v = e->p2D8->w2548;
-                func_L39_0066ACA8(e, v);
-                e->w32C = v;
-                e->w2EC = 0;
-            } else if (e->p2DC != 0) {
-                v = e->p2DC->w2548;
-                func_L39_0066ACA8(e, v);
-                e->w32C = v;
-                e->w2EC = 0;
+            if (vehicle->driver != 0) {
+                v = vehicle->driver->w2548;
+                func_L39_0066ACA8(vehicle, v);
+                vehicle->w32C = v;
+                vehicle->w2EC = 0;
+            } else if (vehicle->gunner != 0) {
+                v = vehicle->gunner->w2548;
+                func_L39_0066ACA8(vehicle, v);
+                vehicle->w32C = v;
+                vehicle->w2EC = 0;
             } else {
-                s32 f = e->w2F8;
+                s32 f = vehicle->flags;
                 if (f & 0x400) {
                     if (f & 0x100) {
-                        func_L39_0066ACA8(e, 0);
-                        e->w32C = 0;
+                        func_L39_0066ACA8(vehicle, 0);
+                        vehicle->w32C = 0;
                     } else if (f & 0x200) {
-                        func_L39_0066ACA8(e, 1);
-                        e->w32C = 1;
+                        func_L39_0066ACA8(vehicle, 1);
+                        vehicle->w32C = 1;
                     }
-                } else if (e->h2FC == 0) {
-                    e->o2D0->w78 = 0x787878;
+                } else if (vehicle->type == 0) {
+                    vehicle->moby->w78 = 0x787878;
                 } else {
-                    func_L01_0043B9E8(e->o2D0, 0x80, 0x80, 0x80);
+                    func_L01_0043B9E8(vehicle->moby, 0x80, 0x80, 0x80);
                 }
-                if (e->o2D0->bBC == 0) {
+                if (vehicle->moby->bBC == 0) {
                     vu0_v4 d;
-                    vec_sub_ba(&d, &e->q290, &e->o2D0->v10);
+                    vec_sub_ba(&d, &vehicle->q290, &vehicle->moby->v10);
                     if (func_0038CE68(&d, &d) > 10.0f) {
-                        if (++e->w2EC > 6000) {
-                            e->f308 = 0.0f;
-                            func_L39_00667208(e, 0xFFFFFFFF, 6, D_001A5CD0.w16C);
+                        if (++vehicle->w2EC > 6000) {
+                            vehicle->health = 0.0f;
+                            func_L39_00667208(vehicle, 0xFFFFFFFF, 6, D_001A5CD0.w16C);
                         }
                     }
                 }
             }
-            o = e->o2D0;
-            if (o->bBC == 7) {
-                o->w98 = 0;
-                e->o2D0->h34 |= 0x41;
-                func_0038CAD0(&e->w2F0);
-                if (e->w2F0 <= 0) {
-                    s32 r = func_003D4D00(&e->q290, 1, 0, 0, e->f314 * 1.75f);
+            moby = vehicle->moby;
+            if (moby->bBC == 7) {
+                moby->w98 = 0;
+                vehicle->moby->h34 |= 0x41;
+                func_0038CAD0(&vehicle->respawn_timer);
+                if (vehicle->respawn_timer <= 0) {
+                    s32 r = func_003D4D00(&vehicle->q290, 1, 0, 0, vehicle->f314 * 1.75f);
                     if (r == 0 || (r == 1 && D_L39_002637C0->hAA == 0x1981)) {
-                        Fn_0066AFA0 fn;
-                        e->o2D0->v10 = e->q290;
-                        e->o2D0->qF0 = e->q2A0;
-                        e->q1F0 = e->q290;
-                        e->q200 = e->q2A0;
-                        fn = D_L39_0033AB08[e->h2FC].f0;
-                        if (fn != 0) {
-                            fn(e->o2D0);
+                        Fn_0066AFA0 reset_callback;
+                        vehicle->moby->v10 = vehicle->q290;
+                        vehicle->moby->qF0 = vehicle->q2A0;
+                        vehicle->q1F0 = vehicle->q290;
+                        vehicle->q200 = vehicle->q2A0;
+                        reset_callback = D_L39_0033AB08[vehicle->type].f0;
+                        if (reset_callback != 0) {
+                            reset_callback(vehicle->moby);
                         }
-                        func_L39_0061ECE0(e->v20, &e->o2D0->v10, D_001A5CD0.w128);
-                        e->w324 = 0;
-                        e->o2D0->bA8 = 0xFF;
-                        e->w2F8 |= 8;
-                        if (e->w2F8 & 0x300) {
-                            e->w2F8 |= 0x400;
+                        func_L39_0061ECE0(vehicle->v20, &vehicle->moby->v10, D_001A5CD0.w128);
+                        vehicle->w324 = 0;
+                        vehicle->moby->bA8 = 0xFF;
+                        vehicle->flags |= 8;
+                        if (vehicle->flags & 0x300) {
+                            vehicle->flags |= 0x400;
                         }
-                        e->o2D0->w98 = e->o2D0->p24->w10;
-                        e->o2D0->h34 &= 0xFFBE;
-                        e->o2D0->bBC = 0;
+                        vehicle->moby->w98 = vehicle->moby->p24->w10;
+                        vehicle->moby->h34 &= 0xFFBE;
+                        vehicle->moby->bBC = 0;
                     }
                 }
-            } else if (o->bBC == 8) {
-                o->w98 = 0;
-                e->o2D0->h34 |= 0x41;
-            } else if (o->bBC != 10) {
-                func_L39_00668D60(e);
-                func_L39_0066A690(e, t);
-                func_L39_006692A0(e, &flag);
-                if (D_L39_0033AB08[e->h2FC].f10 != 0) {
-                    (D_L39_0033AB08 + e->h2FC)->f10(e->o2D0);
+            } else if (moby->bBC == 8) {
+                moby->w98 = 0;
+                vehicle->moby->h34 |= 0x41;
+            } else if (moby->bBC != 10) {
+                func_L39_00668D60(vehicle);
+                func_L39_0066A690(vehicle, now);
+                func_L39_006692A0(vehicle, &seat_done);
+                if (D_L39_0033AB08[vehicle->type].f10 != 0) {
+                    (D_L39_0033AB08 + vehicle->type)->f10(vehicle->moby);
                 }
-            } else if (o->h96 > 0x96) {
-                o->bBC = 7;
-                e->w2F0 = e->w2F4;
-                e->o2D0->h96 = 0;
-                if (e->p2D8 != 0) {
-                    pl = e->p2D8;
-                    if (!(e->w2F8 & 0x4000000)) {
-                        pl->vt->f34(e->p2D8, 0x76, 0, 0, 0);
-                        pl->b1A0A = 1;
+            } else if (moby->h96 > 0x96) {
+                moby->bBC = 7;
+                vehicle->respawn_timer = vehicle->respawn_frames;
+                vehicle->moby->h96 = 0;
+                if (vehicle->driver != 0) {
+                    hero = vehicle->driver;
+                    if (!(vehicle->flags & 0x4000000)) {
+                        hero->vt->f34(vehicle->driver, 0x76, 0, 0, 0);
+                        hero->b1A0A = 1;
                     }
-                    func_L39_00667700(e, pl, 0);
-                    if (!(e->w2F8 & 0x4000000)) {
-                        func_L39_00628038(pl, 0);
-                        pl->b1A0A = 1;
+                    func_L39_00667700(vehicle, hero, 0);
+                    if (!(vehicle->flags & 0x4000000)) {
+                        func_L39_00628038(hero, 0);
+                        hero->b1A0A = 1;
                     }
                 }
-                if (e->p2DC != 0) {
-                    pl = e->p2DC;
-                    if (!(e->w2F8 & 0x4000000)) {
-                        pl->vt->f34(e->p2DC, 0x76, 0, 0, 0);
-                        pl->b1A0A = 1;
+                if (vehicle->gunner != 0) {
+                    hero = vehicle->gunner;
+                    if (!(vehicle->flags & 0x4000000)) {
+                        hero->vt->f34(vehicle->gunner, 0x76, 0, 0, 0);
+                        hero->b1A0A = 1;
                     }
-                    func_L39_006673E8(e, pl, 0);
-                    if (!(e->w2F8 & 0x4000000)) {
-                        func_L39_00628038(pl, 0);
-                        pl->b1A0A = 1;
+                    func_L39_006673E8(vehicle, hero, 0);
+                    if (!(vehicle->flags & 0x4000000)) {
+                        func_L39_00628038(hero, 0);
+                        hero->b1A0A = 1;
                     }
                 }
             }
-            e->o2D0->h96++;
+            vehicle->moby->h96++;
         }
     }
     for (k = 0; k < 8; k++) {
-        pl = (Ply_0066AFA0 *)D_L39_0024CE20[k];
-        if (pl != 0) {
-            func_L39_0066A028(pl, flag);
+        hero = (Ply_0066AFA0 *)D_L39_0024CE20[k];
+        if (hero != 0) {
+            func_L39_0066A028(hero, seat_done);
         }
     }
 }

@@ -21,13 +21,13 @@ typedef struct {
 } M_00359058;
 
 typedef struct {
-    s32 m0;
-    s32 m4;
-    s32 m8;
-    s32 mC;
-    s32 m10;
+    s32 start_moby;
+    s32 end_moby;
+    s32 camera_moby;
+    s32 watched_moby;
+    s32 removed_moby;
     u8 pad14[0x2C];
-    s32 f40;
+    s32 trigger_cuboid;
     u8 pad44[0x5C];
     s32 timer;
     s32 state;
@@ -38,7 +38,7 @@ typedef struct {
 extern u8 D_001A4C60[];
 typedef struct {
     u8 pad0[0x80];
-    f32 f80;
+    f32 x;
     u8 pad84[0x6C];
     f32 fF0;
     u8 padF4[0xC];
@@ -58,54 +58,58 @@ extern s32 func_0038CAD0(void *);
 extern void func_L30_004CF4B0(s32, s32);
 extern void func_003C2880(void *);
 
-void func_L30_00359058(u8 *a0) {
-    P_00359058 *s0 = *(P_00359058 **)(a0 + 0x68);
-    f32 v[2];
+/* Level 31 event: when the hero enters a cuboid, locks him into the screen for a timed section
+   (a warning, then 600 frames) by cancelling movement past the view's edges and re-weighting
+   entries in another moby's pvars (probably the camera), then releases him. It also removes one
+   moby once another reaches state 0x42. */
+void func_L30_00359058(u8 *controller) {
+    P_00359058 *vars = *(P_00359058 **)(controller + 0x68);
+    f32 view_x[2];
 
-    if (func_00382380(D_001A4C60, s0->f40, 0) && ((D_001A4C60[0x1AB8] ^ 1) & 1) && s0->state == 0) {
-        s0->state = 1;
-        s0->timer = 0xF0;
-        if (s0->m0 != -1) {
-            func_L01_00456230(&D_L30_001DF71C[s0->m0], 1);
+    if (func_00382380(D_001A4C60, vars->trigger_cuboid, 0) && ((D_001A4C60[0x1AB8] ^ 1) & 1) && vars->state == 0) {
+        vars->state = 1;
+        vars->timer = 0xF0;
+        if (vars->start_moby != -1) {
+            func_L01_00456230(&D_L30_001DF71C[vars->start_moby], 1);
         }
-        D_L30_001DF71C[s0->m8].vars->e[s0->iA8].fC = 1.0f;
-        D_L30_001DF71C[s0->m8].vars->e[s0->iAC].fC = 0.0f;
-        D_L30_001DF71C[s0->m8].vars->e[8].fC = 0.0f;
-        D_L30_001DF71C[s0->m8].vars->e[14].fC = 0.0f;
+        D_L30_001DF71C[vars->camera_moby].vars->e[vars->iA8].fC = 1.0f;
+        D_L30_001DF71C[vars->camera_moby].vars->e[vars->iAC].fC = 0.0f;
+        D_L30_001DF71C[vars->camera_moby].vars->e[8].fC = 0.0f;
+        D_L30_001DF71C[vars->camera_moby].vars->e[14].fC = 0.0f;
         D_L30_001DEAB0 = 0;
     }
-    if (s0->state == 1) {
-        func_L30_0034CDC0(&v[0], &v[1], 0, 0, 0.9f);
-        if (D_001A4BE0.f80 < v[0] || v[1] < D_001A4BE0.f80) {
+    if (vars->state == 1) {
+        func_L30_0034CDC0(&view_x[0], &view_x[1], 0, 0, 0.9f);
+        if (D_001A4BE0.x < view_x[0] || view_x[1] < D_001A4BE0.x) {
             D_001A4BE0.f100 -= D_001A4BE0.fF0;
         }
-        if (func_0038CAD0(&s0->timer)) {
-            s0->state = 2;
-            s0->timer = 600;
-            if (s0->m4 != -1) {
-                func_L01_00456230(&D_L30_001DF71C[s0->m4], 1);
+        if (func_0038CAD0(&vars->timer)) {
+            vars->state = 2;
+            vars->timer = 600;
+            if (vars->end_moby != -1) {
+                func_L01_00456230(&D_L30_001DF71C[vars->end_moby], 1);
             }
             func_L30_004CF4B0(0x9A, 1);
         }
     }
-    if (s0->state == 2) {
-        func_L30_0034CDC0(&v[0], &v[1], 0, 0, 0.9f);
-        if (D_001A4BE0.f80 < v[0] || v[1] < D_001A4BE0.f80) {
+    if (vars->state == 2) {
+        func_L30_0034CDC0(&view_x[0], &view_x[1], 0, 0, 0.9f);
+        if (D_001A4BE0.x < view_x[0] || view_x[1] < D_001A4BE0.x) {
             D_001A4BE0.f100 -= D_001A4BE0.fF0;
         }
-        if (func_0038CAD0(&s0->timer)) {
-            D_L30_001DF71C[s0->m8].vars->e[s0->iA8].fC = 0.0f;
-            D_L30_001DF71C[s0->m8].vars->e[s0->iAC].fC = 1.0f;
-            D_L30_001DF71C[s0->m8].vars->e[8].fC = 1.0f;
-            D_L30_001DF71C[s0->m8].vars->e[14].fC = 1.0f;
+        if (func_0038CAD0(&vars->timer)) {
+            D_L30_001DF71C[vars->camera_moby].vars->e[vars->iA8].fC = 0.0f;
+            D_L30_001DF71C[vars->camera_moby].vars->e[vars->iAC].fC = 1.0f;
+            D_L30_001DF71C[vars->camera_moby].vars->e[8].fC = 1.0f;
+            D_L30_001DF71C[vars->camera_moby].vars->e[14].fC = 1.0f;
             D_L30_001DEAB0 = 1;
-            s0->state = 0;
+            vars->state = 0;
             D_001A4BE0.f1B38 |= 1;
         }
     }
-    if (s0->mC != 0 && D_L30_001DF71C_00359058[s0->mC].type == 0x42) {
-        if (s0->m10 != 0 && D_L30_001DF71C_00359058[s0->m10].type < 0xFD) {
-            func_003C2880(&D_L30_001DF71C_00359058[s0->m10]);
+    if (vars->watched_moby != 0 && D_L30_001DF71C_00359058[vars->watched_moby].type == 0x42) {
+        if (vars->removed_moby != 0 && D_L30_001DF71C_00359058[vars->removed_moby].type < 0xFD) {
+            func_003C2880(&D_L30_001DF71C_00359058[vars->removed_moby]);
         }
     }
 }

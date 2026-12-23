@@ -74,127 +74,134 @@ extern void func_00136000();
 extern u32 func_00136010();
 
 /* localdecomp:start func_001343C0 */
-void func_001343C0(u8 *p) {
-    *(s32 *)(p + 0xFC) = 0;
-    *(s32 *)(p + 0x864) = 1;
-    *(s32 *)(p + 0x85C) = *(s32 *)(p + 0x860) + 1;
-    func_00132888(p, 1);
-    func_00132888(p, 5);
-    func_00132888(p, 6);
-    func_00132888(p, 1);
-    func_00132888(p, 6);
-    func_00132888(p, 6);
-    *(s32 *)(p + 0x1B4) = func_00132888(p, 1);
-    *(s32 *)(p + 0x1B8) = func_00132888(p, 1);
-    func_001349F8(p);
+/* Parses a group-of-pictures header: skips the time code, keeps the closed-GOP and broken-link
+   flags and sets the frame number the new group counts from. */
+void func_001343C0(u8 *dec) {
+    *(s32 *)(dec + 0xFC) = 0;
+    *(s32 *)(dec + 0x864) = 1;
+    *(s32 *)(dec + 0x85C) = *(s32 *)(dec + 0x860) + 1;
+    func_00132888(dec, 1);
+    func_00132888(dec, 5);
+    func_00132888(dec, 6);
+    func_00132888(dec, 1);
+    func_00132888(dec, 6);
+    func_00132888(dec, 6);
+    *(s32 *)(dec + 0x1B4) = func_00132888(dec, 1);
+    *(s32 *)(dec + 0x1B8) = func_00132888(dec, 1);
+    func_001349F8(dec);
 }
 /* localdecomp:end func_001343C0 */
 
 /* localdecomp:start func_00134460 */
 typedef struct {
     u8 pad0[0x160];
-    s32 f160;
-    s32 f164;
-    s32 f168;
-    s32 f16C;
-    s32 f170;
+    s32 picture_coding_type;
+    s32 full_pel_forward;
+    s32 forward_f_code;
+    s32 full_pel_backward;
+    s32 backward_f_code;
     u8 pad174[0x1BC - 0x174];
-    s32 f1BC;
+    s32 frame_number;
     u8 pad1C0[0x85C - 0x1C0];
-    s32 f85C;
-    s32 f860;
-    s32 f864;
+    s32 gop_base;
+    s32 max_frame_number;
+    s32 first_in_gop;
 } S_134460;
 
 extern u32 func_00132888();
 extern void func_00134C00();
 extern void func_001349F8();
 
-void func_00134460(S_134460 *p)
+/* Parses a picture header: coding type, MPEG-1 motion vector fields and any extensions. Turns
+   the 10-bit temporal reference into a running frame number and tracks the highest seen. */
+void func_00134460(S_134460 *dec)
 {
-    s32 tr;
-    s32 flag;
-    s32 prev;
+    s32 temporal_ref;
+    s32 wrapped;
+    s32 last_ref;
 
-    tr = func_00132888(p, 10);
-    p->f160 = func_00132888(p, 3);
-    func_00132888(p, 16);
-    if (p->f160 == 2 || p->f160 == 3) {
-        p->f164 = func_00132888(p, 1);
-        p->f168 = func_00132888(p, 3);
+    temporal_ref = func_00132888(dec, 10);
+    dec->picture_coding_type = func_00132888(dec, 3);
+    func_00132888(dec, 16);
+    if (dec->picture_coding_type == 2 || dec->picture_coding_type == 3) {
+        dec->full_pel_forward = func_00132888(dec, 1);
+        dec->forward_f_code = func_00132888(dec, 3);
     }
-    if (p->f160 == 3) {
-        p->f16C = func_00132888(p, 1);
-        p->f170 = func_00132888(p, 3);
+    if (dec->picture_coding_type == 3) {
+        dec->full_pel_backward = func_00132888(dec, 1);
+        dec->backward_f_code = func_00132888(dec, 3);
     }
-    while (func_00132888(p, 1) != 0) {
-        func_00134C00(p, 8);
+    while (func_00132888(dec, 1) != 0) {
+        func_00134C00(dec, 8);
     }
-    func_001349F8(p);
-    flag = 0;
-    prev = 0;
-    if (p->f160 != 3 && tr != 0) {
-        if (tr < 0) {
-            flag = p->f864 == 0;
+    func_001349F8(dec);
+    wrapped = 0;
+    last_ref = 0;
+    if (dec->picture_coding_type != 3 && temporal_ref != 0) {
+        /* tr comes from a 10-bit read, so it is never negative and this test cannot succeed. */
+        if (temporal_ref < 0) {
+            wrapped = dec->first_in_gop == 0;
         }
-        p->f864 = 0;
-        prev = tr;
+        dec->first_in_gop = 0;
+        last_ref = temporal_ref;
     }
-    p->f1BC = p->f85C + tr;
-    if (flag && prev >= tr) {
-        p->f1BC += 0x400;
+    dec->frame_number = dec->gop_base + temporal_ref;
+    if (wrapped && last_ref >= temporal_ref) {
+        dec->frame_number += 0x400;
     }
-    p->f860 = (p->f860 < p->f1BC) ? p->f1BC : p->f860;
+    dec->max_frame_number = (dec->max_frame_number < dec->frame_number) ? dec->frame_number : dec->max_frame_number;
 }
 /* localdecomp:end func_00134460 */
 
 /* localdecomp:start func_001345A8 */
 typedef struct {
     u8 pad0[0x134];
-    u32 f134;
-    u32 f138;
+    u32 width;
+    u32 height;
     u8 pad13C[0x144 - 0x13C];
-    int f144;
-    int f148;
-    int f14C;
-    int f150;
+    int bit_rate;
+    int vbv_buffer_size;
+    int progressive_sequence;
+    int chroma_format;
     u8 pad154[0x858 - 0x154];
-    int f858;
+    int is_mpeg2;
 } S_1345A8;
 extern char D_00151E60[];
 extern char D_00151E88[];
 int func_00132888_001345A8(void *s, int n);
 extern s32 func_0013A0F8();
 
-void func_001345A8(S_1345A8 *s)
+/* Parses the MPEG-2 sequence extension: marks the stream as MPEG-2, reports unsupported chroma
+   format or profile, and adds the high bits to width, height, bit rate and buffer size. */
+void func_001345A8(S_1345A8 *dec)
 {
-    u32 v;
-    u32 plid;
-    u32 hext;
-    u32 vext;
-    u32 brext;
-    u32 vbvext;
+    u32 bits;
+    u32 profile_level;
+    u32 width_ext;
+    u32 height_ext;
+    u32 bit_rate_ext;
+    u32 vbv_ext;
 
-    s->f858 = 1;
+    dec->is_mpeg2 = 1;
     *(u32 *)0x10002010 &= ~0x800000;
-    v = (u32)func_00132888_001345A8(s, 0x1C);
-    brext = (v >> 1) & 0xFFF;
-    s->f150 = (v >> 17) & 3;
-    vext = (v >> 13) & 3;
-    hext = (v >> 15) & 3;
-    if (s->f150 != 1) {
-        func_0013A0F8(s, D_00151E60);
+    bits = (u32)func_00132888_001345A8(dec, 0x1C);
+    bit_rate_ext = (bits >> 1) & 0xFFF;
+    dec->chroma_format = (bits >> 17) & 3;
+    height_ext = (bits >> 13) & 3;
+    width_ext = (bits >> 15) & 3;
+    if (dec->chroma_format != 1) {
+        func_0013A0F8(dec, D_00151E60);
     }
-    s->f14C = (v >> 19) & 1;
-    plid = v >> 20;
-    vbvext = (u32)func_00132888_001345A8(s, 0x10) >> 8;
-    if (plid != 0x48 && plid != 0x58 && plid != 0x44) {
-        func_0013A0F8(s, D_00151E88);
+    dec->progressive_sequence = (bits >> 19) & 1;
+    profile_level = bits >> 20;
+    vbv_ext = (u32)func_00132888_001345A8(dec, 0x10) >> 8;
+    if (profile_level != 0x48 && profile_level != 0x58 && profile_level != 0x44) {
+        func_0013A0F8(dec, D_00151E88);
     }
-    s->f134 = (hext << 12) | (s->f134 & 0xFFF);
-    s->f138 = (vext << 12) | (s->f138 & 0xFFF);
-    s->f144 += brext << 18;
-    s->f148 += vbvext << 10;
+    dec->width = (width_ext << 12) | (dec->width & 0xFFF);
+    dec->height = (height_ext << 12) | (dec->height & 0xFFF);
+    dec->bit_rate += bit_rate_ext << 18;
+    dec->vbv_buffer_size += vbv_ext << 10;
 }
 /* localdecomp:end func_001345A8 */
 
@@ -205,8 +212,8 @@ typedef struct {
     s32 x828;           /* 0x828 */
     u32 x82C;           /* 0x82C */
     u8 pad830[0x850 - 0x830];
-    u32 x850;           /* 0x850 */
-    u32 x854;           /* 0x854 */
+    u32 load_intra_matrix;     /* 0x850 */
+    u32 load_non_intra_matrix; /* 0x854 */
 } S_1346E8;
 
 extern u32 func_00132888();
@@ -215,32 +222,36 @@ extern s32 func_0013A0F8();
 extern char D_00151EA8[];
 extern char D_00151ED0[];
 
-static __inline__ void cmd_1346E8(S_1346E8 *p, u32 cmd) {
+/* Sends a command to the IPU and records its type, noting whether it leaves look-ahead bits to
+   be fetched again. */
+static __inline__ void cmd_1346E8(S_1346E8 *dec, u32 cmd) {
     *(volatile u32 *)0x10002000 = cmd;
-    p->x82C = cmd & 0xF0000000;
-    if (p->x82C == 0x20000000 || p->x82C == 0x30000000 || p->x82C == 0x40000000) {
-        p->x828 = 0;
+    dec->x82C = cmd & 0xF0000000;
+    if (dec->x82C == 0x20000000 || dec->x82C == 0x30000000 || dec->x82C == 0x40000000) {
+        dec->x828 = 0;
     } else {
-        p->x828 = 1;
+        dec->x828 = 1;
     }
 }
 
-void func_001346E8(S_1346E8 *p) {
-    if ((p->x850 = func_00132888(p, 1)) != 0) {
-        func_00134BC8(p);
-        cmd_1346E8(p, 0x50000000);
-        func_00134BC8(p);
+/* Parses a quantization matrix extension: loads new intra and non-intra matrices into the IPU if
+   present and reports the unsupported chroma matrices. */
+void func_001346E8(S_1346E8 *dec) {
+    if ((dec->load_intra_matrix = func_00132888(dec, 1)) != 0) {
+        func_00134BC8(dec);
+        cmd_1346E8(dec, 0x50000000);
+        func_00134BC8(dec);
     }
-    if ((p->x854 = func_00132888(p, 1)) != 0) {
-        func_00134BC8(p);
-        cmd_1346E8(p, 0x58000000);
-        func_00134BC8(p);
+    if ((dec->load_non_intra_matrix = func_00132888(dec, 1)) != 0) {
+        func_00134BC8(dec);
+        cmd_1346E8(dec, 0x58000000);
+        func_00134BC8(dec);
     }
-    if (func_00132888(p, 1) != 0) {
-        func_0013A0F8(p, D_00151EA8);
+    if (func_00132888(dec, 1) != 0) {
+        func_0013A0F8(dec, D_00151EA8);
     }
-    if (func_00132888(p, 1) != 0) {
-        func_0013A0F8(p, D_00151ED0);
+    if (func_00132888(dec, 1) != 0) {
+        func_0013A0F8(dec, D_00151ED0);
     }
 }
 /* localdecomp:end func_001346E8 */

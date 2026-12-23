@@ -12,9 +12,11 @@ extern void (*D_00226A00[])(s32);
 /* localdecomp:start func_003AAD90 */
 extern char D_001D8160[];
 extern void func_003AACC8();
-void func_003AAD90(u8 *p) {
-    *(void **)(p + 4) = D_001D8160;
-    func_003AACC8(p);
+/* Destructor of a behavior class (vtable D_001D8160): sets its vtable and runs the base
+   destructor. */
+void func_003AAD90(u8 *behavior) {
+    *(void **)(behavior + 4) = D_001D8160;
+    func_003AACC8(behavior);
 }
 /* localdecomp:end func_003AAD90 */
 
@@ -31,8 +33,10 @@ typedef struct Key_335960 {
 typedef struct { char pad[12]; Key_335960 *first; unsigned int count; int mode; } Track_335960;
 typedef struct { char pad[8]; Track_335960 *track; } Owner_335960;
 
+/* Samples a keyframe track at `time` into the four floats of `out`, interpolating linearly
+   between the neighboring keys (track modes 0 and 1; mode 2 writes nothing). */
 void func_003AADB8(Owner_335960 *owner, float *out, float time) {
-    Key_335960 *key, *previous;
+    Key_335960 *key, *prev;
     unsigned int i;
     float t;
     if (owner->track->count == 0) return;
@@ -44,22 +48,22 @@ void func_003AADB8(Owner_335960 *owner, float *out, float time) {
         return;
     }
     key = owner->track->first;
-    previous = key;
+    prev = key;
     for (i = 0; i < owner->track->count; i++) {
         if (key->next != 0 && key->time <= time) {
-            previous = key;
+            prev = key;
             key = key->next;
         } else {
             break;
         }
     }
-    t = (time - previous->time) / (key->time - previous->time);
+    t = (time - prev->time) / (key->time - prev->time);
     switch (owner->track->mode) {
     case 0: case 1:
-        out[0] = (1.0f-t)*previous->value[0] + t*key->value[0];
-        out[1] = (1.0f-t)*previous->value[1] + t*key->value[1];
-        out[2] = (1.0f-t)*previous->value[2] + t*key->value[2];
-        out[3] = (1.0f-t)*previous->value[3] + t*key->value[3];
+        out[0] = (1.0f-t)*prev->value[0] + t*key->value[0];
+        out[1] = (1.0f-t)*prev->value[1] + t*key->value[1];
+        out[2] = (1.0f-t)*prev->value[2] + t*key->value[2];
+        out[3] = (1.0f-t)*prev->value[3] + t*key->value[3];
         break;
     case 2:
         break;
@@ -70,13 +74,14 @@ void func_003AADB8(Owner_335960 *owner, float *out, float time) {
 /* localdecomp:start func_003AAF20 */
 extern u8 D_001D8178[];
 
-void func_003AAF20(void *a0) {
+/* Constructor of the interpolator base class: stores its vtable pointer in the object. */
+void func_003AAF20(void *interpolator) {
     register void *dest __asm__("$2");    // $v0 ($2)
     register s32 val __asm__("$3");       // $v1 ($3)
 
     // Force the exact 64-bit move instruction (daddu) at offset 0.
     // This generates the exact machine code bytes for 0x0080102d.
-    __asm__ volatile("daddu %0, %1, $0" : "=r"(dest) : "r"(a0));
+    __asm__ volatile("daddu %0, %1, $0" : "=r"(dest) : "r"(interpolator));
 
     val = (s32)&D_001D8178;
 
@@ -89,26 +94,31 @@ void func_003AAF20(void *a0) {
 /* localdecomp:start func_003AAF38 */
 extern u8 D_001D8178[];
 extern s32 func_003F2738();
-void func_003AAF38(void **p, s32 f) { *p = D_001D8178; if (f & 1) func_003F2738(p); }
+/* Base destructor of an interpolator: restores the base vtable and frees the object when bit 0
+   of `flags` is set. */
+void func_003AAF38(void **interpolator, s32 flags) { *interpolator = D_001D8178; if (flags & 1) func_003F2738(interpolator); }
 /* localdecomp:end func_003AAF38 */
 
 /* localdecomp:start func_003AAF68 */
+/* Linearly interpolates four floats from `a` to `b` by `t` into `out`. */
 void func_003AAF68(s32 unused, f32 *out, f32 *a, f32 *b, f32 t) {
-    f32 s = 1.0f - t;
-    out[0] = s * a[0] + t * b[0];
-    out[1] = s * a[1] + t * b[1];
-    out[2] = s * a[2] + t * b[2];
-    out[3] = s * a[3] + t * b[3];
+    f32 inv_t = 1.0f - t;
+    out[0] = inv_t * a[0] + t * b[0];
+    out[1] = inv_t * a[1] + t * b[1];
+    out[2] = inv_t * a[2] + t * b[2];
+    out[3] = inv_t * a[3] + t * b[3];
 }
 /* localdecomp:end func_003AAF68 */
 
 /* localdecomp:start func_003AAFD8 */
 extern s32 func_0038DFB8(f32, s32, s32);
-void func_003AAFD8(f32 f, s32 x, s32 *out, s32 *a, s32 *b) {
-    out[0] = func_0038DFB8(f, a[0], b[0]);
-    out[1] = func_0038DFB8(f, a[1], b[1]);
-    out[2] = func_0038DFB8(f, a[2], b[2]);
-    out[3] = func_0038DFB8(f, a[3], b[3]);
+/* Interpolates four packed colors from `a` to `b` by `t` into `out`, one func_0038DFB8 blend per
+   color. */
+void func_003AAFD8(f32 t, s32 x, s32 *out, s32 *a, s32 *b) {
+    out[0] = func_0038DFB8(t, a[0], b[0]);
+    out[1] = func_0038DFB8(t, a[1], b[1]);
+    out[2] = func_0038DFB8(t, a[2], b[2]);
+    out[3] = func_0038DFB8(t, a[3], b[3]);
 }
 /* localdecomp:end func_003AAFD8 */
 
@@ -116,8 +126,10 @@ LINKER_REMNANT("asm/boot_elf/remnants", func_003AB068);
 
 /* localdecomp:start func_003AB078 */
 extern f32 func_003AF658(f32, f32, f32, f32, f32);
-void func_003AB078(u8 *p, f32 *out, f32 t) {
-    *out = func_003AF658(t, 0.0f, *(f32 *)(p + 8), *(f32 *)(p + 0xC), 1.0f);
+/* Evaluates a Hermite easing curve from 0 to 1 at `t`, using the two tangents stored in the
+   object, and writes the result to `out`. */
+void func_003AB078(u8 *curve, f32 *out, f32 t) {
+    *out = func_003AF658(t, 0.0f, *(f32 *)(curve + 8), *(f32 *)(curve + 0xC), 1.0f);
 }
 /* localdecomp:end func_003AB078 */
 
@@ -127,20 +139,24 @@ LINKER_REMNANT("asm/boot_elf/remnants", func_003AB0B8);
 extern u8 D_001D80E8[];
 extern void func_003AC300();
 extern void func_003AACC8();
-void func_003AB0C8(u8 *p, s32 f) {
-    *(void **)(p + 4) = D_001D80E8;
-    func_003AC300(*(void **)(p + 0x2C), *(s32 *)(p + 0x28));
-    func_003AACC8(p, f);
+/* Destructor of a pooled behavior (vtable D_001D80E8): returns its block at +0x28 to the pool at
+   +0x2C, then runs the base behavior destructor. */
+void func_003AB0C8(u8 *behavior, s32 flags) {
+    *(void **)(behavior + 4) = D_001D80E8;
+    func_003AC300(*(void **)(behavior + 0x2C), *(s32 *)(behavior + 0x28));
+    func_003AACC8(behavior, flags);
 }
 /* localdecomp:end func_003AB0C8 */
 
 /* localdecomp:start func_003AB118 */
-void func_003AB118(f32 *a, f32 *out, f32 t) {
-    f32 s = 1.0f - t;
-    out[0] = s * a[2] + t * a[3];
-    out[1] = s * a[4] + t * a[5];
-    out[2] = s * a[6] + t * a[7];
-    out[3] = s * a[8] + t * a[9];
+/* Interpolates four channels by `t` into `out`, each between a pair of values stored in the
+   object from offset 8 on. */
+void func_003AB118(f32 *object, f32 *out, f32 t) {
+    f32 inv_t = 1.0f - t;
+    out[0] = inv_t * object[2] + t * object[3];
+    out[1] = inv_t * object[4] + t * object[5];
+    out[2] = inv_t * object[6] + t * object[7];
+    out[3] = inv_t * object[8] + t * object[9];
 }
 /* localdecomp:end func_003AB118 */
 
@@ -148,6 +164,7 @@ LINKER_REMNANT("asm/boot_elf/remnants", func_003AB188);
 
 /* localdecomp:start func_003AB198 */
 extern void func_003AACC8();
+/* Destructor of a derived behavior: only runs the base behavior destructor. */
 void func_003AB198(void) {
     func_003AACC8();
 }
@@ -155,6 +172,7 @@ void func_003AB198(void) {
 
 /* localdecomp:start func_003AB1B8 */
 extern void func_003AACC8();
+/* Destructor of a derived behavior: only runs the base behavior destructor. */
 void func_003AB1B8(void) {
     func_003AACC8();
 }
@@ -166,9 +184,11 @@ extern void func_003AAF38();
 /* localdecomp:start func_003AB1D8 */
 extern s32 D_001D8118[2];
 extern void func_003AAF38();
-void func_003AB1D8(void **p, s32 f) {
-    *p = D_001D8118;
-    func_003AAF38(p, f);
+/* Destructor of the interpolator with vtable D_001D8118 (probably the float one): sets that
+   vtable, then runs the base destructor. */
+void func_003AB1D8(void **interpolator, s32 flags) {
+    *interpolator = D_001D8118;
+    func_003AAF38(interpolator, flags);
 }
 /* localdecomp:end func_003AB1D8 */
 
@@ -178,8 +198,10 @@ extern void func_003AAF38();
 /* localdecomp:start func_003AB1F8 */
 extern s32 D_001D8100[2];
 extern void func_003AAF38();
-void func_003AB1F8(void **p, s32 f) {
-    *p = D_001D8100;
-    func_003AAF38(p, f);
+/* Destructor of the interpolator with vtable D_001D8100 (probably the color one): sets that
+   vtable, then runs the base destructor. */
+void func_003AB1F8(void **interpolator, s32 flags) {
+    *interpolator = D_001D8100;
+    func_003AAF38(interpolator, flags);
 }
 /* localdecomp:end func_003AB1F8 */

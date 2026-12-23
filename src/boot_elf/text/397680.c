@@ -461,101 +461,103 @@ extern Q_392A40 D_001D76F0_00397680[];
 extern f32 func_0038D478(f32);
 extern f32 func_0038D490(f32);
 #include "structs/sprite.h"
-void func_00397680(s32 tex, f32 x, f32 y, f32 w, f32 h, const SpriteVertexColors *col, f32 ang) {
-    V4_392A40 a, b, c, p0, p1, p2, p3;
-    unsigned long *q;
-    P_392108 *k = (P_392108 *)((tex << 2) + (s32)D_001D9EA8_00397680);
-    E_392A40 *e = D_001D9EAC_00397680 + k->b;
-    s32 tw = 1 << e->b6;
-    s32 th = 1 << e->b7;
-    c.x = x;
-    c.y = y;
-    a.x = h * func_0038D490(ang);
-    a.y = h * func_0038D478(ang);
-    b.x = -w * func_0038D478(ang);
-    b.y = w * func_0038D490(ang);
+/* Draws a whole HUD texture as a quad centered on (x, y) and rotated by ang radians, with a
+   color per corner. h is the half-size along the direction of ang and w the half-size across it. */
+void func_00397680(s32 texture, f32 x, f32 y, f32 w, f32 h, const SpriteVertexColors *colors, f32 angle) {
+    V4_392A40 half_along, half_across, center, corner0, corner1, corner2, corner3;
+    unsigned long *packet;
+    P_392108 *pair = (P_392108 *)((texture << 2) + (s32)D_001D9EA8_00397680);
+    E_392A40 *image = D_001D9EAC_00397680 + pair->b;
+    s32 tex_width = 1 << image->b6;
+    s32 tex_height = 1 << image->b7;
+    center.x = x;
+    center.y = y;
+    half_along.x = h * func_0038D490(angle);
+    half_along.y = h * func_0038D478(angle);
+    half_across.x = -w * func_0038D478(angle);
+    half_across.y = w * func_0038D490(angle);
     {
         Q_392A40 va, vb;
-        __asm__("lqc2 %0, %1" : "=j"(vb) : "m"(a));
-        __asm__("lqc2 %0, %1" : "=j"(va) : "m"(c));
+        __asm__("lqc2 %0, %1" : "=j"(vb) : "m"(half_along));
+        __asm__("lqc2 %0, %1" : "=j"(va) : "m"(center));
         __asm__("vadd.xyz %0, %1, %2" : "=j"(va) : "j"(va), "j"(vb));
-        __asm__("sqc2 %1, %0" : "=m"(p3) : "j"(va));
+        __asm__("sqc2 %1, %0" : "=m"(corner3) : "j"(va));
     }
     {
         Q_392A40 va, vb;
-        __asm__("lqc2 %0, %1" : "=j"(vb) : "m"(b));
-        __asm__("lqc2 %0, %1" : "=j"(va) : "m"(p3));
+        __asm__("lqc2 %0, %1" : "=j"(vb) : "m"(half_across));
+        __asm__("lqc2 %0, %1" : "=j"(va) : "m"(corner3));
         __asm__("vsub.xyz %0, %1, %2" : "=j"(va) : "j"(va), "j"(vb));
-        __asm__("sqc2 %1, %0" : "=m"(p3) : "j"(va));
+        __asm__("sqc2 %1, %0" : "=m"(corner3) : "j"(va));
     }
     {
         Q_392A40 va, vb;
-        __asm__("lqc2 %0, %1" : "=j"(va) : "m"(c));
-        __asm__("lqc2 %0, %1" : "=j"(vb) : "m"(a));
+        __asm__("lqc2 %0, %1" : "=j"(va) : "m"(center));
+        __asm__("lqc2 %0, %1" : "=j"(vb) : "m"(half_along));
         __asm__("vadd.xyz %0, %1, %2" : "=j"(va) : "j"(va), "j"(vb));
-        __asm__("sqc2 %1, %0" : "=m"(p2) : "j"(va));
+        __asm__("sqc2 %1, %0" : "=m"(corner2) : "j"(va));
     }
     {
         Q_392A40 va, vb;
-        __asm__("lqc2 %0, %1" : "=j"(vb) : "m"(b));
-        __asm__("lqc2 %0, %1" : "=j"(va) : "m"(p2));
+        __asm__("lqc2 %0, %1" : "=j"(vb) : "m"(half_across));
+        __asm__("lqc2 %0, %1" : "=j"(va) : "m"(corner2));
         __asm__("vadd.xyz %0, %1, %2" : "=j"(va) : "j"(va), "j"(vb));
-        __asm__("sqc2 %1, %0" : "=m"(p2) : "j"(va));
+        __asm__("sqc2 %1, %0" : "=m"(corner2) : "j"(va));
     }
     {
         Q_392A40 va, vb;
-        __asm__("lqc2 %0, %1" : "=j"(va) : "m"(c));
-        __asm__("lqc2 %0, %1" : "=j"(vb) : "m"(a));
+        __asm__("lqc2 %0, %1" : "=j"(va) : "m"(center));
+        __asm__("lqc2 %0, %1" : "=j"(vb) : "m"(half_along));
         __asm__("vsub.xyz %0, %1, %2" : "=j"(va) : "j"(va), "j"(vb));
-        __asm__("sqc2 %1, %0" : "=m"(p1) : "j"(va));
+        __asm__("sqc2 %1, %0" : "=m"(corner1) : "j"(va));
     }
     {
         Q_392A40 va, vb;
-        __asm__("lqc2 %0, %1" : "=j"(vb) : "m"(b));
-        __asm__("lqc2 %0, %1" : "=j"(va) : "m"(p1));
+        __asm__("lqc2 %0, %1" : "=j"(vb) : "m"(half_across));
+        __asm__("lqc2 %0, %1" : "=j"(va) : "m"(corner1));
         __asm__("vsub.xyz %0, %1, %2" : "=j"(va) : "j"(va), "j"(vb));
-        __asm__("sqc2 %1, %0" : "=m"(p1) : "j"(va));
+        __asm__("sqc2 %1, %0" : "=m"(corner1) : "j"(va));
     }
     {
         Q_392A40 va, vb;
-        __asm__("lqc2 %0, %1" : "=j"(va) : "m"(c));
-        __asm__("lqc2 %0, %1" : "=j"(vb) : "m"(a));
+        __asm__("lqc2 %0, %1" : "=j"(va) : "m"(center));
+        __asm__("lqc2 %0, %1" : "=j"(vb) : "m"(half_along));
         __asm__("vsub.xyz %0, %1, %2" : "=j"(va) : "j"(va), "j"(vb));
-        __asm__("sqc2 %1, %0" : "=m"(p0) : "j"(va));
+        __asm__("sqc2 %1, %0" : "=m"(corner0) : "j"(va));
     }
     {
         Q_392A40 va, vb;
-        __asm__("lqc2 %0, %1" : "=j"(va) : "m"(p0));
-        __asm__("lqc2 %0, %1" : "=j"(vb) : "m"(b));
+        __asm__("lqc2 %0, %1" : "=j"(va) : "m"(corner0));
+        __asm__("lqc2 %0, %1" : "=j"(vb) : "m"(half_across));
         __asm__("vadd.xyz %0, %1, %2" : "=j"(va) : "j"(va), "j"(vb));
-        __asm__("sqc2 %1, %0" : "=m"(p0) : "j"(va));
+        __asm__("sqc2 %1, %0" : "=m"(corner0) : "j"(va));
     }
     D_001DA050[0] = 0x10000008;
     D_001DA050[1] = 0;
     D_001DA050[2] = 0;
     D_001DA050[3] = 0x50000008;
     {
-        u32 *p = D_001DA050;
-        Q_392A40 *g = D_001D76F0_00397680;
-        D_001DA050 = p + 4;
-        *(Q_392A40 *)(p + 4) = *g;
+        u32 *head = D_001DA050;
+        Q_392A40 *giftag = D_001D76F0_00397680;
+        D_001DA050 = head + 4;
+        *(Q_392A40 *)(head + 4) = *giftag;
     }
-    q = (unsigned long *)(D_001DA050 + 4);
-    D_001DA050 = (u32 *)q;
-    q[0] = func_00396E18_00397680(tex);
-    q[1] = 0x15C;
-    q[2] = (s32)col->c0;
-    q[3] = 0;
-    q[4] = (unsigned long)(((s32)(p0.x) * 16 + D_001D4BD0 - 8) | ((long)((s32)(p0.y) * 16 + D_001D4BD4 - 8) << 16)) | (0xFFFFF0UL << 32);
-    q[5] = (s32)col->c1;
-    q[6] = tw << 4;
-    q[7] = (unsigned long)(((s32)(p1.x) * 16 + D_001D4BD0 - 8) | ((long)((s32)(p1.y) * 16 + D_001D4BD4 - 8) << 16)) | (0xFFFFF0UL << 32);
-    q[8] = (s32)col->c2;
-    q[9] = th << 20;
-    q[10] = (unsigned long)(((s32)(p2.x) * 16 + D_001D4BD0 - 8) | ((long)((s32)(p2.y) * 16 + D_001D4BD4 - 8) << 16)) | (0xFFFFF0UL << 32);
-    q[11] = (s32)col->c3;
-    q[12] = (th << 20) + (tw << 4);
-    q[13] = (unsigned long)(((s32)(p3.x) * 16 + D_001D4BD0 - 8) | ((long)((s32)(p3.y) * 16 + D_001D4BD4 - 8) << 16)) | (0xFFFFF0UL << 32);
+    packet = (unsigned long *)(D_001DA050 + 4);
+    D_001DA050 = (u32 *)packet;
+    packet[0] = func_00396E18_00397680(texture);
+    packet[1] = 0x15C;
+    packet[2] = (s32)colors->c0;
+    packet[3] = 0;
+    packet[4] = (unsigned long)(((s32)(corner0.x) * 16 + D_001D4BD0 - 8) | ((long)((s32)(corner0.y) * 16 + D_001D4BD4 - 8) << 16)) | (0xFFFFF0UL << 32);
+    packet[5] = (s32)colors->c1;
+    packet[6] = tex_width << 4;
+    packet[7] = (unsigned long)(((s32)(corner1.x) * 16 + D_001D4BD0 - 8) | ((long)((s32)(corner1.y) * 16 + D_001D4BD4 - 8) << 16)) | (0xFFFFF0UL << 32);
+    packet[8] = (s32)colors->c2;
+    packet[9] = tex_height << 20;
+    packet[10] = (unsigned long)(((s32)(corner2.x) * 16 + D_001D4BD0 - 8) | ((long)((s32)(corner2.y) * 16 + D_001D4BD4 - 8) << 16)) | (0xFFFFF0UL << 32);
+    packet[11] = (s32)colors->c3;
+    packet[12] = (tex_height << 20) + (tex_width << 4);
+    packet[13] = (unsigned long)(((s32)(corner3.x) * 16 + D_001D4BD0 - 8) | ((long)((s32)(corner3.y) * 16 + D_001D4BD4 - 8) << 16)) | (0xFFFFF0UL << 32);
     D_001DA050 += 0x1C;
 }
 /* localdecomp:end func_00397680 */

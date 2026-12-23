@@ -1,6 +1,6 @@
 #include "common.h"
 
-typedef struct { u8 pad0[0xF4]; u8 *p; } O_A;
+typedef struct { u8 pad0[0xF4]; u8 *city_select_screen; } O_A;
 
 /* localdecomp:start func_L39_006876A0 */
 /*
@@ -18,17 +18,17 @@ extern s32 func_L39_006B6AD0(s32);
 extern s32 func_L39_006B6BC0(void *);
 extern void func_1206F4(void *, s32);
 
-s32 func_L39_006876A0(void *manager, s32 a1, void *a2, void *a3, void *a4) {
+s32 func_L39_006876A0(void *manager, s32 title, void *message, void *buttons, void *reply) {
     void *screen;
 
     screen = *(void **)((u8 *)manager + 0xD4);
     if (screen != 0) {
-        func_L39_006B6A80(screen, a1);
-        func_L39_006B6AA8(screen, (s32)a2);
-        func_L39_006B6AD8(screen, (s32)a3);
+        func_L39_006B6A80(screen, title);
+        func_L39_006B6AA8(screen, (s32)message);
+        func_L39_006B6AD8(screen, (s32)buttons);
         func_L39_00687268(manager, 0x1C);
-        if (a4 != 0) {
-            func_1206F4(a4, func_L39_006B6AD0((s32)screen));
+        if (reply != 0) {
+            func_1206F4(reply, func_L39_006B6AD0((s32)screen));
         }
         return func_L39_006B6BC0(screen);
     }
@@ -45,14 +45,16 @@ void func_L39_00687268(void *, s32);
 void func_L39_0069F5E8(s32);
 void func_L39_0069F618(s32, s32);
 
-void func_L39_00687750(void *manager, s32 value) {
+void func_L39_00687750(void *manager, s32 enabled_weapons) {
     s32 screen;
 
     screen = *(s32 *)((u8 *)manager + 0x104);
     if (screen != 0) {
+        /* Screen 40 is the weapon picker. enabled_weapons reaches this call in the second
+           argument register. */
         func_L39_0069F5E8(screen);
         func_L39_00687268(manager, 0x28);
-        func_L39_0069F618(screen, value);
+        func_L39_0069F618(screen, enabled_weapons);
     }
 }
 /* localdecomp:end func_L39_00687750 */
@@ -65,14 +67,14 @@ void func_L39_00687750(void *manager, s32 value) {
 extern void func_L39_006C87E0(void *a);
 extern void func_L39_00687268(void *a, s32 b);
 s32 func_L39_006877B0(O_A *manager) {
-    u8 *screen = manager->p;
-    s32 choice = 0;
+    u8 *screen = manager->city_select_screen;
+    s32 city = 0;
     if (screen != 0) {
         func_L39_006C87E0(screen);
         func_L39_00687268(manager, 0x24);
-        choice = *(s32 *)(screen + 0x2A8);
+        city = *(s32 *)(screen + 0x2A8);
     }
-    return choice;
+    return city;
 }
 /* localdecomp:end func_L39_006877B0 */
 
@@ -87,16 +89,17 @@ void func_L39_00687268(void *, s32);
 void func_L39_006CAA70(void *);
 void func_L39_006CAA98(void *, s32, s32);
 
-s32 func_L39_00687800(void *manager, s32 arg1, s32 texts, s32 count, s32 first) {
+s32 func_L39_00687800(void *manager, s32 title, s32 texts, s32 count, s32 cursor) {
     void *screen = *(void **)((u8 *)manager + 0xF8);
     if (count > 0) {
         if (screen != 0) {
             do {
+                /* The title reaches this call in the second argument register. */
                 func_L39_006CAA70(screen);
                 func_L39_006CAA98(screen, texts, count);
             } while (0);
             do {
-                *(s32 *)((u8 *)screen + 0x6B0) = first;
+                *(s32 *)((u8 *)screen + 0x6B0) = cursor;
             } while (0);
             func_L39_00687268(manager, 0x25);
             if (*(u8 *)((u8 *)screen + 0x6B4) == 0) {
@@ -167,29 +170,29 @@ void func_L39_0067EE00(void *);
 
 void *func_L39_00687968(void *self) {
     u8 *manager;
-    u8 *p;
+    u8 *id_slot;
     s32 i;
-    s32 n1;
-    s32 n2;
+    s32 no_screen;
+    s32 no_request;
 
     manager = self;
     func_L39_0067EE00(self);
     *(u8 **)(manager + 0x60) = D_L39_0047C208;
-    n1 = -1;
-    n2 = 0x2D;
-    *(s32 *)(manager + 0x270) = n1;
-    *(s32 *)(manager + 0x284) = n2;
-    *(s32 *)(manager + 0x288) = n2;
-    *(s32 *)(manager + 0x274) = n1;
-    *(s32 *)(manager + 0x28C) = n2;
-    p = manager + 0x1C0;
+    no_screen = -1;
+    no_request = 0x2D;
+    *(s32 *)(manager + 0x270) = no_screen;
+    *(s32 *)(manager + 0x284) = no_request;
+    *(s32 *)(manager + 0x288) = no_request;
+    *(s32 *)(manager + 0x274) = no_screen;
+    *(s32 *)(manager + 0x28C) = no_request;
+    id_slot = manager + 0x1C0;
     i = 0x2A;
     do {
-        *(s32 *)(p - 0x15C) = 0;
+        *(s32 *)(id_slot - 0x15C) = 0;
         i--;
-        *(s32 *)(p - 0xB0) = 0;
-        *(s32 *)p = 0x2D;
-        p += 4;
+        *(s32 *)(id_slot - 0xB0) = 0;
+        *(s32 *)id_slot = 0x2D;
+        id_slot += 4;
     } while (i >= 0);
     return manager;
 }

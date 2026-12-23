@@ -30,36 +30,38 @@ extern u32 func_L01_00448CC0(f32, f32, f32, f32);
 extern f32 func_L39_005B44C8(void);
 extern f32 func_L39_005B4410(f32, f32);
 
-Eff005CB428 *func_L39_005CB428(u128_t *pos, u128_t *vec, u8 a, s32 w, u8 b, s32 c) {
-    Eff005CB428 *e = func_003CD108(0x28);
-    u8 *s;
-    f32 r;
-    if (e != 0) {
-        e->v10 = *pos;
-        s = (u8 *)&e->v20;
-        e->v20 = *vec;
-        e->w4 = func_L01_00448CC0(0.7f, 0.7f, 0.7f, 0.08f);
-        e->b1 = 0;
-        e->b9 = ((c >> 5) << 4) + 4;
-        e->b3 = 0x44;
-        r = func_L39_005B44C8();
-        *(f32 *)(s + 0x10) = r;
-        e->b8 = r * 256.0f;
-        e->b2 = D_L39_00296848[0][func_0019D510() & 7];
-        s[0x19] = b;
-        s[0x18] = a;
-        *(s16 *)(s + 0x14) = 0;
-        *(s16 *)(s + 0x16) = 0;
-        if (a < 5) {
-            f32 t = s[0x19] * 0.03125f;
-            e->fC = func_L39_005B4410(t * 21000.0f, t * 30000.0f);
-            e->hA = 15 - func_0019D510() % 12;
+/* Spawns a type 40 particle with a random one of eight textures and a size proportional to
+   `scale`/32; kinds below 5 get a random size and lifetime, others fixed ones. */
+Eff005CB428 *func_L39_005CB428(u128_t *position, u128_t *velocity, u8 kind, s32 user_arg, u8 scale, s32 c) {
+    Eff005CB428 *particle = func_003CD108(0x28);
+    u8 *data;
+    f32 random_turn;
+    if (particle != 0) {
+        particle->v10 = *position;
+        data = (u8 *)&particle->v20;
+        particle->v20 = *velocity;
+        particle->w4 = func_L01_00448CC0(0.7f, 0.7f, 0.7f, 0.08f);
+        particle->b1 = 0;
+        particle->b9 = ((c >> 5) << 4) + 4;
+        particle->b3 = 0x44;
+        random_turn = func_L39_005B44C8();
+        *(f32 *)(data + 0x10) = random_turn;
+        particle->b8 = random_turn * 256.0f;
+        particle->b2 = D_L39_00296848[0][func_0019D510() & 7];
+        data[0x19] = scale;
+        data[0x18] = kind;
+        *(s16 *)(data + 0x14) = 0;
+        *(s16 *)(data + 0x16) = 0;
+        if (kind < 5) {
+            f32 size_factor = data[0x19] * 0.03125f;
+            particle->fC = func_L39_005B4410(size_factor * 21000.0f, size_factor * 30000.0f);
+            particle->hA = 15 - func_0019D510() % 12;
         } else {
-            e->fC = s[0x19] * 0.03125f * 30000.0f;
-            e->hA = 15;
+            particle->fC = data[0x19] * 0.03125f * 30000.0f;
+            particle->hA = 15;
         }
-        *(s32 *)(s + 0x1C) = w;
+        *(s32 *)(data + 0x1C) = user_arg;
     }
-    return e;
+    return particle;
 }
 /* localdecomp:end func_L39_005CB428 */

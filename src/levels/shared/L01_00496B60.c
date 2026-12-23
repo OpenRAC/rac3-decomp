@@ -41,12 +41,14 @@ __asm__(".extern D_L01_001D91C8, 4");
 extern f32 D_L01_001D91CC;
 __asm__(".extern D_L01_001D91CC, 4");
 
-void func_L01_00496B60(s32 a0, Q_496B00 *a1) {
+/* Builds the standard frame and footer under root 0x470001, then lays out the screen's content
+   below container a0 inside rect. */
+void func_L01_00496B60(s32 container_id, Q_496B00 *rect) {
     func_L01_004980C0(0xD, D_L01_001D91D0, 0x470001, 0x470002, 0x470003, 0x470004, 0x470005, 0x470006,
                       0x470007, 0xD0008, 0, 0x470008, 0x470009);
     func_003E8FE8(0x47000A, func_00381FF0(0xC96), 0x8066CCFF, 0.5f, 0.93f, 1.0f, 1.0f);
     func_L01_00516AA0(0x47000A, 0x40, 1);
     func_003E8630(0x470001, 0x47000A);
-    func_L01_00497AC8(func_L01_00496C88, a0, (s32)a1, 1, 1, 1, D_L01_001D91C8, D_L01_001D91CC);
+    func_L01_00497AC8(func_L01_00496C88, container_id, (s32)rect, 1, 1, 1, D_L01_001D91C8, D_L01_001D91CC);
 }
 /* localdecomp:end func_L01_00496B60 */

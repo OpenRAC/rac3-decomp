@@ -41,155 +41,163 @@ extern s32 func_L01_003FB640(void *, s32, f32, void *);
 extern s32 func_L01_003FC480(void *, s32, f32, f32, void *);
 extern s32 func_L01_003FDCA0(void *, s32, f32);
 
-static __inline__ s16 Dec16_0062AE10(u8 *q) {
+/* Reads a protected 16-bit value from the pool; the value is stored twice and copies that
+   disagree are divided away. An unused handle reads as 0. */
+static __inline__ s16 Dec16_0062AE10(u8 *handle) {
     Buf_0062AE10 buf;
-    u32 a;
-    u32 b;
-    s32 n;
-    s32 k;
-    s32 m;
+    u32 key;
+    u32 word;
+    s32 slot;
+    s32 rotation;
+    s32 column;
     s32 i;
-    u8 *d;
+    u8 *out;
 
-    if (*q == 0) {
+    if (*handle == 0) {
         return 0;
     }
-    n = *q;
-    k = ((u32)q - n) & 7;
-    m = n + 1;
-    d = buf.b;
+    slot = *handle;
+    rotation = ((u32)handle - slot) & 7;
+    column = slot + 1;
+    out = buf.b;
     for (i = 0; i < 24; i += 3) {
-        *d++ = D_L39_004997E0[m + ((k + i) & 7) * 255];
+        *out++ = D_L39_004997E0[column + ((rotation + i) & 7) * 255];
     }
-    a = buf.w[0] ^ (u32)q;
-    b = buf.w[1] ^ a;
-    buf.w[0] = a;
-    buf.w[1] = (b >> 16) / (((b ^ (b >> 16)) << 16) + 1);
+    key = buf.w[0] ^ (u32)handle;
+    word = buf.w[1] ^ key;
+    buf.w[0] = key;
+    buf.w[1] = (word >> 16) / (((word ^ (word >> 16)) << 16) + 1);
     return buf.h[2];
 }
 
-static __inline__ u32 Dec32_0062AE10(u8 *q) {
+/* Reads a protected 32-bit value: gathers its bytes from the pool column the handle selects and
+   unmasks them with the handle's address. An unused handle reads as 0. */
+static __inline__ u32 Dec32_0062AE10(u8 *handle) {
     Buf_0062AE10 buf;
-    u32 a;
-    u32 b;
-    s32 n;
-    s32 k;
-    s32 m;
+    u32 key;
+    u32 word;
+    s32 slot;
+    s32 rotation;
+    s32 column;
     s32 i;
-    u8 *d;
+    u8 *out;
 
-    if (*q == 0) {
+    if (*handle == 0) {
         return 0;
     }
-    n = *q;
-    k = ((u32)q - n) & 7;
-    m = n + 1;
-    d = buf.b;
+    slot = *handle;
+    rotation = ((u32)handle - slot) & 7;
+    column = slot + 1;
+    out = buf.b;
     for (i = 0; i < 40; i += 5) {
-        *d++ = D_L39_004997E0[m + ((k + i) & 7) * 255];
+        *out++ = D_L39_004997E0[column + ((rotation + i) & 7) * 255];
     }
-    a = buf.w[0] ^ (u32)q;
-    b = buf.w[1] ^ a;
-    buf.w[0] = a;
-    buf.w[1] = b;
-    return b;
+    key = buf.w[0] ^ (u32)handle;
+    word = buf.w[1] ^ key;
+    buf.w[0] = key;
+    buf.w[1] = word;
+    return word;
 }
 
-static __inline__ s32 Is32_0062AE10(u8 *q, u32 v) {
-    return Dec32_0062AE10(q) == v;
+/* Tests whether a protected 32-bit value equals v. */
+static __inline__ s32 Is32_0062AE10(u8 *handle, u32 value) {
+    return Dec32_0062AE10(handle) == value;
 }
 
-s32 func_L39_0062AE10(Obj *obj, s32 idx) {
-    u8 *s = (u8 *)obj;
-    s32 hit;
-    s32 c;
-    s32 mask;
+/* One collision pass for the hero: raises him by his probe height, pushes him out of the world
+   up to 8 times, lowers him again and notes the contact point and ground. Returns -1 if that
+   moved him more than 1.5 radii (on attempt 15 the move is clamped to one radius), else 1. */
+s32 func_L39_0062AE10(Obj *hero, s32 attempt) {
+    u8 *hero_bytes = (u8 *)hero;
+    s32 tilted;
+    s32 extra_layer;
+    s32 coll_flags;
     s32 i;
-    s32 r;
+    s32 collided;
 
-    if (Dec16_0062AE10(s + 0x313) != 0) {
+    if (Dec16_0062AE10(hero_bytes + 0x313) != 0) {
         return 1;
     }
     {
-    vu0_v4 save;
-    vu0_v4 vel;
+    vu0_v4 start_pos;
+    vu0_v4 probe_offset;
 
-    save = *(vu0_v4 *)(s + 0xA0);
-    qzero(&vel);
-    hit = 0;
-    if (func_0038CE68(s + 0x40, s + 0x250) > -0.92f) {
-        hit = 1;
+    start_pos = *(vu0_v4 *)(hero_bytes + 0xA0);
+    qzero(&probe_offset);
+    tilted = 0;
+    if (func_0038CE68(hero_bytes + 0x40, hero_bytes + 0x250) > -0.92f) {
+        tilted = 1;
     }
-    if (s[0x1A06] != 0 || *(s16 *)(s + 0x33E) != 0 || hit) {
-        if (s[0x1A06] == 1 || *(s16 *)(s + 0x33E) != 0) {
-            func_L39_00632180(s, &vel.x, 0, 0.0f, 0.0f, 0.6f);
+    if (hero_bytes[0x1A06] != 0 || *(s16 *)(hero_bytes + 0x33E) != 0 || tilted) {
+        if (hero_bytes[0x1A06] == 1 || *(s16 *)(hero_bytes + 0x33E) != 0) {
+            func_L39_00632180(hero_bytes, &probe_offset.x, 0, 0.0f, 0.0f, 0.6f);
         } else {
-            func_L39_00632180(s, &vel.x, 0, 0.0f, 0.0f, *(f32 *)(s + 0x1E4));
+            func_L39_00632180(hero_bytes, &probe_offset.x, 0, 0.0f, 0.0f, *(f32 *)(hero_bytes + 0x1E4));
         }
     } else {
-        vel.z = *(f32 *)(s + 0x1E4);
+        probe_offset.z = *(f32 *)(hero_bytes + 0x1E4);
     }
-    vec_add_ab(s + 0xA0, s + 0xA0, &vel);
+    vec_add_ab(hero_bytes + 0xA0, hero_bytes + 0xA0, &probe_offset);
 
-    c = 0;
-    if (Is32_0062AE10(s + 0x19E4, 0x7E) ||
-        (Is32_0062AE10(s + 0x19E4, 0x90) && Is32_0062AE10(s + 0x19E7, 0x7E))) {
-        c = 0xD;
+    extra_layer = 0;
+    if (Is32_0062AE10(hero_bytes + 0x19E4, 0x7E) ||
+        (Is32_0062AE10(hero_bytes + 0x19E4, 0x90) && Is32_0062AE10(hero_bytes + 0x19E7, 0x7E))) {
+        extra_layer = 0xD;
     }
-    mask = (c << 8) | 0x24;
+    coll_flags = (extra_layer << 8) | 0x24;
 
     for (i = 0; i < 8; i++) {
-        if (s[0x1A06] != 0 || hit) {
-            r = func_L01_003FB640(s + 0xA0, mask, *(f32 *)(s + 0x1F4), *(void **)(s + 0x2524));
-            if (Dec16_0062AE10(s + 0x312) == 0) {
-                r |= func_L01_003FDCA0(s + 0xA0, 0, *(f32 *)(s + 0x1F4));
+        if (hero_bytes[0x1A06] != 0 || tilted) {
+            collided = func_L01_003FB640(hero_bytes + 0xA0, coll_flags, *(f32 *)(hero_bytes + 0x1F4), *(void **)(hero_bytes + 0x2524));
+            if (Dec16_0062AE10(hero_bytes + 0x312) == 0) {
+                collided |= func_L01_003FDCA0(hero_bytes + 0xA0, 0, *(f32 *)(hero_bytes + 0x1F4));
             }
         } else {
-            f32 t = *(f32 *)(s + 0x1E0) - *(f32 *)(s + 0x1E4);
-            if (t < 0.05f) {
-                t = 0.05f;
+            f32 depth = *(f32 *)(hero_bytes + 0x1E0) - *(f32 *)(hero_bytes + 0x1E4);
+            if (depth < 0.05f) {
+                depth = 0.05f;
             }
-            r = func_L01_003FC480(s + 0xA0, mask, *(f32 *)(s + 0x1F4), t, *(void **)(s + 0x2524));
-            if (Dec16_0062AE10(s + 0x312) == 0) {
-                r |= func_L01_003FDCA0(s + 0xA0, 0, *(f32 *)(s + 0x1F4));
+            collided = func_L01_003FC480(hero_bytes + 0xA0, coll_flags, *(f32 *)(hero_bytes + 0x1F4), depth, *(void **)(hero_bytes + 0x2524));
+            if (Dec16_0062AE10(hero_bytes + 0x312) == 0) {
+                collided |= func_L01_003FDCA0(hero_bytes + 0xA0, 0, *(f32 *)(hero_bytes + 0x1F4));
             }
         }
-        if (r == 0) {
+        if (collided == 0) {
             break;
         }
-        *(q128 *)(s + 0xA0) = *(q128 *)&D_L39_0025F740.v30;
-        *(q128 *)(s + 0x1C0) = *(q128 *)&D_L39_0025F740.v40;
-        *(q128 *)(s + 0x1D0) = *(q128 *)&D_L39_0025F740.v20;
-        s[0x216] = 1;
-        *(s32 *)(s + 0x1FC) = D_L39_0025F740.f18;
+        *(q128 *)(hero_bytes + 0xA0) = *(q128 *)&D_L39_0025F740.v30;
+        *(q128 *)(hero_bytes + 0x1C0) = *(q128 *)&D_L39_0025F740.v40;
+        *(q128 *)(hero_bytes + 0x1D0) = *(q128 *)&D_L39_0025F740.v20;
+        hero_bytes[0x216] = 1;
+        *(s32 *)(hero_bytes + 0x1FC) = D_L39_0025F740.f18;
     }
 
-    vec_sub_ba(s + 0xA0, s + 0xA0, &vel);
+    vec_sub_ba(hero_bytes + 0xA0, hero_bytes + 0xA0, &probe_offset);
     {
-    vu0_v4 d;
-    f32 len;
+    vu0_v4 moved;
+    f32 moved_length;
 
-    vec_sub_ba(&d, s + 0xA0, &save);
-    len = func_0038CEA8(&d);
-    if (*(f32 *)(s + 0x1F4) * 1.5f < len) {
-        if (idx == 15) {
-        if (d.x > 512.0f) {
-            d.x = 512.0f;
-        } else if (d.x < -512.0f) {
-            d.x = -512.0f;
+    vec_sub_ba(&moved, hero_bytes + 0xA0, &start_pos);
+    moved_length = func_0038CEA8(&moved);
+    if (*(f32 *)(hero_bytes + 0x1F4) * 1.5f < moved_length) {
+        if (attempt == 15) {
+        if (moved.x > 512.0f) {
+            moved.x = 512.0f;
+        } else if (moved.x < -512.0f) {
+            moved.x = -512.0f;
         }
-        if (d.y > 512.0f) {
-            d.y = 512.0f;
-        } else if (d.y < -512.0f) {
-            d.y = -512.0f;
+        if (moved.y > 512.0f) {
+            moved.y = 512.0f;
+        } else if (moved.y < -512.0f) {
+            moved.y = -512.0f;
         }
-        if (d.z > 512.0f) {
-            d.z = 512.0f;
-        } else if (d.z < -512.0f) {
-            d.z = -512.0f;
+        if (moved.z > 512.0f) {
+            moved.z = 512.0f;
+        } else if (moved.z < -512.0f) {
+            moved.z = -512.0f;
         }
-        func_0038CF68(&d, &d, *(f32 *)(s + 0x1F4));
-        vec_add_ab(s + 0xA0, &save, &d);
+        func_0038CF68(&moved, &moved, *(f32 *)(hero_bytes + 0x1F4));
+        vec_add_ab(hero_bytes + 0xA0, &start_pos, &moved);
         }
         return -1;
     }

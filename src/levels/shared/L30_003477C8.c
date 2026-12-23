@@ -12,29 +12,32 @@ extern s32 func_L30_0034D8D8(void *, f32);
 extern void func_L30_00348240(u8 *);
 extern void func_L30_003478F0(u8 *);
 extern void func_L01_004450F0(void *, s32, s32);
-void func_L30_003477C8(u8 *m) {
-    u8 *v;
-    V_003477C8 d;
-    s32 t;
+/* Common crawler step: in view it emits effects chosen by level (flame on levels 30 and 34,
+   debris on 35), damages what it touches while searching or crawling, and switches to state 0x42
+   once it leaves the view if flag bit 0 at pvars+0x68 is set. */
+void func_L30_003477C8(u8 *moby) {
+    u8 *pvars;
+    V_003477C8 push;
+    s32 level;
 
-    v = *(u8 **)(m + 0x68);
-    if (m[0x20] != 0x42 && func_L30_0034D8D8(m + 0x10, 1.4f)) {
-        t = D_001D545C;
-        if (t == 0x22 || t == 0x1E) {
-            func_L30_00348240(m);
-            t = D_001D545C;
+    pvars = *(u8 **)(moby + 0x68);
+    if (moby[0x20] != 0x42 && func_L30_0034D8D8(moby + 0x10, 1.4f)) {
+        level = D_001D545C;
+        if (level == 0x22 || level == 0x1E) {
+            func_L30_00348240(moby);
+            level = D_001D545C;
         }
-        if (t == 0x23) {
-            func_L30_003478F0(m);
+        if (level == 0x23) {
+            func_L30_003478F0(moby);
         }
     }
-    if ((u8)(m[0x20] - 1) < 2) {
-        vec_sub_ba(&d, &D_001A4C60, m + 0x10);
-        func_L30_0034CB68(m, &d, 1, -1, (int)(m + 0x10), 1, 20.0f, *(f32 *)(v + 0x40));
+    if ((u8)(moby[0x20] - 1) < 2) {
+        vec_sub_ba(&push, &D_001A4C60, moby + 0x10);
+        func_L30_0034CB68(moby, &push, 1, -1, (int)(moby + 0x10), 1, 20.0f, *(f32 *)(pvars + 0x40));
     }
-    if (func_L30_0034D8D8(m + 0x10, 1.5f) == 0 && m[0x20] == 2) {
-        if (*(s32 *)(v + 0x68) & 1) {
-            func_L01_004450F0(m, 0x42, -1);
+    if (func_L30_0034D8D8(moby + 0x10, 1.5f) == 0 && moby[0x20] == 2) {
+        if (*(s32 *)(pvars + 0x68) & 1) {
+            func_L01_004450F0(moby, 0x42, -1);
         }
     }
 }
@@ -84,65 +87,68 @@ __asm__(".extern D_L30_001DF2C0, 16");
 extern u8 *D_L30_0021F098[];
 extern u8 D_L30_001E11C8_003478F0[] __attribute__((section(".sdata")));
 
-void func_L30_003478F0(u8 *p) {
-    u8 *s;
-    f32 *a;
-    f32 *b;
+/* Advances three wrapping phases, then spawns a burst of spinning sprite particles around the
+   crawler, thrown sideways relative to its heading with random texture and blend, and runs its
+   particle emitter. */
+void func_L30_003478F0(u8 *moby) {
+    u8 *pvars;
+    f32 *phase;
+    f32 *phase_step;
     s32 i;
     s32 n;
-    s32 c;
-    s32 d;
-    s32 k;
+    s32 life;
+    s32 spin;
+    s32 color;
     f32 t;
-    f32 rad;
+    f32 radius;
     f32 f;
     f32 g;
     f32 h;
-    u8 *r;
-    vu0_v4 v __attribute__((aligned(16)));
-    vu0_v4 w __attribute__((aligned(16)));
+    u8 *particle;
+    vu0_v4 position __attribute__((aligned(16)));
+    vu0_v4 velocity __attribute__((aligned(16)));
 
-    s = *(u8 **)(p + 0x68);
-    a = (f32 *)(s + 0x58);
-    b = D_L30_001DD150;
+    pvars = *(u8 **)(moby + 0x68);
+    phase = (f32 *)(pvars + 0x58);
+    phase_step = D_L30_001DD150;
     for (i = 2; i >= 0; i--) {
-        t = *a + *b++;
-        *a++ = t - cvtsw_asm(cvtws_asm(t));
+        t = *phase + *phase_step++;
+        *phase++ = t - cvtsw_asm(cvtws_asm(t));
     }
     for (n = 0; n < D_L30_001DD0A0; n++) {
-        qzero(&v);
-        rad = func_003C4088(D_L30_001DD0A8, D_L30_001DD0A4,
-                          func_L03_0034B440(1, 0, 5, D_L30_001DF2C0 + D_L30_001DD12C + *(s32 *)(s + 0x54) - D_L30_001DD120,
+        qzero(&position);
+        radius = func_003C4088(D_L30_001DD0A8, D_L30_001DD0A4,
+                          func_L03_0034B440(1, 0, 5, D_L30_001DF2C0 + D_L30_001DD12C + *(s32 *)(pvars + 0x54) - D_L30_001DD120,
                                             D_L30_001DD12C, 1.0f));
-        func_L30_0034C958(&v, rad);
-        f = rad * rad - v.x * v.x - v.z * v.z;
+        func_L30_0034C958(&position, radius);
+        f = radius * radius - position.x * position.x - position.z * position.z;
         f = sqrt_asm(f);
-        v.y -= f;
-        vec_add_ba(&v, &v, p + 0x10);
-        c = func_00382498(D_L30_001DD098, D_L30_001DD094);
-        d = func_00382498(-D_L30_001DD09C, D_L30_001DD09C);
+        position.y -= f;
+        vec_add_ba(&position, &position, moby + 0x10);
+        life = func_00382498(D_L30_001DD098, D_L30_001DD094);
+        spin = func_00382498(-D_L30_001DD09C, D_L30_001DD09C);
         g = func_003824E0(D_L30_001DD0B0, D_L30_001DD0AC);
         h = func_003824E0(D_L30_001DD08C, D_L30_001DD088);
-        f = func_003824E0(D_L30_001DD0BC, D_L30_001DD0B8) * *(f32 *)(s + 0x50);
-        w.x = func_0038D098(func_0038DB48(*(f32 *)(s + 0x48) + (*(s32 *)(s + 0x4C) ? 1.5707963705062866f : -1.5707963705062866f))) * f;
-        w.z = func_0038D0B0(func_0038DB48(*(f32 *)(s + 0x48) + (*(s32 *)(s + 0x4C) ? 1.5707963705062866f : -1.5707963705062866f))) * f;
-        w.y = 0;
-        k = func_0038DBD8(func_003824E0(w.y, 1.0f), D_L30_001DD080, D_L30_001DD084);
-        r = func_L01_00475C60(&v, &w, c, d, k, D_L30_001DD07C, g, g / D_L30_001DD0B4, h, 0);
-        if (r != 0) {
+        f = func_003824E0(D_L30_001DD0BC, D_L30_001DD0B8) * *(f32 *)(pvars + 0x50);
+        velocity.x = func_0038D098(func_0038DB48(*(f32 *)(pvars + 0x48) + (*(s32 *)(pvars + 0x4C) ? 1.5707963705062866f : -1.5707963705062866f))) * f;
+        velocity.z = func_0038D0B0(func_0038DB48(*(f32 *)(pvars + 0x48) + (*(s32 *)(pvars + 0x4C) ? 1.5707963705062866f : -1.5707963705062866f))) * f;
+        velocity.y = 0;
+        color = func_0038DBD8(func_003824E0(velocity.y, 1.0f), D_L30_001DD080, D_L30_001DD084);
+        particle = func_L01_00475C60(&position, &velocity, life, spin, color, D_L30_001DD07C, g, g / D_L30_001DD0B4, h, 0);
+        if (particle != 0) {
             if (func_00382498(0, 2) == 0) {
-                r[2] = D_L30_0021F098[D_L30_001DD188.idx][D_L30_001DD188.off];
+                particle[2] = D_L30_0021F098[D_L30_001DD188.idx][D_L30_001DD188.off];
             } else {
-                r[2] = D_L30_0021F098[D_L30_001DD190.idx][D_L30_001DD190.off];
+                particle[2] = D_L30_0021F098[D_L30_001DD190.idx][D_L30_001DD190.off];
             }
             if (func_00382498(0, D_L30_001DD184) == 0) {
-                r[3] = 0x44;
+                particle[3] = 0x44;
             } else {
-                r[3] = 0x48;
+                particle[3] = 0x48;
             }
         }
     }
-    func_L30_0034C8A8(D_L30_001E11C8_003478F0, p);
+    func_L30_0034C8A8(D_L30_001E11C8_003478F0, moby);
 }
 /* localdecomp:end func_L30_003478F0 */
 
@@ -192,49 +198,52 @@ typedef struct {
     V_00347C20 pos;
 } Particle_00347C20;
 
+/* Update for the crawler's spray particles: on the first frame it is placed near the crawler
+   with a sideways and outward velocity; after that it falls along its own acceleration while
+   fading and resizing with age. */
 void func_L30_00347C20(u8 *arg0, u8 *arg1) {
-    Particle_00347C20 *a0 = (Particle_00347C20 *)arg0;
-    Params_00347C20 *a1 = (Params_00347C20 *)arg1;
-    Owner_00347C20 *o;
-    u8 *v;
-    void *t;
-    V_00347C20 d, w;
-    f32 s, k, r, lo, x;
+    Particle_00347C20 *particle = (Particle_00347C20 *)arg0;
+    Params_00347C20 *params = (Params_00347C20 *)arg1;
+    Owner_00347C20 *owner;
+    u8 *pvars;
+    void *system;
+    V_00347C20 velocity, outward;
+    f32 s, k, age_fraction, lo, x;
 
-    if (a1 != 0) {
-        o = a1->owner;
-        t = a1->system;
-        v = o->vars;
-        if (o != 0) {
-            if (v != 0 && t != 0) {
-                if (a1->flags & 1) {
-                    a0->pos = o->pos;
-                    func_L30_0034C958(&a0->pos, D_L30_001DD048[0]);
-                    s = func_003824E0(D_L30_001DD078, D_L30_001DD074) * *(f32 *)(v + 0x50);
-                    d.x = func_0038D098(func_0038DB48(*(f32 *)(v + 0x48) + (*(s32 *)(v + 0x4C) ? 1.5707964f : -1.5707964f))) * s;
-                    d.z = func_0038D0B0(func_0038DB48(*(f32 *)(v + 0x48) + (*(s32 *)(v + 0x4C) ? 1.5707964f : -1.5707964f))) * s;
-                    d.y = 0;
+    if (params != 0) {
+        owner = params->owner;
+        system = params->system;
+        pvars = owner->vars;
+        if (owner != 0) {
+            if (pvars != 0 && system != 0) {
+                if (params->flags & 1) {
+                    particle->pos = owner->pos;
+                    func_L30_0034C958(&particle->pos, D_L30_001DD048[0]);
+                    s = func_003824E0(D_L30_001DD078, D_L30_001DD074) * *(f32 *)(pvars + 0x50);
+                    velocity.x = func_0038D098(func_0038DB48(*(f32 *)(pvars + 0x48) + (*(s32 *)(pvars + 0x4C) ? 1.5707964f : -1.5707964f))) * s;
+                    velocity.z = func_0038D0B0(func_0038DB48(*(f32 *)(pvars + 0x48) + (*(s32 *)(pvars + 0x4C) ? 1.5707964f : -1.5707964f))) * s;
+                    velocity.y = 0;
                     k = func_003824E0(D_L30_001DD058, D_L30_001DD054);
-                    w.x = func_0038D098(*(f32 *)(v + 0x48)) * k;
-                    w.z = func_0038D0B0(*(f32 *)(v + 0x48)) * k;
-                    w.y = 0;
-                    vec_add_ab(&d, &d, &w);
-                    a1->speedX = d.x;
-                    a1->speedY = d.z;
-                    a1->speedZ = func_003824E0(D_L30_001DD044, D_L30_001DD040);
-                    a0->kind = 0x49;
-                    a0->color = 0x80000000;
-                    a1->scale = func_003824E0(D_L30_001DD064, D_L30_001DD060);
+                    outward.x = func_0038D098(*(f32 *)(pvars + 0x48)) * k;
+                    outward.z = func_0038D0B0(*(f32 *)(pvars + 0x48)) * k;
+                    outward.y = 0;
+                    vec_add_ab(&velocity, &velocity, &outward);
+                    params->speedX = velocity.x;
+                    params->speedY = velocity.z;
+                    params->speedZ = func_003824E0(D_L30_001DD044, D_L30_001DD040);
+                    particle->kind = 0x49;
+                    particle->color = 0x80000000;
+                    params->scale = func_003824E0(D_L30_001DD064, D_L30_001DD060);
                 }
-                r = func_L03_0034B440(1, 0, 0, a0->age, a1->life, 1.0f);
-                a1->speedY = a1->speedY + a1->speedZ;
-                a0->pos.x = a0->pos.x + a1->speedX;
-                a0->pos.z = a0->pos.z + a1->speedY;
-                a0->color = (s32)(D_L30_001DD03C * (1.0f - r)) << 24;
-                lo = (f32)(a1->color & 0xFF);
-                x = lo + (lo + D_L30_001DD05C * (f32)a1->life * (f32)(a1->color >> 8) * 0.00390625f);
-                a0->alpha = (s32)func_003C4088(lo, x, func_L03_0034B148(a0->age, a1->life, 0.0f)) % 256;
-                a0->size = a1->scale * func_003C4088(1.0f, D_L30_001DD068, r);
+                age_fraction = func_L03_0034B440(1, 0, 0, particle->age, params->life, 1.0f);
+                params->speedY = params->speedY + params->speedZ;
+                particle->pos.x = particle->pos.x + params->speedX;
+                particle->pos.z = particle->pos.z + params->speedY;
+                particle->color = (s32)(D_L30_001DD03C * (1.0f - age_fraction)) << 24;
+                lo = (f32)(params->color & 0xFF);
+                x = lo + (lo + D_L30_001DD05C * (f32)params->life * (f32)(params->color >> 8) * 0.00390625f);
+                particle->alpha = (s32)func_003C4088(lo, x, func_L03_0034B148(particle->age, params->life, 0.0f)) % 256;
+                particle->size = params->scale * func_003C4088(1.0f, D_L30_001DD068, age_fraction);
             }
         }
     }
@@ -274,18 +283,20 @@ extern void func_L01_004AA7E8(void *, s32);
 extern void func_L03_0034B218(u8 *, s32, s32, f32, s32, void *);
 extern void func_L30_00347C20(u8 *, u8 *);
 
+/* Initialises a crawler: scales its radius and speed by the moby's scale, gives it a random
+   phase, turns its collision off and sets up its particle emitter once. */
 void func_L30_00347EF0(u8 *moby) {
-    u8 *v = *(u8 **)(moby + 0x68);
+    u8 *pvars = *(u8 **)(moby + 0x68);
     s32 t = D_L30_001DD12C;
-    f32 r = *(f32 *)(moby + 0x2C) / *(f32 *)(*(u8 **)(moby + 0x24) + 0x24);
-    f32 x = D_L30_001DD004 * r;
-    f32 y = D_L30_001DD008 * r;
-    f32 z = *(f32 *)(v + 0x50) * r;
-    *(f32 *)(v + 0x40) = x;
-    *(f32 *)(v + 0x50) = z;
-    *(f32 *)(v + 0x44) = y;
-    *(s32 *)(v + 0x54) = func_00382498(0, t);
-    *(s32 *)(v + 0x64) = -1;
+    f32 scale = *(f32 *)(moby + 0x2C) / *(f32 *)(*(u8 **)(moby + 0x24) + 0x24);
+    f32 radius = D_L30_001DD004 * scale;
+    f32 margin = D_L30_001DD008 * scale;
+    f32 speed = *(f32 *)(pvars + 0x50) * scale;
+    *(f32 *)(pvars + 0x40) = radius;
+    *(f32 *)(pvars + 0x50) = speed;
+    *(f32 *)(pvars + 0x44) = margin;
+    *(s32 *)(pvars + 0x54) = func_00382498(0, t);
+    *(s32 *)(pvars + 0x64) = -1;
     *(s32 *)(moby + 0x98) = 0;
     *(u16 *)(moby + 0x34) = (*(u16 *)(moby + 0x34) | 0x41) & ~0x1000;
     func_L01_004AA7E8(moby, 1);
@@ -316,28 +327,30 @@ extern s32 func_003D3CB0(void *, void *, s32, void *, s32);
 extern f32 func_0038CF00(void *, void *);
 extern vu0_v4 D_L30_001E9020;
 
+/* Moves the crawler along the surface: travels at right angles to its heading, and if a wall is
+   ahead stops short of it and turns its heading by 90 degrees. */
 void func_L30_00347FC8(u8 *moby) {
-    V_00347FC8 *v = *(V_00347FC8 **)(moby + 0x68);
-    vu0_v4 a;
-    vu0_v4 b;
+    V_00347FC8 *pvars = *(V_00347FC8 **)(moby + 0x68);
+    vu0_v4 ahead;
+    vu0_v4 step;
     vu0_v4 c;
     vu0_v4 d;
 
-    a.x = func_0038D098(func_0038DB48(v->f48 + (v->f4C ? 1.5707964f : -1.5707964f))) * v->f40;
-    a.z = func_0038D0B0(func_0038DB48(v->f48 + (v->f4C ? 1.5707964f : -1.5707964f))) * v->f40;
-    a.y = 0.0f;
-    c = a;
-    func_0038CF68(&a, &a, v->f40);
-    func_0038CF68(&b, &a, v->f50);
-    func_0038CF68(&d, &a, v->f40 + v->f40);
-    vec_add_ba(&c, &a, &b);
-    vec_add_ab(&a, moby + 0x10, &a);
+    ahead.x = func_0038D098(func_0038DB48(pvars->f48 + (pvars->f4C ? 1.5707964f : -1.5707964f))) * pvars->f40;
+    ahead.z = func_0038D0B0(func_0038DB48(pvars->f48 + (pvars->f4C ? 1.5707964f : -1.5707964f))) * pvars->f40;
+    ahead.y = 0.0f;
+    c = ahead;
+    func_0038CF68(&ahead, &ahead, pvars->f40);
+    func_0038CF68(&step, &ahead, pvars->f50);
+    func_0038CF68(&d, &ahead, pvars->f40 + pvars->f40);
+    vec_add_ba(&c, &ahead, &step);
+    vec_add_ab(&ahead, moby + 0x10, &ahead);
     vec_add_ab(&c, moby + 0x10, &c);
     vec_add_ab(&d, moby + 0x10, &d);
-    if (func_003D3CB0(&a, &c, 0x12, moby, 0)) {
-        func_0038CF68(&b, &b, func_0038CF00(&a, &D_L30_001E9020));
-        v->f48 = v->f48 + (v->f4C ? 1.5707964f : -1.5707964f);
+    if (func_003D3CB0(&ahead, &c, 0x12, moby, 0)) {
+        func_0038CF68(&step, &step, func_0038CF00(&ahead, &D_L30_001E9020));
+        pvars->f48 = pvars->f48 + (pvars->f4C ? 1.5707964f : -1.5707964f);
     }
-    vec_add_ab(moby + 0x10, moby + 0x10, &b);
+    vec_add_ab(moby + 0x10, moby + 0x10, &step);
 }
 /* localdecomp:end func_L30_00347FC8 */

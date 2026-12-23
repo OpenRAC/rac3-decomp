@@ -36,26 +36,29 @@ extern s32 func_0038CAD0(void *);
 extern void func_003C2880(void *);
 extern void func_0038D000(void *, void *, void *);
 
-void func_L39_0051C2F8(M_0051C2F8 *self) {
-    V_0051C2F8 *v = self->f68;
-    O_0051C2F8 *o;
-    void *b;
+/* Update of an effect attached to a class 0xA5D moby: it travels along the owner's local axis,
+   keeps the owner's rotation, grows, fades past distance 8 and is removed at 8.8, on timeout or
+   when the owner is gone. */
+void func_L39_0051C2F8(M_0051C2F8 *moby) {
+    V_0051C2F8 *pvars = moby->f68;
+    O_0051C2F8 *owner;
+    void *owner_pvars;
 
-    v->f4 += 0.32000002f;
-    if (func_0038CAD0(&v->f8) || v->f4 >= 8.8f || (o = v->f0) == 0 || o->fAA != 0xA5D
-        || o->f20 == 0xFE || o->f20 == 0xFD) {
-        func_003C2880(self);
+    pvars->f4 += 0.32000002f;
+    if (func_0038CAD0(&pvars->f8) || pvars->f4 >= 8.8f || (owner = pvars->f0) == 0 || owner->fAA != 0xA5D
+        || owner->f20 == 0xFE || owner->f20 == 0xFD) {
+        func_003C2880(moby);
         return;
     }
-    b = o->f68;
-    qzero(self->f10);
-    self->f10[1] = -v->f4;
-    func_0038D000(self->f10, self->f10, (u8 *)v->f0 + 0xC0);
-    vec_add_ba(self->f10, self->f10, b);
-    self->fF0 = v->f0->fF0;
-    if (v->f4 > 8.0f) {
-        self->f23 = (1.0f - (v->f4 - 8.0f) * 10.0f) * 127.0f;
+    owner_pvars = owner->f68;
+    qzero(moby->f10);
+    moby->f10[1] = -pvars->f4;
+    func_0038D000(moby->f10, moby->f10, (u8 *)pvars->f0 + 0xC0);
+    vec_add_ba(moby->f10, moby->f10, owner_pvars);
+    moby->fF0 = pvars->f0->fF0;
+    if (pvars->f4 > 8.0f) {
+        moby->f23 = (1.0f - (pvars->f4 - 8.0f) * 10.0f) * 127.0f;
     }
-    self->f2C = v->fC * 0.1f + v->fC * v->f4 * 0.125f;
+    moby->f2C = pvars->fC * 0.1f + pvars->fC * pvars->f4 * 0.125f;
 }
 /* localdecomp:end func_L39_0051C2F8 */

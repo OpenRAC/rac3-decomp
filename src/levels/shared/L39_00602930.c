@@ -2,20 +2,20 @@
 
 /* localdecomp:start func_L39_00602930 */
 typedef struct {
-    s16 f0;
-    s16 f2;
+    s16 top;
+    s16 bottom;
     s16 f4;
     s16 f6;
-    s16 f8;
-    s16 fA;
-    s16 fC;
-    s16 fE;
+    s16 center_x;
+    s16 center_y;
+    s16 width;
+    s16 height;
     s16 f10;
-    s16 f12;
+    s16 flags;
     s16 f14;
     s16 f16;
-    s16 f18;
-    s16 f1A;
+    s16 shadow_x;
+    s16 shadow_y;
 } S_00602930;
 
 extern s32 D_L39_00240300[2];
@@ -33,93 +33,96 @@ extern void func_L39_00593468(void *, f32, f32, s32, char *, s32, unsigned long)
 extern void func_0038C3B0(s32, s32, s32, s32, s32, s32);
 extern void func_L39_00602D90(u8 *, s32, u32, f32, f32, f32, f32);
 
-void func_L39_00602930(void *a0, S_00602930 *s, s32 a2, char *a3, s32 mode, s32 center, s32 a6,
-                       s32 a7, char *a8, char *a9, u8 a10) {
+/* Draws a centered prompt box: builds the string from a3 and up to two inserted strings,
+   measures it, draws the background and frame around it, then the text with a shadow. mode picks
+   one of three text routines. */
+void func_L39_00602930(void *models, S_00602930 *box, s32 color, char *format, s32 mode, s32 center, s32 length,
+                       s32 arg_order, char *arg1, char *arg2, u8 alt_format) {
     char buf[0x200];
-    s32 old = s->f12;
+    s32 saved_flags = box->flags;
     s32 l, r, t, b;
     s32 w, h;
     s32 x, y;
 
-    s->f12 |= 3;
-    if (a8 != 0) {
-        if (a9 != 0) {
-            if (a10 != 0) {
-                if (a7 != 0) {
-                    func_00120048(buf, D_L39_002453E8, a3, 1, a8, 1, a9);
+    box->flags |= 3;
+    if (arg1 != 0) {
+        if (arg2 != 0) {
+            if (alt_format != 0) {
+                if (arg_order != 0) {
+                    func_00120048(buf, D_L39_002453E8, format, 1, arg1, 1, arg2);
                 } else {
-                    func_00120048(buf, D_L39_002453F8, a3, 1, 1, a8, 1, a9);
+                    func_00120048(buf, D_L39_002453F8, format, 1, 1, arg1, 1, arg2);
                 }
             } else {
-                if (a7 != 0) {
-                    func_00120048(buf, D_L39_00245408, a3, 1, a8, a9);
+                if (arg_order != 0) {
+                    func_00120048(buf, D_L39_00245408, format, 1, arg1, arg2);
                 } else {
-                    func_00120048(buf, D_L39_00245440, a3, 1, 1, a8, a9);
+                    func_00120048(buf, D_L39_00245440, format, 1, 1, arg1, arg2);
                 }
             }
         } else {
-            if (a7 != 0) {
-                func_00120048(buf, D_L39_00245478, a3, 1, a8);
+            if (arg_order != 0) {
+                func_00120048(buf, D_L39_00245478, format, 1, arg1);
             } else {
-                func_00120048(buf, D_L39_00245480, a3, 1, 1, a8);
+                func_00120048(buf, D_L39_00245480, format, 1, 1, arg1);
             }
         }
     } else {
-        func_00120048(buf, D_L39_00245490, a3);
+        func_00120048(buf, D_L39_00245490, format);
     }
-    s->f12 |= 4;
+    box->flags |= 4;
     switch (mode) {
     case 0:
-        func_00391130(s, a2, buf, a6);
+        func_00391130(box, color, buf, length);
         break;
     case 1:
-        func_L39_00593468(s, 1.0f, 1.0f, a2, buf, a6, 0x80000000UL);
+        func_L39_00593468(box, 1.0f, 1.0f, color, buf, length, 0x80000000UL);
         break;
     case 2:
-        ((void (*)(void *, s32, char *, s32))func_L01_00412C28)(s, a2, buf, a6);
+        ((void (*)(void *, s32, char *, s32))func_L01_00412C28)(box, color, buf, length);
         break;
     }
     if (center) {
-        s->f0 = (D_L39_00240300[1] - s->fE) >> 1;
-        s->f2 = s->f0 + s->fE;
-        s->fA = s->f0 + (s->fE >> 1);
+        box->top = (D_L39_00240300[1] - box->height) >> 1;
+        box->bottom = box->top + box->height;
+        box->center_y = box->top + (box->height >> 1);
     }
     switch (mode) {
     case 0:
-        func_00391130(s, a2, buf, a6);
+        func_00391130(box, color, buf, length);
         break;
     case 1:
-        func_L39_00593468(s, 1.0f, 1.0f, a2, buf, a6, 0x80000000UL);
+        func_L39_00593468(box, 1.0f, 1.0f, color, buf, length, 0x80000000UL);
         break;
     case 2:
-        ((void (*)(void *, s32, char *, s32))func_L01_00412C28)(s, a2, buf, a6);
+        ((void (*)(void *, s32, char *, s32))func_L01_00412C28)(box, color, buf, length);
         break;
     }
-    h = (s->fC >> 1) + 10;
-    w = (s->fE >> 1) + 5;
-    s->f12 &= ~4;
-    y = s->f8;
-    x = s->fA;
+    h = (box->width >> 1) + 10;
+    w = (box->height >> 1) + 5;
+    box->flags &= ~4;
+    y = box->center_x;
+    x = box->center_y;
     l = x - w;
     r = x + w;
     t = y - h;
     b = y + h;
     func_0038C3B0(l, r, t, b, 0x60, 0x600E5092);
-    func_L39_00602D90(a0, 0x60, 0x332299DE, l, r, t, b);
-    s->f12 |= 0x20;
-    s->f18 = 2;
-    s->f1A = 2;
+    func_L39_00602D90(models, 0x60, 0x332299DE, l, r, t, b);
+    box->flags |= 0x20;
+    box->shadow_x = 2;
+    box->shadow_y = 2;
     switch (mode) {
     case 0:
-        func_00391130(s, a2, buf, a6);
+        func_00391130(box, color, buf, length);
         break;
     case 1:
-        func_L39_00593468(s, 1.0f, 1.0f, a2, buf, a6, 0x80000000UL);
+        func_L39_00593468(box, 1.0f, 1.0f, color, buf, length, 0x80000000UL);
         break;
     case 2:
-        ((void (*)(void *, s32, char *, s32))func_L01_00412C28)(s, a2, buf, a6);
+        ((void (*)(void *, s32, char *, s32))func_L01_00412C28)(box, color, buf, length);
         break;
     }
-    s->f12 = old;
+    box->flags = saved_flags;
 }
 /* localdecomp:end func_L39_00602930 */

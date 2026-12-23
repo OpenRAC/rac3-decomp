@@ -9,32 +9,36 @@ typedef struct {
 extern f32 func_L01_0040E4C0(u8 *);
 extern void func_0038CF68(void *, void *, f32);
 
-void func_L13_003AF048(u8 *a0, f32 f12, f32 f13, f32 f14) {
-    u8 *p = a0 + 0xA0;
-    f32 r;
+/* Sets the walker's top speed and its acceleration and braking, and cuts the current velocity
+   down to the new top speed. */
+void func_L13_003AF048(u8 *walker, f32 max_speed, f32 acceleration, f32 deceleration) {
+    u8 *velocity = walker + 0xA0;
+    f32 speed_squared;
 
-    *(f32 *)(a0 + 0x20) = f13;
-    *(f32 *)(a0 + 0x24) = f14;
-    *(f32 *)(a0 + 0x28) = f12;
-    r = func_L01_0040E4C0(p);
-    if (f12 * f12 < r) {
-        func_0038CF68(p, p, f12);
+    *(f32 *)(walker + 0x20) = acceleration;
+    *(f32 *)(walker + 0x24) = deceleration;
+    *(f32 *)(walker + 0x28) = max_speed;
+    speed_squared = func_L01_0040E4C0(velocity);
+    if (max_speed * max_speed < speed_squared) {
+        func_0038CF68(velocity, velocity, max_speed);
     }
 }
 /* localdecomp:end func_L13_003AF048 */
 
 /* localdecomp:start func_L13_003AF0B0 */
-void func_L13_003AF0B0(void *arg0, f32 fparg0, f32 fparg1, f32 fparg2) {
-    f32 temp_f0;
-    f32 var_f12;
+/* Sets the walker's turn acceleration, turn braking and top turn rate, and limits the current
+   turn rate to the new top. */
+void func_L13_003AF0B0(void *walker, f32 max_turn, f32 turn_accel, f32 turn_decel) {
+    f32 turn_speed;
+    f32 limit;
 
-    var_f12 = fparg0;
-    temp_f0 = *(f32 *)((u8 *)arg0 + 0xB4);
-    *(f32 *)((u8 *)arg0 + 0x14) = fparg1;
-    *(f32 *)((u8 *)arg0 + 0x18) = fparg2;
-    *(f32 *)((u8 *)arg0 + 0x1C) = var_f12;
-    if ((var_f12 < temp_f0) || (var_f12 = -var_f12, (temp_f0 < var_f12))) {
-        *(f32 *)((u8 *)arg0 + 0xB4) = var_f12;
+    limit = max_turn;
+    turn_speed = *(f32 *)((u8 *)walker + 0xB4);
+    *(f32 *)((u8 *)walker + 0x14) = turn_accel;
+    *(f32 *)((u8 *)walker + 0x18) = turn_decel;
+    *(f32 *)((u8 *)walker + 0x1C) = limit;
+    if ((limit < turn_speed) || (limit = -limit, (turn_speed < limit))) {
+        *(f32 *)((u8 *)walker + 0xB4) = limit;
     }
 }
 /* localdecomp:end func_L13_003AF0B0 */

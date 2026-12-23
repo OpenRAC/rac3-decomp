@@ -324,6 +324,8 @@ extern s32 D_001DA058;
 extern s32 D_001D5BA4;
 extern void func_003A9458(void);
 
+/* Sets the size of each display-list (DMA packet) buffer from a table indexed by D_001D545C
+   (entry 0 when out of range) and a 0x1E000-byte reserve, then recomputes the buffer limits. */
 void func_003A9408(void) {
     u32 index = D_001D545C;
 
@@ -345,12 +347,14 @@ extern s32 D_001D5BA8;
 extern s32 D_001D9D30;
 extern s32 D_001D9D34;
 extern s32 D_001D9D38;
+/* Recomputes the limit addresses of the current packet buffer: its end, rounded down to 8 KB,
+   less each of the two reserves, plus a third limit 0x2000 bytes below the first. */
 void func_003A9458(void) {
-    u32 t = (D_001DA048[D_001DA05C] + D_001DA058) & 0xFFFFE000;
-    s32 a = t - D_001D5BA4;
-    D_001D9D34 = t - D_001D5BA8;
-    D_001D9D38 = a - 0x2000;
-    D_001D9D30 = a;
+    u32 end = (D_001DA048[D_001DA05C] + D_001DA058) & 0xFFFFE000;
+    s32 soft_limit = end - D_001D5BA4;
+    D_001D9D34 = end - D_001D5BA8;
+    D_001D9D38 = soft_limit - 0x2000;
+    D_001D9D30 = soft_limit;
 }
 /* localdecomp:end func_003A9458 */
 
@@ -360,11 +364,13 @@ extern s32 D_001DA048[];
 extern u32 *D_001DA050_g;
 extern s32 D_001DA05C_g;
 extern void func_003A9458(void);
+/* Resets packet writing to the first of the two buffers: takes both buffer addresses from
+   D_00227580, points the write pointer at buffer 0 and recomputes the limits. */
 void func_003A94C0(void) {
-    u8 *p = (u8 *)&D_00227580;
-    D_001DA048[0] = *(s32 *)(p + 0xC);
-    D_001DA048[1] = *(s32 *)(p + 0x10);
-    D_001DA050_g = *(u32 **)(p + 0xC);
+    u8 *buffer_info = (u8 *)&D_00227580;
+    D_001DA048[0] = *(s32 *)(buffer_info + 0xC);
+    D_001DA048[1] = *(s32 *)(buffer_info + 0x10);
+    D_001DA050_g = *(u32 **)(buffer_info + 0xC);
     D_001DA05C_g = 0;
     func_003A9458();
 }
@@ -381,21 +387,23 @@ extern s32 D_001DA050;
 extern s32 D_001DA058;
 extern s32 D_001DA05C;
 
+/* Switches to the other packet buffer: moves the write pointer to its start and recomputes the
+   limit addresses. */
 void func_003A9508(void) {
-    s32 temp_a0;
-    s32 temp_a2;
-    s32 temp_t0;
-    s32 temp_v1;
+    s32 soft_limit;
+    s32 other_index;
+    s32 base;
+    s32 end;
 
-    temp_a2 = 1 - D_001DA05C;
-    temp_t0 = *(s32 *)(D_001DA048_003A9508 + (temp_a2 * 4));
-    temp_v1 = (temp_t0 + D_001DA058) & 0xFFFFE000;
-    D_001DA05C = temp_a2;
-    temp_a0 = temp_v1 - D_001D5BA4;
-    D_001DA050 = temp_t0;
-    D_001D9D34 = temp_v1 - D_001D5BA8;
-    D_001D9D38 = temp_a0 - 0x2000;
-    D_001D9D30 = temp_a0;
+    other_index = 1 - D_001DA05C;
+    base = *(s32 *)(D_001DA048_003A9508 + (other_index * 4));
+    end = (base + D_001DA058) & 0xFFFFE000;
+    D_001DA05C = other_index;
+    soft_limit = end - D_001D5BA4;
+    D_001DA050 = base;
+    D_001D9D34 = end - D_001D5BA8;
+    D_001D9D38 = soft_limit - 0x2000;
+    D_001D9D30 = soft_limit;
 }
 /* localdecomp:end func_003A9508 */
 
@@ -415,29 +423,32 @@ extern void func_11F0A0();
 extern void func_003DA160();
 extern void func_003A9508();
 extern void func_003A96A8(s32);
+/* Closes the current packet buffer with an end tag and starts sending it as a DMA chain on
+   channel 1, tracking the largest size used. When the buffer overflowed it also waits and swaps
+   buffers, except that an overflowing second buffer is dropped instead of sent. */
 void func_003A9588(void) {
-    s32 t;
+    s32 used;
     s32 flags;
-    s32 lim;
-    s32 c;
-    s32 *r;
-    t = (s32)D_001DA050_003A9588 - D_001DA048_003A9588[D_001DA05C_003A9588];
+    s32 peak_used;
+    s32 overflowed;
+    s32 *channel;
+    used = (s32)D_001DA050_003A9588 - D_001DA048_003A9588[D_001DA05C_003A9588];
     flags = D_001D8014_003A9588 | 0x1F;
-    lim = D_001DA060_003A9588;
-    if (t >= lim) lim = t;
+    peak_used = D_001DA060_003A9588;
+    if (used >= peak_used) peak_used = used;
     D_001D8014_003A9588 = flags;
-    c = D_001DA058_003A9588 < t;
-    D_001DA060_g_003A3C80 = lim;
-    if (c == 0 || D_001DA05C_003A9588 == 0) {
+    overflowed = D_001DA058_003A9588 < used;
+    D_001DA060_g_003A3C80 = peak_used;
+    if (overflowed == 0 || D_001DA05C_003A9588 == 0) {
         D_001DA050_003A9588[0] = 0x70000000;
         D_001DA050_003A9588[1] = 0;
         D_001DA050_003A9588[2] = 0;
         D_001DA050_003A9588[3] = 0;
-        r = func_12D650(1);
-        *r |= 0xC0;
+        channel = func_12D650(1);
+        *channel |= 0xC0;
         func_11F0A0(0);
-        func_12D938(r, D_001DA048_003A9588[D_001DA05C_003A9588]);
-        if (c != 0) {
+        func_12D938(channel, D_001DA048_003A9588[D_001DA05C_003A9588]);
+        if (overflowed != 0) {
             func_003A96A8(1);
             func_003A9508();
         }
@@ -454,8 +465,10 @@ void func_003A9588(void) {
    address (0x1D8014) and carries the .extern size hint earlier in this file. */
 extern s32 D_001D8014_003A9588;
 extern void func_0038CF30(s32);
-void func_003A96A8(s32 a) {
-    while (D_001D8014_003A9588 & a) {
+/* Waits, spinning in short delays, until none of the bits in `mask` remain set in the packet
+   transfer flags (D_001D8014). */
+void func_003A96A8(s32 mask) {
+    while (D_001D8014_003A9588 & mask) {
         func_0038CF30(0x400);
     }
 }
@@ -463,9 +476,10 @@ void func_003A96A8(s32 a) {
 
 /* localdecomp:start func_003A96F0 */
 extern u32 *D_001DA050_003A96F0;
-void func_003A96F0(s32 a0, u32 a1) {
-    D_001DA050_003A96F0[0] = a1 | 0x30000000;
-    D_001DA050_003A96F0[1] = a0;
+/* Appends a DMA ref tag to the packet, so that `qwords` quadwords are read from `data`. */
+void func_003A96F0(s32 data, u32 qwords) {
+    D_001DA050_003A96F0[0] = qwords | 0x30000000;
+    D_001DA050_003A96F0[1] = data;
     D_001DA050_003A96F0[2] = 0;
     D_001DA050_003A96F0[3] = 0;
     D_001DA050_003A96F0 += 4;
@@ -477,14 +491,16 @@ LINKER_REMNANT("asm/boot_elf/remnants", func_003A9740);
 /* localdecomp:start func_003A9748 */
 extern u32 *D_001DA050_003A9748;
 extern void func_0038D108(u32 *, s32, s32);
-void func_003A9748(u32 a0, s32 a1, u32 a2) {
-    D_001DA050_003A9748[0] = a2 | 0x10000000;
+/* Appends a VIF unpack to the packet that loads `qwords` quadwords (four 32-bit values each) to
+   VU address `vu_address`, with the data at `data` copied in after it. */
+void func_003A9748(u32 vu_address, s32 data, u32 qwords) {
+    D_001DA050_003A9748[0] = qwords | 0x10000000;
     D_001DA050_003A9748[1] = 0;
     D_001DA050_003A9748[2] = 0x1000404;
-    D_001DA050_003A9748[3] = a0 | (a2 << 16) | 0x6C000000;
+    D_001DA050_003A9748[3] = vu_address | (qwords << 16) | 0x6C000000;
     D_001DA050_003A9748 += 4;
-    func_0038D108(D_001DA050_003A9748, a1, a2 << 4);
-    D_001DA050_003A9748 = (u32 *)((u8 *)D_001DA050_003A9748 + (a2 << 4));
+    func_0038D108(D_001DA050_003A9748, data, qwords << 4);
+    D_001DA050_003A9748 = (u32 *)((u8 *)D_001DA050_003A9748 + (qwords << 4));
 }
 /* localdecomp:end func_003A9748 */
 
@@ -492,7 +508,8 @@ LINKER_REMNANT("asm/boot_elf/remnants", func_003A97F0);
 
 /* localdecomp:start func_003A97F8 */
 extern u32 *D_001DA050_003A97F8;
-void func_003A97F8(s32 a0, unsigned long a1) {
+/* Appends a packet that writes `value` to the GS register numbered `reg`. */
+void func_003A97F8(s32 reg, unsigned long value) {
     D_001DA050_003A97F8[0] = 0x10000002;
     D_001DA050_003A97F8[1] = 0;
     D_001DA050_003A97F8[2] = 0;
@@ -501,8 +518,8 @@ void func_003A97F8(s32 a0, unsigned long a1) {
     D_001DA050_003A97F8[5] = 0x10000000;
     D_001DA050_003A97F8[6] = 0xE;
     D_001DA050_003A97F8[7] = 0;
-    *(unsigned long *)(D_001DA050_003A97F8 + 8) = a1;
-    D_001DA050_003A97F8[10] = a0;
+    *(unsigned long *)(D_001DA050_003A97F8 + 8) = value;
+    D_001DA050_003A97F8[10] = reg;
     D_001DA050_003A97F8[11] = 0;
     D_001DA050_003A97F8 += 12;
 }
@@ -514,13 +531,15 @@ LINKER_REMNANT("asm/boot_elf/remnants", func_003A98B0);
 typedef struct { u8 pad[0x150]; s16 w; s16 h; } S_1CFEC0_3A3FB0;
 extern S_1CFEC0_3A3FB0 D_001CFEC0_003A98B8;
 extern u32 *D_001DA050_003A98B8;
+/* Appends a packet that sets the GS scissor rectangle to x0..x1, y0..y1, clamped to the screen
+   size. */
 void func_003A98B8(s32 x0, s32 x1, s32 y0, s32 y1) {
-    s32 w = D_001CFEC0_003A98B8.w - 1;
-    s32 h = D_001CFEC0_003A98B8.h - 1;
+    s32 max_x = D_001CFEC0_003A98B8.w - 1;
+    s32 max_y = D_001CFEC0_003A98B8.h - 1;
     if (x0 < 0) x0 = 0;
     if (y0 < 0) y0 = 0;
-    if (w < x1) x1 = w;
-    if (h < y1) y1 = h;
+    if (max_x < x1) x1 = max_x;
+    if (max_y < y1) y1 = max_y;
     D_001DA050_003A98B8[0] = 0x10000002;
     D_001DA050_003A98B8[1] = 0;
     D_001DA050_003A98B8[2] = 0;
@@ -539,6 +558,8 @@ void func_003A98B8(s32 x0, s32 x1, s32 y0, s32 y1) {
 /* localdecomp:start func_003A99D0 */
 extern u32 *D_001DA050_g;
 extern u8 D_001D7830[];
+/* Appends a reference to the prepared 3-quadword GIF packet D_001D7830 (probably a preset of GS
+   register state). */
 void func_003A99D0(void) {
     D_001DA050_g[0] = 0x30000003;
     D_001DA050_g[1] = (u32)D_001D7830;
@@ -551,6 +572,8 @@ void func_003A99D0(void) {
 /* localdecomp:start func_003A9A30 */
 extern u32 *D_001DA050_g;
 extern u8 D_001D7300[];
+/* Appends a reference to the prepared 3-quadword GIF packet D_001D7300 (probably a preset of GS
+   register state). */
 void func_003A9A30(void) {
     D_001DA050_g[0] = 0x30000003;
     D_001DA050_g[1] = (u32)D_001D7300;
@@ -563,6 +586,8 @@ void func_003A9A30(void) {
 /* localdecomp:start func_003A9A90 */
 extern u32 *D_001DA050_g;
 extern u8 D_001D7330[];
+/* Appends a reference to the prepared 4-quadword GIF packet D_001D7330 (probably a preset of GS
+   register state). */
 void func_003A9A90(void) {
     D_001DA050_g[0] = 0x30000004;
     D_001DA050_g[1] = (u32)D_001D7330;
@@ -579,6 +604,8 @@ extern u32 *D_001DA050_003A9AF8;
 extern u8 D_00142120[];
 extern u8 D_001D5330[];
 extern void func_0038D068();
+/* Appends a reference to the 9-quadword GIF packet D_00142120, followed by an inline copy of the
+   3 quadwords at D_001D5330. */
 void func_003A9AF8(void) {
     D_001DA050_003A9AF8[0] = 0x30000009;
     D_001DA050_003A9AF8[1] = (u32)D_00142120;
@@ -599,39 +626,41 @@ LINKER_REMNANT("asm/boot_elf/remnants", func_003A9BD8);
 
 /* localdecomp:start func_003A9BE8 */
 extern void func_12C9A0(s32, s16, s16, s16, s16, s16, s16, s16);
+/* Appends the packets that upload a 32-bit w by h image from `src` to GS memory at `dst`, in
+   strips of 32 lines, and returns the matching TEX0 register value (without CLUT settings). */
 long func_003A9BE8(s32 src, s32 dst, s32 w, s32 h) {
-    s32 tw, th, t, t2, t3;
-    s32 size, chunk, i;
-    s32 p;
-    t = plzcw_asm(w);
-    tw = 0x1E - t;
-    if (w & (w - 1)) tw++;
-    chunk = w << 7;
-    t2 = plzcw_asm(h);
-    th = 0x1E - t2;
-    if (h & (h - 1)) th++;
-    size = w * (h << 2);
-    t3 = size - 1;
-    size = (t3 + chunk) & -chunk;
-    i = 0;
-    while (size > 0) {
+    s32 log2_width, log2_height, width_zeros, height_zeros, last_byte;
+    s32 bytes_left, strip_bytes, offset;
+    s32 tag;
+    width_zeros = plzcw_asm(w);
+    log2_width = 0x1E - width_zeros;
+    if (w & (w - 1)) log2_width++;
+    strip_bytes = w << 7;
+    height_zeros = plzcw_asm(h);
+    log2_height = 0x1E - height_zeros;
+    if (h & (h - 1)) log2_height++;
+    bytes_left = w * (h << 2);
+    last_byte = bytes_left - 1;
+    bytes_left = (last_byte + strip_bytes) & -strip_bytes;
+    offset = 0;
+    while (bytes_left > 0) {
         *(s32 *)(D_001DA050 + 0) = 0x10000006;
         *(s32 *)(D_001DA050 + 4) = 0;
         *(s32 *)(D_001DA050 + 8) = 0;
         *(s32 *)(D_001DA050 + 0xC) = 0x50000006;
-        size -= chunk;
+        bytes_left -= strip_bytes;
         D_001DA050 = D_001DA050 + 0x10;
-        func_12C9A0(D_001DA050, (dst + i) >> 8, w >> 6, 0, 0, 0, w, 0x20);
-        p = D_001DA050;
-        D_001DA050 = p + 0x60;
-        *(s32 *)(p + 0x60) = (chunk >> 4) | 0x30000000;
-        *(s32 *)(D_001DA050 + 4) = src + i;
+        func_12C9A0(D_001DA050, (dst + offset) >> 8, w >> 6, 0, 0, 0, w, 0x20);
+        tag = D_001DA050;
+        D_001DA050 = tag + 0x60;
+        *(s32 *)(tag + 0x60) = (strip_bytes >> 4) | 0x30000000;
+        *(s32 *)(D_001DA050 + 4) = src + offset;
         *(s32 *)(D_001DA050 + 8) = 0;
-        *(s32 *)(D_001DA050 + 0xC) = (chunk >> 4) | 0x50000000;
-        i += chunk;
+        *(s32 *)(D_001DA050 + 0xC) = (strip_bytes >> 4) | 0x50000000;
+        offset += strip_bytes;
         D_001DA050 = D_001DA050 + 0x10;
     }
-    return (dst >> 8) | ((long)(w >> 6) << 14) | ((long)tw << 26) | ((long)th << 30) | (0x8000UL << 19);
+    return (dst >> 8) | ((long)(w >> 6) << 14) | ((long)log2_width << 26) | ((long)log2_height << 30) | (0x8000UL << 19);
 }
 /* localdecomp:end func_003A9BE8 */
 
@@ -642,10 +671,12 @@ extern void func_003A9EF8();
 extern void func_003A9FF8();
 extern s32 func_11EB30();
 extern void func_11F9A8();
+/* If not yet installed, enables the channel 1 bit in the DMAC status register and installs two
+   interrupt handlers (causes 1 and 15, probably DMAC), then enables cause 1. */
 void func_003A9DF8(void) {
     if (D_001DA068 == 0 && D_001DA06C == 0) {
-        volatile u32 *r = (volatile u32 *)0x1000E010;
-        if ((*r & 0x20000) == 0) {
+        volatile u32 *dmac_status = (volatile u32 *)0x1000E010;
+        if ((*dmac_status & 0x20000) == 0) {
             *(u32 *)0x1000E010 = 0x20000;
         }
         D_001DA068 = func_11EB30(1, func_003A9EF8, 0);
@@ -660,6 +691,8 @@ extern s32 D_001DA068;
 extern s32 D_001DA06C;
 extern void func_11EB50(s32, s32);
 extern void func_11F940(s32);
+/* Undoes the handler installation: toggles off the channel 1 bit of the DMAC status register,
+   removes both interrupt handlers and clears their ids. */
 void func_003A9E88(void) {
     if (*(volatile u32 *)0x1000E010 & 0x20000) {
         *(volatile u32 *)0x1000E010 = 0x20000;

@@ -56,21 +56,24 @@ static __inline__ void setScore_005D8E18(char *fmt, f32 w, f32 h) {
     func_L01_00517538(0x70019, w, h);
 }
 
+/* Per-frame update of the match HUD: lays out the elements, switches groups by player count and
+   game state, colors the node markers for the viewing player's team, and updates the bars and
+   the two scores. Hides the screen when D_001D7F18 runs out. */
 void func_L39_005D8E18(void) {
-    s32 mode;
-    f32 y;
-    f32 h;
-    f32 step;
-    s32 n0;
-    s32 n1;
-    u8 *s;
+    s32 node_count;
+    f32 marker_y;
+    f32 marker_height;
+    f32 marker_step;
+    s32 team0_nodes;
+    s32 team1_nodes;
+    u8 *hero;
     s32 i;
-    s32 col;
+    s32 color;
     s32 team;
-    f32 f;
-    f32 w;
-    f32 yofs;
-    s32 n;
+    f32 fraction;
+    f32 text_width;
+    f32 y_offset;
+    s32 player_count;
 
     if (D_001D7F18_sda != 0) {
         func_L01_005169C8(0x70002, D_001D7F20_sda);
@@ -107,90 +110,90 @@ void func_L39_005D8E18(void) {
                 func_L01_00516AA0(0x70001, 1, 1);
                 func_L01_00516AA0(0x70012, 1, 0);
                 func_L01_00517190(0x70015, 0xED33);
-                n = *D_001D5A10_sda;
+                player_count = *D_001D5A10_sda;
             } else {
                 func_L01_00516AA0(0x70012, 1, 1);
                 func_L01_00516AA0(0x70001, 1, 0);
                 func_L01_00517190(0x70015, 0xED5B);
-                n = *D_L39_00241120;
+                player_count = *D_L39_00241120;
             }
-            if (n >= 3) {
+            if (player_count >= 3) {
                 func_L01_00516AA0(0x70001, 1, 0);
                 func_L01_00516AA0(0x70012, 1, 0);
                 func_L01_00516AA0(0x7001A, 1, 1);
             }
         }
 
-        s = func_L39_0061BF38(0);
-        func_L39_005D7C18(&mode, &y, &h, &step, &n0, &n1);
-        yofs = 0.25f;
+        hero = func_L39_0061BF38(0);
+        func_L39_005D7C18(&node_count, &marker_y, &marker_height, &marker_step, &team0_nodes, &team1_nodes);
+        y_offset = 0.25f;
         for (i = 0; i < 7; i++) {
-            if (i < mode) {
+            if (i < node_count) {
                 func_L01_00516AA0(i + 0x7000B, 1, 1);
-                func_L01_00516470(i + 0x7000B, 0.887f, y + yofs);
-                func_L01_00517538(i + 0x7000B, 0.02f, h);
-                if ((*(s32 *)(s + 0x2548) == 0 && i < n0) || (*(s32 *)(s + 0x2548) == 1 && mode - i <= n0)) {
-                    col = 0x40FF0000;
-                } else if ((*(s32 *)(s + 0x2548) == 1 && i < n1) || (*(s32 *)(s + 0x2548) == 0 && mode - i <= n1)) {
-                    col = 0x400000FF;
+                func_L01_00516470(i + 0x7000B, 0.887f, marker_y + y_offset);
+                func_L01_00517538(i + 0x7000B, 0.02f, marker_height);
+                if ((*(s32 *)(hero + 0x2548) == 0 && i < team0_nodes) || (*(s32 *)(hero + 0x2548) == 1 && node_count - i <= team0_nodes)) {
+                    color = 0x40FF0000;
+                } else if ((*(s32 *)(hero + 0x2548) == 1 && i < team1_nodes) || (*(s32 *)(hero + 0x2548) == 0 && node_count - i <= team1_nodes)) {
+                    color = 0x400000FF;
                 } else {
-                    col = D_001D7F24_sda;
+                    color = D_001D7F24_sda;
                 }
-                func_L01_005170B8(i + 0x7000B, col);
-                y += step;
+                func_L01_005170B8(i + 0x7000B, color);
+                marker_y += marker_step;
             } else {
                 func_L01_00516AA0(i + 0x7000B, 1, 0);
             }
         }
 
-        team = *(s32 *)(s + 0x2548);
-        col = 0x40FF0000;
+        team = *(s32 *)(hero + 0x2548);
+        color = 0x40FF0000;
         if (team != 0) {
-            col = 0x400000FF;
+            color = 0x400000FF;
         }
-        f = D_L39_00352940.f1F8[team];
-        if (f > 1.0f) {
-            f = 1.0f;
+        fraction = D_L39_00352940.f1F8[team];
+        if (fraction > 1.0f) {
+            fraction = 1.0f;
         }
-        if (f < 0.001f) {
-            f = 0.001f;
+        if (fraction < 0.001f) {
+            fraction = 0.001f;
         }
-        func_L01_00517538(0x7000A, 0.048f, f * 0.086f);
-        func_L01_005170B8(0x7000A, col);
+        func_L01_00517538(0x7000A, 0.048f, fraction * 0.086f);
+        func_L01_005170B8(0x7000A, color);
         if (D_L39_00241640 != 0 && *(s8 *)(D_L39_00241640 + 0x196) != 0) {
             func_L01_00516AA0(0x7000A, 1, 1);
         } else {
             func_L01_00516AA0(0x7000A, 1, 0);
         }
 
-        col = func_0038DBD8(0x40FF0000, 0x80F9C908, D_L39_0024C2B0);
-        f = D_L39_0024C2A8;
-        if (f > 1.0f) {
-            f = 1.0f;
+        color = func_0038DBD8(0x40FF0000, 0x80F9C908, D_L39_0024C2B0);
+        fraction = D_L39_0024C2A8;
+        if (fraction > 1.0f) {
+            fraction = 1.0f;
         }
-        if (f < 0.001f) {
-            f = 0.001f;
+        if (fraction < 0.001f) {
+            fraction = 0.001f;
         }
-        func_L01_005170B8(0x70004, col);
-        func_L01_00517538(0x70004, 0.016f, f * 0.184f);
+        func_L01_005170B8(0x70004, color);
+        func_L01_00517538(0x70004, 0.016f, fraction * 0.184f);
 
-        col = func_0038DBD8(0x400000FF, 0x8003C5FD, D_L39_0024C2B4);
-        f = D_L39_0024C2AC;
-        if (f > 1.0f) {
-            f = 1.0f;
+        color = func_0038DBD8(0x400000FF, 0x8003C5FD, D_L39_0024C2B4);
+        fraction = D_L39_0024C2AC;
+        if (fraction > 1.0f) {
+            fraction = 1.0f;
         }
-        if (f < 0.001f) {
-            f = 0.001f;
+        if (fraction < 0.001f) {
+            fraction = 0.001f;
         }
-        func_L01_005170B8(0x70005, col);
-        func_L01_00517538(0x70005, 0.016f, f * 0.184f);
+        func_L01_005170B8(0x70005, color);
+        func_L01_00517538(0x70005, 0.016f, fraction * 0.184f);
 
         if (D_L39_00352940.f210->f8 >= 100 || D_L39_00352940.f210->fC >= 100) {
-            w = 0.646f;
-            setScore_005D8E18(D_L39_00243638, w, 0.68f);
+            text_width = 0.646f;
+            setScore_005D8E18(D_L39_00243638, text_width, 0.68f);
         } else {
-            w = 0.95f;
-            setScore_005D8E18(D_L39_00243640, w, 1.0f);
+            text_width = 0.95f;
+            setScore_005D8E18(D_L39_00243640, text_width, 1.0f);
         }
         func_L39_005D7D80();
         D_001D7F18_sda--;

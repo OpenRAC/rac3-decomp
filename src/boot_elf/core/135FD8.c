@@ -307,23 +307,27 @@ extern s32 func_0013A0F8();
 extern s32 func_00131398(Dec_135F08 *);
 
 /* localdecomp:start func_00135FD8 */
-void func_00135FD8(s32 *p, s32 a, s32 b) {
-    p[1] = b;
-    p[0] = a;
-    p[2] = a;
-    p[3] = a;
+/* Sets up a bump allocator over `size` bytes at `base`: stores both, and puts the next free
+   address and the saved mark at the base. */
+void func_00135FD8(s32 *arena, s32 base, s32 size) {
+    arena[1] = size;
+    arena[0] = base;
+    arena[2] = base;
+    arena[3] = base;
 }
 /* localdecomp:end func_00135FD8 */
 
 /* localdecomp:start func_00135FF0 */
-s32 func_00135FF0(s32 *p) {
-    p[3] = p[2];
+/* Saves the allocator's next free address as its mark. */
+s32 func_00135FF0(s32 *arena) {
+    arena[3] = arena[2];
 }
 /* localdecomp:end func_00135FF0 */
 
 /* localdecomp:start func_00136000 */
-void func_00136000(s32 *p) {
-    p[2] = p[3];
+/* Rewinds the allocator to its saved mark, releasing everything allocated since. */
+void func_00136000(s32 *arena) {
+    arena[2] = arena[3];
 }
 /* localdecomp:end func_00136000 */
 
@@ -332,25 +336,28 @@ extern s32 func_0013A0F8();
 extern char D_00152178[];
 /* localdecomp:start func_00136010 */
 /* from rac4-decomp's func_00142550 */
-u32 func_00136010(s32 arg0, S_136010 *arg1, s32 arg2, u32 arg3) {
-    s32 temp_v0;
-    u32 temp_a0;
-    temp_v0 = ((u32) ((arg1->x8 + arg3) - 1) / arg3) * arg3;
-    temp_a0 = temp_v0 + arg2;
-    if ((u32) (arg1->x0 + arg1->x4) < temp_a0) {
-        func_0013A0F8(arg0, D_00152178);
+u32 func_00136010(s32 mp, S_136010 *arena, s32 size, u32 alignment) {
+    s32 aligned;
+    u32 end;
+    /* Takes `size` bytes starting at the next multiple of `alignment`; returns that address, or
+       0 after reporting that the allocator is full. */
+    aligned = ((u32) ((arena->x8 + alignment) - 1) / alignment) * alignment;
+    end = aligned + size;
+    if ((u32) (arena->x0 + arena->x4) < end) {
+        func_0013A0F8(mp, D_00152178);
         return 0;
     }
-    arg1->x8 = temp_a0;
-    return temp_v0;
+    arena->x8 = end;
+    return aligned;
 }
 /* localdecomp:end func_00136010 */
 
 /* localdecomp:start func_00136080 */
 typedef struct { u8 pad[0x40]; u8 *x40; } S_136080;
 extern void func_0013A280(u8 *);
-s32 func_00136080(S_136080 *p) {
-    func_0013A280(p->x40 + 0x68);
+/* Stops the IPU DMA channels, saving their state in the work area. Returns 1. */
+s32 func_00136080(S_136080 *mpeg) {
+    func_0013A280(mpeg->x40 + 0x68);
     return 1;
 }
 /* localdecomp:end func_00136080 */
@@ -358,8 +365,9 @@ s32 func_00136080(S_136080 *p) {
 /* localdecomp:start func_001360A8 */
 typedef struct { u8 pad[0x40]; u8 *x40; } S_1360A8;
 extern void func_0013A368(u8 *);
-s32 func_001360A8(S_1360A8 *p) {
-    func_0013A368(p->x40 + 0x68);
+/* Restarts the IPU DMA channels from the state saved in the work area. Returns 1. */
+s32 func_001360A8(S_1360A8 *mpeg) {
+    func_0013A368(mpeg->x40 + 0x68);
     return 1;
 }
 /* localdecomp:end func_001360A8 */

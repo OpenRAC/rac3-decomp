@@ -23,99 +23,113 @@ extern void func_003EDAD0(void *, s32, s32);
 extern void func_003EDB08(void *, s32, s32);
 extern void func_003EDB68(void *, f32, f32);
 extern void func_003EDB90(void *, f32, f32);
-O_3E8420 *func_003ED988(O_3E8420 *p) {
-    func_003E70E8(p);
-    p->f8 = D_001D96D8;
-    p->f28 = 0x80808080;
-    p->f10 = 0;
-    p->f14 = 0;
-    p->f18 = 0;
-    p->f1C = 0;
-    p->f20 = 0;
-    p->f24 = 0;
-    func_003EDAD0(p, 1, 1);
-    func_003EDAD0(p, 2, 0);
-    func_003EDAD0(p, 4, 1);
-    func_003EDAD0(p, 8, 1);
-    func_003EDAD0(p, 0x20, 0);
-    func_003EDAD0(p, 0x10, 0);
-    func_003EDAD0(p, 0x40, 0);
-    func_003EDAD0(p, 0x80, 0);
-    func_003EDAD0(p, 0x100, 0);
-    func_003EDB08(p, 3, 3);
-    func_003EDB68(p, 0.5f, 0.5f);
-    func_003EDB90(p, 1.0f, 1.0f);
-    p->f28 = 0x40000000;
-    p->f20 = 0.005f;
-    p->f24 = 0.005f;
-    return p;
+/* Constructs the base of a GUI element: white, visible, centered, at position (0.5, 0.5) with
+   size (1, 1), and a faint shadow offset of 0.005 that is off. Returns the element. */
+O_3E8420 *func_003ED988(O_3E8420 *element) {
+    func_003E70E8(element);
+    element->f8 = D_001D96D8;
+    element->f28 = 0x80808080;
+    element->f10 = 0;
+    element->f14 = 0;
+    element->f18 = 0;
+    element->f1C = 0;
+    element->f20 = 0;
+    element->f24 = 0;
+    func_003EDAD0(element, 1, 1);
+    func_003EDAD0(element, 2, 0);
+    func_003EDAD0(element, 4, 1);
+    func_003EDAD0(element, 8, 1);
+    func_003EDAD0(element, 0x20, 0);
+    func_003EDAD0(element, 0x10, 0);
+    func_003EDAD0(element, 0x40, 0);
+    func_003EDAD0(element, 0x80, 0);
+    func_003EDAD0(element, 0x100, 0);
+    func_003EDB08(element, 3, 3);
+    func_003EDB68(element, 0.5f, 0.5f);
+    func_003EDB90(element, 1.0f, 1.0f);
+    element->f28 = 0x40000000;
+    element->f20 = 0.005f;
+    element->f24 = 0.005f;
+    return element;
 }
 /* localdecomp:end func_003ED988 */
 
 LINKER_REMNANT("asm/remnants", func_003EDAC8);
 
 /* localdecomp:start func_003EDAD0 */
-void func_003EDAD0(void *p, s32 mask, s32 set) {
+/* Sets (set nonzero) or clears the mask bits in the element's flags word. Bit 0 is visible, bit
+   6 is the drop shadow. */
+void func_003EDAD0(void *element, s32 mask, s32 set) {
     if (set != 0) {
-        *(s32 *)((u8 *)p + 0xC) |= mask;
+        *(s32 *)((u8 *)element + 0xC) |= mask;
     } else {
-        *(s32 *)((u8 *)p + 0xC) &= ~mask;
+        *(s32 *)((u8 *)element + 0xC) &= ~mask;
     }
 }
 /* localdecomp:end func_003EDAD0 */
 
 /* localdecomp:start func_003EDAF8 */
-s32 func_003EDAF8(void *p, s32 mask) {
-    return (*(s32 *)((u8 *)p + 0xC) & mask) != 0;
+/* Returns 1 if any of the mask bits is set in the element's flags word, else 0. */
+s32 func_003EDAF8(void *element, s32 mask) {
+    return (*(s32 *)((u8 *)element + 0xC) & mask) != 0;
 }
 /* localdecomp:end func_003EDAF8 */
 
 /* localdecomp:start func_003EDB08 */
-void func_003EDB08(void *p, s32 a, s32 b) {
-    *(u32 *)((u8 *)p + 0xC) = (((*(u32 *)((u8 *)p + 0xC) & ~0x600) | (a << 9)) & ~0x1800) | (b << 11);
+/* Sets the element's alignment in its flags word: horizontal in bits 9-10, vertical in bits
+   11-12 (1 start, 2 end, 3 center). */
+void func_003EDB08(void *element, s32 horizontal, s32 vertical) {
+    *(u32 *)((u8 *)element + 0xC) = (((*(u32 *)((u8 *)element + 0xC) & ~0x600) | (horizontal << 9)) & ~0x1800) | (vertical << 11);
 }
 /* localdecomp:end func_003EDB08 */
 
 /* localdecomp:start func_003EDB40 */
-void func_003EDB40(void *p, s32 *a, s32 *b) {
-    *a = (*(u32 *)((u8 *)p + 0xC) >> 9) & 3;
-    *b = (*(u32 *)((u8 *)p + 0xC) >> 11) & 3;
+/* Returns the element's horizontal and vertical alignment from its flags word. */
+void func_003EDB40(void *element, s32 *out_horizontal, s32 *out_vertical) {
+    *out_horizontal = (*(u32 *)((u8 *)element + 0xC) >> 9) & 3;
+    *out_vertical = (*(u32 *)((u8 *)element + 0xC) >> 11) & 3;
 }
 /* localdecomp:end func_003EDB40 */
 
 /* localdecomp:start func_003EDB68 */
-void func_003EDB68(void *p, f32 x, f32 y) {
-    *(f32 *)((u8 *)p + 0x10) = x;
-    *(f32 *)((u8 *)p + 0x14) = y;
+/* Sets the element's position in screen fractions. */
+void func_003EDB68(void *element, f32 x, f32 y) {
+    *(f32 *)((u8 *)element + 0x10) = x;
+    *(f32 *)((u8 *)element + 0x14) = y;
 }
 /* localdecomp:end func_003EDB68 */
 
 /* localdecomp:start func_003EDB78 */
-void func_003EDB78(void *a0, f32 *a1, f32 *a2) {
-    *a1 = *(f32 *)((u8 *)a0 + 0x10);
-    *a2 = *(f32 *)((u8 *)a0 + 0x14);
+/* Returns the element's position. */
+void func_003EDB78(void *element, f32 *out_x, f32 *out_y) {
+    *out_x = *(f32 *)((u8 *)element + 0x10);
+    *out_y = *(f32 *)((u8 *)element + 0x14);
 }
 /* localdecomp:end func_003EDB78 */
 
 /* localdecomp:start func_003EDB90 */
-void func_003EDB90(void *p, f32 x, f32 y) {
-    *(f32 *)((u8 *)p + 0x18) = x;
-    *(f32 *)((u8 *)p + 0x1C) = y;
+/* Sets the element's width and height in screen fractions. */
+void func_003EDB90(void *element, f32 width, f32 height) {
+    *(f32 *)((u8 *)element + 0x18) = width;
+    *(f32 *)((u8 *)element + 0x1C) = height;
 }
 /* localdecomp:end func_003EDB90 */
 
 /* localdecomp:start func_003EDBA0 */
+/* Returns 1, the type id of the base element (probably). */
 s32 func_003EDBA0(void) {
     return 1;
 }
 /* localdecomp:end func_003EDBA0 */
 
 /* localdecomp:start func_003EDBA8 */
-s32 func_003EDBA8(s32 p, s32 k) {
-    if (k == 1) {
+/* Returns whether an element of this type counts as the given type id: 1 for type 1, otherwise
+   whatever func_003E7100 says. */
+s32 func_003EDBA8(s32 element, s32 type_id) {
+    if (type_id == 1) {
         return 1;
     }
-    return func_003E7100(p, k);   /* defined earlier in text.c */
+    return func_003E7100(element, type_id);   /* defined earlier in text.c */
 }
 /* localdecomp:end func_003EDBA8 */
 
@@ -123,8 +137,10 @@ s32 func_003EDBA8(s32 p, s32 k) {
 typedef struct V_3E8670 { u8 pad[0x14]; s32 (*fn)(void *, s32); } V_3E8670;
 typedef struct { u8 pad[8]; V_3E8670 *vt; } O_3E8670;
 extern s32 func_003EDAF8();
-s32 func_003EDBD8(O_3E8670 *a, s32 b) {
-    if (func_003EDAF8(a, 1) != 0) return a->vt->fn(a, b);
+/* Calls the element's virtual method at +0x14 with the argument, only while the element is
+   visible. Returns its result, else 0. */
+s32 func_003EDBD8(O_3E8670 *element, s32 arg) {
+    if (func_003EDAF8(element, 1) != 0) return element->vt->fn(element, arg);
     return 0;
 }
 /* localdecomp:end func_003EDBD8 */
@@ -133,8 +149,10 @@ s32 func_003EDBD8(O_3E8670 *a, s32 b) {
 typedef struct { u8 pad[0x18]; void (*fn)(void *, s32); } V_3E86C8;
 typedef struct { u8 pad[8]; V_3E86C8 *vt; } S_3E86C8;
 extern s32 func_003EDAF8();
-void func_003EDC30(S_3E86C8 *a, s32 b) {
-    if (func_003EDAF8(a, 1)) a->vt->fn(a, b);
+/* Calls the element's virtual method at +0x18 with the argument, only while the element is
+   visible. */
+void func_003EDC30(S_3E86C8 *element, s32 arg) {
+    if (func_003EDAF8(element, 1)) element->vt->fn(element, arg);
 }
 /* localdecomp:end func_003EDC30 */
 
@@ -142,11 +160,13 @@ void func_003EDC30(S_3E86C8 *a, s32 b) {
 extern void func_003E7218(void);
 extern void func_003E7238(void);
 extern s32 func_003EDAF8(void *, s32);
-void func_003EDC80(void *arg0, s32 arg1) {
-    if (func_003EDAF8(arg0, 1) != 0) {
-        (*(s32 (**)(void *, s32))((u8 *)(*(void **)((u8 *)arg0 + 8)) + 0x1C))(arg0, arg1);
+/* Draws a visible element through its virtual method at +0x1C; with flag 0x4000 it then flushes
+   the drawing and resets the effect texture state. */
+void func_003EDC80(void *element, s32 arg) {
+    if (func_003EDAF8(element, 1) != 0) {
+        (*(s32 (**)(void *, s32))((u8 *)(*(void **)((u8 *)element + 8)) + 0x1C))(element, arg);
     }
-    if (func_003EDAF8(arg0, 0x4000) != 0) {
+    if (func_003EDAF8(element, 0x4000) != 0) {
         func_003E7238();
         func_003E7218();
     }
@@ -154,13 +174,16 @@ void func_003EDC80(void *arg0, s32 arg1) {
 /* localdecomp:end func_003EDC80 */
 
 /* localdecomp:start func_003EDCF0 */
-void func_003EDCF0(void *a, f32 *b) {
+/* Empty hook that receives an element and its rectangle and does nothing. */
+void func_003EDCF0(void *element, f32 *rect) {
 }
 /* localdecomp:end func_003EDCF0 */
 
 /* localdecomp:start func_003EDCF8 */
 extern char D_001D9670[];
-void func_003EDCF8(u8 *p, s32 f) { *(u8 **)(p + 8) = D_001D9670; if (f & 1) func_003F2380(p); }
+/* Destroys a base element: restores the base vtable and frees the memory if bit 0 of the flags
+   is set. */
+void func_003EDCF8(u8 *element, s32 flags) { *(u8 **)(element + 8) = D_001D9670; if (flags & 1) func_003F2380(element); }
 /* localdecomp:end func_003EDCF8 */
 
 LINKER_REMNANT("asm/remnants", func_003EDD28);
@@ -171,7 +194,8 @@ extern void func_003A9500(s32, s32, s32, s32);
 /* localdecomp:start func_003EDD40 */
 extern f32 D_001D9698_003F1DA0[], D_001D969C_003F1DA0[];
 extern void func_003A9500(s32, s32, s32, s32);
-void func_003EDD40(f32 a, f32 b, f32 c, f32 d) {
-    func_003A9500((s32)(a * D_001D9698_003F1DA0[0]), (s32)(c * D_001D9698_003F1DA0[0]), (s32)(b * D_001D969C_003F1DA0[0]), (s32)(d * D_001D969C_003F1DA0[0]));
+/* Clips drawing to a rectangle given in screen fractions. */
+void func_003EDD40(f32 left, f32 top, f32 right, f32 bottom) {
+    func_003A9500((s32)(left * D_001D9698_003F1DA0[0]), (s32)(right * D_001D9698_003F1DA0[0]), (s32)(top * D_001D969C_003F1DA0[0]), (s32)(bottom * D_001D969C_003F1DA0[0]));
 }
 /* localdecomp:end func_003EDD40 */

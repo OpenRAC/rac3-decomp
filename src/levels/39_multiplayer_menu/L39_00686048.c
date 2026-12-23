@@ -31,11 +31,11 @@ typedef struct S_00686768 {
 /* declared by functions of L39_00685FF0.c, which this file was cut from */
 typedef struct Vt_00685FF0 {
     u8 pad0[8];
-    void (*f8)(void *, s32);
+    void (*destroy)(void *, s32);
 } Vt_00685FF0;
 typedef struct O_00685FF0 {
     u8 pad0[0x60];
-    Vt_00685FF0 *f60;
+    Vt_00685FF0 *vtable;
 } O_00685FF0;
 extern O_00685FF0 *D_001DC204_sda;
 
@@ -90,9 +90,9 @@ void func_L39_00686048(void) {
     func_001206F4(clan + 4, record + 0x3C);
 
     {
-        u8 *p = *(u8 **)((u8 *)D_001DC204_sda + 0x64);
-        p[0x2B8] = 1;
-        p[0x2B9] = 1;
+        u8 *first_screen = *(u8 **)((u8 *)D_001DC204_sda + 0x64);
+        first_screen[0x2B8] = 1;
+        first_screen[0x2B9] = 1;
     }
 }
 /* localdecomp:end func_L39_00686048 */

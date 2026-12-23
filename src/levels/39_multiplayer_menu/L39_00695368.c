@@ -32,60 +32,60 @@ extern void func_L39_00689E58(void *, s32, u32, f32, f32);
 
 void func_L39_00695368(u8 *menu)
 {
-    u8 *s0;
-    Item_00695368 *p;
-    s32 v3;
-    s32 t;
-    VT_00695368 *vt;
-    P_00695368 *ptr;
-    Obj_00695368 *o;
+    u8 *clan;
+    Item_00695368 *message_list;
+    s32 change_count;
+    s32 message_count;
+    VT_00695368 *methods;
+    P_00695368 *message;
+    Obj_00695368 *widget;
 
-    p = 0;
-    s0 = (u8 *)D_L39_0024D760[0x38 / 4];
-    if (s0[0x3EC] != 0) {
-        s32 idx = *(s32 *)(s0 + 0x3F0);
+    message_list = 0;
+    clan = (u8 *)D_L39_0024D760[0x38 / 4];
+    if (clan[0x3EC] != 0) {
+        s32 idx = *(s32 *)(clan + 0x3F0);
         if (idx >= 0) {
-            p = (Item_00695368 *)(s0 + 0x404 + idx * 12);
+            message_list = (Item_00695368 *)(clan + 0x404 + idx * 12);
         }
     }
     if (menu[0x2AC] != 0) {
-        if (s0[0x3F4] == 0) {
-            *(s32 *)(menu + 0x2A8) = *(s32 *)(s0 + 0x3FC);
-            func_L39_006D0DD0(s0);
+        if (clan[0x3F4] == 0) {
+            *(s32 *)(menu + 0x2A8) = *(s32 *)(clan + 0x3FC);
+            func_L39_006D0DD0(clan);
             menu[0x2AC] = 0;
         }
         if (menu[0x2AC] != 0) {
             return;
         }
     }
-    v3 = *(s32 *)(s0 + 0x3FC);
-    if (*(s32 *)(menu + 0x2A8) == v3) {
+    change_count = *(s32 *)(clan + 0x3FC);
+    if (*(s32 *)(menu + 0x2A8) == change_count) {
         return;
     }
-    *(s32 *)(menu + 0x2A8) = v3;
-    t = p->f4;
-    *(s32 *)(menu + 0x2B0) = t;
-    if (t == 0) {
-        vt = (*(Obj_00695368 **)(menu + 0x114))->vt;
-        vt->fnB8(*(void **)(menu + 0x114), func_00381FF0(0x101E));
-        o = *(Obj_00695368 **)(menu + 0x114);
-        o->vt->fn1C(o, 2, 0);
-        if (s0[0x34] != 0) {
+    *(s32 *)(menu + 0x2A8) = change_count;
+    message_count = message_list->f4;
+    *(s32 *)(menu + 0x2B0) = message_count;
+    if (message_count == 0) {
+        methods = (*(Obj_00695368 **)(menu + 0x114))->vt;
+        methods->fnB8(*(void **)(menu + 0x114), func_00381FF0(0x101E));
+        widget = *(Obj_00695368 **)(menu + 0x114);
+        widget->vt->fn1C(widget, 2, 0);
+        if (clan[0x34] != 0) {
             func_L39_00689E58(menu, func_00381FF0(0xFD5), 0x706EC8FF, 1.0f, 1.0f);
         }
     } else {
-        ptr = *(P_00695368 **)p->f8;
-        if (ptr->fC8 != 0) {
-            *(s32 *)(menu + 0x2B4) = ptr->fCC;
-            *(s32 *)(menu + 0x2B8) = ptr->fD0;
+        message = *(P_00695368 **)message_list->f8;
+        if (message->fC8 != 0) {
+            *(s32 *)(menu + 0x2B4) = message->fCC;
+            *(s32 *)(menu + 0x2B8) = message->fD0;
         } else {
             *(s32 *)(menu + 0x2B4) = -1;
         }
-        o = *(Obj_00695368 **)(menu + 0x114);
-        o->vt->fnB8(o, (s32)ptr);
-        o = *(Obj_00695368 **)(menu + 0x114);
-        o->vt->fn1C(o, 1, 0);
-        if (s0[0x34] != 0) {
+        widget = *(Obj_00695368 **)(menu + 0x114);
+        widget->vt->fnB8(widget, (s32)message);
+        widget = *(Obj_00695368 **)(menu + 0x114);
+        widget->vt->fn1C(widget, 1, 0);
+        if (clan[0x34] != 0) {
             func_L39_00689E58(menu, func_00381FF0(0xFD6), 0x706EC8FF, 1.0f, 1.0f);
         }
     }

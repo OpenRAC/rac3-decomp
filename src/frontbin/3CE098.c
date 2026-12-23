@@ -16,31 +16,32 @@ extern S_3C8B28 *D_001DA5F0_003CE098;
 extern s32 D_001DA610[2];
 extern void func_0038D348(void *, void *);
 /* localdecomp:start func_003CE098 */
-/* the same code as boot_elf's func_003CE450 */
-s32 func_003CE098(s32 idx, s32 n) {
-    f32 v[4] __attribute__((aligned(16)));
-    s16 *p = D_001DA5F0_003CE098->arr[idx];
-    if (n > 0) {
-        s32 dx = (u16)p[5], dy = (u16)p[6], dz = (u16)p[7];
-        s32 a, b, c;
-        s32 x = (u16)p[2], y = (u16)p[3], z = (u16)p[4];
+/* Advances the three 16-bit rotation angles of a sky shell by its spin, steps times, and builds
+   the shell's rotation matrix in D_001DA610. Same code as boot_elf's func_003CE450. */
+s32 func_003CE098(s32 shell, s32 steps) {
+    f32 angles[4] __attribute__((aligned(16)));
+    s16 *header = D_001DA5F0_003CE098->arr[shell];
+    if (steps > 0) {
+        s32 spin_x = (u16)header[5], spin_y = (u16)header[6], spin_z = (u16)header[7];
+        s32 next_x, next_y, next_z;
+        s32 angle_x = (u16)header[2], angle_y = (u16)header[3], angle_z = (u16)header[4];
         do {
-            a = x + dx;
-            b = y + dy;
-            c = z + dz;
-            x = a;
-            y = b;
-            z = c;
-        } while (--n);
-        p[4] = c;
-        p[3] = b;
-        p[2] = a;
+            next_x = angle_x + spin_x;
+            next_y = angle_y + spin_y;
+            next_z = angle_z + spin_z;
+            angle_x = next_x;
+            angle_y = next_y;
+            angle_z = next_z;
+        } while (--steps);
+        header[4] = next_z;
+        header[3] = next_y;
+        header[2] = next_x;
     }
-    qzero(v);
-    if (p[2] != 0) v[0] = p[2] * 9.58738019107841e-05f;
-    if (p[3] != 0) v[1] = p[3] * 9.58738019107841e-05f;
-    if (p[4] != 0) v[2] = p[4] * 9.58738019107841e-05f;
-    func_0038D348(D_001DA610, v);
+    qzero(angles);
+    if (header[2] != 0) angles[0] = header[2] * 9.58738019107841e-05f;
+    if (header[3] != 0) angles[1] = header[3] * 9.58738019107841e-05f;
+    if (header[4] != 0) angles[2] = header[4] * 9.58738019107841e-05f;
+    func_0038D348(D_001DA610, angles);
 }
 /* localdecomp:end func_003CE098 */
 
@@ -62,20 +63,22 @@ extern s32 D_001D9D00_003CE1B0;
 extern void *D_001DA5F0_003CE1B0_003CE1B0;
 extern s32 D_001DA650_003CE1B0;
 
+/* Rotates and draws every sky shell, advancing the rotation by the frames passed since the last
+   call (at most 2). */
 void func_003CE1B0(void) {
-    s32 temp_s1;
-    s32 temp_s1_2;
-    s32 var_s0;
+    s32 elapsed;
+    s32 steps;
+    s32 shell;
 
-    var_s0 = 0;
-    temp_s1 = D_001D9D00_003CE1B0 - D_001DA650_003CE1B0;
-    temp_s1_2 = (temp_s1 >= 3) ? 2 : temp_s1;
+    shell = 0;
+    elapsed = D_001D9D00_003CE1B0 - D_001DA650_003CE1B0;
+    steps = (elapsed >= 3) ? 2 : elapsed;
     if ((*(s16 *)((u8 *)(D_001DA5F0_003CE1B0_003CE1B0) + 6)) > 0) {
         do {
-            func_003CE098_003CE1B0(var_s0, temp_s1_2);
-            func_003CE3E0_003CE1B0(var_s0);
-            var_s0 += 1;
-        } while (var_s0 < (*(s16 *)((u8 *)(D_001DA5F0_003CE1B0_003CE1B0) + 6)));
+            func_003CE098_003CE1B0(shell, steps);
+            func_003CE3E0_003CE1B0(shell);
+            shell += 1;
+        } while (shell < (*(s16 *)((u8 *)(D_001DA5F0_003CE1B0_003CE1B0) + 6)));
     }
     D_001DA650_003CE1B0 = D_001D9D00_003CE1B0;
 }

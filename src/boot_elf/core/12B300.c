@@ -108,14 +108,18 @@ extern void func_0012AD28(void);
 extern void func_0012AC40(void);
 extern s32 func_0012AE20(void);
 
+/* Initializes the disc library, or shuts it down when mode is 5: binds the init server, sends
+   mode and, except on shutdown, creates the semaphores and installs the poweroff handler.
+   Returns 1 on success, 2 if a version word in the reply is below 0x200, and 0 if it cannot be
+   done. */
 s32 func_0012B300(s32 mode) {
-    s32 r;
-    s32 ret;
-    s32 i;
+    s32 result;
+    s32 init_result;
+    s32 delay;
     s32 status;
-    s32 a;
-    s32 b;
-    s32 *rb;
+    s32 version1;
+    s32 version2;
+    s32 *reply;
 
     if (func_0012B138(1) != 0) {
         return 0;
@@ -133,43 +137,43 @@ s32 func_0012B300(s32 mode) {
     *(volatile s32 *)&D_0013F938 = 0;
     D_0013F95C++;
     while (1) {
-        r = func_00122630(&D_15A368, 0x80000592, 0);
-        if (r < 0) {
+        result = func_00122630(&D_15A368, 0x80000592, 0);
+        if (result < 0) {
             if (D_0013F910 > 0) {
-                func_00121760_0012B1A8(D_00151458, r, D_0013F95C);
+                func_00121760_0012B1A8(D_00151458, result, D_0013F95C);
             }
-            i = 0x100000;
+            delay = 0x100000;
             do {
-                i--;
-            } while (i != -1);
+                delay--;
+            } while (delay != -1);
             continue;
         }
         if (D_15A368.serve != 0) {
             D_0013F958 = 0;
             D_15A3C0 = mode;
             func_00121F38(&D_15A3C0, 4);
-            rb = D_00140B00;
-            if (func_00122810(&D_15A368, 0, 0, &D_15A3C0, 4, rb, 0x10, 0, 0) < 0) {
+            reply = D_00140B00;
+            if (func_00122810(&D_15A368, 0, 0, &D_15A3C0, 4, reply, 0x10, 0, 0) < 0) {
                 /* FAKEMATCH: volatile access orders this store for sched1 (all four D_0013F924/938 stores needed) */
                 *(volatile s32 *)&D_0013F924 = 0;
                 return 0;
             }
             break;
         }
-        i = 0x100000;
+        delay = 0x100000;
         do {
-            i--;
-        } while (i != -1);
+            delay--;
+        } while (delay != -1);
     }
-    a = *(s32 *)((u32)&rb[1] | 0x20000000);
-    b = *(s32 *)((u32)&rb[2] | 0x20000000);
-    status = *(s32 *)((u32)&rb[3] | 0x20000000);
-    ret = 1;
+    version1 = *(s32 *)((u32)&reply[1] | 0x20000000);
+    version2 = *(s32 *)((u32)&reply[2] | 0x20000000);
+    status = *(s32 *)((u32)&reply[3] | 0x20000000);
+    init_result = 1;
     if (status != 0xFF) {
         if (status == 0xFE) {
             D_0013F910 = 1;
-        } else if (a / 256 < 2 || b / 256 < 2) {
-            ret = 2;
+        } else if (version1 / 256 < 2 || version2 / 256 < 2) {
+            init_result = 2;
         }
     }
     /* FAKEMATCH: volatile access orders this store for sched1 (all four D_0013F924/938 stores needed) */
@@ -193,6 +197,6 @@ s32 func_0012B300(s32 mode) {
         D_0013F944 = 1;
         break;
     }
-    return ret;
+    return init_result;
 }
 /* localdecomp:end func_0012B300 */

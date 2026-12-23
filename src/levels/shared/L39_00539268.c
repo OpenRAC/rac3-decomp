@@ -22,28 +22,31 @@ typedef struct {
 extern s32 func_L39_0061D7B0(void *);
 extern s32 func_L39_005B8928(u8 *);
 
-s32 func_L39_00539268(s32 mode, O_00539268 *obj, T_00539268 *t) {
+/* Returns 1 if team `team` may damage obj. An object with no network unit (guber) is judged by
+   its flag bits 8 (team 0) and 0x10 (team 1); otherwise the unit's own team test decides, and a
+   player that is not local is never accepted. */
+s32 func_L39_00539268(s32 team, O_00539268 *obj, T_00539268 *guber) {
     s32 id;
 
     if (obj == 0) {
         return 0;
     }
-    if (t == 0) {
-        t = (T_00539268 *)func_L39_0061D7B0(obj);
-        if (t == 0) {
-            if (mode == 0 && (obj->bBE & 8)) {
+    if (guber == 0) {
+        guber = (T_00539268 *)func_L39_0061D7B0(obj);
+        if (guber == 0) {
+            if (team == 0 && (obj->bBE & 8)) {
                 return 1;
             }
-            if (mode == 1 && (obj->bBE & 0x10)) {
+            if (team == 1 && (obj->bBE & 0x10)) {
                 return 1;
             }
             return 0;
         }
     }
-    if ((t->b3 & 0xF) == 0 && t->b1A14 == 0) {
+    if ((guber->b3 & 0xF) == 0 && guber->b1A14 == 0) {
         return 0;
     }
-    if (t->vt->f1C(t, mode)) {
+    if (guber->vt->f1C(guber, team)) {
         return 0;
     }
     if (func_L39_005B8928((u8 *)obj) != 0) {
@@ -51,7 +54,7 @@ s32 func_L39_00539268(s32 mode, O_00539268 *obj, T_00539268 *t) {
     }
     id = obj->hAA;
     if (id == 0x107C || id == 0x107E || id == 0x10C2 || id == 0x109D) {
-        if (t->vt->f1C(t, -1) != 0) {
+        if (guber->vt->f1C(guber, -1) != 0) {
             return 0;
         }
     }

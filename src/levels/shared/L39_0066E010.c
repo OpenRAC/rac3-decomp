@@ -29,30 +29,33 @@ extern s32 *func_L39_00668620(s32);
 extern s32 *func_L39_0066C238(s32);
 extern s32 func_L39_0066E100(s32, s32, s32, s32, s32, s32, s32, void *);
 
-s32 func_L39_0066E010(void *a0, s32 a1, void *a2, s32 a3, void *a4) {
-    S_0066E010 *pl;
-    s32 *e;
-    s32 id;
-    S_0066E010d *d = &D_001A5CD0;
-    if (d->w8 < 0 || d->w170 != 0) {
+/* Records a shot event for shooter: resolves the object ID of the target moby (player, vehicle
+   or unit, 0 if none) and passes it on as a local shot with the shot's moby and aim vector.
+   Returns the event's ID, or -1. */
+s32 func_L39_0066E010(void *shooter, s32 kind, void *shot_moby, s32 target_moby, void *aim) {
+    S_0066E010 *target_player;
+    s32 *target_uid;
+    s32 target_id;
+    S_0066E010d *net = &D_001A5CD0;
+    if (net->w8 < 0 || net->w170 != 0) {
         return -1;
     }
-    id = 0;
-    pl = func_L39_0061C488(a3);
-    if (pl != 0) {
-        id = pl->w2558->w4->w38;
+    target_id = 0;
+    target_player = func_L39_0061C488(target_moby);
+    if (target_player != 0) {
+        target_id = target_player->w2558->w4->w38;
     } else {
-        e = func_L39_00668620(a3);
-        if (e != 0) {
-            id = *e;
+        target_uid = func_L39_00668620(target_moby);
+        if (target_uid != 0) {
+            target_id = *target_uid;
         } else {
-            e = func_L39_0066C238(a3);
-            if (e != 0) {
-                id = *e;
+            target_uid = func_L39_0066C238(target_moby);
+            if (target_uid != 0) {
+                target_id = *target_uid;
             }
         }
     }
-    return func_L39_0066E100(((S_0066E010 *)a0)->w2558->w4->w38, id, a1, 1, 0, 0, (s32)a2, a4);
+    return func_L39_0066E100(((S_0066E010 *)shooter)->w2558->w4->w38, target_id, kind, 1, 0, 0, (s32)shot_moby, aim);
 }
 /* localdecomp:end func_L39_0066E010 */
 
@@ -129,76 +132,78 @@ extern void *func_L39_0066C1F0(s32);
 extern s32 func_00197498(s32);
 extern void func_0014AD08(s32, s32, s32, s32, s32, void *);
 
-s32 func_L39_0066E100(s32 a0, s32 a1, s32 a2, s32 a3, s32 a4, s32 a5, s32 a6, void *a7v) {
-    S_0066E100v *a7 = a7v;
-    S_0066E100n *n;
-    S_0066E100b b;
-    s32 t;
-    if (a2 >= 5) {
-    n = func_L39_0066DF40();
-    if (n != 0) {
-    n->h34 = a2;
-    n->w64 = a3;
-    if (a7 != 0) {
-        S_0066E100v4 *p = &n->pos;
-        p->x = a7->x;
-        p->y = a7->y;
-        p->z = a7->z;
-        p->w = 0;
+/* Queues a shot event of kind 5 or more and returns its ID, or -1. A local shot gets a new ID
+   and is sent to the other consoles; a remote one keeps the given ID and time. */
+s32 func_L39_0066E100(s32 shooter_id, s32 target_id, s32 kind, s32 is_local, s32 remote_id, s32 remote_time, s32 shot_moby, void *aim_ptr) {
+    S_0066E100v *aim = aim_ptr;
+    S_0066E100n *shot;
+    S_0066E100b msg;
+    s32 target_type;
+    if (kind >= 5) {
+    shot = func_L39_0066DF40();
+    if (shot != 0) {
+    shot->h34 = kind;
+    shot->w64 = is_local;
+    if (aim != 0) {
+        S_0066E100v4 *pos = &shot->pos;
+        pos->x = aim->x;
+        pos->y = aim->y;
+        pos->z = aim->z;
+        pos->w = 0;
     } else {
-        qzero(&n->pos);
+        qzero(&shot->pos);
     }
-    n->w54 = a0;
-    if ((((u32)a0 >> 24) & 0xF) == 0) {
-        n->w4C = func_L39_0061BFB0(a0);
-        if (n->w4C != 0) {
-            n->w2C = n->w4C->w2524;
+    shot->w54 = shooter_id;
+    if ((((u32)shooter_id >> 24) & 0xF) == 0) {
+        shot->w4C = func_L39_0061BFB0(shooter_id);
+        if (shot->w4C != 0) {
+            shot->w2C = shot->w4C->w2524;
         } else {
-            n->w2C = 0;
+            shot->w2C = 0;
         }
     }
-    n->w50 = a1;
-    n->w40 = 0;
-    n->w44 = 0;
-    n->w48 = 0;
-    t = ((u32)a1 >> 24) & 0xF;
-    if (t == 0) {
-        n->w40 = func_L39_0061BFB0(a1);
-    } else if (t == 3) {
-        n->w44 = func_L39_006685D8(a1);
-    } else if (t == 2) {
-        n->w48 = func_L39_0066C1F0(a1);
+    shot->w50 = target_id;
+    shot->w40 = 0;
+    shot->w44 = 0;
+    shot->w48 = 0;
+    target_type = ((u32)target_id >> 24) & 0xF;
+    if (target_type == 0) {
+        shot->w40 = func_L39_0061BFB0(target_id);
+    } else if (target_type == 3) {
+        shot->w44 = func_L39_006685D8(target_id);
+    } else if (target_type == 2) {
+        shot->w48 = func_L39_0066C1F0(target_id);
     }
-    n->w60 = 0;
-    n->w5C = 0x106D;
-    if (a3 != 0) {
-        S_0066E100d *d;
-        S_0066E100v4 *q;
-        n->w28 = a6;
-        n->h36 = 0;
-        n->w38 = (D_L39_00241160 * 5 + 2) / 6;
-        d = (S_0066E100d *)&D_001A5CD0;
-        n->w3C = d->w128;
-        n->w58 = func_00197498(1);
-        q = &n->pos;
-        b.b1C = a2;
-        b.w18 = n->w58;
-        b.w10 = a0;
-        b.w14 = a1;
-        b.pos.x = q->x;
-        b.pos.y = q->y;
-        b.pos.z = q->z;
-        b.wC = d->w128;
-        if (d->w170 == 0) {
-            func_0014AD08(d->b7D4, d->w4, -1, D_L39_002405AC, 0x20, &b);
+    shot->w60 = 0;
+    shot->w5C = 0x106D;
+    if (is_local != 0) {
+        S_0066E100d *net;
+        S_0066E100v4 *sent_pos;
+        shot->w28 = shot_moby;
+        shot->h36 = 0;
+        shot->w38 = (D_L39_00241160 * 5 + 2) / 6;
+        net = (S_0066E100d *)&D_001A5CD0;
+        shot->w3C = net->w128;
+        shot->w58 = func_00197498(1);
+        sent_pos = &shot->pos;
+        msg.b1C = kind;
+        msg.w18 = shot->w58;
+        msg.w10 = shooter_id;
+        msg.w14 = target_id;
+        msg.pos.x = sent_pos->x;
+        msg.pos.y = sent_pos->y;
+        msg.pos.z = sent_pos->z;
+        msg.wC = net->w128;
+        if (net->w170 == 0) {
+            func_0014AD08(net->b7D4, net->w4, -1, D_L39_002405AC, 0x20, &msg);
         }
     } else {
-        n->w3C = a5;
-        n->h36 = 1;
-        n->w58 = a4;
-        n->w38 = 0;
+        shot->w3C = remote_time;
+        shot->h36 = 1;
+        shot->w58 = remote_id;
+        shot->w38 = 0;
     }
-    return n->w58;
+    return shot->w58;
     }
     }
     return -1;

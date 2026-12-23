@@ -223,114 +223,117 @@ __asm__(".extern D_L01_001D8174, 4");
 extern void func_L01_004316B0(f32 *a, f32 *b, s32 idx, s32 m, f32 x, f32 y);
 
 /* localdecomp:start func_L01_00438028 */
-void func_L01_00438028(s32 idx, s32 flag) {
-    E_00438028 *e;
-    E_00438028 *q;
+/* Sets up level `level`'s map icons: picks its icon list, centers the view on the hero when
+   `center` is set and this is the current level, then places every icon (fixed spots for the
+   negative ids, otherwise the matching moby's position) and marks which are shown. */
+void func_L01_00438028(s32 level, s32 center) {
+    E_00438028 *icon;
+    E_00438028 *shown_icon;
     s32 i;
     s32 j;
-    f32 buf[2];
-    s32 fl;
+    f32 hero_pos[2];
+    s32 flags;
 
-    if (idx < 61 && D_001D5570[idx] != 0) {
-        D_L01_001F3FA0_00438028.ents = (E_00438028 *)D_L01_002E9AE0[idx];
+    if (level < 61 && D_001D5570[level] != 0) {
+        D_L01_001F3FA0_00438028.ents = (E_00438028 *)D_L01_002E9AE0[level];
     } else {
         D_L01_001F3FA0_00438028.ents = 0;
     }
-    if (D_001A4BE0.z != 0.0f && idx == D_001D545C && flag != 0) {
-        func_L01_004316B0(&buf[0], &buf[1], idx, -1, D_001A4BE0.x, D_001A4BE0.y);
+    if (D_001A4BE0.z != 0.0f && level == D_001D545C && center != 0) {
+        func_L01_004316B0(&hero_pos[0], &hero_pos[1], level, -1, D_001A4BE0.x, D_001A4BE0.y);
         if (D_L01_001D7B6C != 0) {
-            buf[0] = D_L01_001D7B70;
-            buf[1] = D_L01_001D7B74;
+            hero_pos[0] = D_L01_001D7B70;
+            hero_pos[1] = D_L01_001D7B74;
         }
-        D_L01_001F3FA0_00438028.a1A8[idx] = (s32)(buf[0] * 4096.0f) << 16;
-        D_L01_001F3FA0_00438028.a29C[idx] = (s32)(buf[1] * 4096.0f) << 16;
-    } else if (D_L01_001F3FA0_00438028.a1A8[idx] == 0) {
-        D_L01_001F3FA0_00438028.a1A8[idx] = 0x8000000;
-        D_L01_001F3FA0_00438028.a29C[idx] = 0x8000000;
+        D_L01_001F3FA0_00438028.a1A8[level] = (s32)(hero_pos[0] * 4096.0f) << 16;
+        D_L01_001F3FA0_00438028.a29C[level] = (s32)(hero_pos[1] * 4096.0f) << 16;
+    } else if (D_L01_001F3FA0_00438028.a1A8[level] == 0) {
+        D_L01_001F3FA0_00438028.a1A8[level] = 0x8000000;
+        D_L01_001F3FA0_00438028.a29C[level] = 0x8000000;
     }
     if (D_L01_001F3FA0_00438028.ents != 0) {
         if (!(D_L01_001F3FA0_00438028.ents[0].flags & 4)) {
             i = 0;
             do {
-                e = &D_L01_001F3FA0_00438028.ents[i];
+                icon = &D_L01_001F3FA0_00438028.ents[i];
                 if (D_L01_001D7B78 != 0) {
-                    e->x = D_L01_001D7818;
-                    e->y = D_L01_001D781C;
+                    icon->x = D_L01_001D7818;
+                    icon->y = D_L01_001D781C;
                 }
-                else if (e->id == -1000) { e->x = D_L01_001D76E0; e->y = D_L01_001D76E4; }
-                else if (e->id == -999) { e->x = D_L01_001D76E8; e->y = D_L01_001D76EC; }
-                else if (e->id == -998) { e->x = D_L01_001D76F0; e->y = D_L01_001D76F4; }
-                else if (e->id == -997) { e->x = D_L01_001D76F8; e->y = D_L01_001D76FC; }
-                else if (e->id == -996) { e->x = D_L01_001D7700; e->y = D_L01_001D7704; }
-                else if (e->id == -995) { e->x = D_L01_001D7708; e->y = D_L01_001D770C; }
-                else if (e->id == -994) { e->x = D_L01_001D7710; e->y = D_L01_001D7714; }
-                else if (e->id == -993) { e->x = D_L01_001D7718; e->y = D_L01_001D771C; }
-                else if (e->id == -992) { e->x = D_L01_001D7720; e->y = D_L01_001D7724; }
-                else if (e->id == -991) { e->x = D_L01_001D7728; e->y = D_L01_001D772C; }
-                else if (e->id == -990) { e->x = D_L01_001D7730; e->y = D_L01_001D7734; }
-                else if (e->id == -989) { e->x = D_L01_001D7738; e->y = D_L01_001D773C; }
-                else if (e->id == -988) { e->x = D_L01_001D7740; e->y = D_L01_001D7744; }
-                else if (e->id == -987) { e->x = D_L01_001D7748; e->y = D_L01_001D774C; }
-                else if (e->id == -986) { e->x = D_L01_001D7750; e->y = D_L01_001D7754; }
-                else if (e->id == -985) { e->x = D_L01_001D7758; e->y = D_L01_001D775C; }
-                else if (e->id == -984) { e->x = D_L01_001D7760; e->y = D_L01_001D7764; }
-                else if (e->id == -983) { e->x = D_L01_001D7768; e->y = D_L01_001D776C; }
-                else if (e->id == -982) { e->x = D_L01_001D7770; e->y = D_L01_001D7774; }
-                else if (e->id == -980) { e->x = D_L01_001D7780; e->y = D_L01_001D7784; }
-                else if (e->id == -979) { e->x = D_L01_001D7788; e->y = D_L01_001D778C; }
-                else if (e->id == -977) { e->x = D_L01_001D7798; e->y = D_L01_001D779C; }
-                else if (e->id == -976) { e->x = D_L01_001D77A0; e->y = D_L01_001D77A4; }
-                else if (e->id == -975) { e->x = 0.31f; e->y = 0.185f; }
-                else if (e->id == -974) { e->x = 0.19f; e->y = 0.21f; }
-                else if (e->id == -972) { e->x = 0.765f; e->y = 0.89f; }
-                else if (e->id == -973) { e->x = 0.46f; e->y = 0.145f; }
-                else if (e->id == -971) { e->x = 0.54f; e->y = 0.76f; }
-                else if (e->id == -970) { e->x = 0.747f; e->y = 0.04f; }
-                else if (e->id == -969) { e->x = 0.747f; e->y = 0.95f; }
-                else if (e->id == -968) { e->x = 0.465f; e->y = 0.71f; }
-                else if (e->id == -967) { e->x = 0.61f; e->y = 0.65f; }
-                else if (e->id == -966) { e->x = 0.118f; e->y = 0.62f; }
-                else if (e->id == -965) { e->x = D_L01_001D77A8; e->y = D_L01_001D77AC; }
-                else if (e->id == -964) { e->x = D_L01_001D77B0; e->y = D_L01_001D77B4; }
-                else if (e->id == -963) { e->x = D_L01_001D77B8; e->y = D_L01_001D77BC; }
-                else if (e->id == -962) { e->x = 0.485f; e->y = 0.582f; }
-                else if (e->id == -961) { e->x = 0.785f; e->y = 0.145f; }
-                else if (e->id == -960) { e->x = 0.46f; e->y = 0.145f; }
-                else if (e->id == -959) { e->x = 0.0925f; e->y = 0.575f; }
-                else if (e->id == -958) { e->x = 0.7f; e->y = 0.053f; }
-                else if (e->id == -957) { e->x = 0.68f; e->y = 0.135f; }
-                else if (e->id == -936) { e->x = 0.865f; e->y = 0.603f; }
-                else if (e->id == -935) { e->x = 0.05f; e->y = 0.56f; }
-                else if (e->id == -956) { e->x = 0.55f; e->y = 0.77f; }
-                else if (e->id == -955) { e->x = 0.61f; e->y = 0.74f; }
-                else if (e->id == -954) { e->x = D_L01_001D77C0; e->y = D_L01_001D77C4; }
-                else if (e->id == -953) { e->x = D_L01_001D77C8; e->y = D_L01_001D77CC; }
-                else if (e->id == -952) { e->x = 0.44f; e->y = 0.266f; }
-                else if (e->id == -951) { e->x = 0.63f; e->y = 0.266f; }
-                else if (e->id == -950) { e->x = D_L01_001D77D0; e->y = D_L01_001D77D4; }
-                else if (e->id == -940) { e->x = D_L01_001D77F8; e->y = D_L01_001D77FC; }
-                else if (e->id == -937) { e->x = D_L01_001D7808; e->y = D_L01_001D780C; }
-                else if (e->id == -938) { e->x = D_L01_001D7810; e->y = D_L01_001D7814; }
-                else if (e->id == -949) { e->x = 0.62f; e->y = 0.34f; }
-                else if (e->id == -948) { e->x = 0.92f; e->y = 0.08f; }
-                else if (e->id == -947) { e->x = 0.89f; e->y = 0.96f; }
-                else if (e->id == -946) { e->x = D_L01_001D77D8; e->y = D_L01_001D77DC; }
-                else if (e->id == -944) { e->x = 0.5f; e->y = 0.0655f; }
-                else if (e->id == -943) { e->x = D_L01_001D77F0; e->y = D_L01_001D77F4; }
-                else if (e->id == -942) { e->x = D_L01_001D77E0; e->y = D_L01_001D77E4; }
-                else if (e->id == -941) { e->x = D_L01_001D77E8; e->y = D_L01_001D77EC; }
-                else if (e->id == -939) { e->x = D_L01_001D7800; e->y = D_L01_001D7804; }
-                else if (e->id == -945) { e->x = 0.712f; e->y = 0.13f; }
+                else if (icon->id == -1000) { icon->x = D_L01_001D76E0; icon->y = D_L01_001D76E4; }
+                else if (icon->id == -999) { icon->x = D_L01_001D76E8; icon->y = D_L01_001D76EC; }
+                else if (icon->id == -998) { icon->x = D_L01_001D76F0; icon->y = D_L01_001D76F4; }
+                else if (icon->id == -997) { icon->x = D_L01_001D76F8; icon->y = D_L01_001D76FC; }
+                else if (icon->id == -996) { icon->x = D_L01_001D7700; icon->y = D_L01_001D7704; }
+                else if (icon->id == -995) { icon->x = D_L01_001D7708; icon->y = D_L01_001D770C; }
+                else if (icon->id == -994) { icon->x = D_L01_001D7710; icon->y = D_L01_001D7714; }
+                else if (icon->id == -993) { icon->x = D_L01_001D7718; icon->y = D_L01_001D771C; }
+                else if (icon->id == -992) { icon->x = D_L01_001D7720; icon->y = D_L01_001D7724; }
+                else if (icon->id == -991) { icon->x = D_L01_001D7728; icon->y = D_L01_001D772C; }
+                else if (icon->id == -990) { icon->x = D_L01_001D7730; icon->y = D_L01_001D7734; }
+                else if (icon->id == -989) { icon->x = D_L01_001D7738; icon->y = D_L01_001D773C; }
+                else if (icon->id == -988) { icon->x = D_L01_001D7740; icon->y = D_L01_001D7744; }
+                else if (icon->id == -987) { icon->x = D_L01_001D7748; icon->y = D_L01_001D774C; }
+                else if (icon->id == -986) { icon->x = D_L01_001D7750; icon->y = D_L01_001D7754; }
+                else if (icon->id == -985) { icon->x = D_L01_001D7758; icon->y = D_L01_001D775C; }
+                else if (icon->id == -984) { icon->x = D_L01_001D7760; icon->y = D_L01_001D7764; }
+                else if (icon->id == -983) { icon->x = D_L01_001D7768; icon->y = D_L01_001D776C; }
+                else if (icon->id == -982) { icon->x = D_L01_001D7770; icon->y = D_L01_001D7774; }
+                else if (icon->id == -980) { icon->x = D_L01_001D7780; icon->y = D_L01_001D7784; }
+                else if (icon->id == -979) { icon->x = D_L01_001D7788; icon->y = D_L01_001D778C; }
+                else if (icon->id == -977) { icon->x = D_L01_001D7798; icon->y = D_L01_001D779C; }
+                else if (icon->id == -976) { icon->x = D_L01_001D77A0; icon->y = D_L01_001D77A4; }
+                else if (icon->id == -975) { icon->x = 0.31f; icon->y = 0.185f; }
+                else if (icon->id == -974) { icon->x = 0.19f; icon->y = 0.21f; }
+                else if (icon->id == -972) { icon->x = 0.765f; icon->y = 0.89f; }
+                else if (icon->id == -973) { icon->x = 0.46f; icon->y = 0.145f; }
+                else if (icon->id == -971) { icon->x = 0.54f; icon->y = 0.76f; }
+                else if (icon->id == -970) { icon->x = 0.747f; icon->y = 0.04f; }
+                else if (icon->id == -969) { icon->x = 0.747f; icon->y = 0.95f; }
+                else if (icon->id == -968) { icon->x = 0.465f; icon->y = 0.71f; }
+                else if (icon->id == -967) { icon->x = 0.61f; icon->y = 0.65f; }
+                else if (icon->id == -966) { icon->x = 0.118f; icon->y = 0.62f; }
+                else if (icon->id == -965) { icon->x = D_L01_001D77A8; icon->y = D_L01_001D77AC; }
+                else if (icon->id == -964) { icon->x = D_L01_001D77B0; icon->y = D_L01_001D77B4; }
+                else if (icon->id == -963) { icon->x = D_L01_001D77B8; icon->y = D_L01_001D77BC; }
+                else if (icon->id == -962) { icon->x = 0.485f; icon->y = 0.582f; }
+                else if (icon->id == -961) { icon->x = 0.785f; icon->y = 0.145f; }
+                else if (icon->id == -960) { icon->x = 0.46f; icon->y = 0.145f; }
+                else if (icon->id == -959) { icon->x = 0.0925f; icon->y = 0.575f; }
+                else if (icon->id == -958) { icon->x = 0.7f; icon->y = 0.053f; }
+                else if (icon->id == -957) { icon->x = 0.68f; icon->y = 0.135f; }
+                else if (icon->id == -936) { icon->x = 0.865f; icon->y = 0.603f; }
+                else if (icon->id == -935) { icon->x = 0.05f; icon->y = 0.56f; }
+                else if (icon->id == -956) { icon->x = 0.55f; icon->y = 0.77f; }
+                else if (icon->id == -955) { icon->x = 0.61f; icon->y = 0.74f; }
+                else if (icon->id == -954) { icon->x = D_L01_001D77C0; icon->y = D_L01_001D77C4; }
+                else if (icon->id == -953) { icon->x = D_L01_001D77C8; icon->y = D_L01_001D77CC; }
+                else if (icon->id == -952) { icon->x = 0.44f; icon->y = 0.266f; }
+                else if (icon->id == -951) { icon->x = 0.63f; icon->y = 0.266f; }
+                else if (icon->id == -950) { icon->x = D_L01_001D77D0; icon->y = D_L01_001D77D4; }
+                else if (icon->id == -940) { icon->x = D_L01_001D77F8; icon->y = D_L01_001D77FC; }
+                else if (icon->id == -937) { icon->x = D_L01_001D7808; icon->y = D_L01_001D780C; }
+                else if (icon->id == -938) { icon->x = D_L01_001D7810; icon->y = D_L01_001D7814; }
+                else if (icon->id == -949) { icon->x = 0.62f; icon->y = 0.34f; }
+                else if (icon->id == -948) { icon->x = 0.92f; icon->y = 0.08f; }
+                else if (icon->id == -947) { icon->x = 0.89f; icon->y = 0.96f; }
+                else if (icon->id == -946) { icon->x = D_L01_001D77D8; icon->y = D_L01_001D77DC; }
+                else if (icon->id == -944) { icon->x = 0.5f; icon->y = 0.0655f; }
+                else if (icon->id == -943) { icon->x = D_L01_001D77F0; icon->y = D_L01_001D77F4; }
+                else if (icon->id == -942) { icon->x = D_L01_001D77E0; icon->y = D_L01_001D77E4; }
+                else if (icon->id == -941) { icon->x = D_L01_001D77E8; icon->y = D_L01_001D77EC; }
+                else if (icon->id == -939) { icon->x = D_L01_001D7800; icon->y = D_L01_001D7804; }
+                else if (icon->id == -945) { icon->x = 0.712f; icon->y = 0.13f; }
                 else {
-                        if (idx == D_001D545C) {
-                            U_00438028 *u = D_L01_001EFE20_00438028[e->id];
+                        if (level == D_001D545C) {
+                            U_00438028 *u = D_L01_001EFE20_00438028[icon->id];
                             if (u != 0) {
-                                func_L01_004316B0(&D_L01_001F3FA0_00438028.ents[i].x, &D_L01_001F3FA0_00438028.ents[i].y, idx, -1, u->x, u->y);
-                                D_L01_001F3FA0_00438028.ents[i].z = D_L01_001EFE20_00438028[e->id]->z;
+                                func_L01_004316B0(&D_L01_001F3FA0_00438028.ents[i].x, &D_L01_001F3FA0_00438028.ents[i].y, level, -1, u->x, u->y);
+                                D_L01_001F3FA0_00438028.ents[i].z = D_L01_001EFE20_00438028[icon->id]->z;
                             }
                         } else {
-                            func_L01_004316B0(&D_L01_001F3FA0_00438028.ents[i].x, &D_L01_001F3FA0_00438028.ents[i].y, idx, -1, D_00143230[e->id].x, D_00143230[e->id].y);
-                            D_L01_001F3FA0_00438028.ents[i].z = D_00143230[e->id].z;
+                            func_L01_004316B0(&D_L01_001F3FA0_00438028.ents[i].x, &D_L01_001F3FA0_00438028.ents[i].y, level, -1, D_00143230[icon->id].x, D_00143230[icon->id].y);
+                            D_L01_001F3FA0_00438028.ents[i].z = D_00143230[icon->id].z;
                         }
                     }
                 i++;
@@ -338,18 +341,18 @@ void func_L01_00438028(s32 idx, s32 flag) {
         }
         {
             for (j = 0; !(D_L01_001F3FA0_00438028.ents[j].flags & 4); j++) {
-                q = &D_L01_001F3FA0_00438028.ents[j];
-                q->w24 = 0;
-                fl = q->flags;
-                q->flags = fl & ~0x10;
-                if (q->h2 == -1) {
-                    q->w24 = 1;
+                shown_icon = &D_L01_001F3FA0_00438028.ents[j];
+                shown_icon->w24 = 0;
+                flags = shown_icon->flags;
+                shown_icon->flags = flags & ~0x10;
+                if (shown_icon->h2 == -1) {
+                    shown_icon->w24 = 1;
                 } else {
-                    q->w24 = *(s16 *)(D_L01_001DFF38.p + q->h2 * 0x30 + 0x2C) == 1;
+                    shown_icon->w24 = *(s16 *)(D_L01_001DFF38.p + shown_icon->h2 * 0x30 + 0x2C) == 1;
                 }
-                if (q->flags & 0x1000) {
-                    if ((D_0014323C[q->id * 16] ^ 1) & 1) {
-                        q->w24 = 0;
+                if (shown_icon->flags & 0x1000) {
+                    if ((D_0014323C[shown_icon->id * 16] ^ 1) & 1) {
+                        shown_icon->w24 = 0;
                     }
                 }
                 if (D_L01_001F3FA0_00438028.ents[j].hA != 0) {

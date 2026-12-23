@@ -402,11 +402,13 @@ extern u8 D_0016C580[];
 
 /* localdecomp:start func_0039F2E8 */
 extern u8 D_001D6580;
+/* Returns the flag that records whether a mission state changed (D_001D6580). */
 u8 func_0039F2E8(void) { return D_001D6580; }
 /* localdecomp:end func_0039F2E8 */
 
 /* localdecomp:start func_0039F2F0 */
 extern u8 D_001D6580;
+/* Clears the mission-changed flag. */
 void func_0039F2F0(void) {
     D_001D6580 = 0;
 }
@@ -414,6 +416,7 @@ void func_0039F2F0(void) {
 
 /* localdecomp:start func_0039F2F8 */
 extern u8 D_001D6580;
+/* Sets the mission-changed flag. */
 void func_0039F2F8(void) {
     D_001D6580 = 1;
 }
@@ -424,24 +427,27 @@ typedef struct { u8 pad[0x410]; s32 f410; } S_399F90;
 extern S_399F90 D_0022CF80;
 extern s32 func_0039F4E8();
 extern s32 func_0039F4A8();
+/* Updates the mission states of every level (the one selected at D_0022CF80 +0x410 first),
+   making up to six passes while anything keeps changing. Leaves that level's mission table
+   selected and returns the result of its last update. Probably mission objectives. */
 s32 func_0039F308(void) {
-    s32 i = 5;
-    s32 j;
-    s32 k;
-    s32 r;
+    s32 passes_left = 5;
+    s32 next_passes_left;
+    s32 level;
+    s32 result;
     for (;;) {
-        j = i - 1;
+        next_passes_left = passes_left - 1;
         func_0039F2F0();
-        r = func_0039F4E8(D_0022CF80.f410);
-        for (k = 0; k < 60; k++) {
-            if (k != D_0022CF80.f410) func_0039F4E8(k);
+        result = func_0039F4E8(D_0022CF80.f410);
+        for (level = 0; level < 60; level++) {
+            if (level != D_0022CF80.f410) func_0039F4E8(level);
         }
-        i = j;
-        if (i < 0) break;
+        passes_left = next_passes_left;
+        if (passes_left < 0) break;
         if (func_0039F2E8() == 0) break;
     }
     func_0039F4A8(D_0022CF80.f410);
-    return r;
+    return result;
 }
 /* localdecomp:end func_0039F308 */
 
@@ -453,14 +459,17 @@ extern u8 D_143BF0_0039F3B8[];
 extern u8 D_143CB0_0039F3B8[];
 extern s32 func_0039FB70(u8 *, s32, s32);
 extern s32 func_0039FCF8(u8 *, s32, s32);
-void func_0039F3B8(s32 a, s32 b) {
-    E39A040 *p = &D_00333AC8_0039F3B8[a][b];
-    if (!(p->f18 & 2)) {
-        if (p->f2c == 1) {
-            func_0039FB70(((p->f0 & 0xFF00) >> 8) == 1 ? D_143B30_0039F3B8 : D_143BF0_0039F3B8, a, b);
-        } else if (p->f2c == 2) {
-            func_0039FCF8(((p->f0 & 0xFF00) >> 8) == 1 ? D_143B30_0039F3B8 : D_143BF0_0039F3B8, a, b);
-            func_0039FB70(D_143CB0_0039F3B8, a, b);
+/* Moves one mission of a level between the lists according to its state, unless flag 2 keeps it
+   unlisted: state 1 adds it to one of two open lists (chosen by the high byte of its first
+   halfword), state 2 removes it from there and adds it to the completed list. */
+void func_0039F3B8(s32 level, s32 index) {
+    E39A040 *mission = &D_00333AC8_0039F3B8[level][index];
+    if (!(mission->f18 & 2)) {
+        if (mission->f2c == 1) {
+            func_0039FB70(((mission->f0 & 0xFF00) >> 8) == 1 ? D_143B30_0039F3B8 : D_143BF0_0039F3B8, level, index);
+        } else if (mission->f2c == 2) {
+            func_0039FCF8(((mission->f0 & 0xFF00) >> 8) == 1 ? D_143B30_0039F3B8 : D_143BF0_0039F3B8, level, index);
+            func_0039FB70(D_143CB0_0039F3B8, level, index);
         }
     }
 }

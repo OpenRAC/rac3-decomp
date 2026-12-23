@@ -21,7 +21,7 @@ typedef struct {
     u8 pad0[0x30];
     u8 *p30;
     u8 pad34[0x4];
-    u8 *p38;
+    u8 *clan;
     u8 pad3C[0x18];
     u8 *p54;
 } G_0068C4E0;
@@ -46,36 +46,36 @@ extern void func_L39_0059A660(s32, s32);
 
 s32 func_L39_0068C4E0(u8 *screen, s32 profile)
 {
-    u8 buf[0x11];
+    u8 account_name[0x11];
     u8 *key = D_001FC6B0_0068C4E0[profile].key;
-    u8 *lobby;
-    s32 ok;
+    u8 *clan;
+    s32 signed_in;
     void *manager;
 
     (*(s32 *)(screen + 0x338))++;
-    func_0011D534(buf, 0, 0x11);
+    func_0011D534(account_name, 0, 0x11);
     if (D_001FC6B0_0068C4E0[profile].flags & 1) {
-        func_00120D28((s32)buf, (s32)D_001FC6B0_0068C4E0[profile].name, 0x10);
+        func_00120D28((s32)account_name, (s32)D_001FC6B0_0068C4E0[profile].name, 0x10);
     } else {
-        while (!func_00120884(buf)) {
+        while (!func_00120884(account_name)) {
             manager = D_001DC204_sda;
-            func_L39_00687450(manager, func_00381FF0(0x1183), buf, 3, 0x11, 0, 0);
-            if (!func_00120884(buf)) {
+            func_L39_00687450(manager, func_00381FF0(0x1183), account_name, 3, 0x11, 0, 0);
+            if (!func_00120884(account_name)) {
                 manager = D_001DC204_sda;
                 func_L39_006872E8(manager, 0, func_00381FF0(0x1B9E), 4, 0, 0.6f);
             }
         }
     }
     func_L39_00689AC8(screen, func_00381FF0(0xF76));
-    ok = func_L39_006CCD08(D_L39_0024D760->p30, key, (s32)buf);
+    signed_in = func_L39_006CCD08(D_L39_0024D760->p30, key, (s32)account_name);
     do {
-        if (ok) {
+        if (signed_in) {
             screen[0x2B9] = 1;
             func_L39_006DE030(D_L39_0024D760->p54);
-            func_L39_006CEA18(D_L39_0024D760->p38, 1);
-            lobby = D_L39_0024D760->p38;
-            if (*(s32 *)lobby >= 0 && lobby[0x34]) {
-                func_L39_006D2EF0(lobby, -1, -1);
+            func_L39_006CEA18(D_L39_0024D760->clan, 1);
+            clan = D_L39_0024D760->clan;
+            if (*(s32 *)clan >= 0 && clan[0x34]) {
+                func_L39_006D2EF0(clan, -1, -1);
             }
             func_L39_0059A660(profile, 0);
             func_L39_00689AC8(screen, func_00381FF0(0xF77));
@@ -94,7 +94,7 @@ s32 func_L39_0068C4E0(u8 *screen, s32 profile)
         }
     } while (0);
     (*(s32 *)(screen + 0x338))--;
-    return ok;
+    return signed_in;
 }
 /* localdecomp:end func_L39_0068C4E0 */
 

@@ -11,42 +11,46 @@ typedef struct { u8 p0[0x25C0]; E_00318CA8 *g; } T_00318CA8;
 
 /* localdecomp:start func_L02_00318910 */
 extern void func_L01_00452560(int, int, int, int, int, int, int);
-void func_L02_00318910(A *a0)
+/* Shows the prompt of a teleporter pad. The message is picked by the kind stored at +0x10 of the
+   pad's pvars, with 0x850 as the default. */
+void func_L02_00318910(A *moby)
 {
-    int msg;
-    switch (a0->b->kind) {
-    case 10: msg = 0x8C9; break;
-    case 13: msg = 0x1871; break;
-    case 14: msg = 0xEFC; break;
-    case 19: msg = 0x1872; break;
-    case 40: msg = 0xC88; break;
-    case 41: msg = 0xC87; break;
-    case 50: msg = 0x1266; break;
-    case 51: msg = 0x1264; break;
-    case 69: msg = 0x141E; break;
-    case 101: msg = 0x11E4; break;
-    case 102: msg = 0x11D8; break;
-    case 11: msg = 0x15E2; break;
-    case 28: msg = 0x16FE; break;
+    int message_id;
+    switch (moby->b->kind) {
+    case 10: message_id = 0x8C9; break;
+    case 13: message_id = 0x1871; break;
+    case 14: message_id = 0xEFC; break;
+    case 19: message_id = 0x1872; break;
+    case 40: message_id = 0xC88; break;
+    case 41: message_id = 0xC87; break;
+    case 50: message_id = 0x1266; break;
+    case 51: message_id = 0x1264; break;
+    case 69: message_id = 0x141E; break;
+    case 101: message_id = 0x11E4; break;
+    case 102: message_id = 0x11D8; break;
+    case 11: message_id = 0x15E2; break;
+    case 28: message_id = 0x16FE; break;
     case 0:
-    default: msg = 0x850; break;
+    default: message_id = 0x850; break;
     }
-    func_L01_00452560(0, 12, msg, 1, 0, 0, 0);
+    func_L01_00452560(0, 12, message_id, 1, 0, 0, 0);
 }
 /* localdecomp:end func_L02_00318910 */
 
 /* localdecomp:start func_L02_003189D8 */
-typedef struct { u8 p0[0x2C]; f32 f2C; } V_318528;
+typedef struct { u8 p0[0x2C]; f32 fade; } V_318528;
 typedef struct { u8 p0[0x68]; V_318528 *v; } M_318528;
 extern f32 D_L02_001DE2D0;
-void func_L02_003189D8(M_318528 *m) {
-    f32 f = m->v->f2C;
-    if (f > 1.0f) {
-        f = 1.0f;
-    } else if (f < 0.0f) {
-        f = 0.0f;
+/* Draw callback that sets D_L02_001DE2D0 to one minus the pad's fade value (pvars +0x2C, clamped
+   to 0..1); probably a brightness level for the screen fade. */
+void func_L02_003189D8(M_318528 *moby) {
+    f32 fade = moby->v->fade;
+    if (fade > 1.0f) {
+        fade = 1.0f;
+    } else if (fade < 0.0f) {
+        fade = 0.0f;
     }
-    D_L02_001DE2D0 = 1.0f - f;
+    D_L02_001DE2D0 = 1.0f - fade;
 }
 /* localdecomp:end func_L02_003189D8 */
 
@@ -62,35 +66,38 @@ extern f32 func_003824E0(f32, f32);
 extern s32 func_00382498(s32, s32);
 extern u8 *func_L01_004713C8(void *, void *, s32, s32, s32, s32, s32, f32, f32, f32, s32);
 
-void func_L02_00318A28(u8 *self, s32 *col) {
+/* Spawns 24 pairs of sprite particles at points taken from the hero's moby, moving along the
+   pad's up axis. The strength at pvars +0x14 scales their speed and lifetime and grows a little
+   on each call, up to 1. */
+void func_L02_00318A28(u8 *moby, s32 *colors) {
     u128_t_00318A28 v[2];
-    u8 *st;
+    u8 *pvars;
     s32 i;
-    s32 a;
-    f32 f;
-    u8 *p;
-    u8 *h;
-    u8 *g;
+    s32 spin;
+    f32 size;
+    u8 *particle;
+    u8 *hero;
+    u8 *fx_table;
 
-    st = *(u8 **)(self + 0x68);
+    pvars = *(u8 **)(moby + 0x68);
     for (i = 0; i < 24; i++) {
-        h = D_001A4BE0;
-        func_L02_003BAFA0(*(void **)(h + 0x25C0), D_L02_0026F7A0, &v[0], 0, 0.0f);
-        v[1] = *(u128_t_00318A28 *)(self + 0xE0);
-        func_0038CF68(&v[1], &v[1], *(f32 *)(st + 0x14) * 0.040000003f);
-        a = (s32)func_L01_00443A18(2.0f, 5.0f);
-        f = func_003824E0(0.05f, 0.1f);
-        func_L01_004713C8(&v[0], &v[1], (s32)((f32)((func_00382498(20, 25) * 5 + 2) / 6) * *(f32 *)(st + 0x14)), col[0], a, 0x7F, 0x7F, f * 210000.0f, 2100.0f, -0.0012f, 1);
-        a = -(a * 2);
-        p = func_L01_004713C8(&v[0], &v[1], (s32)((f32)((func_00382498(20, 25) * 5 + 2) / 6) * *(f32 *)(st + 0x14)), col[1], a, 0x30, 0x30, f * 4.0f * 210000.0f, 4200.0f, -0.0012f, 0);
-        if (p != 0) {
-            g = D_L02_0021E0D8;
-            p[2] = **(u8 **)(g + 0xD4);
+        hero = D_001A4BE0;
+        func_L02_003BAFA0(*(void **)(hero + 0x25C0), D_L02_0026F7A0, &v[0], 0, 0.0f);
+        v[1] = *(u128_t_00318A28 *)(moby + 0xE0);
+        func_0038CF68(&v[1], &v[1], *(f32 *)(pvars + 0x14) * 0.040000003f);
+        spin = (s32)func_L01_00443A18(2.0f, 5.0f);
+        size = func_003824E0(0.05f, 0.1f);
+        func_L01_004713C8(&v[0], &v[1], (s32)((f32)((func_00382498(20, 25) * 5 + 2) / 6) * *(f32 *)(pvars + 0x14)), colors[0], spin, 0x7F, 0x7F, size * 210000.0f, 2100.0f, -0.0012f, 1);
+        spin = -(spin * 2);
+        particle = func_L01_004713C8(&v[0], &v[1], (s32)((f32)((func_00382498(20, 25) * 5 + 2) / 6) * *(f32 *)(pvars + 0x14)), colors[1], spin, 0x30, 0x30, size * 4.0f * 210000.0f, 4200.0f, -0.0012f, 0);
+        if (particle != 0) {
+            fx_table = D_L02_0021E0D8;
+            particle[2] = **(u8 **)(fx_table + 0xD4);
         }
     }
-    *(f32 *)(st + 0x14) = *(f32 *)(st + 0x14) + 0.035000004f;
-    if (*(f32 *)(st + 0x14) > 1.0f) {
-        *(f32 *)(st + 0x14) = 1.0f;
+    *(f32 *)(pvars + 0x14) = *(f32 *)(pvars + 0x14) + 0.035000004f;
+    if (*(f32 *)(pvars + 0x14) > 1.0f) {
+        *(f32 *)(pvars + 0x14) = 1.0f;
     }
 }
 /* localdecomp:end func_L02_00318A28 */
@@ -98,49 +105,53 @@ void func_L02_00318A28(u8 *self, s32 *col) {
 /* localdecomp:start func_L02_00318CA8 */
 extern u8 D_001A4BE0[];
 
-void func_L02_00318CA8(f32 *a0, f32 f12) {
-    T_00318CA8 *t;
-    S_00318CA8 *p;
+/* Adds a step to a 0..1 visibility value and applies it as opacity: the hero's moby gets 12 to
+   127, and the same step is added to the opacity of the mobys attached to the hero. Used to fade
+   the hero out and back in. */
+void func_L02_00318CA8(f32 *visibility, f32 step) {
+    T_00318CA8 *hero;
+    S_00318CA8 *slot;
     s32 i;
 
-    *a0 += f12;
-    if (*a0 > 1.0f) {
-        *a0 = 1.0f;
-    } else if (*a0 < 0.0f) {
-        *a0 = 0.0f;
+    *visibility += step;
+    if (*visibility > 1.0f) {
+        *visibility = 1.0f;
+    } else if (*visibility < 0.0f) {
+        *visibility = 0.0f;
     }
-    t = (T_00318CA8 *)D_001A4BE0;
-    t->g->f23 = (s32)(*a0 * 115.0f) + 12;
-    if (t->g->f23 < 0) {
-        t->g->f23 = 0x7F;
-    } else if ((u8)t->g->f23 < 12) {
-        t->g->f23 = 12;
+    hero = (T_00318CA8 *)D_001A4BE0;
+    hero->g->f23 = (s32)(*visibility * 115.0f) + 12;
+    if (hero->g->f23 < 0) {
+        hero->g->f23 = 0x7F;
+    } else if ((u8)hero->g->f23 < 12) {
+        hero->g->f23 = 12;
     }
     for (i = 0; i < 7; i++) {
-        p = (S_00318CA8 *)(D_001A4BE0 + i * 0x50);
+        slot = (S_00318CA8 *)(D_001A4BE0 + i * 0x50);
+        /* Slot 3 is left alone. */
         if (i == 3) continue;
-        if (p->e[0] != 0) {
-            p->e[0]->f23 = (u8)p->e[0]->f23 + f12;
-            if (p->e[0]->f23 < 0) {
-                p->e[0]->f23 = 0x7F;
-            } else if ((u8)p->e[0]->f23 < 12) {
-                p->e[0]->f23 = 12;
+        if (slot->e[0] != 0) {
+            slot->e[0]->f23 = (u8)slot->e[0]->f23 + step;
+            if (slot->e[0]->f23 < 0) {
+                slot->e[0]->f23 = 0x7F;
+            } else if ((u8)slot->e[0]->f23 < 12) {
+                slot->e[0]->f23 = 12;
             }
         }
-        if (p->e[1] != 0) {
-            p->e[1]->f23 = (u8)p->e[1]->f23 + f12;
-            if (p->e[1]->f23 < 0) {
-                p->e[1]->f23 = 0x7F;
-            } else if ((u8)p->e[1]->f23 < 12) {
-                p->e[1]->f23 = 12;
+        if (slot->e[1] != 0) {
+            slot->e[1]->f23 = (u8)slot->e[1]->f23 + step;
+            if (slot->e[1]->f23 < 0) {
+                slot->e[1]->f23 = 0x7F;
+            } else if ((u8)slot->e[1]->f23 < 12) {
+                slot->e[1]->f23 = 12;
             }
         }
-        if (p->e[2] != 0) {
-            p->e[2]->f23 = (u8)p->e[2]->f23 + f12;
-            if (p->e[2]->f23 < 0) {
-                p->e[2]->f23 = 0x7F;
-            } else if ((u8)p->e[2]->f23 < 12) {
-                p->e[2]->f23 = 12;
+        if (slot->e[2] != 0) {
+            slot->e[2]->f23 = (u8)slot->e[2]->f23 + step;
+            if (slot->e[2]->f23 < 0) {
+                slot->e[2]->f23 = 0x7F;
+            } else if ((u8)slot->e[2]->f23 < 12) {
+                slot->e[2]->f23 = 12;
             }
         }
     }
@@ -150,39 +161,41 @@ void func_L02_00318CA8(f32 *a0, f32 f12) {
 /* localdecomp:start func_L02_00318E78 */
 extern u8 D_001A4BE0[];
 
+/* Makes the hero's moby and every attached moby fully opaque again (0x7F) and clears flag 0x2000
+   on each. */
 void func_L02_00318E78(void) {
-    u8 *base = D_001A4BE0;
-    s32 p;
+    u8 *hero = D_001A4BE0;
+    s32 slot;
     s32 end;
-    s32 c;
+    s32 opaque;
 
-    (*(E_00318E78 **)(base + 0x25C0))->f23 = 0x7F;
-    (*(E_00318E78 **)(base + 0x25C0))->f34 &= 0xDFFF;
-    c = 0x7F;
-    p = (s32)base;
-    end = (s32)base + 0x230;
+    (*(E_00318E78 **)(hero + 0x25C0))->f23 = 0x7F;
+    (*(E_00318E78 **)(hero + 0x25C0))->f34 &= 0xDFFF;
+    opaque = 0x7F;
+    slot = (s32)hero;
+    end = (s32)hero + 0x230;
     do {
-        if (*(E_00318E78 **)(p + 0x1200) != 0) {
-            (*(E_00318E78 **)(p + 0x1200))->f23 = c;
-            (*(E_00318E78 **)(p + 0x1200))->f34 &= 0xDFFF;
+        if (*(E_00318E78 **)(slot + 0x1200) != 0) {
+            (*(E_00318E78 **)(slot + 0x1200))->f23 = opaque;
+            (*(E_00318E78 **)(slot + 0x1200))->f34 &= 0xDFFF;
         }
-        if (*(E_00318E78 **)(p + 0x1204) != 0) {
-            (*(E_00318E78 **)(p + 0x1204))->f23 = c;
-            (*(E_00318E78 **)(p + 0x1204))->f34 &= 0xDFFF;
+        if (*(E_00318E78 **)(slot + 0x1204) != 0) {
+            (*(E_00318E78 **)(slot + 0x1204))->f23 = opaque;
+            (*(E_00318E78 **)(slot + 0x1204))->f34 &= 0xDFFF;
         }
-        if (*(E_00318E78 **)(p + 0x1208) != 0) {
-            (*(E_00318E78 **)(p + 0x1208))->f23 = c;
-            (*(E_00318E78 **)(p + 0x1208))->f34 &= 0xDFFF;
+        if (*(E_00318E78 **)(slot + 0x1208) != 0) {
+            (*(E_00318E78 **)(slot + 0x1208))->f23 = opaque;
+            (*(E_00318E78 **)(slot + 0x1208))->f34 &= 0xDFFF;
         }
-        p += 0x50;
-    } while (p < end);
+        slot += 0x50;
+    } while (slot < end);
 }
 /* localdecomp:end func_L02_00318E78 */
 
 /* localdecomp:start func_L02_00318F28 */
 #include "vu0.h"
 
-typedef struct { u8 p0[0x18]; f32 f18; f32 f1C; u8 p20[0x24]; f32 f44; f32 f48; f32 f4C; } S_318F28;
+typedef struct { u8 p0[0x18]; f32 f18; f32 hero_glow; u8 p20[0x24]; f32 angle; f32 turn_speed; f32 f4C; } S_318F28;
 typedef struct { u8 p0[0x10]; vu0_v4 pos; u8 p20[0x14]; u16 f34; u8 p36[0x32]; S_318F28 *s; u8 p6C[0x74]; vu0_q vE0; } M_318F28;
 
 extern u8 D_001A4BE0[];
@@ -220,6 +233,10 @@ extern u8 *func_L01_004713C8(void *, void *, s32, s32, s32, s32, s32, f32, f32, 
 #define F28_NEWV v = m->vE0; func_0038CF68(&v, &v, 0.040000003f);
 #define F28_SAMEV
 
+/* Departure effect of the teleporter pad: spawns sparks at four points on an outer ring and four
+   on an inner ring, then turns the rings faster and shrinks them. Once the outer radius is below
+   0.3 it also drives the hero values at +0x22D0, probably a glow, downward. Does nothing while
+   flag 1 of the pad is set. */
 void func_L02_00318F28(M_318F28 *m) {
     vu0_v4 pos;
     vu0_q v;
@@ -231,27 +248,27 @@ void func_L02_00318F28(M_318F28 *m) {
 
     s = m->s;
     if (m->f34 & 1) return;
-    b = func_0038DAB8(s->f44, 0.7853982f);
-    F28_BURST(s->f44, f4C, 40, 45, F28_NEWV)
-    F28_BURST(func_0038DAB8(s->f44, 3.1415927f), f4C, 40, 45, F28_SAMEV)
-    F28_BURST(func_0038DAB8(s->f44, 4.712389f), f4C, 40, 45, F28_SAMEV)
-    F28_BURST(func_0038DAB8(s->f44, 1.5707964f), f4C, 40, 45, F28_SAMEV)
+    b = func_0038DAB8(s->angle, 0.7853982f);
+    F28_BURST(s->angle, f4C, 40, 45, F28_NEWV)
+    F28_BURST(func_0038DAB8(s->angle, 3.1415927f), f4C, 40, 45, F28_SAMEV)
+    F28_BURST(func_0038DAB8(s->angle, 4.712389f), f4C, 40, 45, F28_SAMEV)
+    F28_BURST(func_0038DAB8(s->angle, 1.5707964f), f4C, 40, 45, F28_SAMEV)
     F28_BURST(b, f18, 20, 25, F28_NEWV)
     F28_BURST(func_0038DAB8(b, 3.1415927f), f18, 20, 25, F28_SAMEV)
     F28_BURST(func_0038DAB8(b, 4.712389f), f18, 20, 25, F28_SAMEV)
     F28_BURST(func_0038DAB8(b, 1.5707964f), f18, 20, 25, F28_SAMEV)
 
-    s->f44 = func_0038DAB8(s->f44, s->f48);
+    s->angle = func_0038DAB8(s->angle, s->turn_speed);
     s->f4C = s->f4C - 0.008f;
-    s->f48 = s->f48 + 0.0017453294f;
+    s->turn_speed = s->turn_speed + 0.0017453294f;
     if (s->f4C < 0.1f) s->f4C = 0.1f;
     s->f18 = s->f18 - 0.002f;
     if (s->f18 < 0.2f) s->f18 = 0.2f;
     if (s->f4C < 0.3f) {
         F28_FLD(D_001A4BE0, s16, 0x2888) = 1;
-        F28_FLD(D_001A4BE0, f32, 0x22D0) = F28_FLD(D_001A4BE0, f32, 0x22D4) = s->f1C;
+        F28_FLD(D_001A4BE0, f32, 0x22D0) = F28_FLD(D_001A4BE0, f32, 0x22D4) = s->hero_glow;
         F28_FLD(D_001A4BE0, f32, 0x22D8) = 1.0f;
-        s->f1C = s->f1C - 0.030000001f;
+        s->hero_glow = s->hero_glow - 0.030000001f;
     }
 }
 /* localdecomp:end func_L02_00318F28 */
@@ -259,7 +276,7 @@ void func_L02_00318F28(M_318F28 *m) {
 /* localdecomp:start func_L02_00319BB0 */
 #include "vu0.h"
 
-typedef struct { u8 p0[0x14]; f32 f14; f32 f18; f32 f1C; u8 p20[0x24]; f32 f44; f32 f48; f32 f4C; } S_319BB0;
+typedef struct { u8 p0[0x14]; f32 f14; f32 f18; f32 hero_glow; u8 p20[0x24]; f32 angle; f32 turn_speed; f32 f4C; } S_319BB0;
 typedef struct { u8 p0[0x10]; vu0_v4 pos; u8 p20[0x14]; u16 f34; u8 p36[0x32]; S_319BB0 *s; u8 p6C[0x74]; vu0_v4 vE0; } M_319BB0;
 
 extern u8 D_001A4BE0[];
@@ -298,6 +315,9 @@ extern u8 *func_L01_004713C8(void *, void *, s32, s32, s32, s32, s32, f32, f32, 
 #define BB0_NEWV v = m->vE0; func_0038CF68(&v, &v, s->f14 * 0.040000003f);
 #define BB0_SAMEV
 
+/* Arrival effect of the teleporter pad, the reverse of the departure one: the rings turn back
+   and slow down, grow to radius 0.8, and the sparks weaken as the strength at pvars +0x14 runs
+   out, while the hero glow value rises to 1. */
 void func_L02_00319BB0(M_319BB0 *m) {
     vu0_v4 pos;
     vu0_v4 v;
@@ -309,28 +329,28 @@ void func_L02_00319BB0(M_319BB0 *m) {
 
     s = m->s;
     if (m->f34 & 1) return;
-    b = func_0038DAB8(s->f44, 0.7853982f);
-    BB0_BURST(s->f44, f4C, 40, 45, BB0_NEWV)
-    BB0_BURST(func_0038DAB8(s->f44, 3.1415927f), f4C, 40, 45, BB0_SAMEV)
-    BB0_BURST(func_0038DAB8(s->f44, 4.712389f), f4C, 40, 45, BB0_SAMEV)
-    BB0_BURST(func_0038DAB8(s->f44, 1.5707964f), f4C, 40, 45, BB0_SAMEV)
+    b = func_0038DAB8(s->angle, 0.7853982f);
+    BB0_BURST(s->angle, f4C, 40, 45, BB0_NEWV)
+    BB0_BURST(func_0038DAB8(s->angle, 3.1415927f), f4C, 40, 45, BB0_SAMEV)
+    BB0_BURST(func_0038DAB8(s->angle, 4.712389f), f4C, 40, 45, BB0_SAMEV)
+    BB0_BURST(func_0038DAB8(s->angle, 1.5707964f), f4C, 40, 45, BB0_SAMEV)
     BB0_BURST(b, f18, 20, 25, BB0_NEWV)
     BB0_BURST(func_0038DAB8(b, 3.1415927f), f18, 20, 25, BB0_SAMEV)
     BB0_BURST(func_0038DAB8(b, 4.712389f), f18, 20, 25, BB0_SAMEV)
     BB0_BURST(func_0038DAB8(b, 1.5707964f), f18, 20, 25, BB0_SAMEV)
 
-    s->f44 = func_0038DB00(s->f44, s->f48);
-    s->f48 = s->f48 - 0.002443461f;
-    if (s->f48 < 0.0f) s->f48 = 0.0f;
+    s->angle = func_0038DB00(s->angle, s->turn_speed);
+    s->turn_speed = s->turn_speed - 0.002443461f;
+    if (s->turn_speed < 0.0f) s->turn_speed = 0.0f;
     s->f4C = s->f4C + 0.010000001f;
     s->f18 = s->f18 + 0.0030000003f;
     if (0.8f < s->f4C) s->f4C = 0.8f;
     if (0.8f < s->f18) s->f18 = 0.8f;
     BB0_FLD(D_001A4BE0, s16, 0x2888) = 1;
-    BB0_FLD(D_001A4BE0, f32, 0x22D0) = BB0_FLD(D_001A4BE0, f32, 0x22D4) = s->f1C;
+    BB0_FLD(D_001A4BE0, f32, 0x22D0) = BB0_FLD(D_001A4BE0, f32, 0x22D4) = s->hero_glow;
     BB0_FLD(D_001A4BE0, f32, 0x22D8) = 1.0f;
-    s->f1C = s->f1C + 0.32000002f;
-    if (1.0f < s->f1C) s->f1C = 1.0f;
+    s->hero_glow = s->hero_glow + 0.32000002f;
+    if (1.0f < s->hero_glow) s->hero_glow = 1.0f;
     s->f14 = s->f14 - 0.046000004f;
     if (s->f14 < 0.0f) s->f14 = 0.0f;
 }

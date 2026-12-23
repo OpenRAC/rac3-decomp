@@ -5,16 +5,16 @@
 
 typedef struct {
     u8 f0;
-    s8 s[3];
+    s8 voices[3];
     char _p4[4];
-    f32 f8;
+    f32 radius;
     char _pC[4];
-    s32 f10;
-    char *f14;
-    s32 f18;
+    s32 sound_index;
+    char *moby;
+    s32 class_id;
     char _p1C[0x40 - 0x1C];
-    vu0_q f40;
-    vu0_q f50;
+    vu0_q start;
+    vu0_q end;
 } S_005F3B18;
 
 extern u8 D_001FE020[];
@@ -26,70 +26,73 @@ s32 func_L39_005F3760(u32, s32);
 f32 func_L01_004464C8(void *, void *, void *, void *);
 f32 func_L01_0040E548(void *, void *);
 
-void func_L39_005F3B18(S_005F3B18 *arg0) {
-    vu0_q v;
-    f32 d;
-    f32 t;
-    f32 vol;
+/* Updates a sound emitter shaped like a line segment: keeps three voices playing (at the closest
+   point to the listener and at both ends), with volume falling off to zero at its radius, and
+   stops them beyond it. */
+void func_L39_005F3B18(S_005F3B18 *emitter) {
+    vu0_q nearest;
+    f32 distance_sq;
+    f32 distance_ratio;
+    f32 loudness;
     s32 i;
-    s32 n;
-    s8 *p;
-    s8 *q;
+    s32 volume;
+    s8 *voice;
+    s8 *voices;
 
-    q = &arg0->s[0];
-    for (i = 0, p = q; i < 3; i++, p++) {
-        if (*p != -1) {
-            u8 *g = D_001FE020 + (*p << 7);
-            if (*(char **)(g + 0xDC) == arg0->f14 && g[0xD0] != 0) {
+    voices = &emitter->voices[0];
+    for (i = 0, voice = voices; i < 3; i++, voice++) {
+        if (*voice != -1) {
+            u8 *g = D_001FE020 + (*voice << 7);
+            if (*(char **)(g + 0xDC) == emitter->moby && g[0xD0] != 0) {
                 continue;
             }
         }
-        if (arg0->f18 != -1) {
-            *p = func_L39_005F3488(arg0->f10, 0x1C, arg0->f14, arg0->f18);
+        if (emitter->class_id != -1) {
+            *voice = func_L39_005F3488(emitter->sound_index, 0x1C, emitter->moby, emitter->class_id);
         } else {
-            *p = func_L39_005F33E0(arg0->f10, 0x1C, arg0->f14);
+            *voice = func_L39_005F33E0(emitter->sound_index, 0x1C, emitter->moby);
         }
     }
-    func_L01_004464C8(&v, &arg0->f40, &arg0->f50, D_L39_0024DE80);
-    d = func_L01_0040E548(&v, D_L39_0024DE80);
-    if (arg0->f8 * arg0->f8 < d) {
+    func_L01_004464C8(&nearest, &emitter->start, &emitter->end, D_L39_0024DE80);
+    distance_sq = func_L01_0040E548(&nearest, D_L39_0024DE80);
+    if (emitter->radius * emitter->radius < distance_sq) {
         s8 none = -1;
-        for (i = 0, p = q; i < 3; i++, p++) {
-            if (*p != none) {
-                u8 *g = D_001FE020 + (*p << 7);
-                if (*(char **)(g + 0xDC) == arg0->f14 && g[0xD0] != 0) {
-                    func_L39_005F3088(*p);
+        for (i = 0, voice = voices; i < 3; i++, voice++) {
+            if (*voice != none) {
+                u8 *g = D_001FE020 + (*voice << 7);
+                if (*(char **)(g + 0xDC) == emitter->moby && g[0xD0] != 0) {
+                    func_L39_005F3088(*voice);
                 }
             }
-            *p = -1;
+            *voice = -1;
         }
         return;
     }
-    t = sqrt_asm(d) * (1.0f / arg0->f8);
-    vol = 0.0f;
-    if (t < 1.0f) {
-        vol = 1.0f - t;
+    distance_ratio = sqrt_asm(distance_sq) * (1.0f / emitter->radius);
+    loudness = 0.0f;
+    if (distance_ratio < 1.0f) {
+        loudness = 1.0f - distance_ratio;
     }
-    n = (s32)(vol * 1024.0f);
-    if (arg0->s[0] != -1) {
-        u8 *g = D_001FE020 + (arg0->s[0] << 7);
-        if (*(char **)(g + 0xDC) == arg0->f14 && g[0xD0] != 0) {
-            func_L39_005F3760(arg0->s[0], n);
-            *(vu0_q *)(D_001FE020 + (arg0->s[0] << 7) + 0xE0) = v;
+    volume = (s32)(loudness * 1024.0f);
+    if (emitter->voices[0] != -1) {
+        u8 *g = D_001FE020 + (emitter->voices[0] << 7);
+        if (*(char **)(g + 0xDC) == emitter->moby && g[0xD0] != 0) {
+            func_L39_005F3760(emitter->voices[0], volume);
+            *(vu0_q *)(D_001FE020 + (emitter->voices[0] << 7) + 0xE0) = nearest;
         }
     }
-    if (arg0->s[1] != -1) {
-        u8 *g = D_001FE020 + (arg0->s[1] << 7);
-        if (*(char **)(g + 0xDC) == arg0->f14 && g[0xD0] != 0) {
-            func_L39_005F3760(arg0->s[1], n);
-            *(vu0_q *)(D_001FE020 + (arg0->s[1] << 7) + 0xE0) = arg0->f40;
+    if (emitter->voices[1] != -1) {
+        u8 *g = D_001FE020 + (emitter->voices[1] << 7);
+        if (*(char **)(g + 0xDC) == emitter->moby && g[0xD0] != 0) {
+            func_L39_005F3760(emitter->voices[1], volume);
+            *(vu0_q *)(D_001FE020 + (emitter->voices[1] << 7) + 0xE0) = emitter->start;
         }
     }
-    if (arg0->s[2] != -1) {
-        u8 *g = D_001FE020 + (arg0->s[2] << 7);
-        if (*(char **)(g + 0xDC) == arg0->f14 && g[0xD0] != 0) {
-            func_L39_005F3760(arg0->s[2], n);
-            *(vu0_q *)(D_001FE020 + (arg0->s[2] << 7) + 0xE0) = arg0->f50;
+    if (emitter->voices[2] != -1) {
+        u8 *g = D_001FE020 + (emitter->voices[2] << 7);
+        if (*(char **)(g + 0xDC) == emitter->moby && g[0xD0] != 0) {
+            func_L39_005F3760(emitter->voices[2], volume);
+            *(vu0_q *)(D_001FE020 + (emitter->voices[2] << 7) + 0xE0) = emitter->end;
         }
     }
 }

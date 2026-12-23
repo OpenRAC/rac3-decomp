@@ -35,48 +35,51 @@ extern f32 func_0038D098(f32);
 extern f32 func_0038D0B0(f32);
 extern void func_L13_0034C730(void *, void *, void *);
 
-void func_L13_003B8010(u8 *self) {
-    V_3B8010 *v = *(V_3B8010 **)(self + 0x68);
-    vu0_v4 out;
-    vu0_v4 pos;
-    vu0_v4 dir;
+/* Update of a launcher: while the hero is inside its trigger cuboid it takes a waiting moby from
+   its group and launches it from another cuboid in a slightly random direction, at a rate set by
+   where in the trigger cuboid the hero is. */
+void func_L13_003B8010(u8 *moby) {
+    V_3B8010 *vars = *(V_3B8010 **)(moby + 0x68);
+    vu0_v4 local;
+    vu0_v4 start;
+    vu0_v4 target;
 
-    if (self[0x20] == 0) {
-        if (v->w24 != 0 && D_00142CA0[0x1D] != 0) {
-            func_003C2880(self);
+    if (moby[0x20] == 0) {
+        if (vars->w24 != 0 && D_00142CA0[0x1D] != 0) {
+            func_003C2880(moby);
             return;
         }
-        if (func_00382380(D_001A4C60, v->w0, 0) != 0) {
-            func_L01_004450F0(self, 1, -1);
+        if (func_00382380(D_001A4C60, vars->w0, 0) != 0) {
+            func_L01_004450F0(moby, 1, -1);
         }
-        if (v->w28 >= 0) {
-            if (v->w10 == -1 || D_L13_001DF59C[v->w10][0x20] == 0xFE ||
-                D_L13_001DF59C[v->w10][0x20] == 0xFD) {
-                func_L01_0043B510(v->w28);
+        if (vars->w28 >= 0) {
+            if (vars->w10 == -1 || D_L13_001DF59C[vars->w10][0x20] == 0xFE ||
+                D_L13_001DF59C[vars->w10][0x20] == 0xFD) {
+                func_L01_0043B510(vars->w28);
             }
         }
     }
-    if (self[0x20] == 1) {
-        void *m;
-        f32 f;
-        f32 a;
-        if (func_00382380(D_001A4C60, v->w0, &out) == 0) {
-            func_L01_004450F0(self, 0, -1);
+    if (moby[0x20] == 1) {
+        void *waiting;
+        f32 rate;
+        f32 angle;
+        if (func_00382380(D_001A4C60, vars->w0, &local) == 0) {
+            func_L01_004450F0(moby, 0, -1);
             return;
         }
-        f = func_003C4088(v->f8, v->fC, (out.z + 1.0f) * 0.5f);
-        if (v->w14 + (s32)(50.0f / f) < D_L13_001DF0C0) {
-            m = func_L13_0034C658(v->w4);
-            if (m != 0) {
-                f32 dirAng = func_0038D160(out.x, out.y);
-                a = func_0038DAB8(dirAng, func_L01_00443A18(0.0f, v->f20 * 0.017453292f));
-                pos = D_L13_001DF680[v->w18][3];
-                dir.x = func_0038D098(a) * v->f1C;
-                dir.y = func_0038D0B0(a) * v->f1C;
-                dir.z = 0.0f;
-                vec_add_ab(&dir, &pos, &dir);
-                func_L13_0034C730(m, &pos, &dir);
-                v->w14 = D_L13_001DF0C0;
+        rate = func_003C4088(vars->f8, vars->fC, (local.z + 1.0f) * 0.5f);
+        if (vars->w14 + (s32)(50.0f / rate) < D_L13_001DF0C0) {
+            waiting = func_L13_0034C658(vars->w4);
+            if (waiting != 0) {
+                f32 heading = func_0038D160(local.x, local.y);
+                angle = func_0038DAB8(heading, func_L01_00443A18(0.0f, vars->f20 * 0.017453292f));
+                start = D_L13_001DF680[vars->w18][3];
+                target.x = func_0038D098(angle) * vars->f1C;
+                target.y = func_0038D0B0(angle) * vars->f1C;
+                target.z = 0.0f;
+                vec_add_ab(&target, &start, &target);
+                func_L13_0034C730(waiting, &start, &target);
+                vars->w14 = D_L13_001DF0C0;
             }
         }
     }

@@ -6,9 +6,9 @@ typedef struct {
 } Vt003D1AA8;
 typedef struct {
     s32 a;
-    f32 b;
+    f32 first_radius;
     s32 c;
-    f32 d;
+    f32 second_radius;
 } Src_3D1EB8;
 
 typedef struct {
@@ -38,19 +38,21 @@ extern void func_003C3938(void *a0, s32 a1, s32 a2);
 
 extern void func_003C3938(void *a0, s32 a1, s32 a2);
 
-void func_L12_003D3B00(u8 *a0, u8 *a1)
+/* Copies the two target search settings from the source moby's pvars into this moby's (positive
+   radii only) and restarts animation 0. */
+void func_L12_003D3B00(u8 *moby, u8 *source)
 {
-    Src_3D1EB8 *s = *(Src_3D1EB8 **)(a1 + 104);
-    u8 *d = *(u8 **)(a0 + 104);
+    Src_3D1EB8 *settings = *(Src_3D1EB8 **)(source + 104);
+    u8 *pvars = *(u8 **)(moby + 104);
 
-    *(s32 *)(d + 608) = s->a;
-    if (0.0f < s->b) {
-        *(f32 *)(d + 612) = s->b;
+    *(s32 *)(pvars + 608) = settings->a;
+    if (0.0f < settings->first_radius) {
+        *(f32 *)(pvars + 612) = settings->first_radius;
     }
-    *(s32 *)(d + 616) = s->c;
-    if (0.0f < s->d) {
-        *(f32 *)(d + 620) = s->d;
+    *(s32 *)(pvars + 616) = settings->c;
+    if (0.0f < settings->second_radius) {
+        *(f32 *)(pvars + 620) = settings->second_radius;
     }
-    func_003C3938(a0, 0, 0);
+    func_003C3938(moby, 0, 0);
 }
 /* localdecomp:end func_L12_003D3B00 */

@@ -6,15 +6,15 @@
 typedef int q_003DA9A0 __attribute__((mode(TI)));
 
 typedef struct {
-    f32 f0;
-    f32 f4;
+    f32 pulse_offset;
+    f32 pulse_phase;
     s16 s8;
     s16 pad_A;
     f32 fC;
     vu0_v4 pos;
     f32 dir[3];
     f32 f2C;
-    u8 *p[4];
+    u8 *sparkles[4];
     u8 pad_40[2];
     u8 b42;
     u8 b43;
@@ -53,15 +53,15 @@ extern void func_L40_003DAE50(u8 *);
  * @param moby the glow moby */
 void func_L40_003DA9A0(u8 *moby) {
     S_003DA9A0 *vars = *(S_003DA9A0 **)(moby + 0x68);
-    u8 *t;
+    u8 *parent;
     s32 i;
     s32 j;
     s32 k;
     s32 n;
-    f32 f;
-    f32 a;
-    vu0_v4 v;
-    u8 buf[16];
+    f32 zero;
+    f32 yaw;
+    vu0_v4 view_point;
+    u8 sparkle_pos[16];
 
     switch (moby[0x20]) {
     case 0:
@@ -73,18 +73,18 @@ void func_L40_003DA9A0(u8 *moby) {
         *(q_003DA9A0 *)(moby + 0xF0) = *(q_003DA9A0 *)(*(u8 **)(moby + 0xB8) + 0xF0);
         func_0038CF68(&vars->pos, moby + 0xE0, 0.5f);
         vec_add_ab(&vars->pos, &vars->pos, moby + 0x10);
-        *(s32 *)&vars->f0 = 0;
+        *(s32 *)&vars->pulse_offset = 0;
         vars->s8 = 0;
-        f = vars->f0;
-        vars->f4 = func_L39_005B4410(f, 3.1415927f);
-        vars->fC = f;
+        zero = vars->pulse_offset;
+        vars->pulse_phase = func_L39_005B4410(zero, 3.1415927f);
+        vars->fC = zero;
         vars->b42 = 0;
         for (i = 0; i < 4; i++) {
             vars->f50[i] = func_L39_005B4398(0xFF);
             vars->s44[i] = 0x4B;
         }
         for (j = 3; j >= 0; j--) {
-            vars->p[j] = 0;
+            vars->sparkles[j] = 0;
         }
         if (D_L40_00249640_003DA9A0 == 0) {
             func_0038D308(moby + 0xC0, moby + 0xF0);
@@ -100,40 +100,40 @@ void func_L40_003DA9A0(u8 *moby) {
             func_0038CF68(&D_L40_00249650[3], &D_L40_00249650[3], 0.25f);
             func_0038CE90(&D_L40_00249650[7], &D_L40_00249650[3], moby + 0xD0);
         }
-        a = func_L39_005B4410(0.0f, 6.2831855f);
-        func_00382760(vars->dir, 1.0f, a, func_L39_005B4410(-1.5707964f, 1.5707964f));
+        yaw = func_L39_005B4410(0.0f, 6.2831855f);
+        func_00382760(vars->dir, 1.0f, yaw, func_L39_005B4410(-1.5707964f, 1.5707964f));
         vars->f2C = func_L39_005B4468(0.785398f, 1.5707964f);
     case 1:
-        t = *(u8 **)(moby + 0xB8);
-        *(q_003DA9A0 *)(moby + 0x10) = *(q_003DA9A0 *)(t + 0x10);
-        *(q_003DA9A0 *)(&vars->pos) = *(q_003DA9A0 *)(t + 0x10);
+        parent = *(u8 **)(moby + 0xB8);
+        *(q_003DA9A0 *)(moby + 0x10) = *(q_003DA9A0 *)(parent + 0x10);
+        *(q_003DA9A0 *)(&vars->pos) = *(q_003DA9A0 *)(parent + 0x10);
         func_003C5278(moby + 0x10, &vars->pos, &vars->pos, -0.5f);
         moby[0x20] = 2;
     case 2:
         *(q_003DA9A0 *)(&vars->pos) = *(q_003DA9A0 *)(moby + 0x10);
         vars->pos.z += 0.5f;
         for (k = 0; k < 4; k++) {
-            u8 *p = vars->p[k];
-            if (p != 0) {
-                p += 0x20;
-                *(f32 *)(p + 8) = func_0038D0B0(*(f32 *)(p + 0xC)) * 0.15f + 0.25f;
-                *(f32 *)(p + 0xC) = func_0038DAB8(*(f32 *)(p + 0xC), D_L40_002469A0[k]);
+            u8 *sparkle = vars->sparkles[k];
+            if (sparkle != 0) {
+                sparkle += 0x20;
+                *(f32 *)(sparkle + 8) = func_0038D0B0(*(f32 *)(sparkle + 0xC)) * 0.15f + 0.25f;
+                *(f32 *)(sparkle + 0xC) = func_0038DAB8(*(f32 *)(sparkle + 0xC), D_L40_002469A0[k]);
             }
         }
-        vars->f0 = func_0038D0B0(vars->f4) * 0.06f;
-        vars->f4 = func_0038DAB8(vars->f4, 0.034906585f);
+        vars->pulse_offset = func_0038D0B0(vars->pulse_phase) * 0.06f;
+        vars->pulse_phase = func_0038DAB8(vars->pulse_phase, 0.034906585f);
         if (D_L40_00249640_003DA9A0 == moby) {
             func_L40_003DA2D0();
         }
-        *(q_003DA9A0 *)&v = *(q_003DA9A0 *)(moby + 0x10);
-        func_003C5278(moby + 0x10, &v, &v, -0.5f);
-        v.w = 1.0f;
-        if (func_L39_005BE900(&v, 0, 48.0f) >= 0) {
+        *(q_003DA9A0 *)&view_point = *(q_003DA9A0 *)(moby + 0x10);
+        func_003C5278(moby + 0x10, &view_point, &view_point, -0.5f);
+        view_point.w = 1.0f;
+        if (func_L39_005BE900(&view_point, 0, 48.0f) >= 0) {
             func_L01_00404808(func_L40_003DAE50, moby);
             func_0038CF38(moby + 0x10, &D_L40_00249FC0);
             for (n = 0; n < 4; n++) {
-                func_L01_0039E018(moby, buf, n);
-                func_L40_003DA8D8(moby, buf, n);
+                func_L01_0039E018(moby, sparkle_pos, n);
+                func_L40_003DA8D8(moby, sparkle_pos, n);
             }
         }
         do {
@@ -183,53 +183,53 @@ extern void func_003D9508(void *, s32, u32, s32, f32, f32, f32);
 /* glow_draw: draw callback of a glow moby: sets the GS registers and draws a camera-facing billboard (fx_billboard) coloured by the team byte (+0x43) at the parent's position.
  * @param moby the glow moby */
 void func_L40_003DAE50(u8 *moby) {
-    u8 *vars;
-    u8 *t;
-    P_003DAE50 p;
-    G_003DAE50 pkt;
-    vu0_v4 a;
-    vu0_v4 b;
-    vu0_v4 c;
+    u8 *pvars;
+    u8 *parent;
+    P_003DAE50 quad;
+    G_003DAE50 gs_regs;
+    vu0_v4 to_camera;
+    vu0_v4 side_axis;
+    vu0_v4 up_axis;
     vu0_v4 pos;
-    vu0_v4 dir;
-    u32 cc;
-    vu0_v4 *pa;
-    f32 f;
+    vu0_v4 camera_offset;
+    u32 color;
+    vu0_v4 *to_camera_ptr;
+    f32 spin_degrees;
 
-    vars = *(u8 **)(moby + 0x68);
-    if (moby == 0 || vars == 0) {
+    pvars = *(u8 **)(moby + 0x68);
+    if (moby == 0 || pvars == 0) {
         return;
     }
-    pkt.b = func_L39_00589890(0x15);
-    pkt.c = 0xFF9000000260;
-    pkt.d = 0x1000000044;
-    pkt.a = 0;
+    gs_regs.b = func_L39_00589890(0x15);
+    gs_regs.c = 0xFF9000000260;
+    gs_regs.d = 0x1000000044;
+    gs_regs.a = 0;
     func_003A9440(0x47, 0x53001);
     if (moby[0x20] == 1) {
-        t = *(u8 **)(moby + 0xB8);
-        *(q_003DAE50 *)(moby + 0x10) = *(q_003DAE50 *)(t + 0x10);
-        *(q_003DAE50 *)(vars + 0x10) = *(q_003DAE50 *)(t + 0x10);
-        func_003C5278(moby + 0x10, vars + 0x10, vars + 0x10, -0.5f);
+        parent = *(u8 **)(moby + 0xB8);
+        *(q_003DAE50 *)(moby + 0x10) = *(q_003DAE50 *)(parent + 0x10);
+        *(q_003DAE50 *)(pvars + 0x10) = *(q_003DAE50 *)(parent + 0x10);
+        func_003C5278(moby + 0x10, pvars + 0x10, pvars + 0x10, -0.5f);
     }
-    pa = &a;
+    to_camera_ptr = &to_camera;
     pos.x = *(f32 *)(moby + 0x10);
     pos.y = *(f32 *)(moby + 0x14);
     pos.z = *(f32 *)(moby + 0x18);
-    func_003C5278(moby + 0x10, &pos, &pos, -0.5f - *(f32 *)vars);
+    func_003C5278(moby + 0x10, &pos, &pos, -0.5f - *(f32 *)pvars);
     pos.w = 1.0f;
-    vec_sub_ba(&dir, &D_L40_00249F40, &pos);
-    func_0038CF68(pa, &dir, 1.0f);
-    func_0038CE90(&b, pa, *(u8 **)(moby + 0xB8) + 0xE0);
-    func_0038CF68(&b, &b, 1.0f);
-    func_0038CE90(&c, &b, pa);
-    cc = vars[0x43] ? 0x50804080 : 0x50804040;
-    p.col[3] = cc;
-    p.col[2] = cc;
-    p.col[1] = cc;
-    p.col[0] = cc;
-    f = func_L39_005B4410(-0.15f, -0.3f);
-    *(f32 *)(vars + 0xC) = func_0038DAB8(*(f32 *)(vars + 0xC), f * 0.017453292f);
-    func_003D9508(vars + 0x10, 0x43, 0x4FFF4040, 1, 0.4f, 0.0f, *(f32 *)(vars + 0xC));
+    vec_sub_ba(&camera_offset, &D_L40_00249F40, &pos);
+    func_0038CF68(to_camera_ptr, &camera_offset, 1.0f);
+    func_0038CE90(&side_axis, to_camera_ptr, *(u8 **)(moby + 0xB8) + 0xE0);
+    func_0038CF68(&side_axis, &side_axis, 1.0f);
+    func_0038CE90(&up_axis, &side_axis, to_camera_ptr);
+    color = pvars[0x43] ? 0x50804080 : 0x50804040;
+    quad.col[3] = color;
+    quad.col[2] = color;
+    quad.col[1] = color;
+    quad.col[0] = color;
+    spin_degrees = func_L39_005B4410(-0.15f, -0.3f);
+    *(f32 *)(pvars + 0xC) = func_0038DAB8(*(f32 *)(pvars + 0xC), spin_degrees * 0.017453292f);
+    func_003D9508(pvars + 0x10, 0x43, 0x4FFF4040, 1, 0.4f, 0.0f, *(f32 *)(pvars + 0xC));
     func_003A9440(0x47, 0x5360B);
 }
 /* localdecomp:end func_L40_003DAE50 */

@@ -6,22 +6,25 @@ extern u8 *D_L28_001DEC9C;
 __asm__(".extern D_L28_001DEC9C, 16");
 extern s32 D_L28_001DECD8;
 
-void func_L28_0039F110(u8 *self) {
-    s16 *p;
-    u8 *o;
+/* Walks the moby's group list (group number at +0x21) and sets the word at pvars +0x1D0 to 1 on
+   every listed moby with the same value at +0xAA (probably the same class), which sends an idle
+   medium amoeboid to state 5 (probably alerting the group). */
+void func_L28_0039F110(u8 *moby) {
+    s16 *entry;
+    u8 *member;
 
-    if (self[0x21] == 0xFF) {
+    if (moby[0x21] == 0xFF) {
         return;
     }
-    p = D_L28_0021B6A0[self[0x21]];
-    while (self[0x21] != 0xFF && self[0x21] <= D_L28_001DECD8 && p != 0 && (p[-1] >= 0 || p == D_L28_0021B6A0[self[0x21]])) {
-        o = D_L28_001DEC9C + ((*(u16 *)p & 0x7FFF) << 8);
-        if (o == 0) {
+    entry = D_L28_0021B6A0[moby[0x21]];
+    while (moby[0x21] != 0xFF && moby[0x21] <= D_L28_001DECD8 && entry != 0 && (entry[-1] >= 0 || entry == D_L28_0021B6A0[moby[0x21]])) {
+        member = D_L28_001DEC9C + ((*(u16 *)entry & 0x7FFF) << 8);
+        if (member == 0) {
             break;
         }
-        p++;
-        if (*(s16 *)(o + 0xAA) == *(s16 *)(self + 0xAA)) {
-            *(s32 *)(*(u8 **)(o + 0x68) + 0x1D0) = 1;
+        entry++;
+        if (*(s16 *)(member + 0xAA) == *(s16 *)(moby + 0xAA)) {
+            *(s32 *)(*(u8 **)(member + 0x68) + 0x1D0) = 1;
         }
     }
 }

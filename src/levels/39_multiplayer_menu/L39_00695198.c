@@ -9,9 +9,9 @@ extern void func_L39_0068ADC8(void *);
 extern void func_L39_00695198(void *);
 
 extern void func_L39_0067F168();
-void func_L39_00695198(void *p) {
-    func_L39_0067F168(p);
-    func_L39_0068ADC8(p);
+void func_L39_00695198(void *menu) {
+    func_L39_0067F168(menu);
+    func_L39_0068ADC8(menu);
 }
 /* localdecomp:end func_L39_00695198 */
 
@@ -29,15 +29,15 @@ struct V_006951C8 {
     u8 pad[0xC4];
     s32 (*text)(O_006951C8 *);
 };
-typedef struct { u8 pad[0x34]; u8 f34; } Q_006951C8;
+typedef struct { u8 pad[0x34]; u8 is_leader; } Q_006951C8;
 typedef struct { u8 pad[0x38]; Q_006951C8 *f38; } G_006951C8;
 typedef struct {
     u8 pad0[0x114];
     O_006951C8 *f114;
     u8 pad1[0x2AC - 0x118];
-    u8 f2ac;
+    u8 refresh_pending;
     u8 pad2[0x2B4 - 0x2AD];
-    s32 f2b4;
+    s32 message_id;
 } S_006951C8;
 __asm__(".extern D_L39_0024D760, 16");
 extern G_006951C8 *D_L39_0024D760;
@@ -56,10 +56,10 @@ extern void func_L39_006CF3E8(Q_006951C8 *, u8 *);
 
 s32 func_L39_006951C8(S_006951C8 *menu, s32 event)
 {
-    u8 buf[200];
-    s32 n;
+    u8 message[200];
+    s32 message_id;
     s32 x;
-    Q_006951C8 *q = D_L39_0024D760->f38;
+    Q_006951C8 *clan = D_L39_0024D760->f38;
 
     if (func_L39_00695328(menu) != 0) {
         return 1;
@@ -68,28 +68,30 @@ s32 func_L39_006951C8(S_006951C8 *menu, s32 event)
     if (func_L39_0068AEF8(menu, event) != 0) {
         return 1;
     }
-    if (q->f34 == 0 || menu->f2ac != 0 || event != 6) {
+    if (clan->is_leader == 0 || menu->refresh_pending != 0 || event != 6) {
         return 0;
     }
     func_L39_00688340(4, 0, 0);
-    func_00120D28((s32)buf, menu->f114->vt->text(menu->f114), 200);
-    buf[199] = 0;
-    x = menu->f2b4;
+    func_00120D28((s32)message, menu->f114->vt->text(menu->f114), 200);
+    message[199] = 0;
+    x = menu->message_id;
     if (x == 0) {
-        buf[0] = 0;
+        message[0] = 0;
     }
-    func_L39_00687450(D_L39_00247914, D_L39_00247F60, buf, 0, 200, 0, 0);
-    n = menu->f2b4;
-    x = buf[0];
+    func_L39_00687450(D_L39_00247914, D_L39_00247F60, message, 0, 200, 0, 0);
+    message_id = menu->message_id;
+    x = message[0];
     if (x == 0) {
-        func_L39_006CF770(q);
-    } else if (n > 0) {
-        func_L39_006CF5A8(q, n, buf);
+        /* An emptied text deletes the message; otherwise edit the existing one or post a new
+           one. */
+        func_L39_006CF770(clan);
+    } else if (message_id > 0) {
+        func_L39_006CF5A8(clan, message_id, message);
     } else {
-        func_L39_006CF3E8(q, buf);
+        func_L39_006CF3E8(clan, message);
     }
     x = 1;
-    menu->f2ac = x;
+    menu->refresh_pending = x;
     return 1;
 }
 /* localdecomp:end func_L39_006951C8 */

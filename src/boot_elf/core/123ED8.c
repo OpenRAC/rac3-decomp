@@ -441,7 +441,11 @@ extern s32 func_00123E10();
 extern s32 func_00122810();
 extern void func_0011A0B0(void *, void *, s32);
 
-s32 func_00123ED8(s32 id, s32 len, s32 args, s32 *res)
+/* Asks the IOP module loader to load and start the module held in IOP memory at buffer, passing
+   up to 0xFC bytes of argument data. Stores the module's start result in *module_result and
+   returns the loader's result, or 0xFFFF0000 if it cannot bind, 0xFFFEFFFC on a version
+   mismatch, or 0xFFFEFFFF if the call fails. */
+s32 func_00123ED8(s32 buffer, s32 args_size, s32 args, s32 *module_result)
 {
     if (func_00123D10() < 0) {
         return 0xFFFF0000;
@@ -449,14 +453,14 @@ s32 func_00123ED8(s32 id, s32 len, s32 args, s32 *res)
     if (func_00123E10() != 0) {
         return 0xFFFEFFFC;
     }
-    D_1565C0.f0 = id;
+    D_1565C0.f0 = buffer;
     if (args != 0) {
-        if (len > 0xFC) {
+        if (args_size > 0xFC) {
             *(A_123ED8 *)D_1565C0.args = *(A_123ED8 *)args;
             D_1565C0.f4 = 0xFC;
         } else {
-            func_0011A0B0(D_1565C0.args, (void *)args, len);
-            D_1565C0.f4 = len;
+            func_0011A0B0(D_1565C0.args, (void *)args, args_size);
+            D_1565C0.f4 = args_size;
         }
     } else {
         D_1565C0.f4 = 0;
@@ -465,9 +469,9 @@ s32 func_00123ED8(s32 id, s32 len, s32 args, s32 *res)
         return 0xFFFEFFFF;
     }
     {
-        s32 r = D_1565C0.f0;
-        *res = D_1565C0.f4;
-        return r;
+        s32 result = D_1565C0.f0;
+        *module_result = D_1565C0.f4;
+        return result;
     }
 }
 /* localdecomp:end func_00123ED8 */

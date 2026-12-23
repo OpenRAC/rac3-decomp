@@ -34,12 +34,13 @@ extern void *func_003E6FC0();
 extern void func_003E6DB0(void *);
 extern u8 D_001DA938[];
  
+/* Calls the update method of every object registered in the GUI manager's twelve slots. */
 void func_003B3408(void) {
-    void *x = D_001DA938;
-    if (*(s32 *)((u8 *)x + 0x4) == 0) {
-        x = func_003E6FC0();
+    void *manager = D_001DA938;
+    if (*(s32 *)((u8 *)manager + 0x4) == 0) {
+        manager = func_003E6FC0();
     }
-    func_003E6DB0(x);
+    func_003E6DB0(manager);
 }
 /* localdecomp:end func_003B3408 */
 
@@ -58,19 +59,21 @@ extern void func_003E6E18();
 extern s32 func_003E68D0();
 extern s32 func_003E72D0();
 
+/* Unless D_001D8880 is set, updates the front-end GUI: selects the page given in the first
+   argument register (passed through), updates the current page and runs up to 20 queued jobs. */
 void func_003B3440(void) {
-    void *x;
-    u8 *base;
+    void *manager;
+    u8 *global_manager;
 
     if (D_001D8880 == 0) {
         func_003E86B0_003B3440();
-        base = D_001DA938;
-        if (*(s32 *)(base + 0x4) != 0) {
-            x = base;
+        global_manager = D_001DA938;
+        if (*(s32 *)(global_manager + 0x4) != 0) {
+            manager = global_manager;
         } else {
-            x = func_003E6FC0(base);
+            manager = func_003E6FC0(global_manager);
         }
-        func_003E6E18(x);
+        func_003E6E18(manager);
         func_003E72D0(func_003E68D0(0), 0x14);
     }
 }
@@ -81,12 +84,13 @@ extern u8 D_001DA938[];
 extern void *func_003E6FC0();
 extern void func_003E6E50();
  
+/* Runs and clears the GUI manager's deferred callback list at +0x64. */
 void func_003B34A0(void) {
-    void *x = D_001DA938;
-    if (*(s32 *)((u8 *)x + 0x4) == 0) {
-        x = func_003E6FC0();
+    void *manager = D_001DA938;
+    if (*(s32 *)((u8 *)manager + 0x4) == 0) {
+        manager = func_003E6FC0();
     }
-    func_003E6E50(x);
+    func_003E6E50(manager);
 }
 /* localdecomp:end func_003B34A0 */
 
@@ -95,11 +99,12 @@ extern u8 D_001DA938[];
 extern void *func_003E6FC0();
 extern void func_003E6EE0(void *);
 
+/* Runs and clears the GUI manager's deferred callback list at +0x50. */
 void func_003B34D8(void) {
-    void *x = D_001DA938;
-    if (*(s32 *)((u8 *)x + 0x4) == 0) {
-        x = func_003E6FC0();
+    void *manager = D_001DA938;
+    if (*(s32 *)((u8 *)manager + 0x4) == 0) {
+        manager = func_003E6FC0();
     }
-    func_003E6EE0(x);
+    func_003E6EE0(manager);
 }
 /* localdecomp:end func_003B34D8 */

@@ -11,11 +11,12 @@ typedef struct S_003BB7A8 {
 /* localdecomp:start func_L07_003BCBE8 */
 void func_L07_003BCB10(void *, s32);
 
-void func_L07_003BCBE8(void *arg0) {
-    if ((*(s32 *)((u8 *)((*(void **)((u8 *)arg0 + 0x68))) + 0x290)) != -1) {
-        func_L07_003BCB10(arg0, 5);
+/* Enters state 5 if the enemy has a path at pvars +0x290, else the idle state 4. */
+void func_L07_003BCBE8(void *moby) {
+    if ((*(s32 *)((u8 *)((*(void **)((u8 *)moby + 0x68))) + 0x290)) != -1) {
+        func_L07_003BCB10(moby, 5);
         return;
     }
-    func_L07_003BCB10(arg0, 0x4);
+    func_L07_003BCB10(moby, 0x4);
 }
 /* localdecomp:end func_L07_003BCBE8 */

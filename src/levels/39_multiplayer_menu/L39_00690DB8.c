@@ -9,9 +9,9 @@ extern void func_L39_0068ADC8(void *);
 extern void func_L39_00690DB8(void *);
 
 extern s32 func_L39_0067F168();
-void func_L39_00690DB8(void *p) {
-    func_L39_0067F168(p);
-    func_L39_0068ADC8(p);
+void func_L39_00690DB8(void *menu) {
+    func_L39_0067F168(menu);
+    func_L39_0068ADC8(menu);
 }
 /* localdecomp:end func_L39_00690DB8 */
 
@@ -73,12 +73,12 @@ typedef struct {
 } G_00690DE8;
 typedef struct {
     u8 pad0[0x110];
-    O_00690DE8 *f110[(0x290 - 0x110) / 4];
-    s32 f290;
+    O_00690DE8 *widgets[(0x290 - 0x110) / 4];
+    s32 highlighted_widget;
     u8 pad294[0x2A8 - 0x294];
-    u8 f2A8;
+    u8 list_dirty;
     u8 pad2A9[0x2B4 - 0x2A9];
-    s32 f2B4[1];
+    s32 player_ids[1];
 } S_00690DE8;
 typedef struct {
     u8 pad0[0xD0];
@@ -113,21 +113,24 @@ void func_L39_006B5288(void *, s32, s8);
 s32 func_L39_006D6398(void *, s32);
 void func_L39_00689F00(void *, s32, s32, s32, f32, f32, f32, f32, f32, f32);
 
-static __inline__ E_00690DE8 *cur_00690DE8(L_00690DE8 *l) {
-    E_00690DE8 *e = 0;
-    if (l->valid && l->cur >= 0) {
-        e = &l->e[l->cur];
+/* Returns the current entry of a player list, or 0 when the list is not valid or has no current
+   entry. */
+static __inline__ E_00690DE8 *cur_00690DE8(L_00690DE8 *list) {
+    E_00690DE8 *entry = 0;
+    if (list->valid && list->cur >= 0) {
+        entry = &list->e[list->cur];
     }
-    return e;
+    return entry;
 }
 
-static __inline__ s8 contains_00690DE8(L_00690DE8 *l, s32 id) {
+/* Returns 1 if the list's current entry holds the player with the given account id, else 0. */
+static __inline__ s8 contains_00690DE8(L_00690DE8 *list, s32 account_id) {
     s32 found = 0;
-    E_00690DE8 *e = cur_00690DE8(l);
+    E_00690DE8 *entry = cur_00690DE8(list);
     s32 i;
-    if (e != 0) {
-        for (i = 0; i < e->n; i++) {
-            if (e->items[i]->f1C == id) {
+    if (entry != 0) {
+        for (i = 0; i < entry->n; i++) {
+            if (entry->items[i]->f1C == account_id) {
                 found = 1;
                 break;
             }
@@ -137,150 +140,152 @@ static __inline__ s8 contains_00690DE8(L_00690DE8 *l, s32 id) {
 }
 
 s32 func_L39_00690DE8(S_00690DE8 *menu, s32 event) {
-    u8 buf[0x20];
-    u8 msg[0x70];
-    f32 x, y;
+    u8 name[0x20];
+    u8 message[0x70];
+    f32 cursor_x, cursor_y;
 
     func_L39_006915C8(menu);
-    if (menu->f110[0]->vt->f78(menu->f110[0]) > 0) {
-        menu->f110[0]->vt->f20(menu->f110[0], 3, 0);
+    if (menu->widgets[0]->vt->f78(menu->widgets[0]) > 0) {
+        menu->widgets[0]->vt->f20(menu->widgets[0], 3, 0);
         func_L39_00691900(menu);
     } else {
-        menu->f110[0]->vt->f20(menu->f110[0], 2, 0);
+        menu->widgets[0]->vt->f20(menu->widgets[0], 2, 0);
     }
     if (func_L39_0068AEF8(menu, event) == 1) {
         return 1;
     }
-    if (menu->f290 == 0) {
-        func_00120048(buf, D_L39_00247D60, func_00381FF0(0xF8F));
-        func_L39_00689E58(menu, buf, 1.0f, 1.0f, 0x706EC8FF);
+    if (menu->highlighted_widget == 0) {
+        func_00120048(name, D_L39_00247D60, func_00381FF0(0xF8F));
+        func_L39_00689E58(menu, name, 1.0f, 1.0f, 0x706EC8FF);
     } else {
         func_L39_00689E58(menu, D_L39_00247D38, 1.0f, 1.0f, 0x706EC8FF);
     }
-    if (menu->f290 != 0 && menu->f110[0]->vt->f78(menu->f110[0]) > 0 && (u32)(event - 3) < 2) {
+    if (menu->highlighted_widget != 0 && menu->widgets[0]->vt->f78(menu->widgets[0]) > 0 && (u32)(event - 3) < 2) {
         func_L39_00688340(3, 0, 0);
         func_L39_0068B2F8(menu, 0, 0);
         return 1;
     }
-    if (event == 1 && menu->f290 == 1) {
+    if (event == 1 && menu->highlighted_widget == 1) {
         func_L39_00688340(3, 0, 0);
         func_L39_0068B2F8(menu, 3, 0);
         return 1;
     }
-    if ((event == 2 && menu->f290 == 3) || (menu->f290 == 0 && (u32)(event - 3) < 2)) {
+    if ((event == 2 && menu->highlighted_widget == 3) || (menu->highlighted_widget == 0 && (u32)(event - 3) < 2)) {
         func_L39_00688340(3, 0, 0);
         func_L39_0068B2F8(menu, 1, 0);
         return 1;
     }
-    if (menu->f290 == 0) {
+    if (menu->highlighted_widget == 0) {
         if (event == 1) {
-            if (menu->f110[0]->vt->f8C(menu->f110[0]) == 0) {
+            if (menu->widgets[0]->vt->f8C(menu->widgets[0]) == 0) {
                 return 1;
             }
         }
         if (event == 2) {
-            s32 sel = menu->f110[menu->f290]->vt->f8C(menu->f110[menu->f290]);
-            if (sel == menu->f110[menu->f290]->vt->f78(menu->f110[menu->f290]) - 1) {
+            s32 selected_row = menu->widgets[menu->highlighted_widget]->vt->f8C(menu->widgets[menu->highlighted_widget]);
+            if (selected_row == menu->widgets[menu->highlighted_widget]->vt->f78(menu->widgets[menu->highlighted_widget]) - 1) {
                 return 1;
             }
         }
     }
     if (event == 7) {
         func_L39_00688340(4, 0, 0);
-        switch (menu->f290) {
+        switch (menu->highlighted_widget) {
         case 2:
             D_L39_00247914->f284 = 0x1E;
             return 1;
         case 1: {
-            G_00690DE8 *g;
-            L_00690DE8 *list;
-            R_00690DE8 *r;
+            G_00690DE8 *mp_state;
+            L_00690DE8 *buddy_list;
+            R_00690DE8 *account;
 
-            buf[0] = 0;
-            func_L39_00687450(D_L39_00247914, D_L39_00247D38, buf, 0, 0xF, 1, 0);
-            if (func_001205B0(buf, D_L39_00247D38) == 0) {
+            name[0] = 0;
+            func_L39_00687450(D_L39_00247914, D_L39_00247D38, name, 0, 0xF, 1, 0);
+            if (func_001205B0(name, D_L39_00247D38) == 0) {
                 break;
             }
-            g = D_L39_0024D760;
-            list = g->f34;
-            r = func_L39_006D9C90(g->f48, buf);
-            if (r != 0) {
-                if (r->f18 >= 0) {
-                    if (contains_00690DE8(list, r->f18)) {
+            mp_state = D_L39_0024D760;
+            buddy_list = mp_state->f34;
+            account = func_L39_006D9C90(mp_state->f48, name);
+            if (account != 0) {
+                if (account->f18 >= 0) {
+                    if (contains_00690DE8(buddy_list, account->f18)) {
                         return 1;
                     }
                     {
-                        L_00690DE8 *l2 = D_L39_0024D760->f40;
-                        s32 id = r->f18;
-                        if (contains_00690DE8(l2, id)) {
-                            func_L39_006D6398(l2, id);
+                        L_00690DE8 *ignore_list = D_L39_0024D760->f40;
+                        s32 account_id = account->f18;
+                        if (contains_00690DE8(ignore_list, account_id)) {
+                            func_L39_006D6398(ignore_list, account_id);
                         }
                     }
-                    if (func_L39_006CDC30(list, r->f18)) {
-                        menu->f2A8 = 1;
-                        func_00120048(msg, D_L39_00247D68, func_00381FF0(0xF98));
+                    if (func_L39_006CDC30(buddy_list, account->f18)) {
+                        menu->list_dirty = 1;
+                        func_00120048(message, D_L39_00247D68, func_00381FF0(0xF98));
                     } else {
-                        func_00120048(msg, D_L39_00247D68, func_00381FF0(0xF99));
+                        func_00120048(message, D_L39_00247D68, func_00381FF0(0xF99));
                     }
-                    func_L39_006872E8(D_L39_00247914, msg, D_L39_00247D38, 4, 0, 0.6f);
+                    func_L39_006872E8(D_L39_00247914, message, D_L39_00247D38, 4, 0, 0.6f);
                 } else {
-                    D_00690DE8 *m = D_L39_00247914;
-                    func_L39_006872E8(m, func_00381FF0(0x128F), D_L39_00247D38, 4, 0, 0.6f);
+                    D_00690DE8 *menu_stack = D_L39_00247914;
+                    func_L39_006872E8(menu_stack, func_00381FF0(0x128F), D_L39_00247D38, 4, 0, 0.6f);
                 }
             } else {
-                func_00120048(msg, func_00381FF0(0x1175), buf);
-                func_L39_006872E8(D_L39_00247914, msg, D_L39_00247D38, 4, 0, 0.6f);
+                func_00120048(message, func_00381FF0(0x1175), name);
+                func_L39_006872E8(D_L39_00247914, message, D_L39_00247D38, 4, 0, 0.6f);
             }
             return 1;
         }
         case 0: {
-            s32 sel = menu->f110[0]->vt->f8C(menu->f110[0]);
-            if (sel != -1) {
-                func_L39_006B5288(D_L39_00247914->fD0, menu->f2B4[sel], 1);
+            s32 selected_row = menu->widgets[0]->vt->f8C(menu->widgets[0]);
+            if (selected_row != -1) {
+                func_L39_006B5288(D_L39_00247914->fD0, menu->player_ids[selected_row], 1);
                 D_L39_00247914->f284 = 0x1B;
                 return 1;
             }
             break;
         }
         case 3:
+            /* The fourth button opens screen 3, the IGNORE LIST. */
             D_L39_00247914->f284 = 3;
             return 1;
         }
     }
-    if (event == 8 && menu->f290 == 0) {
-        s32 sel = menu->f110[0]->vt->f8C(menu->f110[0]);
-        s32 v;
-        u8 *fmt;
-        s32 r;
+    /* Square on the list removes the highlighted buddy after a confirmation box. */
+    if (event == 8 && menu->highlighted_widget == 0) {
+        s32 selected_row = menu->widgets[0]->vt->f8C(menu->widgets[0]);
+        s32 highlighted_id;
+        u8 *format;
+        s32 account;
 
-        if (sel == -1) {
+        if (selected_row == -1) {
             return 1;
         }
-        v = menu->f2B4[sel];
-        if (v < 0) {
+        highlighted_id = menu->player_ids[selected_row];
+        if (highlighted_id < 0) {
             return 1;
         }
-        fmt = func_00381FF0(0x1034);
-        func_00120048(buf, fmt, menu->f110[0]->vt->f98(menu->f110[0]));
+        format = func_00381FF0(0x1034);
+        func_00120048(name, format, menu->widgets[0]->vt->f98(menu->widgets[0]));
         {
-            D_00690DE8 *m = D_L39_00247914;
-            r = func_L39_006872E8(m, buf, func_00381FF0(0x1031), 3, 0, 0.6f);
+            D_00690DE8 *menu_stack = D_L39_00247914;
+            account = func_L39_006872E8(menu_stack, name, func_00381FF0(0x1031), 3, 0, 0.6f);
         }
-        if (r == 1) {
-            func_L39_006CDDB0(D_L39_0024D760->f34, v);
-            menu->f2A8 = r;
+        if (account == 1) {
+            func_L39_006CDDB0(D_L39_0024D760->f34, highlighted_id);
+            menu->list_dirty = account;
         }
         return 1;
     }
     func_L39_0068A2D0(menu, 0, 3, 3, 2.0f, 2.0f);
-    if (menu->f290 == 0) {
-        if (menu->f110[0]->vt->f9C(menu->f110[0], &x, &y)) {
-            func_L39_00689F00(menu, 0, 3, 3, x + 0.175f, y, 0.35f, 0.035f, 0.027f, 0.25f);
+    if (menu->highlighted_widget == 0) {
+        if (menu->widgets[0]->vt->f9C(menu->widgets[0], &cursor_x, &cursor_y)) {
+            func_L39_00689F00(menu, 0, 3, 3, cursor_x + 0.175f, cursor_y, 0.35f, 0.035f, 0.027f, 0.25f);
         }
         return 0;
     }
-    menu->f110[menu->f290]->vt->f30(menu->f110[menu->f290], &x, &y);
-    func_L39_00689F00(menu, 0, 3, 3, x, y, 0.43f, 0.032f, 0.027f, 0.25f);
+    menu->widgets[menu->highlighted_widget]->vt->f30(menu->widgets[menu->highlighted_widget], &cursor_x, &cursor_y);
+    func_L39_00689F00(menu, 0, 3, 3, cursor_x, cursor_y, 0.43f, 0.032f, 0.027f, 0.25f);
     return 0;
 }
 /* localdecomp:end func_L39_00690DE8 */

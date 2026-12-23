@@ -464,21 +464,26 @@ typedef struct {
     u8 *end;
 } BS_137450;
 
-static __inline__ void skip_137450(BS_137450 *bs, s32 n) {
-    bs->buf <<= n;
-    bs->bits -= n;
+/* Drops `bit_count` bits from the 64-bit buffer, refills it a byte at a time from the ring
+   buffer and advances the bit position. */
+static __inline__ void skip_137450(BS_137450 *bs, s32 bit_count) {
+    bs->buf <<= bit_count;
+    bs->bits -= bit_count;
     while (bs->bits <= 56) {
         bs->buf |= (u64)*bs->ptr++ << (56 - bs->bits);
         if (bs->ptr >= bs->end) bs->ptr = bs->start;
         bs->bits += 8;
     }
-    bs->pos += n;
+    bs->pos += bit_count;
 }
 
-static __inline__ u32 show_137450(BS_137450 *bs, s32 n) {
-    return bs->buf >> (64 - n);
+/* Returns the next `bit_count` bits without consuming them. */
+static __inline__ u32 show_137450(BS_137450 *bs, s32 bit_count) {
+    return bs->buf >> (64 - bit_count);
 }
 
+/* Skips an MPEG system header: the fixed 96 bits, then each 24-bit stream entry, which starts
+   with a 1 bit. Returns 1. */
 s32 func_00137450(BS_137450 *bs) {
     skip_137450(bs, 56);
     skip_137450(bs, 40);
@@ -509,39 +514,44 @@ typedef struct {
 
 extern s32 func_00137450_00137620(BS_137620 *, PH_137620 *);
 
-static __inline__ void skip_137620(BS_137620 *bs, s32 n) {
-    bs->buf <<= n;
-    bs->bits -= n;
+/* Drops `bit_count` bits from the 64-bit buffer, refills it a byte at a time from the ring
+   buffer and advances the bit position. */
+static __inline__ void skip_137620(BS_137620 *bs, s32 bit_count) {
+    bs->buf <<= bit_count;
+    bs->bits -= bit_count;
     while (bs->bits <= 56) {
         bs->buf |= (u64)*bs->ptr++ << (56 - bs->bits);
         if (bs->ptr >= bs->end) bs->ptr = bs->start;
         bs->bits += 8;
     }
-    bs->pos += n;
+    bs->pos += bit_count;
 }
 
-static __inline__ u32 getbits_137620(BS_137620 *bs, s32 n) {
-    u32 v = bs->buf >> (64 - n);
-    skip_137620(bs, n);
-    return v;
+/* Reads and consumes the next `bit_count` bits. */
+static __inline__ u32 getbits_137620(BS_137620 *bs, s32 bit_count) {
+    u32 value = bs->buf >> (64 - bit_count);
+    skip_137620(bs, bit_count);
+    return value;
 }
 
+/* Parses an MPEG-2 pack header into `ph` (the system clock reference and its extension), skips
+   the stuffing bytes and any system header that follows. Returns 1. */
 s32 func_00137620(BS_137620 *bs, PH_137620 *ph) {
-    u32 a, b, c, n, i;
+    u32 scr_top3, scr_mid15, scr_low15, stuffing_bytes, i;
 
     skip_137620(bs, 34);
-    a = getbits_137620(bs, 3);
+    scr_top3 = getbits_137620(bs, 3);
     skip_137620(bs, 1);
-    b = getbits_137620(bs, 15);
+    scr_mid15 = getbits_137620(bs, 15);
     skip_137620(bs, 1);
-    c = getbits_137620(bs, 15);
+    scr_low15 = getbits_137620(bs, 15);
     skip_137620(bs, 1);
     ph->ext = getbits_137620(bs, 9);
     skip_137620(bs, 30);
-    n = getbits_137620(bs, 3);
-    ph->scr = (a << 30) | (b << 15) | c;
-    ph->scr_hi = a >> 2;
-    for (i = 0; i < n; i++) {
+    stuffing_bytes = getbits_137620(bs, 3);
+    ph->scr = (scr_top3 << 30) | (scr_mid15 << 15) | scr_low15;
+    ph->scr_hi = scr_top3 >> 2;
+    for (i = 0; i < stuffing_bytes; i++) {
         skip_137620(bs, 8);
     }
     if ((s32)(bs->buf >> 32) == 0x1BB) {
@@ -571,7 +581,7 @@ typedef struct {
 typedef struct {
     unsigned long id;    /* 0x00 */
     u32 len;             /* 0x08 */
-    u32 scr;             /* 0x0C */
+    u32 scrambling;      /* 0x0C */
     unsigned long pts;   /* 0x10 */
     unsigned long dts;   /* 0x18 */
     u32 datapos;         /* 0x20 */
@@ -592,114 +602,123 @@ static __inline__ void fill_137CC8(BS_137CC8 *bs) {
     }
 }
 
-static __inline__ u32 getbits_137CC8(BS_137CC8 *bs, s32 n) {
-    u32 v;
-    v = bs->buf >> (64 - n);
-    bs->buf <<= n;
-    bs->cnt -= n;
+/* Reads and consumes the next `bit_count` bits, refilling the buffer and advancing the bit
+   position. */
+static __inline__ u32 getbits_137CC8(BS_137CC8 *bs, s32 bit_count) {
+    u32 value;
+    value = bs->buf >> (64 - bit_count);
+    bs->buf <<= bit_count;
+    bs->cnt -= bit_count;
     fill_137CC8(bs);
-    bs->pos += n;
-    return v;
+    bs->pos += bit_count;
+    return value;
 }
 
-static __inline__ void skipbits_137CC8(BS_137CC8 *bs, s32 n) {
-    bs->buf <<= n;
-    bs->cnt -= n;
+/* Consumes `bit_count` bits, refilling the buffer and advancing the bit position. */
+static __inline__ void skipbits_137CC8(BS_137CC8 *bs, s32 bit_count) {
+    bs->buf <<= bit_count;
+    bs->cnt -= bit_count;
     fill_137CC8(bs);
-    bs->pos += n;
+    bs->pos += bit_count;
 }
 
-static __inline__ void seek_137CC8(BS_137CC8 *bs, s32 n) {
+/* Jumps `byte_count` bytes ahead: moves the bit position, repoints into the ring buffer
+   (wrapping at its end) and refills. */
+static __inline__ void seek_137CC8(BS_137CC8 *bs, s32 byte_count) {
     bs->buf = 0;
     bs->cnt = 0;
-    bs->pos += n * 8;
+    bs->pos += byte_count * 8;
     bs->ptr = bs->base + (s32)(bs->pos >> 3);
     if (bs->ptr >= bs->end) bs->ptr -= bs->size;
     skipbits_137CC8(bs, 0);
 }
 
-s32 func_00137CC8(void *ctx, BS_137CC8 *bs, PES_137CC8 *out) {
-    T16_137CC8 tbl = D_00152200;
-    u32 v;
-    u32 ptsdts, escr, flags, ext, hlen;
-    s32 start;
-    s32 len;
+/* Parses one PES packet header into `header` (stream id, length, PTS, DTS, payload position and
+   length) and leaves the reader after the whole packet. Private streams get their 4 substream
+   bytes appended to the id. Returns 0, after reporting an error, if the header carries a pack
+   header field, else 1. */
+s32 func_00137CC8(void *mp, BS_137CC8 *bs, PES_137CC8 *header) {
+    T16_137CC8 optional_field_bits = D_00152200;
+    u32 value;
+    u32 pts_dts_flags, escr_flag, trick_flags, extension_flag, header_data_len;
+    s32 header_data_start;
+    s32 payload_len;
 
-    out->pktpos = bs->pos;
+    header->pktpos = bs->pos;
     skipbits_137CC8(bs, 24);
-    out->id = (unsigned long)getbits_137CC8(bs, 8) << 32;
-    v = getbits_137CC8(bs, 16);
-    out->len = v;
-    out->dts = -1;
-    out->pts = -1;
-    if (out->id != 0xBC00000000 && out->id != 0xBE00000000 && out->id != 0xBF00000000
-        && out->id != 0xF000000000 && out->id != 0xF100000000 && out->id != 0xFF00000000
-        && out->id != 0xF200000000 && out->id != 0xF800000000) {
+    header->id = (unsigned long)getbits_137CC8(bs, 8) << 32;
+    value = getbits_137CC8(bs, 16);
+    header->len = value;
+    header->dts = -1;
+    header->pts = -1;
+    if (header->id != 0xBC00000000 && header->id != 0xBE00000000 && header->id != 0xBF00000000
+        && header->id != 0xF000000000 && header->id != 0xF100000000 && header->id != 0xFF00000000
+        && header->id != 0xF200000000 && header->id != 0xF800000000) {
         skipbits_137CC8(bs, 2);
-        v = getbits_137CC8(bs, 2);
-        out->scr = v;
+        value = getbits_137CC8(bs, 2);
+        header->scrambling = value;
         skipbits_137CC8(bs, 4);
-        ptsdts = getbits_137CC8(bs, 2);
-        escr = getbits_137CC8(bs, 1);
-        flags = getbits_137CC8(bs, 4);
-        ext = getbits_137CC8(bs, 1);
-        hlen = getbits_137CC8(bs, 8);
-        start = bs->pos;
-        if (ptsdts & 2) {
-            u32 a, b, c, lo;
+        pts_dts_flags = getbits_137CC8(bs, 2);
+        escr_flag = getbits_137CC8(bs, 1);
+        trick_flags = getbits_137CC8(bs, 4);
+        extension_flag = getbits_137CC8(bs, 1);
+        header_data_len = getbits_137CC8(bs, 8);
+        header_data_start = bs->pos;
+        if (pts_dts_flags & 2) {
+            u32 ts_top3, ts_mid15, ts_low15, ts_low32;
             skipbits_137CC8(bs, 4);
-            a = getbits_137CC8(bs, 3);
+            ts_top3 = getbits_137CC8(bs, 3);
             skipbits_137CC8(bs, 1);
-            b = getbits_137CC8(bs, 15);
+            ts_mid15 = getbits_137CC8(bs, 15);
             skipbits_137CC8(bs, 1);
-            c = getbits_137CC8(bs, 15);
+            ts_low15 = getbits_137CC8(bs, 15);
             skipbits_137CC8(bs, 1);
-            lo = (a << 30) | (b << 15) | c;
-            out->pts = (((unsigned long)(a >> 2)) << 32) | lo;
+            ts_low32 = (ts_top3 << 30) | (ts_mid15 << 15) | ts_low15;
+            header->pts = (((unsigned long)(ts_top3 >> 2)) << 32) | ts_low32;
         }
-        if (ptsdts == 3) {
-            u32 a, b, c, lo;
+        if (pts_dts_flags == 3) {
+            u32 ts_top3, ts_mid15, ts_low15, ts_low32;
             skipbits_137CC8(bs, 4);
-            a = getbits_137CC8(bs, 3);
+            ts_top3 = getbits_137CC8(bs, 3);
             skipbits_137CC8(bs, 1);
-            b = getbits_137CC8(bs, 15);
+            ts_mid15 = getbits_137CC8(bs, 15);
             skipbits_137CC8(bs, 1);
-            c = getbits_137CC8(bs, 15);
+            ts_low15 = getbits_137CC8(bs, 15);
             skipbits_137CC8(bs, 1);
-            lo = (a << 30) | (b << 15) | c;
-            out->dts = (((unsigned long)(a >> 2)) << 32) | lo;
+            ts_low32 = (ts_top3 << 30) | (ts_mid15 << 15) | ts_low15;
+            header->dts = (((unsigned long)(ts_top3 >> 2)) << 32) | ts_low32;
         }
-        if (escr == 1) {
+        if (escr_flag == 1) {
             skipbits_137CC8(bs, 48);
         }
-        if (flags) {
-            s32 n = tbl.b[flags];
+        if (trick_flags) {
+            s32 n = optional_field_bits.b[trick_flags];
             skipbits_137CC8(bs, n);
         }
-        if (ext == 1) {
-            u32 priv, pack, seq, pstd, ext2;
-            priv = getbits_137CC8(bs, 1);
-            pack = getbits_137CC8(bs, 1);
-            seq = getbits_137CC8(bs, 1);
-            pstd = getbits_137CC8(bs, 1);
+        if (extension_flag == 1) {
+            u32 private_data_flag, pack_field_flag, sequence_counter_flag, pstd_flag, extension2_flag;
+            private_data_flag = getbits_137CC8(bs, 1);
+            pack_field_flag = getbits_137CC8(bs, 1);
+            sequence_counter_flag = getbits_137CC8(bs, 1);
+            pstd_flag = getbits_137CC8(bs, 1);
             skipbits_137CC8(bs, 3);
-            ext2 = getbits_137CC8(bs, 1);
-            if (priv == 1) {
+            extension2_flag = getbits_137CC8(bs, 1);
+            if (private_data_flag == 1) {
                 skipbits_137CC8(bs, 48);
                 skipbits_137CC8(bs, 48);
                 skipbits_137CC8(bs, 32);
             }
-            if (pack == 1) {
-                func_0013A0F8(ctx, D_00152210);
+            if (pack_field_flag == 1) {
+                func_0013A0F8(mp, D_00152210);
                 return 0;
             }
-            if (seq == 1) {
+            if (sequence_counter_flag == 1) {
                 skipbits_137CC8(bs, 16);
             }
-            if (pstd == 1) {
+            if (pstd_flag == 1) {
                 skipbits_137CC8(bs, 16);
             }
-            if (ext2 == 1) {
+            if (extension2_flag == 1) {
                 u32 n, i;
                 skipbits_137CC8(bs, 1);
                 n = getbits_137CC8(bs, 7);
@@ -709,34 +728,34 @@ s32 func_00137CC8(void *ctx, BS_137CC8 *bs, PES_137CC8 *out) {
             }
         }
         {
-            s32 k = hlen - (s32)((bs->pos - start) >> 3);
-            if (k) {
-                seek_137CC8(bs, k);
+            s32 unread_bytes = header_data_len - (s32)((bs->pos - header_data_start) >> 3);
+            if (unread_bytes) {
+                seek_137CC8(bs, unread_bytes);
             }
         }
-        len = out->len - hlen - 3;
-        out->datalen = len;
-        out->datapos = bs->pos;
-        if (out->id == 0xBD00000000) {
-            out->id |= getbits_137CC8(bs, 32);
-            len -= 4;
+        payload_len = header->len - header_data_len - 3;
+        header->datalen = payload_len;
+        header->datapos = bs->pos;
+        if (header->id == 0xBD00000000) {
+            header->id |= getbits_137CC8(bs, 32);
+            payload_len -= 4;
         }
-        if (len) {
-            seek_137CC8(bs, len);
+        if (payload_len) {
+            seek_137CC8(bs, payload_len);
         }
-    } else if (out->id == 0xBC00000000 || out->id == 0xBF00000000 || out->id == 0xF000000000
-               || out->id == 0xF100000000 || out->id == 0xFF00000000 || out->id == 0xF200000000
-               || out->id == 0xF800000000) {
-        s32 n = out->len;
-        if (out->id == 0xBF00000000) {
-            out->id |= getbits_137CC8(bs, 32);
+    } else if (header->id == 0xBC00000000 || header->id == 0xBF00000000 || header->id == 0xF000000000
+               || header->id == 0xF100000000 || header->id == 0xFF00000000 || header->id == 0xF200000000
+               || header->id == 0xF800000000) {
+        s32 n = header->len;
+        if (header->id == 0xBF00000000) {
+            header->id |= getbits_137CC8(bs, 32);
             n -= 4;
         }
         if (n) {
             seek_137CC8(bs, n);
         }
-    } else if (out->id == 0xBE00000000) {
-        s32 n = out->len;
+    } else if (header->id == 0xBE00000000) {
+        s32 n = header->len;
         if (n) {
             seek_137CC8(bs, n);
         }

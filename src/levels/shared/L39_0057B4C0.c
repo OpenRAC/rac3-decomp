@@ -15,17 +15,20 @@ extern void func_L01_003F37A0(u8 *);
 extern void func_00382A80(s32);
 extern void func_L01_003F3068(s32);
 
+/* Makes a player's follow camera current again: clears the old camera object, looks up the class
+   0 one, runs its class initializer, snaps the camera to it and resets the field of view.
+   reset_timer also clears the word at camera +0x454. */
 void func_L39_0057B4C0(s32 player, s32 reset_timer) {
     u8 *camera = D_L39_0024DE80 + player * 0x460;
-    u8 *update;
-    u8 *q;
-    f32 *update_pos;
+    u8 *camera_object;
+    u8 *hero;
+    f32 *object_pos;
     f32 *hero_pos;
     f32 *follow_pos;
 
-    q = func_L39_0061BF38(player);
-    if (*(s32 *)(q + 0x2530) != 0) {
-        func_L39_0063B0A8(q);
+    hero = func_L39_0061BF38(player);
+    if (*(s32 *)(hero + 0x2530) != 0) {
+        func_L39_0063B0A8(hero);
     } else {
         *(s32 *)(camera + 0x240) = D_L39_0024BF5C;
         *(s32 *)(camera + 0x284) = D_L39_00241164;
@@ -46,12 +49,12 @@ void func_L39_0057B4C0(s32 player, s32 reset_timer) {
     }
     func_L01_003F37A0(*(u8 **)(camera + 0x50));
     func_00382A80(player);
-    update = *(u8 **)(camera + 0x50);
-    *(u128_0057B4C0 *)camera = *(u128_0057B4C0 *)(update + 0x30);
-    update_pos = (f32 *)(update + 0x64);
-    update_pos[0] = ((f32 *)camera)[0];
-    update_pos[1] = ((f32 *)camera)[1];
-    update_pos[2] = ((f32 *)camera)[2];
+    camera_object = *(u8 **)(camera + 0x50);
+    *(u128_0057B4C0 *)camera = *(u128_0057B4C0 *)(camera_object + 0x30);
+    object_pos = (f32 *)(camera_object + 0x64);
+    object_pos[0] = ((f32 *)camera)[0];
+    object_pos[1] = ((f32 *)camera)[1];
+    object_pos[2] = ((f32 *)camera)[2];
     hero_pos = (f32 *)(camera + 0x190);
     follow_pos = (f32 *)(camera + 0x60);
     follow_pos[0] = hero_pos[0];
@@ -80,15 +83,15 @@ typedef struct Obj_fwd_0057B610 {
     s16 h7E;
     s16 h80;
     s16 h82;
-    s16 h84;
-    s16 h86;
+    s16 placement_index;
+    s16 class_id;
     u8 pad88;
     u8 b89;
     s16 h8A;
-    s16 h8C;
+    s16 mode_index;
     s16 h8E;
     u8 pad90[4];
-    s32 w94;
+    s32 player;
     u8 pad98[0xB0 - 0x98];
 } Obj_0057B610;
 struct Obj_fwd_0057B610;
@@ -190,18 +193,21 @@ extern void func_L01_003F2A00(s32);
 extern s32 func_L01_003F5A78(s32);
 extern void func_L39_0057B4C0(s32, s32);
 
+/* Sets up the cameras of all four players: resets each view's state and field of view, clears
+   its camera volumes, creates a camera object for every camera placed in the level and then
+   makes the follow camera current. */
 void func_L39_0057B610(void) {
     s32 i;
-    s32 p;
+    s32 player;
     s32 j;
-    u16 id;
-    f32 fl;
+    u16 class_id;
+    f32 initial_value;
     Cam_0057B610 *cam;
-    Obj_0057B610 *obj;
-    Obj_0057B610 *o1;
-    u8 *act;
-    u8 *a1;
-    Row_0057B610 *row;
+    Obj_0057B610 *camera_object;
+    Obj_0057B610 *slot;
+    u8 *slot_used;
+    u8 *used_flag;
+    Row_0057B610 *placement;
     Info_0057B610 *info;
     s32 *q;
     Sub_0057B610 *sub;
@@ -209,11 +215,11 @@ void func_L39_0057B610(void) {
     for (i = 15; i >= 0; i--) {
         D_L39_0024B940[i] = 0;
     }
-    for (p = 0; p < 4; p++) {
-        cam = (Cam_0057B610 *)D_L39_0024DE80 + p;
+    for (player = 0; player < 4; player++) {
+        cam = (Cam_0057B610 *)D_L39_0024DE80 + player;
         cam->w450 = 0;
         cam->w454 = 0;
-        func_L01_003F3068(p);
+        func_L01_003F3068(player);
         cam->w54 = 0;
         qzero(&cam->q410);
         cam->h2A0 = 0;
@@ -226,64 +232,64 @@ void func_L39_0057B610(void) {
         cam->q90 = *(u128_0057B610 *)&cam->w80;
         cam->qA0 = *(u128_0057B610 *)&cam->w80;
         cam->qC0 = cam->q190;
-        D_001D6C78_sda[p] = 0.85f;
+        D_001D6C78_sda[player] = 0.85f;
         sub->wC4 = 0;
         sub->wE4 = 0;
         sub->wC0 = 0;
         sub->wCC = 0;
         sub->wE8 = 0;
-        fl = cam->f1A8;
-        sub->fBC = fl;
-        sub->fB8 = fl;
-        sub->fB4 = fl;
-        sub->fB0 = fl;
-        sub->fAC = fl;
-        a1 = &D_L39_00259A90[p * 48];
-        o1 = &D_L39_0024F110[p * 48];
+        initial_value = cam->f1A8;
+        sub->fBC = initial_value;
+        sub->fB8 = initial_value;
+        sub->fB4 = initial_value;
+        sub->fB0 = initial_value;
+        sub->fAC = initial_value;
+        used_flag = &D_L39_00259A90[player * 48];
+        slot = &D_L39_0024F110[player * 48];
         for (j = 47; j >= 0; j--) {
-            o1->h8E = 0;
-            o1->w94 = p;
-            *a1 = 0;
-            o1++;
-            a1++;
+            slot->h8E = 0;
+            slot->player = player;
+            *used_flag = 0;
+            slot++;
+            used_flag++;
         }
-        func_L01_003F2A00(p);
+        func_L01_003F2A00(player);
         j = 0;
         q = &cam->w3F0;
         if (D_L39_0024B854 > 0) {
-            act = &D_L39_00259A90[p * 48];
-            obj = &D_L39_0024F110[p * 48];
+            slot_used = &D_L39_00259A90[player * 48];
+            camera_object = &D_L39_0024F110[player * 48];
             do {
-                row = (Row_0057B610 *)(j * 32 + (s32)D_L39_0024B850);
-                info = row->info;
-                obj->h84 = j;
-                info->obj = obj;
+                placement = (Row_0057B610 *)(j * 32 + (s32)D_L39_0024B850);
+                info = placement->info;
+                camera_object->placement_index = j;
+                info->obj = camera_object;
                 j++;
-                obj->h8E = 0;
-                obj->b89 = 0;
-                obj->h8A = 0;
-                obj->h82 = -1;
-                obj->h80 = -1;
-                obj->b7D = 0;
-                obj->h7E = 0;
-                obj->f78 = -1.0f;
-                obj->b7C = info->b1C;
-                obj->w74 = info->b1F;
-                id = row->hC;
-                *act = 1;
-                obj->h86 = id;
-                obj->h8C = func_L01_003F5A78((s16)id);
-                act++;
-                obj++;
+                camera_object->h8E = 0;
+                camera_object->b89 = 0;
+                camera_object->h8A = 0;
+                camera_object->h82 = -1;
+                camera_object->h80 = -1;
+                camera_object->b7D = 0;
+                camera_object->h7E = 0;
+                camera_object->f78 = -1.0f;
+                camera_object->b7C = info->b1C;
+                camera_object->w74 = info->b1F;
+                class_id = placement->hC;
+                *slot_used = 1;
+                camera_object->class_id = class_id;
+                camera_object->mode_index = func_L01_003F5A78((s16)class_id);
+                slot_used++;
+                camera_object++;
             } while (j < D_L39_0024B854);
         }
-        func_L39_0057B4C0(p, 1);
+        func_L39_0057B4C0(player, 1);
         cam->h2A0 = 0;
         q[3] = 0;
         q[1] = 0;
         cam->w3F0 = 0;
         q[4] = 0;
-        D_L39_0024B840[p] = 0;
+        D_L39_0024B840[player] = 0;
     }
 }
 /* localdecomp:end func_L39_0057B610 */

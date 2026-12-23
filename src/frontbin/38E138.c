@@ -14,5 +14,6 @@ extern void (*D_00226A00[])(s32);
 extern s32 D_001D9BC8[];
 extern s32 D_001D9BC8[];
 extern s32 D_001D5B34;
+/* Marks the font textures as stale so that the next func_0038DED0 uploads them again. */
 void func_0038E138(void) { D_001D5B34 = D_001D9BC8[0] - 1; }
 /* localdecomp:end func_0038E138 */

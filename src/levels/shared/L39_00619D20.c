@@ -5,17 +5,17 @@ typedef struct S_00619D20 {
     /* 0x00 */ u8 pad0[0x10];
     /* 0x10 */ f32 x;
     /* 0x14 */ f32 y;
-    /* 0x18 */ f32 w0;
-    /* 0x1C */ f32 h0;
-    /* 0x20 */ f32 ox;
-    /* 0x24 */ f32 oy;
+    /* 0x18 */ f32 base_scale_x;
+    /* 0x1C */ f32 base_scale_y;
+    /* 0x20 */ f32 shadow_x;
+    /* 0x24 */ f32 shadow_y;
     /* 0x28 */ u8 pad28[0x14];
-    /* 0x3C */ s32 flag3C;
+    /* 0x3C */ s32 string;
     /* 0x40 */ u8 pad40[8];
-    /* 0x48 */ f32 f48;
-    /* 0x4C */ f32 f4C;
+    /* 0x48 */ f32 max_width;
+    /* 0x4C */ f32 min_scale;
     /* 0x50 */ u8 pad50[8];
-    /* 0x58 */ s32 mode;
+    /* 0x58 */ s32 font;
     /* 0x5C */ f32 w;
     /* 0x60 */ f32 h;
 } S_00619D20;
@@ -38,19 +38,23 @@ extern s32 func_003EDAF8(S_00619D20 *, s32);
 extern void func_003E72A0(f32 *, f32 *);
 extern void func_0011D534(void *, s32, s32);
 
-void func_L39_00619D20(S_00619D20 *p, f32 *c, f32 *out, s32 flag) {
-    R_00619D20 tmp;
-    f32 a;
-    f32 b;
-    f32 e;
-    f32 g;
-    f32 t;
-    f32 dx, dy;
-    s32 sx, sy;
-    f32 v0, v1;
-    f32 ratio;
+/* Computes a text widget's rectangle from the width of its string and the line height, anchored
+   at its position by its alignment bits, and stores the final x and y scale (shrunk to fit the
+   width limit, or multiplied by global factors with flag 0x2000). The rectangle is then moved
+   into parent_rect and grown to cover a drop shadow, unless parent_rect is the full screen. */
+void func_L39_00619D20(S_00619D20 *widget, f32 *parent_rect, f32 *bounds, s32 use_alignment) {
+    R_00619D20 shadow_bounds;
+    f32 divisor_y;
+    f32 divisor_x;
+    f32 anchor_y;
+    f32 anchor_x;
+    f32 fit;
+    f32 half_width, half_height;
+    s32 align_x, align_y;
+    f32 global_scale_x, global_scale_y;
+    f32 text_width;
 
-    switch (p->mode) {
+    switch (widget->font) {
     case 1:
         func_0038E150(1);
         break;
@@ -62,83 +66,83 @@ void func_L39_00619D20(S_00619D20 *p, f32 *c, f32 *out, s32 flag) {
         func_0038E150(0);
         break;
     }
-    if (p->flag3C != 0) {
-        ratio = (f32)func_L01_00447470_00619D20(p->flag3C, -1, 1.0f) / D_L39_00245C38;
+    if (widget->string != 0) {
+        text_width = (f32)func_L01_00447470_00619D20(widget->string, -1, 1.0f) / D_L39_00245C38;
     } else {
-        ratio = 0.0f;
+        text_width = 0.0f;
     }
-    b = a = 2.0f;
-    g = e = 0.0f;
-    if (flag != 0) {
-        sx = 0;
-        sy = 0;
-        func_003EDB40(p, &sx, &sy);
-        if (sx != 3) {
-            if (sx == 1) {
-                g = 1.0f;
+    divisor_x = divisor_y = 2.0f;
+    anchor_x = anchor_y = 0.0f;
+    if (use_alignment != 0) {
+        align_x = 0;
+        align_y = 0;
+        func_003EDB40(widget, &align_x, &align_y);
+        if (align_x != 3) {
+            if (align_x == 1) {
+                anchor_x = 1.0f;
             } else {
-                b = -2.0f;
-                g = 1.0f;
+                divisor_x = -2.0f;
+                anchor_x = 1.0f;
             }
         }
-        if (sy != 3) {
-            if (sy == 2) {
-                a = -2.0f;
-                e = 1.0f;
+        if (align_y != 3) {
+            if (align_y == 2) {
+                divisor_y = -2.0f;
+                anchor_y = 1.0f;
             } else {
-                a = 2.0f;
-                e = 1.0f;
+                divisor_y = 2.0f;
+                anchor_y = 1.0f;
             }
         }
     }
-    p->w = p->w0;
-    p->h = p->h0;
-    if (func_003EFFD0(p, 1) != 0) {
-        if (p->flag3C != 0) {
-            t = func_00390BF8(p->flag3C, -1, (s32)(p->f48 * D_001DA528_sda), p->f4C);
+    widget->w = widget->base_scale_x;
+    widget->h = widget->base_scale_y;
+    if (func_003EFFD0(widget, 1) != 0) {
+        if (widget->string != 0) {
+            fit = func_00390BF8(widget->string, -1, (s32)(widget->max_width * D_001DA528_sda), widget->min_scale);
         } else {
-            t = 0.0f;
+            fit = 0.0f;
         }
-        p->w *= t;
-        p->h *= t;
+        widget->w *= fit;
+        widget->h *= fit;
     }
-    if (func_003EDAF8(p, 0x2000) != 0) {
-        v0 = 0.0f;
-        v1 = 0.0f;
-        func_003E72A0(&v0, &v1);
-        p->w *= v0;
-        p->h *= v1;
+    if (func_003EDAF8(widget, 0x2000) != 0) {
+        global_scale_x = 0.0f;
+        global_scale_y = 0.0f;
+        func_003E72A0(&global_scale_x, &global_scale_y);
+        widget->w *= global_scale_x;
+        widget->h *= global_scale_y;
     }
-    dx = p->w * ratio / b;
-    dy = p->h * D_L39_00245C50 / a;
-    out[0] = p->x - dx + dx * g;
-    out[1] = p->y - dy + dy * e;
-    out[2] = p->x + dx + dx * g;
-    out[3] = p->y + dy + dy * e;
-    if (c[0] == 0.0f && c[2] == 1.0f && c[1] == 0.0f && c[3] == 1.0f) {
+    half_width = widget->w * text_width / divisor_x;
+    half_height = widget->h * D_L39_00245C50 / divisor_y;
+    bounds[0] = widget->x - half_width + half_width * anchor_x;
+    bounds[1] = widget->y - half_height + half_height * anchor_y;
+    bounds[2] = widget->x + half_width + half_width * anchor_x;
+    bounds[3] = widget->y + half_height + half_height * anchor_y;
+    if (parent_rect[0] == 0.0f && parent_rect[2] == 1.0f && parent_rect[1] == 0.0f && parent_rect[3] == 1.0f) {
         return;
     }
     {
-        f32 x0 = out[0];
-        f32 y0 = out[1];
-        out[0] = (c[2] - c[0]) * x0 + c[0];
-        out[1] = (c[3] - c[1]) * y0 + c[1];
-        out[2] += out[0] - x0;
-        out[3] += out[1] - y0;
+        f32 x0 = bounds[0];
+        f32 y0 = bounds[1];
+        bounds[0] = (parent_rect[2] - parent_rect[0]) * x0 + parent_rect[0];
+        bounds[1] = (parent_rect[3] - parent_rect[1]) * y0 + parent_rect[1];
+        bounds[2] += bounds[0] - x0;
+        bounds[3] += bounds[1] - y0;
     }
-    if (func_003EDAF8(p, 0x40) != 0) {
-        f32 ox = p->ox;
-        f32 oy = p->oy;
-        func_0011D534(&tmp, 0, 16);
-        tmp = *(R_00619D20 *)out;
-        tmp.v[0] += ox;
-        tmp.v[2] += ox;
-        tmp.v[1] += oy;
-        tmp.v[3] += oy;
-        out[0] = tmp.v[0] < out[0] ? tmp.v[0] : out[0];
-        out[2] = out[2] < tmp.v[2] ? tmp.v[2] : out[2];
-        out[3] = out[3] < tmp.v[3] ? tmp.v[3] : out[3];
-        out[1] = tmp.v[1] < out[1] ? tmp.v[1] : out[1];
+    if (func_003EDAF8(widget, 0x40) != 0) {
+        f32 ox = widget->shadow_x;
+        f32 oy = widget->shadow_y;
+        func_0011D534(&shadow_bounds, 0, 16);
+        shadow_bounds = *(R_00619D20 *)bounds;
+        shadow_bounds.v[0] += ox;
+        shadow_bounds.v[2] += ox;
+        shadow_bounds.v[1] += oy;
+        shadow_bounds.v[3] += oy;
+        bounds[0] = shadow_bounds.v[0] < bounds[0] ? shadow_bounds.v[0] : bounds[0];
+        bounds[2] = bounds[2] < shadow_bounds.v[2] ? shadow_bounds.v[2] : bounds[2];
+        bounds[3] = bounds[3] < shadow_bounds.v[3] ? shadow_bounds.v[3] : bounds[3];
+        bounds[1] = shadow_bounds.v[1] < bounds[1] ? shadow_bounds.v[1] : bounds[1];
     }
 }
 /* localdecomp:end func_L39_00619D20 */

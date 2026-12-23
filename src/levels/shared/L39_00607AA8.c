@@ -35,97 +35,101 @@ extern s32 func_L39_0060A7D0(s32);
 extern void func_L39_00609030(void);
 extern void func_L39_00608220(void *);
 
-s32 func_L39_00607AA8(s32 a0, char *a1, s32 *a2) {
-    s32 o0;
-    s32 o1;
-    s32 ret;
-    P_00607AA8 *p;
-    s32 done = 0;
-    s32 armed = 0;
-    s32 started = 0;
-    s32 left;
-    s32 left2;
-    s32 avail;
-    s32 n;
-    s32 k;
+/* Movie playback loop: reads the file into the read buffer, demultiplexes it to the video and
+   audio decoders, starts sound and then picture once enough is buffered and lets a button press
+   abort. Waits for the video decoder to flush. Returns 1 if the player skipped the movie. */
+s32 func_L39_00607AA8(s32 video_decoder, char *read_buffer, s32 *movie_file) {
+    s32 put_ptr;
+    s32 get_ptr;
+    s32 skipped;
+    P_00607AA8 *ring_control;
+    s32 audio_started = 0;
+    s32 can_skip = 0;
+    s32 display_started = 0;
+    s32 bytes_left;
+    s32 bytes_to_read;
+    s32 put_space;
+    s32 get_size;
+    s32 count;
 
-    ret = 0;
-    p = (P_00607AA8 *)(a1 + 0x50000);
-    left = *a2;
-    left2 = left;
+    skipped = 0;
+    ring_control = (P_00607AA8 *)(read_buffer + 0x50000);
+    bytes_left = *movie_file;
+    bytes_to_read = bytes_left;
     D_L39_0024CC24 = 0;
-    while (left >= 5 && func_L39_0060A680(a0) != 3) {
-        s32 hit = 0;
+    while (bytes_left >= 5 && func_L39_0060A680(video_decoder) != 3) {
+        s32 skip_requested = 0;
         func_L39_005C42A0();
-        if (D_L39_00241164->f1A0 == 0 && done != 0 && started != 0) {
-            armed = 1;
+        if (D_L39_00241164->f1A0 == 0 && audio_started != 0 && display_started != 0) {
+            can_skip = 1;
         }
-        if (armed && !(D_L39_00240468_sda & 0x80)) {
-            s32 t = D_L39_00240468_sda & ~0xC0;
-            if (t != 2) {
-                if (t == 0 && D_L39_00241164->f1A0 != 0 && D_L39_00241164->f1A4 == 0) {
-                    hit = 1;
+        if (can_skip && !(D_L39_00240468_sda & 0x80)) {
+            s32 pad_mode = D_L39_00240468_sda & ~0xC0;
+            if (pad_mode != 2) {
+                if (pad_mode == 0 && D_L39_00241164->f1A0 != 0 && D_L39_00241164->f1A4 == 0) {
+                    skip_requested = 1;
                 } else if (D_L39_00241164->f1A4 & 0x800) {
-                    hit = 1;
+                    skip_requested = 1;
                 }
             }
         }
-        if (!done && D_L39_0024CC24 >= 10) {
+        if (!audio_started && D_L39_0024CC24 >= 10) {
             func_L39_00608180(D_L39_0024CC10_sda);
-            done = 1;
+            audio_started = 1;
         }
-        if (hit && !ret) {
-            ret = 1;
+        if (skip_requested && !skipped) {
+            skipped = 1;
             func_L39_0060A670(D_L39_0024CC0C);
         }
-        if (!done && D_L39_0024CC24 >= 10) {
+        if (!audio_started && D_L39_0024CC24 >= 10) {
             func_L39_00608180(D_L39_0024CC10);
-            done = 1;
+            audio_started = 1;
         }
-        avail = func_L39_00609378(a1, &o0);
-        if (left2 > 0 && avail > 0xFFFF) {
-            k = func_L39_00609490(a2, o0, 0x10000);
-            left2 -= k;
-            func_L39_006093A8(a1, k);
+        put_space = func_L39_00609378(read_buffer, &put_ptr);
+        if (bytes_to_read > 0 && put_space > 0xFFFF) {
+            count = func_L39_00609490(movie_file, put_ptr, 0x10000);
+            bytes_to_read -= count;
+            func_L39_006093A8(read_buffer, count);
         }
         func_L39_00607DD8();
-        if (!done && D_L39_0024CC24 >= 10) {
+        if (!audio_started && D_L39_0024CC24 >= 10) {
             func_L39_00608180(D_L39_0024CC10);
-            done = 1;
+            audio_started = 1;
         }
-        n = func_L39_006093E8(a1, &o1);
-        if (n > 0) {
-            k = func_001470F0(a0, o1, n, a1, p->f8);
-            left -= k;
-            func_L39_00609428(a1, k);
+        get_size = func_L39_006093E8(read_buffer, &get_ptr);
+        if (get_size > 0) {
+            count = func_001470F0(video_decoder, get_ptr, get_size, read_buffer, ring_control->f8);
+            bytes_left -= count;
+            func_L39_00609428(read_buffer, count);
         }
         func_L39_00608098();
-        if (!done && D_L39_0024CC24 >= 10) {
+        if (!audio_started && D_L39_0024CC24 >= 10) {
             func_L39_00608180(D_L39_0024CC10_sda);
-            done = 1;
+            audio_started = 1;
         }
-        if (!started && func_L39_0060ACB8(D_L39_0024CBE0_sda) && func_L39_00607DF8()) {
+        if (!display_started && func_L39_0060ACB8(D_L39_0024CBE0_sda) && func_L39_00607DF8()) {
             func_L39_00608FE0(1);
-            started = 1;
+            display_started = 1;
         }
     }
-    while (!func_L39_0060A700(a0)) {
+    while (!func_L39_0060A700(video_decoder)) {
         func_L39_00608098();
         func_L39_00607DD8();
     }
-    while (!func_L39_0060A7D0(a0) && func_L39_0060A680(a0) != 3) {
+    while (!func_L39_0060A7D0(video_decoder) && func_L39_0060A680(video_decoder) != 3) {
         func_L39_00608098();
         func_L39_00607DD8();
     }
     func_L39_00609030();
     func_L39_00608220(D_L39_0024CC10_sda);
-    return ret;
+    return skipped;
 }
 /* localdecomp:end func_L39_00607AA8 */
 
 /* localdecomp:start func_L39_00607DD8 */
 void func_00126110(s32);
 
+/* Lets other threads of the same priority run; the movie loops call it between steps. */
 void func_L39_00607DD8(void) {
     func_00126110(1);
 }

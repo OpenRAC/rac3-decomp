@@ -58,20 +58,22 @@ extern s32 D_L01_001E0958_0048E028;
 extern s32 D_L01_001D8C78;
 extern s32 D_L01_001D8C7C;
 
+/* When the scroll offset has passed one row, moves the first visible row by one, clamped to the
+   list, and ends the scroll. */
 void func_L01_0048E028(void) {
-    s32 i;
-    s32 j;
+    s32 first_row;
+    s32 clamped_row;
 
     if (D_L01_001D8CCC > D_L01_001D8CA0 || D_L01_001D8CCC < -D_L01_001D8CA0) {
         if (D_L01_001E0958_0048E028 == 1 || D_L01_001E0958_0048E028 == 3) {
-            i = ++D_L01_001D8C7C;
+            first_row = ++D_L01_001D8C7C;
         } else {
-            i = --D_L01_001D8C7C;
+            first_row = --D_L01_001D8C7C;
         }
-        j = (i > -1) ? i : 0;
+        clamped_row = (first_row > -1) ? first_row : 0;
         D_L01_001E0958[0] = 0;
         D_L01_001D8CCC = 0.0f;
-        D_L01_001D8C7C = (j < D_L01_001D8C78) ? j : D_L01_001D8C78 - 1;
+        D_L01_001D8C7C = (clamped_row < D_L01_001D8C78) ? clamped_row : D_L01_001D8C78 - 1;
     }
 }
 /* localdecomp:end func_L01_0048E028 */

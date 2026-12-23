@@ -23,35 +23,37 @@ extern u8 *D_L19_001DF71C_003AD358;
 #include "vu0.h"
 typedef int Q_003AF080 __attribute__((mode(TI)));
 typedef struct {
-    s32 f0;
-    s32 f4;
-    s32 f8;
-    s32 fC;
-    s32 f10;
+    s32 done;
+    s32 progress;
+    s32 duration;
+    s32 count;
+    s32 sound_slot;
     u8 pad14[0xC];
     s32 ids[8];
-    Q_003AF080 quads[8];
+    Q_003AF080 positions[8];
 } P_003AF080;
 extern u8 *D_L19_001DF71C;
 extern void func_0038CE20(void *, void *, f32);
 
-void func_L19_003AF080(u8 *e) {
-    P_003AF080 *p = *(P_003AF080 **)(e + 0x68);
-    f32 t = (f32)p->f4 / (f32)p->f8;
-    Q_003AF080 buf[3];
+/* Places each segment moby according to the extension progress: they slide back along the line
+   of the first two positions, and the ones not yet out are hidden and lose their collision. */
+void func_L19_003AF080(u8 *moby) {
+    P_003AF080 *pvars = *(P_003AF080 **)(moby + 0x68);
+    f32 extent = (f32)pvars->progress / (f32)pvars->duration;
+    Q_003AF080 work[3];
     s32 i;
-    buf[0] = *(Q_003AF080 *)(D_L19_001DF71C + 0x10 + p->ids[0] * 256);
-    vec_sub_ab(&buf[1], &p->quads[1], &p->quads[0]);
-    func_0038CE20(&buf[2], &buf[1], (1.0f - t) * (f32)p->fC);
-    for (i = 0; i < p->fC; i++) {
-        u8 *tgt = D_L19_001DF71C + (p->ids[i] << 8);
-        vec_sub_ab(tgt + 0x10, &p->quads[i], &buf[2]);
-        if ((f32)(i + 1) / (f32)p->fC <= 1.0f - t) {
-            *(u16 *)(tgt + 0x34) |= 0x41;
-            *(s32 *)(tgt + 0x98) = 0;
+    work[0] = *(Q_003AF080 *)(D_L19_001DF71C + 0x10 + pvars->ids[0] * 256);
+    vec_sub_ab(&work[1], &pvars->positions[1], &pvars->positions[0]);
+    func_0038CE20(&work[2], &work[1], (1.0f - extent) * (f32)pvars->count);
+    for (i = 0; i < pvars->count; i++) {
+        u8 *segment = D_L19_001DF71C + (pvars->ids[i] << 8);
+        vec_sub_ab(segment + 0x10, &pvars->positions[i], &work[2]);
+        if ((f32)(i + 1) / (f32)pvars->count <= 1.0f - extent) {
+            *(u16 *)(segment + 0x34) |= 0x41;
+            *(s32 *)(segment + 0x98) = 0;
         } else {
-            *(u16 *)(tgt + 0x34) &= 0xFFBE;
-            *(s32 *)(tgt + 0x98) = *(s32 *)(*(u8 **)(tgt + 0x24) + 0x10);
+            *(u16 *)(segment + 0x34) &= 0xFFBE;
+            *(s32 *)(segment + 0x98) = *(s32 *)(*(u8 **)(segment + 0x24) + 0x10);
         }
     }
 }

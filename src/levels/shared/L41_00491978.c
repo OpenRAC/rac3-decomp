@@ -41,62 +41,62 @@ extern S_00491978 *func_L01_003F79D8(void *, s32, s32, s32, void *, void *, void
  * @param sound_id class sound or -1 */
 void func_L41_00491978(void *moby_arg, void *speed_range, void *size_range, void *life_range, s32 big_mask, s32 sound_id, s32 skip_piece, s32 flags,
                        s32 piece_mask, u8 colour_byte, s32 extra) {
-    M_00491978 *m = moby_arg;
-    f32 *b = speed_range;
-    f32 *c = size_range;
-    f32 *d = life_range;
+    M_00491978 *moby = moby_arg;
+    f32 *speed = speed_range;
+    f32 *size = size_range;
+    f32 *life = life_range;
     s32 i;
-    s32 n;
-    s32 cnt;
-    f32 r1;
-    f32 r2;
-    V_00491978 v;
-    S_00491978 *s;
+    s32 bangle_info;
+    s32 piece_count;
+    f32 piece_life;
+    f32 piece_size;
+    V_00491978 velocity;
+    S_00491978 *drop;
 
     if (D_001D7C04_sda != D_L41_0024112C) {
         D_001D7C04_sda = D_L41_0024112C;
         D_L41_00248818 = 0;
     }
     D_L41_00248818++;
-    if (m == 0) {
+    if (moby == 0) {
         return;
     }
-    m->x7C = 0;
-    m->x98 = 0;
-    func_L01_00439880(m, &n, &cnt);
+    moby->x7C = 0;
+    moby->x98 = 0;
+    func_L01_00439880(moby, &bangle_info, &piece_count);
     if (sound_id != -1) {
-        func_L39_005F33E0(sound_id, 0, m);
+        func_L39_005F33E0(sound_id, 0, moby);
     }
-    for (i = 0; i < cnt; i++) {
+    for (i = 0; i < piece_count; i++) {
         if (skip_piece == i) {
             continue;
         }
         if (((piece_mask >> i) ^ 1) & 1) {
             continue;
         }
-        r1 = func_L39_005B4410(d[0], d[1]);
-        r2 = func_L39_005B4410(c[0], c[1]);
+        piece_life = func_L39_005B4410(life[0], life[1]);
+        piece_size = func_L39_005B4410(size[0], size[1]);
         if (flags & 2) {
-            v.x = func_L39_005B4468(b[0], b[4]) * 0.020000001f;
+            velocity.x = func_L39_005B4468(speed[0], speed[4]) * 0.020000001f;
         } else {
-            v.x = func_L39_005B4410(b[0], b[4]) * 0.020000001f;
+            velocity.x = func_L39_005B4410(speed[0], speed[4]) * 0.020000001f;
         }
         if (flags & 4) {
-            v.y = func_L39_005B4468(b[1], b[5]) * 0.020000001f;
+            velocity.y = func_L39_005B4468(speed[1], speed[5]) * 0.020000001f;
         } else {
-            v.y = func_L39_005B4410(b[1], b[5]) * 0.020000001f;
+            velocity.y = func_L39_005B4410(speed[1], speed[5]) * 0.020000001f;
         }
-        v.z = func_L39_005B4410(b[2], b[6]) * 0.020000001f;
+        velocity.z = func_L39_005B4410(speed[2], speed[6]) * 0.020000001f;
         if (!(flags & 8)) {
-            func_0038D000(&v, &v, &m->xC0);
+            func_0038D000(&velocity, &velocity, &moby->xC0);
         }
         if ((big_mask >> i) & 1) {
-            s = func_L01_003F79D8(m, 2, m->xAA, i, &m->x10, &m->xF0, &v, colour_byte, r2, r1, 0xB4, 0, 0x80);
+            drop = func_L01_003F79D8(moby, 2, moby->xAA, i, &moby->x10, &moby->xF0, &velocity, colour_byte, piece_size, piece_life, 0xB4, 0, 0x80);
         } else {
-            s = func_L01_003F79D8(m, 1, m->xAA, i, &m->x10, &m->xF0, &v, colour_byte, r2, r1, 0xB4, 0, 0x80);
+            drop = func_L01_003F79D8(moby, 1, moby->xAA, i, &moby->x10, &moby->xF0, &velocity, colour_byte, piece_size, piece_life, 0xB4, 0, 0x80);
         }
-        if (s != 0 && extra != 0) {
-            s->x64 = extra;
+        if (drop != 0 && extra != 0) {
+            drop->x64 = extra;
         }
     }
 }

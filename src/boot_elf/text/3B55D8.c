@@ -40,29 +40,32 @@ extern void func_003B6128();
 __asm__(".extern D_001D89BC, 4");
 __asm__(".extern D_001D89E4, 4");
 extern void func_003B63D0(void);
+/* Enter callback of the options screen: resets the selection and popup state, sets up the
+   preview player, builds the frame and layout, shrinks the title if text 0x107 is too wide, then
+   fills the option list. */
 void func_003B55D8(void) {
-    s32 flag = 0;
-    f32 lim = 0.49f;
+    s32 title_shrunk = 0;
+    f32 max_width = 0.49f;
     f32 scale = 0.0f;
     f32 base = 0.0f;
-    f32 lo = 6.0f;
-    f32 hi = 11.0f;
-    f32 x, y;
+    f32 min_frame_width = 6.0f;
+    f32 max_frame_width = 11.0f;
+    f32 title_width, frame_width;
     D_001D89BC = -1;
     D_001D89E4 = 0;
     func_003B5EF0();
     func_0038E530(0);
-    x = (f32)func_0038E928(1.2f, func_003823D0(0x107), -1) / D_001D9698_003B55D8;
-    if (lim < x) {
-        flag = 1;
-        scale = 0.588000059f / x;
-        x = lim;
+    title_width = (f32)func_0038E928(1.2f, func_003823D0(0x107), -1) / D_001D9698_003B55D8;
+    if (max_width < title_width) {
+        title_shrunk = 1;
+        scale = 0.588000059f / title_width;
+        title_width = max_width;
     }
-    y = func_003C4440(lo, hi, (x - base) / lim);
-    if (hi < y) y = hi;
-    else if (y < lo) y = lo;
-    func_003B9650(0x10, 0xD000B, 0xD0000, 0xD0001, 0xD0002, 0xD0003, 0xD0004, 0xD0005, y, 0xD0008, func_003823D0(0x107), 0xD0006, 0xFF, 0xD0007, 0xCD5);
-    if (flag) func_003E85A8(0xD0005, scale, scale);
+    frame_width = func_003C4440(min_frame_width, max_frame_width, (title_width - base) / max_width);
+    if (max_frame_width < frame_width) frame_width = max_frame_width;
+    else if (frame_width < min_frame_width) frame_width = min_frame_width;
+    func_003B9650(0x10, 0xD000B, 0xD0000, 0xD0001, 0xD0002, 0xD0003, 0xD0004, 0xD0005, frame_width, 0xD0008, func_003823D0(0x107), 0xD0006, 0xFF, 0xD0007, 0xCD5);
+    if (title_shrunk) func_003E85A8(0xD0005, scale, scale);
     func_003B5C10(D_0037F880);
     func_003E93A0(0x1C0004, func_003823D0(0x1EBD), 0x8066CCFF, 0.5f, 0.932f, 0.9f, 0.9f);
     func_003E7CE0(0x1C0004, 3, 3);

@@ -10,28 +10,31 @@ extern void func_0038D890(void *, void *, void *, f32);
 extern void func_003C48A8(void *, void *);
 extern void func_003C7C38(u8 *);
 
-u8 *func_L10_003C64B0(u8 *src, s32 cls, s32 a2) {
-    V4_3C64B0 m[2];
-    V4_3C64B0 t[2];
-    u8 *o;
-    f32 a;
+/* Spawns a moby of class class_id as a stand-in for src: same position, relative scale and
+   color, turned about its own up axis by a random multiple of 45 degrees. Returns it, or 0 if
+   the spawn fails. */
+u8 *func_L10_003C64B0(u8 *src, s32 class_id, s32 a2) {
+    V4_3C64B0 basis[2];
+    V4_3C64B0 up_axis[2];
+    u8 *copy;
+    f32 angle;
 
-    o = func_003C24B0(cls, 0x80);
-    if (o != 0) {
-        *(s16 *)(o + 0x32) = 0xFF;
-        o[0x31] = 1;
-        *(f32 *)(o + 0x2C) = *(f32 *)(o + 0x2C) * (*(f32 *)(src + 0x2C) / *(f32 *)(*(u8 **)(src + 0x24) + 0x24));
-        *(V4_3C64B0 *)(o + 0x10) = *(V4_3C64B0 *)(src + 0x10);
-        func_0038D328(m, src + 0xF0);
-        a = (f32)func_00382498(0, 7) * 3.1415927f * 0.25f;
-        func_0038D890(&m[0], &m[0], t, a);
-        func_0038D890(&m[1], &m[1], t, a);
-        func_003C48A8(m, o + 0xF0);
-        *(unsigned long *)(o + 0x38) = *(unsigned long *)(src + 0x38);
-        o[0x30] = a2;
-        *(s16 *)(o + 0x34) = 0;
-        func_003C7C38(o);
-        return o;
+    copy = func_003C24B0(class_id, 0x80);
+    if (copy != 0) {
+        *(s16 *)(copy + 0x32) = 0xFF;
+        copy[0x31] = 1;
+        *(f32 *)(copy + 0x2C) = *(f32 *)(copy + 0x2C) * (*(f32 *)(src + 0x2C) / *(f32 *)(*(u8 **)(src + 0x24) + 0x24));
+        *(V4_3C64B0 *)(copy + 0x10) = *(V4_3C64B0 *)(src + 0x10);
+        func_0038D328(basis, src + 0xF0);
+        angle = (f32)func_00382498(0, 7) * 3.1415927f * 0.25f;
+        func_0038D890(&basis[0], &basis[0], up_axis, angle);
+        func_0038D890(&basis[1], &basis[1], up_axis, angle);
+        func_003C48A8(basis, copy + 0xF0);
+        *(unsigned long *)(copy + 0x38) = *(unsigned long *)(src + 0x38);
+        copy[0x30] = a2;
+        *(s16 *)(copy + 0x34) = 0;
+        func_003C7C38(copy);
+        return copy;
     }
     return 0;
 }
@@ -52,24 +55,26 @@ extern void func_0038D000(void *, void *, void *);
 extern s32 func_L01_003303B8(void *, s32, s32, s32, s32, s32, s32, s32, f32, f32, f32, f32,
                               s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32);
 
-void func_L10_003C65D8(u8 *m) {
-    V4_3C64B0 p;
-    V4_3C64B0 a;
+/* Update for a breakable prop: on damage it throws debris, leaves a class 0x1EB2 moby turned at
+   random in its place, sets off a small explosion above it, drops bolts and removes itself. */
+void func_L10_003C65D8(u8 *moby) {
+    V4_3C64B0 point;
+    V4_3C64B0 temp;
 
-    if (func_L01_00447490(m, -1, 0) != 0) {
-        func_003A52A0(0, 0, m);
-        func_L01_00451FE0(m, 0xF, D_L10_001D66B0, 0xFF, 0xB4, 0, 0, 0x23, 0, 3, 3.0f, 6.0f,
+    if (func_L01_00447490(moby, -1, 0) != 0) {
+        func_003A52A0(0, 0, moby);
+        func_L01_00451FE0(moby, 0xF, D_L10_001D66B0, 0xFF, 0xB4, 0, 0, 0x23, 0, 3, 3.0f, 6.0f,
                           3.0f, 6.0f, -1.0f, -1.0f, 1.0f, 1.0f);
-        func_L10_003C64B0(m, 0x1EB2, 0);
-        *(u128_t_3C65D8 *)&a = 0;
-        a.z = D_L10_001DE8A4 * 29.976019f * *(f32 *)(m + 0x2C);
-        p = a;
-        func_0038D000(&p, &p, m + 0xC0);
-        vec_add_ab(&p, &p, m + 0x10);
-        func_L01_003303B8(&p, 0, 0, 0, 0, 2, 5, 0, *(f32 *)(m + 0x2C) * 10.491607f, 0.0f, 0.0f, 0.0f,
+        func_L10_003C64B0(moby, 0x1EB2, 0);
+        *(u128_t_3C65D8 *)&temp = 0;
+        temp.z = D_L10_001DE8A4 * 29.976019f * *(f32 *)(moby + 0x2C);
+        point = temp;
+        func_0038D000(&point, &point, moby + 0xC0);
+        vec_add_ab(&point, &point, moby + 0x10);
+        func_L01_003303B8(&point, 0, 0, 0, 0, 2, 5, 0, *(f32 *)(moby + 0x2C) * 10.491607f, 0.0f, 0.0f, 0.0f,
                           0, 1, 0, 0, 0, 0, 0x1000000, 0, 0x27B2F3, 0xBDFFF, 0, 0, 0, 0, 0x7F27B2F3, 0x280BDFFF, 0, 0);
-        func_L01_00451E78(m, 1, 0.0f);
-        func_003C2880(m);
+        func_L01_00451E78(moby, 1, 0.0f);
+        func_003C2880(moby);
     }
 }
 /* localdecomp:end func_L10_003C65D8 */

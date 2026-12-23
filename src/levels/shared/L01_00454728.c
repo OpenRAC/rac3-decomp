@@ -125,6 +125,10 @@ extern s32 func_L01_0044E1B8(void *, f32);
 
 extern Contact_00454728 D_L01_001EAA00_00454728;
 
+/* Moves a knocked-back moby one frame on an ordinary level: gravity, ground and wall collision,
+   bouncing, turning and animation speed, with a splash by some classes on a surface of material
+   0 (probably water). Returns flags: 1 left the world or died, 2 the motion has finished, 4 it
+   hit something. */
 s32 func_L01_00454728(u8 *moby, MoveState_00454728 *state) {
     vu0_v4 candidate, origin, offset, end;
     union {
@@ -434,6 +438,8 @@ typedef struct {
 } Contact_00455550;
 extern Contact_00455550 D_L01_001EAA00;
 
+/* The same knockback frame for levels with their own gravity, working along the local down
+   direction. Returns the same kind of flags. */
 s32 func_L01_00455550(u8 *moby, MoveState_00455550 *state) {
     vu0_v4 probeEnd, start, normal, tangent, direction, slide;
     union {
@@ -611,7 +617,9 @@ extern Camera_00455E18 D_L01_001E2880;
 extern u8 D_L01_002FFF00[];
 extern f32 D_L01_001D7CB0;
 __asm__(".extern D_L01_001D7CB0, 4");
-s32 func_L01_00455E18(u8 *obj, Breaks_00455E18 *state, Health_00455E18 *health) {
+/* Breaks bangles off a moby as its health falls, throwing each as a piece. On first use it marks
+   which bangles can break from the health thresholds. Returns 1 if any broke. */
+s32 func_L01_00455E18(u8 *moby, Breaks_00455E18 *state, Health_00455E18 *health) {
     extern void func_L01_00439880(u8 *, s32 *, s32 *);
     extern f32 func_L01_00443A18(f32, f32);
     extern f32 func_0038DAB8(f32, f32);
@@ -627,14 +635,14 @@ s32 func_L01_00455E18(u8 *obj, Breaks_00455E18 *state, Health_00455E18 *health) 
         s32 i;
         f32 v;
         u8 threshold;
-        func_L01_00439880(obj, &mask, &unused);
+        func_L01_00439880(moby, &mask, &unused);
         v = health->value;
         if (v < 0.0f) v = 0.0f;
         threshold = (s32)(v / health->maximum * 255.0f);
         for (i = 0; i < 15; i++) {
             s32 bit = 1 << i;
             if ((bit & mask) && state->thresholds[i] && state->thresholds[i] < threshold) {
-                *(u16 *)(obj + 0x7C) |= bit;
+                *(u16 *)(moby + 0x7C) |= bit;
             }
         }
     }
@@ -646,7 +654,7 @@ s32 func_L01_00455E18(u8 *obj, Breaks_00455E18 *state, Health_00455E18 *health) 
         if (v < 0.0f) v = 0.0f;
         threshold = (s32)(v / health->maximum * 255.0f);
         for (bit = 1, i = 0; i < 15; i++, bit <<= 1) {
-            if ((*(u16 *)(obj + 0x7C) & bit) && threshold < state->thresholds[i]) {
+            if ((*(u16 *)(moby + 0x7C) & bit) && threshold < state->thresholds[i]) {
                 f32 angle, speed;
                 u8 *piece;
                 angle = func_0038DAB8(func_L01_00443A18(90.0f, 120.0f) * 0.0174532924f, D_L01_001E2880.yaw);
@@ -655,9 +663,9 @@ s32 func_L01_00455E18(u8 *obj, Breaks_00455E18 *state, Health_00455E18 *health) 
                 velocity.y = func_0038D0B0(angle) * speed;
                 velocity.z = 0.0f;
                 velocity.z = func_003824E0(5.0f, 8.0f) * 0.0200000014f;
-                piece = func_L01_003F79D8(obj, 1, *(s16 *)(obj + 0xAA), i, obj + 0x10, obj + 0xF0, &velocity, 255, D_L01_001D7CB0, 15.0f, 180, 0, 128);
+                piece = func_L01_003F79D8(moby, 1, *(s16 *)(moby + 0xAA), i, moby + 0x10, moby + 0xF0, &velocity, 255, D_L01_001D7CB0, 15.0f, 180, 0, 128);
                 if (piece) *(u8 **)(piece + 0x64) = D_L01_002FFF00;
-                *(u16 *)(obj + 0x7C) &= ~bit;
+                *(u16 *)(moby + 0x7C) &= ~bit;
                 if (!result) func_003A5348(7, 0, 0);
                 result = 1;
             }
@@ -672,34 +680,38 @@ LINKER_REMNANT("asm/levels", func_L01_00456130);
 
 /* localdecomp:start func_L01_00456160 */
 extern void func_003C7C38(Obj_452E70 *);
-void func_L01_00456160(Obj_452E70 *a0, Obj_452E70 *a1) {
-    a0->b30 = 255;
-    a0->h32 = 255;
-    a0->b31 = 1;
-    if (a1 != 0) {
-        a0->pB8 = a1;
-        a0->q10 = a1->q10;
-        a0->qF0 = a1->qF0;
-        a0->d38 = a1->d38;
-        func_003C7C38(a0);
+/* Sets the child's +0x30 and +0x32 to 255 and +0x31 to 1 and, with a parent, links it and copies
+   the parent's position, angles and lights. */
+void func_L01_00456160(Obj_452E70 *child, Obj_452E70 *parent) {
+    child->b30 = 255;
+    child->h32 = 255;
+    child->b31 = 1;
+    if (parent != 0) {
+        child->pB8 = parent;
+        child->q10 = parent->q10;
+        child->qF0 = parent->qF0;
+        child->d38 = parent->d38;
+        func_003C7C38(child);
     }
 }
 /* localdecomp:end func_L01_00456160 */
 
 /* localdecomp:start func_L01_004561B8 */
 /* from rac2-decomp's func_002B3868, renamed */
-s32 func_L01_004561B8(u8 *a0) {
- u8 flags=a0[0xbe];
- if(((flags^1)&1)!=0) {a0[0xbe]=flags|1;return 1;}
+s32 func_L01_004561B8(u8 *moby) {
+ u8 flags=moby[0xbe];
+ if(((flags^1)&1)!=0) {moby[0xbe]=flags|1;return 1;}
  return 0;
 }
 /* localdecomp:end func_L01_004561B8 */
 
 /* localdecomp:start func_L01_004561E0 */
-int func_L01_004561E0(unsigned char *a0)
+/* Returns 1 only the first time it is called after the moby's sub-state was set (bit 1 of
+   +0xBE). */
+int func_L01_004561E0(unsigned char *moby)
 {
-    if (!(a0[190] & 2)) {
-        a0[190] |= 2;
+    if (!(moby[190] & 2)) {
+        moby[190] |= 2;
         return 1;
     }
     return 0;
@@ -707,10 +719,11 @@ int func_L01_004561E0(unsigned char *a0)
 /* localdecomp:end func_L01_004561E0 */
 
 /* localdecomp:start func_L01_00456208 */
-int func_L01_00456208(unsigned char *a0)
+/* Returns 1 only the first time it is called after the moby's phase was set (bit 5 of +0xBE). */
+int func_L01_00456208(unsigned char *moby)
 {
-    if (!(a0[190] & 0x20)) {
-        a0[190] |= 0x20;
+    if (!(moby[190] & 0x20)) {
+        moby[190] |= 0x20;
         return 1;
     }
     return 0;
@@ -718,15 +731,17 @@ int func_L01_00456208(unsigned char *a0)
 /* localdecomp:end func_L01_00456208 */
 
 /* localdecomp:start func_L01_00456230 */
-void func_L01_00456230(S452 *p, s32 on) {
-    if (on) p->flags |= 4;
-    else p->flags &= ~4;
+/* Sets or clears the moby's triggered bit (4 of +0xBE), which other mobys use to signal it. */
+void func_L01_00456230(S452 *moby, s32 on) {
+    if (on) moby->flags |= 4;
+    else moby->flags &= ~4;
 }
 /* localdecomp:end func_L01_00456230 */
 
 /* localdecomp:start func_L01_00456250 */
-s32 func_L01_00456250(u8 *a0) {
-    return a0[190] & 4;
+/* Returns non-zero while the moby's triggered bit (4 of +0xBE) is set. */
+s32 func_L01_00456250(u8 *moby) {
+    return moby[190] & 4;
 }
 /* localdecomp:end func_L01_00456250 */
 
@@ -750,40 +765,42 @@ extern u8 D_001A4C60[];
 extern s32 func_L01_00456500(void *, s32);
 extern void func_L01_004566A8(void *, s32, s32);
 
-void func_L01_00456270(s32 index)
+/* Rebuilds, at most once a frame, the list of possible targets inside a zone: the hero, class
+   0xCB mobys in state 3, the enemy roster and class 0x1BC3 mobys, each with its team. */
+void func_L01_00456270(s32 zone)
 {
-    Rec_00456270 *rec = (Rec_00456270 *)(D_L01_001DFC4C + (index * 0x30 + 0x20));
+    Rec_00456270 *rec = (Rec_00456270 *)(D_L01_001DFC4C + (zone * 0x30 + 0x20));
     Cache_00456270 *cache;
     Moby_00456270 *moby;
     s32 i;
 
     if (rec->stamp == D_L01_001DFB40_00456270) return;
     rec->stamp = D_L01_001DFB40;
-    cache = (Cache_00456270 *)(D_L01_001DFC48 + index * 0xE0);
+    cache = (Cache_00456270 *)(D_L01_001DFC48 + zone * 0xE0);
     cache->first = 0;
     cache->count = 0;
     cache->last = 0;
-    if (func_L01_00456500(D_001A4C60, index)) {
-        func_L01_004566A8(*(void **)(D_001A4C60 + 0x2540), index, 1);
+    if (func_L01_00456500(D_001A4C60, zone)) {
+        func_L01_004566A8(*(void **)(D_001A4C60 + 0x2540), zone, 1);
     }
     for (i = 1; i <= D_L01_001E0180_00456270[0]; i++) {
         moby = (Moby_00456270 *)(D_L01_001E001C + (D_L01_001E0180_00456270[i] << 8));
         if (moby != 0 && moby->oclass == 0xCB && moby->state != 0xFE && moby->state != 0xFD && moby->state == 3) {
-            if (func_L01_00456500(moby->pos, index)) {
-                func_L01_004566A8(moby, index, 2);
+            if (func_L01_00456500(moby->pos, zone)) {
+                func_L01_004566A8(moby, zone, 2);
             }
         }
     }
     for (i = 0; i < D_L01_001D6774; i++) {
-        if (func_L01_00456500((u8 *)D_L01_001EFFE8[i] + 0x10, index)) {
-            func_L01_004566A8(D_L01_001EFFE8[i], index, D_L01_001F01E8[i]);
+        if (func_L01_00456500((u8 *)D_L01_001EFFE8[i] + 0x10, zone)) {
+            func_L01_004566A8(D_L01_001EFFE8[i], zone, D_L01_001F01E8[i]);
         }
     }
     for (i = 1; i <= D_L01_001E01C0[0]; i++) {
         moby = (Moby_00456270 *)(D_L01_001E001C + (D_L01_001E01C0[i] << 8));
         if (moby != 0 && moby->oclass == 0x1BC3 && moby->state != 0xFE && moby->state != 0xFD) {
-            if (func_L01_00456500(moby->pos, index)) {
-                func_L01_004566A8(moby, index, 4);
+            if (func_L01_00456500(moby->pos, zone)) {
+                func_L01_004566A8(moby, zone, 4);
             }
         }
     }
@@ -799,37 +816,39 @@ extern s32 func_L01_0044C078(void *, s32);
 extern s32 func_L01_0044BFC8(void *, s32);
 extern s32 func_L01_004463F8(void *, s32 *, s32);
 
-s32 func_L01_00456500(void *pos, s32 index) {
+/* Returns 1 when the point is inside zone index: after a test on the zone's bounds, inside any
+   of its cuboids, spheres, cylinders or polygons. */
+s32 func_L01_00456500(void *point, s32 zone) {
     char *base;
-    Rec_00456500 *rec;
+    Rec_00456500 *group;
     s32 off;
     s32 i;
     s32 *p;
 
-    if (index < 0)
+    if (zone < 0)
         return 0;
     base = D_L01_001DFC4C;
-    if (index >= *(s32 *)base)
+    if (zone >= *(s32 *)base)
         return 0;
-    off = index * 0x30 + 0x20;
-    if (func_L01_0040E590(pos, base + off) == 0)
+    off = zone * 0x30 + 0x20;
+    if (func_L01_0040E590(point, base + off) == 0)
         return 0;
-    rec = (Rec_00456500 *)(D_L01_001DFC4C + off);
-    for (i = 0; i < rec->n12; i++) {
-        if (func_00382380(pos, rec->list20[i], 0) != 0)
+    group = (Rec_00456500 *)(D_L01_001DFC4C + off);
+    for (i = 0; i < group->n12; i++) {
+        if (func_00382380(point, group->list20[i], 0) != 0)
             return 1;
     }
-    for (i = 0; i < rec->n14; i++) {
-        if (func_L01_0044C078(pos, rec->list24[i]) != 0)
+    for (i = 0; i < group->n14; i++) {
+        if (func_L01_0044C078(point, group->list24[i]) != 0)
             return 1;
     }
-    for (i = 0; i < rec->n16; i++) {
-        if (func_L01_0044BFC8(pos, rec->list28[i]) != 0)
+    for (i = 0; i < group->n16; i++) {
+        if (func_L01_0044BFC8(point, group->list28[i]) != 0)
             return 1;
     }
-    for (i = 0; i < rec->n10; i++) {
-        p = D_L01_0021F6C0[rec->list1C[i]];
-        if (func_L01_004463F8(pos, p + 4, *p) != 0)
+    for (i = 0; i < group->n10; i++) {
+        p = D_L01_0021F6C0[group->list1C[i]];
+        if (func_L01_004463F8(point, p + 4, *p) != 0)
             return 1;
     }
     return 0;
@@ -839,17 +858,18 @@ s32 func_L01_00456500(void *pos, s32 index) {
 /* localdecomp:start func_L01_004566A8 */
 extern u8 *D_L01_001DFC48;
 
-void func_L01_004566A8(void *item, s32 idx, s32 val) {
-    u8 *rec;
-    u8 *e;
+/* Appends a moby and its team to the zone's target list. */
+void func_L01_004566A8(void *moby, s32 zone, s32 team) {
+    u8 *list;
+    u8 *entry;
 
-    if (item != 0) {
-        rec = D_L01_001DFC48 + idx * 0xE0;
-        rec[4]++;
-        e = rec + (rec[4] * 8 - 8);
-        *(void **)e = item;
-        e[5] = val;
-        *(u16 *)(e + 6) = 0;
+    if (moby != 0) {
+        list = D_L01_001DFC48 + zone * 0xE0;
+        list[4]++;
+        entry = list + (list[4] * 8 - 8);
+        *(void **)entry = moby;
+        entry[5] = team;
+        *(u16 *)(entry + 6) = 0;
     }
 }
 /* localdecomp:end func_L01_004566A8 */
@@ -866,41 +886,44 @@ extern f32 func_0038DBA0(f32 a, f32 b);
 extern V_453408 *func_00382348(M_453408 *m);
 extern s32 func_003D3CB0(void *a, void *b, s32 c, void *m, s32 e);
 
-f32 func_L01_004566F8(M_453408 *a, M_453408 *b, s32 c, s32 d, s32 e, s32 g, f32 scale) {
+/* Scores a target for a seeking enemy, lower being better: distance, plus on ordinary levels its
+   angle off the seeker's facing times distance and facing_weight. The hero is normally favored
+   by 20; the flags can push the hero or a blocked target far down the list. */
+f32 func_L01_004566F8(M_453408 *seeker, M_453408 *target, s32 exclude_hero, s32 avoid_hero, s32 check_line, s32 no_hero_bonus, f32 facing_weight) {
     f32 dist;
     f32 r;
     V_453408 *v;
 
-    r = func_0038CF38(&a->x, &b->x);
+    r = func_0038CF38(&seeker->x, &target->x);
     if (D_L01_001D673C_004566F8 != 0) {
-        r = func_0038CF00(&a->x, &b->x);
+        r = func_0038CF00(&seeker->x, &target->x);
     }
     dist = r;
     if (D_L01_001D673C_004566F8 == 0) {
-        dist += func_0038DBA0(func_0038D160(b->x - a->x, b->y - a->y), a->f248) * dist * scale;
+        dist += func_0038DBA0(func_0038D160(target->x - seeker->x, target->y - seeker->y), seeker->f248) * dist * facing_weight;
     }
-    if (b == D_001A71A0[0]) {
-        v = func_00382348(a);
-        if (c != 0) {
+    if (target == D_001A71A0[0]) {
+        v = func_00382348(seeker);
+        if (exclude_hero != 0) {
             dist = 9999999.0f;
-        } else if ((v != 0 && v->b47 != 0) || d != 0) {
+        } else if ((v != 0 && v->b47 != 0) || avoid_hero != 0) {
             dist = 999999.0f;
         } else {
-            if (!(a->h170 >= 6503 && a->h170 <= 6505) && g == 0) {
+            if (!(seeker->h170 >= 6503 && seeker->h170 <= 6505) && no_hero_bonus == 0) {
                 dist -= 20.0f;
                 if (dist < 0.0f) {
                     dist = 0.0f;
                 }
             }
         }
-        if (a->h170 == 6598) {
+        if (seeker->h170 == 6598) {
             dist += 900.0f;
         }
     }
-    if (e != 0 && func_003D3CB0(&a->x, &b->x, 2, a, 0) != 0) {
+    if (check_line != 0 && func_003D3CB0(&seeker->x, &target->x, 2, seeker, 0) != 0) {
         dist = 999999.0f;
     }
-    if (b->h170 == 6598 && a->h170 == b->h170) {
+    if (target->h170 == 6598 && seeker->h170 == target->h170) {
         dist += 10000.0f;
     }
     return dist;
@@ -914,7 +937,10 @@ extern f32 func_L01_004566F8(M_453408 *a, M_453408 *b, s32 c, s32 d, s32 e, s32 
 typedef struct { u8 pad[0x25C0]; M_453408 *hero; } State_00456910;
 extern State_00456910 D_001A4BE0;
 
-M_453408 *func_L01_00456910(M_453408 *source, s32 index, s32 *out, s32 team, s32 c, s32 d, s32 check, s32 g, f32 scale)
+/* Returns the best target in a zone for the seeker, with its team in out: the only entry, or the
+   lowest scoring one, optionally limited to one team (the hero always counts) and to a clear
+   line of sight. Returns 0 when there is none. */
+M_453408 *func_L01_00456910(M_453408 *seeker, s32 zone, s32 *out_team, s32 team, s32 exclude_hero, s32 avoid_hero, s32 check_line, s32 no_hero_bonus, f32 facing_weight)
 {
     u8 *rec;
     s32 count;
@@ -923,12 +949,12 @@ M_453408 *func_L01_00456910(M_453408 *source, s32 index, s32 *out, s32 team, s32
     M_453408 *best;
     void *pos;
     f32 dist;
-    if (index < 0 || index >= *(s32 *)D_L01_001DFC4C) return 0;
+    if (zone < 0 || zone >= *(s32 *)D_L01_001DFC4C) return 0;
     if (D_L01_001DFB40 < 2) return 0;
     pos = 0;
-    if (check) pos = &source->x;
-    func_L01_00456270(index);
-    rec = D_L01_001DFC48 + index * 0xE0;
+    if (check_line) pos = &seeker->x;
+    func_L01_00456270(zone);
+    rec = D_L01_001DFC48 + zone * 0xE0;
     count = rec[4];
     if (count == 0) return 0;
     if (count == 1) {
@@ -936,15 +962,15 @@ M_453408 *func_L01_00456910(M_453408 *source, s32 index, s32 *out, s32 team, s32
         M_453408 *single = *(M_453408 **)rec;
         if (single == 0) return 0;
         other = &single->x;
-        if (!check) other = 0;
-        *out = rec[5];
+        if (!check_line) other = 0;
+        *out_team = rec[5];
         if (team != 0) {
-            if (!check || func_003D3CB0(pos, other, 2, source, 0)) {
+            if (!check_line || func_003D3CB0(pos, other, 2, seeker, 0)) {
                 M_453408 *m = *(M_453408 **)rec;
-                if (*out == team || m == D_001A71A0[0]) return m;
+                if (*out_team == team || m == D_001A71A0[0]) return m;
             }
         } else {
-            if (!check || func_003D3CB0(pos, other, 2, source, 0)) return *(M_453408 **)rec;
+            if (!check_line || func_003D3CB0(pos, other, 2, seeker, 0)) return *(M_453408 **)rec;
         }
         return 0;
     }
@@ -953,20 +979,20 @@ M_453408 *func_L01_00456910(M_453408 *source, s32 index, s32 *out, s32 team, s32
     for (i = 0; i < count; i++) {
         item = *(M_453408 **)rec;
         if (item != 0) {
-            f32 v = ((f32 (*)(M_453408 *, M_453408 *, s32, s32, f32, s32, s32))func_L01_004566F8)(source, item, c, d, scale, check, g);
-            if (v < dist && item != source) {
+            f32 v = ((f32 (*)(M_453408 *, M_453408 *, s32, s32, f32, s32, s32))func_L01_004566F8)(seeker, item, exclude_hero, avoid_hero, facing_weight, check_line, no_hero_bonus);
+            if (v < dist && item != seeker) {
                 if (team != 0) {
                     s32 t = rec[5];
                     if (t == team || item == D_001A4BE0.hero) {
                         best = *(M_453408 **)rec;
                         dist = v;
-                        *out = t;
+                        *out_team = t;
                     }
                 } else {
                     s32 t = rec[5];
                     dist = v;
                     best = *(M_453408 **)rec;
-                    *out = t;
+                    *out_team = t;
                 }
             }
         }
@@ -977,16 +1003,18 @@ M_453408 *func_L01_00456910(M_453408 *source, s32 index, s32 *out, s32 team, s32
 /* localdecomp:end func_L01_00456910 */
 
 /* localdecomp:start func_L01_00456B40 */
-int func_L01_00456B40(u8 *p, u8 *q, f32 f12, f32 f13) {
-    f32 v = func_0038CF38(q, p + 0x10);
-    s32 r = 1;
+/* Returns 1 when the point is within range of the moby horizontally and within height of it
+   vertically. */
+int func_L01_00456B40(u8 *moby, u8 *point, f32 range, f32 height) {
+    f32 v = func_0038CF38(point, moby + 0x10);
+    s32 in_range = 1;
 
-    if (!(v < f12)) {
-        r = 0;
-    } else if (!(__builtin_fabsf(*(f32 *)(q + 8) - *(f32 *)(p + 0x18)) < f13)) {
-        r = 0;
+    if (!(v < range)) {
+        in_range = 0;
+    } else if (!(__builtin_fabsf(*(f32 *)(point + 8) - *(f32 *)(moby + 0x18)) < height)) {
+        in_range = 0;
     }
-    return r;
+    return in_range;
 }
 /* localdecomp:end func_L01_00456B40 */
 
@@ -999,11 +1027,11 @@ extern fn_t D_L01_001F00E8[];
 extern int D_L01_001F01E8[];
 
 /* from rac2-decomp's func_0027CDC8, renamed */
-void func_L01_00456BD0(fn_t first, int second) {
+void func_L01_00456BD0(fn_t moby, int team) {
     int index = D_L01_001D6778[0];
     if (index < 64) {
-        D_L01_001F00E8[index] = first;
-        D_L01_001F01E8[index] = second;
+        D_L01_001F00E8[index] = moby;
+        D_L01_001F01E8[index] = team;
         D_L01_001D6778[0] = index + 1;
     }
 }

@@ -312,37 +312,40 @@ extern void func_0038D200(f32 *, void *, f32);
 extern void func_003C2D68();
 extern void func_003C7FF0();
 extern void func_003BDCF0(u8 *);
+/* Poses every moby in the scene for the current scene frame. Positions come from a per-moby key
+   list in its pvars at half the frame rate, blending halfway on odd frames; the animation frames
+   are set to match, and mobys of certain classes also get the engine glow. */
 void func_003BDE10(void) {
     s32 i;
     for (i = 0; i < D_00225700_003BDE10.n; i++) {
         V4_3B8560 a, b;
         Q_3B8560 x, y, r;
-        O_3B8560 *o = D_00225700_003BDE10.slot[i];
-        s32 bits = D_00225700_003BDE10.f38;
-        s32 hi = bits >> 1;
-        u8 *t = o->f68;
-        s32 k;
-        o->f44 = (f32)(bits & 1) * 0.5f;
-        func_0038D200(&a.x, t + hi * 16, 1.0f - o->f44);
-        func_0038D200(&b.x, t + (hi + 1) * 16, o->f44);
+        O_3B8560 *moby = D_00225700_003BDE10.slot[i];
+        s32 frame = D_00225700_003BDE10.f38;
+        s32 key = frame >> 1;
+        u8 *keys = moby->f68;
+        s32 class_id;
+        moby->f44 = (f32)(frame & 1) * 0.5f;
+        func_0038D200(&a.x, keys + key * 16, 1.0f - moby->f44);
+        func_0038D200(&b.x, keys + (key + 1) * 16, moby->f44);
         __asm__("lqc2 %0, %1" : "=j"(x) : "m"(*(Q_3B8560 *)&a));
         __asm__("lqc2 %0, %1" : "=j"(y) : "m"(*(Q_3B8560 *)&b));
         __asm__("vadd.xyz %0, %1, %2" : "=j"(r) : "j"(x), "j"(y));
-        __asm__("sqc2 %1, %0" : "=m"(o->v10) : "j"(r));
-        o->f42 = o->f24->c - 1;
-        o->f43 = o->f24->c - 1;
-        o->f40 = hi;
-        o->f41 = hi + 1;
-        func_003C2D68(o);
-        o->f62 = 0xFF;
-        o->f61 = 0xFF;
-        o->f32 = 0x1FF;
-        func_003C7FF0(o);
-        o->f42 = o->f24->c - 1;
-        o->f43 = o->f24->c - 1;
-        k = o->fAA;
-        if (k == 10 || k == 0x19C9 || k == 0x1159 || k == 0x57 || k == 0x259 || k == 0x1F6B) {
-            func_003BDCF0((u8 *)o);
+        __asm__("sqc2 %1, %0" : "=m"(moby->v10) : "j"(r));
+        moby->f42 = moby->f24->c - 1;
+        moby->f43 = moby->f24->c - 1;
+        moby->f40 = key;
+        moby->f41 = key + 1;
+        func_003C2D68(moby);
+        moby->f62 = 0xFF;
+        moby->f61 = 0xFF;
+        moby->f32 = 0x1FF;
+        func_003C7FF0(moby);
+        moby->f42 = moby->f24->c - 1;
+        moby->f43 = moby->f24->c - 1;
+        class_id = moby->fAA;
+        if (class_id == 10 || class_id == 0x19C9 || class_id == 0x1159 || class_id == 0x57 || class_id == 0x259 || class_id == 0x1F6B) {
+            func_003BDCF0((u8 *)moby);
         }
     }
 }
@@ -361,31 +364,35 @@ extern s32 D_001D8CDC;
 extern s32 D_0016C5E4[];
 typedef struct { u8 pad0[0x34]; s32 f34; s32 f38; s32 f3C; s16 f40; } S_003B8700;
 extern S_003B8700 D_00225700_003BDFB0[];
+/* Advances the current scene by one frame, starting its sound on the first frame and updating
+   the camera and mobys. Returns 1, and counts the scene as finished, once the frame counter has
+   passed the scene's length; from frame 0x50 it also loads the next set through func_0039AA70
+   every frame. */
 s32 func_003BDFB0(void) {
-    S_003B8700 *p = D_00225700_003BDFB0;
-    s32 temp_3;
-    s32 temp_4;
-    s32 var_17;
+    S_003B8700 *scene = D_00225700_003BDFB0;
+    s32 frame;
+    s32 next_set;
+    s32 finished;
 
-    var_17 = 0;
-        p->f38 = p->f38 + 1;
-        temp_3 = p->f34 + 1;
-        p->f34 = temp_3;
-    if (temp_3 == 1) {
+    finished = 0;
+        scene->f38 = scene->f38 + 1;
+        frame = scene->f34 + 1;
+        scene->f34 = frame;
+    if (frame == 1) {
         func_003BBC00(D_0016C5E4[0]);
     }
-    if (p->f40 >= p->f34) {
-        if (p->f38 >= 0x50) {
-            temp_4 = p->f3C + 1;
-            p->f3C = temp_4;
-            func_0039AA70(temp_4);
+    if (scene->f40 >= scene->f34) {
+        if (scene->f38 >= 0x50) {
+            next_set = scene->f3C + 1;
+            scene->f3C = next_set;
+            func_0039AA70(next_set);
         }
         func_003BDA00();
         func_003BDE10();
     } else {
-        var_17 = 1;
+        finished = 1;
         D_001D8CDC = D_001D8CDC + 1;
     }
-    return var_17;
+    return finished;
 }
 /* localdecomp:end func_003BDFB0 */

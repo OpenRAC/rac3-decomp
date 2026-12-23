@@ -28,102 +28,102 @@ extern f32 func_0038CF38(void *, void *);
  * It also remembers the farthest blocked point (+0x290, distance +0x2A8) as a fallback.
  * @param moby the Ball Bot */
 void func_L40_003ED360(u8 *moby) {
-    u8 *vars = *(u8 **)(moby + 0x68);
-    V_003ED360 a;
-    V_003ED360 b;
-    V_003ED360 c;
-    V_003ED360 d;
-    V_003ED360 e;
-    f32 ang;
-    f32 dir;
-    f32 len;
-    f32 r;
-    f32 dist;
-    u8 *p;
+    u8 *pvars = *(u8 **)(moby + 0x68);
+    V_003ED360 from;
+    V_003ED360 goal;
+    V_003ED360 probe;
+    V_003ED360 to_goal;
+    V_003ED360 to_hit;
+    f32 swing_degrees;
+    f32 heading;
+    f32 reach;
+    f32 swing;
+    f32 hit_distance;
+    u8 *hit_moby;
 
-    *(u128_t *)(vars + 0x260) = *(u128_t *)(vars + 0x270);
-    a = *(V_003ED360 *)(moby + 0x10);
-    b = *(V_003ED360 *)(vars + 0x270);
-    a.z += *(f32 *)(vars + 0x78);
-    b.z += *(f32 *)(vars + 0x78);
-    if (func_0038CF00(&a, &b) < 30.0f && func_003D3CB0(&a, &b, 0x10, moby, 0) == 0) {
+    *(u128_t *)(pvars + 0x260) = *(u128_t *)(pvars + 0x270);
+    from = *(V_003ED360 *)(moby + 0x10);
+    goal = *(V_003ED360 *)(pvars + 0x270);
+    from.z += *(f32 *)(pvars + 0x78);
+    goal.z += *(f32 *)(pvars + 0x78);
+    if (func_0038CF00(&from, &goal) < 30.0f && func_003D3CB0(&from, &goal, 0x10, moby, 0) == 0) {
         return;
     }
-    if (D_L40_0025B980[6] != 0 && D_L40_0025B980[6] == *(u8 **)(vars + 0x230)) {
+    if (D_L40_0025B980[6] != 0 && D_L40_0025B980[6] == *(u8 **)(pvars + 0x230)) {
         return;
     }
 
-    for (ang = 10.0f; ang <= 100.0f; ang += 10.0f) {
-        vec_sub_ab(&d, &b, &a);
-        dir = func_0038D160(d.x, d.y);
-        len = func_0038CED8(&d);
-        if (len < 15.0f) {
-            len = 15.0f;
+    for (swing_degrees = 10.0f; swing_degrees <= 100.0f; swing_degrees += 10.0f) {
+        vec_sub_ab(&to_goal, &goal, &from);
+        heading = func_0038D160(to_goal.x, to_goal.y);
+        reach = func_0038CED8(&to_goal);
+        if (reach < 15.0f) {
+            reach = 15.0f;
         }
 
-        r = ang * 0.017453292f;
-        c.x = func_0038D098(func_0038DAB8(r, dir)) * len;
-        c.y = func_0038D0B0(func_0038DAB8(r, dir)) * len;
-        c.z = 0.0f;
-        vec_add_ab(&c, &a, &c);
-        if (c.x < 0.0f) {
-            c.x = 0.5f;
+        swing = swing_degrees * 0.017453292f;
+        probe.x = func_0038D098(func_0038DAB8(swing, heading)) * reach;
+        probe.y = func_0038D0B0(func_0038DAB8(swing, heading)) * reach;
+        probe.z = 0.0f;
+        vec_add_ab(&probe, &from, &probe);
+        if (probe.x < 0.0f) {
+            probe.x = 0.5f;
         }
-        if (c.y < 0.0f) {
-            c.y = 0.5f;
+        if (probe.y < 0.0f) {
+            probe.y = 0.5f;
         }
-        if (c.z < 0.0f) {
-            c.z = 0.5f;
+        if (probe.z < 0.0f) {
+            probe.z = 0.5f;
         }
-        if (func_0038CF00(&a, &c) < 30.0f && func_003D3CB0(&a, &c, 0x10, moby, 0) == 0) {
-            *(V_003ED360 *)(vars + 0x260) = c;
+        if (func_0038CF00(&from, &probe) < 30.0f && func_003D3CB0(&from, &probe, 0x10, moby, 0) == 0) {
+            *(V_003ED360 *)(pvars + 0x260) = probe;
             return;
         }
-        p = D_L40_0025B980[6];
-        if (p != 0 && p == *(u8 **)(vars + 0x230)) {
-            *(V_003ED360 *)(vars + 0x260) = c;
-        } else if (p != 0 && *(s16 *)(p + 0xAA) == *(s16 *)(moby + 0xAA)) {
-            *(V_003ED360 *)(vars + 0x260) = *(V_003ED360 *)(moby + 0x10);
+        hit_moby = D_L40_0025B980[6];
+        if (hit_moby != 0 && hit_moby == *(u8 **)(pvars + 0x230)) {
+            *(V_003ED360 *)(pvars + 0x260) = probe;
+        } else if (hit_moby != 0 && *(s16 *)(hit_moby + 0xAA) == *(s16 *)(moby + 0xAA)) {
+            *(V_003ED360 *)(pvars + 0x260) = *(V_003ED360 *)(moby + 0x10);
             return;
         }
-        vec_sub_ab(&e, moby + 0x10, &D_L40_0025B9A0);
-        dist = func_0038CED8(&e);
-        if (*(f32 *)(vars + 0x2A8) < dist && ang < 60.0f &&
-            func_0038CF38(&D_L40_0025B9A0, vars + 0x270) < func_0038CF38(vars + 0x290, vars + 0x270)) {
-            *(f32 *)(vars + 0x2A8) = dist;
-            *(V_003ED360 *)(vars + 0x290) = D_L40_0025B9A0;
+        vec_sub_ab(&to_hit, moby + 0x10, &D_L40_0025B9A0);
+        hit_distance = func_0038CED8(&to_hit);
+        if (*(f32 *)(pvars + 0x2A8) < hit_distance && swing_degrees < 60.0f &&
+            func_0038CF38(&D_L40_0025B9A0, pvars + 0x270) < func_0038CF38(pvars + 0x290, pvars + 0x270)) {
+            *(f32 *)(pvars + 0x2A8) = hit_distance;
+            *(V_003ED360 *)(pvars + 0x290) = D_L40_0025B9A0;
         }
 
-        r = -(ang * 0.017453292f);
-        c.x = func_0038D098(func_0038DAB8(r, dir)) * len;
-        c.y = func_0038D0B0(func_0038DAB8(r, dir)) * len;
-        c.z = 0.0f;
-        vec_add_ab(&c, &a, &c);
-        if (c.x < 0.0f) {
-            c.x = 0.5f;
+        swing = -(swing_degrees * 0.017453292f);
+        probe.x = func_0038D098(func_0038DAB8(swing, heading)) * reach;
+        probe.y = func_0038D0B0(func_0038DAB8(swing, heading)) * reach;
+        probe.z = 0.0f;
+        vec_add_ab(&probe, &from, &probe);
+        if (probe.x < 0.0f) {
+            probe.x = 0.5f;
         }
-        if (c.y < 0.0f) {
-            c.y = 0.5f;
+        if (probe.y < 0.0f) {
+            probe.y = 0.5f;
         }
-        if (c.z < 0.0f) {
-            c.z = 0.5f;
+        if (probe.z < 0.0f) {
+            probe.z = 0.5f;
         }
-        if (func_0038CF00(&a, &c) < 30.0f && func_003D3CB0(&a, &c, 0x10, moby, 0) == 0) {
-            *(V_003ED360 *)(vars + 0x260) = c;
+        if (func_0038CF00(&from, &probe) < 30.0f && func_003D3CB0(&from, &probe, 0x10, moby, 0) == 0) {
+            *(V_003ED360 *)(pvars + 0x260) = probe;
             return;
         }
-        p = D_L40_0025B980[6];
-        if (p != 0 && p == *(u8 **)(vars + 0x230)) {
-            *(V_003ED360 *)(vars + 0x260) = c;
-        } else if (p != 0 && *(s16 *)(p + 0xAA) == *(s16 *)(moby + 0xAA)) {
-            *(V_003ED360 *)(vars + 0x260) = *(V_003ED360 *)(moby + 0x10);
+        hit_moby = D_L40_0025B980[6];
+        if (hit_moby != 0 && hit_moby == *(u8 **)(pvars + 0x230)) {
+            *(V_003ED360 *)(pvars + 0x260) = probe;
+        } else if (hit_moby != 0 && *(s16 *)(hit_moby + 0xAA) == *(s16 *)(moby + 0xAA)) {
+            *(V_003ED360 *)(pvars + 0x260) = *(V_003ED360 *)(moby + 0x10);
             return;
         }
-        vec_sub_ab(&e, moby + 0x10, &D_L40_0025B9A0);
-        dist = func_0038CED8(&e);
-        if (*(f32 *)(vars + 0x2A8) < dist && ang < 60.0f) {
-            *(f32 *)(vars + 0x2A8) = dist;
-            *(V_003ED360 *)(vars + 0x290) = D_L40_0025B9A0;
+        vec_sub_ab(&to_hit, moby + 0x10, &D_L40_0025B9A0);
+        hit_distance = func_0038CED8(&to_hit);
+        if (*(f32 *)(pvars + 0x2A8) < hit_distance && swing_degrees < 60.0f) {
+            *(f32 *)(pvars + 0x2A8) = hit_distance;
+            *(V_003ED360 *)(pvars + 0x290) = D_L40_0025B9A0;
         }
     }
 }

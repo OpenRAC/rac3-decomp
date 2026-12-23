@@ -19,18 +19,21 @@ extern void func_L01_00451DF8(Moby *, void *, s32, s32, f32);
 extern f32 func_L01_0040E548(void *, void *);
 extern void func_L01_004472C0(Moby *);
 
-void func_L14_0035F7B8(Moby *m) {
-    char *v = m->vars;
+/* Housekeeping each frame: ticks two timers and the moby's age counter, drives the joint layer,
+   and if the byte at 0x31 is set and the moby is within 32 units of the point at D_L14_001E2140,
+   probes the ground and sets the byte at 0x6F to 30. */
+void func_L14_0035F7B8(Moby *moby) {
+    char *pvars = moby->vars;
 
-    func_0038CAD0(v + 724);
-    func_0038CAD0(v + 728);
-    if (m->timer < 0xFFFF) {
-        m->timer++;
+    func_0038CAD0(pvars + 724);
+    func_0038CAD0(pvars + 728);
+    if (moby->timer < 0xFFFF) {
+        moby->timer++;
     }
-    func_L01_00451DF8(m, v + 576, 1, 1, 2.5f);
-    if (m->unk31 != 0 && func_L01_0040E548(D_L14_001E2140, m->pos) < 1024.0f) {
-        func_L01_004472C0(m);
-        m->state = 30;
+    func_L01_00451DF8(moby, pvars + 576, 1, 1, 2.5f);
+    if (moby->unk31 != 0 && func_L01_0040E548(D_L14_001E2140, moby->pos) < 1024.0f) {
+        func_L01_004472C0(moby);
+        moby->state = 30;
     }
 }
 /* localdecomp:end func_L14_0035F7B8 */

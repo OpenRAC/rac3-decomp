@@ -6,23 +6,26 @@ typedef void (*Fn_33CA98)(u8 *);
 extern void func_L01_004AA7E8(u8 *, s32);
 extern void func_L01_00303658(u8 *);
 
-void func_L01_0033D0E8(u8 *p) {
-    u8 *q;
-    u8 *m;
+/* Takes a moby out of play without removing it: clears its collision, changes its mode flags,
+   stops its sounds and sets state 6. The moby linked at vars+0x12C is unlinked, and torn down
+   first if it is class 806. */
+void func_L01_0033D0E8(u8 *moby) {
+    u8 *vars;
+    u8 *linked;
 
-    *(s32 *)(p + 152) = 0;
-    q = *(u8 **)(p + 104);
-    *(u16 *)(p + 52) = (*(u16 *)(p + 52) | 0x41) & ~0x1000;
-    func_L01_004AA7E8(p, 1);
-    p[32] = 6;
-    q[248] = 1;
-    q[249] = 255;
-    m = *(u8 **)(q + 300);
-    if (m != 0) {
-        if (*(s16 *)(m + 170) == 806) {
-            func_L01_00303658(m);
+    *(s32 *)(moby + 152) = 0;
+    vars = *(u8 **)(moby + 104);
+    *(u16 *)(moby + 52) = (*(u16 *)(moby + 52) | 0x41) & ~0x1000;
+    func_L01_004AA7E8(moby, 1);
+    moby[32] = 6;
+    vars[248] = 1;
+    vars[249] = 255;
+    linked = *(u8 **)(vars + 300);
+    if (linked != 0) {
+        if (*(s16 *)(linked + 170) == 806) {
+            func_L01_00303658(linked);
         }
-        *(u8 **)(q + 300) = 0;
+        *(u8 **)(vars + 300) = 0;
     }
 }
 /* localdecomp:end func_L01_0033D0E8 */
@@ -30,8 +33,9 @@ void func_L01_0033D0E8(u8 *p) {
 LINKER_REMNANT("asm/levels", func_L01_0033D170);
 
 /* localdecomp:start func_L01_0033D178 */
-s32 func_L01_0033D178(u8 *obj) {
-    return (u32)(obj[32] - 6) < 2;
+/* Returns 1 if the moby is in state 6 or 7. */
+s32 func_L01_0033D178(u8 *moby) {
+    return (u32)(moby[32] - 6) < 2;
 }
 /* localdecomp:end func_L01_0033D178 */
 
@@ -41,45 +45,49 @@ extern Fn_33CA98 *func_L01_0043B548(s32, s32);
 extern void func_L01_00303658(u8 *);
 extern void func_003C2880(u8 *);
 
-void func_L01_0033D188(u8 *m, s32 flag) {
-    u8 *v = *(u8 **)(m + 104);
-    Fn_33CA98 *t;
-    u8 *o;
+/* Removes a crate, or, if vars+0xB0 is nonzero, resets it through its class functions so it can
+   be used again. With flag clear the linked class-806 moby is torn down too; with flag set the
+   second class function also runs unless vars+0xB0 is -2. */
+void func_L01_0033D188(u8 *moby, s32 flag) {
+    u8 *vars = *(u8 **)(moby + 104);
+    Fn_33CA98 *class_funcs;
+    u8 *linked;
 
-    if (*(s32 *)(v + 176) != 0) {
-        t = func_L01_0043B548(6625, 108);
-        o = *(u8 **)(v + 300);
-        if (o != 0) {
+    if (*(s32 *)(vars + 176) != 0) {
+        class_funcs = func_L01_0043B548(6625, 108);
+        linked = *(u8 **)(vars + 300);
+        if (linked != 0) {
             if (flag == 0) {
-                if (*(s16 *)(o + 170) == 806) {
-                    func_L01_00303658(o);
+                if (*(s16 *)(linked + 170) == 806) {
+                    func_L01_00303658(linked);
                 }
-            } else if (*(s32 *)(v + 176) == -2) {
-                *(u8 **)(o + 184) = o;
+            } else if (*(s32 *)(vars + 176) == -2) {
+                *(u8 **)(linked + 184) = linked;
             }
         }
-        *(u8 **)(v + 300) = 0;
-        *(f32 *)(v + 224) = 1.0f;
-        *(s32 *)(v + 208) = 0;
-        *(s32 *)(v + 212) = 0;
-        *(s32 *)(v + 220) = 0;
-        *(s32 *)(v + 228) = 0;
-        v[249] = 0;
-        v[250] = 0;
-        *(s32 *)(v + 288) = 0;
-        *(s32 *)(v + 292) = 0;
-        *(s32 *)(v + 304) = 0;
-        t[0](m);
-        if (flag != 0 && *(s32 *)(v + 176) != -2) {
-            t[1](m);
+        *(u8 **)(vars + 300) = 0;
+        *(f32 *)(vars + 224) = 1.0f;
+        *(s32 *)(vars + 208) = 0;
+        *(s32 *)(vars + 212) = 0;
+        *(s32 *)(vars + 220) = 0;
+        *(s32 *)(vars + 228) = 0;
+        vars[249] = 0;
+        vars[250] = 0;
+        *(s32 *)(vars + 288) = 0;
+        *(s32 *)(vars + 292) = 0;
+        *(s32 *)(vars + 304) = 0;
+        class_funcs[0](moby);
+        if (flag != 0 && *(s32 *)(vars + 176) != -2) {
+            class_funcs[1](moby);
         }
     } else {
-        func_003C2880(m);
+        func_003C2880(moby);
     }
 }
 /* localdecomp:end func_L01_0033D188 */
 
 /* localdecomp:start func_L01_0033D290 */
+/* Does nothing. */
 void func_L01_0033D290(void) {
 
 }
@@ -91,7 +99,8 @@ extern void func_L01_0033D298(void *p);
 extern void func_L01_0033D298(void *);
 
  
-void func_L01_0033D298(void *p) {
-    ((void (*)(void *, s32))func_L01_0033D188_0033D298)(p, 0);
+/* Calls the crate removal func_L01_0033D188 with its flag clear. */
+void func_L01_0033D298(void *moby) {
+    ((void (*)(void *, s32))func_L01_0033D188_0033D298)(moby, 0);
 }
 /* localdecomp:end func_L01_0033D298 */

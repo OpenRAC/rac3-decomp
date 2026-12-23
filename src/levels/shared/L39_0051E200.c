@@ -3,7 +3,8 @@
 /* localdecomp:start func_L39_0051E200 */
 extern s32 D_L39_0024D48C[];
 
-/* from rac4-decomp's func_004F4E58 */
+/* Clears the 16 slots of the live morph creature list (D_L39_0024D450). Carried over from
+   rac4-decomp's func_004F4E58. */
 void func_L39_0051E200(void) {
     s32 i;
     s32 *p;
@@ -20,6 +21,7 @@ void func_L39_0051E200(void) {
 /* localdecomp:start func_L39_0051E230 */
 extern s32 D_L39_0024D450[];
 
+/* Returns 1 if all 16 slots of the live morph creature list are taken, else 0. */
 s32 func_L39_0051E230(void) {
     s32 i;
     for (i = 0; i < 16; i++) {
@@ -35,19 +37,20 @@ s32 func_L39_0051E230(void) {
 extern s32 D_L39_0024D490[];
 extern s32 D_L39_0024D450[];
 extern s32 D_L39_0024D490_b;
-void func_L39_0051E268(s32 a0) {
-    s32 n = D_L39_0024D490[0];
+/* Removes moby a0 from the live morph creature list and stores the new count. */
+void func_L39_0051E268(s32 moby) {
+    s32 count = D_L39_0024D490[0];
     s32 i = 0;
-    s32 *p = D_L39_0024D450;
+    s32 *slot = D_L39_0024D450;
     do {
-        if (*p == a0) {
-            *p = 0;
-            n--;
+        if (*slot == moby) {
+            *slot = 0;
+            count--;
             break;
         }
         i++;
-        p++;
+        slot++;
     } while (i < 16);
-    D_L39_0024D490_b = n;
+    D_L39_0024D490_b = count;
 }
 /* localdecomp:end func_L39_0051E268 */

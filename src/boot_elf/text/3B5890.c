@@ -63,25 +63,28 @@ extern void func_003B5F78(s32, s32);
 extern void func_11B2E8();
 extern s32 *func_003B9F88(s32);
 extern void func_003B63D0(void);
-void func_003B5890(s32 a0) {
+/* Update callback of the options screen, a state machine on D_001D89E4: 0 browses the list, 1 to
+   4 ask for, apply and confirm a progressive scan change (undone if refused or the countdown
+   ends), and 5 moves the picture on screen with the pad. */
+void func_003B5890(s32 screen) {
     switch (D_001D89E4) {
     case 1:
         if (func_003B9B68() != 0) break;
         switch (func_003B9A88()) {
         case 1: {
-            u8 *buf; char *fmt;
+            u8 *message; char *format;
             s32 x, y, z;
             D_001D89EC = D_001D89B0;
             D_001D89E8 = D_001D89B4;
-            buf = D_0037F690;
-            fmt = D_001D89F0;
+            message = D_0037F690;
+            format = D_001D89F0;
             x = func_003823D0(0x511);
             y = func_003823D0(0x512);
             z = func_003823D0(0x513);
-            func_11B2E8(buf, fmt, x, y, D_001D89EC, z);
+            func_11B2E8(message, format, x, y, D_001D89EC, z);
             {
-                s32 w = func_003823D0(0x8E3);
-                func_003B9AB8(0, w, func_003823D0(0x8DF), buf, 0);
+                s32 title = func_003823D0(0x8E3);
+                func_003B9AB8(0, title, func_003823D0(0x8DF), message, 0);
             }
             func_003B9A90(0x20, 0x10);
             D_001D89E4 = 2;
@@ -98,14 +101,14 @@ void func_003B5890(s32 a0) {
         D_001D89E4 = 3;
         break;
     case 3: {
-        u8 *buf; char *fmt;
+        u8 *message; char *format;
         s32 x, y, z;
-        buf = D_0037F690;
-        fmt = D_001D89F0;
+        message = D_0037F690;
+        format = D_001D89F0;
         x = func_003823D0(0x511);
         y = func_003823D0(0x512);
         z = func_003823D0(0x513);
-        func_11B2E8(buf, fmt, x, y, D_001D89EC, z);
+        func_11B2E8(message, format, x, y, D_001D89EC, z);
         if (func_003B9B68() == 0) {
             switch (func_003B9A88()) {
             case 1:
@@ -131,32 +134,34 @@ void func_003B5890(s32 a0) {
         D_001D89E4 = 0;
         break;
     case 5: {
-        u32 bits;
+        u32 held;
         if (func_003B9B68() == 0) {
             D_001D89E4 = 0;
             break;
         }
-        bits = D_001D52FC_g_003B5890->f1C0;
-        if (bits & 0xF000) {
+        held = D_001D52FC_g_003B5890->f1C0;
+        /* Any direction on the pad; the picture moves two units sideways or one up or down every
+           third frame. */
+        if (held & 0xF000) {
             s32 dx, dy;
-            u32 q;
+            u32 held_again;
             if (++D_001D89FC < 3) break;
             D_001D89FC = 0;
-            if (bits & 0x8000) dx = -2;
-            else dx = (bits & 0x2000) ? 2 : 0;
-            q = D_001D52FC_003B5890->f1C0;
-            if (q & 0x1000) dy = -1;
-            else if (q & 0x4000) dy = 1;
+            if (held & 0x8000) dx = -2;
+            else dx = (held & 0x2000) ? 2 : 0;
+            held_again = D_001D52FC_003B5890->f1C0;
+            if (held_again & 0x1000) dy = -1;
+            else if (held_again & 0x4000) dy = 1;
             else dy = 0;
             func_003917E8(dx, dy, 1);
         }
         break;
     }
     case 0: {
-        s32 b = D_001D52FC_003B5890->f1C4;
-        func_003BA8B0(func_003B9F88(0), b);
+        s32 pressed = D_001D52FC_003B5890->f1C4;
+        func_003BA8B0(func_003B9F88(0), pressed);
         func_003B6090();
-        func_003B5F78(a0, b);
+        func_003B5F78(screen, pressed);
         func_003B63D0();
         break;
     }
@@ -169,6 +174,8 @@ extern s32 func_003E8960();
 extern void func_003B5F48(void);
 extern s32 func_003A2B50(s32);
 extern void func_003B9C48(void);
+/* Exit callback of the options screen: releases GUI slots 16, 17 and 20, shuts the preview
+   player down, waits for pending disc work and dismisses any popup. */
 void func_003B5B80(void) {
     func_003E8960(0x10);
     func_003E8960(0x11);
@@ -180,6 +187,7 @@ void func_003B5B80(void) {
 /* localdecomp:end func_003B5B80 */
 
 /* localdecomp:start func_003B5BC8 */
+/* First draw callback of the options screen; only calls func_00381C48, which is empty. */
 void func_003B5BC8(void) {
     func_00381C48();
 }
@@ -189,6 +197,7 @@ void func_003B5BC8(void) {
 extern s32 func_00381C50(void);
 extern void func_003B9C58();
  
+/* Second draw callback of the options screen: draws the popup, if one is open. */
 void func_003B5BE8(void) {
     func_00381C50();
     func_003B9C58();

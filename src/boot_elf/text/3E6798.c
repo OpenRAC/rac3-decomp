@@ -43,18 +43,21 @@ static __inline__ G_3E0E90 *inst_003E6798(void) {
     else q = func_003E6FC0(p);
     return q;
 }
-s32 func_003E6798(s32 a, s32 i) {
-    u8 *s = func_003E5D80(a);
-    HT_3E0E90 *t = (HT_3E0E90 *)(s + 0x1C4);
-    O_3E0E90 *o = ht_val_003E6798(t, i);
-    M_3E0E90 *m;
-    if (o == 0) return 0;
-    if (o->f0 == 0) {
-        u32 k = ht_key_003E6798((HT_3E0E90 *)(s + 0x1C4), i);
-        func_003E6BB0((HT_3E0E90 *)(s + 0x1C4), k);
-        o->vt->fn(o, 2);
-        m = (M_3E0E90 *)func_003E7078(inst_003E6798(), 1);
-        m->vt->fn(m, o);
+/* Sweep step for one element table bucket of a context: if the element in the bucket has no
+   references left, removes it from the table, destroys it and returns its memory to GUI heap 1.
+   Returns 1 when it freed one. */
+s32 func_003E6798(s32 context_index, s32 bucket) {
+    u8 *context = func_003E5D80(context_index);
+    HT_3E0E90 *table = (HT_3E0E90 *)(context + 0x1C4);
+    O_3E0E90 *element = ht_val_003E6798(table, bucket);
+    M_3E0E90 *heap;
+    if (element == 0) return 0;
+    if (element->f0 == 0) {
+        u32 id = ht_key_003E6798((HT_3E0E90 *)(context + 0x1C4), bucket);
+        func_003E6BB0((HT_3E0E90 *)(context + 0x1C4), id);
+        element->vt->fn(element, 2);
+        heap = (M_3E0E90 *)func_003E7078(inst_003E6798(), 1);
+        heap->vt->fn(heap, element);
         return 1;
     }
     return 0;

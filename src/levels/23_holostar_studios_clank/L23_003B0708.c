@@ -27,56 +27,59 @@ extern long func_00389598(s32);
 extern void func_003D2DA0(void *, void *, s32);
 
 /* localdecomp:start func_L23_003B0708 */
-void func_L23_003B0708(void *a0, void *a1, s32 count, s32 idx, s32 a4, s32 color, s32 alpha1, s32 alpha2, s32 a8) {
-    S_3B0708 s;
+/* Draws a ribbon trail as count - 1 quads between two ring buffers of edge points, starting at
+   entry idx and going backwards, with each edge's alpha fading linearly to 0. a8 is the effect
+   texture; a4 is not used. */
+void func_L23_003B0708(void *first_edge, void *second_edge, s32 point_count, s32 head, s32 unused, s32 rgb, s32 first_alpha, s32 second_alpha, s32 texture) {
+    S_3B0708 quad;
     s32 i;
     s32 last;
     s32 x;
     s32 y;
-    s32 m = 0xFFFFFF;
+    s32 rgb_mask = 0xFFFFFF;
 
-    last = count - 1;
+    last = point_count - 1;
     i = 1;
-    s.x78 = func_00389598(a8);
-    s.x50 = 0;
-    s.x54 = 0;
-    s.x58 = 0;
-    s.x5C = 1.0f;
-    s.x60 = 1.0f;
-    s.x64 = 0;
-    s.x68 = 1.0f;
-    s.x80 = 0xFF9000000260L;
-    s.x70 = 4;
-    s.x88 = 0x8000000048L;
-    s.x6C = 1.0f;
-    color &= m;
-    x = color | (alpha2 << 24);
-    y = color | (alpha1 << 24);
-    s.c48 = x;
-    s.c4C = y;
-    s.v[2] = ((V4 *)a1)[idx];
-    s.v[3] = ((V4 *)a0)[idx];
+    quad.x78 = func_00389598(texture);
+    quad.x50 = 0;
+    quad.x54 = 0;
+    quad.x58 = 0;
+    quad.x5C = 1.0f;
+    quad.x60 = 1.0f;
+    quad.x64 = 0;
+    quad.x68 = 1.0f;
+    quad.x80 = 0xFF9000000260L;
+    quad.x70 = 4;
+    quad.x88 = 0x8000000048L;
+    quad.x6C = 1.0f;
+    rgb &= rgb_mask;
+    x = rgb | (second_alpha << 24);
+    y = rgb | (first_alpha << 24);
+    quad.c48 = x;
+    quad.c4C = y;
+    quad.v[2] = ((V4 *)second_edge)[head];
+    quad.v[3] = ((V4 *)first_edge)[head];
     if (i <= last) {
-        idx--;
+        head--;
         do {
-            if (idx < 0) {
-                idx = D_L23_001DE274 - 1;
+            if (head < 0) {
+                head = D_L23_001DE274 - 1;
             }
-            y = alpha1 * (last - i) / last;
-            x = alpha2 * (last - i) / last;
+            y = first_alpha * (last - i) / last;
+            x = second_alpha * (last - i) / last;
             if (i & 1) {
-                s.c40 = color | (x << 24);
-                s.c44 = color | (y << 24);
-                s.v[0] = ((V4 *)a1)[idx];
-                s.v[1] = ((V4 *)a0)[idx];
+                quad.c40 = rgb | (x << 24);
+                quad.c44 = rgb | (y << 24);
+                quad.v[0] = ((V4 *)second_edge)[head];
+                quad.v[1] = ((V4 *)first_edge)[head];
             } else {
-                s.c48 = color | (x << 24);
-                s.c4C = color | (y << 24);
-                s.v[2] = ((V4 *)a1)[idx];
-                s.v[3] = ((V4 *)a0)[idx];
+                quad.c48 = rgb | (x << 24);
+                quad.c4C = rgb | (y << 24);
+                quad.v[2] = ((V4 *)second_edge)[head];
+                quad.v[3] = ((V4 *)first_edge)[head];
             }
-            func_003D2DA0(&s, 0, 1);
-            idx--;
+            func_003D2DA0(&quad, 0, 1);
+            head--;
             i++;
         } while (i <= last);
     }

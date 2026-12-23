@@ -20,53 +20,56 @@ extern s32 func_003F2738();
 extern void func_003EE0A8(void *, f32 *);
 
 /* localdecomp:start func_003F2118 */
-/* from frontbin's twin (already C) */
-void func_003F2118(u8 *p, f32 *a) {
-    *(f32 *)(p + 0x10) = a[0] + (a[2] - a[0]) * 0.5f;
-    *(f32 *)(p + 0x14) = a[1] + (a[3] - a[1]) * 0.5f;
+/* Moves the element to the center of rect (left, top, right, bottom). */
+void func_003F2118(u8 *element, f32 *rect) {
+    *(f32 *)(element + 0x10) = rect[0] + (rect[2] - rect[0]) * 0.5f;
+    *(f32 *)(element + 0x14) = rect[1] + (rect[3] - rect[1]) * 0.5f;
 }
 /* localdecomp:end func_003F2118 */
 
 /* localdecomp:start func_003F2158 */
 typedef struct {
-    void *vt0; void *vt4; s32 (**vt)(); u8 pad0[0x4]; f32 f10, f14, f18, f1C; u8 pad20[0x18]; s32 f38; f32 f3C; s32 f40; s32 f44;
+    void *vt0; void *vt4; s32 (**vt)(); u8 pad0[0x4]; f32 x, y, scale_x, scale_y; u8 pad20[0x18]; s32 color; f32 frame; s32 model_id; s32 model_set;
 } O_3EC7D8;
 extern f32 D_001D9688[], D_001D968C[], D_001D9690_003F2158[], D_001D9694_003F2158[], D_001D9698_003F2158[], D_001D969C_003F2158[];
 extern s32 func_003EDEB0();
 extern void func_003EE0A8();
 extern s32 func_003AC190();
 extern void func_003AA6D8(void *, s32, f32, f32, f32, f32, f32);
-void func_003F2158(O_3EC7D8 *o, s32 a) {
-    f32 b[4];
-    s32 p;
+/* Draws a model element: looks up its model by id in its model set and draws it with its color,
+   scale and animation frame. With flag 0x100 it is placed at its own position, otherwise at the
+   center of its bounds in the parent rectangle. */
+void func_003F2158(O_3EC7D8 *element, s32 parent) {
+    f32 bounds[4];
+    s32 model;
     f32 x, y;
-    if (o->f44 == 0) return;
-    o->vt[8](o, a, b, 1);
-    if (func_003EDEB0(o, 0x100) != 0) {
+    if (element->model_set == 0) return;
+    element->vt[8](element, parent, bounds, 1);
+    if (func_003EDEB0(element, 0x100) != 0) {
         f32 x, y;
-        f32 c;
-        f32 d;
-        f32 e;
-        s32 fl;
-        s32 k = o->f40;
-        p = func_003AC190(o->f44, k);
-        x = o->f10; y = o->f14; fl = o->f38; c = o->f18; d = o->f1C; e = o->f3C;
-        if (p == 0) return;
-        func_003AA6D8((void *)p, fl, (x + D_001D9690_003F2158[0]) * D_001D9698_003F2158[0], (y + D_001D9694_003F2158[0]) * D_001D969C_003F2158[0], c * D_001D9688[0], d * D_001D968C[0], e);
+        f32 scale_x;
+        f32 scale_y;
+        f32 frame;
+        s32 color;
+        s32 model_id = element->model_id;
+        model = func_003AC190(element->model_set, model_id);
+        x = element->x; y = element->y; color = element->color; scale_x = element->scale_x; scale_y = element->scale_y; frame = element->frame;
+        if (model == 0) return;
+        func_003AA6D8((void *)model, color, (x + D_001D9690_003F2158[0]) * D_001D9698_003F2158[0], (y + D_001D9694_003F2158[0]) * D_001D969C_003F2158[0], scale_x * D_001D9688[0], scale_y * D_001D968C[0], frame);
     } else {
-        s32 k;
-        f32 c;
-        f32 d;
-        f32 e;
-        s32 fl;
-        func_003EE0A8(o, b);
-        x = b[0] + (b[2] - b[0]) * 0.5f;
-        y = b[1] + (b[3] - b[1]) * 0.5f;
-        k = o->f40;
-        p = func_003AC190(o->f44, k);
-        fl = o->f38; c = o->f18; d = o->f1C; e = o->f3C;
-        if (p == 0) return;
-        func_003AA6D8((void *)p, fl, (x + D_001D9690_003F2158[0]) * D_001D9698_003F2158[0], (y + D_001D9694_003F2158[0]) * D_001D969C_003F2158[0], c * D_001D9688[0], d * D_001D968C[0], e);
+        s32 model_id;
+        f32 scale_x;
+        f32 scale_y;
+        f32 frame;
+        s32 color;
+        func_003EE0A8(element, bounds);
+        x = bounds[0] + (bounds[2] - bounds[0]) * 0.5f;
+        y = bounds[1] + (bounds[3] - bounds[1]) * 0.5f;
+        model_id = element->model_id;
+        model = func_003AC190(element->model_set, model_id);
+        color = element->color; scale_x = element->scale_x; scale_y = element->scale_y; frame = element->frame;
+        if (model == 0) return;
+        func_003AA6D8((void *)model, color, (x + D_001D9690_003F2158[0]) * D_001D9698_003F2158[0], (y + D_001D9694_003F2158[0]) * D_001D969C_003F2158[0], scale_x * D_001D9688[0], scale_y * D_001D968C[0], frame);
     }
 }
 /* localdecomp:end func_003F2158 */
@@ -74,74 +77,78 @@ void func_003F2158(O_3EC7D8 *o, s32 a) {
 typedef struct { u8 p0[0x10]; f32 f10; f32 f14; f32 f18; f32 f1C; u8 p1[0x1C]; f32 f3C; s32 f40; u8 *f44; } O_3EC960;
 extern s32 func_003AC190(u8 *, s32);
 /* localdecomp:start func_003F22E0 */
-typedef struct { u8 p0[0x10]; f32 f10; f32 f14; f32 f18; f32 f1C; u8 p1[0x1C]; f32 f3C; s32 f40; u8 *f44; } O_003F22E0;
+typedef struct { u8 p0[0x10]; f32 x; f32 y; f32 scale_x; f32 scale_y; u8 p1[0x1C]; f32 frame; s32 model_id; u8 *model_set; } O_003F22E0;
 extern s32 func_003AC190(u8 *, s32);
 extern f32 D_001D9698_003F2158[], D_001D969C_003F2158[];
 extern s32 func_003EDEB0(void *, s32);
 extern void func_003EDEF8();
 extern void func_003AA380(f32, f32, f32, s32, f32 *, f32 *);
-void func_003F22E0(O_003F22E0 *a, f32 *b, f32 *out) {
+/* Computes a model element's rectangle inside the parent rectangle from the model's drawn size,
+   anchored according to the alignment bits. With flag 0x100 the result is the whole screen (0,
+   0, 1, 1). */
+void func_003F22E0(O_003F22E0 *element, f32 *parent, f32 *bounds) {
     struct { s32 st[2]; f32 w[2]; } v;
-    f32 one, cx, cy, sx, sy, dx, dy;
-    f32 w0, w1;
-    s32 r;
+    f32 one, x, y, x_divisor, y_divisor, x_anchor, y_anchor;
+    f32 width, height;
+    s32 model;
     v.st[0] = 0;
     v.st[1] = 0;
-    func_003EDEF8(a, &v.st[0], &v.st[1]);
+    func_003EDEF8(element, &v.st[0], &v.st[1]);
     one = 1.0f;
-    cx = a->f10;
-    cy = a->f14;
-    cx = (b[2] - b[0]) * cx + b[0];
-    cy = (b[3] - b[1]) * cy + b[1];
-    sy = 2.0f;
-    sx = sy;
-    dy = 0.0f;
-    dx = dy;
+    x = element->x;
+    y = element->y;
+    x = (parent[2] - parent[0]) * x + parent[0];
+    y = (parent[3] - parent[1]) * y + parent[1];
+    y_divisor = 2.0f;
+    x_divisor = y_divisor;
+    y_anchor = 0.0f;
+    x_anchor = y_anchor;
     v.w[0] = one;
     v.w[1] = one;
-    if (func_003EDEB0(a, 0x100)) {
-        out[0] = dy;
-        out[3] = one;
-        out[2] = one;
-        out[1] = dy;
+    if (func_003EDEB0(element, 0x100)) {
+        bounds[0] = y_anchor;
+        bounds[3] = one;
+        bounds[2] = one;
+        bounds[1] = y_anchor;
         return;
     }
     if (v.st[0] != 3) {
         if (v.st[0] == 1) {
-            sx = 2.0f;
-            dx = 1.0f;
+            x_divisor = 2.0f;
+            x_anchor = 1.0f;
         } else {
-            sx = 2.0f;
-            dx = -1.0f;
+            x_divisor = 2.0f;
+            x_anchor = -1.0f;
         }
     }
     if (v.st[1] != 3) {
         if (v.st[1] == 2) {
-            sy = 2.0f;
-            dy = -1.0f;
+            y_divisor = 2.0f;
+            y_anchor = -1.0f;
         } else {
-            sy = 2.0f;
-            dy = 1.0f;
+            y_divisor = 2.0f;
+            y_anchor = 1.0f;
         }
     }
-    r = func_003AC190(a->f44, a->f40);
-    func_003AA380(a->f18, a->f1C, a->f3C, r, &v.w[0], &v.w[1]);
-    w0 = v.w[0] / D_001D9698_003F2158[0];
-    w1 = v.w[1] / D_001D969C_003F2158[0];
-    v.w[0] = w0;
-    v.w[1] = w1;
-    out[0] = cx - w0 / sx + dx * w0 / sx;
-    out[1] = cy - w1 / sy + dy * w1 / sy;
-    out[2] = out[0] + w0;
-    out[3] = out[1] + w1;
+    model = func_003AC190(element->model_set, element->model_id);
+    func_003AA380(element->scale_x, element->scale_y, element->frame, model, &v.w[0], &v.w[1]);
+    width = v.w[0] / D_001D9698_003F2158[0];
+    height = v.w[1] / D_001D969C_003F2158[0];
+    v.w[0] = width;
+    v.w[1] = height;
+    bounds[0] = x - width / x_divisor + x_anchor * width / x_divisor;
+    bounds[1] = y - height / y_divisor + y_anchor * height / y_divisor;
+    bounds[2] = bounds[0] + width;
+    bounds[3] = bounds[1] + height;
 }
 /* localdecomp:end func_003F22E0 */
 
 /* localdecomp:start func_003F2500 */
-s32 func_003F2500(void *p, s32 a) {
-    void (*fn)(s32) = *(void (**)(s32))((u8 *)p + 0x34);
-    if (fn != 0) {
-        fn(a);
+/* Calls the function stored at +0x34 of the element, if there is one, with arg. Returns 0. */
+s32 func_003F2500(void *element, s32 arg) {
+    void (*callback_fn)(s32) = *(void (**)(s32))((u8 *)element + 0x34);
+    if (callback_fn != 0) {
+        callback_fn(arg);
     }
     return 0;
 }
@@ -150,23 +157,28 @@ s32 func_003F2500(void *p, s32 a) {
 /* localdecomp:start func_003F2530 */
 extern char D_001D9670[];
 extern s32 func_003F2738();
-void func_003F2530(u8 *p, s32 f) { *(u8 **)(p + 8) = D_001D9670; if (f & 1) func_003F2738(p); }
+/* Destructor of the model element: restores the base element's virtual table and frees the
+   object when bit 0 of flags is set. */
+void func_003F2530(u8 *element, s32 flags) { *(u8 **)(element + 8) = D_001D9670; if (flags & 1) func_003F2738(element); }
 /* localdecomp:end func_003F2530 */
 
 LINKER_REMNANT("asm/boot_elf/remnants", func_003F2560);
 
 /* localdecomp:start func_003F25A0 */
-void func_003F25A0(s32 *p, s32 a, s32 b, s32 c) {
-    p[1] = b;
-    p[2] = c;
-    p[3] = a;
-    p[6] = 0;
-    p[4] = 0;
-    p[5] = 0;
+/* Sets up a fixed-size block pool over the buffer: stores the block size, buffer and buffer
+   size, and empties the free list and counters. */
+void func_003F25A0(s32 *pool, s32 block_size, s32 buffer, s32 buffer_size) {
+    pool[1] = buffer;
+    pool[2] = buffer_size;
+    pool[3] = block_size;
+    pool[6] = 0;
+    pool[4] = 0;
+    pool[5] = 0;
 }
 /* localdecomp:end func_003F25A0 */
 
 /* localdecomp:start func_003F25C0 */
 extern u8 D_001D9840[];
-void **func_003F25C0(void **p) { p[1] = 0; p[0] = D_001D9840; p[2] = 0; p[3] = 0; p[6] = 0; p[4] = 0; p[5] = 0; return p; }
+/* Constructs an empty block pool: sets its virtual table and zeroes all its fields. Returns it. */
+void **func_003F25C0(void **pool) { pool[1] = 0; pool[0] = D_001D9840; pool[2] = 0; pool[3] = 0; pool[6] = 0; pool[4] = 0; pool[5] = 0; return pool; }
 /* localdecomp:end func_003F25C0 */

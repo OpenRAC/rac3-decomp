@@ -28,19 +28,19 @@ extern u8 D_L30_001DCF01;
 extern f32 D_L30_001DCF04;
 typedef struct {
     u8 p0[3];
-    u8 b3;
+    u8 blend;
     s32 color;
-    u8 b8;
+    u8 rotation;
     u8 p9;
-    s16 hA;
-    f32 fC;
+    s16 frames_left;
+    f32 size;
     vu0_v4 pos;
 } M_00343E10;
 typedef struct {
     u8 *owner;
     s32 f4;
-    s16 h8;
-    u16 hA;
+    s16 life;
+    u16 flags;
     s16 hC;
     s16 hE;
     f32 f10;
@@ -53,67 +53,70 @@ extern f32 func_0038DB48(f32);
 extern f32 func_0038D098(f32);
 extern f32 func_0038D0B0(f32);
 extern f32 func_003C4088(f32, f32, f32);
-void func_L30_00343E10(M_00343E10 *m, P_00343E10 *p) {
-    u8 *o;
-    u8 *v;
-    s32 n;
-    vu0_v4 pos;
-    vu0_v4 d;
-    f32 w;
-    f32 h;
-    f32 rad;
-    f32 k;
-    f32 c;
+/* Update for the platform's swirl particles: each sits at a random angle and radius around the
+   platform's center, turns as it ages, and fades in until pvars fraction f14 of its life and
+   then out. The radius follows the platform's size while it appears or disappears. */
+void func_L30_00343E10(M_00343E10 *particle, P_00343E10 *params) {
+    u8 *owner;
+    u8 *pvars;
+    s32 system;
+    vu0_v4 offset;
+    vu0_v4 position_offset;
+    f32 half_width;
+    f32 half_height;
+    f32 spread;
+    f32 age_fraction;
+    f32 fade_curve;
     f32 ang;
     f32 r;
     f32 a;
-    f32 al;
+    f32 alpha;
     f32 sq;
 
-    if (p == 0) return;
-    o = p->owner;
-    n = p->f4;
-    v = *(u8 **)(o + 0x68);
-    if (o == 0) return;
-    if (n == 0) return;
-    func_L30_00343AC8(o, (s32)&pos, &w, &h);
-    if (o[0x20] == 1) {
-        sq = sqrt_asm(w * w + h * h);
-        rad = D_L30_001DCE90 * *(f32 *)(v + 0x160) * sq + sq;
-    } else if (o[0x20] == 2) {
-        rad = sqrt_asm(w * w + h * h) * (D_L30_001DCE90 * (1.0f - *(f32 *)(v + 0x160)) + 1.0f);
+    if (params == 0) return;
+    owner = params->owner;
+    system = params->f4;
+    pvars = *(u8 **)(owner + 0x68);
+    if (owner == 0) return;
+    if (system == 0) return;
+    func_L30_00343AC8(owner, (s32)&offset, &half_width, &half_height);
+    if (owner[0x20] == 1) {
+        sq = sqrt_asm(half_width * half_width + half_height * half_height);
+        spread = D_L30_001DCE90 * *(f32 *)(pvars + 0x160) * sq + sq;
+    } else if (owner[0x20] == 2) {
+        spread = sqrt_asm(half_width * half_width + half_height * half_height) * (D_L30_001DCE90 * (1.0f - *(f32 *)(pvars + 0x160)) + 1.0f);
     } else {
-        rad = 0.0f;
+        spread = 0.0f;
     }
-    if (p->hA & 1) {
-        p->f10 = func_003824E0(0.0f, 1.0f);
-        p->f14 = func_003824E0(D_L30_001DCF04, 1.0f);
-        p->f10 = 1.0f - p->f10 * p->f10;
+    if (params->flags & 1) {
+        params->f10 = func_003824E0(0.0f, 1.0f);
+        params->f14 = func_003824E0(D_L30_001DCF04, 1.0f);
+        params->f10 = 1.0f - params->f10 * params->f10;
     }
-    k = func_L03_0034B148(m->hA, p->h8, 0.0f);
-    c = func_0038D0B0(func_0038DB48(k * 3.1415927f));
-    ang = func_0038DB48(func_003C4088((f32)(p->hC & 0xFF) * 3.1415927f * 0.0078125f, (f32)(p->hC & 0xFF) * 3.1415927f * 0.0078125f + D_L30_001DCEE8 * 6.2831855f * p->f10, k));
-    r = p->f10 * rad;
-    d.x = func_0038D098(ang) * r;
-    d.z = func_0038D0B0(ang) * r;
-    d.y = 0.0f;
+    age_fraction = func_L03_0034B148(particle->frames_left, params->life, 0.0f);
+    fade_curve = func_0038D0B0(func_0038DB48(age_fraction * 3.1415927f));
+    ang = func_0038DB48(func_003C4088((f32)(params->hC & 0xFF) * 3.1415927f * 0.0078125f, (f32)(params->hC & 0xFF) * 3.1415927f * 0.0078125f + D_L30_001DCEE8 * 6.2831855f * params->f10, age_fraction));
+    r = params->f10 * spread;
+    position_offset.x = func_0038D098(ang) * r;
+    position_offset.z = func_0038D0B0(ang) * r;
+    position_offset.y = 0.0f;
     __asm__("lqc2 $vf1, %1\n\tlqc2 $vf2, %2\n\tvadd.xyz $vf1, $vf1, $vf2\n\tsqc2 $vf1, %0"
-            : "=m"(m->pos) : "m"(*(vu0_v4 *)(v + 0x130)), "m"(d) : "vf1", "vf2");
-    m->pos.y += D_L30_001DCEFC;
-    if (p->f10 < p->f14) {
-        m->b3 = D_L30_001DCF01;
-        al = c * D_L30_001DCEEC;
-        al = al * func_003C4088(D_L30_001DCEF0, 1.0f, (p->f14 - p->f10) / p->f14);
-        m->color = (s32)al << 24;
+            : "=m"(particle->pos) : "m"(*(vu0_v4 *)(pvars + 0x130)), "m"(position_offset) : "vf1", "vf2");
+    particle->pos.y += D_L30_001DCEFC;
+    if (params->f10 < params->f14) {
+        particle->blend = D_L30_001DCF01;
+        alpha = fade_curve * D_L30_001DCEEC;
+        alpha = alpha * func_003C4088(D_L30_001DCEF0, 1.0f, (params->f14 - params->f10) / params->f14);
+        particle->color = (s32)alpha << 24;
     } else {
-        m->b3 = D_L30_001DCF00;
-        al = c * D_L30_001DCEF4;
-        al = al * func_003C4088(D_L30_001DCEF8, 1.0f, (p->f10 - p->f14) / (1.0f - p->f14));
-        m->color = ((s32)al << 24) | 0x808080;
+        particle->blend = D_L30_001DCF00;
+        alpha = fade_curve * D_L30_001DCEF4;
+        alpha = alpha * func_003C4088(D_L30_001DCEF8, 1.0f, (params->f10 - params->f14) / (1.0f - params->f14));
+        particle->color = ((s32)alpha << 24) | 0x808080;
     }
-    a = (f32)((p->hC & 0xFF00) >> 8);
-    m->b8 = (s32)func_003C4088(a, a + D_L30_001DCEE0 * (f32)((p->hE & 0xFF00) >> 8), k) % 256;
-    m->fC = D_L30_001DCEE4 * sqrt_asm(c);
+    a = (f32)((params->hC & 0xFF00) >> 8);
+    particle->rotation = (s32)func_003C4088(a, a + D_L30_001DCEE0 * (f32)((params->hE & 0xFF00) >> 8), age_fraction) % 256;
+    particle->size = D_L30_001DCEE4 * sqrt_asm(fade_curve);
 }
 /* localdecomp:end func_L30_00343E10 */
 
@@ -133,44 +136,48 @@ extern s32 D_L30_001DCECC;
 extern u8 *D_L30_00283960[];
 extern H_00344188 D_001A4BE0;
 extern void func_L30_00343AC8(u8 *, s32, f32 *, f32 *);
-void func_L30_00344188(f32 a) {
+/* Walks the registered platforms and switches their collision off or back on. With force_solid
+   non-zero (or in hero states 0xA8-0xAA) the collision is restored; otherwise a platform above
+   the hero's height that he is not riding loses it when he is level with it or on a side it does
+   not block. */
+void func_L30_00344188(f32 force_solid) {
     s32 i;
-    u8 *o;
-    u8 *v;
-    f32 r[2];
-    f32 hx;
-    f32 vx;
+    u8 *moby;
+    u8 *pvars;
+    f32 half_size[2];
+    f32 hero_x;
+    f32 platform_x;
     for (i = 0; i < D_L30_001DCECC; i++) {
         f32 zero = 0.0f;
 
-        o = D_L30_00283960[i];
-        v = *(u8 **)(o + 0x68);
+        moby = D_L30_00283960[i];
+        pvars = *(u8 **)(moby + 0x68);
         if ((u32)(D_001A4BE0.x25C4 - 0xA8) < 3) {
-            a = 1.0f;
+            force_solid = 1.0f;
         }
-        if (a != zero) {
-            if (*(s32 *)(v + 0x198) == 2) {
-                *(s32 *)(o + 0x98) = *(s32 *)(*(u8 **)(o + 0x24) + 0x10);
-            } else if (*(s32 *)(v + 0x198) == 1) {
-                *(s32 *)(o + 0x98) = 0;
+        if (force_solid != zero) {
+            if (*(s32 *)(pvars + 0x198) == 2) {
+                *(s32 *)(moby + 0x98) = *(s32 *)(*(u8 **)(moby + 0x24) + 0x10);
+            } else if (*(s32 *)(pvars + 0x198) == 1) {
+                *(s32 *)(moby + 0x98) = 0;
             }
-            *(s32 *)(v + 0x198) = 0;
-        } else if (*(s32 *)(v + 0x198) == 0) {
-            if (*(s32 *)(o + 0x98) != 0) {
-                *(s32 *)(v + 0x198) = 2;
+            *(s32 *)(pvars + 0x198) = 0;
+        } else if (*(s32 *)(pvars + 0x198) == 0) {
+            if (*(s32 *)(moby + 0x98) != 0) {
+                *(s32 *)(pvars + 0x198) = 2;
             } else {
-                *(s32 *)(v + 0x198) = 1;
+                *(s32 *)(pvars + 0x198) = 1;
             }
-            func_L30_00343AC8(o, 0, &r[0], &r[1]);
-            if (D_001A4BE0.x88 < *(f32 *)(v + 0x138) && D_001A4BE0.x35C != o) {
-                hx = D_001A4BE0.x80;
-                vx = *(f32 *)(v + 0x130);
-                if (__builtin_fabsf(hx - vx) < r[0]) {
-                    *(s32 *)(o + 0x98) = 0;
-                } else if (v[0x1B4] == 0 && vx < hx) {
-                    *(s32 *)(o + 0x98) = 0;
-                } else if (v[0x1B3] == 0 && hx < vx) {
-                    *(s32 *)(o + 0x98) = 0;
+            func_L30_00343AC8(moby, 0, &half_size[0], &half_size[1]);
+            if (D_001A4BE0.x88 < *(f32 *)(pvars + 0x138) && D_001A4BE0.x35C != moby) {
+                hero_x = D_001A4BE0.x80;
+                platform_x = *(f32 *)(pvars + 0x130);
+                if (__builtin_fabsf(hero_x - platform_x) < half_size[0]) {
+                    *(s32 *)(moby + 0x98) = 0;
+                } else if (pvars[0x1B4] == 0 && platform_x < hero_x) {
+                    *(s32 *)(moby + 0x98) = 0;
+                } else if (pvars[0x1B3] == 0 && hero_x < platform_x) {
+                    *(s32 *)(moby + 0x98) = 0;
                 }
             }
         }

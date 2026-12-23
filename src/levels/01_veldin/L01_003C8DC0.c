@@ -1,12 +1,14 @@
 #include "common.h"
 
 /* localdecomp:start func_L01_003C8DC0 */
-s32 func_L01_003C8DC0(void *arg0) {
-    u8 temp_v1;
+/* Classifies a moby's state byte (+0x20): returns 1 for state 8 or 9, -1 for state 11 and 0 for
+   any other. */
+s32 func_L01_003C8DC0(void *moby) {
+    u8 state;
 
-    temp_v1 = *(u8 *)((u8 *)arg0 + 0x20);
-    if ((u32) (temp_v1 - 8) >= 2U) {
-        return ((temp_v1 ^ 0xB) != 0) ? 0 : -1;
+    state = *(u8 *)((u8 *)moby + 0x20);
+    if ((u32) (state - 8) >= 2U) {
+        return ((state ^ 0xB) != 0) ? 0 : -1;
     }
     return 1;
 }

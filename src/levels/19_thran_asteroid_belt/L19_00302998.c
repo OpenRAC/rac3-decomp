@@ -5,8 +5,8 @@ typedef int u128_t __attribute__((mode(TI)));
 typedef struct {
     s32 path;
     f32 radius;
-    s32 volumes[6];
-    s32 lists[12];
+    s32 cuboids[6];
+    s32 groups[12];
     s32 mobys[11];
     s8 switches[4];
 } SpatialTriggerSettings_L19;
@@ -20,11 +20,15 @@ extern s32 func_L01_004463F8(void *, void *, s32);
 extern void func_L04_003C8DA0(u8 *, void *, s32, s32);
 extern void func_L19_00302700(s32, void *, s32);
 
-void func_L19_00302998(u8 *object)
+/* Update of a spatial trigger. It is on when forced by its sub-state (1 on, other nonzero values
+   off), or when the hero (or, if switches[2] is set, another point) is within its radius, inside
+   its polygon or inside one of six cuboids. On a change it applies its actions to up to 12
+   groups and 11 mobys. */
+void func_L19_00302998(u8 *moby)
 {
     SpatialTriggerSettings_L19 *settings;
-    u128_t point;
-    s32 flag = 0;
+    u128_t test_point;
+    s32 active = 0;
     s32 i;
     s32 j;
     s32 k;
@@ -32,29 +36,29 @@ void func_L19_00302998(u8 *object)
     s32 forced;
     u8 *path;
 
-    settings = *(SpatialTriggerSettings_L19 **)(object + 0x68);
-    object[0x30] = 0xFF;
+    settings = *(SpatialTriggerSettings_L19 **)(moby + 0x68);
+    moby[0x30] = 0xFF;
     if (settings->switches[2])
-        point = D_L19_001E2080;
+        test_point = D_L19_001E2080;
     else
-        point = D_001A4C60;
-    forced = object[0x95];
+        test_point = D_001A4C60;
+    forced = moby[0x95];
     if (forced == 0) {
-        if (settings->radius > 0.0f && func_0038CF00(object + 0x10, &point) < settings->radius)
-            do { do { flag = 1; } while (0); } while (0);
-        if (!flag) {
+        if (settings->radius > 0.0f && func_0038CF00(moby + 0x10, &test_point) < settings->radius)
+            do { do { active = 1; } while (0); } while (0);
+        if (!active) {
             if (settings->path != -1) {
                 path = D_L19_0021D500[settings->path];
-                flag = func_L01_004463F8(&point, path + 0x10, *(s32 *)path) != 0;
+                active = func_L01_004463F8(&test_point, path + 0x10, *(s32 *)path) != 0;
             }
         }
-        if (!flag) {
+        if (!active) {
             for (i = 0; ; i++) {
                 if (i >= 6)
                     goto done;
-                if (settings->volumes[i] == -1)
+                if (settings->cuboids[i] == -1)
                     continue;
-                if (func_00382380(&point, settings->volumes[i], 0))
+                if (func_00382380(&test_point, settings->cuboids[i], 0))
                     break;
             }
             goto set;
@@ -62,26 +66,26 @@ void func_L19_00302998(u8 *object)
     } else {
         if (forced == 1) {
 set:
-            flag = 1;
+            active = 1;
         } else {
-            flag = 0;
+            active = 0;
         }
     }
 done:
-    if ((flag && !object[0xBC]) || (!flag && object[0xBC]) || !object[0x20]) {
-        if (flag)
-            object[0xBC] = 1;
+    if ((active && !moby[0xBC]) || (!active && moby[0xBC]) || !moby[0x20]) {
+        if (active)
+            moby[0xBC] = 1;
         else
-            object[0xBC] = 0;
-        object[0x20] = object[0xBC] + 1;
+            moby[0xBC] = 0;
+        moby[0x20] = moby[0xBC] + 1;
         mobys = settings->mobys;
         for (j = 0; j < 12; j++) {
-            if (settings->lists[j] != -1)
-                func_L04_003C8DA0(object, settings, settings->lists[j], flag);
+            if (settings->groups[j] != -1)
+                func_L04_003C8DA0(moby, settings, settings->groups[j], active);
         }
         for (k = 0; k < 11; k++) {
             if (mobys[k] != -1)
-                func_L19_00302700(mobys[k], settings, flag);
+                func_L19_00302700(mobys[k], settings, active);
         }
     }
 }

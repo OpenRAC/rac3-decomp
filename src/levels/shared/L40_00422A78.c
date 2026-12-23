@@ -177,23 +177,22 @@ extern s32 func_L40_00422540(void *);
 extern s32 func_L40_00422550(void *);
 extern s32 func_L40_00422560(void *);
 
-/* player_can_collect_pickup: Tells whether a player may take a pickup. The player must be alive (checked through scrambled values: state, vehicle flags, health above 0) and not blocked by
- * the kind of pickup: weapon ammo, extra weapon and special pickups (func_L40_004224E0, 00422540, 00422560) are always allowed, the health pickup (func_L40_00422550) only when the player's health is below its maximum.
- * The static decoders read values the game keeps scrambled in the player struct (+0x19E4, +0x19E6, +0x2476, +0x2554).
- * @param r_ the player.
- * @param a1_ the pickup moby.
- * @return 1 when allowed.
- */
+/* Tells whether a player may take a pickup. The player must be alive (checked through scrambled
+   values: state, vehicle flags, health above 0). Weapon ammo, random weapon and special pickups
+   (func_L40_004224E0, 00422540, 00422560) are always allowed; the health pickup
+   (func_L40_00422550) only when health is below the maximum. The static decoders read values the
+   game keeps scrambled in the player struct (+0x19E4, +0x19E6, +0x2476, +0x2554). @param player_
+   the player @param pickup_ the pickup moby @return 1 when allowed */
 s32 func_L40_00422D80(void *player_, void *pickup_) {
     u8 *player = player_;
     u8 *pickup = pickup_;
     u8 allowed;
     u32 x;
-    u32 y;
-    s16 flag;
+    u32 player_state;
+    s16 in_vehicle;
     u8 *p;
-    f32 f;
-    f32 g;
+    f32 health;
+    f32 max_health;
 
     allowed = func_L46_0041CCD0((s32)pickup) ^ 1;
     if (allowed) {
@@ -220,14 +219,14 @@ s32 func_L40_00422D80(void *player_, void *pickup_) {
         if ((x ^ 20) != 0) {
             p = *(u8 **)(player + 0x2530);
             if (p != 0 && p[0x27B] != 0) {
-                flag = 0;
+                in_vehicle = 0;
             {
                 u8 *q = player + 0x19E4;
                 Buf_00422D80 buf;
                 s32 n, k, m, i;
                 u8 *d;
                 if (*q == 0) {
-                    y = 0;
+                    player_state = 0;
                 } else {
                     n = *q;
                     k = ((u32)q - n) & 7;
@@ -238,25 +237,25 @@ s32 func_L40_00422D80(void *player_, void *pickup_) {
                     }
                     buf.w[0] ^= (u32)q;
                     buf.w[1] ^= buf.w[0];
-                    y = buf.w[1];
+                    player_state = buf.w[1];
                 }
             }
-                if ((y ^ 0x31) == 0) {
-                    flag++;
+                if ((player_state ^ 0x31) == 0) {
+                    in_vehicle++;
                 }
             } else {
-                flag = 0;
+                in_vehicle = 0;
             }
-            if (!(u8)flag) {
+            if (!(u8)in_vehicle) {
                 f32 zero = 0.0f;
-                s16 c;
+                s16 is_alive;
                 {
                     u8 *q = player + 0x2476;
                     Buf_00422D80 buf;
                     s32 n, k, m, i;
                     u8 *d;
                     if (*q == 0) {
-                        f = zero;
+                        health = zero;
                     } else {
                         n = *q;
                         k = ((u32)q - n) & 7;
@@ -267,11 +266,11 @@ s32 func_L40_00422D80(void *player_, void *pickup_) {
                         }
                         buf.w[0] ^= (u32)q;
                         buf.w[1] ^= buf.w[0];
-                        f = buf.f[1];
+                        health = buf.f[1];
                     }
                 }
-                c = zero < f;
-                if ((u8)c) {
+                is_alive = zero < health;
+                if ((u8)is_alive) {
                     if (func_L40_004224E0(pickup)) {
                         allowed = 1;
                     } else if (func_L40_00422540(pickup)) {
@@ -283,7 +282,7 @@ s32 func_L40_00422D80(void *player_, void *pickup_) {
                             s32 n, k, m, i;
                             u8 *d;
                             if (*q == 0) {
-                                g = 0.0f;
+                                max_health = 0.0f;
                             } else {
                                 n = *q;
                                 k = ((u32)q - n) & 7;
@@ -294,7 +293,7 @@ s32 func_L40_00422D80(void *player_, void *pickup_) {
                                 }
                                 buf.w[0] ^= (u32)q;
                                 buf.w[1] ^= buf.w[0];
-                                g = buf.f[1];
+                                max_health = buf.f[1];
                             }
                         }
                         {
@@ -303,7 +302,7 @@ s32 func_L40_00422D80(void *player_, void *pickup_) {
                             s32 n, k, m, i;
                             u8 *d;
                             if (*q == 0) {
-                                f = 0.0f;
+                                health = 0.0f;
                             } else {
                                 n = *q;
                                 k = ((u32)q - n) & 7;
@@ -314,10 +313,10 @@ s32 func_L40_00422D80(void *player_, void *pickup_) {
                                 }
                                 buf.w[0] ^= (u32)q;
                                 buf.w[1] ^= buf.w[0];
-                                f = buf.f[1];
+                                health = buf.f[1];
                             }
                         }
-                        allowed = f < g;
+                        allowed = health < max_health;
                     } else {
                         if (func_L40_00422560(pickup)) {
                             allowed = 1;
@@ -374,32 +373,32 @@ extern s32 D_001A5DF8[];
  * @param obj the pickup moby.
  * @param msg the event.
  */
-void func_L40_00423120(Obj_423120 *moby, s32 *msg) {
-    u8 b;
+void func_L40_00423120(Obj_423120 *moby, s32 *event) {
+    u8 item_byte;
     s32 player_uid;
     S2_423120 *pvar;
     u32 type;
     s32 player;
-    type = *msg & 0xF;
+    type = *event & 0xF;
     pvar = moby->f68;
     switch (type) {
     case 0:
         if ((u32)(moby->f20 - 1) < 2) {
-            u16 v;
+            u16 flags;
             pvar->f30 = 0;
-            v = moby->f34 & 0xEFFF;
-            moby->f34 = v;
+            flags = moby->f34 & 0xEFFF;
+            moby->f34 = flags;
             if (moby->f20 == 1) {
                 func_L40_00424540(moby, 0, 0);
             } else {
                 moby->f98 = 0;
-                moby->f34 = v | 0x41;
+                moby->f34 = flags | 0x41;
                 func_L39_005F2FF8(moby, 1);
                 func_L01_004450F0(moby, 4, -1);
             }
             if (func_L40_00422540(moby) != 0) {
-                func_L39_00662B18(msg, &b, 1);
-                pvar->f80 = b;
+                func_L39_00662B18(event, &item_byte, 1);
+                pvar->f80 = item_byte;
             }
             if (func_L40_004224E0(moby) != 0 || func_L40_00422560(moby) != 0 || func_L40_00422540(moby) != 0) {
                 func_L40_00423CB0(moby);
@@ -407,7 +406,7 @@ void func_L40_00423120(Obj_423120 *moby, s32 *msg) {
         }
         break;
     case 1:
-        func_L39_00662B18(msg, &player_uid, 4);
+        func_L39_00662B18(event, &player_uid, 4);
         player = func_L39_0061BFB0(player_uid);
         if ((u32)(moby->f20 - 4) < 2) {
             func_L40_00423E90(moby, player);
@@ -453,8 +452,8 @@ s32 func_L40_00423310(Self_00423310 *moby) {
     S2_00423310 *pvar = moby->f68;
     Obj_00423310 *hit = (Obj_00423310 *)func_L01_00447490(moby, 0x0B030001, 0);
     s32 i;
-    s32 ok;
-    u8 *owner;
+    s32 send_use;
+    u8 *attacker;
     s32 *player;
 
     if (hit != 0) {
@@ -468,17 +467,17 @@ s32 func_L40_00423310(Self_00423310 *moby) {
         if (hit != 0 && 0.0f < hit->f2C) {
             if (func_L47_0041F2F0(moby) == 0) {
                 func_L40_00424540(moby, 0, (s32)hit);
-                ok = 1;
+                send_use = 1;
                 func_L01_004450F0(moby, 2, -1);
-                owner = 0;
+                attacker = 0;
                 if (hit->f20 != 0) {
-                    owner = func_L39_0061CF40(hit->f20);
-                    if (owner != 0 && owner[0x1A14] == 0) {
-                        ok = 0;
+                    attacker = func_L39_0061CF40(hit->f20);
+                    if (attacker != 0 && attacker[0x1A14] == 0) {
+                        send_use = 0;
                     }
                 }
-                if (ok != 0) {
-                    func_L40_00422870(moby, owner);
+                if (send_use != 0) {
+                    func_L40_00422870(moby, attacker);
                 }
             }
         }

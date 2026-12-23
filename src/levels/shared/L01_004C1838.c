@@ -111,10 +111,13 @@ extern void func_L01_00517538(s32, f32, f32);
 extern void func_L01_00516FD8(s32, s32);
 extern s32 func_00381FF0(s32);
 
+/* Runs the popup box for one frame: fades it open (state 2), waits for one of its buttons (state
+   3), fades it shut (state 4) and lays out its elements. Returns the matching pressed buttons
+   while waiting, else 0. */
 s32 func_L01_004C1838(void) {
-    s8 vis; s32 visible; s32 result = 0, full;
-    f32 width, height, alpha, pad, half, third, w2, h2;
-    s32 sel;
+    s8 vis; s32 visible; s32 pressed = 0, fully_open;
+    f32 width, height, openness, padding, center_x, center_y, frame_width, frame_height;
+    s32 show_prompt;
     switch (D_L01_001E0F38.state) {
     case 0:
         break;
@@ -133,10 +136,11 @@ s32 func_L01_004C1838(void) {
     case 3:
         D_L01_00244750[0] = 0;
         func_L01_004991B8(func_003B9BD0(0), 1);
-        result = *(s32 *)(D_001D52FC + 0x1A4) & D_L01_001E0F38.f38;
-        if (result) D_L01_001E0F38.state = 4;
+        pressed = *(s32 *)(D_001D52FC + 0x1A4) & D_L01_001E0F38.f38;
+        if (pressed) D_L01_001E0F38.state = 4;
         break;
     case 4:
+        /* the vendor's +0x90 is held at 0 while the popup is up */
         D_L01_002446C0[0].v90 = 0;
         func_L01_004991B8(func_003B9BD0(0), 1);
         D_L01_001E0F38.alpha -= 0.14000001f;
@@ -149,12 +153,12 @@ s32 func_L01_004C1838(void) {
         }
         break;
     }
-    full = D_L01_001E0F38.alpha >= 1.0f;
+    fully_open = D_L01_001E0F38.alpha >= 1.0f;
     visible = D_L01_001E0F38.alpha > 0.0f;
-    half = 0.5f;
-    func_L01_00516D60(D_L01_001E0F38.a, full);
-    third = 0.3f;
-    func_L01_00516D60(D_L01_001E0F38.b, full & D_L01_001E0F38.f3C);
+    center_x = 0.5f;
+    func_L01_00516D60(D_L01_001E0F38.a, fully_open);
+    center_y = 0.3f;
+    func_L01_00516D60(D_L01_001E0F38.b, fully_open & D_L01_001E0F38.f3C);
     vis = visible;
     func_L01_00516D60(D_L01_001E0F38.c, vis);
     func_L01_00516D60(D_L01_001E0F38.d, vis);
@@ -162,25 +166,25 @@ s32 func_L01_004C1838(void) {
     func_L01_00516D60(D_L01_001E0F38.f, vis);
     width = D_L01_001E0F38.x;
     height = D_L01_001E0F38.y;
-    alpha = D_L01_001E0F38.alpha;
-    pad = D_L01_001E0F38.g;
-    sel = D_L01_001E0F38.f3C;
-    if (full) {
-        func_L01_00516470(D_L01_001E0F38.a, half, 0.29000002f - (f32)sel * 0.03f);
+    openness = D_L01_001E0F38.alpha;
+    padding = D_L01_001E0F38.g;
+    show_prompt = D_L01_001E0F38.f3C;
+    if (fully_open) {
+        func_L01_00516470(D_L01_001E0F38.a, center_x, 0.29000002f - (f32)show_prompt * 0.03f);
         func_L01_00517538(D_L01_001E0F38.a, width, height);
         func_L01_00516FD8(D_L01_001E0F38.a, func_00381FF0(D_L01_001E0F38.f20));
-        func_L01_00516470(D_L01_001E0F38.b, half, height * half + third - 0.02f);
+        func_L01_00516470(D_L01_001E0F38.b, center_x, height * center_x + center_y - 0.02f);
     }
     if (visible) {
-        func_L01_00516470(D_L01_001E0F38.c, half, third);
-        w2 = (width + pad) * alpha;
-        h2 = (height + pad) * alpha;
-        func_L01_00517538(D_L01_001E0F38.c, w2, h2);
-        func_L01_00516470(D_L01_001E0F38.d, half, third);
-        func_L01_00517538(D_L01_001E0F38.d, w2, h2);
-        func_L01_00516470(D_L01_001E0F38.e, half, third);
-        func_L01_00517538(D_L01_001E0F38.e, w2 + 0.015f, h2 + 0.015f);
+        func_L01_00516470(D_L01_001E0F38.c, center_x, center_y);
+        frame_width = (width + padding) * openness;
+        frame_height = (height + padding) * openness;
+        func_L01_00517538(D_L01_001E0F38.c, frame_width, frame_height);
+        func_L01_00516470(D_L01_001E0F38.d, center_x, center_y);
+        func_L01_00517538(D_L01_001E0F38.d, frame_width, frame_height);
+        func_L01_00516470(D_L01_001E0F38.e, center_x, center_y);
+        func_L01_00517538(D_L01_001E0F38.e, frame_width + 0.015f, frame_height + 0.015f);
     }
-    return result;
+    return pressed;
 }
 /* localdecomp:end func_L01_004C1838 */

@@ -20,35 +20,37 @@ extern void func_0011EE50(s32);
 
 /* localdecomp:start func_0012AB88 */
 typedef struct Cb_0012AB88 {
-    s32 n1;
-    s32 n2;
+    s32 size1;
+    s32 size2;
     u8 *dst1;
     u8 *dst2;
     u8 src1[0x40];
     u8 src2[0x40];
 } Cb_0012AB88;
 
+/* Completion handler for a disc read: copies up to two short byte runs from the reply to their
+   destinations, through both the cached and uncached addresses, then finishes the command. */
 void func_0012AB88(void *arg)
 {
     extern void func_0012AAE0(s32 *);
-    Cb_0012AB88 *p;
-    u8 *d;
-    u8 *uc;
+    Cb_0012AB88 *data;
+    u8 *dst;
+    u8 *uncached_dst;
     s32 i;
 
-    p = (Cb_0012AB88 *)((u32)arg | 0x20000000);
-    if (p->n1 > 0) {
-        uc = (u8 *)((u32)p->dst1 | 0x20000000);
-        d = p->dst1;
-        for (i = 0; i < p->n1; i++) {
-            d[i] = uc[i] = p->src1[i];
+    data = (Cb_0012AB88 *)((u32)arg | 0x20000000);
+    if (data->size1 > 0) {
+        uncached_dst = (u8 *)((u32)data->dst1 | 0x20000000);
+        dst = data->dst1;
+        for (i = 0; i < data->size1; i++) {
+            dst[i] = uncached_dst[i] = data->src1[i];
         }
     }
-    if (p->n2 > 0) {
-        uc = (u8 *)((u32)p->dst2 | 0x20000000);
-        d = p->dst2;
-        for (i = 0; i < p->n2; i++) {
-            d[i] = uc[i] = p->src2[i];
+    if (data->size2 > 0) {
+        uncached_dst = (u8 *)((u32)data->dst2 | 0x20000000);
+        dst = data->dst2;
+        for (i = 0; i < data->size2; i++) {
+            dst[i] = uncached_dst[i] = data->src2[i];
         }
     }
     func_0012AAE0((s32 *)&D_0013F960);

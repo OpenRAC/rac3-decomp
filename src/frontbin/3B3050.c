@@ -35,12 +35,13 @@ extern void *func_003E6C08();
 extern void func_003E69F8(void *);
 extern u8 D_001DA938[];
  
+/* Updates the image sources registered with the GUI manager. */
 void func_003B3050(void) {
-    void *x = D_001DA938;
-    if (*(s32 *)((u8 *)x + 0x4) == 0) {
-        x = func_003E6C08();
+    void *gui = D_001DA938;
+    if (*(s32 *)((u8 *)gui + 0x4) == 0) {
+        gui = func_003E6C08();
     }
-    func_003E69F8(x);
+    func_003E69F8(gui);
 }
 /* localdecomp:end func_003B3050 */
 
@@ -51,14 +52,16 @@ extern void func_003E6A60();
 extern s32 func_003E6518();
 extern s32 func_003E6F18();
 /* localdecomp:start func_003B3088 */
-void func_003B3088(s32 a) {
+/* Updates the GUI for the given context, unless D_001D8880 is set: selects the context, runs its
+   current screen and then does 0x14 steps of func_003E6F18. */
+void func_003B3088(s32 context) {
     if (D_001D8880 == 0) {
-        u8 *p;
-        void *x;
-        ((s32 (*)(s32))func_003E82F8)(a);
-        p = D_001DA938;
-        if (*(s32 *)(p + 4) != 0) x = p; else x = func_003E6C08(p);
-        func_003E6A60(x);
+        u8 *manager;
+        void *gui;
+        ((s32 (*)(s32))func_003E82F8)(context);
+        manager = D_001DA938;
+        if (*(s32 *)(manager + 4) != 0) gui = manager; else gui = func_003E6C08(manager);
+        func_003E6A60(gui);
         func_003E6F18(func_003E6518(0), 0x14);
     }
 }
@@ -69,12 +72,13 @@ extern u8 D_001DA938[];
 extern void *func_003E6C08();
 extern void func_003E6A98();
  
+/* Runs and empties one of the GUI manager's deferred call lists (func_003E6A98). */
 void func_003B30E8(void) {
-    void *x = D_001DA938;
-    if (*(s32 *)((u8 *)x + 0x4) == 0) {
-        x = func_003E6C08();
+    void *gui = D_001DA938;
+    if (*(s32 *)((u8 *)gui + 0x4) == 0) {
+        gui = func_003E6C08();
     }
-    func_003E6A98(x);
+    func_003E6A98(gui);
 }
 /* localdecomp:end func_003B30E8 */
 
@@ -83,12 +87,13 @@ extern u8 D_001DA938[];
 extern void *func_003E6C08();
 extern void func_003E6B28(void *);
 
+/* Runs and empties one of the GUI manager's deferred call lists (func_003E6B28). */
 void func_003B3120(void) {
-    void *x = D_001DA938;
-    if (*(s32 *)((u8 *)x + 0x4) == 0) {
-        x = func_003E6C08();
+    void *gui = D_001DA938;
+    if (*(s32 *)((u8 *)gui + 0x4) == 0) {
+        gui = func_003E6C08();
     }
-    func_003E6B28(x);
+    func_003E6B28(gui);
 }
 /* localdecomp:end func_003B3120 */
 
@@ -107,21 +112,23 @@ __asm__(".extern D_001D9BDC, 16");
 typedef struct { s32 f0; s32 f4; } S_003B3158;
 extern S_003B3158 D_001D9EBC_003B3158;
 __asm__(".extern D_001D9EBC_003B3158, 16");
-void func_003B3158(s32 a) {
-    S_003ADBB0 *q;
-    void *base;
+/* Draws the current screen of the given GUI context, unless D_001D8881 is set. While D_001D9EC0
+   or D_001D9BDC is set it only clears D_001D9EC0. */
+void func_003B3158(s32 context) {
+    S_003ADBB0 *manager;
+    void *gui;
     if (D_001D9EC0 || D_001D9BDC) {
         D_001D9EBC_003B3158.f4 = 0;
         return;
     }
     func_003A9CA8(1);
     if (D_001D8881) return;
-    q = &D_001DA938_003B3158;
-    if (q->f4 != 0) base = q; else base = func_003E6C08(q);
-    func_003E6E10_003B3158(base, a);
-    q = &D_001DA938_003B3158;
-    if (q->f4 != 0) base = q; else base = func_003E6C08(q);
-    func_003E6BB8(base);
+    manager = &D_001DA938_003B3158;
+    if (manager->f4 != 0) gui = manager; else gui = func_003E6C08(manager);
+    func_003E6E10_003B3158(gui, context);
+    manager = &D_001DA938_003B3158;
+    if (manager->f4 != 0) gui = manager; else gui = func_003E6C08(manager);
+    func_003E6BB8(gui);
 }
 /* localdecomp:end func_003B3158 */
 
@@ -132,19 +139,22 @@ extern s32 D_001D888C;
 /* localdecomp:start func_003B3218 */
 extern s32 D_001D8888;
 extern s32 D_001D888C;
-void func_003B3218(s32 a) { D_001D8888 = a; D_001D888C = 0; }
+/* Opens one of the memory card screens (see func_003B3910) at its first step. */
+void func_003B3218(s32 screen) { D_001D8888 = screen; D_001D888C = 0; }
 /* localdecomp:end func_003B3218 */
 
 /* localdecomp:start func_003B3228 */
 extern void *D_001D8890;
-void func_003B3228(void *a) {
-    D_001D8890 = a;
+/* Sets the buffer used for saved game data. */
+void func_003B3228(void *buffer) {
+    D_001D8890 = buffer;
 }
 /* localdecomp:end func_003B3228 */
 
 /* localdecomp:start func_003B3230 */
 extern void *D_001D8890;
 extern void func_003B3258(void *, s32);
+/* Writes the current game to save slot 0 from the card buffer, if one is set. */
 void func_003B3230(void) {
     if (D_001D8890 != 0) func_003B3258(D_001D8890, 0);
 }

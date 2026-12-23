@@ -215,39 +215,42 @@ typedef struct {
     Big_11A3F8 **freelist;
 } Reent_11A3F8;
 extern void *func_001170B8();
-void *func_0011A3F8(Reent_11A3F8 *ptr, s32 k) {
-    s32 x;
-    Big_11A3F8 *rv;
-    if (ptr->freelist == 0) {
-        ptr->freelist = (Big_11A3F8 **)func_001170B8(ptr, 4, 16);
-        if (ptr->freelist == 0) {
+/* Returns a zero-length big integer with room for 2^k words, reusing one from reent's free list
+   for that size or allocating it. Returns 0 if allocation fails. */
+void *func_0011A3F8(Reent_11A3F8 *reent, s32 k) {
+    s32 max_words;
+    Big_11A3F8 *big;
+    if (reent->freelist == 0) {
+        reent->freelist = (Big_11A3F8 **)func_001170B8(reent, 4, 16);
+        if (reent->freelist == 0) {
             return 0;
         }
     }
-    if ((rv = ptr->freelist[k]) != 0) {
-        ptr->freelist[k] = rv->next;
+    if ((big = reent->freelist[k]) != 0) {
+        reent->freelist[k] = big->next;
     } else {
-        x = 1 << k;
-        rv = (Big_11A3F8 *)func_001170B8(ptr, 1, 0x18 + (x - 1) * 4);
-        if (rv == 0) {
+        max_words = 1 << k;
+        big = (Big_11A3F8 *)func_001170B8(reent, 1, 0x18 + (max_words - 1) * 4);
+        if (big == 0) {
             return 0;
         }
-        rv->k = k;
-        rv->maxwds = x;
+        big->k = k;
+        big->maxwds = max_words;
     }
-    rv->sign = rv->wds = 0;
-    return rv;
+    big->sign = big->wds = 0;
+    return big;
 }
 /* localdecomp:end func_0011A3F8 */
 
 /* localdecomp:start func_0011A4A0 */
 typedef struct N_11A4A0 { struct N_11A4A0 *next; s32 idx; } N_11A4A0;
 typedef struct { u8 pad[0x4C]; N_11A4A0 **tab; } S_11A4A0;
-void func_0011A4A0(S_11A4A0 *p, N_11A4A0 *n) {
-    if (n != 0) {
-        N_11A4A0 **f = p->tab;
-        n->next = f[n->idx];
-        f[n->idx] = n;
+/* Puts big integer big back on reent's free list for its size. Does nothing if big is 0. */
+void func_0011A4A0(S_11A4A0 *reent, N_11A4A0 *big) {
+    if (big != 0) {
+        N_11A4A0 **freelists = reent->tab;
+        big->next = freelists[big->idx];
+        freelists[big->idx] = big;
     }
 }
 /* localdecomp:end func_0011A4A0 */
@@ -261,31 +264,33 @@ typedef struct Big_11A4D0 {
     s32 wds;
     u32 x[1];
 } Big_11A4D0;
-Big_11A4D0 *func_0011A4D0(void *ptr, Big_11A4D0 *b, s32 m, s32 a) {
+/* Multiplies big integer b by multiplier and adds carry. Returns the result, which is a larger
+   copy (with b freed) when the carry does not fit. */
+Big_11A4D0 *func_0011A4D0(void *reent, Big_11A4D0 *b, s32 multiplier, s32 carry) {
     extern void *func_0011A0B0();
     s32 i, wds;
     u32 *x;
     u32 xi, y, z;
-    Big_11A4D0 *b1;
+    Big_11A4D0 *grown;
 
     wds = b->wds;
     x = b->x;
     i = 0;
     do {
         xi = *x;
-        y = (xi & 0xffff) * m + a;
-        z = (xi >> 16) * m + (y >> 16);
-        a = (s32)(z >> 16);
+        y = (xi & 0xffff) * multiplier + carry;
+        z = (xi >> 16) * multiplier + (y >> 16);
+        carry = (s32)(z >> 16);
         *x++ = (z << 16) + (y & 0xffff);
     } while (++i < wds);
-    if (a) {
+    if (carry) {
         if (wds >= b->maxwds) {
-            b1 = (Big_11A4D0 *)func_0011A3F8(ptr, b->k + 1);
-            func_0011A0B0((char *)&b1->sign, (char *)&b->sign, b->wds * sizeof(s32) + 2 * sizeof(int));
-            func_0011A4A0((S_11A4A0 *)ptr, (N_11A4A0 *)b);
-            b = b1;
+            grown = (Big_11A4D0 *)func_0011A3F8(reent, b->k + 1);
+            func_0011A0B0((char *)&grown->sign, (char *)&b->sign, b->wds * sizeof(s32) + 2 * sizeof(int));
+            func_0011A4A0((S_11A4A0 *)reent, (N_11A4A0 *)b);
+            b = grown;
         }
-        b->x[wds++] = a;
+        b->x[wds++] = carry;
         b->wds = wds;
     }
     return b;
@@ -293,77 +298,80 @@ Big_11A4D0 *func_0011A4D0(void *ptr, Big_11A4D0 *b, s32 m, s32 a) {
 /* localdecomp:end func_0011A4D0 */
 
 /* localdecomp:start func_0011A5D8 */
+/* Returns the number of leading zero bits in x, 32 if x is 0. */
 s32 func_0011A5D8(u32 x)
 {
-    s32 k = 0;
+    s32 count = 0;
 
     if (!(x & 0xffff0000)) {
-        k = 16;
+        count = 16;
         x <<= 16;
     }
     if (!(x & 0xff000000)) {
-        k += 8;
+        count += 8;
         x <<= 8;
     }
     if (!(x & 0xf0000000)) {
-        k += 4;
+        count += 4;
         x <<= 4;
     }
     if (!(x & 0xc0000000)) {
-        k += 2;
+        count += 2;
         x <<= 2;
     }
     if (!(x & 0x80000000)) {
-        k++;
+        count++;
         if (!(x & 0x40000000)) {
             return 32;
         }
     }
-    return k;
+    return count;
 }
 /* localdecomp:end func_0011A5D8 */
 
 /* localdecomp:start func_0011A658 */
-s32 func_0011A658(u32 *y) {
-    s32 k;
-    u32 x = *y;
-    if (x & 7) {
-        if (x & 1) {
+/* Shifts *value right past its trailing zero bits and returns how many there were. Returns 32 if
+   *value is 0. */
+s32 func_0011A658(u32 *value) {
+    s32 count;
+    u32 bits = *value;
+    if (bits & 7) {
+        if (bits & 1) {
             return 0;
         }
-        if (x & 2) {
-            *y = x >> 1;
+        if (bits & 2) {
+            *value = bits >> 1;
             return 1;
         }
-        *y = x >> 2;
+        *value = bits >> 2;
         return 2;
     }
-    k = 0;
-    if (!(x & 0xffff)) {
-        k = 16;
-        x >>= 16;
+    count = 0;
+    if (!(bits & 0xffff)) {
+        count = 16;
+        bits >>= 16;
     }
-    if (!(x & 0xff)) {
-        k += 8;
-        x >>= 8;
+    if (!(bits & 0xff)) {
+        count += 8;
+        bits >>= 8;
     }
-    if (!(x & 0xf)) {
-        k += 4;
-        x >>= 4;
+    if (!(bits & 0xf)) {
+        count += 4;
+        bits >>= 4;
     }
-    if (!(x & 0x3)) {
-        k += 2;
-        x >>= 2;
+    if (!(bits & 0x3)) {
+        count += 2;
+        bits >>= 2;
     }
-    if (!(x & 1)) {
-        k++;
-        x >>= 1;
-        if (!x & 1) {
+    if (!(bits & 1)) {
+        count++;
+        bits >>= 1;
+        if (!bits & 1) {
             return 32;
         }
     }
-    *y = x;
-    return k;
+    *value = bits;
+    return count;
 }
 /* localdecomp:end func_0011A658 */
 
@@ -377,10 +385,11 @@ typedef struct Big_11A718 {
     u32 x[1];
 } Big_11A718;
 extern void *func_0011A3F8();
-Big_11A718 *func_0011A718(void *ptr, s32 i) {
+/* Returns a new one-word big integer holding value. */
+Big_11A718 *func_0011A718(void *reent, s32 value) {
     Big_11A718 *b;
-    b = (Big_11A718 *)func_0011A3F8(ptr, 1);
-    b->x[0] = i;
+    b = (Big_11A718 *)func_0011A3F8(reent, 1);
+    b->x[0] = value;
     b->wds = 1;
     return b;
 }
@@ -397,9 +406,10 @@ typedef struct Bigint_0011A750 {
 } Bigint_0011A750;
 extern void *func_0011A3F8();
 
-Bigint_0011A750 *func_0011A750(void *ptr, Bigint_0011A750 *a, Bigint_0011A750 *b)
+/* Returns a new big integer holding the product of a and b. */
+Bigint_0011A750 *func_0011A750(void *reent, Bigint_0011A750 *a, Bigint_0011A750 *b)
 {
-    Bigint_0011A750 *c;
+    Bigint_0011A750 *product;
     s32 k;
     s32 wa;
     s32 wb;
@@ -417,9 +427,9 @@ Bigint_0011A750 *func_0011A750(void *ptr, Bigint_0011A750 *a, Bigint_0011A750 *b
     u32 z2;
 
     if (a->wds < b->wds) {
-        c = a;
+        product = a;
         a = b;
-        b = c;
+        b = product;
     }
     k = a->k;
     wa = a->wds;
@@ -428,15 +438,15 @@ Bigint_0011A750 *func_0011A750(void *ptr, Bigint_0011A750 *a, Bigint_0011A750 *b
     if (wc > a->maxwds) {
         k++;
     }
-    c = (Bigint_0011A750 *)func_0011A3F8(ptr, k);
-    for (x = c->x, xa = x + wc; x < xa; x++) {
+    product = (Bigint_0011A750 *)func_0011A3F8(reent, k);
+    for (x = product->x, xa = x + wc; x < xa; x++) {
         *x = 0;
     }
     xa = a->x;
     xae = xa + wa;
     xb = b->x;
     xbe = xb + wb;
-    xc0 = c->x;
+    xc0 = product->x;
     for (; xb < xbe; xb++, xc0++) {
         if ((y = *xb & 0xffff) != 0) {
             x = xa;
@@ -470,10 +480,10 @@ Bigint_0011A750 *func_0011A750(void *ptr, Bigint_0011A750 *a, Bigint_0011A750 *b
             *xc = z2;
         }
     }
-    for (xc0 = c->x, xc = xc0 + wc; wc > 0 && !*--xc; --wc) {
+    for (xc0 = product->x, xc = xc0 + wc; wc > 0 && !*--xc; --wc) {
     }
-    c->wds = wc;
-    return c;
+    product->wds = wc;
+    return product;
 }
 /* localdecomp:end func_0011A750 */
 
@@ -491,31 +501,33 @@ typedef struct {
     Big_11A960 *p5s;
 } Reent_11A960;
 extern s32 D_00150268[];
-Big_11A960 *func_0011A960(Reent_11A960 *ptr, Big_11A960 *b, s32 k) {
+/* Multiplies b by 5^k and returns the result, freeing replaced values. Repeated squares of 625
+   are cached on reent for reuse. */
+Big_11A960 *func_0011A960(Reent_11A960 *reent, Big_11A960 *b, s32 exponent) {
     Big_11A960 *b1, *p5, *p51;
     s32 i;
 
-    if ((i = k & 3)) {
-        b = (Big_11A960 *)func_0011A4D0(ptr, (void *)b, D_00150268[i - 1], 0);
+    if ((i = exponent & 3)) {
+        b = (Big_11A960 *)func_0011A4D0(reent, (void *)b, D_00150268[i - 1], 0);
     }
-    if (!(k >>= 2)) {
+    if (!(exponent >>= 2)) {
         return b;
     }
-    if (!(p5 = ptr->p5s)) {
-        p5 = ptr->p5s = (Big_11A960 *)func_0011A718(ptr, 625);
+    if (!(p5 = reent->p5s)) {
+        p5 = reent->p5s = (Big_11A960 *)func_0011A718(reent, 625);
         p5->next = 0;
     }
     for (;;) {
-        if (k & 1) {
-            b1 = (Big_11A960 *)func_0011A750(ptr, (void *)b, (void *)p5);
-            func_0011A4A0((void *)ptr, (void *)b);
+        if (exponent & 1) {
+            b1 = (Big_11A960 *)func_0011A750(reent, (void *)b, (void *)p5);
+            func_0011A4A0((void *)reent, (void *)b);
             b = b1;
         }
-        if (!(k >>= 1)) {
+        if (!(exponent >>= 1)) {
             break;
         }
         if (!(p51 = p5->next)) {
-            p51 = p5->next = (Big_11A960 *)func_0011A750(ptr, (void *)p5, (void *)p5);
+            p51 = p5->next = (Big_11A960 *)func_0011A750(reent, (void *)p5, (void *)p5);
             p51->next = 0;
         }
         p5 = p51;
@@ -536,7 +548,8 @@ typedef struct Bigint_0011AA60 {
 extern void *func_0011A3F8();
 extern void func_0011A4A0();
 
-Bigint_0011AA60 *func_0011AA60(void *ptr, Bigint_0011AA60 *b, s32 k)
+/* Returns b shifted left by k bits as a new big integer and frees b. */
+Bigint_0011AA60 *func_0011AA60(void *reent, Bigint_0011AA60 *b, s32 shift)
 {
     s32 i;
     s32 k1;
@@ -548,24 +561,24 @@ Bigint_0011AA60 *func_0011AA60(void *ptr, Bigint_0011AA60 *b, s32 k)
     u32 *xe;
     u32 z;
 
-    n = k >> 5;
+    n = shift >> 5;
     k1 = b->k;
     n1 = n + b->wds + 1;
     for (i = b->maxwds; n1 > i; i <<= 1) {
         k1++;
     }
-    b1 = (Bigint_0011AA60 *)func_0011A3F8(ptr, k1);
+    b1 = (Bigint_0011AA60 *)func_0011A3F8(reent, k1);
     x1 = b1->x;
     for (i = 0; i < n; i++) {
         *x1++ = 0;
     }
     x = b->x;
     xe = x + b->wds;
-    if ((k &= 0x1f) != 0) {
-        k1 = 32 - k;
+    if ((shift &= 0x1f) != 0) {
+        k1 = 32 - shift;
         z = 0;
         do {
-            *x1++ = *x << k | z;
+            *x1++ = *x << shift | z;
             z = *x++ >> k1;
         } while (x < xe);
         if ((*x1 = z) != 0) {
@@ -577,12 +590,14 @@ Bigint_0011AA60 *func_0011AA60(void *ptr, Bigint_0011AA60 *b, s32 k)
         } while (x < xe);
     }
     b1->wds = n1 - 1;
-    func_0011A4A0(ptr, b);
+    func_0011A4A0(reent, b);
     return b1;
 }
 /* localdecomp:end func_0011AA60 */
 
 /* localdecomp:start func_0011ABB8 */
+/* Compares two big integers by magnitude; returns a negative value, 0 or a positive value as a
+   is smaller than, equal to or larger than b. */
 s32 func_0011ABB8(Bigint_1171C8 *a, Bigint_1171C8 *b)
 {
     u32 *xa;
@@ -625,7 +640,9 @@ typedef struct Bigint_0011AC20 {
 extern s32 func_0011ABB8();
 extern void *func_0011A3F8();
 
-Bigint_0011AC20 *func_0011AC20(void *ptr, Bigint_0011AC20 *a, Bigint_0011AC20 *b)
+/* Returns the absolute difference of a and b as a new big integer, with its sign field set when
+   a is smaller than b. */
+Bigint_0011AC20 *func_0011AC20(void *reent, Bigint_0011AC20 *a, Bigint_0011AC20 *b)
 {
     s32 i;
     s32 wa;
@@ -642,7 +659,7 @@ Bigint_0011AC20 *func_0011AC20(void *ptr, Bigint_0011AC20 *a, Bigint_0011AC20 *b
 
     i = func_0011ABB8(a, b);
     if (!i) {
-        c = (Bigint_0011AC20 *)func_0011A3F8(ptr, 0);
+        c = (Bigint_0011AC20 *)func_0011A3F8(reent, 0);
         c->wds = 1;
         c->x[0] = 0;
         return c;
@@ -655,7 +672,7 @@ Bigint_0011AC20 *func_0011AC20(void *ptr, Bigint_0011AC20 *a, Bigint_0011AC20 *b
     } else {
         i = 0;
     }
-    c = (Bigint_0011AC20 *)func_0011A3F8(ptr, a->k);
+    c = (Bigint_0011AC20 *)func_0011A3F8(reent, a->k);
     c->sign = i;
     wa = a->wds;
     xa = a->x;
@@ -704,7 +721,9 @@ typedef union {
     double d;
     u32 L[2];
 } Dbl_11ADB0;
-Big_11ADB0 *func_0011ADB0(void *ptr, double _d, s32 *e, s32 *bits) {
+/* Splits a double into a big integer mantissa with trailing zeros removed. Stores the matching
+   binary exponent in *exponent and the number of mantissa bits in *bits. */
+Big_11ADB0 *func_0011ADB0(void *reent, double _d, s32 *exponent, s32 *bits) {
     extern void *func_0011A3F8();
     extern s32 func_0011A658();
     extern s32 func_0011A5D8();
@@ -713,7 +732,7 @@ Big_11ADB0 *func_0011ADB0(void *ptr, double _d, s32 *e, s32 *bits) {
     s32 de, i, k;
     u32 *x, y, z;
     d.d = _d;
-    b = (Big_11ADB0 *)func_0011A3F8(ptr, 1);
+    b = (Big_11ADB0 *)func_0011A3F8(reent, 1);
     x = b->x;
     z = d.L[1] & 0xFFFFF;
     d.L[1] &= 0x7FFFFFFF;
@@ -736,10 +755,10 @@ Big_11ADB0 *func_0011ADB0(void *ptr, double _d, s32 *e, s32 *bits) {
         k += 32;
     }
     if (de) {
-        *e = de - 1075 + k;
+        *exponent = de - 1075 + k;
         *bits = 53 - k;
     } else {
-        *e = de - 1075 + 1 + k;
+        *exponent = de - 1075 + 1 + k;
         *bits = 32 * i - func_0011A5D8(x[i - 1]);
     }
     return b;
@@ -759,15 +778,17 @@ typedef char *va_list_11AF48;
 extern void *D_0013D770[];
 extern s32 func_0011CE78(F_118838 *, const char *, va_list_11AF48);
 
+/* Prints formatted text to the current standard output stream and returns the result of the
+   formatting routine. */
 s32 func_0011AF48(const char *fmt, ...) {
     s32 ret;
     va_list_11AF48 ap;
-    Reent_11AF48 *ptr;
+    Reent_11AF48 *reent;
     ap = (char *)__builtin_next_arg(fmt)
          - (__builtin_args_info(2) >= 8 ? 0 : (8 - __builtin_args_info(2)) * 8);
-    ptr = D_0013D770[0];
-    ptr->out->data = ptr;
-    ret = func_0011CE78(ptr->out, fmt, ap);
+    reent = D_0013D770[0];
+    reent->out->data = reent;
+    ret = func_0011CE78(reent->out, fmt, ap);
     return ret;
 }
 /* localdecomp:end func_0011AF48 */
@@ -776,15 +797,17 @@ s32 func_0011AF48(const char *fmt, ...) {
 extern s32 D_1D48C0[];
 extern s32 func_0011F468();
 
-long func_0011AFB8(void *ptr, s32 fd, void *buf, s32 cnt)
+/* Reads up to count bytes from file descriptor fd into buf and returns the count, or -1. On
+   failure copies any error number into reent. */
+long func_0011AFB8(void *reent, s32 fd, void *buf, s32 count)
 {
-    long ret;
+    long result;
 
     D_1D48C0[0] = 0;
-    if ((ret = func_0011F468(fd, buf, cnt)) == -1 && D_1D48C0[0] != 0) {
-        *(s32 *)ptr = D_1D48C0[0];
+    if ((result = func_0011F468(fd, buf, count)) == -1 && D_1D48C0[0] != 0) {
+        *(s32 *)reent = D_1D48C0[0];
     }
-    return ret;
+    return result;
 }
 /* localdecomp:end func_0011AFB8 */
 
@@ -797,6 +820,7 @@ typedef union {
     } parts;
 } Dbl_11B018;
 
+/* Returns 1 if x is positive or negative infinity, otherwise 0. */
 int func_0011B018(double x)
 {
     s32 hx, lx;
@@ -821,6 +845,7 @@ typedef union {
         u32 msw;
     } parts;
 } Dbl_11B060;
+/* Returns 1 if x is NaN, otherwise 0. */
 int func_0011B060(double x) {
     s32 hx, lx;
     do {

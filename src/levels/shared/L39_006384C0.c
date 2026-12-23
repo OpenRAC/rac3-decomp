@@ -49,13 +49,16 @@ extern s32 func_003D3CB0(void *, void *, s32, s32, s32);
 extern f32 func_L39_00632100(void *, void *);
 void func_L39_006387D0(u8 *a0, f32 s);
 
-s32 func_L39_006384C0(G_006384C0 *g, f32 a, f32 b) {
+/* Ledge guard: probes downward a little ahead of the moving hero (at least min_distance away)
+   and, when there is no walkable ground there, stops him and returns 1. Returns 0 when he is not
+   moving, when ground is found, or when the checks at the top rule it out. */
+s32 func_L39_006384C0(G_006384C0 *hero, f32 lookahead, f32 min_distance) {
 
-    if (func_L39_006325D8(g, &g->f120) == 0.0f) {
+    if (func_L39_006325D8(hero, &hero->f120) == 0.0f) {
         return 0;
     }
-    if (g->f2468 > 0.5f) {
-        u8 *q = &g->b19E6;
+    if (hero->f2468 > 0.5f) {
+        u8 *q = &hero->b19E6;
         u32 r;
         if (*q == 0) {
             r = 0;
@@ -76,19 +79,19 @@ s32 func_L39_006384C0(G_006384C0 *g, f32 a, f32 b) {
             buf.w[1] = y;
             r = y;
         }
-        if ((r ^ 6) != 0 && g->h33A == 0 && g->b377 == 0) {
+        if ((r ^ 6) != 0 && hero->h33A == 0 && hero->b377 == 0) {
             return 0;
         }
     }
-    if (g->h2DE != 0) {
+    if (hero->h2DE != 0) {
         return 0;
     }
     {
-    V4_006384C0 v;
-    V4_006384C0 w;
-    s32 ok;
+    V4_006384C0 probe_top;
+    V4_006384C0 probe_bottom;
+    s32 should_stop;
     {
-        u8 *q = &g->b19E4;
+        u8 *q = &hero->b19E4;
         u32 r;
         if (*q == 0) {
             r = 0;
@@ -110,30 +113,30 @@ s32 func_L39_006384C0(G_006384C0 *g, f32 a, f32 b) {
             r = y;
         }
         if ((r ^ 0x1F) == 0) {
-            a = 2.0f;
+            lookahead = 2.0f;
         }
     }
-    func_0038CE20(&v, &g->f120, a);
-    if (0.0f < b && func_L39_006325D8(g, &v) < b) {
-        func_L39_00632298(g, &v, &v, 0.0f);
-        func_L39_00632888(g, &v, &v, b);
+    func_0038CE20(&probe_top, &hero->f120, lookahead);
+    if (0.0f < min_distance && func_L39_006325D8(hero, &probe_top) < min_distance) {
+        func_L39_00632298(hero, &probe_top, &probe_top, 0.0f);
+        func_L39_00632888(hero, &probe_top, &probe_top, min_distance);
     }
-    func_L39_00632558(g, &v, &v, 0.0f);
-    ok = 1;
-    vec_add_ab(&v, &v, &g->fA0);
-    w = v;
-    func_L39_00632988(g, &v, &v, 0.3f);
-    func_L39_00632988(g, &w, &w, -0.35f);
-    if (func_003D3CB0(&v, &w, 4, g->f2524, 0) != 0) {
+    func_L39_00632558(hero, &probe_top, &probe_top, 0.0f);
+    should_stop = 1;
+    vec_add_ab(&probe_top, &probe_top, &hero->fA0);
+    probe_bottom = probe_top;
+    func_L39_00632988(hero, &probe_top, &probe_top, 0.3f);
+    func_L39_00632988(hero, &probe_bottom, &probe_bottom, -0.35f);
+    if (func_003D3CB0(&probe_top, &probe_bottom, 4, hero->f2524, 0) != 0) {
         D_0025F740_006384C0 *p = &D_L39_0025F740;
-        if (p->f1C > 0 && func_L39_00632100(g, p->f40) <= 0.87266463f) {
-            ok = 0;
+        if (p->f1C > 0 && func_L39_00632100(hero, p->f40) <= 0.87266463f) {
+            should_stop = 0;
         }
     }
-    if (ok == 0) {
+    if (should_stop == 0) {
         return 0;
     }
-    func_L39_006387D0((u8 *)g, 0.0f);
+    func_L39_006387D0((u8 *)hero, 0.0f);
     return 1;
     }
 }

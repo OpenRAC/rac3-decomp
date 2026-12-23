@@ -59,136 +59,139 @@ static __inline__ void activate_003FE3D0(M_003FE3D0 *a0, P_003FE3D0 *p) {
     func_L01_004AA7E8(p->x3EC, 1);
 }
 
-s32 func_L20_003FE3D0(void *arg) {
-    M_003FE3D0 *a0 = arg;
-    P_003FE3D0 *p = *(P_003FE3D0 **)((u8 *)a0 + 0x68);
-    f32 s;
+/* Sets up this moby's movement, health and behavior pvars and spawns its companion moby (class
+   0x1610), then picks the starting state from which trigger ids and flags the pvars carry.
+   Returns 1 if the companion cannot be spawned (the moby is removed), else 0. */
+s32 func_L20_003FE3D0(void *moby_arg) {
+    M_003FE3D0 *moby = moby_arg;
+    P_003FE3D0 *pvars = *(P_003FE3D0 **)((u8 *)moby + 0x68);
+    f32 scale;
 
-    p->b1A8 = 3;
-    p->x3C0 = (p->x3C0 * 5 + 2) / 6;
-    p->b170 = 6;
-    p->b171 = 0x10;
-    p->b172 = 0x11;
-    p->f190 = D_001DF5FC_sda * 0.55f;
-    p->f194 = D_001DF5FC_sda * 0.75f;
-    p->b1DB = 0x1B;
-    p->b1CC = 6;
-    p->b1CD = 0xC;
-    p->b1CE = 6;
-    p->b1CF = 0xC;
-    p->b1D7 = 0;
-    p->b1D8 = 0;
-    p->b1D9 = 0;
-    p->f19C = 0.15f;
-    p->f17C = 0.3f;
-    p->f184 = 0.006f;
-    p->f180 = 0.020000001f;
-    p->f188 = 0.026f;
-    p->f18C = 0.00080000004f;
-    p->f1BC = 0.5f;
-    p->f1B8 = 0.1f;
-    p->f78 = D_001DF5FC_sda;
-    p->f70 = D_001DF5FC_sda * 0.55f;
-    p->f74 = D_001DF5FC_sda * 0.25f;
-    p->f7C = D_001DF5FC_sda * 1.75f;
-    p->f80 = 1.6580628f;
-    p->h198 = 0;
-    p->fA0 = 0.34906584f;
-    p->f9C = 0.00392f;
-    func_L01_0045BD78(a0, D_001DF5C4_sda * 0.00040000002f, D_001DF5C0_sda * 0.020000001f,
+    pvars->b1A8 = 3;
+    pvars->x3C0 = (pvars->x3C0 * 5 + 2) / 6;
+    pvars->b170 = 6;
+    pvars->b171 = 0x10;
+    pvars->b172 = 0x11;
+    pvars->f190 = D_001DF5FC_sda * 0.55f;
+    pvars->f194 = D_001DF5FC_sda * 0.75f;
+    pvars->b1DB = 0x1B;
+    pvars->b1CC = 6;
+    pvars->b1CD = 0xC;
+    pvars->b1CE = 6;
+    pvars->b1CF = 0xC;
+    pvars->b1D7 = 0;
+    pvars->b1D8 = 0;
+    pvars->b1D9 = 0;
+    pvars->f19C = 0.15f;
+    pvars->f17C = 0.3f;
+    pvars->f184 = 0.006f;
+    pvars->f180 = 0.020000001f;
+    pvars->f188 = 0.026f;
+    pvars->f18C = 0.00080000004f;
+    pvars->f1BC = 0.5f;
+    pvars->f1B8 = 0.1f;
+    pvars->f78 = D_001DF5FC_sda;
+    pvars->f70 = D_001DF5FC_sda * 0.55f;
+    pvars->f74 = D_001DF5FC_sda * 0.25f;
+    pvars->f7C = D_001DF5FC_sda * 1.75f;
+    pvars->f80 = 1.6580628f;
+    pvars->h198 = 0;
+    pvars->fA0 = 0.34906584f;
+    pvars->f9C = 0.00392f;
+    func_L01_0045BD78(moby, D_001DF5C4_sda * 0.00040000002f, D_001DF5C0_sda * 0.020000001f,
                       D_001DF5CC_sda * 0.017453292f * 0.00040000002f, D_001DF5C8_sda * 0.017453292f * 0.020000001f);
-    p->b58 = 0x14;
-    p->b5A = 0xE;
-    if (p->h34 == 0) {
-        p->h34 = 10;
-        p->f30 = 10.0f;
-        p->b44 = 10;
-        p->b45 = 10;
-        p->b46 = 10;
+    pvars->b58 = 0x14;
+    pvars->b5A = 0xE;
+    if (pvars->h34 == 0) {
+        pvars->h34 = 10;
+        pvars->f30 = 10.0f;
+        pvars->b44 = 10;
+        pvars->b45 = 10;
+        pvars->b46 = 10;
     }
-    p->f40 = 1.0f;
-    p->b39 = D_001DF600_sda;
-    p->b3E = 1;
-    p->x3EC = (M_003FE3D0 *)func_003C24B0(0x1610, 0x80);
-    if (p->x3EC == 0) {
-        func_003C2880(a0);
+    pvars->f40 = 1.0f;
+    pvars->b39 = D_001DF600_sda;
+    pvars->b3E = 1;
+    pvars->x3EC = (M_003FE3D0 *)func_003C24B0(0x1610, 0x80);
+    if (pvars->x3EC == 0) {
+        func_003C2880(moby);
         return 1;
     }
-    p->x3EC->xB8 = a0;
-    p->x3EC->pos = a0->pos;
-    p->x3EC->vF0 = a0->vF0;
-    p->x3EC->d38 = a0->d38;
-    func_003C7C38(p->x3EC);
-    p->x3EC->h32 = a0->h32;
-    p->x3EC->b30 = a0->b30;
-    p->x3EC->h34 |= 0x100;
-    p->x3EC->pos = a0->pos;
-    p->x3EC->vF0 = a0->vF0;
-    func_0038D308(&p->x3EC->vC0, &p->x3EC->vF0);
-    p->x240 = p->x3EC;
-    p->x240->h7C = 7;
-    p->h3F6 = 1;
-    s = D_001DF5FC_sda;
-    a0->f2C = a0->x24->f24 * s;
-    p->x3EC->f2C = p->x3EC->x24->f24 * s;
-    func_L20_003FF358(a0);
-    if (p->h3B8 != 0) {
-        p->v360 = a0->pos;
-        p->f3B4 = a0->vF0.v[2];
-        func_L01_004450F0(a0, 7, 4);
-        activate_003FE3D0(a0, p);
-        p->x3EC->h34 |= 2;
-        p->x3EC->h34 |= 4;
-    } else if (p->x3A4 != -1) {
-        func_L01_004450F0(a0, 3, 4);
-        activate_003FE3D0(a0, p);
-        p->x3EC->h34 |= 2;
-        p->x3EC->h34 |= 4;
-    } else if (p->x3A8 != -1) {
-        if (p->x3AC != 0) {
-            func_L01_004450F0(a0, 4, 4);
-            p->x3EC->h34 |= 2;
-            p->x3EC->h34 |= 4;
+    pvars->x3EC->xB8 = moby;
+    pvars->x3EC->pos = moby->pos;
+    pvars->x3EC->vF0 = moby->vF0;
+    pvars->x3EC->d38 = moby->d38;
+    func_003C7C38(pvars->x3EC);
+    pvars->x3EC->h32 = moby->h32;
+    pvars->x3EC->b30 = moby->b30;
+    pvars->x3EC->h34 |= 0x100;
+    pvars->x3EC->pos = moby->pos;
+    pvars->x3EC->vF0 = moby->vF0;
+    func_0038D308(&pvars->x3EC->vC0, &pvars->x3EC->vF0);
+    pvars->x240 = pvars->x3EC;
+    pvars->x240->h7C = 7;
+    pvars->h3F6 = 1;
+    scale = D_001DF5FC_sda;
+    moby->f2C = moby->x24->f24 * scale;
+    pvars->x3EC->f2C = pvars->x3EC->x24->f24 * scale;
+    func_L20_003FF358(moby);
+    if (pvars->h3B8 != 0) {
+        pvars->v360 = moby->pos;
+        pvars->f3B4 = moby->vF0.v[2];
+        func_L01_004450F0(moby, 7, 4);
+        activate_003FE3D0(moby, pvars);
+        pvars->x3EC->h34 |= 2;
+        pvars->x3EC->h34 |= 4;
+    } else if (pvars->x3A4 != -1) {
+        func_L01_004450F0(moby, 3, 4);
+        activate_003FE3D0(moby, pvars);
+        pvars->x3EC->h34 |= 2;
+        pvars->x3EC->h34 |= 4;
+    } else if (pvars->x3A8 != -1) {
+        if (pvars->x3AC != 0) {
+            func_L01_004450F0(moby, 4, 4);
+            pvars->x3EC->h34 |= 2;
+            pvars->x3EC->h34 |= 4;
         } else {
-            func_L01_004450F0(a0, 5, 4);
-            p->x39C = 0;
+            func_L01_004450F0(moby, 5, 4);
+            pvars->x39C = 0;
         }
-        activate_003FE3D0(a0, p);
-        p->x3EC->h34 |= 2;
-        p->x3EC->h34 |= 4;
+        activate_003FE3D0(moby, pvars);
+        pvars->x3EC->h34 |= 2;
+        pvars->x3EC->h34 |= 4;
     } else {
-        func_L01_004450F0(a0, 1, 0);
-        func_L05_0035AA68(a0, 0, 0, 0);
-        if (p->x3A0 != 0) {
-            func_L01_004450F0(a0, 7, 0);
-            activate_003FE3D0(a0, p);
-            p->x3EC->h34 |= 2;
-            p->x3EC->h34 |= 4;
+        func_L01_004450F0(moby, 1, 0);
+        func_L05_0035AA68(moby, 0, 0, 0);
+        if (pvars->x3A0 != 0) {
+            func_L01_004450F0(moby, 7, 0);
+            activate_003FE3D0(moby, pvars);
+            pvars->x3EC->h34 |= 2;
+            pvars->x3EC->h34 |= 4;
         }
     }
-    if (p->x3C8 != 0) {
-        activate_003FE3D0(a0, p);
-        func_L01_004450F0(a0, 7, 4);
-        p->x3EC->h34 |= 2;
-        p->x3EC->h34 |= 4;
+    if (pvars->x3C8 != 0) {
+        activate_003FE3D0(moby, pvars);
+        func_L01_004450F0(moby, 7, 4);
+        pvars->x3EC->h34 |= 2;
+        pvars->x3EC->h34 |= 4;
     }
-    if (p->h3DA != 0) {
-        p->xA8 |= 4;
-        p->f78 = 0.7f;
-        p->f7C = 0.7f;
-        a0->h34 |= 0x100;
-        p->f80 = 12.566371f;
-        p->xA8 |= 1;
+    if (pvars->h3DA != 0) {
+        pvars->xA8 |= 4;
+        pvars->f78 = 0.7f;
+        pvars->f7C = 0.7f;
+        moby->h34 |= 0x100;
+        pvars->f80 = 12.566371f;
+        pvars->xA8 |= 1;
     }
-    if (p->x3FC != 0) {
-        p->x394 = 1;
-        p->f1BC = 1.0f;
-        p->f1B8 = 0.2f;
-        func_003C3A10(a0, 0x13, 0, 0);
-        func_003C3A10(p->x3EC, 2, 0, 0);
-        func_003C3A10(a0, 0x13, 0, 1);
-        func_003C3A10(p->x3EC, 2, 0, 1);
-        p->xA8 |= 0x404;
+    if (pvars->x3FC != 0) {
+        pvars->x394 = 1;
+        pvars->f1BC = 1.0f;
+        pvars->f1B8 = 0.2f;
+        func_003C3A10(moby, 0x13, 0, 0);
+        func_003C3A10(pvars->x3EC, 2, 0, 0);
+        func_003C3A10(moby, 0x13, 0, 1);
+        func_003C3A10(pvars->x3EC, 2, 0, 1);
+        pvars->xA8 |= 0x404;
     }
     return 0;
 }

@@ -20,6 +20,9 @@ extern unsigned char D_00142693[];
 __asm__(".extern D_00142693, 16");
 int func_L01_0041A4F0(void);
 
+/* Refreshes the flag of every row in the table at D_L20_002F5B78 (probably whether a menu entry
+   is unlocked). The row's kind selects one progress bit, a list of bits that must all be set, or
+   a fixed rule; challenge mode overrides several kinds. */
 void func_L20_004BBCA8(void) {
     int i;
     int j;

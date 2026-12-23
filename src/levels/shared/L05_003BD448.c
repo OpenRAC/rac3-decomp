@@ -14,43 +14,45 @@ __asm__(".extern D_L05_001DEAE0, 4");
 extern u8 *func_003C24B0(s32, s32);
 extern f32 func_00382538(void);
 
-u8 *func_L05_003BD448(u8 *a0, u8 *a1, s32 a2, u8 *a3, s32 t0, s32 t1) {
-    u8 *m;
-    u8 *s;
+/* Spawns a zap (class 0x1B6F) at *a0 aimed at *a3 for the owner a1, following the owner's joint
+   t0 and using path slot t1. Owners of class 0x1BF6 get a ten times longer lifetime. */
+u8 *func_L05_003BD448(u8 *start, u8 *owner, s32 a2, u8 *target, s32 joint, s32 slot) {
+    u8 *zap;
+    u8 *pvars;
     s32 i;
-    s32 v;
+    s32 frames;
 
-    m = func_003C24B0(0x1B6F, 0x80);
-    if (m != 0) {
-        s = *(u8 **)(m + 0x68);
-        *(s32 *)(s + 0x60) = t1;
-        m[0x30] = 0xFF;
-        ((M20_3BD448 *)m)->b20 = 0;
-        ((M_3BD448 *)m)->h32 = 0xFF;
-        m[0x31] = 1;
-        *(u8 **)(m + 0xB8) = a1;
-        *(u128_3BD448 *)(s + 0x30) = *(u128_3BD448 *)a3;
-        *(u128_3BD448 *)(m + 0x10) = *(u128_3BD448 *)a0;
-        v = (D_L05_001DEAE0 * 5 + 2) / 6;
-        *(s32 *)(s + 0x10) = v;
-        if (*(s16 *)(a1 + 0xAA) == 0x1BF6) {
-            *(s32 *)(s + 0x10) = v * 10;
+    zap = func_003C24B0(0x1B6F, 0x80);
+    if (zap != 0) {
+        pvars = *(u8 **)(zap + 0x68);
+        *(s32 *)(pvars + 0x60) = slot;
+        zap[0x30] = 0xFF;
+        ((M20_3BD448 *)zap)->b20 = 0;
+        ((M_3BD448 *)zap)->h32 = 0xFF;
+        zap[0x31] = 1;
+        *(u8 **)(zap + 0xB8) = owner;
+        *(u128_3BD448 *)(pvars + 0x30) = *(u128_3BD448 *)target;
+        *(u128_3BD448 *)(zap + 0x10) = *(u128_3BD448 *)start;
+        frames = (D_L05_001DEAE0 * 5 + 2) / 6;
+        *(s32 *)(pvars + 0x10) = frames;
+        if (*(s16 *)(owner + 0xAA) == 0x1BF6) {
+            *(s32 *)(pvars + 0x10) = frames * 10;
         }
-        *(s32 *)(s + 0x1C) = t0;
-        *(f32 *)(s + 0x14) = 1.0f / (f32)*(s32 *)(s + 0x10);
-        *(f32 *)(m + 0xF0) = func_00382538();
-        *(f32 *)(m + 0xF4) = func_00382538();
-        *(f32 *)(m + 0xF8) = func_00382538();
-        *(f32 *)(s + 0x0) = func_00382538();
-        *(f32 *)(s + 0x4) = func_00382538();
-        *(f32 *)(s + 0x8) = func_00382538();
+        *(s32 *)(pvars + 0x1C) = joint;
+        *(f32 *)(pvars + 0x14) = 1.0f / (f32)*(s32 *)(pvars + 0x10);
+        *(f32 *)(zap + 0xF0) = func_00382538();
+        *(f32 *)(zap + 0xF4) = func_00382538();
+        *(f32 *)(zap + 0xF8) = func_00382538();
+        *(f32 *)(pvars + 0x0) = func_00382538();
+        *(f32 *)(pvars + 0x4) = func_00382538();
+        *(f32 *)(pvars + 0x8) = func_00382538();
         for (i = 0; i < 3; i++) {
-            D_L05_002A64C0[*(s32 *)(s + 0x60)].h[i] = -1;
-            D_L05_002A6560[*(s32 *)(s + 0x60)].h[i] = 5;
+            D_L05_002A64C0[*(s32 *)(pvars + 0x60)].h[i] = -1;
+            D_L05_002A6560[*(s32 *)(pvars + 0x60)].h[i] = 5;
         }
-        m[0x20] = 0;
+        zap[0x20] = 0;
     }
-    return m;
+    return zap;
 }
 /* localdecomp:end func_L05_003BD448 */
 
@@ -97,87 +99,90 @@ extern u8 D_L05_00220758[];
 extern u8 D_L05_001D66B0[8];
 __asm__(".extern D_L05_001D66B0, 16");
 
-void func_L05_003BD5E0(M_003BD5E0 *m) {
-    vu0_v4 p0, p10, p20, p30, hit, dir;
+/* Update for a zap: keeps its start on the owner's joint, on its first frame traces to the
+   target and damages what it hits, then sparks and draws until its time runs out or it leaves
+   the world. */
+void func_L05_003BD5E0(M_003BD5E0 *zap) {
+    vu0_v4 joint_pos, p10, p20, direction, hit, push;
     struct { u8 pad[0x18]; u8 a18; u8 a19; u16 type; u8 pad1C[0x14]; } damage;
-    u8 *v = m->vars;
+    u8 *pvars = zap->vars;
     f32 angle;
     s32 i;
-    u8 *part;
+    u8 *particle;
     u8 *tbl;
 
-    func_003C2F58(m->parent, *(s32 *)(v + 0x1C), &p0);
-    *(vu0_q *)&m->pos = *(vu0_q *)&p0;
-    func_003C5180(&m->pos, &p10, 1);
-    *(vu0_q *)&p20 = *(vu0_q *)&m->pos;
-    vec_sub_ba(&p30, v + 0x30, &m->pos);
-    func_0038CF68(&p30, &p30, 1.0f);
-    angle = func_0038D160(*(f32 *)(v + 0x30) - (*D_001A71A0)->pos.x, *(f32 *)(v + 0x34) - (*D_001A71A0)->pos.y);
+    func_003C2F58(zap->parent, *(s32 *)(pvars + 0x1C), &joint_pos);
+    *(vu0_q *)&zap->pos = *(vu0_q *)&joint_pos;
+    func_003C5180(&zap->pos, &p10, 1);
+    *(vu0_q *)&p20 = *(vu0_q *)&zap->pos;
+    vec_sub_ba(&direction, pvars + 0x30, &zap->pos);
+    func_0038CF68(&direction, &direction, 1.0f);
+    angle = func_0038D160(*(f32 *)(pvars + 0x30) - (*D_001A71A0)->pos.x, *(f32 *)(pvars + 0x34) - (*D_001A71A0)->pos.y);
     if (angle < 1.57079637f) {
         angle = func_003824E0(0.0f, -0.785398185f);
     } else {
         angle = func_003824E0(0.0f, 0.785398185f);
     }
-    *(vu0_q *)(v + 0x40) = *(vu0_q *)&m->pos;
-    *(f32 *)(v + 0x48) -= D_L05_001DEAE4;
-    vec_sub_ba(v + 0x40, v + 0x40, &m->pos);
-    func_0038D890(v + 0x40, v + 0x40, &p30, angle);
-    vec_add_ab(v + 0x40, &m->pos, v + 0x40);
-    switch (m->state) {
+    *(vu0_q *)(pvars + 0x40) = *(vu0_q *)&zap->pos;
+    *(f32 *)(pvars + 0x48) -= D_L05_001DEAE4;
+    vec_sub_ba(pvars + 0x40, pvars + 0x40, &zap->pos);
+    func_0038D890(pvars + 0x40, pvars + 0x40, &direction, angle);
+    vec_add_ab(pvars + 0x40, &zap->pos, pvars + 0x40);
+    switch (zap->state) {
     case 0:
-        if (((M_003BD5E0 *)m->parent)->type != 0x1BF6) {
-            if (func_003D3CB0(&m->pos, v + 0x30, 2, m->parent, 0)) {
-                *(vu0_q *)(v + 0x30) = *(vu0_q *)D_L05_001EA6E0;
+        if (((M_003BD5E0 *)zap->parent)->type != 0x1BF6) {
+            if (func_003D3CB0(&zap->pos, pvars + 0x30, 2, zap->parent, 0)) {
+                *(vu0_q *)(pvars + 0x30) = *(vu0_q *)D_L05_001EA6E0;
             }
-            if (func_003D3CB0(&m->pos, v + 0x30, 0, m->parent, 0)) {
+            if (func_003D3CB0(&zap->pos, pvars + 0x30, 0, zap->parent, 0)) {
                 f32 scale;
                 u8 *other;
                 *(vu0_q *)&hit = *(vu0_q *)D_L05_001EA6E0;
-                vec_sub_ba(&dir, v + 0x30, &m->pos);
-                func_0038CF68(&dir, &dir, 1.0f);
-                func_0038CE20(&dir, &dir, 1.0f);
-                dir.w = 5627.9248046875f;
+                vec_sub_ba(&push, pvars + 0x30, &zap->pos);
+                func_0038CF68(&push, &push, 1.0f);
+                func_0038CE20(&push, &push, 1.0f);
+                push.w = 5627.9248046875f;
                 scale = 1.0f;
-                other = func_00382348(m->parent);
+                other = func_00382348(zap->parent);
                 if (other) {
                     scale = (f32)other[0x14];
                 }
-                func_L01_00446760(&damage, m, 1, scale, &dir);
+                func_L01_00446760(&damage, zap, 1, scale, &push);
                 damage.a18 = 1;
                 damage.a19 = 1;
-                damage.type = m->type;
-                func_003D4D00(&hit, 0, m, &damage, 0.25f);
+                damage.type = zap->type;
+                func_003D4D00(&hit, 0, zap, &damage, 0.25f);
                 other = *(u8 **)((u8 *)D_L05_001EA6E0 - 8);
                 if (!other) {
-                    func_L05_003BDFA8(&hit, 15, m);
+                    func_L05_003BDFA8(&hit, 15, zap);
                 } else if (*(s32 *)(other + 0x98)) {
-                    func_L05_003BDFA8(&hit, 10, m);
+                    func_L05_003BDFA8(&hit, 10, zap);
                 }
-                m->state = 1;
-                *(s32 *)(v + 0x10) = (D_L05_001DEAE0 * 5 + 2) / 6;
-                if (((M_003BD5E0 *)m->parent)->type == 0x1BF6) {
-                    *(s32 *)(v + 0x10) <<= 3;
+                zap->state = 1;
+                *(s32 *)(pvars + 0x10) = (D_L05_001DEAE0 * 5 + 2) / 6;
+                if (((M_003BD5E0 *)zap->parent)->type == 0x1BF6) {
+                    *(s32 *)(pvars + 0x10) <<= 3;
                 }
             } else {
-                m->state = 1;
-                *(s32 *)(v + 0x10) = (D_L05_001DEAE0 * 5 + 2) / 6;
-                if (((M_003BD5E0 *)m->parent)->type == 0x1BF6) {
-                    *(s32 *)(v + 0x10) <<= 3;
+                zap->state = 1;
+                *(s32 *)(pvars + 0x10) = (D_L05_001DEAE0 * 5 + 2) / 6;
+                if (((M_003BD5E0 *)zap->parent)->type == 0x1BF6) {
+                    *(s32 *)(pvars + 0x10) <<= 3;
                 }
             }
         } else {
-            m->state = 1;
-            *(s32 *)(v + 0x10) = (D_L05_001DEAE0 * 5 + 2) / 6;
-            if (((M_003BD5E0 *)m->parent)->type == 0x1BF6) {
-                *(s32 *)(v + 0x10) <<= 3;
+            zap->state = 1;
+            *(s32 *)(pvars + 0x10) = (D_L05_001DEAE0 * 5 + 2) / 6;
+            if (((M_003BD5E0 *)zap->parent)->type == 0x1BF6) {
+                *(s32 *)(pvars + 0x10) <<= 3;
             }
         }
         break;
     case 1:
-        if (func_0038CAD0(v + 0x10)) {
-            *(s32 *)(v + 0xC) = 0;
-            D_L05_002A64C0[*(s32 *)(v + 0x60)].h[0] = 0;
-            func_003C2880(m);
+        if (func_0038CAD0(pvars + 0x10)) {
+            *(s32 *)(pvars + 0xC) = 0;
+            D_L05_002A64C0[*(s32 *)(pvars + 0x60)].h[0] = 0;
+            func_003C2880(zap);
             return;
         }
         tbl = D_L05_00220758;
@@ -186,27 +191,27 @@ void func_L05_003BD5E0(M_003BD5E0 *m) {
             /* both outcomes are the same colour (the sibling func_L05_003BDB68 picks two); the test leaves no
              * code, but the two-way set keeps the constant in $s0 across both spawner calls */
             u32 col = 0x1010FF;
-            if (((M_003BD5E0 *)m->parent)->type == 0x1BF6) {
+            if (((M_003BD5E0 *)zap->parent)->type == 0x1BF6) {
                 col = 0x1010FF;
             }
-            part = func_L01_0046FB40(&m->pos, D_L05_001D66B0, 2, col, 2, 127, 16, size, size, 0.0f, 0);
-            if (part) {
-                part[2] = **(u8 **)(tbl + 0x64);
+            particle = func_L01_0046FB40(&zap->pos, D_L05_001D66B0, 2, col, 2, 127, 16, size, size, 0.0f, 0);
+            if (particle) {
+                particle[2] = **(u8 **)(tbl + 0x64);
             }
-            part = func_L01_0046FB40(&m->pos, D_L05_001D66B0, 2, col, -1, 127, 16, size, size, 0.0f, 0);
-            if (part) {
-                part[2] = **(u8 **)(tbl + 0x1A0);
+            particle = func_L01_0046FB40(&zap->pos, D_L05_001D66B0, 2, col, -1, 127, 16, size, size, 0.0f, 0);
+            if (particle) {
+                particle[2] = **(u8 **)(tbl + 0x1A0);
             }
         }
-        if (*(s32 *)(v + 0x10) >= 6) {
-            func_L05_003BD078((u8 *)m);
+        if (*(s32 *)(pvars + 0x10) >= 6) {
+            func_L05_003BD078((u8 *)zap);
         }
-        func_L01_00404A10(func_L05_003BDB68, m);
+        func_L01_00404A10(func_L05_003BDB68, zap);
         break;
     }
-    if (m->pos.x < 2.0f || m->pos.x > 1021.0f || m->pos.y < 2.0f || m->pos.y > 1021.0f || m->pos.z < 2.0f || m->pos.z > 1021.0f) {
-        D_L05_002A64C0[*(s32 *)(v + 0x60)].h[0] = 0;
-        func_003C2880(m);
+    if (zap->pos.x < 2.0f || zap->pos.x > 1021.0f || zap->pos.y < 2.0f || zap->pos.y > 1021.0f || zap->pos.z < 2.0f || zap->pos.z > 1021.0f) {
+        D_L05_002A64C0[*(s32 *)(pvars + 0x60)].h[0] = 0;
+        func_003C2880(zap);
     }
 }
 /* localdecomp:end func_L05_003BD5E0 */
@@ -215,52 +220,54 @@ void func_L05_003BD5E0(M_003BD5E0 *m) {
 extern u8 D_L05_002A4BC0[];
 typedef struct {
     u8 pad0[0x10];
-    s32 x10;
+    s32 frames_left;
     u8 pad14[0x60 - 0x14];
-    s32 x60;
+    s32 slot;
 } M_003BBBC8;
 
 typedef struct {
     u8 pad0[0x68];
-    M_003BBBC8 *x68;
+    M_003BBBC8 *pvars;
     u8 pad6C[0xB8 - 0x6C];
-    u8 *xB8;
+    u8 *owner;
 } O_003BBBC8;
 
 extern void func_L05_003BE190(void *, s32, s32, f32, f32, f32, s32, s32, s32);
 
-void func_L05_003BDB68(O_003BBBC8 *o) {
-    s32 c1 = 0xFF1010;
-    s32 c2 = 0xFF2020;
+/* Draw callback for a zap: draws its four lightning strands, thickening over the first frames.
+   The owner's class picks the colors. */
+void func_L05_003BDB68(O_003BBBC8 *zap) {
+    s32 colour = 0xFF1010;
+    s32 main_colour = 0xFF2020;
     f32 half = 0.5f;
-    M_003BBBC8 *m;
-    s32 kind;
+    M_003BBBC8 *pvars;
+    s32 owner_class;
     s32 n;
 
-    kind = *(s16 *)(o->xB8 + 0xAA);
-    m = o->x68;
-    if (kind == 0x1BF6 || kind == 0x1BDC || kind == 0x1B6C) {
-        c1 = 0x1010FF;
-        c2 = 0x2020FF;
+    owner_class = *(s16 *)(zap->owner + 0xAA);
+    pvars = zap->pvars;
+    if (owner_class == 0x1BF6 || owner_class == 0x1BDC || owner_class == 0x1B6C) {
+        colour = 0x1010FF;
+        main_colour = 0x2020FF;
     }
-    if (m->x10 < 8) {
-        n = m->x10 * 3;
-        func_L05_003BE190((D_L05_002A4BC0 + m->x60 * 0x280 + 0), n, n, half * 0.12f, half * 0.22f, 0.2f, 10, 0x7F7F7F, c2);
-        func_L05_003BE190((D_L05_002A4BC0 + m->x60 * 0x280 + 160), m->x10 * 2, m->x10 * 2, half * 0.1f, half * 0.19f, 0.2f, 10, 0x7F7F7F, c1);
-        func_L05_003BE190((D_L05_002A4BC0 + m->x60 * 0x280 + 320), m->x10 * 2, m->x10 * 2, half * 0.1f, half * 0.19f, 0.2f, 10, 0x7F7F7F, c1);
-        func_L05_003BE190((D_L05_002A4BC0 + m->x60 * 0x280 + 480), m->x10 * 2, m->x10 * 2, 0.03f, 0.09f, 0.2f, 10, 0x7F7F7F, c1);
+    if (pvars->frames_left < 8) {
+        n = pvars->frames_left * 3;
+        func_L05_003BE190((D_L05_002A4BC0 + pvars->slot * 0x280 + 0), n, n, half * 0.12f, half * 0.22f, 0.2f, 10, 0x7F7F7F, main_colour);
+        func_L05_003BE190((D_L05_002A4BC0 + pvars->slot * 0x280 + 160), pvars->frames_left * 2, pvars->frames_left * 2, half * 0.1f, half * 0.19f, 0.2f, 10, 0x7F7F7F, colour);
+        func_L05_003BE190((D_L05_002A4BC0 + pvars->slot * 0x280 + 320), pvars->frames_left * 2, pvars->frames_left * 2, half * 0.1f, half * 0.19f, 0.2f, 10, 0x7F7F7F, colour);
+        func_L05_003BE190((D_L05_002A4BC0 + pvars->slot * 0x280 + 480), pvars->frames_left * 2, pvars->frames_left * 2, 0.03f, 0.09f, 0.2f, 10, 0x7F7F7F, colour);
         return;
     }
-    if (*(s16 *)(o->xB8 + 0xAA) == 0x1BF6) {
-        func_L05_003BE190((D_L05_002A4BC0 + m->x60 * 0x280 + 0), 0x80, 0x80, 0.2f, 0.4f, 0.5f, 10, 0x7F7F7F, c1);
-        func_L05_003BE190((D_L05_002A4BC0 + m->x60 * 0x280 + 160), 0x40, 0x40, 0.15f, 0.2f, 0.5f, 10, 0x7F7F7F, c1);
-        func_L05_003BE190((D_L05_002A4BC0 + m->x60 * 0x280 + 320), 0x40, 0x40, 0.15f, 0.2f, 0.5f, 10, 0x7F7F7F, c1);
-        func_L05_003BE190((D_L05_002A4BC0 + m->x60 * 0x280 + 480), 0x40, 0x40, 0.15f, 0.2f, 0.5f, 10, 0x7F7F7F, c1);
+    if (*(s16 *)(zap->owner + 0xAA) == 0x1BF6) {
+        func_L05_003BE190((D_L05_002A4BC0 + pvars->slot * 0x280 + 0), 0x80, 0x80, 0.2f, 0.4f, 0.5f, 10, 0x7F7F7F, colour);
+        func_L05_003BE190((D_L05_002A4BC0 + pvars->slot * 0x280 + 160), 0x40, 0x40, 0.15f, 0.2f, 0.5f, 10, 0x7F7F7F, colour);
+        func_L05_003BE190((D_L05_002A4BC0 + pvars->slot * 0x280 + 320), 0x40, 0x40, 0.15f, 0.2f, 0.5f, 10, 0x7F7F7F, colour);
+        func_L05_003BE190((D_L05_002A4BC0 + pvars->slot * 0x280 + 480), 0x40, 0x40, 0.15f, 0.2f, 0.5f, 10, 0x7F7F7F, colour);
     } else {
-        func_L05_003BE190((D_L05_002A4BC0 + m->x60 * 0x280 + 0), 0x32, 0x32, 0.04f, 0.15f, 0.2f, 10, 0x7F7F7F, c1);
-        func_L05_003BE190((D_L05_002A4BC0 + m->x60 * 0x280 + 160), 0xF, 0xF, 0.03f, 0.09f, 0.2f, 10, 0x7F7F7F, c1);
-        func_L05_003BE190((D_L05_002A4BC0 + m->x60 * 0x280 + 320), 0xF, 0xF, 0.03f, 0.09f, 0.2f, 10, 0x7F7F7F, c1);
-        func_L05_003BE190((D_L05_002A4BC0 + m->x60 * 0x280 + 480), 0xF, 0xF, 0.03f, 0.09f, 0.2f, 10, 0x7F7F7F, c1);
+        func_L05_003BE190((D_L05_002A4BC0 + pvars->slot * 0x280 + 0), 0x32, 0x32, 0.04f, 0.15f, 0.2f, 10, 0x7F7F7F, colour);
+        func_L05_003BE190((D_L05_002A4BC0 + pvars->slot * 0x280 + 160), 0xF, 0xF, 0.03f, 0.09f, 0.2f, 10, 0x7F7F7F, colour);
+        func_L05_003BE190((D_L05_002A4BC0 + pvars->slot * 0x280 + 320), 0xF, 0xF, 0.03f, 0.09f, 0.2f, 10, 0x7F7F7F, colour);
+        func_L05_003BE190((D_L05_002A4BC0 + pvars->slot * 0x280 + 480), 0xF, 0xF, 0.03f, 0.09f, 0.2f, 10, 0x7F7F7F, colour);
     }
 }
 /* localdecomp:end func_L05_003BDB68 */
@@ -273,34 +280,35 @@ extern u8 *func_L01_004669B0(void *, f32, f32, f32, f32, s32, void *, u32, s32);
 extern vu0_v4 D_001A4EC0;
 extern vu0_v4 D_L05_001E2680;
 
+/* Spawns 20 smoke particles scattered around the point pos. */
 void func_L05_003BDFA8(vu0_v4 *pos) {
     vu0_v4 d;
-    vu0_v4 a;
-    vu0_v4 c;
-    u8 *r;
-    u8 *t;
+    vu0_v4 velocity;
+    vu0_v4 spawn_pos;
+    u8 *particle;
+    u8 *particle_data;
     s32 i;
     s32 k;
-    f32 sz;
+    f32 size;
 
     vec_sub_ab(&d, &D_L05_001E2680, pos);
     for (i = 0; i < 20; i++) {
-        func_0038CE20(&a, &D_001A4EC0, -(func_003824E0(0.2f, 3.0f) * 0.020000001f));
+        func_0038CE20(&velocity, &D_001A4EC0, -(func_003824E0(0.2f, 3.0f) * 0.020000001f));
         k = (s32)func_L01_00443A18(1.0f, 2.0f);
-        sz = func_003824E0(0.3f, 0.75f) * 210000.0f;
-        c.x = pos->x + func_L01_00443A18(0.0f, 0.2f);
-        c.y = pos->y + func_L01_00443A18(0.0f, 0.2f);
-        c.z = pos->z + func_L01_00443A18(0.0f, 0.2f);
-        r = func_L01_004669B0(&c, 0.0f, 1.0f, 1.01f, sz, k, &a, 0x7F202020, 0);
-        if (r != 0) {
-            *(s16 *)(r + 0xA) = 0x4B;
-            t = r + 0x20;
-            r[0x3] = 0x44;
-            r[0x9] = 0x44;
-            *(f32 *)(t + 0x1C) = 4.0f;
-            *(s32 *)(t + 0x4) = 3;
-            t[0xA] = 0x30;
-            t[0xB] = r[0xA];
+        size = func_003824E0(0.3f, 0.75f) * 210000.0f;
+        spawn_pos.x = pos->x + func_L01_00443A18(0.0f, 0.2f);
+        spawn_pos.y = pos->y + func_L01_00443A18(0.0f, 0.2f);
+        spawn_pos.z = pos->z + func_L01_00443A18(0.0f, 0.2f);
+        particle = func_L01_004669B0(&spawn_pos, 0.0f, 1.0f, 1.01f, size, k, &velocity, 0x7F202020, 0);
+        if (particle != 0) {
+            *(s16 *)(particle + 0xA) = 0x4B;
+            particle_data = particle + 0x20;
+            particle[0x3] = 0x44;
+            particle[0x9] = 0x44;
+            *(f32 *)(particle_data + 0x1C) = 4.0f;
+            *(s32 *)(particle_data + 0x4) = 3;
+            particle_data[0xA] = 0x30;
+            particle_data[0xB] = particle[0xA];
         }
     }
 }
@@ -321,9 +329,12 @@ extern void func_003D2DA0(void *, void *, s32);
 extern long func_00389598(s32);
 extern void func_003A9440(s32, unsigned long);
 
-void func_L05_003BE190(void *pv, s32 a1, s32 a2, f32 w0, f32 w1, f32 k, s32 n, s32 c0, s32 c1) {
-    Q_003BE190 q1;
-    Q_003BE190 q2;
+/* Draws a glowing path through n points as camera-facing quads: a core of half width w0 and an
+   outer layer of half width w1 whose segments are lengthened by the fraction k. a1 and a2 are
+   the layers' alphas, c0 and c1 their colors. */
+void func_L05_003BE190(void *path, s32 core_alpha, s32 glow_alpha, f32 core_width, f32 glow_width, f32 overlap, s32 count, s32 core_colour, s32 glow_colour) {
+    Q_003BE190 core;
+    Q_003BE190 glow;
     vu0_v4 perp;
     vu0_v4 r;
     vu0_v4 a;
@@ -334,7 +345,7 @@ void func_L05_003BE190(void *pv, s32 a1, s32 a2, f32 w0, f32 w1, f32 k, s32 n, s
     vu0_v4 u;
     vu0_v4 c;
     vu0_v4 s;
-    vu0_v4 *p = pv;
+    vu0_v4 *points = path;
     s32 col0;
     s32 col1;
     f32 len;
@@ -344,72 +355,72 @@ void func_L05_003BE190(void *pv, s32 a1, s32 a2, f32 w0, f32 w1, f32 k, s32 n, s
     f32 l1;
     s32 i;
 
-    q1.x78 = func_00389598(0xE);
-    col0 = c0 | (a1 << 24);
-    q1.x88 = 0x8000000048L;
-    q1.x80 = 0xFF9000000260L;
-    q1.x70 = 0;
-    q1.col[0] = q1.col[1] = q1.col[2] = q1.col[3] = col0;
-    q2.x78 = func_00389598(0x10);
-    q2.x88 = q1.x88;
-    q2.x80 = q1.x80;
-    q2.x70 = q1.x70;
-    col1 = c1 | (a2 << 24);
-    q2.col[0] = q2.col[1] = q2.col[2] = q2.col[3] = col1;
-    q2.uv[0] = 0.0f;
-    q2.uv[1] = 0.0f;
-    q2.uv[2] = 0.0f;
-    q2.uv[3] = 1.0f;
-    q2.uv[4] = 1.0f;
-    q2.uv[5] = 0.0f;
-    q2.uv[6] = 1.0f;
-    q2.uv[7] = 1.0f;
-    q1.uv[0] = 0.0f;
-    q1.uv[1] = 0.0f;
-    q1.uv[2] = 0.0f;
-    q1.uv[3] = 1.0f;
-    q1.uv[4] = 1.0f;
-    q1.uv[5] = 0.0f;
-    q1.uv[6] = 1.0f;
-    q1.uv[7] = 1.0f;
+    core.x78 = func_00389598(0xE);
+    col0 = core_colour | (core_alpha << 24);
+    core.x88 = 0x8000000048L;
+    core.x80 = 0xFF9000000260L;
+    core.x70 = 0;
+    core.col[0] = core.col[1] = core.col[2] = core.col[3] = col0;
+    glow.x78 = func_00389598(0x10);
+    glow.x88 = core.x88;
+    glow.x80 = core.x80;
+    glow.x70 = core.x70;
+    col1 = glow_colour | (glow_alpha << 24);
+    glow.col[0] = glow.col[1] = glow.col[2] = glow.col[3] = col1;
+    glow.uv[0] = 0.0f;
+    glow.uv[1] = 0.0f;
+    glow.uv[2] = 0.0f;
+    glow.uv[3] = 1.0f;
+    glow.uv[4] = 1.0f;
+    glow.uv[5] = 0.0f;
+    glow.uv[6] = 1.0f;
+    glow.uv[7] = 1.0f;
+    core.uv[0] = 0.0f;
+    core.uv[1] = 0.0f;
+    core.uv[2] = 0.0f;
+    core.uv[3] = 1.0f;
+    core.uv[4] = 1.0f;
+    core.uv[5] = 0.0f;
+    core.uv[6] = 1.0f;
+    core.uv[7] = 1.0f;
 
-    vec_sub_ab(&a, &p[0], &D_L05_001E2680);
-    vec_sub_ab(&b, &p[1], &p[0]);
+    vec_sub_ab(&a, &points[0], &D_L05_001E2680);
+    vec_sub_ab(&b, &points[1], &points[0]);
     func_0038CE90(&perp, &b, &a);
     m0 = func_0038CEA8(&perp);
     if (m0 != 0.0f) {
         m0 = 1.0f / m0;
     }
-    func_0038CE20(&perp, &perp, w0 * m0);
-    vec_add_ba(&q1.m[0], &p[0], &perp);
-    vec_sub_ab(&q1.m[1], &p[0], &perp);
+    func_0038CE20(&perp, &perp, core_width * m0);
+    vec_add_ba(&core.m[0], &points[0], &perp);
+    vec_sub_ab(&core.m[1], &points[0], &perp);
 
-    for (i = 1; i < n - 1; i++) {
-        vec_sub_ab(&a, &p[i], &D_L05_001E2680);
-        vec_sub_ab(&b, &p[i + 1], &p[i]);
+    for (i = 1; i < count - 1; i++) {
+        vec_sub_ab(&a, &points[i], &D_L05_001E2680);
+        vec_sub_ab(&b, &points[i + 1], &points[i]);
         func_0038CE90(&perp, &b, &a);
         m1 = func_0038CEA8(&perp);
         if (m1 != 0.0f) {
             m1 = 1.0f / m1;
         }
-        func_0038CE20(&perp, &perp, w0 * m1);
-        vec_add_ba(&q1.m[2], &p[i], &perp);
-        vec_sub_ab(&q1.m[3], &p[i], &perp);
+        func_0038CE20(&perp, &perp, core_width * m1);
+        vec_add_ba(&core.m[2], &points[i], &perp);
+        vec_sub_ab(&core.m[3], &points[i], &perp);
         if (i == 1) {
-            q1.col[0] = q1.col[1] = c0;
-        } else if (i == n - 2) {
-            q1.col[2] = q1.col[3] = c0;
+            core.col[0] = core.col[1] = core_colour;
+        } else if (i == count - 2) {
+            core.col[2] = core.col[3] = core_colour;
         } else if (i == 2) {
-            q1.col[0] = q1.col[1] = col0;
+            core.col[0] = core.col[1] = col0;
         }
-        func_003D2DA0(&q1, 0, 0);
-        q1.m[0] = q1.m[2];
-        q1.m[1] = q1.m[3];
+        func_003D2DA0(&core, 0, 0);
+        core.m[0] = core.m[2];
+        core.m[1] = core.m[3];
     }
 
-    for (i = 0; i < n - 1; i++) {
-        vec_sub_ab(&t, &p[i], &D_L05_001E2680);
-        vec_sub_ab(&u, &p[i + 1], &D_L05_001E2680);
+    for (i = 0; i < count - 1; i++) {
+        vec_sub_ab(&t, &points[i], &D_L05_001E2680);
+        vec_sub_ab(&u, &points[i + 1], &D_L05_001E2680);
         l0 = func_0038CEA8(&t);
         l1 = func_0038CEA8(&u);
         if (l1 < l0) {
@@ -428,7 +439,7 @@ void func_L05_003BE190(void *pv, s32 a1, s32 a2, f32 w0, f32 w1, f32 k, s32 n, s
         vec_add_ba(&v, &D_L05_001E2680, &t);
         vec_add_ab(&w, &D_L05_001E2680, &u);
         vec_sub_ba(&b, &w, &v);
-        func_0038CE20(&s, &b, k);
+        func_0038CE20(&s, &b, overlap);
         vec_sub_ab(&v, &v, &s);
         vec_add_ab(&w, &w, &s);
         vec_sub_ab(&c, &D_L05_001E2680, &v);
@@ -437,19 +448,19 @@ void func_L05_003BE190(void *pv, s32 a1, s32 a2, f32 w0, f32 w1, f32 k, s32 n, s
         if (len != 0.0f) {
             len = 1.0f / len;
         }
-        func_0038CE20(&r, &perp, w1 * len);
-        vec_add_ba(&q2.m[0], &v, &r);
-        vec_sub_ab(&q2.m[1], &v, &r);
-        vec_add_ba(&q2.m[2], &w, &r);
-        vec_sub_ab(&q2.m[3], &w, &r);
+        func_0038CE20(&r, &perp, glow_width * len);
+        vec_add_ba(&glow.m[0], &v, &r);
+        vec_sub_ab(&glow.m[1], &v, &r);
+        vec_add_ba(&glow.m[2], &w, &r);
+        vec_sub_ab(&glow.m[3], &w, &r);
         if (i == 0) {
-            q2.col[0] = q2.col[1] = c1;
-        } else if (i == n - 2) {
-            q2.col[2] = q2.col[3] = c1;
+            glow.col[0] = glow.col[1] = glow_colour;
+        } else if (i == count - 2) {
+            glow.col[2] = glow.col[3] = glow_colour;
         } else if (i == 1) {
-            q2.col[0] = q2.col[1] = col1;
+            glow.col[0] = glow.col[1] = col1;
         }
-        func_003D2DA0(&q2, 0, 0);
+        func_003D2DA0(&glow, 0, 0);
     }
     func_003A9440(0x47, 0x5360B);
 }

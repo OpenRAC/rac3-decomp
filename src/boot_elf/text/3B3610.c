@@ -50,17 +50,19 @@ extern u8 D_001D4BE0_b_003ADCB0;
 extern s32 func_0012BE28();
 extern void func_0013AD58();
 extern void func_0039E9C0();
-void func_003B3610(void *a, s32 b) {
-    S_003ADCB0 *e = &D_00142430;
+/* Starts a save: reads and converts the clock, packs the game state into `save_data` and queues
+   memory card operation 0x13 for `slot` unless one is already queued. */
+void func_003B3610(void *save_data, s32 slot) {
+    S_003ADCB0 *card = &D_00142430;
     func_0012BE28(&D_001D4BE0);
     func_0013AD58(&D_001D4BE0_b_003ADCB0);
-    func_0039E9C0(a);
-    e->f174 = (s32)a;
-    e->h18 = b;
-    e->f148 = 0;
-    if (e->f164 < 0) {
-        e->f168 = 0;
-        e->f164 = 0x13;
+    func_0039E9C0(save_data);
+    card->f174 = (s32)save_data;
+    card->h18 = slot;
+    card->f148 = 0;
+    if (card->f164 < 0) {
+        card->f168 = 0;
+        card->f164 = 0x13;
     }
 }
 /* localdecomp:end func_003B3610 */
@@ -71,18 +73,20 @@ extern s32 D_001D888C;
 extern void (*D_001DA100)();
 extern s32 func_003A1398(s32, s32);
 extern void func_003B3D90(void);
+/* Front-end task 6: runs and clears the one-shot callback D_001DA100, leaves the current screen,
+   then finishes two frames later. */
 void func_003B3690(void) {
-    s32 t = D_001D888C;
-    switch (t) {
+    s32 step = D_001D888C;
+    switch (step) {
     case 0:
         if (D_001DA100 != 0) {
             D_001DA100();
             D_001DA100 = 0;
         }
         func_003A1398(0, 0);
-        t = D_001D888C;
-        t += 1;
-        D_001D888C = t;
+        step = D_001D888C;
+        step += 1;
+        D_001D888C = step;
         break;
     case 1:
         D_001D888C = 2;

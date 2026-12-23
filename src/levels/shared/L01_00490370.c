@@ -47,6 +47,8 @@ extern s32 func_L01_00517918_00490370(s32);
 extern void func_L01_00490930(void);
 extern void func_003A2750(s32);
 
+/* Stop callback of the options screen: releases GUI slots 16, 17 and 20, releases the image
+   loader's buffers and waits for disc work. */
 void func_L01_00490370(void) {
     func_L01_00517918_00490370(16);
     func_L01_00517918_00490370(17);
@@ -59,6 +61,7 @@ void func_L01_00490370(void) {
 /* localdecomp:start func_L01_004903B0 */
 extern void func_L01_0047E4B8_004903B0();
 
+/* Pre-draw callback of the options screen; only calls the shared pause-menu one, which is empty. */
 void func_L01_004903B0(void) {
     func_L01_0047E4B8_004903B0();
 }
@@ -67,6 +70,7 @@ void func_L01_004903B0(void) {
 /* localdecomp:start func_L01_004903D0 */
 extern void func_L01_0047E520_004903D0();
 
+/* Post-draw callback of the options screen; only calls the shared pause-menu one. */
 void func_L01_004903D0(void) {
     func_L01_0047E520_004903D0();
 }

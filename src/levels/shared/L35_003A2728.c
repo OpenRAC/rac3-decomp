@@ -37,35 +37,38 @@ extern void func_L01_003303B8(void *, s32, s32, s32, s32, s32, s32, s32, f32, f3
                               s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32);
 extern void func_003C2880(void *);
 
-void func_L35_003A2728(u8 *arg) {
-    M_003A2728 *m = (M_003A2728 *)arg;
-    s32 st = m->b20;
-    P_003A2728 *p = m->p68;
-    vu0_v4 v90;
-    vu0_v4 d;
+/* Update of a falling explosive: state 0 applies gravity and moves it until it strikes something
+   while moving towards the contact point, or leaves the view; state 1 damages what is around,
+   spawns an explosion and removes it. */
+void func_L35_003A2728(u8 *moby_ptr) {
+    M_003A2728 *moby = (M_003A2728 *)moby_ptr;
+    s32 state = moby->b20;
+    P_003A2728 *pvars = moby->p68;
+    vu0_v4 to_contact;
+    vu0_v4 gravity;
 
-    switch (st) {
+    switch (state) {
     case 0:
-        qzero(&d);
-        d.z = p->f18;
-        vec_add_ba(&p->v0, &p->v0, &d);
-        vec_add_ba(&m->pos, &m->pos, &p->v0);
-        if ((func_L01_003FB640(&m->pos, 0, arg, D_L35_001DE95C * m->f2C / *(f32 *)(m->p24 + 0x24)) != 0 &&
-             (vec_sub_ba(&v90, &D_L35_001E92E0, &m->pos), func_0038CE68(&v90, &d) > 0.0f)) ||
-            func_L30_0034D8D8(&m->pos, D_L35_001DE958) == 0) {
-            func_L01_004450F0(m, 1, -1);
+        qzero(&gravity);
+        gravity.z = pvars->f18;
+        vec_add_ba(&pvars->v0, &pvars->v0, &gravity);
+        vec_add_ba(&moby->pos, &moby->pos, &pvars->v0);
+        if ((func_L01_003FB640(&moby->pos, 0, moby_ptr, D_L35_001DE95C * moby->f2C / *(f32 *)(moby->p24 + 0x24)) != 0 &&
+             (vec_sub_ba(&to_contact, &D_L35_001E92E0, &moby->pos), func_0038CE68(&to_contact, &gravity) > 0.0f)) ||
+            func_L30_0034D8D8(&moby->pos, D_L35_001DE958) == 0) {
+            func_L01_004450F0(moby, 1, -1);
         }
         break;
     case 1:
-        if (func_L01_004561B8(m)) {
-            func_L30_0034CB68(arg, D_L35_001D66B0, 1, -1, 1.0f, 0, 0, D_L35_001DE95C * m->f2C / *(f32 *)(m->p24 + 0x24));
-            if (p->w10 != 0) {
-                func_L30_0034CB68(arg, D_L35_001D66B0, 0, -1, 1.0f, 0, 0, D_L35_001DE95C * m->f2C / *(f32 *)(m->p24 + 0x24));
+        if (func_L01_004561B8(moby)) {
+            func_L30_0034CB68(moby_ptr, D_L35_001D66B0, 1, -1, 1.0f, 0, 0, D_L35_001DE95C * moby->f2C / *(f32 *)(moby->p24 + 0x24));
+            if (pvars->w10 != 0) {
+                func_L30_0034CB68(moby_ptr, D_L35_001D66B0, 0, -1, 1.0f, 0, 0, D_L35_001DE95C * moby->f2C / *(f32 *)(moby->p24 + 0x24));
             }
-            func_L01_003303B8(&m->pos, 0, 0x19, 0x14, 0x14, 0x14, 0x2D, 1, D_L35_001DE954, 0.0f, 0.0f, 2.0f, 1, 1, 0, 0, 1,
+            func_L01_003303B8(&moby->pos, 0, 0x19, 0x14, 0x14, 0x14, 0x2D, 1, D_L35_001DE954, 0.0f, 0.0f, 2.0f, 1, 1, 0, 0, 1,
                               1, 0x1010000, 0, 0x388EF7, 0x63F7, 0x407FFF, 0x20FF, 0x8FFF, 0x3064FF, 0x7F60A0FF,
                               0x280000FF, 0x3064FF, 0);
-            func_003C2880(m);
+            func_003C2880(moby);
         }
         break;
     }

@@ -18,6 +18,7 @@ __asm__(".extern D_001DA124, 16");
 extern u8 D_001D88B8[] __attribute__((section(".sdata")));
 __asm__(".extern D_001D88B8, 16");
 
+/* Returns a static two-word object (type 1 and a vtable), constructing it on first use. */
 s32 *func_003B4738(void) {
     if (D_001DA12C == 0) {
         D_001DA124 = D_001D88B8;

@@ -5,13 +5,15 @@
 
 extern void func_L24_0035A550(void *, f32);
 
-void func_L24_0035A908(u8 *a0, s32 a1) {
-    u8 *p;
-    if (a1 != 0 || a0[0x20] == 9) {
-        p = *(u8 **)(a0 + 0x68);
-        vec_add_ab(a0 + 0x10, a0 + 0x10, p + 0x170);
-        func_L24_0035A550(a0, -*(f32 *)(p + 0x1BC));
-        *(u16 *)(a0 + 0x34) &= 0xFEFF;
+/* Ends the charge if the moby is in state 9 or the flag is set: adds the flight velocity back
+   onto its position, undoes the hover height shift and clears mode bit 0x100. */
+void func_L24_0035A908(u8 *moby, s32 force) {
+    u8 *pvars;
+    if (force != 0 || moby[0x20] == 9) {
+        pvars = *(u8 **)(moby + 0x68);
+        vec_add_ab(moby + 0x10, moby + 0x10, pvars + 0x170);
+        func_L24_0035A550(moby, -*(f32 *)(pvars + 0x1BC));
+        *(u16 *)(moby + 0x34) &= 0xFEFF;
     }
 }
 /* localdecomp:end func_L24_0035A908 */

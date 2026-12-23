@@ -40,21 +40,24 @@ extern u8 D_001D6008_0039AC98;
 extern s32 func_003A2A30();
 extern void func_0039AB28();
 extern void func_0039AB78();
-s32 func_0039AC98(s32 a0, s32 a1, s32 a2, s32 a3) {
-    s32 t;
-    if (D_160C40_0039AC98.el[a0].f8 != 0) {
-        t = D_001D6000_0039AC98;
-        if (t == -1) {
-            *(volatile s32 *)&D_001D6000_0039AC98 = a0;
-            *(volatile s32 *)&D_001D6004_0039AC98 = a1;
-            *(volatile s32 *)&D_001D6008_0039AC98 = a2;
-            if (a1 >= 0) {
-                D_16C690_0039AC98.f34[a1] = t;
+/* Starts reading a gadget into buffer for a slot, its sound data first unless skip_sounds is
+   set. Returns the read call's result, or 0 when the gadget has no data or another read is
+   pending. */
+s32 func_0039AC98(s32 gadget_index, s32 slot, s32 buffer, s32 skip_sounds) {
+    s32 pending;
+    if (D_160C40_0039AC98.el[gadget_index].f8 != 0) {
+        pending = D_001D6000_0039AC98;
+        if (pending == -1) {
+            *(volatile s32 *)&D_001D6000_0039AC98 = gadget_index;
+            *(volatile s32 *)&D_001D6004_0039AC98 = slot;
+            *(volatile s32 *)&D_001D6008_0039AC98 = buffer;
+            if (slot >= 0) {
+                D_16C690_0039AC98.f34[slot] = pending;
             }
-            if (D_160C40_0039AC98.el[a0].f10 != 0 && a3 == 0) {
-                return func_003A2A30(a2, D_160C40_0039AC98.el[a0].fC + D_160C40_0039AC98.g458C, D_160C40_0039AC98.el[a0].f10, func_0039AB78, &D_001D6000_0039AC98);
+            if (D_160C40_0039AC98.el[gadget_index].f10 != 0 && skip_sounds == 0) {
+                return func_003A2A30(buffer, D_160C40_0039AC98.el[gadget_index].fC + D_160C40_0039AC98.g458C, D_160C40_0039AC98.el[gadget_index].f10, func_0039AB78, &D_001D6000_0039AC98);
             }
-            return func_003A2A30(a2, D_160C40_0039AC98.el[a0].f4 + D_160C40_0039AC98.g458C, D_160C40_0039AC98.el[a0].f8, func_0039AB28, &D_001D6000_0039AC98);
+            return func_003A2A30(buffer, D_160C40_0039AC98.el[gadget_index].f4 + D_160C40_0039AC98.g458C, D_160C40_0039AC98.el[gadget_index].f8, func_0039AB28, &D_001D6000_0039AC98);
         }
         return 0;
     }

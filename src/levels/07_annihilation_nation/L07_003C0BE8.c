@@ -26,33 +26,36 @@ extern void func_L01_004450F0(s32, s32, s32);
 extern void func_L07_003C1E48(char *);
 extern void func_L07_003C1E80(char *);
 
-void func_L07_003C0BE8(u8 *obj) {
-    P_003C0BE8 *p68;
-    char *p;
+/* Initializes the arena terminal. On the first visit it sends the terminal straight to the
+   introductory path (state 10); otherwise it fires a pending reward trigger if one is owed and
+   picks the starting state. */
+void func_L07_003C0BE8(u8 *moby) {
+    P_003C0BE8 *vars;
+    char *linked;
 
     func_L01_0042B068(1, 0);
-    p68 = *(P_003C0BE8 **)(obj + 0x68);
-    D_001DE550_sda = obj;
-    func_L01_0045F1E8(p68->f1C, -1);
+    vars = *(P_003C0BE8 **)(moby + 0x68);
+    D_001DE550_sda = moby;
+    func_L01_0045F1E8(vars->f1C, -1);
 
     if ((D_00142C30[0] & 0x10000) == 0) {
-        p = D_L07_001DF41C + (p68->f8 << 8);
-        func_L01_00456230(p, 1);
-        (*(void (**)(char *))(p + 0x64))(p);
-        func_L01_004450F0((s32)obj, 0xA, -1);
+        linked = D_L07_001DF41C + (vars->f8 << 8);
+        func_L01_00456230(linked, 1);
+        (*(void (**)(char *))(linked + 0x64))(linked);
+        func_L01_004450F0((s32)moby, 0xA, -1);
         return;
     }
     if (D_001426E0[0x8F] != 0 && D_00142CBE[0] == 0) {
-        func_L07_003C1E48((char *)obj);
-        func_L01_004450F0((s32)obj, 1, -1);
+        func_L07_003C1E48((char *)moby);
+        func_L01_004450F0((s32)moby, 1, -1);
         return;
     }
     if (D_001426E0[0x91] != 0 && D_001D5530[0xD] == 0) {
-        func_L07_003C1E80((char *)obj);
-        func_L01_004450F0((s32)obj, 1, -1);
+        func_L07_003C1E80((char *)moby);
+        func_L01_004450F0((s32)moby, 1, -1);
         return;
     }
-    func_L01_004450F0((s32)obj, 2, -1);
+    func_L01_004450F0((s32)moby, 2, -1);
 }
 /* localdecomp:end func_L07_003C0BE8 */
 
@@ -61,10 +64,12 @@ void func_L01_003EB5E0(s32, s32);
 void func_L01_004450F0(s32, s32, s32);
 void func_L01_005003D0(s32, s32);
 
-void func_L07_003C0D00(s32 arg0) {
+/* Leaves the arena menu: returns the hero to idle, ends the scripted camera and puts the
+   terminal back in its waiting state. */
+void func_L07_003C0D00(s32 moby) {
     func_L01_005003D0(0, 1);
     func_L01_003EB5E0(0, 2);
-    func_L01_004450F0(arg0, 1, -1);
+    func_L01_004450F0(moby, 1, -1);
 }
 /* localdecomp:end func_L07_003C0D00 */
 
@@ -82,18 +87,20 @@ extern void func_L07_003C17C0(void *);
 extern void func_L01_005003D0(s32, s32);
 extern void func_L01_004450F0(s32, s32, s32);
 
+/* Opens the arena challenge menu: fills in the labels, works out which challenges are completed
+   and which are open, draws the list and freezes the hero. */
 void func_L07_003C0D48(void) {
-    u8 *obj = D_001DE550_sda;
-    u8 *d = *(u8 **)(obj + 0x68);
+    u8 *moby = D_001DE550_sda;
+    u8 *vars = *(u8 **)(moby + 0x68);
 
     func_L01_00516FD8(0x47001E, &D_L07_001E1710_003C0D48);
     func_L01_00516FD8(0x470019, (void *)func_00381FF0(0xC45));
     func_L01_00516FD8(0x47001A, &D_L07_001E1708_003C0D48);
     func_L01_00516FD8(0x470007, (void *)func_00381FF0(0xC44));
-    func_L07_003C0FC8(d + 0x20, d + 0x24, d + 0x39, d + 0x3A);
-    func_L07_003C17C0(obj);
+    func_L07_003C0FC8(vars + 0x20, vars + 0x24, vars + 0x39, vars + 0x3A);
+    func_L07_003C17C0(moby);
     func_L01_005003D0(0x74, 1);
-    func_L01_004450F0((s32)obj, 4, -1);
+    func_L01_004450F0((s32)moby, 4, -1);
 }
 /* localdecomp:end func_L07_003C0D48 */
 
@@ -103,9 +110,11 @@ __asm__(".extern D_L07_001DF41C, 16");
 
 extern void func_L07_00330748(s32 a);
 void func_L01_004450F0(s32, s32, s32);
-void func_L07_003C0E08(O_B *a0, s32 kind) {
-    func_L07_00330748((s32)(D_L07_001DF41C + (a0->p68->idx << 8)));
-    func_L01_004450F0((s32)a0, 6, -1);
+/* Starts a challenge of the first kind by calling func_L07_00330748 on the terminal's second
+   linked moby, then sets state 6. kind is not used. */
+void func_L07_003C0E08(O_B *moby, s32 kind) {
+    func_L07_00330748((s32)(D_L07_001DF41C + (moby->p68->idx << 8)));
+    func_L01_004450F0((s32)moby, 6, -1);
 }
 /* localdecomp:end func_L07_003C0E08 */
 
@@ -115,11 +124,13 @@ __asm__(".extern D_L07_001DF41C, 16");
 extern void func_L01_004F50C8(void *a, void *b, s32 c, s32 d);
 extern void func_L07_003BA500(void *p, s32 flag);
 
-void func_L07_003C0E58(char *obj, s32 flag) {
-    char *p = D_L07_001DF41C + (**(s32 **)(obj + 0x68) << 8);
-    func_L01_004F50C8(p + 0x10, p + 0xF0, 0x74, 1);
-    func_L07_003BA500(p, flag & 0xFF);
-    func_L01_004450F0(obj, 5, -1);
+/* Starts a challenge of the second kind: moves the hero to the terminal's first linked moby,
+   starts it with the given variant and sets state 5. */
+void func_L07_003C0E58(char *moby, s32 variant) {
+    char *controller = D_L07_001DF41C + (**(s32 **)(moby + 0x68) << 8);
+    func_L01_004F50C8(controller + 0x10, controller + 0xF0, 0x74, 1);
+    func_L07_003BA500(controller, variant & 0xFF);
+    func_L01_004450F0(moby, 5, -1);
 }
 /* localdecomp:end func_L07_003C0E58 */
 
@@ -127,14 +138,16 @@ void func_L07_003C0E58(char *obj, s32 flag) {
 typedef struct { u8 pad0[4]; s16 h4; u8 pad6[0x1E]; } E_003C0ED8;
 extern E_003C0ED8 D_L07_002BC920[];
 extern void func_L07_003C0F40(u8 *);
-void func_L07_003C0ED8(u8 *arg0, s32 i) {
-    u8 *p = *(u8 **)(arg0 + 0x68);
-    E_003C0ED8 *e = &D_L07_002BC920[i];
-    if (e->h4 == -1) {
-        func_L01_004450F0(arg0, 8, -1);
+/* Moves on from a won challenge: starts its follow-on round if the table names one, otherwise
+   sets state 8 to fade out. */
+void func_L07_003C0ED8(u8 *moby, s32 challenge) {
+    u8 *vars = *(u8 **)(moby + 0x68);
+    E_003C0ED8 *entry = &D_L07_002BC920[challenge];
+    if (entry->h4 == -1) {
+        func_L01_004450F0(moby, 8, -1);
     } else {
-        p[0x38] = e->h4;
-        func_L07_003C0F40(arg0);
+        vars[0x38] = entry->h4;
+        func_L07_003C0F40(moby);
     }
 }
 /* localdecomp:end func_L07_003C0ED8 */
@@ -163,19 +176,21 @@ extern void func_L01_004596E8(s32, s32);
 extern void func_L01_00459AF8(void);
 extern void func_L01_005003D0(s32, s32);
 
-void func_L07_003C0F40(u8 *arg0) {
-    S_003C0F40 *p = *(S_003C0F40 **)(arg0 + 0x68);
-    E_003C0F40 *e = &D_L07_002BC920_003C0F40[p->b38];
+/* Starts the currently selected challenge with the routine for its kind, clears the previous
+   result and returns the hero to idle. */
+void func_L07_003C0F40(u8 *moby) {
+    S_003C0F40 *vars = *(S_003C0F40 **)(moby + 0x68);
+    E_003C0F40 *entry = &D_L07_002BC920_003C0F40[vars->b38];
 
-    if (e->b0 == 0) {
-        func_L07_003C0E08((O_B *)arg0, e->h2);
+    if (entry->b0 == 0) {
+        func_L07_003C0E08((O_B *)moby, entry->h2);
     } else {
-        func_L07_003C0E58((char *)arg0, e->h2);
+        func_L07_003C0E58((char *)moby, entry->h2);
     }
     func_L01_004596E8(0, 0);
     func_L01_00459AF8();
-    p->f30 = 0;
-    p->b3B = 0;
+    vars->f30 = 0;
+    vars->b3B = 0;
     func_L01_005003D0(0, 1);
 }
 /* localdecomp:end func_L07_003C0F40 */
@@ -192,47 +207,52 @@ typedef struct {
 extern E_003C0ED8 D_L07_002BC920[];
 extern s32 func_L07_003C1120(s32);
 
-void func_L07_003C0FC8(void *arg0, void *arg1, void *arg2, void *arg3) {
-    s32 *a0 = arg0;
-    s32 *a1 = arg1;
-    u8 *a2 = arg2;
-    u8 *a3 = arg3;
+/* Builds the bit masks of completed and open challenges (31 in all) and their counts. A
+   challenge is open when its requirement is met, every prerequisite challenge is completed and
+   it has not been completed itself. */
+void func_L07_003C0FC8(void *done_mask_out, void *open_mask_out, void *done_count_out, void *open_count_out) {
+    s32 *done_mask = done_mask_out;
+    s32 *open_mask = open_mask_out;
+    u8 *done_count = done_count_out;
+    u8 *open_count = open_count_out;
     s32 i;
     s32 j;
 
-    *a0 = 0;
-    *a2 = 0;
-    *a1 = 0;
-    *a3 = 0;
+    *done_mask = 0;
+    *done_count = 0;
+    *open_mask = 0;
+    *open_count = 0;
     for (i = 0; i < 0x1F; i++) {
         if (D_001426E0[0x8E + i] != 0) {
-            *a0 |= 1 << i;
-            (*a2)++;
+            *done_mask |= 1 << i;
+            (*done_count)++;
         }
     }
     for (j = 0; j < 0x1F; j++) {
-        E_003C0FC8 *e = &((E_003C0FC8 *)D_L07_002BC920)[j];
+        E_003C0FC8 *entry = &((E_003C0FC8 *)D_L07_002BC920)[j];
 
-        if (e->f1C != -1) {
-            if (func_L07_003C1120(e->f1C) == 0) {
+        if (entry->f1C != -1) {
+            if (func_L07_003C1120(entry->f1C) == 0) {
                 continue;
             }
         }
-        if ((e->f20 & *a0) != e->f20) {
+        if ((entry->f20 & *done_mask) != entry->f20) {
             continue;
         }
-        *a1 |= 1 << j;
-        (*a3)++;
+        *open_mask |= 1 << j;
+        (*open_count)++;
     }
-    *a1 &= ~*a0;
-    *a3 -= *a2;
+    *open_mask &= ~*done_mask;
+    *open_count -= *done_count;
 }
 /* localdecomp:end func_L07_003C0FC8 */
 
 /* localdecomp:start func_L07_003C1120 */
 extern u8 D_0014275B[];
-s32 func_L07_003C1120(s32 arg0) {
-    if (arg0 == 0) {
+/* Tells whether a challenge requirement is met: requirement 0 needs the progress byte
+   D_0014275B, any other value always passes. */
+s32 func_L07_003C1120(s32 requirement) {
+    if (requirement == 0) {
         return D_0014275B[0];
     }
     return 1;
@@ -273,23 +293,25 @@ extern void func_L01_00459C50(s32);
 extern void func_0039EC28(s32, s32);
 extern void func_L01_004450F0(s32, s32, s32);
 
-void func_L07_003C1138(W_003C1138 *arg0, s32 arg1) {
-    E_003C1138 *e = &D_L07_002BC920_003C1138[arg1];
-    S_003C1138 *p = (S_003C1138 *)arg0->p68;
-    s32 r;
+/* Records a won challenge: grants its one-off reward or else pays the bolt prize, counts the
+   win, awards a skill point and notes when all 31 are done, then shows the result screen. */
+void func_L07_003C1138(W_003C1138 *moby, s32 challenge) {
+    E_003C1138 *entry = &D_L07_002BC920_003C1138[challenge];
+    S_003C1138 *vars = (S_003C1138 *)moby->p68;
+    s32 prize;
     s32 i;
-    s32 ok;
+    s32 all_done;
 
-    if (func_L07_003C12A8(arg0, e->f10) == 0 || e->bC != 0) {
-        r = func_L07_003C1360(arg1);
-        p->f30 = r;
-        D_00142660[0] += r;
+    if (func_L07_003C12A8(moby, entry->f10) == 0 || entry->bC != 0) {
+        prize = func_L07_003C1360(challenge);
+        vars->f30 = prize;
+        D_00142660[0] += prize;
     } else {
-        p->f30 = -1;
+        vars->f30 = -1;
     }
 
-    if (D_001426E0[arg1 + 0x8E] < 0xFF) {
-        D_001426E0[arg1 + 0x8E]++;
+    if (D_001426E0[challenge + 0x8E] < 0xFF) {
+        D_001426E0[challenge + 0x8E]++;
     }
 
     if (D_001D54B9_003C1138 == 0) {
@@ -299,20 +321,20 @@ void func_L07_003C1138(W_003C1138 *arg0, s32 arg1) {
     }
 
     if (D_001426E0[0xBC] == 0) {
-        ok = 1;
+        all_done = 1;
         i = 0;
         for (;;) {
             if (i >= 0x1F) {
                 break;
             }
             if (D_001426E0[i + 0x8E] == 0) {
-                ok = 0;
+                all_done = 0;
                 break;
             }
             i++;
         }
-        if (ok) {
-            p->b3B = 1;
+        if (all_done) {
+            vars->b3B = 1;
             D_001426E0[0xBC] = 1;
         }
     }
@@ -320,7 +342,7 @@ void func_L07_003C1138(W_003C1138 *arg0, s32 arg1) {
     func_0039EC28(1, -1);
     D_L07_001DE555 = 0;
     D_L07_001DE554 = 0;
-    func_L01_004450F0((s32)arg0, 7, -1);
+    func_L01_004450F0((s32)moby, 7, -1);
 }
 /* localdecomp:end func_L07_003C1138 */
 
@@ -337,27 +359,30 @@ extern void func_0039EF28(void);
 extern void func_L07_003C1E48(char *);
 extern void func_L07_003C1E80(char *);
 
-s32 func_L07_003C12A8(O_003C12A8 *arg0, s32 arg1) {
-    u8 *p = arg0->p68;
-    s32 r = 0;
+/* Grants the one-off reward of the given type if the player does not have it yet, queuing the
+   trigger to run when the terminal returns. Returns 1 if the reward counts as new (no bolts are
+   paid then). */
+s32 func_L07_003C12A8(O_003C12A8 *moby, s32 reward) {
+    u8 *vars = moby->p68;
+    s32 granted = 0;
 
-    switch (arg1) {
+    switch (reward) {
     case 2:
         if (D_001D5551_003C12A8 != 0) break;
         return 1;
     case 0:
         if (D_00142CBE[0] != 0) break;
-        *(void **)(p + 0x2C) = func_L07_003C1E48;
+        *(void **)(vars + 0x2C) = func_L07_003C1E48;
         D_001426F5[0] = 1;
         func_0039EF28();
-        r = 1;
+        granted = 1;
         break;
     case 1:
         if (D_001D553D_003C12A8 != 0) break;
-        *(void **)(p + 0x2C) = func_L07_003C1E80;
-        r = 1;
+        *(void **)(vars + 0x2C) = func_L07_003C1E80;
+        granted = 1;
         break;
     }
-    return r;
+    return granted;
 }
 /* localdecomp:end func_L07_003C12A8 */

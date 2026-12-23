@@ -7,10 +7,10 @@ extern void func_0038D000(void *, void *, void *);
 extern const u8 *D_L01_002211FC_00470150[];
 typedef struct {
     u8 b0, b1, b2, b3;
-    s32 w4;
-    u8 b8, b9;
-    s16 hA;
-    f32 fC;
+    s32 color;
+    u8 roll, b9;
+    s16 life;
+    f32 size;
     vu0_v4 v10;
     u8 *w20;
     s32 w24;
@@ -18,48 +18,52 @@ typedef struct {
     u8 b2C, b2D, b2E, b2F;
     vu0_v4 v30;
 } P_470150;
-typedef struct { u8 *w0; s32 w4; f32 f8; u8 bC, bD, bE, bF; u8 pad10[0xC]; f32 f1C; } Q_470150;
-P_470150 *func_L01_00470150(vu0_v4 *a0, u8 *a1, s32 a2, s32 a3, s32 a4, f32 f12, s32 a5, s32 a6, s32 a7, f32 f13, f32 f14, u8 s8, s32 s9) {
-    vu0_v4 tmp;
-    P_470150 *p = (P_470150 *)func_L01_004618E0(0x59);
-    Q_470150 *q;
-    vu0_v4 *pv;
-    s32 v;
-    if (p != 0) {
-        p->w4 = a2;
-        p->fC = f12;
-        p->b1 = 0;
-        p->b9 = 0x44;
-        p->b3 = 0x48;
-        p->b8 = func_00382468(0xFF);
+typedef struct { u8 *moby; s32 joint; f32 camera_pull; u8 face_mode, spin, bE, scale_alpha; u8 pad10[0xC]; f32 size_rate; } Q_470150;
+/* Spawns a sprite (particle type 0x59) at an offset from a moby, or from one of its joints, or
+   at a fixed position with no moby. face_mode picks the axis that fades it when turned away,
+   camera_pull moves it toward the camera and size_rate scales its size each frame. Returns the
+   particle, or 0. */
+P_470150 *func_L01_00470150(vu0_v4 *offset, u8 *moby, s32 color, s32 joint, s32 texture_entry, f32 size, s32 life, s32 face_mode, s32 draw_distance, f32 camera_pull, f32 size_rate, u8 s8, s32 scale_alpha) {
+    vu0_v4 world_offset;
+    P_470150 *particle = (P_470150 *)func_L01_004618E0(0x59);
+    Q_470150 *data;
+    vu0_v4 *data_offset;
+    s32 draw_steps;
+    if (particle != 0) {
+        particle->color = color;
+        particle->size = size;
+        particle->b1 = 0;
+        particle->b9 = 0x44;
+        particle->b3 = 0x48;
+        particle->roll = func_00382468(0xFF);
         {
             const u8 *t = D_L01_002211FC_00470150[0];
-            u8 c = t[a4];
-            p->hA = a5;
-            p->b2 = c;
+            u8 c = t[texture_entry];
+            particle->life = life;
+            particle->b2 = c;
         }
-        q = (Q_470150 *)&p->w20;
-        pv = &p->v30;
-        p->w20 = a1;
-        q->w4 = a3;
-        q->f8 = f13;
-        q->bC = a6;
-        q->bD = s8;
-        p->v30 = *a0;
-        q->f1C = f14;
-        if (a4 == 0) q->bE = 1;
-        q->bF = s9;
-        if (a1 != 0) {
-            *(vu0_q *)&p->v10 = *(vu0_q *)(a1 + 0x10);
-            func_0038D000(&tmp, pv, a1 + 0xC0);
-            vec_add_ab(&p->v10, &p->v10, &tmp);
-            if (a7 > 0) v = a7 >> 5;
-            else v = (s16)*(u16 *)(a1 + 0x32) >> 5;
-            p->b9 = (v << 4) + 4;
+        data = (Q_470150 *)&particle->w20;
+        data_offset = &particle->v30;
+        particle->w20 = moby;
+        data->joint = joint;
+        data->camera_pull = camera_pull;
+        data->face_mode = face_mode;
+        data->spin = s8;
+        particle->v30 = *offset;
+        data->size_rate = size_rate;
+        if (texture_entry == 0) data->bE = 1;
+        data->scale_alpha = scale_alpha;
+        if (moby != 0) {
+            *(vu0_q *)&particle->v10 = *(vu0_q *)(moby + 0x10);
+            func_0038D000(&world_offset, data_offset, moby + 0xC0);
+            vec_add_ab(&particle->v10, &particle->v10, &world_offset);
+            if (draw_distance > 0) draw_steps = draw_distance >> 5;
+            else draw_steps = (s16)*(u16 *)(moby + 0x32) >> 5;
+            particle->b9 = (draw_steps << 4) + 4;
         } else {
-            p->v10 = *a0;
+            particle->v10 = *offset;
         }
     }
-    return p;
+    return particle;
 }
 /* localdecomp:end func_L01_00470150 */

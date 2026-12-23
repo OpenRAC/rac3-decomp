@@ -8,7 +8,7 @@
  */
 typedef struct {
     s32 pad0[0x18];
-    s32 (**vt)(void *, s32);
+    s32 (**vtable)(void *, s32);
 } S1_68AEF8;
 typedef struct {
     u8 pad0[0x110];
@@ -24,7 +24,7 @@ s32 func_L39_0068AEF8(S0_68AEF8 *menu, s32 event) {
     func_L39_00689A90();
     if (menu->highlighted >= 0) {
         S1_68AEF8 *widget = menu->widgets[menu->highlighted];
-        if (widget->vt[5](widget, event) == 1) {
+        if (widget->vtable[5](widget, event) == 1) {
             return 1;
         }
     }

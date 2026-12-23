@@ -78,9 +78,9 @@ typedef struct {
     Type1 *f0;
 } Type2;
 
-/* from rac4-decomp's func_L00_0051EC00, renamed, constants adapted */
-/* method_ctrl_10: Calls the method at +0xC of the object's method table with the command number 10 and six pass-through arguments.
- * Parameters: arg0 the object, arg1 to arg6 the arguments. Returns what the method returns. */
+/* method_ctrl_10: calls the method at +0xC of the object's method table with command number 10
+   and six pass-through arguments. Parameters: obj the object, arg1 to arg6 the arguments.
+   Returns what the method returns. */
 int func_L39_00505360(Type2 *obj, int arg1, int arg2, int arg3, int arg4, int arg5, int arg6) {
     return obj->f0->fC(obj, 10, arg1, arg2, arg3, arg4, arg5, arg6);
 }
@@ -227,8 +227,9 @@ s32 func_L39_00505620(u8 *out_buf, s32 *total_len, s32 size, u8 *oid, void *dige
 extern s32 func_L39_00505BB8_00505718(void);
 extern s32 func_L39_0050C338(s32, s32, s32, s32, s32, s32);
 
-/* call_with_default_method: Calls func_L39_0050C338 with no first argument, the result of func_L39_00505BB8 (a default method) and four pass-through arguments.
- * Parameters: arg0 to arg3 the arguments. Returns the result. */
+/* call_with_default_method: calls func_L39_0050C338 with no first argument, the result of
+   func_L39_00505BB8 (a default method) and four pass-through arguments. Parameters: a to d the
+   arguments. Returns the result. */
 s32 func_L39_00505718(s32 a, s32 b, s32 c, s32 d)
 {
     return func_L39_0050C338(0, func_L39_00505BB8_00505718(), a, b, c, d);

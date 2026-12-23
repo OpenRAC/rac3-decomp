@@ -259,17 +259,19 @@ extern S2_3A2BC0 D_00334B90[];
 extern s32 D_001D7000;
 extern void *D_001D7080;
 extern s32 D_001D7090;
+/* For cutscene slot 0 only, sets up the extra effect record D_00334B90: points it at its own
+   four-point buffer and at actor 3. */
 void func_003A83E8(void) {
-    B_3A2BC0 *base = &D_00225700;
-    s32 idx = -1;
-    S2_3A2BC0 *p;
-    if (base->f30 == 0) idx = 3;
-    if (idx != -1) {
-        p = D_00334B90;
-        base->f50 = p;
+    B_3A2BC0 *cutscene = &D_00225700;
+    s32 actor_index = -1;
+    S2_3A2BC0 *effect;
+    if (cutscene->f30 == 0) actor_index = 3;
+    if (actor_index != -1) {
+        effect = D_00334B90;
+        cutscene->f50 = effect;
         D_001D7080 = &D_001D7000;
-        p->p20 = &D_001D7090;
-        p->p40 = base->f1A0[idx];
+        effect->p20 = &D_001D7090;
+        effect->p40 = cutscene->f1A0[actor_index];
     }
 }
 /* localdecomp:end func_003A83E8 */

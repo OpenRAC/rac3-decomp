@@ -53,19 +53,19 @@ void func_L39_006818D0(void *widget, s32 flags)
 extern s32 func_L01_00517538(s32, f32, f32);
 
 s32 func_L39_006818F8(void *self, f32 width, f32 height) {
-    u8 *base = (u8 *)self + 0x10000;
-    s32 r = 0;
+    u8 *upper = (u8 *)self + 0x10000;
+    s32 any = 0;
 
-    if (*(s32 *)(base + 0x170) != -1) {
-        r = func_L01_00517538(*(s32 *)(base + 0x170), width, height);
+    if (*(s32 *)(upper + 0x170) != -1) {
+        any = func_L01_00517538(*(s32 *)(upper + 0x170), width, height);
     }
-    if (*(s32 *)(base + 0x174) != -1) {
-        r |= func_L01_00517538(*(s32 *)(base + 0x174), width, height);
+    if (*(s32 *)(upper + 0x174) != -1) {
+        any |= func_L01_00517538(*(s32 *)(upper + 0x174), width, height);
     }
-    if (*(s32 *)(base + 0x178) != -1) {
-        r |= func_L01_00517538(*(s32 *)(base + 0x178), width, height);
+    if (*(s32 *)(upper + 0x178) != -1) {
+        any |= func_L01_00517538(*(s32 *)(upper + 0x178), width, height);
     }
-    return r != 0;
+    return any != 0;
 }
 /* localdecomp:end func_L39_006818F8 */
 
@@ -89,19 +89,19 @@ s32 func_L39_00681998(void *self, s32 font_mode) {
 extern s32 func_003E7F20(s32, s32);
 
 s32 func_L39_006819B0(void *self, s32 value) {
-    s32 r;
+    s32 any;
 
-    r = 0;
+    any = 0;
     if (*(s32 *)((u8 *)self + 0x10170) != -1) {
-        r = func_003E7F20(*(s32 *)((u8 *)self + 0x10170), value);
+        any = func_003E7F20(*(s32 *)((u8 *)self + 0x10170), value);
     }
     if (*(s32 *)((u8 *)self + 0x10174) != -1) {
-        r |= func_003E7F20(*(s32 *)((u8 *)self + 0x10174), value);
+        any |= func_003E7F20(*(s32 *)((u8 *)self + 0x10174), value);
     }
     if (*(s32 *)((u8 *)self + 0x10178) != -1) {
-        r |= func_003E7F20(*(s32 *)((u8 *)self + 0x10178), value);
+        any |= func_003E7F20(*(s32 *)((u8 *)self + 0x10178), value);
     }
-    return r != 0;
+    return any != 0;
 }
 /* localdecomp:end func_L39_006819B0 */
 
@@ -214,21 +214,21 @@ typedef void (*Fn_00681CA8)(void *, s32);
 extern s32 func_L39_0067EF00(void *, s32);
 
 s32 func_L39_00681CA8(void *self, s32 state, s32 direction) {
-    s32 r = func_L39_0067EF00(self, state);
-    u8 *base = (u8 *)self + 0x10000;
+    s32 old_state = func_L39_0067EF00(self, state);
+    u8 *upper = (u8 *)self + 0x10000;
 
-    if (base[0x585] == 1) {
-        if (r != 4 && state == 4) {
+    if (upper[0x585] == 1) {
+        if (old_state != 4 && state == 4) {
             if (direction == 1) {
                 (*(Fn_00681CA8 *)(*(u8 **)((u8 *)self + 0x60) + 0x88))(self, -2);
-            } else if (direction == 2 || *(s32 *)(base + 0x168) < 0) {
+            } else if (direction == 2 || *(s32 *)(upper + 0x168) < 0) {
                 (*(Fn_00681CA8 *)(*(u8 **)((u8 *)self + 0x60) + 0x88))(self, -1);
             }
         }
     } else if (state < 4) {
-        base[0x584] = 0;
+        upper[0x584] = 0;
     }
-    return r;
+    return old_state;
 }
 /* localdecomp:end func_L39_00681CA8 */
 
@@ -242,17 +242,17 @@ s32 func_L39_00681CA8(void *self, s32 state, s32 direction) {
  */
 typedef struct S_00681D78 {
     u8 pad0[0x48];
-    s32 f48;
-    f32 f4C;
+    s32 clipping;
+    f32 clip_width;
     u8 pad50[0x14];
     s32 count;
     u8 names[256][0x100];
     u8 pad10068[0x10168 - 0x10068];
-    s32 f10168;
-    s32 f1016C;
+    s32 cursor;
+    s32 previous_cursor;
     u8 pad10170[0x1059C - 0x10170];
-    s32 f1059C;
-    f32 f105A0;
+    s32 font_mode;
+    f32 scale;
 } S_00681D78;
 extern void *func_00120D28(void *, const char *, s32);
 extern s32 func_00120884(u8 *);
@@ -261,49 +261,49 @@ extern s32 func_0038E548(u8 *str, s32 len, f32 scale);
 extern f32 D_00245C38;
 __asm__(".extern D_00245C38, 16");
 
-s32 func_L39_00681D78(S_00681D78 *self, s32 n, char **strs)
+s32 func_L39_00681D78(S_00681D78 *self, s32 entry_count, char **strings)
 {
-    s32 i, len, n2;
+    s32 i, last, cut;
 
-    self->count = n;
-    if (n > 256) {
+    self->count = entry_count;
+    if (entry_count > 256) {
         self->count = 256;
     }
     for (i = 0; i < self->count; i++) {
-        if (strs[i] != 0) {
-            func_00120D28(self->names[i], strs[i], 0x100);
+        if (strings[i] != 0) {
+            func_00120D28(self->names[i], strings[i], 0x100);
             self->names[i][0xFF] = 0;
         } else {
             self->names[i][0] = 0;
         }
-        len = func_00120884(self->names[i]);
-        if (len != 0) {
-            len--;
-            while (self->names[i][len] == ' ') {
-                len--;
+        last = func_00120884(self->names[i]);
+        if (last != 0) {
+            last--;
+            while (self->names[i][last] == ' ') {
+                last--;
             }
-            self->names[i][len + 1] = 0;
+            self->names[i][last + 1] = 0;
         }
-        if (self->f48 != 0) {
-            func_0038E150(self->f1059C == 1);
-            n2 = func_00120884(self->names[i]);
-            if (self->f4C < func_0038E548(self->names[i], func_00120884(self->names[i]), self->f105A0) * (1.0f / D_00245C38)) {
+        if (self->clipping != 0) {
+            func_0038E150(self->font_mode == 1);
+            cut = func_00120884(self->names[i]);
+            if (self->clip_width < func_0038E548(self->names[i], func_00120884(self->names[i]), self->scale) * (1.0f / D_00245C38)) {
                 do {
-                    self->names[i][n2 - 1] = '.';
-                    self->names[i][n2] = '.';
-                    self->names[i][n2 + 1] = '.';
-                    self->names[i][n2 + 2] = 0;
-                    n2--;
-                } while (self->f4C < func_0038E548(self->names[i], func_00120884(self->names[i]), self->f105A0) * (1.0f / D_00245C38));
+                    self->names[i][cut - 1] = '.';
+                    self->names[i][cut] = '.';
+                    self->names[i][cut + 1] = '.';
+                    self->names[i][cut + 2] = 0;
+                    cut--;
+                } while (self->clip_width < func_0038E548(self->names[i], func_00120884(self->names[i]), self->scale) * (1.0f / D_00245C38));
             }
         }
     }
     if (self->count > 0) {
-        self->f10168 = 0;
+        self->cursor = 0;
     } else {
-        self->f10168 = -1;
+        self->cursor = -1;
     }
-    self->f1016C = self->f10168;
+    self->previous_cursor = self->cursor;
     return self->count;
 }
 /* localdecomp:end func_L39_00681D78 */
@@ -319,12 +319,9 @@ void func_L39_00682018(void *self, s32 rows) {
 /* localdecomp:end func_L39_00682018 */
 
 /* localdecomp:start func_L39_00682028 */
-/*
- * mp_list_box_set_cursor: Class method of the list box widget class (vtable D_L39_0047BA80)
- * (vtable +0x88): moves the cursor to entry arg1. -1 means the first entry and -2 the last; a
- * value past the list is ignored. Also syncs the previous-cursor copy (+0x1016C). The port
- * calls it to pick a row.
- */
+/* Class method of the list box widget class (vtable D_L39_0047BA80, +0x88): moves the cursor to
+   entry index. -1 means the first entry and -2 the last; a value past the list is ignored. Also
+   syncs the previous-cursor copy (+0x1016C). The port calls it to pick a row. */
 void func_L39_00682028(void *self, s32 index) {
     if (index == -1) {
         *(s32 *)((u8 *)self + 0x10168) = 0;
@@ -418,14 +415,14 @@ extern s32 func_L39_00610CA8(s32, f32, f32);
 
 s32 func_L39_00682180(void *self, f32 x, f32 y) {
     s32 text_id;
-    s32 r;
+    s32 result;
 
     text_id = *(s32 *)((u8 *)self + 0x10178);
-    r = 0;
+    result = 0;
     if (text_id != -1) {
-        r = func_L39_00610CA8(text_id, x, y);
+        result = func_L39_00610CA8(text_id, x, y);
     }
-    return r;
+    return result;
 }
 /* localdecomp:end func_L39_00682180 */
 
@@ -667,12 +664,12 @@ typedef struct S_682720_A {
 } S_682720_A;
 struct S_682720_B {
     char _p0[0x60];
-    S_682720_A *f60;
+    S_682720_A *vtable;
 };
 
 /* from rac4-decomp's func_L00_007131A8 */
-void func_L39_00682720(S_682720_B *arg0) {
-    arg0->f60->f6C(arg0, 0, 0);
+void func_L39_00682720(S_682720_B *widget) {
+    widget->vtable->f6C(widget, 0, 0);
 }
 /* localdecomp:end func_L39_00682720 */
 
@@ -768,9 +765,9 @@ u8 func_L39_006827E8(void *self) {
 /* from rac4-decomp's func_L00_00714320, renamed, constants adapted */
 void func_L39_006827F8(u8 *self, s32 active)
 {
-    u8 *state = (u8 *)((u32)self + 0x10000);
-    if (!state[0x585])
-        state[0x584] = active;
+    u8 *upper = (u8 *)((u32)self + 0x10000);
+    if (!upper[0x585])
+        upper[0x584] = active;
 }
 /* localdecomp:end func_L39_006827F8 */
 
@@ -781,12 +778,12 @@ void func_L39_006827F8(u8 *self, s32 active)
  * flag too.
  */
 /* from rac4-decomp's func_L00_00714340, renamed, constants adapted */
-void func_L39_00682818(u8 *self, s32 always)
+void func_L39_00682818(u8 *self, s32 flag)
 {
-    u8 *state = (u8 *)((u32)self + 0x10000);
-    state[0x585] = always;
-    if (always == 1)
-        state[0x584] = always;
+    u8 *upper = (u8 *)((u32)self + 0x10000);
+    upper[0x585] = flag;
+    if (flag == 1)
+        upper[0x584] = flag;
 }
 /* localdecomp:end func_L39_00682818 */
 
@@ -806,49 +803,49 @@ extern u8 D_L39_0047BB78[];
 
 typedef struct {
     u8 pad0[0x60];
-    void *f60;
-    s32 f64;
-    s32 f68;
-    s32 f6C;
-    s32 f70;
-    s32 f74;
+    void *vtable;
+    s32 value;
+    s32 shown_value;
+    s32 minimum;
+    s32 maximum;
+    s32 step;
     u8 pad78[0xA0 - 0x78];
-    s32 fA0;
-    s32 fA4;
-    s32 fA8;
-    s32 fAC;
-    s32 fB0;
-    s32 fB4;
+    s32 label_id;
+    s32 label_shadow_id;
+    s32 value_id;
+    s32 text_for_zero;
+    s32 text_for_one;
+    s32 text_for_many;
 } S_00682840;
 
 typedef struct {
     u8 pad0[0x48];
-    s32 f48;
-    s32 f4C;
-    s32 f50;
-    s32 f54;
-    s32 f58;
-    s32 f5C;
-    s32 f60;
+    s32 value;
+    s32 minimum;
+    s32 maximum;
+    s32 step;
+    s32 text_for_zero;
+    s32 text_for_one;
+    s32 text_for_many;
 } T_00682840;
 
-S_00682840 *func_L39_00682840(S_00682840 *self, T_00682840 *o) {
-    s32 first;
+S_00682840 *func_L39_00682840(S_00682840 *self, T_00682840 *item) {
+    s32 first_value;
 
-    func_L39_0067EE40(self, o);
-    self->f60 = D_L39_0047BB78;
-    self->fA0 = -1;
-    self->fA4 = -1;
-    self->fA8 = -1;
-    first = o->f48;
-    self->f64 = first;
-    self->f68 = first + 1;
-    self->f6C = o->f4C;
-    self->f70 = o->f50;
-    self->f74 = o->f54;
-    self->fAC = o->f58;
-    self->fB0 = o->f5C;
-    self->fB4 = o->f60;
+    func_L39_0067EE40(self, item);
+    self->vtable = D_L39_0047BB78;
+    self->label_id = -1;
+    self->label_shadow_id = -1;
+    self->value_id = -1;
+    first_value = item->value;
+    self->value = first_value;
+    self->shown_value = first_value + 1;
+    self->minimum = item->minimum;
+    self->maximum = item->maximum;
+    self->step = item->step;
+    self->text_for_zero = item->text_for_zero;
+    self->text_for_one = item->text_for_one;
+    self->text_for_many = item->text_for_many;
     return self;
 }
 /* localdecomp:end func_L39_00682840 */
@@ -878,22 +875,22 @@ void func_L39_006828D0(void *widget, s32 flags)
 extern s32 func_L01_00517538(s32, f32, f32);
 
 s32 func_L39_006828F8(void *self, f32 width, f32 height) {
-    s32 r = 0;
+    s32 any = 0;
     s32 element_id;
 
     element_id = *(s32 *)((u8 *)self + 0xA0);
     if (element_id != -1) {
-        r = func_L01_00517538(element_id, width, height);
+        any = func_L01_00517538(element_id, width, height);
     }
     element_id = *(s32 *)((u8 *)self + 0xA4);
     if (element_id != -1) {
-        r |= func_L01_00517538(element_id, width, height);
+        any |= func_L01_00517538(element_id, width, height);
     }
     element_id = *(s32 *)((u8 *)self + 0xA8);
     if (element_id != -1) {
-        r |= func_L01_00517538(element_id, width, height);
+        any |= func_L01_00517538(element_id, width, height);
     }
-    return r != 0;
+    return any != 0;
 }
 /* localdecomp:end func_L39_006828F8 */
 
@@ -906,19 +903,19 @@ s32 func_L39_006828F8(void *self, f32 width, f32 height) {
 extern s32 func_003E7F20(s32, s32);
 
 s32 func_L39_00682990(void *self, s32 value) {
-    s32 r;
+    s32 any;
 
-    r = 0;
+    any = 0;
     if (*(s32 *)((u8 *)self + 0xA0) != -1) {
-        r = func_003E7F20(*(s32 *)((u8 *)self + 0xA0), value);
+        any = func_003E7F20(*(s32 *)((u8 *)self + 0xA0), value);
     }
     if (*(s32 *)((u8 *)self + 0xA4) != -1) {
-        r |= func_003E7F20(*(s32 *)((u8 *)self + 0xA4), value);
+        any |= func_003E7F20(*(s32 *)((u8 *)self + 0xA4), value);
     }
     if (*(s32 *)((u8 *)self + 0xA8) != -1) {
-        r |= func_003E7F20(*(s32 *)((u8 *)self + 0xA8), value);
+        any |= func_003E7F20(*(s32 *)((u8 *)self + 0xA8), value);
     }
-    return r != 0;
+    return any != 0;
 }
 /* localdecomp:end func_L39_00682990 */
 
@@ -986,21 +983,21 @@ void func_L39_00682AB8(void *self, s32 value) {
 extern s32 func_L01_00516AA0(s32, s32, s32);
 
 s32 func_L39_00682AE8(void *self, s32 mask, s32 value) {
-    s32 r = 0;
+    s32 any = 0;
     s32 element_id;
 
     element_id = *(s32 *)((u8 *)self + 0xA0);
     if (element_id != -1) {
-        r = func_L01_00516AA0(element_id, mask, value);
+        any = func_L01_00516AA0(element_id, mask, value);
     }
     element_id = *(s32 *)((u8 *)self + 0xA4);
     if (element_id != -1) {
-        r |= func_L01_00516AA0(element_id, mask, value);
+        any |= func_L01_00516AA0(element_id, mask, value);
     }
     element_id = *(s32 *)((u8 *)self + 0xA8);
     if (element_id != -1) {
-        r |= func_L01_00516AA0(element_id, mask, value);
+        any |= func_L01_00516AA0(element_id, mask, value);
     }
-    return r != 0;
+    return any != 0;
 }
 /* localdecomp:end func_L39_00682AE8 */

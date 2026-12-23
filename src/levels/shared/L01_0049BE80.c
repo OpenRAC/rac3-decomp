@@ -10,12 +10,12 @@ typedef struct O_49A988 O_49A988;
 typedef struct { u8 p0[0xC]; void (*fn)(O_49A988 *); } VT_49A988;
 struct O_49A988 { s32 w0; VT_49A988 *vt; };
 typedef struct {
-    s32 x0;
-    s32 x4;
-    s32 x8;
-    s32 xC;
-    s32 x10;
-    u8 x14;
+    s32 title_text;
+    s32 desc_text;
+    s32 image;
+    s32 data;
+    s32 kind;
+    u8 unlocked;
     u8 pad[3];
 } E_498978;
 typedef struct { u8 pad0[0x1C4]; s32 w1C4; } S_0049C950;
@@ -28,6 +28,8 @@ extern s32 func_L01_00517748();
 extern void *func_L01_0049B550();
 extern void func_L01_00516090_0049BE80(void *p);
 
+/* Leaves the menu with exit code 9: switches to the pause menu's exit screen and closes the
+   unlockable-entries menu. */
 void func_L01_0049BE80(void) {
     func_L01_0047DAD0(9);
     func_L01_00517748(func_L01_0047EBE0());
@@ -49,19 +51,22 @@ extern s32 func_L01_00517748();
 extern void *func_L01_0049B550();
 extern void func_L01_00516090_0049BEC0(void *p);
 
-void func_L01_0049BEC0(void *a0) {
-    s32 i;
+/* Activates the selected entry if it is unlocked, by its kind: queue one popup or a list of
+   them, leave with exit code 9, or act on its title number (open another screen, or queue popup
+   2 and leave with code 8). */
+void func_L01_0049BEC0(void *screen) {
+    s32 popup_index;
 
-    if (!D_L01_002EBED8[D_L01_001D940C].x14) {
+    if (!D_L01_002EBED8[D_L01_001D940C].unlocked) {
         return;
     }
-    switch (D_L01_002EBED8[D_L01_001D940C].x10) {
+    switch (D_L01_002EBED8[D_L01_001D940C].kind) {
     case 0:
-        func_00392B20(D_L01_001EA7C0, D_L01_002EBED8[D_L01_001D940C].xC);
+        func_00392B20(D_L01_001EA7C0, D_L01_002EBED8[D_L01_001D940C].data);
         return;
     case 1:
-        for (i = 0; ((s32 *)D_L01_002EBED8[D_L01_001D940C].xC)[i] != 0; i++) {
-            func_00392B20(D_L01_001EA7C0, ((s32 *)D_L01_002EBED8[D_L01_001D940C].xC)[i]);
+        for (popup_index = 0; ((s32 *)D_L01_002EBED8[D_L01_001D940C].data)[popup_index] != 0; popup_index++) {
+            func_00392B20(D_L01_001EA7C0, ((s32 *)D_L01_002EBED8[D_L01_001D940C].data)[popup_index]);
         }
         return;
     case 2:
@@ -71,17 +76,17 @@ void func_L01_0049BEC0(void *a0) {
         return;
     case 4:
     default:
-        if (!D_L01_002EBED8[D_L01_001D940C].x14) {
+        if (!D_L01_002EBED8[D_L01_001D940C].unlocked) {
             return;
         }
-        switch (D_L01_002EBED8[D_L01_001D940C].x0) {
+        switch (D_L01_002EBED8[D_L01_001D940C].title_text) {
         case 0x1C4:
             func_L01_00517748(func_L01_0049D590());
-            func_L01_00516090_0049BEC0(a0);
+            func_L01_00516090_0049BEC0(screen);
             break;
         case 0x1C3:
             func_L01_00517748(func_L01_0049C630());
-            func_L01_00516090_0049BEC0(a0);
+            func_L01_00516090_0049BEC0(screen);
             break;
         case 0x1C0:
             func_00392B20(D_L01_001EA7C0, 2);
@@ -102,6 +107,8 @@ extern void *D_L01_001D9414;
 extern void *func_003BB3A8(s32);
 extern void *func_003B42F8(s32);
 extern s32 func_003B4528(void *, s32, s32, s32, s32);
+/* Takes two pooled buffers and configures image loader 0 with them and the image table at
+   D_00160C40 +0x7058. */
 void func_L01_0049C0C8(void) {
     D_L01_001D9410 = func_003BB3A8(0);
     D_L01_001D9414 = func_003BB3A8(0);
@@ -114,9 +121,10 @@ extern void *D_L01_001D9414;
 extern void *D_L01_001D9410;
 extern void *func_003B42F8(s32);
 extern void func_003BB468(s32);
+/* Releases the image loader and returns its two pooled buffers. */
 void func_L01_0049C120(void) {
-    O_49A988 *o = ((O_49A988 * (*)(s32))func_003B42F8)(0);
-    o->vt->fn(o);
+    O_49A988 *loader = ((O_49A988 * (*)(s32))func_003B42F8)(0);
+    loader->vt->fn(loader);
     func_003BB468((*(s32 *)&D_L01_001D9410));
     func_003BB468((*(s32 *)&D_L01_001D9414));
 }
@@ -129,13 +137,15 @@ extern s32 func_L01_00492870(void);
 extern s32 func_L01_00517748();
 extern void func_L01_00516090_0049C160(void *p);
 
-void func_L01_0049C160(void *a0) {
+/* Input of the unlockable-entries menu: cross activates the selected entry; triangle, select or
+   start goes back to screen func_L01_00492870. */
+void func_L01_0049C160(void *screen) {
     if (D_L01_001D940C >= 0 && (D_001D52FC[0]->w1C4 & 0x40)) {
-        func_L01_0049BEC0(a0);
+        func_L01_0049BEC0(screen);
     }
     if (D_001D52FC[0]->w1C4 & 0x910) {
         func_L01_00517748(func_L01_00492870());
-        func_L01_00516090_0049C160(a0);
+        func_L01_00516090_0049C160(screen);
     }
 }
 /* localdecomp:end func_L01_0049C160 */
@@ -153,15 +163,17 @@ extern s32 D_L01_001D9454;
 extern E_498978 D_L01_002EBED8[];
 extern char D_L01_001D9458[];
 
+/* Follows the list selection: updates the title and description texts when it changes
+   (placeholders for locked entries) and shows or hides the picture 30 frames later. */
 void func_L01_0049C1D8(void) {
     D_L01_001D940C = func_003B9C58(func_003B9BD0(0));
     if (D_L01_001D940C < 0) {
         return;
     }
     if (D_L01_001D9404 != D_L01_001D940C) {
-        if (D_L01_002EBED8[D_L01_001D940C].x14) {
-            func_L01_00516FD8(0x4E0005, func_00381FF0(D_L01_002EBED8[D_L01_001D940C].x0));
-            func_L01_00516FD8(0x4E0006, func_00381FF0(D_L01_002EBED8[D_L01_001D940C].x4));
+        if (D_L01_002EBED8[D_L01_001D940C].unlocked) {
+            func_L01_00516FD8(0x4E0005, func_00381FF0(D_L01_002EBED8[D_L01_001D940C].title_text));
+            func_L01_00516FD8(0x4E0006, func_00381FF0(D_L01_002EBED8[D_L01_001D940C].desc_text));
         } else {
             func_L01_00516FD8(0x4E0005, func_00381FF0(456));
             func_L01_00516FD8(0x4E0006, (s32)D_L01_001D9458);
@@ -170,8 +182,8 @@ void func_L01_0049C1D8(void) {
     }
     if (D_L01_001D9454 != 0) {
         if (--D_L01_001D9454 == 0) {
-            if (D_L01_002EBED8[D_L01_001D940C].x14) {
-                func_L01_00517190(0x4E0009, D_L01_002EBED8[D_L01_001D940C].x8 + 1);
+            if (D_L01_002EBED8[D_L01_001D940C].unlocked) {
+                func_L01_00517190(0x4E0009, D_L01_002EBED8[D_L01_001D940C].image + 1);
                 func_L01_00516D60(0x4E0009, 1);
             } else {
                 func_L01_00516D60(0x4E0009, 0);

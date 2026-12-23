@@ -74,18 +74,18 @@ typedef struct {
 typedef struct {
     u8 pad0[0x44]; u8 b44;
     u8 pad45[0x70 - 0x45]; u8 a70[0xC0];
-    f32 f130; f32 f134;
-    u8 pad138[0x144 - 0x138]; s16 s144;
-    u8 pad146[0x188 - 0x146]; s32 i188;
-    u8 pad18C[0x250 - 0x18C]; void *p250;
-    u8 pad254[0x268 - 0x254]; s16 s268; s16 s26A; u8 pad26C[4]; u8 a270[0x80];
-    u8 a2F0[0x10]; u8 *p300;
-    u8 pad304[0x30C - 0x304]; f32 f30C; u8 a310[0x10];
+    f32 target_x; f32 target_y;
+    u8 pad138[0x144 - 0x138]; s16 target_status;
+    u8 pad146[0x188 - 0x146]; s32 move_flags;
+    u8 pad18C[0x250 - 0x18C]; void *squad_moby;
+    u8 pad254[0x268 - 0x254]; s16 fade_frames; s16 queue_place; u8 pad26C[4]; u8 a270[0x80];
+    u8 a2F0[0x10]; u8 *weapon;
+    u8 pad304[0x30C - 0x304]; f32 fade_step; u8 a310[0x10];
 } P_003A05D0;
 typedef struct {
-    u8 pad0[0x10]; f32 x; f32 y; u8 pad18[0x8]; u8 st;
-    u8 pad21[2]; u8 b23;
-    u8 pad24[0x60 - 0x24]; u8 b60;
+    u8 pad0[0x10]; f32 x; f32 y; u8 pad18[0x8]; u8 state;
+    u8 pad21[2]; u8 alpha;
+    u8 pad24[0x60 - 0x24]; u8 anim_flags;
     u8 pad61[0x68 - 0x61]; P_003A05D0 *p;
     u8 pad6C[0xBC - 0x6C]; u8 bBC;
 } S_003A05D0;
@@ -191,94 +191,96 @@ extern void func_L01_0044E318(void *, void *);
 extern void func_L01_0044E340(void *, s32, s32, f32);
 extern void func_L01_004450F0(void *, s32, s32);
 
-void func_L03_0039FEF0(void *obj_, s32 state) {
-    Object_39E708 *obj = obj_;
-    Vars_39E708 *v = obj->vars;
-    vu0_v4 vec;
-    void *list;
+/* Enters a lunger state: sets its animation and movement speeds; state 11 also aims a
+   destination 6 units ahead and starts the dash trail. Then stores the state. */
+void func_L03_0039FEF0(void *moby_ptr, s32 state) {
+    Object_39E708 *moby = moby_ptr;
+    Vars_39E708 *pvars = moby->vars;
+    vu0_v4 offset;
+    void *trail;
     switch (state) {
     case 1:
-        if (obj->animation != 2) func_003C3A10(obj, 2, 0, 0);
+        if (moby->animation != 2) func_003C3A10(moby, 2, 0, 0);
         break;
     case 2:
-        if (obj->animation != 2) func_003C3A10(obj, 2, 0, 0);
+        if (moby->animation != 2) func_003C3A10(moby, 2, 0, 0);
     case 3:
-        obj->flags |= 0x5000;
+        moby->flags |= 0x5000;
         break;
     case 4:
         break;
     case 5:
-        func_L03_0032DA08(obj);
-        if (obj->animation != 2) func_003C3A10(obj, 2, 0, 2);
+        func_L03_0032DA08(moby);
+        if (moby->animation != 2) func_003C3A10(moby, 2, 0, 2);
         break;
     case 6: {
-        Move_39E708 *m = &v->move;
+        Move_39E708 *m = &pvars->move;
         m->speed = 0.016f;
         m->limit = 0.16000001f;
         m->acceleration = 0.016f;
         m->flags &= ~0x10;
-        if (obj->animation != 3) func_003C3A10(obj, 3, 0, 2);
+        if (moby->animation != 3) func_003C3A10(moby, 3, 0, 2);
         break;
     }
     case 7:
-        func_L03_0032D6B8(obj);
-        if (obj->animation != 4) func_003C3A10(obj, 4, 0, 2);
+        func_L03_0032D6B8(moby);
+        if (moby->animation != 4) func_003C3A10(moby, 4, 0, 2);
         break;
     case 8:
-        if (obj->animation != 5) func_003C3A10(obj, 5, 0, 2);
+        if (moby->animation != 5) func_003C3A10(moby, 5, 0, 2);
         break;
     case 9: {
         Move_39E708 *m;
-        func_L03_0032D6B8(obj);
-        m = &v->move;
+        func_L03_0032D6B8(moby);
+        m = &pvars->move;
         m->speed = 0.0012f;
         m->limit = 0.060000002f;
         m->acceleration = 0.0012f;
         m->flags |= 0x10;
-        if (obj->animation != 0) func_003C3A10(obj, 0, 0, 7);
+        if (moby->animation != 0) func_003C3A10(moby, 0, 0, 7);
         break;
     }
     case 10:
-        v->flag = 0;
-        if (obj->animation != 6) func_003C3A10(obj, 6, 0, 7);
+        pvars->flag = 0;
+        if (moby->animation != 6) func_003C3A10(moby, 6, 0, 7);
         break;
     case 11:
-        func_0038CF68(&vec, &obj->forward, 6.0f);
-        list = v->list;
-        vec_add_ba(&v->destination, &obj->pos, &vec);
-        func_L01_0045BD78(obj, 0.120000005f, 1.0000001f,
+        func_0038CF68(&offset, &moby->forward, 6.0f);
+        trail = pvars->list;
+        vec_add_ba(&pvars->destination, &moby->pos, &offset);
+        func_L01_0045BD78(moby, 0.120000005f, 1.0000001f,
                          0.0012566372f, 0.06283186f);
-        v->move.flags |= 0x10;
-        func_L01_0044E318(obj, list);
-        func_L01_0044E340(list, 0x40, 1, 1.1f);
-        func_L01_0044E340(list, 0x30, 2, 1.1f);
-        func_L01_0044E340(list, 0x20, 3, 1.1f);
-        func_L01_0044E340(list, 0x10, 4, 1.1f);
-        if (obj->animation != 7) func_003C3A10(obj, 7, 0, 2);
+        pvars->move.flags |= 0x10;
+        func_L01_0044E318(moby, trail);
+        func_L01_0044E340(trail, 0x40, 1, 1.1f);
+        func_L01_0044E340(trail, 0x30, 2, 1.1f);
+        func_L01_0044E340(trail, 0x20, 3, 1.1f);
+        func_L01_0044E340(trail, 0x10, 4, 1.1f);
+        if (moby->animation != 7) func_003C3A10(moby, 7, 0, 2);
         break;
     case 12:
-        if (obj->animation != 8) func_003C3A10(obj, 8, 0, 2);
+        if (moby->animation != 8) func_003C3A10(moby, 8, 0, 2);
         break;
     case 13: {
-        Move_39E708 *m = &v->move;
+        Move_39E708 *m = &pvars->move;
         m->speed = 0.0012f;
         m->limit = 0.060000002f;
         m->acceleration = 0.0012f;
         m->flags |= 0x10;
-        if (obj->animation != 1) func_003C3A10(obj, 1, 5, 2);
+        if (moby->animation != 1) func_003C3A10(moby, 1, 5, 2);
         break;
     }
     case 14: {
-        Move_39E708 *m = &v->move;
+        Move_39E708 *m = &pvars->move;
         m->speed = 0.00080000004f;
         m->limit = 0.040000003f;
         m->acceleration = 0.00080000004f;
         m->flags |= 0x10;
-        if (obj->animation != 0) func_003C3A10(obj, 0, 0, 2);
+        if (moby->animation != 0) func_003C3A10(moby, 0, 0, 2);
         break;
     }
     }
-    func_L01_004450F0(obj, state, -1);
+    func_L01_004450F0(moby, state, -1);
 }
 /* localdecomp:end func_L03_0039FEF0 */
 
@@ -291,20 +293,22 @@ f32 func_L03_0032DC08(s32, void *, void *, f32);
 void func_L01_0045A7A8(void *, void *, f32);
 void func_L03_0032D6B8(void *);
 
-void func_L03_003A02B0(void *arg0, f32 arg1) {
-    u8 *s = *(u8 **)((u8 *)arg0 + 0x68);
-    f32 ang;
-    void *p;
-    if (*(s32 *)(s + 0x188) & 0x10) {
-        p = (u8 *)arg0 + 0xF8;
-        ang = func_0038D160(*(f32 *)(s + 0x130) - *(f32 *)((u8 *)arg0 + 0x10), *(f32 *)(s + 0x134) - *(f32 *)((u8 *)arg0 + 0x14));
-        func_L01_00448890(p, s + 0x204, 0, ang, *(f32 *)(s + 0x164), *(f32 *)(s + 0x168), *(f32 *)(s + 0x16C));
+/* Walks the lunger towards a point 'distance' units from the target, facing the target when bit
+   0x10 of pvars+0x188 is set, and staying near its squad moby. */
+void func_L03_003A02B0(void *moby, f32 distance) {
+    u8 *pvars = *(u8 **)((u8 *)moby + 0x68);
+    f32 angle;
+    void *yaw;
+    if (*(s32 *)(pvars + 0x188) & 0x10) {
+        yaw = (u8 *)moby + 0xF8;
+        angle = func_0038D160(*(f32 *)(pvars + 0x130) - *(f32 *)((u8 *)moby + 0x10), *(f32 *)(pvars + 0x134) - *(f32 *)((u8 *)moby + 0x14));
+        func_L01_00448890(yaw, pvars + 0x204, 0, angle, *(f32 *)(pvars + 0x164), *(f32 *)(pvars + 0x168), *(f32 *)(pvars + 0x16C));
     }
-    func_L03_0032FAF0((f32 *)(s + 0x440), (f32 *)(s + 0x130), *(f32 *)(s + 0x264), arg1);
-    ang = func_0038DB00(*(f32 *)(s + 0x260), *(f32 *)(s + 0x264));
-    ang = func_L03_0032DC08(*(s32 *)(s + 0x250), arg0, s + 0x440, ang * 0.15f);
-    func_L01_0045A7A8(arg0, s + 0x440, ang);
-    func_L03_0032D6B8(arg0);
+    func_L03_0032FAF0((f32 *)(pvars + 0x440), (f32 *)(pvars + 0x130), *(f32 *)(pvars + 0x264), distance);
+    angle = func_0038DB00(*(f32 *)(pvars + 0x260), *(f32 *)(pvars + 0x264));
+    angle = func_L03_0032DC08(*(s32 *)(pvars + 0x250), moby, pvars + 0x440, angle * 0.15f);
+    func_L01_0045A7A8(moby, pvars + 0x440, angle);
+    func_L03_0032D6B8(moby);
 }
 /* localdecomp:end func_L03_003A02B0 */
 
@@ -319,27 +323,29 @@ extern void func_0038CF68(void *, void *, f32);
 extern s32 func_L03_0032DBC0(void *);
 extern s32 func_L03_0032DBD0(void *, s32);
 extern s32 func_L01_00446780(void *, void *, s32, s32, f32, f32, f32, s32, s32);
-s32 func_L03_003A0398(void *a) {
-    P_003A0398 *p = *(P_003A0398 **)((u8 *)a + 0x68);
-    vu0_v4 v;
-    vu0_v4 w;
-    s32 s;
-    s32 n;
+/* Damages whatever is in a sphere just ahead of the moby and returns how many mobys were hit;
+   sets pvars+0x45A if the hero's body was one of them. */
+s32 func_L03_003A0398(void *moby) {
+    P_003A0398 *pvars = *(P_003A0398 **)((u8 *)moby + 0x68);
+    vu0_v4 center;
+    vu0_v4 forward;
+    s32 damage_flags;
+    s32 hit_count;
     s32 i;
-    f32 f20;
-    func_003C2F58(a, 0, &v);
-    func_0038CF68(&w, (u8 *)a + 0xC0, 0.25f);
-    vec_add_ab(&v, &v, &w);
-    s = func_L03_0032DBC0(a);
-    f20 = p->b44;
-    n = func_L01_00446780(a, &v, s, func_L03_0032DBD0(a, 7), 0.25f, f20, 1.0f, 1, 0);
-    for (i = 0; i < n; i++) {
+    f32 damage;
+    func_003C2F58(moby, 0, &center);
+    func_0038CF68(&forward, (u8 *)moby + 0xC0, 0.25f);
+    vec_add_ab(&center, &center, &forward);
+    damage_flags = func_L03_0032DBC0(moby);
+    damage = pvars->b44;
+    hit_count = func_L01_00446780(moby, &center, damage_flags, func_L03_0032DBD0(moby, 7), 0.25f, damage, 1.0f, 1, 0);
+    for (i = 0; i < hit_count; i++) {
         if (D_L03_001ED280[i] == D_001A4BE0_003A0398.w25C0) {
-            p->b45A = 1;
+            pvars->b45A = 1;
             break;
         }
     }
-    return n;
+    return hit_count;
 }
 /* localdecomp:end func_L03_003A0398 */
 
@@ -347,21 +353,23 @@ s32 func_L03_003A0398(void *a) {
 typedef struct { f32 x, y, z, w; } __attribute__((aligned(16))) V4_003A04D0;
 typedef struct { f32 pad[10]; f32 f28; f32 f2c; V4_003A04D0 v30; } S_003A04D0;
 
-void func_L03_003A04D0(void *arg0) {
-    S_003A04D0 s;
-    u8 *p = *(u8 **)((u8 *)arg0 + 0x68);
-    f32 t;
-    func_0038D2D0(&s, 0.75f);
-    s.v30 = *(V4_003A04D0 *)((u8 *)arg0 + 0x10);
-    s.f28 = -0.85f;
-    s.v30.z += 0.85f;
-    t = *(f32 *)(p + 0x454) + 0.096f;
-    *(f32 *)(p + 0x454) = t;
-    if (1.0f < t) {
-        *(f32 *)(p + 0x454) = t - 1.0f;
+/* Draw callback: draws a ring on the ground under the lunger, scrolling its texture; opacity
+   follows the 0-15 counter at pvars+0x45B. */
+void func_L03_003A04D0(void *moby) {
+    S_003A04D0 ring;
+    u8 *pvars = *(u8 **)((u8 *)moby + 0x68);
+    f32 scroll;
+    func_0038D2D0(&ring, 0.75f);
+    ring.v30 = *(V4_003A04D0 *)((u8 *)moby + 0x10);
+    ring.f28 = -0.85f;
+    ring.v30.z += 0.85f;
+    scroll = *(f32 *)(pvars + 0x454) + 0.096f;
+    *(f32 *)(pvars + 0x454) = scroll;
+    if (1.0f < scroll) {
+        *(f32 *)(pvars + 0x454) = scroll - 1.0f;
     }
-    func_003D9740(&s, 0x28,
-                  ((s32)((p[0x45B] / 15.0f) * 255.0f) << 24) | 0xFF4040, 5, 1, *(f32 *)(p + 0x454));
+    func_003D9740(&ring, 0x28,
+                  ((s32)((pvars[0x45B] / 15.0f) * 255.0f) << 24) | 0xFF4040, 5, 1, *(f32 *)(pvars + 0x454));
 }
 /* localdecomp:end func_L03_003A04D0 */
 
@@ -391,168 +399,170 @@ extern void func_L01_00451DF8(void *, void *, s32, s32, f32);
 extern s32 func_0038CB00(void *);
 extern f32 func_0038D160(f32, f32);
 
-void func_L03_003A05D0(S_003A05D0 *s) {
-    P_003A05D0 *p;
-    char buf[16];
-    f32 f20;
-    f32 d;
+/* Update for an enemy that lobs bombs. Fades in, closes on the target, waits for its turn, marks
+   the landing spot, throws and waits for the outcome before moving again. */
+void func_L03_003A05D0(S_003A05D0 *moby) {
+    P_003A05D0 *pvars;
+    char launch_pos[16];
+    f32 damage;
+    f32 target_angle;
     u8 *v;
     s32 r;
     s32 t;
 
-    func_L03_003A0BF8(s);
-    func_L03_003A0DA0(s);
-    p = s->p;
-    switch (s->st) {
+    func_L03_003A0BF8(moby);
+    func_L03_003A0DA0(moby);
+    pvars = moby->p;
+    switch (moby->state) {
     case 2:
-        if (func_L01_004561B8(s)) {
-            p->f30C = 1.0f / (f32)p->s268;
+        if (func_L01_004561B8(moby)) {
+            pvars->fade_step = 1.0f / (f32)pvars->fade_frames;
         }
-        s->b23 = (s32)((1.0f - p->f30C * (f32)p->s268) * 128.0f);
-        if (func_0038CB00(&p->s268)) {
-            s->b23 = 0x80;
-            func_L03_003A1158(s, 3);
+        moby->alpha = (s32)((1.0f - pvars->fade_step * (f32)pvars->fade_frames) * 128.0f);
+        if (func_0038CB00(&pvars->fade_frames)) {
+            moby->alpha = 0x80;
+            func_L03_003A1158(moby, 3);
         }
-        if (p->p300 != 0) {
-            p->p300[0x23] = s->b23;
+        if (pvars->weapon != 0) {
+            pvars->weapon[0x23] = moby->alpha;
         }
         break;
     case 3:
-        func_L01_0045A9F0(s);
-        func_L03_003A1158(s, 5);
+        func_L01_0045A9F0(moby);
+        func_L03_003A1158(moby, 5);
     case 4:
-        if (func_L01_00454370(s, p->a70) & 2) {
-            func_L03_003A1158(s, 5);
+        if (func_L01_00454370(moby, pvars->a70) & 2) {
+            func_L03_003A1158(moby, 5);
         }
         break;
     case 5:
-        func_L01_0045A9F0(s);
-        if (func_L03_0032D598(p->p250, s)) {
-            if (func_L01_0040E570(&s->x, &p->f130) < 64.0f) {
-                func_L03_003A1158(s, 9);
+        func_L01_0045A9F0(moby);
+        if (func_L03_0032D598(pvars->squad_moby, moby)) {
+            if (func_L01_0040E570(&moby->x, &pvars->target_x) < 64.0f) {
+                func_L03_003A1158(moby, 9);
             } else {
-                func_L03_003A1158(s, 6);
+                func_L03_003A1158(moby, 6);
             }
         } else {
-            func_L03_003A1158(s, 0xE);
+            func_L03_003A1158(moby, 0xE);
         }
         break;
     case 6:
-        p->i188 &= ~0x10;
-        d = func_0038D160(p->f130 - s->x, p->f134 - s->y);
-        func_L01_0045AA10(s, d);
-        if (s->b60 & 2) {
-            func_L03_003A1158(s, 7);
+        pvars->move_flags &= ~0x10;
+        target_angle = func_0038D160(pvars->target_x - moby->x, pvars->target_y - moby->y);
+        func_L01_0045AA10(moby, target_angle);
+        if (moby->anim_flags & 2) {
+            func_L03_003A1158(moby, 7);
         }
         break;
     case 7:
-        func_L03_003A13E8(s, 3.0f);
-        if (p->s144 != 1 || !func_L03_0032D598(p->p250, s) || func_L01_0040E570(&s->x, &p->f130) < 16.0f) {
-            func_L03_003A1158(s, 8);
+        func_L03_003A13E8(moby, 3.0f);
+        if (pvars->target_status != 1 || !func_L03_0032D598(pvars->squad_moby, moby) || func_L01_0040E570(&moby->x, &pvars->target_x) < 16.0f) {
+            func_L03_003A1158(moby, 8);
         }
         break;
     case 8:
-        if (s->b60 & 2) {
-            if (p->s144 != 1) {
-                func_L03_003A1158(s, 5);
-            } else if (func_L03_0032D598(p->p250, s)) {
-                if (func_L01_0040E570(&s->x, &p->f130) < 64.0f) {
-                    func_L03_003A1158(s, 9);
+        if (moby->anim_flags & 2) {
+            if (pvars->target_status != 1) {
+                func_L03_003A1158(moby, 5);
+            } else if (func_L03_0032D598(pvars->squad_moby, moby)) {
+                if (func_L01_0040E570(&moby->x, &pvars->target_x) < 64.0f) {
+                    func_L03_003A1158(moby, 9);
                 } else {
-                    func_L03_003A1158(s, 6);
+                    func_L03_003A1158(moby, 6);
                 }
             } else {
-                func_L03_003A1158(s, 0xE);
+                func_L03_003A1158(moby, 0xE);
             }
         }
         break;
     case 9:
-        func_L03_003A13E8(s, 5.0f);
-        if (p->s144 != 1) {
-            p->i188 &= ~0x10;
-            func_L03_0032DA08(s);
-            func_L03_003A1158(s, 5);
-        } else if (!func_L03_0032D598(p->p250, s)) {
-            func_L03_0032DA08(s);
-            func_L03_003A1158(s, 0xE);
-        } else if (func_L01_0040E570(&s->x, &p->f130) < 64.0f) {
-            if (p->s26A == -1) {
-                p->s26A = func_L03_0032D8C0(s);
+        func_L03_003A13E8(moby, 5.0f);
+        if (pvars->target_status != 1) {
+            pvars->move_flags &= ~0x10;
+            func_L03_0032DA08(moby);
+            func_L03_003A1158(moby, 5);
+        } else if (!func_L03_0032D598(pvars->squad_moby, moby)) {
+            func_L03_0032DA08(moby);
+            func_L03_003A1158(moby, 0xE);
+        } else if (func_L01_0040E570(&moby->x, &pvars->target_x) < 64.0f) {
+            if (pvars->queue_place == -1) {
+                pvars->queue_place = func_L03_0032D8C0(moby);
             }
-            if (func_L03_0032DB58(s)) {
-                func_L03_003A1158(s, 0xA);
+            if (func_L03_0032DB58(moby)) {
+                func_L03_003A1158(moby, 0xA);
             }
         } else {
-            p->i188 &= ~0x10;
-            func_L03_0032DA08(s);
-            func_L03_003A1158(s, 5);
+            pvars->move_flags &= ~0x10;
+            func_L03_0032DA08(moby);
+            func_L03_003A1158(moby, 5);
         }
         break;
     case 10: {
-        u8 *v8 = p->a2F0;
-        func_L03_003A13E8(s, 5.0f);
-        r = func_L01_004561B8(s);
-        func_L03_003A14D0(s, v8, 0, r & 0xFF);
-        func_L01_00404808(func_L03_003A1600, s);
-        if (func_0038CB00(p->a310)) {
-            func_L03_003A1158(s, 0xB);
+        u8 *landing_spot = pvars->a2F0;
+        func_L03_003A13E8(moby, 5.0f);
+        r = func_L01_004561B8(moby);
+        func_L03_003A14D0(moby, landing_spot, 0, r & 0xFF);
+        func_L01_00404808(func_L03_003A1600, moby);
+        if (func_0038CB00(pvars->a310)) {
+            func_L03_003A1158(moby, 0xB);
         }
         break;
     }
     case 11:
-        func_L03_003A13E8(s, 5.0f);
-        if (func_L01_0044E1B8(s, 15.0f) && p->p300 != 0) {
-            u8 *v9 = p->a2F0;
-            s32 t9;
-            func_L03_003A14D0(s, v9, buf, 0);
-            f20 = p->b44;
-            t9 = func_L03_0032DBC0(s);
-            r = func_L03_0032DBD0(s, 2);
-            func_L03_0039DB68(buf, v9, 0.120000005f, f20, s, t9, r);
+        func_L03_003A13E8(moby, 5.0f);
+        if (func_L01_0044E1B8(moby, 15.0f) && pvars->weapon != 0) {
+            u8 *landing_point = pvars->a2F0;
+            s32 damage_flags;
+            func_L03_003A14D0(moby, landing_point, launch_pos, 0);
+            damage = pvars->b44;
+            damage_flags = func_L03_0032DBC0(moby);
+            r = func_L03_0032DBD0(moby, 2);
+            func_L03_0039DB68(launch_pos, landing_point, 0.120000005f, damage, moby, damage_flags, r);
         } else {
-            if (func_L01_004395E0(s) < 15.0f) {
-                func_L03_003A14D0(s, p->a2F0, 0, 0);
-                func_L01_00404808(func_L03_003A1600, s);
+            if (func_L01_004395E0(moby) < 15.0f) {
+                func_L03_003A14D0(moby, pvars->a2F0, 0, 0);
+                func_L01_00404808(func_L03_003A1600, moby);
             }
         }
-        if (s->b60 & 2) {
-            func_L03_0032DA08(s);
-            func_L03_003A1158(s, 0xC);
+        if (moby->anim_flags & 2) {
+            func_L03_0032DA08(moby);
+            func_L03_003A1158(moby, 0xC);
         }
         break;
     case 12:
-        func_L03_003A13E8(s, 5.0f);
-        switch (s->bBC) {
+        func_L03_003A13E8(moby, 5.0f);
+        switch (moby->bBC) {
         case 0:
             break;
         case 1:
-            func_L03_003A1158(s, 0xD);
+            func_L03_003A1158(moby, 0xD);
             break;
         case 2:
         case -1:
-            func_L03_003A1158(s, 5);
+            func_L03_003A1158(moby, 5);
             break;
         }
         break;
     case 13:
-        if (s->b60 & 2) {
-            func_L03_003A1158(s, 5);
+        if (moby->anim_flags & 2) {
+            func_L03_003A1158(moby, 5);
         }
         break;
     case 14:
-        func_L03_003A13E8(s, 8.0f);
-        if (p->s144 != 1) {
-            p->i188 &= ~0x10;
-            func_L03_003A1158(s, 5);
-        } else if (func_L03_0032D598(p->p250, s)) {
-            p->i188 &= ~0x10;
-            func_L03_003A1158(s, 6);
+        func_L03_003A13E8(moby, 8.0f);
+        if (pvars->target_status != 1) {
+            pvars->move_flags &= ~0x10;
+            func_L03_003A1158(moby, 5);
+        } else if (func_L03_0032D598(pvars->squad_moby, moby)) {
+            pvars->move_flags &= ~0x10;
+            func_L03_003A1158(moby, 6);
         }
         break;
     case 1:
         break;
     }
-    func_L01_00451DF8(s, p->a270, 1, 1, 1.5f);
+    func_L01_00451DF8(moby, pvars->a270, 1, 1, 1.5f);
 }
 /* localdecomp:end func_L03_003A05D0 */
 
@@ -560,46 +570,48 @@ void func_L03_003A05D0(S_003A05D0 *s) {
 void func_L03_003A1050(void *);
 void func_L03_003A10A8(void *);
 extern void func_L01_0045BD78(u8*a0, f32 a, f32 b, f32 c, f32 d);
-void func_L03_003A0BF8(void *a) {
-    P_003A0BF8 *p;
-    if (*(u8 *)((u8 *)a + 0x20) == 0) {
-        p = *(P_003A0BF8 **)((u8 *)a + 0x68);
-        p->bB8 = 0xFF;
-        p->b39 = 0;
-        p->w23C = 0;
-        p->b80 = 4;
-        p->b81 = 7;
-        p->b82 = 7;
-        p->bE8 = 5;
-        p->bE9 = 5;
-        p->fAC = 0.150000006f;
-        p->bEB = 0xFF;
-        p->b86 = 0xFF;
-        p->f8C = 0.300000012f;
-        p->f90 = 0.0200000014f;
-        p->f94 = 0.0100000007f;
-        p->f98 = 0.0140000004f;
-        p->f9C = 0.000800000038f;
-        p->b58 = 0x14;
-        p->b5A = 0xE;
-        p->f40 = 1.0f;
-        p->f160 = 1.57079637f;
-        p->f180 = 0.244346097f;
-        p->f17C = 0.196000025f;
-        p->fA0 = 0.5f;
-        p->fA4 = 0.5f;
-        p->f150 = 0.5f;
-        p->f154 = 0.5f;
-        p->f158 = 0.5f;
-        p->f15C = 0.5f;
-        p->f184 = 0.5f;
-        p->p254 = func_L03_003A10A8;
-        p->p258 = func_L03_003A1050;
-        p->b26D = 2;
-        func_L01_0045BD78(a, 0.00120000006f, 0.0600000024f, 0.00125663716f, 0.0628318563f);
-        p->h26A = -1;
-        func_L03_003A1050(a);
-        p->w300 = 0;
+/* On the moby's first frame (state 0), fills in the lobber's pvars: walker settings, activate
+   and reset callbacks and movement limits. */
+void func_L03_003A0BF8(void *moby) {
+    P_003A0BF8 *pvars;
+    if (*(u8 *)((u8 *)moby + 0x20) == 0) {
+        pvars = *(P_003A0BF8 **)((u8 *)moby + 0x68);
+        pvars->bB8 = 0xFF;
+        pvars->b39 = 0;
+        pvars->w23C = 0;
+        pvars->b80 = 4;
+        pvars->b81 = 7;
+        pvars->b82 = 7;
+        pvars->bE8 = 5;
+        pvars->bE9 = 5;
+        pvars->fAC = 0.150000006f;
+        pvars->bEB = 0xFF;
+        pvars->b86 = 0xFF;
+        pvars->f8C = 0.300000012f;
+        pvars->f90 = 0.0200000014f;
+        pvars->f94 = 0.0100000007f;
+        pvars->f98 = 0.0140000004f;
+        pvars->f9C = 0.000800000038f;
+        pvars->b58 = 0x14;
+        pvars->b5A = 0xE;
+        pvars->f40 = 1.0f;
+        pvars->f160 = 1.57079637f;
+        pvars->f180 = 0.244346097f;
+        pvars->f17C = 0.196000025f;
+        pvars->fA0 = 0.5f;
+        pvars->fA4 = 0.5f;
+        pvars->f150 = 0.5f;
+        pvars->f154 = 0.5f;
+        pvars->f158 = 0.5f;
+        pvars->f15C = 0.5f;
+        pvars->f184 = 0.5f;
+        pvars->p254 = func_L03_003A10A8;
+        pvars->p258 = func_L03_003A1050;
+        pvars->b26D = 2;
+        func_L01_0045BD78(moby, 0.00120000006f, 0.0600000024f, 0.00125663716f, 0.0628318563f);
+        pvars->h26A = -1;
+        func_L03_003A1050(moby);
+        pvars->w300 = 0;
     }
 }
 /* localdecomp:end func_L03_003A0BF8 */
@@ -637,52 +649,54 @@ f32 func_L01_0040E548(void *, void *);
 void func_L01_004472C0(void *);
 void func_L03_003A16D8(void *);
 extern u8 D_L03_001E24C0[];
-void func_L03_003A0DA0(S_003A0DA0 *s) {
-    P_003A0DA0 *p;
-    char buf[0x40];
-    f32 one;
-    f32 a;
-    p = s->p;
-    if (s->st == 1) return;
-    if (p->i228 == 1) {
-        func_L01_00404808(func_L03_003A16D8, s);
-        if (p->b312 < 15) p->b312++;
-    } else if (p->b312 != 0) {
-        func_L01_00404808(func_L03_003A16D8, s);
-        p->b312--;
+/* Per-frame housekeeping for the lobber: ground ring, hit reactions, death, the held weapon,
+   upper-body aim and ground probe. */
+void func_L03_003A0DA0(S_003A0DA0 *moby) {
+    P_003A0DA0 *pvars;
+    char joint_matrix[0x40];
+    f32 scale;
+    f32 aim_angle;
+    pvars = moby->p;
+    if (moby->st == 1) return;
+    if (pvars->i228 == 1) {
+        func_L01_00404808(func_L03_003A16D8, moby);
+        if (pvars->b312 < 15) pvars->b312++;
+    } else if (pvars->b312 != 0) {
+        func_L01_00404808(func_L03_003A16D8, moby);
+        pvars->b312--;
     }
-    if (func_L01_00452FB0_003A0DA0(s, p->a70, 0, 0, 0)) func_L03_0032DA08(s);
-    if (p->f30 <= 0.0f) {
-        func_L03_0032DDC8(s, 15, 2);
-        func_L03_0032DF10(s);
-        func_003A52A0(6, 0, s);
+    if (func_L01_00452FB0_003A0DA0(moby, pvars->a70, 0, 0, 0)) func_L03_0032DA08(moby);
+    if (pvars->f30 <= 0.0f) {
+        func_L03_0032DDC8(moby, 15, 2);
+        func_L03_0032DF10(moby);
+        func_003A52A0(6, 0, moby);
         return;
     }
-    if (p->b5E != 0 || p->b60 != 0 || p->b3E == 2) {
-        func_L03_0032DF10(s);
+    if (pvars->b5E != 0 || pvars->b60 != 0 || pvars->b3E == 2) {
+        func_L03_0032DF10(moby);
         return;
     }
-    func_L03_0032FBC8(s);
-    if (p->p300 != 0) {
-        one = 1.0f;
-        func_003C2F58(s, 0, p->p300 + 0x10);
-        func_003C2EC0(s, 0, buf);
-        func_0038D590(p->p300 + 0xC0, buf);
-        func_0038CF68(p->p300 + 0xC0, p->p300 + 0xC0, one);
-        func_0038CF68(p->p300 + 0xD0, p->p300 + 0xD0, one);
-        func_0038CF68(p->p300 + 0xE0, p->p300 + 0xE0, one);
-        func_003C7C38(p->p300);
+    func_L03_0032FBC8(moby);
+    if (pvars->p300 != 0) {
+        scale = 1.0f;
+        func_003C2F58(moby, 0, pvars->p300 + 0x10);
+        func_003C2EC0(moby, 0, joint_matrix);
+        func_0038D590(pvars->p300 + 0xC0, joint_matrix);
+        func_0038CF68(pvars->p300 + 0xC0, pvars->p300 + 0xC0, scale);
+        func_0038CF68(pvars->p300 + 0xD0, pvars->p300 + 0xD0, scale);
+        func_0038CF68(pvars->p300 + 0xE0, pvars->p300 + 0xE0, scale);
+        func_003C7C38(pvars->p300);
     }
-    if (s->st >= 6) {
-        a = func_0038DB00(func_0038D160(p->f130 - s->x, p->f134 - s->y), s->fF8);
-        p->f2D8 = a;
-        if (a > 1.04719758f) p->f2D8 = 1.04719758f; else if (a < -1.04719758f) p->f2D8 = -1.04719758f;
+    if (moby->st >= 6) {
+        aim_angle = func_0038DB00(func_0038D160(pvars->f130 - moby->x, pvars->f134 - moby->y), moby->fF8);
+        pvars->f2D8 = aim_angle;
+        if (aim_angle > 1.04719758f) pvars->f2D8 = 1.04719758f; else if (aim_angle < -1.04719758f) pvars->f2D8 = -1.04719758f;
     }
-    func_L01_0044E850(s, p->a270, 1, 0.0432000011f, 0.432000041f);
-    if (s->f31 != 0) {
-        if (func_L01_0040E548(D_L03_001E24C0, &s->x) < 576.0f) {
-            func_L01_004472C0(s);
-            s->b6F = 22;
+    func_L01_0044E850(moby, pvars->a270, 1, 0.0432000011f, 0.432000041f);
+    if (moby->f31 != 0) {
+        if (func_L01_0040E548(D_L03_001E24C0, &moby->x) < 576.0f) {
+            func_L01_004472C0(moby);
+            moby->b6F = 22;
         }
     }
 }
@@ -693,18 +707,20 @@ void func_003C2880(s32);
 void func_L03_0032FD50(void *);
 void func_L03_003A1158(void *, s32);
 
-void func_L03_003A1050(void *arg0) {
-    s32 temp_a0;
-    void *temp_s1;
+/* Reset callback for the lobber: removes its weapon moby, resets the shared enemy state and goes
+   to state 1. */
+void func_L03_003A1050(void *moby) {
+    s32 weapon;
+    void *pvars;
 
-    temp_s1 = *(void **)((u8 *)arg0 + 0x68);
-    temp_a0 = *(s32 *)((u8 *)temp_s1 + 0x300);
-    if (temp_a0 != 0) {
-        func_003C2880(temp_a0);
-        *(s32 *)((u8 *)temp_s1 + 0x300) = 0;
+    pvars = *(void **)((u8 *)moby + 0x68);
+    weapon = *(s32 *)((u8 *)pvars + 0x300);
+    if (weapon != 0) {
+        func_003C2880(weapon);
+        *(s32 *)((u8 *)pvars + 0x300) = 0;
     }
-    func_L03_0032FD50(arg0);
-    func_L03_003A1158(arg0, 1);
+    func_L03_0032FD50(moby);
+    func_L03_003A1158(moby, 1);
 }
 /* localdecomp:end func_L03_003A1050 */
 
@@ -716,26 +732,28 @@ s32 func_L01_004AAC98(s32, s32, s32, s32);
 void func_L03_0032FE10(void *);
 void func_L03_003A1158(void *, s32);
 
-void func_L03_003A10A8(void *arg0) {
-    void *temp_s0;
-    void *temp_v0;
-    void *temp_v0_2;
+/* Activate callback for the lobber: spawns its weapon (class 0x18FB) as an attached moby, plays
+   a spawn sound and goes to state 2 (fade in). */
+void func_L03_003A10A8(void *moby) {
+    void *pvars;
+    void *weapon;
+    void *weapon_moby;
 
-    temp_s0 = *(void **)((u8 *)arg0 + 0x68);
-    temp_v0 = func_003C24B0(0x18FB, 0x80);
-    *(void **)((u8 *)temp_s0 + 0x300) = temp_v0;
-    if (temp_v0 != 0) {
-        *(u16 *)((u8 *)temp_v0 + 0x34) = (u16) ((*(u16 *)((u8 *)temp_v0 + 0x34)) | 0x100);
-        *(u16 *)((u8 *)((*(void **)((u8 *)temp_s0 + 0x300))) + 0x32) = (u16) (*(u16 *)((u8 *)arg0 + 0x32));
-        *(u8 *)((u8 *)((*(void **)((u8 *)temp_s0 + 0x300))) + 0x31) = (u8) (*(u8 *)((u8 *)arg0 + 0x31));
-        *(s8 *)((u8 *)((*(void **)((u8 *)temp_s0 + 0x300))) + 0x30) = 0;
-        temp_v0_2 = *(void **)((u8 *)temp_s0 + 0x300);
-        *(void **)((u8 *)temp_s0 + 0x240) = temp_v0_2;
-        func_L01_0044A7D0(temp_v0_2);
-        func_003C7C38((*(void **)((u8 *)temp_s0 + 0x300)));
+    pvars = *(void **)((u8 *)moby + 0x68);
+    weapon = func_003C24B0(0x18FB, 0x80);
+    *(void **)((u8 *)pvars + 0x300) = weapon;
+    if (weapon != 0) {
+        *(u16 *)((u8 *)weapon + 0x34) = (u16) ((*(u16 *)((u8 *)weapon + 0x34)) | 0x100);
+        *(u16 *)((u8 *)((*(void **)((u8 *)pvars + 0x300))) + 0x32) = (u16) (*(u16 *)((u8 *)moby + 0x32));
+        *(u8 *)((u8 *)((*(void **)((u8 *)pvars + 0x300))) + 0x31) = (u8) (*(u8 *)((u8 *)moby + 0x31));
+        *(s8 *)((u8 *)((*(void **)((u8 *)pvars + 0x300))) + 0x30) = 0;
+        weapon_moby = *(void **)((u8 *)pvars + 0x300);
+        *(void **)((u8 *)pvars + 0x240) = weapon_moby;
+        func_L01_0044A7D0(weapon_moby);
+        func_003C7C38((*(void **)((u8 *)pvars + 0x300)));
     }
-    func_L01_004AAC98(4, 4, arg0, 0x197C);
-    func_L03_0032FE10(arg0);
-    func_L03_003A1158(arg0, 2);
+    func_L01_004AAC98(4, 4, moby, 0x197C);
+    func_L03_0032FE10(moby);
+    func_L03_003A1158(moby, 2);
 }
 /* localdecomp:end func_L03_003A10A8 */

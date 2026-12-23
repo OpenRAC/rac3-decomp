@@ -31,54 +31,57 @@ extern s32 func_003D5630(void);
 extern f32 func_L01_00511848(void *);
 extern f32 func_0038CE68(void *, void *);
 
-void func_L02_004C4938(s32 force)
+/* While the hero moves, probes ahead at two heights for a steep wall (50 degrees or more) and
+   removes the part of his velocity going into it. use_facing probes along his facing instead of
+   his velocity. */
+void func_L02_004C4938(s32 use_facing)
 {
-    V4_004C4938 a;
-    V4_004C4938 b;
-    V4_004C4938 c;
-    V4_004C4938 d;
-    f32 h;
-    f32 k;
-    f32 f;
-    f32 g;
-    s32 r;
+    V4_004C4938 probe_from;
+    V4_004C4938 probe_to;
+    V4_004C4938 low_from;
+    V4_004C4938 low_to;
+    f32 probe_height;
+    f32 probe_length;
+    f32 wall_angle;
+    f32 into_wall;
+    s32 low_material;
 
     if (func_L01_00511408(&D_001A4BE0.pos) < 0.002f) {
         return;
     }
-    h = 0.395f;
-    k = 0.5f;
+    probe_height = 0.395f;
+    probe_length = 0.5f;
     if ((u32)(D_001A4BE0.w25CC - 0x11) < 2) {
-        h = 0.0f;
-        k = 0.7f;
+        probe_height = 0.0f;
+        probe_length = 0.7f;
     }
-    func_L01_005110E8(&a.x, 0.0f, 0.0f, h, 1);
-    func_L01_005110E8(&c.x, 0.0f, 0.0f, h * 0.3f, 1);
-    if (force != 0 || func_0038CED8(&D_001A4BE0.pos) < 0.01f) {
-        func_0038CF68(&b, &D_001A4BE0.v0, k);
-        func_0038CF68(&d, &D_001A4BE0.v0, k * 1.4f);
+    func_L01_005110E8(&probe_from.x, 0.0f, 0.0f, probe_height, 1);
+    func_L01_005110E8(&low_from.x, 0.0f, 0.0f, probe_height * 0.3f, 1);
+    if (use_facing != 0 || func_0038CED8(&D_001A4BE0.pos) < 0.01f) {
+        func_0038CF68(&probe_to, &D_001A4BE0.v0, probe_length);
+        func_0038CF68(&low_to, &D_001A4BE0.v0, probe_length * 1.4f);
     } else {
-        func_L01_00511508(&b, &D_001A4BE0.pos, 0.0f);
-        func_0038CF68(&b, &b, k);
-        func_0038CE20(&d, &b, 1.4f);
+        func_L01_00511508(&probe_to, &D_001A4BE0.pos, 0.0f);
+        func_0038CF68(&probe_to, &probe_to, probe_length);
+        func_0038CE20(&low_to, &probe_to, 1.4f);
     }
-    vec_add_ba(&b, &b, &a);
-    vec_add_ab(&d, &d, &c);
-    r = -1;
-    if (func_003D3CB0(&c, &d, 2, D_001A4BE0.p25C0, 0) != 0 && D_L02_001E8040.w1C > 0) {
-        r = func_003D5630();
+    vec_add_ba(&probe_to, &probe_to, &probe_from);
+    vec_add_ab(&low_to, &low_to, &low_from);
+    low_material = -1;
+    if (func_003D3CB0(&low_from, &low_to, 2, D_001A4BE0.p25C0, 0) != 0 && D_L02_001E8040.w1C > 0) {
+        low_material = func_003D5630();
     }
-    f = 0.0f;
-    if (func_003D3CB0(&a, &b, 2, D_001A4BE0.p25C0, 0) != 0 && D_L02_001E8040.w1C > 0) {
-        f = func_L01_00511848(&D_L02_001E8040.v40);
+    wall_angle = 0.0f;
+    if (func_003D3CB0(&probe_from, &probe_to, 2, D_001A4BE0.p25C0, 0) != 0 && D_L02_001E8040.w1C > 0) {
+        wall_angle = func_L01_00511848(&D_L02_001E8040.v40);
     }
-    if (f >= 0.87266463f || r == 8 || r == 12) {
+    if (wall_angle >= 0.87266463f || low_material == 8 || low_material == 12) {
         D_001A4BE0.w290 = D_L02_001E8040.w18;
         func_L01_00511508(&D_L02_001E8040.v40, &D_L02_001E8040.v40, 0.0f);
         func_0038CF68(&D_L02_001E8040.v40, &D_L02_001E8040.v40, 1.0f);
-        g = func_0038CE68(&D_L02_001E8040.v40, &D_001A4BE0.pos);
-        if (g < 0.0f) {
-            func_0038CE20(&D_L02_001E8040.v40, &D_L02_001E8040.v40, -g);
+        into_wall = func_0038CE68(&D_L02_001E8040.v40, &D_001A4BE0.pos);
+        if (into_wall < 0.0f) {
+            func_0038CE20(&D_L02_001E8040.v40, &D_L02_001E8040.v40, -into_wall);
             vec_add_ba(&D_001A4BE0.pos, &D_001A4BE0.pos, &D_L02_001E8040.v40);
         }
     }

@@ -326,17 +326,19 @@ extern int func_0011EE20();
 /* localdecomp:start func_00122B68 */
 extern s32 func_0011FC78(s32);
 
-s32 func_00122B68(void *cd, s32 fno, s32 mode, void *send, s32 ssize, void *recv, s32 rsize,
+/* Makes an RPC call, retrying after a failure with a pause that doubles up to a limit, for at
+   most 101 attempts. With noretry set it tries once. Returns 1 if the call still failed, else 0. */
+s32 func_00122B68(void *client, s32 fno, s32 mode, void *send, s32 send_size, void *recv, s32 recv_size,
                   void *end_func, void *end_param, s32 noretry) {
-    s32 i;
+    s32 attempts;
     s32 delay;
-    s32 res;
+    s32 failed;
 
     delay = 1;
-    i = 0;
+    attempts = 0;
     do {
-        res = func_00122810((Cd_122810 *)cd, fno, mode, send, ssize, recv, rsize, end_func, end_param) < 0;
-        if (!res) {
+        failed = func_00122810((Cd_122810 *)client, fno, mode, send, send_size, recv, recv_size, end_func, end_param) < 0;
+        if (!failed) {
             break;
         }
         if (noretry) {
@@ -346,9 +348,9 @@ s32 func_00122B68(void *cd, s32 fno, s32 mode, void *send, s32 ssize, void *recv
         if (delay < 0x7F) {
             delay *= 2;
         }
-        i++;
-    } while (i < 0x65);
-    return res;
+        attempts++;
+    } while (attempts < 0x65);
+    return failed;
 }
 /* localdecomp:end func_00122B68 */
 
@@ -365,15 +367,15 @@ extern s32 D_0013DC90;
 extern u8 D_156100[];
 
 u8 *func_00122C58(s32 fd) {
-    u8 *p;
+    u8 *iob;
     func_00122A68();
     func_0011EE60_00122C58(D_0013DC90);
     if ((u32)fd >= 0x20) {
         func_0011EE40(D_0013DC90);
         return 0;
     }
-    p = D_156100 + (fd << 4);
+    iob = D_156100 + (fd << 4);
     func_0011EE40(D_0013DC90);
-    return p;
+    return iob;
 }
 /* localdecomp:end func_00122C58 */

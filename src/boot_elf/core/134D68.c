@@ -153,12 +153,13 @@ extern void func_00134460();
 extern s32 func_00135D50(s32, s32 *);
 
 /* localdecomp:start func_00134D68 */
-void func_00134D68(void *a) {
-    s32 v;
-    func_00134BC8(a);
-    v = (-(*(volatile s32 *)0x10002020 & 7)) & 7;
-    if (v != 0) {
-        func_00134C00(a, v);
+/* Advances the video stream to the next byte boundary. */
+void func_00134D68(void *dec) {
+    s32 pad_bits;
+    func_00134BC8(dec);
+    pad_bits = (-(*(volatile s32 *)0x10002020 & 7)) & 7;
+    if (pad_bits != 0) {
+        func_00134C00(dec, pad_bits);
         return;
     }
 }
@@ -169,78 +170,83 @@ extern u32 func_00132888();
 
 typedef struct {
     u8 pad[0x154];
-    s32 f154;
-    s32 f158;
-    s32 f15C;
+    s32 matrix_coefficients;
+    s32 display_width;
+    s32 display_height;
 } S_134DB8;
 
-void func_00134DB8(S_134DB8 *p) {
-    func_00132888(p, 3);
-    if (func_00132888(p, 1)) {
-        func_00132888(p, 8);
-        func_00132888(p, 8);
-        p->f154 = func_00132888(p, 8);
+/* Parses the sequence display extension, keeping the matrix coefficients and the display width
+   and height. */
+void func_00134DB8(S_134DB8 *dec) {
+    func_00132888(dec, 3);
+    if (func_00132888(dec, 1)) {
+        func_00132888(dec, 8);
+        func_00132888(dec, 8);
+        dec->matrix_coefficients = func_00132888(dec, 8);
     }
-    p->f158 = func_00132888(p, 14);
-    func_00132888(p, 1);
-    p->f15C = func_00132888(p, 14);
+    dec->display_width = func_00132888(dec, 14);
+    func_00132888(dec, 1);
+    dec->display_height = func_00132888(dec, 14);
 }
 /* localdecomp:end func_00134DB8 */
 
 /* localdecomp:start func_00134E48 */
-u32 func_00134E48(void *s) {
-    func_00132888(s, 1);
-    func_00132888(s, 8);
-    func_00132888(s, 1);
-    func_00132888(s, 7);
-    func_00132888(s, 1);
-    func_00132888(s, 0x14);
-    func_00132888(s, 1);
-    func_00132888(s, 0x16);
-    func_00132888(s, 1);
-    return func_00132888(s, 0x16);
+/* Parses the copyright extension and discards it; returns the last field read. */
+u32 func_00134E48(void *dec) {
+    func_00132888(dec, 1);
+    func_00132888(dec, 8);
+    func_00132888(dec, 1);
+    func_00132888(dec, 7);
+    func_00132888(dec, 1);
+    func_00132888(dec, 0x14);
+    func_00132888(dec, 1);
+    func_00132888(dec, 0x16);
+    func_00132888(dec, 1);
+    return func_00132888(dec, 0x16);
 }
 /* localdecomp:end func_00134E48 */
 
 /* localdecomp:start func_00134EE0 */
 typedef struct {
     u8 pad0[0x14C];
-    s32 f14C;
+    s32 progressive_sequence;
     u8 pad150[0x184 - 0x150];
-    s32 f184;
-    s32 f188;
+    s32 picture_structure;
+    s32 top_field_first;
     u8 pad18C[0x194 - 0x18C];
-    s32 f194;
+    s32 repeat_first_field;
     u8 pad198[0x19C - 0x198];
-    s32 hoff[3];
-    s32 voff[3];
+    s32 horizontal_offset[3];
+    s32 vertical_offset[3];
 } S_134EE0;
 
 extern u32 func_00132888();
 
-void func_00134EE0(S_134EE0 *p)
+/* Parses the picture display extension: one to three frame center offsets, the count depending
+   on the sequence and picture flags. */
+void func_00134EE0(S_134EE0 *dec)
 {
-    s32 n;
+    s32 offset_count;
     s32 i;
 
-    if (p->f14C != 0) {
-        if (p->f194 != 0) {
-            n = p->f188 ? 3 : 2;
+    if (dec->progressive_sequence != 0) {
+        if (dec->repeat_first_field != 0) {
+            offset_count = dec->top_field_first ? 3 : 2;
         } else {
-            n = 1;
+            offset_count = 1;
         }
     } else {
-        if (p->f184 != 3) {
-            n = 1;
+        if (dec->picture_structure != 3) {
+            offset_count = 1;
         } else {
-            n = p->f194 ? 3 : 2;
+            offset_count = dec->repeat_first_field ? 3 : 2;
         }
     }
-    for (i = 0; i < n; i++) {
-        p->hoff[i] = func_00132888(p, 16);
-        func_00132888(p, 1);
-        p->voff[i] = func_00132888(p, 16);
-        func_00132888(p, 1);
+    for (i = 0; i < offset_count; i++) {
+        dec->horizontal_offset[i] = func_00132888(dec, 16);
+        func_00132888(dec, 1);
+        dec->vertical_offset[i] = func_00132888(dec, 16);
+        func_00132888(dec, 1);
     }
 }
 /* localdecomp:end func_00134EE0 */

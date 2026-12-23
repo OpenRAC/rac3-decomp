@@ -20,70 +20,72 @@ extern f32 func_L01_0040E548(void *, void *);
 extern s32 func_L39_00560618(u8 *, u8 *, s32);
 extern s32 func_L39_00560330(u8 *, u8 *);
 
-void func_L39_005611A0(u8 *m) {
-    vu0_v4 t;
+/* Update function of a respawning pickup. It rises off its base, turns in place while waiting,
+   and when a local player in range can use it, goes on cooldown for 76 frames before returning. */
+void func_L39_005611A0(u8 *moby) {
+    vu0_v4 tmp;
     s32 i;
-    u8 *o;
+    u8 *player;
 
-    switch (m[0x20]) {
+    switch (moby[0x20]) {
     case 0:
-        func_0038CF68(&t, m + 0xE0, 0.75f);
-        vec_add_ab(m + 0x10, m + 0x10, &t);
-        func_L39_0066C828(m, -1, 1);
-        func_L01_004450F0(m, 1, -1);
+        func_0038CF68(&tmp, moby + 0xE0, 0.75f);
+        vec_add_ab(moby + 0x10, moby + 0x10, &tmp);
+        func_L39_0066C828(moby, -1, 1);
+        func_L01_004450F0(moby, 1, -1);
         break;
     case 1:
-        if (func_L01_004561B8(m) != 0) {
-            *(u16 *)(m + 0x34) &= ~0x41;
+        if (func_L01_004561B8(moby) != 0) {
+            *(u16 *)(moby + 0x34) &= ~0x41;
         }
-        if (*(f32 *)(m + 0xF0) == 0.0f && *(f32 *)(m + 0xF4) == 0.0f) {
-            *(f32 *)(m + 0xF8) = func_0038DAB8(*(f32 *)(m + 0xF8), 0.09424779f);
+        if (*(f32 *)(moby + 0xF0) == 0.0f && *(f32 *)(moby + 0xF4) == 0.0f) {
+            *(f32 *)(moby + 0xF8) = func_0038DAB8(*(f32 *)(moby + 0xF8), 0.09424779f);
         } else {
-            func_003C4840((f32 *)&t, m + 0xE0, 0.09424779f);
-            func_0038D850(m + 0xC0, m + 0xC0, &t);
-            func_0038D850(m + 0xD0, m + 0xD0, &t);
-            func_003C48A8(m + 0xC0, m + 0xF0);
+            func_003C4840((f32 *)&tmp, moby + 0xE0, 0.09424779f);
+            func_0038D850(moby + 0xC0, moby + 0xC0, &tmp);
+            func_0038D850(moby + 0xD0, moby + 0xD0, &tmp);
+            func_003C48A8(moby + 0xC0, moby + 0xF0);
         }
-        if (m[0x31] != 0) {
-            func_L39_005614B0(m);
+        if (moby[0x31] != 0) {
+            func_L39_005614B0(moby);
         }
         for (i = 0; i < *D_00241120; i++) {
-            o = func_L39_0061BF38(i);
-            if (o == 0) continue;
-            if (func_L01_0040E548(o + 0xA0, m + 0x10) < D_L39_0024B40C) {
-                if (func_L39_00560618(o, m, 1) != 0) {
-                    *(u16 *)(m + 0x34) |= 0x41;
-                    func_L01_004450F0(m, 2, -1);
+            player = func_L39_0061BF38(i);
+            if (player == 0) continue;
+            if (func_L01_0040E548(player + 0xA0, moby + 0x10) < D_L39_0024B40C) {
+                if (func_L39_00560618(player, moby, 1) != 0) {
+                    *(u16 *)(moby + 0x34) |= 0x41;
+                    func_L01_004450F0(moby, 2, -1);
                     break;
                 }
-                if (func_L39_00560330(o, m) != 0) {
-                    func_L01_004450F0(m, 2, -1);
+                if (func_L39_00560330(player, moby) != 0) {
+                    func_L01_004450F0(moby, 2, -1);
                     break;
                 }
             }
         }
         break;
     case 2:
-        *(u16 *)(m + 0x96) += 1;
-        if (m[0x31] != 0) {
-            func_L39_005614B0(m);
-            if (*(f32 *)(m + 0xF0) == 0.0f && *(f32 *)(m + 0xF4) == 0.0f) {
-                *(f32 *)(m + 0xF8) = func_0038DAB8(*(f32 *)(m + 0xF8), 0.09424779f);
+        *(u16 *)(moby + 0x96) += 1;
+        if (moby[0x31] != 0) {
+            func_L39_005614B0(moby);
+            if (*(f32 *)(moby + 0xF0) == 0.0f && *(f32 *)(moby + 0xF4) == 0.0f) {
+                *(f32 *)(moby + 0xF8) = func_0038DAB8(*(f32 *)(moby + 0xF8), 0.09424779f);
             } else {
-                func_003C4840((f32 *)&t, m + 0xE0, 0.09424779f);
-                func_0038D850(m + 0xC0, m + 0xC0, &t);
-                func_0038D850(m + 0xD0, m + 0xD0, &t);
-                func_003C48A8(m + 0xC0, m + 0xF0);
+                func_003C4840((f32 *)&tmp, moby + 0xE0, 0.09424779f);
+                func_0038D850(moby + 0xC0, moby + 0xC0, &tmp);
+                func_0038D850(moby + 0xD0, moby + 0xD0, &tmp);
+                func_003C48A8(moby + 0xC0, moby + 0xF0);
             }
         }
-        if (*(u16 *)(m + 0x96) >= 0x4C) {
-            *(u16 *)(m + 0x34) &= ~0x41;
-            func_L01_004450F0(m, 1, -1);
+        if (*(u16 *)(moby + 0x96) >= 0x4C) {
+            *(u16 *)(moby + 0x34) &= ~0x41;
+            func_L01_004450F0(moby, 1, -1);
         }
         break;
     case 3:
-        if (m[0x31] != 0) {
-            func_L39_005614B0(m);
+        if (moby[0x31] != 0) {
+            func_L39_005614B0(moby);
         }
         break;
     }
@@ -108,26 +110,28 @@ extern void func_0038CE20(f32 *, f32 *, f32);
 extern s32 func_0038DBD8(s32, s32, f32);
 extern s32 func_L39_005CDCF0(f32 *, s32, u8, s32, s32, s32, s32, s32, f32);
 
-void func_L39_005614B0(u8 *a0) {
-    f32 v[4];
+/* Draws four layered, pulsing glow sprites around the moby, sized by its scale relative to the
+   class scale. */
+void func_L39_005614B0(u8 *moby) {
+    f32 glow_pos[4];
     s32 i;
     s32 t;
-    s32 c;
-    s32 b;
+    s32 color;
+    s32 alpha;
 
-    func_0038CE20(v, (f32 *)a0, 0.0009765625f);
+    func_0038CE20(glow_pos, (f32 *)moby, 0.0009765625f);
     for (i = 0; i < 4; i++) {
         t = ((s32)((D_L39_0024112C + i * 20) & 0xFF) * 5 + 2) / 6;
-        c = func_0038DBD8(0x200AD7EC, 0x5AE9F8, fabs_asm(0.5f - (f32)(212 - t) / 212.0f));
-        b = *(u8 *)&D_L39_0024112C;
+        color = func_0038DBD8(0x200AD7EC, 0x5AE9F8, fabs_asm(0.5f - (f32)(212 - t) / 212.0f));
+        alpha = *(u8 *)&D_L39_0024112C;
         if (i & 2) {
-            b = b * 2;
+            alpha = alpha * 2;
         }
         if (i & 1) {
-            b = 255 - b;
+            alpha = 255 - alpha;
         }
-        func_L39_005CDCF0(v, c, b, D_L39_0024B438, D_L39_0024B434, 2, 0, 0,
-                          (D_L39_0024B42C + (f32)i * D_L39_0024B430) * (*(f32 *)(a0 + 0x2C) / ((f32 *)*(u8 **)(a0 + 0x24))[9]));
+        func_L39_005CDCF0(glow_pos, color, alpha, D_L39_0024B438, D_L39_0024B434, 2, 0, 0,
+                          (D_L39_0024B42C + (f32)i * D_L39_0024B430) * (*(f32 *)(moby + 0x2C) / ((f32 *)*(u8 **)(moby + 0x24))[9]));
     }
 }
 /* localdecomp:end func_L39_005614B0 */

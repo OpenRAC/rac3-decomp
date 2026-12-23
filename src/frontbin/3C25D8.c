@@ -57,72 +57,75 @@ extern s32 D_002DAB00[];
 extern S_3C25D8 *D_002DA740_003C25D8[];
 extern u32 D_001DA49C;
 __asm__(".extern D_001DA49C, 16");
-void func_003C25D8(O_3A1870 *arg0, s32 idx) {
-    P_3C25D8 *p = (P_3C25D8 *)arg0;
-    S_3C25D8 *s;
-    u8 c;
-    func_0038CB78(p, 0, 0x100);
-    p->b22 = D_002DB190[idx];
-    c = p->b22;
-    p->b23 = 0x80;
-    p->bA8 = 0xFF;
-    p->b21 = 0xFF;
-    p->b61 = 0xFF;
-    p->b62 = 0xFF;
-    p->d38 = 0x40404000000000;
-    p->h36 = 0x7F80;
-    p->wAC = ((s32)((u32)p - D_001DA49C) >> 8) << 16;
-    p->hAA = idx;
-    p->b6E = 0;
-    p->b6C = 0xFF;
-    p->bA4 = 0x7F;
-    p->bA6 = 0x80;
-    p->b6D = 0xFF;
-    p->bA5 = 0x7F;
-    p->bA7 = 0x80;
-    if (D_002DAFB0[c] != idx) {
-        p->h34 |= 5;
-        p->w24 = 0;
-        p->w98 = 0;
-        p->w64 = D_002DD190[p->b22];
-        if (p->w64 == 0) p->h34 |= 2;
+/* Clears a moby and initializes it as class oclass: default opacity, tint, scale and light
+   values, plus the class's update function, model data, animation and collision. A class that is
+   not loaded gets only its update function and is flagged as such. */
+void func_003C25D8(O_3A1870 *moby_ptr, s32 oclass) {
+    P_3C25D8 *moby = (P_3C25D8 *)moby_ptr;
+    S_3C25D8 *class_data;
+    u8 class_slot;
+    func_0038CB78(moby, 0, 0x100);
+    moby->b22 = D_002DB190[oclass];
+    class_slot = moby->b22;
+    moby->b23 = 0x80;
+    moby->bA8 = 0xFF;
+    moby->b21 = 0xFF;
+    moby->b61 = 0xFF;
+    moby->b62 = 0xFF;
+    moby->d38 = 0x40404000000000;
+    moby->h36 = 0x7F80;
+    moby->wAC = ((s32)((u32)moby - D_001DA49C) >> 8) << 16;
+    moby->hAA = oclass;
+    moby->b6E = 0;
+    moby->b6C = 0xFF;
+    moby->bA4 = 0x7F;
+    moby->bA6 = 0x80;
+    moby->b6D = 0xFF;
+    moby->bA5 = 0x7F;
+    moby->bA7 = 0x80;
+    if (D_002DAFB0[class_slot] != oclass) {
+        moby->h34 |= 5;
+        moby->w24 = 0;
+        moby->w98 = 0;
+        moby->w64 = D_002DD190[moby->b22];
+        if (moby->w64 == 0) moby->h34 |= 2;
         return;
     }
-    p->w64 = D_002DAB00[c];
-    if (p->w64 == 0) p->h34 |= 2;
-    s = D_002DA740_003C25D8[p->b22];
-    p->w24 = s;
-    p->b62 = s->bE;
-    p->h34 |= s->h44;
-    p->w98 = s->w10;
-    p->f2C = s->f24;
-    p->f48 = 1.0f;
-    p->f4C = 1.0f;
-    if (s->w40) {
-        p->h34 |= 0x10;
-        p->w78 = s->w40;
+    moby->w64 = D_002DAB00[class_slot];
+    if (moby->w64 == 0) moby->h34 |= 2;
+    class_data = D_002DA740_003C25D8[moby->b22];
+    moby->w24 = class_data;
+    moby->b62 = class_data->bE;
+    moby->h34 |= class_data->h44;
+    moby->w98 = class_data->w10;
+    moby->f2C = class_data->f24;
+    moby->f48 = 1.0f;
+    moby->f4C = 1.0f;
+    if (class_data->w40) {
+        moby->h34 |= 0x10;
+        moby->w78 = class_data->w40;
     }
-    if (p->w24->bF) {
-        p->b6F = 0x18;
-        p->h34 |= 0x400;
-        p->w70 = 0;
-        p->w74 = 0;
-        p->bBD = 0;
+    if (moby->w24->bF) {
+        moby->b6F = 0x18;
+        moby->h34 |= 0x400;
+        moby->w70 = 0;
+        moby->w74 = 0;
+        moby->bBD = 0;
     }
-    if (p->w24->b6) p->b63 = 0x18;
-    if (p->w24->w48) {
-        func_003C29B0(p);
-        if (p->w24->w48->b10 >= 2) p->h34 &= ~2;
-        if (p->w24->bC == 1) {
-            if (p->w24->w48->b10 < 2) {
-                p->f48 = 0.0f;
-                if (p->w24->w48->b11 < 0) p->h34 |= 0x40;
-            } else if (p->w64 == 0) {
-                p->f48 = 0.8333333f;
+    if (moby->w24->b6) moby->b63 = 0x18;
+    if (moby->w24->w48) {
+        func_003C29B0(moby);
+        if (moby->w24->w48->b10 >= 2) moby->h34 &= ~2;
+        if (moby->w24->bC == 1) {
+            if (moby->w24->w48->b10 < 2) {
+                moby->f48 = 0.0f;
+                if (moby->w24->w48->b11 < 0) moby->h34 |= 0x40;
+            } else if (moby->w64 == 0) {
+                moby->f48 = 0.8333333f;
             }
         }
     }
-    p->b7E |= p->w24->b47;
+    moby->b7E |= moby->w24->b47;
 }
 /* localdecomp:end func_003C25D8 */
 
@@ -150,26 +153,29 @@ extern s32 D_001D9D00;
 extern void func_003C7480();
 extern void func_003C2C98();
 extern void func_003C7958();
-void func_003C2880(s32 arg) {
-    O_3BD360 *o = (O_3BD360 *)arg;
-    s32 p;
-    if ((u32)o < D_001DA4A0) {
-        o->b20 = 0xFD;
+/* Deletes a moby: marks its slot free, releases its pvar block and joint layers, and holds the
+   slot back from reuse for two ticks. */
+void func_003C2880(s32 moby_addr) {
+    O_3BD360 *moby = (O_3BD360 *)moby_addr;
+    s32 pvars;
+    if ((u32)moby < D_001DA4A0) {
+        /* Slots below the dynamic part of the table get 0xFD instead of 0xFE. */
+        moby->b20 = 0xFD;
     } else {
-        o->b20 = 0xFE;
-        p = o->f68;
-        if (p) {
-            if (p >= D_001DA4B0 && p < D_001DA4B0 + D_001DA4B4 * 64) {
-                func_003C7480(p);
-                o->f68 = 0;
+        moby->b20 = 0xFE;
+        pvars = moby->f68;
+        if (pvars) {
+            if (pvars >= D_001DA4B0 && pvars < D_001DA4B0 + D_001DA4B4 * 64) {
+                func_003C7480(pvars);
+                moby->f68 = 0;
             }
         }
-        while (o->f54) {
-            func_003C2C98(o, o->f54);
+        while (moby->f54) {
+            func_003C2C98(moby, moby->f54);
         }
     }
-    o->fA0 = D_001D9D00 + 2;
-    func_003C7958(o, 0x80807F7F);
+    moby->fA0 = D_001D9D00 + 2;
+    func_003C7958(moby, 0x80807F7F);
 }
 /* localdecomp:end func_003C2880 */
 
@@ -184,14 +190,16 @@ __asm__(".extern D_001DA4CC, 16");
 __asm__(".extern D_001DA4BC, 16");
 __asm__(".extern D_001DA4C8, 16");
 __asm__(".extern D_001DA4C0, 16");
+/* Sets up an empty list of count words at base: zeroes them, records the start and end, and
+   clears the counters. Returns the first 64-byte aligned address after the list. */
 u32 func_003C2948(s32 count, s32 base) {
-    s32 size = count * 4;
-    D_001DA4CC = base + size;
+    s32 size_bytes = count * 4;
+    D_001DA4CC = base + size_bytes;
     D_001DA4BC = base;
     D_001DA4C8 = base;
     D_001DA4C0 = 0;
     D_001DA4C4 = 0;
-    func_0038CB78((void *)base, 0, size);
+    func_0038CB78((void *)base, 0, size_bytes);
     base = D_001DA4CC;
     return (base + 0x3F) & 0xFFFFFFC0;
 }
@@ -201,24 +209,26 @@ u32 func_003C2948(s32 count, s32 base) {
 typedef struct { u8 p0[0x48]; u8 *tbl[1]; } C_3BD490;
 typedef struct { u8 p0[0x24]; C_3BD490 *f24; u8 p28[0x18]; u8 b40; u8 b41; u8 b42; u8 b43; u8 p44[0x14]; s32 f58; s32 f5C; u8 p60[0xC]; u8 b6C; u8 p6D; u8 b6E; } S_3BD490;
 extern u8 D_002D2100[];
-void func_003C29B0(S_3BD490 *s)
+/* Points the moby's previous and current keyframe pointers at the frames chosen by its sequence
+   and keyframe numbers. Previous sequence 0xFF means it blends from a saved pose slot instead. */
+void func_003C29B0(S_3BD490 *moby)
 {
-  u8 *new_var2;
-  int new_var;
-  if (s->b42 != 0xFF)
+  u8 *frame_slot;
+  int key_offset;
+  if (moby->b42 != 0xFF)
   {
-    new_var2 = s->f24->tbl[s->b42] + (s->b40 * 4);
-    s->f58 = *((s32 *) (new_var2 + 0x1C));
-    s->b6E = s->f24->tbl[s->b42][0x12];
-    s->b6C = s->f24->tbl[s->b42][0x11];
+    frame_slot = moby->f24->tbl[moby->b42] + (moby->b40 * 4);
+    moby->f58 = *((s32 *) (frame_slot + 0x1C));
+    moby->b6E = moby->f24->tbl[moby->b42][0x12];
+    moby->b6C = moby->f24->tbl[moby->b42][0x11];
   }
   else
   {
-    s->b6C = s->b42;
-    s->b6E = 0;
-    s->f58 = (s32) (D_002D2100 + (s->b40 << 11));
+    moby->b6C = moby->b42;
+    moby->b6E = 0;
+    moby->f58 = (s32) (D_002D2100 + (moby->b40 << 11));
   }
-  s->f5C = *((s32 *) ((s->f24->tbl[s->b43] + (new_var = s->b41 * 4)) + 0x1C));
+  moby->f5C = *((s32 *) ((moby->f24->tbl[moby->b43] + (key_offset = moby->b41 * 4)) + 0x1C));
 }
 /* localdecomp:end func_003C29B0 */
 
@@ -227,23 +237,26 @@ typedef struct { u8 p0[0x24]; void *f24; u8 p28[0xC]; u16 h34; u8 p36[0x36]; u8 
 extern u8 D_1A30B0[];
 extern void func_003A4F28(u32);
 extern s32 func_003A52A0();
-void func_003C2A70(S_3BD550 *p) {
-    u8 *e;
-    if (p->b6D != 0xFF) {
-        e = D_1A30B0 + p->b6D * 128;
-        if (*(S_3BD550 **)(e + 0xDC) != p) {
-            p->b6D = 0xFF;
+/* Keeps the moby's looping sound in step with it: drops the sound slot if it was taken over,
+   stops it when the sound id changes or the moby's flags forbid it, and starts it when none is
+   playing. */
+void func_003C2A70(S_3BD550 *moby) {
+    u8 *slot;
+    if (moby->b6D != 0xFF) {
+        slot = D_1A30B0 + moby->b6D * 128;
+        if (*(S_3BD550 **)(slot + 0xDC) != moby) {
+            moby->b6D = 0xFF;
             return;
         }
-        if (*(s16 *)(e + 0xCA) != p->b6C || (p->h34 & 0x40) || (p->h7C & 0x8000)) {
-            func_003A4F28(p->b6D);
-            p->b6D = 0xFF;
+        if (*(s16 *)(slot + 0xCA) != moby->b6C || (moby->h34 & 0x40) || (moby->h7C & 0x8000)) {
+            func_003A4F28(moby->b6D);
+            moby->b6D = 0xFF;
         }
     } else {
-        if (p->b6C == 0xFF) return;
-        if (p->h34 & 0x40) return;
-        if (*(unsigned long *)((u8 *)p + 0x78) & 0x4800000000000UL) return;
-        p->b6D = func_003A52A0(p->b6C, 4, p);
+        if (moby->b6C == 0xFF) return;
+        if (moby->h34 & 0x40) return;
+        if (*(unsigned long *)((u8 *)moby + 0x78) & 0x4800000000000UL) return;
+        moby->b6D = func_003A52A0(moby->b6C, 4, moby);
     }
 }
 /* localdecomp:end func_003C2A70 */
@@ -257,26 +270,29 @@ extern s32 D_002FC020[];
 extern s32 D_001DA4E0;
 __asm__(".extern D_001DA4E0, 16");
 extern void func_003D1708();
-s32 func_003C2B88(u8 *obj, u8 *dst) {
+/* Has func_003D1708 build a list for the moby in scratchpad memory and copies it to dst (the
+   start of scratchpad when dst is 0) as 0x20-byte entries. Returns the entry count, or 0 if the
+   moby or its class data is missing. */
+s32 func_003C2B88(u8 *moby, u8 *dst) {
     u8 *out = (u8 *)0x70000000;
     u8 *src;
     s32 i;
-    s32 *cnt = (s32 *)0x70002000;
+    s32 *count = (s32 *)0x70002000;
     if (dst != 0) out = dst;
-    if (obj == 0) goto fail;
-    if (*(u8 **)(obj + 0x24) == 0) return 0;
-    if ((*(u8 **)(obj + 0x24))[0xF] == 0) goto fail;
-    D_002FC020[0] = (s32)obj;
+    if (moby == 0) goto fail;
+    if (*(u8 **)(moby + 0x24) == 0) return 0;
+    if ((*(u8 **)(moby + 0x24))[0xF] == 0) goto fail;
+    D_002FC020[0] = (s32)moby;
     D_001DA4E0 = 1;
     D_002FC020[1] = 0x1000;
-    func_003D1708(cnt, 0x2000);
-    if (*cnt == 0) {
+    func_003D1708(count, 0x2000);
+    if (*count == 0) {
 fail:
         return 0;
     }
     src = (u8 *)0x70002030;
     i = 0;
-    while (i < *cnt) {
+    while (i < *count) {
         if (*(s16 *)src == 0) {
             u128_t v = *(u128_t *)(src + 0x10);
             qzero(out + 0x10);
@@ -291,7 +307,7 @@ fail:
         }
         i++;
     }
-    return *cnt;
+    return *count;
 }
 /* localdecomp:end func_003C2B88 */
 
@@ -301,23 +317,25 @@ LINKER_REMNANT("asm/remnants", func_003C2C88);
 typedef struct N_BD778 { u8 p0[8]; struct N_BD778 *next; } N_BD778;
 typedef struct { u8 p0[0x54]; N_BD778 *head; } L_BD778;
 extern void func_0038CB78(void *, s32, s32);
-void func_003C2C98(L_BD778 *l, N_BD778 *n) {
-    N_BD778 *p;
-    N_BD778 *h;
-    if (n != 0) {
-        h = l->head;
-        if (h == n) {
-            l->head = n->next;
-        } else if (h != 0) {
-            p = h;
-            while (p->next != 0 && p->next != n) {
-                p = p->next;
+/* Unlinks a joint layer from the moby's list at +0x54 and clears its 0x40 bytes. Does nothing
+   for a null layer. */
+void func_003C2C98(L_BD778 *moby, N_BD778 *layer) {
+    N_BD778 *prev;
+    N_BD778 *head;
+    if (layer != 0) {
+        head = moby->head;
+        if (head == layer) {
+            moby->head = layer->next;
+        } else if (head != 0) {
+            prev = head;
+            while (prev->next != 0 && prev->next != layer) {
+                prev = prev->next;
             }
-            if (p->next == n) {
-                p->next = n->next;
+            if (prev->next == layer) {
+                prev->next = layer->next;
             }
         }
-        func_0038CB78(n, 0, 0x40);
+        func_0038CB78(layer, 0, 0x40);
     }
 }
 /* localdecomp:end func_003C2C98 */
@@ -325,11 +343,13 @@ void func_003C2C98(L_BD778 *l, N_BD778 *n) {
 /* localdecomp:start func_003C2D30 */
 extern s32 D_001DA400[];
 extern s32 D_001DA440[];
-s32 func_003C2D30(s32 x) {
+/* Claims one of the 16 saved-pose slots for owner, reusing the one it already holds, and resets
+   the slot's age. Returns the slot index, or -1 when all are taken. */
+s32 func_003C2D30(s32 owner) {
     s32 i;
     for (i = 0; i < 16; i++) {
-        if (D_001DA400[i] == 0 || D_001DA400[i] == x) {
-            D_001DA400[i] = x;
+        if (D_001DA400[i] == 0 || D_001DA400[i] == owner) {
+            D_001DA400[i] = owner;
             D_001DA440[i] = 0;
             return i;
         }
@@ -341,6 +361,7 @@ s32 func_003C2D30(s32 x) {
 /* localdecomp:start func_003C2D88 */
 extern s32 D_001DA400[];
 extern s32 D_001DA440[];
+/* Empties all 16 saved-pose slots. */
 void func_003C2D88(void) {
     s32 i;
     for (i = 0; i < 16; i++) {
@@ -362,17 +383,20 @@ typedef struct { u8 p0[0x20]; u8 f20; u8 p21[3]; S_BDt *f24; u8 p28[9]; u8 f31; 
 extern S_BDa *D_001DA400_003C2DC0[16];
 extern s32 D_001DA440_003C2DC0[16];
 extern void func_003C6FE0();
+/* Ages the saved-pose slots, releasing those whose moby is gone or no longer blends from a saved
+   pose. After 20 ticks, a blend of a moby with +0x31 clear may be pushed to completion and
+   stepped. */
 void func_003C2DC0(void) {
     s32 i = 0;
-    S_BDa *p;
+    S_BDa *moby;
     do {
-        p = D_001DA400_003C2DC0[i];
-        if (p != 0) {
-            if (p->f20 & 0x80) { D_001DA400_003C2DC0[i] = 0; goto z; }
-            if (p->f42 != 0xFF) { D_001DA400_003C2DC0[i] = 0; goto z; }
-            if (p->f31 == 0 && D_001DA440_003C2DC0[i] >= 20) {
-                if (p->f24->arr[p->f43]->f13 == p->f42) {
-                    p->f44 = 1.0f - p->f4C;
+        moby = D_001DA400_003C2DC0[i];
+        if (moby != 0) {
+            if (moby->f20 & 0x80) { D_001DA400_003C2DC0[i] = 0; goto z; }
+            if (moby->f42 != 0xFF) { D_001DA400_003C2DC0[i] = 0; goto z; }
+            if (moby->f31 == 0 && D_001DA440_003C2DC0[i] >= 20) {
+                if (moby->f24->arr[moby->f43]->f13 == moby->f42) {
+                    moby->f44 = 1.0f - moby->f4C;
                     func_003C6FE0(D_001DA400_003C2DC0[i]);
                 }
             } else {
@@ -394,18 +418,20 @@ extern void func_003CA4A0();
 extern void func_0038CE20(f32 *, void *, f32);
 extern void func_0038D570();
 extern void func_0038D640();
-void func_003C2EC0(u8 *a, s32 b, u8 *out) {
-    s32 loc;
-    f32 buf[16];
+/* Writes the world-space matrix of one of the moby's joints to out, applying the moby's scale,
+   rotation and position. */
+void func_003C2EC0(u8 *moby, s32 joint, u8 *out) {
+    s32 joint_list;
+    f32 rotation[16];
     f32 scale;
     Q_3BD9A0 x, y;
-    loc = b;
-    scale = *(f32 *)(a + 0x2C) * 0.0009765625f;
-    func_003CA4A0(a, 1, &loc, out);
+    joint_list = joint;
+    scale = *(f32 *)(moby + 0x2C) * 0.0009765625f;
+    func_003CA4A0(moby, 1, &joint_list, out);
     func_0038CE20((f32 *)(out + 0x30), out + 0x30, scale);
-    func_0038D570(buf, a + 0xC0);
-    func_0038D640(out, buf, out);
-    __asm__("lqc2 %0, %1" : "=j"(y) : "m"(*(V4_3BD9A0 *)(a + 0x10)));
+    func_0038D570(rotation, moby + 0xC0);
+    func_0038D640(out, rotation, out);
+    __asm__("lqc2 %0, %1" : "=j"(y) : "m"(*(V4_3BD9A0 *)(moby + 0x10)));
     __asm__("lqc2 %0, %1" : "=j"(x) : "m"(*(V4_3BD9A0 *)(out + 0x30)));
     __asm__("vadd.xyz %0, %1, %2" : "=j"(x) : "j"(x), "j"(y));
     __asm__("sqc2 %1, %0" : "=m"(*(V4_3BD9A0 *)(out + 0x30)) : "j"(x));
@@ -419,18 +445,19 @@ typedef int Q_3BDA38 __attribute__((mode(TI)));
 extern void func_003CA4A0();
 extern void func_0038CE20(f32 *, void *, f32);
 extern void func_0038D000(void *, void *, void *);
-void func_003C2F58(u8 *a, s32 b, f32 *out) {
-    s32 loc;
+/* Writes the world-space position of one of the moby's joints to out. */
+void func_003C2F58(u8 *moby, s32 joint, f32 *out) {
+    s32 joint_list;
     f32 buf[12];
     f32 v[4];
     f32 scale;
     Q_3BDA38 x, y;
-    loc = b;
-    scale = *(f32 *)(a + 0x2C) * 0.0009765625f;
-    func_003CA4A0(a, 1, &loc, buf);
+    joint_list = joint;
+    scale = *(f32 *)(moby + 0x2C) * 0.0009765625f;
+    func_003CA4A0(moby, 1, &joint_list, buf);
     func_0038CE20(out, v, scale);
-    func_0038D000(out, out, a + 0xC0);
-    __asm__("lqc2 %0, %1" : "=j"(y) : "m"(*(V4_3BDA38 *)(a + 0x10)));
+    func_0038D000(out, out, moby + 0xC0);
+    __asm__("lqc2 %0, %1" : "=j"(y) : "m"(*(V4_3BDA38 *)(moby + 0x10)));
     __asm__("lqc2 %0, %1" : "=j"(x) : "m"(*(V4_3BDA38 *)out));
     __asm__("vadd.xyz %0, %1, %2" : "=j"(x) : "j"(x), "j"(y));
     __asm__("sqc2 %1, %0" : "=m"(*(V4_3BDA38 *)out) : "j"(x));

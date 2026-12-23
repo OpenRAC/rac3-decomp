@@ -24,15 +24,17 @@ extern G_00670968 D_L39_00352940;
 extern s32 *D_L39_00241120;
 extern R_00670968 *func_L39_0061BF38(s32);
 
-void func_L39_00670968(s32 arg0, s32 arg1, s32 arg2) {
-    s32 best = 0;
-    s32 min;
+/* Adds a kill message for killer arg0 and victim arg1 with verb arg2, replacing the entry with
+   the least time left. It shows later and longer when player 0 of this console is the killer. */
+void func_L39_00670968(s32 killer, s32 victim, s32 verb) {
+    s32 slot = 0;
+    s32 min_time;
     s32 i;
-    s32 id;
-    R_00670968 *r;
+    s32 local_index;
+    R_00670968 *hero;
 
     D_L39_00352940.f1A8++;
-    min = D_L39_00352940.e[0].fC;
+    min_time = D_L39_00352940.e[0].fC;
     if (*D_L39_00241120 < 3) {
         if (D_L39_00352940.f1A8 >= 4) {
             D_L39_00352940.f1A8 = 3;
@@ -42,29 +44,29 @@ void func_L39_00670968(s32 arg0, s32 arg1, s32 arg2) {
             D_L39_00352940.f1A8 = 2;
         }
     }
-    if (min > 0) {
+    if (min_time > 0) {
         for (i = 0; i < (*D_L39_00241120 < 3 ? 3 : 2); i++) {
-            if (D_L39_00352940.e[i].fC < min) {
-                min = D_L39_00352940.e[i].fC;
-                best = i;
+            if (D_L39_00352940.e[i].fC < min_time) {
+                min_time = D_L39_00352940.e[i].fC;
+                slot = i;
             }
         }
     }
-    id = -1;
-    r = func_L39_0061BF38(0);
-    if (r != 0) {
-        id = r->f2544;
+    local_index = -1;
+    hero = func_L39_0061BF38(0);
+    if (hero != 0) {
+        local_index = hero->f2544;
     }
-    if (arg0 == id) {
-        D_L39_00352940.e[best].f10 = 0x2D;
-        D_L39_00352940.e[best].fC = 0xB4;
+    if (killer == local_index) {
+        D_L39_00352940.e[slot].f10 = 0x2D;
+        D_L39_00352940.e[slot].fC = 0xB4;
     } else {
-        D_L39_00352940.e[best].f10 = 0xF;
-        D_L39_00352940.e[best].fC = 0x78;
+        D_L39_00352940.e[slot].f10 = 0xF;
+        D_L39_00352940.e[slot].fC = 0x78;
     }
-    D_L39_00352940.e[best].f0 = arg0;
-    D_L39_00352940.e[best].f4 = arg1;
-    D_L39_00352940.e[best].f8 = arg2;
+    D_L39_00352940.e[slot].f0 = killer;
+    D_L39_00352940.e[slot].f4 = victim;
+    D_L39_00352940.e[slot].f8 = verb;
 }
 /* localdecomp:end func_L39_00670968 */
 
@@ -105,32 +107,34 @@ extern void func_L39_00629550(Q_00670AE0 *, E_00670AE0 *);
 extern void func_L39_00670968(s32, s32, s32);
 extern void func_L39_00670930(void);
 
-void func_L39_00670AE0(E_00670AE0 *p) {
-    s32 v = func_L39_00672118(p->b3);
-    Q_00670AE0 *q;
+/* Records a kill event: counts the killer's kill and the victim's death, in total and per damage
+   source, adds the kill message and, for a local killer, calls func_L39_00629550. */
+void func_L39_00670AE0(E_00670AE0 *event) {
+    s32 source_slot = func_L39_00672118(event->b3);
+    Q_00670AE0 *killer_hero;
     if (D_L39_00352940_00670AE0.f1F0 != 0) {
         return;
     }
-    if (p->b0 >= 0) {
-        D_L39_00352940_00670AE0.f18[p->b0].h0++;
-        q = D_L39_0024CE20[p->b0];
-        if (q != 0 && q->b1A14 != 0) {
-            func_L39_00629550(q, p);
+    if (event->b0 >= 0) {
+        D_L39_00352940_00670AE0.f18[event->b0].h0++;
+        killer_hero = D_L39_0024CE20[event->b0];
+        if (killer_hero != 0 && killer_hero->b1A14 != 0) {
+            func_L39_00629550(killer_hero, event);
         }
-        if (v >= 0) {
-            D_L39_00352940_00670AE0.f78[p->b0][v].h0++;
-        }
-    }
-    if (p->b2 >= 0) {
-        D_L39_00352940_00670AE0.f18[p->b2].h2++;
-        if (v >= 0) {
-            D_L39_00352940_00670AE0.f78[p->b2][v].h2++;
-        }
-        if (p->w8 == 0xFFFFFFFF) {
-            D_L39_00352940_00670AE0.f198[p->b2]++;
+        if (source_slot >= 0) {
+            D_L39_00352940_00670AE0.f78[event->b0][source_slot].h0++;
         }
     }
-    func_L39_00670968(p->b0, p->b2, p->b4);
+    if (event->b2 >= 0) {
+        D_L39_00352940_00670AE0.f18[event->b2].h2++;
+        if (source_slot >= 0) {
+            D_L39_00352940_00670AE0.f78[event->b2][source_slot].h2++;
+        }
+        if (event->w8 == 0xFFFFFFFF) {
+            D_L39_00352940_00670AE0.f198[event->b2]++;
+        }
+    }
+    func_L39_00670968(event->b0, event->b2, event->b4);
     func_L39_00670930();
 }
 /* localdecomp:end func_L39_00670AE0 */
@@ -194,26 +198,28 @@ extern s32 D_L39_002405BC;
 extern void func_0014AD08(s32, s32, s32, s32, s32, void *);
 extern void func_L39_00670D90(s32);
 
-void func_L39_00670C50(s32 arg0) {
-    P_00670C50 s;
+/* On the host, broadcasts the final match state with the reason the match ended (arg0) and ends
+   the match locally. */
+void func_L39_00670C50(s32 reason) {
+    P_00670C50 msg;
     if (D_001A5CD0.b168 != 0) {
-        s.bC = 0x82;
-        s.bD = D_L39_00352940_00670C50.bC;
-        s.f4 = D_L39_00352940_00670C50.f0;
-        s.f8 = D_L39_00352940_00670C50.f4;
-        s.b0 = arg0;
-        s.f1C = D_L39_00352940_00670C50.f10;
-        s.h10 = D_L39_00352940_00670C50.f210->hC;
-        s.hE = D_L39_00352940_00670C50.f210->h8;
-        s.f20 = D_L39_00352940_00670C50.f18;
-        s.f40 = D_L39_00352940_00670C50.f198;
-        s.f50 = D_L39_00352940_00670C50.f38;
-        s.f58 = D_L39_00352940_00670C50.f48;
-        s.f60 = D_L39_00352940_00670C50.f50;
+        msg.bC = 0x82;
+        msg.bD = D_L39_00352940_00670C50.bC;
+        msg.f4 = D_L39_00352940_00670C50.f0;
+        msg.f8 = D_L39_00352940_00670C50.f4;
+        msg.b0 = reason;
+        msg.f1C = D_L39_00352940_00670C50.f10;
+        msg.h10 = D_L39_00352940_00670C50.f210->hC;
+        msg.hE = D_L39_00352940_00670C50.f210->h8;
+        msg.f20 = D_L39_00352940_00670C50.f18;
+        msg.f40 = D_L39_00352940_00670C50.f198;
+        msg.f50 = D_L39_00352940_00670C50.f38;
+        msg.f58 = D_L39_00352940_00670C50.f48;
+        msg.f60 = D_L39_00352940_00670C50.f50;
         if (D_001A5CD0.w170 == 0) {
-            func_0014AD08(D_001A5CD0.b7D4 | 0x40, D_001A5CD0.w4, -1, D_L39_002405BC, 0x68, &s);
+            func_0014AD08(D_001A5CD0.b7D4 | 0x40, D_001A5CD0.w4, -1, D_L39_002405BC, 0x68, &msg);
         }
-        func_L39_00670D90(arg0);
+        func_L39_00670D90(reason);
     }
 }
 /* localdecomp:end func_L39_00670C50 */
@@ -358,18 +364,20 @@ extern void func_L01_003F1F60(s32);
 extern void func_L01_00404AD8(void *, s32);
 extern s32 func_L39_0066FF08(void);
 
-void func_L39_00670D90(s32 arg0) {
+/* Ends the match: fills the results block with names, statistics and team rosters, picks the
+   winner by game mode or end reason arg0, and starts drawing the result banner. */
+void func_L39_00670D90(s32 reason) {
     s32 i;
 
     D_L39_00352940_00670D90.f8 = 2;
     D_L39_00352940_00670D90.f1F0 = 1;
-    D_L39_00352940_00670D90.f1EC = arg0;
+    D_L39_00352940_00670D90.f1EC = reason;
     func_L39_00672400();
     func_0011D534(&D_001FD7E8, 0, 0x82C);
     D_001FD7E8.f80C = D_L39_00241640->f180;
     D_001FD7E8.f808 = D_L39_00241640->f184;
     D_001FD7E8.f828 = D_L39_00241640->f19D;
-    D_001FD7E8.f818 = arg0;
+    D_001FD7E8.f818 = reason;
     if (D_L39_00352940_00670D90.f20C->f88 == 0) {
         D_001FD7E8.f1A0 = D_L39_00352940_00670D90.f20C->f108;
         D_001FD7E8.f1A4 = D_L39_00352940_00670D90.f20C->f10C;
@@ -417,7 +425,7 @@ void func_L39_00670D90(s32 arg0) {
     if (D_L39_00352940_00670D90.f0 != -1) {
         D_001FD7E8.f814 = (D_001FD7E8.f814 < D_L39_00352940_00670D90.f0) ? D_001FD7E8.f814 : D_L39_00352940_00670D90.f0;
     }
-    switch (arg0) {
+    switch (reason) {
     case 1:
     case 5:
         if (D_001FD7E8.f80C == 2) {

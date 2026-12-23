@@ -24,32 +24,33 @@ extern f32 D_L39_0024B544;
 extern s32 D_L39_0024B4F8;
 extern s32 D_L39_0024B4FC;
 
-static __inline__ void vcopy_00563E40(vu0_v4 *d, vu0_v4 *v)
+/* Copies the vector at v to d. */
+static __inline__ void vcopy_00563E40(vu0_v4 *dst, vu0_v4 *src)
 {
-    *d = *v;
+    *dst = *src;
 }
 
-void func_L39_00563E40(u8 *m)
+void func_L39_00563E40(u8 *moby)
 {
     extern void func_L01_00409658(void *, s32, s32, s32, f32, f32, f32, s32, s32, s32);
-    vu0_v4 pos;
-    vu0_v4 d[10];
+    vu0_v4 center;
+    vu0_v4 offsets[10];
     s32 i;
     s32 j;
     s32 k;
-    s32 a;
-    s32 col;
+    s32 alpha;
+    s32 color;
 
-    pos = *(vu0_v4 *)(*(u8 **)(m + 0x68) + 0x30);
+    center = *(vu0_v4 *)(*(u8 **)(moby + 0x68) + 0x30);
     for (i = 0; i < 5; i++) {
         if (D_L39_0024D6D0[i] != 0) {
             for (j = 1; j < 10; j++) {
-                vec_sub_ab(&d[j], &D_L39_003CD480[i][j], &D_L39_003CD480[i][j - 1]);
+                vec_sub_ab(&offsets[j], &D_L39_003CD480[i][j], &D_L39_003CD480[i][j - 1]);
             }
-            vcopy_00563E40(&D_L39_003CD480[i][0], &pos);
+            vcopy_00563E40(&D_L39_003CD480[i][0], &center);
             D_L39_003CD480[i][0].w = 0.04f;
             for (j = 1; j < 10; j++) {
-                vec_add_ab(&D_L39_003CD480[i][j], &D_L39_003CD480[i][j - 1], &d[j]);
+                vec_add_ab(&D_L39_003CD480[i][j], &D_L39_003CD480[i][j - 1], &offsets[j]);
                 D_L39_003CD480[i][j].w = 0.04f;
             }
             if (D_L39_0024D6D0[i] > 0) {
@@ -61,13 +62,13 @@ void func_L39_00563E40(u8 *m)
     }
     for (k = 0; k < 5; k++) {
         if (D_L39_0024D6D0[k] != 0) {
-            a = D_L39_0024D6E0[k];
-            a = (s32)((f32)a * D_L39_0024D714) << 24;
-            col = D_L39_0024B4F8;
-            if (*(s16 *)(m + 0xAA) == 0x1192) {
-                col = D_L39_0024B4FC;
+            alpha = D_L39_0024D6E0[k];
+            alpha = (s32)((f32)alpha * D_L39_0024D714) << 24;
+            color = D_L39_0024B4F8;
+            if (*(s16 *)(moby + 0xAA) == 0x1192) {
+                color = D_L39_0024B4FC;
             }
-            func_L01_00409658(D_L39_003CD480[k], 0x17, 0xE, 0xA, 0.0f, 4.0f, 0.0f, a | 0x7F7F7F, a | col, 1);
+            func_L01_00409658(D_L39_003CD480[k], 0x17, 0xE, 0xA, 0.0f, 4.0f, 0.0f, alpha | 0x7F7F7F, alpha | color, 1);
         }
     }
 }

@@ -16,19 +16,21 @@ extern char D_L39_00243740[];
 extern char D_L39_00243748[];
 extern int func_00120048(char *, char *, ...);
 
-void func_L39_005DADF8(int a, int b, int idx)
+/* Formats a pair of numbers (probably a count and its maximum, such as ammo) into player
+   `player`'s HUD counter string, using a different format when both are 0. */
+void func_L39_005DADF8(int value, int max_value, int player)
 {
-    if (D_L39_00243690[idx])
-        D_L39_00243698[idx] = 0;
-    D_L39_00243690[idx] = 0;
-    if (D_L39_00243668[idx]) {
-        D_L39_00243670[idx] = a;
-        D_L39_00243680[idx] = b;
+    if (D_L39_00243690[player])
+        D_L39_00243698[player] = 0;
+    D_L39_00243690[player] = 0;
+    if (D_L39_00243668[player]) {
+        D_L39_00243670[player] = value;
+        D_L39_00243680[player] = max_value;
     }
-    if (a == 0 && b == 0)
-        func_00120048(D_L39_002B5780[idx], D_L39_00243740);
+    if (value == 0 && max_value == 0)
+        func_00120048(D_L39_002B5780[player], D_L39_00243740);
     else
-        func_00120048(D_L39_002B5780[idx], D_L39_00243748, a, b);
+        func_00120048(D_L39_002B5780[player], D_L39_00243748, value, max_value);
 }
 /* localdecomp:end func_L39_005DADF8 */
 
@@ -46,9 +48,9 @@ typedef struct {
 
 typedef struct {
     u8 pad0[0x1A41];
-    Enc_005DAEB8 e1A41;
+    Enc_005DAEB8 max_flags;
     u8 pad1A42[0x20];
-    Enc_005DAEB8 e1A62[8];
+    Enc_005DAEB8 levels[8];
 } S_005DAEB8;
 
 extern u8 D_L39_00483A00[];
@@ -57,77 +59,83 @@ extern s32 func_00381FF0(s32);
 extern s32 func_L01_00516FD8(s32, s32);
 extern s32 func_L01_005169C8(s32, f32);
 
-static __inline__ u16 DecA_005DAEB8(Enc_005DAEB8 *e) {
+/* Decodes a scrambled 16-bit value through the table D_L39_00483A00, using the key byte and its
+   address. Returns 0 when the key is 0. */
+static __inline__ u16 DecA_005DAEB8(Enc_005DAEB8 *value) {
     U_005DAEB8 buf;
-    u8 *q = &e->key;
+    u8 *key = &value->key;
     u32 a;
     u32 b;
     s32 n;
     s32 k;
     s32 m;
     s32 i;
-    u8 *d;
+    u8 *dest;
 
-    if (*q == 0) {
+    if (*key == 0) {
         return 0;
     }
-    n = *q;
-    k = ((u32)q - n) & 7;
+    n = *key;
+    k = ((u32)key - n) & 7;
     m = n + 1;
-    d = buf.b;
+    dest = buf.b;
     for (i = 0; i < 24; i += 3) {
-        *d++ = D_L39_00483A00[((k + i) & 7) * 209 + m];
+        *dest++ = D_L39_00483A00[((k + i) & 7) * 209 + m];
     }
-    a = buf.w[0] ^ (u32)q;
+    a = buf.w[0] ^ (u32)key;
     b = buf.w[1] ^ a;
     buf.w[0] = a;
     buf.w[1] = (b >> 16) / (((b ^ (b >> 16)) << 16) + 1);
     return buf.h[2];
 }
 
-static __inline__ u16 DecB_005DAEB8(Enc_005DAEB8 *e) {
+/* The same decoding as DecA_005DAEB8 through the table D_L39_0049C340. */
+static __inline__ u16 DecB_005DAEB8(Enc_005DAEB8 *value) {
     U_005DAEB8 buf;
-    u8 *q = &e->key;
+    u8 *key = &value->key;
     u32 a;
     u32 b;
     s32 n;
     s32 k;
     s32 m;
     s32 i;
-    u8 *d;
+    u8 *dest;
 
-    if (*q == 0) {
+    if (*key == 0) {
         return 0;
     }
-    n = *q;
-    k = ((u32)q - n) & 7;
+    n = *key;
+    k = ((u32)key - n) & 7;
     m = n + 1;
-    d = buf.b;
+    dest = buf.b;
     for (i = 0; i < 24; i += 3) {
-        *d++ = D_L39_0049C340[m + ((k + i) & 7) * 129];
+        *dest++ = D_L39_0049C340[m + ((k + i) & 7) * 129];
     }
-    a = buf.w[0] ^ (u32)q;
+    a = buf.w[0] ^ (u32)key;
     b = buf.w[1] ^ a;
     buf.w[0] = a;
     buf.w[1] = (b >> 16) / (((b ^ (b >> 16)) << 16) + 1);
     return buf.h[2];
 }
 
-void func_L39_005DAEB8(s32 idx, S_005DAEB8 *p)
+/* Updates player `item`'s HUD gauge and label for an item: if the item's bit is set in the flags
+   it shows text 0x18B9 and a full gauge, otherwise text 0x18B8 and the item's level out of 3
+   (probably a weapon upgrade). Both values are stored scrambled. */
+void func_L39_005DAEB8(s32 item, S_005DAEB8 *player_data)
 {
-    f32 f;
+    f32 fraction;
 
-    if (((s16)DecA_005DAEB8(&p->e1A41) >> idx) & 1) {
+    if (((s16)DecA_005DAEB8(&player_data->max_flags) >> item) & 1) {
         func_L01_00516FD8(0x2000A, func_00381FF0(0x18B9));
         func_L01_005169C8(0x20009, 1.0f);
     } else {
         func_L01_00516FD8(0x2000A, func_00381FF0(0x18B8));
-        f = (s16)DecB_005DAEB8(&p->e1A62[idx]) / 3.0f;
-        if (f > 1.0f)
-            f = 1.0f;
-        if (f < 0.0f)
-            f = 0.0f;
-        func_L01_005169C8(0x20009, f);
+        fraction = (s16)DecB_005DAEB8(&player_data->levels[item]) / 3.0f;
+        if (fraction > 1.0f)
+            fraction = 1.0f;
+        if (fraction < 0.0f)
+            fraction = 0.0f;
+        func_L01_005169C8(0x20009, fraction);
     }
 }
 /* localdecomp:end func_L39_005DAEB8 */
@@ -136,18 +144,19 @@ void func_L39_005DAEB8(s32 idx, S_005DAEB8 *p)
 extern int D_L39_00243698[2];
 extern u8 D_L39_00243690[8];
 extern s32 D_L39_002436A8[2];
-void func_L39_005DB0E0(s32 a0, s32 a1, f32 a2) {
-    f32 *p;
-    D_L39_00243690[a1] = 1;
-    p = &((f32 *)&D_L39_00243698)[a1];
-    *p = 1.0f - a2;
-    if (*p > 1.0f) {
-        *p = 1.0f;
+/* Flags `player` and stores 1 - `amount`, clamped to 0..1, together with `value`. */
+void func_L39_005DB0E0(s32 value, s32 player, f32 amount) {
+    f32 *remaining;
+    D_L39_00243690[player] = 1;
+    remaining = &((f32 *)&D_L39_00243698)[player];
+    *remaining = 1.0f - amount;
+    if (*remaining > 1.0f) {
+        *remaining = 1.0f;
     }
-    if (*p < 0.0f) {
-        *p = 0.0f;
+    if (*remaining < 0.0f) {
+        *remaining = 0.0f;
     }
-    D_L39_002436A8[a1] = a0;
+    D_L39_002436A8[player] = value;
 }
 /* localdecomp:end func_L39_005DB0E0 */
 
@@ -155,19 +164,20 @@ void func_L39_005DB0E0(s32 a0, s32 a1, f32 a2) {
 extern f32 D_L39_002436C0[2];
 extern s32 D_L39_002436D0[2];
 
-void func_L39_005DB148(s32 a0, f32 a1)
+/* Stores 1 - `amount`, clamped to 0..1, for `player` and sets its two-frame timer. */
+void func_L39_005DB148(s32 player, f32 amount)
 {
-    f32 *p;
+    f32 *remaining;
 
-    p = &D_L39_002436C0[a0];
-    *p = 1.0f - a1;
-    if (*p > 1.0f) {
-        *p = 1.0f;
+    remaining = &D_L39_002436C0[player];
+    *remaining = 1.0f - amount;
+    if (*remaining > 1.0f) {
+        *remaining = 1.0f;
     }
-    if (*p < 0.0f) {
-        *p = 0.0f;
+    if (*remaining < 0.0f) {
+        *remaining = 0.0f;
     }
-    D_L39_002436D0[a0] = 2;
+    D_L39_002436D0[player] = 2;
 }
 /* localdecomp:end func_L39_005DB148 */
 
@@ -184,45 +194,47 @@ extern s32 func_L01_00516D60(s32, s32);
 extern s32 func_L01_00517190(s32, s32);
 extern s32 func_L01_005170B8(s32, s32);
 
-void func_L39_005DB1A8(s32 *a0, s32 a1)
+/* Shows up to nine of the 16 entries of `slots` that are nonzero as a centered row of icons on
+   `player`'s HUD for 100 frames; entries equal to 2 are tinted differently. */
+void func_L39_005DB1A8(s32 *slots, s32 player)
 {
-    s32 vals[9];
-    u8 flags[9];
-    s32 n = 0;
+    s32 icons[9];
+    u8 highlighted[9];
+    s32 count = 0;
     s32 i;
-    s32 m;
-    s32 k;
+    s32 item;
+    s32 element;
     s32 j;
     s32 start;
     s32 end;
-    S_005DB1A8 *e = D_L39_0049C890;
+    S_005DB1A8 *items = D_L39_0049C890;
 
-    for (m = 0; m < 16 && n < 9; m++) {
-        if (a0[m] != 0) {
-            vals[n] = e[m].h12;
-            flags[n] = a0[m] == 2;
-            n++;
+    for (item = 0; item < 16 && count < 9; item++) {
+        if (slots[item] != 0) {
+            icons[count] = items[item].h12;
+            highlighted[count] = slots[item] == 2;
+            count++;
         }
     }
-    if (n != 0) {
-        func_003E82F8(a1);
+    if (count != 0) {
+        func_003E82F8(player);
         for (i = 0; i <= 16; i++)
             func_L01_00516D60(0x2001B + i, 0);
-        func_L01_00516D60(0x20019, n & 1);
-        func_L01_00516D60(0x2001A, (n ^ 1) & 1);
-        start = 9 - n;
-        end = n + 7;
-        k = start;
-        for (; k <= end; k += 2) {
-            func_L01_00516D60(0x2001B + k, 1);
-            j = (k - start) >> 1;
-            func_L01_00517190(0x2001B + k, vals[j]);
-            if (flags[j])
-                func_L01_005170B8(0x2001B + k, 0x70D04040);
+        func_L01_00516D60(0x20019, count & 1);
+        func_L01_00516D60(0x2001A, (count ^ 1) & 1);
+        start = 9 - count;
+        end = count + 7;
+        element = start;
+        for (; element <= end; element += 2) {
+            func_L01_00516D60(0x2001B + element, 1);
+            j = (element - start) >> 1;
+            func_L01_00517190(0x2001B + element, icons[j]);
+            if (highlighted[j])
+                func_L01_005170B8(0x2001B + element, 0x70D04040);
             else
-                func_L01_005170B8(0x2001B + k, 0x706EC8FF);
+                func_L01_005170B8(0x2001B + element, 0x706EC8FF);
         }
-        D_001D7FD8_sda[a1] = 100;
+        D_001D7FD8_sda[player] = 100;
     }
 }
 /* localdecomp:end func_L39_005DB1A8 */

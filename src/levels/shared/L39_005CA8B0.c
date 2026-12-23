@@ -12,32 +12,35 @@ extern f32 func_003C3EC8(void *, s32);
 extern f32 func_L39_005B44C8(void);
 extern u8 *D_L39_002968A0 __attribute__((section(".data")));
 
-u8 *func_L39_005CA8B0(void *a0, f32 *a1, s32 a2, f32 f12, f32 f13) {
-    u8 *p = func_003CD108(0x22);
-    u8 *q;
-    if (p != 0) {
-        *(s32 *)(p + 4) = a2;
-        p[1] = 0;
-        p[9] = 0x44;
-        p[3] = 0x44;
-        q = p + 0x20;
-        *(f32 *)(q + 0xC) = func_L39_005B4410(0.75f, 1.25f) * f12;
-        *(f32 *)(p + 0xC) = 5250.0f;
-        p[8] = func_L39_005B43C8(-10, 10) - 0x80;
-        p[2] = *D_L39_002968A0;
-        *(s16 *)(p + 0xA) = func_L39_005B43C8(0x3A, 0x75);
-        if (f13 == -1.0f)
-            *(f32 *)(q + 0x10) = func_003C3EC8(a0, 0);
+/* Spawns a type 34 particle with random size, roll, lifetime, angle and speeds. Its data keeps
+   the ground height under it, looked up when `ground_z` is -1 (probably debris that falls to the
+   ground). */
+u8 *func_L39_005CA8B0(void *position, f32 *velocity, s32 color, f32 size_scale, f32 ground_z) {
+    u8 *particle = func_003CD108(0x22);
+    u8 *data;
+    if (particle != 0) {
+        *(s32 *)(particle + 4) = color;
+        particle[1] = 0;
+        particle[9] = 0x44;
+        particle[3] = 0x44;
+        data = particle + 0x20;
+        *(f32 *)(data + 0xC) = func_L39_005B4410(0.75f, 1.25f) * size_scale;
+        *(f32 *)(particle + 0xC) = 5250.0f;
+        particle[8] = func_L39_005B43C8(-10, 10) - 0x80;
+        particle[2] = *D_L39_002968A0;
+        *(s16 *)(particle + 0xA) = func_L39_005B43C8(0x3A, 0x75);
+        if (ground_z == -1.0f)
+            *(f32 *)(data + 0x10) = func_003C3EC8(position, 0);
         else
-            *(f32 *)(q + 0x10) = f13;
-        *(f32 *)(q + 0x14) = func_L39_005B44C8();
-        *(f32 *)(q + 0x18) = func_L39_005B4410(0.0349065885f, 0.139626354f);
-        *(f32 *)(q + 0x1C) = func_L39_005B4410(0.0100000007f, 0.0280000009f);
-        *(f32 *)(q + 0) = a1[0];
-        *(f32 *)(q + 4) = a1[1];
-        *(f32 *)(q + 8) = a1[2];
-        *(u128_t *)(p + 0x10) = *(u128_t *)a0;
+            *(f32 *)(data + 0x10) = ground_z;
+        *(f32 *)(data + 0x14) = func_L39_005B44C8();
+        *(f32 *)(data + 0x18) = func_L39_005B4410(0.0349065885f, 0.139626354f);
+        *(f32 *)(data + 0x1C) = func_L39_005B4410(0.0100000007f, 0.0280000009f);
+        *(f32 *)(data + 0) = velocity[0];
+        *(f32 *)(data + 4) = velocity[1];
+        *(f32 *)(data + 8) = velocity[2];
+        *(u128_t *)(particle + 0x10) = *(u128_t *)position;
     }
-    return p;
+    return particle;
 }
 /* localdecomp:end func_L39_005CA8B0 */

@@ -61,128 +61,131 @@ extern f32 func_0038D160(f32, f32);
 extern f32 func_L01_00448890(void *, f32, void *, f32, f32, f32, s32);
 extern f32 func_0038DBA0(f32, f32);
 
-s32 func_L05_0032A4D8(O_0032A4D8 *o, S_0032A4D8 *s) {
-    vu0_v4 dir;
-    vu0_v4 pos = o->pos;
-    vu0_v4 rot;
-    vu0_v4 tgt;
-    vu0_v4 d2;
+/* Flies the moby one frame along its current path towards a stop, easing speed and turning and
+   banking it, and matching the stop cuboid's rotation at the ends. Returns 0 once it is at the
+   end of the path and level with that rotation, otherwise 1. */
+s32 func_L05_0032A4D8(O_0032A4D8 *moby, S_0032A4D8 *pvars) {
+    vu0_v4 segment_dir;
+    vu0_v4 previous_position = moby->pos;
+    vu0_v4 target_rotation;
+    vu0_v4 ahead_point;
+    vu0_v4 to_ahead;
     f32 tmp;
-    s32 seg;
-    Path_0032A4D8 *path = D_L05_0021ED80[s->i160];
-    T_0032A4D8 *t = (T_0032A4D8 *)(D_L05_001DFC80 + (s->t90[s->i15C] << 7));
-    f32 f = func_L01_00477ED0(s->i160, 1, s->v180.w, s->f164, 20.0f);
-    f32 g;
-    f32 h;
-    f32 dot;
-    f32 lim;
+    s32 segment;
+    Path_0032A4D8 *path = D_L05_0021ED80[pvars->i160];
+    T_0032A4D8 *stop_cuboid = (T_0032A4D8 *)(D_L05_001DFC80 + (pvars->t90[pvars->i15C] << 7));
+    f32 distance_left = func_L01_00477ED0(pvars->i160, 1, pvars->v180.w, pvars->f164, 20.0f);
+    f32 path_position;
+    f32 ahead_position;
+    f32 facing_dot;
+    f32 look_ahead;
     /* Dead initialiser (sp is set again from dot below). It is the only use of the 20.0 after the
      * call, so cse gives the call's argument and this compare one pseudo that crosses the call:
      * retail's 20.0 in the saved $f20 (mov.s $f14,$f20). Flow drops the dead stores, jump2 the
      * leftover branch and its compare. Precedent: rac2 src/pal/levels/06_notak/L06_00405FA8-hz.c
      * gives a constant a second use with a dead store (velocity[2] = 0.0f) so it stays in a saved
      * register. No live form exists: retail deletes the compare in flow2, after reload. */
-    f32 sp = (f < 20.0f) ? f : 20.0f;
-    f32 u;
-    s32 r;
-    s32 end;
+    f32 speed_limit = (distance_left < 20.0f) ? distance_left : 20.0f;
+    f32 segment_fraction;
+    s32 arrived;
+    s32 at_end;
 
-    if (s->f164 < 0.0f) {
-        vec_sub_ba(&dir, &path->pts[0], &s->v180);
+    if (pvars->f164 < 0.0f) {
+        vec_sub_ba(&segment_dir, &path->pts[0], &pvars->v180);
     } else {
-        seg = s->f164;
-        if (seg == path->n - 1) {
-            vec_sub_ba(&dir, &s->v190, &path->pts[seg]);
+        segment = pvars->f164;
+        if (segment == path->n - 1) {
+            vec_sub_ba(&segment_dir, &pvars->v190, &path->pts[segment]);
         } else {
-            vec_sub_ba(&dir, &path->pts[seg + 1], &path->pts[seg]);
+            vec_sub_ba(&segment_dir, &path->pts[segment + 1], &path->pts[segment]);
         }
     }
-    func_0038CF68(&dir, &dir, 1.0f);
-    dot = func_0038CE68(&dir, o->mC0);
-    if (dot <= 0.0f) {
-        sp = D_L05_001DC8B8;
+    func_0038CF68(&segment_dir, &segment_dir, 1.0f);
+    facing_dot = func_0038CE68(&segment_dir, moby->mC0);
+    if (facing_dot <= 0.0f) {
+        speed_limit = D_L05_001DC8B8;
     } else {
-        dot = dot * D_L05_001DC8B4;
-        if (1.0f < dot) {
-            dot = 1.0f;
+        facing_dot = facing_dot * D_L05_001DC8B4;
+        if (1.0f < facing_dot) {
+            facing_dot = 1.0f;
         }
-        sp = D_L05_001DC8B8 + (20.0f - D_L05_001DC8B8) * dot;
+        speed_limit = D_L05_001DC8B8 + (20.0f - D_L05_001DC8B8) * facing_dot;
     }
     tmp = 0.0f;
-    func_003C41A0(&tmp, &s->f168, f, 0.0032000002f, 0.0032000002f, sp * 0.020000001f);
-    r = 0;
-    g = func_L05_0032A238(s, path, &seg, s->f164, s->f168);
-    s->f164 = g;
-    end = 0;
-    if (seg >= path->n - 1) {
-        seg = path->n - 1;
-        end = 1;
+    func_003C41A0(&tmp, &pvars->f168, distance_left, 0.0032000002f, 0.0032000002f, speed_limit * 0.020000001f);
+    arrived = 0;
+    path_position = func_L05_0032A238(pvars, path, &segment, pvars->f164, pvars->f168);
+    pvars->f164 = path_position;
+    at_end = 0;
+    if (segment >= path->n - 1) {
+        segment = path->n - 1;
+        at_end = 1;
     }
-    u = g - seg;
-    if (end && 1.0f <= u) {
-        u = 1.0f;
-        r = 1;
-        s->f164 = g - s->f168 / path->pts[seg].w;
+    segment_fraction = path_position - segment;
+    if (at_end && 1.0f <= segment_fraction) {
+        segment_fraction = 1.0f;
+        arrived = 1;
+        pvars->f164 = path_position - pvars->f168 / path->pts[segment].w;
     }
-    func_L05_0032A360(s, path, seg, &o->pos, u);
-    rot.x = 0.0f;
-    if ((rot.x < s->v180.w && seg == -1) || (s->v180.w < rot.x && seg == 0)) {
-        func_L01_003ABF48(o, s, &pos, &rot.x, &rot.y);
-        rot.x = func_0038DAB8(rot.x, t->r70.x);
-        if (0.43633232f < rot.y) {
-            rot.y = 0.43633232f;
-        } else if (rot.y < -0.43633232f) {
-            rot.y = -0.43633232f;
+    func_L05_0032A360(pvars, path, segment, &moby->pos, segment_fraction);
+    target_rotation.x = 0.0f;
+    if ((target_rotation.x < pvars->v180.w && segment == -1) || (pvars->v180.w < target_rotation.x && segment == 0)) {
+        func_L01_003ABF48(moby, pvars, &previous_position, &target_rotation.x, &target_rotation.y);
+        target_rotation.x = func_0038DAB8(target_rotation.x, stop_cuboid->r70.x);
+        if (0.43633232f < target_rotation.y) {
+            target_rotation.y = 0.43633232f;
+        } else if (target_rotation.y < -0.43633232f) {
+            target_rotation.y = -0.43633232f;
         }
-        rot.y = func_0038DAB8(rot.y, t->r70.y);
-        rot.z = o->fF8;
-    } else if (seg >= path->n - 2) {
-        func_L01_003ABF48(o, s, &pos, &rot.x, &rot.y);
-        rot.x = -rot.x;
-        rot.y = -rot.y;
-        rot.x = func_0038DAB8(rot.x, t->r70.x);
-        if (0.43633232f < rot.y) {
-            rot.y = 0.43633232f;
-        } else if (rot.y < -0.43633232f) {
-            rot.y = -0.43633232f;
+        target_rotation.y = func_0038DAB8(target_rotation.y, stop_cuboid->r70.y);
+        target_rotation.z = moby->fF8;
+    } else if (segment >= path->n - 2) {
+        func_L01_003ABF48(moby, pvars, &previous_position, &target_rotation.x, &target_rotation.y);
+        target_rotation.x = -target_rotation.x;
+        target_rotation.y = -target_rotation.y;
+        target_rotation.x = func_0038DAB8(target_rotation.x, stop_cuboid->r70.x);
+        if (0.43633232f < target_rotation.y) {
+            target_rotation.y = 0.43633232f;
+        } else if (target_rotation.y < -0.43633232f) {
+            target_rotation.y = -0.43633232f;
         }
-        rot.y = func_0038DAB8(rot.y, t->r70.y);
-        rot.z = t->r70.z;
+        target_rotation.y = func_0038DAB8(target_rotation.y, stop_cuboid->r70.y);
+        target_rotation.z = stop_cuboid->r70.z;
     } else {
-        lim = s->f168 * D_L05_001DC8C0;
-        if (D_L05_001DC8C4 < lim) {
-            lim = D_L05_001DC8C4;
-        } else if (lim < D_L05_001DC8C8) {
-            lim = D_L05_001DC8C8;
+        look_ahead = pvars->f168 * D_L05_001DC8C0;
+        if (D_L05_001DC8C4 < look_ahead) {
+            look_ahead = D_L05_001DC8C4;
+        } else if (look_ahead < D_L05_001DC8C8) {
+            look_ahead = D_L05_001DC8C8;
         }
-        h = func_L05_0032A238(s, path, &seg, s->f164, lim);
-        seg = h;
-        func_L05_0032A360(s, path, seg, &tgt, h - seg);
-        vec_sub_ab(&d2, &tgt, &o->pos);
-        rot.y = -func_0038D160(func_0038CED8(&d2), d2.z);
-        if (0.43633232f < rot.y) {
-            rot.y = 0.43633232f;
-        } else if (rot.y < -0.43633232f) {
-            rot.y = -0.43633232f;
+        ahead_position = func_L05_0032A238(pvars, path, &segment, pvars->f164, look_ahead);
+        segment = ahead_position;
+        func_L05_0032A360(pvars, path, segment, &ahead_point, ahead_position - segment);
+        vec_sub_ab(&to_ahead, &ahead_point, &moby->pos);
+        target_rotation.y = -func_0038D160(func_0038CED8(&to_ahead), to_ahead.z);
+        if (0.43633232f < target_rotation.y) {
+            target_rotation.y = 0.43633232f;
+        } else if (target_rotation.y < -0.43633232f) {
+            target_rotation.y = -0.43633232f;
         }
-        rot.z = func_0038D160(d2.x, d2.y);
+        target_rotation.z = func_0038D160(to_ahead.x, to_ahead.y);
     }
-    func_L01_00448890(&o->fF4, rot.y, &s->f174, 0.00069813174f, 0.00069813174f, 0.10471976f, 0);
-    func_L01_00448890(&o->fF8, rot.z, &s->f178, 0.0010471976f, 0.0010471976f, 0.10471976f, 0);
-    rot.x = func_0038DAB8(rot.x, s->f178 * s->f168 * -50.0f);
-    if (0.43633232f < rot.x) {
-        rot.x = 0.43633232f;
-    } else if (rot.x < -0.43633232f) {
-        rot.x = -0.43633232f;
+    func_L01_00448890(&moby->fF4, target_rotation.y, &pvars->f174, 0.00069813174f, 0.00069813174f, 0.10471976f, 0);
+    func_L01_00448890(&moby->fF8, target_rotation.z, &pvars->f178, 0.0010471976f, 0.0010471976f, 0.10471976f, 0);
+    target_rotation.x = func_0038DAB8(target_rotation.x, pvars->f178 * pvars->f168 * -50.0f);
+    if (0.43633232f < target_rotation.x) {
+        target_rotation.x = 0.43633232f;
+    } else if (target_rotation.x < -0.43633232f) {
+        target_rotation.x = -0.43633232f;
     }
-    func_L01_00448890(&o->fF0, rot.x, &s->f170, 0.00069813174f, 0.00069813174f, 0.10471976f, 0);
-    rot = t->r70;
-    if (0.01f < __builtin_fabsf(func_0038DBA0(o->fF0, rot.x))
-        || 0.01f < __builtin_fabsf(func_0038DBA0(o->fF4, rot.y))
-        || 0.01f < __builtin_fabsf(func_0038DBA0(o->fF8, rot.z))) {
-        r = 0;
+    func_L01_00448890(&moby->fF0, target_rotation.x, &pvars->f170, 0.00069813174f, 0.00069813174f, 0.10471976f, 0);
+    target_rotation = stop_cuboid->r70;
+    if (0.01f < __builtin_fabsf(func_0038DBA0(moby->fF0, target_rotation.x))
+        || 0.01f < __builtin_fabsf(func_0038DBA0(moby->fF4, target_rotation.y))
+        || 0.01f < __builtin_fabsf(func_0038DBA0(moby->fF8, target_rotation.z))) {
+        arrived = 0;
     }
-    return r ^ 1;
+    return arrived ^ 1;
 }
 /* localdecomp:end func_L05_0032A4D8 */
 
@@ -224,61 +227,64 @@ extern void func_L05_003298C0(u8 *, S_0032AB50 *);
 extern s32 func_L05_00329DA8(u8 *, S_0032AB50 *);
 extern void func_L01_004450F0(void *, s32, s32);
 
-void func_L05_0032AB50(u8 *a0, S_0032AB50 *s) {
+/* Sets up the moby on its first frame: prepares the lengths of its stops' paths, randomizes
+   three phases and, if pvars +0x70 says it is unlocked, places it at a chosen stop's cuboid
+   (state 2); otherwise it enters state 1 with no collision. */
+void func_L05_0032AB50(u8 *moby, S_0032AB50 *pvars) {
     s32 i;
     s32 k;
     s32 j;
-    s32 idx;
-    u8 *e;
-    Vec4_0032AB50 va;
-    Vec4_0032AB50 vb;
+    s32 stop;
+    u8 *stop_cuboid;
+    Vec4_0032AB50 position;
+    Vec4_0032AB50 rotation;
 
     for (i = 0; i < 4; i++) {
-        if (s->t90[i] != -1) {
-            func_L01_00477BC0(s->tA0[i], 0);
-            if (s->tB0[i] != -1) {
-                func_L01_00477BC0(s->tB0[i], 0);
+        if (pvars->t90[i] != -1) {
+            func_L01_00477BC0(pvars->tA0[i], 0);
+            if (pvars->tB0[i] != -1) {
+                func_L01_00477BC0(pvars->tB0[i], 0);
             }
         }
     }
     for (k = 0; k < 4; k++) {
-        if (s->tE0[k] != -1) {
-            func_L01_00477BC0(s->tF0[k], 0);
+        if (pvars->tE0[k] != -1) {
+            func_L01_00477BC0(pvars->tF0[k], 0);
         }
     }
-    *(u16 *)(a0 + 0x32) = 0x80;
-    a0[0x30] = 0xFF;
-    s->f16C = -1;
-    s->f80 = 0;
-    s->f8C = 0;
-    va = *(Vec4_0032AB50 *)(a0 + 0x10);
-    vb = *(Vec4_0032AB50 *)(a0 + 0xF0);
-    func_L05_00328E98(s, va, vb);
-    s->f150 = func_003824E0(-0.2f, 0.2f);
-    s->f154 = func_003824E0(0.0f, 3.1415927f);
-    s->f158 = func_003824E0(0.0f, 3.1415927f);
-    s->f88 = 0;
+    *(u16 *)(moby + 0x32) = 0x80;
+    moby[0x30] = 0xFF;
+    pvars->f16C = -1;
+    pvars->f80 = 0;
+    pvars->f8C = 0;
+    position = *(Vec4_0032AB50 *)(moby + 0x10);
+    rotation = *(Vec4_0032AB50 *)(moby + 0xF0);
+    func_L05_00328E98(pvars, position, rotation);
+    pvars->f150 = func_003824E0(-0.2f, 0.2f);
+    pvars->f154 = func_003824E0(0.0f, 3.1415927f);
+    pvars->f158 = func_003824E0(0.0f, 3.1415927f);
+    pvars->f88 = 0;
     for (j = 7; j >= 0; j--) {
-        s->t130[j] = 0;
+        pvars->t130[j] = 0;
     }
-    if (s->f70 == 0) {
-        func_L05_00328F00(a0, s);
+    if (pvars->f70 == 0) {
+        func_L05_00328F00(moby, pvars);
     }
-    func_L05_00329618(a0, s);
-    func_L05_003298C0(a0, s);
-    if (s->f70 != 0) {
-        func_L01_004450F0(a0, 2, -1);
-        idx = func_L05_00329DA8(a0, s);
-        s->f15C = idx;
-        e = D_L05_001DFC80 + (s->t90[idx] << 7);
-        va = *(Vec4_0032AB50 *)(e + 0x30);
-        vb = *(Vec4_0032AB50 *)(e + 0x70);
-        func_L05_00328EC0(a0, s, va, vb);
+    func_L05_00329618(moby, pvars);
+    func_L05_003298C0(moby, pvars);
+    if (pvars->f70 != 0) {
+        func_L01_004450F0(moby, 2, -1);
+        stop = func_L05_00329DA8(moby, pvars);
+        pvars->f15C = stop;
+        stop_cuboid = D_L05_001DFC80 + (pvars->t90[stop] << 7);
+        position = *(Vec4_0032AB50 *)(stop_cuboid + 0x30);
+        rotation = *(Vec4_0032AB50 *)(stop_cuboid + 0x70);
+        func_L05_00328EC0(moby, pvars, position, rotation);
     } else {
-        s->f15C = -1;
-        func_L01_004450F0(a0, 1, -1);
-        *(u16 *)(a0 + 0x34) |= 1;
-        *(s32 *)(a0 + 0x98) = 0;
+        pvars->f15C = -1;
+        func_L01_004450F0(moby, 1, -1);
+        *(u16 *)(moby + 0x34) |= 1;
+        *(s32 *)(moby + 0x98) = 0;
     }
 }
 /* localdecomp:end func_L05_0032AB50 */

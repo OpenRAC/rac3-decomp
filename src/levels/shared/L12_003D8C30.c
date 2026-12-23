@@ -34,37 +34,39 @@ extern f32 func_0038D160(f32, f32);
 extern f32 func_0038DAB8(f32, f32);
 extern void func_L01_0044E850(void *, void *, s32, f32, f32);
 
-void func_L12_003D8C30(u8 *o) {
-    u8 *s = *(u8 **)(o + 0x68);
-    V_003D8C30 a;
-    V_003D8C30 b;
-    f32 d;
+/* Points the turret's joint layer at its target, with pitch limited to 30 degrees either way.
+   Without a target the layer goes back to its rest angles. */
+void func_L12_003D8C30(u8 *moby) {
+    u8 *pvars = *(u8 **)(moby + 0x68);
+    V_003D8C30 target_pos;
+    V_003D8C30 joint_pos;
+    f32 distance;
 
-    if (*(s16 *)(s + 0x14C) != 0) {
-        func_003C2F58(o, 0, &b);
-        if (*(u8 **)(s + 0x140) != 0) {
-            if (*(u8 **)(s + 0x140) == D_001A4BE0.x25C0 && D_001A4BE0.x19E0 != 0) {
-                *(u128_003D8C30 *)&a = *(u128_003D8C30 *)(s + 0x130);
+    if (*(s16 *)(pvars + 0x14C) != 0) {
+        func_003C2F58(moby, 0, &joint_pos);
+        if (*(u8 **)(pvars + 0x140) != 0) {
+            if (*(u8 **)(pvars + 0x140) == D_001A4BE0.x25C0 && D_001A4BE0.x19E0 != 0) {
+                *(u128_003D8C30 *)&target_pos = *(u128_003D8C30 *)(pvars + 0x130);
             } else {
-                *(u128_003D8C30 *)&a = *(u128_003D8C30 *)(*(u8 **)(s + 0x140) + 0x10);
-                a.z += 0.1f;
+                *(u128_003D8C30 *)&target_pos = *(u128_003D8C30 *)(*(u8 **)(pvars + 0x140) + 0x10);
+                target_pos.z += 0.1f;
             }
         } else {
-            *(u128_003D8C30 *)&a = *(u128_003D8C30 *)(s + 0x130);
+            *(u128_003D8C30 *)&target_pos = *(u128_003D8C30 *)(pvars + 0x130);
         }
-        d = func_0038CF38(&a, &b);
-        *(f32 *)(s + 0x200) = -func_0038D160(d, b.z - a.z);
-        *(f32 *)(s + 0x208) = func_0038DAB8(func_0038D160(b.x - a.x, b.y - a.y), -(*(f32 *)(o + 0xF8) - 1.5707964f));
-        if (*(f32 *)(s + 0x200) > 0.5235988f) {
-            *(f32 *)(s + 0x200) = 0.5235988f;
+        distance = func_0038CF38(&target_pos, &joint_pos);
+        *(f32 *)(pvars + 0x200) = -func_0038D160(distance, joint_pos.z - target_pos.z);
+        *(f32 *)(pvars + 0x208) = func_0038DAB8(func_0038D160(joint_pos.x - target_pos.x, joint_pos.y - target_pos.y), -(*(f32 *)(moby + 0xF8) - 1.5707964f));
+        if (*(f32 *)(pvars + 0x200) > 0.5235988f) {
+            *(f32 *)(pvars + 0x200) = 0.5235988f;
         }
-        if (*(f32 *)(s + 0x200) < -0.5235988f) {
-            *(f32 *)(s + 0x200) = -0.5235988f;
+        if (*(f32 *)(pvars + 0x200) < -0.5235988f) {
+            *(f32 *)(pvars + 0x200) = -0.5235988f;
         }
     } else {
-        qzero(s + 0x200);
-        *(f32 *)(s + 0x208) = -1.5707964f;
+        qzero(pvars + 0x200);
+        *(f32 *)(pvars + 0x208) = -1.5707964f;
     }
-    func_L01_0044E850(o, s + 0x1A0, 0, D_L12_001DF024, D_L12_001DF028);
+    func_L01_0044E850(moby, pvars + 0x1A0, 0, D_L12_001DF024, D_L12_001DF028);
 }
 /* localdecomp:end func_L12_003D8C30 */

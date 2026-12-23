@@ -7,8 +7,9 @@ typedef struct { char p[0x10]; u128_t v; char q[0x68-0x20]; B *b; } A;
 /* localdecomp:start func_L19_003C0910 */
 extern void func_L19_003C2628(char *, float, char *, int);
 
-void func_L19_003C0910(char *arg0)
+/* Moves the walker in mode 0: in place, turned to its current heading. */
+void func_L19_003C0910(char *moby)
 {
-    func_L19_003C2628(arg0, *(float *)(arg0 + 0xF8), arg0 + 0x10, 0);
+    func_L19_003C2628(moby, *(float *)(moby + 0xF8), moby + 0x10, 0);
 }
 /* localdecomp:end func_L19_003C0910 */

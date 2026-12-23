@@ -3,19 +3,22 @@
 /* localdecomp:start func_L39_00646980 */
 extern u8 D_L39_004997E0[];
 
-void func_L39_00646980(u8 *o) {
+/* Sets the hero's eye height (+0x132C) at once from the camera mode and hero state: 2.0 in
+   lock-strafe, 0.6 when low (state 4 or 0x15 in first person, or +0x24FD), 1.75 in state type 3,
+   else 1.15. */
+void func_L39_00646980(u8 *hero) {
     u32 buf[2];
-    s32 x;
-    s32 y;
-    s32 z;
-    f32 fv;
+    s32 state;
+    s32 state_2;
+    s32 state_type;
+    f32 height;
 
-    if (*(s32 *)(o + 0x1310) == 1) {
-        *(f32 *)(o + 0x132C) = 2.0f;
+    if (*(s32 *)(hero + 0x1310) == 1) {
+        *(f32 *)(hero + 0x132C) = 2.0f;
         return;
     }
     {
-        u8 *p = o + 0x19E4;
+        u8 *p = hero + 0x19E4;
         u8 *b;
         s32 m;
         s32 k;
@@ -25,7 +28,7 @@ void func_L39_00646980(u8 *o) {
 
         t = *p;
         if (t == 0) {
-            x = 0;
+            state = 0;
         } else {
             n = *p;
             m = n + 1;
@@ -36,11 +39,11 @@ void func_L39_00646980(u8 *o) {
             }
             buf[0] ^= (u32)p;
             buf[1] ^= buf[0];
-            x = buf[1];
+            state = buf[1];
         }
     }
-    if ((x ^ 4) != 0) {
-        u8 *p = o + 0x19E4;
+    if ((state ^ 4) != 0) {
+        u8 *p = hero + 0x19E4;
         u8 *b;
         s32 m;
         s32 k;
@@ -48,7 +51,7 @@ void func_L39_00646980(u8 *o) {
         s32 i;
         long t;
 
-        y = 0;
+        state_2 = 0;
         t = *p;
         if (t != 0) {
             n = *p;
@@ -60,25 +63,25 @@ void func_L39_00646980(u8 *o) {
             }
             buf[0] ^= (u32)p;
             buf[1] ^= buf[0];
-            y = buf[1];
+            state_2 = buf[1];
         }
-        if ((y ^ 0x15) != 0) {
+        if ((state_2 ^ 0x15) != 0) {
             goto L_chk;
         }
     }
-    if (*(s32 *)(o + 0x1310) == 2) {
+    if (*(s32 *)(hero + 0x1310) == 2) {
         goto L_six;
     }
 L_chk:
-    if (o[0x24FD] != 0) {
+    if (hero[0x24FD] != 0) {
 L_six:
-        fv = 0.6f;
+        height = 0.6f;
     } else {
-        fv = 1.15f;
+        height = 1.15f;
     }
-    *(f32 *)(o + 0x132C) = fv;
+    *(f32 *)(hero + 0x132C) = height;
     {
-        u8 *p = o + 0x19E6;
+        u8 *p = hero + 0x19E6;
         u8 *b;
         s32 m;
         s32 k;
@@ -88,7 +91,7 @@ L_six:
 
         t = *p;
         if (t == 0) {
-            z = 0;
+            state_type = 0;
         } else {
             n = *p;
             m = n + 1;
@@ -99,11 +102,11 @@ L_six:
             }
             buf[0] ^= (u32)p;
             buf[1] ^= buf[0];
-            z = buf[1];
+            state_type = buf[1];
         }
     }
-    if ((z ^ 3) == 0) {
-        *(f32 *)(o + 0x132C) = 1.75f;
+    if ((state_type ^ 3) == 0) {
+        *(f32 *)(hero + 0x132C) = 1.75f;
     }
 }
 /* localdecomp:end func_L39_00646980 */
@@ -122,7 +125,10 @@ typedef union Buf_00646B98 {
     u32 w[2];
 } Buf_00646B98;
 
-static __inline__ u32 Dec_00646B98(u8 *q) {
+/* Decodes the protected 32-bit value whose one-byte handle is at handle: gathers eight bytes
+   from the table and removes the XOR mask made from the handle's address. An empty handle gives
+   0. */
+static __inline__ u32 Dec_00646B98(u8 *handle) {
     Buf_00646B98 buf;
     u32 a;
     u32 b;
@@ -132,25 +138,26 @@ static __inline__ u32 Dec_00646B98(u8 *q) {
     s32 i;
     u8 *d;
 
-    if (*q == 0) {
+    if (*handle == 0) {
         return 0;
     }
-    n = *q;
-    k = ((u32)q - n) & 7;
+    n = *handle;
+    k = ((u32)handle - n) & 7;
     m = n + 1;
     d = buf.b;
     for (i = 0; i < 40; i += 5) {
         *d++ = D_L39_004997E0[m + ((k + i) & 7) * 255];
     }
-    a = buf.w[0] ^ (u32)q;
+    a = buf.w[0] ^ (u32)handle;
     b = buf.w[1] ^ a;
     buf.w[0] = a;
     buf.w[1] = b;
     return b;
 }
 
-static __inline__ s32 DecEq_00646B98(u8 *q, s32 v) {
-    return Dec_00646B98(q) == v;
+/* Returns whether the protected value at handle equals value. */
+static __inline__ s32 DecEq_00646B98(u8 *handle, s32 value) {
+    return Dec_00646B98(handle) == value;
 }
 
 /* eases the speed at 0x132C (rate at 0x1330) towards t, then the point at 0x1180 = direction * speed + 0xA0 */
@@ -165,51 +172,54 @@ static __inline__ void Move_00646B98(u8 *o, f32 t) {
         : : "r"(o) : "memory");
 }
 
-void func_L39_00646B98(u8 *o) {
-    f32 t;
-    f32 d;
+/* Eases the hero's eye height towards the value for the camera mode and state and puts the eye
+   point (+0x1180) that far up from the hero. In lock-strafe jumps it can also take away vertical
+   speed, and it keeps the eye above the water in some states. */
+void func_L39_00646B98(u8 *hero) {
+    f32 target_height;
+    f32 drop;
 
-    if (*(f32 *)(o + 0x132C) == 0.0f) {
-        *(f32 *)(o + 0x132C) = 1.15f;
+    if (*(f32 *)(hero + 0x132C) == 0.0f) {
+        *(f32 *)(hero + 0x132C) = 1.15f;
     }
-    if (*(s32 *)(o + 0x1310) == 1) {
-        t = 2.0f;
+    if (*(s32 *)(hero + 0x1310) == 1) {
+        target_height = 2.0f;
     } else {
-        if (((DecEq_00646B98(o + 0x19E4, 4) || DecEq_00646B98(o + 0x19E4, 0x15)) && *(s32 *)(o + 0x1310) == 2) ||
-            o[0x24FD] != 0) {
-            t = 0.6f;
+        if (((DecEq_00646B98(hero + 0x19E4, 4) || DecEq_00646B98(hero + 0x19E4, 0x15)) && *(s32 *)(hero + 0x1310) == 2) ||
+            hero[0x24FD] != 0) {
+            target_height = 0.6f;
         } else {
-            t = 1.15f;
+            target_height = 1.15f;
         }
-        if (DecEq_00646B98(o + 0x19E6, 3)) {
-            t = 1.75f;
+        if (DecEq_00646B98(hero + 0x19E6, 3)) {
+            target_height = 1.75f;
         }
     }
-    *(vu0_q *)(o + 0x1170) = *(vu0_q *)(o + 0x140);
-    if (*(s32 *)(o + 0x1310) == 1) {
-        if (!DecEq_00646B98(o + 0x19E6, 4)) {
-            *(s32 *)(o + 0x1334) = 0;
-        } else if (!DecEq_00646B98(o + 0x19E4, 0x83)) {
-            if (*(f32 *)(o + 0x2AC) < 3.0f && *(s32 *)(o + 0x1334) == 0) {
-                func_L39_00632558(o, o + 0x1170, o + 0x140, 0.0f);
-                *(f32 *)(o + 0x132C) -= func_L39_00632678(o, (f32 *)(o + 0x140));
-                d = func_0038CF00(o + 0x260, o + 0xA0);
-                if (d > 1.0f) {
-                    d = *(f32 *)(o + 0x2AC);
+    *(vu0_q *)(hero + 0x1170) = *(vu0_q *)(hero + 0x140);
+    if (*(s32 *)(hero + 0x1310) == 1) {
+        if (!DecEq_00646B98(hero + 0x19E6, 4)) {
+            *(s32 *)(hero + 0x1334) = 0;
+        } else if (!DecEq_00646B98(hero + 0x19E4, 0x83)) {
+            if (*(f32 *)(hero + 0x2AC) < 3.0f && *(s32 *)(hero + 0x1334) == 0) {
+                func_L39_00632558(hero, hero + 0x1170, hero + 0x140, 0.0f);
+                *(f32 *)(hero + 0x132C) -= func_L39_00632678(hero, (f32 *)(hero + 0x140));
+                drop = func_0038CF00(hero + 0x260, hero + 0xA0);
+                if (drop > 1.0f) {
+                    drop = *(f32 *)(hero + 0x2AC);
                 }
-                t = 2.0f - d;
+                target_height = 2.0f - drop;
             } else {
-                *(s32 *)(o + 0x1334) = 1;
+                *(s32 *)(hero + 0x1334) = 1;
             }
         } else {
-            *(s32 *)(o + 0x1334) = 0;
+            *(s32 *)(hero + 0x1334) = 0;
         }
     }
-    Move_00646B98(o, t);
-    if (DecEq_00646B98(o + 0x19E6, 0x19) || DecEq_00646B98(o + 0x19E4, 0x68)) {
-        f32 f = *(f32 *)(o + 0x2C4) + 0.75f;
-        if (*(f32 *)(o + 0x1188) < f) {
-            *(f32 *)(o + 0x1188) = f;
+    Move_00646B98(hero, target_height);
+    if (DecEq_00646B98(hero + 0x19E6, 0x19) || DecEq_00646B98(hero + 0x19E4, 0x68)) {
+        f32 f = *(f32 *)(hero + 0x2C4) + 0.75f;
+        if (*(f32 *)(hero + 0x1188) < f) {
+            *(f32 *)(hero + 0x1188) = f;
         }
     }
 }
@@ -222,32 +232,34 @@ typedef struct { u8 pad[0xA4]; u8 flags[0x100]; } Tab_00647150;
 extern Tab_00647150 D_001A5810;
 extern void func_0038CF68(void *, s32, f32);
 
-void func_L39_00647150(u8 *o, s32 mode) {
+/* Sets the multiplayer hero's camera mode (0 follow, 1 lock-strafe, 2 first person): stores it
+   and resets the camera's offset, eye height and pitch limits for it. */
+void func_L39_00647150(u8 *hero, s32 mode) {
     if (mode == 0) {
-        D_001A5810.flags[*(s32 *)(o + 0x2544)] = 0;
-        qzero(o + 0x1260);
-        qzero(o + 0x1270);
-        *(f32 *)(o + 0x132C) = 1.15f;
-        *(u16 *)(o + 0x1280) |= 1;
-        *(f32 *)(o + 0x1254) = 1.5533431f;
-        *(f32 *)(o + 0x1258) = -1.5533431f;
-        *(s32 *)(o + 0x1310) = 0;
-        *(u16 *)(o + 0x3E4) = 0;
+        D_001A5810.flags[*(s32 *)(hero + 0x2544)] = 0;
+        qzero(hero + 0x1260);
+        qzero(hero + 0x1270);
+        *(f32 *)(hero + 0x132C) = 1.15f;
+        *(u16 *)(hero + 0x1280) |= 1;
+        *(f32 *)(hero + 0x1254) = 1.5533431f;
+        *(f32 *)(hero + 0x1258) = -1.5533431f;
+        *(s32 *)(hero + 0x1310) = 0;
+        *(u16 *)(hero + 0x3E4) = 0;
     } else {
-        func_0038CF68(o + 0x1190, *(s32 *)(o + 0x2530) + 0x380, 1.0f);
-        qzero(o + 0x1260);
-        qzero(o + 0x1270);
-        *(u16 *)(o + 0x1280) &= 0xFFFE;
+        func_0038CF68(hero + 0x1190, *(s32 *)(hero + 0x2530) + 0x380, 1.0f);
+        qzero(hero + 0x1260);
+        qzero(hero + 0x1270);
+        *(u16 *)(hero + 0x1280) &= 0xFFFE;
         switch (mode) {
         case 2: {
             f32 p = 1.5533431f;
             f32 n = -1.5533431f;
             f32 c = 1.15f;
-            D_001A5810.flags[*(s32 *)(o + 0x2544)] = mode;
-            *(s32 *)(o + 0x1310) = mode;
-            *(f32 *)(o + 0x1254) = p;
-            *(f32 *)(o + 0x1258) = n;
-            *(f32 *)(o + 0x132C) = c;
+            D_001A5810.flags[*(s32 *)(hero + 0x2544)] = mode;
+            *(s32 *)(hero + 0x1310) = mode;
+            *(f32 *)(hero + 0x1254) = p;
+            *(f32 *)(hero + 0x1258) = n;
+            *(f32 *)(hero + 0x132C) = c;
             break;
         }
         case 1: {
@@ -256,14 +268,14 @@ void func_L39_00647150(u8 *o, s32 mode) {
             f32 c = 1.2217305f;
             f32 e = -1.2217305f;
             f32 g = 2.0f;
-            D_001A5810.flags[*(s32 *)(o + 0x2544)] = mode;
-            *(f32 *)(o + 0x132C) = g;
-            *(s32 *)(o + 0x1310) = mode;
-            *(f32 *)(o + 0x1260) = a;
-            *(f32 *)(o + 0x12C4) = b;
-            *(f32 *)(o + 0x1254) = c;
-            *(f32 *)(o + 0x1258) = e;
-            *(s32 *)(o + 0x1268) = 0;
+            D_001A5810.flags[*(s32 *)(hero + 0x2544)] = mode;
+            *(f32 *)(hero + 0x132C) = g;
+            *(s32 *)(hero + 0x1310) = mode;
+            *(f32 *)(hero + 0x1260) = a;
+            *(f32 *)(hero + 0x12C4) = b;
+            *(f32 *)(hero + 0x1254) = c;
+            *(f32 *)(hero + 0x1258) = e;
+            *(s32 *)(hero + 0x1268) = 0;
             break;
         }
         }
@@ -283,23 +295,25 @@ extern s32 D_L39_0024112C;
 extern f32 *func_00382348(M_00644AA0 *);
 extern void *func_L39_005BB950(s32, s32, s32, void *, s32, s32, s32, f32, f32, f32, f32, f32, s32, s32, s32);
 
-void *func_L39_006472D0(O_00644AA0 *o, s32 a1, s32 a2, f32 f0, f32 f1, f32 f2, f32 f3, f32 f4, s32 a3) {
+/* Returns the hero's aim target. The search runs only on frames matching the player's parity;
+   otherwise the last result is returned, and a live target at +0x3E0 with health left is kept. */
+void *func_L39_006472D0(O_00644AA0 *hero, s32 origin, s32 direction, f32 f0, f32 f1, f32 f2, f32 f3, f32 f4, s32 flag) {
     u8 buf[16];
-    M_00644AA0 *m;
-    f32 *v;
+    M_00644AA0 *current;
+    f32 *health;
 
-    if (o->w2544 % 2 != D_L39_0024112C % 2) {
-        return o->r24E8;
+    if (hero->w2544 % 2 != D_L39_0024112C % 2) {
+        return hero->r24E8;
     }
-    m = o->m3E0;
-    if (m != 0 && m->b20 != 254 && m->b20 != 253) {
-        v = func_00382348(m);
-        if (v != 0 && *v > 0.0f) {
-            return o->m3E0;
+    current = hero->m3E0;
+    if (current != 0 && current->b20 != 254 && current->b20 != 253) {
+        health = func_00382348(current);
+        if (health != 0 && *health > 0.0f) {
+            return hero->m3E0;
         }
     }
-    o->r24E8 = func_L39_005BB950(a1, a2, o->w2548, buf, 0, 0, 0, f0, f1, f2, f3, f4, a3, 0, 1);
-    return o->r24E8;
+    hero->r24E8 = func_L39_005BB950(origin, direction, hero->w2548, buf, 0, 0, 0, f0, f1, f2, f3, f4, flag, 0, 1);
+    return hero->r24E8;
 }
 /* localdecomp:end func_L39_006472D0 */
 
@@ -316,39 +330,42 @@ extern O_00647430 *D_L39_0024CE20[8] __attribute__((section(".sdata")));
 extern E_00647430 D_L39_0033ABA0[50];
 extern void *D_L39_002FAF00[];
 
-void **func_L39_00647430(O_00647430 *o) {
-    s32 key = o->key;
-    s32 n = 0;
+/* Builds and returns a zero-terminated list of the mobys belonging to the hero's team: team
+   players' mobys (or their vehicles'), team entries in the 50-entry table, and the hero's own.
+   Weapons probably use it as a list to ignore. */
+void **func_L39_00647430(O_00647430 *hero) {
+    s32 team = hero->key;
+    s32 count = 0;
     s32 i;
     s32 j;
 
     for (i = 0; i < 8; i++) {
         O_00647430 *p = D_L39_0024CE20[i];
-        if (p != 0 && p->key == key) {
+        if (p != 0 && p->key == team) {
             if (p->m2528 != 0) {
-                D_L39_002FAF00[n++] = p->m2528->m2D0;
+                D_L39_002FAF00[count++] = p->m2528->m2D0;
             } else {
-                D_L39_002FAF00[n++] = p->m2524;
+                D_L39_002FAF00[count++] = p->m2524;
             }
         }
     }
     for (j = 0; j < 50; j++) {
-        if (D_L39_0033ABA0[j].b31 == 1 && D_L39_0033ABA0[j].w18 == key) {
+        if (D_L39_0033ABA0[j].b31 == 1 && D_L39_0033ABA0[j].w18 == team) {
             S_00647430 *q = D_L39_0033ABA0[j].m1C;
             if (q != 0) {
-                D_L39_002FAF00[n++] = q;
+                D_L39_002FAF00[count++] = q;
                 if (q->hAA == 0x109F && q->m68 != 0 && q->m68->m270 != 0 && q->m68->m270->hAA == 0x109E) {
-                    D_L39_002FAF00[n++] = q->m68->m270;
+                    D_L39_002FAF00[count++] = q->m68->m270;
                 }
             }
         }
     }
-    D_L39_002FAF00[n++] = o->m2524;
-    if (o->m2528 != 0) {
-        D_L39_002FAF00[n++] = o->m2528->m2D0;
-        D_L39_002FAF00[n++] = 0;
+    D_L39_002FAF00[count++] = hero->m2524;
+    if (hero->m2528 != 0) {
+        D_L39_002FAF00[count++] = hero->m2528->m2D0;
+        D_L39_002FAF00[count++] = 0;
     } else {
-        D_L39_002FAF00[n++] = 0;
+        D_L39_002FAF00[count++] = 0;
     }
     return D_L39_002FAF00;
 }
@@ -357,12 +374,13 @@ void **func_L39_00647430(O_00647430 *o) {
 /* localdecomp:start func_L39_00647588 */
 extern f32 func_0038CEA8();
 
-f32 func_L39_00647588(s32 a, s32 b) {
-    f32 r = func_0038CEA8(b);
-    if (1.0f < r) {
-        r = 1.0f;
+/* Returns the length of the stick vector capped at 1; The first argument is not used. */
+f32 func_L39_00647588(s32 hero, s32 stick) {
+    f32 length = func_0038CEA8(stick);
+    if (1.0f < length) {
+        length = 1.0f;
     }
-    return r;
+    return length;
 }
 /* localdecomp:end func_L39_00647588 */
 
@@ -376,32 +394,34 @@ extern s32 func_L39_00648840(void *, s32);
 extern void func_L39_00648960(void *, s32);
 extern void func_L39_00648A20(void *, s32, s32);
 
-void func_L39_006475C0(void *o) {
-    if (func_L39_00648840(o, 0) == 0) {
-        func_L39_00648960(o, 0);
+/* Shows the next multiplayer help message the player has not seen, one per call, in a fixed
+   order; two of them depend on match settings and on the time. */
+void func_L39_006475C0(void *hero) {
+    if (func_L39_00648840(hero, 0) == 0) {
+        func_L39_00648960(hero, 0);
         return;
     }
-    if (func_L39_00648840(o, 2) == 0 && func_L39_00648840(o, 3) == 0) {
-        func_L39_00648A20(o, 2, 3);
+    if (func_L39_00648840(hero, 2) == 0 && func_L39_00648840(hero, 3) == 0) {
+        func_L39_00648A20(hero, 2, 3);
         return;
     }
-    if (func_L39_00648840(o, 1) == 0) {
-        func_L39_00648960(o, 1);
+    if (func_L39_00648840(hero, 1) == 0) {
+        func_L39_00648960(hero, 1);
         return;
     }
-    if (func_L39_00648840(o, 4) == 0 && D_L39_00241640->b18F != 0) {
-        func_L39_00648960(o, 4);
+    if (func_L39_00648840(hero, 4) == 0 && D_L39_00241640->b18F != 0) {
+        func_L39_00648960(hero, 4);
         return;
     }
     if (D_L39_002412DC % 10 < 6) {
-        if (func_L39_00648840(o, 5) == 0 && D_L39_00241640->w180 != 2) {
-            func_L39_00648960(o, 5);
+        if (func_L39_00648840(hero, 5) == 0 && D_L39_00241640->w180 != 2) {
+            func_L39_00648960(hero, 5);
             return;
         }
     }
     if (D_L39_002412DC % 10 < 6) {
-        if (func_L39_00648840(o, 20) == 0 && D_L39_00241640->w180 != 2) {
-            func_L39_00648960(o, 20);
+        if (func_L39_00648840(hero, 20) == 0 && D_L39_00241640->w180 != 2) {
+            func_L39_00648960(hero, 20);
         }
     }
 }

@@ -54,19 +54,21 @@ extern Fn_003B52B0 *func_L01_00326D98(void);
 extern void func_L01_004450F0(s32, s32, s32);
 extern void func_L01_003B3450(s32 a0);
 
-void func_L01_003B6108(u8 *obj)
+/* Shuts a spawner down: registers it in the mission's spawner list if it asks for that, then
+   enters state 3 while spawned enemies are still alive, else state 1. */
+void func_L01_003B6108(u8 *self)
 {
-    u8 *vars = *(u8 **)(obj + 104);
+    u8 *spawner = *(u8 **)(self + 104);
 
-    if (*(s32 *)(vars + 80) != 0 && *(s32 *)(vars + 84) == 0) {
+    if (*(s32 *)(spawner + 80) != 0 && *(s32 *)(spawner + 84) == 0) {
         ((void (*)(void))func_L01_003B3450)();
     }
-    if (*(s32 *)(vars + 196) < *(s32 *)(vars + 192)) {
-        ((void (*)(u8 *, s32, s32))func_L01_004450F0)(obj, 3, -1);
-    } else if (obj[32] == 4) {
-        obj[188] = 1;
+    if (*(s32 *)(spawner + 196) < *(s32 *)(spawner + 192)) {
+        ((void (*)(u8 *, s32, s32))func_L01_004450F0)(self, 3, -1);
+    } else if (self[32] == 4) {
+        self[188] = 1;
     } else {
-        ((void (*)(u8 *, s32, s32))func_L01_004450F0)(obj, 1, -1);
+        ((void (*)(u8 *, s32, s32))func_L01_004450F0)(self, 1, -1);
     }
 }
 /* localdecomp:end func_L01_003B6108 */
@@ -77,20 +79,23 @@ extern u8 *D_L01_001E001C_003B61A0[];
 extern void func_L01_0043B840(s32, u8 *);
 extern void func_L01_003B6250(u8 *, u8 *, s32);
 
-void func_L01_003B61A0(u8 *a0, u8 *a1) {
-    u8 *vars = *(u8 **)(a0 + 104);
-    s32 idx = *(s32 *)(vars + 108);
+/* Records the death of a moby belonging to the spawner: removes it from its group, clears its
+   mark and adds to the kill count if it has the spawned class. A report about the carrier itself
+   only increments the counter at +0x8C. */
+void func_L01_003B61A0(u8 *self, u8 *moby) {
+    u8 *spawner = *(u8 **)(self + 104);
+    s32 carrier_index = *(s32 *)(spawner + 108);
 
-    if (idx != -1 && a1 == D_L01_001E001C_003B61A0[0] + (idx << 8)) {
-        *(s32 *)(vars + 140) += 1;
+    if (carrier_index != -1 && moby == D_L01_001E001C_003B61A0[0] + (carrier_index << 8)) {
+        *(s32 *)(spawner + 140) += 1;
         return;
     }
-    if (a1[33] != 0xFF) {
-        func_L01_0043B840(a1[33], a1);
+    if (moby[33] != 0xFF) {
+        func_L01_0043B840(moby[33], moby);
     }
-    func_L01_003B6250(a0, a1, 0);
-    if (*(s16 *)(a1 + 170) == *(s32 *)vars) {
-        *(s32 *)(vars + 196) += 1;
+    func_L01_003B6250(self, moby, 0);
+    if (*(s16 *)(moby + 170) == *(s32 *)spawner) {
+        *(s32 *)(spawner + 196) += 1;
     }
 }
 /* localdecomp:end func_L01_003B61A0 */
@@ -98,22 +103,24 @@ void func_L01_003B61A0(u8 *a0, u8 *a1) {
 /* localdecomp:start func_L01_003B6250 */
 extern s32 func_L01_00456250(u8 *);
 extern void func_L01_00456230(u8 *, s32);
-void func_L01_003B6250(u8 *a0, u8 *a1, s32 a2) {
-    u8 *s = *(u8 **)(a0 + 104);
-    s32 r;
+/* Marks or unmarks a spawned moby of the spawner's class (according to on) and keeps the count
+   of marked mobys at +0x4C. Does nothing if the mark already matches. */
+void func_L01_003B6250(u8 *self, u8 *moby, s32 on) {
+    u8 *spawner = *(u8 **)(self + 104);
+    s32 was_marked;
     u8 x, y;
-    if (*(s16 *)(a1 + 170) == *(s32 *)s) {
-        r = func_L01_00456250(a1);
-        x = a2 != 0;
-        y = r == 0;
+    if (*(s16 *)(moby + 170) == *(s32 *)spawner) {
+        was_marked = func_L01_00456250(moby);
+        x = on != 0;
+        y = was_marked == 0;
         x ^= y;
         if (!x) {
-            if (r != 0) {
-                *(s32 *)(s + 76) -= 1;
+            if (was_marked != 0) {
+                *(s32 *)(spawner + 76) -= 1;
             } else {
-                *(s32 *)(s + 76) += 1;
+                *(s32 *)(spawner + 76) += 1;
             }
-            func_L01_00456230(a1, a2);
+            func_L01_00456230(moby, on);
         }
     }
 }
@@ -123,20 +130,23 @@ void func_L01_003B6250(u8 *a0, u8 *a1, s32 a2) {
 extern u8 *D_L01_001E001C_003B62E0[];
 extern void func_L01_0043B840(s32, u8 *);
 
-void func_L01_003B62E0(u8 *a0, u8 *a1) {
-    u8 *vars = *(u8 **)(a0 + 104);
-    s16 h;
+/* Takes a moby that left without being killed out of the spawner's accounting: removes it from
+   its group and either counts it as killed (+0x84 set) or reduces the spawned count. The carrier
+   is ignored. */
+void func_L01_003B62E0(u8 *self, u8 *moby) {
+    u8 *spawner = *(u8 **)(self + 104);
+    s16 class_id;
 
-    if (a1 != D_L01_001E001C_003B62E0[0] + (*(s32 *)(vars + 0x6C) << 8)) {
-        if (a1[0x21] != 0xFF) {
-            func_L01_0043B840(a1[0x21], a1);
+    if (moby != D_L01_001E001C_003B62E0[0] + (*(s32 *)(spawner + 0x6C) << 8)) {
+        if (moby[0x21] != 0xFF) {
+            func_L01_0043B840(moby[0x21], moby);
         }
-        h = *(s16 *)(a1 + 0xAA);
-        if (h == *(s32 *)vars) {
-            if (*(s32 *)(vars + 0x84) != 0) {
-                *(s32 *)(vars + 0xC4) += 1;
+        class_id = *(s16 *)(moby + 0xAA);
+        if (class_id == *(s32 *)spawner) {
+            if (*(s32 *)(spawner + 0x84) != 0) {
+                *(s32 *)(spawner + 0xC4) += 1;
             } else {
-                *(s32 *)(vars + 0xC0) -= 1;
+                *(s32 *)(spawner + 0xC0) -= 1;
             }
         }
     }
@@ -149,44 +159,48 @@ extern void func_L01_003B6250(u8 *, u8 *, s32);
 extern Fn_003B52B0 *func_L01_00326D78(s32);
 extern u8 *D_L01_001E001C_003B6370[];
 
-void func_L01_003B6370(u8 *a0, u8 *a1) {
-    u8 *s = *(u8 **)(a0 + 104);
-    s32 idx = *(s32 *)(s + 0x6C);
-    Fn_003B52B0 *t;
-    if (idx != -1 && a1 == D_L01_001E001C_003B6370[0] + (idx << 8)) {
+/* Despawns a moby belonging to the spawner: removes it from its group and fixes the counts and
+   marks, then calls entry 3 of its class interface. The carrier is left alone. */
+void func_L01_003B6370(u8 *self, u8 *moby) {
+    u8 *spawner = *(u8 **)(self + 104);
+    s32 carrier_index = *(s32 *)(spawner + 0x6C);
+    Fn_003B52B0 *iface;
+    if (carrier_index != -1 && moby == D_L01_001E001C_003B6370[0] + (carrier_index << 8)) {
         return;
     }
-    if (a1[0x21] != 0xFF) {
-        func_L01_0043B840(a1[0x21], a1);
+    if (moby[0x21] != 0xFF) {
+        func_L01_0043B840(moby[0x21], moby);
     }
-    if (*(s16 *)(a1 + 0xAA) == *(s32 *)s) {
-        func_L01_003B6250(a0, a1, 0);
-        if (*(s32 *)(s + 0x6C) != -1 && *(s32 *)(s + 0x84) != 0) {
-            *(s32 *)(s + 0xC4) += 1;
+    if (*(s16 *)(moby + 0xAA) == *(s32 *)spawner) {
+        func_L01_003B6250(self, moby, 0);
+        if (*(s32 *)(spawner + 0x6C) != -1 && *(s32 *)(spawner + 0x84) != 0) {
+            *(s32 *)(spawner + 0xC4) += 1;
         } else {
-            *(s32 *)(s + 0xC0) -= 1;
+            *(s32 *)(spawner + 0xC0) -= 1;
         }
-        if (a1 == *(u8 **)(s + 0x11C)) {
-            *(s32 *)(s + 0x11C) = 0;
+        if (moby == *(u8 **)(spawner + 0x11C)) {
+            *(s32 *)(spawner + 0x11C) = 0;
         }
     }
-    t = func_L01_00326D78(*(s16 *)(a1 + 0xAA));
-    ((void (*)(u8 *))t[3])(a1);
+    iface = func_L01_00326D78(*(s16 *)(moby + 0xAA));
+    ((void (*)(u8 *))iface[3])(moby);
 }
 /* localdecomp:end func_L01_003B6370 */
 
 /* localdecomp:start func_L01_003B6458 */
 extern Fn_003B52B0 *func_L01_00326D98(void);
 
-void func_L01_003B6458(u8 *a0) {
-    s32 idx = *(s32 *)(*(u8 **)(a0 + 0x68) + 0x6C);
-    u8 *p;
-    Fn_003B52B0 *r;
-    if (idx != -1) {
-        p = D_L01_001E001C + (idx << 8);
-        r = func_L01_00326D98();
-        if (((s32 (*)(u8 *))r[2])(p) == 0) {
-            ((void (*)(u8 *))r[3])(p);
+/* If the spawner has a carrier and entry 2 of the carrier's interface returns 0, calls entry 3
+   on it (probably sending it away). */
+void func_L01_003B6458(u8 *self) {
+    s32 carrier_index = *(s32 *)(*(u8 **)(self + 0x68) + 0x6C);
+    u8 *carrier;
+    Fn_003B52B0 *iface;
+    if (carrier_index != -1) {
+        carrier = D_L01_001E001C + (carrier_index << 8);
+        iface = func_L01_00326D98();
+        if (((s32 (*)(u8 *))iface[2])(carrier) == 0) {
+            ((void (*)(u8 *))iface[3])(carrier);
         }
     }
 }
@@ -195,15 +209,17 @@ void func_L01_003B6458(u8 *a0) {
 /* localdecomp:start func_L01_003B64C0 */
 
 
-s32 func_L01_003B64C0(S_3B4CC0 *a0) {
-    s32 r = a0->p68->w10 * 0;
-    S_3B4CC0b *p = a0->p68;
-    r = p->w10;
-    if (p->w30 > 0) {
-        r += p->w30;
-    } else if (p->w30 < 0) {
-        r += p->w1C * 2;
+/* Returns the number of enemies the spawner stands for: the initial count plus the
+   reinforcements, or plus two waves when it is endless. */
+s32 func_L01_003B64C0(S_3B4CC0 *self) {
+    s32 total = self->p68->w10 * 0;
+    S_3B4CC0b *spawner = self->p68;
+    total = spawner->w10;
+    if (spawner->w30 > 0) {
+        total += spawner->w30;
+    } else if (spawner->w30 < 0) {
+        total += spawner->w1C * 2;
     }
-    return r;
+    return total;
 }
 /* localdecomp:end func_L01_003B64C0 */

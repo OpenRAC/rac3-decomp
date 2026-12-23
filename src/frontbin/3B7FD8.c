@@ -49,88 +49,90 @@ extern void func_11B2E8();
 extern s32 func_00381FF0(s32);
 extern void func_0038E150(s32);
 
+/* Draws the card dialog that matches the card state (D_001D4CE8): a message with up to two
+   button labels. States without a message draw nothing. */
 void func_003B7FD8(void) {
-    char *text;
-    s32 left = 0, right = 0, show = 1;
+    char *message;
+    s32 left_label = 0, right_label = 0, has_dialog = 1;
     T_3B2AF8 copy, box;
     
     s32 a, b;
     func_0038E150(0);
-    text = (char *)D_001D8B48;
+    message = (char *)D_001D8B48;
     switch (D_001D4CE8_003B7FD8) {
     case 8:
-        left = func_00381FF0(0x8e3); right = func_00381FF0(0x8df);
-        text = func_00381FF0(0x1a3); break;
+        left_label = func_00381FF0(0x8e3); right_label = func_00381FF0(0x8df);
+        message = func_00381FF0(0x1a3); break;
     case 14:
         if (!D_001D9FA0_003B7FD8) break;
         goto msg196;
     case 15:
-        left = func_00381FF0(0x8e3); right = func_00381FF0(0x8df);
-        text = (char *)func_00382088(0x1a0); break;
+        left_label = func_00381FF0(0x8e3); right_label = func_00381FF0(0x8df);
+        message = (char *)func_00382088(0x1a0); break;
     case 33:
-        left = func_00381FF0(0x8e3); right = func_00381FF0(0x8df);
-        text = (char *)func_00382088(0x1a9); break;
-    case 12: case 13: case 31: case 32: text = (char *)func_00382088(0x1af); break;
-    case 9: case 10: text = (char *)func_00382088(0x1ad); break;
-    case 16: case 17: text = (char *)func_00382088(0x1ae); break;
-    case 25: case 29: text = (char *)func_00382088(0x1ab); break;
-    case 23: case 30: text = (char *)func_00382088(0x1ac); break;
-    case 19: text = (char *)func_00382088(0x1b0); left=func_00381FF0(0x8de); break;
-    case 20: text = (char *)func_00382088(0x1b2); left=func_00381FF0(0x8de); break;
-    case 3: text = (char *)func_00382088(0x194); break;
+        left_label = func_00381FF0(0x8e3); right_label = func_00381FF0(0x8df);
+        message = (char *)func_00382088(0x1a9); break;
+    case 12: case 13: case 31: case 32: message = (char *)func_00382088(0x1af); break;
+    case 9: case 10: message = (char *)func_00382088(0x1ad); break;
+    case 16: case 17: message = (char *)func_00382088(0x1ae); break;
+    case 25: case 29: message = (char *)func_00382088(0x1ab); break;
+    case 23: case 30: message = (char *)func_00382088(0x1ac); break;
+    case 19: message = (char *)func_00382088(0x1b0); left_label=func_00381FF0(0x8de); break;
+    case 20: message = (char *)func_00382088(0x1b2); left_label=func_00381FF0(0x8de); break;
+    case 3: message = (char *)func_00382088(0x194); break;
     case 21: {
         if (D_001D9FA0_003B7FD8) goto msg196;
         if (D_001D5BDC_003B7FD8) {
             char *dst=D_00280AF0, *fmt=D_001D8B50;
             func_11B2E8(dst,fmt,func_00381FF0(0x199),1,1,func_00381FF0(0x19a));
-            text=dst;
-            left=func_00381FF0(0x8e2); right=func_00381FF0(0x8df);
+            message=dst;
+            left_label=func_00381FF0(0x8e2); right_label=func_00381FF0(0x8df);
         } else {
             char *dst=D_00280AF0, *fmt=D_001D8B50;
             func_11B2E8(dst,fmt,func_00382088(0x199),1,1,func_00382088(0x19a));
-            text=dst;
-            left=func_00381FF0(0x8e2);
+            message=dst;
+            left_label=func_00381FF0(0x8e2);
         }
         break;
     }
     case 24:
-        if (D_001D5BDC_003B7FD8) text=(char *)func_00382088(0x1b2);
-        else text=(char *)func_00382088(0x1b3);
-        left=func_00381FF0(0x8de); break;
-    case 22: text=(char *)func_00382088(0x1b1); left=func_00381FF0(0x8de); break;
+        if (D_001D5BDC_003B7FD8) message=(char *)func_00382088(0x1b2);
+        else message=(char *)func_00382088(0x1b3);
+        left_label=func_00381FF0(0x8de); break;
+    case 22: message=(char *)func_00382088(0x1b1); left_label=func_00381FF0(0x8de); break;
     case 27: {
         char *dst, *fmt;
-        left=func_00381FF0(0x8e2); right=func_00381FF0(0x8df);
+        left_label=func_00381FF0(0x8e2); right_label=func_00381FF0(0x8df);
         dst=D_00280AF0; fmt=D_001D8B50;
         func_11B2E8(dst,fmt,func_00382088(0x1a2),1,1,func_00382088(0x19a));
-            text=dst; break;
+            message=dst; break;
     }
     case 26:
-        left=func_00381FF0(0x8e2); right=func_00381FF0(0x8df);
-        text=(char *)func_00382088(0x1a5); break;
+        left_label=func_00381FF0(0x8e2); right_label=func_00381FF0(0x8df);
+        message=(char *)func_00382088(0x1a5); break;
     case 4: case 5: case 6:
         if (D_001D5BDC_003B7FD8 && !D_001D9FA0_003B7FD8) {
-            left=func_00381FF0(0x8e2); right=func_00381FF0(0x8df);
-            text=(char *)func_00382088(0x19c);
+            left_label=func_00381FF0(0x8e2); right_label=func_00381FF0(0x8df);
+            message=(char *)func_00382088(0x19c);
         } else if (D_001D5BDD) {
-            left=func_00381FF0(0x8e3); text=(char *)func_00382088(0x19c);
+            left_label=func_00381FF0(0x8e3); message=(char *)func_00382088(0x19c);
         } else {
-            if (D_001D9FA0_003B7FD8) text=(char *)func_00382088(0x196);
-            else text=(char *)func_00382088(0x19e);
-            left=func_00381FF0(0x197);
+            if (D_001D9FA0_003B7FD8) message=(char *)func_00382088(0x196);
+            else message=(char *)func_00382088(0x19e);
+            left_label=func_00381FF0(0x197);
         }
         break;
     case 7:
-    msg196: text=(char *)func_00382088(0x196); left=func_00381FF0(0x197); break;
-    default: show=0; break;
+    msg196: message=(char *)func_00382088(0x196); left_label=func_00381FF0(0x197); break;
+    default: has_dialog=0; break;
     }
-    if (show) {
+    if (has_dialog) {
         func_0011A264(&box,0,0x1c);
         box.f2=D_001D4BC4; box.f4=0x60; box.f6=0x1a0; box.f8=0x100;
         box.fA=0x68; box.f10=0x10; box.f12=1;
         copy=box;
         func_0038E150(1);
-        func_003AF408(&copy,0x8066ccff,(void *)text,1,1,-1,0,(void *)left,(void *)right,0);
+        func_003AF408(&copy,0x8066ccff,(void *)message,1,1,-1,0,(void *)left_label,(void *)right_label,0);
     }
 }
 /* localdecomp:end func_003B7FD8 */
@@ -161,6 +163,9 @@ extern void func_003A8F50(void);
 extern void func_003B6510();
 extern s32 D_00142438[];
 
+/* Handles the buttons of the card dialog. Depending on the card state (D_001D4CE8) a press
+   answers the prompt, starts a card operation, leaves the screen or moves it to another screen
+   state (D_001D8A40). Triangle (0x10) and Cross (0x40) also play menu sound 4. */
 void func_003B8430(void) {
     s32 t1, t2, t3, t4, t5, t6;
 

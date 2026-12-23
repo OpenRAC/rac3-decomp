@@ -86,52 +86,55 @@ extern s32 func_003D3CB0(void *, void *, s32, void *, s32);
 extern s32 func_L01_003FB640(void *, s32, void *, f32);
 extern void func_L01_003F5AC0(s32, s32);
 
-void func_L18_00351068(Obj_00351068 *self) {
-    u8 *vars = self->vars;
-    H_00351068 *h;
-    QF_00351068 v;
-    QF_00351068 *q;
+/* Takes the hero off the vehicle: finds a spot beside it, pushes it out of any collision, moves
+   the hero there and turns the vehicle's collision back on. Two levels use fixed positions
+   instead. */
+void func_L18_00351068(Obj_00351068 *vehicle) {
+    u8 *pvars = vehicle->vars;
+    H_00351068 *hooks;
+    QF_00351068 exit_pos;
+    QF_00351068 *hero_pos;
 
-    vars[0x382] = 1;
+    pvars[0x382] = 1;
     D_001A4BE0_00351068.b25E5 = 0;
     if (D_001A4BE0_00351068.x25C4 == 0x31) {
         func_L01_005003D0(0, 1);
     }
     D_001A4BE0_00351068.h19E4 = -1;
-    v.q = D_L18_001E2A60;
+    exit_pos.q = D_L18_001E2A60;
     D_001A4BE0_00351068.f108 = 0.20000002f;
-    v.f[2] = 0.0f;
+    exit_pos.f[2] = 0.0f;
     D_001A4BE0_00351068.w19E0 = 0;
-    func_0038CF68(&v, &v, 2.5f);
-    v.f[2] = 0.7f;
-    vec_add_ab(&v, &self->pos, &v);
-    self->w98 = 0;
-    h = func_L01_0043B568(0x1E6F, 0, 0xC);
-    if (h != 0) {
-        h->f4();
+    func_0038CF68(&exit_pos, &exit_pos, 2.5f);
+    exit_pos.f[2] = 0.7f;
+    vec_add_ab(&exit_pos, &vehicle->pos, &exit_pos);
+    vehicle->w98 = 0;
+    hooks = func_L01_0043B568(0x1E6F, 0, 0xC);
+    if (hooks != 0) {
+        hooks->f4();
     }
-    if (func_003D3CB0(&D_001A4BE0_00351068.q80, &v, 2, D_001A4BE0_00351068.x25C0, 0) != 0) {
-        v.q = D_L18_001EAAA0;
-        if (func_L01_003FB640(&v, 2, D_001A4BE0_00351068.x25C0, 0.4f) != 0) {
-            v.q = D_L18_001EAAA0;
+    if (func_003D3CB0(&D_001A4BE0_00351068.q80, &exit_pos, 2, D_001A4BE0_00351068.x25C0, 0) != 0) {
+        exit_pos.q = D_L18_001EAAA0;
+        if (func_L01_003FB640(&exit_pos, 2, D_001A4BE0_00351068.x25C0, 0.4f) != 0) {
+            exit_pos.q = D_L18_001EAAA0;
         }
     }
-    q = &D_001A4BE0_00351068.q80;
-    q->q = v.q;
+    hero_pos = &D_001A4BE0_00351068.q80;
+    hero_pos->q = exit_pos.q;
     if (D_001D545C == 0xB || D_001D545C == 0x44C) {
         D_001A4BE0_00351068.q80.f[0] = 524.33f;
         D_001A4BE0_00351068.q80.f[1] = 151.41f;
         D_001A4BE0_00351068.q80.f[2] = 825.34f;
-        self->pos.f[0] = 522.42f;
-        self->pos.f[1] = 151.61f;
-        self->pos.f[2] = 828.06f;
-        *(Quad_00351068 *)(vars + 0x420) = self->pos.q;
+        vehicle->pos.f[0] = 522.42f;
+        vehicle->pos.f[1] = 151.61f;
+        vehicle->pos.f[2] = 828.06f;
+        *(Quad_00351068 *)(pvars + 0x420) = vehicle->pos.q;
         func_L01_003F5AC0(0, 1);
     }
-    self->w98 = *(s32 *)(self->def + 0x10);
+    vehicle->w98 = *(s32 *)(vehicle->def + 0x10);
     D_001A4BE0_00351068.x25C0->w9C = 0;
-    if (h != 0) {
-        h->f8();
+    if (hooks != 0) {
+        hooks->f8();
     }
 }
 /* localdecomp:end func_L18_00351068 */
@@ -172,49 +175,51 @@ extern s32 func_003D3CB0(void *, void *, s32, void *, s32);
 extern s32 func_L01_003FB640(void *, s32, void *, f32);
 extern void func_L01_003F5AC0(s32, s32);
 
-void func_L18_00351298(O_00351298 *self) {
-    u8 *vars;
-    V4_00351298 t;
-    void (**prof)(void);
+/* Takes the hero off the vehicle, like the function above but with other fixed positions for the
+   special levels. */
+void func_L18_00351298(O_00351298 *vehicle) {
+    u8 *pvars;
+    V4_00351298 exit_pos;
+    void (**hooks)(void);
 
-    vars = self->vars;
-    vars[0x382] = 1;
+    pvars = vehicle->vars;
+    pvars[0x382] = 1;
     D_001A4BE0_00351298.b25E5 = 0;
     ((s32 (*)(s32, s32))func_L01_005003D0)(0, 1);
-    t = *(V4_00351298 *)&D_L18_001E2A60;
+    exit_pos = *(V4_00351298 *)&D_L18_001E2A60;
     D_001A4BE0_00351298.h19E4 = -1;
     D_001A4BE0_00351298.f108 = 0.20000002f;
-    t.z = 0.0f;
+    exit_pos.z = 0.0f;
     D_001A4BE0_00351298.w19E0 = 0;
-    func_0038CF68(&t, &t, 2.5f);
-    t.z = 0.7f;
-    vec_add_ab(&t, &self->pos, &t);
-    self->w98 = 0;
-    prof = (void (**)(void))func_L01_0043B568(0x1E6F, 0, 0xC);
-    if (prof != 0) {
-        prof[1]();
+    func_0038CF68(&exit_pos, &exit_pos, 2.5f);
+    exit_pos.z = 0.7f;
+    vec_add_ab(&exit_pos, &vehicle->pos, &exit_pos);
+    vehicle->w98 = 0;
+    hooks = (void (**)(void))func_L01_0043B568(0x1E6F, 0, 0xC);
+    if (hooks != 0) {
+        hooks[1]();
     }
-    if (func_003D3CB0(&D_001A4BE0_00351298.q80, &t, 2, D_001A4BE0_00351298.x25C0, 0) != 0) {
-        t = *(V4_00351298 *)&D_L18_001EAAA0;
-        if (func_L01_003FB640(&t, 2, (u8 *)D_001A4BE0_00351298.x25C0, 0.4f) != 0) {
-            t = *(V4_00351298 *)&D_L18_001EAAA0;
+    if (func_003D3CB0(&D_001A4BE0_00351298.q80, &exit_pos, 2, D_001A4BE0_00351298.x25C0, 0) != 0) {
+        exit_pos = *(V4_00351298 *)&D_L18_001EAAA0;
+        if (func_L01_003FB640(&exit_pos, 2, (u8 *)D_001A4BE0_00351298.x25C0, 0.4f) != 0) {
+            exit_pos = *(V4_00351298 *)&D_L18_001EAAA0;
         }
     }
-    { V4_00351298 *q = &D_001A4BE0_00351298.q80; *q = t; }
+    { V4_00351298 *q = &D_001A4BE0_00351298.q80; *q = exit_pos; }
     if (D_001D545C == 0xB || D_001D545C == 0x44C) {
         D_001A4BE0_00351298.q80.x = 152.18f;
         D_001A4BE0_00351298.q80.y = 395.98f;
         D_001A4BE0_00351298.q80.z = 227.5f;
-        self->pos.x = 149.16f;
-        self->pos.y = 394.52f;
-        self->pos.z = 220.35f;
-        *(V4_00351298 *)(vars + 0x420) = self->pos;
+        vehicle->pos.x = 149.16f;
+        vehicle->pos.y = 394.52f;
+        vehicle->pos.z = 220.35f;
+        *(V4_00351298 *)(pvars + 0x420) = vehicle->pos;
         func_L01_003F5AC0(0, 1);
     }
-    self->w98 = *(s32 *)(self->def + 0x10);
+    vehicle->w98 = *(s32 *)(vehicle->def + 0x10);
     D_001A4BE0_00351298.x25C0->w9C = 0;
-    if (prof != 0) {
-        prof[2]();
+    if (hooks != 0) {
+        hooks[2]();
     }
 }
 /* localdecomp:end func_L18_00351298 */

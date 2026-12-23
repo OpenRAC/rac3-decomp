@@ -28,7 +28,7 @@ extern void func_0039C028(void);
 extern u16 D_001D6308;
 extern s32 D_001D4CEC[];
 
-typedef struct { u8 p0[8]; s32 f8; u8 p1[4]; s32 f10; u8 p2[0x15C-0x14]; s32 f15C; u8 p3[4]; s32 f164; u8 p4[4]; s32 f16C; u8 p5[0x17C-0x170]; s32 f17C; } S_396CE8;
+typedef struct { u8 p0[8]; s32 card_status; u8 p1[4]; s32 f10; u8 p2[0x15C-0x14]; s32 manager_state; u8 p3[4]; s32 job; u8 p4[4]; s32 error; u8 p5[0x17C-0x170]; s32 f17C; } S_396CE8;
 extern S_396CE8 D_142430_0039BAD8[];
 extern s32 D_001D4CE8_0039BAD8;
 extern s32 D_001D4CEC_0039BAD8;
@@ -36,12 +36,14 @@ extern s32 D_001D4CEC_0039BAD8;
 /* localdecomp:start func_0039BAD8 */
 extern s32 D_001D4CE8_0039BAD8_lui;
 __asm__(".extern D_001D4CE8_0039BAD8_lui, 16");
+/* Save screen state 28: when the card is free, shows the warning (state 3) on a card problem,
+   otherwise returns to state 1. */
 void func_0039BAD8(void) {
-    S_396CE8 *p = D_142430_0039BAD8;
-    if (p->f15C != 2) return;
-    if (p->f164 >= 0) return;
-    if (p->f16C != 0 || (p->f8 == 2 && p->f10 != 0)) {
-        p->f17C = 0;
+    S_396CE8 *card = D_142430_0039BAD8;
+    if (card->manager_state != 2) return;
+    if (card->job >= 0) return;
+    if (card->error != 0 || (card->card_status == 2 && card->f10 != 0)) {
+        card->f17C = 0;
         D_001D4CE8_0039BAD8_lui = 3;
         D_001D4CEC_0039BAD8 = (D_001D4CEC_0039BAD8 & 0x40) | 1;
     } else {
@@ -59,6 +61,8 @@ extern union { s32 i; S_396D70 b; } D_001D4CEC_0039BB60;
 /* func_0039BB60: sized small-data scalars through $gp, the two stores through lui/%lo (alias with size hint). */
 __asm__(".extern D_001D4CE8_0039BB60, 16");
 __asm__(".extern D_001D4CEC_0039BB60, 16");
+/* Save screen state 26, warning about an unformatted card: either answer (flags 0x2020) goes
+   back to the unformatted state. */
 void func_0039BB60(void) {
     if (D_00142438[0] != 2) { D_001D4CE8_g = 4; return; }
     if (D_001D4CEC_g & 0x2020) {
@@ -87,6 +91,8 @@ __asm__(".extern D_001D4CE8_0039BBB8, 16");
 __asm__(".extern D_001D4CEC_0039BBB8, 16");
 extern s32 D_001D4CE8_g;
 extern s32 D_001D4CEC_g;
+/* Save screen state 27, warning about a card without a save: either answer (flags 0x2020) goes
+   back to the no-save state. */
 void func_0039BBB8(void) {
     if (D_00142430_0039BBB8.x8 != 2) { D_001D4CE8_g = 4; return; }
     if (D_001D4CEC_g & 0x2020) {
@@ -104,22 +110,24 @@ extern s32 D_001D4CE8_0039BC10;
 extern void func_0039C028(void);
 __asm__(".extern D_001D4CEC_0039BC10, 16");
 __asm__(".extern D_001D4CE8_0039BC10, 16");
+/* Save screen state 33, asks before overwriting a slot: 'no' (flag 0x20) returns to the has-save
+   state, 'yes' (flag 0x2000) starts the save. */
 void func_0039BC10(void) {
-    s32 v;
+    s32 next_state;
     if (D_00142438_0039BC10[0] != 2) {
-        v = 4;
+        next_state = 4;
     } else {
-        u32 f = D_001D4CEC_0039BC10;
-        if (f & 0x20) {
+        u32 flags = D_001D4CEC_0039BC10;
+        if (flags & 0x20) {
             func_0039C028();
-            v = 0x12;
-        } else if (f & 0x2000) {
-            v = 0x1D;
+            next_state = 0x12;
+        } else if (flags & 0x2000) {
+            next_state = 0x1D;
         } else {
             return;
         }
     }
-    D_001D4CE8_0039BC10 = v;
+    D_001D4CE8_0039BC10 = next_state;
 }
 /* localdecomp:end func_0039BC10 */
 
@@ -156,19 +164,21 @@ __asm__(".extern D_001D4CEC_0039BC70, 16");
 __asm__(".extern D_001D9FA8, 16");
 extern s32 func_0039BE48();
 extern void func_0039C028(void);
-s32 func_0039BC70(s32 a, s32 b) {
-    s32 r = func_0039BE48(a);
-    if (r) {
-        S_396E80 *p = D_00142430_0039BC70;
-        s32 f = D_001D4CEC_g;
-        f |= 0x10;
-        f &= -5;
-        f &= -3;
-        f &= -0x41;
-        D_001D4CEC_0039BC70 = f;
-        D_001D6304_0039BC70 = b;
-        p->f148 = 0;
-        p->f10 = 0;
+/* Selects the save slot and, if it is valid, flags a new request (0x10), clears the other
+   requests and callbacks and keeps callback as the after-create one. Returns 0 for a bad slot. */
+s32 func_0039BC70(s32 slot, s32 callback) {
+    s32 ok = func_0039BE48(slot);
+    if (ok) {
+        S_396E80 *card = D_00142430_0039BC70;
+        s32 flags = D_001D4CEC_g;
+        flags |= 0x10;
+        flags &= -5;
+        flags &= -3;
+        flags &= -0x41;
+        D_001D4CEC_0039BC70 = flags;
+        D_001D6304_0039BC70 = callback;
+        card->f148 = 0;
+        card->f10 = 0;
         D_001D62F4 = 0;
         D_001D62F8_0039BC70 = 0;
         D_001D62FC_0039BC70 = 0;
@@ -177,7 +187,7 @@ s32 func_0039BC70(s32 a, s32 b) {
         D_001D9FA0 = 0;
         func_0039C028();
     }
-    return r;
+    return ok;
 }
 /* localdecomp:end func_0039BC70 */
 
@@ -204,27 +214,29 @@ __asm__(".extern D_001D9FA0, 1");
 __asm__(".extern D_001D4CEC_0039BD08, 16");
 extern u8 D_001D9FA8_0039BEA8;
 __asm__(".extern D_001D9FA8_0039BEA8, 16");
-void func_0039BD08(s32 arg0, s32 arg1, s32 arg2) {
-    S_a *p = D_00142430_0039BD08;
-    s32 v;
-    D_001D62F4 = arg0;
-    D_001D62F8_0039BD08 = arg2;
-    D_001D6308_0039BD08 = arg1;
-    p->x148 = 0;
+/* Requests a save to a slot: stores the two save callbacks, sets the save flag (2) and clears
+   the load, message and overwrite flags. */
+void func_0039BD08(s32 on_start, s32 slot, s32 on_done) {
+    S_a *card = D_00142430_0039BD08;
+    s32 flags;
+    D_001D62F4 = on_start;
+    D_001D62F8_0039BD08 = on_done;
+    D_001D6308_0039BD08 = slot;
+    card->x148 = 0;
     D_001D62FC_0039BD08 = 0;
     D_001D6300_0039BD08 = 0;
     D_001D6304_0039BD08 = 0;
     D_001D9FA8_0039BEA8 = 0;
     D_001D9FA0 = 0;
     func_0039C028();
-    v = D_001D4CEC_0039BD08;
-    v &= ~4;
-    p->x10 = 0;
-    v |= 2;
-    v &= ~0x40;
-    v &= ~0x10;
-    v &= ~0x4000;
-    D_001D4CEC_0039BD08 = v;
+    flags = D_001D4CEC_0039BD08;
+    flags &= ~4;
+    card->x10 = 0;
+    flags |= 2;
+    flags &= ~0x40;
+    flags &= ~0x10;
+    flags &= ~0x4000;
+    D_001D4CEC_0039BD08 = flags;
 }
 /* localdecomp:end func_0039BD08 */
 
@@ -245,11 +257,13 @@ __asm__(".extern D_001D4CEC_0039BD90_lui, 16");
 extern void func_0039BD08();
 extern s32 D_001D4CEC_0039BD90;
 __asm__(".extern D_001D4CEC_0039BD90, 16");
-void func_0039BD90(void *a, s32 b, void *c) {
-    s32 t;
-    func_0039BD08(a, b, c);
-    t = D_001D4CEC_0039BD90_lui;
-    D_001D4CEC_0039BD90 = t | 0x4000;
+/* Requests a save like func_0039BD08, and sets flag 0x4000 so a used slot is overwritten without
+   asking. */
+void func_0039BD90(void *on_start, s32 slot, void *on_done) {
+    s32 flags;
+    func_0039BD08(on_start, slot, on_done);
+    flags = D_001D4CEC_0039BD90_lui;
+    D_001D4CEC_0039BD90 = flags | 0x4000;
 }
 /* localdecomp:end func_0039BD90 */
 
@@ -271,36 +285,40 @@ __asm__(".extern D_001D9FA8_g_0039BDC0, 4");
 __asm__(".extern D_001D9FA0_0039BDC0, 16");
 __asm__(".extern D_001D4CEC_r_0039BDC0, 16");
 __asm__(".extern D_001D4CEC_w_0039BDC0, 16");
-void func_0039BDC0(s32 a, s32 b, s32 c) {
-    S_396FD0 *p = D_00142430_0039BDC0;
-    s32 v;
-    D_001D62FC_0039BDC0 = a;
-    D_001D6300_0039BDC0 = c;
-    p->f148 = 0;
-    p->f10 = 0;
-    D_001D6308_0039BDC0 = b;
+/* Requests a load from a slot: stores the two load callbacks, sets the load flag (4) and clears
+   the save, message and overwrite flags. */
+void func_0039BDC0(s32 on_start, s32 slot, s32 on_done) {
+    S_396FD0 *card = D_00142430_0039BDC0;
+    s32 flags;
+    D_001D62FC_0039BDC0 = on_start;
+    D_001D6300_0039BDC0 = on_done;
+    card->f148 = 0;
+    card->f10 = 0;
+    D_001D6308_0039BDC0 = slot;
     D_001D62F4 = 0;
     D_001D62F8_0039BDC0 = 0;
     D_001D6304_0039BDC0 = 0;
     D_001D9FA8_g_0039BDC0 = 0;
     func_0039C028();
     D_001D9FA0_0039BDC0 = 1;
-    v = D_001D4CEC_r_0039BDC0;
-    v |= 4;
-    v &= ~2;
-    v &= ~0x40;
-    v &= ~0x10;
-    v &= ~0x4000;
-    D_001D4CEC_w_0039BDC0 = v;
+    flags = D_001D4CEC_r_0039BDC0;
+    flags |= 4;
+    flags &= ~2;
+    flags &= ~0x40;
+    flags &= ~0x10;
+    flags &= ~0x4000;
+    D_001D4CEC_w_0039BDC0 = flags;
 }
 /* localdecomp:end func_0039BDC0 */
 
 /* localdecomp:start func_0039BE48 */
 extern s32 D_001D4CEC_g;
 extern s32 D_001D62F0;
-s32 func_0039BE48(u32 a) {
-    if (a >= 4) return 0;
-    D_001D62F0 = a;
+/* Records a chosen save slot (0 to 3) and sets flag 0x1000. Returns 1, or 0 when the slot is out
+   of range. */
+s32 func_0039BE48(u32 slot) {
+    if (slot >= 4) return 0;
+    D_001D62F0 = slot;
     D_001D4CEC_g |= 0x1000;
     return 1;
 }
@@ -320,10 +338,11 @@ extern s32 D_001D4CEC_0039BE70_lui;
 __asm__(".extern D_001D4CEC_0039BE70_lui, 16");
 extern s32 D_001D4CEC_0039BE70;
 extern s32 D_00142578[];
+/* Flags a re-check of the card (0x800) and clears the card word at +0x148. */
 void func_0039BE70(void) {
-    s32 t = D_001D4CEC_0039BE70_lui;
+    s32 flags = D_001D4CEC_0039BE70_lui;
     D_00142578[0] = 0;
-    D_001D4CEC_0039BE70 = t | 0x800;
+    D_001D4CEC_0039BE70 = flags | 0x800;
 }
 /* localdecomp:end func_0039BE70 */
 
@@ -335,6 +354,7 @@ void func_0039BE70(void) {
 extern s32 D_001D4CEC_0039BE90_lui;
 __asm__(".extern D_001D4CEC_0039BE90_lui, 16");
 extern s32 D_001D4CEC_0039BE90;
+/* Answers 'yes' to the current save screen prompt (flag 0x2000). */
 void func_0039BE90(void) {
     /* retail reaches the flag through lui/lw for the read and through $gp for
        the write; the read's alias (sized, with an `.extern X, 16` hint) gives the assembler's reused-register
@@ -357,10 +377,11 @@ extern u8 D_001D9FA8_g;
 /* the load is the assembler's `lui` expansion (one register), see func_0039BC70 */
 extern u8 D_001D9FA8_0039BEA8;
 __asm__(".extern D_001D9FA8_0039BEA8, 16");
+/* Returns the card trouble flag and clears it. */
 u8 func_0039BEA8(void) {
-    u8 v = D_001D9FA8_0039BEA8;
+    u8 trouble = D_001D9FA8_0039BEA8;
     D_001D9FA8_g = 0;
-    return v;
+    return trouble;
 }
 /* localdecomp:end func_0039BEA8 */
 
@@ -368,14 +389,15 @@ LINKER_REMNANT("asm/remnants", func_0039BEB8);
 
 /* localdecomp:start func_0039BEC0 */
 extern S_142430 D_00142430;
-void func_0039BEC0(s16 v) {
-    u8 *b = (u8 *)&D_00142430;
-    s32 t = *(s32 *)(b + 0x164);
-    *(s16 *)(b + 0x18) = v;
-    *(s32 *)(b + 0x148) = 0;
-    if (t < 0) {
-        *(s32 *)(b + 0x168) = 0;
-        *(s32 *)(b + 0x164) = 0xD;
+/* Sets the card's selected slot to v and, if the card is free, orders job 0xD. */
+void func_0039BEC0(s16 slot) {
+    u8 *card = (u8 *)&D_00142430;
+    s32 job = *(s32 *)(card + 0x164);
+    *(s16 *)(card + 0x18) = slot;
+    *(s32 *)(card + 0x148) = 0;
+    if (job < 0) {
+        *(s32 *)(card + 0x168) = 0;
+        *(s32 *)(card + 0x164) = 0xD;
     }
 }
 /* localdecomp:end func_0039BEC0 */
@@ -411,19 +433,21 @@ extern void func_12BE28();
 extern void func_13AD58();
 extern void func_0039FA88();
 extern void func_0039E5E0();
-void func_0039BEF0(s32 a, s32 b) {
-    S_00397100 *p = D_00142430_0039BEF0;
+/* Writes the current level's map data and then the whole game state into buffer and orders job
+   0x13 for the chosen slot. level is stored for the slot; -1 means the current level. */
+void func_0039BEF0(s32 buffer, s32 level) {
+    S_00397100 *card = D_00142430_0039BEF0;
     func_12BE28(&D_001D4BE0_0039BEF0b);
     func_13AD58(&D_001D4BE0_0039BEF0c);
     func_0039FA88(D_001A9318_0039BEF0b + (D_001D545C_0039BEF0b << 11));
-    func_0039E5E0(a);
-    p->f174 = a;
-    p->h18 = D_001D6308;
-    p->f148 = 0;
-    if (b == -1) {
-        *(s32 *)((u8 *)p + D_001D6308_0039BD08 * 0x1C + 0x30) = D_001D545C_0039BEF0c;
+    func_0039E5E0(buffer);
+    card->f174 = buffer;
+    card->h18 = D_001D6308;
+    card->f148 = 0;
+    if (level == -1) {
+        *(s32 *)((u8 *)card + D_001D6308_0039BD08 * 0x1C + 0x30) = D_001D545C_0039BEF0c;
     } else {
-        *(s32 *)((u8 *)p + D_001D6308_0039BD08 * 0x1C + 0x30) = b;
+        *(s32 *)((u8 *)card + D_001D6308_0039BD08 * 0x1C + 0x30) = level;
     }
     if (D_00142430_0039BEF0->f164 < 0) {
         D_00142430_0039BEF0->f168 = 0;
@@ -441,6 +465,7 @@ void func_0039BEF0(s32 a, s32 b) {
 extern s32 D_001D4CEC_0039BFD8;
 __asm__(".extern D_001D4CEC_0039BFD8, 16");
 extern s32 D_001D4CEC_g;
+/* Answers 'no' to the current save screen prompt (flag 0x20). */
 void func_0039BFD8(void) {
     D_001D4CEC_g = D_001D4CEC_0039BFD8 | 0x20;
 }
@@ -455,15 +480,16 @@ __asm__(".extern D_001D4CEC_0039BFF0, 16");
 
 typedef union { s32 i; F_4CEC b; } U_4CEC;
 
+/* Drops the pending save, load, format and create requests and the chosen-slot flag. */
 void func_0039BFF0(void) {
-    U_4CEC u;
-    u.i = D_001D4CEC_0039BFF0;
-    u.b.b1 = 0;
-    u.b.b2 = 0;
-    u.b.b12 = 0;
-    u.b.b3 = 0;
-    u.b.b4 = 0;
-    D_001D4CEC_g = u.i;
+    U_4CEC flags;
+    flags.i = D_001D4CEC_0039BFF0;
+    flags.b.b1 = 0;
+    flags.b.b2 = 0;
+    flags.b.b12 = 0;
+    flags.b.b3 = 0;
+    flags.b.b4 = 0;
+    D_001D4CEC_g = flags.i;
 }
 /* localdecomp:end func_0039BFF0 */
 
@@ -478,12 +504,13 @@ __asm__(".extern D_001D4CEC_0039C028, 16");
  * different address forms. The two cleared bits are 5 and 13 (0x20, 0x2000).
  */
 
+/* Clears both prompt answers (flags 0x20 and 0x2000). */
 void func_0039C028(void) {
-    s32 v;
-    v = D_001D4CEC_0039C028;
-    v &= -33;
-    v &= -8193;
-    D_001D4CEC_g = v;
+    s32 flags;
+    flags = D_001D4CEC_0039C028;
+    flags &= -33;
+    flags &= -8193;
+    D_001D4CEC_g = flags;
 }
 /* localdecomp:end func_0039C028 */
 
@@ -500,6 +527,7 @@ extern s32 D_001D4CEC_0039C048;
 __asm__(".extern D_001D4CEC_0039C048, 16");
 extern s32 D_001D4CEC[];
 
+/* Returns 1 while a save screen message is up (flag 0x40). */
 s32 func_0039C048(void) {
     return (D_001D4CEC_0039C048 >> 6) & 1;
 }
@@ -529,6 +557,7 @@ extern s32 D_001D4CEC_g;
 /* localdecomp:start func_0039C060 */
 extern s32 D_001D4CEC_0039C060;
 __asm__(".extern D_001D4CEC_0039C060, 16");
+/* Dismisses the save screen message (clears flag 0x40). */
 void func_0039C060(void) {
     D_001D4CEC_g = D_001D4CEC_0039C060 & ~0x40;
 }
@@ -539,22 +568,25 @@ extern char D_001D5360[];
 extern char D_001D5378[], D_001D5390[], D_001D53A8[], D_001D53C8[], D_001D53E8[];
 extern char D_001D5418[], D_001D5438[];
 extern void func_0011BB58(char *, void *, s32);
-void func_0039C078(u8 *p) {
+/* Builds the memory card file names from the disc's boot line: keeps the executable path and
+   derives a product code from its serial, with the region letter chosen from the serial (E, P or
+   K), then copies it into each name. */
+void func_0039C078(u8 *boot_line) {
     s32 i;
-    u8 c;
+    u8 region;
 
-    func_0011BB58(D_001D5360, p + 8, 0x15);
-    c = p[0x12];
-    if (c == 'E') {
+    func_0011BB58(D_001D5360, boot_line + 8, 0x15);
+    region = boot_line[0x12];
+    if (region == 'E') {
         D_001D5378[2] = 'E';
-    } else if (c == 'P') {
+    } else if (region == 'P') {
         D_001D5378[2] = 'I';
-    } else if (c == 'K') {
+    } else if (region == 'K') {
         D_001D5378[2] = 'K';
     }
-    for (i = 3; i < 7; i++) D_001D5378[i] = p[i + 0xD];
-    for (i = 8; i < 11; i++) D_001D5378[i] = p[i + 0xD];
-    for (i = 11; i < 13; i++) D_001D5378[i] = p[i + 0xE];
+    for (i = 3; i < 7; i++) D_001D5378[i] = boot_line[i + 0xD];
+    for (i = 8; i < 11; i++) D_001D5378[i] = boot_line[i + 0xD];
+    for (i = 11; i < 13; i++) D_001D5378[i] = boot_line[i + 0xE];
     func_0011BB58(D_001D5390, D_001D5378, 0xD);
     func_0011BB58(D_001D53A8, D_001D5378, 0xD);
     func_0011BB58(D_001D53C8, D_001D5378, 0xD);
@@ -573,21 +605,23 @@ extern u8 D_00332618[];
 extern s32 func_0039E6A8();
 extern s32 func_0039E998_0039C220();
 extern void func_0039EED8();
-void func_0039C220(u8 *arg) {
-    s32 a, b, t, i;
-    u8 *q;
-    a = func_0039E6A8(D_00332388);
-    b = func_0039E6A8(D_00332618);
-    t = *(s32 *)arg;
-    if (t == a) {
-        if (*(s32 *)(arg + 4) == b) {
-            arg += 8;
-            q = arg + t;
-            func_0039E998_0039C220(arg, q, 0, D_00332388);
-            arg = q;
-            for (i = 0; i < 0x25; i++) {
-                func_0039E998_0039C220(arg, arg + b, i, D_00332618);
-                arg += b;
+/* Restores a saved game image: when its two section sizes match this build, loads the global
+   section and then 37 per-level blocks, and runs the post-load fix-up. */
+void func_0039C220(u8 *data) {
+    s32 global_size, level_size, stored_size, level;
+    u8 *next;
+    global_size = func_0039E6A8(D_00332388);
+    level_size = func_0039E6A8(D_00332618);
+    stored_size = *(s32 *)data;
+    if (stored_size == global_size) {
+        if (*(s32 *)(data + 4) == level_size) {
+            data += 8;
+            next = data + stored_size;
+            func_0039E998_0039C220(data, next, 0, D_00332388);
+            data = next;
+            for (level = 0; level < 0x25; level++) {
+                func_0039E998_0039C220(data, data + level_size, level, D_00332618);
+                data += level_size;
             }
             func_0039EED8();
         }
@@ -615,17 +649,20 @@ extern s32 func_003A2750();
 extern s32 func_003A26F0();
 extern void func_0038CC88();
 extern void func_0039C220();
+/* Resets the game to a fresh state: reads the default save image from disc and restores it while
+   keeping the 0xBC bytes at D_00143950, then sets the level to 1 and clears the card flags and
+   selections. */
 void func_0039C300(void) {
-    u8 buf[0xBC];
-    u8 *p;
-    u8 *q;
-    func_00392F08(D_160C40_0039C300.f664 << 11, &p);
+    u8 kept[0xBC];
+    u8 *image;
+    u8 *save_data;
+    func_00392F08(D_160C40_0039C300.f664 << 11, &image);
     func_003A2750(1);
-    func_003A26F0(p, D_160C40_0039C300.f660 + D_160C40_0039C300.f64C, D_160C40_0039C300.f664);
-    q = p + *(s32 *)(p + 0x10);
-    func_0038CC88(buf, D_00143950_0039C300, 0xBC);
-    func_0039C220(q);
-    func_0038CC88(D_00143950_0039C300, buf, 0xBC);
+    func_003A26F0(image, D_160C40_0039C300.f660 + D_160C40_0039C300.f64C, D_160C40_0039C300.f664);
+    save_data = image + *(s32 *)(image + 0x10);
+    func_0038CC88(kept, D_00143950_0039C300, 0xBC);
+    func_0039C220(save_data);
+    func_0038CC88(D_00143950_0039C300, kept, 0xBC);
     D_001D545C_0039C300 = 1;
     if (D_142430_0039C300.f17C != 0) D_142430_0039C300.f17C = 0;
     if (D_142430_0039C300.f18 >= 0) D_142430_0039C300.f18 = -1;

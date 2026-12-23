@@ -15,6 +15,8 @@ extern u32 D_00142BA0[];
 extern u8 D_00142693[];
 s32 func_L01_0041A4F0(void);
 
+/* Refreshes the unlocked flag of each entry in a table ended by a zero first word. By mode: one
+   progress bit, any bit of a list, or the byte D_00142693; challenge mode always sets it. */
 void func_L33_0046B9B0(void) {
     s32 i;
     s32 j;

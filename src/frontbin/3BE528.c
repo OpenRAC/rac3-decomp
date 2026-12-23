@@ -17,24 +17,28 @@ extern void (*D_00226A00[])(s32);
 /* localdecomp:start func_003BE528 */
 extern s32 func_003BE588();
 extern void func_003BED78();
-void func_003BE528(u8 *p) {
-    s32 ok = 0;
-    switch (*(s16 *)(p + 0xAA)) {
+/* Gives a scene moby its update function according to its class (0x19E9 or 0x1D98). Those two
+   classes have flag 2 at +0x34 cleared; every other class has it set, which probably hides or
+   disables the moby. */
+void func_003BE528(u8 *moby) {
+    s32 has_update = 0;
+    switch (*(s16 *)(moby + 0xAA)) {
     case 0x19E9:
-        ok = 1;
-        *(void **)(p + 0x64) = func_003BE588;
+        has_update = 1;
+        *(void **)(moby + 0x64) = func_003BE588;
         break;
     case 0x1D98:
-        ok = 1;
-        *(void **)(p + 0x64) = func_003BED78;
+        has_update = 1;
+        *(void **)(moby + 0x64) = func_003BED78;
         break;
     }
-    if (ok) *(u16 *)(p + 0x34) &= ~2;
-    else *(u16 *)(p + 0x34) |= 2;
+    if (has_update) *(u16 *)(moby + 0x34) &= ~2;
+    else *(u16 *)(moby + 0x34) |= 2;
 }
 /* localdecomp:end func_003BE528 */
 
 /* localdecomp:start func_003BE588 */
+/* Update function that does nothing, for scene mobys of class 0x19E9. */
 s32 func_003BE588(void) {
 }
 /* localdecomp:end func_003BE588 */
@@ -55,27 +59,29 @@ typedef struct {
 } S_3B9098;
 extern s32 func_0038CB00(void *);
 extern void func_003CD250(s32);
-void func_003BE590(S_3B9098 *p) {
-    Sub_3B9098 *s;
-    V4_3B9098 v;
-    Q_3B9098 a, b;
-    if (func_0038CB00(p->hA)) {
-        func_003CD250((s32)p);
+/* Updates an exhaust particle: deletes it when its life runs out, otherwise advances alpha,
+   position, vertical speed (by gravity), rotation and size by their per-frame steps. */
+void func_003BE590(S_3B9098 *particle) {
+    Sub_3B9098 *motion;
+    V4_3B9098 velocity;
+    Q_3B9098 position, step;
+    if (func_0038CB00(particle->hA)) {
+        func_003CD250((s32)particle);
         return;
     }
-    s = &p->s20;
-    p->w4 = (p->w4 & 0xFFFFFF) | (((p->w4 >> 24) + s->b14) << 24);
-    v.w = 0;
-    v.x = s->f0;
-    v.y = s->f4;
-    v.z = s->f8;
-    __asm__("lqc2 %0, %1" : "=j"(a) : "m"(p->v10));
-    __asm__("lqc2 %0, %1" : "=j"(b) : "m"(v));
-    __asm__("vadd.xyz %0, %1, %2" : "=j"(a) : "j"(a), "j"(b));
-    __asm__("sqc2 %1, %0" : "=m"(p->v10) : "j"(a));
-    s->f8 -= s->fC;
-    p->b8 += s->b15;
-    p->fC += s->f10;
+    motion = &particle->s20;
+    particle->w4 = (particle->w4 & 0xFFFFFF) | (((particle->w4 >> 24) + motion->b14) << 24);
+    velocity.w = 0;
+    velocity.x = motion->f0;
+    velocity.y = motion->f4;
+    velocity.z = motion->f8;
+    __asm__("lqc2 %0, %1" : "=j"(position) : "m"(particle->v10));
+    __asm__("lqc2 %0, %1" : "=j"(step) : "m"(velocity));
+    __asm__("vadd.xyz %0, %1, %2" : "=j"(position) : "j"(position), "j"(step));
+    __asm__("sqc2 %1, %0" : "=m"(particle->v10) : "j"(position));
+    motion->f8 -= motion->fC;
+    particle->b8 += motion->b15;
+    particle->fC += motion->f10;
 }
 /* localdecomp:end func_003BE590 */
 
@@ -109,34 +115,37 @@ typedef struct {
     Q_3B9160 q10;
     Sub_3B9160 s20;
 } S_3B9160;
-S_3B9160 *func_003BE658(Q_3B9160 *pos, f32 *velocity, s32 duration,
-    s32 color, s32 delta, s32 alpha0, s32 alpha1, f32 scale0, f32 scale1, f32 gravity) {
+/* Spawns an exhaust particle (type 0x61) with a random starting rotation. Over its lifetime in
+   frames, alpha goes from alpha0 to alpha1 and size from scale0 to scale1; gravity is subtracted
+   from the vertical speed each frame. Returns the particle, or null. */
+S_3B9160 *func_003BE658(Q_3B9160 *pos, f32 *velocity, s32 lifetime,
+    s32 color, s32 spin, s32 alpha0, s32 alpha1, f32 scale0, f32 scale1, f32 gravity) {
     extern void func_003BE590(S_3B9098 *);
-    P_3B9160 *p;
-    Q_3B9160 *q;
-    p = func_003CD108(0x61);
-    if (p) {
+    P_3B9160 *particle;
+    Q_3B9160 *motion;
+    particle = func_003CD108(0x61);
+    if (particle) {
         u128_3B9160 position = *(u128_3B9160 *)pos;
-        p->b1 = 0;
-        p->fC = scale0;
-        p->v10 = position;
-        p->x4 = (alpha0 << 24) | color;
-        p->b9 = 0x44;
-        p->b3 = 0x48;
-        p->b8 = func_00382468(255);
-        p->b2 = D_002FCF20[0][0];
-        p->hA = duration;
-        q = &p->q;
-        q->x = velocity[0];
-        q->y = velocity[1];
-        q->z = velocity[2];
-        q->fC = gravity;
-        q->b15 = delta;
-        q->f10 = (scale1 - scale0) / duration;
-        q->b14 = (alpha1 - alpha0) / duration;
-        q->f1C = func_003BE590;
+        particle->b1 = 0;
+        particle->fC = scale0;
+        particle->v10 = position;
+        particle->x4 = (alpha0 << 24) | color;
+        particle->b9 = 0x44;
+        particle->b3 = 0x48;
+        particle->b8 = func_00382468(255);
+        particle->b2 = D_002FCF20[0][0];
+        particle->hA = lifetime;
+        motion = &particle->q;
+        motion->x = velocity[0];
+        motion->y = velocity[1];
+        motion->z = velocity[2];
+        motion->fC = gravity;
+        motion->b15 = spin;
+        motion->f10 = (scale1 - scale0) / lifetime;
+        motion->b14 = (alpha1 - alpha0) / lifetime;
+        motion->f1C = func_003BE590;
     }
-    return (S_3B9160 *)p;
+    return (S_3B9160 *)particle;
 }
 /* localdecomp:end func_003BE658 */
 
@@ -151,80 +160,83 @@ extern s32 func_00382468();
 extern f32 func_003824E0(f32, f32);
 extern S_3B9160 *func_003BE658(Q_3B9160 *, f32 *, s32, s32, s32, s32, s32, f32, f32, f32);
 /* localdecomp:start func_003BE7B0 */
-void func_003BE7B0(u8 *obj, V4_3B92B8 *pos, V4_3B92B8 *tgt, f32 *ang) {
-    V4_3B92B8 m0, m10, m20, m30, m40, m50, m60, m70;
+/* Emits three exhaust particles around a nozzle, a third of a turn apart in phase, moving along
+   the moby's second axis at a tenth of the distance the nozzle moved since the last call. The
+   shared phase at phase_ptr then steps back by a random amount. */
+void func_003BE7B0(u8 *moby, V4_3B92B8 *nozzle_pos, V4_3B92B8 *previous_pos, f32 *phase_ptr) {
+    V4_3B92B8 axis_x, axis_y, axis_z, velocity, movement, m50, m60, spawn_pos;
     Q_3B92B8 x, y;
-    f32 a, a1, a2;
-    f32 l;
-    m0 = *(V4_3B92B8 *)(obj + 0xC0);
-    m10 = *(V4_3B92B8 *)(obj + 0xD0);
-    func_0038CF68((s32)&m0, (s32)&m0, 1.0f);
-    func_0038CF68((s32)&m10, (s32)&m10, 1.0f);
-    func_0038CE90(&m20, &m0, &m10);
-    m30 = m10;
-    __asm__("lqc2 %0, %1" : "=j"(x) : "m"(*tgt));
-    __asm__("lqc2 %0, %1" : "=j"(y) : "m"(*pos));
+    f32 phase0, phase1, phase2;
+    f32 distance_moved;
+    axis_x = *(V4_3B92B8 *)(moby + 0xC0);
+    axis_y = *(V4_3B92B8 *)(moby + 0xD0);
+    func_0038CF68((s32)&axis_x, (s32)&axis_x, 1.0f);
+    func_0038CF68((s32)&axis_y, (s32)&axis_y, 1.0f);
+    func_0038CE90(&axis_z, &axis_x, &axis_y);
+    velocity = axis_y;
+    __asm__("lqc2 %0, %1" : "=j"(x) : "m"(*previous_pos));
+    __asm__("lqc2 %0, %1" : "=j"(y) : "m"(*nozzle_pos));
     __asm__("vsub.xyz %0, %1, %2" : "=j"(x) : "j"(x), "j"(y));
     __asm__("sqc2 %1, %0" : "=m"(m50) : "j"(x));
-    m40 = m50;
-    l = func_0038CEA8(&m40);
-    func_0038CE38(&m50, &m30, l * 0.1f);
-    a = *ang;
-    a1 = a + 2.09439611f;
-    a2 = a + 4.18878937f;
-    if (3.14159274f < a1) a1 -= 6.28318548f;
-    if (3.14159274f < a2) a2 -= 6.28318548f;
+    movement = m50;
+    distance_moved = func_0038CEA8(&movement);
+    func_0038CE38(&m50, &velocity, distance_moved * 0.1f);
+    phase0 = *phase_ptr;
+    phase1 = phase0 + 2.09439611f;
+    phase2 = phase0 + 4.18878937f;
+    if (3.14159274f < phase1) phase1 -= 6.28318548f;
+    if (3.14159274f < phase2) phase2 -= 6.28318548f;
 
-    func_0038CF68((s32)&m50, (s32)&m0, func_0038D098(a) * 0.25f);
-    func_0038CF68((s32)&m60, (s32)&m20, func_0038D098(a) * 0.25f);
+    func_0038CF68((s32)&m50, (s32)&axis_x, func_0038D098(phase0) * 0.25f);
+    func_0038CF68((s32)&m60, (s32)&axis_z, func_0038D098(phase0) * 0.25f);
     {
         Q_3B92B8 x, y;
-        __asm__("lqc2 %0, %1" : "=j"(x) : "m"(*pos));
+        __asm__("lqc2 %0, %1" : "=j"(x) : "m"(*nozzle_pos));
         __asm__("lqc2 %0, %1" : "=j"(y) : "m"(m50));
         __asm__("vadd.xyz %0, %1, %2" : "=j"(x) : "j"(x), "j"(y));
-        __asm__("sqc2 %1, %0" : "=m"(m70) : "j"(x));
-        __asm__("lqc2 %0, %1" : "=j"(x) : "m"(m70));
+        __asm__("sqc2 %1, %0" : "=m"(spawn_pos) : "j"(x));
+        __asm__("lqc2 %0, %1" : "=j"(x) : "m"(spawn_pos));
         __asm__("lqc2 %0, %1" : "=j"(y) : "m"(m60));
         __asm__("vadd.xyz %0, %1, %2" : "=j"(x) : "j"(x), "j"(y));
-        __asm__("sqc2 %1, %0" : "=m"(m70) : "j"(x));
+        __asm__("sqc2 %1, %0" : "=m"(spawn_pos) : "j"(x));
     }
-    func_003BE658((Q_3B9160 *)&m70, (f32 *)&m30, 0x43, 0x808080, func_00382468(0xC), 0x40, 0x20,
+    func_003BE658((Q_3B9160 *)&spawn_pos, (f32 *)&velocity, 0x43, 0x808080, func_00382468(0xC), 0x40, 0x20,
                   func_003824E0(0.2f, 0.8f) * 210000.0f, 0.0f, -(func_003824E0(0.04f, 0.1f) * 0.020000001f));
 
-    func_0038CF68((s32)&m50, (s32)&m0, func_0038D098(a1) * 0.25f);
-    func_0038CF68((s32)&m60, (s32)&m20, func_0038D098(a1) * 0.25f);
+    func_0038CF68((s32)&m50, (s32)&axis_x, func_0038D098(phase1) * 0.25f);
+    func_0038CF68((s32)&m60, (s32)&axis_z, func_0038D098(phase1) * 0.25f);
     {
         Q_3B92B8 x, y;
-        __asm__("lqc2 %0, %1" : "=j"(x) : "m"(*pos));
+        __asm__("lqc2 %0, %1" : "=j"(x) : "m"(*nozzle_pos));
         __asm__("lqc2 %0, %1" : "=j"(y) : "m"(m50));
         __asm__("vadd.xyz %0, %1, %2" : "=j"(x) : "j"(x), "j"(y));
-        __asm__("sqc2 %1, %0" : "=m"(m70) : "j"(x));
-        __asm__("lqc2 %0, %1" : "=j"(y) : "m"(m70));
+        __asm__("sqc2 %1, %0" : "=m"(spawn_pos) : "j"(x));
+        __asm__("lqc2 %0, %1" : "=j"(y) : "m"(spawn_pos));
         __asm__("lqc2 %0, %1" : "=j"(x) : "m"(m60));
         __asm__("vadd.xyz %0, %1, %2" : "=j"(y) : "j"(y), "j"(x));
-        __asm__("sqc2 %1, %0" : "=m"(m70) : "j"(y));
+        __asm__("sqc2 %1, %0" : "=m"(spawn_pos) : "j"(y));
     }
-    func_003BE658((Q_3B9160 *)&m70, (f32 *)&m30, 0x43, 0x808080, func_00382468(0xC), 0x40, 0x20,
+    func_003BE658((Q_3B9160 *)&spawn_pos, (f32 *)&velocity, 0x43, 0x808080, func_00382468(0xC), 0x40, 0x20,
                   func_003824E0(0.2f, 0.8f) * 210000.0f, 0.0f, -(func_003824E0(0.04f, 0.1f) * 0.020000001f));
 
-    func_0038CF68((s32)&m50, (s32)&m0, func_0038D098(a2) * 0.25f);
-    func_0038CF68((s32)&m60, (s32)&m20, func_0038D098(a2) * 0.25f);
+    func_0038CF68((s32)&m50, (s32)&axis_x, func_0038D098(phase2) * 0.25f);
+    func_0038CF68((s32)&m60, (s32)&axis_z, func_0038D098(phase2) * 0.25f);
     {
         Q_3B92B8 x, y;
         __asm__("lqc2 %0, %1" : "=j"(x) : "m"(m50));
-        __asm__("lqc2 %0, %1" : "=j"(y) : "m"(*pos));
+        __asm__("lqc2 %0, %1" : "=j"(y) : "m"(*nozzle_pos));
         __asm__("vadd.xyz %0, %1, %2" : "=j"(y) : "j"(y), "j"(x));
-        __asm__("sqc2 %1, %0" : "=m"(m70) : "j"(y));
-        __asm__("lqc2 %0, %1" : "=j"(x) : "m"(m70));
+        __asm__("sqc2 %1, %0" : "=m"(spawn_pos) : "j"(y));
+        __asm__("lqc2 %0, %1" : "=j"(x) : "m"(spawn_pos));
         __asm__("lqc2 %0, %1" : "=j"(y) : "m"(m60));
         __asm__("vadd.xyz %0, %1, %2" : "=j"(x) : "j"(x), "j"(y));
-        __asm__("sqc2 %1, %0" : "=m"(m70) : "j"(x));
+        __asm__("sqc2 %1, %0" : "=m"(spawn_pos) : "j"(x));
     }
-    func_003BE658((Q_3B9160 *)&m70, (f32 *)&m30, 0x43, 0x808080, func_00382468(0xC), 0x40, 0x20,
+    func_003BE658((Q_3B9160 *)&spawn_pos, (f32 *)&velocity, 0x43, 0x808080, func_00382468(0xC), 0x40, 0x20,
                   func_003824E0(0.2f, 0.8f) * 210000.0f, 0.0f, -(func_003824E0(0.04f, 0.1f) * 0.020000001f));
 
-    *ang -= func_003824E0(0.02f, 0.2f);
-    if (*ang < -3.14159274f) *ang += 6.28318548f;
+    *phase_ptr -= func_003824E0(0.02f, 0.2f);
+    if (*phase_ptr < -3.14159274f) *phase_ptr += 6.28318548f;
 }
 /* localdecomp:end func_003BE7B0 */
 
@@ -243,28 +255,30 @@ extern s32 func_003BDF00(void);
 extern void func_0038CE20(f32 *, void *, f32);
 extern void func_0038D000(void *, void *, void *);
 extern void func_003BE7B0();
-void func_003BEC28(void *object)
+/* Emits exhaust from a scene moby's two nozzles, given as offsets in the moby's own frame. On
+   the scene's first frame the previous positions are reset so no false movement is measured. */
+void func_003BEC28(void *moby)
 {
-    Pair_003BEC28 pair;
-    vu0_v4 pos;
-    s32 reset;
-    u8 *p = object;
-    pair = D_001D8D60;
-    reset = func_003BDF00() == 0;
-    func_0038CE20(&pos.x, &pair.v[0], *(f32 *)(p + 0x2C));
-    *(Q_3B92B8 *)&pos = pair.v[0];
-    func_0038D000(&pos, &pos, p + 0xC0);
-    vec_add_ab(&pos, &pos, p + 0x10);
-    if (reset) D_001DA2E0_003BEC28 = *(Q_3B92B8 *)&pos;
-    func_003BE7B0(p, &pos, &D_001DA2E0_003BEC28, D_001DA2D8_003BEC28);
-    D_001DA2E0_003BEC28 = *(Q_3B92B8 *)&pos;
-    func_0038CE20(&pos.x, &pair.v[1], *(f32 *)(p + 0x2C));
-    *(Q_3B92B8 *)&pos = pair.v[1];
-    func_0038D000(&pos, &pos, p + 0xC0);
-    vec_add_ab(&pos, &pos, p + 0x10);
-    if (reset) D_001DA2F0_003BEC28 = *(Q_3B92B8 *)&pos;
-    func_003BE7B0(p, &pos, &D_001DA2F0_003BEC28, D_001DA2DC_003BEC28);
-    D_001DA2F0_003BEC28 = *(Q_3B92B8 *)&pos;
+    Pair_003BEC28 offsets;
+    vu0_v4 nozzle;
+    s32 first_frame;
+    u8 *p = moby;
+    offsets = D_001D8D60;
+    first_frame = func_003BDF00() == 0;
+    func_0038CE20(&nozzle.x, &offsets.v[0], *(f32 *)(p + 0x2C));
+    *(Q_3B92B8 *)&nozzle = offsets.v[0];
+    func_0038D000(&nozzle, &nozzle, p + 0xC0);
+    vec_add_ab(&nozzle, &nozzle, p + 0x10);
+    if (first_frame) D_001DA2E0_003BEC28 = *(Q_3B92B8 *)&nozzle;
+    func_003BE7B0(p, &nozzle, &D_001DA2E0_003BEC28, D_001DA2D8_003BEC28);
+    D_001DA2E0_003BEC28 = *(Q_3B92B8 *)&nozzle;
+    func_0038CE20(&nozzle.x, &offsets.v[1], *(f32 *)(p + 0x2C));
+    *(Q_3B92B8 *)&nozzle = offsets.v[1];
+    func_0038D000(&nozzle, &nozzle, p + 0xC0);
+    vec_add_ab(&nozzle, &nozzle, p + 0x10);
+    if (first_frame) D_001DA2F0_003BEC28 = *(Q_3B92B8 *)&nozzle;
+    func_003BE7B0(p, &nozzle, &D_001DA2F0_003BEC28, D_001DA2DC_003BEC28);
+    D_001DA2F0_003BEC28 = *(Q_3B92B8 *)&nozzle;
 }
 /* localdecomp:end func_003BEC28 */
 
@@ -272,8 +286,10 @@ void func_003BEC28(void *object)
 extern void func_003BEDB0_003BED78();
 extern void func_00389F18();
 extern void func_003BEC28(void *);
-void func_003BED78(void *p) {
-    func_00389F18(func_003BEDB0_003BED78, p);
-    func_003BEC28(p);
+/* Update function for scene mobys of class 0x1D98: queues the draw of their joint effects and
+   emits exhaust. */
+void func_003BED78(void *moby) {
+    func_00389F18(func_003BEDB0_003BED78, moby);
+    func_003BEC28(moby);
 }
 /* localdecomp:end func_003BED78 */

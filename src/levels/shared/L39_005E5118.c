@@ -47,13 +47,15 @@ extern void func_L39_005E9138(s32, s32, f32, f32 *, f32 *);
 extern void func_L39_005E8F98(void *, s32, s32, f32, f32);
 extern void func_L01_00498F18(void *, s32, s32);
 
+/* Sets up and lays out the current player's option list, placed according to the number of
+   players. With two or more players it also measures the cell texts and shrinks them to fit. */
 void func_L39_005E5118(void) {
-    S_005E5118 s;
-    f32 v[2];
-    f32 t;
+    S_005E5118 desc;
+    f32 column_widths[2];
+    f32 text_scale;
     f32 u;
-    s32 idx = 0;
-    s32 mode;
+    s32 list_index = 0;
+    s32 context;
     s32 i;
     s32 j;
     f32 a = 0.5f;
@@ -65,24 +67,24 @@ void func_L39_005E5118(void) {
     f32 k3;
     f32 k4;
 
-    mode = func_L01_00517688();
-    switch (mode) {
+    context = func_L01_00517688();
+    switch (context) {
     case 0:
         break;
     case 1:
-        idx = 1;
+        list_index = 1;
         break;
     case 2:
-        idx = 2;
+        list_index = 2;
         break;
     case 3:
-        idx = 3;
+        list_index = 3;
         break;
     }
     if (*D_L39_00241120 >= 3) {
         c = 0.0f;
         b = 10.0f;
-        switch (mode) {
+        switch (context) {
         case 0:
         case 2:
             a = 0.5f;
@@ -95,7 +97,7 @@ void func_L39_005E5118(void) {
     } else if (*D_L39_00241120 >= 2) {
         c = 0.0f;
         b = 10.0f;
-        switch (mode) {
+        switch (context) {
         case 0:
             a = 0.5f;
             break;
@@ -104,70 +106,70 @@ void func_L39_005E5118(void) {
             break;
         }
     }
-    s.f0 = 0x200;
+    desc.f0 = 0x200;
     D_001D8374_sda = 4;
     D_001D8390_sda = 0.139494f;
     D_001D8388_sda = 0.290759f;
-    s.f4 = func_L39_005E3A40(mode);
-    s.f1C = D_001D8388_sda;
-    s.f20 = D_001D8390_sda;
-    s.f8 = 0x14;
-    s.fC = D_001D8374_sda;
-    s.f10 = D_001D8374_sda > 8 ? 8 : D_001D8374_sda;
-    s.f14 = 2;
-    s.f18 = 1.0f;
-    s.a24[0] = D_001D8394_sda;
-    s.a24[1] = D_001D8398_sda;
-    s.a24[2] = 1.0f;
-    s.a24[3] = 1.0f;
-    s.a34[0] = D_001D839C_sda;
-    s.a34[1] = D_001D8398_sda - D_001D8394_sda - D_001D839C_sda;
-    s.a34[2] = 0.0f;
-    s.a34[3] = 0.0f;
-    s.a44[0] = 0.0f;
-    s.a44[1] = 0.0f;
-    s.a44[2] = 0.0f;
-    s.a44[3] = 0.0f;
-    func_L39_005E7E30(func_003B9BD0(idx), &s);
+    desc.f4 = func_L39_005E3A40(context);
+    desc.f1C = D_001D8388_sda;
+    desc.f20 = D_001D8390_sda;
+    desc.f8 = 0x14;
+    desc.fC = D_001D8374_sda;
+    desc.f10 = D_001D8374_sda > 8 ? 8 : D_001D8374_sda;
+    desc.f14 = 2;
+    desc.f18 = 1.0f;
+    desc.a24[0] = D_001D8394_sda;
+    desc.a24[1] = D_001D8398_sda;
+    desc.a24[2] = 1.0f;
+    desc.a24[3] = 1.0f;
+    desc.a34[0] = D_001D839C_sda;
+    desc.a34[1] = D_001D8398_sda - D_001D8394_sda - D_001D839C_sda;
+    desc.a34[2] = 0.0f;
+    desc.a34[3] = 0.0f;
+    desc.a44[0] = 0.0f;
+    desc.a44[1] = 0.0f;
+    desc.a44[2] = 0.0f;
+    desc.a44[3] = 0.0f;
+    func_L39_005E7E30(func_003B9BD0(list_index), &desc);
     k1 = 0.0425f;
     k2 = 0.35f;
     k3 = 0.00666f;
     k4 = 0.03f;
-    func_003BABB0(func_003B9BD0(idx), 0, a, r, 0.045f, k1, k2);
-    func_003BABD0(func_003B9BD0(idx), a, c, r, b);
-    func_003BA4E0(func_003B9BD0(idx), 1, D_001D838C_sda, k3, k4);
-    func_003BA358(func_003B9BD0(idx), 0, 1, 3);
-    func_003BA358(func_003B9BD0(idx), 1, 2, 3);
+    func_003BABB0(func_003B9BD0(list_index), 0, a, r, 0.045f, k1, k2);
+    func_003BABD0(func_003B9BD0(list_index), a, c, r, b);
+    func_003BA4E0(func_003B9BD0(list_index), 1, D_001D838C_sda, k3, k4);
+    func_003BA358(func_003B9BD0(list_index), 0, 1, 3);
+    func_003BA358(func_003B9BD0(list_index), 1, 2, 3);
     func_L39_005E5768();
     if (*D_L39_00241120 >= 2) {
-        t = 1.0f;
-        func_11D534(v, 0, 8);
+        text_scale = 1.0f;
+        func_11D534(column_widths, 0, 8);
         func_0038E150(1);
-        func_L39_005E9138(s.f10, s.f14, D_001D8398_sda - D_001D8394_sda, &t, v);
-        if (t > 1.0f) {
-            t = 1.0f;
+        func_L39_005E9138(desc.f10, desc.f14, D_001D8398_sda - D_001D8394_sda, &text_scale, column_widths);
+        if (text_scale > 1.0f) {
+            text_scale = 1.0f;
         }
-        u = t;
-        s.a34[0] = v[0];
-        s.a34[1] = v[1];
-        s.f18 = u;
-        func_L39_005E7E30(func_003B9BD0(idx), &s);
-        func_003BABB0(func_003B9BD0(idx), 0, 0.5f, r, 0.09f, k1, k2);
-        func_003BABD0(func_003B9BD0(idx), a, c, r, b);
-        func_003BA4E0(func_003B9BD0(idx), 1, D_001D838C_sda, k3, k4);
-        func_003BA358(func_003B9BD0(idx), 0, 1, 3);
-        func_003BA358(func_003B9BD0(idx), 1, 2, 3);
+        u = text_scale;
+        desc.a34[0] = column_widths[0];
+        desc.a34[1] = column_widths[1];
+        desc.f18 = u;
+        func_L39_005E7E30(func_003B9BD0(list_index), &desc);
+        func_003BABB0(func_003B9BD0(list_index), 0, 0.5f, r, 0.09f, k1, k2);
+        func_003BABD0(func_003B9BD0(list_index), a, c, r, b);
+        func_003BA4E0(func_003B9BD0(list_index), 1, D_001D838C_sda, k3, k4);
+        func_003BA358(func_003B9BD0(list_index), 0, 1, 3);
+        func_003BA358(func_003B9BD0(list_index), 1, 2, 3);
         if (*D_L39_00241120 >= 2) {
             u = u + u;
         }
-        for (i = 0; i < s.f10; i++) {
-            for (j = 0; j < s.f14; j++) {
-                func_L39_005E8F98(func_003B9BD0(idx), j, i + 1, t, u);
+        for (i = 0; i < desc.f10; i++) {
+            for (j = 0; j < desc.f14; j++) {
+                func_L39_005E8F98(func_003B9BD0(list_index), j, i + 1, text_scale, u);
             }
         }
         func_L39_005E5768();
     }
-    func_L01_00498F18(func_003B9BD0(idx), 0, 1);
-    func_L01_00498F18(func_003B9BD0(idx), 1, 1);
+    func_L01_00498F18(func_003B9BD0(list_index), 0, 1);
+    func_L01_00498F18(func_003B9BD0(list_index), 1, 1);
 }
 /* localdecomp:end func_L39_005E5118 */

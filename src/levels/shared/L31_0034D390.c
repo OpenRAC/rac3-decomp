@@ -31,20 +31,23 @@ typedef struct {
 
 extern s32 D_L31_001DEB2C;
 
-void func_L31_0034D390(S_34C720d *a0, s32 a1) {
-    S_34C720c *v = a0->p68;
+/* Swaps which entries of the arena moby's part table are on: with reset set, the entry at iE0
+   gets 1 and the others (iE4, 8 and 14) get 0; otherwise the reverse. Records the choice in
+   D_L31_001DEB2C. */
+void func_L31_0034D390(S_34C720d *moby, s32 reset) {
+    S_34C720c *vars = moby->p68;
 
-    if (a1) {
-        v->pDC->p68->e[v->iE0].fC = 1.0f;
-        v->pDC->p68->e[v->iE4].fC = 0.0f;
-        v->pDC->p68->e[8].fC = 0.0f;
-        v->pDC->p68->e[14].fC = 0.0f;
+    if (reset) {
+        vars->pDC->p68->e[vars->iE0].fC = 1.0f;
+        vars->pDC->p68->e[vars->iE4].fC = 0.0f;
+        vars->pDC->p68->e[8].fC = 0.0f;
+        vars->pDC->p68->e[14].fC = 0.0f;
         D_L31_001DEB2C = 0;
     } else {
-        v->pDC->p68->e[v->iE0].fC = 0.0f;
-        v->pDC->p68->e[v->iE4].fC = 1.0f;
-        v->pDC->p68->e[8].fC = 1.0f;
-        v->pDC->p68->e[14].fC = 1.0f;
+        vars->pDC->p68->e[vars->iE0].fC = 0.0f;
+        vars->pDC->p68->e[vars->iE4].fC = 1.0f;
+        vars->pDC->p68->e[8].fC = 1.0f;
+        vars->pDC->p68->e[14].fC = 1.0f;
         D_L31_001DEB2C = 1;
     }
 }

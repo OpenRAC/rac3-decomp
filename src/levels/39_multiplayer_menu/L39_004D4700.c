@@ -34,19 +34,19 @@ static __inline__ void copy_004D4730(u8 *dst, u8 *src, u32 n) {
 s32 func_L39_004D4730(u8 *out, u32 capacity, u32 *outlen, u8 *input, u32 len, s32 key, s32 identifier, s32 material, s32 wrapping_key, u8 type)
 {
     u8 scratch[capacity];
-    u8 k1[32];
-    u8 k2[32];
+    u8 record_keys[32];
+    u8 builtin_keys[32];
     s32 ret;
     u32 padded;
-    u8 *p;
-    u8 *q;
-    u8 *d;
-    u8 *e;
-    u8 *k2p;
+    u8 *cursor;
+    u8 *fill;
+    u8 *dst;
+    u8 *second_block;
+    u8 *builtin_keys_ptr;
     s32 i;
     u32 j;
     s32 k;
-    u32 l;
+    u32 input_index;
 
     ret = -1;
     DNAS_BEGIN(func_L39_004D4730, 0, func_L39_004F7890);
@@ -56,66 +56,69 @@ s32 func_L39_004D4730(u8 *out, u32 capacity, u32 *outlen, u8 *input, u32 len, s3
         *outlen = 0;
         goto wipe;
     }
-    p = scratch;
-    q = scratch;
+    /* Layout before encryption: 8 random bytes (the first carries the type), 8 more random
+       bytes, the 8-byte encoded identifier, then the input. */
+    cursor = scratch;
+    fill = scratch;
     for (i = 0; i < 8; i++) {
-        q[i] = (u32)((f32)func_L39_004D0C78() / 2147483520.0f * 256.0f);
+        fill[i] = (u32)((f32)func_L39_004D0C78() / 2147483520.0f * 256.0f);
     }
-    p[0] = p[0] * 4 + type;
-    p += 8;
+    cursor[0] = cursor[0] * 4 + type;
+    cursor += 8;
     for (i = 0; i < 8; i++) {
-        p[i] = (u32)((f32)func_L39_004D0C78() / 2147483520.0f * 256.0f);
+        cursor[i] = (u32)((f32)func_L39_004D0C78() / 2147483520.0f * 256.0f);
     }
-    p += 8;
-    if (func_L39_004D4700((s32)p, identifier, material) < 0) {
+    cursor += 8;
+    if (func_L39_004D4700((s32)cursor, identifier, material) < 0) {
         ret = -1;
         goto wipe;
     }
-    d = p + 8;
-    for (l = 0; l < len; l++) {
-        d[l] = input[l];
+    dst = cursor + 8;
+    for (input_index = 0; input_index < len; input_index++) {
+        dst[input_index] = input[input_index];
     }
-    if (func_L39_004D1C18(key, wrapping_key, (s32)k1, 4) < 0) {
+    if (func_L39_004D1C18(key, wrapping_key, (s32)record_keys, 4) < 0) {
         ret = -1;
         goto wipe;
     }
-    e = scratch + 8;
-    if (func_L39_004D1DC8((s32)e, (s32)(k1 + 0x18), (s32)(k1 + 8), (s32)(k1 + 0x10), (s32)e, (s32)k1, (*outlen - 8) / 8) < 0) {
+    second_block = scratch + 8;
+    if (func_L39_004D1DC8((s32)second_block, (s32)(record_keys + 0x18), (s32)(record_keys + 8), (s32)(record_keys + 0x10), (s32)second_block, (s32)record_keys, (*outlen - 8) / 8) < 0) {
         ret = -1;
         goto wipe;
     }
+    /* The encrypted second random block moves from offset 8 to the end of the record. */
     for (k = 0; k < 8; k++) {
         out[k] = scratch[k];
     }
-    p = out + 8;
-    copy_004D4730(p, scratch + 16, padded + 8);
-    d = out + padded + 16;
+    cursor = out + 8;
+    copy_004D4730(cursor, scratch + 16, padded + 8);
+    dst = out + padded + 16;
     for (k = 0; k < 8; k++) {
-        d[k] = e[k];
+        dst[k] = second_block[k];
     }
-    if (func_L39_004D1EF8((s32)(out + 0x18), (s32)out, (s32)(out + 0x10), (s32)(out + 0x18), (s32)p, (*outlen - 0x18) / 8) < 0) {
+    if (func_L39_004D1EF8((s32)(out + 0x18), (s32)out, (s32)(out + 0x10), (s32)(out + 0x18), (s32)cursor, (*outlen - 0x18) / 8) < 0) {
         ret = -1;
         goto wipe;
     }
-    k2p = k2;
+    builtin_keys_ptr = builtin_keys;
     ret = -1;
-    if (func_L39_004D1C18((s32)D_L39_0046A240, (s32)D_L39_0046A260, (s32)k2p, 4) < 0) {
+    if (func_L39_004D1C18((s32)D_L39_0046A240, (s32)D_L39_0046A260, (s32)builtin_keys_ptr, 4) < 0) {
         goto wipe;
     }
-    if (func_L39_004D1DC8((s32)p, (s32)k2p, (s32)(k2p + 0x10), (s32)(k2p + 8), (s32)p, (s32)(k2p + 0x18), (*outlen - 8) / 8) >= 0) {
+    if (func_L39_004D1DC8((s32)cursor, (s32)builtin_keys_ptr, (s32)(builtin_keys_ptr + 0x10), (s32)(builtin_keys_ptr + 8), (s32)cursor, (s32)(builtin_keys_ptr + 0x18), (*outlen - 8) / 8) >= 0) {
         ret = 0;
     }
 wipe:
     for (j = 0; j < capacity; j++) {
         scratch[j] = (u32)((f32)func_L39_004D0C78() / 2147483520.0f * 256.0f);
     }
-    q = k1;
+    fill = record_keys;
     for (i = 0; i < 32; i++) {
-        q[i] = (u32)((f32)func_L39_004D0C78() / 2147483520.0f * 256.0f);
+        fill[i] = (u32)((f32)func_L39_004D0C78() / 2147483520.0f * 256.0f);
     }
-    k2p = k2;
+    builtin_keys_ptr = builtin_keys;
     for (j = 0; j < 32; j++) {
-        k2p[j] = (u32)((f32)func_L39_004D0C78() / 2147483520.0f * 256.0f);
+        builtin_keys_ptr[j] = (u32)((f32)func_L39_004D0C78() / 2147483520.0f * 256.0f);
     }
     DNAS_END(func_L39_004D4730, 0, func_L39_004F7890);
     return ret;
@@ -170,7 +173,7 @@ s32 func_L39_004D4E68(void *field) {
     u8 key[16];
     s32 ret = -1;
     u32 i;
-    u8 *p;
+    u8 *scrub;
 
     DNAS_BEGIN(func_L39_004D4E68, 0, func_L39_004F7890);
     if (func_L39_004D1CA0(D_L39_0046A270, D_L39_0046A268, key, 1) >= 0) {
@@ -178,9 +181,9 @@ s32 func_L39_004D4E68(void *field) {
             ret = 0;
         }
     }
-    p = key;
+    scrub = key;
     for (i = 0; i < 8; i++) {
-        p[i] = (u32)((f32)func_L39_004D0C78() / 2147483520.0f * 256.0f);
+        scrub[i] = (u32)((f32)func_L39_004D0C78() / 2147483520.0f * 256.0f);
     }
     DNAS_END(func_L39_004D4E68, 0, func_L39_004F7890);
     return ret;
@@ -344,9 +347,9 @@ extern void func_001262B0(s32);
 
 typedef struct {
     u8 pad0[0x10684];
-    u8 b0;
-    u8 b1;
-    u8 b2;
+    u8 result_class;
+    u8 result_detail;
+    u8 result_flags;
     u8 pad1[0x106B4 - 0x10687];
     s32 state;
     s32 pad2;
@@ -380,12 +383,12 @@ extern s32 func_001262D0(s32, SemaphoreStatus_004D5488 *);
 
 /* word_004D5488: Pack completion code c with the worker result fields and return the public
  * status word. */
-static __inline__ s32 word_004D5488(s32 c) {
-    s32 b0 = ((DnasState_004D5488 *)D_L39_00453FB0)->b0;
-    s32 b1 = ((DnasState_004D5488 *)D_L39_00453FB0)->b1;
-    s32 b2 = ((DnasState_004D5488 *)D_L39_00453FB0)->b2;
+static __inline__ s32 word_004D5488(s32 code) {
+    s32 result_class = ((DnasState_004D5488 *)D_L39_00453FB0)->result_class;
+    s32 result_detail = ((DnasState_004D5488 *)D_L39_00453FB0)->result_detail;
+    s32 result_flags = ((DnasState_004D5488 *)D_L39_00453FB0)->result_flags;
 
-    return (((b1 << 4) | (b0 << 8)) & 0x3F0) | ((c << 24) | (b2 << 2));
+    return (((result_detail << 4) | (result_class << 8)) & 0x3F0) | ((code << 24) | (result_flags << 2));
 }
 
 /* dnas_transition: Check the current state before entering next_state. On reset, translate

@@ -15,11 +15,13 @@ typedef struct {
     s32 f28;
 } Dst_00346998;
 
-void func_L31_00346998(Src_00346998 *a, Dst_00346998 *b) {
-    vu0_q pos = a->pos;
+/* Resets a motion record: position copied from the moby, velocity zeroed and the flags word at
+   +0x28 cleared. */
+void func_L31_00346998(Src_00346998 *moby, Dst_00346998 *motion) {
+    vu0_q pos = moby->pos;
 
-    b->f28 = 0;
-    qzero(&b->vel);
-    b->pos = pos;
+    motion->f28 = 0;
+    qzero(&motion->vel);
+    motion->pos = pos;
 }
 /* localdecomp:end func_L31_00346998 */

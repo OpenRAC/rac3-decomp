@@ -20,14 +20,17 @@ extern void func_L39_00632328(void *, void *, void *, f32);
 extern void func_L39_00632298(void *, void *, void *, f32);
 extern void func_L39_00632558(void *, void *, void *, f32);
 
-void func_L39_00626910(void *arg0, void *arg1, s32 arg2, f32 arg3, f32 arg4)
+/* Shapes a knockback vector relative to the hero's up axis: with big set, scales its horizontal
+   and up parts by the two numbers; otherwise sets the horizontal length and the up component to
+   them. */
+void func_L39_00626910(void *hero, void *push, s32 big, f32 horizontal, f32 up)
 {
-    if (arg2 != 0) {
-        func_L39_006323B8(arg0, arg1, arg1, arg3);
-        func_L39_00632328(arg0, arg1, arg1, arg4);
+    if (big != 0) {
+        func_L39_006323B8(hero, push, push, horizontal);
+        func_L39_00632328(hero, push, push, up);
     } else {
-        func_L39_00632298(arg0, arg1, arg1, arg3);
-        func_L39_00632558(arg0, arg1, arg1, arg4);
+        func_L39_00632298(hero, push, push, horizontal);
+        func_L39_00632558(hero, push, push, up);
     }
 }
 /* localdecomp:end func_L39_00626910 */
@@ -58,95 +61,98 @@ typedef struct Pn_00626998 {
 extern Ob_00626998 *func_L39_0061CF40(Pn_00626998 *);
 extern s32 func_L39_0061D7B0(Pn_00626998 *);
 
-s32 func_L39_00626998(u8 *g, Pn_00626998 *p, s32 flag) {
+/* Records who is attacking the hero from the attacking moby: the kind of source at +0x24D0 (from
+   its class) and the attacker's guber UID at +0x24CC. Returns 0 when the attacker's guber counts
+   as friendly to the hero's team, else 1. */
+s32 func_L39_00626998(u8 *hero, Pn_00626998 *attacker_moby, s32 keep_uid) {
     s32 found;
-    Ob_00626998 *obj;
-    Ob_00626998 *a;
-    Ob_00626998 *o2;
+    Ob_00626998 *guber;
+    Ob_00626998 *linked_guber;
+    Ob_00626998 *attacker_vars;
 
     found = 0;
-    if (p != 0) {
-        obj = func_L39_0061CF40(p);
+    if (attacker_moby != 0) {
+        guber = func_L39_0061CF40(attacker_moby);
     } else {
-        obj = 0;
+        guber = 0;
     }
-    if (obj != 0) {
-        if (obj->f14->f1C(obj, *(s32 *)(g + 0x2548)) != 0) {
-            if (flag != 0) {
-                *(s32 *)(g + 0x24CC) = obj->f0;
+    if (guber != 0) {
+        if (guber->f14->f1C(guber, *(s32 *)(hero + 0x2548)) != 0) {
+            if (keep_uid != 0) {
+                *(s32 *)(hero + 0x24CC) = guber->f0;
             }
             return 0;
         }
-        switch (p->hAA) {
+        switch (attacker_moby->hAA) {
         case 0x1095:
-            *(s32 *)(g + 0x24D0) = 1;
+            *(s32 *)(hero + 0x24D0) = 1;
             break;
         case 0x1087:
-            *(s32 *)(g + 0x24D0) = 2;
+            *(s32 *)(hero + 0x24D0) = 2;
             break;
         case 0x1096:
         case 0x1097:
-            *(s32 *)(g + 0x24D0) = 3;
+            *(s32 *)(hero + 0x24D0) = 3;
             break;
         case 0x108C:
-            *(s32 *)(g + 0x24D0) = 4;
+            *(s32 *)(hero + 0x24D0) = 4;
             break;
         case 0x18AB:
-            *(s32 *)(g + 0x24D0) = 10;
+            *(s32 *)(hero + 0x24D0) = 10;
             break;
         case 0x1099:
-            *(s32 *)(g + 0x24D0) = 6;
+            *(s32 *)(hero + 0x24D0) = 6;
             break;
         case 0x10A4:
-            *(s32 *)(g + 0x24D0) = 7;
+            *(s32 *)(hero + 0x24D0) = 7;
             break;
         case 0x108F:
-            *(s32 *)(g + 0x24D0) = 5;
+            *(s32 *)(hero + 0x24D0) = 5;
             break;
         default:
-            *(s32 *)(g + 0x24D0) = -1;
+            *(s32 *)(hero + 0x24D0) = -1;
             break;
         }
-        *(s32 *)(g + 0x24CC) = obj->f0;
+        *(s32 *)(hero + 0x24CC) = guber->f0;
     } else {
-        while (p != 0 && p->fB8 != 0 && p->fB8 != p) {
-            switch (p->hAA) {
+        while (attacker_moby != 0 && attacker_moby->fB8 != 0 && attacker_moby->fB8 != attacker_moby) {
+            switch (attacker_moby->hAA) {
             case 0x1094:
-                *(s32 *)(g + 0x24D0) = 1;
+                *(s32 *)(hero + 0x24D0) = 1;
                 break;
             case 0x1087:
-                *(s32 *)(g + 0x24D0) = 2;
+                *(s32 *)(hero + 0x24D0) = 2;
                 break;
             case 0x1096:
-                *(s32 *)(g + 0x24D0) = 3;
+                *(s32 *)(hero + 0x24D0) = 3;
                 break;
             case 0x108A:
-                *(s32 *)(g + 0x24D0) = 5;
+                *(s32 *)(hero + 0x24D0) = 5;
                 break;
             case 0x1089:
-                *(s32 *)(g + 0x24D0) = 4;
+                *(s32 *)(hero + 0x24D0) = 4;
                 break;
             case 0x18AB:
-                *(s32 *)(g + 0x24D0) = 10;
+                *(s32 *)(hero + 0x24D0) = 10;
                 break;
             case 0x1098:
-                *(s32 *)(g + 0x24D0) = 6;
+                *(s32 *)(hero + 0x24D0) = 6;
                 break;
             case 0x10A4:
-                *(s32 *)(g + 0x24D0) = 7;
+                *(s32 *)(hero + 0x24D0) = 7;
                 break;
             case 0x108F:
-                *(s32 *)(g + 0x24D0) = 5;
-                o2 = p->f68;
-                if (o2 != 0) {
-                    a = o2->f30;
-                    if (a != 0) {
+                *(s32 *)(hero + 0x24D0) = 5;
+                attacker_vars = attacker_moby->f68;
+                if (attacker_vars != 0) {
+                    linked_guber = attacker_vars->f30;
+                    if (linked_guber != 0) {
                         found = 1;
-                        if (a->f14->f1C(a, *(s32 *)(g + 0x2548)) != 0) {
-                            *(s32 *)(g + 0x24D0) = -1;
+                        if (linked_guber->f14->f1C(linked_guber, *(s32 *)(hero + 0x2548)) != 0) {
+                            *(s32 *)(hero + 0x24D0) = -1;
                             return 0;
                         }
-                        *(s32 *)(g + 0x24CC) = o2->f30->f0;
+                        *(s32 *)(hero + 0x24CC) = attacker_vars->f30->f0;
                     }
                 }
                 break;
@@ -174,20 +180,20 @@ s32 func_L39_00626998(u8 *g, Pn_00626998 *p, s32 flag) {
             if (found != 0) {
                 return 1;
             }
-            p = p->fB8;
+            attacker_moby = attacker_moby->fB8;
         }
         if (found != 0) {
             return 1;
         }
-        obj = func_L39_0061D7B0(p);
-        if (obj != 0) {
-            if (obj->f14->f1C(obj, *(s32 *)(g + 0x2548)) != 0) {
-                if (flag != 0) {
-                    *(s32 *)(g + 0x24CC) = obj->f0;
+        guber = func_L39_0061D7B0(attacker_moby);
+        if (guber != 0) {
+            if (guber->f14->f1C(guber, *(s32 *)(hero + 0x2548)) != 0) {
+                if (keep_uid != 0) {
+                    *(s32 *)(hero + 0x24CC) = guber->f0;
                 }
                 return 0;
             }
-            *(s32 *)(g + 0x24CC) = obj->f0;
+            *(s32 *)(hero + 0x24CC) = guber->f0;
         }
     }
     return 1;
@@ -195,9 +201,10 @@ s32 func_L39_00626998(u8 *g, Pn_00626998 *p, s32 flag) {
 /* localdecomp:end func_L39_00626998 */
 
 /* localdecomp:start func_L39_00626D18 */
-void func_L39_00626D18(u8 *p) {
-    *(s32 *)(p + 9424) = -1;
-    *(u32 *)(p + 9420) = 0xFFFFFFFFU;
-    *(s32 *)(p + 9308) = 0;
+/* Forgets the hero's last attacker: clears the attacker's UID, source kind and moby. */
+void func_L39_00626D18(u8 *hero) {
+    *(s32 *)(hero + 9424) = -1;
+    *(u32 *)(hero + 9420) = 0xFFFFFFFFU;
+    *(s32 *)(hero + 9308) = 0;
 }
 /* localdecomp:end func_L39_00626D18 */

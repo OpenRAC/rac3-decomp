@@ -9,6 +9,7 @@ extern s32 func_L39_005E0310(s32 idx);
 /* localdecomp:start func_L39_005E02F0 */
 extern u8 D_L39_0024392C;
 extern s32 func_L39_006121B0();
+/* Stop callback of the multiplayer scoreboard: clears its open flag and releases GUI slot 24. */
 void func_L39_005E02F0(void) {
     D_L39_0024392C = 0;
     func_L39_006121B0(24);
@@ -33,8 +34,9 @@ extern s32 D_L39_0024C480[2];
 extern s32 D_L39_0024C4A0[2];
 extern s32 D_L39_0024C4C0[2];
 extern V16_3DF9E0 D_L39_00243940[];
-s32 func_L39_005E0310(s32 idx) {
-    V16_3DF9E0 v;
+/* Returns the scoreboard screen record of a player, constructing all four on first use. */
+s32 func_L39_005E0310(s32 player) {
+    V16_3DF9E0 screens;
     if (D_L39_0024C478 == 0) {
         ((s32 (*)(s32 *, s32, s32, s32, s32, s32))func_003E6FA0)(D_L39_0024C460, (s32)func_L39_005DF060, (s32)func_L39_005E02F0, (s32)func_L39_005DF8F8, 0, 0);
         D_L39_0024C478 = 1;
@@ -51,7 +53,7 @@ s32 func_L39_005E0310(s32 idx) {
         ((s32 (*)(s32 *, s32, s32, s32, s32, s32))func_003E6FA0)(D_L39_0024C4C0, (s32)func_L39_005DF060, (s32)func_L39_005E02F0, (s32)func_L39_005DF8F8, 0, 0);
         D_L39_0024C4D8 = 1;
     }
-    v = D_L39_00243940[0];
-    return *(s32 *)(v.b + (idx << 2));
+    screens = D_L39_00243940[0];
+    return *(s32 *)(screens.b + (player << 2));
 }
 /* localdecomp:end func_L39_005E0310 */

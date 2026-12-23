@@ -141,6 +141,8 @@ extern s32 func_003B04C0();
 extern s32 func_003B17D0();
 
 /* localdecomp:start func_003B03F8 */
+/* Empty here: called with an error message string when a movie player step fails, so probably a
+   stripped error report. */
 s32 func_003B03F8(void) {
 }
 /* localdecomp:end func_003B03F8 */

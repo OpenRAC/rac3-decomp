@@ -16,12 +16,12 @@ s32 func_L39_005F1718();
 s32 func_L39_005F3548();
 
 s32 func_L39_00688340(void) {
-    s32 temp_s0;
+    s32 handle;
 
-    temp_s0 = func_L39_005F3548();
+    handle = func_L39_005F3548();
     func_L39_005F1718();
     func_L39_005F1718();
-    return temp_s0;
+    return handle;
 }
 /* localdecomp:end func_L39_00688340 */
 

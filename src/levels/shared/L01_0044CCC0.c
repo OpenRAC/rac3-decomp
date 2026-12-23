@@ -6,11 +6,14 @@ LINKER_REMNANT("asm/levels", func_L01_0044CCC0);
 extern u8 D_001D5530[] __attribute__((section(".sdata")));
 extern s32 D_00143050[];
 
+/* Sets flag id (probably marking an item as obtained) and, the first time, appends ids below 30
+   other than 24 to the list in D_00143050. */
 void func_L01_0044CCC8(s32 id) {
     s32 i;
-    s32 n;
+    s32 used;
 
     if (D_001D5530[id] == 0) {
+        /* An empty counting loop with no effect on the result. */
         s32 t = 0;
         do {
             t++;
@@ -20,13 +23,13 @@ void func_L01_0044CCC8(s32 id) {
         } while (1);
         D_001D5530[id] = 1;
         if (id < 30 && id != 24) {
-            n = 0;
+            used = 0;
             for (i = 0; i < 60; i++) {
                 if (D_00143050[i] != 0) {
-                    n++;
+                    used++;
                 }
             }
-            D_00143050[n] = id;
+            D_00143050[used] = id;
         }
     }
 }
@@ -52,38 +55,41 @@ extern s32 func_0039AC08(s32);
 extern void func_0039AA38(s32);
 extern void func_L01_005078C0(s32);
 
-s32 func_L01_0044CD60(s32 id) {
-    s32 ret;
-    s32 st;
-    u8 *ip;
-    S_449AE8 *tbl;
-    S_449AE8 *e;
+/* Asks for an item in the slot its weapon table row gives (hand, or one of the three worn
+   slots); a hand item also has its class loaded if it is not ready. Returns 1 when the request
+   was made, 0 when a hand item's class cannot be taken yet. */
+s32 func_L01_0044CD60(s32 item) {
+    s32 asked;
+    s32 slot;
+    u8 *row_index;
+    S_449AE8 *table;
+    S_449AE8 *row;
 
-    ip = D_001425C0 + id;
-    tbl = D_L01_002C5600;
-    ret = 0;
-    e = tbl + *ip;
-    st = e->w8;
-    if (st == 0) {
-        if (func_0039AC08(e->w10) != 0 || D_001CCFD4[0] == 0) {
-            D_001A71D8[0] = id;
-            func_L01_005078C0(id);
-            if (func_0039AC08((tbl + *ip)->w10) == 0) {
-                func_0039AA38((tbl + *ip)->w10);
+    row_index = D_001425C0 + item;
+    table = D_L01_002C5600;
+    asked = 0;
+    row = table + *row_index;
+    slot = row->w8;
+    if (slot == 0) {
+        if (func_0039AC08(row->w10) != 0 || D_001CCFD4[0] == 0) {
+            D_001A71D8[0] = item;
+            func_L01_005078C0(item);
+            if (func_0039AC08((table + *row_index)->w10) == 0) {
+                func_0039AA38((table + *row_index)->w10);
             }
-            ret = 1;
+            asked = 1;
         }
-    } else if (st == 3) {
-        D_001A71E4[0] = id;
-        ret = 1;
-    } else if (st == 2) {
-        D_001A71E0[0] = id;
-        ret = 1;
-    } else if (st == 1) {
-        D_001A71DC[0] = id;
-        ret = 1;
+    } else if (slot == 3) {
+        D_001A71E4[0] = item;
+        asked = 1;
+    } else if (slot == 2) {
+        D_001A71E0[0] = item;
+        asked = 1;
+    } else if (slot == 1) {
+        D_001A71DC[0] = item;
+        asked = 1;
     }
-    return ret;
+    return asked;
 }
 /* localdecomp:end func_L01_0044CD60 */
 
@@ -108,33 +114,36 @@ typedef struct {
 extern Hero_0044CE88 D_001A4BE0;
 extern Item_0044CE88 D_L01_002C5600_0044CE88[];
 
-s32 func_L01_0044CE88(struct Moby *m) {
+/* Returns the item a moby belongs to, probably the weapon that fired or made it: fixed pairs for
+   the item the hero holds and for known classes, then the hand moby or its child, then the
+   weapon table. Returns 0xFF when nothing matches. */
+s32 func_L01_0044CE88(struct Moby *moby) {
     struct Moby *hand;
     s32 i;
-    s32 cls;
+    s32 oclass;
 
-    if (m == 0) {
+    if (moby == 0) {
         return 0xFF;
     }
-    if (D_001A4BE0.held_item == 0x87 && m->oclass == 0x1893) {
+    if (D_001A4BE0.held_item == 0x87 && moby->oclass == 0x1893) {
         return 0x87;
     }
-    if (D_001A4BE0.held_item == 0x57 && m->oclass == 0x1893) {
+    if (D_001A4BE0.held_item == 0x57 && moby->oclass == 0x1893) {
         return 0x57;
     }
-    if (D_001A4BE0.held_item == 0x77 && D_L01_002C5600_0044CE88[D_001425C0[0x77]].b1 >= 4 && m->oclass == 0x1855) {
+    if (D_001A4BE0.held_item == 0x77 && D_L01_002C5600_0044CE88[D_001425C0[0x77]].b1 >= 4 && moby->oclass == 0x1855) {
         return 0x77;
     }
-    if (D_001A4BE0.held_item == 0x11 && (m->oclass == 0xC59 || m->oclass == 0x5C9)) {
+    if (D_001A4BE0.held_item == 0x11 && (moby->oclass == 0xC59 || moby->oclass == 0x5C9)) {
         return 0x11;
     }
-    if (D_001A4BE0.held_item == 0x7F && m->oclass == 0x47) {
+    if (D_001A4BE0.held_item == 0x7F && moby->oclass == 0x47) {
         return 0x7F;
     }
-    if (D_001A4BE0.held_item == 0x47 && m->oclass == 0x1195) {
+    if (D_001A4BE0.held_item == 0x47 && moby->oclass == 0x1195) {
         return 0x47;
     }
-    switch (m->oclass) {
+    switch (moby->oclass) {
     case 0x1195:
         return 0x16;
     case 0x1869:
@@ -199,19 +208,19 @@ s32 func_L01_0044CE88(struct Moby *m) {
         return 0x7F;
     }
     hand = D_001A4BE0.hand_moby;
-    if (m == hand) {
+    if (moby == hand) {
         return D_001A4BE0.held_item;
     }
-    if (m->parent != 0 && m->parent == hand) {
+    if (moby->parent != 0 && moby->parent == hand) {
         return D_001A4BE0.held_item;
     }
-    cls = m->oclass;
+    oclass = moby->oclass;
     for (i = 0; i < 156; i++) {
-        Item_0044CE88 *e = &D_L01_002C5600_0044CE88[D_001425C0[i]];
-        if (cls == e->oclass) {
+        Item_0044CE88 *row = &D_L01_002C5600_0044CE88[D_001425C0[i]];
+        if (oclass == row->oclass) {
             return i;
         }
-        if (m->parent != 0 && m->parent->oclass == e->oclass) {
+        if (moby->parent != 0 && moby->parent->oclass == row->oclass) {
             return i;
         }
     }
@@ -255,7 +264,7 @@ extern u8 D_L01_00000258[];
 
 /* Splits a bolt value into pickups (1 to 30000) and throws them out of the object, scaling the value by
    how fast the level is played (PAL). As rac2's moby_spawn_bolt_pickups_pal (src/pal/game/002AE6D8-g8.c). */
-void func_L01_0044D360(u8 *object, s32 low, s32 high, s32 flags, s32 surface, s32 maximum, f32 height) {
+void func_L01_0044D360(u8 *moby, s32 min_value, s32 max_value, s32 flags, s32 floor_path, s32 max_coins, f32 z_offset) {
     V4_44D360 offset;
     V4_44D360 position;
     V4_44D360 velocity;
@@ -265,26 +274,26 @@ void func_L01_0044D360(u8 *object, s32 low, s32 high, s32 flags, s32 surface, s3
     V4_44D360 correction;
     f32 t0, t1;
     s32 ones, fives, twenties, fifties, hundreds, fivehundreds, thousands, threethousands, tenthousands, thirtythousands;
-    s32 value, remaining, enabled, q;
+    s32 value, remaining, scaled, q;
     f32 angle, x, y, duration;
 
     qzero(&offset);
     ones = 0; fives = 0; twenties = 0; fifties = 0; hundreds = 0; fivehundreds = 0; thousands = 0;
     threethousands = 0; tenthousands = 0; thirtythousands = 0;
-    if (!(flags & 32) && object[0xB0] != 255 && (u32)(*(u16 *)(object + 0xAA) - 500) >= 41) {
-        u32 index = object[0xB0];
+    if (!(flags & 32) && moby[0xB0] != 255 && (u32)(*(u16 *)(moby + 0xAA) - 500) >= 41) {
+        u32 index = moby[0xB0];
         u8 *table = D_L01_001DFE80;
         D_L01_001D6714 = table[index] >> 7;
     }
     {
         s32 allowed = ((flags >> 5) ^ 1) & 1;
-        enabled = 0;
-        if (D_L01_001D6714) enabled = allowed;
+        scaled = 0;
+        if (D_L01_001D6714) scaled = allowed;
     }
-    if (!flags || (!low && !high)) return;
-    if (low <= 0) low = 1;
-    value = func_00382468(high - low + 1) + low;
-    if (value < 500 && enabled && D_001A91E8[D_001D545C]) {
+    if (!flags || (!min_value && !max_value)) return;
+    if (min_value <= 0) min_value = 1;
+    value = func_00382468(max_value - min_value + 1) + min_value;
+    if (value < 500 && scaled && D_001A91E8[D_001D545C]) {
         s32 rate = D_001A9280[D_001D545C] * 3000 / D_001A91E8[D_001D545C];
         if (D_00142660.x32 || D_00142660.x33) rate /= 2;
 #define limit ((s32)D_L01_00000258)
@@ -309,7 +318,7 @@ void func_L01_0044D360(u8 *object, s32 low, s32 high, s32 flags, s32 surface, s3
     }
     remaining = value;
     if (flags & 8) {
-        s32 count = maximum;
+        s32 count = max_coins;
 #define TAKE(n, denom) q = remaining / denom; n = q; if (n > count) n = count; \
         count -= n; remaining -= n * denom
         TAKE(thirtythousands, 30000);
@@ -343,7 +352,7 @@ void func_L01_0044D360(u8 *object, s32 low, s32 high, s32 flags, s32 surface, s3
         }
     }
     while (ones || fives || twenties || fifties || hundreds || fivehundreds || thousands || threethousands || tenthousands || thirtythousands) {
-        func_0038CE20(&position, object, 0.0009765625f);
+        func_0038CE20(&position, moby, 0.0009765625f);
         angle = func_00382538();
         x = func_0038D098(angle) * (func_003824E0(0, 3) * 0.020000001f);
         velocity.x = x;
@@ -354,13 +363,13 @@ void func_L01_0044D360(u8 *object, s32 low, s32 high, s32 flags, s32 surface, s3
         half.x = velocity.x; half.y = velocity.y; half.z = 0;
         func_0038CF68(&half, &half, 0.5f);
         vec_add_ab(&position, &position, &half);
-        position.z += height;
-        if (surface >= 0) {
+        position.z += z_offset;
+        if (floor_path >= 0) {
             duration = 120;
-            if ((f32)func_L01_004461B8(&t0, &t1, -0.0021600001f, velocity.z - (-0.0021600001f), position.z - D_L01_0021F6C0[surface]->f18) >= 1 && t0 > 0 && t0 < duration) duration = t0;
+            if ((f32)func_L01_004461B8(&t0, &t1, -0.0021600001f, velocity.z - (-0.0021600001f), position.z - D_L01_0021F6C0[floor_path]->f18) >= 1 && t0 > 0 && t0 < duration) duration = t0;
             func_0038CE20(&end, &velocity, duration);
-            vec_add_ab(&end, &end, object + 16);
-            func_L01_00477668(surface, object + 16, &end, &hit);
+            vec_add_ab(&end, &end, moby + 16);
+            func_L01_00477668(floor_path, moby + 16, &end, &hit);
             vec_sub_ab(&end, &hit, &position);
             end.z = 0;
             func_0038CF68(&correction, &end, 0.25f);
@@ -369,16 +378,16 @@ void func_L01_0044D360(u8 *object, s32 low, s32 high, s32 flags, s32 surface, s3
             velocity.x = end.x; velocity.y = end.y;
         }
         vec_add_ab(&velocity, &velocity, &offset);
-        if (thirtythousands) { func_L01_002F8F20(object, &position, &velocity, flags, 30000, enabled); thirtythousands--; }
-        else if (tenthousands) { func_L01_002F8F20(object, &position, &velocity, flags, 10000, enabled); tenthousands--; }
-        else if (threethousands) { func_L01_002F8F20(object, &position, &velocity, flags, 3000, enabled); threethousands--; }
-        else if (thousands) { func_L01_002F8F20(object, &position, &velocity, flags, 1000, enabled); thousands--; }
-        else if (fivehundreds) { func_L01_002F8F20(object, &position, &velocity, flags, 500, enabled); fivehundreds--; }
-        else if (hundreds) { func_L01_002F8F20(object, &position, &velocity, flags, 100, enabled); hundreds--; }
-        else if (fifties) { func_L01_002F8F20(object, &position, &velocity, flags, 50, enabled); fifties--; }
-        else if (twenties) { func_L01_002F8F20(object, &position, &velocity, flags, 20, enabled); twenties--; }
-        else if (fives) { func_L01_002F8F20(object, &position, &velocity, flags, 5, enabled); fives--; }
-        else { func_L01_002F8F20(object, &position, &velocity, flags, 1, enabled); ones--; }
+        if (thirtythousands) { func_L01_002F8F20(moby, &position, &velocity, flags, 30000, scaled); thirtythousands--; }
+        else if (tenthousands) { func_L01_002F8F20(moby, &position, &velocity, flags, 10000, scaled); tenthousands--; }
+        else if (threethousands) { func_L01_002F8F20(moby, &position, &velocity, flags, 3000, scaled); threethousands--; }
+        else if (thousands) { func_L01_002F8F20(moby, &position, &velocity, flags, 1000, scaled); thousands--; }
+        else if (fivehundreds) { func_L01_002F8F20(moby, &position, &velocity, flags, 500, scaled); fivehundreds--; }
+        else if (hundreds) { func_L01_002F8F20(moby, &position, &velocity, flags, 100, scaled); hundreds--; }
+        else if (fifties) { func_L01_002F8F20(moby, &position, &velocity, flags, 50, scaled); fifties--; }
+        else if (twenties) { func_L01_002F8F20(moby, &position, &velocity, flags, 20, scaled); twenties--; }
+        else if (fives) { func_L01_002F8F20(moby, &position, &velocity, flags, 5, scaled); fives--; }
+        else { func_L01_002F8F20(moby, &position, &velocity, flags, 1, scaled); ones--; }
     }
 }
 /* localdecomp:end func_L01_0044D360 */
@@ -394,8 +403,9 @@ extern f32 D_001D531C;
 extern s32 D_001D5320;
 extern f32 D_001D5324;
 
-void func_L01_0044DF00(s32 a0) {
-    if (a0 == 0) {
+/* Sets the frame timing globals: per-tick factors and frame time for 60 Hz (pal 0) or 50 Hz. */
+void func_L01_0044DF00(s32 pal) {
+    if (pal == 0) {
         D_00143950[0] = 0;
         D_001D5308 = 1.0f;
         D_001D530C = 1.0f;

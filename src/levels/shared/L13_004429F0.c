@@ -20,61 +20,63 @@ extern u8 *D_L13_0021EF18[];
 extern P_004429F0 *func_L01_004618E0(s32);
 extern f32 func_003824E0(f32, f32);
 extern void func_0038CF68(void *, void *, f32);
+/* Spawns one particle of system 0 at pos, heading along vel. type 0, 1 or 2 picks how far it
+   travels, how opaque it is and its texture. */
 void func_L13_004429F0(vu0_v4 *pos, s32 type, vu0_v4 *vel, f32 scale) {
-    vu0_v4 v;
-    vu0_v4 *vp;
-    vu0_v4 d;
-    vu0_v4 end;
-    vu0_v4 t;
-    P_004429F0 *p;
-    s32 a;
-    s32 idx;
-    f32 grow;
-    f32 spd;
-    vp = &v;
-    v = *vel;
-    p = func_L01_004618E0(0);
-    if (p == 0) {
+    vu0_v4 direction;
+    vu0_v4 *direction_ptr;
+    vu0_v4 offset;
+    vu0_v4 end_pos;
+    vu0_v4 end_tmp;
+    P_004429F0 *particle;
+    s32 alpha;
+    s32 texture_index;
+    f32 start_size;
+    f32 travel;
+    direction_ptr = &direction;
+    direction = *vel;
+    particle = func_L01_004618E0(0);
+    if (particle == 0) {
         return;
     }
-    a = 0;
-    grow = 0.0f;
-    spd = grow;
-    idx = type;
+    alpha = 0;
+    start_size = 0.0f;
+    travel = start_size;
+    texture_index = type;
     switch (type) {
     case 0:
-        a = 0x14;
-        grow = 0.015f;
-        spd = func_003824E0(0.01f, 1.0f);
+        alpha = 0x14;
+        start_size = 0.015f;
+        travel = func_003824E0(0.01f, 1.0f);
         break;
     case 1:
-        a = 0xD;
-        grow = 0.5f;
-        spd = func_003824E0(1.0f, 5.0f);
+        alpha = 0xD;
+        start_size = 0.5f;
+        travel = func_003824E0(1.0f, 5.0f);
         break;
     case 2:
-        a = 0xD;
-        idx = 1;
-        grow = 1.0f;
-        spd = func_003824E0(20.0f, 30.0f);
+        alpha = 0xD;
+        texture_index = 1;
+        start_size = 1.0f;
+        travel = func_003824E0(20.0f, 30.0f);
         break;
     }
-    d = *vp;
-    func_0038CF68(&d, &d, spd);
-    p->life = type;
-    p->rgba = ((a >> 2) << 24) | 0x606060;
-    p->end_rgba = (a << 24) | 0x907070;
-    p->render2 = 100;
-    p->render = 0x44;
-    p->flags = 3;
-    p->texture = D_L13_0021EF18[0][idx];
-    p->pos = *pos;
-    vec_add_ab(&t, pos, &d);
-    end = t;
-    p->end = end;
-    p->pos.w = grow;
-    p->end.w = 1.0f;
-    p->vel = *vp;
-    p->vel.w = scale;
+    offset = *direction_ptr;
+    func_0038CF68(&offset, &offset, travel);
+    particle->life = type;
+    particle->rgba = ((alpha >> 2) << 24) | 0x606060;
+    particle->end_rgba = (alpha << 24) | 0x907070;
+    particle->render2 = 100;
+    particle->render = 0x44;
+    particle->flags = 3;
+    particle->texture = D_L13_0021EF18[0][texture_index];
+    particle->pos = *pos;
+    vec_add_ab(&end_tmp, pos, &offset);
+    end_pos = end_tmp;
+    particle->end = end_pos;
+    particle->pos.w = start_size;
+    particle->end.w = 1.0f;
+    particle->vel = *direction_ptr;
+    particle->vel.w = scale;
 }
 /* localdecomp:end func_L13_004429F0 */

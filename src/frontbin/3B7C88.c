@@ -61,16 +61,19 @@ extern s32 func_003E83C8();
 extern void func_003E6FF8(void *);
 extern s32 func_003BB0C0(void);
 extern void func_003BB0C8(void);
-void func_003B7C88(s32 a) {
+/* Update callback of the save slot screen: runs the handler for its state (slot list, start card
+   work, card dialog, return to list, close). Also leaves the screen when a close has been
+   requested (func_003BB0C0). */
+void func_003B7C88(s32 screen) {
     func_003B7C00();
     func_003820B8();
     if (D_001D8A40 != 0) func_003820B0();
     switch (D_001D8A40) {
     case 0:
-        func_003B7BC8(a);
+        func_003B7BC8(screen);
         break;
     case 1:
-        func_003B7B20_003B7C88(a);
+        func_003B7B20_003B7C88(screen);
         break;
     case 2:
     case 3:
@@ -87,18 +90,18 @@ void func_003B7C88(s32 a) {
             } else {
                 D_001D8A40 = 0;
                 func_003E83C8(func_003B5028_003B7C88());
-                func_003E6FF8((void *)a);
+                func_003E6FF8((void *)screen);
             }
         } else if (D_001D5BDC_003B7C88 != 0) {
             func_003E83C8(func_003B4FD0());
-            func_003E6FF8((void *)a);
+            func_003E6FF8((void *)screen);
         } else {
             if (D_001D5B74 != 0 || func_003BB100(1) != 0) {
                 func_003E83C8(func_00381CC0());
             } else {
                 func_003E83C8(func_00381D08_003B7C88(0));
             }
-            func_003E6FF8((void *)a);
+            func_003E6FF8((void *)screen);
         }
         D_001D8AB8 = 0;
         break;
@@ -106,7 +109,7 @@ void func_003B7C88(s32 a) {
     if (func_003BB0C0() != 0) {
         if (D_001D8A40 != 6) {
             func_003BB0C8();
-            func_003E6FF8((void *)a);
+            func_003E6FF8((void *)screen);
             if (D_001D5BDC_003B7C88 == 0) {
                 func_003E83C8(func_00381CC0());
             }

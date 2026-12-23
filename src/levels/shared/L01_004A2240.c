@@ -84,6 +84,8 @@ extern void func_L01_004A2360();
 extern void func_L01_004A22C8();
 extern void func_L01_004A23D8_004A2240(void);
 extern void func_L01_004A23F8();
+/* Returns the help log's screen record, constructing it with its enter, exit, update, pre-draw
+   and post-draw callbacks on first use. */
 s32 func_L01_004A2240(void) {
     if (D_L01_001E0D18 == 0) {
         func_003E6FA0(D_L01_001E0D00, (s32)func_L01_004A2298, (s32)func_L01_004A2360, (s32)func_L01_004A22C8, (s32)func_L01_004A23D8_004A2240, (s32)func_L01_004A23F8);
@@ -99,6 +101,8 @@ extern s32 D_L01_001D96E8;
 extern s32 D_L01_001D96EC;
 extern s32 D_L01_001D96F0;
 
+/* Enter callback of the help log: takes two pooled buffers and resets the loading step; the
+   interface is built once the text has loaded. */
 void func_L01_004A2298(void) {
     D_L01_001D96E8 = ((s32 (*)(s32))func_003BB3A8)(1);
     D_L01_001D96EC = ((s32 (*)(s32))func_003BB3A8)(1);
@@ -122,15 +126,18 @@ extern void func_L01_00516090_004A22C8(s32);
 extern s32 func_L01_0047EBE0(void);
 extern s32 func_L01_00517748(s32);
 
-void func_L01_004A22C8(s32 a0) {
-    if (func_L01_004A2E88(a0) == 0) {
+/* Update callback of the help log: advances the text load and, once it is done, moves the list,
+   refreshes the selected message and handles back. Closes the screen when a close has been
+   requested. */
+void func_L01_004A22C8(s32 screen) {
+    if (func_L01_004A2E88(screen) == 0) {
         func_003BA4F8(func_003B9BD0(0), *(s32 *)(D_001D52FC + 0x1C4));
         func_L01_004A28C8();
-        func_L01_004A2878(a0);
+        func_L01_004A2878(screen);
     }
     if (func_L01_0047DAB0() != 0) {
         func_L01_0047DAC8();
-        func_L01_00516090_004A22C8(a0);
+        func_L01_00516090_004A22C8(screen);
         if (D_L01_001D672C == 0) {
             func_L01_00517748(func_L01_0047EBE0());
         }
@@ -157,6 +164,8 @@ extern s32 func_L01_00517918(s32);
 extern void func_L01_004A2848(void);
 extern s32 func_003A2750(s32);
 
+/* Exit callback of the help log: returns the buffers, frees the GUI slots and image loader,
+   waits for pending disc reads and restores the text table and count that the screen replaced. */
 void func_L01_004A2360(void) {
     D_L01_001D96C8 = -1;
     func_003BB468(D_L01_001D96E8);
@@ -176,6 +185,8 @@ void func_L01_004A2360(void) {
 /* localdecomp:start func_L01_004A23D8 */
 extern void func_L01_0047E4B8_004A23D8();
 
+/* Pre-draw callback of the menu screen: calls the shared pause menu hook func_L01_0047E4B8,
+   which is empty. */
 void func_L01_004A23D8(void) {
     func_L01_0047E4B8_004A23D8();
 }

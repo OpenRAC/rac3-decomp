@@ -18,31 +18,33 @@ extern s32 func_L01_003303B8(void *, s32, s32, s32, s32, s32, s32, s32, f32, f32
 extern void func_L01_00451E78(void *, s32, f32);
 extern void func_003C2880(void *);
 
-void func_L05_003DB7A0(u8 *o) {
-    V4_3DB7A0 b;
-    V4_3DB7A0 v;
-    q_3DB7A0 z;
-    u8 *m;
+/* Destroys a breakable object: sound, debris, a moby of class 0x1E51 in its place, falling
+   particles, an explosion and bolts, then removes the original. */
+void func_L05_003DB7A0(u8 *moby) {
+    V4_3DB7A0 point;
+    V4_3DB7A0 velocity;
+    q_3DB7A0 zero;
+    u8 *wreck;
 
-    func_L01_00451FE0(o, 0x1FF, D_L05_001D66B0, 3.0f, 6.0f, 3.0f, 6.0f, 0xFF, -1.0f, -1.0f, 0xB4, 0, 0, 0x23, 1.0f, 1.0f, 0, 3);
-    m = func_L01_00452460(o, 0x1E51, 0);
-    *(s32 *)(o + 0x98) = 0;
-    o[0x31] = 0;
-    *(u16 *)(o + 0x34) |= 1;
-    if (m != 0) {
-        *(s32 *)(m + 0x98) = *(s32 *)(*(u8 **)(m + 0x24) + 0x10);
+    func_L01_00451FE0(moby, 0x1FF, D_L05_001D66B0, 3.0f, 6.0f, 3.0f, 6.0f, 0xFF, -1.0f, -1.0f, 0xB4, 0, 0, 0x23, 1.0f, 1.0f, 0, 3);
+    wreck = func_L01_00452460(moby, 0x1E51, 0);
+    *(s32 *)(moby + 0x98) = 0;
+    moby[0x31] = 0;
+    *(u16 *)(moby + 0x34) |= 1;
+    if (wreck != 0) {
+        *(s32 *)(wreck + 0x98) = *(s32 *)(*(u8 **)(wreck + 0x24) + 0x10);
     }
-    z = 0;
-    *(q_3DB7A0 *)&v = z;
-    v.z = D_L05_001DF158;
-    b = v;
-    *(q_3DB7A0 *)&v = z;
-    v.z = -0.140000015f;
-    func_L02_003E2E38(o, &b, 0.100000001f, &v, 0x50, 3, 0, 0.180000007f, 2.5f, 20.0f, 1.0f);
-    vec_add_ba(&b, &b, o + 0x10);
-    func_L01_003303B8(&b, 0, 0, 0, 0, 2, 5, 0, 1.0f, 0.0f, 0.0f, 0.0f, 0, 1, 0, 0, 0, 0, 0x1000000, 0, 0x7FD68F, 0xFF8400, 0, 0, 0, 0, 0x7F60A0FF, 0x280000FF, 0, 0);
-    func_L01_00451E78(o, 1, 0.0f);
-    func_003C2880(o);
+    zero = 0;
+    *(q_3DB7A0 *)&velocity = zero;
+    velocity.z = D_L05_001DF158;
+    point = velocity;
+    *(q_3DB7A0 *)&velocity = zero;
+    velocity.z = -0.140000015f;
+    func_L02_003E2E38(moby, &point, 0.100000001f, &velocity, 0x50, 3, 0, 0.180000007f, 2.5f, 20.0f, 1.0f);
+    vec_add_ba(&point, &point, moby + 0x10);
+    func_L01_003303B8(&point, 0, 0, 0, 0, 2, 5, 0, 1.0f, 0.0f, 0.0f, 0.0f, 0, 1, 0, 0, 0, 0, 0x1000000, 0, 0x7FD68F, 0xFF8400, 0, 0, 0, 0, 0x7F60A0FF, 0x280000FF, 0, 0);
+    func_L01_00451E78(moby, 1, 0.0f);
+    func_003C2880(moby);
 }
 /* localdecomp:end func_L05_003DB7A0 */
 
@@ -50,9 +52,10 @@ void func_L05_003DB7A0(u8 *o) {
 s32 func_L01_00447490(s32, s32, s32);
 void func_L05_003DB7A0(u8 *o);
 
-void func_L05_003DB9B8(s32 arg0) {
-    if (func_L01_00447490(arg0, -1, 0) != 0) {
-        func_L05_003DB7A0((u8 *)arg0);
+/* Update of that breakable object: destroys it when a hit is queued on it. */
+void func_L05_003DB9B8(s32 moby) {
+    if (func_L01_00447490(moby, -1, 0) != 0) {
+        func_L05_003DB7A0((u8 *)moby);
     }
 }
 /* localdecomp:end func_L05_003DB9B8 */
@@ -73,32 +76,34 @@ extern void func_0038D000(void *, void *, void *);
 extern s32 func_00382498(s32, s32);
 extern void func_L02_003E2E38(void *, void *, f32, void *, s32, s32, s32, f32, f32, f32, f32);
 
-void func_L05_003DB9F8(S_3DB9F8 *a0) {
-    V4_3DB9F8 b;
-    V4_3DB9F8 v;
-    u128_t z;
-    s32 *p;
-    s32 r;
-    u8 *c;
+/* Sprays particles to both sides of the moby along its own axes, then stores a random wait of 90
+   to 180 sixtieths of a second (in 50 Hz frames) in the first pvars word. */
+void func_L05_003DB9F8(S_3DB9F8 *moby) {
+    V4_3DB9F8 point;
+    V4_3DB9F8 velocity;
+    u128_t zero;
+    s32 *timer;
+    s32 value;
+    u8 *axes;
 
-    p = a0->f68;
-    c = (u8 *)a0 + 0xC0;
-    z = 0;
-    *(u128_t *)&v = z;
-    v.z = D_001DF15C_sda;
-    b = v;
-    *(u128_t *)&v = z;
-    v.x = 0.040000003f;
-    v.z = -0.040000003f;
-    func_0038D000(&v, &v, c);
-    r = func_00382498(3, 6);
-    func_L02_003E2E38(a0, &b, 0.0f, &v, r, 0, 0, 0.040000003f, 1.5f, 15.0f, 1.0f);
-    v.x = -0.040000003f;
-    v.z = -0.048000004f;
-    func_0038D000(&v, &v, c);
-    r = func_00382498(3, 6);
-    func_L02_003E2E38(a0, &b, 0.0f, &v, r, 1, 0, 0.040000003f, 1.5f, 15.0f, 1.0f);
-    r = func_00382498(0x5A, 0xB4);
-    *p = (r * 5 + 2) / 6;
+    timer = moby->f68;
+    axes = (u8 *)moby + 0xC0;
+    zero = 0;
+    *(u128_t *)&velocity = zero;
+    velocity.z = D_001DF15C_sda;
+    point = velocity;
+    *(u128_t *)&velocity = zero;
+    velocity.x = 0.040000003f;
+    velocity.z = -0.040000003f;
+    func_0038D000(&velocity, &velocity, axes);
+    value = func_00382498(3, 6);
+    func_L02_003E2E38(moby, &point, 0.0f, &velocity, value, 0, 0, 0.040000003f, 1.5f, 15.0f, 1.0f);
+    velocity.x = -0.040000003f;
+    velocity.z = -0.048000004f;
+    func_0038D000(&velocity, &velocity, axes);
+    value = func_00382498(3, 6);
+    func_L02_003E2E38(moby, &point, 0.0f, &velocity, value, 1, 0, 0.040000003f, 1.5f, 15.0f, 1.0f);
+    value = func_00382498(0x5A, 0xB4);
+    *timer = (value * 5 + 2) / 6;
 }
 /* localdecomp:end func_L05_003DB9F8 */

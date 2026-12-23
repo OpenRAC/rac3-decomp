@@ -51,7 +51,7 @@ typedef struct { f32 v[4]; } Q_00346988;
 typedef struct {
     s32 e[16][2];
     u8 p80[0x10];
-    f32 f90[4];
+    f32 velocity[4];
     f32 fA0;
 } M_00346988;
 extern P_00346988 D_L30_00283E40[];
@@ -67,15 +67,18 @@ extern void func_00389478(void *, f32 *, f32 *);
 extern void func_003A9440(s32, unsigned long);
 extern void func_003D2DA0(void *, void *, s32);
 
+/* Draw callback for the fireball's 16-part trail: each part is placed back along the velocity by
+   how long ago it was born, and drawn as two billboards plus a screen-distorting quad, sized and
+   colored by its age. */
 void func_L30_00346988(u8 *moby) {
-    f32 v[4] __attribute__((aligned(16)));
-    M_00346988 *p = *(M_00346988 **)(moby + 0x68);
+    f32 position[4] __attribute__((aligned(16)));
+    M_00346988 *pvars = *(M_00346988 **)(moby + 0x68);
     s32 i;
     s32 j;
-    f32 t;
-    f32 a;
-    f32 b;
-    f32 s;
+    f32 age_fraction;
+    f32 width;
+    f32 height;
+    f32 distort_scale;
 
     func_L24_00358F70((f32 *)&D_L30_00283D60, 1, 0.0f, 1.0f, 0.0f, 1.0f, 0.0f);
     D_L30_00283D60.f78 = func_00389598(0x3B);
@@ -86,23 +89,23 @@ void func_L30_00346988(u8 *moby) {
     D_L30_00283DF0.f80 = (0xFF90L << 32) | 0x260;
     D_L30_00283DF0.f70 = 0;
     for (i = 0; i < 16; i++) {
-        t = func_L03_0034B440(1, 0, 0, (f32)p->e[i][0], (f32)D_L30_001DCFD4, 1.0f);
-        a = func_003C4088(D_L30_001DCFEC, D_L30_001DCFE8, t);
-        b = func_003C4088(D_L30_001DCFD0, D_L30_001DCFCC, t);
-        func_0038CE20(v, p->f90, (D_L30_001DCFE4 - 1.0f) * (f32)(D_L30_001DCFD4 - p->e[i][0]));
-        vec_add_ab(v, v, moby + 0x10);
-        v[1] -= D_L30_001DCFE0 * (1.0f - t);
-        func_L30_0034C540(&D_L30_00283D60, v, a, b, 0, p->fA0);
+        age_fraction = func_L03_0034B440(1, 0, 0, (f32)pvars->e[i][0], (f32)D_L30_001DCFD4, 1.0f);
+        width = func_003C4088(D_L30_001DCFEC, D_L30_001DCFE8, age_fraction);
+        height = func_003C4088(D_L30_001DCFD0, D_L30_001DCFCC, age_fraction);
+        func_0038CE20(position, pvars->velocity, (D_L30_001DCFE4 - 1.0f) * (f32)(D_L30_001DCFD4 - pvars->e[i][0]));
+        vec_add_ab(position, position, moby + 0x10);
+        position[1] -= D_L30_001DCFE0 * (1.0f - age_fraction);
+        func_L30_0034C540(&D_L30_00283D60, position, width, height, 0, pvars->fA0);
         for (j = 0; j < 4; j++) {
-            D_L30_00283D60.f40[j] = func_0038DBD8(D_L30_001DCF7C, D_L30_001DCF78_00346988, t);
+            D_L30_00283D60.f40[j] = func_0038DBD8(D_L30_001DCF7C, D_L30_001DCF78_00346988, age_fraction);
         }
-        func_L30_0034C540(&D_L30_00283DF0, v, a, b, 0, p->fA0);
-        D_L30_00283DF0.f40[0] = func_0038DBD8(D_L30_001DCFB8, D_L30_001DCFB4, t);
-        D_L30_00283DF0.f40[1] = func_0038DBD8(D_L30_001DCFB8, D_L30_001DCFB4, t);
-        D_L30_00283DF0.f40[2] = func_0038DBD8(D_L30_001DCFC0, 0x800000FF, t);
-        D_L30_00283DF0.f40[3] = func_0038DBD8(D_L30_001DCFC0, D_L30_001DCFBC, t);
-        s = func_003C4088(D_L30_001DCFD8, D_L30_001DCFDC, t);
-        func_L30_0034C540(D_L30_00283E80, v, a * s, b * s, 0, p->fA0);
+        func_L30_0034C540(&D_L30_00283DF0, position, width, height, 0, pvars->fA0);
+        D_L30_00283DF0.f40[0] = func_0038DBD8(D_L30_001DCFB8, D_L30_001DCFB4, age_fraction);
+        D_L30_00283DF0.f40[1] = func_0038DBD8(D_L30_001DCFB8, D_L30_001DCFB4, age_fraction);
+        D_L30_00283DF0.f40[2] = func_0038DBD8(D_L30_001DCFC0, 0x800000FF, age_fraction);
+        D_L30_00283DF0.f40[3] = func_0038DBD8(D_L30_001DCFC0, D_L30_001DCFBC, age_fraction);
+        distort_scale = func_003C4088(D_L30_001DCFD8, D_L30_001DCFDC, age_fraction);
+        func_L30_0034C540(D_L30_00283E80, position, width * distort_scale, height * distort_scale, 0, pvars->fA0);
         for (j = 0; j < 4; j++) {
             func_00389478(&D_L30_00283E80[j], &D_L30_00283E40[j].x, &D_L30_00283E40[j].y);
         }

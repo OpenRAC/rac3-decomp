@@ -74,43 +74,45 @@ typedef struct Blk_1254B8 {
     unsigned long f20;
 } Blk_1254B8;
 
-void *func_001254B8(Blk_1254B8 *h)
+/* Inserts a counter into the active alarm list, which is kept in order of deadline. Returns the
+   address of the timer system state. */
+void *func_001254B8(Blk_1254B8 *counter)
 {
-    Blk_1254B8 *cur;
-    Blk_1254B8 *prev;
-    unsigned long want;
-    void *ret;
+    Blk_1254B8 *after;
+    Blk_1254B8 *before;
+    unsigned long deadline;
+    void *state;
 
-    prev = 0;
-    want = h->f20 + h->f10 - h->f18;
+    before = 0;
+    deadline = counter->f20 + counter->f10 - counter->f18;
     {
         u8 *q = (u8 *)&D_0013F288;
-        cur = *(Blk_1254B8 **)(q + 0x18);
+        after = *(Blk_1254B8 **)(q + 0x18);
     }
     for (;;) {
-        if (cur == 0) {
+        if (after == 0) {
             break;
         }
-        if (want < cur->f20 + cur->f10 - cur->f18) {
+        if (deadline < after->f20 + after->f10 - after->f18) {
             break;
         }
-        prev = cur;
-        cur = prev->next;
+        before = after;
+        after = before->next;
     }
-    h->prev = prev;
-    h->next = cur;
-    if (cur != 0) {
-        cur->prev = h;
+    counter->prev = before;
+    counter->next = after;
+    if (after != 0) {
+        after->prev = counter;
     }
-    ret = &D_0013F288;
-    if (prev != 0) {
-        prev->next = h;
+    state = &D_0013F288;
+    if (before != 0) {
+        before->next = counter;
     } else {
         {
             u8 *q = (u8 *)&D_0013F288;
-            *(Blk_1254B8 **)(q + 0x18) = h;
+            *(Blk_1254B8 **)(q + 0x18) = counter;
         }
     }
-    return ret;
+    return state;
 }
 /* localdecomp:end func_001254B8 */

@@ -49,50 +49,53 @@ extern u8 *func_L01_003B1750(u8 *, void *, void *, s32, s32, s32, s32, f32, f32)
 extern void func_L01_003303B8(void *, s32, s32, s32, s32, s32, s32, s32, f32, f32, f32, f32,
                               s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32);
 
+/* Per-frame work for Annihilation Nation: applies flags, glows and draw callbacks to mobys by
+   class and, depending on the challenge mode, runs that mode's timed events such as a lightning
+   strike and explosion. */
 void func_L07_00424EA0(void) {
     s32 i;
-    u8 *obj;
-    u8 *o;
+    u8 *moby;
+    u8 *target;
     s32 j;
-    vu0_v4 tmp;
-    vu0_v4 v;
+    vu0_v4 position;
+    vu0_v4 direction;
     vu0_v4 *q1;
     vu0_v4 *q2;
 
     func_L01_00423AB8();
     for (i = 0; i < D_L07_001E6200.count; i++) {
-        obj = D_L07_001E6200.objs[i];
-        if (obj != 0 && *(s16 *)(obj + 0xAA) == 0xE29) {
-            *(u16 *)(obj + 0x34) |= 0x800;
+        moby = D_L07_001E6200.objs[i];
+        if (moby != 0 && *(s16 *)(moby + 0xAA) == 0xE29) {
+            *(u16 *)(moby + 0x34) |= 0x800;
         }
-        if (*(s16 *)(obj + 0xAA) == 0xD54) {
-            obj[0x63] = 0;
+        if (*(s16 *)(moby + 0xAA) == 0xD54) {
+            moby[0x63] = 0;
             for (j = 0; D_L07_00238870[j] != 0; j++) {
                 if (D_L07_00238870[j][0x63] != 0) {
                     D_L07_00238870[j][0x63] = 1;
                 }
             }
-            func_003A58C0(obj, 0);
-            func_L01_00404A10(func_003A7AF8, obj);
+            func_003A58C0(moby, 0);
+            func_L01_00404A10(func_003A7AF8, moby);
         }
-        if (obj != 0) {
-            if (*(s16 *)(obj + 0xAA) == 0xFA0) {
-                if (*(u8 **)(obj + 0x68) != 0) {
-                    func_L01_00451DB8(obj, *(u8 **)(obj + 0x68) + 0xC, 0x80AAAAD2, 0x80396464,
+        if (moby != 0) {
+            if (*(s16 *)(moby + 0xAA) == 0xFA0) {
+                if (*(u8 **)(moby + 0x68) != 0) {
+                    func_L01_00451DB8(moby, *(u8 **)(moby + 0x68) + 0xC, 0x80AAAAD2, 0x80396464,
                                       0.073303834f);
                 }
-            } else if (*(s16 *)(obj + 0xAA) == 0x1DEE || *(s16 *)(obj + 0xAA) == 0x19BC) {
-                func_L01_00451DB8(obj, D_001D6A90_sda, 0x80505080, 0x80404038,
+            } else if (*(s16 *)(moby + 0xAA) == 0x1DEE || *(s16 *)(moby + 0xAA) == 0x19BC) {
+                func_L01_00451DB8(moby, D_001D6A90_sda, 0x80505080, 0x80404038,
                                   0.038397245f);
-            } else if (*(s16 *)(obj + 0xAA) == 0x1977) {
-                func_L01_00451DB8(obj, &D_001D6A94, 0x8080AAAA, 0x80464646,
+            } else if (*(s16 *)(moby + 0xAA) == 0x1977) {
+                func_L01_00451DB8(moby, &D_001D6A94, 0x8080AAAA, 0x80464646,
                                   0.045378566f);
-            } else if (*(s16 *)(obj + 0xAA) == 0x1766) {
-                func_L01_00451DB8(obj, &D_001D6A98, 0x80AAAAFF, 0x80646496,
+            } else if (*(s16 *)(moby + 0xAA) == 0x1766) {
+                func_L01_00451DB8(moby, &D_001D6A98, 0x80AAAAFF, 0x80646496,
                                   0.13264504f);
-            } else if (*(s16 *)(obj + 0xAA) == 0x195B || *(s16 *)(obj + 0xAA) == 0x1B58 ||
-                       *(s16 *)(obj + 0xAA) == 0x195C || *(s16 *)(obj + 0xAA) == 0x175A) {
-                func_L01_00404808(func_L01_00424168, obj);
+            } else if (*(s16 *)(moby + 0xAA) == 0x195B || *(s16 *)(moby + 0xAA) == 0x1B58 ||
+                       *(s16 *)(moby + 0xAA) == 0x195C || *(s16 *)(moby + 0xAA) == 0x175A) {
+                func_L01_00404808(func_L01_00424168, moby);
             }
         }
     }
@@ -103,41 +106,41 @@ void func_L07_00424EA0(void) {
     case 1:
         func_L07_004249A0(0x3E8, 0, 3);
         if (D_L07_001E6200.w34 >= 0) {
-            o = D_L07_001E6200.objs[6];
-            if (o != 0) {
-                func_L03_00411F50(o, 0);
-                func_L03_00411F50(o, 1);
+            target = D_L07_001E6200.objs[6];
+            if (target != 0) {
+                func_L03_00411F50(target, 0);
+                func_L03_00411F50(target, 1);
             }
         }
         break;
     case 2:
         if (D_L07_001E6200.w34 >= 0) {
-            o = D_L07_001E6200.objs[3];
-            if (o != 0) {
-                func_L03_00411F50(o, 0);
-                func_L03_00411F50(o, 1);
+            target = D_L07_001E6200.objs[3];
+            if (target != 0) {
+                func_L03_00411F50(target, 0);
+                func_L03_00411F50(target, 1);
             }
         }
         break;
     case 4:
         if ((u32)(D_L07_001E6200.w34 - 0x63D) < 0xF) {
-            o = D_L07_001E6200.objs[0];
-            if (o != 0) {
-                q1 = &tmp;
-                tmp = *(vu0_v4 *)(o + 0x10);
-                tmp.x = tmp.x + func_003824E0(-3.5f, 3.5f);
-                tmp.y = tmp.y + func_003824E0(-3.5f, 3.5f);
-                tmp.z = tmp.z + 4.0f;
+            target = D_L07_001E6200.objs[0];
+            if (target != 0) {
+                q1 = &position;
+                position = *(vu0_v4 *)(target + 0x10);
+                position.x = position.x + func_003824E0(-3.5f, 3.5f);
+                position.y = position.y + func_003824E0(-3.5f, 3.5f);
+                position.z = position.z + 4.0f;
                 func_003C4C18(q1, 0.1f);
-                vec_sub_ba(&v, o + 0x10, &tmp);
-                func_0038CF68(&v, &v, 1.0f);
-                func_L01_003B1750(0, q1, &v, 0x60FF1010, 0x60DDDDDD, 0x7F1010, 0xFF1010, 0.0f, 0.65f);
+                vec_sub_ba(&direction, target + 0x10, &position);
+                func_0038CF68(&direction, &direction, 1.0f);
+                func_L01_003B1750(0, q1, &direction, 0x60FF1010, 0x60DDDDDD, 0x7F1010, 0xFF1010, 0.0f, 0.65f);
             }
         }
         if ((u32)(D_L07_001E6200.w34 - 0x64B) < 4) {
-            q2 = &tmp;
-            tmp = *(vu0_v4 *)(D_L07_001E6200.objs[0] + 0x10);
-            tmp.z = tmp.z + 0.3f;
+            q2 = &position;
+            position = *(vu0_v4 *)(D_L07_001E6200.objs[0] + 0x10);
+            position.z = position.z + 0.3f;
             func_003C4C18(q2, 0.1f);
             D_L07_001E1EC0.f40 = func_003824E0(0.1f, 0.2f);
             D_L07_001E1EC0.w48 = 0x21;

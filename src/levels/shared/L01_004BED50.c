@@ -21,6 +21,9 @@ extern Info_004BED50 D_L01_002C5600[];
 /* Retail saves $s0 with a 128-bit sq (frame 0xA0): SN cc1's register_precision attribute sets that save width
    (rac2 src/levels/shared/L01_00324550-narrowsave.c; func_L01_0046FB40 in L01_0046A938.c). */
 void func_L01_004BED50(void) __attribute__((register_precision(s0, 128)));
+/* Draws the weapons-mode item strip: a highlight box for the selected entry and a row of icons
+   that scrolls sideways and fades toward the edges, with a label over special-row and rounds
+   entries. */
 void func_L01_004BED50(void) {
     extern void func_003A9500(s32,s32,s32,s32);
     extern s32 func_0038DBD8(s32,s32,f32);
@@ -33,8 +36,8 @@ void func_L01_004BED50(void) {
     /* argument order of the matched callers (L39_0066FC08.c, L39_006702A0.c, L39_005E31D8.c): load_register_parameters
        emits the moves in prototype order, which gives retail's move order in both arms. */
     extern void func_0038E7E8(f32, f32, unsigned long, char *, s32, f32, f32, s32, s32, unsigned long, f32, f32);
-    Menu_004BED50 *m;
-    s32 id, pulse, col, i, y, text, a, b, kind, yy, sy, neg1;
+    Menu_004BED50 *menu;
+    s32 icon_id, glow, glow_color, i, row_x, icon, alpha_left, alpha_right, y_nudge, icon_x, icon_y, neg1;
     u32 mid;
     u32 colors[4];
     f64 d;
@@ -43,59 +46,59 @@ void func_L01_004BED50(void) {
     { Menu_004BED50 *o=&D_L01_002446C0_004BED50;
     if(o->offset<0) o->offset+=4;
     else if(o->offset>0) o->offset-=4; }
-    m=&D_L01_002446C0_004BED50;
+    menu=&D_L01_002446C0_004BED50;
     /* abs_asm (include/vu0.h): retail's blezl/neg. */
-    pulse=abs_asm(((m->timer*4)&63)-32);
-    pulse+=64;
-    col=func_0038DBD8(0x331465B7,0,0.8f);
-    func_L01_00415A58(229,(s32)(D_L01_001E0FD0*304.0f+0.5f)+(*(s32 *)D_00143950?4:0),285,(s32)(D_L01_001E0FD0*360.0f+0.5f)+(*(s32 *)D_00143950?4:0),D_001D4BC0,D_001D4BC4,(pulse*0x10202)|0x80000000);
-    func_L01_00415A58(231,(s32)(D_L01_001E0FD0*306.0f+0.5f)+(*(s32 *)D_00143950?4:0),283,(s32)(D_L01_001E0FD0*358.0f+0.5f)+(*(s32 *)D_00143950?4:0),D_001D4BC0,D_001D4BC4,col);
-    y=m->offset-44;
-    for(i=-5;i<7;i++,y+=56) {
+    glow=abs_asm(((menu->timer*4)&63)-32);
+    glow+=64;
+    glow_color=func_0038DBD8(0x331465B7,0,0.8f);
+    func_L01_00415A58(229,(s32)(D_L01_001E0FD0*304.0f+0.5f)+(*(s32 *)D_00143950?4:0),285,(s32)(D_L01_001E0FD0*360.0f+0.5f)+(*(s32 *)D_00143950?4:0),D_001D4BC0,D_001D4BC4,(glow*0x10202)|0x80000000);
+    func_L01_00415A58(231,(s32)(D_L01_001E0FD0*306.0f+0.5f)+(*(s32 *)D_00143950?4:0),283,(s32)(D_L01_001E0FD0*358.0f+0.5f)+(*(s32 *)D_00143950?4:0),D_001D4BC0,D_001D4BC4,glow_color);
+    row_x=menu->offset-44;
+    for(i=-5;i<7;i++,row_x+=56) {
         s32 n=i+D_L01_002446C0_004BED50.selected;
         /* FAKEMATCH: stand-in -1 for the clamps; loop opt hoists it, reload rematerialises it in the block (retail li $a0,-1, 20 in $v1). */
         neg1=-1;
         if(n>=0 && n<D_L01_002446C0_004BED50.count) {
             u32 rgb;
-            if(D_L01_002446C0_004BED50.e[n].b18) id=0xED41;
-            else if(D_L01_002446C0_004BED50.e[n].b19) id=0x755D;
-            else id=(D_L01_002C5600+D_001425C0[D_L01_002446C0_004BED50.e[n].type])->f38;
-            text=func_00396968(id,0);
+            if(D_L01_002446C0_004BED50.e[n].b18) icon_id=0xED41;
+            else if(D_L01_002446C0_004BED50.e[n].b19) icon_id=0x755D;
+            else icon_id=(D_L01_002C5600+D_001425C0[D_L01_002446C0_004BED50.e[n].type])->f38;
+            icon=func_00396968(icon_id,0);
             /* Dead store (kind is set again below): the rac2 twin's kind (src/pal/game/002FACD0-cc.c), whose colour use
                rac3 dropped. flow1 deletes both stores; the branch survives to jump2, and delete_computation after sched2
                removes only the jump, so retail's lbu 0x151 stays. Precedents: func_L01_004E1638 (L01_004DF428.c),
                rac2 src/pal/game/00335118-g8.c. */
-            if(D_L01_002446C0_004BED50.e[n].b17) kind=2; else kind=D_001425C0[D_L01_002446C0_004BED50.e[n].type];
+            if(D_L01_002446C0_004BED50.e[n].b17) y_nudge=2; else y_nudge=D_001425C0[D_L01_002446C0_004BED50.e[n].type];
             rgb=0x66CCFF;
-            yy=y+2;
-            d=256.0f-(f32)yy;
+            icon_x=row_x+2;
+            d=256.0f-(f32)icon_x;
             if(d<0.0) d=0.0-d;
-            a=128-(s32)(d*0.75);
-            d=256.0f-(f32)(y+40);
+            alpha_left=128-(s32)(d*0.75);
+            d=256.0f-(f32)(row_x+40);
             if(d<0.0) d=0.0-d;
-            b=128-(s32)(d*0.75);
+            alpha_right=128-(s32)(d*0.75);
             /* sy = the twin's screen_y(308) without the PAL +4, computed before the clamps (sched1 LUID tie-breaks
                give retail's slt/movz order); the PAL +4 is added in the call: kind + (sy + (D_00143950 ? 4 : 0)). */
             /* FAKEMATCH: clamps through neg1, a first, sy after them: retail's slt/movz registers. */
-            if(!(neg1<a)) a=0;
-            if(!(neg1<b)) b=0;
+            if(!(neg1<alpha_left)) alpha_left=0;
+            if(!(neg1<alpha_right)) alpha_right=0;
             /* FAKEMATCH: kind=5 set early (global kind lands in $t0, li $t0,5 + movn). */
-            kind=5;
+            y_nudge=5;
             /* FAKEMATCH: pin the sy factors to $f0/$f1/$f2 and add two empty asms on the 0.5 const: keeps retail's float regs and raises the 0.5 load above the b subu in sched2 (retail lui/mtc1 $f2 before mul.s). */
-            sy=(s32)(({register f32 ff0 __asm__("$f0") = D_L01_001E0FD0; ff0;})*({register f32 ff1 __asm__("$f1") = 308.0f; ff1;})+({register f32 ff2 __asm__("$f2") = 0.5f; __asm__("" : "+f"(ff2)); __asm__("" : "+f"(ff2)); ff2;}));
-            a<<=24;
-            b<<=24;
+            icon_y=(s32)(({register f32 ff0 __asm__("$f0") = D_L01_001E0FD0; ff0;})*({register f32 ff1 __asm__("$f1") = 308.0f; ff1;})+({register f32 ff2 __asm__("$f2") = 0.5f; __asm__("" : "+f"(ff2)); __asm__("" : "+f"(ff2)); ff2;}));
+            alpha_left<<=24;
+            alpha_right<<=24;
             /* FAKEMATCH: e[n] address pinned to $a2 (retail) through an empty asm (a plain pin is CSE'd to the madd pseudo).
                FAKEMATCH: b+a pinned to $a1 (retail's sum register), passed through an empty asm that also reads the b4 value:
                the lbu gets the sum chain as a dependent, so sched2 puts it after the two sll and before the sum addu, and the
                movn/lw order is retail's. */
-            { register u8 *q6 __asm__("$6") = (u8 *)&D_L01_002446C0_004BED50+n*20; __asm__("" : "+r"(q6)); { s32 t4 = ((Menu_004BED50 *)q6)->e[0].b4; { register s32 s5 __asm__("$5") = b+a; __asm__("" : "+r"(s5) : "r"(t4)); mid=(s5>>1)&0xFF000000; } if(t4) kind=1; } }
-            colors[0]=a|rgb;
-            colors[1]=b|rgb;
-            colors[2]=a|rgb;
-            colors[3]=b|rgb;
+            { register u8 *q6 __asm__("$6") = (u8 *)&D_L01_002446C0_004BED50+n*20; __asm__("" : "+r"(q6)); { s32 t4 = ((Menu_004BED50 *)q6)->e[0].b4; { register s32 s5 __asm__("$5") = alpha_right+alpha_left; __asm__("" : "+r"(s5) : "r"(t4)); mid=(s5>>1)&0xFF000000; } if(t4) y_nudge=1; } }
+            colors[0]=alpha_left|rgb;
+            colors[1]=alpha_right|rgb;
+            colors[2]=alpha_left|rgb;
+            colors[3]=alpha_right|rgb;
             /* FAKEMATCH: pin the D_00143950 load to $v1 (retail lw $v1 / beqz $v1). */
-            func_00396E50(text,yy,kind+(sy+(({register s32 v3 __asm__("$3") = *(s32 *)D_00143950; v3;})?4:0)),38,(s32)(D_L01_001E0FD0*38.0f+0.5f),colors);
+            func_00396E50(icon,icon_x,y_nudge+(icon_y+(({register s32 v3 __asm__("$3") = *(s32 *)D_00143950; v3;})?4:0)),38,(s32)(D_L01_001E0FD0*38.0f+0.5f),colors);
             /* per-arm locals as in the rac2 twin (char *text; int tx; per arm): block-local pseudos for local-alloc. */
             if(D_L01_002446C0_004BED50.e[n].b17) {
                 char *s;
@@ -104,7 +107,7 @@ void func_L01_004BED50(void) {
                 s=func_00381FF0(0x583);
                 w=func_L01_004127C0_004BED50(s,0.75f,-1);
                 func_0038E150(1);
-                x=y+D_L01_001DAD9C-(w>>1);
+                x=row_x+D_L01_001DAD9C-(w>>1);
                 ty=(s32)((f32)(D_L01_001DADA0+0x134)*D_L01_001E0FD0+0.5f);
                 fx=(f32)x/D_L01_001DC0E8;
                 fy=(*(s32 *)D_00143950?(f32)(ty+4):(f32)ty)/D_L01_001DC0EC;
@@ -116,7 +119,7 @@ void func_L01_004BED50(void) {
                 str=func_00381FF0(0x178);
                 func_L01_004127C0_004BED50(str,0.75f,-1);
                 func_0038E150(1);
-                x=y+D_L01_001DAD9C-15;
+                x=row_x+D_L01_001DAD9C-15;
                 ty=(s32)((f32)(D_L01_001DADA0+0x134)*D_L01_001E0FD0+0.5f);
                 fx=(f32)x/D_L01_001DC0E8;
                 fy=(f32)(*(s32 *)D_00143950?ty+2:ty-2)/D_L01_001DC0EC;
